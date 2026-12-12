@@ -1,0 +1,27 @@
+# The cutoff error when moving a Gaussian slice
+
+Use a smooth real hypersurface chart $z(x,s)=x+i\varphi(x,s)$, where $x\in\mathbb R^n$, $s\in\mathbb R^{n-1}$, and $\varphi=(s,\psi(x,s))$ is real. Write $f(x,s)$ for smooth CR data in this chart: its differential vanishes on complexified tangents annihilated by all the $dz_j$. On a neighborhood of the block $\|x\|\le r$, $\|s\|\le d$ the data are smooth. Take $r,d>0$ so that on the block $\|D_x\varphi\|\le1/4$, $\|D_s\varphi\|\le A$ and $32Ad\le r$. Use Euclidean norms and their operator norms. Let $g(x)$ be a smooth cutoff equal to one on $\|x\|\le r/2$ and zero on $\|x\|\ge r$.
+
+For $m\ge1$ an integer and $w\in\mathbb C^n$, put $G(z)=(m/\pi)^{n/2}\exp(-m\sum_j(w_j-z_j)^2)$, with no conjugates in the squares. Let $J(s)$ be the integral of $g f G\, dz_1\wedge\cdots\wedge dz_n$ over the slice with parameter $s$, oriented by $dx_1\wedge\cdots\wedge dx_n$. The factors are evaluated in the chart and the integrand is extended by zero outside the cutoff. For $\|y\|<d$, pull the forms back along $(t,x)\mapsto z(x,ty)$ on $[0,1]\times\mathbb R^n$. With $dz=dz_1\wedge\cdots\wedge dz_n$, the change between slices is
+
+$$J(y)-J(0)=\int_{[0,1]\times\mathbb R^n}G f\,dg\wedge dz,$$
+
+where the cylinder has orientation $dt\wedge dx_1\wedge\cdots\wedge dx_n$. If $w=z(a,b)$ with $\|a\|\le r/4$ and $\|b\|\le d$, then $|J(y)-J(0)|\le C m^{n/2} e^{-m r^2/64}$ for some $C$ independent of $m,w,y$. In particular the two slice integrals differ by a quantity tending uniformly to zero. They need not be equal for fixed $m$.
+
+## Depends on
+
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the data and cutoff are smooth on the indicated coordinate neighborhood.
+- [Coordinate Wedge](../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/coordinate-wedge.md): the holomorphic coordinate differentials in the wedge are restricted to the hypersurface and then to the slice or cylinder.
+- [Exterior Derivative](../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/exterior-derivative.md): the differential of the cutoff is pulled back from the real integration variables.
+
+## Proof depends on
+
+- [Evaluating an exterior derivative on fixed vectors](../../../calculus-in-normed-spaces/exterior-derivative-on-fixed-vectors.md): write $\beta=fG\,dz$ before inserting the cutoff. On complexified tangents, $df$ kills the kernel of $v\mapsto(dz_1(v),\ldots,dz_n(v))$ by the CR condition. Hence it factors through the image of this map; extending that linear functional to $\mathbb C^n$ writes $df$ as a linear combination of the restricted $dz_j$. The same is true of $dG$ since $G$ is holomorphic in $z$. In the exterior derivative all these terms wedge to zero with $dz$; the coordinate differentials are closed. The product rule thus leaves only $d(g\beta)=fG\,dg\wedge dz$.
+- [Stokes’ theorem for a smooth manifold with boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): apply Stokes separately to the real and imaginary parts of the pulled-back form on $[0,1]\times\mathbb R^n$. It is smooth and compactly supported there because the chart extends past the closed block and $g=0$ outside the radius-$r$ ball. There are no corners on this cylinder. The induced boundary orientations are $+dx$ at $t=1$ and $-dx$ at $t=0$, which gives the stated difference.
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): where $dg$ contributes, $r/2\le\|x\|\le r$ and $u=\|a-x\|\ge r/4$. Projecting onto the unit direction of the displacement and applying the scalar mean value theorem to the two segments in the block gives $\|\varphi(a,b)-\varphi(x,ty)\|\le u/4+2Ad\le u/2$. Hence the real part of the sum of squares is at least $u^2-(u/2)^2\ge r^2/64$.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the Gaussian modulus is $(m/\pi)^{n/2}$ times the real exponential of minus $m$ times that real part: for real $v,h$, $|e^{v+ih}|^2$ has derivative $2\operatorname{Re}(i|e^{v+ih}|^2)=0$ in $h$ and value $e^{2v}$ at $h=0$.
+- [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the coefficient of the pulled-back $f\,dg\wedge dz$ in the oriented volume coordinates is continuous in $(t,x,y)$ on the compact product of the unit interval and the two closed balls. It therefore has bounded modulus there, uniformly in $y$, including as $y\to0$. Integrating the preceding Gaussian bound over the fixed finite-volume parameter cylinder gives the estimate; exponential decay dominates $m^{n/2}$.
+
+## Sources
+
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=122), v4.5 (December 9, 2026), §3.3, proof of Theorem 3.3.1, chart and cylinder on pp. 120–121, equation (3.1) and Claim 3.3.6 on pp. 122–123. Lemma 3.3.5, pp. 119–120, gives the tangential differential calculation. This comparison changes the slice; the limit recovering the data from the same slice is Claim 3.3.7, pp. 124–125.

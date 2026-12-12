@@ -4,3 +4,4 @@
 - [Weierstrass convergence theorem for derivatives](tendsto-locally-uniformly-on-fderiv.md)
 - [Analytic On Nhd of tendsto Locally Uniformly On](analytic-on-nhd-of-tendsto-locally-unifo.md)
 - [Cont Diff On of tendsto Locally Uniformly On](cont-diff-on-of-tendsto-locally-uniforml.md)
+- [The cutoff error when moving a Gaussian slice](the-cutoff-error-when-moving-a-gaussian-slice.md)
