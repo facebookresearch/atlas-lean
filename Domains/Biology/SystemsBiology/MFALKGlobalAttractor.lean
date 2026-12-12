@@ -12,6 +12,7 @@ public import MathlibExt.Analysis.ODE.RectangularInvariant
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import MathlibExt.Analysis.ODE.WeightedColumnDecay
 import MathlibExt.Analysis.Convex.BrouwerFixedPoint
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -370,7 +371,7 @@ private theorem interior_test {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRa
       unfold supply
       simp only [Fin.val_zero, ite_true]
       apply add_pos_of_pos_of_nonneg (by linarith only [h0])
-      exact ite_nonneg (fun _ => (r.backward _).2) (fun _ => le_rfl)
+      exact ite_nonneg (r.backward _).2 le_rfl
     · intro j ih
       have ha := h.1 j.succ
       by_cases hb : 0 < (r.attach j.succ : ℝ)
@@ -467,7 +468,10 @@ theorem persistence {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates) {τ :
   let b : C := ⟨x t, r.cube_at hx ha ht⟩
   let y (u : ℝ) := x (t + u)
   have hy (u : ℝ) (hu : 0 ≤ u) : HasDerivAt y (r.field (y u)) u := by
-    simpa [y] using (hx (t + u) (add_nonneg ht hu)).scomp u ((hasDerivAt_id u).const_add t)
+    apply hasDerivAt_pi.mpr
+    intro i
+    simpa [y, Function.comp_def] using
+      (hasDerivAt_pi.mp (hx (t + u) (add_nonneg ht hu)) i).comp u ((hasDerivAt_id u).const_add t)
   have hy₀ : y 0 = b := by simp [y, b]
   have h := (r.l1_contraction hy (hODE b) (by rw [hy₀]; exact b.property) (hC b 0 le_rfl) hτ.le).2
   rw [hy₀, h0 b] at h
@@ -480,6 +484,179 @@ theorem persistence {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates) {τ :
   have hd₀ : min (1 / 2) d₀ ≤ d i := (min_le_right _ _).trans (Finset.inf'_le _ (Finset.mem_univ i))
   have hdᵢ := le_min_iff.mp (hd' i b (mem_univ _))
   exact ⟨hd₀.trans hdᵢ.1, by linarith [hdᵢ.2]⟩
+
+private theorem positive_boundary_loss {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates) :
+    0 < r.supply 0 + r.loss 0 := by
+  have h : 0 < (r.forward (0 : Fin (m + 1)).castSucc : ℝ) + r.attach 0 ∨
+      0 < (r.backward (0 : Fin (m + 1)).castSucc : ℝ) := by
+    rcases hP with h | h | h
+    · exact Or.inl (h.1.1 0)
+    · exact Or.inl ((r.forward_left h).1 0)
+    · exact Or.inr (h _)
+  unfold supply loss
+  simp only [Fin.val_zero, ite_true]
+  have hf : 0 ≤ (if (0 : ℕ) + 1 = m + 1 then (r.forward (0 : Fin (m + 1)).succ : ℝ) else 0) :=
+    ite_nonneg (r.forward _).2 le_rfl
+  have hb : 0 ≤ (if (0 : ℕ) + 1 = m + 1 then (r.backward (0 : Fin (m + 1)).succ : ℝ) else 0) :=
+    ite_nonneg (r.backward _).2 le_rfl
+  rcases h with h | h <;> linarith [(r.attach 0).2, (r.detach 0).2,
+    (r.forward (0 : Fin (m + 1)).castSucc).2, (r.backward (0 : Fin (m + 1)).castSucc).2]
+
+private theorem transfer_le (r : Rates n) {x y : Fin n → ℝ} (hx : x ∈ Icc 0 1)
+    (hy : y ∈ Icc 0 1) (i j : Fin n) : r.transfer x y i j ≤ r.hop j i + r.hop i j := by
+  have hl : 0 ≤ (x i + y i) / 2 := by linarith [show 0 ≤ x i from hx.1 i, show 0 ≤ y i from hy.1 i]
+  have hu : (x i + y i) / 2 ≤ 1 := by linarith [show x i ≤ 1 from hx.2 i, show y i ≤ 1 from hy.2 i]
+  exact add_le_add (mul_le_of_le_one_right (r.hop_nonneg _ _) (sub_le_self _ hl))
+    (mul_le_of_le_one_right (r.hop_nonneg _ _) hu)
+
+private theorem nonexpansion {m : ℕ} (r : Rates (m + 1)) {x y : ℝ → Fin (m + 1) → ℝ}
+    (hx : ∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t)
+    (hy : ∀ t ∈ Ici 0, HasDerivAt y (r.field (y t)) t)
+    (ha : x 0 ∈ Icc 0 1) (hb : y 0 ∈ Icc 0 1) {t : ℝ} (ht : 0 ≤ t) :
+    (∑ i, |x t i - y t i|) ≤ ∑ i, |x 0 i - y 0 i| := by
+  have h := r.l1_contraction hx hy ha hb ht
+  exact h.2.trans (mul_le_of_le_one_left (by positivity)
+    (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg h.1 ht)))
+
+/-- **Contraction after arbitrarily small overshoot.** For `m+1` sites, assume nonnegative
+rates, the two-sided persistence hypothesis (or all forward rates positive, or all backward
+rates positive), and positive total hopping rate on every internal bond. For every `ε>0` there
+is `ℓ>0`, independent of the solutions and time, such that two MFALK solutions starting in the
+cube satisfy `‖x(t)−y(t)‖₁ ≤ (1+ε) exp(−ℓt) ‖x(0)−y(0)‖₁` at every `t ≥ 0`.
+
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 3,
+Eq. (10); proved here using the corrected persistence assumption. -/
+theorem contraction_after_overshoot {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates)
+    (hconn : ∀ j : Fin m, 0 < (r.forward j.castSucc.succ : ℝ) + r.backward j.castSucc.succ)
+    {ε : ℝ} (hε : 0 < ε) : ∃ ℓ > 0, ∀ x y : ℝ → Fin (m + 1) → ℝ,
+      (∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t) →
+      (∀ t ∈ Ici 0, HasDerivAt y (r.field (y t)) t) → x 0 ∈ Icc 0 1 → y 0 ∈ Icc 0 1 →
+      ∀ t ∈ Ici 0, (∑ i, |x t i - y t i|) ≤
+        (1 + ε) * Real.exp (-ℓ * t) * ∑ i, |x 0 i - y 0 i| := by
+  classical
+  obtain ⟨d, hd, hpersist⟩ := r.persistence hP (τ := 1) zero_lt_one
+  let cap (i j : Fin (m + 1)) := r.hop j i + r.hop i j
+  have hcap (i j) : 0 ≤ cap i j := add_nonneg (r.hop_nonneg _ _) (r.hop_nonneg _ _)
+  let M := 1 + ∑ j, ∑ i, cap i j
+  have hM : 0 < M := add_pos_of_pos_of_nonneg zero_lt_one
+    (Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun i _ => hcap i j)
+  have hsum (j) : (∑ i, cap i j) ≤ M := by
+    have h := Finset.single_le_sum (f := fun j => ∑ i, cap i j)
+      (fun j _ => Finset.sum_nonneg fun i _ => hcap i j) (Finset.mem_univ j)
+    dsimp only [M]; linarith
+  obtain ⟨δ, hδ, hδ'⟩ := (isCompact_univ : IsCompact (univ : Set (Fin m))).exists_forall_le'
+    (f := fun j => cap j.castSucc j.succ * d) (a := 0) continuous_of_discreteTopology.continuousOn
+    (by intro j _
+        apply mul_pos _ hd.1
+        have hh : j.val + 1 + 1 ≠ j.val := by omega
+        simpa [cap, hop, hh, add_comm] using hconn j)
+  let K := 1 + ε / 2
+  have hK : 0 < K := by dsimp [K]; linarith
+  obtain ⟨w, hw, k, hk, hdec⟩ := MathlibExt.Analysis.ODE.exists_chain_weights
+    (c := fun i => r.supply i + r.loss i) (fun i => add_nonneg (r.supply_nonneg i) (r.loss_nonneg i))
+    (r.positive_boundary_loss hP) hM hδ (ε := ε / 2) (half_pos hε)
+  let ℓ := min (-k) (Real.log ((1 + ε) / K))
+  have hr : 1 < (1 + ε) / K := (one_lt_div hK).mpr (by dsimp [K]; linarith)
+  have hℓ : 0 < ℓ := lt_min (neg_pos.mpr hk) (Real.log_pos hr)
+  have hℓk : ℓ ≤ -k := min_le_left _ _
+  have hG : K * Real.exp ℓ ≤ 1 + ε := by
+    have h := Real.exp_le_exp.mpr (min_le_right (-k) (Real.log ((1 + ε) / K)))
+    rw [Real.exp_log (zero_lt_one.trans hr)] at h
+    simpa only [mul_comm K] using (le_div_iff₀ hK).mp h
+  refine ⟨ℓ, hℓ, ?_⟩
+  intro x y hx hy ha hb t ht
+  let D (u : ℝ) := ∑ i, |x u i - y u i|
+  have hD (u) : 0 ≤ D u := Finset.sum_nonneg fun i _ => abs_nonneg _
+  have hnon (u) (hu : 0 ≤ u) : D u ≤ D 0 := r.nonexpansion hx hy ha hb hu
+  change D t ≤ (1 + ε) * Real.exp (-ℓ * t) * D 0
+  by_cases hshort : t ≤ 1
+  · apply (hnon t ht).trans
+    apply le_mul_of_one_le_left (hD 0)
+    rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, one_le_div (Real.exp_pos _)]
+    calc Real.exp (ℓ * t) ≤ Real.exp ℓ := Real.exp_le_exp.mpr (mul_le_of_le_one_right hℓ.le hshort)
+      _ ≤ K * Real.exp ℓ := le_mul_of_one_le_left (Real.exp_pos _).le (by dsimp [K]; linarith)
+      _ ≤ 1 + ε := hG
+  have hlong : 1 ≤ t := (lt_of_not_ge hshort).le
+  have hstrip {z : ℝ → Fin (m + 1) → ℝ} (hz : ∀ u ∈ Ici 0, HasDerivAt z (r.field (z u)) u)
+      (hza : z 0 ∈ Icc 0 1) {u : ℝ} (hu : 1 ≤ u) (i) : z u i ∈ Icc d (1 - d) := by
+    simpa using hpersist z hz hza (u - 1) (sub_nonneg.mpr hu) i
+  have H := r.weighted_estimate (fun i => lt_of_lt_of_le zero_lt_one (hw i).1) (k := k) hlong
+    (fun u hu => hx u (zero_le_one.trans hu.1)) (fun u hu => hy u (zero_le_one.trans hu.1))
+    (fun u hu => r.cube_at hx ha (zero_le_one.trans hu.1))
+    (fun u hu => r.cube_at hy hb (zero_le_one.trans hu.1)) (by
+      intro u hu
+      have hu₀ := zero_le_one.trans hu.1
+      apply hdec (r.transfer (x u) (y u))
+      · exact r.transfer_nonneg (r.cube_at hx ha hu₀) (r.cube_at hy hb hu₀)
+      · intro j
+        exact (Finset.sum_le_sum fun i _ => r.transfer_le (r.cube_at hx ha hu₀)
+          (r.cube_at hy hb hu₀) i j).trans (hsum j)
+      · intro j
+        obtain ⟨hl, hh⟩ := hstrip hx ha hu.1 j.castSucc
+        obtain ⟨hl', hh'⟩ := hstrip hy hb hu.1 j.castSucc
+        apply (hδ' j (mem_univ _)).trans
+        rw [show cap j.castSucc j.succ * d = r.hop j.succ j.castSucc * d +
+          r.hop j.castSucc j.succ * d by unfold cap; ring]
+        exact add_le_add (mul_le_mul_of_nonneg_left (by linarith : d ≤
+          1 - (x u j.castSucc + y u j.castSucc) / 2) (r.hop_nonneg _ _))
+          (mul_le_mul_of_nonneg_left (by linarith) (r.hop_nonneg _ _)))
+  have hW : (∑ i, w i * |x 1 i - y 1 i|) ≤ K * D 1 := by
+    dsimp only [D]; rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hw i).2 (abs_nonneg _)
+  have hE : Real.exp (k * (t - 1)) ≤ Real.exp ℓ * Real.exp (-ℓ * t) := by
+    rw [← Real.exp_add, Real.exp_le_exp]
+    nlinarith [mul_nonpos_of_nonpos_of_nonneg (show k + ℓ ≤ 0 by linarith) (sub_nonneg.mpr hlong)]
+  calc D t ≤ ∑ i, w i * |x t i - y t i| := Finset.sum_le_sum fun i _ =>
+          le_mul_of_one_le_left (abs_nonneg _) (hw i).1
+    _ ≤ _ := H
+    _ ≤ (Real.exp ℓ * Real.exp (-ℓ * t)) * (K * D 0) :=
+      mul_le_mul hE (hW.trans (mul_le_mul_of_nonneg_left (hnon 1 zero_le_one) hK.le))
+        (Finset.sum_nonneg fun i _ => mul_nonneg (zero_le_one.trans (hw i).1) (abs_nonneg _))
+        (by positivity)
+    _ = (K * Real.exp ℓ) * Real.exp (-ℓ * t) * D 0 := by ring
+    _ ≤ _ := by gcongr
+
+/-- **Unique globally attracting interior steady state.** In a nonempty chain with nonnegative
+rates, assume the two-sided persistence hypothesis (or all forward rates positive, or all
+backward rates positive) and positive total hopping rate on each internal bond. There is an
+interior zero of the MFALK field. It is the only zero in the closed cube, and every solution
+starting anywhere in that cube converges to it as time tends to infinity.
+
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Corollary 1;
+proved here with the corrected persistence hypothesis. -/
+theorem globally_attracting_steadyState {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates)
+    (hconn : ∀ j : Fin m, 0 < (r.forward j.castSucc.succ : ℝ) + r.backward j.castSucc.succ) :
+    ∃ e : Fin (m + 1) → ℝ, (∀ i, e i ∈ Ioo (0 : ℝ) 1) ∧ r.field e = 0 ∧
+      (∀ f ∈ Icc (0 : Fin (m + 1) → ℝ) 1, r.field f = 0 → f = e) ∧
+      ∀ x : ℝ → Fin (m + 1) → ℝ, (∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t) →
+        x 0 ∈ Icc 0 1 → Tendsto x atTop (𝓝 e) := by
+  obtain ⟨e, heC, he⟩ := r.exists_steadyState
+  have he' (i) : r.field e i = 0 := congrFun he i
+  have hi := r.interior_faces hP heC (fun i _ => he' i) (fun i _ => he' i)
+  have hc {v : Fin (m + 1) → ℝ} (hv : r.field v = 0) (t : ℝ) :
+      HasDerivAt (fun _ : ℝ => v) (r.field v) t := hv ▸ hasDerivAt_const t v
+  obtain ⟨ℓ, hℓ, hdec⟩ := r.contraction_after_overshoot hP hconn (ε := 1) zero_lt_one
+  have hlim (x : ℝ → Fin (m + 1) → ℝ) (hx : ∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t)
+      (ha : x 0 ∈ Icc 0 1) : Tendsto x atTop (𝓝 e) := by
+    let d := ∑ i, |x 0 i - e i|
+    have hE := (Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hℓ)).const_mul
+      ((1 + 1) * d)
+    have hE' : Tendsto (fun t : ℝ => (1 + 1) * Real.exp (-ℓ * t) * d) atTop (𝓝 0) := by
+      simpa only [Function.comp_def, id_eq, neg_mul, mul_zero, mul_assoc, mul_left_comm, mul_comm]
+        using hE
+    apply tendsto_iff_dist_tendsto_zero.mpr
+    apply squeeze_zero' (Eventually.of_forall fun _ => dist_nonneg) _ hE'
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    have h := hdec x (fun _ => e) hx (fun u _ => hc he u) ha heC t ht
+    apply le_trans _ h
+    apply (dist_pi_le_iff (Finset.sum_nonneg fun i _ => abs_nonneg (x t i - e i))).mpr
+    intro i
+    rw [Real.dist_eq]
+    exact Finset.single_le_sum (fun j _ => abs_nonneg (x t j - e j)) (Finset.mem_univ i)
+  refine ⟨e, hi, he, ?_, hlim⟩
+  intro f hf hf₀
+  exact tendsto_nhds_unique (tendsto_const_nhds : Tendsto (fun _ : ℝ => f) atTop (𝓝 f))
+    (hlim (fun _ => f) (fun t _ => hc hf₀ t) hf)
 
 end Rates
 end MFALK
