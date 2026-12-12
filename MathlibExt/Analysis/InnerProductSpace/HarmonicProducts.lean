@@ -102,8 +102,8 @@ private theorem harmonicOnNhd_mul_iff_aux {u v : E → ℝ} {D : Set E} (hD : Is
 and $v$ be harmonic on an open set $D\subseteq\mathbb R^n$. Then $uv$ is harmonic on $D$ if and
 only if $\nabla u(x)\cdot\nabla v(x)=0$ for every $x\in D$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 22.2, p. 335, https://bass.math.uconn.edu/. The proof is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+22.2, p. 335. -/
 theorem harmonicOnNhd_mul_iff {n : ℕ} {u v : EuclideanSpace ℝ (Fin n) → ℝ}
     {D : Set (EuclideanSpace ℝ (Fin n))} (hD : IsOpen D) (hu : HarmonicOnNhd u D)
     (hv : HarmonicOnNhd v D) :
@@ -113,8 +113,8 @@ theorem harmonicOnNhd_mul_iff {n : ℕ} {u v : EuclideanSpace ℝ (Fin n) → �
 /-- **A harmonic function with harmonic square is constant.** Let $D\subseteq\mathbb R^n$ be a
 connected open set, and let $h$ and $h^2$ be harmonic on $D$. Then $h$ is constant on $D$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 22.3, p. 335, https://bass.math.uconn.edu/. The proof is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+22.3, p. 335. -/
 theorem eq_of_harmonicOnNhd_sq {n : ℕ} {h : EuclideanSpace ℝ (Fin n) → ℝ}
     {D : Set (EuclideanSpace ℝ (Fin n))} (hD : IsOpen D) (hD' : IsConnected D)
     (hh : HarmonicOnNhd h D) (hh2 : HarmonicOnNhd (fun y ↦ h y ^ 2) D)
