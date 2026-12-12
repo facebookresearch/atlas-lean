@@ -95,3 +95,4 @@
 - [The infinite Post correspondence problem is Π⁰₁-complete](infinite-pcp-is-pi01-complete.md)
 - [The Post correspondence problem is undecidable for five pairs of words](the-post-correspondence-problem-is-undecidable-f.md)
 - [The Post correspondence problem is undecidable for Claus instances of size 7](pcp-is-undecidable-for-claus-instances-of-size-7.md)
+- [The fixed element Post correspondence problem is undecidable](the-fixed-element-post-correspondence-problem-is-undecidable.md)
