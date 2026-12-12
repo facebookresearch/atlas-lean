@@ -10,6 +10,6 @@ where the sum ranges over ordered pairs of nonnegative integers. The factors in 
 
 ## Sources
 
-- Felix Fontein, [*The Hasse derivative*](https://math.fontein.de/2009/08/12/the-hasse-derivative/), 12 August 2009, Theorem, assertion 4 (two-factor formula), for polynomials over a ring.
-- Elena Grigorescu (lecture), Enver Aman (notes), [*CS 860: Topics in Coding Theory, Lecture 18*](https://cs.uwaterloo.ca/~elena-g/CS860-FT25/lec18.pdf), 10 November 2025, §4, Proposition 7(2), p. 3, for polynomials over a finite field, specialized to one variable. The statement here allows noncommutative semirings as well.
-- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Polynomial.hasseDeriv_mul](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/HasseDeriv.lean#L212 "Polynomial.hasseDeriv_mul").
+- Felix Fontein, *The Hasse derivative* (2009), Theorem, assertion 4.
+- Elena Grigorescu (lecture) and Enver Aman (notes), *CS 860: Topics in Coding Theory*, Lecture 18 (2025), §4, Proposition 7(2), p. 3.
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [proved here](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/HasseDeriv.lean#L212 "Polynomial.hasseDeriv_mul").
