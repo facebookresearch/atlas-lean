@@ -23,7 +23,7 @@ For monotone valuations `v` and a partial allocation `X` (pairwise disjoint bund
 possibly unallocated), this file defines the envy graph of `X`, the smallest size of an envied
 subset of a set of goods, the most envious agents of a set and the champions of an unallocated
 good, and proves that rotating the bundles along a directed cycle of the envy graph preserves EFX
-and weakly improves every agent, so that repeated rotation reaches an EFX allocation whose envy
+and weakly improves every agent, and that repeated rotation reaches an EFX allocation whose envy
 graph is acyclic.
 
 ## Main definitions
@@ -50,12 +50,12 @@ graph is acyclic.
   with `v i ∅ = 0`, and pairwise disjoint bundles. A partial allocation is EFX when
   `(partialEFXPredicate v X).1` holds.
 * **The smallest envied size.** `minEnviedCard v X S` is the infimum of the sizes of the subsets
-  of `S` that some agent envies, so it is `0` when no agent envies `S`, a case in which the source
-  leaves it undefined. As `v k ∅ = 0`, an envied set is nonempty, so the infimum is positive
-  exactly when some agent envies `S`, and `IsMostEnviousAgent` asks for this explicitly.
+  of `S` that some agent envies; it is `0` when no agent envies `S`, a case in which the source
+  leaves it undefined. As `v k ∅ = 0`, an envied set is nonempty, and the infimum is positive
+  exactly when some agent envies `S`, which `IsMostEnviousAgent` asks for explicitly.
 * **Cycles.** A directed cycle `i₁ → ⋯ → iₖ → i₁` is the list `[i₁, …, iₖ]` of distinct agents
   with an arc from each `i` in it to `c.formPerm i` (Mathlib's `List.formPerm` sends `iₗ` to
-  `iₗ₊₁` and `iₖ` to `i₁`). The envy graph has no loops, so its directed cycles have length at
+  `iₗ₊₁` and `iₖ` to `i₁`). The envy graph has no loops, and its directed cycles have length at
   least `2`. Acyclicity is `Digraph.IsAcyclic`: no agent reaches itself by a directed walk of
   positive length. A closed walk is reduced to a directed cycle by
   `Digraph.exists_cycle_of_not_isAcyclic`, which holds for any digraph.
@@ -94,73 +94,64 @@ open Finset MathlibExt.GameTheory.FairDivision.PartialEFXAllocation
 
 variable {ι γ : Type*}
 
-/-- **Envy graph.** For valuations `v` and a partial allocation `X`, the envy graph `envyGraph v X`
-is the directed graph on the agents with an arc `i → j` exactly when `v i (X i) < v i (X j)`,
-that is, when agent `i` envies the bundle of agent `j`.
-
-Source's version: Chaudhury, Kavitha, Mehlhorn and Sgouritsa define it for an allocation with
-an unallocated pool, with an edge from `i` to `j` exactly when `v i (X i) < v i (X j)`; Chaudhury,
-Garg and Mehlhorn define it for three agents with additive valuations.
+/-- **Envy graph.** Let each agent $i$ have a monotone valuation $v_i$ on the finite sets of goods,
+with $v_i(\emptyset) = 0$, and let $X$ be a partial allocation: pairwise disjoint finite bundles
+$X_i$ of goods, one for each agent, with some goods possibly unallocated. The envy graph of $X$ is
+the directed graph on the agents with an arc $i \to j$ exactly when $v_i(X_i) < v_i(X_j)$, that is,
+when agent $i$ envies the bundle of agent $j$.
 
 Source: B. R. Chaudhury, T. Kavitha, K. Mehlhorn and A. Sgouritsa, *A little charity guarantees
-almost envy-freeness*, SIAM Journal on Computing 50(4) (2021), 1336–1358; numbering of
-arXiv:1907.04596v3 (the version read): Definition 1 (p. 8).
-
-Source: B. R. Chaudhury, J. Garg and K. Mehlhorn, *EFX exists for three agents*, Journal of the
-ACM 71(1) (2024), 1–27; numbering of arXiv:2002.05119v3 (the version read): the envy graph
-$E_X$, §2 (p. 7). -/
+almost envy-freeness*, SIAM Journal on Computing 50(4) (2021), 1336–1358, Definition 1 (p. 8;
+numbering of arXiv:1907.04596v3, the version read); also B. R. Chaudhury, J. Garg and K. Mehlhorn,
+*EFX exists for three agents*, Journal of the ACM 71(1) (2024), 1–27, the envy graph $E_X$ in §2 (p.
+7; numbering of arXiv:2002.05119v3, the version read), which is stated there for three agents with
+additive valuations. -/
 def envyGraph (v : ValuationProfile ι γ) (X : PartialAllocation ι γ) : Digraph ι where
   Adj i j := v.val i (X.val i) < v.val i (X.val j)
 
-/-- **Smallest envied subset size.** For valuations `v`, a partial allocation `X` and a set `S`
-of goods, `minEnviedCard v X S` is the smallest size of a subset `Z ⊆ S` such that
-`v k (X k) < v k Z` for some agent `k`, and `0` if no agent envies any subset of `S`.
+/-- **Smallest size of an envied subset.** Let each agent $i$ have a monotone valuation $v_i$ on the
+finite sets of goods, with $v_i(\emptyset) = 0$, and let $X$ be a partial allocation: pairwise
+disjoint finite bundles $X_i$ of goods, one for each agent, with some goods possibly unallocated.
+For a finite set $S$ of goods, $\kappa_X(S)$ is the smallest size $|Z|$ of a subset $Z \subseteq S$
+that some agent $k$ envies, $v_k(X_k) < v_k(Z)$, and $\kappa_X(S) = 0$ when no agent envies a subset
+of $S$.
 
-Source's version: Chaudhury, Garg and Mehlhorn define $\kappa_X(S)$, for three agents with
-additive valuations and a set `S` that some agent envies, as the least $\kappa_X(i, S)$ over the
-agents `i` that envy `S`, where $\kappa_X(i, S)$ is the smallest size of a subset of `S` that `i`
-envies. Here it is stated for monotone valuations and any number of agents, which gives the same
-value, and with the value `0` when no agent envies `S`, a case in which the source leaves it
-undefined.
-
-Source: B. R. Chaudhury, J. Garg and K. Mehlhorn, *EFX exists for three agents*, Journal of the
-ACM 71(1) (2024), 1–27; numbering of arXiv:2002.05119v3 (the version read): most envious agent,
-§2 (p. 6). -/
+Source: introduced here, for $\kappa_X(S)$ of B. R. Chaudhury, J. Garg and K. Mehlhorn, *EFX exists
+for three agents*, Journal of the ACM 71(1) (2024), 1–27, §2 (p. 6; numbering of arXiv:2002.05119v3,
+the version read), which is stated there for three agents with additive valuations and a set $S$
+that some agent envies. -/
 noncomputable def minEnviedCard (v : ValuationProfile ι γ) (X : PartialAllocation ι γ)
     (S : Finset γ) : ℕ :=
   sInf {n | ∃ Z ⊆ S, Z.card = n ∧ ∃ k, v.val k (X.val k) < v.val k Z}
 
-/-- **Most envious agent.** For valuations `v`, a partial allocation `X` and a set `S` of goods
-that some agent envies, agent `i` is a most envious agent of `S` when some `Z ⊆ S` with
-`Z.card = minEnviedCard v X S` satisfies `v i (X i) < v i Z`.
+/-- **Most envious agent.** Let each agent $i$ have a monotone valuation $v_i$ on the finite sets of
+goods, with $v_i(\emptyset) = 0$, and let $X$ be a partial allocation: pairwise disjoint finite
+bundles $X_i$ of goods, one for each agent, with some goods possibly unallocated. For a finite set
+$S$ of goods, let $\kappa_X(S)$ be the smallest size of a subset of $S$ that some agent $k$ envies,
+$v_k(X_k) < v_k(Z)$. If some agent envies $S$, agent $i$ is a most envious agent of $S$ when
+$v_i(X_i) < v_i(Z)$ for some $Z \subseteq S$ with $|Z| = \kappa_X(S)$.
 
-Source's version: Chaudhury, Garg and Mehlhorn define the set $A_X(S)$ of the most envious agents
-of a set `S` that some agent envies, for three agents with additive valuations, as the agents `i`
-that envy `S` with $\kappa_X(i, S) = \kappa_X(S)$. For monotone valuations this is the condition
-here, which is stated for any number of agents. Chaudhury, Kavitha, Mehlhorn and Sgouritsa, who
-introduce the notion, call `i` most envious of `S` when it envies an inclusion-wise minimal envied
-subset of `S`.
-
-Source: B. R. Chaudhury, J. Garg and K. Mehlhorn, *EFX exists for three agents*, Journal of the
-ACM 71(1) (2024), 1–27; numbering of arXiv:2002.05119v3 (the version read): most envious agent,
-§2 (p. 6). -/
+Source: introduced here, for the most envious agents $A_X(S)$ of B. R. Chaudhury, J. Garg and K.
+Mehlhorn, *EFX exists for three agents*, Journal of the ACM 71(1) (2024), 1–27, §2 (p. 6; numbering
+of arXiv:2002.05119v3, the version read), which are stated there for three agents with additive
+valuations. -/
 def IsMostEnviousAgent (v : ValuationProfile ι γ) (X : PartialAllocation ι γ) (S : Finset γ)
     (i : ι) : Prop :=
   (∃ k, v.val k (X.val k) < v.val k S) ∧
     ∃ Z ⊆ S, Z.card = minEnviedCard v X S ∧ v.val i (X.val i) < v.val i Z
 
-/-- **Champion.** For valuations `v` and a partial allocation `X`, agent `j` champions an
-unallocated good `g` with respect to agent `i` when `g` lies in the pool `unallocatedPool X` and
-`j` is a most envious agent of `insert g (X i)`.
+/-- **Champion.** Let the agents and the goods form finite sets, each agent $i$ with a monotone
+valuation $v_i$ on the sets of goods, with $v_i(\emptyset) = 0$, and let $X$ be a partial
+allocation: pairwise disjoint bundles $X_i$ of goods, one for each agent, with the goods of no
+bundle forming the pool $P_X$. For a set $S$ of goods, let $\kappa_X(S)$ be the smallest size of a
+subset of $S$ that some agent $k$ envies, $v_k(X_k) < v_k(Z)$. Agent $j$ champions a good
+$g \in P_X$ with respect to agent $i$ when some agent envies $X_i \cup \{g\}$ and
+$v_j(X_j) < v_j(Z)$ for some $Z \subseteq X_i \cup \{g\}$ with $|Z| = \kappa_X(X_i \cup \{g\})$.
 
-Source's version: Chaudhury, Garg and Mehlhorn, for three agents with additive valuations, say
-that `i` champions `j` (with respect to an unallocated good `g`) when `i` is a most envious agent
-of $X_j \cup \{g\}$; the roles of `i` and `j` are exchanged here, as on the page, which states
-it for monotone valuations and any number of agents.
-
-Source: B. R. Chaudhury, J. Garg and K. Mehlhorn, *EFX exists for three agents*, Journal of the
-ACM 71(1) (2024), 1–27; numbering of arXiv:2002.05119v3 (the version read): champions and the
-champion graph, §2 (p. 6). -/
+Source: introduced here, for the champions of B. R. Chaudhury, J. Garg and K. Mehlhorn, *EFX exists
+for three agents*, Journal of the ACM 71(1) (2024), 1–27, §2 (p. 6; numbering of arXiv:2002.05119v3,
+the version read), which are stated there for three agents with additive valuations, with the roles
+of $i$ and $j$ exchanged. -/
 def Champions [Fintype ι] [Fintype γ] [DecidableEq γ] (v : ValuationProfile ι γ)
     (X : PartialAllocation ι γ) (j i : ι) (g : γ) : Prop :=
   g ∈ unallocatedPool X ∧ IsMostEnviousAgent v X (insert g (X.val i)) j
@@ -171,20 +162,24 @@ variable [DecidableEq ι]
 
 -- The rotation of `X` along `c`: each agent `i` gets the bundle of `c.formPerm i`, so each agent
 -- of `c` gets the bundle of the next one and every other agent keeps its bundle.
+@[nolint docBlame]
 def rotate (X : PartialAllocation ι γ) (c : List ι) : PartialAllocation ι γ :=
   ⟨fun i => X.val (c.formPerm i), fun _ _ hij => X.property ((c.formPerm).injective.ne hij)⟩
 
 -- One rotation of the bundles along a directed cycle `i₁ → ⋯ → iₖ → i₁` of the envy graph, given
 -- as the nonempty list `c = [i₁, …, iₖ]` of distinct agents with an arc from each `i` in it to
 -- `c.formPerm i`.
+@[nolint docBlame]
 def IsRotationStep (v : ValuationProfile ι γ) (X Y : PartialAllocation ι γ) : Prop :=
   ∃ c : List ι, c ≠ [] ∧ (c.Nodup ∧ ∀ i ∈ c, (envyGraph v X).Adj i (c.formPerm i)) ∧
     Y = rotate X c
 
+-- The bundle of an agent after the rotation is the bundle of the next agent of the list.
 theorem rotate_val (X : PartialAllocation ι γ) (c : List ι) (i : ι) :
     (rotate X c).val i = X.val (c.formPerm i) :=
   rfl
 
+-- An agent off the list keeps its bundle.
 theorem rotate_val_of_notMem (X : PartialAllocation ι γ) {c : List ι} {i : ι} (hi : i ∉ c) :
     (rotate X c).val i = X.val i := by
   rw [rotate_val, List.formPerm_apply_of_notMem hi]
@@ -209,24 +204,20 @@ private theorem biUnion_rotate [Fintype ι] [DecidableEq γ] (X : PartialAllocat
   · rintro ⟨j, hj⟩
     exact ⟨c.formPerm.symm j, by rwa [Equiv.apply_symm_apply]⟩
 
-/-- **Envy-cycle rotation preserves EFX and weakly improves every agent.** Let `X` be an EFX
-partial allocation for valuations `v`, that is, `v i ((X j).erase g) ≤ v i (X i)` for all agents
-`i`, `j` and every `g ∈ X j`, and let `c = [i₁, …, iₖ]` be a directed cycle
-`i₁ → ⋯ → iₖ → i₁` of its envy graph, possibly empty: distinct agents with an arc from each `i`
-in `c` to `c.formPerm i`, the next agent of `c` (the last wrapping to the first). Let
-`rotate X c` give each `iₗ` the bundle of `iₗ₊₁` (indices modulo `k`) and keep all other bundles.
-Then `rotate X c` is EFX, `v i (X i) ≤ v i (rotate X c i)` for every agent `i`, with strict
-inequality for the agents of `c`, the multiset of bundles is unchanged, and so is the pool of
-unallocated goods.
-
-Source's version: Chaudhury, Kavitha, Mehlhorn and Sgouritsa state that the rotated allocation is
-EFX and has a larger social welfare $\sum_i v_i(X_i)$; their proof shows that every agent weakly
-gains, every agent of the cycle strictly, and that the rotated allocation is a permutation of `X`.
-The pool is kept by the construction.
+/-- **Envy-cycle rotation preserves EFX and weakly improves every agent.** Let the agents and the
+goods form finite sets, each agent $i$ with a monotone valuation $v_i$ on the sets of goods, with
+$v_i(\emptyset) = 0$. Let $X$ be a partial allocation, pairwise disjoint bundles $X_i$ of goods with
+the goods of no bundle forming the pool $P_X$, that is EFX: $v_i(X_j \setminus \{g\}) \le v_i(X_i)$
+for all agents $i, j$ and every $g \in X_j$. Let $i_1 \to i_2 \to \dots \to i_k \to i_1$, with
+$k \ge 0$, be a directed cycle of distinct agents in the envy graph of $X$, which has an arc
+$i \to j$ when $v_i(X_i) < v_i(X_j)$. Let $X'$ give each $i_l$ the bundle $X_{i_{l+1}}$, with
+$i_{k+1} = i_1$, and keep every other bundle. Then $X'$ is EFX, $v_i(X_i) \le v_i(X'_i)$ for every
+agent $i$, with strict inequality for the agents of the cycle, the bundles of $X'$ are those of $X$,
+counted with multiplicity, and $P_{X'} = P_X$.
 
 Source: B. R. Chaudhury, T. Kavitha, K. Mehlhorn and A. Sgouritsa, *A little charity guarantees
-almost envy-freeness*, SIAM Journal on Computing 50(4) (2021), 1336–1358; numbering of
-arXiv:1907.04596v3 (the version read): Lemma 2 and its proof (pp. 8–9). -/
+almost envy-freeness*, SIAM Journal on Computing 50(4) (2021), 1336–1358, Lemma 2 and its proof (pp.
+8–9; numbering of arXiv:1907.04596v3, the version read). -/
 theorem rotate_spec [Fintype ι] [Fintype γ] [DecidableEq γ] {v : ValuationProfile ι γ}
     {X : PartialAllocation ι γ} (hX : (partialEFXPredicate v X).1) {c : List ι}
     (hc : c.Nodup ∧ ∀ i ∈ c, (envyGraph v X).Adj i (c.formPerm i)) :
@@ -256,20 +247,21 @@ private theorem welfare_lt_rotate [Fintype ι] {v : ValuationProfile ι γ}
   obtain ⟨i, hi⟩ := List.exists_mem_of_ne_nil c hne
   exact Finset.sum_lt_sum (fun j _ => le_rotate hc j) ⟨i, mem_univ i, hc i hi⟩
 
-/-- **Envy-cycle elimination reaches an acyclic envy graph.** For valuations `v` and an EFX partial
-allocation `X`, there is a partial allocation `Y` reached from `X` by finitely many rotations
-along directed cycles of the envy graph (`IsRotationStep`), such that `Y` is EFX, the envy graph
-of `Y` is acyclic (`Digraph.IsAcyclic`: no agent reaches itself by a directed walk of positive
-length), and `v i (X i) ≤ v i (Y i)` for every agent `i`.
+/-- **Envy-cycle elimination reaches an acyclic envy graph.** Let the agents and the goods form
+finite sets, each agent $i$ with a monotone valuation $v_i$ on the sets of goods, with
+$v_i(\emptyset) = 0$, and let $X$ be a partial allocation, pairwise disjoint bundles $X_i$ of goods,
+that is EFX: $v_i(X_j \setminus \{g\}) \le v_i(X_i)$ for all agents $i, j$ and every $g \in X_j$.
+The envy graph of an allocation $Y$ has an arc $i \to j$ when $v_i(Y_i) < v_i(Y_j)$, and rotating
+$Y$ along a directed cycle $i_1 \to \dots \to i_k \to i_1$ of distinct agents, $k \ge 1$, gives each
+$i_l$ the bundle $Y_{i_{l+1}}$, with $i_{k+1} = i_1$, and keeps every other bundle. Then finitely
+many such rotations lead from $X$ to a partial allocation $Y$ that is EFX, whose envy graph is
+acyclic (no agent reaches itself by a directed walk of positive length), and with
+$v_i(X_i) \le v_i(Y_i)$ for every agent $i$.
 
-Source's version: Chaudhury, Kavitha, Mehlhorn and Sgouritsa note after their Definition 1 that
-cycles can be removed from the envy graph without losing the EFX property (by their Lemma 2), so
-that the envy graph can be kept acyclic. Their Lemma 2 gives the strict increase of the social
-welfare $\sum_i v_i(X_i)$ under a rotation; the induction that ends the rotations is derived here.
-
-Source: B. R. Chaudhury, T. Kavitha, K. Mehlhorn and A. Sgouritsa, *A little charity guarantees
-almost envy-freeness*, SIAM Journal on Computing 50(4) (2021), 1336–1358; numbering of
-arXiv:1907.04596v3 (the version read): the remark after Definition 1, and Lemma 2 (p. 8). -/
+Source: derived here, for the remark after Definition 1 (p. 8) of B. R. Chaudhury, T. Kavitha, K.
+Mehlhorn and A. Sgouritsa, *A little charity guarantees almost envy-freeness*, SIAM Journal on
+Computing 50(4) (2021), 1336–1358 (numbering of arXiv:1907.04596v3, the version read), which, with
+their Lemma 2, says that cycles can be removed from the envy graph, keeping it acyclic. -/
 theorem exists_reflTransGen_isRotationStep [Fintype ι] [Fintype γ] [DecidableEq γ]
     {v : ValuationProfile ι γ} {X : PartialAllocation ι γ} (hX : (partialEFXPredicate v X).1) :
     ∃ Y, Relation.ReflTransGen (IsRotationStep v) X Y ∧ (partialEFXPredicate v Y).1 ∧
