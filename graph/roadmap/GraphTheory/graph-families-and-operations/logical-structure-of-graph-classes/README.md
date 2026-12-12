@@ -9,6 +9,8 @@
 - [Flip-width](flip-width.md)
 - [Isolating vertices by a flip](flip-width-isolating-vertices.md)
 - [Bounding flip-width by cop-width](flip-width-cop-bound.md)
+- [Cop-width is at most the weak coloring number at twice the radius, plus one](cop-width-weak-coloring-bound.md)
+- [Bounded expansion gives bounded cop-width at every finite radius](bounded-expansion-bounded-cop-width.md)
 - [Flip-width is invariant under complementation](flip-width-complement.md)
 - [Flip-width does not increase on induced subgraphs](flip-width-induced-subgraphs.md)
 - [Classes of bounded expansion, clique-width or twin-width have bounded flip-width](bounded-flip-width-contains-bounded-expansion-and-twin-width.md)
