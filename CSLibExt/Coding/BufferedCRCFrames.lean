@@ -148,8 +148,8 @@ as implicitly in the source; the proof does not use this hypothesis.
 
 Sources: ATLAS, "A fixed-length CRC frame parser recovers every encoded payload";
 A. S. Tanenbaum and D. J. Wetherall, *Computer Networks*, 5th ed., Pearson, 2011,
-Chapter 3; W. W. Peterson and D. T. Brown, "Cyclic codes for error detection",
-*Proceedings of the IRE* 49(1), 1961, pp. 228–235.
+Chapter 3 (not read; unverified); W. W. Peterson and D. T. Brown, "Cyclic codes for error
+detection", *Proceedings of the IRE* 49(1), 1961, pp. 228–235 (not read; unverified).
 
 Source: L. L. Peterson and B. S. Davie, *Computer Networks: A Systems Approach*,
 version 6.2-dev (consulted December 10, 2026), §2.4.2,
