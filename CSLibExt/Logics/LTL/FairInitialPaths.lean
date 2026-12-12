@@ -7,9 +7,18 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.LTL.Basic
 public import CSLibExt.Logics.LTL.FragmentBuchi
+
+/-!
+# Fair initial paths and fair LTL satisfaction
+
+For a labelled transition system with initial states and a state labelling, paths are the
+infinite runs, initial paths start in an initial state, atoms hold by label membership, and LTL
+truth is the usual satisfaction relation. Fairness constraints translate to their LTL
+formulas, an assumption is their conjunction, and fair satisfaction quantifies over the
+initial paths that meet the assumption. Every component is defined by its specifying clause.
+-/
 
 @[expose] public section
 
@@ -90,8 +99,40 @@ the first state. Satisfaction under that assumption quantifies over every fair i
 Sources: C. Baier and J.-P. Katoen, *Principles of Model Checking*, MIT Press, 2008,
 Definitions 5.25–5.26; J.-P. Katoen, *Model Checking*, Lecture 14: Fairness, RWTH Aachen,
 2019, slides 12, 14 and 15. -/
-def_wanted fair_initial_path_semantics {State Label Atom : Type*}
+@[nolint unusedArguments defsWithUnderscore]
+def fair_initial_path_semantics {State Label Atom : Type*}
     (lts : Cslib.LTS State Label) (initial : Set State) (labelling : State → Set Atom)
-    (noTerminal : ∀ s, ¬ lts.IsTerminal s) : FairPathSemantics lts initial labelling
+    (noTerminal : ∀ s, ¬ lts.IsTerminal s) : FairPathSemantics lts initial labelling :=
+  let constraint : FairnessConstraint Atom → Formula Atom := fun c =>
+    match c with
+    | .unconditional C => Formula.always (Formula.eventually C.toLTL)
+    | .strong B C =>
+      Formula.imp (Formula.always (Formula.eventually B.toLTL))
+        (Formula.always (Formula.eventually C.toLTL))
+    | .weak B C =>
+      Formula.imp (Formula.eventually (Formula.always B.toLTL))
+        (Formula.always (Formula.eventually C.toLTL))
+  let assumption : List (FairnessConstraint Atom) → Formula Atom := fun A =>
+    A.foldr (fun c rest => Formula.and (constraint c) rest) Formula.top
+  let valuation : State → Atom → Prop := fun s p => p ∈ labelling s
+  { paths := {run | lts.OmegaRun run}
+    initialPaths := {run | lts.OmegaRun run ∧ run 0 ∈ initial}
+    valuation := valuation
+    holds := fun run φ => Satisfies valuation run φ
+    constraintFormula := constraint
+    assumptionFormula := assumption
+    fairPaths := fun A => {run | lts.OmegaRun run ∧ Satisfies valuation run (assumption A)}
+    satisfiesFair := fun A φ => ∀ run, (lts.OmegaRun run ∧ run 0 ∈ initial) →
+      (lts.OmegaRun run ∧ Satisfies valuation run (assumption A)) → Satisfies valuation run φ
+    paths_spec := fun _ => Iff.rfl
+    initialPaths_spec := fun _ => Iff.rfl
+    valuation_spec := fun _ _ => Iff.rfl
+    holds_spec := fun _ _ => Iff.rfl
+    unconditional_spec := fun _ => rfl
+    strong_spec := fun _ _ => rfl
+    weak_spec := fun _ _ => rfl
+    assumptionFormula_spec := fun _ => rfl
+    fairPaths_spec := fun _ _ => Iff.rfl
+    satisfiesFair_spec := fun _ _ => Iff.rfl }
 
 end WantedExt.Logic.FairInitialPathsWanted
