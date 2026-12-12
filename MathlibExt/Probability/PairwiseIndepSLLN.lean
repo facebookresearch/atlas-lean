@@ -160,7 +160,7 @@ theorem variance_partialSumIndicators_le
     variance (partialSumIndicators A n) μ ≤
     integral μ (partialSumIndicators A n) := by
 
-  rw [partialSumIndicators_eq]
+  rw [integral_partialSumIndicators A hA n, partialSumIndicators_eq]
 
   have hmem : ∀ i ∈ Finset.range n, MemLp ((A i).indicator (1 : Ω → ℝ)) 2 μ :=
     fun i _ => memLp_indicator_one (hA i)
@@ -171,13 +171,8 @@ theorem variance_partialSumIndicators_le
 
   rw [IndepFun.variance_sum hmem hindepFun]
 
-  show _ ≤ ∫ ω, (∑ i ∈ Finset.range n, (A i).indicator (1 : Ω → ℝ)) ω ∂μ
-  simp_rw [Finset.sum_apply]
-  rw [integral_finsetSum _ (fun i hi => (hmem i hi).integrable one_le_two)]
-
   apply Finset.sum_le_sum
   intro i _
-  rw [integral_indicator_one (hA i), measureReal_def]
   exact variance_indicator_le (hA i)
 
 /-- **Divergent total probability makes the expected partial sums diverge.** Let $\mu$ be a
@@ -270,6 +265,28 @@ lemma sllnSubseq_pos {A : ℕ → Set Ω}
   have h2 : ∫ ω, partialSumIndicators A 0 ω ∂μ = 0 := by simp [partialSumIndicators]
   linarith [show 0 < ((k : ℝ) + 1) ^ 2 from by positivity]
 
+/-- **Upper bound for the expected partial sums along the subsequence.** Let $\mu$ be a probability
+measure on $\Omega$, let $A_0, A_1, \dots \subseteq \Omega$ be measurable sets, let
+$S_n = \sum_{i<n} 1_{A_i}$, and suppose that $\mathbb{E}[S_n] \to \infty$. For $k \in \mathbb{N}$
+let $\varphi(k)$ be the least $n$ with $\mathbb{E}[S_n] \ge (k+1)^2$. Then
+$\mathbb{E}[S_{\varphi(k)}] < (k+1)^2 + 1$ for every $k \in \mathbb{N}$.
+
+This holds because $\mathbb{E}[S_{\varphi(k)-1}] < (k+1)^2$ and the expectation grows by at most
+one per step. -/
+lemma ES_sllnSubseq_upper_bound {A : ℕ → Set Ω}
+    (hA : ∀ i, MeasurableSet (A i))
+    (hES_top : Filter.Tendsto (fun n => ∫ ω, partialSumIndicators A n ω ∂μ)
+      Filter.atTop Filter.atTop)
+    (k : ℕ) :
+    ∫ ω, partialSumIndicators A (sllnSubseq hES_top k) ω ∂μ < ((k : ℝ) + 1) ^ 2 + 1 := by
+  classical
+  have hpos : 0 < sllnSubseq hES_top k := sllnSubseq_pos hES_top k
+  obtain ⟨m, hm⟩ : ∃ m, sllnSubseq hES_top k = m + 1 :=
+    ⟨sllnSubseq hES_top k - 1, (Nat.succ_pred_eq_of_pos hpos).symm⟩
+  have hmin_m : ∫ ω, partialSumIndicators A m ω ∂μ < ((k : ℝ) + 1) ^ 2 :=
+    not_le.mp (Nat.find_min _ (by omega : m < sllnSubseq hES_top k))
+  rw [hm]; linarith [ES_step_le_one (μ := μ) A hA m]
+
 /-- **The quadratic subsequence is strictly increasing.** Let $\mu$ be a probability measure
 on $\Omega$, let $A_0, A_1, \dots$ be measurable subsets of $\Omega$, write
 $S_n = \sum_{i < n} 1_{A_i}$, and suppose that $\mathbb{E}[S_n] = \int S_n \, d\mu \to \infty$
@@ -282,14 +299,7 @@ lemma sllnSubseq_strictMono {A : ℕ → Set Ω}
     StrictMono (sllnSubseq hES_top) := by
   classical
   intro k k' hkk'
-  have hpos : 0 < sllnSubseq hES_top k := sllnSubseq_pos hES_top k
-  obtain ⟨m, hm⟩ : ∃ m, sllnSubseq hES_top k = m + 1 :=
-    ⟨sllnSubseq hES_top k - 1, (Nat.succ_pred_eq_of_pos hpos).symm⟩
-  have hmin_m : ∫ ω, partialSumIndicators A m ω ∂μ < ((k : ℝ) + 1) ^ 2 :=
-    not_le.mp (Nat.find_min _ (by omega : m < sllnSubseq hES_top k))
-  have hub : ∫ ω, partialSumIndicators A (sllnSubseq hES_top k) ω ∂μ <
-      ((k : ℝ) + 1) ^ 2 + 1 := by
-    rw [hm]; linarith [ES_step_le_one (μ := μ) A hA m]
+  have hub := ES_sllnSubseq_upper_bound hA hES_top k
   have hthresh : ((k : ℝ) + 1) ^ 2 + 1 ≤ ((k' : ℝ) + 1) ^ 2 := by
     have : (k : ℝ) + 2 ≤ (k' : ℝ) + 1 := by exact_mod_cast Nat.add_le_add_right hkk' 1
     nlinarith
@@ -483,28 +493,6 @@ lemma exists_bracket_of_strictMono (φ : ℕ → ℕ) (hφ : StrictMono φ) (n :
     have hkk : k - 1 + 1 = k := Nat.succ_pred_eq_of_pos hk_pos
     rwa [hkk] at hmm
 
-/-- **Upper bound for the expected partial sums along the subsequence.** Let $\mu$ be a probability
-measure on $\Omega$, let $A_0, A_1, \dots \subseteq \Omega$ be measurable sets, let
-$S_n = \sum_{i<n} 1_{A_i}$, and suppose that $\mathbb{E}[S_n] \to \infty$. For $k \in \mathbb{N}$
-let $\varphi(k)$ be the least $n$ with $\mathbb{E}[S_n] \ge (k+1)^2$. Then
-$\mathbb{E}[S_{\varphi(k)}] < (k+1)^2 + 1$ for every $k \in \mathbb{N}$.
-
-This holds because $\mathbb{E}[S_{\varphi(k)-1}] < (k+1)^2$ and the expectation grows by at most
-one per step. -/
-lemma ES_sllnSubseq_upper_bound {A : ℕ → Set Ω}
-    (hA : ∀ i, MeasurableSet (A i))
-    (hES_top : Filter.Tendsto (fun n => ∫ ω, partialSumIndicators A n ω ∂μ)
-      Filter.atTop Filter.atTop)
-    (k : ℕ) :
-    ∫ ω, partialSumIndicators A (sllnSubseq hES_top k) ω ∂μ < ((k : ℝ) + 1) ^ 2 + 1 := by
-  classical
-  have hpos : 0 < sllnSubseq hES_top k := sllnSubseq_pos hES_top k
-  obtain ⟨m, hm⟩ : ∃ m, sllnSubseq hES_top k = m + 1 :=
-    ⟨sllnSubseq hES_top k - 1, (Nat.succ_pred_eq_of_pos hpos).symm⟩
-  have hmin_m : ∫ ω, partialSumIndicators A m ω ∂μ < ((k : ℝ) + 1) ^ 2 :=
-    not_le.mp (Nat.find_min _ (by omega : m < sllnSubseq hES_top k))
-  rw [hm]; linarith [ES_step_le_one (μ := μ) A hA m]
-
 /-- **Ratios of consecutive subsequence expectations tend to one.** Let $\mu$ be a probability
 measure on $\Omega$, let $A_0, A_1, \dots \subseteq \Omega$ be measurable sets, let
 $S_n = \sum_{i<n} 1_{A_i}$, and suppose that $\mathbb{E}[S_n] \to \infty$. For $k \in \mathbb{N}$
@@ -597,7 +585,6 @@ theorem pairwise_indep_slln
     have hfin := summable_chebyshev_subseq A hA_meas hA_indep hES_top _ hε
     filter_upwards [ae_eventually_notMem hfin] with ω hω
     exact hω.mono (fun k hk => not_le.mp hk)
-
   filter_upwards [hφ_ae] with ω hω_subseq
   rw [Metric.tendsto_atTop]
   intro ε hε
@@ -639,14 +626,12 @@ theorem pairwise_indep_slln
   set r₁ := partialSumIndicators A (φ (k + 1)) ω / (∫ ω', partialSumIndicators A (φ (k + 1)) ω' ∂μ)
   set ρ := (∫ ω', partialSumIndicators A (φ (k + 1)) ω' ∂μ) / (∫ ω', partialSumIndicators A (φ k) ω' ∂μ)
   have hρ_pos : 0 < ρ := div_pos hEφk1 hEφk
-
   have hub_eq : partialSumIndicators A (φ (k + 1)) ω /
       (∫ ω', partialSumIndicators A (φ k) ω' ∂μ) = r₁ * ρ := by
     simp only [r₁, ρ]; field_simp
   have hlb_eq : partialSumIndicators A (φ k) ω /
       (∫ ω', partialSumIndicators A (φ (k + 1)) ω' ∂μ) = r₀ / ρ := by
     simp only [r₀, ρ]; field_simp
-
   have h_lower : r₀ / ρ ≤
       partialSumIndicators A n ω / (∫ ω', partialSumIndicators A n ω' ∂μ) := by
     rw [← hlb_eq]
@@ -664,7 +649,6 @@ theorem pairwise_indep_slln
       _ ≤ partialSumIndicators A (φ (k + 1)) ω / (∫ ω', partialSumIndicators A (φ k) ω' ∂μ) :=
           div_le_div_of_nonneg_right hSn_ub hEφk.le
   rw [Real.dist_eq]
-
   have hub_bound : |r₁ * ρ - 1| < ε := by
     have heq : r₁ * ρ - 1 = (r₁ - 1) * (ρ - 1) + (r₁ - 1) + (ρ - 1) := by ring
     rw [heq]
@@ -680,7 +664,6 @@ theorem pairwise_indep_slln
           linarith
       _ = δ ^ 2 + 2 * δ := by ring
       _ < ε := hδ_sq_bound
-
   have hlb_bound : |r₀ / ρ - 1| < ε := by
     have hρ_lb : 1 / 2 < ρ := by
       have := (abs_sub_lt_iff.mp h_ρk).2; linarith
@@ -696,7 +679,6 @@ theorem pairwise_indep_slln
           div_le_div_of_nonneg_left (by linarith) (by linarith) (le_of_lt hρ_lb)
       _ = 4 * δ := by ring
       _ ≤ ε := by linarith
-
   set q := partialSumIndicators A n ω / (∫ ω', partialSumIndicators A n ω' ∂μ) with hq_def
   have hq_lb : 1 - ε < q := by
     have := (abs_sub_lt_iff.mp hlb_bound).2

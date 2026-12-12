@@ -156,7 +156,8 @@ def nodalCapacitance {nN nB : ℕ} (B : Matrix (Fin nN) (Fin nB) ℝ)
     Matrix.diagonal (fun e : ↥Cset => Cval (e : Fin nB)) *
     (capacitorIncidence B Cset)ᵀ
 
-/-- The nodal conductance matrix `Br * diagonal (1 / R) * Brᵀ`. -/
+/-- The nodal conductance matrix `Br * diagonal (1 / R) * Brᵀ`. With `0⁻¹ = 0` a branch with
+zero resistance contributes conductance `0`; the intended domain is positive resistances. -/
 noncomputable def nodalConductance {nN nB : ℕ} (B : Matrix (Fin nN) (Fin nB) ℝ)
     (Rset : Finset (Fin nB)) (Rval : Fin nB → ℝ) : Matrix (Fin nN) (Fin nN) ℝ :=
   resistorIncidence B Rset *
@@ -185,7 +186,8 @@ def satisfiesStampingHypotheses {nB : ℕ} (Rset Lset Cset Sset : Finset (Fin nB
 /-- The carrier branch equations: zero potential at the ground
 node, branch voltages from node potentials, nodal current balance
 against the supplied injection, and the resistor, capacitor,
-inductor and independent voltage-source element laws. -/
+inductor and independent voltage-source element laws (`deriv` is `0`
+where the function is not differentiable). -/
 def satisfiesBranchEquations {nN nB : ℕ} (B : Matrix (Fin nN) (Fin nB) ℝ)
     (Rset Lset Cset Sset : Finset (Fin nB)) (Rval Lval Cval sourceVal : Fin nB → ℝ)
     (ground : Fin nN) (j : ℝ → Fin nN → ℝ)
@@ -203,7 +205,8 @@ def satisfiesBranchEquations {nN nB : ℕ} (B : Matrix (Fin nN) (Fin nB) ℝ)
 /-- The stamped equations: zero potential at the ground node, the
 assembled nodal equation with capacitor, resistor, inductor and
 voltage-source blocks, the inductor voltage equation, and the
-voltage-source constraint on node potentials. -/
+voltage-source constraint on node potentials (`deriv` is `0` where the
+function is not differentiable). -/
 def satisfiesStampedEquations {nN nB : ℕ} (B : Matrix (Fin nN) (Fin nB) ℝ)
     (Rset Lset Cset Sset : Finset (Fin nB)) (Rval Lval Cval sourceVal : Fin nB → ℝ)
     (ground : Fin nN) (j : ℝ → Fin nN → ℝ)
@@ -364,9 +367,9 @@ lemma physicalIncidence_mulVec_apply {nN nB : ℕ}
         Finset.sum_sub_distrib _ _
     _ = _ := by rw [htail, hhead]
 
-/-- **Column partition of nodal current balance.** Applied to a
-branch current vector, the full incidence matrix splits as the sum
-of its four class blocks applied to the restricted currents. -/
+/-- **Column partition of nodal current balance.** For a partition of the branches into the four
+classes, applied to a branch current vector, the full incidence matrix splits as the sum of its four
+class blocks applied to the restricted currents. -/
 lemma incidence_mulVec_eq_sum_restricted {nN nB : ℕ}
     (B : Matrix (Fin nN) (Fin nB) ℝ) (Rset Lset Cset Sset : Finset (Fin nB))
     (hpart : IsBranchPartition nB Rset Lset Cset Sset) (iB : Fin nB → ℝ) :
@@ -378,42 +381,59 @@ lemma incidence_mulVec_eq_sum_restricted {nN nB : ℕ}
       Disjoint Lset Cset ∧ Disjoint Lset Sset ∧ Disjoint Cset Sset ∧
       Rset ∪ Lset ∪ Cset ∪ Sset = Finset.univ := hpart
   obtain ⟨hRL, hRC, hRS, hLC, hLS, hCS, hunion⟩ := hpart'
-  have hC : ∀ n : Fin nN, (capacitorIncidence B Cset *ᵥ restrictVector Cset iB) n =
-      ∑ e ∈ Cset, B n e * iB e := by
-    intro n
-    simp only [Matrix.mulVec, dotProduct, capacitorIncidence, restrictVector]
-    exact sum_subtype_eq_sum_mem Cset (fun e' => B n e' * iB e')
-  have hR : ∀ n : Fin nN, (resistorIncidence B Rset *ᵥ restrictVector Rset iB) n =
-      ∑ e ∈ Rset, B n e * iB e := by
-    intro n
-    simp only [Matrix.mulVec, dotProduct, resistorIncidence, restrictVector]
-    exact sum_subtype_eq_sum_mem Rset (fun e' => B n e' * iB e')
-  have hL : ∀ n : Fin nN, (inductorIncidence B Lset *ᵥ restrictVector Lset iB) n =
-      ∑ e ∈ Lset, B n e * iB e := by
-    intro n
-    simp only [Matrix.mulVec, dotProduct, inductorIncidence, restrictVector]
-    exact sum_subtype_eq_sum_mem Lset (fun e' => B n e' * iB e')
-  have hS : ∀ n : Fin nN, (voltageSourceIncidence B Sset *ᵥ restrictVector Sset iB) n =
-      ∑ e ∈ Sset, B n e * iB e := by
-    intro n
-    simp only [Matrix.mulVec, dotProduct, voltageSourceIncidence, restrictVector]
-    exact sum_subtype_eq_sum_mem Sset (fun e' => B n e' * iB e')
   have dRLC : Disjoint (Rset ∪ Lset) Cset :=
     Finset.disjoint_union_left.mpr ⟨hRC, hLC⟩
   have dRLCS : Disjoint (Rset ∪ Lset ∪ Cset) Sset :=
     Finset.disjoint_union_left.mpr ⟨Finset.disjoint_union_left.mpr ⟨hRS, hLS⟩, hCS⟩
   funext n
-  simp only [Pi.add_apply]
-  rw [hC n, hR n, hL n, hS n]
-  simp only [Matrix.mulVec, dotProduct]
+  have hclass : ∀ s : Finset (Fin nB), (∑ e : ↥s, B n e * iB e) = ∑ e ∈ s, B n e * iB e :=
+    fun s => sum_subtype_eq_sum_mem s (fun e => B n e * iB e)
+  simp only [Pi.add_apply, Matrix.mulVec, dotProduct, capacitorIncidence, resistorIncidence,
+    inductorIncidence, voltageSourceIncidence, restrictVector, hclass]
   rw [← hunion, Finset.sum_union dRLCS, Finset.sum_union dRLC, Finset.sum_union hRL]
   ac_rfl
 
 /-! ### D. Stamping equivalence and validation -/
 
-/-- Forward stamping: branch equations with differentiable node
-potentials give the stamped equations for the restricted inductor
-and voltage-source currents. -/
+/-- For node potentials `v` differentiable at `t` with branch voltages `vb s = Bᵀ *ᵥ v s` for
+every `s : ℝ`, the capacitance block applied to `deriv v t` equals the capacitor incidence applied
+to `restrictVector Cset i`, for any branch current vector `i` with
+`i e = Cval e * deriv (fun s => vb s e) t` on every capacitor branch `e`. -/
+private theorem nodalCapacitance_mulVec_deriv_eq {nN nB : ℕ}
+    (B : Matrix (Fin nN) (Fin nB) ℝ) (Cset : Finset (Fin nB)) (Cval : Fin nB → ℝ)
+    {v : ℝ → Fin nN → ℝ} {vb : ℝ → Fin nB → ℝ} (hvb : ∀ s : ℝ, vb s = Bᵀ *ᵥ v s)
+    {t : ℝ} (hv : DifferentiableAt ℝ v t) (i : Fin nB → ℝ)
+    (hi : ∀ e : Fin nB, e ∈ Cset → i e = Cval e * deriv (fun s => vb s e) t) :
+    nodalCapacitance B Cset Cval *ᵥ deriv v t =
+      capacitorIncidence B Cset *ᵥ restrictVector Cset i := by
+  funext n
+  rw [nodalCapacitance_mulVec_apply]
+  show _ = ∑ e : ↥Cset, B n e * i e
+  apply Finset.sum_congr rfl
+  intro e _
+  rw [hi e e.property, mulVec_deriv_apply _ hv]
+  simp only [capacitorIncidence_transpose_mulVec_apply, hvb]
+
+/-- For resistances positive on `Rset` and branch voltages `vb = Bᵀ *ᵥ w`, the conductance block
+applied to `w` equals the resistor incidence applied to `restrictVector Rset i`, for any branch
+current vector `i` with `vb e = Rval e * i e` on every resistor branch `e`. -/
+private theorem nodalConductance_mulVec_eq {nN nB : ℕ}
+    (B : Matrix (Fin nN) (Fin nB) ℝ) (Rset : Finset (Fin nB)) (Rval : Fin nB → ℝ)
+    (hRpos : ∀ e : Fin nB, e ∈ Rset → 0 < Rval e) {w : Fin nN → ℝ} {vb : Fin nB → ℝ}
+    (hvb : vb = Bᵀ *ᵥ w) (i : Fin nB → ℝ) (hi : ∀ e : Fin nB, e ∈ Rset → vb e = Rval e * i e) :
+    nodalConductance B Rset Rval *ᵥ w = resistorIncidence B Rset *ᵥ restrictVector Rset i := by
+  subst hvb
+  funext n
+  rw [nodalConductance_mulVec_apply]
+  show _ = ∑ e : ↥Rset, B n e * i e
+  apply Finset.sum_congr rfl
+  intro e _
+  rw [resistorIncidence_transpose_mulVec_apply, hi e e.property,
+    inv_mul_cancel_left₀ (hRpos e e.property).ne']
+
+/-- Forward stamping: under the stamping hypotheses, branch equations with node potentials and
+restricted inductor currents differentiable on `ℝ` give the stamped equations for the restricted
+inductor and voltage-source currents. -/
 theorem satisfiesStampedEquations_of_satisfiesBranchEquations
     {nN nB : ℕ} (B : Matrix (Fin nN) (Fin nB) ℝ)
     (Rset Lset Cset Sset : Finset (Fin nB)) (Rval Lval Cval sourceVal : Fin nB → ℝ)
@@ -443,44 +463,11 @@ theorem satisfiesStampedEquations_of_satisfiesBranchEquations
       (∀ (t : ℝ) (e : Fin nB), e ∈ Sset → vb t e = sourceVal e) := h
   obtain ⟨hground, hvb, hkcl, hR, hC, hL, hS⟩ := h'
   have hCblk : ∀ t : ℝ, nodalCapacitance B Cset Cval *ᵥ deriv v t =
-      capacitorIncidence B Cset *ᵥ restrictVector Cset (iB t) := by
-    intro t
-    funext n
-    have hRHS : (capacitorIncidence B Cset *ᵥ restrictVector Cset (iB t)) n =
-        ∑ e : ↥Cset, B n e * iB t e := by
-      simp only [Matrix.mulVec, dotProduct, capacitorIncidence, restrictVector]
-    rw [nodalCapacitance_mulVec_apply, hRHS]
-    apply Finset.sum_congr rfl
-    intro e _
-    have hBc : ((capacitorIncidence B Cset)ᵀ *ᵥ deriv v t) e =
-        deriv (fun s => vb s (e : Fin nB)) t := by
-      have h1 := mulVec_deriv_apply ((capacitorIncidence B Cset)ᵀ) (hv t) e
-      have h2 : (fun s => ((capacitorIncidence B Cset)ᵀ *ᵥ v s) e) =
-          (fun s => vb s (e : Fin nB)) := by
-        funext s
-        rw [capacitorIncidence_transpose_mulVec_apply]
-        exact (congrFun (hvb s) (e : Fin nB)).symm
-      rw [h1, h2]
-    have hCe := hC t (e : Fin nB) e.property
-    rw [hBc, ← hCe]
+      capacitorIncidence B Cset *ᵥ restrictVector Cset (iB t) := fun t =>
+    nodalCapacitance_mulVec_deriv_eq B Cset Cval hvb (hv t) (iB t) (hC t)
   have hRblk : ∀ t : ℝ, nodalConductance B Rset Rval *ᵥ v t =
-      resistorIncidence B Rset *ᵥ restrictVector Rset (iB t) := by
-    intro t
-    funext n
-    have hRHS : (resistorIncidence B Rset *ᵥ restrictVector Rset (iB t)) n =
-        ∑ e : ↥Rset, B n e * iB t e := by
-      simp only [Matrix.mulVec, dotProduct, resistorIncidence, restrictVector]
-    rw [nodalConductance_mulVec_apply, hRHS]
-    apply Finset.sum_congr rfl
-    intro e _
-    have hBr : ((resistorIncidence B Rset)ᵀ *ᵥ v t) e = vb t (e : Fin nB) := by
-      rw [resistorIncidence_transpose_mulVec_apply]
-      exact (congrFun (hvb t) (e : Fin nB)).symm
-    have hRe := hR t (e : Fin nB) e.property
-    have hne : Rval (e : Fin nB) ≠ 0 := ne_of_gt (hRpos _ e.property)
-    rw [hBr, hRe]
-    congr 1
-    rw [← mul_assoc, inv_mul_cancel₀ hne, one_mul]
+      resistorIncidence B Rset *ᵥ restrictVector Rset (iB t) := fun t =>
+    nodalConductance_mulVec_eq B Rset Rval hRpos (hvb t) (iB t) (hR t)
   have hnodal : ∀ t : ℝ, nodalCapacitance B Cset Cval *ᵥ deriv v t +
         nodalConductance B Rset Rval *ᵥ v t +
         inductorIncidence B Lset *ᵥ (fun t => restrictVector Lset (iB t)) t +
@@ -524,9 +511,9 @@ theorem satisfiesStampedEquations_of_satisfiesBranchEquations
     rw [hb, hSe]
   exact ⟨hground, hnodal, hind, hsrc⟩
 
-/-- Backward assembly: stamped equations with differentiable node
-potentials come from branch voltages and branch currents satisfying
-the carrier equations, with the prescribed restricted currents. -/
+/-- Backward assembly: under the stamping hypotheses, stamped equations with node potentials and
+inductor currents differentiable on `ℝ` come from branch voltages and branch currents satisfying the
+carrier equations, with the prescribed restricted currents. -/
 theorem exists_satisfiesBranchEquations_of_satisfiesStampedEquations
     {nN nB : ℕ} (B : Matrix (Fin nN) (Fin nB) ℝ)
     (Rset Lset Cset Sset : Finset (Fin nB)) (Rval Lval Cval sourceVal : Fin nB → ℝ)
@@ -663,39 +650,11 @@ theorem exists_satisfiesBranchEquations_of_satisfiesStampedEquations
     have hpart_sum :=
       incidence_mulVec_eq_sum_restricted B Rset Lset Cset Sset hpart (iB t)
     have hCblk : capacitorIncidence B Cset *ᵥ restrictVector Cset (iB t) =
-        nodalCapacitance B Cset Cval *ᵥ deriv v t := by
-      funext n
-      have hRHS : (capacitorIncidence B Cset *ᵥ restrictVector Cset (iB t)) n =
-          ∑ e : ↥Cset, B n e * iB t e := by
-        simp only [Matrix.mulVec, dotProduct, capacitorIncidence, restrictVector]
-      rw [hRHS, nodalCapacitance_mulVec_apply]
-      apply Finset.sum_congr rfl
-      intro e _
-      have hCe := hiB_C t (e : Fin nB) e.property
-      have hBc : ((capacitorIncidence B Cset)ᵀ *ᵥ deriv v t) e =
-          deriv (fun s => (Bᵀ *ᵥ v s) (e : Fin nB)) t := by
-        have h1 := mulVec_deriv_apply ((capacitorIncidence B Cset)ᵀ) (hv t) e
-        have h2 : (fun s => ((capacitorIncidence B Cset)ᵀ *ᵥ v s) e) =
-            (fun s => (Bᵀ *ᵥ v s) (e : Fin nB)) := by
-          funext s
-          exact capacitorIncidence_transpose_mulVec_apply B Cset (v s) e
-        rw [h1, h2]
-      rw [hCe, hBc]
+        nodalCapacitance B Cset Cval *ᵥ deriv v t :=
+      (nodalCapacitance_mulVec_deriv_eq B Cset Cval hvb_eq (hv t) (iB t) (hBC t)).symm
     have hRblk : resistorIncidence B Rset *ᵥ restrictVector Rset (iB t) =
-        nodalConductance B Rset Rval *ᵥ v t := by
-      funext n
-      have hRHS : (resistorIncidence B Rset *ᵥ restrictVector Rset (iB t)) n =
-          ∑ e : ↥Rset, B n e * iB t e := by
-        simp only [Matrix.mulVec, dotProduct, resistorIncidence, restrictVector]
-      rw [hRHS, nodalConductance_mulVec_apply]
-      apply Finset.sum_congr rfl
-      intro e _
-      have hRe := hiB_R t (e : Fin nB) e.property
-      have hBr : ((resistorIncidence B Rset)ᵀ *ᵥ v t) e = (Bᵀ *ᵥ v t) (e : Fin nB) :=
-        resistorIncidence_transpose_mulVec_apply B Rset (v t) e
-      rw [hRe, hBr]
-      congr 1
-      rw [div_eq_inv_mul]
+        nodalConductance B Rset Rval *ᵥ v t :=
+      (nodalConductance_mulVec_eq B Rset Rval hRpos (hvb_eq t) (iB t) (hBR t)).symm
     have hLblk : inductorIncidence B Lset *ᵥ restrictVector Lset (iB t) =
         inductorIncidence B Lset *ᵥ iL t := by
       rw [hresL t]
@@ -707,10 +666,9 @@ theorem exists_satisfiesBranchEquations_of_satisfiesStampedEquations
   refine ⟨vb, iB, ?_, hresL, hresS⟩
   exact ⟨hground, hvb_eq, hkcl', hBR, hBC, hBL, hBS⟩
 
-/-- **Stamping correctness.** Under the stamping hypotheses, with
-differentiable node potentials, the stamped equations hold for
-given inductor and voltage-source currents if and only if branch
-voltages and branch currents satisfying the carrier equations exist
+/-- **Stamping correctness.** Under the stamping hypotheses, with node potentials and inductor
+currents differentiable on `ℝ`, the stamped equations hold for given inductor and voltage-source
+currents if and only if branch voltages and branch currents satisfying the carrier equations exist
 with those restricted currents. -/
 theorem stampedEquations_iff_exists_satisfiesBranchEquations
     {nN nB : ℕ} (B : Matrix (Fin nN) (Fin nB) ℝ)
