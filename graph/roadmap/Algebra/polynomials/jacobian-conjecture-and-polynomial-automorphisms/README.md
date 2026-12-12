@@ -2,6 +2,7 @@
 
 - [Jacobian determinant of a polynomial endomorphism](jacobian-det.md)
 - [Truncated polynomial ring](truncated-polynomial-ring.md)
+- [Generators of finite-field tame automorphisms](generators-of-finite-field-tame-automorphisms/README.md)
 - [Vénéreau's Question 1 (reduction of special automorphisms modulo t^m)](special-automorphism-reduction-surjectiv.md)
 - [Reduction of polynomial coefficients modulo t squared](reduce-mod-tsq.md)
 - [Vénéreau's question on x-preserving automorphisms modulo t squared](nonliftable-xpreserving-reduction-exists.md)
