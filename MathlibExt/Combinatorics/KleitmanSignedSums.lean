@@ -17,6 +17,9 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 
 `signedSumsInUnitDiscBound_holds` bounds the number of sign vectors whose sum falls in an open
 unit disc by the middle binomial coefficient.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `EP-498`), CC BY 4.0.
 -/
 
 @[expose] public section

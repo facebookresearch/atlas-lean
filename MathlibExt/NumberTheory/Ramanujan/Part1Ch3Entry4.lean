@@ -94,17 +94,7 @@ private lemma summable_pow_div_succ_factorial (w : ℂ) :
     intro n
     rw [norm_div, norm_pow, Complex.norm_natCast]
   simp only [hnorm]
-  apply Summable.of_nonneg_of_le
-    (g := fun n => ‖w‖ ^ n / ((Nat.factorial (n + 1) : ℕ) : ℝ))
-    (f := fun n => ‖w‖ ^ n / (Nat.factorial n : ℝ))
-  · intro n
-    positivity
-  · intro n
-    have h1 : (0 : ℝ) < (Nat.factorial n : ℝ) :=
-      Nat.cast_pos.mpr (Nat.factorial_pos n)
-    have hfle := fact_le_succ_fact n
-    gcongr
-  · exact Real.summable_pow_div_factorial ‖w‖
+  exact summable_pow_div_succ_factorial_real ‖w‖ (norm_nonneg w)
 
 /-- Real exp series value. -/
 private lemma real_exp_tsum (W : ℝ) :
@@ -118,16 +108,18 @@ private noncomputable def T (a x : ℂ) (j n : ℕ) : ℂ :=
   a ^ (n + 1) / ((Nat.factorial (n + 1) : ℕ) : ℂ) *
     (Complex.exp (-x) * (((j + 1 : ℂ)) ^ n * x ^ (j + 1) / (Nat.factorial j : ℂ)))
 
+/-- The summand `T a x j n` factors as `a e^{-x} x^{j+1} / j!` times `w^n / (n+1)!`,
+where `w = a (j + 1)`. -/
+private lemma T_eq_fiber (a x : ℂ) (j n : ℕ) :
+    T a x j n = (a * (Complex.exp (-x) * (x ^ (j + 1) / (Nat.factorial j : ℂ)))) *
+      ((a * ((j : ℂ) + 1)) ^ n / ((Nat.factorial (n + 1) : ℕ) : ℂ)) := by
+  unfold T
+  rw [mul_pow]
+  ring
+
 /-- Each fiber over n is summable. -/
 private lemma fiber_summable (a x : ℂ) (j : ℕ) : Summable (fun n => T a x j n) := by
-  have heq : (fun n => T a x j n)
-      = (fun n => (a * (Complex.exp (-x) * (x ^ (j + 1) / (Nat.factorial j : ℂ))))
-        * ((a * (j + 1 : ℂ)) ^ n / ((Nat.factorial (n + 1) : ℕ) : ℂ))) := by
-    funext n
-    unfold T
-    rw [mul_pow]
-    ring
-  rw [heq]
+  simp_rw [T_eq_fiber]
   exact (summable_pow_div_succ_factorial _).mul_left _
 
 private lemma norm_T (a x : ℂ) (j n : ℕ) :
@@ -139,15 +131,17 @@ private lemma norm_T (a x : ℂ) (j n : ℕ) :
   simp only [norm_mul, norm_div, norm_pow, Complex.norm_natCast]
   rw [h1]
 
+/-- The norm `‖T a x j n‖` factors as `‖a‖ ‖e^{-x}‖ ‖x‖^{j+1} / j!` times `W^n / (n+1)!`,
+where `W = ‖a‖ (j + 1)`. -/
+private lemma norm_T_eq_fiber (a x : ℂ) (j n : ℕ) :
+    ‖T a x j n‖ = (‖a‖ * (‖Complex.exp (-x)‖ * (‖x‖ ^ (j + 1) / (Nat.factorial j : ℝ)))) *
+      ((‖a‖ * ((j : ℝ) + 1)) ^ n / ((Nat.factorial (n + 1) : ℕ) : ℝ)) := by
+  rw [norm_T, mul_pow]
+  ring
+
 /-- Each norm fiber over n is summable. -/
 private lemma fiber_norm_summable (a x : ℂ) (j : ℕ) : Summable (fun n => ‖T a x j n‖) := by
-  have heq : (fun n => ‖T a x j n‖)
-      = (fun n => (‖a‖ * (‖Complex.exp (-x)‖ * (‖x‖ ^ (j + 1) / (Nat.factorial j : ℝ))))
-        * ((‖a‖ * ((j : ℝ) + 1)) ^ n / ((Nat.factorial (n + 1) : ℕ) : ℝ))) := by
-    funext n
-    rw [norm_T, mul_pow]
-    ring
-  rw [heq]
+  simp_rw [norm_T_eq_fiber]
   exact (summable_pow_div_succ_factorial_real _ (by positivity)).mul_left _
 
 /-- Bound on each norm fiber tsum. -/
@@ -155,19 +149,12 @@ private lemma fiber_norm_tsum_le (a x : ℂ) (j : ℕ) :
     (∑' n, ‖T a x j n‖)
       ≤ (‖a‖ * (‖Complex.exp (-x)‖ * (‖x‖ ^ (j + 1) / (Nat.factorial j : ℝ)))) *
         Real.exp (‖a‖ * ((j : ℝ) + 1)) := by
-  have heq : (fun n => ‖T a x j n‖)
-      = (fun n => (‖a‖ * (‖Complex.exp (-x)‖ * (‖x‖ ^ (j + 1) / (Nat.factorial j : ℝ))))
-        * ((‖a‖ * ((j : ℝ) + 1)) ^ n / ((Nat.factorial (n + 1) : ℕ) : ℝ))) := by
-    funext n
-    rw [norm_T, mul_pow]
-    ring
   have hCnn : 0 ≤ ‖a‖ * (‖Complex.exp (-x)‖ * (‖x‖ ^ (j + 1) / (Nat.factorial j : ℝ))) := by
     positivity
-  have hsum1 := fiber_norm_summable a x j
-  rw [heq] at hsum1
   have hsum2 := summable_pow_div_succ_factorial_real _ (show (0:ℝ) ≤ ‖a‖ * ((j:ℝ)+1) by positivity)
   have hsum3 := Real.summable_pow_div_factorial (‖a‖ * ((j : ℝ) + 1))
-  rw [heq, tsum_mul_left]
+  simp_rw [norm_T_eq_fiber]
+  rw [tsum_mul_left]
   apply mul_le_mul_of_nonneg_left _ hCnn
   calc (∑' n, (‖a‖ * (↑j + 1)) ^ n / ((Nat.factorial (n + 1) : ℕ) : ℝ))
       ≤ ∑' n, (‖a‖ * (↑j + 1)) ^ n / (Nat.factorial n : ℝ) := by
@@ -231,13 +218,6 @@ private lemma fiber_value (a x : ℂ) (ha : a ≠ 0) (j : ℕ) :
       (x ^ (j + 1) * (Complex.exp (a * ((j : ℂ) + 1)) - 1) /
         ((Nat.factorial (j + 1) : ℕ) : ℂ)) := by
   have hw : a * ((j : ℂ) + 1) ≠ 0 := mul_ne_zero ha (Nat.cast_add_one_ne_zero j)
-  have heq : (fun n => T a x j n)
-      = (fun n => (a * (Complex.exp (-x) * (x ^ (j + 1) / (Nat.factorial j : ℂ))))
-        * ((a * ((j : ℂ) + 1)) ^ n / ((Nat.factorial (n + 1) : ℕ) : ℂ))) := by
-    funext n
-    unfold T
-    rw [mul_pow]
-    ring
   have htail := tail_exp_series (a * ((j : ℂ) + 1))
   have hS : (∑' n, (a * ((j : ℂ) + 1)) ^ n / ((Nat.factorial (n + 1) : ℕ) : ℂ))
       = (Complex.exp (a * ((j : ℂ) + 1)) - 1) / (a * ((j : ℂ) + 1)) := by
@@ -250,7 +230,8 @@ private lemma fiber_value (a x : ℂ) (ha : a ≠ 0) (j : ℕ) :
     ring
   have hfj : (Nat.factorial j : ℂ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j)
-  rw [heq, tsum_mul_left, hS, hfact]
+  simp_rw [T_eq_fiber]
+  rw [tsum_mul_left, hS, hfact]
   field_simp
 
 /-- Tail summability for the outer computation. -/

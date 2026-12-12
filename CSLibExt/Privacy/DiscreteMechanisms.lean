@@ -174,7 +174,7 @@ theorem expMech_apply {R D : Type*} [Fintype R] [Nonempty R] (u : D → R → �
     (ε Δ : ℝ) (d : D) (r : R) :
     expMech u ε Δ d r = expWeight ε Δ (u d r) / expZ (u d) ε Δ := by
   have hZd : 0 < expZReal (u d) ε Δ := expZReal_pos (u d) ε Δ
-  show ENNReal.ofReal (expMechProb ε Δ u d r) = _
+  change ENNReal.ofReal (expMechProb ε Δ u d r) = _
   rw [show expMechProb ε Δ u d r
       = expScore ε Δ (u d r) / expZReal (u d) ε Δ from rfl,
     ENNReal.ofReal_div_of_pos hZd, ← expZ_eq_ofReal, expWeight]
@@ -197,7 +197,7 @@ theorem expMech_toMeasure {R D : Type*} [Fintype R] [Nonempty R]
       exact Set.indicator_of_notMem hmem _
     rw [Finset.sum_eq_single r h0 (by simp)]
     exact Set.indicator_of_mem (Set.mem_singleton r) _
-  show ENNReal.ofReal (expMechProb ε Δ u d r) = _
+  change ENNReal.ofReal (expMechProb ε Δ u d r) = _
   rw [hsum]
 
 /-- The exponential mechanism is `ε`-DP under sensitivity `Δ`
@@ -207,7 +207,7 @@ theorem isDP_expMech {R D : Type*} [Fintype R] [Nonempty R]
     (hsens : ∀ d d', adj d d' → ∀ r, |u d r - u d' r| ≤ Δ) :
     IsDP (expMech u ε Δ) adj ε := by
   refine ⟨hε, fun d d' hadj r => ?_⟩
-  show ENNReal.ofReal (expMechProb ε Δ u d r)
+  change ENNReal.ofReal (expMechProb ε Δ u d r)
       ≤ ENNReal.ofReal (Real.exp ε) * ENNReal.ofReal (expMechProb ε Δ u d' r)
   rw [← ENNReal.ofReal_mul (Real.exp_pos _).le]
   exact ENNReal.ofReal_le_ofReal
@@ -222,7 +222,7 @@ theorem expMech_eps_zero {R : Type*} [Fintype R] [Nonempty R] {D : Type*}
     simp only [expWeight, expScore, zero_mul, zero_div, Real.exp_zero,
       ENNReal.ofReal_one]
   have hZ : expZ (u d) 0 Δ = (Fintype.card R : ℝ≥0∞) := by
-    show (∑ s, expWeight 0 Δ (u d s)) = _
+    change (∑ s, expWeight 0 Δ (u d s)) = _
     simp_rw [hw]
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
   ext r
@@ -245,7 +245,7 @@ theorem isDP_expMech_const_utility {R D : Type*} [Fintype R] [Nonempty R]
     congr 1
     funext r
     simp only [expMechProb, expMechWeight, hs]
-  show expMech u ε Δ d r
+  change expMech u ε Δ d r
       ≤ ENNReal.ofReal (Real.exp 0) * expMech u ε Δ d' r
   simp [hMech, Real.exp_zero]
 
@@ -257,6 +257,10 @@ noncomputable def geomAlpha (ε : ℝ) : ℝ := Real.exp (-ε)
 /-- Unnormalized two-sided geometric mass. -/
 noncomputable def geomUnnorm (ρ : ℝ≥0∞) (z : ℤ) : ℝ≥0∞ := ρ ^ z.natAbs
 
+/-- **Geometric weight at an integer.** At decay `ρ`, the unnormalized weight at
+`z` is `ρ` raised to the natural exponent `z.natAbs`. -/
+theorem geomUnnorm_apply (ρ : ℝ≥0∞) (z : ℤ) : geomUnnorm ρ z = ρ ^ z.natAbs := rfl
+
 /-- Total unnormalized mass of the two-sided geometric. -/
 theorem geomUnnorm_tsum (ρ : ℝ≥0∞) :
     ∑' z : ℤ, geomUnnorm ρ z = (1 - ρ)⁻¹ + ρ * (1 - ρ)⁻¹ := by
@@ -266,7 +270,7 @@ theorem geomUnnorm_tsum (ρ : ℝ≥0∞) :
   have hsplit : ∑' z : ℤ, geomUnnorm ρ z
       = (∑' n : ℕ, geomUnnorm ρ (n : ℤ))
         + ∑' n : ℕ, geomUnnorm ρ (-((n : ℤ) + 1)) :=
-    tsum_of_nat_of_neg_add_one ENNReal.summable ENNReal.summable
+    tsum_of_nat_of_neg_add_one CompleteLattice.summable CompleteLattice.summable
   have h1 : (∑' n : ℕ, geomUnnorm ρ (n : ℤ)) = (1 - ρ)⁻¹ := by
     simp_rw [geomUnnorm, Int.natAbs_natCast]
     exact ENNReal.tsum_geometric ρ
@@ -317,7 +321,7 @@ theorem geomUnnorm_tsum_shift (ρ : ℝ≥0∞) (μ : ℤ) :
   rw [← htsum]
   apply tsum_congr
   intro o
-  show geomUnnorm ρ (o - μ) = geomUnnorm ρ (o + -μ)
+  change geomUnnorm ρ (o - μ) = geomUnnorm ρ (o + -μ)
   simp only [sub_eq_add_neg]
 
 theorem geomUnnorm_tsum_shift_ne_zero (ρ : ℝ≥0∞) (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
@@ -408,7 +412,7 @@ theorem isDP_geomMech {D : Type*} (f : D → ℤ) (ε : ℝ) (hε : 0 < ε)
   have hpow : geomUnnorm (ENNReal.ofReal (geomAlpha ε)) (o - f d)
       ≤ (ENNReal.ofReal (geomAlpha ε))⁻¹
         * geomUnnorm (ENNReal.ofReal (geomAlpha ε)) (o - f d') := by
-    show (ENNReal.ofReal (geomAlpha ε)) ^ (o - f d).natAbs ≤ _
+    change (ENNReal.ofReal (geomAlpha ε)) ^ (o - f d).natAbs ≤ _
     calc (ENNReal.ofReal (geomAlpha ε)) ^ (o - f d).natAbs
         = (ENNReal.ofReal (geomAlpha ε)) ^ (o - f d).natAbs
           * (ENNReal.ofReal (geomAlpha ε)
@@ -420,7 +424,7 @@ theorem isDP_geomMech {D : Type*} (f : D → ℤ) (ε : ℝ) (hε : 0 < ε)
       _ = (ENNReal.ofReal (geomAlpha ε))⁻¹
           * (ENNReal.ofReal (geomAlpha ε)) ^ (o - f d').natAbs :=
           mul_comm _ _
-  show geomMech f ε hε d o
+  change geomMech f ε hε d o
       ≤ ENNReal.ofReal (Real.exp ε) * geomMech f ε hε d' o
   rw [geomMech_apply, geomMech_apply, geomExp_eq_inv, ← mul_assoc]
   exact mul_le_mul_left hpow _

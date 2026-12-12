@@ -164,101 +164,54 @@ theorem avg_succ_eq (x : α) (n : ℕ) :
   have := cocycle_avg (T := T) (f := f) x n
   field_simp at this ⊢; linarith [this]
 
-omit [MeasurableSpace α] in
-theorem limsup_avg_comp_le (x : α) :
-    limsup (fun n => ((birkhoffAverage ℝ T f n (T x) : ℝ) : EReal)) atTop
-      ≤ limsup (fun n => ((birkhoffAverage ℝ T f n x : ℝ) : EReal)) atTop := by
-  set L : EReal := limsup (fun n => ((birkhoffAverage ℝ T f n x : ℝ) : EReal)) atTop with hL
+/-- Let `u v p q : ℕ → ℝ` with `0 ≤ p n` for all `n`, `p n → 1` and `q n → 0`. If eventually
+`v n ≤ p n * u n + q n`, then `limsup v ≤ limsup u`, the upper limits taken in `EReal`. -/
+private theorem limsup_coe_le_of_affine_bound {u v p q : ℕ → ℝ} (hp0 : ∀ n, 0 ≤ p n)
+    (hp : Tendsto p atTop (𝓝 1)) (hq : Tendsto q atTop (𝓝 0))
+    (hbound : ∀ᶠ n in atTop, v n ≤ p n * u n + q n) :
+    limsup (fun n => (v n : EReal)) atTop ≤ limsup (fun n => (u n : EReal)) atTop := by
   rw [limsup_le_iff']
   intro y hyL
   obtain ⟨z, hLz, hzy⟩ := EReal.lt_iff_exists_real_btwn.mp hyL
-  have h0 : ∀ᶠ n in atTop, ((birkhoffAverage ℝ T f n x : ℝ) : EReal) < (z : EReal) :=
-    eventually_lt_of_limsup_lt (hL ▸ hLz)
-  have hev : ∀ᶠ n in atTop, birkhoffAverage ℝ T f (n + 1) x < z := by
-    filter_upwards [(tendsto_add_atTop_nat 1).eventually h0] with n hn
+  have hev : ∀ᶠ n in atTop, u n < z := by
+    filter_upwards [eventually_lt_of_limsup_lt hLz] with n hn
     exact_mod_cast hn
-  have hr : Tendsto (fun n : ℕ => (((n : ℝ) + 1) / n) * z - (f x) / n) atTop (𝓝 z) := by
-    have h1 : Tendsto (fun n : ℕ => ((n : ℝ) + 1) / n) atTop (𝓝 1) := by
-      have key : ∀ᶠ n : ℕ in atTop, ((n : ℝ) + 1) / n = 1 + 1 / (n : ℝ) := by
-        filter_upwards [eventually_gt_atTop 0] with n hn
-        have : (n : ℝ) ≠ 0 := by positivity
-        field_simp
-      rw [tendsto_congr' key]
-      simpa using (tendsto_const_nhds (x := (1 : ℝ))).add tendsto_one_div_atTop_nhds_zero_nat
-    have h2 : Tendsto (fun n : ℕ => (f x) / (n : ℝ)) atTop (𝓝 0) := by
-      simpa using (tendsto_const_nhds (x := f x)).div_atTop tendsto_natCast_atTop_atTop
-    simpa using (h1.mul tendsto_const_nhds).sub h2
-  have hbound : ∀ᶠ n in atTop,
-      birkhoffAverage ℝ T f n (T x) < (((n : ℝ) + 1) / n) * z - (f x) / n := by
-    filter_upwards [hev, eventually_ge_atTop 1] with n hn hn1
-    rw [avg_comp_eq x hn1]
-    have hpos : 0 < ((n : ℝ) + 1) / n := by
-      have : (0 : ℝ) < n := by exact_mod_cast hn1
-      positivity
-    have hmul : (((n : ℝ) + 1) / n) * birkhoffAverage ℝ T f (n + 1) x < (((n : ℝ) + 1) / n) * z :=
-      mul_lt_mul_of_pos_left hn hpos
-    linarith
+  have hr : Tendsto (fun n => p n * z + q n) atTop (𝓝 z) := by
+    simpa using (hp.mul_const z).add hq
   rcases eq_top_or_lt_top y with hytop | hytop
   · filter_upwards with n; rw [hytop]; exact le_top
   · have hybot : y ≠ ⊥ := fun h => by rw [h] at hzy; exact not_lt_bot hzy
     have hyr : y = (y.toReal : EReal) := (EReal.coe_toReal hytop.ne hybot).symm
     have hzyr : z < y.toReal := by rw [hyr] at hzy; exact_mod_cast hzy
-    have hrlt : ∀ᶠ n : ℕ in atTop, (((n : ℝ) + 1) / n) * z - (f x) / n < y.toReal :=
-      hr.eventually (eventually_lt_nhds hzyr)
-    filter_upwards [hbound, hrlt] with n hn1 hn2
-    have hlt : birkhoffAverage ℝ T f n (T x) < y.toReal := lt_trans hn1 hn2
+    filter_upwards [hbound, hev, hr.eventually (eventually_lt_nhds hzyr)] with n hn1 hn2 hn3
+    have hlt : v n < y.toReal :=
+      calc v n ≤ p n * u n + q n := hn1
+        _ ≤ p n * z + q n := by gcongr; exact hp0 n
+        _ < y.toReal := hn3
     rw [hyr]; exact_mod_cast hlt.le
+
+omit [MeasurableSpace α] in
+theorem limsup_avg_comp_le (x : α) :
+    limsup (fun n => ((birkhoffAverage ℝ T f n (T x) : ℝ) : EReal)) atTop
+      ≤ limsup (fun n => ((birkhoffAverage ℝ T f n x : ℝ) : EReal)) atTop := by
+  rw [← limsup_nat_add (fun n => ((birkhoffAverage ℝ T f n x : ℝ) : EReal)) 1]
+  refine limsup_coe_le_of_affine_bound (p := fun n : ℕ => ((n : ℝ) + 1) / n)
+    (q := fun n : ℕ => -(f x / n)) (fun n => by positivity) ?_ ?_ ?_
+  · simpa [inv_div] using (tendsto_natCast_div_add_atTop (1 : ℝ)).inv₀ one_ne_zero
+  · simpa using (tendsto_const_div_atTop_nhds_zero_nat (f x)).neg
+  · filter_upwards [eventually_ge_atTop 1] with n hn
+    rw [avg_comp_eq x hn, sub_eq_add_neg]
 
 omit [MeasurableSpace α] in
 theorem limsup_avg_le_comp (x : α) :
     limsup (fun n => ((birkhoffAverage ℝ T f n x : ℝ) : EReal)) atTop
       ≤ limsup (fun n => ((birkhoffAverage ℝ T f n (T x) : ℝ) : EReal)) atTop := by
-  set L : EReal := limsup (fun n => ((birkhoffAverage ℝ T f n (T x) : ℝ) : EReal)) atTop with hL
-  rw [limsup_le_iff']
-  intro y hyL
-  obtain ⟨z, hLz, hzy⟩ := EReal.lt_iff_exists_real_btwn.mp hyL
-  have h0 : ∀ᶠ n in atTop, ((birkhoffAverage ℝ T f n (T x) : ℝ) : EReal) < (z : EReal) :=
-    eventually_lt_of_limsup_lt (hL ▸ hLz)
-  have hev : ∀ᶠ n in atTop, birkhoffAverage ℝ T f n (T x) < z := by
-    filter_upwards [h0] with n hn; exact_mod_cast hn
-  have hr : Tendsto (fun n : ℕ => ((n : ℝ) / (n + 1)) * z + (f x) / (n + 1)) atTop (𝓝 z) := by
-    have h1 : Tendsto (fun n : ℕ => (n : ℝ) / (n + 1)) atTop (𝓝 1) := by
-      have key : ∀ᶠ n : ℕ in atTop, (n : ℝ) / (n + 1) = 1 - 1 / ((n : ℝ) + 1) := by
-        filter_upwards [eventually_gt_atTop 0] with n hn
-        have : ((n : ℝ) + 1) ≠ 0 := by positivity
-        field_simp
-        ring
-      rw [tendsto_congr' key]
-      have ht : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) := by
-        simpa using (tendsto_const_nhds (x := (1 : ℝ))).div_atTop
-          (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-      simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub ht
-    have h2 : Tendsto (fun n : ℕ => (f x) / ((n : ℝ) + 1)) atTop (𝓝 0) := by
-      simpa using (tendsto_const_nhds (x := f x)).div_atTop
-        (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-    simpa using (h1.mul tendsto_const_nhds).add h2
-  have hbound : ∀ᶠ n in atTop,
-      birkhoffAverage ℝ T f (n + 1) x < ((n : ℝ) / (n + 1)) * z + (f x) / (n + 1) := by
-    filter_upwards [hev, eventually_gt_atTop 0] with n hn h0n
-    rw [avg_succ_eq x n]
-    have hmul' : ((n : ℝ) / (n + 1)) * birkhoffAverage ℝ T f n (T x) < ((n : ℝ) / (n + 1)) * z :=
-      mul_lt_mul_of_pos_left hn (by positivity)
-    linarith
-  rcases eq_top_or_lt_top y with hytop | hytop
-  · filter_upwards with n; rw [hytop]; exact le_top
-  · have hybot : y ≠ ⊥ := fun h => by rw [h] at hzy; exact not_lt_bot hzy
-    have hyr : y = (y.toReal : EReal) := (EReal.coe_toReal hytop.ne hybot).symm
-    have hzyr : z < y.toReal := by rw [hyr] at hzy; exact_mod_cast hzy
-    have hrlt : ∀ᶠ n : ℕ in atTop, ((n : ℝ) / (n + 1)) * z + (f x) / (n + 1) < y.toReal :=
-      hr.eventually (eventually_lt_nhds hzyr)
-    have hsucc : ∀ᶠ n in atTop, ((birkhoffAverage ℝ T f (n + 1) x : ℝ) : EReal) ≤ y := by
-      filter_upwards [hbound, hrlt] with n hn1 hn2
-      have hlt : birkhoffAverage ℝ T f (n + 1) x < y.toReal := lt_trans hn1 hn2
-      rw [hyr]; exact_mod_cast hlt.le
-    rw [eventually_atTop] at hsucc ⊢
-    obtain ⟨N, hN⟩ := hsucc
-    exact ⟨N + 1, fun m hm => by
-      have := hN (m - 1) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this⟩
+  rw [← limsup_nat_add (fun n => ((birkhoffAverage ℝ T f n x : ℝ) : EReal)) 1]
+  refine limsup_coe_le_of_affine_bound (p := fun n : ℕ => (n : ℝ) / (n + 1))
+    (q := fun n : ℕ => f x / (n + 1)) (fun n => by positivity) (tendsto_natCast_div_add_atTop 1)
+    ?_ (Eventually.of_forall fun n => (avg_succ_eq x n).le)
+  simpa using (tendsto_const_nhds (x := f x)).div_atTop
+    (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
 
 /-- The upper limit `limsup_n A_n f x` of the Birkhoff averages, in `EReal`. -/
 noncomputable def fStar (T : α → α) (f : α → ℝ) (x : α) : EReal :=

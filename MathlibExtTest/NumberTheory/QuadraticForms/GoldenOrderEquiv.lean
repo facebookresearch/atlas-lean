@@ -10,7 +10,7 @@ The square-root suborder test adapts the coordinate argument of lines
 216–252 of `P2M/Sol/S_fermatLastTheoremFive.lean`,
 anthropics/fermats-last-theorem, commit
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright 2026 Anthropic, PBC.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib, copyright its respective authors,

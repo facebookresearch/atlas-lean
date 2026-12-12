@@ -159,8 +159,9 @@ theorem isCadlag_gridPathFun (τ : ℝ) (K : ℕ) (y : Fin K → ℝ) : IsCadlag
       exact ((isCadlag_stepInd τ _).continuous_comp (continuous_const_mul (y a))).add ih
   exact hsum Finset.univ
 
-/-- The **grid step path** in `D([0, τ])`: the càdlàg pure-jump path that starts at `0` and
-jumps by `y i` at the grid time `(i + 1) τ / K`. It embeds a discrete-time process observed on
+/-- The **grid step path** in `D([0, τ])`: for any real `τ`, the càdlàg pure-jump path
+`t ↦ ∑_{i < K} y i · 1{(i + 1) τ / K ≤ t}`; for `τ > 0` it starts at `0` and jumps by `y i` at
+the grid time `(i + 1) τ / K`. It embeds a discrete-time process observed on
 the grid `0, τ / K, 2 τ / K, …, τ` into continuous time. -/
 def gridPath (τ : ℝ) (K : ℕ) (y : Fin K → ℝ) : SkorokhodSpace τ :=
   SkorokhodSpace.mk (gridPathFun τ K y) (isCadlag_gridPathFun τ K y)
@@ -203,7 +204,9 @@ def gridTime {τ : ℝ} (hτ : 0 ≤ τ) (K k : ℕ) (hk : k ≤ K) : Set.Icc (0
     · rw [div_le_iff₀ (by exact_mod_cast hK), mul_comm τ]
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast hk) hτ⟩
 
-/-- **Value at the grid times**: `gridPath τ K y (k τ / K) = ∑_{i < k} y i`. -/
+/-- **Value at the grid times**: for `τ > 0` and `k ≤ K`,
+`gridPath τ K y (k τ / K) = ∑_{i < k} y i`, where the grid time `k τ / K` is read as `0` when
+`K = 0`. -/
 theorem gridPath_apply_gridTime {τ : ℝ} (hτ : 0 < τ) (K : ℕ) (y : Fin K → ℝ) (k : ℕ)
     (hk : k ≤ K) :
     gridPath τ K y (gridTime hτ.le K k hk) =
@@ -257,9 +260,12 @@ theorem naErrorIncrement_eq_naMartingaleIncrement {n : ℕ} {N Y : ℕ → Ω �
   congr 1
   linarith
 
-/-- The normalized **Nelson–Aalen error path** `t ↦ √n (Â(t) - (α(t) - α(0)))` in `D([0, τ])`,
-for a counting process observed on the grid with `K` steps of length `τ / K`
-(`naErrorPath_apply_gridTime`). -/
+/-- The normalized **Nelson–Aalen error path** in `D([0, τ])`, for any real `τ` and real processes
+`N` and `Y` (for instance a counting process and its at-risk process): the grid step path with `K`
+steps of length `τ / K` and increments `√n (ΔÂ_{i+1} - Δα_{i+1})`, `i < K`. For `τ > 0` its value
+at the grid time `k τ / K`, `k ≤ K`, is `√n (Â_k - (α_k - α_0))`, where the grid time is read as
+`0` when `K = 0` (`naErrorPath_apply_gridTime`), so it is the step version of
+`t ↦ √n (Â(t) - (α(t) - α(0)))`. -/
 def naErrorPath (τ : ℝ) (K n : ℕ) (N Y : ℕ → Ω → ℝ) (α : ℕ → ℝ) (ω : Ω) : SkorokhodSpace τ :=
   gridPath τ K fun i => naErrorIncrement n N Y α i ω
 
@@ -287,8 +293,10 @@ private lemma sum_filter_fin_lt_eq_sum_range {K k : ℕ} (hk : k ≤ K) (g : ℕ
   simp only [Finset.mem_filter, Finset.mem_range]
   omega
 
-/-- **The error path at the grid times**:
-`naErrorPath τ K n N Y α ω (k τ / K) = √n (Â_k - (α_k - α_0))`. -/
+/-- **The error path at the grid times**: for `τ > 0` and `k ≤ K`,
+`naErrorPath τ K n N Y α ω (k τ / K) = √n (Â_k - (α_k - α_0))`, where the grid time `k τ / K` is
+read as `0` when `K = 0`. Here `N` and `Y` are any real processes and `α` any real sequence (no
+counting-process structure is assumed), and `Â = Y⁻¹ • N` reads `Y⁻¹` as `0` where `Y = 0`. -/
 theorem naErrorPath_apply_gridTime {τ : ℝ} (hτ : 0 < τ) (K n : ℕ) (N Y : ℕ → Ω → ℝ)
     (α : ℕ → ℝ) (ω : Ω) (k : ℕ) (hk : k ≤ K) :
     naErrorPath τ K n N Y α ω (gridTime hτ.le K k hk) =
@@ -349,10 +357,11 @@ private lemma covariance_congr_ae {X X' Y Y' : Ω' → ℝ} (hX : X =ᵐ[P'] X')
   exact integral_congr_ae (by filter_upwards [hX, hY] with ω h1 h2; rw [h1, h2])
 
 omit [IsProbabilityMeasure P] [IsProbabilityMeasure P'] in
-/-- **Covariance of the Gaussian-martingale limit.** If the paths of `Z` are a.s. those of the
-time-changed Brownian motion `t ↦ B (σ² t)` with a non-decreasing variance function `σ²`, then
-`Cov(Z s, Z t) = σ²(min s t)`. For the Nelson–Aalen estimator the classical variance function is
-`σ²(t) = ∫_0^t dΛ / y` (continuous `Λ`, limiting at-risk fraction `y`;
+/-- **Covariance of the Gaussian-martingale limit.** Let `B` have the finite-dimensional laws of
+standard Brownian motion (no path regularity is assumed), let `σ²` be a non-decreasing variance
+function, and let the continuous process `Z` satisfy, almost surely, `Z t = B (σ² t)` for all `t`
+simultaneously. Then `Cov(Z s, Z t) = σ²(min s t)`. For the Nelson–Aalen estimator the classical
+variance function is `σ²(t) = ∫_0^t dΛ / y` (continuous `Λ`, limiting at-risk fraction `y`;
 Andersen–Borgan–Gill–Keiding (1993), Theorem IV.1.2); that identification is not proved here. -/
 theorem covariance_timeChangedBrownian {τ : ℝ} {B : ℝ≥0 → Ω' → ℝ} (hB : IsPreBrownianReal B P')
     {σsq : Set.Icc (0 : ℝ) τ → ℝ≥0} (hσ : Monotone σsq) {Z : Ω' → C(Set.Icc (0 : ℝ) τ, ℝ)}
@@ -373,10 +382,11 @@ theorem hasLaw_timeChangedBrownian {τ : ℝ} {B : ℝ≥0 → Ω' → ℝ} (hB 
 /-- **Nelson–Aalen limit in `D([0, τ])`, Skorokhod J1 topology, conditional on the martingale
 CLT.** This is not a Nelson–Aalen functional CLT: the martingale-CLT conclusions are hypotheses.
 
-Setting: for each sample size `n`, a counting process `N n` and an at-risk process `Y n` are
-observed on the grid `0, τ / K n, 2 τ / K n, …, τ` of the supported horizon `[0, τ]`, with
-deterministic cumulative hazard `α n` on that grid. The error path is
-`√n (Â_n(t) - (α_n(t) - α_n(0)))` (`naErrorPath`, `naErrorPath_apply_gridTime`).
+Setting: for a horizon `τ > 0` and each sample size `n`, measurable real processes `N n` and `Y n`
+(in the application a counting process and its at-risk process) are observed on the grid
+`0, τ / K n, 2 τ / K n, …, τ` of
+the supported horizon `[0, τ]`, with deterministic cumulative hazard `α n` on that grid. The error
+path is `√n (Â_n(t) - (α_n(t) - α_n(0)))` (`naErrorPath`, `naErrorPath_apply_gridTime`).
 
 Hypotheses (the counting-process / martingale-CLT setup, taken explicitly):
 * `hsupp` (**supported horizon**): the probability that the risk set is empty at some grid step
@@ -384,7 +394,8 @@ Hypotheses (the counting-process / martingale-CLT setup, taken explicitly):
 * `htight`, `hfdd`, `hjump`: the conclusions of Rebolledo's martingale CLT for the normalized
   Nelson–Aalen martingale path `√n (Y⁻¹ • M)` (`naMartingalePath`), in the form consumed by
   `tendstoInDistribution_skorokhod_of_tight_of_fdd`: continuous companions `V n` with tight laws
-  and finite-dimensional convergence to `Z`, uniformly close to the martingale path.
+  and finite-dimensional convergence to `Z`, uniformly close to the martingale path;
+* `hV`, `hZ`: each `V n` and the limit `Z` are almost everywhere measurable.
 
 Conclusion: the error path converges in distribution to `Z` in `D([0, τ])` with the J1 topology.
 
@@ -466,6 +477,18 @@ section CovarianceHelper
 
 variable {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
 
+/-- Let `P'` be a probability measure on the measurable space `Ω'`, and let every real-valued
+coordinate `ω ↦ W ω i` be square-integrable with respect to `P'`. For finite index sets `s` and
+`t` and real coefficient functions `c` and `d`, the covariance expands as follows:
+`Cov(∑_{i ∈ s} c i W i, ∑_{j ∈ t} d j W j) = ∑_{i ∈ s} ∑_{j ∈ t} c i d j Cov(W i, W j)`. -/
+private theorem covariance_sum_mul_sum_mul {ι : Type*} (W : Ω' → ι → ℝ)
+    (hW : ∀ i, MemLp (fun ω => W ω i) 2 P') (s t : Finset ι) (c d : ι → ℝ) :
+    cov[fun ω => ∑ i ∈ s, c i * W ω i, fun ω => ∑ j ∈ t, d j * W ω j; P'] =
+      ∑ i ∈ s, ∑ j ∈ t, c i * d j * cov[fun ω => W ω i, fun ω => W ω j; P'] := by
+  rw [covariance_fun_sum_fun_sum' (X := fun i ω => c i * W ω i) (Y := fun j ω => d j * W ω j)
+    (fun i _ => (hW i).const_mul (c i)) (fun j _ => (hW j).const_mul (d j))]
+  simp_rw [covariance_const_mul_left, covariance_const_mul_right, mul_assoc]
+
 /-- Covariance of two linear combinations of uncorrelated coordinates `W i` with variances
 `v i`: `Cov(∑_{i ∈ s} c i W i, ∑_{i ∈ t} d i W i) = ∑_{i ∈ s ∩ t} c i d i v i`. -/
 theorem covariance_sum_uncorrelated {ι : Type*} [DecidableEq ι] (W : Ω' → ι → ℝ) (v : ι → ℝ)
@@ -474,21 +497,8 @@ theorem covariance_sum_uncorrelated {ι : Type*} [DecidableEq ι] (W : Ω' → �
     (s t : Finset ι) (c d : ι → ℝ) :
     cov[fun ω => ∑ i ∈ s, c i * W ω i, fun ω => ∑ i ∈ t, d i * W ω i; P'] =
       ∑ i ∈ s ∩ t, c i * d i * v i := by
-  rw [covariance_fun_sum_fun_sum' (X := fun i ω => c i * W ω i) (Y := fun i ω => d i * W ω i)
-    (fun i _ => (hW i).const_mul (c i)) (fun i _ => (hW i).const_mul (d i))]
-  have hinner : ∀ i, ∑ j ∈ t, cov[fun ω => c i * W ω i, fun ω => d j * W ω j; P'] =
-      if i ∈ t then c i * d i * v i else 0 := by
-    intro i
-    simp_rw [covariance_const_mul_left, covariance_const_mul_right, hcov]
-    split_ifs with hi
-    · rw [Finset.sum_eq_single i (fun j _ hji => by simp [Ne.symm hji])
-        (fun h => absurd hi h)]
-      simp only [↓reduceIte]
-      ring
-    · exact Finset.sum_eq_zero fun j hj => by
-        have : i ≠ j := fun h => hi (h ▸ hj)
-        simp [this]
-  rw [Finset.sum_congr rfl fun i _ => hinner i, ← Finset.sum_filter, Finset.filter_mem_eq_inter]
+  rw [covariance_sum_mul_sum_mul W hW s t c d]
+  simp_rw [hcov, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.sum_ite_mem]
 
 end CovarianceHelper
 
@@ -859,15 +869,10 @@ theorem covariance_ajLimit (x : Fin K → Fin r → ℝ) (G : Ω' → Fin K → 
     conv_lhs => rw [eq_sum_single (G ω)]
     simp [map_sum, map_smul, Finset.sum_apply, mul_comm]
   simp_rw [hexp]
-  rw [covariance_fun_sum_fun_sum'
-    (X := fun (p : Fin K × Fin r) ω => ajDeriv x (Pi.single p.1 (Pi.single p.2 1)) j c *
-      G ω p.1 p.2)
-    (Y := fun (q : Fin K × Fin r) ω => ajDeriv x (Pi.single q.1 (Pi.single q.2 1)) j' c' *
-      G ω q.1 q.2)
-    (fun p _ => (hG p).const_mul _) (fun q _ => (hG q).const_mul _)]
-  simp_rw [covariance_const_mul_left, covariance_const_mul_right, hcov]
-  refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
-  ring
+  rw [covariance_sum_mul_sum_mul (fun ω (p : Fin K × Fin r) => G ω p.1 p.2) hG Finset.univ
+    Finset.univ (fun p => ajDeriv x (Pi.single p.1 (Pi.single p.2 1)) j c)
+    (fun q => ajDeriv x (Pi.single q.1 (Pi.single q.2 1)) j' c')]
+  simp_rw [hcov]
 
 end AalenJohansenGrid
 
