@@ -65,7 +65,7 @@ def WitnessTree.IsSorted {F : Type*} [LT F] (τ : WitnessTree F) : Prop :=
 
 /-- **No equal-or-adjacent labels at the same depth.** `τ` satisfies `IsTree`, and any two
 distinct vertices of equal path length carry labels that are neither equal nor adjacent
-(in `M.dependencyGraph`). This implies properness. -/
+(in `M.dependencyGraph`). -/
 def WitnessTree.NoAdjacentAtSameDepth {V E : Type*} {X : V → Type*} [Finite V] [Finite E]
     [∀ v, MeasurableSpace (X v)] (M : VariableModel V E X) (τ : WitnessTree E) : Prop :=
   τ.IsTree ∧ ∀ p ∈ τ.verts, ∀ q ∈ τ.verts, p.length = q.length → p ≠ q →
