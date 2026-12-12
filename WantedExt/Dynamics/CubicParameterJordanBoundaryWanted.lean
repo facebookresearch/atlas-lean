@@ -29,8 +29,9 @@ public import Mathlib.Topology.MetricSpace.Basic
 
 namespace MathlibExt.Dynamics.CubicParameterJordanBoundaryWanted
 
-/-! Source: UnsolvedMath record `AMR-052-0019`, numeric id 5300019
-(Stony Brook Open Problems in Dynamical Systems, 1992, McMullen III.2).
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-052-0019`, dataset id 5300019), CC BY 4.0. Source: Stony Brook Open Problems in Dynamical
+Systems, 1992, McMullen III.2.
 Source URL: https://www.math.stonybrook.edu/open-problems-dynamical-systems
 Status: the source dataset labels it unsolved; since resolved (see the entry metadata). -/
 

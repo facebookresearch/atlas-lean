@@ -26,7 +26,7 @@ namespace MathlibExt.Geometry.OrdinaryLinesGrowthErdosProblem210Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #210, https://www.erdosproblems.com/210 (status
-PROVED). UnsolvedMath record UM-30006767 (`EP-210`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006767 (`EP-210`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Ordinary lines are the lines `line[ℝ, p, q]` through two distinct points containing no third point
 of the set. Both targets avoid `f` itself: `f(n) → ∞` is "for every `M`, all large non-collinear

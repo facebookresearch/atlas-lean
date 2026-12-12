@@ -382,11 +382,11 @@ lemma esZWired_eq_bcZ {q : ℕ} (b : Fin q) (p : ℝ) (v₀ : V) (hv₀ : bdry v
   exact esWeightWired_sum_spins_eq_bcWeight G bdry b p ω v₀ hv₀ (hq ω)
 
 lemma esWiredSecondMarginal_eq_bcProb {q : ℕ} (b : Fin q) (p : ℝ) (ω : ConfigSpace (Sym2 V))
-    (v₀ : V) (hv₀ : bdry v₀) (hqpos : 0 < q)
+    (v₀ : V) (hv₀ : bdry v₀)
     (hq : ∀ ω : ConfigSpace (Sym2 V), 1 ≤ numClustersBC G (boundaryCliqueGraph bdry) ω) :
     esWiredSecondMarginal G bdry q b p ω = bcProb G (boundaryCliqueGraph bdry) p (q : ℝ) ω := by
   unfold esWiredSecondMarginal bcProb
-  have hqR : (0 : ℝ) < q := by exact_mod_cast hqpos
+  have hqR : (0 : ℝ) < q := by exact_mod_cast Fin.pos b
   rw [show bcWeight G (boundaryCliqueGraph bdry) p (q : ℝ) ω
         = (q : ℝ) * (∑ σ : V → Fin q, esWeightWired G bdry b p σ ω) from
       (esWeightWired_sum_spins_eq_bcWeight G bdry b p ω v₀ hv₀ (hq ω)).symm,

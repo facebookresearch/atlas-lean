@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import Mathlib.Data.Fin.VecNotation
 import MathlibExt.Combinatorics.SimpleGraph.HypercubeExtremal
 
 namespace SimpleGraph
@@ -66,5 +68,70 @@ example :
         S.edgeSet.ncard = hypercubeTuranNumber 1 (completeGraph (Fin 2)) :=
   exists_attains_hypercubeTuranNumber 1
     ⟨(⊥ : Subgraph (hypercubeGraph 1)), by exact free_bot (by simp)⟩
+
+end SimpleGraph
+
+namespace SimpleGraph
+
+open Finset
+open scoped Sym2
+
+private def q300 : Finset (Sym2 (Fin 3 → Bool)) :=
+  {s(![false, false, false], ![true, false, false]),
+   s(![false, true, true], ![true, true, true]),
+   s(![false, false, false], ![false, true, false]),
+   s(![false, false, false], ![false, false, true]),
+   s(![true, true, false], ![true, true, true])}
+
+-- The middle coordinate gives one edge of color (0,0); the end coordinates give two each.
+private theorem q300_edges : (hypercubeParitySubgraph 3 (0, 0)).edgeSet = ↑q300 := by
+  ext e
+  induction e using Sym2.ind with
+  | h x y =>
+    rw [mem_edgeSet, hypercubeParitySubgraph_adj]
+    change _ ↔ s(x, y) ∈ q300
+    revert x y
+    decide +kernel
+
+private theorem q300_edge_count : (hypercubeParitySubgraph 3 (0, 0)).edgeSet.ncard = 5 := by
+  rw [q300_edges, Set.ncard_coe_finset]
+  decide +kernel
+
+-- In this concrete class there are too few edges for a hexagon, independently of the theorem.
+example : (cycleGraph 6).Free (hypercubeParitySubgraph 3 (0, 0)) := by
+  classical
+  rintro ⟨f⟩
+  have h := Fintype.card_le_of_injective f.toHom.mapEdgeSet
+    (Hom.mapEdgeSet.injective f.toHom f.injective)
+  have hcycle : (cycleGraph 6).edgeFinset.card = 6 := by decide +kernel
+  have hcard : Fintype.card (hypercubeParitySubgraph 3 (0, 0)).edgeSet = 5 := by
+    rw [card_edgeSet, ← Set.ncard_coe_finset, coe_edgeFinset, q300_edge_count]
+  rw [card_edgeSet, hcycle, hcard] at h
+  omega
+
+-- The constant vertices of Q₁ form its only edge. This checks the ambient edge count.
+example : (hypercubeGraph 1).edgeSet.ncard = 1 := by
+  have h : (hypercubeGraph 1).edgeSet =
+      (↑({s((fun _ => false), (fun _ => true))} : Finset (Sym2 (Fin 1 → Bool))) : Set _) := by
+    ext e
+    induction e using Sym2.ind with
+    | h x y =>
+      rw [mem_edgeSet, hypercubeGraph_adj]
+      change _ ↔ s(x, y) ∈ ({s((fun _ => false), (fun _ => true))} : Finset (Sym2 _))
+      have hu : (∃! i : Fin 1, x i ≠ y i) ↔ x 0 ≠ y 0 := by
+        constructor
+        · rintro ⟨i, hi, -⟩
+          rwa [Subsingleton.elim i 0] at hi
+        · intro hi
+          exact ⟨0, hi, fun i _ => Subsingleton.elim i 0⟩
+      rw [hu]
+      clear hu
+      revert x y
+      decide +kernel
+  rw [h, Set.ncard_coe_finset, card_singleton]
+
+open MathlibExt.GraphTheory.HypercubeHexagonFreeErdosProblem666Wanted in
+example : ¬ denseHypercubeSubgraphContainsHexagon :=
+  denseHypercubeSubgraphContainsHexagon_refuted
 
 end SimpleGraph

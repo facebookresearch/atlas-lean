@@ -279,23 +279,14 @@ lemma bcEventMass_le_qpow (C C' : SimpleGraph V) [DecidableRel C.Adj]
   have hZ : 0 < bcZ G C p q := bcZ_pos G C hp hp1 hq0
   have hZ' : 0 < bcZ G C' p q := bcZ_pos G C' hp hp1 hq0
   set Nw := ∑ ω : ConfigSpace (Sym2 V), A.indicator (fun _ => (1 : ℝ)) ω * bcWeight G C' p q ω
-    with hNw
   set Nf := ∑ ω : ConfigSpace (Sym2 V), A.indicator (fun _ => (1 : ℝ)) ω * bcWeight G C p q ω
-    with hNf
   have hNum : Nw ≤ Nf := Finset.sum_le_sum fun ω _ =>
     mul_le_mul_of_nonneg_left (bcWeight_antitone G C C' hCC' hp hp1 hq ω) (hA0 ω)
   have hNumnn : 0 ≤ Nf := Finset.sum_nonneg fun ω _ =>
     mul_nonneg (hA0 ω) (bcWeight_nonneg G C hp hp1 hq0 ω)
   have hZbound : bcZ G C p q ≤ q ^ N * bcZ G C' p q := bcZ_qpow_le G C C' hp hp1 hq N hb
-  have hEM' : bcEventMass G C' p q A = Nw / bcZ G C' p q := by
-    unfold bcEventMass bcProb
-    rw [hNw, Finset.sum_div]
-    exact Finset.sum_congr rfl fun ω _ => by rw [mul_div_assoc]
-  have hEM : bcEventMass G C p q A = Nf / bcZ G C p q := by
-    unfold bcEventMass bcProb
-    rw [hNf, Finset.sum_div]
-    exact Finset.sum_congr rfl fun ω _ => by rw [mul_div_assoc]
-  rw [hEM', hEM]
+  simp only [bcEventMass, bcProb, mul_div]
+  simp only [← Finset.sum_div]
   exact div_le_qpow_div hNum hNumnn hZ hZ' hZbound
 
 omit [DecidableEq V] [DecidableRel G.Adj] in

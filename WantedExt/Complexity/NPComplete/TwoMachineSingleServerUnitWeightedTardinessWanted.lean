@@ -26,11 +26,9 @@ NP-Completeness*, W. H. Freeman (1979), problem [SS5] SEQUENCING TO MINIMIZE WEI
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Order.Interval.Finset.Nat
+public import CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedTardinessDefs
 
 @[expose] public section
 
@@ -69,53 +67,25 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance `(jobs, K)`: job `j` is the `j`-th triple `(s_j, w_j, d_j)` of setup time,
-weight and due date (every processing time is `1`), and `K` is the bound. -/
-abbrev TwoMachineSingleServerUnitInstance := List (ℕ × ℕ × ℕ) × ℕ
+/-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, total weighted tardiness
+(`P2;S1|p_i=1|Σw_iT_i`) belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted twoMachineSingleServerUnitWeightedTardiness_mem_NP :
+    twoMachineSingleServerUnitWeightedTardinessDec ∈ Cslib.Complexity.NP
 
-/-- A schedule of the jobs `Fin n`, with setup times `s` and processing times `p`, on `m`
-identical parallel machines with a single server: job `j` is processed on machine `μ j`, and
-its setup starts at `t j`, occupying the server during `[t j, t j + s j)`, immediately followed
-by its processing; job `j` occupies machine `μ j` during `[t j, t j + s j + p j)`. Setups of
-different jobs are disjoint, and different jobs on the same machine are disjoint. -/
-def IsSingleServerSchedule (m : ℕ) {n : ℕ} (s p : Fin n → ℕ) (μ : Fin n → Fin m)
-    (t : Fin n → ℕ) : Prop :=
-  (∀ j k, j ≠ k → Disjoint (Finset.Ico (t j) (t j + s j)) (Finset.Ico (t k) (t k + s k))) ∧
-    ∀ j k, j ≠ k → μ j = μ k →
-      Disjoint (Finset.Ico (t j) (t j + s j + p j)) (Finset.Ico (t k) (t k + s k + p k))
+/-- **SAT reduces to TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, total
+weighted tardiness (`P2;S1|p_i=1|Σw_iT_i`).** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- Some schedule on two machines with a single server and unit processing times has total
-weighted tardiness `Σ_j w_j · max(0, C_j - d_j)` at most `K`, where `C_j = t j + s_j + 1`
-(natural-number subtraction truncates at `0`). -/
-def TwoMachineSingleServerUnitWeightedTardinessFeasible
-    (i : TwoMachineSingleServerUnitInstance) : Prop :=
-  ∃ μ : Fin i.1.length → Fin 2, ∃ t : Fin i.1.length → ℕ,
-    IsSingleServerSchedule 2 (fun j => (i.1.get j).1) (fun _ => 1) μ t ∧
-      (∑ j, (i.1.get j).2.1 * (t j + (i.1.get j).1 + 1 - (i.1.get j).2.2)) ≤ i.2
-
-open Classical in
-/-- `P2;S1|p_i=1|Σw_iT_i` as a decision problem over bitstrings. -/
-noncomputable def twoMachineSingleServerUnitWeightedTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoMachineSingleServerUnitInstance) x with
-  | some i => decide (TwoMachineSingleServerUnitWeightedTardinessFeasible i)
-  | none => false
-
-/-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, total weighted
-tardiness (`P2;S1|p_i=1|Σw_iT_i`) is NP-complete.** Source: Hall, Potts and Sriskandarajah
-(2000), as recorded in the Brucker-Knust classification. -/
-public theorem_wanted twoMachineSingleServerUnitWeightedTardiness_npComplete :
-    twoMachineSingleServerUnitWeightedTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineSingleServerUnitWeightedTardinessDec
+For the underlying NP-hardness result: Hall, Potts and Sriskandarajah (2000), as recorded in the
+Brucker-Knust classification. -/
+public theorem_wanted satDec_polyManyOneRed_twoMachineSingleServerUnitWeightedTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoMachineSingleServerUnitWeightedTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedTardiness
