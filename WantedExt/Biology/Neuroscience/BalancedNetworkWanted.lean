@@ -43,8 +43,9 @@ inductive Pop
   | I
   deriving DecidableEq
 
-/-- The two populations form a finite type. `deriving Fintype` fails on this inductive with the
-pinned toolchain, so the instance is given by hand. -/
+-- `deriving Fintype` fails on this inductive with the pinned toolchain, so the instance is
+-- written out.
+/-- The two populations form a finite type. -/
 instance : Fintype Pop := ⟨{Pop.E, Pop.I}, fun x => by cases x <;> decide⟩
 
 /-- The parameters of a sparse balanced network: the sizes of the two populations, the mean
@@ -123,7 +124,12 @@ Fix a valid network `P`, a state `σ` with mean activities `m_E` and `m_I`, and 
 population `α`, whose synapses are the row `r`. Over the sparse random connectivity:
 
 1. the mean input of the neuron is `√K (J_{αE} m_E + J_{αI} m_I + E_α m_0)`;
-2. its variance is `∑_β J_{αβ}² m_β (1 - K / N_β)`;
+2. its variance is `∑_β J_{αβ}² m_β (1 - K / N_β)`.
+
+The source states Eq. (3.6) without the factor `1 - K / N_β`, neglecting terms of relative
+order `K / N` (Eq. (3.12)); the exact variance over the connectivity at a fixed state, with
+that factor, is derived here and the source does not prove it.
+
 Source: van Vreeswijk and Sompolinsky, Neural Computation 10 (1998), §3, Eqs. (3.5) and (3.6),
 derived in Eqs. (3.11) and (3.12). -/
 theorem_wanted balanced_network_input_mean_and_variance
@@ -141,13 +147,13 @@ sizes of the populations, and states whose mean activities keep the balance resi
 `δ > 0` in absolute value, the mean input of a neuron diverges in absolute value, while its
 variance stays bounded by a constant that does not depend on the mean in-degree. Only a
 residual of order `1/√K` keeps the input of order one, which is the balance the model rests
-on. The hypotheses on the drive and on the sparsity are not needed for the conclusion; they
-record the regime of the source.
+on. The validity of the networks and the hypotheses on the drive and on the sparsity are not
+needed for the conclusion; they record the regime of the source.
 
 Source: van Vreeswijk and Sompolinsky, Neural Computation 10 (1998), §3, Eqs. (3.5) and (3.6),
 derived in Eqs. (3.11) and (3.12). -/
 theorem_wanted balanced_network_requires_cancellation
-    (P : ℕ → Network) (hP : ∀ n, (P n).Valid)
+    (P : ℕ → Network) (_hP : ∀ n, (P n).Valid)
     (hJ : ∀ n, (P n).J = (P 0).J)
     (_hE : ∀ n, (P n).Eext = (P 0).Eext) (_hm : ∀ n, (P n).m0 = (P 0).m0)
     (hK : Tendsto (fun n => ((P n).K : ℝ)) atTop atTop)
