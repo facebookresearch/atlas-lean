@@ -44,5 +44,13 @@ example : pairedQuantileIntegral (fun t ↦ if t = 1 then 100 else t) = 1 / 4 :=
   intro t ht
   exact ite_eq_right ht.2.ne
 
+-- An atomic law has a finite first moment; the bridge does not require a strictly
+-- increasing quantile or a density.
+example (c : ℝ) : IntervalIntegrable
+    (fun t ↦ cdfQuantile (Measure.dirac c) (1 - t) - cdfQuantile (Measure.dirac c) t)
+    volume 0 (1 / 2) :=
+  intervalIntegrable_cdfQuantile_gap_of_integrable ⟨Measure.dirac c, inferInstance⟩
+    (integrable_dirac (by finiteness))
+
 example (c : ℝ) : pairedQuantileIntegral (fun _ ↦ c) = 0 := by
   simp [pairedQuantileIntegral]
