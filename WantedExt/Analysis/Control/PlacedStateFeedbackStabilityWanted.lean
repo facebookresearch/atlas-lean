@@ -36,10 +36,11 @@ nonnegative time, and vectors carry the sup norm of `Fin N → ℝ`.
 ## References
 
 * E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd
-  ed., Texts in Applied Mathematics 6, Springer, 1998, Section 5.5, Theorem 13, the
-  pole-shifting theorem (p. 186).
+  ed., Texts in Applied Mathematics 6, Springer, 1998: Section 5.1, Theorem 13, the
+  pole-shifting theorem (p. 186), and Appendix C.5, Proposition C.5.1 and Definition C.5.2
+  (pp. 491–492), exponential stability of linear differential and difference equations.
 * K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and
-  Engineers*, 2nd ed., Princeton University Press, 2021, electronic edition, Section 7.2
+  Engineers*, 2nd ed., Princeton University Press, 2021, electronic edition v3.1.5, Section 7.2
   (stabilization and eigenvalue assignment by state feedback) and Section 12.1, Example 12.1
   (p. 12-5): with `P = 1/(s - a)` and `C = k (s - a)/s`, the loop transfer function `k/s` hides
   the unstable pole, which appears in another closed-loop transfer function.
@@ -81,9 +82,11 @@ open ControlTheory.RatMatrix
    have a unique solution, so the interconnection is not well posed. For instance, the scalar
    feedthroughs `D = 1` and `D_K = -1` give the singular `I + D D_K = 0`.
 
-Source: Sontag (1998), Section 5.5, Theorem 13 (p. 186), for the gains of part 1; Åström and
-Murray (2021), Section 7.2, for stabilization by eigenvalue assignment, and Section 12.1,
-Example 12.1 (p. 12-5), for the hidden unstable cancellation. The numerical example of part 3,
+Source: Sontag (1998), Section 5.1, Theorem 13 (p. 186), for the existence of the gains of
+part 1, and Appendix C.5, Proposition C.5.1 and Definition C.5.2 (pp. 491–492), for its
+continuous- and discrete-time decay conclusions; Åström and Murray (2021), Section 7.2, for
+stabilization by eigenvalue assignment, and Section 12.1, Example 12.1 (p. 12-5), for the hidden
+unstable cancellation. The numerical example of part 3,
 the scalar case of part 2 and the singular loop of part 4 are derived here. -/
 public theorem_wanted placedStateFeedback_stability_and_hiddenCancellation :
     (∀ (N : ℕ) (A : Matrix (Fin N) (Fin N) ℝ) (b : Fin N → ℝ),
