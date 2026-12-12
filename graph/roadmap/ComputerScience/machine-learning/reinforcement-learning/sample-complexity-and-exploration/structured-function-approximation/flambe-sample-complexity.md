@@ -16,16 +16,17 @@ $$
 
 trajectories and runs in polynomial time with polynomially many calls to MLE and SAMP.
 
-The source's proof bounds the number of outer iterations with its Lemma 26 at a regularization $\lambda < 1$, where the printed form of that lemma does not hold; with the [corrected elliptical potential bound](elliptical-potential-for-psd-matrices.md) the iteration bound gains only a factor logarithmic in $1/\lambda$, which is polynomial in $H$, $K$, $d$ and $1/\varepsilon$, so the stated $\tilde O$ bound and the polynomial running time are unchanged.
+The source's proof bounds the number of outer iterations in its Corollary 8, through its Lemma 26 at a regularization $\lambda < 1$, where the printed form of that lemma does not hold. With the [corrected elliptical potential bound](elliptical-potential-for-psd-matrices.md), the same argument goes through once the logarithm in the source's choice of $J_{\max}$, Eq. (4), becomes $\log(1 + 4H/(\lambda^2 K \sqrt{\varepsilon_{\mathrm{TV}}}))$ in place of $\log(1 + 4H/(\lambda K \sqrt{\varepsilon_{\mathrm{TV}}}))$. This enlarges $J_{\max}$ by at most a factor of $2$, so the stated $\tilde O$ bound and the polynomial running time are unchanged.
 
 ## Remarks
 
-The source's claims beyond the statement above. It states a sharper bound under stronger hypotheses: "Theorem 3. Fix δ ∈ (0, 1). If M admits a simplex factorization with embedding dimension $d_{LV}$, Assumption 1 holds, and all φ ∈ Φ satisfy φ(x, a) ∈ ∆([$d_{LV}$]), then FLAMBE with Algorithm 3 as the subroutine and appropriate setting of $J_{\max}$ and n computes a model $\hat M$ such that (1) holds with probability at least 1 − δ. The total number of trajectories collected is $\tilde O(H^{11}K^5 d_{LV}^5 \log(|Φ||Υ|/δ)/ε^3)$." (Section 5.2, p. 9.) With the reachability Assumption 2, "∀h ∈ {0, . . . , H − 1}, z ∈ $Z_h$ : $\max_\pi$ P[$z_{h+1}$ = z | π, M] ≥ $η_{\min}$", it states: "Theorem 4. Fix δ ∈ (0, 1). In the setup of Theorem 3 with Assumption 2, a version of FLAMBE (described in Appendix D) computes a model $\hat M$ such that (1) holds with probability 1 − δ. The algorithm collects poly($d_{LV}$, H, K, 1/$η_{\min}$, 1/ε, log(|Φ||Υ|/δ)) trajectories and runs in polynomial time with H calls to MLE." (Section 5.2, p. 9.) That version does not use the sampling oracle.
+The source's claims beyond the statement above. It states a sharper bound under stronger hypotheses: "Theorem 3. Fix δ ∈ (0, 1). If M admits a simplex factorization with embedding dimension $d_{LV}$, Assumption 1 holds, and all φ ∈ Φ satisfy φ(x, a) ∈ ∆([$d_{LV}$]), then FLAMBE with Algorithm 3 as the subroutine and appropriate setting of $J_{\max}$ and n computes a model $\hat M$ such that (1) holds with probability at least 1 − δ. The total number of trajectories collected is $\tilde O(H^{11}K^5 d_{LV}^5 \log(|Φ||Υ|/δ)/ε^3)$." (Section 5.2, p. 9.) With the reachability Assumption 2, "∀h ∈ {0, . . . , H − 1}, z ∈ $Z_h$ : $\max_\pi$ P[$z_{h+1}$ = z | π, M] ≥ $η_{\min}$", it states: "Theorem 4. Fix δ ∈ (0, 1). In the setup of Theorem 3 with Assumption 2, a version of FLAMBE (described in Appendix D) computes a model $\hat M$ such that (1) holds with probability 1 − δ. The algorithm collects poly($d_{LV}$, H, K, 1/$η_{\min}$, 1/ε, log(|Φ||Υ|/δ)) trajectories and runs in polynomial time with H calls to MLE." (Section 5.2, p. 9.) That version does not use the sampling oracle. Theorem 4 and Assumption 2 appear only in the authors' arXiv version (v2), not in the NeurIPS 2020 version; that version is unrefereed.
 
 ## Depends on
 
 - [Low-rank MDP](low-rank-mdp.md)
 - [FLAMBE](flambe.md)
+- [Elliptical planner](elliptical-planner.md)
 - [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
@@ -39,4 +40,4 @@ The source's claims beyond the statement above. It states a sharper bound under 
 
 ## Sources
 
-- A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, "FLAMBE: Structural Complexity and Representation Learning of Low Rank MDPs", Advances in Neural Information Processing Systems 33 (NeurIPS 2020). Numbers from the authors' version arXiv:2006.10814v2: Eq. (1), Lemma 1, Theorem 2 with footnote 5, Section 5.2 (the paragraph "Challenges in the analysis"), Theorems 3 and 4 with Assumption 2, Appendix B (Corollary 5, Lemmas 6–10 and the parameter settings that end the proof of Theorem 2), Lemma 15, Lemma 26 and Corollary 27. <https://arxiv.org/abs/2006.10814v2>
+- A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, "FLAMBE: Structural Complexity and Representation Learning of Low Rank MDPs", Advances in Neural Information Processing Systems 33 (NeurIPS 2020). Numbers from the authors' version arXiv:2006.10814v2: Eq. (1), Lemma 1, Theorem 2 with footnote 5, Section 5.2 (the paragraph "Challenges in the analysis"), Theorems 3 and 4 with Assumption 2, Appendix B (Corollary 5, Lemmas 6–10, Corollary 8 with Eq. (4), and the parameter settings that end the proof of Theorem 2), Lemma 15 and Lemma 26. <https://arxiv.org/abs/2006.10814v2>

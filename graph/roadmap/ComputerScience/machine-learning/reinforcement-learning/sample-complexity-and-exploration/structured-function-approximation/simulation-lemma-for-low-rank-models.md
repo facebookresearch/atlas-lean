@@ -13,7 +13,7 @@ $$
 \mathbb{E}_\pi[f(x_h, a_h) \mid M_{\mathcal K}] - HK\sqrt{\varepsilon_{\mathrm{TV}}} \le \mathbb{E}_\pi[f(x_h, a_h) \mid \hat M] \le \mathbb{E}_\pi[f(x_h, a_h) \mid M_{\mathcal K}] + HK\sqrt{\varepsilon_{\mathrm{TV}}} + \sum_{h'=0}^{h-1} \mathbb{P}\big[(x_{h'}, a_{h'}) \notin \mathcal K_{h'} \mid \pi, M_{\mathcal K}\big].
 $$
 
-The source writes $\mu_{h-1}$ in the definition of $\mathrm{err}_h$; its proof, and the maximum-likelihood bound that supplies the hypothesis, use the true embedding $\mu^\star_{h-1}$, as here.
+The source writes $\mu_{h-1}$ in the definition of $\mathrm{err}_h$ and in the statement of its Corollary 5, the maximum-likelihood bound that supplies the hypothesis; the proofs of Lemma 6 and of Corollary 5 need the true embedding $\mu^\star_{h-1}$, as here.
 
 ## Depends on
 

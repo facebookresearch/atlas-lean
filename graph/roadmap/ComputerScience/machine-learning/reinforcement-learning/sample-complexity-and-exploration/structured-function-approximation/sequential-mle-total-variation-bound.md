@@ -6,7 +6,7 @@ $$
 \sum_{i=1}^{n} \mathbb{E}_{x \sim \mathcal D_i} \big\lVert \hat f(x, \cdot) - f^\star(x, \cdot) \big\rVert_{\mathrm{TV}}^2 \le 2 \log\big(\lvert \mathcal F \rvert / \delta\big),
 $$
 
-where $\lVert p - q \rVert_{\mathrm{TV}}$ is the [total variation distance](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md), the supremum over events of $\lvert P(A) - Q(A) \rvert$, between the laws with densities $p$ and $q$. The proof bounds the same sum with the squared [Hellinger distance](../../../../../Probability/convergence-of-measures/hellinger-distance/hellinger-dist.md) $\int (\sqrt{p} - \sqrt{q})^2$ in place of the squared total variation distance, which it dominates.
+where $\lVert p - q \rVert_{\mathrm{TV}}$ is the [total variation distance](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md), the supremum over events of $\lvert P(A) - Q(A) \rvert$, between the laws with densities $p$ and $q$. The proof bounds the same sum with $\int (\sqrt{p} - \sqrt{q})^2$ in place of the squared total variation distance, which that integral dominates; the integral is twice the square of the [Hellinger distance](../../../../../Probability/convergence-of-measures/hellinger-distance/hellinger-dist.md) as normalized on that page.
 
 ## Depends on
 
