@@ -46,8 +46,9 @@ Averages are expectations `𝔼` over `G`. The repository's Fourier transform is
 `dftFun f ψ = ∑ x, ψ x * f x`; the normalised transform of [G10] and [GT08] is
 `f̂(ψ) = 𝔼_x f(x) conj (ψ x)`, which equals `|G|⁻¹ * dftFun f ψ⁻¹`. Statements below use
 `|G|⁻¹ * dftFun f ψ`; reindexing by `ψ ↦ ψ⁻¹` does not change any sum over the dual group.
-The `U³` inverse theorem and Gowers's bound for Szemerédi's theorem are wanted theorems in
-`WantedExt.Combinatorics.Additive.GowersUniformityWanted`.
+The `U³` inverse theorem over `𝔽₅ⁿ` is proved in
+`MathlibExt.Combinatorics.Additive.GowersInverseF5`; Gowers's bound for Szemerédi's theorem is
+a wanted theorem in `WantedExt.Combinatorics.Additive.GowersUniformityWanted`.
 -/
 
 @[expose] public section
