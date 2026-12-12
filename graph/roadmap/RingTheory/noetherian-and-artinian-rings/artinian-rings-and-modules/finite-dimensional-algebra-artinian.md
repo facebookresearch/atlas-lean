@@ -9,5 +9,5 @@ Let $k$ be a field and $R$ a commutative ring with identity together with a ring
 
 ## Sources
 
-- The Stacks Project, version 58aa526 (10 December 2026), Lemma 10.53.2, <https://stacks.math.columbia.edu/tag/00J6>.
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, Worldwide Center of Mathematics, open copy under the CC BY-NC-SA 3.0 license at <https://web.mit.edu/18.705/www/13Ed.pdf>, Exercise (16.28), p. 100, with its solution on p. 219.
+- The Stacks Project, version 58aa526, Lemma 10.53.2, <https://stacks.math.columbia.edu/tag/00J6>.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, Worldwide Center of Mathematics, open copy under the CC BY-NC-SA 3.0 license at <https://web.mit.edu/18.705/www/13Ed.pdf>. The Artinian conclusion is posed as an exercise together with Noetherianity in (16.28), p. 100; the solution on p. 219 uses stabilization of chains of subspaces.

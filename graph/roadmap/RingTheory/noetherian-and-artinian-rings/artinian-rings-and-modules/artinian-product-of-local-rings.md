@@ -28,5 +28,6 @@ is an isomorphism, where $\operatorname{Spec} R$ is the set of prime ideals of $
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, Worldwide Center of Mathematics, open copy under the CC BY-NC-SA 3.0 license at <https://web.mit.edu/18.705/www/13Ed.pdf>, Corollary (19.17), p. 115, whose proof takes the isomorphism from the Jordan–Hölder theorem (19.3), p. 112. Throughout the book every ring is commutative with identity, (1.1), p. 1.
-- The Stacks Project, version 58aa526 (10 December 2026), Lemma 10.53.6, last clause, <https://stacks.math.columbia.edu/tag/00JB>.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, Worldwide Center of Mathematics, open copy under the CC BY-NC-SA 3.0 license at <https://web.mit.edu/18.705/www/13Ed.pdf>, Corollary (19.17), p. 115, whose proof takes the isomorphism from the Jordan–Hölder theorem (19.3), p. 112. The rings here are commutative with identity; see (1.1), p. 1.
+- The Stacks Project, version 58aa526, Lemma 10.53.6, last clause, <https://stacks.math.columbia.edu/tag/00JB>.
+- Pinned Mathlib comparison for the product isomorphism only: [PrimeSpectrum.toPiLocalizationEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Spectrum/Prime/Topology.lean#L797 "PrimeSpectrum.toPiLocalizationEquiv") is the canonical algebra isomorphism with the product of the localizations at the prime ideals when the prime spectrum is discrete.
