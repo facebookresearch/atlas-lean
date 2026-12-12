@@ -16,9 +16,9 @@ import Mathlib.Tactic.NormNum
 @[expose] public section
 
 open Finset
-open Domains.Biology.AntibodyEscapeScore
+open Domains.Biology.Immunology.AntibodyEscapeScore
 
-namespace DomainsTest.Biology.AntibodyEscapeScore
+namespace DomainsTest.Biology.Immunology.AntibodyEscapeScore
 
 /-! ### A worked example
 
@@ -114,4 +114,4 @@ example : ¬ SiteRetained (siteEscape (∅ : Finset (Fin 3)) siteScores) 0 := by
   rintro ⟨h, -⟩
   norm_num at h
 
-end DomainsTest.Biology.AntibodyEscapeScore
+end DomainsTest.Biology.Immunology.AntibodyEscapeScore
