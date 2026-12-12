@@ -37,9 +37,8 @@ $1/(2\varepsilon)$ on $[-\varepsilon,\varepsilon]$ and zero elsewhere. The integ
 is one. At every $x$ the convolution is
 $\max(0,\min(2\min(1,\varepsilon),1+\varepsilon-|x|))/(2\varepsilon)$.
 
-Source: the computation is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate
-Students*, version 5.0, §15.5, Exercise 15.28, p. 159, https://bass.math.uconn.edu/.
-The explicit trapezoid formula and the normalization check are derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.28, p. 159. -/
 theorem convolution_centered_box (ε x : ℝ) (hε : 0 < ε) :
     (∫ y, box ε (1 / (2 * ε)) y) = 1 ∧ (box 1 1 ⋆ box ε (1 / (2 * ε))) x =
       max 0 (min (2 * min 1 ε) (1 + ε - |x|)) / (2 * ε) := by
@@ -68,9 +67,8 @@ For the indicator of $[-1,1]$ convolved with the normalized box of radius $\vare
 the value at $x$ is strictly positive exactly when $|x|<1+\varepsilon$. In particular the
 average vanishes at both endpoints of the interval where the two windows just touch.
 
-Source: derived here from the computation posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §15.5, Exercise 15.28, p. 159,
-https://bass.math.uconn.edu/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.28, p. 159. -/
 theorem convolution_centered_box_pos_iff (ε x : ℝ) (hε : 0 < ε) :
     0 < (box 1 1 ⋆ box ε (1 / (2 * ε))) x ↔ |x| < 1 + ε := by
   rw [(convolution_centered_box ε x hε).2, div_pos_iff_of_pos_right (by positivity)]
@@ -81,9 +79,8 @@ For the same normalized box of positive radius $\varepsilon$ and the indicator o
 the convolution at $x$ equals its maximum height $\min(1,\varepsilon)/\varepsilon$ exactly
 when $|x|\le |1-\varepsilon|$. This covers the narrow and wide averaging windows alike.
 
-Source: derived here from the computation posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §15.5, Exercise 15.28, p. 159,
-https://bass.math.uconn.edu/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.28, p. 159. -/
 theorem convolution_centered_box_plateau_iff (ε x : ℝ) (hε : 0 < ε) :
     (box 1 1 ⋆ box ε (1 / (2 * ε))) x ≤ min 1 ε / ε ∧
       ((box 1 1 ⋆ box ε (1 / (2 * ε))) x = min 1 ε / ε ↔ |x| ≤ |1 - ε|) := by
