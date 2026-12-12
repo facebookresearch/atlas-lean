@@ -59,7 +59,8 @@ and rate `b` (`MathlibExt.Biology.Epidemiology.EulerLotka.reproductionNumber_gam
   `∑_{i ∈ A} αᵢ > log R₀`.
 * `isMedian_map_effectiveness_gaussianReal_iff`, `integral_effectiveness_gaussianReal`,
   `integral_effectiveness_gaussianReal_lt`: for an effect `α + z`, `z ∼ N(0, σ²)`, the median
-  effectiveness is `1 - exp (-α)` and the mean is `1 - exp (-α + σ² / 2)`, smaller when `σ² > 0`.
+  effectiveness is `1 - exp (-α)` and the mean is `1 - exp (-α + σ² / 2)`, smaller when `σ² > 0`
+  (for `σ² = 0` the two agree, by `integral_effectiveness_gaussianReal`).
 * `growthRate_spec`, `eq_growthRate`: `growthRate a b R` is the unique growth rate `r > -b`
   with Euler–Lotka reproduction number `R` for the gamma generation interval;
   `one_add_growthRate_div_update_true`: switching on intervention `i` multiplies `1 + r / b`
@@ -100,7 +101,7 @@ noncomputable def effectiveness (α : ℝ) : ℝ :=
   1 - exp (-α)
 
 /-- The **joint effectiveness** `1 - ∏_{i ∈ A} (1 - eᵢ)` of a set `A` of interventions with
-effects `αᵢ`: the fraction of the reproduction number that switching them all on removes.
+effects `αᵢ`.
 
 Source: derived here from Brauner et al. (2021), Materials and methods, "Model". -/
 noncomputable def jointEffectiveness (α : ι → ℝ) (A : Finset ι) : ℝ :=
@@ -232,7 +233,7 @@ theorem reproductionNumber_lt_one_iff [Fintype ι] [DecidableEq ι] {R₀ : ℝ}
 
 /-- The centred Gaussian law has `0` as its only median, also for variance `0`, where it is the
 point mass at `0`. -/
-theorem isMedian_gaussianReal_zero_iff (v : ℝ≥0) {z : ℝ} :
+private theorem isMedian_gaussianReal_zero_iff (v : ℝ≥0) {z : ℝ} :
     IsMedian (gaussianReal 0 v) z ↔ z = 0 := by
   rcases eq_or_ne v 0 with rfl | hv
   · rw [gaussianReal_zero_var]
@@ -339,7 +340,7 @@ theorem integral_effectiveness_gaussianReal (α : ℝ) (v : ℝ≥0) :
   simp
 
 /-- **The mean effectiveness is below the median.** For `v > 0` the mean effectiveness is
-smaller than the median `1 - exp (-α)`; for `v = 0` the two agree.
+smaller than the median `1 - exp (-α)`.
 
 Source: derived here. -/
 theorem integral_effectiveness_gaussianReal_lt (α : ℝ) {v : ℝ≥0} (hv : 0 < v) :
