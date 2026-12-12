@@ -152,32 +152,13 @@ private theorem aux_selfinv (k : ℕ) : (-1 : ℚ) ^ k * (-1 : ℚ) ^ k = 1 := b
 
 private theorem aux_sign (i j : ℕ) (hj : j ≤ i + 1) :
     (-1 : ℚ) ^ ((i + 1) - j) = (-1 : ℚ) ^ (i + 1) * (-1 : ℚ) ^ j := by
-  have h1 : (-1 : ℚ) ^ (i + 1) = (-1 : ℚ) ^ ((i + 1) - j) * (-1 : ℚ) ^ j := by
-    rw [← pow_add, Nat.sub_add_cancel hj]
-  have h2 : (-1 : ℚ) ^ j * (-1 : ℚ) ^ j = 1 := aux_selfinv j
-  calc (-1 : ℚ) ^ ((i + 1) - j)
-      = (-1 : ℚ) ^ ((i + 1) - j) * ((-1 : ℚ) ^ j * (-1 : ℚ) ^ j) := by
-        rw [h2, mul_one]
-    _ = ((-1 : ℚ) ^ ((i + 1) - j) * (-1 : ℚ) ^ j) * (-1 : ℚ) ^ j := by ring
-    _ = (-1 : ℚ) ^ (i + 1) * (-1 : ℚ) ^ j := by rw [← h1]
+  rw [← pow_sub_mul_pow (-1 : ℚ) hj, mul_assoc, aux_selfinv j, mul_one]
 
 private theorem aux_sign2 (n j : ℕ) (hj : j ≤ n) (hn : 1 ≤ n) :
     -(-1 : ℚ) ^ (n - 1 + j) = (-1 : ℚ) ^ (n - j) := by
-  have e1 : n = (n - j) + j := (Nat.sub_add_cancel hj).symm
-  have e2 : n = (n - 1) + 1 := by omega
-  have h1 : (-1 : ℚ) ^ n = (-1 : ℚ) ^ (n - j) * (-1 : ℚ) ^ j := by
-    conv_lhs => rw [e1]
-    rw [pow_add]
-  have h3 : (-1 : ℚ) ^ (n - 1) = -(-1 : ℚ) ^ n := by
-    have h2 : (-1 : ℚ) ^ n = (-1 : ℚ) ^ (n - 1) * (-1 : ℚ) := by
-      conv_lhs => rw [e2]
-      rw [pow_add, pow_one]
-    rw [h2]
-    ring
-  have h4 : (-1 : ℚ) ^ (n - 1 + j) = (-1 : ℚ) ^ (n - 1) * (-1 : ℚ) ^ j :=
-    pow_add _ _ _
-  have hs := aux_selfinv j
-  rw [h4, h3, h1, ← neg_mul, neg_neg, mul_assoc, hs, mul_one]
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  rw [Nat.add_sub_cancel, aux_sign m j hj, pow_add, pow_succ]
+  ring
 
 private theorem aux_sign3 (n t : ℕ) (h : t < n) :
     (-1 : ℚ) ^ (n - t) + (-1 : ℚ) ^ ((n - 1) - t) = 0 := by

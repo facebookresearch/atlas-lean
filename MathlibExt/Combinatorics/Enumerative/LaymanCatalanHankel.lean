@@ -248,56 +248,22 @@ private theorem dot_zero (j : ℕ) : dot 0 j = tri j 0 := by
 private theorem shiftA (i j : ℕ) :
     ∑ k ∈ Finset.range (i + j + 1), tri i (k+2) * tri j (k+1) =
     (∑ k ∈ Finset.range (i + j + 1), tri i (k+1) * tri j k) - tri i 1 * tri j 0 := by
-  set N := i + j + 1 with hNdef
-  have h := Finset.sum_range_succ' (fun k => tri i (k+1) * tri j k) N
-  have h2 : ∑ k ∈ Finset.range N, tri i (k+1+1) * tri j (k+1) =
-      ∑ k ∈ Finset.range N, tri i (k+2) * tri j (k+1) := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    have e1 : k + 1 + 1 = k + 2 := by omega
-    rw [e1]
-  have h0 : tri i (0+1) * tri j 0 = tri i 1 * tri j 0 := by simp
-  have key : ∑ k ∈ Finset.range (N+1), tri i (k+1) * tri j k =
-      tri i 1 * tri j 0 + ∑ k ∈ Finset.range N, tri i (k+2) * tri j (k+1) := by
-    rw [h, h2, h0, add_comm]
-  have key2 : ∑ k ∈ Finset.range (N+1), tri i (k+1) * tri j k =
-      (∑ k ∈ Finset.range N, tri i (k+1) * tri j k) + tri i (N+1) * tri j N := by
-    rw [Finset.sum_range_succ]
-  have vanish : tri i (N+1) * tri j N = 0 := by
-    have : tri i (N+1) = 0 := tri_eq_zero_of_lt i (N+1) (by omega)
-    rw [this, zero_mul]
-  rw [key2, vanish, add_zero] at key
-  linarith
+  have hN : tri i (i + j + 2) * tri j (i + j + 1) = 0 :=
+    mul_eq_zero_of_left (tri_eq_zero_of_lt i (i + j + 2) (by omega)) (tri j (i + j + 1))
+  have h := (Finset.sum_range_add_sub_sum_range
+    (fun k => tri i (k+1) * tri j k) 1 (i + j + 1)).symm
+  rw [add_comm 1 (i + j + 1), Finset.sum_range_one, Finset.sum_range_succ _ (i + j + 1)] at h
+  simpa [hN, add_comm 1] using h
 
 private theorem shiftB (i j : ℕ) :
     ∑ k ∈ Finset.range (i + j + 1), tri i (k+1) * tri j (k+2) =
     (∑ k ∈ Finset.range (i + j + 1), tri i k * tri j (k+1)) - tri i 0 * tri j 1 := by
-  set N := i + j + 1 with hNdef
-  have h := Finset.sum_range_succ' (fun k => tri i k * tri j (k+1)) N
-  have h2 : ∑ k ∈ Finset.range N, tri i (k+1) * tri j (k+1+1) =
-      ∑ k ∈ Finset.range N, tri i (k+1) * tri j (k+2) := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    have e1 : k + 1 + 1 = k + 2 := by omega
-    rw [e1]
-  have h0 : tri i 0 * tri j (0+1) = tri i 0 * tri j 1 := by simp
-  have key : ∑ k ∈ Finset.range (N+1), tri i k * tri j (k+1) =
-      tri i 0 * tri j 1 + ∑ k ∈ Finset.range N, tri i (k+1) * tri j (k+2) := by
-    rw [h, h2, h0, add_comm]
-  have key2 : ∑ k ∈ Finset.range (N+1), tri i k * tri j (k+1) =
-      (∑ k ∈ Finset.range N, tri i k * tri j (k+1)) + tri i N * tri j (N+1) := by
-    rw [Finset.sum_range_succ]
-  have vanish : tri i N * tri j (N+1) = 0 := by
-    have hNgt : i < N ∨ j < N := by omega
-    cases hNgt with
-    | inl h =>
-      have : tri i N = 0 := tri_eq_zero_of_lt i N h
-      rw [this, zero_mul]
-    | inr h =>
-      have : tri j (N+1) = 0 := tri_eq_zero_of_lt j (N+1) (by omega)
-      rw [this, mul_zero]
-  rw [key2, vanish, add_zero] at key
-  linarith
+  have hN : tri i (i + j + 1) * tri j (i + j + 2) = 0 :=
+    mul_eq_zero_of_left (tri_eq_zero_of_lt i (i + j + 1) (by omega)) (tri j (i + j + 2))
+  have h := (Finset.sum_range_add_sub_sum_range
+    (fun k => tri i k * tri j (k+1)) 1 (i + j + 1)).symm
+  rw [add_comm 1 (i + j + 1), Finset.sum_range_one, Finset.sum_range_succ _ (i + j + 1)] at h
+  simpa [hN, add_comm 1] using h
 
 private theorem dot_succ (i j : ℕ) : dot (i + 1) j = dot i (j + 1) := by
   unfold dot
@@ -376,7 +342,9 @@ private theorem det_Lmat (n : ℕ) : (Lmat n).det = 1 := by
   simp_rw [h1]
   simp
 
-private theorem dot_range_n_left (n i j : ℕ) (hi : i < n) :
+/-- If `i < n` or `j < n`, then `∑_{k < n} tri i k * tri j k = tri (i + j) 0`, i.e. the sum
+`dot i j` over `range (i + j + 1)` may be taken over `range n` instead. -/
+private theorem sum_range_tri_mul_eq (n i j : ℕ) (h : i < n ∨ j < n) :
     (∑ k ∈ Finset.range n, tri i k * tri j k) = tri (i + j) 0 := by
   rw [← dot_eq]
   rcases le_total (i + j + 1) n with hle | hle
@@ -389,24 +357,19 @@ private theorem dot_range_n_left (n i j : ℕ) (hi : i < n) :
   · apply Finset.sum_subset (Finset.range_mono hle)
     intro k _ hk
     have hkle : n ≤ k := by simpa [Finset.mem_range] using hk
-    have : tri i k = 0 := tri_eq_zero_of_lt i k (by omega)
-    rw [this, zero_mul]
+    rcases h with hi | hj
+    · have : tri i k = 0 := tri_eq_zero_of_lt i k (by omega)
+      rw [this, zero_mul]
+    · have : tri j k = 0 := tri_eq_zero_of_lt j k (by omega)
+      rw [this, mul_zero]
+
+private theorem dot_range_n_left (n i j : ℕ) (hi : i < n) :
+    (∑ k ∈ Finset.range n, tri i k * tri j k) = tri (i + j) 0 :=
+  sum_range_tri_mul_eq n i j (Or.inl hi)
 
 private theorem dot_range_n_right (n i j : ℕ) (hj : j < n) :
-    (∑ k ∈ Finset.range n, tri i k * tri j k) = tri (i + j) 0 := by
-  rw [← dot_eq]
-  rcases le_total (i + j + 1) n with hle | hle
-  · apply Eq.symm
-    apply Finset.sum_subset (Finset.range_mono hle)
-    intro k _ hk
-    have hkle : i + j + 1 ≤ k := by simpa [Finset.mem_range] using hk
-    have : tri i k = 0 := tri_eq_zero_of_lt i k (by omega)
-    rw [this, zero_mul]
-  · apply Finset.sum_subset (Finset.range_mono hle)
-    intro k _ hk
-    have hkle : n ≤ k := by simpa [Finset.mem_range] using hk
-    have : tri j k = 0 := tri_eq_zero_of_lt j k (by omega)
-    rw [this, mul_zero]
+    (∑ k ∈ Finset.range n, tri i k * tri j k) = tri (i + j) 0 :=
+  sum_range_tri_mul_eq n i j (Or.inr hj)
 
 private theorem Tmat_eq_sum (n : ℕ) (a b : Fin n) :
     Tmat n a b = (if a.val = b.val then (3:ℤ) else 0) + (if a.val + 1 = b.val then (1:ℤ) else 0) +
@@ -746,7 +709,6 @@ theorem layman_catalan_sum_hankel_det_unrestricted (n : ℕ) :
   rw [Matrix.det_mul, Matrix.det_mul, det_Lmat, one_mul, Matrix.det_transpose, det_Lmat, mul_one,
       det_Tmat_fib]
 
-set_option linter.unusedVariables false in
 /-- **Layman's Catalan-sum Hankel determinant.** Let $C_m$ denote the $m$-th Catalan number and
 $F_m$ the $m$-th Fibonacci number, with $F_0 = 0$ and $F_1 = 1$. For every integer $n \ge 1$, the
 determinant of the $n \times n$ integer matrix whose $(i, j)$ entry is $C_{i+j+1} + C_{i+j+2}$ for
@@ -764,7 +726,9 @@ theorem layman_catalan_sum_hankel_det (n : ℕ) (hn : 1 ≤ n) :
     Matrix.det (fun i j : Fin n =>
       ((catalan (i.val + j.val + 1) + catalan (i.val + j.val + 2) : ℕ) : ℤ)) =
       (Nat.fib (2 * n + 2) : ℤ) := by
-  exact layman_catalan_sum_hankel_det_unrestricted n
+  cases n with
+  | zero => omega
+  | succ n => exact layman_catalan_sum_hankel_det_unrestricted (n + 1)
 
 end
 end MetaMathlibExt
