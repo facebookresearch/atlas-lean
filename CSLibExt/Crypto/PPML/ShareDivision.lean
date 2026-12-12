@@ -23,18 +23,22 @@ Dividing `x` by an integer `d` takes the floor quotient of the signed lift and r
 shares `a₀ + a₁ = a` of `ZMod n` and `0 < d < n`, the quotient of `a` is the sum of the shares'
 quotients plus `corr · n¹ + 1 - C - B`, where `n = n¹ · d + n⁰` with `0 ≤ n⁰ < d`, `corr` compares
 the signs of `a` and of the shares, `B` depends on the shares' signs and remainders modulo `d`, and
-`C` also on `corr` (`rdiv_add_rdiv_add_correction`).
+`C` also on `corr` (`rdiv_add_rdiv_add_correction`). For `n = 2 ^ ℓ` and `d = 2 ^ s` with
+`0 < s < ℓ`, `rdiv · d` is arithmetic right shift by `s`, and the correction becomes
+`corr · 2 ^ (ℓ - s)` plus the carry of the shares' low `s` bits
+(`rdiv_pow_two_add_rdiv_pow_two_add_correction`).
 
-The proof follows the source's appendix. The signed lift of `a` is the sum of the shares' signed
-lifts plus `corr · n` (`bmod_val_of_add_eq`). Splitting each lift into its quotient and remainder
-by `d` leaves the remainder sum `A`, which lies between `-2d + 2` and `2d - 2`
-(`remainderSum_mem_Icc`), so that its floor quotient by `d` is `1 - C` (`fdiv_remainderSum`). The
-identity then holds in `ℤ` before the reduction modulo `n` (`fdiv_add_fdiv_add_correction`). This
-is arithmetic correctness, not a protocol: computing shares of `corr`, `B` and `C` is a separate
-matter.
+The proof of general division follows the source's Appendix C. The signed lift of `a` is the sum
+of the shares' signed lifts plus `corr · n` (`bmod_val_of_add_eq`). Splitting each lift into its
+quotient and remainder by `d` leaves the remainder sum `A`, which lies between `-2d + 2` and
+`2d - 2` (`remainderSum_mem_Icc`), so that its floor quotient by `d` is `1 - C`
+(`fdiv_remainderSum`). The identity then holds in `ℤ` before the reduction modulo `n`
+(`fdiv_add_fdiv_add_correction`). This is arithmetic correctness, not a protocol: computing shares
+of `corr`, `B` and `C` is a separate matter.
 
 Source: Rathee et al., *CrypTFlow2: Practical 2-Party Secure Inference*,
-[§4.1, Equation (2), Theorem 4.1 and Appendix C](https://arxiv.org/abs/2010.06457v1).
+[§4.1, Equation (2), Theorem 4.1, Corollary 4.2 and
+Appendix C](https://arxiv.org/abs/2010.06457v1).
 -/
 
 @[expose] public section
@@ -220,6 +224,63 @@ theorem rdiv_add_rdiv_add_correction {d : ℤ} (hd : 0 < d) (hdn : d < n) {a a�
   unfold rdiv
   rw [← fdiv_add_fdiv_add_correction hd ha]
   push_cast
+  ring
+
+/-- **Exact arithmetic right shift of two additive shares.** For `0 < s < ℓ` and
+`a₀ + a₁ = a` in `ZMod (2 ^ ℓ)`, arithmetic right shift is `rdiv x ((2 : ℤ) ^ s)`:
+divide the signed two's-complement lift by `2 ^ s`, rounding toward negative infinity,
+then reduce modulo `2 ^ ℓ`. The unsigned low part of share `aᵦ` is `aᵦ.val % 2 ^ s`.
+
+The signed wrap-around correction `corr a a₀ a₁` is `-1` when `a` is negative and both
+shares are nonnegative, `1` when `a` is nonnegative and both shares are negative, and
+`0` otherwise; negativity means the unsigned lift is at least `2 ^ (ℓ - 1)`.
+The sum of the shifted shares, `corr · 2 ^ (ℓ - s)`, and the low-part carry equals
+the shift of `a` exactly, for every pair of shares, with no failure event or `±1` error.
+This is the power-of-two specialization of `rdiv_add_rdiv_add_correction`. The restriction
+`0 < s` is retained from the target statement. Corollary 4.2 does not state it explicitly, and
+the proof does not use it, so the hypothesis is named `_hs`.
+
+Source: Rathee et al., *CrypTFlow2: Practical 2-Party Secure Inference*,
+[arXiv:2010.06457v1](https://arxiv.org/abs/2010.06457v1), rendered p. 8,
+§4.1.1, Corollary 4.2; its protocol application is Algorithm 5, §4.2.1; ACM CCS 2020,
+DOI 10.1145/3372297.3417274. -/
+theorem rdiv_pow_two_add_rdiv_pow_two_add_correction
+    (ℓ s : ℕ) (_hs : 0 < s) (hsℓ : s < ℓ) (a a₀ a₁ : ZMod (2 ^ ℓ))
+    (ha : a₀ + a₁ = a) :
+    rdiv a₀ ((2 : ℤ) ^ s) + rdiv a₁ ((2 : ℤ) ^ s) +
+        ((corr a a₀ a₁ * (2 : ℤ) ^ (ℓ - s) +
+          (if 2 ^ s ≤ a₀.val % 2 ^ s + a₁.val % 2 ^ s then 1 else 0) : ℤ) :
+          ZMod (2 ^ ℓ)) =
+      rdiv a ((2 : ℤ) ^ s) := by
+  have hd : (0 : ℤ) < 2 ^ s := by positivity
+  have hn : ((2 ^ ℓ : ℕ) : ℤ) = 2 ^ (ℓ - s) * 2 ^ s := by
+    rw [← pow_add, Nat.sub_add_cancel hsℓ.le]
+    norm_cast
+  have hdn : (2 : ℤ) ^ s < ((2 ^ ℓ : ℕ) : ℤ) := by
+    push_cast
+    exact pow_lt_pow_right₀ (by norm_num) hsℓ
+  have hq : ((2 ^ ℓ : ℕ) : ℤ) / 2 ^ s = 2 ^ (ℓ - s) := by
+    rw [hn, Int.mul_ediv_cancel _ hd.ne']
+  have hr : ((2 ^ ℓ : ℕ) : ℤ) % 2 ^ s = 0 := by
+    rw [hn, Int.mul_emod_left]
+  have hB : shareQuotients (2 ^ s) a₀ a₁ = 0 := by
+    unfold shareQuotients
+    rw [hr, mul_zero, sub_zero, mul_zero, sub_zero, Int.fdiv_eq_ediv_of_nonneg _ hd.le,
+      Int.fdiv_eq_ediv_of_nonneg _ hd.le,
+      Int.ediv_eq_zero_of_lt (Int.emod_nonneg _ hd.ne') (Int.emod_lt_of_pos _ hd),
+      Int.ediv_eq_zero_of_lt (Int.emod_nonneg _ hd.ne') (Int.emod_lt_of_pos _ hd), add_zero]
+  have hC : 1 - comparisonCount (2 ^ s) a a₀ a₁ =
+      if 2 ^ s ≤ a₀.val % 2 ^ s + a₁.val % 2 ^ s then 1 else 0 := by
+    have hA : remainderSum (2 ^ s) a a₀ a₁ = ((a₀.val % 2 ^ s + a₁.val % 2 ^ s : ℕ) : ℤ) := by
+      unfold remainderSum
+      rw [hr, mul_zero, sub_zero]
+      norm_cast
+    unfold comparisonCount
+    rw [hA]
+    have hcast : ((2 ^ s : ℕ) : ℤ) = 2 ^ s := by norm_cast
+    split_ifs <;> omega
+  rw [← rdiv_add_rdiv_add_correction hd hdn ha, hq, hB, ← hC]
+  congr 2
   ring
 
 end Cslib.Crypto.PPML.ShareDivision

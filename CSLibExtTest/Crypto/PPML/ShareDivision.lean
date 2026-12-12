@@ -99,4 +99,20 @@ private theorem worked_instance_identity :
           shareQuotients 3 (5 : ZMod 7) 6 : ℤ) : ZMod 7) = rdiv (4 : ZMod 7) 3 :=
   rdiv_add_rdiv_add_correction (by decide) (by decide) (by decide)
 
+-- For `ℓ = 3` and `s = 1`, the shares 3 and 3 of 6 give `rdiv 3 2 = 1`, `corr = -1` (6 reads as
+-- -2 from two nonnegative shares) and a carry of 1 from the low parts 1 + 1 = 2, so
+-- 1 + 1 - 1 · 2 ^ 2 + 1 = 7 = `rdiv 6 2` in `ZMod 8`.
+private theorem shift_worked_instance : rdiv (3 : ZMod (2 ^ 3)) ((2 : ℤ) ^ 1) = 1 ∧
+    corr (6 : ZMod (2 ^ 3)) 3 3 = -1 ∧ (3 : ZMod (2 ^ 3)).val % 2 ^ 1 = 1 ∧
+    rdiv (6 : ZMod (2 ^ 3)) ((2 : ℤ) ^ 1) = 7 := by decide
+
+-- The power-of-two theorem at that instance.
+private theorem shift_worked_instance_identity :
+    rdiv (3 : ZMod (2 ^ 3)) ((2 : ℤ) ^ 1) + rdiv (3 : ZMod (2 ^ 3)) ((2 : ℤ) ^ 1) +
+        ((corr (6 : ZMod (2 ^ 3)) 3 3 * (2 : ℤ) ^ (3 - 1) +
+          (if 2 ^ 1 ≤ (3 : ZMod (2 ^ 3)).val % 2 ^ 1 + (3 : ZMod (2 ^ 3)).val % 2 ^ 1 then 1
+            else 0) : ℤ) : ZMod (2 ^ 3)) =
+      rdiv (6 : ZMod (2 ^ 3)) ((2 : ℤ) ^ 1) :=
+  rdiv_pow_two_add_rdiv_pow_two_add_correction 3 1 (by decide) (by decide) 6 3 3 (by decide)
+
 end Cslib.Crypto.PPML.ShareDivision
