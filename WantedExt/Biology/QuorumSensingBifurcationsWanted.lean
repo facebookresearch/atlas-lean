@@ -53,9 +53,13 @@ abbrev State := Fin 2 → ℝ
 /-- Parameters of the constant-autoinducer reduction: production `a`, response `e`, bacterial
 decay `b`, and saturation `K`. -/
 structure Params where
+  /-- Basal production rate. -/
   a : ℝ
+  /-- Static-bacteria response to the autoinducer, appearing through the product `a * e`. -/
   e : ℝ
+  /-- Bacterial decay rate. -/
   b : ℝ
+  /-- Saturation constant. -/
   K : ℝ
 
 /-- The biological parameter domain. -/
@@ -108,8 +112,14 @@ def LocallyAsymptoticallyStable (F : State → State) (x : State) : Prop :=
 def Repeller (p : Params) (x : State) : Prop :=
   LocallyAsymptoticallyStable (fun y => -field p y) x
 
-/-- A positive hyperbolic saddle, characterized in the plane by negative Jacobian determinant. -/
-def Saddle (p : Params) (x : State) : Prop := Equilibrium p x ∧ (jacobian p x).det < 0
+/-- A positive dynamical saddle: there are nonconstant physical trajectories converging to
+the equilibrium in forward time and in reversed time. -/
+def Saddle (p : Params) (x : State) : Prop :=
+  Equilibrium p x ∧
+    ∃ γs γu : ℝ → State,
+      ForwardPhysicalSolution (field p) γs ∧
+      ForwardPhysicalSolution (fun y => -field p y) γu ∧
+      γs 0 ≠ x ∧ γu 0 ≠ x ∧ Tendsto γs atTop (𝓝 x) ∧ Tendsto γu atTop (𝓝 x)
 
 /-- **Local stability classification.** At a positive steady state the Jacobian has trace
 `𝒥 - b - 1` and determinant `b - Θ`. Therefore negative trace and positive determinant give a
@@ -253,9 +263,11 @@ def unfoldingMap (U V : ℝ) (w : Fin 4 → ℝ) : Fin 4 → ℝ :=
   let x : State := ![w 0, w 1]
   ![field p x 0, field p x 1, (jacobian p x).trace, (jacobian p x).det]
 
-/-- The standard two-parameter Bogdanov–Takens normal form. -/
+/-- The standard two-parameter Bogdanov–Takens normal form. The source's displayed equation
+(30) prints `μ₂ ξ₂ + ξ₂²`; its cited normal form and its own preceding derivation use
+`μ₂ ξ₁ + ξ₁²`, as recorded here. -/
 def btNormalField (σ : ℝ) (μ z : State) : State :=
-  ![z 1, μ 0 + μ 1 * z 1 + z 1 ^ 2 + σ * z 0 * z 1]
+  ![z 1, μ 0 + μ 1 * z 0 + z 0 ^ 2 + σ * z 0 * z 1]
 
 /-- Local smooth orbital equivalence of a two-parameter family to the Bogdanov–Takens normal
 form. The map `h μ` changes state coordinates, `ρ` reparametrizes `(b, K)`, and the positive
