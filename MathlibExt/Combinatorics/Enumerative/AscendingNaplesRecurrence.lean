@@ -32,13 +32,16 @@ A path of this kind for $k$ that is not one for $k - 1$ has a first stretch of e
 that starts at height $0$ and never rises above $0$. Cutting the path at that stretch gives a path
 of the kind for $k - 1$, the reflection of a Dyck path of semilength $k$, and a path of the kind
 for $k$ that starts with an Up step, and gluing such triples back together inverts the cut. The
-recurrence holds for every $n$; the hypothesis $k + 1 \le n$ of the source is not needed.
+recurrence holds for every $n$ (`ascendingNaplesCount_recurrence_of_one_le`), and the source's
+form with the hypothesis $k + 1 \le n$ follows from it.
 
 ## Main results
 
 * `ascendingNaplesOneCount`: the number $U_{n,k}$ of weakly increasing $k$-Naples parking
   functions of length $n$ whose first entry is $1$.
-* `ascendingNaplesCount_recurrence`: the recurrences for $I_{n,k}$ and $U_{n,k}$.
+* `ascendingNaplesCount_recurrence_of_one_le`: the recurrences for $I_{n,k}$ and $U_{n,k}$, for
+  every length $n$.
+* `ascendingNaplesCount_recurrence`: the same recurrences in the source's range $1 \le k \le n - 1$.
 -/
 
 namespace MetaMathlibExt
@@ -808,6 +811,34 @@ private theorem head_glue {k : ℕ} (hk : 1 ≤ k) (A E B : List DyckStep) (hE :
 end ascendingNaplesCount_recurrence
 
 open ascendingNaplesCount_recurrence DyckStep in
+/-- **Recurrence for ascending $k$-Naples parking functions, for every length.** Let $I_{n,k}$ be
+the number of weakly increasing $k$-Naples parking functions of length $n$, let $U_{n,k}$ be the
+number of those whose first entry is $1$, and let $C_k$ be the $k$-th Catalan number. For every
+natural number $k \ge 1$ and every natural number $n$,
+$$I_{n,k} = I_{n,k-1} + C_k \sum_{i=0}^{n-k} I_{i,k-1} \, U_{n-k-i,k}$$
+and
+$$U_{n,k} = U_{n,k-1} + C_k \sum_{i=0}^{n-k} U_{i,k-1} \, U_{n-k-i,k},$$
+where, as in natural-number subtraction, $n - k = 0$ when $n \le k$. The source states this for
+$1 \le k \le n - 1$ (Theorem 3) and remarks that for $n \le k$ there are no new $k$-Naples parking
+functions of length $n$ (Remark 7); here the case $n = k$ contributes the single term
+$I_{0,k-1} U_{0,k} = 0$, and for $n < k$ the sum is the term $I_{0,k-1} U_{0,k} = 0$ as well.
+
+Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
+*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
+Article A44, Theorem 3 and Remark 7. -/
+public theorem ascendingNaplesCount_recurrence_of_one_le {n k : ℕ} (hk : 1 ≤ k) :
+    ascendingNaplesCount n k = ascendingNaplesCount n (k - 1) + catalan k *
+        ∑ i ∈ Finset.range (n - k + 1),
+          ascendingNaplesCount i (k - 1) * ascendingNaplesOneCount (n - k - i) k ∧
+      ascendingNaplesOneCount n k = ascendingNaplesOneCount n (k - 1) + catalan k *
+        ∑ i ∈ Finset.range (n - k + 1),
+          ascendingNaplesOneCount i (k - 1) * ascendingNaplesOneCount (n - k - i) k := by
+  classical
+  simp only [count_eq, oneCount_eq]
+  refine ⟨?_, card_filter_goodSet hk (fun l => l.head? = some U) fun A E B hE =>
+    head_glue hk A E B hE⟩
+  simpa using card_filter_goodSet (n := n) hk (fun _ => True) fun _ _ _ _ => Iff.rfl
+
 /-- **Recurrence for ascending $k$-Naples parking functions.** Let $I_{n,k}$ be the number of
 weakly increasing $k$-Naples parking functions of length $n$, let $U_{n,k}$ be the number of
 those whose first entry is $1$, and let $C_k$ be the $k$-th Catalan number. For all natural
@@ -819,19 +850,13 @@ $$U_{n,k} = U_{n,k-1} + C_k \sum_{i=0}^{n-k} U_{i,k-1} \, U_{n-k-i,k}.$$
 Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
 *Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
 Article A44, Theorem 3. -/
-public theorem ascendingNaplesCount_recurrence {n k : ℕ} (hk : 1 ≤ k) (hkn : k + 1 ≤ n) :
+public theorem ascendingNaplesCount_recurrence {n k : ℕ} (hk : 1 ≤ k) (_hkn : k + 1 ≤ n) :
     ascendingNaplesCount n k = ascendingNaplesCount n (k - 1) + catalan k *
         ∑ i ∈ Finset.range (n - k + 1),
           ascendingNaplesCount i (k - 1) * ascendingNaplesOneCount (n - k - i) k ∧
       ascendingNaplesOneCount n k = ascendingNaplesOneCount n (k - 1) + catalan k *
         ∑ i ∈ Finset.range (n - k + 1),
-          ascendingNaplesOneCount i (k - 1) * ascendingNaplesOneCount (n - k - i) k := by
-  -- The recurrence holds for every `n`; the hypothesis `k + 1 ≤ n` is not needed.
-  have _ : k + 1 ≤ n := hkn
-  classical
-  simp only [count_eq, oneCount_eq]
-  refine ⟨?_, card_filter_goodSet hk (fun l => l.head? = some U) fun A E B hE =>
-    head_glue hk A E B hE⟩
-  simpa using card_filter_goodSet (n := n) hk (fun _ => True) fun _ _ _ _ => Iff.rfl
+          ascendingNaplesOneCount i (k - 1) * ascendingNaplesOneCount (n - k - i) k :=
+  ascendingNaplesCount_recurrence_of_one_le hk
 
 end MetaMathlibExt

@@ -28,3 +28,12 @@ example : ascendingNaplesCount 3 2 = 10 := by
   rw [(ascendingNaplesCount_recurrence (n := 3) (k := 2) (by norm_num) le_rfl).1, catalan_two]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.reduceSub]
   decide
+
+-- Outside the source's range, at n = k = 1: U_{1,1} = U_{1,0} + C_1 U_{0,0} U_{0,1} = 1 + 0 = 1
+-- and I_{1,1} = I_{1,0} + C_1 I_{0,0} U_{0,1} = 1 + 0 = 1.
+example : ascendingNaplesOneCount 1 1 = 1 ∧ ascendingNaplesCount 1 1 = 1 := by
+  obtain ⟨hI, hU⟩ := ascendingNaplesCount_recurrence_of_one_le (n := 1) (k := 1) le_rfl
+  rw [catalan_one, one_mul] at hI hU
+  simp only [Nat.sub_self, zero_add, Finset.sum_range_one] at hI hU
+  rw [hI, hU]
+  decide
