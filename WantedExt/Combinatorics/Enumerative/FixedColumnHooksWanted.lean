@@ -228,34 +228,6 @@ public theorem_wanted fixedFirstColumnHook_hook_genFun (n k : ℕ) (h : ℤ) (hk
       coeff n (∑ l ∈ Finset.Icc 1 k, X ^ ((k : ℤ) + l * (k - h - 1)).toNat *
         (qPochFin (X : ℚ⟦X⟧) ((k : ℤ) - h - 1).toNat)⁻¹ * gaussBinom X (k - 1) (l - 1))
 
-/-- **Generating function for fixed column hooks of size $k$.** Let $n$, $m \ge 1$ and $k \ge 1$
-be natural numbers and let $h < k$ be an integer.
-For a partition $\lambda$, write $\lambda_r$ for its $r$-th largest part ($0$ if it has fewer
-than $r$ parts), $\lambda'_m$ for the number of its parts that are at least $m$, and
-$h_{r,m}(\lambda) = \lambda_r + \lambda'_m - r - m + 1$ for the hook length of the square $(r, m)$.
-The partition $\lambda$ has an $h$-fixed hook in column $m$ at row $r$ when $r \ge 1$,
-$m \le \lambda_r$ and $h_{r,m}(\lambda) = r + h$.
-The number of partitions $\lambda$ of $n$ that have an $h$-fixed hook in column $m$ at some row
-$r \le n$ with $h_{r,m}(\lambda) = k$ equals the coefficient of $q^n$ in
-$$
-\sum_{l=1}^{k} \frac{q^{(m-1)(2k-h-l) + k + l(k-h-1)}}{(q;q)_{k-h-1} (q;q)_{m-1}}
-\binom{k-1}{l-1}_q,
-$$
-where $(q;q)_j = \prod_{i=1}^{j} (1 - q^i)$ and $\binom{a}{b}_q$ is the Gaussian binomial
-coefficient.
-
-Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
-(2025), Article A28, Theorem 11 (`integers-2025-A28-thm-11`). -/
-public theorem_wanted fixedColumnHook_hook_genFun (n m k : ℕ) (h : ℤ) (hm : 1 ≤ m)
-    (hk : 1 ≤ k) (hh : h < k) :
-    (((Finset.univ : Finset n.Partition).filter (fun p =>
-        ((Finset.Icc 1 n).filter (fun s =>
-          IsFixedColumnHook p m s h ∧ partitionHookLength p s m = k)).Nonempty)).card : ℚ) =
-      coeff n (∑ l ∈ Finset.Icc 1 k,
-        X ^ (((m : ℤ) - 1) * (2 * k - h - l) + k + l * (k - h - 1)).toNat *
-          (qPochFin (X : ℚ⟦X⟧) ((k : ℤ) - h - 1).toNat * qPochFin X (m - 1))⁻¹ *
-          gaussBinom X (k - 1) (l - 1))
-
 end
 
 end MetaMathlibExt
