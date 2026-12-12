@@ -1,8 +1,8 @@
 # Five-polycube Wang simulator tiling equivalence
 
-The five polycubes constructed from a Wang tile set tile all of $\mathbb Z^3$ exactly when that Wang tile set tiles the plane.
+The five polycubes constructed from a finite Wang tile set with at least three tiles tile all of $\mathbb Z^3$ exactly when that Wang tile set tiles the plane.
 
-**Lemma.** Let $W$ be a nonempty finite set of Wang tiles, and let $P(W)$ be its [five-polycube simulator](five-polycube-wang-tile-construction.md). Then the following are equivalent:
+**Lemma.** Let $W$ be a finite set of Wang tiles with $|W|\geq 3$, and let $P(W)$ be its [five-polycube simulator](five-polycube-wang-tile-construction.md). Then the following are equivalent:
 
 1. $W$ admits a [valid Wang tiling](../wang-tiles-and-valid-tilings.md) of all of $\mathbb Z^2$.
 2. All of $\mathbb Z^3$ admits a [translational tiling](translational-tilings-by-finitely-many-tiles.md) by members of $P(W)$: it is the disjoint union of integer translates of the five polycubes.

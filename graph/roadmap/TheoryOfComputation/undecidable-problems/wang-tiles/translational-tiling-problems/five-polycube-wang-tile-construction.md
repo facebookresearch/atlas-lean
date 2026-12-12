@@ -1,8 +1,8 @@
 # Five-polycube Wang-tile construction
 
-Every nonempty finite set of Wang tiles has a computably constructed simulator consisting of exactly five polycubes in $\mathbb Z^3$.
+Every finite set of at least three Wang tiles has a computably constructed simulator consisting of exactly five polycubes in $\mathbb Z^3$.
 
-**Lemma.** Let $W$ be a nonempty finite [set of Wang tiles](../wang-tiles-and-valid-tilings.md). The Yang--Zhang construction produces from $W$ a set
+**Lemma.** Let $W$ be a finite [set of Wang tiles](../wang-tiles-and-valid-tilings.md), with $p=|W|\geq 3$. The Yang--Zhang construction produces from $W$ a set
 
 $$
 P(W) = \{E_W, S_W, L, F, F^+\}
@@ -21,7 +21,7 @@ If $W$ has $p$ tiles and $q$ edge colors, put $t=\lceil\log_2 q\rceil$. The enco
 
 The construction still needs pages for the functional blocks and their matching dents and bumps, for the encoder and selector assemblies, and for the connectivity of all five resulting tiles. Its proof is the full construction in Sections 2.1 and 2.2 of the source, not an empty proof-dependency list.
 
-The nonempty hypothesis excludes the degenerate case $p=q=0$, for which the source's formulas for the number of layers and $\lceil\log_2 q\rceil$ are not defined. The empty Wang tile set is immediately non-tileable and can be handled separately in the undecidability reduction.
+The hypothesis $p\geq 3$ is essential for the construction as stated. Section 2.2 places the vertical matching bump $Z$ and the exposure window on the selector's third layer, and Section 2.3 uses that window to recover a Wang tiling; when $p=1$ or $p=2$, the prescribed $p$ layers contain no third layer. The hypothesis also excludes the degenerate case $p=q=0$, for which the source's formulas for the number of layers and $\lceil\log_2 q\rceil$ are not defined. The empty Wang tile set is immediately non-tileable and can be handled separately in the undecidability reduction.
 
 ## Remarks
 
