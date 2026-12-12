@@ -71,7 +71,7 @@ def leftUnitor : Balanced k R R N ≃ₗ[k] N := by
         change (1 : R) * r = r
         exact one_mul r
 
-@[simp, nolint simpNF] -- stated with Balanced.mk for rw; Balanced.mk_apply simplifies LHS
+-- stated with Balanced.mk for rw; Balanced.mk_apply simplifies LHS
 theorem leftUnitor_mk (r : R) (n : N) :
     leftUnitor k R N (mk k R R N r n) = r • n :=
   rfl
@@ -100,7 +100,7 @@ def rightUnitor : Balanced k R Q R ≃ₗ[k] Q := by
   change (r * s) ⊗ₜ[k] (1 : k) = r • (s ⊗ₜ[k] (1 : k))
   simp only [TensorProduct.smul_tmul', smul_eq_mul]
 
-@[simp, nolint simpNF] -- stated with Balanced.mk for rw; Balanced.mk_apply simplifies LHS
+-- stated with Balanced.mk for rw; Balanced.mk_apply simplifies LHS
 theorem rightUnitor_mk (q : Q) (r : R) :
     rightUnitor k R Q (mk k R Q R q r) = op r • q := by
   let h : ∀ r s : R, (TensorProduct.rid k R).symm (r • s) =

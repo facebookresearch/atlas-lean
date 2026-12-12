@@ -58,20 +58,27 @@ theorem eulerianLambda_mul (n : ℕ) (a b : ℚ) :
 /-- For `n : ℕ`, let `S_n = Equiv.Perm (Fin n)` and `d(σ) = descentNumber σ`. Put `P_(n,d)(X) =
 (1/n!) ∏_(j=0)^(n-1)(X+j-d)` in `ℚ[X]`, with empty product `1`. Write `ε_(n,i) = ∑ σ ∈ S_n,
 coeff_i(P_(n,d(σ))) * sign(σ) [σ]` and `Λ_n(t) = ∑ σ ∈ S_n, P_(n,d(σ))(t) * sign(σ) [σ]` in
-`ℚ[S_n]`. For `i : ℕ` with `i≤n` and `a : ℚ`, `Λ_n(a) * ε_(n,i) = a^i • ε_(n,i)`. -/
-theorem eulerianLambda_mul_eulerianElement (n i : ℕ) (hi : i ≤ n) (a : ℚ) :
+`ℚ[S_n]`. For all `i : ℕ` and `a : ℚ`, `Λ_n(a) * ε_(n,i) = a^i • ε_(n,i)`; for `n<i`,
+all coefficients of `ε_(n,i)` vanish. -/
+theorem eulerianLambda_mul_eulerianElement (n i : ℕ) (a : ℚ) :
     eulerianLambda n a * eulerianElement n i = a ^ i • eulerianElement n i := by
   classical
-  let j₀ : Fin (n + 1) := ⟨i, Nat.lt_succ_of_le hi⟩
-  rw [eulerianLambda_eq_sum, Finset.sum_mul]
-  simp only [smul_mul_assoc]
-  simp_rw [(eulerianElement_projector_laws n).2]
-  rw [Finset.sum_eq_single j₀]
-  · simp [j₀]
-  · intro j hj hne
-    have hji : j.val ≠ i := fun h => hne (Fin.ext h)
-    simp [hji]
-  · simp
+  by_cases hi : i ≤ n
+  · let j₀ : Fin (n + 1) := ⟨i, Nat.lt_succ_of_le hi⟩
+    rw [eulerianLambda_eq_sum, Finset.sum_mul]
+    simp only [smul_mul_assoc]
+    simp_rw [(eulerianElement_projector_laws n).2]
+    rw [Finset.sum_eq_single j₀]
+    · simp [j₀]
+    · intro j hj hne
+      have hji : j.val ≠ i := fun h => hne (Fin.ext h)
+      simp [hji]
+    · simp
+  · have hcoeff : ∀ σ : Perm (Fin n), eulerianCoefficient n i σ = 0 :=
+      fun σ => eulerianCoefficient_outside n i σ (Nat.lt_of_not_ge hi)
+    have hzero : eulerianElement n i = 0 := by
+      simp only [eulerianElement, hcoeff, MonoidAlgebra.single_zero, Finset.sum_const_zero]
+    rw [hzero, mul_zero, smul_zero]
 
 /-- For `n : ℕ`, let `S_n = Equiv.Perm (Fin n)` and `d(σ) = descentNumber σ`. Put `P_(n,d)(X) =
 (1/n!) ∏_(j=0)^(n-1)(X+j-d)` in `ℚ[X]`, with empty product `1`. Write `ε_(n,i) = ∑ σ ∈ S_n,
