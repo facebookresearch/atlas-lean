@@ -404,18 +404,20 @@ end ProjectedIteration
 open Matrix
 open scoped Matrix
 
-/-- **Essential convergence of subspace iteration.** Let `A` be a complex square matrix and
-list its eigenvalues `μ` with algebraic multiplicity in decreasing modulus. For `m < n`,
-assume a strict modulus gap after each of the first `m` entries. Let `A = Q * T * star Q` be a
-Schur decomposition with `Q` unitary, `T` upper triangular, and its first `m` diagonal entries
-in the specified order. Suppose that for each prefix of `i ≤ m` starting columns, projecting
-onto the first `i` generalized eigenspaces gives rank `i` (automatically true for `i = 0`).
-Gram–Schmidt applied to the columns of `A ^ k * X₀` converges to the first `m` columns of `Q`
-after multiplication by column-dependent unit-modulus phases. No diagonalizability of the
-remaining spectral part is required.
+/-- **Essential convergence of subspace iteration.** Enumerate the eigenvalues with algebraic
+multiplicity in decreasing modulus, with strict gaps through the first `m` eigenvalues and
+between the `m`-th and the next. For an ordered Schur decomposition, suppose each prefix of
+the initial columns has full rank after projection onto its dominant generalized eigenspaces.
+Gram–Schmidt applied to the columns of `A ^ k * X₀` then converges columnwise to the first
+`m` Schur vectors after multiplication by column-dependent unit-modulus phases.
 
-Sources: Y. Saad, *Numerical Methods for Large Eigenvalue Problems*, revised edition,
-SIAM, 2011, §5.1, Algorithms 5.1–5.2 and Theorem 5.1, pp. 115–118. -/
+The projectors use the internal direct sum of maximal generalized eigenspaces over ℂ;
+they need not be orthogonal. Indices are zero-based, and the rank condition includes the
+empty prefix, whose rank is automatically zero.
+
+Source: Y. Saad, *Numerical Methods for Large Eigenvalue Problems*, revised edition,
+SIAM, 2011, §5.1, Algorithms 5.1–5.2, essential convergence, and Theorem 5.1 through
+equations (5.2)–(5.3). -/
 theorem subspace_iteration_convergence
     {n m : ℕ} (hm : m < n) (A : Matrix (Fin n) (Fin n) ℂ) (μ : Fin n → ℂ)
     (h_spectrum : (List.ofFn μ : Multiset ℂ) = A.charpoly.roots)
