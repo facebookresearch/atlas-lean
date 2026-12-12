@@ -24,6 +24,12 @@ integers greater than $1$ is the displayed constant minus $1$.
 The product form follows from the Euler products of $\zeta(2)$, $\zeta(3)$ and $\zeta(6)$, whose factor at $p$ the
 Sources compute.
 
+## Remarks
+
+Give the unique representation $n=a^2b^3$ with $a\ge1$ and squarefree
+$b\ge1$. Establish the nonnegative double-sum reindexing and the squarefree
+Dirichlet series $\sum_{b\text{ squarefree}}b^{-3}=\zeta(3)/\zeta(6)$.
+
 ## Sources
 
 - Hugh L. Montgomery and Robert C. Vaughan, *Multiplicative Number Theory I:
