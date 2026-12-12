@@ -1,9 +1,9 @@
 # Chase termination
 
-Termination of the oblivious, semi-oblivious and restricted chase for existential rules (tuple-generating dependencies), and how undecidable it is: RE-complete for termination of the oblivious and semi-oblivious chase on all instances, $\Pi^0_2$-complete for some-sequence termination of the standard (restricted) chase on all instances and for all-instances termination of the core chase, and $\Pi^1_1$-complete for universal termination of the restricted chase.
+Termination of the oblivious, semi-oblivious and restricted chase for existential rules (tuple-generating dependencies), and how undecidable it is: RE-complete for termination of the oblivious and semi-oblivious chase on all instances and $\Pi^0_2$-complete for some-sequence termination of the standard (restricted) chase on all instances and for all-instances termination of the core chase. Carral, Gerlach, Larroque and Thomazo report $\Pi^1_1$-completeness for universal termination of the restricted chase.
 
 - [Restricted chase sequences and their termination](restricted-chase-sequences.md)
-- [Universal restricted chase termination of knowledge bases is Π¹₁-complete](restricted-chase-kb-termination-is-pi11-complete.md)
+- [Knowledge-base termination: fair chases, machine recurrence and the analytical hierarchy](knowledge-base-termination/README.md)
 - [Universal restricted chase termination of rule sets is Π¹₁-complete](restricted-chase-rule-set-termination-pi11.md)
 - [Oblivious and semi-oblivious chase termination](oblivious-and-semi-oblivious-chase.md)
 - [All-instances termination of the oblivious chase is undecidable](all-instances-oblivious-chase-termination.md)

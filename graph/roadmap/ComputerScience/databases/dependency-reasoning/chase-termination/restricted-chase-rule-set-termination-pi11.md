@@ -7,11 +7,12 @@ Deciding whether a finite set of existential rules has only finite fair restrict
 ## Depends on
 
 - [Restricted chase sequences and their termination](restricted-chase-sequences.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The analytical hierarchy (for the class $\Pi^1_1$)](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 
 ## Proof depends on
 
-- [Universal restricted chase termination of knowledge bases is Π¹₁-complete](restricted-chase-kb-termination-is-pi11-complete.md)
+- [Fair infinite chase sequences and recurrent checkpoint runs](knowledge-base-termination/fair-sequences-and-recurrent-runs.md)
+- [Empty-word non-recurrence is Π¹₁-complete](knowledge-base-termination/empty-word-non-recurrence.md)
 
 ## Expansion
 
@@ -21,7 +22,7 @@ Deciding whether a finite set of existential rules has only finite fair restrict
 
 Earlier work had claimed that the problem is $\Pi^0_2$-complete (the source cites Theorem 5.16 of the journal version of Grahne and Onet). The source shows that the $\Pi^0_2$ upper bound holds when fairness is replaced by its breadth-first variant, and for any other finitely verifiable replacement of fairness (Theorem 34 and the remark after it), while with fairness the problem is not arithmetical.
 
-A good expansion also links a page for the analytical hierarchy and its class $\Pi^1_1$, which the statement uses.
+For the remaining graph expansion, separate universal non-recurrence on all input words from robust non-recurrence from all configurations, and separate the reduction on arbitrary databases from the simulation on databases that encode a single configuration.
 
 ## Sources
 
