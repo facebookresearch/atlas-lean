@@ -23,6 +23,7 @@ The second family has no monicity requirement. Distinct listed representatives a
 
 ## Proof depends on
 
+- Maubach, Example 1.2 (v1, p. 3): every strictly triangular polynomial automorphism is unipotent, so Lemma 2.2 applies to the maps in this group.
 - Maubach, Lemmas 2.2 and 2.6 and Theorem 2.7(2) (v1, pp. 4–5): the exponential description, the elementary conjugation formula and the image identity for the associated locally nilpotent derivation are used in the proof on p. 7.
 - Proposition 2.9 (v1, p. 6) gives the pure translation representative when the translation in the last coordinate is by a unit; Theorem 2.11 handles the remaining case and uniqueness (p. 7).
 
