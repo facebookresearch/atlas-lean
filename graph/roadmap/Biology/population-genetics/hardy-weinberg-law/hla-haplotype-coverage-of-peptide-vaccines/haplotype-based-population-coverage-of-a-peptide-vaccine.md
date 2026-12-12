@@ -1,41 +1,18 @@
 # Haplotype-based population coverage of a peptide vaccine
 
-Consider three linked loci with $M_A$, $M_B$ and $M_C$ alleles, and a population in which the
-haplotype $A_i B_j C_k$ has frequency $G(i,j,k) \ge 0$ with
-$\sum_{i=1}^{M_A} \sum_{j=1}^{M_B} \sum_{k=1}^{M_C} G(i,j,k) = 1$. Assuming the two inherited
-haplotypes are independent, the frequency of the genotype formed by haplotypes
-$A_{i_1} B_{j_1} C_{k_1}$ and $A_{i_2} B_{j_2} C_{k_2}$ is
+Consider three loci with finite allele sets $A$, $B$ and $C$, one per locus, with decidable equality (for instance $\{1, \dots, M_A\}$, $\{1, \dots, M_B\}$ and $\{1, \dots, M_C\}$); an allele of one locus is never an allele of another. A haplotype is a triple $h = (a, b, c)$, which carries the three alleles $a$, $b$, $c$, and an individual is an ordered pair $g = (h_1, h_2)$ of haplotypes. For a haplotype frequency function $G$ on the haplotypes, the two inherited haplotypes being independent, the individual $g$ has weight
 
-$$F_{i_1 j_1 k_1 i_2 j_2 k_2} = G(i_1, j_1, k_1)\, G(i_2, j_2, k_2).$$
+$$G(h_1)\, G(h_2).$$
 
-Let $e(a)$ be the number of vaccine peptides predicted to bind allele $a$, and let the genotype's
-hit count be the sum over its distinct alleles, of which there are between three and six depending
-on zygosity at each locus,
+Let $e(a) \in \mathbb N$ be the number of vaccine peptides predicted to bind the allele $a$, and let the hit count of $g$ be the sum of $e$ over the distinct alleles that $g$ carries, one at each locus homozygous in $g$ and two at each heterozygous locus:
 
-$$C_{i_1 j_1 k_1 i_2 j_2 k_2} = \sum_{a \in \{A_{i_1}, B_{j_1}, C_{k_1}\} \cup \{A_{i_2}, B_{j_2}, C_{k_2}\}} e(a).$$
+$$C_g = \sum_{a \in \{a_1, b_1, c_1\} \cup \{a_2, b_2, c_2\}} e(a).$$
 
-Then the distribution of the per-individual hit count $n$ in the population is
+The **distribution of the per-individual hit count** is
 
-$$P(n = k) = \sum_{i_1, j_1, k_1} \sum_{i_2, j_2, k_2} F_{i_1 j_1 k_1 i_2 j_2 k_2}\; \mathbf{1}\{C_{i_1 j_1 k_1 i_2 j_2 k_2} = k\},$$
+$$P(n = k) = \sum_{g\,:\,C_g = k} G(h_1)\, G(h_2),$$
 
-and the coverage of the peptide set at a required display level $N$ is
-$P(n \ge N) = \sum_{k \ge N} P(n = k)$.
-
-## Depends on
-
-- [Offspring genotype law under random union of gametes](../offspring.md)
-- [Hardy–Weinberg proportions](../offspring-apply.md)
-
-## Expansion
-
-Computing coverage from allele frequencies locus by locus assumes independence between the loci and
-therefore misstates the frequency of the allele combinations that actually occur, because the
-classical HLA loci are in strong linkage disequilibrium; using measured haplotype frequencies with
-random union of haplotypes keeps that structure while making only the Hardy-Weinberg assumption
-about pairing. Taking $P(n \ge N)$ as an objective function, rather than the probability of at
-least one displayed peptide, selects peptide sets whose coverage is robust: each recipient is
-expected to display several of them, so the design does not fail for an individual whose single
-covering allele turns out not to be immunogenic.
+the weight of the individuals with exactly $k$ hits. The definition asks nothing of $G$.
 
 ## Sources
 
