@@ -22,5 +22,6 @@ $$
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/complex.html), edition 1.6 (August 2025), [§7.3, series consequence immediately following Proposition 7.3.6, printed p. 110](https://matthbeck.github.io/papers/complex.pdf#page=120); [Definition 7.3.1, p. 108](https://matthbeck.github.io/papers/complex.pdf#page=118).
-- The path and integral conventions are in [§1.4, Definition 1.4.11 and its footnote, pp. 13–14](https://matthbeck.github.io/papers/complex.pdf#page=23) and [§4.1, Definition 4.1.1, pp. 60–61](https://matthbeck.github.io/papers/complex.pdf#page=70).
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §7.3, immediately following Proposition 7.3.6, printed p. 110; Definition 7.3.1, p. 108; §1.4, Definition 1.4.11 and its footnote, pp. 13–14; §4.1, Definition 4.1.1, pp. 60–61.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, version 1.10, §3.1, Definitions 3.1.1 and 3.1.3 and the paragraph after Definition 3.1.3, pp. 52–53 (regularity on each closed piece and the parameter integral over the pieces); summing over joined paths is posed as an exercise in Exercise 3.1.11, p. 59.
+- George Cain, *Complex Analysis* (1999), §8.1, pp. 8.1–8.2 (integration of a uniformly convergent sequence on a fixed contour), applied to the ordered partial sums of §8.2, p. 8.3; §4.1, pp. 4.2–4.3 (linearity for each finite sum).
