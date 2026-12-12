@@ -623,12 +623,17 @@ a product of an even number of hyperplane reflections. The bound `k ≤ n` is sh
 attained by `-id`, which is the product of the `n` reflections along any ordered
 orthogonal basis.
 
-Sources: É. Cartan, *Leçons sur la théorie des spineurs*, Hermann, 1938;
-J. Dieudonné, *Sur les groupes classiques*, Hermann, 1948;
-T. Y. Lam, *Introduction to Quadratic Forms over Fields*, AMS, 2005, Ch. 1,
-https://doi.org/10.1090/gsm/067;
-W. Scharlau, *Quadratic and Hermitian Forms*, Springer, 1985, Ch. 1,
-https://doi.org/10.1007/978-3-642-69971-9. -/
+Source: É. Cartan, *Leçons sur la théorie des spineurs*, Hermann, 1938 (English translation:
+*The Theory of Spinors*, Dover, 1981).
+
+Source: J. Dieudonné, *Sur les groupes classiques*, Hermann, 1948.
+
+Source: T. Y. Lam, *Introduction to Quadratic Forms over Fields*, Graduate Studies in Mathematics
+67, AMS, 2005, Ch. 1, <https://doi.org/10.1090/gsm/067>.
+
+Source: W. Scharlau, *Quadratic and Hermitian Forms*, Grundlehren der mathematischen
+Wissenschaften 270, Springer, 1985, Ch. 1, <https://doi.org/10.1007/978-3-642-69971-9>.
+The four assertions above are proved here. -/
 public theorem cartan_dieudonne {K : Type u} {V : Type v} [Field K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] [Invertible (2 : K)]
     (Q : QuadraticForm K V) (hQ : (QuadraticMap.associated (R := K) Q).SeparatingLeft) :
