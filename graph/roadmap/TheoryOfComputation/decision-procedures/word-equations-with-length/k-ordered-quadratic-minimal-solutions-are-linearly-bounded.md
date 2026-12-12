@@ -17,10 +17,6 @@ Thus for each fixed $k$ there is a constant $C_k$ such that $|h(\alpha)| \le C_k
 - [$k$-ordered quadratic word equations](k-ordered-quadratic-word-equations.md)
 - [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The source first removes variables that occur only once by replacing them with their values in the given minimal solution. Proposition 2 gives a quadratic equation of length less than $2n$, on the twice-occurring variables, with a minimal solution of the same length. Constants introduced by this replacement do not mix the disjoint variable sets of the $k$-ordered blocks.
