@@ -6,4 +6,3 @@ Weakest preconditions of guarded commands, incompleteness of Hoare logic for lan
 - [Incompleteness of Hoare logic for procedures](incompleteness-of-hoare-logic-for-procedures/README.md)
 - [Kleene algebra with tests and Hoare logic](kleene-algebra-with-tests-and-hoare-logic/README.md)
 - [Forward verification by strongest postconditions](forward-verification/README.md)
-- [Strongest postcondition of an IMP command](sp.md)
