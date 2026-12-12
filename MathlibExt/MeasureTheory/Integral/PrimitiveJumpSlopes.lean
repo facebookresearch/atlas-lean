@@ -14,6 +14,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Order.Interval.Set.ProjIcc
 import Mathlib.Probability.CDF
 import Mathlib.Probability.Distributions.Geometric
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import MathlibExt.Probability.CdfContinuityPoints
 import Mathlib.Tactic.NormNum
 
 /-! # Jumps of a monotone integrand are corners of its primitive -/
@@ -90,10 +93,10 @@ set $S$ of real numbers there is a nondecreasing real function $f$ with values i
 such that its primitive $F(x)=\int_0^x f(t)\,dt$ is continuous on the line and has a
 derivative at $x$ exactly when $x\notin S$.
 
-Source: posed as an exercise in Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/),
-v6.3, §5.3, Exercise 5.3.12(b), p. 206, which asks for a continuous function with no
-derivative at the rational points of the unit interval, using an increasing integrand.
-Prescribing exactly any countable set on the whole line, with $0\le f\le 1$, is derived here. -/
+Source: derived here from the interior jump principle in Jiří Lebl,
+[*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §5.3, Exercise 5.3.12(a,b), p. 206.
+This exact-set theorem concerns two-sided derivatives on the line; it does not assert failure
+of inward derivatives at the endpoints of a closed interval. -/
 theorem exists_monotone_primitive_with_corners {s : Set ℝ} (hs : s.Countable) :
     ∃ f : ℝ → ℝ, Monotone f ∧ (∀ x, f x ∈ Icc 0 1) ∧
       Continuous (fun y => ∫ t in (0 : ℝ)..y, f t) ∧
@@ -112,14 +115,9 @@ theorem exists_monotone_primitive_with_corners {s : Set ℝ} (hs : s.Countable) 
   let f := ProbabilityTheory.cdf μ
   refine ⟨f, f.mono, fun x => ⟨ProbabilityTheory.cdf_nonneg _ _, ProbabilityTheory.cdf_le_one _ _⟩,
     continuous_primitive (fun _ _ => f.mono.intervalIntegrable) 0, fun x => ?_⟩
-  rw [primitive_diff_iff f.mono, f.mono.continuousAt_iff_leftLim_eq_rightLim, f.rightLim_eq]
-  have hatom : μ {x} = ENNReal.ofReal (f x - leftLim f x) := by
-    simpa only [ProbabilityTheory.measure_cdf, f] using f.measure_singleton x
-  have hiff : leftLim f x = f x ↔ μ {x} = 0 := by
-    rw [hatom, ENNReal.ofReal_eq_zero]
-    have := f.mono.leftLim_le (x := x) le_rfl
-    constructor <;> intro h <;> linarith
-  rw [hiff, show μ {x} = ProbabilityTheory.geometricMeasure p (v ⁻¹' {x}) from
+  rw [primitive_diff_iff f.mono,
+    MathlibExt.Probability.CdfContinuityPoints.continuousAt_cdf_iff_measure_singleton_eq_zero μ x,
+    show μ {x} = ProbabilityTheory.geometricMeasure p (v ⁻¹' {x}) from
     Measure.map_apply measurable_from_nat (measurableSet_singleton x)]
   constructor
   · rintro hmass ⟨n, rfl⟩
@@ -133,5 +131,58 @@ theorem exists_monotone_primitive_with_corners {s : Set ℝ} (hs : s.Countable) 
       apply eq_empty_iff_forall_notMem.mpr
       exact fun n hn => hx ⟨n, hn⟩
     simp [hpre]
+
+-- Squaring a differentiable function that vanishes at an endpoint would give a zero inward
+-- derivative there. The square of this correction is x(1-x), with slopes 1 and -1 instead.
+private lemma endpoint_sqrt_not_diff {x : ℝ} (hx : x = 0 ∨ x = 1) :
+    ¬ DifferentiableWithinAt ℝ (fun t : ℝ => Real.sqrt (t * (1 - t))) (Icc 0 1) x := by
+  intro hd
+  have hxmem : x ∈ Icc (0 : ℝ) 1 := by rcases hx with rfl | rfl <;> norm_num [mem_Icc]
+  have hz : Real.sqrt (x * (1 - x)) = 0 := by rcases hx with rfl | rfl <;> norm_num
+  have hsq := hd.hasDerivWithinAt.pow 2
+  have hp : HasDerivWithinAt (fun t : ℝ => t * (1 - t)) 0 (Icc 0 1) x := by
+    apply (show HasDerivWithinAt ((fun t : ℝ => Real.sqrt (t * (1 - t))) ^ 2) 0 (Icc 0 1) x by
+      simpa only [hz, Nat.reduceSub, pow_one, mul_zero, zero_mul] using hsq).congr_of_mem _ hxmem
+    exact fun t ht => (Real.sq_sqrt (mul_nonneg ht.1 (sub_nonneg.mpr ht.2))).symm
+  have hcalc := ((hasDerivAt_id x).mul ((hasDerivAt_id x).const_sub 1)).hasDerivWithinAt
+    (s := Icc 0 1)
+  have hu := uniqueDiffOn_Icc (show (0 : ℝ) < 1 by norm_num) x hxmem
+  have he : (0 : ℝ) = 1 * (1 - x) + x * -1 := (hp.derivWithin hu).symm.trans (hcalc.derivWithin hu)
+  rcases hx with rfl | rfl <;> norm_num at he
+
+/-- **A continuous function without relative derivatives at the rationals of the unit interval.**
+There is a real function continuous on $[0,1]$ that is not differentiable within $[0,1]$
+at any rational point of this interval, including from the right at $0$ and from the left at $1$.
+
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/),
+v6.3, §5.3, Exercise 5.3.12(b), p. 206, with interval derivatives as in Definition 4.1.1,
+p. 155. The endpoint correction is constructed here. -/
+theorem exists_continuousOn_not_differentiableWithinAt_rationals :
+    ∃ F : ℝ → ℝ, ContinuousOn F (Icc 0 1) ∧ ∀ q : ℚ, (q : ℝ) ∈ Icc 0 1 →
+      ¬ DifferentiableWithinAt ℝ F (Icc 0 1) q := by
+  obtain ⟨f, hm, _, hc, hdiff⟩ := exists_monotone_primitive_with_corners
+    (countable_range ((↑) : ℚ → ℝ))
+  let P := fun y : ℝ => ∫ t in (0 : ℝ)..y, f t
+  let B := fun y : ℝ => Real.sqrt (y * (1 - y))
+  have hB : Continuous B := Real.continuous_sqrt.comp (continuous_id.mul (continuous_const.sub
+    continuous_id))
+  refine ⟨P + B, hc.continuousOn.add hB.continuousOn, fun q hq h => ?_⟩
+  by_cases he : (q : ℝ) = 0 ∨ (q : ℝ) = 1
+  · have hP : DifferentiableWithinAt ℝ P (Icc 0 1) q := by
+      rcases he with h0 | h1
+      · rw [h0]
+        exact ((primitive_oneSidedDerivs hm 0 0).2.mono Icc_subset_Ici_self).differentiableWithinAt
+      · rw [h1]
+        exact ((primitive_oneSidedDerivs hm 0 1).1.mono Icc_subset_Iic_self).differentiableWithinAt
+    exact endpoint_sqrt_not_diff he (by simpa only [add_sub_cancel_left] using h.sub hP)
+  · have h0 : 0 < (q : ℝ) := lt_of_le_of_ne hq.1 (fun e => he (Or.inl e.symm))
+    have h1 : (q : ℝ) < 1 := lt_of_le_of_ne hq.2 (fun e => he (Or.inr e))
+    have hdB : DifferentiableAt ℝ B q :=
+      (differentiableAt_id.mul (differentiableAt_id.const_sub 1)).sqrt
+        (mul_pos h0 (sub_pos.mpr h1)).ne'
+    have hP : DifferentiableAt ℝ P q := by
+      simpa only [add_sub_cancel_right] using (h.hasDerivWithinAt.hasDerivAt
+        (Icc_mem_nhds h0 h1)).differentiableAt.sub hdB
+    exact ((hdiff q).mp hP) ⟨q, rfl⟩
 
 end RealAnalysis

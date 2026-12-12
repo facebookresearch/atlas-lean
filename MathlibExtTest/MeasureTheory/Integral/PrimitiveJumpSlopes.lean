@@ -44,6 +44,17 @@ example : ∃ F : ℝ → ℝ, Continuous F ∧ ∀ x, DifferentiableAt ℝ F x 
   obtain ⟨f, _, _, hc, h⟩ := exists_monotone_primitive_with_corners (countable_range ((↑) : ℚ → ℝ))
   exact ⟨_, hc, h⟩
 
+-- Both endpoints rule out an inward derivative, and an interior rational rules out
+-- a relative derivative on the same domain for the very same function.
+example : ∃ F : ℝ → ℝ, ContinuousOn F (Icc 0 1) ∧
+    (¬ DifferentiableWithinAt ℝ F (Icc 0 1) 0) ∧
+    (¬ DifferentiableWithinAt ℝ F (Icc 0 1) 1) ∧
+    ¬ DifferentiableWithinAt ℝ F (Icc 0 1) (1 / 2) := by
+  obtain ⟨F, hc, hq⟩ := exists_continuousOn_not_differentiableWithinAt_rationals
+  exact ⟨F, hc, by simpa using hq 0 (by norm_num [mem_Icc]),
+    by simpa using hq 1 (by norm_num [mem_Icc]),
+    by simpa using hq (1 / 2) (by norm_num [mem_Icc])⟩
+
 -- A smooth integrand on the given interval satisfies the forward and reverse implication
 -- without any monotonicity or continuity assumption outside it.
 example {f : ℝ → ℝ} (hf : EqOn f id (Icc 0 1)) :
