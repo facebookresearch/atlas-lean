@@ -7,16 +7,6 @@ Let $R$ be a Jacobson ring and let $R'$ be a finitely generated $R$-algebra with
 1. $\mathfrak m$ is a maximal ideal of $R$, and the field $R'/\mathfrak m'$ is algebraic over its subfield $R/\mathfrak m$, embedded through the map induced by $\varphi$;
 2. $R'$ is a Jacobson ring.
 
-## Depends on
-
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Finitely generated algebra](../../algebras-and-differentials/finitely-generated-algebra.md)
-- [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-
-## Proof depends on
-
-- [For an integral extension R ⊆ S with S an integral domain, R is a field if and only if S is](../../integral-extensions/integral-extension-field-criterion.md)
-
 ## Remarks
 
 - Altman and Kleiman write $\mathfrak m' \cap R$ for the contraction $\varphi^{-1}(\mathfrak m')$.
