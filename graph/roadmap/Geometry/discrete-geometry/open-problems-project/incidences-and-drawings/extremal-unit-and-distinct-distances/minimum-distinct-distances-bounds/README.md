@@ -5,7 +5,13 @@ The [TOPP 39 question](minimum-number-of-distinct-distances.md) asks for bounds 
 - [The question and its convention](minimum-number-of-distinct-distances.md)
 - [Guth–Katz's planar lower bound](planar-distinct-distances-lower-bound.md)
 - [The square-grid upper bound in the plane](square-grid-distinct-distances-upper-bound.md)
-- [Solymosi–Vu's three-dimensional lower bound](three-dimensional-distinct-distances-lower-bound.md)
+- [Solymosi–Vu's three-dimensional lower bound](solymosi-vu-three-dimensional-distances.md)
+- [Tardos's planar pinned distinct-distances bound](tardos-planar-pinned-distances.md)
+- [Solymosi–Vu's dimension transfer for distinct distances](solymosi-vu-distinct-distances-dimension-transfer.md)
+- [The one-dimension recurrence for distinct distances](solymosi-vu-distinct-distances-one-step.md)
+- [The hyperplane concentration bound for distinct distances](solymosi-vu-hyperplane-concentration.md)
+- [A point-balanced partition for spheres](solymosi-vu-sphere-partition.md)
+- [The elementary pinned distinct-distances bound](elementary-pinned-distances.md)
 - [The lattice-box upper bound in higher dimensions](lattice-box-distinct-distances-upper-bound.md)
 
 ## What is counted
