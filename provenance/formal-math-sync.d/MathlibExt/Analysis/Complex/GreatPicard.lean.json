@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Complex/GreatPicard.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6569655d1e9e8cc2e3dadfd8723cb9d71c467c6ea39738111b5af4227d6b17bf", "rationale": "Record the ATLAS-side changes already merged in 59e4f9950d98b221258e28b261726b9733f68317 (Restate complex analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Extract the existing Little Picard argument from the half-plane surjectivity module for both callers; preserve the existing Great Picard statement and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "eb69b1e6110f517665fdcc887ca7217156b3665db178580a4fd101f05eea36a8"}
-  ]
-}

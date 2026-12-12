@@ -130,6 +130,15 @@ lemma bc18_mem_AReach_of_mem_support {A S : Set V} {a v : V}
   · subst hwv
     exact absurd hw (Walk.endpoint_notMem_support_takeUntil hqpath hz (Ne.symm hzv))
 
+omit [DecidableEq V] in
+/-- Every edge of a walk whose support lies in `T` is an edge of the restriction of `G` to `T`. -/
+private lemma bc18_edges_mem_restr {T : Set V} {a b : V} (p : G.Walk a b)
+    (hp : ∀ w ∈ p.support, w ∈ T) : ∀ e ∈ p.edges, e ∈ (bc17_restr G T).edgeSet := by
+  rintro ⟨w₁, w₂⟩ he
+  rw [mem_edgeSet, bc17_restr_adj]
+  exact ⟨p.adj_of_mem_edges he,
+    hp _ (p.fst_mem_support_of_mem_edges he), hp _ (p.snd_mem_support_of_mem_edges he)⟩
+
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
 lemma bc18_AReach_separator_transfer {A B S C : Set V}
@@ -139,14 +148,8 @@ lemma bc18_AReach_separator_transfer {A B S C : Set V}
   intro s hs t ht p
   obtain ⟨w, hwS, hwp⟩ := hS hs ht p
   obtain ⟨c, q, hqpath, hcS, hqsub, hq⟩ := bc18_firstHitPath p ⟨w, hwp, hwS⟩
-  have hedges : ∀ e ∈ q.edges, e ∈ (bc17_restr G (bc18_AReach G A S)).edgeSet := by
-    intro e he
-    obtain ⟨w₁, w₂⟩ := e
-    rw [mem_edgeSet, bc17_restr_adj]
-    exact ⟨q.adj_of_mem_edges he,
-      bc18_mem_AReach_of_mem_support hs hqpath hq (q.fst_mem_support_of_mem_edges he),
-      bc18_mem_AReach_of_mem_support hs hqpath hq (q.snd_mem_support_of_mem_edges he)⟩
-  obtain ⟨c', hc'C, hc'q⟩ := hC hs hcS (q.transfer _ hedges)
+  obtain ⟨c', hc'C, hc'q⟩ := hC hs hcS (q.transfer _ (bc18_edges_mem_restr q
+    (fun z hz => bc18_mem_AReach_of_mem_support hs hqpath hq hz)))
   refine ⟨c', hc'C, ?_⟩
   rw [Walk.support_transfer] at hc'q
   exact hqsub hc'q
@@ -187,12 +190,7 @@ lemma bc18_splitAtEdge {K : SimpleGraph V} {x y a₀ b₀ : V} (R : K.Walk a₀ 
 /-- A walk avoiding `Y`, viewed in the graph restricted to the complement of `Y`. -/
 def bc18_walkToRestrCompl {Y : Set V} {a b : V} (p : G.Walk a b)
     (hp : ∀ w ∈ p.support, w ∉ Y) : (bc17_restr G {v | v ∉ Y}).Walk a b :=
-  p.transfer _ (by
-    intro e he
-    obtain ⟨w₁, w₂⟩ := e
-    rw [mem_edgeSet, bc17_restr_adj]
-    exact ⟨p.adj_of_mem_edges he,
-      hp _ (p.fst_mem_support_of_mem_edges he), hp _ (p.snd_mem_support_of_mem_edges he)⟩)
+  p.transfer _ (by exact bc18_edges_mem_restr p hp)
 
 omit [DecidableEq V] in
 lemma bc18_reachableRestrCompl_to_walk {Y : Set V} {a b : V} (ha : a ∉ Y)

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/CharacterSumThresholdErdosProblem981Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e3312538bfe766ea67e81c2cc3abbc411f9c08df69370209a5ee17d457ca2537", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "dfc30eeff2e33c990aba049aaee2b3a9fb7a55a83267555e682fc81ab6edd44c"}
-  ]
-}
