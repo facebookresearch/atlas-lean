@@ -16,9 +16,8 @@ passive-name APIs remain unchanged.
   LNCS 1381, pp. 122–138. [Primary paper](https://filipendule.github.io/mgs/honda.vasconcelos.kubo.pdf).
   Section 4.2 motivates unbounded sessions; Section 4.3 describes delegation
   using throw/catch; Definition 5.1 and Section 5 give dual protocols and finite
-  partial typing maps. The paper explicitly interprets recursive type equality
-  as equality of regular trees. These are conceptual sources, not a claim that
-  Atlas ports the paper's complete calculus or metatheorems.
+  partial typing maps. These are conceptual sources, not a claim that Atlas
+  ports the paper's complete calculus or metatheorems.
 * Ornela Dardha and Simon J. Gay, **A New Linear Logic for Deadlock-Free
   Session-Typed Processes**, FoSSaCS 2018, LNCS 10803, pp. 91–109,
   [doi:10.1007/978-3-319-89366-2_5](https://link.springer.com/chapter/10.1007/978-3-319-89366-2_5).
@@ -30,11 +29,7 @@ passive-name APIs remain unchanged.
   Processes**, Information and Computation 100 (1992), in the canonical π
   module. That module owns `Name`, `Proc`, `Cong`, `Select` and `Step`.
 
-The primary paper passages above were checked before citing them. No Lean
-proof here is represented as a transcription of a published full-session
-metatheorem. The custom model below differs from the papers in runtime
-binders, payload annotations and static priorities; this is not a completed
-port of their full calculi.
+The primary paper passages above were checked before citing them.
 
 ## Model differences
 
@@ -44,9 +39,7 @@ port of their full calculi.
   from a runtime calculus allocating two separately named endpoints `νab`.
 * Ownership is Mathlib `Finmap`, with unique polarized keys and disjoint
   parallel splitting. Unrestricted passive-name scope is the ambient binder
-  depth. Shared services are restricted to declared constant names, with
-  separate guarded-replica Cong/Step preservation and qualified global runtime
-  progress from actual persistent service availability below.
+  depth. Shared services are restricted to declared constant names.
 * Messages are unary existing π names. Protocol constructors distinguish
   passive-name data from a linear endpoint payload, whose role, rank and
   protocol accompany the capability in typing, not runtime syntax. Sending
@@ -63,17 +56,11 @@ port of their full calculi.
   It equates different graph presentations and finite/graph presentations of
   the same tree, with exact head characterization and duality laws. This LTS
   observes type codes only; it is not another process execution calculus.
-  Conversion-enabled typing, balance and payload checks are a separate layer;
-  the original syntactic checks have not silently become semantic checks.
-  General guarded-runtime preservation and qualified global runtime progress
-  are proved separately below; the original syntactic judgements stay unchanged.
+  Conversion-enabled typing, balance and payload checks are a separate layer.
 * `GuardMin` orders every other active owned key after a guard using natural
-  numbers. Repeated use of the **same endpoint key** is exempt; its **opposite
-  role** is not exempt even when the physical name is identical. An active
-  endpoint being transferred is still owned before transfer and is included.
-  `RankedType` adds this order to every communication guard. Its Step
-  preservation at compatible interfaces and global completed-or-Step theorem
-  for balanced interfaces are proved below.
+  numbers, as
+  [Syntax-directed priority refinement](#syntax-directed-priority-refinement)
+  details. `RankedType` adds this order to every communication guard.
 * The initial typing fragment excludes `sum` and `repl` by a proved invariant
   under every existing `Cong`/`Step` constructor. This exclusion does not
   implement recursive processes. The separate runtime judgement justifies
@@ -95,12 +82,7 @@ protocol are compared as separate trees. Subject duality flips direction and
 only dualizes the continuation; the payload's independent orientation and
 role/rank metadata are preserved. These unary payloads, annotations and
 finite graph cursor representation are not a claimed literal port of the
-source's richer sort, choice and recursive syntax. Semantic equivalence is
-proved independently of the unchanged syntactic typing judgements. The
-`Conversion.HasType` layer below adds semantic payload comparison and
-full canonical congruence invariance and reduction preservation at initially
-semantically compatible interfaces. Ranked conversion progress
-is also proved. The guarded runtime has its own qualified global theorem below.
+source's richer sort, choice and recursive syntax.
 
 ## Conversion typing and safety
 
@@ -203,10 +185,6 @@ explicit guard proofs, actual delegation and received-subject steps, nested
 private scope/swap, disconnected completed frames, and a genuinely sequential
 central actor on rank2 then rank4. Cyclic waits and same-physical opposite-role
 self-waits are rejected by the unchanged static rank discipline.
-
-The finite conversion judgements above do not themselves implement recursive
-processes. The guarded runtime below supplies actual replicas, its own general
-preservation and qualified global progress.
 
 ## Actual recursive runtime and preservation
 
@@ -373,9 +351,6 @@ The duplicate-transfer fixture has an admitted rank0 guard before rank1/rank2
 resources; equal-rank rejection is not its proof. Role/rank/capture boundaries
 remain directly checked in the runtime admission consumers.
 
-Actual finite repeatability, preservation and one-step progress do not imply
-fair eventual responsiveness, scheduler independence or termination.
-
 ## Proof lineage and integration
 
 The original finite development and its cyclic-wait fixture are available in
@@ -384,13 +359,12 @@ same-repository path
 [`CSLibExtTest/Languages/SessionTypes/CyclicTests.lean`](../../../../CSLibExtTest/Languages/SessionTypes/CyclicTests.lean).
 Its Lean test declarations are private, but the source is public. The
 continuation's cyclic fixture preserves that mathematical example and cites
-this lineage; it does not replace or edit the finite APIs. `FiniteBridge`,
-`FiniteContext`, `FiniteTyping` and `BinaryBridge` embed the public finite
-protocols and derivations, including both endpoint orientations.
+this lineage. `FiniteBridge`, `FiniteContext`, `FiniteTyping` and
+`BinaryBridge` embed the public finite protocols and derivations, including
+both endpoint orientations.
 
 Generic binder algebra is provided in this endpoint subtree and uses the
-existing canonical π scoping definitions. No namespace aliases or competing
-scoping definitions are introduced.
+existing canonical π scoping definitions, with no namespace aliases.
 
 ## Syntax-directed priority refinement
 
@@ -463,8 +437,7 @@ same-name opposite-role self-wait.
 
 The current seven-rule `HasType` has full canonical `Cong` typing invariance
 (`HasType.cong_iff`), including exact bidirectional scope and nested restriction
-swap. Choice and replication are excluded by a property derived from this
-judgement. Runtime congruence is a separate ten-rule theorem, not an inherited
+swap. Runtime congruence is a separate ten-rule theorem, not an inherited
 finite-fragment result.
 Faithful head results record the actual send head, payload kind and continuation;
 dual subject advancement preserves the key domain, initial compatibility and
@@ -475,9 +448,7 @@ residual with a compatible interface, unchanged or advanced by one actual
 `DualAdvance`, never an arbitrary map or a sequence of unobserved updates.
 The balanced corollary obtains compatibility from `Balanced Δ`; the
 empty-interface corollary uses `balanced_empty.compatible`. Internal communication may advance a
-ν-bound pair without changing the external interface. The separate runtime
-preservation theorem reconstructs communicating heads from the ten-rule judgement;
-it does not erase recursive processes to this finite judgement.
+ν-bound pair without changing the external interface.
 
 Compatibility is an additional interface hypothesis, not a consequence of
 plain or ranked typing. For example, singleton threads on opposite roles of
@@ -488,10 +459,7 @@ interface is incompatible because dual capabilities must have equal ranks.
 The following extensions remain **unproved and outside the qualified model**:
 finite termination, fair eventual completion and a general per-action-priority or
 full HVK calculus. Recursive repeatability/preservation/progress are not scheduler
-theorems. Constants-only shared triggers, completed one-shot accept ambient
-ownership and fixed ranks are deliberate restrictions, not omitted hypotheses.
+theorems.
 
-No progress premise contains an enabled-edge witness or a preproved progress
-field. No fair eventual liveness or recursive termination is claimed. Logical
-finite-map/proof infrastructure uses `propext`, `Quot.sound` and
+Logical finite-map/proof infrastructure uses `propext`, `Quot.sound` and
 `Classical.choice`; no constructive typechecker or scheduler is claimed.

@@ -84,51 +84,6 @@ private theorem jn_exists_separated_dual_sequence
       (∀ n, ‖φ n‖ ≤ R) ∧ Pairwise fun m n => 1 ≤ ‖φ m - φ n‖ := by
   exact exists_seq_norm_le_one_le_norm_sub (jn_dual_infinite_dimensional hInf)
 
-private theorem jn_of_pointwise_cauchy_subsequence
-    {𝕜 : Type*} [RCLike 𝕜]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    (φ : ℕ → StrongDual 𝕜 E)
-    (hsep : Pairwise fun m n => 1 ≤ ‖φ m - φ n‖)
-    (u : ℕ → ℕ) (hu : StrictMono u)
-    (hcauchy : ∀ x : E, CauchySeq (fun n => (φ (u n)) x)) :
-    ∃ (ψ : ℕ → StrongDual 𝕜 E), (∀ n, ‖ψ n‖ = 1) ∧
-      ∀ x : E, Filter.Tendsto (fun n => (ψ n) x) Filter.atTop (nhds (0 : 𝕜)) := by
-  let d : ℕ → StrongDual 𝕜 E := fun n => φ (u (2 * n)) - φ (u (2 * n + 1))
-  have hd : ∀ n, 1 ≤ ‖d n‖ := by
-    intro n
-    apply hsep
-    exact hu.injective.ne (by omega)
-  let ψ : ℕ → StrongDual 𝕜 E := fun n => (((‖d n‖⁻¹ : ℝ) : 𝕜) • d n)
-  refine ⟨ψ, ?_, ?_⟩
-  · intro n
-    have hpos : 0 < ‖d n‖ := lt_of_lt_of_le zero_lt_one (hd n)
-    simp only [ψ, norm_smul, RCLike.norm_ofReal,
-      abs_of_nonneg (inv_nonneg.mpr (norm_nonneg _)), inv_mul_cancel₀ (ne_of_gt hpos)]
-  · intro x
-    obtain ⟨a, ha⟩ := cauchySeq_tendsto_of_complete (hcauchy x)
-    have heven : Filter.Tendsto (fun n : ℕ => 2 * n) Filter.atTop Filter.atTop := by
-      refine Filter.tendsto_atTop.2 fun b => Filter.eventually_atTop.2 ⟨b, fun a ha => ?_⟩
-      omega
-    have hodd : Filter.Tendsto (fun n : ℕ => 2 * n + 1) Filter.atTop Filter.atTop := by
-      refine Filter.tendsto_atTop.2 fun b => Filter.eventually_atTop.2 ⟨b, fun a ha => ?_⟩
-      omega
-    have hd0 : Filter.Tendsto (fun n => (d n) x) Filter.atTop (nhds (0 : 𝕜)) := by
-      simpa only [Function.comp_apply, d, sub_apply, sub_self] using
-        (ha.comp heven).sub (ha.comp hodd)
-    rw [Metric.tendsto_atTop] at hd0 ⊢
-    intro ε hε
-    obtain ⟨N, hN⟩ := hd0 ε hε
-    refine ⟨N, fun n hn => ?_⟩
-    have hcoef : ‖(((‖d n‖⁻¹ : ℝ) : 𝕜))‖ ≤ 1 := by
-      rw [RCLike.norm_ofReal, abs_of_nonneg (inv_nonneg.mpr (norm_nonneg _))]
-      exact (inv_le_one₀ (lt_of_lt_of_le zero_lt_one (hd n))).2 (hd n)
-    rw [dist_zero_right]
-    calc
-      ‖(ψ n) x‖ = ‖(((‖d n‖⁻¹ : ℝ) : 𝕜))‖ * ‖(d n) x‖ := by
-        simp only [ψ, smul_apply, norm_smul]
-      _ ≤ 1 * ‖(d n) x‖ := mul_le_mul_of_nonneg_right hcoef (norm_nonneg _)
-      _ < ε := by simpa only [one_mul, dist_zero_right] using hN n hn
-
 private theorem jn_of_lower_bounded_pointwise_null
     {𝕜 : Type*} [RCLike 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
@@ -154,6 +109,33 @@ private theorem jn_of_lower_bounded_pointwise_null
         abs_mul, abs_inv, abs_norm]
       exact mul_le_mul_of_nonneg_right hcoef (norm_nonneg ((φ n) x))
     · simpa only [norm_zero, mul_zero] using (hnull x).norm.const_mul δ⁻¹
+
+private theorem jn_of_pointwise_cauchy_subsequence
+    {𝕜 : Type*} [RCLike 𝕜]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    (φ : ℕ → StrongDual 𝕜 E)
+    (hsep : Pairwise fun m n => 1 ≤ ‖φ m - φ n‖)
+    (u : ℕ → ℕ) (hu : StrictMono u)
+    (hcauchy : ∀ x : E, CauchySeq (fun n => (φ (u n)) x)) :
+    ∃ (ψ : ℕ → StrongDual 𝕜 E), (∀ n, ‖ψ n‖ = 1) ∧
+      ∀ x : E, Filter.Tendsto (fun n => (ψ n) x) Filter.atTop (nhds (0 : 𝕜)) := by
+  let d : ℕ → StrongDual 𝕜 E := fun n => φ (u (2 * n)) - φ (u (2 * n + 1))
+  have hd : ∀ n, 1 ≤ ‖d n‖ := by
+    intro n
+    apply hsep
+    exact hu.injective.ne (by omega)
+  have heven : Filter.Tendsto (fun n : ℕ => 2 * n) Filter.atTop Filter.atTop := by
+    refine Filter.tendsto_atTop.2 fun b => Filter.eventually_atTop.2 ⟨b, fun a ha => ?_⟩
+    omega
+  have hodd : Filter.Tendsto (fun n : ℕ => 2 * n + 1) Filter.atTop Filter.atTop := by
+    refine Filter.tendsto_atTop.2 fun b => Filter.eventually_atTop.2 ⟨b, fun a ha => ?_⟩
+    omega
+  have hd0 : ∀ x : E, Filter.Tendsto (fun n => (d n) x) Filter.atTop (nhds (0 : 𝕜)) := by
+    intro x
+    obtain ⟨a, ha⟩ := cauchySeq_tendsto_of_complete (hcauchy x)
+    simpa only [Function.comp_apply, d, sub_apply, sub_self] using
+      (ha.comp heven).sub (ha.comp hodd)
+  exact jn_of_lower_bounded_pointwise_null d 1 one_pos hd hd0
 
 private def jnCoeffNorm (a : ℕ →₀ ℝ) : ℝ :=
   a.sum fun _ t => |t|
@@ -370,23 +352,27 @@ private theorem jn_blockingChain_add (step : ℕ → JnBlocking) (k d : ℕ) :
       rw [Nat.add_succ, jnBlockingChain, ih, jn_blockingComp_assoc]
       rfl
 
+/-- For a monotone stage index `σ`, the diagonal blocks taking block `n` of chain stage
+`σ n` are successive: if `m < n`, every support index of block `m` of stage `σ m` is
+smaller than every support index of block `n` of stage `σ n`. -/
+private theorem jn_blockingChain_diagonal_successive (step : ℕ → JnBlocking)
+    (σ : ℕ → ℕ) (hσ : Monotone σ) {m n : ℕ} (hmn : m < n) :
+    ∀ i ∈ ((jnBlockingChain step (σ m)).coeff m).support,
+      ∀ j ∈ ((jnBlockingChain step (σ n)).coeff n).support, i < j := by
+  intro i hi j hj
+  obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le (hσ hmn.le)
+  rw [hd, jn_blockingChain_add step (σ m) d] at hj
+  obtain ⟨q, hq, hjq⟩ := Finset.mem_biUnion.mp
+    (jn_linearCombination_support_subset (jnBlockingChain step (σ m)).coeff
+      ((jnBlockingTailChain step (σ m) d).coeff n) hj)
+  have hnq : n ≤ q := jn_block_index_le_support
+    (jnBlockingTailChain step (σ m) d) n q hq
+  exact (jnBlockingChain step (σ m)).successive (hmn.trans_le hnq) i hi j hjq
+
 private noncomputable def jnDiagonalBlocking (step : ℕ → JnBlocking) : JnBlocking where
   coeff n := (jnBlockingChain step n).coeff n
   norm_one n := (jnBlockingChain step n).norm_one n
-  successive := by
-    intro m n hmn i hi j hj
-    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hmn.le
-    have hchain : jnBlockingChain step n =
-        jnBlockingComp (jnBlockingChain step m) (jnBlockingTailChain step m d) := by
-      rw [hd]
-      exact jn_blockingChain_add step m d
-    rw [hchain] at hj
-    obtain ⟨q, hq, hjq⟩ := Finset.mem_biUnion.mp
-      (jn_linearCombination_support_subset (jnBlockingChain step m).coeff
-        ((jnBlockingTailChain step m d).coeff n) hj)
-    have hnq : n ≤ q := jn_block_index_le_support
-      (jnBlockingTailChain step m d) n q hq
-    exact (jnBlockingChain step m).successive (hmn.trans_le hnq) i hi j hjq
+  successive hmn := jn_blockingChain_diagonal_successive step id monotone_id hmn
 
 private theorem jn_blockApply_diagonal
     {E : Type*} [AddCommMonoid E] [Module ℝ E]
@@ -994,25 +980,8 @@ private theorem jn_of_rademacher_lower_bound
     (hlower : ∀ k, δ ≤ ‖jnRademacherFunctional L z R hz k‖) :
     ∃ (ψ : ℕ → StrongDual ℝ E), (∀ k, ‖ψ k‖ = 1) ∧
       ∀ x : E, Filter.Tendsto (fun k => (ψ k) x) Filter.atTop (nhds (0 : ℝ)) := by
-  let w : ℕ → StrongDual ℝ E := fun k => jnRademacherFunctional L z R hz k
-  let ψ : ℕ → StrongDual ℝ E := fun k => ‖w k‖⁻¹ • w k
-  refine ⟨ψ, ?_, ?_⟩
-  · intro k
-    have hwpos : 0 < ‖w k‖ := hδ.trans_le (hlower k)
-    simp only [ψ, norm_smul, Real.norm_eq_abs, abs_inv, abs_norm,
-      inv_mul_cancel₀ (ne_of_gt hwpos)]
-  · intro x
-    have hw0 : Filter.Tendsto (fun k => (w k) x) Filter.atTop (nhds (0 : ℝ)) :=
-      jn_rademacherFunctional_tendsto_zero L hpos hone hshift z R hz x
-    apply tendsto_zero_iff_norm_tendsto_zero.mpr
-    apply squeeze_zero_norm (a := fun k => δ⁻¹ * ‖(w k) x‖)
-    · intro k
-      have hwpos : 0 < ‖w k‖ := hδ.trans_le (hlower k)
-      have hcoef : ‖w k‖⁻¹ ≤ δ⁻¹ := (inv_le_inv₀ hwpos hδ).mpr (hlower k)
-      simp only [ψ, smul_apply, norm_smul, Real.norm_eq_abs, abs_inv, abs_norm]
-      rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr (norm_nonneg _)), abs_abs]
-      exact mul_le_mul_of_nonneg_right hcoef (norm_nonneg ((w k) x))
-    · simpa only [norm_zero, mul_zero] using hw0.norm.const_mul δ⁻¹
+  exact jn_of_lower_bounded_pointwise_null (jnRademacherFunctional L z R hz) δ hδ hlower
+    (jn_rademacherFunctional_tendsto_zero L hpos hone hshift z R hz)
 
 private def JnL1Lower
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -1260,23 +1229,10 @@ private noncomputable def jnStableDiagonalBlocking
   coeff n := (jnStableBlockingChain hz (Nat.log2 n)).coeff n
   norm_one n := (jnStableBlockingChain hz (Nat.log2 n)).norm_one n
   successive := by
-    intro m n hmn i hi j hj
-    have hlog : Nat.log2 m ≤ Nat.log2 n := jn_log2_monotone hmn.le
-    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hlog
-    have hchain : jnStableBlockingChain hz (Nat.log2 n) =
-        jnBlockingComp (jnStableBlockingChain hz (Nat.log2 m))
-          (jnBlockingTailChain (jnStableStepBlocking hz) (Nat.log2 m) d) := by
-      rw [hd]
-      exact jn_stableBlockingChain_add hz (Nat.log2 m) d
-    rw [hchain] at hj
-    obtain ⟨q, hq, hjq⟩ := Finset.mem_biUnion.mp
-      (jn_linearCombination_support_subset
-        (jnStableBlockingChain hz (Nat.log2 m)).coeff
-        ((jnBlockingTailChain (jnStableStepBlocking hz) (Nat.log2 m) d).coeff n) hj)
-    have hnq : n ≤ q := jn_block_index_le_support
-      (jnBlockingTailChain (jnStableStepBlocking hz) (Nat.log2 m) d) n q hq
-    exact (jnStableBlockingChain hz (Nat.log2 m)).successive
-      (hmn.trans_le hnq) i hi j hjq
+    intro m n hmn
+    simp only [jn_stableBlockingChain_eq]
+    exact jn_blockingChain_diagonal_successive (jnStableStepBlocking hz) Nat.log2
+      jn_log2_monotone hmn
 
 private theorem jn_blockApply_stableDiagonal
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

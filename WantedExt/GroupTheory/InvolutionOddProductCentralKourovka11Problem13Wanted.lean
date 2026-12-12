@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.InvolutionOddProductCentralKourovka11Problem13W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.13 (A. V.
-Borovik). UnsolvedMath record UM-00700706 (`KOU-11.13`), dataset ulamai/UnsolvedMath v1.8.0.
+Borovik). UnsolvedMath record UM-00700706 (`KOU-11.13`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `O(G)` is the join of all normal subgroups consisting of elements of odd order (in a periodic group
 this join is the largest such subgroup). `i^g = g⁻¹ i g`. Centrality of the image of `i` is stated

@@ -1,0 +1,18 @@
+
+# Differential positive sorting solves the assignment equations
+
+In the [assignment economy with large firms](assignment-economy-with-large-firms.md), let $H_w$ and $H_f$ have continuous positive densities $h_w$ on $[\underline x, \bar x]$ and $h_f$ on $[\underline y, \bar y]$, with $\underline y > 0$. If matching is positively assortative and output is strictly increasing in types, then at almost all active worker types $x$, with differentiable equilibrium assignment $\mu$, factor intensity $\theta$, wage $w$, $H(x) = h_w(x)/h_f(\mu(x))$ and the derivatives of $F$ evaluated at $(x, \mu(x), \theta(x), 1)$,
+
+$$\mu'(x) = \frac{H(x)}{\theta(x)}, \qquad \theta'(x) = \frac{H(x)\, F_{23} - F_{14}}{F_{34}}, \qquad w'(x) = \frac{F_1}{\theta(x)}.$$
+
+## Depends on
+
+- [Assignment economy with large firms](assignment-economy-with-large-firms.md)
+- [Differential sorting requires cross-margin complementarity](differential-sorting-requires-cross-margin-complementarity.md)
+
+## Proof depends on
+
+None: the system follows from differentiating market clearing and the firm's first-order conditions along the equilibrium path (the source's proof of Proposition 2).
+
+## Sources
+- J. Eeckhout and P. Kircher, "Assortative matching with large firms", *Econometrica* 86(1):85–132, 2018, <https://doi.org/10.3982/ECTA14450> (version read: the authors' accepted manuscript in the University of Edinburgh repository; its numbering may differ from the journal article): Section 3.2, Proposition 2 for positive assortative matching, the system (14), and its proof. The negative-assortative system (15) and the boundary conditions that select a solution are not stated here.

@@ -1,0 +1,23 @@
+# A proper preordering of a field is the intersection of its extending order cones
+
+Let $T$ be a proper preordering of a field $K$: it contains every square, is closed under sums and products, and excludes $-1$. There exists a field order in which every member of $T$ is nonnegative. Moreover, $T$ is the intersection of the nonnegative cones of all such orders. Thus the quantifier ranges only over orders extending $T$, and this family of orders is nonempty.
+
+## Depends on
+
+- [Field](../field.md)
+- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Power set of a subset of a fixed set](../../../SetTheory/sets-functions-relations/power-set.md)
+
+## Proof depends on
+
+- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
+- [Maximal proper preorderings of a field](maximal-preorderings.md)
+
+## Expansion
+
+Theorem 1.2.10 constructs a maximal proper preordering by taking unions along chains. Its separation step for an element $a\notin T$ uses the preordering $T-aT$.
+
+## Sources
+
+- Markus Schweighofer, [*Real Algebraic Geometry, Positivity and Convexity*](https://arxiv.org/pdf/2205.04211v1), lecture notes, arXiv:2205.04211v1, Theorem 1.2.10 and proof, p. 9.
+- Christoph Schwarzweller, [*Formally Real Fields*](https://mizar.uwb.edu.pl/fm/2017-25/pdf25-4/realalg2.pdf), *Formalized Mathematics* 25 (2017), 249–259, §3, Propositions (31)–(33), p. 252.

@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FrattiniSeriesStabilityGroupKourovka4Problem12W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.12 (Ya. G.
-Berkovich). UnsolvedMath record UM-00700223 (`KOU-4.12`), dataset ulamai/UnsolvedMath v1.8.0.
+Berkovich). UnsolvedMath record UM-00700223 (`KOU-4.12`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The series is `G = G₀ ≥ G₁ ≥ ⋯ ≥ Gₙ = Φ(G)` (Mathlib's `frattini G`) with every term normal in `G`;
 `A` stabilizes it when `g⁻¹ α(g) ∈ Gᵢ₊₁` for all `α ∈ A`, `i < n` and `g ∈ Gᵢ`, and `A` may act
