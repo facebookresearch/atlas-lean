@@ -237,52 +237,35 @@ lemma hasDerivAt_probV_single (p : E → ℝ) (A : Set (ConfigSpace E)) (hA : Is
 noncomputable def paramOn (s : Finset E) (c : ℝ) (p : E → ℝ) : E → ℝ :=
   fun e => if e ∈ s then c else p e
 
+omit [Fintype E] in
+/-- The product over a finset `T` of the weights `edgeWeightV (paramOn s c p) ω j` splits into a
+product over `T ∩ s`, where the parameter is `c`, and a product over `T \ s`, where it is `p j`. -/
+private lemma prod_edgeWeightV_paramOn (s T : Finset E) (p : E → ℝ) (ω : ConfigSpace E) (c : ℝ) :
+    ∏ j ∈ T, edgeWeightV (paramOn s c p) ω j
+      = (∏ j ∈ T ∩ s, (if ω j then c else 1 - c))
+        * ∏ j ∈ T \ s, (if ω j then p j else 1 - p j) := by
+  have hweight : edgeWeightV (paramOn s c p) ω
+      = s.piecewise (fun j => if ω j then c else 1 - c)
+          (fun j => if ω j then p j else 1 - p j) := by
+    funext j
+    by_cases hj : j ∈ s <;> simp [edgeWeightV, paramOn, Finset.piecewise, hj]
+  rw [hweight, Finset.prod_piecewise]
+
 lemma configWeightV_paramOn_factor (s : Finset E) (p : E → ℝ) (ω : ConfigSpace E) (c : ℝ) :
     configWeightV (paramOn s c p) ω
       = (∏ e ∈ s, (if ω e then c else 1 - c))
         * ∏ e ∈ univ \ s, (if ω e then p e else 1 - p e) := by
-  unfold configWeightV edgeWeightV paramOn
-  rw [← Finset.prod_filter_mul_prod_filter_not univ (· ∈ s)]
-  congr 1
-  · rw [show univ.filter (· ∈ s) = s by
-          ext j; simp]
-    apply Finset.prod_congr rfl
-    intro e he; rw [ite_eq_left he]
-  · rw [show univ.filter (fun j => ¬ j ∈ s) = (univ \ s : Finset E) by
-          ext j; simp]
-    apply Finset.prod_congr rfl
-    intro e he
-    have : e ∉ s := (Finset.mem_sdiff.mp he).2
-    rw [ite_eq_right this]
+  unfold configWeightV
+  rw [prod_edgeWeightV_paramOn, Finset.univ_inter]
 
 lemma weightOffV_paramOn_mem (s : Finset E) (p : E → ℝ) (ω : ConfigSpace E) (c : ℝ)
     {e : E} (he : e ∈ s) :
     weightOffV (paramOn s c p) e ω
       = (∏ j ∈ s.erase e, (if ω j then c else 1 - c))
         * ∏ j ∈ univ \ s, (if ω j then p j else 1 - p j) := by
-  unfold weightOffV edgeWeightV paramOn
-  rw [← Finset.prod_filter_mul_prod_filter_not (univ.erase e) (· ∈ s)]
-  congr 1
-  · rw [show (univ.erase e).filter (· ∈ s) = s.erase e by
-          ext j
-          simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ]
-          tauto]
-    apply Finset.prod_congr rfl
-    intro j hj
-    rw [ite_eq_left (Finset.mem_of_mem_erase hj)]
-  · rw [show (univ.erase e).filter (fun j => ¬ j ∈ s) = (univ \ s : Finset E) by
-          ext j
-          simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ,
-            Finset.mem_sdiff]
-          constructor
-          · rintro ⟨_, hj⟩; exact ⟨trivial, hj⟩
-          · rintro ⟨_, hj⟩
-            refine ⟨⟨?_, trivial⟩, hj⟩
-            rintro rfl; exact hj he]
-    apply Finset.prod_congr rfl
-    intro j hj
-    have : j ∉ s := (Finset.mem_sdiff.mp hj).2
-    rw [ite_eq_right this]
+  unfold weightOffV
+  rw [prod_edgeWeightV_paramOn, Finset.erase_inter, Finset.univ_inter, Finset.erase_sdiff_comm,
+    Finset.erase_eq_of_notMem (Finset.notMem_sdiff_of_mem_right he)]
 
 lemma hasDerivAt_probV_paramOn (s : Finset E) (p : E → ℝ) (A : Set (ConfigSpace E))
     (hA : IsIncreasing A) (c : ℝ) :

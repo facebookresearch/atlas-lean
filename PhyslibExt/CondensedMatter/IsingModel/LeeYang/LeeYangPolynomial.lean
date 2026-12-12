@@ -168,14 +168,9 @@ lemma leeYangPolynomial_ne_zero (β : ℝ) : leeYangPolynomial G β ≠ 0 := by
 
 lemma leeYangComplexPolynomial_ne_zero (β : ℝ) :
     leeYangComplexPolynomial G β ≠ 0 := by
-  intro hp
-  have h := eval_leeYangComplexPolynomial_ofReal G β 1
-  rw [hp, Polynomial.eval_zero] at h
-  have hr : (leeYangPolynomial G β).eval 1 ≠ 0 := by
-    rw [show (1 : ℝ) = Real.exp (-2 * β * 0) by simp,
-      eval_leeYangPolynomial_at_fugacity]
-    exact mul_ne_zero (by positivity) (isingZ_ne_zero G β 0)
-  exact hr (Complex.ofReal_eq_zero.mp h.symm)
+  unfold leeYangComplexPolynomial
+  exact (Polynomial.map_ne_zero_iff (algebraMap ℝ ℂ).injective).mpr
+    (leeYangPolynomial_ne_zero G β)
 
 end LeeYang
 end StatMech

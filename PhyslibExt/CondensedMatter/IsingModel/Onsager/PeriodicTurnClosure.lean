@@ -354,6 +354,61 @@ lemma ons_outsideConnector_displacement
     Int.toNat_of_nonneg hv]
   constructor <;> ring
 
+/-- The lattice points visited by the outside connector. -/
+def ons_outsideConnectorVertexList (dx dy top : ℤ) :
+    List (ℤ × ℤ) :=
+  [0] ++
+    (List.range (top - dy).toNat).map
+      (fun k ↦ (1, (k : ℤ))) ++
+    (List.range (dx + 2).toNat).map
+      (fun k ↦ (1 - (k : ℤ), top - dy)) ++
+    (List.range top.toNat).map
+      (fun k ↦ (-dx - 1, top - dy - (k : ℤ))) ++
+    [(-dx - 1, -dy)]
+
+lemma ons_outsideConnector_vertices_dropLast_eq
+    (dx dy top : ℤ) (hdx : 0 < dx) (hdy : dy < top)
+    (htop : 0 < top) :
+    (ons_pathVertices (ons_outsideConnector dx dy top)).dropLast =
+      ons_outsideConnectorVertexList dx dy top := by
+  let B := List.replicate (top - dy).toNat (1 : Fin 4)
+  let C := List.replicate (dx + 2).toNat (2 : Fin 4)
+  let D := List.replicate top.toNat (3 : Fin 4)
+  have hu : 0 ≤ top - dy := by omega
+  have hw : 0 ≤ dx + 2 := by omega
+  have hv : 0 ≤ top := by omega
+  have hshape : ons_outsideConnector dx dy top =
+      [0] ++ (B ++ (C ++ (D ++ [0]))) := by
+    simp [ons_outsideConnector, B, C, D, List.append_assoc]
+  rw [hshape,
+    ons_pathVertices_append_dropLast [0] (B ++ (C ++ (D ++ [0]))),
+    ons_pathVertices_append_dropLast B (C ++ (D ++ [0])),
+    ons_pathVertices_append_dropLast C (D ++ [0]),
+    ons_pathVertices_append_dropLast D [0],
+    ons_pathVertices_replicate_dropLast]
+  simp only [List.map_append, List.map_map]
+  simp [B, C, D, ons_outsideConnectorVertexList,
+    ons_pathDisplacement_replicate, ons_pathDisplacement,
+    stepOf, Prod.smul_mk, Int.toNat_of_nonneg hu,
+    Int.toNat_of_nonneg hw, Int.toNat_of_nonneg hv]
+  repeat' first
+    | apply congrArg₂ List.append <;> try rfl
+    | apply List.map_congr_left
+  all_goals
+    first
+    | rw [← List.map_eq_flatMap, List.map_map]
+      apply List.map_congr_left
+      intro k hk
+      apply Prod.ext <;>
+        simp
+    | rw [ons_map_pathVertices_replicate_dropLast,
+          ← List.map_eq_flatMap, List.map_map]
+      apply List.map_congr_left
+      intro k hk
+      apply Prod.ext <;>
+        simp [stepOf, Prod.smul_mk] <;> ring
+    | congr 2 <;> ring
+
 lemma ons_openTurnSum_five_blocks
     (a b c d e : Fin 4) (na nb nc nd ne : ℕ) :
     ons_openTurnSum
@@ -427,131 +482,8 @@ lemma ons_mem_outsideConnector_vertices_dropLast
       (∃ k : ℕ, k < top.toNat ∧
         z = (-dx - 1, top - dy - (k : ℤ))) ∨
       z = (-dx - 1, -dy) := by
-  let B := List.replicate (top - dy).toNat (1 : Fin 4)
-  let C := List.replicate (dx + 2).toNat (2 : Fin 4)
-  let D := List.replicate top.toNat (3 : Fin 4)
-  have hu : 0 ≤ top - dy := by omega
-  have hw : 0 ≤ dx + 2 := by omega
-  have hv : 0 ≤ top := by omega
-  have hshape : ons_outsideConnector dx dy top =
-      [0] ++ (B ++ (C ++ (D ++ [0]))) := by
-    simp [ons_outsideConnector, B, C, D, List.append_assoc]
-  rw [hshape] at hz
-  rcases (ons_mem_pathVertices_append_dropLast_iff
-      [0] (B ++ (C ++ (D ++ [0]))) z).mp hz with hstart | ⟨z₁, hz₁, ez₁⟩
-  · left
-    simpa [ons_pathVertices] using hstart
-  rcases (ons_mem_pathVertices_append_dropLast_iff
-      B (C ++ (D ++ [0])) z₁).mp hz₁ with hright | ⟨z₂, hz₂, ez₂⟩
-  · right; left
-    obtain ⟨k, hk, hkz⟩ :=
-      (ons_mem_pathVertices_replicate_dropLast_iff
-        (top - dy).toNat 1 z₁).mp (by simpa [B] using hright)
-    refine ⟨k, hk, ?_⟩
-    rw [ez₁, hkz]
-    simp [ons_pathDisplacement, stepOf, Prod.smul_mk]
-  rcases (ons_mem_pathVertices_append_dropLast_iff
-      C (D ++ [0]) z₂).mp hz₂ with htopEdge | ⟨z₃, hz₃, ez₃⟩
-  · right; right; left
-    obtain ⟨k, hk, hkz⟩ :=
-      (ons_mem_pathVertices_replicate_dropLast_iff
-        (dx + 2).toNat 2 z₂).mp (by simpa [C] using htopEdge)
-    refine ⟨k, hk, ?_⟩
-    rw [ez₁, ez₂, hkz,
-      show ons_pathDisplacement B =
-          (top - dy).toNat • stepOf 1 by
-        simp [B, ons_pathDisplacement_replicate]]
-    simp [ons_pathDisplacement, stepOf, Prod.smul_mk,
-      Int.toNat_of_nonneg hu]
-    ring
-  rcases (ons_mem_pathVertices_append_dropLast_iff
-      D [0] z₃).mp hz₃ with hleft | ⟨z₄, hz₄, ez₄⟩
-  · right; right; right; left
-    obtain ⟨k, hk, hkz⟩ :=
-      (ons_mem_pathVertices_replicate_dropLast_iff
-        top.toNat 3 z₃).mp (by simpa [D] using hleft)
-    refine ⟨k, hk, ?_⟩
-    rw [ez₁, ez₂, ez₃, hkz,
-      show ons_pathDisplacement B =
-          (top - dy).toNat • stepOf 1 by
-        simp [B, ons_pathDisplacement_replicate],
-      show ons_pathDisplacement C =
-          (dx + 2).toNat • stepOf 2 by
-        simp [C, ons_pathDisplacement_replicate]]
-    simp [ons_pathDisplacement, stepOf, Prod.smul_mk,
-      Int.toNat_of_nonneg hu, Int.toNat_of_nonneg hw]
-    constructor <;> ring
-  · right; right; right; right
-    have hz₄zero : z₄ = 0 := by
-      simpa [ons_pathVertices] using hz₄
-    rw [ez₁, ez₂, ez₃, ez₄, hz₄zero,
-      show ons_pathDisplacement B =
-          (top - dy).toNat • stepOf 1 by
-        simp [B, ons_pathDisplacement_replicate],
-      show ons_pathDisplacement C =
-          (dx + 2).toNat • stepOf 2 by
-        simp [C, ons_pathDisplacement_replicate],
-      show ons_pathDisplacement D = top.toNat • stepOf 3 by
-        simp [D, ons_pathDisplacement_replicate]]
-    simp [ons_pathDisplacement, stepOf, Prod.smul_mk,
-      Int.toNat_of_nonneg hu, Int.toNat_of_nonneg hw,
-      Int.toNat_of_nonneg hv]
-    constructor <;> ring
-
-/-- The lattice points visited by the outside connector. -/
-def ons_outsideConnectorVertexList (dx dy top : ℤ) :
-    List (ℤ × ℤ) :=
-  [0] ++
-    (List.range (top - dy).toNat).map
-      (fun k ↦ (1, (k : ℤ))) ++
-    (List.range (dx + 2).toNat).map
-      (fun k ↦ (1 - (k : ℤ), top - dy)) ++
-    (List.range top.toNat).map
-      (fun k ↦ (-dx - 1, top - dy - (k : ℤ))) ++
-    [(-dx - 1, -dy)]
-
-lemma ons_outsideConnector_vertices_dropLast_eq
-    (dx dy top : ℤ) (hdx : 0 < dx) (hdy : dy < top)
-    (htop : 0 < top) :
-    (ons_pathVertices (ons_outsideConnector dx dy top)).dropLast =
-      ons_outsideConnectorVertexList dx dy top := by
-  let B := List.replicate (top - dy).toNat (1 : Fin 4)
-  let C := List.replicate (dx + 2).toNat (2 : Fin 4)
-  let D := List.replicate top.toNat (3 : Fin 4)
-  have hu : 0 ≤ top - dy := by omega
-  have hw : 0 ≤ dx + 2 := by omega
-  have hv : 0 ≤ top := by omega
-  have hshape : ons_outsideConnector dx dy top =
-      [0] ++ (B ++ (C ++ (D ++ [0]))) := by
-    simp [ons_outsideConnector, B, C, D, List.append_assoc]
-  rw [hshape,
-    ons_pathVertices_append_dropLast [0] (B ++ (C ++ (D ++ [0]))),
-    ons_pathVertices_append_dropLast B (C ++ (D ++ [0])),
-    ons_pathVertices_append_dropLast C (D ++ [0]),
-    ons_pathVertices_append_dropLast D [0],
-    ons_pathVertices_replicate_dropLast]
-  simp only [List.map_append, List.map_map]
-  simp [B, C, D, ons_outsideConnectorVertexList,
-    ons_pathDisplacement_replicate, ons_pathDisplacement,
-    stepOf, Prod.smul_mk, Int.toNat_of_nonneg hu,
-    Int.toNat_of_nonneg hw, Int.toNat_of_nonneg hv]
-  repeat' first
-    | apply congrArg₂ List.append <;> try rfl
-    | apply List.map_congr_left
-  all_goals
-    first
-    | rw [← List.map_eq_flatMap, List.map_map]
-      apply List.map_congr_left
-      intro k hk
-      apply Prod.ext <;>
-        simp
-    | rw [ons_map_pathVertices_replicate_dropLast,
-          ← List.map_eq_flatMap, List.map_map]
-      apply List.map_congr_left
-      intro k hk
-      apply Prod.ext <;>
-        simp [stepOf, Prod.smul_mk] <;> ring
-    | congr 2 <;> ring
+  rw [ons_outsideConnector_vertices_dropLast_eq dx dy top hdx hdy htop] at hz
+  simpa [ons_outsideConnectorVertexList, eq_comm] using hz
 
 lemma ons_outsideConnectorVertexList_nodup
     (dx dy top : ℤ) (hdx : 0 < dx) (hdy : dy < top)
