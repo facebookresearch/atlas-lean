@@ -36,9 +36,9 @@ for the `2 n²` decomposed storages, coupled through the total storage `x`.
   input `z_k` scaled by `α_k` and the initial stock of compartment `k` by `β_k` (the reduced data of
   the decomposition principle; the source takes `α_k, β_k ∈ {0, 1}`, the arguments here hold for any
   real `α_k`, `β_k`).
-* `total_isSolution` (**nonlinear decomposition principle**, Theorem 5 of the preprint): the sum of
-  the substorages of a solution of the decomposed system with data `α`, `β` solves the original
-  system with the inputs `∑_k α_k z_k e_k` and the initial condition `∑_k β_k x_{k,0} e_k`.
+* `total_isSolution` (**nonlinear decomposition principle**, Theorem 5 of arXiv:1811.11885v5): the
+  sum of the substorages of a solution of the decomposed system with data `α`, `β` solves the
+  original system with the inputs `∑_k α_k z_k e_k` and the initial condition `∑_k β_k x_{k,0} e_k`.
 * `substorage_eq_zero_of_no_input`, `initialSubstorage_eq_zero_of_no_stock`: the subsystems without
   input, respectively without initial stock, vanish identically; `decomposition_principle` is
   Theorem 5 for `α_k, β_k ∈ {0, 1}`: `x = ∑_k (α_k x_k + β_k x̲_k)` solves the original system with
@@ -69,8 +69,10 @@ Local existence for the decomposed system (Theorem 3) is in `WantedExt`.
 * The decomposed system is written in the equivalent linear form
   `Ẏ_k = α_k z_k(t, x) e_k + A(t, x) Y_k`, `Ẇ_k = A(t, x) W_k` with the flow-intensity matrix
   `A(t, x)` (`flowMatrix`: `A_{ij} = q_{ij}` for `i ≠ j`, `A_{ii} = q_{ii} - q_{0i} - ∑_l q_{li}`)
-  evaluated at the total storage `x = ∑_k (Y_k + W_k)`; this is the system of subflows
-  `f_{i_k j_k} = x_{j_k} q_{ij}(t, x)` of the source (equations (27) and (44)).
+  evaluated at the total storage `x = ∑_k (Y_k + W_k)`. This is the system of subflows of the
+  source (equations (27) and (44)), `f_{i_k j_k} = x_{j_k} f_{ij} / x_j`, in the quotient-free form
+  `f_{i_k j_k} = x_{j_k} q_{ij}(t, x)` that equation (4) gives and that the page uses to repair the
+  proof of Proposition 2 (the quotient `x_{j_k} / x_j` need not be differentiable at `x_j = 0`).
 * A domain `I` for the time and `Ω` for the storages are open, `I` an interval and `Ω` connected,
   as in the source; the initial time lies in `I`.
 
@@ -78,8 +80,8 @@ Local existence for the decomposed system (Theorem 3) is in `WantedExt`.
 
 * H. Coskun, *Nonlinear decomposition principle and fundamental matrix solutions for dynamic
   compartmental systems*, Discrete Contin. Dyn. Syst. Ser. B 24 (2019), 6553-6605,
-  <https://doi.org/10.3934/dcdsb.2019155>; read as the arXiv copy 1811.11885 (latest version,
-  updated September 2019), Section 2 (Definition 1, equations (4)-(10), (14)-(15), (24)-(27),
+  <https://doi.org/10.3934/dcdsb.2019155>; read as arXiv:1811.11885v5 (the latest version,
+  September 2019), Section 2 (Definition 1, equations (4)-(10), (14)-(15), (24)-(27),
   (44), (66)-(70), Proposition 2, Theorems 3-5), whose numbering the docstrings use; the published
   numbering (Section 2.1, condition (2.4), Definition 2.1, ...) differs.
 -/
@@ -103,8 +105,8 @@ def IsRegular {n : ℕ} (I : Set ℝ) (Ω : Set (State n)) (g : ℝ → State n 
     ∀ t₀ ∈ I, ∀ y₀ ∈ Ω, ∃ δ > 0, ∃ ρ > 0, ∃ L : NNReal, ∀ t ∈ I, |t - t₀| < δ →
       LipschitzOnWith L (g t) (Metric.ball y₀ ρ)
 
-/-- A **compartmental system** (Definition 1 of the preprint, without conservation) on the time
-interval `I` and the domain `Ω` of storages: the flow from compartment `j` to `i` is
+/-- A **compartmental system** (Definition 1 of arXiv:1811.11885v5, without conservation) on the
+time interval `I` and the domain `Ω` of storages: the flow from compartment `j` to `i` is
 `f_{ij}(t, x) = q i j t x * x j`, the output of compartment `j` is `q0 j t x * x j` and the external
 input into compartment `i` is `z i t x`; all are nonnegative and `q`, `q0`, `z` are regular. -/
 structure CompartmentalSystem (n : ℕ) where
@@ -175,13 +177,13 @@ theorem mulVec_total (A : Matrix (Fin n) (Fin n) ℝ) (Y W : Fin n → ℝ → S
   rw [Matrix.mulVec_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun k _ => Matrix.mulVec_add _ _ _
 
-/-- **The nonlinear decomposition principle** (Theorem 5 of the preprint, derived here from the
-decomposed system): the total storage of a solution of the decomposed system with the input `α_k
+/-- **The nonlinear decomposition principle** (Theorem 5 of arXiv:1811.11885v5, derived here from
+the decomposed system): the total storage of a solution of the decomposed system with the input `α_k
 z_k` and the initial stock `β_k x₀_k` is a solution of the original system with the input
 `∑_k α_k z_k e_k` and the initial condition `∑_k β_k x₀_k e_k`. For `α_k, β_k ∈ {0, 1}`, as in the
 source, this is the superposition of the subsystems that are switched on.
 
-Source: Coskun (2019), Theorem 5 and Theorem 4 (2). -/
+Source: Coskun (2019), Theorem 5 and Theorem 4 (2) (numbering of arXiv:1811.11885v5). -/
 theorem total_isSolution {α β : Fin n → ℝ} {t₀ : ℝ} {x₀ : State n} {J : Set ℝ}
     {Y W : Fin n → ℝ → State n} (h : IsDecomposedSolution S α β t₀ x₀ J Y W) :
     IsSolution S α t₀ (fun i => β i * x₀ i) J (total Y W) := by
@@ -306,7 +308,8 @@ theorem continuousOn_entrySum_flowMatrix (h : IsDecomposedSolution S α β t₀ 
   · simpa [hij] using hq i j
 
 /-- **A subsystem without external input vanishes**: if `α_k = 0`, then `x_k ≡ 0` on the interval
-(the proof of Theorem 5 of the preprint; the subsystem is a linear system with zero initial value).
+(the proof of Theorem 5 of arXiv:1811.11885v5; the subsystem is a linear system with zero initial
+value).
 -/
 theorem substorage_eq_zero_of_no_input (h : IsDecomposedSolution S α β t₀ x₀ J Y W)
     (hJ : J.OrdConnected) {k : Fin n} (hk : α k = 0) : ∀ t ∈ J, Y k t = 0 :=
@@ -314,7 +317,7 @@ theorem substorage_eq_zero_of_no_input (h : IsDecomposedSolution S α β t₀ x�
     (fun t ht => by simpa [hk] using ((h.2.2.2.2 t ht).2 k).1) h.2.1 (h.2.2.1 k)
 
 /-- **An initial subsystem without initial stock vanishes**: if `β_k = 0`, then `x̲_k ≡ 0` on the
-interval (the proof of Theorem 5 of the preprint). -/
+interval (the proof of Theorem 5 of arXiv:1811.11885v5). -/
 theorem initialSubstorage_eq_zero_of_no_stock (h : IsDecomposedSolution S α β t₀ x₀ J Y W)
     (hJ : J.OrdConnected) {k : Fin n} (hk : β k = 0) : ∀ t ∈ J, W k t = 0 :=
   eq_zero_of_linear_ode hJ (continuousOn_entrySum_flowMatrix h)
@@ -351,10 +354,10 @@ theorem decomposition_principle (h : IsDecomposedSolution S α β t₀ x₀ J Y 
     rw [heq t ht]
     exact ⟨(hder t ht).1, ((hder t ht).2).congr_of_eventuallyEq hev⟩
 
-/-- **The initial substorage matrix is invertible** (Theorem 4, item 3 of the preprint, for `X̲`):
-if every initial stock `x₀_k` is nonzero, the columns `x̲_k(t)` of the initial substorage matrix
-`X̲(t) = (x̲_{i_k}(t))` are linearly independent at every time `t` of the interval of a solution of
-the decomposed system with the full data (`β = 1`). -/
+/-- **The initial substorage matrix is invertible** (Theorem 4, item 3 of arXiv:1811.11885v5, for
+`X̲`): if every initial stock `x₀_k` is nonzero, the columns `x̲_k(t)` of the initial substorage
+matrix `X̲(t) = (x̲_{i_k}(t))` are linearly independent at every time `t` of the interval of a
+solution of the decomposed system with the full data (`β = 1`). -/
 theorem det_initialSubstorage_ne_zero (h : IsDecomposedSolution S α 1 t₀ x₀ J Y W)
     (hJ : J.OrdConnected) (hx : ∀ k, x₀ k ≠ 0) {t : ℝ} (ht : t ∈ J) :
     (Matrix.of fun i k => W k t i).det ≠ 0 := by
@@ -399,9 +402,11 @@ namespace LocallyBddLip
 
 variable {g h : ℝ → State n → ℝ} {t₀ : ℝ} {y₀ : State n}
 
+/-- A constant function is bounded and Lipschitz. -/
 theorem const (c : ℝ) : LocallyBddLip (fun _ _ => c) t₀ y₀ :=
   ⟨|c|, 0, Eventually.of_forall fun _ => ⟨le_rfl, le_rfl, by simp⟩⟩
 
+/-- The coordinate function `y ↦ y j` is bounded near `y₀` and `1`-Lipschitz. -/
 theorem coord (j : Fin n) : LocallyBddLip (fun _ y => y j) t₀ y₀ := by
   refine ⟨‖y₀‖ + 1, 1, ?_⟩
   have c1 : Continuous fun q : ℝ × State n × State n => ‖q.2.1 - y₀‖ := by fun_prop
@@ -423,6 +428,7 @@ theorem coord (j : Fin n) : LocallyBddLip (fun _ y => y j) t₀ y₀ := by
   · have := norm_le_pi_norm (q.2.1 - q.2.2) j
     simpa [Real.norm_eq_abs] using this
 
+/-- Sums of locally bounded Lipschitz functions are locally bounded Lipschitz. -/
 theorem add (hg : LocallyBddLip g t₀ y₀) (hh : LocallyBddLip h t₀ y₀) :
     LocallyBddLip (fun t y => g t y + h t y) t₀ y₀ := by
   obtain ⟨M₁, L₁, h₁⟩ := hg
@@ -436,6 +442,7 @@ theorem add (hg : LocallyBddLip g t₀ y₀) (hh : LocallyBddLip h t₀ y₀) :
         = |(g q.1 q.2.1 - g q.1 q.2.2) + (h q.1 q.2.1 - h q.1 q.2.2)| := by ring_nf
       _ ≤ _ := (abs_add_le _ _).trans (by nlinarith [hq.2.2, hq'.2.2])
 
+/-- Negatives of locally bounded Lipschitz functions are locally bounded Lipschitz. -/
 theorem neg (hg : LocallyBddLip g t₀ y₀) : LocallyBddLip (fun t y => -g t y) t₀ y₀ := by
   obtain ⟨M, L, hM⟩ := hg
   refine ⟨M, L, ?_⟩
@@ -446,6 +453,7 @@ theorem neg (hg : LocallyBddLip g t₀ y₀) : LocallyBddLip (fun t y => -g t y)
   rw [this]
   exact hq.2.2
 
+/-- Products of locally bounded Lipschitz functions are locally bounded Lipschitz. -/
 theorem mul (hg : LocallyBddLip g t₀ y₀) (hh : LocallyBddLip h t₀ y₀) :
     LocallyBddLip (fun t y => g t y * h t y) t₀ y₀ := by
   obtain ⟨M₁, L₁, h₁⟩ := hg
@@ -473,10 +481,12 @@ theorem mul (hg : LocallyBddLip g t₀ y₀) (hh : LocallyBddLip h t₀ y₀) :
     nlinarith [mul_le_mul a1 c2 (abs_nonneg _) (abs_nonneg _),
       mul_le_mul b2 c1 (abs_nonneg _) (abs_nonneg _)]
 
+/-- Differences of locally bounded Lipschitz functions are locally bounded Lipschitz. -/
 theorem sub (hg : LocallyBddLip g t₀ y₀) (hh : LocallyBddLip h t₀ y₀) :
     LocallyBddLip (fun t y => g t y - h t y) t₀ y₀ := by
   simpa [sub_eq_add_neg] using hg.add hh.neg
 
+/-- Finite sums of locally bounded Lipschitz functions are locally bounded Lipschitz. -/
 theorem sum {ι : Type*} (s : Finset ι) {f : ι → ℝ → State n → ℝ}
     (hf : ∀ i ∈ s, LocallyBddLip (f i) t₀ y₀) :
     LocallyBddLip (fun t y => ∑ i ∈ s, f i t y) t₀ y₀ := by
@@ -532,6 +542,11 @@ section VField
 
 open Filter Topology
 
+/-- **The vector field is locally Lipschitz in the state** (the hypothesis of Picard's theorem for
+the original system): for every `(t₀, y₀) ∈ I × Ω` there are `ε > 0` and `L` such that
+`vfield α t` is `L`-Lipschitz on the ball of radius `ε` around `y₀` for all `|t - t₀| < ε`. It
+follows from the regularity of `q`, `q0`, `z` by the calculus of `LocallyBddLip` functions, since
+the components of `vfield` are sums of products of regular functions and coordinates. -/
 theorem vfield_locallyLipschitz (α : Fin n → ℝ) {t₀ : ℝ} (ht₀ : t₀ ∈ S.I) {y₀ : State n}
     (hy₀ : y₀ ∈ S.Ω) :
     ∃ ε > 0, ∃ L : NNReal, ∀ t, |t - t₀| < ε →
@@ -608,7 +623,7 @@ intervals through `t₀` agree on the common part (Picard–Lindelöf uniqueness
 continuous in `(t, x)` and locally Lipschitz in `x`, locally uniformly in `t`).
 
 Source: Coskun (2019), Section 2.1 (existence and uniqueness of the solutions of the governing
-equations) and Theorem 4 (2). -/
+equations) and Theorem 4 (2) (numbering of arXiv:1811.11885v5). -/
 theorem isSolution_unique {α : Fin n → ℝ} {t₀ : ℝ} {x₀ : State n} {J J' : Set ℝ}
     (hJ : IsOpen J) (hJ' : IsOpen J') (hJc : J.OrdConnected) (hJc' : J'.OrdConnected)
     {x x' : ℝ → State n} (hx : IsSolution S α t₀ x₀ J x) (hx' : IsSolution S α t₀ x₀ J' x') :
@@ -637,8 +652,8 @@ theorem isSolution_unique {α : Fin n → ℝ} {t₀ : ℝ} {x₀ : State n} {J 
   exact (hsub ht).eq_of_nhds.symm
 
 /-- **The solution of the original system is the total storage of the decomposed solution**
-(Theorem 4, item 2 of the preprint): `x(t) = X̲(t) 1 + X(t) 1`, derived here from the uniqueness
-for the original system and `total_isSolution`. -/
+(Theorem 4, item 2 of arXiv:1811.11885v5): `x(t) = X̲(t) 1 + X(t) 1`, derived here from the
+uniqueness for the original system and `total_isSolution`. -/
 theorem solution_eq_total {t₀ : ℝ} {x₀ : State n} {J : Set ℝ} (hJ : IsOpen J)
     (hJc : J.OrdConnected) {x : ℝ → State n} {Y W : Fin n → ℝ → State n}
     (hx : IsSolution S 1 t₀ x₀ J x) (hYW : IsDecomposedSolution S 1 1 t₀ x₀ J Y W) :
@@ -656,10 +671,10 @@ theorem IsDecomposedSolution.mono {α β : Fin n → ℝ} {t₀ : ℝ} {x₀ : S
     (ht₀ : t₀ ∈ K) : IsDecomposedSolution S α β t₀ x₀ K Y W :=
   ⟨hK.trans h.1, ht₀, h.2.2.1, h.2.2.2.1, fun t ht => h.2.2.2.2 t (hK ht)⟩
 
-/-- **Uniqueness for the decomposed system** (Theorem 3 of the preprint, uniqueness part; Theorem 4
-(1)): two solutions of the decomposed system with the same data on open intervals through `t₀`
-agree on the common part. It follows from the uniqueness for the original system, which fixes the
-total storage, and the Grönwall uniqueness for the linear system satisfied by each subsystem. -/
+/-- **Uniqueness for the decomposed system** (Theorem 3 of arXiv:1811.11885v5, uniqueness part;
+Theorem 4 (1)): two solutions of the decomposed system with the same data on open intervals through
+`t₀` agree on the common part. It follows from the uniqueness for the original system, which fixes
+the total storage, and the Grönwall uniqueness for the linear system satisfied by each subsystem. -/
 theorem decomposedSolution_unique {α β : Fin n → ℝ} {t₀ : ℝ} {x₀ : State n} {J J' : Set ℝ}
     (hJ : IsOpen J) (hJ' : IsOpen J') (hJc : J.OrdConnected) (hJc' : J'.OrdConnected)
     {Y W Y' W' : Fin n → ℝ → State n} (h : IsDecomposedSolution S α β t₀ x₀ J Y W)
