@@ -12,3 +12,7 @@ Logical characterizations of complexity classes on finite structures: Fagin's th
 - [Strict expressive gain from one witnessed symmetric choice](one-witnessed-choice-expressive-gain.md)
 - [First-order projections](first-order-projections/README.md)
 - [Is there a logic capturing PTIME?](is-there-a-logic-capturing-ptime.md)
+- [Logics and capturing polynomial time](logics-and-capturing-polynomial-time.md)
+- [Weaker conditions for capturing polynomial time](weaker-conditions-for-capturing-polynomial-time.md)
+- [Fixed-point logic with counting does not capture polynomial time](fixed-point-logic-with-counting-and-the-cfi-query.md)
+- [Order-invariant fixed-point logic](order-invariant-fixed-point-logic.md)

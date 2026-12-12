@@ -2,7 +2,7 @@
 
 Does there exist a logic that captures precisely the polynomial-time decidable properties of unordered finite relational structures? This question, posed by Gurevich following Chandra and Harel's question on recursively enumerating polynomial-time database queries, is the central open problem of descriptive complexity theory.
 
-Following Grohe, fix a notion of logic $\mathcal{L}$ consisting of: (L1) a decidable set $\mathcal{L}[\tau]$ of sentences for each finite relational vocabulary $\tau$; and (L2) a satisfaction relation $\models_{\mathcal{L}}$ between finite $\tau$-structures and $\mathcal{L}[\tau]$-sentences such that each sentence $\varphi \in \mathcal{L}[\tau]$ defines an isomorphism-closed class $Q_\varphi$ of finite $\tau$-structures (a Boolean query). The logic $\mathcal{L}$ *captures PTIME* if for every finite relational vocabulary $\tau$:
+Following Grohe, fix a notion of [logic $\mathcal{L}$](logics-and-capturing-polynomial-time.md) consisting of: (L1) a decidable set $\mathcal{L}[\tau]$ of sentences for each finite relational vocabulary $\tau$; and (L2) a satisfaction relation $\models_{\mathcal{L}}$ between finite $\tau$-structures and $\mathcal{L}[\tau]$-sentences such that each sentence $\varphi \in \mathcal{L}[\tau]$ defines an isomorphism-closed class $Q_\varphi$ of finite $\tau$-structures (a Boolean query). The logic $\mathcal{L}$ *captures PTIME* if for every finite relational vocabulary $\tau$:
 
 1. (C1) every Boolean query on finite $\tau$-structures decidable in polynomial time is defined by some sentence $\varphi \in \mathcal{L}[\tau]$; and
 2. (C2) there is a computable function associating with every $\varphi \in \mathcal{L}[\tau]$ a polynomial $p$ and an algorithm $M$ that decides $Q_\varphi$ in time $p(n)$ on structures of size $n$.
@@ -11,6 +11,8 @@ Weakening (C2) to require only that each definable query be decidable in polynom
 
 ## Depends on
 
+- [Logics and capturing polynomial time](logics-and-capturing-polynomial-time.md)
+- [Weaker conditions for capturing polynomial time](weaker-conditions-for-capturing-polynomial-time.md)
 - [Logics on finite structures as query languages](finite-model-theory/logics-on-finite-structures-as-query-languages.md)
 - [The complexity class P](../complexity-classes/the-classes-p-np-and-conp/p.md)
 
@@ -20,7 +22,12 @@ None.
 
 ## Expansion
 
-This node records an open question, not a proved theorem. A good expansion adds separate settled pages for: the formalization of abstract logics satisfying (L1), (L2), (C1), and (C2); the equivalence between Gurevich's question and Chandra and Harel's effective enumeration of polynomial-time queries; the Cai–Fürer–Immerman separation of fixed-point logic with counting from PTIME; positive capturing theorems on restricted graph classes (such as ordered structures via Immerman–Vardi and minor-closed classes via Grohe); and Choiceless Polynomial Time with counting (CPT) as a candidate logic, together with its symmetry-based limitations. This page stays a question until a settling source resolves it.
+This node records an open question, not a proved theorem, and stays a question until a settling source resolves it. The formalization of abstract logics with (L1), (L2), (C1) and (C2) and the weaker conditions (C2'), (C2'') (and Chandra and Harel's formulation) are the pages linked above. The remaining pages from the original plan are:
+
+- the Cai–Fürer–Immerman separation of fixed-point logic with counting from PTIME ([marked page](fixed-point-logic-with-counting-and-the-cfi-query.md), which needs a page for the logic and one for the CFI graphs);
+- the order-invariant fixed-point logic example ([marked page](order-invariant-fixed-point-logic.md));
+- positive capturing theorems on restricted graph classes (Immerman–Vardi on ordered structures is on its own page; those for trees, planar graphs, bounded tree width and graphs excluding $K_5$ as a minor need $\mathrm{FP}+\mathrm{C}$ first);
+- Choiceless Polynomial Time with counting as a candidate logic, whose capturing PTIME is open in the cited sources, with its symmetry-based limitations.
 
 ## What would settle it
 
