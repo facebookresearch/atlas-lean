@@ -62,6 +62,16 @@ open OSSS.Monotonic OSSS.Coding OSSS.GrandCoupling StatMech.Probability
 
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
+lemma codePrefix_step_congr (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n → E)
+    (u u' : Fin n → ℝ) (m : ℕ) (hmn : m < n)
+    (hpre : codePrefix μ σ u m = codePrefix μ σ u' m)
+    (hum : u ⟨m, hmn⟩ = u' ⟨m, hmn⟩) :
+    codePrefix μ σ u (m+1) = codePrefix μ σ u' (m+1) := by
+  conv_lhs => unfold codePrefix
+  conv_rhs => unfold codePrefix
+  simp only [hmn, dite_eq_left]
+  rw [hpre, hum]
+
 lemma codePrefix_congr_of_agree (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n → E)
     (u u' : Fin n → ℝ) (m : ℕ) (hm : m ≤ n)
     (h : ∀ i : Fin n, (i : ℕ) < m → u i = u' i) :
@@ -72,20 +82,7 @@ lemma codePrefix_congr_of_agree (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin
     have hmn : m < n := by omega
     have iheq : codePrefix μ σ u m = codePrefix μ σ u' m :=
       ih (by omega) (fun i hi => h i (by omega))
-    conv_lhs => unfold codePrefix
-    conv_rhs => unfold codePrefix
-    simp only [hmn, dite_eq_left]
-    rw [iheq, h ⟨m, hmn⟩ (Nat.lt_succ_self m)]
-
-lemma codePrefix_step_congr (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n → E)
-    (u u' : Fin n → ℝ) (m : ℕ) (hmn : m < n)
-    (hpre : codePrefix μ σ u m = codePrefix μ σ u' m)
-    (hum : u ⟨m, hmn⟩ = u' ⟨m, hmn⟩) :
-    codePrefix μ σ u (m+1) = codePrefix μ σ u' (m+1) := by
-  conv_lhs => unfold codePrefix
-  conv_rhs => unfold codePrefix
-  simp only [hmn, dite_eq_left]
-  rw [hpre, hum]
+    exact codePrefix_step_congr μ σ u u' m hmn iheq (h ⟨m, hmn⟩ (Nat.lt_succ_self m))
 
 lemma codePrefix_forward (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n → E)
     (u u' : Fin n → ℝ) (start : ℕ)
@@ -209,22 +206,19 @@ lemma selMap_eq_Wt (n s : ℕ) (U V : Fin n → ℝ) : selMap n s (U, V) = Wt U 
   unfold sw
   by_cases h : (i:ℕ) < s <;> simp [h]
 
+/-- For `n : ℕ`, a finite type `ι`, and an equivalence `e : Fin n ⊕ Fin n ≃ ι`, relabelling
+  `combine n` along `e` sends the product of two `n`-dimensional uniform cube measures to the
+  product of `unitMeasure` over `ι`. -/
+private lemma piCongrLeft_combine_measurePreserving (n : ℕ) {ι : Type*} [Fintype ι]
+    (e : Fin n ⊕ Fin n ≃ ι) :
+    MeasurePreserving (MeasurableEquiv.piCongrLeft (fun _ : ι => ℝ) e ∘ combine n)
+      ((Vcube n).prod (Vcube n)) (Measure.pi (fun _ : ι => unitMeasure)) :=
+  (measurePreserving_piCongrLeft (fun _ : ι => unitMeasure) e).comp
+    (measurePreserving_sumPiEquivProdPi_symm (X := fun _ : Fin n ⊕ Fin n => ℝ)
+      (fun _ : Fin n ⊕ Fin n => unitMeasure))
+
 lemma selMap_measurePreserving (n s : ℕ) :
     MeasurePreserving (selMap n s) ((Vcube n).prod (Vcube n)) (Vcube n) := by
-  change MeasurePreserving (selMap n s)
-    ((Measure.pi (fun _ : Fin n => unitMeasure)).prod (Measure.pi (fun _ : Fin n => unitMeasure)))
-    (Measure.pi (fun _ : Fin n => unitMeasure))
-  have hcombine : MeasurePreserving (combine n)
-      ((Measure.pi (fun _ : Fin n => unitMeasure)).prod (Measure.pi (fun _ : Fin n => unitMeasure)))
-      (Measure.pi (fun _ : Fin n ⊕ Fin n => unitMeasure)) :=
-    (measurePreserving_sumPiEquivProdPi (X := fun _ : Fin n ⊕ Fin n => ℝ)
-      (fun _ : Fin n ⊕ Fin n => unitMeasure)).symm _
-  have hperm : MeasurePreserving
-      (MeasurableEquiv.piCongrLeft (fun _ : Fin n ⊕ Fin n => ℝ) (swEquiv n s))
-      (Measure.pi (fun _ : Fin n ⊕ Fin n => unitMeasure))
-      (Measure.pi (fun _ : Fin n ⊕ Fin n => unitMeasure)) := by
-    have h := measurePreserving_piCongrLeft (fun _ : Fin n ⊕ Fin n => unitMeasure) (swEquiv n s)
-    convert h using 2
   have hproj : MeasurePreserving (projInl n)
       (Measure.pi (fun _ : Fin n ⊕ Fin n => unitMeasure))
       (Measure.pi (fun _ : Fin n => unitMeasure)) := by
@@ -237,9 +231,7 @@ lemma selMap_measurePreserving (n s : ℕ) :
     have := hfst.comp hsum
     convert this using 1
     rfl
-  have := (hproj.comp hperm).comp hcombine
-  convert this using 1
-  rfl
+  exact hproj.comp (piCongrLeft_combine_measurePreserving n (swEquiv n s))
 
 lemma integral_g_codeMap_Wt (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
     (hμ1 : ∑ ω, μ ω = 1) {n : ℕ} (σ : Fin n ≃ E) (g : ConfigSpace E → ℝ) (s : ℕ) :
@@ -298,24 +290,8 @@ noncomputable def comb2 (n : ℕ) : ((Fin n → ℝ) × (Fin n → ℝ)) ≃ᵐ 
     (MeasurableEquiv.piCongrLeft (fun _ : Fin (n+n) => ℝ) finSumFinEquiv)
 
 lemma comb2_measurePreserving (n : ℕ) :
-    MeasurePreserving (comb2 n) ((Vcube n).prod (Vcube n)) (Vcube (n+n)) := by
-  change MeasurePreserving (comb2 n)
-    ((Measure.pi (fun _ : Fin n => unitMeasure)).prod (Measure.pi (fun _ : Fin n => unitMeasure)))
-    (Measure.pi (fun _ : Fin (n+n) => unitMeasure))
-  unfold comb2
-  have h1 : MeasurePreserving (MeasurableEquiv.sumPiEquivProdPi (fun _ : Fin n ⊕ Fin n => ℝ)).symm
-      ((Measure.pi (fun _ : Fin n => unitMeasure)).prod (Measure.pi (fun _ : Fin n => unitMeasure)))
-      (Measure.pi (fun _ : Fin n ⊕ Fin n => unitMeasure)) :=
-    (measurePreserving_sumPiEquivProdPi (X := fun _ : Fin n ⊕ Fin n => ℝ)
-      (fun _ : Fin n ⊕ Fin n => unitMeasure)).symm _
-  have h2 : MeasurePreserving
-      (MeasurableEquiv.piCongrLeft (fun _ : Fin (n+n) => ℝ) (finSumFinEquiv (m := n) (n := n)))
-      (Measure.pi (fun _ : Fin n ⊕ Fin n => unitMeasure))
-      (Measure.pi (fun _ : Fin (n+n) => unitMeasure)) := by
-    have h := measurePreserving_piCongrLeft (fun _ : Fin (n+n) => unitMeasure)
-      (finSumFinEquiv (m := n) (n := n))
-    convert h using 2
-  exact h2.comp h1
+    MeasurePreserving (comb2 n) ((Vcube n).prod (Vcube n)) (Vcube (n+n)) :=
+  piCongrLeft_combine_measurePreserving n finSumFinEquiv
 
 lemma comb2_symm_fst (n : ℕ) (w : Fin (n + n) → ℝ) (i : Fin n) :
     ((comb2 n).symm w).1 i = w (finSumFinEquiv (Sum.inl i)) := by

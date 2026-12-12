@@ -17,7 +17,7 @@ finitely generated sparse group that has undecidable word problem?
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted
+public import MathlibExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Defs
 public import MathlibExt.GroupTheory.WordProblemSolvableShared
 
 @[expose] public section

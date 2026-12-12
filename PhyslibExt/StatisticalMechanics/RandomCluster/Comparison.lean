@@ -80,32 +80,12 @@ lemma numClusters_eq_finrank (ω : ConfigSpace (Sym2 V)) :
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 lemma openSub_sup_adj (a b : ConfigSpace (Sym2 V)) (i j : V) :
     (openSub G (a ⊔ b)).Adj i j ↔ (openSub G a).Adj i j ∨ (openSub G b).Adj i j := by
-  simp only [openSub_adj]
-  constructor
-  · rintro ⟨hadj, hopen⟩
-    have h2 : (a ⊔ b) s(i, j) = (a s(i, j) || b s(i, j)) := rfl
-    rw [h2, Bool.or_eq_true_iff] at hopen
-    rcases hopen with h | h
-    · exact Or.inl ⟨hadj, h⟩
-    · exact Or.inr ⟨hadj, h⟩
-  · rintro (⟨hadj, h⟩ | ⟨hadj, h⟩)
-    · exact ⟨hadj, by
-        change (a s(i, j) || b s(i, j)) = true; rw [Bool.or_eq_true_iff]; exact Or.inl h⟩
-    · exact ⟨hadj, by
-        change (a s(i, j) || b s(i, j)) = true; rw [Bool.or_eq_true_iff]; exact Or.inr h⟩
+  rw [openSub_sup G a b, SimpleGraph.sup_adj]
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 lemma openSub_inf_adj (a b : ConfigSpace (Sym2 V)) (i j : V) :
     (openSub G (a ⊓ b)).Adj i j ↔ (openSub G a).Adj i j ∧ (openSub G b).Adj i j := by
-  simp only [openSub_adj]
-  constructor
-  · rintro ⟨hadj, hopen⟩
-    have h2 : (a ⊓ b) s(i, j) = (a s(i, j) && b s(i, j)) := rfl
-    rw [h2, Bool.and_eq_true_iff] at hopen
-    exact ⟨⟨hadj, hopen.1⟩, ⟨hadj, hopen.2⟩⟩
-  · rintro ⟨⟨hadj, ha⟩, ⟨_, hb⟩⟩
-    exact ⟨hadj, by
-      change (a s(i, j) && b s(i, j)) = true; rw [Bool.and_eq_true_iff]; exact ⟨ha, hb⟩⟩
+  rw [openSub_inf G a b, SimpleGraph.inf_adj]
 
 lemma kerLap_sup (a b : ConfigSpace (Sym2 V)) :
     kerLap G (a ⊔ b) = kerLap G a ⊓ kerLap G b := by
