@@ -17,12 +17,13 @@ public import Mathlib.InformationTheory.Hamming
 
 namespace HammingCube
 
-/-- For a finite coordinate type `ι`, map a Boolean word to the real Euclidean vector
-whose coordinates are zero for `false` and one for `true`.
+/-- For any coordinate type `ι`, map a Boolean word to the real zero-one vector
+whose coordinates are zero for `false` and one for `true`. Finiteness is needed for the
+Euclidean norm formula, not for the vector itself.
 Sources:
 O'Connell et al., *Haplotype estimation for biobank-scale data sets*, Online Methods,
 “Divisive K-Means clustering to partition the data”, https://doi.org/10.1038/ng.3583. -/
-noncomputable def vertex {ι : Type*} [Fintype ι] (x : ι → Bool) : EuclideanSpace ℝ ι :=
+noncomputable def vertex {ι : Type*} (x : ι → Bool) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i => if x i then 1 else 0
 
 /-- For any two Boolean words on the same finite coordinate type, the squared Euclidean
