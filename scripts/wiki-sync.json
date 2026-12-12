@@ -126265,6 +126265,7 @@
 "MathlibExt.Geometry.InfiniteTransversalsSpannedHyperplanesWanted.ITSP.OWR1183Question": "0beed34eb72329b8",
 "MathlibExt.Geometry.InfiniteTransversalsSpannedHyperplanesWanted.ITSP.SpannedHyperplaneSet": "99f837607eb65b6f",
 "MathlibExt.Geometry.InfiniteTransversalsSpannedHyperplanesWanted.OWR1183Question_holds": "edde1e4d0a8b30ab",
+"MathlibExt.Geometry.InscribedCubeWanted.exists_cube_inscribed": "3888c3c605ebc89d",
 "MathlibExt.Geometry.InscribedRectanglesWanted.InscribedRectangles.IsInscribedRectangle": "db781fcd086ea312",
 "MathlibExt.Geometry.InscribedRectanglesWanted.InscribedRectangles.X": "452d0503aa68fb9c",
 "MathlibExt.Geometry.InscribedRectanglesWanted.InscribedRectangles.aspectRatio": "31fecb7f6bc93425",
