@@ -21,9 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.RegisterSufficiencyWanted
+public import CSLibExt.Complexity.NPComplete.FeasibleRegisterAssignmentDefs
 
 @[expose] public section
 
@@ -57,42 +55,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the vertex count `n`, the arc list `A`, the bound `K`, and the register
-assignment as the list `[f 0, ..., f (n - 1)]` of register indices. -/
-abbrev FeasibleRegisterAssignmentInstance := ℕ × List (ℕ × ℕ) × ℕ × List ℕ
-
-/-- The underlying REGISTER SUFFICIENCY instance `(n, A, K)`. -/
-def toRegisterSufficiency (i : FeasibleRegisterAssignmentInstance) :
-    RegisterSufficiencyInstance :=
-  (i.1, i.2.1, i.2.2.1)
-
-/-- Well-formedness of an instance: `(n, A, K)` is a well-formed REGISTER SUFFICIENCY instance
-(a directed acyclic graph and `K ≥ 1`), and the assignment gives each of the `n` vertices a
-register index below `K`. -/
-def WellFormed (i : FeasibleRegisterAssignmentInstance) : Prop :=
-  RegisterSufficiency.WellFormed (toRegisterSufficiency i) ∧ i.2.2.2.length = i.1 ∧
-    ∀ r ∈ i.2.2.2, r < i.2.2.1
-
-/-- A computation for `G` (all the properties of REGISTER SUFFICIENCY, for the bound `K`) in
-which no `Sᵢ`, `1 ≤ i ≤ n`, holds two vertices assigned the same register. -/
-def FeasibleRegisterAssignmentFeasible (i : FeasibleRegisterAssignmentInstance) : Prop :=
-  ∃ v : Equiv.Perm (Fin i.1), ∃ S : Fin (i.1 + 1) → Finset (Fin i.1),
-    (∀ k, (S k).card ≤ i.2.2.1) ∧ S 0 = ∅ ∧
-      (∀ u, (∀ w, ¬ (Graph (toRegisterSufficiency i)).Adj w u) → u ∈ S (Fin.last i.1)) ∧
-      (∀ k : Fin i.1, v k ∈ S k.succ ∧ S k.succ \ {v k} ⊆ S k.castSucc ∧
-        ∀ u, (Graph (toRegisterSufficiency i)).Adj (v k) u → u ∈ S k.castSucc) ∧
-      ∀ k : Fin (i.1 + 1), 0 < (k : ℕ) → ∀ u ∈ S k, ∀ w ∈ S k,
-        i.2.2.2.getD u 0 = i.2.2.2.getD w 0 → u = w
-
-open Classical in
-/-- FEASIBLE REGISTER ASSIGNMENT as a decision problem over bitstrings. -/
-noncomputable def feasibleRegisterAssignmentDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := FeasibleRegisterAssignmentInstance) x with
-  | some i => decide (WellFormed i ∧ FeasibleRegisterAssignmentFeasible i)
-  | none => false
 
 /-- **FEASIBLE REGISTER ASSIGNMENT belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

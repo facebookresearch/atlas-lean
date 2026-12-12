@@ -87,6 +87,26 @@ private theorem geom_mul_one_add {k : ℕ} (hk : k ≠ 0) :
   rw [← one_sub_eq_one_add (X ^ k)]
   exact hgeom
 
+/-- Let `M` be a commutative monoid equipped with a topology, `g : ℕ → M`, and `a : M`.
+Suppose `r < m` and `P` is a decidable predicate on `ℕ` such that `P i ↔ i % m = r` for every
+`i`. The product with factors `if P i then g i else 1` converges unconditionally to `a` if and
+only if the product with factors `g (m * n + r)` does. -/
+private theorem hasProd_ite_iff_hasProd_progression {M : Type*} [CommMonoid M]
+    [TopologicalSpace M] {g : ℕ → M} {a : M} {m r : ℕ} (hr : r < m) (P : ℕ → Prop)
+    [DecidablePred P] (hP : ∀ i, P i ↔ i % m = r) :
+    HasProd (fun i => if P i then g i else 1) a ↔ HasProd (fun n => g (m * n + r)) a := by
+  have hinj : Function.Injective (fun n : ℕ => m * n + r) := fun b c h =>
+    Nat.eq_of_mul_eq_mul_left (by omega) (Nat.add_right_cancel h)
+  have hside : ∀ i ∉ Set.range (fun n : ℕ => m * n + r), (if P i then g i else 1) = 1 := by
+    intro i hi
+    rw [ite_eq_right]
+    intro hPi
+    exact absurd ⟨i / m, by rw [← (hP i).mp hPi]; exact Nat.div_add_mod i m⟩ hi
+  have hon : ∀ n, P (m * n + r) := fun n =>
+    (hP _).mpr (by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hr])
+  rw [← hinj.hasProd_iff hside]
+  simp [Function.comp_def, hon]
+
 /-- Multiplying the restricted-partition series by the fourth power of Euler's product
 cancels the factors at multiples of four, leaving the odd-part generating series. -/
 private theorem pserZMod_mul_euler_fourth :
@@ -106,27 +126,9 @@ private theorem pserZMod_mul_euler_fourth :
     rw [show 4 = 2 ^ 2 by rfl, add_pow_char_pow, one_pow, ← pow_mul, Nat.mul_comm]
   have hsqprod : HasProd
       (fun i => if 4 ∣ (i + 1) then (1 : (ZMod 2)⟦X⟧) + X ^ (i + 1) else 1)
-      (pentagonalSeries (ZMod 2) ^ 4) := by
-    have hinj : Function.Injective (fun n : ℕ => 4 * n + 3) := fun a b h => by
-      dsimp only at h; omega
-    have hside : ∀ x : ℕ, x ∉ Set.range (fun n : ℕ => 4 * n + 3) →
-        (if 4 ∣ (x + 1) then (1 : (ZMod 2)⟦X⟧) + X ^ (x + 1) else 1) = 1 := by
-      intro x hx
-      rw [ite_eq_right]
-      intro hdvd
-      obtain ⟨t, ht⟩ := hdvd
-      apply hx
-      refine ⟨t - 1, ?_⟩
-      dsimp only
-      omega
-    have hcomp0 : HasProd (fun n : ℕ =>
-        (if 4 ∣ ((4 * n + 3) + 1) then (1 : (ZMod 2)⟦X⟧) + X ^ ((4 * n + 3) + 1)
-          else 1)) (pentagonalSeries (ZMod 2) ^ 4) := by
-      refine hfourth.congr_fun fun n => ?_
-      have h4 : 4 ∣ ((4 * n + 3) + 1) := ⟨n + 1, by ring⟩
-      rw [ite_eq_left h4]
-      congr 1
-    exact (hinj.hasProd_iff hside).mp hcomp0
+      (pentagonalSeries (ZMod 2) ^ 4) :=
+    (hasProd_ite_iff_hasProd_progression (g := fun i => (1 : (ZMod 2)⟦X⟧) + X ^ (i + 1))
+      (by norm_num : 3 < 4) (fun i => 4 ∣ (i + 1)) fun i => by omega).mpr hfourth
   have hcomb : HasProd (fun i =>
       (if (i + 1) % 4 ≠ 2 then ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((i + 1) * j) else 1) *
         (if 4 ∣ (i + 1) then (1 : (ZMod 2)⟦X⟧) + X ^ (i + 1) else 1))
@@ -139,24 +141,11 @@ private theorem pserZMod_mul_euler_fourth :
   have hodd' : HasProd (fun k => ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((2 * k + 1) * j))
       (pentagonalSeries (ZMod 2)) := by
     have hodd2 : HasProd (fun k => ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((2 * k + 1) * j))
-        (PowerSeries.mk fun n => ((Nat.Partition.odds n).card : ZMod 2)) := by
-      have hinj : Function.Injective (fun n : ℕ => 2 * n) := fun a b h => by
-        dsimp only at h; omega
-      have hside : ∀ x : ℕ, x ∉ Set.range (fun n : ℕ => 2 * n) →
-          (if ¬ Even (x + 1) then ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((x + 1) * j)
-            else 1) = 1 := by
-        intro x hx
-        rw [ite_eq_right]
-        intro hev
-        apply hx
-        exact ⟨x / 2, by
-          change 2 * (x / 2) = x
-          have h2 : (x + 1) % 2 = 1 := Nat.odd_iff.mp (Nat.not_even_iff_odd.mp hev)
-          omega⟩
-      have hcomp := (hinj.hasProd_iff hside).mpr hodd
-      refine hcomp.congr_fun fun n => ?_
-      simp only [Function.comp_def]
-      rw [ite_eq_left (Nat.not_even_iff_odd.mpr ⟨n, rfl⟩ : ¬ Even (2 * n + 1))]
+        (PowerSeries.mk fun n => ((Nat.Partition.odds n).card : ZMod 2)) :=
+      (hasProd_ite_iff_hasProd_progression
+        (g := fun i => ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((i + 1) * j))
+        (by norm_num : 0 < 2) (fun i => ¬ Even (i + 1))
+        fun i => by rw [Nat.even_iff]; omega).mp hodd
     have hdist : (PowerSeries.mk fun n => ((Nat.Partition.odds n).card : ZMod 2)) =
         pentagonalSeries (ZMod 2) := by
       have hcard : (PowerSeries.mk fun n => ((Nat.Partition.odds n).card : ZMod 2)) =

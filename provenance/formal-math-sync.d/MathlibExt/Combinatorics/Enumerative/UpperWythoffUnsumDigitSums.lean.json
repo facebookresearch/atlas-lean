@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/UpperWythoffUnsumDigitSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b5036c0b99e3e74d6673cab929fde396ba4673fb74e6f2f81776757eab03fa54", "rationale": "Move and prove the wanted Fibonacci membership theorem using the existing exact digit-sum formula."}
-  ]
-}

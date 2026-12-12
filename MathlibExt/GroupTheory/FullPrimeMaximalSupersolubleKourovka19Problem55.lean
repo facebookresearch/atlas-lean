@@ -23,7 +23,8 @@ import Mathlib.RepresentationTheory.Maschke
 # Unbounded Fitting height under Monakhov's condition
 
 We prove the Fitting-height part of Alexander Moretó's Theorem B for Kourovka Notebook
-Problem 19.55(b), UnsolvedMath record UM-00701603 (`KOU-19.55`). The examples are built
+Problem 19.55(b), UnsolvedMath record UM-00701603 (`KOU-19.55`), dataset ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0. The examples are built
 by successive semidirect products with faithful irreducible elementary abelian kernels
 at fresh primes. Every proper subgroup of each example misses a prime divisor of the
 group order. Maschke's theorem supplies the modules from the regular representation.
@@ -256,6 +257,12 @@ private lemma fittingHeight_of_extension [Finite G] [Fact (Nat.Prime p)]
 private def FullPrimeForcesTop (G : Type) [Group G] : Prop :=
   ∀ T : Subgroup G, (Nat.card T).primeFactors = (Nat.card G).primeFactors → T = ⊤
 
+/-- If `x` has prime order `r`, then its image under a group homomorphism `f` is either `1`
+or again of order `r`. -/
+private lemma map_eq_one_or_orderOf_eq {A B : Type*} [Group A] [Group B] (f : A →* B) {x : A}
+    {r : ℕ} (hr : r.Prime) (hx : orderOf x = r) : f x = 1 ∨ orderOf (f x) = r :=
+  ((Nat.dvd_prime hr).mp (hx ▸ orderOf_map_dvd f x)).imp_left orderOf_eq_one_iff.mp
+
 -- Elements of prime order detect which primes must occur in the projection and in its kernel.
 private lemma extension_fullPrimeForcesTop [Finite G] [Finite V] [Fact (Nat.Prime p)]
     [IsSimpleModule (ZMod p)[G] V] (hp : ¬ p ∣ Nat.card G)
@@ -274,16 +281,11 @@ private lemma extension_fullPrimeForcesTop [Finite G] [Finite V] [Fact (Nat.Prim
   have hint : T ⊓ K ≠ ⊥ := by
     intro hbot
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hpT
-    have hxproj : orderOf (π x.val) = 1 := by
-      have hd : orderOf (π x.val) ∣ p :=
-        by
-          change orderOf (((π).comp T.subtype) x) ∣ p
-          simpa only [hx] using orderOf_map_dvd ((π).comp T.subtype) x
-      rcases (Nat.dvd_prime hpprime).mp hd with h | h
-      · exact h
-      · exact (hp (by simpa only [h] using orderOf_dvd_natCard (π x.val))).elim
+    have hxK : x.val ∈ K :=
+      (map_eq_one_or_orderOf_eq ((π).comp T.subtype) hpprime hx).resolve_right fun h ↦
+        hp (by simpa only [h] using orderOf_dvd_natCard ((π).comp T.subtype x))
     have hx1 : x.val = 1 := Subgroup.mem_bot.mp (hbot ▸
-      (show x.val ∈ T ⊓ K from ⟨x.property, orderOf_eq_one_iff.mp hxproj⟩))
+      (show x.val ∈ T ⊓ K from ⟨x.property, hxK⟩))
     have : x = 1 := Subtype.ext hx1
     exact hpprime.ne_one (by simpa [this] using hx.symm)
   have hmap : T.map π = ⊤ := by
@@ -301,16 +303,12 @@ private lemma extension_fullPrimeForcesTop [Finite G] [Finite V] [Fact (Nat.Prim
       obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' q hqT
       let f := (π).subgroupMap T
       have horder : orderOf (f x) = q := by
-        have hd : orderOf (f x) ∣ q := by simpa only [hx] using orderOf_map_dvd f x
-        rcases (Nat.dvd_prime hqprime).mp hd with h | h
-        · exfalso
-          have hker : x.val ∈ K :=
-            congrArg Subtype.val (orderOf_eq_one_iff.mp h)
-          have hdvd : q ∣ p := by
-            rw [← hx, orderOf_dvd_iff_pow_eq_one]
-            exact Subtype.ext (ker_pow_eq_one hker)
-          exact hqne ((Nat.dvd_prime hpprime).mp hdvd |>.resolve_left hqprime.ne_one)
-        · exact h
+        refine (map_eq_one_or_orderOf_eq f hqprime hx).resolve_left fun h ↦ ?_
+        have hker : x.val ∈ K := congrArg Subtype.val h
+        have hdvd : q ∣ p := by
+          rw [← hx, orderOf_dvd_iff_pow_eq_one]
+          exact Subtype.ext (ker_pow_eq_one hker)
+        exact hqne ((Nat.dvd_prime hpprime).mp hdvd |>.resolve_left hqprime.ne_one)
       apply hqprime.mem_primeFactors _ Nat.card_pos.ne'
       simpa only [horder] using orderOf_dvd_natCard (f x)
   have hKT : K ≤ T := ker_le_of_stable (fun g ↦ by
@@ -378,10 +376,10 @@ end
 @[expose] public section
 
 /--
-**Moretó: soluble groups in Kourovka 19.55 have unbounded Fitting height.** For every natural
-number $h$ there is a finite soluble group $G$ whose Fitting height is greater than $h$ and in
-which every maximal subgroup $M$ with $\pi(M) = \pi(G)$ is supersoluble, where $\pi(X)$ is the set
-of primes dividing the order of $X$.
+**Kourovka Problem 19.55(b) on unbounded Fitting height, as a statement.** For every natural number
+$h$ there is a finite soluble group $G$ whose Fitting height is greater than $h$ and in which every
+maximal subgroup $M$ with $\pi(M) = \pi(G)$ is supersoluble, where $\pi(X)$ is the set of primes
+dividing the order of $X$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.55 (V. S.

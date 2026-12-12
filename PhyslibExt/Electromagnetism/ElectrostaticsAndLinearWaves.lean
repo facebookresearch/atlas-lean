@@ -194,31 +194,30 @@ lemma fieldEnergyDensity_nonneg {eps E : ℝ} (heps : 0 ≤ eps) :
   unfold fieldEnergyDensity
   positivity
 
+/-- Second difference of `A * cos θ` with phase step `δ` is `2 * (cos δ - 1) * (A * cos θ)`. -/
+private lemma cos_secondDifference (A θ δ : ℝ) :
+    A * Real.cos (θ + δ) - 2 * (A * Real.cos θ) + A * Real.cos (θ - δ) =
+      2 * (Real.cos δ - 1) * (A * Real.cos θ) := by
+  convert congrArg (fun s : ℝ => A * s - 2 * (A * Real.cos θ))
+    (Real.two_mul_cos_mul_cos θ δ).symm using 1 <;> ring
+
 /-- Second difference of the plane wave in space. -/
 lemma planeWave_secondDifference_space (E0 k omega x t h : ℝ) :
     planeWave E0 k omega (x + h) t - 2 * planeWave E0 k omega x t +
       planeWave E0 k omega (x - h) t =
       2 * (Real.cos (k * h) - 1) * planeWave E0 k omega x t := by
-  have hfwd : k * (x + h) - omega * t = (k * x - omega * t) + k * h := by ring
-  have hbwd : k * (x - h) - omega * t = (k * x - omega * t) - k * h := by ring
   unfold planeWave
-  rw [hfwd, hbwd, Real.cos_add (k * x - omega * t) (k * h),
-    Real.cos_sub (k * x - omega * t) (k * h)]
-  ring
+  rw [← cos_secondDifference E0 (k * x - omega * t) (k * h)]
+  ring_nf
 
 /-- Second difference of the plane wave in time. -/
 lemma planeWave_secondDifference_time (E0 k omega x t tau : ℝ) :
     planeWave E0 k omega x (t + tau) - 2 * planeWave E0 k omega x t +
       planeWave E0 k omega x (t - tau) =
       2 * (Real.cos (omega * tau) - 1) * planeWave E0 k omega x t := by
-  have hfwd :
-      k * x - omega * (t + tau) = (k * x - omega * t) - omega * tau := by ring
-  have hbwd :
-      k * x - omega * (t - tau) = (k * x - omega * t) + omega * tau := by ring
   unfold planeWave
-  rw [hfwd, hbwd, Real.cos_sub (k * x - omega * t) (omega * tau),
-    Real.cos_add (k * x - omega * t) (omega * tau)]
-  ring
+  rw [← cos_secondDifference E0 (k * x - omega * t) (omega * tau)]
+  ring_nf
 
 /-- Discrete wave equation: with `omega = c * k` and `c ≠ 0`, the time second difference with step
 `h / c` equals the space second difference with step `h`. -/

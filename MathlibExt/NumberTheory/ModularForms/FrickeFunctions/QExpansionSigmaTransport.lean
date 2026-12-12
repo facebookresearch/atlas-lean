@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -359,27 +359,44 @@ private lemma kPole_algebraMap {K : IntermediateField ℚ ℂ} [NeZero N] (c : �
     · rw [mul_zero]
       exact zero_mem _
 
+/-- For holomorphic `g₁`, `g₂` such that `g₁ * Δ ^ m` and `g₂ * Δ ^ m` are bounded at `i∞` and
+`N`-periodic (after composing with `ofComplex`), with `N ≠ 0`, the width-`N` q-expansion of
+`(g₁ + g₂) * Δ ^ m` is the sum of those of `g₁ * Δ ^ m` and `g₂ * Δ ^ m`. -/
+private lemma qExpansion_add_mul_discPow [NeZero N] {m : ℕ} {g₁ g₂ : ℍ → ℂ}
+    (hg₁ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g₁) (hg₂ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g₂)
+    (h₁per : Function.Periodic ((g₁ * ⇑CuspForm.discriminant ^ m) ∘ ofComplex) N)
+    (h₁bd : IsBoundedAtImInfty (g₁ * ⇑CuspForm.discriminant ^ m))
+    (h₂per : Function.Periodic ((g₂ * ⇑CuspForm.discriminant ^ m) ∘ ofComplex) N)
+    (h₂bd : IsBoundedAtImInfty (g₂ * ⇑CuspForm.discriminant ^ m)) :
+    qExpansion N ((g₁ + g₂) * ⇑CuspForm.discriminant ^ m) =
+      qExpansion N (g₁ * ⇑CuspForm.discriminant ^ m) +
+        qExpansion N (g₂ * ⇑CuspForm.discriminant ^ m) := by
+  rw [add_mul, qExpansion_add
+    (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hg₁ m) h₁per h₁bd)
+    (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hg₂ m) h₂per h₂bd)]
+
+/-- For holomorphic `g₁`, `g₂` and `N ≠ 0`, if `KPoleAt K N m g₁` and `KPoleAt K N m g₂` hold,
+then so does `KPoleAt K N m (g₁ + g₂)`. -/
+private lemma KPoleAt.addAt {K : IntermediateField ℚ ℂ} [NeZero N] {m : ℕ} {g₁ g₂ : ℍ → ℂ}
+    (hg₁ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g₁) (hg₂ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g₂)
+    (h₁ : KPoleAt K N m g₁) (h₂ : KPoleAt K N m g₂) : KPoleAt K N m (g₁ + g₂) := by
+  obtain ⟨h₁per, h₁bd, h₁mem⟩ := h₁
+  obtain ⟨h₂per, h₂bd, h₂mem⟩ := h₂
+  refine ⟨?_, ?_, ?_⟩
+  · rw [add_mul]
+    exact h₁per.add h₂per
+  · rw [add_mul]
+    exact h₁bd.add h₂bd
+  · intro n
+    rw [qExpansion_add_mul_discPow hg₁ hg₂ h₁per h₁bd h₂per h₂bd, map_add]
+    exact add_mem (h₁mem n) (h₂mem n)
+
 private lemma KPole.add {K : IntermediateField ℚ ℂ} [NeZero N] {f g : ℍ → ℂ}
     (hf : KPole K N f) (hg : KPole K N g) : KPole K N (f + g) := by
   obtain ⟨hf1, m1, hfd⟩ := hf
   obtain ⟨hg1, m2, hgd⟩ := hg
-  obtain ⟨hfper, hfbd, hfmem⟩ := hfd.pad hf1 (le_max_left m1 m2)
-  obtain ⟨hgper, hgbd, hgmem⟩ := hgd.pad hg1 (le_max_right m1 m2)
-  have hshape : ((f + g) * ⇑CuspForm.discriminant ^ max m1 m2 : ℍ → ℂ) =
-      f * ⇑CuspForm.discriminant ^ max m1 m2 + g * ⇑CuspForm.discriminant ^ max m1 m2 := by
-    funext τ
-    simp [add_mul]
-  refine ⟨hf1.add hg1, max m1 m2, ?_, ?_, ?_⟩
-  · rw [hshape]
-    exact hfper.add hgper
-  · rw [hshape]
-    exact hfbd.add hgbd
-  · intro n
-    rw [hshape, qExpansion_add
-      (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hf1 _) hfper hfbd)
-      (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hg1 _) hgper hgbd),
-      map_add]
-    exact add_mem (hfmem n) (hgmem n)
+  exact ⟨hf1.add hg1, max m1 m2, KPoleAt.addAt hf1 hg1 (hfd.pad hf1 (le_max_left m1 m2))
+    (hgd.pad hg1 (le_max_right m1 m2))⟩
 
 private lemma KPole.mul {K : IntermediateField ℚ ℂ} [NeZero N] {f g : ℍ → ℂ}
     (hf : KPole K N f) (hg : KPole K N g) : KPole K N (f * g) := by
@@ -528,15 +545,10 @@ private lemma TransAt.padT [NeZero N] {m m' : ℕ} {g g' : ℍ → ℂ}
       exact isBoundedAtImInfty_discPow (m' - m)
     · intro n
       rw [hone]
-      have hper1 : Function.Periodic
-          ((⇑CuspForm.discriminant ^ (m' - m) : ℍ → ℂ) ∘ ofComplex) (1 : ℂ) := by
-        have h2 := periodic_discPow_comp_ofComplex (m' - m) 1
-        simpa only [Nat.cast_one] using h2
-      rw [qExpansion_coeff_width _ (NeZero.ne N) hper1 (mdiff_discPow (m' - m))
-        (isBoundedAtImInfty_discPow (m' - m)), qExpansion_one_discPow]
-      split
-      · exact ratCoeff_pow ratCoeff_discriminant (m' - m) _
-      · exact ⟨0, by push_cast; ring⟩
+      -- the coefficients of `Δ ^ (m' - m)` lie in every `K`, in particular in `⊥ = ℚ`
+      obtain ⟨q, hq⟩ := IntermediateField.mem_bot.mp
+        (qExpansion_discPow_coeff_mem (N := N) (⊥ : IntermediateField ℚ ℂ) (m' - m) n)
+      exact ⟨q, by rw [← hq, eq_ratCast]⟩
   have hmul := TransAt.mulT hg hg' (mdiff_discPow (m' - m)) (mdiff_discPow (m' - m)) h hΔ
   refine hmul.of_eq ?_ ?_
   · funext τ
@@ -551,41 +563,17 @@ private lemma TransAt.addT [NeZero N] {m : ℕ} {g₁ g₁' g₂ g₂' : ℍ →
     (hg₂ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g₂) (hg₂' : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g₂')
     (h₁ : TransAt K φ N m g₁ g₁') (h₂ : TransAt K φ N m g₂ g₂') :
     TransAt K φ N m (g₁ + g₂) (g₁' + g₂') := by
-  obtain ⟨⟨h₁per, h₁bd, h₁mem⟩, ⟨h₁per', h₁bd', h₁mem'⟩, hrel₁⟩ := h₁
-  obtain ⟨⟨h₂per, h₂bd, h₂mem⟩, ⟨h₂per', h₂bd', h₂mem'⟩, hrel₂⟩ := h₂
-  have hshape : ∀ a b : ℍ → ℂ, ((a + b) * ⇑CuspForm.discriminant ^ m : ℍ → ℂ) =
-      a * ⇑CuspForm.discriminant ^ m + b * ⇑CuspForm.discriminant ^ m := by
-    intro a b; funext τ; simp only [Pi.add_apply, Pi.mul_apply]; ring
-  have hq : qExpansion N ((g₁ + g₂) * ⇑CuspForm.discriminant ^ m) =
-      qExpansion N (g₁ * ⇑CuspForm.discriminant ^ m) +
-        qExpansion N (g₂ * ⇑CuspForm.discriminant ^ m) := by
-    rw [hshape, qExpansion_add
-      (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hg₁ m) h₁per h₁bd)
-      (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hg₂ m) h₂per h₂bd)]
-  have hq' : qExpansion N ((g₁' + g₂') * ⇑CuspForm.discriminant ^ m) =
-      qExpansion N (g₁' * ⇑CuspForm.discriminant ^ m) +
-        qExpansion N (g₂' * ⇑CuspForm.discriminant ^ m) := by
-    rw [hshape, qExpansion_add
-      (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hg₁' m) h₁per' h₁bd')
-      (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hg₂' m) h₂per' h₂bd')]
-  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_⟩
-  · rw [hshape]; exact h₁per.add h₂per
-  · rw [hshape]; exact h₁bd.add h₂bd
-  · intro n
-    rw [hq, map_add]
-    exact add_mem (h₁mem n) (h₂mem n)
-  · rw [hshape]; exact h₁per'.add h₂per'
-  · rw [hshape]; exact h₁bd'.add h₂bd'
-  · intro n
-    rw [hq', map_add]
-    exact add_mem (h₁mem' n) (h₂mem' n)
-  · intro n z hz
-    rw [hq, map_add] at hz
-    rw [hq', map_add, hrel₁ n ⟨_, h₁mem n⟩ rfl, hrel₂ n ⟨_, h₂mem n⟩ rfl, ← map_add]
-    congr 1
-    apply Subtype.ext
-    rw [hz]
-    rfl
+  obtain ⟨hK₁, hK₁', hrel₁⟩ := h₁
+  obtain ⟨hK₂, hK₂', hrel₂⟩ := h₂
+  refine ⟨KPoleAt.addAt hg₁ hg₂ hK₁ hK₂, KPoleAt.addAt hg₁' hg₂' hK₁' hK₂', ?_⟩
+  intro n z hz
+  rw [qExpansion_add_mul_discPow hg₁ hg₂ hK₁.1 hK₁.2.1 hK₂.1 hK₂.2.1, map_add] at hz
+  rw [qExpansion_add_mul_discPow hg₁' hg₂' hK₁'.1 hK₁'.2.1 hK₂'.1 hK₂'.2.1, map_add,
+    hrel₁ n ⟨_, hK₁.2.2 n⟩ rfl, hrel₂ n ⟨_, hK₂.2.2 n⟩ rfl, ← map_add]
+  congr 1
+  apply Subtype.ext
+  rw [hz]
+  rfl
 
 private lemma Trans.addF [NeZero N] {g₁ g₁' g₂ g₂' : ℍ → ℂ}
     (h₁ : Trans K φ N g₁ g₁') (h₂ : Trans K φ N g₂ g₂') :

@@ -26,10 +26,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitRegularDefs
 
 @[expose] public section
 
@@ -63,21 +60,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open Classical in
-/-- Well-formedness of an instance for a fixed `k`: a well-formed HAMILTONIAN CIRCUIT instance
-(at least one vertex, simple edge list on `Fin n`) whose graph is `k`-regular. -/
-def WellFormed (k : ℕ) (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧ (Graph i).IsRegularOfDegree k
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT on `k`-regular graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitRegularDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed k i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
-
 /-- **HAMILTONIAN CIRCUIT on `k`-regular graphs belongs to NP for every fixed `k ≥ 4`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted hamiltonianCircuitRegular_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
@@ -86,8 +68,7 @@ public theorem_wanted hamiltonianCircuitRegular_mem_NP (k : ℕ) (_hk : 4 ≤ k)
 /-- **SAT reduces to HAMILTONIAN CIRCUIT on `k`-regular graphs for every fixed `k ≥ 4`.** The
 reduction is polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Picouleau (1994); Garey and Johnson (1979), [GT37] (parent
-problem). -/
+For the underlying NP-hardness result: Picouleau (1994) (abstract). -/
 public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitRegular (k : ℕ) (_hk : 4 ≤ k) :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec (hamiltonianCircuitRegularDec k)

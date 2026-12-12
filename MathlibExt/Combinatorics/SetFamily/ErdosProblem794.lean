@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `FormalConjectures/ErdosProblems/794.lean` (Formal Conjectures), for the conjecture statement.
-Copyright The Formal Conjectures Authors.
+Copyright 2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors
 -/
@@ -50,10 +50,10 @@ def sixVertexFamily : Finset (Finset (Fin 6)) :=
    {1, 2, 4}, {2, 3, 5}, {3, 4, 1}, {4, 5, 2}, {5, 1, 3}}
 
 /--
-**Refutation of Erdős Problem 794.** It is not true that for every natural number $n$ and every
-family $H$ of $3$-element subsets of $\{0, 1, \dots, 3n - 1\}$ with at least $n^3 + 1$ members,
-there is a $4$-element set $S$ such that at least $3$ members of $H$ are subsets of $S$, or there
-is a $5$-element set $S$ such that at least $7$ members of $H$ are subsets of $S$.
+**Negation of Erdős Problem 794, as a statement.** It is not true that for every natural number $n$
+and every family $H$ of $3$-element subsets of $\{0, 1, \dots, 3n - 1\}$ with at least $n^3 + 1$
+members, there is a $4$-element set $S$ such that at least $3$ members of $H$ are subsets of $S$, or
+there is a $5$-element set $S$ such that at least $7$ members of $H$ are subsets of $S$.
 
 Phillip Harris gave an explicit counterexample on $9$ vertices.
 

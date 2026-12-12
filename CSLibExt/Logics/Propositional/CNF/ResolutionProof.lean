@@ -109,6 +109,20 @@ def ResolutionProof.check (F : CNF) (p : ResolutionProof) (C : CNFClause) : Bool
     decide (ResolutionProof.clauseAt p (p.size - 1) = C) &&
     (List.range (p.size - 1)).all (fun i => decide (0 < p.useCount i))
 
+/-- At a resolve step `p[i]? = some (.resolve x j k c)`, validity holds iff both
+parents `j, k` are earlier than `i`, the pivot `x` occurs positively in the
+clause at `j` and negatively in the clause at `k`, and `c` is their resolvent. -/
+private theorem ResolutionProof.stepValid_resolve_iff {F : CNF}
+    {p : ResolutionProof} {i x j k : Nat} {c : CNFClause}
+    (hp : p[i]? = some (.resolve x j k c)) :
+    ResolutionProof.stepValid F p i = true ↔
+      j < i ∧ k < i ∧ (x, true) ∈ ResolutionProof.clauseAt p j ∧
+        (x, false) ∈ ResolutionProof.clauseAt p k ∧
+        c = CNFClause.resolvent x (ResolutionProof.clauseAt p j)
+          (ResolutionProof.clauseAt p k) := by
+  unfold ResolutionProof.stepValid
+  simp [hp, and_assoc]
+
 /-- Every stored clause of a fully valid proof is derivable. -/
 private theorem ResolutionProof.valid_derivable (F : CNF) (p : ResolutionProof)
     (hall : ∀ i, i < p.size → ResolutionProof.stepValid F p i = true)
@@ -136,26 +150,16 @@ private theorem ResolutionProof.valid_derivable (F : CNF) (p : ResolutionProof)
         exact ResolutionDerivable.ax hmem
       | resolve x j k c =>
         intro hp
-        unfold ResolutionProof.stepValid at hv
-        simp only [hp, Bool.and_eq_true] at hv
-        obtain ⟨⟨⟨⟨hji, hki⟩, hmem1⟩, hmem2⟩, heq⟩ := hv
-        have hji' : j < i := of_decide_eq_true hji
-        have hki' : k < i := of_decide_eq_true hki
-        have hmem1' : (x, true) ∈ ResolutionProof.clauseAt p j :=
-          of_decide_eq_true hmem1
-        have hmem2' : (x, false) ∈ ResolutionProof.clauseAt p k :=
-          of_decide_eq_true hmem2
-        have heq' :
-            c = CNFClause.resolvent x (ResolutionProof.clauseAt p j)
-              (ResolutionProof.clauseAt p k) := of_decide_eq_true heq
+        obtain ⟨hji, hki, hmem1, hmem2, heq⟩ :=
+          (ResolutionProof.stepValid_resolve_iff hp).mp hv
         have dj : F.ResolutionDerivable (ResolutionProof.clauseAt p j) :=
-          ih j hji' (lt_trans hji' hi)
+          ih j hji (lt_trans hji hi)
         have dk : F.ResolutionDerivable (ResolutionProof.clauseAt p k) :=
-          ih k hki' (lt_trans hki' hi)
+          ih k hki (lt_trans hki hi)
         have hci : ResolutionProof.clauseAt p i = c := by
           simp [ResolutionProof.clauseAt, ResolutionStep.clause, hp]
-        rw [hci, heq']
-        exact ResolutionDerivable.resolve x dj dk hmem1' hmem2'
+        rw [hci, heq]
+        exact ResolutionDerivable.resolve x dj dk hmem1 hmem2
 
 /-- Soundness of the checker: a checked clause is derivable by resolution. -/
 theorem ResolutionProof.checker_sound {F : CNF} {p : ResolutionProof}
@@ -339,33 +343,36 @@ private theorem ResolutionProof.clauseAt_push_old (p : ResolutionProof)
   simp only [ResolutionProof.clauseAt, Array.getElem?_push,
     ite_eq_right hne]
 
+/-- For a fixed formula `F`, step validity at `i` depends only on the step stored
+at `i` and the stored clauses below `i`: if `q[i]? = p[i]?` and `q.clauseAt j = p.clauseAt j` for every
+`j < i`, then `q` and `p` have the same validity at `i`. -/
+private theorem ResolutionProof.stepValid_congr {F : CNF}
+    {p q : ResolutionProof} {i : Nat} (hget : q[i]? = p[i]?)
+    (hcl : ∀ j, j < i →
+      ResolutionProof.clauseAt q j = ResolutionProof.clauseAt p j) :
+    ResolutionProof.stepValid F q i = ResolutionProof.stepValid F p i := by
+  unfold ResolutionProof.stepValid
+  rw [hget]
+  cases hp : p[i]? with
+  | none => rfl
+  | some s =>
+      cases s with
+      | leaf c => rfl
+      | resolve x j k c =>
+          by_cases hjk : j < i ∧ k < i
+          · simp only [hcl j hjk.1, hcl k hjk.2]
+          · rcases not_and_or.mp hjk with hj | hk
+            · simp [hj]
+            · simp [hk]
+
 /-- Step validity in the left encoding stays valid after append. -/
 private theorem ResolutionProof.stepValid_append_left {F : CNF}
     {p q : ResolutionProof} {i : Nat}
     (h : ResolutionProof.stepValid F p i = true) (hi : i < p.size) :
     ResolutionProof.stepValid F (p ++ q) i = true := by
-  have hget : (p ++ q)[i]? = p[i]? := Array.getElem?_append_left hi
-  unfold ResolutionProof.stepValid at h ⊢
-  rw [hget]
-  cases hp : p[i]? with
-  | none =>
-      simp [hp] at h
-  | some s =>
-      revert hp
-      cases s with
-      | leaf c =>
-          intro hp
-          simp only [hp] at h ⊢
-          exact h
-      | resolve x j k c =>
-          intro hp
-          simp only [hp, Bool.and_eq_true] at h ⊢
-          obtain ⟨⟨⟨⟨hji, hki⟩, hmem1⟩, hmem2⟩, heq⟩ := h
-          have hjp : j < p.size := lt_trans (of_decide_eq_true hji) hi
-          have hkp : k < p.size := lt_trans (of_decide_eq_true hki) hi
-          rw [ResolutionProof.clauseAt_append_left _ _ _ hjp,
-            ResolutionProof.clauseAt_append_left _ _ _ hkp]
-          exact ⟨⟨⟨⟨hji, hki⟩, hmem1⟩, hmem2⟩, heq⟩
+  rw [ResolutionProof.stepValid_congr (Array.getElem?_append_left hi)
+    (fun j hj => ResolutionProof.clauseAt_append_left p q j (by omega))]
+  exact h
 
 /-- Step validity stays valid after pushing another step. -/
 private theorem ResolutionProof.stepValid_push {F : CNF} {p : ResolutionProof}
@@ -374,27 +381,9 @@ private theorem ResolutionProof.stepValid_push {F : CNF} {p : ResolutionProof}
     ResolutionProof.stepValid F (p.push s) i = true := by
   have hget : (p.push s)[i]? = p[i]? := by
     rw [Array.getElem?_push, ite_eq_right (by omega : i ≠ p.size)]
-  unfold ResolutionProof.stepValid at h ⊢
-  rw [hget]
-  cases hp : p[i]? with
-  | none =>
-      simp [hp] at h
-  | some s =>
-      revert hp
-      cases s with
-      | leaf c =>
-          intro hp
-          simp only [hp] at h ⊢
-          exact h
-      | resolve x j k c =>
-          intro hp
-          simp only [hp, Bool.and_eq_true] at h ⊢
-          obtain ⟨⟨⟨⟨hji, hki⟩, hmem1⟩, hmem2⟩, heq⟩ := h
-          have hjp : j < p.size := lt_trans (of_decide_eq_true hji) hi
-          have hkp : k < p.size := lt_trans (of_decide_eq_true hki) hi
-          rw [ResolutionProof.clauseAt_push_old _ _ _ hjp,
-            ResolutionProof.clauseAt_push_old _ _ _ hkp]
-          exact ⟨⟨⟨⟨hji, hki⟩, hmem1⟩, hmem2⟩, heq⟩
+  rw [ResolutionProof.stepValid_congr hget
+    (fun j hj => ResolutionProof.clauseAt_push_old p s j (by omega))]
+  exact h
 
 /-- Step validity in the right encoding transfers to the shifted position in
 the concatenated proof. -/
@@ -410,29 +399,25 @@ private theorem ResolutionProof.stepValid_concat_right {F : CNF}
   have hmap : (Array.map (ResolutionStep.shift A.size) B)[j]? =
       (B[j]?).map (ResolutionStep.shift A.size) := by
     rw [Array.getElem?_map]
-  unfold ResolutionProof.stepValid at h ⊢
-  rw [happ, hmap]
   cases hp : B[j]? with
   | none =>
+      unfold ResolutionProof.stepValid at h
       simp [hp] at h
   | some s =>
       revert hp
       cases s with
       | leaf c =>
           intro hp
-          simp only [hp, Option.map_some, ResolutionStep.shift] at h ⊢
+          unfold ResolutionProof.stepValid at h ⊢
+          simp only [happ, hmap, hp, Option.map_some, ResolutionStep.shift] at h ⊢
           exact h
       | resolve y u v c =>
           intro hp
-          simp only [hp, Option.map_some, ResolutionStep.shift,
-            Bool.and_eq_true] at h ⊢
-          obtain ⟨⟨⟨⟨huj, hvj⟩, hmem1⟩, hmem2⟩, heq⟩ := h
-          have huj' : u < j := of_decide_eq_true huj
-          have hvj' : v < j := of_decide_eq_true hvj
-          have h1 : decide (u + A.size < A.size + j) = true :=
-            decide_eq_true (by omega)
-          have h2 : decide (v + A.size < A.size + j) = true :=
-            decide_eq_true (by omega)
+          obtain ⟨huj, hvj, hmem1, hmem2, heq⟩ :=
+            (ResolutionProof.stepValid_resolve_iff hp).mp h
+          have hget : (A ++ Array.map (ResolutionStep.shift A.size) B)[A.size + j]? =
+              some (.resolve y (u + A.size) (v + A.size) c) := by
+            simp only [happ, hmap, hp, Option.map_some, ResolutionStep.shift]
           have hcu : ResolutionProof.clauseAt
               (A ++ Array.map (ResolutionStep.shift A.size) B) (u + A.size) =
               ResolutionProof.clauseAt B u := by
@@ -443,8 +428,8 @@ private theorem ResolutionProof.stepValid_concat_right {F : CNF}
               ResolutionProof.clauseAt B v := by
             rw [Nat.add_comm v A.size, ResolutionProof.clauseAt_append_right,
               ResolutionProof.clauseAt_map_shift]
-          rw [hcu, hcv]
-          exact ⟨⟨⟨⟨h1, h2⟩, hmem1⟩, hmem2⟩, heq⟩
+          rw [ResolutionProof.stepValid_resolve_iff hget, hcu, hcv]
+          exact ⟨by omega, by omega, hmem1, hmem2, heq⟩
 
 /-- Shifting a step preserves its parent-slot uses at the shifted index. -/
 private theorem ResolutionStep.usesAt_shift (s : ResolutionStep) (n i : Nat) :
@@ -599,26 +584,8 @@ private theorem ResolutionProof.stepValid_toProof_resolve {φ : CNF} {x : Nat}
           ResolutionProof.clauseAt_append_right,
           ResolutionProof.clauseAt_map_shift]
         exact hR
-      unfold ResolutionProof.stepValid
-      simp only [hget, Bool.and_eq_true]
-      have hb1 : decide (A.size - 1 < A.size + B.size) = true :=
-        decide_eq_true (by omega)
-      have hb2 : decide (A.size + B.size - 1 < A.size + B.size) = true :=
-        decide_eq_true (by omega)
-      have hm1 : decide ((x, true) ∈
-          ResolutionProof.clauseAt (P.push s) (A.size - 1)) = true := by
-        rw [hcl]
-        exact decide_eq_true hxC
-      have hm2 : decide ((x, false) ∈
-          ResolutionProof.clauseAt (P.push s) (A.size + B.size - 1)) = true := by
-        rw [hcr]
-        exact decide_eq_true hxD
-      have heq : decide (CNFClause.resolvent x C D = CNFClause.resolvent x
-          (ResolutionProof.clauseAt (P.push s) (A.size - 1))
-          (ResolutionProof.clauseAt (P.push s) (A.size + B.size - 1))) = true := by
-        rw [hcl, hcr]
-        exact decide_eq_true rfl
-      exact ⟨⟨⟨⟨hb1, hb2⟩, hm1⟩, hm2⟩, heq⟩
+      rw [ResolutionProof.stepValid_resolve_iff hget, hcl, hcr]
+      exact ⟨by omega, by omega, hxC, hxD, rfl⟩
 
 /-- Every non-last position of a resolve-node encoding is used at least once,
 given checked subtree encodings. -/
@@ -750,14 +717,10 @@ private theorem ResolutionStep.usesAt_eq_zero_of_stepValid {F : CNF}
     (h : ResolutionProof.stepValid F p t = true) (htr : t ≤ r)
     (s : ResolutionStep) (hs : p[t]? = some s) :
     ResolutionStep.usesAt s r = 0 := by
-  unfold ResolutionProof.stepValid at h
   cases s with
   | leaf _ => rfl
   | resolve x j k c =>
-      simp only [hs, Bool.and_eq_true] at h
-      obtain ⟨⟨⟨⟨hji, hki⟩, -⟩, -⟩, -⟩ := h
-      have hji' : j < t := of_decide_eq_true hji
-      have hki' : k < t := of_decide_eq_true hki
+      obtain ⟨hji, hki, -⟩ := (ResolutionProof.stepValid_resolve_iff hs).mp h
       have hjr : ¬ j = r := by omega
       have hkr : ¬ k = r := by omega
       simp only [ResolutionStep.usesAt]
@@ -1028,30 +991,20 @@ theorem ResolutionProof.exists_treeDerivation_at {F : CNF} {p : ResolutionProof}
           rw [ResolutionProof.subWidth_leaf p i c hp, hci]
       | resolve x j k c =>
         intro hp
-        unfold ResolutionProof.stepValid at hv
-        simp only [hp, Bool.and_eq_true] at hv
-        obtain ⟨⟨⟨⟨hji, hki⟩, hmem1⟩, hmem2⟩, heq⟩ := hv
-        have hji' : j < i := of_decide_eq_true hji
-        have hki' : k < i := of_decide_eq_true hki
-        have hmem1' : (x, true) ∈ ResolutionProof.clauseAt p j :=
-          of_decide_eq_true hmem1
-        have hmem2' : (x, false) ∈ ResolutionProof.clauseAt p k :=
-          of_decide_eq_true hmem2
-        have heq' :
-            c = CNFClause.resolvent x (ResolutionProof.clauseAt p j)
-              (ResolutionProof.clauseAt p k) := of_decide_eq_true heq
-        obtain ⟨dC, hdCsize, hdCwidth⟩ := ih j hji' (lt_trans hji' hi)
-        obtain ⟨dD, hdDsize, hdDwidth⟩ := ih k hki' (lt_trans hki' hi)
+        obtain ⟨hji, hki, hmem1, hmem2, heq⟩ :=
+          (ResolutionProof.stepValid_resolve_iff hp).mp hv
+        obtain ⟨dC, hdCsize, hdCwidth⟩ := ih j hji (lt_trans hji hi)
+        obtain ⟨dD, hdDsize, hdDwidth⟩ := ih k hki (lt_trans hki hi)
         have hci : ResolutionProof.clauseAt p i = c := by
           simp [ResolutionProof.clauseAt, ResolutionStep.clause, hp]
-        rw [hci, heq']
-        refine ⟨TreeDerivation.resolve x dC dD hmem1' hmem2', ?_, ?_⟩
+        rw [hci, heq]
+        refine ⟨TreeDerivation.resolve x dC dD hmem1 hmem2, ?_, ?_⟩
         · simp only [TreeDerivation.size, hdCsize, hdDsize,
-            ResolutionProof.subSize_resolve p i x j k c hp hji' hki']
+            ResolutionProof.subSize_resolve p i x j k c hp hji hki]
           omega
         · simp only [TreeDerivation.width, hdCwidth, hdDwidth,
-            ResolutionProof.subWidth_resolve p i x j k c hp hji' hki',
-            hci, heq']
+            ResolutionProof.subWidth_resolve p i x j k c hp hji hki,
+            hci, heq]
 
 /-- The step at position `i`, defaulting to an empty leaf past the end. -/
 private def ResolutionProof.stepAt (p : ResolutionProof) (i : Nat) :
@@ -1136,12 +1089,7 @@ private theorem ResolutionProof.subSize_eq_one_add_sum {F : CNF}
           exact ResolutionProof.subSize_leaf p i c hp
       | resolve x j k c =>
           intro hp
-          have hjk : j < i ∧ k < i := by
-            unfold ResolutionProof.stepValid at hvall
-            simp only [hp, Bool.and_eq_true] at hvall
-            exact ⟨of_decide_eq_true hvall.1.1.1.1,
-              of_decide_eq_true hvall.1.1.1.2⟩
-          obtain ⟨hj, hk⟩ := hjk
+          obtain ⟨hj, hk, -⟩ := (ResolutionProof.stepValid_resolve_iff hp).mp hvall
           have hsum : ∑ t ∈ Finset.range p.size,
                 p.subSize t * ResolutionStep.usesAt (p.stepAt i) t
               = p.subSize j + p.subSize k := by
@@ -1442,12 +1390,8 @@ private theorem ResolutionProof.subWidth_le_subWidth_last_of_check {F : CNF}
         have hlt : t < p.size - 1 := by omega
         obtain ⟨m, x, j, k, c, hm, hpm, hjk⟩ :=
           ResolutionProof.exists_parent_resolve_of_check hcheck t hlt
-        have hval := ResolutionProof.stepValid_of_check hcheck m hm
-        unfold ResolutionProof.stepValid at hval
-        simp only [hpm, Bool.and_eq_true] at hval
-        obtain ⟨⟨⟨⟨hjm, hkm⟩, -⟩, -⟩, -⟩ := hval
-        have hjm' : j < m := of_decide_eq_true hjm
-        have hkm' : k < m := of_decide_eq_true hkm
+        obtain ⟨hjm', hkm', -⟩ := (ResolutionProof.stepValid_resolve_iff hpm).mp
+          (ResolutionProof.stepValid_of_check hcheck m hm)
         have hsub : p.subWidth m =
             max (max (p.subWidth j) (p.subWidth k))
               (p.clauseAt m).length :=

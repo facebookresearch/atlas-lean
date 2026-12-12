@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.TwoGroupMinimalConditionCentralizersKourovka11P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.103 (John S.
-Wilson). UnsolvedMath record UM-00700795 (`KOU-11.103`), dataset ulamai/UnsolvedMath v1.8.0.
+Wilson). UnsolvedMath record UM-00700795 (`KOU-11.103`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A `2`-group is a group all of whose elements have `2`-power order (`IsPGroup 2`). The minimum
 condition for centralizers forbids infinite strictly descending chains `C_G(X₀) > C_G(X₁) > ⋯` of
