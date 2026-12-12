@@ -13,4 +13,5 @@
 - [Exists taylor Map eq z1 Coeff](exists-taylor-map-eq-z1-coeff.md)
 - [Weierstrass division theorem, existence](exists-weierstrass-division.md)
 - [Weierstrass division theorem, uniqueness](weierstrass-division-unique.md)
+- [The divided-difference kernel for the Weierstrass remainder](the-divided-difference-kernel-for-the-weierstrass-remainder.md)
 - [Weierstrass division theorem](exists-unique-weierstrass-division.md)
