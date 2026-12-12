@@ -9,6 +9,10 @@ Use the gate complexity $s(\cdot)$, Fourier blocks and batch matrices of [batche
 
 - [Batched Fourier transforms and the joint error border](batched-fourier-transforms-and-the-joint-error-border.md)
 
+## Proof depends on
+
+None.
+
 ## Proof sketch
 
 Relabelling the inputs and the readouts of a circuit for $M$ by $e$ and $f$ gives a circuit with the same gates for $M'$, and the inverse bijections go back. For a batch, run circuits for $T_1,\dots,T_J$ side by side, each reading the inputs of its own block; their gate counts add and every output of a block reads its own circuit.

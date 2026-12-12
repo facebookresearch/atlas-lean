@@ -14,6 +14,10 @@ In particular, for all $r,t\ge0$, every $M$ is in the joint error border with at
 
 - [Batched Fourier transforms and the joint error border](batched-fourier-transforms-and-the-joint-error-border.md)
 
+## Proof depends on
+
+None.
+
 ## Proof sketch
 
 Some circuit realizes $M$, so the least gate count is attained. For a circuit, give each gate a state whose equation is that gate and keep the readouts: for each input the equations have exactly one solution, the values the circuit computes, so the system is regular and its transfer is the circuit's matrix. The image over $\overline K$ of a feedback transfer is the transfer of the same system with its coefficients mapped to $\overline K$, so a polynomial vanishing on all transfers over $\overline K$ vanishes there. Taking $B'=Z'=0$ gives the joint error border from the geometric border, and larger budgets allow more sums.

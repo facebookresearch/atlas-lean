@@ -14,6 +14,10 @@ The rank and support errors and the feedback system may mix all blocks.
 
 - [Batched Fourier transforms and the joint error border](batched-fourier-transforms-and-the-joint-error-border.md)
 
+## Proof depends on
+
+None.
+
 ## Proof sketch
 
 Every entry of a block's matrix is nonzero. In each block take the first row, and either the first or the second column: the two $J\times J$ submatrices of $T$ on these rows and columns are diagonal with nonzero diagonals, so the product of the two minors is a polynomial that does not vanish at $T$. For a sum $A'+B'+Z'$ as in the joint error border, restricted to common rows and to two disjoint column lists, each restricted rank is at most the rank of the input readout part $D$ restricted to those columns plus $s+\operatorname{rank}B'+\operatorname{rank}Z'$, since the state part $C(I-A)^{-1}B$ has rank at most $s$. A row of $D$ has at most one nonzero entry, so the two restricted ranks of $D$ add up to at most $J$, and $\operatorname{rank}Z'$ is at most its number of nonzero entries. If $J>2(s+r+t)$, one of the two minors therefore vanishes at every such sum, so the product vanishes on all of them and, by border membership, at $T$, a contradiction.
