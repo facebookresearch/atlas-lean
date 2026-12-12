@@ -81,11 +81,14 @@ theorem integral_sq_sum_mul {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {μ : Mea
       ((h.memLp i hi).integrable_mul (h.memLp j hj))
       (he ▸ (haZ i hi).integrable_mul (haZ j hj)) (h.gram i hi j hj)]
     split <;> simp_all only [Pi.mul_apply, pow_two, mul_zero]
+  have hp (i : ι) (hi : i ∈ s) (j : ι) (hj : j ∈ s) :
+      Integrable (fun ω => (a i ω * Z i ω) * (a j ω * Z j ω)) μ :=
+    (haZ i hi).integrable_mul (haZ j hj)
   simp_rw [pow_two, Finset.sum_mul_sum]
   rw [integral_finsetSum s (fun i hi => integrable_finsetSum s
-    (fun j hj => (haZ i hi).integrable_mul (haZ j hj)))]
+    (hp i hi))]
   refine Finset.sum_congr rfl fun i hi => ?_
-  rw [integral_finsetSum s (fun j hj => (haZ i hi).integrable_mul (haZ j hj))]
+  rw [integral_finsetSum s (hp i hi)]
   calc
     _ = ∑ j ∈ s, if i = j then (∫ ω, a i ω ^ 2 ∂μ) * v i else 0 :=
       Finset.sum_congr rfl (cross i hi)
@@ -107,13 +110,15 @@ theorem variance_sum_mul {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {μ : Measur
     (haZ : ∀ i ∈ s, MemLp (a i * Z i) 2 μ) :
     Var[fun ω => ∑ i ∈ s, a i ω * Z i ω; μ] = ∑ i ∈ s, (∫ ω, a i ω ^ 2 ∂μ) * v i := by
   have hz (i : ι) (hi : i ∈ s) : (∫ ω, (a i * Z i) ω ∂μ) = 0 := by
-    rw [integral_mul_of_condExp_const h.le (ha i hi) ((h.memLp i hi).integrable (by simp))
+    rw [integral_mul_of_condExp_const (c := 0) h.le (ha i hi) ((h.memLp i hi).integrable (by simp))
       ((haZ i hi).integrable (by simp)) (hzero i hi), mul_zero]
   have hmean : (∫ ω, ∑ i ∈ s, (a i * Z i) ω ∂μ) = 0 := by
     rw [integral_finsetSum s (fun i hi => (haZ i hi).integrable (by simp))]
     exact Finset.sum_eq_zero hz
+  change Var[fun ω => ∑ i ∈ s, (a i * Z i) ω; μ] = _
   rw [variance_eq_integral (memLp_finsetSum s haZ).aemeasurable]
-  simpa only [hmean, sub_zero] using h.integral_sq_sum_mul ha haZ
+  simp only [hmean, sub_zero]
+  exact h.integral_sq_sum_mul ha haZ
 
 end HasDiagonalCondMoments
 
