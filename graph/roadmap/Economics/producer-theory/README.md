@@ -12,3 +12,4 @@ The competitive firm: production sets and profit maximization, the profit and co
 - [Production–cost duality](production-cost-duality/README.md)
 - [Profit function](profit-function/README.md)
 - [Profit-maximizing production plan](is-profit-max.md)
+- [Production duality, separability and efficiency](production-duality-and-efficiency/README.md)
