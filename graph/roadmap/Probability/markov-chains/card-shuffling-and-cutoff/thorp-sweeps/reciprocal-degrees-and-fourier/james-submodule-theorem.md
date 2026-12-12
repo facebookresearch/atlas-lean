@@ -1,6 +1,6 @@
 # James' submodule theorem
 
-Throughout, $\lambda$ is a partition of $n$, $M^\lambda$ is the complex permutation module on the row tabloids of shape $\lambda$ with the Hermitian inner product making the tabloids orthonormal, $C(t)$ is the column stabilizer of a $\lambda$-tableau $t$, $b_t=\sum_{h\in C(t)}\operatorname{sgn}(h)h$, the polytabloid is $e(t)=\{t\}b_t$, and $S^\lambda\subseteq M^\lambda$ is their span, as in [the board model](../occupied-board-specht-model.md). The source states these results over an arbitrary field; only the complex case is recorded here.
+Throughout, $\lambda$ is a partition of $n$, $M^\lambda$ is the complex permutation module on the row tabloids of shape $\lambda$ with the Hermitian inner product making the tabloids orthonormal, $C(t)$ is the column stabilizer of a $\lambda$-tableau $t$, $b_t=\sum_{h\in C(t)}\operatorname{sgn}(h)h$, the polytabloid is $e(t)=\{t\}b_t$, and $S^\lambda\subseteq M^\lambda$ is their span, as in [the board model](../occupied-board-specht-model.md), where it is written $V_\lambda$. The source states these results over an arbitrary field; only the complex case is recorded here.
 
 Every $\mathbb CS_n$-submodule $U$ of $M^\lambda$ satisfies either $U\supseteq S^\lambda$ or $U\subseteq(S^\lambda)^\perp$, the orthogonal complement being taken for that inner product.
 

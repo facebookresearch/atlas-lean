@@ -1,6 +1,6 @@
 # The standard polytabloid basis of a Specht module
 
-Throughout, $\lambda$ is a partition of $n$, $M^\lambda$ is the complex permutation module on the row tabloids of shape $\lambda$ with the Hermitian inner product making the tabloids orthonormal, $C(t)$ is the column stabilizer of a $\lambda$-tableau $t$, $b_t=\sum_{h\in C(t)}\operatorname{sgn}(h)h$, the polytabloid is $e(t)=\{t\}b_t$, and $S^\lambda\subseteq M^\lambda$ is their span, as in [the board model](../occupied-board-specht-model.md). The source states these results over an arbitrary field; only the complex case is recorded here.
+Throughout, $\lambda$ is a partition of $n$, $M^\lambda$ is the complex permutation module on the row tabloids of shape $\lambda$ with the Hermitian inner product making the tabloids orthonormal, $C(t)$ is the column stabilizer of a $\lambda$-tableau $t$, $b_t=\sum_{h\in C(t)}\operatorname{sgn}(h)h$, the polytabloid is $e(t)=\{t\}b_t$, and $S^\lambda\subseteq M^\lambda$ is their span, as in [the board model](../occupied-board-specht-model.md), where it is written $V_\lambda$. The source states these results over an arbitrary field; only the complex case is recorded here.
 
 The polytabloids of the standard $\lambda$-tableaux, those whose entries increase along rows and down columns, form a basis of $S^\lambda$. Hence $\dim S^\lambda$ is the number of standard $\lambda$-tableaux, a count [given combinatorially](../../../../../Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/syt-count.md).
 
