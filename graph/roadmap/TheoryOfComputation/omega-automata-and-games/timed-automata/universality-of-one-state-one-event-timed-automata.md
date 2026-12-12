@@ -6,7 +6,7 @@ Following Adams, Ouaknine and Worrell, a *timed automaton* $(\Sigma, S, S_0, S_f
 
 ## Remarks
 
-The source's claims beyond the statement above. The source also proves: "Theorem 2. Over strongly monotonic time, the universality problem is undecidable for timed automata with a single state, a single-event alphabet, and using clock constants 1, 2, and 3 only." (Section 3), where strongly monotonic time requires the time stamps to be strictly increasing.
+The source's claims beyond the statement above. The source also proves: "Theorem 2. Over strongly monotonic time, the universality problem is undecidable for timed automata with a single state, a single-event alphabet, and using clock constants 1, 2, and 3 only." (Section 3), where a timed automaton "is said to be universal over strongly monotonic time if it accepts all timed words in which the timestamps are strictly increasing" (Section 3).
 
 ## Depends on
 
