@@ -26,11 +26,11 @@ namespace MathlibExt.Combinatorics.PartialPivotCutMaskRigidity
 open Finset
 
 /-- **Row interaction before and after an imperfect suppression at a named column.**
-For a signed bipartite cut table the change in its second moment between aligned
-and opposite row pins is proportional to the inner product of the two rows.
-Suppressing a column with probability $h_k$ subtracts just that fraction of its
-contribution. The common fixed units of the contrast are omitted. The experiment
-never pins a row against itself and never observes a whole-column norm.
+For a finite signed bipartite cut table the change in its second moment between aligned and
+opposite row pins is proportional to the inner product of the two rows. Suppressing a column
+with probability $h_k$ subtracts just that fraction of its contribution. The common fixed units
+of the contrast are omitted. The experiment never pins a row against itself and never observes a
+whole-column norm.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, random cuts, pp. 31–32. Vadhan uses random vertex signs to score a cut. This pair
@@ -61,12 +61,12 @@ private theorem factor {I : Type*} (x X : I → ℝ) (a b c : I) (ab : a ≠ b) 
   exact ⟨s,ns,f,height⟩
 
 /-- **Orthonormal rows collapse independent column calibration errors to one scale.**
-The reference table is square orthogonal with every entry nonzero, and has at
-least three rows. Column suppression rates are positive; no orthogonality is
-assumed for the rival. All off-diagonal scans agree exactly when each rival
-column is a signed rescaling of its reference column, all factors have the same
-squared magnitude, and each rival suppression rate compensates that magnitude.
-Thus a single independently known suppression rate fixes all magnitudes.
+The reference table is finite, square and orthogonal with every entry nonzero, and has at least
+three rows. Column suppression rates are positive; no orthogonality is assumed for the rival.
+All off-diagonal scans agree exactly when each rival column is a signed rescaling of its
+reference column, all factors have the same squared magnitude, and each rival suppression rate
+compensates that magnitude. Thus a single independently known suppression rate fixes all
+magnitudes.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, random cuts, pp. 31–32. Vadhan derives a mean cut score from random signs. This inverse

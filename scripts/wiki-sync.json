@@ -114342,6 +114342,8 @@
 "MathlibExt.Combinatorics.PartialMatchingCount.natCard_pequiv_fin_two": "671ff67f9dac2f21",
 "MathlibExt.Combinatorics.PartialMatchingCount.ofEmbedding": "ff5f368d0f2e9cc6",
 "MathlibExt.Combinatorics.PartialMatchingCount.toEmbedding": "ae8cf116ce2d3d75",
+"MathlibExt.Combinatorics.PartialPivotCutMaskRigidity.fibers": "2b4550015dd13a09",
+"MathlibExt.Combinatorics.PartialPivotCutMaskRigidity.scans": "77772e0da877ca00",
 "MathlibExt.Combinatorics.PartitionOrdinalTriangleCliqueErdosProblem118Wanted.PartitionRel": "d4e1e0d2ee327ae5",
 "MathlibExt.Combinatorics.PartitionOrdinalTriangleCliqueErdosProblem118Wanted.partitionOrdinalTriangleImpliesClique": "ad2119afb2de03d5",
 "MathlibExt.Combinatorics.PartitionOrdinalTriangleCliqueErdosProblem118Wanted.partitionOrdinalTriangleImpliesClique_refuted": "8a91a46927d750a5",
