@@ -366,162 +366,163 @@ private theorem outgoing_neighbor_degree_positive {α : Type u} [DecidableEq α]
     (hremoved : removed ∈ remaining) (hv : v ∈ remaining)
     (hdegrees : ∀ x ∈ remaining, degrees x = indegreeWithin g remaining x)
     (hedge : g.hasEdge removed v = true) : 0 < degrees v := by
-  rw [hdegrees v hv, indegreeWithin, List.countP_eq_length_filter, List.length_pos_iff]
-  apply List.ne_nil_of_mem (a := removed)
-  simp [hremoved, hedge]
+  rw [hdegrees v hv, indegreeWithin, List.countP_pos_iff]
+  exact ⟨removed, hremoved, hedge⟩
 
 private theorem indegree_zero_edge_false {α : Type u} [DecidableEq α]
     (g : DirectedAdjacency α) (remaining : List α) (v u : α)
     (hu : u ∈ remaining) (hz : indegreeWithin g remaining v = 0) :
     g.hasEdge u v = false := by
-  by_contra h
-  have ht : g.hasEdge u v = true := Bool.eq_true_of_not_eq_false h
-  have : 0 < indegreeWithin g remaining v := by
-    rw [indegreeWithin, List.countP_eq_length_filter, List.length_pos_iff]
-    apply List.ne_nil_of_mem (a := u)
-    simp [hu, ht]
-  omega
+  simpa using List.countP_eq_zero.mp hz u hu
 
-private theorem step_invariant {α : Type u} [DecidableEq α]
+/-- If the state `s` satisfies the state invariant and `step g s = some s'`, then the queue of `s`
+consists of some vertex `u` followed by the contents of a queue `queue`, the vertex `u` lies in
+the remaining list of `s`, and `s'` is obtained from `s` by erasing `u` from the remaining list,
+replacing the degrees and the queue by the result of `updateNeighbors` on the neighbours of `u`
+starting from the degrees of `s` and `queue`, and appending `u` to the output. -/
+private theorem step_eq_some_spec {α : Type u} [DecidableEq α]
     (g : DirectedAdjacency α) (s s' : State α) (hinv : StateInvariant g s)
-    (hstep : step g s = some s') : StateInvariant g s' := by
+    (hstep : step g s = some s') :
+    ∃ u queue, Queue.contents s.queue = u :: Queue.contents queue ∧ u ∈ s.remaining ∧
+      s' = (s.remaining.erase u,
+        (updateNeighbors g u (s.remaining.erase u) (neighborScan g u) s.degrees queue).1,
+        (updateNeighbors g u (s.remaining.erase u) (neighborScan g u) s.degrees queue).2,
+        s.output ++ [u]) := by
   cases hq : s.queue.dequeue? with
   | none => simp [step, hq] at hstep
   | some pair =>
       rcases pair with ⟨u, queue⟩
-      cases hupd : updateNeighbors g u (s.remaining.erase u) (neighborScan g u)
-          s.degrees queue with
-      | mk degrees queue' =>
-          have hs' : s' =
-              (s.remaining.erase u, degrees, queue', s.output ++ [u]) := by
-            simpa [step, hq, hupd] using hstep.symm
-          subst s'
-          have hview := Queue.contents_eq_cons_of_dequeue?_eq_some hq
-          have huqueue : u ∈ Queue.contents s.queue := by
-            rw [hview]
-            simp
-          have hurem : u ∈ s.remaining := hinv.queue_remaining u huqueue
-          have huzero : s.degrees u = 0 := hinv.queue_zero u huqueue
-          have hqtail_nodup : (Queue.contents queue).Nodup := by
-            have h := hinv.queue_nodup
-            rw [hview] at h
-            exact h.tail
-          have hqtail_remaining : ∀ x ∈ Queue.contents queue, x ∈ s.remaining.erase u := by
-            intro x hx
-            have hxold : x ∈ s.remaining := hinv.queue_remaining x (by
-              rw [hview]
-              simp [hx])
-            have hxu : x ≠ u := by
-              intro heq
-              subst x
-              have h := hinv.queue_nodup
-              rw [hview] at h
-              exact (List.nodup_cons.mp h).1 hx
-            exact (hinv.remaining_nodup.mem_erase_iff).mpr ⟨hxu, hxold⟩
-          have hqtail_zero : ∀ x ∈ Queue.contents queue, s.degrees x = 0 := by
-            intro x hx
-            exact hinv.queue_zero x (by rw [hview]; simp [hx])
-          have hqupd := updateNeighbors_queue_invariant g u (s.remaining.erase u)
-            (neighborScan g u) s.degrees queue (neighborScan_nodup g u) hqtail_nodup
-            hqtail_remaining hqtail_zero
-          rw [hupd] at hqupd
-          constructor
-          · exact hinv.remaining_nodup.erase u
-          · rw [List.nodup_append]
-            refine ⟨hinv.output_nodup, by simp, ?_⟩
-            intro p hp x hx
-            simp only [List.mem_singleton] at hx
-            subst x
-            exact fun heq => hinv.disjoint u (heq ▸ hp) hurem
-          · intro v
-            rw [hinv.coverage v]
-            change (v ∈ s.output ∨ v ∈ s.remaining) ↔
-              v ∈ s.output ++ [u] ∨ v ∈ s.remaining.erase u
-            simp only [List.mem_append, List.mem_singleton]
-            rw [hinv.remaining_nodup.mem_erase_iff]
-            constructor
-            · rintro (hv | hv)
-              · exact Or.inl (Or.inl hv)
-              · by_cases h : v = u
-                · exact Or.inl (Or.inr h)
-                · exact Or.inr ⟨h, hv⟩
-            · rintro (hv | hv)
-              · rcases hv with hv | rfl
-                · exact Or.inl hv
-                · exact Or.inr hurem
-              · exact Or.inr hv.2
-          · intro v hvout hverase
-            change v ∈ s.output ++ [u] at hvout
-            change v ∈ s.remaining.erase u at hverase
-            simp only [List.mem_append, List.mem_singleton] at hvout
-            rcases hvout with hvout | rfl
-            · exact hinv.disjoint v hvout (List.mem_of_mem_erase hverase)
-            · exact ((hinv.remaining_nodup.mem_erase_iff.mp hverase).1 rfl).elim
-          · rw [List.length_erase_of_mem hurem, List.length_append]
-            simp only [List.length_singleton]
-            have hpos := List.length_pos_of_mem hurem
-            have hlen := hinv.length_eq
-            omega
-          · intro v hv
-            have h := updateNeighbors_preserves_indegree g s.remaining u hurem
-              s.degrees hinv.degrees queue v hv
-            simpa [hupd] using h
-          · exact hqupd.1
-          · exact fun v hv => (hqupd.2 v hv).1
-          · exact fun v hv => (hqupd.2 v hv).2
-          · intro v hvrem hvzero
-            change v ∈ Queue.contents queue'
-            change degrees v = 0 at hvzero
-            have hviewupd := updateNeighbors_contents g u (s.remaining.erase u)
-              (neighborScan g u) s.degrees queue (neighborScan_nodup g u)
-            rw [hupd] at hviewupd
-            rw [hviewupd]
-            have hdegreeupd := updateNeighbors_degree_apply g u (s.remaining.erase u)
-              (neighborScan g u) s.degrees queue v (neighborScan_nodup g u)
-            rw [hupd] at hdegreeupd
-            change degrees v = _ at hdegreeupd
-            rw [hdegreeupd] at hvzero
-            by_cases holdzero : s.degrees v = 0
-            · apply List.mem_append_left
-              have hvoldq := hinv.zero_queued v (List.mem_of_mem_erase hvrem) holdzero
-              rw [hview] at hvoldq
-              simp only [List.mem_cons] at hvoldq
-              rcases hvoldq with h | h
-              · subst v
-                exact (((hinv.remaining_nodup.mem_erase_iff).mp hvrem).1 rfl).elim
-              · exact h
-            · apply List.mem_append_right
-              simp only [newlyReady, List.mem_filter]
-              have hvedge : g.hasEdge u v = true := by
-                by_contra hne
-                have hef : g.hasEdge u v = false := Bool.eq_false_of_not_eq_true hne
-                simp [hef, holdzero] at hvzero
-              have hvscan : v ∈ neighborScan g u := (mem_neighborScan g u v).2 hvedge
-              have hdegree : s.degrees v = 1 := by
-                simp [hvscan, hvrem, hvedge] at hvzero
-                omega
-              exact ⟨hvscan, by simp [hvrem, hvedge, hdegree]⟩
-          · intro r hr p hp
-            change r ∈ s.remaining.erase u at hr
-            change p ∈ s.output ++ [u] at hp
-            simp only [List.mem_append, List.mem_singleton] at hp
-            rcases hp with hp | rfl
-            · exact hinv.cross_edges r (List.mem_of_mem_erase hr) p hp
-            · exact indegree_zero_edge_false g s.remaining p r
-                (List.mem_of_mem_erase hr) (hinv.degrees p hurem ▸ huzero)
-          · intro p hp
-            change p ∈ s.output ++ [u] at hp
-            simp only [List.mem_append, List.mem_singleton] at hp
-            rcases hp with hp | rfl
-            · exact hinv.output_no_self p hp
-            · exact indegree_zero_edge_false g s.remaining p p hurem
-                (hinv.degrees p hurem ▸ huzero)
-          · rw [List.pairwise_append]
-            refine ⟨hinv.output_ordered, by simp, ?_⟩
-            intro p hp x hx
-            simp only [List.mem_singleton] at hx
-            subst x
-            exact hinv.cross_edges u hurem p hp
+      have hview := Queue.contents_eq_cons_of_dequeue?_eq_some hq
+      refine ⟨u, queue, hview, hinv.queue_remaining u (by rw [hview]; simp), ?_⟩
+      simpa [step, hq] using hstep.symm
+
+private theorem step_invariant {α : Type u} [DecidableEq α]
+    (g : DirectedAdjacency α) (s s' : State α) (hinv : StateInvariant g s)
+    (hstep : step g s = some s') : StateInvariant g s' := by
+  obtain ⟨u, queue, hview, hurem, rfl⟩ := step_eq_some_spec g s s' hinv hstep
+  rcases hupd : updateNeighbors g u (s.remaining.erase u) (neighborScan g u)
+      s.degrees queue with ⟨degrees, queue'⟩
+  have huzero : s.degrees u = 0 := hinv.queue_zero u (by rw [hview]; simp)
+  have hqtail_nodup : (Queue.contents queue).Nodup := by
+    have h := hinv.queue_nodup
+    rw [hview] at h
+    exact h.tail
+  have hqtail_remaining : ∀ x ∈ Queue.contents queue, x ∈ s.remaining.erase u := by
+    intro x hx
+    have hxold : x ∈ s.remaining := hinv.queue_remaining x (by
+      rw [hview]
+      simp [hx])
+    have hxu : x ≠ u := by
+      intro heq
+      subst x
+      have h := hinv.queue_nodup
+      rw [hview] at h
+      exact (List.nodup_cons.mp h).1 hx
+    exact (hinv.remaining_nodup.mem_erase_iff).mpr ⟨hxu, hxold⟩
+  have hqtail_zero : ∀ x ∈ Queue.contents queue, s.degrees x = 0 := by
+    intro x hx
+    exact hinv.queue_zero x (by rw [hview]; simp [hx])
+  have hqupd := updateNeighbors_queue_invariant g u (s.remaining.erase u)
+    (neighborScan g u) s.degrees queue (neighborScan_nodup g u) hqtail_nodup
+    hqtail_remaining hqtail_zero
+  rw [hupd] at hqupd
+  constructor
+  · exact hinv.remaining_nodup.erase u
+  · rw [List.nodup_append]
+    refine ⟨hinv.output_nodup, by simp, ?_⟩
+    intro p hp x hx
+    simp only [List.mem_singleton] at hx
+    subst x
+    exact fun heq => hinv.disjoint u (heq ▸ hp) hurem
+  · intro v
+    rw [hinv.coverage v]
+    change (v ∈ s.output ∨ v ∈ s.remaining) ↔
+      v ∈ s.output ++ [u] ∨ v ∈ s.remaining.erase u
+    simp only [List.mem_append, List.mem_singleton]
+    rw [hinv.remaining_nodup.mem_erase_iff]
+    constructor
+    · rintro (hv | hv)
+      · exact Or.inl (Or.inl hv)
+      · by_cases h : v = u
+        · exact Or.inl (Or.inr h)
+        · exact Or.inr ⟨h, hv⟩
+    · rintro (hv | hv)
+      · rcases hv with hv | rfl
+        · exact Or.inl hv
+        · exact Or.inr hurem
+      · exact Or.inr hv.2
+  · intro v hvout hverase
+    change v ∈ s.output ++ [u] at hvout
+    change v ∈ s.remaining.erase u at hverase
+    simp only [List.mem_append, List.mem_singleton] at hvout
+    rcases hvout with hvout | rfl
+    · exact hinv.disjoint v hvout (List.mem_of_mem_erase hverase)
+    · exact ((hinv.remaining_nodup.mem_erase_iff.mp hverase).1 rfl).elim
+  · rw [List.length_erase_of_mem hurem, List.length_append]
+    simp only [List.length_singleton]
+    have hpos := List.length_pos_of_mem hurem
+    have hlen := hinv.length_eq
+    omega
+  · intro v hv
+    have h := updateNeighbors_preserves_indegree g s.remaining u hurem
+      s.degrees hinv.degrees queue v hv
+    simpa [hupd] using h
+  · exact hqupd.1
+  · exact fun v hv => (hqupd.2 v hv).1
+  · exact fun v hv => (hqupd.2 v hv).2
+  · intro v hvrem hvzero
+    change v ∈ Queue.contents queue'
+    change degrees v = 0 at hvzero
+    have hviewupd := updateNeighbors_contents g u (s.remaining.erase u)
+      (neighborScan g u) s.degrees queue (neighborScan_nodup g u)
+    rw [hupd] at hviewupd
+    rw [hviewupd]
+    have hdegreeupd := updateNeighbors_degree_apply g u (s.remaining.erase u)
+      (neighborScan g u) s.degrees queue v (neighborScan_nodup g u)
+    rw [hupd] at hdegreeupd
+    change degrees v = _ at hdegreeupd
+    rw [hdegreeupd] at hvzero
+    by_cases holdzero : s.degrees v = 0
+    · apply List.mem_append_left
+      have hvoldq := hinv.zero_queued v (List.mem_of_mem_erase hvrem) holdzero
+      rw [hview] at hvoldq
+      simp only [List.mem_cons] at hvoldq
+      rcases hvoldq with h | h
+      · subst v
+        exact (((hinv.remaining_nodup.mem_erase_iff).mp hvrem).1 rfl).elim
+      · exact h
+    · apply List.mem_append_right
+      simp only [newlyReady, List.mem_filter]
+      have hvedge : g.hasEdge u v = true := by
+        by_contra hne
+        have hef : g.hasEdge u v = false := Bool.eq_false_of_not_eq_true hne
+        simp [hef, holdzero] at hvzero
+      have hvscan : v ∈ neighborScan g u := (mem_neighborScan g u v).2 hvedge
+      have hdegree : s.degrees v = 1 := by
+        simp [hvscan, hvrem, hvedge] at hvzero
+        omega
+      exact ⟨hvscan, by simp [hvrem, hvedge, hdegree]⟩
+  · intro r hr p hp
+    change r ∈ s.remaining.erase u at hr
+    change p ∈ s.output ++ [u] at hp
+    simp only [List.mem_append, List.mem_singleton] at hp
+    rcases hp with hp | rfl
+    · exact hinv.cross_edges r (List.mem_of_mem_erase hr) p hp
+    · exact indegree_zero_edge_false g s.remaining p r
+        (List.mem_of_mem_erase hr) (hinv.degrees p hurem ▸ huzero)
+  · intro p hp
+    change p ∈ s.output ++ [u] at hp
+    simp only [List.mem_append, List.mem_singleton] at hp
+    rcases hp with hp | rfl
+    · exact hinv.output_no_self p hp
+    · exact indegree_zero_edge_false g s.remaining p p hurem
+        (hinv.degrees p hurem ▸ huzero)
+  · rw [List.pairwise_append]
+    refine ⟨hinv.output_ordered, by simp, ?_⟩
+    intro p hp x hx
+    simp only [List.mem_singleton] at hx
+    subst x
+    exact hinv.cross_edges u hurem p hp
 
 /-- **Outcome of Kahn's topological sort.** The result of Kahn's topological sorting algorithm on a
 graph with vertices of type $\alpha$ is either a success, carrying a list of vertices, or a failure,
@@ -562,22 +563,10 @@ private theorem step_none_queue_contents_nil {α : Type u} [DecidableEq α]
 private theorem step_remaining_length {α : Type u} [DecidableEq α]
     (g : DirectedAdjacency α) (s s' : State α) (hinv : StateInvariant g s)
     (h : step g s = some s') : s'.remaining.length + 1 = s.remaining.length := by
-  cases hq : s.queue.dequeue? with
-  | none => simp [step, hq] at h
-  | some pair =>
-      rcases pair with ⟨u, queue⟩
-      have hview := Queue.contents_eq_cons_of_dequeue?_eq_some hq
-      have hurem : u ∈ s.remaining := hinv.queue_remaining u (by rw [hview]; simp)
-      cases hupd : updateNeighbors g u (s.remaining.erase u) (neighborScan g u)
-          s.degrees queue with
-      | mk degrees queue' =>
-          have hs' : s' =
-              (s.remaining.erase u, degrees, queue', s.output ++ [u]) := by
-            simpa [step, hq, hupd] using h.symm
-          subst s'
-          rw [List.length_erase_of_mem hurem]
-          have hpos := List.length_pos_of_mem hurem
-          omega
+  obtain ⟨u, queue, -, hurem, rfl⟩ := step_eq_some_spec g s s' hinv h
+  rw [List.length_erase_of_mem hurem]
+  have hpos := List.length_pos_of_mem hurem
+  omega
 
 private theorem loop_spec {α : Type u} [DecidableEq α]
     (g : DirectedAdjacency α) (fuel : Nat) (s : State α) (hinv : StateInvariant g s)
@@ -1480,11 +1469,7 @@ public theorem failure_cycle {α : Type u} [DecidableEq α] [Hashable α]
   have hne := (failure_remainder g processed remaining h).1
   have hpred : ∀ v ∈ remaining, ∃ u ∈ remaining, g.hasEdge u v = true := by
     intro v hv
-    have hpos := failure_positive_indegree g processed remaining h v hv
-    rw [indegreeWithin, List.countP_eq_length_filter, List.length_pos_iff] at hpos
-    obtain ⟨u, hu⟩ := List.exists_mem_of_ne_nil _ hpos
-    simp only [List.mem_filter] at hu
-    exact ⟨u, hu.1, hu.2⟩
+    exact List.countP_pos_iff.mp (failure_positive_indegree g processed remaining h v hv)
   obtain ⟨cycle, hcycle, hnodup, hchain, hclose, hmem⟩ :=
     exists_nodup_cycle_of_internal_predecessor g.hasEdge remaining hne hpred
   exact ⟨cycle, (directedCycleIn_iff g remaining cycle).2
