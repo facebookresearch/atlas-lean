@@ -31,6 +31,6 @@ None.
 
 ## Sources
 
-- A. Iken, The effect of the subglacial water pressure on the sliding velocity of a glacier in an idealized numerical model, Journal of Glaciology 27 (1981).
-- C. Schoof, The effect of cavitation on glacier sliding, Proceedings of the Royal Society A 461 (2005).
+- A. Iken, The effect of the subglacial water pressure on the sliding velocity of a glacier in an idealized numerical model, Journal of Glaciology 27 (1981), pp. 407-421, [DOI:10.3189/s0022143000011448](https://doi.org/10.3189/s0022143000011448).
+- C. Schoof, The effect of cavitation on glacier sliding, Proceedings of the Royal Society A 461 (2005), pp. 609-627, [DOI:10.1098/rspa.2004.1350](https://doi.org/10.1098/rspa.2004.1350).
 - K. M. Cuffey and W. S. B. Paterson, The Physics of Glaciers, 4th ed., Academic Press (2010).

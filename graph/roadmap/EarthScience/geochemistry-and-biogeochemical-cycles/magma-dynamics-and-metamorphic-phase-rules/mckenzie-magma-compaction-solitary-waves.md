@@ -40,6 +40,6 @@ $$|\xi|=\sqrt{A+\tfrac{1}{2}}\left[2\sqrt{A-f}+\frac{1}{\sqrt{A-1}}\ln\frac{\sqr
 
 ## Sources
 
-- D. McKenzie, The generation and compaction of partially molten rock, Journal of Petrology 25 (1984).
-- D. R. Scott and D. J. Stevenson, Magma solitons, Geophysical Research Letters 11 (1984).
-- V. Barcilon and F. M. Richter, Nonlinear waves in compacting media, Journal of Fluid Mechanics 164 (1986).
+- D. McKenzie, The generation and compaction of partially molten rock, Journal of Petrology 25 (1984), pp. 713-765, [DOI:10.1093/petrology/25.3.713](https://doi.org/10.1093/petrology/25.3.713).
+- D. R. Scott and D. J. Stevenson, Magma solitons, Geophysical Research Letters 11 (1984), pp. 1161-1164, [DOI:10.1029/gl011i011p01161](https://doi.org/10.1029/gl011i011p01161).
+- V. Barcilon and F. M. Richter, Nonlinear waves in compacting media, Journal of Fluid Mechanics 164 (1986), pp. 429-448, [DOI:10.1017/s0022112086002628](https://doi.org/10.1017/s0022112086002628).
