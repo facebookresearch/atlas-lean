@@ -30,7 +30,7 @@ Thus one additional equation suffices in degree $r+1$, and equations of degree a
 
 ## Proof depends on
 
-- Remark 2.1 identifies equations of degree $n\ge2$ modulo lower-degree equations with the degree-$n$ part of first Koszul homology on $x_1t,\ldots,x_st,yt$ in $R[It]$.
+- Remark 2.1 identifies the new degree-$n$ relations ($n\ge2$) with the degree-$n$ part of the first homology of the finite-family Koszul complex ([Family Complex](../../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/family-complex.md)) on $x_1t,\ldots,x_st,yt$ over $R[It]$.
 - Lemma 3.1 relates that homology to the displayed colon quotient by a short exact sequence obtained by adjoining $yt$ to the list $x_1t,\ldots,x_st$.
 - Lemma 3.3 gives the vanishing of first Koszul homology on $x_1t,\ldots,x_st$ in degrees $n\ge2$ under the two regularity hypotheses, so the map to the colon quotient is an isomorphism.
 
