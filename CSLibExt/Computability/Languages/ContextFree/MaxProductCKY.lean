@@ -91,7 +91,8 @@ private theorem chartAux_congr (T : Type*) [DecidableEq T] (g : ContextFreeGramm
 
 -- The hypotheses `hcnf`, `hnoempty`, `hq` and `hn` and the two finiteness instances belong to
 -- the wanted statement and are kept, but the construction of the chart does not use them. For
--- this reason the unused-variables linter is off and `unusedArguments` is not run here.
+-- this reason the unused-variables linter is off and `unusedArguments` is silenced here. The name
+-- is the wanted statement's, so `defsWithUnderscore` is silenced too.
 set_option linter.unusedVariables false in
 /-- The max-product CKY chart for a nonempty input and a normalized finite
 PCFG in Chomsky normal form without empty productions. Indices are inclusive
@@ -106,7 +107,7 @@ equal products need no tie-breaking or backpointers.
 Source: Michael Collins, *Probabilistic Context-Free Grammars*, §§1.1,
 3.2 and 3.4.1–3.4.2, equation (1) and Figure 6:
 https://www.cs.columbia.edu/~mcollins/courses/nlp2011/notes/pcfgs.pdf. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments defsWithUnderscore]
 noncomputable def max_product_cky_score (T : Type*) [Fintype T]
     [DecidableEq T] (g : ContextFreeGrammar T) [Fintype g.NT]
     [DecidableEq g.NT] (hcnf : IsChomskyNormalForm g)
@@ -377,10 +378,10 @@ private theorem chart_spec (q : ContextFreeRule T g.NT → ℝ) (hq : IsRuleWeig
         · exact h0
       · rfl
 
-/-- **Max-product CKY scores are largest parse weights.** Let `g` be a
+/-- **Max-product CKY scores are largest parse weights.** Let $g$ be a
 context-free grammar over a finite terminal alphabet, with finitely many nonterminals and a
 finite rule set in Chomsky normal form with no rule whose right side is empty, and let $q$ be
-normalized rule weights on `g`: nonnegative, and summing to $1$ over the rules of each
+normalized rule weights on $g$: nonnegative, and summing to $1$ over the rules of each
 nonterminal. Fix a sentence $x_1 \dots x_n$ of $n \ge 1$ terminals and let $\pi$ be its
 max-product CKY parse score. For a span $1 \le i \le j \le n$ and a nonterminal $X$, let
 $T(i, j, X)$ be the set of valid derivation trees with root $X$ and yield $x_i \dots x_j$, and

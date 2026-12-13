@@ -26,7 +26,7 @@ open Cslib.Language Cslib.MaxProductCKYWanted
 namespace CSLibExtTest.Computability.Languages.ContextFree.MaxProductCKY
 
 /-- Finiteness of the nonterminals of the Chi-Geman grammar. -/
-instance : Fintype ambG.NT := inferInstanceAs (Fintype Unit)
+instance instFintypeAmbGNT : Fintype ambG.NT := inferInstanceAs (Fintype Unit)
 
 /-- The Chi-Geman grammar has no empty production. -/
 theorem ambG_noempty : ∀ r ∈ ambG.rules, r.output ≠ [] := by
@@ -94,10 +94,10 @@ def lexG : ContextFreeGrammar Bool where
   rules := {⟨(), [Symbol.terminal true]⟩, ⟨(), [Symbol.terminal false]⟩}
 
 /-- Decidable equality on the nonterminals of `lexG`. -/
-instance : DecidableEq lexG.NT := inferInstanceAs (DecidableEq Unit)
+instance instDecidableEqLexGNT : DecidableEq lexG.NT := inferInstanceAs (DecidableEq Unit)
 
 /-- Finiteness of the nonterminals of `lexG`. -/
-instance : Fintype lexG.NT := inferInstanceAs (Fintype Unit)
+instance instFintypeLexGNT : Fintype lexG.NT := inferInstanceAs (Fintype Unit)
 
 /-- The rules of `lexG`. -/
 theorem lexG_rules : lexG.rules =
