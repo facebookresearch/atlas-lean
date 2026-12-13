@@ -52,7 +52,7 @@ This is Garg and Taki's route (reductions, then bag filling from seeded bags), r
   An agent's value for all goods is at least `n μ_i = r_n μ_i + (n - 1) · 3 r_n μ_i / 2`
   (`card_mul_maximinShare_le`, `mmsRatio_add_mul`), which is exactly what bag filling needs.
 
-Public helpers: `maximinShare_nonneg`, `unionList` and its lemmas, `exists_bagFilling`, `mmsRatio`
+Public helpers: `unionList` and its lemmas, `exists_bagFilling`, `mmsRatio`
 and its lemmas, `exists_of_reduction`, `seedBag`, `bagPool` and their lemmas,
 `exists_mmsRatio_ordered` and `exists_mmsRatio_aux`.
 
@@ -77,17 +77,6 @@ namespace MathlibExt.GameTheory.FairDivision.Indivisible
 section Helpers
 
 variable {ι γ : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι] [Fintype γ] [DecidableEq γ]
-
--- With nonnegative values, an agent's maximin share is nonnegative.
-theorem maximinShare_nonneg (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) (i : ι) :
-    0 ≤ maximinShare v i := by
-  have : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
-  unfold maximinShare
-  obtain ⟨A⟩ := this
-  refine le_trans ?_ (Finset.le_max' _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ A)))
-  refine Finset.le_min' _ _ _ fun x hx => ?_
-  obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hx
-  exact Finset.sum_nonneg fun g _ => hv i g
 
 end Helpers
 
@@ -474,7 +463,7 @@ theorem exists_of_reduction (w : ι → γ → ℝ) (hw : ∀ i g, 0 ≤ w i g) 
     rw [value_extend w X₀ i Y k hk]
     have hnn : 0 ≤ restrictedMaximinShare w X₀ (Finset.univ.erase i) ⟨k, hk⟩ := by
       have : Nonempty ↥(Finset.univ.erase i) := ⟨⟨k, hk⟩⟩
-      exact maximinShare_nonneg _ (fun _ _ => hw _ _) _
+      exact maximinShare_nonneg_of_nonneg (fun _ _ => hw _ _) _
     calc r * maximinShare w k
         ≤ r * restrictedMaximinShare w X₀ (Finset.univ.erase i) ⟨k, hk⟩ :=
           mul_le_mul_of_nonneg_left (hred k hki) hr
@@ -572,7 +561,7 @@ theorem exists_mmsRatio_ordered (hn : 2 ≤ Fintype.card ι)
   have hrr' : r ≤ mmsRatio (n - 1) := by
     have := mmsRatio_succ_le (n := n - 1) (by omega)
     rwa [Nat.sub_add_cancel (by omega)] at this
-  have hμ : ∀ i, 0 ≤ maximinShare w i := maximinShare_nonneg w hw
+  have hμ : ∀ i, 0 ≤ maximinShare w i := maximinShare_nonneg_of_nonneg hw
   have hother : ∀ i : ι, ∃ j, j ≠ i := fun i => by
     obtain ⟨j, hj⟩ := Fintype.exists_ne_of_one_lt_card (by omega) i
     exact ⟨j, hj⟩
@@ -793,7 +782,7 @@ theorem exists_alphaMMS_two_thirds {ι : Type u} {γ : Type*} [Fintype ι] [Fint
       rw [hσ k]
       exact hv i (σ k))
   have hA := hord.2.2.2 (mmsRatio n) A' hA'
-  have hμ := maximinShare_nonneg v hv
+  have hμ := maximinShare_nonneg_of_nonneg hv
   refine ⟨⟨choosingAllocation v A', ?_⟩, ⟨choosingAllocation v A', ?_⟩⟩
   · rw [(alphaMMSPredicates v).2.1]
     exact ⟨hv, ⟨mmsRatio_pos hn1, mmsRatio_le_one hn1⟩, hA⟩

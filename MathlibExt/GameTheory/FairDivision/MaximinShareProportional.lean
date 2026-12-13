@@ -80,6 +80,12 @@ theorem exists_le_maximinShare (v : ι → γ → ℝ) (i : ι) (A : γ → ι) 
   apply Finset.le_max'
   exact Finset.mem_image_of_mem _ (Finset.mem_univ A)
 
+-- With nonnegative values, maximin shares are nonnegative.
+theorem maximinShare_nonneg_of_nonneg {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) (i : ι) :
+    0 ≤ maximinShare v i := by
+  obtain ⟨j, hj⟩ := exists_le_maximinShare v i fun _ => i
+  exact (Finset.sum_nonneg fun g _ => hv i g).trans hj
+
 -- The bundles of an allocation together hold every good once.
 omit [DecidableEq γ] [Nonempty ι] in
 theorem sum_bundleValue_bundle (v : ι → γ → ℝ) (i : ι) (A : γ → ι) :
