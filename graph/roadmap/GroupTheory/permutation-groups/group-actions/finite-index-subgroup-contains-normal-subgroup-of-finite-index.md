@@ -17,6 +17,8 @@ Proof prerequisites:
 - [The kernel of a homomorphism from a group is a normal subgroup](../../group-basics/homomorphisms-and-isomorphism-theorems/kernel-is-normal.md)
 - [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md)
 
+See also: [normal core](../../group-basics/cosets-index-and-normality/normal-core.md); [kernel of the action of $G$ on the left cosets of $H$](kernel-of-action-on-cosets-is-normal-core.md).
+
 ## Sources
 
 - K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf, Theorem 6.8(i) and its proof, p. 25.

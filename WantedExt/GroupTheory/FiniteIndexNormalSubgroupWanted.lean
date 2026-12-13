@@ -15,12 +15,11 @@ namespace WantedExt.GroupTheory.FiniteIndexNormalSubgroupWanted
 
 /-- **A subgroup of finite index contains a normal subgroup of finite index.** Let `G` be a
 group and `H` a subgroup of `G` of finite index (`H.FiniteIndex`). Then `G` has a normal
-subgroup `N` of `G` of finite index with `N ≤ H` (for instance the normal core
-`H.normalCore`).
+subgroup `N` of `G` of finite index with `N ≤ H`.
 
 Source: K. Conrad, *Group actions*, expository notes,
 <https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf>, Theorem 6.8(i) and its
-proof, p. 25; the normal-core form is Mathlib's `Subgroup.finiteIndex_normalCore`. -/
+proof, p. 25. -/
 public theorem_wanted exists_normal_finiteIndex_le {G : Type*} [Group G] (H : Subgroup G)
     [H.FiniteIndex] : ∃ N : Subgroup G, N.Normal ∧ N.FiniteIndex ∧ N ≤ H
 
