@@ -19,8 +19,8 @@ open scoped NNReal
 
 local notation "H[" μ "]" => (fun t : ℝ => ∫ x : ℝ, max (x - t) 0 - max x 0 ∂μ)
 
--- Jiří Lebl, Basic Analysis I, v6.3, §4.1, Exercise 4.1.9, p. 160: the derivative of a
--- differentiable Lipschitz function is bounded by its Lipschitz constant in absolute value.
+-- Jiří Lebl, Basic Analysis I, v6.3, §4.1, Exercise 4.1.9, p. 160 asks for boundedness of
+-- the derivative of a differentiable Lipschitz function. Here its Lipschitz constant is a bound.
 example {f : ℝ → ℝ} {K : ℝ≥0} (_hf : Differentiable ℝ f) (hK : LipschitzWith K f) :
     ∀ t, |deriv f t| ≤ K := fun _ => norm_deriv_le_of_lipschitz hK
 
@@ -61,7 +61,7 @@ example : let m (n : ℕ) := ((2 : ENNReal)⁻¹ ^ n) • Measure.dirac ((2 : �
     rw [Measure.sum_apply _ (measurableSet_singleton _)]
     simp [m]
 
--- Rational threshold values suffice, without a mass or moment assumption.
+-- Rational thresholds suffice for finite measures; their masses need not agree in advance.
 example {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (h : ∀ q : ℚ, H[μ] q = H[ν] q) : μ = ν := by
   apply (μ.eq_iff_centered_hinge_eqOn_dense ν (Rat.denseRange_cast (𝕜 := ℝ))).mpr
@@ -72,4 +72,8 @@ example : EqOn H[Measure.dirac (0 : ℝ)] H[(0 : Measure ℝ)] (Ici 0) ∧
     Measure.dirac (0 : ℝ) ≠ 0 := by
   constructor
   · intro t ht; simp [integral_dirac, max_eq_right (neg_nonpos.mpr ht)]
-  · intro h; have hh := congrArg (fun μ : Measure ℝ => μ univ) h; simp at hh
+  · intro h
+    have onRat := ((Measure.dirac (0 : ℝ)).eq_iff_centered_hinge_eqOn_dense
+      (0 : Measure ℝ) (Rat.denseRange_cast (𝕜 := ℝ))).mp h
+    have atNeg := onRat (show (-1 : ℝ) ∈ Set.range ((↑) : ℚ → ℝ) from ⟨-1, by norm_num⟩)
+    norm_num [integral_dirac] at atNeg
