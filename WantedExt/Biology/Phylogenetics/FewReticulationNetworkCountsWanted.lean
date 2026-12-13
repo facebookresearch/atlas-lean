@@ -36,11 +36,9 @@ The networks and the four counts are
 `Domains.Biology.Phylogenetics.FewReticulationNetworkCounts`.
 
 The source defines the independent vertices and pairs through drawings of the network and a
-symmetry line, which this module does not formalize. Its labelling theorem is stated in the
-equivalent form its proof uses: the leaf labellings of a network are the orbit of the
-permutations of its labels, whose stabilizer $F(\tilde N)$ has $2^f$ elements, so the number of
-labellings times the number of label symmetries is $\ell!$ and the number of label symmetries
-is a power of two. The exponent is not identified with the source's $f$ here.
+symmetry line, which this module does not formalize. We state two weaker assertions: the
+orbit–stabilizer identity for leaf relabellings and the fact that the stabilizer order is a power
+of two. We do not identify its exponent with the independent-vertex and independent-pair count.
 
 ## References
 
@@ -62,7 +60,7 @@ open Domains.Biology.Phylogenetics.FewReticulationNetworkCounts
 /-! ### The exponential generating functions -/
 
 /-- **The number of vertices of a binary phylogenetic network** (Fuchs, Gittenberger and
-Mansouri, Section 1). A network with $\ell$ leaves and $k$ reticulation vertices has
+Mansouri, Section 1). A finite network with $\ell$ leaves and $k$ reticulation vertices has
 $2\ell + 2k - 1$ vertices.
 
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
@@ -263,10 +261,11 @@ theorem_wanted relabellings_mul_labelSymmetries {m ℓ : ℕ} (p : LeafLabelled 
       ∃ f : ℕ, labelSymmetries p = 2 ^ f
 
 /-- **Counts of a label-closed class have a power of two as denominator** (Fuchs, Gittenberger
-and Mansouri, Appendix, Corollary). Let $\mathcal C$ be a finite set of leaf-labelled networks
-with $\ell$ labelled leaves, closed under relabelling the leaves along a permutation and under
-isomorphisms fixing the root and the labels. Then the number of its isomorphism classes,
-divided by $\ell!$, is a fraction whose denominator is a power of two.
+and Mansouri, Appendix, Corollary). Fix natural numbers $m$ and $\ell$. Let $\mathcal C$ be a
+finite set of binary phylogenetic network presentations on `Fin m` whose leaves are labelled
+bijectively by `Fin ℓ`. Assume it is closed under permuting the leaf labels and under
+isomorphisms preserving the root and every leaf label. Then the number of its isomorphism
+classes divided by $\ell!$ is a fraction whose denominator is a power of two.
 
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,

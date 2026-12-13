@@ -36,8 +36,9 @@ private theorem inDegree_eq (v : Fin n) :
 
 /-- The out-degree as the number of vertices with an edge out of the vertex. -/
 private theorem outDegree_eq (v : Fin n) :
-    outDegree G v = (Finset.univ.filter fun w => G.Adj v w).card := by
-  rw [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype]
+    Digraph.SecondNeighborhood.outDegree G v = (Finset.univ.filter fun w => G.Adj v w).card := by
+  change Nat.card {w : Fin n // G.Adj v w} = _
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 /-- The number of reticulation vertices as a count over the vertices. -/
 private theorem reticulationCount_eq :
