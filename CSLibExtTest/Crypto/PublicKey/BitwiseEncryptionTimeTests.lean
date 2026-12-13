@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.ComputerScience.BitwiseEncryption
+import CSLibExt.Crypto.PublicKey.BitwiseEncryptionTime
 
 /-!
 # Tests for bit-by-bit encryption security with explicit reduction cost
@@ -16,8 +16,9 @@ import CSLibExt.ComputerScience.BitwiseEncryption
 Three-bit words with the all-true/all-false adversary exercise the concrete advantage
 bound, the reduction-guess equality and the transition-count bound, on a concrete
 identity encryption with one-step subroutines. The exact runtime is four: one step
-choosing, one guessing and two encrypting, skipping the challenge coordinate. These tests
-exercise the quantitative conjunct only; they do not test asymptotic security transfer.
+choosing, one guessing and two encrypting, skipping the challenge coordinate. The security
+transfer is exercised on a message-ignoring bit scheme, secure against every adversary
+family, with every word-adversary family admissible.
 
 Source: C. Gentry, "Fully Homomorphic Encryption Using Ideal Lattices", STOC 2009,
 pp. 169–178; D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography",
@@ -39,40 +40,6 @@ private noncomputable def testAdversary {PK : Type*} :
   coins := PMF.pure ()
   choose _ _ := ((fun _ => true), (fun _ => false))
   guess _ cs _ := cs ⟨0, by decide⟩
-
-/-- Three-bit words satisfy the concrete bound with the test adversary's reduction. -/
-private theorem test_bound {PK SK Rnd : ℕ → Type*} [∀ n, Nonempty (Rnd n)]
-    (E : (n : ℕ) → PKEScheme Bool (PK n) (SK n) Bool)
-    (encR : (n : ℕ) → PK n → Bool → Rnd n → Bool) (ρ : (n : ℕ) → PMF (Rnd n))
-    (hE : ∀ n pk m, (E n).enc pk m = (ρ n).map (encR n pk m))
-    (hsecure : PubCPASecure E (fun n => Unit × ℕ × (Fin (testLength n) → Rnd n))
-      (fun _ => True))
-    (n : ℕ)
-    (choose : BitwiseSubroutine (PK n × Unit)
-      ((Fin (testLength n) → Bool) × (Fin (testLength n) → Bool)))
-    (guess : BitwiseSubroutine (PK n × (Fin (testLength n) → Bool) × Unit) Bool)
-    (encrypt : BitwiseSubroutine (PK n × Bool × Rnd n) Bool)
-    (tA tEnc : ℕ)
-    (hChoose : ∀ pk r, choose.run (pk, r) = testAdversary.choose pk r)
-    (hGuess : ∀ pk cs r, guess.run (pk, cs, r) = testAdversary.guess pk cs r)
-    (hEncrypt : ∀ pk m rs, encrypt.run (pk, m, rs) = encR n pk m rs)
-    (hA : ∀ pk r cs, choose.time (pk, r) + guess.time (pk, cs, r) ≤ tA)
-    (hEnc : ∀ pk m rs, encrypt.time (pk, m, rs) ≤ tEnc) :
-    ∃ b : Bool,
-      pubCpaAdvantage (bitwiseScheme (E n) 3) testAdversary ≤
-        2 * 3 * pubCpaAdvantage (E n)
-          (bitwiseReduction (encR n) (ρ n) testAdversary b) ∧
-      ∀ (pk : PK n) (r : Unit) (j : ℕ) (rs : Fin 3 → Rnd n) (c : Bool),
-        j ∈ (Bitwise.coordinate 3).support →
-          (bitwiseReductionRun choose guess encrypt b pk r j rs c).1 =
-            (bitwiseReduction (encR n) (ρ n) testAdversary b).guess pk c (r, j, rs) ∧
-          (bitwiseReductionRun choose guess encrypt b pk r j rs c).2 ≤ tA + 3 * tEnc := by
-  have hmain := pubCPASecure_bitwiseScheme_with_time (R := fun _ => Unit)
-    (C := fun _ => Bool) E testLength encR ρ hE
-    (fun _ => True) (fun _ => True) testLength_poly (fun _ _ _ => trivial) hsecure
-  obtain ⟨b, hb, htime⟩ := hmain.2 n testAdversary choose guess encrypt tA tEnc
-    hChoose hGuess hEncrypt hA hEnc
-  exact ⟨b, hb, htime⟩
 
 private def oneStepSubroutine {I O : Type} (f : I → O) : BitwiseSubroutine I O where
   State := O × Bool
@@ -161,7 +128,9 @@ private theorem test_runtime (b : Bool) (pk r : Unit) (j : Fin 3)
       oneStepSubroutine_run, Fin.sum_univ_succ, Bitwise.hybridWord, hj]
 
 /-- Three-bit words with identity encryption and one-step subroutines satisfy the
-concrete bound, the reduction-guess equality and the transition-count bound. -/
+concrete bound, the reduction-guess equality and the transition-count bound. Only the second
+conjunct of `pubCPASecure_bitwiseScheme_with_time` is used, which holds whatever the
+admissibility classes, so they are empty here; `test_transfer` exercises the first. -/
 private theorem test_concrete :
     ∃ b : Bool,
       pubCpaAdvantage (bitwiseScheme (testE 0) 3) testAdversary ≤
@@ -187,5 +156,25 @@ private theorem test_concrete :
   obtain ⟨hout, hcost⟩ := htime pk r j rs c hsupport
   obtain ⟨hexact, hguess⟩ := test_runtime b pk r j rs c
   exact ⟨hsupport, hout, hexact, hcost, hguess⟩
+
+private noncomputable def blindE : (n : ℕ) → PKEScheme Bool Unit Unit Unit :=
+  fun _ => ⟨PMF.pure ((), ()), fun _ _ => PMF.pure (), fun _ _ => none⟩
+
+private theorem pubCpaAdvantage_blindE {R : Type*} (n : ℕ)
+    (B : PubCPAAdversary Bool Unit Unit R) : pubCpaAdvantage (blindE n) B = 0 := by
+  rw [pubCpaAdvantage_eq]
+  have h : pubCpaExp (blindE n) B true = pubCpaExp (blindE n) B false := rfl
+  rw [h, advantage_self, zero_div]
+
+/-- The security transfer of three-bit words, with every word-adversary and bit-adversary
+family admissible: the message-ignoring bit scheme `blindE` has advantage zero against every
+adversary, so it is secure, and the word scheme is secure. -/
+private theorem test_transfer :
+    PubCPASecure (fun n => bitwiseScheme (blindE n) 3) (fun _ => Unit) fun _ => True :=
+  (pubCPASecure_bitwiseScheme_with_time (R := fun _ => Unit) (Rnd := fun _ => Unit)
+    (C := fun _ => Unit) blindE testLength (fun _ _ _ _ => ()) (fun _ => PMF.pure ())
+    (fun _ _ _ => (PMF.pure_map (fun _ => ()) ()).symm) (fun _ => True) (fun _ => True)
+    testLength_poly (fun _ _ _ => trivial)
+    (fun B _ => negligibleAdv_zero.mono fun n => (pubCpaAdvantage_blindE n (B n)).le)).1
 
 end CSLibExtTest.ComputerScience.BitwiseEncryption
