@@ -114,7 +114,7 @@ detectors for reliable distributed systems*, Technical Report TR95-1535, Departm
 Science, Cornell University, August 1995,
 §§2.1–2.4 and Figure 1 (not read; unverified); the paper appeared in the Journal of the ACM
 43(2):225–267, 1996. The characterization concerns sets of detectors, not the reductions between
-detectors by which Chandra and Toueg compare the classes. -/
+detectors by which Chandra and Toueg compare the classes (not read; unverified). -/
 theorem detectors_subset_iff {n : ℕ} (hn : 0 < n) {a b : DetectorClass} :
     a.detectors (Proc := Fin n) ⊆ b.detectors ↔
       (3 ≤ n → b.allObservers → a.allObservers) ∧
