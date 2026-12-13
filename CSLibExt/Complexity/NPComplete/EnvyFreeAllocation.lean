@@ -190,21 +190,19 @@ private theorem bitDecode_nat_encodeNat (n : ℕ) : bitDecode (α := ℕ) (encod
   bitDecode_bitEncode n
 
 -- A complete frame followed by the rest of the input.
-private theorem eq_of_undelimit {x p r : List Bool} (h : undelimit x = some (p, r)) :
-    x = delimit p ++ r := by
-  induction x using undelimit.induct generalizing p r with
-  | case1 rest =>
+private theorem eq_of_undelimit :
+    ∀ {x p r : List Bool}, undelimit x = some (p, r) → x = delimit p ++ r
+  | false :: rest, p, r, h => by
     simp only [undelimit, Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨rfl, rfl⟩ := h
     rfl
-  | case2 b input ih =>
+  | true :: b :: input, p, r, h => by
     simp only [undelimit, Option.map_eq_some_iff, Prod.exists, Prod.mk.injEq] at h
     obtain ⟨q, r', hq, rfl, rfl⟩ := h
-    rw [ih hq]
+    rw [eq_of_undelimit hq]
     rfl
-  | case3 x hx1 hx2 =>
-    rw [undelimit.eq_def] at h
-    split at h <;> simp_all
+  | [], _, _, h => nomatch h
+  | [true], _, _, h => nomatch h
 
 -- A bit string that the canonical list decoder reads as `a₀, …, a_{m-1}` consists of `m`
 -- complete frames.
