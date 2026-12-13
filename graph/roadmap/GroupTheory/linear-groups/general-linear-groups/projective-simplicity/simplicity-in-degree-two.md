@@ -1,10 +1,10 @@
 # Simplicity of the projective special linear group in degree two
 
-If a field $F$ has more than three elements, then $\mathrm{PSL}_2(F)$ is simple.
+Let $F$ be a field containing a nonzero element $a$ with $a^2\ne 1$. Then $\mathrm{PSL}_2(F)$ is simple.
 
 ## Remarks
 
-The credited Mathlib theorem assumes that some $a\in F^\times$ satisfies $a^2\ne 1$. It applies to infinite fields as well as finite fields.
+Conrad gives the cardinality formulation: $\mathrm{PSL}_2(F)$ is simple whenever $F$ has more than three elements (*Simplicity of $\mathrm{PSL}_n(F)$*, §3, Theorem 3.5, p. 5).
 
 ## Sources
 
