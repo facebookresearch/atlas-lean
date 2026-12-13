@@ -57,6 +57,7 @@
 - [Reimer Symmetric Box Compression](reimer-symmetric-box-compression/README.md)
 - [Reimer Weight Injection](reimer-weight-injection/README.md)
 - [Revealment Sum](revealment-sum/README.md)
+- [Reward Moment Recursion](reward-moment-recursion/README.md)
 - [Russo Formula](russo-formula/README.md)
 - [Russo Prefactor](russo-prefactor/README.md)
 - [Self Dual Dichotomy](self-dual-dichotomy/README.md)
