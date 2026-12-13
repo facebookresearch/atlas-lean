@@ -23,26 +23,33 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.ObliviousMaxE3SAT
 
 open Cslib.Logic.LegacyPL
 
-/-- The affine assignment with seed `s`: variable `i` receives the inner product
-of the seed bits with `(1, i)`, using `(n - 1).size` bits for the index. -/
+/-- For integers $n, s \ge 0$, let $m$ be the number of binary digits of $n - 1$ (with $m = 0$
+when $n \le 1$). The affine assignment with seed $s$ is the list of $n$ bits whose $i$-th entry,
+for $0 \le i < n$, is $s_0 \oplus \bigoplus_{j < m} (s_{j+1} \wedge i_j)$, where $s_j$ and $i_j$
+denote the $j$-th binary digits of $s$ and $i$. -/
 def affineAssignment (n s : ℕ) : List Bool :=
   (List.range n).map fun i =>
     (List.range (n - 1).size).foldl
       (fun b j => Bool.xor b (s.testBit (j + 1) && i.testBit j)) (s.testBit 0)
 
-/-- Enumerate all seeds of the affine sample space on `n` variables. -/
+/-- For an integer $n \ge 0$, with $m$ the number of binary digits of $n - 1$ (with $m = 0$ when
+$n \le 1$), the list of the affine assignments on $n$ variables with seeds
+$s = 0, 1, \dots, 2^{m+1} - 1$, in this order. -/
 def affineAssignmentList (n : ℕ) : List (List Bool) :=
   (List.range (2 ^ ((n - 1).size + 1))).map (affineAssignment n)
 
-/-- The number of satisfied clause occurrences, reading missing assignment bits
-as false and retaining repeated clauses. -/
+/-- For a CNF formula $\varphi$ and a list of bits $a$, the number of clauses of $\varphi$,
+counted with multiplicity, that contain a literal "variable $i$ takes the value $b$" with
+$a_i = b$, where $a_i$ is the $i$-th entry of $a$ and is read as false when $i$ is at least the
+length of $a$. -/
 def satisfiedClauseCount (φ : CNF) (a : List Bool) : ℕ :=
   φ.countP fun C => C.any fun l =>
     @decide (CNFLiteral.Satisfies (fun i => a.getD i false) l)
       (inferInstanceAs (Decidable (a.getD l.1 false = l.2)))
 
-/-- The eight four-literal clauses excluding the eight even-parity assignments
-of the four-variable affine space. -/
+/-- The CNF formula with one clause for each assignment $a$ in the affine assignment list on $4$
+variables, in list order: the clause of the four literals "variable $i$ takes the value
+$\neg a_i$" for $i = 0, 1, 2, 3$. -/
 def fourLiteralCounterexample : CNF :=
   (affineAssignmentList 4).map fun a =>
     (List.range 4).map fun i => (i, !a.getD i false)
@@ -63,10 +70,7 @@ count and through the existing MAX-3SAT objective on its canonical encoding.
 The unary count matches that objective's variable-count convention and makes
 polynomial time polynomial in `n`, rather than in the binary length of `n`.
 
-At four variables the space is not four-wise independent: the all-false pattern
-has probability `1/8`, rather than `1/16`. Its eight exclusion clauses each have
-four distinct literals, but every listed assignment satisfies exactly seven,
-so the `15/16` guarantee fails for this same generator.
+At four variables the all-false pattern does not have probability `1/16`.
 
 Source: N. Alon and J. H. Spencer, The Probabilistic Method, fourth edition,
 Wiley, 2016. -/
