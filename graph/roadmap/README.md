@@ -29,6 +29,7 @@
 - [Measure Theory](MeasureTheory/README.md)
 - [Probability](Probability/README.md)
 - [Dynamical Systems](Dynamics/README.md)
+- [Statistical Mechanics](StatisticalMechanics/README.md)
 
 ## Discrete Mathematics & Computer Science
 
@@ -42,12 +43,14 @@
 - [Information Theory](InformationTheory/README.md)
 - [Quantum Information](QuantumInformation/README.md)
 - [Game Theory](GameTheory/README.md)
-- [Mathematical Economics](Economics/README.md)
-- [Mathematical Biology](Biology/README.md)
-- [Statistical Mechanics](StatisticalMechanics/README.md)
+
+## Science & Engineering
+
 - [Mathematical Physics](Physics/README.md)
 - [Mathematical Chemistry](Chemistry/README.md)
 - [Earth Science](EarthScience/README.md)
+- [Mathematical Biology](Biology/README.md)
+- [Mathematical Economics](Economics/README.md)
 
 ## Domains
 
