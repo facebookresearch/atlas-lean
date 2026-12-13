@@ -265,50 +265,36 @@ theorem memLp_of_scalarPowerBound {Ω : Type*} {mΩ : MeasurableSpace Ω}
   exact MeasureTheory.MemLp.of_comp_antilipschitzWith hmem
     lineIsometry.isometry.uniformContinuous lineIsometry.antilipschitzWith h0
 
+/-- Kullback-Leibler divergence between finite measures is unchanged by pushing both forward along
+a measurable map `f` that has a measurable left inverse `g`: data processing along `f` and then
+along `g`. -/
+private theorem klDiv_map_of_leftInverse {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    {f : α → β} {g : β → α} (hf : Measurable f) (hg : Measurable g)
+    (hgf : Function.LeftInverse g f) (μ ν : Measure α) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
+    klDiv (μ.map f) (ν.map f) = klDiv μ ν := by
+  have hmap : ∀ ρ : Measure α, (ρ.map f).map g = ρ := fun ρ => by
+    rw [Measure.map_map hg hf, hgf.comp_eq_id, Measure.map_id]
+  have h2 := InformationTheory.klDiv_map_le (μ.map f) (ν.map f) hg
+  rw [hmap μ, hmap ν] at h2
+  exact le_antisymm (InformationTheory.klDiv_map_le μ ν hf) h2
+
 /-- Divergence transport: embedding both laws does not change Kullback-Leibler divergence, by data
 processing in both directions along the invertible coordinate map. -/
 theorem klDiv_map_scalarCoord (μ ν : Measure ℝ)
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
-    klDiv (μ.map scalarCoord) (ν.map scalarCoord) = klDiv μ ν := by
-  have hμ : (μ.map scalarCoord).map scalarCoordInv = μ := by
-    rw [Measure.map_map measurable_scalarCoordInv measurable_scalarCoord]
-    have hc : scalarCoordInv ∘ scalarCoord = id := funext scalarCoordInv_scalarCoord
-    rw [hc, Measure.map_id]
-  have hν : (ν.map scalarCoord).map scalarCoordInv = ν := by
-    rw [Measure.map_map measurable_scalarCoordInv measurable_scalarCoord]
-    have hc : scalarCoordInv ∘ scalarCoord = id := funext scalarCoordInv_scalarCoord
-    rw [hc, Measure.map_id]
-  have h1 := InformationTheory.klDiv_map_le μ ν measurable_scalarCoord
-  have h2 := InformationTheory.klDiv_map_le (μ.map scalarCoord) (ν.map scalarCoord)
-    measurable_scalarCoordInv
-  rw [hμ, hν] at h2
-  exact le_antisymm h1 h2
+    klDiv (μ.map scalarCoord) (ν.map scalarCoord) = klDiv μ ν :=
+  klDiv_map_of_leftInverse measurable_scalarCoord measurable_scalarCoordInv
+    scalarCoordInv_scalarCoord μ ν
 
 /-- Pair divergence transport: embedding both coordinates of both joint laws does not change
 Kullback-Leibler divergence. -/
 theorem klDiv_map_scalarCoordPair (μ ν : Measure (ℝ × ℝ))
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     klDiv (μ.map (Prod.map scalarCoord scalarCoord))
-        (ν.map (Prod.map scalarCoord scalarCoord)) = klDiv μ ν := by
-  have hsc : Measurable (Prod.map scalarCoord scalarCoord) :=
-    measurable_scalarCoord.prodMap measurable_scalarCoord
-  have hsi : Measurable (Prod.map scalarCoordInv scalarCoordInv) :=
-    measurable_scalarCoordInv.prodMap measurable_scalarCoordInv
-  have hc : (Prod.map scalarCoordInv scalarCoordInv) ∘ (Prod.map scalarCoord scalarCoord)
-      = id := by
-    funext ⟨a, b⟩
-    exact Prod.ext (scalarCoordInv_scalarCoord a) (scalarCoordInv_scalarCoord b)
-  have hμ : (μ.map (Prod.map scalarCoord scalarCoord)).map
-      (Prod.map scalarCoordInv scalarCoordInv) = μ := by
-    rw [Measure.map_map hsi hsc, hc, Measure.map_id]
-  have hν : (ν.map (Prod.map scalarCoord scalarCoord)).map
-      (Prod.map scalarCoordInv scalarCoordInv) = ν := by
-    rw [Measure.map_map hsi hsc, hc, Measure.map_id]
-  have h1 := InformationTheory.klDiv_map_le μ ν hsc
-  have h2 := InformationTheory.klDiv_map_le (μ.map (Prod.map scalarCoord scalarCoord))
-    (ν.map (Prod.map scalarCoord scalarCoord)) hsi
-  rw [hμ, hν] at h2
-  exact le_antisymm h1 h2
+        (ν.map (Prod.map scalarCoord scalarCoord)) = klDiv μ ν :=
+  klDiv_map_of_leftInverse (measurable_scalarCoord.prodMap measurable_scalarCoord)
+    (measurable_scalarCoordInv.prodMap measurable_scalarCoordInv)
+    (Function.LeftInverse.prodMap scalarCoordInv_scalarCoord scalarCoordInv_scalarCoord) μ ν
 
 /-- Mutual-information transport: embedding both coordinates does not change mutual information in
 bits, including the top value, by data processing in both directions and symmetry. -/
