@@ -16,6 +16,7 @@ public import Mathlib.Probability.ProbabilityMassFunction.Monad
 
 import MathlibExt.Analysis.Calculus.IntervalMinimizer
 import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
+import MathlibExt.Topology.Order.IntermediateValue
 import Mathlib.Data.Set.Finite.List
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -49,8 +50,9 @@ uses the initial point masses and the backward equation; it does not use the sem
 1. **Comparison principle.** A subsolution `w` of the backward equation on `[0, T]` with
    `w(0, ·) ≤ 0` and `w ≤ C (1 + |x|)` is nonpositive. The function `e^{κt} (1 + |x|)²`, with
    `κ = 3λ + 1`, is a strict supersolution; a violation of `w ≤ ε e^{κt} (1 + |x|)²` can only
-   occur at the finitely many shorter lists, and at the first such time the derivative and the
-   generator contradict each other.
+   occur at the finitely many shorter lists, and at the first such time
+   (`ContinuousOn.exists_first_eq`, applied to the largest excess over those lists) the
+   derivative and the generator contradict each other.
 2. **Truncated expectations.** For `f ≥ 0` of linear growth in the length, each truncation
    `∑_{|y| ≤ K} f(y) P(t, x, y)` is a finite sum and solves the backward equation. If `G` solves
    it too, with `G(0) = f` and linear growth, the comparison principle puts the truncations below
@@ -495,64 +497,51 @@ private theorem nonpos_of_subsolution (hν : 0 ≤ ν) (hlam : 0 ≤ lam) (hμ :
   by_contra hcon
   push Not at hcon
   obtain ⟨t₁, ht₁, x₁, hx₁⟩ := hcon
-  -- the first time some short list reaches the bound
-  let B : Set ℝ := {t | t ∈ Icc 0 T ∧ ∃ x ∈ shortLists R, 0 ≤ w t x - ε * ψ t x}
   have hcont : ∀ x, ContinuousOn (fun s => w s x - ε * ψ s x) (Icc 0 T) := fun x s hs =>
     (((hd x s hs).continuousWithinAt.mono Icc_subset_Ici_self).sub
       ((continuous_const.mul ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
         continuous_const)).continuousWithinAt))
-  have hBclosed : IsClosed B := by
-    have : B = ⋃ x ∈ shortLists R, (Icc 0 T ∩ {t | 0 ≤ w t x - ε * ψ t x}) := by
-      ext t
-      simp only [B, mem_ofPred_eq, mem_iUnion, mem_inter_iff, exists_prop]
-      constructor
-      · rintro ⟨ht, x, hx, h⟩
-        exact ⟨x, hx, ht, h⟩
-      · rintro ⟨x, hx, ht, h⟩
-        exact ⟨ht, x, hx, h⟩
-    rw [this]
-    exact isClosed_biUnion_finset fun x _ =>
-      (hcont x).preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
   have hx₁R : x₁ ∈ shortLists R := by
     rw [mem_shortLists]
     by_contra h
     push Not at h
     exact absurd (hlong t₁ ht₁ x₁ h) (by linarith)
-  have hBne : B.Nonempty := ⟨t₁, ht₁, x₁, hx₁R, by linarith⟩
-  have hBbdd : BddBelow B := ⟨0, fun t ht => ht.1.1⟩
-  set τ := sInf B with hτdef
-  have hτB : τ ∈ B := hBclosed.csInf_mem hBne hBbdd
-  obtain ⟨hτI, x₀, hx₀, hx₀v⟩ := hτB
+  -- the largest excess over the short lists first reaches zero at some `τ`
+  have hne : (shortLists R).Nonempty := ⟨x₁, hx₁R⟩
+  let g : ℝ → ℝ := fun s => (shortLists R).sup' hne fun x => w s x - ε * ψ s x
+  have hg0 : g 0 < 0 := by
+    obtain ⟨x, -, hx⟩ := Finset.exists_mem_eq_sup' hne fun x => w 0 x - ε * ψ 0 x
+    have := h0 x
+    have := mul_pos hε (hψpos 0 x)
+    simp only [g, hx]
+    linarith
+  have hg1 : 0 ≤ g t₁ :=
+    (show (0 : ℝ) ≤ w t₁ x₁ - ε * ψ t₁ x₁ by linarith).trans
+      (Finset.le_sup' (fun x => w t₁ x - ε * ψ t₁ x) hx₁R)
+  obtain ⟨τ, hτI', hgτ, hbefore'⟩ := ContinuousOn.exists_first_eq ht₁.1
+    ((ContinuousOn.finset_sup'_apply hne fun x _ => hcont x).mono
+      (Icc_subset_Icc_right ht₁.2)) hg0 hg1
+  have hτI : τ ∈ Icc 0 T := ⟨hτI'.1, hτI'.2.trans ht₁.2⟩
   have hbefore : ∀ t, 0 ≤ t → t < τ → ∀ x, w t x - ε * ψ t x < 0 := by
     intro t ht htτ x
-    have htI : t ∈ Icc 0 T := ⟨ht, htτ.le.trans hτI.2⟩
     by_cases hx : x ∈ shortLists R
-    · by_contra hge
-      push Not at hge
-      exact absurd (csInf_le hBbdd ⟨htI, x, hx, hge⟩) (not_le.mpr htτ)
+    · exact (Finset.le_sup' (fun x => w t x - ε * ψ t x) hx).trans_lt (hbefore' t ⟨ht, htτ⟩)
     · rw [mem_shortLists, not_lt] at hx
-      exact hlong t htI x hx
-  have hτpos : 0 < τ := by
-    rcases hτI.1.eq_or_lt with h | h
-    · exfalso
-      have := h0 x₀
-      have := hψpos 0 x₀
-      rw [← h] at hx₀v
-      nlinarith
-    · exact h
-  -- at time `τ`, every list is below the bound, with equality at `x₀`
+      exact hlong t ⟨ht, htτ.le.trans hτI.2⟩ x hx
+  have hτpos : 0 < τ := hτI'.1.lt_of_ne fun h => by
+    rw [← h] at hgτ
+    linarith
+  -- at time `τ`, every list is below the bound, with equality at some `x₀`
   have hat : ∀ x, w τ x - ε * ψ τ x ≤ 0 := by
     intro x
-    have hτI' : τ ∈ Icc 0 T := hτI
-    have hcw : ContinuousWithinAt (fun s => w s x - ε * ψ s x) (Ico 0 τ) τ :=
-      ((hcont x) τ hτI').mono fun s hs => ⟨hs.1, hs.2.le.trans hτI.2⟩
-    have hmem : τ ∈ closure (Ico 0 τ) := by
-      rw [closure_Ico hτpos.ne]
-      exact ⟨hτpos.le, le_rfl⟩
-    exact ContinuousWithinAt.closure_le (f := fun s => w s x - ε * ψ s x)
-      (g := fun _ => (0 : ℝ)) hmem hcw continuousWithinAt_const
-      (fun s hs => (hbefore s hs.1 hs.2 x).le)
-  have hx₀eq : w τ x₀ - ε * ψ τ x₀ = 0 := le_antisymm (hat x₀) hx₀v
+    by_cases hx : x ∈ shortLists R
+    · exact (Finset.le_sup' (fun x => w τ x - ε * ψ τ x) hx).trans hgτ.le
+    · rw [mem_shortLists, not_lt] at hx
+      exact (hlong τ hτI x hx).le
+  obtain ⟨x₀, -, hx₀⟩ := Finset.exists_mem_eq_sup' hne fun x => w τ x - ε * ψ τ x
+  have hx₀eq : w τ x₀ - ε * ψ τ x₀ = 0 := by
+    rw [← hx₀]
+    exact hgτ
   -- the derivative at `τ` is nonnegative, as `τ` is a maximum on `[0, τ]`
   have hψd : HasDerivAt (fun s => ψ s x₀) (κ * ψ τ x₀) τ := by
     have h := ((hasDerivAt_id τ).const_mul κ).exp.mul_const ((1 + (x₀.length : ℝ)) ^ 2)
