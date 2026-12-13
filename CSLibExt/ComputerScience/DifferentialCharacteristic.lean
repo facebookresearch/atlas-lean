@@ -94,7 +94,7 @@ public theorem differentialTransition_characteristic :
     exact Iff.rfl
   · intro r w d
     exact isDifferentialCharacteristic_iff_adjacent d
-  · intro ι Ω _ _ n m S a b μ _ E _ h_meas h_indep h_prob
+  · intro ι Ω _ _ n m S a b μ _ E _ _ h_indep h_prob
     have hInter : (⋂ i ∈ Finset.univ.filter (fun i => a i ≠ 0), E i)
         = ⋂ j : { i : ι // a i ≠ 0 }, E j.val := by
       ext x
