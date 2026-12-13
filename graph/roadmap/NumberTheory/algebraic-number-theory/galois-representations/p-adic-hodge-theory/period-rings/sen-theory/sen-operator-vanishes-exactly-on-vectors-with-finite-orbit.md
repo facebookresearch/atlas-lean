@@ -13,8 +13,13 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discre
 - [Sen's operator as the derivative of the Γ-action](sen-operator-as-a-derivative.md), for (4.18): if the stabilizer of $\omega$ is open, then $\gamma^t(\omega) = \omega$ for all $t$ close enough to $0$, so $\Theta(\omega) = 0$
 - an open subgroup of the compact group $\Gamma$ has finite index, and the stabilizer of $\omega$, which is closed as $\Gamma$ acts continuously, is open once it has finite index
 
+## Remarks
+
+- See also on main: [`B_HT^{G_K} = K`, elementwise](../../forall-hodge-tate-action-eq-self-iff.md).
+
 ## Sources
 
-- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §15.1, Corollary 15.1.10(2) with its proof (the kernel of the Sen operator is $K_\infty \otimes_K D^\Gamma$, the vectors with finite $\Gamma$-orbit, pp. 263–264), applied to $D = D_{\mathrm{Sen}}(W)$ from Theorem 15.1.2 and Corollary 15.1.6 (p. 261).
+- For comparison, J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §4.3.4, Corollary 4.35 with its proof ("This follows easily from (4.17) and (4.18)"), p. 103.
