@@ -157,44 +157,27 @@ theorem choiceLift_isSimulation {leftRel rightRel : Process Action → Process A
       · obtain ⟨next', hnext', hrel'⟩ := hright.follow hrightRel hstep
         exact ⟨next', .choiceRight hnext', .right hrel'⟩
 
+/-- Flipping the choice lift of $R$ and $S$ gives the choice lift of the flipped relations. -/
+private theorem flip_choiceLift (leftRel rightRel : Process Action → Process Action → Prop) :
+    flip (ChoiceLift leftRel rightRel) = ChoiceLift (flip leftRel) (flip rightRel) := by
+  have swap : ∀ {leftRel rightRel : Process Action → Process Action → Prop} {source target},
+      ChoiceLift leftRel rightRel source target →
+        ChoiceLift (flip leftRel) (flip rightRel) target source := by
+    rintro _ _ _ _ (hrel | hrel | ⟨hleftRel, hrightRel⟩)
+    · exact .left hrel
+    · exact .right hrel
+    · exact .choice hleftRel hrightRel
+  funext source target
+  exact propext ⟨swap, swap⟩
+
 theorem choiceLift_isBisimulation {leftRel rightRel : Process Action → Process Action → Prop}
     (hleft : (lts (Action := Action)).IsHomBisimulation leftRel)
     (hright : (lts (Action := Action)).IsHomBisimulation rightRel) :
     (lts (Action := Action)).IsHomBisimulation (ChoiceLift leftRel rightRel) := by
-  intro source target hrel action
-  constructor
-  · intro next hstep
-    cases hrel with
-    | left hrel =>
-      obtain ⟨next', hnext', hrel'⟩ := (hleft hrel action).1 next hstep
-      exact ⟨next', hnext', .left hrel'⟩
-    | right hrel =>
-      obtain ⟨next', hnext', hrel'⟩ := (hright hrel action).1 next hstep
-      exact ⟨next', hnext', .right hrel'⟩
-    | choice hleftRel hrightRel =>
-      change Step (.choice _ _) action next at hstep
-      rw [choice_step_iff] at hstep
-      rcases hstep with hstep | hstep
-      · obtain ⟨next', hnext', hrel'⟩ := (hleft hleftRel action).1 next hstep
-        exact ⟨next', .choiceLeft hnext', .left hrel'⟩
-      · obtain ⟨next', hnext', hrel'⟩ := (hright hrightRel action).1 next hstep
-        exact ⟨next', .choiceRight hnext', .right hrel'⟩
-  · intro next hstep
-    cases hrel with
-    | left hrel =>
-      obtain ⟨next', hnext', hrel'⟩ := (hleft hrel action).2 next hstep
-      exact ⟨next', hnext', .left hrel'⟩
-    | right hrel =>
-      obtain ⟨next', hnext', hrel'⟩ := (hright hrel action).2 next hstep
-      exact ⟨next', hnext', .right hrel'⟩
-    | choice hleftRel hrightRel =>
-      change Step (.choice _ _) action next at hstep
-      rw [choice_step_iff] at hstep
-      rcases hstep with hstep | hstep
-      · obtain ⟨next', hnext', hrel'⟩ := (hleft hleftRel action).2 next hstep
-        exact ⟨next', .choiceLeft hnext', .left hrel'⟩
-      · obtain ⟨next', hnext', hrel'⟩ := (hright hrightRel action).2 next hstep
-        exact ⟨next', .choiceRight hnext', .right hrel'⟩
+  refine IsBisimulation.isSimulation_iff.2
+    ⟨choiceLift_isSimulation hleft.isSimulation hright.isSimulation, ?_⟩
+  rw [flip_choiceLift]
+  exact choiceLift_isSimulation hleft.flip_isSimulation hright.flip_isSimulation
 
 theorem choice_congr {left₁ left₂ right₁ right₂ : Process Action}
     (hleft : (lts (Action := Action)).HomBisimilarity left₁ left₂)
@@ -258,30 +241,26 @@ theorem equationClosure_isBisimulation
     · exact ⟨next, hstep, Or.inl rfl⟩
     · exact ⟨next, hbackward hrel hstep, Or.inl rfl⟩
 
+/-- Two finite CCS processes with exactly the same transitions, i.e. such that
+$P \xrightarrow{a} P'$ holds if and only if $Q \xrightarrow{a} P'$ for every action $a$ and
+process $P'$, are strongly bisimilar. -/
+private theorem homBisimilarity_of_step_iff {left right : Process Action}
+    (h : ∀ action next, Step left action next ↔ Step right action next) :
+    (lts (Action := Action)).HomBisimilarity left right := by
+  apply Cslib.LTS.HomBisimilarity.of_image_eq
+  funext action
+  exact Set.ext (h action)
+
 theorem choice_comm (left right : Process Action) :
     (lts (Action := Action)).HomBisimilarity (.choice left right) (.choice right left) := by
-  let equation : Process Action → Process Action → Prop := fun p q =>
-    p = .choice left right ∧ q = .choice right left
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩, equationClosure_isBisimulation ?_ ?_⟩
-  · rintro p q action next ⟨rfl, rfl⟩ hstep
-    rw [choice_step_iff] at hstep ⊢
-    exact hstep.symm
-  · rintro p q action next ⟨rfl, rfl⟩ hstep
-    rw [choice_step_iff] at hstep ⊢
-    exact hstep.symm
+  refine homBisimilarity_of_step_iff fun action next => ?_
+  rw [choice_step_iff, choice_step_iff]
+  exact or_comm
 
 theorem choice_nil_left (process : Process Action) :
     (lts (Action := Action)).HomBisimilarity (.choice .nil process) process := by
-  let equation : Process Action → Process Action → Prop := fun p q =>
-    p = .choice .nil process ∧ q = process
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩, equationClosure_isBisimulation ?_ ?_⟩
-  · rintro p q action next ⟨rfl, rfl⟩ hstep
-    rw [choice_step_iff] at hstep
-    rcases hstep with hstep | hstep
-    · exact (nil_no_step hstep).elim
-    · exact hstep
-  · rintro p q action next ⟨rfl, rfl⟩ hstep
-    exact .choiceRight hstep
+  refine homBisimilarity_of_step_iff fun action next => ?_
+  rw [choice_step_iff, iff_false_intro nil_no_step, false_or]
 
 theorem choice_nil_right (process : Process Action) :
     (lts (Action := Action)).HomBisimilarity (.choice process .nil) process := by
@@ -289,31 +268,17 @@ theorem choice_nil_right (process : Process Action) :
 
 theorem choice_idem (process : Process Action) :
     (lts (Action := Action)).HomBisimilarity (.choice process process) process := by
-  let equation : Process Action → Process Action → Prop := fun p q =>
-    p = .choice process process ∧ q = process
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩, equationClosure_isBisimulation ?_ ?_⟩
-  · rintro p q action next ⟨rfl, rfl⟩ hstep
-    rw [choice_step_iff] at hstep
-    exact hstep.elim id id
-  · rintro p q action next ⟨rfl, rfl⟩ hstep
-    exact .choiceLeft hstep
+  refine homBisimilarity_of_step_iff fun action next => ?_
+  rw [choice_step_iff]
+  exact or_self_iff
 
 theorem choice_assoc (first second third : Process Action) :
     (lts (Action := Action)).HomBisimilarity
       (.choice (.choice first second) third)
       (.choice first (.choice second third)) := by
-  let equation : Process Action → Process Action → Prop := fun p q =>
-    p = .choice (.choice first second) third ∧
-      q = .choice first (.choice second third)
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩, equationClosure_isBisimulation ?_ ?_⟩
-  · rintro p q action next ⟨rfl, rfl⟩ hstep
-    repeat' rw [choice_step_iff] at hstep ⊢
-    exact hstep.elim (fun h => h.elim Or.inl (fun hs => Or.inr (Or.inl hs)))
-      (fun ht => Or.inr (Or.inr ht))
-  · rintro p q action next ⟨rfl, rfl⟩ hstep
-    repeat' rw [choice_step_iff] at hstep ⊢
-    exact hstep.elim (fun hf => Or.inl (Or.inl hf))
-      (fun h => h.elim (fun hs => Or.inl (Or.inr hs)) Or.inr)
+  refine homBisimilarity_of_step_iff fun action next => ?_
+  rw [choice_step_iff, choice_step_iff, choice_step_iff, choice_step_iff]
+  exact or_assoc
 
 end Process
 
