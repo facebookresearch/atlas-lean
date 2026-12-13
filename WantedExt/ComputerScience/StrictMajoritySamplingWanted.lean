@@ -31,22 +31,24 @@ def runSamples {n : ℕ} (x : Fin n → Bool) (t : ℕ) :
   | p :: ps, ones, steps =>
       runSamples x t ps (ones + (x p).toNat) (steps + 5)
 
-/-- **Testing strict majority by sampling.** For every real accuracy $0 < ε ≤ 1$, there are
-a positive sample count $m ≤ C/ε²$ and an integer cutoff $t ≤ m$, independent of the input
-length, such that $t < k$ is equivalent to $k/m > 1/2 - ε/2$ for every $0 ≤ k ≤ m$.
-For every binary string of length $n ≥ 4/ε$, the local test accepts strict-majority strings
-with probability at least $2/3$, and accepts strings whose Hamming distance from every
+/-- **Testing strict majority by sampling.** There is a universal constant $C > 0$ such that,
+for every real accuracy $0 < ε ≤ 1$, there are a positive sample count $m ≤ C/ε²$ and an
+integer cutoff $0 ≤ t ≤ m$, independent of the input length, such that $t < k$ is equivalent
+to $k/m > 1/2 - ε/2$ for every integer $0 ≤ k ≤ m$.
+For every binary string of nonzero length $n ≥ 4/ε$, the local test accepts strict-majority
+strings with probability at least $2/3$, and accepts strings whose Hamming distance from every
 strict-majority string is greater than $εn$ with probability at most $1/3$.
 The seed is uniform on `Fin m → Fin n`, so the positions are independent uniform draws
 with replacement, and `samplingTest` reads precisely those positions.
 
-The direct-access cost model has an ideal uniform-address sampling primitive. A replay
-`runSamples x t (List.ofFn r) 0 0` charges five primitives per sample: a uniform draw,
-a direct bit read, a branch, a counter addition and loop control; it charges one final
-integer comparison. Its answer agrees with the local test. Charge each primitive
+The direct-access cost model has an ideal uniform-address sampling primitive, with $m,t$
+precomputed for fixed $ε$. A replay `runSamples x t (List.ofFn r) 0 0` charges five steps per
+sample: a uniform draw, a direct bit read, a branch, a counter addition and loop control;
+it charges one final integer comparison. For every input and seed, its answer agrees with
+the local test and its step count is exactly $5m + 1$. Each step is charged
 $w = log₂ n + log₂(m+1) + 4$ bit operations, where `log₂` is the integer floor logarithm.
-With $m,t$ precomputed for fixed $ε$, the total charge is at most $K_ε(log₂ n + 1)$,
-uniformly over inputs and seeds, hence polynomial in the logarithm of the input length.
+There is a constant $K > 0$, chosen before the input length, such that the total charge is
+at most $K(log₂ n + 1)$ for every such input and seed.
 
 Sources: O. Goldreich, *Computational Complexity: A Conceptual Perspective*, Cambridge
 University Press (2008), Exercise 10.9; O. Goldreich, *Introduction to Property Testing*,
