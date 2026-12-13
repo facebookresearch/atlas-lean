@@ -87,13 +87,11 @@ theorem homEquiv_naturality_right
   intro x
   change homEquiv k E X Y' (f ≫ g) x =
     (ModuleCat.restrictScalars (algebraMap k E)).map g (homEquiv k E X Y f x)
-  calc
-    homEquiv k E X Y' (f ≫ g) x = (f ≫ g) ((1 : E) ⊗ₜ[k] x) :=
-      homEquiv_apply k E X Y' (f ≫ g) x
-    _ = g (f ((1 : E) ⊗ₜ[k] x)) := ModuleCat.comp_apply f g _
-    _ = g (homEquiv k E X Y f x) :=
-      congrArg (fun y : Y => g y) (homEquiv_apply k E X Y f x).symm
-    _ = _ := (ModuleCat.restrictScalars.map_apply (algebraMap k E) g _).symm
+  exact (homEquiv_apply k E X Y' (f ≫ g) x).trans (by
+    change g (f ((1 : E) ⊗ₜ[k] x)) =
+      (ModuleCat.restrictScalars (algebraMap k E)).map g (homEquiv k E X Y f x)
+    exact (congrArg (fun y : Y => g y) (homEquiv_apply k E X Y f x).symm).trans
+      (ModuleCat.restrictScalars.map_apply (algebraMap k E) g _).symm)
 
 end ModuleCat.AlgebraScalarExtension
 
