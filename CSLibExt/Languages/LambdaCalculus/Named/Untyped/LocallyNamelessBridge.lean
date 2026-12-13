@@ -91,6 +91,12 @@ theorem lcAt_succ_closeRec {Var : Type u} [DecidableEq Var] {x : Var} {k : ℕ}
   intro h
   induction t generalizing k <;> grind
 
+/-- A name that does not occur in `m`, free or bound, is not free in the translation of `m`. -/
+private theorem notMem_fv_toLocallyNameless {Var : Type u} [DecidableEq Var] {y : Var}
+    {m : Term Var} : y ∉ m.vars → y ∉ (toLocallyNameless m).fv := by
+  rw [fv_toLocallyNameless, Term.vars_either_fv_or_bv]
+  exact fun hy h => hy (Finset.mem_union_left _ h)
+
 /-- **Renaming a variable.** Renaming `x` to a name `y` that does not occur in `m`, free or
 bound, acts on the translation as substituting `fvar y` for `x`: the bound occurrences of `x`
 are indices there. -/
@@ -106,18 +112,15 @@ theorem toLocallyNameless_rename {Var : Type u} [DecidableEq Var] {x y : Var} {m
   | abs z m ih =>
     have hym : y ∉ m.vars := fun h => hy (by simp [h])
     have hyz : y ≠ z := fun h => hy (by simp [h])
-    have hyfv : y ∉ (toLocallyNameless m).fv := by
-      rw [fv_toLocallyNameless, Term.vars_either_fv_or_bv] at *
-      exact fun h => hym (Finset.mem_union_left _ h)
     simp only [Term.rename, toLocallyNameless, LocallyNameless.Untyped.Term.subst_abs, ih hym]
     by_cases h : z = x
     · subst h
-      rw [ite_eq_left rfl, closeRec_subst_fvar_self hyfv, LocallyNameless.Untyped.Term.subst_fresh]
+      rw [ite_eq_left rfl, closeRec_subst_fvar_self (notMem_fv_toLocallyNameless hym),
+        LocallyNameless.Untyped.Term.subst_fresh]
       simp [LocallyNameless.Untyped.Term.close_rec_fv]
     · rw [ite_eq_right h, closeRec_subst_fvar_of_ne h (Ne.symm hyz)]
   | app m n ihm ihn =>
-    have hym : y ∉ m.vars := fun h => hy (by simp [h])
-    have hyn : y ∉ n.vars := fun h => hy (by simp [h])
+    obtain ⟨hym, hyn⟩ := Finset.notMem_union.mp hy
     simp only [Term.rename, toLocallyNameless, LocallyNameless.Untyped.Term.subst_app, ihm hym,
       ihn hyn]
 
@@ -155,17 +158,11 @@ theorem toLocallyNameless_eq_of_alphaEquiv {Var : Type u} [DecidableEq Var] {m n
   induction h with
   | var => rfl
   | @abs y x1 x2 m1 m2 hy _ ih =>
-    have hy1 : y ∉ m1.vars := fun h => hy (by simp [h])
-    have hy2 : y ∉ m2.vars := fun h => hy (by simp [h])
-    have hf1 : y ∉ (toLocallyNameless m1).fv := by
-      rw [fv_toLocallyNameless]
-      exact fun h => hy1 (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
-    have hf2 : y ∉ (toLocallyNameless m2).fv := by
-      rw [fv_toLocallyNameless]
-      exact fun h => hy2 (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
+    obtain ⟨hy1, hy2⟩ := Finset.notMem_union.mp (Finset.notMem_union.mp hy).1
     rw [toLocallyNameless_rename hy1, toLocallyNameless_rename hy2] at ih
     have hc := congrArg (LocallyNameless.Untyped.Term.closeRec 0 y) ih
-    rw [closeRec_subst_fvar_self hf1, closeRec_subst_fvar_self hf2] at hc
+    simp only [closeRec_subst_fvar_self, notMem_fv_toLocallyNameless, hy1, hy2,
+      not_false_eq_true] at hc
     exact congrArg LocallyNameless.Untyped.Term.abs hc
   | app _ _ ih1 ih2 => simp [toLocallyNameless, ih1, ih2]
 
