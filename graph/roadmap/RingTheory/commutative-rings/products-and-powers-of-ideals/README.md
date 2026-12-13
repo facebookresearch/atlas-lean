@@ -2,3 +2,4 @@
 
 - [Radical of an ideal](radical-of-ideal.md)
 - [The radical of an ideal is the intersection of the prime ideals containing it](radical-intersection-primes.md)
+- [Fitting test for symbolic squares](fitting-test-for-symbolic-squares/README.md)
