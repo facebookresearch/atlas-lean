@@ -6,6 +6,7 @@ give the uniqueness half of the moment method in probability; the semicircle law
 theory is the motivating example.
 
 - [Hausdorff moment determinacy on \[0, 1\]](measure-eq-of-forall-integral-pow-eq.md)
+- [Compactly supported measures from resolvent samples at infinity](compact-measures-from-resolvent-samples-at-infinity.md)
 - [Moment bounds confine the support](measure-lt-abs-eq-zero-of-integral-pow-l.md)
 - [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md)
 
