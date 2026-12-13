@@ -13,6 +13,7 @@ public import Mathlib.Topology.Sequences
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Algebra.Module.Cardinality
 import Mathlib.Topology.Instances.Int
+import MathlibExt.Topology.Maps.CollapsedAxes
 
 /-! # Countable character of a closed set and its collapsed point -/
 
@@ -66,27 +67,6 @@ theorem outer_iff (hA : IsClosed A) : (𝓝ˢ A).IsCountablyGenerated ↔ IsComp
     have eq := (closure_eq_interior_union_frontier A).symm.trans hA.closure_eq
     rw [← eq, nhdsSet_union, nhdsSet_interior]; infer_instance
 
-private lemma closed_map {q : X → Y} (hq : IsQuotientMap q) (hA : IsClosed A)
-    (ker : ∀ x y, q x = q y ↔ x = y ∨ x ∈ A ∧ y ∈ A) : IsClosedMap q := by
-  intro S hS; apply hq.isClosed_preimage.mp
-  by_cases dis : Disjoint S A
-  · have e : q ⁻¹' (q '' S) = S := by
-      refine Subset.antisymm ?_ (subset_preimage_image ..); rintro x ⟨y, hy, eq⟩
-      rcases (ker y x).mp eq with rfl | ⟨h, _⟩
-      · exact hy
-      · exact (disjoint_left.mp dis hy h).elim
-    rwa [e]
-  · obtain ⟨y, hys, hya⟩ := not_disjoint_iff_nonempty_inter.mp dis
-    have e : q ⁻¹' (q '' S) = S ∪ A := by
-      ext x; constructor
-      · rintro ⟨z, hz, he⟩; rcases (ker z x).mp he with rfl | ⟨_, hx⟩
-        · exact Or.inl hz
-        · exact Or.inr hx
-      · rintro (hx | hx)
-        · exact mem_image_of_mem q hx
-        · exact ⟨y, hys, (ker y x).mpr (.inr ⟨hya, hx⟩)⟩
-    rw [e]; exact hS.union hA
-
 /-- **The collapsed point has a countable neighborhood base exactly when the boundary is compact.**
 Let $A$ be a nonempty closed subset of a metric space $X$. Give $X/A$ the quotient topology
 obtained by identifying all of $A$ to one point and leaving every other point distinct. The
@@ -102,7 +82,8 @@ theorem at_point_iff {q : X → Y} (hq : IsQuotientMap q) (hA : IsClosed A)
     (𝓝 (q a)).IsCountablyGenerated ↔ IsCompact (frontier A) := by
   have fiber : q ⁻¹' {q a} = A := by
     ext x; change q x = q a ↔ x ∈ A; rw [ker]; aesop
-  have h := (closed_map hq hA ker).comap_nhds_eq hq.continuous (q a)
+  have h := (Topology.isClosedMap_of_quotient_single_collapsed_class q hq A ker hA).comap_nhds_eq
+    hq.continuous (q a)
   rw [fiber] at h
   rw [← outer_iff hA, ← h]
   constructor
@@ -149,7 +130,14 @@ theorem secondCountable_iff [SecondCountableTopology X] {q : X → Y} (hq : IsQu
         exact ⟨outside S, .inr ⟨S, hs, rfl⟩, ⟨x, ⟨hx, hxa⟩, rfl⟩,
           image_subset_iff.mpr fun t ht => inc ht.1⟩
 
-/- Kept independent of the metric: the quotient identifies no points outside the chosen set. -/
+/-- **The relation collapsing one subset to a point.** Two points of $T$ are related exactly when
+they are equal or both lie in $S$. For nonempty $S$ the quotient identifies $S$ to a single point
+and no other points. For empty $S$ the relation is equality.
+
+Source: Derived here for the examples in connection with O. Viro, O. Ivanov, N. Netsvetaev and
+V. Kharlamov,
+[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+§21, Problem 21.6, p. 115. -/
 def rel {T : Type*} (S : Set T) : Setoid T where
   r x y := x = y ∨ x ∈ S ∧ y ∈ S
   iseqv := ⟨fun _ => Or.inl rfl, fun h => h.elim (fun e => .inl e.symm) (fun e => .inr e.symm),
