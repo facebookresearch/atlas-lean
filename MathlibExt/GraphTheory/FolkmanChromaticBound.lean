@@ -25,17 +25,19 @@ counterexample on $U$ of minimum size: for every graph on the same ambient verte
 smaller vertex set $W$, and every bound $b$ valid on all subsets of $W$, the induced subgraph
 on $W$ is $(b+2)$-colourable.
 
-The proof excludes diamonds and induced even cycles, then extends a colouring across a maximum
-clique or a shortest odd cycle. The rest of $U$ can be coloured with at most $k+1$ colours,
-leaving a spare colour in the $k+2$ palette for vertices whose colours conflict with the block.
+The proof excludes induced diamonds and induced even cycles, then extends a colouring across a
+maximum clique or a shortest odd cycle. The palette counts in terms of $k$ are derived here:
+`paint_outside` colours the rest of $U$ with at most $k+1$ colours, and `no_insulated` uses
+the spare colour in the $k+2$ palette for vertices whose colours conflict with the clique or cycle.
 
 On a nonempty induced subgraph with $h$ vertices and independence number $\alpha$, the
 existence of at most $k$ deletions leaving a half-stable graph is equivalent to $h-2\alpha\le k$.
-The deletion set can depend on the induced subgraph. This does not imply that deleting at most
-$k$ vertices can make the whole graph bipartite.
+The deletion set can depend on the induced subgraph. Deleting at most $k$ vertices need not,
+in general, suffice to make the whole graph bipartite.
 
 Source: M. Bonamy et al., *Revisiting a theorem by Folkman on graph colouring*,
-[Theorem 1.3, Proposition 1.4 and §2, pp. 3–7](https://arxiv.org/pdf/1907.11429v2#page=3).
+[Theorem 1.3, Proposition 1.4 and §2, pp. 3–7](https://arxiv.org/pdf/1907.11429v2#page=3),
+for the theorem and the structural proof.
 For the distinction from deletion to a bipartite graph, see
 [Question 1.2 and Figure 1, p. 2](https://arxiv.org/pdf/1907.11429v2#page=2).
 -/
