@@ -235,6 +235,23 @@ private theorem step_exiting_turn (k : Fin 2) (b : State)
     (step k b).turn = b.turn := by
   simp only [step, h]
 
+/-- A step of process `k` from stage `idle`, `critical` or `exiting` keeps `turn` and the stage
+and flag of every other process, and leaves `k` neither `waiting` nor `critical`; if it leaves `k`
+in stage `turnSet`, then the flag of `k` is up. -/
+private theorem step_quiet (k : Fin 2) (b : State)
+    (h : b.pc k = .idle ∨ b.pc k = .critical ∨ b.pc k = .exiting) :
+    (step k b).turn = b.turn ∧
+      (∀ j, j ≠ k → (step k b).pc j = b.pc j ∧ (step k b).flag j = b.flag j) ∧
+      (step k b).pc k ≠ .waiting ∧ (step k b).pc k ≠ .critical ∧
+      ((step k b).pc k = .turnSet → (step k b).flag k = true) := by
+  rcases h with h | h | h
+  · simp +contextual [step_idle_turn k b h, step_idle_pc k b h, step_idle_flag k b h,
+      Function.update_of_ne]
+  · simp +contextual [step_critical_turn k b h, step_critical_pc k b h,
+      step_critical_flag k b h, Function.update_of_ne]
+  · simp +contextual [step_exiting_turn k b h, step_exiting_pc k b h,
+      step_exiting_flag k b h, Function.update_of_ne]
+
 /-- In a reachable state, a process in stage `turnSet`, `waiting` or `critical` has its flag up. -/
 private theorem flag_of_reachable (s : State) (hs : Reachable s) (i : Fin 2)
     (h : s.pc i = .turnSet ∨ s.pc i = .waiting ∨ s.pc i = .critical) :
@@ -250,13 +267,8 @@ private theorem flag_of_reachable (s : State) (hs : Reachable s) (i : Fin 2)
       intro i h
       obtain ⟨k, rfl⟩ := hstep
       cases hstage : b.pc k
-      · rw [step_idle_pc k b hstage i] at h
-        rw [step_idle_flag k b hstage i]
-        by_cases hik : i = k
-        · rw [hik, Function.update_self]
-        · rw [Function.update_of_ne hik] at h ⊢
-          exact ih i h
-      · rw [step_turnSet_pc k b hstage i] at h
+      case turnSet =>
+        rw [step_turnSet_pc k b hstage i] at h
         rw [step_turnSet_flag k b hstage i]
         by_cases hik : i = k
         · rw [hik] at h ⊢
@@ -264,7 +276,8 @@ private theorem flag_of_reachable (s : State) (hs : Reachable s) (i : Fin 2)
           exact ih k (Or.inl hstage)
         · rw [Function.update_of_ne hik] at h
           exact ih i h
-      · by_cases hg : (b.flag (other k) && b.turn = other k) = true
+      case waiting =>
+        by_cases hg : (b.flag (other k) && b.turn = other k) = true
         · rw [step_waiting_stay k b hstage hg] at h ⊢
           exact ih i h
         · rw [step_waiting_go_pc k b hstage hg i] at h
@@ -275,19 +288,17 @@ private theorem flag_of_reachable (s : State) (hs : Reachable s) (i : Fin 2)
             exact ih k (Or.inr (Or.inl hstage))
           · rw [Function.update_of_ne hik] at h
             exact ih i h
-      · rw [step_critical_pc k b hstage i] at h
-        rw [step_critical_flag k b hstage i]
+      -- the remaining stages `idle`, `critical` and `exiting`
+      all_goals
+        obtain ⟨-, hframe, hw, hc, hts⟩ := step_quiet k b (by simp [hstage])
         by_cases hik : i = k
-        · rw [hik, Function.update_self] at h
-          rcases h with h | h | h <;> exact Stage.noConfusion h
-        · rw [Function.update_of_ne hik] at h
-          exact ih i h
-      · rw [step_exiting_pc k b hstage i] at h
-        rw [step_exiting_flag k b hstage i]
-        by_cases hik : i = k
-        · rw [hik, Function.update_self] at h
-          rcases h with h | h | h <;> exact Stage.noConfusion h
-        · rw [Function.update_of_ne hik] at h ⊢
+        · rw [hik] at h ⊢
+          rcases h with h | h | h
+          · exact hts h
+          · exact absurd h hw
+          · exact absurd h hc
+        · rw [(hframe i hik).1] at h
+          rw [(hframe i hik).2]
           exact ih i h
 
 /-- In a reachable state, if process `i` is critical while the other process is waiting or
@@ -311,19 +322,8 @@ private theorem turn_of_reachable (s : State) (hs : Reachable s) (i : Fin 2)
           b.flag j = true :=
         fun j h => flag_of_reachable b ⟨t, hb⟩ j h
       cases hstage : b.pc k
-      · rw [step_idle_pc k b hstage i] at hi
-        rw [step_idle_pc k b hstage (other i)] at hj
-        rw [step_idle_turn k b hstage]
-        by_cases hik : i = k
-        · rw [hik, Function.update_self] at hi
-          exact Stage.noConfusion hi
-        · rw [Function.update_of_ne hik] at hi
-          by_cases hjk : other i = k
-          · rw [hjk, Function.update_self] at hj
-            rcases hj with hj | hj <;> exact Stage.noConfusion hj
-          · rw [Function.update_of_ne hjk] at hj
-            exact ih i hi hj
-      · rw [step_turnSet_pc k b hstage i] at hi
+      case turnSet =>
+        rw [step_turnSet_pc k b hstage i] at hi
         rw [step_turnSet_pc k b hstage (other i)] at hj
         rw [step_turnSet_turn k b hstage]
         by_cases hik : i = k
@@ -339,7 +339,8 @@ private theorem turn_of_reachable (s : State) (hs : Reachable s) (i : Fin 2)
               exact Ne.symm hik
             have hkj : k = other i := eq_of_ne_other k (other i) hne
             exact absurd hkj.symm hjk
-      · by_cases hg : (b.flag (other k) && b.turn = other k) = true
+      case waiting =>
+        by_cases hg : (b.flag (other k) && b.turn = other k) = true
         · rw [step_waiting_stay k b hstage hg] at hi hj ⊢
           exact ih i hi hj
         · rw [step_waiting_go_pc k b hstage hg i] at hi
@@ -375,29 +376,20 @@ private theorem turn_of_reachable (s : State) (hs : Reachable s) (i : Fin 2)
               · exact absurd hturn hturn_ne
             · rw [Function.update_of_ne hjk] at hj
               exact ih i hi hj
-      · rw [step_critical_pc k b hstage i] at hi
-        rw [step_critical_pc k b hstage (other i)] at hj
-        rw [step_critical_turn k b hstage]
+      -- the remaining stages `idle`, `critical` and `exiting`
+      all_goals
+        obtain ⟨hturn, hframe, hw, hc, -⟩ := step_quiet k b (by simp [hstage])
+        rw [hturn]
         by_cases hik : i = k
-        · rw [hik, Function.update_self] at hi
-          exact Stage.noConfusion hi
-        · rw [Function.update_of_ne hik] at hi
-          by_cases hjk : other i = k
-          · rw [hjk, Function.update_self] at hj
-            rcases hj with hj | hj <;> exact Stage.noConfusion hj
-          · rw [Function.update_of_ne hjk] at hj
-            exact ih i hi hj
-      · rw [step_exiting_pc k b hstage i] at hi
-        rw [step_exiting_pc k b hstage (other i)] at hj
-        rw [step_exiting_turn k b hstage]
-        by_cases hik : i = k
-        · rw [hik, Function.update_self] at hi
-          exact Stage.noConfusion hi
-        · rw [Function.update_of_ne hik] at hi
-          by_cases hjk : other i = k
-          · rw [hjk, Function.update_self] at hj
-            rcases hj with hj | hj <;> exact Stage.noConfusion hj
-          · rw [Function.update_of_ne hjk] at hj
+        · rw [hik] at hi
+          exact absurd hi hc
+        · by_cases hjk : other i = k
+          · rw [hjk] at hj
+            rcases hj with hj | hj
+            · exact absurd hj hw
+            · exact absurd hj hc
+          · rw [(hframe i hik).1] at hi
+            rw [(hframe (other i) hjk).1] at hj
             exact ih i hi hj
 
 /-- **Mutual exclusion**: in no reachable state are both processes in their critical
