@@ -16,4 +16,4 @@ Let $P$ be a nonconstant complex polynomial and let $c>0$. Every connected compo
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=78), v1.10 (November 5, 2026), §3.3. The result is posed as an exercise in Exercise 3.3.22, p. 78. Its hint points to Exercises 3.3.20–21 on boundary modulus and strict sublevel sets. The argument above applies the maximum modulus principle to the reciprocal on a single component.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=78), v1.10 (November 5, 2026), §3.3. The result is posed as an exercise in Exercise 3.3.22, p. 78. The polynomial growth at infinity used for boundedness is posed as an exercise in Exercise 1.3.9, printed p. 20. The constant-or-zero alternative for a holomorphic function of constant boundary modulus on a bounded domain is posed as an exercise in Exercise 3.3.20, printed p. 78; the reciprocal argument above proves the case needed here. The hint also points to Exercise 3.3.21, p. 78, but its closure formula for the entire strict sublevel set is not needed.
