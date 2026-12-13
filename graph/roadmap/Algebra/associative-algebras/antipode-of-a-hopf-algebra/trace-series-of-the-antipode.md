@@ -16,13 +16,13 @@ Here the dimensions are viewed as scalars in $k$. The constant term of $h$ is $1
 
 ## Depends on
 
-- In the language of [Direct sums and graded structures](../../graded-structures/README.md), a product from $H_p$ and $H_q$ has degree $p+q$, and comultiplication sends $H_m$ into $\bigoplus_{p+q=m}H_p\otimes_k H_q$ (§1.6, p. 7).
+- The multiplication respects the internal grading ($H_pH_q\subseteq H_{p+q}$, as in `GradedAlgebra`); compatibility with the coalgebra grading means $\Delta(H_m)\subseteq\bigoplus_{p+q=m} H_p\otimes_k H_q$ (v2, §1.6, p. 7).
 - Each $H_m$ is a [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) over $k$; [Trace and determinant are invariant under semiconjugacy](../../../LinearAlgebra/linear-maps-and-duality/similarity-invariants-of-linear-maps/trace-and-determinant/trace-eq-and-det-eq-of-semiconj.md) explains why the matrix trace of its restricted antipode does not depend on the chosen basis.
-- In [Formal power series](../../../RingTheory/formal-power-series/README.md), the coefficient of $t^m$ in $h$ counts dimension in degree $m$; substituting $t^2$ doubles the exponents, not the dimensions.
+- In $k[[t]]$, a series is invertible exactly when its constant coefficient is a unit (`PowerSeries.isUnit_iff_constantCoeff`); here $h(0)=1$, and substituting $t^2$ puts $\dim_k H_m$ in degree $2m$.
 
 ## Proof depends on
 
-- For the [Convolution](../../not-yet-classified/convolution/README.md) product $f\star g=\mu\circ(f\otimes g)\circ\Delta$, with multiplication $\mu$ and comultiplication $\Delta$, the first convolution power $\Psi_1$ of the identity is the identity itself (§§1.1–1.2, pp. 3–4).
+- For endomorphisms of $H$, convolution is $f\star g=\mu\circ(f\otimes g)\circ\Delta$, with $\mu$ the multiplication and $\Delta$ the comultiplication (`LinearMap.convMul_def`), so the first convolution power of the identity is $\Psi_1=\mathrm{id}_H$ (v2, §§1.1–1.2, pp. 3–4).
 - The convolution inverse of the identity is the antipode, so $\Psi_{-1}=S$ (§1.2, p. 4).
 - With $h_j(t)$ denoting the series of traces of $\Psi_j$ on the graded pieces, Proposition 12, equation (27), at $n=1$ gives $h_1(t^2)=h_1(t)h_{-1}(t)$ (p. 14).
 
