@@ -20,7 +20,6 @@ Topics added since this subject's fields were last revised.
 - [Weighted Envy Freeness](part-02/weighted-envy-freeness/README.md)
 - [Zero Sum Parallel Sum](part-02/zero-sum-parallel-sum/README.md)
 - [Nisan-Ronen lower bound (factor 2)](part-02/exists-task-count-not-is-approximate-of.md)
-- [Price of anarchy $(3 + \sqrt5)/2$ for weighted affine congestion games](part-02/weighted-affine-price-of-anarchy.md)
 - [Strong Nash equilibria are Pareto optimal pure Nash equilibria](part-02/is-pure-nash-and-pareto-optimal.md)
 - [The best Nash equilibrium need not minimize the potential](part-02/best-nash-not-potential-minimizer.md)
 - [Valid reductions for the maximin share](part-02/maximin-share-le-restricted-maximin-shar.md)
