@@ -184,8 +184,8 @@ where the page uses it.
 
 ## Library navigation
 
-The root page's `Domains`, `CSLibExt` and `PhyslibExt` entries link the
-hand-written `## Library navigation` section at the end of
+The root page's "Lean libraries" section links, for `Domains`, `CSLibExt` and
+`PhyslibExt`, the hand-written `## Library navigation` section at the end of
 `graph/coverage/README.md`. It is code-library navigation, not a
 mathematical region: classify an entry by its source module, and label planned
 destinations apart from implemented ones. The rest of that file is generated:
