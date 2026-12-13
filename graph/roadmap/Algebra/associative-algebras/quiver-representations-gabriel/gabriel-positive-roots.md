@@ -24,6 +24,6 @@ Attach the Coxeter-element lemma (6.7.2) and reduction to a simple root (Theorem
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §6.5, Definition 6.5.1 and Theorem 6.5.2, pp. 167–168; proof in §6.8, pp. 174–177. The ground-field convention is in §2.2, p. 8.
+- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §6.5, Definition 6.5.1 and Theorem 6.5.2, pp. 167–168; proof in §6.8, pp. 174–177. The ground-field convention is in §2.2, p. 8.
 - H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §5.1, Theorem 5.1.1, p. 17; the base field is arbitrary (§1, p. 1).
 - M. Brion, [“Representations of quivers”](https://www-fourier.univ-grenoble-alpes.fr/~mbrion/notes_quivers_rev.pdf), in *Geometric Methods in Representation Theory I*, author’s copy, Introduction, pp. 1–2 (the root correspondence and its field range).

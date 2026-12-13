@@ -15,5 +15,5 @@ Let $V$ be a representation of a finite quiver over a field $k$. If $i$ is a sin
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §6.6, Proposition 6.6.6 and the quotient identification in its proof, pp. 170–171.
+- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §6.6, Proposition 6.6.6 and the quotient identification in its proof, pp. 170–171.
 - H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §3.3(3)–(4), equations (3.3.1)–(3.3.2), p. 9, and Lemma 3.3.2(2), p. 10; the base field is arbitrary (§1, p. 1).

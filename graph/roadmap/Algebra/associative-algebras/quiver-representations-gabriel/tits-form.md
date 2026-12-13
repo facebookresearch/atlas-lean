@@ -16,4 +16,4 @@ The second sum is indexed by arrows, not pairs of adjacent vertices.
 ## Sources
 
 - M. Brion, [“Representations of quivers”](https://www-fourier.univ-grenoble-alpes.fr/~mbrion/notes_quivers_rev.pdf), in *Geometric Methods in Representation Theory I*, author’s copy, §1.4, Definition 1.4.5 and equation (1.4.6), p. 21.
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §6.1, Problem 6.1.5(a), p. 153 (the displayed quadratic form for loopless quivers).
+- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §6.1, Problem 6.1.5(a), p. 153 (the displayed quadratic form for loopless quivers).
