@@ -79,9 +79,8 @@ public def IsHighOrderCBF {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
 
 /-- **High-order control barrier functions render the intersection safe set forward invariant.**
 Let `f : E → E` and `g : E → U →L[ℝ] E` be globally Lipschitz on finite-dimensional real
-normed spaces, defining `ẋ = f(x) + g(x) u`, with `f ∈ C^{r-1}` (the standard smoothness behind
-the source's Lie-derivative notation, so each `ψ_k` and `L_f^k h` in the chain is differentiable
-where the next Lie derivative is taken), and let `h : E → ℝ` be `C^r` with absence of input
+normed spaces, defining `ẋ = f(x) + g(x) u`, with `f ∈ C^{r-1}`, and let `h : E → ℝ` be `C^r`
+with absence of input
 dependence below order `r ≥ 1`, i.e. `L_g L_f^k h ≡ 0` for `k < r - 1`, without claiming the
 input first appears at order `r`. With class-`K` functions `α_0, …, α_{r-1}`, the chain
 `ψ_0 = h`, `ψ_{k+1} = L_f ψ_k + α_k(ψ_k)` and the affine-in-`u` barrier `ψ_r(x, u)` above
@@ -93,11 +92,8 @@ of relative degree `r` and `x(t₀) ∈ C_HO`, then any Lipschitz continuous con
 Class-`K` functions are 0-indexed (`α j` is the page's `α_{j+1}`) and encoded in the extended
 class-`K` convention on all of `ℝ`: globally defined, globally strictly monotone maps with
 `α(0) = 0`, each Lipschitz continuous, `α_j ∈ C^{r-1-j}` for `j < r - 1` and `α_{r-1}`
-differentiable. This strengthens the page's `[0, a)` domain so `ψ_k` and the admissible set are
-well defined for arbitrary states and along the whole trajectory, matching the comparison lemma
-in `MathlibExt.Analysis.Control.control_barrier_forward_invariant_and_filter`, which this result
-applies once per chain level. Forward completeness is encoded by quantifying over trajectories
-defined on all of `Ici t₀`, and the control set is all of `U`, as on the page.
+differentiable. Forward completeness is encoded by quantifying over trajectories defined on all of
+`Ici t₀`, and the control set is all of `U`, as on the page.
 
 Source: W. Xiao and C. Belta, *High-Order Control Barrier Functions*, IEEE Transactions on
 Automatic Control 67(7) (2022), 3655–3662, the forward-invariance theorem for `C_HO`.
