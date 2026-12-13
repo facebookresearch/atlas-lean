@@ -64,7 +64,8 @@ is forward, or if $j$ is odd and the initial orientation is backward. Otherwise 
 $(v_{j+1},v_j)$.
 
 Source: Open Problem Garden, problem 677, [*Universal highly arc transitive digraphs*](https://www.openproblemgarden.org/op/universal_highly_arc_transitive_digraphs),
-for alternation of the orientations. The initial orientation is made explicit here. -/
+for alternation of the orientations (not read; unverified).
+The initial orientation is made explicit here. -/
 def alternatingArc {V : Type} (v : ℕ → V) (b : Bool) (j : ℕ) : V × V :=
   if decide (Even j) = b then (v j, v (j + 1)) else (v (j + 1), v j)
 
@@ -74,7 +75,7 @@ consecutive pair is an arc in the required direction, alternating forward and ba
 from that initial orientation.
 
 Source: Open Problem Garden, problem 677, [*Universal highly arc transitive digraphs*](https://www.openproblemgarden.org/op/universal_highly_arc_transitive_digraphs),
-for the definition of an alternating walk. -/
+for the definition of an alternating walk (not read; unverified). -/
 def IsAlternatingWalk {V : Type} (D : Digraph V) (s : ℕ) (v : ℕ → V) (b : Bool) : Prop :=
   0 < s ∧ ∀ j < s, D.Adj (alternatingArc v b j).1 (alternatingArc v b j).2
 
@@ -82,7 +83,8 @@ def IsAlternatingWalk {V : Type} (D : Digraph V) (s : ℕ) (v : ℕ → V) (b : 
 there is an alternating walk whose first arc is $e$ and whose last arc is $f$.
 
 Source: Open Problem Garden, problem 677, [*Universal highly arc transitive digraphs*](https://www.openproblemgarden.org/op/universal_highly_arc_transitive_digraphs),
-for universality. The endpoint formulation uses the portion of the walk joining the given arcs. -/
+for universality (not read; unverified).
+The endpoint formulation uses the portion of the walk joining the given arcs. -/
 def IsUniversal {V : Type} (D : Digraph V) : Prop :=
   ∀ e f : V × V, D.Adj e.1 e.2 → D.Adj f.1 f.2 →
     ∃ (s : ℕ) (v : ℕ → V) (b : Bool), IsAlternatingWalk D s v b ∧
@@ -94,7 +96,7 @@ at each vertex, in which every pair of arcs is linked by an alternating walk and
 automorphisms act transitively on the $s$-arcs for every $s\ge0$?
 
 Source: Open Problem Garden, problem 677, [*Universal highly arc transitive digraphs*](https://www.openproblemgarden.org/op/universal_highly_arc_transitive_digraphs),
-for the question of Cameron, Praeger and Wormald. -/
+for the question of Cameron, Praeger and Wormald (not read; unverified). -/
 def universalHighlyArcTransitiveExists : Prop :=
   ∃ (V : Type) (D : Digraph V), Nonempty V ∧ (∀ u v, D.Adj u v → ¬ D.Adj v u) ∧
     (∀ v, ∃ w, D.Adj v w ∨ D.Adj w v) ∧
@@ -633,7 +635,7 @@ of arcs occurs as the first and last arcs of an alternating walk.
 
 Sources:
 - Open Problem Garden, problem 677, [*Universal highly arc transitive digraphs*](https://www.openproblemgarden.org/op/universal_highly_arc_transitive_digraphs),
-  for the question of Cameron, Praeger and Wormald.
+  for the question of Cameron, Praeger and Wormald (not read; unverified).
 - DeVos, Mohar and Šámal, *Highly arc-transitive digraphs – structure and counterexamples*,
   [Theorem 2.1, pp. 4–6](https://arxiv.org/pdf/1110.2945v2#page=4),
   for its affirmative answer; the absence of 2-cycles required here is proved here. -/

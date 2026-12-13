@@ -4,4 +4,4 @@ Let $D$ be a digraph on a vertex set $V$, with arcs $u \to v$. $D$ is universal 
 
 ## Sources
 
-- Open Problem Garden, problem 677, [*Universal highly arc transitive digraphs*](https://www.openproblemgarden.org/op/universal_highly_arc_transitive_digraphs), for universality. The endpoint formulation uses the portion of the walk joining the given arcs.
+- Open Problem Garden, problem 677, [*Universal highly arc transitive digraphs*](https://www.openproblemgarden.org/op/universal_highly_arc_transitive_digraphs), for universality (not read; unverified). The endpoint formulation uses the portion of the walk joining the given arcs.
