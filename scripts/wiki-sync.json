@@ -136032,6 +136032,7 @@
 "MathlibExt.Probability.Decision.ValueOfInformation.wait_and_see_here_and_now": "34fc363ef2347bb8",
 "MathlibExt.Probability.Decision.finiteBinaryRisk_eq_avgRisk": "715eb6115efad112",
 "MathlibExt.Probability.Decision.weightedScoreContribution": "f7b852d1e72cd4b8",
+"MathlibExt.Probability.DeletedOracleVarianceRoot.identify": "89b7fd64da512543",
 "MathlibExt.Probability.Diffusion.JKOScheme.IsAdmissible": "1ebe654ebac41324",
 "MathlibExt.Probability.Diffusion.JKOScheme.IsJKOSequence": "557eb322a87bb042",
 "MathlibExt.Probability.Diffusion.JKOScheme.IsJKOStep": "6048b13c70222e7e",

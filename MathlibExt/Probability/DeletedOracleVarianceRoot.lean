@@ -59,11 +59,11 @@ private theorem down (p P d z : ℝ) (lo : 0 < p) (hi : P < 1) (lt : p < P)
     (mul_lt_mul_of_pos_right (by linarith only [lt]) high)
 
 /-- **One full mean and all deleted conditional mean–variance pairs identify weighted atoms.**
-Both weight vectors are positive, below one, and sum to one. The overall reference
-variance is positive (equivalently the scores are not all equal). Agreement of the
-full mean and all labeled deletion readings determines every weight and score;
-neither the full variance nor any omitted weight is observed. At constant scores
-all deletion readings agree for any two interior weights.
+On a finite set of atoms, both weight vectors are positive, below one, and sum to one. The
+overall reference variance is positive (equivalently the scores are not all equal). Agreement of
+the full mean and all labeled deletion readings determines every weight and score; neither the
+full variance nor any omitted weight is observed. At constant scores all deletion readings agree
+for any two interior weights.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23, p. 24. Vadhan estimates a bounded oracle mean. The
