@@ -47,12 +47,13 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 construction is for finding a worst case at fixed marginal counts. -/
 def initial (n d : ℕ) := (univ : Finset (Fin n)).filter (fun t ↦ t.val<d)
 
-/-- **Sharp worst second moment and its equality cases.** For nonnegative item weights,
-comparing an arbitrary uniform-ticket inclusion design with the nested one having its quotas
-gives an exact deficit: for each ordered item pair, its weight product times the missing
-intersection count. Thus the nested design maximizes the second moment and hence the variance,
-since the mean depends only on the quotas. Equality holds just when every pair with positive
-weight product attains full possible overlap; zero-weight items are irrelevant.
+/-- **Sharp worst second moment and its equality cases.**
+For nonnegative item weights, comparing an arbitrary uniform-ticket inclusion design with the
+nested one having its quotas gives an exact deficit: for each ordered pair of the finitely many
+items, its weight product times the missing intersection count. Thus the nested design maximizes
+the second moment and hence the variance, since the mean depends only on the quotas. Equality
+holds just when every pair with positive weight product attains full possible overlap;
+zero-weight items are irrelevant.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance expansion, pp.
