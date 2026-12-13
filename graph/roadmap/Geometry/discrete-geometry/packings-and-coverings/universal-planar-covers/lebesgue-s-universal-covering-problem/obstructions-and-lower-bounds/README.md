@@ -1,6 +1,6 @@
 # Test shapes and lower bounds
 
-Every universal convex cover must contain a congruent copy of the disk of diameter one. Requiring it to accommodate triangles and regular polygons as well gives stronger lower bounds on its area.
+Pages here give lower bounds on Lebesgue’s universal covering constant, each with its statement page: the [disk lower bound](trivial-unit-disk-lower-bound-holds.md), [Elekes’s disk-and-triangle lower bound](elekes1994-disk-triangle-lower-bound-hol.md), [Elekes’s regular-polygon lower bound](elekes1994-regular-polygon-lower-bound-h.md) and the [Brass–Sharifi lower bound](brass-sharifi2005-lower-bound-holds.md).
 
 - [Disk lower bound for Lebesgue's universal covering constant (statement)](trivial-unit-disk-lower-bound.md)
 - [Disk lower bound for Lebesgue's universal covering constant](trivial-unit-disk-lower-bound-holds.md)

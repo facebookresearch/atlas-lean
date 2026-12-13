@@ -1,6 +1,6 @@
 # Packing centres and the density seen in a ball
 
-In a packing by balls of a fixed positive radius, only finitely many centres lie in any bounded ball. The fraction of a ball occupied by the packing describes its density at that scale; its limiting behaviour gives the upper density.
+Pages here cover packings by balls of a fixed positive radius, including the [local finiteness of packing centres](finite-centers-inter-closed-ball.md). The fraction of a ball occupied by the packing describes its density at that scale; its limiting behaviour gives the upper density.
 
 - [Disjoint open packed balls](pairwise-disjoint-ball.md)
 - [Membership in the occupied region](mem-occupied-region-iff.md)

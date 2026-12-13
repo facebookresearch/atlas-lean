@@ -1,6 +1,6 @@
 # Bounds without a convexity assumption
 
-The infimum of the outer areas of all covers for unit arcs is positive. Constructing a cover with small outer area gives an upper bound on the infimum without identifying a minimiser.
+Pages here concern covers for unit arcs without a convexity assumption: the [positivity of the nonconvex worm cover constant](nonconvex-strict-positivity-holds.md) and upper bounds on it from the constructed covers of [Norwood–Poole](nonconvex-upper-bound-norwood-poole2003-3.md) and [Ploymaklam–Wichiramala](nonconvex-upper-bound-ploymaklam-wichira-3.md), each with its statement page.
 
 - [The positivity claim for the nonconvex worm cover constant](nonconvex-strict-positivity.md)
 - [The nonconvex worm cover constant is positive](nonconvex-strict-positivity-holds.md)

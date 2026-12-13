@@ -1,6 +1,6 @@
 # The linear program in large dimension
 
-In dimension $d$, taking roots of order $d$ of the Fourier quotients reveals how the Cohn–Elkies bound scales with dimension. The resulting estimate bounds the exponential rate of sphere-packing density from above.
+In dimension $d$, taking roots of order $d$ of the Fourier quotients reveals how the Cohn–Elkies bound scales with dimension. The pages here are statements, including the [sphere-packing density upper bound from the full program](asymptotic-upper-bound-on-sphere-packing-density.md).
 
 - [Asymptotic infimum of rooted Cohn–Elkies quotients, as a statement](asymptotic-quotient-root.md)
 - [Uniform lower bound on admissible Cohn–Elkies quotients, as a statement](uniform-lower-bound-on-full-cohn-elkies-quotients.md)

@@ -1,6 +1,6 @@
 # The cube and its covering obstruction
 
-The coordinate cube and its coverings by translates of its interior: at least $2^n$ translates are needed, and in dimension three eight translates suffice and are needed.
+The coordinate cube and its coverings by translates of its interior. Pages here give the [lower bound of $2^n$ translates](coordinate-cube-covering-count-ge-two-po.md) and, in dimension three, [covering by eight translates](coordinate-cube-three-covered-by-interio.md) and [eight as the least number of translates](coordinate-cube-three-least-covering-cou.md).
 
 - [Coordinate cube](coordinate-cube.md)
 - [The coordinate cube as an absolute-value box](coordinate-cube-eq-abs-set.md)
