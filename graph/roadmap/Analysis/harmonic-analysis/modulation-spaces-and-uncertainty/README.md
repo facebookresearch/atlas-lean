@@ -10,4 +10,5 @@ Feichtinger's algebra $S_0(\mathbb{R}^d)$ and its minimality and unconditional P
 - [Hardy's uncertainty principle](hardy-uncertainty-principle.md)
 - [Lieb's uncertainty principle for the Short-Time Fourier Transform](lieb-uncertainty-principle-for-stft.md)
 - [Essential-support concentration uncertainty for the STFT](stft-essential-support-uncertainty.md)
+- [Singular values of a shrinking Fourier window](singular-values-of-a-shrinking-fourier-window.md)
 - [Gaussian-window STFT of time-frequency shifted Gaussians](gaussian-stft-phase-space-localization.md)
