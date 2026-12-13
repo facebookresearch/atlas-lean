@@ -46,7 +46,7 @@ The Lean declarations encode the second assertion clause by clause.
 * `IsStronglyComplete ↑P` states verbatim that every finite-index subgroup of `G` is
   open.  The reverse implication passes from an arbitrary finite-index subgroup to its
   finite-index normal core, matching the standard reduction implicit in the source proof.
-* The forward implication uses compactness of `P` and the finite-intersection property to
+* The forward implication uses compactness of `P` and density of the image of `etaFn` to
   prove surjectivity; injectivity uses the separating open normal subgroups of a profinite
   group.  Conversely, surjectivity makes every finite-index normal subgroup closed, hence
   open, and the normal-core reduction handles all finite-index subgroups.
@@ -146,61 +146,17 @@ theorem isStronglyComplete_iff_bijective_etaFn :
         have hdU : d ∈ (U : Subgroup ↥P) := (QuotientGroup.eq_one_iff d).mp h1
         exact absurd (hU hdU) (by simp)
       exact (eta (GrpCat.of ↥P)).hom.ker_eq_bot_iff.mp hker
-    · intro c
-      have hC_nonempty : ∀ N : FiniteIndexNormalSubgroup (GrpCat.of ↥P),
-          (QuotientGroup.mk' N.toSubgroup ⁻¹' {c.val N}).Nonempty := by
-        intro N
-        obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective N.toSubgroup (c.val N)
-        exact ⟨g, hg⟩
-      have hC_closed : ∀ N : FiniteIndexNormalSubgroup (GrpCat.of ↥P),
-          IsClosed (QuotientGroup.mk' N.toSubgroup ⁻¹' {c.val N}) := by
-        intro N
+    · have hcont : Continuous (etaFn (GrpCat.of ↥P)) := by
+        refine continuous_induced_rng.mpr (continuous_pi fun N => ?_)
         have hNopen : IsOpen (N.toSubgroup : Set ↥P) := hsc N.toSubgroup N.isFiniteIndex'
-        let _ : DiscreteTopology (↥P ⧸ N.toSubgroup) :=
-          QuotientGroup.discreteTopology hNopen
-        exact IsClosed.preimage continuous_quotient_mk' isClosed_singleton
-      have hC_directed : Directed (· ⊇ ·)
-          (fun N : FiniteIndexNormalSubgroup (GrpCat.of ↥P) =>
-            QuotientGroup.mk' N.toSubgroup ⁻¹' {c.val N}) := by
-        intro N₁ N₂
-        let N₃ : FiniteIndexNormalSubgroup (GrpCat.of ↥P) :=
-          { toSubgroup := N₁.toSubgroup ⊓ N₂.toSubgroup,
-            isNormal' := Subgroup.normal_inf_normal N₁.toSubgroup N₂.toSubgroup }
-        refine ⟨N₃, ?_, ?_⟩
-        · intro g hg
-          change QuotientGroup.mk' N₃.toSubgroup g = c.val N₃ at hg
-          change QuotientGroup.mk' N₁.toSubgroup g = c.val N₁
-          have hsub13 : N₃.toSubgroup ≤ N₁.toSubgroup := inf_le_left
-          have h13 : N₃ ≤ N₁ := hsub13
-          have hcomp := c.property (homOfLE h13)
-          rw [← hg] at hcomp
-          rw [← hcomp]
-          change QuotientGroup.mk' N₁.toSubgroup g =
-            QuotientGroup.map N₃.toSubgroup N₁.toSubgroup (MonoidHom.id _) hsub13
-              (QuotientGroup.mk' N₃.toSubgroup g)
-          exact (QuotientGroup.map_mk' (N := N₃.toSubgroup) N₁.toSubgroup
-            (MonoidHom.id _) hsub13 g).symm
-        · intro g hg
-          change QuotientGroup.mk' N₃.toSubgroup g = c.val N₃ at hg
-          change QuotientGroup.mk' N₂.toSubgroup g = c.val N₂
-          have hsub23 : N₃.toSubgroup ≤ N₂.toSubgroup := inf_le_right
-          have h23 : N₃ ≤ N₂ := hsub23
-          have hcomp := c.property (homOfLE h23)
-          rw [← hg] at hcomp
-          rw [← hcomp]
-          change QuotientGroup.mk' N₂.toSubgroup g =
-            QuotientGroup.map N₃.toSubgroup N₂.toSubgroup (MonoidHom.id _) hsub23
-              (QuotientGroup.mk' N₃.toSubgroup g)
-          exact (QuotientGroup.map_mk' (N := N₃.toSubgroup) N₂.toSubgroup
-            (MonoidHom.id _) hsub23 g).symm
-      let _ : Nonempty (FiniteIndexNormalSubgroup (GrpCat.of ↥P)) :=
-        ⟨{ toSubgroup := ⊤ }⟩
-      obtain ⟨g, hg⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
-        _ hC_directed hC_nonempty (fun N => (hC_closed N).isCompact) hC_closed
-      refine ⟨g, Subtype.ext (funext fun N => ?_)⟩
-      have hgN := Set.mem_iInter.mp hg N
-      simp only [Set.mem_preimage] at hgN
-      exact hgN
+        have hdisc := (QuotientGroup.discreteTopology hNopen).eq_bot
+        refine continuous_def.mpr fun s _ => ?_
+        have hs : @IsOpen (↥P ⧸ N.toSubgroup) _ s := by
+          rw [hdisc]; trivial
+        exact hs.preimage QuotientGroup.continuous_mk
+      have hclosed : IsClosed (Set.range (etaFn (GrpCat.of ↥P))) :=
+        (isCompact_range hcont).isClosed
+      rw [← Set.range_eq_univ, ← hclosed.closure_eq, (denseRange (GrpCat.of ↥P)).closure_eq]
   · intro hbij H hH
     have hFI : H.FiniteIndex := hH
     have hcoreFI : H.normalCore.FiniteIndex :=
