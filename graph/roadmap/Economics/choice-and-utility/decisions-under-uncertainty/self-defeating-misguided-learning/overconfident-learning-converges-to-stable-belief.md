@@ -17,7 +17,9 @@ A *stable belief* is a Dirac measure at a fundamental $\phi_\infty$ with $\Gamma
 
 **Theorem.** Under Assumptions 1 and 2, the agent's beliefs almost surely converge in distribution to the unique stable belief, the Dirac measure at $\phi_\infty$, and his actions almost surely converge to $e^*(\phi_\infty)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
