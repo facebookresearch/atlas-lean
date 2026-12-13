@@ -17,6 +17,8 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.Algebra.Projectivization
 public import Mathlib.Analysis.Normed.Module.Ball.Action
 import MathlibExt.Topology.Homotopy.BorsukUlam
+import Mathlib.Analysis.Normed.Module.Ball.RadialEquiv
+import Mathlib.Topology.FiberBundle.Constructions
 import Mathlib.Tactic
 
 /-! # Planar separators of a double covering
@@ -158,12 +160,13 @@ private lemma half_ne : halfTurn ≠ 0 := by
   have z := congrArg (fun x : Circle ↦ (x : ℂ)) h; norm_num at z
 
 private def ray (v : { z : ℂ // z ≠ 0 }) : Circle :=
-  ⟨NormedSpace.normalize v.val, mem_sphere_zero_iff_norm.mpr (norm_normalize v.property)⟩
+  ((homeomorphUnitSphereProd ℂ) v).1
 
 private lemma continuous_ray : Continuous ray :=
-  ((continuous_subtype_val.norm.inv₀ fun z ↦ norm_ne_zero_iff.mpr z.property).smul
-        continuous_subtype_val).subtype_mk
-    _
+  continuous_fst.comp (homeomorphUnitSphereProd ℂ).continuous
+
+private lemma ray_val (v : { z : ℂ // z ≠ 0 }) : (ray v : ℂ) = NormedSpace.normalize v.val :=
+  homeomorphUnitSphereProd_apply_fst_coe ..
 
 variable (hp : IsCoveringMap p) (hc : ∀ b, Nat.card (p ⁻¹' {b}) = 2)
 def phase (f : C(E, ℂ)) (h : Separates hc f) : C(E, T) where
@@ -177,9 +180,7 @@ lemma phase_odd (f : C(E, ℂ)) (h : Separates hc f) : OddPhase hc (phase hp hc 
   intro e; apply angle.injective; rw [shift_image]; apply Subtype.ext
   change ((angle (angle.symm _)) : ℂ) = -((angle (angle.symm _)) : ℂ)
   rw [angle.apply_symm_apply, angle.apply_symm_apply]
-  change
-    NormedSpace.normalize (f (other hc e) - f (other hc (other hc e))) =
-      -NormedSpace.normalize (f e - f (other hc e))
+  simp only [ray_val]
   rw [other_twice, ← normalize_neg, neg_sub]
 
 def planar (u : C(E, T)) : C(E, ℂ) :=
@@ -203,6 +204,7 @@ lemma phase_planar (u : C(E, T)) (h : OddPhase hc u) :
     phase hp hc (planar u) (planar_sep hc u h) = u := by
   ext e; apply angle.injective; change angle (angle.symm _) = _
   rw [angle.apply_symm_apply]; apply Subtype.ext
+  rw [ray_val]
   change NormedSpace.normalize (planar u e - planar u (other hc e)) = planar u e
   rw [planar_neg hc u h, sub_neg_eq_add, ← two_smul ℝ, normalize_smul]
   simp only [show SignType.sign (2 : ℝ) = 1 from sign_pos (by norm_num)]
@@ -219,6 +221,7 @@ lemma translated_phase (f : C(E, ℂ)) (hf : Separates hc f) (a : C(B, ℂ)) :
   ext e; apply angle.injective; change angle (angle.symm _) = angle (angle.symm _)
   rw [angle.apply_symm_apply, angle.apply_symm_apply]
   apply Subtype.ext
+  simp only [ray_val]
   change
     NormedSpace.normalize ((f e + a (p e)) - (f (other hc e) + a (p (other hc e)))) =
       NormedSpace.normalize _
@@ -426,7 +429,7 @@ theorem realization (d : C(B, T)) :
 
 lemma unit_direction (f : C(E, ℂ)) (hf : Separates hc f) (e : E) :
     planar (phase hp hc f hf) e = NormedSpace.normalize (f e - f (other hc e)) := by
-  change (angle (angle.symm _) : ℂ) = _; rw [angle.apply_symm_apply]; rfl
+  change (angle (angle.symm _) : ℂ) = _; rw [angle.apply_symm_apply]; exact ray_val _
 
 /-- **The unit discriminant of a planar separator is its squared difference direction.**
 
@@ -509,10 +512,7 @@ private lemma disc_deforms {f g : C(E, ℂ)} (hf : Separates hc f) (hg : Separat
 private lemma ker_norm (v : T) (h : doubleMap v = 0) : ((‖v‖ : ℝ) : T) = v := by
   rcases ker_two h with h | h
   · rw [h]; simp
-  · rw [h,
-      (AddCircle.norm_coe_eq_abs_iff 1 one_ne_zero).mpr
-        (by norm_num : |(1 / 2 : ℝ)| ≤ |(1 : ℝ)| / 2),
-      abs_of_nonneg (by norm_num : 0 ≤ (1 / 2 : ℝ))]
+  · rw [h, AddCircle.norm_half_period_eq]; norm_num
 
 private lemma halve_null {X : Type*} [TopologicalSpace X] (r : C(X, T))
     (H : (0 : C(X, T)).Homotopy (2 • r)) : (0 : C(X, T)).Homotopic r := by
@@ -717,11 +717,7 @@ theorem torsion_obstruction {b : B} (c : Path b b) (e : p ⁻¹' {b})
   rintro ⟨f, hf⟩; let d := discriminant hp hc f hf
   let g : FundamentalGroup B b := .of (.mk c)
   let h := (AddCircle.windingNumberIso (d b)).toMonoidHom.comp (FundamentalGroup.map d b)
-  obtain ⟨k, hk, hg⟩ := fin.exists_pow_eq_one
-  have zero : (h g) ^ k = 1 := by rw [← map_pow, show g ^ k = 1 from hg, map_one]
-  have eq := congrArg Multiplicative.toAdd zero
-  change (k : ℕ) • winding d c = 0 at eq; rw [nsmul_eq_mul] at eq
-  have hw : winding d c = 0 := (mul_eq_zero.mp eq).resolve_left (by exact_mod_cast hk.ne')
+  have hw : winding d c = 0 := congrArg Multiplicative.toAdd (h.isOfFinOrder fin).eq_one'
   apply sw; apply (returns_iff_even hp hc f hf c e).mpr; change Even (winding d c); rw [hw]
   exact ⟨0, by simp⟩
 
@@ -754,15 +750,9 @@ theorem closed_embedding_iff (f : C(E, ℂ)) :
           finite_coe_iff.mp (Nat.finite_of_card_ne_zero ((hc b).trans_ne (by decide)))
       have eg : IsClosedEmbedding (fun e ↦ (e, f e)) := by
         refine ⟨isEmbedding_graph f.continuous, ?_⟩
-        have eq : range (fun e ↦ (e, f e)) = {z : E × ℂ | f z.1 = z.2} := by
-          ext z
-          constructor
-          · rintro ⟨a, rfl⟩; rfl
-          · intro h; exact ⟨z.1, Prod.ext rfl h⟩
-        rw [eq]; exact isClosed_eq (f.continuous.comp continuous_fst) continuous_snd
-      exact
-        ((pf.prodMap (IsClosedEmbedding.id.isProperMap : IsProperMap (id : ℂ → ℂ))).comp
-            eg.isProperMap).isClosedMap
+        convert f.continuous.isClosed_graph using 1
+        ext ⟨e, z⟩; simp [Function.graph]
+      exact (pf.universally_closed ℂ).comp eg.isClosedMap
 
 namespace CircleCover
 lemma two_sheets (x : T) : Nat.card (doubleMap ⁻¹' {x}) = 2 := by
@@ -996,19 +986,8 @@ namespace Split
 variable (X : Type*) [TopologicalSpace X]
 local notation "fstBool" => (Prod.fst : X × Bool → X)
 lemma covering : IsCoveringMap fstBool := by
-  intro b
-  suffices h : IsEvenlyCovered fstBool b Bool from h.to_isEvenlyCovered_preimage
-  let h : (fstBool ⁻¹' univ) ≃ₜ (↥(univ : Set X)) × Bool :=
-    { toFun z := (⟨z.val.1, trivial⟩, z.val.2)
-      invFun z := ⟨(z.1.val, z.2), trivial⟩
-      left_inv _ := rfl
-      right_inv _ := rfl
-      continuous_toFun :=
-        ((continuous_fst.comp continuous_subtype_val).subtype_mk _).prodMk
-          (continuous_snd.comp continuous_subtype_val)
-      continuous_invFun :=
-        ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd).subtype_mk _ }
-  exact ⟨inferInstance, univ, trivial, isOpen_univ, by simp, h, fun _ ↦ rfl⟩
+  exact (FiberBundle.isCoveringMap (F := Bool) (E := Bundle.Trivial X Bool)).comp_homeomorph
+    (Bundle.Trivial.homeomorphProd X Bool).symm
 
 private def labels (b : X) : Bool ≃ fstBool ⁻¹' {b} where
   toFun i := ⟨(b, i), rfl⟩
