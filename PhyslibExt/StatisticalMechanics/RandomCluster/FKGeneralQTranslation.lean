@@ -283,6 +283,24 @@ lemma fkgqt_transBoxMass_tendsto_translated_iv (v : Site d) (N : ℕ)
 
 /-! ## C. Wired measure: translation invariance -/
 
+/-- Let `μ` be a finite measure and fix a translation `v`. Suppose that for every box `Λ_N` and
+every finite set `t` of edges with both endpoints in `Λ_N`, one real sequence converges both to
+the real-valued `μ`-mass of the event "all edges of `t` are open" and to the real-valued `μ`-mass
+of the event "all edges of the translate of `t` by `v` are open". Then every finite edge set `s`
+and its translate by `v` have equal `μ`-masses of the event "all edges are open". -/
+private lemma fkgqt_multiOpen_translation_of_tendsto
+    {μ : Measure (ConfigSpace (Sym2 (Site d)))} [IsFiniteMeasure μ] (v : Site d)
+    (s : Finset (Sym2 (Site d)))
+    (hlim : ∀ (N : ℕ) (t : Finset (Sym2 (boxVerts d N))), ∃ f : ℕ → ℝ,
+      Tendsto f atTop (𝓝 (μ.real (cdc_multiOpenEvent (t.image (edgeIncl d N))))) ∧
+      Tendsto f atTop (𝓝 (μ.real (cdc_multiOpenEvent ((t.image (edgeIncl d N)).image
+        (fun e ↦ (Multiplicative.ofAdd v) • e)))))) :
+    μ (cdc_multiOpenEvent s) =
+      μ (cdc_multiOpenEvent (s.image (fun e ↦ (Multiplicative.ofAdd v) • e))) := by
+  obtain ⟨N, t, rfl⟩ := cdc_finset_in_box s
+  obtain ⟨f, h1, h2⟩ := hlim N t
+  exact (measureReal_eq_measureReal_iff).mp (tendsto_nhds_unique h1 h2)
+
 lemma fkgqt_wired_multiOpen_translation (v : Site d)
     (s : Finset (Sym2 (Site d))) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
@@ -291,18 +309,10 @@ lemma fkgqt_wired_multiOpen_translation (v : Site d)
       (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)
         (cdc_multiOpenEvent (s.image
           (fun e ↦ (Multiplicative.ofAdd v) • e))) := by
-  obtain ⟨N, t, hs⟩ := cdc_finset_in_box s
-  have h1 := fkgqt_transBoxMass_tendsto_centred_iv v N t hp hp1 hq
-  have h2 := fkgqt_transBoxMass_tendsto_translated_iv v N t hp hp1 hq
-  have hreal := tendsto_nhds_unique h1 h2
-  rw [← hs] at hreal
-  let μ : Measure (ConfigSpace (Sym2 (Site d))) :=
-    wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq)
-  change (μ (cdc_multiOpenEvent s)).toReal =
-    (μ (cdc_multiOpenEvent (s.image
-      (fun e ↦ (Multiplicative.ofAdd v) • e)))).toReal at hreal
-  exact (ENNReal.toReal_eq_toReal_iff'
-    (measure_ne_top μ _) (measure_ne_top μ _)).mp hreal
+  exact fkgqt_multiOpen_translation_of_tendsto v s fun N t ↦
+    ⟨fun k : ℕ ↦ fkgqt_transBoxMass v N t p q (N + k) (Nat.le_add_right N k),
+      fkgqt_transBoxMass_tendsto_centred_iv v N t hp hp1 hq,
+      fkgqt_transBoxMass_tendsto_translated_iv v N t hp hp1 hq⟩
 
 /-- Two probability measures on configurations of a countable edge set are equal if they agree on
 every event "all edges of `T` are open". -/
@@ -332,19 +342,15 @@ lemma measure_eq_of_multiOpen_eq {E : Type*} [Countable E]
       (measure_ne_top μ C) (measure_ne_top ν C)).mp hreal
   · simp
 
-/-- The wired infinite-volume random-cluster measure on `ℤ^d` is translation invariant for
-`q ≥ 1`. -/
-theorem wiredInfiniteVolume_isTranslationInvariant {p q : ℝ}
-    (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
-    ConfigSpace.IsTranslationInvariant (G := Multiplicative (Site d))
-      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) :
-        Measure (ConfigSpace (Sym2 (Site d)))) := by
+/-- A probability measure on edge configurations of `ℤ^d` is translation invariant if, for every
+`v` and every finite edge set `s`, the events "all edges of `s` are open" and "all edges of the
+translate of `s` by `v` are open" have the same probability. -/
+private lemma isTranslationInvariant_of_multiOpen_translation
+    {μ : Measure (ConfigSpace (Sym2 (Site d)))} [IsProbabilityMeasure μ]
+    (h : ∀ (v : Site d) (s : Finset (Sym2 (Site d))), μ (cdc_multiOpenEvent s) =
+      μ (cdc_multiOpenEvent (s.image (fun e ↦ (Multiplicative.ofAdd v) • e)))) :
+    ConfigSpace.IsTranslationInvariant (G := Multiplicative (Site d)) μ := by
   intro g
-  let μ : Measure (ConfigSpace (Sym2 (Site d))) :=
-    wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq)
-  have : IsProbabilityMeasure μ := by
-    dsimp [μ]
-    infer_instance
   have : IsProbabilityMeasure (Measure.map (shift g) μ) :=
     inferInstance
   refine ⟨measurable_shift g, ?_⟩
@@ -352,10 +358,19 @@ theorem wiredInfiniteVolume_isTranslationInvariant {p q : ℝ}
   intro T
   rw [Measure.map_apply (measurable_shift g) (fmu_multiOpen_measurable T),
     fmu_shift_multiOpen]
-  have h := (fkgqt_wired_multiOpen_translation (Multiplicative.toAdd g⁻¹) T
-      hp hp1 hq).symm
-  simp only [ofAdd_toAdd] at h
-  exact h
+  have h' := (h (Multiplicative.toAdd g⁻¹) T).symm
+  simp only [ofAdd_toAdd] at h'
+  exact h'
+
+/-- The wired infinite-volume random-cluster measure on `ℤ^d` is translation invariant for
+`q ≥ 1`. -/
+theorem wiredInfiniteVolume_isTranslationInvariant {p q : ℝ}
+    (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
+    ConfigSpace.IsTranslationInvariant (G := Multiplicative (Site d))
+      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) :
+        Measure (ConfigSpace (Sym2 (Site d)))) := by
+  exact isTranslationInvariant_of_multiOpen_translation fun v s ↦
+    fkgqt_wired_multiOpen_translation v s hp hp1 hq
 
 /-! ## D. Free measure: translated box masses -/
 
@@ -577,18 +592,10 @@ lemma fkgqt_free_multiOpen_translation (v : Site d)
       (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)
         (cdc_multiOpenEvent (s.image
           (fun e ↦ (Multiplicative.ofAdd v) • e))) := by
-  obtain ⟨N, t, hs⟩ := cdc_finset_in_box s
-  have h1 := fkgqt_transBoxMassFree_tendsto_centred_iv v N t hp hp1 hq
-  have h2 := fkgqt_transBoxMassFree_tendsto_translated_iv v N t hp hp1 hq
-  have hreal := tendsto_nhds_unique h1 h2
-  rw [← hs] at hreal
-  let μ : Measure (ConfigSpace (Sym2 (Site d))) :=
-    freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq)
-  change (μ (cdc_multiOpenEvent s)).toReal =
-    (μ (cdc_multiOpenEvent (s.image
-      (fun e ↦ (Multiplicative.ofAdd v) • e)))).toReal at hreal
-  exact (ENNReal.toReal_eq_toReal_iff'
-    (measure_ne_top μ _) (measure_ne_top μ _)).mp hreal
+  exact fkgqt_multiOpen_translation_of_tendsto v s fun N t ↦
+    ⟨fun k : ℕ ↦ fkgqt_transBoxMassFree v N t p q (N + k) (Nat.le_add_right N k),
+      fkgqt_transBoxMassFree_tendsto_centred_iv v N t hp hp1 hq,
+      fkgqt_transBoxMassFree_tendsto_translated_iv v N t hp hp1 hq⟩
 
 /-- The free infinite-volume random-cluster measure on `ℤ^d` is translation invariant for
 `q ≥ 1`. -/
@@ -597,22 +604,7 @@ theorem freeInfiniteVolume_isTranslationInvariant {p q : ℝ}
     ConfigSpace.IsTranslationInvariant (G := Multiplicative (Site d))
       (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) :
         Measure (ConfigSpace (Sym2 (Site d)))) := by
-  intro g
-  let μ : Measure (ConfigSpace (Sym2 (Site d))) :=
-    freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq)
-  have : IsProbabilityMeasure μ := by
-    dsimp [μ]
-    infer_instance
-  have : IsProbabilityMeasure (Measure.map (shift g) μ) :=
-    inferInstance
-  refine ⟨measurable_shift g, ?_⟩
-  apply measure_eq_of_multiOpen_eq
-  intro T
-  rw [Measure.map_apply (measurable_shift g) (fmu_multiOpen_measurable T),
-    fmu_shift_multiOpen]
-  have h := (fkgqt_free_multiOpen_translation (Multiplicative.toAdd g⁻¹) T
-      hp hp1 hq).symm
-  simp only [ofAdd_toAdd] at h
-  exact h
+  exact isTranslationInvariant_of_multiOpen_translation fun v s ↦
+    fkgqt_free_multiOpen_translation v s hp hp1 hq
 
 end StatMech.FK
