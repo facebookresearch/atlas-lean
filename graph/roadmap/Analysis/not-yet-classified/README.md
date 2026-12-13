@@ -353,3 +353,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Finite Extremal Limits](finite-extremal-limits/README.md)
 - [Frechet Banach Product](frechet-banach-product/README.md)
 - [Poisson Concentration](poisson-concentration/README.md)
+- [Variation of the argument on a Jordan contour](winding-number-image-eq-zeros-sub-poles.md)
+- [Geometric Triangular Series](geometric-triangular-series/README.md)
+- [Iterated Coordinate Partials](iterated-coordinate-partials/README.md)
+- [Linear Implicit Graph](linear-implicit-graph/README.md)
