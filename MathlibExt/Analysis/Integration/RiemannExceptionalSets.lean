@@ -92,9 +92,7 @@ $K\setminus E$ is continuous is tagged Riemann integrable on the box if and only
 closure of $K\cap E$ has Lebesgue measure zero. In the integrability condition the tags lie
 in the closed cells and the weights are their volumes.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.4, Exercise
-10.4.5(a,b), p. 121, asks for sufficiency for closed null sets and a counterexample without
-closedness. The necessity and sufficiency for a specified exceptional set are derived here. -/
+Source: proved here. -/
 theorem universal_iff [Nonempty ι] (I : Box ι) (E : Set (ι → ℝ)) :
     (∀ f : (ι → ℝ) → ℝ, (∃ C, ∀ x ∈ Box.Icc I, |f x| ≤ C) → ContinuousOn f (Box.Icc I \ E) →
       BoxIntegral.Integrable I RI f V) ↔ volume (closure (Box.Icc I ∩ E)) = 0 := by
