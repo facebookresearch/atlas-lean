@@ -64,13 +64,11 @@ number-error orders `L`, `G`, `D`, with `1 ≤ L + G + D`, put `S = L + G`,
 binomial superpositions are orthonormal, have finite photon-number expectation and support
 at most `M`, with `M` attained by one codeword. Their number moments agree through order `N`.
 Every pair of errors in the union of powers through `L`, `G`, and `D` has zero cross-codeword
-matrix element and equal diagonal matrix elements. The orthogonal projector onto their span
-therefore admits an exact recovery channel in the existing `KnillLaflamme.IsCorrectable` sense.
+matrix element and equal diagonal matrix elements.
 
 The matrix realization uses occupations through `M + G`, so every specified gain error acts
 on the codewords without truncation. The Fock space is the full `ℓ²(ℕ, ℂ)`; the finite matrices
-encode the action of every specified error on these codewords. A finite
-recovery extends to the full Fock space by the identity on the complementary sector. The
+encode the action of every specified error on these codewords. The
 nontriviality hypothesis is the page's stated condition, ensuring `N ≥ 1`.
 
 Source: M. H. Michael et al., *New class of quantum error-correcting codes for a bosonic mode*,
