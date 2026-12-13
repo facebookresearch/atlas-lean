@@ -38,6 +38,10 @@ increases the probability of arriving at $s_g$.
 
 - [Episodic Markov decision process with stage-dependent transitions](../episodic-mdp-with-stage-dependent-transitions.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - O. D. Domingues, P. Ménard, E. Kaufmann and M. Valko, "Episodic Reinforcement Learning in Finite MDPs: Minimax Lower Bounds Revisited", *Proceedings of the 32nd International Conference on Algorithmic Learning Theory* (ALT 2021), PMLR 132, [PDF](https://proceedings.mlr.press/v132/domingues21a/domingues21a.pdf), Assumption 1 and Section 3.1, "Hard MDP instances", with Figure 2 (pp. 6–8 of the PMLR PDF).
