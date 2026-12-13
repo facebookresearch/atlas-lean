@@ -23,6 +23,15 @@ public import MathlibExt.NumberTheory.SquareSplittingConvolutionSquareSplitTotie
 public import MathlibExt.NumberTheory.SquareSplittingConvolutionSquareSplitConvInverseOfIsMultiplicative
 public import MathlibExt.NumberTheory.SquareSplittingConvolutionSquareSplitMoebiusSupportDensity
 public import MathlibExt.NumberTheory.SquareSplittingConvolutionSquareSplitTotientSumAsymptotic
+public import MathlibExt.NumberTheory.SquareSplittingConvolutionSquareSplitSigmaEulerProduct
+
+/-!
+# Square-splitting convolution (wanted)
+
+The remaining targets describe the convolution in squarefree and square-root coordinates,
+a partial-sum estimate for Dirichlet series, and the average order of the square-splitting
+divisor count.
+-/
 
 namespace MetaMathlibExt
 
@@ -107,43 +116,6 @@ public theorem_wanted squareSplitDivisorCount_sum_asymptotic :
         (Aτ * x * Real.log x + Aτ * (2 * Real.eulerMascheroniConstant - 1 - Bτ -
           2 * (deriv riemannZeta 2 / riemannZeta 2).re) * x))
       =O[atTop] fun x => x ^ (1 / 2 : ℝ) * Real.log x ^ 3
-
-/-- **A square-splitting divisor function and its Euler product.** Let
-$\alpha \in \mathbb{C}$, let $\sigma_\beta(m) = \sum_{d \mid m} d^\beta$ for $\beta \in \mathbb{C}$
-(complex powers), and let $f(n) = \sigma_\alpha(u(n))\,\sigma_{2\alpha}(v(n))$, where $u(n)$ is
-the product of the primes dividing $n$ to an odd power and $v(n)$ is the positive integer with
-$n = u(n)\,v(n)^2$. Then $f(1) = 1$ and $f(mn) = f(m)\,f(n)$ for all coprime $m$ and $n$. For
-every prime $p$ and every $b \ge 0$, $f(p^{2b}) = \sum_{j=0}^{b} p^{2j\alpha}$ and
-$f(p^{2b+1}) = (1 + p^\alpha) \sum_{j=0}^{b} p^{2j\alpha}$. For every complex $s$ with
-$\operatorname{Re} s > \max(1, 1 + \operatorname{Re} \alpha)$, for every prime $p$
-$$\sum_{k \ge 0} \frac{f(p^k)}{p^{ks}}
-= \frac{1 + p^{-s} + p^{-(s-\alpha)}}{(1 - p^{-2s})(1 - p^{-(2s-2\alpha)})},$$
-the series $\sum_{n \ge 1} f(n)\,n^{-s}$ converges absolutely, and
-$$\sum_{n \ge 1} \frac{f(n)}{n^s}
-= \zeta(2s)\,\zeta(2s - 2\alpha) \prod_p \left(1 + p^{-s} + p^{-(s-\alpha)}\right).$$
-
-The paper identifies $f$ with its divisor function $\sigma_{\star,\alpha}$; that identification is
-not part of this statement.
-
-Source: Champak Talukdar and Helen K. Saikia, *A Square-Splitting
-A-Convolution of Narkiewicz Type*, INTEGERS 26 (2026), Article A56, Theorem 6
-(`integers-2026-A56-thm-6`). -/
-public theorem_wanted squareSplitSigma_multiplicative_eulerProduct (α : ℂ) :
-    let σ : ℂ → ℕ → ℂ := fun β m => ∑ d ∈ m.divisors, (d : ℂ) ^ β
-    let f : ℕ → ℂ := fun n => σ α (squareSplitU n) * σ (2 * α) (squareSplitV n)
-    f 1 = 1 ∧ (∀ m n : ℕ, m.Coprime n → f (m * n) = f m * f n) ∧
-    (∀ p : ℕ, p.Prime → ∀ b : ℕ,
-      f (p ^ (2 * b)) = ∑ j ∈ Finset.range (b + 1), (p : ℂ) ^ (2 * j * α) ∧
-      f (p ^ (2 * b + 1)) =
-        (1 + (p : ℂ) ^ α) * ∑ j ∈ Finset.range (b + 1), (p : ℂ) ^ (2 * j * α)) ∧
-    ∀ s : ℂ, max 1 (1 + α.re) < s.re →
-      (∀ p : ℕ, p.Prime →
-        HasSum (fun k : ℕ => f (p ^ k) * (p : ℂ) ^ (-(k * s)))
-          ((1 + (p : ℂ) ^ (-s) + (p : ℂ) ^ (-(s - α))) /
-            ((1 - (p : ℂ) ^ (-(2 * s))) * (1 - (p : ℂ) ^ (-(2 * s - 2 * α)))))) ∧
-      LSeriesSummable f s ∧
-      LSeries f s = riemannZeta (2 * s) * riemannZeta (2 * s - 2 * α) *
-        ∏' p : Nat.Primes, (1 + ((p : ℕ) : ℂ) ^ (-s) + ((p : ℕ) : ℂ) ^ (-(s - α)))
 
 end
 
