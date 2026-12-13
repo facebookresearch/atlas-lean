@@ -20,17 +20,24 @@ The decimal-word avoidance set is defined above.
 
 ## Proof depends on
 
-The digit-counting and geometric majorant are specified under Expansion.
+- [Reciprocal sum of block-avoiding integers of a given length](kempner-omitted-block-proof/band-reciprocal-bound.md)
+- [Convergence of the reciprocal series over integers avoiding a digit block](kempner-omitted-block-proof/block-avoiding-reciprocal-series.md)
 
 ## Expansion
 
-For $\ell=|w|$, partition the decimal digits into disjoint full blocks of
-length $\ell$, keeping the shorter leading block separate. Avoidance at
-all positions implies avoidance in these blocks, each with at most
-$10^\ell-1$ choices. Bound the reciprocal sum in each digit-length band and
-sum the resulting geometric majorant. Preserve the leading-zero
-convention when $w$ starts with zero; aligned avoidance is only a superset,
-not an equivalent condition.
+When $w$ starts with $0$ and contains a nonzero digit, $A_w$ can be larger (for $w = 05$ it contains
+$5$). The same bound holds without padding. For $D=q\ell+r$ ordinary digits, each of the $q$ disjoint low blocks excludes $w$, leaving at most $10^r(10^\ell-1)^q$ choices. Sum the same digit-band bounds as below.
+
+## Remarks
+
+The [proof steps](kempner-omitted-block-proof/README.md) count occurrences as the cited sources do,
+by the [number of occurrences of a digit block](../../../digits-numeration/digit-properties/digit-block-occurrences.md)
+$a_{w,10}$, which reads the expansion with leading zeros unless $w$ consists only of zeros. For
+$\ell = |w|$ and $D = q\ell + r$ with $0 \le r < \ell$, the part of the series over the integers
+with exactly $D$ digits is at most $10(1 - 10^{-\ell})^{q}$; each $q$ occurs for at most $\ell$
+values of $D$, so the series over the integers $n \ge 1$ with $a_{w,10}(n) = 0$ is at most
+$\ell \cdot 10^{\ell + 1}$. When $w$ does not start with $0$, or consists only of zeros, the two
+conventions agree (all-zero words use no padding), so the steps above also bound the ordinary-expansion series.
 
 ## Sources
 

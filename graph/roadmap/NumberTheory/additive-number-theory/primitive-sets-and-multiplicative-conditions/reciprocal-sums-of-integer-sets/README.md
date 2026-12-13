@@ -42,6 +42,7 @@ infinitely often.
 ## Digit restrictions
 
 - [Integers avoiding a fixed decimal digit block](kempner-omitted-block.md), such as all integers with no digit $9$.
+- [Proof steps for the Kempner series of an omitted digit block](kempner-omitted-block-proof/README.md)
 - [Palindromic lists and reversal](list-palindrome-reversal.md)
 - [Lower power threshold for digit length](digit-length-power-threshold.md)
 - [Summability of a nonnegative family by blocks](nonnegative-summability-by-blocks.md)
