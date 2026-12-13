@@ -299,9 +299,7 @@ private lemma z3p_hasSum_pairTerm_integral :
       have hnum_nonneg : (0 : ℝ) ≤ t ^ 2 - t ^ 3 := by
         rw [hnum]
         exact mul_nonneg (sq_nonneg t) (by linarith)
-      have hprodt : (0 : ℝ) ≤ (1 - t) * (1 + t) :=
-        mul_nonneg (by linarith) (by linarith)
-      have htsq : t ^ 2 ≤ 1 := by nlinarith [hprodt]
+      have htsq : t ^ 2 ≤ 1 := pow_le_one₀ h0t.le h1t
       have hnum_le : t ^ 2 - t ^ 3 ≤ 1 := by
         have ht3 : (0 : ℝ) ≤ t ^ 3 := pow_nonneg h0t.le 3
         linarith
@@ -689,6 +687,41 @@ private lemma z3p_hasSum_pairTerm :
     ring
   rw [← hval]
   exact z3p_hasSum_pairTerm_integral
+
+/-- Fix `f : ℕ → ℝ`, `A r : ℝ → ℝ`, and `C : ℝ`. For each `m : ℕ`, put `u = 2 * m + 1`.
+If `f m = A u * (log (1 + 1 / u) - 1 / u + 1 / (2 * u ^ 2)) + r u` for every `m`, and
+`0 ≤ A u` and `A u * (2 / u ^ 3) + |r u| ≤ C / u` for every real `u ≥ 2`, then `f m → 0`
+as `m → ∞`. -/
+private lemma z3p_tendsto_zero_of_log_expansion {f : ℕ → ℝ} {A r : ℝ → ℝ} (C : ℝ)
+    (hf : ∀ m : ℕ, f m = A (2 * m + 1) * (Real.log (1 + 1 / (2 * m + 1))
+      - 1 / (2 * m + 1) + 1 / (2 * (2 * m + 1) ^ 2)) + r (2 * m + 1))
+    (hbound : ∀ u : ℝ, 2 ≤ u → 0 ≤ A u ∧ A u * (2 / u ^ 3) + |r u| ≤ C / u) :
+    Filter.Tendsto f Filter.atTop (nhds 0) := by
+  have hu : Filter.Tendsto (fun m : ℕ => 2 * (m : ℝ) + 1) Filter.atTop Filter.atTop :=
+    Filter.tendsto_atTop_mono (fun m => by linarith [Nat.cast_nonneg (α := ℝ) m])
+      (tendsto_natCast_atTop_atTop (R := ℝ))
+  refine squeeze_zero_norm' ?_ (hu.const_div_atTop C)
+  filter_upwards [hu.eventually_ge_atTop 2] with m hm
+  rw [hf m, Real.norm_eq_abs]
+  set u : ℝ := 2 * (m : ℝ) + 1
+  have hu0 : 0 < u := by linarith
+  have hsmall : |1 / u| ≤ 1 / 2 := by
+    rw [abs_of_pos (by positivity)]
+    exact one_div_le_one_div_of_le (by norm_num) hm
+  have hlog : |Real.log (1 + 1 / u) - 1 / u + 1 / (2 * u ^ 2)| ≤ 2 / u ^ 3 := by
+    rw [show Real.log (1 + 1 / u) - 1 / u + 1 / (2 * u ^ 2) =
+      Real.log (1 + 1 / u) - (1 / u - (1 / u) ^ 2 / 2) by field_simp; ring]
+    refine (ScalarCalculus.abs_log_one_add_sub_quadratic_le hsmall).trans ?_
+    rw [abs_of_pos (by positivity), one_div_pow]
+    gcongr
+    norm_num
+  obtain ⟨hA, hAr⟩ := hbound u hm
+  calc |A u * (Real.log (1 + 1 / u) - 1 / u + 1 / (2 * u ^ 2)) + r u|
+      ≤ A u * |Real.log (1 + 1 / u) - 1 / u + 1 / (2 * u ^ 2)| + |r u| := by
+        refine (abs_add_le _ _).trans ?_
+        rw [abs_mul, abs_of_nonneg hA]
+    _ ≤ A u * (2 / u ^ 3) + |r u| := by gcongr
+    _ ≤ C / u := hAr
 
 private lemma z3p_tendsto_sq_mul_log_sub :
     Filter.Tendsto (fun u : ℝ => u ^ 2 * Real.log (1 + 1 / u) - u)

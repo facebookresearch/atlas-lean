@@ -81,7 +81,8 @@ private theorem forward {u v : ℤ} (h : u ^ 2 + u + 1 = 3 * v ^ 3) :
     intro hv1
     have h2 : v ^ 3 = (1 : ℤ) ^ 3 := by rw [hv1]; norm_num
     exact (pow_left_inj₀ hvpos.le (by norm_num) (by norm_num : (3 : ℕ) ≠ 0)).mp h2
-  rcases (by omega : k = 0 ∨ k = -1 ∨ 1 ≤ k ∨ k ≤ -2) with rfl | rfl | hk1 | hk2
+  have hFLT : FermatLastTheoremWith ℤ 3 := fermatLastTheoremFor_iff_int.mp fermatLastTheoremThree
+  rcases (by omega : k = 0 ∨ k = -1 ∨ (k ≠ 0 ∧ k + 1 ≠ 0)) with rfl | rfl | ⟨hk0, hk1⟩
   · have hv1 : v = 1 := hveq (by linear_combination hv3)
     right
     rw [Prod.mk.injEq]
@@ -91,28 +92,7 @@ private theorem forward {u v : ℤ} (h : u ^ 2 + u + 1 = 3 * v ^ 3) :
     rw [Prod.mk.injEq]
     exact ⟨by omega, hv1⟩
   · exfalso
-    have hNat : k.toNat ^ 3 + v.toNat ^ 3 = (k + 1).toNat ^ 3 := by
-      apply Nat.cast_injective (R := ℤ)
-      push_cast
-      rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ k),
-        Int.toNat_of_nonneg hvpos.le, Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ k + 1)]
-      exact hcube_eq
-    exact fermatLastTheoremThree k.toNat v.toNat (k + 1).toNat
-      (by omega) (by omega) (by omega) hNat
-  · exfalso
-    set m : ℤ := -(k + 1) with hm_def
-    have hmpos : 0 < m := by omega
-    have hEq : v ^ 3 + m ^ 3 = (m + 1) ^ 3 := by
-      rw [hm_def]
-      linear_combination hcube_eq
-    have hNat : v.toNat ^ 3 + m.toNat ^ 3 = (m + 1).toNat ^ 3 := by
-      apply Nat.cast_injective (R := ℤ)
-      push_cast
-      rw [Int.toNat_of_nonneg hvpos.le, Int.toNat_of_nonneg hmpos.le,
-        Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m + 1)]
-      exact hEq
-    exact fermatLastTheoremThree v.toNat m.toNat (m + 1).toNat
-      (by omega) (by omega) (by omega) hNat
+    exact hFLT k v (k + 1) hk0 hvpos.ne' hk1 hcube_eq
 
 end sq_add_add_one_eq_three_mul_cube_iff
 
