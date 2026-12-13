@@ -22,8 +22,8 @@ public import Mathlib.CategoryTheory.Linear.Yoneda
 /-!
 # Coextension, linear Coyoneda and module-valued Ext
 
-Let `k`, `R`, and `S` be commutative rings, let `R` and `S` be `k`-algebras,
-and let `f : R →ₐ[k] S`. Restriction to `k` of coextension along `f`
+Let `k` be a commutative ring and let `R` and `S` be rings with `k`-algebra
+structures. Let `f : R →ₐ[k] S`. Restriction to `k` of coextension along `f`
 identifies naturally with linear Coyoneda at the restricted regular
 `S`-module. It sends a coextension element to its `R`-linear map `S → M`.
 The scalar equation for that map and `f.commutes` prove `k`-linearity.
@@ -45,7 +45,7 @@ universe u
 
 namespace ModuleCat.CoextensionLinearCoyoneda
 
-variable (k R S : Type u) [CommRing k] [CommRing R] [CommRing S]
+variable (k R S : Type u) [CommRing k] [Ring R] [Ring S]
   [Algebra k R] [Algebra k S] (f : R →ₐ[k] S)
 
 abbrev restrictedRegular : ModuleCat.{u} R :=
@@ -80,9 +80,14 @@ def coextensionBaseEquiv (M : ModuleCat.{u} R) :
     change ((algebraMap k S a) • (g : (ModuleCat.coextendScalars f.toRingHom).obj M)) s = _
     rw [ModuleCat.CoextendScalars.smul_apply]
     have h := (ModuleCat.CoextendScalars.equiv f.toRingHom M g).map_smul (algebraMap k R a) s
-    have h' : g (s * algebraMap k S a) = (algebraMap k R a) • (g s : M) := by
-      simpa only [ModuleCat.restrictScalars.smul_def, smul_eq_mul, f.commutes, mul_comm] using h
-    exact h'.trans (IsScalarTower.algebraMap_smul R a (g s))
+    have h' : g (algebraMap k S a * s) = (algebraMap k R a) • (g s : M) := by
+      simpa only [ModuleCat.restrictScalars.smul_def, smul_eq_mul, f.commutes] using h
+    have hc : algebraMap k S a * s = s * algebraMap k S a := Algebra.commutes a s
+    calc
+      g (s * algebraMap k S a) = g (algebraMap k S a * s) :=
+        congrArg (fun t : S => g t) hc.symm
+      _ = (algebraMap k R a) • (g s : M) := h'
+      _ = a • (g s : M) := IsScalarTower.algebraMap_smul R a (g s)
 
 @[simp]
 theorem coextensionBaseEquiv_apply (M : ModuleCat.{u} R)
@@ -123,7 +128,7 @@ end ModuleCat.CoextensionLinearCoyoneda
 
 namespace ModuleCat.CoextensionLinearCoyoneda
 
-variable (k R : Type u) [CommRing k] [CommRing R] [Algebra k R] (f : R →ₐ[k] k)
+variable (k R : Type u) [CommRing k] [Ring R] [Algebra k R] (f : R →ₐ[k] k)
 
 /-- For `f : R →ₐ[k] k`, coextension is the `k`-linear Hom functor at the residue module `k_f`. -/
 def coextensionSelfBaseIso :
