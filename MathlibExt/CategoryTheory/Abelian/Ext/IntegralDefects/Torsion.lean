@@ -24,10 +24,8 @@ namespace AddCommGrpCat.IntegralDefects
 universe w
 variable (n : ℕ) (A : Type) [AddCommGroup A]
 
-def reduction : (A →+ ℤ) →+ (A →+ ZMod n) where
-  toFun f := (Int.castAddHom (ZMod n)).comp f
-  map_zero' := AddMonoidHom.comp_zero _
-  map_add' _ _ := AddMonoidHom.ext fun _ => Int.cast_add ..
+def reduction : (A →+ ℤ) →+ (A →+ ZMod n) :=
+  AddMonoidHom.compHom (Int.castAddHom (ZMod n))
 
 variable [HasExt.{w} AddCommGrpCat.{0}]
 
@@ -60,7 +58,8 @@ private lemma residue_ker (hn : 0 < n) :
 For any abelian group $A$ and $n>0$, the kernel of multiplication by $n$ on
 $\operatorname{Ext}^1(A,\mathbb Z)$ is additively isomorphic to the homomorphisms
 $A\to\mathbb Z/n$ modulo the reductions of homomorphisms $A\to\mathbb Z$.
-The inverse sends a residue character to the pullback of the multiplication extension.
+The inverse sends the class of a residue character to its pullback of the short exact
+sequence $0\to\mathbb Z\xrightarrow{n}\mathbb Z\to\mathbb Z/n\to0$.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

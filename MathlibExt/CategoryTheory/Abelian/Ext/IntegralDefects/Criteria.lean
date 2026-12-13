@@ -65,12 +65,11 @@ theorem torsionFree_ext (h : Nonempty (DivisibleBy A ℤ)) :
 
 /-- **When the integral dual vanishes, torsion-free integral Ext detects divisibility.**
 Suppose every homomorphism $A\to\mathbb Z$ is zero. Then $\operatorname{Ext}^1(A,\mathbb Z)$
-is torsion-free if and only if $A$ is divisible. The hypothesis matters: $\mathbb Z$ itself
-is not divisible, although its integral Ext group vanishes.
+is torsion-free if and only if $A$ is divisible.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.F, Exercise 9(b), printed pp. 320–321. The free-source counterexample is derived here. -/
+§3.F, Exercise 9(b), printed pp. 320–321. -/
 theorem torsionFree_ext_iff (h : Subsingleton (A →+ ℤ)) :
     IsAddTorsionFree (Ext.{w} (of A) (of ℤ) 1) ↔ Nonempty (DivisibleBy A ℤ) := by
   refine ⟨fun tf => (divisible_test A).mpr fun n hn => ?_, torsionFree_ext A⟩

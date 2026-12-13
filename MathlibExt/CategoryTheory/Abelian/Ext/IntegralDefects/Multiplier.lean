@@ -25,12 +25,9 @@ variable (n : ℕ) (G : Type*) [AddCommGroup G]
 
 lemma torsion_subsingleton :
     Subsingleton G[n] ↔ Function.Injective (nsmulAddMonoidHom (α := G) n) := by
-  rw [injective_iff_map_eq_zero]; constructor
-  · intro h a ha
-    exact congrArg Subtype.val (h.elim (⟨a, AddSubgroup.torsionBy.nsmul_iff.mpr ha⟩ : G[n]) 0)
-  · intro h; refine ⟨fun x y => ?_⟩; apply Subtype.ext
-    have z (a : G[n]) : a.val = 0 := h a.val (AddSubgroup.torsionBy.nsmul_iff.mp a.property)
-    exact (z x).trans (z y).symm
+  change Subsingleton ↥(Submodule.torsionBy ℤ G (n : ℤ)) ↔ _
+  rw [Submodule.subsingleton_iff_eq_bot, ← isSMulRegular_iff_torsionBy_eq_bot]
+  simp only [IsSMulRegular, Nat.cast_smul_eq_nsmul]; rfl
 
 private lemma characters_trivial (B : Type*) [AddCommGroup B] :
     Subsingleton (B →+ AddCircle (1 : ℚ)) ↔ Subsingleton B := by
@@ -62,11 +59,11 @@ lemma residues_trivial (hn : 0 < n) : Subsingleton (G →+ ZMod n) ↔
 
 variable (A : Type) [AddCommGroup A] [HasExt.{w} AddCommGrpCat.{0}]
 
-/-- **The quotient of integral Ext by a prime is the residue dual of source prime torsion.**
-For every prime $p$, $\operatorname{Ext}^1(A,\mathbb Z)/p$ is isomorphic as a group to
-$\operatorname{Hom}(A[p],\mathbb Z/p)$. The comparison takes an extension represented by a
-rational-circle character, restricts it to $A[p]$, and reads $j/p$ modulo $\mathbb Z$ as $j$.
-The formula in fact holds with any positive integer in place of $p$.
+/-- **Integral Ext modulo $n$ is the residue dual of the source subgroup killed by $n$.**
+For an abelian group $A$ and positive integer $n$, set $E=\operatorname{Ext}^1(A,\mathbb Z)$.
+Then $E/nE$ is isomorphic to $\operatorname{Hom}(A[n],\mathbb Z/n)$, where $A[n]$ is the kernel
+of multiplication by $n$ on $A$. Restrict a rational-circle character representing an extension
+to $A[n]$ and read $j/n$ modulo $\mathbb Z$ as $j$ modulo $n$.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

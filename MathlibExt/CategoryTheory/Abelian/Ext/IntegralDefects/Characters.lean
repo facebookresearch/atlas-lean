@@ -31,9 +31,10 @@ private lemma restrict_onto : Function.Surjective (restrict n A) :=
     Subtype.val_injective
 
 /-- **A rational-circle character is a multiple exactly when it kills the corresponding torsion.**
-For an abelian group $A$ and $n>0$, a character $c:A\to\mathbb Q/\mathbb Z$ is $n$ times
-another character if and only if its restriction to $A[n]$ is zero. Indeed it then descends
-along $A\to nA$, and the resulting character on $nA$ extends to $A$ by injectivity.
+For any abelian group $A$ and nonnegative integer $n$, a homomorphism
+$c:A\to\mathbb Q/\mathbb Z$ is $n$ times another homomorphism if and only if it vanishes on
+$A[n]=\{a\in A:na=0\}$. At $n=0$ this says that $c$ is zero if and only if it vanishes on all
+of $A$.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
