@@ -10,11 +10,11 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. After Theorem 2 (§4.2, p. 8): “a strengthened version of self-normalized tail inequality for vector-valued martingales when the magnitude and the variance of the noise are bounded.” §4.1 (p. 7): “We face a so-called heteroscedastic linear bandit problem.”
+The source's claims beyond the statement above. After Theorem 2 (§4.2, p. 8): “a strengthened version of self-normalized tail inequality for vector-valued martingales when the magnitude and the variance of the noise are bounded.” The self-normalized tail inequality for conditionally sub-Gaussian noise is stated on [Self-normalized bound for vector-valued martingales](../self-normalized-bound-for-vector-martingales.md). §4.1 (p. 7): “We face a so-called heteroscedastic linear bandit problem.”
 
 ## Depends on
 
-- [Bernstein self-normalized martingale data](bernstein-self-normalized-martingale-data.md)
+- [Bernstein self-normalized martingale setup](bernstein-self-normalized-martingale-data.md)
 
 ## Proof depends on
 

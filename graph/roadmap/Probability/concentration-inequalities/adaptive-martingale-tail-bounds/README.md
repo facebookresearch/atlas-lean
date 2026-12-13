@@ -5,6 +5,7 @@
 - [Bennett's inequality and its Bernstein relaxation](bennett-inequality.md)
 - [Azuma-Hoeffding inequality for adaptive processes with bounded conditional ranges](azuma-hoeffding-bounded-conditional-ranges.md)
 - [Freedman's maximal inequality for adaptive supermartingales](freedman-maximal-inequality.md)
+- [Freedman's inequality for bounded martingale differences](freedman-inequality.md)
 - [Azuma-Hoeffding tails for adaptively generated event counts](adaptive-event-count-tails.md)
 - [Empirical Bernstein confidence sequence for the running conditional mean](empirical-bernstein-confidence-sequence.md)
 - [Scaled exponential cumulant](empirical-bernstein-psi.md)

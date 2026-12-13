@@ -10,7 +10,7 @@ $$
 
 ## Depends on
 
-- [Bernstein self-normalized martingale data](bernstein-self-normalized-martingale-data.md)
+- [Bernstein self-normalized martingale setup](bernstein-self-normalized-martingale-data.md)
 
 ## Proof depends on
 

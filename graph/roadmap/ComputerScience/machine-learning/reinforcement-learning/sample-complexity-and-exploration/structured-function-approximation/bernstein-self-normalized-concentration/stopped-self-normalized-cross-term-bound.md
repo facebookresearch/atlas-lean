@@ -15,11 +15,11 @@ $$
 
 ## Depends on
 
-- [Bernstein self-normalized martingale data](bernstein-self-normalized-martingale-data.md)
+- [Bernstein self-normalized martingale setup](bernstein-self-normalized-martingale-data.md)
 
 ## Proof depends on
 
-- [Freedman's inequality for real-valued martingale differences on a general filtered probability space](freedman-inequality-general-filtration.md)
+- [Freedman's inequality for bounded martingale differences](../../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/freedman-inequality.md)
 - [Elliptical potential lemma](../../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
 
 ## Proof outline

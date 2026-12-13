@@ -1,6 +1,6 @@
 # Bernstein confidence bound for the ridge estimate
 
-Under the [Bernstein self-normalized martingale setup](bernstein-self-normalized-martingale-data.md), with $y_t$, $b_t$ and $\mu_t$ as in the setup, with probability at least $1-\delta$, simultaneously for every $t\ge1$,
+Under the [Bernstein self-normalized martingale setup](bernstein-self-normalized-martingale-data.md), fix $\mu^\ast\in\mathbb R^d$ and let $y_t=\langle\mu^\ast,x_t\rangle+\eta_t$, $b_t=\sum_{i=1}^t y_i x_i$ and the regularized least-squares estimate $\mu_t=Z_t^{-1}b_t$. With probability at least $1-\delta$, simultaneously for every $t\ge1$,
 
 $$
 \lVert\mu_t-\mu^\ast\rVert_{Z_t}
@@ -9,7 +9,7 @@ $$
 
 ## Depends on
 
-- [Bernstein self-normalized martingale data](bernstein-self-normalized-martingale-data.md)
+- [Bernstein self-normalized martingale setup](bernstein-self-normalized-martingale-data.md)
 - [Ridge estimate](../../../../supervised-learning/least-squares-ridge-and-lasso-regression/ridge-estimate.md)
 
 ## Proof depends on
