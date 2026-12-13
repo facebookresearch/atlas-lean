@@ -1,6 +1,6 @@
 # Automorphisms of an elementary abelian group
 
-Let $p$ be prime and $n$ a positive integer. Set $V=\mathbb F_p^n$ and take the elementary abelian group $(V,+)$. Its group automorphisms are precisely the invertible $\mathbb F_p$-linear maps $V\to V$. In coordinates this identifies $\operatorname{Aut}(V,+)$ with $\mathrm{GL}_n(\mathbb F_p)$, the group of invertible $n\times n$ matrices over $\mathbb F_p$.
+Let $p$ be prime and $n$ a positive integer. Set $V=\mathbb F_p^n$ and take the elementary abelian group $(V,+)$. Its group automorphisms are precisely the invertible $\mathbb F_p$-linear maps $V\to V$. There is a group isomorphism $\operatorname{Aut}(V,+)\cong\mathrm{GL}_n(\mathbb F_p)$, the group of invertible $n\times n$ matrices over $\mathbb F_p$, under which $g\in\mathrm{GL}_n(\mathbb F_p)$ corresponds to the automorphism $v\mapsto gv$.
 
 ## Expansion
 
