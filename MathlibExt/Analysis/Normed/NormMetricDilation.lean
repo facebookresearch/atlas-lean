@@ -31,11 +31,9 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 private theorem nat_upper (p : AddGroupSeminorm E) (x : E) (n : ℕ) :
     p ((n : ℝ) • x) ≤ n * p x := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Nat.cast_succ, add_smul, one_smul, add_mul, one_mul]
-    exact (map_add_le_add p _ _).trans (add_le_add ih le_rfl)
+  simpa [Nat.cast_smul_eq_nsmul ℝ, nsmul_eq_mul] using
+    Finset.le_sum_of_subadditive (p : E → ℝ) (map_zero p).le (map_add_le_add p)
+      (Finset.range n) (fun _ ↦ x)
 
 private theorem pos_upper (p : AddGroupSeminorm E) {a : ℝ} (ha : 1 < a)
     (hg : ∀ y, a * p y ≤ p (a • y)) (x : E) {M : ℝ}
@@ -88,11 +86,11 @@ theorem seminorm_iff (p : AddGroupSeminorm E) {a : ℝ} (ha : 1 < a) :
 
 variable [PseudoMetricSpace E]
 
-private def radial (h : ∀ x y v : E, dist (x + v) (y + v) = dist x y) : AddGroupSeminorm E where
-  toFun x := dist x 0
-  map_zero' := dist_self _
-  add_le' x y := (dist_triangle (x+y) y 0).trans_eq (by simp [← h x 0 y])
-  neg' x := by simpa using (h (-x) 0 x).symm.trans (dist_comm _ _)
+private def radial (h : ∀ x y v : E, dist (x + v) (y + v) = dist x y) : AddGroupSeminorm E := by
+  let : Norm E := ⟨fun x ↦ dist x 0⟩
+  let := SeminormedAddCommGroup.ofAddDist (E := E) (fun x ↦ dist_comm x 0)
+    (fun x y z ↦ by simpa only [add_comm z] using (h x y z).ge)
+  exact normAddGroupSeminorm E
 
 /-- **When a translation-invariant pseudometric is induced by a real seminorm.**
 Let $d$ be a translation-invariant pseudometric on a real vector space $E$ and fix $a>1$.
