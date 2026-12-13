@@ -33,9 +33,7 @@ ordered walks from $i$ to $j$ by length, including length zero, and put
 $C_G(z) = \operatorname{tr}(F(z)) - k$ and $D(z) = \det(I-zG)$.
 Then $D(0)=1$ and $C_G(0)=0$, and for every $n \ge 1$ the coefficient of $z^n$ in $C_G$
 is $\sum_{f : \operatorname{Fin}(n) \to V} \prod_{j : \operatorname{Fin}(n)}
-G_{f(j),f(j+1)}$, with $j+1$ read modulo $n$. Thus circuits have a chosen starting vertex
-and ordered steps, rotations are not identified, and each contributes its product of edge
-weights. As formal power series,
+G_{f(j),f(j+1)}$, with $j+1$ read modulo $n$. As formal power series,
 $C_G(z)=\operatorname{tr}((I-zG)^{-1})-k=-zD'(z)D(z)^{-1}$,
 where $D'$ is the formal derivative and $D^{-1}$ is the formal inverse with unit constant
 coefficient, expressed by `PowerSeries.invOfUnit D 1`.
