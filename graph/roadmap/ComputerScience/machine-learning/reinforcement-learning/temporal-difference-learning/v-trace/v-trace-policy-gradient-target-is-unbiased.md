@@ -8,10 +8,6 @@ Then for every state $x$ and action $a$, the expectation of $q_s$ given $x_s = x
 
 $$\mathbb{E}[q_s \mid x_s = x, a_s = a] = Q^{\pi_{\bar\rho}}(x, a).$$
 
-## Remarks
-
-*The source.* Espeholt and coauthors write, of the policy-gradient update in the direction (4): "where $q_s \overset{\mathrm{def}}{=} r_s + \gamma v_{s+1}$ is an estimate of $Q^{\pi_{\bar\rho}}(x_s, a_s)$ built from the V-trace estimate $v_{s+1}$ at the next state $x_{s+1}$. The reason why we use $q_s$ instead of $v_s$ as the target for our Q-value $Q^{\pi_{\bar\rho}}(x_s, a_s)$ is that, assuming our value estimate is correct at all states, i.e. $V = V^{\pi_{\bar\rho}}$, then we have $\mathbb{E}[q_s|x_s, a_s] = Q^{\pi_{\bar\rho}}(x_s, a_s)$ (whereas we do not have this property if we choose $q_t = v_t$)." (Section 4.2, p. 1410). The supplementary material proves this in Appendix A.3, "On the choice of $q_s$ in policy gradient": "Indeed, assuming our value function is correctly estimated at all states, i.e. $V = V^{\pi_{\bar\rho}}$, then we have $\mathbb{E}[q_s|x_s, a_s] = Q^{\pi_{\bar\rho}}(x_s, a_s)$ (whereas we do not have this property for $v_t$)."
-
 ## Expansion
 
 Statement prerequisites:
