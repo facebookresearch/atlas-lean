@@ -41,8 +41,10 @@ variable {X : Type*} [MeasurableSpace X]
  function formed from the Radon–Nikodym derivatives of its real and imaginary parts: integrating
  that function on each measurable set gives the value of $c$ there.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-§9B, result 9.36, p. 272 (open-access PDF dated 12 June 2026). -/
+Source: proved here. The identification of this density with the complex function built from
+Mathlib's Radon–Nikodym derivatives `rnDeriv` of the real and imaginary parts is derived here.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, result 9.36,
+p. 272 (open-access PDF dated 12 June 2026). -/
 theorem ComplexMeasure.withDensityᵥ_rnDeriv_eq (c : ComplexMeasure X) (μ : Measure X)
     [SigmaFinite μ] (hc : c ≪ᵥ μ.toENNRealVectorMeasure) : μ.withDensityᵥ (c.rnDeriv μ) = c := by
   have hr : c.re ≪ᵥ μ.toENNRealVectorMeasure := fun {_} hs ↦ congrArg Complex.re (hc hs)
