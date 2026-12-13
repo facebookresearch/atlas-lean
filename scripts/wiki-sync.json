@@ -135991,6 +135991,8 @@
 "MathlibExt.Probability.CriticalSitePercolationExplorationWanted.sitePoint": "4fc4256bab24fd88",
 "MathlibExt.Probability.CriticalSitePercolationExplorationWanted.swapColors": "9131713ef6f7620b",
 "MathlibExt.Probability.CriticalSitePercolationExplorationWanted.vertexPoint": "c4a30abd132da5ba",
+"MathlibExt.Probability.CubicPortCurrentOrientation.balanced": "c9b8cfafa53314fe",
+"MathlibExt.Probability.CubicPortCurrentOrientation.classify": "a0503fc7ff889af7",
 "MathlibExt.Probability.CyclicLadderLemma.IsExchangeable": "0dad86ddb74ac221",
 "MathlibExt.Probability.CyclicLadderLemma.IsStrictLadderEpoch": "d592c1fc6e5868fc",
 "MathlibExt.Probability.CyclicLadderLemma.IsStrictLadderIndex": "9b6a9ea75cfddcce",

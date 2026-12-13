@@ -38,11 +38,11 @@ def balanced {V E : Type*} (ports : V → Finset E) (inc : V → E → ℝ) (f :
   ∀ v,(∑ i∈ports v,inc v i*f i)=0
 
 /-- **Absolute currents fix orientation up to simultaneous reversal on connected active ports.**
-Only nonzero currents are counted as active. If at most three such ports meet at any
-junction, a balanced rival with equal magnitudes must keep or reverse together every
-two active edges at the same junction. This characterizes all rivals: the sign is
-free between components, but propagates along every chain of intersecting active
-junctions. Degree four can fail: four parallel edges between two vertices have two
+Every port's incidence coefficient is nonzero, and only nonzero currents are counted as active.
+If at most three such ports meet at any junction, a balanced rival with equal magnitudes must
+keep or reverse together every two active edges at the same junction. This characterizes all
+rivals: the sign is free between components, but propagates along every chain of intersecting
+active junctions. Degree four can fail: four parallel edges between two vertices have two
 balanced full-support unit currents not related by a common sign.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
