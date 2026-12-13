@@ -4,7 +4,7 @@ Let $B$ be a finite Blaschke product of degree $n$. At a labeled center $c$ in t
 
 $$J_c(r)=\frac1{2\pi}\int_0^{2\pi}\log\left|B\left(\frac{c+re^{it}}{1+\bar c re^{it}}\right)\right|\,dt,\qquad 0<r<1.$$
 
-The average is uniform in the angle **after recentering the disc at $c$**. It is not uniform Euclidean arclength on the image circle in the original coordinates. No angular Fourier coefficients, phase, or correspondence between zeros at different centers is observed. Isolated logarithmic singularities are taken in the integrable sense. Products differing by a unimodular factor are identified.
+The average is uniform in the angle **after recentering the disc at $c$**. Except at $c=0$, this is not normalized Euclidean arclength on the image circle in the original coordinates. No angular Fourier coefficients, phase, or correspondence between zeros at different centers is observed. Isolated logarithmic singularities are taken in the integrable sense. Products differing by a unimodular factor are identified.
 
 From any $n+1$ distinct centers on one known hyperbolic geodesic one recovers each zero up to reflection in that geodesic. More precisely, for each reflected pair one recovers its *total multiplicity*, and for each point on the geodesic its own multiplicity. Every splitting of each pair's total between its two members gives the same scans, even if the whole geodesic is observed. This is independent reflection for the individual zeros, not just an overall reflection of the product. The stated count of collinear centers is sufficient; it is not asserted minimal.
 
@@ -12,7 +12,7 @@ After these scans, **one adaptively chosen extra center identifies the product**
 
 ## Depends on
 
-- [Blaschke products](blaschke-product.md): a finite product with zeros $a_1,\ldots,a_n$ consists of their disc factors and one unimodular constant; a zero at the origin contributes a factor $z$. Thus it suffices to recover the multiset, not to order equal zeros.
+- [Blaschke products](blaschke-product.md): here we use the finite-product convention $B(z)=\lambda z^{m_0}\prod_{a_j\ne0} b_{a_j}(z)$ with $|\lambda|=1$ and $m_0$ the multiplicity at the origin; the empty product is one. Thus it suffices to recover the multiset, not to order equal zeros.
 - [Blaschke factors](blaschke-factor.md): the modulus of the factor at $a$ is $\delta(z,a)=|(z-a)/(1-\bar a z)|$, the pseudohyperbolic distance. In particular $\delta(z,0)=|z|$. A disc automorphism preserves $\delta$ by direct substitution; those sending zero to the same center differ only by a rotation of the input, which leaves the angular average unchanged.
 
 ## Proof depends on
@@ -28,8 +28,8 @@ Consequently as a function of $s=\log r<0$ the scan is continuous and piecewise 
 
 $$D=Y_0X_0-Y_1X_1-Y_2X_2=\cosh d_{\mathbb H}(Y,X).$$
 
-The first equality follows by expanding the squared moduli in $\delta$; the last is the curvature $-1$ hyperboloid metric. Carry the geodesic to the real diameter by a disc automorphism (send an interior point to zero and rotate the resulting diameter). Reflected points then have the same $(X_0,X_1)$ and opposite $X_2$. A collinear center has $Y=(\cosh v,\sinh v,0)$ for a known real $v$. Its multiset of measured $D/\cosh v$ therefore consists of the values of the affine functions $X_0-uX_1$ at $u=\tanh v$. These real $u$'s are distinct for distinct centers.
-- [Evaluation of the Lagrange interpolation polynomial](../../../approximation-theory/lagrange-interpolation/eval-interpolate-univ-eq-eval-interpolan.md): at each of the $n+1$ sample parameters $u_i$ form the monic polynomial in $T$ whose roots are its measured normalized values, with repetitions. Interpolate its coefficients in $u$. The coefficient of $T^{n-j}$ has degree at most $j$ because for true scans the resulting bivariate polynomial is
+The first equality follows by expanding the squared moduli in $\delta$; the last is the curvature $-1$ hyperboloid metric. Send an interior point of the geodesic to zero by a disc automorphism. By [Images of plane circles and lines under Möbius transformations](../../mobius-transformations/mobius-transformations-map-circles-and-lines-to-circles-and-lines.md), and conformality at the boundary endpoints, the image is on a generalized circle orthogonal to the unit circle. An orthogonal circle of center $w$ and radius $R$ requires $|w|^2=1+R^2$ and cannot pass through zero; hence the image is a diameter. Rotate it to the real diameter. Reflected points then have the same $(X_0,X_1)$ and opposite $X_2$. A collinear center has $Y=(\cosh v,\sinh v,0)$ for a known real $v$. Its multiset of measured $D/\cosh v$ therefore consists of the values of the affine functions $X_0-uX_1$ at $u=\tanh v$. These real $u$'s are distinct for distinct centers.
+- [The Lagrange interpolant matches the function at the nodes](../../../approximation-theory/lagrange-interpolation/eval-interpolant-at-node.md): at each of the $n+1$ sample parameters $u_i$ form the monic polynomial in $T$ whose roots are its measured normalized values, with repetitions. Call these monic polynomials $P_i(T)$ and form $P(u,T)=\sum_i P_i(T)\prod_{k\ne i}(u-u_k)/(u_i-u_k)$. This interpolates every coefficient with degree at most $n$ in $u$ and gives $P(u_i,T)=P_i(T)$ at each distinct node. The coefficient of $T^{n-j}$ has degree at most $j$ because for true scans the resulting bivariate polynomial is
 
 $$P(u,T)=\prod_{j=1}^n(T-X_{0,j}+u X_{1,j}).$$
 
