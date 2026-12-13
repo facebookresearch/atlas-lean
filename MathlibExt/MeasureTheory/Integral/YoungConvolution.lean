@@ -24,9 +24,8 @@ $F(y)H(x-y)=\bigl(F(y)^pH(x-y)^q\bigr)^{1/r}\,F(y)^{p(1/p-1/r)}\,H(x-y)^{q(1/q-1
 Hölder's inequality with the three weights $1/r$, $1/p-1/r$, $1/q-1/r$, which are nonnegative
 and sum to $1$. Raising to the power $r$, integrating in $x$ and using Tonelli's theorem with the
 invariance of the measure gives $\|F*H\|_r\le\|F\|_p\|H\|_q$.
-For a.e. strongly measurable real functions $f,g$, the absolute value of their convolution at $x$
-is bounded by the lower integral of $|f(y)|\,|g(x-y)|$ in $y$. Applying the nonnegative estimate
-to the absolute values gives the real-valued inequality.
+For a.e. strongly measurable real functions $f,g$, applying the nonnegative estimate to $|f|$
+and $|g|$ gives the real-valued inequality.
 -/
 
 public section
