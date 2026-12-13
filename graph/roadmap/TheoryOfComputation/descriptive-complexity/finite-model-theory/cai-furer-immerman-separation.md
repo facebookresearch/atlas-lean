@@ -11,18 +11,16 @@ Hence $\mathsf{IFP} + \mathsf{C} \subsetneq \mathsf{PTIME}$ on finite graphs.
 
 ## Depends on
 
-- [Ehrenfeucht–Fraïssé theorem](ehrenfeuchtfraisse-theorem.md)
 - [Weisfeiler–Leman equivalence](../../complexity-classes/weisfeiler-leman-complexity/equivalent.md)
-- [Immerman-Vardi: FO + least fixed point is P on ordered structures](../immerman-vardi-theorem/immerman-vardi.md)
+- [Polynomial time on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
 
 ## Proof depends on
 
-- [Ehrenfeucht–Fraïssé theorem](ehrenfeuchtfraisse-theorem.md)
-- [Weisfeiler–Leman equivalence](../../complexity-classes/weisfeiler-leman-complexity/equivalent.md)
+None.
 
 ## Expansion
 
-Define the bijective $k$-pebble game characterizing $C^k_{\infty\omega}$ equivalence and its equivalence with $(k-1)$-dimensional Weisfeiler–Leman refinement. Construct the Cai–Fürer–Immerman gadget graphs $X(G)$ and twisted gadgets $\tilde{X}(G)$ over a base $3$-regular graph $G$ of linear treewidth / separator size $\Omega(n)$. Prove: (1) $X(G) \not\cong \tilde{X}(G)$ via a global parity invariant (detectable in $\mathsf{PTIME}$); (2) Duplicator has a winning strategy in the bijective $k$-pebble game whenever $G$ has no balanced separator of size $\le k$ (pushing the twist around the complement of the pebbled vertices); and (3) every $(\mathsf{IFP}+\mathsf{C})$-sentence embeds into $C^k_{\infty\omega}$ for a fixed $k$, yielding $\mathsf{IFP}+\mathsf{C} \subsetneq \mathsf{PTIME}$.
+Add planned prerequisite pages for inflationary fixed-point logic with counting ($\mathsf{IFP} + \mathsf{C}$), the $(k+1)$-variable infinitary counting logic $C^{k+1}_{\infty\omega}$, and the bijective $(k+1)$-pebble game characterization of $C^{k+1}_{\infty\omega}$-equivalence and $k$-dimensional Weisfeiler–Leman refinement (distinct from the standard first-order Ehrenfeucht–Fraïssé game). Construct the Cai–Fürer–Immerman gadget graphs $X(G)$ and twisted gadgets $\tilde{X}(G)$ over a base $3$-regular graph $G$ of linear separator size $\Omega(n)$. Prove: (1) $X(G) \not\cong \tilde{X}(G)$ via a global parity invariant decidable in $\mathsf{PTIME}$; (2) Duplicator has a winning strategy in the bijective $(k+1)$-pebble game whenever $G$ has no balanced separator of size $\le k$ (pushing the twist around the complement of the pebbled vertices); and (3) every $(\mathsf{IFP}+\mathsf{C})$-sentence embeds into $C^m_{\infty\omega}$ for a fixed $m$, yielding $\mathsf{IFP}+\mathsf{C} \subsetneq \mathsf{PTIME}$.
 
 ## Sources
 

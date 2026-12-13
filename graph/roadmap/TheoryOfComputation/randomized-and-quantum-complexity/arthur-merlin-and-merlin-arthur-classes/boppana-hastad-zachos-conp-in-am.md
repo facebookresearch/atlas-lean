@@ -1,6 +1,6 @@
-# Boppana–Håstad–Zachos theorem: coNP ⊆ AM collapses the polynomial hierarchy to Σ₂ᵖ
+# Boppana–Håstad–Zachos theorem: $\mathsf{coNP} \subseteq \mathsf{AM}$ collapses the polynomial hierarchy to $\Sigma_2^p$
 
-If every $\mathsf{coNP}$ language has a constant-round Arthur–Merlin proof, then the entire polynomial hierarchy collapses to its second level.
+If every $\mathsf{coNP}$ language has a constant-round Arthur–Merlin proof, then the polynomial hierarchy collapses to its second level.
 
 **Theorem (Boppana, Håstad, and Zachos, 1987).** If $\mathsf{coNP} \subseteq \mathsf{AM}$, then
 
@@ -8,22 +8,23 @@ $$
 \mathsf{PH} = \Sigma_2^p = \Pi_2^p = \mathsf{AM}.
 $$
 
-In particular, since Graph Isomorphism lies in $\mathsf{NP} \cap \mathsf{coAM}$, Graph Isomorphism cannot be $\mathsf{NP}$-complete under polynomial-time many-one reductions unless the polynomial hierarchy collapses to $\Sigma_2^p$.
-
 ## Depends on
 
 - [The class $\mathsf{AM}$ (Arthur–Merlin)](../../complexity-classes/time-and-space-complexity-classes/am.md)
-- [Collapse of the polynomial hierarchy to a level](../../complexity-classes/polynomial-hierarchy/collapse-of-the-polynomial-hierarchy-to-a-level.md)
-- [Graph isomorphism is in NP and coAM](../graph-isomorphism-and-arthur-merlin-proofs/graph-iso-in-np-coam.md)
+- [The class coNP](../../complexity-classes/the-classes-p-np-and-conp/co-np.md)
+- [The polynomial hierarchy](../../complexity-classes/time-and-space-complexity-classes/ph.md)
+- [The class $\Sigma_k^p$](../../complexity-classes/time-and-space-complexity-classes/sigma-k.md)
+- [The universal levels of the polynomial hierarchy](../../complexity-classes/time-and-space-complexity-classes/pi-k.md)
 
 ## Proof depends on
 
 - [AM is contained in $\Pi_2^p$ (Babai)](am-subset-pi2.md)
+- [Babai–Moran collapse theorem for constant-round Arthur–Merlin protocols](babai-moran-am-collapse.md)
 - [Collapse of the polynomial hierarchy to a level](../../complexity-classes/polynomial-hierarchy/collapse-of-the-polynomial-hierarchy-to-a-level.md)
 
 ## Expansion
 
-Assume $\mathsf{coNP} \subseteq \mathsf{AM}$. Show that $\Pi_2^p \subseteq \mathsf{AM}$ by replacing the inner $\mathsf{coNP}$ predicate of a $\Pi_2^p$ formula with an amplified $\mathsf{AM}$ protocol (producing an $\mathsf{MAM}$ protocol) and collapsing $\mathsf{MAM}$ into $\mathsf{AM}$ via the Babai–Moran round-swap lemma. Combine $\Pi_2^p \subseteq \mathsf{AM}$ with $\mathsf{AM} \subseteq \Pi_2^p$ and closure under complement to deduce $\Sigma_2^p = \Pi_2^p$ and hence $\mathsf{PH} = \Sigma_2^p$. Deduce the Graph Isomorphism corollary from $\mathsf{GI} \in \mathsf{coAM}$.
+Add a planned proof-prerequisite page for $\mathsf{AM}$ error amplification (reducing soundness error below $2^{-p(n)}$ by parallel repetition). Assume $\mathsf{coNP} \subseteq \mathsf{AM}$. Given any language $L \in \Sigma_2^p$ (so $x \in L \iff \exists y \, \forall z \, R(x, y, z)$, where the inner $\forall z \, R(x, y, z)$ predicate lies in $\mathsf{coNP}$), replace the inner $\mathsf{coNP}$ predicate by an amplified $\mathsf{AM}$ protocol: Merlin sends $y$, Arthur sends random coins $r$, and Merlin sends the $\mathsf{AM}$ proof, giving an $\mathsf{MAM}$ protocol. Prepending a dummy Arthur message puts $\Sigma_2^p \subseteq \mathsf{MAM} \subseteq \mathsf{AM}[4] = \mathsf{AM}$ by `babai-moran-am-collapse.md`. Combining $\Sigma_2^p \subseteq \mathsf{AM}$ with $\mathsf{AM} \subseteq \Pi_2^p$ (`am-subset-pi2.md`) gives $\Sigma_2^p \subseteq \Pi_2^p$; by complementation duality, $\Sigma_2^p = \Pi_2^p$, so `collapse-of-the-polynomial-hierarchy-to-a-level.md` yields $\mathsf{PH} = \Sigma_2^p = \Pi_2^p$, and the chain $\Sigma_2^p \subseteq \mathsf{AM} \subseteq \Pi_2^p = \Sigma_2^p$ yields $= \mathsf{AM}$. (The corollary that Graph Isomorphism is not $\mathsf{NP}$-complete unless $\mathsf{PH}$ collapses follows separately from $\mathsf{GNI} \in \mathsf{AM}$ (`graph-noniso-in-am.md`) and closure of $\mathsf{AM}$ under polynomial-time many-one reductions.)
 
 ## Sources
 

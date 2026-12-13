@@ -26,4 +26,3 @@
 ## Contents
 
 - [Finite multitape computations with full-tape binary output](finite-multitape-word-computations.md)
-- [Paul–Pippenger–Szemerédi–Trotter theorem: DTIME(n) is strictly contained in NTIME(n)](paul-pippenger-szemeredi-trotter.md)

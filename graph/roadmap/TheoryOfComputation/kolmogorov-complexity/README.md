@@ -24,3 +24,4 @@ Algorithmic information content of individual strings: universal description met
 - [Probabilistic Kolmogorov Complexity and Symmetry of Information](probabilistic-kolmogorov-and-symmetry-of-information/README.md)
 - [Computability of Solomonoff induction](computability-of-solomonoff-induction/README.md)
 - [Resource-Bounded Meta-Complexity](resource-bounded-meta-complexity/README.md)
+- [Prefix-free Kolmogorov complexity $K$](prefix-free-kolmogorov-complexity.md)

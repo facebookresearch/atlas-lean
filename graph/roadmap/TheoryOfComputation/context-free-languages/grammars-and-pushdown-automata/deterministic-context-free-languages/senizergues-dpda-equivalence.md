@@ -11,12 +11,11 @@ Unlike general pushdown automata (whose language equivalence problem is undecida
 
 ## Proof depends on
 
-- [Deterministic pushdown automaton](is-deterministic.md)
-- [Deterministic context-free language](is-deterministic-context-free.md)
+None.
 
 ## Expansion
 
-Define deterministic pushdown automata (DPDAs), normalized/real-time strict deterministic grammars, and the semiring of formal series over deterministic configurations. Formalize Sénizergues's deduction system $\mathcal{D}_0$ on pairs of linear combinations of configuration words (using left-derivative decomposition, congruence, and weight-bounded elimination rules), prove its soundness and completeness for language equivalence, and prove that the semi-decision procedure for equivalence (enumerating proofs in $\mathcal{D}_0$ via Stirling's or Sénizergues's termination measure) pairs with the semi-decision procedure for non-equivalence (enumerating distinguishing words) to decide DPDA equivalence.
+Formalize normalized real-time deterministic pushdown automata accepting by empty stack with end-markers (which reduce final-state DPDA equivalence to empty-stack equivalence on prefix-free languages) and the semiring of formal series over deterministic configurations. Formalize Sénizergues's deduction system $\mathcal{D}_0$ on pairs of linear combinations of configuration words (using left-derivative decomposition, congruence, and weight-bounded elimination rules), prove its soundness and completeness for language equivalence, and pair the resulting semi-decision procedure for equivalence with brute-force search for a distinguishing word to decide DPDA equivalence.
 
 ## Sources
 

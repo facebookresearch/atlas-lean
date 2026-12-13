@@ -35,4 +35,3 @@
 ## Implicit computational complexity
 
 - [Implicit computational complexity](implicit-computational-complexity/README.md)
-- [Berman–Hartmanis P-isomorphism theorem for paddable NP-complete sets](berman-hartmanis-p-isomorphism.md)

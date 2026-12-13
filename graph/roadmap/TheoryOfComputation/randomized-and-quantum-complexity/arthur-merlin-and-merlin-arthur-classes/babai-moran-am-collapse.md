@@ -8,21 +8,25 @@ $$
 \mathsf{AM}[k] = \mathsf{AM}[2] = \mathsf{AM}.
 $$
 
-Equivalently, any constant number of alternating public-coin and prover rounds can be compressed into one Arthur message followed by one Merlin message.
+Equivalently, any constant number of alternating public-coin and prover rounds can be compressed into one Arthur message followed by one Merlin message. The assumption that $k$ is constant is essential: each round-swap step blows up message length polynomially, so iterating it a superconstant number of times does not stay polynomial (and with polynomially many public-coin rounds the class equals $\mathsf{IP} = \mathsf{PSPACE}$ by `goldwasser-sipser.md`).
 
 ## Depends on
 
 - [The class $\mathsf{AM}$ (Arthur–Merlin)](../../complexity-classes/time-and-space-complexity-classes/am.md)
-- [The class MA (Merlin–Arthur)](../../complexity-classes/time-and-space-complexity-classes/ma.md)
+- [Public-coin interactive-proof game](../goldwasser-sipser-theorem/pub-ipgame.md)
 
 ## Proof depends on
 
-- [MA is contained in AM](ma-subset-am.md)
 - [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
+
+## Informally uses
+
+- [MA is contained in AM](ma-subset-am.md)
+- [Goldwasser-Sipser: private coins add no power to interactive proofs](../goldwasser-sipser-theorem/goldwasser-sipser.md)
 
 ## Expansion
 
-Define $k$-round Arthur–Merlin protocols $\mathsf{AM}[k]$ and $\mathsf{MA}[k]$. Prove the two key ingredients: (1) error amplification for $\mathsf{AM}[k]$ by parallel repetition and majority vote to exponentially small error $2^{-p(n)}$; and (2) the round-swapping lemma $\mathsf{MA}[k] \subseteq \mathsf{AM}[k]$ (switching one Merlin-then-Arthur pair into Arthur-then-Merlin via amplification and a union bound over Merlin's first message), which merges adjacent Merlin moves and reduces $\mathsf{AM}[k+1] \subseteq \mathsf{AM}[k]$ inductively down to $k = 2$.
+Add planned prerequisite pages for $k$-message Arthur–Merlin protocols $\mathsf{AM}[k]$ (built on `pub-ipgame.md`), parallel-repetition error amplification for $\mathsf{AM}[k]$ (reducing error to $2^{-p(n)}$ via `multiplicative-chernoff-bounds.md`), and the in-protocol round-swapping lemma (swapping an internal Merlin–Arthur round pair into Arthur–Merlin with polynomial message blowup via amplification and a union bound over Merlin's message). Merging adjacent Merlin messages reduces $\mathsf{AM}[k+1] \subseteq \mathsf{AM}[k]$ inductively down to $k = 2$.
 
 ## Sources
 

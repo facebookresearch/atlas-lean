@@ -1,27 +1,25 @@
-# Borodin–Cook–Dymond–Ruzzo–Tompa theorem: LogCFL is closed under complementation
+# Borodin–Cook–Dymond–Ruzzo–Tompa theorem: $\mathsf{LogCFL}$ is closed under complementation
 
 The class $\mathsf{LogCFL}$ of languages logspace many-one reducible to context-free languages is closed under complementation.
 
-**Theorem (Borodin, Cook, Dymond, Ruzzo, and Tompa, 1989).**
+**Theorem (Borodin, Cook, Dymond, Ruzzo, and Tompa, 1989).** Let $\mathsf{LogCFL}$ be the class of languages logspace many-one reducible to a context-free language (note that `log-space-red.md` defines logspace reductions on bitstring languages, while context-free languages use arbitrary finite alphabets encoded in binary). Then
 
 $$
 \mathsf{LogCFL} = \mathsf{coLogCFL}.
 $$
 
-Via the characterizations of Sudborough (1978) and Venkateswaran (1991) identifying $\mathsf{LogCFL}$ with $\mathsf{NAuxPDA}(\log n, n^{O(1)})$ and logspace-uniform $\mathsf{SAC}^1$ (polynomial-size logarithmic-depth circuits with unbounded fan-in OR gates and fan-in-2 AND gates), the same result establishes $\mathsf{SAC}^1 = \mathsf{coSAC}^1$.
-
 ## Depends on
 
-- [Polynomial time on multi-tape machines](../time-and-space-classes-on-multi-tape-machines/p.md)
-- [Chomsky normal form](../../context-free-languages/grammars-and-pushdown-automata/chomsky-normal-form/is-chomsky-normal-form.md)
+- [Log-space many-one reductions](../time-and-space-complexity-classes/log-space-red.md)
+- [Context-free languages](../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
 
 ## Proof depends on
 
-- [Immerman-Szelepcsenyi theorem: NL = coNL](../immerman-szelepcsenyi.md)
+None.
 
 ## Expansion
 
-Formalize $\mathsf{LogCFL}$ via logspace-reducible context-free languages and prove its equivalence with both $\mathsf{SAC}^1$ (logspace-uniform polynomial-size $O(\log n)$-depth circuits with unbounded fan-in OR gates and fan-in-2 AND gates) and $\mathsf{NAuxPDA}(\log n, n^{O(1)})$ (Sudborough 1978, Venkateswaran 1991). Adapt the Immerman–Szelepcsényi inductive counting method to semi-unbounded circuits / surface-configuration trees to compute exact gate-evaluation counts level by level inside $\mathsf{SAC}^1$, establishing $\mathsf{SAC}^1 = \mathsf{coSAC}^1$.
+Add planned proof-prerequisite pages for the characterizations of $\mathsf{LogCFL}$ as $\mathsf{NAuxPDA}(\log n, n^{O(1)})$ (Sudborough, 1978) and as logspace-uniform $\mathsf{SAC}^1$ (Venkateswaran, 1991: polynomial-size, logarithmic-depth Boolean circuits with unbounded fan-in OR gates, fan-in-2 AND gates, and negations only at the inputs, i.e., literals $x_i$ and $\neg x_i$). Adapt the inductive counting technique (analogous to Immerman–Szelepcsényi, without invoking $\mathsf{NL} = \mathsf{coNL}$ as a black box) to semi-unbounded circuits / surface-configuration trees to compute exact counts of true gates layer by layer inside logspace-uniform $\mathsf{SAC}^1$, yielding $\mathsf{SAC}^1 = \mathsf{coSAC}^1$ and hence $\mathsf{LogCFL} = \mathsf{coLogCFL}$.
 
 ## Sources
 
