@@ -4,19 +4,13 @@ Gupte–Vafa–Vaikuntanathan reduce standard decision LWE in dimension $\ell$ t
 
 Write $\mathrm{CLWE}(m,D_1^n,\gamma,\beta)$ for $m$ CLWE samples in dimension $n$ with vectors from $D_{\mathbb{R}^n}$ and a uniformly random unit secret, $\mathbb{T}=[0,1)$, and $\mathrm{LWE}(m,\mathbb{Z}_q^{\ell},\mathbb{Z}_q^{\ell},D_{\mathbb{Z},\sigma})$ for $m$ standard LWE samples with uniform secret in $\mathbb{Z}_q^{\ell}$; $\lambda$ is the security parameter.
 
-**Theorem.** Let $q,\ell,n,m\in\mathbb{N}$ with $m>n$ and $\sigma,\epsilon>0$, and assume $\log(q)/2^{\ell}=\mathrm{negl}(\lambda)$, $n\ge 2\ell\log_2q+\omega(\log\lambda)$ and $\sigma\ge C\sqrt{\ln m+\omega(\log\lambda)}$ for a universal constant $C$. The reduction produces the parameters
+**Theorem.** Let $T\ge0$, let $q,\ell,n,m\in\mathbb{N}$ with $m>n$ and $\sigma,\epsilon>0$, and assume $\log(q)/2^{\ell}=\mathrm{negl}(\lambda)$, $n\ge 2\ell\log_2q+\omega(\log\lambda)$ and $\sigma\ge C\sqrt{\ln m+\omega(\log\lambda)}$ for a universal constant $C$. The reduction produces the parameters
 
 $$
 \gamma=\sqrt n\cdot\sqrt{\ln m+\ln n+\omega(\log\lambda)},\qquad \beta=\frac{\sigma_3}{q}\ \text{ for a width }\sigma_3=O(\sigma\sqrt n),
 $$
 
-so that $\beta=O(\sigma\sqrt n/q)$. If no algorithm running in time $T+\mathrm{poly}(\ell,n,m,\log q,\log\sigma,\log\lambda)$ distinguishes $\mathrm{LWE}(m,\mathbb{Z}_q^{\ell},\mathbb{Z}_q^{\ell},D_{\mathbb{Z},\sigma})$ from uniform with advantage $(\epsilon-\mathrm{negl}(\lambda))/(2m)$, then no $T$-time algorithm distinguishes $\mathrm{CLWE}(m,D_1^n,\gamma,\beta)$ from $D_1^{n\times m}\times U(\mathbb{T}^m)$ with advantage $\epsilon$.
-
-Meaningful parameters ($\beta\ll1$) need $q/\sigma\gg\sqrt n$.
-
-## Proof sketch
-
-The proof (Corollary 5) has three steps. First, [the quantitative reduction from LWE to sign-secret LWE](quantitative-reduction-from-lwe-to-sign-secret-lwe.md) (Gupte–Vafa–Vaikuntanathan, Theorem 7, from Micciancio's Theorem 3.1 and Lemma 2.9) gives hardness of LWE with secrets uniform on $\{-1,1\}^n$, $m$ samples and error width $\sigma_1=2\sigma\sqrt{n+1}$, at advantage $\epsilon$ from advantage $(\epsilon-\mathrm{negl})/(2m)$ for standard LWE with $n$ samples; since $m>n$, hardness with $m$ samples implies hardness with $n$. Theorem 7 is applied here with $n-1$ in place of $n$, which gives width $2\sigma\sqrt n$; the source's proof writes $2\sigma\sqrt{n+1}$, which only changes constants. Second, [the reduction from fixed-norm LWE to CLWE](fixed-norm-lwe-reduces-to-clwe.md) (their Theorem 6), which preserves dimension and number of samples, applies with $r=\sqrt n$ and yields the stated $\gamma$ and $\beta=\sigma_3/q$, provided $\sigma_1\ge3\sqrt n\sqrt{\ln m+\ln n+\omega(\log\lambda)}$, which the hypothesis on $\sigma$ guarantees. Third, [a uniformly random rotation applied to all samples](random-rotation-makes-the-clwe-secret-uniform.md) turns the discrete secret $\frac1{\sqrt n}\{-1,1\}^n$ into a uniform unit vector (their Lemma 19, Claim 2.22 of Bruna et al.). A separate corollary (their Corollary 3) combines the result with classical hardness of LWE for worst-case GapSVP, and Corollary 6 treats sparse secrets; both have their own parameter regimes and are not part of this statement.
+so that $\beta=O(\sigma\sqrt n/q)$. If no algorithm running in time $T+\mathrm{poly}(\ell,n,m,\log q,\log\sigma,\log\lambda)$ distinguishes $\mathrm{LWE}(m,\mathbb{Z}_q^{\ell},\mathbb{Z}_q^{\ell},D_{\mathbb{Z},\sigma})$ from uniform with advantage at least $(\epsilon-\mathrm{negl}(\lambda))/(2m)$, then no $T$-time algorithm distinguishes $\mathrm{CLWE}(m,D_1^n,\gamma,\beta)$ from $D_1^{n\times m}\times U(\mathbb{T}^m)$ with advantage at least $\epsilon$.
 
 ## Depends on
 
@@ -27,9 +21,17 @@ The proof (Corollary 5) has three steps. First, [the quantitative reduction from
 
 ## Proof depends on
 
-- [Quantitative reduction from LWE to sign-secret LWE](quantitative-reduction-from-lwe-to-sign-secret-lwe.md)
+- [Quantitative reduction from LWE to sign-secret LWE](../../cryptography/public-key/lattice-and-code-based-cryptography/small-and-sparse-secret-lwe/quantitative-reduction-from-lwe-to-sign-secret-lwe.md)
 - [Fixed-norm LWE reduces to CLWE](fixed-norm-lwe-reduces-to-clwe.md)
 - [A random rotation makes the CLWE secret uniform](random-rotation-makes-the-clwe-secret-uniform.md)
+
+## Proof outline
+
+The proof (Corollary 5) has three steps. First, [the quantitative reduction from LWE to sign-secret LWE](../../cryptography/public-key/lattice-and-code-based-cryptography/small-and-sparse-secret-lwe/quantitative-reduction-from-lwe-to-sign-secret-lwe.md) (Gupte–Vafa–Vaikuntanathan, Theorem 7, from Micciancio's Theorem 3.1 and Lemma 2.9), applied with $n-1$ in place of $n$, gives hardness of LWE with secrets uniform on $\{-1,1\}^n$, $m$ samples and error width $\sigma_1=2\sigma\sqrt n$, at advantage $\epsilon$ from advantage $(\epsilon-\mathrm{negl})/(2m)$ for standard LWE with $n$ samples; since $m>n$, hardness with $m$ samples implies hardness with $n$. Second, [the reduction from fixed-norm LWE to CLWE](fixed-norm-lwe-reduces-to-clwe.md) (their Theorem 6), which preserves dimension and number of samples, applies with $r=\sqrt n$ and yields the stated $\gamma$ and $\beta=\sigma_3/q$. Since $m>n$, the hypothesis $\sigma\ge C\sqrt{\ln m+\omega(\log\lambda)}$ with $C$ large enough gives both the condition $\sigma\ge4\sqrt{\omega(\log\lambda)+\ln n+\ln m}$ of Theorem 7 and the condition $\sigma_1\ge3\sqrt n\sqrt{\ln m+\ln n+\omega(\log\lambda)}$ of Theorem 6. Third, [a uniformly random rotation applied to all samples](random-rotation-makes-the-clwe-secret-uniform.md) turns the discrete secret $\frac1{\sqrt n}\{-1,1\}^n$ into a uniform unit vector (their Lemma 19, Claim 2.22 of Bruna et al.).
+
+## Remarks
+
+The source's claims beyond the statement above. Remark 3 (p. 25): "Note that for reasonable parameter settings of CLWE (namely where $\beta \ll 1$), we require $q/\sigma \gg \sqrt{n}$."
 
 ## Sources
 
