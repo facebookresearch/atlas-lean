@@ -1,6 +1,15 @@
 # Johnson's algorithm approximates MAX-SAT within 1 − 2^{−k}
 
-Johnson's algorithm (the method of conditional expectations applied to a uniformly random assignment) runs in polynomial time and, on every CNF formula all of whose clauses contain at least $k$ distinct literals, outputs an assignment satisfying at least a $1 - 2^{-k}$ fraction of the clauses, hence at least $1 - 2^{-k}$ times the optimum. In particular it is a $7/8$-approximation algorithm for MAX-E3SAT.
+Instances are bitstrings encoding a unary variable count $u$ and a CNF $\varphi$, a list of clauses of signed literals. The algorithm decodes the instance and runs Johnson's sweep on $\varphi$: it fixes the variables in increasing order by comparing exact conditional expectations of the number of satisfied clauses, choosing true on ties; literals are deduplicated within each clause, out-of-range literals are discarded, and duplicate clauses are counted separately. It outputs the assignment bits in variable order, or the empty list if decoding fails.
+
+The algorithm runs on a multi-tape Turing machine in time $c(n + 1)^d$ for some $c$ and $d$, where $n$ is the input length, and its set of encoded input–output pairs is in $\mathsf{P}$.
+
+For every encoded instance whose variable indices are all below $|u|$:
+
+- the output is Johnson's assignment, of length $|u|$ and at most the input length;
+- if every clause has at least $k$ distinct signed literals, the output satisfies at least $(1 - 2^{-k})$ times the number of clauses, and at least $(1 - 2^{-k})$ times the number of clauses satisfied by any assignment;
+- if every clause has at most three literals, the MAX-3SAT objective of any assignment no longer than the input equals its number of satisfied clauses;
+- if every clause has exactly three distinct literals, the MAX-3SAT value of the output is at least $7/8$ times the number of clauses, and at least $7/8$ times the value of any assignment no longer than the input.
 
 ## Expansion
 

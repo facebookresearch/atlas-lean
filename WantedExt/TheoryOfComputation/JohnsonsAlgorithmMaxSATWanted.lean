@@ -24,17 +24,18 @@ open Cslib.Logic.LegacyPL
 
 open Cslib.Algorithms.SAT.MaxSAT
 
-/-- Convert a list CNF to Johnson's finite-variable representation, retaining
-every clause occurrence and deduplicating signed literals within each clause.
-Out-of-range literals are discarded; the guarantees require bounded indices. -/
+/-- For $n \in \mathbb{N}$ and a CNF $\varphi$, a list of clauses of signed literals over variables
+indexed by natural numbers, the formula over the variables $0, \dots, n - 1$ obtained by keeping
+every clause of $\varphi$ in order, removing from each clause the literals whose variable index is
+at least $n$, and replacing each clause by the set of its remaining literals. -/
 def toFormula (n : ℕ) (φ : CNF) : Johnson.Formula n :=
   φ.map fun C => (C.filterMap fun l =>
     if h : l.1 < n then some ((⟨l.1, h⟩ : Fin n), l.2) else none).toFinset
 
-/-- Run Johnson's increasing-variable conditional-expectation sweep on an
-instance encoded as a unary variable-count bitstring and a list CNF.
-The output lists assignment bits in variable order; decoding failure returns
-the empty assignment. -/
+/-- For a bitstring $w$: if $w$ decodes as a pair of a bitstring $u$ and a CNF $\varphi$, a list of
+clauses of signed literals over variables indexed by natural numbers, the output is the list, in
+variable order, of the $|u|$ bits of Johnson's assignment for the formula obtained from $\varphi$ by
+the conversion to $|u|$ variables; otherwise the output is the empty list. -/
 def algorithm (w : List Bool) : List Bool :=
   match bitDecode (α := List Bool × CNF) w with
   | some (u, φ) => List.ofFn (Johnson.assign (toFormula u.length φ))
@@ -50,7 +51,7 @@ For every finite CNF whose variable indices lie below its declared unary
 variable count, the output is the Johnson assignment and is a feasible
 bitstring. If every clause contains at least `k` distinct signed literals, it
 satisfies at least `1 - (1/2)^k` times the number of clause occurrences and at
-least that factor times the count for every assignment, hence the optimum.
+least that factor times the count for every assignment.
 Duplicate literals do not increase the width, duplicate clauses count
 separately, and complementary literals are allowed. Count inequalities also
 cover the empty formula.

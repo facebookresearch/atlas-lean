@@ -1,5 +1,3 @@
 # To Formula
 
-Convert a list CNF to Johnson's finite-variable representation, retaining
-every clause occurrence and deduplicating signed literals within each clause.
-Out-of-range literals are discarded; the guarantees require bounded indices.
+For $n \in \mathbb{N}$ and a CNF $\varphi$, a list of clauses of signed literals over variables indexed by natural numbers, the formula over the variables $0, \dots, n - 1$ obtained by keeping every clause of $\varphi$ in order, removing from each clause the literals whose variable index is at least $n$, and replacing each clause by the set of its remaining literals.
