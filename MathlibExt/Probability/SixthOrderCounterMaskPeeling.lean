@@ -55,12 +55,12 @@ private theorem triple {I : Type*} (a b : I → ℝ) (u v w : I) (uv : u ≠ v) 
     · apply mul_left_cancel₀ (nz u).1; rw [z]; have g := pair u i e; rw [z] at g; linarith only [g]
 
 /-- **Order six breaks the common squared-magnitude shift invisible at order four.**
-Assume three distinct keys, with two different squared magnitudes among them, and
-nonvanishing effective responses at every key. All off-diagonal controlled readings
-identify every squared magnitude, both background parameters, and the signed
-responses up to global reversal. At order four alone adding a common shift to all
-squared magnitudes and $4/3$ times that shift to total variance leaves the response
-unchanged. This last statement is about total, not background, variance.
+Among finitely many keys, assume three distinct ones, with two different squared magnitudes
+among them, and nonvanishing effective responses at every key. All off-diagonal controlled
+readings identify every squared magnitude, both background parameters, and the signed responses
+up to global reversal. At order four alone adding a common shift to all squared magnitudes and
+$4/3$ times that shift to total variance leaves the response unchanged. This last statement is
+about total, not background, variance.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.6, p. 76. Vadhan proposes a signed-sum sketch. The masked three-order
