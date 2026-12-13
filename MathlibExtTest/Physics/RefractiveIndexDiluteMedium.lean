@@ -40,7 +40,7 @@ public theorem damped :
     (∀ v : ℝ,
       (∀ t z s : ℝ, (t + s) - (23 / 20) * (z + v * s) / 2 =
         t - (23 / 20) * z / 2) ↔ v = 40 / 23) := by
-  have h := MathlibExt.Physics.refractive_index_dilute_medium (ι := Fin 1)
+  have h := WantedExt.Physics.refractive_index_dilute_medium (ι := Fin 1)
     (fun _ => 1) (fun _ => 1) (fun _ => 1) (fun _ => 2) (fun _ => 1) 1 1
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)
@@ -68,7 +68,7 @@ public theorem damped :
 public theorem undamped :
     1 < (1 + (1 / 2 : ℂ) / 3).re ∧
     0 < deriv (fun ν : ℝ => (1 + (1 / 2 : ℂ) / ((4 - ν ^ 2 : ℝ) : ℂ)).re) 1 := by
-  have h := MathlibExt.Physics.refractive_index_dilute_medium (ι := Fin 1)
+  have h := WantedExt.Physics.refractive_index_dilute_medium (ι := Fin 1)
     (fun _ => 1) (fun _ => 1) (fun _ => 1) (fun _ => 2) (fun _ => 0) 1 1
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)
@@ -84,7 +84,7 @@ public theorem free_charges :
     (1 + (1 / 2 : ℂ) / (-1)) ^ 2 = (1 / 4 : ℂ) ∧
     (fun δ : ℝ => (1 - (δ : ℂ) / 2) ^ 2 - ((1 - δ : ℝ) : ℂ))
       =O[𝓝 0] fun δ : ℝ => δ ^ 2 := by
-  have h := MathlibExt.Physics.refractive_index_dilute_medium (ι := Fin 1)
+  have h := WantedExt.Physics.refractive_index_dilute_medium (ι := Fin 1)
     (fun _ => 1) (fun _ => 1) (fun _ => 1) (fun _ => 0) (fun _ => 0) 1 1
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)

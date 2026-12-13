@@ -39,7 +39,7 @@ https://www.feynmanlectures.caltech.edu/I_31.html.
 
 open Asymptotics Filter Topology
 open scoped BigOperators
-namespace MathlibExt.Physics
+namespace WantedExt.Physics
 private theorem absorption {ι : Type*} [Fintype ι] (A ω₀ γ : ι → ℝ) (ω : ℝ) :
     -(1 + ∑ j, (A j : ℂ) /
       (((ω₀ j ^ 2 - ω ^ 2 : ℝ) : ℂ) + Complex.I * (γ j * ω : ℝ))).im =
@@ -286,4 +286,4 @@ public theorem refractive_index_dilute_medium {ι : Type*} [Fintype ι]
       simp_rw [fun j => (hf j).1, fun j => (hf j).2]
       exact free_index N q m ε₀ ω
     exact ⟨hn, free_square (n ω) (∑ j, N j * q j ^ 2 / (ε₀ * m j)) ω hn⟩
-end MathlibExt.Physics
+end WantedExt.Physics
