@@ -235,10 +235,18 @@ def write_graph_pages(
     # Data beside the search index, not pages: like the index, these files are not among the pages returned.
     map_records, map_relations = project_map.records_from_view(complete, metadata)
     informal = [(node.id, target) for node in graph.nodes.values() for target in node.informal_dependencies]
+    overwide: list[tuple[str, str, int]] = []
     map_files = project_map.build_project_map(
         map_records, map_relations, tracks_lean=graph.tracks_lean, informal=informal,
-        old_addresses=moved_addresses(moves_root, search_index, destination, warnings_out),
+        old_addresses=moved_addresses(moves_root, search_index, destination, warnings_out), overwide_out=overwide,
     )
+    if warnings_out is not None:
+        # A level the map can only show in pages is a level to classify: its own subfields would replace the pages.
+        warnings_out.extend(
+            f"map-overwide: {part_title} ({part}) has {count} parts directly below it, more than the "
+            f"{project_map.GROUP_LIMIT} the map shows at once, so the map shows them in numbered groups"
+            for part, part_title, count in overwide
+        )
     project_map.write_project_map(destination / project_map.MAP_DIRECTORY, map_files)
     if map_out is not None:
         # Each part's file names its path from the root's child down to it.

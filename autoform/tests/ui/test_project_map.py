@@ -184,13 +184,14 @@ def test_wide_parts_are_grouped_into_linked_communities_and_one_standalone_group
     big = _part(files, "Big")
     titles = {child["id"]: child["title"] for child in big["children"]}
     assert len(big["children"]) == 3
-    assert titles["Big/~1"] == "Topic 00 and 2 linked sections"
-    assert titles["Big/~2"] == "Topic 03 and Topic 04"
-    assert titles["Big/~3"] == "Standalone sections"
+    # Generated groups are pages of their parent, numbered as the map shows them: the two communities, then the rest.
+    assert titles == {"Big/~1": "Big subject, 1 of 3", "Big/~2": "Big subject, 2 of 3", "Big/~3": "Big subject, 3 of 3"}
+    assert [child["id"] for child in _part(files, "Big/~1")["children"]] == ["Big/t00", "Big/t01", "Big/t02"]
+    assert [child["id"] for child in _part(files, "Big/~2")["children"]] == ["Big/t03", "Big/t04"]
     assert all(child["grouped"] for child in big["children"])
     # 35 standalone topics are too many for one level, so they split in reading order.
     standalone = _part(files, "Big/~3")
-    assert [child["title"] for child in standalone["children"]] == ["Topic 05 and 16 other sections", "Topic 22 and 17 other sections"]
+    assert [child["title"] for child in standalone["children"]] == ["Big subject, 3 of 3, 1 of 2", "Big subject, 3 of 3, 2 of 2"]
     assert [child["title"] for child in _part(files, "Big/~3/~1")["children"]][:3] == ["Topic 05", "Topic 06", "Topic 07"]
     # The groups' links survive one level up, summed per pair of groups.
     assert _part(files, "Big/~1")["edges"] == [["Big/t01", "Big/t00", 1, 0], ["Big/t02", "Big/t01", 1, 0]]
@@ -210,14 +211,22 @@ def test_no_level_holds_more_parts_than_the_group_limit() -> None:
     files = project_map.build_project_map(records, relations)
     bodies = {part: body for name, shard in files.items() if name.startswith("parts/") for part, body in shard["parts"].items()}
     assert max(len(body["children"]) for body in bodies.values()) <= project_map.GROUP_LIMIT
+
+    def holds(part: str) -> list[str]:
+        return [child["id"] for child in bodies[part]["children"]]
+
     big = {child["title"]: child["id"] for child in bodies["Big"]["children"]}
-    assert len(big) == project_map.GROUP_LIMIT
-    assert "Topic 070 and Topic 071" in big and "Topic 054 and Topic 055" not in big
-    assert [child["title"] for child in bodies[big["Smaller linked groups"]]["children"]] == [
-        f"Topic {index:03d} and Topic {index + 1:03d}" for index in range(54, 70, 2)]
-    chunks = {child["title"]: child["id"] for child in bodies[big["Standalone sections"]]["children"]}
-    assert list(chunks) == ["Topic 072 and 19 other sections", "Topic 092 and 19 other sections"]
-    assert [child["title"] for child in bodies[chunks["Topic 072 and 19 other sections"]]["children"]] == [
+    assert list(big) == [f"Big subject, {number} of 30" for number in range(1, 31)]
+    # 27 pairs keep their places in reading order; the 8 lightest pairs share the 28th group; the heaviest pair keeps
+    # its place though it reads last of the pairs; the standalone topics come last.
+    assert [holds(big[f"Big subject, {number} of 30"]) for number in (1, 27, 29)] == [
+        ["Big/t000", "Big/t001"], ["Big/t052", "Big/t053"], ["Big/t070", "Big/t071"]]
+    crowd = big["Big subject, 28 of 30"]
+    assert [child["title"] for child in bodies[crowd]["children"]] == [f"Big subject, 28 of 30, {k} of 8" for k in range(1, 9)]
+    assert [holds(group) for group in holds(crowd)] == [[f"Big/t{index:03d}", f"Big/t{index + 1:03d}"] for index in range(54, 70, 2)]
+    chunks = {child["title"]: child["id"] for child in bodies[big["Big subject, 30 of 30"]]["children"]}
+    assert list(chunks) == ["Big subject, 30 of 30, 1 of 2", "Big subject, 30 of 30, 2 of 2"]
+    assert [child["title"] for child in bodies[chunks["Big subject, 30 of 30, 1 of 2"]]["children"]] == [
         f"Topic {index:03d}" for index in range(72, 92)]
 
 
@@ -233,7 +242,7 @@ def test_a_community_too_big_for_one_level_splits_along_its_links() -> None:
     big = _part(files, "Big")
     # A single community would only repeat Big, so its runs take its place: three stretches of the path, cut twice.
     runs = {child["title"]: child["id"] for child in big["children"]}
-    assert list(runs) == ["Topic 00 and 22 linked sections", "Topic 01 and 23 linked sections", "Topic 46 and 22 linked sections"]
+    assert list(runs) == ["Big subject, 1 of 3", "Big subject, 2 of 3", "Big subject, 3 of 3"]
     for title, stretch in zip(runs, (path[:23], path[46:], path[23:46])):
         assert {child["id"] for child in _part(files, runs[title])["children"]} == {f"Big/t{index:02d}" for index in stretch}
     assert len(big["edges"]) == 2
@@ -409,7 +418,7 @@ def test_generated_parts_never_take_an_authored_id() -> None:
     # The linked pair is the first group and the rest stand alone, reading first; the authored part sits in a group,
     # not in itself.
     assert [(child["id"], child["title"]) for child in _part(files, "Big")["children"]] == [
-        ("Big/~2", "Standalone sections"), ("Big/~1~", "Topic 00 and Topic 01")]
+        ("Big/~2", "Big subject, 1 of 2"), ("Big/~1~", "Big subject, 2 of 2")]
     assert [step for step, _title in _part(files, "Big/~1")["path"]] == ["Big", "Big/~2", "Big/~2/~1", "Big/~1"]
     regions = {region["id"]: region["title"] for region in files["index.json"]["regions"]}
     assert regions == {"Big": "Big subject", "roadmap/~results": "Authored chapter", "roadmap/~results~": "Outside the chapters"}
@@ -471,3 +480,23 @@ def test_search_table_keeps_where_old_addresses_lead_sorted_and_only_when_some_m
         assert "moved" not in project_map.build_project_map(*_library(), old_addresses=nothing)["search.json"]
     assert project_map.build_project_map(*_library(), old_addresses={"folders": {}, "pages": {}}) == \
         project_map.build_project_map(*_library())
+
+
+def test_a_level_too_wide_to_show_is_paged_by_its_parent_and_reported() -> None:
+    records = [_scope("roadmap", None, "Library"), _scope("Big", "roadmap", "Big subject")]
+    for index in range(40):
+        records.append(_scope(f"Big/t{index:02d}", "Big", f"Topic {index:02d}", navigation="module"))
+        records.append(_result(f"Big/t{index:02d}/r", f"Big/t{index:02d}", f"Result {index:02d}"))
+    overwide: list[tuple[str, str, int]] = []
+    files = project_map.build_project_map(records, [], overwide_out=overwide)
+    # Forty unlinked topics: one standalone group, which would only repeat Big, so its two runs take its place.
+    assert [(child["title"], child["grouped"], child["parts"]) for child in _part(files, "Big")["children"]] == [
+        ("Big subject, 1 of 2", True, 20), ("Big subject, 2 of 2", True, 20)]
+    assert overwide == [("Big", "Big subject", 40)]
+    # No generated title names a member or a kind of section: they are the parent's pages.
+    generated = [row[1] for row in files["search.json"]["parts"] if "~" in row[0]]
+    assert generated == ["Big subject, 1 of 2", "Big subject, 2 of 2"]
+    # A level that fits is not reported.
+    fitting: list[tuple[str, str, int]] = []
+    project_map.build_project_map(*_library(), overwide_out=fitting)
+    assert fitting == []
