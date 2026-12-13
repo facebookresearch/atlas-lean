@@ -34,9 +34,9 @@ when the site lies on the boundary of the convex hull of the sites.
 ## Implementation notes
 
 * If the site `p` is not interior to the hull, a nonzero `w` with `⟪w, p' - p⟫ ≤ 0` for every
-  site `p'` exists: by `geometric_hahn_banach_open_point` when the hull has nonempty interior, and
-  as a normal of the hull's affine span otherwise. The ray `p + t • w`, `t ≥ 0`, then stays in the
-  cell.
+  site `p'` exists: by Mathlib's `geometric_hahn_banach_of_nonempty_interior_point` when the hull
+  has nonempty interior, and as a normal of the hull's affine span otherwise. The ray
+  `p + t • w`, `t ≥ 0`, then stays in the cell.
 * If `p` is interior to the hull, with a ball of radius `ε` around it, every point `q` of its cell
   satisfies `‖q - p‖ ≤ ∑ j, ‖p_j - p‖ ^ 2 / ε`: the site that maximizes `⟪q - p, ·⟫` over the hull
   lies at least `ε / 2` beyond `p` in that direction.
@@ -103,27 +103,17 @@ private theorem exists_inner_nonpos_of_notMem_interior {i : Fin n}
       have h₁ : affineSpan ℝ (range sites) = ⊤ := by
         rw [← AffineSubspace.direction_eq_top_iff_of_nonempty hne, direction_affineSpan]
         exact htop
-      rw [← affineSpan_convexHull, ← hconv.interior_nonempty_iff_affineSpan_eq_top, hint] at h₁
+      rw [← interior_convexHull_nonempty_iff_affineSpan_eq_top, hint] at h₁
       exact not_nonempty_empty h₁
     obtain ⟨w, hw, hw₀⟩ := Submodule.ne_bot_iff _ |>.mp
       (mt Submodule.orthogonal_eq_bot_iff.mp hspan)
     refine ⟨w, hw₀, fun j => le_of_eq ?_⟩
     exact Submodule.inner_left_of_mem_orthogonal
       (vsub_mem_vectorSpan ℝ (mem_range_self j) (mem_range_self i)) hw
-  · -- Separate the site from the interior of the hull.
-    obtain ⟨f, hf⟩ := geometric_hahn_banach_open_point hconv.interior isOpen_interior hi
-    have hle : ∀ x ∈ convexHull ℝ (range sites), f x ≤ f (sites i) := by
-      have h := closure_minimal (fun a ha => (hf a ha).le)
-        (isClosed_le f.continuous continuous_const)
-      rw [hconv.closure_interior_eq_closure_of_nonempty_interior hint] at h
-      exact fun x hx => h (subset_closure hx)
-    refine ⟨(InnerProductSpace.toDual ℝ Plane).symm f, fun h₀ => ?_, fun j => ?_⟩
-    · obtain ⟨a, ha⟩ := hint
-      have h₁ : f a = 0 := by
-        rw [← InnerProductSpace.toDual_symm_apply, h₀, inner_zero_left]
-      have h₂ : f (sites i) = 0 := by
-        rw [← InnerProductSpace.toDual_symm_apply, h₀, inner_zero_left]
-      linarith [hf a ha]
+  · -- Separate the site from the hull, whose interior is nonempty.
+    obtain ⟨f, hf₀, hle⟩ := geometric_hahn_banach_of_nonempty_interior_point hconv hi hint
+    refine ⟨(InnerProductSpace.toDual ℝ Plane).symm f, fun h₀ => hf₀ ?_, fun j => ?_⟩
+    · rw [← (InnerProductSpace.toDual ℝ Plane).apply_symm_apply f, h₀, map_zero]
     · rw [inner_sub_right, InnerProductSpace.toDual_symm_apply,
         InnerProductSpace.toDual_symm_apply]
       linarith [hle (sites j) (subset_convexHull ℝ _ (mem_range_self j))]
@@ -174,17 +164,12 @@ private theorem isBounded_voronoiDiagram_of_mem_interior {i : Fin n}
       (Finset.mem_univ j)
   nlinarith [mul_le_mul_of_nonneg_left hc (norm_nonneg (q - sites i))]
 
--- The convex hull of the sites is closed.
-private theorem isClosed_convexHull_range : IsClosed (convexHull ℝ (range sites)) :=
-  (Set.Finite.isCompact_convexHull (𝕜 := ℝ) (finite_range sites)).isClosed
-
 -- The convex hull of collinear sites has empty interior.
 private theorem interior_convexHull_eq_empty (hcol : Collinear ℝ (range sites)) :
     interior (convexHull ℝ (range sites)) = ∅ := by
   by_contra hne
   have hne' := nonempty_iff_ne_empty.mpr hne
-  rw [(convex_convexHull ℝ _).interior_nonempty_iff_affineSpan_eq_top,
-    affineSpan_convexHull] at hne'
+  rw [interior_convexHull_nonempty_iff_affineSpan_eq_top] at hne'
   have h := collinear_iff_finrank_le_one.mp hcol
   rw [← direction_affineSpan, hne', AffineSubspace.direction_top, finrank_top,
     finrank_euclideanSpace_fin] at h
@@ -238,7 +223,7 @@ theorem not_isBounded_voronoiDiagram_iff_mem_frontier_convexHull :
   have key : ∀ i, ¬ IsBounded (voronoiDiagram sites hn i) ↔
       sites i ∈ frontier (convexHull ℝ (range sites)) := by
     intro i
-    rw [isClosed_convexHull_range.frontier_eq, mem_sdiff,
+    rw [((finite_range sites).isClosed_convexHull ℝ).frontier_eq, mem_sdiff,
       and_iff_right (subset_convexHull ℝ _ (mem_range_self i))]
     constructor
     · exact fun hnb hint => hnb (isBounded_voronoiDiagram_of_mem_interior hint)
@@ -247,7 +232,8 @@ theorem not_isBounded_voronoiDiagram_iff_mem_frontier_convexHull :
       exact not_isBounded_voronoiDiagram_of_inner_nonpos hw₀ hw
   refine ⟨key, fun hcol => ?_⟩
   have hfr : frontier (convexHull ℝ (range sites)) = convexHull ℝ (range sites) := by
-    rw [isClosed_convexHull_range.frontier_eq, interior_convexHull_eq_empty hcol, sdiff_empty]
+    rw [((finite_range sites).isClosed_convexHull ℝ).frontier_eq, interior_convexHull_eq_empty hcol,
+      sdiff_empty]
   refine ⟨exists_convexHull_eq_segment (by omega) hcol, hfr, fun i => (key i).2 ?_⟩
   rw [hfr]
   exact subset_convexHull ℝ _ (mem_range_self i)
