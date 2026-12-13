@@ -31,53 +31,7 @@ Implementing project $j$ costs a permanent fraction $\tau_j \in [0, 1)$ of consu
     \frac{\prod_{j \in S}(1 + K_j)}{(1 - \eta)\, D\, \big(1 + \sum_{j \in S} B_j\big)},
     $$
 
-    so a set $S$ maximizes it if and only if it maximizes $V(S) = (1 + \sum_{j \in S} B_j)/\prod_{j \in S}(1 + K_j)$, with $V(\varnothing) = 1$.
-
-**Proof.** *Moments.* Fix $S$, real $\theta$ and $t \ge 0$, and write $Y_{j,i} = e^{\theta\varphi_{j,i}} > 0$. Then
-
-$$
-C_t^\theta = e^{g\theta t} \sum_{n \in \mathbb{N}^S} \prod_{j \in S} \Big( \mathbf 1\{Q_j(t) = n_j\} \prod_{i=1}^{n_j} Y_{j,i} \Big),
-$$
-
-a sum of nonnegative terms. By [Tonelli's theorem](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md) for $P$ and counting measure on $\mathbb{N}^S$, the expectation passes inside the sum. Each term involves the finite independent family $Q_j(t)$, $j \in S$, and $Y_{j,i}$, $i \le n_j$. Its [joint law is the product of the individual laws](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md), so Tonelli's theorem for that product gives the term's expectation as $\prod_{j} P(Q_j(t) = n_j)\, (\mathbb{E}\, Y_{j,1})^{n_j}$. Since $Q_j(0) = 0$ almost surely and $Q_j(t)$ is Poisson of mean $\lambda_j t$, the [power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md) gives
-
-$$
-\mathbb{E}\, C_t^\theta = e^{g\theta t} \prod_{j \in S} \sum_{n_j \ge 0} e^{-\lambda_j t}\frac{(\lambda_j t \,\mathbb{E}\, Y_{j,1})^{n_j}}{n_j!} = e^{t\kappa^{(S)}(\theta)} \quad \text{in } [0, \infty],
-$$
-
-with both sides $+\infty$ when some $\lambda_j t > 0$ has $\mathbb{E}\, Y_{j,1} = \infty$.
-
-*Part 1.* At $\theta = 1 - \eta < 0$, $0 < \mathbb{E}\, e^{(1-\eta)\varphi_{j,1}} \le 1$ because $\varphi_{j,1} \ge 0$. So
-
-$$
-\delta - \kappa^{(S)}(1-\eta) = D + \sum_{j \in S}\lambda_j\big(1 - \mathbb{E}\, e^{(1-\eta)\varphi_{j,1}}\big) \ge D > 0
-$$
-
-is finite. Each path of $Q_j$ is almost surely nondecreasing. So $\{(\omega, t) : Q_j(t)(\omega) \ge k\}$ differs from the measurable set $\{t > \tau_k(\omega)\}$, where $\tau_k = \inf\{q \in \mathbb{Q} : Q_j(q) \ge k\}$, only on a set whose $\omega$-sections have at most one point. Hence $(\omega, t) \mapsto e^{-\delta t}C_t(\omega)^{1-\eta} \ge 0$ is almost everywhere measurable for $P \times$ Lebesgue measure. Tonelli's theorem and the moment formula give
-
-$$
-\mathbb{E}\int_0^\infty e^{-\delta t}C_t^{1-\eta}\, dt = \int_0^\infty e^{(\kappa^{(S)}(1-\eta) - \delta)t}\, dt = 1/(\delta - \kappa^{(S)}(1-\eta)),
-$$
-
-which gives the welfare formula. Sacrificing the fraction $w$ multiplies $C_t^{1-\eta}$ by $(1 - w)^{1-\eta}$. Equating with welfare at $S = \varnothing$ gives the displayed equation, whose right side is at least $1$; since $\eta > 1$, it has a unique solution $w_S \in [0, 1)$.
-
-*Part 2.* Each project contributes its own term, so
-
-$$
-\sum_{j \in S}\kappa^{(j)}(\theta) = (|S| - 1)\kappa(\theta) + \kappa^{(S)}(\theta),
-$$
-
-an identity of finite numbers at $\theta = 1 - \eta$. Subtracting from $|S|\delta$, dividing by $D$ and using part 1 gives $\sum_{j \in S}(1 - w_j)^{1-\eta} = (|S| - 1) + (1 - w_S)^{1-\eta}$, which is the claim.
-
-*Part 3.* Paying the costs multiplies consumption permanently by $\prod_{j \in S}(1 - \tau_j)$, and hence multiplies welfare by $\prod_{j \in S}(1 - \tau_j)^{1-\eta} = \prod_{j \in S}(1 + K_j)$. By parts 1 and 2,
-
-$$
-\delta - \kappa^{(S)}(1-\eta) = D(1 - w_S)^{1-\eta} = D(1 + \sum_{j \in S}B_j),
-$$
-
-which gives the formula. Since $(1 - \eta)D < 0$, welfare is largest exactly when the positive number $V(S)$ is largest.
-
-These are the bonanza counterparts of [the additivity of utility-based benefits](benefits-of-averting-catastrophes-add.md) and of [which catastrophes to avert](which-catastrophes-to-avert.md). The CGF is evaluated at $1 - \eta < 0$ on nonnegative gains, so it is always finite, and no integrability condition on the gains is needed.
+    so a set $S$ maximizes it if and only if it maximizes $V(S) = (1 + \sum_{j \in S} B_j)/\prod_{j \in S}(1 + K_j)$, which is positive for every $S$, with $V(\varnothing) = 1$.
 
 ## Expansion
 
