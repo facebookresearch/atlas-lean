@@ -94,3 +94,19 @@ example :
       simp [ah, abs_div, abs_pow, abs_of_nonneg (by positivity : 0 ≤ (n : ℝ)+1)]
     simp_rw [eqabs] at hp
     exact not_tendsto_nhds_of_tendsto_atTop Real.tendsto_sum_range_one_div_nat_succ_atTop _ hp
+
+-- Failure of uniform absolute convergence forces a *single* signing of the diagonal spikes to fail.
+example : ∃ u : ℕ → Bool, ¬ ∃ L, TendstoUniformly (fun N x ↦
+    ∑ n ∈ range N, if u n then spike n x else -spike n x) L atTop := by
+  classical
+  exact not_forall.mp (fun h ↦ spike_bad ((absolute_iff_all_signs spike).mpr h))
+
+-- The good signings are nonmeagre even though these bumps have no summable sup-norm bound.
+example : (¬ IsMeagre {u : ℕ → Bool | ∃ L, TendstoUniformly (fun N (x : Set.Icc (0:ℝ) 1) ↦
+    ∑ n ∈ range N, if u n then bump n x else -bump n x) L atTop}) ∧
+    ¬ Summable (fun n ↦ sSup ((fun x ↦ |bump n x|) '' Set.Icc 0 1)) := by
+  obtain ⟨hc,hd⟩ := Real.tendstoUniformlyOn_sum_bumps_and_not_summable_sup
+  refine ⟨(absolute_iff_nonmeagre_signs (fun n (x : Set.Icc (0:ℝ) 1) ↦ bump n x)).mp ?_,hd⟩
+  have hn (n : ℕ) (x : ℝ) : 0 ≤ bump n x := by unfold bump; split <;> positivity
+  simp_rw [abs_of_nonneg (hn _ _)]
+  exact ⟨_, tendstoUniformlyOn_iff_tendstoUniformly_comp_coe.mp hc⟩
