@@ -1,4 +1,4 @@
-# One differential generator from a nonconstant in the extension
+# Pogudin’s primitive element theorem for ordinary differential fields
 
 Let $k\subseteq E$ be an extension of fields of characteristic zero with a single derivation $D$ on $E$ restricting to the given derivation on $k$. For $S\subseteq E$, write $k\langle S\rangle$ for the smallest subfield of $E$ containing $k$ and $S$ and closed under $D$.
 
@@ -30,4 +30,4 @@ Formalize generation by iterates of a single derivation and the separation of di
 
 ## Sources
 
-- Gleb A. Pogudin, [*The primitive element theorem for differential fields with zero derivation on the ground field*](https://doi.org/10.1016/j.jpaa.2015.02.004), *Journal of Pure and Applied Algebra* **219** (2015), no. 9, 4035–4041. Locators for [arXiv:1409.3847v3](https://arxiv.org/abs/1409.3847v3): conventions, Kolchin's result and Theorem 1 p. 1; Theorem 2 p. 2; its proof and Lemmas 5–9 pp. 3–6.
+- Gleb A. Pogudin, *The primitive element theorem for differential fields with zero derivation on the ground field*, DOI `10.1016/j.jpaa.2015.02.004`, *Journal of Pure and Applied Algebra* **219** (2015), no. 9, 4035–4041. Locators for [arXiv:1409.3847v3](https://arxiv.org/abs/1409.3847v3): conventions, Kolchin's result and Theorem 1 p. 1; Theorem 2 p. 2; its proof and Lemmas 5–9 pp. 3–6.
