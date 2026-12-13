@@ -4,7 +4,7 @@ Spatial and spatio-temporal modal logics with undecidable satisfiability problem
 
 - [Modal logics of topological relations](modal-logics-of-topological-relations.md)
 - [Modal logics of RCC8 relations over full region structures are Π¹₁-hard](modal-logics-of-rcc8-relations-are-pi-1-1-hard.md)
-- [Modal logics of RCC8 relations over Euclidean regions are undecidable](modal-logics-of-rcc8-relations-are-undecidable.md)
+- [Undecidability of modal logics of RCC8 relations](undecidability-of-rcc8-modal-logics/README.md)
 - [Multi-lane spatial logic](multi-lane-spatial-logic.md)
 - [Satisfiability of spatial multi-lane spatial logic is undecidable](satisfiability-of-spatial-multi-lane-spatial.md)
 - [Dynamic topological logic](dynamic-topological-logic/README.md)
