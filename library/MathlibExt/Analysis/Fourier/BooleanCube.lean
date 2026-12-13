@@ -737,6 +737,15 @@ private theorem fourierChar_mul (S U T : Finset ι) :
   rw [← pow_add, card_inter_add_card_inter S U T]
   exact neg_one_pow_add_mul_two _ _
 
+/-- **Inserting a fresh character coordinate reverses its sign.** For $v\in V$ and
+$v\notin S$, the character $\chi_V$ takes opposite values at $S$ and $S\cup\{v\}$.
+
+Source: immediate from the subset-character definition $(-1)^{|V\cap S|}$. -/
+public theorem fourierChar_insert_of_mem_of_notMem (V S : Finset ι) (v : ι)
+    (hvV : v ∈ V) (hvS : v ∉ S) :
+    fourierChar V (insert v S) = -fourierChar V S := by
+  simp [fourierChar, hvV, hvS, pow_succ]
+
 /-- Character sums over the cube: `∑ T, χ_V T` is `2 ^ |E|` if
 `V ∩ E = ∅` and `0` otherwise (toggle-pairing). -/
 private theorem sum_fourierChar (E V : Finset ι) :

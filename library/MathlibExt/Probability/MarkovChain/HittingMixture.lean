@@ -198,7 +198,8 @@ private lemma herm (P : StochasticMatrix n) (π : StochasticMatrix.Distribution 
   change root π j * killed P A j i / root π i = root π i * killed P A i j / root π j
   by_cases h : i ∈ A ∨ j ∈ A
   · simp [killed, killedOn, h, or_comm.mp h]
-  · simp only [killed, killedOn, Matrix.of_apply, ite_eq_right h, ite_eq_right (mt Or.symm h)]
+  · simp only [killed, killedOn, Matrix.killedOn_apply, Matrix.of_apply, ite_eq_right h,
+      ite_eq_right (mt Or.symm h)]
     field_simp [w]
     nlinarith only [bal i j, congrArg (· * P.prob i j) (sq i), congrArg (· * P.prob j i) (sq j)]
 private def scale (π : StochasticMatrix.Distribution n) (f : V → ℝ) := fun i ↦ root π i * f i
