@@ -18,6 +18,7 @@ When they hold, $V$ is a complex submanifold of $\mathbb C^d$ of dimension $d-1$
 - [Smooth points of a pole hypersurface](smooth-points-of-a-pole-hypersurface.md)
 - [Reduced Gröbner basis](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/reduced-groebner-basis.md)
 - [Uniqueness of the reduced Gröbner basis](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/uniqueness-of-the-reduced-groebner-basis.md)
+- [Irreducible elements in a monoid](../../../../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 
 ## Proof depends on
 

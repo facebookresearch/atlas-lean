@@ -8,7 +8,7 @@ be its zero set in $\mathbb C^d$. The square-free part $H^s$ of $H$ is the produ
 
 ## Depends on
 
-None.
+- [Irreducible elements in a monoid](../../../../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 
 ## Proof depends on
 
