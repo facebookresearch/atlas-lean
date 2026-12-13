@@ -19,12 +19,10 @@ namespace WantedExt.FieldTheory.PurelyTranscendentalWanted
 
 universe u v
 
-/-- **Purely transcendental extension.** Let `k : Type u` be a field and `K : Type v` a field
-with a `k`-algebra structure (`Algebra k K`). Then `K / k` is *purely transcendental* when
-there exists a type `ι : Type v` in the same universe as `K` and a `k`-algebra isomorphism
-`K ≃ₐ[k] FractionRing (MvPolynomial ι k)`; that is, `K` is isomorphic, as an extension of
-`k`, to the field of fractions of a polynomial ring over `k` in variables indexed by `ι`,
-where `ι` may be empty or infinite.
+/-- **Purely transcendental extension.** Let $k$ and $K$ be fields with $K$ an extension of $k$.
+Then $K/k$ is purely transcendental when $K$ is isomorphic, as an extension of $k$, to the
+field of fractions of the polynomial ring over $k$ in a family of variables indexed by some
+type $I$ in the same universe as $K$, which may be empty or infinite.
 
 Source: The Stacks Project, Section 9.26 (Transcendence), Definition 9.26.1, third clause,
 Tag 030E, https://stacks.math.columbia.edu/tag/030E.
