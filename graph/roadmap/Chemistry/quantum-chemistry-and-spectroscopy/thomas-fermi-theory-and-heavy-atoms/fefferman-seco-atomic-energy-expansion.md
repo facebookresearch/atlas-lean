@@ -22,15 +22,18 @@ $$\Big|E(Z,q)-\Big(-c_0\,q^{2/3}Z^{7/3}+\frac q8Z^2-\Big(1+\frac q9\Big)q^{1/3}c
 
 ## Context
 
-Research. Schwinger proposed the formula $E(Z)\approx-c_0Z^{7/3}+\frac18Z^2-c_1Z^{5/3}$; Fefferman and Seco state their main result in this form in their introduction, where they neglect electron spin, and they prove it with $q$ spin states as the Main Theorem of the section "Computation of the Ground-State Energy". In their Eq. (93) Fefferman and Seco identify the Scott, Schwinger and Dirac corrections to the Thomas–Fermi energy, and they compute that Schwinger's term equals $\frac q9$ times Dirac's exchange term $-q\,c_{\mathrm D}\int\rho_{\mathrm{TF}}^{4/3}$, where $\rho_{\mathrm{TF}}$ is the Thomas–Fermi density of one spin state; this gives the factor $1+\frac q9$. The $Z^2$ term is the Scott correction of the [Scott correction theorem](scott-correction-for-heavy-atoms-and-molecules.md), here in the normalization with kinetic energy $-\Delta$. The upper bound comes from a Hartree–Fock trial state; the lower bound splits the Coulomb repulsion into long-range and short-range parts and reduces the problem to semiclassical eigenvalue sums for a radial potential.
+Research. All constants here are in Fefferman and Seco's normalization, with kinetic energy $-\Delta$. For spinless electrons ($q=1$) the theorem reads
+
+$$E(Z,1)=-c_0Z^{7/3}+\frac18Z^2-\frac{10}9c_1Z^{5/3}+O(Z^{5/3-1/2835}).$$
+
+This is the form of their introduction, where they neglect electron spin (footnote 1) and write Schwinger's formula as $E(Z)\approx-c_0Z^{7/3}+\frac18Z^2-c_1'Z^{5/3}$ (their Eq. (3), with the Theorem that follows it) for explicit positive constants that they do not write out there; comparing with the case $q=1$ of the Main Theorem identifies their $Z^{5/3}$ coefficient as $c_1'=\frac{10}9c_1$ in the notation of this page. They prove the result with $q$ spin states as the Main Theorem of the section "Computation of the Ground-State Energy". Schwinger derived his correction for the binding energy of real neutral atoms, whose electrons have $q=2$ spin states; in this normalization that case reads $E(Z,2)=-2^{2/3}c_0Z^{7/3}+\frac14Z^2-\frac{11}9\,2^{1/3}c_1Z^{5/3}+O(Z^{5/3-1/2835})$. In their Eq. (93) Fefferman and Seco identify the Scott, Schwinger and Dirac corrections to the Thomas–Fermi energy, and they compute that Schwinger's term equals $\frac q9$ times Dirac's exchange term $-q\,c_{\mathrm D}\int\rho_{\mathrm{TF}}^{4/3}$, where $\rho_{\mathrm{TF}}$ is the Thomas–Fermi density of one spin state; this gives the factor $1+\frac q9$. The $Z^2$ term is the Scott correction of the [Scott correction theorem](scott-correction-for-heavy-atoms-and-molecules.md), here in the normalization with kinetic energy $-\Delta$. The upper bound comes from a Hartree–Fock trial state; the lower bound splits the Coulomb repulsion into long-range and short-range parts and reduces the problem to semiclassical eigenvalue sums for a radial potential.
 
 ## Depends on
 
-- [Scott correction theorem for heavy atoms and molecules](scott-correction-for-heavy-atoms-and-molecules.md)
+None.
 
 ## Proof depends on
 
-- [Scott correction theorem for heavy atoms and molecules](scott-correction-for-heavy-atoms-and-molecules.md)
 - [Lieb's variational principle for Hartree–Fock theory](../hartree-fock-theory/lieb-variational-principle-for-hartree-fock.md)
 
 ## Expansion
@@ -40,4 +43,5 @@ Upper bound: a Hartree–Fock trial determinant built from the eigenfunctions of
 ## Sources
 
 - Charles L. Fefferman and Luis A. Seco, *On the Dirac and Schwinger corrections to the ground-state energy of an atom*, Advances in Mathematics 107 (1994), no. 1, 1–185: Introduction, Eqs. (1)–(4), the unnumbered Theorem and footnote 1; and the section "Computation of the Ground-State Energy", Eq. (1) with the definition of $E(Z,q)$, Eqs. (93)–(96) and the Main Theorem. Numbers and section titles from the authors' version hosted by L. A. Seco, <https://seco.risklab.ca/wp-content/uploads/2023/01/Dirac-Schwinger-correction.pdf>. <https://doi.org/10.1006/aima.1994.1060>
+- Julian Schwinger, *Thomas-Fermi model: The second correction*, Physical Review A 24 (1981), no. 5, 2353–2361; abstract. <https://doi.org/10.1103/physreva.24.2353>
 - Charles L. Fefferman and Luis A. Seco, *On the energy of a large atom*, Bulletin of the American Mathematical Society 23 (1990), no. 2, 525–530, the announcement of the result. <https://doi.org/10.1090/s0273-0979-1990-15969-5>

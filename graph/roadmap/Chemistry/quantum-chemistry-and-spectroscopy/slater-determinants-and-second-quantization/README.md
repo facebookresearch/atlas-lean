@@ -1,6 +1,6 @@
 # Slater determinants and second quantization
 
-Slater determinants, the Slater–Condon rules, fermionic creation and annihilation operators the second-quantized electronic Hamiltonian, and the $N$-representability of one-particle reduced density matrices.
+Slater determinants, the Slater–Condon rules, fermionic creation and annihilation operators, the second-quantized electronic Hamiltonian, and the $N$-representability of one-particle reduced density matrices.
 
 - [Slater determinant](slater-determinant.md)
 - [Overlap of two Slater determinants](overlap-of-two-slater-determinants.md)

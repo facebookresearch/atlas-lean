@@ -24,7 +24,7 @@ Research. Part 1 is an instance of the convexity of moment polytopes for the act
 
 ## Proof depends on
 
-- [Coleman's ensemble $N$-representability theorem for 1-RDMs](coleman-ensemble-n-representability-theorem.md)
+None.
 
 ## Expansion
 

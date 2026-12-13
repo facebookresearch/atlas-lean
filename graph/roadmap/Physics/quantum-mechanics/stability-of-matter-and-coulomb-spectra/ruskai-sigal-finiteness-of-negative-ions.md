@@ -2,13 +2,13 @@
 
 For fixed nuclei, only finitely many electrons can be bound: there is $N_c < \infty$ such that for every $N\ge N_c$ the clamped-nuclei Hamiltonian of $N$ electrons has no eigenvalue below its essential spectrum, so $E_N=E_{N-1}$.
 
-Units and model. Use Hartree atomic units $\hbar=m_e=e=1$ with electron kinetic energy $-\frac12\Delta$. Fix $q\ge1$ spin states and $K\ge1$ nuclei with charges $Z_k > 0$ at distinct positions $R_k$. For $M\ge1$ let $H_M$ be the clamped-nuclei electronic Hamiltonian (nuclear repulsion included) on $H^2\cap L^2_{\mathrm{as}}((\mathbb R^3\times\{1,\dots,q\})^M)$, $E_M=\inf\operatorname{spec}H_M$, and $E_0$ the nuclear repulsion, so that $\sigma_{\mathrm{ess}}(H_M)=[E_{M-1},\infty)$. This operator generalizes the linked clamped-nuclei electronic Hamiltonian, stated there for integer charges and two spin states, to real charges $Z_k>0$ and $q$ spin states, with the nuclear repulsion added as that page allows.
+Units and model. Use Hartree atomic units $\hbar=m_e=e=1$ with electron kinetic energy $-\frac12\Delta$. Fix $q\ge1$ spin states and $K\ge1$ nuclei with charges $Z_k > 0$ at distinct positions $R_k$. For $M\ge1$ let $H_M$ be the clamped-nuclei electronic Hamiltonian (nuclear repulsion included) on $H^2\cap L^2_{\mathrm{as}}((\mathbb R^3\times\{1,\dots,q\})^M)$, $E_M=\inf\operatorname{spec}H_M$, and $E_0$ the nuclear repulsion. This operator generalizes the linked clamped-nuclei electronic Hamiltonian, stated there for integer charges and two spin states, to real charges $Z_k>0$ and $q$ spin states, with the nuclear repulsion added as that page allows. By the HVZ theorem, stated on its page for spinless electrons, together with Lewin's remark there that a similar result holds for particles with internal degrees of freedom such as spin, $\inf\sigma_{\mathrm{ess}}(H_M)=E_{M-1}$ and $E_M\le E_{M-1}$.
 
 Theorem. There is an integer $N_c=N_c(Z_1,\dots,Z_K,R_1,\dots,R_K) < \infty$ such that for all $N\ge N_c$,
 
 $$\operatorname{spec}(H_N)\cap(-\infty,E_{N-1})=\varnothing,\qquad\text{equivalently}\qquad E_N=E_{N-1}.$$
 
-Consequently the sequence $E_N$ is nonincreasing and eventually constant.
+Together with $E_N\le E_{N-1}$ (HVZ), the sequence $E_N$ is nonincreasing and, by the theorem, eventually constant.
 
 ## Context
 
@@ -16,6 +16,7 @@ Graduate/research. Ruskai and Sigal proved independently, by different geometric
 
 ## Depends on
 
+- [Clamped-nuclei electronic Hamiltonian](../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
 - [HVZ essential spectrum theorem for molecular Hamiltonians](hvz-essential-spectrum-theorem-for-molecules.md)
 
 ## Proof depends on

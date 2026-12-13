@@ -16,6 +16,7 @@ Graduate/research. Scott predicted the correction from the innermost electrons, 
 
 ## Depends on
 
+- [Clamped-nuclei electronic Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
 - [Lieb–Simon asymptotic exactness theorem for Thomas–Fermi theory](lieb-simon-asymptotic-exactness-of-thomas-fermi.md)
 
 ## Proof depends on
@@ -34,5 +35,5 @@ Reduce to a one-body problem as in the Thomas–Fermi lower bound: by the Lieb�
 - Heinz Siedentop and Rudi Weikard, *On the leading energy correction for the statistical model of the atom: Interacting case*, Communications in Mathematical Physics 112 (1987), no. 3, 471–490; the abstract states the upper bound. <https://doi.org/10.1007/bf01218487>
 - Heinz Siedentop and Rudi Weikard, *On the leading correction of the Thomas-Fermi model: Lower bound*, Inventiones Mathematicae 97 (1989), no. 1, 159–193. <https://doi.org/10.1007/bf01850659>
 - Webster Hughes, *An atomic energy lower bound that agrees with Scott's correction*, Advances in Mathematics 79 (1990), no. 2, 213–270. <https://doi.org/10.1016/0001-8708(90)90063-s>
-- V. Ja Ivrii and I. M. Sigal, *Asymptotics of the Ground State Energies of Large Coulomb Systems*, The Annals of Mathematics 138 (1993), no. 2, from p. 243. <https://doi.org/10.2307/2946613>
+- V. Ja Ivrii and I. M. Sigal, *Asymptotics of the Ground State Energies of Large Coulomb Systems*, The Annals of Mathematics 138 (1993), no. 2, 243–335. <https://doi.org/10.2307/2946613>
 - Charles L. Fefferman and Luis A. Seco, *On the Dirac and Schwinger corrections to the ground-state energy of an atom*, Advances in Mathematics 107 (1994), no. 1, 1–185, Introduction, Eq. (4), and the Main Theorem of the section "Computation of the Ground-State Energy"; numbers from the authors' version hosted by L. A. Seco, <https://seco.risklab.ca/wp-content/uploads/2023/01/Dirac-Schwinger-correction.pdf>. <https://doi.org/10.1006/aima.1994.1060>
