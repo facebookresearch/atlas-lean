@@ -40,7 +40,8 @@ def leastContainingClade {β : Type*} [DecidableEq β] (B : Finset β) :
       else l.leaves.toFinset ∪ r.leaves.toFinset
 
 /-- The LCA map sends a gene leaf to its species and an internal vertex to the
-smallest species clade containing both child images. -/
+smallest species clade containing both child images, provided every leaf of the
+input tree belongs to `X`. -/
 def lcaReconciliation {α : Type*} [DecidableEq α] {X : Finset α}
     (D : DelimitedSpeciesTree X) : PlaneTree α → Finset (Finset α)
   | .leaf x => {D.1.part x}
