@@ -63557,6 +63557,8 @@
 "DFA.card_mooreState": "975e30c600e16743",
 "DFA.equivB": "22076b715fc3b8a2",
 "DFA.equivB_iff": "92c09970998122e5",
+"DFA.exists_evalFrom_eq_length_window": "332822450c9a50e5",
+"DFA.exists_unary_sharp_length_window": "146ef9cbaa8a2eb1",
 "DFA.hopcroftLoop": "e23c360318bd8038",
 "DFA.hopcroftLoop_spec": "7a93e06d1c611834",
 "DFA.hopcroftLoop_waiting_eq_nil": "e3ff0f54e53e4ba7",
