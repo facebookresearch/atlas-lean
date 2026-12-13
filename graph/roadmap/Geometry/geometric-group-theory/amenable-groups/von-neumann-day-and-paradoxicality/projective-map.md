@@ -1,6 +1,6 @@
 # Projective Map
 
-For a subring `A` of `ℝ`, a matrix `m ∈ SL(2, A)` and a point `p` of the real projective
-line `ℙ(ℝ²)`, `projectiveMap A m p` is the image of `p` under `m` read in `SL(2, ℝ)` through the
-inclusion `A → ℝ`: its class in `PSL(2, ℝ)` acts on homogeneous coordinates by
-$[v] \mapsto [m v]$.
+For a subring $A$ of $\mathbb{R}$, a matrix $m \in \mathrm{SL}_2(A)$ and a point $p$ of the real
+projective line $\mathbb{P}^1(\mathbb{R})$, the image of $p$ under $m$ with its entries read in
+$\mathbb{R}$: the class of $m$ in $\mathrm{PSL}_2(\mathbb{R})$ acts on homogeneous coordinates by
+$[v] \mapsto [mv]$.
