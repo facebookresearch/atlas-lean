@@ -1,4 +1,5 @@
 # Diffusive energy
+- [Recovering thermal contacts from one boundary observation time](recovering-thermal-contacts-from-one-boundary-time.md)
 
 - [The dissipation term is nonpositive](dissipation-nonpos.md)
 - [Phase-field gradient flows](phase-field-gradient-flows/README.md)
