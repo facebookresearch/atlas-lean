@@ -25,7 +25,7 @@ For two distinct unimodular values, let $\delta\in(0,\pi]$ be their smaller angu
 ## Depends on
 
 - [The open unit disc $D$](d.md): the source is the simply connected open unit disc. A zero-free holomorphic $f$ has a unique holomorphic logarithm $h$ with $h(z_1)=u_1$: take a primitive of $f'/f$ in the disc, fix its value there to $u_1$, and differentiate $f e^{-h}$ to check it is identically one. This removes the ambiguity of adding the same multiple of $2\pi i$ at every node. Conversely $\exp h$ is zero-free and $T(\exp h)=\sup|\operatorname{Re} h|$.
-- [Blaschke products](../../analytic-function-spaces/fibers-of-infinite-blaschke-products/blaschke-product.md): a finite Blaschke product here is a unimodular constant times a finite product of disc automorphism factors $(z-a)/(1-\bar a z)$, $|a|<1$, including $a=0$. Its degree counts factors with multiplicity; a unimodular constant has degree zero. It is the *disc transform of the logarithm*, not usually the original zero-free interpolant, which is a Blaschke product.
+- [Blaschke products](../../analytic-function-spaces/fibers-of-infinite-blaschke-products/blaschke-product.md): a finite Blaschke product here is a unimodular constant times a finite product of disc automorphism factors $(z-a)/(1-\bar a z)$, $|a|<1$, including $a=0$. Its degree counts factors with multiplicity; a unimodular constant has degree zero. In the result below the Blaschke product is the *disc transform of the logarithm*; the zero-free interpolant itself is in general not a Blaschke product.
 
 ## Proof depends on
 
