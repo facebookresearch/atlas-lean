@@ -43,13 +43,12 @@ private theorem rankUpperCut {I : Type*} (P A : Finset I) (w : I → ℝ) (sub :
     rw [xa] at a; rw [xb] at b; linarith only [small,a,b]
 
 /-- **All worst fixed-budget label exchanges for a pair of rankers.**
-Compare two scores by their signed difference of case-control concordances; ties give
-half credit. Move equally many labels in both directions. Among edits of that same
-size, a proposed edit minimizes the concordance difference exactly if every removed
-case has at least the full-cohort rank contrast of each retained case and every promoted
-control has at most the contrast of each untouched control. Weak inequalities include
-all optimal choices at tied boundaries. The concordance numerator suffices because
-all comparisons have the same case and control counts.
+On a finite cohort, compare two scores by their signed difference of case-control concordances; ties
+give half credit. Move equally many labels in both directions. Among edits of that same size, a
+proposed edit minimizes the concordance difference exactly if every removed case has at least the
+full-cohort rank contrast of each retained case and every promoted control has at most the contrast
+of each untouched control. Weak inequalities include all optimal choices at tied boundaries. The
+concordance numerator suffices because all comparisons have the same case and control counts.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, sets up averaging functions over a finite
