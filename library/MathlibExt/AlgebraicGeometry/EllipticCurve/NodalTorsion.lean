@@ -55,19 +55,19 @@ end defs
 
 variable {K : Type*} [Field K] {W : WeierstrassCurve K} {x₀ y₀ α : K}
 
-structure NodalFrame (W : WeierstrassCurve K) (x₀ y₀ α : K) : Prop where
+public structure NodalFrame (W : WeierstrassCurve K) (x₀ y₀ α : K) : Prop where
   he : y₀ ^ 2 + W.a₁ * x₀ * y₀ + W.a₃ * y₀ - (x₀ ^ 3 + W.a₂ * x₀ ^ 2 + W.a₄ * x₀ + W.a₆) = 0
   hFX : W.a₁ * y₀ - (3 * x₀ ^ 2 + 2 * W.a₂ * x₀ + W.a₄) = 0
   hFY : 2 * y₀ + W.a₁ * x₀ + W.a₃ = 0
   hα : α ^ 2 + W.a₁ * α - (3 * x₀ + W.a₂) = 0
 
-noncomputable def tc (W : WeierstrassCurve K) (x₀ y₀ α : K) : W.toAffine.Point → K
+@[expose] public noncomputable def tc (W : WeierstrassCurve K) (x₀ y₀ α : K) : W.toAffine.Point → K
   | .zero => 1
   | .some x y _ => (y - y₀ - α * (x - x₀)) / (y - y₀ - (-W.a₁ - α) * (x - x₀))
 
-lemma tc_zero : tc W x₀ y₀ α 0 = 1 := rfl
+public lemma tc_zero : tc W x₀ y₀ α 0 = 1 := rfl
 
-lemma tc_some {x y : K} (h : W.toAffine.Nonsingular x y) :
+public lemma tc_some {x y : K} (h : W.toAffine.Nonsingular x y) :
     tc W x₀ y₀ α (.some x y h) = (y - y₀ - α * (x - x₀)) / (y - y₀ - (-W.a₁ - α) * (x - x₀)) := rfl
 
 variable (hd : NodalFrame W x₀ y₀ α)
@@ -84,7 +84,7 @@ lemma not_nonsingular_centre : ¬ W.toAffine.Nonsingular x₀ y₀ := by
   · exact h hd.hFX
   · exact h hd.hFY
 
-lemma factors_ne_zero {x y : K} (h : W.toAffine.Nonsingular x y) :
+public lemma factors_ne_zero {x y : K} (h : W.toAffine.Nonsingular x y) :
     y - y₀ - α * (x - x₀) ≠ 0 ∧ y - y₀ - (-W.a₁ - α) * (x - x₀) ≠ 0 := by
   have hfac := factor_eq hd h.left
   have hx0 : ∀ {u v : K}, u * v = (x - x₀) ^ 3 → u = 0 → x = x₀ := by
@@ -104,7 +104,7 @@ lemma factors_ne_zero {x y : K} (h : W.toAffine.Nonsingular x y) :
     subst hx; subst hy
     exact not_nonsingular_centre hd h
 
-lemma eq_zero_of_tc_eq_one (hαβ : α ≠ -W.a₁ - α) (P : W.toAffine.Point)
+public lemma eq_zero_of_tc_eq_one (hαβ : α ≠ -W.a₁ - α) (P : W.toAffine.Point)
     (hP : tc W x₀ y₀ α P = 1) : P = 0 := by
   rcases P with _ | ⟨x, y, h⟩
   · rfl
@@ -126,7 +126,7 @@ section Group
 
 variable [DecidableEq K]
 
-lemma tc_add (P Q : W.toAffine.Point) :
+public lemma tc_add (P Q : W.toAffine.Point) :
     tc W x₀ y₀ α (P + Q) = tc W x₀ y₀ α P * tc W x₀ y₀ α Q := by
   rcases P with _ | ⟨x₁, y₁, h₁⟩
   · rw [← zero_def, zero_add, tc_zero, one_mul]
