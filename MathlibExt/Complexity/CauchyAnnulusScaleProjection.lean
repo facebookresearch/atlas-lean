@@ -18,12 +18,12 @@ open Real Set Finset
 open scoped BigOperators
 
 /-- **A reciprocal annulus exposes the best centered scale mixture for a folded Cauchy pair.**
-Normalize shift and scale by their quadratic norm, so $a^2+s^2=1$. Compare the folded
-law of equally weighted Cauchy locations at both signs of $a$ to mixtures of centered
-Cauchy scales. A single interval of magnitudes both attains the largest absolute
-interval discrepancy at unit scale and certifies that every other positive mixture
-is strictly worse. Thus mixing scales cannot improve on the quadratic-norm scale.
-CDFs below use the common angular unit, omitting their common normalizing factor.
+Normalize shift and scale by their quadratic norm, so $a^2+s^2=1$. Compare the folded law of
+equally weighted Cauchy locations at both signs of $a$ to finite mixtures of centered Cauchy
+scales. A single interval of magnitudes both attains the largest absolute interval discrepancy
+at unit scale and certifies that every other positive mixture is strictly worse. Thus mixing
+scales cannot improve on the quadratic-norm scale. CDFs below use the common angular unit,
+omitting their common normalizing factor.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.23(a), pp. 37–38, compares probability laws by event
