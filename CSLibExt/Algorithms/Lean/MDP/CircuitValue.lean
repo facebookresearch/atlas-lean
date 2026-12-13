@@ -549,6 +549,26 @@ private theorem pt87_b1c2_varStep {K : Type*} [Field K]
   simp only [bellman]
   exact Finset.sup'_eq_of_forall _ _ fun a _ => hq a
 
+/-- At an or gate `C[j] = orGate l`, the undiscounted Q-value of action `a` against any `V` is
+the value `V` of the reference `a` selects (`l.getD 1 0` for `true`, `l.getD 0 0` for `false`),
+given that this reference is a gate index `< |C|`. -/
+private theorem pt87_b1c2_orQValue {K : Type*} [Field K]
+    [LinearOrder K] [IsStrictOrderedRing K] {n : ℕ}
+    (C : List (ACGate n)) (x : Fin n → Bool) (j : Fin C.length)
+    (l : List ℕ) (hc : C[j] = ACGate.orGate l) (a : Bool)
+    (hk : (if a then l.getD 1 0 else l.getD 0 0) < C.length)
+    (V : Option (Fin C.length) → K) :
+    qValue (ptMDP (K := K) C x) 1 V (some j) a =
+      V (some ⟨if a then l.getD 1 0 else l.getD 0 0, hk⟩) := by
+  have hr : (ptMDP (K := K) C x).reward (some j) a = 0 := by
+    simp only [ptMDP, hc]
+  have hp : ∀ s' : Option (Fin C.length),
+      (ptMDP (K := K) C x).prob (some j) a s' =
+        atIdx (if a then l.getD 1 0 else l.getD 0 0) s' := by
+    intro s'
+    simp only [ptMDP, hc]
+  simp only [qValue, hr, hp, pt87_b1_atIdxSum V _ hk, zero_add, one_mul]
+
 private theorem pt87_b1c2_orStep {K : Type*} [Field K]
     [LinearOrder K] [IsStrictOrderedRing K] {n : ℕ}
     (C : List (ACGate n)) (x : Fin n → Bool) (j : Fin C.length)
@@ -564,49 +584,14 @@ private theorem pt87_b1c2_orStep {K : Type*} [Field K]
       (valueIteration (ptMDP (K := K) C x) 1 N V) (some j)
       false =
       valueIteration (ptMDP (K := K) C x) 1 N V
-        (some ⟨l.getD 0 0, hk0⟩) := by
-    have hr : (ptMDP (K := K) C x).reward (some j) false = 0 := by
-      simp only [ptMDP, hc]
-    have hp : ∀ s' : Option (Fin C.length),
-        (ptMDP (K := K) C x).prob (some j) false s' =
-          atIdx (l.getD 0 0) s' := by
-      intro s'
-      have hif : (if false then l.getD 1 0 else l.getD 0 0) =
-          l.getD 0 0 := by simp
-      simp only [ptMDP, hc, hif]
-    simp only [qValue]
-    rw [hr]
-    have hsum : ∑ s' : Option (Fin C.length),
-        (ptMDP (K := K) C x).prob (some j) false s' *
-          valueIteration (ptMDP (K := K) C x) 1 N V s' =
-        valueIteration (ptMDP (K := K) C x) 1 N V
-          (some ⟨l.getD 0 0, hk0⟩) := by
-      simp only [hp]
-      exact pt87_b1_atIdxSum _ _ hk0
-    rw [hsum, zero_add, one_mul]
+        (some ⟨l.getD 0 0, hk0⟩) :=
+    pt87_b1c2_orQValue C x j l hc false hk0 _
   have hqt : qValue (ptMDP (K := K) C x) 1
       (valueIteration (ptMDP (K := K) C x) 1 N V) (some j)
       true =
       valueIteration (ptMDP (K := K) C x) 1 N V
-        (some ⟨l.getD 1 0, hk1⟩) := by
-    have hr : (ptMDP (K := K) C x).reward (some j) true = 0 := by
-      simp only [ptMDP, hc]
-    have hp : ∀ s' : Option (Fin C.length),
-        (ptMDP (K := K) C x).prob (some j) true s' =
-          atIdx (l.getD 1 0) s' := by
-      intro s'
-      simp only [ptMDP, hc]
-      simp
-    simp only [qValue]
-    rw [hr]
-    have hsum : ∑ s' : Option (Fin C.length),
-        (ptMDP (K := K) C x).prob (some j) true s' *
-          valueIteration (ptMDP (K := K) C x) 1 N V s' =
-        valueIteration (ptMDP (K := K) C x) 1 N V
-          (some ⟨l.getD 1 0, hk1⟩) := by
-      simp only [hp]
-      exact pt87_b1_atIdxSum _ _ hk1
-    rw [hsum, zero_add, one_mul]
+        (some ⟨l.getD 1 0, hk1⟩) :=
+    pt87_b1c2_orQValue C x j l hc true hk1 _
   rw [pt87_b1_viSucc]
   simp only [bellman]
   apply le_antisymm
@@ -952,6 +937,22 @@ private theorem pt87_case_or {K : Type*} [Field K] [LinearOrder K]
     rw [hstep]
     exact max_lt (ih0.2 hr0) (ih1.2 hr1)
 
+/-- In a well-formed fan-in-two circuit `C`, if the gate at position `m < |C|` is an and gate
+or an or gate with reference list `l`, then `l = [r0, r1]` for some references `r0 < m` and
+`r1 < m`. -/
+private theorem pt87_binary_refs {n : ℕ} (C : List (ACGate n)) (hwf : WellFormedCircuit C)
+    (h2 : IsFanInTwo C) {m : ℕ} (hm : m < C.length) {l : List ℕ}
+    (hc : C[m]'hm = ACGate.andGate l ∨ C[m]'hm = ACGate.orGate l) :
+    ∃ r0 r1, l = [r0, r1] ∧ r0 < m ∧ r1 < m := by
+  have hlen : l.length = 2 := by
+    have h := h2 _ (List.getElem_mem hm)
+    rcases hc with hc | hc <;> simpa [hc] using h
+  have hin : ∀ a ∈ l, a < m := by
+    have h := hwf m hm
+    rcases hc with hc | hc <;> simpa [hc, gateInputs] using h
+  obtain ⟨r0, r1, rfl⟩ := pt87_b1_lenTwo l hlen
+  exact ⟨r0, r1, rfl, hin r0 (by simp), hin r1 (by simp)⟩
+
 private theorem pt87_main_induction {K : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] {n : ℕ} (C : List (ACGate n)) (x : Fin n → Bool)
     (hwf : WellFormedCircuit C) (hmono : IsMonotoneCircuit C) (h2 : IsFanInTwo C)
@@ -970,6 +971,8 @@ private theorem pt87_main_induction {K : Type*} [Field K] [LinearOrder K]
       have hk' : m < N + 1 := hk
       have hmN : m ≤ N := by omega
       have hmem : C[m]'hm ∈ C := List.getElem_mem hm
+      have ihN := fun r (hr : r < m) =>
+        ih r hr N (Nat.lt_trans hr hm) (Nat.lt_of_lt_of_le hr hmN)
       cases hc : C[m]'hm with
       | var i =>
         exact pt87_case_var (K := K) C x hwf ⟨m, hm⟩ i hc N
@@ -982,43 +985,11 @@ private theorem pt87_main_induction {K : Type*} [Field K] [LinearOrder K]
         rw [hc] at h
         exact False.elim h
       | andGate l =>
-        have hlen : l.length = 2 := by
-          have h := h2 _ hmem
-          simp only [hc] at h
-          exact h
-        obtain ⟨r0, r1, rfl⟩ := pt87_b1_lenTwo l hlen
-        have hm0 : r0 ∈ gateInputs (C[m]'hm) := by
-          simp [hc, gateInputs]
-        have hm1 : r1 ∈ gateInputs (C[m]'hm) := by
-          simp [hc, gateInputs]
-        have h0 : r0 < m := hwf m hm r0 hm0
-        have h1 : r1 < m := hwf m hm r1 hm1
-        have hr0N : r0 < N := Nat.lt_of_lt_of_le h0 hmN
-        have hr1N : r1 < N := Nat.lt_of_lt_of_le h1 hmN
-        have hlen0 : r0 < C.length := Nat.lt_trans h0 hm
-        have hlen1 : r1 < C.length := Nat.lt_trans h1 hm
-        have ih0 := ih r0 h0 N hlen0 hr0N
-        have ih1 := ih r1 h1 N hlen1 hr1N
-        exact pt87_case_and (K := K) C x hwf ⟨m, hm⟩ r0 r1 hc h0 h1 N ih0 ih1
+        obtain ⟨r0, r1, rfl, h0, h1⟩ := pt87_binary_refs C hwf h2 hm (Or.inl hc)
+        exact pt87_case_and (K := K) C x hwf ⟨m, hm⟩ r0 r1 hc h0 h1 N (ihN r0 h0) (ihN r1 h1)
       | orGate l =>
-        have hlen : l.length = 2 := by
-          have h := h2 _ hmem
-          simp only [hc] at h
-          exact h
-        obtain ⟨r0, r1, rfl⟩ := pt87_b1_lenTwo l hlen
-        have hm0 : r0 ∈ gateInputs (C[m]'hm) := by
-          simp [hc, gateInputs]
-        have hm1 : r1 ∈ gateInputs (C[m]'hm) := by
-          simp [hc, gateInputs]
-        have h0 : r0 < m := hwf m hm r0 hm0
-        have h1 : r1 < m := hwf m hm r1 hm1
-        have hr0N : r0 < N := Nat.lt_of_lt_of_le h0 hmN
-        have hr1N : r1 < N := Nat.lt_of_lt_of_le h1 hmN
-        have hlen0 : r0 < C.length := Nat.lt_trans h0 hm
-        have hlen1 : r1 < C.length := Nat.lt_trans h1 hm
-        have ih0 := ih r0 h0 N hlen0 hr0N
-        have ih1 := ih r1 h1 N hlen1 hr1N
-        exact pt87_case_or (K := K) C x hwf ⟨m, hm⟩ r0 r1 hc h0 h1 N ih0 ih1
+        obtain ⟨r0, r1, rfl, h0, h1⟩ := pt87_binary_refs C hwf h2 hm (Or.inr hc)
+        exact pt87_case_or (K := K) C x hwf ⟨m, hm⟩ r0 r1 hc h0 h1 N (ihN r0 h0) (ihN r1 h1)
       | modGate p l =>
         have h := hmono _ hmem
         rw [hc] at h
