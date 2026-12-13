@@ -4,7 +4,6 @@
 - [Is MESPrice](is-mesprice.md)
 - [Is MESStep](is-messtep.md)
 - [Is MESRun](is-mesrun.md)
-- [Is MESOutput](is-mesoutput.md)
 - [Existence and priceability of Method of Equal Shares outputs](exists-is-mesoutput-and-priceable.md)
 - [Method of Equal Shares for approval committees](method-of-equal-shares-approval.md)
 - [Participatory budgeting with approval ballots and project costs](participatory-budgeting-approval-costs.md)
