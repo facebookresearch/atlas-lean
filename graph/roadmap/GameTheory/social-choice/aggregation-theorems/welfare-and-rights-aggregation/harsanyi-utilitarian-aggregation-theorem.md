@@ -10,7 +10,7 @@ $$U_0(p)=\sum_{i=1}^{n}a_i\,U_i(p)+b\qquad\text{for all }p\in L.$$
 
 Moreover:
 
-1. If $p\succsim_i q$ for every $i\in\{1,\dots,n\}$ implies $p\succsim_0 q$, then the numbers can be chosen with $a_i\ge 0$ for all $i$.
+1. If $p\succsim_i q$ for every $i\in\{1,\dots,n\}$ implies $p\succsim_0 q$ (semistrong Pareto), then the numbers can be chosen with $a_i\ge 0$ for all $i$.
 2. If in addition $p\succsim_i q$ for every $i\in\{1,\dots,n\}$ together with $p\succ_j q$ for some $j\in\{1,\dots,n\}$ implies $p\succ_0 q$ (strong Pareto), then the numbers can be chosen with $a_i>0$ for all $i$.
 
 ## Remarks
@@ -22,7 +22,7 @@ Harsanyi (1955) states the affine representation under Pareto indifference. Fish
 1. Represent each preference by its expected utility function $U_i$, which is affine on $L$, using the von Neumann–Morgenstern representation theorem.
 2. Define the affine map $T\colon L\to\mathbb{R}^n$ by $T(p)=(U_1(p),\dots,U_n(p))$. Pareto indifference says that $T(p)=T(q)$ implies $U_0(p)=U_0(q)$, so $U_0=g\circ T$ for a function $g$ on the convex set $T(L)$.
 3. Show that $g$ is affine on $T(L)$: convex combinations of points of $T(L)$ are images of the corresponding mixtures in $L$, and $U_0$ is affine. Extend $g$ to an affine function $v\mapsto\sum_i a_i v_i+b$ on $\mathbb{R}^n$; this gives the representation.
-4. For nonnegative weights, apply a theorem of the alternative (such as Motzkin's transposition theorem) to the difference vectors $T(p)-T(q)$: if no representing weight vector were nonnegative, there would be lotteries $p,q$ with $U_i(p)\ge U_i(q)$ for every $i\ge 1$ and $U_0(p)<U_0(q)$, contradicting the weak Pareto hypothesis.
+4. For nonnegative weights, apply a theorem of the alternative (such as Motzkin's transposition theorem) to the difference vectors $T(p)-T(q)$: if no representing weight vector were nonnegative, there would be lotteries $p,q$ with $U_i(p)\ge U_i(q)$ for every $i\ge 1$ and $U_0(p)<U_0(q)$, contradicting the hypothesis of part 1 (semistrong Pareto).
 5. For strictly positive weights under strong Pareto, apply Stiemke's lemma to the same difference vectors in the same way.
 
 ## Depends on
