@@ -67,7 +67,7 @@ private theorem point_mem_cell_one {t : ℝ} (ht : 0 ≤ t) :
   fin_cases j <;> norm_num [dist_sq_point]
   nlinarith
 
-theorem not_isBounded_cell_one : ¬ IsBounded (voronoiDiagram fourSites two_le_four 1) := by
+private theorem not_isBounded_cell_one : ¬ IsBounded (voronoiDiagram fourSites two_le_four 1) := by
   intro hb
   obtain ⟨r, hr⟩ := (Metric.isBounded_iff_subset_closedBall (point 1 0)).mp hb
   have h := hr (point_mem_cell_one (t := |r| + 1) (by positivity))
