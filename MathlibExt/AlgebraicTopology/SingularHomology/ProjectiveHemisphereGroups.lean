@@ -73,8 +73,7 @@ private lemma cyclic_mono {A B : AddCommGrpCat.{0}} (a : A ≃+ ℤ) (b : B ≃+
     (hf : f ≠ 0) : Mono f := by
   let g := b.toAddMonoidHom.comp (f.hom.comp a.symm.toAddMonoidHom)
   have read (k : ℤ) : g k = k * g 1 := by
-    calc g k = g (k • (1:ℤ)) := congrArg g (by simp)
-         _ = _ := (map_zsmul g k 1).trans (zsmul_eq_mul ..)
+    simpa using AddMonoidHom.apply_int ℤ g k
   have ne : g 1 ≠ 0 := by
     intro z; apply hf; ext v; apply b.injective
     have eq := read (a v); rw [z, mul_zero] at eq
@@ -118,10 +117,7 @@ private lemma three_high (k : ℕ) (h : 3 < k) : IsZero ((H k).obj (TopCat.of (P
 
 private def connectedZero (X : TopCat.{0}) [PathConnectedSpace X] :
     (H 0).obj X ≅ AddCommGrpCat.of ℤ := by
-  let f := TopCat.isTerminalPUnit.from X
-  have h : IsIso ((H 0).map f) :=
-    TopCat.isIso_singularHomologyMap_zero_of_pathConnected f (AddCommGrpCat.of ℤ)
-  exact @asIso _ _ _ _ ((H 0).map f) h ≪≫ singularHomologyℤPUnitZeroIso
+  exact asIso (X.singularHomology₀ε (AddCommGrpCat.of ℤ))
 public def plane_groups (k : ℕ) : singularHomologyℤ k (TopCat.of (P 3)) ≅
     (if k = 0 then AddCommGrpCat.of ℤ else if k = 1 then AddCommGrpCat.of (ZMod 2) else 0) := by
   split_ifs with h0 h1

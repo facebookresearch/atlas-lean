@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.SingularHomology.EquatorialFoldSplitting
+public import MathlibExt.AlgebraicTopology.SingularHomology.ProjectiveHemisphereGroups
 import Mathlib.Tactic
 
 /-! # Integral homology of spheres folded on their equator -/

@@ -116,8 +116,8 @@ private lemma motion_at (n) (s : I) (v) : motion n (s, rest n v) = moving n (s, 
   DFunLike.congr_fun ((timeQ n).lift_comp _ (invariant n)) (s, v)
 
 /-- **A punctured real projective space retracts onto the opposite coordinate hyperplane.**
-Remove the line of the last coordinate. The inclusion of the projective hyperplane with
-last coordinate zero is a homotopy equivalence onto the punctured space.
+In real projective $n$-space, remove the last coordinate line. The inclusion of the
+hyperplane with last coordinate zero into the punctured space is a homotopy equivalence.
 
 Source: Derived for the calculation posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online

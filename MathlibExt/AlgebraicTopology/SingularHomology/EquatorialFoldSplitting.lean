@@ -9,7 +9,7 @@ module
 
 public import MathlibExt.Topology.Homotopy.PuncturedEquatorialFold
 public import MathlibExt.AlgebraicTopology.SingularHomology.Local
-public import MathlibExt.AlgebraicTopology.SingularHomology.ProjectiveHemisphereGroups
+import Mathlib.Algebra.Exact.Basic
 import Mathlib.Algebra.Homology.ShortComplex.Ab
 import Mathlib.Tactic
 
@@ -100,16 +100,16 @@ private def splitSum {A B X L : Type} [AddCommGroup A] [AddCommGroup B] [AddComm
     [AddCommGroup L]
     (i : A →+ X) (g : B →+ X) (p : X →+ L) (hi : Injective i) (ex : Function.Exact i p)
     (hp : Bijective (p.comp g)) : (A × B) ≃+ X := by
-  let f := (i.comp (AddMonoidHom.fst A B)) + (g.comp (AddMonoidHom.snd A B))
-  apply AddEquiv.ofBijective f; constructor
-  · rintro ⟨a, b⟩ ⟨c, d⟩ h; change i a + g b = i c + g d at h
-    have zero (z) : p (i z) = 0 := (ex (i z)).mpr ⟨z, rfl⟩
-    have e := congrArg p h; rw [map_add, map_add, zero, zero, zero_add, zero_add] at e
-    obtain rfl : b = d := hp.1 e; exact Prod.ext (hi (add_right_cancel h)) rfl
-  · intro x; obtain ⟨b, hb⟩ := hp.2 (p x)
-    have z : p (x-g b) = 0 := by rw [map_sub, ← show p (g b) = p x from hb, sub_self]
-    obtain ⟨a, ha⟩ := (ex _).mp z; refine ⟨(a, b), ?_⟩
-    change i a + g b = _; rw [ha, sub_add_cancel]
+  let t : B ≃ₗ[ℤ] L := (AddEquiv.ofBijective (p.comp g) hp).toIntLinearEquiv
+  let q := t.symm.toLinearMap.comp p.toIntLinearMap
+  have he : Exact i.toIntLinearMap q := by
+    intro x
+    change t.symm (p x) = 0 ↔ _
+    exact (map_eq_zero_iff t.symm t.symm.injective).trans (ex x)
+  have cancel : q.comp g.toIntLinearMap = LinearMap.id := by
+    ext x
+    exact t.symm_apply_apply x
+  exact (he.splitSurjectiveEquiv hi ⟨g.toIntLinearMap,cancel⟩).val.symm.toAddEquiv
 
 /-- **The projective hemisphere and the original sphere split positive homology.**
 For a positive-dimensional sphere with antipodes identified only on its equator, the sum
