@@ -325,8 +325,8 @@ simple graph contains a bridge of the ambient graph. In particular this holds fo
 nonempty connected graph, whether or not it is bipartite. The matching is an actual spanning
 Mathlib matching, and the bridge is tested after deleting its edge alone.
 
-Source: Gleb Nenashev, [*A short proof of Kotzig's theorem*, Theorem 1, p. 1](https://arxiv.org/pdf/1402.0949v1#page=1), for connected graphs, crediting Anton Kotzig (1959). The block-path proof here also covers
-disconnected nonempty graphs. -/
+Source: Gleb Nenashev, [*A short proof of Kotzig's theorem*, Theorem 1, p. 1](https://arxiv.org/pdf/1402.0949v1#page=1), for connected graphs, crediting Anton Kotzig (1959; original not read; unverified).
+The block-path proof here also covers disconnected nonempty graphs. -/
 public theorem matched_bridge [Finite V] [Nonempty V] {M : G.Subgraph} (p : M.IsPerfectMatching)
     (unique : ∀ N : G.Subgraph, N.IsPerfectMatching → N = M) :
     ∃ x y, M.Adj x y ∧ G.IsBridge s(x, y) := by
@@ -376,7 +376,7 @@ omit [DecidableEq V] [Fintype V] in
 it belongs to every perfect matching. A difference there would put the bridge on a cycle of
 the symmetric difference. Being a bridge alone does not say that any matching uses it.
 
-Source: Lê Thành Dũng Nguyễn, [§2.2, Theorems 2.3–2.4, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6), for the matched-bridge decomposition; agreement follows from alternating cycles. -/
+Source: Lê Thành Dũng Nguyễn, [§2.2, Theorems 2.3–2.4, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6), for the matched-bridge decomposition; agreement follows from alternating cycles. -/
 public theorem bridge_forced [Finite V] {M N : G.Subgraph} (m : M.IsPerfectMatching)
     (n : N.IsPerfectMatching) {x y} (bridge : G.IsBridge s(x, y)) (xy : M.Adj x y) : N.Adj x y := by
   by_contra no; let D := M.spanningCoe ∆ N.spanningCoe
@@ -529,7 +529,7 @@ private lemma peel_forward {S : Finset V} (non : S.Nonempty) (h : rigid G S) :
 adjacent, and that deleting only their joining edge disconnects them in the currently
 induced graph. A nonedge is never accepted, even when its endpoints were already disconnected.
 
-Source: Nguyễn, [§2.2, Theorems 2.3–2.4, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6), for the recursive bridge construction. -/
+Source: Nguyễn, [§2.2, Theorems 2.3–2.4, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6), for the recursive bridge construction. -/
 @[expose] public def bridgeCheck [DecidableRel G.Adj] (S : Finset V) (x y : V) : Bool :=
   if hx : x ∈ S then if hy : y ∈ S then
     let a : S := ⟨x, hx⟩; let b : S := ⟨y, hy⟩
@@ -546,7 +546,7 @@ bridge in the current graph, remove its two endpoints, and continue; the list mu
 when no vertices remain. Restrictions may be disconnected, so any order of processing their
 components is allowed. The empty matching has the empty certificate.
 
-Source: Nguyễn, [§2.2, Theorems 2.3–2.4 and Remark 2.5, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6), for inductive generation by disjoint unions and matched bridges. -/
+Source: Nguyễn, [§2.2, Theorems 2.3–2.4 and Remark 2.5, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6), for the recursive characterization credited there to Retoré. -/
 @[expose] public def verify [DecidableRel G.Adj] : Finset V → List (V × V) → Bool
   | S, [] => decide (S = ∅)
   | S, (x, y) :: l => bridgeCheck G S x y && verify ((S.erase x).erase y) l
@@ -575,7 +575,7 @@ set of vertices has exactly one perfect matching precisely when it admits a comp
 of matched-bridge deletions. This is an equivalence about actual perfect matchings, not just
 a necessary test on edges or a test for at most one matching.
 
-Source: Nenashev, [Theorem 1, p. 1](https://arxiv.org/pdf/1402.0949v1#page=1); Nguyễn, [Theorem 2.4 and Remark 2.5, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6), for the recursive construction. -/
+Source: Nenashev, [Theorem 1, p. 1](https://arxiv.org/pdf/1402.0949v1#page=1); Nguyễn, [Theorem 2.4 and Remark 2.5, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6), for the recursive construction. -/
 public theorem unique_iff_certificate [DecidableRel G.Adj] (S : Finset V) :
     (∃! M : (G.induce (S : Set V)).Subgraph, M.IsPerfectMatching) ↔ ∃ l, verify G S l = true :=
   (rigid_iff G S).symm.trans (cert_rigid G S)
@@ -585,7 +585,7 @@ omit [Fintype V] in
 distinct surviving vertices. A successful list therefore has twice its length equal to the
 order of the graph it certifies.
 
-Source: Nguyễn, [§2.2, Theorem 2.4, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6), for the recurrence by matched pairs. -/
+Source: Nguyễn, [§2.2, Theorem 2.4, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6), for the recurrence by matched pairs. -/
 public theorem size_certificate [DecidableRel G.Adj] {S : Finset V} {l} (ok : verify G S l = true) :
     2 * l.length = S.card := by
   induction l generalizing S with
@@ -602,7 +602,7 @@ can be reached within the specified number of pair deletions. Search is over eli
 it is not sound to assume that every bridge must be in a matching. No complexity bound is
 asserted for this exhaustive version.
 
-Source: Nguyễn, [§2.2, Theorems 2.3–2.4, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6), for the structural criterion used by the search. -/
+Source: Nguyễn, [§2.2, Theorems 2.3–2.4, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6), for the structural criterion used by the search. -/
 @[expose] public def search [DecidableRel G.Adj] : ℕ → Finset V → Bool
   | 0, S => decide (S = ∅)
   | k + 1, S => if S = ∅ then true else
@@ -628,7 +628,7 @@ omit [Fintype V] in
 as a search depth. A positive decision means exactly one perfect matching exists, whereas
 zero and multiple perfect matchings both give a negative result.
 
-Source: Kotzig's theorem as stated by Nenashev, [Theorem 1, p. 1](https://arxiv.org/pdf/1402.0949v1#page=1); Nguyễn, [Theorem 2.4, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6). -/
+Source: Kotzig's theorem as stated by Nenashev, [Theorem 1, p. 1](https://arxiv.org/pdf/1402.0949v1#page=1); Nguyễn, [Theorem 2.4, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6). -/
 public theorem search_spec [DecidableRel G.Adj] (S : Finset V) :
     search G (S.card / 2) S = true ↔
       ∃! M : (G.induce (S : Set V)).Subgraph, M.IsPerfectMatching := by
@@ -673,7 +673,7 @@ between perfect matchings of a graph and independent choices of a perfect matchi
 actual Mathlib connected component. This applies to the disconnected remainder at every
 bridge deletion, including components with no perfect matching.
 
-Source: Nguyễn, [§2.2, Theorem 2.4, disjoint union clause, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6); the equivalence records all choices of matchings. -/
+Source: Nguyễn, [§2.2, Theorem 2.4, disjoint union clause, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6); the equivalence records all choices of matchings. -/
 public noncomputable def componentEquiv (G : SimpleGraph V) :
     {M : G.Subgraph // M.IsPerfectMatching} ≃
     (∀ c : G.ConnectedComponent, {N : c.toSimpleGraph.Subgraph // N.IsPerfectMatching}) :=
@@ -684,7 +684,7 @@ omit [DecidableEq V] [Fintype V] in
 /-- **Edges of a component restriction.** The componentwise matching assigned by the
 bijection contains exactly those ambient matching edges whose endpoints lie in that component.
 
-Source: Nguyễn, [§2.2, Theorem 2.4, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6),
+Source: Nguyễn, [§2.2, Theorem 2.4, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6),
 for disjoint union of matched graphs. The edge identity describes the restriction map here. -/
 public theorem componentEquiv_apply_adj (G : SimpleGraph V)
     (M : {N : G.Subgraph // N.IsPerfectMatching}) (c : G.ConnectedComponent) (x y : c) :
@@ -698,7 +698,7 @@ public theorem componentEquiv_apply_adj (G : SimpleGraph V)
 bijection gives the product of the perfect matching counts. An empty component family has
 product one; a component with no perfect matching makes the product zero.
 
-Source: Nguyễn, [§2.2, Theorem 2.4, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6), for disjoint unions; this is the cardinality form of componentwise assembly. -/
+Source: Nguyễn, [§2.2, Theorem 2.4, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6), for disjoint unions; this is the cardinality form of componentwise assembly. -/
 public theorem count_components (G : SimpleGraph V) [DecidableRel G.Adj] :
     Nat.card {M : G.Subgraph // M.IsPerfectMatching} =
     ∏ c : G.ConnectedComponent, Nat.card {N : c.toSimpleGraph.Subgraph // N.IsPerfectMatching} := by
@@ -717,7 +717,7 @@ omit [DecidableEq V] [Fintype V] in
 connected component has one. Hence after deleting a matched bridge's two endpoints, the
 remaining connected components may be certified in any order, independently of one another.
 
-Source: Nguyễn, [§2.2, Theorem 2.4 and Remark 2.5, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6). -/
+Source: Nguyễn, [§2.2, Theorem 2.4 and Remark 2.5, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6). -/
 public theorem unique_components [Finite V] (G : SimpleGraph V) :
     (∃! M : G.Subgraph, M.IsPerfectMatching) ↔
     ∀ c : G.ConnectedComponent, ∃! N : c.toSimpleGraph.Subgraph, N.IsPerfectMatching := by
@@ -739,7 +739,7 @@ private lemma whole (G : SimpleGraph V) :
 matching or an elimination order, the finite search decides existence of exactly one Mathlib
 perfect matching. Disconnected graphs and the empty vertex type are included.
 
-Source: Kotzig's theorem in Nenashev, [Theorem 1, p. 1](https://arxiv.org/pdf/1402.0949v1#page=1), and Nguyễn, [Theorem 2.4, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6). -/
+Source: Kotzig's theorem in Nenashev, [Theorem 1, p. 1](https://arxiv.org/pdf/1402.0949v1#page=1), and Nguyễn, [Theorem 2.4, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6). -/
 public theorem recognize [DecidableRel G.Adj] :
     search G (Fintype.card V / 2) univ = true ↔ ∃! M : G.Subgraph, M.IsPerfectMatching := by
   rw [← card_univ (α := V), search_spec, ← rigid_iff, whole]
@@ -765,7 +765,7 @@ omit [Fintype V] in
 finite surviving vertex set describes the edges of its induced graph's unique perfect
 matching. The pairs in the list still use vertices of the original graph.
 
-Source: Nguyễn, [§2.2, Theorem 2.4 and Remark 2.5, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6),
+Source: Nguyễn, [§2.2, Theorem 2.4 and Remark 2.5, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6),
 for the matched-pair decomposition. The residual edge readback is proved here. -/
 public theorem certificate_edges_induce [DecidableRel G.Adj] {S : Finset V} {l}
     (ok : verify G S l = true) {M : (G.induce (S : Set V)).Subgraph} (p : M.IsPerfectMatching)
@@ -780,7 +780,7 @@ public theorem certificate_edges_induce [DecidableRel G.Adj] {S : Finset V} {l}
 exactly the edges of the unique perfect matching. The order certifies bridge deletions; it
 is not part of the resulting matching.
 
-Source: Nguyễn, [§2.2, Theorem 2.4 and Remark 2.5, p. 27:6](https://arxiv.org/pdf/1901.10247#page=6), for decomposition of a graph equipped with its matching. -/
+Source: Nguyễn, [§2.2, Theorem 2.4 and Remark 2.5, p. 27:6](https://arxiv.org/pdf/1901.10247v5#page=6), for decomposition of a graph equipped with its matching. -/
 public theorem certificate_edges [DecidableRel G.Adj] {l} (ok : verify G univ l = true)
     {M : G.Subgraph} (p : M.IsPerfectMatching) (x y : V) :
     M.Adj x y ↔ s(x, y) ∈ l.map (fun z => s(z.1, z.2)) := by
