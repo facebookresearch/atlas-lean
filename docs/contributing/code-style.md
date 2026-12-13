@@ -32,7 +32,8 @@ Source: [L. Tóth, *Proofs, generalizations and analogs of Menon's identity: a s
 
 Use the same `[Author, *Title* (Location)][key]` notation in a module docstring's
 `## References` section. The location is optional for a whole-work citation.
-The wiki generator resolves keys in `Source:` paragraphs to clickable links.
+The wiki generator resolves keys from the bibliography in `Source:` paragraphs
+to clickable links. It leaves other Markdown reference-style links as written.
 In Markdown outside this pipeline (for example, a GitHub PR description), use
 an ordinary link unless the document defines the Markdown reference itself.
 

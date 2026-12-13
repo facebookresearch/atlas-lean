@@ -1025,13 +1025,11 @@ def bibliography_urls(path: Path) -> dict[str, str]:
 
 
 def resolve_citation(citation: str) -> str:
-    """Turn a keyed citation into a Markdown link, without changing existing inline citations."""
+    """Link known bibliography keys and leave other Markdown references as written."""
     def link(match: re.Match) -> str:
         label, key = match.groups()
         url = bibliography_urls(ROOT / "docs" / "references.bib").get(key)
-        if url is None:
-            raise ValueError(f"Unknown citation key {key}; add it to docs/references.bib")
-        return f"[{label}](<{url}>)"
+        return match[0] if url is None else f"[{label}](<{url}>)"
 
     if not _CITATION.search(citation):
         return citation
