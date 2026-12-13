@@ -17,9 +17,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # The cardinality of a continuous restriction fiber
 
-A function on an open set can grow arbitrarily fast near its boundary. Compressing its
-values into $(-1,1)$ before multiplying by a vanishing envelope makes extension by zero
-continuous without losing information. The resulting count does not require separability.
+Let $w\ge0$ be continuous and $U=\{w>0\}$. A continuous real function on $U$ can be encoded
+reversibly as a continuous function on $X$ that vanishes off $U$. For extendable data on a
+subset $S$ of a pseudometric space $X$, the extension fiber has cardinality
+$|C(X\setminus\overline S,\mathbb R)|$.
 -/
 
 public section

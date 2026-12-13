@@ -25,7 +25,7 @@ private theorem cantor_functions : #ℝ < #(ℝ → ℝ) := by
 
 -- Jiří Lebl, Basic Analysis I, v6.3, §1.4, Exercise 1.4.10, p. 43, https://www.jirka.org/ra/.
 -- The first statement uses Cantor's theorem (0.3.34) as requested. The second is the
--- accompanying footnote comparing continuous functions with all functions.
+-- accompanying footnote comparing the cardinality of continuous real functions with that of ℝ.
 example : #ℝ < #(ℝ → ℝ) ∧ #C(ℝ, ℝ) = #ℝ := by
   refine ⟨cantor_functions, ?_⟩
   have hn : ¬ Dense (∅ : Set ℝ) := fun h ↦ by simpa using h 0
@@ -80,5 +80,12 @@ example : 𝔠 < #({g : C(Label, ℝ) // EqOn g (0 : Label → ℝ) {Label.fixed
   have hi : Function.Injective F := by
     intro u v h; funext r; exact DFunLike.congr_fun (congrArg Subtype.val h) (.free r)
   exact (mk_real ▸ cantor_functions).trans_le (mk_le_of_injective hi)
+
+-- The nonsampled coordinates of a discrete space are genuinely free.
+example : #({g : C(Label, ℝ) // EqOn g (0 : Label → ℝ) {Label.fixed}}) =
+    #(↥({Label.fixed}ᶜ : Set Label) → ℝ) := by
+  change #({g : C(Label, ℝ) // EqOn g (0 : C(Label, ℝ)) {Label.fixed}}) = _
+  rw [mk_eqOn_fiber_eq_complement, (isClosed_discrete ({Label.fixed} : Set Label)).closure_eq]
+  exact mk_congr ContinuousMap.equivFnOfDiscrete
 
 end ExtensionCardinalityTest
