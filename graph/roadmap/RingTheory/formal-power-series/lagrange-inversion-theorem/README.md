@@ -5,3 +5,4 @@
 - [Hermite's form of Lagrange inversion as a series identity](hermite-lagrange-inversion.md)
 - [Lagrange–Bürmann formula from the fixed-point equation alone](fps-lagrange-burmann-coeff.md)
 - [Lagrange–Bürmann formula, coefficient form](fps-lagrange-burmann-coeff-2.md)
+- [Invertible perfect series substitutions](invertible-perfect-series-substitutions/README.md)
