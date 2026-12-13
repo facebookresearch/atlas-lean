@@ -16,6 +16,7 @@ Primality and irreducibility need not agree. In $\mathbb Z[\sqrt{-5}]$, the irre
 - [Strict divisibility is well-founded in a Noetherian semiring domain](noetherian-strict-divisibility.md)
 - [Nagata’s one-prime test in a Noetherian domain](nagata-one-prime.md)
 - [Nagata’s criterion for localization at a family of primes](nagata-prime-generated.md)
+- [Factoriality in graded rings](factoriality-in-graded-rings/README.md)
 
 ## Related criteria
 
