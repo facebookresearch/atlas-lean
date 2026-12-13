@@ -30,4 +30,4 @@ The symmetric group $S_4$ has exactly five isomorphism classes of simple finite-
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>, Example 3.15, pp. 41–42 (with the conjugacy classes and representations of §3.3, p. 36).
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Example 3.15, pp. 41–42; §3.3, p. 36.

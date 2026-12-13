@@ -20,3 +20,5 @@
 - [Eilenberg's variety theorem](part-02/eilenberg-correspondence.md)
 - [Schützenberger's theorem, converse direction: aperiodic syntactic monoid implies star-free](part-02/schutzenberger-converse.md)
 - [Hindman](part-02/exists-computable-coloring-no-pi-three-h.md)
+- [Log containment probabilities recover all independent union-shock rates](part-02/independent-union-shock-rates.md)
+- [Root criterion for a product of normalised linear factors](part-02/poisson-binomial-odds-roots.md)
