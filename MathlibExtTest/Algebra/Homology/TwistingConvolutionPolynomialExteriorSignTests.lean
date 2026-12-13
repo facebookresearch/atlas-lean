@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Algebra.Homology.TwistingConvolutionMonoid
+import MathlibExt.Algebra.Homology.TwistingConvolutionTransport
 import MathlibExt.CategoryTheory.DGSource.DGCochainCategory
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
@@ -412,6 +412,150 @@ example : HomComplex.δ 1 2 (conv f g) ≠ conv f (HomComplex.δ 0 1 g) := by
   intro h
   have hv := signed_readback
   rw [h, delta_g, probe_conv, probe_point, probe_point, product_x_z, topRead_xz] at hv
+  norm_num at hv
+
+
+/-!
+## Transport of the nonzero odd curvature
+
+The same polynomial exterior cochain τ=x⋆y has square zero and curvature
+with coefficient -1. Actual coefficient complex maps multiply by2 and3;
+their transport composes to multiplication by6 and retains the signed
+differential. Scalar2 is a plain complex map: the convolution of two
+transported cochains reads4, while transporting their convolution reads2.
+-/
+
+open HomComplex.Cochain
+
+private abbrev tau : HomComplex.Cochain I A 1 := conv f g
+private def scaleMap (a : ℤ) : A ⟶ A := a • 𝟙 A
+private def mapped {n : ℤ} (a : ℤ) (h : HomComplex.Cochain I A n) :=
+  sourceTargetMap (𝟙 I) (scaleMap a) h
+
+private lemma product_x_y :
+    MathlibExt.DGSource.dgComp ℤ x y rfl = regularOne Polynomial.X 0 := by
+  apply HomComplex.Cochain.ext
+  intro i j hij
+  by_cases h0 : i = 0
+  · subst i
+    have hj : j = 1 := by omega
+    subst j
+    rw [MathlibExt.DGSource.dgComp_v ℤ x y rfl 0 1 1 rfl rfl]
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro p
+    simp [x, y, xZero, yComponent, regularOne, HomComplex.Cochain.single,
+      timesY, multiplyBy]
+  · by_cases h1 : i = 1
+    · subst i
+      have hj : j = 2 := by omega
+      subst j
+      rw [MathlibExt.DGSource.dgComp_v ℤ x y rfl 1 2 2 rfl rfl]
+      apply ModuleCat.hom_ext
+      apply LinearMap.ext
+      intro p
+      simp [x, y, xOne, yComponent, regularOne, HomComplex.Cochain.single,
+        timesY, multiplyBy]
+    · by_cases h2 : i = 2
+      · have hj : j ≠ 0 ∧ j ≠ 1 ∧ j ≠ 2 := by omega
+        exact (level_isZero j hj.1 hj.2.1 hj.2.2).eq_of_tgt _ _
+      · exact (level_isZero i h0 h1 h2).eq_of_src _ _
+
+private lemma probe_tau : probe 1 tau = regularOne Polynomial.X 0 := by
+  rw [tau, probe_conv, probe_point, probe_point, product_x_y]
+
+private lemma tau_square : conv tau tau = 0 := by
+  apply probe_injective 2
+  rw [probe_conv, probe_tau, probe_tau, regularOne_product]
+  simp [regularTwo, multiplyBy, HomComplex.Cochain.single]
+
+private lemma curvature_read :
+    topRead (probe 2 (HomComplex.δ 1 2 tau + conv tau tau)) = -1 := by
+  rw [tau_square, add_zero]
+  exact signed_readback
+
+private lemma mapped_scalar {n : ℤ} (a : ℤ) (h : HomComplex.Cochain I A n) :
+    mapped a h = a • h := by
+  apply HomComplex.Cochain.ext
+  intro i j hij
+  simp only [mapped, sourceTargetMap_v, scaleMap, HomologicalComplex.id_f,
+    HomologicalComplex.zsmul_f_apply, Category.id_comp, Preadditive.comp_zsmul,
+    Category.comp_id, HomComplex.Cochain.smul_v]
+
+private lemma scaleMap_comp : scaleMap 2 ≫ scaleMap 3 = scaleMap 6 := by
+  simp only [scaleMap, Preadditive.zsmul_comp, Preadditive.comp_zsmul,
+    Category.id_comp, smul_smul]
+
+private lemma mapped_comp {n : ℤ} (h : HomComplex.Cochain I A n) :
+    mapped 3 (mapped 2 h) = mapped 6 h := by
+  have hc := congrArg (fun k : HomComplex.Cochain I A n →+ HomComplex.Cochain I A n => k h)
+    (sourceTargetMap_comp (n := n) (𝟙 I) (scaleMap 2) (𝟙 I) (scaleMap 3))
+  simpa only [mapped, AddMonoidHom.comp_apply, Category.id_comp, scaleMap_comp] using hc
+
+private lemma mapped_delta_read (a : ℤ) :
+    topRead (probe 2 (HomComplex.δ 1 2 (mapped a tau))) = -a := by
+  change topRead (probe 2 (HomComplex.δ 1 2 (sourceTargetMap (𝟙 I) (scaleMap a) tau))) = _
+  rw [← sourceTargetMap_δ]
+  change topRead (probe 2 (mapped a (HomComplex.δ 1 2 tau))) = _
+  rw [mapped_scalar, map_zsmul, map_zsmul, signed_readback]
+  simp
+
+private lemma mapped_two_square : conv (mapped 2 tau) (mapped 2 tau) = 0 := by
+  simp only [mapped_scalar, two_smul ℤ, conv_add_left, conv_add_right, tau_square, add_zero]
+
+private lemma negative_square : conv (-tau) (-tau) = 0 := by
+  have hl : conv (-tau) tau = 0 := by
+    have h := conv_add_left tau (-tau) tau
+    simpa only [add_neg_cancel, conv_zero_left, tau_square, zero_add] using h.symm
+  have h := conv_add_right (-tau) tau (-tau)
+  simpa only [add_neg_cancel, conv_zero_right, hl, zero_add] using h.symm
+
+private lemma mapped_product_read :
+    topRead (probe 2 (mapped 2 (conv f (HomComplex.δ 0 1 g)))) = 2 := by
+  norm_num only [mapped_scalar, map_zsmul, delta_g, probe_conv, probe_point,
+    product_x_z, topRead_xz]
+
+private lemma product_mapped_read :
+    topRead (probe 2 (conv (mapped 2 f) (mapped 2 (HomComplex.δ 0 1 g)))) = 4 := by
+  simp only [mapped_scalar, two_smul ℤ, conv_add_left, conv_add_right, map_add]
+  have h : topRead (probe 2 (conv f (HomComplex.δ 0 1 g))) = 1 := by
+    rw [delta_g, probe_conv, probe_point, probe_point, product_x_z, topRead_xz]
+  norm_num [h]
+
+example : topRead (probe 2 (HomComplex.δ 1 2 tau + conv tau tau)) = -1 := curvature_read
+
+example : HomComplex.δ 1 2 tau + conv tau tau ≠ 0 := by
+  intro h
+  have hv := curvature_read
+  rw [h, map_zero, map_zero] at hv
+  norm_num at hv
+
+example : topRead (probe 2 (HomComplex.δ 1 2 (mapped 2 tau) +
+    conv (mapped 2 tau) (mapped 2 tau))) = -2 := by
+  rw [mapped_two_square, add_zero]
+  exact mapped_delta_read 2
+
+example : topRead (probe 2 (HomComplex.δ 1 2 (mapped 3 (mapped 2 tau)))) = -6 := by
+  rw [mapped_comp]
+  exact mapped_delta_read 6
+
+example : topRead (probe 2 (HomComplex.δ 1 2 (mapped (-1) tau) +
+    conv (mapped (-1) tau) (mapped (-1) tau))) = 1 := by
+  have hs : conv (mapped (-1) tau) (mapped (-1) tau) = 0 := by
+    simpa only [mapped_scalar, neg_smul, one_smul] using negative_square
+  norm_num only [hs, add_zero, mapped_delta_read]
+
+example : mapped 1 tau = tau := by simp only [mapped_scalar, one_smul]
+example : mapped 0 tau = 0 := by simp only [mapped_scalar, zero_smul]
+example : topRead (probe 2 (mapped 2 (conv f (HomComplex.δ 0 1 g)))) = 2 := mapped_product_read
+example : topRead (probe 2 (conv (mapped 2 f) (mapped 2 (HomComplex.δ 0 1 g)))) = 4 :=
+  product_mapped_read
+
+example : conv (mapped 2 f) (mapped 2 (HomComplex.δ 0 1 g)) ≠
+    mapped 2 (conv f (HomComplex.δ 0 1 g)) := by
+  intro h
+  have hv := congrArg (fun q => topRead (probe 2 q)) h
+  rw [product_mapped_read, mapped_product_read] at hv
   norm_num at hv
 
 end MathlibExtTest.TwistingConvolutionPolynomialExteriorSign
