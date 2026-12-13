@@ -15,7 +15,7 @@ Strict or finite minimality is not asserted.
 ## Proof depends on
 
 - [Grace–Walsh–Szegő coincidence theorem on a centred disc](grace-walsh-szego-disc.md)
-- [Radial torus test for power-series minimality](../effective-critical-and-minimal-points/radial-torus-test-for-power-series-minimality.md)
+- [Radial torus test for power-series minimality](../effective-critical-and-minimal-points/radial-torus-minimality-test.md)
 - [Nonremovable singularities of a reduced rational function](singular-locus-of-reduced-rational-function.md)
 
 ## Sources
