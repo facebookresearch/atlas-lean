@@ -32,7 +32,7 @@ def kept {I J : Type*} (members : J → Finset I) (winner : J → I) (p : I → 
 /-- **The cheapest way to hide a different heap hierarchy exposes a single parent-child edge.**
 A reference priority ranking increases along every link of a named parent-child
 tree. A range answer gives only its winning node, not the relative order of the
-other indices. Charge any nonnegative price for losing each named report. A rival
+other indices. Charge any nonnegative price for losing each of finitely many named reports. A rival
 ranking changing the heap hierarchy within budget exists exactly when all reports
 won by some parent and containing its child fit within the budget. For every such
 edge there is a distinct-priority rival that fails exactly those reports. The
