@@ -60,7 +60,8 @@ private theorem atMostOne (p : ℚ) (lo : 0 ≤ p) (hi : p ≤ 1) : win p ≤ 1 
   rw [←sub_nonneg,eq]; positivity
 
 /-- **Conditional target amplification leaves a strict success margin after composition.**
-Let nonnegative row weights sum to one. A good row is an intermediate instance whose label
+Let nonnegative weights on finitely many rows sum to one. A good row is an intermediate instance
+whose label
 agrees with the source answer. Assume good rows have weight at least two thirds, and each
 row's target algorithm has success probability between two thirds and one. Amplify using
 five independent target trials after sampling the row. On bad rows success for the source
