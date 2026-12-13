@@ -17,7 +17,7 @@ open Finset Real
 open scoped BigOperators
 
 /-- **Multiplicative likelihood-ratio repair has three sharp obstructions.**
-Given positive reference weights and positive target ratios on an ordered finite alphabet,
+Given positive reference weights and positive target ratios on a nonempty ordered finite alphabet,
 seek nondecreasing ratios of unit reference mean. Each repaired ratio must lie between
 the original ratio divided by $K$ and the original ratio times $K$. The least feasible
 factor is the maximum of three quantities: the square root of the worst backward ratio,
