@@ -37,16 +37,14 @@ private lemma positiveLayer_exists {V : Type*} [AddCommGroup V] [vmod : Module �
   have hv : vmod = AddCommGroup.toIntModule V := Subsingleton.elim ..
   subst vmod
   obtain ⟨m, o, h, v, w, a, hw, hn, hd⟩ := N.exists_smith_normal_form_dvd_chain
-  let s (j : Fin m) : ℤˣ := if a j < 0 then -1 else 1
+  let s (j : Fin m) : ℤˣ := normUnit (a j)
   let z : Module.Basis.SmithNormalForm N (Fin o) m := {
     bM := v, bN := w.unitsSMul s, f := Fin.castLEEmb h, a := fun j => |a j|
     snf := fun j => by
       rw [Module.Basis.unitsSMul_apply, Units.smul_def]
       change (s j : ℤ) • (w j).val = |a j| • v (Fin.castLE h j)
       rw [hw, smul_smul]
-      by_cases hj : a j < 0
-      · simp [s, hj, abs_of_neg hj]
-      · simp [s, hj, abs_of_nonneg (le_of_not_gt hj)] }
+      rw [Int.abs_eq_normalize, normalize_apply, mul_comm (a j)] }
   exact ⟨⟨o, m, z, fun j => abs_pos.mpr (hn j), fun i hi hs =>
     (abs_dvd_abs ..).mpr (hd i hi hs)⟩⟩
 
@@ -70,11 +68,12 @@ def generatorLeg (j : Σ n, slot (edge K n) (layer K n).bases) : elementary K j 
   pieceLeg (edge K j.1) (layer K j.1).bases j.1 j.2 ≫ leg K (termSplitting K) j.1
 
 /-- **A degreewise finite free integral chain complex is a sum of elementary complexes.**
-There is a chain isomorphism from a direct sum of two kinds of complexes to the given
-complex: single copies of $\mathbb Z$ in one degree, and pairs $\mathbb Z\to\mathbb Z$ in
+Let $C$ be a nonnegatively graded chain complex of finite-rank free abelian groups.
+There is a chain isomorphism from a direct sum of two kinds of complexes to $C$:
+single copies of $\mathbb Z$ in one degree, and pairs $\mathbb Z\to\mathbb Z$ in
 adjacent degrees with differential multiplication by a positive integer. Unit coefficients
-are retained. Within each adjacent block the coefficients form a divisibility chain; no
-finite bound on the degrees is assumed.
+are retained. For each fixed $n$, the coefficients of the paired summands in degrees $n+1,n$
+form a divisibility chain. The complex need not be bounded above.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

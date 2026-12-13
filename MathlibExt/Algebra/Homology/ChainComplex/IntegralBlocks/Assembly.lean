@@ -68,10 +68,12 @@ private def positive (i : ℕ) : IsColimit (parts K s (i + 1)) := by
     rw [← Category.assoc r l f, ← Category.assoc g u f, ← add_comp, id, Category.id_comp]
 
 /-- **Splittings of the cycles–term–image sequences assemble adjacent two-term blocks.**
-Whenever the cycles–term–image sequences split, the blocks $B_n\hookrightarrow Z_n$ in
-successive degrees have coproduct the given chain complex itself. At positive degree $i$
-there are just two contributing terms: $Z_i$ and a lift of $B_{i-1}$. At degree zero only
-the cycles contribute. This is an isomorphism of complexes, not only a quasi-isomorphism.
+Let $C$ be a nonnegatively graded chain complex in an abelian category, with cycles $Z_n$
+and boundaries $B_n$ in degree $n$. Choose a splitting of each sequence
+$0\to Z_{n+1}\to C_{n+1}\to B_n\to0$. Then $C$ is the coproduct of the complexes
+$B_n\hookrightarrow Z_n$ in degrees $n+1,n$, via the chosen sections and the cycles inclusions.
+At degree $i>0$ the two contributions are $Z_i$ and $B_{i-1}$; at degree zero only $Z_0$
+contributes.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

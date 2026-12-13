@@ -49,9 +49,10 @@ private def rangeEquiv := LinearEquiv.ofInjective f.hom ((ModuleCat.mono_iff_inj
 def upperBasis : Module.Basis (Fin m) R U := b.bN.map (rangeEquiv f).symm
 
 /-- **The two bases of a boundary block put its differential on a matching of basis vectors.**
-In a Smith basis of a boundary inclusion, the differential of each upper basis vector is
-a scalar times a distinct lower basis vector. The remaining lower vectors have no incoming
-basis partner. The bases here live in the original domain and codomain, not in quotients.
+Let $f:U\to V$ be an injective map of modules over a commutative ring. Suppose Smith bases
+of $V$ and $f(U)$ have been chosen. Transport the basis of $f(U)$ back to $U$ using $f$.
+Then $f$ takes its $j$-th vector to $a_j$ times the matched basis vector of $V$, where $a_j$
+is the corresponding Smith coefficient.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

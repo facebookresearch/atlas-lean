@@ -62,11 +62,13 @@ private def pairLeg (j : Fin m) : double (multiplier (b.a j)) (step n) ⟶ targe
 private def soloLeg (i : I) : (single (ModuleCat R) (.down ℕ) n).obj (ModuleCat.of R R) ⟶
     target f n := mkHomFromSingle (line (b.bM i) ≫ (lowIso f n).inv) (fun k _ => low_d f n k _)
 
-/-- **A Smith basis gives actual one- and two-term summands of a boundary block.**
-A matched lower basis vector and its upper partner give a map of complexes from the block
-with differential multiplication by their Smith coefficient. Each unmatched lower vector
-gives a map from a single-term complex. On every participating degree the map sends the
-chosen generator to the stated basis vector.
+/-- **Maps from the rank-one pieces of a two-term complex in Smith coordinates.**
+Let $f:U\to V$ be an injective map of modules over a commutative ring $R$, with chosen Smith
+bases of $f(U)$ and $V$. Put $U$ in degree $n+1$ and $V$ in degree $n$. A matched pair
+with coefficient $a$ gives a chain map from $R\xrightarrow{a}R$ in those degrees. It sends
+$1$ in the upper degree to the preimage of the chosen image vector, and $1$ in the lower
+degree to the matched basis vector of $V$. An unmatched lower basis vector gives a chain
+map from a single $R$ in degree $n$, sending $1$ to that vector.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

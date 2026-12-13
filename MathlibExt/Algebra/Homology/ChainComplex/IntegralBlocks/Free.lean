@@ -44,8 +44,8 @@ def termSplitting (n : ℕ) : (cyclesImageSequence K (n + 1) n).Splitting := by
 /-- **Free chain complexes over a principal ideal domain are sums of two-term blocks.**
 For a nonnegative chain complex of free modules over a principal ideal domain, the coproduct
 of the inclusions of boundaries into cycles, supported in their adjacent degrees, is isomorphic
-to the complex. The free terms may have arbitrary rank and the homology may have torsion. Thus
-the construction does not split the inclusion of boundaries into cycles itself.
+to the complex. The free terms may have arbitrary rank and the homology may have torsion. The
+inclusion of boundaries into cycles need not split.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

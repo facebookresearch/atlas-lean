@@ -43,10 +43,11 @@ private lemma section_d (n : ℕ) : (s n).s ≫ K.d (n + 1) n = edge K n ≫ K.i
       ((congrArg (· ≫ Abelian.image.ι d) hu).trans (Category.id_comp _)))
 
 /-- **An adjacent two-term block maps into the original chain complex.**
-The lower term in degree $n$ consists of cycles; the upper term is the image of the boundary
-from degree $n + 1$. Its differential includes boundaries into cycles. A section of the map
-onto the outgoing image lifts the upper term, while the lower term uses the cycles inclusion.
-The lifted generators have exactly their prescribed boundaries.
+Let $C$ be a nonnegatively graded chain complex in an abelian category. Write $Z_n$ for
+its cycles and $B_n$ for the image of $d_{n+1}:C_{n+1}\to C_n$. Choose splittings of the
+sequences $0\to Z_{n+1}\to C_{n+1}\to B_n\to0$. For each $n$ there is a chain map
+from $B_n\hookrightarrow Z_n$ in degrees $n+1,n$ to $C$: its upper component is the
+chosen section $B_n\to C_{n+1}$, and its lower component is the inclusion $Z_n\to C_n$.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
