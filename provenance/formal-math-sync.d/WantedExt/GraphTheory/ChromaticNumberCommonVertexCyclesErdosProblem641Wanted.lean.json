@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/ChromaticNumberCommonVertexCyclesErdosProblem641Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ae582df7fba53b72b0cda934e3546d8d0c1b7cc903a996295f7e89ee82a66d20", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a4e3106a27d226fd7d177605297a5452caf2dbedd513a5fba9835f0d9011f55c"}
-  ]
-}

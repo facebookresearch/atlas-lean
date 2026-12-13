@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/OddHarmonicBinomialConvolution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "778f6bf5ec8f1460f57d32fd6d37980768634ea8b666e0ccc88632a2d75c7130", "rationale": "Move Proposition 5 from the wanted module and prove the odd harmonic convolution using the positive half-integer specialization."}
-  ]
-}

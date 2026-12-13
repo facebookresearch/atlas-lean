@@ -62,16 +62,18 @@ def hyperplaneSectionsDetermineUpToReflection : Prop :=
 
 /--
 Resolved false for hyperplane sections in every dimension `n ≥ 3`: Zhang (Theorem 1.3) constructed
-convex bodies `K ≠ ±L` in `ℝⁿ`, given by radial functions (so with the origin in their interiors),
-such that for every unit vector `ξ` an orthogonal map of `ξ^⊥` carries `K ∩ ξ^⊥` onto `L ∩ ξ^⊥`.
+convex bodies `K ≠ ±L` in `ℝⁿ` such that for every unit vector `ξ` an orthogonal map of `ξ^⊥`
+carries `K ∩ ξ^⊥` onto `L ∩ ξ^⊥`. That the origin is interior to both bodies, which the statement
+here requires, is not stated in the source.
 Source: AIM workshop Sections of convex bodies, problem list,
 https://aimath.org/pastworkshops/sectionsconvexproblems.pdf, Problem 4; resolution: N. Zhang, On
 bodies with congruent sections or projections, J. Differential Equations 265 (2018), 2064-2075,
 arXiv:1711.10445, Theorem 1.3: for every n ≥ 3 there are convex bodies K, L ⊂ ℝⁿ with K ≠ L and K ≠
 -L such that for every ξ ∈ Sⁿ⁻¹ some orthogonal transformation φ_ξ ∈ O(n - 1) of ξ^⊥ satisfies φ_ξ(K
-∩ ξ^⊥) = L ∩ ξ^⊥ (the bodies are given by radial functions, so the origin is interior); this answers
-Problem 1.1 of the paper, the same question (Gardner, Geometric tomography, Problem 7.3),
-negatively, https://doi.org/10.1016/j.jde.2018.04.025.
+∩ ξ^⊥) = L ∩ ξ^⊥ (Section 3 of arXiv:1711.10445 defines K and L by radial functions in C²₊(Sⁿ⁻¹);
+the source does not state that the origin is interior to K and L); this answers Problem 1.1 of the
+paper, the same question (Gardner, Geometric tomography, Problem 7.3), negatively,
+https://doi.org/10.1016/j.jde.2018.04.025.
 -/
 public theorem_wanted hyperplaneSectionsDetermineUpToReflection_refuted :
     ¬ hyperplaneSectionsDetermineUpToReflection

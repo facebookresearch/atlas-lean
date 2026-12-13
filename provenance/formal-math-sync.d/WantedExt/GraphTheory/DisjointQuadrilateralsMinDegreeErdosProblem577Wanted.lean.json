@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/DisjointQuadrilateralsMinDegreeErdosProblem577Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "08225dc55d3bc9dd15f6d2a401bca707620512478e90d08b442de68c4fd7ba2a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "81fe276b5a989aa61d4eee1f0e1695fd92176df99f9e08f6dde785c520b2d17b"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/AdditivePolynomialsDiophantineAIMLogicProblem118Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1a882ada65e087d4d041dc22d6181570d7676a7699ce890f032e4338f19896a8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ba082e027593864a3aca1581312aae9201dab13e24e0d2943b8465389790ecaa"}
-  ]
-}
