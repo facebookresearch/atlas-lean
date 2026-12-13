@@ -37,10 +37,12 @@ lemma drift_flat (f : Endo) (h : rate f = 0) (t : ℝ) : drift f t = drift f 1*t
     (cont_pair continuous_const continuous_id)))
   intro x y; simp [drift_law,h]
 
+lemma denom_ne {r : ℝ} (h : r ≠ 0) : 1-exp r ≠ 0 :=
+  sub_ne_zero.mpr (Ne.symm ((Real.exp_eq_one_iff r).not.mpr h))
+
 lemma drift_pivot (f : Endo) (h : rate f ≠ 0) (t : ℝ) :
     drift f t = (drift f 1/(1-exp (rate f)))*(1-exp (rate f*t)) := by
-  have z : 1-exp (rate f) ≠ 0 :=
-    sub_ne_zero.mpr (fun e => h (exp_injective (e.symm.trans exp_zero.symm)))
+  have z := denom_ne h
   have e := drift_law f t 1; rw [add_comm,drift_law,mul_one] at e
   field_simp [z]; linarith
 
@@ -57,7 +59,7 @@ theorem unique_pivot (f : Endo) (h : rate f ≠ 0) :
     ∃! d : ℝ, ∀ t, drift f t = d*(1-exp (rate f*t)) := by
   refine ⟨_,drift_pivot f h,?_⟩; intro d hd
   have e := hd 1; rw [mul_one] at e
-  apply (eq_div_iff (sub_ne_zero.mpr (fun e => h (exp_injective (e.symm.trans exp_zero.symm))))).mpr
+  apply (eq_div_iff (denom_ne h)).mpr
   exact e.symm
 
 end Topology.PositiveAffineLine

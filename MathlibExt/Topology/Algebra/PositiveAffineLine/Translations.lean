@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Topology.Algebra.PositiveAffineLine.Coordinates
 public import Mathlib.GroupTheory.Commutator.Basic
+import Mathlib.GroupTheory.Abelianization.Defs
 import Mathlib.Tactic
 
 /-!
@@ -24,9 +25,13 @@ open scoped Topology.PositiveAffineLine commutatorElement
 abbrev tr (b : ℝ) := pair b 0
 abbrev dl (t : ℝ) := pair 0 t
 
-lemma tr_add (x y : ℝ) : tr (x+y) = tr x * tr y := by simp [tr,mul_pair]
-lemma dl_add (x y : ℝ) : dl (x+y) = dl x * dl y := by simp [dl,mul_pair]
-lemma decompose (b t : ℝ) : pair b t = tr b * dl t := by simp [tr,dl,mul_pair]
+lemma tr_add (x y : ℝ) : tr (x+y) = tr x * tr y :=
+  (SemidirectProduct.inl (φ := dilations)).map_mul (Multiplicative.ofAdd x) (Multiplicative.ofAdd y)
+lemma dl_add (x y : ℝ) : dl (x+y) = dl x * dl y :=
+  (SemidirectProduct.inr (φ := dilations)).map_mul (Multiplicative.ofAdd x) (Multiplicative.ofAdd y)
+lemma decompose (b t : ℝ) : pair b t = tr b * dl t :=
+  SemidirectProduct.mk_eq_inl_mul_inr (φ := dilations)
+    (Multiplicative.ofAdd t) (Multiplicative.ofAdd b)
 lemma conj_tr (t b : ℝ) : dl t * tr b * (dl t)⁻¹ = tr (exp t*b) := by
   have h := SemidirectProduct.inl_aut (φ := dilations) (Multiplicative.ofAdd t)
     (Multiplicative.ofAdd b)
@@ -56,7 +61,7 @@ exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 theorem translation_kernel : commutator Aff = (SemidirectProduct.rightHom : Aff →* _).ker ∧
     ∀ b : ℝ, ⁅dl (log 2),tr b⁆ = tr b := by
   refine ⟨le_antisymm ?_ ?_,doubling_commutator⟩
-  · apply Subgroup.commutator_le.mpr; intro a _ b _; exact time_comm a b
+  · exact Group.Abelianization.commutator_le_ker _
   · intro g hg; change time g = 0 at hg
     rw [← pair_eta g,hg]; change tr (shift g) ∈ _
     rw [← doubling_commutator]

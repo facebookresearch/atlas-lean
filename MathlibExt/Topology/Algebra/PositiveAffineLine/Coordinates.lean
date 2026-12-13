@@ -11,7 +11,8 @@ module
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Topology.Algebra.ContinuousMonoidHom
-public import Mathlib.Algebra.Module.Equiv.Basic
+public import Mathlib.Algebra.GroupWithZero.Action.Basic
+public import Mathlib.Algebra.Group.Units.Hom
 public import Mathlib.Algebra.Group.Equiv.TypeTags
 import Mathlib.Tactic
 
@@ -26,12 +27,9 @@ namespace Topology.PositiveAffineLine
 local notation "R" => Multiplicative ℝ
 
 @[expose]
-def dilations : R →* MulAut R where
-  toFun t := AddEquiv.toMultiplicative
-    (LinearEquiv.smulOfUnit (M := ℝ) (Units.mk0 (exp t.toAdd) (exp_ne_zero _))).toAddEquiv
-  map_one' := by ext x; change exp 0*x.toAdd = x.toAdd; simp
-  map_mul' t u := by ext x; change exp (t.toAdd+u.toAdd)*x.toAdd = _
-                     change _ = exp t.toAdd*(exp u.toAdd*x.toAdd); rw [exp_add,mul_assoc]
+def dilations : R →* MulAut R :=
+  (MulAutMultiplicative ℝ).symm.toMonoidHom.comp
+    ((DistribMulAction.toAddAut ℝˣ ℝ).comp Real.expMonoidHom.toHomUnits)
 
 abbrev Aff := R ⋊[dilations] R
 
@@ -66,15 +64,12 @@ scoped instance affineGroupTopology : IsTopologicalGroup Aff where
   continuous_inv := cont_pair ((continuous_exp.comp cont_time.neg).mul cont_shift.neg) cont_time.neg
 
 @[expose]
-def plane : Aff ≃ₜ ℝ × ℝ where
-  toEquiv := coordinates
-  continuous_toFun := cont_coord
-  continuous_invFun := cont_pair continuous_fst continuous_snd
+def plane : Aff ≃ₜ ℝ × ℝ := coordinates.toHomeomorphOfIsInducing ⟨rfl⟩
 
 /-- **The positive real affine group and the additive plane are homeomorphic but not isomorphic.**
 Translation and log-slope give a homeomorphism from the positive affine group to the real plane.
-Both spaces are connected, but the affine group is noncommutative, so there is no abstract group
-isomorphism to the additive plane, let alone a topological group isomorphism.
+Both spaces are connected. There is no group isomorphism between them, even after forgetting
+the topologies.
 
 Source: Finding such an example is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
 V. Kharlamov,

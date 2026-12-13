@@ -31,10 +31,9 @@ lemma time_mul (g h : Aff) : time (g*h) = time g+time h := rfl
 
 lemma scalar_read (v : ℝ → ℝ) (c : Continuous v) (h : ∀ x y, v (x + y) = v x + v y) (x : ℝ) :
     v x = v 1*x := by
-  let F : ℝ →+ ℝ := {toFun := v, map_zero' := by have hz := h 0 0; rw [zero_add] at hz; linarith,
-                      map_add' := h}
-  have e := map_real_smul F c x (1:ℝ)
-  change v (x*1) = x*v 1 at e; rw [mul_one] at e; rw [e,mul_comm]
+  let F : ℝ →+ ℝ := AddMonoidHom.mk' v h
+  exact (by simpa [F,AddMonoidHom.mk',smul_eq_mul] using map_real_smul F c x (1:ℝ) :
+    v x = x*v 1).trans (mul_comm ..)
 
 lemma translation_read (f : Endo) (b : ℝ) : f (tr b) = tr (weight f*b) := by
   have z (x : ℝ) : time (f (tr x)) = 0 := time_translation_image f.toMonoidHom x

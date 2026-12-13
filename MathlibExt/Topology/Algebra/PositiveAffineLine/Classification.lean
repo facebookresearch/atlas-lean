@@ -39,9 +39,6 @@ private lemma samples_pivot (r d : ℝ) : weight (pivotMap r d) = 0 ∧ rate (pi
 private lemma samples_slide (c : ℝ) : weight (slide c) = 0 ∧ rate (slide c) = 0 ∧
     drift (slide c) 1 = c := by change c*0 = 0 ∧ (0:ℝ) = 0 ∧ c*1 = c; simp
 
-lemma denom_ne {r : ℝ} (h : r ≠ 0) : 1-exp r ≠ 0 :=
-  sub_ne_zero.mpr (fun e => h (exp_injective (e.symm.trans exp_zero.symm)))
-
 private def readback (f : Endo) : Parameters :=
   if k : weight f = 0 then
     if r : rate f = 0 then .inr (.inr (drift f 1))

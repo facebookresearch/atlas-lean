@@ -40,11 +40,10 @@ def realize : Aff →* (ℝ ≃ᵃ[ℝ] ℝ) where
 lemma realize_read (b t x : ℝ) : realize (pair b t) x = b+exp t*x := lineMap_apply ..
 
 lemma affine_read (e : ℝ ≃ᵃ[ℝ] ℝ) (x : ℝ) : e x = e 0 + e.linear 1*x := by
-  have h := e.map_vadd 0 x
+  have h := congrFun e.toAffineMap.decomp x
   have k := e.linear.map_smul x (1:ℝ)
-  change e (x+0) = e.linear x + e 0 at h
-  simp only [add_zero] at h; simp only [smul_eq_mul,mul_one] at k
-  rw [h,k]; ring
+  simp only [smul_eq_mul,mul_one] at k
+  change e x = e.linear x + e 0 at h; rw [h,k]; ring
 
 /-- **Positive affine coordinates realize exactly the increasing affine bijections of the line.**
 The element with translation $b$ and log-slope $t$ acts by $x\mapsto b+e^t x$. This is a
