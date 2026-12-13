@@ -49,12 +49,12 @@ private theorem remove {I : Type*} [DecidableEq I] (w : I → ℝ) (c : I → I 
   linear_combination -a-b+z+d
 
 /-- **Deletion bills determine all query weights and all observable within-bucket orders.**
-Assume positive key weights. The precedence relation means earlier in the same bucket;
-it never holds both ways. Compare two models on their full, one-deletion and two-deletion
-bills. Equality implies the same weight for every key and the same colliding unordered
-pairs. Within a colliding pair of unequal weights it also identifies the earlier key.
-Thus equal weights can hide pair order, but no other unequal-weight reversal. No total
-order between different buckets, or even transitivity, is needed for this implication.
+Assume finitely many keys with positive weights. The precedence relation means earlier in the
+same bucket; it never holds both ways. Compare two models on their full, one-deletion and
+two-deletion bills. Equality implies the same weight for every key and the same colliding
+unordered pairs. Within a colliding pair of unequal weights it also identifies the earlier key.
+Thus equal weights can hide pair order, but no other unequal-weight reversal. No total order
+between different buckets, or even transitivity, is needed for this implication.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static hashing, pp. 66–67. Vadhan studies hash buckets in a static dictionary. Joint
