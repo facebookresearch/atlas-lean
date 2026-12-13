@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Additive Basis Sqrt Asymptotic](additive-basis-sqrt-asymptotic/README.md)
 - [Adelic Box](adelic-box/README.md)
@@ -129,3 +129,22 @@ Topics added since this subject's fields were last revised.
 - [Coprime Shift](exists-int-coprime-add-mul-of-gcd-eq-one.md)
 - [Irrational Of Int Linear Forms](irrational-of-tendsto-int-linear-forms.md)
 - [Descends](coeff-map-q-twist.md)
+- [Genus Neg56](genus-neg56/README.md)
+- [Local Global Pow](local-global-pow/README.md)
+- [Sixty-five has four unordered four-square representations; 2, 7, 15 and 23 have one each](four-square-orbits-at-two-seven-fifteen.md)
+- [The two five-adic Gaussian branches and their principal ideals](five-adic-gaussian-factor-branches.md)
+- [Discriminant of a radical power basis](discr-power-basis-radical.md)
+- [First primitive values of a reduced form](primitive-values-le.md)
+- [Points on a smooth plane conic](card-smooth-projective-conic.md)
+- [Quadratic character sum of a quadratic polynomial](sum-quadratic-char-quadratic.md)
+- [Two-term Egyptian expansions via divisors](bij-on-two-unit-denominators.md)
+- [Bonse's cubic inequality](bonse-cube-lt-prod.md)
+- [Fermat’s Mordell equation with constant minus two](mordell-sub-two-iff.md)
+- [Rational cubes summing to two](rat-cube-add-cube-eq-two-iff.md)
+- [Reduced forms at three negative discriminants](reduced-forms-neg-forty-neg-thirty-one-n.md)
+- [Ramanujan's first five dyadic prime thresholds](prime-counting-dyadic-first-five.md)
+- [Babbage's primality criterion](prime-iff-choose-add-mod-eq-one.md)
+- [Lucas recursion for polynomial coefficients](coeff-pow-mod-eq-lucas.md)
+- [Jacobi Four Squares](jacobi-four-squares/README.md)
+- [Small Quadratic Class Number One](small-quadratic-class-number-one/README.md)
+- [Split Quadratic Fibers](split-quadratic-fibers/README.md)

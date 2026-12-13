@@ -26,4 +26,4 @@ Curriculum guides listed on the field pages give prerequisites, a reading sequen
 - [Triangulated categories](triangulated-categories/README.md)
 - [Homological algebra](homological-algebra/README.md)
 - [Condensed mathematics](condensed-mathematics/README.md)
-- [Not yet classified](not-yet-classified/README.md)
+- [Unsorted yet](not-yet-classified/README.md)
