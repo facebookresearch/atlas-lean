@@ -26,9 +26,10 @@ terminal-reset experiment and its kernel/reset-law ambiguity are derived here.
 namespace MathlibExt.Probability.OneResetLagPairFibers
 open Finset
 
-/-- **One terminal reset after one or two ordinary steps.** Keep the endpoint with
-probability $t$, otherwise replace it by an independent draw of law $v$. The second
-entry uses one terminal reset, not a reset after each of its two steps.
+/-- **One terminal reset after one or two ordinary steps.**
+On a finite state set, keep the endpoint with probability $t$, otherwise replace it by an
+independent draw of law $v$. The second entry uses one terminal reset, not a reset after each of
+its two steps.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, transition matrices, p. 36. Vadhan describes transitions using a random-walk matrix. The
@@ -45,12 +46,12 @@ private theorem compose {I : Type*} [Fintype I] (P : I → I → ℝ) (t : ℝ) 
   simp only [split,sum_add_distrib,←mul_sum,←sum_mul,row,one_mul]; dsimp only [tables]; ring
 
 /-- **Row contrast identifies the live rate; the first table determines the remaining fiber.**
-Two row-stochastic candidates have interior live rates. Suppose the reference
-second table has different values in one column in two rows. Equal reports at both
-lags are equivalent to equal rates, the displayed compensating change in each
-kernel entry, and equal reset laws *after* transport through the observed first
-table. A three-state example has positive ordinary transitions and visible second
-lag contrast, yet admits two different reset laws and kernels.
+On a finite state set, two row-stochastic candidates have interior live rates. Suppose the
+reference second table has different values in one column in two rows. Equal reports at both
+lags are equivalent to equal rates, the displayed compensating change in each kernel entry, and
+equal reset laws *after* transport through the observed first table. A three-state example has
+positive ordinary transitions and visible second lag contrast, yet admits two different reset
+laws and kernels.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, transition matrices, p. 36. Vadhan evolves a walk by its transition matrix. The exact
