@@ -27,4 +27,6 @@ example {α β α' β' : ℕ → ℂ}
         partialEuler α β α' β' U s) 1 :=
   (analyticAt_residueNumerator hC2 U hd hM hΨ₁ hΨ₁1).2.2.1
 
+#check @MetaMathlibExt.OesterleFundamentalIdentity.analyticAt_residueNumerator_of_fundamental
+
 end OesterleResidueNumeratorDerivTest
