@@ -27,9 +27,13 @@ open scoped ENNReal NNReal Topology MeasureTheory
 
 namespace PointwiseHolderImages
 
-variable {X Y : Type*} [MetricSpace X] [MetricSpace Y] [SeparableSpace X]
+variable {X Y : Type*} [MetricSpace X] [MetricSpace Y]
   [MeasurableSpace X] [BorelSpace X] [MeasurableSpace Y] [BorelSpace Y]
   {s : Set X} {f : X → Y} {C r : ℝ≥0} {d : ℝ}
+
+section Separable
+
+variable [SeparableSpace X]
 
 private theorem uniform_radius (hr : 0 < r) (hd : 0 ≤ d) {δ : ℝ} (hδ : 0 < δ)
     (hf : ∀ x ∈ s, ∀ y ∈ s, dist x y ≤ δ → dist (f x) (f y) ≤ C * dist x y ^ (r : ℝ)) :
@@ -81,8 +85,10 @@ theorem measure_bound (hr : 0 < r) (hd : 0 ≤ d)
     (fun x hx y hy h => hx.2 y hy.1 h)).trans ?_
   gcongr; exact subset_iUnion S n
 
+end Separable
+
 /-- **Point-dependent Hölder constants preserve Hausdorff nullity at the scaled exponent.**
-Let $s$ be any subset of a separable metric space, $f$ a map into a metric space, $r>0$ and
+Let $s$ be any subset of a metric space, $f$ a map into a metric space, $r>0$ and
 $d\ge0$. At each $x\in s$ suppose there is a finite constant $C_x\ge0$ such that, for $y$
 sufficiently near $x$ within $s$, $d_Y(f(x),f(y))\le C_x d_X(x,y)^r$. If $s$ has zero
 $rd$-dimensional Hausdorff outer measure, then $f(s)$ has zero $d$-dimensional Hausdorff
@@ -102,9 +108,22 @@ theorem image_null (hr : 0 < r) (hd : 0 ≤ d)
     exact hy.trans (mul_le_mul_of_nonneg_right (Nat.le_ceil _) (Real.rpow_nonneg dist_nonneg _))
   rw [← hu, image_iUnion]; apply measure_iUnion_null; intro n
   have hsub : S n ⊆ s := fun _ h => h.1
-  have h := measure_bound (C := (n : ℝ≥0)) hr hd (s := S n) (f := f) (fun x hx => by
-    simpa only [NNReal.coe_natCast] using hx.2.filter_mono (nhdsWithin_mono x hsub))
-  rw [measure_mono_null hsub hs, mul_zero] at h; exact le_zero_iff.mp h
+  have hnull := measure_mono_null hsub hs
+  let : SeparableSpace (S n) :=
+    (isSeparable_of_hausdorffMeasure_ne_top (hnull.trans_ne ENNReal.zero_ne_top)).separableSpace
+  have e : ((↑) : S n → X) '' univ = S n := by simp
+  have hmass := (isometry_subtype_coe (s := S n)).hausdorffMeasure_image
+    (Or.inl (mul_nonneg r.coe_nonneg hd)) (univ : Set (S n))
+  rw [e, hnull] at hmass
+  have h := measure_bound (C := (n : ℝ≥0)) (s := (univ : Set (S n)))
+    (f := f ∘ ((↑) : S n → X)) hr hd (fun x _ => by
+      rw [nhdsWithin_univ]
+      have hxy := x.property.2.filter_mono (nhdsWithin_mono x.val hsub)
+      rw [← map_nhds_subtype_val x] at hxy
+      simpa only [Filter.eventually_map, NNReal.coe_natCast, Function.comp_apply, Subtype.dist_eq]
+        using hxy)
+  rw [image_comp, e, ← hmass, mul_zero] at h
+  exact le_zero_iff.mp h
 
 /-- **Pointwise Lipschitz maps of Euclidean null sets have null image.**
 Let $s\subseteq\mathbb R^n$ have Lebesgue outer measure zero. Suppose $f:\mathbb R^n\to\mathbb R^n$
