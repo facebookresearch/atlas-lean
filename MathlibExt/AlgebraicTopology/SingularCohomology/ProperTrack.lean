@@ -25,11 +25,8 @@ variable {X Y : TopCat.{u}} {f g : X ⟶ Y}
 private lemma slice_preimage (H : TopCat.Homotopy f g)
     (hH : ∀ K : Compacts Y, IsCompact (H ⁻¹' (K : Set Y))) (t : unitInterval) (K : Compacts Y) :
     IsCompact ((fun x => H (t, x)) ⁻¹' (K : Set Y)) := by
-  have emb : IsClosedEmbedding (Prod.mk t : X → unitInterval × X) := by
-    refine ⟨isEmbedding_prodMkRight _, ?_⟩
-    have e : range (Prod.mk t : X → unitInterval × X) = Prod.fst ⁻¹' {t} := by
-      ext p; exact ⟨fun ⟨x, h⟩ => (congrArg Prod.fst h).symm, fun h => ⟨p.2, Prod.ext h.symm rfl⟩⟩
-    rw [e]; exact isClosed_singleton.preimage continuous_fst
+  have emb : IsClosedEmbedding (Prod.mk t : X → unitInterval × X) :=
+    ⟨isEmbedding_prodMkRight _, (isClosedMap_prodMk_left t).isClosed_range⟩
   exact emb.isCompact_preimage (hH K)
 
 lemma start_preimage (H : TopCat.Homotopy f g)

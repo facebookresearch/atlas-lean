@@ -31,11 +31,13 @@ variable {X Y Z : TopCat.{u}} (G : AddCommGrpCat.{u}) (n : ℕ)
 /-- **Pullback at one compact support.**
 Let $f:X\to Y$ be continuous, let $K\subseteq Y$ be compact, and let a compact $L\subseteq X$
 contain $f^{-1}K$. Pullback on pairs gives a map from $H^n(Y,Y\setminus K;G)$ to
-$H^n(X,X\setminus L;G)$. It is not necessary for the preimage to equal $L$.
+$H^n(X,X\setminus L;G)$. The preimage $f^{-1}K$ need not be compact: even then, the map of
+pairs gives a pullback at $L$, with no stage indexed by $f^{-1}K$.
 
 Source: Follows A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.3, pp. 244–245, and §3.H, p. 334. The use of a larger bound is
-the transition in the compact-subset direct system. -/
+author's online edition, §3.3, pp. 244–245, and §3.H, p. 334. The single-bound statement is
+derived directly from the map of pairs. When $f^{-1}K$ is compact, enlarging it to $L$ is a
+transition in the compact-subset direct system. -/
 @[expose] def pullAt (f : X ⟶ Y) (K : Compacts Y) (L : Compacts X) (h : f ⁻¹' (K : Set Y) ⊆ L) :=
   (relativeSingularCohomologyFunctor G n).map (pairMap f K L h).op
 
