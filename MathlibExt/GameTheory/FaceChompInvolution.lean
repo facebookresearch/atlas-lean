@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.SpragueGrundyValues
+public import MathlibExt.Combinatorics.MaximumNimJosephus
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Max
@@ -45,6 +46,8 @@ private lemma smaller {s : Finset α} {a : α} (ha : a ∈ s) : chomp s a ⊂ s 
 
 /-- **Minimum excluded natural number.**
 For a finite set $U$ of natural numbers, return the least natural number not in $U$.
+This is the kernel-computable counterpart of `MetaMathlibExt.maximumNimMex`; `mex_eq_maximumNimMex`
+shows that the two agree.
 
 Source: Khandhawit and Ye, [*Chomp on Graphs and Subsets*](https://arxiv.org/abs/1101.2718v1), January 14, 2011, §2 (mex in the definition of nim-value); the bounded minimum implementation is used here. -/
 def mex (u : Finset ℕ) : ℕ := ((range (u.card + 1)) \ u).min' (by
@@ -60,6 +63,11 @@ private lemma mex_rules (u : Finset ℕ) : mex u ∉ u ∧ ∀ j < mex u, j ∈ 
   have h := mem_range.mp (mem_sdiff.mp hm).1
   have hmem : j ∈ t := mem_sdiff.mpr ⟨mem_range.mpr (hj.trans h), hn⟩
   exact hj.not_ge (min'_le _ _ hmem)
+
+/-- **The bounded mex is the minimum excludant.** For every finite set $U$ of natural numbers,
+`mex U` equals `MetaMathlibExt.maximumNimMex U`, the least natural number not in $U$. -/
+theorem mex_eq_maximumNimMex (u : Finset ℕ) : mex u = MetaMathlibExt.maximumNimMex u :=
+  ((MetaMathlibExt.maximumNimMex_eq_iff u (mex u)).mpr (mex_rules u)).symm
 
 /-- **Chomp nimber with a turn limit.**
 For a finite board in a poset with decidable comparison and a natural turn limit $n$, use
