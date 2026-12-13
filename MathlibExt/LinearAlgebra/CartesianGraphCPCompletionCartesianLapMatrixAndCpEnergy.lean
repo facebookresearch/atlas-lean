@@ -317,8 +317,7 @@ open Classical in
 /-- For finite simple graphs on all three axes, the Cartesian product Laplacian is a Kronecker
 sum, and the Dirichlet energy of a CP fit is a sum over *pairs of components* of three Hadamard
 products of factor Grams; cross-component terms are retained. These identities of the
-regularizer do not require nonnegativity of the factors. The source's two path axes are an
-instance. -/
+regularizer do not require nonnegativity of the factors. -/
 public theorem cartesian_lapMatrix_and_cp_energy {p y x r : ℕ} (Gp : SimpleGraph (Fin p))
     (Gy : SimpleGraph (Fin y)) (Gx : SimpleGraph (Fin x))
     (A : Factor p r) (B : Factor y r) (C : Factor x r) :

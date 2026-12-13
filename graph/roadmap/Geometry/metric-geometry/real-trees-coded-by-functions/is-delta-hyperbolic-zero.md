@@ -7,6 +7,6 @@ quotient $(T_g, d_g)$ is a real tree; $0$-hyperbolicity is the metric half of th
 
 ## Informally uses
 
-- [Four-point inequality for the minimum](tree-min-four-point.md): after expanding the Gromov
+- [Four-point inequality for the minimum](minima-on-intervals/tree-min-four-point.md): after expanding the Gromov
   products, the values of $g$ cancel and the hyperbolicity inequality with constant $0$ is the
   four-point inequality for $m_g$.
