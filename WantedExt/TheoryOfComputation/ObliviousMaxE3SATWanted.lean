@@ -70,7 +70,8 @@ count and through the existing MAX-3SAT objective on its canonical encoding.
 The unary count matches that objective's variable-count convention and makes
 polynomial time polynomial in `n`, rather than in the binary length of `n`.
 
-At four variables the all-false pattern does not have probability `1/16`.
+At four variables the all-false pattern occurs in exactly one of the eight listed
+assignments, a `1/8` fraction.
 
 Source: N. Alon and J. H. Spencer, The Probabilistic Method, fourth edition,
 Wiley, 2016. -/
@@ -99,9 +100,8 @@ public theorem_wanted oblivious_max_e3sat_approximation :
               (MetaMathlibExt.BitstringEncoding.bitEncode
                 (List.replicate n true, φ)) a)) ∧
     (affineAssignmentList 4).length = 8 ∧
-    16 * (affineAssignmentList 4).countP (fun a =>
-      (List.finRange 4).all (fun j => a.getD j.val false == false)) ≠
-        (affineAssignmentList 4).length ∧
+    (affineAssignmentList 4).countP (fun a =>
+      (List.finRange 4).all (fun j => a.getD j.val false == false)) = 1 ∧
     fourLiteralCounterexample.length = 8 ∧
     (∀ C ∈ fourLiteralCounterexample,
       C.length = 4 ∧ C.Nodup ∧ ∀ l ∈ C, l.1 < 4) ∧
