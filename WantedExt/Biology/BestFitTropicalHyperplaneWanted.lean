@@ -56,7 +56,7 @@ max-plus arithmetic, and `d_tr(u,v) = max_i (u_i - v_i) - min_i (u_i - v_i)`;
 distance to a hyperplane is the infimum of this metric over its points. A hyperplane with
 parameter `v` consists of the `x` for which `max_i (x_i - v_i)` is attained at least twice.
 For any maximizing permutation `σ`, tropical volume is `tdet A` minus the maximum weight
-of a permutation different from `σ`; a tied competitor therefore gives volume zero.
+of a permutation different from `σ`.
 The minimum, over all tropical hyperplanes, of the sum of distances from the rows of `A`
 is `tvol A`. It is attained for some row `r` by the hyperplane whose parameter at
 coordinate `k` is the negative tropical determinant of the matrix obtained by deleting
