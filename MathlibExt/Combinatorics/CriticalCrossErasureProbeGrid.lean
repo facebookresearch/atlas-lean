@@ -25,9 +25,9 @@ coordinate erasure model and the extremal layout classification are derived here
 namespace MathlibExt.Combinatorics.CriticalCrossErasureProbeGrid
 open Finset
 
-/-- **Number of probes lost when one row and one column fail.** An occupied cell
-has entry one and an empty cell entry zero. The intersection is subtracted once
-because a probe there is erased by both failures.
+/-- **Number of probes lost when one row and one column fail.**
+On a finite grid, an occupied cell has entry one and an empty cell entry zero. The intersection
+is subtracted once because a probe there is erased by both failures.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan measures coordinate disagreement. The coupled row and column

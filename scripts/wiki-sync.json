@@ -112947,6 +112947,8 @@
 "MathlibExt.Combinatorics.CoxeterFussCatalanPositivityAIMProbabilityProblem148Wanted.coxeterFussCatalanPositive": "5d8cd9facfd9b08e",
 "MathlibExt.Combinatorics.CoxeterFussCatalanPositivityAIMProbabilityProblem148Wanted.coxeterFussCatalanPositive_holds": "de443595f657157e",
 "MathlibExt.Combinatorics.CoxeterFussCatalanPositivityAIMProbabilityProblem148Wanted.qInt": "f1c75ed6e634930a",
+"MathlibExt.Combinatorics.CriticalCrossErasureProbeGrid.critical": "77f3be6f2feaa450",
+"MathlibExt.Combinatorics.CriticalCrossErasureProbeGrid.loss": "8d54fb30de0011e0",
 "MathlibExt.Combinatorics.CyclePacking.IsCyclePacking": "8c0e65e35387ee1a",
 "MathlibExt.Combinatorics.CyclePacking.IsCyclePacking.apply_ne": "162fe98943df68c8",
 "MathlibExt.Combinatorics.CyclePacking.IsCyclePacking.mono": "cd231b3ec3d93dbf",
