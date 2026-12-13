@@ -275,6 +275,15 @@ public theorem sum_sum_rascalZ (n : ℕ) (hn : 2 ≤ n) :
     push_cast
     ring
 
+/-- The alternating sum of row `n` of the Rascal triangle, with each term written as the
+quadratic `1 + n k - k ^ 2` in `k`, the form taken by `sum_range_neg_one_pow_quadratic`. -/
+private theorem sum_range_neg_one_pow_mul_rascalZ (n : ℕ) :
+    ∑ k ∈ range (n + 1), (-1 : ℤ) ^ k * rascalZ (n : ℤ) (k : ℤ) =
+      ∑ k ∈ range (n + 1), (-1 : ℤ) ^ k * (1 + (n : ℤ) * k + (-1) * k ^ 2) :=
+  sum_congr rfl fun k hk => by
+    rw [rascalZ_natCast (Nat.lt_succ_iff.mp (mem_range.mp hk))]
+    ring
+
 /-- **Alternating row sums of the Rascal triangle, odd rows.**
 For every natural number $m$, the Rascal numbers
 $R_{n,k} = k(n-k) + 1$ ($0 \le k \le n$) satisfy
@@ -285,14 +294,8 @@ Interpretations of Rascal Numbers", Theorem 13. -/
 public theorem sum_rascalZ_alternating_odd (m : ℕ) :
     ∑ k ∈ Finset.range (2 * m + 2),
         (-1 : ℤ) ^ k * rascalZ ((2 * m + 1 : ℕ) : ℤ) (k : ℤ) = 0 := by
-  have hterm (k : ℕ) (hk : k ∈ range (2 * m + 2)) :
-      (-1 : ℤ) ^ k * rascalZ ((2 * m + 1 : ℕ) : ℤ) (k : ℤ) =
-        (-1 : ℤ) ^ k * (1 + (2 * (m : ℤ) + 1) * k + (-1) * k ^ 2) := by
-    rw [rascalZ_natCast (Nat.lt_succ_iff.mp (mem_range.mp hk))]
-    push_cast
-    ring
-  rw [sum_congr rfl hterm, sum_range_succ, sum_range_neg_one_pow_quadratic,
-    (show Odd (2 * m + 1) from ⟨m, rfl⟩).neg_one_pow]
+  rw [sum_range_neg_one_pow_mul_rascalZ (2 * m + 1), sum_range_succ,
+    sum_range_neg_one_pow_quadratic, (show Odd (2 * m + 1) from ⟨m, rfl⟩).neg_one_pow]
   push_cast
   ring
 
@@ -305,13 +308,8 @@ public theorem sum_rascalZ_alternating_even (m : ℕ) :
     ∑ k ∈ Finset.range (2 * m + 1),
         (-1 : ℤ) ^ k * rascalZ ((2 * m : ℕ) : ℤ) (k : ℤ) =
       1 - (m : ℤ) := by
-  have hterm (k : ℕ) (hk : k ∈ range (2 * m + 1)) :
-      (-1 : ℤ) ^ k * rascalZ ((2 * m : ℕ) : ℤ) (k : ℤ) =
-        (-1 : ℤ) ^ k * (1 + 2 * (m : ℤ) * k + (-1) * k ^ 2) := by
-    rw [rascalZ_natCast (Nat.lt_succ_iff.mp (mem_range.mp hk))]
-    push_cast
-    ring
-  rw [sum_congr rfl hterm, sum_range_neg_one_pow_quadratic]
+  rw [sum_range_neg_one_pow_mul_rascalZ (2 * m), sum_range_neg_one_pow_quadratic]
+  push_cast
   ring
 
 -- Keep the source's hypotheses `1 ≤ m ≤ n`; the expansion holds for all `m` and `n`.

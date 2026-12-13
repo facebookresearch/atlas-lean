@@ -8,7 +8,7 @@ Bob builds the structure for his input. Alice simulates the query algorithm: for
 
 ## Depends on
 
-- [Asymmetric $[a, b]$-protocols](asymmetric-protocol.md)
+- [Deterministic $[a, b]$-protocol](asymmetric-protocol.md)
 - [Static cell-probe structure with space $S$ and query time $t$](../../../ComputerScience/data-structures/cell-sampling-and-range-counting-lower-bounds/static-cell-probe-structure.md)
 
 ## Sources
