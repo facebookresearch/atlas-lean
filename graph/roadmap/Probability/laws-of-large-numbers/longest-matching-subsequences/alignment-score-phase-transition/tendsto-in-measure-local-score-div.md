@@ -7,4 +7,4 @@ probability.
 
 ## Sources
 
-- Arratia and Waterman (1994), Lemma 3 and equation (14) (p.209).
+- Arratia and Waterman (1994), Lemma 3 and equation (14) (p.209) (not read; unverified). Proof derived here.

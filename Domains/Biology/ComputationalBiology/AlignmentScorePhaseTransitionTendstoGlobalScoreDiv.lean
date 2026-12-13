@@ -300,7 +300,18 @@ private lemma sampleLetters_measurable (P : Measure Ω) (Z : ℕ ⊕ ℕ → Ω 
     have h := hZ.measurable (Sum.inr (i + k))
     simpa [sampleLetters, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using h
 
-private lemma sampleLetters_law (P : Measure Ω) [IsProbabilityMeasure P]
+-- An injective choice of finitely many window positions always has this product law.
+private abbrev letters (Z : ℕ ⊕ ℕ → Ω → α) {ι : Type*} (f : ι → ℕ ⊕ ℕ) (ω : Ω) (k : ι) :=
+  Z (Sum.map Nat.succ Nat.succ (f k)) ω
+
+private lemma selected_law {ι : Type*} [Fintype ι] (P : Measure Ω) (Z : ℕ ⊕ ℕ → Ω → α)
+    (hZ : IIDLetters P Z) (p : ι → ℕ ⊕ ℕ) (inj : Function.Injective p) :
+    P.map (letters Z p) = Measure.pi (fun _ => P.map (Z (.inl 1))) := by
+  refine ((hZ.indep.precomp inj).map_fun_eq_pi_map
+    (fun x => (hZ.measurable (p x)).aemeasurable)).trans ?_
+  congr 1; funext x; exact (hZ.identDistrib (p x)).map_eq
+
+private lemma sampleLetters_law (P : Measure Ω)
     (Z : ℕ ⊕ ℕ → Ω → α) (hZ : IIDLetters P Z) (i n : ℕ) :
     P.map (sampleLetters Z i n) = Measure.pi (fun _ : Fin n ⊕ Fin n => P.map (Z (Sum.inl 1))) := by
   let f : Fin n ⊕ Fin n → ℕ ⊕ ℕ :=
@@ -308,18 +319,10 @@ private lemma sampleLetters_law (P : Measure Ω) [IsProbabilityMeasure P]
   have hf : Function.Injective f := by
     apply Sum.map_injective.mpr
     constructor <;> intro x y h <;> apply Fin.ext <;> dsimp at h ⊢ <;> omega
-  have hind := hZ.indep.precomp hf
-  have hmeas (j : Fin n ⊕ Fin n) :
-      AEMeasurable (Z (Sum.map Nat.succ Nat.succ (f j))) P := (hZ.measurable (f j)).aemeasurable
-  have hlaw := hind.map_fun_eq_pi_map hmeas
-  have heq : (fun ω j => Z (Sum.map Nat.succ Nat.succ (f j)) ω) = sampleLetters Z i n := by
+  have heq : letters Z f = sampleLetters Z i n := by
     funext ω j
-    cases j <;> simp [f, sampleLetters, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
-  rw [heq] at hlaw
-  refine hlaw.trans ?_
-  congr 1
-  funext j
-  exact (hZ.identDistrib (f j)).map_eq
+    cases j <;> simp [f, letters, sampleLetters, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+  rw [← heq]; exact selected_law P Z hZ f hf
 
 private lemma blockScore_measurable [Countable α] [MeasurableSingletonClass α]
     (P : Measure Ω) (Z : ℕ ⊕ ℕ → Ω → α) (hZ : IIDLetters P Z) (μ δ : ℝ)
@@ -345,7 +348,7 @@ private lemma blockScore_integrable [Countable α] [MeasurableSingletonClass α]
   constructor <;> nlinarith
 
 private lemma blockScore_integral_eq [Countable α] [MeasurableSingletonClass α]
-    (P : Measure Ω) [IsProbabilityMeasure P] (Z : ℕ ⊕ ℕ → Ω → α)
+    (P : Measure Ω) (Z : ℕ ⊕ ℕ → Ω → α)
     (hZ : IIDLetters P Z) (μ δ : ℝ) (i n : ℕ) :
     (∫ ω, blockScore μ δ Z i n ω ∂P) = ∫ ω, globalScore μ δ Z n ω ∂P := by
   have h : IdentDistrib (sampleLetters Z i n) (sampleLetters Z 0 n) P P :=
@@ -644,5 +647,181 @@ public theorem tendsto_globalScore_div [Countable α] [MeasurableSingletonClass 
   filter_upwards [globalScore_centered_tendsto P Z hZ μ δ hμ hδ] with ω hω
   have h := hω.add (expectedScore_tendsto P Z hZ μ δ hμ hδ)
   simpa only [sub_div, sub_add_cancel, zero_add] using h
+
+
+namespace RectangularAlignment
+
+private noncomputable abbrev rect (μ δ : ℝ) (Z : ℕ ⊕ ℕ → Ω → α)
+    (i j u v : ℕ) (ω : Ω) := optScore μ δ (window (fun k => Z (.inl k) ω) i u)
+      (window (fun k => Z (.inr k) ω) j v)
+
+-- Transposing every matched pair preserves feasibility, equality of letters, and gap cost.
+private lemma transpose_le {β : Type*} (μ δ : ℝ) (I J : List β) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) :
+    optScore μ δ I J ≤ optScore μ δ J I := by
+  classical
+  refine csSup_le ⟨_, Set.mem_image_of_mem _ (show IsAlignment I.length J.length ∅ by
+    simp [IsAlignment])⟩ ?_
+  rintro _ ⟨A, hA, rfl⟩
+  let S := A.image Prod.swap
+  have hs : IsAlignment J.length I.length S := by
+    constructor
+    · intro x hx; obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hx
+      exact (hA.1 p hp).symm
+    · intro x hx y hy ne
+      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hx
+      obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hy
+      exact ((hA.2 p hp q hq (fun e => ne (e ▸ rfl)))).imp And.symm And.symm
+  have eq : alignScore μ δ J I S = alignScore μ δ I J A := by
+    rw [alignScore_sum, alignScore_sum]; dsimp only [S]
+    rw [Finset.sum_image (fun _ _ _ _ h => Prod.swap_injective h),
+      Finset.card_image_of_injective _ Prod.swap_injective, Nat.add_comm J.length I.length]
+    simp only [Prod.fst_swap, Prod.snd_swap, eq_comm]
+  rw [← eq]; exact le_csSup (score_bddAbove μ δ J I hμ hδ) (Set.mem_image_of_mem _ hs)
+
+private def slots (i j u v : ℕ) : Fin u ⊕ Fin v → ℕ ⊕ ℕ :=
+  Sum.map (fun k => i + k.val) (fun k => j + k.val)
+
+private lemma slots_inj (i j u v : ℕ) : Function.Injective (slots i j u v) :=
+  Sum.map_injective.mpr ⟨fun _ _ h => Fin.ext (Nat.add_left_cancel h),
+    fun _ _ h => Fin.ext (Nat.add_left_cancel h)⟩
+
+private noncomputable def readScore (μ δ : ℝ) (u v : ℕ) (x : Fin u ⊕ Fin v → α) :=
+  optScore μ δ (List.ofFn fun k => x (.inl k)) (List.ofFn fun k => x (.inr k))
+
+omit [MeasurableSpace Ω] [MeasurableSpace α] in
+private lemma read_slots (μ δ : ℝ) (Z : ℕ ⊕ ℕ → Ω → α) (i j u v : ℕ) (ω : Ω) :
+    readScore μ δ u v (letters Z (slots i j u v) ω) = rect μ δ Z i j u v ω := by
+  unfold readScore rect; congr 1 <;> apply List.ext_getElem (by simp [window]) <;>
+    intro k hk hk' <;> simp [slots, letters, window, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+
+omit [MeasurableSpace Ω] [MeasurableSpace α] in
+private lemma read_swap (μ δ : ℝ) (Z : ℕ ⊕ ℕ → Ω → α) (i j u v : ℕ) (ω : Ω)
+    (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) :
+    readScore μ δ u v (letters Z (Sum.swap ∘ slots i j u v) ω) ≤ rect μ δ Z j i v u ω := by
+  apply le_trans _ (transpose_le μ δ _ _ hμ hδ)
+  apply le_of_eq; unfold readScore; congr 1 <;> apply List.ext_getElem (by simp [window]) <;>
+    intro k hk hk' <;> simp [slots, letters, window, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+
+private lemma same_sample {ι : Type*} [Finite ι] (P : Measure Ω)
+    (Z : ℕ ⊕ ℕ → Ω → α) (hZ : IIDLetters P Z) {f k : ι → ℕ ⊕ ℕ}
+    (hf : Function.Injective f) (hk : Function.Injective k) :
+    IdentDistrib (letters Z f) (letters Z k) P P := by
+  let _ := Fintype.ofFinite ι
+  have meas (p : ι → ℕ ⊕ ℕ) : Measurable (letters Z p) :=
+    measurable_pi_iff.mpr fun x => hZ.measurable (p x)
+  exact ⟨(meas f).aemeasurable, (meas k).aemeasurable,
+    (selected_law P Z hZ f hf).trans (selected_law P Z hZ k hk).symm⟩
+
+private lemma indep_samples {ι : Type*} (P : Measure Ω) (Z : ℕ ⊕ ℕ → Ω → α)
+    (hZ : IIDLetters P Z) {f k : ι → ℕ ⊕ ℕ} (dis : ∀ a b, f a ≠ k b) :
+    IndepFun (letters Z f) (letters Z k) P := by
+  let S := Set.range f
+  let T := Set.range k
+  have hdis : Disjoint S T :=
+    Set.disjoint_left.mpr fun _ ⟨a, ea⟩ ⟨b, eb⟩ => dis a b (ea.trans eb.symm)
+  have h := hZ.indep.indepFun_set S T hdis hZ.measurable
+  let reindex (p : ι → ℕ ⊕ ℕ) (x : Set.range p → α) (a : ι) := x ⟨p a, a, rfl⟩
+  have hm (p : ι → ℕ ⊕ ℕ) : Measurable (reindex p) :=
+    measurable_pi_iff.mpr fun a => measurable_pi_apply _
+  exact h.comp (hm f) (hm k)
+
+-- Place two independent copies end to end. The second has its two words swapped,
+-- so the concatenated words *both* have length u+v, even for unequal windows.
+private lemma square_tail [Countable α] [MeasurableSingletonClass α]
+    (P : Measure Ω) [IsProbabilityMeasure P] (Z : ℕ ⊕ ℕ → Ω → α) (hZ : IIDLetters P Z)
+    (μ δ : ℝ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) (i j u v : ℕ) (s : ℝ) :
+    P.real {ω | s ≤ rect μ δ Z i j u v ω} ^ 2 ≤
+      P.real {ω | 2 * s ≤ globalScore μ δ Z (u + v) ω} := by
+  -- These second windows start exactly where the first ones end.
+  let a := slots 0 0 u v
+  let b := Sum.swap ∘ slots v u u v
+  let event := (readScore (α := α) μ δ u v) ⁻¹' Set.Ici s
+  have he : MeasurableSet event := (measurable_of_countable _) measurableSet_Ici
+  have ha := slots_inj 0 0 u v
+  have hb : Function.Injective b := (Equiv.sumComm ℕ ℕ).injective.comp (slots_inj v u u v)
+  have dis : ∀ x y, a x ≠ b y := by
+    intro x y; cases x <;> cases y <;> simp [a, b, slots, Function.comp_def] <;> omega
+  have eq := (indep_samples P Z hZ dis).measure_inter_preimage_eq_mul event event he he
+  have e₁ := (same_sample P Z hZ (slots_inj i j u v) ha).measure_mem_eq he
+  have e₂ := (same_sample P Z hZ (slots_inj i j u v) hb).measure_mem_eq he
+  let U := {ω | s ≤ rect μ δ Z i j u v ω}
+  have eu : (letters Z (slots i j u v) ⁻¹' event) = U := by
+    ext ω; change (s ≤ readScore μ δ u v _) ↔ _; rw [read_slots]; rfl
+  have inc : (letters Z a ⁻¹' event) ∩ (letters Z b ⁻¹' event) ⊆
+      {ω | 2 * s ≤ globalScore μ δ Z (u + v) ω} := by
+    intro ω ⟨h₁, h₂⟩
+    change s ≤ readScore μ δ u v (letters Z a ω) at h₁
+    rw [read_slots] at h₁
+    have h₂' := le_trans h₂ (read_swap μ δ Z v u u v ω hμ hδ)
+    have sum : rect μ δ Z 0 0 u v ω + rect μ δ Z u v v u ω ≤ globalScore μ δ Z (u + v) ω := by
+      unfold globalScore rect
+      rw [window_append _ 0 u v, show window (fun k => Z (.inr k) ω) 0 (u + v) =
+        window (fun k => Z (.inr k) ω) 0 v ++ window (fun k => Z (.inr k) ω) v u by
+          rw [Nat.add_comm, window_append, Nat.zero_add], Nat.zero_add]
+      exact optScore_append μ δ _ _ _ _ hμ hδ
+    change 2 * s ≤ _; linarith
+  rw [eu] at e₁ e₂; rw [← e₁, ← e₂] at eq
+  change (P U).toReal ^ 2 ≤ _
+  rw [sq, ← ENNReal.toReal_mul, ← eq]
+  exact measureReal_mono inc
+
+end RectangularAlignment
+
+/-- **Upper tail for the score of two windows.** Take two positive-length windows of at most $n$
+letters each, at arbitrary starting positions in two i.i.d. words from a countable alphabet with
+measurable singletons. For finite nonnegative mismatch and deletion penalties $μ,δ$, give each
+matched equal pair score $1$, each matched unequal pair score $-μ$, and each unmatched letter
+score $-δ$, matching in order. Let $a$ be the supremum of the expected optimal score for two
+full words of equal positive length, divided by that length. If $a \ge 0$, then for $ε>0$ the
+probability that the optimal window score is at least $(a+ε)n$ is at most $\exp(-ε^2n/(1+μ)^2)$.
+
+Source: derived here. -/
+public theorem prob_windowScore_ge_growth_add_le [Countable α] [MeasurableSingletonClass α]
+    (P : Measure Ω) [IsProbabilityMeasure P] (Z : ℕ ⊕ ℕ → Ω → α) (hZ : IIDLetters P Z)
+    (μ δ : ℝ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) (ha : 0 ≤ growthConst P μ δ Z)
+    (i j u v n : ℕ) (hu : 0 < u) (hv : 0 < v) (hun : u ≤ n) (hvn : v ≤ n)
+    (ε : ℝ) (hε : 0 < ε) :
+    P.real {ω | (growthConst P μ δ Z + ε) * n ≤ optScore μ δ
+      (window (fun k => Z (.inl k) ω) i u) (window (fun k => Z (.inr k) ω) j v)} ≤
+        Real.exp (-(ε ^ 2 / (1 + μ) ^ 2) * n) := by
+  let m := u + v
+  let a := growthConst P μ δ Z
+  let s := (a + ε) * n
+  let E := ∫ ω, globalScore μ δ Z m ω ∂P
+  have hm : 0 < m := by dsimp [m]; omega
+  have hn : 0 < n := hu.trans_le hun
+  have mn : (m : ℝ) ≤ 2 * n := by exact_mod_cast (show m ≤ 2 * n by dsimp [m]; omega)
+  have mean : E ≤ a * m := by
+    have B : BddAbove (Set.range fun k : ℕ => (∫ ω, globalScore μ δ Z (k + 1) ω ∂P) / (k + 1)) := by
+      refine ⟨1, ?_⟩; rintro _ ⟨k, rfl⟩
+      apply (div_le_iff₀ (by positivity : (0 : ℝ) < k + 1)).mpr
+      simpa using expectedScore_le P Z hZ μ δ hμ hδ (k + 1)
+    have h := le_ciSup B (m - 1)
+    change (∫ ω, globalScore μ δ Z (m - 1 + 1) ω ∂P) / ((m - 1 : ℕ) + 1 : ℝ) ≤ a at h
+    have em : m - 1 + 1 = m := by omega
+    rw [← Nat.cast_one (R := ℝ), ← Nat.cast_add, em] at h
+    exact (div_le_iff₀ (Nat.cast_pos.mpr hm)).mp h
+  let T := {ω | (2 * ε * n) ≤ globalScore μ δ Z m ω - E}
+  have inc : {ω | 2 * s ≤ globalScore μ δ Z m ω} ⊆ T := by
+    intro ω h
+    change 2 * ((a + ε) * n) ≤ globalScore μ δ Z m ω at h
+    change 2 * ε * n ≤ globalScore μ δ Z m ω - E
+    linarith only [h, mean, mul_le_mul_of_nonneg_left mn (show 0 ≤ a from ha)]
+  have hsq := (RectangularAlignment.square_tail P Z hZ μ δ hμ hδ i j u v s).trans
+    (measureReal_mono inc)
+  have subg := (globalScore_subgaussian P Z hZ μ δ hμ hδ m).measure_ge_le
+    (show 0 ≤ 2 * ε * (n : ℝ) by positivity)
+  have hc : 0 < 1 + μ := by linarith
+  have d : 2 * (((m + m : NNReal) * (1 + μ).toNNReal ^ 2 / 4 : NNReal) : ℝ) =
+      (m : ℝ) * (1 + μ) ^ 2 := by push_cast; rw [Real.coe_toNNReal _ hc.le]; ring
+  rw [d] at subg
+  have ex : -(2 * ε * (n : ℝ)) ^ 2 / ((m : ℝ) * (1 + μ) ^ 2) ≤
+      2 * (-(ε ^ 2 / (1 + μ) ^ 2) * n) := by
+    apply (div_le_iff₀ (by positivity)).mpr
+    field_simp
+    nlinarith [mul_le_mul_of_nonneg_left mn (show 0 ≤ 2 * ε ^ 2 * (n : ℝ) by positivity)]
+  have h := hsq.trans (subg.trans (Real.exp_le_exp.mpr ex))
+  rw [two_mul, Real.exp_add, ← sq] at h
+  exact le_of_sq_le_sq h (Real.exp_pos _).le
 
 end WantedExt.Biology.ComputationalBiology.AlignmentScorePhaseTransitionWanted
