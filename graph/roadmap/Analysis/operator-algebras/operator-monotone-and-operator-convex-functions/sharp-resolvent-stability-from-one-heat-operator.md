@@ -22,6 +22,7 @@ For every earlier time $0<s<T$ and every $0<\delta<1$ the corresponding exact wo
 
 ## Proof depends on
 
+- [Stone–Weierstrass theorem for star subalgebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): the real polynomials on $[0,1]$ contain the constants and separate points. They therefore approximate each continuous outer function used above uniformly, so the polynomial identities pass to the operator-norm limit by the bounded spectral calculus.
 - [Positive elements are the squares of positive elements](../powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md): inversion reverses the order of strictly positive bounded operators with bounded inverse. Indeed if $0<D\le E$ are bounded below, then $D^{-1/2} E D^{-1/2}\ge I$; its inverse is at most $I$ by one-operator spectral calculus. Congruence by $D^{-1/2}$ gives $E^{-1}\le D^{-1}$. Here positivity and its preservation under congruence can also be read from quadratic forms. For positive invertible $D$ one has
 
 $$
