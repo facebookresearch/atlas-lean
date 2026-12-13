@@ -8,7 +8,7 @@ A finite constraint-list game has a zero-one bipartite orientation when there is
 
 ## Proof depends on
 
-Nothing named yet.
+None.
 
 ## Sources
 

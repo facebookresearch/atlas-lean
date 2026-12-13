@@ -14,7 +14,7 @@ The shift may depend on the occurrence, but the coordinate bijection is fixed fo
 
 ## Proof depends on
 
-Nothing named yet.
+None.
 
 ## Sources
 

@@ -8,11 +8,11 @@ The canonical framed three-slot CNF language is the set of raw binary words that
 
 ## Depends on
 
-Nothing named yet.
+None.
 
 ## Proof depends on
 
-Nothing named yet.
+None.
 
 ## Sources
 

@@ -8,7 +8,7 @@ Index the entries of a finite constraint list by their occurrence positions. The
 
 ## Proof depends on
 
-Nothing named yet.
+None.
 
 ## Sources
 

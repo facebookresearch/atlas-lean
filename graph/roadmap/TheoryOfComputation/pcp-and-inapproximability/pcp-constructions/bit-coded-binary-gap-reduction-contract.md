@@ -22,7 +22,7 @@ A constraint occurrence is satisfied exactly when its permutation sends the sour
 
 ## Proof depends on
 
-Nothing named yet.
+None.
 
 ## Sources
 

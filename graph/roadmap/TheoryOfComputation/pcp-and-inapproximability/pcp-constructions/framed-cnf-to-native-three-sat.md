@@ -15,7 +15,7 @@ The declarations above lie in the dependency closure of `theorem11`. This librar
 
 ## Proof depends on
 
-Nothing named yet.
+None.
 
 ## Sources
 
