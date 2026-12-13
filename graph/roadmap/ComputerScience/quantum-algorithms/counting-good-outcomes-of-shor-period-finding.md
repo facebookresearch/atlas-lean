@@ -1,14 +1,10 @@
 # Counting good outcomes of Shor period finding
 
-Under the hypotheses of the Shor period-finding page ($N \ge 2$, $x$ a unit modulo $N$ of order $r$, $q = 2^L$ with $N^2 \le q < 2N^2$), fix $c_0 > 0$ and, for
-each $d$ with $0 \le d < r$ and $\gcd(d, r) = 1$, let $c_d$ be an integer nearest to $dq/r$. If every outcome $(c_d, x^k \bmod N)$ with such $d$ and $0 \le k < r$ has
-probability at least $c_0/r^2$, then with probability at least $c_0 \varphi(r)/r$ the measured $c$ is good for some $d$ with $\gcd(d, r) = 1$.
+Let $N \ge 2$, let $x$ be a unit modulo $N$ of order $r$, and let $q = 2^L$ with $N^2 \le q < 2N^2$. Fix $c_0 > 0$ and, for each $d$ with $0 \le d < r$ and $\gcd(d, r) = 1$, an outcome $c_d \in \{0, \dots, q - 1\}$ with $\lvert r c_d - d q \rvert \le r/2$. Call $c \in \{0, \dots, q - 1\}$ *good* if $\lvert r c - d q \rvert \le r/2$ for some $d$ with $0 \le d < r$ and $\gcd(d, r) = 1$. Let $p(c, y) \ge 0$ be weights on the outcomes $(c, y)$ with $c \in \{0, \dots, q - 1\}$ and $y \in \mathbb{Z}/N$, not necessarily probabilities. If $p(c_d, x^k \bmod N) \ge c_0/r^2$ for every such $d$ and every $0 \le k < r$, then
 
-## Proof
-
-$\lvert r c_d - d q \rvert = r \lvert c_d - dq/r \rvert \le r/2$, so $c_d$ is good for $d$. Consecutive values $dq/r$ are $q/r > N \ge 2$ apart, so the $c_d$ are distinct,
-and the outcomes $(c_d, x^k \bmod N)$ for the $\varphi(r)$ values of $d$ and the $r$ values of $k$ are $\varphi(r) r$ distinct outcomes, since $x^k \bmod N$ are distinct for
-$0 \le k < r$. Their probabilities sum to at least $\varphi(r) r \cdot c_0/r^2$.
+$$
+\sum_{c \text{ good}} \ \sum_{y \in \mathbb{Z}/N} p(c, y) \ \ge\ \frac{c_0\, \varphi(r)}{r}.
+$$
 
 ## Related topics
 
