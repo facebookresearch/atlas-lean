@@ -34,3 +34,15 @@ example : Nat.Prime 97 := by
   · refine ⟨5, ?_, ?_⟩
     · norm_num
     · norm_num
+
+-- Known part 6 has two different prime divisors; the cofactor 2 need not be coprime.
+example : Nat.Prime 13 := by
+  apply MetaMathlibExt.pocklington_factored_part (F := 6) (R := 2) rfl (by decide) (by decide)
+  intro p hp
+  obtain ⟨hp, hd, _⟩ := Nat.mem_primeFactors.mp hp
+  rw [show 6 = 2 * 3 by decide] at hd
+  rcases hp.dvd_mul.mp hd with h | h
+  · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h
+    exact ⟨2, by decide, by decide⟩
+  · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h
+    exact ⟨3, by decide, by decide⟩

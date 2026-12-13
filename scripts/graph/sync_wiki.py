@@ -253,8 +253,11 @@ CITATION_KEY = r"`(?:integers|jis|fq)-\d{4}-[0-9A-Za-z.]+(?:-[0-9A-Za-z.]+)+`"
 KEY_SEPARATOR = r"\s*(?:[,;]\s*(?:and\s+)?|and\s+)"
 CITATION_KEYS = rf"{CITATION_KEY}(?:{KEY_SEPARATOR}{CITATION_KEY})*"
 # Parentheses that hold citation keys and nothing else, with the spaces before them and, when they open a line of a
-# paragraph, the line break: "Lemma 7 (`k`)." is "Lemma 7.". A blank line before them stays.
-ONLY_KEYS = re.compile(rf"(?:(?<=\S)[ \t]*\n[ \t]*|[ \t]*)\({CITATION_KEYS}\)")
+# paragraph, the line break: "Lemma 7 (`k`)." is "Lemma 7.". A blank line before them stays. Those that open a
+# paragraph, at the start of the text or after a blank line, go with the spaces after them, so that the paragraph
+# starts with its first word: "(`k`) Lemma 7." is "Lemma 7.".
+ONLY_KEYS = re.compile(rf"(?:\A|(?<=\n\n))(?:[ \t]*\({CITATION_KEYS}\))+[ \t]*"
+                       rf"|(?:(?<=\S)[ \t]*\n[ \t]*|[ \t]*)\({CITATION_KEYS}\)")
 # Keys that parentheses hold beside other text, with their separator: "(`k`; arXiv:1)" is "(arXiv:1)", and
 # "(Theorem 2; `k`)" is "(Theorem 2)".
 KEY_FIRST = re.compile(rf"(?<=\(){CITATION_KEYS}\s*[;,]\s*")
@@ -319,8 +322,8 @@ def links_file(path: Path) -> Path:
 
 
 def reader():
-    """Autoform's annotation reader (autoform_cli.annotations, at the commit .github/autoform-ref pins): a row's page,
-    its ends and their credit are read with its own helpers, so that they cannot drift from it."""
+    """Autoform's annotation reader (autoform_cli.annotations, as autoform/ has it): a row's page, its ends and their
+    credit are read with its own helpers, so that they cannot drift from it."""
     from autoform_cli import annotations
 
     return annotations
@@ -1605,7 +1608,7 @@ def run_lean_facts(dependency_file: Path, registry_file: Path | None = None) -> 
         print(f"error: {len(stray)} roadmap pages have no annotation row in {LINKS.relative_to(wiki.ROOT)}",
               file=sys.stderr)
         return 1
-    index = index_project(wiki.ROOT, exclude_roots=("v1",))
+    index = index_project(wiki.ROOT, exclude_roots=EXCLUDED)
     # With the index, a row an earlier sync wrote with a module and a name stands for a declaration too; no credit
     # overrides a held marker; and every kind a page records is one lean-facts takes.
     problems = (owner_problems(read_annotations(), index) + held_conflicts(read_annotations(), index)
@@ -3288,8 +3291,9 @@ def run_declarations() -> int:
     return 1 if report["unlisted"] else 0
 
 
-# What the Lean index leaves out (see run_declarations): the archived release.
-EXCLUDED = ("v1",)
+# What the Lean index leaves out (see run_declarations): the archived release, and AutoformBot's own tree, whose
+# Lean files are test fixtures and probe templates.
+EXCLUDED = ("v1", "autoform")
 # The graph's files outside its folder, graph/ or blueprint/ (docs/graph/rules.md), and the folders of them: the move
 # ledger's fragments, each of which a pull request adds (docs/graph/cards.md#move-ledger).
 GRAPH_FILES = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/card-moves.jsonl",
@@ -4039,10 +4043,12 @@ def sync_output(base: str, paths: list[str], touched: frozenset[str], plan_of, a
     """How the wiki changes since *base*, the files of *paths* (see graph_file), compare with what a scoped run writes
     on the base's wiki, the Lean being the working tree's: "sync" when they are exactly that, file contents and
     executable bits, and else "other", with each file that differs and how: first each file the sync never writes (see
-    written_by_sync), such as the taxonomy, then why the run stops or fails, if it does, and last each file it may
-    write that differs from what the run leaves there, compared whatever comes before. *touched*, the files the working
+    written_by_sync), such as the taxonomy, then each folder the changes add that a placement names (see
+    added_folder_pages), then why the run stops or fails, if it does, and last each file it may write that differs
+    from what the run leaves there, compared whatever comes before. *touched*, the files the working
     tree changes (see changed_paths), tells a file the changes write from one they leave as it was. The run is made on
-    a copy of the base's wiki, its files taken from git, and gives each row it adds the article id of the working
+    a copy of the base's wiki, its files taken from git, with the folder page of each folder the changes add that a
+    placement names, as an editor makes a folder, and gives each row it adds the article id of the working
     tree's row for that page, when it is one and no other row has it, so that fresh ids compare equal, while a row the
     base has must keep every byte. It stops where the writer would, writing nothing: on a line of a links file that
     holds no JSON object, on an error that blocks its plan, or, when it has something to write and no row stops it
@@ -4063,6 +4069,15 @@ def sync_output(base: str, paths: list[str], touched: frozenset[str], plan_of, a
         modes = extract_tree(base, scratch, lambda path: written_by_sync(path) or path.startswith(f"{name}/links/"))
         for made in (vault / "roadmap", vault / "links", state.parent):
             made.mkdir(parents=True, exist_ok=True)
+        # The working tree's taxonomy may name a folder the changes add, which the base's wiki has not: the copy takes
+        # its folder page from the working tree, as an editor makes a folder, and the folder is a difference. A folder
+        # neither has, or one with no folder page the checkout tracks, still stops the run (missing_named_folders).
+        for page in added_folder_pages(vault / "roadmap"):
+            (vault / "roadmap" / page).parent.mkdir(parents=True, exist_ok=True)
+            (vault / "roadmap" / page).write_bytes((wiki.ROADMAP / page).read_bytes())
+            folder = PurePosixPath(page).parent
+            differences.append(f"{(wiki.ROADMAP / page).relative_to(wiki.ROOT).as_posix()}: the changes add the "
+                               f"folder {folder}, which a placement names: the sync makes no folder")
         done, problems = None, []
         with relocated(vault=vault, state=state):
             stops = malformed_rows()
@@ -4109,6 +4124,29 @@ def sync_output(base: str, paths: list[str], touched: frozenset[str], plan_of, a
             if expected != actual:
                 differences.append(f"{path}: " + compared(expected, actual, mine in written, path in touched))
     return ("other", differences) if differences else ("sync", [])
+
+
+def added_folder_pages(copy: Path) -> list[str]:
+    """The folder pages, by path from the roadmap, of the folders the working tree's taxonomy names (topic_folders) that
+    *copy*, the roadmap of a copy of the base's wiki, has no folder page for and the working tree has: a regular file
+    in its own folder, no link on the way, that the checkout tracks. A folder neither has, or one whose folder page
+    Git cannot be asked about, is none of them."""
+    taxonomy = json.loads(wiki.TAXONOMY.read_text(encoding="utf-8")) if wiki.TAXONOMY.is_file() else {}
+    pages = []
+    for (to, _), folder in sorted(wiki.topic_folders(taxonomy.get("placements") or {},
+                                                     taxonomy.get("subjects")).items()):
+        page = PurePosixPath(to, folder, "README.md")
+        if page.is_absolute() or any(part in ("", ".", "..") for part in page.parts):
+            continue
+        theirs = wiki.ROADMAP / page
+        if os.path.lexists(copy / page) or not theirs.is_file() or os.path.realpath(theirs) != str(theirs):
+            continue
+        try:
+            if git("ls-files", "--", theirs.relative_to(wiki.ROOT).as_posix()).strip():
+                pages.append(page.as_posix())
+        except GitError:
+            continue
+    return pages
 
 
 def compared(expected: tuple | None, actual: tuple | None, written: bool, changed: bool) -> str:
