@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Topology.Sequences
 public import Mathlib.Topology.Constructions
+import Mathlib.Data.Set.FiniteExhaustion
 import Mathlib.Order.Filter.AtTopBot.Finset
 
 /-! # Sequential closure and countable support in a binary product -/
@@ -32,13 +33,11 @@ def countablePart (ι : Type*) : Set (ι → Bool) := {x | (x ⁻¹' {true}).Cou
 
 private lemma exhaust {S : Set ι} (hs : S.Countable) :
     ∃ F : ℕ → Finset ι, Monotone F ∧ ∀ i ∈ S, ∃ n, i ∈ F n := by
-  classical
-  rcases S.eq_empty_or_nonempty with rfl | hne
-  · exact ⟨fun _ => ∅, monotone_const, by simp⟩
-  · obtain ⟨e, rfl⟩ := hs.exists_eq_range hne
-    refine ⟨fun n => (Finset.range n).image e, (Finset.image_mono e).comp Finset.range_mono, ?_⟩
-    rintro _ ⟨n, rfl⟩
-    exact ⟨n + 1, Finset.mem_image.mpr ⟨n, Finset.mem_range_succ_iff.mpr le_rfl, rfl⟩⟩
+  let K := hs.finiteExhaustion
+  refine ⟨fun n => (K.finite n).toFinset, fun m n h i hi => ?_, fun i hi => ?_⟩
+  · exact (K.finite n).mem_toFinset.mpr (K.mono h ((K.finite m).mem_toFinset.mp hi))
+  · obtain ⟨n, hn⟩ := Set.mem_iUnion.mp (K.iUnion_eq.symm ▸ hi : i ∈ ⋃ n, K n)
+    exact ⟨n, (K.finite n).mem_toFinset.mpr hn⟩
 
 private noncomputable def mask (x : ι → Bool) (F : Finset ι) (i : ι) : Bool := by
   classical exact if i ∈ F then x i else false
