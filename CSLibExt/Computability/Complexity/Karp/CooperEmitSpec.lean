@@ -350,15 +350,23 @@ private theorem emit_aux_eLit_n_le (p : Bool) (nm : List Bool) (s : ESt) :
   simp only [eLit, ESt.push] at ⊢
   omega
 
+/-- **A measure along a fold.** If each step `f s a` raises the measure `g` by at most `w a`,
+then folding `f` over `l` raises it by at most the sum of `w` over `l`. -/
+private theorem foldl_measure_le {σ α : Type} (g : σ → ℕ) (f : σ → α → σ) (w : α → ℕ)
+    (hf : ∀ s a, g (f s a) ≤ g s + w a) (l : List α) (s : σ) :
+    g (l.foldl f s) ≤ g s + (l.map w).sum := by
+  rw [List.sum_eq_foldl, List.foldl_map]
+  refine List.foldl_rel (r := fun t budget => g t ≤ g s + budget) (by simp) ?_
+  intro a _ t budget h
+  have h1 := hf t a
+  omega
+
 private theorem emit_aux_foldl_eLit_n_le (ls : List (ℕ × Bool)) (s : ESt) :
     (ls.foldl (fun s l => eLit l.2 (encodeNat l.1) s) s).n ≤ s.n + 2 * ls.length := by
-  induction ls generalizing s with
-  | nil => simp
-  | cons l ls ih =>
-    simp only [List.foldl_cons, List.length_cons]
-    have h1 := emit_aux_eLit_n_le l.2 (encodeNat l.1) s
-    have h2 := ih (eLit l.2 (encodeNat l.1) s)
-    omega
+  have h := foldl_measure_le ESt.n (fun s (l : ℕ × Bool) => eLit l.2 (encodeNat l.1) s)
+    (fun _ => 2) (fun s l => emit_aux_eLit_n_le l.2 (encodeNat l.1) s) ls s
+  rw [List.map_const', List.sum_replicate, smul_eq_mul] at h
+  omega
 
 private theorem emit_aux_eClause_n_le (C : CNFClause) (s : ESt) :
     (eClause C s).n ≤ s.n + 2 + 2 * C.length := by
@@ -402,14 +410,9 @@ private theorem emit_aux_reverse_flatMap_length (l : List CNFClause) :
 
 private theorem emit_aux_foldl_eClause_n_le (l : List CNFClause) (s : ESt) :
     (l.foldl (fun s C => eClause C s) s).n ≤ s.n + 2 * (l.flatMap clauseToks).length := by
-  induction l generalizing s with
-  | nil => simp
-  | cons C l ih =>
-    simp only [List.foldl_cons, List.flatMap_cons, List.length_append]
-    have hC := emit_aux_eClause_n_le C s
-    have hCl := emit_aux_clauseToks_length_ge C
-    have h2 := ih (eClause C s)
-    omega
+  have h := foldl_measure_le ESt.n (fun s C => eClause C s) (fun C => 2 * (clauseToks C).length)
+    (fun s C => by linarith [emit_aux_eClause_n_le C s, emit_aux_clauseToks_length_ge C]) l s
+  simpa [List.length_flatMap, List.sum_map_mul_left] using h
 
 /-- **Node count.** The block emission of `φ` writes at most `2 |toks φ| + 1` nodes. -/
 theorem eFormula_n_le (φ : CNF) : (eFormula φ).n ≤ 2 * (toks φ).length + 1 := by
@@ -450,13 +453,10 @@ private theorem emit_aux_eLit_dict_le (p : Bool) (nm : List Bool) (s : ESt) :
 private theorem emit_aux_foldl_eLit_dict_le (ls : List (ℕ × Bool)) (s : ESt) :
     (ls.foldl (fun s l => eLit l.2 (encodeNat l.1) s) s).dict.length ≤
       s.dict.length + ls.length := by
-  induction ls generalizing s with
-  | nil => simp
-  | cons l ls ih =>
-    simp only [List.foldl_cons, List.length_cons]
-    have h1 := emit_aux_eLit_dict_le l.2 (encodeNat l.1) s
-    have h2 := ih (eLit l.2 (encodeNat l.1) s)
-    omega
+  have h := foldl_measure_le (fun s : ESt => s.dict.length)
+    (fun s (l : ℕ × Bool) => eLit l.2 (encodeNat l.1) s) (fun _ => 1)
+    (fun s l => emit_aux_eLit_dict_le l.2 (encodeNat l.1) s) ls s
+  simpa using h
 
 private theorem emit_aux_eClause_dict_le (C : CNFClause) (s : ESt) :
     (eClause C s).dict.length ≤ s.dict.length + C.length := by
@@ -471,14 +471,10 @@ private theorem emit_aux_eClause_dict_le (C : CNFClause) (s : ESt) :
 private theorem emit_aux_foldl_eClause_dict_le (l : List CNFClause) (s : ESt) :
     (l.foldl (fun s C => eClause C s) s).dict.length ≤
       s.dict.length + (l.flatMap clauseToks).length := by
-  induction l generalizing s with
-  | nil => simp
-  | cons C l ih =>
-    simp only [List.foldl_cons, List.flatMap_cons, List.length_append]
-    have hC := emit_aux_eClause_dict_le C s
-    have hCl := emit_aux_clauseToks_length_ge C
-    have h2 := ih (eClause C s)
-    omega
+  have h := foldl_measure_le (fun s : ESt => s.dict.length) (fun s C => eClause C s)
+    (fun C => (clauseToks C).length)
+    (fun s C => by linarith [emit_aux_eClause_dict_le C s, emit_aux_clauseToks_length_ge C]) l s
+  simpa [List.length_flatMap] using h
 
 private theorem emit_aux_eRoot_dict_mem (nm : List Bool) (s : ESt) (e : List Bool × ℕ)
     (he : e ∈ (eRoot nm s).1.dict) : e ∈ s.dict ∨ e.1 = nm := by
@@ -499,26 +495,27 @@ private theorem emit_aux_eLit_dict_mem (p : Bool) (nm : List Bool) (s : ESt)
   have he' : e ∈ (eRoot nm s).1.dict := by simpa [eLit, ESt.push] using he
   exact emit_aux_eRoot_dict_mem nm s e he'
 
+/-- **Dictionary entries along a fold.** If every entry of the dictionary after a step `f s a`
+is already in the dictionary of `s` or has a name `nm` with `P a nm`, then every entry after
+folding `f` over `l` is in the dictionary of the start state or has a name satisfying `P a`
+for some item `a` of `l`. -/
+private theorem mem_dict_foldl {α : Type} (f : ESt → α → ESt) (P : α → List Bool → Prop)
+    (hf : ∀ s a e, e ∈ (f s a).dict → e ∈ s.dict ∨ P a e.1) (l : List α) (s : ESt)
+    (e : List Bool × ℕ) : e ∈ (l.foldl f s).dict → e ∈ s.dict ∨ ∃ a ∈ l, P a e.1 := by
+  refine List.foldlRecOn (motive := fun t => e ∈ t.dict → e ∈ s.dict ∨ ∃ a ∈ l, P a e.1)
+    l f Or.inl ?_
+  intro t ih a ha he
+  rcases hf t a e he with hOld | hNew
+  · exact ih hOld
+  · exact Or.inr ⟨a, ha, hNew⟩
+
 private theorem emit_aux_foldl_eLit_dict_mem (ls : List (ℕ × Bool)) (s : ESt)
     (e : List Bool × ℕ) :
     e ∈ (ls.foldl (fun s l => eLit l.2 (encodeNat l.1) s) s).dict →
-    e ∈ s.dict ∨ ∃ l ∈ ls, e.1 = encodeNat l.1 := by
-  induction ls generalizing s with
-  | nil => intro he; simp only [List.foldl_nil] at he; exact Or.inl he
-  | cons l ls ih =>
-    intro he
-    simp only [List.foldl_cons] at he
-    have h := ih _ he
-    cases h with
-    | inl hm =>
-      have h2 := emit_aux_eLit_dict_mem l.2 (encodeNat l.1) s e hm
-      cases h2 with
-      | inl hm2 => exact Or.inl hm2
-      | inr hnm =>
-        exact Or.inr ⟨l, by rw [List.mem_cons]; exact Or.inl rfl, hnm⟩
-    | inr hex =>
-      obtain ⟨m, hm, hnm⟩ := hex
-      exact Or.inr ⟨m, by rw [List.mem_cons]; exact Or.inr hm, hnm⟩
+    e ∈ s.dict ∨ ∃ l ∈ ls, e.1 = encodeNat l.1 :=
+  mem_dict_foldl (fun s (l : ℕ × Bool) => eLit l.2 (encodeNat l.1) s)
+    (fun l nm => nm = encodeNat l.1)
+    (fun s l e he => emit_aux_eLit_dict_mem l.2 (encodeNat l.1) s e he) ls s e
 
 private theorem emit_aux_eClause_dict_mem (C : CNFClause) (s : ESt) (e : List Bool × ℕ)
     (he : e ∈ (eClause C s).dict) :
@@ -537,24 +534,9 @@ private theorem emit_aux_eClause_dict_mem (C : CNFClause) (s : ESt) (e : List Bo
 private theorem emit_aux_foldl_eClause_dict_mem (l : List CNFClause) (s : ESt)
     (e : List Bool × ℕ) :
     e ∈ (l.foldl (fun s C => eClause C s) s).dict →
-    e ∈ s.dict ∨ ∃ C ∈ l, ∃ m ∈ C, e.1 = encodeNat m.1 := by
-  induction l generalizing s with
-  | nil => intro he; simp only [List.foldl_nil] at he; exact Or.inl he
-  | cons C l ih =>
-    intro he
-    simp only [List.foldl_cons] at he
-    have h := ih _ he
-    cases h with
-    | inl hm =>
-      have h2 := emit_aux_eClause_dict_mem C s e hm
-      cases h2 with
-      | inl hm2 => exact Or.inl hm2
-      | inr hex =>
-        obtain ⟨m, hm, hnm⟩ := hex
-        exact Or.inr ⟨C, by rw [List.mem_cons]; exact Or.inl rfl, m, hm, hnm⟩
-    | inr hex =>
-      obtain ⟨C', hC', m, hm, hnm⟩ := hex
-      exact Or.inr ⟨C', by rw [List.mem_cons]; exact Or.inr hC', m, hm, hnm⟩
+    e ∈ s.dict ∨ ∃ C ∈ l, ∃ m ∈ C, e.1 = encodeNat m.1 :=
+  mem_dict_foldl (fun s C => eClause C s) (fun C nm => ∃ m ∈ C, nm = encodeNat m.1)
+    (fun s C e he => emit_aux_eClause_dict_mem C s e he) l s e
 
 private theorem emit_aux_mem_flatMap_length_le {α β : Type} (a : α) (ls : List α)
     (f : α → List β) : a ∈ ls → (f a).length ≤ (ls.flatMap f).length := by
