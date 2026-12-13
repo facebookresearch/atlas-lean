@@ -42,7 +42,8 @@ def cost {R J A : Type*} [Fintype R] [Fintype J] [DecidableEq A] (w : R â†’ J â†
 
 open scoped Classical in
 /-- **Hall's test decides whether a prescribed inventory attains the plurality bound.**
-For any set of columns pool the named inventory slots bearing a maximizing letter
+With finitely many rows and columns and a finite nonempty alphabet, for any set of columns pool
+the named inventory slots bearing a maximizing letter
 for at least one of those columns. There must be at least as many such slots as
 columns in the set. This accounts for ties and repeated inventory letters. Equality
 for a particular allocation means that every assigned slot is a maximizing one.
