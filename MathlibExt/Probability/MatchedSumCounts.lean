@@ -115,11 +115,7 @@ private lemma conj_count (x y : Fin n → ℝ) (t : ℝ) (s r e : Equiv.Perm (Fi
     matchedSumCount (x ∘ s) (y ∘ r) t ((s.trans e).trans r.symm) = matchedSumCount x y t e := by
   unfold matchedSumCount
   simp only [Function.comp_apply, Equiv.trans_apply, Equiv.apply_symm_apply]
-  apply card_bij' (fun i _ ↦ s i) (fun j _ ↦ s.symm j)
-  · intro i hi; simpa using hi
-  · intro j hj; simpa using hj
-  · exact fun _ _ ↦ s.symm_apply_apply _
-  · exact fun _ _ ↦ s.apply_symm_apply _
+  exact card_equiv s (fun i ↦ by simp)
 
 private lemma from_sorted (x y : Fin n → ℝ) (t : ℝ) (e : Equiv.Perm (Fin n)) :
     ∃ s : Equiv.Perm (Fin n), matchedSumCount x y t s =
@@ -173,17 +169,7 @@ private noncomputable abbrev qsum (x y : Fin n → ℝ) (e : Equiv.Perm (Fin n))
 
 private lemma quantile_le (x y : Fin n → ℝ) (e : Equiv.Perm (Fin n)) (r : Fin n) (t : ℝ) :
     qsum x y e r ≤ t ↔ r.val < matchedSumCount x y t e := by
-  let z (i : Fin n) := x i + y (e i)
-  let s := Tuple.sort z
-  have H : (univ.filter (fun i ↦ z (s i) ≤ t)).card = matchedSumCount x y t e := by
-    apply card_bij' (fun i _ ↦ s i) (fun j _ ↦ s.symm j)
-    · intro i hi; simpa [z] using hi
-    · intro j hj; simpa [z] using hj
-    · exact fun _ _ ↦ s.symm_apply_apply _
-    · exact fun _ _ ↦ s.apply_symm_apply _
-  rw [← H]
-  exact (Tuple.lt_card_le_iff_apply_le_of_monotone (f := orderStatistic z)
-    (monotone_orderStatistic z)).symm
+  exact ProbabilityTheory.orderStatistic_le_iff (fun i ↦ x i + y (e i)) r t
 
 /-- **Two antidiagonals determine threshold bounds for a matched-sum order statistic.**
 For two samples of size $n$, write $a_i,b_i$ for their sorted values. Fix rank $r$ counting
