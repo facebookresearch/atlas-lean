@@ -33,7 +33,8 @@ def Fits {Q C : Type*} (put : C → Q) (tag : Q → C) (c : Equiv.Perm C) (D : Q
 
 open scoped Classical in
 /-- **Exact entrance depths turn the stable-power inverse into independent predecessor menus.**
-A core state must follow the given permutation. Any other state can point to any
+On a finite state set, a core state must follow the given permutation. Any other state can point
+to any
 state one level nearer the core and one phase later. No cycle among transient
 states can arise. The product of the menu sizes counts all labeled completions,
 including zero when a transient parent does not exist.
