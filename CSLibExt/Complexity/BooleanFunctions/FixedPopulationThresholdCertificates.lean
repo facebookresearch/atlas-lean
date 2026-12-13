@@ -31,7 +31,8 @@ def Cert {I : Type*} (w : I → Int) (t : Int) (S P N : Finset I) :=
   P ⊆ S ∧ Disjoint N S ∧ ∀ Y : Finset I,Y.card=S.card → P ⊆ Y → Disjoint N Y → t≤∑ i ∈ Y,w i
 
 /-- **The heaviest present and lightest absent probes dominate every equally sized certificate.**
-Choose any top subset of the present coordinates and bottom subset of the absent
+On finitely many coordinates, choose any top subset of the present coordinates and bottom subset
+of the absent
 coordinates, allowing arbitrary choices within weight ties. These probes certify
 the threshold exactly when some certificate with those two cardinalities exists.
 Unlike the unrestricted cube, ruling out a low-weight absent coordinate can be
