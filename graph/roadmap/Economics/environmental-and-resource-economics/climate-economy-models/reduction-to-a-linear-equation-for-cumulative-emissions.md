@@ -45,8 +45,6 @@ $$
     \ddot S = a\dot S + bS - c.
     $$
 
-**Proof.** *Part 1.* Write $w = \hat c^{-\eta}\hat q > 0$ and $m = \phi - \varphi E$, so that $\lambda_S = wm$, $\dot w = w\,(-\eta\dot{\hat c}/\hat c + \dot{\hat q}/\hat q)$ and $\dot m = -\varphi\dot E$. Then
-
 $$
 \dot\lambda_S = w\Big[\Big(-\eta\frac{\dot{\hat c}}{\hat c} + \frac{\dot{\hat q}}{\hat q}\Big)m - \varphi\dot E\Big].
 $$
