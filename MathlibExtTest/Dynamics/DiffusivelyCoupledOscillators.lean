@@ -44,16 +44,21 @@ example (s : Fin 1 → ℝ) :
     contDiff_id contDiff_id
   simpa [fid] using (thm.1 s)
 
--- The constant synchronized curve at zero solves the coupled system.
-example : IsIntegralCurveOn ((fun _ _ _ => (0 : ℝ)) : ℝ → Fin 2 → Fin 1 → ℝ)
+-- The exponential synchronized curve solves the coupled system.
+example : IsIntegralCurveOn ((fun t _ _ => Real.exp t) : ℝ → Fin 2 → Fin 1 → ℝ)
     (fun _ => coupledField edge1 edge2 w1 1 fid fid) Set.univ := by
+  let s : ℝ → Fin 1 → ℝ := fun t _ => Real.exp t
+  have hs : IsIntegralCurveOn s (fun _ => fid) Set.univ := by
+    intro t _
+    change HasDerivWithinAt s (s t) Set.univ t
+    rw [hasDerivWithinAt_pi]
+    intro a
+    exact (Real.hasDerivAt_exp t).hasDerivWithinAt
   have thm := sync_invariance_variational_splitting (m := 1) (N := 2) (ι := Fin 1)
     (le_refl 2) (le_refl 1) edge1 edge2 w1 (fun _ => zero_le_one) 1 fid fid
     contDiff_id contDiff_id
   obtain ⟨-, hdyn, -⟩ := thm
-  rw [hdyn]
-  intro t _
-  exact hasDerivWithinAt_const (c := (fun _ => (0 : ℝ))) (s := Set.univ) (x := t)
+  exact (hdyn Set.univ s).2 hs
 
 -- The derivative of the coupled field at a synchronous state.
 example (δ : Fin 2 → Fin 1 → ℝ) :
