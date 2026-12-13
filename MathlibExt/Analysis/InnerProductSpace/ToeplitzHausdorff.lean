@@ -422,6 +422,16 @@ theorem toeplitz_hausdorff_general
           rw [hGre]
           exact mul_inv_cancel_left₀ hu0 _
         linear_combination (-e2)
+      -- If `z t = c • v` with `‖c‖ = 1` and `‖v‖ = 1`, then `V t = ⟪A v, v⟫`.
+      have hV_eq_inner_of_unit_smul : ∀ (t : ℝ) (c : ℂ) (v : E), ‖c‖ = 1 → ‖v‖ = 1 →
+          z t = c • v → V t = inner (𝕜 := ℂ) (A v) v := by
+        intro t c v hc hv hzt
+        have eN : N t = 1 := by
+          simp only [hN]
+          rw [hzt, norm_smul, hc, hv, mul_one]
+        have e1 : ((((1 : ℝ))⁻¹ : ℝ) : ℂ) = 1 := by simp
+        simp only [hV, hw]
+        rw [eN, e1, one_smul, hzt, inner_map_smul_of_norm_eq_one A hc]
       have hG0 : G 0 = rv := by
         have ec1 : c1 0 = 1 := by
           simp only [hc1]
@@ -429,20 +439,11 @@ theorem toeplitz_hausdorff_general
         have ec2 : c2 0 = 0 := by
           simp only [hc2]
           rw [Real.sin_zero, Complex.ofReal_zero, zero_mul]
-        have ez : z 0 = x := by
+        have ez : z 0 = (1 : ℂ) • x := by
           simp only [hz]
-          rw [ec1, ec2, one_smul, zero_smul, add_zero]
-        have eN0 : N 0 = 1 := by
-          simp only [hN]
-          rw [ez, hx1]
-        have ew : w 0 = x := by
-          have e1 : ((((1 : ℝ))⁻¹ : ℝ) : ℂ) = 1 := by simp
-          simp only [hw]
-          rw [eN0, ez, e1, one_smul]
+          rw [ec1, ec2, zero_smul, add_zero]
         have eV : V 0 = p := by
-          simp only [hV]
-          rw [ew]
-          exact hpx
+          rw [hV_eq_inner_of_unit_smul 0 1 x norm_one hx1 ez, hpx]
         have epm : p - m = d := by linear_combination hpm
         have eud : u⁻¹ * (p - m) = ((rv : ℝ) : ℂ) := by rw [epm, hu_inv]
         change (u⁻¹ * (V 0 - m)).re = rv
@@ -457,16 +458,8 @@ theorem toeplitz_hausdorff_general
         have ez : z (Real.pi / 2) = α φ₀ • y := by
           simp only [hz]
           rw [ec1, ec2, zero_smul, zero_add]
-        have eN0 : N (Real.pi / 2) = 1 := by
-          simp only [hN]
-          rw [ez, norm_smul, hαnorm φ₀, hy1, mul_one]
-        have ew : w (Real.pi / 2) = α φ₀ • y := by
-          have e1 : ((((1 : ℝ))⁻¹ : ℝ) : ℂ) = 1 := by simp
-          simp only [hw]
-          rw [eN0, ez, e1, one_smul]
         have eV : V (Real.pi / 2) = q := by
-          simp only [hV]
-          rw [ew, inner_map_smul_of_norm_eq_one A (hαnorm φ₀), hqy]
+          rw [hV_eq_inner_of_unit_smul (Real.pi / 2) (α φ₀) y (hαnorm φ₀) hy1 ez, hqy]
         have eqm : q - m = -d := by linear_combination hqm
         have eud : u⁻¹ * (q - m) = -((rv : ℝ) : ℂ) := by
           rw [eqm, mul_neg, hu_inv]
