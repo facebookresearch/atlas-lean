@@ -5,15 +5,17 @@ A layered self-gravitating fluid planet that is spherical at rest admits, for ev
 Let a non-rotating self-gravitating incompressible fluid body consist of $N$ concentric spherical layers $R_{k-1}\lt{r}\lt{R_k}$, $k=1,\dots,N$, with $0=R_0\lt{R_1}\lt\dots\lt{R_N}$, of constant densities $\rho_1\gt\rho_2\gt\dots\gt\rho_N\gt0$. Then there is $\Omega_*\gt0$ such that for every $\Omega$ with $|\Omega|\lt\Omega_*$ there exist functions $h_1,\dots,h_N$ on $[0,\pi]$ with the following properties:
 
 1. the surfaces $r=R_k\left(1+h_k(\theta)\right)$, $\theta$ the co-latitude, are axially symmetric, symmetric about the equatorial plane, real-analytic, and enclose the same layer volumes as the spheres $r=R_k$;
+
 2. the body with these interfaces and the given layer densities, rotating rigidly with angular velocity $\Omega$, is in hydrostatic equilibrium: each interface, and the outer surface, is a level surface of
 
-$$
-W = V + \frac{1}{2}\Omega^2r^2\sin^2\theta,
-$$
+    $$
+    W = V + \frac{1}{2}\Omega^2r^2\sin^2\theta,
+    $$
 
-where $V$ is the Newtonian potential of the body;
+    where $V$ is the Newtonian potential of the body;
 
 3. each $h_k$ depends analytically on $\Omega^2$, $h_k=O(\Omega^2)$, and its first-order term in $\Omega^2$ is the solution of Clairaut's first-order theory;
+
 4. within a suitable neighborhood of the spherical configuration this figure is unique.
 
 ## Expansion

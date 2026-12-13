@@ -18,39 +18,39 @@ where $\theta$ is the co-latitude and $\varepsilon(s)$ is the flattening of that
 
 1. (Clairaut's equation.) The function $\varepsilon$ is continuously differentiable on $(0,R]$, twice differentiable wherever $\rho$ is continuous, bounded near $s=0$ with $s\varepsilon'(s)\to0$ as $s\to0$, and satisfies
 
-$$
-s^2\varepsilon''(s) + 6\frac{\rho(s)}{\bar\rho(s)}\bigl(s\varepsilon'(s) + \varepsilon(s)\bigr) - 6\varepsilon(s) = 0,
-$$
+    $$
+    s^2\varepsilon''(s) + 6\frac{\rho(s)}{\bar\rho(s)}\bigl(s\varepsilon'(s) + \varepsilon(s)\bigr) - 6\varepsilon(s) = 0,
+    $$
 
-together with the surface condition
+    together with the surface condition
 
-$$
-R\varepsilon'(R) + 2\varepsilon(R) = \frac{5}{2}m,
-$$
+    $$
+    R\varepsilon'(R) + 2\varepsilon(R) = \frac{5}{2}m,
+    $$
 
-and these conditions determine $\varepsilon$ uniquely.
+    and these conditions determine $\varepsilon$ uniquely.
 
 2. (Radau's equation.) The logarithmic derivative $\eta(s)=s\varepsilon'(s)/\varepsilon(s)$ satisfies $\eta(s)\to0$ as $s\to0$ and
 
-$$
-s\eta'(s) + \eta(s)^2 - \eta(s) - 6 + 6\frac{\rho(s)}{\bar\rho(s)}\bigl(\eta(s)+1\bigr) = 0,
-$$
+    $$
+    s\eta'(s) + \eta(s)^2 - \eta(s) - 6 + 6\frac{\rho(s)}{\bar\rho(s)}\bigl(\eta(s)+1\bigr) = 0,
+    $$
 
-and $0\le\eta(s)\le3$ on $(0,R]$. Consequently $\varepsilon$ is positive and non-decreasing, and the surface flattening $f=\varepsilon(R)$ satisfies $f=5m/(2(\eta_R+2))$ with $\eta_R=\eta(R)$.
+    and $0\le\eta(s)\le3$ on $(0,R]$. Consequently $\varepsilon$ is positive and non-decreasing, and the surface flattening $f=\varepsilon(R)$ satisfies $f=5m/(2(\eta_R+2))$ with $\eta_R=\eta(R)$.
 
 3. (Radau's identity.) For $0\lt{s}\le{R}$,
 
-$$
-\frac{d}{ds}\Bigl(\bar\rho(s)\,s^5\sqrt{1+\eta(s)}\Bigr) = 5\,\bar\rho(s)\,s^4\,\psi\bigl(\eta(s)\bigr), \qquad \psi(\eta) = \frac{1 + \frac{1}{2}\eta - \frac{1}{10}\eta^2}{\sqrt{1+\eta}},
-$$
+    $$
+    \frac{d}{ds}\Bigl(\bar\rho(s)\,s^5\sqrt{1+\eta(s)}\Bigr) = 5\,\bar\rho(s)\,s^4\,\psi\bigl(\eta(s)\bigr), \qquad \psi(\eta) = \frac{1 + \frac{1}{2}\eta - \frac{1}{10}\eta^2}{\sqrt{1+\eta}},
+    $$
 
-where $\psi(0)=1$ and $|\psi(\eta)-1|\lt10^{-3}$ for $0\le\eta\le3/5$.
+    where $\psi(0)=1$ and $|\psi(\eta)-1|\lt10^{-3}$ for $0\le\eta\le3/5$.
 
 4. (Radau–Darwin theorem.) Let $C=\tfrac{8\pi}{3}\int_0^R\rho(s)s^4\,ds$ be the polar moment of inertia to zeroth order in $m$. Then
 
-$$
-\frac{C}{MR^2} = \frac{2}{3}\left[1 - \frac{2}{5\bar\psi}\sqrt{1+\eta_R}\right], \qquad \bar\psi = \frac{\int_0^R\bar\rho(s)s^4\psi(\eta(s))\,ds}{\int_0^R\bar\rho(s)s^4\,ds}, \qquad \eta_R = \frac{5m}{2f} - 2.
-$$
+    $$
+    \frac{C}{MR^2} = \frac{2}{3}\left[1 - \frac{2}{5\bar\psi}\sqrt{1+\eta_R}\right], \qquad \bar\psi = \frac{\int_0^R\bar\rho(s)s^4\psi(\eta(s))\,ds}{\int_0^R\bar\rho(s)s^4\,ds}, \qquad \eta_R = \frac{5m}{2f} - 2.
+    $$
 
 If $0\le\eta(s)\le3/5$ on $(0,R]$, then $|\bar\psi-1|\lt10^{-3}$, and replacing $\bar\psi$ by $1$ gives the Darwin–Radau formula
 

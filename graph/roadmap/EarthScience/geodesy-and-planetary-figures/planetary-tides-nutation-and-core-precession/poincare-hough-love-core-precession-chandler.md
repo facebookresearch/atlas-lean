@@ -8,19 +8,19 @@ Frequencies are angular frequencies in the frame rotating with the planet, posit
 
 2. (Poincaré–Hough.) Let an axisymmetric rigid mantle with equatorial moment $A_m$ contain a homogeneous incompressible inviscid fluid core filling an axisymmetric ellipsoidal cavity, the fluid moving with spatially uniform vorticity, with core moments $A_f\lt{C_f}$ and whole-planet moments $A=A_m+A_f$ and $C$. Let the reference state be uniform rotation $\Omega$ about the symmetry axis with no external torque, and put $e=(C-A)/A$ and $e_f=(C_f-A_f)/A_f$. Then the equations linearized about the reference state have exactly two free normal modes, with frequencies
 
-$$
-\sigma_{\mathrm{CW}} = \frac{A}{A_m}\,e\,\Omega, \qquad \sigma_{\mathrm{FCN}} = -\Omega\left(1 + \frac{A}{A_m}\,e_f\right),
-$$
+    $$
+    \sigma_{\mathrm{CW}} = \frac{A}{A_m}\,e\,\Omega, \qquad \sigma_{\mathrm{FCN}} = -\Omega\left(1 + \frac{A}{A_m}\,e_f\right),
+    $$
 
-up to terms of second order in $e$ and $e_f$. In a non-rotating frame the second mode, the Free Core Nutation, has the retrograde long-period frequency $-\tfrac{A}{A_m}e_f\Omega$.
+    up to terms of second order in $e$ and $e_f$. In a non-rotating frame the second mode, the Free Core Nutation, has the retrograde long-period frequency $-\tfrac{A}{A_m}e_f\Omega$.
 
 3. (Love's elastic correction.) If instead the planet has no fluid core and deforms elastically, with degree-2 tidal Love number $k_2$ and radius $a$, then to first order the Chandler frequency is
 
-$$
-\sigma_C = \sigma_E\left(1 - \frac{k_2}{k_s}\right), \qquad k_s = \frac{3G(C-A)}{a^5\Omega^2},
-$$
+    $$
+    \sigma_C = \sigma_E\left(1 - \frac{k_2}{k_s}\right), \qquad k_s = \frac{3G(C-A)}{a^5\Omega^2},
+    $$
 
-where $k_s$ is the secular (fluid) Love number.
+    where $k_s$ is the secular (fluid) Love number.
 
 ## Depends on
 

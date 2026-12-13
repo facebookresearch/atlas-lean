@@ -16,19 +16,19 @@ $$
 
 1. (Maclaurin spheroids.) If $a_1=a_2=a$ and $a_3=c$, equilibrium requires $c\lt{a}$, and with eccentricity $e=\sqrt{1-c^2/a^2}\in(0,1)$ it holds if and only if
 
-$$
-\frac{\Omega^2}{\pi G\rho} = \frac{2\sqrt{1-e^2}}{e^3}\left(3-2e^2\right)\arcsin e - \frac{6\left(1-e^2\right)}{e^2}.
-$$
+    $$
+    \frac{\Omega^2}{\pi G\rho} = \frac{2\sqrt{1-e^2}}{e^3}\left(3-2e^2\right)\arcsin e - \frac{6\left(1-e^2\right)}{e^2}.
+    $$
 
-The right side vanishes as $e\to0$ and as $e\to1$ and has a single maximum, approximately $0.4493$, at $e\approx0.9300$; hence for $0\lt\Omega^2/(\pi{G}\rho)\lt0.4493$ there are exactly two Maclaurin spheroids of a given mass, and none for larger values.
+    The right side vanishes as $e\to0$ and as $e\to1$ and has a single maximum, approximately $0.4493$, at $e\approx0.9300$; hence for $0\lt\Omega^2/(\pi{G}\rho)\lt0.4493$ there are exactly two Maclaurin spheroids of a given mass, and none for larger values.
 
 2. (Jacobi ellipsoids.) If $a_1\gt{a_2}$, equilibrium holds if and only if
 
-$$
-a_1^2a_2^2A_{12} = a_3^2A_3 \qquad \text{and} \qquad \frac{\Omega^2}{2\pi G\rho} = A_1 - a_2^2A_{12},
-$$
+    $$
+    a_1^2a_2^2A_{12} = a_3^2A_3 \qquad \text{and} \qquad \frac{\Omega^2}{2\pi G\rho} = A_1 - a_2^2A_{12},
+    $$
 
-and then $a_1\gt{a_2}\gt{a_3}$. Up to scaling, the solutions form a one-parameter family along which $\Omega^2/(\pi{G}\rho)$ decreases strictly from approximately $0.3742$ to $0$ as $a_2/a_1$ decreases from $1$ to $0$.
+    and then $a_1\gt{a_2}\gt{a_3}$. Up to scaling, the solutions form a one-parameter family along which $\Omega^2/(\pi{G}\rho)$ decreases strictly from approximately $0.3742$ to $0$ as $a_2/a_1$ decreases from $1$ to $0$.
 
 3. (Bifurcation.) The Jacobi family meets the Maclaurin family exactly at the spheroid satisfying $a^4A_{11}=c^2A_3$, where $A_{11}$ is $A_{12}$ with $a_1=a_2=a$; this occurs at $e\approx0.8127$, $c/a\approx0.5827$ and $\Omega^2/(\pi{G}\rho)\approx0.3742$.
 

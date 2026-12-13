@@ -4,25 +4,25 @@ The linear response of a spherically symmetric planet to a degree-$n$ tidal pote
 
 1. (Love numbers.) Let a non-rotating, self-gravitating, spherically symmetric, isotropic, linearly elastic planet of radius $a$ and surface gravity $g$, in hydrostatic prestress, be perturbed by an external potential of degree $n\ge2$,
 
-$$
-W(r,\theta,\phi) = \left(\frac{r}{a}\right)^nW_nY_n(\theta,\phi),
-$$
+    $$
+    W(r,\theta,\phi) = \left(\frac{r}{a}\right)^nW_nY_n(\theta,\phi),
+    $$
 
-with $Y_n$ a spherical harmonic of degree $n$. By linearity and spherical symmetry the static response has the same angular dependence, and there are numbers $h_n,k_n,l_n$, independent of the order of $Y_n$ and of the amplitude $W_n$, such that on $r=a$ the radial displacement is $h_nW_nY_n/g$, the horizontal displacement is $l_nW_n\nabla_1Y_n/g$, with $\nabla_1$ the surface gradient on the unit sphere, and the potential of the deformation is $k_nW_nY_n$.
+    with $Y_n$ a spherical harmonic of degree $n$. By linearity and spherical symmetry the static response has the same angular dependence, and there are numbers $h_n,k_n,l_n$, independent of the order of $Y_n$ and of the amplitude $W_n$, such that on $r=a$ the radial displacement is $h_nW_nY_n/g$, the horizontal displacement is $l_nW_n\nabla_1Y_n/g$, with $\nabla_1$ the surface gradient on the unit sphere, and the potential of the deformation is $k_nW_nY_n$.
 
 2. (Kelvin's sphere.) For a homogeneous incompressible planet of density $\rho$ and rigidity $\mu\gt0$, with $g=\tfrac{4}{3}\pi{G}\rho{a}$ and $\tilde\mu=19\mu/(2\rho{g}a)$,
 
-$$
-h_2 = \frac{5/2}{1+\tilde\mu}, \qquad k_2 = \frac{3/2}{1+\tilde\mu} = \frac{3}{5}h_2,
-$$
+    $$
+    h_2 = \frac{5/2}{1+\tilde\mu}, \qquad k_2 = \frac{3/2}{1+\tilde\mu} = \frac{3}{5}h_2,
+    $$
 
-with fluid limits $h_2\to5/2$ and $k_2\to3/2$ as $\mu\to0$.
+    with fluid limits $h_2\to5/2$ and $k_2\to3/2$ as $\mu\to0$.
 
 3. (Viscoelastic normal modes.) If each layer is a Maxwell material with rigidity $\mu$ and viscosity $\nu\gt0$, the Laplace-transformed response to an impulsive potential follows from the elastic one by replacing $\mu$ by
 
-$$
-\mu(s) = \frac{\mu s}{s + \mu/\nu}.
-$$
+    $$
+    \mu(s) = \frac{\mu s}{s + \mu/\nu}.
+    $$
 
 For finitely many homogeneous incompressible layers $k_n(s)$ is a rational function of $s$ with elastic limit $k_n^E=\lim_{s\to\infty}k_n(s)$ and fluid limit $k_n^f=k_n(0)$. If its poles $-s_1,\dots,-s_J$ are simple and real with $s_j\gt0$, then
 

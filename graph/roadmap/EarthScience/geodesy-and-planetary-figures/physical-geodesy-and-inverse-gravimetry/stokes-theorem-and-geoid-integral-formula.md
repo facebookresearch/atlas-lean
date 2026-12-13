@@ -6,21 +6,21 @@ The external gravity potential of a rotating planet is determined by an equipote
 
 2. (Stokes's formula.) Let $R\gt0$, let $\gamma=GM/R^2$, and let $\Delta{g}$ be a continuous function on the unit sphere $S^2$ whose spherical harmonic components of degrees $0$ and $1$ vanish. Then there is a unique function $T$, harmonic in $|\mathbf{x}|\gt{R}$, continuous up to $|\mathbf{x}|=R$ with continuous radial derivative there, $T=O(|\mathbf{x}|^{-3})$ at infinity, satisfying the fundamental boundary condition
 
-$$
--\frac{\partial T}{\partial r} - \frac{2}{R}T = \Delta g \quad \text{on } r = R,
-$$
+    $$
+    -\frac{\partial T}{\partial r} - \frac{2}{R}T = \Delta g \quad \text{on } r = R,
+    $$
 
-and it is given on $r=R$ by
+    and it is given on $r=R$ by
 
-$$
-T(R\boldsymbol{\xi}) = \frac{R}{4\pi}\int_{S^2}S(\psi)\,\Delta g(\boldsymbol{\eta})\,d\sigma(\boldsymbol{\eta}), \qquad \cos\psi = \boldsymbol{\xi}\cdot\boldsymbol{\eta},
-$$
+    $$
+    T(R\boldsymbol{\xi}) = \frac{R}{4\pi}\int_{S^2}S(\psi)\,\Delta g(\boldsymbol{\eta})\,d\sigma(\boldsymbol{\eta}), \qquad \cos\psi = \boldsymbol{\xi}\cdot\boldsymbol{\eta},
+    $$
 
-with the Stokes function
+    with the Stokes function
 
-$$
-S(\psi) = \frac{1}{\sin(\psi/2)} - 6\sin\frac{\psi}{2} + 1 - 5\cos\psi - 3\cos\psi\,\ln\left(\sin\frac{\psi}{2} + \sin^2\frac{\psi}{2}\right) = \sum_{n=2}^\infty\frac{2n+1}{n-1}P_n(\cos\psi).
-$$
+    $$
+    S(\psi) = \frac{1}{\sin(\psi/2)} - 6\sin\frac{\psi}{2} + 1 - 5\cos\psi - 3\cos\psi\,\ln\left(\sin\frac{\psi}{2} + \sin^2\frac{\psi}{2}\right) = \sum_{n=2}^\infty\frac{2n+1}{n-1}P_n(\cos\psi).
+    $$
 
 By Bruns's formula the geoid undulation is $N=T/\gamma$, so
 

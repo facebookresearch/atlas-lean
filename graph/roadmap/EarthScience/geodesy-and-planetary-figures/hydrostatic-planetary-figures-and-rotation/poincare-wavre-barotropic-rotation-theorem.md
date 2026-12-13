@@ -11,9 +11,13 @@ $$
 and define the effective gravity $\mathbf{g}_{\mathrm{eff}}=-\nabla\Phi+\omega^2s\,\mathbf{e}_s$, so that $\nabla{p}=\rho\,\mathbf{g}_{\mathrm{eff}}$. Then the following are equivalent:
 
 1. $\omega^2$ depends on $s$ only: $\partial(\omega^2)/\partial{z}=0$ in $D$ (rotation on cylinders);
+
 2. $\mathbf{g}_{\mathrm{eff}}=-\nabla{U}$ for some $U\in{C^1(D)}$;
+
 3. $\nabla\times\mathbf{g}_{\mathrm{eff}}=0$ in $D$;
+
 4. $\mathbf{g}_{\mathrm{eff}}$ is normal to the level surfaces of $\rho$: $\nabla\rho\times\mathbf{g}_{\mathrm{eff}}=0$ in $D$;
+
 5. the isobaric and isopycnic surfaces coincide: $\nabla\rho\times\nabla{p}=0$ in $D$.
 
 In that case $\omega^2=F(s)$ for a function $F$ on the interval $I$ of values of $s$ attained in $D$, and for any $s_0\in I$ one may take
