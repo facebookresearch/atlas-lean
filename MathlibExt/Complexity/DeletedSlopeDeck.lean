@@ -17,8 +17,9 @@ open Finset
 open scoped BigOperators
 
 /-- **All deleted regression slopes retain centered responses away from the predictor mean.**
-Use positive site weights summing to one and one known predictor. After each single
-site is removed, record the scalar least-squares slope with an intercept, not the fitted
+Use positive weights summing to one on finitely many sites, at least three, and one known predictor.
+After each single site is removed, record the scalar least-squares slope with an intercept, not the
+fitted
 values or intercept. Assume every surviving predictor scatter is positive. Two response
 tables give the same slopes exactly when their centered responses agree at every site
 whose predictor differs from its full mean. Thus if no predictor equals that mean, only
