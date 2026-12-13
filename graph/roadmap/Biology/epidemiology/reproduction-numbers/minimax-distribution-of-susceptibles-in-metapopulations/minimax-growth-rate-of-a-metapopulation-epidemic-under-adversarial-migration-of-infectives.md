@@ -28,8 +28,8 @@ and let $Q^*$ be the rate matrix with $Q^*_{ij} = \beta_j^{-1}$ for $i \neq j$ a
 
 ## Remarks
 
-**The source's version.** McVinish, Pollett and Shausan, Section 2.1, Corollary 2.2 (its mathematics typeset here): "Suppose $\chi(\beta,\gamma) < 0$. Then $\inf_{\pi\in\mathcal{S}}\sup_{Q\in\mathcal{Q}}\tau(\pi, Q) < 0$." As printed, the source's statement omits the hypothesis that every recovery rate is positive, without which it does not hold; the statement above includes it. The source states that "the recovery rates are all nonnegative" (Section 2.1, just before Corollary 2.2).
+The source's claims beyond the statement above. McVinish, Pollett and Shausan, Section 2.1, Corollary 2.2 (its mathematics typeset here): "Suppose $\chi(\beta,\gamma) < 0$. Then $\inf_{\pi\in\mathcal{S}}\sup_{Q\in\mathcal{Q}}\tau(\pi, Q) < 0$." The source states that "the recovery rates are all nonnegative" (Section 2.1, just before Corollary 2.2).
 
 ## Sources
 
-- R. McVinish, P. K. Pollett and A. Shausan, "Limiting the spread of disease through altered migration patterns", arXiv:1508.00293 (2015), Section 2 (branching-process model and saddle-point formulation), Section 2.1 (Theorem 2.1, Corollary 2.2), <https://doi.org/10.48550/arXiv.1508.00293>. Published version: Journal of Theoretical Biology 393 (2016), 60–66, <https://doi.org/10.1016/j.jtbi.2015.12.019>; locators above refer to the arXiv version.
+- R. McVinish, P. K. Pollett and A. Shausan, "Limiting the spread of disease through altered migration patterns", arXiv:1508.00293 (2015), Section 2 (branching-process model and saddle-point formulation), Section 2.1 (Theorem 2.1, Corollary 2.2), <https://doi.org/10.48550/arXiv.1508.00293>. Published version: Journal of Theoretical Biology 393 (2016), 60–66, <https://doi.org/10.1016/j.jtbi.2015.12.019>; locators above refer to the arXiv version. As printed, Corollary 2.2 omits the hypothesis that every recovery rate is positive, without which it does not hold; the statement above includes it. Item 1 for recovery rates of any sign and item 3 for a negative common rate are derived here.
