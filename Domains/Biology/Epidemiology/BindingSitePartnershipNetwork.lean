@@ -753,6 +753,21 @@ private lemma integrableOn_bernstein_stationary (k : ℕ) :
       rw [abs_le]
       constructor <;> linarith [this.1, this.2]
 
+/-- For `ρ > 0`, `σ ≥ 0`, `μ > 0`, a finite set `s`, indices `f i` and weights `c i`,
+`∑_{i ∈ s} c i P_{f i}` is the age average `∫₀^∞ μ e^{-μ a} ∑_{i ∈ s} c i b_{f i}(ε(a)) da`, where
+`b_k` is `bernsteinPolynomial ℝ n k` and `ε` is the occupancy at `F̄`. -/
+private lemma sum_mul_stationaryDegreeDist_eq_integral {ι : Type*} (s : Finset ι) (f : ι → ℕ)
+    (c : ι → ℝ) :
+    ∑ i ∈ s, c i * stationaryDegreeDist n ρ σ μ (f i) =
+      ∫ a in Ioi (0 : ℝ), μ * exp (-μ * a) * ∑ i ∈ s, c i * (bernsteinPolynomial ℝ n (f i)).eval
+        (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) := by
+  simp_rw [stationaryDegreeDist_eq, ← integral_const_mul]
+  rw [← integral_finsetSum _ fun i _ =>
+    (integrableOn_bernstein_stationary hρ hσ hμ (f i)).const_mul (c i)]
+  refine setIntegral_congr_fun measurableSet_Ioi fun a _ => ?_
+  rw [mul_sum]
+  exact sum_congr rfl fun i _ => by ring
+
 private lemma stationaryDegreeDist_nonneg (k : ℕ) : 0 ≤ stationaryDegreeDist n ρ σ μ k := by
   rw [stationaryDegreeDist_eq]
   refine setIntegral_nonneg measurableSet_Ioi fun a ha => ?_
@@ -761,13 +776,12 @@ private lemma stationaryDegreeDist_nonneg (k : ℕ) : 0 ≤ stationaryDegreeDist
 
 private lemma sum_stationaryDegreeDist :
     ∑ k ∈ range (n + 1), stationaryDegreeDist n ρ σ μ k = 1 := by
-  simp_rw [stationaryDegreeDist_eq]
-  rw [← integral_finsetSum _ fun k _ => integrableOn_bernstein_stationary hρ hσ hμ k]
   have hsum (e : ℝ) : ∑ k ∈ range (n + 1), (bernsteinPolynomial ℝ n k).eval e = 1 := by
     simpa [Polynomial.eval_finsetSum] using
       congrArg (Polynomial.eval e) (bernsteinPolynomial.sum ℝ n)
-  simp_rw [← mul_sum, hsum, mul_one]
-  exact integral_expDensity hμ
+  simpa only [one_mul, hsum, mul_one, integral_expDensity hμ] using
+    sum_mul_stationaryDegreeDist_eq_integral hρ hσ hμ (n := n) (range (n + 1)) (fun k => k)
+      fun _ => 1
 
 private lemma one_sub_stationaryFreeSiteFraction :
     1 - stationaryFreeSiteFraction ρ σ μ = ρ * stationaryFreeSiteFraction ρ σ μ /
@@ -780,21 +794,8 @@ private lemma one_sub_stationaryFreeSiteFraction :
 private lemma sum_mul_stationaryDegreeDist :
     ∑ k ∈ range (n + 1), (k : ℝ) * stationaryDegreeDist n ρ σ μ k =
       n * (1 - stationaryFreeSiteFraction ρ σ μ) := by
-  simp_rw [stationaryDegreeDist_eq, ← integral_const_mul]
-  rw [← integral_finsetSum _ fun k _ =>
-    (integrableOn_bernstein_stationary hρ hσ hμ k).const_mul _]
-  have h (a : ℝ) : ∑ k ∈ range (n + 1), (k : ℝ) * (μ * exp (-μ * a) *
-      (bernsteinPolynomial ℝ n k).eval (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a)) =
-      n * (μ * exp (-μ * a) * siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) := by
-    rw [show (∑ k ∈ range (n + 1), (k : ℝ) * (μ * exp (-μ * a) * (bernsteinPolynomial ℝ n k).eval
-        (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a))) =
-        μ * exp (-μ * a) * ∑ k ∈ range (n + 1), (k : ℝ) * (bernsteinPolynomial ℝ n k).eval
-          (siteOccupancy ρ σ μ (stationaryFreeSiteFraction ρ σ μ) a) by
-      rw [mul_sum]
-      refine sum_congr rfl fun k _ => ?_
-      ring, sum_mul_eval_bernsteinPolynomial]
-    ring
-  simp_rw [h]
+  rw [sum_mul_stationaryDegreeDist_eq_integral hρ hσ hμ (range (n + 1)) (fun k => k) Nat.cast]
+  simp_rw [sum_mul_eval_bernsteinPolynomial, mul_left_comm (μ * exp _) (n : ℝ)]
   rw [integral_const_mul, integral_expDensity_mul_siteOccupancy hμ (rate_pos hρ hσ hμ),
     one_sub_stationaryFreeSiteFraction hρ hσ hμ]
 
@@ -840,13 +841,8 @@ private lemma populationField_stationary (hn : n ≠ 0) :
   -- the column action of the rates commutes with the age average
   have hcol : ((fun k : Fin (n + 1) => stationaryDegreeDist n ρ σ μ k) ᵥ* Q) k =
       ∫ a in Ioi (0 : ℝ), μ * exp (-μ * a) * (b a ᵥ* Q) k := by
-    simp only [Matrix.vecMul, dotProduct, stationaryDegreeDist_eq, ← integral_mul_const]
-    rw [← integral_finsetSum _ fun (i : Fin (n + 1)) _ =>
-      (integrableOn_bernstein_stationary hρ hσ hμ (n := n) (i : ℕ)).mul_const (Q i k)]
-    refine setIntegral_congr_fun measurableSet_Ioi fun a _ => ?_
-    simp only [hb_def, mul_sum]
-    refine sum_congr rfl fun i _ => ?_
-    ring
+    simp only [Matrix.vecMul, dotProduct, mul_comm _ (Q _ k)]
+    exact sum_mul_stationaryDegreeDist_eq_integral hρ hσ hμ univ Fin.val fun i => Q i k
   -- bound and continuity of the column action
   have hQc : Continuous fun a => (b a ᵥ* Q) k := by
     simp only [Matrix.vecMul, dotProduct]
