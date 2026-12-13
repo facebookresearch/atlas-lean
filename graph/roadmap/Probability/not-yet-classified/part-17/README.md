@@ -12,6 +12,7 @@
 - [Brownian Dyadic Control](brownian-dyadic-control/README.md)
 - [Brownian Finite Dimensional](brownian-finite-dimensional/README.md)
 - [Brownian Kolmogorov Tail](brownian-kolmogorov-tail/README.md)
+- [Brownian Last Zero](brownian-last-zero/README.md)
 - [Brownian Modification Law](brownian-modification-law/README.md)
 - [Brownian Moment Bound](brownian-moment-bound/README.md)
 - [Brownian Product Process](brownian-product-process/README.md)
@@ -93,3 +94,5 @@
 - [Finite single-server queue occupancy from two prescribed Poisson clocks](finite-single-server-queue-models.md)
 - [Rounded Ratio](rounded-ratio-consistent.md)
 - [Midpoint Median Majority](two-copy-majority-median-failure.md)
+- [Maximal couplings realize statistical distance](maximal-discrete-coupling.md)
+- [Sharp quarter bound for a fair binomial split](integral-min-sub-of-has-law-fair-binomia.md)
