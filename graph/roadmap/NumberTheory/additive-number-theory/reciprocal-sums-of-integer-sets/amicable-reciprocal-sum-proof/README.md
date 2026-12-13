@@ -12,5 +12,6 @@
 - [Amicable pairs with a member in $\mathcal A_4$](a4-pairs-reciprocal-sum.md)
 - [Amicable pairs with a member in $\mathcal A_5$](a5-pairs-reciprocal-sum.md)
 - [Amicable pairs with a member in $\mathcal A_6$](a6-pairs-reciprocal-sum.md)
+- [Proof steps for the amicable pairs with a member in $\mathcal A_6$](a6-pairs-reciprocal-sum-proof/README.md)
 - [Amicable pairs with a member in $\mathcal A_7$](a7-pairs-reciprocal-sum.md)
 - [The remaining large amicable numbers](remaining-large-amicables.md)

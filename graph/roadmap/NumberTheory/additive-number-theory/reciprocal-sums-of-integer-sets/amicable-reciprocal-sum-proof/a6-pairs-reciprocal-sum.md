@@ -7,24 +7,19 @@ amicable numbers $n$ such that at least one of $n, n'$ lies in $\mathcal A_6$ an
 greater than $e^{750}$, plus the corresponding reciprocal sum over the odd amicable pairs with at least
 one member greater than $e^{1500}$, is less than $2.061$.
 
+The three computed contributions total less than $2.0602$, as the source records at the end of its
+proof.
+
 ## Depends on
 
 - [The Nguyen–Pomerance subfamilies of the amicable numbers](nguyen-pomerance-subfamilies.md)
 
 ## Proof depends on
 
-The estimates and computations are specified under Expansion.
-
-## Expansion
-
-This node is still to be broken down. Nguyen and Pomerance count the $n \in \mathcal A_6$ up to $t$
-by writing $n'$ as a product of coprime prime powers and splitting off a divisor $D$ whose prime
-factors exceed $31 L(n)$, so that $\gcd(D, \sigma(D)) = 1$ outside $\mathcal A_4$. They use the
-congruence $\sigma(m) DM \equiv m \sigma(m) \pmod{\sigma(D)}$ from Pomerance (their reference [17]),
-count its solutions, and integrate the count against $t^{-2}$ over the intervals $(e^{k-1}, e^k)$; the
-computed contributions are less than $2.0020$ (even), $0.0581$ (odd, $1500 \le k \le 5000$) and
-$3.1 \times 10^{-5}$ (odd, $k > 5000$). A good expansion states the cited congruence, the count and
-the computations.
+- [Computed contributions of $\mathcal A_6$](a6-pairs-reciprocal-sum-proof/a6-computed-contributions.md)
+- [The $\mathcal A_6$ contribution from one interval](a6-pairs-reciprocal-sum-proof/a6-reciprocal-sum-over-an-interval.md)
+- [Counting the $\mathcal A_6$ numbers up to $t$](a6-pairs-reciprocal-sum-proof/a6-counting-function-bound.md), through the interval bound
+- [A large divisor of the partner prime to its divisor sum](a6-pairs-reciprocal-sum-proof/a6-coprime-divisor-of-the-partner.md), through the count
 
 ## Sources
 
