@@ -157,12 +157,8 @@ private noncomputable def piPowModule : X.Modules where
 
 private noncomputable def piPowπ (i : Fin n) :
     piPowModule X n ⟶ SheafOfModules.unit X.ringCatSheaf :=
-  ⟨PresheafOfModules.homMk (M₂ := PresheafOfModules.unit _)
-    { app := fun V => AddCommGrpCat.ofHom (X := Fin n → (X.presheaf.obj V : Type u))
-        (Y := (X.presheaf.obj V : Type u))
-        (Pi.evalAddMonoidHom (fun _ : Fin n => (X.presheaf.obj V : Type u)) i)
-      naturality := fun V W g => by ext v; rfl }
-    (fun V r v => rfl)⟩
+  ⟨PresheafOfModules.homMk (M₂ := PresheafOfModules.unit _) ((piPowCone X n).π.app ⟨i⟩)
+    (fun _ _ _ => rfl)⟩
 
 private lemma piPowπ_apply (i : Fin n) (V : X.Opensᵒᵖ) (v : Fin n → (X.presheaf.obj V : Type u)) :
     ((piPowπ X n i).val.app V (show (piPowModule X n).val.obj V from v) : X.presheaf.obj V) =
@@ -179,14 +175,12 @@ private noncomputable def piPowι (i : Fin n) :
         funext k
         change (Pi.single i (X.presheaf.map g a) : Fin n → X.presheaf.obj W) k =
           X.presheaf.map g ((Pi.single i a : Fin n → X.presheaf.obj V) k)
-        simp only [Pi.single_apply]
-        split_ifs <;> simp }
+        exact (Pi.apply_single (fun _ => X.presheaf.map g) (fun _ => map_zero _) i a k).symm }
     (fun V (r : X.presheaf.obj V) (a : X.presheaf.obj V) => by
       funext k
       change (Pi.single i (r * a) : Fin n → X.presheaf.obj V) k =
         r * (Pi.single i a : Fin n → X.presheaf.obj V) k
-      simp only [Pi.single_apply]
-      split_ifs <;> simp)⟩
+      exact (Pi.apply_single (fun _ => (r * ·)) (fun _ => mul_zero r) i a k).symm)⟩
 
 private lemma piPowι_apply (i : Fin n) (V : X.Opensᵒᵖ) (a : (X.presheaf.obj V : Type u)) :
     ((piPowι X n i).val.app V (show (SheafOfModules.unit X.ringCatSheaf).val.obj V from a) :
@@ -254,18 +248,12 @@ private lemma map_eq_map' {M : X.Modules} {W₁ W₂ : X.Opens} (i j : W₁ ⟶ 
 private lemma map_map_of_eq {M : X.Modules} {W₁ W₂ : X.Opens} (h : W₁ = W₂) (m : Γ(M, W₂)) :
     M.presheaf.map (homOfLE h.ge).op (M.presheaf.map (homOfLE h.le).op m) = m := by
   subst h
-  rw [← CategoryTheory.comp_apply, ← Functor.map_comp]
-  have : ((homOfLE (le_refl W₁)).op ≫ (homOfLE (le_refl W₁)).op) = 𝟙 _ := Subsingleton.elim _ _
-  rw [this, CategoryTheory.Functor.map_id]
-  rfl
+  simp
 
 private lemma ringMap_ringMap_of_eq {W₁ W₂ : X.Opens} (h : W₁ = W₂) (a : Γ(X, W₂)) :
     X.presheaf.map (homOfLE h.ge).op (X.presheaf.map (homOfLE h.le).op a) = a := by
   subst h
-  rw [← CategoryTheory.comp_apply, ← Functor.map_comp]
-  have : ((homOfLE (le_refl W₁)).op ≫ (homOfLE (le_refl W₁)).op) = 𝟙 _ := Subsingleton.elim _ _
-  rw [this, CategoryTheory.Functor.map_id]
-  rfl
+  simp
 
 private lemma image_preimage_eq_of_le {V W : X.Opens} (hW : W ≤ V) : V.ι ''ᵁ (V.ι ⁻¹ᵁ W) = W := by
   rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι, inf_eq_right.2 hW]
@@ -295,7 +283,7 @@ theorem _root_.MathlibExt.AlgebraicGeometry.CurveVectorBundles.IsVectorBundle.ex
       freeIsoPiPow (V : Scheme.{u}) n
   have hV : V.ι ''ᵁ ⊤ = V := V.ι_image_top
   let std : ∀ (W' : (V : Scheme.{u}).Opens), Fin n → Γ(piPowModule (V : Scheme.{u}) n, W') :=
-    fun W' i => (Pi.single i 1 : Fin n → ((V : Scheme.{u}).presheaf.obj (op W')))
+    fun W' i => Pi.basisFun ((V : Scheme.{u}).presheaf.obj (op W')) (Fin n) i
   let e₀ : Fin n → Γ(M, V.ι ''ᵁ ⊤) := fun i => (t.inv.app ⊤ (std ⊤ i) : Γ(M, V.ι ''ᵁ ⊤))
   refine ⟨V, hxV, fun i => M.presheaf.map (homOfLE hV.ge).op (e₀ i), fun W hW => ?_⟩
   let W' : (V : Scheme.{u}).Opens := V.ι ⁻¹ᵁ W
@@ -329,14 +317,8 @@ theorem _root_.MathlibExt.AlgebraicGeometry.CurveVectorBundles.IsVectorBundle.ex
     have h2 := congr($(t.inv.mapPresheaf.naturality (homOfLE (le_top : W' ≤ ⊤)).op) (std ⊤ i))
     simp only [CategoryTheory.comp_apply, mapPresheaf_app] at h2
     have h3 : (piPowModule (V : Scheme.{u}) n).presheaf.map (homOfLE (le_top : W' ≤ ⊤)).op
-        (std ⊤ i) = std W' i := by
-      funext j
-      change (V : Scheme.{u}).presheaf.map (homOfLE (le_top : W' ≤ ⊤)).op
-          ((Pi.single i 1 : Fin n → _) j) =
-        (Pi.single i 1 : Fin n → _) j
-      by_cases h : j = i
-      · subst h; simp
-      · simp [Pi.single_eq_of_ne h]
+        (std ⊤ i) = std W' i :=
+      PresheafOfModules.piPow_map_basisFun _ n (homOfLE (le_top : W' ≤ ⊤)).op i
     rw [h3] at h2
     rw [h2]
     exact (restrictFunctor_obj_presheaf_map M V (homOfLE (le_top : W' ≤ ⊤)) _).symm
@@ -362,7 +344,7 @@ theorem _root_.MathlibExt.AlgebraicGeometry.CurveVectorBundles.IsVectorBundle.ex
       right_inv := ht₂ }
   let b' : Module.Basis (Fin n) A N := (Pi.basisFun A (Fin n)).map tW.symm
   have hb' : ∀ i, b' i = (t.inv.app W' (std W' i) : N) := fun i => by
-    simp only [b', Module.Basis.map_apply, Pi.basisFun_apply]
+    simp only [b', Module.Basis.map_apply]
     rfl
   have hXN : ∀ (a : Γ(X, V.ι ''ᵁ W')) (m : Γ(M, V.ι ''ᵁ W')), a • m = @HSMul.hSMul A N N _ a m := by
     intro a m

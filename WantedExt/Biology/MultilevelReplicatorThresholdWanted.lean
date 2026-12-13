@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import WantedExt.Biology.FastSlowProtocellWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -30,11 +31,7 @@ among-group selection exceeds the Hölder-exponent threshold.
 namespace WantedExt.Biology.MultilevelReplicatorThresholdWanted
 
 open Filter MeasureTheory Set
-
-noncomputable def holderExponentNearOne (μ₀ : Measure ℝ) : ℝ :=
-  sInf {Θ : ℝ | 0 ≤ Θ ∧ ∃ L : ℝ, 0 < L ∧
-    Tendsto (fun x : ℝ => (μ₀ (Set.Icc (1 - x) 1)).toReal / Real.rpow x Θ)
-      (nhdsWithin (0 : ℝ) (Set.Ioi (0 : ℝ))) (nhds L)}
+open WantedExt.Biology.FastSlowProtocellWanted
 
 noncomputable def multilevelThreshold (θ : ℝ) (πC πD G : ℝ → ℝ) : ℝ :=
   θ * (πD 1 - πC 1) / (G 1 - G 0)
@@ -54,10 +51,6 @@ def IsMultilevelSteadyState (πC πD G : ℝ → ℝ) (lam : ℝ) (ν : Measure 
   ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ →
     (∫ x, (x * (1 - x) * (πC x - πD x) * deriv φ x +
       lam * (G x - ∫ y, G y ∂ν) * φ x) ∂ν) = 0
-
-def TendstoWeakly (μ : ℝ → Measure ℝ) (ν : Measure ℝ) : Prop :=
-  ∀ g : ℝ → ℝ, Continuous g → (∃ C : ℝ, ∀ x, |g x| ≤ C) →
-    Tendsto (fun t : ℝ => ∫ x, g x ∂μ t) atTop (nhds (∫ x, g x ∂ν))
 
 /-- **Threshold for cooperation under multilevel replicator dynamics.** Let `πC πD G : ℝ → ℝ`
 be the cooperator and defector individual reproduction rates and the group-level

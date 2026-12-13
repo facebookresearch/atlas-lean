@@ -10,6 +10,7 @@ One-way communication complexity and the streaming space lower bounds it gives (
 - [Chakrabarti–Regev lower bound for Gap-Hamming Distance](gap-hamming-distance-communication-lower-bound.md)
 - [Quadratic inverse-accuracy space lower bound for frequency moments](frequency-moment-eps-dependence-lower-bound.md)
 - [Single-pass graph streaming space lower bound for $s$-$t$ connectivity](graph-streaming-connectivity-lower-bound.md)
+- [Randomized communication complexity of a promise problem](promise-rand-complexity.md)
 - [Bob-only protocol](is-bob-only.md)
 - [One-way deterministic protocol](is-one-way.md)
 - [One-way cost of a deterministic protocol](one-way-depth.md)
