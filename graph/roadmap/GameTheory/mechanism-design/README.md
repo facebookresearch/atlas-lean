@@ -23,6 +23,7 @@ A fourteen-week course on information elicitation runs through five folders of t
 - [Facility Location without Money](facility-location-without-money/README.md)
 - [Indirect Mechanisms and Ex-Post Implementation](indirect-mechanisms-and-ex-post-implementation/README.md)
 - [Ironing and Optimal Auctions for Irregular Distributions](ironing-and-irregular-distributions/README.md)
+- [Nash implementation](nash-implementation/README.md)
 - [Online Mechanism Design](online-mechanism-design/README.md)
 - [Prior-Free Digital Goods and Position Auctions](prior-free-and-position-auctions/README.md)
 - [Single-Parameter Auctions](single-parameter-auctions/README.md)
@@ -80,3 +81,4 @@ These are teaching links. Only the prerequisites in each page's dependency secti
 - [Simple versus optimal mechanisms](simple-versus-optimal-mechanisms/README.md)
 
 - [Unit-demand item pricing](unit-demand-item-pricing/README.md)
+

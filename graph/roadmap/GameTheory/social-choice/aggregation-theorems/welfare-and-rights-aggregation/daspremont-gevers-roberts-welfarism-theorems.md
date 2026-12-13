@@ -1,8 +1,4 @@
-# d'Aspremont–Gevers and Roberts Welfarism Theorems
-
-How much interpersonal comparability a social welfare functional uses determines its form: unit comparability leads to utilitarian rules and level comparability leads to leximin.
-
-## Statement
+# d'Aspremont–Gevers and Roberts welfarism theorems
 
 Let $N=\{1,\dots,n\}$ with $n\ge 2$, let $X$ be a set of alternatives with $\lvert X\rvert\ge 3$, and let $F$ be a social welfare functional on the unrestricted domain $\mathcal{U}$ of utility profiles $u\colon X\to\mathbb{R}^N$, with social orderings $R_u=F(u)$.
 
@@ -16,7 +12,9 @@ Let $N=\{1,\dots,n\}$ with $n\ge 2$, let $X$ be a set of alternatives with $\lve
 
     $$\sum_{i\in N}\lambda_i u_i(x)>\sum_{i\in N}\lambda_i u_i(y)\implies x\,P_u\,y.$$
 
-These results show how the informational basis of a social welfare functional, encoded by its invariance class, determines the form of the social ranking: ordinal non-comparable information leads back to Arrow's impossibility, unit comparability leads to utilitarian rules, and level comparability leads to rank-based rules such as leximin.
+## Remarks
+
+Part 1 is the strong neutrality result of d'Aspremont and Gevers (1977, Lemmas 2 and 3). Roberts (1980, Theorem 1, p. 428) proves a weak neutrality result under weak Pareto and continuity, which step 5 of the expansion uses.
 
 ## Expansion
 
@@ -28,13 +26,11 @@ These results show how the informational basis of a social welfare functional, e
 
 ## Depends on
 
-- [Social Welfare Functionals and Comparability](social-welfare-functionals-and-comparability.md)
-
-## Proof depends on
-
-- [Social Welfare Functionals and Comparability](social-welfare-functionals-and-comparability.md)
+- [Social welfare functional](social-welfare-functional.md)
+- [Interpersonal comparability invariance classes](interpersonal-comparability-invariance-classes.md)
+- [Utilitarian and leximin welfare rules](utilitarian-and-leximin-welfare-rules.md)
 
 ## Sources
 
-- Claude d'Aspremont and Louis Gevers, "Equity and the Informational Basis of Collective Choice", *The Review of Economic Studies* 44(2):199–209, 1977, [doi:10.2307/2297061](https://doi.org/10.2307/2297061).
-- Kevin W. S. Roberts, "Interpersonal Comparability and Social Choice Theory", *The Review of Economic Studies* 47(2):421–439, 1980, [doi:10.2307/2297002](https://doi.org/10.2307/2297002).
+- Claude d'Aspremont and Louis Gevers, "Equity and the Informational Basis of Collective Choice", *The Review of Economic Studies* 44(2):199–209, 1977, [doi:10.2307/2297061](https://doi.org/10.2307/2297061), Lemmas 2 and 3 for part 1, and the utilitarian and leximin characterizations for parts 2 and 3.
+- Kevin W. S. Roberts, "Interpersonal Comparability and Social Choice Theory", *The Review of Economic Studies* 47(2):421–439, 1980, [doi:10.2307/2297002](https://doi.org/10.2307/2297002), Theorem 1 (p. 428) for weak neutrality, and the weighted utilitarian characterization for part 4.

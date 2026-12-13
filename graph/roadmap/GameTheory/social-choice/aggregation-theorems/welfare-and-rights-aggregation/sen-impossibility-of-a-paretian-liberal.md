@@ -1,14 +1,14 @@
-# Sen's Impossibility of a Paretian Liberal
+# Sen's impossibility of a Paretian liberal
 
-No rule that always produces acyclic social preferences can give two individuals even minimal personal rights while also respecting unanimous strict preferences.
+Let $N=\{1,\dots,n\}$ with $n\ge 2$, and let $X$ be a set of alternatives with $\lvert X\rvert\ge 3$. There is no social decision function with unrestricted domain $\mathcal{R}(X)^N$ that satisfies both the weak Pareto principle and minimal liberalism.
 
-## Statement
+## Remarks
 
-Let $N=\{1,\dots,n\}$ with $n\ge 2$, and let $X$ be a set of alternatives with $\lvert X\rvert\ge 3$. There is no social decision function on the unrestricted domain $\mathcal{R}(X)^N$ that satisfies both the weak Pareto principle and minimal liberalism.
+This is Theorem II of Sen (1970, p. 154). It strengthens Theorem I there (p. 153), whose liberalism condition gives every individual a pair of alternatives over which that individual is decisive.
 
-In words: as soon as two individuals each hold a personal right to decide the social ranking of one pair of alternatives, the unanimity principle can force a strict social cycle, so no rule producing acyclic social preferences on every profile can respect both.
+## Expansion
 
-**Proof sketch.** Suppose $f$ is such a social decision function, with individual $j$ decisive over $\{x,y\}$ and individual $k\ne j$ decisive over $\{z,w\}$. In each case below, choose a profile in which the stated individuals rank the named alternatives as indicated (with all remaining alternatives ranked below them in any order), and in which every other individual $i\notin\{j,k\}$ ranks the named alternatives in any order compatible with the unanimity used; such profiles exist by unrestricted domain.
+Suppose $f$ is such a social decision function, with individual $j$ decisive over $\{x,y\}$ and individual $k\ne j$ decisive over $\{z,w\}$. In each case below, choose a profile in which the stated individuals rank the named alternatives as indicated (with all remaining alternatives ranked below them in any order), and in which every other individual $i\notin\{j,k\}$ ranks the named alternatives in any order compatible with the unanimity used; such profiles exist by unrestricted domain.
 
 1. The two pairs coincide, say both are $\{x,y\}$. Let $x\,P_j\,y$ and $y\,P_k\,x$. Decisiveness gives $x\,P^f\,y$ and $y\,P^f\,x$, contradicting the asymmetry of the strict part $P^f$.
 2. The pairs share exactly one alternative; after relabeling, $j$ is decisive over $\{x,y\}$ and $k$ over $\{y,z\}$ with $x,y,z$ distinct. Let $j$ rank $z\,P_j\,x\,P_j\,y$, let $k$ rank $y\,P_k\,z\,P_k\,x$, and let every other individual rank $z$ above $x$. Decisiveness gives $x\,P^f\,y$ and $y\,P^f\,z$, and since everyone prefers $z$ to $x$, the weak Pareto principle gives $z\,P^f\,x$. This is a strict social cycle on $\{x,y,z\}$.
@@ -18,12 +18,8 @@ In every case the strict part of the social relation fails to be acyclic, a cont
 
 ## Depends on
 
-- [Social Welfare Functionals and Comparability](social-welfare-functionals-and-comparability.md)
-
-## Proof depends on
-
-- [Social Welfare Functionals and Comparability](social-welfare-functionals-and-comparability.md)
+- [Social decision function and minimal liberalism](social-decision-function-and-minimal-liberalism.md)
 
 ## Sources
 
-- Amartya Sen, "The Impossibility of a Paretian Liberal", *Journal of Political Economy* 78(1):152–157, 1970, [doi:10.1086/259614](https://doi.org/10.1086/259614).
+- Amartya Sen, "The Impossibility of a Paretian Liberal", *Journal of Political Economy* 78(1):152–157, 1970, [doi:10.1086/259614](https://doi.org/10.1086/259614), Theorem II and its proof (Section II, p. 154 onward).

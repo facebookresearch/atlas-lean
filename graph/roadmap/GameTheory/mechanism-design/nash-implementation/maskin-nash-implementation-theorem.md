@@ -1,15 +1,13 @@
-# Maskin's Nash Implementation Theorem
-
-A social choice correspondence can be implemented in Nash equilibrium only if it is Maskin monotonic, and with at least three agents Maskin monotonicity together with no veto power suffices.
-
-## Statement
+# Maskin's Nash implementation theorem
 
 Let $N=\{1,\dots,n\}$ be a finite set of agents, $A$ a nonempty set of alternatives, $\mathcal{D}\subseteq\mathcal{R}(A)^N$ a domain of preference profiles, and $F$ a social choice correspondence on $\mathcal{D}$.
 
 1. **Necessity.** If $F$ is Nash implementable, then $F$ is Maskin monotonic.
 2. **Sufficiency.** If $n\ge 3$ and $F$ is Maskin monotonic and satisfies no veto power, then $F$ is Nash implementable.
 
-Thus, with at least three agents, Maskin monotonicity is the essential condition for a social goal to be realized as the set of Nash equilibrium outcomes of some mechanism at every preference profile; no veto power is a mild supplement that holds vacuously, for instance, in exchange economies with at least three agents and strictly monotone preferences, where no two agents share a top-ranked allocation.
+## Remarks
+
+Maskin (2008) states the two parts as Theorems 1 and 2.
 
 ## Expansion
 
@@ -21,13 +19,10 @@ Thus, with at least three agents, Maskin monotonicity is the essential condition
 
 ## Depends on
 
-- [Nash Implementation and Maskin Monotonicity](nash-implementation-and-maskin-monotonicity.md)
-
-## Proof depends on
-
-- [Nash Implementation and Maskin Monotonicity](nash-implementation-and-maskin-monotonicity.md)
+- [Social choice correspondence and Maskin monotonicity](social-choice-correspondence-and-maskin-monotonicity.md)
+- [Mechanism and Nash implementation](mechanism-and-nash-implementation.md)
 
 ## Sources
 
 - Eric Maskin, "Nash Equilibrium and Welfare Optimality", *The Review of Economic Studies* 66(1):23–38, 1999, [doi:10.1111/1467-937x.00076](https://doi.org/10.1111/1467-937x.00076).
-- Eric Maskin and Tomas Sjöström, "Implementation Theory", in *Handbook of Social Choice and Welfare*, Vol. 1, Ch. 5, pp. 237–288, 2002, [doi:10.1016/s1574-0110(02)80009-1](https://doi.org/10.1016/s1574-0110(02)80009-1).
+- Eric S. Maskin, "Mechanism Design: How to Implement Social Goals", *American Economic Review* 98(3):567–576, 2008, [doi:10.1257/aer.98.3.567](https://doi.org/10.1257/aer.98.3.567), Theorems 1 and 2.

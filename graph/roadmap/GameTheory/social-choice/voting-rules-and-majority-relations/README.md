@@ -10,5 +10,6 @@ Scoring rules and the Borda, Kemeny and Dodgson scores, Condorcet winners and Co
 - [Kemeny agreement and reinforcement](kemeny-agreement-and-reinforcement/README.md)
 - [McGarvey realization of tournaments with ties](mcgarvey-realization-of-tournaments-with-ties/README.md)
 - [Single-peakedness and Borda](single-peakedness-and-borda/README.md)
+- [Spatial and topological social choice](spatial-and-topological-social-choice/README.md)
 - [Voting rules](voting-rules/README.md)
-- [Spatial and Topological Social Choice](spatial-and-topological-social-choice/README.md)
+

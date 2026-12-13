@@ -1,14 +1,8 @@
-# McKelvey's Multidimensional Chaos Theorem
-
-When majority rule over a multidimensional policy space has no core point, a suitable sequence of majority votes leads from any status quo to any other point.
-
-## Statement
+# McKelvey's multidimensional chaos theorem
 
 Let $m\ge 2$, let $n\ge 3$ be odd, and let voters $1,\dots,n$ have Euclidean preferences on $\mathbb{R}^m$ with ideal points $x_1,\dots,x_n$. Let $P$ be the strict majority relation. If the majority core is empty, then for all $x,y\in\mathbb{R}^m$ there is a majority agenda path from $x$ to $y$: a finite sequence $x=z_0,z_1,\dots,z_k=y$ with
 
 $$z_j\,P\,z_{j-1}\qquad\text{for every }j\in\{1,\dots,k\}.$$
-
-Thus, whenever majority rule has no stable outcome, its transitive closure is the universal relation on the whole policy space: an agenda setter who controls the order of pairwise votes can lead a sincerely voting committee from any status quo to any prescribed outcome, including points far from every voter's ideal point.
 
 ## Expansion
 
@@ -19,11 +13,7 @@ Thus, whenever majority rule has no stable outcome, its transitive closure is th
 
 ## Depends on
 
-- [Multidimensional Spatial Voting Model](multidimensional-spatial-voting-model.md)
-
-## Proof depends on
-
-- [Multidimensional Spatial Voting Model](multidimensional-spatial-voting-model.md)
+- [Euclidean spatial voting model and core](euclidean-spatial-voting-model-and-core.md)
 
 ## Sources
 
