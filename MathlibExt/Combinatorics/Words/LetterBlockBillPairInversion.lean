@@ -41,7 +41,8 @@ def bill {A : Type*} [Fintype A] [DecidableEq A] (w : List A) (r : A → Nat) :=
   ∑ i,∑ j,if r j<r i then pairs i j w else 0
 
 /-- **With a fixed letter inventory, all block-order bills determine each unequal pair count.**
-Swapping two designated letters at the front of a priority order reverses only their
+Over a finite alphabet, swapping two designated letters at the front of a priority order reverses
+only their
 mutual pairs. The difference of the two bills gives their imbalance. Their two
 counts sum to the product of their multiplicities, so both counts are recovered.
 Conversely these pair data suffice for every block-order bill.
