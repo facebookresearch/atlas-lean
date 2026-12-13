@@ -16,8 +16,8 @@ open Set
 
 /-- **Hiding the sibling pair can make the lone dissenting broadcast leaf decisive.**
 A fair binary root has three reported signs. Two pass through a common parent: the first
-edge has correlation $c$ and its independent child edges have correlation $d$. The remaining
-leaf uses an independent branch of net correlation $e$. The decoder does not know which
+edge has correlation $c>0$ and its independent child edges have correlation $d\in(0,1)$. The
+remaining leaf uses an independent branch of net correlation $e>0$. The decoder does not know which
 leaf is on that branch. On the all-plus pattern let its signed response be $z$, and on the
 three possible single-minus patterns write $x,y,w$. Responses on the negated patterns are
 negated; for an arbitrary rule take half the difference on each opposite pair instead.
