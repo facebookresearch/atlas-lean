@@ -2,24 +2,13 @@
 
 For every squarefree positive integer $n$, the rational torsion subgroup of the congruent-number elliptic curve $E_n \colon y^2 = x^3 - n^2 x$ consists solely of $O$ and the three $2$-torsion points $(0, 0)$, $(n, 0)$, and $(-n, 0)$, forming a group isomorphic to $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ of order $4$.
 
-Let $n \ge 1$ be a squarefree positive integer, and let $E_n \colon y^2 = x^3 - n^2 x$ over $\mathbb{Q}$ (an elliptic curve with discriminant $\Delta(E_n) = 64 n^6 \ne 0$). Then the rational torsion subgroup of $E_n$ is
+Let $n \ge 1$ be a squarefree positive integer, and let $E_n \colon y^2 = x^3 - n^2 x$ over $\mathbb{Q}$. Then a rational affine point $(x, y)$ of $E_n$ has finite order exactly when $y = 0$ and $x \in \{0, n, -n\}$, and the rational torsion subgroup of $E_n$ is
 
 $$
 E_n(\mathbb{Q})_{\mathrm{tors}} = \{O, (0, 0), (n, 0), (-n, 0)\} \cong \mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z},
 $$
 
 of cardinality $|E_n(\mathbb{Q})_{\mathrm{tors}}| = 4$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Nagell–Lutz: y^2 divides 4A^3 + 27B^2](../mordell-weil-and-descent/nagell-lutz-discriminant-divisibility.md)
-- [Dirichlet density of primes in an arithmetic progression](../../../distribution-of-primes/primes-in-progressions/dirichlet-density-primes-arithmetic-prog.md)
-- [Néron–Ogg–Shafarevich criterion, easy direction](../../../../AlgebraicGeometry/elliptic-curves/good-reduction-torsion-unramified.md)
-- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/reduction-of-elliptic-curves/minimal-discriminant.md)
 
 ## Sources
 
