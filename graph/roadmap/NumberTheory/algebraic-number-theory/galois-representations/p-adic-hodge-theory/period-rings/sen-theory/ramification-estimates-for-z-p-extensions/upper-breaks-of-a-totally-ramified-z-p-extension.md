@@ -21,13 +21,17 @@ This is Fontaine–Ouyang's Proposition 1.91 for $G = \Gamma$, of dimension $d =
 - [Largest upper ramification break of a finite abelian p-extension](largest-upper-break-of-a-finite-abelian-p-extension.md), for clause 2 (a quotient that is not small has $v_A = v_{A/A[p]} + e_A$), which starts the induction $w_{n+1} = w_n + e$
 - [Embeddings of the quotients of the ramification filtration into the unit filtration](../../../../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md), for the bound $u_n/e_n \le 1/(p-1)$ on the largest lower break that the proof uses without proof; it follows from the injections $\theta_i \colon G_i/G_{i+1} \hookrightarrow U_L^i/U_L^{i+1}$ and the $p$-th power map on principal units
 
+## Expansion
+
+This node is still to be broken down. Brinon–Conrad state the first equation, $w_{n+1} = w_n + e$ for large $n$, as their Lemma 13.1.6 (p. 201). A good expansion settles the second equation, $w_n = ne + c$, from a source that states it.
+
 ## Remarks
 
 - See also on main: [The largest upper break of a finite abelian `p`-extension](../../../upper-break-upper-ramification-group.md).
 
 ## Sources
 
-- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §13.1, Lemma 13.1.6 with its proof (p. 201): the jumps $y_m$ of the upper filtration of $\Gamma$ satisfy $y_{m+1} = y_m + e$ for all large $m$; here $w_n = y_{n-1}$, and the second equation follows from the first with $c = w_{n_1} - n_1 e$.
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §13.1, Lemma 13.1.6 with its proof (p. 201): the jumps $y_m$ of the upper filtration of $\Gamma$ satisfy $y_{m+1} = y_m + e$ for all large $m$.
 - For comparison, J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §1.4.1, the Lie filtration and (1.61), p. 34; Proposition 1.91 with its proof and (1.65), p. 35 (the bound "the sequence $u_n/e_n \le \frac{1}{p-1}$ is bounded" is in that proof); Remark 1.93, p. 36; §1.4.2, p. 37 (the setting $\Gamma_n$, $K_n$, and "by Proposition 1.91 or by Wyman's result [Wym69], we have $v_{n+1} = v_n + e$ for $n \gg 0$").
