@@ -55,11 +55,11 @@ private theorem curve (p : ℝ) : let r := odds p
   dsimp only [odds]; field_simp [(denom p).ne']; ring
 
 /-- **Three separately normalized unanimity histograms determine the prior and folded biases.**
-Assume positive label weights of unit sum and four distinct ratios of three-trial
-to two-trial unanimity probabilities. Two models have the same label histograms
-at lengths two, three and four (positive unnormalized columns proportional at
-each length) exactly when all weights agree and each coin agrees up to complement.
-No total probability of any retention event is needed.
+Assume finitely many labels with positive weights of unit sum and four distinct ratios of
+three-trial to two-trial unanimity probabilities. Two models have the same label histograms at
+lengths two, three and four (positive unnormalized columns proportional at each length) exactly
+when all weights agree and each coin agrees up to complement. No total probability of any
+retention event is needed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, repeated decisions, pp. 22–23. Vadhan considers independent trial repetition. The
