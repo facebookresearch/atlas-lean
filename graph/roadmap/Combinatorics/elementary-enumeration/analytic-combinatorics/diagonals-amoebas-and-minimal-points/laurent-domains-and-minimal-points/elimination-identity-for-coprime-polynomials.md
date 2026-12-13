@@ -15,7 +15,7 @@ None.
 
 ## Proof outline
 
-Following the source: $G$ and $H$ stay coprime as elements of $K[z_d]$, with $K=\mathbb C(z_1,\ldots,z_{d-1})$, by Gauss's lemma over the ring $\mathbb C[z_1,\ldots,z_{d-1}]$. Bézout's identity in $K[z_d]$ then writes $1$ as a combination of $G$ and $H$ with coefficients in $K[z_d]$, and clearing the denominators of these coefficients gives $a$, $b$ and $c$.
+The source notes that $G$ and $H$ stay coprime as elements of $K[z_d]$, with $K=\mathbb C(z_1,\ldots,z_{d-1})$ (Gauss's lemma over $\mathbb C[z_1,\ldots,z_{d-1}]$ gives this); Bézout's identity in $K[z_d]$ then writes $1$ as a combination of $G$ and $H$ with coefficients in $K[z_d]$, and clearing the denominators of these coefficients gives $a$, $b$ and $c$.
 
 ## Sources
 

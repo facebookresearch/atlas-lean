@@ -16,7 +16,7 @@ None.
 
 The proof follows Melczer's route. Move $w$ to the origin. Make an invertible linear change of variables after which the coefficient of the highest power of $z_n$ in $H$ is a nonzero constant, so that $H(\hat z,\cdot)$, with $\hat z=(z_1,\ldots,z_{n-1})$, has the same degree for every $\hat z$ and the continuity of roots applies; $A$ and $H$ stay relatively prime, since the change is a ring automorphism. Take the [elimination identity](elimination-identity-for-coprime-polynomials.md) $a(\hat z)=b(z)A(z)+c(z)H(z)$ with $a\ne 0$, and choose $\hat z$ near $0$ with $a(\hat z)\ne 0$. Take a root $t$ of $H(\hat z,\cdot)$ near $0$. Then $a(\hat z)=b(\hat z,t)\,A(\hat z,t)$, so $A(\hat z,t)\ne 0$ at the point $(\hat z,t)$ near the origin.
 
-A complete expansion adds a page for the linear change of variables: for a nonzero $H\in\mathbb C[z_1,\ldots,z_n]$ there is an invertible linear change of variables after which the coefficient of the highest power of $z_n$ in $H$ is a nonzero constant. Melczer's Problem 3.2 asks for the weaker property that $H(0,\ldots,0,z_n)$ is not identically zero.
+A complete expansion adds a page for the linear change of variables: for a nonzero $H\in\mathbb C[z_1,\ldots,z_n]$ there is an invertible linear change of variables after which the coefficient of the highest power of $z_n$ in $H$ is a nonzero constant.
 
 ## Sources
 
