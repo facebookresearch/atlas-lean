@@ -14,6 +14,7 @@ public import Mathlib.Topology.Algebra.Group.CompactOpen
 public import Mathlib.Data.ZMod.QuotientGroup
 public import MathlibExt.Topology.Covering.LiftingCriterion
 public import MathlibExt.Topology.Covering.Lemmas
+import MathlibExt.Topology.Covering.CyclicWedge
 import Mathlib.Tactic
 
 /-! # Winding of the circle-valued norm along a finite cover
@@ -95,11 +96,8 @@ lemma norm_pull (hp : IsCoveringMap p) [∀ b, Finite (p ⁻¹' {b})] (h : C(B, 
     show ∀ e : p ⁻¹' {b}, p e.val = b from fun e ↦ e.property]
 
 private def towerFiber {Y : Type*} (q : Y → E) (b : B) :
-    (Σ e : p ⁻¹' {b}, q ⁻¹' { e.val }) ≃ (p ∘ q) ⁻¹' {b} where
-  toFun z := ⟨z.2.val, (congrArg p z.2.property).trans z.1.property⟩
-  invFun z := ⟨⟨q z.val, z.property⟩, ⟨z.val, rfl⟩⟩
-  left_inv := by rintro ⟨⟨e, he⟩, ⟨y, hy⟩⟩; change q y = e at hy; subst e; rfl
-  right_inv _ := rfl
+    (Σ e : p ⁻¹' {b}, q ⁻¹' { e.val }) ≃ (p ∘ q) ⁻¹' {b} :=
+  Equiv.sigmaSubtypeFiberEquivSubtype q fun _ ↦ Iff.rfl
 
 /-- **Fibre sums compose in a tower of finite covering maps.**
 
@@ -133,12 +131,8 @@ private def pullFiber {Y : Type*} (s : Y → B) (y : Y) :
 private lemma baseChange_value {Y : Type*} (s : Y → B) (hp : IsCoveringMap p)
     [∀ b, Finite (p ⁻¹' {b})] (f : C(E, M)) (y : Y) :
     norm hp f (s y) =
-      ∑ᶠ z : (Function.Pullback.fst (f := s) (g := p) ⁻¹' {y}), f z.val.snd := by
-  classical
-  let e := pullFiber (p := p) s y; let _ := Fintype.ofFinite (p ⁻¹' {s y})
-  let _ := Fintype.ofEquiv _ e.symm
-  rw [norm_value, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype]
-  exact (e.sum_comp (fun z ↦ f z.val)).symm
+      ∑ᶠ z : (Function.Pullback.fst (f := s) (g := p) ⁻¹' {y}), f z.val.snd :=
+  (finsum_comp_equiv (pullFiber (p := p) s y) (f := fun z ↦ f z.val)).symm
 
 /-! ## Increments of lifts to the real line -/
 
@@ -544,16 +538,8 @@ lemma norm_add [∀ b, Finite (p ⁻¹' {b})] (f g : C(E, M)) :
     Finset.sum_add_distrib]
 
 private def sumFiber {Y : Type*} {q : Y → B} (b : B) :
-    (p ⁻¹' {b}) ⊕ (q ⁻¹' {b}) ≃ (Sum.elim p q) ⁻¹' {b} where
-  toFun :=
-    Sum.elim (fun e ↦ ⟨Sum.inl e.val, e.property⟩) (fun e ↦ ⟨Sum.inr e.val, e.property⟩)
-  invFun
-    z :=
-    match z with
-    | ⟨.inl e, h⟩ => .inl ⟨e, h⟩
-    | ⟨.inr e, h⟩ => .inr ⟨e, h⟩
-  left_inv z := by cases z <;> rfl
-  right_inv z := by rcases z with ⟨e | e, h⟩ <;> rfl
+    (p ⁻¹' {b}) ⊕ (q ⁻¹' {b}) ≃ (Sum.elim p q) ⁻¹' {b} :=
+  (Equiv.subtypeSum (p := fun z ↦ Sum.elim p q z = b)).symm
 
 lemma sum_value {Y : Type*} [TopologicalSpace Y] {q : Y → B} (hq : IsCoveringMap q)
     [∀ b, Finite (p ⁻¹' {b})] [∀ b, Finite (q ⁻¹' {b})] (f : C(E, M)) (g : C(Y, M))
@@ -734,40 +720,7 @@ lemma split_winding (m n : ℕ) [NeZero m] [NeZero n]
       winding f positiveTurn + winding g positiveTurn :=
   by rw [splitNorm_eq, winding_add, power_winding, power_winding]
 
-private def move (m : ℕ) (x : UnitAddCircle) : C(unitInterval, UnitAddCircle) :=
-  ⟨fun t ↦ x + π ((t : ℝ) / m),
-    continuous_const.add (circleCover.continuous.comp (continuous_subtype_val.div_const _))⟩
-
-private lemma move_proj (m : ℕ) [NeZero m] (x : UnitAddCircle) (hx : m • x = 0)
-    (t : unitInterval) : m • move m x t = positiveTurn t := by
-  change m • (x + π ((t : ℝ) / m)) = _
-  rw [nsmul_add, hx, zero_add, div_sheet, positive_val]
-
-private lemma move_start (m : ℕ) (x : UnitAddCircle) : move m x 0 = x := by
-  change x + π (0 / m) = _; simp
-
 local notation:max "splitPerm" m:arg n:arg => perm (split_cover m n) positiveTurn
-private lemma split_left (m n : ℕ) [NeZero m] [NeZero n] (x : UnitAddCircle)
-    (hx : m • x = 0) :
-    (splitPerm m n (⟨Sum.inl x, hx⟩ : splitPower m n ⁻¹' {0})).val =
-      Sum.inl (x + ((1 / (m : ℝ) : ℝ) : UnitAddCircle)) := by
-  let L :=
-    (⟨Sum.inl, continuous_inl⟩ : C(UnitAddCircle, UnitAddCircle ⊕ UnitAddCircle)).comp
-      (move m x)
-  exact
-    (split_cover m n).monodromy_eq_apply_one (e := ⟨Sum.inl x, hx⟩) (γ := positiveTurn)
-      (Γ := L) (funext fun t ↦ move_proj m x hx t) (congrArg Sum.inl (move_start m x))
-
-private lemma split_right (m n : ℕ) [NeZero m] [NeZero n] (x : UnitAddCircle)
-    (hx : n • x = 0) :
-    (splitPerm m n (⟨Sum.inr x, hx⟩ : splitPower m n ⁻¹' {0})).val =
-      Sum.inr (x + ((1 / (n : ℝ) : ℝ) : UnitAddCircle)) := by
-  let L :=
-    (⟨Sum.inr, continuous_inr⟩ : C(UnitAddCircle, UnitAddCircle ⊕ UnitAddCircle)).comp
-      (move n x)
-  exact
-    (split_cover m n).monodromy_eq_apply_one (e := ⟨Sum.inr x, hx⟩) (γ := positiveTurn)
-      (Γ := L) (funext fun t ↦ move_proj n x hx t) (congrArg Sum.inr (move_start n x))
 
 private def zeroLabels (m : ℕ) [NeZero m] : ZMod m ≃ powMap m ⁻¹' {0} :=
   (powerLabels m 0).trans (Equiv.subtypeEquivRight (fun x ↦ by simp))
@@ -798,25 +751,41 @@ the index $j+1$ and on the second to the index $k+1$; it does not exchange compo
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 the author’s online edition, §1.1, Theorem 1.7, pp. 29–30, for positive circle winding, and
-§1.3, pp. 68–69, for endpoint permutations of circle covers. The norm and its concrete readout
-are derived here. -/
+§1.3, pp. 68–69, for the forward endpoint permutation. The two labelled translations are
+computed here. -/
 lemma split_step (m n : ℕ) [NeZero m] [NeZero n] (j : ZMod m ⊕ ZMod n) :
     splitPerm m n (splitRoots m n j) = splitRoots m n (j.map (· + 1) (· + 1)) := by
   cases j with
   | inl j =>
-    apply Subtype.ext; rw [Sum.map_inl, splitRoots_left]
-    change (splitPerm m n ⟨.inl (zeroLabels m j).val, _⟩).val = _
-    refine (split_left m n _ (zeroLabels m j).property).trans ?_
-    rw [zeroLabels_at, map_add]; congr 2
-    simpa only [Int.cast_one, Int.cast_ofNat] using
-      (ZMod.toAddCircle_intCast (N := m) (1 : ℤ)).symm
+    let L : C(unitInterval, UnitAddCircle ⊕ UnitAddCircle) :=
+      ⟨fun t ↦ Sum.inl ((CyclicWedgeCover.edge () m j t).val.1),
+        continuous_inl.comp (continuous_fst.comp
+          (continuous_subtype_val.comp (CyclicWedgeCover.edge () m j).continuous))⟩
+    have h : splitPower m n ∘ L = positiveTurn := funext fun t ↦
+      (congrArg (fun w : CyclicWedgeCover.base () ↦ w.val.1)
+        (CyclicWedgeCover.projection_edge () m j t)).trans (positive_val t).symm
+    have h0 : L 0 = (splitRoots m n (.inl j)).val :=
+      (congrArg (fun w : CyclicWedgeCover.total () m ↦ Sum.inl w.val.1)
+        (CyclicWedgeCover.edge () m j).source).trans (splitRoots_left m n j).symm
+    apply Subtype.ext
+    exact ((split_cover m n).monodromy_eq_apply_one (Γ := L) h h0).trans
+      ((congrArg (fun w : CyclicWedgeCover.total () m ↦ Sum.inl w.val.1)
+        (CyclicWedgeCover.edge () m j).target).trans (splitRoots_left m n (j + 1)).symm)
   | inr j =>
-    apply Subtype.ext; rw [Sum.map_inr, splitRoots_right]
-    change (splitPerm m n ⟨.inr (zeroLabels n j).val, _⟩).val = _
-    refine (split_right m n _ (zeroLabels n j).property).trans ?_
-    rw [zeroLabels_at, map_add]; congr 2
-    simpa only [Int.cast_one, Int.cast_ofNat] using
-      (ZMod.toAddCircle_intCast (N := n) (1 : ℤ)).symm
+    let L : C(unitInterval, UnitAddCircle ⊕ UnitAddCircle) :=
+      ⟨fun t ↦ Sum.inr ((CyclicWedgeCover.edge () n j t).val.1),
+        continuous_inr.comp (continuous_fst.comp
+          (continuous_subtype_val.comp (CyclicWedgeCover.edge () n j).continuous))⟩
+    have h : splitPower m n ∘ L = positiveTurn := funext fun t ↦
+      (congrArg (fun w : CyclicWedgeCover.base () ↦ w.val.1)
+        (CyclicWedgeCover.projection_edge () n j t)).trans (positive_val t).symm
+    have h0 : L 0 = (splitRoots m n (.inr j)).val :=
+      (congrArg (fun w : CyclicWedgeCover.total () n ↦ Sum.inr w.val.1)
+        (CyclicWedgeCover.edge () n j).source).trans (splitRoots_right m n j).symm
+    apply Subtype.ext
+    exact ((split_cover m n).monodromy_eq_apply_one (Γ := L) h h0).trans
+      ((congrArg (fun w : CyclicWedgeCover.total () n ↦ Sum.inr w.val.1)
+        (CyclicWedgeCover.edge () n j).target).trans (splitRoots_right m n (j + 1)).symm)
 
 /-! ## Arguments and winding tests for circle maps -/
 
