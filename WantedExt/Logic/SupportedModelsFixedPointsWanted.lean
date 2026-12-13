@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Languages.LogicProgramming.NormalProgram.SetSemantics
-public import WantedExt.Logic.SupportedModelsWanted
+public import CSLibExt.Logic.SupportedModels
 
 /-! # Supported models as fixed points -/
 
