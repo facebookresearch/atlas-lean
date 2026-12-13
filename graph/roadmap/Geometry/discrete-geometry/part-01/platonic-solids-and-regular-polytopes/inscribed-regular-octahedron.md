@@ -16,4 +16,4 @@ Statement prerequisites:
 
 ## Sources
 
-- Euclid, *Elements*, Book XIII, Proposition 14.
+- Euclid, *Elements*, in D. E. Joyce's online edition (Clark University), [Book XIII, Proposition 14](https://mathcs.clarku.edu/~djoyce/elements/bookXIII/propXIII14.html).
