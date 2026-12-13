@@ -13,6 +13,7 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 - [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md)
 - [Liouville's theorem for bounded harmonic functions on $\mathbb{R}^n$](liouville-theorem-for-bounded-harmonic-functions.md)
 - [Harmonic functions of polynomial growth on $\mathbb{R}^n$ are polynomials](harmonic-functions-of-polynomial-growth-are-polynomials.md)
+- [A sharp three-circle deficit bound for approximation by one harmonic degree](three-circle-deficit-for-harmonic-series.md)
 - [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md)
 - [Harmonic functions with the same derivatives at a point of a connected open set coincide](harmonic-functions-with-equal-derivatives-at-a-point-coincide.md)
 - [Compactness of sequences of harmonic functions bounded in $L^1$ on compact sets](compactness-of-locally-integrable-bounded-harmonic-sequences.md)
