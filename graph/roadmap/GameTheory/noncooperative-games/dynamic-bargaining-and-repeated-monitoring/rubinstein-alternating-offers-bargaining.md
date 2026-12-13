@@ -1,6 +1,6 @@
-# Rubinstein's Alternating-Offers Bargaining Theorem
+# Rubinstein's alternating-offers bargaining theorem
 
-In the alternating-offers bargaining game with discount factors $\delta_1,\delta_2\in(0,1)$, set
+In the [alternating-offers bargaining game](alternating-offers-bargaining-game.md) with discount factors $\delta_1,\delta_2\in(0,1)$, set
 
 $$
 x^*=\frac{1-\delta_2}{1-\delta_1\delta_2},\qquad y^*=\frac{1-\delta_1}{1-\delta_1\delta_2}.
@@ -10,11 +10,11 @@ The game has a unique subgame-perfect equilibrium. In it, player 1 always propos
 
 ## Depends on
 
-- [Alternating-Offers and Public-Monitoring Models](alternating-offers-and-public-monitoring-models.md)
+- [Alternating-offers bargaining game](alternating-offers-bargaining-game.md)
 
 ## Proof depends on
 
-- [Alternating-Offers and Public-Monitoring Models](alternating-offers-and-public-monitoring-models.md)
+- [One-shot deviation principle for infinite-horizon games](one-shot-deviation-principle-infinite-horizon.md)
 
 ## Expansion
 

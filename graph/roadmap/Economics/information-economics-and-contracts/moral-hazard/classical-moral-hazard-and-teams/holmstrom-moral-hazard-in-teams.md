@@ -1,6 +1,6 @@
-# Holmström's Moral Hazard in Teams Theorem
+# Holmström's moral hazard in teams theorem
 
-Consider a team of $n\ge 2$ agents. Agent $i$ chooses an effort $a_i\ge 0$ at cost $v_i(a_i)$, where $v_i$ is strictly increasing, convex and differentiable with $v_i(0)=0$, and output $x(a)$ is strictly increasing, concave and differentiable in the effort profile $a=(a_1,\dots,a_n)$, with $x(0)=0$. Under a sharing rule $s$, agent $i$ receives $s_i\bigl(x(a)\bigr)-v_i(a_i)$. Let $a^*$ be an efficient effort profile with $a_i^*\gt 0$ for every $i$.
+Consider a [team](moral-hazard-team-production-model.md) of $n\ge 2$ agents in which each cost $v_i$ is strictly increasing, convex and differentiable with $v_i(0)=0$, and output $x(a)$ is strictly increasing, concave and differentiable in the effort profile $a=(a_1,\dots,a_n)$, with $x(0)=0$. Let $a^*$ be an efficient effort profile with $a_i^*\gt 0$ for every $i$.
 
 1. (Impossibility.) There is no budget-balanced profile of differentiable sharing rules under which $a^*$ is a Nash equilibrium.
 
@@ -10,12 +10,7 @@ Efficient incentives in a team therefore require that the team's output not alwa
 
 ## Depends on
 
-- [Principal–Agent Moral Hazard Model](principal-agent-moral-hazard-model.md)
-- [Existence of a mixed Nash equilibrium](../../../GameTheory/noncooperative-games/nash-s-theorem/exists-is-mixed-nash.md)
-
-## Proof depends on
-
-- [Principal–Agent Moral Hazard Model](principal-agent-moral-hazard-model.md)
+- [Team production under moral hazard](moral-hazard-team-production-model.md)
 
 ## Expansion
 
@@ -23,4 +18,4 @@ A proof must show that at a Nash equilibrium with interior efforts each agent's 
 
 ## Sources
 
-- Bengt Holmström, "Moral Hazard in Teams", *The Bell Journal of Economics* 13(2):324–340, 1982, [doi:10.2307/3003457](https://doi.org/10.2307/3003457).
+- Bengt Holmström, "Moral Hazard in Teams", *The Bell Journal of Economics* 13(2):324–340, 1982, [doi:10.2307/3003457](https://doi.org/10.2307/3003457), Section 2, Theorem 1 (impossibility under budget balance) and Theorem 2 with the sharing rules (8) (budget breaking).

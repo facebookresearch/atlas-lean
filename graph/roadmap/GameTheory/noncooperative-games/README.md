@@ -18,6 +18,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Verification of Nash equilibria](verification-of-nash-equilibria/README.md)
 - [Atomic congestion games with affine delays](atomic-congestion-games-with-affine-delays/README.md)
 - [Best responses to the history of play](best-responses-to-the-history-of-play/README.md)
+- [Dynamic bargaining and repeated monitoring](dynamic-bargaining-and-repeated-monitoring/README.md)
 - [No-regret dynamics](no-regret-dynamics/README.md)
 - [Price of anarchy](price-of-anarchy/README.md)
 - [Regret and empirical equilibria](regret-and-empirical-equilibria/README.md)

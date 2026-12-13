@@ -1,4 +1,4 @@
-# Holmström–Milgrom Linear Contracts under Brownian Moral Hazard
+# Holmström–Milgrom linear contracts under Brownian moral hazard
 
 On the time interval $[0,1]$, an agent controls the drift of a one-dimensional output process
 
@@ -6,9 +6,9 @@ $$
 dX_t=\mu_t\,dt+\sigma\,dB_t,\qquad X_0=0,
 $$
 
-where $B$ is a standard Brownian motion and $\sigma\gt 0$. Assume the following.
+where $B$ is a standard [Brownian motion](../../../../Probability/not-yet-classified/part-17/standard-brownian-law/is-brownian-real.md) and $\sigma\gt 0$. Assume the following.
 
-- **Drift.** At each date the agent chooses the drift $\mu_t$ from a compact, hence bounded, convex set $A\subset\mathbb{R}$ with nonempty interior, and the drift process is adapted to the observed path of $X$.
+- **Drift.** At each date the agent chooses the drift $\mu_t$ from a compact convex set $A\subset\mathbb{R}$ with nonempty interior, and the drift process is adapted to the observed path of $X$.
 
 - **Effort cost.** The flow cost $c\colon A\to\mathbb{R}$ of effort is strictly convex and continuously differentiable.
 
@@ -28,12 +28,11 @@ and the optimal slope is $\beta=c'(\mu)$. More generally, when output is a vecto
 
 ## Depends on
 
-- [Principal–Agent Moral Hazard Model](principal-agent-moral-hazard-model.md)
+- [Is Brownian Real](../../../../Probability/not-yet-classified/part-17/standard-brownian-law/is-brownian-real.md)
 
 ## Proof depends on
 
-- [Principal–Agent Moral Hazard Model](principal-agent-moral-hazard-model.md)
-- [Girsanov change of measure for bounded drift](../../../Probability/stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md)
+- [Girsanov change of measure for bounded drift](../../../../Probability/stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md)
 
 ## Expansion
 

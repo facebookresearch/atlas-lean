@@ -1,4 +1,4 @@
-# Non-Atomic Games and the Space pNA
+# Non-atomic games and the space pNA
 
 Let $(I,\mathcal{C})$ be a measurable space isomorphic to the unit interval with its Borel sets; the points of $I$ are the players and the members of $\mathcal{C}$ are the coalitions. A **game** is a function $v:\mathcal{C}\to\mathbb{R}$ with $v(\emptyset)=0$. A game is **monotonic** if $v(S)\le v(T)$ whenever $S\subseteq T$. The **variation norm** of a game is
 

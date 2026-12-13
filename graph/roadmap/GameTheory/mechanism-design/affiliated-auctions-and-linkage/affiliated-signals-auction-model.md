@@ -1,4 +1,4 @@
-# Affiliated Signals Auction Model
+# Affiliated signals auction model
 
 **Affiliation.** For $z,z'\in\mathbb{R}^k$ write $z\vee z'$ and $z\wedge z'$ for the componentwise maximum and minimum. Random variables $Z=(Z_1,\dots,Z_k)$ with joint density $f$ on a product of intervals are **affiliated** if
 
@@ -16,11 +16,7 @@ where the same function $u$ applies to every bidder, is symmetric in its last $n
 
 **Auction formats.** In the **first-price** sealed-bid auction the highest bidder wins and pays her bid. In the **second-price** sealed-bid auction the highest bidder wins and pays the second-highest bid. In the **Dutch** auction the price falls continuously until a bidder accepts it. In the **English** auction the price rises continuously, each bidder's decision to drop out is publicly observed, and the last remaining bidder wins at the price at which the second-to-last bidder dropped out. A **revelation policy** of the seller is a commitment, made before bidding, to publicly announce a function of $X_0$.
 
-An equilibrium is a Bayesian Nash equilibrium of the auction game; a **symmetric equilibrium** is one in which all bidders use the same bidding strategy.
-
-## Depends on
-
-- [Existence of a mixed Nash equilibrium](../../../GameTheory/noncooperative-games/nash-s-theorem/exists-is-mixed-nash.md)
+An equilibrium is a Bayesian Nash equilibrium of the auction game: a profile of bidding strategies, each mapping a bidder's information to her bids, such that each bidder's strategy maximizes her expected payoff given her own signal and the others' strategies. A **symmetric equilibrium** is one in which all bidders use the same bidding strategy.
 
 ## Sources
 

@@ -1,23 +1,16 @@
-# Rothschild–Stiglitz Competitive Insurance Screening Theorem
+# Rothschild–Stiglitz competitive insurance screening theorem
 
-In the competitive insurance screening model:
+In the [Rothschild–Stiglitz insurance market](rothschild-stiglitz-insurance-market.md):
 
 1. (No pooling.) No Rothschild–Stiglitz equilibrium is pooling.
 
 2. (Uniqueness of the candidate.) In every equilibrium the high-risk individuals buy the full-insurance contract $\alpha_H$ at their fair odds, which leaves wealth $W-p_Hd$ in both states, and the low-risk individuals buy the contract $\alpha_L$ that maximizes $V(p_L,\alpha)$ among the contracts with $\Pi(p_L,\alpha)=0$ and $V(p_H,\alpha)\le V(p_H,\alpha_H)$. In particular there is at most one equilibrium, and in it the low-risk individuals are only partially insured.
 
-3. (Existence.) The pair $\lbrace\alpha_H,\alpha_L\rbrace$ is an equilibrium if and only if no contract $\alpha$ with $V(p_L,\alpha)\gt V(p_L,\alpha_L)$ makes positive expected profit when bought by the whole population, that is, at the average loss probability $\bar p=\lambda p_H+(1-\lambda)p_L$. Consequently no equilibrium exists when the fraction $\lambda$ of high-risk individuals is sufficiently small.
-
-As is standard, equilibrium contracts must earn nonnegative expected profit, and a deviating contract breaks an equilibrium only if it earns strictly positive expected profit.
+3. (Existence.) The pair $\lbrace\alpha_H,\alpha_L\rbrace$ is an equilibrium if and only if no contract $\alpha$ with $V(p_L,\alpha)\gt V(p_L,\alpha_L)$ makes strictly positive expected profit when bought by the whole population, that is, at the average loss probability $\bar p=\lambda p_H+(1-\lambda)p_L$. Consequently no equilibrium exists when the fraction $\lambda$ of high-risk individuals is sufficiently small.
 
 ## Depends on
 
-- [Signaling, Screening and Durable-Monopoly Models](signaling-screening-and-durable-monopoly-models.md)
-- [Von Neumann–Morgenstern expected utility representation](../../choice-and-utility/von-neumann-morgenstern-expected-utility-theorem/exists-is-expected-utility-representatio-2-2.md)
-
-## Proof depends on
-
-- [Signaling, Screening and Durable-Monopoly Models](signaling-screening-and-durable-monopoly-models.md)
+- [Rothschild–Stiglitz insurance market](rothschild-stiglitz-insurance-market.md)
 
 ## Expansion
 
@@ -25,4 +18,4 @@ A proof must show that at any pooling contract the indifference curves of the tw
 
 ## Sources
 
-- Michael Rothschild and Joseph Stiglitz, "Equilibrium in Competitive Insurance Markets: An Essay on the Economics of Imperfect Information", *The Quarterly Journal of Economics* 90(4):629–649, 1976, [doi:10.2307/1885326](https://doi.org/10.2307/1885326).
+- Michael Rothschild and Joseph Stiglitz, "Equilibrium in Competitive Insurance Markets: An Essay on the Economics of Imperfect Information", *The Quarterly Journal of Economics* 90(4):629–649, 1976, [doi:10.2307/1885326](https://doi.org/10.2307/1885326), Section I.6 (equilibrium with two classes of customers).

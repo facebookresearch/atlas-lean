@@ -1,8 +1,8 @@
-# Milgrom–Weber Linkage Principle and Auction Revenue Ranking
+# Milgrom–Weber linkage principle and auction revenue ranking
 
-In the symmetric model with affiliated signals, suppose that there are $n\ge 2$ risk-neutral bidders and that the joint density $f$ of $(S,X_1,\dots,X_n)$ is symmetric in the signals, affiliated, and positive and continuous on its exact support, a product of bounded intervals; in item 3 the same is assumed of the joint density of $(S,X_0,X_1,\dots,X_n)$. Let $Y_1=\max_{j\ne 1}X_j$ and $v(x,y)=\mathbb{E}\bigl[V_1\mid X_1=x,\ Y_1=y\bigr]$, and suppose that $v(x,y)$ is strictly increasing in $x$. Then the following hold.
+In the [symmetric model with affiliated signals](affiliated-signals-auction-model.md), suppose that there are $n\ge 2$ risk-neutral bidders and that the joint density $f$ of $(S,X_1,\dots,X_n)$ is symmetric in the signals, affiliated, and positive and continuous on its exact support, a product of bounded intervals; in item 3 the same is assumed of the joint density of $(S,X_0,X_1,\dots,X_n)$. Let $Y_1=\max_{j\ne 1}X_j$ and $v(x,y)=\mathbb{E}\bigl[V_1\mid X_1=x,\ Y_1=y\bigr]$, and suppose that $v(x,y)$ is strictly increasing in $x$. Then the following hold.
 
-1. (Equilibria.) The first-price, second-price and English auctions have symmetric equilibria in nondecreasing bidding strategies. In the second-price auction the symmetric equilibrium strategy is
+1. (Equilibria.) The first-price, second-price and English auctions have symmetric equilibria in nondecreasing bidding strategies. In the second-price auction a symmetric equilibrium strategy is
 
     $$
     b(x)=v(x,x)=\mathbb{E}\bigl[V_1\mid X_1=x,\ Y_1=x\bigr].
@@ -16,11 +16,7 @@ The common mechanism is linkage: the more closely the price paid by the winner i
 
 ## Depends on
 
-- [Affiliated Signals Auction Model](affiliated-signals-auction-model.md)
-
-## Proof depends on
-
-- [Affiliated Signals Auction Model](affiliated-signals-auction-model.md)
+- [Affiliated signals auction model](affiliated-signals-auction-model.md)
 
 ## Expansion
 

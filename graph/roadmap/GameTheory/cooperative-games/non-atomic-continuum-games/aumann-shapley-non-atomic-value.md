@@ -1,4 +1,4 @@
-# Aumann–Shapley Value for Non-Atomic Games
+# Aumann–Shapley value for non-atomic games
 
 There is a unique value $\varphi$ on the space $pNA$. It maps $pNA$ into $NA$ and satisfies $\lVert\varphi v\rVert\le\lVert v\rVert$ for every $v\in pNA$.
 
@@ -12,11 +12,8 @@ Each player is thus credited with its marginal contribution to coalitions drawn 
 
 ## Depends on
 
-- [Non-Atomic Games and the Space pNA](non-atomic-game-space-pna.md)
-
-## Proof depends on
-
-- [Non-Atomic Games and the Space pNA](non-atomic-game-space-pna.md)
+- [Non-atomic games and the space pNA](non-atomic-game-space-pna.md)
+- [Lyapunov convexity theorem](../../../MeasureTheory/measures/lyapunov-convexity-theorem/lyapunov-convexity.md)
 
 ## Expansion
 
