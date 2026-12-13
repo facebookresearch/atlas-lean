@@ -2,15 +2,6 @@
 
 Let $A$ be a unique factorization domain with field of fractions $F$, and let $f \in A[X]$. If $f = gh$ for two nonconstant polynomials $g, h \in F[X]$, then $f = g'h'$ for two nonconstant polynomials $g', h' \in A[X]$.
 
-## Depends on
-
-- [Field](../../../Algebra/rings-and-fields/field.md)
-- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Proof depends on
-
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-
 ## Sources
 
 - J. S. Milne, *A Primer of Commutative Algebra*, version 4.03, 23 March 2020, https://www.jmilne.org/math/xnotes/CA.pdf, Section 4 (Unique factorization), Proposition 4.5, p. 16.
