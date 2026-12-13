@@ -18,12 +18,12 @@ open Finset
 open scoped BigOperators
 
 /-- **A sharp odds-spread test guarantees local log-concavity for every binomial mixture.**
-For a common panel length $N$, bound all latent odds between positive $L$ and $H$.
-At the middle of three consecutive count bins let $A,B,C$ be the three binomial
-coefficients. Every mixture is log-concave there if $4LH B^2\ge AC(L+H)^2$.
-This threshold is exact: at the two endpoint odds choose the weights so they contribute
-equally to the middle bin. Weights in the formula absorb the zero-success factor;
-any positive overall rescaling leaves the local test unchanged.
+For a common panel length $N$, bound all latent odds of a finite mixture between positive $L$ and
+$H$. At the middle of three consecutive count bins let $A,B,C$ be the three binomial coefficients.
+Every mixture is log-concave there if $4LH B^2\ge AC(L+H)^2$. This threshold is exact: at the two
+endpoint odds choose the weights so they contribute equally to the middle bin. Weights in the
+formula absorb the zero-success factor; any positive overall rescaling leaves the local test
+unchanged.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a), p. 239, asks about bits drawn independently at a
