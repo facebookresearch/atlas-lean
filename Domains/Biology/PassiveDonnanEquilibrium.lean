@@ -540,8 +540,9 @@ private theorem eqState_potential (p : Parameters) (j : Fin 2) :
       = p.R * p.T / p.F * Real.log (denominator p j / (2 * p.bath 2)) :=
   rfl
 
-/-- The equilibrium concentrations balance charge:
-`[Na]_j + [K]_j - [Cl]_j + z_j ξ_j = 0`. -/
+/-- For positive bath concentrations and `Y`, with `O_e = ∑ᵢ [i]_e + Y` and `D_j ≠ 0`, the Donnan
+concentrations balance charge:
+`2 [Na]_e [Cl]_e / D_j + 2 [K]_e [Cl]_e / D_j − D_j / 2 + z_j ξ_j = 0`. -/
 private theorem ion_balance (p : Parameters) (hBath : ∀ i, 0 < p.bath i)
     (hY : 0 < p.Y) (hOsmolarity : p.O = (∑ i, p.bath i) + p.Y) (j : Fin 2)
     (hD0 : denominator p j ≠ 0) :
@@ -576,8 +577,8 @@ private theorem ionFlux_k2 (p : Parameters) (s : State) (i : Fin 3) :
         MathlibExt.Biology.Biophysics.MembraneCable.nernstPotential p.R p.T
           (ionValence i) p.F (p.bath i) (concentration s 1 i)) := rfl
 
-/-- For a monovalent cation, the bath-side driving force vanishes at the Donnan
-concentrations. -/
+/-- For nonzero `b`, `b2` and `D`, the bath-side driving force of a monovalent cation vanishes at
+concentration `2 b b2 / D` and potential `(RT/F) log (D / (2 b2))`. -/
 private theorem bath_factor_cation (R T F b b2 D : ℝ) (hb : b ≠ 0)
     (hb2 : b2 ≠ 0) (hD : D ≠ 0) :
     0 - R * T / F * Real.log (D / (2 * b2))
@@ -588,8 +589,8 @@ private theorem bath_factor_cation (R T F b b2 D : ℝ) (hb : b ≠ 0)
   rw [hinv, Real.log_inv]
   ring
 
-/-- For chloride, the bath-side driving force vanishes at the Donnan
-concentrations. -/
+/-- For nonzero `b2` and `D`, the bath-side driving force of chloride vanishes at concentration
+`D / 2` and potential `(RT/F) log (D / (2 b2))`. -/
 private theorem bath_factor_anion (R T F b2 D : ℝ) (hb2 : b2 ≠ 0)
     (hD : D ≠ 0) :
     0 - R * T / F * Real.log (D / (2 * b2))
@@ -599,8 +600,9 @@ private theorem bath_factor_anion (R T F b2 D : ℝ) (hb2 : b2 ≠ 0)
   rw [heq]
   ring
 
-/-- For a monovalent cation, the A-to-B driving force vanishes at the Donnan
-concentrations. -/
+/-- For nonzero `b`, `b2`, `DA` and `DB`, the A-to-B driving force of a monovalent cation vanishes
+at concentrations `2 b b2 / DA` in A and `2 b b2 / DB` in B and potentials
+`(RT/F) log (DA / (2 b2))` in A and `(RT/F) log (DB / (2 b2))` in B. -/
 private theorem ab_factor_cation (R T F b b2 DA DB : ℝ) (hb : b ≠ 0)
     (hb2 : b2 ≠ 0) (hDA : DA ≠ 0) (hDB : DB ≠ 0) :
     R * T / F * Real.log (DA / (2 * b2)) - R * T / F * Real.log (DB / (2 * b2))
@@ -619,8 +621,9 @@ private theorem ab_factor_cation (R T F b b2 DA DB : ℝ) (hb : b ≠ 0)
   rw [hratio, ← mul_sub, hlog]
   ring
 
-/-- For chloride, the A-to-B driving force vanishes at the Donnan
-concentrations. -/
+/-- For nonzero `b2`, `DA` and `DB`, the A-to-B driving force of chloride vanishes at
+concentrations `DA / 2` in A and `DB / 2` in B and potentials `(RT/F) log (DA / (2 b2))` in A
+and `(RT/F) log (DB / (2 b2))` in B. -/
 private theorem ab_factor_anion (R T F b2 DA DB : ℝ) (hb2 : b2 ≠ 0)
     (hDA : DA ≠ 0) (hDB : DB ≠ 0) :
     R * T / F * Real.log (DA / (2 * b2)) - R * T / F * Real.log (DB / (2 * b2))
