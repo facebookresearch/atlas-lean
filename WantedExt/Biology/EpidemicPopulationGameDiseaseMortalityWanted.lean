@@ -25,47 +25,56 @@ open MathlibExt.Analysis.Convex.ConstrainedOptimization
 open MathlibExt.GameTheory.EvolutionaryDynamicsModel
 open Domains.Biology.Epidemiology.SIRSDiseaseMortality
 
-/-- **Global stability of an epidemic population game with disease deaths.** Let there be
-`N = n + 2` strategies, indexed in increasing order by `Fin N`, with strictly increasing
-transmission rates `β` and strictly decreasing inherent costs `c`. Set `c̃ i = c i - c (N - 1)`
-and `B(x) = βᵀx`, with population states in the simplex. Let the revision protocol `T` have
-nonnegative rates bounded by a positive constant and be Lipschitz on the simplex times the
-whole payoff space, with the product and vector sup norms. Assume Nash stationarity and
-`IsDeltaPassive T S 𝓟`: nonnegative storage and dissipation, each vanishing exactly at rest
-points, and at each `(x,p)` a derivative of `S` within the simplex times the whole payoff
-space satisfying `DS(V,u) ≤ -𝓟(x,p) + uᵀV` for all `u`, where `V = meanDynamic T`.
-Additionally, `𝓟` is Lipschitz on that whole domain and
-`𝓟(x, αp) ≥ 𝓟(x,p)` for every `α ≥ 1`.
+/-- **Global stability of an epidemic population game with disease deaths.** Let there be $n \ge 2$
+strategies $1, \dots, n$, with strictly increasing transmission rates
+$\vec\beta_1 < \dots < \vec\beta_n$ and strictly decreasing inherent costs $c_1 > \dots > c_n$. Set
+$\tilde c_i = c_i - c_n$ and $\mathcal B(x) = \vec\beta^{T} x$, with population states $x$ in the
+simplex $\mathbb X$. Let the rates of the revision protocol $\mathcal T$ be nonnegative and bounded
+by a positive constant on $\mathbb X$, and let $\mathcal T$ be Lipschitz on
+$\mathbb X \times \mathbb R^n$, with the max norm on pairs and the sup norm on vectors. Let
+$V(x, p)$ be the mean dynamic of $\mathcal T$, with
+$V_i = \sum_{j \ne i} x_j \mathcal T_{ji}(x, p) - x_i \sum_{j \ne i} \mathcal T_{ij}(x, p)$. Assume
+$\mathcal T$ is Nash stationary: for $x \in \mathbb X$, $V(x, p) = 0$ exactly when $x$ is a best
+response to $p$. Assume $\mathcal T$ is $\delta$-passive with storage $\mathcal S$ and dissipation
+$\mathcal P$: on $\mathbb X \times \mathbb R^n$, $\mathcal S \ge 0$ and $\mathcal P \ge 0$, each
+vanishing exactly where $V$ does, and at each such $(x, p)$ the storage has a derivative $D$ within
+$\mathbb X \times \mathbb R^n$ with $D(V(x, p), u) \le -\mathcal P(x, p) + u^{T} V(x, p)$ for every
+$u$. Assume also that $\mathcal P$ is Lipschitz on $\mathbb X \times \mathbb R^n$ and that
+$\mathcal P(x, p) \le \mathcal P(x, \alpha p)$ for $x \in \mathbb X$, every $p$ and every
+$\alpha \ge 1$.
 
-For the mortality-SIRS parameters assume `θ ≥ 0`, `0 < δ < γ`, `δ < ω` and `σ < β 0`,
-where `σ = θ + γ + δ` and `ω = θ + ψ`; the real parameters `ζ` and `ψ` have no further
-sign restrictions. Consecutive marginal cost ratios strictly decrease. Let `υ > 0` and
-`0 < c* < c̃ 0`, with `c* ≠ c̃ i` for every strategy. There is a unique minimizer `x*` of
-`B(x)` over simplex states with `c̃ᵀx ≤ c*`; it spends exactly `c*` and has positive weight
-on precisely two adjacent strategies. Its endemic infection level is minimal among all
-such feasible stationary populations.
+For the parameters $\theta, \zeta, \gamma, \psi, \delta$ of the normalized SIRS model with disease
+deaths, with $\sigma = \theta + \gamma + \delta$ and $\omega = \theta + \psi$, assume
+$\theta \ge 0$, $0 < \delta < \gamma$, $\delta < \omega$ and $\sigma < \vec\beta_1$; $\zeta$ and
+$\psi$ are otherwise unrestricted. Assume the consecutive marginal cost ratios
+$m_i = (c_i - c_{i+1})/(\vec\beta_{i+1} - \vec\beta_i)$ strictly decrease: $m_i > m_{i+1}$ for
+$1 \le i \le n - 2$. Let $\upsilon > 0$ and $0 < c^* < \tilde c_1$, with $c^* \ne \tilde c_i$ for
+every $i$. Then $\mathcal B$ has a unique minimizer $x^*$ over the feasible states $x \in \mathbb X$
+with $\tilde c^{T} x \le c^*$; it satisfies $\tilde c^{T} x^* = c^*$, gives positive weight to
+exactly two adjacent strategies and zero weight to the others, and
+$\hat I_{\mathcal B(x^*)} \le \hat I_{\mathcal B(x)}$ for every feasible $x$, where
+$(\hat I_b, \hat R_b)$ is the endemic equilibrium at transmission rate $b$.
 
-For every reward vector `r*` equal to `c̃` on the support of `x*` (and on all strategies
-when `N = 2`), and strictly less than `c̃` on unused strategies when `N > 2`, put
-`β* = B(x*)`, `(I*,R*) = (endemicI params β*, endemicR params β*)`,
-`r(q) = qβ + r*`, `p(q) = r(q) - c`, and
-`𝒮(I,R,B) = lyapunov params B I R + (υ²/2)(B-β*)²`.
-Thus its epidemic term is `Î_B log(Î_B/I) - (Î_B-I) + (a_B/2)(R̂_B-R)²`,
-where `a_B = B/(γ + δ R̂_B)`. Set `G(I,R,B) = -∂B 𝒮(I,R,B)` and
-`L(I,R,x,q) = 𝒮(I,R,B(x)) + S(x,p(q))`.
-The coupled field is `((B(1-I-R)+δI-σ)I, γI-ωR+δRI, V(x,p(q)), G(I,R,B))`.
-A forward trajectory satisfies these equations with derivatives within `[0,∞)`, including
-right derivatives at zero, and its population remains in the simplex. The state space is
-`Y = {(I,R,x,q) | 0<I≤1, 0≤R≤1-I, x∈simplex N, q∈ℝ}`.
+Let $r^*$ be a reward vector with $r^*_i = \tilde c_i$ for every $i$ with $x^*_i \ne 0$ (for every
+$i$ when $n = 2$), and with $r^*_i < \tilde c_i$ for every $i$ with $x^*_i = 0$ when $n > 2$. Put
+$\beta^* = \mathcal B(x^*)$, $(I^*, R^*) = (\hat I_{\beta^*}, \hat R_{\beta^*})$,
+$r(q) = q \vec\beta + r^*$ and $p(q) = r(q) - c$. Let
+$\mathscr S(I, R, b) = \mathscr V_b(I, R) + \frac{\upsilon^2}{2}(b - \beta^*)^2$, where
+$\mathscr V_b(I, R) = (I - \hat I_b) + \hat I_b \log(\hat I_b / I) + \frac{a_b}{2}(R - \hat R_b)^2$
+and $a_b = b / (\gamma + \delta \hat R_b)$, and set $G(I, R, b) = -\partial_b \mathscr S(I, R, b)$
+and $\mathcal L(I, R, x, q) = \mathscr S(I, R, \mathcal B(x)) + \mathcal S(x, p(q))$. The coupled
+field $F(I, R, x, q)$ has the components $(\mathcal B(x)(1 - I - R) + \delta I - \sigma) I$,
+$\gamma I - \omega R + \delta R I$, $V(x, p(q))$ and $G(I, R, \mathcal B(x))$. A forward trajectory
+$y(t) = (I, R, x, q)(t)$ satisfies $\dot y = F(y)$ for $t \ge 0$, with derivatives within
+$[0, \infty)$ and so the right derivative at $t = 0$, and keeps $x(t)$ in $\mathbb X$. The state
+space is $\mathbb Y = \{(I, R, x, q) : 0 < I \le 1,\ 0 \le R \le 1 - I,\ x \in \mathbb X\}$.
 
-The point `e* = (I*,R*,x*,0)` belongs to `Y` and is an equilibrium. On `Y`, `L ≥ 0` and
-`L(y)=0` exactly when `y=e*`. From every initial state in `Y` a forward trajectory exists.
-Every forward trajectory starting in `Y` stays there, has `e*` as a cluster point as
-`t → ∞`, and has no other such cluster point. These are the stability conditions of
-Definition 3, using cluster points as `t → ∞`.
-Along every such trajectory, `(I,R,x,q,B) → (I*,R*,x*,0,β*)`,
-`r(q(t))ᵀx(t) → c*`, and `t⁻¹ ∫₀ᵗ r(q(s))ᵀx(s) ds → c*`.
-The same policy applies to every protocol satisfying the stated assumptions.
+Then $e^* = (I^*, R^*, x^*, 0)$ lies in $\mathbb Y$ and $F(e^*) = 0$; on $\mathbb Y$,
+$\mathcal L \ge 0$ and $\mathcal L(y) = 0$ exactly when $y = e^*$; a forward trajectory exists from
+every initial state in $\mathbb Y$; and every forward trajectory starting in $\mathbb Y$ stays in
+$\mathbb Y$ for $t \ge 0$, has $e^*$ as a cluster point as $t \to \infty$ and no other cluster
+point, and satisfies $(I, R, x, q, \mathcal B(x))(t) \to (I^*, R^*, x^*, 0, \beta^*)$,
+$r(q(t))^{T} x(t) \to c^*$ and $\frac{1}{t}\int_0^t r(q(s))^{T} x(s)\,ds \to c^*$.
 
 Source: J. Certório, N. C. Martins and R. J. La, "Epidemic Population Games With
 Nonnegligible Disease Death Rate", IEEE Control Systems Letters 6 (2022), 3229–3234,
