@@ -87310,6 +87310,7 @@
 "InformationTheory.binaryRelativeEntropyTerm": "cf1ebabf5b10debf",
 "InformationTheory.binaryRelativeEntropy_spec": "2bd9ea103100e4aa",
 "InformationTheory.blockEntropy": "84b00995e2e01e59",
+"InformationTheory.box_mean_attenuation_frontier": "90e1bccbfa772312",
 "InformationTheory.bscJoint": "e20be44a95263211",
 "InformationTheory.bscJoint_apply_uniform": "843a51112695f7b7",
 "InformationTheory.bsc_finiteMutualInformation_max": "034b99d6f28be6cc",
