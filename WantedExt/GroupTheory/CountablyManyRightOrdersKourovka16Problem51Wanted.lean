@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.CountablyManyRightOrdersKourovka16Problem51Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.51 (V. M. Kopytov, N. Ya. Medvedev).
-UnsolvedMath record UM-00701243 (`KOU-16.51`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00701243 (`KOU-16.51`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The right orders of `G` are the linear orders (as relations) invariant under right multiplication,
 and the question asks whether this set can be countably infinite.

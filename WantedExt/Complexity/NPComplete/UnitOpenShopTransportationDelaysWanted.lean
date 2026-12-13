@@ -21,10 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysWanted
-public import WantedExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessWanted
+public import CSLibExt.Complexity.NPComplete.UnitOpenShopTransportationDelaysDefs
 
 @[expose] public section
 
@@ -54,13 +51,13 @@ writes the problem `O2|p_ij=1; t_i|C_max` (transportation delays) and cites both
 
 The instance, the jobs, the delays and the well-formedness (every list of delays with a bound
 is an instance) are those of the flow shop `F2|p_ij=1; t_i|C_max`
-(`UnitFlowShopTransportationDelaysWanted`); only the schedule differs, since in an open shop
+(`UnitFlowShopTransportationDelaysDefs`); only the schedule differs, since in an open shop
 each job chooses the order of its two operations. Start times are natural numbers: with integer
 delays and unit operations, fixing the order of the operations on each machine and within each
 job, and starting every operation as early as these orders and the delays allow, gives an
 integral schedule whose completion times are no later, so this does not change the answer.
 The schedule is the unit-time open-shop schedule `IsUnitOpenShopSchedule` of
-`UnitOpenShopOutTreeMaxLatenessWanted` on two machines with no precedence arcs (the operations
+`UnitOpenShopOutTreeMaxLatenessDefs` on two machines with no precedence arcs (the operations
 on one machine, and the two operations of one job, start at different times), plus the delay
 condition, which for a job with delay `t_j` asks that the operation processed second start at
 least `t_j` after the operation processed first completes. Binary encoding of all numbers (the
@@ -74,32 +71,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- A schedule of a two-machine open shop with unit-time operations and delays `t`: `σ m j` is
-the start time of job `j`'s operation on machine `M_{m+1}`; `σ` is a unit-time open-shop
-schedule (`IsUnitOpenShopSchedule` with no precedence arcs: each machine, and each job, starts
-its operations at different times), and the two operations of job `j`, in either order, are
-separated by at least `t j`: the later one starts at least `t j` time units after the earlier
-one completes. -/
-def IsUnitOpenShopScheduleWithDelays {n : ℕ} (t : Fin n → ℕ) (σ : Fin 2 → Fin n → ℕ) : Prop :=
-  IsUnitOpenShopSchedule 2 n [] σ ∧
-    ∀ j, σ 0 j + 1 + t j ≤ σ 1 j ∨ σ 1 j + 1 + t j ≤ σ 0 j
-
-/-- Some open-shop schedule with the job delays completes every operation by `K`. -/
-def UnitOpenShopTransportationDelaysFeasible
-    (i : UnitFlowShopTransportationDelaysInstance) : Prop :=
-  ∃ σ : Fin 2 → Job i → ℕ, IsUnitOpenShopScheduleWithDelays (delay i) σ ∧
-    ∀ m j, σ m j + 1 ≤ i.2
-
-open Classical in
-/-- OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p_ij=1;t_i|C_max` as a decision problem over
-bitstrings. -/
-noncomputable def unitOpenShopTransportationDelaysDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitFlowShopTransportationDelaysInstance) x with
-  | some i => decide (WellFormed i ∧ UnitOpenShopTransportationDelaysFeasible i)
-  | none => false
 
 /-- **OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p_ij=1;t_i|C_max` belongs to NP.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/

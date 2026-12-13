@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/PebblingCycleFourParity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e9a8dcd7b89b204e172477e3ae585b996c10082e485758d13132c31ad55d9df6", "rationale": "Move the statements and docstrings for Barker et al., Theorems 16 and 17, from WantedExt/Combinatorics/ImpartialPebblingGameWanted.lean and prove them by induction on the total number of pebbles, using parity and mod-four replies, respectively. Also: Prove Theorem 19 by moving from an AABC position to an opposite-pair P-position of Theorem 17. Also: Prove the ABAC P-position criterion (Theorem 18) by a two-move reply and induction on the total."}
-  ]
-}

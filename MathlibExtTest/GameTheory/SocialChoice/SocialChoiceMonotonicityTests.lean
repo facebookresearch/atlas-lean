@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaite
+import Mathlib.Data.Fintype.EquivFin
 
 namespace MathlibExtTest.GameTheory.SocialChoice.Monotonicity
 
@@ -64,5 +65,32 @@ example : ¬ IsSingleVoterMonotone bottom := by
   rw [bottom_vote, bottom_vote] at hp
   change true = false ∧ false ≠ false at hp
   exact absurd hp.1 (by decide)
+
+-- A constant social choice function is strategy-proof, so `isStrategyProof_iff_monotone` makes it
+-- single-voter monotone and, with finitely many voters, Maskin monotone.
+example (b : Bool) : IsSingleVoterMonotone (fun _ : Profile Bool Unit => b) ∧
+    IsMaskinMonotone (fun _ : Profile Bool Unit => b) := by
+  have hSP : IsStrategyProof (fun _ : Profile Bool Unit => b) := fun p₁ i _ _ h =>
+    (p₁ i).irrefl b h
+  exact ⟨(isStrategyProof_iff_monotone _).1.mp hSP,
+    ((isStrategyProof_iff_monotone _).2 inferInstance).mp hSP⟩
+
+-- `bottom` is not strategy-proof: the voter who ranks `false` first gets `true`, and gets `false`
+-- by reporting the other ballot.
+private theorem not_isStrategyProof_bottom : ¬ IsStrategyProof bottom := by
+  intro h
+  have hd : DiffAtMostAt (vote false) (vote true) () := by
+    intro i hi
+    cases i
+    exact (hi rfl).elim
+  apply h (vote false) () (vote true) hd
+  rw [bottom_vote, bottom_vote]
+  change false = false ∧ true ≠ false
+  decide
+
+-- So `isStrategyProof_iff_monotone` makes `bottom` neither single-voter nor Maskin monotone.
+example : ¬ IsSingleVoterMonotone bottom ∧ ¬ IsMaskinMonotone bottom :=
+  ⟨fun h => not_isStrategyProof_bottom ((isStrategyProof_iff_monotone _).1.mpr h),
+    fun h => not_isStrategyProof_bottom (((isStrategyProof_iff_monotone _).2 inferInstance).mpr h)⟩
 
 end MathlibExtTest.GameTheory.SocialChoice.Monotonicity
