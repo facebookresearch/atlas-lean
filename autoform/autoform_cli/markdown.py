@@ -1504,16 +1504,13 @@ def retarget_links(text: str, retarget: Callable[[str], str | None]) -> Retarget
     loose = [(match, match.group(match.lastindex)) for match in _DESTINATION.finditer(page)]
     asked = {target for _, _, target in read} | {destination for _, destination in loose}
     changed = {target: new for target in sorted(asked) if target and (new := retarget(target)) not in (None, target)}
-    # And each destination the site could read: wherever one can start, each loose one and each value an attribute
-    # list can give a link's address, and each of those as the site could read it otherwise.
-    values = {value for found in _ATTRIBUTE_VALUE.findall(page) for value in found if value}
-    readings = _readings(text) | {destination for _, destination in loose} | values
-    if "\t" in text:
-        # The same on the page the site converts, as its converter reads it once it has deleted the characters it
-        # deletes and expanded each tab to the blanks up to the next stop.
-        spelled = published_page(text).replace("\x02", "").replace("\x03", "").expandtabs(_CODE_INDENT)
-        readings |= _readings(spelled) | {found.group(found.lastindex) for found in _DESTINATION.finditer(spelled)}
-        readings |= {value for found in _ATTRIBUTE_VALUE.findall(spelled) for value in found if value}
+    # And each destination the site could read: each loose one, and on the page as the site could read it, wherever
+    # one can start and each value an attribute list can give a link's address; and each of those as the site could
+    # read it otherwise.
+    readings = {destination for _, destination in loose}
+    for spelled in _spellings(text):
+        values = {value for found in _ATTRIBUTE_VALUE.findall(spelled) for value in found if value}
+        readings |= _readings(spelled) | values
     readings |= {cut for reading in readings for cut in _cut_readings(reading)}
     if not changed and all(retarget(reading) in (None, reading) for reading in sorted(readings - asked)):
         return Retargeted(text, (), (), ())
@@ -1640,18 +1637,29 @@ _OPENED = re.compile(rf"\](?:\(|:){_PAST_BREAK}(<{_PAST_BREAK})?")
 _ANGLED = re.compile(r"[^<>]*")
 #: A value an attribute list gives a link's address, read unquoted, as it reads one up to a blank, a tab among them
 #: since the site expands tabs first, an '=' or the '}' that ends the list: once taking each escape whole, as the
-#: site reads escapes before the list, and once not; and read in quotes, up to the next quote of its kind on its
-#: line, past the 'href=' alone, so that a quote an earlier 'href="' runs to, as one in a code span does, still
-#: opens one.
-_ATTRIBUTE_VALUE = re.compile(r"\bhref=(?=((?:\\.|[^ \t=}\n\\])*))(?=(?:\"([^\"\n]*)\"|'([^'\n]*)')?)([^ \t=}\n]*)")
+#: site reads escapes before the list, and once not; and in quotes, up to the next quote of its kind on its line.
+#: Each is read past the 'href=' alone, so that no value read at an earlier 'href=', which can run on into a later
+#: one or to its opening quote, hides it.
+_ATTRIBUTE_VALUE = re.compile(r"\bhref=(?=((?:\\.|[^ \t=}\n\\])*))(?=(?:\"([^\"\n]*)\"|'([^'\n]*)')?)(?=([^ \t=}\n]*))")
 #: A destination up to its first '}' that no backslash escapes.
 _BEFORE_BRACE = re.compile(r"(?:\\.|[^\\}])*", re.DOTALL)
 
 
-def _readings(text: str) -> set[str]:
-    """Each destination the site could read on *text*, wherever :data:`_OPENED` finds one can start, in the page as
-    :func:`published_page` publishes it where it holds a '<!--' and a '-->', and else with its line breaks as
-    :func:`published_lines` writes them: as :data:`_WRITTEN_BARE` reads it there, or up to the ')' that closes it,
+def _spellings(text: str) -> set[str]:
+    """*text* as the site could read it, each line break a ``\\n``: as :func:`published_page` publishes it where it
+    holds a '<!--' and a '-->', and else as written; and that as the site's converter reads it, without a byte-order
+    mark and the characters Python-Markdown's preprocessor deletes, and with each tab expanded to the blanks up to the
+    next stop, as that preprocessor expands it before anything else reads the page."""
+
+    # The site drops a comment outside code before it reads a destination the comment touches, as in x.md<!-- c -->,
+    # and keeps one that never closes.
+    scanned = published_page(text) if "<!--" in text and "-->" in text else _scanned(text)
+    return {scanned, scanned.removeprefix("\ufeff").replace("\x02", "").replace("\x03", "").expandtabs(_CODE_INDENT)}
+
+
+def _readings(scanned: str) -> set[str]:
+    """Each destination the site could read on *scanned*, a page whose line breaks are each a ``\\n``, wherever
+    :data:`_OPENED` finds one can start: as :data:`_WRITTEN_BARE` reads it there, or up to the ')' that closes it,
     blanks and nested parentheses included, or, in angle brackets, up to the '>' that closes them; each without the
     blanks around it, with its escapes read, and up to a quote, to the first quote of the other kind after it, or to a
     blank, any of which can open a title; and each without the '<' before it and the '>' after it, which the site
@@ -1659,9 +1667,6 @@ def _readings(text: str) -> set[str]:
     one in angle brackets across a line break."""
 
     readings: set[str] = set()
-    # The site drops a comment outside code before it reads a destination the comment touches, as in x.md<!-- c -->,
-    # and keeps one that never closes.
-    scanned = published_page(text) if "<!--" in text and "-->" in text else _scanned(text)
     for found in _OPENED.finditer(scanned):
         at, bare = found.end(), _WRITTEN_BARE.match(scanned, found.end())
         for reading in {bare[0] if bare else "", _ANGLED.match(scanned, at)[0] if found[1] else _balanced(scanned, at)}:

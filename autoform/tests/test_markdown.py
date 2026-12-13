@@ -1771,6 +1771,11 @@ def test_retarget_links_reads_a_destination_the_site_ends_before_the_loose_readi
         ('Write `href="` as in [A](b.md){: href="Lemma.md"}.\n', "Lemma.md"),
         ("Write `href='` as in [A](b.md){: href='Lemma.md'}.\n", "Lemma.md"),
         ('See [A](b.md){: title="a href=" href="Lemma.md\\#p"}.\n', "Lemma.md#p"),
+        # The same with nothing between the two, and values a comment the site drops splits.
+        ('Write `href="`[A](b.md){:href="Lemma.md"}.\n', "Lemma.md"),
+        ('See [A](b.md){: title="a href="href="Lemma.md"}.\n', "Lemma.md"),
+        ('See [A](b.md){: href="Lem<!-- c -->ma.md"}.\n', "Lemma.md"),
+        ('See [A](b.md){: hr<!-- c -->ef="Lemma.md"}.\n', "Lemma.md"),
     ],
 )
 def test_retarget_links_reads_an_address_the_site_writes_from_a_code_span_or_an_attribute_list(
@@ -1793,6 +1798,8 @@ def test_retarget_links_reads_an_address_the_site_writes_from_a_code_span_or_an_
         ('See [A](b.md){: href="Euler\tlemma.md"}.\n', "Euler lemma.md"),
         ("See [A](`Lemma\t2.md`).\n", "Lemma  2.md"),
         ("See <!-- c -->[A](Euler\tlemma.md).\n", "Euler   lemma.md"),
+        # A byte-order mark, which the site strips first, does not move it either.
+        ("\ufeffSee [ABC](Euler\tlemma.md).\n", "Euler lemma.md"),
     ],
 )
 def test_retarget_links_reads_a_destination_with_its_tabs_expanded(source: str, address: str) -> None:
@@ -1800,6 +1807,23 @@ def test_retarget_links_reads_a_destination_with_its_tabs_expanded(source: str, 
 
     assert [link.href for link in site_links(source)] == [address]
     assert (moved.text, moved.stale, moved.uncounted) == (source, ((1, address),), ())
+
+
+@pytest.mark.parametrize(
+    ("source", "hrefs"),
+    [
+        # A character Python-Markdown's preprocessor deletes, splitting a '](', a ']:' or an attribute's name: the
+        # site reads the link once it is gone, and no place is written as it reads it, so the link is named.
+        ("See [A]\x02(Lemma.md) and [B](c.md).\n", ["Lemma.md", "c.md"]),
+        ("See [A][r] and [B](c.md).\n\n[r]\x03: Lemma.md\n", ["Lemma.md", "c.md"]),
+        ('See [A](b.md){: hr\x02ef="Lemma.md"}.\n', ["Lemma.md"]),
+    ],
+)
+def test_retarget_links_reads_a_page_without_the_characters_the_site_deletes(source: str, hrefs: list[str]) -> None:
+    moved = retarget_links(source, lambda destination: "new.md" if destination == "Lemma.md" else None)
+
+    assert [link.href for link in site_links(source)] == hrefs
+    assert (moved.text, moved.stale, moved.uncounted) == (source, ((1, "Lemma.md"),), ())
 
 
 def test_retarget_links_reads_an_attribute_list_value_past_an_escaped_brace() -> None:
