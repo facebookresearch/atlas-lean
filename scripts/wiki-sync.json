@@ -131606,6 +131606,8 @@
 "MathlibExt.InformationTheory.ChannelCodingAchievability.measureReal_pi_le_mlErrorProb": "9f99565fa5ea60ab",
 "MathlibExt.InformationTheory.ChannelCodingWanted.channelCoding_strong_converse": "8068ac8d92bb6767",
 "MathlibExt.InformationTheory.ChannelCodingWanted.channelCoding_weak_converse": "296e1c20ddae561a",
+"MathlibExt.InformationTheory.CubicUpperHeadStridePlateau.classify": "41678f1f9ad2d8f9",
+"MathlibExt.InformationTheory.CubicUpperHeadStridePlateau.upper": "468f701586e42dcc",
 "MathlibExt.InformationTheory.DataProcessing.helstrom_max_sum": "146b7dfaa5114b33",
 "MathlibExt.InformationTheory.DistinctParsing.eventually_one_sub_phraseCountEps_mul_logb_pos": "b4a452eb3392c4cb",
 "MathlibExt.InformationTheory.DistinctParsing.length_lt_div_of_forall_mul_le": "f51fb4facb1a2f3f",
