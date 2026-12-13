@@ -39,38 +39,36 @@ open scoped ENNReal NNReal ContDiff
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open MathlibExt.Analysis.PDE.EllipticRegularityWanted (MemH10On)
 
-/-- **Growth bound for a candidate `H⁻¹(U)` functional.** For `F : (ℝⁿ → ℝ) → ℝ`, the least `C`
-with `|F v| ≤ C ‖v‖_{H¹(U)}` for every `v ∈ H¹₀(U)` (`MemH10On`), the `H¹` norm being
-`sobolevNorm 1 2`; `⊤` if there is none. This is a growth bound, not a test for linearity: a
-nonlinear `F` can have finite bound. Linearity of a candidate functional must be supplied
-separately (see `MemL2Hminus1`).
+/-- **Growth bound for a candidate $H^{-1}(U)$ functional.** For a map $F$ from real functions on
+$\mathbb{R}^n$ to $\mathbb{R}$, the infimum of all $C \in [0, \infty]$ such that
+$|F(v)| \le C \, \|v\|_{H^1(U)}$ for every $v \in H^1_0(U)$, with $\infty \cdot 0 = 0$; it is
+$\infty$ if there is no such $C$.
 
 Source: L. C. Evans, _Partial Differential Equations_, 2nd ed., Section 5.9.2 (the dual space
-`H⁻¹(U) = (H¹₀(U))'` with its dual operator norm). -/
+$H^{-1}(U) = (H^1_0(U))'$ with its dual operator norm). -/
 noncomputable def hminus1Norm {n : ℕ} (U : Set (E n)) (F : (E n → ℝ) → ℝ) : ℝ≥0∞ :=
   ⨅ (C : ℝ≥0∞) (_ : ∀ v : E n → ℝ, MemH10On U v →
     ENNReal.ofReal |F v| ≤ C * sobolevNorm 1 2 U v), C
 
-/-- **Scalar time norm of a candidate `L²(0,T;H⁻¹(U))` field.** The `L²(0, T)` norm of
-`t ↦ ‖u'(t)‖`, where each `‖u'(t)‖` is the growth bound `hminus1Norm`. This measures the scalar
-representative norm only; Bochner measurability of the dual-valued field is imposed separately
-(see `MemL2Hminus1`).
+/-- **Scalar time norm of a candidate $L^2(0, T; H^{-1}(U))$ field.** For maps $u'(t)$,
+$t \in \mathbb{R}$, from real functions on $\mathbb{R}^n$ to $\mathbb{R}$, the $L^2(0, T)$ norm of
+$t \mapsto \|u'(t)\|$, where $\|u'(t)\| \in [0, \infty]$ is the growth bound of $u'(t)$ on $U$.
 
 Source: L. C. Evans, _Partial Differential Equations_, 2nd ed., Section 5.9.2 (the Bochner space
-`L²(0, T; H⁻¹(U))`). -/
+$L^2(0, T; H^{-1}(U))$). -/
 noncomputable def l2Hminus1Norm {n : ℕ} (T : ℝ) (U : Set (E n))
     (u' : ℝ → (E n → ℝ) → ℝ) : ℝ≥0∞ :=
   eLpNorm (fun t => hminus1Norm U (u' t)) 2 (volume.restrict (Ioo 0 T))
 
-/-- **Class `L²(0, T; H⁻¹(U))` for representatives.** `u'(t)` is linear on `H¹₀(U)` for almost
-every `t ∈ (0, T)`; each pairing `t ↦ u'(t)(v)` with `v ∈ H¹₀(U)` is almost everywhere strongly
-measurable on `(0, T)`; and the scalar norm `t ↦ ‖u'(t)‖` (`hminus1Norm`) lies in `L²(0, T)`
-(`MemLp` at exponent 2, which also gives its almost everywhere strong measurability). Together
-these capture Bochner membership of the dual-valued field: a nonmeasurable sign times a fixed
-functional fails pairing measurability, and a nonlinear map fails almost everywhere linearity.
+/-- **Class $L^2(0, T; H^{-1}(U))$ for representatives.** Maps $u'(t)$, $t \in \mathbb{R}$, from
+real functions on $\mathbb{R}^n$ to $\mathbb{R}$ belong to the class when: for almost every
+$t \in (0, T)$, $u'(t)(a v + b w) = a \, u'(t)(v) + b \, u'(t)(w)$ for all $v, w \in H^1_0(U)$ and
+$a, b \in \mathbb{R}$; for each $v \in H^1_0(U)$, $t \mapsto u'(t)(v)$ is almost everywhere strongly
+measurable on $(0, T)$; and $t \mapsto \|u'(t)\|$, the growth bound of $u'(t)$ on $U$, is almost
+everywhere strongly measurable on $(0, T)$ with finite $L^2(0, T)$ norm.
 
 Source: L. C. Evans, _Partial Differential Equations_, 2nd ed., Section 5.9.2 (the Bochner space
-`L²(0, T; H⁻¹(U))`). -/
+$L^2(0, T; H^{-1}(U))$). -/
 def MemL2Hminus1 {n : ℕ} (T : ℝ) (U : Set (E n))
     (u' : ℝ → (E n → ℝ) → ℝ) : Prop :=
   (∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ v w : E n → ℝ, MemH10On U v → MemH10On U w →
@@ -79,15 +77,15 @@ def MemL2Hminus1 {n : ℕ} (T : ℝ) (U : Set (E n))
     AEStronglyMeasurable (fun t => u' t v) (volume.restrict (Ioo 0 T))) ∧
   MemLp (fun t => hminus1Norm U (u' t)) 2 (volume.restrict (Ioo 0 T))
 
-/-- **Weak time derivative in the `H⁻¹` sense.** `u'` is a weak derivative `∂ₜ u` of `u` when
-`(t, x) ↦ u t x` is locally integrable on `(0, T) × U` and
-`∬ u ∂ₜψ = -∫₀ᵀ u'(t)(ψ(t)) dt` over `(0, T) × U` for every `ψ ∈ C_c^∞((0, T) × U)`
-(`IsCylinderTestFunction`), with `t ↦ u'(t)(ψ(t))` integrable on `(0, T)` for each such `ψ`.
-This is a test identity only; dual-valuedness of `u'` (linearity, measurability) must be supplied
-separately (see `MemL2Hminus1`).
+/-- **Weak time derivative in the $H^{-1}$ sense.** For $u(t)$ a real function on $\mathbb{R}^n$
+and $u'(t)$ a map from real functions on $\mathbb{R}^n$ to $\mathbb{R}$, for each
+$t \in \mathbb{R}$, $u'$ is a weak time derivative of $u$ on $(0, T) \times U$ when
+$(t, x) \mapsto u(t)(x)$ is locally integrable on $(0, T) \times U$ and, for every
+$\psi \in C_c^\infty((0, T) \times U)$, the function $t \mapsto u'(t)(\psi(t))$ is integrable on
+$(0, T)$ and $\iint_{(0, T) \times U} u \, \partial_t \psi = -\int_0^T u'(t)(\psi(t)) \, dt$.
 
 Source: L. C. Evans, _Partial Differential Equations_, 2nd ed., Section 5.9.2 (weak time
-derivatives with values in `H⁻¹(U)`). -/
+derivatives with values in $H^{-1}(U)$). -/
 def IsWeakTimeDerivHminus1On {n : ℕ} (T : ℝ) (U : Set (E n))
     (u : ℝ → E n → ℝ) (u' : ℝ → (E n → ℝ) → ℝ) : Prop :=
   LocallyIntegrableOn (Function.uncurry u) (cylinder T U) ∧
@@ -103,16 +101,14 @@ everywhere) has weak time derivative `u' ∈ L²(0, T; H⁻¹(U))` (`IsWeakTimeD
 `MemL2Hminus1`, which supplies linearity of each `u'(t)` almost everywhere on `(0, T)`). Then,
 after redefinition on a null set in `[0, T]`, `u ∈ C([0, T]; L²(U))` (`MemCSobolev` with `k = 0`,
 i.e. `H⁰(U) = L²(U)`), and for some constant `C = C(T) > 0` (chosen before `U`, `u` and `u'`,
-so depending only on `T` with `n` fixed, as in the source),
-`sup_{[0,T]} ‖u‖_{L²(U)} ≤ C (‖u‖_{L²(0,T;H¹₀(U))} + ‖u'‖_{L²(0,T;H⁻¹(U))})` (the supremum is the
-maximum by continuity on the compact interval); moreover `t ↦ ‖u(t)‖²_{L²(U)}` is absolutely
-continuous on `[0, T]` (`AbsolutelyContinuousOnInterval`) with `d/dt ‖u‖² = 2 ⟨u'(t), u(t)⟩`
-almost everywhere on `(0, T)`.
+so depending only on `T` with `n` fixed),
+`sup_{[0,T]} ‖u‖_{L²(U)} ≤ C (‖u‖_{L²(0,T;H¹₀(U))} + ‖u'‖_{L²(0,T;H⁻¹(U))})`; moreover
+`t ↦ ‖u(t)‖²_{L²(U)}` is absolutely continuous on `[0, T]` (`AbsolutelyContinuousOnInterval`)
+with `d/dt ‖u‖² = 2 ⟨u'(t), u(t)⟩` almost everywhere on `(0, T)`.
 
 This is Theorem 3 of L. C. Evans, _Partial Differential Equations_, 2nd ed., Section 5.9.2,
 pp. 303–305, i.e. Theorem 3.1 of J.-L. Lions and E. Magenes, _Non-Homogeneous Boundary Value
-Problems and Applications_, Vol. I, Chapter 1, p. 19. In particular the continuous representative
-has a well-defined `L²(U)` value at time zero for weak parabolic solutions. -/
+Problems and Applications_, Vol. I, Chapter 1, p. 19. -/
 theorem_wanted lionsMagenes_continuity_energy {n : ℕ} {T : ℝ} (hT : 0 < T) :
   ∃ C : ℝ, 0 < C ∧ ∀ {U : Set (E n)} (hU : IsOpen U)
     (u : ℝ → E n → ℝ) (u' : ℝ → (E n → ℝ) → ℝ)

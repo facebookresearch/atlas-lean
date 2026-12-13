@@ -1,12 +1,12 @@
-# Class `L²(0, T; H⁻¹(U))` for representatives
+# Class $L^2(0, T; H^{-1}(U))$ for representatives
 
-`u'(t)` is linear on `H¹₀(U)` for almost
-every `t ∈ (0, T)`; each pairing `t ↦ u'(t)(v)` with `v ∈ H¹₀(U)` is almost everywhere strongly
-measurable on `(0, T)`; and the scalar norm `t ↦ ‖u'(t)‖` (`hminus1Norm`) lies in `L²(0, T)`
-(`MemLp` at exponent 2, which also gives its almost everywhere strong measurability). Together
-these capture Bochner membership of the dual-valued field: a nonmeasurable sign times a fixed
-functional fails pairing measurability, and a nonlinear map fails almost everywhere linearity.
+Maps $u'(t)$, $t \in \mathbb{R}$, from
+real functions on $\mathbb{R}^n$ to $\mathbb{R}$ belong to the class when: for almost every
+$t \in (0, T)$, $u'(t)(a v + b w) = a \, u'(t)(v) + b \, u'(t)(w)$ for all $v, w \in H^1_0(U)$ and
+$a, b \in \mathbb{R}$; for each $v \in H^1_0(U)$, $t \mapsto u'(t)(v)$ is almost everywhere strongly
+measurable on $(0, T)$; and $t \mapsto \|u'(t)\|$, the growth bound of $u'(t)$ on $U$, is almost
+everywhere strongly measurable on $(0, T)$ with finite $L^2(0, T)$ norm.
 
 ## Sources
 
-- L. C. Evans, _Partial Differential Equations_, 2nd ed., Section 5.9.2 (the Bochner space `L²(0, T; H⁻¹(U))`).
+- L. C. Evans, _Partial Differential Equations_, 2nd ed., Section 5.9.2 (the Bochner space $L^2(0, T; H^{-1}(U))$).
