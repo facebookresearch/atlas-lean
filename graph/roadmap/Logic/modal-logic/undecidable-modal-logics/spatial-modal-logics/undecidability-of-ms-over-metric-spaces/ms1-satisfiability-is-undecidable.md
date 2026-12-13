@@ -21,7 +21,9 @@ The source states: "THEOREM 3.1. Let $\mathcal{K} \subseteq \mathcal{D}_{tr}$ co
 - [The MS₁ tiling formula of a set of tile types](ms1-tiling-formula.md)
 - [A tiling of ℕ × ℕ makes the tiling formula true in a model on the Euclidean plane](tilings-give-models-in-the-euclidean-plane.md)
 - [A model of the tiling formula on a space with the triangle inequality gives a tiling of ℕ × ℕ](triangle-inequality-models-give-tilings.md)
-- [Quadrant tiling is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
+- [The tiling problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [Compactness criterion for Wang tilings](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
+- [Restriction of a plane tiling](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/restrict.md)
 - [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
