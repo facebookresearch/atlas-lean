@@ -34,32 +34,20 @@ private lemma abs_moments (x : ℝ) {h : ℝ} (hh : 0 < h) :
     (∫ t in x-h..x, |t - x|) = h^2/2 ∧ (∫ t in x..x+h, |t - x|) = h^2/2 := by
   have hl : x - h ≤ x := by linarith
   have hr : x ≤ x + h := by linarith
-  have idi (a b : ℝ) : IntervalIntegrable (fun t : ℝ ↦ t) MeasureTheory.volume a b :=
-    continuous_id.intervalIntegrable _ _
-  constructor
-  · calc
-      _ = ∫ t in x-h..x, x - t := by
-        apply integral_congr; rw [uIcc_of_le hl]; intro t ht
-        change |t - x| = x - t; rw [abs_of_nonpos (sub_nonpos.mpr ht.2), neg_sub]
-      _ = _ := by
-        rw [integral_sub (f := fun _ ↦ x) intervalIntegrable_const (idi _ _), integral_const,
-          integral_id, smul_eq_mul]; ring
-  · calc
-      _ = ∫ t in x..x+h, t - x := by
-        apply integral_congr; rw [uIcc_of_le hr]; intro t ht
-        exact abs_of_nonneg (sub_nonneg.mpr ht.1)
-      _ = _ := by
-        rw [integral_sub (g := fun _ ↦ x) (idi _ _) intervalIntegrable_const, integral_const,
-          integral_id, smul_eq_mul]; ring
+  have left := integral_pow_abs_sub_uIoc (a := x) (b := x-h) (n := 1)
+  have right := integral_pow_abs_sub_uIoc (a := x) (b := x+h) (n := 1)
+  rw [uIoc_of_ge hl, show x-h-x = -h by ring] at left
+  rw [uIoc_of_le hr, add_sub_cancel_left] at right
+  rw [integral_of_le hl, integral_of_le hr]
+  norm_num [hh.le] at left right
+  exact ⟨left, right⟩
 
 /-- **The noisy central difference has a Lipschitz bias term and a noise term.**
 Suppose $f:\mathbb R\to\mathbb R$ has derivative $g$, which is $K$-Lipschitz. For $h>0$ let
 $u,v$ differ from the values at $x-h,x+h$, respectively, by at most $\delta$. Then the
 absolute difference between $(v-u)/(2h)$ and $g(x)$ is at most $Kh/2+\delta/h$.
 
-Source: proved here. Related: Jiří Lebl, *Basic Analysis I*, v6.3, §6.2, Exercise 6.2.21,
-p. 245, https://www.jirka.org/ra/, on uniform convergence of functions and pointwise limits
-of their derivatives. The noisy measurement estimate is separate. -/
+Source: proved here. -/
 theorem noisy_central_difference_bound {f g : ℝ → ℝ} {K : ℝ≥0} (hf : ∀ t, HasDerivAt f (g t) t)
     (hg : LipschitzWith K g) {x h δ u v : ℝ} (hh : 0 < h)
     (hu : |u - f (x - h)| ≤ δ) (hv : |v - f (x + h)| ≤ δ) :
@@ -90,8 +78,7 @@ $K\ge0$. Among all rules that estimate $f'(x)$ from real observations of $f(x-h)
 with absolute errors at most $\delta$, the least guaranteed absolute error on this class is
 $Kh/2+\delta/h$.
 
-Source: proved here. Compare Jiří Lebl, *Basic Analysis I*, v6.3, §6.2, Exercise 6.2.21,
-p. 245, https://www.jirka.org/ra/. The exercise does not optimize estimators. -/
+Source: proved here. -/
 theorem isLeast_two_sample_derivative_error (K : ℝ≥0) (x : ℝ) {h δ : ℝ} (hh : 0 < h)
     (hδ : 0 ≤ δ) :
     IsLeast {e : ℝ | ∃ R : ℝ → ℝ → ℝ, ∀ (f g : ℝ → ℝ) (u v : ℝ),
@@ -134,8 +121,7 @@ For $K,\delta>0$ and symmetric observations at distance $h>0$ from $x$, a rule c
 absolute derivative error at most $\sqrt{2K\delta}$ for all real functions with $K$-Lipschitz
 derivative and observation noise at most $\delta$ if and only if $h=\sqrt{2\delta/K}$.
 
-Source: proved here. Related: Jiří Lebl, *Basic Analysis I*, v6.3, §6.2, Exercise 6.2.21,
-p. 245, https://www.jirka.org/ra/. The optimal radius is not part of the exercise. -/
+Source: proved here. -/
 theorem achieves_optimal_error_iff_radius {K : ℝ≥0} (hK : 0 < K) (x : ℝ) {h δ : ℝ}
     (hh : 0 < h) (hδ : 0 < δ) :
     (∃ R : ℝ → ℝ → ℝ, ∀ (f g : ℝ → ℝ) (u v : ℝ), (∀ t, HasDerivAt f (g t) t) →

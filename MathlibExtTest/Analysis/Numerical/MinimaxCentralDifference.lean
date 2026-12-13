@@ -48,9 +48,9 @@ example (x : ℝ) : ¬∃ R : ℝ → ℝ → ℝ, ∀ (f g : ℝ → ℝ) (u v 
     (by norm_num) (by norm_num)).mp (by norm_num at h ⊢; exact h)
   norm_num at H
 
--- Jiří Lebl, *Basic Analysis I*, v6.3, §6.2, Exercise 6.2.21(a–c), p. 245. In the rational
--- example the functions tend uniformly to zero but the derivatives at zero tend to one.
--- With reciprocal sample radii the noiseless quotients of the positive-index terms are all 1/2.
+-- The functions in Lebl, *Basic Analysis I*, v6.3, §6.2, Ex. 6.2.21(a–c), p. 245, converge
+-- uniformly to zero; their derivatives at zero tend to one. The extra calculation here is that
+-- the noiseless quotients at the reciprocal sample radii are all 1/2.
 example : let f (n : ℕ) (t : ℝ) := t / (1 + ((n : ℝ) * t)^2)
     TendstoUniformly f 0 atTop ∧ Tendsto (fun n ↦ deriv (f n) 0) atTop (𝓝 1) ∧
     ∀ n : ℕ, let h := 1 / ((n : ℝ) + 1)
