@@ -23,7 +23,16 @@ variable {U : ι → Set X} (f : PartitionOfUnity ι X univ) (h : ∀ i, U i →
 private noncomputable def coord (i : ι) (x : X) : E := by
   classical exact if hx : x ∈ U i then h i ⟨x, hx⟩ else 0
 
-/- The two coordinates are kept together, including when chart images overlap. -/
+/-- **The partition-weighted chart map.**
+For a partition of unity $(w_i)$ on $X$ and maps $h_i:U_i\to E$ into a real normed vector space,
+a point $x$ is sent to the family whose $i$-th block in $E\times\mathbb R$ is
+$(w_i(x)h_i(x),w_i(x))$ if $x\in U_i$ and $(0,w_i(x))$ otherwise.
+
+Source: The map for finitely many Euclidean charts is defined in O. Viro, O. Ivanov,
+N. Netsvetaev and V. Kharlamov,
+[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
+§19x, Problem 19.21x.1, p. 105. The form for an arbitrary index set and target normed space is
+derived here. -/
 noncomputable def blocks (x : X) (i : ι) : E × ℝ :=
   (f i x • coord h i x, f i x)
 
@@ -112,7 +121,8 @@ a Euclidean space of dimension $k(n+1)$. The chart images need not be open.
 Source: Derived here from the partition-supported construction posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§19x, Problem 19.21x.1, p. 105. Normality is a sufficient hypothesis for the finite cover. -/
+§19x, Problem 19.21x.1, p. 105. Problem 19.21x there states the conclusion for an arbitrary
+topological space; normality is assumed here to obtain the subordinate partition of unity. -/
 theorem exists_of_normal [NormalSpace X] {k n : ℕ} (U : Fin k → Set X)
     (op : ∀ i, IsOpen (U i)) (cover : univ ⊆ ⋃ i, U i) (h : ∀ i, U i → Fin n → ℝ)
     (emb : ∀ i, IsEmbedding (h i)) : ∃ F : X → Fin (k * (n + 1)) → ℝ, IsEmbedding F := by
