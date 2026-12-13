@@ -27,4 +27,3 @@ This theorem is about unit vectors. The sparsest cut application works with an e
 ## Sources
 
 - S. Arora, S. Rao and U. Vazirani, "Expander flows, geometric embeddings and graph partitioning", *Journal of the ACM* 56(2) (2009), Article 5, pp. 5:1–5:37, doi:[10.1145/1502793.1502794](https://doi.org/10.1145/1502793.1502794); the published article, open on an author's page at [berkeley.edu](https://people.eecs.berkeley.edu/~vazirani/pubs/arvjacm.pdf): Section 2.1, Theorem 1 and Remark 2, p. 5:9, with Definition 1 on p. 5:8, with Section 5, pp. 5:19–5:20, for the second stage.
-- J. R. Lee, "On distance scales, embeddings, and efficient relaxations of the cut cone", *Proceedings of the 16th Annual ACM–SIAM Symposium on Discrete Algorithms* (2005), 92–101, which the source credits with a strengthening giving the same separation by a different route
