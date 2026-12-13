@@ -48,8 +48,7 @@ private def arc : Set UnitAddCircle := {cut}ᶜ
 private lemma in_arc : (0 : UnitAddCircle) ∈ arc := by
   have h := chart.map_source' (x := (0 : ℝ)) (show -(1/2 : ℝ) < 0 ∧ 0 < -(1/2 : ℝ) + 1 by norm_num)
   exact h
-private def ir : Set ℝ := Ioo (-(1/2)) (-(1/2) + 1)
-private def arcEquiv : ir ≃ₜ arc := chart.toHomeomorphSourceTarget
+private def arcEquiv : Ioo (-(1/2 : ℝ)) (-(1/2) + 1) ≃ₜ arc := chart.toHomeomorphSourceTarget
 private def slide (z : I × arc) : arc := arcEquiv ⟨(1-z.1.val) * (arcEquiv.symm z.2).val, by
   obtain ⟨ha,hb⟩ := (arcEquiv.symm z.2).property
   have t0 := z.1.2.1; have t1 := z.1.2.2
@@ -65,7 +64,7 @@ private lemma slide_end (z : arc) : (slide (1,z)).val = 0 := by
   change (((1 - (1 : I).val) * _ : ℝ) : UnitAddCircle) = 0; simp
 private lemma slide_zero (t : I) : (slide (t,⟨0,in_arc⟩)).val = 0 := by
   have e : (arcEquiv.symm ⟨0,in_arc⟩).val = 0 := by
-    have h : (⟨0,in_arc⟩ : arc) = arcEquiv ⟨0,by norm_num [ir]⟩ := rfl
+    have h : (⟨0,in_arc⟩ : arc) = arcEquiv ⟨0,by norm_num⟩ := rfl
     rw [h, arcEquiv.symm_apply_apply]
   change (((1-t.val) * _ : ℝ) : UnitAddCircle) = 0; rw [e]; simp
 
@@ -192,8 +191,7 @@ private lemma combine_bijective : Bijective combine := by
       (FundamentalGroup (half true) ⟨vertex,vhalf true⟩))))
     rintro _ ⟨w,rfl⟩; rw [Subsingleton.elim w 1]; simp only [map_one, inv_one, mul_one]
     exact Subgroup.one_mem _
-  · intro x
-    let U (i : Bool) : TopologicalSpace.Opens Rose := ⟨half i,half_open i⟩
+  · let U (i : Bool) : TopologicalSpace.Opens Rose := ⟨half i,half_open i⟩
     have hu : TopologicalSpace.IsOpenCover U := TopologicalSpace.IsOpenCover.of_sets half_open
       (by
         apply Set.eq_univ_of_forall; intro z
@@ -206,15 +204,10 @@ private lemma combine_bijective : Bijective combine := by
       · exact inter_comm (half false) (half true) ▸ cross
       · simpa only [inter_self] using pcHalf true
     have onto : Surjective (Monoid.CoprodI.lift inclusion) := vanKampen_surjective U vhalf hu hi
-    obtain ⟨w,rfl⟩ := onto x
-    change Monoid.CoprodI.lift inclusion w ∈ combine.range
-    induction w using Monoid.CoprodI.induction_on with
-    | one => simp
-    | of k g =>
-      rw [Monoid.CoprodI.lift_of]; cases k with
-      | false => exact ⟨Monoid.Coprod.inl g,Monoid.Coprod.lift_apply_inl ..⟩
-      | true => exact ⟨Monoid.Coprod.inr g,Monoid.Coprod.lift_apply_inr ..⟩
-    | mul a b ha hb => rw [map_mul]; exact combine.range.mul_mem ha hb
+    apply MonoidHom.range_eq_top.mp
+    have e := MonoidHom.range_eq_top.mpr onto
+    rw [Monoid.CoprodI.range_eq_iSup, iSup_bool_eq, sup_comm] at e
+    simpa only [combine, Monoid.Coprod.range_lift] using e
 
 private def intoHalf (k : Bool) : FundamentalGroup UnitAddCircle 0 ≃*
     FundamentalGroup (half k) (⟨vertex,vhalf k⟩ : half k) :=
@@ -242,9 +235,10 @@ At the common vertex of two coordinate circles, the fundamental group is free on
 positive turns. A loop confined to one circle maps to the corresponding generator raised
 to its signed winding number.
 
-Source: Derived here for the gluing problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§1.2, Exercise 8, printed p. 53, using the two-set van Kampen theorem (pp. 43–44). -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, §1.2, Example 1.21, p. 43, for the free product via the lobe inclusions
+(Theorem 1.20, p. 43). The signed winding formula in this coordinate model is derived here for
+the gluing problem posed as an exercise in §1.2, Exercise 8, p. 53. -/
 def roseCoordinates : FundamentalGroup Rose vertex ≃* FreeGroup Bool :=
   ((MulEquiv.ofBijective combine combine_bijective).symm.trans
     (MulEquiv.coprodCongr (windHalf false) (windHalf true))).trans integersToFree
