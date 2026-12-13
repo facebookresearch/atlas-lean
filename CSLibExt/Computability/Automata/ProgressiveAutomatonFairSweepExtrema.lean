@@ -29,7 +29,8 @@ def Reaches {A : Type*} {n : Nat} (d : Fin (n + 1) → A → Fin (n + 1)) (M : F
   | 0,y => y=x | k+1,y => ∃ z,Reaches d M x k z ∧ ∃ w ∈ M,w.foldl d z=y
 
 /-- **Attainable sweep extrema coalesce at the least joint fixed point above the start.**
-All letters preserve order and are extensive. Each allowed word contains every letter.
+All letters preserve order and are extensive. The allowed words form a nonempty set, and each
+contains every letter.
 The least and greatest one-sweep choices can be iterated to obtain the exact extrema
 for each number of sweeps. By the chain height every schedule finishes. At an earlier
 horizon universal completion holds exactly when the lower extreme has arrived.
