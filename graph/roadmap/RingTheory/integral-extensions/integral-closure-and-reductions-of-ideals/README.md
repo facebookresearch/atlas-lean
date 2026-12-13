@@ -6,6 +6,7 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 
 - [Integral dependence over an ideal](integral-over-an-ideal.md)
 - [Testing integral dependence over an ideal in its Rees algebra](rees-criterion.md)
+- [Equations of Rees algebras with one extra generator](top-equations-of-rees-algebras/README.md)
 - [Elements integral over an ideal form a submodule of the target algebra](relative-submodule.md)
 - [Power bounds on the coefficients of an equation for an extended-ideal element](extended-ideal.md)
 
