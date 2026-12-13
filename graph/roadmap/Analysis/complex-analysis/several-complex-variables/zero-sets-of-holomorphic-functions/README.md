@@ -34,6 +34,7 @@
 - [Largest ambient open set for the graph of an exponential](largest-ambient-open-set-for-the-graph-of-an-exponential.md)
 
 ## Local holomorphic graphs
+- [Implicit function theorem for holomorphic functions](implicit-function-theorem-for-holomorphic-functions.md)
 
 - [A holomorphic zero set as a graph in prescribed coordinates](a-holomorphic-zero-set-as-a-graph-in-prescribed-coordinates.md)
 - [Slice zeros fill the auxiliary holomorphic graph](slice-zeros-fill-the-auxiliary-holomorphic-graph.md)
