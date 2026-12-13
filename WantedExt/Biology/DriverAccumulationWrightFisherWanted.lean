@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.DriverAccumulationWrightFisher
 public import Domains.Biology.PopulationGenetics.WrightFisherChain
 public import Mathlib.MeasureTheory.Constructions.Pi
+public import Domains.Biology.CancerGenomics.DriverAccumulationWrightFisherPathLawTransition
 
 @[expose] public section
 
@@ -52,23 +53,6 @@ noncomputable def genotypeOffspringLaw (P : Params) (n : ℕ) (z : Fin n → Fin
       Measure.map (fun η : Fin P.d → Bool => fun gene => z a gene || η gene)
         (Measure.pi fun _ : Fin P.d =>
           bernoulliMeasure true false (⟨P.u, P.u_pos.le, P.u_lt_one.le⟩ : unitInterval))
-
-/-- **Transition of the driver-accumulation Wright–Fisher path law at every generation.** For
-population sizes `N`, an initial state `m₀`, a generation `t`, a set `A` of histories of the
-generations `0, …, t` and a state `b`, the probability under `pathLaw P N m₀` that the history
-lies in `A` and generation `t + 1` equals `b` is the integral over the event that the history
-lies in `A` of `nextGenLaw P (N (t + 1)) (ω t) b`, the probability that the next generation of
-`N (t + 1)` cells is `b` given generation `t`.
-
-Source: N. Beerenwinkel, T. Antal, D. Dingli, A. Traulsen, K. W. Kinzler, V. E. Velculescu,
-B. Vogelstein and M. A. Nowak, "Genetic progression and the waiting time to cancer", PLoS
-Computational Biology 3(11) (2007), e225, Methods, "Wright-Fisher process",
-https://doi.org/10.1371/journal.pcbi.0030225. -/
-theorem_wanted pathLaw_transition (P : Params) (N : ℕ → ℕ) (m₀ : Fin (P.k + 1) → ℕ) (t : ℕ)
-    (A : Set (Fin (t + 1) → Fin (P.k + 1) → ℕ)) (b : Fin (P.k + 1) → ℕ) :
-    pathLaw P N m₀ {ω | (fun r : Fin (t + 1) => ω r.val) ∈ A ∧ ω (t + 1) = b} =
-      ∫⁻ ω in {ω | (fun r : Fin (t + 1) => ω r.val) ∈ A},
-        nextGenLaw P (N (t + 1)) (ω t) b ∂pathLaw P N m₀
 
 /-- **Reduction of the binary-genotype model to error classes.** Let `n > 0` binary genotypes
 `z a` each have fewer than `k` mutated drivers. Then the class counts of `m > 0` independent
