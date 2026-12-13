@@ -31,7 +31,8 @@ def toll (n s a b : Nat) : ℤ :=
   |lift b-lift a|
 
 /-- **The ambiguity of seam-by-seam seek measurements on one request cycle is one circulation.**
-The vertices are distinct addresses below the circumference. At every opening seam
+The finitely many vertices, at least one, are distinct addresses below the circumference. At every
+opening seam
 read the sum of linear seek distances weighted by edge traffic. All readings agree
 exactly when the uncut bills agree and the signed seam-jump coefficients times
 the individual traffic changes are constant around the cycle. If no coefficient
