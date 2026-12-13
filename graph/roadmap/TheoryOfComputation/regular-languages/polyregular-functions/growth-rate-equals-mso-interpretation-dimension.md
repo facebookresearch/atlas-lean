@@ -16,7 +16,7 @@ The proof eliminates redundant variables from universe formulas. A quantifier-el
 
 ## Proof depends on
 
-- [Polyregular functions are exactly the string-to-string MSO interpretations](polyregular-functions-are-mso-interpretations.md)
+- [Polyregular functions are exactly the string-to-string MSO interpretations](polyregular-functions-are-string-to-string-mso-interpretations.md)
 - [String-to-string MSO interpretation](string-to-string-mso-interpretation.md)
 
 ## Expansion
