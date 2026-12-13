@@ -45,7 +45,8 @@ learner's play is their average. The two-sided bound on the block size comes fro
 ## References
 
 * B. Peng and A. Rubinstein, *Fast Swap Regret Minimization and Applications to Approximate
-  Correlated Equilibria*, STOC (2024), arXiv:2310.19647, Section 2 and Algorithm 2.
+  Correlated Equilibria*, STOC (2024), arXiv:2310.19647, Section 3 and Algorithm 2, with the
+  tuned rate from Lemma 2.4.
 -/
 
 @[expose] public section
