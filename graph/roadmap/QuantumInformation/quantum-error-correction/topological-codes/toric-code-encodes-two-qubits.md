@@ -5,11 +5,6 @@ among the generators are $\prod_s A_s = I$ and $\prod_p B_p = I$: any $L^2 - 1$ 
 $L^2 - 1$ of the face operators are $2L^2 - 2$ independent generators. Hence the toric code has dimension
 $2^{2L^2 - (2L^2 - 2)} = 4$: it encodes two qubits.
 
-Proof: a product $\prod_{s \in V'} A_s$ is the identity only if every edge meets $V'$ in an even number of endpoints;
-since the lattice is connected this forces $V' = \emptyset$ or all vertices. The same argument on the dual lattice
-applies to faces, and products of $X$'s and of $Z$'s are independent of each other. The
-[dimension formula](../stabilizer-codes/finrank-stabilizer-code.md) then gives $4$.
-
 ## Expansion
 
 Statement prerequisites:
