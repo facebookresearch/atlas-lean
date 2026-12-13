@@ -6,7 +6,7 @@ $$
 H_t(x) = \int_0^\infty x_{t-s}^\top \rho(s) \, ds \qquad \text{for all } t \in \mathbb R \text{ and } x \in \mathcal X.
 $$
 
-The kernel $\rho$ is unique up to Lebesgue-null sets. In particular, $\sup_t \|H_t\| = \|\rho\|_{L^1([0,\infty))}$, and $t \mapsto H_t(x)$ is continuous for every $x \in \mathcal X$.
+In particular, $\sup_t \|H_t\| = \|\rho\|_{L^1([0,\infty))}$, and $t \mapsto H_t(x)$ is continuous for every $x \in \mathcal X$. The kernel $\rho$ is unique up to Lebesgue-null sets.
 
 ## Depends on
 
