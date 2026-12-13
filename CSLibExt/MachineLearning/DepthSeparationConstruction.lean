@@ -24,7 +24,8 @@ block. -/
 @[expose] public section
 namespace Cslib.MachineLearning.DepthSeparation
 
-/-- The rectified linear unit. -/
+/-- **Rectified linear unit.** For real $x$, the rectified linear unit is
+$\mathrm{relu}(x) = \max(x, 0)$. -/
 noncomputable def relu (x : ℝ) : ℝ := max x 0
 
 /-- The tent map: `2 * x` on `[0, 1 / 2]`, `2 - 2 * x` on `[1 / 2, 1]`, else `0`. -/
@@ -74,8 +75,13 @@ theorem tent_le_one (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) : tent x ≤ 1 := 
   · rw [tent_eq_two_mul x hx0 h]; linarith
   · rw [tent_eq_two_sub x h hx1]; linarith
 
-/-- The tent map as an outer ReLU of two inner ReLUs (Remark 5.3 of
-Telgarsky's deep learning theory lecture notes, Section 5). -/
+/-- **The tent map as a composition of ReLUs.** For every real $x$, the tent map satisfies
+$\mathrm{tent}(x) = \mathrm{relu}(2\,\mathrm{relu}(x) - 4\,\mathrm{relu}(x - 1/2))$, where
+$\mathrm{relu}(t) = \max(t, 0)$ is the ReLU.
+
+Source: M. Telgarsky, Deep learning theory lecture notes, version 2021-10-27 v0.0-e7150f2d (alpha),
+https://mjt.cs.illinois.edu/dlt/index.pdf, Section 5.1, Remark 5.3, for the construction with two
+inner units on $[0, 1]$. -/
 theorem tent_eq_relu (x : ℝ) :
     tent x = relu (2 * relu x - 4 * relu (x - 1 / 2)) := by
   rcases le_total x 1 with hx1 | hx1
@@ -130,10 +136,13 @@ theorem tent_one_sub (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
   · rw [tent_eq_two_mul (1 - x) (by linarith) (by linarith),
       tent_eq_two_sub x h hx1]; ring
 
-/-- Proposition 5.1: on `[0, 1]`, the `(k+1)`-fold tent iterate equals the
-tent map applied to the fractional part of `2^k * x`. The restriction to
-`[0, 1]` is essential: outside it the two sides already differ, as shown
-by the boundary test in the test module. -/
+/-- **Iterated tent map via the fractional part.** For every natural $k$ and $0 \le x \le 1$, the
+$(k+1)$-fold tent iterate at $x$ equals the tent map at the fractional part of $2^k x$.
+
+Source: M. Telgarsky, Deep learning theory lecture notes, version 2021-10-27 v0.0-e7150f2d (alpha),
+https://mjt.cs.illinois.edu/dlt/index.pdf, Section 5.1, Proposition 5.1, whose proof treats
+$x \in [0, 1]$; after M. Telgarsky, "Benefits of depth in neural networks", COLT 2016,
+arXiv:1602.04485, Lemma 3.11. -/
 theorem tentIter_succ_eq_tent_fract (k : ℕ) (x : ℝ) (hx0 : 0 ≤ x)
     (hx1 : x ≤ 1) :
     tentIter (k + 1) x = tent (Int.fract ((2 : ℝ) ^ k * x)) := by
@@ -202,9 +211,9 @@ def single (x : ℝ) : EuclideanSpace ℝ (Fin 1) :=
 
 private theorem single_zero (x : ℝ) : single x 0 = x := rfl
 
-/-- ReLU network for iterated tent maps. Even layers map `R^1` to `R^2`
-by the two shifted ReLUs; odd layers map `R^2` to `R^1` by the outer
-ReLU readout `relu (2 * y0 - 4 * y1)`. -/
+/-- **ReLU network for iterated tent maps.** At even layer indices the network maps $x$ to
+$(\mathrm{relu}(x), \mathrm{relu}(x - 1/2))$; at odd layer indices it maps $(y_0, y_1)$ to
+$\mathrm{relu}(2y_0 - 4y_1)$. -/
 noncomputable def tentNet : Net tentWidths where
   layer := fun k v =>
     dite (k % 2 = 0)
@@ -220,11 +229,14 @@ noncomputable def tentNet : Net tentWidths where
         WithLp.toLp 2 fun _ : Fin (tentWidths (k + 1)) =>
           relu (2 * v ⟨0, h0⟩ - 4 * v ⟨1, h1⟩))
 
-/-- Construction half of Theorem 5.1: the network computes the `k`-fold
-tent iterate. The forward pass through `2 * k` layers uses `3 * k` ReLU
-nodes, three per block counting the readout ReLU; at `k = L^2 + 2` this
-is `3 * L^2 + 6` nodes and `2 * L^2 + 4` layers. No approximation or
-learnability claim is made. -/
+/-- **The tent network computes the iterated tent map.** For every natural $k$ and real $x$, the
+output of the first $2k$ layers of the tent network on input $x$ is the $k$-fold tent iterate at
+$x$.
+
+Source: M. Telgarsky, Deep learning theory lecture notes, version 2021-10-27 v0.0-e7150f2d (alpha),
+https://mjt.cs.illinois.edu/dlt/index.pdf, Section 5.2, Theorem 5.1, for the computation part of its
+construction, at $k = L^2 + 2$ with $L \ge 2$; after M. Telgarsky, "Benefits of depth in neural
+networks", COLT 2016, arXiv:1602.04485, Lemma 3.11 and Corollary 3.9. -/
 theorem tentNet_forward (k : ℕ) (x : ℝ) :
     (tentNet.forward (2 * k) (single x)) 0 = tentIter k x := by
   induction k with

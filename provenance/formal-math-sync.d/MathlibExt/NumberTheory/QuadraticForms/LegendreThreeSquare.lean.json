@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/QuadraticForms/LegendreThreeSquare.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1eda2e55bd7b6d009efabc8734d1223074e7d5b6e99f66ce7c06c870af00c938", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "aa4cfa1bc54c954556c8c77a8916277388ef712e0051fdf76b904b8ad3703b71"}
-  ]
-}

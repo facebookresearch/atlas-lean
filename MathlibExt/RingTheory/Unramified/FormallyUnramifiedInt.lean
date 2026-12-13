@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -44,8 +44,8 @@ private theorem nonempty_ringEquiv_int_of_isDomain
   exact ⟨(RingEquiv.ofBijective (algebraMap ℤ D)
     (bijective_algebraMap_int_of_finite_of_unramified (𝒪 := D))).symm⟩
 
-/-- Every nontrivial finite flat formally unramified `ℤ`-algebra admits a ring
-homomorphism to `ℤ`. -/
+/-- **Nontrivial finite flat formally unramified ℤ-algebras have an integer point.** Every
+nontrivial finite flat formally unramified `ℤ`-algebra admits a ring homomorphism to `ℤ`. -/
 theorem nonempty_ringHom_int
     (B : Type*) [CommRing B] [Nontrivial B] [Module.Finite ℤ B] [Module.Flat ℤ B]
     [Algebra.FormallyUnramified ℤ B] : Nonempty (B →+* ℤ) := by

@@ -19,9 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DegreeConstrainedSpanningTreeWanted
+public import CSLibExt.Complexity.NPComplete.DegreeConstrainedSpanningTreeFixedKDefs
 
 @[expose] public section
 
@@ -53,30 +51,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`) and edge list; the bound `K` is fixed. -/
-abbrev DegreeConstrainedSpanningTreeFixedKInstance := ℕ × List (ℕ × ℕ)
-
-/-- The [ND1] instance `(n, E, K)` of a graph `(n, E)` and the fixed bound `K`. -/
-def withBound (K : ℕ) (i : DegreeConstrainedSpanningTreeFixedKInstance) :
-    DegreeConstrainedSpanningTree.DegreeConstrainedSpanningTreeInstance :=
-  (i.1, i.2, K)
-
-/-- Well-formedness of an instance for the fixed bound `K`: the [ND1] well-formedness of
-`(n, E, K)` (`0 < n`, simple edge list) and Garey and Johnson's `K ≤ |V|`. -/
-def WellFormed (K : ℕ) (i : DegreeConstrainedSpanningTreeFixedKInstance) : Prop :=
-  DegreeConstrainedSpanningTree.WellFormed (withBound K i) ∧ K ≤ i.1
-
-open Classical in
-/-- DEGREE CONSTRAINED SPANNING TREE for a fixed bound `K` as a decision problem over
-bitstrings. -/
-noncomputable def degreeConstrainedSpanningTreeFixedKDec (K : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DegreeConstrainedSpanningTreeFixedKInstance) x with
-  | some i => decide (WellFormed K i ∧
-      DegreeConstrainedSpanningTree.DegreeConstrainedSpanningTreeFeasible (withBound K i))
-  | none => false
 
 /-- **DEGREE CONSTRAINED SPANNING TREE belongs to NP for every fixed `K ≥ 2`.** A yes-instance has
 a polynomially bounded certificate checkable in polynomial time. -/

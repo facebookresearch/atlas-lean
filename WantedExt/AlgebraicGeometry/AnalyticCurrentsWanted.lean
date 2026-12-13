@@ -56,7 +56,7 @@ public theorem_wanted nef_positiveVolume_kahlerCurrent
     (hnef : letI := cohomologyTopology n M
       classOfClosedTwoForm ℝ (Coordinates n) M alpha ∈ closure (kahlerCone n M))
     (hvolume : 0 < integral n M R A
-      (castForm n M (by omega) (wedgePower n M alpha.val n))) :
+      (castForm n M (Nat.mul_comm 2 n) (wedgePower n M alpha.val n))) :
     ∃ T : Current n M 2, IsTypeOneOneCurrent n M T ∧ IsClosedCurrent n M T ∧
       Represents n M R A hn T alpha ∧
       ∃ epsilon : ℝ, 0 < epsilon ∧ Dominates n M R A hn T eta.form.val epsilon

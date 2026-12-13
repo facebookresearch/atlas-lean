@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/GobelBSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9ff9a4268cfdd6eed1f641c69e1d6110ba8944fc9186a5ce9d99be2994ae668e", "rationale": "Moved from WantedExt/NumberTheory/GobelNonIntegralityWanted.lean when the existence and uniqueness theorem for the periodic Göbel sign sequence was proved, preserving its name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/GobelNonIntegralityWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove `gobelBSequence_complement` (Kobayashi and Seki, Lemma 22), preserving the wanted statement and docstring. Also: Prove `gobelBSequence_translation_identities` (Kobayashi and Seki, Lemma 23), preserving the wanted statement and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

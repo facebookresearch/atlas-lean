@@ -22,10 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PlanarGrundyNumberingDegreeBoundedWanted
+public import CSLibExt.Complexity.NPComplete.PlanarGrundyNumberingDegreeFiveDefs
 
 @[expose] public section
 
@@ -68,23 +65,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed GRAPH GRUNDY NUMBERING instance whose
-underlying graph is planar and in which every vertex has in-degree and out-degree at most `5`. -/
-def WellFormed (i : GraphGrundyNumberingInstance) : Prop :=
-  GraphGrundyNumbering.WellFormed i ∧
-    (SimpleGraph.fromRel (GraphGrundyNumbering.Graph i).Adj).IsPlanar ∧
-    ∀ v, inDegree i v ≤ 5 ∧ outDegree i v ≤ 5
-
-open Classical in
-/-- GRAPH GRUNDY NUMBERING for planar digraphs with in- and out-degrees at most `5` as a
-decision problem over bitstrings. -/
-noncomputable def planarGrundyNumberingDegreeFiveDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphGrundyNumberingInstance) x with
-  | some i => decide (WellFormed i ∧ GraphGrundyNumberingFeasible i)
-  | none => false
 
 /-- **GRAPH GRUNDY NUMBERING for planar digraphs with in- and out-degrees at most `5` belongs to
 NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

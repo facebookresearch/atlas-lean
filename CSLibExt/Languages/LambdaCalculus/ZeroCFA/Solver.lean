@@ -75,7 +75,7 @@ structure SolverState (T : Type u) (V : Type v) : Type (max u v) where
 
 namespace SolverState
 
-/-- **The initial state.** Every set of the algorithm is empty. -/
+/-- **The initial state of the cubic algorithm.** Every set of the algorithm is empty. -/
 def init {T : Type u} {V : Type v} : SolverState T V where
   sol _ := []
   succ _ := []
@@ -261,6 +261,16 @@ private theorem tinv_addToken {T : Type u} {V : Type v} [DecidableEq T] [Decidab
       rw [hf, hw, Finset.card_erase_of_mem hmem, List.length_cons]
       omega
 
+/-- **Successors after adding one.** After `y` is put in front of the successors `f x` of `x`, `z`
+is a successor of `w` if and only if it was one before, or `w = x` and `z = y`. -/
+private theorem mem_succ_update {V : Type v} [DecidableEq V] {f : V → List V} {x y z w : V} :
+    z ∈ Function.update f x (y :: f x) w ↔ z ∈ f w ∨ (w = x ∧ z = y) := by
+  rw [Function.pred_update (fun {_} (ys : List V) => z ∈ ys)]
+  by_cases hw : w = x
+  · subst hw
+    simp [or_comm]
+  · simp [hw]
+
 /-- **Adding an edge keeps the termination invariant and the count.** -/
 private theorem tinv_addEdge {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
     {A : Finset T}
@@ -271,32 +281,38 @@ private theorem tinv_addEdge {T : Type u} {V : Type v} [DecidableEq T] [Decidabl
   · have h₁ : TInv A B { s with succ := Function.update s.succ x (y :: s.succ x) } := by
       obtain ⟨h1, h2, h3, h4, h5⟩ := hs
       refine ⟨h1, fun w z hz => ?_, h3, h4, h5⟩
-      simp only [Function.update_apply] at hz
-      split_ifs at hz with hw
-      · rcases List.mem_cons.1 hz with rfl | hz
-        · exact hy
-        · exact h2 x z hz
+      rcases mem_succ_update.1 hz with hz | ⟨-, rfl⟩
       · exact h2 w z hz
+      · exact hy
     exact foldl_induction (fun s' t => s'.addToken t y)
       (fun s' => TInv A B s' ∧ remaining A B s' = remaining A B s) (s.sol x) _ ⟨h₁, rfl⟩
       fun s' t ht ⟨h₂, h₃⟩ =>
         ⟨(tinv_addToken h₂ (hs.1 x t ht).1 hy).1, (tinv_addToken h₂ (hs.1 x t ht).1 hy).2.trans h₃⟩
   · exact ⟨hs, rfl⟩
 
+/-- **Invariants of one iteration.** Suppose `P s` holds, that `addEdge p.1 p.2` takes any state
+satisfying `P` to one satisfying `P` for every pair `p` of `s.cond x t`, and that, for every state
+`s₁` satisfying `P` and every `y ∈ s₁.succ x`, `addToken t y` takes any state satisfying `P` to one
+satisfying `P`. Then `P (s.propagateStep t x)` holds. -/
+private theorem propagateStep_induction {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
+    (P : SolverState T V → Prop) {s : SolverState T V} {t : T} {x : V} (hs : P s)
+    (hE : ∀ s' p, p ∈ s.cond x t → P s' → P (s'.addEdge p.1 p.2))
+    (hT : ∀ s₁, P s₁ → ∀ s'' y, y ∈ s₁.succ x → P s'' → P (s''.addToken t y)) :
+    P (s.propagateStep t x) := by
+  set s₁ := (s.cond x t).foldl (fun s' (p : V × V) => s'.addEdge p.1 p.2) s
+  have h₁ : P s₁ :=
+    foldl_induction (fun s' (p : V × V) => s'.addEdge p.1 p.2) P (s.cond x t) s hs hE
+  exact foldl_induction (fun s'' y => s''.addToken t y) P (s₁.succ x) s₁ h₁ (hT s₁ h₁)
+
 /-- **One iteration keeps the termination invariant and the count.** -/
 private theorem tinv_propagateStep {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
     {A : Finset T} {B : Finset V} {s : SolverState T V} {t : T} {x : V} (hs : TInv A B s)
     (ht : t ∈ A) :
-    TInv A B (s.propagateStep t x) ∧ remaining A B (s.propagateStep t x) = remaining A B s := by
-  have h₁ := foldl_induction (fun s' (p : V × V) => s'.addEdge p.1 p.2)
-    (fun s' => TInv A B s' ∧ remaining A B s' = remaining A B s) (s.cond x t) s ⟨hs, rfl⟩
-    fun s' p hp ⟨h₂, h₃⟩ =>
-      ⟨(tinv_addEdge h₂ (hs.2.2.1 x t p hp)).1, (tinv_addEdge h₂ (hs.2.2.1 x t p hp)).2.trans h₃⟩
-  dsimp only [SolverState.propagateStep]
-  generalize (s.cond x t).foldl (fun s' p => s'.addEdge p.1 p.2) s = s₁ at h₁ ⊢
-  exact foldl_induction (fun s'' y => s''.addToken t y)
-    (fun s'' => TInv A B s'' ∧ remaining A B s'' = remaining A B s) (s₁.succ x) s₁ h₁
-    fun s'' y hy h => by
+    TInv A B (s.propagateStep t x) ∧ remaining A B (s.propagateStep t x) = remaining A B s :=
+  propagateStep_induction (fun s' => TInv A B s' ∧ remaining A B s' = remaining A B s) ⟨hs, rfl⟩
+    (fun s' p hp ⟨h₂, h₃⟩ =>
+      ⟨(tinv_addEdge h₂ (hs.2.2.1 x t p hp)).1, (tinv_addEdge h₂ (hs.2.2.1 x t p hp)).2.trans h₃⟩)
+    fun _ h₁ _ y hy h => by
       have h₄ := tinv_addToken h.1 ht (h₁.1.2.1 x y hy)
       exact ⟨h₄.1, h₄.2.trans h.2⟩
 
@@ -502,17 +518,10 @@ private theorem grows_addEdge {T : Type u} {V : Type v} [DecidableEq T] [Decidab
       { s with succ := Function.update s.succ x (y :: s.succ x) }
     refine ⟨⟨fun w t ht => (h3 w t).2 (Or.inl ht), fun w z hz => ?_, fun w t => ?_⟩, Or.inr ?_⟩
     · rw [h1]
-      change z ∈ Function.update s.succ x (y :: s.succ x) w
-      rw [Function.update_apply]
-      split_ifs with hw
-      · subst hw
-        exact List.mem_cons_of_mem _ hz
-      · exact hz
+      exact mem_succ_update.2 (Or.inl hz)
     · rw [h2]
     · rw [h1]
-      change y ∈ Function.update s.succ x (y :: s.succ x) x
-      rw [Function.update_self]
-      exact List.mem_cons_self
+      exact mem_succ_update.2 (Or.inr ⟨rfl, rfl⟩)
   · rw [SolverState.addEdge, ite_eq_right h]
     refine ⟨Grows.refl s, ?_⟩
     by_cases hxy : x = y
@@ -530,13 +539,10 @@ private theorem grows_addToken {T : Type u} {V : Type v} [DecidableEq T] [Decida
 /-- **One iteration grows the state.** -/
 private theorem grows_propagateStep {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
     (t : T)
-    (x : V) (s : SolverState T V) : Grows s (s.propagateStep t x) := by
-  have h₁ := foldl_induction (fun s' (p : V × V) => s'.addEdge p.1 p.2) (fun s' => Grows s s')
-    (s.cond x t) s (Grows.refl s) fun s' p _ h => h.trans (grows_addEdge p.1 p.2 s').1
-  dsimp only [SolverState.propagateStep]
-  generalize (s.cond x t).foldl (fun s' p => s'.addEdge p.1 p.2) s = s₁ at h₁ ⊢
-  exact foldl_induction (fun s'' y => s''.addToken t y) (fun s'' => Grows s s'') (s₁.succ x) s₁ h₁
-    fun s'' y _ h => h.trans (grows_addToken t y s'')
+    (x : V) (s : SolverState T V) : Grows s (s.propagateStep t x) :=
+  propagateStep_induction (Grows s) (Grows.refl s)
+    (fun s' p _ h => h.trans (grows_addEdge p.1 p.2 s').1)
+    fun _ _ s'' y _ h => h.trans (grows_addToken t y s'')
 
 /-- **Propagation grows the state.** -/
 private theorem grows_propagate {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V] (n : ℕ)
@@ -608,13 +614,9 @@ private theorem below_addEdge {T : Type u} {V : Type v} [DecidableEq T] [Decidab
   split_ifs with hg
   · have h₁ : Below σ { s with succ := Function.update s.succ x (y :: s.succ x) } := by
       refine ⟨h.1, fun w z hz => ?_, h.2.2.1, h.2.2.2⟩
-      simp only [Function.update_apply] at hz
-      split_ifs at hz with hw
-      · subst hw
-        rcases List.mem_cons.1 hz with rfl | hz
-        · exact hxy
-        · exact h.2.1 w z hz
+      rcases mem_succ_update.1 hz with hz | ⟨rfl, rfl⟩
       · exact h.2.1 w z hz
+      · exact hxy
     exact foldl_induction (fun s' t => s'.addToken t y) (Below σ) (s.sol x) _ h₁
       fun s' t ht h' => below_addToken h' (hxy (h.1 x t ht))
   · exact h
@@ -622,13 +624,9 @@ private theorem below_addEdge {T : Type u} {V : Type v} [DecidableEq T] [Decidab
 /-- **One iteration stays below `σ`.** -/
 private theorem below_propagateStep {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
     {σ : V → Set T} {s : SolverState T V} {t : T} {x : V} (h : Below σ s) (ht : t ∈ σ x) :
-    Below σ (s.propagateStep t x) := by
-  have h₁ := foldl_induction (fun s' (p : V × V) => s'.addEdge p.1 p.2) (Below σ) (s.cond x t) s h
-    fun s' p hp h' => below_addEdge h' (h.2.2.1 x t p hp ht)
-  dsimp only [SolverState.propagateStep]
-  generalize (s.cond x t).foldl (fun s' p => s'.addEdge p.1 p.2) s = s₁ at h₁ ⊢
-  exact foldl_induction (fun s'' y => s''.addToken t y) (Below σ) (s₁.succ x) s₁ h₁
-    fun s'' y hy h' => below_addToken h' (h₁.2.1 x y hy ht)
+    Below σ (s.propagateStep t x) :=
+  propagateStep_induction (Below σ) h (fun _ p hp h' => below_addEdge h' (h.2.2.1 x t p hp ht))
+    fun _ h₁ _ y hy h' => below_addToken h' (h₁.2.1 x y hy ht)
 
 /-- **Propagation stays below `σ`.** -/
 private theorem below_propagate {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
@@ -712,18 +710,13 @@ private theorem closedW_addEdge {T : Type u} {V : Type v} [DecidableEq T] [Decid
       (fun w t p hp => Or.inl (h2 ▸ hp))
     · exact h5 w t ht
     · rw [h1] at hz
-      change z ∈ Function.update s.succ x (y :: s.succ x) w at hz
-      rw [Function.update_apply] at hz
-      split_ifs at hz with hw
-      · subst hw
-        rcases List.mem_cons.1 hz with rfl | hz
-        · refine Or.inl ((h3 z t).2 (Or.inr ?_))
-          rcases (h3 w t).1 ht with ht | ht
-          · exact List.mem_map.2 ⟨t, ht, rfl⟩
-          · obtain ⟨t', -, he⟩ := List.mem_map.1 ht
-            exact absurd (Prod.mk.inj he).2.symm hg.1
-        · exact absurd hz hzo
+      rcases mem_succ_update.1 hz with hz | ⟨rfl, rfl⟩
       · exact absurd hz hzo
+      · refine Or.inl ((h3 z t).2 (Or.inr ?_))
+        rcases (h3 w t).1 ht with ht | ht
+        · exact List.mem_map.2 ⟨t, ht, rfl⟩
+        · obtain ⟨t', -, he⟩ := List.mem_map.1 ht
+          exact absurd (Prod.mk.inj he).2.symm hg.1
   · rw [SolverState.addEdge, ite_eq_right hg]
     exact h
 
