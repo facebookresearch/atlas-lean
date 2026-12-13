@@ -17,9 +17,7 @@ Proof prerequisites:
 
 - [Symmetric polynomials in the roots are polynomials in the coefficients](../../../Algebra/polynomials/symmetric-polynomial-in-esymm.md)
 
-## Remarks
-
-For finite normal extensions, [existence of a splitting polynomial](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Normal/Basic.lean#L35 "Normal.exists_isSplittingField") returns a polynomial having the given extension as a splitting field; its conclusion does not assert that the polynomial is nonzero. Conversely, [normality of a splitting field](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Normal/Basic.lean#L62 "Normal.of_isSplittingField") does not require separability.
+See also: [existence of a splitting polynomial](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Normal/Basic.lean#L35); [normality of a splitting field](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Normal/Basic.lean#L62).
 
 ## Sources
 
