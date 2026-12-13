@@ -38,13 +38,12 @@ def field {I : Type*} (a t : I → ℝ) (B : I → I → ℝ) (S : Finset I) (i 
   t i*a i+∑ j ∈ S,t i*B i j*t j
 
 /-- **One adverse prefix per site gives the sharp comparison-error threshold for every order.**
-At any correct prefix the signed comparison may move by at most the nonnegative error
-budget for the next site. Ties can be resolved against the target. Correctness at every
-prefix in every order is equivalent to a strict test at each site: include exactly the
-other sites with negative signed pair contribution. For that prefix the lower error
-endpoint attains the reported worst field. The statement on fields permits arbitrary
-real coefficients and targets; signs and symmetric pair weights give the quadratic
-bit-fixing interpretation.
+On finitely many sites, at any correct prefix the signed comparison may move by at most the
+nonnegative error budget for the next site. Ties can be resolved against the target. Correctness
+at every prefix in every order is equivalent to a strict test at each site: include exactly the
+other sites with negative signed pair contribution. For that prefix the lower error endpoint
+attains the reported worst field. The statement on fields permits arbitrary real coefficients
+and targets; signs and symmetric pair weights give the quadratic bit-fixing interpretation.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.4, bitwise conditional expectations, pp. 59–60; §2.3.4, cut scores, pp. 31–32. Vadhan
