@@ -66,8 +66,9 @@ neighborhoods from the single label $0$. They cannot be separated from the full 
 Source: The original example request is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev
 and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§20, Problems 20.38.1–3, printed p. 111. The single-label comparison and translated statement
-are derived here. -/
+§20, Problems 20.38.1–3, printed p. 111. The second clause at $c=0$ is already pinned Mathlib's
+`Counterexample.SorgenfreyLine.not_separatedNhds_rat_irrational_antidiag`. The single-label
+comparison and translated statement are derived here. -/
 theorem irrational_contrast (c : ℝ) :
     SeparatedNhds (point c '' {x : ℝ | Irrational x}) (point c '' {0}) ∧
     ¬ SeparatedNhds (point c '' {x : ℝ | Irrational x}) (point c '' range ((↑) : ℚ → ℝ)) := by
