@@ -118278,6 +118278,8 @@
 "MathlibExt.GameTheory.CorrelatedEquilibrium.sum_productDist_mul": "fc73d3119ba1f3ab",
 "MathlibExt.GameTheory.CorrelatedEquilibrium.sum_productDist_mul_switchGain": "ab316c1a1ad16b40",
 "MathlibExt.GameTheory.CorrelatedEquilibrium.switchGain": "80a75510387d1203",
+"MathlibExt.GameTheory.CovarianceCutSubsidy.charge": "a5b84245beb2a74d",
+"MathlibExt.GameTheory.CovarianceCutSubsidy.cuts": "ab3833d204e352ea",
 "MathlibExt.GameTheory.CumulativeBestResponse.counterfactualCost": "55d4056acbd4e59f",
 "MathlibExt.GameTheory.CumulativeBestResponse.counterfactualCost_eq_mul_empirical": "d1f7f9d96796832c",
 "MathlibExt.GameTheory.CumulativeBestResponse.counterfactualCost_le_iff_empirical": "428ab4e418484359",

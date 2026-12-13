@@ -31,7 +31,8 @@ against coalition claims. The variance charges and split-pool assessments are de
 def charge {I : Type*} (W : I → I → ℝ) (S : Finset I) := ∑ i ∈ S,∑ j ∈ S, W i j
 
 /-- **A mandated transfer across a worst risk split costs its full absolute value.**
-Choose a group $T$ maximizing the sum $m$ of covariances from it to its complement,
+Among finitely many accounts, choose a group $T$ maximizing the sum $m$ of covariances from it to
+its complement,
 with a named member on each side. An assessment must allocate the total pool charge
 and bill $T$ its sum of covariance row charges plus a specified nonzero adjustment $d$.
 Every coalition may complain if its bill exceeds its stand-alone charge by more than
