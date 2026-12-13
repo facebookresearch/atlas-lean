@@ -17,12 +17,14 @@ $$
 is an exact solution for $t\ge0$, and along it:
 
 1. The disk mass decays as $M_d(t)=M_d(0)\,T^{-1/(2(2-\gamma))}$.
+
 2. The total angular momentum $\int_0^\infty2\pi R^3\Omega\Sigma\,dR$ is independent of $t$.
+
 3. Gas flows inward ($v_R<0$) for $R<R_t(t)$ and outward for $R>R_t(t)$, where
 
-$$
-R_t(t)=R_1\left(\frac{T}{2(2-\gamma)}\right)^{1/(2-\gamma)}
-$$
+    $$
+    R_t(t)=R_1\left(\frac{T}{2(2-\gamma)}\right)^{1/(2-\gamma)}
+    $$
 
 increases without bound. Thus as $t\to\infty$ almost all the mass is accreted by the central body while the angular momentum is carried to arbitrarily large radii by a vanishing fraction of the mass.
 

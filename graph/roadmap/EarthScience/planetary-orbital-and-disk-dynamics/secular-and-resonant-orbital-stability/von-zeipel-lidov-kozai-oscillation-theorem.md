@@ -11,14 +11,17 @@ $$
 and $a$ is constant. Then:
 
 1. The system has one degree of freedom and is integrable: $\langle\Phi\rangle$ and $\Theta=\sqrt{1-e^2}\cos i$ are conserved.
+
 2. The circular orbit $e=0$ is linearly unstable if and only if $\cos^2i<3/5$, that is $i_c<i<180^\circ-i_c$ with $i_c=\arccos\sqrt{3/5}\approx39.2^\circ$.
+
 3. For an orbit starting with $e\to0^+$ at inclination $i_0$ with $\cos^2i_0<3/5$, the eccentricity oscillates periodically and reaches
 
-$$
-e_{\max}=\sqrt{1-\frac{5}{3}\cos^2i_0},
-$$
+    $$
+    e_{\max}=\sqrt{1-\frac{5}{3}\cos^2i_0},
+    $$
 
-at which $\omega=90^\circ$ or $270^\circ$, while $i$ oscillates in antiphase so that $\Theta$ stays fixed.
+    at which $\omega=90^\circ$ or $270^\circ$, while $i$ oscillates in antiphase so that $\Theta$ stays fixed.
+
 4. When $\Theta^2<3/5$, there are equilibria at $\omega=90^\circ$ and $\omega=270^\circ$ with $\cos^2i=\frac{3}{5}(1-e^2)$, around which $\omega$ librates.
 
 ## Depends on

@@ -12,17 +12,18 @@ Tidal dissipation decreases $E$ at fixed $\mathbf{L}$, and the tidal equilibria 
 
 1. Every tidal equilibrium is circular, aligned and synchronous: $e=0$ and $\boldsymbol\omega_1=\boldsymbol\omega_2=n\hat{\mathbf{h}}$, with $n$ solving
 
-$$
-Cn+hn^{-1/3}=|\mathbf{L}|.
-$$
+    $$
+    Cn+hn^{-1/3}=|\mathbf{L}|.
+    $$
 
 2. Equilibria exist if and only if
 
-$$
-|\mathbf{L}|\ge L_{\mathrm{crit}}=4\left(\frac{Ch^3}{27}\right)^{1/4},
-$$
+    $$
+    |\mathbf{L}|\ge L_{\mathrm{crit}}=4\left(\frac{Ch^3}{27}\right)^{1/4},
+    $$
 
-there being exactly one when equality holds and exactly two when the inequality is strict.
+    there being exactly one when equality holds and exactly two when the inequality is strict.
+
 3. An equilibrium is a strict local minimum of $E$ on the level set, hence stable, if and only if its orbital angular momentum exceeds three times its spin angular momentum, $hn^{-1/3}>3Cn$; the other equilibrium is a saddle and is unstable.
 
 ## Depends on

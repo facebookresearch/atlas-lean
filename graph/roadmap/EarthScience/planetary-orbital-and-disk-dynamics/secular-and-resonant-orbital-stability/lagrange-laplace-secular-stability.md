@@ -23,13 +23,15 @@ $$
 Let $\Lambda_j=m_jn_ja_j^2$ and $\Lambda=\mathrm{diag}(\Lambda_1,\dots,\Lambda_N)$. Then:
 
 1. The matrices $\Lambda A$ and $\Lambda B$ are symmetric, so $A$ and $B$ are diagonalizable with real eigenvalues $g_1,\dots,g_N$ and $s_1,\dots,s_N$, and every solution is a finite sum of the form $h_j(t)=\sum_ke_{jk}\sin(g_kt+\beta_k)$, $k_j(t)=\sum_ke_{jk}\cos(g_kt+\beta_k)$, and likewise for $p_j,q_j$ with the frequencies $s_k$.
+
 2. The quantities
 
-$$
-\sum_{j=1}^N\Lambda_j(h_j^2+k_j^2)\qquad\text{and}\qquad\sum_{j=1}^N\Lambda_j(p_j^2+q_j^2)
-$$
+    $$
+    \sum_{j=1}^N\Lambda_j(h_j^2+k_j^2)\qquad\text{and}\qquad\sum_{j=1}^N\Lambda_j(p_j^2+q_j^2)
+    $$
 
-are constant along every solution.
+    are constant along every solution.
+
 3. Hence for all $t\in\mathbb{R}$ and every $j$, $e_j(t)^2\le\Lambda_j^{-1}\sum_k\Lambda_ke_k(0)^2$ and $I_j(t)^2\le\Lambda_j^{-1}\sum_k\Lambda_kI_k(0)^2$: within this secular approximation the eccentricities and inclinations remain bounded and the system is stable.
 
 ## Depends on

@@ -17,7 +17,9 @@ $$
 Consequently:
 
 1. If $27\mu(1-\mu)<1$, equivalently $\mu<\mu_R=(1-\sqrt{23/27})/2\approx0.03852$, all four eigenvalues are distinct and purely imaginary, and $L_4,L_5$ are linearly (spectrally) stable.
+
 2. If $27\mu(1-\mu)=1$, the eigenvalues form a double imaginary pair with a nontrivial Jordan block, and the linearized motion grows linearly in time.
+
 3. If $27\mu(1-\mu)>1$, there is an eigenvalue with positive real part and $L_4,L_5$ are unstable.
 
 For the general three-body problem with masses $m_1,m_2,m_3>0$, the Lagrange equilateral relative equilibrium is linearly stable if and only if

@@ -17,19 +17,20 @@ $$
 The equilibria in this frame, the Cassini states, satisfy:
 
 1. $\mathbf{s}$, $\mathbf{n}$ and $\mathbf{k}$ are coplanar.
+
 2. With signed angles measured in that plane from $\mathbf{n}$, so that $\mathbf{k}$ lies at angle $I$ and $\mathbf{s}$ at obliquity $\theta$,
 
-$$
-\alpha\sin\theta\cos\theta+g\sin(\theta-I)=0.
-$$
+    $$
+    \alpha\sin\theta\cos\theta+g\sin(\theta-I)=0.
+    $$
 
 3. This equation has exactly four solutions $\theta\in(-\pi,\pi]$ if
 
-$$
-\left|\frac{g}{\alpha}\right|^{2/3}\left(\sin^{2/3}I+\cos^{2/3}I\right)<1,
-$$
+    $$
+    \left|\frac{g}{\alpha}\right|^{2/3}\left(\sin^{2/3}I+\cos^{2/3}I\right)<1,
+    $$
 
-and exactly two if the reverse strict inequality holds. With four states, three are extrema of $\mathcal{H}$ and hence Lyapunov stable, and one is a saddle and unstable; with two states, both are extrema and stable.
+    and exactly two if the reverse strict inequality holds. With four states, three are extrema of $\mathcal{H}$ and hence Lyapunov stable, and one is a saddle and unstable; with two states, both are extrema and stable.
 
 Thus a body in a Cassini state keeps a constant obliquity while its spin axis precesses with the orbit normal, generalizing Cassini's laws for the Moon.
 
