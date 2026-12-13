@@ -8,6 +8,7 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 - [Classical solutions are integral weak solutions](classical-c1-solution-is-integral-weak-s.md)
 - [Integral weak solution of a scalar conservation law](weak-solution-of-scalar-conservation-law.md)
 - [Rankine–Hugoniot jump condition across a smooth shock curve](rankine-hugoniot-jump-condition.md)
+- [Sharp energy cost of hidden Burgers initial data](sharp-energy-cost-of-hidden-burgers-initial-data.md)
 - [Lax entropy condition for scalar conservation laws](lax-entropy-condition-for-scalar-shocks.md)
 - [Kružkov entropy solution of a multidimensional scalar conservation law](kruzkov-entropy-solution.md)
 - [Kružkov L¹ contraction, comparison principle and uniqueness theorem](kruzkov-l1-contraction-and-uniqueness.md)
