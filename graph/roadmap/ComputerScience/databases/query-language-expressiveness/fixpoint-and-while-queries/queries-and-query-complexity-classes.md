@@ -21,6 +21,10 @@ A query language $L$ *expresses* $\mathrm{q}c$ if the queries expressible in $L$
 - [Log-space many-one reductions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/log-space-red.md)
 - [Polynomial-time many-one reducibility](../../../../TheoryOfComputation/complexity-classes/polynomial-time-on-single-tape-machines/polytime-many-one.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995, page numbers of the authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>: Section 2.2, the conventions for completeness ("p completeness: logspace reductions", "pspace completeness: ptime reductions"), p. 19; Section 16.1, the encoding $\mathrm{enc}_\alpha$ (p. 418), Definitions 16.1.3, 16.1.5 and 16.1.6 and "In the following, we will usually assume that queries have no constants unless explicitly stated" (pp. 419–421); Section 16.2, the recognition problem and the classes $\mathrm{q}c$ (p. 422); Section 16.3, expressing $\mathrm{q}c$ (p. 423) and Definition 16.3.1 with the qualification of completeness by the complexity of the reduction (p. 424); Definition 17.3.3, the term "total query" (p. 441).

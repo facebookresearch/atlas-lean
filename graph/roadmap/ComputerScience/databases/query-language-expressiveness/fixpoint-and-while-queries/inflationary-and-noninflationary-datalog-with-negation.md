@@ -9,6 +9,10 @@ Here a $\mathrm{datalog}^\neg$ program $P$ is a [Datalog program with negation](
 
 - [Stratifications and the precedence graph of a Datalog program with negation](../../datalog/stratified-negation/stratifications-and-the-precedence-graph.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995, page numbers of the authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, Section 14.3, pp. 355–358 (rules with positive and negative literals, programs, the immediate consequence operator and the inflationary semantics, pp. 356–357; the noninflationary semantics with deletions and its priority to positive facts, pp. 357–358).

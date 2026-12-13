@@ -18,6 +18,10 @@ Fixed point formulas are taken without free variables beyond $\vec x$ (parameter
 - [First-order logic on finite structures](../../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/first-order-logic-on-finite-structures.md)
 - [The least fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - L. Libkin, *Elements of Finite Model Theory*, Springer, 2004, page numbers of the author's PDF <https://www.cs.utoronto.ca/~libkin/fmt/fmt.pdf>, Section 10.1, Definition 10.1, Theorem 10.2 and the inflationary and partial fixed points, pp. 178–180; Section 10.2, Definitions 10.4 and 10.6 and Lemma 10.7, pp. 180–182, and the remark on parameters, p. 184.

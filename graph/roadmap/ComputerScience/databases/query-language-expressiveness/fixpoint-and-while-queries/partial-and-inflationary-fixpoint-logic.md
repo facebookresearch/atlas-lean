@@ -15,6 +15,10 @@ A $\mathrm{CALC}{+}\mu$ query over $\mathbf R$ is an expression $\{e_1, \dots, e
 
 - [Relational calculus and domain independence](../../relational-calculus/relational-calculus-and-domain-independence.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995, page numbers of the authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, Section 14.2, pp. 347–353 (the partial fixpoint operator, partial fixpoint logic and its queries, pp. 349–350; the inflationary fixpoint operator and inflationary fixpoint logic, pp. 352–353, and "The set of queries expressible by inflationary fixpoint logic is called the fixpoint queries", p. 353).

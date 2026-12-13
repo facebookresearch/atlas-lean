@@ -17,6 +17,10 @@ $\mathcal L{+}{<} = K$ states that $\mathcal L$ captures $K$ on the class of ord
 
 - [First-order logic on finite structures](../../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/first-order-logic-on-finite-structures.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - L. Libkin, *Elements of Finite Model Theory*, Springer, 2004, page numbers of the author's PDF <https://www.cs.utoronto.ca/~libkin/fmt/fmt.pdf>, Section 6.1, the encoding (6.1) and Definition 6.1, p. 88; Section 9.2, Definition 9.5 and the sentence before it, p. 168; Section 10.4, ordered structures and the notation $\mathrm{LFP}{+}{<}$, p. 192.

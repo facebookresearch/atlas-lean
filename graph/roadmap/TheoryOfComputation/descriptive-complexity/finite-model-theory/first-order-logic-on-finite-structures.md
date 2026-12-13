@@ -12,6 +12,10 @@ For $m \ge 0$, an *$m$-ary query* on $\sigma$-structures is a mapping $Q$ that a
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - L. Libkin, *Elements of Finite Model Theory*, Springer, 2004, page numbers of the author's PDF <https://www.cs.utoronto.ca/~libkin/fmt/fmt.pdf>, Section 2.1, Definitions 2.1 and 2.2, the conventions on vocabularies for finite structures and the semantics of first-order formulas, pp. 13–15; homomorphisms and isomorphisms, pp. 16–17; Definition 2.7, p. 17.

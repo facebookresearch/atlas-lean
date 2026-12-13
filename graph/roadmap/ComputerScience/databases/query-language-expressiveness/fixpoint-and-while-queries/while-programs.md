@@ -16,6 +16,10 @@ The *image* $P(I)$ of a program $P$ on an instance $I$ over $\mathbf R$ is the v
 
 - [Relational algebra queries](../../relational-algebra/expr.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995, page numbers of the authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, the introduction to Chapter 14, p. 342 (the noninflationary languages define "the while queries"); Section 14.1, pp. 344–346; Section 14.4, p. 367 ("The set of queries expressible in while, $\mathrm{CALC}{+}\mu$, and $\mathrm{datalog}^{\neg\neg}$ is called the while queries").
