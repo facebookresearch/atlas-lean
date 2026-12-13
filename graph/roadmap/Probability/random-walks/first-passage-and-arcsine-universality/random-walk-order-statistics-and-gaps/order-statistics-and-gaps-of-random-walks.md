@@ -18,7 +18,9 @@ $$
 
 The source's claims beyond the statement above. Schehr and Majumdar (p. 1, paragraph defining the ranked positions) write ‘$M_{1,n}>...>M_{k,n}>...>M_{n+1,n}$’ for their continuous-jump model.
 
+The pointwise definition here retains repeated positions, so ties give zero gaps. The condition $n\ge 1$ ensures that a first gap exists; a walk of zero steps would have one rank and no gaps.
+
 ## Sources
 
-- G. Schehr and S. N. Majumdar, *Universal order statistics of random walks*, Phys. Rev. Lett. 108 (2012), 040601, [APS](https://doi.org/10.1103/PhysRevLett.108.040601).
+- G. Schehr and S. N. Majumdar, *Universal order statistics of random walks*, Phys. Rev. Lett. 108 (2012), 040601, [APS](https://doi.org/10.1103/PhysRevLett.108.040601); [arXiv v2, p. 1 and Figure 1](https://arxiv.org/pdf/1111.3564v2#page=1).
 - S. N. Majumdar, P. Mounaix, and G. Schehr, *Exact statistics of the gap and time interval between the first two maxima of random walks and Lévy flights*, Phys. Rev. Lett. 111 (2013), 070601, [APS](https://doi.org/10.1103/PhysRevLett.111.070601).
