@@ -20,8 +20,8 @@ open Real Finset
 
 /-- **Affinity of a Poisson-sized iid sample with potentially different intensities.**
 Under the two hypotheses, draw a Poisson sample size of mean $r$ or $s$, then draw that
-many independent marks from $p$ or $q$. The observed word includes its length. If $B$
-is the one-mark Hellinger affinity, the entire experiment has affinity
+many independent marks from $p$ or $q$ on a finite mark set. The observed word includes its length.
+If $B$ is the one-mark Hellinger affinity, the entire experiment has affinity
 $\exp(-(r+s)/2+\sqrt{rs}\,B)$. For equal intensities this gives $\exp(-r(1-B))$,
 including the empty word; zero intensities and disjoint mark supports need no exception.
 The displayed sum uses the actual masses of all ordered words of each length.
