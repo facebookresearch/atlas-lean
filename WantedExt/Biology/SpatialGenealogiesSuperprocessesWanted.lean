@@ -30,6 +30,7 @@ public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Probability.Process.HittingTime
 public import Mathlib.Probability.UniformOn
 public import Mathlib.Topology.MetricSpace.HausdorffDimension
 
@@ -159,9 +160,9 @@ def IsPoissonGaussianBranching {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : 
 Consider the discrete-generation branching random walk on `ℝ^d` whose roots form a Poisson
 field of intensity `lam` (`IsPoissonRootField`), in which every individual independently has a
 `Poisson(1)` number of children, each displaced from its parent by an independent centered
-Gaussian vector with covariance `σ ^ 2` times the identity (`IsPoissonGaussianBranching`). Let
-`N_t(A) = brwCount x₀ ξ D t A` be the number of generation-`t` individuals in a bounded Borel
-set `A`. Then:
+Gaussian vector with positive dispersion `σ > 0` and covariance `σ ^ 2` times the identity
+(`IsPoissonGaussianBranching`). Let `N_t(A) = brwCount x₀ ξ D t A` be the number of
+generation-`t` individuals in a bounded Borel set `A`. Then:
 
 1. (Constant mean density) `∫⁻ N_t(A) dP = lam * volume A` for every `t`.
 2. (Clumping in `d = 1`) `Var N_t(A) / √t → lam * (volume A) ^ 2 / (σ * √π)`.
@@ -171,8 +172,9 @@ set `A`. Then:
 6. (Extinction of finite populations, as on the torus) almost surely, the family of every root
    has no individual in some generation.
 
-So no stationary, spatially homogeneous population arises from independent reproduction and
-Gaussian dispersal in `d ≤ 2`. -/
+So from any positive-intensity Poisson start (`lam > 0`), no nontrivial stationary, spatially
+homogeneous population arises from independent reproduction and positive-dispersion Gaussian
+dispersal (`σ > 0`) in `d ≤ 2`. -/
 theorem_wanted felsenstein_pain_in_the_torus {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] {d : ℕ} (lam σ : ℝ≥0) (hσ : 0 < σ)
     (x₀ : ℕ → Ω → Fin d → ℝ) (ξ : ℕ → List ℕ → Ω → ℕ) (D : ℕ → List ℕ → Ω → Fin d → ℝ)
@@ -295,27 +297,29 @@ def IsSuperBrownian {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
 total-mass path `(m_t)`, the normalized process is a time-inhomogeneous Fleming–Viot process with
 Brownian motion and resampling rate `γ / m_t`. In the Lean statement, conditioning on the mass
 path is expressed by the initially enlarged filtration `G_t = σ(m_s : s ≥ 0) ∨ σ(X_s : s ≤ t)`,
-and the process is stopped at the first time `τ` the mass falls to `ε > 0` (before extinction):
-for every `C²` test function `φ` of compact support,
+and up to time `t` the process is stopped at `stop t = hittingBtwn m (Set.Iic ε) 0 t`, the first
+time in `[0, t]` that the mass is at most `ε > 0` (stopping at time `0` at once if `m_0 ≤ ε`, and
+returning `t` if the mass stays above `ε` throughout `[0, t]`): for every `C²` test function `φ`
+of compact support,
 
-1. `N_t = Y_{t ∧ τ}(φ) - Y_0(φ) - ∫₀^{t ∧ τ} Y_s(Δφ / 2) ds` is a `G`-martingale;
-2. `N_t ^ 2 - ∫₀^{t ∧ τ} (γ / m_s) * (Y_s(φ ^ 2) - Y_s(φ) ^ 2) ds` is a `G`-martingale. -/
+1. `N_t = Y_{stop t}(φ) - Y_0(φ) - ∫₀^{stop t} Y_s(Δφ / 2) ds` is a `G`-martingale;
+2. `N_t ^ 2 - ∫₀^{stop t} (γ / m_s) * (Y_s(φ ^ 2) - Y_s(φ) ^ 2) ds` is a `G`-martingale. -/
 theorem_wanted perkins_disintegration {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {d : ℕ}
     (γ : ℝ) (μ₀ : Measure (Fin d → ℝ))
     (X : ℝ≥0 → Ω → Measure (Fin d → ℝ)) (hX : IsSuperBrownian P γ μ₀ X)
     (ε : ℝ) (hε : 0 < ε) (φ : (Fin d → ℝ) → ℝ) (hφ : ContDiff ℝ 2 φ)
     (hφc : HasCompactSupport φ) :
     let m : ℝ≥0 → Ω → ℝ := fun t ω => (X t ω).real Set.univ
-    let τ : Ω → ℝ≥0 := fun ω => sInf {t : ℝ≥0 | m t ω ≤ ε}
+    let stop : ℝ≥0 → Ω → ℝ≥0 := fun t ω => MeasureTheory.hittingBtwn m (Set.Iic ε) 0 t ω
     let Y : ((Fin d → ℝ) → ℝ) → ℝ≥0 → Ω → ℝ := fun f t ω => (∫ x, f x ∂(X t ω)) / m t ω
     let G : ℝ≥0 → MeasurableSpace Ω := fun t =>
       MeasurableSpace.comap (fun ω (s : ℝ≥0) => m s ω) inferInstance ⊔ processSigma X t
     let N : ℝ≥0 → Ω → ℝ := fun t ω =>
-      Y φ (min t (τ ω)) ω - Y φ 0 ω -
-        ∫ s in (0 : ℝ)..((min t (τ ω) : ℝ≥0) : ℝ), Y (fun x => coordLaplacian φ x / 2) s.toNNReal ω
+      Y φ (stop t ω) ω - Y φ 0 ω -
+        ∫ s in (0 : ℝ)..((stop t ω : ℝ≥0) : ℝ), Y (fun x => coordLaplacian φ x / 2) s.toNNReal ω
     IsMartingaleWrt P G N ∧
     IsMartingaleWrt P G fun t ω => N t ω ^ 2 -
-      ∫ s in (0 : ℝ)..((min t (τ ω) : ℝ≥0) : ℝ), γ / m s.toNNReal ω *
+      ∫ s in (0 : ℝ)..((stop t ω : ℝ≥0) : ℝ), γ / m s.toNNReal ω *
         (Y (fun x => φ x ^ 2) s.toNNReal ω - Y φ s.toNNReal ω ^ 2)
 
 /-- **Compact range and Hausdorff dimension of the support of super-Brownian motion** (compact
@@ -336,16 +340,17 @@ theorem_wanted superBrownian_compact_range_dimH_support {Ω : Type*} [Measurable
 
 /-! ## Bertoin–Le Gall flows of bridges -/
 
-/-- A bridge `B` (values off `[0, 1]` play no role): a nondecreasing right-continuous map with
-`B 0 = 0` and `B 1 = 1`, hence mapping `[0, 1]` into `[0, 1]`. -/
+/-- A bridge `B` on `[0, 1]`, represented by a global nondecreasing right-continuous extension
+`B : ℝ → ℝ` with `B 0 = 0` and `B 1 = 1` (hence mapping `[0, 1]` into `[0, 1]`). -/
 def IsBridge (B : ℝ → ℝ) : Prop :=
   Monotone B ∧ (∀ u, ContinuousWithinAt B (Set.Ici u) u) ∧ B 0 = 0 ∧ B 1 = 1
 
-/-- The right-continuous inverse `B⁻¹(v) = inf {u ∈ [0, 1] | v < B u}` of a bridge. Two points
-`v, v'` have the same image exactly when they lie in the same jump of `B` (up to the endpoints
-of the jumps). -/
+/-- The right-continuous inverse `B⁻¹(v) = inf ({1} ∪ {u ∈ [0, 1] | v < B u})` of a bridge,
+clamped to `1` when `{u ∈ [0, 1] | v < B u}` is empty (in particular `B⁻¹(1) = 1`). Two
+interior levels `v, v' ∈ (0, 1)` have the same image exactly when they lie in the same jump of
+`B` (up to the endpoints of the jumps). -/
 noncomputable def bridgeInv (B : ℝ → ℝ) (v : ℝ) : ℝ :=
-  sInf {u ∈ Set.Icc (0 : ℝ) 1 | v < B u}
+  sInf (insert (1 : ℝ) {u ∈ Set.Icc (0 : ℝ) 1 | v < B u})
 
 /-- The integral `∫ f dB = ∫₀¹ f (B⁻¹ v) dv` of `f` against the probability measure on `[0, 1]`
 whose distribution function is the bridge `B`. -/
@@ -426,7 +431,7 @@ theorem_wanted bertoin_leGall_bridge_flow_duality (Λ : Measure unitInterval)
 martingale problem of the stochastic Fisher–KPP equation, `⟨v, φ⟩ = ∫ v φ dx`. -/
 noncomputable def noisyKPPMart {Ω : Type*} (u : ℝ≥0 → ℝ → Ω → ℝ) (φ : ℝ → ℝ) (t : ℝ≥0)
     (ω : Ω) : ℝ :=
-  ∫ x, u t x ω * φ x - ∫ x, u 0 x ω * φ x -
+  (∫ x, u t x ω * φ x) - (∫ x, u 0 x ω * φ x) -
     ∫ s in (0 : ℝ)..(t : ℝ), ∫ x, (u s.toNNReal x ω * deriv (deriv φ) x +
       u s.toNNReal x ω * (1 - u s.toNNReal x ω) * φ x)
 
@@ -502,9 +507,9 @@ parental choices. Write `H_t = P (type of (x, i) ≠ type of (y, j))` in generat
 2. (Coexistence in `d ≥ 3`) if `0 < p < 1`, then for distinct genes `H_t` converges to a positive
    limit.
 
-By duality, `H_t = 2 p (1 - p) P (the two ancestral lineages have not coalesced by time t)`, and
-the lineages coalesce almost surely iff the difference walk is recurrent, that is, iff
-`d ≤ 2`. -/
+By duality, for two initially distinct genes,
+`H_t = 2 p (1 - p) P (the two ancestral lineages have not coalesced by time t)`, and the
+lineages coalesce almost surely iff the difference walk is recurrent, that is, iff `d ≤ 2`. -/
 theorem_wanted sawyer_stepping_stone_dichotomy {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] {d N : ℕ} (μ : Measure (Fin d → ℤ)) [IsProbabilityMeasure μ]
     (hfin : ∃ S : Finset (Fin d → ℤ), μ ((S : Set (Fin d → ℤ))ᶜ) = 0) (hstay : 0 < μ {0})
@@ -517,7 +522,7 @@ theorem_wanted sawyer_stepping_stone_dichotomy {Ω : Type*} [MeasurableSpace Ω]
       ∀ t x i, HasLaw (J t x i) (uniformOn Set.univ) P)
     (hη : (∀ x i, Measurable (η₀ x i)) ∧
       iIndepFun (fun q : (Fin d → ℤ) × Fin N => η₀ q.1 q.2) P ∧
-      ∀ x i, P {ω | η₀ x i ω = true} = ENNReal.ofReal p)
+      ∀ x i, P.real {ω | η₀ x i ω = true} = p)
     (hindep : IndepFun (fun ω (q : ℕ × (Fin d → ℤ) × Fin N) => D q.1 q.2.1 q.2.2 ω)
         (fun ω (q : ℕ × (Fin d → ℤ) × Fin N) => J q.1 q.2.1 q.2.2 ω) P ∧
       IndepFun (fun ω (q : (Fin d → ℤ) × Fin N) => η₀ q.1 q.2 ω)
