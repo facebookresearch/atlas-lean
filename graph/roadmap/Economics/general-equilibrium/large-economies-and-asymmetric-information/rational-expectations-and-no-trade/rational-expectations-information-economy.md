@@ -27,6 +27,8 @@ The equilibrium is *fully revealing* if $P(\omega)$ determines the pooled inform
 
 An information economy is a [pure exchange economy](../../first-welfare-theorem/exchange-economy.md) with uncertainty in which traders hold different private information about the state of the world but share a common prior. It refines the complete-information model of the [Arrow–Debreu contingent-claims equilibrium](../../uncertainty-and-incomplete-markets/arrow-debreu-contingent-claims/arrow-debreu-contingent-claims-equilibrium.md) by letting each trader condition only on what that trader knows, possibly including what market prices reveal. Models with a continuum of states, such as the Gaussian model of Grossman and Stiglitz, use the same definition with conditional expectations in place of finite sums.
 
+## Depends on
+
 - [Common knowledge](../../../../GameTheory/noncooperative-games/common-knowledge-and-the-agreement-theorem/is-common-knowledge-at.md)
 
 ## Sources

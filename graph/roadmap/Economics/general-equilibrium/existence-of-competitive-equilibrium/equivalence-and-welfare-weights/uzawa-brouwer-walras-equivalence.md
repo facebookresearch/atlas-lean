@@ -19,7 +19,7 @@ For $n \ge 1$ let $\Delta = \{p \in \mathbb{R}^n_+ : \sum_{i=1}^n p_i = 1\}$ be 
 
 ## Remarks
 
-The two constructive reductions establish the equivalence of Walras's existence theorem $(\mathrm{W}_n)$ (every continuous $Z \colon \Delta \to \mathbb{R}^n$ with $p \cdot Z(p) = 0$ admits $p^* \in \Delta$ with $Z(p^*) \le 0$) and Brouwer's fixed-point theorem $(\mathrm{B}_n)$ (every continuous $f \colon \Delta \to \Delta$ has a fixed point) for every $n \ge 1$, preserving the constructive content of Uzawa's theorem even when $(\mathrm{B}_n)$ is already known. At any $p^*$ with $Z(p^*) \le 0$, Walras's law further implies $Z_i(p^*) = 0$ whenever $p^*_i > 0$.
+The two constructive reductions establish the equivalence of Walras's existence theorem $(\mathrm{W}_n)$ (every continuous $Z \colon \Delta \to \mathbb{R}^n$ with $p \cdot Z(p) = 0$ admits $p^* \in \Delta$ with $Z(p^*) \le 0$) and Brouwer's fixed-point theorem $(\mathrm{B}_n)$ (every continuous $f \colon \Delta \to \Delta$ has a fixed point) for every $n \ge 1$, and the reductions keep their content when Brouwer's theorem is already known. At any $p^*$ with $Z(p^*) \le 0$, Walras's law further implies $Z_i(p^*) = 0$ whenever $p^*_i > 0$.
 
 ## Proof sketch
 

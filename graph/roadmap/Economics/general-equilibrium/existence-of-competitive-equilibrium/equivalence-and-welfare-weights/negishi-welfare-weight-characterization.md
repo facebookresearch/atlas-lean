@@ -1,4 +1,4 @@
-# Negishi's welfare-weight characterization of competitive equilibrium
+# Negishi's welfare-weight characterization of Walrasian equilibrium
 
 Consider an exchange economy with $m \ge 1$ consumers and $\ell \ge 1$ commodities, utility functions $u_i \colon \mathbb{R}^\ell_+ \to \mathbb{R}$ that are continuous, concave and strictly increasing ($z \ge z'$ and $z \ne z'$ imply $u_i(z) > u_i(z')$), and endowments $\omega_i \in \mathbb{R}^\ell_+$ with aggregate endowment $\omega = \sum_i \omega_i \gg 0$. Prices are nonnegative and not all zero ($p \in \mathbb{R}^\ell_+ \setminus \{0\}$). For welfare weights $\alpha$ in the simplex $\Delta = \{\alpha \in \mathbb{R}^m_+ : \sum_i \alpha_i = 1\}$ consider the welfare problem
 
@@ -16,7 +16,7 @@ Searching over welfare weights instead of prices gives an alternative route to t
 
 ## Expansion
 
-1. *Part 1.* A competitive allocation is Pareto efficient by the first welfare theorem. Concavity makes the utility possibility set $\{v \in \mathbb{R}^m : v_i \le u_i(x'_i) \text{ for a feasible } x'\}$ convex, and $\bigl(u_i(x_i)\bigr)_i$ lies on its boundary. Separating it from the open convex set of utility vectors that strictly dominate $\bigl(u_i(x_i)\bigr)_i$ gives $\alpha \ne 0$, which is nonnegative because the set is closed under decreasing coordinates; normalize it into $\Delta$.
+1. *Part 1.* A Walrasian equilibrium allocation is Pareto efficient by the first welfare theorem. Concavity makes the utility possibility set $\{v \in \mathbb{R}^m : v_i \le u_i(x'_i) \text{ for a feasible } x'\}$ convex, and $\bigl(u_i(x_i)\bigr)_i$ lies on its boundary. Separating it from the open convex set of utility vectors that strictly dominate $\bigl(u_i(x_i)\bigr)_i$ gives $\alpha \ne 0$, which is nonnegative because the set is closed under decreasing coordinates; normalize it into $\Delta$.
 2. *Multiplier.* The welfare problem minimizes the convex function $-\sum_i \alpha_i u_i(x_i)$ over the convex set $(\mathbb{R}^\ell_+)^m$ subject to the $\ell$ affine constraints $\sum_i x_i - \omega \le 0$, and $x_i = \omega / (2m)$ is strictly feasible. Slater's theorem gives a multiplier $p \ge 0$, and the Lagrangian separates across consumers.
 3. *Nondegeneracy.* If $p = 0$, the term $\alpha_i u_i(z)$ would have no maximizer on $\mathbb{R}^\ell_+$, since $u_i$ is strictly increasing; and any slack in $\sum_i x_i \le \omega$ could be given to a consumer with $\alpha_i > 0$, raising welfare. Hence $p \ne 0$ and $\sum_i x_i = \omega$.
 4. *Budget balance gives equilibrium.* If $p \cdot z \le p \cdot \omega_i = p \cdot x_i$, then $\alpha_i u_i(z) \le \alpha_i u_i(x_i) + p \cdot z - p \cdot x_i \le \alpha_i u_i(x_i)$, so $x_i$ maximizes $u_i$ on the budget set.

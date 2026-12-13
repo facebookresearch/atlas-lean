@@ -20,7 +20,7 @@ The conclusion is a quasi-equilibrium rather than a competitive equilibrium: eac
 
 ## Expansion
 
-One route is the welfare-weight method of [Negishi's welfare-weight characterization of competitive equilibrium](../existence-of-competitive-equilibrium/equivalence-and-welfare-weights/negishi-welfare-weight-characterization.md):
+One route is the welfare-weight method of [Negishi's welfare-weight characterization of Walrasian equilibrium](../existence-of-competitive-equilibrium/equivalence-and-welfare-weights/negishi-welfare-weight-characterization.md):
 
 1. *Weighted welfare maxima.* Weak compactness of $[0, \omega]$ and weak closedness of upper contour sets give, for every vector of welfare weights, a feasible allocation that is maximal for the weighted social ordering.
 2. *Supporting prices.* Uniform properness and the lattice structure of $L'$ supply a price that supports such a maximal allocation, a second welfare theorem without interior points of $L_+$; it rests on a separation argument of Hahn–Banach type.
