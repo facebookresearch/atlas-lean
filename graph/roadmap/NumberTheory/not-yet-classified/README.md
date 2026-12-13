@@ -129,3 +129,4 @@ Topics added since this subject's fields were last revised.
 - [Coprime Shift](exists-int-coprime-add-mul-of-gcd-eq-one.md)
 - [Irrational Of Int Linear Forms](irrational-of-tendsto-int-linear-forms.md)
 - [Descends](coeff-map-q-twist.md)
+- [Genus Neg56](genus-neg56/README.md)

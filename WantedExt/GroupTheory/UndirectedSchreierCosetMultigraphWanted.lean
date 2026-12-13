@@ -13,13 +13,13 @@ public import Mathlib.Algebra.Group.Subgroup.Basic
 public import Mathlib.Basic.Finite.Defs
 public import Mathlib.Data.Multiset.MapFold
 public import Mathlib.GroupTheory.Coset.Defs
+public import MathlibExt.RepresentationTheory.InducedCharacterCoinduced
 
 @[expose] public section
 
 namespace WantedExt.GroupTheory.UndirectedSchreierCosetMultigraphWanted
 
-abbrev RightCosets (G : Type*) [Group G] (H : Subgroup G) : Type _ :=
-  Quotient (QuotientGroup.rightRel H)
+open Representation.InducedCharacter
 
 /-- **The undirected Schreier coset multigraph.** Let `G` be a finite group, `H ≤ G` a subgroup,
 and `S` a nonempty finite multiset of elements of `G` with `S.map Inv.inv = S`, i.e. each `s`
@@ -34,7 +34,7 @@ Graphs and Invariant Measures*, Birkhäuser (1994), Chapter 1, DOI: 10.1007/978-
 public def_wanted undirectedSchreierCosetMultigraph
     (G : Type*) [Group G] [Finite G] (H : Subgroup G)
     (S : Multiset G) (hne : S ≠ 0) (hsymm : S.map Inv.inv = S) :
-    { nbrs : RightCosets G H → Multiset (RightCosets G H) //
+    { nbrs : RightCosets H → Multiset (RightCosets H) //
       ∀ g : G, nbrs ⟦g⟧ = S.map (fun s => ⟦g * s⟧) }
 
 end WantedExt.GroupTheory.UndirectedSchreierCosetMultigraphWanted

@@ -13,4 +13,4 @@ Let $A$ be a finite-dimensional unital associative algebra over an algebraically
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.5, Definition 3.5.1 and Propositions 3.5.2–3.5.3, pp. 49–50.
+Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.5, Definition 3.5.1 and Propositions 3.5.2–3.5.3, pp. 49–50. (not read; unverified)
