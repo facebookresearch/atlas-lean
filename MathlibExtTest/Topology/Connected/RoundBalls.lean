@@ -6,6 +6,8 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+module
+
 import MathlibExt.Topology.Connected.RoundBalls
 import Mathlib.Analysis.Normed.Module.RCLike.Real
 import Mathlib.Topology.Order.IntermediateValue
