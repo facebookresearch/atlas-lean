@@ -15,7 +15,7 @@ Let $F$ be a field and $N \ge 1$ an integer. A primitive $N$-th root of unity is
 
 None.
 
-## Expansion
+## Proof outline
 
 Sutherland's radix-two algorithm writes $f = g + X^{N/2} h$ with $g$ and $h$ of degree less than $N/2$, forms $r = g + h$ and $s = (g - h) \cdot (\omega^0, \dots, \omega^{N/2-1})$ entrywise, recursively transforms $r$ and $s$ at the primitive $(N/2)$-th root $\omega^2$, and interleaves the results; correctness uses $\omega^{N/2} = -1$ (Theorem 3.30). It takes the powers of $\omega$ as given and performs no tests on the data, so for fixed $k$ and $\omega$ it is an arithmetic circuit with those powers as constants, and its operation count $T(N) = 2T(N/2) + O(N) = O(N \log N)$ bounds the size of that circuit. The same count holds for the decimation-in-time recursion of the [radix-two FFT](fft.md), whose [ring operations](ring-operations-of-the-radix-two-fft-executor/fft-r-time-le.md) are at most $3 \cdot 2^k \cdot k$ over every commutative ring.
 

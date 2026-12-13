@@ -12,8 +12,6 @@ the coefficient of $X^k$ in $\bigl(\sum_{i<n} a_i X^i\bigr)\bigl(\sum_{j<n} b_j 
 
 **Theorem.** There is a constant $C > 0$ such that for every field $F$, every integer $n \ge 2$, the power of two $N$ with $2n \le N < 4n$, and every primitive $N$-th root of unity $\omega \in F$, some arithmetic circuit over $F$ of size at most $C\, n \log_2 n$ multiplies polynomials with $n$ coefficients.
 
-For $n \ge 2$, $N$ is also the least power of two with $N \ge 2n - 1$, since $2n - 1$ is odd and greater than $1$. The circuit has the powers of $\omega$ and the element $N^{-1}$ among its constants; $N \cdot 1_F \ne 0$ by the [inversion of the discrete Fourier transform](dft-inversion-at-a-primitive-root-of-unity.md).
-
 ## Depends on
 
 - [Arithmetic circuit](../../../TheoryOfComputation/algebraic-complexity/arithmetic-circuits/arithmetic-circuit.md)
@@ -21,12 +19,13 @@ For $n \ge 2$, $N$ is also the least power of two with $N \ge 2n - 1$, since $2n
 
 ## Proof depends on
 
+- [Inverting the discrete Fourier transform at a primitive root of unity in a field](dft-inversion-at-a-primitive-root-of-unity.md)
 - [The coefficients of a product are the inverse DFT of the product of the DFTs](polynomial-product-from-dfts-over-a-field.md)
 - [The radix-two FFT computes the DFT over a field with O(N log N) field operations](fft-circuit-for-the-dft-over-a-field.md)
 
-## Expansion
+## Proof outline
 
-Pad both coefficient vectors with zeros to length $N$. Compute $\mathrm{DFT}_\omega(a)$ and $\mathrm{DFT}_\omega(b)$ by the [FFT circuit](fft-circuit-for-the-dft-over-a-field.md), multiply them entrywise with $N$ gates, apply the FFT circuit for $\omega^{-1}$, which is again a primitive $N$-th root of unity, and multiply each entry by the constant $N^{-1}$ with $N$ more gates. By the [product formula](polynomial-product-from-dfts-over-a-field.md), output $k < 2n - 1$ is then $c_k$. The size is at most $3 C' N \log_2 N + 2N$ for the constant $C'$ of the FFT circuit, which is $O(n \log n)$ because $N < 4n$. This is Sutherland's Corollary 3.31 for $R = F$, whose hypothesis $2 \in R^\times$ holds since $N \cdot 1_F \ne 0$ and $N$ is even; the algorithm performs no tests on the data, so for fixed $n$ and $\omega$ it is an arithmetic circuit. Over $\mathbb{C}$ the FFT procedure is stated in [FFT linear convolution returns the product polynomial (MIT/CLRS sign)](fft-polynomial-fft-linear-std-add-char-o.md), with its cost in [Cost bound for FFT linear convolution](fft-linear-time-le.md).
+The circuit has the powers of $\omega$ and the element $N^{-1}$ among its constants; $N \cdot 1_F \ne 0$ by the [inversion of the discrete Fourier transform](dft-inversion-at-a-primitive-root-of-unity.md). Pad both coefficient vectors with zeros to length $N$. Compute $\mathrm{DFT}_\omega(a)$ and $\mathrm{DFT}_\omega(b)$ by the [FFT circuit](fft-circuit-for-the-dft-over-a-field.md), multiply them entrywise with $N$ gates, apply the FFT circuit for $\omega^{-1}$, which is again a primitive $N$-th root of unity, and multiply each entry by the constant $N^{-1}$ with $N$ more gates. By the [product formula](polynomial-product-from-dfts-over-a-field.md), output $k < 2n - 1$ is then $c_k$. The size is at most $3 C' N \log_2 N + 2N$ for the constant $C'$ of the FFT circuit, which is $O(n \log n)$ because $N < 4n$. This is Sutherland's Corollary 3.31 for $R = F$, whose hypothesis $2 \in R^\times$ holds since $N \cdot 1_F \ne 0$ and $N$ is even; the algorithm performs no tests on the data, so for fixed $n$ and $\omega$ it is an arithmetic circuit. Over $\mathbb{C}$ the FFT procedure is stated in [FFT linear convolution returns the product polynomial (MIT/CLRS sign)](fft-polynomial-fft-linear-std-add-char-o.md), with its cost in [Cost bound for FFT linear convolution](fft-linear-time-le.md).
 
 ## Sources
 

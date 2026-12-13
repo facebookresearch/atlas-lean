@@ -20,7 +20,7 @@ Since $fg$ has degree at most $2n - 2 < N$, this determines $fg$. In terms of co
 
 - [Inverting the discrete Fourier transform at a primitive root of unity in a field](dft-inversion-at-a-primitive-root-of-unity.md)
 
-## Expansion
+## Proof outline
 
 Write $fg = h + q\,(X^N - 1)$ with $\deg h < N$; since $\deg(fg) < N$, $q = 0$ and $h = fg$. As $\omega^{jN} = 1$, $(fg)(\omega^j) = f(\omega^j)\, g(\omega^j)$ for every $j$, which is Sutherland's Theorem 3.29, $\mathrm{DFT}_\omega(f * g) = \mathrm{DFT}_\omega(f) \cdot \mathrm{DFT}_\omega(g)$ for the cyclic convolution $f * g = fg \bmod (X^N - 1)$. Applying the inversion formula to the coefficient vector of $fg$ gives the theorem. Over $\mathbb{C}$, the case $n = 2^d$, $N = 2^{d+1}$, $\omega = e^{2\pi i/N}$ is stated for the FFT procedure in [FFT linear convolution gives the product coefficients (MIT/CLRS sign)](fft-linear-std-add-char-one-coeff.md).
 
