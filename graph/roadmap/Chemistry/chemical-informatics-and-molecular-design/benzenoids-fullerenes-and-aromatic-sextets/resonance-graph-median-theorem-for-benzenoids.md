@@ -2,7 +2,7 @@
 
 The resonance graph of a Kekuléan benzenoid, whose vertices are Kekulé structures joined when they differ on a single hexagon, is connected and is a median graph; in particular it embeds isometrically in a hypercube.
 
-Use benzenoid systems $B$, hexagons and Kekulé structures as in [Benzenoid system and Kekulé structures](benzenoid-system-and-kekule-structures.md), and assume $K(B)\ge1$. The *resonance graph* (or $Z$-transformation graph) $R(B)$ is the simple graph whose vertices are the Kekulé structures of $B$, with $M_1M_2$ an edge exactly when the symmetric difference $M_1\triangle M_2$ is the edge set of one hexagon of $B$. Median graphs are as in [Median graph](../../../Order/lattices-boolean-algebras/finite-distributive-lattices-and-median-graphs/median-graph.md).
+Use benzenoid systems $B$, hexagons and Kekulé structures as in [Benzenoid system and Kekulé structures](benzenoid-system-and-kekule-structures.md), and assume $K(B)\ge1$. The *resonance graph* (or $Z$-transformation graph) $R(B)$ is the simple graph whose vertices are the Kekulé structures of $B$, with $M_1M_2$ an edge exactly when the symmetric difference $M_1\triangle M_2$ is the edge set of one hexagon of $B$. Median graphs are as in [Median graph](../../../GraphTheory/graph-families-and-operations/median-graph.md).
 
 **Theorem.** For every benzenoid system $B$ with $K(B)\ge1$:
 
@@ -19,11 +19,11 @@ Research-level mathematical chemistry. Resonance graphs encode which Kekulé str
 ## Depends on
 
 - [Benzenoid system and Kekulé structures](benzenoid-system-and-kekule-structures.md)
-- [Median graph](../../../Order/lattices-boolean-algebras/finite-distributive-lattices-and-median-graphs/median-graph.md)
+- [Median graph](../../../GraphTheory/graph-families-and-operations/median-graph.md)
 
 ## Proof depends on
 
-- [Birkhoff's representation theorem for finite distributive lattices](../../../Order/lattices-boolean-algebras/finite-distributive-lattices-and-median-graphs/birkhoff-representation-theorem-for-finite-distributive-lattices.md)
+- [Birkhoff's representation theorem for finite distributive lattices](../../../Order/lattices-boolean-algebras/finite-distributive-lattices/birkhoff-representation-theorem-for-finite-distributive-lattices.md)
 
 ## Expansion
 
@@ -33,3 +33,4 @@ Colour $B$ properly; call an $M$-alternating hexagon *proper* if its clockwise e
 
 - Zhang Fuji, Guo Xiaofeng and Chen Rongsi, *Z-transformation graphs of perfect matchings of hexagonal systems*, Discrete Mathematics 72 (1988), no. 1-3, 405–415. <https://doi.org/10.1016/0012-365x(88)90233-6>
 - Heping Zhang, Peter Che Bor Lam and Wai Chee Shiu, *Resonance Graphs and a Binary Coding for the 1-Factors of Benzenoid Systems*, SIAM Journal on Discrete Mathematics 22 (2008), no. 3, 971–984. <https://doi.org/10.1137/070699287>
+- Peter Che Bor Lam and Heping Zhang, *A distributive lattice on the set of perfect matchings of a plane bipartite graph*, Order 20 (2003), no. 1, 13–29. <https://doi.org/10.1023/A:1024483217354>

@@ -13,7 +13,7 @@ $$0\le n_{\mathrm b}(B_S)-n_{\mathrm w}(B_S)\le\lvert S\rvert .$$
 
 ## Context
 
-Research-level mathematical chemistry. Sachs gave a simple algorithm deciding whether a hexagonal system has a perfect matching, and the cut conditions of (2) as a necessary condition; Zhang, Chen and Guo gave counterexamples to Sachs's conjecture in this field and obtained a necessary and sufficient condition for a hexagonal system to have a perfect matching. The balance condition $n_{\mathrm b}=n_{\mathrm w}$ alone is not sufficient: there are balanced non-Kekuléan benzenoids, the subject of Cyvin and Gutman's Chapter 5.
+Research-level mathematical chemistry. Sachs gave a simple algorithm deciding whether a hexagonal system has a perfect matching, and the cut conditions of (2) as a necessary condition, conjecturing that the cut conditions of (2) are also sufficient; Zhang, Chen and Guo gave counterexamples to that conjecture and obtained a necessary and sufficient condition for a hexagonal system to have a perfect matching. The balance condition $n_{\mathrm b}=n_{\mathrm w}$ alone is not sufficient: there are balanced non-Kekuléan benzenoids, the subject of Cyvin and Gutman's Chapter 5.
 
 ## Depends on
 

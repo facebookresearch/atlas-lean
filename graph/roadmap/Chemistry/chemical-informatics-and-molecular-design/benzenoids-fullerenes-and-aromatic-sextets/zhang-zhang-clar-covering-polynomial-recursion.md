@@ -16,7 +16,7 @@ summed over Clar covers $C$ of $G$, where $h(C)$ is the number of hexagon compon
 $$\zeta(G;x)=\sum_{w:\,uw\in E(G)}\zeta(G-u-w;x)+x\sum_{s\in\mathcal H(G),\ u\in V(s)}\zeta(G-V(s);x).$$
 
 3. In particular, if $u$ has degree $2$ with neighbours $v,w$ and lies in exactly one hexagon $s\in\mathcal H(G)$, then $\zeta(G)=\zeta(G-u-v)+\zeta(G-u-w)+x\,\zeta(G-V(s))$.
-4. For a benzenoid system $B$: $\zeta(B;0)=K(B)$; $\zeta(B;1)$ is the number of Clar covers; and if $K(B)>0$ then $\deg\zeta(B;x)=\operatorname{Cl}(B)$ and the leading coefficient is the number of Clar covers with $\operatorname{Cl}(B)$ hexagons, namely $\sum_{\mathcal S}K\big(B-\bigcup_{s\in\mathcal S}V(s)\big)$ summed over all Clar sets $\mathcal S$ of size $\operatorname{Cl}(B)$.
+4. For a benzenoid system $B$: $\zeta(B;0)=K(B)$; $\zeta(B;1)$ is the number of Clar covers; and if $K(B)>0$ then $\deg\zeta(B;x)=\operatorname{Cl}(B)$ and the leading coefficient is the number of Clar covers with $\operatorname{Cl}(B)$ hexagons, namely the sum, over all Clar sets $\mathcal S$ of size $\operatorname{Cl}(B)$, of the number of perfect matchings of $B-V(\mathcal S)$, where $V(\mathcal S)=\bigcup_{s\in\mathcal S}V(s)$.
 
 For benzene $\zeta=2+x$, and for naphthalene $\zeta=3+2x$.
 

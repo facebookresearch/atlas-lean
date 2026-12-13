@@ -34,4 +34,4 @@ A map is fixed by $K_i$ iff it is constant on the $K_i$-orbits of $X$, and the $
 
 ## Sources
 
-- Shinsaku Fujita, *Subduction of coset representations. An application to enumeration of chemical structures with achiral and chiral ligands*, Journal of Mathematical Chemistry 5 (1990), no. 2, 121–156. <https://doi.org/10.1007/bf01166424>
+- Shinsaku Fujita, *Subduction of coset representations. An application to enumeration of chemical structures with achiral and chiral ligands*, Journal of Mathematical Chemistry 5 (1990), no. 2, 121–156 (the theorem and page locators within the article were not checked against a copy). <https://doi.org/10.1007/bf01166424>

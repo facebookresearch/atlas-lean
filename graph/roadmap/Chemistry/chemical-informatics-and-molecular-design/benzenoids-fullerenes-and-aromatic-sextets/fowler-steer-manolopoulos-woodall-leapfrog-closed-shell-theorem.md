@@ -12,7 +12,7 @@ Use fullerenes, their faces, Kekulé structures and $M$-alternating faces as in 
 
 $$\lambda_{N/2}\ge0>\lambda_{N/2+1}.$$
 
-Thus with $N$ $\pi$ electrons the $N/2$ lowest-energy Hückel orbitals are bonding or nonbonding and the lowest unoccupied orbital is antibonding: the leapfrog is closed-shell. The same inequality holds for the leapfrog of every cubic polyhedron, and $\lambda_{N/2}=0$ can occur in that generality: the leapfrog of the tetrahedron $K_4$ (a cubic polyhedron with triangular faces, so not a fullerene) is the truncated tetrahedron, whose spectrum is $3,2,2,2,0,0,-1,-1,-1,-2,-2,-2$, so $\lambda_6=0>\lambda_7$. Strictness $\lambda_{N/2}>0$ for all leapfrog fullerenes is not asserted here. Iterating, $L^k(F)$ has $3^kn$ vertices; from the dodecahedron one gets $\mathrm C_{60}$, where in fact $\lambda_{30}>0>\lambda_{31}$.
+Thus with $N$ $\pi$ electrons the $N/2$ lowest-energy Hückel orbitals are bonding or nonbonding and the lowest unoccupied orbital is antibonding: the leapfrog is closed-shell. The same inequality holds for the leapfrog of every cubic polyhedron, and $\lambda_{N/2}=0$ can occur in that generality: the leapfrog of the tetrahedron $K_4$ (a cubic polyhedron with triangular faces, so not a fullerene) is the truncated tetrahedron, whose spectrum is $3,2,2,2,0,0,-1,-1,-1,-2,-2,-2$, so $\lambda_6=0>\lambda_7$. Whether $\lambda_{N/2}>0$ for every leapfrog fullerene is not settled by these sources. Iterating, $L^k(F)$ has $3^kn$ vertices; from the dodecahedron one gets $\mathrm C_{60}$, where in fact $\lambda_{30}>0>\lambda_{31}$.
 
 ## Context
 

@@ -4,4 +4,4 @@ Fullerene graphs, the simple $3$-polytopes all of whose faces are pentagons or h
 
 - [Fullerene graph](fullerene-graph.md)
 - [Grünbaum–Motzkin existence theorem for fullerenes](grunbaum-motzkin-fullerene-existence-theorem.md)
-- [Thurston's lattice-point theorem and growth bound for fullerenes](thurston-asymptotic-fullerene-growth-theorem.md)
+- [Thurston's lattice-point theorem and growth bound for fullerenes](thurston-lattice-point-theorem-for-fullerenes.md)

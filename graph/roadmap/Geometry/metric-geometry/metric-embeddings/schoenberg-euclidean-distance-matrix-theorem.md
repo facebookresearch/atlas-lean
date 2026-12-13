@@ -19,7 +19,7 @@ For example, an embeddable molecule of $n$ atoms in $3$-space corresponds exactl
 
 ## Context
 
-Graduate linear algebra and metric geometry: the criterion for realizing prescribed squared distances among finitely many points in a Euclidean space, and the basis of classical multidimensional scaling and of the distance-geometry methods of chemistry that compute molecular conformations from NMR-derived distance bounds. Schoenberg proved the criterion in answer to Fréchet's question on metric spaces embeddable in Hilbert space; the Cayley–Menger determinants give an equivalent criterion through simplex volumes.
+Graduate linear algebra and metric geometry: the criterion for realizing prescribed squared distances among finitely many points in a Euclidean space, and the basis of classical multidimensional scaling and of the distance-geometry methods of chemistry that compute molecular conformations from NMR-derived distance bounds. Schoenberg proved the criterion in answer to Fréchet's question on metric spaces embeddable in Hilbert space.
 
 ## Depends on
 
@@ -35,4 +35,4 @@ If $d_{ij}=\lVert x_i-x_j\rVert^2$, translate so that $\sum_ix_i=0$ and expand $
 
 ## Sources
 
-- I. J. Schoenberg, *Remarks to Maurice Frechet's Article "Sur La Definition Axiomatique D'Une Classe D'Espace Distances Vectoriellement Applicable Sur L'Espace De Hilbert"*, The Annals of Mathematics 36 (1935), no. 3, 724. <https://doi.org/10.2307/1968654>
+- I. J. Schoenberg, *Remarks to Maurice Frechet's Article "Sur La Definition Axiomatique D'Une Classe D'Espace Distances Vectoriellement Applicable Sur L'Espace De Hilbert"*, The Annals of Mathematics 36 (1935), no. 3, 724–732. <https://doi.org/10.2307/1968654>

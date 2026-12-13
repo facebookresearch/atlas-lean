@@ -12,7 +12,7 @@ Let $X=\{1,\dots,n\}$ be the sites of a skeleton, $G\le S_n$ the permutations in
 
 ## Context
 
-Graduate mathematical chemistry. Ruch's chirality theory classifies when chirality functions and enantiomers exist for a skeleton in terms of ligand partitions; Ruch also contrasted shoe-like chirality, where the chiral realizations of a skeleton split consistently into left- and right-handed families, with potato-like chirality, where no such splitting exists; the monotonicity theorem here underlies his partition analysis. The comparison theorem for permutation modules of Young subgroups is due to Ruch and Schönhofer.
+Graduate mathematical chemistry. Ruch's chirality theory classifies when chirality functions and enantiomers exist for a skeleton in terms of ligand partitions, and the monotonicity theorem here underlies that partition analysis. The comparison theorem for permutation modules of Young subgroups is due to Ruch and Schönhofer.
 
 ## Depends on
 
@@ -32,4 +32,4 @@ Graduate mathematical chemistry. Ruch's chirality theory classifies when chirali
 
 ## Sources
 
-- Ernst Ruch and Alfred Schönhofer, *Theorie der Chiralitätsfunktionen*, Theoretica Chimica Acta 19 (1970), no. 3, 225–287. <https://doi.org/10.1007/bf00532232>
+- Ernst Ruch and Alfred Schönhofer, *Theorie der Chiralitätsfunktionen*, Theoretica Chimica Acta 19 (1970), no. 3, 225–287 (the theorem and page locators within the article were not checked against a copy). <https://doi.org/10.1007/bf00532232>

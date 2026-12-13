@@ -21,13 +21,14 @@ Graduate analytic combinatorics applied to chemistry. Pólya obtained the expone
 ## Proof depends on
 
 - [Cayley–Pólya functional equation and dissymmetry theorem for alkyl radicals and alkanes](cayley-polya-alkane-functional-equation.md)
+- [Branches of an implicit equation at a quadratic point](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/singularity-analysis/recursive-schemas/quadratic-implicit-branches.md)
 - [Transfer of an expansion at one singularity](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/singularity-analysis/transfer-theorems/single-singularity-transfer.md)
 
 ## Expansion
 
-Write $A=1+x\,Z(S_3;A)$ as $F(x,A)=0$ with $F(x,y)=y-1-\tfrac x6\big(y^3+3yA(x^2)+2A(x^3)\big)$, in which $A(x^2)$ and $A(x^3)$ are analytic on a disk of radius $\beta^{-1/2}>\beta^{-1}$; the implicit function fails to be invertible where $F_y=0$, which gives a square-root singularity at $1/\beta$, and the transfer theorem gives $a_n\sim b_4\beta^nn^{-3/2}$. In the dissymmetry formula for $C$, the singular terms of order $(1-\beta x)^{1/2}$ cancel, leaving a $(1-\beta x)^{3/2}$ term, which gives the $n^{-5/2}$ law. A good expansion states the square-root singularity lemma for implicit functions and the cancellation in the dissymmetry formula as pages of their own.
+Write $A=1+x\,Z(S_3;A)$ as $F(x,A)=0$ with $F(x,y)=y-1-\tfrac x6\big(y^3+3yA(x^2)+2A(x^3)\big)$, in which $A(x^2)$ and $A(x^3)$ are analytic on a disk of radius $\beta^{-1/2}>\beta^{-1}$; the implicit function fails to be invertible where $F_y=0$, which by [the branches of an implicit equation at a quadratic point](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/singularity-analysis/recursive-schemas/quadratic-implicit-branches.md) gives a square-root singularity at $1/\beta$, and [the transfer theorem](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/singularity-analysis/transfer-theorems/single-singularity-transfer.md) gives $a_n\sim b_4\beta^nn^{-3/2}$. In the dissymmetry formula for $C$, the singular terms of order $(1-\beta x)^{1/2}$ cancel, leaving a $(1-\beta x)^{3/2}$ term, which gives the $n^{-5/2}$ law. What a good expansion still adds, as a page of its own, is the cancellation of the $(1-\beta x)^{1/2}$ terms in the dissymmetry formula for $C$, with the resulting $(1-\beta x)^{3/2}$ expansion; the dissymmetry formula itself comes from the [Cayley–Pólya page](cayley-polya-alkane-functional-equation.md).
 
 ## Sources
 
 - Richard Otter, *The Number of Trees*, Annals of Mathematics 49 (1948), no. 3, 583–599. <https://doi.org/10.2307/1969046>
-- G. Pólya and R. C. Read, *Combinatorial Enumeration of Groups, Graphs, and Chemical Compounds*, Springer, 1987, Ch. 4 (*Chemical Compounds*, pp. 58–74) and Ch. 5 (*Asymptotic Evaluation of the Number of Combinations*, pp. 75–95). <https://doi.org/10.1007/978-1-4612-4664-0>
+- G. Pólya and R. C. Read, *Combinatorial Enumeration of Groups, Graphs, and Chemical Compounds*, Springer, 1987, chapters *Chemical Compounds*, pp. 58–74, and *Asymptotic Evaluation of the Number of Combinations*, pp. 75–95. <https://doi.org/10.1007/978-1-4612-4664-0>

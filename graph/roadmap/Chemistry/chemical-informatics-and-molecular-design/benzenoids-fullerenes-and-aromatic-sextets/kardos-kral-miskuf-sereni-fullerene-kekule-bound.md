@@ -12,7 +12,7 @@ Moreover $\Phi(F)\ge1$ for every fullerene, so the bound carries information onl
 
 ## Context
 
-Research-level graph theory motivated by chemistry. Kekulé counts measure resonance stabilization; earlier bounds for fullerenes were only linear in $n$. The result confirmed for fullerenes the exponential lower bound conjectured by Lovász and Plummer for all bridgeless cubic graphs, which was later proved in general by Esperet, Kardoš, King, Král' and Norine.
+Research-level graph theory motivated by chemistry. Kekulé counts measure resonance stabilization; earlier bounds for fullerenes were only linear in $n$. The result confirmed for fullerenes an exponential lower bound that Lovász and Plummer had conjectured for all bridgeless cubic graphs; Esperet, Kardoš, King, Král' and Norine later proved that conjecture in general, showing that every bridgeless cubic graph $G$ has at least $2^{\lvert V(G)\rvert/3656}$ perfect matchings.
 
 ## Depends on
 
@@ -30,3 +30,4 @@ Existence of one perfect matching is Petersen's theorem, a consequence of Tutte'
 ## Sources
 
 - František Kardoš, Daniel Král', Jozef Miškuf and Jean-Sébastien Sereni, *Fullerene graphs have exponentially many perfect matchings*, Journal of Mathematical Chemistry 46 (2009), no. 2, 443–447. <https://doi.org/10.1007/s10910-008-9471-7>
+- Louis Esperet, František Kardoš, Andrew D. King, Daniel Král' and Serguei Norine, *Exponentially many perfect matchings in cubic graphs*, Advances in Mathematics 227 (2011), no. 4, 1646–1664 (the abstract states that the bound $2^{\lvert V(G)\rvert/3656}$ confirms an old conjecture of Lovász and Plummer). <https://doi.org/10.1016/j.aim.2011.03.015>

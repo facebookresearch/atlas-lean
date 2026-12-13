@@ -19,7 +19,7 @@ Hence some Hamiltonian cycle of $f(K_7)$ is a nontrivial knot: $K_7$ is intrinsi
 
 ## Context
 
-Research-level low-dimensional topology, a cornerstone of spatial graph theory with direct relevance to topological stereochemistry, whose chemical side is in [Chemical enumeration and molecular topology](../../../Chemistry/chemical-informatics-and-molecular-design/chemical-enumeration-and-molecular-topology/README.md): a molecule whose bond graph contains $K_6$ (respectively $K_7$) is necessarily linked (respectively knotted) in every conformation. Together with Sachs's independent work it started the study of intrinsically linked and knotted graphs, later characterized for linking by the Petersen family.
+Research-level low-dimensional topology, a cornerstone of spatial graph theory with direct relevance to topological stereochemistry, whose chemical side is in [Chemical enumeration and molecular topology](../../../Chemistry/chemical-informatics-and-molecular-design/chemical-enumeration-and-molecular-topology/README.md): a molecule whose bond graph contains $K_6$ (respectively $K_7$) is necessarily linked (respectively knotted) in every conformation. Together with Sachs's independent work on a spatial analogue of Kuratowski's theorem it started the study of intrinsically linked and knotted graphs; Robertson, Seymour and Thomas later proved Sachs's conjecture that a graph has a linkless embedding exactly when it has no minor in the Petersen family, the seven graphs obtained from $K_6$ by $\Delta Y$ and $Y\Delta$ exchanges.
 
 ## Depends on
 
@@ -37,4 +37,6 @@ None.
 ## Sources
 
 - J. H. Conway and C. McA. Gordon, *Knots and links in spatial graphs*, Journal of Graph Theory 7 (1983), no. 4, 445–453. <https://doi.org/10.1002/jgt.3190070410>
+- Horst Sachs, *On a spatial analogue of Kuratowski's theorem on planar graphs — an open problem*, in *Graph Theory (Łagów, 1981)*, Lecture Notes in Mathematics, vol. 1018, Springer, 1983, pp. 230–241. <https://doi.org/10.1007/BFb0071633>
+- Neil Robertson, Paul Seymour and Robin Thomas, *Sachs' linkless embedding conjecture*, Journal of Combinatorial Theory, Series B 64 (1995), no. 2, 185–227. <https://doi.org/10.1006/jctb.1995.1032>
 - Erica Flapan, *When Topology Meets Chemistry*, Cambridge University Press, 2000, Ch. 5 (*Intrinsic Topological Properties of Graphs*, pp. 136–160). <https://doi.org/10.1017/cbo9780511626272>

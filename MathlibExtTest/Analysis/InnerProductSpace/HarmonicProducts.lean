@@ -18,14 +18,14 @@ example {u : EuclideanSpace ℝ (Fin 3) → ℝ} {x : EuclideanSpace ℝ (Fin 3)
   rw [HarmonicProducts.laplacian_mul hu hu, real_inner_self_eq_norm_sq]
   ring
 
--- If `h` and `h²` are harmonic on an open set, the gradient of `h` vanishes there.
+-- If real-valued `h` and `h²` are harmonic on an open set, the gradient of `h` vanishes there.
 example {n : ℕ} {h : EuclideanSpace ℝ (Fin n) → ℝ} {D : Set (EuclideanSpace ℝ (Fin n))}
     (hD : IsOpen D) (hh : HarmonicOnNhd h D) (hh2 : HarmonicOnNhd (fun y ↦ h y * h y) D) :
     ∀ x ∈ D, gradient h x = 0 := fun x hx ↦ by
   have := (HarmonicProducts.harmonicOnNhd_mul_iff hD hh hh).mp hh2 x hx
   rwa [inner_self_eq_zero] at this
 
--- On all of `ℝⁿ`, a harmonic function with harmonic square is constant.
+-- On all of `ℝⁿ`, a real-valued harmonic function with harmonic square is constant.
 example {n : ℕ} {h : EuclideanSpace ℝ (Fin n) → ℝ} (hh : HarmonicOnNhd h univ)
     (hh2 : HarmonicOnNhd (fun y ↦ h y ^ 2) univ) (x y : EuclideanSpace ℝ (Fin n)) :
     h x = h y :=

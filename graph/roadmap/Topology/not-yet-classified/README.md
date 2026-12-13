@@ -437,3 +437,5 @@ Topics added since this subject's fields were last revised.
 - [Ward Continuity](ward-continuity/README.md)
 - [The compactly generated CW product topology](compactly-generated-prod-eq.md)
 - [Weak Hausdorffness after collapsing a closed subspace](weak-hausdorff-space-of-collapse.md)
+- [Exterior Presentation](exterior-presentation/README.md)
+- [Scalar Invariants](scalar-invariants/README.md)

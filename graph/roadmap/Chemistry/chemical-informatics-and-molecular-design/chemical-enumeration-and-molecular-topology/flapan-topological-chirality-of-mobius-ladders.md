@@ -13,7 +13,7 @@ In particular a molecular Möbius ladder with three rungs, in which the loop is 
 
 ## Context
 
-Research-level topology motivated by synthetic chemistry. Walba's molecular Möbius ladders motivated the question; Flapan's theorem settles it for every number of rungs, separating odd from even, and is a model case of topological stereochemistry.
+Research-level topology motivated by synthetic chemistry. Walba, Richards and Haltiwanger's synthesis of a molecular Möbius ladder with three rungs motivated the question; Flapan's theorem settles it for every number of rungs, separating odd from even, and is a model case of topological stereochemistry.
 
 ## Depends on
 
@@ -30,4 +30,5 @@ None.
 ## Sources
 
 - Erica Flapan, *Symmetries of Möbius ladders*, Mathematische Annalen 283 (1989), no. 2, 271–283. <https://doi.org/10.1007/bf01446435>
+- David M. Walba, Rodney M. Richards and R. Curtis Haltiwanger, *Total synthesis of the first molecular Möbius strip*, Journal of the American Chemical Society 104 (1982), no. 11, 3219–3221. <https://doi.org/10.1021/ja00375a051>
 - Erica Flapan, *When Topology Meets Chemistry*, Cambridge University Press, 2000, Ch. 3 (*Möbius Ladders and Related Molecular Graphs*, pp. 69–109). <https://doi.org/10.1017/cbo9780511626272>

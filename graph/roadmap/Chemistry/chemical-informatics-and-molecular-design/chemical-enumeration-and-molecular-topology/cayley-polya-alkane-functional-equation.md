@@ -28,14 +28,17 @@ None.
 
 ## Proof depends on
 
-None.
+- [Burnside's lemma: counting orbits by fixed points](../../../GroupTheory/permutation-groups/group-actions/burnside-lemma.md)
+- [Ordinary generating function of a multiset class](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/symbolic-methods-and-marked-parameters/ordinary-symbolic-method/multiset-generating-function.md)
 
-## Proof sketch
+## Expansion
 
 An alkyl radical is either empty or a root carbon carrying an unordered multiset of three radicals (empty ones meaning hydrogens), and Pólya's theorem counts multisets of size $3$ from a weighted class by $Z(S_3;A)$, giving the first equation; comparing coefficients shows $a_n$ is determined by $a_0,\dots,a_{n-1}$. For an unrooted tree, the dissymmetry theorem says that rooting at a vertex, at an edge, or at an oriented edge, the counts satisfy $c=c_{\mathrm v}+c_{\mathrm e}-c_{\vec{\mathrm e}}$, because for every tree the numbers of orbits of its automorphism group on vertices, on edges and on oriented edges satisfy $o_{\mathrm v}+o_{\mathrm e}-o_{\vec{\mathrm e}}=1$ (proved by induction, stripping leaves, down to the centre, a vertex or an edge). Here $c_{\mathrm v}=xZ(S_4;A)$ (a carbon with four substituents), $c_{\mathrm e}=Z(S_2;A-1)=\tfrac12\big((A-1)^2+A(x^2)-1\big)$ (an unordered pair of nonempty radicals) and $c_{\vec{\mathrm e}}=(A-1)^2$ (an ordered pair).
+
+[Burnside's lemma](../../../GroupTheory/permutation-groups/group-actions/burnside-lemma.md) and the [multiset generating function](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/symbolic-methods-and-marked-parameters/ordinary-symbolic-method/multiset-generating-function.md) are the existing ingredients. What a good expansion still adds, as pages of their own, is Pólya's cycle-index formula for multisets of a fixed size $k$ from a weighted class, $Z(S_k;f)$, which Burnside's lemma gives by counting functions constant on cycles, and the dissymmetry theorem for unlabeled trees, $o_{\mathrm v}+o_{\mathrm e}-o_{\vec{\mathrm e}}=1$ for the automorphism orbits of every finite tree.
 
 ## Sources
 
 - A. Cayley, *Ueber die analytischen Figuren, welche in der Mathematik Bäume genannt werden und ihre Anwendung auf die Theorie chemischer Verbindungen*, Berichte der deutschen chemischen Gesellschaft 8 (1875), no. 2, 1056–1059. <https://doi.org/10.1002/cber.18750080252>
-- Georg Pólya, *Kombinatorische Anzahlbestimmungen für Gruppen, Graphen und chemische Verbindungen*, Acta Mathematica 68 (1937), 145–254. <https://doi.org/10.1007/bf02546665>
-- G. Pólya and R. C. Read, *Combinatorial Enumeration of Groups, Graphs, and Chemical Compounds*, Springer, 1987, Ch. 3 (*Graphs*, pp. 32–57) and Ch. 4 (*Chemical Compounds*, pp. 58–74). <https://doi.org/10.1007/978-1-4612-4664-0>
+- Georg Pólya, *Kombinatorische Anzahlbestimmungen für Gruppen, Graphen und chemische Verbindungen*, Acta Mathematica 68 (1937), 145–254, the chapter on chemical compounds (translated in Pólya–Read below, pp. 58–74; the page locator within the original was not checked against a copy). <https://doi.org/10.1007/bf02546665>
+- G. Pólya and R. C. Read, *Combinatorial Enumeration of Groups, Graphs, and Chemical Compounds*, Springer, 1987, chapters *Graphs*, pp. 32–57, and *Chemical Compounds*, pp. 58–74. <https://doi.org/10.1007/978-1-4612-4664-0>

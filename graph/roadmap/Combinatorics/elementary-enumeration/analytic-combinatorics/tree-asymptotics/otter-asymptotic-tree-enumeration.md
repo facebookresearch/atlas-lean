@@ -25,13 +25,15 @@ None.
 
 ## Proof depends on
 
+- [Ordinary generating function of a multiset class](../symbolic-methods-and-marked-parameters/ordinary-symbolic-method/multiset-generating-function.md)
+- [Branches of an implicit equation at a quadratic point](../singularity-analysis/recursive-schemas/quadratic-implicit-branches.md)
 - [Transfer of an expansion at one singularity](../singularity-analysis/transfer-theorems/single-singularity-transfer.md)
 
 ## Expansion
 
-(1) A rooted tree is a root with a multiset of rooted subtrees, counted by the multiset (Pólya exponential) construction; the unrooted equation is Otter's dissimilarity theorem, rooting at a vertex or at an edge, with an unordered pair of rooted trees for edge-rooting. (2) Write $r=x\,e^{r}\,E(x)$ with $E(x)=\exp(\sum_{k\ge2}r(x^k)/k)$ analytic on a disk of radius $\rho^{1/2}>\rho$; the implicit function $F(x,y)=y-xE(x)e^y$ fails to be invertible where $F_y=0$, that is $y=1$, which gives $r(\rho)=1$ and a square-root singularity, and the transfer theorem gives $r_n\sim b\alpha^nn^{-3/2}$. In $t$ the singular terms of order $(1-x/\rho)^{1/2}$ cancel between $r$ and $\tfrac12r^2$, leaving a $(1-x/\rho)^{3/2}$ term, which gives the $n^{-5/2}$ law with constant $2\pi b^3$. A good expansion states the multiset construction, the square-root singularity lemma for implicit functions and the dissimilarity theorem as pages of their own.
+(1) A rooted tree is a root with a multiset of rooted subtrees, counted by the [multiset generating function](../symbolic-methods-and-marked-parameters/ordinary-symbolic-method/multiset-generating-function.md); the unrooted equation is Otter's dissimilarity theorem, rooting at a vertex or at an edge, with an unordered pair of rooted trees for edge-rooting. (2) Write $r=x\,e^{r}\,E(x)$ with $E(x)=\exp(\sum_{k\ge2}r(x^k)/k)$ analytic on a disk of radius $\rho^{1/2}>\rho$; the implicit function $F(x,y)=y-xE(x)e^y$ fails to be invertible where $F_y=0$, that is $y=1$, which gives $r(\rho)=1$ and, by [the branches of an implicit equation at a quadratic point](../singularity-analysis/recursive-schemas/quadratic-implicit-branches.md), a square-root singularity, and [the transfer theorem](../singularity-analysis/transfer-theorems/single-singularity-transfer.md) gives $r_n\sim b\alpha^nn^{-3/2}$. In $t$ the singular terms of order $(1-x/\rho)^{1/2}$ cancel between $r$ and $\tfrac12r^2$, leaving a $(1-x/\rho)^{3/2}$ term, which gives the $n^{-5/2}$ law with constant $2\pi b^3$. What a good expansion still adds, as pages of their own, is Otter's dissimilarity theorem (equivalently the dissymmetry theorem, vertex-rooted plus edge-rooted minus arc-rooted trees count each tree once) and the cancellation of the $(1-x/\rho)^{1/2}$ terms in $t$, with the resulting $(1-x/\rho)^{3/2}$ expansion.
 
 ## Sources
 
 - Richard Otter, *The Number of Trees*, Annals of Mathematics 49 (1948), no. 3, 583–599. <https://doi.org/10.2307/1969046>
-- G. Pólya and R. C. Read, *Combinatorial Enumeration of Groups, Graphs, and Chemical Compounds*, Springer, 1987, Ch. 5 (*Asymptotic Evaluation of the Number of Combinations*, pp. 75–95). <https://doi.org/10.1007/978-1-4612-4664-0>
+- G. Pólya and R. C. Read, *Combinatorial Enumeration of Groups, Graphs, and Chemical Compounds*, Springer, 1987, chapter *Asymptotic Evaluation of the Number of Combinations*, pp. 75–95. <https://doi.org/10.1007/978-1-4612-4664-0>
