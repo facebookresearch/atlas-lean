@@ -28,7 +28,7 @@ namespace Cslib.CodingTheory.LinearCode
 
 open Finset Matrix
 
-/-- **Odd-weight errors and parity checks.** Transmit a binary codeword satisfying the
+/-- **Odd-weight errors and parity checks.** Transmit a finite-length binary codeword satisfying the
 all-ones parity check. After adding an error vector, the new word fails that check exactly
 when the error weight is odd.
 
