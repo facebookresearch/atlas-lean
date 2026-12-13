@@ -428,16 +428,27 @@ private theorem thetaExponent_injective : Function.Injective thetaExponent := by
   rw [hab, thetaExponent_sq b] at H
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp H with h | h <;> omega
 
-private theorem theta_root (d : ℕ) : hasRoot 10 40 d ↔ ∃ k, thetaExponent k = d := by
+/-- Let `e : ℤ → ℕ` satisfy `c * e k + 1 = (1 - m * k)²` for every `k`. Then every `x ≡ 1 mod m`
+satisfies `x² = c * e ((1 - x) / m) + 1`. -/
+private theorem sq_eq_of_emod_eq_one {m c : ℕ} {e : ℤ → ℕ}
+    (he : ∀ k, c * (e k : ℤ) + 1 = (1 - m * k) ^ 2) {x : ℤ} (hx : x % m = 1) :
+    x ^ 2 = c * (e ((1 - x) / m) : ℤ) + 1 := by
+  rw [he, Int.mul_ediv_cancel' (Int.dvd_sub_self_of_emod_eq hx), sub_sub_cancel]
+
+/-- Let `1 < m`, `0 < c` and `e : ℤ → ℕ` satisfy `c * e k + 1 = (1 - m * k)²` for every `k`.
+Then `hasRoot m c d` holds exactly when `d` is a value of `e`. -/
+private theorem hasRoot_iff {m c : ℕ} (hm : 1 < m) (hc : 0 < c) {e : ℤ → ℕ}
+    (he : ∀ k, c * (e k : ℤ) + 1 = (1 - m * k) ^ 2) (d : ℕ) : hasRoot m c d ↔ ∃ k, e k = d := by
   constructor
   · rintro ⟨x, hx, hs⟩
-    let k := (1 - x) / 10
-    have hk : 1 - 10 * k = x := by dsimp [k]; norm_num at hx; omega
-    have H := thetaExponent_sq k
-    rw [hk, hs] at H
-    exact ⟨k, by omega⟩
+    have h := sq_eq_of_emod_eq_one he hx
+    exact ⟨(1 - x) / m, Nat.eq_of_mul_eq_mul_left hc (by omega)⟩
   · rintro ⟨k, rfl⟩
-    exact ⟨1 - 10 * k, by norm_num, (thetaExponent_sq k).symm⟩
+    refine ⟨1 - m * k, ?_, (he k).symm⟩
+    rw [Int.sub_mul_emod_self_left, Int.emod_eq_of_lt (by norm_num) (by omega)]
+
+private theorem theta_root (d : ℕ) : hasRoot 10 40 d ↔ ∃ k, thetaExponent k = d :=
+  hasRoot_iff (by norm_num) (by norm_num) thetaExponent_sq d
 
 private theorem coeff_theta {n d : ℕ} (hd : d ≤ n) :
     letI := Classical.propDecidable
@@ -622,16 +633,10 @@ private theorem thetaPairs_card (N : ℕ) : (thetaPairs N).card = (degreePairs N
   classical
   let u (x : ℤ) := pentagonal ((1 - x) / 6)
   let v (y : ℤ) := thetaExponent ((1 - y) / 10)
-  have hu (x : ℤ) (hx : x % 6 = 1) : x ^ 2 = 24 * (u x : ℤ) + 1 := by
-    have h := two_mul_natCast_pentagonal ((1 - x) / 6)
-    have he : x = 1 - 6 * ((1 - x) / 6) := by omega
-    unfold u
-    calc
-      x ^ 2 = (1 - 6 * ((1 - x) / 6)) ^ 2 := congrArg (·^2) he
-      _ = _ := by linarith
-  have hv (y : ℤ) (hy : y % 10 = 1) : y ^ 2 = 40 * (v y : ℤ) + 1 := by
-    have he : 1 - 10 * ((1 - y) / 10) = y := by omega
-    simpa only [v, he] using (thetaExponent_sq ((1 - y) / 10)).symm
+  have hu (x : ℤ) (hx : x % 6 = 1) : x ^ 2 = 24 * (u x : ℤ) + 1 :=
+    sq_eq_of_emod_eq_one (fun k => by push_cast; linarith [two_mul_natCast_pentagonal k]) hx
+  have hv (y : ℤ) (hy : y % 10 = 1) : y ^ 2 = 40 * (v y : ℤ) + 1 :=
+    sq_eq_of_emod_eq_one thetaExponent_sq hy
   apply card_nbij (fun (x, y) => (u x, v y))
   · rintro ⟨x, y⟩ h
     obtain ⟨hQ, hx, hy⟩ := (mem_thetaPairs N x y).mp h

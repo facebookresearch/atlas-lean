@@ -133,6 +133,25 @@ private lemma sub_div_eq_div_sub_ite_mod_lt {n d a : ℕ} (hd : 0 < d) (hq : 1 �
     · rw [Nat.add_mul, Nat.one_mul]
       omega
 
+/-- For `2 ≤ k`, `k - 1 ≤ n`, `a ≤ k - 1` and any `t`, the quotient
+`(k * (n + t) - (n % (k - 1) + t)) / (k - 1)`, reduced by one borrow exactly when
+`n % (k - 1) < a`, equals `n + t + (n - a) / (k - 1)`. -/
+private lemma mul_add_sub_mod_div_sub_ite_mod_lt {k n a : ℕ} (t : ℕ) (hk : 2 ≤ k)
+    (hn : k - 1 ≤ n) (ha : a ≤ k - 1) :
+    (k * (n + t) - (n % (k - 1) + t)) / (k - 1) - (if n % (k - 1) < a then 1 else 0) =
+      n + t + (n - a) / (k - 1) := by
+  obtain ⟨d, rfl⟩ : ∃ d, k = d + 1 := ⟨k - 1, by omega⟩
+  simp only [Nat.add_sub_cancel] at hn ha ⊢
+  have hd : 0 < d := by omega
+  have hq : 1 ≤ n / d := (Nat.le_div_iff_mul_le hd).2 (by simpa only [Nat.one_mul] using hn)
+  have hcq : (if n % d < a then 1 else 0) ≤ n / d := by split <;> omega
+  have hquot : ((d + 1) * (n + t) - (n % d + t)) / d = n + t + n / d := by
+    apply Nat.div_eq_of_eq_mul_right hd
+    have hqr : n % d + d * (n / d) = n := Nat.mod_add_div n d
+    rw [Nat.add_mul, Nat.one_mul, Nat.mul_add d (n + t)]
+    omega
+  rw [hquot, sub_div_eq_div_sub_ite_mod_lt hd hq ha, Nat.add_sub_assoc hcq]
+
 open MetaMathlibExt in
 /-- **Corollary 10**: for a high extremal point `n_e ≥ 2k - 3`, with
 `r = n_e mod (k - 1)` and `c = 1` if `r < k - 2 - n_e + J_k(n_e)`, else `0`,
@@ -208,30 +227,13 @@ theorem josephus_next_high_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3
     omega
   -- The printed quotient uses ne's remainder. Subtracting j - 1 costs one borrow
   -- precisely when that remainder is smaller than j - 1.
-  let q := ne / d
-  have hqr : r + d * q = ne := Nat.mod_add_div ne d
-  have hq : 1 ≤ q := (Nat.le_div_iff_mul_le hd).2 (by simpa only [Nat.one_mul] using
-    (show d ≤ ne by omega))
   have hc : c = if r < j - 1 then 1 else 0 := by
     have htest : ((r : ℤ) < (k : ℤ) - 2 - ne + josephus k ne) ↔ r < j - 1 := by omega
     simp only [c, htest]
-  have hm : m = q - c := by
-    rw [hc]
-    exact sub_div_eq_div_sub_ite_mod_lt hd hq (show j - 1 ≤ d by omega)
-  have hcq : c ≤ q := by
-    rw [hc]
-    split
-    · exact hq
-    · exact Nat.zero_le q
   have hindex : ne' = N := by
-    have hquot : (k * (ne + 1) - (r + 1)) / d = ne + 1 + q := by
-      apply Nat.div_eq_of_eq_mul_right hd
-      have hmul : k * (ne + 1) = d * (ne + 1) + (ne + 1) := by
-        rw [show k = d + 1 by omega, Nat.add_mul, Nat.one_mul]
-      rw [hmul, Nat.mul_add d (ne + 1) q]
-      omega
     change (k * (ne + 1) - (r + 1)) / d - c = ne + 1 + m
-    rw [hquot, hm, Nat.add_sub_assoc hcq]
+    rw [hc]
+    exact mul_add_sub_mod_div_sub_ite_mod_lt 1 hk (by omega) (show j - 1 ≤ k - 1 by omega)
   have hvalueQuot : (2 * (ne : ℤ) - josephus k ne - ((k : ℤ) - 2)) / ((k : ℤ) - 1) =
       (m : ℤ) := by
     have ha : 2 * (ne : ℤ) - josephus k ne - ((k : ℤ) - 2) = (a : ℤ) := by
@@ -323,23 +325,16 @@ theorem josephus_next_low_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3 
     change josephus k m ≤ d at hlow
     omega
   -- In the paper's quotient, subtracting the starting survivor borrows iff r < j.
-  let p := ne / d
-  have hrp : r + d * p = ne := Nat.mod_add_div ne d
-  have hp : 1 ≤ p := (Nat.le_div_iff_mul_le hd).2 (by simpa only [Nat.one_mul] using hdne)
-  have hq : q = p - c := sub_div_eq_div_sub_ite_mod_lt hd hp hjd
-  have hc : c ≤ p := by dsimp only [c]; split <;> omega
-  have hquot : (k * ne - r) / d = ne + p := by
-    apply Nat.div_eq_of_eq_mul_right hd
-    rw [hmul, Nat.mul_add]
-    omega
   have hindex : ne' = N := by
+    have hquot : (k * ne - r) / d - c = ne + q :=
+      mul_add_sub_mod_div_sub_ite_mod_lt 0 hk hdne hjd
     change (k * ne - r) / d - c + 1 = ne + (q + 1)
-    rw [hquot, hq, Nat.add_sub_assoc hc, Nat.add_assoc]
+    rw [hquot, Nat.add_assoc]
   have hquotZ : ((ne : ℤ) - j) / ((k : ℤ) - 1) = (q : ℤ) := by
     have hdZ : (k : ℤ) - 1 = (d : ℤ) := by dsimp only [d]; omega
     rw [← Nat.cast_sub hjne, hdZ, ← Int.natCast_ediv]
   rw [hindex]
-  refine ⟨by dsimp only [N]; omega, hNlow, hleast, ?_⟩
+  refine ⟨Nat.lt_add_of_pos_right (Nat.succ_pos q), hNlow, hleast, ?_⟩
   change (josephus k N : ℤ) = (k : ℤ) - N + j + k * (((ne : ℤ) - j) / ((k : ℤ) - 1))
   rw [hquotZ, hvalue, Nat.cast_sub hcross'.le, Nat.mul_succ]
   push_cast
