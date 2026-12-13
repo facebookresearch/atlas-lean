@@ -116,7 +116,8 @@ theorem polyScan {Q : Type} [Finite Q]
     omega
   · simpa [y, st, comp] using ho
 
-private theorem polyPair {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
+/-- Two polynomial-time bit-string maps on the same input, paired, take polynomial time. -/
+theorem polyPair {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime (fun x => (f x, g x)) :=
   ((isPolyTime_dup.comp hg.map_fst).comp isPolyTime_swap).comp hf.map_fst
 
