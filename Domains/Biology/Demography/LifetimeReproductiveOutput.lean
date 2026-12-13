@@ -39,7 +39,8 @@ positive order: almost every path is absorbed, every power of `L` is integrable,
 
 `Domains.Biology.Demography.LifetimeReproductiveOutputStatistics` computes the variance,
 coefficient of variation, Crow's index and skewness of the lifetime output, and
-`WantedExt.Biology.LifetimeReproductiveOutputWanted` states its `R₀`.
+`Domains.Biology.Demography.LifetimeReproductiveOutputR0` identifies the mean lifetime output of a
+newborn with `R₀`.
 
 ## Implementation notes
 
