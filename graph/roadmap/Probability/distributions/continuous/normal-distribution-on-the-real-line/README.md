@@ -1,5 +1,6 @@
 # Normal distribution on the real line
 
+- [Gaussian (normal) distribution on the real line](gaussian-distribution-on-the-real-line.md)
 - [Clamping to an interval is measurable](measurable-max-min.md)
 - [Law of a clamped variable](map-max-min-eq.md)
 - [Mass of the clamped law at the lower end](map-max-min-singleton-left.md)

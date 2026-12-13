@@ -33,4 +33,4 @@ Condition 4 implies condition 1 because each map $X\mapsto E_Q[-X]$ is continuou
 
 - Hans Föllmer and Alexander Schied, "Convex measures of risk and trading constraints", *Finance and Stochastics* 6(4):429–447, 2002, [doi:10.1007/s007800200072](https://doi.org/10.1007/s007800200072).
 - Marco Frittelli and Emanuela Rosazza Gianin, "Putting order in risk measures", *Journal of Banking & Finance* 26(7):1473–1486, 2002, [doi:10.1016/s0378-4266(02)00270-4](https://doi.org/10.1016/s0378-4266(02)00270-4).
-- Hans Föllmer and Alexander Schied, *Stochastic Finance: An Introduction in Discrete Time*, 4th ed., de Gruyter, 2016, [doi:10.1515/9783110463453](https://doi.org/10.1515/9783110463453), Theorem 4.33.
+- Hans Föllmer and Alexander Schied, *Stochastic Finance: An Introduction in Discrete Time*, 4th ed., de Gruyter, 2016, [doi:10.1515/9783110463453](https://doi.org/10.1515/9783110463453), Chapter 4 (dual representation of convex risk measures with the Fatou property).

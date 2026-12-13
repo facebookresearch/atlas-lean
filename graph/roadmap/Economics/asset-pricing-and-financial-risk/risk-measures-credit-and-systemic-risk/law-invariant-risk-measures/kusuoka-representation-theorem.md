@@ -23,7 +23,8 @@ $$
 
 ## Proof depends on
 
-- [Hardy–Littlewood rearrangement inequality](hardy-littlewood-rearrangement-inequality.md)
+- [Hardy–Littlewood rearrangement inequality](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/hardy-littlewood-rearrangement-inequality.md)
+- [Quantile representation on an atomless probability space](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/atomless-quantile-coupling.md)
 
 ## Proof route
 

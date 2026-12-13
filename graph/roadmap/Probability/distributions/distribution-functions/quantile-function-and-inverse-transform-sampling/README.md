@@ -26,3 +26,5 @@
 - [The distribution function at the quantile equals the level at continuity points](cdf-cdf-quantile-eq-of-continuous-at.md)
 - [Quantile inversion under a continuous cdf](cdf-cdf-quantile-eq-of-continuous.md)
 - [The quantile inverts a strictly increasing distribution function](cdf-quantile-cdf-of-strict-mono.md)
+- [Hardy–Littlewood rearrangement inequality](hardy-littlewood-rearrangement-inequality.md)
+- [Quantile representation on an atomless probability space](atomless-quantile-coupling.md)

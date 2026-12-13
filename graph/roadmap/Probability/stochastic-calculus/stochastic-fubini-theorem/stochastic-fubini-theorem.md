@@ -14,8 +14,8 @@ $$
 
 ## Depends on
 
-- [Multidimensional Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
-- [Itô processes and their quadratic variation](../../../../Probability/stochastic-calculus/it-s-formula/ito-processes-and-their-quadratic-variation.md)
+- [Multidimensional Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Itô processes and their quadratic variation](../it-s-formula/ito-processes-and-their-quadratic-variation.md)
 
 ## Proof route
 

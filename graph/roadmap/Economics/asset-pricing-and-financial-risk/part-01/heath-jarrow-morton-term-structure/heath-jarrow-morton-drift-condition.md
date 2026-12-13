@@ -34,7 +34,7 @@ so that the arbitrage-free dynamics of the forward-rate curve under the martinga
 
 ## Proof depends on
 
-- [Stochastic Fubini theorem](stochastic-fubini-theorem.md)
+- [Stochastic Fubini theorem](../../../../Probability/stochastic-calculus/stochastic-fubini-theorem/stochastic-fubini-theorem.md)
 - [Multidimensional Itô formula and covariation](../../../../Probability/stochastic-calculus/it-s-formula/multidimensional-ito-formula-and-covariation.md)
 - [Doléans–Dade stochastic exponential of a continuous local martingale](../../../../Probability/stochastic-calculus/stochastic-differential-equations/continuous-semimartingales-bdg-and-girsanov/doleans-dade-stochastic-exponential.md)
 - [Girsanov–Meyer theorem for continuous local martingales](../../../../Probability/stochastic-calculus/stochastic-differential-equations/continuous-semimartingales-bdg-and-girsanov/girsanov-theorem-for-continuous-local-martingales.md)

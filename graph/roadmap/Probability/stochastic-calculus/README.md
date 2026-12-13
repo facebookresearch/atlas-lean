@@ -46,3 +46,4 @@ Continuous-time processes with continuous paths or independent increments: the c
 - [Ordinary integrals of progressive processes](ordinary-integrals-of-progressive-processes/README.md)
 
 - [Coalescing Brownian paths](coalescing-brownian-paths/README.md)
+- [Stochastic Fubini theorem](stochastic-fubini-theorem/README.md)

@@ -30,6 +30,7 @@ A sequential auction equilibrium is linear if all component functions of $X$ and
 
 ## Depends on
 
+- [Gaussian (normal) distribution on the real line](../../../../Probability/distributions/continuous/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md)
 - [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 - [Multidimensional Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 

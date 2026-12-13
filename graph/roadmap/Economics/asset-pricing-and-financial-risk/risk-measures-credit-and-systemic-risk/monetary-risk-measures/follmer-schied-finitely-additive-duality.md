@@ -30,4 +30,4 @@ Cash invariance gives $X+\rho(X)\in\mathcal{A}_\rho$, so $\alpha_{\min}(Q)\ge E_
 ## Sources
 
 - Hans Föllmer and Alexander Schied, "Convex measures of risk and trading constraints", *Finance and Stochastics* 6(4):429–447, 2002, [doi:10.1007/s007800200072](https://doi.org/10.1007/s007800200072).
-- Hans Föllmer and Alexander Schied, *Stochastic Finance: An Introduction in Discrete Time*, 4th ed., de Gruyter, 2016, [doi:10.1515/9783110463453](https://doi.org/10.1515/9783110463453), Theorem 4.16.
+- Hans Föllmer and Alexander Schied, *Stochastic Finance: An Introduction in Discrete Time*, 4th ed., de Gruyter, 2016, [doi:10.1515/9783110463453](https://doi.org/10.1515/9783110463453), Chapter 4 (dual representation of convex risk measures by finitely additive set functions).
