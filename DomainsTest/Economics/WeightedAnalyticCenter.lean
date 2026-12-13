@@ -28,7 +28,7 @@ The constraint `x₁ + x₂ = 1` on two variables, `A = (1 1)`, of full row rank
 open Matrix
 open scoped NNReal
 
-namespace Domains.Economics.WeightedAnalyticCenterTest
+namespace DomainsTest.Economics.WeightedAnalyticCenter
 
 open Domains.Economics
 
@@ -149,4 +149,4 @@ example : (![1 / 2, 1 / 2], ![0], ![0, 0]) ∈ C.1.2 := by
   · intro j
     fin_cases j <;> norm_num
 
-end Domains.Economics.WeightedAnalyticCenterTest
+end DomainsTest.Economics.WeightedAnalyticCenter

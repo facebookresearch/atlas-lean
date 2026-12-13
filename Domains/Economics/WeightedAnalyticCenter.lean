@@ -28,9 +28,9 @@ weighted analytic center for these weights (`weightedAnalyticCenter`).
 ## Implementation notes
 
 * **The domain of the objective.** In Lean `log 0 = 0`, while the objective is `-∞` at a feasible
-  point with `x_j = 0` and `w_j > 0`. A weighted analytic center is therefore required to have
-  `x_j > 0` wherever `w_j > 0`, and it is compared with the feasible points that have the same
-  property, the domain of the objective.
+  point with `x_j = 0` and `w_j > 0`. A weighted analytic center is required to have `x_j > 0`
+  wherever `w_j > 0`, and it is compared with the feasible points that have the same property,
+  the domain of the objective. When no feasible point has it, there is no center.
 * **Sufficiency.** For `w_j > 0`,
   `w_j (log x'_j - log x_j) ≤ w_j (x'_j / x_j - 1) = s_j (x'_j - x_j)` by `log t ≤ t - 1`; for
   `w_j = 0`, `s_j (x'_j - x_j) = s_j x'_j ≥ 0`; and `∑_j s_j (x'_j - x_j) = yᵀ A (x' - x) = 0`.
@@ -38,15 +38,14 @@ weighted analytic center for these weights (`weightedAnalyticCenter`).
 ## References
 
 * Y. Ye, "A path to the Arrow–Debreu competitive market equilibrium", *Mathematical
-  Programming*, doi:10.1007/s10107-006-0065-5, read in the author's manuscript "February 20, 2004
-  (revised July 15, 2005)": Section 2.1 (problem (2) and conditions (3), pp. 4–5) and Section 3.1
-  (problem (16), the definition after Theorem 4 and conditions (17), p. 15, and the conditions for
-  a self-dual weighted analytic center before Corollary 3, p. 18).
+  Programming* 111(1–2) (2007), 315–348, doi:10.1007/s10107-006-0065-5 (not read), in the
+  numbering of the author's manuscript "February 20, 2004 (revised July 15, 2005)" (the version
+  read): Section 2.1 (problem (2) and conditions (3), pp. 4–5) and Section 3.1 (problem (16), the
+  definition after Theorem 4 and conditions (17), p. 15, and the conditions for a self-dual
+  weighted analytic center before Corollary 3, p. 18).
 -/
 
 @[expose] public noncomputable section
-
-set_option autoImplicit false
 
 open Matrix Finset
 open scoped NNReal
@@ -124,21 +123,24 @@ $$\text{maximize } \sum_{j : w_j > 0} w_j \log x_j \quad\text{subject to}\quad A
 x \ge 0,$$
 
 that is, a point $x$ with $Ax = b$, $x \ge 0$ and $x_j > 0$ whenever $w_j > 0$, whose objective
-value is at least that of every point $x'$ with the same three properties; the objective is
-$-\infty$ at the other feasible points. Now let $1 \le l \le m$ and $b = (e, 0)$, with
-$e \in \mathbb{R}^l$ the vector of ones: $b_i = 1$ for $i \le l$ and $b_i = 0$ for $i > l$. A
-*self-dual weighted analytic center* is a point $x$ together with $y \in \mathbb{R}^m$ and
-$s \in \mathbb{R}^n$ such that
+value is at least that of every point $x'$ with the same three properties. The other feasible
+points, where the objective is $-\infty$, lie outside its domain and are not weighted analytic
+centers; when every feasible point has $x_j = 0$ for some $j$ with $w_j > 0$, there is none. Now let
+$1 \le l \le m$ and $b = (e, 0)$, with $e \in \mathbb{R}^l$ the vector of ones: $b_i = 1$ for
+$i \le l$ and $b_i = 0$ for $i > l$. A *self-dual weighted analytic center* is a point $x$ together
+with $y \in \mathbb{R}^m$ and $s \in \mathbb{R}^n$ such that
 
 $$s_j x_j = y_j \ (j \le l), \qquad s_j x_j = 0 \ (j > l), \qquad s = A^{\top} y, \qquad Ax = b,
 \qquad x, s \ge 0.$$
 
-These are the Karush–Kuhn–Tucker conditions of the program above with $b = (e, 0)$ and the
-weights $w_j = y_j$ for $j \le l$ and $w_j = 0$ for $j > l$, with $y$ the multipliers of the
-equality constraints and $s$ those of $x \ge 0$: the weights equal the multipliers of the first
-$l$ constraints. They are sufficient for optimality: for every self-dual weighted analytic
-center $(x, y, s)$, the multipliers $y_1, \dots, y_l$ are nonnegative, and $x$ is a weighted
-analytic center for $b = (e, 0)$ and these weights.
+These are the Karush–Kuhn–Tucker conditions of the program above with $b = (e, 0)$ and the weights
+$w_j = y_j$ for $j \le l$ and $w_j = 0$ for $j > l$, with $y$ the multipliers of the equality
+constraints and $s = A^{\top} y$ the slacks of the dual program: the weights equal the multipliers
+of the first $l$ constraints. They are sufficient for optimality: for every self-dual weighted
+analytic center $(x, y, s)$, the multipliers $y_1, \dots, y_l$ are nonnegative, and $x$ is a
+weighted analytic center for $b = (e, 0)$ and these weights. The system is homogeneous in $(y, s)$:
+$(x, 0, 0)$ solves it for every feasible $x$. The source adds the normalization
+$\sum_{j \le l} y_j = 1$, which is not part of the definition here.
 
 Here the value is the pair of the map taking $b$ and $w$ to the set of weighted analytic centers
 and of the set of self-dual weighted analytic centers $(x, y, s)$, with the properties above.
@@ -146,13 +148,16 @@ The construction uses neither the full row rank of $A$ nor $l \ge 1$, which the 
 from the page.
 
 Source: Y. Ye, "A path to the Arrow–Debreu competitive market equilibrium", *Mathematical
-Programming*, doi:10.1007/s10107-006-0065-5, read in the author's manuscript "February 20, 2004
-(revised July 15, 2005)": Section 2.1
-(problem (2), the definition after it and conditions (3), pp. 4–5) and Section 3.1 (problem (16),
-the definition after Theorem 4 and conditions (17), p. 15, and the conditions for a self-dual
-weighted analytic center, p. 18). The source states conditions (17) as necessary and sufficient
-when the feasible set is bounded and has a nonempty relative interior; their sufficiency without
-these assumptions is derived here. -/
+Programming* 111(1–2) (2007), 315–348, doi:10.1007/s10107-006-0065-5 (not read), in the
+numbering of the author's manuscript "February 20, 2004 (revised July 15, 2005)" (the version
+read): Section 2.1 (problem (2), the definition after it and conditions (3), pp. 4–5) and
+Section 3.1 (problem (16), the definition after Theorem 4 and conditions (17), p. 15, and the
+conditions for a self-dual weighted analytic center and their normalization, p. 18), which are
+stated there for an $m \times n$ matrix $A$ of full row rank, $b \in \mathbb{R}^m$ and nonnegative
+weights (p. 5), and for $b = (e, 0)$ with $l \le m$ (p. 15). The source states conditions (17) as
+necessary and sufficient when the feasible set is bounded and has a nonempty relative interior;
+in the self-dual case $w_j = y_j$, the case stated here, their sufficiency without these
+assumptions is derived here. -/
 def weightedAnalyticCenter (A : Matrix (Fin m) (Fin n) ℝ) (_hA : A.rank = m) (l : ℕ)
     (_hl : 1 ≤ l) (hlm : l ≤ m) :
     {C : ((Fin m → ℝ) → (Fin n → ℝ≥0) → Set (Fin n → ℝ)) ×
