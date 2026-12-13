@@ -13,6 +13,5 @@ Whitney's conditions for complex analytic spaces, Teissier's polar multiplicitie
 - [Canonical filtration of a complex analytic space](canonical-whitney-filtration.md)
 - [The canonical filtration gives a Whitney stratification](canonical-filtration-gives-a-whitney-stratification.md)
 - [Every Whitney stratification refines the canonical one](whitney-stratifications-refine-the-canonical-one.md)
-- [The canonical filtration of a compact irreducible algebraic variety is algebraic](canonical-filtration-of-a-compact-irreducible-algebraic-variety-is-algebraic.md)
 - [Canonical Whitney stratification of a pole hypersurface](canonical-whitney-stratification-of-a-hypersurface.md)
 - [The canonical complex Whitney stratification is a real Whitney stratification](canonical-whitney-stratification-is-a-real-whitney-stratification.md)

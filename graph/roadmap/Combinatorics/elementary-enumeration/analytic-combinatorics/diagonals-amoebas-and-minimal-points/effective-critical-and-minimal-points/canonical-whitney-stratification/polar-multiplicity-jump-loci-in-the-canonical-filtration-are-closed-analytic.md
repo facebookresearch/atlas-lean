@@ -1,12 +1,6 @@
 # Polar-multiplicity jump loci in the canonical filtration are closed analytic
 
-Let $X$ be a reduced, locally equidimensional complex analytic space, and suppose closed analytic subsets $F_0,\ldots,F_{k-1}$ of its canonical filtration have been constructed. Let $C$ be an irreducible component of $F_{k-1}$, and let $D$ be $X$ or an irreducible component of some $F_i$, with $1\le i\le k-2$, that contains $C$. Then
-
-$$
-\{x\in C:M_{D,x}\text{ differs from its value at a general point of }C\}
-$$
-
-is a closed, nowhere dense analytic subset of $C$.
+Let $X$ be a reduced, locally equidimensional complex analytic space, and suppose closed analytic subsets $F_0,\ldots,F_{k-1}$ of its canonical filtration have been constructed. Let $C$ be an irreducible component of $F_{k-1}$. Then the set of points $x\in C$ at which one of the sequences $M_{X,x}$ and $M_{D,x}$, for $D$ an irreducible component of some $F_i$ with $1\le i\le k-2$ that contains $C$, differs from its value at a general point of $C$ is a closed, nowhere dense analytic subset of $C$.
 
 ## Depends on
 
@@ -17,6 +11,10 @@ is a closed, nowhere dense analytic subset of $C$.
 
 - [Upper semicontinuity of polar multiplicities](upper-semicontinuity-of-polar-multiplicities.md)
 - [Whitney conditions as constancy of polar multiplicities](whitney-conditions-and-polar-multiplicities.md)
+
+## Expansion
+
+- A page for Teissier's Proposition VI.2.1: for a closed analytic subset $Y$ of a reduced equidimensional complex analytic space $X$, the set of points of $Y$ at which $(X^\circ,Y)$ fails Whitney's conditions is a closed nowhere dense analytic subset of $Y$.
 
 ## Sources
 

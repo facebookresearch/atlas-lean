@@ -16,6 +16,10 @@ and every $F_k$ is a complex algebraic subset of $\mathbb C^n$. The connected co
 - [The canonical filtration gives a Whitney stratification](canonical-filtration-gives-a-whitney-stratification.md)
 - [Every Whitney stratification refines the canonical one](whitney-stratifications-refine-the-canonical-one.md)
 
+## Expansion
+
+- A settled proof that every set in the canonical filtration of an affine complex algebraic hypersurface is algebraic.
+
 ## Sources
 
 - Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition (Cambridge University Press, 2024), §8.2.1, (8.2) and its description of the canonical stratification of the pole hypersurface $V(P)$ by nested algebraic sets, printed pp. 242–243. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
