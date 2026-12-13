@@ -43,7 +43,7 @@ noncomputable def entrants {Q : Type*} [Fintype Q] (f : Q → Q) : Nat → Nat �
       minimalPeriod f (f^[t] x)≠p)).card
 
 /-- **Two-clock counts determine the joint tail and cycle inventory, and conversely.**
-The machines may have different state spaces. Start identities are forgotten, but
+The machines may have different finite state spaces. Start identities are forgotten, but
 both clocks refer to the same start. No claim is made that the transitions between
 named states or the branching pattern outside the cycles can be recovered.
 
