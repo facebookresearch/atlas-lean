@@ -63,6 +63,23 @@ Section 3.2); the extension is `MathlibExt.Probability.ItoIntegral`.
 open MeasureTheory Real
 open scoped NNReal ProbabilityTheory
 
+namespace MathlibExt.Probability.WienerIntegralGaussianWanted
+
+open ProbabilityTheory
+
+/-- A process `B` is **pre-Brownian on `[0, T]`** if `B 0 = 0` a.s. and every increment
+`B t - B s` with `s ≤ t ≤ T` is centered Gaussian with variance `t - s`: the finite-horizon
+analogue of `IsPreBrownianReal` (cf. `IsPreBrownianReal.hasLaw_sub`). -/
+def IsPreBrownianRealOn {Ω : Type*} [MeasurableSpace Ω] (B : ℝ≥0 → Ω → ℝ)
+    (P : Measure Ω) (T : ℝ≥0) : Prop :=
+  (∀ᵐ ω ∂P, B 0 ω = 0) ∧
+    ∀ s t : ℝ≥0, s ≤ t → t ≤ T →
+      HasLaw (fun ω ↦ B t ω - B s ω) (gaussianReal 0 (t - s)) P
+
+end MathlibExt.Probability.WienerIntegralGaussianWanted
+
+open MathlibExt.Probability.WienerIntegralGaussianWanted
+
 namespace ProbabilityTheory
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -117,17 +134,15 @@ private theorem indepFun_of_le {F : Filtration ℝ≥0 mΩ} {P : Measure Ω} {B 
 non-integrable `Z` both sides are Lean's junk value `0`, so this is a mean-zero statement only
 for integrable products; the proofs below apply it only to bounded factors times increments. -/
 private theorem integral_mul_sub_eq_zero {F : Filtration ℝ≥0 mΩ} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsPreBrownianReal B P) (hBF : Adapted F B)
+    (hBF : Adapted F B)
     (hInd : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
-      (F s) P) {r v : ℝ≥0} (hrv : r ≤ v) {Z : Ω → ℝ} (hZ : Measurable[F r] Z) :
+      (F s) P) {r v : ℝ≥0} (hrv : r ≤ v) {Z : Ω → ℝ} (hZ : Measurable[F r] Z)
+    (hmean : P[fun ω ↦ B v ω - B r ω] = 0) :
     P[fun ω ↦ Z ω * (B v ω - B r ω)] = 0 := by
   have hBm : ∀ u, Measurable (B u) := fun u ↦ (hBF u).mono (F.le u) le_rfl
   have hI := indepFun_of_le hInd hrv hZ (φ := fun x ↦ x) measurable_id
   have hmul := IndepFun.integral_mul_eq_mul_integral hI
     (hZ.mono (F.le _) le_rfl).aestronglyMeasurable ((hBm v).sub (hBm r)).aestronglyMeasurable
-  have hmean : P[fun ω ↦ B v ω - B r ω] = 0 := by
-    rw [integral_sub (hB.integrable_eval _) (hB.integrable_eval _), hB.integral_eval,
-      hB.integral_eval, sub_zero]
   exact hmul.trans (by rw [hmean, mul_zero])
 
 /-- A factor known at time `r` times a squared later Brownian increment:
@@ -135,16 +150,17 @@ private theorem integral_mul_sub_eq_zero {F : Filtration ℝ≥0 mΩ} {P : Measu
 increment is independent of `F r`. As above, this is a moment identity only for integrable `Z`;
 the proofs below apply it only to bounded `Z`. -/
 private theorem integral_mul_sub_sq {F : Filtration ℝ≥0 mΩ} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsPreBrownianReal B P) (hBF : Adapted F B)
+    (hBF : Adapted F B)
     (hInd : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
-      (F s) P) {r v : ℝ≥0} (hrv : r ≤ v) {Z : Ω → ℝ} (hZ : Measurable[F r] Z) :
+      (F s) P) {r v : ℝ≥0} (hrv : r ≤ v) {Z : Ω → ℝ} (hZ : Measurable[F r] Z)
+    (hsq : P[fun ω ↦ (B v ω - B r ω) ^ 2] = (v : ℝ) - r) :
     P[fun ω ↦ Z ω * (B v ω - B r ω) ^ 2] = P[Z] * ((v : ℝ) - r) := by
   have hBm : ∀ u, Measurable (B u) := fun u ↦ (hBF u).mono (F.le u) le_rfl
   have hI := indepFun_of_le hInd hrv hZ (φ := fun x ↦ x ^ 2) (measurable_id.pow_const 2)
   have hmul := IndepFun.integral_mul_eq_mul_integral hI
     (hZ.mono (F.le _) le_rfl).aestronglyMeasurable
     (((hBm v).sub (hBm r)).pow_const 2).aestronglyMeasurable
-  exact hmul.trans (by rw [hB.integral_sub_sq hrv])
+  exact hmul.trans (by rw [hsq])
 
 namespace ElementaryIntegrand
 
@@ -204,11 +220,9 @@ private def term (H : ElementaryIntegrand F) (B : ℝ≥0 → Ω → ℝ) (t : �
   H.coeff i ω * (B (min (H.time i.succ) t) ω - B (min (H.time i.castSucc) t) ω)
 
 private theorem integrable_bdd_mul_sub_mul_sub {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsPreBrownianReal B P) {Z : Ω → ℝ} (hZ : Measurable Z) {C : ℝ}
+    (hL : ∀ u w, MemLp (fun ω ↦ B u ω - B w ω) 2 P) {Z : Ω → ℝ} (hZ : Measurable Z) {C : ℝ}
     (hZC : ∀ ω, |Z ω| ≤ C) (u v u' v' : ℝ≥0) :
     Integrable (fun ω ↦ Z ω * (B u ω - B v ω) * (B u' ω - B v' ω)) P := by
-  have hL : ∀ u w, MemLp (fun ω ↦ B u ω - B w ω) 2 P := fun u w ↦
-    hB.isGaussianProcess.hasGaussianLaw_fun_sub.memLp_two
   have hprod := (hL u v).integrable_mul (hL u' v')
   refine (hprod.bdd_mul (c := C) hZ.aestronglyMeasurable
     (Filter.Eventually.of_forall fun ω ↦ by rw [Real.norm_eq_abs]; exact hZC ω)).congr
@@ -220,7 +234,9 @@ private theorem integrable_term_mul_term (H : ElementaryIntegrand F) {P : Measur
     {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) (t : ℝ≥0)
     (i j : Fin H.n) : Integrable (fun ω ↦ H.term B t i ω * H.term B t j ω) P := by
   have hm : ∀ k, Measurable (H.coeff k) := fun k ↦ (H.measurable_coeff k).mono (F.le _) le_rfl
-  refine (integrable_bdd_mul_sub_mul_sub hB ((hm i).mul (hm j)) (C := H.bound * H.bound)
+  refine (integrable_bdd_mul_sub_mul_sub (B := B)
+    (fun _ _ ↦ hB.isGaussianProcess.hasGaussianLaw_fun_sub.memLp_two) ((hm i).mul (hm j))
+    (C := H.bound * H.bound)
     (fun ω ↦ norm_mul_le_of_le (a₁ := H.coeff i ω) (a₂ := H.coeff j ω) (H.abs_coeff_le i ω)
       (H.abs_coeff_le j ω))
     (min (H.time i.succ) t) (min (H.time i.castSucc) t) (min (H.time j.succ) t)
@@ -252,7 +268,9 @@ private theorem integral_term_mul_term_of_lt (H : ElementaryIntegrand F) {P : Me
           funext ω
           simp only [Y, term, min_eq_left h]
           ring
-      _ = 0 := integral_mul_sub_eq_zero hB hBF hInd hrv hY
+      _ = 0 := integral_mul_sub_eq_zero hBF hInd hrv hY (by
+        rw [integral_sub (hB.integrable_eval _) (hB.integrable_eval _), hB.integral_eval,
+          hB.integral_eval, sub_zero])
   · have h1 : min (H.time j.castSucc) t = t := min_eq_right h.le
     have h2 : min (H.time j.succ) t = t := min_eq_right (h.le.trans hj)
     simp [term, h1, h2]
@@ -276,7 +294,7 @@ private theorem integral_term_mul_self (H : ElementaryIntegrand F) {P : Measure 
           simp only [term, min_eq_left h]
           ring
       _ = _ := by
-          rw [integral_mul_sub_sq hB hBF hInd hrv hY, NNReal.coe_min,
+          rw [integral_mul_sub_sq hBF hInd hrv hY (hB.integral_sub_sq hrv), NNReal.coe_min,
             min_eq_left (show (H.time i.castSucc : ℝ) ≤ t by exact_mod_cast h)]
   · have h1 : min (H.time i.castSucc) t = t := min_eq_right h.le
     have h2 : min (H.time i.succ) t = t := min_eq_right (h.le.trans hi)
@@ -530,11 +548,14 @@ theorem martingale_itoIntegral (H : ElementaryIntegrand F) {P : Measure Ω}
 /-! ### Polarized isometry -/
 
 private theorem integral_pair_of_le {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsPreBrownianReal B P) (hBF : Adapted F B)
+    (t : ℝ≥0) (hL : ∀ u w, MemLp (fun ω ↦ B u ω - B w ω) 2 P)
+    (hm : ∀ r v, r ≤ v → P[fun ω ↦ B v ω - B r ω] = 0)
+    (hv : ∀ r v, r ≤ v → v ≤ t → P[fun ω ↦ (B v ω - B r ω) ^ 2] = (v : ℝ) - r)
+    (hBF : Adapted F B)
     (hInd : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
       (F s) P) {a b a' b' : ℝ≥0} (hab' : a' ≤ b') (haa : a ≤ a')
     {ξ η : Ω → ℝ} (hξ : Measurable[F a] ξ) (hη : Measurable[F a'] η) {C C' : ℝ}
-    (hξC : ∀ ω, |ξ ω| ≤ C) (hηC : ∀ ω, |η ω| ≤ C') (t : ℝ≥0) :
+    (hξC : ∀ ω, |ξ ω| ≤ C) (hηC : ∀ ω, |η ω| ≤ C') :
     P[fun ω ↦ ξ ω * (B (min b t) ω - B (min a t) ω) * (η ω * (B (min b' t) ω - B (min a' t) ω))]
       = P[fun ω ↦ ξ ω * η ω] *
         max (((min (min b b') t : ℝ≥0) : ℝ) - ((max a a' : ℝ≥0) : ℝ)) 0 := by
@@ -563,7 +584,7 @@ private theorem integral_pair_of_le {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ
   rcases le_or_gt (min b t) a' with hb | hb
   · have hZ : Measurable[F a'] (fun ω ↦ ξ ω * η ω * (B (min b t) ω - B a ω)) :=
       ((hξ' haa).mul hη).mul ((hBF' hb).sub (hBF' haa))
-    have h0 := integral_mul_sub_eq_zero hB hBF hInd hbt' hZ
+    have h0 := integral_mul_sub_eq_zero hBF hInd hbt' hZ (hm _ _ hbt')
     have hle : ((min (min b t) (min b' t) : ℝ≥0) : ℝ) - (a' : ℝ) ≤ 0 := by
       rw [sub_nonpos]; exact_mod_cast (min_le_left _ _).trans hb
     rw [max_eq_right hle, mul_zero, ← h0]
@@ -586,11 +607,11 @@ private theorem integral_pair_of_le {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ
       (hξ.mono (F.le a) le_rfl).mul (hη.mono (F.le a') le_rfl)
     have hξηC : ∀ ω, |ξ ω * η ω| ≤ C * C' := fun ω ↦
       norm_mul_le_of_le (a₁ := ξ ω) (a₂ := η ω) (hξC ω) (hηC ω)
-    have hi1 := integrable_bdd_mul_sub_mul_sub hB hξη hξηC a' a (min b' t) a'
+    have hi1 := integrable_bdd_mul_sub_mul_sub hL hξη hξηC a' a (min b' t) a'
     have hi2 : Integrable (fun ω ↦ ξ ω * η ω * (B c ω - B a' ω) ^ 2) P :=
-      (integrable_bdd_mul_sub_mul_sub hB hξη hξηC c a' c a').congr
+      (integrable_bdd_mul_sub_mul_sub hL hξη hξηC c a' c a').congr
         (Filter.Eventually.of_forall fun ω ↦ by simp only; ring)
-    have hi3 := integrable_bdd_mul_sub_mul_sub hB hξη hξηC c a' d c
+    have hi3 := integrable_bdd_mul_sub_mul_sub hL hξη hξηC c a' d c
     beta_reduce at hi1 hi3
     simp_rw [hpt]
     have hadd := integral_add hi1 (hi2.add hi3)
@@ -601,24 +622,28 @@ private theorem integral_pair_of_le {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ
     have hZ3 : Measurable[F c] (fun ω ↦ ξ ω * η ω * (B c ω - B a' ω)) :=
       ((hξ' (haa.trans hac)).mul (hη' hac)).mul ((hBF' le_rfl).sub (hBF' hac))
     have hZ2 : Measurable[F a'] (fun ω ↦ ξ ω * η ω) := (hξ' haa).mul hη
-    rw [integral_mul_sub_eq_zero hB hBF hInd hbt' hZ1,
-      integral_mul_sub_eq_zero hB hBF hInd hcd hZ3,
-      integral_mul_sub_sq hB hBF hInd hac hZ2,
+    rw [integral_mul_sub_eq_zero hBF hInd hbt' hZ1 (hm _ _ hbt'),
+      integral_mul_sub_eq_zero hBF hInd hcd hZ3 (hm _ _ hcd),
+      integral_mul_sub_sq hBF hInd hac hZ2
+        (hv _ _ hac ((min_le_left _ _).trans (min_le_right _ _))),
       max_eq_left (sub_nonneg.mpr (by exact_mod_cast hac))]
     ring
 
 private theorem integral_pair {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsPreBrownianReal B P) (hBF : Adapted F B)
+    (t : ℝ≥0) (hL : ∀ u w, MemLp (fun ω ↦ B u ω - B w ω) 2 P)
+    (hm : ∀ r v, r ≤ v → P[fun ω ↦ B v ω - B r ω] = 0)
+    (hv : ∀ r v, r ≤ v → v ≤ t → P[fun ω ↦ (B v ω - B r ω) ^ 2] = (v : ℝ) - r)
+    (hBF : Adapted F B)
     (hInd : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
       (F s) P) {a b a' b' : ℝ≥0} (hab : a ≤ b) (hab' : a' ≤ b')
     {ξ η : Ω → ℝ} (hξ : Measurable[F a] ξ) (hη : Measurable[F a'] η) {C C' : ℝ}
-    (hξC : ∀ ω, |ξ ω| ≤ C) (hηC : ∀ ω, |η ω| ≤ C') (t : ℝ≥0) :
+    (hξC : ∀ ω, |ξ ω| ≤ C) (hηC : ∀ ω, |η ω| ≤ C') :
     P[fun ω ↦ ξ ω * (B (min b t) ω - B (min a t) ω) * (η ω * (B (min b' t) ω - B (min a' t) ω))]
       = P[fun ω ↦ ξ ω * η ω] *
         max (((min (min b b') t : ℝ≥0) : ℝ) - ((max a a' : ℝ≥0) : ℝ)) 0 := by
   rcases le_total a a' with h | h
-  · exact integral_pair_of_le hB hBF hInd hab' h hξ hη hξC hηC t
-  · have := integral_pair_of_le (b := b') hB hBF hInd hab h hη hξ hηC hξC t
+  · exact integral_pair_of_le t hL hm hv hBF hInd hab' h hξ hη hξC hηC
+  · have := integral_pair_of_le (b := b') t hL hm hv hBF hInd hab h hη hξ hηC hξC
     rw [min_comm b' b, max_comm a' a] at this
     have h1 : (fun ω ↦ ξ ω * (B (min b t) ω - B (min a t) ω) *
         (η ω * (B (min b' t) ω - B (min a' t) ω))) = fun ω ↦
@@ -665,23 +690,22 @@ private theorem integral_toProcess_mul (H K : ElementaryIntegrand F) (t : ℝ≥
   rw [integral_indicator_Ioc' (NNReal.coe_nonneg _) (NNReal.coe_nonneg t),
     NNReal.coe_min (min _ _) t]
 
-/-- **Polarized Itô isometry** for elementary integrands: for a pre-Brownian motion `B` adapted
-to `F` whose increments `B t - B s` are independent of `F s`, and two elementary integrands
-`H`, `K` (with possibly different partitions),
-`E[(∫_0^t H dB) (∫_0^t K dB)] = E ∫_0^t H_u K_u du`. -/
-theorem integral_itoIntegral_mul (H K : ElementaryIntegrand F) {P : Measure Ω}
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) (hBF : Adapted F B)
+private theorem integral_product (H K : ElementaryIntegrand F) {P : Measure Ω}
+    {B : ℝ≥0 → Ω → ℝ} [IsProbabilityMeasure P] (t : ℝ≥0)
+    (hL : ∀ u w, MemLp (fun ω ↦ B u ω - B w ω) 2 P)
+    (hm : ∀ r v, r ≤ v → P[fun ω ↦ B v ω - B r ω] = 0)
+    (hv : ∀ r v, r ≤ v → v ≤ t → P[fun ω ↦ (B v ω - B r ω) ^ 2] = (v : ℝ) - r)
+    (hBF : Adapted F B)
     (hInd : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
-      (F s) P) (t : ℝ≥0) :
+      (F s) P) :
     P[fun ω ↦ H.itoIntegral B t ω * K.itoIntegral B t ω] =
       P[fun ω ↦ ∫ u in (0 : ℝ)..t, H.toProcess (Real.toNNReal u) ω *
         K.toProcess (Real.toNNReal u) ω] := by
-  have := hB.isGaussianProcess.isProbabilityMeasure
-  have hm : ∀ (L : ElementaryIntegrand F) k, Measurable (L.coeff k) := fun L k ↦
+  have hMeas : ∀ (L : ElementaryIntegrand F) k, Measurable (L.coeff k) := fun L k ↦
     (L.measurable_coeff k).mono (F.le _) le_rfl
   have hprod : ∀ i j, Integrable (fun ω ↦ H.term B t i ω * K.term B t j ω) P := by
     intro i j
-    refine (integrable_bdd_mul_sub_mul_sub hB ((hm H i).mul (hm K j)) (C := H.bound * K.bound)
+    refine (integrable_bdd_mul_sub_mul_sub hL ((hMeas H i).mul (hMeas K j)) (C := H.bound * K.bound)
       (fun ω ↦ norm_mul_le_of_le (a₁ := H.coeff i ω) (a₂ := K.coeff j ω) (H.abs_coeff_le i ω)
         (K.abs_coeff_le j ω))
       (min (H.time i.succ) t) (min (H.time i.castSucc) t) (min (K.time j.succ) t)
@@ -689,7 +713,7 @@ theorem integral_itoIntegral_mul (H K : ElementaryIntegrand F) {P : Measure Ω}
     simp only [term, Pi.mul_apply]
     ring
   have hcoeff : ∀ i j, Integrable (fun ω ↦ H.coeff i ω * K.coeff j ω) P := fun i j ↦
-    Integrable.of_bound (C := H.bound * K.bound) ((hm H i).mul (hm K j)).aestronglyMeasurable
+    Integrable.of_bound (C := H.bound * K.bound) ((hMeas H i).mul (hMeas K j)).aestronglyMeasurable
       (Filter.Eventually.of_forall fun ω ↦ norm_mul_le_of_le (a₁ := H.coeff i ω)
         (a₂ := K.coeff j ω) (H.abs_coeff_le i ω) (K.abs_coeff_le j ω))
   have hlhs : (fun ω ↦ H.itoIntegral B t ω * K.itoIntegral B t ω) =
@@ -704,11 +728,68 @@ theorem integral_itoIntegral_mul (H K : ElementaryIntegrand F) {P : Measure Ω}
     rw [integral_finsetSum _ fun j _ ↦ hprod i j, integral_finsetSum _ fun j _ ↦ ?_]
     · refine Finset.sum_congr rfl fun j _ ↦ ?_
       rw [integral_mul_const]
-      exact integral_pair hB hBF hInd (H.monotone_time (Fin.castSucc_le_succ i))
+      exact integral_pair t hL hm hv hBF hInd (H.monotone_time (Fin.castSucc_le_succ i))
         (K.monotone_time (Fin.castSucc_le_succ j)) (H.measurable_coeff i)
-        (K.measurable_coeff j) (H.abs_coeff_le i) (K.abs_coeff_le j) t
+        (K.measurable_coeff j) (H.abs_coeff_le i) (K.abs_coeff_le j)
     · exact (hcoeff i j).mul_const _
   · exact (hcoeff i j).mul_const _
+
+/-- **Polarized Itô isometry** for elementary integrands: for a pre-Brownian motion `B` adapted
+to `F` whose increments `B t - B s` are independent of `F s`, and two elementary integrands
+`H`, `K` (with possibly different partitions),
+`E[(∫_0^t H dB) (∫_0^t K dB)] = E ∫_0^t H_u K_u du`. -/
+theorem integral_itoIntegral_mul (H K : ElementaryIntegrand F) {P : Measure Ω}
+    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) (hBF : Adapted F B)
+    (hInd : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
+      (F s) P) (t : ℝ≥0) :
+    P[fun ω ↦ H.itoIntegral B t ω * K.itoIntegral B t ω] =
+      P[fun ω ↦ ∫ u in (0 : ℝ)..t, H.toProcess (Real.toNNReal u) ω *
+        K.toProcess (Real.toNNReal u) ω] := by
+  have := hB.isGaussianProcess.isProbabilityMeasure
+  exact integral_product H K t (fun _ _ ↦ hB.isGaussianProcess.hasGaussianLaw_fun_sub.memLp_two)
+    (fun _ _ _ ↦ by rw [integral_sub (hB.integrable_eval _) (hB.integrable_eval _),
+      hB.integral_eval, hB.integral_eval, sub_zero]) (fun _ _ h _ ↦ hB.integral_sub_sq h) hBF hInd
+
+
+/-- **Polarized elementary Itô isometry on a finite horizon.** Only the increment laws,
+adaptedness and independence through the time of observation are needed. In particular the
+driver need not even be measurable after `T`.
+
+Source: finite-horizon form of the elementary product isometry `integral_itoIntegral_mul`.
+For the deterministic step-function case see J. van Neerven, *Stochastic Evolution Equations*,
+[Lecture 6](https://ocw.tudelft.nl/wp-content/uploads/Lecture06.pdf), Theorem 6.14, pp. 78–79.
+The present statement also allows bounded random coefficients measurable at the left endpoints. -/
+theorem integral_itoIntegral_mul_on (A C : ElementaryIntegrand F) {P : Measure Ω}
+    {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} (hB : IsPreBrownianRealOn B P T)
+    (hF : ∀ t ≤ T, Measurable[F t] (B t))
+    (hi : ∀ s t, s ≤ t → t ≤ T → Indep
+      (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance) (F s) P) :
+    P[fun ω ↦ A.itoIntegral B T ω * C.itoIntegral B T ω] =
+      P[fun ω ↦ ∫ u in (0 : ℝ)..T, A.toProcess (Real.toNNReal u) ω *
+        C.toProcess (Real.toNNReal u) ω] := by
+  have := (hB.2 0 T zero_le le_rfl).isProbabilityMeasure
+  let X u := B (min u T)
+  have had : Adapted F X := fun u ↦ (hF _ (min_le_right ..)).mono (F.mono (min_le_left ..)) le_rfl
+  have hind s t (hst : s ≤ t) : Indep
+      (MeasurableSpace.comap (fun ω ↦ X t ω - X s ω) inferInstance) (F s) P := by
+    rcases le_or_gt s T with hs | hs
+    · simpa only [X, min_eq_left hs] using hi s (min t T) (le_min hst hs) (min_le_right ..)
+    · simp only [X, min_eq_right hs.le, min_eq_right (hs.le.trans hst), sub_self,
+        MeasurableSpace.comap_const, indep_bot_left]
+  have law (s t : ℝ≥0) (h : s ≤ t) :=
+    hB.2 (min s T) (min t T) (min_le_min_right _ h) (min_le_right ..)
+  have hL u : MemLp (fun ω ↦ X u ω - B 0 ω) 2 P := by
+    simpa only [X, zero_min] using (law 0 u zero_le).hasGaussianLaw.memLp_two
+  have l u v : MemLp (fun ω ↦ X u ω - X v ω) 2 P := by
+    simpa only [Pi.sub_def, sub_sub_sub_cancel_right] using (hL u).sub (hL v)
+  have m s t (h : s ≤ t) : P[fun ω ↦ X t ω - X s ω] = 0 :=
+    (law s t h).integral_eq.trans integral_id_gaussianReal
+  have v s t (h : s ≤ t) (ht : t ≤ T) : P[fun ω ↦ (X t ω - X s ω) ^ 2] = (t : ℝ) - s := by
+    have H := law s t h
+    have V := H.variance_eq
+    rw [variance_id_gaussianReal, variance_of_integral_eq_zero H.aemeasurable (m s t h)] at V
+    simpa only [X, min_eq_left ht, min_eq_left (h.trans ht), NNReal.coe_sub h] using V
+  simpa only [itoIntegral, X, min_assoc, min_self] using integral_product A C T l m v had hind
 
 end ElementaryIntegrand
 
