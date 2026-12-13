@@ -66,12 +66,10 @@ class NavigationTests(unittest.TestCase):
             "---\narticle_id: af_000000000000000000000001\n---\n\n"
             "# The Graph of all Maths\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
             "## Algebra & Number Theory\n\n- [Algebra](Algebra/README.md)\n\n"
-            "## Domains\n\nApplication-specific models and their roadmaps.\n\n"
-            "- [Browse Domains](../coverage/README.md#domains)\n\n"
-            "## CSLibExt\n\nComputer-science developments and their roadmaps.\n\n"
-            "- [Browse CSLibExt](../coverage/README.md#cslibext)\n\n"
-            "## PhyslibExt\n\nPhysics developments and their roadmaps.\n\n"
-            "- [Browse PhyslibExt](../coverage/README.md#physlibext)\n",
+            "## Lean libraries\n\nThe same pages, by the Lean library that holds their declarations.\n\n"
+            "- [Domains](../coverage/README.md#domains): application-specific models.\n"
+            "- [CSLibExt](../coverage/README.md#cslibext): computer-science developments.\n"
+            "- [PhyslibExt](../coverage/README.md#physlibext): physics developments.\n",
         )
 
     def test_a_subject_without_a_region_still_appears(self):
@@ -550,9 +548,10 @@ These are entry points, not separate graph regions.
 class LibraryNavigationTests(unittest.TestCase):
     def test_root_keeps_mathematical_regions_and_adds_library_entry_points(self):
         rendered = wiki.render_roadmap_root(TAXONOMY, ["Geometry", "Algebra"], None)
+        self.assertEqual(rendered.count("## Lean libraries\n"), 1)
         for library in ("Domains", "CSLibExt", "PhyslibExt"):
-            self.assertEqual(rendered.count(f"## {library}\n"), 1)
-            self.assertIn(f"(../coverage/README.md#{library.lower()})", rendered)
+            self.assertEqual(rendered.count(f"## {library}\n"), 0)
+            self.assertEqual(rendered.count(f"- [{library}](../coverage/README.md#{library.lower()}): "), 1)
         self.assertIn("[Geometry](Geometry/README.md)", rendered)
         self.assertIn("[Algebra](Algebra/README.md)", rendered)
         self.assertEqual(wiki.regions(TAXONOMY, ["Geometry", "Algebra"]), {

@@ -1887,13 +1887,14 @@ def render_roadmap_root(taxonomy: dict, subjects: list[str], previous: str | Non
     for region, members in regions(taxonomy, subjects).items():
         lines += ["", f"## {region}", ""]
         lines += [f"- [{taxonomy['subjects'][subject]['title']}]({subject}/README.md)" for subject in members]
+    # The same pages again, by the Lean library holding their declarations: code-library navigation, not an area.
+    lines += ["", "## Lean libraries", "", "The same pages, by the Lean library that holds their declarations.", ""]
     for library, description in (
-        ("Domains", "Application-specific models and their roadmaps."),
-        ("CSLibExt", "Computer-science developments and their roadmaps."),
-        ("PhyslibExt", "Physics developments and their roadmaps."),
+        ("Domains", "application-specific models."),
+        ("CSLibExt", "computer-science developments."),
+        ("PhyslibExt", "physics developments."),
     ):
-        lines += ["", f"## {library}", "", description, "",
-                  f"- [Browse {library}](../coverage/README.md#{library.lower()})"]
+        lines.append(f"- [{library}](../coverage/README.md#{library.lower()}): {description}")
     return frontmatter([], previous) + "\n".join(lines) + "\n"
 
 
