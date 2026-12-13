@@ -3586,6 +3586,7 @@
 "BooleanCube.generalizedInfluence_singleton_half": "efcfa5bde3d1c4aa",
 "BooleanCube.hammingWeight": "aeb41586998433be",
 "BooleanCube.hypercontractivity_theorem": "7d917e3e3c3d1c79",
+"BooleanCube.independent_union_shock_rates": "fe00df08d1cb52f3",
 "BooleanCube.isRestrictionNormGlobal_indicator_iff": "1612283eebd1a0da",
 "BooleanCube.le_totalDegree_of_approx_parityFunction": "6c13b44ec3a91302",
 "BooleanCube.learnBySplitting": "1e0868560acedc56",
