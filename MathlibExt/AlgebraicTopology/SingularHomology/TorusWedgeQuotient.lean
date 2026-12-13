@@ -13,6 +13,7 @@ import MathlibExt.Topology.Homotopy.SphereSimplyConnected
 import Mathlib.Geometry.Manifold.Instances.Sphere
 import Mathlib.Topology.Covering.AddCircle
 import Mathlib.Topology.Homotopy.Lifting
+import Mathlib.Topology.Homeomorph.Quotient
 import Mathlib.Tactic
 
 /-! # Collapsing the coordinate wedge of the two-torus -/
@@ -93,22 +94,15 @@ public theorem identification (q r : C(T, S)) (hq : IsQuotientMap q) (hr : IsQuo
     (eq : ∀ x y, q x = q y ↔ x = y ∨ x ∈ W ∧ y ∈ W)
     (er : ∀ x y, r x = r y ↔ x = y ∨ x ∈ W ∧ y ∈ W) :
     ∃! e : S ≃ₜ S, ∀ x, e (q x) = r x := by
-  have f : FactorsThrough r q := fun a b h ↦ (er a b).mpr ((eq a b).mp h)
-  have g : FactorsThrough q r := fun a b h ↦ (eq a b).mpr ((er a b).mp h)
-  have l (x) := DFunLike.congr_fun (hq.lift_comp r f) x
-  have t (x) := DFunLike.congr_fun (hr.lift_comp q g) x
-  let e : S ≃ₜ S :=
-    { toFun := hq.lift r f
-      invFun := hr.lift q g
-      left_inv := fun y ↦ by obtain ⟨x, rfl⟩ := hq.surjective y
-                             exact (congrArg (hr.lift q g) (l x)).trans (t x)
-      right_inv := fun y ↦ by obtain ⟨x, rfl⟩ := hr.surjective y
-                              exact (congrArg (hq.lift r f) (t x)).trans (l x)
-      continuous_toFun := (hq.lift r f).continuous
-      continuous_invFun := (hr.lift q g).continuous }
-  refine ⟨e, l, fun e' he ↦ ?_⟩
+  let e := hq.homeomorph.symm.trans ((Homeomorph.Quotient.congrRight
+    (r := Setoid.ker q) (r' := Setoid.ker r) (fun x y ↦ (eq x y).trans (er x y).symm)).trans
+    hr.homeomorph)
+  have read (x : T) : e (q x) = r x := by
+    change e (hq.homeomorph (Quotient.mk _ x)) = _
+    simp only [e, Homeomorph.trans_apply, Homeomorph.symm_apply_apply]; rfl
+  refine ⟨e, read, fun e' he ↦ ?_⟩
   apply Homeomorph.ext; intro y; obtain ⟨x, rfl⟩ := hq.surjective y
-  exact (he x).trans (l x).symm
+  exact (he x).trans (read x).symm
 
 /-- **Every continuous map from the two-sphere to the two-torus contracts at a chosen mark.**
 Given a marked point on the sphere, the map is homotopic to the constant at its value

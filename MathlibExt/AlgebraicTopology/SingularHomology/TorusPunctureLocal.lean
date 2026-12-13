@@ -90,15 +90,9 @@ private lemma mv (c : 𝕋) (j : ℤ) (hj : j ≠ 0) : IsIso (biprod.desc
   exact ex.isIso_map' 0 (by decide) zero ((ex.exact 2).mono_g_iff.mp inferInstance)
 private def projectionEquiv (a : C₁) : (C₁ × arc a) ≃ₕ C₁ := by
   have := arcContract a
-  let z := (id_nullhomotopic (arc a)).choose
-  let F := (id_nullhomotopic (arc a)).choose_spec.some
-  refine {toFun := ContinuousMap.fst, invFun := (ContinuousMap.id _).prodMk (.const _ z),
-          right_inv := ⟨ContinuousMap.Homotopy.refl _⟩, left_inv := ⟨?_⟩}
-  refine {toFun := fun p ↦ (p.2.1, F.symm (p.1, p.2.2)), continuous_toFun := ?_,
-          map_zero_left := fun p ↦ Prod.ext rfl (F.symm.apply_zero _),
-          map_one_left := fun p ↦ Prod.ext rfl (F.symm.apply_one _)}
-  exact (continuous_fst.comp continuous_snd).prodMk (F.symm.continuous.comp
-    (continuous_fst.prodMk (continuous_snd.comp continuous_snd)))
+  exact ((ContinuousMap.HomotopyEquiv.refl C₁).prodCongr
+    (ContractibleSpace.hequiv_unit (arc a)).some).trans
+      (Homeomorph.prodUnique C₁ Unit).toHomotopyEquiv
 private lemma projectionEquiv_apply (a : C₁) (p : C₁ × arc a) : projectionEquiv a p = p.1 := by
   unfold projectionEquiv; rfl
 private def full (c : 𝕋) := TopCat.subspaceIncl (X := TopCat.of 𝕋) (minus c)
