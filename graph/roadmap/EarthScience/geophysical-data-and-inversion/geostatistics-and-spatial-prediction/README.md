@@ -14,7 +14,6 @@ A coordinate tells you where a sample was taken. It does not tell you how much g
 - [Spatial support of an observation](observation-support.md)
 - [Is Observation Support](is-observation-support.md)
 - [Supported Value](supported-value.md)
-- [Spatial Support](spatial-support.md)
 - [Spatial covariance and admissible semivariograms](spatial-covariance-and-semivariograms.md)
 
 ## Deriving ordinary kriging
