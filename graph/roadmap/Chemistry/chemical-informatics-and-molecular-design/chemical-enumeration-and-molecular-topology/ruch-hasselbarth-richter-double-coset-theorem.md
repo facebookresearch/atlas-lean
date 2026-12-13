@@ -2,7 +2,7 @@
 
 Isomers obtained by placing ligands on the sites of a molecular skeleton correspond bijectively to double cosets $G\backslash S_n/S_\lambda$ of the skeleton's symmetry group and the Young subgroup of the ligand multiplicities; their number is a cycle-index coefficient.
 
-A *skeleton* with $n\ge1$ sites is the set $X=\{1,\dots,n\}$ together with a subgroup $G\le S_n$, the permutations of sites induced by the symmetry operations allowed to identify molecules (the proper rotations, or all point-group operations when mirror images are identified). Let $\lambda=(\lambda_1,\dots,\lambda_m)$ be a composition of $n$ into positive parts, $L=\{\ell_1,\dots,\ell_m\}$ a set of ligand types, and $\Omega_\lambda$ the set of maps $f:X\to L$ with $\lvert f^{-1}(\ell_j)\rvert=\lambda_j$. Two maps give the same *isomer* if they differ by an element of $G$, that is $f'=f\circ g^{-1}$ for some $g\in G$. Fix $f_0\in\Omega_\lambda$ and let $S_\lambda=\{\sigma\in S_n:f_0\circ\sigma=f_0\}\cong S_{\lambda_1}\times\dots\times S_{\lambda_m}$ be the Young subgroup.
+Use a skeleton $(X,G)$ with $n$ sites, a composition $\lambda=(\lambda_1,\dots,\lambda_m)$ of $n$, ligand types $\ell_1,\dots,\ell_m$, the ligand assignments $\Omega_\lambda$, isomers and the Young subgroup $S_\lambda$ of a fixed $f_0\in\Omega_\lambda$ as in [Ligand assignments for a molecular skeleton](ligand-assignments-for-molecular-skeleton.md).
 
 **Theorem.**
 
@@ -22,15 +22,15 @@ Graduate mathematical chemistry. Ruch, Hässelbarth and Richter proposed double 
 
 ## Depends on
 
-None.
+- [Ligand assignments for a molecular skeleton](ligand-assignments-for-molecular-skeleton.md)
 
 ## Proof depends on
 
-None.
+- [Burnside's lemma: counting orbits by fixed points](../../../GroupTheory/permutation-groups/group-actions/burnside-lemma.md)
 
-## Expansion
+## Proof sketch
 
-$S_n$ acts transitively on $\Omega_\lambda$ by $\pi\cdot f=f\circ\pi^{-1}$ with stabilizer $S_\lambda$ at $f_0$, giving the equivariant bijection; restricting the left action to $G$, orbits on $S_n/S_\lambda$ are double cosets. The stabilizer of $\pi S_\lambda$ in $G$ is $G\cap\pi S_\lambda\pi^{-1}$, and the double coset $G\pi S_\lambda$ is the union of the $G$-orbit of $\pi S_\lambda$, of size $[G:G\cap\pi S_\lambda\pi^{-1}]$, each coset having $\lvert S_\lambda\rvert$ elements. Burnside's lemma gives the average number of fixed points, and a map is fixed by $g$ iff it is constant on the cycles of $g$, whose generating function by content is $\prod_k(x_1^k+\dots+x_m^k)^{c_k(g)}$. Missing prerequisites on the graph: group actions on cosets and double cosets, Young subgroups, Burnside's lemma, and the cycle index of a permutation group.
+$S_n$ acts transitively on $\Omega_\lambda$ by $\pi\cdot f=f\circ\pi^{-1}$ with stabilizer $S_\lambda$ at $f_0$, giving the equivariant bijection; restricting the left action to $G$, orbits on $S_n/S_\lambda$ are double cosets. The stabilizer of $\pi S_\lambda$ in $G$ is $G\cap\pi S_\lambda\pi^{-1}$, and the double coset $G\pi S_\lambda$ is the union of the $G$-orbit of $\pi S_\lambda$, of size $[G:G\cap\pi S_\lambda\pi^{-1}]$, each coset having $\lvert S_\lambda\rvert$ elements. Burnside's lemma gives the average number of fixed points, and a map is fixed by $g$ iff it is constant on the cycles of $g$, whose generating function by content is $\prod_k(x_1^k+\dots+x_m^k)^{c_k(g)}$.
 
 ## Sources
 

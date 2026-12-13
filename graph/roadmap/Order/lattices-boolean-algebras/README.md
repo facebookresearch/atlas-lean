@@ -4,6 +4,7 @@ Lattices and Boolean algebras, their representation theorems, and Boolean functi
 
 - [Lattice valuations and the Jaccard distance](lattice-valuations-and-the-jaccard-distance/README.md)
 - [Stone representation theorem](stone-representation-theorem.md)
+- [Finite distributive lattices and median graphs](finite-distributive-lattices-and-median-graphs/README.md)
 - [Boolean algebra](boolean-algebra.md)
 - [Complete lattice](complete-lattice.md)
 - [Rasiowa–Sikorski lemma](rasiowa-sikorski-lemma.md)

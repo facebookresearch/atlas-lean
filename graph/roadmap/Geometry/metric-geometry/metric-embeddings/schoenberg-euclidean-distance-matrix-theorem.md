@@ -1,4 +1,4 @@
-# Schoenberg's Euclidean distance matrix theorem for molecular distance geometry
+# Schoenberg's Euclidean distance matrix theorem
 
 A symmetric matrix of squared interatomic distances with zero diagonal comes from points in Euclidean space exactly when its doubly centered Gram matrix is positive semidefinite, and the smallest possible dimension is that matrix's rank.
 
@@ -19,7 +19,7 @@ For example, an embeddable molecule of $n$ atoms in $3$-space corresponds exactl
 
 ## Context
 
-Graduate linear algebra and geometry; the basis of classical multidimensional scaling and of distance-geometry methods that compute molecular conformations from NMR-derived distance bounds. Schoenberg proved the criterion in answer to Fréchet's question on metric spaces embeddable in Hilbert space; the Cayley–Menger determinants give an equivalent criterion through simplex volumes.
+Graduate linear algebra and metric geometry: the criterion for realizing prescribed squared distances among finitely many points in a Euclidean space, and the basis of classical multidimensional scaling and of the distance-geometry methods of chemistry that compute molecular conformations from NMR-derived distance bounds. Schoenberg proved the criterion in answer to Fréchet's question on metric spaces embeddable in Hilbert space; the Cayley–Menger determinants give an equivalent criterion through simplex volumes.
 
 ## Depends on
 
@@ -29,9 +29,9 @@ None.
 
 None.
 
-## Expansion
+## Proof sketch
 
-If $d_{ij}=\lVert x_i-x_j\rVert^2$, translate so that $\sum_ix_i=0$ and expand $d_{ij}=\lVert x_i\rVert^2+\lVert x_j\rVert^2-2\langle x_i,x_j\rangle$; the terms depending on one index are killed by double centering, so $G_{ij}=\langle x_i,x_j\rangle$, a Gram matrix, positive semidefinite of rank equal to the dimension of the span of the points. Conversely if $G=YY^{\mathsf T}$, then $G\mathbf 1=0$ gives $\sum_iy_i=0$, and $\lVert y_i-y_j\rVert^2=G_{ii}+G_{jj}-2G_{ij}=d_{ij}$ because $d_{ii}=d_{jj}=0$ and $D$ is recovered from $G$ by $d_{ij}=G_{ii}+G_{jj}-2G_{ij}$. Two centered configurations with the same Gram matrix differ by an orthogonal map. (4) follows since $u^{\mathsf T}Gu=-\frac12u^{\mathsf T}Du$ for $u\perp\mathbf 1$ and $G$ vanishes on $\mathbf 1$. Missing prerequisites on the graph: Gram matrices and their factorization, the centering projection, and the uniqueness of point configurations with a given Gram matrix up to orthogonal maps.
+If $d_{ij}=\lVert x_i-x_j\rVert^2$, translate so that $\sum_ix_i=0$ and expand $d_{ij}=\lVert x_i\rVert^2+\lVert x_j\rVert^2-2\langle x_i,x_j\rangle$; the terms depending on one index are killed by double centering, so $G_{ij}=\langle x_i,x_j\rangle$, a Gram matrix, positive semidefinite of rank equal to the dimension of the span of the points. Conversely if $G=YY^{\mathsf T}$, then $G\mathbf 1=0$ gives $\sum_iy_i=0$, and $\lVert y_i-y_j\rVert^2=G_{ii}+G_{jj}-2G_{ij}=d_{ij}$ because $d_{ii}=d_{jj}=0$ and $D$ is recovered from $G$ by $d_{ij}=G_{ii}+G_{jj}-2G_{ij}$. Two centered configurations with the same Gram matrix differ by an orthogonal map. (4) follows since $u^{\mathsf T}Gu=-\frac12u^{\mathsf T}Du$ for $u\perp\mathbf 1$ and $G$ vanishes on $\mathbf 1$.
 
 ## Sources
 

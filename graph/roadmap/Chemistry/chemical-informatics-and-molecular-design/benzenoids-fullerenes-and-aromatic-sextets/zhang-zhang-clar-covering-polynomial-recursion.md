@@ -2,7 +2,7 @@
 
 The Clar covering polynomial of a benzenoid counts Clar covers by their number of hexagons; it obeys a vertex-deletion recursion, is multiplicative over components, has constant term the Kekulé count and degree the Clar number.
 
-Use benzenoid systems $B$, their hexagons and Kekulé structures as in the [John–Sachs determinant theorem](john-sachs-determinant-theorem-for-benzenoids.md), and the Clar number $\operatorname{Cl}(B)$ from the [Clar–Fries LP theorem](clar-fries-unimodularity-and-duality-theorem.md). For a subgraph $G$ of $B$ let $\mathcal H(G)$ be the set of hexagons of $B$ all six of whose edges lie in $G$. A *Clar cover* of $G$ is a spanning subgraph of $G$ each of whose components is either a single edge of $G$ or a hexagon in $\mathcal H(G)$. The *Clar covering polynomial* is
+Use benzenoid systems $B$, their hexagons and Kekulé structures as in [Benzenoid system and Kekulé structures](benzenoid-system-and-kekule-structures.md), and Clar sets and the Clar number $\operatorname{Cl}(B)$ as in [Clar sets, Clar number and Fries number](clar-set-clar-number-and-fries-number.md). For a subgraph $G$ of $B$ let $\mathcal H(G)$ be the set of hexagons of $B$ all six of whose edges lie in $G$. A *Clar cover* of $G$ is a spanning subgraph of $G$ each of whose components is either a single edge of $G$ or a hexagon in $\mathcal H(G)$. The *Clar covering polynomial* is
 
 $$\zeta(G;x)=\sum_{C}x^{h(C)}\in\mathbb Z_{\ge0}[x],$$
 
@@ -26,16 +26,16 @@ Research-level mathematical chemistry. Zhang and Zhang introduced the Clar cover
 
 ## Depends on
 
-- [John–Sachs determinant theorem for Kekulé counts of benzenoids](john-sachs-determinant-theorem-for-benzenoids.md)
-- [Abeledo–Atkinson Clar–Fries LP integrality and duality theorem](clar-fries-unimodularity-and-duality-theorem.md)
+- [Benzenoid system and Kekulé structures](benzenoid-system-and-kekule-structures.md)
+- [Clar sets, Clar number and Fries number](clar-set-clar-number-and-fries-number.md)
 
 ## Proof depends on
 
 None.
 
-## Expansion
+## Proof sketch
 
-(1) is immediate from the definition, using that $\mathcal H(G_1\sqcup G_2)=\mathcal H(G_1)\sqcup\mathcal H(G_2)$ for vertex-disjoint pieces. (2) In a Clar cover the vertex $u$ lies in exactly one component: an edge $uw$, leaving a Clar cover of $G-u-w$, or a hexagon $s\ni u$ of $\mathcal H(G)$, leaving a Clar cover of $G-V(s)$; one checks $\mathcal H(G-u-w)$ and $\mathcal H(G-V(s))$ are exactly the hexagons of $\mathcal H(G)$ avoiding the deleted vertices, so the correspondence is a bijection preserving the weight up to the factor $x$. (3) is (2) for a perimeter vertex of degree $2$. (4) Clar covers without hexagons are perfect matchings; a Clar cover with hexagon set $\mathcal S$ exists iff $\mathcal S$ is a Clar set, and then contributes one cover per perfect matching of the rest. Missing prerequisites on the graph: Clar covers of subgraphs of a benzenoid system with the inherited hexagon set, and the polynomial ring bookkeeping for the recursion.
+(1) is immediate from the definition, using that $\mathcal H(G_1\sqcup G_2)=\mathcal H(G_1)\sqcup\mathcal H(G_2)$ for vertex-disjoint pieces. (2) In a Clar cover the vertex $u$ lies in exactly one component: an edge $uw$, leaving a Clar cover of $G-u-w$, or a hexagon $s\ni u$ of $\mathcal H(G)$, leaving a Clar cover of $G-V(s)$; one checks $\mathcal H(G-u-w)$ and $\mathcal H(G-V(s))$ are exactly the hexagons of $\mathcal H(G)$ avoiding the deleted vertices, so the correspondence is a bijection preserving the weight up to the factor $x$. (3) is (2) for a perimeter vertex of degree $2$. (4) Clar covers without hexagons are perfect matchings; a Clar cover with hexagon set $\mathcal S$ exists iff $\mathcal S$ is a Clar set, and then contributes one cover per perfect matching of the rest.
 
 ## Sources
 
