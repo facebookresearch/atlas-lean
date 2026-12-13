@@ -366,6 +366,37 @@ private theorem strictMono_partitionMap {F : Finset NNReal} {t₀ : NNReal}
     rw [Fin.mk_lt_mk]
     omega
 
+/-- Let `μ` be a finite measure and `A` a measurable set. Suppose the functions `g n`
+are a.e. strongly measurable, satisfy `‖g n‖ ≤ K` a.e. for every `n`, converge a.e. to
+`gLim`, and satisfy `∫ 1_A * g n = (∫ 1_A) * ∫ g n` for all sufficiently large `n`.
+Then `∫ 1_A * gLim = (∫ 1_A) * ∫ gLim`, by dominated convergence on both sides. -/
+private theorem integral_indicator_mul_of_tendsto
+    {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsFiniteMeasure μ]
+    {A : Set Ω} (hA : MeasurableSet A) {g : ℕ → Ω → ℝ} {gLim : Ω → ℝ} {K : ℝ}
+    (hmeas : ∀ n, AEStronglyMeasurable (g n) μ) (hbound : ∀ n, ∀ᵐ ω ∂μ, ‖g n ω‖ ≤ K)
+    (hlim : ∀ᵐ ω ∂μ, Tendsto (fun n => g n ω) atTop (𝓝 (gLim ω)))
+    (hind : ∀ᶠ n in atTop, ∫ ω, A.indicator 1 ω * g n ω ∂μ
+      = (∫ ω, A.indicator 1 ω ∂μ) * ∫ ω, g n ω ∂μ) :
+    ∫ ω, A.indicator 1 ω * gLim ω ∂μ = (∫ ω, A.indicator 1 ω ∂μ) * ∫ ω, gLim ω ∂μ := by
+  have hDCT1 : Tendsto (fun n => ∫ ω, A.indicator 1 ω * g n ω ∂μ) atTop
+      (𝓝 (∫ ω, A.indicator 1 ω * gLim ω ∂μ)) := by
+    apply tendsto_integral_of_dominated_convergence (fun _ => K)
+    · intro n
+      exact (Measurable.indicator measurable_const hA).aestronglyMeasurable.mul (hmeas n)
+    · exact integrable_const K
+    · intro n
+      filter_upwards [hbound n] with ω hω
+      have h1 : ‖A.indicator (1 : Ω → ℝ) ω‖ ≤ 1 := by
+        by_cases hωA : ω ∈ A <;> simp [hωA]
+      calc ‖A.indicator 1 ω * g n ω‖ = ‖A.indicator (1 : Ω → ℝ) ω‖ * ‖g n ω‖ := norm_mul _ _
+        _ ≤ 1 * K := mul_le_mul h1 hω (norm_nonneg _) zero_le_one
+        _ = K := one_mul K
+    · filter_upwards [hlim] with ω hω
+      exact tendsto_const_nhds.mul hω
+  have hDCT2 : Tendsto (fun n => ∫ ω, g n ω ∂μ) atTop (𝓝 (∫ ω, gLim ω ∂μ)) :=
+    tendsto_integral_of_dominated_convergence (fun _ => K) hmeas (integrable_const K) hbound hlim
+  exact tendsto_nhds_unique (hDCT1.congr' hind) (tendsto_const_nhds.mul hDCT2)
+
 /-- **Key estimate.** For a germ event `A` and a tuple of *positive* times,
 `∫ 1_A * f(B_u) = (∫ 1_A) * ∫ f(B_u)` for every bounded continuous `f`.
 The proof approximates `B (u i)` by `(B (u i) - B (t_n)) + x` with `t_n → 0`:
@@ -415,6 +446,12 @@ private theorem integral_indicator_mul_continuous
       rw [← Finset.range_orderEmbOfFin F rfl] at hmem
       exact Set.mem_range.mp hmem
     choose p hp using hpos
+    have hA_amb : MeasurableSet A :=
+      ((naturalFiltration B hB).le 1) _ ((germ_le_of_pos (naturalFiltration B hB) one_pos) _ hA)
+    have hY : ∀ n, AEStronglyMeasurable (f ∘ shiftedTuple B u (approxTime n) x) μ := fun n =>
+      (hf_cont.measurable.comp (Measurable.of_eval (fun i =>
+        ((hBM.measurable (u i)).sub (hBM.measurable (approxTime n))).add
+          measurable_const))).aestronglyMeasurable
     -- the independence identity at time `approxTime n`, for `approxTime n < δ`
     have key : ∀ n : ℕ, approxTime n < δ →
         ∫ ω, (A.indicator 1 ω) * (f ∘ shiftedTuple B u (approxTime n) x) ω ∂μ
@@ -507,23 +544,12 @@ private theorem integral_indicator_mul_continuous
           apply MeasurableSpace.comap_mono
           rw [← measurable_iff_comap_le, ← BorelSpace.measurable_eq]
           exact hf_cont.measurable
-      have hA_amb : MeasurableSet A :=
-        ((naturalFiltration B hB).le 1) _ ((germ_le_of_pos (naturalFiltration B hB) one_pos) _ hA)
       have hX : AEStronglyMeasurable (A.indicator (1 : Ω → ℝ)) μ :=
         (Measurable.indicator measurable_const hA_amb).aestronglyMeasurable
-      have hY : AEStronglyMeasurable (f ∘ shiftedTuple B u (approxTime n) x) μ :=
-        (hf_cont.measurable.comp (Measurable.of_eval (fun i =>
-          ((hBM.measurable (u i)).sub (hBM.measurable (approxTime n))).add
-            measurable_const))).aestronglyMeasurable
-      exact hIndepFun.integral_mul_eq_mul_integral hX hY
+      exact hIndepFun.integral_mul_eq_mul_integral hX (hY n)
     -- dominated convergence: the approximands converge a.e. to `f (tupleMap B u)`
     have hev : ∀ᶠ n in atTop, approxTime n < δ :=
       approxTime_tendsto.eventually (Iio_mem_nhds hδpos)
-    have heq : (fun n => ∫ ω, (A.indicator 1 ω)
-          * (f ∘ shiftedTuple B u (approxTime n) x) ω ∂μ) =ᶠ[atTop]
-        (fun n => (∫ ω, A.indicator 1 ω ∂μ)
-          * (∫ ω, (f ∘ shiftedTuple B u (approxTime n) x) ω ∂μ)) :=
-      hev.mono (fun n hn => key n hn)
     have htuple_of : ∀ ω : Ω, Continuous (fun t => B t ω) → B 0 ω = x →
         Tendsto (fun n => shiftedTuple B u (approxTime n) x ω) atTop (𝓝 (tupleMap B u ω)) := by
       intro ω hcont h0
@@ -537,58 +563,15 @@ private theorem integral_indicator_mul_continuous
       have h3 := ((tendsto_const_nhds (x := B (u i) ω)).sub hBt).add
         (tendsto_const_nhds (x := x))
       rwa [sub_add_cancel] at h3
-    have hDCT1 : Tendsto (fun n => ∫ ω, (A.indicator 1 ω)
-          * (f ∘ shiftedTuple B u (approxTime n) x) ω ∂μ) atTop
-        (𝓝 (∫ ω, (A.indicator 1 ω) * f (tupleMap B u ω) ∂μ)) := by
-      apply tendsto_integral_of_dominated_convergence (fun _ => Cf)
-      · intro n
-        exact ((Measurable.indicator measurable_const
-          (((naturalFiltration B hB).le 1) _ ((germ_le_of_pos (naturalFiltration B hB) one_pos) _ hA))).mul
-          (hf_cont.measurable.comp (Measurable.of_eval (fun i =>
-            ((hBM.measurable (u i)).sub (hBM.measurable (approxTime n))).add
-              measurable_const)))).aestronglyMeasurable
-      · exact integrable_const Cf
-      · intro n
-        filter_upwards with ω
-        have h1 : ‖((A.indicator (1 : Ω → ℝ)) ω)‖ ≤ 1 := by
-          by_cases hω : ω ∈ A <;> simp [hω, Set.indicator_of_mem, Set.indicator_of_notMem]
-        have h2 : ‖(f ∘ shiftedTuple B u (approxTime n) x) ω‖ ≤ Cf := by
-          show |f (shiftedTuple B u (approxTime n) x ω)| ≤ Cf
-          exact hCf _
-        calc ‖(A.indicator 1 ω) * (f ∘ shiftedTuple B u (approxTime n) x) ω‖
-            = ‖(A.indicator 1 ω)‖ * ‖(f ∘ shiftedTuple B u (approxTime n) x) ω‖ :=
-              norm_mul _ _
-          _ ≤ 1 * Cf := mul_le_mul h1 h2 (norm_nonneg _) zero_le_one
-          _ = Cf := one_mul _
-      · filter_upwards [Filter.Eventually.and hBM.continuous_path hBM.start] with ω hω
-        obtain ⟨hcont, h0⟩ := hω
-        have htuple := htuple_of ω hcont h0
-        exact tendsto_const_nhds.mul ((hf_cont.tendsto _).comp htuple)
-    have hDCT2 : Tendsto (fun n => ∫ ω, (f ∘ shiftedTuple B u (approxTime n) x) ω ∂μ) atTop
-        (𝓝 (∫ ω, f (tupleMap B u ω) ∂μ)) := by
-      apply tendsto_integral_of_dominated_convergence (fun _ => Cf)
-      · intro n
-        exact (hf_cont.measurable.comp (Measurable.of_eval (fun i =>
-          ((hBM.measurable (u i)).sub (hBM.measurable (approxTime n))).add
-            measurable_const))).aestronglyMeasurable
-      · exact integrable_const Cf
-      · intro n
-        filter_upwards with ω
-        show |f (shiftedTuple B u (approxTime n) x ω)| ≤ Cf
-        exact hCf _
-      · filter_upwards [Filter.Eventually.and hBM.continuous_path hBM.start] with ω hω
-        obtain ⟨hcont, h0⟩ := hω
-        have htuple := htuple_of ω hcont h0
-        exact (hf_cont.tendsto _).comp htuple
-    have hR : Tendsto (fun n => (∫ ω, A.indicator 1 ω ∂μ)
-          * (∫ ω, (f ∘ shiftedTuple B u (approxTime n) x) ω ∂μ)) atTop
-        (𝓝 ((∫ ω, A.indicator 1 ω ∂μ) * (∫ ω, f (tupleMap B u ω) ∂μ))) :=
-      tendsto_const_nhds.mul hDCT2
-    have hL' : Tendsto (fun n => (∫ ω, A.indicator 1 ω ∂μ)
-          * (∫ ω, (f ∘ shiftedTuple B u (approxTime n) x) ω ∂μ)) atTop
-        (𝓝 (∫ ω, (A.indicator 1 ω) * f (tupleMap B u ω) ∂μ)) :=
-      hDCT1.congr' heq
-    exact tendsto_nhds_unique hL' hR
+    have hlim : ∀ᵐ ω ∂μ, Tendsto (fun n => (f ∘ shiftedTuple B u (approxTime n) x) ω) atTop
+        (𝓝 (f (tupleMap B u ω))) := by
+      filter_upwards [Filter.Eventually.and hBM.continuous_path hBM.start] with ω hω
+      obtain ⟨hcont, h0⟩ := hω
+      exact (hf_cont.tendsto _).comp (htuple_of ω hcont h0)
+    exact integral_indicator_mul_of_tendsto hA_amb
+      (g := fun n => f ∘ shiftedTuple B u (approxTime n) x)
+      (gLim := fun ω => f (tupleMap B u ω)) (K := Cf) hY
+      (fun n => Filter.Eventually.of_forall fun ω => hCf _) hlim (hev.mono key)
 
 
 /-- The continuous approximants of the indicator of an open cylinder:
@@ -731,55 +714,16 @@ private theorem measure_inter_open_cylinder
           * (∫ ω, openApprox O n (tupleMap B u ω) ∂μ) :=
       fun n => integral_indicator_mul_continuous hBM hB hA hu (continuous_openApprox O n)
         ⟨1, fun y => openApprox_le_one O n y⟩
-    have hDCT1 : Tendsto (fun n => ∫ ω, ((A.indicator (1 : Ω → ℝ)) ω)
-          * (openApprox O n (tupleMap B u ω)) ∂μ) atTop
-        (𝓝 (∫ ω, ((A.indicator (1 : Ω → ℝ)) ω) * ((C.indicator (1 : Ω → ℝ)) ω) ∂μ)) := by
-      apply tendsto_integral_of_dominated_convergence (fun _ => (1 : ℝ))
-      · intro n
-        exact ((Measurable.indicator measurable_const hA_amb).mul
-          ((continuous_openApprox O n).measurable.comp
-            (Measurable.of_eval fun i => hBM.measurable (u i)))).aestronglyMeasurable
-      · exact integrable_const 1
-      · intro n
-        filter_upwards with ω
-        have h1 : ‖((A.indicator (1 : Ω → ℝ)) ω)‖ ≤ 1 := by
-          by_cases hω : ω ∈ A <;> simp [hω, Set.indicator_of_mem, Set.indicator_of_notMem]
-        have h2 : ‖openApprox O n (tupleMap B u ω)‖ ≤ 1 := by
-          rw [Real.norm_eq_abs]
-          exact openApprox_le_one O n _
-        calc ‖((A.indicator (1 : Ω → ℝ)) ω) * openApprox O n (tupleMap B u ω)‖
-            = ‖((A.indicator (1 : Ω → ℝ)) ω)‖ * ‖openApprox O n (tupleMap B u ω)‖ :=
-              norm_mul _ _
-          _ ≤ 1 * 1 := mul_le_mul h1 h2 (norm_nonneg _) zero_le_one
-          _ = 1 := mul_one _
-      · filter_upwards with ω
-        exact tendsto_const_nhds.mul (hconv ω)
-    have hDCT2 : Tendsto (fun n => ∫ ω, openApprox O n (tupleMap B u ω) ∂μ) atTop
-        (𝓝 (∫ ω, ((C.indicator (1 : Ω → ℝ)) ω) ∂μ)) := by
-      apply tendsto_integral_of_dominated_convergence (fun _ => (1 : ℝ))
-      · intro n
-        exact (((continuous_openApprox O n).measurable.comp
-          (Measurable.of_eval fun i => hBM.measurable (u i)))).aestronglyMeasurable
-      · exact integrable_const 1
-      · intro n
-        filter_upwards with ω
-        rw [Real.norm_eq_abs]
-        exact openApprox_le_one O n _
-      · filter_upwards with ω
-        exact hconv ω
-    have heq : (fun n => ∫ ω, ((A.indicator (1 : Ω → ℝ)) ω)
-          * (openApprox O n (tupleMap B u ω)) ∂μ) =ᶠ[atTop]
-        (fun n => (∫ ω, ((A.indicator (1 : Ω → ℝ)) ω) ∂μ)
-          * (∫ ω, openApprox O n (tupleMap B u ω) ∂μ)) :=
-      Filter.Eventually.of_forall hper
-    have hR := (tendsto_const_nhds
-      (x := ∫ ω, ((A.indicator (1 : Ω → ℝ)) ω) ∂μ)).mul hDCT2
-    have hL' := hDCT1.congr' heq
     have hIntegral : (∫ ω, ((A.indicator (1 : Ω → ℝ)) ω)
           * ((C.indicator (1 : Ω → ℝ)) ω) ∂μ)
         = (∫ ω, ((A.indicator (1 : Ω → ℝ)) ω) ∂μ)
           * (∫ ω, ((C.indicator (1 : Ω → ℝ)) ω) ∂μ) :=
-      tendsto_nhds_unique hL' hR
+      integral_indicator_mul_of_tendsto hA_amb
+        (g := fun n ω => openApprox O n (tupleMap B u ω)) (gLim := C.indicator 1) (K := 1)
+        (fun n => ((continuous_openApprox O n).measurable.comp
+          (Measurable.of_eval fun i => hBM.measurable (u i))).aestronglyMeasurable)
+        (fun n => Filter.Eventually.of_forall fun ω => openApprox_le_one O n _)
+        (Filter.Eventually.of_forall hconv) (Filter.Eventually.of_forall hper)
     -- convert the integral identity to a measure identity
     have hEq : (∫ ω, ((A.indicator (1 : Ω → ℝ)) ω)
           * ((C.indicator (1 : Ω → ℝ)) ω) ∂μ) = (μ (A ∩ C)).toReal := by
