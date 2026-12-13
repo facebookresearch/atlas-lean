@@ -17,8 +17,14 @@ These are the ramification estimates on which [Tate's normalized traces](tate-no
 - [Upper ramification breaks of a totally ramified Z_p-extension](ramification-estimates-for-z-p-extensions/upper-breaks-of-a-totally-ramified-z-p-extension.md), for $w_{n+1} = w_n + e$ for $n \ge n_1$, where $w_n = \inf\{v \ge 0 : \operatorname{Gal}(K_n/K)^v = 1\}$, which equals $v_n$ by clause 2
 - [Upper numbering of an infinite Galois extension under subgroups and quotients](../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-infinite-extensions-under-subgroups-and-quotients.md), for $(G/H)^v = G^vH/H$ for the closed normal subgroup $H = \Gamma_n$ of $G = \Gamma$ (Fontaine–Ouyang, Proposition 1.74 (2), the form of Herbrand's theorem for infinite extensions), which gives clause 2
 
+## Remarks
+
+- See also on main: [Upper Break](../../upper-break.md).
+- See also on main: [The largest upper break of a finite abelian `p`-extension](../../upper-break-upper-ramification-group.md).
+
 ## Sources
 
-- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §13.1, the upper numbering of an infinite Galois extension by passage to the limit, its compatibility with quotients (p. 200), Example 13.1.5 (the jumps of the upper filtration of $\Gamma \cong \mathbb{Z}_p$, pp. 200–201), and Lemma 13.1.6 with its proof (consecutive jumps eventually differ by $e$, p. 201).
+- For comparison, J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §1.3.4, (1.45) and Proposition 1.74, pp. 28–29; §1.4.2, p. 37 (setting; "suppose $\Gamma^v = \Gamma_n$ for $v_n < v \le v_{n+1}$, then by Proposition 1.91 or by Wyman's result [Wym69], we have $v_{n+1} = v_n + e$ for $n \gg 0$. By Herbrand's Theorem (Theorem 1.71)", followed by (1.68)). Fontaine–Ouyang print the value $1$ "otherwise" in (1.68); for $v \le v_0$ the quotient $\Gamma^v\Gamma_n/\Gamma_n$ is $\Gamma/\Gamma_n$.
