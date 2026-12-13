@@ -61,6 +61,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Topology.Instances.ENat
 public import MathlibExt.Probability.ChenSteinTotalVariationNorm
+public import MathlibExt.Probability.ChenSteinZeroOccurrence
 
 @[expose] public section
 
@@ -111,22 +112,5 @@ public theorem_wanted steinSol_bounds (lam : ℝ≥0) (hlam : 0 < lam) (h : ℕ 
 end Analytic
 
 variable {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
-
-/-- **Probability of no occurrence** (Arratia, Goldstein and Gordon 1989, Theorem 1, second part):
-in the dependent Bernoulli setting under a probability measure (nonempty countable `I`, measurable
-`X_α ∈ {0, 1}`, every `p_α > 0`, `λ = ∑ p_α < ∞`, `α ∈ B_α`),
-`|P(W = 0) - e^{-λ}| ≤ (b₁ + b₂ + b₃')(1 - e^{-λ})/λ`, and if `b₁ + b₂ + b₃ < ∞` this is
-`< (1 ∧ λ^{-1})(b₁ + b₂ + b₃)` (strict because `b₁ > 0`).
-
-Source: Arratia, Goldstein and Gordon (1989), Theorem 1. -/
-public theorem_wanted abs_prob_W_eq_zero_sub_exp_le (P : Measure Ω) [IsProbabilityMeasure P]
-    (X : I → Ω → ℕ) (B : I → Set I) (hX : BernoulliSetting P X B) :
-    ENNReal.ofReal |P.real {ω | W X ω = 0} - Real.exp (-lam P X)| ≤
-        (b₁ P X B + b₂ P X B + b₃' P X B) *
-          ENNReal.ofReal ((1 - Real.exp (-lam P X)) / lam P X) ∧
-      (b₁ P X B + b₂ P X B + b₃ P X B ≠ ⊤ →
-        (b₁ P X B + b₂ P X B + b₃' P X B) *
-            ENNReal.ofReal ((1 - Real.exp (-lam P X)) / lam P X) <
-          ENNReal.ofReal (min 1 (lam P X)⁻¹) * (b₁ P X B + b₂ P X B + b₃ P X B))
 
 end WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWanted
