@@ -8,7 +8,7 @@ Here $m_j$ is mass per radian, not total mass. The spectrum determines the Diric
 
 The reconstruction uses only the unique **positive** eigenvalue $d$ of odd multiplicity and two coefficients of the spectral heat trace $Z(t)=\sum_\sigma e^{-t\sigma}$, including zero and counting every copy. Let
 
-$$M=\lim_{t\downarrow0}\tZ(t)/2,\qquad C=\lim_{t\downarrow0}\frac{Z(t)-2M/t}{t}.$$
+$$M=\lim_{t\downarrow0}t\,Z(t)/2,\qquad C=\lim_{t\downarrow0}\frac{Z(t)-2M/t}{t}.$$
 
 Then $L$ is the unique positive solution of
 
