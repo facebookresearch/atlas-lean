@@ -7,3 +7,4 @@ General statistical methods used in genetic studies: generalized estimating equa
 - [Semi-supervised inference of the mean](semi-supervised-inference-of-the-mean/README.md)
 - [Rank-based inverse normal transformation](rank-based-inverse-normal-transformation/README.md)
 - [Rank-based tests of independence](rank-based-tests-of-independence/README.md)
+- [Linkage, Family and Case-Control Inference](linkage-family-and-case-control-inference/README.md)
