@@ -110,24 +110,30 @@ lemma ibs_minus_siteProb_tendsto (β h : ℝ) (φ : ℕ → ℕ) (x : Site d)
       (𝓝 ((minusState d β h : Measure (ConfigSpace (Site d))).real {ω | ω x = true})) :=
   StatMech.WeakConvergesTo.tendsto_real_of_isClopen hconv (ibs_isClopen_spinUp x)
 
+/-- If probability measures `μ n` converge weakly to `ν` and `ν` gives the same probability to
+spin up at `x` and at `g⁻¹ • x`, then the shift differences of the coordinate at `x` against `μ n`
+tend to `0`. -/
+private lemma ibs_coord_decay_of_density_eq (μ : ℕ → ProbabilityMeasure (ConfigSpace (Site d)))
+    (ν : ProbabilityMeasure (ConfigSpace (Site d))) (g : Multiplicative (Site d)) (x : Site d)
+    (hconv : WeakConvergesTo μ ν)
+    (hdens : (ν : Measure (ConfigSpace (Site d))).real {ω | ω x = true}
+      = (ν : Measure (ConfigSpace (Site d))).real {ω | ω (g⁻¹ • x) = true}) :
+    Tendsto (pstc_decayFun μ g (pstc_coordBcf x)) atTop (𝓝 0) := by
+  have h1 := hconv.tendsto_real_of_isClopen (ibs_isClopen_spinUp x)
+  have h2 := hconv.tendsto_real_of_isClopen (ibs_isClopen_spinUp (g⁻¹ • x))
+  have := h1.sub h2
+  rw [hdens, sub_self] at this
+  exact this.congr fun n => (ibs_decayFun_coord μ g x n).symm
+
 lemma ibs_plus_coord_decay_of_density_eq (β h : ℝ) (φ : ℕ → ℕ) (g : Multiplicative (Site d))
     (x : Site d)
     (hconv : WeakConvergesTo (fun n => plusMeasure d (φ n) β h) (plusState d β h))
     (hdens : (plusState d β h : Measure (ConfigSpace (Site d))).real {ω | ω x = true}
       = (plusState d β h : Measure (ConfigSpace (Site d))).real {ω | ω (g⁻¹ • x) = true}) :
     Tendsto (pstc_decayFun (fun n => plusMeasure d (φ n) β h) g (pstc_coordBcf x))
-      atTop (𝓝 0) := by
-  have h1 := ibs_plus_siteProb_tendsto β h φ x hconv
-  have h2 := ibs_plus_siteProb_tendsto β h φ (g⁻¹ • x) hconv
-  have hdecayeq : pstc_decayFun (fun n => plusMeasure d (φ n) β h) g (pstc_coordBcf x)
-      = fun n => ((plusMeasure d (φ n) β h : Measure (ConfigSpace (Site d))).real {ω | ω x = true})
-        - ((plusMeasure d (φ n) β h : Measure (ConfigSpace (Site d))).real
-            {ω | ω (g⁻¹ • x) = true}) := by
-    funext n; exact ibs_decayFun_coord _ g x n
-  rw [hdecayeq]
-  have := h1.sub h2
-  rw [hdens, sub_self] at this
-  exact this
+      atTop (𝓝 0) :=
+  ibs_coord_decay_of_density_eq (fun n => plusMeasure d (φ n) β h) (plusState d β h) g x hconv
+    hdens
 
 lemma ibs_minus_coord_decay_of_density_eq (β h : ℝ) (φ : ℕ → ℕ) (g : Multiplicative (Site d))
     (x : Site d)
@@ -135,18 +141,9 @@ lemma ibs_minus_coord_decay_of_density_eq (β h : ℝ) (φ : ℕ → ℕ) (g : M
     (hdens : (minusState d β h : Measure (ConfigSpace (Site d))).real {ω | ω x = true}
       = (minusState d β h : Measure (ConfigSpace (Site d))).real {ω | ω (g⁻¹ • x) = true}) :
     Tendsto (pstc_decayFun (fun n => minusMeasure d (φ n) β h) g (pstc_coordBcf x))
-      atTop (𝓝 0) := by
-  have h1 := ibs_minus_siteProb_tendsto β h φ x hconv
-  have h2 := ibs_minus_siteProb_tendsto β h φ (g⁻¹ • x) hconv
-  have hdecayeq : pstc_decayFun (fun n => minusMeasure d (φ n) β h) g (pstc_coordBcf x)
-      = fun n => ((minusMeasure d (φ n) β h : Measure (ConfigSpace (Site d))).real {ω | ω x = true})
-        - ((minusMeasure d (φ n) β h : Measure (ConfigSpace (Site d))).real
-            {ω | ω (g⁻¹ • x) = true}) := by
-    funext n; exact ibs_decayFun_coord _ g x n
-  rw [hdecayeq]
-  have := h1.sub h2
-  rw [hdens, sub_self] at this
-  exact this
+      atTop (𝓝 0) :=
+  ibs_coord_decay_of_density_eq (fun n => minusMeasure d (φ n) β h) (minusState d β h) g x hconv
+    hdens
 
 /-! ## B. The boundary fraction -/
 
