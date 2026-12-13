@@ -21,6 +21,8 @@ open Set Function Topology
 open scoped unitInterval
 namespace Topology.IrrationalTorus
 
+local notation "T" => UnitAddCircle × UnitAddCircle
+
 private lemma lift_leaf (a : ℝ) (c : C(I, leaf a)) :
     ∃ v : C(I, ℝ), ∀ t, (c t).val = winding a (v t) := by
   let fst : C(I, UnitAddCircle) := ⟨fun t => (c t).val.1,

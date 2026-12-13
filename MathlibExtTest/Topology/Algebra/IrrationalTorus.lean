@@ -21,6 +21,10 @@ open Set Function Topology Topology.IrrationalTorus
 open scoped unitInterval
 namespace IrrationalTorusTest
 
+local notation "T" => UnitAddCircle × UnitAddCircle
+local notation "Strip" c:arg => Ioo (c : ℝ) ((c : ℝ) + 1)
+local notation "Space" a:arg => Quotient (@AddAction.orbitRel ℝ T _ (flow a))
+
 variable {a : ℝ} (ha : Irrational a)
 
 example : Injective (winding a) := winding_inj ha

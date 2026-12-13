@@ -20,6 +20,8 @@ public noncomputable section
 open Set Function Topology
 namespace Topology.IrrationalTorus
 
+local notation "T" => UnitAddCircle × UnitAddCircle
+
 abbrev flow (a : ℝ) : AddAction ℝ T := AddAction.compHom T (winding a)
 abbrev orbit (a : ℝ) (z : T) := @AddAction.orbit ℝ T (flow a).toAddSemigroupAction.toVAdd z
 abbrev stab (a : ℝ) (z : T) := @AddAction.stabilizer ℝ T _ (flow a) z
@@ -43,13 +45,9 @@ lemma stab_bot {a : ℝ} (ha : Irrational a) (z : T) : stab a z = ⊥ := by
   ext t; change winding a t + z = z ↔ t = 0; rw [add_eq_right,← (winding a).map_zero]
   exact (winding_inj ha).eq_iff
 
-def translate (a : ℝ) (z : T) : leaf a ≃ₜ orbit a z where
-  toFun p := ⟨p.val+z,(orbit_test ..).mpr (by simp)⟩
-  invFun p := ⟨p.val-z,(orbit_test ..).mp p.property⟩
-  left_inv p := Subtype.ext (add_sub_cancel_right ..)
-  right_inv p := Subtype.ext (sub_add_cancel ..)
-  continuous_toFun := (continuous_subtype_val.add continuous_const).subtype_mk _
-  continuous_invFun := (continuous_subtype_val.sub continuous_const).subtype_mk _
+def translate (a : ℝ) (z : T) : leaf a ≃ₜ orbit a z :=
+  (Homeomorph.addRight z).subtype (fun x => by
+    change x ∈ leaf a ↔ x+z ∈ orbit a z; rw [orbit_test,add_sub_cancel_right])
 
 lemma translate_read (a : ℝ) (z : T) (p : leaf a) : (translate a z p).val = p.val+z := by rfl
 

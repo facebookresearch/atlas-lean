@@ -22,6 +22,8 @@ public noncomputable section
 open Set Function Topology
 namespace Topology.IrrationalTorus
 
+local notation "Strip" c:arg => Ioo (c : ℝ) ((c : ℝ) + 1)
+
 lemma half_missing {a : ℝ} (ha : Irrational a) : turn (1/2) ∉ transverse a := by
   rintro ⟨n,h⟩; change n • turn a = turn (1/2) at h; rw [← turn_int_mul] at h
   obtain ⟨m,hm⟩ := equal_turn.mp h

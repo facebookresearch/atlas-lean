@@ -19,8 +19,10 @@ public noncomputable section
 open Set Function Topology
 namespace Topology.IrrationalTorus
 
+local notation "T" => UnitAddCircle × UnitAddCircle
+local notation "Space" a:arg => Quotient (@AddAction.orbitRel ℝ T _ (flow a))
+
 abbrev periods (a : ℝ) := AddSubgroup.closure ({a,1} : Set ℝ)
-abbrev Space (a : ℝ) := Quotient (@AddAction.orbitRel ℝ T _ (flow a))
 abbrev project (a : ℝ) (z : T) : Space a := Quotient.mk _ z
 abbrev axis (s : ℝ) : T := (0,turn s)
 
@@ -37,11 +39,9 @@ lemma axis_period (a s : ℝ) : axis s ∈ leaf a ↔ s ∈ periods a := by
 
 lemma axis_eq (a x y : ℝ) : project a (axis x) = project a (axis y) ↔
     (QuotientAddGroup.mk x : ℝ ⧸ periods a) = QuotientAddGroup.mk y := by
-  rw [same_orbit,QuotientAddGroup.eq]; have e : axis x-axis y = axis (x-y) := by
-    apply Prod.ext <;> simp [axis,turn]
-  rw [e,axis_period]
-  exact ⟨fun h => by simpa [sub_eq_add_neg,add_comm] using (periods a).neg_mem h,
-    fun h => by simpa [sub_eq_add_neg,add_comm] using (periods a).neg_mem h⟩
+  rw [same_orbit,QuotientAddGroup.eq_iff_sub_mem]
+  have e : axis x - axis y = axis (x-y) := by ext <;> simp [axis,turn]
+  rw [e]; exact axis_period a (x-y)
 
 lemma shear (a u v : ℝ) : project a (turn u,turn v) = project a (axis (v-a*u)) := by
   apply (same_orbit ..).mpr; use u; apply Prod.ext

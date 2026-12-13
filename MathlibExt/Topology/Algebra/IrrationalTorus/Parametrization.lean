@@ -21,6 +21,8 @@ open Set Function Topology
 open scoped unitInterval
 namespace Topology.IrrationalTorus
 
+local notation "T" => UnitAddCircle × UnitAddCircle
+
 def naturalMap (a : ℝ) (z : T) : (ℝ ⧸ stab a z) ≃ orbit a z :=
   (@AddAction.orbitEquivQuotientStabilizer ℝ T _ (flow a) z).symm
 
@@ -46,10 +48,7 @@ theorem orbit_bijection {a : ℝ} (ha : Irrational a) (z : T) : Continuous (natu
   exact {naturalMap a z with continuous_toFun := natural_cont a z,continuous_invFun := h}
 
 def parameter {a : ℝ} (ha : Irrational a) (z : T) : ℝ ≃ orbit a z :=
-  (Equiv.ofBijective (winding a).rangeRestrict
-    ⟨fun _ _ e => winding_inj ha (congrArg Subtype.val e),
-      (winding a).rangeRestrict_surjective⟩).trans
-    (translate a z).toEquiv
+  (AddMonoidHom.ofInjective (winding_inj ha)).toEquiv.trans (translate a z).toEquiv
 
 lemma parameter_read {a : ℝ} (ha : Irrational a) (z : T) (t : ℝ) :
     (parameter ha z t).val = winding a t+z := translate_read a z ((winding a).rangeRestrict t)

@@ -20,8 +20,9 @@ public noncomputable section
 open Function Set Topology
 namespace Topology.IrrationalTorus
 
-abbrev Strip (c : ℝ) := Ioo c (c+1)
-abbrev Arc (c : ℝ) := ({turn c}ᶜ : Set UnitAddCircle)
+
+local notation "Strip" c:arg => Ioo (c : ℝ) ((c : ℝ) + 1)
+local notation "Arc" c:arg => ({turn c}ᶜ : Set UnitAddCircle)
 
 def wrap (c : ℝ) : Strip c ≃ₜ Arc c :=
   (AddCircle.openPartialHomeomorphCoe (1:ℝ) c).toHomeomorphSourceTarget
@@ -86,9 +87,8 @@ lemma box_inverse (a c : ℝ) (u : Strip c × transverse a) :
     ((flow_box a c).symm u).val.val = (turn u.1.val,turn (a*u.1.val)+u.2.val) := by rfl
 
 /-- **Changing a winding chart changes its transverse coordinate by an integral rotation.**
-At any winding point lying in two first-coordinate charts, the second real time lift exceeds
-the first by a unique integer $n$. The new transverse coordinate is the old one minus
-$n[a]$ in the circle group. Neither chart interval has to contain the orbit basepoint.
+At a winding point in both charts, the new real lift is the old lift plus a unique integer
+$n$, which may be negative. The new transverse coordinate is the old one minus $n[a]$.
 
 Source: Derived for the example requested in the problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,

@@ -21,6 +21,9 @@ public noncomputable section
 open Set Function Topology
 namespace Topology.IrrationalTorus
 
+local notation "T" => UnitAddCircle × UnitAddCircle
+local notation "Space" a:arg => Quotient (@AddAction.orbitRel ℝ T _ (flow a))
+
 lemma orbit_dense {a : ℝ} (ha : Irrational a) (z : T) : Dense (orbit a z) := by
   have h : (Homeomorph.addRight z) '' (leaf a : Set T) = orbit a z := by
     ext p; constructor
@@ -45,8 +48,8 @@ private lemma saturated {a : ℝ} (ha : Irrational a) {U : Set (Space a)} (op : 
   obtain ⟨e,he,ball⟩ := read.mp op _ hq
   apply eq_univ_of_forall; intro p; obtain ⟨y,rfl⟩ := Quotient.exists_rep p; apply ball
   rw [@AddAction.orbitRel.Quotient.infDist_mk ℝ T _ (flow a) _ (isometric a) x y]
-  have ny : (orbit a y).Nonempty := ⟨y,(orbit_test ..).mpr (by simp)⟩
-  exact ((Metric.mem_closure_iff_infDist_zero ny).mp (orbit_dense ha y x)).trans_lt he
+  have : (orbit a y).Nonempty := @AddAction.nonempty_orbit ℝ T _ (flow a) y
+  exact ((Metric.mem_closure_iff_infDist_zero this).mp (orbit_dense ha y x)).trans_lt he
 
 /-- **The space of irrational torus-flow orbits is nontrivial and indiscrete.**
 Each orbit is a proper dense subset of the Hausdorff two-torus. The quotient retains distinct

@@ -22,14 +22,14 @@ public noncomputable section
 open Set Function Topology
 namespace Topology.IrrationalTorus
 
-abbrev T := UnitAddCircle × UnitAddCircle
+local notation "T" => UnitAddCircle × UnitAddCircle
+
 abbrev turn (t : ℝ) : UnitAddCircle := t
 
 @[expose]
-def winding (a : ℝ) : ℝ →+ T where
-  toFun t := (turn t,turn (a*t))
-  map_zero' := by simp [turn]
-  map_add' t s := by simp [turn,mul_add]
+def winding (a : ℝ) : ℝ →+ T :=
+  let q := QuotientAddGroup.mk' (AddSubgroup.zmultiples (1:ℝ))
+  q.prod (q.comp (AddMonoidHom.mulLeft a))
 
 abbrev leaf (a : ℝ) := (winding a).range
 abbrev transverse (a : ℝ) := AddSubgroup.zmultiples (turn a)
