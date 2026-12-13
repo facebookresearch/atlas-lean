@@ -47,14 +47,14 @@ example : IsMinOn (expectedScore (Measure.dirac (3 : ℝ)) (fun t y ↦ (y - t) 
   exact ((hmean _ hP 3).mpr (by simp)).2
 
 /-- ... and at no other point. -/
-example : ¬ IsMinOn (expectedScore (Measure.dirac (3 : ℝ)) (fun t y ↦ (y - t) ^ 2)) univ 2 := by
+example (t : ℝ)
+    (h : IsMinOn (expectedScore (Measure.dirac (3 : ℝ)) (fun t y ↦ (y - t) ^ 2)) univ t) :
+    t = 3 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, ⟨-, hmean⟩, -⟩ := (elicitableFunctionals ℝ).2
   have hP : Measure.dirac (3 : ℝ) ∈
       {P : Measure ℝ | IsProbabilityMeasure P ∧ MemLp (fun y ↦ y) 2 P} :=
     ⟨inferInstance, memLp_id_dirac 3 2⟩
-  intro h
-  have := (hmean _ hP 2).mp ⟨mem_univ _, h⟩
-  norm_num at this
+  simpa using (hmean _ hP t).mp ⟨mem_univ _, h⟩
 
 private theorem dirac_mem_firstMoment (a : ℝ) : Measure.dirac a ∈
     {P : Measure ℝ | IsProbabilityMeasure P ∧ Integrable (fun y ↦ y) P} :=

@@ -16,6 +16,7 @@ public import MathlibExt.Probability.Quantile
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import MathlibExt.Analysis.Convex.ConvexFermat
+import MathlibExt.Probability.CdfContinuityPoints
 
 /-!
 # Elicitable functionals
@@ -257,17 +258,10 @@ private theorem continuous_pinball (τ t : ℝ) :
   fun_prop
 
 private theorem integrable_pinball {P : Measure ℝ} [IsProbabilityMeasure P]
-    (hP : Integrable (fun y : ℝ ↦ y) P) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) 1) (t : ℝ) :
-    Integrable (fun y : ℝ ↦ τ * (y - t)⁺ + (1 - τ) * (y - t)⁻) P := by
-  have hg : Integrable (fun y : ℝ ↦ |y| + |t|) P := hP.abs.add (integrable_const |t|)
-  refine Integrable.mono' hg (continuous_pinball τ t).aestronglyMeasurable
-    (ae_of_all _ fun y ↦ ?_)
-  rw [Real.norm_eq_abs]
-  rcases le_total t y with h | h
-  · rw [pinball_of_le h, abs_of_nonneg (mul_nonneg hτ.1 (sub_nonneg.mpr h))]
-    nlinarith [le_abs_self y, neg_abs_le t, mul_nonneg (sub_nonneg.mpr hτ.2) (sub_nonneg.mpr h)]
-  · rw [pinball_of_ge h, abs_of_nonneg (mul_nonneg (sub_nonneg.mpr hτ.2) (sub_nonneg.mpr h))]
-    nlinarith [neg_abs_le y, le_abs_self t, mul_nonneg hτ.1 (sub_nonneg.mpr h)]
+    (hP : Integrable (fun y : ℝ ↦ y) P) (τ t : ℝ) :
+    Integrable (fun y : ℝ ↦ τ * (y - t)⁺ + (1 - τ) * (y - t)⁻) P :=
+  ((hP.sub (integrable_const t)).pos_part.const_mul τ).add
+    ((hP.sub (integrable_const t)).neg_part.const_mul (1 - τ))
 
 private theorem pinball_sub_ge {τ t s y : ℝ} (hts : t < s) :
     (s - t) * ((Iic t).indicator 1 y - τ) ≤
@@ -297,13 +291,6 @@ private theorem pinball_sub_le {τ t s y : ℝ} (hts : t < s) :
       pinball_of_le (hts.le.trans hsy)]
     nlinarith
 
-private theorem measureReal_Iio_eq_leftLim (P : Measure ℝ) [IsProbabilityMeasure P] (t : ℝ) :
-    P.real (Iio t) = Function.leftLim (cdf P) t := by
-  have h := (cdf P).measure_Iio (tendsto_cdf_atBot P) t
-  rw [measure_cdf, sub_zero] at h
-  rw [measureReal_def, h, ENNReal.toReal_ofReal]
-  exact (cdf_nonneg P (t - 1)).trans ((monotone_cdf P).le_leftLim (by linarith))
-
 private theorem exists_gt_measureReal_Iic_lt {P : Measure ℝ} [IsProbabilityMeasure P]
     {t τ : ℝ} (h : P.real (Iic t) < τ) : ∃ s, t < s ∧ P.real (Iic s) < τ := by
   rw [← cdf_eq_real] at h
@@ -314,22 +301,20 @@ private theorem exists_gt_measureReal_Iic_lt {P : Measure ℝ} [IsProbabilityMea
 
 private theorem exists_lt_lt_measureReal_Iic {P : Measure ℝ} [IsProbabilityMeasure P]
     {t τ : ℝ} (h : τ < P.real (Iio t)) : ∃ s, s < t ∧ τ < P.real (Iic s) := by
-  rw [measureReal_Iio_eq_leftLim] at h
-  have hc := (monotone_cdf P).tendsto_leftLim t
+  have hc := MathlibExt.Probability.CdfContinuityPoints.tendsto_measureReal_Iic_nhdsLT P t
   obtain ⟨s, hs, hst⟩ := ((hc.eventually_const_lt h).and self_mem_nhdsWithin).exists
-  exact ⟨s, hst, by rwa [← cdf_eq_real]⟩
+  exact ⟨s, hst, hs⟩
 
 private theorem pinball_firstOrder {P : Measure ℝ} [IsProbabilityMeasure P]
-    (hP : Integrable (fun y : ℝ ↦ y) P) {τ : ℝ} (hτ : τ ∈ Ioo (0 : ℝ) 1) (t : ℝ) :
+    (hP : Integrable (fun y : ℝ ↦ y) P) (τ t : ℝ) :
     (0 : ℝ →L[ℝ] ℝ) ∈ MetaMathlibExt.convexSubdifferential
         (expectedScore P (fun t y ↦ τ * (y - t)⁺ + (1 - τ) * (y - t)⁻)) t ↔
       P.real (Iio t) ≤ τ ∧ τ ≤ P.real (Iic t) := by
-  have hτ' : τ ∈ Icc (0 : ℝ) 1 := Ioo_subset_Icc_self hτ
   set g : ℝ → ℝ := fun t ↦ ∫ y, τ * (y - t)⁺ + (1 - τ) * (y - t)⁻ ∂P with hg
   have hE : ∀ t, expectedScore P (fun t y ↦ τ * (y - t)⁺ + (1 - τ) * (y - t)⁻) t =
       (g t : EReal) :=
     fun t ↦ expectedScore_eq_integral (continuous_pinball τ t).measurable
-      (integrable_pinball hP hτ' t)
+      (integrable_pinball hP τ t)
   have hind : ∀ (s : Set ℝ), MeasurableSet s → ∀ c : ℝ,
       ∫ y, c * (s.indicator 1 y - τ) ∂P = c * (P.real s - τ) := by
     intro s hs c
@@ -339,16 +324,16 @@ private theorem pinball_firstOrder {P : Measure ℝ} [IsProbabilityMeasure P]
     simp
   have hL : ∀ a b, a < b → (b - a) * (P.real (Iic a) - τ) ≤ g b - g a := by
     intro a b hab
-    rw [← hind _ measurableSet_Iic, hg, ← integral_sub (integrable_pinball hP hτ' b)
-      (integrable_pinball hP hτ' a)]
+    rw [← hind _ measurableSet_Iic, hg, ← integral_sub (integrable_pinball hP τ b)
+      (integrable_pinball hP τ a)]
     exact integral_mono (((integrable_const (1 : ℝ)).indicator measurableSet_Iic).sub
-      (integrable_const τ) |>.const_mul _) ((integrable_pinball hP hτ' b).sub
-      (integrable_pinball hP hτ' a)) fun y ↦ pinball_sub_ge hab
+      (integrable_const τ) |>.const_mul _) ((integrable_pinball hP τ b).sub
+      (integrable_pinball hP τ a)) fun y ↦ pinball_sub_ge hab
   have hU : ∀ a b, a < b → g b - g a ≤ (b - a) * (P.real (Iio b) - τ) := by
     intro a b hab
-    rw [← hind _ measurableSet_Iio, hg, ← integral_sub (integrable_pinball hP hτ' b)
-      (integrable_pinball hP hτ' a)]
-    exact integral_mono ((integrable_pinball hP hτ' b).sub (integrable_pinball hP hτ' a))
+    rw [← hind _ measurableSet_Iio, hg, ← integral_sub (integrable_pinball hP τ b)
+      (integrable_pinball hP τ a)]
+    exact integral_mono ((integrable_pinball hP τ b).sub (integrable_pinball hP τ a))
       (((integrable_const (1 : ℝ)).indicator measurableSet_Iio).sub
       (integrable_const τ) |>.const_mul _) fun y ↦ pinball_sub_le hab
   rw [MetaMathlibExt.mem_convexSubdifferential_iff]
@@ -386,12 +371,11 @@ private theorem quantile_spec {τ : ℝ} (hτ : τ ∈ Ioo (0 : ℝ) 1) :
           P.real (Iio t) ≤ τ ∧ τ ≤ P.real (Iic t)) ∧
         IsMinOn (expectedScore P (fun t y ↦ τ * (y - t)⁺ + (1 - τ) * (y - t)⁻)) univ
           (cdfQuantile P τ) := by
-  have hτ' : τ ∈ Icc (0 : ℝ) 1 := Ioo_subset_Icc_self hτ
   refine ⟨fun t _ P hP ↦ ?_, ?_⟩
   · have := hP.1
     exact hasExtendedLebesgueIntegral_expectedScore
       (S := fun t y ↦ τ * (y - t)⁺ + (1 - τ) * (y - t)⁻) (continuous_pinball τ t).measurable
-      (integrable_pinball hP.2 hτ' t)
+      (integrable_pinball hP.2 τ t)
   rintro P ⟨hprob, hP⟩
   have hiff : ∀ t,
       IsMinOn (expectedScore P (fun t y ↦ τ * (y - t)⁺ + (1 - τ) * (y - t)⁻)) univ t ↔
@@ -399,10 +383,10 @@ private theorem quantile_spec {τ : ℝ} (hτ : τ ∈ Ioo (0 : ℝ) 1) :
     intro t
     have hfin := expectedScore_eq_integral (P := P)
       (S := fun t y ↦ τ * (y - t)⁺ + (1 - τ) * (y - t)⁻) (t := t)
-      (continuous_pinball τ t).measurable (integrable_pinball hP hτ' t)
+      (continuous_pinball τ t).measurable (integrable_pinball hP τ t)
     rw [MetaMathlibExt.isMinOn_univ_iff_zero_mem_convexSubdifferential
       (by rw [hfin]; exact EReal.coe_ne_bot _) (by rw [hfin]; exact EReal.coe_ne_top _),
-      pinball_firstOrder hP hτ t]
+      pinball_firstOrder hP τ t]
   refine ⟨hiff, (hiff _).mpr ⟨?_, ?_⟩⟩
   · by_contra hlt
     rw [not_le] at hlt
@@ -564,7 +548,8 @@ measures; the definitions here do not need this), and let $T : \mathcal{P} \to \
 functional, also called a *property*, with image $\operatorname{im} T = T(\mathcal{P})$. Let
 $A \subseteq \mathbb{R}$ be a set of allowed predictions (in the source, an interval with
 $\operatorname{im} T \subseteq A$), and let $S$ and $V$ be maps from $\mathbb{R} \times \mathcal{Y}$
-to $\mathbb{R}$, of which only the values at predictions $t \in A$ count.
+to $\mathbb{R}$, of which only the values at predictions $t \in A$ count for $S$, and only those
+at the interior points of $\operatorname{im} T$ for $V$.
 
 For a measure $P$ on $\mathcal{Y}$ and $t \in \mathbb{R}$, the expected score
 $E_{Y \sim P} S(t, Y)$ is the extended real
