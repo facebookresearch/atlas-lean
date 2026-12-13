@@ -35,12 +35,12 @@ noncomputable def block (q : ℝ) (v : ℕ → ℝ) (s : ℕ) : ℕ → ℝ
   | 0 => 0
   | n+1 => block q v s n+q^n*v (s+n)
 
-/-- **Stationary reward on a transient prefix followed by a cycle.** At every step
-restart at the given initial vertex with probability $1-q$, otherwise follow the successor.
-Suppose the supplied orbit returns after a positive cycle length to the vertex at the end
-of the prefix. Weight the prefix once and the following cycle by its geometric multiplier.
-This gives a normalized positive stationary reward functional. Neither the prefix nor the
-cycle must be shortest, and the formula includes immediate resetting at $q=0$.
+/-- **Stationary reward on a transient prefix followed by a cycle.**
+At every step restart at the given initial vertex with probability $1-q$, where $0\le q<1$,
+otherwise follow the successor. Suppose the supplied orbit returns after a positive cycle length
+to the vertex at the end of the prefix. Weight the prefix once and the following cycle by its
+geometric multiplier. This gives a normalized positive stationary reward functional. Neither the
+prefix nor the cycle must be shortest, and the formula includes immediate resetting at $q=0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transition matrices, pp. 35–36. The source describes ordinary walk updates.
