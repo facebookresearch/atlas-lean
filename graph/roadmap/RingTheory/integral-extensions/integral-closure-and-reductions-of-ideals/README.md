@@ -22,6 +22,7 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 - [The integral closure of an ideal is an integrally closed ideal](closed-ideal.md)
 - [Integral closure of ideals commutes with localization](localization.md)
 - [Testing integral closure of an ideal modulo minimal primes](minimal-primes.md)
+- [Resurgence from integral closures of powers](resurgence-from-integral-closures-of-powers/README.md)
 
 ## Sources
 
