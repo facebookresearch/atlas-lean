@@ -34,11 +34,11 @@ two named group perturbations are defined here. -/
 noncomputable def means (w x t : ℝ) := ((t-x)/(1-w),(t+x)/(1+w))
 
 /-- **Deletion and duplication recover the global mean without observing it directly.**
-All named group masses are nonnegative, strictly below one, and sum to one in each
-candidate. Group score totals may be signed. Equality of every pair of readings forces
-the same original mean and fixes the mass and score total of each nonneutral group.
-A group already at the global mean per unit mass can change mass only with a proportional
-change in its score total; these are exactly all ambiguities subject to normalization.
+All finitely many named group masses are nonnegative, strictly below one, and sum to one in each
+candidate. Group score totals may be signed. Equality of every pair of readings forces the same
+original mean and fixes the mass and score total of each nonneutral group. A group already at
+the global mean per unit mass can change mass only with a proportional change in its score
+total; these are exactly all ambiguities subject to normalization.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23, p. 24. Vadhan studies population means through oracle access.
