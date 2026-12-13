@@ -20,8 +20,15 @@ The count is five plus three: the correspondence problem is undecidable already 
 
 ## Expansion
 
-The proof assumes five-pair instances whose solution starts with a designated pair that occurs only once, a property its closing remark attributes to Neary's instances; that property deserves a page of its own, with its source. The step that turns reaching a designated pair of matrices into reaching the identity, by way of the anti-diagonal entries, is the source's own technique and also deserves a page.
+A complete expansion states the steps the proof uses and the facts its corollaries need.
+
+- The construction lemma the corollaries rest on: from a five-pair instance one builds eight matrices in $\mathrm{SL}(4, \mathbb{Z})$ whose generated semigroup contains a diagonal matrix if and only if it contains the identity, and that happens if and only if the instance has a solution. The theorem above states only the last equivalence, so a corollary about diagonal matrices needs this one.
+- The embedding of a group alphabet into the rational quaternions, from P. Bell and I. Potapov, "On the undecidability of the identity correspondence problem and its applications for word and matrix semigroups", *International Journal of Foundations of Computer Science* 21(6):963–978, 2010, doi:[10.1142/S0129054110007660](https://doi.org/10.1142/S0129054110007660), the source's reference [6], which the quaternion corollary needs.
+- The five-pair instances whose solution starts with a designated pair occurring only once, a property the source's closing remark attributes to Neary's instances.
+- The step that turns reaching a designated pair of matrices into reaching the identity, by way of the anti-diagonal entries, which is the source's own technique.
+
+In the Heisenberg groups the identity problem is decidable, in contrast with the result above: the source proves it in polynomial time for $H(3, \mathbb{Q})$ (its Theorem 9, page 132:9) and decidable for $H(n, \mathbb{Q})$ in every dimension (its Theorem 12, page 132:11). Those results deserve pages of their own.
 
 ## Sources
 
-- S.-K. Ko, R. Niskanen and I. Potapov, "On the identity problem for the special linear group and the Heisenberg group", in *45th International Colloquium on Automata, Languages, and Programming (ICALP 2018)*, LIPIcs 107, paper 132, 2018, doi:[10.4230/LIPIcs.ICALP.2018.132](https://doi.org/10.4230/LIPIcs.ICALP.2018.132), whose numbering is used; read in arXiv:1706.04166v5 ([arXiv](https://arxiv.org/abs/1706.04166v5)), which numbers the results differently: Theorem 13, pages 132:11 to 132:13, with its proof and the remark on the instances it uses; in the version read it is Theorem 20 of Section 5.
+- S.-K. Ko, R. Niskanen and I. Potapov, "On the identity problem for the special linear group and the Heisenberg group", in *45th International Colloquium on Automata, Languages, and Programming (ICALP 2018)*, LIPIcs 107, paper 132, 2018, doi:[10.4230/LIPIcs.ICALP.2018.132](https://doi.org/10.4230/LIPIcs.ICALP.2018.132); read in the published version, whose numbering and pagination are used: Theorem 13, pages 132:11 to 132:13, with its proof and the remark on the instances it uses.
