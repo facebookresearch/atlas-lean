@@ -68,16 +68,18 @@ variable {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} {N M : ℕ}
 /-- The mean LD score `ℓ̄ = (1 / M) ∑ j, ℓ j`. -/
 noncomputable def meanLDScore (X : Matrix (Fin N) (Fin M) ℝ) : ℝ := (∑ j, ldScore X j) / M
 
+/-- For `M ≠ 0`, the mean of `A * ℓ j + B` over the `M` markers is `A * ℓ̄ + B`. -/
+private lemma mean_affine_ldScore (X : Matrix (Fin N) (Fin M) ℝ) (hM : M ≠ 0) (A B : ℝ) :
+    (∑ j, (A * ldScore X j + B)) / M = A * meanLDScore X + B := by
+  simp [Finset.sum_add_distrib, ← Finset.mul_sum, meanLDScore, add_div, mul_div_assoc, hM]
+
 /-- Polygenic inflation: for a standardized genotype matrix with `N, M ≠ 0`, the mean expected
 association statistic is `1 - h² + N h² ℓ̄ / M`. -/
 theorem mean_integral_chiSq (D : Model μ N M) (X : Matrix (Fin N) (Fin M) ℝ) (hN : N ≠ 0)
     (hM : M ≠ 0) (hX : IsStandardized X) :
     (∑ j, ∫ ω, D.chiSq X j ω ∂μ) / M = 1 - D.h2 + N * D.h2 / M * meanLDScore X := by
   simp_rw [D.integral_chiSq_of_standardized X hN _ hX]
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul, meanLDScore]
-  have hM' : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hM
-  field_simp
+  rw [mean_affine_ldScore X hM]
   ring
 
 /-- The phenotype with a stratification shift: `y i = (X β) i + ε i + s * c i`. -/
@@ -171,10 +173,7 @@ theorem mean_integral_chiSqStrat_of_const [IsProbabilityMeasure μ] (D : Model �
     (∑ j, ∫ ω, chiSqStrat D X s c j ω ∂μ) / M =
       N * D.h2 / M * meanLDScore X + (1 - D.h2 + N * a) := by
   simp_rw [integral_chiSqStrat_of_const D X hN hX hβ hε s c ha]
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul, meanLDScore]
-  have hM' : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hM
-  field_simp
+  exact mean_affine_ldScore X hM (N * D.h2 / M) (1 - D.h2 + N * a)
 
 /-- The attenuation ratio `(intercept - 1) / (mean χ² - 1)` of Loh et al. (2018). -/
 noncomputable def attenuationRatio (intercept meanChiSq : ℝ) : ℝ :=
