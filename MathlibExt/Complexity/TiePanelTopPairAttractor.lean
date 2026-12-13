@@ -17,7 +17,7 @@ open Filter Topology
 
 /-- **Repeated two-pair ties drive a three-label law toward equal shares on its leading pair.**
 Draw four iid labels, discard all outcomes other than two pairs, and pick a tied label
-uniformly. Iterate with the resulting law. Assume the bottom mass is strictly below
+uniformly. Iterate with the resulting law. Assume the bottom mass is positive and strictly below
 the second mass. Relative to the second mass its ratio tends geometrically to zero;
 the top ratio tends to one. Thus even a highly dominant initial label finishes at
 one half, not one, while the other half belongs to the initially second label.
