@@ -31,10 +31,14 @@ A metric space has the Lebesgue number property when every cover by open subsets
 admits a positive radius such that each ball of that radius is contained in a cover member.
 The radius may depend on the cover. The balls use the metric of the space itself.
 
-Source: The classical Lebesgue number property for Atsuji spaces. O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
+Source: M. Atsuji,
+[*Uniform continuity of continuous functions of metric spaces*](https://msp.org/pjm/1958/8-1/pjm-v8-n1-p02-s.pdf#page=3),
+Pacific J. Math. 8 (1958), Theorem 1, p. 12, clause (7), characterizes the spaces using uniform
+continuity of every continuous real-valued function (real-valued convention, p. 11). The
+open-cover formulation is equivalent, derived here.
+O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§17, Problem 17.23, p. 96, poses the compact metric case only. -/
+§17, Problem 17.23, p. 96, poses only the compact metric cover case. -/
 @[expose]
 def Lebesgue (X : Type*) [MetricSpace X] : Prop :=
   ∀ C : Set (Set X), (∀ U ∈ C, IsOpen U) → univ ⊆ ⋃₀ C →
@@ -173,10 +177,14 @@ $\delta>0$ such that every point outside the union of the $\varepsilon$-balls ce
 is at distance at least $\delta$ from every other point of $X$. If $D$ is empty this requires
 uniform isolation on all of $X$.
 
-Source: Classical characterization of Atsuji metric spaces, formalized here. O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: M. Atsuji,
+[*Uniform continuity of continuous functions of metric spaces*](https://msp.org/pjm/1958/8-1/pjm-v8-n1-p02-s.pdf#page=3),
+Pacific J. Math. 8 (1958), Theorem 1, p. 12, clause (3), gives compactness of the accumulation
+set and a sequential lower bound on isolation radii. The fixed-thickening and open-cover
+formulations are equivalent, derived here.
+O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§17, Problem 17.23, p. 96, concerns the compact case only. -/
+§17, Problem 17.23, p. 96, poses only the compact metric cover case. -/
 theorem compact_kernel_iff : Lebesgue X ↔
     IsCompact (derivedSet (univ : Set X)) ∧ ∀ ε > 0, ∃ δ > 0,
       ∀ x ∉ thickening ε (derivedSet (univ : Set X)), ∀ y : X, y ≠ x → δ ≤ dist x y :=
@@ -190,10 +198,14 @@ subset $K$ has the following property. For every $r>0$, points outside the union
 $r$-balls about $K$ have a common positive lower bound for their distances to any distinct
 point of $X$. The compact set may be empty.
 
-Source: Compact-set formulation of the classical Atsuji characterization, formalized here.
+Source: M. Atsuji,
+[*Uniform continuity of continuous functions of metric spaces*](https://msp.org/pjm/1958/8-1/pjm-v8-n1-p02-s.pdf#page=3),
+Pacific J. Math. 8 (1958), Theorem 1, p. 12, clause (3), uses the compact accumulation set and
+a sequential lower bound on isolation radii. The arbitrary compact controlling set and the
+open-cover formulation are equivalent, derived here.
 O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§17, Problem 17.23, p. 96, supplies context for the compact case only. -/
+§17, Problem 17.23, p. 96, poses only the compact metric cover case. -/
 theorem exists_kernel_iff : Lebesgue X ↔ ∃ K : Set X, IsCompact K ∧ ∀ ε > 0, ∃ δ > 0,
     ∀ x ∉ thickening ε K, ∀ y : X, y ≠ x → δ ≤ dist x y :=
   ⟨fun h ↦ ⟨_, compact_kernel_iff.mp h⟩, fun ⟨_, hk, hs⟩ ↦ cover_of_kernel hk hs⟩
@@ -203,10 +215,13 @@ theorem exists_kernel_iff : Lebesgue X ↔ ∃ K : Set X, IsCompact K ∧ ∀ ε
 Every open cover of a metric space $X$ has a positive Lebesgue number if and only if every
 continuous real-valued function on $X$ is uniformly continuous.
 
-Source: Classical characterization of Atsuji metric spaces, formalized here in connection with
+Source: M. Atsuji,
+[*Uniform continuity of continuous functions of metric spaces*](https://msp.org/pjm/1958/8-1/pjm-v8-n1-p02-s.pdf#page=3),
+Pacific J. Math. 8 (1958), Theorem 1, p. 12, clause (7), states the function condition, with
+the real-valued convention on p. 11. The open-cover formulation is equivalent, derived here.
 O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§17, Problem 17.23, p. 96, for the compact cover property only. -/
+§17, Problem 17.23, p. 96, poses only the compact metric cover case. -/
 theorem real_tests_iff : Lebesgue X ↔ ∀ f : C(X, ℝ), UniformContinuous f :=
   ⟨fun h f ↦ cover_to_uniform h f.continuous,
     fun h ↦ core_to_cover (pair_to_core (sep_to_pair (real_to_sep h)))⟩
@@ -217,10 +232,14 @@ Every open cover of a metric space $X$ has a positive Lebesgue number if and onl
 pair of disjoint closed sets $A,B\subseteq X$ there is a positive lower bound for the distance
 from any point of $A$ to any point of $B$. Either set is allowed to be empty.
 
-Source: Classical characterization of Atsuji metric spaces, formalized here. O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: M. Atsuji,
+[*Uniform continuity of continuous functions of metric spaces*](https://msp.org/pjm/1958/8-1/pjm-v8-n1-p02-s.pdf#page=3),
+Pacific J. Math. 8 (1958), Theorem 1, p. 12, clause (4), separates neighborhoods of sets with
+disjoint closures. The distance bound for disjoint closed sets and the open-cover formulation
+are equivalent, derived here.
+O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§17, Problem 17.23, p. 96, poses the compact metric case of the cover property only. -/
+§17, Problem 17.23, p. 96, poses only the compact metric cover case. -/
 theorem closed_sets_iff : Lebesgue X ↔ ∀ A B : Set X, IsClosed A → IsClosed B → Disjoint A B →
     ∃ δ > 0, ∀ a ∈ A, ∀ b ∈ B, δ ≤ dist a b :=
   ⟨fun h ↦ real_to_sep (real_tests_iff.mp h), fun h ↦ core_to_cover (pair_to_core (sep_to_pair h))⟩
@@ -232,10 +251,14 @@ following holds: for any two sequences $a_n,b_n$ in $X$ with $a_n\ne b_n$ for ev
 $d(a_n,b_n)\to0$, there is a single strictly increasing subsequence of indices on which both
 sequences converge to the same point of $X$.
 
-Source: Classical paired-sequence characterization of Atsuji metric spaces, formalized here.
+Source: M. Atsuji,
+[*Uniform continuity of continuous functions of metric spaces*](https://msp.org/pjm/1958/8-1/pjm-v8-n1-p02-s.pdf#page=3),
+Pacific J. Math. 8 (1958), Theorem 1, p. 12, clauses (3) and (7), uses a sequential isolation
+condition at the compact accumulation set and uniform continuity of continuous real functions.
+The paired-subsequence and open-cover formulations are equivalent, derived here.
 O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§17, Problem 17.23, p. 96, gives context for the compact cover property only. -/
+§17, Problem 17.23, p. 96, poses only the compact metric cover case. -/
 theorem paired_sequences_iff : Lebesgue X ↔ ∀ a b : ℕ → X, (∀ n, a n ≠ b n) →
     Tendsto (fun n ↦ dist (a n) (b n)) atTop (𝓝 0) → ∃ x : X, ∃ φ : ℕ → ℕ,
       StrictMono φ ∧ Tendsto (a ∘ φ) atTop (𝓝 x) ∧ Tendsto (b ∘ φ) atTop (𝓝 x) :=
