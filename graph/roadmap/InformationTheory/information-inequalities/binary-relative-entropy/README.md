@@ -9,3 +9,4 @@
 - [Binary divergence across an error threshold](binary-relative-entropy-le-of-separated.md)
 - [Lower bounds and inversions of the binary relative entropy](binary-kl-lower-bounds-and-inversions.md)
 - [Binomial probabilities are bounded by the exponential of binary relative entropy](binomial-mass-binary-kl-bound.md)
+- [Quadratic upper bound on the binary relative entropy](binary-relative-entropy-quadratic-upper-bound.md)
