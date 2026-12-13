@@ -18,14 +18,6 @@ $$
 
 When $\mathrm{wt} \equiv 1$, $Z(G, 1) = |\mathcal{M}(G)|$ counts the perfect matchings of $G$ (domino tilings when $G$ is a subgraph of $\mathbb{Z}^2$), and $\mathbb{P}_{G, 1}$ is the uniform measure on $\mathcal{M}(G)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - P. W. Kasteleyn, *The statistics of dimers on a lattice: I. The number of dimer arrangements on a quadratic lattice*, Physica 27 (1961), 1209–1225, [ScienceDirect](https://doi.org/10.1016/0031-8914(61)90063-5), Section 2.
