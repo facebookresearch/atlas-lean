@@ -25,7 +25,6 @@ The benefit is concave in $q$ and the cost is convex; $\beta$ and $b_0$ are dete
 
 The *comparative advantage of prices over quantities* is the optimal expected net benefit under the price instrument minus that under the quantity instrument, written $\Delta$.
 
-
 ## Sources
 
 - Martin L. Weitzman, "Prices vs. Quantities", *The Review of Economic Studies* 41(4):477–491, 1974, [doi:10.2307/2296698](https://doi.org/10.2307/2296698).

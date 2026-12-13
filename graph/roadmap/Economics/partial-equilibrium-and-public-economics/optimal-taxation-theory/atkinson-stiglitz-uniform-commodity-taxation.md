@@ -3,7 +3,7 @@
 Work in the Atkinson–Stiglitz variant of the [Mirrlees income-tax economy](mirrlees-income-tax-economy.md): goods $x \in \mathbb{R}^m_+$ are produced at fixed producer prices $p \in \mathbb{R}^m_{++}$, and the government chooses an income tax schedule $T$, with values in $\mathbb{R} \cup \lbrace +\infty \rbrace$, and a commodity tax vector $t$, so that an individual of skill $n$ solves
 
 $$
-\max_{x, z} \; u\left(x, \frac{z}{n}\right) \quad \text{subject to} \quad (p + t) \cdot x \le z - T(z), \quad z \in [0, n].
+\max_{x, z} \; u\left(x, \frac{z}{n}\right) \quad \text{subject to} \quad (p + t) \cdot x \le z - T(z), \quad z \in [0, n).
 $$
 
 Assume that utility is weakly separable between goods and labor with a common subutility,
