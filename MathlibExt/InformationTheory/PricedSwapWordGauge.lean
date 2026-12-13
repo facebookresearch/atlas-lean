@@ -38,12 +38,12 @@ def readings {I : Type*} [Fintype I] (r s : I → Bool) (a : I → ℝ) (i j : I
   (∑ k,a k*(v (s k)-v (r k)),(v (s j)-v (s i))*(a i-a j))
 
 /-- **Transposition bills identify the word and allow only one signed price offset.**
-Require both bit values in the reference and in the reference model's hidden word.
-In each candidate assume the correct strict price signs and distinct signed prices
-on opposite hidden-bit classes. Every transposition is observed with its baseline.
-The hidden words agree, and all signed prices differ by one constant. A nonzero
-constant is possible only when the hidden and reference words have the same number
-of ones. Only candidate prices satisfying the original sign constraints are compared.
+On finitely many sites, require both bit values in the reference and in the reference model's
+hidden word. In each candidate assume the correct strict price signs and distinct signed prices
+on opposite hidden-bit classes. Every transposition is observed with its baseline. The hidden
+words agree, and all signed prices differ by one constant. A nonzero constant is possible only
+when the hidden and reference words have the same number of ones. Only candidate prices
+satisfying the original sign constraints are compared.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan's relative distance is the fraction of disagreeing
