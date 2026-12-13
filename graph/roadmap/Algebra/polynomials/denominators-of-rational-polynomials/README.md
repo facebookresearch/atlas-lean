@@ -4,4 +4,5 @@
 - [Coefficient denominators divide the denominator of a polynomial](coeff-den-dvd-polynomial-denominator.md)
 - [Divisibility by a polynomial denominator](polynomial-denominator-dvd-iff.md)
 - [Denominator after natural scaling](polynomial-denominator-nat-cast-mul.md)
+- [Exact-degree integrality tests](exact-degree-integrality-tests/README.md)
 - [Denominator one characterizes integer polynomials](polynomial-denominator-eq-one-iff.md)
