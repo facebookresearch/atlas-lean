@@ -1,14 +1,12 @@
 # The quotient action on an abelian kernel
 
-Let $1\to A\xrightarrow{i}E\xrightarrow{p}Q\to1$ be a group extension with $A$ abelian. Conjugation in $E$ induces an action of $Q$ by automorphisms of $A$: for $q\in Q$ and $a\in A$, the element $q\cdot a$ is specified by
+Let $1\to A\xrightarrow{i}E\xrightarrow{p}Q\to1$ be a group extension with $A$ abelian. Conjugation in $E$ induces an action of $Q$ by automorphisms of $A$, represented by a homomorphism $\rho:Q\to\operatorname{Aut}(A)$ with $q\cdot a=\rho(q)(a)$: for $q\in Q$ and $a\in A$, the element $q\cdot a$ is specified by
 
 $$
 i(q\cdot a)=e\,i(a)\,e^{-1},\qquad p(e)=q.
 $$
 
-This does not depend on the lift $e$. Equivalent extensions induce the same action on $A$.
-
-*Formalization note.* The declaration packages the action as a homomorphism $\rho : Q \to \operatorname{Aut}(A)$ with $i(\rho(q)(a)) = e\,i(a)\,e^{-1}$ for every lift $e$ of $q$, and states the second claim for equivalent extensions with the same kernel $A$ and quotient $Q$: the conjugation homomorphism of an equivalent extension with projection $p' : E' \to Q$ is $\rho \circ p'$.
+This does not depend on the lift $e$. Equivalent extensions, fixing the same kernel $A$ and quotient $Q$, induce the same action on $A$: for an equivalent extension with projection $p':E'\to Q$, its conjugation homomorphism is $\rho\circ p'$.
 
 ## Expansion
 
