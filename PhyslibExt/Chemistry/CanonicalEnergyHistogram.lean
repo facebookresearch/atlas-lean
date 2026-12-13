@@ -13,14 +13,13 @@ public import PhyslibExt.Chemistry.FiniteEnsembles
 /-!
 # Canonical probabilities from an energy histogram
 
-`PhyslibExt.StatisticalMechanics.canonical_probabilities_from_energy_histogram` is the
-intended destination name for the theorem proved here. The theorem groups canonical weights
-and mean energy by label counts, relates labels to energy events, and proves that empty labels
-have probability zero. Its interface remains in the `WantedExt.StatisticalMechanics` namespace.
+This module proves `WantedExt.StatisticalMechanics.canonical_probabilities_from_energy_histogram`.
+The theorem groups canonical weights and mean energy by label counts, relates labels to energy
+events, and proves that empty labels have probability zero.
 
 ## Main results
 
-- `PhyslibExt.StatisticalMechanics.canonical_probabilities_from_energy_histogram` (destination name)
+- `WantedExt.StatisticalMechanics.canonical_probabilities_from_energy_histogram`
 
 Sources: David Tong, *Statistical Physics*,
 [§1.3.1, equations (1.21)–(1.22)]
