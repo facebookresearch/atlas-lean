@@ -35,8 +35,8 @@ every $N$.
 ## Main results
 
 * `binomialSignificanceInv_binomialSignificance`: $S_C^{-1}(S_C(\Pi; x); x) = \Pi$ for
-  $C < 1$ and $x < N$, and for $0 < C$ and $1 \le x \le N$, where $S_C(\cdot; x)$ is strictly
-  increasing on $[0,1]$.
+  $C \in [0,1]$ with $C < 1$ and $x < N$, or with $0 < C$ and $1 \le x \le N$, where
+  $S_C(\cdot; x)$ is strictly increasing on $[0,1]$.
 * `half_le_measureReal_nonlocalFdr_le_confidencePosteriorMedian`: median conservatism,
   $\Pr(\tilde\Phi_1(X) \ge \Phi) \ge 1/2$ for every $N$.
 
