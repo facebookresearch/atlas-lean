@@ -7,6 +7,7 @@ Feichtinger's algebra $S_0(\mathbb{R}^d)$ and its minimality and unconditional P
 - [Modulation spaces](modulation-spaces.md)
 - [Window independence and Banach structure of modulation spaces](modulation-space-window-independence-and-banach-structure.md)
 - [Duality of modulation spaces and the Wiener amalgam bridge](modulation-space-duality-and-wiener-amalgam-bridge.md)
+- [Large-window trace defect for Fourier concentration](large-window-trace-defect-for-fourier-concentration.md)
 - [Hardy's uncertainty principle](hardy-uncertainty-principle.md)
 - [Lieb's uncertainty principle for the Short-Time Fourier Transform](lieb-uncertainty-principle-for-stft.md)
 - [Essential-support concentration uncertainty for the STFT](stft-essential-support-uncertainty.md)
