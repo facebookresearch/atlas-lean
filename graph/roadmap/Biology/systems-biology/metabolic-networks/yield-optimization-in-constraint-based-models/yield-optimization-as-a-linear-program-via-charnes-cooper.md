@@ -12,10 +12,6 @@ in contrast to rate optimization $\max_{x \in P} c^{\mathsf T} x$ (flux balance 
 
 A **rate-optimal** solution is a maximizer $x^*_r$ of $c^{\mathsf T}x$ over $P$, and a **yield-optimal** solution is a maximizer $x^*_y$ of $Y$ over $P_{>}$. If $c^{\mathsf T}x^*_r \ge c^{\mathsf T}x^*_y > 0$ and $Y(x^*_y) \ge Y(x^*_r) > 0$, then $d^{\mathsf T}x^*_r \ge d^{\mathsf T}x^*_y$: the substrate uptake in yield-optimal states is never larger than the substrate uptake in rate-optimal states.
 
-## Depends on
-
-- [Optimal value of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-value.md)
-
 ## Remarks
 
 **The source's version.** Klamt, Müller, Regensburger and Zanghellini (2018), Section 2.2.1, after Equation (12): "We note that, given rate- and yield-optimal solutions, … and …, respectively, the inequalities … and … imply …. In biological terms, the substrate uptake in yield-optimal states is never larger than the substrate uptake in rate-optimal states." (formulas elided; stated below): $x^*_r$, $x^*_y$, $c^{\mathsf T}x^*_r \ge c^{\mathsf T}x^*_y > 0$, $Y(x^*_y) \ge Y(x^*_r) > 0$ and $d^{\mathsf T}x^*_r \ge d^{\mathsf T}x^*_y$.
