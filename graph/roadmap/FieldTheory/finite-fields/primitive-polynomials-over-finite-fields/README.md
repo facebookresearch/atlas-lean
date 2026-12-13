@@ -5,5 +5,6 @@
 - [Primitive polynomials are irreducible](irreducible.md)
 - [Order of the root of a primitive polynomial](root-order-of.md)
 - [Defining characterization of primitive polynomials](iff.md)
+- [Primitive 2-normal elements](primitive-two-normal-elements/README.md)
 - [Primitive polynomials via primitive roots of unity](iff-is-primitive-root.md)
 - [Primitive polynomials over $\mathbb{Z}/p\mathbb{Z}$](zmod-iff.md)
