@@ -16,5 +16,5 @@ Let $V$ be a finite-dimensional representation of a finite quiver $Q$ over a fie
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §6.6, Proposition 6.6.8 and the coordinate calculation in its proof, pp. 172–173; §6.4, Definition 6.4.10, p. 167 (simple reflections).
+- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §6.6, Proposition 6.6.8 and the coordinate calculation in its proof, pp. 172–173; §6.4, Definition 6.4.10, p. 167 (simple reflections).
 - H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §3.3, Lemma 3.3.2(3)–(4), p. 10; the base field is arbitrary (§1, p. 1).

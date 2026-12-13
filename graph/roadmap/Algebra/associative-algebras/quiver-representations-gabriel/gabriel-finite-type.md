@@ -20,5 +20,5 @@ Attach the obstruction for non-Dynkin graphs over an arbitrary field: a Euclidea
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §2.1, Theorem 2.1.2 and footnote 1, pp. 7–8 (including the field convention for this criterion); §6.1, Problem 6.1.5 and its displayed theorem, pp. 152–153.
+- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §2.1, Theorem 2.1.2 and footnote 1, pp. 7–8 (including the field convention for this criterion); §6.1, Problem 6.1.5 and its displayed theorem, pp. 152–153.
 - H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §5.3, Corollary 5.3.3, p. 19; the base field is arbitrary (§1, p. 1).

@@ -11,4 +11,4 @@ Let $Q$ be a finite quiver and $k$ an algebraically closed field. There is a bij
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, authors’ book copy, §2.8, construction between Problem 2.8.6 and Remark 2.8.7, pp. 20–21; Definitions 2.8.3–2.8.4, pp. 19–20. For the default ground field, see §2.2, p. 8.
+- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §2.8, construction between Problem 2.8.6 and Remark 2.8.7, pp. 20–21; Definitions 2.8.3–2.8.4, pp. 19–20. For the default ground field, see §2.2, p. 8.
