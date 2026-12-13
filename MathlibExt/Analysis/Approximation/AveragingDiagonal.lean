@@ -97,9 +97,9 @@ public theorem recovery_iff_mean_displacement (μ : ℕ → X → Measure X)
     rw [Real.dist_eq, abs_sub_comm]; linarith [error_le f x (μ n x)]
 
 /-- **The sharp unit-ball error of a probability average is twice its off-point mass.**
-For a probability measure on a compact metric space and a point $x$, a real number $c$ bounds
-$|\int f-f(x)|$ for every continuous real function of uniform norm at most one exactly when
-$c\ge 2\mu(X\setminus\{x\})$. The bound need not be realized by a single continuous test.
+Let $\mu$ be a probability measure on a compact metric space $X$ whose open sets are measurable.
+For $x\in X$, a real number $c$ bounds $|\int f\,d\mu-f(x)|$ for every continuous real function
+of uniform norm at most one exactly when $c\ge 2\mu(X\setminus\{x\})$.
 
 Source: proved here. -/
 public theorem unit_ball_bound_iff (μ : Measure X) [IsProbabilityMeasure μ] (x : X) (c : ℝ) :
@@ -150,8 +150,9 @@ public theorem unit_ball_bound_iff (μ : Measure X) [IsProbabilityMeasure μ] (x
     exact (error_le f x μ).trans (comp.trans (val.le.trans hc))
 
 /-- **Uniform recovery on the whole continuous unit ball detects diagonal atoms.**
-For probability measures indexed by time and base point on a compact metric space, averaging
-recovers all real continuous tests of norm at most one uniformly in both point and test if and
+On a compact metric space whose open sets are measurable, let probability measures be indexed by
+time and base point. Averaging recovers all real continuous tests of norm at most one uniformly
+in both point and test if and
 only if the mass outside the base point tends uniformly to zero. No continuity of the family
 of measures in the base point is required.
 

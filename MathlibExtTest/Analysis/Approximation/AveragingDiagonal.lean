@@ -74,7 +74,7 @@ private lemma window_formula (f : C(Icc a b, ℝ)) (n : ℕ) (x : Icc a b) :
   congr 1; dsimp [c, radius]; field_simp
 
 -- Jiří Lebl, Basic Analysis I, v6.3, §6.1, Exercise 6.1.11, p. 233. Composition with
--- the clamp is the continuous constant extension. Positive integer radii are indexed by n+1.
+-- the clamp is the continuous constant extension. The radius at index n is 1/(n+1).
 example (f : C(Icc a b, ℝ)) : Continuous (fun y ↦ f (projIcc a b hab y)) ∧
     TendstoUniformly (fun (n : ℕ) (x : Icc a b) ↦ (((n : ℝ) + 1) / 2) *
       ∫ y in (x : ℝ) - radius n..(x : ℝ) + radius n, f (projIcc a b hab y)) f atTop := by
