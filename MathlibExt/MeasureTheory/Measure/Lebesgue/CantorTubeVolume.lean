@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Measure.Real
 
 The closed $r$-neighborhood of the middle-thirds Cantor set fills the outer interval when
 $r\ge 1/6$. At smaller positive radii its length is piecewise affine in $r$, with a formula
-at every ternary scale, including the radii where two closed components meet.
+at every ternary scale, including the radii where adjacent interval pieces share an endpoint.
 -/
 
 public section
@@ -175,9 +175,9 @@ private theorem tube_step {r : ℝ} (hr : 0 ≤ r) :
     · refine ⟨third 2 z, ?_, hl, hu⟩; rw [cantorSet_eq_union_halves]; exact Or.inr ⟨z, hz, rfl⟩
 
 /-- **Exact length of the closed Cantor neighborhood on each ternary scale.**
-Let $C$ be the middle-thirds Cantor set in the real line. For $n\ge0$ and
-$1/6\le 3^n r\le 1/2$, the Lebesgue measure of its closed $r$-neighborhood is
-$(2/3)^n+2^{n+1}r$. The formula includes the radii at which closed components touch.
+Let $C$ be the middle-thirds Cantor set in the real line. For a nonnegative integer $n$ and a radius
+$r$ with $1/6\le 3^n r\le 1/2$, the Lebesgue measure of its closed $r$-neighborhood is
+$(2/3)^n+2^{n+1}r$, including the radii at which adjacent interval pieces share an endpoint.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.3, Exercise
 10.3.10(b–c), p. 115, concerns the measures of the construction stages and the limiting set.
