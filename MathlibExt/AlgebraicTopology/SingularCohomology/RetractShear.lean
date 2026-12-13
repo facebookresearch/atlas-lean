@@ -128,10 +128,11 @@ variable (s : P.fst ⟶ P.snd) (hs : TopCat.Homotopy (P.map ≫ s) (𝟙 P.snd))
 
 include hr hs in
 /-- **The difference of two retraction pullbacks has a unique relative lift.**
-For two homotopy left inverses $r,s:X\to A$ of the inclusion, the difference
-$r^*-s^*:H^n(A;G)\to H^n(X;G)$ restricts to zero. There is a unique homomorphism
-$D_{r,s}:H^n(A;G)\to H^n(X,A;G)$ whose composite with the relative-to-absolute map is
-this difference. The sign convention is old extension minus new extension.
+Let $i:A\hookrightarrow X$ have homotopy left inverses $r,s:X\to A$. Fix an abelian group $G$
+and a degree $n\ge0$ in singular cohomology. The difference $r^*-s^*:H^n(A;G)\to H^n(X;G)$
+restricts to zero on $A$. If $j:H^n(X,A;G)\to H^n(X;G)$ is the relative-to-absolute map,
+there is a unique homomorphism $D_{r,s}:H^n(A;G)\to H^n(X,A;G)$ with $jD_{r,s}=r^*-s^*$.
+Thus the sign is the old extension minus the new extension.
 
 Source: Derived here for the retract-pair problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
@@ -148,10 +149,12 @@ theorem existsUnique_change (n : ℕ) : ∃! D : (singularCohomologyFunctor G n)
   exact ⟨_, eq, fun d hd => (cancel_mono (includeRel G P n)).mp (hd.trans eq.symm)⟩
 
 /-- **Changing a retraction changes only the relative coordinate, by a shear.**
-Keep $i:A\hookrightarrow X$ fixed and replace a homotopy left inverse $r$ with $s$.
-If a class has old coordinates $(a,b)$, its new coordinates are $(a,b+D_{r,s}(a))$.
-Here $D_{r,s}$ is the relative part, computed using $s$, of the extension $r^*a$;
-its image in ordinary cohomology is $r^*a-s^*a$. The restriction $a=i^*\alpha$ is unchanged.
+Let $i:A\hookrightarrow X$ have homotopy left inverses $r,s:X\to A$. Fix an abelian group $G$
+and a degree $n\ge0$ in singular cohomology. For $\alpha\in H^n(X;G)$, put $a=i^*\alpha$
+in $H^n(A;G)$. Its old relative coordinate $b_r$ is the unique class in $H^n(X,A;G)$ with
+$j b_r=\alpha-r^*a$, where $j:H^n(X,A;G)\to H^n(X;G)$ is the relative-to-absolute map.
+Changing from $r$ to $s$ sends $(a,b_r)$ to $(a,b_r+D_{r,s}(a))$, where $D_{r,s}(a)$ is the
+unique relative class with $jD_{r,s}(a)=r^*a-s^*a$.
 
 Source: Derived here from the splitting posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
@@ -180,10 +183,14 @@ variable {Q : TopPair.{u}} (f : P ⟶ Q)
 variable (t : Q.fst ⟶ Q.snd) (ht : TopCat.Homotopy (Q.map ≫ t) (𝟙 Q.snd))
 
 /-- **Pullback between retract pairs has a relative off-diagonal term.**
-Let $F:(X,A)\to(Y,B)$ be a map of pairs, with homotopy retractions $r:X\to A$ and
-$t:Y\to B$. Pulling back a class with coordinates $(a,b)$ gives subspace coordinate
-$F|_A^*a$. Its relative coordinate is the relative pullback of $b$ plus the relative part,
-computed using $r$, of $F^*t^*a$. No compatibility of $r$ and $t$ with $F$ is assumed.
+Let $F:(X,A)\to(Y,B)$ be a continuous map of pairs. Choose homotopy left inverses
+$r:X\to A$ and $t:Y\to B$ of the inclusions. Fix an abelian group $G$ and a degree $n\ge0$
+in singular cohomology. Write a class in $H^n(Y;G)$ in the coordinates for $t$ as $(a,b)$,
+with $a\in H^n(B;G)$ and $b\in H^n(Y,B;G)$. Its pullback in $H^n(X;G)$ has coordinates
+$((F|_A)^*a,F_{\rm rel}^*b+p_r(F^*t^*a))$ for $r$, where $F_{\rm rel}^*$ is the pullback
+from $H^n(Y,B;G)$ to $H^n(X,A;G)$. For $x\in H^n(X;G)$, $p_r(x)$ is the unique relative
+class with $j p_r(x)=x-r^*(x|_A)$ under the relative-to-absolute map $j:H^n(X,A;G)\to H^n(X;G)$.
+The retractions need not commute with $F$.
 
 Source: Derived here for the problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
