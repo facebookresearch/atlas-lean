@@ -2,13 +2,13 @@
 
 Adding common knowledge to arbitrary, group or coalition announcement logic makes satisfiability Σ¹₁-hard, so neither the valid nor the satisfiable formulas of these logics are recursively enumerable and none of them has a finitary axiomatization.
 
-**Theorem (Galimullin and Kuijer).** The satisfiability problems of the [logics APALC, GALC and CALC](quantified-announcement-logics-with-common.md), over models in which every agent's relation is an equivalence relation, are $\Sigma^1_1$-hard (Theorem 2 of the source). Consequently, the set of valid formulas of each of these logics is neither recursively enumerable nor co-recursively enumerable (Corollary 1), and none of the logics has a finitary axiomatization (Corollary 2).
+**Theorem (Galimullin and Kuijer).** The satisfiability problems of the [logics APALC, GALC and CALC](quantified-announcement-logics/quantified-announcement-logics-with-common.md), over models in which every agent's relation is an equivalence relation, are $\Sigma^1_1$-hard (Theorem 2 of the source). Consequently, the set of valid formulas of each of these logics is neither recursively enumerable nor co-recursively enumerable (Corollary 1), and none of the logics has a finitary axiomatization (Corollary 2).
 
 Without common knowledge, satisfiability of APAL, GAL and CAL with at least two agents is undecidable, by reductions from a tiling problem ([multi-agent quantified announcement satisfiability is undecidable](../multi-agent-quantified-satisfiability.md)). The source notes that its results do not generalize in any obvious way to arbitrary agent relations.
 
 ## Depends on
 
-- [Quantified public announcement logics with common knowledge](quantified-announcement-logics-with-common.md)
+- [Quantified public announcement logics with common knowledge](quantified-announcement-logics/quantified-announcement-logics-with-common.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
