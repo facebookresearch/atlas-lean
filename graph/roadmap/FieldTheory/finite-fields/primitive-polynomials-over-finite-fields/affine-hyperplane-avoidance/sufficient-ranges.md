@@ -20,7 +20,7 @@ Thus a single nonzero $\alpha$ of order $q^n-1$ avoids every $A_i$. The ranges a
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../finite-field-existence.md) supplies the finite fields. The [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md) is taken in $E^\times$, which has $q^n-1$ elements; here *primitive* means multiplicative order $q^n-1$, not just generation as a field extension. This is the same order condition as in [Order of the root of a primitive polynomial](../root-order-of.md).
-- A [Submodule](../../../../Algebra/modules/submodule.md) of $E$ over $\mathbb F_q$ is a linear subspace. An affine hyperplane is a translate of a subspace of codimension one; the dimension of any nonempty intersection in the general-position hypothesis is the dimension of its direction subspace.
+- A [Submodule](../../../../Algebra/modules/submodule.md) of $E$ over $\mathbb F_q$ is a linear subspace; in a [Hyperplane arrangement](../../../../Combinatorics/partially-ordered-sets/m-bius-algebras-and-flag-vectors/is-hyperplane-arrangement.md) in this vector space, each hyperplane is a translate of a codimension-one subspace, and the affine dimension of a nonempty intersection is the dimension of its direction subspace.
 
 ## Proof depends on
 
