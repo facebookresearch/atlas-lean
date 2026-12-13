@@ -118443,6 +118443,8 @@
 "MathlibExt.GameTheory.EvolutionaryGame.UnableToInvade": "1a1c346e23a2b875",
 "MathlibExt.GameTheory.EvolutionaryGame.symmetricGame": "de1ddc3a1457709b",
 "MathlibExt.GameTheory.EvolutionaryGame.symmetricGame_isNash_iff": "fc4fb7ae8c68a554",
+"MathlibExt.GameTheory.ExclusionDurationCost.duration": "0483e673097812b7",
+"MathlibExt.GameTheory.ExclusionDurationCost.severity": "9c66993f59816ed0",
 "MathlibExt.GameTheory.ExplicitBimatrix": "887abbf5a46d19dd",
 "MathlibExt.GameTheory.ExplicitBimatrix.cast_colExpected": "51007406cd3da00c",
 "MathlibExt.GameTheory.ExplicitBimatrix.cast_colPurePayoff": "8918808b84dc6b72",

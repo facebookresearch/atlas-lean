@@ -29,14 +29,13 @@ authors' 13 December 2016 edition, Definition 6.4.5, p. 131, describes permanent
 punishment after deviation. The normalized temporary-exclusion loss is defined here. -/
 def severity (d : ℝ) (k : ℕ) := 1 - d ^ k
 
-/-- **Efficient deterrence lotteries use consecutive durations.** A finite lottery over
-nonnegative integer lengths must achieve at least a target between the discounted losses
-at $n$ and $n+1$, with interpolation weight $t∈[0,1]$. Minimum expected time away is
-$n+t$. It is attained by placing probabilities $1-t,t$ at those two dates. Every feasible
-lottery attains the bound exactly when the target is met with equality and no other
-duration has positive mass. In particular a target equal to the loss at an integer date
-has a deterministic optimum. Durations elsewhere, even if combined with immediate
-return, require strictly more expected time.
+/-- **Efficient deterrence lotteries use consecutive durations.** Fix a discount factor $d\in(0,1)$.
+A finite lottery over nonnegative integer lengths must achieve at least a target between the
+discounted losses at $n$ and $n+1$, with interpolation weight $t∈[0,1]$. Minimum expected time away
+is $n+t$. It is attained by placing probabilities $1-t,t$ at those two dates. Every feasible lottery
+attains the bound exactly when the target is met with equality and no other duration has positive
+mass. In particular a target equal to the loss at an integer date has a deterministic optimum.
+Durations elsewhere, even if combined with immediate return, require strictly more expected time.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 6.4.5, p. 131, concerns a lasting
