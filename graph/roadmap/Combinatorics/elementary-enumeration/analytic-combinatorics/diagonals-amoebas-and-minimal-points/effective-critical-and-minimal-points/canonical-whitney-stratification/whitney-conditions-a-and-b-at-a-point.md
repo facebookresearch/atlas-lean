@@ -7,6 +7,14 @@ Tangent spaces $T_{X,x}$ at points $x\in X^\circ$ are complex linear subspaces o
 - The pair $(X^\circ,Y)$ satisfies **Whitney's condition (a)** at $0$ if, for some such local embedding, every sequence of points $x_i\in X^\circ$ tending to $0$ along which $T_{X,x_i}$ converges has $\lim T_{X,x_i}\supseteq T_{Y,0}$.
 - The pair $(X^\circ,Y)$ satisfies **Whitney's condition (b)** at $0$ if, for some such local embedding and retraction $\rho$, every sequence of points $x_i\in X^\circ\setminus Y$ tending to $0$, along which $T_{X,x_i}$ converges and the complex line through $x_i$ and $\rho(x_i)$ converges, has its limit line contained in $\lim T_{X,x_i}$.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - B. Teissier, "Variétés polaires II: multiplicités polaires, sections planes, et conditions de Whitney", in *Algebraic Geometry (La Rábida, 1981)*, Lecture Notes in Mathematics 961 (Springer, 1982), 314–491, Chapter III, §1, Definition 1.1, printed p. 383, and §2, 2.2 and Definition 2.2.1, printed pp. 389–390.

@@ -14,5 +14,5 @@ Let $X$ be a reduced, locally equidimensional complex analytic space with canoni
 
 ## Sources
 
-- B. Teissier, "Variétés polaires II: multiplicités polaires, sections planes, et conditions de Whitney", in *Algebraic Geometry (La Rábida, 1981)*, Lecture Notes in Mathematics 961 (Springer, 1982), 314–491, Chapter VI, §3, Proposition 3.2, its proof (which assumes the strata connected) and the remark after it, that the canonical stratification is minimal among all Whitney stratifications of $X$, printed pp. 479–480.
+- B. Teissier, "Variétés polaires II: multiplicités polaires, sections planes, et conditions de Whitney", in *Algebraic Geometry (La Rábida, 1981)*, Lecture Notes in Mathematics 961 (Springer, 1982), 314–491, Chapter VI, §3, Proposition 3.2, its proof and the remark after it, that the canonical stratification is minimal among all Whitney stratifications of $X$, printed pp. 479–480.
 - Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition (Cambridge University Press, 2024), §8.2.1, the paragraph containing (8.2), printed p. 243 ("every Whitney stratification of V is a refinement of this canonical stratification"). [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)

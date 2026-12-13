@@ -13,6 +13,10 @@ The **canonical filtration** of $X$ is the decreasing sequence $X=F_0\supseteq F
 - [Polar multiplicities of a complex analytic germ](polar-multiplicities-of-an-analytic-germ.md)
 - [Polar multiplicities are locally constant off a nowhere dense set](polar-multiplicities-are-generically-constant.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - B. Teissier, "Variétés polaires II: multiplicités polaires, sections planes, et conditions de Whitney", in *Algebraic Geometry (La Rábida, 1981)*, Lecture Notes in Mathematics 961 (Springer, 1982), 314–491, Chapter VI, §3, the construction preceding Proposition-Definition 3.1 in its second form, by polar multiplicities, printed pp. 478–479.

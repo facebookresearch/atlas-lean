@@ -13,6 +13,10 @@ At a nonsingular point of $X$ it is $(1,0,\dots,0)$.
 - [Hilbert Samuel Multiplicity](../../../../../../Algebra/not-yet-classified/lech-multiplicity-conjecture-for-flat-local-exte/hilbert-samuel-multiplicity.md)
 - [General polar multiplicities do not depend on the projection](polar-multiplicities-do-not-depend-on-choices.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - B. Teissier, "Variétés polaires II: multiplicités polaires, sections planes, et conditions de Whitney", in *Algebraic Geometry (La Rábida, 1981)*, Lecture Notes in Mathematics 961 (Springer, 1982), 314–491, Chapter I, §4, Proposition-Definition, printed pp. 339–340 (the multiplicity $e(I)$ of an ideal of finite colength in a Noetherian local ring); Chapter IV, introduction, printed p. 417 (the sequence $M(X,0)$ and $P_0(X,0)=(X,0)$), §1, Definition 1.4, printed p. 421, and §3, Theorem 3.1, printed p. 425; Chapter VI, §3, printed pp. 478–479 (the notation $M_{X,x}$ and its value $(1,0,\dots,0)$ at a general point).
