@@ -14,31 +14,16 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Emulation with one exchange of bits
 
-A finite-register special case of the *shape* of Canetti's UC4SS definitions, not an
-interpreter for all polynomial-time interactive machines. There are three wired roles: the
-environment (0), intermediary (1) and sole main party (2). These labels identify endpoints in
-the fixed schedule, not three external identities in the UC4SS sense. There an external identity
-is absent from the protocol but has a subroutine in it. Here there is no sender-ID field or
-choice of apparent sender. Each directed wire carries one bit. The environment chooses
-its input to 2 and command to 1; 1 writes to the backdoor of 2; 2 returns an API output to 0
-and a backdoor output to 1; 1 reports to 0, which outputs one bit. The two return handlers
-are finite tables chosen during the respective first activations. There is no other schedule,
-external ID translation, spawning, corruption or subroutine composition.
+An environment, an intermediary and a single protocol party exchange bits in a fixed order.
+Each is given by one finite program for all security parameters. The environment alone can scan
+an auxiliary bit string. The observable result is the environment's final bit.
 
-Programs below are uniform finite syntax, not one circuit or arbitrary oracle per security
-parameter. The parameter is supplied in unary to a public loop controller. A fixed polynomial
-in that parameter specifies a loop count or prefix-read length. Count *unrolled* table lookups,
-coin draws and scanned cells, not the cost of a Lean evaluation. Copying fixed-width registers,
-routing and loop indexing are wiring, not charged gates. This is a polynomial-size schedule
-uniformly generated from fixed syntax; it does not identify gate counts with steps on a UC RAM.
-An auxiliary string of any finite length is presented read-only to 0; it is not copied in its
-entirety at unit cost. Each scan starts at the first cell and pads with an end marker. No gate
-has an infinite table or receives the whole string, a clock function, or the parameter as advice.
-
-Source: R. Canetti, *Universally Composable Security: A Tutorial*, UC/EasyUC Summer School,
-Boston University, 2025, <https://www.bu.edu/riscs/files/2025/08/Canetti.pdf>, slides 15–24
-(static execution, resources and emulation), 25–27 (ideal wrappers), 50–53 (dummy reduction).
-The finite language, fixed schedule and gate accounting here are additional restrictions.
+Source: R. Canetti,
+[*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf),
+UC/EasyUC Summer School, Boston University (2025), slides 17, 20–24 (output, interfaces, time and
+emulation), 26–27 (ideal protocol and realization), and 50–53 (the dummy criterion and its proof).
+The finite programs, gate costs and one-bit schedule are the model used here, not the tutorial's
+machine semantics.
 -/
 
 @[expose] public section
@@ -48,14 +33,14 @@ namespace Cslib.Crypto.OneExchange
 open Cslib.Crypto.Framework
 open scoped Cslib.Probability.PMF
 
-/-- **Uniform finite-register programs.** A program is a finite expression built from tables,
-each a function from one finite set to another; a fresh fair coin; sequential composition; a step
-that keeps its input beside its output; and iteration of a body $q(k)$ times, for a fixed
-polynomial $q$ with natural coefficients in the unary security parameter $k$. An open program may
-also scan the auxiliary bit string a bounded number of cells, and a closed program can be
-embedded in an open one. The same program serves at every security parameter.
-
-Source: Derived here. -/
+/-- **Uniform finite-register programs.**
+An open or closed program with given input and output types is built from the following
+instructions: a table between finite sets; a coin with no input and one bit of output; two
+programs run in sequence; a program that returns its input alongside its result; or a loop
+that repeats a program on one state type $q(k)$ times. Here $k$ is a natural security parameter
+and $q$ is a fixed polynomial with natural coefficients. An open program can also scan $q(k)$
+cells of an auxiliary bit string, updating a finite state with a bit or an end marker, or run a
+closed program. The syntax does not depend on $k$. -/
 inductive Program : Bool → Type → Type → Type 1 where
   | table {v α β} [Fintype α] [Fintype β] (f : α → β) : Program v α β
   | coin {v} : Program v Unit Bool
@@ -65,12 +50,11 @@ inductive Program : Bool → Type → Type → Type 1 where
   | scan {α} [Fintype α] (count : Polynomial ℕ) (step : α → Option Bool → α) : Program true α α
   | embed {α β} (body : Program false α β) : Program true α β
 
-/-- **Polynomial gate clock.** The clock of a program is a polynomial in the security parameter
-$k$: a table and a coin cost $1$, sequential composition adds the clocks, keeping the input and
-embedding a closed program add nothing, iterating a body $q(k)$ times multiplies its clock by $q$,
-and a scan of $q(k)$ cells costs $q$, one per cell read, end markers included.
-
-Source: Derived here. -/
+/-- **Polynomial gate clock.**
+The clock of an open or closed program is a polynomial with natural coefficients. A table or a
+coin has clock $1$; sequencing adds clocks; keeping the input or embedding a closed program
+leaves its clock unchanged. A loop with count polynomial $q$ and body clock $c$ has clock $qc$;
+a scan with count polynomial $q$ has clock $q$. -/
 noncomputable def Program.clock {v α β} : Program v α β → Polynomial ℕ
   | @Program.table _ _ _ _ _ _ | .coin => 1
   | .seq f g => f.clock + g.clock
@@ -78,24 +62,22 @@ noncomputable def Program.clock {v α β} : Program v α β → Polynomial ℕ
   | .loop p f => p * f.clock
   | @Program.scan _ _ p _ => p
 
-/-- **Bounded scan of the auxiliary tape.** Scanning $n$ cells of a bit string $z$ from a state
-$a$ updates the state $n$ times, each time with the next bit of $z$, or with an end marker once
-$z$ is used up. With $n = 0$ it reads nothing.
-
-Source: Derived here. -/
+/-- **Bounded scan of the auxiliary tape.**
+Given a state update, an initial state $a$, a finite bit string $z$ and a natural number $n$,
+the scan returns the state after $n$ updates, starting at $a$. Each update takes the next bit
+of $z$ in order, or an end marker if no bit remains. When $n=0$ the result is $a$. -/
 def scanPrefix {α : Type} (step : α → Option Bool → α) : ℕ → List Bool → α → α
   | 0, _, a => a
   | k + 1, z, a => scanPrefix step k z.tail (step a z.head?)
 
-/-- **Output law of a finite-register program.** At security parameter $k$ and auxiliary bit
-string $z$, a program maps each input $a$ to a probability distribution on its outputs: a table
-gives its value at $a$; a coin gives a fair bit; a sequential composition runs its second part on
-the output of its first, with fresh randomness; keeping the input pairs $a$ with the output;
-iterating $q(k)$ times runs the body that often, each time with fresh randomness; a scan of $q(k)$
-cells reads the first $q(k)$ cells of $z$; and an embedded closed program runs on the empty
-string.
-
-Source: Derived here. -/
+/-- **Output law of a finite-register program.**
+For a natural security parameter $k$, a finite auxiliary bit string $z$ and an input $a$,
+a program gives a probability distribution on outputs. A table returns its value at $a$;
+a coin returns a fair bit. Sequencing samples the first output and runs the second program on it;
+keeping the input pairs $a$ with the sampled output. A loop with count polynomial $q$ starts
+at $a$ and runs its body $q(k)$ times, sampling at each step. A scan with count polynomial $q$
+returns the state after $q(k)$ updates from $a$ along $z$, using end markers after the last bit.
+An embedded closed program runs on $a$ with empty auxiliary string. -/
 noncomputable def Program.eval {v α β} (k : ℕ) (z : List Bool) : Program v α β → α → PMF β
   | @Program.table _ _ _ _ _ f, a => PMF.pure (f a)
   | .coin, _ => fairCoin
@@ -106,11 +88,10 @@ noncomputable def Program.eval {v α β} (k : ℕ) (z : List Bool) : Program v �
   | .embed f, a => f.eval k [] a
 termination_by structural c => c
 
-/-- **Environment inputs and output table.** The first activation of the environment chooses an
-input bit for the main party, a command bit for the intermediary, and an output table that maps
-the main party's reply bit and the intermediary's report bit to the final bit.
-
-Source: Derived here. -/
+/-- **Environment inputs and output table.**
+An environment plan consists of a bit to send to the main party, a command bit for the
+intermediary, and a table that takes the party's reply bit and the intermediary's report bit,
+in that order, to the environment's output bit. -/
 structure Plan where
   input : Bool
   command : Bool
@@ -121,41 +102,37 @@ abbrev Environment := Program true Unit Plan
 abbrev Intermediary := Program false Bool (Bool × (Bool → Bool))
 abbrev Protocol := Program false (Bool × Bool) (Bool × Bool)
 
-/-- **One-exchange execution law.** Take a protocol $\pi$, a closed program from pairs of bits to
-pairs of bits; an environment $E$, an open program that chooses its first activation; and an
-intermediary $A$, a closed program that maps a bit to a bit and a table on bits. At security
-parameter $k$ and auxiliary string $z$: $E$ gives an input bit $x$, a command bit $m$ and an
-output table $o$; $A$ maps $m$ to a backdoor bit $u$ and a return table $r$; $\pi$ maps $(x, u)$
-to a reply bit $y$ and a backdoor reply bit $v$; and the final bit is $o(y, r(v))$. Only $E$ reads
-$z$, the three programs use independent randomness, and no message carries an address or a
-sender. The execution law is the probability distribution of the final bit.
+/-- **One-exchange execution law.**
+At natural security parameter $k$ and finite auxiliary bit string $z$, sample an input bit $x$,
+a command bit $m$ and an observation table $o$ from the environment $E$ on $z$. Run the
+intermediary $A$ on $m$ to obtain a backdoor bit $u$ and a return table $r$. Run the protocol
+$\pi$ on $(x,u)$ to obtain a reply bit $y$ and a backdoor reply bit $v$. Both $A$ and $\pi$
+run at $k$ with empty auxiliary string. The execution law is the distribution of $o(y,r(v))$.
 
-Source: Derived here, as the one-exchange case of the protocol execution of R. Canetti,
+Source: R. Canetti,
 [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf),
-UC/EasyUC Summer School, Boston University (2025), slides 17 and 20–21. -/
+UC/EasyUC Summer School, Boston University (2025), slides 17 and 20–21. The tutorial gives the
+binary output and the environment, adversary and protocol interfaces; the fixed exchange of bits
+and its two return tables are defined here. -/
 noncomputable def exec (π : Protocol) (E : Environment) (A : Intermediary) (k : ℕ)
     (z : List Bool) : PMF Bool :=
   (E.eval k z ()).bind fun e => (A.eval k [] e.command).bind fun a =>
     (π.eval k [] (e.input, a.1)).map fun r => e.observe r.1 (a.2 r.2)
 
-/-- **Closeness of final-bit ensembles.** Two families $X(k, z)$ and $Y(k, z)$ of probability
-distributions on bits, indexed by the security parameter $k$ and the finite bit strings $z$, are
-close when the function
-$k \mapsto \sup_z |\Pr[X(k, z) = 1] - \Pr[Y(k, z) = 1]|$ is negligible. Only the final bits
-are compared.
-
-Source: Derived here, as the bit-output case of the indistinguishability of executions in R.
-Canetti, [*Universally Composable Security: A
-Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston
-University (2025), slide 23. -/
+/-- **Closeness of final-bit ensembles.**
+Let $X(k,z)$ and $Y(k,z)$ be distributions on bits, indexed by a natural security parameter $k$
+and a finite auxiliary bit string $z$. They are close if there is a negligible rational-valued
+function of $k$ bounding, for every $k$, the supremum over all $z$ of
+$|\Pr[X(k,z)=1]-\Pr[Y(k,z)=1]|$. -/
 def Close (X Y : ℕ → List Bool → PMF Bool) : Prop :=
   NegligibleAdv (fun k => ⨆ z, advantage (X k z) (Y k z))
 
-/-- **Uniform threshold criterion for bit ensembles.** For families $X(k, z)$ and $Y(k, z)$ of
-probability distributions on bits, let $a(k, z) = |\Pr[X(k, z) = 1] - \Pr[Y(k, z) = 1]|$. Then
-$X$ and $Y$ are close if and only if for each $c \in \mathbb N$ there is a $K \in \mathbb N$
-such that $a(k, z) \le 1/k^c$ for every $k \ge K$ and every finite bit string $z$. One $K$ serves
-all $z$. Here $1/0$ is read as $0$.
+/-- **Uniform threshold criterion for bit ensembles.**
+For two families $X(k,z)$ and $Y(k,z)$ of bit distributions, let $k$ range over natural security
+parameters and $z$ over finite auxiliary bit strings. The families are close if and only if for
+every natural exponent $c$ there is a natural threshold $K$ such that, for all $k\ge K$ and
+all $z$, the absolute difference of their probabilities of $1$ is at most $1/k^c$. Division by
+zero has value zero.
 
 Source: Derived here. -/
 theorem close_iff {X Y : ℕ → List Bool → PMF Bool} : Close X Y ↔
@@ -171,40 +148,51 @@ theorem close_iff {X Y : ℕ → List Bool → PMF Bool} : Close X Y ↔
     obtain ⟨K, hK⟩ := h c
     exact ⟨K, fun k hk => ciSup_le (hK k hk)⟩
 
-/-- **Qualitative one-exchange emulation.** A protocol $\pi$ emulates $\phi$ when for every
-intermediary $A$ there is an intermediary $S$ such that for every environment $E$, the execution
-laws of $\pi$ with $E$ and $A$ and of $\phi$ with $E$ and $S$ are close. Every program has a
-polynomial gate clock, and $S$ is chosen before $E$, the parameter and the auxiliary string.
+/-- **Qualitative one-exchange emulation.**
+A one-exchange protocol $\pi$ emulates a one-exchange protocol $\phi$ if for each intermediary
+$A$ there is one simulator $S$ such that the following holds for every environment $E$: the
+final-bit law of $\pi$ with $E,A$ is close to that of $\phi$ with $E,S$. For each $E$, closeness
+bounds the difference in probabilities of $1$ by a negligible function of the security parameter,
+uniformly over the common auxiliary input.
 
-Source: Derived here, as the one-exchange case of protocol emulation in R. Canetti, [*Universally
-Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC
-Summer School, Boston University (2025), slides 22–23. -/
+Source: R. Canetti,
+[*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf),
+UC/EasyUC Summer School, Boston University (2025), slides 22–23, for the order of the simulator and
+environment quantifiers in polynomial-time static-system emulation. Here they range over
+finite-register programs for one exchange of bits. -/
 def Emulates (π φ : Protocol) : Prop :=
   ∀ A : Intermediary, ∃ S : Intermediary, ∀ E : Environment, Close (exec π E A) (exec φ E S)
 
-/-- **Quantitative one-exchange emulation.** Let $\delta : \mathbb N \to \mathbb N$ and
-$\varepsilon : \mathbb N \to \mathbb R$. A protocol $\pi$ emulates $\phi$ with overhead $\delta$
-and slack $\varepsilon$ when for every intermediary $A$ and every $t_A : \mathbb N \to \mathbb N$
-with $c_A(k) + 1 \le t_A(k)$ for all $k$, where $c_A$ is the gate clock of $A$ and the $1$
-counts its return lookup, there is an intermediary $S$ with $c_S(k) + 1 \le \delta(t_A(k))$ for
-all $k$, such that for every environment $E$, parameter $k$, bound $t_E \ge c_E(k) + 1$ and
-auxiliary string $z$, the total variation distance between the execution laws of $\pi$ with $E$
-and $A$ and of $\phi$ with $E$ and $S$ at $k$ and $z$ is less than $\varepsilon(t_E)$. Neither
-$\delta$ nor $\varepsilon$ need be monotone.
+/-- **Quantitative one-exchange emulation.**
+Let $\delta:\mathbb N\to\mathbb N$ be the overhead and $\varepsilon:\mathbb N\to\mathbb R$ the
+slack. Write $c_P(k)$ for the gate clock of a program $P$ at natural security parameter $k$.
+Protocol $\pi$ emulates protocol $\phi$ within these bounds if for every intermediary $A$ and
+every $t_A:\mathbb N\to\mathbb N$ with $c_A(k)+1\le t_A(k)$ for all $k$, there exists one
+simulator $S$ satisfying both conditions:
 
-Source: Derived here, as the one-exchange case of the quantitative formulation in R. Canetti,
+- For every $k$, $c_S(k)+1\le\delta(t_A(k))$.
+- For every environment $E$, every $k$, every natural $t_E\ge c_E(k)+1$ and every finite
+  auxiliary bit string $z$, the total variation distance between the final-bit laws of $\pi$
+  with $E,A$ and $\phi$ with $E,S$, both at $(k,z)$, is strictly less than $\varepsilon(t_E)$.
+
+Source: R. Canetti,
 [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf),
-UC/EasyUC Summer School, Boston University (2025), slide 24. -/
+UC/EasyUC Summer School, Boston University (2025), slide 24, for simulator time and the strict total
+variation bound in terms of environment time. The gate clocks and the extra unit
+for each return lookup belong to this one-exchange model. -/
 def EmulatesWithin (δ : ℕ → ℕ) (ε : ℕ → ℝ) (π φ : Protocol) : Prop :=
   ∀ (A : Intermediary) (tA : ℕ → ℕ), (∀ k, A.clock.eval k + 1 ≤ tA k) →
     ∃ S : Intermediary, (∀ k, S.clock.eval k + 1 ≤ δ (tA k)) ∧
       ∀ (E : Environment) (k tE : ℕ), E.clock.eval k + 1 ≤ tE → ∀ z,
         dist (exec π E A k z) (exec φ E S k z) < ε tE
 
-/-- **One-exchange quantitative transitivity.** If $\pi$ emulates $\phi$ with overhead
+/-- **One-exchange quantitative transitivity.**
+Let $\pi$, $\phi$ and $\psi$ be one-exchange protocols, with overhead functions
+$\delta_1,\delta_2:\mathbb N\to\mathbb N$ and slack functions
+$\varepsilon_1,\varepsilon_2:\mathbb N\to\mathbb R$. If $\pi$ emulates $\phi$ with overhead
 $\delta_1$ and slack $\varepsilon_1$, and $\phi$ emulates $\psi$ with overhead $\delta_2$ and
-slack $\varepsilon_2$, then $\pi$ emulates $\psi$ with overhead $\delta_2 \circ \delta_1$ and
-slack $\varepsilon_1 + \varepsilon_2$.
+slack $\varepsilon_2$, then $\pi$ emulates $\psi$ with overhead $\delta_2\circ\delta_1$ and
+pointwise slack $\varepsilon_1+\varepsilon_2$.
 
 Source: Derived here. -/
 theorem EmulatesWithin.trans {δ₁ δ₂ : ℕ → ℕ} {ε₁ ε₂ : ℕ → ℝ} {π φ ψ : Protocol}
@@ -216,44 +204,51 @@ theorem EmulatesWithin.trans {δ₁ δ₂ : ℕ → ℕ} {ε₁ ε₂ : ℕ → 
   exact ⟨T, hT, fun E k tE hE z => (dist_triangle _ (exec φ E S k z) _).trans_lt
     (add_lt_add (hπ E k tE hE z) (hφ E k tE hE z))⟩
 
-/-- **One-exchange ideal protocol.** For a box $B$, a closed program from pairs of bits to pairs
-of bits, the ideal protocol $I_B$ passes the input pair to $B$ through an identity table and the
-output pair of $B$ back through another: the main party relays the input bit and the reply bit
-between the environment and $B$, and the backdoor bits pass directly between the intermediary and
-$B$. The two relays cost two table lookups, counted in the protocol.
+/-- **One-exchange ideal protocol.**
+For a closed box $B$ from pairs of bits to pairs of bits, the ideal protocol $I_B$ applies an
+identity table to the input pair, runs $B$ on that pair, then applies an identity table to the
+output pair.
 
-Source: Derived here, as the one-party case of the ideal protocol of R. Canetti, [*Universally
-Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC
-Summer School, Boston University (2025), slides 25–26. -/
+Source: R. Canetti,
+[*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf),
+UC/EasyUC Summer School, Boston University (2025), slide 26, for forwarding between the parties and
+the ideal functionality. The pair of identity tables is the one-party, one-exchange construction
+used here. -/
 def idealProtocol (box : Program false (Bool × Bool) (Bool × Bool)) : Protocol :=
   ((Program.table id).seq box).seq (.table id)
 
-/-- **Identity relays preserve the execution law.** For every box $B$, environment $E$,
-intermediary $S$, parameter $k$ and auxiliary string $z$, the execution law of the ideal protocol
-$I_B$ with $E$ and $S$ equals that of $B$ itself, run as the protocol, with $E$ and $S$.
+/-- **Identity relays preserve the execution law.**
+For every one-exchange box $B$, environment $E$, intermediary $S$, natural security parameter
+$k$ and finite auxiliary bit string $z$, the final-bit law of the ideal protocol for $B$ with
+$E,S$ at $(k,z)$ equals that of $B$ run directly as the protocol with the same $E,S,k,z$.
 
 Source: Derived here. -/
 theorem exec_idealProtocol (box : Protocol) (E : Environment) (S : Intermediary) (k : ℕ)
     (z : List Bool) : exec (idealProtocol box) E S k z = exec box E S k z := by
   simp [exec, idealProtocol, Program.eval, PMF.bind_pure]
 
-/-- **One-exchange realization.** A protocol $\pi$ realizes a box $B$ when $\pi$ emulates the
-ideal protocol $I_B$ qualitatively. In $I_B$ the main party relays the environment's input bit to
-$B$ and the reply bit of $B$ back, while the simulator gives the backdoor input bit of $B$ and
-receives its backdoor reply bit directly.
+/-- **One-exchange realization.**
+A one-exchange protocol $\pi$ realizes a closed box $B$ from pairs of bits to pairs of bits when
+$\pi$ qualitatively emulates the ideal protocol $I_B$. In $I_B$ the API input and reply are
+relayed unchanged between the environment and $B$, and the backdoor input and reply pass
+unchanged between the simulator and $B$.
 
-Source: Derived here, as the one-exchange case of realization in R. Canetti, [*Universally
-Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC
-Summer School, Boston University (2025), slides 26–27. -/
+Source: R. Canetti,
+[*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf),
+UC/EasyUC Summer School, Boston University (2025), slides 26–27, for the ideal forwarding parties,
+the simulator's backdoor to the functionality and realization by emulation. Here there is one
+party and one exchange of bits. -/
 def Realizes (π : Protocol) (box : Program false (Bool × Bool) (Bool × Bool)) : Prop :=
   Emulates π (idealProtocol box)
 
-/-- **Two-way forwarding intermediary.** The dummy intermediary sends the environment's command
-bit unchanged to the backdoor and reports the backdoor reply bit unchanged.
+/-- **Two-way forwarding intermediary.**
+On command bit $m$ the dummy intermediary returns $m$ as the backdoor input and the identity
+function on bits as its return table: a backdoor reply bit is reported unchanged.
 
-Source: Derived here, as the one-party case of the dummy adversary of R. Canetti, [*Universally
-Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC
-Summer School, Boston University (2025), slide 50. -/
+Source: R. Canetti,
+[*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf),
+UC/EasyUC Summer School, Boston University (2025), slide 50, for the adversary that forwards in both
+directions. The one-exchange model has a single party and forwards bits without addresses. -/
 def dummy : Intermediary := .table fun m => (m, id)
 
 -- Put A in the environment. Its return table becomes part of the environment's observation.
@@ -274,14 +269,16 @@ private theorem exec_absorb_dummy (π : Protocol) (E : Environment) (A : Interme
     (k : ℕ) (z : List Bool) : exec π (absorb E A) dummy k z = exec π E A k z := by
   simp [exec, absorb, dummy, Program.eval, PMF.bind_bind, PMF.bind_map]
 
-/-- **Dummy sufficiency for one exchange.** A protocol $\pi$ emulates $\phi$ if and only if
-there is one intermediary $D$ such that for every environment $E$, the execution laws of $\pi$
-with $E$ and the dummy intermediary and of $\phi$ with $E$ and $D$ are close. The intermediary
-$D$ is chosen before $E$, the parameter and the auxiliary string.
+/-- **Dummy sufficiency for one exchange.**
+A one-exchange protocol $\pi$ emulates $\phi$ if and only if there is one intermediary $D$ such
+that for every environment $E$, the final-bit law of $\pi$ with $E$ and the forwarding dummy is
+close to that of $\phi$ with $E$ and $D$. For each $E$ the comparison is uniform over the common
+auxiliary input as the security parameter grows; $D$ is chosen before $E$.
 
-Source: Derived here, as the one-exchange case of the dummy-adversary claim of R. Canetti,
+Source: R. Canetti,
 [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf),
-UC/EasyUC Summer School, Boston University (2025), slide 50, proved on slides 51–53. -/
+UC/EasyUC Summer School, Boston University (2025), slide 50, for the qualitative dummy-adversary
+criterion in static systems. The equivalence here is for one exchange of bits. -/
 theorem emulates_iff_dummy (π φ : Protocol) : Emulates π φ ↔
     ∃ D : Intermediary, ∀ E : Environment, Close (exec π E dummy) (exec φ E D) := by
   refine ⟨fun h => h dummy, ?_⟩

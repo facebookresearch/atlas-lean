@@ -1,10 +1,10 @@
 # One-exchange realization
 
-A protocol $\pi$ realizes a box $B$ when $\pi$ emulates the
-ideal protocol $I_B$ qualitatively. In $I_B$ the main party relays the environment's input bit to
-$B$ and the reply bit of $B$ back, while the simulator gives the backdoor input bit of $B$ and
-receives its backdoor reply bit directly.
+A one-exchange protocol $\pi$ realizes a closed box $B$ from pairs of bits to pairs of bits when
+$\pi$ qualitatively emulates the ideal protocol $I_B$. In $I_B$ the API input and reply are
+relayed unchanged between the environment and $B$, and the backdoor input and reply pass
+unchanged between the simulator and $B$.
 
 ## Sources
 
-- Derived here, as the one-exchange case of realization in R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slides 26–27.
+- R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slides 26–27, for the ideal forwarding parties, the simulator's backdoor to the functionality and realization by emulation. Here there is one party and one exchange of bits.

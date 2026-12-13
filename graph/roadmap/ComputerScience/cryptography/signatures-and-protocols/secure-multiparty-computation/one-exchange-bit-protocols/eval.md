@@ -1,13 +1,9 @@
 # Output law of a finite-register program
 
-At security parameter $k$ and auxiliary bit
-string $z$, a program maps each input $a$ to a probability distribution on its outputs: a table
-gives its value at $a$; a coin gives a fair bit; a sequential composition runs its second part on
-the output of its first, with fresh randomness; keeping the input pairs $a$ with the output;
-iterating $q(k)$ times runs the body that often, each time with fresh randomness; a scan of $q(k)$
-cells reads the first $q(k)$ cells of $z$; and an embedded closed program runs on the empty
-string.
-
-## Sources
-
-- Derived here.
+For a natural security parameter $k$, a finite auxiliary bit string $z$ and an input $a$,
+a program gives a probability distribution on outputs. A table returns its value at $a$;
+a coin returns a fair bit. Sequencing samples the first output and runs the second program on it;
+keeping the input pairs $a$ with the sampled output. A loop with count polynomial $q$ starts
+at $a$ and runs its body $q(k)$ times, sampling at each step. A scan with count polynomial $q$
+returns the state after $q(k)$ updates from $a$ along $z$, using end markers after the last bit.
+An embedded closed program runs on $a$ with empty auxiliary string.
