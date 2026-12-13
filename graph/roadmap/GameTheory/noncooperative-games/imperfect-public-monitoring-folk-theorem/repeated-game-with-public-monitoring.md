@@ -7,4 +7,3 @@ In the repeated game with discount factor $\delta\in(0,1)$, the stage game is pl
 ## Sources
 
 - Drew Fudenberg, David Levine, and Eric Maskin, "The Folk Theorem with Imperfect Public Information", *Econometrica* 62(5):997–1039, 1994, [doi:10.2307/2951505](https://doi.org/10.2307/2951505).
-- George J. Mailath and Larry Samuelson, *Repeated Games and Reputations: Long-Run Relationships*, Oxford University Press, 2006, Chapter 9.

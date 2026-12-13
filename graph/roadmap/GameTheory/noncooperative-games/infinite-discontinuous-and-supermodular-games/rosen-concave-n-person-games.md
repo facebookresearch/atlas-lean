@@ -38,5 +38,4 @@ $$
 ## Sources
 
 - J. B. Rosen, "Existence and Uniqueness of Equilibrium Points for Concave $N$-Person Games", *Econometrica* 33(3):520–534, 1965, [doi:10.2307/1911749](https://doi.org/10.2307/1911749).
-- John C. Goodman, "A Note on Existence and Uniqueness of Equilibrium Points for Concave $N$-Person Games", *Econometrica* 48(1):251, 1980, Lemma (sufficient condition for negative definiteness of $G(x,r)+G(x,r)^{\top}$).
 - Asu Ozdaglar, *MIT 6.254 Game Theory with Engineering Applications, Lecture 6: Continuous and Discontinuous Games*, Spring 2010, Section 3, Definition 4 and Theorem 4, pp. 6-10–6-11 (diagonal strict concavity and uniqueness of pure Nash equilibrium for concave $N$-person games).
