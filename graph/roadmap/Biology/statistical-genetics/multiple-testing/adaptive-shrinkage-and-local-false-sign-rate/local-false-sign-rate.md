@@ -1,27 +1,19 @@
 # Local false discovery rate and local false sign rate
 
-In the [adaptive shrinkage model](adaptive-shrinkage-unimodal-mixture-model.md) with fitted $\hat\pi$, define for each effect $j$ the **local false discovery rate**
+Let $J,K$ be nonnegative integers, $\sigma_0=0<\sigma_1<\cdots<\sigma_K$ a finite scale grid, and $\hat\pi$ any nonnegative vector with $K+1$ entries summing to $1$. Use the [adaptive shrinkage posterior](adaptive-shrinkage-unimodal-mixture-model.md) with these scales and weights for each real observation $\hat\beta_j$ and positive standard error $\hat s_j$. No likelihood-maximization or dense-grid assumption is imposed. Define for each effect $j$ the **local false discovery rate**
 
-$$\mathrm{lfdr}_j = \Pr(\beta_j = 0 \mid \hat\beta, \hat s, \hat\pi),$$
+$$\mathrm{lfdr}_j = \Pr(\beta_j = 0 \mid \hat\beta_j, \hat s_j, \hat\pi),$$
 
 and the **local false sign rate**
 
-$$\mathrm{lfsr}_j = \min\big[\Pr(\beta_j \ge 0 \mid \hat\beta, \hat s, \hat\pi),\ \Pr(\beta_j \le 0 \mid \hat\beta, \hat s, \hat\pi)\big],$$
+$$\mathrm{lfsr}_j = \min\big[\Pr(\beta_j \ge 0 \mid \hat\beta_j, \hat s_j, \hat\pi),\ \Pr(\beta_j \le 0 \mid \hat\beta_j, \hat s_j, \hat\pi)\big],$$
 
-the posterior probability of getting the sign of $\beta_j$ wrong if forced to declare it positive or negative. Then
+the posterior probability of getting the sign of $\beta_j$ wrong if forced to declare it positive or negative. Here each posterior given $(\hat\beta_j, \hat s_j)$ is assumed to be a probability measure. Then, for every $j$,
 
 $$\mathrm{lfdr}_j \le \mathrm{lfsr}_j \le \tfrac12 + \tfrac12\,\mathrm{lfdr}_j .$$
 
-For a set $\Gamma \subseteq \{1, \dots, J\}$ of effects whose signs are declared, $\frac{1}{|\Gamma|}\sum_{j\in\Gamma}\mathrm{lfsr}_j$ estimates the proportion of sign errors among them, the analogue of the false discovery rate.
-
-## Depends on
-
-- [Adaptive shrinkage model with a unimodal mixture prior](adaptive-shrinkage-unimodal-mixture-model.md)
-
-## Expansion
-
-Both events $\{\beta_j \ge 0\}$ and $\{\beta_j \le 0\}$ contain $\{\beta_j = 0\}$, giving the lower bound. Their probabilities sum to $1 + \mathrm{lfdr}_j$, so the smaller is at most $(1 + \mathrm{lfdr}_j)/2$. For example, posterior probabilities $0.95$, $0.03$, $0.02$ for $\beta_j < 0$, $= 0$, $> 0$ give $\mathrm{lfdr}_j = 0.03$ and $\mathrm{lfsr}_j = \min(0.05, 0.98) = 0.05$. The paper argues that lfsr is more robust than lfdr to the poorly identified null proportion $\pi_0$, since the data constrain the sign of an effect better than whether it is exactly zero.
+For a nonempty set $\Gamma \subseteq \{1, \dots, J\}$ of effects whose signs are declared, declaring $\beta_j$ positive errs with posterior probability $\Pr(\beta_j \le 0 \mid \hat\beta_j, \hat s_j, \hat\pi)$ and declaring it negative with $\Pr(\beta_j \ge 0 \mid \hat\beta_j, \hat s_j, \hat\pi)$. The mean $\frac{1}{|\Gamma|}\sum_{j\in\Gamma}\mathrm{lfsr}_j$ is at most the mean posterior sign-error probability over $\Gamma$ of every choice of declarations, and some choice attains it.
 
 ## Sources
 
-- M. Stephens, "False discovery rates: a new deal", Biostatistics 18 (2017), 275–294, <https://doi.org/10.1093/biostatistics/kxw041> (PMC5379932). Section 2, Equations (2.1)–(2.8).
+- M. Stephens, "False discovery rates: a new deal", Biostatistics 18 (2017), 275–294, <https://doi.org/10.1093/biostatistics/kxw041> (PMC5379932). Section 2, Equations (2.1)–(2.8). The source defines lfdr and lfsr (Equations (2.6) and (2.7)), notes $\mathrm{lfdr} \le \mathrm{lfsr}$, and uses the mean lfsr over $\Gamma$ (Equation (2.8)) as an estimate of the proportion of sign errors; the upper bound and the optimality of the mean lfsr over sign declarations are derived here.
