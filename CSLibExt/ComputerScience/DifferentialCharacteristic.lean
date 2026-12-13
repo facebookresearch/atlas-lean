@@ -16,11 +16,12 @@ public import Mathlib.Probability.Independence.Basic
 
 Heys's product estimate for a cipher characteristic over its active S-box occurrences
 (`differentialCharacteristicEstimate`), and the joint statement
-(`differentialTransition_characteristic`): difference distribution table entries with
-count recovery, the boundary-sequence form of a characteristic with its adjacent-round
-criterion, and the independence-model product estimate, which assumes the active
-events' table probabilities and mutual independence and concludes the product rule
-for their intersection.
+(`differentialTransition_characteristic`): difference distribution table entries for
+`n ≥ 1` with count recovery, the boundary-sequence form of a characteristic with its
+adjacent-round criterion, and the independence-model product estimate: on a probability
+space, if inactive occurrences have zero input and output difference, the active
+transition events are measurable and mutually independent, and each has its table
+probability, then their intersection has the product probability.
 
 Source: Howard M. Heys, *A Tutorial on Linear and Differential Cryptanalysis*,
 Cryptologia 26(3):189–221 (2002), §§4.1–4.3.
