@@ -115,7 +115,6 @@
 - [Coefficient bound $\Psi(s) \ll \zeta(2s - 1)^2$ for bounded completely multiplicative $c$, $c'$](norm-coeff-le-zeta-two-mul-sub-one-sq.md)
 - [Twisted Factor Coeff](twisted-factor-coeff.md)
 - [Dedekind Zeta Quotient Coeff](dedekind-zeta-quotient-coeff.md)
-- [Coefficientwise bound for `L(f ⊗ χ, s) / L(f ⊗ λ, s)`](norm-coeff-le-dedekind-zeta-div-zeta-sq.md)
 
 ## Uniform estimates for the closing constants of Oesterlé's proof
 
