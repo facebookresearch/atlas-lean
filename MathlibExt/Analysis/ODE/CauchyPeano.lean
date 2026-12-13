@@ -155,22 +155,17 @@ theorem cauchy_peano_exists
   choose α hfp using hfp_exists
   set u : ℕ → ℝ → E := fun n => (α n).compProj with hu
   have hu_cont : ∀ n, Continuous (u n) := fun n => (α n).continuous_compProj
+  -- on the Picard interval the extended approximant agrees with the fixed point
+  have hu_α : ∀ n (τ : ℝ) (hτ : τ ∈ Set.Icc tmin tmax), u n τ = (α n) ⟨τ, hτ⟩ :=
+    fun n _ hτ => ODE.FunSpace.compProj_of_mem hτ
   have hu_mem : ∀ n (t : ℝ), u n t ∈ Metric.closedBall x₀ (1 : ℝ) := by
     intro n t
     change (α n).compProj t ∈ _
     have h : (α n).compProj t ∈ Metric.closedBall x₀ ((1 : NNReal) : ℝ) :=
       (α n).compProj_mem_closedBall (hPL n).mul_max_le
     simpa using h
-  have hu_init : ∀ n, u n t₀ = x₀ := by
-    intro n
-    have h0 : (α n) t₀' = x₀ := ODE.FunSpace.apply_of_zero (α n)
-    have hcomp : (α n).compProj t₀ = (α n) ⟨t₀, ht₀mem⟩ :=
-      ODE.FunSpace.compProj_of_mem ht₀mem
-    change (α n).compProj t₀ = x₀
-    rw [hcomp]
-    have hsub : (⟨t₀, ht₀mem⟩ : Set.Icc tmin tmax) = t₀' := by simp [ht₀']
-    rw [hsub]
-    exact h0
+  have hu_init : ∀ n, u n t₀ = x₀ := fun n =>
+    (hu_α n t₀ ht₀mem).trans (ODE.FunSpace.apply_of_zero (α n))
   -- Arzela-Ascoli extraction
   have : CompactSpace (Set.Icc tmin tmax) := isCompact_iff_compactSpace.mp isCompact_Icc
   set BF : ℕ → BoundedContinuousFunction (Set.Icc tmin tmax) E :=
@@ -213,29 +208,17 @@ theorem cauchy_peano_exists
   -- limit function on all of ℝ
   set x : ℝ → E := fun t => z (Set.projIcc tmin tmax hle t) with hx_def
   have hx_cont : Continuous x := z.continuous.comp continuous_projIcc
-  have hproj_mem : ∀ (t : ℝ) (ht : t ∈ Set.Icc tmin tmax),
-      Set.projIcc tmin tmax hle t = ⟨t, ht⟩ := by
-    intro t ht
-    apply Subtype.ext
-    change max tmin (min tmax t) = t
-    rw [min_eq_right ht.2, max_eq_right ht.1]
+  -- on the Picard interval the extended limit agrees with `z`
+  have hx_z : ∀ (τ : ℝ) (hτ : τ ∈ Set.Icc tmin tmax), x τ = z ⟨τ, hτ⟩ :=
+    fun τ hτ => Set.IccExtend_of_mem hle (⇑z) hτ
   have hz0 : z ⟨t₀, ht₀mem⟩ = x₀ := by
     have hpt := hunif.tendsto_at (⟨t₀, ht₀mem⟩ : Set.Icc tmin tmax)
-    have hconst : ∀ n, (((BF (φ n)) : Set.Icc tmin tmax → E) ⟨t₀, ht₀mem⟩) = x₀ := by
-      intro n
-      have heq : ((((BF (φ n)) : Set.Icc tmin tmax → E)) ⟨t₀, ht₀mem⟩ : E)
-          = (α (φ n)) ⟨t₀, ht₀mem⟩ := rfl
-      rw [heq]
-      have h0 : (α (φ n)) t₀' = x₀ := ODE.FunSpace.apply_of_zero _
-      have hsub : (⟨t₀, ht₀mem⟩ : Set.Icc tmin tmax) = t₀' := by simp [ht₀']
-      rw [hsub]; exact h0
+    have hconst : ∀ n, (((BF (φ n)) : Set.Icc tmin tmax → E) ⟨t₀, ht₀mem⟩) = x₀ := fun n =>
+      ODE.FunSpace.apply_of_zero (α (φ n))
     have hlim : Filter.Tendsto (fun _ : ℕ => x₀) Filter.atTop (nhds (z ⟨t₀, ht₀mem⟩)) := by
       simpa [hconst] using hpt
     exact tendsto_nhds_unique hlim tendsto_const_nhds
-  have hx_init : x t₀ = x₀ := by
-    change z (Set.projIcc tmin tmax hle t₀) = x₀
-    rw [hproj_mem t₀ ht₀mem]
-    exact hz0
+  have hx_init : x t₀ = x₀ := (hx_z t₀ ht₀mem).trans hz0
   -- limit takes values in the ball
   have hz_mem : ∀ s : Set.Icc tmin tmax, z s ∈ Metric.closedBall x₀ (1 : ℝ) := by
     intro s
@@ -251,19 +234,15 @@ theorem cauchy_peano_exists
   have hx_mem : ∀ (τ : ℝ) (hτ : τ ∈ Set.Icc tmin tmax),
       x τ ∈ Metric.closedBall x₀ (1 : ℝ) := by
     intro τ hτ
-    change z (Set.projIcc tmin tmax hle τ) ∈ _
-    rw [hproj_mem τ hτ]
+    rw [hx_z τ hτ]
     exact hz_mem ⟨τ, hτ⟩
   -- integral equation for approximants
   have hint_eq : ∀ n (t : ℝ) (ht : t ∈ Set.Icc tmin tmax),
       u n t = x₀ + ∫ τ in t₀..t, F n τ (u n τ) := by
     intro n t ht
-    have hcomp : u n t = (α n) ⟨t, ht⟩ := by
-      change (α n).compProj t = _
-      rw [ODE.FunSpace.compProj_of_mem ht]
     have hall : (α n) ⟨t, ht⟩ = ODE.picard (F n) t₀ x₀ (u n) t :=
       (ODE.FunSpace.isFixedPt_next_iff (hPL n) hx0).mp (hfp n) ⟨t, ht⟩
-    rw [hcomp]
+    rw [hu_α n t ht]
     exact hall
   have hFcont : ∀ n, Continuous (fun τ : ℝ => F n τ (u n τ)) := by
     intro n
@@ -306,18 +285,7 @@ theorem cauchy_peano_exists
       apply hηf _ hP1 _ hP2
       have hpd : dist ((τ, u (φ n) τ) : ℝ × E) (τ, x τ) = dist (u (φ n) τ) (x τ) := by
         simp [dist_eq_norm]
-      rw [hpd]
-      have e1 : ∀ m, u (φ m) τ
-          = ((((BF (φ m)) : Set.Icc tmin tmax → E))) ⟨τ, hτIcc⟩ := by
-        intro m
-        change (α (φ m)).compProj τ = _
-        have hbf : ((((BF (φ m)) : Set.Icc tmin tmax → E))) ⟨τ, hτIcc⟩
-            = (α (φ m)) ⟨τ, hτIcc⟩ := rfl
-        rw [ODE.FunSpace.compProj_of_mem hτIcc, hbf]
-      have e2 : x τ = z ⟨τ, hτIcc⟩ := by
-        change z (Set.projIcc tmin tmax hle τ) = _
-        rw [hproj_mem τ hτIcc]
-      rw [e1 n, e2, dist_comm]
+      rw [hpd, hu_α (φ n) τ hτIcc, hx_z τ hτIcc, dist_comm]
       exact lt_of_lt_of_le (hn1 ⟨τ, hτIcc⟩) (min_le_left _ _)
     have c1 : dist (f (τ, x τ)) (f (τ, u (φ n) τ)) < δ / 2 := by
       rw [dist_comm]; exact e_unif
@@ -333,16 +301,8 @@ theorem cauchy_peano_exists
     intro s hs
     have hLHS : Filter.Tendsto (fun n => u (φ n) s) Filter.atTop (nhds (x s)) := by
       have hpt := hunif.tendsto_at (⟨s, hs⟩ : Set.Icc tmin tmax)
-      have e1 : ∀ n, u (φ n) s = ((((BF (φ n)) : Set.Icc tmin tmax → E))) ⟨s, hs⟩ := by
-        intro n
-        change (α (φ n)).compProj s = _
-        have hbf : ((((BF (φ n)) : Set.Icc tmin tmax → E))) ⟨s, hs⟩
-            = (α (φ n)) ⟨s, hs⟩ := rfl
-        rw [ODE.FunSpace.compProj_of_mem hs, hbf]
-      have e2 : x s = z ⟨s, hs⟩ := by
-        change z (Set.projIcc tmin tmax hle s) = _
-        rw [hproj_mem s hs]
-      simpa [e1, e2] using hpt
+      simp_rw [hu_α _ s hs, hx_z s hs]
+      exact hpt
     have hev_s : ∀ᶠ n in Filter.atTop,
         ContinuousOn (fun τ => F (φ n) τ (u (φ n) τ)) (Set.uIcc t₀ s) :=
       Filter.Eventually.of_forall (fun n => (hFcont (φ n)).continuousOn)
