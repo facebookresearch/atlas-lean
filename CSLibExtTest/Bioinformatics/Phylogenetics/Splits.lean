@@ -96,6 +96,17 @@ theorem rfDist_T₁_T₂ : rfDist 0 T₁ T₂ = 2 := by
 example : rfDist 0 T₁ T₂ = 2 * (Fintype.card (Fin 4) - 3) := by
   rw [rfDist_T₁_T₂]; rfl
 
+/-- Apart from the set of all taxa but `0` and the singletons, `T₁` has the one cluster `{1, 2}`,
+seen from `0`: `4 - 3 = 1` of them. -/
+example : clusterSet T₁ 0 \ insert (Finset.univ.erase 0) ((Finset.univ.erase 0).image ({·})) =
+    {{1, 2}} := by
+  rw [clusterSet_T₁]; decide
+
+example : (clusterSet T₁ 0 \
+    insert (Finset.univ.erase 0) ((Finset.univ.erase 0).image ({·}))).card + 3 =
+      Fintype.card (Fin 4) :=
+  card_clusterSet_sdiff_add_three 0 (by simp) T₁
+
 /-- So the two trees are not isomorphic. -/
 example : ¬ T₁.Iso T₂ := by
   rw [← rfDist_eq_zero_iff 0, rfDist_T₁_T₂]; decide

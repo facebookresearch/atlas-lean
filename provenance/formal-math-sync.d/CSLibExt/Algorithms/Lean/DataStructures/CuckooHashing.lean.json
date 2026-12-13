@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/DataStructures/CuckooHashing.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "10870b4ccc2ce5059c3d40e7891769ce3daef1ff079077f83f75f27dd8e856d4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #961). Also: use the successors of the deprecated if_pos, if_neg, dif_pos, dif_neg, if_true and if_false. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "ab0ba7de666ad0000943697233387cc0a72cee9a", "upstream_sha256": "7d493e58bba27421369564cb5d013f129a8248a8301e6726ad1fc8bd16e139c5"}
-  ]
-}

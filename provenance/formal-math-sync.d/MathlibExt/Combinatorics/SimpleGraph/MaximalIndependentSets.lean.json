@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SimpleGraph/MaximalIndependentSets.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3a63f5415ef02151aff15679fd1990b0ecd2866a94ad7fa2d1f645fdf30b5646", "rationale": "Move the maximal independent set count and its degree bound from WantedExt/Combinatorics/Additive/SumFreeAbelianGroupsWanted.lean when proving the bound, preserving their names and statements. Also: Prove the edge-count stability bound by branching on a vertex of maximum induced degree. Also: Prove the almost triangle-free bound `maxIndepSetCount_le_of_almost_triangleFree`, moved from WantedExt/Combinatorics/Additive/SumFreeAbelianGroupsWanted.lean with its name and statement, reusing the counting helpers of this module. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

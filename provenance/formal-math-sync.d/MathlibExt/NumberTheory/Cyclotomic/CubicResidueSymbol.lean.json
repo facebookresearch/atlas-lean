@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Cyclotomic/CubicResidueSymbol.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "536ec3f76c329b14953fd9533eb94eb7e471b05935f5feb849acfd97d7f14d72", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f83ad542d4bdf67e6b699607dfa49f15b86610d2e1020c94c67eb08915ae97db"}
-  ]
-}

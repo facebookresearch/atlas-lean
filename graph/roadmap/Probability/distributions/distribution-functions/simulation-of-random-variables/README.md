@@ -1,0 +1,17 @@
+# Simulation of random variables
+
+- [Box Muller](box-muller.md)
+- [Lintegral Ioo eq lintegral Ioi](lintegral-ioo-eq-lintegral-ioi.md)
+- [Lintegral Ioo eq lintegral Ioo pi](lintegral-ioo-eq-lintegral-ioo-pi.md)
+- [Box Muller subst](box-muller-subst.md)
+- [Gaussian PDF2](gaussian-pdf2.md)
+- [Gaussian PDF2 polar Coord symm](gaussian-pdf2-polar-coord-symm.md)
+- [Lintegral box Muller](lintegral-box-muller.md)
+- [Map box Muller](map-box-muller.md)
+- [Has Law box Muller](has-law-box-muller.md)
+- [Box Muller gaussian](box-muller-gaussian.md)
+- [Map cond preimage](map-cond-preimage.md)
+- [Is Uniform cond preimage](is-uniform-cond-preimage.md)
+- [Subgraph](subgraph.md)
+- [Of Real mul volume preimage mul](of-real-mul-volume-preimage-mul.md)
+- [Is Uniform subgraph](is-uniform-subgraph.md)

@@ -49,6 +49,10 @@ of Csaba Sándor in Tao’s Remark 1.3.
   <https://doi.org/10.1007/s10474-025-01505-7>
 * T. F. Bloom, *Erdős Problems*, Problem 121, second question.
   <https://www.erdosproblems.com/121>
+
+Source: T. F. Bloom, Erdős Problems, Problem #121, https://www.erdosproblems.com/121 (status
+DISPROVED (LEAN)). UnsolvedMath record UM-30006731 (`EP-121`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.SquareProductFreeDensityErdosProblem121Wanted

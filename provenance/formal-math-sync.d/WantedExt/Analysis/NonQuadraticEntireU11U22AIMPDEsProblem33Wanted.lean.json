@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/NonQuadraticEntireU11U22AIMPDEsProblem33Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76548ef19208552d1f59f1d1be6e5eae201dd38c7f1c650ed20d9c63b4e96022", "rationale": "Re-export the proposition, definitions and proof from MathlibExt/Analysis/PDE/NonQuadraticEntireU11U22.lean, retaining their public names and declaration docstrings. Also: keep every line other than the retired declarations byte-identical to main and add only the public re-export import. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "dab8317d5596f172eb417911515f8292860a49673d265089e33f7ab80e9419ac"}
-  ]
-}

@@ -168,6 +168,18 @@ section Helpers
 
 variable {α β : Type*} [Primcodable α] [Primcodable β]
 
+/-- **Joint primitive recursion over a finite first argument.** Let $\alpha$, $\beta$ and
+$\sigma$ be primitive recursively encodable types with $\alpha$ finite, and let
+$g : \alpha \to \beta \to \sigma$. If $b \mapsto g(a, b)$ is primitive recursive for every
+$a \in \alpha$, then $g$ is primitive recursive as a function of two arguments. -/
+theorem primrec₂_of_finite_left [Finite α] {σ : Type*} [Primcodable σ] {g : α → β → σ}
+    (hg : ∀ a, Primrec (g a)) : Primrec₂ g := by
+  have := Fintype.ofFinite α
+  let e := Fintype.equivFin α
+  have h : Primrec₂ fun (i : Fin (Fintype.card α)) b ↦ g (e.symm i) b :=
+    Primrec.fin_curry₁.mpr fun i ↦ hg _
+  exact (h.comp ((Primrec.dom_finite e).comp Primrec.fst) Primrec.snd).of_eq fun p ↦ by simp
+
 /-- **Eventually constant functions on ℕ are primitive recursive.** Let $\beta$ be a primitive
 recursively encodable type. If $g : \mathbb{N} \to \beta$ and $N \in \mathbb{N}$ satisfy
 $g(c) = g(N)$ for all $c \ge N$, then $g$ is primitive recursive. -/
@@ -186,26 +198,8 @@ type. If $g : \alpha \to \mathbb{N} \to \beta$ and $N \in \mathbb{N}$ satisfy
 $g(a, c) = g(a, N)$ for all $a \in \alpha$ and all $c \ge N$, then $g$ is primitive recursive as
 a function of two arguments. -/
 theorem primrec₂_of_eventually_const [Finite α] {g : α → ℕ → β} (N : ℕ)
-    (hg : ∀ a, ∀ c ≥ N, g a c = g a N) : Primrec₂ g := by
-  refine (Primrec.option_getD.comp (Primrec.list_getElem?.comp
-    ((Primrec.dom_finite fun a ↦ List.ofFn fun i : Fin N ↦ g a i).comp Primrec.fst)
-    Primrec.snd) ((Primrec.dom_finite fun a ↦ g a N).comp Primrec.fst)).to₂.of_eq ?_
-  intro a c
-  by_cases hc : c < N
-  · simp [hc]
-  · simp [hc, hg a c (by omega)]
-
-/-- **Joint primitive recursion over a finite first argument.** Let $\alpha$, $\beta$ and
-$\sigma$ be primitive recursively encodable types with $\alpha$ finite, and let
-$g : \alpha \to \beta \to \sigma$. If $b \mapsto g(a, b)$ is primitive recursive for every
-$a \in \alpha$, then $g$ is primitive recursive as a function of two arguments. -/
-theorem primrec₂_of_finite_left [Finite α] {σ : Type*} [Primcodable σ] {g : α → β → σ}
-    (hg : ∀ a, Primrec (g a)) : Primrec₂ g := by
-  have := Fintype.ofFinite α
-  let e := Fintype.equivFin α
-  have h : Primrec₂ fun (i : Fin (Fintype.card α)) b ↦ g (e.symm i) b :=
-    Primrec.fin_curry₁.mpr fun i ↦ hg _
-  exact (h.comp ((Primrec.dom_finite e).comp Primrec.fst) Primrec.snd).of_eq fun p ↦ by simp
+    (hg : ∀ a, ∀ c ≥ N, g a c = g a N) : Primrec₂ g :=
+  primrec₂_of_finite_left fun a ↦ primrec_of_eventually_const N (hg a)
 
 end Helpers
 

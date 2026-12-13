@@ -170,12 +170,9 @@ private lemma tendsto_recipSum_atTop {q : ℕ} [NeZero q] {b : ZMod q} (hb : IsU
   have hdecomp : ∀ N, ∑ n ∈ Finset.range N,
       ({p | p.Prime}.indicator (fun n : ℕ => (1 : ℝ) / n)) n = ∑ c : ZMod q, recipSum c N := by
     intro N
-    rw [← Finset.sum_fiberwise (Finset.range N) (fun n : ℕ => (n : ZMod q))]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    rw [recipSum, Finset.sum_filter, Finset.sum_filter]
-    refine Finset.sum_congr rfl fun n _ => ?_
-    simp only [Set.indicator_apply, Set.mem_ofPred_eq]
-    by_cases hn : n.Prime <;> by_cases hc : (n : ZMod q) = c <;> simp [hn, hc]
+    simp only [recipSum, ← Finset.filter_filter]
+    rw [Finset.sum_fiberwise_eq_sum_filter _ Finset.univ (fun p : ℕ => (p : ZMod q))]
+    simp [Set.indicator_apply, Finset.sum_filter]
   have hbound : ∀ c : ZMod q, ∃ K : ℝ, ∀ N, recipSum c N ≤ recipSum b N + K := by
     intro c
     by_cases hc : IsUnit c
@@ -360,21 +357,10 @@ public theorem thinned_wallis_prime_product_tendsto_pos_iff
     intro N
     have hdec : ∑ p ∈ (Finset.range N).filter (fun p : ℕ => p.Prime ∧ (p : ZMod (2 ^ m)) ∈ S),
         ((ZMod.χ₄ (p : ZMod 4) : ℤ) : ℝ) / p = ∑ a ∈ S, χ a * recipSum a N := by
-      rw [← Finset.sum_fiberwise_of_maps_to (t := S) (g := fun p : ℕ => (p : ZMod (2 ^ m)))
-        (fun p hp => (Finset.mem_filter.mp hp).2.2)]
-      refine Finset.sum_congr rfl fun a ha => ?_
+      rw [← Finset.filter_filter,
+        ← Finset.sum_fiberwise_eq_sum_filter _ S (fun p : ℕ => (p : ZMod (2 ^ m)))]
+      refine Finset.sum_congr rfl fun a _ => ?_
       rw [recipSum, Finset.mul_sum, Finset.filter_filter]
-      have hfil : (Finset.range N).filter (fun p : ℕ =>
-          (p.Prime ∧ (p : ZMod (2 ^ m)) ∈ S) ∧ (p : ZMod (2 ^ m)) = a) =
-          (Finset.range N).filter (fun p : ℕ => p.Prime ∧ (p : ZMod (2 ^ m)) = a) := by
-        apply Finset.filter_congr
-        intro p _
-        constructor
-        · rintro ⟨⟨hp, _⟩, h⟩
-          exact ⟨hp, h⟩
-        · rintro ⟨hp, h⟩
-          exact ⟨⟨hp, h ▸ ha⟩, h⟩
-      rw [hfil]
       refine Finset.sum_congr rfl fun p hp => ?_
       rw [chi4_natCast_eq_of_natCast_eq hm (Finset.mem_filter.mp hp).2.2]
       simp [hχ, div_eq_mul_inv]

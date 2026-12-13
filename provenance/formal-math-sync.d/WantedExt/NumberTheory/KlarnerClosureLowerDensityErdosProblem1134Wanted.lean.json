@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/KlarnerClosureLowerDensityErdosProblem1134Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a59c77dbdb78bfdf482dc546743ac55ce00fb6d0593ccbc14f952f4645075c54", "rationale": "ATLAS-side docstring edit not in formal-math: the klarnerSetPositiveLowerDensity_refuted docstring now gives tau = 0.900526, the positive root of its equation, and notes that the source prints 0.900626. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f1765cbb623ec0d0038849fbbeae4dadced35d6e5c05916032f912548c7fd16c"}
-  ]
-}

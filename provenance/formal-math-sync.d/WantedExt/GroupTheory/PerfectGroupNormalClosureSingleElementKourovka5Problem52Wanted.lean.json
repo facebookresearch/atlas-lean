@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/PerfectGroupNormalClosureSingleElementKourovka5Problem52Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6b1330bb767c889832f44388e87b416d3a25760f4e31c3181e0557f5fd290417", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e1d59d31dc9609d7e8dc17ba48687a36de72656a07bd06b07d60215597de5b02"}
-  ]
-}

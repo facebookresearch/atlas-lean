@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/PolynomialFreimanRuzsaBinaryWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "efa95b626b391f0e5ba3452d348987e6a4835674538fbf65b22ee1a4723540f7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: move the proved basis-vector lower bound and its supporting definitions to MathlibExt and re-export them. Also: complete the UnsolvedMath dataset credit with its licence (Atlas credit completion)", "upstream_sha256": "a4c7c3eb0b6e03bf56fb2acf62e059d085cd3f58e91899c9229771fd161c5c3e"}
-  ]
-}

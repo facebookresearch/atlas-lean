@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/SylowMaximalSigmaSolubleSupplementKourovka19Problem87.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "efc1f8ff5778b109c9cbb2f5b09d3500ce0aa3ef4f5b5a51da388986133c6605", "rationale": "Moved from WantedExt/GroupTheory/SylowMaximalSigmaSolubleSupplementKourovka19Problem87Wanted.lean when the wanted statement was proved; same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/SylowMaximalSigmaSolubleSupplementKourovka19Problem87Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

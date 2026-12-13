@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/EmptyConvexPolygonNumberErdosProblem216Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "06946cde7d4824e3f1d4922589b5bcfa64c7f097494ef09c1803dd42ab33289f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cd3230f7ef5b84ca652626f91281c23c3b50dfc16f0727bbe0b0a77cbb02f1c9"}
-  ]
-}

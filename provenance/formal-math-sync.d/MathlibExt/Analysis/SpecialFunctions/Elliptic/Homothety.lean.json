@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/SpecialFunctions/Elliptic/Homothety.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1817215bdbc25ce77d8a53a3497d35f3fec2a07c9f1a17e8c77d4a53a24cc5a2", "rationale": "Adds PeriodPair.scale and the homothety covariance of the Weierstrass p-function, which are not in formal-math. Restate docstrings to match the Lean statements (Atlas wiki audit, #969) Also: the scale docstring says a nonzero complex number rather than a complex unit. Also: the Anthropic copyright line of the adapted anthropics/fermats-last-theorem material now quotes that repository's NOTICE verbatim (\"Copyright 2026 Anthropic, PBC\").", "upstream_sha256": "5564892bec8e004a2f3b3ece814fc62ec9998bb190f05bc93f921569460fd610"}
-  ]
-}

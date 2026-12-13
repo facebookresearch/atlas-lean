@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/ElementarilyEquivalentNilpotentGroupsKourovka1Problem26Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8ed9094221bcf2f29cefba15297fd3cf3ec73104f69a331937ddca2c7e7bd09d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ec7a22351a8f6ef7f7e3a0afc210563a460a5987bba3282336a90b15170c784b"}
-  ]
-}

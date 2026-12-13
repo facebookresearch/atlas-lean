@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/NonDiagonalizablePureStateAIMFunctionalAnalysisProblem33Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5b02b2991a8be9f091c9daecffc99cc39b6c383ad308d22c13cdf4b6beef03c4", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "045e5db7debee586115ee3c93c426dee296dd883e4fcf647afb113ee8d2512b5"}
-  ]
-}

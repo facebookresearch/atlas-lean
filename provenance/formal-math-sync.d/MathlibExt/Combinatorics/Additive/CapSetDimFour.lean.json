@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/CapSetDimFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8958869e368cfed7408000c1910e62c720e29674293c3f2041b1513ba11ee443", "rationale": "Move the dimension-four cap-set theorem from WantedExt/Combinatorics/Additive/ThreeAPFreeValuesWanted.lean and prove it with the same name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Additive/ThreeAPFreeValuesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
-  ]
-}

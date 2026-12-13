@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/SylowTwoSymmetricRationalKourovka15Problem25.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "015748ae8762d6db61958bba9baed9ead7fbc3e838f0ee3a1d497d4c19161827", "rationale": "Moved from WantedExt/GroupTheory/SylowTwoSymmetricRationalKourovka15Problem25Wanted.lean when the wanted theorem was proved, preserving the declaration names and statements. Also: I. t. s.  . h. e. a. d. e. r.  . k. e. e. p. s.  . t. h. e.  . r. e. c. o. r. d.  . i. d. s.  . o. f.  . t. h. e.  . r. e. t. i. r. e. d.  . w. a. n. t. e. d.  . m. o. d. u. l. e.  . W. a. n. t. e. d. E. x. t. /. G. r. o. u. p. T. h. e. o. r. y. /. S. y. l. o. w. T. w. o. S. y. m. m. e. t. r. i. c. R. a. t. i. o. n. a. l. K. o. u. r. o. v. k. a. 1. 5. P. r. o. b. l. e. m. 2. 5. W. a. n. t. e. d. . l. e. a. n. . Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the docstring's bold lead is a neutral title."}
-  ]
-}
