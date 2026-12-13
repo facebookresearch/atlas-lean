@@ -2,7 +2,7 @@
 
 Let $d\ge1$ and let $\Delta_d$ be the supremum of the upper densities of sphere packings in $\mathbb R^d$, as the page [upper density of a Euclidean sphere packing](upper-density-of-a-sphere-packing.md) defines them. A packing is **periodic** when it is the union of the translates of a lattice $\Lambda\subset\mathbb R^d$ by finitely many vectors $v_1,\dots,v_N$ whose differences lie outside $\Lambda$.
 
-For every $\varepsilon>0$ there is a periodic packing in $\mathbb R^d$ whose upper density is greater than $\Delta_d-\varepsilon$. So an upper bound proved for every periodic packing is an upper bound for $\Delta_d$.
+For every $\varepsilon>0$ there is a periodic packing in $\mathbb R^d$ whose upper density is at least $\Delta_d-\varepsilon$. So an upper bound proved for every periodic packing is an upper bound for $\Delta_d$.
 
 The source works with its own density, the limsup over radii of the supremum over centers of the occupied fraction, and with the maximum $\Delta$ it attains. The two notions meet here: the folder's upper density takes the ratio on balls about the origin alone, so it is at most the source's, and therefore $\Delta_d$ is at most that maximum; conversely the source's periodic packing has a density, so its folder upper density equals it and is at least $\Delta-\varepsilon\ge\Delta_d-\varepsilon$.
 
