@@ -117,11 +117,20 @@ private lemma tendsto_moment (c : ℝ) (p : ℕ → I)
   rw [← pow_mul, ← exponent_eq hk hn, pow_add]
   field_simp
 
-private noncomputable def alternatingChoose (r m : ℕ) : ℝ :=
+/-- **Truncated inclusion–exclusion sum.** Sum the signed binomial coefficients of a
+count $r$ through degree $m$. Its even and odd truncations bracket the indicator of zero.
+
+Source: the finite sum in Mathlib's `Int.alternating_sum_range_choose_eq_choose`. -/
+@[expose] public noncomputable def alternatingChoose (r m : ℕ) : ℝ :=
   ∑ k ∈ range (m + 1), (-1 : ℝ) ^ k * r.choose k
 
--- For a positive count, the alternating partial sum has the sign of its last term.
-private lemma alternating_bounds (r m : ℕ) :
+/-- **Odd and even Bonferroni bounds.** The odd truncation through $2m+1$ is at most
+$1_{r=0}$ and the even truncation through $2m$ is at least $1_{r=0}$. For $r>0$ the
+truncation through $j$ equals $(-1)^j\binom{r-1}{j}$, including zero for $j\ge r$.
+
+Source: Mathlib's `Int.alternating_sum_range_choose_eq_choose`, applied to the finite
+inclusion–exclusion bounds. -/
+public lemma alternating_bounds (r m : ℕ) :
     alternatingChoose r (2 * m + 1) ≤ (if r = 0 then 1 else 0) ∧
       (if r = 0 then 1 else 0) ≤ alternatingChoose r (2 * m) := by
   cases r with
