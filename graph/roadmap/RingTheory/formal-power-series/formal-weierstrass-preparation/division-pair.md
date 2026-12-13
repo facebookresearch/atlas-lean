@@ -14,5 +14,5 @@ nonvanishing on $g$.
 
 ## Sources
 
-- Marcel Mohyla, [*The Iwasawa Algebra*](https://math.uni.lu/~wiese/teaching/Iwasawa-files/IwasawaAlgebra.pdf), seminar notes of May 14, 2008, Theorem 4.2 and proof, pp. 1–2, for a divisor nonzero modulo $p$ over the $p$-adic integers (the proof takes the remainder in $\mathbb Z_p[T]$). This does not define the relation for arbitrary ideals or zero reductions.
+- Marcel Mohyla, [*The Iwasawa Algebra*](https://math.uni.lu/~wiese/teaching/Iwasawa-files/IwasawaAlgebra.pdf), seminar notes of May 14, 2008, Theorem 4.2, p. 1, and its proof, p. 2. For a divisor nonzero modulo $p$, the proof constructs the remainder in $\mathbb Z_p[T]$. The arbitrary-ideal relation, including zero reduction, is defined in Mathlib below.
 - Pinned formal statement: [PowerSeries.IsWeierstrassDivisionAt](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean#L113 "PowerSeries.IsWeierstrassDivisionAt").

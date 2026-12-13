@@ -38,7 +38,6 @@ Epidemic models in which contact and transmission rates respond endogenously to 
 - [Endemic recovered fraction of the normalized SIRS model with disease mortality](endemic-r.md)
 - [Solution of the normalized SIRS model with disease mortality](is-solution-2.md)
 - [Candidate Lyapunov function of the normalized SIRS model with disease mortality](lyapunov.md)
-- [Lyapunov function for the normalized SIRS model with disease mortality](lyapunov-function.md)
 - [Solution of the reduced adaptive-contact-rate SIR model](is-solution-3.md)
 - [Solution of the full adaptive-contact-rate SIR model in slow time](is-full-solution.md)
 - [Endemic infective level of the reduced adaptive-contact-rate SIR model](endemic-infected.md)
