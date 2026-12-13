@@ -169,10 +169,6 @@ private theorem nonterminals_map_terminal {N : Type} (l : List Char) :
     nonterminals (l.map (Symbol.terminal : Char → Symbol Char N)) = [] := by
   simp [nonterminals]
 
-/-- A leading terminal symbol does not change the listed nonterminals. -/
-private theorem nonterminals_cons_terminal {N : Type} (t : Char) (w : List (Symbol Char N)) :
-    nonterminals (.terminal t :: w) = nonterminals w := by simp [nonterminals]
-
 /-- The continuation after an emitted atom lists at most one nonterminal. -/
 private theorem continuation_length (m n : ℕ) (h : n ≤ m) :
     (nonterminals (continuation m n h)).length ≤ 1 := by
@@ -219,16 +215,10 @@ private theorem split_parts_empty {N : Type} {n : N} {w p q : List (Symbol Char 
 /-- Every symbol of a word listing no nonterminals is a terminal symbol. -/
 private theorem mem_of_nonterminals_nil {N : Type} {l : List (Symbol Char N)}
     {y : Symbol Char N} (h : nonterminals l = []) (hm : y ∈ l) : ∃ t : Char, y = .terminal t := by
-  induction l with
-  | nil => simp at hm
-  | cons z zs ih =>
-    cases z with
-    | terminal t =>
-      rw [nonterminals_cons_terminal] at h
-      rcases List.mem_cons.mp hm with hterm | hm'
-      · exact ⟨t, hterm⟩
-      · exact ih h hm'
-    | nonterminal n => simp [nonterminals] at h
+  have hy := List.filterMap_eq_nil_iff.mp h y hm
+  cases y with
+  | terminal t => exact ⟨t, rfl⟩
+  | nonterminal n => simp at hy
 
 /-- A rewrite position in a single-nonterminal word is unique: if the word
 `p ++ [x] ++ q` lists `[n]` with `x = .nonterminal n` and also splits as
