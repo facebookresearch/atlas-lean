@@ -2,24 +2,22 @@
 
 Whether the counters of a two-counter Minsky machine, started in its initial state with both counters zero, stay below some bound along its execution is undecidable.
 
-**Definitions.** A *Minsky machine* with $m$ counters is a triple $M = (\{q_0, \dots, q_n\}, \{x_1, \dots, x_m\}, \{\delta_0, \dots, \delta_{n-1}\})$ of states $q_0, \dots, q_n$, with initial state $q_0$ and final state $q_n$, counters $x_1, \dots, x_m$, which hold natural numbers, and one transition rule $\delta_i$ for each state $q_i$ with $0 \le i \le n - 1$. Each rule has one of two forms, for some $1 \le j \le m$ and $0 \le k, l \le n$:
+Let $P$ be a [two-register Minsky program](../../../equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md) with initial instruction label $q_0$. Its deterministic run starts at $\langle q_0, 0, 0\rangle$. The program is *bounded* from this initial configuration if there is a natural number $c'$ such that $c_1 + c_2 \le c'$ for every configuration $\langle q, c_1, c_2\rangle$ along the run.
 
-- $q_i$: $x_j := x_j + 1$; goto $q_k$;
-- $q_i$: if $x_j > 0$ then ($x_j := x_j - 1$; goto $q_k$) else goto $q_l$.
-
-A *configuration* is a tuple $(q_i, c_1, \dots, c_m)$ of a state and natural numbers, the values of the counters. Since each state has at most one rule, $M$ has a single *execution* $s_0 \to s_1 \to s_2 \to \cdots$ from an initial configuration $s_0$, given by the rules; $M$ *halts* if the execution contains a configuration with state $q_n$. The machine is *bounded* from the initial configuration $s_0$ if there is a natural number $c'$ such that $c_1 + \dots + c_m \le c'$ for every configuration $(q, c_1, \dots, c_m)$ of the execution from $s_0$ (Section 2 of the source).
-
-**Theorem.** The boundedness problem for two-counter Minsky machines with the zero initial configuration is undecidable: no algorithm decides, given a Minsky machine $M$ with two counters, whether $M$ is bounded from $(q_0, 0, 0)$ (Theorem 5 of the source).
-
-The source first shows that boundedness of three-counter machines is undecidable, by adding to a two-counter machine a third counter that counts its steps, which stays bounded exactly when the execution is finite (Theorem 1). It then simulates three counters by two, holding $2^{x_1} 3^{x_2} 5^{x_3}$ in one counter, so that the simulating machine is bounded exactly when the simulated one is (Theorems 2 and 3), and finally reduces an arbitrary initial configuration to the zero one by a prefix that first empties both counters and then sets them to the required values (Theorem 5).
+**Theorem.** The boundedness problem for two-register Minsky programs with the zero initial configuration is undecidable: no algorithm decides, given $P$ and $q_0$, whether $P$ is bounded from $\langle q_0, 0, 0\rangle$ (Theorem 5 of the source).
 
 ## Depends on
 
+- [Two-register Minsky programs and finite-run reachability](../../../equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+
+## Proof outline
+
+For the proof the source uses the analogous deterministic model with $m$ counters, one increment or test-and-decrement instruction at each nonfinal control state, and one run from a fixed initial configuration. It first shows that boundedness of three-counter machines is undecidable, by adding to a two-counter machine a third counter that counts its steps, which stays bounded exactly when the execution is finite (Theorem 1). It then simulates three counters by two, holding $2^{x_1} 3^{x_2} 5^{x_3}$ in one counter, so that the simulating machine is bounded exactly when the simulated one is (Theorems 2 and 3), and finally reduces an arbitrary initial configuration to the zero one by a prefix that first empties both counters and then sets them to the required values (Theorem 5).
 
 ## Sources
 
