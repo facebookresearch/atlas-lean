@@ -19,8 +19,10 @@ $$
 Then
 
 $$
-c^\top x \le \alpha \beta \, b^\top y \le \alpha \beta \, \mathrm{OPT}_{\mathrm{LP}} \le \alpha \beta \, \mathrm{OPT}_{\mathrm{IP}}.
+c^\top x \le \alpha \beta \, b^\top y \le \alpha \beta \, \mathrm{OPT}_{\mathrm{LP}} \le \alpha \beta \, \mathrm{OPT}_{\mathrm{IP}},
 $$
+
+where $\mathrm{OPT}_{\mathrm{LP}}$ and $\mathrm{OPT}_{\mathrm{IP}}$ are the infima of $c^\top z$ over the vectors $z\in\mathbb R^n_{\ge0}$, respectively $z\in\mathbb Z^n_{\ge0}$, with $Az\ge b$. The dimensions $m$ and $n$ may be zero.
 
 ## Expansion
 

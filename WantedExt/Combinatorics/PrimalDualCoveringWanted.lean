@@ -18,16 +18,21 @@ namespace Combinatorics.CoveringLP
 
 open scoped Matrix
 
-/-- Value of a covering linear program: `sInf {c ⬝ᵥ z | z ≥ 0, A z ≥ b}` over real
-vectors `z`; by the `sInf` convention on `ℝ` it is `0` when the set is empty or
-unbounded below. -/
+/-- **Value of a covering linear program.** For $A\in\mathbb R^{m\times n}$, $b\in\mathbb R^m$ and
+$c\in\mathbb R^n$, the infimum $\inf\{c^\top z : z\in\mathbb R^n,\ z\ge0,\ Az\ge b\}$, taken to be
+$0$ when this set of values is empty or unbounded below.
+
+Source: V. V. Vazirani, *Approximation Algorithms* (2001), Ch. 15, §15.1. -/
 noncomputable def relaxationValue {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ) : ℝ :=
   sInf {v : ℝ | ∃ z : Fin n → ℝ,
     (∀ j, 0 ≤ z j) ∧ (∀ i, b i ≤ (A.mulVec z) i) ∧ v = c ⬝ᵥ z}
 
-/-- Value of a covering integer program: `sInf {c ⬝ᵥ z | z : Fin n → ℕ, A z ≥ b}`,
-with the same convention: it is `0` when the set is empty or unbounded below. -/
+/-- **Value of a covering integer program.** For $A\in\mathbb R^{m\times n}$, $b\in\mathbb R^m$ and
+$c\in\mathbb R^n$, the infimum $\inf\{c^\top z : z\in\mathbb Z^n_{\ge0},\ Az\ge b\}$, taken to be
+$0$ when this set of values is empty or unbounded below.
+
+Source: V. V. Vazirani, *Approximation Algorithms* (2001), Ch. 15, §15.1. -/
 noncomputable def optimum {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ) : ℝ :=
   sInf {v : ℝ | ∃ z : Fin n → ℕ,
@@ -48,11 +53,12 @@ The dimensions may be zero. The optimal values are the real infima of the feasib
 real and natural-valued primal objective sets, respectively. These sets are nonempty
 because of `x` and bounded below by zero because the costs are nonnegative.
 
-Sources: M. X. Goemans and D. P. Williamson, “A general approximation technique for
-constrained forest problems”, SIAM Journal on Computing 24(2) (1995), 296–317;
-V. V. Vazirani, *Approximation Algorithms* (2001), Ch. 15, §15.1;
-D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms* (2011),
-§7.1, pp. 161–164. -/
+Sources: V. V. Vazirani, *Approximation Algorithms* (2001), Ch. 15, §15.1, for the
+statement; D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
+(2011), §7.1, pp. 161–164, for the set-cover case; M. X. Goemans and D. P. Williamson,
+“A general approximation technique for constrained forest problems”, SIAM Journal on
+Computing 24(2) (1995), 296–317, Theorem 2.4, for the constrained-forest instance of the
+chain. -/
 public theorem_wanted primalDual_guarantee {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ)
     (hA : ∀ i j, 0 ≤ A i j) (hb : ∀ i, 0 ≤ b i) (hc : ∀ j, 0 ≤ c j)
