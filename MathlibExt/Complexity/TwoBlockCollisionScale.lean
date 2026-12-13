@@ -17,7 +17,7 @@ open Finset
 open scoped BigOperators
 
 /-- **Two collision blocks leave only an exchange of their source masses.**
-Draw one label from each of two independent positive laws. Observe the raw named
+Draw one label from each of two independent positive laws on a finite set. Observe the raw named
 coincidence masses and the normalized histogram of matches after applying a fixed
 permutation to the label names. Suppose that permutation has two orbits. Within each
 orbit the only possible change of the second law is a constant rescaling, and the
