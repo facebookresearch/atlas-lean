@@ -15,6 +15,11 @@ open CategoryTheory
 
 noncomputable section
 
+local notation "Ax" n:arg => Fin (n + 1)
+local notation "Param" k:arg => StdSimplex ℝ (Ax k)
+local notation "Ambient" n:arg => EuclideanSpace ℝ (Ax n)
+local notation "Round" n:arg => Metric.sphere (0 : Ambient n) 1
+
 variable {n k l d : ℕ} (F : Face n k) (A : PFace n k) (e : Ax l ↪o Ax k) (w : Param l)
 
 example : k ≤ n := F.dim_le
@@ -82,7 +87,8 @@ example (G : Face n k) :
 
 example : Bijective (@linePoint n) := projective_open_cells n
 
-example (U : Set (Lines n)) : IsOpen U ↔ ∀ k (G : PFace n k), IsOpen (G.chart ⁻¹' U) :=
+example (U : Set (Projectivization ℝ (EuclideanSpace ℝ (Fin (n + 1))))) :
+    IsOpen U ↔ ∀ k (G : PFace n k), IsOpen (G.chart ⁻¹' U) :=
   projective_weak_topology U
 
 example : Nat.card (PFace n k) = 2 ^ k * (n + 1).choose (k + 1) := PFace.cell_count n k

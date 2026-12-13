@@ -21,17 +21,10 @@ public noncomputable section
 open Function Set Metric Topology Convexity NormedSpace CategoryTheory
 open scoped BigOperators
 namespace SignedAxis
-abbrev Ax (n : ℕ) :=
-  Fin (n + 1)
-
-abbrev Param (k : ℕ) :=
-  StdSimplex ℝ (Ax k)
-
-abbrev Ambient (n : ℕ) :=
-  EuclideanSpace ℝ (Ax n)
-
-abbrev Round (n : ℕ) :=
-  Metric.sphere (0 : Ambient n) 1
+local notation "Ax" n:arg => Fin (n + 1)
+local notation "Param" k:arg => StdSimplex ℝ (Ax k)
+local notation "Ambient" n:arg => EuclideanSpace ℝ (Ax n)
+local notation "Round" n:arg => Metric.sphere (0 : Ambient n) 1
 
 structure Face (n k : ℕ) where
   axes : Ax k ↪o Ax n
@@ -304,7 +297,7 @@ variable {n k : ℕ}
 
 private def orderedSubsets (n k : ℕ) :
     (Ax k ↪o Ax n) ≃ { s : Finset (Ax n) // s.card = k + 1 } where
-  toFun f := ⟨Finset.univ.map f.toEmbedding, by simp [Ax]⟩
+  toFun f := ⟨Finset.univ.map f.toEmbedding, by simp⟩
   invFun s := s.val.orderEmbOfFin s.property
   left_inv f := by
     dsimp only
@@ -316,7 +309,7 @@ private def orderedSubsets (n k : ℕ) :
 lemma axis_count (n k : ℕ) : Nat.card (Ax k ↪o Ax n) = (n + 1).choose (k + 1) := by
   rw [Nat.card_congr (orderedSubsets n k), Nat.card_eq_fintype_card,
     Fintype.card_finset_len]
-  simp [Ax]
+  simp
 
 private def labels (n k : ℕ) : Face n k ≃ (Ax k ↪o Ax n) × (Ax k → Bool) :=
   ⟨fun F ↦ (F.axes, F.negative), fun f ↦ ⟨f.1, f.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
@@ -326,12 +319,12 @@ instance finiteFaces (n k : ℕ) : Finite (Face n k) :=
 
 lemma dim_le (F : Face n k) : k ≤ n := by
   have h := Fintype.card_le_of_injective F.axes F.axes.injective
-  simpa [Ax] using h
+  simpa using h
 
 lemma face_count (n k : ℕ) :
     Nat.card (Face n k) = 2 ^ (k + 1) * (n + 1).choose (k + 1) := by
   rw [Nat.card_congr (labels n k), Nat.card_prod, Nat.card_fun, axis_count]
-  simp [Ax, Nat.mul_comm]
+  simp [Nat.mul_comm]
 
 /-- **The vertices of a spherical signed simplex are the signed coordinate vectors.**
 

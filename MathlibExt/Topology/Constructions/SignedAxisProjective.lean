@@ -19,8 +19,11 @@ public noncomputable section
 open Function Set Metric Topology Convexity
 open scoped BigOperators
 namespace SignedAxis
-abbrev Lines (n : ℕ) :=
-  Projectivization ℝ (Ambient n)
+local notation "Ax" n:arg => Fin (n + 1)
+local notation "Param" k:arg => StdSimplex ℝ (Ax k)
+local notation "Ambient" n:arg => EuclideanSpace ℝ (Ax n)
+local notation "Round" n:arg => Metric.sphere (0 : Ambient n) 1
+local notation "Lines" n:arg => Projectivization ℝ (Ambient n)
 
 abbrev PFace (n k : ℕ) :=
   { F : Face n k // F.negative 0 = false }
@@ -125,7 +128,7 @@ ordered sublist of axes. If the first retained axis was negative, reverse every 
 otherwise retain the signs as they were. In particular, deleting the original first vertex
 is not always a literal deletion of its sign.
 
-Source: Derived from the quotient construction posed as an exercise in A. Hatcher,
+Source: Derived here for the quotient construction posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
 §2.1, Exercise 3, printed p. 131, and the face-order convention on printed p. 103. -/
 lemma face_sign (F : PFace n k) (e : Ax l ↪o Ax k) (i : Ax l) :
@@ -168,7 +171,7 @@ For all $n,k\geq 0$, the number of projective $k$-simplex labels is
 $2^k\binom{n+1}{k+1}$. Choose $k+1$ coordinate axes in increasing order and choose signs for
 all but their first axis. Requiring the first sign to be positive accounts for antipodal pairs.
 
-Source: Derived from the construction posed as an exercise in A. Hatcher,
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
 §2.1, Exercise 3, printed p. 131. -/
 lemma cell_count (n k : ℕ) : Nat.card (PFace n k) = 2 ^ k * (n + 1).choose (k + 1) := by
@@ -286,7 +289,7 @@ The degreewise projection from the signed sphere labels to the real projective l
 two labels to the same one exactly when they agree or are obtained from each other by
 reversing every sign. The axis list keeps its order in both cases.
 
-Source: Derived from the antipodal quotient posed as an exercise in A. Hatcher,
+Source: Derived here for the antipodal quotient posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
 §2.1, Exercise 3, printed p. 131. -/
 lemma orbit_labels (F G : Face n k) :
@@ -313,7 +316,7 @@ lemma projective_delta_complex (n : ℕ) :
       (∀ k (F : PFace n k), IsEmbedding F.chart) ∧
         (∀ k l (F : PFace n k) (e : Ax l ↪o Ax k) (w : Param l),
             (F.restrict e).chart w = F.chart (w.map e)) ∧
-          (∀ U : Set (Lines n),
+          (∀ U : Set (Projectivization ℝ (EuclideanSpace ℝ (Fin (n + 1)))),
               IsOpen U ↔ ∀ k (F : PFace n k), IsOpen (F.chart ⁻¹' U)) ∧
             ∀ k, Nat.card (PFace n k) = 2 ^ k * (n + 1).choose (k + 1) :=
   ⟨projective_open_cells n, fun _ F ↦ F.chart_embedding, fun _ _ F e w ↦
