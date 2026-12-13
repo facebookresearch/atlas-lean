@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaDist
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacity
 public import MathlibExt.Combinatorics.Enumerative.SmoothPlateauAreaDist
 public import MathlibExt.NumberTheory.TrinomialCoefficient
+public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothMaximumCapacity
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothWordCount
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothCapacityZero
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaGenFun
@@ -228,20 +229,6 @@ Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Wor
 to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 5 (`integers-2025-A5-thm-5`). -/
 public theorem_wanted smoothWords_capacity_natDegree (m p : ℕ) (hm : 1 ≤ m) (hp : p ≤ 3) :
     (capacityDist (smoothWords (4 * m + p))).natDegree = m * (2 * m + p - 1)
-
-/-- **Maximum capacity of restricted smooth words.** Let $m \ge 0$ and $0 \le p \le 7$ with
-$n = 8m + p \ge 1$. The degree of the capacity distribution of the restricted smooth words of
-length $n$, that is, the largest capacity of a restricted smooth word of length $n$, equals
-$8m^2 + (2p - 3)m + e_p$, where $e_p = 0$ for $p \le 3$, $e_4 = 1$ and $e_p = 2^{p-5}$ for
-$5 \le p \le 7$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 9 (`integers-2025-A5-thm-9`). -/
-public theorem_wanted restrictedSmoothWords_capacity_natDegree (m p : ℕ) (hp : p ≤ 7)
-    (hn : 1 ≤ 8 * m + p) :
-    ((capacityDist (restrictedSmoothWords (8 * m + p))).natDegree : ℤ) =
-      8 * (m : ℤ) ^ 2 + (2 * (p : ℤ) - 3) * m +
-        if p ≤ 3 then 0 else if p = 4 then 1 else 2 ^ (p - 5)
 
 /-- **Number of restricted smooth words of maximum capacity.** Let $n = 8m + p \ge 1$ with
 natural numbers $m$ and $p \le 7$, and let $c_n$ be the leading coefficient of the capacity
