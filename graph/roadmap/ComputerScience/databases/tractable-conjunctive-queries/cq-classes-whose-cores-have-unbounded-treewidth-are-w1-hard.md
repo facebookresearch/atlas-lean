@@ -32,7 +32,7 @@ $\mathrm{W}[1]$-hard under FPT-reductions.
 
 ## Expansion
 
-- The clique encoding and its correctness for queries with constants (neither the book nor Grohe constructs it; needs a settling source).
+- The clique encoding and its correctness for queries with constants, with a settling source.
 
 ## Sources
 
