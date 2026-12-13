@@ -17,10 +17,6 @@ Proof prerequisites:
 - [The kernel of a homomorphism from a group is a normal subgroup](../../group-basics/homomorphisms-and-isomorphism-theorems/kernel-is-normal.md)
 - [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md)
 
-## Remarks
-
-Mathlib states the finite-index part of the form with $N$ the [normal core](../../group-basics/cosets-index-and-normality/normal-core.md) of $H$: [`Subgroup.finiteIndex_normalCore`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Index.lean#L902 "Subgroup.finiteIndex_normalCore") says that the normal core of a subgroup of finite index has finite index. Mathlib's `Subgroup.normalCore_eq_ker` (in `Mathlib.GroupTheory.GroupAction.Quotient`) identifies the normal core of $H$ with the [kernel of the action of $G$ on the left cosets of $H$](kernel-of-action-on-cosets-is-normal-core.md).
-
 ## Sources
 
 - K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf, Theorem 6.8(i) and its proof, p. 25.
