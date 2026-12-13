@@ -19,6 +19,7 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 
 ## Closure and local tests
 
+- [Paired formal arcs](paired-arcs/README.md)
 - [The integral closure of an ideal is an integrally closed ideal](closed-ideal.md)
 - [Integral closure of ideals commutes with localization](localization.md)
 - [Testing integral closure of an ideal modulo minimal primes](minimal-primes.md)
