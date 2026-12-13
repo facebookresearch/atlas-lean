@@ -13,6 +13,10 @@ A holomorphic germ $F$ at $0$ whose radius of convergence is $\rho$ and whose do
 - [Delta domains](delta-domain.md)
 - [Dominant singularities of a Taylor series](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/dominant-singularity.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VI.5, Theorem VI.5, Figure VI.8 and the paragraph following the theorem, pp. 398–399](https://ac.cs.princeton.edu/home/AC.pdf).
