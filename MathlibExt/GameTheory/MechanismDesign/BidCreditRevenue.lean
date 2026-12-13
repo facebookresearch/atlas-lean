@@ -22,7 +22,8 @@ open Finset
 the preferred bid is $p_i>0$ and the rival bid is $p_i t_i>0$. A common multiplier
 $c≥1$ applies to the preferred score, with ties going to that bidder. A winning preferred
 bid pays the rival score divided by $c$; a winning rival pays the preferred score. We
-sum the seller's cash receipts, not the winning scores. Contest weights may be absorbed
+sum the seller's cash receipts over finitely many contests, not the winning scores. Contest
+weights may be absorbed
 in $p_i$ without changing the ratio $t_i$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
