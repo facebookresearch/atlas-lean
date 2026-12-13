@@ -23,8 +23,8 @@ enumerative branching proof with root relaxation $K$. At each nonempty node $v$,
 its integer direction $a_v$ is nonzero and its rational bounds $l_v,u_v$ enclose
 all values of $a_v\cdot x$ on $K_v$. At every node, including empty nodes, its
 children are exactly the integers $b\in[l_v,u_v]$, with relaxation
-$K_v\cap\{x:a_v\cdot x=b\}$. Every leaf is empty or has an integer-free interval;
-an empty leaf also has an integer-free interval. Then there is a list $L$ of
+$K_v\cap\{x:a_v\cdot x=b\}$. Every leaf is empty or has an integer-free interval.
+Then there is a list $L$ of
 integer directions whose successive Chvátal–Gomory cuts empty $K$, with
 $\operatorname{length}(L)\le 2|T|-1$, where $|T|$ counts all nodes. Each cut
 uses the rounded-down support supremum of the current relaxation. Empty initial
