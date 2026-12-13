@@ -92,25 +92,25 @@ class NavigationPayloadTests(unittest.TestCase):
 
     def test_valid_navigation_targets_and_book_fragments_succeed(self) -> None:
         card = '<div class="bp-thmwrapper" data-autoform-node-id="lemma"></div>'
-        self.write(self.docs / "roadmap/topic/README.md", card)
-        self.write(self.site / "roadmap/topic/index.html", '<h1 id="lemma">Lemma</h1>' + card)
+        self.write(self.docs / "wiki/topic/README.md", card)
+        self.write(self.site / "wiki/topic/index.html", '<h1 id="lemma">Lemma</h1>' + card)
         self.write(self.site / "dependencies/topic.html", "<h1>Topic</h1>")
         self.write_json(self.site / "dependencies/topic.json", {"nodes": []})
         self.write_json(self.site / "dependencies/index.json", {
             "nodes": [{
                 "url": "topic.html#node=lemma",
                 "data_url": "topic.json",
-                "article_url": "../roadmap/topic/index.html#lemma",
+                "article_url": "../wiki/topic/index.html#lemma",
             }],
-            "view": {"book": "../roadmap/topic/index.html"},
+            "view": {"book": "../wiki/topic/index.html"},
         })
         root_payload = {
             "nodes": [{
                 "url": "dependencies/topic.html",
                 "data_url": "dependencies/topic.json",
-                "article_url": "roadmap/topic/index.html#lemma",
+                "article_url": "wiki/topic/index.html#lemma",
             }],
-            "view": {"book": "roadmap/topic/index.html#lemma"},
+            "view": {"book": "wiki/topic/index.html#lemma"},
         }
         self.write_json(self.docs / "dependencies.json", root_payload)
         self.write_json(self.site / "dependencies.json", root_payload)
@@ -124,8 +124,8 @@ class NavigationPayloadTests(unittest.TestCase):
 
     def site_with_page(self, body: str) -> None:
         card = '<div class="bp-thmwrapper" data-autoform-node-id="lemma"></div>'
-        self.write(self.docs / "roadmap/topic/README.md", card)
-        self.write(self.site / "roadmap/topic/index.html", f"<h1>Topic</h1>{card}{body}")
+        self.write(self.docs / "wiki/topic/README.md", card)
+        self.write(self.site / "wiki/topic/index.html", f"<h1>Topic</h1>{card}{body}")
 
     def test_an_unpaired_math_delimiter_fails(self) -> None:
         # A `$$` display that touches its paragraph renders as `$`, inline math, `$`.
@@ -143,7 +143,7 @@ class NavigationPayloadTests(unittest.TestCase):
                 result, _stdout, stderr = self.check()
                 self.assertEqual(result, 1)
                 self.assertIn("a math delimiter did not pair", stderr)
-                self.assertIn("roadmap/topic/index.html", stderr)
+                self.assertIn("wiki/topic/index.html", stderr)
 
     def test_dollars_in_math_code_scripts_and_prose_pass(self) -> None:
         # Math, code and scripts keep their `$`; so does prose that uses it as a currency sign. A literal dollar of

@@ -1,10 +1,15 @@
-"""Regressions for the published site's page chrome: website/hooks/trim_pages.py and website/theme/partials/nav.html."""
+"""Regressions for the published site's page chrome: website/hooks/trim_pages.py, website/theme/partials/nav.html and
+website/theme/404.html."""
 
 from __future__ import annotations
 
 import importlib.util
+import json
 import logging
 import posixpath
+import re
+import shutil
+import subprocess
 import tempfile
 import types
 import unittest
@@ -479,6 +484,49 @@ class LargeFolderNavigationTests(BuiltSite):
             self.assertEqual([entry[1] for entry in entries],
                              [topic("over", n) for n in range(first, first + CAP)] + ["roadmap/A/over/index.html"])
             self.assertEqual(entries[-1][0], f"All {OVER:,} entries of Over")
+
+
+class NotFoundTests(BuiltSite):
+    """The 404 page, which GitHub Pages serves at an address the site does not have."""
+
+    SUMMARY = "- [Home](index.md)\n"
+    PAGES = {"index.md": "# Home\n"}
+    # Runs the page's script once per case with a fake location, and prints where each was sent, or null.
+    HARNESS = r"""
+const vm = require("vm");
+const [script, cases] = [process.argv[1], JSON.parse(process.argv[2])];
+console.log(JSON.stringify(cases.map(([pathname, search, hash]) => {
+  let sent = null;
+  vm.runInNewContext(script, {location: {pathname, search, hash, replace: (to) => { sent = to; }}});
+  return sent;
+})));
+"""
+
+    def test_an_old_book_address_is_sent_on_to_the_same_page_under_wiki(self) -> None:
+        # The Pages copy leaves out the book's redirect pages at its old addresses (scripts/website/pack_pages_site.py):
+        # the page sends an address whose first folder below the site's root is roadmap/ on to wiki/, with its query and
+        # fragment, and leaves every other address, which stays a page not found.
+        page = (self.site / "404.html").read_text(encoding="utf-8")
+        scripts = [script for script in re.findall(r"<script>(.*?)</script>", page, re.S) if "roadmap" in script]
+        self.assertEqual(len(scripts), 1, page)
+        self.assertLess(page.index(scripts[0]), page.index('rel="stylesheet"'))
+        if not shutil.which("node"):
+            self.skipTest("needs Node.js")
+        cases = {
+            ("/atlas-lean/roadmap/A/b.html", "?q=1", "#x"): "/atlas-lean/wiki/A/b.html?q=1#x",
+            ("/roadmap/index.html", "", ""): "/wiki/index.html",
+            ("/atlas-lean/roadmap/", "", "#node=A%2Fb"): "/atlas-lean/wiki/#node=A%2Fb",
+            ("/atlas-lean/roadmap/roadmap/c.html", "", ""): "/atlas-lean/wiki/roadmap/c.html",
+            ("/roadmap/roadmap/c.html", "", ""): "/wiki/roadmap/c.html",
+            ("/atlas-lean/wiki/missing.html", "", ""): None,
+            ("/atlas-lean/wiki/roadmap/x.html", "", ""): None,
+            ("/atlas-lean/mathlib/roadmap/x.html", "", ""): None,
+            ("/atlas-lean/roadmap.html", "", ""): None,
+            ("/atlas-lean/roadmap", "", ""): None,
+        }
+        ran = subprocess.run(["node", "-e", self.HARNESS, scripts[0], json.dumps(list(cases))], capture_output=True,
+                             text=True, check=True)
+        self.assertEqual(dict(zip(cases, json.loads(ran.stdout))), cases)
 
 
 if __name__ == "__main__":

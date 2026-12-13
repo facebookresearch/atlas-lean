@@ -1275,24 +1275,24 @@ def withheld(graph, path: Path) -> bool:
     return any(Path(folder) in found.parents for folder in graph.unpublished)
 
 
-def render_index(root: str = "roadmap", graph=None) -> dict[str, dict]:
+def render_index(root: str = "roadmap", graph=None, book: str = "wiki") -> dict[str, dict]:
     """Render's search index of the checkout's roadmap as pinned Autoform writes it, by id, with each entry's kind and
     a folder page's document, the entries website/hooks/card_pages.py's Pages reads, built from Autoform's own graph of
     the checkout (``graph``, or load_graph) as render builds its index from it: the articles in a folder whose folder
     page says `published: false`, that folder's own page included, are left out (withheld), as render leaves them out of
     the site; of the others, a folder page is a scope when another of them has it as its parent, or else a node whose
     document is the folder's own page, plain or transparent alike, and every other article is a node; and the roadmap's
-    own page (``root``) is a scope. Directories without a folder page, and hidden ones with all they hold, which
-    Autoform does not read, have no entry."""
+    own page (``root``) is a scope. Each page's path is where render publishes it, below ``book``. Directories
+    without a folder page, and hidden ones with all they hold, which Autoform does not read, have no entry."""
     graph = load_graph() if graph is None else graph
     published = {node: article for node, article in graph.nodes.items()
                  if node != root and not withheld(graph, article.path)}
     parents = {article.parent for article in published.values() if article.parent is not None}
-    entries = {root: {"kind": "scope", "path": f"{root}/index.html", "fragment": "", "title": root}}
+    entries = {root: {"kind": "scope", "path": f"{book}/index.html", "fragment": "", "title": root}}
     for node, article in sorted(published.items()):
         folder = Path(article.path).name == "README.md"
         entries[node] = {"kind": "scope" if node in parents else "node",
-                         "path": f"{root}/{node}/index.html" if folder else f"{root}/{node}.html", "fragment": "",
+                         "path": f"{book}/{node}/index.html" if folder else f"{book}/{node}.html", "fragment": "",
                          "title": node}
     return entries
 
@@ -1320,7 +1320,7 @@ def site_routes(files: card_moves.Files, annotations: dict[Path, dict], graph=No
 
     try:
         ledger = hook.read_ledger([(path, data.decode("utf-8")) for path, data in files])
-        found, _ = hook.routes(ledger, hook.Pages(render_index(hook.ROOT, graph)), replacements, served)
+        found, _ = hook.routes(ledger, hook.Pages(render_index(hook.ROOT, graph, hook.BOOK)), replacements, served)
     except Exception as error:  # noqa: BLE001 - said, not raised: the ledger's own errors are reported apart
         return None, str(error) if isinstance(error, hook.CardDataError) else f"{type(error).__name__}: {error}"
     return found, None

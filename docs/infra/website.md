@@ -205,7 +205,7 @@ pages, unpacked for three days as `blueprint-site-full`, for hosting elsewhere.
 
 GitHub Pages publishes at most 1 GB, and serves a stored `.gz` file without
 `Content-Encoding`, so the browser does not inflate it. The copy uploaded to
-GitHub Pages therefore stores each page under `mathlib/` and `roadmap/`
+GitHub Pages therefore stores each page under `mathlib/`, `roadmap/` and `wiki/`
 gzipped, in one bundle per folder (`packed-N.bin`), and leaves a small page at
 each address.
 That page loads `javascripts/pages-packing.js` (`scripts/website/pages_packing.js`),
@@ -221,12 +221,21 @@ python scripts/website/pack_pages_site.py pack site-full site-pages
 python scripts/website/pack_pages_site.py check site-full site-pages
 ```
 
-`pack` writes the copy; `check` requires every file of the website to come back
-from it byte for byte, and the copy to hold nothing else. `build the wiki`
-packs and checks its website before uploading it, and `build the Mathlib pages`
-does the same with the full website, on pull requests too.
+`pack` writes the copy; `check` requires every file of the website but the
+redirect pages below to come back from it byte for byte, and the copy to hold
+nothing else. `build the wiki` packs and checks its website before uploading
+it, and `build the Mathlib pages` does the same with the full website, on pull
+requests too.
 
-Pages load the script as `pages-packing.js?v=3`: bump that version whenever
+The copy leaves out the book's redirect pages. The book publishes under
+`wiki/`, and at the old address under `roadmap/` of each of its pages render
+writes a page that redirects to it, one for every page of the book. GitHub
+Pages serves the site's 404 page at those addresses instead, and that page
+sends the address on to the same page under `wiki/`, with its query and
+fragment (`website/theme/404.html`), when JavaScript runs. `roadmap/` keeps
+the card hook's notices at retired addresses.
+
+Pages load the script as `pages-packing.js?v=4`: bump that version whenever
 the small page's format, or the files the script answers with, change.
 
 On GitHub Pages, these pages and the map need JavaScript and

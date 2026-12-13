@@ -4,11 +4,11 @@ Readers with JavaScript browse with the explorer, which hides the theme's
 header, navigation and footer, so the theme's markup serves readers without
 JavaScript and the explorer's fallback. Two changes keep it small:
 
-- A page that only says where an old explorer URL moved (a heading and the
-  renderer's `bp-moved` block: a link, a redirect that keeps the URL's
-  fragment, and a meta refresh) is published as that content in a bare
-  document. In the theme, each of these thousands of pages weighed about 18 KB
-  for less than 1 KB of content.
+- A page that only says where an old address moved (a heading and the
+  `bp-moved` block website/hooks/card_pages.py writes: a link, a redirect that
+  keeps the URL's fragment, and a meta refresh) is published as that content in
+  a bare document. In the theme, each of these thousands of pages weighed
+  about 18 KB for less than 1 KB of content.
 - Every page loses the indentation the theme writes, about a sixth of the
   site. In text, a run of whitespace that holds a line break displays exactly
   as one line break, so each such run becomes one. Tags, comments and the
@@ -142,7 +142,7 @@ def compact(page: str) -> str:
 
 
 def is_notice(content: str) -> bool:
-    """Whether a page's content is a heading and the renderer's `bp-moved` block, and nothing else."""
+    """Whether a page's content is a heading and a `bp-moved` block, and nothing else."""
 
     tokens = scan(content)
     heading = next(tokens, None)

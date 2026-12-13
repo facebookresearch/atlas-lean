@@ -172,7 +172,7 @@ def main() -> int:
     issues: list[str] = []
     cards = 0
 
-    for source in sorted((docs / "roadmap").rglob("*.md")):
+    for source in sorted((docs / "wiki").rglob("*.md")):
         expected = parse(source).cards
         if not expected:
             continue
