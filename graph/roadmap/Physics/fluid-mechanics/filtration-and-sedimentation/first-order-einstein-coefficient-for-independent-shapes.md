@@ -25,11 +25,16 @@ For $E \in \mathbb M_0^{\mathrm{sym}}$ let $\psi_E^\circ$ be the unique decaying
 ## Proof depends on
 
 - [Effective viscosity of a dilute suspension of rigid spheres](effective-viscosity-of-a-dilute-suspension-of-spheres.md)
+- [Strain flow past a rigid ball in $\mathbb R^d$](einstein-coefficient-proof/strain-flow-past-a-rigid-ball.md)
+- [Boundary-integral form of the first-order coefficient for balls](einstein-coefficient-proof/boundary-integral-form-of-the-first-order-coefficient-for-balls.md)
 
 ## Expansion
 
-This node is to be broken down along the source's proof in Section 2.6: under independent shapes the cluster formula for $\bar B^1$ reduces to the intensity times the averaged dissipation of one isolated particle; for balls, scaling reduces it to the unit ball, the energy identity turns the dissipation into a boundary integral of the stress, and the explicit decaying solution of the single-sphere problem in $\mathbb R^d$ evaluates that integral. In dimension $3$ that solution is the one on the linked dilute-suspension page.
+The source's proof in Section 2.6 (published memoir, pp. 41–42) runs through the pages in [Einstein coefficient proof](einstein-coefficient-proof/README.md). Clause 1 is the first of the three steps listed on the [boundary-integral page](einstein-coefficient-proof/boundary-integral-form-of-the-first-order-coefficient-for-balls.md), which the source states without argument (p. 41). For clause 2, that page writes $E : \bar B^1 E$ as $\tfrac12\lambda\,\mathbb E[r_n^d]$ times a boundary integral over the unit sphere, and the [strain flow past a rigid ball](einstein-coefficient-proof/strain-flow-past-a-rigid-ball.md) gives the field in that integral explicitly.
+
+What remains is the computation that inserts this explicit field into the boundary integral and obtains $\tfrac{d+2}{2}\lambda\,\mathbb E[r_n^d]\,|B|\,|E|^2$; the source states its result after a direct computation it does not write (p. 42).
 
 ## Sources
 
 - M. Duerinckx and A. Gloria, *On Einstein's Effective Viscosity Formula*, Memoirs of the European Mathematical Society, EMS Press (2023), [doi:10.4171/MEMS/7](https://doi.org/10.4171/MEMS/7); read in [arXiv:2008.03837v3](https://arxiv.org/abs/2008.03837v3), Section 2.1, Proposition 2, Eqs. (2.6)–(2.8), with its proof in Section 2.6.
+- M. Duerinckx and A. Gloria, *On Einstein's Effective Viscosity Formula*, Memoirs of the European Mathematical Society 7, EMS Press (2023), [doi:10.4171/MEMS/7](https://doi.org/10.4171/MEMS/7), published memoir: Proposition 2.2 with Eqs. (2.6)–(2.8), p. 24, and its proof in Section 2.6, pp. 41–42.

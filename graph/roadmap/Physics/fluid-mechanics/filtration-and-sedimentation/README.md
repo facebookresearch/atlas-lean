@@ -14,5 +14,6 @@
 - [Effective viscosity tensor of a suspension of rigid particles](effective-viscosity-tensor-of-a-rigid-suspension.md)
 - [Einstein's formula with an interaction error under uniform separation](einstein-formula-error-under-uniform-separation.md)
 - [Einstein's first-order coefficient for independent particle shapes](first-order-einstein-coefficient-for-independent-shapes.md)
+- [Einstein coefficient proof](einstein-coefficient-proof/README.md)
 - [Molecular radius and Avogadro's number from viscosity and diffusion](molecular-radius-and-avogadro-number-from-viscosity-and-diffusion.md)
 - [First-order effective viscosity of a cubic array of spheres](first-order-effective-viscosity-of-a-cubic-array-of-spheres.md)
