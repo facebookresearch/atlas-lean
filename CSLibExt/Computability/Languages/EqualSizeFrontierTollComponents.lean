@@ -28,7 +28,8 @@ binary forks. The finite expansion predicate is local. Defined here. -/
 def Ideal {V : Type*} [PartialOrder V] (S : Finset V) := ∀ x ∈ S,∀ y,y ≤ x → y ∈ S
 
 /-- **Equal-size frontier contrasts determine tolls up to constants on incomparability components.**
-An expansion adds a signed toll, the change in bill when a frontier fork is replaced
+On a finite prerequisite order, an expansion adds a signed toll, the change in bill when a
+frontier fork is replaced
 by its two children. All feasible prefixes of the prerequisite order are available,
 but only differences within a fixed expansion count are measured. The invisible
 changes are precisely those agreeing at every incomparable pair. One anchored
