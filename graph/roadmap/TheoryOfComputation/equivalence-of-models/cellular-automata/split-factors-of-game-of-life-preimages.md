@@ -46,7 +46,7 @@ The node [Whether a periodic configuration has a preimage under the Game of Life
 
 ## Remarks
 
-The source's claims beyond the statement above. "Now $x$ has a $g$-preimage if and only if $Y$ is nonempty." (Section 8, proof of Theorem 8, p. 26.) Of the substitution of Theorem 1: "which is, again, valid assuming the verification script is correct." (Section 5, p. 18.)
+The source's claims beyond the statement above. "Now $x$ has a $g$-preimage if and only if $Y$ is nonempty." (Section 8, proof of Theorem 8, p. 26.) "which is, again, valid assuming the verification script is correct." (Section 5, p. 18, of the substitution of Theorem 1.)
 
 ## Sources
 

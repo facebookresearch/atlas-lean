@@ -1,4 +1,4 @@
-# The periodic domino problem is undecidable on tile sets that tile the plane
+# The periodic domino problem is undecidable
 
 From a Turing machine one can compute a set of Wang tiles that always tiles the plane, and tiles it periodically exactly when the machine halts on the empty input. So the periodic domino problem is undecidable.
 

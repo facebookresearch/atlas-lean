@@ -21,7 +21,7 @@ Let $g$ be the global map on $\{0,1\}^{\mathbb{Z}^2}$ of the Game of Life, the t
 ## Proof depends on
 
 - [Every subshift of finite type is a split factor of the preimages of a periodic Game of Life configuration](split-factors-of-game-of-life-preimages.md)
-- [The periodic domino problem is undecidable on tile sets that tile the plane](periodic-domino-problem-is-undecidable.md)
+- [The periodic domino problem is undecidable](periodic-domino-problem-is-undecidable.md)
 - [Σ₁ is the class of recursively enumerable predicates](../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
 
 ## Expansion
