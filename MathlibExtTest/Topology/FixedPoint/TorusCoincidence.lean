@@ -46,6 +46,15 @@ example : (affineRoots M full (Submodule.Quotient.mk (v 1))).val =
     reduce 2 (![-1 / 4, 1 / 2] : Fin 2 → ℝ) := by
   apply affineRoots_at; intro i; fin_cases i <;> norm_num [Fin.sum_univ_two, M, v]
 
+-- Negative degree difference: the first residue maps to -1/3, not to +1/3.
+private abbrev negativeThree : Matrix (Fin 1) (Fin 1) ℤ := !![-3]
+
+example (k : ℤ) :
+    (affineRoots negativeThree (by norm_num [negativeThree, Matrix.det_fin_one])
+      (Submodule.Quotient.mk (fun _ ↦ k))).val 0 = ((-(k : ℝ) / 3 : ℝ) : UnitAddCircle) := by
+  rw [affineRoots_at negativeThree _ (fun _ ↦ -(k : ℝ) / 3) (fun _ ↦ k) ?_, reduce_apply]
+  intro i; fin_cases i; simp [negativeThree]; ring
+
 private abbrev S : Matrix (Fin 2) (Fin 2) ℤ := !![2, 0; 0, 0]
 private lemma detS : S.det = 0 := by norm_num [S, Matrix.det_fin_two]
 private abbrev a : Fin 2 → ℝ := ![0, 1 / 3]

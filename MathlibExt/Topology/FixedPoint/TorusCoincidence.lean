@@ -103,10 +103,10 @@ private lemma red_oq (n : ℕ) : IsOpenQuotientMap (reduce n) :=
       QuotientAddGroup.isOpenQuotientMap_mk (N := AddSubgroup.zmultiples (1 : ℝ)))
 
 private def repr (x : T n) : R n :=
-  ((red_oq n).surjective x).choose
+  fun i ↦ (AddCircle.equivIco 1 0 (x i)).val
 
 private lemma repr_proj (x : T n) : reduce n (repr x) = x :=
-  ((red_oq n).surjective x).choose_spec
+  funext fun _ ↦ AddCircle.coe_equivIco ..
 
 abbrev Lift (f : C(T n, T n)) :=
   { F : C(R n, R n) // ∀ x, reduce n (F x) = f (reduce n x) }
@@ -164,9 +164,6 @@ private lemma lift_rule {f : C(T n, T n)} (F : Lift f) (x : R n) (z : Z n) :
 
 def windingMatrix (f : C(T n, T n)) : Mat n :=
   liftMatrix (chosenLift f)
-
-private lemma matrix_ext {A B : Mat n} (h : ∀ z, A.mulVec z = B.mulVec z) : A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun z ↦ h z)
 
 lemma lift_shift {f : C(T n, T n)} (F : Lift f) (x : R n) (z : Z n) :
     F.val (x + (fun j ↦ (z j : ℝ))) =
@@ -256,7 +253,8 @@ private lemma shifted (F F' : Lift f) : ∃ a : Z n, ∀ u, F'.val u = F.val u +
 /-- **Changing the lifts translates all torus coincidence labels by one common residue.**
 
 Let $T^n=(\mathbb R/\mathbb Z)^n$ and let $f,g:T^n\to T^n$ be continuous. Write $D=A_f-A_g$
-for the difference of their integer winding matrices. For lifts $F,G$ to $\mathbb R^n$, the
+for the difference of their integer winding matrices. Let $p:\mathbb R^n\to T^n$ be reduction
+modulo the integer lattice. For lifts $F,G$ of $f\circ p,g\circ p$ along $p$, the
 label at a coincidence $[u]$ is the class of $F(u)-G(u)$ modulo $D\mathbb Z^n$. Replacing
 $F,G$ by any other pair of lifts adds constant integer vectors $a,b$ to the two lifts and
 translates every coincidence label by the class of $a-b$. Equality of two labels does not
@@ -362,8 +360,7 @@ private def lin (A : Mat n) : R n →L[ℝ] R n :=
 private lemma lin_eq (A : Mat n) (u : R n) : lin A u = (realMatrix A).mulVec u := by rfl
 
 private lemma lin_int (A : Mat n) (z : Z n) : lin A (inc z) = inc (A.mulVec z) := by
-  funext i
-  change (∑ j, (A i j : ℝ) * (z j : ℝ)) = ((∑ j, A i j * z j : ℤ) : ℝ); push_cast; rfl
+  funext i; exact ((Int.castRingHom ℝ).map_mulVec A z i).symm
 
 private lemma det_real (A : Mat n) : (realMatrix A).det = (A.det : ℝ) :=
   ((Int.castRingHom ℝ).map_det A).symm
@@ -457,7 +454,7 @@ lemma matrix_homotopy {f f' : C(T n, T n)} (H : f.Homotopic f') :
   let G : Lift f' :=
     ⟨⟨fun u ↦ L (1, u), L.continuous.comp (continuous_const.prodMk continuous_id)⟩, fun u ↦
       (proj (1, u)).trans (h.apply_one _)⟩
-  apply matrix_ext; intro z; let k := (windingMatrix f).mulVec z
+  apply Matrix.ext_iff_mulVec.mpr; intro z; let k := (windingMatrix f).mulVec z
   let a : C(unitInterval × R n, R n) :=
     L.comp (ContinuousMap.fst.prodMk (ContinuousMap.snd + ContinuousMap.const _ (inc z)))
   let b := L + ContinuousMap.const _ (inc k)
@@ -500,7 +497,7 @@ lemma modelLift_apply (A : Mat n) (u : R n) (i : Fin n) :
 
 lemma matrix_model (A : Mat n) : windingMatrix (model A) = A := by
   let F := modelLift A
-  apply matrix_ext; intro z; have e := lift_shift F 0 z
+  apply Matrix.ext_iff_mulVec.mpr; intro z; have e := lift_shift F 0 z
   change lin A (0 + inc z) = lin A 0 + inc ((windingMatrix (model A)).mulVec z) at e
   rw [zero_add, map_zero, zero_add, lin_int] at e; exact inc_inj e.symm
 
@@ -646,11 +643,9 @@ def classes (f g : C(T n, T n)) : Setoid (Coin f g) where
 
 def classEquiv (F : Lift f) (G : Lift g) (hd : (difference f g).det ≠ 0) :
     Quotient (classes f g) ≃ Residues f g := by
-  let q : Quotient (classes f g) → Residues f g :=
-    Quotient.lift (label F G) (fun x y e ↦ (nielsen_iff F G x y).mp e)
-  refine Equiv.ofBijective q ⟨?_, ?_⟩
-  · rintro ⟨x⟩ ⟨y⟩ e; exact Quotient.sound ((nielsen_iff F G x y).mpr e)
-  · intro a; obtain ⟨x, e⟩ := label_surjective F G hd a; exact ⟨Quotient.mk _ x, e⟩
+  refine (Quotient.congrRight (r := classes f g) (r' := Setoid.ker (label F G))
+    (nielsen_iff F G)).trans ?_
+  exact Setoid.quotientKerEquivOfSurjective (label F G) (label_surjective F G hd)
 
 lemma classEquiv_mk (F : Lift f) (G : Lift g) (hd : (difference f g).det ≠ 0) (x : Coin f g) :
     classEquiv F G hd (Quotient.mk _ x) = label F G x := by rfl
@@ -730,9 +725,7 @@ theorem minimum_fixed_left (f g : C(T n, T n)) :
 Let $f,g:T^n\to T^n$ be continuous self-maps of a finite-dimensional torus. Among all pairs of
 representatives of their respective free homotopy classes that have finitely many
 coincidences, the least number of such points is $|\det(A_f-A_g)|$. Here the $j$th column of a
-winding matrix gives the windings of the images of the positive $j$th coordinate loop. Nonzero
-determinant forces at least this many distinct points even for a pair with an infinite
-coincidence set.
+winding matrix gives the windings of the images of the positive $j$th coordinate loop.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 the author’s online edition, §2.1, Corollary 2.15, p. 114 (Brouwer’s disk theorem), and §1.3,
@@ -751,13 +744,13 @@ theorem minimum (f g : C(T n, T n)) :
 
 lemma matrix_id (n : ℕ) : windingMatrix (ContinuousMap.id (T n)) = 1 := by
   let F : Lift (ContinuousMap.id (T n)) := ⟨ContinuousMap.id _, fun _ ↦ rfl⟩
-  apply matrix_ext; intro z; rw [Matrix.one_mulVec]; have h := lift_shift F 0 z
+  apply Matrix.ext_iff_mulVec.mpr; intro z; rw [Matrix.one_mulVec]; have h := lift_shift F 0 z
   change 0 + inc z = 0 + inc _ at h; exact inc_inj (add_left_cancel h).symm
 
 lemma matrix_const (b : T n) : windingMatrix (ContinuousMap.const (T n) b) = 0 := by
   let F : Lift (ContinuousMap.const (T n) b) :=
     ⟨ContinuousMap.const _ (repr b), fun _ ↦ repr_proj _⟩
-  apply matrix_ext; intro z; rw [Matrix.zero_mulVec]; have h := lift_shift F 0 z
+  apply Matrix.ext_iff_mulVec.mpr; intro z; rw [Matrix.zero_mulVec]; have h := lift_shift F 0 z
   change repr b = repr b + inc _ at h; apply inc_inj; change inc _ = inc (0 : Z n)
   rw [show inc (0 : Z n) = 0 from funext fun _ ↦ Int.cast_zero]
   exact add_left_cancel (h.symm.trans (add_zero _).symm)
