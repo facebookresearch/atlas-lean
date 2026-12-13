@@ -1,20 +1,16 @@
 # Containment of unions of conjunctive queries
 
-A union of conjunctive queries (UCQ) of arity $k$ is a finite union $q = q_1 \cup \dots \cup q_n$, $n \ge 1$, of
-conjunctive queries $q_i = \mathrm{Answer}(\bar x) \mathrel{:-} \beta_i$, possibly with constants, that share one head tuple
-$\bar x$ of length $k$ (after renaming the other variables apart), with $q(D) = q_1(D) \cup \dots \cup q_n(D)$; containment and
-equivalence of UCQs are defined as for conjunctive queries.
+Consider finite lists $q = (q_1, \dots, q_n)$ and $q' = (q'_1, \dots, q'_m)$ of [conjunctive queries with constants](../query.md), read as unions, possibly empty and with no condition on heads or arities. On a database $D$, the [answers of the union](../uanswers.md) $q$ are the tuples that are [answers](../answers-2.md) of some $q_i$ on $D$, with assignments ranging over all values. The union $q$ is [contained](../ucontained.md) in $q'$, written $q \subseteq q'$, if on every database every answer of $q$ is an answer of $q'$.
 
-**Theorem (Sagiv–Yannakakis).** For UCQs $q = q_1 \cup \dots \cup q_n$ and $q' = q'_1 \cup \dots \cup q'_m$ of the same
-arity, $q \subseteq q'$ if and only if for every $i \in [n]$ there is $j \in [m]$ with $q_i \subseteq q'_j$. Combined with the
-[homomorphism theorem](homomorphism-theorem-for-conjunctive-queries-with-constants.md), containment of UCQs reduces to
-homomorphism tests between their disjuncts.
+**Theorem (Sagiv–Yannakakis).** $q \subseteq q'$ if and only if for every $i \in [n]$ there is $j \in [m]$ with $q_i$ [contained](../contained-2.md) in $q'_j$.
 
-## Depends on
+## Remarks
 
-- [Containment, equivalence and homomorphisms of conjunctive queries](containment-equivalence-and-homomorphisms-of-conjunctive-queries.md)
-- [Answers of a conjunctive query](../answers-of-a-conjunctive-query.md)
-- [Homomorphism theorem for conjunctive queries with constants](homomorphism-theorem-for-conjunctive-queries-with-constants.md)
+A union of conjunctive queries (UCQ) of arity $k$ over a schema, $q = q_1 \cup \dots \cup q_n$, is such a list with [at least one disjunct, every disjunct admissible over the schema and all disjuncts with the same head tuple](../ucqadmissible.md) $\bar x$ of length $k$, with $q(D) = q_1(D) \cup \dots \cup q_n(D)$; the theorem applies to UCQs as a special case.
+
+## Related topics
+
+- [Homomorphism theorem for conjunctive queries with constants](homomorphism-theorem-for-conjunctive-queries-with-constants.md): for conjunctive queries $q(\bar x)$ and $q'(\bar x')$, possibly with constants, $q \subseteq q'$ exactly when some homomorphism fixing every constant maps $(q', \bar x')$ to $(q, \bar x)$, head onto head.
 
 ## Sources
 
