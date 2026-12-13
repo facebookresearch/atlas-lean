@@ -32,7 +32,7 @@ $$
 
 ## Proof depends on
 
-- [A subgroup of index two is normal](../../../../GroupTheory/group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md), so Theorem 3.3 applies to the cyclic subgroup with quotient $C_2$; the lower bound uses $\beta_k(C_m)=km$ and the [Davenport constant of the group of order two](../../../../Combinatorics/additive-combinatorics/zero-sum-subset-sums/weighted-davenport-constant/part-01/weighted-davenport-singleton-one-zmod-tw.md).
+- [A subgroup of index two is normal](../../../../GroupTheory/group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md), and [A group of prime order is cyclic](../../../../GroupTheory/group-basics/cyclic-groups/group-of-prime-order-is-cyclic.md) identifies its order-two quotient with $C_2$, allowing Theorem 3.3 to be applied; the lower bound uses $\beta_k(C_m)=km$ and the [Davenport constant of the group of order two](../../../../Combinatorics/additive-combinatorics/zero-sum-subset-sums/weighted-davenport-constant/part-01/weighted-davenport-singleton-one-zmod-tw.md).
 - Propositions 10.1–10.2 organize the possibilities for $G$ by the structure of its Sylow $2$-subgroup, and Lemma 2.1 supplies the index-dependent upper bound used in those cases.
 - Corollary 5.6 gives the [Dihedral group](../../../../GroupTheory/group-basics/products-and-standard-examples/dihedral-group.md) computation; Theorem 8.4, Proposition 9.1 and Theorem 9.3 supply the other values used in §10, including the dicyclic case and odd prime cyclic factors paired with the [Quaternion group](../../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/quaternion-group.md).
 
