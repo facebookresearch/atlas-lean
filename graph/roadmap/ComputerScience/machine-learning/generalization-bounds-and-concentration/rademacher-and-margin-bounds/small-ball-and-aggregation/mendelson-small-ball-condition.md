@@ -10,6 +10,16 @@ $$
 
 Equivalently, for $\mathcal{H} = \mathcal{F} - \mathcal{F}$, the uniform small-ball function $Q_{\mathcal{H}}(u) = \inf_{h \in \mathcal{H} \setminus \{0\}} \mathbb{P}(|h(X)| \ge u \|h\|_{L^2(P)})$ obeys $Q_{\mathcal{H}}(\kappa) \ge \eta$.
 
+## Expansion
+
+Statement prerequisites:
+
+- [The Paley–Zygmund inequality](../../../../../Probability/concentration-inequalities/paley-zygmund.md)
+
+Proof prerequisites:
+
+- [The Paley–Zygmund inequality](../../../../../Probability/concentration-inequalities/paley-zygmund.md)
+
 ## Sources
 
 - S. Mendelson, *Learning without concentration*, Journal of the ACM 62(3) (2015), Article 21, 1–25, Assumption 3.1 and Section 4. <https://doi.org/10.1145/2699439>
