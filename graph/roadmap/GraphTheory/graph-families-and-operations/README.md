@@ -13,6 +13,7 @@ Graph products, line graphs and other constructions, together with special famil
 - [Simplex graphs](simplex-graphs/README.md)
 - [Graphs that are line graphs](is-line-graph.md)
 - [Lexicographic product of graphs](lex-product.md)
+- [Median graph](median-graph.md)
 - [Logical structure of graph classes](logical-structure-of-graph-classes/README.md)
 - [Clique trees of chordal graphs](chordal-clique-tree/README.md)
 - [Cographs and twin decompositions](cograph-decomposition/README.md)

@@ -11,6 +11,7 @@ Actions of monoids and groups on sets in general: orbits, stabilizers and the or
 - [Orbit–stabilizer formula: the length of an orbit is the index of a stabilizer](orbit-stabilizer-formula.md)
 - [Fixed points of an action](fixed-points-of-an-action.md)
 - [Points fixed by one element under an action](points-fixed-by-an-element.md)
+- [Table of marks of a finite group](table-of-marks.md)
 - [Burnside's lemma: counting orbits by fixed points](../finite-permutation-groups/burnside-s-lemma/burnside-lemma.md)
 - [Fixed-point congruence for actions of p-groups](fixed-point-congruence-for-p-groups.md)
 - [Transitive action](transitive-action.md)
