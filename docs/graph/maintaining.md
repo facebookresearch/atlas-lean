@@ -319,9 +319,11 @@ commit, never squashed or rebased.
 ### Merged-PR lists
 
 `make` and `verify` find the merged pull requests from the
-`Merge pull request #N from …` merges on `main`'s first-parent history. The
-maintainers' batches merge pull requests within a merge of integrated trees
-([The push](../infra/merging.md#the-push)): for a range with a maintainers'
+`Merge pull request #N from …` merges on `main`'s first-parent history.
+Until 10 December 2026 the maintainers' batches merged pull requests within a
+merge of integrated trees (`Merge tree N into main`); since then each merge
+is a commit of its own on that history
+([The push](../infra/merging.md#the-push)). For a range with a maintainers'
 batch, or with a squash, give both commands `--merged merged.json`, written
 from git by:
 
