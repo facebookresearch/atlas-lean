@@ -17,6 +17,7 @@ public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Geometry.Convex.ConvexSpace.Topology
 public import MathlibExt.GameTheory.MixedNashExistence
 import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
+import MathlibExt.GameTheory.PayoffGeometry
 import Mathlib.Topology.Algebra.Monoid
 import Mathlib.Topology.Order.Compact
 
@@ -46,8 +47,10 @@ their suprema.
   of the known technology's, so that they carry no universe parameter of their own.
 * `StdSimplex` carries Mathlib's topology, in which a simplex over a finite set is compact. The
   set of equilibria is closed, being cut out by the weak inequalities of `IsMixedNash` between
-  functions continuous in the profile, hence compact, and it is nonempty by
-  `exists_isMixedNash`.
+  expected payoffs, which are continuous in the profile
+  (`StrategicGame.continuous_expectedPayoff`), hence compact, and it is nonempty by
+  `exists_isMixedNash`. The surplus and the profit, continuous too, attain their suprema on it
+  by `IsCompact.exists_sSup_image_eq_and_ge`.
 
 ## References
 
@@ -258,12 +261,6 @@ theorem continuous_profileProb (a : ∀ i, acts i) :
   exact continuous_finsetProd _ fun i _ =>
     (StdSimplex.continuous_weights_apply ℝ (a i)).comp (continuous_apply i)
 
--- Expected payoffs are continuous in the mixed profile.
-theorem continuous_expectedPayoff (u : I → (∀ i, acts i) → ℝ) (i : I) :
-    Continuous fun σ : ∀ i, StdSimplex ℝ (acts i) => expectedPayoff u σ i := by
-  unfold expectedPayoff
-  exact continuous_finsetSum _ fun a _ => (continuous_profileProb a).mul continuous_const
-
 variable [∀ i, Nonempty (acts i)]
 
 -- The equilibria of a contract under a technology form a closed set of mixed profiles.
@@ -276,8 +273,9 @@ theorem isClosed_nashEquilibria (w : TeamContract I Y) (tech : TeamTechnology I 
     simp [nashEquilibria, IsMixedNash]
   rw [h]
   exact isClosed_iInter fun i => isClosed_iInter fun τ =>
-    isClosed_le ((continuous_expectedPayoff _ i).comp (continuous_id.update i continuous_const))
-      (continuous_expectedPayoff _ i)
+    isClosed_le ((MathlibExt.GameTheory.StrategicGame.continuous_expectedPayoff _ i).comp
+      (continuous_id.update i continuous_const))
+      (MathlibExt.GameTheory.StrategicGame.continuous_expectedPayoff _ i)
 
 -- Nash's theorem for the induced game: the equilibria form a nonempty set.
 theorem nashEquilibria_nonempty (w : TeamContract I Y) (tech : TeamTechnology I Y acts) :
@@ -303,20 +301,6 @@ theorem continuous_profitObjective (out : TeamOutputs Y) (w : TeamContract I Y)
     (tech : TeamTechnology I Y acts) : Continuous (profitObjective out w tech) := by
   unfold profitObjective
   exact continuous_finsetSum _ fun y _ => (continuous_mixtureWeights tech y).mul continuous_const
-
--- A continuous objective attains its supremum over the equilibria, which are a nonempty compact
--- set.
-theorem exists_eq_sSup_nashEquilibria (w : TeamContract I Y)
-    (tech : TeamTechnology I Y acts) {f : (∀ i, StdSimplex ℝ (acts i)) → ℝ} (hf : Continuous f) :
-    ∃ σ ∈ nashEquilibria w tech, f σ = sSup (f '' nashEquilibria w tech) ∧
-      ∀ τ ∈ nashEquilibria w tech, f τ ≤ f σ := by
-  obtain ⟨σ, hσ, hmax⟩ := (isClosed_nashEquilibria w tech).isCompact.exists_isMaxOn
-    (nashEquilibria_nonempty w tech) hf.continuousOn
-  have hle : ∀ τ ∈ nashEquilibria w tech, f τ ≤ f σ := fun τ hτ => isMaxOn_iff.1 hmax τ hτ
-  refine ⟨σ, hσ, ?_, hle⟩
-  refine (IsGreatest.csSup_eq ⟨Set.mem_image_of_mem f hσ, ?_⟩).symm
-  rintro _ ⟨τ, hτ, rfl⟩
-  exact hle τ hτ
 
 end Existence
 
@@ -373,9 +357,9 @@ noncomputable def robustMoralHazardInTeams {I Y : Type*} [Fintype I] [DecidableE
         (tech : TeamTechnology I Y acts),
         (nashEquilibria w tech).Nonempty ∧ IsCompact (nashEquilibria w tech) ∧
         Continuous (surplusObjective out tech) ∧ Continuous (profitObjective out w tech) ∧
-        (∃ σ ∈ nashEquilibria w tech, surplusObjective out tech σ = surplusValue out w tech ∧
+        (∃ σ ∈ nashEquilibria w tech, surplusValue out w tech = surplusObjective out tech σ ∧
           ∀ τ ∈ nashEquilibria w tech, surplusObjective out tech τ ≤ surplusObjective out tech σ) ∧
-        (∃ σ ∈ nashEquilibria w tech, profitObjective out w tech σ = profitValue out w tech ∧
+        (∃ σ ∈ nashEquilibria w tech, profitValue out w tech = profitObjective out w tech σ ∧
           ∀ τ ∈ nashEquilibria w tech,
             profitObjective out w tech τ ≤ profitObjective out w tech σ)} :=
   ⟨((surplusGuarantee out w known, profitGuarantee out w known),
@@ -383,7 +367,9 @@ noncomputable def robustMoralHazardInTeams {I Y : Type*} [Fintype I] [DecidableE
     rfl, rfl, Iff.rfl, Iff.rfl, Iff.rfl, (AlignsAgentsInterests I Y out).2 w,
     fun _ _ _ tech => ⟨nashEquilibria_nonempty w tech, (isClosed_nashEquilibria w tech).isCompact,
       continuous_surplusObjective out tech, continuous_profitObjective out w tech,
-      exists_eq_sSup_nashEquilibria w tech (continuous_surplusObjective out tech),
-      exists_eq_sSup_nashEquilibria w tech (continuous_profitObjective out w tech)⟩⟩
+      (isClosed_nashEquilibria w tech).isCompact.exists_sSup_image_eq_and_ge
+        (nashEquilibria_nonempty w tech) (continuous_surplusObjective out tech).continuousOn,
+      (isClosed_nashEquilibria w tech).isCompact.exists_sSup_image_eq_and_ge
+        (nashEquilibria_nonempty w tech) (continuous_profitObjective out w tech).continuousOn⟩⟩
 
 end WantedExt.Economics.RobustMoralHazardTeamsWanted
