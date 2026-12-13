@@ -22,35 +22,6 @@ and comparing the formula with the
 $\mathrm{art}_{H/K}(\mathfrak{b})(j(\mathfrak{a})) = j(\mathfrak{b}^{-1}\mathfrak{a})$, shows that $\Psi$
 is the inverse of the isomorphism from the class group onto $\mathrm{Gal}(H/K)$ induced by the Artin map.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the class group acts freely and transitively on the values $j(\mathfrak{b})$, with $[\mathfrak{c}]$
-  sending $j(\mathfrak{b})$ to $j(\mathfrak{c}^{-1}\mathfrak{b})$ through the isogeny
-  $\mathbb{C}/\mathfrak{b} \to \mathbb{C}/\mathfrak{c}^{-1}\mathfrak{b}$ (Sutherland, Lecture 20, §20.3);
-- the action of $\mathrm{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$ on elliptic curves over number fields
-  preserves complex multiplication by $\mathcal{O}$ (Lecture 20, proof of Theorem 20.12);
-- the compatibility $(\mathfrak{b}E)^\sigma \simeq \mathfrak{b}^\sigma E^\sigma$ for
-  $\sigma \in \mathrm{Gal}(L/K)$ (Lecture 20, equation (2), whose proof the notes omit and cite from
-  Silverman, *Advanced topics in the arithmetic of elliptic curves*, Prop. II.2.5), which makes $\Psi$ a
-  well-defined injective homomorphism (Lecture 20, Theorem 20.14 and the discussion before it);
-- the Frobenius element $\sigma_{\mathfrak{p}}$ of a prime $\mathfrak{p}$ of $K$ unramified in the
-  abelian extension $L/K$ (Lecture 21, §21.1), the
-  [chosen Frobenius element at a coprime prime](../artin-map/frobenius-at-coprime-prime.md);
-- for each class $\alpha \in C(\mathcal{O})$, a prime $\mathfrak{p}$ of $K$ such that (i)
-  $\mathfrak{p} \cap \mathcal{O}$ is a proper $\mathcal{O}$-ideal of prime norm $p$ in the class $\alpha$,
-  (ii) $p$ is unramified in $K$ and $\mathfrak{p}$ is unramified in $L$, (iii) each $j(\mathfrak{b})$ is the
-  $j$-invariant of a curve over $L$ with good reduction at every prime $\mathfrak{q}$ of $L$ above
-  $\mathfrak{p}$, and (iv) the values $j(\mathfrak{b})$ are distinct modulo every such $\mathfrak{q}$: every
-  class contains infinitely many ideals of prime norm (Lecture 20, Theorem 20.11), and (ii)–(iv) exclude
-  only finitely many primes (Lecture 21, proof of Theorem 21.1);
-- for such a prime, the reduction modulo a prime $\mathfrak{q}$ of $L$ above $\mathfrak{p}$, which shows
-  that $\Psi(\sigma_{\mathfrak{p}}) = [\mathfrak{p} \cap \mathcal{O}] = \alpha$, so $\Psi$ is surjective
-  (Lecture 21, proof of Theorem 21.1).
-
-Each page states its result precisely, with its locator in those notes.
-
 ## Depends on
 
 - [Ring class field of an imaginary quadratic order](ring-class-field.md)
@@ -59,7 +30,21 @@ Each page states its result precisely, with its locator in those notes.
 ## Proof depends on
 
 - [Integer coefficients of the class equation of an imaginary quadratic order](class-equation-integer-coefficients.md), for $L$ being the splitting field over $K$ of a polynomial in $\mathbb{Z}[X]$, hence finite and Galois over $K$, and for the distinct values $j(\mathfrak{b})$, one for each class, on which the class group acts freely
+- [The class group acts on the j-invariants of proper ideals](class-group-action-on-cm-j-invariants.md), for the free and transitive action $[\mathfrak{c}] \cdot j(\mathfrak{b}) = j(\mathfrak{c}^{-1}\mathfrak{b})$
+- [The Galois group of a ring class field embeds in the class group](galois-group-embeds-in-class-group.md), for $\Psi$ as a well-defined injective homomorphism
+- [Primes of the ring class field representing each class](primes-representing-each-class.md), for a prime representing each class
+- [The Frobenius element of a representing prime maps to its class](frobenius-maps-to-class-of-prime.md), for surjectivity of $\Psi$
 - [Chosen Frobenius element at a coprime prime](../artin-map/frobenius-at-coprime-prime.md), for the Frobenius element $\sigma_{\mathfrak{p}}$ of a prime of $K$ unramified in $L$
+- [The j-invariant of a CM lattice generates the Hilbert class field](../hilbert-class-field/hilbert-class-field-generated-by-j.md), for $L = H$ when $\mathcal{O} = \mathcal{O}_K$
+- [Artin symbols act on the j-invariants of CM lattices](../hilbert-class-field/artin-action-on-cm-j-invariants.md), for the comparison with the Artin map
+
+## Proof sketch
+
+By the class-equation page $L$ is the splitting field of a polynomial in $\mathbb{Z}[X]$, hence finite and Galois over $K$. The map $\Psi$, which sends $\sigma$ to the class $\alpha_\sigma$ with $\sigma(j(\mathfrak{b})) = \alpha_\sigma \cdot j(\mathfrak{b})$, is an injective homomorphism. For surjectivity, take a class $\alpha$ and a prime $\mathfrak{p}$ of $K$ representing it; its Frobenius element satisfies $\Psi(\sigma_{\mathfrak{p}}) = [\mathfrak{p} \cap \mathcal{O}] = \alpha$. So $\Psi$ is an isomorphism, and with $\Psi(\sigma) = [\mathfrak{c}]$ the definition of the action gives $\sigma(j(\mathfrak{b})) = j(\mathfrak{c}^{-1}\mathfrak{b})$. Hence $\mathrm{Gal}(L/K) \cong C(\mathcal{O})$ is abelian of order $h(\mathcal{O}) = [L : K]$, and its action on the values $j(\mathfrak{b})$ is transitive because the class group's is. For $\mathcal{O} = \mathcal{O}_K$, comparing the formula with the Artin action on CM $j$-invariants shows that $\Psi$ is the inverse of the Artin isomorphism.
+
+## Remarks
+
+The [main theorem of complex multiplication](../hilbert-class-field/main-theorem-of-complex-multiplication.md) describes the action of $\mathrm{Gal}(\overline{\mathbb{Q}}/K)$ on the torsion points of elliptic curves with complex multiplication by $K$ through idèles; as that page notes, it strengthens the Artin action on CM $j$-invariants used above for $\mathcal{O} = \mathcal{O}_K$.
 
 ## Sources
 
