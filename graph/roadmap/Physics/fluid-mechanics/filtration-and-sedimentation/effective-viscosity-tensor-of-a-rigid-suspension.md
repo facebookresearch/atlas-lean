@@ -2,7 +2,7 @@
 
 The effective viscosity tensor of a random suspension of rigid particles in a Stokes fluid is the quadratic form on trace-free symmetric matrices given by the least mean dissipation of a stationary velocity correction that keeps every particle rigid.
 
-Let $d \ge 2$ and let $(\Omega, \mathbb P)$ be a probability space with expectation $\mathbb E$. Let $\mathcal P = \{x_n\}_n$ be a random point process in $\mathbb R^d$ and, for each $n$, let $I_n^\circ$ be a random connected open subset of the unit ball $B$ with $\int_{I_n^\circ} y\,dy = 0$; put $I_n = x_n + I_n^\circ$ and $I = \bigcup_n I_n$. Assume, for some $\rho > 0$:
+Let $d \ge 2$ and let $(\Omega, \mathbb P)$ be a probability space with expectation $\mathbb E$. Let $\mathcal P = \{x_n\}_n$ be a random point process in $\mathbb R^d$ and, for each $n$, let $I_n^\circ$ be a random simply connected open subset of the unit ball $B$ with $\int_{I_n^\circ} y\,dy = 0$; put $I_n = x_n + I_n^\circ$ and $I = \bigcup_n I_n$. Assume, for some $\rho > 0$:
 
 - the point process $\mathcal P$ and the random set $I$ are stationary and ergodic under translations of $\mathbb R^d$;
 - $I_n \cap I_m = \emptyset$ almost surely for all $n \ne m$;
@@ -28,4 +28,4 @@ None.
 
 ## Sources
 
-- M. Duerinckx and A. Gloria, *On Einstein's Effective Viscosity Formula*, Memoirs of the European Mathematical Society, EMS Press (2023), [doi:10.4171/MEMS/7](https://doi.org/10.4171/MEMS/7); read in [arXiv:2008.03837v3](https://arxiv.org/abs/2008.03837v3), Section 1.4.1, p. 13: Assumption (Hρ), the variational definition (1.24) of the effective viscosity, and footnote 2, which allows periodic sets with the expectation replaced by the average over a period.
+- M. Duerinckx and A. Gloria, *On Einstein's Effective Viscosity Formula*, Memoirs of the European Mathematical Society, EMS Press (2023), [doi:10.4171/MEMS/7](https://doi.org/10.4171/MEMS/7); read in [arXiv:2008.03837v3](https://arxiv.org/abs/2008.03837v3), Section 1.4.1, p. 13: Assumption (Hρ), the variational definition (1.24) of the effective viscosity, and footnote 2, which allows periodic sets with the expectation replaced by the average over a period. The published memoir states Assumption (Hρ) in Section 1.4.1, p. 15, with simply connected shapes.
