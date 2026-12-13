@@ -121,7 +121,7 @@ old lotteries extend by assigning zero mass to new consequences. Suppose every o
 remains nonnull after expansion. Weak order, Archimedean continuity, independence, monotonicity
 and nontriviality for both preferences, together with invariant risk preferences and awareness
 consistency, are equivalent to nonconstant affine expected-utility representations with all the
-following refinements: normalized expanded utility extends old utility; each utility is unique up
+following refinements: expanded utility extends old utility; each utility is unique up
 to a positive affine transformation; each state distribution is unique and assigns mass one to its
 nonnull states; and probability ratios between old nonnull states are preserved.
 
