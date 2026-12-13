@@ -617,20 +617,30 @@ private theorem inverseString_count_eq (b d n m k : ℕ) (hb : 1 < b) (hd : d < 
   rw [hdig, List.count_append] at hcount
   omega
 
+/-- Let $b > 1$, $d < b$ and $n > 0$ be natural numbers, and let $X$ be a base-$b$ digit string
+in which the digit $d$ occurs exactly $k$ times. Then the number $n b^{|X|} + v$, where $v$ is
+the integer value of $X$, is positive, has at least as many base-$b$ digits as $n$, begins with
+the digits of $n$, and contains the digit $d$ exactly $k$ more times than $n$ does. -/
+private theorem prefixedValue_mem (b d n k : ℕ) (hb : 1 < b) (hd : d < b) (hn : 0 < n)
+    (X : {X : List (Fin b) // X.count ⟨d, hd⟩ = k}) :
+    0 < prefixedValue b n X.1 ∧
+      integerLength b n ≤ integerLength b (prefixedValue b n X.1) ∧
+      leadingDigits b (integerLength b n) (prefixedValue b n X.1) = n ∧
+      digitCount b d (prefixedValue b n X.1) = digitCount b d n + k := by
+  refine ⟨prefixedValue_pos b n hb hn X.1, ?_, ?_, ?_⟩
+  · rw [prefixedValue_length b n hb hn X.1]
+    exact Nat.le_add_right _ _
+  · unfold leadingDigits
+    rw [prefixedValue_length b n hb hn X.1, Nat.add_sub_cancel_left,
+      prefixedValue_div b n hb X.1]
+  · rw [prefixedValue_digitCount b d n hb hd hn X.1, X.2]
+
 private noncomputable def stringEquiv (b d n k : ℕ) (hb : 1 < b) (hd : d < b) (hn : 0 < n) :
     {X : List (Fin b) // X.count ⟨d, hd⟩ = k} ≃
       {m : ℕ // 0 < m ∧ integerLength b n ≤ integerLength b m ∧
         leadingDigits b (integerLength b n) m = n ∧
         digitCount b d m = digitCount b d n + k} where
-  toFun X :=
-    ⟨prefixedValue b n X.1,
-      prefixedValue_pos b n hb hn X.1,
-      by rw [prefixedValue_length b n hb hn X.1]; exact Nat.le_add_right _ _,
-      by
-        unfold leadingDigits
-        rw [prefixedValue_length b n hb hn X.1, Nat.add_sub_cancel_left,
-          prefixedValue_div b n hb X.1],
-      by rw [prefixedValue_digitCount b d n hb hd hn X.1, X.2]⟩
+  toFun X := ⟨prefixedValue b n X.1, prefixedValue_mem b d n k hb hd hn X⟩
   invFun m :=
     ⟨inverseString b n m.1 hb,
       inverseString_count_eq b d n m.1 k hb hd hn m.2.2.2.1 m.2.2.2.2⟩
@@ -797,23 +807,7 @@ public theorem integral_eq_leadingReciprocal_hasSum
       (∫ x in Set.Ico (0 : ℝ) 1, ((n : ℝ) + x)⁻¹ ∂irwinMeasure b d k hd) := by
     refine (integral_eq_leadingReciprocal_hasSum.hasSum_atom_integral b d n k hb hd hn).congr_fun
       (fun X => ?_)
-    have hP : 0 < integral_eq_leadingReciprocal_hasSum.prefixedValue b n X.1 ∧
-        integerLength b n ≤
-          integerLength b (integral_eq_leadingReciprocal_hasSum.prefixedValue b n X.1) ∧
-        leadingDigits b (integerLength b n)
-            (integral_eq_leadingReciprocal_hasSum.prefixedValue b n X.1) = n ∧
-        digitCount b d (integral_eq_leadingReciprocal_hasSum.prefixedValue b n X.1) =
-          digitCount b d n + k := by
-      refine ⟨integral_eq_leadingReciprocal_hasSum.prefixedValue_pos b n hb hn X.1,
-        ?_, ?_, ?_⟩
-      · rw [integral_eq_leadingReciprocal_hasSum.prefixedValue_length b n hb hn X.1]
-        exact Nat.le_add_right _ _
-      · unfold leadingDigits
-        rw [integral_eq_leadingReciprocal_hasSum.prefixedValue_length b n hb hn X.1,
-          Nat.add_sub_cancel_left,
-          integral_eq_leadingReciprocal_hasSum.prefixedValue_div b n hb X.1]
-      · rw [integral_eq_leadingReciprocal_hasSum.prefixedValue_digitCount b d n hb hd hn X.1,
-          X.2]
+    have hP := integral_eq_leadingReciprocal_hasSum.prefixedValue_mem b d n k hb hd hn X
     unfold leadingReciprocalTerm
     split_ifs
     · rw [one_div]
@@ -827,13 +821,7 @@ public theorem integral_eq_leadingReciprocal_hasSum
         leadingDigits b (integerLength b n) m = n ∧
         digitCount b d m = digitCount b d n + k} := by
     intro m hm
-    have hne : leadingReciprocalTerm b d (digitCount b d n + k) n m ≠ 0 :=
-      Function.mem_support.mp hm
-    by_contra hP
-    have hP' : ¬ (0 < m ∧ integerLength b n ≤ integerLength b m ∧
-        leadingDigits b (integerLength b n) m = n ∧
-        digitCount b d m = digitCount b d n + k) := hP
-    exact hne (by simp [leadingReciprocalTerm, hP'])
+    exact leadingReciprocalTerm_ne_zero_iff.mp (Function.mem_support.mp hm)
   exact (hasSum_subtype_iff_of_support_subset hsup).mp hsub
 
 /-- **A prefix forces a minimum digit count.** In a base $b > 1$, the prefix-restricted
