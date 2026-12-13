@@ -7,3 +7,4 @@ by $139$, and those divisible by $139$.
 - [Oesterlé's bound when the discriminant is prime to $37 \cdot 139$](bound-prime-to-37-and-139.md)
 - [Oesterlé's bound when $37$ divides the discriminant and $139$ does not](bound-divisible-by-37-not-139.md)
 - [Oesterlé's bound when $139$ divides the discriminant](bound-divisible-by-139.md)
+- [The twist of $f_1$ by the character of a discriminant divisible by $139$](twist-of-f1-by-discriminant-divisible-by-139.md)
