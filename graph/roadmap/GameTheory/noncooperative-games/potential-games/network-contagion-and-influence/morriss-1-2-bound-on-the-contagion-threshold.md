@@ -1,20 +1,10 @@
 # Morris's 1/2 bound on the contagion threshold
 
-If $G$ is an infinite locally finite graph without isolated vertices, then for every $q > 1/2$ no finite set is contagious under either dynamics. Hence the contagion threshold of every such graph is at most $1/2$.
+In the [networked coordination game](networked-coordination-game-and-contagion-threshold.md) each vertex chooses between an old and a new behaviour, and adopting the new one is a best response at a vertex $v$ exactly when $q\deg(v)$ is at most the number of neighbours of $v$ that have adopted it. Under the best-response dynamics every vertex updates to its best response in each round; under the progressive dynamics adopters also keep the new behaviour. A set of initial adopters is contagious when every vertex eventually adopts the new behaviour permanently, and the contagion threshold is the supremum of the $q \in [0,1]$ for which some finite set is contagious under the progressive dynamics.
 
-## Proof sketch
-
-Track the number of edges between adopters and non-adopters under progressive dynamics: when $q > 1/2$ a new adopter has more than half its edges into the adopter set, so the boundary strictly decreases at every step, which is impossible for infinitely many steps.
-
-## Depends on
-
-- [Networked coordination game and contagion threshold](networked-coordination-game-and-contagion-threshold.md)
-
-## Proof depends on
-
-- [Progressive and nonprogressive contagion are equivalent](progressive-and-nonprogressive-contagion-are-equivalent.md)
+Let $G$ be an infinite locally finite graph without isolated vertices. Then for every $q > 1/2$ no finite set is contagious, under the progressive dynamics or under the best-response dynamics; hence the contagion threshold of $G$ is at most $1/2$.
 
 ## Sources
 
-- Jon Kleinberg, "Cascading Behavior in Networks: Algorithmic and Economic Issues", Algorithmic Game Theory, Cambridge University Press, 2007.
-- Stephen Morris, "Contagion", Review of Economic Studies, 2000.
+- Jon Kleinberg, "Cascading Behavior in Networks: Algorithmic and Economic Issues", Algorithmic Game Theory, Cambridge University Press, 2007, Chapter 24, §2, Theorems 2.1 and 2.2 (numbering of the author's version), stated there for countably infinite, locally finite graphs and $0 < q < 1$, with the threshold defined by the best-response dynamics and no hypothesis on isolated vertices; the version above is derived here.
+- Stephen Morris, "Contagion", Review of Economic Studies 67(1) (2000), 57–78, credited by Kleinberg for Theorems 2.1 and 2.2.
