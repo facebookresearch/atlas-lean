@@ -1,6 +1,6 @@
 # Emulation for one-exchange bit protocols
 
-In a fixed exchange between an environment, an intermediary and one main party, a bit protocol $\pi$ emulates $\phi$ if each closed intermediary program $A$ has one closed simulator program $S$ such that every open environment program $E$ has close final-bit laws with $(\pi,A)$ and $(\phi,S)$. The programs are uniform finite-register programs with polynomial gate clocks. For each fixed $E$, closeness means negligible difference in probabilities of true as the parameter grows, uniformly over all finite auxiliary bit strings.
+In a fixed exchange between an environment, an intermediary and one main party, a bit protocol $\pi$ emulates $\phi$ if each closed intermediary program $A$ has one closed simulator program $S$ such that every open environment program $E$ has close final-bit laws with $(\pi,A)$ and $(\phi,S)$. The programs are uniform finite-register programs with polynomial gate clocks. For each fixed $E$, closeness means a negligible absolute difference in probabilities of true as the parameter grows, uniformly over all finite auxiliary bit strings.
 
 ## Idea
 

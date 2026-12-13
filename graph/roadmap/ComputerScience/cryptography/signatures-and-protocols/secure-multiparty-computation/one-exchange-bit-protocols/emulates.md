@@ -3,8 +3,8 @@
 A one-exchange protocol $\pi$ emulates a one-exchange protocol $\phi$ if for each intermediary
 $A$ there is one simulator $S$ such that the following holds for every environment $E$: the
 final-bit law of $\pi$ with $E,A$ is close to that of $\phi$ with $E,S$. For each $E$, closeness
-bounds the difference in probabilities of $1$ by a negligible function of the security parameter,
-uniformly over the common auxiliary input.
+bounds the absolute difference in probabilities of $1$ by a negligible function of the security
+parameter, uniformly over the common auxiliary input.
 
 ## Sources
 
