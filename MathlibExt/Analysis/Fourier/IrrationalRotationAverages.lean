@@ -20,9 +20,8 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 For a continuous $2\pi$-periodic $f:\mathbb R\to\mathbb R$, the averages
 $\frac1n\sum_{j=1}^nf(j\gamma)$ tend to $\frac1{2\pi}\int_0^{2\pi}f$ when $\gamma/(2\pi)$ is
-irrational. For a trigonometric monomial $e^{ikx}$ with $k\ne0$ the averages are those of a
-geometric progression with ratio $e^{ik\gamma}\ne1$, so they tend to $0$; the general case follows
-by uniform approximation by trigonometric polynomials.
+irrational. The case of a trigonometric monomial $e^{ikx}$ is treated first; the general case
+follows by uniform approximation by trigonometric polynomials.
 
 The hypothesis is on $\gamma/(2\pi)$ and not on $\gamma$: for $\gamma=2\pi$, which is irrational
 (by `irrational_pi` and `Irrational.natCast_mul`), and $f=\cos$, every average of at least one
