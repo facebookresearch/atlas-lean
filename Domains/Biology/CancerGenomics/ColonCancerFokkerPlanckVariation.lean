@@ -348,8 +348,9 @@ theorem residualIntegrand_mul_test (P : Params) (σ : Fin 4 → ℝ) (U : ℝ �
   · ring
   · exact Finset.sum_congr rfl fun j _ => by ring
 
-/-- The weak residual vanishes for a separated multiplier `θ(t) ψ(x)` with `θ(Tf) = 0`,
-provided the unweighted flux and the two time-weighted products are integrable on the cylinder.
+/-- The weak residual vanishes for a separated multiplier $\theta(t)\,\psi(x)$ with $\theta$ of
+class $C^1$, $\theta(T_f) = 0$ and $0 \le T_f$, provided the unweighted flux and the two
+time-weighted products are integrable on the cylinder.
 `ψ` is an ambient spatial test, so it may be nonzero on the boundary. This follows from the
 canonical no-flux mass/flux balance, via Fubini and temporal integration by parts. -/
 theorem weakResidual_mul_test_eq_zero {P : Params} {σ : Fin 4 → ℝ} {Ω : Set (E 4)} {Tf : ℝ}
