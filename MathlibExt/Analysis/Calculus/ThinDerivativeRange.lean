@@ -95,14 +95,15 @@ theorem affine_of_thin_probes (hU : IsOpen U) (hc : IsPreconnected U)
   exact hU.eqOn_of_fderiv_eq hc (fun z hz => (hf z hz).differentiableAt.differentiableWithinAt)
     (fun z _ => (model p z).differentiableAt.differentiableWithinAt) hmodel hp (by simp) hy
 
-/-- **One matching first derivative suffices for countably many derivative differences.**
+/-- **Equality from a matching value and derivative when derivative differences are countable.**
 Let $f,g:E\to F$ be differentiable on an open preconnected subset $U$ of a real normed
 space, with values in a real normed space. Suppose $Df(x)-Dg(x)$ takes at most countably
 many values as $x$ ranges over $U$. If both the values and the derivatives of the two maps
 agree at a point $p\in U$, then $f=g$ throughout $U$.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.4, Exercise
-8.4.8, p. 50, asks for scalar functions on the full coordinate space with identical derivatives.
+8.4.8, p. 50, asks for equality of scalar maps on the full coordinate space whose derivatives
+agree everywhere and whose values agree at the origin.
 The countable set of derivative differences and the real normed-space domains and targets are
 extensions proved here. -/
 theorem eqOn_of_countable_difference {g : E → F} (hU : IsOpen U) (hc : IsPreconnected U)
