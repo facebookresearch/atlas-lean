@@ -37,12 +37,12 @@ def bills (x y p q g b : ℝ) :=
   ((p-q)*(y-x),(p-q)*((g*y^2+b*y)-(g*x^2+b*x)))
 
 /-- **Two transposition bills recover a directory from three distinct access frequencies.**
-Positions in the reference layout are distinct. Two labeled endpoint keys have
-positions zero and one in both layouts, both access profiles have the same total,
-and the reference quadratic gain is nonzero. With three distinct frequencies,
-equality of every transposition bill forces identical positions, access weights,
-quadratic gain and linear leakage. No frequency ordering or layout ordering is
-supplied; transpositions inside a frequency class can have zero cost on both meters.
+The directory is finite, and positions in the reference layout are distinct. Two labeled
+endpoint keys have positions zero and one in both layouts, both access profiles have the same
+total, and the reference quadratic gain is nonzero. With three distinct frequencies, equality of
+every transposition bill forces identical positions, access weights, quadratic gain and linear
+leakage. No frequency ordering or layout ordering is supplied; transpositions inside a frequency
+class can have zero cost on both meters.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static address hashing, p. 67. Vadhan uses address equality to check table membership.

@@ -114021,6 +114021,8 @@
 "MathlibExt.Combinatorics.LocallySparseTripleSystemErdosProblem1076Wanted.exSingle": "571dfe9b06f9d854",
 "MathlibExt.Combinatorics.LocallySparseTripleSystemErdosProblem1076Wanted.singleFamilyAsymptotic": "95a3278530d0c441",
 "MathlibExt.Combinatorics.LocallySparseTripleSystemErdosProblem1076Wanted.singleFamilyAsymptotic_refuted": "0ded80dd59a0dd68",
+"MathlibExt.Combinatorics.LookupTranspositionTollGeometry.bills": "fb56f2821d0bd48c",
+"MathlibExt.Combinatorics.LookupTranspositionTollGeometry.recover": "c4d24275b257a6d6",
 "MathlibExt.Combinatorics.LoomisWhitney.card_le_sqrt_mul_mul": "df99166a2bbcb6c6",
 "MathlibExt.Combinatorics.LoomisWhitney.card_sq_le_card_mul_card_mul_card": "0da77f9e438557f6",
 "MathlibExt.Combinatorics.LoomisWhitney.projXY": "013dfecd8b8ecfcc",
