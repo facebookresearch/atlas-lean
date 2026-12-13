@@ -71,9 +71,7 @@ bound is equivalent to the following property: whenever $f_n,g_n,h_n:X\to E$ sat
 $g_n-f_n,h_n-g_n\in P$ pointwise and $f_n,h_n$ converge uniformly to the same map, $g_n$
 also converges uniformly to that map.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §6.1, Exercise 6.1.8, p. 233,
-https://www.jirka.org/ra/, poses the scalar squeeze implication on a closed interval.
-The cone criterion, arbitrary nonempty domain and converse are proved here. -/
+Source: proved here. -/
 theorem normal_iff_uniform_squeeze (P : ConvexCone ℝ E) (X : Type*) [Nonempty X] :
     HasNormalBound P ↔ ∀ (f g h : ℕ → X → E) (L : X → E),
       (∀ n x, g n x - f n x ∈ P ∧ h n x - g n x ∈ P) →

@@ -23,12 +23,12 @@ private lemma real_normal : HasNormalBound (ConvexCone.positive ℝ ℝ) := by
   linarith
 
 -- Jiří Lebl, *Basic Analysis I*, v6.3, §6.1, Exercise 6.1.8, p. 233: the nonnegative real
--- cone gives the squeeze property on [0,1] without assuming continuity of the functions.
-example (f g h : ℕ → Icc (0 : ℝ) 1 → ℝ) (L : Icc (0 : ℝ) 1 → ℝ)
+-- cone gives the squeeze property on [a,b] without assuming continuity of the functions.
+example {a b : ℝ} (hab : a ≤ b) (f g h : ℕ → Icc a b → ℝ) (L : Icc a b → ℝ)
     (ord : ∀ n x, f n x ≤ g n x ∧ g n x ≤ h n x)
     (hf : TendstoUniformly f L atTop) (hh : TendstoUniformly h L atTop) :
     TendstoUniformly g L atTop := by
-  let : Nonempty (Icc (0 : ℝ) 1) := ⟨⟨0, by simp⟩⟩
+  let : Nonempty (Icc a b) := ⟨⟨a, le_rfl, hab⟩⟩
   exact (normal_iff_uniform_squeeze (ConvexCone.positive ℝ ℝ) _).mp real_normal f g h L
     (fun n x ↦ ⟨sub_nonneg.mpr (ord n x).1, sub_nonneg.mpr (ord n x).2⟩) hf hh
 
