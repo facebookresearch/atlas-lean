@@ -18,9 +18,13 @@ which does not depend on $m$. It is $K_n$-linear, is the identity on $K_n$, and 
 - [Tate's trace estimate for a totally ramified Z_p-extension](ramification-estimates-for-z-p-extensions/tate-s-trace-estimate-for-a-totally-ramified-z-p-extension.md), for the trace estimate (1.71) of Corollary 1.99, $v_K(p^{-n}\operatorname{Tr}_{K_n/K}(x)) \ge v_K(x) - c$ for $x \in K_n$, which gives the continuity of the $R_n$ (clause 2), and for the step estimate $v_K(p^{-1}\operatorname{Tr}_{K_{n+1}/K_n}(x)) \ge v_K(x) - ap^{-n}$ (its clause 2, from Proposition 1.98 and Corollary 1.79), used in the induction (1.74) that proves clause 1
 - the transitivity of traces in towers of finite separable extensions, for the independence of $R_n$ from $m$ (Fontaine–Ouyang, Remark 1.101), together with finite-dimensional linear algebra (the injective operator $\gamma - 1$ on the finite-dimensional $K$-spaces $K_m \cap X_0$ is bijective) and the convergence of a Neumann series of bounded operators on the complete space $X_0$, in the proof of clause 3
 
+## Expansion
+
+This node is still to be broken down. Clause 1 and parts 2 and 3 of clause 3 are stated here following Fontaine–Ouyang (Proposition 1.102, Remark 1.103 and Proposition 1.104, pp. 38–40); a good expansion settles them from a source that establishes them.
+
 ## Sources
 
-- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §14.1, p. 238: the normalized traces $R_{M,n}(x) = p^{-(m-n)} \operatorname{Tr}_{L_m/L_n}(x)$, independent of $m$ and the identity on $L_n$; Lemma 14.1.4 with its proof (for every $c_2 > 0$, $v(R_{M,n}(x)) \ge v(x) - c_2$ for all large $n$, from Proposition 13.1.9 and the different), and the continuous extension to the completion, which splits off $L_n$ as a closed subspace. Clause 1 and parts 2–3 of clause 3 rest on the comparison source below.
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §14.1, p. 238: the normalized traces $R_{M,n}(x) = p^{-(m-n)} \operatorname{Tr}_{L_m/L_n}(x)$, independent of $m$ and the identity on $L_n$; Lemma 14.1.4 with its proof (for every $c_2 > 0$, $v(R_{M,n}(x)) \ge v(x) - c_2$ for all large $n$, from Proposition 13.1.9 and the different), and the continuous extension to the completion, which splits off $L_n$ as a closed subspace.
 - For comparison, J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §1.4.2, p. 37 (setting: $K_\infty/K$ totally ramified with group $\Gamma \cong \mathbb{Z}_p$, $\Gamma_n$, $K_n$, $\gamma$, $\gamma_n$);
