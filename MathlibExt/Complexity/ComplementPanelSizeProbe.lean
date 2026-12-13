@@ -19,7 +19,7 @@ open Finset Polynomial Set
 open scoped BigOperators
 
 /-- **Two distinct random complements reveal the size of a hidden heterogeneous coin panel.**
-Divide perturbed count transforms by the unperturbed transform. Complementing one
+Divide perturbed count transforms by the unperturbed transform. In a finite panel, complementing one
 uniformly chosen coin of unknown eligible type yields the weighted mean of its factor
 ratio. The whole one-complement response identifies type proportions but ignores a
 common replication of the panel. A single two-distinct-complement response at argument
