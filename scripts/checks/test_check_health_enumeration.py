@@ -20,7 +20,8 @@ class HealthEnumerationTests(unittest.TestCase):
         self.root = Path(scratch.name)
         for folder in (*LIBRARIES, "scripts/checks", "bin", "home", "tmp"):
             (self.root / folder).mkdir(parents=True)
-        for path in ("scripts/checks/check_health.sh", "scripts/check_lake_surface.py", "lakefile.toml", "lake-manifest.json"):
+        for path in ("scripts/checks/check_health.sh", "scripts/checks/check_wanted_modules.py",
+                     "scripts/check_lake_surface.py", "lakefile.toml", "lake-manifest.json"):
             shutil.copyfile(ROOT / path, self.root / path)
         (self.root / "bin/python3").symlink_to(sys.executable)
         find = self.root / "bin/find"

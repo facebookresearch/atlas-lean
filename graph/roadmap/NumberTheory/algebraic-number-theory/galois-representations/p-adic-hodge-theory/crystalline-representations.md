@@ -36,8 +36,10 @@ endomorphism, and $K \otimes_{K_0} D_{\mathrm{cris}}(V) = D_{\mathrm{dR}}(V)$ ca
   7.8 (injectivity of $K \otimes_{K_0} B_{\mathrm{cris}} \to B_{\mathrm{dR}}$, $B_{\mathrm{cris}}^{G_K} = K_0$); §8.1,
   Proposition 8.7 (regularity), (8.3), Definition 8.9 (crystalline), Proposition 8.10 (crystalline implies
   semistable), Proposition 8.11.
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses crystalline representations as `Formalism.WeaklyAdmissibleFiltrations.IsCrys`, and at places of number
   fields as `GlobalTheory.Pst.IsCrysAt`. Three of the seven clauses of `GlobalTheory.Published.FontaineBcris` are
   statements of this page: the injectivity of $B_{\mathrm{cris}} \to B_{\mathrm{dR}}$ (`IotaInj`), the injectivity of
