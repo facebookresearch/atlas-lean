@@ -33,9 +33,7 @@ on $[0,\infty)$ with values in a complex normed space. Put $M_n=\int_n^{n+1}\|f(
 $n=0,1,\ldots$. For every $s\in\mathbb C$, the Laplace integral converges absolutely at $s$ if
 and only if $\sum_{n\ge0}e^{-n\operatorname{Re}s}M_n$ converges.
 
-Source: proved here. Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf),
-v6.3, §5.5, Exercise 5.5.6, p. 224, asks for convergence under an eventual exponential bound.
-The necessary and sufficient test by interval masses is derived here. -/
+Source: proved here. -/
 theorem iff_summable_block_masses {f : ℝ → E} (hf : LocallyIntegrableOn f (Ici 0)) (s : ℂ) :
     LaplaceConvergent f s ↔ Summable (fun n : ℕ => exp (-s.re * n) *
       ∫ t in Ioc (n : ℝ) (n + 1), ‖f t‖) := by
@@ -95,9 +93,7 @@ $M_n=\int_n^{n+1}\|f(t)\|\,dt$. For a real $a$, the Laplace integral converges a
 every $s$ with $\operatorname{Re}s>a$ if and only if, for each $b>a$, one has $M_n\le e^{bn}$
 for all sufficiently large $n$.
 
-Source: proved here. Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf),
-v6.3, §5.5, Exercise 5.5.6, p. 224, asks for convergence from a pointwise exponential bound.
-The characterization by growth of the interval masses is derived here. -/
+Source: proved here. -/
 theorem halfPlane_iff_eventually_block_mass_le {f : ℝ → E} (hf : LocallyIntegrableOn f (Ici 0))
     (a : ℝ) : (∀ s : ℂ, a < s.re → LaplaceConvergent f s) ↔
       ∀ b : ℝ, a < b → ∀ᶠ n : ℕ in atTop, (∫ t in Ioc (n : ℝ) (n + 1), ‖f t‖) ≤ exp (b * n) := by

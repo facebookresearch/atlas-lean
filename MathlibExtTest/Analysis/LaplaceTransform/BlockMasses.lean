@@ -15,8 +15,9 @@ import Mathlib.Tactic.Linarith
 open Set Filter Real MeasureTheory Asymptotics
 open scoped Topology
 
--- Lebl I, Exercise 5.5.6: finite-interval integrability (weaker than Riemann integrability)
--- and an eventual absolute exponential bound give convergence as the upper endpoint tends to ∞.
+-- Jiří Lebl, Basic Analysis I, v6.3, §5.5, Exercise 5.5.6, p. 224: finite-interval integrability
+-- (weaker than Riemann integrability) and an eventual absolute exponential bound give convergence
+-- as the upper endpoint tends to infinity.
 example {f : ℝ → ℝ} (hf : ∀ b ≥ 0, IntervalIntegrable f volume 0 b) {M a T s : ℝ}
     (hg : ∀ t ≥ T, |f t| ≤ M * exp (a * t)) (hs : a < s) :
     ∃ L : ℝ, Tendsto (fun b => ∫ t in (0 : ℝ)..b, exp (-s * t) * f t) atTop (𝓝 L) := by
