@@ -5,8 +5,6 @@ Let $P$ be a [finite ground normal logic program](normal-logic-program.md) with 
 1. $I$ is [supported](supported-models.md) by $P$ if and only if $I \subseteq T_P(I)$.
 2. $I$ is a supported model of $P$ if and only if $T_P(I) = I$.
 
-**Proof.** Part 1 restates the definitions: $a \in T_P(I)$ says that $a$ is the head of a rule whose body is true in $I$. Part 2 combines part 1 with the fact that the [models are the pre-fixed points](models-are-the-pre-fixed-points-of-t-p.md) of $T_P$.
-
 ## Expansion
 
 Statement prerequisites:
