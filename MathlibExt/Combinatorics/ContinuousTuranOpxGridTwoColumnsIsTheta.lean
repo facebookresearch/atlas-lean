@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.ContinuousTuran
+import all MathlibExt.Combinatorics.ContinuousTuran
 import MathlibExt.Algebra.Order.Floor.DivStep
 import MathlibExt.Combinatorics.ContinuousTuranAvoidance
 import Mathlib.FieldTheory.Finite.Basic
@@ -74,8 +75,45 @@ private theorem cylinder_free {X Y : Finset ℝ} (hX : X.card = 2) {r c : ℝ}
   · intro p hp
     exact (hmem _ (hv p.1 hp.2)).1
 
--- The cylinder over a grid-free planar set avoids two stacked plus signs, so the bound
--- `opx(n, Q_{P,2,c}, 3) = O(n^{5/2})` of `opxD_plus_stack_isTheta` bounds its volume.
+-- A cylinder over an avoiding planar set has an extra factor of n in its volume.
+-- If it avoids the stacked plus signs, cancel that factor in their upper bound.
+private theorem upper_of_cylinder_avoids {P : Set (ℝ × ℝ)} {r c : ℝ} (hr : 0 < r) (hc : 0 < c)
+    (havoid : ∀ {n : ℝ} {S : Set (ℝ × ℝ)}, ¬ PointSetContainsPattern S P →
+      ¬ ContainsPatternD {v : Fin 3 → ℝ | (v 2, v 0) ∈ S ∧ v 1 ∈ Ioo 0 n} (stack r c)) :
+    (fun n : ℝ => opx n P) =O[Filter.atTop] (fun n : ℝ => n ^ (3 / 2 : ℝ)) := by
+  obtain ⟨C, hC0, hC⟩ := (opxD_plus_stack_isTheta hr hc).1.isBigO.exists_pos
+  refine Asymptotics.IsBigO.of_bound C ?_
+  filter_upwards [hC.bound, Filter.eventually_ge_atTop 1] with n hCn hn
+  have hn0 : 0 < n := by linarith
+  have hstack : opxD 3 n (stack r c) ≤ C * n ^ (5 / 2 : ℝ) := by
+    simpa only [Real.norm_of_nonneg (opxD_nonneg _ _ _),
+      Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ n ^ (5 / 2 : ℝ))] using hCn
+  rw [Real.norm_of_nonneg (opx_nonneg _ _), Real.norm_of_nonneg (by positivity)]
+  refine (opx_le_iff (mul_nonneg hC0.le (by positivity))).2 fun S hS hSn hfree => ?_
+  let T := {v : Fin 3 → ℝ | (v 2, v 0) ∈ S ∧ v 1 ∈ Ioo 0 n}
+  have hT : IsOpen T := (hS.preimage (by fun_prop)).inter (isOpen_Ioo.preimage (by fun_prop))
+  have hTn : T ⊆ Icc 0 (fun _ => n) := by
+    intro v hv
+    obtain ⟨h2, h0⟩ := hSn hv.1
+    have h1 := hv.2
+    exact ⟨fun i => by fin_cases i <;> first | exact h0.1 | exact h1.1.le | exact h2.1,
+      fun i => by fin_cases i <;> first | exact h0.2 | exact h1.2.le | exact h2.2⟩
+  have hfreeT : ¬ ContainsPatternD T (stack r c) := havoid hfree
+  have hvol : volume.real T = (volume S).toReal * n := by
+    have hrot : MeasurePreserving (fun q : (ℝ × ℝ) × ℝ => ![q.1.2, q.2, q.1.1]) volume volume :=
+      opxD_plus_stack_isTheta.measurePreserving_vec3.comp (Measure.measurePreserving_swap.comp
+        (volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)))
+    rw [Measure.real,
+      ← hrot.measure_preimage hT.measurableSet.nullMeasurableSet]
+    change (volume (S ×ˢ Ioo 0 n)).toReal = _
+    rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo, sub_zero, ENNReal.toReal_mul,
+      ENNReal.toReal_ofReal hn0.le]
+  have h := (volumeReal_le_opxD hT hTn hfreeT).trans hstack
+  have hpow : n ^ (5 / 2 : ℝ) = n ^ (3 / 2 : ℝ) * n := by
+    rw [← Real.rpow_add_one hn0.ne']; norm_num
+  rw [hvol, hpow, ← mul_assoc] at h
+  exact le_of_mul_le_mul_right h hn0
+
 private theorem upper {X Y : Finset ℝ} (hX : X.card = 2) :
     (fun n : ℕ => opx n ((X : Set ℝ) ×ˢ (Y : Set ℝ))) =O[Filter.atTop]
       (fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ)) := by
@@ -88,61 +126,15 @@ private theorem upper {X Y : Finset ℝ} (hX : X.card = 2) :
     linarith
   let c := 2 * r
   have hc : 0 < c := by dsimp [c]; positivity
-  obtain ⟨C, hC0, hC⟩ := ((opxD_plus_stack_isTheta hr hc).1.isBigO.comp_tendsto
-    tendsto_natCast_atTop_atTop).exists_pos
-  refine Asymptotics.IsBigO.of_bound C ?_
-  filter_upwards [hC.bound, Filter.eventually_ge_atTop 1] with n hCn hn
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hstack : opxD 3 n (stack r c) ≤ C * (n : ℝ) ^ (5 / 2 : ℝ) := by
-    simpa only [Function.comp_apply, Real.norm_of_nonneg (opxD_nonneg _ _ _),
-      Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (n : ℝ) ^ (5 / 2 : ℝ))] using hCn
-  rw [Real.norm_of_nonneg (opx_nonneg _ _), Real.norm_of_nonneg (by positivity)]
-  refine (opx_le_iff (mul_nonneg hC0.le (by positivity))).2 fun S hS hSn hfree => ?_
-  let T := {v : Fin 3 → ℝ | (v 2, v 0) ∈ S ∧ v 1 ∈ Ioo 0 (n : ℝ)}
-  have hT : IsOpen T := (hS.preimage (by fun_prop)).inter (isOpen_Ioo.preimage (by fun_prop))
-  have hTn : T ⊆ Icc 0 (fun _ => (n : ℝ)) := by
-    intro v hv
-    obtain ⟨h2, h0⟩ := hSn hv.1
-    have h1 := hv.2
-    exact ⟨fun i => by fin_cases i <;> first | exact h0.1 | exact h1.1.le | exact h2.1,
-      fun i => by fin_cases i <;> first | exact h0.2 | exact h1.2.le | exact h2.2⟩
-  have hfreeT : ¬ ContainsPatternD T (stack r c) := by
-    apply cylinder_free hX hr.le (fun y hy => hR (Finset.mem_union_right X hy)) hc _ hfree
-    intro x hx x' hx'
-    have h1 := (abs_le.mp (hR (Finset.mem_union_left Y hx))).1
-    have h2 := (abs_le.mp (hR (Finset.mem_union_left Y hx'))).2
-    dsimp [c]
-    linarith
-  have hvol : volume.real T = (volume S).toReal * n := by
-    have hvec3 : MeasurePreserving (fun q : (ℝ × ℝ) × ℝ => ![q.1.1, q.1.2, q.2]) volume volume := by
-      have hm : Measurable (fun q : (ℝ × ℝ) × ℝ => ![q.1.1, q.1.2, q.2]) := by
-        refine measurable_pi_iff.2 fun i => ?_
-        fin_cases i
-        · exact measurable_fst.fst
-        · exact measurable_fst.snd
-        · exact measurable_snd
-      refine ⟨hm, ?_⟩
-      rw [volume_pi]
-      refine (Measure.pi_eq fun s hs => ?_).symm
-      rw [Measure.map_apply hm (MeasurableSet.univ_pi hs)]
-      have : (fun q : (ℝ × ℝ) × ℝ => ![q.1.1, q.1.2, q.2]) ⁻¹' univ.pi s = (s 0 ×ˢ s 1) ×ˢ s 2 := by
-        ext q
-        simp [Fin.forall_fin_succ, and_assoc]
-      rw [this, Measure.volume_eq_prod, Measure.prod_prod, Measure.volume_eq_prod,
-        Measure.prod_prod, Fin.prod_univ_three]
-    have hrot : MeasurePreserving (fun q : (ℝ × ℝ) × ℝ => ![q.1.2, q.2, q.1.1]) volume volume :=
-      hvec3.comp (Measure.measurePreserving_swap.comp
-        (volume_preserving_prodAssoc (α₁ := ℝ) (β₁ := ℝ) (γ₁ := ℝ)))
-    rw [Measure.real,
-      ← hrot.measure_preimage hT.measurableSet.nullMeasurableSet]
-    change (volume (S ×ˢ Ioo 0 (n : ℝ))).toReal = _
-    rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo, sub_zero, ENNReal.toReal_mul,
-      ENNReal.toReal_ofReal hn0.le]
-  have h := (volumeReal_le_opxD hT hTn hfreeT).trans hstack
-  have hpow : (n : ℝ) ^ (5 / 2 : ℝ) = (n : ℝ) ^ (3 / 2 : ℝ) * n := by
-    rw [← Real.rpow_add_one hn0.ne']; norm_num
-  rw [hvol, hpow, ← mul_assoc] at h
-  exact le_of_mul_le_mul_right h hn0
+  apply (upper_of_cylinder_avoids hr hc (P := (X : Set ℝ) ×ˢ (Y : Set ℝ)) ?_).comp_tendsto
+    tendsto_natCast_atTop_atTop
+  intro n S hfree
+  apply cylinder_free hX hr.le (fun y hy => hR (Finset.mem_union_right X hy)) hc _ hfree
+  intro x hx x' hx'
+  have h1 := (abs_le.mp (hR (Finset.mem_union_left Y hx))).1
+  have h2 := (abs_le.mp (hR (Finset.mem_union_left Y hx'))).2
+  dsimp [c]
+  linarith
 
 -- One cell width works for all distinct coordinates of the finite pattern.
 private theorem exists_width_two (A : Finset ℝ) :

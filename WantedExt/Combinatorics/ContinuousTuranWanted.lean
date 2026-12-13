@@ -36,6 +36,7 @@ public import MathlibExt.Combinatorics.ContinuousTuran
 public import MathlibExt.Combinatorics.ContinuousTuranOpxUnionSegmentLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDDilateLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxGridTwoColumnsIsTheta
+public import MathlibExt.Combinatorics.EqualSignTuran
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDRationalPointsEmbedIsTheta
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDilateLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxGridIsBigO
@@ -81,17 +82,6 @@ public theorem_wanted opx_rational_points_isTheta {P : Set (ℝ × ℝ)} (hP : I
 P.Nonempty) :
     (fun n : ℝ => opx n {p ∈ P | ∃ x y : ℚ, p = ((x : ℝ), (y : ℝ))}) =Θ[Filter.atTop]
       (fun n : ℝ => n ^ 2)
-
-/-- **Continuous Turán number of the equal-sign pattern.** Let $s > 0$ and $c > 0$ be real numbers
-and let $P_{s,2,c} = [0, s] \times \{c, 2c\}$ be the equal-sign pattern, two horizontal segments of
-length $s$ at heights $c$ and $2c$. Then, as the real number $n$ tends to infinity with $s$ and
-$c$ fixed, $\operatorname{opx}(n, P_{s,2,c}) = \Theta(s^{1/2} n^{3/2})$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.7
-(`integers-2024-A1-thm-4-7`); `P_{s,t,c}` as defined before it. -/
-public theorem_wanted opx_equal_sign_isTheta {s c : ℝ} (hs : 0 < s) (hc : 0 < c) :
-    (fun n : ℝ => opx n (Set.Icc 0 s ×ˢ {c, 2 * c})) =Θ[Filter.atTop]
-      (fun n : ℝ => s ^ (1 / 2 : ℝ) * n ^ (3 / 2 : ℝ))
 
 
 /-- **Upper bound for stacked horizontal segments.** Let $t \ge 2$ be a natural number, let
