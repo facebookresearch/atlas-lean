@@ -26,6 +26,11 @@ import Mathlib.Tactic.NormNum
   second player's weight on the intermediate step its rescaled Horner value, and the third player's
   weights `1/3`, is a totally mixed equilibrium, and the same profile with another weight for the
   second player is not.
+* For `(x - 1/2)(x - 2) = 0`, whose zero `2` lies outside the open simplex, the documented
+  characterization does not apply. For rescaling constants given by `exists_admissible_simplex`,
+  the characterization by the common zeros in the open simplex shows that the profile with the first
+  player's weight `1/2`, the second player's weight on the intermediate step its rescaled Horner
+  value, and the third player's weights `1/3`, is a totally mixed equilibrium.
 * For `x - 1/2 = 0` and `2x - 1 = 0`, with more equations than variables, one weight of the third
   player is free: with the first player's weight `1/2`, the third player's pinned weight `1/3` and
   its free weight `w`, the profile is a totally mixed equilibrium for every `0 < w < 2/3`.
@@ -248,6 +253,72 @@ example (sc δ : Inter F₃ → ℝ) (hsc : ∀ t, sc t ≠ 0)
   have := hB t
   simp only [x₃] at this
   norm_num at this
+
+/-! ### A common zero outside the open simplex -/
+
+private noncomputable def F₆ : Fin 1 → MvPolynomial (Fin 1) ℝ :=
+  ![(X 0 - C (1 / 2)) * (X 0 - C 2)]
+
+private theorem hF₆ : ∀ j, ∀ c : ℝ, F₆ j ≠ C c := by
+  intro j c h
+  fin_cases j
+  have h0 := congrArg (eval fun _ => (0 : ℝ)) h
+  have h1 := congrArg (eval fun _ => (1 / 2 : ℝ)) h
+  simp only [F₆, Fin.zero_eta, Fin.isValue, Matrix.cons_val_fin_one, map_mul, map_sub, eval_X,
+    eval_C] at h0 h1
+  linarith
+
+private theorem degreeOf_F₆ : (F₆ 0).degreeOf 0 = 2 := by
+  rw [← natDegree_finSuccEquiv]
+  simp only [F₆, Matrix.cons_val_fin_one, map_mul, map_sub, finSuccEquiv_X_zero, finSuccEquiv_C']
+  rw [Polynomial.natDegree_mul (Polynomial.X_sub_C_ne_zero _) (Polynomial.X_sub_C_ne_zero _),
+    Polynomial.natDegree_X_sub_C, Polynomial.natDegree_X_sub_C]
+
+private theorem numSteps_F₆ : numSteps F₆ = 2 := by
+  simp [numSteps, HornerChain.degreeBounds, degreeOf_F₆]
+
+-- The zero `2` lies outside the open simplex, so the documented characterization does not apply.
+example : ¬∀ a : Fin 1 → ℝ, (∀ j, eval a (F₆ j) = 0) → (∀ i, 0 < a i) ∧ ∑ i, a i < 1 := by
+  intro h
+  have h2 := (h (fun _ => 2) fun j => by fin_cases j; simp [F₆]).2
+  simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton] at h2
+  norm_num at h2
+
+-- The profile with the first player's weight `1/2`, the second player's weight on each
+-- intermediate step its rescaled Horner value, and the third player's weights `1/3`.
+private noncomputable def x₆ (sc δ : Inter F₆ → ℝ) : ∀ p, Act F₆ p → ℝ
+  | .alice, _ => 1 / 2
+  | .bob, a =>
+    match (a : Option (Inter F₆)) with
+    | none => 1 - ∑ t, (sysVal F₆ (fun _ => 1 / 2) t.1 - δ t) / sc t
+    | some t => (sysVal F₆ (fun _ => 1 / 2) t.1 - δ t) / sc t
+  | .critter, _ => 1 / 3
+
+example : ∃ sc δ : Inter F₆ → ℝ, (∀ t, sc t ≠ 0) ∧
+    ∃ σ : ∀ p, StdSimplex ℝ (Act F₆ p), (∀ p u, (σ p).weights u = x₆ sc δ p u) ∧
+      IsTotallyMixedNash (hornerChainGame F₆ sc δ) σ := by
+  obtain ⟨sc, δ, hsc, hadm⟩ := exists_admissible_simplex F₆
+  refine ⟨sc, δ, hsc,
+    (exists_isTotallyMixedNash_hornerChainGame_iff_simplex sc δ hF₆ hsc hadm _).2
+    ⟨fun j => ?_, fun i => ?_, ?_, ?_, fun t => ?_, ?_, fun s _ => ?_, fun s _ => ?_, ?_, ?_⟩⟩
+  · fin_cases j
+    simp [F₆, x₆]
+  · simp only [x₆]
+    norm_num
+  · simp only [x₆, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
+    norm_num
+  · simp only [x₆, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
+    norm_num
+  · simp only [x₆]
+  · simp only [x₆]
+  · simp only [x₆, numSteps_F₆]
+    norm_num
+  · simp only [x₆]
+    norm_num
+  · simp only [x₆]
+    norm_num
+  · simp only [x₆, Finset.sum_const, Finset.card_univ, card_sysStep, numSteps_F₆]
+    norm_num
 
 /-! ### A free weight -/
 

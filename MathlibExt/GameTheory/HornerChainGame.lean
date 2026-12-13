@@ -47,7 +47,7 @@ Horner values and Critter's weights pinned to `1/(D + 1)` except for `max(r - n,
   polynomial `P`, `root`, `var`, `mul` and `add` give the result of the chain and each step's
   variable and operands, a constant or a step; `val` gives each step's value at a point. Each value
   is the variable times the first operand's value plus the second's (`val_eq`), and the result is
-  `P` when its degreeBounds are within the bounds (`opVal_root`).
+  `P` when its degrees are within the bounds (`opVal_root`).
 * **The system.** The chains of `F_1, …, F_r`, with `d_ij` the highest power of `x_i` in `F_j`,
   make up `SysStep F`, with `D = ∑_j (∏_i (1 + d_ij) - 1)` elements (`numSteps`, `card_sysStep`).
   The last step of each chain is final (`IsFinal`); the others are the intermediate steps
@@ -66,7 +66,10 @@ Horner values and Critter's weights pinned to `1/(D + 1)` except for `max(r - n,
   common zeros lie in the open simplex, constants exist for which every rescaled Horner value
   `(v_t(x) - δ_t)/s_t` is positive with sum less than `1` at every common zero
   (`exists_admissible`): the values are continuous, hence bounded on `[0, 1]^n`. Datta says this is
-  possible since the common zeros lie in `(0, 1)^n`.
+  possible since the common zeros lie in `(0, 1)^n`. Without that hypothesis, constants exist that
+  are admissible at the common zeros in the open simplex (`exists_admissible_simplex`), and
+  `exists_isTotallyMixedNash_hornerChainGame_iff_simplex` characterizes the equilibria by those
+  common zeros.
 * **Corrections of Datta's Theorem 5 and its proof.**
   - Datta's Theorem 5 sets `D = -1 + ∑_j ∏_i (1 + d_ij)`, but his proof uses
     `∏_i (1 + d_ij) - 1` equations for each `F_j`, and his Theorem 2, the case `d_ij = d`, has
@@ -83,7 +86,8 @@ Public helpers: `Step`, `lift`, `root`, `var`, `mul`, `add`, `val`, `opVal`, `de
 `IsFree`, `Act`, `aVar`, `bVar`, `cVar`, `lhs`, `opPoly`, `pin`, `prescribedCost`,
 `card_step_add_one`, `val_eq`, `opVal_root`, `card_sysStep`, `sysVal_eq`, `sysVal_of_isFinal`,
 `eq_sysVal_of_forall`, `exists_isFinal`, `card_isFinal`, `card_inter`, `card_isFree`,
-`card_act_alice`, `card_act_bob`, `card_act_critter` and `exists_admissible`.
+`card_act_alice`, `card_act_bob`, `card_act_critter`, `continuous_val`, `exists_admissible_simplex`,
+`exists_isTotallyMixedNash_hornerChainGame_iff_simplex` and `exists_admissible`.
 
 ## References
 
@@ -101,6 +105,7 @@ open Convexity Finset MvPolynomial
 
 -- The steps of the Horner chain for `n` variables with degree bounds `d`: the `d 0` Horner steps
 -- in the first variable, and the steps of the chains of the `d 0 + 1` coefficients.
+@[nolint docBlame]
 def Step : (n : ℕ) → (Fin n → ℕ) → Type
   | 0, _ => Empty
   | n + 1, d => Fin (d 0) ⊕ (Fin (d 0 + 1) × Step n (Fin.tail d))
@@ -135,11 +140,13 @@ theorem card_step_add_one : ∀ (n : ℕ) (d : Fin n → ℕ),
 
 -- The step operand `lift t o` of the chain of `P`: the operand `o` of the chain of the coefficient
 -- `Q_t`.
+@[nolint docBlame]
 def lift {n : ℕ} {d : Fin (n + 1) → ℕ} (t : Fin (d 0 + 1)) :
     ℝ ⊕ Step n (Fin.tail d) → ℝ ⊕ Step (n + 1) d :=
   Sum.map id fun s => (Sum.inr (t, s) : Fin (d 0) ⊕ (Fin (d 0 + 1) × Step n (Fin.tail d)))
 
 -- The result of the chain of `P`: a constant when `P` is constant, otherwise its last step.
+@[nolint docBlame]
 noncomputable def root : (n : ℕ) → (d : Fin n → ℕ) → MvPolynomial (Fin n) ℝ → ℝ ⊕ Step n d
   | 0, _, P => Sum.inl (P.coeff 0)
   | n + 1, d, P =>
@@ -148,6 +155,7 @@ noncomputable def root : (n : ℕ) → (d : Fin n → ℕ) → MvPolynomial (Fin
     else lift 0 (root n (Fin.tail d) ((finSuccEquiv ℝ n P).coeff 0))
 
 -- The variable that a step multiplies by.
+@[nolint docBlame]
 def var : (n : ℕ) → (d : Fin n → ℕ) → Step n d → Fin n
   | 0, _, s => (s : Empty).elim
   | n + 1, d, s =>
@@ -156,6 +164,7 @@ def var : (n : ℕ) → (d : Fin n → ℕ) → Step n d → Fin n
     | Sum.inr (_, s') => (var n (Fin.tail d) s').succ
 
 -- The operand that a step multiplies by the variable.
+@[nolint docBlame]
 noncomputable def mul : (n : ℕ) → (d : Fin n → ℕ) → MvPolynomial (Fin n) ℝ → Step n d →
     ℝ ⊕ Step n d
   | 0, _, _, s => (s : Empty).elim
@@ -168,6 +177,7 @@ noncomputable def mul : (n : ℕ) → (d : Fin n → ℕ) → MvPolynomial (Fin 
     | Sum.inr (t, s') => lift t (mul n (Fin.tail d) ((finSuccEquiv ℝ n P).coeff t) s')
 
 -- The operand that a step adds.
+@[nolint docBlame]
 noncomputable def add : (n : ℕ) → (d : Fin n → ℕ) → MvPolynomial (Fin n) ℝ → Step n d →
     ℝ ⊕ Step n d
   | 0, _, _, s => (s : Empty).elim
@@ -178,6 +188,7 @@ noncomputable def add : (n : ℕ) → (d : Fin n → ℕ) → MvPolynomial (Fin 
 
 -- The value at `x` of the step `s` of the chain of `P`. The Horner step `e` in the first
 -- variable has the value `∑_{e ≤ k ≤ d 0} x₀ ^ (k - e) Q_k(x₁, …)`.
+@[nolint docBlame]
 noncomputable def val : (n : ℕ) → (d : Fin n → ℕ) → MvPolynomial (Fin n) ℝ → (Fin n → ℝ) →
     Step n d → ℝ
   | 0, _, _, _, s => (s : Empty).elim
@@ -190,6 +201,7 @@ noncomputable def val : (n : ℕ) → (d : Fin n → ℕ) → MvPolynomial (Fin 
     | Sum.inr (t, s') => val n (Fin.tail d) ((finSuccEquiv ℝ n P).coeff t) (Fin.tail x) s'
 
 -- The value of an operand: a constant, or the value of a step.
+@[nolint docBlame]
 noncomputable def opVal (n : ℕ) (d : Fin n → ℕ) (P : MvPolynomial (Fin n) ℝ) (x : Fin n → ℝ) :
     ℝ ⊕ Step n d → ℝ :=
   Sum.elim id (val n d P x)
@@ -453,32 +465,41 @@ section System
 variable {n r : ℕ} (F : Fin r → MvPolynomial (Fin n) ℝ)
 
 -- The degree bounds of the chain of `F_j`: the highest power `d_ij` of `x_i` in `F_j`.
+@[nolint docBlame]
 noncomputable def degreeBounds (j : Fin r) : Fin n → ℕ := fun i => (F j).degreeOf i
 
 -- The steps of the Horner chains of `F_1, …, F_r`.
+@[nolint docBlame]
 abbrev SysStep : Type := Σ j : Fin r, Step n (degreeBounds F j)
 
 -- A step is final when it is the last step of its chain, whose equation is `F_j = 0`.
+@[nolint docBlame]
 def IsFinal (s : SysStep F) : Prop := root n (degreeBounds F s.1) (F s.1) = Sum.inr s.2
 
 open Classical in
 noncomputable instance : DecidablePred (IsFinal F) := fun _ => inferInstance
 
 -- The intermediate steps: the steps that are not final.
+@[nolint docBlame]
 abbrev Inter : Type := {s : SysStep F // ¬IsFinal F s}
 
 -- The number `D = ∑_j (∏_i (1 + d_ij) - 1)` of steps.
+@[nolint docBlame]
 noncomputable def numSteps : ℕ := ∑ j, (∏ i, (1 + degreeBounds F j i) - 1)
 
 -- The variable, the operands and the value of a step of the system.
+@[nolint docBlame]
 noncomputable def sysVar (s : SysStep F) : Fin n := var n (degreeBounds F s.1) s.2
 
+@[nolint docBlame]
 noncomputable def sysMul (s : SysStep F) : ℝ ⊕ SysStep F :=
   Sum.map id (Sigma.mk s.1) (mul n (degreeBounds F s.1) (F s.1) s.2)
 
+@[nolint docBlame]
 noncomputable def sysAdd (s : SysStep F) : ℝ ⊕ SysStep F :=
   Sum.map id (Sigma.mk s.1) (add n (degreeBounds F s.1) (F s.1) s.2)
 
+@[nolint docBlame]
 noncomputable def sysVal (x : Fin n → ℝ) (s : SysStep F) : ℝ :=
   val n (degreeBounds F s.1) (F s.1) x s.2
 
@@ -605,6 +626,7 @@ end System
 /-! ### The game -/
 
 -- The three players, Alice, Bob and Critter in Datta's names.
+@[nolint docBlame]
 inductive Player
   | alice
   | bob
@@ -620,6 +642,7 @@ variable {n r : ℕ} (F : Fin r → MvPolynomial (Fin n) ℝ)
 
 -- A system step is free when it is the final step of a chain `F_j` with `j ≥ n`: its weight is
 -- not pinned.
+@[nolint docBlame]
 def IsFree (s : SysStep F) : Prop := IsFinal F s ∧ n ≤ s.1.val
 
 open Classical in
@@ -627,6 +650,7 @@ noncomputable instance : DecidablePred (IsFree F) := fun _ => inferInstance
 
 -- The pure strategies: Alice's `n + 1`, Bob's slack strategy and one for each intermediate step,
 -- Critter's slack strategy and one for each step.
+@[nolint docBlame]
 def Act : Player → Type
   | .alice => Option (Fin n)
   | .bob => Option (Inter F)
@@ -648,28 +672,35 @@ instance instNonemptyAct : ∀ p, Nonempty (Act F p)
   | .critter => ⟨(none : Option (SysStep F))⟩
 
 -- The variables of the weights of Alice's, Bob's and Critter's strategies.
+@[nolint docBlame]
 def aVar (i : Fin n) : Σ p, Act F p := ⟨.alice, (some i : Option (Fin n))⟩
 
+@[nolint docBlame]
 def bVar (t : Inter F) : Σ p, Act F p := ⟨.bob, (some t : Option (Inter F))⟩
 
+@[nolint docBlame]
 def cVar (s : SysStep F) : Σ p, Act F p := ⟨.critter, (some s : Option (SysStep F))⟩
 
 -- The rescaled value `s_t b_t + δ_t` of an intermediate step, in Bob's weights; `0` at a final
 -- step.
+@[nolint docBlame]
 noncomputable def lhs (sc δ : Inter F → ℝ) (s : SysStep F) : MvPolynomial (Σ p, Act F p) ℝ :=
   if h : IsFinal F s then 0 else C (sc ⟨s, h⟩) * X (bVar F ⟨s, h⟩) + C (δ ⟨s, h⟩)
 
 -- An operand of a step, in Bob's weights.
+@[nolint docBlame]
 noncomputable def opPoly (sc δ : Inter F → ℝ) : ℝ ⊕ SysStep F → MvPolynomial (Σ p, Act F p) ℝ :=
   Sum.elim C (lhs F sc δ)
 
 -- The polynomial `c_s - 1/(D + 1)` pinning Critter's weight of the step `s`.
+@[nolint docBlame]
 noncomputable def pin (s : SysStep F) : MvPolynomial (Σ p, Act F p) ℝ :=
   X (cVar F s) - C (1 / ((numSteps F : ℝ) + 1))
 
 -- The prescribed expected cost of each pure strategy: `0` for the slack strategies; for Alice's
 -- strategy `i < r`, the pin of the final step of the chain of `F_i`; for Bob's strategy `t`, the
 -- pin of the step `t`; for Critter's strategy `s`, its chain equation.
+@[nolint docBlame]
 noncomputable def prescribedCost (sc δ : Inter F → ℝ) : ∀ p, Act F p → MvPolynomial (Σ p, Act F p) ℝ
   | .alice, a =>
     match (a : Option (Fin n)) with
@@ -994,7 +1025,7 @@ variable (sc δ) in
 -- The characterization without the hypothesis that the common zeros lie in the open simplex:
 -- the first player's weights on the variables are then positive with sum less than `1`, and the
 -- constants are asked to be admissible only at the common zeros in the open simplex.
-theorem exists_isTotallyMixedNash_hornerChainGame_iff_of_mem (hF : ∀ j, ∀ c : ℝ, F j ≠ C c)
+theorem exists_isTotallyMixedNash_hornerChainGame_iff_simplex (hF : ∀ j, ∀ c : ℝ, F j ≠ C c)
     (hsc : ∀ t, sc t ≠ 0)
     (hadm : ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) → (∀ i, 0 < a i) → ∑ i, a i < 1 →
       (∀ t, 0 < (sysVal F a t.1 - δ t) / sc t) ∧ ∑ t, (sysVal F a t.1 - δ t) / sc t < 1)
@@ -1214,7 +1245,7 @@ theorem exists_isTotallyMixedNash_hornerChainGame_iff (hF : ∀ j, ∀ c : ℝ, 
       (∀ s, ¬IsFree F s → x .critter (some s) = 1 / ((numSteps F : ℝ) + 1)) ∧
       (∀ s, IsFree F s → 0 < x .critter (some s)) ∧
       0 < x .critter none ∧ x .critter none + ∑ s, x .critter (some s) = 1 := by
-  rw [exists_isTotallyMixedNash_hornerChainGame_iff_of_mem sc δ hF hsc
+  rw [exists_isTotallyMixedNash_hornerChainGame_iff_simplex sc δ hF hsc
     (fun a ha _ _ => hadm a ha) x]
   constructor
   · rintro ⟨h1, -, -, h2⟩
@@ -1286,10 +1317,9 @@ theorem card_act_critter : Fintype.card (Act F .critter) = numSteps F + 1 := by
   change Fintype.card (Option (SysStep F)) = _
   rw [Fintype.card_option, card_sysStep]
 
--- Rescaling constants exist: the values of the intermediate steps are bounded on the common zeros
--- in the open simplex.
--- Admissible rescaling constants exist for the common zeros in the open simplex.
-theorem exists_admissible_of_mem :
+-- Admissible rescaling constants exist for the common zeros in the open simplex: the values of the
+-- intermediate steps are bounded there.
+theorem exists_admissible_simplex :
     ∃ sc δ : Inter F → ℝ, (∀ t, sc t ≠ 0) ∧ ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) →
       (∀ i, 0 < a i) → ∑ i, a i < 1 →
       (∀ t, 0 < (sysVal F a t.1 - δ t) / sc t) ∧ ∑ t, (sysVal F a t.1 - δ t) / sc t < 1 := by
@@ -1334,7 +1364,7 @@ theorem exists_admissible
     (hZ : ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) → (∀ i, 0 < a i) ∧ ∑ i, a i < 1) :
     ∃ sc δ : Inter F → ℝ, (∀ t, sc t ≠ 0) ∧ ∀ a : Fin n → ℝ, (∀ j, eval a (F j) = 0) →
       (∀ t, 0 < (sysVal F a t.1 - δ t) / sc t) ∧ ∑ t, (sysVal F a t.1 - δ t) / sc t < 1 := by
-  obtain ⟨sc, δ, hsc, hadm⟩ := exists_admissible_of_mem F
+  obtain ⟨sc, δ, hsc, hadm⟩ := exists_admissible_simplex F
   exact ⟨sc, δ, hsc, fun a ha => hadm a ha (hZ a ha).1 (hZ a ha).2⟩
 
 end Game
