@@ -86,7 +86,7 @@ total; no product identification is supplied as a premise. -/
 def oppositeTotalPositiveFanIsLimit
     (hz : ∀ q r : ℤ, r < 0 → IsZero ((P.X q).X r)) (n : ℤ) :
     IsLimit (P.oppositeTotalPositiveFan n) where
-  lift := P.positiveProductLift n
+  lift := by exact P.positiveProductLift n
   fac s j := by
     cases j with
     | mk p => exact P.positiveProductLift_fac n s p
