@@ -48,7 +48,8 @@ Compositio Math. 75 (1990), §3, for this metric being a metric of the cube.
 
 - P. Autissier, *Un lemme matriciel effectif*, read in the version arXiv:1104.5644 (version 1),
   <https://arxiv.org/abs/1104.5644v1>: §3.2, p. 5 (the section $s$ of $\mathcal{O}_A(\Theta)$, its
-  metric, "C'est une métrique du cube sur $\mathcal{L}$ (voir §3 de [13])", and $\ln \int \lVert s
+  metric, the statement that this is a metric of the cube on $\mathcal{L}$ with a pointer to §3 of
+  the article's reference [13], and $\ln \int \lVert s
   \rVert^2 d\nu_1 = -\frac{g}{2} \ln 2$); §3.1, p. 4 (the Haar measure $\nu_1$ of mass $1$). The
   published version, Math. Z. 273 (2013), 355–361, <https://doi.org/10.1007/s00209-012-1008-x>, was
   not read.
