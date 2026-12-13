@@ -106,22 +106,19 @@ theorem isMeagre_stability_locus {f : X → Y} (hd : Dense {x | ¬ ContinuousAt 
   obtain ⟨z, hz, hz'⟩ := hd.exists_mem_open isOpen_interior ⟨x, hx⟩
   exact hz (((hc n).continuousOn.congr (he n).2).continuousAt (mem_interior_iff_mem_nhds.mp hz'))
 
-/-- **Continuous maps can approximate popcorn pointwise but stabilize only on a meagre set.**
+/-- **Continuous approximants to the popcorn function stabilize only on a meagre set.**
 On $[0,1]$ let $f$ vanish on the irrationals and take the reciprocal of the reduced denominator
-at every rational. It is of Baire class one. For any sequence of continuous maps converging to
-$f$ pointwise, the points of eventual equality with $f$ form a meagre subset of $[0,1]$.
+at every rational. For any sequence of continuous maps converging to $f$ pointwise, the points
+of eventual equality with $f$ form a meagre subset of $[0,1]$.
 
-Source: the ordinary pointwise approximation is posed in Jiří Lebl, *Basic Analysis I*,
-v6.3, §6.2, Exercise 6.2.16, p. 244, https://www.jirka.org/ra/. The assertion about eventual
-equality for every approximating sequence is proved here. -/
-theorem popcorn_baireOne_and_meagre_stability (f : ℝ → ℝ)
+Source: proved here. -/
+theorem popcorn_isMeagre_stability_locus (f : ℝ → ℝ)
     (hrat : ∀ q : ℚ, 0 ≤ q → q ≤ 1 → f q = 1 / q.den)
-    (hirr : ∀ x ∈ Icc (0 : ℝ) 1, Irrational x → f x = 0) :
-    IsBaireOne (fun x : Icc (0 : ℝ) 1 ↦ f x) ∧
-      ∀ s : ℕ → Icc (0 : ℝ) 1 → ℝ, (∀ n, Continuous (s n)) →
-        (∀ x, Tendsto (fun n ↦ s n x) atTop (𝓝 (f x))) →
-        IsMeagre {x | ∀ᶠ n in atTop, s n x = f x} := by
-  refine ⟨Real.isBaireOne_popcorn_Icc f hrat hirr, isMeagre_stability_locus ?_⟩
+    (hirr : ∀ x ∈ Icc (0 : ℝ) 1, Irrational x → f x = 0)
+    (s : ℕ → Icc (0 : ℝ) 1 → ℝ) (hc : ∀ n, Continuous (s n))
+    (hl : ∀ x, Tendsto (fun n ↦ s n x) atTop (𝓝 (f x))) :
+    IsMeagre {x | ∀ᶠ n in atTop, s n x = f x} := by
+  apply isMeagre_stability_locus (f := fun x : Icc (0 : ℝ) 1 ↦ f x) _ s hc hl
   have di : Dense {x : Icc (0 : ℝ) 1 | Irrational (x : ℝ)} := by
     apply dense_of_exists_between; intro a b hab
     obtain ⟨z, hz, ha, hb⟩ := exists_irrational_btwn (show (a : ℝ) < b from hab)

@@ -54,9 +54,9 @@ example (f : ℝ → ℝ) (hr : ∀ q : ℚ, 0 ≤ q → q ≤ 1 → f q = 1 / q
     IsBaireOne (fun x : Icc (0 : ℝ) 1 ↦ f x) ∧
       ¬∃ s : ℕ → Icc (0 : ℝ) 1 → ℝ, (∀ n, Continuous (s n)) ∧
         ∀ x, ∀ᶠ n in atTop, s n x = f x := by
-  obtain ⟨hB, hM⟩ := popcorn_baireOne_and_meagre_stability f hr hi
-  refine ⟨hB, ?_⟩; rintro ⟨s, hc, he⟩
-  have hm := hM s hc fun x ↦ tendsto_const_nhds.congr' ((he x).mono fun _ h ↦ h.symm)
+  refine ⟨Real.isBaireOne_popcorn_Icc f hr hi, ?_⟩; rintro ⟨s, hc, he⟩
+  have hm := popcorn_isMeagre_stability_locus f hr hi s hc fun x ↦
+    tendsto_const_nhds.congr' ((he x).mono fun _ h ↦ h.symm)
   have hall : {x : Icc (0 : ℝ) 1 | ∀ᶠ n in atTop, s n x = f x} = univ := eq_univ_of_forall he
   rw [hall] at hm
   exact not_isMeagre_of_isGδ_of_dense isOpen_univ.isGδ dense_univ hm
