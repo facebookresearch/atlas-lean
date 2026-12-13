@@ -372,12 +372,14 @@ private theorem frameList_append (A B : List (List Bool)) :
     frameList (A ++ B) = frameList A ++ frameList B := by
   simp [frameList]
 
-private theorem decode_frameList {α : Type} [BitstringEncoding α] (L : List (List Bool)) :
-    bitDecode (α := List α) (frameList L) = L.mapM (bitDecode (α := α)) := by
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem decode_frameList {α : Type} [BitstringEncoding α] (L : List (List Bool)) :
+    bitDecode (α := List α) (L.map delimit).flatten = L.mapM (bitDecode (α := α)) := by
   rw [bitDecode_list_eq, undelimitBlocks_flatten_delimit]
   rfl
 
-private theorem decode_prod_delimit {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem decode_prod_delimit {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (a b : List Bool) :
     bitDecode (α := α × β) (delimit a ++ b) =
       (bitDecode (α := α) a).bind fun u => (bitDecode (α := β) b).map fun v => (u, v) := by
