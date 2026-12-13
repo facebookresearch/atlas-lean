@@ -12,8 +12,8 @@ public import Mathlib.Algebra.Field.ZMod
 
 namespace Cslib.CodingTheory.LinearCode
 
-/-- **Parameters of a binary self-dual code.** If a binary code equals its dual, any
-matrix generating it also checks it. Twice its dimension is its blocklength, and every
+/-- **Parameters of a binary self-dual code.** If a binary code of finite length equals its dual,
+any matrix generating it also checks it. Twice its dimension is its blocklength, and every
 word in it has even Hamming weight.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge

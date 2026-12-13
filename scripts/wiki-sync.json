@@ -37822,6 +37822,7 @@
 "Cslib.CodingTheory.LinearCode.ofParityCheck": "dcb99752133dd623",
 "Cslib.CodingTheory.LinearCode.pow_finrank_mul_sum_le_of_lt_minDist": "02b3c389efa5233a",
 "Cslib.CodingTheory.LinearCode.searchTable": "87a8a3e921da2227",
+"Cslib.CodingTheory.LinearCode.selfDual_binary_parameters": "1bc564b3f6838304",
 "Cslib.CodingTheory.LinearCode.syndrome": "a90de46fd9261e3d",
 "Cslib.CodingTheory.LinearCode.syndromeDecode": "13a340827c0a14b3",
 "Cslib.CodingTheory.LinearCode.syndromeDecode_add_of_hammingNorm_le": "266b174f8fd680a2",
