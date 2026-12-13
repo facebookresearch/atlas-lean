@@ -48,12 +48,12 @@ private theorem recover (H w r W R : ℝ) (p : 0 < w) (P : 0 < W)
   exact (mul_eq_zero.mp z).imp sub_eq_zero.mp sub_eq_zero.mp
 
 /-- **Two boosts at each midpoint recover a positive walk from a single starting site.**
-Given the unmodified endpoint law from the named start, compare the readings from
-multiplying the weights through each named midpoint first by two and then by three.
-For positive first-step probabilities these reports identify every transition row,
-including rows identical to the unmodified endpoint distribution. Only the first row
-needs to be strictly positive. The formula for the boosted law uses stochastic row sums;
-the algebraic implication holds for arbitrary real entries away from that row.
+On finitely many sites, given the unmodified endpoint law from the named start, compare the
+readings from multiplying the weights through each named midpoint first by two and then by
+three. For positive first-step probabilities these reports identify every transition row,
+including rows identical to the unmodified endpoint distribution. Only the first row needs to be
+strictly positive. The formula for the boosted law uses stochastic row sums; the algebraic
+implication holds for arbitrary real entries away from that row.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transitions, pp. 35–37; §4.3.2, walk squaring, pp. 105–106. Vadhan uses a
