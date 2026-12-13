@@ -15,10 +15,11 @@ import Mathlib.Tactic.NormNum
 # The Stole–Zwiebel wage with linear production
 
 With linear production ($\alpha = 1$) the closed-form wage does not depend on employment: it is
-the constant $\eta (p x + \beta f c / q) + (1 - \eta) b$, which the source notes is the familiar
-wage of the matching model without decreasing returns. The examples check this reduction, read
+the constant $\eta (p x + \beta f c / q) + (1 - \eta) b$, which the source notes is the
+discrete-time analogue of the Mortensen–Pissarides wage. The examples check this reduction, read
 off the theorem that the constant wage satisfies the wage-bill boundary condition, and use the
-uniqueness clause to show that no other differentiable schedule solves the equation.
+uniqueness clause to show that no other differentiable schedule solves the equation with the
+boundary condition.
 -/
 
 namespace DomainsTest.Economics.StoleZwiebelWageEquation
