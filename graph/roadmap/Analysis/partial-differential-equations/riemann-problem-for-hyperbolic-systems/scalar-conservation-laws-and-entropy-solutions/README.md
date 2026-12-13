@@ -10,6 +10,7 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 - [Rankine–Hugoniot jump condition across a smooth shock curve](rankine-hugoniot-jump-condition.md)
 - [Lax entropy condition for scalar conservation laws](lax-entropy-condition-for-scalar-shocks.md)
 - [Kružkov entropy solution of a multidimensional scalar conservation law](kruzkov-entropy-solution.md)
+- [All initial potentials for a periodic Burgers snapshot](all-initial-potentials-for-a-periodic-burgers-snapshot.md)
 - [Kružkov L¹ contraction, comparison principle and uniqueness theorem](kruzkov-l1-contraction-and-uniqueness.md)
 - [Nonuniqueness of weak solutions of inviscid Burgers without an entropy condition](nonuniqueness-of-nonentropic-burgers-weak-solutions.md)
 - [Global existence of Kružkov entropy solutions via vanishing viscosity](existence-of-kruzkov-entropy-solutions-vanishing-viscosity.md)
