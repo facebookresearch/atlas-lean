@@ -4,7 +4,7 @@ With its input relations indexed in advance, Ngo–Ré–Rudra's Generic-Join co
 
 Let $Q=\Join_{F\in E}R_F$ be a full natural join query with hypergraph $H=(V,E)$, whose edges are nonempty and cover $V$, with $n=|V|$ attributes and $m=|E|$ relations, each $R_F$ a finite relation over the attribute set $F$ ([Natural join queries, their hypergraphs and fractional edge covers](natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)). Generic-Join is the recursive algorithm of [Generic-Join computes the full join](generic-join-computes-the-full-join.md): for $|V|=1$ it returns $\bigcap_F R_F$; otherwise it picks any $I$ with $1\le|I|<|V|$, computes $L$, the Generic-Join of the projections of the relations meeting $I$ onto $I$, and for each $t_I\in L$ computes $Q[t_I]$, the Generic-Join of the projections onto $J=V\setminus I$ of the tuples of the relations meeting $J$ that agree with $t_I$, and returns $\bigcup_{t_I\in L}\{t_I\}\times Q[t_I]$.
 
-The cost model is that of the source. The relations are indexed in advance, so that the inputs of every recursive call are available when it is made; the linear-time preprocessing that builds the indexes is not counted. With these indexes an intersection $\bigcap_F R_F$ of $m$ sets is computed in time $\tilde O(m\min_F|R_F|)$, where $\tilde O$ hides a factor logarithmic in the input size. Every relation is assumed nonempty, as in Ngo, Porat, Ré and Rudra: an empty relation is detected in linear time and gives an empty output.
+The cost model is that of the source. The relations are indexed in advance, so that the inputs of every recursive call are available when it is made; the linear-time preprocessing that builds the indexes is not counted. With these indexes an intersection $\bigcap_F R_F$ of $m$ sets is computed in time $\tilde O(m\min_F|R_F|)$, where $\tilde O$ hides a factor logarithmic in the input size. Every relation is assumed nonempty.
 
 **Theorem.** Let $Q$ be as above with every $R_F$ nonempty, and let $x=(x_F)_{F\in E}$ be a fractional edge cover of $H$: $x_F\ge0$ and $\sum_{F\ni v}x_F\ge1$ for every $v\in V$. Then Generic-Join, with any choice of $I$ at each call, computes $Q$ in time
 
@@ -12,11 +12,13 @@ $$
 \tilde O\Bigl(mn\prod_{F\in E}|R_F|^{x_F}\Bigr).
 $$
 
-Ngo, Ré and Rudra describe [NPRR](nprr-computes-the-join-within-the-agm-bound.md) and [Leapfrog Triejoin](leapfrog-triejoin-runs-within-the-fractional-cover-bound.md) as instances of Generic-Join: NPRR picks $J\in E$ and $I=V\setminus J$ and solves each $Q[t_I]$ by choosing the cheaper of two strategies, and Leapfrog Triejoin fixes an attribute order $V=[n]$ and takes $I=\{1,\dots,n-1\}$ (or equivalently $I=\{1\}$).
-
 ## Proof outline
 
 Induction on $|V|$; write $E_I$ and $E_J$ for the relations meeting $I$ and $J$. For $|V|=1$ every edge contains the single attribute, so $\sum_F x_F\ge1$ and $\min_F|R_F|\le\prod_F|R_F|^{x_F}$ (all sizes are at least $1$), and the intersection takes time $\tilde O(m\min_F|R_F|)$. For $|V|\ge2$, the restriction of $x$ to the relations meeting $I$ is a fractional edge cover of the projected query, and projections are no larger than the relations, so computing $L$ takes time $\tilde O(m|I|\prod_{F\in E_I}|R_F|^{x_F})$. Every relation in a recursive query $Q[t_I]$ is nonempty: if $F$ meets $I$, membership $t_I\in L$ gives a tuple of $R_F$ that agrees with $t_I$, while relations on edges disjoint from $I$ are unchanged. Computing $Q[t_I]$ therefore takes time $\tilde O(m(n-|I|)\prod_{F\in E_J}|R_F\ltimes t_I|^{x_F})$. Summing over $t_I\in L$ with the [query decomposition lemma](../tractable-conjunctive-queries/join-processing-proof-ingredients/query-decomposition-lemma-for-the-agm-bound.md) bounds the total by $\tilde O\bigl(m|I|\prod_F|R_F|^{x_F}+m(n-|I|)\prod_F|R_F|^{x_F}\bigr)=\tilde O\bigl(mn\prod_F|R_F|^{x_F}\bigr)$.
+
+## Remarks
+
+The source's claims beyond the statement above. "The NPRR algorithm is an instantiation of Algorithm 3 where it picks $J \in E$, $I = V - J$, and solves the sub-queries $Q[t_I]$ in a different way, making use of the power of two choices idea." "The Leapfrog Triejoin algorithm [42] is an instantiation of Algorithm 3 where $V = [n]$ and $I = \{1, \ldots, n - 1\}$ (or equivalently $I = \{1\}$)." (Section 4.2).
 
 ## Expansion
 
@@ -24,7 +26,9 @@ A good expansion adds a page for the indexed-relation access model used in Secti
 
 ## Depends on
 
+- [Full natural join](full-join.md)
 - [Natural join queries, their hypergraphs and fractional edge covers](natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
+- [AGM output-size bound for join queries](agm-output-size-bound-for-join-queries.md)
 - [Generic-Join computes the full join](generic-join-computes-the-full-join.md)
 
 ## Proof depends on
