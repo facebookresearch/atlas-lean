@@ -19,6 +19,8 @@ and both sides are at most $H^2$.
 ## Depends on
 
 - [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
+- [Trajectory law of a Markov policy in an episodic MDP](trajectory-law.md)
+- [Value of a Markov policy in a tabular episodic MDP](value.md)
 
 ## Proof depends on
 

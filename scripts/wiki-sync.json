@@ -29015,7 +29015,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.ContextualDecisionProcess.optActionValue": "1bc19b5fab55c07c",
 "Cslib.Algorithms.Lean.MarkovDecision.ContextualDecisionProcess.optValue": "b589ba9e6d15e614",
 "Cslib.Algorithms.Lean.MarkovDecision.CountableDiscountedMDP": "f683755a4f9d49ac",
-"Cslib.Algorithms.Lean.MarkovDecision.CountableEpisodicMDP": "c76fa471969e4f79",
+"Cslib.Algorithms.Lean.MarkovDecision.CountableEpisodicMDP": "09905684e788fc32",
 "Cslib.Algorithms.Lean.MarkovDecision.CountableEpisodicMDP.IsCompliant": "15fa75daffba3e98",
 "Cslib.Algorithms.Lean.MarkovDecision.CountableEpisodicMDP.IsStationary": "63461649bb621e85",
 "Cslib.Algorithms.Lean.MarkovDecision.CountableEpisodicMDP.IsUncertaintyQuantifier": "2cdf9f73ccd5ddde",

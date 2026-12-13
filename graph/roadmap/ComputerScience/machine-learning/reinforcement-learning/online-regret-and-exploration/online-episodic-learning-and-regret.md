@@ -21,6 +21,9 @@ In the stochastic-start protocol a policy $\hat\pi$ is $\varepsilon$-optimal if 
 ## Depends on
 
 - [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
+- [Value of a Markov policy in a tabular episodic MDP](value.md)
+- [Optimal value of a tabular episodic MDP](optimal-value.md)
+- [Bellman equations and value bounds of a Markov policy in a tabular episodic MDP](value-bellman.md)
 
 ## Proof depends on
 

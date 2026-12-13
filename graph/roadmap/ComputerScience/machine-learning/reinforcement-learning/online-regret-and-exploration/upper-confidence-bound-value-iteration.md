@@ -24,6 +24,7 @@ where the minimum is $H^2$ when $N'_{k,h+1}(y) = 0$.
 ## Depends on
 
 - [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
+- [Stationary episodic Markov decision process](is-stationary.md)
 - [Online episodic learning and regret](online-episodic-learning-and-regret.md)
 
 ## Proof depends on
