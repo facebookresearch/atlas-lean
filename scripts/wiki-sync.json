@@ -196387,6 +196387,8 @@
 "StatMech.wprob_slice_true_le": "2d681ec7febc6d46",
 "StatMech.wprob_transfer": "053558332438b990",
 "StatMech.wprob_union_inter": "83290c770e3094c1",
+"StateDye.localize": "36bc9f7c477ba19c",
+"StateDye.regions": "ff897dccd966f81a",
 "Statistics.CalibrationPorts.ScenarioLawIn": "1bed1af90ba638f7",
 "Statistics.CalibrationPorts.covMatrix_gaugeStrainVec": "4e344c0395797c15",
 "Statistics.CalibrationPorts.covMatrix_gaugeStrainVec_apply": "ae803823c5267a0b",

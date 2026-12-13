@@ -31,7 +31,7 @@ old and new colors of that state. Its damaged cameras are precisely those with
 one changed endpoint and those with two changed endpoints of the same original
 color. Consequently unequal colors *inside* an exchange set cost nothing,
 whereas identically colored internal transitions are charged once, not twice.
-The exact weighted budget test works for arbitrary partial transition panels.
+The exact weighted budget test works for arbitrary finite partial transition panels.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions, pp. 3–4,
@@ -69,7 +69,7 @@ theorem localize {I C J : Type*} [DecidableEq C] [Fintype J] (l r : J → I) (w 
     exact ⟨v,by simpa [v,marked] using ne,by classical simpa only [identity] using cap⟩
 
 /-- **The smallest minimum-price exchange regions for different states are laminar.**
-Fix the two colors of an exchange and any permitted pool of states of those
+Fix a finite camera panel, the two colors of an exchange and any permitted pool of states of those
 colors. For each prescribed changed state take an inclusion-minimal cheapest
 exchange set containing it. Such sets exist, and any two are nested or disjoint,
 even though a monochromatic internal edge has a different charge from a cut
