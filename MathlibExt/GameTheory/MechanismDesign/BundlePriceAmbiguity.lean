@@ -28,7 +28,7 @@ authors' 13 December 2016 edition, Exercise 16.2, p. 297, discusses two items
 with additive values. The posted bundle price lottery is defined here. -/
 def revenue (L H p u v s : ℝ) := (1 - u - v) * (2 * L) + u * (L + H) * (2 * p - s) + v * (2 * H) * s
 
-/-- **Every price lottery maximizing guaranteed bundle revenue.** Assume $0<p≤1/2$.
+/-- **Every price lottery maximizing guaranteed bundle revenue.** Assume $0<L<H$ and $0<p≤1/2$.
 Set $M=L+H$, $K=2H$ and $A=2pMK/(M+K)$. The guaranteed receipts are $Z=\max(2L,A)$.
 Any optimal policy equalizes the slope in the unknown overlap, $uM=vK$. When $A>2L$
 there is no low-price mass and the two probabilities are $K/(M+K)$ and $M/(M+K)$.
