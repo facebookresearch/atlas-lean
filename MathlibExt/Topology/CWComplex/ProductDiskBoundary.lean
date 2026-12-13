@@ -19,9 +19,9 @@ open Set Metric Topology Function TopCat
 
 namespace DiskFamily
 
-private abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
+local notation "E" n:arg => EuclideanSpace ℝ (Fin n)
 
-private abbrev ballD (V : Type*) [NormedAddCommGroup V] := closedBall (0 : V) 1
+local notation "ballD" V:arg => closedBall (0 : V) 1
 
 private lemma round (r j : ℕ) : ∃ e : (E r × E j) ≃ₜ E (r + j),
     e '' ballD _ = ballD _ ∧ e '' sphere 0 1 = sphere 0 1 := by
@@ -54,7 +54,8 @@ $(r+j)$-disk by a homeomorphism under which the entire boundary is precisely the
 union of the parameter boundary and the cell boundary. This includes zero-dimensional disks.
 
 Source: Derived here for the family version of the extension lemma in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §4.1, Lemma 4.7, p. 348. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
+§4.1, Lemma 4.7, p. 348. -/
 public theorem product_pair (r j : ℕ) : ∃ e : (disk.{u} r × disk.{u} j) ≃ₜ disk.{u} (r + j),
     ∀ p, e p ∈ range (diskBoundaryInclusion (r + j)) ↔
       p.1 ∈ range (diskBoundaryInclusion r) ∨ p.2 ∈ range (diskBoundaryInclusion j) := by
@@ -63,9 +64,8 @@ public theorem product_pair (r j : ℕ) : ∃ e : (disk.{u} r × disk.{u} j) ≃
     Homeomorph.ulift.prodCongr Homeomorph.ulift
   let pair := (Homeomorph.Set.prod (ballD (E r)) (ballD (E j))).symm
   let rd : ↥(ballD (E r) ×ˢ ballD (E j)) ≃ₜ ballD (E (r + j)) := h.subtype (fun p ↦ by
-    change p ∈ closedBall 0 1 ×ˢ closedBall 0 1 ↔ h p ∈ closedBall 0 1
-    rw [closedBall_prod_same]; change p ∈ ballD _ ↔ h p ∈ ballD (E (r + j))
-    rw [← hd, h.injective.mem_set_image])
+    rw [closedBall_prod_same]
+    rw [← hd, h.injective.mem_set_image]; rfl)
   let e : disk.{u} r × disk.{u} j ≃ₜ disk.{u} (r + j) :=
     ((down.trans pair).trans rd).trans Homeomorph.ulift.symm
   refine ⟨e, fun p ↦ ?_⟩; rw [rim_iff, rim_iff, rim_iff]

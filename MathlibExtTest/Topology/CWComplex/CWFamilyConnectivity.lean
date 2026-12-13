@@ -19,7 +19,6 @@ example {X Y : TopCat.{0}} (c : TopCat.CWComplex X) (n : ℕ) (dim : ∀ γ : c.
     [PathConnectedSpace X] (x₀ : X) (πzero : ∀ k, 0 < k → k ≤ n → Subsingleton (π_ k X x₀))
     (f : C(X, Y)) : f.Nullhomotopic := by
   have : ContractibleSpace X := DiskFamily.contractible c n dim x₀ πzero
-  obtain ⟨x, H⟩ := id_nullhomotopic X
-  exact ⟨f x, by simpa using (ContinuousMap.Homotopic.refl f).comp H⟩
+  exact (id_nullhomotopic X).comp_right f
 
 end

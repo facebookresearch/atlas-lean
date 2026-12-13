@@ -29,7 +29,7 @@ open scoped Topology.Homotopy unitInterval
 
 namespace DiskFamily
 
-private abbrev Eucl (n : ℕ) := EuclideanSpace ℝ (Fin n)
+local notation "Eucl " n:arg => EuclideanSpace ℝ (Fin n)
 
 private lemma sphere_null {Y : TopCat.{u}} (k : ℕ) [NeZero k]
     (f : C(Metric.sphere (0 : Eucl (k + 1)) 1, Y)) (triv : ∀ y : Y, Subsingleton (π_ k Y y)) :
@@ -112,7 +112,7 @@ Whenever $r+d\le n+1$, any agreed data on the whole parameter boundary and on th
 subspace extend to an $r$-disk family over the complex, exactly on both restrictions.
 
 Source: Derived here from A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
 §4.1, p. 346 (disk fillings) and Lemma 4.7, p. 348 (cellwise extension). -/
 public theorem range_extend {A X Y : TopCat.{u}} {inc : A ⟶ X} (c : RelativeCWComplex inc)
     (d n r : ℕ) (dim : ∀ γ : c.Cells, γ.j ≤ d) [PathConnectedSpace Y]
@@ -130,8 +130,8 @@ on the marked subspace are homotopic by a homotopy that keeps
 their common value at every point of the marked subspace stationary.
 
 Source: Derived here from A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-§4.1, p. 346 and Lemma 4.7, p. 348, by using a one-dimensional disk parameter. -/
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
+§4.1, p. 346 and Lemma 4.7, p. 348. The relative homotopy statement is derived here. -/
 public theorem homotopy_rel {A X Y : TopCat.{u}} {inc : A ⟶ X} (c : RelativeCWComplex inc)
     (n : ℕ) (dim : ∀ γ : c.Cells, γ.j ≤ n) [PathConnectedSpace Y]
     (y₀ : Y) (πzero : ∀ k, 0 < k → k ≤ n → Subsingleton (π_ k Y y₀))
@@ -152,7 +152,7 @@ public theorem homotopy_rel {A X Y : TopCat.{u}} {inc : A ⟶ X} (c : RelativeCW
   obtain ⟨G, Gl, Gs⟩ := range_extend c n n 1 dim y₀ πzero (by omega) l s corner
   let D := closedBall (0 : Eucl 1) 1
   have : PathConnectedSpace D := isPathConnected_iff_pathConnectedSpace.mp
-    ((convex_closedBall _ _).isPathConnected ⟨0, mem_closedBall_self zero_le_one⟩)
+    (Metric.isPathConnected_closedBall zero_le_one)
   have : PathConnectedSpace (disk.{u} 1) := Homeomorph.ulift.{u}.symm.surjective.pathConnectedSpace
     (Homeomorph.ulift (X := D)).symm.continuous
   let p :=
@@ -170,7 +170,7 @@ Let a path-connected CW complex have no cells of dimension greater than $n$.
 If its positive homotopy groups through $n$ are trivial at a chosen basepoint, it is contractible.
 
 Source: Posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author’s online edition,
 §4.1, Exercise 12, p. 359. -/
 public theorem contractible {X : TopCat.{u}} (c : TopCat.CWComplex X) (n : ℕ)
     (dim : ∀ γ : c.Cells, γ.j ≤ n) [PathConnectedSpace X]
