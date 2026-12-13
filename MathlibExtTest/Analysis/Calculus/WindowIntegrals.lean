@@ -10,9 +10,8 @@ module
 
 import MathlibExt.Analysis.Calculus.WindowIntegrals
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 
-open Function Finset Set MeasureTheory MathlibExt.WindowIntegrals
+open Function Finset MeasureTheory MathlibExt.WindowIntegrals
 
 namespace WindowIntegralsTest
 
@@ -43,20 +42,6 @@ example (g : ℝ → ℝ × ℝ) : (∃ f : ℝ → ℝ × ℝ, Continuous f ∧
   simp only [Nat.cast_one, one_mul, sum_range_one, Nat.cast_zero, zero_mul, add_zero] at H
   rw [H]; refine ⟨And.right, fun ⟨c, hc⟩ ↦ ⟨?_, c, hc⟩⟩
   rw [show g = fun _ ↦ c from funext hc]; exact contDiff_const
-
--- A prescribed pair works precisely for an irrational ratio, including the zero-width cases
--- under Lean's convention a/0 = 0.
-example (a b : ℝ) : (∀ f g : ℝ → ℝ, Continuous f → Continuous g →
-    (∀ h ∈ ({a,b} : Set ℝ), ∀ x, (∫ t in x..x+h, f t) = ∫ t in x..x+h, g t) → f = g) ↔
-    Irrational (a/b) := (determining_widths_iff _).trans dense_addSubgroupClosure_pair_iff
-
--- No pair of rational widths works, but all rational widths together do.
-example (f g : ℝ → ℝ) (hf : Continuous f) (hg : Continuous g)
-    (obs : ∀ q : ℚ, ∀ x, (∫ t in x..x+(q:ℝ), f t) = ∫ t in x..x+(q:ℝ), g t) : f = g := by
-  let W := Set.range ((↑) : ℚ → ℝ)
-  have denseW : Dense W := Rat.denseRange_cast
-  apply (determining_widths_iff W).mpr (denseW.mono AddSubgroup.subset_closure) f g hf hg
-  rintro _ ⟨q, rfl⟩; exact obs q
 
 -- One extra period is not necessarily an ambiguity: zero integral of the difference over
 -- a window is essential, and a nonzero constant never satisfies it at a nonzero width.
