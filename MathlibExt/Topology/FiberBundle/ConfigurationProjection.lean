@@ -247,7 +247,7 @@ lemma disks_disjoint (u : Conf n ℂ) (i j : Fin n) (h : i ≠ j) :
     Disjoint (ball (u.val i) (diskRadius u)) (ball (u.val j) (diskRadius u)) := by
   exact Metric.ball_disjoint_ball (by simpa [two_mul] using separated u i j h)
 
-/-- **Nearby ordered planar points move by homeomorphisms supported in disjoint disks.**
+/-- **Nearby ordered planar points move by homeomorphisms fixing the exterior of disjoint disks.**
 
 Around any ordered tuple of distinct complex numbers, there are disjoint open disks of a
 common positive radius and an open neighborhood of the tuple with the following property. For
@@ -287,28 +287,18 @@ private def tailPoint (a : Conf (n + k) ℂ) (j : Fin k) : puncturedPlane (forge
     have := congrArg Fin.val eq; simp at this; omega⟩
 
 private def transport {u v : Conf n ℂ} (h : ℂ ≃ₜ ℂ) (hm : ∀ i, h (u.val i) = v.val i) :
-    puncturedPlane u ≃ₜ puncturedPlane v where
-  toFun z := ⟨h z.val, fun ⟨i, e⟩ ↦ z.property ⟨i, h.injective ((hm i).trans e)⟩⟩
-  invFun z := ⟨h.symm z.val, fun ⟨i, e⟩ ↦ z.property
-    ⟨i, (hm i).symm.trans ((congrArg h e).trans (h.apply_symm_apply z.val))⟩⟩
-  left_inv z := Subtype.ext (h.symm_apply_apply z.val)
-  right_inv z := Subtype.ext (h.apply_symm_apply z.val)
-  continuous_toFun := (h.continuous.comp continuous_subtype_val).subtype_mk _
-  continuous_invFun := (h.symm.continuous.comp continuous_subtype_val).subtype_mk _
+    puncturedPlane u ≃ₜ puncturedPlane v := h.subtype fun z ↦ by
+  change (¬ ∃ i, u.val i = z) ↔ ¬ ∃ i, v.val i = h z
+  apply not_congr; constructor
+  · rintro ⟨i, rfl⟩; exact ⟨i, (hm i).symm⟩
+  · rintro ⟨i, hi⟩; exact ⟨i, h.injective ((hm i).trans hi)⟩
 
 private lemma tail_inj (a : Conf (n + k) ℂ) : Injective (tailPoint a) := by
   intro i j e; apply Fin.natAdd_injective k n; apply a.property; exact congrArg Subtype.val e
 
 private def mapTuple {A B : Type*} [TopologicalSpace A] [TopologicalSpace B] (h : A ≃ₜ B) :
-    Conf k A ≃ₜ Conf k B where
-  toFun x := ⟨h ∘ x.val, h.injective.comp x.property⟩
-  invFun y := ⟨h.symm ∘ y.val, h.symm.injective.comp y.property⟩
-  left_inv x := Subtype.ext (funext fun j ↦ h.symm_apply_apply (x.val j))
-  right_inv y := Subtype.ext (funext fun j ↦ h.apply_symm_apply (y.val j))
-  continuous_toFun := (continuous_pi fun i ↦ h.continuous.comp
-    ((continuous_apply i).comp continuous_subtype_val)).subtype_mk _
-  continuous_invFun := (continuous_pi fun i ↦ h.symm.continuous.comp
-    ((continuous_apply i).comp continuous_subtype_val)).subtype_mk _
+    Conf k A ≃ₜ Conf k B := (Homeomorph.piCongrRight (fun _ : Fin k ↦ h)).subtype fun _ ↦
+  ⟨h.injective.comp, fun hx _ _ hij ↦ hx (congrArg h hij)⟩
 
 section Chart
 variable {u : Conf n ℂ} {U : Set (Conf n ℂ)}
@@ -501,17 +491,17 @@ private lemma aff_back (v : Conf 2 ℂ) (z : ℂ) :
   change z = v.val 0 + (v.val 1 - v.val 0) * ((z - v.val 0) / (v.val 1 - v.val 0))
   field_simp [distinct_pair]; ring
 
-private abbrev PairDomain : Type := ↥(univ : Set (Conf 2 ℂ))
-
-private lemma aff_mark (v : PairDomain) (i : Fin 2) :
+private lemma aff_mark (v : ↥(univ : Set (Conf 2 ℂ))) (i : Fin 2) :
     affMap v.val (pair.val i) = v.val.val i := by
   fin_cases i <;> simp [pair, affMap]
-private lemma aff_cont : Continuous (fun z : PairDomain × ℂ ↦ affMap z.1.val z.2) := by
-  change Continuous (fun z : PairDomain × ℂ ↦ (coordinate 0) z.1.val +
+private lemma aff_cont :
+    Continuous (fun z : ↥(univ : Set (Conf 2 ℂ)) × ℂ ↦ affMap z.1.val z.2) := by
+  change Continuous (fun z : ↥(univ : Set (Conf 2 ℂ)) × ℂ ↦ (coordinate 0) z.1.val +
     ((coordinate 1) z.1.val - (coordinate 0) z.1.val) * z.2); fun_prop
-private lemma aff_inv : Continuous (fun z : PairDomain × ℂ ↦ (affMap z.1.val).symm z.2) := by
+private lemma aff_inv :
+    Continuous (fun z : ↥(univ : Set (Conf 2 ℂ)) × ℂ ↦ (affMap z.1.val).symm z.2) := by
   simp only [aff_back]
-  change Continuous (fun z : PairDomain × ℂ ↦ (z.2 - (coordinate 0) z.1.val) /
+  change Continuous (fun z : ↥(univ : Set (Conf 2 ℂ)) × ℂ ↦ (z.2 - (coordinate 0) z.1.val) /
     ((coordinate 1) z.1.val - (coordinate 0) z.1.val))
   apply Continuous.div <;> first | fun_prop | exact fun _ ↦ distinct_pair _
 
@@ -659,42 +649,23 @@ lemma covering_iff (n k : ℕ) : IsCoveringMap (forget n k) ↔ k = 0 := by
 
 private def localData {Z B F : Type*} [TopologicalSpace Z] [TopologicalSpace B] [TopologicalSpace F]
     (p : C(Z, B)) (s : Set B) (hs : IsOpen s) (c : p ⁻¹' s ≃ₜ s × F)
-    (hproj : ∀ a, (c a).1.val = p a.val) (f₀ : F) (z₀ : Z) : Bundle.Trivialization F p := by
-  classical
-  let f (z : Z) : B × F := (p z, if h : p z ∈ s then (c ⟨z, h⟩).2 else f₀)
-  let i (y : B × F) : Z := if h : y.1 ∈ s then (c.symm (⟨y.1, h⟩, y.2)).val else z₀
-  have hi (y : B × F) (hy : y.1 ∈ s) : i y = (c.symm (⟨y.1, hy⟩, y.2)).val := by simp [i, hy]
-  have hf (z : Z) (hz : p z ∈ s) : f z = (p z, (c ⟨z, hz⟩).2) := by simp [f, hz]
-  have eq (z : Z) (hz : p z ∈ s) : ((⟨p z, hz⟩ : s), (c ⟨z, hz⟩).2) = c ⟨z, hz⟩ :=
-    Prod.ext (Subtype.ext (hproj ⟨z, hz⟩).symm) rfl
-  refine {toFun := f, invFun := i, source := p ⁻¹' s, target := s ×ˢ univ,
-          baseSet := s, source_eq := rfl, target_eq := rfl, open_baseSet := hs,
-          open_source := hs.preimage p.continuous, open_target := hs.prod isOpen_univ,
-          proj_toFun := fun _ _ ↦ rfl, map_source' := fun _ hz ↦ ⟨hz, trivial⟩,
-          map_target' := ?_, left_inv' := ?_, right_inv' := ?_,
-          continuousOn_toFun := ?_, continuousOn_invFun := ?_}
-  · intro y hy; rw [hi y hy.1]; exact (c.symm (⟨y.1, hy.1⟩, y.2)).property
-  · intro z hz; rw [hf z hz, hi (p z, (c ⟨z, hz⟩).2) hz, eq z hz, c.symm_apply_apply]
-  · intro y hy; let t : s × F := (⟨y.1, hy.1⟩, y.2)
-    have e := c.apply_symm_apply t
-    have h : p (c.symm t).val ∈ s := (c.symm t).property
-    rw [hi y hy.1]; change f (c.symm t).val = y; rw [hf _ h]
-    exact Prod.ext ((hproj _).symm.trans (congrArg (fun q : s × F ↦ q.1.val) e))
-      (congrArg (fun q : s × F ↦ q.2) e)
-  · apply continuousOn_iff_continuous_domRestrict.mpr
-    exact ((p.continuous.comp continuous_subtype_val).prodMk
-      (continuous_snd.comp c.continuous)).congr fun z ↦ (hf z.val z.property).symm
-  · apply continuousOn_iff_continuous_domRestrict.mpr
-    let q (y : s ×ˢ (univ : Set F)) : s × F := (⟨y.val.1, y.property.1⟩, y.val.2)
-    have cq : Continuous q := ((continuous_fst.comp continuous_subtype_val).subtype_mk _).prodMk
-      (continuous_snd.comp continuous_subtype_val)
-    exact (continuous_subtype_val.comp (c.symm.continuous.comp cq)).congr
-      fun y ↦ (hi y.val y.2.1).symm
+    (hproj : ∀ a, (c a).1.val = p a.val) (f₀ : F) (hsne : s.Nonempty) :
+    Bundle.Trivialization F p := by
+  let pr := s.restrictPreimage p
+  let e : Bundle.Trivialization F pr := {
+    toOpenPartialHomeomorph := c.toOpenPartialHomeomorph
+    baseSet := univ
+    open_baseSet := isOpen_univ
+    source_eq := rfl
+    target_eq := Set.univ_prod_univ.symm
+    proj_toFun := fun z _ ↦ Subtype.ext (hproj z) }
+  let _ : Nonempty (Z → F) := ⟨fun _ ↦ f₀⟩
+  exact (e.codExtend hs hsne).domExtend (hs.preimage p.continuous)
 
 private def typicalChart (k : ℕ) (w u : Conf n ℂ) :
     Bundle.Trivialization (Conf k (puncturedPlane w)) (forget n k) :=
   localData (forget n k) (chartDomain u) (chartDomain_open u) (fixedChart k u w)
-    (fun _ ↦ rfl) (freeSlots w k) (extend n k u)
+    (fun _ ↦ rfl) (freeSlots w k) ⟨u, mem_chartDomain u⟩
 
 /-- **Forgetting planar points is a fibre bundle with a fixed punctured-plane fibre.**
 
@@ -710,7 +681,7 @@ Example 4K.4, p. 481 (unordered point coordinates), as background. The assertion
 planar configurations is derived here. -/
 theorem forgetful_bundle (k : ℕ) (w u : Conf n ℂ) :
     ∃ e : Bundle.Trivialization (Conf k (puncturedPlane w)) (forget n k), u ∈ e.baseSet :=
-  ⟨typicalChart k w u, mem_chartDomain u⟩
+  ⟨typicalChart k w u, ⟨⟨u, mem_chartDomain u⟩, Set.mem_univ _, rfl⟩⟩
 
 
 end ConfigurationProjection
