@@ -11,6 +11,7 @@ module
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import Mathlib.Topology.Connected.TotallyDisconnected
 public import Mathlib.Topology.UnitInterval
+import Mathlib.Topology.Instances.Nat
 
 /-! # Components and clopen neighborhoods in a space with a split limit fiber -/
 
@@ -24,9 +25,11 @@ Let $Y$ be a space and $B\subseteq Y$. In the product of the convergent sequence
 $\mathbb N\cup\{\infty\}$ with $Y$, retain all points at finite heights and precisely the
 points $(\infty,b)$ with $b\in B$ at infinity. Give this subset the subspace topology.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: The example problem is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
+V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§12, Problem 12.37, p. 72. The exercise asks for an example, not this family of spaces. -/
+§12, Problem 12.37, p. 72. The figure depicts the interval slices with two limiting endpoints;
+the family with $Y$ and $B$ arbitrary is derived here. -/
 @[expose]
 def space (B : Set Y) : Set (OnePoint ℕ × Y) := {p | p.1 = ∞ → p.2 ∈ B}
 
@@ -57,22 +60,9 @@ lemma slice_tendsto {B : Set Y} (b : B) :
     Tendsto (fun n => slice B n b.val) atTop (𝓝 (rim B b)) :=
   (continuous_iff_from_nat (sectionAt b)).mp (sectionAt b).continuous
 
-private lemma separate_heights (s t : OnePoint ℕ) (hne : s ≠ t) :
-    ∃ V : Set (OnePoint ℕ), IsClopen V ∧ s ∈ V ∧ t ∉ V := by
-  have finite_open (n : ℕ) : IsClopen ({(n : OnePoint ℕ)} : Set (OnePoint ℕ)) :=
-    ⟨isClosed_singleton, by simpa using OnePoint.isOpenMap_coe _ (isOpen_discrete ({n} : Set ℕ))⟩
-  cases s using OnePoint.rec with
-  | coe n => exact ⟨_, finite_open n, rfl, hne.symm⟩
-  | infty =>
-    cases t using OnePoint.rec with
-    | infty => exact (hne rfl).elim
-    | coe n => exact ⟨_, (finite_open n).compl, infty_ne_coe n, fun h => h rfl⟩
-
 private lemma height_eq_of_component {B : Set Y} {p q : space B} (hm : q ∈ connectedComponent p) :
-    height B q = height B p := by
-  by_contra ne
-  obtain ⟨V, cl, hp, hq⟩ := separate_heights (height B p) (height B q) (Ne.symm ne)
-  exact hq ((cl.preimage (height B).continuous).connectedComponent_subset hp hm)
+    height B q = height B p :=
+  (height B).continuous.image_eq_of_connectedComponent_eq q p (connectedComponent_eq hm).symm
 
 lemma component_slice {B : Set Y} [PreconnectedSpace Y] (n : ℕ) (y : Y) :
     connectedComponent (slice B n y) = (height B) ⁻¹' {(n : OnePoint ℕ)} := by
@@ -87,9 +77,10 @@ sequence times $Y$, the component of $(\infty,b)$ is $\{\infty\}\times C_B(b)$ f
 $b\in B\subseteq Y$. Here $C_B(b)$ is the connected component in $B$ with its subspace topology.
 No connectedness assumption on $Y$ is required.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: The example problem is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
+V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§12, Problem 12.37, p. 72. -/
+§12, Problem 12.37, p. 72. The general classification is derived here. -/
 theorem component_rim {B : Set Y} (b : B) :
     connectedComponent (rim B b) = rim B '' connectedComponent b := by
   refine Subset.antisymm ?_ ((rim B).continuous.image_connectedComponent_subset b)
@@ -121,9 +112,10 @@ $(\mathbb N\times Y)\cup(\{\infty\}\times B)$ of $(\mathbb N\cup\{\infty\})\time
 $\mathbb N\cup\{\infty\}$ the convergent sequence, a set is clopen if and only if it is the
 preimage of a clopen set under projection to the first coordinate.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: The example problem is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
+V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§12, Problem 12.37, p. 72. -/
+§12, Problem 12.37, p. 72. The general classification is derived here. -/
 theorem clopen_iff {B : Set Y} [PreconnectedSpace Y] (hne : B.Nonempty) (U : Set (space B)) :
     IsClopen U ↔ ∃ V : Set (OnePoint ℕ), IsClopen V ∧ U = (height B) ⁻¹' V := by
   constructor
@@ -135,25 +127,34 @@ theorem clopen_iff {B : Set Y} [PreconnectedSpace Y] (hne : B.Nonempty) (U : Set
   · rintro ⟨V, hv, rfl⟩; exact hv.preimage (height B).continuous
 
 /-- **The quasicomponents of the split-limit space are its full height fibers.**
-Let $Y$ be connected and $B\subseteq Y$ nonempty. Give $(\mathbb N\times Y)\cup(\{\infty\}\times B)$
+Let $Y$ be preconnected and $B\subseteq Y$ arbitrary. Give
+$(\mathbb N\times Y)\cup(\{\infty\}\times B)$
 the subspace topology from the convergent sequence times $Y$. At every point, the intersection
 of all clopen sets containing it is exactly its height fiber. In particular this intersection
 at any $(\infty,b)$ is $\{\infty\}\times B$, whether or not $B$ is connected.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: The example problem is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
+V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§12, Problem 12.37, p. 72. -/
-lemma quasicomponent {B : Set Y} [PreconnectedSpace Y] (hne : B.Nonempty) (p : space B) :
+§12, Problem 12.37, p. 72. The general classification is derived here. -/
+lemma quasicomponent {B : Set Y} [PreconnectedSpace Y] (p : space B) :
     (⋂ U : {s : Set (space B) // IsClopen s ∧ p ∈ s}, (U.val : Set (space B))) =
       (height B) ⁻¹' {height B p} := by
   ext q; constructor
   · intro h; by_contra ne
-    obtain ⟨V, hv, hp, hq⟩ := separate_heights (height B p) (height B q) (Ne.symm ne)
+    obtain ⟨V, hv, hp, hq⟩ :=
+      exists_isClopen_of_totally_separated (show height B p ≠ height B q from Ne.symm ne)
     exact hq (mem_iInter.mp h ⟨_, hv.preimage (height B).continuous, hp⟩)
-  · intro eq; apply mem_iInter.mpr; intro U
-    obtain ⟨V, _, he⟩ := (clopen_iff hne U.val).mp U.property.1
-    have hp := U.property.2; rw [he] at hp ⊢
-    change height B q ∈ V; rwa [show height B q = height B p from eq]
+  · intro eq; obtain ⟨⟨t, y⟩, hy⟩ := p
+    cases t using OnePoint.rec with
+    | coe n =>
+      apply connectedComponent_subset_iInter_isClopen
+      change q ∈ connectedComponent (slice B n y); rw [component_slice]; exact eq
+    | infty =>
+      apply mem_iInter.mpr; intro U
+      obtain ⟨V, _, he⟩ := (clopen_iff ⟨y, hy rfl⟩ U.val).mp U.property.1
+      have h := U.property.2; rw [he] at h ⊢
+      change height B q ∈ V; rwa [show height B q = ∞ from eq]
 
 lemma component_classes_tendsto {B : Set Y} [PreconnectedSpace Y] (y : Y) (b : B) :
     Tendsto (fun n => ConnectedComponents.mk (slice B n y)) atTop
@@ -171,7 +172,9 @@ every clopen set contains both or neither. The quotient by connected components 
 Source: Finding two points in different components that no clopen set separates is posed as
 an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§12, Problem 12.37, p. 72. The model and conclusion about the quotient are derived here. -/
+§12, Problem 12.37, p. 72. The figure there depicts these intervals and their two limiting
+endpoints. The component and quasicomponent computations and the quotient conclusion are
+derived here. -/
 theorem endpoint_example :
     let B : Set unitInterval := {0, 1}
     let p := rim B ⟨0, Or.inl rfl⟩
@@ -183,9 +186,6 @@ theorem endpoint_example :
   let b : B := ⟨0, Or.inl rfl⟩
   let c : B := ⟨1, Or.inr rfl⟩
   have : Finite B := ((finite_singleton (1 : unitInterval)).insert 0).to_subtype
-  have : WeaklyLocallyCompactSpace ℕ :=
-    ⟨fun n => ⟨{n}, isCompact_singleton, (isOpen_discrete _).mem_nhds rfl⟩⟩
-  have : T4Space (OnePoint ℕ) := inferInstance
   have singleton (z : B) : connectedComponent (rim B z) = {rim B z} := by
     rw [component_rim, connectedComponent_eq_singleton, image_singleton]
   have ne : p ≠ q := fun e => (zero_ne_one : (0 : unitInterval) ≠ 1)
