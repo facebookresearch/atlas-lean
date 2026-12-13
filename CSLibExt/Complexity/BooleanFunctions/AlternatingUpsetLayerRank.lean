@@ -40,7 +40,8 @@ def Codes {I : Type*} (f : Finset I → Bool) (g : Finset I → Nat) :=
   Monotone g ∧ ∀ S,g S%2=if f S then 1 else 0
 
 /-- **The longest alternating witness gives the pointwise least rank and the minimum layer count.**
-At each input the maximum witness length has the correct parity: otherwise the input
+On finitely many variables, at each input the maximum witness length has the correct parity:
+otherwise the input
 itself could extend the witness. A monotone parity representation bounds the length
 of every witness below it. At the greatest input the bound is attained and measures
 the minimum number of alternating upward-closed layers.
