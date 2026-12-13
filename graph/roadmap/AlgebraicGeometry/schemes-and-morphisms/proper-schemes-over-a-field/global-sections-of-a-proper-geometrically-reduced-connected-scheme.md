@@ -4,6 +4,19 @@ Let $k$ be a field and $X$ a scheme proper over $k$ that is geometrically reduce
 connected over $k$. Then the structure map $k \to H^0(X, \mathcal{O}_X)$ is an isomorphism, that
 is, $H^0(X, \mathcal{O}_X) = k$.
 
+Write $A = H^0(X, \mathcal{O}_X)$. Then $A = k_1$ is a field, finite over $k$
+([Global sections of a proper scheme over a field split along its connected components](global-sections-split-along-connected-components.md),
+[Global sections of a proper reduced scheme over a field](global-sections-of-a-proper-reduced-scheme.md)),
+and the extension $k_1/k$ is separable
+([Global sections of a proper geometrically reduced scheme over a field are separable](separable-global-sections-of-a-geometrically-reduced-scheme.md))
+and geometrically irreducible
+([Global sections of a proper geometrically connected scheme over a field](global-sections-of-a-geometrically-connected-proper-scheme.md)).
+For an algebraic closure $\bar k$ of $k$, the algebra $k_1 \otimes_k \bar k$ is then a product of
+$[k_1 : k]$ copies of $\bar k$
+([Splitting of a separable extension over a separably closed field](../../../FieldTheory/extensions-and-closure/separable-extensions-over-separably-closed-field/sep-closed-alg-equiv.md),
+[Number of embeddings into a separably closed field](../../../FieldTheory/extensions-and-closure/separable-extensions-over-separably-closed-field/alg-hom-card-eq-finrank-of-is-sep-closed.md)),
+so $k_1 = k$.
+
 ## Depends on
 
 - [Geometrically irreducible morphisms are geometrically connected](../geometric-properties-of-schemes-over-a-field/geometrically-connected.md),
@@ -11,24 +24,18 @@ is, $H^0(X, \mathcal{O}_X) = k$.
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
-
-## Expansion
-
-This node is still to be broken down. A good expansion states and links, following the proof of
-Stacks, Lemma 33.9.3, for $A = H^0(X, \mathcal{O}_X)$:
-
-- that $A$ is a finite dimensional $k$-algebra, by the finiteness of the cohomology of a coherent
-  module on a scheme proper over a Noetherian ring (Stacks, Lemma 30.19.2, Tag 02O6);
-- that $A$ is then a product of Artinian local $k$-algebras, one for each connected component of $X$
-  (Stacks, Lemma 33.9.3, item 2), and a product of finite field extensions $k_i$ of $k$ when $X$ is
-  reduced (item 3);
-- that flat base change gives $A \otimes_k \bar k = H^0(X_{\bar k}, \mathcal{O}_{X_{\bar k}})$
-  (Stacks, Lemma 30.5.2, Tag 02KH), so that each $k_i$ is separable over $k$ when $X$ is
-  geometrically reduced (item 4), and $A \otimes_k \bar k$ is a local ring when $X$ is geometrically
-  connected (item 5);
-- that a finite separable field extension $k_1/k$ for which $k_1 \otimes_k \bar k$ is local is $k$
-  itself, as $k_1 \otimes_k \bar k$ is a product of $[k_1 : k]$ copies of $\bar k$ (item 7).
+- [Global sections of a proper scheme over a field split along its connected components](global-sections-split-along-connected-components.md),
+  for the single factor of $A$
+- [Global sections of a proper reduced scheme over a field](global-sections-of-a-proper-reduced-scheme.md),
+  for $A = k_1$ a finite field extension of $k$
+- [Global sections of a proper geometrically reduced scheme over a field are separable](separable-global-sections-of-a-geometrically-reduced-scheme.md),
+  for the separability of $k_1/k$
+- [Global sections of a proper geometrically connected scheme over a field](global-sections-of-a-geometrically-connected-proper-scheme.md),
+  for the geometric irreducibility of $k_1$
+- [Splitting of a separable extension over a separably closed field](../../../FieldTheory/extensions-and-closure/separable-extensions-over-separably-closed-field/sep-closed-alg-equiv.md),
+  for $k_1 \otimes_k \bar k$ as a product of copies of $\bar k$
+- [Number of embeddings into a separably closed field](../../../FieldTheory/extensions-and-closure/separable-extensions-over-separably-closed-field/alg-hom-card-eq-finrank-of-is-sep-closed.md),
+  for the number $[k_1 : k]$ of copies
 
 ## Sources
 
