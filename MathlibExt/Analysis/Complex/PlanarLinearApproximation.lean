@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Analysis.Complex.OperatorNorm
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Physlib.Mathematics.Calculus.Wirtinger.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -85,6 +84,18 @@ private lemma norm_of_split (L : ℂ →L[ℝ] ℂ) (a b : ℂ)
   · obtain ⟨z, hz, hp, _⟩ := align a b
     simpa only [h, hp, hz, mul_one] using L.le_opNorm z
 
+private lemma split_on_plane (L : ℂ →L[ℝ] ℂ) (z : ℂ) :
+    L z = ((L 1 - I * L I) / 2) * z + ((L 1 + I * L I) / 2) * conj z := by
+  have basis : z.re • (1 : ℂ) + z.im • I = z := by simp [Complex.real_smul]
+  have coord := congrArg L basis
+  rw [map_add, map_smul, map_smul, Complex.real_smul, Complex.real_smul] at coord
+  calc
+    L z = _ := coord.symm
+    _ = (L 1 / 2) * (z + conj z) - (I * L I / 2) * (z - conj z) := by
+      rw [add_conj, sub_conj]; push_cast
+      linear_combination (z.im * L I / 2 * 2) * Complex.I_sq
+    _ = _ := by ring
+
 /-- **The operator norm distance of two real-linear plane maps is an exact coefficient sum.**
 For a continuous real-linear $L:\mathbb C\to\mathbb C$, put $a=(L(1)-iL(i))/2$ and
 $b=(L(1)+iL(i))/2$. For any $c,d\in\mathbb C$, the real operator norm of the difference
@@ -96,8 +107,7 @@ theorem distance_to_split (L : ℂ →L[ℝ] ℂ) (c d : ℂ) :
       ‖(L 1 - I * L I) / 2 - c‖ + ‖(L 1 + I * L I) / 2 - d‖ := by
   apply norm_of_split; intro z
   change L z - (c*z + d*conj z) = _
-  rw [Physlib.Wirtinger.realLinear_apply_eq_wirtinger L z]
-  simp only [Complex.star_def]
+  rw [split_on_plane L z]
   ring
 
 /-- **The nearest complex-linear and conjugate-linear multipliers are unique.**
