@@ -6,13 +6,13 @@ Let $K\subseteq\mathbb C$ be a field, let $q\in K[z_1,\ldots,z_d]$ be square-fre
 
     $$\eta\, Z_0^{|m|}-Z_1^{m_1}\cdots Z_d^{m_d}.$$
 
-2. Saturate by $b=Z_0Z_1\cdots Z_d$, keeping $\eta$ and the $y_j$ as free variables:
+2. Saturate by $\beta=Z_0Z_1\cdots Z_d$, keeping $\eta$ and the $y_j$ as free variables:
 
-    $$I:b^\infty=\{h:\ b^nh\in I\text{ for some }n\ge0\}.$$
+    $$I:\beta^\infty=\{h:\ \beta^nh\in I\text{ for some }n\ge0\}.$$
 
-3. Substitute $y=m$ in every element of $I:b^\infty$ and add $b$ to the resulting polynomials.
+3. Substitute $y=m$ in every element of $I:\beta^\infty$ and add $\beta$ to the resulting polynomials.
 
-The ideal of $K[\eta,Z_0,\ldots,Z_d]$ generated in step 3 is the **monomially augmented boundary ideal** $H_m(q)$. The direction is substituted only after the saturation.
+The ideal of $K[\eta,Z_0,\ldots,Z_d]$ generated in step 3 is the **monomially augmented boundary ideal** $H_m(q)$. The direction is substituted only after the saturation. Without the variable $\eta$ and the generator $\eta\, Z_0^{|m|}-Z_1^{m_1}\cdots Z_d^{m_d}$, these steps are those of the [absence certificate for boundary critical points of a smooth hypersurface](smooth-boundary-critical-ideal.md) for the direction $m$.
 
 ## Depends on
 
