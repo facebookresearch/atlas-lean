@@ -19,4 +19,6 @@
 - [Rejection ABC weights from a difference of distribution function values](abc-cdf-weights.md)
 - [Rejection ABC acceptance probability for a Gaussian sample mean](gaussian-mean-abc-acceptance.md)
 - [Tolerance limits for rejection ABC with a Gaussian sample mean](gaussian-mean-abc-tolerance-limits.md)
-- [ABC with discrete summaries: exactness at small tolerance and a model-choice counterexample](abc-with-discrete-summaries-exact-limit-and-a-mo.md)
+- [Rejection ABC with an integer summary targets a mixture of posteriors](abc-integer-summary-mixture-of-posteriors.md)
+- [Rejection ABC with an integer summary is exact at tolerance below one](abc-integer-summary-exact-below-the-gap.md)
+- [Poisson versus geometric: the Bayes factor based on the sum](poisson-geometric-summary-bayes-factor-gap.md)
