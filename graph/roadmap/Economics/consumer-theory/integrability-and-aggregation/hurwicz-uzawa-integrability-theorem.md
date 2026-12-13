@@ -51,7 +51,7 @@ A proof must establish the following steps.
 
 ## Sources
 
-- Leonid Hurwicz and Hirofumi Uzawa, "On the integrability of demand functions", Ch. 6 of J. S. Chipman, L. Hurwicz, M. K. Richter and H. F. Sonnenschein (eds.), *Preferences, Utility, and Demand*, Harcourt Brace Jovanovich, 1971, pp. 114–148, Theorem 2 (sufficient conditions for integrability with the income-effect bound and upper semicontinuous rationalization, as cited in Hosoya 2015, Section 4.1 and Footnote 3).
-- Yuhki Hosoya, "The Relationship between Revealed Preference and the Slutsky Matrix", Discussion Paper, 2015, Section 4.1 and Footnote 3 (summarizing Hurwicz and Uzawa 1971 Theorem 2, including the income-Lipschitz condition and upper semicontinuity of the constructed preference relation).
+- Leonid Hurwicz and Hirofumi Uzawa, "On the integrability of demand functions", Ch. 6 of J. S. Chipman, L. Hurwicz, M. K. Richter and H. F. Sonnenschein (eds.), *Preferences, Utility, and Demand*, Harcourt Brace Jovanovich, 1971, pp. 114–148.
+- Yuhki Hosoya, "The relationship between revealed preference and the Slutsky matrix", *Journal of Mathematical Economics* 70:127–146, 2017, [doi:10.1016/j.jmateco.2017.03.001](https://doi.org/10.1016/j.jmateco.2017.03.001) (discussing Hurwicz and Uzawa's integrability theorem, its income-Lipschitz condition, and upper semicontinuity of the recovered preference relation).
 - Andreu Mas-Colell, Michael D. Whinston and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, Section 3.H, pp. 75–80 (integrability of demand functions via recovering preferences from the expenditure function, Proposition 3.H.1).
 - Geoffrey A. Jehle and Philip J. Reny, *Advanced Microeconomic Theory*, 3rd ed., Pearson, 2011, Section 2.2: Theorem 2.5 (budget balancedness and symmetry imply homogeneity, p. 85) and Theorem 2.6 (pp. 87–90, textbook $C^1$ integrability statement without the income-effect bound, sketching the Hurwicz–Uzawa duality proof).
