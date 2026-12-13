@@ -13,9 +13,11 @@ import Mathlib
 
 /-! # Tests for synchronous invariance and variational splitting
 
-Concrete two-oscillator checks of
-`WantedExt.Dynamics.DiffusivelyCoupledOscillators.sync_invariance_variational_splitting`
-on a single edge of weight one with unit coupling strength and identity dynamics.
+Concrete checks of
+`WantedExt.Dynamics.DiffusivelyCoupledOscillators.sync_invariance_variational_splitting`:
+two oscillators on a single edge of weight one with unit coupling strength and identity
+dynamics, and three oscillators on the path `0 - 1 - 2` (Laplacian eigenvalues `0`, `1`, `3`)
+with the componentwise square as internal dynamics and the componentwise sine as coupling.
 -/
 
 namespace MathlibExtTest.Dynamics.DiffusivelyCoupledOscillators
@@ -23,6 +25,7 @@ namespace MathlibExtTest.Dynamics.DiffusivelyCoupledOscillators
 open WantedExt.Dynamics.DiffusivelyCoupledOscillators
 open EndpointMapMultigraph
 open Matrix
+open scoped ContDiff
 
 /-- First endpoint of the single edge joining the two oscillators. -/
 private noncomputable def edge1 : Fin 1 → Fin 2 := fun _ => 0
@@ -166,5 +169,113 @@ example : ∃ (i0 : Fin 2) (e : OrthonormalBasis (Fin 2) ℝ (EuclideanSpace ℝ
   fin_cases i0
   · exact ⟨0, e, lam, 1, by decide, hsum0 1 (by decide), hnn 1, heig 1⟩
   · exact ⟨1, e, lam, 0, by decide, hsum0 0 (by decide), hnn 0, heig 0⟩
+
+/-- First endpoints of the two edges of the path `0 - 1 - 2`. -/
+private def pathEnd1 : Fin 2 → Fin 3 := ![0, 1]
+
+/-- Second endpoints of the two edges of the path `0 - 1 - 2`. -/
+private def pathEnd2 : Fin 2 → Fin 3 := ![1, 2]
+
+/-- Unit weights on the path. -/
+private noncomputable def pathW : Fin 2 → ℝ := fun _ => 1
+
+/-- A real function applied to the single coordinate of a one-dimensional state. -/
+private noncomputable def compwise (g : ℝ → ℝ) : (Fin 1 → ℝ) → (Fin 1 → ℝ) :=
+  fun z a => g (z a)
+
+/-- Componentwise square. -/
+private noncomputable def sq1 : (Fin 1 → ℝ) → (Fin 1 → ℝ) := compwise fun x => x ^ 2
+
+/-- Componentwise sine. -/
+private noncomputable def sin1 : (Fin 1 → ℝ) → (Fin 1 → ℝ) := compwise Real.sin
+
+private theorem fderiv_compwise_apply {g g' : ℝ → ℝ} (hg : ∀ x, HasDerivAt g (g' x) x)
+    (y δ : Fin 1 → ℝ) : fderiv ℝ (compwise g) y δ = fun a => g' (y a) * δ a := by
+  have h : ∀ a : Fin 1, HasFDerivAt (fun z : Fin 1 → ℝ => g (z a))
+      (g' (y a) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 => ℝ) a) y := by
+    intro a
+    have hp : HasFDerivAt (fun z : Fin 1 → ℝ => z a)
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 => ℝ) a) y :=
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 => ℝ) a).hasFDerivAt
+    exact (hg (y a)).comp_hasFDerivAt y hp
+  unfold compwise
+  rw [fderiv_pi fun a => (h a).differentiableAt]
+  funext a
+  rw [ContinuousLinearMap.pi_apply, (h a).fderiv]
+  simp
+
+private theorem fderiv_sq1 (y δ : Fin 1 → ℝ) :
+    fderiv ℝ sq1 y δ = fun a => 2 * y a * δ a := by
+  rw [sq1, fderiv_compwise_apply (g' := fun x => 2 * x) fun x => by
+    simpa using hasDerivAt_pow 2 x]
+
+private theorem fderiv_sin1 (y δ : Fin 1 → ℝ) :
+    fderiv ℝ sin1 y δ = fun a => Real.cos (y a) * δ a := by
+  rw [sin1, fderiv_compwise_apply Real.hasDerivAt_sin]
+
+private theorem sq1_contDiff : ContDiff ℝ ∞ sq1 :=
+  contDiff_pi.2 fun a => (contDiff_pi.1 contDiff_id a).pow 2
+
+private theorem sin1_contDiff : ContDiff ℝ ∞ sin1 :=
+  contDiff_pi.2 fun a => Real.contDiff_sin.comp (contDiff_pi.1 contDiff_id a)
+
+private theorem path_laplacian :
+    laplacian pathEnd1 pathEnd2 pathW = !![1, -1, 0; -1, 2, -1; 0, -1, 1] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [laplacian, orientedIncidence, pathEnd1, pathEnd2, pathW, Matrix.mul_apply,
+      Fin.sum_univ_two, Function.swap]
+
+-- On the path with square dynamics and sine coupling, the derivative of the coupled field at
+-- the synchronous state with every coordinate `1`, applied to a perturbation of node `0`.
+example :
+    fderiv ℝ (coupledField pathEnd1 pathEnd2 pathW 1 sq1 sin1) (fun _ _ => (1 : ℝ))
+        (fun i _ => (![1, 0, 0] : Fin 3 → ℝ) i)
+      = ![fun _ => 2 - Real.cos 1, fun _ => Real.cos 1, fun _ => 0] := by
+  have thm := sync_invariance_variational_splitting (m := 1) (N := 3) (ι := Fin 2)
+    (by norm_num) le_rfl pathEnd1 pathEnd2 pathW (fun _ => zero_le_one) 1 sq1 sin1
+    sq1_contDiff sin1_contDiff
+  refine (thm.2.2.1 (fun _ _ => (1 : ℝ)) 0 _).trans ?_
+  funext i a
+  fin_cases i <;>
+    simp [linearizedField, path_laplacian, fderiv_sq1, fderiv_sin1, Fin.sum_univ_three]
+
+-- The eigenvector `(1, -2, 1)` of eigenvalue `3` splits the linearized field through the
+-- modal field `y ↦ 2 s y - 3 cos(s) y`.
+example (s : ℝ → Fin 1 → ℝ) (t : ℝ) (y : Fin 1 → ℝ) :
+    linearizedField pathEnd1 pathEnd2 pathW 1 sq1 sin1 s t
+        (fun i => (![1, -2, 1] : Fin 3 → ℝ) i • y)
+      = fun i a => (![1, -2, 1] : Fin 3 → ℝ) i *
+          (2 * s t a * y a - 3 * (Real.cos (s t a) * y a)) := by
+  have thm := sync_invariance_variational_splitting (m := 1) (N := 3) (ι := Fin 2)
+    (by norm_num) le_rfl pathEnd1 pathEnd2 pathW (fun _ => zero_le_one) 1 sq1 sin1
+    sq1_contDiff sin1_contDiff
+  obtain ⟨-, -, -, hmodal, -⟩ := thm
+  have hev : (laplacian pathEnd1 pathEnd2 pathW) *ᵥ (![1, -2, 1] : Fin 3 → ℝ)
+      = (3 : ℝ) • (![1, -2, 1] : Fin 3 → ℝ) := by
+    rw [path_laplacian]
+    funext i
+    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> norm_num
+  rw [hmodal s t 3 _ hev y]
+  funext i a
+  simp [modalField, fderiv_sq1, fderiv_sin1]
+
+-- Projection onto every eigenbasis vector commutes with the fields, with modal field
+-- `y ↦ 2 s y - λ cos(s) y` for the vector's eigenvalue `λ`.
+example (s : ℝ → Fin 1 → ℝ) (t : ℝ) (δ : Fin 3 → Fin 1 → ℝ) :
+    ∃ (e : OrthonormalBasis (Fin 3) ℝ (EuclideanSpace ℝ (Fin 3))) (lam : Fin 3 → ℝ),
+      (∀ k, (laplacian pathEnd1 pathEnd2 pathW) *ᵥ ⇑(e k) = lam k • ⇑(e k)) ∧
+      ∀ k, (fun a => ∑ i, ⇑(e k) i *
+          (linearizedField pathEnd1 pathEnd2 pathW 1 sq1 sin1 s t δ) i a)
+        = fun a => (2 * s t a - lam k * Real.cos (s t a)) * ∑ i, ⇑(e k) i * δ i a := by
+  have thm := sync_invariance_variational_splitting (m := 1) (N := 3) (ι := Fin 2)
+    (by norm_num) le_rfl pathEnd1 pathEnd2 pathW (fun _ => zero_le_one) 1 sq1 sin1
+    sq1_contDiff sin1_contDiff
+  obtain ⟨-, -, -, -, -, -, -, e, lam, -, heig, -, -, -, hproj⟩ := thm
+  refine ⟨e, lam, heig, fun k => ?_⟩
+  rw [hproj s t δ k]
+  funext a
+  simp [modalField, fderiv_sq1, fderiv_sin1]
+  ring
 
 end MathlibExtTest.Dynamics.DiffusivelyCoupledOscillators

@@ -27,7 +27,9 @@ decoupled modal variational field.
 ## Main results
 
 * `WantedExt.Dynamics.DiffusivelyCoupledOscillators.sync_invariance_variational_splitting`:
-  the synchronous subspace is invariant (synchronized states evolve by `f`, and synchronized
+  for `N ≥ 2` oscillators of dimension `m ≥ 1` with smooth (`C^∞`) `f` and `H`, coupled
+  through the Laplacian of nonnegative edge weights `w` with any real strength `σ`: the
+  synchronous subspace is invariant (synchronized states evolve by `f`, and synchronized
   curves solve the coupled system iff the synchronous profile solves the single-oscillator
   equation); the derivative of the coupled field at a synchronous state is the linearized
   field; eigenvectors of the Laplacian split the linearized field into modal fields;
