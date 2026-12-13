@@ -1,8 +1,4 @@
-# Smooth Regular Exchange Economy
-
-A smooth exchange economy is an [exchange economy](../first-welfare-theorem/exchange-economy.md) described by continuously differentiable demand functions and parametrized by the profile of initial endowments. Regularity asks that the Jacobian of aggregate excess demand be nonsingular at every equilibrium.
-
-## Definition
+# Smooth regular exchange economy
 
 Fix $\ell \ge 2$ commodities and $m \ge 1$ consumers. Let
 
@@ -37,10 +33,13 @@ which is $C^1$, homogeneous of degree zero, and satisfies Walras's law $p \cdot 
 - The *index* of a regular equilibrium $p \in E(\omega)$ is $\operatorname{index}_\omega(p) = \operatorname{sign} \det\bigl(-J_\omega(p)\bigr) \in \{-1, +1\}$.
 - The *equilibrium set* is $\mathcal{E} = \{(p, \omega) \in S \times \Omega : Z_\omega(p) = 0\}$, with natural projection $\pi(p, \omega) = \omega$.
 
+## Remarks
+
+A smooth exchange economy is a [pure exchange economy](../../first-welfare-theorem/exchange-economy.md) described by continuously differentiable demand functions and parametrized by the profile of initial endowments. Regularity asks that the Jacobian of aggregate excess demand be nonsingular at every equilibrium.
+
 ## Depends on
 
-- [Exchange Economy](../first-welfare-theorem/exchange-economy.md)
-- [Walras's Law for Excess Demand](../dot-product-excess-demand-eq-zero.md)
+- [Pure exchange economy](../../first-welfare-theorem/exchange-economy.md)
 
 ## Sources
 

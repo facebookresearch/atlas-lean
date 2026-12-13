@@ -1,8 +1,4 @@
-# Scarf's Global Instability of Walrasian Tâtonnement
-
-Existence and uniqueness of a competitive equilibrium do not imply that the Walrasian price-adjustment process converges to it. Scarf's three-good exchange economy has a unique equilibrium ray, yet every tâtonnement path that starts off the ray cycles around it forever. Together with the [Sonnenschein–Mantel–Debreu theorem](../uncertainty-and-incomplete-markets/sonnenschein-mantel-debreu/sonnenschein-mantel-debreu-theorem.md), which shows that aggregate excess demand is essentially unrestricted, this explains why global stability requires special assumptions.
-
-## Statement
+# Scarf's global instability of Walrasian tâtonnement
 
 Consider three commodities and three consumers, with indices taken modulo $3$. Consumer $i \in \{1, 2, 3\}$ owns one unit of commodity $i$ and nothing else, and has the Leontief utility $u_i(x) = \min(x_i, x_{i+1})$. At prices $p \in \mathbb{R}^3_{++}$ consumer $i$ demands $p_i / (p_i + p_{i+1})$ units of each of commodities $i$ and $i+1$ and nothing of the third commodity, so the aggregate excess demand $Z \colon \mathbb{R}^3_{++} \to \mathbb{R}^3$ is
 
@@ -22,7 +18,13 @@ Then:
 
     has a unique solution defined for all $t \ge 0$, which stays in $\mathbb{R}^3_{++}$, keeps both $\lVert p(t) \rVert^2$ and $p_1(t)\, p_2(t)\, p_3(t)$ constant, and stays at a distance from the equilibrium ray bounded below by a positive constant. In particular, $p(t)$ does not converge to an equilibrium price.
 
-**Proof sketch.** Consumer $i$ spends the income $p_i$ on equal amounts of commodities $i$ and $i+1$, which gives the demand. Walras's law follows because consumer $i$'s purchases cost $p_i \cdot \frac{p_i}{p_i + p_{i+1}} + p_{i+1} \cdot \frac{p_i}{p_i + p_{i+1}} = p_i$, the value of that consumer's endowment. A direct computation gives
+## Remarks
+
+Existence and uniqueness of a competitive equilibrium do not imply that the Walrasian price-adjustment process converges to it: here every tâtonnement path that starts off the equilibrium ray cycles around it forever. Together with the [Sonnenschein–Mantel–Debreu excess-demand theorem](../../uncertainty-and-incomplete-markets/sonnenschein-mantel-debreu/sonnenschein-mantel-debreu-theorem.md), which shows that aggregate excess demand is essentially unrestricted, this explains why global stability requires special assumptions.
+
+## Proof sketch
+
+Consumer $i$ spends the income $p_i$ on equal amounts of commodities $i$ and $i+1$, which gives the demand. Walras's law follows because consumer $i$'s purchases cost $p_i \cdot \frac{p_i}{p_i + p_{i+1}} + p_{i+1} \cdot \frac{p_i}{p_i + p_{i+1}} = p_i$, the value of that consumer's endowment. A direct computation gives
 
 $$
 Z_i(p) = \frac{p_i\,(p_{i-1} - p_{i+1})}{(p_i + p_{i+1})(p_{i-1} + p_i)},
@@ -38,12 +40,11 @@ because the numerator telescopes to $\sum_i (p_{i-1}^2 - p_{i+1}^2) = 0$. With $
 
 ## Depends on
 
-- [Exchange Economy](../first-welfare-theorem/exchange-economy.md)
-- [Walras's Law for Excess Demand](../dot-product-excess-demand-eq-zero.md)
+- [Pure exchange economy](../../first-welfare-theorem/exchange-economy.md)
 
 ## Proof depends on
 
-- [Walras's Law for Excess Demand](../dot-product-excess-demand-eq-zero.md)
+- [Walras' law: exhausted budgets give excess demand of value zero](../../dot-product-excess-demand-eq-zero.md)
 
 ## Sources
 

@@ -37,6 +37,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Random reshuffling](random-reshuffling/README.md)
 - [Second-order condition for convexity](second-order-condition-for-convexity/README.md)
 - [Self-concordant functions and barriers](self-concordant-functions-and-barriers/README.md)
+- [Shapley–Folkman lemma](shapley-folkman-lemma/README.md)
 - [Soft-threshold block optimization](soft-threshold-block-optimization/README.md)
 - [Stampacchia's theorem](stampacchia-s-theorem/README.md)
 - [Strongly convex online gradient descent regret](strongly-convex-online-gradient-descent-regret/README.md)

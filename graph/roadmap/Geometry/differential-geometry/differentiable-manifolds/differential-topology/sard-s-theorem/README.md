@@ -4,6 +4,7 @@
 - [Critical values of a map to Euclidean space](critical-values.md)
 - [Sard's theorem on open subsets of finite-dimensional spaces](sard-euclidean-open.md)
 - [Sard's theorem for maps into Euclidean space](sard-theorem.md)
+- [Sard's theorem for $C^1$ maps between spaces of equal dimension](sard-c1-equal-dimension.md)
 - [Bad parameter set](bad-parameter-set.md)
 - [Parametric Sard theorem for real analytic families](parametric-sard.md)
 - [Measure Zero](measure-zero.md)

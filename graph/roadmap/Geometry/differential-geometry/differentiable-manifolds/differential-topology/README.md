@@ -23,6 +23,7 @@ For the compact-support topic: Tau Ceti Project, [differential geometry roadmap]
 - [Collar neighborhood theorem (topological form)](topological-collar-neighborhood-of-smoot.md)
 - [Hadamard–Caccioppoli global inverse theorem](hadamard-caccioppoli-global-inverse.md)
 - [Hairy ball theorem](hairy-ball-even-sphere-ambient.md)
+- [Index sum of a vector field pointing outward on a compact convex set](index-sum-of-outward-vector-field-on-convex-set.md)
 - [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](tubular-smooth-retraction.md)
 - [Periods of differential forms](periods-of-differential-forms/README.md)
 

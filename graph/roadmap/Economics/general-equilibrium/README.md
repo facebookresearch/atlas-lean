@@ -19,7 +19,5 @@ Economies with many interacting markets: exchange economies, Walras' law, existe
 - [Incomplete markets and collateral](incomplete-markets-and-collateral/README.md)
 - [Structure of equilibrium and comparative statics](structure-of-equilibrium-and-comparative-statics/README.md)
 - [Dynamic stochastic economies](dynamic-stochastic-economies/README.md)
-- [Continuum and Large Economies](continuum-and-large-economies/README.md)
-- [Regular Economies and Global Analysis](regular-economies-and-global-analysis/README.md)
-- [Tâtonnement and Informational Efficiency](tatonnement-and-informational-efficiency/README.md)
+- [Infinite-dimensional commodity spaces](infinite-dimensional-commodity-spaces/README.md)
 - [Research papers 2001–2026: a bibliography](bibliography-2001-2026-general-equilibrium.md)
