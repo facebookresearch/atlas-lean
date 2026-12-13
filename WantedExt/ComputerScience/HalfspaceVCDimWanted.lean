@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.MachineLearning.PACLearning.Growth
 public import CSLibExt.MachineLearning.PACLearning.HalfspaceVCDim
+public import CSLibExt.MachineLearning.PACLearning.WeightedVoteVCDimension
 public import MathlibExt.Combinatorics.SetFamily.VCDim
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.SetTheory.Cardinal.ENat
@@ -31,11 +32,6 @@ noncomputable def vcDimENat {X : Type*} (C : ConceptClass X Bool) : ℕ∞ :=
 noncomputable def positiveClass {X : Type*} (F : Submodule ℝ (X → ℝ)) :
     ConceptClass X Bool :=
   {c | ∃ f ∈ F, c = fun x => decide (0 < f x)}
-
-/-- Homogeneous halfspaces in `ℝᵈ`, with zero values classified as negative. -/
-noncomputable def homogeneousHalfspaceClass (d : ℕ) :
-    ConceptClass (EuclideanSpace ℝ (Fin d)) Bool :=
-  {c | ∃ w : EuclideanSpace ℝ (Fin d), c = fun x => decide (0 < ⟪w, x⟫_ℝ)}
 
 /-- **VC dimension of halfspaces.** The strict-positive class of a real-function
 subspace `F` has VC dimension `dim F`. No finiteness assumption on `X` or `F` is
@@ -61,7 +57,7 @@ theorem_wanted positiveClass_vcDim {X : Type*} (F : Submodule ℝ (X → ℝ)) :
       HasFiniteVCDim (homogeneousHalfspaceClass d) ∧
       vcDim (homogeneousHalfspaceClass d) = d ∧
       SetShatters (homogeneousHalfspaceClass d)
-        (Set.range fun i : Fin d => EuclideanSpace.single i (1 : ℝ))) ∧
+        (Set.range fun i : Fin d => fun j : Fin d => if j = i then (1 : ℝ) else 0)) ∧
     (∀ d : ℕ,
       HasFiniteVCDim (halfspaceClass d) ∧ vcDim (halfspaceClass d) = d + 1 ∧
       SetShatters (halfspaceClass d) ↑(halfspaceWitness d)) ∧

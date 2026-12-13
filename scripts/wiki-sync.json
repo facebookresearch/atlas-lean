@@ -45205,7 +45205,6 @@
 "Cslib.MachineLearning.PACLearning.halfspaceClass_vcDim": "b15ec10d40cf40a1",
 "Cslib.MachineLearning.PACLearning.halfspaceWitness": "643da2b3ac028b2e",
 "Cslib.MachineLearning.PACLearning.halfspaceWitness_card": "1f65927b1a564bd8",
-"Cslib.MachineLearning.PACLearning.homogeneousHalfspaceClass": "f260f2c0a800ef7a",
 "Cslib.MachineLearning.PACLearning.integrable_nearestNeighborCube_dist": "f9cb197e37c99657",
 "Cslib.MachineLearning.PACLearning.integrable_oneNearestNeighbor_error": "7efc7b2abe775519",
 "Cslib.MachineLearning.PACLearning.integral_error_oneNearestNeighbor_le": "b30874b72a37766c",
