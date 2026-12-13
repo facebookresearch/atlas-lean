@@ -20,10 +20,7 @@ local notation "Disk" => (Metric.closedBall (0 : ℂ) 1)
 local notation "rotate" =>
   @SMul.smul Circle Disk (inferInstance : SMul (Metric.sphere (0 : ℂ) 1) Disk)
 local notation "Cyc" n:arg => Multiplicative (ZMod n)
-private def root (n : ℕ) [NeZero n] : Cyc n →* Circle where
-  toFun i := ZMod.toCircle i.toAdd
-  map_one' := ZMod.toCircle.map_zero_eq_one
-  map_mul' _ _ := ZMod.toCircle.map_add_eq_mul ..
+private def root (n : ℕ) [NeZero n] : Cyc n →* Circle := ZMod.toCircle.toMonoidHom
 
 private lemma root_inj (n : ℕ) [NeZero n] : Injective (root n) :=
   ZMod.injective_toCircle.comp Multiplicative.toAdd.injective
@@ -392,7 +389,7 @@ def intermediateGroup (y : Space d k) : FundamentalGroup (Space d k) y ≃* Cyc 
 
 For the $n$-disk universal book, the deck transformation with index $g$ sends the point $z$ on
 page $j$ to the point obtained by multiplying $z$ by the circle character of $g$ on page
-$g+j$. The formula holds throughout each closed disk.
+$g+j$. For $g=1$ this is a positive rotation by $2\pi/n$ on the entire closed disk.
 
 Source: Follows A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
@@ -411,7 +408,7 @@ lemma permute (n : ℕ) [NeZero n] (g j : ZMod n) (z : Disk) :
 lemma rim_action (g : ZMod d) (z : Circle) :
     lowerDeck d k (Multiplicative.ofAdd g) • rim d k z = rim d k (ZMod.toCircle g * z) :=
   by
-  obtain ⟨u, rfl⟩ := circlePowerSurj k z
+  obtain ⟨u, rfl⟩ := (Circle.isQuotientCoveringMap_npow k).surjective z
   change asDeck (lower_regular d k) _ _ • _ = _
   rw [asDeck_act, ← disk_rim d k (0 : ZMod d), first_chart, act_page, rim_page]
   change rim d k (ZMod.toCircle (g + 0) * u ^ k) = _; rw [add_zero]
@@ -434,7 +431,7 @@ lemma projection_rim (n : ℕ) [NeZero n] (z : Circle) :
   simp
 
 lemma lower_rim (z : Circle) : lower d k (rim d k z) = rim 1 (d * k) (z ^ d) := by
-  obtain ⟨u, rfl⟩ := circlePowerSurj k z
+  obtain ⟨u, rfl⟩ := (Circle.isQuotientCoveringMap_npow k).surjective z
   rw [← disk_rim d k (0 : ZMod d), first_chart, lower_page, rim_page]
   simp [← pow_mul, Nat.mul_comm]
 
@@ -451,7 +448,7 @@ lemma book_page_embedding (n : ℕ) [NeZero n] (i : ZMod n) : IsEmbedding (disk 
   (IsClosedEmbedding.of_continuous_injective_isClosedMap (diskC ..)
       (fun _ _ h ↦ ((book_contact n ..).mp h).1) (diskC n 1 i).isClosedMap).isEmbedding
 
-/-- **Every divisor gives an explicit intermediate covering by a smaller disk book.**
+/-- **Every positive divisor gives a covering through disks attached by a power map.**
 
 If $d$ divides positive $n$, the universal projection factors through the space of $d$ disks
 attached with degree $n/d$. Both factors are coverings: the upper map has $n/d$ sheets, and

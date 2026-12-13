@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Complex.UnitDisc.Basic
 public import Mathlib.Analysis.Normed.Module.Ball.Action
 public import MathlibExt.AlgebraicTopology.FundamentalGroupoid.VanKampenSurjectivity
 public import Mathlib.Topology.Covering.FundamentalGroupCircle
+import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Tactic
 
 /-! # Disks attached to a common circle by powers -/
@@ -25,11 +26,9 @@ local notation "Disk" => (Metric.closedBall (0 : ℂ) 1)
 local notation "rotate" =>
   @SMul.smul Circle Disk (inferInstance : SMul (Metric.sphere (0 : ℂ) 1) Disk)
 
-private lemma small (z : Disk) : ‖z.val‖ ≤ 1 := by
-  simpa only [mem_closedBall, dist_zero_right] using z.property
+private lemma small (z : Disk) : ‖z.val‖ ≤ 1 := Complex.UnitClosedDisc.norm_le_one z
 
-private def diskOf (z : ℂ) (h : ‖z‖ ≤ 1) : Disk :=
-  ⟨z, by simpa only [mem_closedBall, dist_zero_right] using h⟩
+private abbrev diskOf := Complex.UnitClosedDisc.mk
 
 @[expose]
 def edge (z : Circle) : Disk :=
@@ -60,23 +59,11 @@ private lemma ray_one (z : Circle) : ray z 1 = edge z := by
   change (1 : ℂ) * _ = _; rw [one_mul]; rfl
 
 private lemma phase_exists (p : Disk) : ∃ z : Circle, ray z (radius p) = p := by
-  by_cases h : p.val = 0
-  · refine ⟨1, Subtype.ext ?_⟩; change (‖p.val‖ : ℂ) * (1 : Circle).val = p.val
-    rw [h, norm_zero]; simp
-  · have nn : (‖p.val‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.mpr h
-    let z : Circle :=
-      ⟨p.val / (‖p.val‖ : ℂ), by
-        change dist _ 0 = 1
-        rw [dist_zero_right, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-          div_self (norm_ne_zero_iff.mpr h)]⟩
-    exact
-      ⟨z,
-        Subtype.ext (show (‖p.val‖ : ℂ) * (p.val / (‖p.val‖ : ℂ)) = p.val by field_simp)⟩
+  obtain ⟨c, hc, h⟩ := Complex.exists_norm_mul_eq_self p.val
+  exact ⟨⟨c, mem_sphere_zero_iff_norm.mpr hc⟩, Subtype.ext ((mul_comm _ _).trans h)⟩
 
-lemma circlePowerSurj (k : ℕ) [NeZero k] : Surjective (fun z : Circle ↦ z ^ k) := by
-  intro z; obtain ⟨x, h⟩ := Circle.exp_surjective z; refine ⟨Circle.exp (x / k), ?_⟩
-  change Circle.exp (x / k) ^ k = z; rw [← h, ← Circle.exp_nsmul]; congr 1
-  rw [nsmul_eq_mul]; field_simp [Nat.cast_ne_zero.mpr (NeZero.ne k)]
+private lemma circlePowerSurj (k : ℕ) [NeZero k] : Surjective (fun z : Circle ↦ z ^ k) :=
+  (Circle.isQuotientCoveringMap_npow k).surjective
 
 private lemma rotateC (g : Circle) : Continuous (rotate g) :=
   continuous_const_smul (show sphere (0 : ℂ) 1 from g)
@@ -190,7 +177,6 @@ lemma rim_page [NeZero k] (i : Idx) (z : Circle) :
     page d k i (edge z) = rim d k (ZMod.toCircle i * z ^ k) :=
   Subtype.ext
     (Prod.ext (by rfl) (stamp_rim d i z.norm_coe))
-      -- Undo the phase of a page label so that every attaching map is literally the same power.
 
 -- Undo the phase of a page label so that every attaching map is literally the same power.
 private def offset [NeZero k] (i : Idx) : Circle :=
@@ -527,7 +513,7 @@ private lemma patch_contract (i : Idx) : ContractibleSpace (neighborhood d i) :=
       map_zero_left := fun x ↦ Subtype.ext (move_start d i x.val),
       map_one_left := fun x ↦ Subtype.ext (move_finish d i x) }
   have : ContractibleSpace Disk :=
-    (convex_closedBall (0 : ℂ) 1).contractibleSpace (by exact ⟨0, by simp⟩)
+    Metric.contractibleSpace_closedBall zero_le_one
   obtain ⟨z, ⟨K⟩⟩ := (contractible_iff_id_nullhomotopic Disk).mp this
   let J : (g.comp f).Homotopy (.const _ (g z)) :=
     { toFun := fun p ↦ g (K (p.1, f p.2)),
@@ -555,7 +541,7 @@ instance connected [NeZero k] : PathConnectedSpace (Space d k) := by
     obtain ⟨⟨i, z⟩, rfl⟩ := (disks_quotient d k).surjective q
     have e : disk d k i (edge 1) = rim d k 1 := by rw [disk_rim, one_pow]
     let _ : ContractibleSpace Disk :=
-      (convex_closedBall (0 : ℂ) 1).contractibleSpace (by exact ⟨0, by simp⟩)
+      Metric.contractibleSpace_closedBall zero_le_one
     exact ⟨((PathConnectedSpace.somePath (edge 1) z).map (diskC d k i)).cast e.symm rfl⟩
   exact ⟨⟨rim d k 1⟩, fun u v ↦ (joined u).symm.trans (joined v)⟩
 
