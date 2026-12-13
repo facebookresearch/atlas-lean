@@ -22,11 +22,11 @@ Here the viscous term is the exact axisymmetric Navier–Stokes torque $s^2\nabl
 
 3. (No superrotation.) Suppose $\mathcal{S}\equiv0$, $D$ is bounded, and $M\le\Omega a^2$ on $\partial D$. This holds, for example, when the fluid touches the planet's surface of radius $a$ with no slip ($M=\Omega s^2\le\Omega a^2$ there) and $M\le\Omega a^2$ on the remaining boundary. Then $M<\Omega a^2$ throughout $D$ unless $M$ is constant. In particular, at the equatorial point at distance $s>a$ from the axis,
 
-$$
-u\le\Omega\,\frac{a^2-s^2}{s}<0,
-$$
+    $$
+    u\le\Omega\,\frac{a^2-s^2}{s}<0,
+    $$
 
-so the axisymmetric circulation cannot superrotate there.
+    so the axisymmetric circulation cannot superrotate there.
 
 ## Depends on
 

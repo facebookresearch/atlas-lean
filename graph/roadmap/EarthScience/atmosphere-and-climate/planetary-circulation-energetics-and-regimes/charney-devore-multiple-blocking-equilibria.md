@@ -12,17 +12,17 @@ Here $\kappa>0$ is the Ekman damping, $\psi^*$ is a zonal forcing profile, and $
 
 1. (Steady states.) The steady wave amplitudes are the linear, damped topographic response to $U$. Substituting them into the zonal-momentum balance (forcing equals topographic form drag) shows that steady states correspond exactly to real roots of the cubic
 
-$$
-F(U)=(U^*-U)\big(\kappa^2+k^2(U-U_R)^2\big)-\gamma h_0^2U=0,
-$$
+    $$
+    F(U)=(U^*-U)\big(\kappa^2+k^2(U-U_R)^2\big)-\gamma h_0^2U=0,
+    $$
 
-where $\gamma>0$ depends only on the retained modes.
+    where $\gamma>0$ depends only on the retained modes.
 
 2. (Uniqueness and multiplicity.) For $h_0$ small enough at fixed $\kappa$, or $\kappa$ large enough at fixed $h_0$, $F$ has exactly one real root. For every sufficiently small $h_0>0$ there is $\kappa_0(h_0)>0$ such that, for $0<\kappa<\kappa_0(h_0)$, $F$ has three distinct real roots $U_1<U_2<U_3$. In this regime $U_3$ is close to $U^*$ (the high-index zonal state), and $U_1<U_R<U_2$ cluster around resonance, where the large-amplitude wave of $U_1$ is the low-index blocked state. When $\kappa\to0$, the two roots near resonance are
 
-$$
-U_{1,2}\approx U_R\mp h_0\sqrt{\frac{\gamma U_R}{k^2(U^*-U_R)}}.
-$$
+    $$
+    U_{1,2}\approx U_R\mp h_0\sqrt{\frac{\gamma U_R}{k^2(U^*-U_R)}}.
+    $$
 
 3. (Stability and saddle-nodes.) Slave the wave to its steady response. The zonal flow then evolves by $\dot U=\kappa F(U)/(\kappa^2+k^2(U-U_R)^2)$. Since $F(U)\to-\infty$ as $U\to\infty$, $F'(U_1)<0$, $F'(U_2)>0$ and $F'(U_3)<0$, so $U_1$ and $U_3$ are stable and $U_2$ is unstable. The boundary of the three-equilibrium region in parameter space is the discriminant set $\{F=F'=0\}$. Crossing it, a stable state and the unstable state merge and disappear in a saddle-node bifurcation.
 

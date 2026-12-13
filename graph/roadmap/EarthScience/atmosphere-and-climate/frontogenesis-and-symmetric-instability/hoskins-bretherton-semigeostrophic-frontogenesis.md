@@ -26,25 +26,25 @@ Assume that initially $q\equiv q_0>0$ is uniform. Set $N^2=q_0/f$. Assume the in
 
 1. $X$ moves with the geostrophic deformation alone, $DX/Dt=-\alpha X$. The potential vorticity stays uniform, $Dq/Dt=0$. The lid buoyancy evolves explicitly:
 
-$$
-b(X,0,T)=\beta_0\big(Xe^{\alpha T}\big),\qquad b(X,H,T)=N^2H+\beta_H\big(Xe^{\alpha T}\big).
-$$
+    $$
+    b(X,0,T)=\beta_0\big(Xe^{\alpha T}\big),\qquad b(X,H,T)=N^2H+\beta_H\big(Xe^{\alpha T}\big).
+    $$
 
 2. One has $\partial_X\Phi=fv_g$ and $\partial_Z\Phi=b$. Uniform potential vorticity becomes the linear elliptic equation
 
-$$
-\frac{\partial^2\Phi}{\partial X^2}+\frac{f^2}{N^2}\frac{\partial^2\Phi}{\partial Z^2}=f^2\quad\text{in }\ \mathbb{R}\times(0,H),
-$$
+    $$
+    \frac{\partial^2\Phi}{\partial X^2}+\frac{f^2}{N^2}\frac{\partial^2\Phi}{\partial Z^2}=f^2\quad\text{in }\ \mathbb{R}\times(0,H),
+    $$
 
-with Neumann data $\partial_Z\Phi=b$ on $Z=0,H$ and $\partial_X\Phi\to0$ as $|X|\to\infty$. For every $T\ge0$ this determines $\Phi$ up to an additive constant, and $\Phi$ is smooth in $(X,Z,T)$ for all $T\ge0$.
+    with Neumann data $\partial_Z\Phi=b$ on $Z=0,H$ and $\partial_X\Phi\to0$ as $|X|\to\infty$. For every $T\ge0$ this determines $\Phi$ up to an additive constant, and $\Phi$ is smooth in $(X,Z,T)$ for all $T\ge0$.
 
 3. The physical position is $x=X-f^{-2}\partial_X\Phi$. The Jacobian
 
-$$
-J(X,Z,T)=\frac{\partial x}{\partial X}=1-\frac{1}{f^2}\frac{\partial^2\Phi}{\partial X^2}=\frac{f}{f+\partial_xv_g}
-$$
+    $$
+    J(X,Z,T)=\frac{\partial x}{\partial X}=1-\frac{1}{f^2}\frac{\partial^2\Phi}{\partial X^2}=\frac{f}{f+\partial_xv_g}
+    $$
 
-satisfies $J\to1$ as $|X|\to\infty$ and is harmonic in the stretched variables $(X,NZ/f)$. Its minimum over the closed strip is therefore attained on a lid.
+    satisfies $J\to1$ as $|X|\to\infty$ and is harmonic in the stretched variables $(X,NZ/f)$. Its minimum over the closed strip is therefore attained on a lid.
 
 4. (Frontogenesis.) Let $T^*=\sup\{T\ge0:\ J>0\text{ on }\mathbb{R}\times[0,H]\times[0,T]\}$. Then $T^*<\infty$. For $0\le T<T^*$ the map $X\mapsto x$ is a diffeomorphism and the solution in physical space is smooth. As $T\uparrow T^*$, $J$ tends to zero at a point on $Z=0$ or $Z=H$, and there the relative vorticity $\partial_xv_g$ and the cross-front buoyancy gradient $\partial_xb=(\partial_Xb)/J$ become unbounded. A surface front, that is, a discontinuity of $b$ and $v_g$ along a lid, forms in finite time, while the solution in geostrophic coordinates stays smooth.
 

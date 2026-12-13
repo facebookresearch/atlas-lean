@@ -16,19 +16,19 @@ while $|\bar u|<c$. The resting state $\bar u\equiv0$ is a steady solution, beca
 
 1. (Linearization.) Set $\lambda=\alpha N/(kc^2)$ and $\mu=4\alpha NF_0/(\rho_0kc^3)$. Small perturbations $u$ of the resting state satisfy
 
-$$
-\partial_tu=\mathcal{L}_\mu u:=\nu\,\partial_z^2u+\mu\,\partial_z\Big(e^{-\lambda z}\int_0^zu(z',t)\,dz'\Big),\qquad u(0,t)=u(D,t)=0.
-$$
+    $$
+    \partial_tu=\mathcal{L}_\mu u:=\nu\,\partial_z^2u+\mu\,\partial_z\Big(e^{-\lambda z}\int_0^zu(z',t)\,dz'\Big),\qquad u(0,t)=u(D,t)=0.
+    $$
 
-Where $u>0$, the eastward wave ($+c$) is damped more strongly and the westward wave ($-c$) more weakly. Net eastward momentum is deposited there, so the wave drag reinforces the perturbation.
+    Where $u>0$, the eastward wave ($+c$) is damped more strongly and the westward wave ($-c$) more weakly. Net eastward momentum is deposited there, so the wave drag reinforces the perturbation.
 
 2. (Stability for weak forcing.) If
 
-$$
-\mu<\frac{\sqrt2\,\pi\,\nu}{D^2},
-$$
+    $$
+    \mu<\frac{\sqrt2\,\pi\,\nu}{D^2},
+    $$
 
-then every solution of the linearized problem decays exponentially in $L^2(0,D)$, so the resting state is linearly stable.
+    then every solution of the linearized problem decays exponentially in $L^2(0,D)$, so the resting state is linearly stable.
 
 3. (Instability for strong forcing.) $\mathcal{L}_\mu$ has compact resolvent on $L^2(0,D)$. For fixed $\nu$, $\lambda$ and $D$, there is a finite critical $\mu_c$ such that $\mathcal{L}_\mu$ has an eigenvalue with positive real part for $\mu>\mu_c$. The resting atmosphere is then unstable to a growing mean-flow shear.
 
