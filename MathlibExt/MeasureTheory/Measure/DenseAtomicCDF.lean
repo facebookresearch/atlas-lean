@@ -17,9 +17,9 @@ import MathlibExt.Probability.CdfContinuityPoints
 /-!
 # Strictly increasing functions with derivative zero almost everywhere
 
-A dense sequence of positive atoms charges every interval with nonempty interior. The cumulative
-function therefore increases strictly, while its Stieltjes measure is singular. Its jumps
-record exactly the distinct points of the sequence, even when some points occur repeatedly.
+For a dense real sequence with positive weights summing to one, the cumulative distribution
+function of the weighted sum of point masses is strictly increasing, has derivative zero Lebesgue
+almost everywhere, and is continuous exactly off the range of the sequence.
 -/
 
 public section
