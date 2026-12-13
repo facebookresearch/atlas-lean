@@ -403,27 +403,26 @@ private theorem symmetric_unique {x x' : (Fin m.I → ℝ≥0) → Fin m.I → �
 
 /-- **Managerial and blockholder actions with multiple blockholders.** In the Edmans–Manso model
 with $I \ge 1$ blockholders, the manager holds the stake $\alpha$ and each blockholder the stake
-$\beta / I$. The manager's private action $a \ge 0$ and the blockholders' public actions
-$b_1, \dots, b_I \ge 0$ give firm value
+$\beta / I$, with $\alpha + \beta < 1$. The manager's private action $a \ge 0$ and the blockholders'
+public actions $b_1, \dots, b_I \ge 0$ give firm value
 $\tilde v = \varphi_a \log(1 + a) + \varphi_b \log(1 + \sum_i b_i) + \tilde\eta$, with
 $\varphi_a, \varphi_b > 0$, $\varphi_a \alpha I / (I + 1) > 1$, $\varphi_b \beta / I > 1$ and
-$\tilde\eta \sim N(0, \sigma_\eta^2)$. In the trading stage blockholder $i$ orders $x_i(\tilde v)$,
-noise traders order $\tilde\varepsilon \sim N(0, \sigma_\varepsilon^2)$, independent of
-$\tilde\eta$, and the price is $\tilde p = P(\sum_i x_i(\tilde v) + \tilde\varepsilon)$. An
-equilibrium of the first stage, with the trading equilibrium, consists of actions $a$ and
-$b_1, \dots, b_I$ and, after every profile $b'$ of public actions, orders and a pricing rule that
-form the linear trading equilibrium for the conjectures $a$ and $b'$ (affine orders and pricing
-rule, each order maximizing the blockholder's expected trading profit at every firm value, and the
-price equal to the conditional expectation of firm value given the order flow when the actions
-are $a$ and $b'$), such that $a$ maximizes the manager's objective $\alpha E[\tilde p] - a$ given
-$b$, and each $b_i$ maximizes blockholder $i$'s objective
-$E[x_i(\tilde v)(\tilde v - \tilde p)] + E[(\beta / I) \tilde v] - b_i$ given $a$ and the other
-blockholders' actions. Then:
+$\tilde\eta \sim N(0, \sigma_\eta^2)$, where $\sigma_\eta > 0$. In the trading stage blockholder $i$
+orders $x_i(\tilde v)$, noise traders order $\tilde\varepsilon \sim N(0, \sigma_\varepsilon^2)$,
+where $\sigma_\varepsilon > 0$, independent of $\tilde\eta$, and the price is
+$\tilde p = P(\sum_i x_i(\tilde v) + \tilde\varepsilon)$. An equilibrium of the first stage, with
+the trading equilibrium, consists of actions $a$ and $b_1, \dots, b_I$ and, after every profile $b'$
+of public actions, orders and a pricing rule that form the linear trading equilibrium for the
+conjectures $a$ and $b'$ (affine orders and pricing rule, each order maximizing the blockholder's
+expected trading profit at every firm value, and the price equal to the conditional expectation of
+firm value given the order flow when the actions are $a$ and $b'$), such that $a$ maximizes the
+manager's objective $\alpha E[\tilde p] - a$ given $b$, and each $b_i$ maximizes blockholder $i$'s
+objective $E[x_i(\tilde v)(\tilde v - \tilde p)] + E[(\beta / I) \tilde v] - b_i$ given $a$ and the
+other blockholders' actions. Then:
 
 * in any equilibrium of the first stage in which some blockholder acts, $b_i > 0$ for some $i$,
-
-  $$a = \varphi_a \alpha \frac{I}{I + 1} - 1, \qquad \sum_i b_i = \frac{\varphi_b \beta}{I} - 1;$$
-
+  the manager's action is $a = \varphi_a \alpha I / (I + 1) - 1$ and the combined blockholder
+  action is $\sum_i b_i = \varphi_b \beta / I - 1$;
 * there is exactly one equilibrium of the first stage, with the trading equilibrium, in which all
   blockholders take the same action, and in it $b_i = \varphi_b \beta / I^2 - 1 / I$ for every
   $i$;
@@ -431,6 +430,8 @@ blockholders' actions. Then:
   $I' > I$ blockholders, then in any equilibria of the first stage of the two models in which
   some blockholder acts, the manager's action is larger and the combined blockholder action
   smaller in the model with $I'$ blockholders.
+
+The result does not use the condition $\alpha + \beta < 1$, which is part of the model.
 
 Source: A. Edmans and G. Manso, *Rev. Financ. Stud.* 24(7) (2011) 2395–2428, numbering of the
 authors' manuscript marked as forthcoming in the journal (the version read): Section 2.2
