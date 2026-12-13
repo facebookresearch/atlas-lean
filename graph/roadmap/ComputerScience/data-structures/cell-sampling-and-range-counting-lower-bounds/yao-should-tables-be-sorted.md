@@ -1,14 +1,14 @@
-# Yao's theorem (Should Tables Be Sorted?): Ω(log n) cell-probe lower bound for n-cell dictionaries
+# Yao's theorem: optimal cell-probe complexity of static membership (Should Tables Be Sorted?)
 
-Over a sufficiently large key universe, no static membership data structure storing $n$ keys in $n$ key-sized memory cells can beat binary search on a sorted array, establishing the founding theorem of the cell-probe model.
+Storing a set of $n$ keys from a sufficiently large universe in $n$ table cells cannot beat binary search: any deterministic scheme storing a permutation of the $n$ keys requires $\lceil \log_2(n + 1) \rceil$ cell probes in the worst case.
 
-**Theorem (Yao, 1981).** Consider the static dictionary (membership) problem for subsets $S \subseteq [U]$ of size $|S| = n$ in the cell-probe model, where the table consists of $n$ cells each storing a single element of $[U]$ (or a blank) and a query for $x \in [U]$ adaptively probes table cells to decide whether $x \in S$. There exists a threshold universe size $U_0(n)$ (explicitly bounded via Ramsey theory) such that for all $U \ge U_0(n)$, every deterministic $n$-cell storage scheme and query algorithm has worst-case query cost at least
+**Theorem (Yao, 1981).** Consider the static dictionary (membership) problem in the cell-probe model: store an $n$-element subset $S \subseteq \{1, \dots, U\}$ as a table $T[1..n]$ whose $n$ cells hold a permutation of the $n$ keys in $S$, so that membership queries "$x \in S$?" are answered by adaptively probing cells of $T$. There exists a threshold $U_0(n)$ such that whenever $U \ge U_0(n)$, every deterministic storage and query strategy requires worst-case query time at least
 
 $$
 \lceil \log_2(n + 1) \rceil
 $$
 
-cell probes. In contrast, for $U$ small enough (or with one extra cell / larger alphabet), $O(1)$ probes are achievable.
+cell probes, matching binary search on a sorted array.
 
 ## Depends on
 
@@ -16,11 +16,11 @@ cell probes. In contrast, for $U$ small enough (or with one extra cell / larger 
 
 ## Proof depends on
 
-- [Static cell-probe structure with space $S$ and query time $t$](static-cell-probe-structure.md)
+None.
 
 ## Expansion
 
-Formalize Yao's $n$-cell key-storage model (an encoding map assigning each $n$-subset $S \in \binom{[U]}{n}$ a permutation / placement of $S$ into $n$ cells, together with an adaptive decision-tree query algorithm reading cell contents). Apply hypergraph Ramsey's theorem to extract a large homogeneous sub-universe $U' \subseteq [U]$ on which the cell-placement permutation depends only on the relative order of the $n$ keys and every query comparison depends only on relative order against the probed cell values. Reduce any $t$-probe query tree on $U'$ to a comparison-based membership search over $n$ sorted items, proving $2^t - 1 \ge n$, i.e., $t \ge \lceil \log_2(n + 1) \rceil$.
+Formalize deterministic decision trees probing a table $T[1..n]$ storing a permutation of $S \in \binom{[U]}{n}$. Prove Yao's hypergraph Ramsey argument: color each $n$-subset $S \in \binom{[U]}{n}$ by the order type of the permutation stored in $T(S)$ together with the finite isomorphism type of the query decision tree restricted to elements of $S$; by Ramsey's theorem for $n$-uniform hypergraphs, for $U \ge U_0(n)$ there exists a large monochromatic subset $W \subseteq [U]$ on which the storage scheme stores every $n$-subset $S \subseteq W$ in a fixed order type and the query strategy behaves as a pure comparison decision tree on $S$, forcing depth at least $\lceil \log_2(n + 1) \rceil$.
 
 ## Sources
 

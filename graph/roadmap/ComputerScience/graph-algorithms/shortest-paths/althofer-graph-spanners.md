@@ -1,26 +1,25 @@
-# Althöfer–Das–Dobkin–Joseph–Soares graph spanner theorem
+# Althöfer–Das–Dobkin–Joseph–Soares theorem: sparse greedy $(2t + 1)$-spanners
 
-Every weighted undirected graph contains a sparse $(2k - 1)$-spanner with at most $O(n^{1 + 1/k})$ edges and bounded total weight, constructed by a simple Kruskal-style greedy algorithm.
+Every weighted undirected graph contains a sparse $(2t + 1)$-spanner with fewer than $n \lceil n^{1/t} \rceil$ edges and bounded total weight, constructed by a Kruskal-style greedy algorithm.
 
-**Theorem (Althöfer, Das, Dobkin, Joseph, and Soares, 1993).** Let $G = (V, E, w)$ be a connected undirected graph on $n$ vertices with nonnegative edge weights $w : E \to \mathbb{R}_{\ge 0}$, and let $k \ge 1$ be an integer. Consider the greedy spanner $H \subseteq G$ obtained by sorting the edges of $G$ in non-decreasing order of weight and inserting each edge $e = (u, v)$ into $H$ if and only if $d_H(u, v) > (2k - 1) w(e)$. Then:
+**Theorem (Althöfer, Das, Dobkin, Joseph, and Soares, 1993).** Let $G = (V, E, w)$ be a connected undirected graph on $n$ vertices with nonnegative real edge weights $w : E \to \mathbb{R}_{\ge 0}$, and let $t \ge 1$ be an integer. Consider the greedy spanner $H \subseteq G$ obtained by sorting the edges of $G$ in non-decreasing order of weight and inserting each edge $e = (u, v)$ into $H$ if and only if $d_H(u, v) > (2t + 1) w(e)$. Then:
 
-1. (**Stretch**) For all $u, v \in V$, $d_G(u, v) \le d_H(u, v) \le (2k - 1) \, d_G(u, v)$.
-2. (**Sparsity**) The girth of $H$ exceeds $2k$, and consequently $|E(H)| \le n \lceil n^{1/k} \rceil$ (in fact $O(n^{1 + 1/k})$ edges).
-3. (**Lightness**) The total weight of $H$ satisfies $w(H) \le (1 + n / (2k)) \, w(\mathrm{MST}(G))$.
-
-Assuming the Erdős Girth Conjecture, the $n^{1 + 1/k}$ edge bound is asymptotically optimal for $(2k - 1)$-spanners.
+1. (**Stretch**) For all $u, v \in V$, $d_G(u, v) \le d_H(u, v) \le (2t + 1) \, d_G(u, v)$.
+2. (**Sparsity**) Every simple cycle in $H$ has more than $2t + 1$ edges (so the girth of $H$ exceeds $2t + 1$), and consequently $|E(H)| < n \lceil n^{1/t} \rceil$.
+3. (**Lightness**) The total weight of $H$ satisfies $w(H) < \left(1 + \frac{n}{2t}\right) w(\mathrm{MST}(G))$.
 
 ## Depends on
 
-- [Dijkstra's algorithm with a Fibonacci heap in O(m + n log n) word-RAM time](dijkstra-priority-queue-costs/dijkstra-fibonacci-heap-word-ram.md)
+- [Weighted Dist](../../../Combinatorics/not-yet-classified/weighted-distance/weighted-dist.md)
+- [Prim's tree is a minimum spanning tree](../../approximation-algorithms/double-tree-approximation-for-metric-tsp/prim-tree-is-minimum-spanning-tree.md)
 
 ## Proof depends on
 
-- [Dijkstra's algorithm with a Fibonacci heap in O(m + n log n) word-RAM time](dijkstra-priority-queue-costs/dijkstra-fibonacci-heap-word-ram.md)
+None.
 
 ## Expansion
 
-Formalize multiplicative $t$-spanners of weighted undirected graphs and the greedy spanner algorithm. Prove: (1) every rejected edge $(u, v)$ already has a $u$–$v$ path in $H$ of length at most $(2k - 1) w(u, v)$, so by induction along shortest paths $d_H(x, y) \le (2k - 1) d_G(x, y)$ for all $x, y$; (2) $H$ contains no simple cycle of length $\le 2k$ (when the heaviest edge $(u, v)$ of a cycle of length $\le 2k$ was considered, the remaining $\le 2k - 1$ edges of the cycle already formed a path of length $\le (2k - 1) w(u, v)$, so $(u, v)$ would not be added); and (3) apply the Bondy–Simonovits / Moore bound for graphs of girth $\ge 2k + 1$ to prove $|E(H)| = O(n^{1 + 1/k})$.
+Add planned prerequisite pages for undirected graph girth and the Moore bound (any $n$-vertex undirected graph of girth greater than $2t + 1$ has fewer than $n \lceil n^{1/t} \rceil$ edges, proved by pruning vertices of degree $< \lceil n^{1/t} \rceil$ and counting disjoint BFS layers up to depth $t$). Prove the three clauses of Althöfer et al. (1993, Theorem 2): (1) every rejected edge $e = (u, v)$ already has a path in $H$ of length at most $(2t + 1) w(e)$, so every $G$-shortest path stretches by at most $2t + 1$; (2) if $H$ contained a cycle $C$ of length $\le 2t + 1$, its heaviest edge $e$ was processed last when the remaining edges of $C$ already formed a path of weight $\le 2t \cdot w(e) < (2t + 1) w(e)$, contradicting the greedy insertion rule, so girth $> 2t + 1$ and the Moore bound gives $|E(H)| < n \lceil n^{1/t} \rceil$; and (3) every non-MST edge $e$ of $H$ closes a cycle of length $> 2t + 1$ in $H$ whose MST-cycle edges bound $w(e)$ to yield $w(H) < (1 + n/(2t))\,w(\mathrm{MST}(G))$.
 
 ## Sources
 

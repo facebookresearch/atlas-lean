@@ -1,14 +1,14 @@
-# Cole's theorem: O(log n)-time deterministic EREW PRAM parallel merge sort
+# Cole's theorem: work-optimal O(log n)-time EREW PRAM parallel merge sort
 
-Comparison-based sorting of $n$ elements can be executed deterministically in optimal $O(\log n)$ parallel time using $n$ processors (hence optimal $O(n \log n)$ total work) even on the weakest exclusive-read exclusive-write (EREW) PRAM model.
+Comparison sorting of $n$ keys can be performed in optimal logarithmic parallel time $O(\log n)$ with $n$ processors on the weakest PRAM model (Exclusive-Read Exclusive-Write), achieving optimal $O(n \log n)$ total work.
 
-**Theorem (Cole, 1988).** Given an array of $n$ elements from a totally ordered set, there exists a deterministic algorithm on an $n$-processor EREW PRAM (and a simpler CREW PRAM variant) that sorts all $n$ elements in worst-case parallel time
+**Theorem (Cole, 1988).** Given $n$ keys from a linearly ordered set, there exists a deterministic parallel comparison-sorting algorithm running in time
 
 $$
 O(\log n)
 $$
 
-with optimal total work $O(n \log n)$.
+using $n$ processors (hence optimal work $O(n \log n)$) on both the CREW PRAM and the EREW PRAM.
 
 ## Depends on
 
@@ -17,12 +17,11 @@ with optimal total work $O(n \log n)$.
 
 ## Proof depends on
 
-- [EREW legality of a PRAM step](../pram-steps-memory-access-legality-and-pointer-ju/erew.md)
-- [CREW legality of a PRAM step](../pram-steps-memory-access-legality-and-pointer-ju/crew.md)
+None.
 
 ## Expansion
 
-Formalize pipelined merge sort on a complete binary tree of height $\log_2 n$ where each internal node maintains an evolving sorted sample $L_v(t)$ of its leaves' elements and merges samples from its two children $u, w$ at every stage $t$. Define the $c$-cover property between successive sample arrays (every interval between adjacent elements of $S_1$ contains at most $c$ elements of $S_2$) and prove Cole's pipelining invariants: (1) given cross-ranks between $L_u(t-1)$ and $L_w(t-1)$ and the $3$-cover property, merging $L_u(t)$ and $L_w(t)$ and updating cross-ranks takes $O(1)$ parallel time per node on a CREW PRAM; (2) each node completes its full sorted array in $3 \cdot \mathrm{height}(v)$ stages, yielding $O(\log n)$ total time; and (3) eliminate concurrent reads via bounded-fan-out pointer-copying / rank-splitting to achieve EREW PRAM execution in $O(\log n)$ time with $O(n)$ processors.
+Formalize pipelined merge sort on a complete binary tree of height $\lceil \log_2 n \rceil$ where each internal node maintains a sorted sample array $L_t(v)$ that grows by a factor of $2$ per constant-time stage (keeping every $4$-th item from its children's samples until complete, then every $2$-nd, then all). Prove Cole's $3$-cover invariant: for every stage $t$, $L_t(v)$ is a $3$-cover of $L_{t+1}(v)$ (at most $3$ items of $L_{t+1}(v)$ lie between consecutive items of $L_t(v)$), so cross-ranks between the two children's new samples can be updated in $O(1)$ time per element on a CREW PRAM using only the previous stage's cross-ranks. Add the EREW rank-broadcast elimination (bounding simultaneous reads per sample element to $O(1)$ via balanced sample-block scheduling) to prove $O(\log n)$ time with $n$ processors on EREW PRAM.
 
 ## Sources
 

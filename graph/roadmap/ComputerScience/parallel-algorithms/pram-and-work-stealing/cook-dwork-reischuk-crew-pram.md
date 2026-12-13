@@ -1,4 +1,4 @@
-# Cook–Dwork–Reischuk theorem: Ω(log n) lower bound for computing OR on a CREW PRAM
+# Cook–Dwork–Reischuk theorem: $\Omega(\log n)$ time lower bound for CREW PRAM
 
 Even with an arbitrary number of processors and unbounded memory, computing the OR of $n$ bits on a Concurrent-Read Exclusive-Write (CREW) PRAM requires $\Omega(\log n)$ parallel steps, strictly separating CREW PRAM from CRCW PRAM.
 
@@ -15,15 +15,15 @@ In particular, computing the $n$-bit OR function $\mathrm{OR}_n$ (where $c(\math
 ## Depends on
 
 - [CREW legality of a PRAM step](../pram-steps-memory-access-legality-and-pointer-ju/crew.md)
-- [Constant-time OR and maximum on a common CRCW PRAM](../pram-and-work-stealing/constant-time-or-and-maximum-on-a-common-crcw.md)
+- [Constant-time OR and maximum on a common CRCW PRAM](constant-time-or-and-maximum-on-a-common-crcw.md)
 
 ## Proof depends on
 
-- [CREW legality of a PRAM step](../pram-steps-memory-access-legality-and-pointer-ju/crew.md)
+None.
 
 ## Expansion
 
-Formalize the idealized CREW PRAM model (exclusive write: at each step $t$ and input $I$, at most one processor writes to any given memory cell $c$). Define the *affects* relation $A(p, I, t)$ (the set of input indices $i \in [n]$ whose flipping changes processor $p$'s state at step $t$ on input $I$) and $A(c, I, t)$ (the set of input indices whose flipping changes memory cell $c$'s contents at step $t$). Prove by simultaneous induction on $t$ using the exclusive-write property that $|A(p, I, t)| \le k_t$ and $|A(c, I, t)| \le \ell_t$ satisfy the coupled Fibonacci-type recurrences $k_{t+1} \le k_t + \ell_t$ and $\ell_{t+1} \le 3 k_{t+1} + \ell_t$ (since flipping any index not affecting the unique writer—or any potential writer among at most $k_{t+1}$ candidates—cannot cause a new write), yielding $k_T \le b^T$ and hence $b^T \ge c(f)$.
+Formalize the Cook–Dwork–Reischuk influence sets $K(p, t, x)$ (input indices affecting processor $p$'s state at step $t$ on input $x$) and $L(c, t, x)$ (input indices affecting memory cell $c$'s contents at step $t$ on input $x$), together with the exclusive-write witness property: if cell $c$ is NOT written at step $t$ on input $x$, then at most one processor can write to $c$ on single-bit flips $x^{\oplus i}$ without creating a simultaneous-write violation on some two-bit flip $x^{\oplus i, j}$ (forcing $|L(c, t, x)| \le |L(c, t-1, x)| + |K(p, t-1, x)|$ + write-conflict bound). Prove the coupled recurrence $k_t \le k_{t-1} + \ell_{t-1}$ and $\ell_t \le 3 k_{t-1} + 4 \ell_{t-1}$ (giving $k_t, \ell_t \le b^t$ with $b = (5 + \sqrt{21})/2$), and note that at the output step $T$ on a max-sensitivity input $x$, the output cell must be affected by all $c(f)$ sensitive coordinates, forcing $b^T \ge c(f)$.
 
 ## Sources
 

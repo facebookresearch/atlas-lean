@@ -1,4 +1,4 @@
-# Leighton–Maggs–Rao packet routing theorem: O(C + D) schedules with constant buffers
+# Leighton–Maggs–Rao theorem: O(congestion + dilation) packet routing schedules
 
 Given any collection of packet paths in an arbitrary network with maximum edge congestion $c$ and maximum path length (dilation) $d$, there exists a synchronous packet-routing schedule delivering all packets in optimal time $O(c + d)$ with constant-size edge buffers.
 
@@ -21,7 +21,7 @@ using constant-size ($O(1)$) queues at every edge.
 
 ## Expansion
 
-Formalize synchronous edge-capacitated packet schedules, congestion $C$, dilation $D$, and frame-based schedule refinement. Prove the Leighton–Maggs–Rao theorem via iterated application of the Lovász Local Lemma: (1) assign each packet an initial random start delay in $\{0, \dots, \alpha C\}$ so that in every time frame of length $T_1 = \log(C+D)$, at most $O(T_1)$ packets cross any edge (proving existence of a good delay vector by LLL since edge-frame bad events depend only on packets sharing edges); (2) recursively refine frames of length $T_i$ down to $T_{i+1} = \log T_i$ by adding local random delays within each frame, bounding both congestion per frame and total schedule expansion by a geometric series summing to $O(C + D)$; and (3) resolve the final $O(1)$-size frames directly with $O(1)$ edge queues.
+Formalize synchronous store-and-forward packet routing schedules, edge congestion $c$, and dilation $d$. Prove the Leighton–Maggs–Rao recursive delay-refinement theorem via the Lovász Local Lemma: (1) assign each packet $i$ an initial random delay $\delta_i \in [0, \alpha c]$ so that in every time frame of length $T = \Theta(\log(c + d))$, the number of packets crossing any edge $e$ is bounded by $O(T)$ with bad-event dependency degree $\mathrm{poly}(c, d)$, whence the Lovász Local Lemma guarantees a good delay assignment; (2) recursively refine delays inside each frame down to frames of length $O(\log\log(c+d))$, and finally $O(1)$, yielding an edge-conflict-free schedule of total length $O(c + d)$ and $O(1)$ queue capacity per edge.
 
 ## Sources
 

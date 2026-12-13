@@ -1,8 +1,8 @@
-# Karmarkar–Karp theorem: polynomial-time bin packing within OPT + O(log² OPT) bins
+# Karmarkar–Karp theorem: OPT + O(log² OPT) approximation for Bin Packing
 
-Bin Packing admits a polynomial-time approximation algorithm using only $O(\log^2 \mathrm{OPT})$ additive bins above the optimum, an asymptotic fully polynomial-time approximation scheme (AFPTAS) that eliminates multiplicative approximation error entirely.
+Bin Packing admits a polynomial-time approximation algorithm using at most $O(\log^2 \mathrm{OPT})$ additive bins above the optimum, yielding an asymptotic fully polynomial-time approximation scheme (AFPTAS).
 
-**Theorem (Karmarkar and Karp, 1982).** Given $n$ items with rational sizes $s_1, \dots, s_n \in (0, 1]$, let $\mathrm{OPT}$ be the minimum number of unit-capacity bins needed to pack all $n$ items. There exists a deterministic polynomial-time algorithm that computes a valid packing using at most
+**Theorem (Karmarkar and Karp, 1982).** Given $n$ items with rational sizes $s_1, \dots, s_n \in (0, 1]$ (equivalently, positive integer sizes $a_i \le C$ scaled by the bin capacity $C$, matching `packings-and-volume-bound.md`), let $\mathrm{OPT}$ be the minimum number of unit-capacity bins needed to pack all $n$ items. There exists a deterministic polynomial-time algorithm that computes a valid packing using at most
 
 $$
 \mathrm{OPT} + O\!\left(\log^2 \mathrm{OPT}\right)
@@ -19,12 +19,12 @@ In particular, Bin Packing admits an asymptotic FPTAS achieving $(1 + \varepsilo
 
 ## Proof depends on
 
-- [Packings and the volume bound](packings-and-volume-bound.md)
 - [Decision feasibility](../next-fit-bin-packing/packings-and-the-volume-bound/bin-packing-feasible-iff-exists.md)
+- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
 
 ## Expansion
 
-Formalize the Gilmore–Gomory configuration linear program for Bin Packing (variables $x_p \ge 0$ for valid bin patterns $p$) and prove it can be solved to additive error $+1$ in polynomial time via the ellipsoid method using a knapsack FPTAS as an approximate separation oracle. Build the Karmarkar–Karp iterative rounding algorithm: (1) set aside small items of size $< \varepsilon$ (packed greedily at the end); (2) apply geometric grouping of the remaining items into $O(\log n)$ size classes so that the configuration LP has at most $O(\log n)$ distinct item types and thus a basic feasible solution with at most $O(\log n)$ fractional patterns; (3) round down integer parts of $x_p$ into full bins and recurse on the residual fractional items (whose total size drops by at least a factor of $2$ per round), incurring at most $O(\log \mathrm{OPT})$ extra bins per round over $O(\log \mathrm{OPT})$ rounds for total additive error $O(\log^2 \mathrm{OPT})$.
+Formalize the Gilmore–Gomory configuration linear program for Bin Packing (one variable $x_p \ge 0$ per valid bin pattern $p$, minimizing $\sum_p x_p$ subject to $\sum_p p_i x_p \ge b_i$ for each item size $i$). Build the Karmarkar–Karp iterative rounding algorithm: (1) set aside small items of size $\le g / 2$ (packed greedily at the end); (2) apply geometric linear grouping of large items into groups of size $g$ to reduce the number of distinct item sizes to $k$; (3) solve the configuration LP to additive accuracy $O(1)$ in polynomial time via the ellipsoid method using the knapsack FPTAS as an approximate separation oracle for the dual LP, obtaining a basic feasible solution with at most $k$ fractional variables; and (4) pack $\lfloor x_p \rfloor$ copies of each pattern, iterate on the fractional residual items while halving $g$ across $O(\log \mathrm{OPT})$ stages, and bound total additive waste across all stages by $O(\log^2 \mathrm{OPT})$.
 
 ## Sources
 

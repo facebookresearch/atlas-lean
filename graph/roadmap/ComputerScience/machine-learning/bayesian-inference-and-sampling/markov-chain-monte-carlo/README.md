@@ -31,6 +31,7 @@
 - [Target is stationary for the Gibbs sweep matrix](vec-mul-gibbs-sweep-matrix.md)
 - [Positivity of Gibbs sweep transition probabilities](gibbs-sweep-matrix-pos.md)
 - [The systematic-scan Gibbs sampler converges to its target](exists-tv-dist-gibbs-sweep-matrix-pow-le.md)
+- [Dyer–Frieze–Kannan theorem: randomized polynomial-time volume approximation of convex bodies](dyer-frieze-kannan-convex-volume.md)
 
 ## Related topics
 

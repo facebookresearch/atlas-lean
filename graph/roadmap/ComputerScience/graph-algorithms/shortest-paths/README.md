@@ -22,8 +22,8 @@ Single-source and all-pairs shortest paths: Dijkstra, Bellman-Ford, DAG relaxati
 - [Decremental SSSP and Dynamic Vertex Sparsifiers](decremental-sssp-and-dynamic-vertex-sparsifiers/README.md)
 - [Near-Linear Negative-Weight Single-Source Shortest Paths](near-linear-negative-weight-sssp/README.md)
 - [Strongly Polynomial Negative-Weight Shortest Paths](strongly-polynomial-negative-sssp/README.md)
-- [Thorup–Zwick distance oracles theorem](thorup-zwick-distance-oracles.md)
-- [Althöfer–Das–Dobkin–Joseph–Soares graph spanner theorem](althofer-graph-spanners.md)
+- [Thorup–Zwick theorem: $O(k n^{1 + 1/k})$-space approximate distance oracles](thorup-zwick-distance-oracles.md)
+- [Althöfer–Das–Dobkin–Joseph–Soares theorem: sparse greedy $(2t + 1)$-spanners](althofer-graph-spanners.md)
 
 ## Related topics
 
