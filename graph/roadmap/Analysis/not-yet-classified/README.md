@@ -349,3 +349,7 @@ Topics added since this subject's fields were last revised.
 - [Open mapping theorem for Fréchet spaces and its consequences](open-mapping-frechet.md)
 - [Implicit Solution](implicit-solution/README.md)
 - [Rational Cauchy Completeness](rational-cauchy-completeness/README.md)
+- [Implicit function theorem on open product neighbourhoods](exists-unique-implicit-graph.md)
+- [Finite Extremal Limits](finite-extremal-limits/README.md)
+- [Frechet Banach Product](frechet-banach-product/README.md)
+- [Poisson Concentration](poisson-concentration/README.md)

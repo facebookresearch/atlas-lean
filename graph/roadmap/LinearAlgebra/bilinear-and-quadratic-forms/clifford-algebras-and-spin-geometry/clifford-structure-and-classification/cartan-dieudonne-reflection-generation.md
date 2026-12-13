@@ -1,6 +1,6 @@
 # Cartan–Dieudonné theorem on reflection generation of orthogonal groups
 
-Over any field of characteristic not two, every isometry of a finite-dimensional nondegenerate quadratic space is a composition of at most $\dim V$ hyperplane reflections, with the determinant determined by the parity of the number of reflections.
+Over any field of characteristic not two, every isometry of a finite-dimensional nondegenerate quadratic space $(V,Q)$ is a composition of at most $\dim V$ hyperplane reflections, with the determinant determined by the parity of the number of reflections.
 
 Let $K$ be a field with $\operatorname{char}(K) \ne 2$, let $(V, Q)$ be a nondegenerate quadratic space of finite dimension $n = \dim_K V \ge 0$, and write $\mathrm{O}(V, Q) = \{\varphi \in \mathrm{GL}(V) : Q(\varphi(v)) = Q(v)\}$ and $\mathrm{SO}(V, Q) = \{\varphi \in \mathrm{O}(V, Q) : \det(\varphi) = 1\}$.
 

@@ -25,8 +25,7 @@ The product vertices below are `(x, y, p)`, so the last coordinate indexes the f
 The binary observation mask is represented by the finite set of entries where it is one.
 
 The remaining target asks for the Kronecker-sum Laplacian and a component-pair energy
-identity for arbitrary finite simple graphs and real factor entries. These are the requested
-identities; no assertion about the article’s scope is needed. The imported first-mode block
+identity for arbitrary finite simple graphs and real factor entries. The imported first-mode block
 update is proved in `MathlibExt.LinearAlgebra.CartesianGraphCPBlockUpdate`.
 
 See also Z. Li, T. Song, J. Yong and R. Kuang, *Imputation of spatially-resolved transcriptomes
