@@ -67,6 +67,14 @@ example : ∀ x : ℝ, |gridInterpolant samples (x + 3/2) - gridInterpolant samp
     simp only [gridInterpolant, Int.floor_intCast, Int.fract_intCast, lineMap_apply_zero]
     simp only [samples]; split_ifs <;> norm_num <;> omega
 
+-- An integer endpoint forces every proposed uniform bound to be at least four.
+example {M : ℝ} (h : ∀ x : ℝ,
+    |gridInterpolant samples (x + 3/2) - gridInterpolant samples x| ≤ M) : 4 ≤ M := by
+  have h₂ := (gridInterpolant_shift_bound_iff samples (3/2) M).mp h (1/2)
+    ⟨2, Or.inr (by norm_num)⟩
+  norm_num [gridInterpolant, Int.fract, lineMap_apply_ring, samples] at h₂
+  exact h₂
+
 -- The discrete modulus ceil(n/2) is subadditive and increasing but its slopes alternate
 -- between one and zero, so it has no concavity assumption to exploit.
 private def w (n : ℕ) : ℝ := ((n+1)/2 : ℕ)

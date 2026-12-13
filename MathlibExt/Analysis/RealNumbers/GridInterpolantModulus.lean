@@ -126,9 +126,9 @@ private lemma blend_bound (a b : E) {u A B : ℝ} (hu : u ∈ Icc 0 1) (ha : ‖
     (mul_le_mul_of_nonneg_left hb hu.1)
 
 /-- **Real-lag bound from two neighboring integer-lag bounds.**
-If all discrete increments at lags $k$ and $k+1$ have norms bounded by $A$ and $B$,
-respectively, then every increment of the linear interpolant at lag $k+u$, $0\le u\le1$,
-has norm at most $(1-u)A+uB$.
+Let $k$ be a nonnegative integer. If all discrete increments at lags $k$ and $k+1$ have norms
+bounded by $A$ and $B$, respectively, then every increment of the linear interpolant at lag
+$k+u$, $0\le u\le1$, has norm at most $(1-u)A+uB$.
 
 Source: proved here. -/
 theorem norm_gridInterpolant_shift_le (a : ℤ → E) (k : ℕ) {u A B : ℝ} (hu : u ∈ Icc 0 1)
@@ -169,7 +169,7 @@ private lemma radial_samples {w : ℕ → ℝ} (hw : Monotone w)
 Suppose $w:\mathbb N\to\mathbb R$ is nondecreasing and subadditive with $w(0)=0$. Among
 all real sequences on the integer grid satisfying $|a_{j+m}-a_j|\le w(m)$ at every
 integer lag $m\ge0$, the greatest absolute increment of the interpolant at lag $k+u$,
-where $0\le u\le1$, is $(1-u)w(k)+u w(k+1)$; the bound is attained.
+where $k$ is a nonnegative integer and $0\le u\le1$, is $(1-u)w(k)+u w(k+1)$; the bound is attained.
 
 Source: proved here. -/
 theorem isGreatest_gridInterpolant_shift {w : ℕ → ℝ} (hw₀ : w 0 = 0) (hw : Monotone w)
