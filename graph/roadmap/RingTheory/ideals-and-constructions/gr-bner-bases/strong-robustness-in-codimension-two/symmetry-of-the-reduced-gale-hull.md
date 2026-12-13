@@ -18,7 +18,7 @@ $$
 ## Depends on
 
 - The coefficient ring is a [Field](../../../../Algebra/rings-and-fields/field.md). In [Toric ideal](../../toric-ideals-and-markov-bases/toric-ideal.md) the columns are nonnegative exponent vectors; here the columns may be integral, and the equality $Au=Av$ defines the binomial relations.
-- The [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md) gives a two-dimensional kernel over $\mathbb Q$. The row construction parallels [Gale transform](../../../../Combinatorics/polytopes-simplicial-complexes/gale-diagrams/gale-transform.md), but here one uses an integral basis of the linear relations of $A$, not a real basis of affine relations of a point configuration.
+- Over $\mathbb Q$, `LinearMap.finrank_range_add_finrank_ker` gives kernel dimension $n-(n-2)=2$; the linked [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md) states the real and complex cases. The row construction parallels [Gale transform](../../../../Combinatorics/polytopes-simplicial-complexes/gale-diagrams/gale-transform.md), but here one uses an integral basis of the linear relations of $A$, not a real basis of affine relations of a point configuration.
 - $P$ is the smallest [Convex set](../../../../Geometry/convex-geometry/convex-set.md) containing the reduced rows. For [Centrally symmetric set](../../../../Geometry/convex-geometry/convex-bodies/ulam-s-floating-body-problem/is-centrally-symmetric.md) the center can in general be any point; the assertion here uses the specified center $0$.
 
 ## Proof depends on
