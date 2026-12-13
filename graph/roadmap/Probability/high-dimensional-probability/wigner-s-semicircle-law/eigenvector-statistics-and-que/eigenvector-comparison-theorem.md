@@ -6,7 +6,7 @@ $$\mathbb P\Bigl(\bigl|\{j:\lambda_j\in[E-N^{-2/3-\alpha}\hat k^{-1/3},\,E+N^{-2
 
 where $\hat k=\min(k,N-k+1)$; it satisfies the estimate **uniformly** when this holds at every energy $E\in(-2,2)$.
 
-Let $H^v$ and $H^w$ be generalized Wigner ensembles, each Hermitian or symmetric as the definition of the ensemble allows, with $H^v$ satisfying the level repulsion estimate uniformly. Suppose their off-diagonal moments agree to third order, $\mathbb E_v(h_{ij}^p)=\mathbb E_w(h_{ij}^p)$ for $i\ne j$ and $p\le3$, their diagonal moments agree to second order, $\mathbb E_v(h_{ii}^p)=\mathbb E_w(h_{ii}^p)$ for $p\le2$, and their fourth off-diagonal moments agree up to $|\mathbb E_v(h_{ij}^4)-\mathbb E_w(h_{ij}^4)|\le N^{-2-a}$ for some $a>0$. Then there is $\varepsilon>0$, depending on $a$, such that for every integer $n$, every unit vector $\mathbf q\in\mathbb R^N$ and all indices $1\le j_1,\dots,j_n\le N$,
+Let $H^v$ and $H^w$ be **real symmetric** generalized Wigner ensembles, with $H^v$ satisfying the level repulsion estimate uniformly. Suppose their off-diagonal moments agree to third order, $\mathbb E_v(h_{ij}^p)=\mathbb E_w(h_{ij}^p)$ for $i\ne j$ and $p\le3$, their diagonal moments agree to second order, $\mathbb E_v(h_{ii}^p)=\mathbb E_w(h_{ii}^p)$ for $p\le2$, and their fourth off-diagonal moments agree up to $|\mathbb E_v(h_{ij}^4)-\mathbb E_w(h_{ij}^4)|\le N^{-2-a}$ for some $a>0$. Then there is $\varepsilon>0$, depending on $a$, such that for every integer $n$, every unit vector $\mathbf q\in\mathbb R^N$ and all indices $1\le j_1,\dots,j_n\le N$,
 
 $$(\mathbb E_v-\mathbb E_w)\,\Theta\bigl(N\langle\mathbf q,\mathbf u_{j_1}\rangle^2,\dots,N\langle\mathbf q,\mathbf u_{j_n}\rangle^2\bigr)=O(N^{-\varepsilon}),$$
 
@@ -20,7 +20,7 @@ for every smooth $\Theta$ with $|\partial^{\mathbf m}\Theta(x)|\le C(1+|x|)^C$ f
 ## Proof depends on
 
 - [Isotropic local semicircle law](../local-laws-and-rigidity/isotropic-local-semicircle-law.md), which replaces the local semicircle law of the argument the source extends.
-- Knowles and Yin's universality of bulk eigenvectors, Theorem 1.10 of the source below, whose Green function comparison for resolvent entries $\langle\mathbf q,G(z)\mathbf q\rangle$ carries the argument; the graph has no page for it, nor for the isotropic Green function comparison it needs, which is what the expansion below asks for.
+- Knowles and Yin's universality of bulk eigenvectors, Theorem 1.10 of the source below, whose Green function comparison for the resolvent entries $G_{ij}$ carries the argument; the source replaces the local semicircle law by the isotropic one to reach $\langle\mathbf q,G(z)\mathbf q\rangle$.
 
 ## Expansion
 
@@ -30,7 +30,7 @@ Break the proof down: state Knowles and Yin's comparison theorem, the isotropic 
 
 The source's claims beyond the statement above. Of the theorem, before stating it: "The following theorem is a slight extension of [22, Theorem 1.10] with the following modifications : (1) We slightly weaken the fourth moment matching condition. (2) The original theorem was only for components of eigenvectors; we allow the eigenvector to project to a fixed direction. (3) We state it for all energies in the entire spectrum. (4) We include an error bound for the comparison. (5) We state it only for eigenvectors with no involvement of eigenvalues. Theorem 5.2 can be proved using the argument in [22]; the only modification is to replace the local semicircle law used in [22] by the isotropic local semicircle law, Theorem 4.1."
 
-Of the level repulsion estimate, after its definition: "We note that such level repulsion estimates for generalized Wigner matrices was proved near the edge (more precisely for $0\le\hat k\le N^{1/4}$) [7, Theorem 2.7] and in the bulk [16] via the universality of gap statistics. In the intermediate regime, the level repulsion in this sense has not been worked out although it is clear that the techniques developed in these papers can be adapted to prove such results." Its [7] is P. Bourgade, L. Erdős and H.-T. Yau, *Edge universality for generalized Wigner matrices*, *Communications in Mathematical Physics* 332 (2014), 261–353; its [16] is L. Erdős and H.-T. Yau, *Universality of local spectral statistics of random matrices*, *Bulletin of the American Mathematical Society* 49 (2012), no. 3, 377–414.
+Of the level repulsion estimate, after its definition: "We note that such level repulsion estimates for generalized Wigner matrices was proved near the edge (more precisely for $0\le\hat k\le N^{1/4}$) [7, Theorem 2.7] and in the bulk [16] via the universality of gap statistics. In the intermediate regime, the level repulsion in this sense has not been worked out although it is clear that the techniques developed in these papers can be adapted to prove such results." Its [7] is P. Bourgade, L. Erdős and H.-T. Yau, *Edge Universality of Beta Ensembles*, *Communications in Mathematical Physics* 332 (2014), 261–353, which the source's bibliography lists under the title *Edge universality for generalized Wigner matrices*; its [16] is L. Erdős and H.-T. Yau, *Universality of local spectral statistics of random matrices*, *Bulletin of the American Mathematical Society* 49 (2012), no. 3, 377–414.
 
 ## Sources
 
