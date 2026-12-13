@@ -25,10 +25,10 @@ inverse for an unnormalized endpoint-sum detector is derived here.
 namespace MathlibExt.Probability.PooledEndpointTagWalkRigidity
 open Finset
 
-/-- **Unnormalized pooled tag count for a labeled walk step.** A step from $i$ to
-$j$ contributes either endpoint's sensitivity to the meter. Its expected bill is
-the transition probability times their sum; the register does not distinguish
-which endpoint supplied a tag. No row is renormalized by its observed tag mass.
+/-- **Unnormalized pooled tag count for a labeled walk step.**
+On a finite state set, a step from $i$ to $j$ contributes either endpoint's sensitivity to the
+meter. Its expected bill is the transition probability times their sum; the register does not
+distinguish which endpoint supplied a tag. No row is renormalized by its observed tag mass.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, transition matrices, p. 36. Vadhan uses a matrix of transition probabilities. The pooled

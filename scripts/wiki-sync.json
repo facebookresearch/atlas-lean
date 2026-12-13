@@ -138216,6 +138216,7 @@
 "MathlibExt.Probability.PoissonWeakConvergence.tendsto_binomialPoissonApprox": "a72a171a1b757bb1",
 "MathlibExt.Probability.PoissonWeakConvergence.tendsto_charFun_binomialPoissonApprox": "ae0c2266030193fc",
 "MathlibExt.Probability.PoissonWeakConvergence.tendsto_mul_poissonApproxProb": "4b6b01be35df8a4e",
+"MathlibExt.Probability.PooledEndpointTagWalkRigidity.tagged": "539173dab06ad5d2",
 "MathlibExt.Probability.PositiveOperatorKernel.exists_markovKernelOfPositiveLinearMap": "0c371321ae3886a7",
 "MathlibExt.Probability.PositiveOperatorKernel.exists_markovKernelOfPositiveOperator": "7f3d0fc8e610e749",
 "MathlibExt.Probability.PositiveOperatorKernel.integral_markovKernelOfPositiveOperator": "f366b614d0413d2f",
