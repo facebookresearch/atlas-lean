@@ -28,7 +28,8 @@ decomposition $G = U_r \Sigma_r V_r^{\mathsf{T}}$ ($P(0) = 0$). Then:
 ## Informally uses
 
 - [Real singular value decomposition](../../singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md):
-  mathematical prerequisite, the decomposition whose thin and compact forms give the minimizers.
+  mathematical prerequisite: a thin decomposition gives a minimizer $U V^{\mathsf T}$; at full
+  rank ($r=k$), the compact product $U_r V_r^{\mathsf T}$ is the unique minimizer.
 - [Duality of the spectral and nuclear norms](../../singular-value-decomposition/duality-of-the-spectral-and-nuclear-norms/spectral-norm-dual-nuclear-norm.md):
   mathematical prerequisite, the bound $\langle A, G \rangle \le \sigma_1 + \dots + \sigma_k$ for
   matrices $A$ of spectral norm at most $1$.
@@ -37,3 +38,5 @@ decomposition $G = U_r \Sigma_r V_r^{\mathsf{T}}$ ($P(0) = 0$). Then:
 
 - J. Bernstein and L. Newhouse, "Old Optimizer, New Norm: An Anthology", arXiv:2409.20325 (version 2), Proposition 4, equation (17) (uniqueness if and only if full rank), and its proof in Appendix B, equations (44)–(47) (the bound and the sign change).
 - N. J. Higham, Functions of Matrices: Theory and Computation, SIAM (2008), Chapter 8, Theorems 8.3–8.4.
+
+The full rectangular statement is proved in the linked declaration.
