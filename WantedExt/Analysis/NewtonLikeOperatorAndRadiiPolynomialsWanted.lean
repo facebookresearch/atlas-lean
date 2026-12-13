@@ -112,7 +112,7 @@ Every weighted-summable sequence is represented by `encode`; `coeff_summable`
 and `norm_eq_weighted` establish summability and the stated norm.
 The product `X = ℝ^{k₁} × (ℓ¹_ν)^{k₂}` inherits the maximum component norm;
 an empty family contributes zero. Let `U` be an open subset of `X` containing
-a finitely supported approximate zero `xbar`, let `F : U → E` take values in
+a finitely supported point `xbar`, let `F : U → E` take values in
 a real vector space, and let `A : E →ₗ[ℝ] (ℝ^{k₁} × (ℤ → ℝ)^{k₂})` be injective.
 Require the sequence blocks of `A F(x)` to be weighted-summable for every `x ∈ U`.
 Thus the **Newton-like operator** is `T : U → X`, `T(x) := x - A F(x)`.
