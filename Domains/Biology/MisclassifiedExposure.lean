@@ -253,6 +253,14 @@ private theorem meanDifference_ratio_aux {Ω : Type*} [MeasurableSpace Ω] (μ :
   rw [Hβ, hw1, hw0, div_eq_iff hβ]
   ring
 
+end Domains.Biology.MisclassifiedExposure
+
+namespace WantedExt.Biology.MisclassifiedExposureWanted
+
+open MeasureTheory ProbabilityTheory
+open MathlibExt.Probability.Causality
+open MathlibExt.Biology.Diagnostics.BinaryObservation
+
 /-- Nondifferential recording of a binary exposure changes its mean-difference coefficient by
 `βStar / β = p + n - 1` when `β ≠ 0`. The conditional means `m` and `mStar` are expectations
 under the corresponding conditional measures; their differences are the exposure coefficients
@@ -288,6 +296,7 @@ public theorem meanDifference_ratio_eq_ppv_add_npv_sub_one
     ∀ (hβ : β ≠ 0), βStar / β = p + n - 1
     := by
   intro _ _ _ _ _ _ _ _ _ hβ
-  exact meanDifference_ratio_aux μ E EStar Y hE hEStar hY hYi hEpos hEStarpos hnd hβ
+  exact Domains.Biology.MisclassifiedExposure.meanDifference_ratio_aux μ E EStar Y hE hEStar hY hYi
+    hEpos hEStarpos hnd hβ
 
-end Domains.Biology.MisclassifiedExposure
+end WantedExt.Biology.MisclassifiedExposureWanted

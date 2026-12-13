@@ -14,7 +14,7 @@ import MathlibExt.Probability.Causality.Standardization
 # Tests for misclassified-exposure attenuation
 
 Corollaries of
-`Domains.Biology.MisclassifiedExposure.meanDifference_ratio_eq_ppv_add_npv_sub_one`:
+`WantedExt.Biology.MisclassifiedExposureWanted.meanDifference_ratio_eq_ppv_add_npv_sub_one`:
 the multiplied-out attenuation equation, the perfect-classification case (sensitivity and
 specificity one give back the true mean difference), and the uninformative-recording case
 (predictive values summing to one kill the recorded difference). A four-point probability
@@ -30,7 +30,7 @@ namespace DomainsTest.Biology.MisclassifiedExposure
 open MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.Causality
 open MathlibExt.Biology.Diagnostics.BinaryObservation
-open Domains.Biology.MisclassifiedExposure
+open WantedExt.Biology.MisclassifiedExposureWanted
 
 /-- The attenuation equation in multiplied-out form. -/
 public theorem ratio_mul_eq {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]

@@ -16,6 +16,8 @@ $$
 
 ## Expansion
 
+Related: [additive interaction](four-cell-additive-contrast.md).
+
 Statement prerequisites:
 
 - [Conditional mean on an event](../../../../../Probability/causal-inference/standardization-identification-under-conditional/integral-cond-eq-inv-mul.md)
