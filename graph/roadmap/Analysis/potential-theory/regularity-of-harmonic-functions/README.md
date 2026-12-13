@@ -12,6 +12,7 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 - [Harmonic functions are smooth](harmonic-functions-are-smooth.md)
 - [Dirichlet energy of a harmonic extension on a half-annulus](energy-of-dirichlet-data-on-a-half-annulus.md)
 - [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md)
+- [Exact tip gradient and integrability threshold for a harmonic slit-disk solution](tip-gradient-of-the-harmonic-slit-disk-solution.md)
 - [Liouville's theorem for bounded harmonic functions on $\mathbb{R}^n$](liouville-theorem-for-bounded-harmonic-functions.md)
 - [Harmonic functions of polynomial growth on $\mathbb{R}^n$ are polynomials](harmonic-functions-of-polynomial-growth-are-polynomials.md)
 - [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md)
