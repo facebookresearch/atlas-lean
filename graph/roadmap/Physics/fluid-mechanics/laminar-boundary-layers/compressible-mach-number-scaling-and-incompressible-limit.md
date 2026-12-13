@@ -2,7 +2,7 @@
 
 In steady barotropic flow with characteristic speed $U$ and ambient sound speed $c_0 > 0$, relative density variations scale quadratically with the Mach number $\mathrm{Ma} = U/c_0$.
 
-**Theorem.** Let $p = P(\rho)$ be a $C^2$ barotropic equation of state on an open interval $(a,b)$ with $0 \le a < \rho_0 < b$, and let the reference sound speed be $c_0 = \sqrt{P'(\rho_0)} > 0$. Fix $\delta > 0$. Consider a family, indexed by $0 \le \mathrm{Ma} < \delta$, of steady smooth inviscid barotropic streamlines with no body force, connecting a stagnation state $(\rho_0,p_0,\mathbf{u}=\mathbf{0})$ to a moving state $(\rho,p,\mathbf{u})$, where $p_0=P(\rho_0)$, $p=P(\rho)$, $U=|\mathbf{u}|=c_0\mathrm{Ma}$, and velocities lie in a finite-dimensional real inner-product space. More precisely, for each index the density $r_{\mathrm{Ma}}(s)$ and velocity $\mathbf{v}_{\mathrm{Ma}}(s)$ are $C^1$ on $s\in[0,1]$, the density stays in $(a,b)$, the endpoints satisfy $r_{\mathrm{Ma}}(0)=\rho_0$, $\mathbf{v}_{\mathrm{Ma}}(0)=0$, and $\rho(\mathrm{Ma})=r_{\mathrm{Ma}}(1)$, and the projected steady Euler equation is
+**Theorem.** Let $p = P(\rho)$ be a $C^2$ barotropic equation of state on an open interval $(a,b)$ with $0 \le a < \rho_0 < b$, and let the reference sound speed be $c_0 = \sqrt{P'(\rho_0)} > 0$. Fix $\delta > 0$. Consider a family, indexed by $0 \le \mathrm{Ma} < \delta$, of steady smooth inviscid barotropic streamlines with no body force, connecting a stagnation state $(\rho_0,p_0,\mathbf{u}=\mathbf{0})$ to a moving state $(\rho,p,\mathbf{u})$, where $p_0=P(\rho_0)$, $p=P(\rho)$, $U=|\mathbf{u}|=c_0\mathrm{Ma}$, and velocities lie in a finite-dimensional real inner-product space. More precisely, for each index the density $r_{\mathrm{Ma}}(s)$ and velocity $\mathbf{v}_{\mathrm{Ma}}(s)$ are $C^1$ on $s\in[0,1]$, the density stays in $(a,b)$, the endpoints satisfy $r_{\mathrm{Ma}}(0)=\rho_0$, $\mathbf{v}_{\mathrm{Ma}}(0)=0$, $\rho(\mathrm{Ma})=r_{\mathrm{Ma}}(1)$, and $|\mathbf{v}_{\mathrm{Ma}}(1)|=c_0\mathrm{Ma}$, and the projected steady Euler equation is
 
 $$
 \left\langle\mathbf{v}_{\mathrm{Ma}},\mathbf{v}'_{\mathrm{Ma}}\right\rangle
@@ -53,18 +53,18 @@ $$
 =1-\frac{1}{2}M^2+\frac{\gamma}{8}M^4+O(M^6).
 $$
 
-Fix $L>0$ and a spatial point $x$. For density and velocity fields that are eventually differentiable at $x$, agree there with the selected density branch, and satisfy $|\mathbf{u}(x)|\le U$, assume the spatial scale bound
+Fix $L>0$ and a point $x$ of the velocity space. Let $\rho_{\mathrm{Ma}}$ and $\mathbf{u}_{\mathrm{Ma}}$ be scalar and vector fields on that space such that, for all sufficiently small $\mathrm{Ma}>0$, both are differentiable at $x$, $\rho_{\mathrm{Ma}}(x)=\rho(\mathrm{Ma})$, $|\mathbf{u}_{\mathrm{Ma}}(x)|\le U$, and the steady continuity equation $\nabla\cdot(\rho_{\mathrm{Ma}}\mathbf{u}_{\mathrm{Ma}})(x)=0$ holds. If
 
 $$
-\|D\rho(x)\|=O(\rho_0\mathrm{Ma}^2/L).
+\|D\rho_{\mathrm{Ma}}(x)\|=O(\rho_0\mathrm{Ma}^2/L),
 $$
 
-Then steady continuity $\nabla\cdot(\rho\mathbf{u})=0$ gives
+then
 
 $$
-\nabla\cdot\mathbf{u}=O(\mathrm{Ma}^2U/L),
+(\nabla\cdot\mathbf{u}_{\mathrm{Ma}})(x)=O(\mathrm{Ma}^2U/L),
 \qquad
-\frac{L}{U}\nabla\cdot\mathbf{u}\to0.
+\frac{L}{U}(\nabla\cdot\mathbf{u}_{\mathrm{Ma}})(x)\to0.
 $$
 
 Here divergence is the trace of the spatial derivative.

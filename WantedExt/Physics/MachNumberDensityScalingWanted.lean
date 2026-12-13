@@ -39,14 +39,12 @@ ambient-Mach density ratio is `(1 - (γ - 1) m² / 2)^(1 / (γ - 1))` whenever
 `m² < 2 / (γ - 1)`, with fourth-order coefficient `(2 - γ) / 8` and remainder
 `O(m⁶)`. In local Mach number `M = U / √(P'(ρ))`, the ratio is
 `(1 + (γ - 1) M² / 2)^(-1 / (γ - 1))`, with fourth-order coefficient `γ / 8`
-and remainder `O(M⁶)`. These refine the stagnation-density and ideal-gas
-sound-speed results in the imported prerequisite modules.
+and remainder `O(M⁶)`.
 
 Divergence is the trace of the spatial derivative. At any fixed spatial point,
 steady continuity, the reference density branch, a speed bound `‖u‖ ≤ U`, and
 `‖Dρ‖ = O(ρ₀ m² / L)` imply `div u = O(m² U / L)` and `L div u / U → 0`.
-The spatial derivative bound is an additional scale hypothesis: density amplitude
-alone does not control its derivative. All asymptotics use the right-hand filter at zero.
+All asymptotics use the right-hand filter at zero.
 
 Sources: G. K. Batchelor, *An Introduction to Fluid Dynamics*, Cambridge University
 Press (1967), Section 3.6, pp. 164–169, https://doi.org/10.1017/CBO9780511800955;
