@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import Mathlib.Topology.Compactness.CountablyCompact
-public import Mathlib.Topology.Instances.Nat
+import Mathlib.Topology.Category.LightProfinite.Sequence
 import Mathlib.Tactic
 
 /-! # Detecting closed maps with countably compact fibers by one sequence -/
@@ -110,9 +110,6 @@ N. Netsvetaev and V. Kharlamov,
 the fixed convergent-sequence criterion is derived here. -/
 theorem onePoint_nat_iff : IsClosedMap (Prod.map f (id : OnePoint ℕ → OnePoint ℕ)) ↔
     IsClosedMap f ∧ ∀ y, IsCountablyCompact (f ⁻¹' {y}) := by
-  let : FirstCountableTopology (OnePoint ℕ) := ⟨OnePoint.rec (by
-    rw [nhds_infty_eq, coclosedCompact_eq_cocompact, cocompact_eq_cofinite, Nat.cofinite_eq_atTop]
-    infer_instance) (fun n ↦ by rw [nhds_coe_eq]; infer_instance)⟩
   exact ⟨fun h ↦ ⟨forget_parameter ∞ h, fiber_countablyCompact h⟩,
     fun ⟨h, hc⟩ ↦ product_closed h hc _⟩
 

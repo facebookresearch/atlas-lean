@@ -6,6 +6,8 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+module
+
 import MathlibExt.Topology.Maps.ClosedMapProbe
 import Mathlib.Topology.Maps.Proper.UniversallyClosed
 import Mathlib.SetTheory.Cardinal.Regular
@@ -31,8 +33,7 @@ example : (∀ z : OnePoint ℕ, IsCompact (((↑) : ℕ → OnePoint ℕ) ⁻¹
   · intro z
     exact ((subsingleton_singleton (a := z)).preimage OnePoint.coe_injective).finite.isCompact
   · intro h
-    have hc := (ClosedMapProbe.onePoint_nat_iff.mp h).1 _ isClosed_univ
-    rw [image_univ] at hc
+    have hc := (ClosedMapProbe.onePoint_nat_iff.mp h).1.isClosed_range
     have hin := (hc.closure_eq ▸ OnePoint.denseRange_coe (X := ℕ) ∞ :
       ∞ ∈ range ((↑) : ℕ → OnePoint ℕ))
     obtain ⟨n, hn⟩ := hin
