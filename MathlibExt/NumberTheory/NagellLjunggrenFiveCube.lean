@@ -248,10 +248,7 @@ private theorem im_emb_z (w : W) : 1 / 2 ≤ |(emb w z).im| ∧ |(emb w z).im| �
     change conj (emb w z) = _
     rw [← conj_emb, conjR_z, map_pow]
   have hsum : u ^ 4 + u ^ 3 + u ^ 2 + u + 1 = 0 := by
-    have h : Polynomial.eval u (Polynomial.cyclotomic 5 ℂ) = 0 :=
-      Polynomial.isRoot_cyclotomic_iff.mpr hp
-    rw [Polynomial.cyclotomic_prime, Polynomial.eval_finsetSum] at h
-    simpa only [Polynomial.eval_pow, Polynomial.eval_X, quartic_sum, quartic] using h
+    simpa only [quartic_sum, quartic] using hp.geom_sum_eq_zero (by decide : 1 < 5)
   have hquad : (u + conj u) ^ 2 + (u + conj u) - 1 = 0 := by
     rw [hconj]
     have hp5 : u ^ 5 = 1 := hp.pow_eq_one
@@ -291,6 +288,14 @@ private theorem emb_sub_bounds (w : W) (x : ℕ) :
 
 private theorem delta_ne : delta ≠ 0 := delta_assoc.ne_zero_iff.mpr lam_prime.ne_zero
 
+/-- If `delta * (m * w) = conjR z - z`, that is `-delta`, then `m * w = -1` and `w` is a
+unit. -/
+private theorem mul_eq_neg_one_of_delta_mul {m w : R} (h : delta * (m * w) = conjR z - z) :
+    m * w = -1 ∧ IsUnit w := by
+  have hmw : m * w = -1 :=
+    mul_left_cancel₀ delta_ne (h.trans (show conjR z - z = (z - conjR z) * (-1) by ring))
+  exact ⟨hmw, isUnit_of_mul_isUnit_right (hmw.symm ▸ isUnit_neg_one)⟩
+
 -- Compare the equation with its conjugate. In the unramified case the
 -- difference of the cube root and its conjugate is a multiple of delta by
 -- a unit. In the ramified case their sum is a unit. Dividing by that unit
@@ -308,13 +313,9 @@ private theorem normalized_cube {x : ℕ} {g : R}
   · simp only [one_mul] at he
     simp only [map_one, one_mul] at hconj
     obtain ⟨a, ha⟩ := dvd_conj_diff b
-    have hav : IsUnit a := by
-      have heq : delta * ((v : R) * a * (b ^ 2 + b * conjR b + conjR b ^ 2)) = delta * (-1) := by
-        change _ = (z - conjR z) * (-1)
-        linear_combination -he + hconj - (v : R) * (b ^ 2 + b * conjR b + conjR b ^ 2) * ha
-      have hunit : IsUnit ((v : R) * a * (b ^ 2 + b * conjR b + conjR b ^ 2)) :=
-        (mul_left_cancel₀ delta_ne heq).symm ▸ isUnit_neg_one
-      exact isUnit_of_mul_isUnit_right (isUnit_of_mul_isUnit_left hunit)
+    have hav : IsUnit a :=
+      (mul_eq_neg_one_of_delta_mul (m := (v : R) * (b ^ 2 + b * conjR b + conjR b ^ 2)) (by
+        linear_combination -he + hconj - (v : R) * (b ^ 2 + b * conjR b + conjR b ^ 2) * ha)).2
     have hac : conjR a = a := by
       have h' := congrArg conjR ha
       simp only [map_sub, map_mul, conjR_conjR] at h'
@@ -329,26 +330,19 @@ private theorem normalized_cube {x : ℕ} {g : R}
     rw [ht, mul_pow, ← mul_assoc] at he
     rw [htc, mul_pow, ← mul_assoc] at hconj
     let q : R := t ^ 2 + t * conjR t + conjR t ^ 2
-    have hq : ((v : R) * a ^ 3) * q = -1 := by
-      apply mul_left_cancel₀ delta_ne
-      change _ = (z - conjR z) * (-1)
-      dsimp only [q]
-      linear_combination -he + hconj -
-        ((v : R) * a ^ 3) * (t ^ 2 + t * conjR t + conjR t ^ 2) * hdiff
-    have hqu : IsUnit q := isUnit_of_mul_isUnit_right (hq.symm ▸ isUnit_neg_one)
+    obtain ⟨hq, hqu⟩ := mul_eq_neg_one_of_delta_mul (m := (v : R) * a ^ 3) (w := q) (by
+        dsimp only [q]
+        linear_combination -he + hconj -
+          ((v : R) * a ^ 3) * (t ^ 2 + t * conjR t + conjR t ^ 2) * hdiff)
     refine ⟨t, hqu.unit, ?_, Or.inl ⟨rfl, hdiff, hqu.unit_spec⟩⟩
     rw [hqu.unit_spec, one_mul]
     linear_combination q * he + t ^ 3 * hq
   · rw [conj_delta] at hconj
     let a := b + conjR b
-    have hav : IsUnit a := by
-      have heq : delta * ((v : R) * a * (b ^ 2 - b * conjR b + conjR b ^ 2)) = delta * (-1) := by
-        change _ = (z - conjR z) * (-1)
+    have hav : IsUnit a :=
+      (mul_eq_neg_one_of_delta_mul (m := (v : R) * (b ^ 2 - b * conjR b + conjR b ^ 2)) (by
         dsimp only [a]
-        linear_combination -he + hconj
-      have hunit : IsUnit ((v : R) * a * (b ^ 2 - b * conjR b + conjR b ^ 2)) :=
-        (mul_left_cancel₀ delta_ne heq).symm ▸ isUnit_neg_one
-      exact isUnit_of_mul_isUnit_right (isUnit_of_mul_isUnit_left hunit)
+        linear_combination -he + hconj)).2
     have hac : conjR a = a := by simp [a, conjR_conjR, add_comm]
     obtain ⟨t, ht⟩ := (hav.dvd : a ∣ b)
     have htc := congrArg conjR ht
@@ -363,13 +357,10 @@ private theorem normalized_cube {x : ℕ} {g : R}
       rw [hconj, htc]
       ring
     let q : R := t ^ 2 - t * conjR t + conjR t ^ 2
-    have hq : ((v : R) * a ^ 3) * q = -1 := by
-      apply mul_left_cancel₀ delta_ne
-      change _ = (z - conjR z) * (-1)
-      dsimp only [q]
-      linear_combination -he' + hc' - delta * ((v : R) * a ^ 3) *
-        (t ^ 2 - t * conjR t + conjR t ^ 2) * hdiff
-    have hqu : IsUnit q := isUnit_of_mul_isUnit_right (hq.symm ▸ isUnit_neg_one)
+    obtain ⟨hq, hqu⟩ := mul_eq_neg_one_of_delta_mul (m := (v : R) * a ^ 3) (w := q) (by
+        dsimp only [q]
+        linear_combination -he' + hc' - delta * ((v : R) * a ^ 3) *
+          (t ^ 2 - t * conjR t + conjR t ^ 2) * hdiff)
     refine ⟨t, hqu.unit, ?_, Or.inr ⟨rfl, hdiff, hqu.unit_spec⟩⟩
     rw [hqu.unit_spec]
     linear_combination q * he' + delta * t ^ 3 * hq
