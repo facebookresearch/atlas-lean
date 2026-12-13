@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/FinitelyForcibleOptimumOWR4212Problem011Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "580b20cff45b14524eba4319a01d667cb4f22ce33ebe494b67313c073d493b3b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978) Also: move the graphon predicate to MathlibExt for the four-cycle inequality. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "493e501b924a93a6e698b3159ad20dfb0f586ac8ba5b3ac7a2e6c96982c73f28"}
-  ]
-}
