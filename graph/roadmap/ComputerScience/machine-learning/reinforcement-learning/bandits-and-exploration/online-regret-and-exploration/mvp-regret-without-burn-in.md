@@ -30,7 +30,7 @@ If $K \le BSAH$ with $B = 4000 (\log_2 K)^3 \log(3SAH) \log(1/\delta')$ and $\de
 
 ## Background
 
-- [Minimax regret lower bound for episodic MDPs with stage-dependent transitions](episodic-minimax-regret-lower-bound.md): for per-step rewards in $[0, 1]$, a worst-case expected lower bound of order $\sqrt{SAH^3K}$ for $K \ge HSA$, under that page's assumptions on the sizes $S$ and $A$, the tree and its depth (for $A = 1$ the regret is zero). The bound above matches it up to logarithmic factors.
+- [Minimax regret lower bound for episodic MDPs with stage-dependent transitions](episodic-regret-lower-bound/minimax-regret-lower-bound-with-stage-dependent-transitions.md): for per-step rewards in $[0, 1]$, a worst-case expected lower bound of order $\sqrt{SAH^3K}$ for $K \ge HSA$, under that page's assumptions on the sizes $S$ and $A$, the tree and its depth (for $A = 1$ the regret is zero). The bound above matches it up to logarithmic factors.
 - [Regret bound for UCBVI with Bernstein bonuses](ucbvi-bernstein-regret-bound.md): an earlier asymptotically optimal bound, which reaches the order $\sqrt{SAH^3K}$ only after a number of episodes polynomial in $S$, $A$ and $H$.
 
 ## Remarks

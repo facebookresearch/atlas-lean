@@ -13,7 +13,7 @@ Learning to act in an unknown finite MDP from the learner's own trajectories: re
 - [Learning-rate weights of optimistic Q-learning](learning-rate-weights-of-optimistic-q-learning.md)
 - [Regret bound for Q-learning with Hoeffding bonuses](optimistic-q-learning-hoeffding-regret-bound.md)
 - [Regret bound for Q-learning with Bernstein bonuses](optimistic-q-learning-bernstein-regret-bound.md)
-- [Minimax regret lower bound for episodic MDPs with stage-dependent transitions](episodic-minimax-regret-lower-bound.md)
+- [Episodic regret lower bound](episodic-regret-lower-bound/README.md)
 - [Modified Monotonic Value Propagation](modified-monotonic-value-propagation.md)
 - [Value decomposition along an episode of modified Monotonic Value Propagation](mvp-value-decomposition.md)
 - [Inverse batch sizes of modified Monotonic Value Propagation sum to at most $2SAH\log_2 K$ for $K\ge2$](mvp-inverse-batch-size-sum.md)
