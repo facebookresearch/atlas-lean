@@ -32,7 +32,7 @@ $$
 
 - For the forward implication, Shen invokes the Valabrega–Valla criterion for the initial form of the reduction generator (v2, §3.2, p. 8).
 - Herzog's presentation, as recalled in Theorem 3.1 (v2, p. 7), gives the binomial relations among the three monomial generators, distinguishing the Gorenstein case from the non-Gorenstein case.
-- Corollary 3.2 (v2, p. 7) gives the tangent-cone criteria for those presentations, which Shen checks using the equality of the two indices in the converse (v2, pp. 8–10).
+- Corollary 3.2 (v2, p. 7) supplies the presentation-specific tangent-cone criteria; in the symmetric subcase (ii), Shen instead uses the unique representation of the largest Apéry element and Remarks 2.3–2.4 (v2, p. 3) to obtain a Gorenstein tangent cone from equality of the indices, so [A Gorenstein local ring is Cohen–Macaulay](../../../RingTheory/local-rings/depth-and-regular-sequences/gorenstein-cohen-macaulay.md) applies at its homogeneous maximal ideal (proof of Theorem 3.3, v2, p. 8).
 
 ## Expansion
 
