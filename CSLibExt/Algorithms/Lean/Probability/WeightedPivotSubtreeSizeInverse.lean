@@ -19,7 +19,8 @@ namespace PivotSize
 open Finset
 
 /-- **A tag’s mean subtree size sums its interval winning shares.**
-Independent exponential priorities use the smaller clock first. A tag is ancestor
+On finitely many tags, independent exponential priorities use the smaller clock first. A tag is
+ancestor
 of another precisely when it is first on their closed intervening interval. The
 interval includes both endpoints; its share includes the tag itself as a descendant.
 
