@@ -7,6 +7,7 @@
 - [Reciprocal sum of the amicable numbers in $\mathcal A_0$](a0-reciprocal-sum.md)
 - [Amicable pairs with a member in $\mathcal A_1$](a1-pairs-reciprocal-sum.md)
 - [Amicable pairs with a member in $\mathcal A_2$](a2-pairs-reciprocal-sum.md)
+- [Proof steps for amicable pairs with a member in $\mathcal A_2$](a2-pairs-reciprocal-sum-proof/README.md)
 - [Amicable pairs in $\mathcal A_3$](a3-pairs-reciprocal-sum.md)
 - [Even amicable numbers of moderate size](even-amicables-of-moderate-size.md)
 - [Amicable pairs with a member in $\mathcal A_4$](a4-pairs-reciprocal-sum.md)

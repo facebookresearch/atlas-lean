@@ -12,18 +12,19 @@ $\mathcal A_2$ is less than $4.500$.
 
 ## Proof depends on
 
-The estimates and computations are specified under Expansion.
+- [Even amicable numbers in case (1) of $\mathcal A_2$](a2-pairs-reciprocal-sum-proof/a2-even-case.md)
+- [Odd amicable numbers in case (2) of $\mathcal A_2$](a2-pairs-reciprocal-sum-proof/a2-odd-case.md)
+- [Amicable numbers in case (3) of $\mathcal A_2$](a2-pairs-reciprocal-sum-proof/a2-square-largest-prime-case.md)
 
-## Expansion
+## Remarks
 
-This node is still to be broken down. Nguyen and Pomerance treat the three cases of $\mathcal A_2$
+Nguyen and Pomerance treat the three cases of $\mathcal A_2$
 separately. They compute the reciprocal sum $S$ of the odd proper prime powers,
 $0.1064900 < S < 0.1064901$ (3.5), bound reciprocal sums and counts of proper prime powers by their
 estimates (3.6) and (3.7), and sum over the intervals $(e^{k-1}, e^k)$ with their Lemmas 2.2 and 2.3,
 the multipliers of §3.2 and the fact (Lee, their reference [11]) that no member of an even–even pair is
 divisible by $3$. The contributions are computed: less than $2.6906$ in the even case, less than
-$1.1306$ in the odd case, and the sums $< 0.6781$ and $< 10^{-29}$ in the case $P(n)^2 \mid n$. A
-good expansion states these estimates and the computations.
+$1.1306$ in the odd case, and the sums $< 0.6781$ and $< 10^{-29}$ in the case $P(n)^2 \mid n$.
 
 ## Sources
 
