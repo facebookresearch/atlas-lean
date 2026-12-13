@@ -20,6 +20,7 @@ public import MathlibExt.Topology.Maps.IrreducibleSurjection
 public import Counterexamples.SeparableNotSecondCountable
 public import Mathlib.Topology.UnitInterval
 public import Mathlib.Topology.Maps.Proper.Basic
+import Mathlib.Topology.Order.MonotoneContinuity
 import Mathlib.Tactic
 
 /-! # The irreducible projection of the split interval -/
@@ -50,14 +51,8 @@ private lemma right_interval {U : Set (ℝ ×ₗ Bool)} {x : ℝ} (h : U ∈ �
     Prod.Lex.toLex_lt_toLex.mpr (.inl hy.2)⟩⟩
 
 private lemma pr_cont : Continuous pr := by
-  apply OrderTopology.continuous_iff.mpr; intro a
-  have hl : pr ⁻¹' Ioi a = Ioi (toLex (a,true)) := by
-    ext p; obtain ⟨⟨x,b⟩,rfl⟩ := toLex.surjective p
-    simp [pr, Prod.Lex.toLex_lt_toLex, b.le_true.not_gt]
-  have hr : pr ⁻¹' Iio a = Iio (toLex (a,false)) := by
-    ext p; obtain ⟨⟨x,b⟩,rfl⟩ := toLex.surjective p
-    simp [pr, Prod.Lex.toLex_lt_toLex, b.false_le.not_gt]
-  rw [hl,hr]; exact ⟨isOpen_Ioi,isOpen_Iio⟩
+  exact (show Monotone pr from fun _ _ h ↦ Prod.Lex.monotone_fst _ _ h).continuous_of_surjective
+    (fun x ↦ ⟨toLex (x,false), rfl⟩)
 
 private lemma pr_proper : IsProperMap pr := by
   apply isProperMap_iff_isClosedMap_and_compact_fibers.mpr; refine ⟨pr_cont,?_,?_⟩

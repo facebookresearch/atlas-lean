@@ -94,12 +94,18 @@ example {Y : Type*} [TopologicalSpace Y] [BaireSpace Y] (C : Set (Y × I)) (hC :
   have tests := metric_coordinate (f := f) hi.1 hc hcl g
     (fun x z he hg ↦ Subtype.ext (Prod.ext he hg))
   let S := singletonValues f
-  let e := IsHomeomorph.homeomorph _ (singleton_homeomorph hi.1 hc hcl)
+  let e := IsHomeomorph.homeomorph _ (singleton_homeomorph hc hcl)
   let s : C(S, I) := ⟨fun y ↦ g (e.symm y).val, g.continuous.comp
     (continuous_subtype_val.comp e.symm.continuous)⟩
   refine ⟨S,tests.1,(tests.2.2 inferInstance).2 hi,s,?_⟩
   intro y; have H := hKC (e.symm y).val.prop
   have he : f (e.symm y).val = y.val := congrArg Subtype.val (e.apply_symm_apply y)
   change (y.val,(e.symm y).val.val.2) ∈ C; rw [← he]; exact H
+
+-- The map misses true, but the restriction over the actual singleton values is a homeomorphism.
+example : IsHomeomorph ((singletonValues (fun _ : Unit ↦ false)).restrictPreimage
+    (fun _ : Unit ↦ false)) ∧ ¬ Surjective (fun _ : Unit ↦ false) := by
+  exact ⟨singleton_homeomorph continuous_const continuous_const.isClosedMap,
+    fun h ↦ by obtain ⟨x,hx⟩ := h true; cases hx⟩
 
 end SingletonFiberTest

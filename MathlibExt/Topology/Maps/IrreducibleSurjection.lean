@@ -55,7 +55,7 @@ private lemma single_iff (hs : Surjective f) (y : Y) :
   constructor
   · rintro ⟨x,h⟩; rw [h]; exact subsingleton_singleton
   · intro h; obtain ⟨x,hx⟩ := hs y
-    exact ⟨x, Subset.antisymm (fun _ hz ↦ h hz hx) (singleton_subset_iff.mpr hx)⟩
+    exact ⟨x, h.eq_singleton_of_mem hx⟩
 
 variable [TopologicalSpace X]
 
@@ -97,7 +97,9 @@ Suppose every fiber of $f:X\to Y$ is compact. Inside any prescribed closed set $
 onto $Y$ there is a closed $K\subseteq C$ on which the restriction of $f$ is an irreducible
 surjection. The base need not have a topology, and the whole source need not be compact.
 
-Source: Fiberwise minimality argument derived here for irreducible restrictions. The classical
+Source: The fiberwise formulation extends the compact-source reduction already formalized in
+Mathlib as `exists_compact_surjective_zorn_subset`, attributed there to A. M. Gleason,
+*Projective topological spaces*, Lemma 2.4. Only the fibers need be compact here. The classical
 notion is recalled by M. I. Cortez and T. Hauser, [*A note on the structural stability of
 almost one-to-one maps*](https://arxiv.org/pdf/2509.23015v1), §1, p. 2. -/
 theorem minimal_restriction (hf : ∀ y, IsCompact (f ⁻¹' {y})) {C : Set X} (hC : IsClosed C)
@@ -136,20 +138,27 @@ variable [TopologicalSpace Y]
 
 /-- **Restriction to the singleton values is a homeomorphism.**
 
-For a continuous, closed surjection $f$, restrict the base to the set of values whose fiber
+For a continuous closed map $f$, restrict the base to the set of values whose fiber
 has exactly one point and the source to its entire inverse image. The resulting map is a
 homeomorphism, with no separation, density or metrizability assumptions.
 
 Source: Derived here for the injectivity locus in M. I. Cortez and T. Hauser,
 [*A note on the structural stability of almost one-to-one maps*](https://arxiv.org/pdf/2509.23015v1),
 §1, pp. 1–2. -/
-theorem singleton_homeomorph (hs : Surjective f) (hc : Continuous f) (hcl : IsClosedMap f) :
+theorem singleton_homeomorph (hc : Continuous f) (hcl : IsClosedMap f) :
     IsHomeomorph ((singletonValues f).restrictPreimage f) := by
   apply isHomeomorph_iff_continuous_isClosedMap_bijective.mpr
-  refine ⟨hc.restrictPreimage, hcl.restrictPreimage _, ?_, restrictPreimage_surjective _ hs⟩
-  intro x z he; apply Subtype.ext
-  have hx := (single_iff hs _).mp x.prop
-  exact hx rfl (congrArg Subtype.val he).symm
+  refine ⟨hc.restrictPreimage, hcl.restrictPreimage _, ?_, ?_⟩
+  · intro x z he
+    obtain ⟨a, ha⟩ := x.prop
+    apply Subtype.ext
+    apply (subsingleton_of_subset_singleton ha.le)
+    · exact rfl
+    · exact (congrArg Subtype.val he).symm
+  · rintro ⟨y, hy⟩
+    obtain ⟨a, ha⟩ := hy
+    have he : f a = y := ha.ge (mem_singleton a)
+    exact ⟨⟨a, show f a ∈ singletonValues f by rw [he]; exact ⟨a,ha⟩⟩, Subtype.ext he⟩
 
 omit [TopologicalSpace Y] in
 private lemma of_dense (hs : Surjective f) (hd : Dense (f ⁻¹' singletonValues f)) :
