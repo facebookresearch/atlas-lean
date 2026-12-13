@@ -79,7 +79,7 @@ Sources:
   regular graphs", European Journal of Combinatorics 1 (1980), no. 4, 311–316,
   doi:10.1016/S0195-6698(80)80030-8.
 - R. van der Hofstad, *Random Graphs and Complex Networks, Volume 1*, Cambridge University
-  Press, 2017, §7.2.
+  Press, 2017, §7.2. (not read; unverified)
 - M. E. J. Newman, Networks, 2nd ed., Oxford University Press, 2018, Section 12.2,
   doi:10.1093/oso/9780198805090.001.0001.
 - S. Janson, *The probability that a random multigraph is simple*,
@@ -178,7 +178,7 @@ private theorem uniformLaw {n : ℕ} [NeZero n] (d : Fin n → ℕ) (m : ℕ)
 sum $2m$ on a nonempty vertex set, a natural-valued matrix occurs with positive probability
 exactly when it is symmetric, has the prescribed row sums and has even diagonal. Entries
 count stubs: a loop contributes twice to a diagonal entry. The probability of a matrix is
-the fraction of all labelled pairings giving that matrix, not a uniform mass on matrices.
+the fraction of all labelled pairings giving that matrix.
 
 Source: S. Janson, *The probability that a random multigraph is simple*,
 [§§1–2, pp. 1 and 5](https://arxiv.org/pdf/math/0609802v1#page=5), for the uniform partition
