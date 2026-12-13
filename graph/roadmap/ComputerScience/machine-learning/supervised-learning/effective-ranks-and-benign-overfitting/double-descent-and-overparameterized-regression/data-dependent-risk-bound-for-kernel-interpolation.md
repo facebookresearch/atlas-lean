@@ -22,10 +22,6 @@ $$
 
 The two terms of $\phi_{n,d}$, with the matching terms of $\epsilon(n, d)$, bound the variance $\mathbf{V}$ and the bias $\mathbf{B}$ of the [bias–variance decomposition](bias-variance-decomposition-of-kernel-interpolation.md), respectively.
 
-## Remarks
-
-The source's claims beyond the statement above. "Without loss of generality, we take as an illustration the nonlinearity $h(t) = \exp(2t)$ and $K(x, x') = \exp(2\langle x, x'\rangle/d)$, with the implicit regularization $\mathbf{r} := \gamma/\beta \asymp (\operatorname{Tr}(\Sigma_d)/d)^2$. In our discussion, we take both $n$ and $d$ large enough so that the residuals in Theorem 1 are negligible." (Section 4, p. 1334.) "For simplicity, we consider Gaussian $\mathbf{x}$. Corollary 4.1 (General spectral decay: $n > d$). Consider general eigenvalue decay with $\|\Sigma_d\|_{\mathrm{op}} \le 1$. Then with high probability, $\mathbf{V} \precsim \frac{\operatorname{Tr}(\Sigma_d^{-1})}{n}$, $\mathbf{B} \precsim \mathbf{r} + \frac{\operatorname{Tr}(\Sigma_d)}{d}$." (Section 4, p. 1335.) "Again consider $\mathbf{x}$ being Gaussian for simplicity." (Section 4, p. 1336.) "Corollary 4.2 (General spectral decay: $d > n$). With high probability, it holds that $\mathbf{V} \precsim \frac{n}{d} \frac{1}{4\mathbf{r}}$, $\mathbf{B} \precsim \mathbf{r} + \frac{\operatorname{Tr}(\Sigma_d)}{d}$." (Section 4, p. 1337.)
-
 ## Depends on
 
 - [High-dimensional inner-product kernel model](high-dimensional-inner-product-kernel-model.md)
@@ -40,4 +36,4 @@ The source's claims beyond the statement above. "Without loss of generality, we 
 
 ## Sources
 
-- T. Liang and A. Rakhlin, *Just interpolate: Kernel "Ridgeless" regression can generalize*, The Annals of Statistics 48(3) (2020), 1329–1347, <https://doi.org/10.1214/19-AOS1849>, Section 3, Theorem 1, Eqs. (3.4)–(3.5), p. 1333, and the remark after it on its two terms; Section 5, p. 1337 (the proof through Lemma 5.1 and Sections 5.2 and 5.3); Section 4, pp. 1334–1337, and Corollaries 4.1 and 4.2, quoted under Remarks; read in the authors' copy of the published article, <http://tyliang.github.io/papers/2020-liang-rakhlin-aos/LR-2020-AOS.pdf>.
+- T. Liang and A. Rakhlin, *Just interpolate: Kernel "Ridgeless" regression can generalize*, The Annals of Statistics 48(3) (2020), 1329–1347, <https://doi.org/10.1214/19-AOS1849>, Section 3, Theorem 1, Eqs. (3.4)–(3.5), p. 1333, and the remark after it on its two terms; Section 5, p. 1337 (the proof through Lemma 5.1 and Sections 5.2 and 5.3); read in the authors' copy of the published article, <http://tyliang.github.io/papers/2020-liang-rakhlin-aos/LR-2020-AOS.pdf>.

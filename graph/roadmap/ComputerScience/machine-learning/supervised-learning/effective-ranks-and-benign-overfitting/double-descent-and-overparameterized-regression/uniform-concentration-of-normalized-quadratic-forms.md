@@ -16,6 +16,10 @@ where $\delta_{ij}$ is the Kronecker delta.
 
 None.
 
+## Expansion
+
+- A settling source for this bound in published form: the published supplement's Proposition A.1, or another refereed statement of it.
+
 ## Sources
 
 - T. Liang and A. Rakhlin, Supplement to *Just interpolate: Kernel "Ridgeless" regression can generalize*, The Annals of Statistics 48(3) (2020), <https://doi.org/10.1214/19-AOS1849SUPP>; read in the authors' version, arXiv:1808.00387v2 (2019), numbering and page numbers of that version: Appendix A, Proposition A.1 (adapted from Lemma A.3 of El Karoui (2010)), p. 23.

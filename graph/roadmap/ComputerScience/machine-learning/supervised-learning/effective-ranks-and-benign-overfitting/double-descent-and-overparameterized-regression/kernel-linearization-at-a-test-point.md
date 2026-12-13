@@ -16,6 +16,10 @@ where $\mathbf{x}$ is a fresh draw from the marginal law $\mu$, independent of $
 
 - [Uniform concentration of normalized quadratic forms](uniform-concentration-of-normalized-quadratic-forms.md)
 
+## Expansion
+
+- A settling source for this bound in published form, with its probability clause: the published supplement's Lemma B.2, or another refereed statement of it.
+
 ## Sources
 
 - T. Liang and A. Rakhlin, *Just interpolate: Kernel "Ridgeless" regression can generalize*, The Annals of Statistics 48(3) (2020), 1329–1347, <https://doi.org/10.1214/19-AOS1849>, Section 5.2, Eq. (5.9), p. 1339, which restates the bound of Lemma B.2 with $K^{\mathrm{lin}}(x, X)$ of Eq. (5.6).
