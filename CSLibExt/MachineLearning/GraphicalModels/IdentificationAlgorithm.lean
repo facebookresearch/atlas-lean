@@ -354,65 +354,18 @@ theorem line4_guard_iff {T : Finset V} (hT : T ≠ ∅) :
       simp only [cComponentsIn, Finset.mem_image] at hmem ⊢
       obtain ⟨v, hvT, hveq⟩ := hmem
       intro S hS
-      obtain ⟨w, hwT, hweq⟩ := hS
-      -- show compIn T w = T
-      have hall : G.compIn T w = T := by
-        -- w ∈ cComponent v
-        have hwIn : w ∈ (G.induce ↑T).cComponent v := by
-          have hwComp : w ∈ G.compIn T v := by rw [hveq]; exact hwT
-          unfold compIn at hwComp
-          rw [Finset.mem_filter] at hwComp
-          exact hwComp.2
-        have hcc : (G.induce ↑T).cComponent w = (G.induce ↑T).cComponent v := by
-          unfold ADMG.cComponent
-          have hmk : (G.induce ↑T).bidir.connectedComponentMk w =
-              (G.induce ↑T).bidir.connectedComponentMk v :=
-            (SimpleGraph.ConnectedComponent.mem_supp_iff _ _).mp hwIn
-          rw [hmk]
-        have hcomp : G.compIn T w = G.compIn T v := by
-          unfold compIn
-          rw [hcc]
-        rw [hcomp, hveq]
-      rw [← hweq]
-      exact hall
+      obtain ⟨w, hwT, rfl⟩ := hS
+      -- `w ∈ T = compIn T v`, so `compIn T w = compIn T v = T`
+      have hwComp : w ∈ G.compIn T v := by rw [hveq]; exact hwT
+      rw [G.compIn_eq_of_mem hwComp, hveq]
   · intro h
     rw [h]
     exact Finset.mem_singleton_self T
 
 /-- F3: for `D ≠ ∅`, `D ∈ C(G[D]) ↔ C(G[D]) = {D}` (line 5 is "C(G) = {G}"). -/
 theorem line5_guard_iff {D : Finset V} (hD : D ≠ ∅) :
-    D ∈ G.cComponentsIn D ↔ G.cComponentsIn D = {D} := by
-  classical
-  constructor
-  · intro hmem
-    rw [Finset.eq_singleton_iff_unique_mem]
-    constructor
-    · exact hmem
-    · simp only [cComponentsIn, Finset.mem_image] at hmem ⊢
-      obtain ⟨v, hvT, hveq⟩ := hmem
-      intro S hS
-      obtain ⟨w, hwT, hweq⟩ := hS
-      have hall : G.compIn D w = D := by
-        have hwIn : w ∈ (G.induce ↑D).cComponent v := by
-          have hwComp : w ∈ G.compIn D v := by rw [hveq]; exact hwT
-          unfold compIn at hwComp
-          rw [Finset.mem_filter] at hwComp
-          exact hwComp.2
-        have hcc : (G.induce ↑D).cComponent w = (G.induce ↑D).cComponent v := by
-          unfold ADMG.cComponent
-          have hmk : (G.induce ↑D).bidir.connectedComponentMk w =
-              (G.induce ↑D).bidir.connectedComponentMk v :=
-            (SimpleGraph.ConnectedComponent.mem_supp_iff _ _).mp hwIn
-          rw [hmk]
-        have hcomp : G.compIn D w = G.compIn D v := by
-          unfold compIn
-          rw [hcc]
-        rw [hcomp, hveq]
-      rw [← hweq]
-      exact hall
-  · intro h
-    rw [h]
-    exact Finset.mem_singleton_self D
+    D ∈ G.cComponentsIn D ↔ G.cComponentsIn D = {D} :=
+  G.line4_guard_iff hD
 
 theorem line7_compIn_eq {D X : Finset V} (h4 : D \ X ∈ G.cComponentsIn (D \ X))
     {s t : V} (hs : s ∈ D \ X) (ht : t ∈ D \ X) : G.compIn D t = G.compIn D s := by
