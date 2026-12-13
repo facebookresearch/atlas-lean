@@ -33,7 +33,9 @@ namespace HomologicalComplex₂.ResolutionProductTailCoefficient
 
 variable {D : Type uD} [Category.{vD} D] [Abelian D]
 
-private theorem restrictionCompare_naturality
+/-- Native restriction homology preserves an arbitrary complex map, with the actual
+predecessor, successor and degree identifications retained. -/
+theorem restrictionCompare_naturality
     {I : Type uI} {J : Type uJ} {c : ComplexShape I} {c' : ComplexShape J}
     {X Y : HomologicalComplex D c'} (φ : X ⟶ Y) (e : c.Embedding c') [e.IsRelIff]
     (i j k : I) (hi : c.prev j = i) (hk : c.next j = k)
@@ -65,14 +67,16 @@ private theorem restrictionCompare_naturality
     ShortComplex.homologyMap_comp, Category.assoc] using
       congrArg (fun f => ShortComplex.homologyMap f) h
 
-private def quotientTranslatedIso
+/-- The actual adjacent-tail quotient is the translated original horizontal row. -/
+def quotientTranslatedIso
     (B : HomologicalComplex₂ Dᵒᵖ (.down ℤ) (.down ℤ)) [B.HasTotal (.down ℤ)] (p : ℤ) :
     cokernel (B.dualResolutionTailMap p (p + 1) (by omega)) ≅
       (B.resolutionLayerTranslatedRow p).unop :=
   B.dualResolutionAdjacentQuotientIsoLayer p ≪≫ B.dualResolutionLayerTranslatedRowIso p
 
 @[reassoc]
-private theorem quotientTranslated_projection
+/-- The translated-row comparison retains the original diagonal tail projection. -/
+theorem quotientTranslated_projection
     (B : HomologicalComplex₂ Dᵒᵖ (.down ℤ) (.down ℤ)) [B.HasTotal (.down ℤ)] (p n : ℤ) :
     (cokernel.π (B.dualResolutionTailMap p (p + 1) (by omega))).f n ≫
         (quotientTranslatedIso B p).hom.f n =
