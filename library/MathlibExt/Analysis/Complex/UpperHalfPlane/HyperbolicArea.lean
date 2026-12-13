@@ -401,6 +401,24 @@ private theorem hypArea_two_thirds_general {c r α β : ℝ} (hr : 0 < r) (hα :
     congr 1; ring
   · filter_upwards with x using by unfold semicircleHeight; positivity
 
+/-- If `c₁ - r₁ cos α₁ = c₂ - r₂ cos α₂` and `r₁ sin α₁ = r₂ sin α₂`, so that the points
+`c₁ + r₁ e ^ {i (π - α₁)}` and `c₂ + r₂ e ^ {i (π - α₂)}` agree, then for every real `x` the
+difference of radicands `(r₂ ^ 2 - (x - c₂) ^ 2) - (r₁ ^ 2 - (x - c₁) ^ 2)` equals
+`(x - (c₁ - r₁ cos α₁)) * (2 * (c₂ - c₁))`. -/
+private lemma semicircle_radicand_sub_of_common_point {c₁ r₁ α₁ c₂ r₂ α₂ : ℝ}
+    (hAx : c₁ - r₁ * Real.cos α₁ = c₂ - r₂ * Real.cos α₂)
+    (hAy : r₁ * Real.sin α₁ = r₂ * Real.sin α₂) (x : ℝ) :
+    (r₂ ^ 2 - (x - c₂) ^ 2) - (r₁ ^ 2 - (x - c₁) ^ 2) =
+      (x - (c₁ - r₁ * Real.cos α₁)) * (2 * (c₂ - c₁)) := by
+  have hDA : (r₂ ^ 2 - (c₁ - r₁ * Real.cos α₁ - c₂) ^ 2) -
+      (r₁ ^ 2 - (c₁ - r₁ * Real.cos α₁ - c₁) ^ 2) = 0 := by
+    rw [show c₁ - r₁ * Real.cos α₁ - c₂ = -(r₂ * Real.cos α₂) by linarith,
+      show c₁ - r₁ * Real.cos α₁ - c₁ = -(r₁ * Real.cos α₁) by ring]
+    have e1 := Real.sin_sq_add_cos_sq α₁; have e2 := Real.sin_sq_add_cos_sq α₂
+    have : (r₁ * Real.sin α₁) ^ 2 = (r₂ * Real.sin α₂) ^ 2 := by rw [hAy]
+    nlinarith
+  linear_combination hDA
+
 /-- In the configuration of `volume_triangle_of_vertical_side`, the centre of the first semicircle
 lies to the left of that of the second. -/
 private theorem centre_lt_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r₂ α₂ β₂ : ℝ}
@@ -413,15 +431,7 @@ private theorem centre_lt_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r₂ α�
   set xA := c₁ - r₁ * Real.cos α₁
   set xB := c₁ + r₁ * Real.cos β₁
   set D : ℝ → ℝ := fun x => (r₂ ^ 2 - (x - c₂) ^ 2) - (r₁ ^ 2 - (x - c₁) ^ 2) with hD
-  have hDaff : ∀ x, D x = D xA + (x - xA) * (2 * (c₂ - c₁)) := by
-    intro x; simp only [hD]; ring
-  have hDA : D xA = 0 := by
-    simp only [hD, xA]
-    rw [show c₁ - r₁ * Real.cos α₁ - c₂ = -(r₂ * Real.cos α₂) by linarith,
-      show c₁ - r₁ * Real.cos α₁ - c₁ = -(r₁ * Real.cos α₁) by ring]
-    have e1 := Real.sin_sq_add_cos_sq α₁; have e2 := Real.sin_sq_add_cos_sq α₂
-    have : (r₁ * Real.sin α₁) ^ 2 = (r₂ * Real.sin α₂) ^ 2 := by rw [hAy]
-    nlinarith
+  have hDaff : ∀ x, D x = (x - xA) * (2 * (c₂ - c₁)) := semicircle_radicand_sub_of_common_point hAx hAy
   have hDB : 0 < D xB := by
     simp only [hD, xB]
     rw [show c₁ + r₁ * Real.cos β₁ - c₂ = r₂ * Real.cos β₂ by linarith,
@@ -435,7 +445,7 @@ private theorem centre_lt_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r₂ α�
       rw [← Real.cos_pi_sub]
       exact Real.cos_lt_cos_of_nonneg_of_le_pi hβ₁.le (by linarith) (by linarith)
     simp only [xA, xB]; nlinarith
-  have := hDaff xB; rw [hDA, zero_add] at this
+  have := hDaff xB
   by_contra hneg; push Not at hneg
   have : (xB - xA) * (2 * (c₂ - c₁)) ≤ 0 :=
     mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
@@ -485,40 +495,7 @@ private theorem hypArea_triangle_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r�
   set R2 := regionAboveR2 (c₂ - r₂ * Real.cos α₂) (c₂ + r₂ * Real.cos β₂) (semicircleHeight c₂ r₂)
   set xA := c₁ - r₁ * Real.cos α₁
   set xB := c₁ + r₁ * Real.cos β₁
-  -- over `(xA, xB]`, the semicircle through `A` and `C` is above the one through `A` and `B`
-  set D : ℝ → ℝ := fun x => (r₂ ^ 2 - (x - c₂) ^ 2) - (r₁ ^ 2 - (x - c₁) ^ 2) with hD
-  have hDaff : ∀ x, D x = D xA + (x - xA) * (2 * (c₂ - c₁)) := by
-    intro x; simp only [hD]; ring
-  have hDA : D xA = 0 := by
-    simp only [hD, xA]
-    rw [show c₁ - r₁ * Real.cos α₁ - c₂ = -(r₂ * Real.cos α₂) by linarith,
-      show c₁ - r₁ * Real.cos α₁ - c₁ = -(r₁ * Real.cos α₁) by ring]
-    have e1 := Real.sin_sq_add_cos_sq α₁; have e2 := Real.sin_sq_add_cos_sq α₂
-    have : (r₁ * Real.sin α₁) ^ 2 = (r₂ * Real.sin α₂) ^ 2 := by rw [hAy]
-    nlinarith
-  have hDB : 0 < D xB := by
-    simp only [hD, xB]
-    rw [show c₁ + r₁ * Real.cos β₁ - c₂ = r₂ * Real.cos β₂ by linarith,
-      show c₁ + r₁ * Real.cos β₁ - c₁ = r₁ * Real.cos β₁ by ring]
-    have e1 := Real.sin_sq_add_cos_sq β₁; have e2 := Real.sin_sq_add_cos_sq β₂
-    have hs1 : 0 < r₁ * Real.sin β₁ := mul_pos hr₁ (Real.sin_pos_of_pos_of_lt_pi hβ₁ (by linarith))
-    have : (r₁ * Real.sin β₁) ^ 2 < (r₂ * Real.sin β₂) ^ 2 := by nlinarith
-    nlinarith
-  have hxAB : xA < xB := by
-    have hlt : -Real.cos α₁ < Real.cos β₁ := by
-      rw [← Real.cos_pi_sub]
-      exact Real.cos_lt_cos_of_nonneg_of_le_pi hβ₁.le (by linarith) (by linarith)
-    simp only [xA, xB]; nlinarith
-  have hDpos : ∀ x, xA < x → x ≤ xB → 0 < D x := by
-    intro x h1 h2
-    rw [hDaff, hDA, zero_add]
-    have := hDaff xB; rw [hDA, zero_add] at this
-    have hslope : 0 < 2 * (c₂ - c₁) := by
-      by_contra hneg; push Not at hneg
-      have : (xB - xA) * (2 * (c₂ - c₁)) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (by linarith) hneg
-      linarith
-    exact mul_pos (by linarith) hslope
+  -- over `(xA, xB)`, the semicircle through `A` and `C` is above the one through `A` and `B`
   have hsub : R2 ⊆ R1 := by
     rintro ⟨x, y⟩ ⟨⟨hx1, hx2⟩, hy⟩
     simp only at hx1 hx2 hy
@@ -528,8 +505,10 @@ private theorem hypArea_triangle_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r�
     change semicircleHeight c₁ r₁ x ≤ semicircleHeight c₂ r₂ x
     unfold semicircleHeight
     apply Real.sqrt_le_sqrt
-    have := hDpos x hx1' hx2'.le
-    simp only [hD] at this; linarith
+    have hc := centre_lt_of_vertical_side hr₁ hα₁ hβ₁ h₁ hAx hAy hBC hCB
+    have hD : (r₂ ^ 2 - (x - c₂) ^ 2) - (r₁ ^ 2 - (x - c₁) ^ 2) = (x - xA) * (2 * (c₂ - c₁)) :=
+      semicircle_radicand_sub_of_common_point hAx hAy x
+    nlinarith [mul_pos (sub_pos.2 hx1') (sub_pos.2 hc)]
   set μ := (volume : Measure (ℝ × ℝ)).withDensity fun p => ENNReal.ofReal (p.2 ^ (-2 : ℝ))
   have hareaμ : ∀ S, MeasurableSet S → hypArea S = μ S := fun S hS => by
     rw [hypArea, withDensity_apply _ hS]
@@ -544,6 +523,14 @@ private theorem hypArea_triangle_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r�
     (by rw [hA2]; exact ENNReal.ofReal_ne_top), hA1, hA2,
     ← ENNReal.ofReal_sub _ (by linarith)]
   congr 1; ring
+
+/-- For `0 ≤ β < π`, the angle between `i` and `i e ^ {i β}` is `β`. -/
+private lemma angle_I_I_mul_exp {β : ℝ} (hβ : 0 ≤ β) (hβπ : β < π) :
+    InnerProductGeometry.angle Complex.I (Complex.I * Complex.exp (β * Complex.I)) = β := by
+  have hI := Complex.angle_mul_left Complex.I_ne_zero (Complex.exp (β * Complex.I)) 1
+  rw [mul_one] at hI
+  rw [InnerProductGeometry.angle_comm, hI, Complex.angle_exp_one,
+    (toIocMod_eq_self _).2 ⟨by linarith [pi_pos], by linarith⟩, abs_of_nonneg hβ]
 
 private theorem angles_triangle_of_vertical_side {α₁ α₂ β₁ β₂ : ℝ} (hα₂ : 0 < α₂) (hα₁₂ : α₂ < α₁)
     (hα₁ : α₁ < π) (hβ₁ : 0 < β₁) (hβ₁' : β₁ < π) (hβ₂ : 0 < β₂) (hβ₂' : β₂ < π) :
@@ -565,11 +552,7 @@ private theorem angles_triangle_of_vertical_side {α₁ α₂ β₁ β₂ : ℝ}
       (toIocMod_eq_self _).2, abs_of_neg (by linarith)]
     · ring
     · exact ⟨by linarith, by linarith⟩
-  · rw [Complex.angle_eq_abs_arg Complex.I_ne_zero
-      (mul_ne_zero Complex.I_ne_zero (Complex.exp_ne_zero _)),
-      div_mul_eq_div_div, div_self Complex.I_ne_zero, one_div, ← Complex.exp_neg, ← neg_mul,
-      ← Complex.ofReal_neg, Complex.arg_exp_mul_I, (toIocMod_eq_self _).2, abs_neg, abs_of_pos hβ₁]
-    exact ⟨by linarith, by linarith⟩
+  · exact angle_I_I_mul_exp hβ₁.le hβ₁'
   · have heq : -Complex.I / (Complex.I * Complex.exp (β₂ * Complex.I)) =
         Complex.exp (((π - β₂) : ℝ) * Complex.I) := by
       rw [neg_div, div_mul_eq_div_div, div_self Complex.I_ne_zero, one_div, ← Complex.exp_neg,
@@ -656,12 +639,7 @@ theorem angle_I_tangent_semicircle {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ �
         (-(Complex.I * Complex.exp (((π - α) : ℝ) * Complex.I))) = α := by
   have hpi := pi_pos
   constructor
-  · rw [Complex.angle_eq_abs_arg Complex.I_ne_zero
-      (mul_ne_zero Complex.I_ne_zero (Complex.exp_ne_zero _)),
-      div_mul_eq_div_div, div_self Complex.I_ne_zero, one_div, ← Complex.exp_neg, ← neg_mul,
-      ← Complex.ofReal_neg, Complex.arg_exp_mul_I, (toIocMod_eq_self _).2, abs_neg,
-      abs_of_nonneg hβ]
-    exact ⟨by linarith, by linarith⟩
+  · exact angle_I_I_mul_exp hβ (by linarith)
   · have hne : -(Complex.I * Complex.exp (((π - α) : ℝ) * Complex.I)) ≠ 0 :=
       neg_ne_zero.2 (mul_ne_zero Complex.I_ne_zero (Complex.exp_ne_zero _))
     have heq : Complex.I / -(Complex.I * Complex.exp (((π - α) : ℝ) * Complex.I)) =

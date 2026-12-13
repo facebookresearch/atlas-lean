@@ -103,6 +103,31 @@ theorem sum_norm_sq_dftFun (f : G → ℂ) :
       _ = (Fintype.card G : ℂ) * ∑ x : G, ((‖f x‖ : ℂ)) ^ 2 := by rw [← h]
   exact_mod_cast h2
 
+/-- **Restricting a unimodular-weighted sum to the support.** Let $S$ be a finite subset of a
+finite type $\iota$, let $w, v : \iota \to \mathbb{C}$ with $|w(i)| = 1$ for every $i$, and suppose
+$v(i) = 0$ for every $i \notin S$. Then $|\sum_{i} w(i) v(i)| \le \sum_{i \in S} |v(i)|$. -/
+private lemma norm_sum_mul_le_sum_norm_of_eq_zero {ι : Type*} [Fintype ι] (S : Finset ι)
+    (w v : ι → ℂ) (hw : ∀ i, ‖w i‖ = 1) (hv : ∀ i, i ∉ S → v i = 0) :
+    ‖∑ i, w i * v i‖ ≤ ∑ i ∈ S, ‖v i‖ := by
+  rw [← Finset.sum_subset (Finset.subset_univ S) (fun i _ hi => by simp [hv i hi])]
+  calc ‖∑ i ∈ S, w i * v i‖ ≤ ∑ i ∈ S, ‖w i * v i‖ := norm_sum_le _ _
+    _ = ∑ i ∈ S, ‖v i‖ := by
+        apply Finset.sum_congr rfl
+        intro i _
+        rw [norm_mul, hw i, one_mul]
+
+/-- **Cauchy–Schwarz for a partial sum of norms.** Let $S$ be a finite subset of a finite type
+$\iota$ and let $g : \iota \to \mathbb{C}$. Then
+$(\sum_{i \in S} |g(i)|)^2 \le |S| \sum_{i} |g(i)|^2$, where the last sum runs over all of
+$\iota$. -/
+private lemma sq_sum_norm_le_card_mul_sum_norm_sq {ι : Type*} [Fintype ι] (S : Finset ι)
+    (g : ι → ℂ) : (∑ i ∈ S, ‖g i‖) ^ 2 ≤ S.card * ∑ i, ‖g i‖ ^ 2 :=
+  calc (∑ i ∈ S, ‖g i‖) ^ 2 ≤ S.card * ∑ i ∈ S, ‖g i‖ ^ 2 := sq_sum_le_card_mul_sum_sq
+    _ ≤ S.card * ∑ i, ‖g i‖ ^ 2 :=
+      mul_le_mul_of_nonneg_left
+        (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ S)
+          (fun _ _ _ => sq_nonneg _)) (Nat.cast_nonneg _)
+
 /-- **Pointwise bound from a small Fourier support.** Let $G$ be a finite abelian group, let
 $f : G \to \mathbb{C}$, and let $B$ be a set of additive characters of $G$ such that the discrete
 Fourier transform $\hat f$ vanishes outside $B$. Then for every $x \in G$,
@@ -111,36 +136,18 @@ theorem norm_sq_le_of_dftFun_eq_zero_of_notMem {f : G → ℂ}
     {B : Finset (AddChar G ℂ)} (hB : ∀ ψ, ψ ∉ B → dftFun f ψ = 0) (x : G) :
     ‖f x‖ ^ 2 ≤ (B.card / Fintype.card G) * ∑ y : G, ‖f y‖ ^ 2 := by
   have hN : (0 : ℝ) < Fintype.card G := Nat.cast_pos.mpr Fintype.card_pos
-  have hsum : (∑ ψ : AddChar G ℂ, star (ψ x) * dftFun f ψ)
-      = ∑ ψ ∈ B, star (ψ x) * dftFun f ψ := by
-    symm
-    apply Finset.sum_subset (Finset.subset_univ B)
-    intro ψ _ hψ
-    simp [hB ψ hψ]
-  have hfx : f x = (Fintype.card G : ℂ)⁻¹ *
-      ∑ ψ ∈ B, star (ψ x) * dftFun f ψ := by
-    rw [dft_inversion f x, hsum]
   set S : ℝ := ∑ ψ ∈ B, ‖dftFun f ψ‖ with hS
   have hnorm : ‖f x‖ ≤ (Fintype.card G : ℝ)⁻¹ * S := by
-    rw [hfx, norm_mul]
+    rw [dft_inversion f x, norm_mul]
     have h1 : ‖(Fintype.card G : ℂ)⁻¹‖ = (Fintype.card G : ℝ)⁻¹ := by
       simp [norm_inv]
     rw [h1]
     gcongr
-    calc ‖∑ ψ ∈ B, star (ψ x) * dftFun f ψ‖
-        ≤ ∑ ψ ∈ B, ‖star (ψ x) * dftFun f ψ‖ := norm_sum_le _ _
-      _ = ∑ ψ ∈ B, ‖dftFun f ψ‖ := by
-          apply Finset.sum_congr rfl
-          intro ψ _
-          rw [norm_mul, norm_star, AddChar.norm_apply, one_mul]
+    exact norm_sum_mul_le_sum_norm_of_eq_zero B (fun ψ => star (ψ x)) (dftFun f)
+      (fun ψ => by rw [norm_star, AddChar.norm_apply]) hB
   have hCS : S ^ 2 ≤ B.card * ((Fintype.card G : ℝ) * ∑ y : G, ‖f y‖ ^ 2) := by
-    calc S ^ 2 ≤ B.card * ∑ ψ ∈ B, ‖dftFun f ψ‖ ^ 2 := sq_sum_le_card_mul_sum_sq
-      _ ≤ B.card * ∑ ψ : AddChar G ℂ, ‖dftFun f ψ‖ ^ 2 :=
-        mul_le_mul_of_nonneg_left
-          (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ B)
-            (fun ψ _ _ => sq_nonneg _)) (Nat.cast_nonneg _)
-      _ = B.card * ((Fintype.card G : ℝ) * ∑ y : G, ‖f y‖ ^ 2) := by
-          rw [sum_norm_sq_dftFun]
+    rw [← sum_norm_sq_dftFun]
+    exact sq_sum_norm_le_card_mul_sum_norm_sq B (dftFun f)
   calc ‖f x‖ ^ 2 ≤ ((Fintype.card G : ℝ)⁻¹ * S) ^ 2 :=
         pow_le_pow_left₀ (norm_nonneg _) hnorm 2
     _ = (Fintype.card G : ℝ)⁻¹ ^ 2 * S ^ 2 := by ring
@@ -177,26 +184,10 @@ theorem sum_norm_sq_dftFun_le_of_eq_zero_of_notMem {f : G → ℂ}
       ≤ (A.card * B.card / Fintype.card G) * ∑ ψ : AddChar G ℂ, ‖dftFun f ψ‖ ^ 2 := by
   have hN : (0 : ℝ) < Fintype.card G := Nat.cast_pos.mpr Fintype.card_pos
   set SA : ℝ := ∑ x ∈ A, ‖f x‖ with hSA
-  have hpoint : ∀ ψ : AddChar G ℂ, ‖dftFun f ψ‖ ≤ SA := by
-    intro ψ
-    have hsum : dftFun f ψ = ∑ x ∈ A, ψ x * f x := by
-      show (∑ x : G, ψ x * f x) = _
-      symm
-      apply Finset.sum_subset (Finset.subset_univ A)
-      intro x _ hx
-      simp [hA x hx]
-    rw [hsum]
-    calc ‖∑ x ∈ A, ψ x * f x‖ ≤ ∑ x ∈ A, ‖ψ x * f x‖ := norm_sum_le _ _
-      _ = ∑ x ∈ A, ‖f x‖ := by
-          apply Finset.sum_congr rfl
-          intro x _
-          rw [norm_mul, AddChar.norm_apply, one_mul]
-  have hCS : SA ^ 2 ≤ A.card * ∑ x : G, ‖f x‖ ^ 2 := by
-    calc SA ^ 2 ≤ A.card * ∑ x ∈ A, ‖f x‖ ^ 2 := sq_sum_le_card_mul_sum_sq
-      _ ≤ A.card * ∑ x : G, ‖f x‖ ^ 2 :=
-        mul_le_mul_of_nonneg_left
-          (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ A)
-            (fun x _ _ => sq_nonneg _)) (Nat.cast_nonneg _)
+  have hpoint : ∀ ψ : AddChar G ℂ, ‖dftFun f ψ‖ ≤ SA := fun ψ =>
+    norm_sum_mul_le_sum_norm_of_eq_zero A ψ f ψ.norm_apply hA
+  have hCS : SA ^ 2 ≤ A.card * ∑ x : G, ‖f x‖ ^ 2 :=
+    sq_sum_norm_le_card_mul_sum_norm_sq A f
   have hPlan : ∑ x : G, ‖f x‖ ^ 2
       = (Fintype.card G : ℝ)⁻¹ * ∑ ψ : AddChar G ℂ, ‖dftFun f ψ‖ ^ 2 := by
     rw [sum_norm_sq_dftFun]
