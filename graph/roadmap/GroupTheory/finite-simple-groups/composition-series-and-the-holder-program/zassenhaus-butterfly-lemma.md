@@ -12,11 +12,9 @@ Let $G$ be a group and let $A^*, A, B^*, B$ be subgroups of $G$ such that $A^*$ 
 
     that sends the coset of each $c \in A \cap B$ in the left-hand quotient to the coset of $c$ in the right-hand quotient.
 
-Proof sketch (Gardner, Lemma II.8.9): the sets of products $ac$ with $a \in A^*$ and $c$ in $A \cap B$, respectively in $A \cap B^*$, are subgroups because $A^*$ is normal in $A$, so they are $A^*(A \cap B)$ and $A^*(A \cap B^*)$; similarly for $B$. Both quotients in 3 are isomorphic to $(A \cap B)/D$ with $D = (A^* \cap B)(A \cap B^*)$, a normal subgroup of $A \cap B$: the map $a c \mapsto cD$ for $a \in A^*$ and $c \in A \cap B$ is a well-defined surjective homomorphism $A^*(A \cap B) \to (A \cap B)/D$ with kernel $A^*(A \cap B^*)$, which gives parts 1 and 3 for the left side, and symmetrically for the right side.
-
 ## Remarks
 
-The cited source (Gardner, Lemma II.8.9) writes $A^*(A \cap B)$ and the like for sets of products, which the proof sketch above shows are subgroups, and states part 3 only as an isomorphism between the two quotients, without describing it on the cosets of elements of $A \cap B$.
+The source's claims beyond the statement above. Gardner, Lemma II.8.9, proof, slide 12: "By Exercise I.5.13, $(A^* \cap B) \vee (A \cap B^*)$ (where $\vee$ denotes the join) is a normal subgroup of $A \cap B$. By Theorem I.5.3(iii), $(A^* \cap B) \vee (A \cap B^*) = (A^* \cap B)(A \cap B^*)$, and so $D = (A^* \cap B)(A \cap B^*)$ is a normal subgroup of $A \cap B$. […] by Theorem I.5.3(iii) (again), $A^* \vee (A \cap B) = A^*(A \cap B)$ is a subgroup of $A$; similarly $B^*(A \cap B)$ is a subgroup of $B$." Gardner, Lemma II.8.9, proof, slide 13: "In the next paragraph, we will define an epimorphism (onto homomorphism) $f : A^*(A \cap B) \to (A \cap B)/D$ with kernel $A^*(A \cap B^*)$. Since the kernel of a homomorphism is a normal subgroup (Theorem I.5.5), then this will imply that $A^*(A \cap B^*)$ is normal in $A^*(A \cap B)$. By the First Isomorphism Theorem (Corollary I.5.7) we have that $A^*(A \cap B)/A^*(A \cap B^*) \cong (A \cap B)/D$. […] If $a \in A^*$ and $c \in (A \cap B)$ then let $f(ac) = Dc$. Notice that $f$ is well defined […] Since $f(ac) = Dc$ and $c$ ranges over all of $A \cap B$ then $f$ is onto $(A \cap B)/D$." Gardner, Lemma II.8.9, proof, slide 15: "A symmetric argument shows that $B^*(A^* \cap B)$ is normal in $B^*(A \cap B)$ and (ii) follows."
 
 ## Sources
 
