@@ -10,4 +10,5 @@ Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Youn
 - [Ky Fan eigenvalue inequality](ky-fan-eigenvalue-inequality/README.md)
 - [Peierls and Klein inequalities](peierls-and-klein-inequalities/README.md)
 - [Weyl's eigenvalue inequalities](weyl-s-eigenvalue-inequalities/README.md)
+- [Optimal placement and strength of circle point sinks](optimal-placement-and-strength-of-circle-point-sinks.md)
 - [Eckart–Young theorem in operator norm](eckart-young-best-rank-approx-operator-n.md)
