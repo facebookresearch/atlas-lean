@@ -6,8 +6,6 @@ $$
 \mathbf{B} \le \|f_*\|_{\mathcal{H}}^2 \inf_{0 \le k \le n} \left\{ \frac{1}{n} \sum_{j > k} \lambda_j\bigl(K(X, X)\bigr) + 2 \sqrt{\frac{k}{n}} \sqrt{\frac{\sum_{i=1}^n K(x_i, x_i)^2}{n}} \right\} + 3M \sqrt{\frac{\log(2(n+1)/\delta)}{2n}}.
 $$
 
-The published Eq. (5.12) prints $\log(2n/\delta)$. Its proof applies, for each of the $n + 1$ values $k = 0, \dots, n$, a deviation bound that holds with probability at least $1 - 2\delta'$, and takes a union bound; with $n + 1$ values this gives $\log(2(n+1)/\delta)$, the constant stated here.
-
 ## Depends on
 
 - [Minimum-RKHS-norm kernel interpolator](minimum-norm-kernel-interpolator.md)

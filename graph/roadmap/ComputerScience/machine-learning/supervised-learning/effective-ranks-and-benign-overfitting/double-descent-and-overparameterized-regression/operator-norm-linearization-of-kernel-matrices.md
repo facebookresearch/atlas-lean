@@ -6,7 +6,7 @@ $$
 \bigl\| K(X, X) - K^{\mathrm{lin}}(X, X) \bigr\|_{\mathrm{op}} \le d^{-\theta} \bigl(\delta^{-1/2} + \log^{0.51} d\bigr).
 $$
 
-This is a non-asymptotic form of El Karoui's operator-norm approximation of inner-product kernel matrices. Here $\alpha$ carries the factor $\tfrac12$ of El Karoui's rank-one coefficient; Liang and Rakhlin's Eq. (3.3) prints $\alpha$ without it.
+This is a non-asymptotic form of El Karoui's operator-norm approximation of inner-product kernel matrices.
 
 ## Depends on
 
@@ -16,6 +16,10 @@ This is a non-asymptotic form of El Karoui's operator-norm approximation of inne
 
 - [Uniform concentration of normalized quadratic forms](uniform-concentration-of-normalized-quadratic-forms.md)
 - [El Karoui linearization of inner-product kernel random matrices](../proportional-random-features-and-kernel-asymptotics/el-karoui-inner-product-kernel-spectrum.md): the proof uses the decomposition $K(X, X) - K^{\mathrm{lin}}(X, X) = E_1 + E_2 + E_3$ and the bound $\mathbb{E} \operatorname{tr}(E_2^4) \le C d^{-4\theta}$ from the proof of El Karoui's Theorem 2.1
+
+## Expansion
+
+- A settled source for this non-asymptotic bound with El Karoui's rank-one coefficient $\alpha$, which has the factor $\tfrac12$. Liang and Rakhlin's Proposition A.2 is stated with their Eq. (3.3), which omits that factor, and El Karoui's Theorem 2.1 gives the coefficient only in an asymptotic statement.
 
 ## Sources
 

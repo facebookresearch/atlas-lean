@@ -1,12 +1,12 @@
 # Linearization of the kernel at a test point
 
-Assume (A.1), (A.2) and (A.4) of the [high-dimensional inner-product kernel model](high-dimensional-inner-product-kernel-model.md), with its linearized kernel $K^{\mathrm{lin}}(x, X) = \beta x^* X^* / d \in \mathbb{R}^{1 \times n}$ at a point $x \in \Omega$, and let $\theta = \tfrac12 - \tfrac{2}{8+m}$. Then for $d$ large enough, with probability at least $1 - d^{-2}$ with respect to the draw of $X$,
+Assume (A.1), (A.2) and (A.4) of the [high-dimensional inner-product kernel model](high-dimensional-inner-product-kernel-model.md), and assume in addition that $h(0)=0$. Consider its linearized kernel $K^{\mathrm{lin}}(x, X) = \beta x^* X^* / d \in \mathbb{R}^{1 \times n}$ at a point $x \in \Omega$, and let $\theta = \tfrac12 - \tfrac{2}{8+m}$. Then for $d$ large enough, with probability at least $1 - d^{-2}$ with respect to the draw of $X$,
 
 $$
-\mathbb{E}_{\mathbf{x} \sim \mu} \bigl\| K(\mathbf{x}, X) - h(0) \mathbf{1}^\top - K^{\mathrm{lin}}(\mathbf{x}, X) \bigr\|^2 \le d^{-(4\theta - 1)} \log^{4.1} d,
+\mathbb{E}_{\mathbf{x} \sim \mu} \bigl\| K(\mathbf{x}, X) - K^{\mathrm{lin}}(\mathbf{x}, X) \bigr\|^2 \le d^{-(4\theta - 1)} \log^{4.1} d,
 $$
 
-where $\mathbf{x}$ is a fresh draw from the marginal law $\mu$, independent of $X$, $\mathbf{1} \in \mathbb{R}^n$ is the all-ones vector and $\|\cdot\|$ is the Euclidean norm on $\mathbb{R}^n$. The supplement states the bound for $K(\mathbf{x}, X) - K^{\mathrm{lin}}(\mathbf{x}, X)$, without the term $h(0) \mathbf{1}^\top$; its proof expands $K(x, x_j) - K^{\mathrm{lin}}(x, x_j)$ as $h''(\xi_j) (x^* x_j / d)^2 / 2$, which omits the constant $h(0)$ of the Taylor expansion, and so proves the bound as stated here.
+where $\mathbf{x}$ is a fresh draw from the marginal law $\mu$, independent of $X$, and $\|\cdot\|$ is the Euclidean norm on $\mathbb{R}^n$.
 
 ## Depends on
 

@@ -5,7 +5,7 @@ Liang and Rakhlin's model for kernel interpolation in high dimension. Observe $n
 - **(A.1) High dimensionality.** There are universal constants $c, C \in (0, \infty)$ with $c \le d/n \le C$, and $\|\Sigma_d\|_{\mathrm{op}} \le 1$.
 - **(A.2) $(8 + m)$-moments.** The vectors $z_i := \Sigma_d^{-1/2} x_i \in \mathbb{R}^d$, $i = 1, \dots, n$, are i.i.d., and their entries $z_i(k)$, $1 \le k \le d$, are i.i.d. with $\mathbb{E} z_i(k) = 0$, $\operatorname{Var}(z_i(k)) = 1$ and $|z_i(k)| \le C d^{2/(8+m)}$ for some $m > 0$.
 - **(A.3) Noise.** There is $\sigma > 0$ with $\mathbb{E}[(f_*(x) - y)^2 \mid x] \le \sigma^2$ for all $x \in \Omega$.
-- **(A.4) Nonlinear inner-product kernel.** $K(x, x) \le M$ for all $x \in \Omega$, and $K(x, x') = h(\langle x, x' \rangle / d)$ for a nonlinear function $h \colon \mathbb{R} \to \mathbb{R}$. The source asks $h$ to be "a nonlinear smooth function $h(\cdot)\colon \mathbb{R} \to \mathbb{R}$ in a neighborhood of $0$"; these pages read this as $h$ being infinitely differentiable on $\mathbb{R}$. That gives what El Karoui's linearization uses: $h$ of class $C^3$ near $0$ and of class $C^1$ near $\operatorname{Tr}(\Sigma_d)/d$, a point of $[0, 1]$ by (A.1).
+- **(A.4) Nonlinear inner-product kernel.** $K(x, x) \le M$ for all $x \in \Omega$, and $K(x, x') = h(\langle x, x' \rangle / d)$ for a nonlinear function $h \colon \mathbb{R} \to \mathbb{R}$ that is infinitely differentiable on $\mathbb{R}$.
 
 The **curvature constants** of $h$ are
 
@@ -19,7 +19,7 @@ $$
 K^{\mathrm{lin}}(X, X) := \gamma I_n + \alpha \mathbf{1}\mathbf{1}^\top + \beta \frac{X X^*}{d} \in \mathbb{R}^{n \times n}, \qquad K^{\mathrm{lin}}(X, x) := \beta \frac{X x}{d} \in \mathbb{R}^{n \times 1} \quad (x \in \Omega),
 $$
 
-with $K^{\mathrm{lin}}(x, X)$ its transpose. The coefficient $\alpha$ is that of the rank-one term in El Karoui's linearization, with the factor $\tfrac12$ of the second-order Taylor term. Liang and Rakhlin's Eq. (3.3) prints $\alpha := h(0) + h''(0) \operatorname{Tr}(\Sigma_d^2)/d^2$ without that factor.
+with $K^{\mathrm{lin}}(x, X)$ its transpose. The coefficient $\alpha$ is that of the rank-one term in El Karoui's linearization.
 
 ## Depends on
 
