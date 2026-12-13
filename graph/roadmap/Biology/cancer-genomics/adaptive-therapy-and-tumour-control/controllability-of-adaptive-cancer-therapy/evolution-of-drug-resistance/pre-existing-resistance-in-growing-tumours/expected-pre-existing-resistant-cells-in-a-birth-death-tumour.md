@@ -1,6 +1,6 @@
 # Expected number of pre-existing resistant cells in a birth–death tumour
 
-Consider a linear birth–death process started from one drug-sensitive cell at time $0$. Every cell divides at rate $b$ and dies at rate $d$, with $0 \le d < b$ and net growth rate $r = b - d$. Each division of a sensitive cell independently produces one resistant daughter with probability $u$; before treatment, resistant cells have the same rates $b$ and $d$ and never revert. Let $S(t)$ be the number of sensitive cells when mutations are suppressed ($u = 0$). Then $\mathbb E[S(t)] = e^{rt}$ for $t \ge 0$, and the **first-order expected resistant burden**, in which new resistant clones arise at rate $u\,b\,\mathbb E[S(s)]$ and each grows with mean $e^{r(t-s)}$, is
+Consider a linear birth–death process started from one drug-sensitive cell at time $0$. Every cell divides at rate $b$ and dies at rate $d$, with $0 \le d < b$ and net growth rate $r = b - d$. Each division of a sensitive cell independently produces one resistant daughter with probability $u$; the identities below hold for every real coefficient $u$; before treatment, resistant cells have the same rates $b$ and $d$ and never revert. Let $S(t)$ be the number of sensitive cells when mutations are suppressed ($u = 0$). Then $\mathbb E[S(t)] = e^{rt}$ for $t \ge 0$, and the **first-order expected resistant burden**, in which new resistant clones arise at rate $u\,b\,\mathbb E[S(s)]$ and each grows with mean $e^{r(t-s)}$, is
 
 $$\int_0^t u\,b\,e^{rs}\,e^{r(t-s)}\,ds = u\,b\,t\,e^{rt}.$$
 
