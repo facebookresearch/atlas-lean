@@ -1,10 +1,12 @@
-# Query answering over a transitive relation with DIDs and a UCQ is undecidable
+# Query answering over a transitive relation with disjunctive inclusion dependencies and a union of conjunctive queries is undecidable
 
 Open-world query answering over one transitive relation is undecidable for a fixed set of disjunctive inclusion dependencies and a fixed union of conjunctive queries, even when every relation has arity at most two.
 
-**Theorem.** There are an arity-two signature $\sigma = \sigma_B \sqcup \sigma_D$, in which $\sigma_D$ consists of one distinguished binary relation $S^+$ required to be transitive, a fixed set $\Sigma$ of [disjunctive inclusion dependencies](../disjunctive-inclusion-dependencies.md), and a fixed UCQ $Q$ over $\sigma_B$ such that the following problem is undecidable: given a finite set of facts $F_0$, decide $\mathrm{QA}^{tr}(F_0, \Sigma, Q)$, that is, whether every possibly infinite set of facts $F \supseteq F_0$ that satisfies $\Sigma$ and interprets $S^+$ transitively also satisfies $Q$.
+**Theorem.** There are a signature $\sigma = \sigma_B \sqcup \sigma_D$ whose relations all have arity at most two, in which $\sigma_D$ consists of one distinguished binary relation $S^+$ required to be transitive, a fixed set $\Sigma$ of [disjunctive inclusion dependencies](../disjunctive-inclusion-dependencies.md), and a fixed union of conjunctive queries $Q$ over $\sigma_B$ such that the following problem is undecidable: given a finite set of facts $F_0$, decide $\mathrm{QA}^{tr}(F_0, \Sigma, Q)$, that is, whether every possibly infinite set of facts $F \supseteq F_0$ that satisfies $\Sigma$ and interprets $S^+$ transitively also satisfies $Q$.
 
-Some dependencies in $\Sigma$ have the distinguished relation in their body and are therefore not base-guarded.
+## Remarks
+
+The source's claims beyond the statement above. "We can also show that the $\mathrm{QA}^{tr}$ problem is undecidable if we allow disjunctive inclusion dependencies which are not base-guarded" (Section 6.1, p. 230), and, of the dependencies its proof uses, "Note that some of these constraints are not base-guarded" (Section 6.1.1, p. 230).
 
 ## Depends on
 
@@ -15,8 +17,8 @@ Some dependencies in $\Sigma$ have the distinguished relation in their body and 
 
 ## Proof depends on
 
-- [A fixed origin-constrained quadrant tiling problem is undecidable](fixed-origin-quadrant-tiling-undecidable.md)
-- [The transitive-DID encoding is equivalent to origin-constrained quadrant tiling](transitive-did-tiling-reduction.md)
+- [A fixed origin-constrained quadrant tiling problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/origin-constrained-quadrant-tiling-is-undecidable.md)
+- [Encoding quadrant tiling with disjunctive inclusion dependencies over a transitive relation](transitive-did-tiling-reduction.md)
 
 ## Sources
 

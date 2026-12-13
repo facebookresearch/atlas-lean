@@ -1,14 +1,15 @@
-# Transitive-DID query-answering undecidability
+# Query answering over transitive relations with disjunctive inclusion dependencies
 
-A fixed origin-constrained tiling problem reduces to open-world query answering with one transitive relation and disjunctive inclusion dependencies. The reduction first uses an arity-two signature and a union of conjunctive queries, then a Boolean-flag construction replaces that union by one conjunctive query at the cost of two ternary base relations.
+A fixed [origin-constrained tiling problem](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/origin-constrained-quadrant-tiling.md) reduces to open-world query answering with one transitive relation and disjunctive inclusion dependencies. The reduction first uses a signature whose relations all have arity at most two and a union of conjunctive queries; a Boolean-flag construction then replaces that union by one conjunctive query, at the cost of two ternary base relations.
 
-- [Origin-constrained infinite tiling of the quadrant](fixed-origin-constrained-quadrant-tiling.md)
-- [A fixed origin-constrained quadrant tiling problem is undecidable](fixed-origin-quadrant-tiling-undecidable.md)
-- [The transitive-DID encoding is equivalent to origin-constrained quadrant tiling](transitive-did-tiling-reduction.md)
-- [Query answering over a transitive relation with DIDs and a UCQ is undecidable](owqa-transitive-dids-ucq-undecidable.md)
-- [The transitive-DID tiling reduction can use a conjunctive query](transitive-did-ucq-to-cq-reduction.md)
-- [Query answering over a transitive relation with DIDs and a CQ is undecidable](owqa-transitive-dids-cq-undecidable.md)
+- [Encoding quadrant tiling with disjunctive inclusion dependencies over a transitive relation](transitive-did-tiling-reduction.md)
+- [Query answering over a transitive relation with disjunctive inclusion dependencies and a union of conjunctive queries is undecidable](owqa-transitive-dids-ucq-undecidable.md)
+- [The tiling encoding over a transitive relation can use one conjunctive query](transitive-did-ucq-to-cq-reduction.md)
+- [Query answering over a transitive relation with disjunctive inclusion dependencies and a conjunctive query is undecidable](owqa-transitive-dids-cq-undecidable.md)
+
+In contrast, the same source proves query answering over transitive relations decidable for base-frontier-guarded TGDs and unions of conjunctive queries (Theorem 3.1). It relates these results to earlier work of Gottlob, Pieris and Tendera (2013), who showed that query answering for the guarded fragment with transitive relations only in guards is undecidable, even on arity-two signatures (Section 1, p. 192, and Section 6.1.6, p. 234).
 
 ## Sources
 
-- Antoine Amarilli, Michael Benedikt, Pierre Bourhis and Michael Vanden Boom, "Query answering with transitive and linear-ordered data", *Journal of Artificial Intelligence Research* 63 (2018), pp. 191–264, doi:[10.1613/jair.1.11240](https://doi.org/10.1613/jair.1.11240): Section 6 and Appendix E.
+- Antoine Amarilli, Michael Benedikt, Pierre Bourhis and Michael Vanden Boom, "Query answering with transitive and linear-ordered data", *Journal of Artificial Intelligence Research* 63 (2018), pp. 191–264, doi:[10.1613/jair.1.11240](https://doi.org/10.1613/jair.1.11240): Sections 1 and 6 and Appendix E.
+- The conference version: Antoine Amarilli, Michael Benedikt, Pierre Bourhis and Michael Vanden Boom, "Query answering with transitive and linear-ordered data", in *Proceedings of the 25th International Joint Conference on Artificial Intelligence (IJCAI 2016)*, pp. 893–898, 2016.

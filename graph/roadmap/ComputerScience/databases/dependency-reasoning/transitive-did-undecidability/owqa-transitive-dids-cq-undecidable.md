@@ -1,10 +1,12 @@
-# Query answering over a transitive relation with DIDs and a CQ is undecidable
+# Query answering over a transitive relation with disjunctive inclusion dependencies and a conjunctive query is undecidable
 
 Open-world query answering over one transitive relation is undecidable for a fixed set of disjunctive inclusion dependencies and one fixed conjunctive query.
 
-**Theorem.** There are a signature $\sigma = \sigma_B \sqcup \sigma_D$, in which $\sigma_D$ consists of one distinguished binary relation $S^+$ required to be transitive, a fixed set $\Sigma$ of [disjunctive inclusion dependencies](../disjunctive-inclusion-dependencies.md), and a fixed CQ $Q$ over $\sigma_B$ such that the following problem is undecidable: given a finite set of facts $F_0$, decide $\mathrm{QA}^{tr}(F_0, \Sigma, Q)$. Every relation of $\sigma$ has arity at most two except two ternary base relations.
+**Theorem.** There are a signature $\sigma = \sigma_B \sqcup \sigma_D$, in which $\sigma_D$ consists of one distinguished binary relation $S^+$ required to be transitive, a fixed set $\Sigma$ of [disjunctive inclusion dependencies](../disjunctive-inclusion-dependencies.md), and a fixed conjunctive query $Q$ over $\sigma_B$ such that the following problem is undecidable: given a finite set of facts $F_0$, decide $\mathrm{QA}^{tr}(F_0, \Sigma, Q)$, that is, whether every possibly infinite set of facts $F \supseteq F_0$ that satisfies $\Sigma$ and interprets $S^+$ transitively also satisfies $Q$. Every relation of $\sigma$ has arity at most two except two ternary base relations.
 
-Theorem 6.2 of the source states an arity-two signature and a CQ. Its main proof establishes the arity-two result with a UCQ; the Appendix E translation to a CQ adds a Boolean position to the successor relation and adds the ternary $\mathrm{Or}$ relation. The theorem above records the arities established by that construction.
+## Remarks
+
+The source's claims beyond the statement above. "Theorem 6.2. There is an arity-two signature $\sigma = \sigma_B \cup \sigma_D$ with a single distinguished relation $S^+$ in $\sigma_D$, a set $\Sigma$ of DIDs on $\sigma$, a CQ $Q$ on $\sigma_B$, such that the following problem is undecidable: given a finite set of facts $F_0$, decide $\mathrm{QA}^{tr}(F_0, \Sigma, Q)$." (Section 6.1, p. 230.)
 
 ## Depends on
 
@@ -15,8 +17,8 @@ Theorem 6.2 of the source states an arity-two signature and a CQ. Its main proof
 
 ## Proof depends on
 
-- [Query answering over a transitive relation with DIDs and a UCQ is undecidable](owqa-transitive-dids-ucq-undecidable.md)
-- [The transitive-DID tiling reduction can use a conjunctive query](transitive-did-ucq-to-cq-reduction.md)
+- [Query answering over a transitive relation with disjunctive inclusion dependencies and a union of conjunctive queries is undecidable](owqa-transitive-dids-ucq-undecidable.md)
+- [The tiling encoding over a transitive relation can use one conjunctive query](transitive-did-ucq-to-cq-reduction.md)
 
 ## Sources
 
