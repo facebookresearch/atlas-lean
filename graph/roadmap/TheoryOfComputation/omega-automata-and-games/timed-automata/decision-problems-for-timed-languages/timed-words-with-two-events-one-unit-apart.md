@@ -4,7 +4,7 @@ The timed words in which some two occurrences of one letter are separated by exa
 
 **Definition.** Let $\Sigma$ be a finite alphabet and $a \in \Sigma$. Let $A \subseteq (\mathcal{R} \times \{a\})^\star$, read as a language over $\Sigma$, be the set of finite timed words $t_1.a\,t_2.a \cdots t_n.a$ with each $t_i \in \mathcal{R}$, the positive reals, for which there are indices $i < j$ in $[1, n]$ with $t_{i+1} + t_{i+2} + \cdots + t_j = 1$: the timed words over the single letter $a$ in which some pair of occurrences of $a$ is separated by time distance $1$.
 
-A [timed automaton](timed-automata-over-finite-timed-words.md) with one clock $x$ accepts $A$: on some occurrence of $a$ it resets $x$, and it accepts on a later occurrence of $a$ guarded by $x = 1$. The construction uses no zero delays and no two events at the same time, so it accepts $A$ in either semantics.
+A [timed automaton](timed-automata-over-finite-timed-words.md) with one clock $x$ accepts $A$: it guesses one occurrence of $a$ and resets $x$ there, and accepts at a strictly later occurrence of $a$ whose guard is $x = 1$. The construction uses no zero delay and never puts two events at the same time, so the same automaton accepts $A$ whether the timed words are weakly monotonic, with non-decreasing timestamps, or have positive delays throughout.
 
 ## Remarks
 
