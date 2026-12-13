@@ -187,14 +187,18 @@ SITE = wiki.ROOT / "website" / "mkdocs.yml"
 LEAN_SECTIONS = ("Depends on", "Proof depends on")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n\n?", re.S)
 SECTION = re.compile(r"(?m)^## (.+)$")
-# A bold run opening a body, and a stop just after it: "**Title.**", "**Title**." or "**Title**:".
-BOLD_LEAD = re.compile(r"\*\*(?P<lead>[^*\n]+)\*\*(?P<stop>[.:]?)")
+# A bold run opening a body, read as generate_wiki reads a bold title (BOLD_RUN), over the lines of its paragraph, and
+# a stop just after it: "**Title.**", "**Title**." or "**Title**:".
+BOLD_LEAD = re.compile(rf"\*\*(?P<lead>{wiki.BOLD_RUN})\*\*(?P<stop>[.:]?)")
 # A folder page's list item, and a heading that links a part, as generate_wiki writes them.
 LIST_LINK = re.compile(r"^- \[.*\]\(([^()\s]+)\)$")
 HEADING_LINK = re.compile(r"^#{2,6} \[.*\]\(([^()\s]+)\)$")
+# A link's text as the site reads one in an item: escapes, one level of brackets written in matched pairs that open no
+# link of their own (no "(" right after), as in "on [-1, 1]" or "[0,1]-valued", and any other character but "]".
+ITEM_LABEL = r"(?:\\.|\[(?:\\.|[^\\\[\]])*\](?!\()|[^\\\]])*"
 # An item that links a page of the folder first, its title, that link and any text after it; and a part's heading, its
 # title and link.
-OWN_ITEM = re.compile(r"^- \[((?:\\.|[^\\\]])*)\]\((?!\.\./)([^():\s]+)\)(.*)$", re.S)
+OWN_ITEM = re.compile(rf"^- \[({ITEM_LABEL})\]\((?!\.\./)([^():\s]+)\)(.*)$", re.S)
 PART_HEADING = re.compile(r"^ {0,3}#{2,6}[ \t]+\[(.*)\]\((part-\d+/README\.md)\)$")
 # A part list's item that the sync copies, and a copy of one: "- [title](page)" and any text after it, on one line,
 # with no code or bracket in either text, no "<" that could open HTML and no backslash that could escape a bracket, a
@@ -1816,9 +1820,9 @@ def destination(page: str) -> str:
 
 
 def own_page(block: str) -> str | None:
-    """The page of its folder that an item of a folder page links first, outside code spans (see without_code), a
-    "child" destination (see destination); None for any other block."""
-    item = OWN_ITEM.match(without_code(block) or block)
+    """The page of its folder that an item of a folder page links first, outside code spans and formulas (see
+    masked_item), a "child" destination (see destination); None for any other block."""
+    item = OWN_ITEM.match(masked_item(block))
     page = item and block[item.start(2):item.end(2)]
     return page if page and destination(page) == "child" else None
 
@@ -2154,17 +2158,28 @@ def blocks(text: str) -> list[str]:
     return found
 
 
-def without_code(row: str, strict: bool = False) -> str | None:
+def masked_item(block: str) -> str:
+    """*block*, an item of a folder page, with its code spans (without_code) and then its formulas
+    (generate_wiki.title_spans) made plain text of their length: the site reads both before any link, so a bracket in
+    them, such as the one of "$(0, 1]$" that a title's label keeps (generate_wiki.link_text), ends no link's text.
+    own_page and simple_item read an item so."""
+    plain = without_code(block) or block
+    if "$" not in plain and "\\(" not in plain:
+        return plain
+    return "".join("x" * len(part) if kind == "math" else part for kind, part in wiki.title_spans(plain))
+
+
+def without_code(row: str) -> str | None:
     """*row* with each inline code span made plain text of its length, as CommonMark pairs backtick runs: a run of n
     backticks opens a span that the next run of exactly n closes. None when a run is left open or a backslash comes
-    before a backtick, and, if *strict*, when a span holds a bracket or anything else that is not plain (see PLAIN)."""
+    before a backtick."""
     if "\\`" in row:
         return None
     runs, out, at = list(re.finditer(r"`+", row)), [], 0
     while runs:
         opening = runs.pop(0)
         closing = next((run for run in runs if len(run.group()) == len(opening.group())), None)
-        if closing is None or strict and not re.fullmatch(f"(?:{PLAIN}|`)*", row[opening.end():closing.start()]):
+        if closing is None:
             return None
         out += [row[at:opening.start()], "x" * (closing.end() - opening.start())]
         at, runs = closing.end(), runs[runs.index(closing) + 1:]
@@ -2173,10 +2188,12 @@ def without_code(row: str, strict: bool = False) -> str | None:
 
 def simple_item(block: str, code: bool = False) -> re.Match | None:
     """The match of a simple item (see SIMPLE_ITEM), whose second group is its page; with *code*, also of one whose
-    texts hold inline code spans that hide nothing of the link (see without_code), read with them made plain. An
-    "unclear" page (see destination) is not simple: it could lead back into the folder."""
-    plain = without_code(block, strict=True) if code else block
-    item = plain and SIMPLE_ITEM.fullmatch(plain)
+    texts hold inline code spans or formulas, read as the site reads them, before any link, and made plain (see
+    masked_item), whatever brackets they hold: a title's label keeps those of its code and its formulas
+    (generate_wiki.link_text). An "unclear" page (see destination) is not simple: it could lead back into the
+    folder."""
+    plain = masked_item(block) if code else block
+    item = SIMPLE_ITEM.fullmatch(plain)
     page = item and block[item.start(2):item.end(2)]
     return item if item and page == item.group(2) and destination(page) != "unclear" else None
 
