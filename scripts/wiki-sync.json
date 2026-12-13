@@ -112863,6 +112863,8 @@
 "MathlibExt.Combinatorics.CentralLozengeOneThirdAMR122Problem0001Wanted.centralLozengeOneThird": "5b6c892a63becf4b",
 "MathlibExt.Combinatorics.CentralLozengeOneThirdAMR122Problem0001Wanted.centralLozengeOneThird_holds": "dc95483d0d817a5d",
 "MathlibExt.Combinatorics.CentralLozengeOneThirdAMR122Problem0001Wanted.hexagonGraph": "5f6d2065750b1f4c",
+"MathlibExt.Combinatorics.ChainDeletionBillInverse.bill": "9f69a167dee96fcb",
+"MathlibExt.Combinatorics.ChainDeletionBillInverse.recover": "a3e2ebae65224d3c",
 "MathlibExt.Combinatorics.ChromaticQuasisymmetricElementaryExpansionWanted.chromaticQuasisymmetricElementaryExpansion": "24f47986f243dae3",
 "MathlibExt.Combinatorics.ChvatalGomoryElementaryClosureAndRankWanted.chvatalGomoryElementaryClosureAndRank": "ec12189c5c9a2048",
 "MathlibExt.Combinatorics.ChvatalHereditaryIntersectingWanted.IsHereditary": "91f4211f2f00f565",
