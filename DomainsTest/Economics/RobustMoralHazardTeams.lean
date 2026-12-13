@@ -83,6 +83,6 @@ example : ∃ σ ∈ nashEquilibria equalShares idle.toTeamTechnology,
       surplusValue twoOutputs equalShares idle.toTeamTechnology := by
   obtain ⟨σ, hσ, h, -⟩ := ((robustMoralHazardInTeams twoOutputs idle equalShares).2.2.2.2.2.2.2
     _ idle.toTeamTechnology).2.2.2.2.1
-  exact ⟨σ, hσ, h⟩
+  exact ⟨σ, hσ, h.symm⟩
 
 end DomainsTest.Economics.RobustMoralHazardTeams
