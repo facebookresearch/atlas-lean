@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GameTheory.PerturbedBestResponse
 public import Mathlib.Topology.Instances.AddCircle.Real
 public import Mathlib.Topology.Covering.FundamentalGroupCircle
 public import MathlibExt.Topology.Covering.Lemmas
@@ -40,6 +41,7 @@ noncomputable section
 
 open Function Set Topology Filter
 open scoped ContinuousMap
+open MathlibExt.GameTheory.PerturbedBestResponse (simplexInterior)
 
 namespace CircleConfiguration
 
@@ -174,9 +176,7 @@ private def permute (u : Ordered n) (e : Equiv.Perm (Fin n)) : Ordered n :=
 omit [NeZero n] in
 private lemma enum_exists {u w : Ordered n} (h : range (v u) = range (v w)) :
     ∃ e : Equiv.Perm (Fin n), w = permute u e := by
-  let c : range (v w) ≃ range (v u) :=
-    ⟨fun x ↦ ⟨x.val, h.symm ▸ x.property⟩, fun x ↦ ⟨x.val, h ▸ x.property⟩, fun _ ↦ rfl,
-      fun _ ↦ rfl⟩
+  let c := Set.equivOfEq h.symm
   let e :=
     ((Equiv.ofInjective (v w) w.property).trans c).trans
       (Equiv.ofInjective (v u) u.property).symm
@@ -237,9 +237,6 @@ def total : C(Base n, UnitAddCircle) where
 
 omit [NeZero n] in
 lemma total_unordered (u : Ordered n) : total (unordered u) = ∑ i, u.val i := by rfl
-
-abbrev Roots (n : ℕ) :=
-  { z : Base n × UnitAddCircle // n • z.2 = total z.1 }
 
 private lemma root_label (u : Ordered n) (q : UnitAddCircle)
     (h : n • q = total (unordered u)) : ∃! i, mean u i = q := by
@@ -339,17 +336,17 @@ omit [NeZero n] in
 private theorem marked_ind {P : Marked n → Prop} (h : ∀ u i, P (marked u i))
     (z : Marked n) : P z := by obtain ⟨u, i, rfl⟩ := present z; exact h u i
 
-private theorem root_ind {P : Roots n → Prop}
-    (h : ∀ u i, P (⟨(unordered u, mean u i), by rw [power_mean, total_unordered]⟩))
-    (z : Roots n) : P z := by
+private theorem root_ind {P : Function.Pullback (total (n := n)) (n • ·) → Prop}
+    (h : ∀ u i, P (⟨(unordered u, mean u i), (total_unordered _).trans (power_mean u i).symm⟩))
+    (z : Function.Pullback (total (n := n)) (n • ·)) : P z := by
   rcases z with ⟨⟨b, t⟩, ht⟩
   induction b using Quotient.inductionOn with
-  | _ u => obtain ⟨i, rfl, _⟩ := root_label u t ht; exact h u i
+  | _ u => obtain ⟨i, rfl, _⟩ := root_label u t ht.symm; exact h u i
 
-def meanRoot (z : Marked n) : Roots n :=
+def meanRoot (z : Marked n) : Function.Pullback (total (n := n)) (n • ·) :=
   ⟨(forget z, z.val.2 + ↑(avgAt z)), by
     induction z using marked_ind with
-    | h u i => rw [avg_marked]; exact (power_mean u i).trans (total_unordered _).symm⟩
+    | h u i => rw [avg_marked]; exact (total_unordered _).trans (power_mean u i).symm⟩
 
 private lemma root_marked (u : Ordered n) (i : Fin n) :
     (meanRoot (marked u i)).val.2 = mean u i := by
@@ -363,9 +360,9 @@ private lemma bijRoot : Bijective (meanRoot (n := n)) := by
       induction y using marked_ind with
       | h w
         j =>
-        have hb : unordered u = unordered w := congrArg (fun z : Roots n ↦ z.val.1) h
+        have hb : unordered u = unordered w := congrArg Function.Pullback.fst h
         obtain ⟨e, rfl⟩ := enum_exists (Quotient.exact hb)
-        have hm := congrArg (fun z : Roots n ↦ z.val.2) h
+        have hm := congrArg (fun z : Function.Pullback (total (n := n)) (n • ·) ↦ z.val.2) h
         rw [root_marked, root_marked, mean_perm] at hm
         obtain ⟨k, _, hk⟩ :=
           root_label u (mean u i) ((power_mean ..).trans (total_unordered _).symm)
@@ -388,7 +385,7 @@ $q$ unchanged.
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §4.K, after Example 4K.4, pp. 481–482, for the full symmetric power.
 The distinct-point result here is derived separately. -/
-def rootHomeomorph : Marked n ≃ₜ Roots n where
+def rootHomeomorph : Marked n ≃ₜ Function.Pullback (total (n := n)) (n • ·) where
   toEquiv := Equiv.ofBijective meanRoot bijRoot
   continuous_toFun :=
     ((continuous_fst.comp continuous_subtype_val).prodMk
@@ -400,11 +397,11 @@ def rootHomeomorph : Marked n ≃ₜ Roots n where
     let e := Equiv.ofBijective meanRoot (bijRoot (n := n))
     change Continuous e.symm
     refine
-      family_cont (n := n) (s := {z : Base n × UnitAddCircle | n • z.2 = total z.1}) (p :=
+      family_cont (n := n) (s := {z : Base n × UnitAddCircle | total z.1 = n • z.2}) (p :=
         unordered) unorderedOpen (fun i ↦ meanCont i) (fun u t ↦ ?_) e.symm ?_
     · exact
-        ⟨fun h ↦ (root_label u t h).exists, fun ⟨i, hi⟩ ↦
-          hi ▸ (power_mean ..).trans (total_unordered _).symm⟩
+        ⟨fun h ↦ (root_label u t h.symm).exists, fun ⟨i, hi⟩ ↦
+          hi ▸ (total_unordered _).trans (power_mean ..).symm⟩
     · intro i
       have eq (u : Ordered n) (h) : e.symm ⟨(unordered u, mean u i), h⟩ = marked u i :=
         e.symm_apply_eq.mpr (Subtype.ext (Prod.ext rfl (root_marked ..).symm))
@@ -414,10 +411,10 @@ def rootHomeomorph : Marked n ≃ₜ Roots n where
               ((continuous_apply i).comp continuous_subtype_val)).subtype_mk
           _
 
-private def totalGraph : { z : Base n × UnitAddCircle // z.2 = total z.1 } ≃ₜ Base n where
+private def totalGraph : { z : Base n × UnitAddCircle // total z.1 = z.2 } ≃ₜ Base n where
   toFun z := z.val.1
   invFun b := ⟨(b, total b), rfl⟩
-  left_inv z := Subtype.ext (Prod.ext rfl z.property.symm)
+  left_inv z := Subtype.ext (Prod.ext rfl z.property)
   right_inv _ := rfl
   continuous_toFun := continuous_fst.comp continuous_subtype_val
   continuous_invFun := (continuous_id.prodMk total.continuous).subtype_mk _
@@ -433,7 +430,7 @@ Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/
 author’s online edition, §4.K, after Example 4K.4, pp. 481–482, for the full symmetric power.
 The distinct-point result here is derived separately. -/
 theorem covering : IsCoveringMap (forget (n := n)) := by
-  let graph : Set (Base n × UnitAddCircle) := {z | z.2 = total z.1}
+  let graph : Set (Base n × UnitAddCircle) := {z | total z.1 = z.2}
   have h :=
     (Homeomorph.refl (Base n)).isCoveringMap.prodMap
       (AddCircle.isAddQuotientCoveringMap_nsmul_of_ne_zero (1 : ℝ) n).isCoveringMap
@@ -472,19 +469,8 @@ private lemma move_diff (t : unitInterval) (u : Ordered n) (i j : Fin n) :
 
 private lemma lerp_mem (t : unitInterval) {x y : ℝ} (hx : x ∈ Ico 0 (0 + 1))
     (hy : y ∈ Ico 0 (0 + 1)) : lerp t x y ∈ Ico 0 (0 + 1) := by
-  rcases hx with ⟨hx, hx'⟩; rcases hy with ⟨hy, hy'⟩; simp only [zero_add] at *
-  have ht := t.property; unfold lerp
-  constructor
-  · exact add_nonneg (mul_nonneg (sub_nonneg.mpr ht.2) hx) (mul_nonneg ht.1 hy)
-  · have h : 0 < (1 - t.val) * (1 - x) + t.val * (1 - y) :=
-      by
-      by_cases e : t.val = 1
-      · simp [e, hy']
-      · have hh : 0 < 1 - t.val := sub_pos.mpr (lt_of_le_of_ne ht.2 e)
-        exact
-          add_pos_of_pos_of_nonneg (mul_pos hh (sub_pos.mpr hx'))
-            (mul_nonneg ht.1 (sub_nonneg.mpr hy'.le))
-    linarith
+  rw [lerp, ← AffineMap.lineMap_apply_ring]
+  exact (convex_Ico (0 : ℝ) (0 + 1)).lineMap_mem hx hy t.2
 
 private def move (t : unitInterval) (u : Ordered n) : Ordered n :=
   ⟨movePoint t u, by
@@ -502,10 +488,8 @@ private def move (t : unitInterval) (u : Ordered n) : Ordered n :=
       · exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne n)
     have pos : 0 < lerp t (offset u k j) (fraction (idx u k j)) :=
       by
-      unfold lerp; have ht := t.property; by_cases e : t.val = 1
-      · simpa [e] using h₂
-      · have hh : 0 < 1 - t.val := sub_pos.mpr (lt_of_le_of_ne ht.2 e)
-        exact add_pos_of_pos_of_nonneg (mul_pos hh h₁) (mul_nonneg ht.1 h₂.le)
+      rw [lerp, ← AffineMap.lineMap_apply_ring]
+      exact (convex_Ioi (0 : ℝ)).lineMap_mem h₁ h₂ t.2
     have h := move_diff t u k j; rw [eq, sub_self] at h
     exact
       pos.ne'
@@ -601,8 +585,7 @@ private def powMap (n : ℕ) : C(UnitAddCircle, UnitAddCircle) :=
   ⟨(n • ·), by fun_prop⟩
 
 private lemma powOpen (n : ℕ) [NeZero n] : IsOpenQuotientMap (powMap n) :=
-  let h := AddCircle.isAddQuotientCoveringMap_nsmul_of_ne_zero (1 : ℝ) n
-  ⟨h.surjective, h.isCoveringMap.continuous, h.isCoveringMap.isOpenMap⟩
+  (AddCircle.isAddQuotientCoveringMap_nsmul_of_ne_zero (1 : ℝ) n).isOpenQuotientMap
 
 private def polygonMap : C(UnitAddCircle, Base n) :=
   ⟨fun p ↦ unordered (poly p), by
@@ -660,13 +643,10 @@ private lemma last_move (u : Ordered n) :
 
 /-- **Distinct points on a circle deform to a regular polygon without collisions.**
 
-For every positive $n$ there is a homotopy of the space of unordered configurations of $n$
-distinct circle points from the identity to the map taking the sum of the configuration and
-then choosing its regular polygon. With a mark chosen, interpolate the positive cyclic gaps
-towards $1/n$ while keeping the mean of the lifted cyclic list fixed. Positivity prevents
-collisions; the resulting unmarked motion does not depend on a choice of labels. The
-accompanying identities show that it preserves the sum throughout and fixes the regular
-polygons pointwise.
+For each positive integer $n$, the space of unordered configurations of $n$ distinct points of
+$\mathbb R/\mathbb Z$ strongly deformation retracts onto its regular $n$-gons. Throughout the
+deformation the sum of the points is unchanged. The endpoint is the unique regular $n$-gon
+having that sum.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §4.K, after Example 4K.4, pp. 481–482, for the full symmetric power.
@@ -878,12 +858,15 @@ lemma winding_apply (b : Base n) (g : FundamentalGroup (Base n) b) :
 private lemma shift_kernel (k : ZMod n) : n • ZMod.toAddCircle k = 0 := by
   rw [← map_nsmul, nsmul_eq_mul, ZMod.natCast_self, zero_mul, map_zero]
 
-private def shiftRoot (k : ZMod n) : Roots n → Roots n := fun z ↦
+private def shiftRoot (k : ZMod n) (z : Function.Pullback (total (n := n)) (n • ·)) :
+    Function.Pullback (total (n := n)) (n • ·) :=
   ⟨(z.val.1, z.val.2 + ZMod.toAddCircle k), by
+    change total z.val.1 = n • (z.val.2 + ZMod.toAddCircle k)
     rw [nsmul_add, shift_kernel, add_zero]
     exact z.property⟩
 
-private def shiftH (k : ZMod n) : Roots n ≃ₜ Roots n where
+private def shiftH (k : ZMod n) :
+    Function.Pullback (total (n := n)) (n • ·) ≃ₜ Function.Pullback (total (n := n)) (n • ·) where
   toFun := shiftRoot k
   invFun := shiftRoot (-k)
   left_inv
@@ -908,7 +891,7 @@ def advance (k : ZMod n) : deck (forget (n := n)) :=
     by
     funext z; let w := shiftRoot k (rootHomeomorph z)
     change forget (rootHomeomorph.symm w) = forget z
-    exact congrArg (fun r : Roots n ↦ r.val.1) (rootHomeomorph.apply_symm_apply w)⟩
+    exact congrArg Function.Pullback.fst (rootHomeomorph.apply_symm_apply w)⟩
 
 private lemma root_advance (k : ZMod n) (z : Marked n) :
     rootHomeomorph (advance k • z) = shiftRoot k (rootHomeomorph z) :=
@@ -959,11 +942,10 @@ instance pathMarked : PathConnectedSpace (Marked n) :=
 
 /-- **The deck group of the marked circle configuration cover is cyclic.**
 
-For $n\ge1$, the full deck group of the map forgetting the mark on an unordered configuration
-of $n$ distinct circle points is isomorphic to $\mathbb Z/n$. Adding $k/n$ to the mean root
-sends the mark forward by $k$ places in positive cyclic order. These transformations are free
-and transitive on every fiber, and connectedness of the marked space rules out further deck
-transformations.
+For $n\ge1$, the full deck group of the map forgetting the marked point of an unordered
+configuration of $n$ distinct points of $\mathbb R/\mathbb Z$ is isomorphic to $\mathbb Z/n$.
+The element $k$ sends the mark to its $k$th successor in positive cyclic order. This action is
+free and transitive on each fiber.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §4.K, after Example 4K.4, pp. 481–482, for the full symmetric power.
@@ -1016,10 +998,12 @@ private lemma path_transport {b : Base n} (γ : Path b b) (x : forget ⁻¹' { b
     congrFun (c.liftPath_lifts ..) t
   let z := rootHomeomorph x.val
   have base : z.val.1 = b := x.property
-  let up : C(unitInterval, Roots n) :=
+  let up : C(unitInterval, Function.Pullback (total (n := n)) (n • ·)) :=
     ⟨fun t ↦
       ⟨(γ t, z.val.2 + ↑((L t - L 0) / n)), by
-        rw [power_lift, z.property, base, AddCircle.coe_sub, hl, hl, γ.source]; abel⟩,
+        change total (γ t) = n • (z.val.2 + ((↑((L t - L 0) / n) : UnitAddCircle)))
+        rw [power_lift, show n • z.val.2 = total z.val.1 from z.property.symm, base,
+          AddCircle.coe_sub, hl, hl, γ.source]; abel⟩,
       by
       apply Continuous.subtype_mk
       exact
@@ -1028,10 +1012,10 @@ private lemma path_transport {b : Base n} (γ : Path b b) (x : forget ⁻¹' { b
             ((AddCircle.continuous_mk' _).comp
               ((L.continuous.sub continuous_const).div_const _)))⟩
   let path :=
-    (⟨rootHomeomorph.symm, rootHomeomorph.symm.continuous⟩ : C(Roots n, Marked n)).comp up
+    (⟨rootHomeomorph.symm, rootHomeomorph.symm.continuous⟩ : C(_, Marked n)).comp up
   have eqp : forget ∘ path = γ := by
     funext t
-    exact congrArg (fun a : Roots n ↦ a.val.1) (rootHomeomorph.apply_symm_apply (up t))
+    exact congrArg Function.Pullback.fst (rootHomeomorph.apply_symm_apply (up t))
   have start : path 0 = x.val :=
     by
     apply rootHomeomorph.injective; change rootHomeomorph (rootHomeomorph.symm (up 0)) = _
@@ -1071,10 +1055,8 @@ theorem transport {b : Base n} (g : FundamentalGroup (Base n) b) (x : forget ⁻
 
 /-- **A continuous global choice of a point of a circle configuration exists only for one point.**
 
-For $n\ge1$, forgetting the distinguished point of an unordered configuration of $n$ distinct
-circle points admits a continuous section if and only if $n=1$. A section would give a mark
-fixed by transport around every loop, but a winding-one loop acts by one cyclic step on all the
-sheets.
+For $n\ge1$, forgetting the marked point of an unordered configuration of $n$ distinct points
+of the circle admits a continuous section if and only if $n=1$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §4.K, after Example 4K.4, pp. 481–482, for the full symmetric power.
@@ -1102,19 +1084,16 @@ theorem section_iff : (∃ s : C(Base n, Marked n), ∀ b, forget (s b) = b) ↔
     by_contra hn; have : Nontrivial (ZMod n) := ZMod.nontrivial_iff.mpr hn
     exact one_ne_zero e
   · rintro rfl
-    let f : C(Base 1, Roots 1) :=
-      ⟨fun b ↦ ⟨(b, total b), one_smul _ _⟩,
+    let f : C(Base 1, Function.Pullback (total (n := 1)) (1 • ·)) :=
+      ⟨fun b ↦ ⟨(b, total b), (one_smul _ _).symm⟩,
         (continuous_id.prodMk total.continuous).subtype_mk _⟩
     exact
-      ⟨(⟨rootHomeomorph.symm, rootHomeomorph.symm.continuous⟩ : C(Roots 1, Marked 1)).comp
+      ⟨(⟨rootHomeomorph.symm, rootHomeomorph.symm.continuous⟩ : C(_, Marked 1)).comp
           f,
         fun b ↦
-        congrArg (fun z : Roots 1 ↦ z.val.1) (rootHomeomorph.apply_symm_apply (f b))⟩
+        congrArg Function.Pullback.fst (rootHomeomorph.apply_symm_apply (f b))⟩
 
 /-! ## The open simplex of gaps -/
-
-abbrev Gaps (n : ℕ) :=
-  { g : Fin n → ℝ // (∀ i, 0 < g i) ∧ ∑ i, g i = 1 }
 
 private def boundary (d : Shape n) (k : ℕ) : ℝ :=
   if h : k < n then d.val ⟨k, h⟩ else 1
@@ -1131,10 +1110,10 @@ private lemma prefix_succ (g : Fin n → ℝ) (k : ℕ) :
   Finset.sum_range_succ _ _
 
 omit [NeZero n] in
-private lemma prefix_n (g : Gaps n) : partialSum g.val n = 1 := by
+private lemma prefix_n (g : ↥(simplexInterior (Fin n))) : partialSum g.val n = 1 := by
   rw [partialSum, ← Fin.sum_univ_eq_sum_range]; simpa [entry] using g.property.2
 
-private def gaps (d : Shape n) : Gaps n :=
+private def gaps (d : Shape n) : ↥(simplexInterior (Fin n)) :=
   ⟨fun i ↦ boundary d (i.val + 1) - d.val i,
     by
     constructor
@@ -1147,7 +1126,7 @@ private def gaps (d : Shape n) : Gaps n :=
         Finset.sum_range_sub]
       simp [boundary, Nat.pos_of_ne_zero (NeZero.ne n), d.property.2.1]⟩
 
-private def sums (g : Gaps n) : Shape n := by
+private def sums (g : ↥(simplexInterior (Fin n))) : Shape n := by
   let a (i : Fin (n + 1)) := partialSum g.val i.val
   have strict : StrictMono a :=
     Fin.strictMono_iff_lt_succ.mpr fun i ↦ by
@@ -1172,13 +1151,13 @@ private lemma prefix_gaps (d : Shape n) {k : ℕ} (hk : k ≤ n) :
     change boundary d k + (boundary d (k + 1) - d.val ⟨k, h⟩) = _
     rw [show boundary d k = _ from dite_eq_left h]; abel
 
-private lemma boundary_sums (g : Gaps n) {k : ℕ} (hk : k ≤ n) :
+private lemma boundary_sums (g : ↥(simplexInterior (Fin n))) {k : ℕ} (hk : k ≤ n) :
     boundary (sums g) k = partialSum g.val k := by
   unfold boundary; split
   · rfl
   · rename_i hn; rw [show k = n by omega, prefix_n]
 
-private def gapChart : Shape n ≃ₜ Gaps n where
+private def gapChart : Shape n ≃ₜ ↥(simplexInterior (Fin n)) where
   toFun := gaps
   invFun := sums
   left_inv
@@ -1203,24 +1182,25 @@ private def gapChart : Shape n ≃ₜ Gaps n where
     · exact continuous_const.sub ((continuous_apply _).comp continuous_subtype_val)
   continuous_invFun := by
     apply Continuous.subtype_mk; apply continuous_pi; intro i
-    change Continuous fun g : Gaps n ↦ partialSum g.val i.val; apply continuous_finsetSum
+    change Continuous fun g : ↥(simplexInterior (Fin n)) ↦ partialSum g.val i.val
+    apply continuous_finsetSum
     intro j _; unfold entry; split
     · exact (continuous_apply _).comp continuous_subtype_val
     · exact continuous_const
 
 /-- **A marked circle configuration is a circular mean and a positive gap vector.**
 
-For $n\ge1$, the space of unordered configurations of $n$ distinct points on the oriented
-circle with one distinguished point is homeomorphic to $T\times\{(g_0,\ldots,g_{n-1}):g_i>0,\
-\sum_i g_i=1\}$. The circle coordinate is the mean of a cyclically ordered list of lifts
-starting at the mark, reduced modulo one. The gaps are in positive order beginning at that
-point, including the last gap across the cut. For one point the unique gap is one. There is no
-assertion about configurations with zero gaps.
+Let $T=\mathbb R/\mathbb Z$ with its positive orientation. For $n\ge1$, the space of unordered
+configurations of $n$ distinct points of $T$ with one distinguished point is homeomorphic to
+$T\times\{(g_0,\ldots,g_{n-1}):g_i>0,\ \sum_i g_i=1\}$. The first coordinate is the mean,
+modulo one, of the positively ordered real lifts in one turn starting at the mark. The gaps
+begin at that point and include the last gap across the cut. For one point the unique gap is
+one.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §4.K, after Example 4K.4, pp. 481–482, for the full symmetric power.
 The distinct-point result here is derived separately. -/
-def gapCoordinates : Marked n ≃ₜ UnitAddCircle × Gaps n :=
+def gapCoordinates : Marked n ≃ₜ UnitAddCircle × ↥(simplexInterior (Fin n)) :=
   coordinates.trans ((Homeomorph.refl _).prodCongr gapChart)
 
 lemma rooted_point (u : Ordered n) (i : Fin n) :
@@ -1293,7 +1273,7 @@ lemma gap_advance (l k : ZMod n) (z : Marked n) :
 
 lemma center_advance (k : ZMod n) (z : Marked n) :
     (gapCoordinates (advance k • z)).1 = (gapCoordinates z).1 + ZMod.toAddCircle k :=
-  congrArg (fun r : Roots n ↦ r.val.2) (root_advance k z)
+  congrArg (fun r : Function.Pullback (total (n := n)) (n • ·) ↦ r.val.2) (root_advance k z)
 
 omit [NeZero n] in
 lemma marked_point (u : Ordered n) (i : Fin n) : (marked u i).val.2 = u.val i := by rfl

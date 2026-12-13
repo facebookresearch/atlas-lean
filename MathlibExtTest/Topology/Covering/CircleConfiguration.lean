@@ -14,11 +14,12 @@ import Mathlib.Tactic
 noncomputable section
 
 open CircleConfiguration
+open MathlibExt.GameTheory.PerturbedBestResponse (simplexInterior)
 
 namespace CircleConfigurationTest
 
 -- The starting mark, not a fixed external angle, determines the first gap.
-private def lengths : Gaps 3 := ⟨![1 / 8, 1 / 4, 5 / 8], by
+private def lengths : ↥(simplexInterior (Fin 3)) := ⟨![1 / 8, 1 / 4, 5 / 8], by
   constructor
   · intro i; fin_cases i <;> norm_num
   · rw [Fin.sum_univ_three]; norm_num⟩
