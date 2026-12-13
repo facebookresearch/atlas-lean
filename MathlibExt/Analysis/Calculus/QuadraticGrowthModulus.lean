@@ -11,6 +11,7 @@ public import MathlibExt.Analysis.Calculus.Hessian
 public import MathlibExt.Analysis.Calculus.StrictLocalMinHessian
 import MathlibExt.Analysis.Calculus.TaylorLittleoRemainder
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Module.RCLike.Real
 
@@ -122,15 +123,13 @@ private theorem positive_two (H : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) →L
     conv_lhs => rw [h]
     simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, hs (e 1) (e 0)]
     dsimp only [a, b, c]; ring
-  change 0 < a at ha; change 0 < a * c - b ^ 2 at hdet
-  have hid : a * H v v = (a * v 0 + b * v 1) ^ 2 + (a * c - b ^ 2) * v 1 ^ 2 := by rw [hvv]; ring
-  have hpos : 0 < a * H v v := by
-    rw [hid]; by_cases h : v 1 = 0
-    · have h0 : v 0 ≠ 0 := fun h0 => hv (by funext i; fin_cases i <;> assumption)
-      simpa only [h, mul_zero, add_zero, ne_eq, zero_pow (by decide : 2 ≠ 0)] using
-        sq_pos_of_ne_zero (mul_ne_zero ha.ne' h0)
-    · exact add_pos_of_nonneg_of_pos (sq_nonneg _) (mul_pos hdet (sq_pos_of_ne_zero h))
-  exact pos_of_mul_pos_right hpos ha.le
+  have hM := MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence.posDef_two_by_two_of_pos
+    a b c ha hdet
+  have hpos := hM.dotProduct_mulVec_pos hv
+  rw [star_trivial] at hpos
+  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at hpos
+  rw [hvv]
+  nlinarith only [hpos]
 
 /-- **The planar Hessian determinant test gives a positive quadratic lower bound.**
 Let $f:\mathbb R^2\to\mathbb R$ be $C^2$, let $p$ be a critical point, and let $H$ be its
@@ -139,8 +138,9 @@ strict local minimum. Moreover $f(y)-f(p)\ge a\|y-p\|_\infty^2$ on some neighbor
 for some $a>0$.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.6, Exercise
-8.6.7, p. 63, asks for the strict minimum at the origin and suggests changing coordinates.
-The arbitrary base point and the quadratic bound in the original coordinates are derived here. -/
+8.6.7(c), p. 63, concludes that the origin is a strict local minimum. Parts (a) and (b) ask
+for normalized coordinates and a Taylor estimate there. Here the minimum and a quadratic bound
+are proved directly at an arbitrary critical point in the original coordinates. -/
 theorem planar_test {f : (Fin 2 → ℝ) → ℝ} {p : Fin 2 → ℝ} (hf : ContDiff ℝ 2 f)
     (hcrit : fderiv ℝ f p = 0) (ha : 0 < hessianMatrix f p 0 0)
     (hdet : 0 < hessianMatrix f p 0 0 * hessianMatrix f p 1 1 - hessianMatrix f p 0 1 ^ 2) :

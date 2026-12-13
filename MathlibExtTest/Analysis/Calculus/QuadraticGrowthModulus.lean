@@ -15,7 +15,7 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 open Filter Set Metric MetaMathlibExt QuadraticGrowthModulus
 open scoped Topology
 
--- Jiří Lebl, Basic Analysis II, v6.3, §8.6, Exercise 8.6.7, p. 63, https://www.jirka.org/ra/.
+-- Jiří Lebl, Basic Analysis II, v6.3, §8.6, Exercise 8.6.7(c), p. 63, https://www.jirka.org/ra/.
 -- Use the coordinate second partials in the determinant condition, not a hypothesis on all rays.
 example (f : (Fin 2 → ℝ) → ℝ) (hf : ContDiff ℝ 2 f) (h0 : fderiv ℝ f 0 = 0)
     (hxx : 0 < hessianMatrix f 0 0 0)
