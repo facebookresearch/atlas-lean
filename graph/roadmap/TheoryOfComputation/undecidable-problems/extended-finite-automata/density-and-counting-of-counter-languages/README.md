@@ -32,5 +32,6 @@ Whether the prefixes, suffixes or infixes of a language exhaust all words, wheth
 - [Slenderness is undecidable for two-way deterministic machines with two reversal-bounded counters](slenderness-of-two-way-counter-machines.md)
 - [Density is undecidable for deterministic two-pushdown automata with one reversal each](density-is-undecidable-for-deterministic-two-pus.md)
 - [Density is undecidable for two-way deterministic automata with two reversal-bounded counters](density-of-two-way-two-counter-machines.md)
-- [Density is undecidable for unary nondeterministic two-pushdown automata with one reversal each](density-is-undecidable-for-unary-nondeterministi.md)
+- [A unary nondeterministic two-pushdown automaton that counts the moves of a deterministic one](unary-simulation-of-a-two-pushdown-automaton.md)
+- [Density is undecidable for unary nondeterministic two-pushdown automata with one reversal each](density-is-undecidable-for-unary-two-pushdown-npda.md)
 - [Density is undecidable for unary two-way automata with one counter](density-is-undecidable-for-unary-two-way-automat.md)
