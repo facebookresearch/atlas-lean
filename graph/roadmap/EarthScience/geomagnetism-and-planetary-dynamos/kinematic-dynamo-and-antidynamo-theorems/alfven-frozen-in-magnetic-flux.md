@@ -12,15 +12,15 @@ Then the following hold.
 
 1. Flux conservation. Let $S_0\subset{K}$ be any compact, oriented, piecewise $C^1$ surface, and let $S(t)=\mathbf{X}(S_0,t)$ be the material surface it becomes. Then:
 
-$$
-\frac{d}{dt}\int_{S(t)}\mathbf{B}\cdot{d}\mathbf{S}=0,\qquad0\le{t}\le{T}.
-$$
+    $$
+    \frac{d}{dt}\int_{S(t)}\mathbf{B}\cdot{d}\mathbf{S}=0,\qquad0\le{t}\le{T}.
+    $$
 
 2. Cauchy solution. Suppose also that $\rho>0$ is a $C^1$ density satisfying $\partial_t\rho+\nabla\cdot(\rho\mathbf{u})=0$. Let $F_{ij}=\partial{X_i}/\partial{a_j}$ be the deformation gradient, with summation over $j$. Then the following holds for every $\mathbf{a}\in{K}$:
 
-$$
-\frac{B_i(\mathbf{X}(\mathbf{a},t),t)}{\rho(\mathbf{X}(\mathbf{a},t),t)}=F_{ij}(\mathbf{a},t)\,\frac{B_j(\mathbf{a},0)}{\rho(\mathbf{a},0)}.
-$$
+    $$
+    \frac{B_i(\mathbf{X}(\mathbf{a},t),t)}{\rho(\mathbf{X}(\mathbf{a},t),t)}=F_{ij}(\mathbf{a},t)\,\frac{B_j(\mathbf{a},0)}{\rho(\mathbf{a},0)}.
+    $$
 
 In particular, the flow carries every field line of $\mathbf{B}(\cdot,0)$ onto a field line of $\mathbf{B}(\cdot,t)$.
 

@@ -8,9 +8,9 @@ Let $a>0$ and $S=\{|\mathbf{x}|=a\}$. Let $\mathcal{H}$ be the space of fields $
 
 2. More precisely, let $\mathbf{M},\mathbf{N}\in\mathcal{H}$ be nonzero with $\mathbf{M}\cdot\mathbf{N}=0$ on $S$. Then $\mathbf{B}=\mathbf{M}+\mathbf{N}$ and $\mathbf{B}'=\mathbf{M}-\mathbf{N}$ form such a pair, because of the identity below:
 
-$$
-|\mathbf{M}\pm\mathbf{N}|^2=|\mathbf{M}|^2+|\mathbf{N}|^2\pm2\,\mathbf{M}\cdot\mathbf{N}.
-$$
+    $$
+    |\mathbf{M}\pm\mathbf{N}|^2=|\mathbf{M}|^2+|\mathbf{N}|^2\pm2\,\mathbf{M}\cdot\mathbf{N}.
+    $$
 
 Such $\mathbf{N}$ exists when $\mathbf{M}$ is the field of an axial dipole, $U_M=a\,(a/r)^2\cos\theta$. One example uses the unnormalized associated Legendre functions $P_n^1(x)=(1-x^2)^{1/2}P_n'(x)$ and takes:
 

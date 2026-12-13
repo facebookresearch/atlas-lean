@@ -12,17 +12,17 @@ Define the critical radius $r_c=GM/(2c^2)$ and assume $r_0<r_c$. Then:
 
 1. The velocity satisfies the equation below, and its smooth solutions are exactly the level sets of $H$:
 
-$$
-\Big(v-\frac{c^2}{v}\Big)\frac{dv}{dr}=\frac{2c^2}{r}-\frac{GM}{r^2},\qquad{H}(r,v)=\frac{v^2}{c^2}-\ln\frac{v^2}{c^2}-4\ln\frac{r}{r_c}-\frac{4r_c}{r}.
-$$
+    $$
+    \Big(v-\frac{c^2}{v}\Big)\frac{dv}{dr}=\frac{2c^2}{r}-\frac{GM}{r^2},\qquad{H}(r,v)=\frac{v^2}{c^2}-\ln\frac{v^2}{c^2}-4\ln\frac{r}{r_c}-\frac{4r_c}{r}.
+    $$
 
 2. The only singular point of the flow in the $(r,v)$ half-plane is the saddle $(r_c,c)$, where $H=-3$. The level set $H=-3$ consists of two smooth curves crossing transversally there.
 
 3. Exactly one solution is subsonic on $r_0<r<r_c$, is smooth through $r=r_c$, and is supersonic on $r>r_c$. It is the accelerating branch of $H=-3$, with $dv/dr>0$ everywhere, and as $r\to\infty$:
 
-$$
-v(r)\sim2c\sqrt{\ln(r/r_c)},\qquad\rho(r)\to0,\qquad{p}(r)\to0.
-$$
+    $$
+    v(r)\sim2c\sqrt{\ln(r/r_c)},\qquad\rho(r)\to0,\qquad{p}(r)\to0.
+    $$
 
 Every other solution is either subsonic everywhere (breezes), supersonic everywhere, or double-valued in $r$. Subsonic breezes tend to a nonzero pressure at infinity, which a vanishing interstellar pressure cannot balance.
 

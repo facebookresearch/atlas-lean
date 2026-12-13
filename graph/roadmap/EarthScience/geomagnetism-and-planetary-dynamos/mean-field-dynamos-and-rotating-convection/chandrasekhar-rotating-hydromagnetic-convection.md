@@ -12,15 +12,15 @@ Both boundaries are stress-free and isothermal. Perturbations take the form $f(z
 
 1. Rotation $\Omega\hat{\mathbf{z}}$ with no magnetic field. The marginal curve and its large-rotation asymptotics are:
 
-$$
-\mathrm{Ra}(a)=\frac{(\pi^2+a^2)^3+\pi^2\mathrm{Ta}}{a^2},\qquad\mathrm{Ra}_c\sim3\Big(\frac{\pi^2}{2}\Big)^{2/3}\mathrm{Ta}^{2/3},\qquad{a_c}\sim\Big(\frac{\pi^2\mathrm{Ta}}{2}\Big)^{1/6}\quad(\mathrm{Ta}\to\infty).
-$$
+    $$
+    \mathrm{Ra}(a)=\frac{(\pi^2+a^2)^3+\pi^2\mathrm{Ta}}{a^2},\qquad\mathrm{Ra}_c\sim3\Big(\frac{\pi^2}{2}\Big)^{2/3}\mathrm{Ta}^{2/3},\qquad{a_c}\sim\Big(\frac{\pi^2\mathrm{Ta}}{2}\Big)^{1/6}\quad(\mathrm{Ta}\to\infty).
+    $$
 
 2. A uniform vertical field $B_0\hat{\mathbf{z}}$ with no rotation. The marginal curve and its strong-field asymptotics are:
 
-$$
-\mathrm{Ra}(a)=\frac{(\pi^2+a^2)\big[(\pi^2+a^2)^2+\pi^2Q\big]}{a^2},\qquad\lim_{Q\to\infty}\frac{\mathrm{Ra}_c}{\pi^2Q}=1,\qquad{a_c}\sim\Big(\frac{\pi^4Q}{2}\Big)^{1/6}.
-$$
+    $$
+    \mathrm{Ra}(a)=\frac{(\pi^2+a^2)\big[(\pi^2+a^2)^2+\pi^2Q\big]}{a^2},\qquad\lim_{Q\to\infty}\frac{\mathrm{Ra}_c}{\pi^2Q}=1,\qquad{a_c}\sim\Big(\frac{\pi^4Q}{2}\Big)^{1/6}.
+    $$
 
 In both cases $\mathrm{Ra}_c=\min_{a>0}\mathrm{Ra}(a)$. Setting $\mathrm{Ta}=Q=0$ recovers $\mathrm{Ra}_c=27\pi^4/4$.
 
