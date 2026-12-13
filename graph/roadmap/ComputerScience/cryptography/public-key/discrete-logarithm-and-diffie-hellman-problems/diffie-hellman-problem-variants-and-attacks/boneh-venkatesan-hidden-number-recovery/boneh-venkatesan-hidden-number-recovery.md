@@ -8,7 +8,7 @@ n=2\left\lceil\sqrt{\log_2p}\right\rceil,
 k=\left\lceil\sqrt{\log_2p}\right\rceil+\left\lceil\log_2\log_2p\right\rceil.
 $$
 
-Draw $t_1,\ldots,t_n$ independently and uniformly from $\mathbb{F}_p^*$ and let $u_i=\operatorname{MSB}_k([\alpha t_i]_p)$. Construct the hidden-number basis $B$ and target $u$. Run LLL with factor $\delta=1/4+1/\sqrt2$ on the integer basis $2^{k+1}B$, run Babai's nearest-plane algorithm on the scaled target $2^{k+1}u$ with the reduced basis, and rescale its output by $2^{-(k+1)}$. Scaling every basis vector by $2^{k+1}$ does not change $\delta$-reducedness. If the rescaled output has last coordinate $\beta/2^{k+1}$, return $\beta\bmod p$. This algorithm runs in time polynomial in $\log p$ and returns $\alpha$ with probability at least $1-2^{-n}$ over the multipliers.
+Draw $t_1,\ldots,t_n$ independently and uniformly from $\mathbb{F}_p^*$ and let $u_i=\operatorname{MSB}_k([\alpha t_i]_p)$. Construct the hidden-number lattice $L$ with basis $B$ and target $u$. Run LLL with factor $\delta=1/4+1/\sqrt2$ on $B$, made integral by clearing the denominator of its last column as in Remark 17.5.5, to obtain an LLL-reduced basis of $L$. Run Babai's nearest-plane algorithm on $u$ with that basis, and if its output $v$ has last coordinate $v_{n+1}$, return $2^{k+1}v_{n+1}\bmod p$. This algorithm runs in time polynomial in $\log p$ and returns $\alpha$ with probability at least $1-2^{-n}$ over the multipliers.
 
 ## Depends on
 
