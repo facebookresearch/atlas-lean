@@ -2,8 +2,6 @@
 
 Helical turbulence produces a mean electromotive force parallel to the mean magnetic field, and this alpha-effect can make large-scale fields grow exponentially.
 
-## Statement
-
 Split the velocity and the magnetic field into ensemble means and fluctuations, $\mathbf{u}=\mathbf{u}'$ and $\mathbf{B}=\overline{\mathbf{B}}+\mathbf{b}'$, where the turbulence has zero mean flow. Assume that $\mathbf{u}'$ is statistically homogeneous, isotropic and stationary, but not mirror-symmetric. Assume further that the first-order smoothing approximation applies: in the equation for $\mathbf{b}'$, the term $\nabla\times(\mathbf{u}'\times\mathbf{b}'-\overline{\mathbf{u}'\times\mathbf{b}'})$ is negligible. Finally, assume that $\overline{\mathbf{B}}$ varies slowly compared with the correlation length and time of $\mathbf{u}'$, and take the perfectly conducting limit for the fluctuations. Then the mean electromotive force $\boldsymbol{\mathcal{E}}=\overline{\mathbf{u}'\times\mathbf{b}'}$ is:
 
 $$
@@ -24,10 +22,6 @@ $$
 
 So whenever $\alpha\ne0$, every scale with $0<k<|\alpha|/\eta_T$ grows exponentially.
 
-## Remarks
-
-The mean field can be axisymmetric even though the total field is not, so Cowling's theorem does not apply to the mean field. In spherical geometry, adding differential rotation gives alpha-omega dynamos.
-
 ## Depends on
 
 - [Alfvén's frozen-in magnetic flux theorem](../kinematic-dynamo-and-antidynamo-theorems/alfven-frozen-in-magnetic-flux.md)
@@ -39,6 +33,6 @@ None.
 
 ## Sources
 
-- Steenbeck, M., Krause, F. and Rädler, K.-H. (1966). Berechnung der mittleren Lorentz-Feldstärke für ein elektrisch leitendes Medium in turbulenter, durch Coriolis-Kräfte beeinflußter Bewegung. *Zeitschrift für Naturforschung A* 21.
-- Krause, F. and Rädler, K.-H. (1980). *Mean-Field Magnetohydrodynamics and Dynamo Theory*. Pergamon Press.
+- Steenbeck, M., Krause, F. and Rädler, K.-H. (1966). Berechnung der mittleren Lorentz-Feldstärke für ein elektrisch leitendes Medium in turbulenter, durch Coriolis-Kräfte beeinflußter Bewegung. *Zeitschrift für Naturforschung A* 21, pp. 369-376, [DOI:10.1515/zna-1966-0401](https://doi.org/10.1515/zna-1966-0401).
+- Krause, F. and Rädler, K.-H. (1980). *Mean-Field Magnetohydrodynamics and Dynamo Theory*. Pergamon Press, [DOI:10.1515/9783112729694](https://doi.org/10.1515/9783112729694).
 - Moffatt, H. K. (1978). *Magnetic Field Generation in Electrically Conducting Fluids*. Cambridge University Press.

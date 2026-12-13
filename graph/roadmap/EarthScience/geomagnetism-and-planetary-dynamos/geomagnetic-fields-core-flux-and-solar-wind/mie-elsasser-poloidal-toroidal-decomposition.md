@@ -2,8 +2,6 @@
 
 On a spherical shell, every smooth solenoidal vector field with zero net flux through spheres is the sum of a poloidal and a toroidal field. Their two defining scalars are unique once they are normalized to have zero mean on every sphere.
 
-## Statement
-
 Let $0\le{r_1}<r_2\le\infty$, and let $V=\{\mathbf{x}\in\mathbb{R}^3:r_1<|\mathbf{x}|<r_2\}$ if $r_1>0$, and $V=\{\mathbf{x}\in\mathbb{R}^3:|\mathbf{x}|<r_2\}$ (the origin included) if $r_1=0$, with $r=|\mathbf{x}|$. Let $\mathbf{B}\in{C^\infty}(V;\mathbb{R}^3)$ satisfy $\nabla\cdot\mathbf{B}=0$. If $r_1>0$, assume also that the flux through every sphere $S_r=\{|\mathbf{x}|=r\}$ vanishes:
 
 $$
@@ -24,10 +22,6 @@ $$
 
 and under the zero-mean normalization they are unique. Without the normalization, $P$ and $T$ are unique up to adding arbitrary functions of $r$ alone. The poloidal part $\nabla\times\nabla\times(P\mathbf{x})$ carries all of $\hat{\mathbf{r}}\cdot\mathbf{B}$. The toroidal part $\nabla\times(T\mathbf{x})$ is everywhere tangent to the spheres $S_r$.
 
-## Remarks
-
-The second equation is solvable because $\nabla\times\mathbf{B}$ has zero flux through every closed sphere. In a source-free region outside the conductor, $T=0$ and the poloidal scalar reproduces the Gauss expansion of the potential field.
-
 ## Depends on
 
 None.
@@ -40,5 +34,5 @@ None.
 
 - Mie, G. (1908). Beiträge zur Optik trüber Medien, speziell kolloidaler Metallösungen. *Annalen der Physik*.
 - Elsasser, W. M. (1946). Induction effects in terrestrial magnetism. Part I. Theory. *Physical Review* 69.
-- Backus, G. (1986). Poloidal and toroidal fields in geomagnetic field modeling. *Reviews of Geophysics*.
+- Backus, G. (1986). Poloidal and toroidal fields in geomagnetic field modeling. *Reviews of Geophysics*, pp. 75-109, [DOI:10.1029/rg024i001p00075](https://doi.org/10.1029/rg024i001p00075).
 - Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*. Cambridge University Press.

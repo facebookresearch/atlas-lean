@@ -2,8 +2,6 @@
 
 In a rapidly rotating, self-gravitating fluid sphere, thermal convection sets in as thin columns aligned with the rotation axis. In viscous units, the critical Rayleigh number grows like the Ekman number to the power minus four-thirds.
 
-## Statement
-
 Let a Boussinesq fluid fill the sphere $r<r_o$, rotating with angular velocity $\Omega\hat{\mathbf{z}}$. The fluid has kinematic viscosity $\nu$, thermal diffusivity $\kappa$ and expansion coefficient $\alpha$. Gravity is $\mathbf{g}=-g_0(r/r_o)\hat{\mathbf{r}}$, and the static conduction temperature $T_0=-\tfrac12\beta{r^2}$ with $\beta>0$ is maintained by uniform internal heating. The boundary is impermeable, isothermal, and either no-slip or stress-free. Define:
 
 $$
@@ -18,20 +16,16 @@ $$
 
 Here $C_R$, $C_m$ and $C_\omega$ are positive constants that depend only on $\mathrm{Pr}$. The critical mode is a prograde-drifting thermal Rossby wave. It consists of convection columns parallel to the rotation axis, with azimuthal width of order $E^{1/3}r_o$, located near a definite cylindrical radius.
 
-## Remarks
-
-The Taylor–Proudman constraint, a consequence of the vorticity equation at small Rossby number, suppresses variation along the axis. Convection is therefore possible only through the weak axial stretching that the sloping spherical boundary imposes, a mechanism Busse identified in the annulus model. The leading constants come from a global WKB analysis with a complex turning point, carried out by Jones, Soward and Mussa. That analysis corrected the earlier local estimate of the critical cylindrical radius.
-
 ## Depends on
 
 - [Boussinesq nondimensionalization and the Rayleigh number](../../solid-earth-geophysics/rayleigh-number-of-a-convecting-layer/boussinesq-nondimensionalization-and-the-rayleigh-number.md)
-- [Vorticity equation of an ideal incompressible fluid](../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
+- [The vorticity equation of an ideal incompressible fluid](../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 
 ## Proof depends on
 
-- [Vorticity equation of an ideal incompressible fluid](../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
+- [The vorticity equation of an ideal incompressible fluid](../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 
 ## Sources
 
-- Busse, F. H. (1970). Thermal instabilities in rapidly rotating systems. *Journal of Fluid Mechanics* 44.
-- Jones, C. A., Soward, A. M. and Mussa, A. I. (2000). The onset of thermal convection in a rapidly rotating sphere. *Journal of Fluid Mechanics* 405.
+- Busse, F. H. (1970). Thermal instabilities in rapidly rotating systems. *Journal of Fluid Mechanics* 44, pp. 441-460, [DOI:10.1017/s0022112070001921](https://doi.org/10.1017/s0022112070001921).
+- Jones, C. A., Soward, A. M. and Mussa, A. I. (2000). The onset of thermal convection in a rapidly rotating sphere. *Journal of Fluid Mechanics* 405, pp. 157-179, [DOI:10.1017/s0022112099007235](https://doi.org/10.1017/s0022112099007235).

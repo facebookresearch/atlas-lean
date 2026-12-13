@@ -2,8 +2,6 @@
 
 In a perfectly conducting fluid the magnetic flux through every material surface is constant in time, so magnetic field lines move with the fluid.
 
-## Statement
-
 Let $\Omega\subset\mathbb{R}^3$ be open, let $T>0$, and let $\mathbf{u}:\Omega\times[0,T]\to\mathbb{R}^3$ be a velocity field of class $C^1$. Write $\mathbf{X}(\mathbf{a},t)$ for its flow map, defined by $\partial_t\mathbf{X}=\mathbf{u}(\mathbf{X},t)$ and $\mathbf{X}(\mathbf{a},0)=\mathbf{a}$, and let $K\subset\Omega$ be a compact set with $\mathbf{X}(K,t)\subset\Omega$ for $0\le{t}\le{T}$. Let $\mathbf{B}:\Omega\times[0,T]\to\mathbb{R}^3$ be of class $C^1$ and satisfy the ideal induction equation and the solenoidal condition:
 
 $$
@@ -26,10 +24,6 @@ $$
 
 In particular, the flow carries every field line of $\mathbf{B}(\cdot,0)$ onto a field line of $\mathbf{B}(\cdot,t)$.
 
-## Remarks
-
-For a material surface, the flux rule gives the rate of change of flux as the integral of $\partial_t\mathbf{B}+\mathbf{u}(\nabla\cdot\mathbf{B})-\nabla\times(\mathbf{u}\times\mathbf{B})$ over $S(t)$. Under the hypotheses this integrand vanishes identically. With a finite magnetic diffusivity $\eta>0$, the induction equation gains the term $\eta\nabla^2\mathbf{B}$ and flux is no longer conserved exactly.
-
 ## Depends on
 
 - [Faraday's flux rule](../../../Physics/fields-electromagnetism/magnetostatics-and-induction/faraday-flux-rule.md)
@@ -40,6 +34,6 @@ For a material surface, the flux rule gives the rate of change of flux as the in
 
 ## Sources
 
-- Alfvén, H. (1942). Existence of electromagnetic-hydrodynamic waves. *Nature* 150.
+- Alfvén, H. (1942). Existence of electromagnetic-hydrodynamic waves. *Nature* 150, pp. 405-406, [DOI:10.1038/150405d0](https://doi.org/10.1038/150405d0).
 - Moffatt, H. K. (1978). *Magnetic Field Generation in Electrically Conducting Fluids*. Cambridge University Press.
-- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*. Cambridge University Press.
+- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*. Cambridge University Press, [DOI:10.1017/9781107588691](https://doi.org/10.1017/9781107588691).

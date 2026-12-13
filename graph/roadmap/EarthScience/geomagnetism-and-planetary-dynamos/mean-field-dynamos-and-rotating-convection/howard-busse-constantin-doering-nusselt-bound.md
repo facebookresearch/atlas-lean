@@ -2,8 +2,6 @@
 
 In Rayleigh–Bénard convection between no-slip plates, the time-averaged heat transport is bounded by a constant times the square root of the Rayleigh number, uniformly in the Prandtl number.
 
-## Statement
-
 Nondimensionalize Boussinesq convection with the layer depth, the thermal diffusion time and the temperature drop. The fields are $\mathbf{u}=(u,v,w)$ and $T$ on $\mathcal{D}=[0,L_x]\times[0,L_y]\times[0,1]$, periodic in $x$ and $y$. They satisfy:
 
 $$
@@ -28,10 +26,6 @@ $$
 \mathrm{Nu}\le{c}\,\mathrm{Ra}^{1/2}.
 $$
 
-## Remarks
-
-Howard obtained the bound by maximizing heat flux subject to the power-integral constraints of a statistically stationary flow, and Busse refined the optimal solutions with multi-boundary-layer fields. Doering and Constantin proved the bound for all solutions with the background-field method. They split $T$ into a background profile with boundary layers of thickness of order $\mathrm{Ra}^{-1/2}$ plus a fluctuation, and controlled the fluctuation through a spectral constraint.
-
 ## Depends on
 
 - [Boussinesq nondimensionalization and the Rayleigh number](../../solid-earth-geophysics/rayleigh-number-of-a-convecting-layer/boussinesq-nondimensionalization-and-the-rayleigh-number.md)
@@ -43,5 +37,5 @@ None.
 ## Sources
 
 - Howard, L. N. (1963). Heat transport by turbulent convection. *Journal of Fluid Mechanics* 17.
-- Busse, F. H. (1969). On Howard's upper bound for heat transport by turbulent convection. *Journal of Fluid Mechanics* 37.
+- Busse, F. H. (1969). On Howard's upper bound for heat transport by turbulent convection. *Journal of Fluid Mechanics* 37, pp. 457-477, [DOI:10.1017/s0022112069000668](https://doi.org/10.1017/s0022112069000668).
 - Doering, C. R. and Constantin, P. (1996). Variational bounds on energy dissipation in incompressible flows. III. Convection. *Physical Review E* 53.

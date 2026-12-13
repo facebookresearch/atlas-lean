@@ -2,8 +2,6 @@
 
 A solid cylinder of conducting fluid in helical rigid-body motion, embedded in a resting conductor, amplifies non-axisymmetric magnetic fields exponentially once its magnetic Reynolds number is large enough.
 
-## Statement
-
 Let $a,\eta>0$ and use cylindrical coordinates $(s,\phi,z)$. All of space is filled with a fluid of uniform diffusivity $\eta$. The prescribed steady velocity is:
 
 $$
@@ -24,10 +22,6 @@ $$
 
 The mode must satisfy $\partial_t\mathbf{B}=\nabla\times(\mathbf{u}\times\mathbf{B})+\eta\nabla^2\mathbf{B}$ and $\nabla\cdot\mathbf{B}=0$ in $s<a$ and in $s>a$. It must also be regular on the axis, decay as $s\to\infty$, and have $\mathbf{B}$ and the tangential electric field continuous across $s=a$. Then for every fixed ratio $W/(a\Omega)$ there is a finite threshold $R_m^\ast$ with the following property. For every $R_m>R_m^\ast$ there exist $k\ne0$ and $m=1$ for which such a mode exists with $\mathrm{Re}\,p>0$. In other words, the flow is a kinematic dynamo.
 
-## Remarks
-
-The radial profiles are modified Bessel functions: $I_m$ inside the cylinder and $K_m$ outside. The growth rate is fixed by the dispersion relation obtained from matching at $s=a$. The growing modes are non-axisymmetric, as Cowling's theorem requires, and need both rotation and axial motion. Pure rotation is planar and is excluded by Zel'dovich's theorem, while pure axial translation is a rigid shift. The velocity jump at $s=a$ concentrates the shear that drives the induction.
-
 ## Depends on
 
 - [Alfvén's frozen-in magnetic flux theorem](alfven-frozen-in-magnetic-flux.md)
@@ -40,5 +34,5 @@ None.
 
 ## Sources
 
-- Ponomarenko, Yu. B. (1973). Theory of the hydromagnetic generator. *Journal of Applied Mechanics and Technical Physics*.
-- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*. Cambridge University Press.
+- Ponomarenko, Yu. B. (1973). Theory of the hydromagnetic generator. *Journal of Applied Mechanics and Technical Physics*, pp. 775-778, [DOI:10.1007/bf00853190](https://doi.org/10.1007/bf00853190).
+- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*. Cambridge University Press, [DOI:10.1017/9781107588691](https://doi.org/10.1017/9781107588691).

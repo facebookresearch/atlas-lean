@@ -2,8 +2,6 @@
 
 Knowing the magnitude of a planet's internal potential magnetic field everywhere on a sphere does not determine the field, even up to sign.
 
-## Statement
-
 Let $a>0$ and $S=\{|\mathbf{x}|=a\}$. Let $\mathcal{H}$ be the space of fields $\mathbf{B}=-\nabla{U}$ that satisfy all of the following: $U$ is harmonic in $|\mathbf{x}|>a$, $U=O(|\mathbf{x}|^{-2})$ as $|\mathbf{x}|\to\infty$, and $\mathbf{B}$ is continuous on $|\mathbf{x}|\ge{a}$. These are the fields of internal sources with no monopole. Then:
 
 1. There exist $\mathbf{B},\mathbf{B}'\in\mathcal{H}$ with $\mathbf{B}'\ne\mathbf{B}$ and $\mathbf{B}'\ne-\mathbf{B}$, but $|\mathbf{B}|=|\mathbf{B}'|$ at every point of $S$.
@@ -22,10 +20,6 @@ $$
 
 The coefficients decay geometrically, since $|c_{n+2}/c_n|\to1/3$. Hence the series converges together with its derivatives for $r>a/\sqrt3$, and $\mathbf{N}$ is real-analytic on $|\mathbf{x}|\ge{a}$.
 
-## Remarks
-
-The recurrence expresses exactly the condition $\mathbf{M}\cdot\mathbf{N}=0$ on $S$, written in the basis $P_k^1(\cos\theta)\cos\phi$. For zonal fields the same condition forces $\mathbf{N}=\mathbf{0}$. The theorem shows that geomagnetic models built from intensity-only data are non-unique. A separate but related instability is the perpendicular-error effect near the magnetic equator.
-
 ## Depends on
 
 - [Magnetic dipole field](../../../Physics/fields-electromagnetism/magnetostatics-and-induction/magnetic-dipole-field.md)
@@ -37,5 +31,5 @@ The recurrence expresses exactly the condition $\mathbf{M}\cdot\mathbf{N}=0$ on 
 
 ## Sources
 
-- Backus, G. E. (1970). Non-uniqueness of the external geomagnetic field determined by surface intensity measurements. *Journal of Geophysical Research* 75.
+- Backus, G. E. (1970). Non-uniqueness of the external geomagnetic field determined by surface intensity measurements. *Journal of Geophysical Research* 75, pp. 6339-6341, [DOI:10.1029/ja075i031p06339](https://doi.org/10.1029/ja075i031p06339).
 - Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*. Cambridge University Press.
