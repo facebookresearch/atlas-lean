@@ -17,7 +17,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 
 The following theorem is exercised:
 
-MathlibExt.Analysis.SecondOrderSufficientCondition.isStrictLocalMin_of_fderiv_eq_zero_of_posDef
+WantedExt.Analysis.SecondOrderSufficientConditionWanted.isStrictLocalMin_of_fderiv_eq_zero_of_posDef
 
 The checks cover the vacuous dimension-zero case on a constant function, both conclusions (the
 strict local minimum weakening to an ordinary local minimum, and the quantitative `δ`
@@ -29,7 +29,7 @@ explicit nonzero point.
 These are elaboration and non-vacuity checks, not new results.
 -/
 
-open MathlibExt.Analysis.SecondOrderSufficientCondition
+open WantedExt.Analysis.SecondOrderSufficientConditionWanted
 
 namespace MathlibExtTest.Analysis.SecondOrderSufficientCondition
 

@@ -36,7 +36,8 @@ strict local minimum: there is `δ > 0` such that `f xStar < f x` whenever `0 < 
 
 ## Main results
 
-* `MathlibExt.Analysis.SecondOrderSufficientCondition.isStrictLocalMin_of_fderiv_eq_zero_of_posDef`:
+* `isStrictLocalMin_of_fderiv_eq_zero_of_posDef` in namespace
+  `WantedExt.Analysis.SecondOrderSufficientConditionWanted`:
   second-order sufficient condition for a strict local minimum.
 
 The theorem gives the second-order sufficient condition, concluding both
@@ -58,7 +59,7 @@ dimension-zero case follow the ATLAS page.
 
 open Filter Topology
 
-namespace MathlibExt.Analysis.SecondOrderSufficientCondition
+namespace WantedExt.Analysis.SecondOrderSufficientConditionWanted
 
 /-- **Second-order sufficient condition for a strict local minimum.** Let `f : ℝⁿ → ℝ` be
 twice continuously differentiable on a neighborhood of `xStar`. If its first Fréchet derivative
@@ -166,4 +167,4 @@ public theorem isStrictLocalMin_of_fderiv_eq_zero_of_posDef (n : ℕ)
     exact hδ ⟨hball, hne⟩
   exact ⟨hstrict_f, hdelta⟩
 
-end MathlibExt.Analysis.SecondOrderSufficientCondition
+end WantedExt.Analysis.SecondOrderSufficientConditionWanted
