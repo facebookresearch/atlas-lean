@@ -1,10 +1,10 @@
 # Maximum credible population allele frequency for a Mendelian variant
 
-Consider a Mendelian disorder and a locus with a finite set of alleles. The population's genotypes follow the [Hardy–Weinberg law](../../population-genetics/hardy-weinberg-law/offspring-apply.md) reached after one generation of random mating from a parental law on ordered pairs of alleles; write $p(a)$ for the frequency of allele $a$ and $H(g)$ for the frequency of the genotype $g$. An individual of genotype $g$ is affected with weight $f(g)$, its penetrance (a probability when $0 \le f(g) \le 1$; any real function is allowed). The prevalence is $\sum_g H(g) f(g)$, of which the individuals with a genotype in a set $C$ make up $\sum_{g \in C} H(g) f(g)$. Let $\pi$ bound the prevalence, let the **maximum genetic contribution** $G$ be the largest proportion of cases attributable to any single gene, and the **maximum allelic contribution** $A$ the largest proportion of cases (dominant model) or of a gene's pathogenic alleles (recessive model) attributable to any single variant; both are upper bounds taken from case series or variant databases. For a penetrance $\phi$, the **maximum credible population allele frequency** is
+Consider a Mendelian disorder and a locus with a finite set of alleles. The population's genotypes follow the [Hardy–Weinberg law](../../population-genetics/hardy-weinberg-law/offspring-apply.md) reached after one generation of random mating from a parental law on ordered pairs of alleles; write $p(a)$ for the frequency of allele $a$ and $H(g)$ for the frequency of the genotype $g$. An individual of genotype $g$ is affected with weight $f(g)$, its penetrance (a probability when $0 \le f(g) \le 1$; any real function is allowed). The prevalence is $\sum_g H(g) f(g)$, of which the individuals with a genotype in a set $C$ make up $\sum_{g \in C} H(g) f(g)$. Let $\pi$ bound the prevalence, let the **maximum genetic contribution** $G$ be the largest proportion of cases attributable to any single gene, and the **maximum allelic contribution** $A$ the largest proportion of cases (dominant model) or of a gene's pathogenic alleles (recessive model) attributable to any single variant; these are real parameters; the nonnegativity conditions used below are stated explicitly. For a penetrance $\phi$, the **maximum credible population allele frequency** is
 
 $$q_{\max} = \begin{cases} \dfrac{\pi\, A}{2\,\phi}, & \text{dominant},\\[2ex] A\,\sqrt{\dfrac{\pi\, G}{\phi}}, & \text{recessive}. \end{cases}$$
 
-For a reference sample of $n$ genotyped chromosomes ($AN$ in the source) and a frequency $q \ge 0$, the **maximum tolerated allele count** $c(n, q)$ is the smallest integer $c$ with $\Pr\big(\mathrm{Poisson}(nq) \le c\big) \ge 0.95$. For a count $k$, the **filtering allele frequency** $F(n, k)$ is the supremum of the frequencies $f \ge 0$ with $c(n, f) < k$, the frequencies whose tolerated count the observed count exceeds; it does not depend on a disorder.
+For a reference sample of $n\in\mathbb N$ genotyped chromosomes ($AN$ in the source) and a frequency $q \ge 0$, the **maximum tolerated allele count** $c(n, q)$ is the smallest nonnegative integer $c$ with $\Pr\big(\mathrm{Poisson}(nq) \le c\big) \ge 0.95$. For a nonnegative integer count $k$, the **filtering allele frequency** $F(n, k)$ is the supremum of the frequencies $f \ge 0$ with $c(n, f) < k$, the frequencies whose tolerated count the observed count exceeds; it does not depend on a disorder. The supremum is taken in the reals, with value $0$ for an empty or unbounded set.
 
 **Proposition.**
 
@@ -18,9 +18,14 @@ Divisions by $0$ are read as $0$ and square roots of negative numbers as $0$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Whiffin et al. read the dominant bound as a bound on the allele frequency $q$ of the variant, $q \le q_{\max}$ (Results, "Defining maximum credible population AF": "1/500 × 1/2 (dividing prevalence per individual by the number of chromosomes per individual) × 0.02 × 1/0.5 = 4.0 × 10⁻⁵, which we take as the maximum credible population AF").
+The source's claims beyond the statement above. Results, "Defining maximum credible population AF": "1/500 × 1/2 (dividing prevalence per individual by the number of chromosomes per individual) × 0.02 × 1/0.5 = 4.0 × 10⁻⁵, which we take as the maximum credible population AF".
 
-The [dominant-model frequency](max-credible-afdominant.md), the [recessive-model frequency](max-credible-afrecessive.md), the [maximum tolerated allele count](max-tolerated-count.md) and the [filtering allele frequency](filtering-af.md) have pages of their own.
+## Related topics
+
+- [Maximum credible population allele frequency, dominant model](max-credible-afdominant.md): the bound for a disorder of given prevalence, maximum allelic contribution and penetrance.
+- [Maximum credible population allele frequency, recessive model](max-credible-afrecessive.md): $q_{\max} = A\sqrt{\pi G/\phi}$.
+- [Maximum tolerated allele count](max-tolerated-count.md): the count threshold for a reference sample of $n$ chromosomes and a population allele frequency.
+- [Filtering allele frequency](filtering-af.md): of a variant observed $k$ times among $n$ chromosomes.
 
 ## Sources
 
