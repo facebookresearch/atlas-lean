@@ -23,7 +23,7 @@ public import Mathlib.Topology.UniformSpace.UniformConvergence
 # Steady-state correspondence between sigmoidal ODEs and multistate networks
 
 Steady states of the sigmoidal regulatory ODE `x' = D (fbar^n x - x)` against
-fixed points of a multistate network `f`, following Veliz-Cuba et al.
+fixed points of a multistate network `f`.
 -/
 
 @[expose] public section
@@ -45,8 +45,7 @@ abbrev DiscState (N : ℕ) (m : Fin N → ℕ) := (j : Fin N) → Fin (m j + 1)
 /-- The region `[x] ⊆ [0, 1]^N` of a discrete state: `y j` lies strictly between
 the thresholds neighbouring the level `x j` (with `0` and `1` as outer bounds),
 so `[0] = [0, k₁[`, `[ℓ] = ]k_ℓ, k_{ℓ+1}[` and `[m] = ]k_m, 1]` for strictly
-increasing thresholds in `(0, 1)`. Every region lies in the cube, and no point
-with `y j = k j i` lies in any region. -/
+increasing thresholds in `(0, 1)`. -/
 def regionSet {N : ℕ} {m : Fin N → ℕ} (k : (j : Fin N) → Fin (m j) → ℝ)
     (x : DiscState N m) : Set (Fin N → ℝ) :=
   {y | ∀ j, y j ∈ Set.Icc (0 : ℝ) 1 ∧ ∀ i : Fin (m j),
@@ -186,7 +185,7 @@ def OutsideSteadyStatesNearThresholds {N M : ℕ} {m : Fin N → ℕ}
     s ∈ (⋃ x, K x) ∨ ∃ t ∈ thresholdSet k, dist s t < δ
 
 /-- **Steady-state correspondence between sigmoidal ODEs and multistate
-networks (Veliz-Cuba et al.).** Let `fbar^n`,
+networks.** Let `fbar^n`,
 indexed by the vector parameter `n : Fin M → ℕ` of sigmoid exponents, be
 continuous maps `[0, 1]^N → [0, 1]^N` and `f` a multistate network on
 `S = ∏ j, {0, …, m j}`. Under condition (1) — uniform convergence
@@ -196,18 +195,16 @@ large enough, the ODE `x' = D (fbar^n x - x)` has a steady state in `K x` iff
 Under (1) and (2) — uniform convergence of the within-cube Jacobians to `0` on
 compacts — each `K x` holds at most one steady state, every such steady state
 is asymptotically stable relative to the cube (for forward solutions staying in
-the cube), hence the ODE steady states in `K` are in one-to-one correspondence
+the cube), and the ODE steady states in `K` are in one-to-one correspondence
 with the fixed points of `f`. Moreover, for every `ε > 0` the cover `K` can be
 chosen with `μ ([0, 1]^N ∖ K) ≤ ε` with the same conclusions, and for all
 `δ > 0` and `n` large enough, every steady state not in `K` is within `δ` of
 the threshold hyperplanes.
 
-The one-to-one correspondence is stated under (1) and (2): the source's proof
-obtains uniqueness in `K x` only from (2), and it fails under (1) alone.
 The maps are indexed by a vector `n` of exponents in `ℕ^M`, with 'n large
 enough' and all limits taken as every component of `n` tends to infinity
 (`Filter.atTop` on `Fin M → ℕ`); interior points are for the topology
-inherited from the cube, as in the source.
+inherited from the cube.
 
 Source: A. Veliz-Cuba, J. Arthur, L. Hochstetler, V. Klomps and E. Korpi,
 "On the Relationship of Steady States of Continuous and Discrete Models Arising
