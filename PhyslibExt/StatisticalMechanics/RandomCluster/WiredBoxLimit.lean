@@ -139,17 +139,8 @@ lemma wiredFiniteMeasure_succ_real_boxBdryConnEvent (d n : ℕ) {p : ℝ}
       = ∑ ρ : ConfigSpace (Sym2 (boxVerts d (n + 1))),
           (innerBdryFinEvent d n).indicator (fun _ => (1 : ℝ)) ρ
             * wiredFkProb (boxGraph d (n + 1)) (boxBoundary d (n + 1)) p 2 ρ := by
-  have hA : MeasurableSet (boxBdryConnEvent d n) := measurableSet_boxBdryConnEvent d n
-  have hw : (wiredFiniteMeasure d (n + 1) hp hp1 (by norm_num : (0 : ℝ) < 2) : Measure _).real
-        (boxBdryConnEvent d n)
-      = ((wiredFkPMF (boxGraph d (n + 1)) (boxBoundary d (n + 1)) hp hp1
-            (by norm_num : (0 : ℝ) < 2)).toMeasure
-          (extendEdge d (n + 1) ⁻¹' (boxBdryConnEvent d n))).toReal := by
-    unfold wiredFiniteMeasure Measure.real
-    simp only [ProbabilityMeasure.coe_mk]
-    rw [Measure.map_apply (measurable_extendEdge d (n + 1)) hA]
-  rw [hw, extendEdge_succ_preimage_boxBdryConnEvent,
-    wiredFkPMF_toMeasure_toReal d (n + 1) hp hp1 (by norm_num : (0 : ℝ) < 2)]
+  rw [wiredFiniteMeasure_real_eq (n + 1) hp hp1 (by norm_num : (0 : ℝ) < 2) (boxBdryConnEvent d n)
+    (measurableSet_boxBdryConnEvent d n), extendEdge_succ_preimage_boxBdryConnEvent]
 
 lemma wiredFiniteMeasure_real_boxBdryConnEvent_sum (d n : ℕ) {p : ℝ}
     (hp : 0 < p) (hp1 : p < 1) :
@@ -160,17 +151,8 @@ lemma wiredFiniteMeasure_real_boxBdryConnEvent_sum (d n : ℕ) {p : ℝ}
             ConnToBdry (boxGraph d n) (boxBoundary d n) ω (IsingFK.boxOrigin d n)}.indicator
               (fun _ => (1 : ℝ)) ω
             * wiredFkProb (boxGraph d n) (boxBoundary d n) p 2 ω := by
-  have hA : MeasurableSet (boxBdryConnEvent d n) := measurableSet_boxBdryConnEvent d n
-  have hw : (wiredFiniteMeasure d n hp hp1 (by norm_num : (0 : ℝ) < 2) : Measure _).real
-        (boxBdryConnEvent d n)
-      = ((wiredFkPMF (boxGraph d n) (boxBoundary d n) hp hp1
-            (by norm_num : (0 : ℝ) < 2)).toMeasure
-          (extendEdge d n ⁻¹' (boxBdryConnEvent d n))).toReal := by
-    unfold wiredFiniteMeasure Measure.real
-    simp only [ProbabilityMeasure.coe_mk]
-    rw [Measure.map_apply (measurable_extendEdge d n) hA]
-  rw [hw, extendEdge_preimage_boxBdryConnEvent,
-    wiredFkPMF_toMeasure_toReal d n hp hp1 (by norm_num : (0 : ℝ) < 2)]
+  rw [wiredFiniteMeasure_real_eq n hp hp1 (by norm_num : (0 : ℝ) < 2) (boxBdryConnEvent d n)
+    (measurableSet_boxBdryConnEvent d n), extendEdge_preimage_boxBdryConnEvent]
 
 /-!
 ## D. The conditional comparison
