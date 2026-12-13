@@ -1,4 +1,4 @@
-# Square tests for two subgroups of the Galois action on reciprocal pairs
+# Square tests for containment in parity subgroups of the reciprocal-pair wreath product
 
 Let $n\ge1$, and let $f\in\mathbb Z[X]$ be a separable reciprocal polynomial of degree $2n$, not necessarily monic. Write $g\in\mathbb Z[U]$ for the unique degree-$n$ polynomial satisfying
 
@@ -28,7 +28,7 @@ Here $\operatorname{disc}(g)$ is the polynomial discriminant. A positive test gi
 ## Proof depends on
 
 - Lemma 2.1 groups the root differences into those within and between reciprocal pairs and gives $\operatorname{disc}(f)=D\,\operatorname{disc}(g)^2$ without a monicity assumption (v2, §2, p. 6).
-- On the roots of $f$ the sign is $(-1)^{s(v)}$, since permuting whole two-element blocks is even, while on the tagged disjoint union of the roots of $f$ and of $g$ it is $(-1)^{s(v)+e(\sigma)}$; the corresponding products of root differences therefore test the square classes of $\operatorname{disc}(f)$ and $\operatorname{disc}(f)\operatorname{disc}(g)$, respectively, which by Lemma 2.1 are the classes of $D$ and $D\operatorname{disc}(g)$ (v2, §3, p. 10).
+- On the roots of $f$ the sign is $(-1)^{s(v)}$, since permuting whole two-element blocks is even, while on the union of the two separately tagged root sets it is $(-1)^{s(v)+e(\sigma)}$; the corresponding products of root differences therefore test the square classes of $\operatorname{disc}(f)$ and $\operatorname{disc}(f)\operatorname{disc}(g)$, respectively, which by Lemma 2.1 are the classes of $D$ and $D\operatorname{disc}(g)$ (v2, §3, p. 10).
 
 ## Expansion
 

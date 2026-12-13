@@ -1,5 +1,5 @@
 # Reciprocal root pairs
 
-The Galois group of a separable reciprocal polynomial permutes inverse pairs of roots and may also swap the two entries within a pair. When the induced group on the pairs is the full symmetric group, two rational square tests decide containment in two specified parity subgroups.
+Let $f\in\mathbb Z[X]$ be separable and reciprocal of degree $2n$, with $n\ge 1$ and $f(1)f(-1)\ne0$. Assume that its Galois group over $\mathbb Q$ induces $S_n$ on the inverse pairs. One square test decides whether every automorphism flips an even number of pairs. For $n\ge 2$, a second decides whether each automorphism’s flip parity equals the parity of its permutation of pairs. These are containment tests, not equality tests.
 
-- [Square tests for two subgroups of the Galois action on reciprocal pairs](two-parity-tests.md)
+- [Square tests for containment in parity subgroups of the reciprocal-pair wreath product](two-parity-tests.md)
