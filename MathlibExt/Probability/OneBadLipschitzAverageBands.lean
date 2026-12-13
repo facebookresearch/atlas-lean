@@ -35,10 +35,10 @@ def fits {I : Type*} (d : I → I → ℝ) (y : I → ℝ) (K : Finset I) (f : I
   (∀ i,0≤f i ∧ f i≤1) ∧ (∀ i j,f i≤f j+d i j) ∧ ∀ i∈K,f i=y i
 
 /-- **A unique inconsistent pair leaves exactly two attainable intervals of averages.**
-The observed scores are in the unit interval. The readings at $a,b$ violate their
-slope constraint, while deleting either of them leaves consistent data. With at
-most one arbitrary error, all admissible weighted means are the union of the two
-closed intervals computed by the clipped lower and upper cones. Nonnegative weights
+On a finite set of sites with a pseudometric $d$, the observed scores are in the unit interval.
+The readings at $a,b$ violate their slope constraint, while deleting either of them leaves
+consistent data. With at most one arbitrary error, all admissible weighted means are the union
+of the two closed intervals computed by the clipped lower and upper cones. Nonnegative weights
 suffice. A two-site example has feasible means zero and one but not their midpoint.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,

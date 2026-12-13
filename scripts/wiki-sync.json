@@ -138084,6 +138084,8 @@
 "MathlibExt.Probability.NullRecurrentRenewalRelativeAgeAMR98Problem0001Wanted.nullRecurrentRelativeAgeUniform_refuted": "b531da5fc908d57b",
 "MathlibExt.Probability.NullRecurrentRenewalRelativeAgeAMR98Problem0001Wanted.relativeAgeLE": "a24b9744c8ea3200",
 "MathlibExt.Probability.NullRecurrentRenewalRelativeAgeAMR98Problem0001Wanted.renewalEpoch": "ef902f0086848d14",
+"MathlibExt.Probability.OneBadLipschitzAverageBands.bands": "752f2915f08e1df7",
+"MathlibExt.Probability.OneBadLipschitzAverageBands.fits": "c9433dc73e13fe83",
 "MathlibExt.Probability.OrderStatistics.highestBid": "534fea38a3885633",
 "MathlibExt.Probability.OrderStatistics.le_prod_add_sum_of_le_prod": "ef8decdcc24ac100",
 "MathlibExt.Probability.OrderStatistics.mul_one_sub_log_le": "c08fabc0ea8d8932",
