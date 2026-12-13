@@ -14,7 +14,7 @@ $$
 w=1+re^{\pm i\phi},\qquad 1/n\le r\le r_s.
 $$
 
-The local loop $\gamma_{j,n}$ is the image of this arc and the two segments under $w\mapsto\xi_jw$. The local contour bound applies because these segments shorten its segments at $r_s<\delta$. The remaining arcs of $|z|=s$, together with the $q$ local loops, form a positively oriented composite contour $\gamma_n$ inside $U$ around the origin. If $\gamma_{\mathrm{out},n}$ is the union of the outer arcs, then
+The local loop $\gamma_{j,n}$ is the image of this arc and the two segments under $w\mapsto\xi_jw$. The remaining arcs of $|z|=s$, together with the $q$ local loops, form a positively oriented composite contour $\gamma_n$ inside $U$ around the origin. If $\gamma_{\mathrm{out},n}$ is the union of the outer arcs, then
 
 $$
 [z^n]F(z)
@@ -35,6 +35,16 @@ The outer-arc term is $O(s^{-n})$ as $n\to\infty$.
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
 - [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
+
+## Proof outline
+
+The Delta-domain definition implies that $U$ contains the open disc $|z|<\rho$ and every point of $|z|=\rho$ other than the $\xi_j$, lies in $|z|<\rho R$, and near $\xi_j$ omits the closed wedge
+
+$$
+\{\xi_j(1+re^{it}):r\ge0,\ |t|\le\theta\}.
+$$
+
+Each $\xi_jD_{R,\theta}$, and hence $U$, is star-shaped about $0$. Because $r_s<\delta$, the local segments shorten those of the local-contour page, so its bound applies.
 
 ## Sources
 

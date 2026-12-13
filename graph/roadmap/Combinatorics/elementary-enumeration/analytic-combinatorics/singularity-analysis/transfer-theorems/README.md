@@ -20,4 +20,5 @@ Coefficient estimates from algebraic and logarithmic singular expansions, includ
 - [Composite contour for finitely many dominant singularities](composite-contour-for-dominant-singularities.md)
 - [Local contribution from one dominant singularity](local-dominant-singularity-contribution.md)
 - [Transfer of expansions at several dominant singularities](multiple-dominant-singularity-transfer.md)
+- [Little-o transfer at several dominant singularities](little-o-transfer-at-several-dominant-singularities.md)
 - [Darboux’s coefficient decay theorem](darboux-boundary-decay.md)

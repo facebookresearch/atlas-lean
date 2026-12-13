@@ -21,6 +21,7 @@ as $n\to\infty$. The error is measured in modulus.
 
 - [Composite contour for finitely many dominant singularities](composite-contour-for-dominant-singularities.md)
 - [Algebraic and logarithmic model functions](algebraic-logarithmic-models.md)
+- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
 
 ## Proof depends on
 

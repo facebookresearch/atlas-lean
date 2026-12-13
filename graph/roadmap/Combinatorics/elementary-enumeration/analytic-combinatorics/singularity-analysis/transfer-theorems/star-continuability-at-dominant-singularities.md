@@ -8,14 +8,6 @@ $$
 
 A holomorphic germ $F$ at $0$ whose radius of convergence is $\rho$ and whose dominant singularities are exactly $\xi_1,\ldots,\xi_q$ is **star-continuable through $\xi_1,\ldots,\xi_q$ on $U$** if it has a holomorphic continuation to $U$ that agrees with the germ on their common domain.
 
-The domain $U$ contains the open disc $|z|<\rho$ and every point of $|z|=\rho$ other than the $\xi_j$, and it lies in $|z|<\rho R$. Near $\xi_j$ it omits the closed wedge
-
-$$
-\{\xi_j(1+re^{it}):r\ge0,\ |t|\le\theta\}.
-$$
-
-Each $\xi_jD_{R,\theta}$, and hence $U$, is star-shaped about $0$.
-
 ## Depends on
 
 - [Delta domains](delta-domain.md)
