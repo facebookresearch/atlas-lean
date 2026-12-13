@@ -17,8 +17,9 @@ public import Mathlib.Data.Fintype.Fin
 Weakening completeness, weakening accuracy from all targets to one, or weakening accuracy
 from perpetual to eventual gives an inclusion of sets of detectors. Two small populations
 admit further implications. With at most two processes, weak completeness implies strong
-completeness (`Detector.weakComp_strong_of_le_two`), so
-`DetectorClass.detectors_subset_of_requirements` compares completeness only when $n \ge 3$.
+completeness (`Detector.weakComp_strong_of_le_two`). Thus
+`DetectorClass.detectors_subset_of_requirements`, stated for $n \ge 1$ processes (`Fin n`),
+compares completeness only when $n \ge 3$.
 With one process, every target is the correct target.
 
 These deductions concern the properties of all histories allowed by each abstract detector,
@@ -54,7 +55,8 @@ def allObservers : DetectorClass → Bool
 /-- **Failure detector classes that require strong or eventual strong accuracy.** Among the eight
 Chandra–Toueg failure detector classes, this indicator holds exactly for $\mathcal P$, $\mathcal Q$,
 $\Diamond\mathcal P$ and $\Diamond\mathcal Q$, the classes defined with strong or eventual strong
-accuracy, which protect every process rather than one. Strong accuracy ($\mathcal P$, $\mathcal Q$):
+accuracy, which protect every correct process rather than one.
+Strong accuracy ($\mathcal P$, $\mathcal Q$):
 at no time is a process that has not crashed suspected by a process that has not crashed. Eventual
 strong accuracy ($\Diamond\mathcal P$, $\Diamond\mathcal Q$): from some time on, no correct process
 is suspected by a correct process. The other four classes are defined with weak or eventual weak
