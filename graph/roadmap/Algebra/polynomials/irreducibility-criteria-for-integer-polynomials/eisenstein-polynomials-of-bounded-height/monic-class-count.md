@@ -1,0 +1,26 @@
+# The count in a monic divisibility class
+
+For fixed $d\ge2$ and integers $1\le s\le H$, the monic coefficient class satisfies
+
+$$\#\mathcal G_d(s,H)=\frac{2^dH^d\varphi(s)}{s^{d+1}}+O\!\left(\frac{H^{d-1}2^{\omega(s)}}{s^{d-1}}\right).$$
+
+Here $\varphi$ is the totient and $\omega(s)$ counts distinct prime factors. All coefficients below the leading one are divisible by $s$; the quotient $a_0/s$ must be coprime to $s$. The leading coefficient contributes no choice.
+
+## Depends on
+
+- [Divisibility classes for the coefficient sieve](divisibility-classes.md)
+- [Counting integers coprime to a modulus in a symmetric interval](coprime-integers.md)
+- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
+
+## Proof depends on
+
+- [Counting integers coprime to a modulus in a symmetric interval](coprime-integers.md)
+- [Number of functions agreeing with a given one on a set](../../../../Combinatorics/elementary-enumeration/functions-with-prescribed-values/card-filter-univ-eq-on.md), with no prescribed positions, for independent choices for a fixed set of coefficient positions.
+
+## Expansion
+
+To expand the count, separate the choices for the constant coefficient from the unrestricted multiples of the modulus in the remaining coefficient positions.
+
+## Sources
+
+- R. Heyman and I. E. Shparlinski, [*On the Number of Eisenstein Polynomials of Bounded Height*](https://arxiv.org/pdf/1302.6094v1), Appl. Algebra Engrg. Comm. Comput. 24 (2013), 149–156; locators in arXiv:1302.6094v1, §3, Lemma 3, p. 3; §2 for the degree convention on implied constants. The authors obtain this estimate from a lemma of Dubickas.
