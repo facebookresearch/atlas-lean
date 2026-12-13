@@ -22,6 +22,7 @@ work over an algebraically closed field.
 - [Decomposition of a semisimple module into simple modules](../../modules/simple-and-semisimple-modules/decomposition.md)
 - [Semisimplicity of the left regular module](../../modules/simple-and-semisimple-modules/semisimple-ring.md)
 - [Every module over a semisimple ring is semisimple](../../modules/simple-and-semisimple-modules/modules-over-a-semisimple-ring.md)
+- [Commutators from a matrix hyperplane](commutators-from-a-matrix-hyperplane/README.md)
 - [A simple Artinian ring is a full matrix ring](simple-artinian.md)
 - [Artin–Wedderburn decomposition of a semisimple algebra](artin-wedderburn.md)
 
