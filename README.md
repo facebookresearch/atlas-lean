@@ -95,6 +95,8 @@ The root Lake package is organized into the following libraries:
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
 | [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
 
+To use Atlas-Lean from your own Lean project, see [Using Atlas-Lean](docs/using-atlas-lean.md).
+
 ## Contributing
 
 Writing Lean is only one way to help: you can also check a page against its

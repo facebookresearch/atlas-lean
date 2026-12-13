@@ -1,5 +1,6 @@
 # Part 2 of 2
 
+- [Bayesian Information Increments](bayesian-information-increments/README.md)
 - [Clifford Group](clifford-group/README.md)
 - [CRCRegister](crcregister/README.md)
 - [CRCRegister Correctness](crcregister-correctness/README.md)

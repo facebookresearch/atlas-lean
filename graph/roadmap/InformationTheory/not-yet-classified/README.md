@@ -8,6 +8,7 @@ Topics added since this subject's fields were last revised.
 
 ## [Part 2 of 2](part-02/README.md)
 
+- [Bayesian Information Increments](part-02/bayesian-information-increments/README.md)
 - [Clifford Group](part-02/clifford-group/README.md)
 - [CRCRegister](part-02/crcregister/README.md)
 - [CRCRegister Correctness](part-02/crcregister-correctness/README.md)
