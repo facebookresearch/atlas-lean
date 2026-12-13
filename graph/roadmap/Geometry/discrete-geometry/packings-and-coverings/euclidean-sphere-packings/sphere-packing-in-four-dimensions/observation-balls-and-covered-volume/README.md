@@ -1,6 +1,6 @@
 # Observation balls and covered volume
 
-The covered volume is the volume of the intersection of the packed region with the observation ball. At a fixed radius, the covered fraction at the origin can be smaller than the supremum over all centres.
+The covered volume is the volume of the intersection of the packed region with the observation ball.
 
 - [A packing has countably many centers](centers-countable.md)
 - [The region covered by a packing is measurable](packing-region-measurable.md)

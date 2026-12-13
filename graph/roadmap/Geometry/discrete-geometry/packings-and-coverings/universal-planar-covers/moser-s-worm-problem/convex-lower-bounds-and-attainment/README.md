@@ -1,6 +1,6 @@
 # Lower bounds and attainment for convex covers
 
-The least area among convex covers for unit arcs is attained. Lower bounds restrict that area without requiring a choice of minimising cover.
+Pages here concern convex covers for unit arcs: the [existence of a minimal convex cover](minimal-convex-cover-exists-holds.md) and lower bounds on the convex worm cover constant by [Wetzel](lower-bound-wetzel1973-holds.md), [Khandhawit and Sriswasdi](lower-bound-khandhawit-sriswasdi2009-hol.md) and [Khandhawit, Pagonakis and Sriswasdi](lower-bound-khandhawit-pagonakis-sriswas-2.md), each with its claim page.
 
 - [The minimal-convex-cover claim](minimal-convex-cover-exists.md)
 - [A minimal convex cover for unit arcs exists](minimal-convex-cover-exists-holds.md)

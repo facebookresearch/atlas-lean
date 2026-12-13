@@ -1,6 +1,6 @@
 # Constant width and minimal covers
 
-Directional width describes how far apart two parallel supporting lines are. For Lebesgue’s problem, bodies of constant width one suffice as test sets, and there is a universal convex cover of least area.
+Directional width describes how far apart two parallel supporting lines are. For Lebesgue’s problem, pages here state that [covering sets of constant width one suffices](vrecica1981-constant-width-one-suffices-2.md) and give the [existence of a minimal universal cover](elekes1994-minimal-cover-exists-holds.md), each with its statement page.
 
 - [Directional width](directional-width.md)
 - [Sets of constant width one](is-constant-width-one.md)

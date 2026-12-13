@@ -1,6 +1,6 @@
 # The straight arc and nonempty covers
 
-The straight segment of length one is a unit arc, and a set that covers every unit arc is nonempty.
+Pages here give the [straight unit arc](straight-unit-arc.md), the [length of the straight segment](straight-path-length.md) and [sets covering every unit arc being nonempty](nonempty.md).
 
 - [Straight path](straight-path.md)
 - [The identity on the unit interval has total variation one](parameter-variation.md)
