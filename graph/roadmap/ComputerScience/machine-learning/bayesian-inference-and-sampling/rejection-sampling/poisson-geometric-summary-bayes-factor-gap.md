@@ -12,14 +12,9 @@ Let $w_m(x)$ be the marginal likelihood of $x$ under model $m$, the probability 
 
     $$B_{12}(x)=B_{12}^S(x)\cdot\frac{s!}{\prod_ix_i!\;n^{s}}\binom{s+n-1}{n-1}.$$
 
-3. For $n=2$ and $x=(2,0)$ the factor is $\tfrac14\cdot3=\tfrac34$, so $B_{12}(x)=\tfrac34B_{12}^S(x)\ne B_{12}^S(x)$.
-
-So for ABC model choice with summary $S$ and equal prior model weights, which is rejection ABC with the model index taken as part of the parameter, the target at any tolerance below $1$ [is the posterior given $S$ alone](abc-integer-summary-exact-below-the-gap.md). Its model odds are $B_{12}^S(x)$, not $B_{12}(x)$.
-
 ## Depends on
 
 - [Sufficient statistic for a discrete family](../../../../Probability/statistical-estimation/sufficient-statistics-and-the-factorization-theo/is-sufficient-pmf.md)
-- [Rejection ABC with an integer summary is exact below the gap](abc-integer-summary-exact-below-the-gap.md)
 
 ## Proof depends on
 
@@ -27,4 +22,4 @@ None.
 
 ## Sources
 
-- C. P. Robert, J.-M. Cornuet, J.-M. Marin and N. S. Pillai, "Lack of confidence in approximate Bayesian computation model choice", *Proceedings of the National Academy of Sciences of the USA* 108(37) (2011), 15112–15117, <https://doi.org/10.1073/pnas.1102900108>; read in the published text (open access) and in the authors' copy arXiv:1102.4432v4. The paper has no numbered sections. In the paragraph "Arbitrary Ratios", $S=\sum_iy_i$ "is a sufficient statistic for both models but not across models", the sample given $S$ is multinomial $\mathcal M(S;1/n,\ldots,1/n)$ in the Poisson case and uniform over the $y$'s with $\sum_iy_i=S$ in the geometric case, and "the discrepancy ratio is therefore" $g_1(y)/g_2(y)=\binom{n+S-1}{S}S!\,n^{-S}\big/\prod_iy_i!$. Its Eq. 1, in the paragraph "The Difficulty with ABC-MC", is $B_{12}(y)=\frac{g_1(y)}{g_2(y)}B_{12}^\eta(y)$ whenever $\eta$ is sufficient in each model, and the paragraph "ABC Model Choice" treats the model index as an extra parameter: "once $\mathcal M$ is incorporated within the parameters, the ABC approximation to its posterior follows from the same principles as in regular ABC". Item 3 is the ratio evaluated at $n=2$, $x=(2,0)$, where $\binom{3}{2}=\binom{3}{1}=3$.
+- C. P. Robert, J.-M. Cornuet, J.-M. Marin and N. S. Pillai, "Lack of confidence in approximate Bayesian computation model choice", *Proceedings of the National Academy of Sciences of the USA* 108(37) (2011), 15112–15117, <https://doi.org/10.1073/pnas.1102900108>; read in the published text (open access) and in the authors' copy arXiv:1102.4432v4. The paper has no numbered sections. In the paragraph "Arbitrary Ratios", $S=\sum_iy_i$ "is a sufficient statistic for both models but not across models", the sample given $S$ is multinomial $\mathcal M(S;1/n,\ldots,1/n)$ in the Poisson case and uniform over the $y$'s with $\sum_iy_i=S$ in the geometric case, and "the discrepancy ratio is therefore" $g_1(y)/g_2(y)=\binom{n+S-1}{S}S!\,n^{-S}\big/\prod_iy_i!$. Its Eq. 1, in the paragraph "The Difficulty with ABC-MC", is $B_{12}(y)=\frac{g_1(y)}{g_2(y)}B_{12}^\eta(y)$ whenever $\eta$ is sufficient in each model.
