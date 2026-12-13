@@ -16,10 +16,10 @@ import Mathlib.Topology.UrysohnsLemma
 /-!
 # Compact approximation of weighted composition on real continuous functions
 
-A weight can hide variation in the symbol of a composition operator. The least possible
-operator-norm error of a compact approximation is the supremum of the absolute weight where
-the symbol is not locally constant, with zero included. This error is attained: subtract the
-weight clipped to that radius from the original weight and keep the same symbol.
+Let $X$ be compact, $Y$ compact Hausdorff, and $p:X\to Y$ and $w:X\to\mathbb R$ continuous.
+For $Tf(x)=w(x)f(p(x))$ from $C(Y,\mathbb R)$ to $C(X,\mathbb R)$ with the uniform norms,
+the distance to the compact linear maps is the supremum of $|w(x)|$ over points where $p$
+is not locally constant, with zero included. A compact linear map attains this distance.
 -/
 
 public section
