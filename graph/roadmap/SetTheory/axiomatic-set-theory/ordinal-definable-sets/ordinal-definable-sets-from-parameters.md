@@ -14,6 +14,8 @@ $\mathrm{OD}(s)$ and $\mathrm{HOD}(s)$ are classes definable from $s$, built fro
 
 - [Zermelo–Fraenkel set theory ZF as a first-order theory](../zermelo-fraenkel-axioms/zf-axioms.md)
 - [Codes of formulas and internal satisfaction](../transitive-models-and-absoluteness/codes-of-formulas-and-satisfaction.md)
+- [The cumulative hierarchy in ZF](../rank-and-the-von-neumann-hierarchy/cumulative-hierarchy.md)
+- [Transitive set](../transitive-sets-and-von-neumann-ordinals/transitive-set.md)
 
 ## Sources
 

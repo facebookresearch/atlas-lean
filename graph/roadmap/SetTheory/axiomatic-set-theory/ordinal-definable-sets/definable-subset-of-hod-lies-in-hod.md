@@ -15,6 +15,7 @@ Since $\mathrm{TC}(\{z\}) = \{z\} \cup \mathrm{TC}(z)$ and $\mathrm{TC}(z) \subs
 ## Proof depends on
 
 - [Lévy reflection theorem](../transitive-models-and-absoluteness/reflection-theorem.md)
+- [The cumulative hierarchy in ZF](../rank-and-the-von-neumann-hierarchy/cumulative-hierarchy.md)
 
 ## Sources
 
