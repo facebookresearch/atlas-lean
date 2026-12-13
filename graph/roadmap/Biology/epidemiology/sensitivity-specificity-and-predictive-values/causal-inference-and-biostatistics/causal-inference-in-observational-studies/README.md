@@ -10,5 +10,4 @@ Balancing scores, strong ignorability and proximal identification of mediated ef
 - [Mean Given](mean-given.md)
 - [Complete Within Strata](complete-within-strata.md)
 - [Bridge Mean](bridge-mean.md)
-- [Proximal mediation formula for a discrete mediator](proximal-mediation-formula-2.md)
 - [Proximal mediation formula for the natural direct and indirect effects](proximal-mediation-formula.md)
