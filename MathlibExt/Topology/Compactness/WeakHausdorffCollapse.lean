@@ -53,8 +53,8 @@ private theorem TestsClosed.desc {X Y Z : Type u} [TopologicalSpace X] [Topologi
 
 /-- **Weak Hausdorffness after collapsing a closed subspace.** Let $X$ be compactly generated
 and weak Hausdorff, let $A\subseteq X$ be closed, and let $q:X\to Y$ be a quotient map with
-$q(x)=q(z)$ if and only if $x=z$ or both $x$ and $z$ belong to $A$ (so $A$ is collapsed to a
-single point and no other points are identified). Then $Y$ is weak Hausdorff.
+$q(x)=q(z)$ if and only if $x=z$ or both $x$ and $z$ belong to $A$ (so a nonempty $A$ is collapsed
+to a single point and no other points are identified). Then $Y$ is weak Hausdorff.
 
 Source: J. P. May, [*A Concise Course in Algebraic
 Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), Chapter 5, §2, p. 40,
