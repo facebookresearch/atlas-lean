@@ -2535,5 +2535,33 @@ class HeldNodes(unittest.TestCase):
         self.assertEqual(next_task.graph_taken(nodes, [pull(1, body="af_" + "f" * 24 + "0")]), {})
 
 
+class Git(unittest.TestCase):
+    """git runs from a fixed path with a fixed environment, whatever the caller's environment holds."""
+
+    def test_git_runs_from_a_fixed_path_with_a_clean_environment(self) -> None:
+        done = mock.Mock(returncode=0, stdout="abc\n")
+        caller = {"PATH": "/tmp/elsewhere", "HOME": "/tmp/home", "GIT_DIR": "/tmp/other", "GIT_CONFIG_PARAMETERS":
+                  "'core.pager=x'", "GH_TOKEN": "secret"}
+        with mock.patch.dict(os.environ, caller, clear=True), \
+                mock.patch.object(next_task.subprocess, "run", return_value=done) as run_git:
+            self.assertEqual(next_task.git_value("rev-parse", "HEAD"), "abc")
+        argv, kwargs = run_git.call_args.args[0], run_git.call_args.kwargs
+        self.assertEqual(argv, ["/usr/bin/git", "-c", "core.useReplaceRefs=false", "-C", str(next_task.CHECKOUT),
+                                "rev-parse", "HEAD"])
+        self.assertEqual(kwargs["env"], {"PATH": "/usr/bin:/bin", "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1",
+                                         "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_NO_REPLACE_OBJECTS": "1",
+                                         "GIT_GRAFT_FILE": "/dev/null"})
+        self.assertFalse(kwargs.get("shell", False))
+        self.assertEqual(kwargs["timeout"], 120)
+        self.assertIs(kwargs["stdin"], next_task.subprocess.DEVNULL)
+
+    def test_git_that_cannot_run_or_times_out_gives_none(self) -> None:
+        for error in (FileNotFoundError(), next_task.subprocess.TimeoutExpired(["/usr/bin/git"], 120)):
+            with self.subTest(error=type(error).__name__), mock.patch.object(next_task.subprocess, "run",
+                                                                              side_effect=error):
+                self.assertIsNone(next_task.git("status"))
+                self.assertIsNone(next_task.git_value("rev-parse", "HEAD"))
+
+
 if __name__ == "__main__":
     unittest.main()
