@@ -44,7 +44,7 @@ $$
  K_R(t)=\frac1{2\pi}\int_{RB} e^{it\xi}\,d\xi.
 $$
 
-This follows by integrating the two Fourier kernels; absolute integrability against an input holds since $E$ and $RB$ have finite measure. Plancherel gives $\int_{\mathbb R}|K_R|^2=R|B|/(2\pi)$, since $K_R$ is $(2\pi)^{-1/2}$ times the inverse transform of $\mathbf1_{RB}$. Also $\operatorname{tr}(C_R^2)=\int_E\int_E |K_R(x-y)|^2\,dx\,dy$ by the same kernel norm identity, now for the self-adjoint $C_R$.
+This follows by integrating the two Fourier kernels; for $f\in L^2(E)$, Cauchy–Schwarz gives $\int_E |f|\le |E|^{1/2}\|f\|_2$, so the absolute double integral is bounded by $|RB|\,|E|^{1/2}\|f\|_2/(2\pi)$. Plancherel gives $\int_{\mathbb R}|K_R|^2=R|B|/(2\pi)$, since $K_R$ is $(2\pi)^{-1/2}$ times the inverse transform of $\mathbf1_{RB}$. Also $\operatorname{tr}(C_R^2)=\int_E\int_E |K_R(x-y)|^2\,dx\,dy$ by the same kernel norm identity, now for the self-adjoint $C_R$.
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): write $v_E(t)=|E\cap(E-t)|$ and $h_E(t)=|E|-v_E(t)$. Changing the difference variable in the double integral yields
 
 $$
@@ -79,4 +79,4 @@ In particular $g_y(y)=0$: there is no oscillatory term of order $1/y$. Twice int
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=175), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.3, (6.11)–(6.16), printed pp. 163–164, for the square-integrable kernel norm identity; §7.1, (7.3), printed p. 187, and Theorem 7.5, printed p. 190, for the angular Fourier convention and its unitary extension. Computing the Fourier transform of the indicator of $(-1,1)$ is posed as an exercise in Problem 7.2(i), printed p. 194. The signed endpoint trace formula, large-window expansion with explicit remainder and spectral count estimate are deductions here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=175), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.3, (6.11)–(6.16), printed pp. 163–164, for the square-integrable kernel norm identity; §7.1, (7.3), printed p. 187, and Theorem 7.5 and Lemma 7.6, printed p. 190, for the angular Fourier convention, its unitary extension and its integral realization on $L^1\cap L^2$. The finite-measure norm comparison used here with exponents $1$ and $2$ is posed as an exercise in Problem 0.36, printed p. 37. Computing the Fourier transform of the indicator of $(-1,1)$ is posed as an exercise in Problem 7.2(i), printed p. 194. The signed endpoint trace formula, large-window expansion with explicit remainder and spectral count estimate are deductions here.
