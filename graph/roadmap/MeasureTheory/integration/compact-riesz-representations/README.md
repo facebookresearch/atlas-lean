@@ -1,5 +1,6 @@
 # Compact Riesz representations
 
+- [Riesz–Markov–Kakutani representation of the dual of $C_0(X)$](dual-of-c0-of-a-locally-compact-space.md)
 - [Positive bounded integration functional on compact continuous functions](continuous-integral-positive.md)
 - [Value of the positive continuous integral functional](continuous-integral-positive-apply.md)
 - [Total mass of a positive integral functional](continuous-integral-positive-apply-one.md)

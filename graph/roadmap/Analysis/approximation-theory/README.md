@@ -18,6 +18,8 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 - [Sparse recovery by orthogonal matching pursuit](sparse-recovery-by-orthogonal-matching-pursuit/README.md)
 - [Sparse recovery under the restricted isometry property](sparse-recovery-under-the-restricted-isometry-pr/README.md)
 - [Uniform approximation by partial sums of one power series](uniform-approximation-by-partial-sums-of-one-pow/README.md)
+- [Polynomials in the decaying exponential are dense in L¹ of the half-line](polynomials-in-e-minus-t-are-dense-in-l1-of-the-half-line.md)
+- [Jackson's theorem for $k$ times continuously differentiable functions](jackson-theorem-for-differentiable-functions.md)
 - [Runge's theorem](runge.md)
 - [Diagonal Padé approximants of the exponential function](diagonal-pade-approximants-of-the-exponential.md)
 - [Universal approximation theorem](universal-approximation.md)
