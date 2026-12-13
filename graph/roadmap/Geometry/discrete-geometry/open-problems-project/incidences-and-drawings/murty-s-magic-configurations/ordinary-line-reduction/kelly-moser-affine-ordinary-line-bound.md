@@ -2,17 +2,6 @@
 
 Let $P$ be a finite set of $n$ points in the real affine plane $\mathbb R^2$, not all on one affine line. Let $m$ count the affine lines containing exactly two points of $P$. Then $m\ge 3n/7$, with the inequality taken in the real numbers.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Ordinary lines of a finite planar point set](../../../../part-04/growth-of-the-number-of-ordinary-lines/ordinary-lines.md)
-
-Proof prerequisites:
-
-- Kelly–Moser lower bound in the real projective plane
-- Ordinary-line counts in affine and projective planes
-
 ## Sources
 
 - L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, Theorem 3.6 (p. 213), for the projective statement.

@@ -18,19 +18,17 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+public import WantedExt.Geometry.OrdinaryLinesGrowthErdosProblem210Wanted
 
 @[expose] public section
 
 namespace MathlibExt.Geometry.OrdinaryLinesKellyMoserWanted
 
-def ordinaryLines (s : Finset (EuclideanSpace ℝ (Fin 2))) :
-    Set (AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2))) :=
-  {L | ∃ p ∈ s, ∃ q ∈ s, p ≠ q ∧ L = line[ℝ, p, q] ∧ ∀ r ∈ s, r ∈ L → r = p ∨ r = q}
-
 def ordinaryLinesAtLeastThreeSevenths : Prop :=
   ∀ s : Finset (EuclideanSpace ℝ (Fin 2)),
     ¬ Collinear ℝ (s : Set (EuclideanSpace ℝ (Fin 2))) →
-    3 * (s.card : ℝ) / 7 ≤ ((ordinaryLines s).ncard : ℝ)
+    3 * (s.card : ℝ) / 7 ≤
+      ((MathlibExt.Geometry.OrdinaryLinesGrowthErdosProblem210Wanted.ordinaryLines s).ncard : ℝ)
 
 /--
 Kelly–Moser lower bound for ordinary lines: `n` points of `ℝ²` not all on one affine line

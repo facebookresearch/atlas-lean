@@ -29,8 +29,8 @@ same endpoint as $w$. The empty word is allowed and takes $s$ to itself.
 Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
 29 August 2024, Exercises 2.24–2.25, p. 88,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-These exercises ask for accepted-word cutoffs for a DFA with $p$ states. Preserving arbitrary
-run endpoints while shortening into $[b,b+p)$, over any alphabet, is proved here. -/
+These exercises ask for accepted-word cutoffs for a DFA with $p$ states. Moving a run into
+$[b,b+p)$ while preserving its endpoints over any alphabet is proved here. -/
 theorem exists_evalFrom_eq_length_window (s : σ) (w : List α) (b : ℕ) (hw : b ≤ w.length) :
     ∃ v, M.evalFrom s v = M.evalFrom s w ∧ b ≤ v.length ∧ v.length < b + Nat.card σ := by
   classical
@@ -152,8 +152,9 @@ the empty word realizes the first minimum.
 Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
 29 August 2024, Exercises 2.24–2.25, p. 88,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-The exercises ask for length cutoffs for nonempty and infinite DFA languages. Simultaneous
-sharpness of both endpoints for the specified unary cycles is proved here. -/
+The exercises ask for length cutoffs for nonempty and infinite DFA languages. Sharpness of
+both upper cutoffs, $p-1$ for nonemptiness and $2p-1$ for infinitude, for one-letter automata
+is proved here. -/
 theorem exists_unary_sharp_length_window (s : ℕ) :
     ∃ M : DFA Unit (Fin (s + 1)), M.accepts.Infinite ∧
       IsLeast {n | ∃ w ∈ M.accepts, w.length = n} s ∧
