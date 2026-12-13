@@ -15,6 +15,10 @@ By linearity of expectation and, for $L_D(Q)$, Tonelli's theorem, $L_D(Q)$ and $
 - [Expected risk](../risk.md)
 - [Empirical risk](../empirical-risk.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to Algorithms*, Cambridge University Press (2014), <https://doi.org/10.1017/CBO9781107298019>; read in the authors' copy <https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf>, printed page numbers, §31.1, p. 415: the loss $\ell(Q,z)$ of a posterior $Q$ and its generalization and training losses $L_D(Q)$ and $L_S(Q)$.
