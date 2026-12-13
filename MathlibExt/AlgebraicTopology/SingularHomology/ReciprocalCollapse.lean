@@ -45,7 +45,7 @@ $H_1(X,A;\mathbb Z)$ is countable. The boundary embeds it into $H_0(A;\mathbb Z)
 this latter group is free abelian on the at most countably many path components of $A$.
 The subspace need not be discrete or closed.
 
-Source: Derived here for the countability comparison posed as an exercise in A. Hatcher,
+Source: Derived here for the nonisomorphism posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
 §2.1, Exercise 26, printed p. 133. -/
 theorem countable_relative_one (X : TopCat.{0}) [ContractibleSpace X] (A : Set X) [Countable A] :

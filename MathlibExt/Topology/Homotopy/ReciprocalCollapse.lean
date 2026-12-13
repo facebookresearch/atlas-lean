@@ -146,14 +146,14 @@ private lemma readGap_base (n : ℕ) : readGap n base = 0 :=
   outside n (mark_not_gap (Or.inl rfl : (0 : I) ∈ marks) n)
 
 /-- **Each gap gives an integer winding coordinate after abelianization.**
-Collapse the marked sequence in the interval. For each consecutive gap, send its closed
-interval once around the unit circle in increasing order and send everything else to
-zero. The winding homomorphism on based loops then factors through the abelianized
-fundamental group of the quotient.
+Put $A=\{0\}\cup\{1/(k+1):k\ge0\}$ and $Y=[0,1]/A$, based at the collapsed point.
+The $n$th detector winds once positively across $[1/(n+2),1/(n+1)]$ and is zero outside
+that interval. It induces a homomorphism from the abelianization of $\pi_1(Y)$ to $\mathbb Z$.
 
-Source: Derived here for the problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§2.1, Exercise 26, printed p. 133. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, Example 1.25, p. 49, for coordinate retractions and windings on the
+shrinking wedge. The detector on this interval quotient and its abelian factorization are derived
+here for the nonisomorphism posed in §2.1, Exercise 26, p. 133. -/
 def winding (n : ℕ) : Group.Abelianization (FundamentalGroup (Quotient collapse) base) →*
     Multiplicative ℤ := by
   exact Group.Abelianization.lift <|
@@ -161,14 +161,15 @@ def winding (n : ℕ) : Group.Abelianization (FundamentalGroup (Quotient collaps
       (FundamentalGroup.map (readGap n) base)
 
 /-- **Independent binary windings survive in the abelianized loop group.**
-For a set of gap indices, traverse those gaps of the interval from left to right, staying
-at the collapsed point on all omitted gaps. The resulting loop determines an element of
-the abelianized fundamental group of the quotient. Its winding on a gap is one if the
-gap was selected and zero otherwise.
+In $Y=[0,1]/A$, where $A=\{0\}\cup\{1/(k+1):k\ge0\}$ collapses to the basepoint, choose
+any $S\subseteq\mathbb N$. Traverse $(1/(n+2),1/(n+1))$ from left to right for $n\in S$;
+stay at the basepoint on omitted gaps. The resulting abelianized loop class has winding one
+on each selected gap and zero on every other gap.
 
-Source: Derived here for the quotient in the problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§2.1, Exercise 26, printed p. 133. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, Example 1.25, p. 49, for one shrinking-wedge loop with prescribed
+integer windings. The binary classes in this abelianized quotient loop group are derived here
+for the nonisomorphism posed in §2.1, Exercise 26, p. 133. -/
 def selector (S : Set ℕ) : Group.Abelianization (FundamentalGroup (Quotient collapse) base) :=
   Group.Abelianization.of (FundamentalGroup.fromPath (.mk (circuit S)))
 
