@@ -1,6 +1,6 @@
 # Finite graph minors are exactly the graphs with branch-set models
 
-For finite simple graphs $H$ and $G$, $H$ can be obtained from $G$, up to isomorphism, by vertex deletions, edge deletions and edge contractions if and only if there is a [branch-set model](../two-regular-minors/has-minor.md) of $H$ in $G$: the vertices of $H$ index pairwise disjoint nonempty vertex sets of $G$ that induce connected subgraphs, and each edge of $H$ has an edge of $G$ between its two branch sets.
+For finite simple graphs $H$ and $G$, $H$ can be obtained from $G$, up to isomorphism, by vertex deletions, edge deletions and edge contractions if and only if there is a [branch-set model](minor-maps.md) of $H$ in $G$: the vertices of $H$ index pairwise disjoint nonempty vertex sets of $G$ that induce connected subgraphs, and each edge of $H$ has an edge of $G$ between its two branch sets.
 
 ## Sources
 

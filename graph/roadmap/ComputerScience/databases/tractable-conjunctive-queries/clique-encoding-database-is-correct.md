@@ -2,7 +2,7 @@
 
 Let $q^*$, $k \ge 2$, $K = \binom{k}{2}$, the bijection $\varphi$, the onto minor map $\mu$ from the $(k \times K)$-grid to the Gaifman graph $G_{q^*}$ and the simple graph $G$ be as in the [definition of the clique-encoding database](clique-encoding-database-along-a-grid-minor.md), and let $D = D(G, q^*, \mu)$. A $k$-clique of $G$ is a set of $k$ pairwise adjacent vertices.
 
-1. The projection $\Pi$ is a homomorphism from $D$ to the canonical database of $q^*$, whose domain is the set of variables of $q^*$ and whose facts are the atoms of $q^*$: it maps every fact of $D$ to an atom of $q^*$.
+1. The projection $\Pi$ is a homomorphism from $D$ to the [canonical database](../conjunctive-queries/canon-db-2.md) of $q^*$, whose domain is the set of variables of $q^*$ and whose facts are the atoms of $q^*$: it maps every fact of $D$ to an atom of $q^*$.
 2. If $G$ contains a $k$-clique, then $q^*(D)$ is true.
 3. If $q^*$ is a core, that is, a core of itself, and $q^*(D)$ is true, then $G$ contains a $k$-clique.
 
@@ -13,6 +13,7 @@ In particular, if $q^*$ is a core then $q^*(D)$ is true if and only if $G$ conta
 - [Database encoding k-Clique along a grid minor of a query](clique-encoding-database-along-a-grid-minor.md)
 - [Minimizations and cores of conjunctive queries](../conjunctive-queries/cores-and-minimization/minimizations-and-cores-of-conjunctive-queries.md)
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Canonical database](../conjunctive-queries/canon-db-2.md)
 
 ## Proof depends on
 

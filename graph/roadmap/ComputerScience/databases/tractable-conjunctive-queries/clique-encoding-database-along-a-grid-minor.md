@@ -2,7 +2,7 @@
 
 Let $q^*$ be a Boolean conjunctive query without constants, and let $G_{q^*}$ be its Gaifman graph: its vertices are the variables of $q^*$, with an edge between two distinct variables when they occur together in an atom of $q^*$. For $n, m \ge 1$, the $(n \times m)$-grid is the graph with vertex set $[n] \times [m]$, where $[n] = \{1, \dots, n\}$, and with the edges $\{(i, j), (i + 1, j)\}$ for $1 \le i < n$, $1 \le j \le m$, and $\{(i, j), (i, j + 1)\}$ for $1 \le i \le n$, $1 \le j < m$.
 
-Let $k \ge 2$ and $K = \binom{k}{2}$, fix a bijection $\varphi$ from $[K]$ to the set of two-element subsets of $[k]$, and let $\mu$ be an onto [minor map](minor-maps.md) from the $(k \times K)$-grid to $G_{q^*}$. For a simple graph $G = (V, E)$, the database $D = D(G, q^*, \mu)$ over the schema of $q^*$ is defined as follows.
+Let $k \ge 2$ and $K = \binom{k}{2}$, fix a bijection $\varphi$ from $[K]$ to the set of two-element subsets of $[k]$, and let $\mu$ be an [onto minor map](../../../GraphTheory/planar-graphs-and-minors/graph-minors/onto-minor-maps.md) from the $(k \times K)$-grid to $G_{q^*}$. For a simple graph $G = (V, E)$, the database $D = D(G, q^*, \mu)$ over the schema of $q^*$ is defined as follows.
 
 - Its domain consists of the tuples $(v, e, i, p, x) \in V \times E \times [k] \times [K] \times \mathrm{var}(q^*)$ such that $v \in e$ holds exactly when $i \in \varphi(p)$, and $x \in \mu(i, p)$.
 - Let $\Pi$ be the projection that sends $(v, e, i, p, x)$ to $x$, applied entry by entry. For every atom $R(\bar u)$ of $q^*$, the database $D$ contains every fact $R(\bar b)$ with $\Pi(\bar b) = \bar u$ such that any two entries $b = (v, e, i, p, x)$ and $b' = (v', e', i', p', x')$ of $\bar b$ satisfy
@@ -16,7 +16,7 @@ The database also depends on the choice of $\varphi$.
 
 ## Depends on
 
-- [Minor maps](minor-maps.md)
+- [Onto minor maps](../../../GraphTheory/planar-graphs-and-minors/graph-minors/onto-minor-maps.md)
 - [Treewidth of a conjunctive query](treewidth-of-a-conjunctive-query.md)
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
 

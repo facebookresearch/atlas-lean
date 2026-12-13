@@ -1,15 +1,15 @@
 # Connected minors have onto minor maps
 
-Let $H$ and $G$ be finite simple graphs. If $G$ is connected, $H$ has at least one vertex and $H$ is a minor of $G$, then there is an [onto minor map](minor-maps.md) from $H$ to $G$.
+Let $H$ and $G$ be finite simple graphs. If $G$ is connected, $H$ has at least one vertex and $H$ is a minor of $G$, then there is an [onto minor map](onto-minor-maps.md) from $H$ to $G$.
 
 ## Depends on
 
-- [Minor maps](minor-maps.md)
-- [Graph minor relation](../../../GraphTheory/planar-graphs-and-minors/graph-minors/is-minor.md)
+- [Onto minor maps](onto-minor-maps.md)
+- [Graph minor relation](is-minor.md)
 
 ## Proof depends on
 
-- [Finite graph minors are exactly the graphs with branch-set models](../../../GraphTheory/planar-graphs-and-minors/graph-minors/finite-graph-minors-iff-branch-set-models.md)
+- [Finite graph minors are exactly the graphs with branch-set models](finite-graph-minors-iff-branch-set-models.md)
 
 ## Sources
 
