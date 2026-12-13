@@ -49,9 +49,8 @@ namespace WantedExt.Physics
 and `ω = euclideanCurl u` be `C¹` on `U`. Write `D` for the closed unit disk in `ℝ²`.
 The tube is parameterized by `F` on `D × [0,1)`: `F` is `C²` on an open neighborhood `O`,
 injective on this cylinder, has bijective derivative there, and maps it into `U`.
-The oriented area vector on `S_t` is `N(z,t) = ∂₁F(z,t) × ∂₂F(z,t)`;
-these are consistent along-tube orientations, opposite to the outward orientation at
-one end. The boundary loop is `θ ↦ F((cos θ, sin θ),t)`, `0 ≤ θ ≤ 2π`,
+The oriented area vector on `S_t` is `N(z,t) = ∂₁F(z,t) × ∂₂F(z,t)`.
+The boundary loop is `θ ↦ F((cos θ, sin θ),t)`, `0 ≤ θ ≤ 2π`,
 with its induced positive orientation. Lateral tangency means
 `ω(F(cos θ,sin θ,t)) · (∂θF × ∂tF) = 0`.
 

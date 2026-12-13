@@ -10,7 +10,7 @@ Let $D=\{z\in\mathbb{R}^2:\|z\|\le 1\}$ be the closed unit disk, let $O\subseteq
 
 Orient every cross-section by
 $N(z,t)=\partial_1F(z,t)\times\partial_2F(z,t), \qquad \partial_jF(z,t)=DF(z,t)(e_j,0)\quad(j=1,2),$
-where $e_1,e_2$ are the standard coordinate vectors of $\mathbb{R}^2$. These are consistent along-tube orientations, opposite to the outward orientation at one end. Its boundary loop has the positive parameterization
+where $e_1,e_2$ are the standard coordinate vectors of $\mathbb{R}^2$. Its boundary loop has the positive parameterization
 $c(\theta)=(\cos\theta,\sin\theta),\qquad \gamma_t(\theta)=F(c(\theta),t),\qquad 0\le\theta\le2\pi.$
 Assume lateral tangency in the precise form
 $\boldsymbol{\omega}(F(c(\theta),t))\cdot \bigl(\gamma_t'(\theta)\times\partial_tF(c(\theta),t)\bigr)=0 \quad\text{for every }\theta\in\mathbb{R},\ 0\le t<1, \qquad \partial_tF(z,t)=DF(z,t)(0,1).$
@@ -18,7 +18,7 @@ Define strength, cross-sectional area, and circulation by
 $\Gamma(t)=\int_D\boldsymbol{\omega}(F(z,t))\cdot N(z,t)\,dz,\qquad A(t)=\int_D\|N(z,t)\|\,dz,\qquad C(t)=\int_0^{2\pi}\mathbf{u}(\gamma_t(\theta))\cdot\gamma_t'(\theta)\,d\theta,$
 using ordinary Euclidean volume measure on $D$ and the indicated oriented interval integral for $C(t)$.
 
-The vorticity is divergence-free throughout $U$:
+Then the vorticity is divergence-free throughout $U$:
 $\nabla\cdot\boldsymbol{\omega}(x):=\operatorname{tr}(D\boldsymbol{\omega}(x))=0 \qquad\text{for every }x\in U.$
 
 **1. Invariance of vortex-tube strength (Helmholtz I).** The vorticity flux (**strength**) through $S_s$ equals that through $S_t$ for every $s,t\in[0,1)$:
