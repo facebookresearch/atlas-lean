@@ -18,10 +18,10 @@ open scoped BigOperators
 
 /-- **Cohort means and third centered moments determine two common signal endpoints.**
 In three cohorts a signal takes the same two ordered values, but the mixing fractions
-may differ. Each cohort adds independent noise with mean and third moment zero; its
-variance is unreported. Three different cohort means and the three signed, unscaled
-third central moments determine both endpoints and all mixing fractions. The noises
-need not have a common law.
+may differ. Each cohort adds independent finitely supported noise with mean and third moment zero;
+its variance is unreported. Three different cohort means and the three signed, unscaled third
+central moments determine both endpoints and all mixing fractions. The noises need not have a common
+law.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, introduces expectations on a finite product
