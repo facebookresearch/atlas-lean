@@ -26,5 +26,5 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 ## Sources
 
 - I. Swanson and C. Huneke, [*Integral Closure of Ideals, Rings, and Modules*](https://www.math.purdue.edu/~iswanso/book/SwansonHuneke.pdf), London Mathematical Society Lecture Note Series 336, author-hosted PDF of July 5, 2024, Chapter 1, §§1.1–1.3, especially Example 1.1.2, p. 2.
-- The Stacks Project Authors, [Tag 00H2](https://stacks.math.columbia.edu/tag/00H2), definition and the paragraph immediately following it; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
-- The Stacks Project Authors, [Tag 00H3](https://stacks.math.columbia.edu/tag/00H3), graded criterion and proof; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
+- The Stacks Project Authors, [Tag 00H2](https://stacks.math.columbia.edu/tag/00H2), definition and the paragraph immediately following it; revision `58aa52616ac4dd2abbe09658e4f090f126371076`. (not read; unverified)
+- The Stacks Project Authors, [Tag 00H3](https://stacks.math.columbia.edu/tag/00H3), graded criterion and proof; revision `58aa52616ac4dd2abbe09658e4f090f126371076`. (not read; unverified)

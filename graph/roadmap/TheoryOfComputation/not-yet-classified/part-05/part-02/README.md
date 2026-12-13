@@ -18,3 +18,8 @@
 - [Eilenberg's variety theorem](eilenberg-correspondence.md)
 - [Schützenberger's theorem, converse direction: aperiodic syntactic monoid implies star-free](schutzenberger-converse.md)
 - [Hindman](exists-computable-coloring-no-pi-three-h.md)
+- [Log containment probabilities recover all independent union-shock rates](independent-union-shock-rates.md)
+- [Root criterion for a product of normalised linear factors](poisson-binomial-odds-roots.md)
+- [Products of Hermite scores split into lower orders with explicit contraction counts](hermite-raising-product-expansion.md)
+- [Chang Roberts Message Complexity](chang-roberts-message-complexity/README.md)
+- [Recursive Nand Query Cost](recursive-nand-query-cost/README.md)

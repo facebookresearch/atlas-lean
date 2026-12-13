@@ -53,8 +53,8 @@ $x\mapsto x\sin(\log x)$ on $(0,1)$ by the value zero at $0$ gives a continuous 
 $[0,1)$. The formula at zero is interpreted with $\log 0=0$.
 
 Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
-I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.14(b), p. 170. The particular
-continuous extension is constructed here. -/
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.14(a)–(b), p. 170. Part (a)
+asks for a continuous extension. This particular extension is constructed here for part (b). -/
 theorem continuousOn_mul_sin_log_Ico : ContinuousOn (fun t : ℝ => t * sin (log t)) (Ico 0 1) := by
   intro x hx
   rcases eq_or_lt_of_le hx.1 with rfl | hpos
@@ -82,8 +82,8 @@ with $x\mapsto x\sin(\log x)$ for $0<x<1$, then $g$ is not differentiable at $0$
 $[0,1)$. No choice of $g(0)$ repairs the right derivative.
 
 Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
-I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.14(b), p. 170. Ruling out
-every agreeing extension is a strengthening of the exercise's counterexample, derived here. -/
+I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2, Exercise 4.2.14(b), p. 170. The exercise
+asks for a counterexample; the obstruction for every agreeing extension is proved here. -/
 theorem not_differentiableWithinAt_extension_mul_sin_log {g : ℝ → ℝ}
     (heq : EqOn g (fun t : ℝ => t * sin (log t)) (Ioo 0 1)) :
     ¬ DifferentiableWithinAt ℝ g (Ico 0 1) 0 := by
