@@ -1,14 +1,15 @@
 # James' submodule theorem
 
-Throughout, $\lambda$ is a partition of $n$, $M^\lambda$ is the complex permutation module on the row tabloids of shape $\lambda$ with the Hermitian inner product making the tabloids orthonormal, $C(t)$ is the column stabilizer of a $\lambda$-tableau $t$, $b_t=\sum_{h\in C(t)}\operatorname{sgn}(h)h$, the polytabloid is $e(t)=\{t\}b_t$, and $S^\lambda\subseteq M^\lambda$ is their span, as in [the board model](../occupied-board-specht-model.md), where it is written $V_\lambda$. The source states these results over an arbitrary field; only the complex case is recorded here.
+Throughout, $\lambda$ is a partition of $n$, $M^\lambda$ is the complex permutation module on the row tabloids of shape $\lambda$ with the Hermitian inner product making the tabloids orthonormal, $C(t)$ is the column stabilizer of a $\lambda$-tableau $t$, $b_t=\sum_{h\in C(t)}\operatorname{sgn}(h)h$, the polytabloid is $e(t)=\{t\}b_t$, and $S^\lambda\subseteq M^\lambda$ is their span, as in [the Specht subrepresentation](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht-subrepresentation.md), where the span is written `Specht`. Theorem 3.4 and Lemma 3.3 of the source hold over an arbitrary field, and its Corollary 3.5 over a field of characteristic zero; only the complex case is recorded here.
 
 Every $\mathbb CS_n$-submodule $U$ of $M^\lambda$ satisfies either $U\supseteq S^\lambda$ or $U\subseteq(S^\lambda)^\perp$, the orthogonal complement being taken for that inner product.
 
-It follows that $S^\lambda$ is irreducible: a non-zero submodule $U$ of $S^\lambda$ is a submodule of $M^\lambda$, so either $U\supseteq S^\lambda$ or $U\subseteq S^\lambda\cap(S^\lambda)^\perp$, and the second is zero because the Hermitian form is positive definite. The source also gives a field-free argument: the Gram matrix of the form on a basis of polytabloids has integer entries, so its rank does not depend on the field, and the form stays non-degenerate on $S^\lambda$.
+It follows that $S^\lambda$ is irreducible: a non-zero submodule $U$ of $S^\lambda$ is a submodule of $M^\lambda$, so either $U\supseteq S^\lambda$ or $U\subseteq S^\lambda\cap(S^\lambda)^\perp$, and the second is zero because the Hermitian form is positive definite. The module is non-zero, since $R(t)\cap C(t)=\{1\}$ makes the coefficient of $\{t\}$ in $e(t)$ equal to $1$. Over any field of characteristic zero the same conclusion holds, by the source's second argument: the Gram matrix of the form on a basis of polytabloids has integer entries, and the rank of a matrix is unchanged under extension of the field, so that rank is the one it has over $\mathbb Q$, where the form is positive definite. In positive characteristic the form can be degenerate on $S^\lambda$, and $S^\lambda$ need not be irreducible.
 
 ## Depends on
 
-- [Tabloid Specht modules and all-copy subgroups on occupied boards](../occupied-board-specht-model.md)
+- [Tabloid space](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/tabloid-space.md), for $M^\lambda$ and its inner product
+- [Specht subrepresentation](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht-subrepresentation.md), for $S^\lambda$
 
 ## Sources
 
