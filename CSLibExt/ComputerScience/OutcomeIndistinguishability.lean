@@ -8,10 +8,31 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.Oracle
 public import MathlibExt.Probability.IIDRepeatProbability
 public import Mathlib.Probability.Distributions.Bernoulli
+
+/-!
+# Outcome indistinguishability
+
+A predictor `p : X → [0, 1]` for Nature's distribution `D` over individuals and binary outcomes
+is `ε`-outcome indistinguishable (OI) for a class `𝒜` of distinguishers when every `A ∈ 𝒜`
+accepts a batch of `n` independent individual–outcome pairs drawn from `D`, and a batch whose
+outcomes are instead drawn from `p`, with probabilities that differ by at most `ε`. The access
+levels form a hierarchy: a distinguisher may see the batch only, also the predictions at its
+individuals, the predictor as an oracle, or a description of the predictor.
+
+* `Access`, `Batch` and `Distinguisher`: the four access levels, batches, and the distinguishers
+  of each level.
+* `simulatedLaw`, `runDistinguisher` and `acceptanceProbability`: the law of an individual with a
+  simulated outcome, a run of a distinguisher, and its acceptance probability.
+* `outcomeIndistinguishability`: the OI predicate, defined as the bound on the acceptance gap, so
+  that its defining law holds by definition.
+
+Source: C. Dwork, M. P. Kim, O. Reingold, G. N. Rothblum and G. Yona, *Outcome
+Indistinguishability*, STOC 2021, arXiv:2011.13426, Definitions 2.1–2.7, read in arXiv version 1
+(the version read).
+-/
 
 @[expose] public section
 
@@ -86,16 +107,21 @@ not needed in the acceptance-gap definition.
 
 Source: C. Dwork, M. P. Kim, O. Reingold, G. N. Rothblum and G. Yona,
 *Outcome Indistinguishability*, STOC 2021, arXiv:2011.13426, Definitions 2.1–2.7. -/
-def_wanted outcomeIndistinguishability {X : Type*} [Fintype X]
+def outcomeIndistinguishability {X : Type*} [Fintype X]
     (D : PMF (X × Bool)) (p : X → unitInterval) (k n : ℕ)
     (interpret : (Fin k → Bool) → X → unitInterval) (code : Fin k → Bool)
-    (hcode : interpret code = p) (access : Access) :
+    (_hcode : interpret code = p) (access : Access) :
     { oi : Set (Distinguisher X k n access) → { ε : ℝ // 0 < ε } → Prop //
       ∀ (𝒜 : Set (Distinguisher X k n access)) (ε : { ε : ℝ // 0 < ε }),
         oi 𝒜 ε ↔ ∀ A ∈ 𝒜,
           |acceptanceProbability (D.iidTuple n) (runDistinguisher p code access A) -
             acceptanceProbability ((simulatedLaw D p).iidTuple n)
-              (runDistinguisher p code access A)| ≤ (ε : ℝ) }
+              (runDistinguisher p code access A)| ≤ (ε : ℝ) } :=
+  ⟨fun 𝒜 ε => ∀ A ∈ 𝒜,
+      |acceptanceProbability (D.iidTuple n) (runDistinguisher p code access A) -
+        acceptanceProbability ((simulatedLaw D p).iidTuple n)
+          (runDistinguisher p code access A)| ≤ (ε : ℝ),
+    fun _ _ => Iff.rfl⟩
 
 end Cslib.Crypto.OutcomeIndistinguishability
 
