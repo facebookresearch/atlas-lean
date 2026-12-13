@@ -2,8 +2,6 @@
 
 Let $\mathcal{V} = (\Sigma, n, \delta)$ be a [vector addition system](labelled-vector-addition-systems.md) and $U$ a perfect [marked reachability graph sequence](marked-reachability-graph-sequences.md) for $(m, \mathcal{V}, m')$. Then the Parikh image of $L(U)$ is a [pseudo-linear](pseudo-linear-sets.md) subset of $\mathbb{Z}^\Sigma$.
 
-The source proves more: the set of concretizable solutions of the [characteristic system](characteristic-system-of-a-reachability-graph-sequence.md) of $U$ is pseudo-linear, with linearizator the monoid of solutions with components in $\mathbb{N}$ of the homogeneous characteristic system, and the Parikh image of $L(U)$ is an affine image of it.
-
 ## Depends on
 
 - [Vector addition systems with labelled actions](labelled-vector-addition-systems.md)

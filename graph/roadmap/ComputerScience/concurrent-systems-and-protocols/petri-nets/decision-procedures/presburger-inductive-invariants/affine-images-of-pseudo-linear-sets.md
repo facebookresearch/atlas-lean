@@ -1,6 +1,6 @@
 # Affine images of pseudo-linear sets are pseudo-linear
 
-Let $f : \mathbb{Z}^n \to \mathbb{Z}^{n'}$ be an affine map, $f(x) = Ax + v$ with $A \in \mathbb{Z}^{n' \times n}$ and $v \in \mathbb{Z}^{n'}$; the source calls such maps linear. If $X \subseteq \mathbb{Z}^n$ is [pseudo-linear](pseudo-linear-sets.md) and $L$ is a linearization of $X$, then $f(X)$ is pseudo-linear and $f(L)$ is a linearization of $f(X)$.
+Let $f : \mathbb{Z}^n \to \mathbb{Z}^{n'}$ be an affine map, $f(x) = Ax + v$ with $A \in \mathbb{Z}^{n' \times n}$ and $v \in \mathbb{Z}^{n'}$. If $X \subseteq \mathbb{Z}^n$ is [pseudo-linear](pseudo-linear-sets.md) and $L$ is a linearization of $X$, then $f(X)$ is pseudo-linear and $f(L)$ is a linearization of $f(X)$.
 
 ## Depends on
 

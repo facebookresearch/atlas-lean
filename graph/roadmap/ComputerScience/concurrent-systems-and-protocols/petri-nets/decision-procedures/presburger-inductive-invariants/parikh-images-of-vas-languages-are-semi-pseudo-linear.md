@@ -2,8 +2,6 @@
 
 For every [vector addition system](labelled-vector-addition-systems.md) $\mathcal{V} = (\Sigma, n, \delta)$ and configurations $s$ and $s'$, the Parikh image of $L(s, \mathcal{V}, s')$ is a [semi-pseudo-linear](pseudo-linear-sets.md) subset of $\mathbb{Z}^\Sigma$.
 
-The source states this for extended configurations $m$ and $m'$ but derives it from its decomposition theorem, which it states for configurations; this page states the case of configurations, which is the one the source uses afterwards.
-
 ## Depends on
 
 - [Vector addition systems with labelled actions](labelled-vector-addition-systems.md)

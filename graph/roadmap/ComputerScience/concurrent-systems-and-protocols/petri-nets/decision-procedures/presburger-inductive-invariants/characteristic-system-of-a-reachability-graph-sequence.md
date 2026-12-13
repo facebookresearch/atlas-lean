@@ -11,8 +11,6 @@ Let $U = M_0 a_1 M_1 \cdots a_k M_k$ be a [marked reachability graph sequence](m
 - **Large solution condition.** $U$ satisfies it if some nondecreasing sequence $(\xi_c)_{c \in \mathbb{N}}$ of solutions $\xi_c = (s_{j,c}, \mu_{j,c}, s_{j,c}')_j$ of the characteristic system with components in $\mathbb{N}$ has, for every $j$, $\lim_c s_{j,c} = m_j$, $\lim_c \mu_{j,c}(t) = \top$ for every $t \in T_j$, and $\lim_c s_{j,c}' = m_j'$.
 - **Loop conditions.** A marked reachability graph $M = (m, x, G, x', m')$ satisfies the *input loop condition* if there are cycles $x \xrightarrow{w_c}_G x$ and a nondecreasing sequence $(m_c)_c$ of extended configurations with $m \xrightarrow{w_c} m_c$ for every $c$ and $\lim_c m_c = x$, and the *output loop condition* if there are cycles $x' \xrightarrow{w_c'}_G x'$ and a nondecreasing sequence $(m_c')_c$ of extended configurations with $m_c' \xrightarrow{w_c'} m'$ for every $c$ and $\lim_c m_c' = x'$.
 
-Two misprints of the source are corrected here: it declares the function in the Kirchhoff laws as $\mu : Q \to \mathbb{Q}$, while its sums range over transitions, and its third limit in the large solution condition reads $\lim_c s_{j,c} = m_j'$, where its proof of Lemma 3.5 uses $s_{j,c}'$.
-
 ## Depends on
 
 - [Marked reachability graph sequences](marked-reachability-graph-sequences.md)

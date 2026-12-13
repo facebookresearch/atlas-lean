@@ -21,7 +21,7 @@ Conversely, a set with these three properties shows that $M_1$ is not reachable 
 
 ## Expansion
 
-This page becomes ready once a page relates ordinary Petri nets to the vector addition systems of Leroux's proof (proof prerequisite): for an ordinary Petri net $N$, a vector addition system $\mathcal{V}$ and an injective affine map $\iota$ from the markings of $N$ to configurations of $\mathcal{V}$ such that $M'$ is reachable from $M$ in $N$ exactly when $\iota(M) \xrightarrow{*} \iota(M')$, and $M [t\rangle M'$ implies $\iota(M) \xrightarrow{*} \iota(M')$. The preimage under $\iota$ of a Presburger forward invariant that contains $\iota(M_0)$ and not $\iota(M_1)$ is then the set $\mathcal{M}$. Leroux's proof for vector addition systems is decomposed in [Presburger inductive invariants for vector addition systems](presburger-inductive-invariants/README.md).
+This page becomes ready once a page, resting on a settled source, relates ordinary Petri nets to the vector addition systems of [Non-reachability in vector addition systems has a Presburger inductive invariant](presburger-inductive-invariants/non-reachability-in-vass-has-a-presburger-inductive-invariant.md) (proof prerequisite).
 
 ## Sources
 
