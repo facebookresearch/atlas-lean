@@ -51,9 +51,9 @@ private lemma signed_model : IsProperMap hgt ∧ ∃ e : Quotient (relation hgt)
 
 -- Pull back the example along another squaring map. The middle space is two diagonals
 -- meeting at the origin, not the disjoint union of two copies of the interval.
-example : let A := {p : (J × I) × J // hgt p.1 = sq p.2}
-    let B := {p : J × J // sq p.1 = sq p.2}
-    let v := fun a : A ↦ a.val.2
+example : let A := Function.Pullback hgt sq
+    let B := Function.Pullback sq sq
+    let v : A → J := Function.Pullback.snd
     ∃ e : Quotient (relation v) ≃ₜ B, ∀ a : A, (e (q(v) a)).val = (a.val.1.1,a.val.2) := by
   dsimp only
   obtain ⟨hf,e,he,hv⟩ := signed_model
@@ -81,5 +81,18 @@ example {X : Type*} [TopologicalSpace X] [T2Space X] [CompactSpace X] :
   obtain ⟨e,⟨rep,_⟩,_⟩ := comparison f ConnectedComponents.mk g
     ConnectedComponents.isQuotientMap_coe mon light rfl
   exact ⟨e,congrFun rep⟩
+
+-- No topology on the target or separation on X is needed to model one closed fiber.
+example {X Y : Type*} [TopologicalSpace X] (f : X → Y) (y : Y) (hy : IsClosed (f ⁻¹' {y})) :
+    ∃ e : ConnectedComponents (f ⁻¹' {y}) ≃ₜ (value f ⁻¹' {y}),
+      ∀ a : f ⁻¹' {y}, (e (ConnectedComponents.mk a)).val = q(f) a.val :=
+  fiber_model f y hy
+
+-- The split strip is not proper, yet its closed zero fiber has the marked fiber model.
+example : let D := {p : ℝ × I // p.1 ≠ 0 ∨ p.2 = 0 ∨ p.2 = 1}
+    let f := fun z : D ↦ z.val.1
+    ¬ IsProperMap f ∧ ∃ e : ConnectedComponents (f ⁻¹' {(0 : ℝ)}) ≃ₜ (value f ⁻¹' {0}),
+      ∀ a : f ⁻¹' {0}, (e (ConnectedComponents.mk a)).val = q(f) a.val := by
+  exact ⟨split_zero.2.2.2.2.2.1, fiber_model _ 0 (isClosed_singleton.preimage split_zero.1)⟩
 
 end FiberComponentTest

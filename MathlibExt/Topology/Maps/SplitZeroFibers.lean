@@ -94,9 +94,9 @@ theorem split_zero : Continuous pr ∧ Surjective pr ∧ IsOpenMap pr ∧
   refine ⟨continuous_fst.comp continuous_subtype_val,fun t ↦ ⟨rail 0 (.inl rfl) t,rfl⟩,?_,?_,
     fail,fun hp ↦ fail (factorization _ hp).1,rail 0 (.inl rfl),rail 1 (.inr rfl),fun _ ↦ ⟨rfl,rfl⟩,
     agree,apart⟩
-  · intro U hu; apply isOpen_iff_mem_nhds.mpr; rintro _ ⟨a,ha,rfl⟩; obtain ⟨s,id',at'⟩ := through a
-    have mem : pr a ∈ s ⁻¹' U := by change s (pr a) ∈ U; rwa [at']
-    exact mem_of_superset ((hu.preimage s.continuous).mem_nhds mem) fun t ht ↦ ⟨s t,ht,id' t⟩
+  · apply IsOpenMap.of_sections; intro a
+    obtain ⟨s, hs, ha⟩ := through a
+    exact ⟨s, s.continuous.continuousAt, ha, hs⟩
   · intro t; rcases eq_or_ne t 0 with rfl | ht
     · rw [fiber_zero]; exact ((finite_singleton _).insert _).isCompact
     · have eq : range (cross t ht) = pr ⁻¹' {t} := by

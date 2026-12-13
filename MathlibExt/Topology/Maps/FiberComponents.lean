@@ -75,7 +75,7 @@ private lemma qfiber (x : X) : q(f) ⁻¹' {q(f) x} = connectedComponentIn (f �
 
 private lemma conn (m : M(f)) : IsConnected (q(f) ⁻¹' {m}) := by
   induction m using Quotient.inductionOn with
-  | _ x => rw [qfiber]; exact ⟨⟨x,mem_connectedComponentIn rfl⟩,isPreconnected_connectedComponentIn⟩
+  | _ x => rw [qfiber]; exact isConnected_connectedComponentIn_iff.mpr rfl
 
 private lemma compare {U V : Set X} (hu : IsOpen U) (hv : IsOpen V) (hd : Disjoint U V)
     (x : X) (hx : x ∈ U) (h : f ⁻¹' {f x} ⊆ U ∪ V) {z : X} (hz : q(f) z = q(f) x) : z ∈ U := by
@@ -103,7 +103,7 @@ private lemma sep [TopologicalSpace Y] [T2Space X] [T2Space Y] (hf : IsProperMap
     have B := hC.compl.isClosed.isCompact.image continuous_subtype_val
     have dj : Disjoint (Subtype.val '' C) (Subtype.val '' Cᶜ) :=
       disjoint_image_of_injective Subtype.val_injective disjoint_compl_right
-    obtain ⟨U,V,hu,hv,hU,hV,hd⟩ := SeparatedNhds.of_isCompact_isCompact_isClosed A B B.isClosed dj
+    obtain ⟨U,V,hu,hv,hU,hV,hd⟩ := SeparatedNhds.of_isCompact_isCompact A B dj
     let W := kernImage f (U ∪ V)
     have hw : IsOpen W := isClosedMap_iff_kernImage.mp hf.isClosedMap (hu.union hv)
     have cover : f x ∈ W := by
@@ -140,33 +140,43 @@ private lemma in_fiber (y : Y) (a b : f ⁻¹' {y}) :
 
 /-- **The fiber of the light factor is the component space of the original fiber.**
 
-For a proper map between Hausdorff spaces, the fiber of the value map over $y$ is naturally
-homeomorphic to the connected-component quotient of the original fiber over $y$. The
-homeomorphism sends the component of $x$ to the class of $x$. Empty fibers are allowed.
+If the original fiber over $y$ is closed in $X$, the fiber of the value map over $y$ is naturally
+homeomorphic to the connected-component quotient of the original fiber over $y$.
+The homeomorphism sends the component of $x$ to the class of $x$. No topology on the base,
+separation hypothesis on the source, or properness is required. Empty fibers are allowed.
 
-Source: Fiberwise identification derived here in the proper Hausdorff formulation of the
-classical construction described in M. Brooks, [*Varilets: Additive Decomposition, Topological
-Total Variation, and Filtering of Scalar Fields*](https://arxiv.org/pdf/1503.04867), §1.1, pp. 3–4. -/
-theorem fiber_model [TopologicalSpace Y] [T2Space X] [T2Space Y] (hf : IsProperMap f) (y : Y) :
+Source: Closed-fiber identification derived here from the component construction described
+in M. Brooks, [*Varilets: Additive Decomposition, Topological Total Variation, and Filtering
+of Scalar Fields*](https://arxiv.org/pdf/1503.04867), §1.1, pp. 3–4, for compact metric spaces. -/
+theorem fiber_model (y : Y) (hF : IsClosed (f ⁻¹' {y})) :
     ∃ e : ConnectedComponents (f ⁻¹' {y}) ≃ₜ (value f ⁻¹' {y}),
       ∀ a : f ⁻¹' {y}, (e (ConnectedComponents.mk a)).val = q(f) a.val := by
   let F := f ⁻¹' {y}; let G := value f ⁻¹' {y}
-  have : T2Space M(f) := sep f hf
-  have : CompactSpace F := isCompact_iff_compactSpace.mp (hf.isCompact_preimage isCompact_singleton)
   let g (a : F) : G := ⟨q(f) a.val,a.prop⟩
+  have qmap : IsQuotientMap q(f) := isQuotientMap_quotient_mk'
+  have cg : Continuous g := (qmap.continuous.comp continuous_subtype_val).subtype_mk _
+  have qg : IsQuotientMap g := by
+    refine isQuotientMap_iff_isClosed.mpr ⟨?_,fun S ↦ ⟨fun hs ↦ hs.preimage cg,fun hs ↦ ?_⟩⟩
+    · rintro ⟨⟨x⟩,hx⟩; exact ⟨⟨x,hx⟩,rfl⟩
+    · have eq : q(f) ⁻¹' (Subtype.val '' S) = Subtype.val '' (g ⁻¹' S) := by
+        ext x; constructor
+        · rintro ⟨z,hz,ez⟩
+          have hx : f x = y := (congrArg (value f) ez).symm.trans z.prop
+          have he : g ⟨x,hx⟩ = z := Subtype.ext ez.symm
+          exact ⟨⟨x,hx⟩,show g ⟨x,hx⟩ ∈ S from he ▸ hz,rfl⟩
+        · rintro ⟨a,ha,rfl⟩; exact ⟨g a,ha,rfl⟩
+      have cval := qmap.isClosed_preimage.mp (eq ▸ hF.isClosedEmbedding_subtypeVal.isClosedMap _ hs)
+      simpa only [preimage_image_eq _ Subtype.val_injective] using
+        cval.preimage (continuous_subtype_val (p := fun x ↦ x ∈ G))
   let h : ConnectedComponents F → G := Quotient.lift g fun a b eq ↦ Subtype.ext
     ((in_fiber f y a b).mpr (ConnectedComponents.coe_eq_coe.mpr eq))
-  have hc : Continuous h := ConnectedComponents.isQuotientMap_coe.continuous_iff.mpr
-    (((isQuotientMap_quotient_mk' (s := relation f)).continuous.comp
-      continuous_subtype_val).subtype_mk _)
+  have hc : Continuous h := ConnectedComponents.isQuotientMap_coe.continuous_iff.mpr cg
   have inj : Injective h := by
     intro a b; obtain ⟨u,rfl⟩ := ConnectedComponents.surjective_coe a
     obtain ⟨v,rfl⟩ := ConnectedComponents.surjective_coe b
     exact fun he ↦ (in_fiber f y u v).mp (congrArg Subtype.val he)
-  have onto : Surjective h := by
-    rintro ⟨m,hm⟩; induction m using Quotient.inductionOn with
-    | _ x => exact ⟨ConnectedComponents.mk (⟨x,hm⟩ : F),rfl⟩
-  exact ⟨hc.homeoOfEquivCompactToT2 (f := Equiv.ofBijective h ⟨inj,onto⟩),fun _ ↦ rfl⟩
+  have hh : IsQuotientMap h := .of_comp ConnectedComponents.continuous_coe hc qg
+  exact ⟨(isHomeomorph_iff_isQuotientMap_injective.mpr ⟨hh,inj⟩).homeomorph h,fun _ ↦ rfl⟩
 
 /-- **Proper monotone–light factorization through a Hausdorff middle space.**
 
@@ -187,7 +197,8 @@ theorem factorization [TopologicalSpace Y] [T2Space X] [T2Space Y] (hf : IsPrope
   have hv := continuous_value f hf.continuous; have : T2Space M(f) := sep f hf
   refine ⟨inferInstance,tq,isProperMap_of_comp_of_t2 tq.continuous hv hf,
     isProperMap_of_comp_of_surj tq.continuous hv hf tq.surjective,conn f,fun y ↦ ?_,rfl⟩
-  obtain ⟨e,_⟩ := fiber_model f hf y; exact e.totallyDisconnectedSpace
+  obtain ⟨e,_⟩ := fiber_model f y (isClosed_singleton.preimage hf.continuous)
+  exact e.totallyDisconnectedSpace
 
 /-- **Universal factorization through light maps.**
 
@@ -241,13 +252,8 @@ theorem comparison [TopologicalSpace Z] (u : X → Z) (g : Z → Y) (hu : IsQuot
     apply (mon (u b)).isPreconnected.subset_connectedComponentIn (x := b) rfl _ ab
     intro x hx; change f x = f b
     rw [← comm]; exact congrArg g (show u x = u b from hx)
-  have onto : Surjective h := fun z ↦ by
-    obtain ⟨x,rfl⟩ := hu.surjective z; exact ⟨q(f) x,rep' x⟩
-  let e := Equiv.ofBijective h ⟨inj,onto⟩
-  have rev : e.symm ∘ u = q(f) := funext fun x ↦ by
-    change e.symm (u x) = _; rw [← rep' x]; exact e.symm_apply_apply _
-  have hc : Continuous e.symm := hu.continuous_iff.mpr (rev ▸ continuous_quotient_mk')
-  refine ⟨⟨e,h.continuous,hc⟩,⟨rep,valh⟩,?_⟩
+  have hq : IsQuotientMap h := .of_comp continuous_quotient_mk' h.continuous (rep.symm ▸ hu)
+  refine ⟨(isHomeomorph_iff_isQuotientMap_injective.mpr ⟨hq,inj⟩).homeomorph h,⟨rep,valh⟩,?_⟩
   rintro E ⟨hh,_⟩; ext ⟨x⟩; exact (congrFun hh x).trans (rep' x).symm
 
 end FiberComponent

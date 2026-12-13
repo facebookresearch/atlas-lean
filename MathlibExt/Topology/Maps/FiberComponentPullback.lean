@@ -22,10 +22,10 @@ namespace FiberComponent
 
 variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
 
-local notation "PB(" f "," g ")" => Subtype (fun p : _ × _ ↦ f (Prod.fst p) = g (Prod.snd p))
+local notation "PB(" f "," g ")" => Function.Pullback f g
 local notation "M(" f ")" => Quotient (relation f)
 local notation "q(" f ")" => Quotient.mk (relation f)
-local notation "sndB(" f "," g ")" => (fun a : PB(f,g) ↦ Prod.snd (Subtype.val a))
+local notation "sndB(" f "," g ")" => (@Function.Pullback.snd _ _ _ f g)
 
 omit [TopologicalSpace Y] in
 private lemma fiber_snd (f : X → Y) (g : Z → Y) (z : Z) :
