@@ -21,13 +21,13 @@ is an isomorphism of $A_L$-modules. Moreover, $\operatorname{Leaps}_k(A)=\operat
 
 ## Depends on
 
-- [Finitely generated algebra](../finitely-generated-algebra.md) requires finitely many algebra generators for $A$, not finitely many module generators. The polynomial ring $L$ (`MvPolynomial J k`) allows arbitrary $J$: each monomial has a finitely supported exponent vector on $J$.
+- [Finitely generated algebra](../finitely-generated-algebra.md) specifies the hypothesis on $A$; for $L$ use [Multivariate polynomials and their coefficients](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/README.md), with variables indexed by the arbitrary set $J$ and each polynomial involving only finitely many of them.
 - The first components form a [Submodule](../../../Algebra/modules/submodule.md) of the ordinary $k$-derivations: the length-one product rule is $D_1(ab)=aD_1(b)+D_1(a)b$ (Definition 1.13 and Lemma 1.14(3), pp. 4–5).
 - [Linear maps out of an extension of scalars](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md) identifies how the assignment $\delta\mapsto\widetilde\delta$ extends $L$-linearly in the source of $\Phi_m$ (§3.2, p. 10).
 
 ## Proof depends on
 
-- Lemma 3.7(1) gives injectivity in this free, hence flat, scalar extension (§3.2, p. 11).
+- Since the monomials give $L$ a free $k$-basis, $L$ is projective and thus flat by [Projective semimodules are flat](../../modules/flat-modules-and-exact-tensor-products/projective-semimodules-are-flat.md), so Lemma 3.7(1) gives injectivity (§3.2, p. 11).
 - Theorem 3.18 decomposes a length-$m$ higher derivation after polynomial base change so that its first component is a finite sum of monomial multiples of extended $m$-integrable derivations (pp. 16–17).
 - Lemma 3.8 uses [Faithful flatness tested on nonzero modules](../../modules/flat-modules-and-exact-tensor-products/faithful-flatness-and-nonzero-modules.md) to detect whether the quotient of two successive integrability modules vanishes, giving the equality of leap sets (pp. 11 and 17).
 
