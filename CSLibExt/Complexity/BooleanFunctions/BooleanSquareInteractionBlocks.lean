@@ -29,7 +29,8 @@ def interaction {I : Type*} [DecidableEq I] (f : Finset I → ZMod 2) (i j : I) 
   ∃ S : Finset I,i ∉ S ∧ j ∉ S ∧ f (insert i (insert j S))-f (insert j S) ≠ f (insert i S)-f S
 
 /-- **A partition supports an XOR decomposition exactly when it separates no interacting pair.**
-This characterizes all admissible partitions using one relation obtained from the
+This characterizes all admissible partitions into finitely many labeled blocks using one relation
+obtained from the
 table. On each block the normalized summand is the restriction to that block minus
 the empty-input verdict. Any other decomposition has exactly these same within-block
 changes; only the constant terms can be redistributed.
