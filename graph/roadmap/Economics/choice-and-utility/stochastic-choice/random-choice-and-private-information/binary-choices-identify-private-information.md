@@ -6,7 +6,9 @@ $$\rho_F(f) = \mu\{q \in \Delta S : q \cdot (u \circ f) \ge q \cdot (u \circ g) 
 
 **Theorem.** Let random choice rules $\rho$ and $\tau$ be represented by $(\mu, u)$ and $(\nu, v)$. The following are equivalent: (1) $\rho_{\{f, g\}}(f) = \tau_{\{f, g\}}(f)$ for all acts $f, g$; (2) $\rho = \tau$; (3) $\mu = \nu$ and $u = \alpha v + \beta$ for some $\alpha > 0$ and $\beta \in \mathbb R$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
