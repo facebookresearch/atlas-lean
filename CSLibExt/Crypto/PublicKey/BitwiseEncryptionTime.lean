@@ -23,12 +23,12 @@ reduction's guess when the subroutines implement the adversary and the encryptio
 function (`bitwiseReductionRun_fst`, under `hChoose`, `hGuess` and `hEncrypt`), and takes
 at most `tA + ℓ * tEnc` black-box subroutine transitions (`bitwiseReductionRun_snd_le`,
 under `hA` and `hEnc`), where `tA` bounds the choosing-plus-guessing transition counts and
-`tEnc` bounds one encryption. The security transfer and the concrete advantage bound come
-from the imported `pubCPASecure_bitwiseScheme`, which assumes the explicit-coin
-representation `hE`, nonempty coin types and security `hsecure` of the bit scheme together
-with polynomially bounded word lengths and admissible reductions; this module adds the
-cost bound for each coordinate in the support
-(`pubCPASecure_bitwiseScheme_with_time`).
+`tEnc` bounds one encryption. The concrete advantage bound `Adv(A) ≤ 2ℓ · Adv(B)` comes
+from the imported `pubCPASecure_bitwiseScheme` and needs only the explicit-coin
+representation `hE` and nonempty coin types. The security transfer adds polynomially bounded
+word lengths `hLength`, admissible reductions `hAdmissible` and security `hsecure` of the bit
+scheme. This module adds, for each coordinate in the support, the reduction-guess equality
+and the transition-count bound (`pubCPASecure_bitwiseScheme_with_time`).
 
 Source: C. Gentry, "Fully Homomorphic Encryption Using Ideal Lattices", STOC 2009,
 pp. 169–178; D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography",
