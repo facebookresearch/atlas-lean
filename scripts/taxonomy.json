@@ -20540,7 +20540,6 @@
   "MathlibExt/LinearAlgebra/BilinearFormRank": {"to": "LinearAlgebra/bilinear-and-quadratic-forms", "title": "Rank of a bilinear form"},
   "MathlibExt/LinearAlgebra/BilinearMap/CubeIdentity": {"to": "LinearAlgebra/multilinear-algebra", "title": "Bilinear maps"},
   "MathlibExt/LinearAlgebra/CartesianGraphCPCompletion": {"to": "LinearAlgebra/multilinear-algebra", "title": "Cartesian graph regularization for tensor completion"},
-  "MathlibExt/LinearAlgebra/CartesianGraphCPCompletionCartesianLapMatrixAndCpEnergy": {"to": "LinearAlgebra/multilinear-algebra", "title": "Cartesian graph regularization for tensor completion"},
   "MathlibExt/LinearAlgebra/Charpoly/CompositionSeries": {"to": "LinearAlgebra/eigenvalues-and-canonical-forms", "title": "Characteristic polynomials and the Cayley–Hamilton theorem"},
   "MathlibExt/LinearAlgebra/Charpoly/Transpose": {"to": "LinearAlgebra/eigenvalues-and-canonical-forms", "title": "Characteristic polynomials and the Cayley–Hamilton theorem"},
   "MathlibExt/LinearAlgebra/Complex/TensorProduct": {"to": "LinearAlgebra/multilinear-algebra", "title": "Field and scalar tensor comparisons"},
