@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch9Entry8Arcsin.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d031926631b1d8eee3c20bc295e459cfb2edce6302b56f9a6588c269d8f672d", "rationale": "ATLAS-side edit not in formal-math: reuse the shared Real.li2PowerSeries dilogarithm power-series API instead of the chapter-local series definition and derivative proof; Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "66b2a65cc322f9455996558588731b9a2ae4f2a3", "upstream_sha256": "29d1c2c60f067f7bcdb2dbbc97ca6f09eb3d11709cccf7f70d0174e993e52a63"}
-  ]
-}
