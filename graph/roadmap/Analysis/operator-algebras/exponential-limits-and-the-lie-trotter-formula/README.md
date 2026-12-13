@@ -8,6 +8,7 @@
 - [One-step Trotter estimate](norm-exp-mul-exp-sub-exp-add-le.md)
 - [Linear bound on differences of powers for the Trotter formula](norm-pow-sub-pow-le-2.md)
 - [Trotter product formula](tendsto-trotter-product.md)
+- [Rank-one compression products with power-law spectral tails](rank-one-compression-products-with-power-law-spectral-tails.md)
 - [Trotter product formula for commuting elements](trotter-product-of-commute.md)
 - [Lie–Trotter error bounds](lie-trotter-error-bounds/README.md)
 - [Time-ordered products and the time-ordered exponential](time-ordered-products-and-the-time-ordered-expon/README.md)
