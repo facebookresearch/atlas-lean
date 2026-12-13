@@ -2,6 +2,7 @@
 
 - [Superharmonic functions](is-superharmonic-on.md)
 - [Upper Perron solution](upper-perron-solution.md)
+- [Annular condensers from two arclength flux profiles](annular-condensers-from-two-arclength-flux-profiles.md)
 - [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](continuous-subharmonic-function.md)
 - [Comparison of subharmonic and harmonic functions](subharmonic-comparison-with-harmonic-functions.md)
 - [Harmonic lifting on a ball](harmonic-lifting-on-a-ball.md)
