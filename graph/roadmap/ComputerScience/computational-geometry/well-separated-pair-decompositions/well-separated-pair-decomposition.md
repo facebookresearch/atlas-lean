@@ -4,4 +4,4 @@ Let $s > 0$. Two finite sets $A, B \subset \mathbb{R}^d$ are *$s$-well separated
 
 ## Sources
 
-- D. M. Mount, *CMSC 754: Computational Geometry*, lecture notes, University of Maryland, Spring 2020, <https://www.cs.umd.edu/class/spring2020/cmsc754/Lects/cmsc754-spring2020-lects.pdf>: Lecture 16, "Well Separated Pairs" and "Well Separated Pair Decomposition": $s$-well separated sets and conditions (1)–(4) of an $s$-WSPD
+- D. M. Mount, *CMSC 754: Computational Geometry*, lecture notes, University of Maryland, Spring 2020, <https://www.cs.umd.edu/class/spring2020/cmsc754/Lects/cmsc754-spring2020-lects.pdf>: Lecture 16, "Well Separated Pairs" and "Well Separated Pair Decomposition": $s$-well separated sets and conditions (1)–(4) of an $s$-WSPD, pp. 99–100; Mount defines these for $s > 0$, and the convention for $s \le 0$ is the statement's.
