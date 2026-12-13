@@ -18,8 +18,8 @@ open Finset
 open scoped BigOperators
 
 /-- **A reciprocal pair of square-root interpolants detects commutation with coarsening.**
-For each output bin let $p_i,q_i$ be its two positive endpoint masses and $c_i$ its
-sum of fine-label square-root affinities. Its maximal possible affinity is
+For each of finitely many output bins let $p_i,q_i$ be its two positive endpoint masses and $c_i$
+its sum of fine-label square-root affinities. Its maximal possible affinity is
 $u_i=\sqrt{p_iq_i}$. Root interpolation with odds $t$ followed by aggregation gives
 masses proportional to $p_i+2tc_i+t^2q_i$; reversing the steps replaces $c_i$ by
 $u_i$. Agreement at $t$ and $1/t$ for one positive $t\ne1$ certifies agreement at every
