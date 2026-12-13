@@ -17,7 +17,7 @@ open Finset Set
 open scoped BigOperators
 
 /-- **One fixed radial law realizes independent Huber-center displacements at many radii.**
-Place half the mass at zero. For each of $n$ blocks use radii $4i+1,4i+2,4i+3$,
+Place half the mass at zero. For each of $n\ge1$ blocks use radii $4i+1,4i+2,4i+3$,
 with an equal total mass at each radius and its negative. At clipping widths
 $4i+3/2$ the unique roots can be independently prescribed near zero. The resulting
 mean is zero, and both open half-lines have mass one quarter. Varying the signs
