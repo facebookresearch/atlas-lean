@@ -1,6 +1,6 @@
 # Universality of one-clock timed automata with silent transitions is undecidable
 
-Let $\Sigma$ be a finite alphabet. In the source's convention, a finite timed word is a finite sequence $(a_1,t_1)\cdots(a_n,t_n)$ with $a_i \in \Sigma$ and nonnegative time stamps $0 \le t_1 \le \cdots \le t_n$, so simultaneous letters are allowed. Clock constraints compare the single clock with nonnegative integers. The linked definition page instead uses positive delays, rational guard constants, and no silent transitions; the theorem here is meant in the source's convention.
+Let $\Sigma$ be a finite alphabet. Here a finite timed word is a finite sequence $(a_1,t_1)\cdots(a_n,t_n)$ with $a_i \in \Sigma$ and nonnegative time stamps $0 \le t_1 \le \cdots \le t_n$, so simultaneous letters are allowed. Clock constraints compare the single clock with nonnegative integers.
 
 A one-clock nondeterministic timed automaton with silent transitions over $\Sigma$ is treated as a timed automaton over $\Sigma \cup \{\varepsilon\}$. It accepts a timed word $w$ over $\Sigma$ when it accepts some timed word $v$ over $\Sigma \cup \{\varepsilon\}$ whose timed $\varepsilon$-events can be erased to obtain $w$. The problem of deciding whether such an automaton accepts every finite timed word over $\Sigma$ is undecidable.
 
@@ -15,7 +15,7 @@ A one-clock nondeterministic timed automaton with silent transitions over $\Sigm
 
 ## Remarks
 
-The source's claims beyond the statement above. For finite words without silent transitions, it proves that "The emptiness problem is decidable for one-clock alternating timed automata" (Theorem 2), that "The complexity of the emptiness problem for one-clock purely universal alternating timed automata is not bounded by a primitive recursive function" (Theorem 3), and that "The complexity of the universality problem for one-clock purely existential alternating (i.e., nondeterministic) timed automata is not bounded by a primitive recursive function" (Corollary 2).
+The source's claims beyond the statement above. It proves: "The emptiness problem is decidable for one-clock alternating timed automata" (Theorem 2); "The complexity of the emptiness problem for one-clock purely universal alternating timed automata is not bounded by a primitive recursive function" (Theorem 3); "The complexity of the universality problem for one-clock purely existential alternating (i.e., nondeterministic) timed automata is not bounded by a primitive recursive function" (Corollary 2).
 
 ## Sources
 

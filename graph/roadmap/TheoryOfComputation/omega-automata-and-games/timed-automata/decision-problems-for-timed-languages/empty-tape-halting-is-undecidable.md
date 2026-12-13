@@ -1,10 +1,8 @@
 # Halting from the empty tape is undecidable for deterministic Turing machines
 
-A deterministic single-tape Turing machine in Keller's model has a finite set $Q$ of nonhalting states, two halting states $h_a$ and $h_r$, a finite tape alphabet $\Gamma$ containing a blank symbol, and a transition function
-$\delta : Q \times \Gamma \to (Q \cup \{h_a,h_r\}) \times \Gamma \times \{L,R,S\}$.
-A transition simultaneously changes state, writes a tape symbol, and moves the head left, right, or not at all. The machine halts upon entering $h_a$ or $h_r$.
+A deterministic Turing machine has a finite set $Q$ of control states, among them an initial state and a unique accepting state $q_{\mathrm{acc}}$, a finite tape alphabet $\Sigma$ containing a blank symbol $B$, and a transition function $\delta$ specifying for each control state $q$ and tape symbol $a$ a triple $\delta(q, a) = (d, q', b)$ consisting of a head direction $d \in \{\leftarrow, \cdot, \rightarrow\}$, a new state $q'$ and a letter $b$ written onto the tape in place of $a$. Started on the empty tape, every cell of which holds $B$, the machine accepts when it reaches $q_{\mathrm{acc}}$.
 
-The problem of deciding whether such a machine, started in its initial state with an entirely blank tape, eventually halts is undecidable.
+The problem of deciding whether such a machine, started in its initial state on the empty tape, accepts is undecidable.
 
 ## Depends on
 
@@ -16,5 +14,4 @@ None.
 
 ## Sources
 
-- R. M. Keller, ["Turing Machines"](http://www.cs.hmc.edu/courses/2003/fall/cs81/tm.2.pdf), Harvey Mudd College, 15 October 2003, slides 3--7 (the deterministic single-tape model and its halting states) and 45--48 (the undecidability of the halting problem and the reduction to blank-tape halting).
-- S. Lasota and I. Walukiewicz, "Alternating timed automata", *ACM Transactions on Computational Logic* 9(2), article 10, 27 pages, 2008, doi:10.1145/1342991.1342994; conference version in *Foundations of Software Science and Computation Structures (FoSSaCS 2005)*, Lecture Notes in Computer Science 3441, pp. 250–265, 2005, doi:10.1007/978-3-540-31982-5_16. Read in arXiv:cs/0512031v2: the opening of the proof of Theorem 7 (the reduction uses a deterministic blank-tape machine normalized to accept by reaching a unique accepting state).
+- S. Lasota and I. Walukiewicz, "Alternating timed automata", *ACM Transactions on Computational Logic* 9(2), article 10, 27 pages, 2008, doi:10.1145/1342991.1342994; conference version in *Foundations of Software Science and Computation Structures (FoSSaCS 2005)*, Lecture Notes in Computer Science 3441, pp. 250–265, 2005, doi:10.1007/978-3-540-31982-5_16. Read in arXiv:cs/0512031v2, Section 6: the opening of the proof of Theorem 7, "To prove Theorem 7 we code the halting problem of a Turing machine. We can assume that the Turing machine starts the empty tape and accepts by reaching a unique accepting state $q_{acc}$. Furthermore, we assume that the machine is deterministic, i.e., we have a transition function $\delta$ specifying for each control state $q$ and tape symbol $a$ a triple $\delta(q, a) = (d, q', b)$ consisting of a head direction $d \in \{\leftarrow, \cdot, \rightarrow\}$, new state $q'$ and letter $b$ to be written onto the tape in place of $a$", the blank symbol $B$ of the tape alphabet, and Lemma 12 ("Started with the empty tape, the machine $M$ accepts if and only if …").
