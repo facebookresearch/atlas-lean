@@ -247,6 +247,20 @@ lemma sctLatticeC_mul_siteMag_le_origin {d n : ℕ} (beta h : ℝ)
   have hy := sctBoxMag_pos d beta h hbeta hh n y
   rwa [le_div_iff₀ hy] at hr
 
+/-- If `L ≤ m_y δ` with `δ ≥ 0`, where `m_y` is the box magnetization at `y`, then
+`c_n L ≤ m_0 δ`, where `m_0` is the origin magnetization (for `β > 0`, `h > 0`). -/
+private lemma sctLatticeC_mul_le_originMag_mul {d n : ℕ} (beta h : ℝ)
+    (hbeta : 0 < beta) (hh : 0 < h) (y : sctBox d n) {L δ : ℝ}
+    (hL : L ≤ sctBoxMag d beta h n y * δ) (hδ : 0 ≤ δ) :
+    sctLatticeC d beta h n * L ≤ sctOriginMag d beta h n * δ :=
+  calc
+    sctLatticeC d beta h n * L ≤
+        sctLatticeC d beta h n * (sctBoxMag d beta h n y * δ) :=
+      mul_le_mul_of_nonneg_left hL (sctLatticeC_nonneg beta h hbeta hh)
+    _ = (sctLatticeC d beta h n * sctBoxMag d beta h n y) * δ := by ring
+    _ ≤ sctOriginMag d beta h n * δ :=
+      mul_le_mul_of_nonneg_right (sctLatticeC_mul_siteMag_le_origin beta h hbeta hh y) hδ
+
 lemma sct_nonincidentBondDelta_bound {d n : ℕ} (beta h : ℝ)
     (hbeta : 0 < beta) (hh : 0 < h) {x y : sctBox d n}
     (hox : sctBoxOrigin d n ≠ x) (hoy : sctBoxOrigin d n ≠ y)
@@ -282,40 +296,14 @@ lemma sct_nonincidentBondDelta_bound {d n : ℕ} (beta h : ℝ)
     isingDeltaPairSum_nonneg (withGhost K) beta Jg hbeta.le hJg _ _ _ _
   have hbxy : Lxy ≤ sctBoxMag d beta h n y * dxy := by
     have hb := isingDeltaPair_field_bound K beta h hbeta.le hh.le hox hoy hxy
-    have hspin : spinProd ({y} : Finset (sctBox d n)) =
-        (fun s => spin s y) := by funext s; simp [spinProd]
-    rw [hspin] at hb
+    rw [spinProd_singleton] at hb
     simpa [K, o, Jg, dxy, Lxy, sctBoxMag] using hb
   have hbyx : Lyx ≤ sctBoxMag d beta h n x * dyx := by
     have hb := isingDeltaPair_field_bound K beta h hbeta.le hh.le hoy hox hxy.symm
-    have hspin : spinProd ({x} : Finset (sctBox d n)) =
-        (fun s => spin s x) := by funext s; simp [spinProd]
-    rw [hspin] at hb
+    rw [spinProd_singleton] at hb
     simpa [K, o, Jg, dyx, Lyx, sctBoxMag] using hb
-  have hc : 0 ≤ sctLatticeC d beta h n :=
-    sctLatticeC_nonneg beta h hbeta hh
-  have hcx := sctLatticeC_mul_siteMag_le_origin beta h hbeta hh x
-  have hcy := sctLatticeC_mul_siteMag_le_origin beta h hbeta hh y
-  have hxy' : sctLatticeC d beta h n * Lxy ≤
-      sctOriginMag d beta h n * dxy := by
-    calc
-      sctLatticeC d beta h n * Lxy ≤
-          sctLatticeC d beta h n *
-            (sctBoxMag d beta h n y * dxy) :=
-        mul_le_mul_of_nonneg_left hbxy hc
-      _ = (sctLatticeC d beta h n * sctBoxMag d beta h n y) * dxy := by ring
-      _ ≤ sctOriginMag d beta h n * dxy :=
-        mul_le_mul_of_nonneg_right hcy hdxy
-  have hyx' : sctLatticeC d beta h n * Lyx ≤
-      sctOriginMag d beta h n * dyx := by
-    calc
-      sctLatticeC d beta h n * Lyx ≤
-          sctLatticeC d beta h n *
-            (sctBoxMag d beta h n x * dyx) :=
-        mul_le_mul_of_nonneg_left hbyx hc
-      _ = (sctLatticeC d beta h n * sctBoxMag d beta h n x) * dyx := by ring
-      _ ≤ sctOriginMag d beta h n * dyx :=
-        mul_le_mul_of_nonneg_right hcx hdyx
+  have hxy' := sctLatticeC_mul_le_originMag_mul beta h hbeta hh y hbxy hdxy
+  have hyx' := sctLatticeC_mul_le_originMag_mul beta h hbeta hh x hbyx hdyx
   have hsplit := hcaBondDelta_nonincident_eq_deltaPair_add K beta h hox hoy hxy
   have hsum : sctLatticeC d beta h n * (Lxy + Lyx) ≤
       sctOriginMag d beta h n *
@@ -366,29 +354,11 @@ lemma sct_incidentBondDelta_bound {d n : ℕ} (beta h : ℝ)
   have hb : L ≤ sctBoxMag d beta h n y *
       HcovAssembly.hcaBondDelta K beta h o s(o, y) := by
     have hb' := hcaBondDelta_incident_bound K beta h hbeta.le hh.le o y hoy
-    have hspin : spinProd ({y} : Finset (sctBox d n)) =
-        (fun s => spin s y) := by funext s; simp [spinProd]
-    rw [hspin] at hb'
+    rw [spinProd_singleton] at hb'
     simpa [K, o, Jg, L, sctBoxMag] using hb'
-  have hc : 0 ≤ sctLatticeC d beta h n :=
-    sctLatticeC_nonneg beta h hbeta hh
-  have hcy := sctLatticeC_mul_siteMag_le_origin beta h hbeta hh y
   have hd : 0 ≤ HcovAssembly.hcaBondDelta K beta h o s(o, y) :=
     HcovAssembly.hcaBondDelta_nonneg K beta h hbeta.le hh.le o s(o, y)
-  have hraw : sctLatticeC d beta h n * L ≤
-      sctOriginMag d beta h n *
-        HcovAssembly.hcaBondDelta K beta h o s(o, y) := by
-    calc
-      sctLatticeC d beta h n * L ≤
-          sctLatticeC d beta h n *
-            (sctBoxMag d beta h n y *
-              HcovAssembly.hcaBondDelta K beta h o s(o, y)) :=
-        mul_le_mul_of_nonneg_left hb hc
-      _ = (sctLatticeC d beta h n * sctBoxMag d beta h n y) *
-          HcovAssembly.hcaBondDelta K beta h o s(o, y) := by ring
-      _ ≤ sctOriginMag d beta h n *
-          HcovAssembly.hcaBondDelta K beta h o s(o, y) :=
-        mul_le_mul_of_nonneg_right hcy hd
+  have hraw := sctLatticeC_mul_le_originMag_mul beta h hbeta hh y hb hd
   have hscaled := mul_le_mul_of_nonneg_left hraw (sq_nonneg _ : 0 ≤ Zinv)
   have hcut := sct_normalizedDeltaSelfLowerMass_eq_orientedCutMass beta h y
   change Zinv * (sctOriginMag d beta h n *
@@ -584,6 +554,20 @@ noncomputable instance instDecidableSctCrossesCut {d n : ℕ}
     (T : Finset (sctBox d n)) : DecidablePred (sctCrossesCut T) :=
   Classical.decPred _
 
+/-- For a boundary edge `(x, y)` of `sctCutSites T`, so that `x ∈ sctCutSites T` and
+`y ∉ sctCutSites T`: `x ∈ Λ_n` and `sctBoxize x ∈ T`; if moreover `y ∈ Λ_n`, then
+`sctBoxize y ∉ T`. -/
+private lemma sctBoxize_mem_of_mem_boundaryEdges {d n : ℕ} {T : Finset (sctBox d n)}
+    {e : Site d × Site d} (he : e ∈ boundaryEdges d (sctCutSites T)) :
+    e.1 ∈ box d n ∧ sctBoxize d n e.1 ∈ T ∧
+      (e.2 ∈ box d n → sctBoxize d n e.2 ∉ T) := by
+  obtain ⟨_, _, h1S, h2S, _⟩ := boundaryEdges_outer he
+  have h1box := sctCutSites_subset_box T h1S
+  refine ⟨h1box, ?_, fun h2box hy => h2S ?_⟩
+  · rw [← mem_sctCutSites, sctBoxize_val h1box]
+    exact h1S
+  · rwa [← mem_sctCutSites, sctBoxize_val h2box] at hy
+
 lemma sctInternalBoundaryCorr_eq_ambient {d n : ℕ} (beta : ℝ)
     (T : Finset (sctBox d n)) :
     sctInternalBoundaryCorr d beta n T =
@@ -616,32 +600,21 @@ lemma sctInternalBoundaryCorr_eq_ambient {d n : ℕ} (beta : ℝ)
     apply Finset.sum_bij (fun e _ => i e)
     · intro e he
       have heB := Finset.mem_filter.mp he
-      obtain ⟨_, _, h1S, h2S, _⟩ := boundaryEdges_outer heB.1
-      have h1box := sctCutSites_subset_box T h1S
+      obtain ⟨h1box, hxT, hyT⟩ := sctBoxize_mem_of_mem_boundaryEdges heB.1
       have h2box := heB.2
-      have hxT : sctBoxize d n e.1 ∈ T := by
-        apply mem_sctCutSites.mp
-        simpa [sctBoxize_val h1box] using h1S
-      have hyT : sctBoxize d n e.2 ∉ T := by
-        intro hy
-        apply h2S
-        have := mem_sctCutSites.mpr hy
-        simpa [sctBoxize_val h2box] using this
       rw [Finset.mem_filter]
       constructor
       · rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
         simpa [sctBoxGraph, SimpleGraph.induce_adj, sctBoxize_val h1box,
           sctBoxize_val h2box] using boundaryEdges_adj heB.1
-      · simp [sctCrossesCut, i, hxT, hyT]
+      · simp [sctCrossesCut, i, hxT, hyT h2box]
     · intro a ha b hb hab
       have haB := (Finset.mem_filter.mp ha).1
       have hbB := (Finset.mem_filter.mp hb).1
       have ha2 := (Finset.mem_filter.mp ha).2
       have hb2 := (Finset.mem_filter.mp hb).2
-      obtain ⟨_, _, ha1S, _, _⟩ := boundaryEdges_outer haB
-      obtain ⟨_, _, hb1S, _, _⟩ := boundaryEdges_outer hbB
-      have ha1box := sctCutSites_subset_box T ha1S
-      have hb1box := sctCutSites_subset_box T hb1S
+      have ha1box := (sctBoxize_mem_of_mem_boundaryEdges haB).1
+      have hb1box := (sctBoxize_mem_of_mem_boundaryEdges hbB).1
       have hamb : (s(a.1, a.2) : Sym2 (Site d)) = s(b.1, b.2) := by
         have hm := congrArg (Sym2.map (fun z : sctBox d n => z.1)) hab
         simpa [i, sctBoxize_val ha1box, sctBoxize_val ha2,
@@ -680,18 +653,8 @@ lemma sctInternalBoundaryCorr_eq_ambient {d n : ℕ} (beta : ℝ)
               simp [i, hxz, hyz, Sym2.eq_swap]
     · intro e he
       have heB := Finset.mem_filter.mp he
-      obtain ⟨_, _, h1S, h2S, _⟩ := boundaryEdges_outer heB.1
-      have h1box := sctCutSites_subset_box T h1S
-      have h2box := heB.2
-      have hxT : sctBoxize d n e.1 ∈ T := by
-        apply mem_sctCutSites.mp
-        simpa [sctBoxize_val h1box] using h1S
-      have hyT : sctBoxize d n e.2 ∉ T := by
-        intro hy
-        apply h2S
-        have := mem_sctCutSites.mpr hy
-        simpa [sctBoxize_val h2box] using this
-      simp [i, sctEdgeBoundaryCorr, hxT, hyT, sctBoxize_val h1box]
+      obtain ⟨h1box, hxT, hyT⟩ := sctBoxize_mem_of_mem_boundaryEdges heB.1
+      simp [i, sctEdgeBoundaryCorr, hxT, hyT heB.2, sctBoxize_val h1box]
   rw [hrestrict, ← hbij]
 
 /-- The sum of `⟨σ_0σ_x⟩_T` over boundary edges `(x, y)` of `T` with `y ∉ Λ_n`. -/
@@ -972,11 +935,7 @@ lemma sctExternalBoundaryCorr_eq_sum_vertices {d n : ℕ} (beta : ℝ)
     apply Finset.sum_bij (fun e _ => i e)
     · intro e he
       have heB := Finset.mem_filter.mp he
-      obtain ⟨_, _, h1S, h2S, _⟩ := boundaryEdges_outer heB.1
-      have h1box := sctCutSites_subset_box T h1S
-      have hxT : sctBoxize d n e.1 ∈ T := by
-        apply mem_sctCutSites.mp
-        simpa [sctBoxize_val h1box] using h1S
+      obtain ⟨h1box, hxT, -⟩ := sctBoxize_mem_of_mem_boundaryEdges heB.1
       rw [Finset.mem_filter]
       refine ⟨?_, hxT⟩
       rw [mem_sctExternalBoxPairs]
@@ -988,10 +947,8 @@ lemma sctExternalBoundaryCorr_eq_sum_vertices {d n : ℕ} (beta : ℝ)
     · intro a ha b hb hab
       have haB := (Finset.mem_filter.mp ha).1
       have hbB := (Finset.mem_filter.mp hb).1
-      obtain ⟨_, _, ha1S, _, _⟩ := boundaryEdges_outer haB
-      obtain ⟨_, _, hb1S, _, _⟩ := boundaryEdges_outer hbB
-      have ha1box := sctCutSites_subset_box T ha1S
-      have hb1box := sctCutSites_subset_box T hb1S
+      have ha1box := (sctBoxize_mem_of_mem_boundaryEdges haB).1
+      have hb1box := (sctBoxize_mem_of_mem_boundaryEdges hbB).1
       apply Prod.ext
       · have hv := congrArg (fun p : sctBox d n × Site d => p.1.1) hab
         simpa [i, sctBoxize_val ha1box, sctBoxize_val hb1box] using hv
@@ -1017,8 +974,7 @@ lemma sctExternalBoundaryCorr_eq_sum_vertices {d n : ℕ} (beta : ℝ)
         simp [i, hpboxize]
     · intro e he
       have heB := Finset.mem_filter.mp he
-      obtain ⟨_, _, h1S, _, _⟩ := boundaryEdges_outer heB.1
-      have h1box := sctCutSites_subset_box T h1S
+      have h1box := (sctBoxize_mem_of_mem_boundaryEdges heB.1).1
       simp [i, sctBoxize_val h1box]
   have hpairwise : ((Finset.univ : Finset (sctBox d n)) : Set (sctBox d n)).PairwiseDisjoint
       (fun x => (sctExteriorNeighbours d n x.1).image fun y => (x, y)) := by
@@ -1095,11 +1051,7 @@ lemma sct_sum_cutCorr_eq_covariance {d n : ℕ} (beta h : ℝ)
       (fun s => spin s (sctBoxOrigin d n) * spin s x) := by
     funext s
     rw [spinProd, Finset.prod_pair hox]
-  have hoSpin : spinProd ({sctBoxOrigin d n} : Finset (sctBox d n)) =
-      (fun s => spin s (sctBoxOrigin d n)) := by funext s; simp [spinProd]
-  have hxSpin : spinProd ({x} : Finset (sctBox d n)) =
-      (fun s => spin s x) := by funext s; simp [spinProd]
-  rw [hpair, hoSpin, hxSpin]
+  rw [hpair, spinProd_singleton, spinProd_singleton]
 
 lemma sctCurrentBoundaryError_eq_boundaryCovarianceError
     {d n : ℕ} (beta h : ℝ) (hn : 1 ≤ n) :
