@@ -17,13 +17,15 @@ import Batteries.Data.Vector.Lemmas
 /-!
 # Variance-ratio adjusted score test in a logistic mixed model
 
-For fixed null-fit inputs of a logistic mixed model (fitted means $\hat\mu$, working weights
-$w_i = \hat\mu_i (1 - \hat\mu_i)$, working covariance $\Sigma = W^{-1} + \hat\tau \Psi$, its
-projection $P$ and the covariate-adjusted genotype $g$), `adjustedScore` divides the score
-$g^\top (Y - \hat\mu)$ by $\sqrt{\hat r\, g^\top W g}$, and `adjustedScore_sq_eq_mmChiSq` writes
-its square as the mixed-model chi-squared statistic divided by $\hat r$.
-`adjustedScore_null_calibration` states that, given the null score moments (mean zero and variance
-$g^\top P g$), the adjusted score has mean zero and variance $r / \hat r$ with
+For fixed null-fit inputs of a logistic mixed model with $n$ individuals (fitted means
+$\hat\mu$, working weights $w_i = \hat\mu_i (1 - \hat\mu_i)$ with $W = \operatorname{diag}(w)$,
+working covariance $\Sigma = W^{-1} + \hat\tau \Psi$, its projection $P$ and the covariate-adjusted
+genotype $g$) and a variance-ratio estimate $\hat r$, `adjustedScore` divides the score
+$g^\top (Y - \hat\mu)$ by $\sqrt{\hat r\, g^\top W g}$. For any weights $w$ with $W$ positive
+definite, $\hat r > 0$ and $g^\top W g > 0$, `adjustedScore_sq_eq_mmChiSq` writes its square as the
+mixed-model chi-squared statistic divided by $\hat r$. For $n \ge 1$, $\hat r > 0$ and
+$g^\top W g > 0$, `adjustedScore_null_calibration` states that, given the null score moments (mean
+zero and variance $g^\top P g$), the adjusted score has mean zero and variance $r / \hat r$ with
 $r = g^\top P g / g^\top W g$, so that its variance differs from one by at most $\varepsilon$ when
 $|r / \hat r - 1| \le \varepsilon$; and that `evaluateAdjustedScore` returns it with at most
 $(4 (p + 1) + 9)\, n$ unit arithmetic operations, counted by `sumWithCost` and `dotWithCost`.
