@@ -2,8 +2,6 @@
 
 A flow in a conducting sphere can act as a dynamo only if both its speed-based and its strain-based magnetic Reynolds numbers exceed explicit thresholds.
 
-## Statement
-
 Use the setting of Cowling's theorem without any symmetry assumption. The fluid fills the ball $V=\{|\mathbf{x}|<a\}$ and has constant diffusivity $\eta>0$. The velocity $\mathbf{u}$ is smooth, with $\nabla\cdot\mathbf{u}=0$, and $\mathbf{u}\cdot\mathbf{n}=0$ on $|\mathbf{x}|=a$. The exterior is insulating, and $\mathbf{B}$ is continuous across $|\mathbf{x}|=a$ and of order $|\mathbf{x}|^{-3}$ at infinity. Define:
 
 $$
@@ -32,10 +30,6 @@ $$
 R_m\ge\pi\qquad\text{and}\qquad{R_{m,\mathrm{strain}}}\ge\pi^2.
 $$
 
-## Remarks
-
-The energy identity can be written in two ways. One form is $\dot{E}=\int_V\mathbf{B}\cdot\mathsf{S}\mathbf{B}-\eta\int_V|\nabla\times\mathbf{B}|^2$. The other is $\dot{E}=\int_V\mathbf{u}\cdot((\nabla\times\mathbf{B})\times\mathbf{B})-\eta\int_V|\nabla\times\mathbf{B}|^2$. Each bound follows by combining one form with the variational inequality. The velocity-based form is commonly credited to Childress; the strain-based form is Backus's, and Proctor examines its hypotheses.
-
 ## Depends on
 
 - [Alfvén's frozen-in magnetic flux theorem](alfven-frozen-in-magnetic-flux.md)
@@ -47,8 +41,8 @@ None.
 
 ## Sources
 
-- Backus, G. (1958). A class of self-sustaining dissipative spherical dynamos. *Annals of Physics* 4.
+- Backus, G. (1958). A class of self-sustaining dissipative spherical dynamos. *Annals of Physics* 4, pp. 372-447, [DOI:10.1016/0003-4916(58)90054-x](https://doi.org/10.1016/0003-4916(58)90054-x).
 - Childress, S. (1969). Théorie magnétohydrodynamique de l'effet dynamo. *Cours du Département de Mécanique de la Faculté des Sciences de Paris*.
 - Proctor, M. R. E. (1977). On Backus' necessary condition for dynamo action in a conducting sphere. *Geophysical and Astrophysical Fluid Dynamics*.
 - Moffatt, H. K. (1978). *Magnetic Field Generation in Electrically Conducting Fluids*. Cambridge University Press.
-- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*. Cambridge University Press.
+- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*. Cambridge University Press, [DOI:10.1017/9781107588691](https://doi.org/10.1017/9781107588691).

@@ -2,8 +2,6 @@
 
 If the core is a perfect conductor, the radial magnetic field on the core–mantle boundary is carried by the surface flow. The flux through every patch bounded by a curve of zero radial field is then constant in time.
 
-## Statement
-
 Let the core be $\{|\mathbf{x}|<c\}$ and let $S=\{|\mathbf{x}|=c\}$. The core is a perfectly conducting fluid with a smooth velocity $\mathbf{u}$, satisfying $\mathbf{u}\cdot\hat{\mathbf{r}}=0$ on $S$. The mantle $\{|\mathbf{x}|>c\}$ is an electrical insulator. The field $\mathbf{B}$ is smooth up to $S$ from inside, satisfies the ideal induction equation $\partial_t\mathbf{B}=\nabla\times(\mathbf{u}\times\mathbf{B})$ in the core, and has its normal component $B_r$ continuous across $S$. Let $\mathbf{u}_H$ be the restriction of $\mathbf{u}$ to $S$, and $\nabla_H$ the surface gradient on $S$. Then:
 
 1. $B_r$ satisfies the surface conservation law below on $S$:
@@ -24,10 +22,6 @@ $$
 \frac{d}{dt}\int_S|B_r|\,dS=0.
 $$
 
-## Remarks
-
-Part 1 is the radial component of the induction equation evaluated where $u_r=0$. Part 2 is Alfvén's theorem applied to surfaces on $S$. These are necessary conditions that a frozen-flux core flow imposes on observed secular variation. They constrain core-surface flow inversions, and Roberts and Scott noted that flux conservation through null-flux patches is a testable consequence.
-
 ## Depends on
 
 - [Alfvén's frozen-in magnetic flux theorem](../kinematic-dynamo-and-antidynamo-theorems/alfven-frozen-in-magnetic-flux.md)
@@ -39,6 +33,6 @@ Part 1 is the radial component of the induction equation evaluated where $u_r=0$
 
 ## Sources
 
-- Roberts, P. H. and Scott, S. (1965). On analysis of the secular variation. 1. A hydromagnetic constraint: theory. *Journal of Geomagnetism and Geoelectricity* 17.
-- Backus, G. E. (1968). Kinematics of geomagnetic secular variation in a perfectly conducting core. *Philosophical Transactions of the Royal Society of London A* 263.
+- Roberts, P. H. and Scott, S. (1965). On analysis of the secular variation. 1. A hydromagnetic constraint: theory. *Journal of Geomagnetism and Geoelectricity* 17, pp. 137-151, [DOI:10.5636/jgg.17.137](https://doi.org/10.5636/jgg.17.137).
+- Backus, G. E. (1968). Kinematics of geomagnetic secular variation in a perfectly conducting core. *Philosophical Transactions of the Royal Society of London A* 263, pp. 239-266, [DOI:10.1098/rsta.1968.0014](https://doi.org/10.1098/rsta.1968.0014).
 - Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*. Cambridge University Press.

@@ -2,8 +2,6 @@
 
 Rotation about the vertical and a uniform vertical magnetic field both delay the onset of Rayleigh–Bénard convection. At large Taylor number the critical Rayleigh number grows like the Taylor number to the power two-thirds, and at large Chandrasekhar number it grows linearly in that number.
 
-## Statement
-
 Consider a horizontally unbounded Boussinesq layer $0<z<d$ heated from below. The fluid has kinematic viscosity $\nu$, thermal diffusivity $\kappa$, magnetic diffusivity $\eta$, density $\rho$ and expansion coefficient $\alpha$, and the temperature difference across the layer is $\Delta{T}$. Define:
 
 $$
@@ -25,10 +23,6 @@ $$
 $$
 
 In both cases $\mathrm{Ra}_c=\min_{a>0}\mathrm{Ra}(a)$. Setting $\mathrm{Ta}=Q=0$ recovers $\mathrm{Ra}_c=27\pi^4/4$.
-
-## Remarks
-
-With these boundary conditions, the vertical velocity and temperature perturbations are proportional to $\sin(\pi{z}/d)$. The vertical vorticity and $b_z$ are proportional to $\cos(\pi{z}/d)$, so the eigenvalue problem reduces to an algebraic relation.
 
 ## Depends on
 
