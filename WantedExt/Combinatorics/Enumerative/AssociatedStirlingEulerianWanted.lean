@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCir
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianInvolutionExcedanceCycleSum
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedPermEGFEqExp
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRAssociatedPermEGFQEqPow
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFixedPointFreeInvolutionEGFQEqExp
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianExpEulerianEGFPrimitive
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
@@ -402,29 +403,6 @@ public theorem_wanted rAssociatedPermEGF_cycleCount_eq {R : Type*} [CommRing R]
       permExcedanceCycleEGF (IsRAssociatedCyclePerm r) x 1) :
     permExcedanceCycleEGF (fun n σ => IsRAssociatedCyclePerm r n σ ∧ cycleQuotientCount σ = k) x 1 =
       ((k.factorial : ℚ)⁻¹) • L ^ k
-
-/-- **The $q$-analogue for cycles longer than $r$ is a $q$-th power.** Let $R$ be a commutative
-$\mathbb{Q}$-algebra, $x, q \in R$ and $r$ a natural number. For a permutation $\sigma$ of
-$\{0, \dots, n-1\}$ let $\operatorname{exc}(\sigma)$ be the number of points $i$ with
-$\sigma(i) > i$ and $\operatorname{cyc}(\sigma)$ its number of cycles (fixed points counted as
-cycles of length one). Let
-$$A^r(q,x,u) = \sum_{n \ge 0} \frac{u^n}{n!}
-\sum_{\sigma} x^{\operatorname{exc}(\sigma)} q^{\operatorname{cyc}(\sigma)},$$
-the inner sum over the permutations $\sigma$ of $\{0, \dots, n-1\}$ all of whose cycles have
-length greater than $r$, and let $A^r(x,u) = A^r(1,x,u)$. If $L$ is a formal power series in
-$u$ over $R$ with $L(0) = 0$ and $\exp L = A^r(x,u)$, then $A^r(q,x,u) = \exp(qL)$.
-
-This is the paper's $A^r(q,x,u) = (A^r(x,u))^q$, with the power read through the logarithm $L$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 35 (`jis-2025-25.5.7-thm-35`). -/
-public theorem_wanted rAssociatedPermEGF_q_eq_pow {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x q : R) (r : ℕ) (L : PowerSeries R) (hL0 : PowerSeries.constantCoeff L = 0)
-    (hL : PowerSeries.subst L (PowerSeries.exp R) =
-      permExcedanceCycleEGF (IsRAssociatedCyclePerm r) x 1) :
-    permExcedanceCycleEGF (IsRAssociatedCyclePerm r) x q =
-      PowerSeries.subst (PowerSeries.C q * L) (PowerSeries.exp R)
 
 /-- **Excedance generating function of involutions.** Let $R$ be a commutative
 $\mathbb{Q}$-algebra and $x, q \in R$. For a permutation $\sigma$ write $e(\sigma)$ for the number
