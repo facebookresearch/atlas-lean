@@ -44,8 +44,8 @@ For integral coefficients it sends the oriented generator to $k$ times that gene
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 10(b), printed pp. 291–292, for quaternionic power degree. The coefficient
-endomorphism and independence of the chosen homeomorphism are derived here. -/
+§3.C, Exercise 10(b), printed pp. 291–292, for quaternionic power degree. The cases $k\le0$,
+the coefficient endomorphism and independence of the chosen homeomorphism are derived here. -/
 theorem degree (R : AddCommGrpCat.{0}) (e : S ≃ₜ U) (k : ℤ) :
     let c := TopCat.isoOfHomeo e
     reducedSphereDegreeEndomorphism R 3 (c.hom ≫ unitPower k ≫ c.inv) = k • 𝟙 R := by
