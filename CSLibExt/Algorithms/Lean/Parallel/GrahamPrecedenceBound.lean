@@ -28,6 +28,8 @@ schedule; and greedy schedules exist.
 * Graham's chain: walking back from the job that finishes last, through the predecessor that
   finishes last, gives a chain of jobs that runs in every slot before the makespan that is not
   full (`exists_chain_cover`).
+* For unit-time jobs on Brent's DAG model, `Brent.Schedule.greedy_length_le` is the same bound,
+  `p * T ≤ n + (p - 1) * span`, for its greedy schedules.
 * A greedy schedule is built slot by slot from one that runs one job at a time in a topological
   order. If a job `j` is ready at a slot `t` while a machine is free, it starts at `t`, and every
   job that started after `t` starts `p j` slots later; this keeps the schedule feasible, changes
@@ -528,17 +530,20 @@ when $p_j \ge 1$ for every job, $m \ge 1$ and the constraints have no directed c
 schedule exists.
 
 Source: R. L. Graham, *Bounds on multiprocessing timing anomalies*, SIAM Journal on Applied
-Mathematics 17(2) (1969), Section 3, Theorem 1 and its proof, (1)–(6) (pp. 419–420), and
-*Bounds for certain multiprocessing anomalies*, Bell System Technical Journal 45(9) (1966), the
-Theorem and its proof, (7)–(10) (pp. 1570–1571), both in the copies on the author's page (the
-versions read), which are stated there for task times in $[0, \infty)$, a partial order and
-schedules produced from priority lists, comparing two executions on $n$ and $n'$ processors;
-with the same tasks, order and number $m$ of processors, (2) and (5) of the 1969 paper give
-$m C \le \sum_j p_j + (m - 1) \sum_{j \in c} p_j$ for a chain $c$, and (6) the ratio $2 - 1/m$.
-They are stated here for schedules in unit slots, and for every greedy schedule, which is the
-property of those schedules the proofs use; the existence of greedy schedules is derived here.
-D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms* (2011), electronic
-edition, Exercise 2.3 (p. 59), asks for the factor $2$. -/
+Mathematics 17(2) (1969), Section 3, Theorem 1 and its proof, (1)–(6) (pp. 419–420), and *Bounds for
+certain multiprocessing anomalies*, Bell System Technical Journal 45(9) (1966), the Theorem and its
+proof, (7)–(10) (pp. 1570–1571), both in the copies on the author's page (the versions read), which
+are stated there for task times in $[0, \infty)$ (1966) or $(0, \infty)$ (1969), a partial order and
+schedules produced from priority lists, comparing two executions on $n$ and $n'$ processors; with
+the same tasks, order and number $m$ of processors, (2) and (5) of the 1969 paper give
+$m C \le \sum_j p_j + (m - 1) \sum_{j \in c} p_j$ for a chain $c$, and (6) the ratio $2 - 1/m$
+between two list executions. They are stated here for schedules in unit slots, and for every greedy
+schedule, which is the property of those schedules the proofs use, compared with every schedule, not
+only list schedules: the bounds (4) of the 1969 paper and (9)–(10) of the 1966 paper that the proofs
+use for the other execution hold for every schedule. So the ratio $2 - 1/m$ against the optimal
+makespan is derived here, as is the existence of greedy schedules. D. P. Williamson and D. B.
+Shmoys, *The Design of Approximation Algorithms* (2011), electronic edition, Exercise 2.3 (p. 59),
+asks for the factor $2$. -/
 theorem PrecedenceSchedule.greedy_makespan_bound (G : Digraph J) (p : J → ℕ) (m : ℕ) :
     (∀ S : PrecedenceSchedule G p m, S.Greedy →
       m * (univ.sup fun j => S.start j + p j) ≤
