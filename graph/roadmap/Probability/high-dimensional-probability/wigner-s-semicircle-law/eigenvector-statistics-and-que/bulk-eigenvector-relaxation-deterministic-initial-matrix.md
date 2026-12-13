@@ -1,10 +1,10 @@
 # Bulk eigenvector relaxation for a deterministic initial matrix
 
-Let $M_N$ be a deterministic sequence of matrices and $\mathbf q=\mathbf q_N$ a sequence of unit vectors, let $\varepsilon>0$ be arbitrarily small and $t=N^{-1+\varepsilon}$, and let $(\boldsymbol\lambda,\mathbf u)$ evolve from $M_N$ by the Dyson flows. Suppose that for every $\omega>\xi>0$ and every $D>0$, for large enough $N$,
+Let $M_N$ be a deterministic sequence of matrices and $\mathbf q=\mathbf q_N$ a sequence of unit vectors, let $\varepsilon>0$ be arbitrarily small and $t=N^{-1+\varepsilon}$, and let the eigenvalues evolve from $M_N$ by the Dyson flow. Suppose that for every $\omega>\xi>0$ and every $D>0$, for large enough $N$,
 
 $$\mathbb P\bigl(A_1(\mathbf q,\omega,\xi,N)\mid M_N\bigr)\ge1-N^{-D},$$
 
-with $A_1$ the isotropic local law event of [the bulk relaxation page](bulk-relaxation-of-the-moment-flow-at-optimal-time.md) and the probability taken over the matrix Dyson Brownian motion started at $M_N$. Then the bulk eigenvectors of $M_N+\sqrt t\,G^{(s)}_N$ are asymptotically normal along that sequence, where $G^{(s)}_N$ is an independent matrix from the Gaussian orthogonal ensemble normalized so that its limiting spectral measure is supported on $(-2,2)$, that is with off-diagonal variance $1/N$, and $\mathbf u$ is an eigenbasis of $M_N+\sqrt t\,G^{(s)}_N$: for every $\alpha>0$ and every polynomial $P$ in $m$ variables there is $c>0$ with
+with $A_1$ the isotropic local law event of [the bulk relaxation page](bulk-relaxation-of-the-moment-flow-at-optimal-time.md) and the probability taken over the matrix Dyson Brownian motion started at $M_N$. Then the bulk eigenvectors of $M_N+\sqrt t\,G^{(s)}_N$ are asymptotically normal along that sequence, where $G^{(s)}_N$ is an independent matrix from the Gaussian orthogonal ensemble normalized so that its limiting spectral measure is supported on $(-2,2)$, that is with off-diagonal variance $1/N$, and $\mathbf u$ is an eigenbasis of that matrix: for every $\alpha>0$ and every polynomial $P$ in $m$ variables there is $c>0$ with
 
 $$\sup_{I\subset[\![\alpha N,(1-\alpha)N]\!],\,|I|=m}\bigl|\mathbb E\,P\bigl((N|\langle\mathbf q,\mathbf u_k\rangle|^2)_{k\in I}\bigr)-\mathbb E\,P\bigl((|\mathscr N_j|^2)_{j=1}^m\bigr)\bigr|\le N^{-c},$$
 

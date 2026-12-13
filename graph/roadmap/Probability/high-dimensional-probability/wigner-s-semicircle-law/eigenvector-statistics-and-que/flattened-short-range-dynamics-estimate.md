@@ -31,9 +31,7 @@ where $\boldsymbol\eta\setminus k_0$ is $\boldsymbol\eta$ with one particle remo
 ## Proof depends on
 
 - [Duality and reversibility of the eigenvector moment flow](eigenvector-moment-flow-duality-and-reversibility.md), for the averaging step.
-- [Isotropic local semicircle law](../local-laws-and-rigidity/isotropic-local-semicircle-law.md), for $G$ and $m$, which the proof uses through the event $A_1$.
-
-- The source's comparison of $g_t$ with the averaged global dynamics, and the isotropic local law on $A_1$.
+- [Isotropic local semicircle law](../local-laws-and-rigidity/isotropic-local-semicircle-law.md), which the proof uses through the event $A_1$, together with the source's comparison of $g_t$ with the averaged global dynamics.
 
 ## Expansion
 
