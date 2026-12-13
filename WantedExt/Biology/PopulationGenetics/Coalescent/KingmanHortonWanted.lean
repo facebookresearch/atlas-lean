@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Coalescent.KingmanHorton
+public import Domains.Biology.PopulationGenetics.Coalescent.KingmanFiniteShape
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -18,7 +19,8 @@ public import Mathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
 /-!
 # The root-Horton law for Kingman trees
 
-The two deferred statements are Theorems 21 and 23 of Y. Kovchegov and I. Zaliapin,
+The finite shape law and the remaining deferred root-Horton law are Theorems 21 and 23
+of Y. Kovchegov and I. Zaliapin,
 *Random self-similar trees: A mathematical theory of Horton laws*, arXiv:1905.02629v2.
 The model and the deduction of Corollary 17 from these results are in
 `Domains.Biology.PopulationGenetics.Coalescent.KingmanHorton`.
@@ -30,15 +32,6 @@ namespace WantedExt.Biology.PopulationGenetics.Coalescent.KingmanHortonWanted
 
 open Domains.Biology.PopulationGenetics.Coalescent.KingmanHorton
 open MathlibExt.Biology.PopulationGenetics.Coalescent MeasureTheory
-
-/-- **Finite shape law** (Kovchegov and Zaliapin, Theorem 21). For Kingman's tree on
-`n + 1` leaves and an extended white noise with `n` independent, identically distributed,
-atomless valley heights, every event of unordered, unlabelled shapes has the same probability.
-For `n = 0` both shapes are a single leaf. At positive `n` extend the sample by peaks above
-adjacent minima as in Example 15; only the order of the minima matters. In particular (183),
-pruning the Kingman shape once has the law of the ordinary sample's level-set tree. -/
-theorem_wanted kingman_whiteNoise_shape_law (μ : Measure ℝ) [IsProbabilityMeasure μ] [NoAtoms μ]
-    (n : ℕ) : SameShapeLaw μ n
 
 /-- **Root-Horton law for Kingman's coalescent** (Kovchegov and Zaliapin, Theorem 23,
 (186), (198) and the integral identity following (199)). For each positive order `j` the
