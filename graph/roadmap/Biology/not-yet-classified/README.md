@@ -15,5 +15,6 @@ Topics added since this subject's fields were last revised.
 - [POAGap Heuristic AStar](poagap-heuristic-astar/README.md)
 - [Rare Variant Discovery Comparison](rare-variant-discovery-comparison/README.md)
 - [Sample Mean Efficiency](sample-mean-efficiency/README.md)
+- [Semi Markov Jump Process](semi-markov-jump-process/README.md)
 - [Vertex Side State Automaton](vertex-side-state-automaton/README.md)
 - [Worm Like Chain](worm-like-chain/README.md)
