@@ -15,12 +15,16 @@ This theorem is the base of the decidable characterizations of logics over trees
 ## Depends on
 
 - [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
-- [Forest algebra](forest-algebra.md)
+- [Forest algebra axioms](forest-algebra-axioms.md)
+- [The forest algebra of forests and contexts](forest-algebra-of-forests-and-contexts.md)
+- [Homomorphisms of forest algebras](forest-algebra-homomorphisms.md)
 
 ## Proof depends on
 
 - [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
-- [Forest algebra](forest-algebra.md)
+- [Forest algebra axioms](forest-algebra-axioms.md)
+- [The forest algebra of forests and contexts](forest-algebra-of-forests-and-contexts.md)
+- [Homomorphisms of forest algebras](forest-algebra-homomorphisms.md)
 
 ## Expansion
 
