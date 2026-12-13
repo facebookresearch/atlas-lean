@@ -16,8 +16,9 @@ namespace InformationTheory
 open Finset Set
 
 /-- **A coordinate of a bounded-mean contrast stays unshrunk up to an exact noise price.**
-Estimate a positive weighted sum of unknown means in $[-1,1]$ from independent unbiased
-readings with variances $c/p_i$, where all precisions and $c$ are positive. Among all signed
+Estimate a positive weighted sum of finitely many unknown means in $[-1,1]$ from independent
+unbiased readings with variances $c/p_i$, where all precisions and $c$ are positive. Among all
+signed
 linear estimates, worst squared risk for weights $v$ is the squared sum of the absolute
 coefficient errors plus $c\sum_i v_i^2/p_i$. Fix a target coefficient $t_j>0$ and suppose
 another coordinate has strictly larger target-to-precision ratio. Some minimizer keeps
