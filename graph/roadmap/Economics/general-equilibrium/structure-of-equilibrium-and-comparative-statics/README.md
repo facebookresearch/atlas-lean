@@ -1,6 +1,6 @@
 # Structure of equilibrium and comparative statics
 
-How equilibria depend on the fundamentals: the equilibrium manifold and its testable restrictions, hedonic markets with multidimensional types lattice programming (Topkis, Milgrom–Shannon) and monotone comparative statics under uncertainty.
+How equilibria depend on the fundamentals: the equilibrium manifold and its testable restrictions, hedonic markets with multidimensional types, lattice programming (Topkis, Milgrom–Shannon) and monotone comparative statics under uncertainty.
 
 - [Equilibrium manifold and testable restrictions](equilibrium-manifold-and-testable-restrictions/README.md)
 - [Hedonic markets](hedonic-markets/README.md)
