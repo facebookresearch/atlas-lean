@@ -37818,6 +37818,7 @@
 "Cslib.CodingTheory.LinearCode.minDist_le_length": "65177fe526edd85c",
 "Cslib.CodingTheory.LinearCode.minDist_le_of_ne_bot": "813a8e7c73df1095",
 "Cslib.CodingTheory.LinearCode.minWeight": "5b3c2449c3f213fd",
+"Cslib.CodingTheory.LinearCode.notMem_singleParityCheck_iff_odd": "a38960476b325b2e",
 "Cslib.CodingTheory.LinearCode.ofGenerator": "f0990380d75e6da7",
 "Cslib.CodingTheory.LinearCode.ofGenerator_eq_ofParityCheck_iff": "387b35fe8db34798",
 "Cslib.CodingTheory.LinearCode.ofParityCheck": "dcb99752133dd623",
