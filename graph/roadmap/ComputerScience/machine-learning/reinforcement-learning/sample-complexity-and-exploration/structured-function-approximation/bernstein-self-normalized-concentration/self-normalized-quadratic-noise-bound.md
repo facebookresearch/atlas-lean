@@ -19,6 +19,7 @@ $$
 ## Proof depends on
 
 - [Freedman's inequality for bounded martingale differences](../../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/freedman-inequality.md)
+- [Bennett's inequality and its Bernstein relaxation](../../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/bennett-inequality.md)
 - [Elliptical potential lemma](../../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
 
 ## Proof outline
