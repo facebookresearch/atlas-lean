@@ -42,15 +42,28 @@ section
 
 variable {Ω : Type*} {S : SublinearExpectationSpace Ω} {X : Ω → ℝ}
 
-private theorem mem_comp_lip (hX : X ∈ S.H) {f : ℝ → ℝ} {K : NNReal}
+/-- **Lipschitz tests of a sublinear random variable.** If $X$ belongs to the test space of
+random variables of a sublinear expectation and $f$ is Lipschitz on the real line, then $f(X)$
+also belongs to that space.
+
+Source: S. Peng, *Nonlinear Expectations and Stochastic Calculus under Uncertainty*,
+[Chapter I, §1](https://arxiv.org/pdf/1002.4546v1), the closure convention for the space of
+random variables. -/
+public theorem lipschitz_comp_mem (hX : X ∈ S.H) {f : ℝ → ℝ} {K : NNReal}
     (hf : LipschitzWith K f) : (fun ω ↦ f (X ω)) ∈ S.H := by
   exact S.comp_mem 1 (fun _ ↦ X) (fun _ ↦ hX) _
     (isLocLip_of_lipschitzWith (hf.comp (LipschitzWith.eval (α := fun _ : Fin 1 ↦ ℝ) 0)))
 
 private theorem mul_mem (hX : X ∈ S.H) (a : ℝ) : (fun ω ↦ a * X ω) ∈ S.H :=
-  mem_comp_lip hX (lipschitzWith_smul a)
+  lipschitz_comp_mem hX (lipschitzWith_smul a)
 
-private theorem sq_mem (hX : X ∈ S.H) : (fun ω ↦ X ω ^ 2) ∈ S.H := by
+/-- **Squares of sublinear random variables.** If a real variable $X$ belongs to the test
+space of a sublinear expectation, so does $X^2$.
+
+Source: S. Peng, *Nonlinear Expectations and Stochastic Calculus under Uncertainty*,
+[Chapter I, §1](https://arxiv.org/pdf/1002.4546v1), closure under locally Lipschitz functions
+with polynomial growth of the Lipschitz bound. -/
+public theorem square_mem (hX : X ∈ S.H) : (fun ω ↦ X ω ^ 2) ∈ S.H := by
   refine S.comp_mem 1 (fun _ ↦ X) (fun _ ↦ hX) (fun v ↦ v 0 ^ 2) ⟨1, 1, ?_⟩
   intro x y
   have hx := norm_le_pi_norm x 0
@@ -68,7 +81,7 @@ private noncomputable def step (S : SublinearExpectationSpace Ω) (X : Ω → �
 
 private theorem step_mem (hX : X ∈ S.H) {K : NNReal} {f : ℝ → ℝ} (hf : LipschitzWith K f)
     (x t : ℝ) : (fun ω ↦ f (x + t * X ω)) ∈ S.H :=
-  mem_comp_lip (S.add_mem (S.const_mem x) (mul_mem hX t)) hf
+  lipschitz_comp_mem (S.add_mem (S.const_mem x) (mul_mem hX t)) hf
 
 private theorem step_le_add (hX : X ∈ S.H) {K L : NNReal} {f g : ℝ → ℝ}
     (hf : LipschitzWith K f) (hg : LipschitzWith L g) {c : ℝ} (h : ∀ x, f x ≤ c + g x)
@@ -179,7 +192,7 @@ private theorem mean_mul_zero (hX : X ∈ S.H) (h : S.E X = 0) (h' : S.E (fun ω
     (a : ℝ) : S.E (fun ω ↦ a * X ω) = 0 := by
   rcases le_or_gt 0 a with ha | ha
   · simpa [Pi.smul_def, smul_eq_mul, h] using S.pos_hom X hX a ha
-  · have hn := mem_comp_lip hX (LipschitzWith.id (α := ℝ)).neg
+  · have hn := lipschitz_comp_mem hX (LipschitzWith.id (α := ℝ)).neg
     have hh := S.pos_hom _ hn (-a) (neg_nonneg.mpr ha.le)
     change S.E (fun ω ↦ (-a) * (-X ω)) = (-a) * S.E (fun ω ↦ -X ω) at hh
     simpa [h'] using hh
@@ -187,7 +200,7 @@ private theorem mean_mul_zero (hX : X ∈ S.H) (h : S.E X = 0) (h' : S.E (fun ω
 private theorem mean_add (hX : X ∈ S.H) {Y : Ω → ℝ} (hY : Y ∈ S.H)
     (h : S.E X = 0) (h' : S.E (fun ω ↦ -X ω) = 0) : S.E (X + Y) = S.E Y := by
   have h₁ := S.subadd X hX Y hY
-  have hn := mem_comp_lip hX (LipschitzWith.id (α := ℝ)).neg
+  have hn := lipschitz_comp_mem hX (LipschitzWith.id (α := ℝ)).neg
   have h₂ := S.subadd (X + Y) (S.add_mem hX hY) (-X) hn
   have he : X + Y + -X = Y := by abel
   change S.E (-X) = 0 at h'
@@ -199,7 +212,7 @@ private theorem quad_expect (hX : X ∈ S.H) (h : S.E X = 0) (h' : S.E (fun ω �
       c + if 0 ≤ b then b * S.E (fun ω ↦ X ω ^ 2) else
         (-b) * S.E (fun ω ↦ -X ω ^ 2) := by
   have hL := mul_mem hX a
-  have hQ := mul_mem (sq_mem hX) b
+  have hQ := mul_mem (square_mem hX) b
   rw [show S.E (fun ω ↦ c + (a * X ω + b * X ω ^ 2)) = _ from
     S.expectation_const_add (S.add_mem hL hQ) c]
   congr 1
@@ -207,8 +220,8 @@ private theorem quad_expect (hX : X ∈ S.H) (h : S.E X = 0) (h' : S.E (fun ω �
   rw [mean_add hL hQ (mean_mul_zero hX h h' a) (by
     simpa using mean_mul_zero hX h h' (-a))]
   split_ifs with hb
-  · exact S.pos_hom _ (sq_mem hX) _ hb
-  · have hn := mem_comp_lip (sq_mem hX) (LipschitzWith.id (α := ℝ)).neg
+  · exact S.pos_hom _ (square_mem hX) _ hb
+  · have hn := lipschitz_comp_mem (square_mem hX) (LipschitzWith.id (α := ℝ)).neg
     have hh := S.pos_hom _ hn (-b) (neg_nonneg.mpr (le_of_not_ge hb))
     change S.E (fun ω ↦ (-b) * (-X ω ^ 2)) = _ at hh
     simpa using hh
@@ -229,8 +242,9 @@ private theorem step_expansion (hX : X ∈ S.H) (hc : S.E X = 0) (hc' : S.E (fun
       else (-(b * t ^ 2)) * S.E (fun ω ↦ -X ω ^ 2))| ≤ (D * t ^ 3) * momentBound S X := by
   let P (ω : Ω) := f x + ((a * t) * X ω + (b * t ^ 2) * X ω ^ 2)
   let R (ω : Ω) := (D * t ^ 3) * (1 + (X ω ^ 2) ^ 2)
-  have hP : P ∈ S.H := S.add_mem (S.const_mem _) (S.add_mem (mul_mem hX _) (mul_mem (sq_mem hX) _))
-  have hm := S.add_mem (S.const_mem 1) (sq_mem (sq_mem hX))
+  have hP : P ∈ S.H :=
+    S.add_mem (S.const_mem _) (S.add_mem (mul_mem hX _) (mul_mem (square_mem hX) _))
+  have hm := S.add_mem (S.const_mem 1) (square_mem (square_mem hX))
   have hR : R ∈ S.H := mul_mem hm _
   have hER : S.E R = D * t ^ 3 * momentBound S X := S.pos_hom _ hm _ (by positivity)
   have hh (ω) : |f (x + t * X ω) - P ω| ≤ R ω := by
@@ -528,6 +542,27 @@ private theorem iterate_comparison (hX : X ∈ S.H) (hx : S.E X = 0) (hx' : S.E 
   linarith [aux n x]
 
 end
+
+/-- **Iteration of the law of an independent sum under a sublinear expectation.**
+For successive identically distributed real increments with each new increment independent of
+its predecessors in Peng's sense, the expectation of a Lipschitz test of the scaled sum of $n$
+increments is obtained by $n$ applications of the one-increment expectation operator, evaluated
+at zero. All intermediate functions have the same Lipschitz bound as the test.
+
+Source: S. Peng, *Nonlinear Expectations and Stochastic Calculus under Uncertainty*,
+[arXiv:1002.4546v1](https://arxiv.org/pdf/1002.4546v1), Chapter I, Definition 3.10 (independence).
+The finite iteration and its Lipschitz estimate follow from the definition. -/
+public theorem exists_lipschitz_sum_iteration {Ω : Type*} (S : SublinearExpectationSpace Ω)
+    (X : ℕ → Ω → ℝ) (hX : ∀ i, X i ∈ S.H)
+    (hid : ∀ i, SublinearExpectationSpace.IdentDistrib S S (X (i + 1)) (X i))
+    (hind : ∀ i, S.IndepFrom (X (i + 1)) (fun ω (j : Fin (i + 1)) ↦ X j ω))
+    (t : ℝ) {φ : ℝ → ℝ} {K : NNReal} (hφ : LipschitzWith K φ) :
+    ∃ u : ℕ → ℝ → ℝ, u 0 = φ ∧ (∀ n, LipschitzWith K (u n)) ∧
+      (∀ n x, u (n + 1) x = S.E (fun ω ↦ u n (x + t * X 0 ω))) ∧
+      ∀ n, S.E (fun ω ↦ φ (t * ∑ i ∈ range n, X i ω)) = u n 0 :=
+  ⟨fun n ↦ (step S (X 0) t)^[n] φ, rfl, iterate_lip (hX 0) hφ t,
+    fun n _ ↦ congrFun (Function.iterate_succ_apply' _ n φ) _,
+    fun n ↦ iid_steps S X hX hid hind t n hφ⟩
 
 /-- **Peng's central limit theorem under a sublinear expectation** (one-dimensional, zero mean).
 Let `(X_i)` be real random variables in a sublinear expectation space with `X_{i+1} =ᵈ X_i`,
