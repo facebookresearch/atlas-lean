@@ -1,17 +1,9 @@
 # Minority reserves improve on majority quotas
 
-In a school-choice problem with minority and majority students, let majority quotas $q^M$ and minority reserves $r^m$ satisfy $r^m_c = q_c - q^M_c$ for every school $c$. If a matching $\mu$ is stable under the majority quotas $q^M$, then either $\mu$ is stable under the minority reserves $r^m$, or some matching that is stable under the minority reserves $r^m$ Pareto dominates $\mu$ (every student weakly prefers it, and some student strictly).
+Consider a school-choice problem with minority and majority students, as in [School choice with majority quotas and minority reserves](school-choice-with-minority-reserves.md): finite sets $S$ of students, with decidable equality, and $C$ of schools, strict preferences $\succ_s$ of the students over the schools and their outside option, strict priorities $\succ_c$ over the students and an empty seat, with every student ranked ahead of an empty seat, and nonnegative integer capacities $q_c$ with $\sum_{c} q_c \ge |S|$, and a set $S^m \subseteq S$ of minority students, the others $S^M = S \setminus S^m$ being the majority students. Matchings, Pareto domination and stability under majority quotas are those of that page; $\mu(c)$ denotes the set of students assigned to school $c$ by a matching $\mu$. A matching $\mu$ is *stable under the minority reserves* $r^m$ if it is individually rational and for every student $s$ and school $c$ with $c \succ_s \mu(s)$ we have $|\mu(c)| = q_c$ and either (i) $s \in S^m$, $s' \succ_c s$ for all $s' \in \mu(c)$, and at least one of the following holds: $|\mu(c) \cap S^m| \ge r^m_c$ or $\mu(c) \subseteq S^m$; or (ii) $s \in S^M$, $|\mu(c) \cap S^m| > r^m_c$ and $s' \succ_c s$ for all $s' \in \mu(c)$; or (iii) $s \in S^M$, $|\mu(c) \cap S^m| \le r^m_c$ and $s' \succ_c s$ for all $s' \in \mu(c) \cap S^M$.
 
-The stability notions are those of [School choice with majority quotas and minority reserves](school-choice-with-minority-reserves.md).
-
-## Depends on
-
-- [School choice with majority quotas and minority reserves](school-choice-with-minority-reserves.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites: the source proves it with an improvement algorithm that starts from $\mu$ and repeatedly fills an empty seat that some student prefers, giving minority applicants precedence up to the reserve, and shows that the result is stable under the minority reserves.
+Let majority quotas $q^M$ and minority reserves $r^m$ be nonnegative integers with $r^m_c + q^M_c = q_c$ for every school $c$. If a matching $\mu$ is stable under the majority quotas $q^M$, then either $\mu$ is stable under the minority reserves $r^m$, or some matching that is stable under the minority reserves $r^m$ Pareto dominates $\mu$ (every student weakly prefers it, and some student strictly).
 
 ## Sources
 
-- Isa E. Hafalir, M. Bumin Yenmez and Muhammed A. Yildirim, "Effective affirmative action in school choice", Theoretical Economics 8 (2013), 325–363, Theorem 1 (Section 3) and its proof (Appendix A). <https://doi.org/10.3982/TE1135>
+- Isa E. Hafalir, M. Bumin Yenmez and Muhammed A. Yildirim, "Effective affirmative action in school choice", Theoretical Economics 8 (2013), 325–363, Theorem 1 (Section 3) and its proof (Appendix A). The source's condition (i) of stability under minority reserves has no clause on the minority students of $c$; the statement above, with that clause, is derived here. <https://doi.org/10.3982/TE1135>
