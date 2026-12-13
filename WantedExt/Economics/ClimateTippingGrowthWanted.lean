@@ -65,8 +65,8 @@ for $t < T$ and $B(T, t) = 1 - Δ(1 - e^{-φ(t-T)})$ for $t ≥ T$ at tipping da
 hazard `hazard` strictly increasing and continuous on $[0, ∞)$ with `hazard P ≥ 0` for
 `P ≥ 0`; production `production` concave on nonnegative inputs with constant returns
 $G(tK, tF, tX, tE) = t·G(K, F, X, E)$ for $t ≥ 0$; output $Q = e^{-χP}·B·G(K, F, X, A)$
-with $L = 1$; utility `utility` on $C > 0$, concave, twice differentiable, with $U' > 0$,
-$U'' < 0$ and constant elasticity of intertemporal substitution
+with $L = 1$; utility `utility` on $C > 0$, concave, twice continuously differentiable, with
+$U' > 0$, $U'' < 0$ and constant elasticity of intertemporal substitution
 $-U'(C)/(C·U''(C)) = 1/η$.
 
 Exactly, along a carbon path $P$ the tipping date has survival function
@@ -79,15 +79,19 @@ $P(t) = P_0 + \int_0^t (F/A - γP)\,ds$ for every $t ≥ 0$ with interval-integr
 sides; fossil use is measured in carbon. A feasible no-tip path satisfies the same conditions
 with $B = 1$ always. Welfare is $W = \int_0^∞ e^{-ρBar·t}U(C(t))\,dt$ when consumption is
 positive on $[0, ∞)$ and the discounted flow is integrable. A plan gives the followed path for
-each $T > 0$ plus the no-tip path, all feasible, agreeing across dates before the tip. Its
-expected welfare is $EW = \int_0^∞ W(T)f(T)\,dT + (1 - \int_0^∞ f(T)\,dT)·W_{never}$. An optimal
-plan maximizes expected welfare over all plans that have an expected welfare.
+each $T > 0$ plus the no-tip path, all feasible, agreeing at dates $0 ≤ t$ before the tip. A plan
+has an expected welfare when the tip path for every $T > 0$ has a welfare $W(T)$, the no-tip
+path has a welfare $W_{never}$, $H ∘ P$ is interval-integrable on $[0, t]$ for every $t ≥ 0$,
+and $f_P$ and $W(T)·f_P(T)$ are integrable on $(0, ∞)$, where $f_P$ is the density of the
+no-tip path's carbon $P$; it is then
+$EW = \int_0^∞ W(T)f_P(T)\,dT + (1 - \int_0^∞ f_P(T)\,dT)·W_{never}$. An optimal plan
+maximizes expected welfare over all plans that have an expected welfare.
 
 Nonnegativity, strictly positive consumption, the signs of the initial stocks, hazard
 nonnegativity and continuity, the concavity domains, the constant-returns scaling, twice
-differentiability with the stated derivative signs, the exact survival–density form with its
-time and integrability conditions, the integral dynamics with measurability, plan coherence
-and the no-tip branch are the standard reading of the source's terse statement.
+continuous differentiability with the stated derivative signs, the exact survival–density form
+with its time and integrability conditions, the integral dynamics with measurability, plan
+coherence and the no-tip branch are the standard reading of the source's terse statement.
 
 Source: F. van der Ploeg and A. de Zeeuw, "Climate tipping and economic growth: precautionary
 capital and the price of carbon", _Journal of the European Economic Association_
@@ -191,13 +195,13 @@ def_wanted climateTippingGrowthModel (gBar Δ φ χ dF dX δ γ ρBar η K₀ P�
       (∀ plan : ContingentPlan, data.IsPlan plan ↔
         (∀ T : ℝ, 0 < T → data.IsFeasiblePath T (plan.tipPath T)) ∧
         data.IsFeasibleNoTip plan.noTipPath ∧
-        (∀ T₁ T₂ : ℝ, 0 < T₁ → 0 < T₂ → ∀ t : ℝ, t < min T₁ T₂ →
+        (∀ T₁ T₂ : ℝ, 0 < T₁ → 0 < T₂ → ∀ t : ℝ, 0 ≤ t → t < min T₁ T₂ →
           (plan.tipPath T₁).capital t = (plan.tipPath T₂).capital t ∧
           (plan.tipPath T₁).carbon t = (plan.tipPath T₂).carbon t ∧
           (plan.tipPath T₁).fossil t = (plan.tipPath T₂).fossil t ∧
           (plan.tipPath T₁).renewable t = (plan.tipPath T₂).renewable t ∧
           (plan.tipPath T₁).consumption t = (plan.tipPath T₂).consumption t) ∧
-        (∀ T : ℝ, 0 < T → ∀ t : ℝ, t < T →
+        (∀ T : ℝ, 0 < T → ∀ t : ℝ, 0 ≤ t → t < T →
           (plan.tipPath T).capital t = plan.noTipPath.capital t ∧
           (plan.tipPath T).carbon t = plan.noTipPath.carbon t ∧
           (plan.tipPath T).fossil t = plan.noTipPath.fossil t ∧
