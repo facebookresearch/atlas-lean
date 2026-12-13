@@ -15,9 +15,10 @@ import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 # The operators `U_p` on the old subspace of `S_k(Γ₀(N))`
 
 For `N ≥ 1` and a prime `p ∣ N`, the operator `U_p` (`CuspForm.heckeULin`) maps the old subspace
-of `S_k(Γ₀(N))` to itself (`CuspForm.heckeULin_mem_oldSubmoduleGamma0`). For `g` of level `R` with
-`d R ∣ N`, comparing `q`-expansions (`a_n(U_p F) = a_{np}(F)`, and `g ∣[k] diag(d, 1)` has
-coefficients `d^(k-1) a_{n/d}(g)`):
+of `S_k(Γ₀(N))` to itself (`CuspForm.heckeULin_mem_oldSubmoduleGamma0`). For a cusp form `g`
+of level `R` with `d R ∣ N`, `a_n(U_p F) = a_{np}(F)` for a level-`N` cusp form `F`. The
+coefficient at `n` of `g ∣[k] diag(d, 1)` is `d^(k-1) a_{n/d}(g)` if `d ∣ n` and is `0`
+otherwise (`CuspForm.qCoeff_rescaleLin`). Comparing these coefficients gives the following cases:
 
 * if `p ∣ d`, then `U_p (g ∣ diag(d, 1)) = p^(k-1) g ∣ diag(d/p, 1)`;
 * if `p ∤ d` and `p ∣ R`, then `U_p (g ∣ diag(d, 1)) = (U_p g) ∣ diag(d, 1)`, with `U_p` at
