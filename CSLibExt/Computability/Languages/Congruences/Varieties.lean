@@ -243,6 +243,16 @@ theorem toList_pow (w : FreeMonoid Symbol) (k : ℕ) :
   rw [← List.prod_replicate k w, FreeMonoid.toList_prod]
   simp [List.map_replicate]
 
+/-- Stabilization of powers in the syntactic monoid gives syntactic equivalence of words: if
+the class of `x` in the syntactic monoid of `L` satisfies `x ^ (n + 1) = x ^ n`, then for every
+`k ≥ n` the words `x ^ (k + 1)` and `x ^ k` are syntactically equivalent for `L`. -/
+private theorem syntacticRel_pow_of_stabilize {L : Language Symbol} {x : FreeMonoid Symbol} {n k : ℕ}
+    (h : (syntacticMorphism L x) ^ (n + 1) = (syntacticMorphism L x) ^ n) (hk : n ≤ k) :
+    syntacticRel L (x ^ (k + 1)) (x ^ k) := by
+  apply (syntacticMorphism_eq_iff L (x ^ (k + 1)) (x ^ k)).mp
+  simp only [map_pow]
+  exact IsAperiodic.pow_stabilize h hk
+
 /-- A syntactic power identity for a prescribed repeated block: if the `k`-th and `(k+1)`-th
 powers of `w` agree in the syntactic monoid of `L`, then a block of `k` copies of `w`
 and a block of `k + 1` copies agree in every two-sided context.
@@ -251,12 +261,8 @@ theorem syntacticRel_pow_of_pow_eq {L : Language Symbol} {w : FreeMonoid Symbol}
     (h : (syntacticMorphism L w) ^ (k + 1) = (syntacticMorphism L w) ^ k)
     (u v : FreeMonoid Symbol) :
     FreeMonoid.toList (u * w ^ (k + 1) * v) ∈ L ↔
-      FreeMonoid.toList (u * w ^ k * v) ∈ L := by
-  have hrel : syntacticRel L (w ^ (k + 1)) (w ^ k) := by
-    apply (syntacticMorphism_eq_iff L (w ^ (k + 1)) (w ^ k)).mp
-    simp only [map_pow]
-    exact h
-  exact hrel u v
+      FreeMonoid.toList (u * w ^ k * v) ∈ L :=
+  syntacticRel_pow_of_stabilize h le_rfl u v
 
 /-- The length of the list of a power is the exponent times the length of the word.
 Source: Mathlib, `FreeMonoid.toList_mul`. -/
@@ -388,14 +394,10 @@ theorem IsAperiodic.of_syntacticMonoid_union {L K : Language Symbol}
   obtain ⟨nL, hnL⟩ := hL (syntacticMorphism L x)
   obtain ⟨nK, hnK⟩ := hK (syntacticMorphism K x)
   refine ⟨max nL nK, ?_⟩
-  have hrelL : syntacticRel L (x ^ (max nL nK + 1)) (x ^ max nL nK) := by
-    apply (syntacticMorphism_eq_iff L _ _).mp
-    simp only [map_pow]
-    exact IsAperiodic.pow_stabilize hnL (Nat.le_max_left nL nK)
-  have hrelK : syntacticRel K (x ^ (max nL nK + 1)) (x ^ max nL nK) := by
-    apply (syntacticMorphism_eq_iff K _ _).mp
-    simp only [map_pow]
-    exact IsAperiodic.pow_stabilize hnK (Nat.le_max_right nL nK)
+  have hrelL : syntacticRel L (x ^ (max nL nK + 1)) (x ^ max nL nK) :=
+    syntacticRel_pow_of_stabilize hnL (Nat.le_max_left nL nK)
+  have hrelK : syntacticRel K (x ^ (max nL nK + 1)) (x ^ max nL nK) :=
+    syntacticRel_pow_of_stabilize hnK (Nat.le_max_right nL nK)
   have hrel : syntacticRel (L + K) (x ^ (max nL nK + 1)) (x ^ max nL nK) := by
     intro u v
     rw [Language.mem_add, Language.mem_add]
@@ -458,6 +460,15 @@ theorem exists_split_pow {w : FreeMonoid Symbol} (N : ℕ) (X1 X2 : List Symbol)
     · refine ⟨N + 1, d, X2, 0, hW, hX1, ?_, by omega⟩
       simp
 
+/-- If `toList w = p ++ s` and `n = a + 1 + b`, then the list of `w ^ n` splits as the list of
+`w ^ a` followed by `p`, then `s` followed by the list of `w ^ b`. -/
+private theorem toList_pow_split {w : FreeMonoid Symbol} {p s : List Symbol} {n a b : ℕ}
+    (hw : FreeMonoid.toList w = p ++ s) (hn : n = a + 1 + b) :
+    FreeMonoid.toList (w ^ n) =
+      (FreeMonoid.toList (w ^ a) ++ p) ++ (s ++ FreeMonoid.toList (w ^ b)) := by
+  rw [hn, pow_add, pow_succ, FreeMonoid.toList_mul, FreeMonoid.toList_mul, hw]
+  simp only [List.append_assoc]
+
 /-- Aperiodicity of syntactic monoids is preserved under language concatenation. For a word
 `x`, let `kL`, `kK` be the stabilization exponents of its classes in the two syntactic
 monoids, and put `N = kL + kK + 1`. A split of `u * x ^ (N + 1) * v` in `L * K` either
@@ -478,16 +489,6 @@ theorem IsAperiodic.of_syntacticMonoid_concat {L K : Language Symbol}
   obtain ⟨kK, hkK⟩ := hK (syntacticMorphism K x)
   set N := kL + kK + 1 with hN
   refine ⟨N, ?_⟩
-  have stabL : ∀ {i : ℕ}, kL ≤ i → syntacticRel L (x ^ (i + 1)) (x ^ i) := by
-    intro i hi
-    apply (syntacticMorphism_eq_iff L _ _).mp
-    simp only [map_pow]
-    exact IsAperiodic.pow_stabilize hkL hi
-  have stabK : ∀ {i : ℕ}, kK ≤ i → syntacticRel K (x ^ (i + 1)) (x ^ i) := by
-    intro i hi
-    apply (syntacticMorphism_eq_iff K _ _).mp
-    simp only [map_pow]
-    exact IsAperiodic.pow_stabilize hkK hi
   have hrel : syntacticRel (L * K) (x ^ (N + 1)) (x ^ N) := by
     intro u v
     have hListL : FreeMonoid.toList (u * x ^ (N + 1) * v) =
@@ -497,121 +498,65 @@ theorem IsAperiodic.of_syntacticMonoid_concat {L K : Language Symbol}
         FreeMonoid.toList u ++ FreeMonoid.toList (x ^ N) ++ FreeMonoid.toList v := by
       simp [FreeMonoid.toList_mul]
     rw [hListL, hListR]
-    have list_eqL : ∀ (j : ℕ) (p : List Symbol),
-        FreeMonoid.toList (u * x ^ j * FreeMonoid.ofList p) =
-          FreeMonoid.toList u ++ FreeMonoid.toList (x ^ j) ++ p := by
-      intro j p
-      simp [FreeMonoid.toList_mul]
-    have list_eqK : ∀ (s : List Symbol) (j : ℕ),
-        FreeMonoid.toList (FreeMonoid.ofList s * x ^ j * v) =
-          s ++ FreeMonoid.toList (x ^ j) ++ FreeMonoid.toList v := by
-      intro s j
-      simp [FreeMonoid.toList_mul]
+    have stabL : ∀ {i : ℕ}, kL ≤ i → ∀ P : List Symbol,
+        FreeMonoid.toList u ++ FreeMonoid.toList (x ^ (i + 1)) ++ P ∈ L ↔
+          FreeMonoid.toList u ++ FreeMonoid.toList (x ^ i) ++ P ∈ L := by
+      intro i hi P
+      simpa [FreeMonoid.toList_mul] using
+        syntacticRel_pow_of_stabilize hkL hi u (FreeMonoid.ofList P)
+    have stabK : ∀ {i : ℕ}, kK ≤ i → ∀ S : List Symbol,
+        S ++ FreeMonoid.toList (x ^ (i + 1)) ++ FreeMonoid.toList v ∈ K ↔
+          S ++ FreeMonoid.toList (x ^ i) ++ FreeMonoid.toList v ∈ K := by
+      intro i hi S
+      simpa [FreeMonoid.toList_mul] using
+        syntacticRel_pow_of_stabilize hkK hi (FreeMonoid.ofList S) v
     constructor
     · intro hmem
       rw [mem_mul_triple_iff] at hmem ⊢
       rcases hmem with ⟨U1, U2, hU, hU1, hKmem⟩ | ⟨X1, X2, hX, hLmem, hKmem⟩ |
           ⟨V1, V2, hV, hLmem, hV2⟩
       · left
-        refine ⟨U1, U2, hU, hU1, ?_⟩
-        have hiff := (stabK (by omega : kK ≤ N)) (FreeMonoid.ofList U2) v
-        rw [list_eqK, list_eqK] at hiff
-        exact hiff.mp hKmem
-      · obtain ⟨i, p, s, j, hW, hX1, hX2, hij⟩ := exists_split_pow N X1 X2 hX.symm
+        exact ⟨U1, U2, hU, hU1, (stabK (by omega : kK ≤ N) U2).mp hKmem⟩
+      · obtain ⟨i, p, s, j, hW, rfl, rfl, hij⟩ := exists_split_pow N X1 X2 hX.symm
         right
         left
         by_cases hi : kL < i
-        · have hi1 : i - 1 + 1 = i := by omega
-          have hSplit : FreeMonoid.toList (x ^ N) =
-              (FreeMonoid.toList (x ^ (i - 1)) ++ p) ++ (s ++ FreeMonoid.toList (x ^ j)) := by
-            have hexp : N = (i - 1) + 1 + j := by omega
-            rw [hexp, pow_add, pow_succ, FreeMonoid.toList_mul, FreeMonoid.toList_mul, hW]
-            simp only [List.append_assoc]
-          have hrelL : syntacticRel L (x ^ i) (x ^ (i - 1)) := by
-            have h := stabL (by omega : kL ≤ i - 1)
-            rwa [hi1] at h
-          have hiff := hrelL u (FreeMonoid.ofList p)
-          rw [list_eqL, list_eqL] at hiff
-          rw [hX1, ← List.append_assoc] at hLmem
-          have hLmem' : FreeMonoid.toList u ++ (FreeMonoid.toList (x ^ (i - 1)) ++ p) ∈ L := by
-            have htmp := hiff.mp hLmem
-            rwa [List.append_assoc] at htmp
-          refine ⟨FreeMonoid.toList (x ^ (i - 1)) ++ p, s ++ FreeMonoid.toList (x ^ j),
-            hSplit, hLmem', ?_⟩
-          rw [← hX2]
-          exact hKmem
-        · have hjk : kK < j := by omega
-          have hj1 : j - 1 + 1 = j := by omega
-          have hSplit : FreeMonoid.toList (x ^ N) =
-              (FreeMonoid.toList (x ^ i) ++ p) ++ (s ++ FreeMonoid.toList (x ^ (j - 1))) := by
-            have hexp : N = i + 1 + (j - 1) := by omega
-            rw [hexp, pow_add, pow_succ, FreeMonoid.toList_mul, FreeMonoid.toList_mul, hW]
-            simp only [List.append_assoc]
-          have hrelK : syntacticRel K (x ^ j) (x ^ (j - 1)) := by
-            have h := stabK (by omega : kK ≤ j - 1)
-            rwa [hj1] at h
-          have hiff := hrelK (FreeMonoid.ofList s) v
-          rw [list_eqK, list_eqK] at hiff
-          rw [hX2] at hKmem
-          rw [hX1] at hLmem
-          exact ⟨FreeMonoid.toList (x ^ i) ++ p, s ++ FreeMonoid.toList (x ^ (j - 1)),
-            hSplit, hLmem, hiff.mp hKmem⟩
+        · obtain ⟨i, rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
+          rw [← List.append_assoc] at hLmem
+          have hLmem' := (stabL (by omega : kL ≤ i) p).mp hLmem
+          rw [List.append_assoc] at hLmem'
+          exact ⟨FreeMonoid.toList (x ^ i) ++ p, s ++ FreeMonoid.toList (x ^ j),
+            toList_pow_split hW (by omega), hLmem', hKmem⟩
+        · obtain ⟨j, rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
+          exact ⟨FreeMonoid.toList (x ^ i) ++ p, s ++ FreeMonoid.toList (x ^ j),
+            toList_pow_split hW (by omega), hLmem, (stabK (by omega : kK ≤ j) s).mp hKmem⟩
       · right
         right
-        refine ⟨V1, V2, hV, ?_, hV2⟩
-        have hiff := (stabL (by omega : kL ≤ N)) u (FreeMonoid.ofList V1)
-        rw [list_eqL, list_eqL] at hiff
-        exact hiff.mp hLmem
+        exact ⟨V1, V2, hV, (stabL (by omega : kL ≤ N) V1).mp hLmem, hV2⟩
     · intro hmem
       rw [mem_mul_triple_iff] at hmem ⊢
       rcases hmem with ⟨U1, U2, hU, hU1, hKmem⟩ | ⟨X1, X2, hX, hLmem, hKmem⟩ |
           ⟨V1, V2, hV, hLmem, hV2⟩
       · left
-        refine ⟨U1, U2, hU, hU1, ?_⟩
-        have hiff := (stabK (by omega : kK ≤ N)) (FreeMonoid.ofList U2) v
-        rw [list_eqK, list_eqK] at hiff
-        exact hiff.mpr hKmem
+        exact ⟨U1, U2, hU, hU1, (stabK (by omega : kK ≤ N) U2).mpr hKmem⟩
       · have hX' : X1 ++ X2 = FreeMonoid.toList (x ^ ((N - 1) + 1)) := by
           have hN1 : (N - 1) + 1 = N := by omega
           rw [hN1]
           exact hX.symm
-        obtain ⟨i, p, s, j, hW, hX1, hX2, hij⟩ := exists_split_pow (N - 1) X1 X2 hX'
+        obtain ⟨i, p, s, j, hW, rfl, rfl, hij⟩ := exists_split_pow (N - 1) X1 X2 hX'
         right
         left
         by_cases hi : kL ≤ i
-        · have hSplit : FreeMonoid.toList (x ^ (N + 1)) =
-              (FreeMonoid.toList (x ^ (i + 1)) ++ p) ++ (s ++ FreeMonoid.toList (x ^ j)) := by
-            have hexp : N + 1 = (i + 1) + 1 + j := by omega
-            rw [hexp, pow_add, pow_succ, FreeMonoid.toList_mul, FreeMonoid.toList_mul, hW]
-            simp only [List.append_assoc]
-          have hiff := (stabL hi) u (FreeMonoid.ofList p)
-          rw [list_eqL, list_eqL] at hiff
-          rw [hX1, ← List.append_assoc] at hLmem
-          have hLmem' : FreeMonoid.toList u ++ (FreeMonoid.toList (x ^ (i + 1)) ++ p) ∈ L := by
-            have htmp := hiff.mpr hLmem
-            rwa [List.append_assoc] at htmp
-          refine ⟨FreeMonoid.toList (x ^ (i + 1)) ++ p, s ++ FreeMonoid.toList (x ^ j),
-            hSplit, hLmem', ?_⟩
-          rw [← hX2]
-          exact hKmem
-        · have hjk : kK ≤ j := by omega
-          have hSplit : FreeMonoid.toList (x ^ (N + 1)) =
-              (FreeMonoid.toList (x ^ i) ++ p) ++ (s ++ FreeMonoid.toList (x ^ (j + 1))) := by
-            have hexp : N + 1 = (i + 1) + (j + 1) := by omega
-            rw [hexp, pow_add, pow_succ, FreeMonoid.toList_mul, FreeMonoid.toList_mul, hW]
-            simp only [List.append_assoc]
-          have hiff := (stabK hjk) (FreeMonoid.ofList s) v
-          rw [list_eqK, list_eqK] at hiff
-          rw [hX2] at hKmem
-          rw [hX1] at hLmem
-          exact ⟨FreeMonoid.toList (x ^ i) ++ p, s ++ FreeMonoid.toList (x ^ (j + 1)),
-            hSplit, hLmem, hiff.mpr hKmem⟩
+        · rw [← List.append_assoc] at hLmem
+          have hLmem' := (stabL hi p).mpr hLmem
+          rw [List.append_assoc] at hLmem'
+          exact ⟨FreeMonoid.toList (x ^ (i + 1)) ++ p, s ++ FreeMonoid.toList (x ^ j),
+            toList_pow_split hW (by omega), hLmem', hKmem⟩
+        · exact ⟨FreeMonoid.toList (x ^ i) ++ p, s ++ FreeMonoid.toList (x ^ (j + 1)),
+            toList_pow_split hW (by omega), hLmem, (stabK (by omega : kK ≤ j) s).mpr hKmem⟩
       · right
         right
-        refine ⟨V1, V2, hV, ?_, hV2⟩
-        have hiff := (stabL (by omega : kL ≤ N)) u (FreeMonoid.ofList V1)
-        rw [list_eqL, list_eqL] at hiff
-        exact hiff.mpr hLmem
+        exact ⟨V1, V2, hV, (stabL (by omega : kL ≤ N) V1).mpr hLmem, hV2⟩
   exact pow_eq_of_syntacticRel hrel
 
 /-- Schützenberger's theorem, forward direction: every star-free language has an aperiodic
