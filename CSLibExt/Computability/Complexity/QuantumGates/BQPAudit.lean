@@ -108,8 +108,10 @@ private def toggle0 {N : ℕ} (hN : 1 ≤ N) (s : Fin (2 ^ N)) : Fin (2 ^ N) :=
 private theorem toggle0_val {N : ℕ} (hN : 1 ≤ N) (s : Fin (2 ^ N)) :
     (toggle0 hN s).val = if s.val % 2 = 0 then s.val + 1 else s.val - 1 := rfl
 
-private theorem qBit_preserve_succ_add (k : ℕ) (n : ℕ) (hn : n % 2 = 0) :
-    qBit (k + 1) (n + 1) = qBit (k + 1) n := by
+/-- Bit `k + 1` of a natural number depends only on its half: if `n / 2 = m / 2`
+then `qBit (k + 1) n = qBit (k + 1) m`. -/
+private theorem qBit_succ_congr (k : ℕ) {n m : ℕ} (h : n / 2 = m / 2) :
+    qBit (k + 1) n = qBit (k + 1) m := by
   unfold qBit
   apply Fin.ext
   simp only
@@ -118,23 +120,15 @@ private theorem qBit_preserve_succ_add (k : ℕ) (n : ℕ) (hn : n % 2 = 0) :
   have hdiv : ∀ a : ℕ, a / (2 * 2 ^ k) = (a / 2) / 2 ^ k := by
     intro a
     rw [← Nat.div_div_eq_div_mul]
-  rw [hdiv, hdiv]
-  have : (n + 1) / 2 = n / 2 := by omega
-  rw [this]
+  rw [hdiv, hdiv, h]
+
+private theorem qBit_preserve_succ_add (k : ℕ) (n : ℕ) (hn : n % 2 = 0) :
+    qBit (k + 1) (n + 1) = qBit (k + 1) n :=
+  qBit_succ_congr k (by omega : (n + 1) / 2 = n / 2)
 
 private theorem qBit_preserve_succ_sub (k : ℕ) (n : ℕ) (hn : n % 2 = 1) :
-    qBit (k + 1) (n - 1) = qBit (k + 1) n := by
-  unfold qBit
-  apply Fin.ext
-  simp only
-  have h2k : 2 ^ (k + 1) = 2 * 2 ^ k := by rw [pow_succ, mul_comm]
-  rw [h2k]
-  have hdiv : ∀ a : ℕ, a / (2 * 2 ^ k) = (a / 2) / 2 ^ k := by
-    intro a
-    rw [← Nat.div_div_eq_div_mul]
-  rw [hdiv, hdiv]
-  have : (n - 1) / 2 = n / 2 := by omega
-  rw [this]
+    qBit (k + 1) (n - 1) = qBit (k + 1) n :=
+  qBit_succ_congr k (by omega : (n - 1) / 2 = n / 2)
 
 private theorem qBit_toggle_ne {N : ℕ} (hN : 1 ≤ N) (s : Fin (2 ^ N)) :
     qBit 0 (toggle0 hN s).val ≠ qBit 0 s.val := by
