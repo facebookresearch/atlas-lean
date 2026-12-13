@@ -72,10 +72,11 @@ private lemma film_end (i) (h : D.active i) (t x) :
   · exact slide_top ..
 
 /-- **Forward sliding is continuous without a uniform bound on the number of strips.**
-Assign each vertex a nonnegative integer depth. At positive depth there must be an outgoing
-strip leading to strictly smaller depth. At depth zero every outgoing strip must stay at
-depth zero. Moving each point forward then gives a continuous family, stationary on the
-vertices and strips of depth zero. There need not be one bound on all depths.
+Assign each vertex a nonnegative integer depth. Every vertex of positive depth has an outgoing
+strip to a vertex of strictly smaller depth. The specified successor of every depth-zero vertex
+also has depth zero, even when that vertex has no outgoing strip. Moving each point forward
+gives a continuous family, stationary on the vertices and strips of depth zero. There need not
+be one bound on all depths.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

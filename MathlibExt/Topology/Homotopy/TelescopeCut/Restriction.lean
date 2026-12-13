@@ -42,9 +42,10 @@ private def foldStrip (i) (h : D.active i) : C(I × D.space i, c.restricted.Tele
     ((c.fold (D.next i)).comp (D.bond i h)).comp .snd
 
 /-- **Collapsing the discarded strips gives a retraction to the independently glued tail.**
-When each discarded vertex reaches the retained diagram after finitely many forward steps,
-collapse its strip through the bonding maps until reaching that diagram. The retained
-strips keep their interval and space coordinates.
+Every retained vertex has a retained successor, even if it has no outgoing strip. Each
+discarded vertex reaches the retained diagram after finitely many steps along active strips.
+Collapse each discarded strip through the bonding maps until reaching the retained diagram;
+the retained strips keep their interval and space coordinates.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
@@ -102,9 +103,9 @@ lemma end_eq (z : D.Telescope) : c.motion (1, z) = c.inclusion (c.collapse z) :=
   · rw [c.final_strip_step i h he, c.collapse_step i he, c.end_vertex]
 
 /-- **The retained telescope embeds and its whole image is fixed throughout the deformation.**
-Assume the retained indices are forward closed and each discarded index reaches them after
-finitely many steps. The independently glued retained diagram has a strict continuous left inverse
-to its inclusion.
+Assume the retained indices are closed under the specified successor, including at vertices
+with no outgoing strip, and each discarded index reaches them along finitely many active strips.
+The independently glued retained diagram has a strict continuous left inverse to its inclusion.
 There is a homotopy from the identity on the original telescope to inclusion after collapse,
 relative to the union of the retained vertices and strips.
 
