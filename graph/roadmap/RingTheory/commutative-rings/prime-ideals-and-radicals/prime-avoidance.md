@@ -2,17 +2,6 @@
 
 Let $R$ be a commutative ring with identity, let $n \ge 1$, let $\mathfrak a \subseteq R$ be a subset with $x + y \in \mathfrak a$ and $xy \in \mathfrak a$ whenever $x, y \in \mathfrak a$, and let $\mathfrak p_1, \dots, \mathfrak p_n$ be ideals of $R$ such that $\mathfrak p_3, \dots, \mathfrak p_n$ are prime; no ideal is assumed prime when $n \le 2$. If $\mathfrak a \not\subseteq \mathfrak p_j$ for every $j$, then some $x \in \mathfrak a$ lies in none of $\mathfrak p_1, \dots, \mathfrak p_n$. Equivalently, if $\mathfrak a \subseteq \mathfrak p_1 \cup \dots \cup \mathfrak p_n$, then $\mathfrak a \subseteq \mathfrak p_i$ for some $i$.
 
-## Depends on
-
-- [Prime ideal of a commutative ring](prime-ideal.md)
-- [Ideal of a ring](../ideal.md)
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-
-## Proof depends on
-
-- [Prime ideal of a commutative ring](prime-ideal.md)
-- [Ideal of a ring](../ideal.md)
-
 ## Remarks
 
 - The source lists the ideals as $\mathfrak p_1, \dots, \mathfrak p_n$ and starts its induction at $n = 1$, which is why $n \ge 1$ above.
