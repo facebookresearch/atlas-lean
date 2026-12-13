@@ -16,12 +16,12 @@ namespace MathlibExt.Probability
 open MeasureTheory Real Set Finset
 
 /-- **A sixth batch span detects hidden tail shapes after two smaller spans have been matched.**
-Draw one latent class for the entire batch, then iid observations from its asymmetric
-Laplace law. Scales may vary freely. For each class put $t=w(1-w)$, where $w$ is the
-left-tail probability. A homogeneous shape matching the ratio of four-draw and
-two-draw spans gives an upper bound on the six-draw mean span at the observed scale.
-Its exact deficit is a weighted sum of squared shape departures. Equality holds only
-at a common shape up to reflection, regardless of class scales or locations.
+Draw one of finitely many latent classes for the entire batch, then iid observations from its
+asymmetric Laplace law. Scales may vary freely. For each class put $t=w(1-w)$, where $w$ is the
+left-tail probability. A homogeneous shape matching the ratio of four-draw and two-draw spans
+gives an upper bound on the six-draw mean span at the observed scale. Its exact deficit is a
+weighted sum of squared shape departures. Equality holds only at a common shape up to
+reflection, regardless of class scales or locations.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, describes independent samples. The sixth-span
