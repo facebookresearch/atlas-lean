@@ -1,6 +1,7 @@
 # Compact operators
 
 - [Compact operators](map-lcompletion.md)
+- [Resolvent differences under compact form perturbations](resolvent-differences-under-compact-form-perturbations.md)
 - [Compact Map LCompletion Linear](compact-map-lcompletion-linear.md)
 - [Compact Map LCompletion Linear tmul](compact-map-lcompletion-linear-tmul.md)
 - [Map LCompletion rank One](map-lcompletion-rank-one.md)
