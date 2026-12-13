@@ -29,7 +29,7 @@ $$
 - [Unfounded sets and the well-founded model of a logic program](unfounded-sets-and-the-well-founded-model.md)
 - [The grounded extension is the least complete extension](grounded-extension-is-the-least-complete-extension.md)
 
-## Expansion
+## Proof outline
 
 Let $F$ be the characteristic function of $\mathrm{AF}_{\mathrm{ff}}(P)$. Transfinite induction shows that, at every ordinal stage, the conclusions of the arguments in $F^\alpha(\emptyset)$ are exactly $F_P^\alpha(\emptyset)$. The equality is immediate at zero, preserved at successor stages by the definitions of attack and body truth, and preserved at limit stages by unions. The least fixed points therefore agree.
 

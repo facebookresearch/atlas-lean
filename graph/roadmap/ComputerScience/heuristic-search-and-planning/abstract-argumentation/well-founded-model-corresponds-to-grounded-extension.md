@@ -8,8 +8,6 @@ $$
 \mathrm{WFM}_P=\{h:(K,h)\in\mathrm{GE}\text{ for some support }K\}.
 $$
 
-Thus a ground atom is true, or its negation is true, in the well-founded model exactly when an argument concluding that literal belongs to the skeptical grounded extension.
-
 ## Depends on
 
 - [Logic programs as argumentation under negation as possibly infinite failure](arguments-from-logic-programs-under-possibly-infinite-failure.md)
@@ -22,7 +20,7 @@ Thus a ground atom is true, or its negation is true, in the well-founded model e
 - [Unfounded sets and the well-founded model of a logic program](unfounded-sets-and-the-well-founded-model.md)
 - [The grounded extension is the least complete extension](grounded-extension-is-the-least-complete-extension.md)
 
-## Expansion
+## Proof outline
 
 Appendix B uses the modified operator
 
@@ -30,7 +28,7 @@ $$
 W'_P(I)=\neg\mathrm{GUS}_P(I)\cup T_P^*(I\cup\neg\mathrm{GUS}_P(I)),
 $$
 
-where $T_P^*$ closes a partial interpretation under positive consequences. Dung asserts that the least fixed point of $W'_P$ is the well-founded model. The appendix proves by transfinite induction that the conclusions in each iterate of the argumentation framework's characteristic function equal the matching iterate of $W'_P$: successor stages handle positive closure and the greatest unfounded set separately, and limit stages use unions. Their least fixed points therefore give the stated correspondence.
+where $T_P^*$ closes a partial interpretation under positive consequences. The least fixed point of $W'_P$ is the well-founded model (Appendix B). The appendix proves by transfinite induction that the conclusions in each iterate of the argumentation framework's characteristic function equal the matching iterate of $W'_P$: successor stages handle positive closure and the greatest unfounded set separately, and limit stages use unions. Their least fixed points therefore give the stated correspondence.
 
 ## Sources
 

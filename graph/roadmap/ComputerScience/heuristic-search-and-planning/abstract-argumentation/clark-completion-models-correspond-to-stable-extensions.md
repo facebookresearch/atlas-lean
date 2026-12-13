@@ -8,7 +8,7 @@ $$
 \forall x_1\cdots x_n,\quad p(x_1,\ldots,x_n)\leftrightarrow E_1\vee\cdots\vee E_m.
 $$
 
-A predicate with no defining clause is completed by $\forall\vec x,\neg p(\vec x)$. Clark's completion $\operatorname{comp}(P)$ consists of these completed definitions together with Clark's equality theory. For finite ground programs this specializes to the linked propositional completion.
+A predicate with no defining clause is completed by $\forall\vec x,\neg p(\vec x)$. Clark's completion $\operatorname{comp}(P)$ consists of these completed definitions together with Clark's equality theory.
 
 **Theorem.** $M$ is a model of $\operatorname{comp}(P)$ if and only if there is a stable extension $E$ of $\mathrm{AF}_{\mathrm{ff}}(P)$ such that
 
@@ -28,7 +28,7 @@ $$
 - [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
 - [Clark completion of a normal program](../../../Logic/propositional-logic/logic-programs/clark-completion-of-a-normal-program.md)
 
-## Expansion
+## Proof outline
 
 Given a completion model $M$, take the arguments whose conclusions and bodies are true in $M$, together with the singleton negative arguments for atoms outside $M$. An argument lies in this set exactly when it is not attacked by the set, so it is stable. Conversely, stability supplies a true ground clause body for every atom in $M$ and makes every body for an atom outside $M$ false, which is exactly the completion condition.
 
