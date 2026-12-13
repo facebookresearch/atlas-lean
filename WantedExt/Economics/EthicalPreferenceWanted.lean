@@ -195,17 +195,18 @@ consists of the measures and predicates with the defining conditions below.
 `UtilStream` is the set `X = [0, 1]^ℕ` of infinite utility streams. The pointwise
 orderings are `streamGe y x` (`y ≥ x`) iff `∀ n, x n ≤ y n`, `streamGt y x`
 (`y > x`) iff `y ≥ x ∧ y ≠ x`, and `streamGg y x` (`y ≫ x`) iff `∀ n, x n < y n`.
-`IsFinitePerm σ` holds iff `{n | σ n ≠ n}` is finite. These permutations form the
-group `finPermSubgroup`, and the subtype `FinPerm` of its elements is countable
-(`countable_finPerm`), acting on streams by `permAct` (`(T_σ x)_n = x_{σ n}`).
+`IsFinitePerm σ` holds iff `{n | σ n ≠ n}` is finite. The finite permutations form
+the countable group `finPermSubgroup` under composition; its elements `FinPerm`
+act on streams by `permAct` (`(T_σ x)_n = x_{σ n}`).
 `Preference` is a complete transitive relation `R`: for all `x y`, `R x y ∨ R y x`,
 and `R x y → R y z → R x z`. Its asymmetric part `StrictPref` (`x ≻ y`) means
 `R x y ∧ ¬R y x`, and its symmetric part `Indiff` (`x ∼ y`) means `R x y ∧ R y x`.
 `DisplaysEquity` means `y ≻ x ↔ T_τ y ≻ T_σ x` for all streams `x y` and all
-finite permutations `σ τ`. `RespectsWeakPareto` means `y ≫ x → y ≻ x`, and
-`RespectsStrongPareto` means `y > x → y ≻ x`, for all streams `x y`; these are
-properties of respecting the weak and strong Pareto orderings. `IsEthical`
-(`ethical_iff`) holds exactly for relations displaying equity and respecting weak Pareto.
+independently chosen finite permutations `σ τ`. `RespectsWeakPareto` means
+`y ≫ x → y ≻ x`, and `RespectsStrongPareto` means `y > x → y ≻ x`, for all streams
+`x y`; these are properties of respecting the weak and strong Pareto orderings.
+`IsEthical` (`ethical_iff`) holds exactly for relations displaying equity and
+respecting weak Pareto.
 `lam` is Lebesgue measure `λ` on `[0, 1]`, specified by
 `λ {v | a ≤ v ≤ b} = ENNReal.ofReal (b - a)` for `0 ≤ a ≤ b ≤ 1`.
 For finite `J` and measurable coordinate sets `B j`,
@@ -220,14 +221,15 @@ On the binary domain `BinStream = {0, 1}^ℕ`, `binBase` is the uniform probabil
 specified by `binBase {b} = 2⁻¹` for each `b : BinVal`; `binLambda` is specified by
 the same cylinder formula with `binBase`, and `binProdMeasure = binLambda.prod binLambda`.
 There `IsEthicalBinary` (`ethicalBinary_iff`) holds exactly for equity plus respect
-for the strong Pareto ordering, since `w ≫ z` forces `w = (1, 1, …)` and
-`z = (0, 0, …)` (`binStream_gg_forces`). `IsMeasurableBinary`
-(`measurableBinary_iff`) likewise means equality of the graph's inner and outer
-measures for `binProdMeasure`.
+for the strong Pareto ordering. `IsMeasurableBinary` (`measurableBinary_iff`)
+likewise means equality of the graph's inner and outer measures for `binProdMeasure`.
 
-Generations are indexed from `0` (`ℕ = {0, 1, …}`) and `{0, 1}` is `Fin 2`, following
-Lean's conventions; measurability is stated against Lean's canonical subtype, pi and
-product measurable spaces, which are the Borel spaces on the `[0, 1]` side.
+Generations are indexed by `ℕ = {0, 1, …}`, and binary coordinates are `Fin 2`.
+Utility coordinates carry the subtype measurable space inherited from the Borel
+space of `ℝ`, and binary coordinates carry the discrete measurable space.
+Streams carry the corresponding function measurable spaces, and pairs of streams
+carry the corresponding product measurable spaces. All measure values, suprema
+and infima above are in `ℝ≥0∞`.
 
 Sources: W. R. Zame, "Can intergenerational equity be operationalized?", Theoretical
 Economics 2(2):187–202, 2007, https://econtheory.org, Sections 2, 3 and 5; M. Greinecker
