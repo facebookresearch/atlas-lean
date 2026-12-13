@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Topology.Quotient.TracelessRotation.Walls
 import Mathlib.Algebra.CubicDiscriminant
+import MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence
 import Mathlib.Tactic
 
 /-!
@@ -35,8 +36,9 @@ lemma power_invariant (R : G) (A : space) : powerSum (R • A) = powerSum A := b
   rw [h,trace_mul_cycle,orthoL,one_mul]
 
 lemma det_invariant (R : G) (A : space) : (R • A).val.det = A.val.det := by
-  rw [rotate_read,det_mul,det_mul,det_transpose,
-    show R.val.det = 1 from R.property.2,one_mul,mul_one]
+  simpa only [rotate_read, transpose_transpose] using
+    MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence.det_congr_of_mem_orthogonalGroup
+      A.val R.valᵀ ((mem_orthogonalGroup_iff _ _).mpr (by rw [transpose_transpose, orthoL]))
 
 private lemma diagP (u : ℝ≥0 × ℝ≥0) : powerSum (sectionMatrix u) =
     ((levels u 0)^2 + (levels u 1)^2 + (levels u 2)^2)/2 := by

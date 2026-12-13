@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Topology.Quotient.TracelessRotation.Chamber
 public import Mathlib.Topology.Algebra.Group.Quotient
-import Mathlib.Topology.Algebra.Star.Unitary
+import MathlibExt.LinearAlgebra.Matrix.OrthogonalCompact
 import Mathlib.Tactic
 
 /-!
@@ -25,22 +25,6 @@ local notation "M" => Matrix (Fin 3) (Fin 3) ℝ
 local notation "G" => specialOrthogonalGroup (Fin 3) ℝ
 local notation "Q" => Quotient (MulAction.orbitRel G space)
 
-private lemma compact_rotations : CompactSpace G := by
-  apply isCompact_iff_compactSpace.mp
-  have closed : IsClosed (G : Set M) := by
-    change IsClosed ((unitary M : Set M) ∩ {A : M | A.det = 1})
-    exact isClosed_unitary.inter (isClosed_eq continuous_id.matrix_det continuous_const)
-  let box : Set M := univ.pi (fun _ : Fin 3 => univ.pi (fun _ : Fin 3 => Icc (-1:ℝ) 1))
-  have compact : IsCompact box :=
-    isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc
-  apply compact.of_isClosed_subset closed; intro A h i _ j _
-  have e := congrArg (fun B : M => B i i) (orthoR (⟨A,h⟩ : G))
-  change ((⟨A,h⟩ : G).val*(⟨A,h⟩ : G).valᵀ) i i = (1 : M) i i at e
-  have one : ∑ k, A i k ^ 2 = 1 := by simpa [Matrix.mul_apply,sq] using e
-  have le := Finset.single_le_sum (f := fun k => A i k ^ 2)
-    (fun k _ => sq_nonneg _) (Finset.mem_univ j)
-  rw [one] at le; exact ⟨by nlinarith,by nlinarith⟩
-
 @[expose]
 def orbitSection (u : ℝ≥0 × ℝ≥0) : Q := Quotient.mk _ (sectionMatrix u)
 
@@ -54,7 +38,7 @@ lemma orbitSection_bijective : Bijective orbitSection := by
 /-- **Rotation orbits of traceless symmetric three-by-three matrices form a closed quadrant.**
 With its quotient topology the space of rotation conjugacy classes is homeomorphic to the two
 nonnegative real spectral gaps. Its inverse sends the gaps to the orbit of the unique ordered
-trace-zero diagonal with those consecutive differences. No eigenframe is chosen continuously.
+trace-zero diagonal with those consecutive differences.
 
 Source: Identifying the orbit space is posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
@@ -62,7 +46,6 @@ N. Netsvetaev and V. Kharlamov,
 §29, Problem 29.10x, printed p. 158. The marked gap coordinates are derived here. -/
 def quadrant : Q ≃ₜ (ℝ≥0 × ℝ≥0) := by
   let e := Equiv.ofBijective orbitSection orbitSection_bijective
-  have : CompactSpace G := compact_rotations
   have : ContinuousInv G := ⟨by
     apply Continuous.subtype_mk; exact continuous_subtype_val.matrix_transpose⟩
   have : ContinuousSMul G space := ⟨continuous_rotation⟩
@@ -88,7 +71,6 @@ O. Ivanov, N. Netsvetaev and V. Kharlamov,
 §29, printed p. 158; 29.Jx states the compact-group orbit homeomorphism used here, and
 29.10x asks for these rotation orbits. -/
 def orbit_chart (A : space) : (G ⧸ MulAction.stabilizer G A) ≃ₜ MulAction.orbit G A := by
-  have : CompactSpace G := compact_rotations
   let e := (MulAction.orbitEquivQuotientStabilizer G A).symm
   have hc : Continuous e := (QuotientGroup.isQuotientMap_mk _).continuous_iff.mpr
     ((continuous_rotation.comp (continuous_id.prodMk continuous_const)).subtype_mk _)

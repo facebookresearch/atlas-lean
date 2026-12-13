@@ -45,16 +45,13 @@ private lemma simple_levels (u : ℝ≥0 × ℝ≥0) (a : 0 < u.1) (b : 0 < u.2)
   apply StrictAnti.injective; rw [Fin.strictAnti_iff_succ_lt]; intro i; fin_cases i <;>
     simp [levels] <;> linarith [show 0 < (u.1 : ℝ) from a,show 0 < (u.2 : ℝ) from b]
 
-lemma sign_square (x : ℝ) (e : x * x = 1) : x = 1 ∨ x = -1 :=
-  sq_eq_sq_iff_eq_or_eq_neg.mp (by nlinarith : x^2 = (1:ℝ)^2)
-
 @[expose]
 def signs (a b : ℝ) : M := diagonal ![a,b,a*b]
 
 /-- **An interior gap pair has precisely the four determinant-one diagonal signs as stabilizer.**
 In an ordered eigenframe for a real symmetric traceless three-by-three matrix with both gaps
 positive, the stabilizing rotations are the four diagonal matrices with entries $\pm1$ and
-product one. At the zero matrix every rotation stabilizes the point.
+product one.
 
 Source: Computing the isotropy groups is posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
@@ -75,8 +72,10 @@ theorem interior_signs (u : ℝ≥0 × ℝ≥0) (a : 0 < u.1) (b : 0 < u.2) (Q :
     have det := Q.property.2; change Q.val.det = 1 at det
     rw [diag,det_diagonal,Fin.prod_univ_three] at det
     rw [diag]; have form : d = ![d 0,d 1,d 2] := by funext i; fin_cases i <;> rfl
-    rw [form]; rcases sign_square _ (sq 0) with h|h <;> rcases sign_square _ (sq 1) with k|k <;>
-      rcases sign_square _ (sq 2) with l|l <;>
+    rw [form]
+    rcases mul_self_eq_one_iff.mp (sq 0) with h|h <;>
+      rcases mul_self_eq_one_iff.mp (sq 1) with k|k <;>
+      rcases mul_self_eq_one_iff.mp (sq 2) with l|l <;>
       norm_num [h,k,l,signs] at det <;> norm_num [h,k,l,signs]
   · intro h; apply (mem_stabilizer _ _).mpr
     change Q.val * Matrix.diagonal (levels u) = Matrix.diagonal (levels u) * Q.val

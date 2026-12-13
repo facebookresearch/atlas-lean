@@ -84,4 +84,8 @@ def klein_chart (u : ℝ≥0 × ℝ≥0) (a : 0 < u.1) (b : 0 < u.2) :
       exact ⟨(Multiplicative.ofAdd 1,1),Subtype.ext (Subtype.ext h.symm)⟩ |
       exact ⟨(Multiplicative.ofAdd 1,Multiplicative.ofAdd 1),Subtype.ext (Subtype.ext h.symm)⟩
 
+lemma klein_chart_apply (u : ℝ≥0 × ℝ≥0) (a : 0 < u.1) (b : 0 < u.2) (p : C₂ × C₂) :
+    (klein_chart u a b p).val.val =
+      signs (if p.1.toAdd = 0 then 1 else -1) (if p.2.toAdd = 0 then 1 else -1) := by rfl
+
 end Topology.TracelessRotation

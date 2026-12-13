@@ -65,9 +65,7 @@ local notation "O" => orthogonalGroup (Fin 3) ℝ
 
 lemma det_sign {n : Type*} [Fintype n] [DecidableEq n] (U : orthogonalGroup n ℝ) :
     U.val.det = 1 ∨ U.val.det = -1 := by
-  have e := congrArg Matrix.det ((mem_orthogonalGroup_iff n ℝ).mp U.property)
-  simp only [det_mul,det_transpose,det_one,← sq] at e
-  exact sq_eq_sq_iff_eq_or_eq_neg.mp (e.trans (one_pow 2).symm)
+  exact Unitary.mem_iff_eq_one_or_eq_neg_one.mp (Matrix.det_of_mem_unitary U.property)
 
 lemma proper_frame (U : O) : ∃ Q : G, ∀ A : M, Q.val*A*Q.valᵀ = U.val*A*U.valᵀ := by
   rcases det_sign U with d|d
@@ -87,7 +85,6 @@ private lemma frame (A : space) : ∃ Q : G,
 /-- **Equal spectra characterize rotation orbits of traceless symmetric three-by-three matrices.**
 Two real symmetric trace-zero matrices of size three lie in the same $SO(3)$ conjugation orbit
 exactly when their characteristic polynomials are equal, with eigenvalue multiplicities retained.
-An orthogonal conjugator of negative determinant can be negated without changing its action.
 
 Source: Classifying the orbits is posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,

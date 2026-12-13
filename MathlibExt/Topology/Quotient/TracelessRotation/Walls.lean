@@ -142,6 +142,19 @@ def wall_chart (u : ℝ≥0 × ℝ≥0) (e : Equiv.Perm (Fin 3)) (pair : levels 
     apply Continuous.matrix_submatrix; apply Continuous.matrix_submatrix
     exact continuous_subtype_val.comp continuous_subtype_val
 
+lemma wall_chart_apply (u : ℝ≥0 × ℝ≥0) (e : Equiv.Perm (Fin 3))
+    (h : levels u (e 0) = levels u (e 1)) (k : levels u (e 0) ≠ levels u (e 2)) (U : O₂) :
+    (wall_chart u e h k U).val = insertPlane e U := by
+  unfold wall_chart
+  simp
+
+lemma wall_chart_symm_apply (u : ℝ≥0 × ℝ≥0) (e : Equiv.Perm (Fin 3))
+    (h : levels u (e 0) = levels u (e 1)) (k : levels u (e 0) ≠ levels u (e 2))
+    (R : MulAction.stabilizer G (sectionMatrix u)) :
+    ((wall_chart u e h k).symm R).val = plane (R.val.val.submatrix e e) := by
+  unfold wall_chart
+  rfl
+
 lemma open_walls {u : ℝ≥0 × ℝ≥0} (h : u.1 = 0 ∧ 0 < u.2 ∨ 0 < u.1 ∧ u.2 = 0) :
     Nonempty (ContinuousMulEquiv O₂ (MulAction.stabilizer G (sectionMatrix u))) := by
   rcases h with ⟨a,b⟩|⟨a,b⟩

@@ -54,4 +54,15 @@ example (u : ℝ≥0 × ℝ≥0) : (4*(powerSum (sectionMatrix u))^3 - 27*(secti
   have e := (discriminant (sectionMatrix u)).2
   rwa [show quadrant (Quotient.mk _ (sectionMatrix u)) = u from quadrant_read _] at e
 
+example (u : ℝ≥0 × ℝ≥0) (e : Equiv.Perm (Fin 3)) (h : levels u (e 0) = levels u (e 1))
+    (k : levels u (e 0) ≠ levels u (e 2)) (U : O₂) :
+    (wall_chart u e h k U).val.val (e 2) (e 2) = U.val.det := by
+  rw [wall_chart_apply]; change (block _ _).submatrix e.symm e.symm (e 2) (e 2) = _
+  simp only [Matrix.submatrix_apply,Equiv.symm_apply_apply]; rfl
+example (u : ℝ≥0 × ℝ≥0) (e : Equiv.Perm (Fin 3)) (h : levels u (e 0) = levels u (e 1))
+    (k : levels u (e 0) ≠ levels u (e 2)) (R : MulAction.stabilizer G (sectionMatrix u)) :
+    ((wall_chart u e h k).symm R).val = plane (R.val.val.submatrix e e) := wall_chart_symm_apply ..
+example (p : C₂ × C₂) : (klein_chart (1,1) (by norm_num) (by norm_num) p).val.val 0 0 =
+    if p.1.toAdd = 0 then 1 else -1 := by rw [klein_chart_apply]; simp [signs]
+
 end TracelessRotationTest
