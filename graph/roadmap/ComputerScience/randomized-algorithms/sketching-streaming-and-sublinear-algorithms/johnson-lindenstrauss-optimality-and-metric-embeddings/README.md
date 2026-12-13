@@ -13,3 +13,4 @@
 - [Fakcharoenphol-Rao-Talwar O(log n) expected-stretch tree embeddings](frt-logarithmic-stretch-tree-embedding.md)
 - [Optimal terminal Johnson-Lindenstrauss embeddings](optimal-terminal-dimension-reduction.md)
 - [Oblivious Johnson–Lindenstrauss distributions and $\ell_2$-subspace embeddings](subspace-embedding-and-oblivious-jl.md)
+- [Mendel–Naor Ramsey partitions and the metric Ramsey theorem](mendel-naor-ramsey-partitions.md)

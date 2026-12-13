@@ -18,3 +18,8 @@ Range spaces of bounded VC dimension, random sampling bounds for ε-nets and ε-
 - [Uniform mass by filtering](range-mass-eq-card-filter.md)
 - [ε-nets via nondisjointness](is-epsilon-net-iff.md)
 - [ε-samples via intervals](is-epsilon-sample-iff.md)
+- [Cuttings and simplex range searching](cuttings-and-simplex-range-searching/README.md)
+- [Geometric discrepancy](geometric-discrepancy/README.md)
+- [Komlós–Pach–Woeginger almost tight bounds for ε-nets](komlos-pach-woeginger-epsilon-net-bounds.md)
+- [Pach–Tardos tight lower bounds for geometric ε-nets](pach-tardos-lower-bounds-for-epsilon-nets.md)
+- [Matoušek–Seidel–Welzl small ε-nets for disks and halfspaces](matousek-seidel-welzl-small-epsilon-nets.md)

@@ -21,3 +21,5 @@ Minkowski sums of polygons, pseudodisks and the linear complexity of their union
 - [Merges](merges.md)
 - [Cyclic Edge Merge](cyclic-edge-merge.md)
 - [Coordinates](coordinates.md)
+- [Fat triangles determine linearly many holes](fat-triangles-determine-linearly-many-holes.md)
+- [Aronov–Sharir translational motion planning of a convex polyhedron](aronov-sharir-translating-convex-polyhedron.md)

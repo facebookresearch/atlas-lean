@@ -25,3 +25,4 @@ Well-separated pair decompositions of point sets in fixed dimension and their ap
 - [Is Well Separated Pair Decomposition singleton Pair Cover](is-well-separated-pair-decomposition-sin.md)
 - [Card singleton Pair Cover](card-singleton-pair-cover.md)
 - [Singleton Pair Cover eq empty](singleton-pair-cover-eq-empty.md)
+- [Geometric spanners and proximity](geometric-spanners-and-proximity/README.md)
