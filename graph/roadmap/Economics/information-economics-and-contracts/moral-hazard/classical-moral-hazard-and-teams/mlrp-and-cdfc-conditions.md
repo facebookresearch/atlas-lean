@@ -2,13 +2,9 @@
 
 Let $A\subseteq\mathbb{R}$ be an interval of actions and consider finitely many outcomes $x_1\lt\dots\lt x_m$ whose probabilities $p_j(a)\gt 0$ are twice differentiable in $a\in A$. Write $F_j(a)=p_1(a)+\dots+p_j(a)$ for the probability of an outcome at most $x_j$.
 
-- The family satisfies the **monotone likelihood ratio property** (MLRP) if $p_j'(a)/p_j(a)$ is nondecreasing in $j$ for every $a\in A$.
+- The family satisfies the **monotone likelihood ratio property** (MLRP) if $p_j'(a)/p_j(a)$ is nondecreasing in $j$ for every $a\in A$ (Rogerson's derivative form for differentiable discrete families, corresponding to the ratio form in [Monotone likelihood ratio](../../../../Probability/hypothesis-testing/monotone-likelihood-ratio/has-monotone-likelihood-ratio-on.md)).
 
 - The family satisfies the **convexity of the distribution function condition** (CDFC) if each $F_j$ is convex in $a$.
-
-## Remarks
-
-Rogerson (1985) states the monotone likelihood ratio property in the derivative form above for differentiable discrete families; see [Monotone likelihood ratio](../../../../Probability/hypothesis-testing/monotone-likelihood-ratio/has-monotone-likelihood-ratio-on.md) for the ratio form.
 
 ## Informally uses
 
