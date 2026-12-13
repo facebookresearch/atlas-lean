@@ -29,5 +29,5 @@ Reduction theory, discriminants and class numbers of binary forms, quaternary fo
 - [The number of classes of order dividing $2$](nat-card-two-torsion.md)
 - [Genus theory bound on the prime divisors of a fundamental discriminant](genus-two-power-dvd-class-number.md)
 - [Fowler's lower bound for class numbers of fundamental discriminants](fowler-class-number-log-lower-bound.md)
-- [Class number formula for imaginary quadratic orders](class-number-formula-for-orders.md)
+- [Class number formula for positive definite binary quadratic forms](class-number-formula-for-positive-definite-binary-quadratic-forms.md)
 - [Fowler's bound on imaginary quadratic order discriminants](sqrt-abs-discriminant-le-of-gauss-class.md)
