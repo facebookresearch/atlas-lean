@@ -22,10 +22,12 @@ An $O((2-\varepsilon)^n)$-time algorithm for $\chi$ settles it positively; an al
 
 ## Status
 
-As of 2026-12-12, the cited sources pose this as an open question in the versions cited; this page does not certify its present status. Björklund, Husfeldt and Koivisto compute $\chi(G)$ in time $2^n \cdot \mathrm{poly}(n)$. For $k = 3$ and $k = 4$ faster $k$-coloring algorithms are known, and Zamir gives $O((2-\varepsilon)^n)$ algorithms for $5$- and $6$-coloring and for the chromatic number of graphs in which a constant fraction of the vertices have bounded degree; for $k \ge 7$, and for $\chi$ in general, no $(2-\varepsilon)^n$ algorithm appears in the cited sources.
+As of 2026-12-12, the cited sources pose this as an open question in the versions cited; this page does not certify its present status. Björklund, Husfeldt and Koivisto compute $\chi(G)$ in time $2^n \cdot \mathrm{poly}(n)$. For $k = 3$ and $k = 4$ faster $k$-coloring algorithms are known, and Zamir gives $O((2-\varepsilon)^n)$ algorithms for $5$- and $6$-coloring and for the chromatic number of graphs in which a constant fraction of the vertices have bounded degree; for $\chi$ in general (unbounded number of colors), no $(2-\varepsilon)^n$ algorithm appears in the cited sources. In October–December 2026, unrefereed preprints refuting ETH via $2^{o(n)}$-time `#k-SAT` algorithms (including Mazor and Pass, ECCC TR26-347, and Kundu et al., arXiv:2612.03668v1) imply $2^{o(n)}$-time algorithms for $k$-coloring for every fixed $k$, while computing the general chromatic number $\chi(G)$ remains open.
 
 ## Sources
 
 - A. Björklund, T. Husfeldt, M. Koivisto, "Set partitioning via inclusion-exclusion", *SIAM Journal on Computing* 39(2) (2009) 546-563, [doi:10.1137/070683933](https://doi.org/10.1137/070683933).
 - O. Zamir, "Breaking the 2^n barrier for 5-coloring and 6-coloring", *ICALP 2021*, LIPIcs 198, 113:1-113:20, [doi:10.4230/LIPIcs.ICALP.2021.113](https://doi.org/10.4230/LIPIcs.ICALP.2021.113); full version arXiv:2007.10790v2. Open Problems 1 and 2 of the introduction.
 - T. Husfeldt, "Graph colouring algorithms", in *Topics in Chromatic Graph Theory*, Cambridge University Press (2015); arXiv:1505.05825v1.
+- N. Mazor and R. Pass, "Counting from Geographic Information Retrieval: An Elementary Refutation of ETH", *ECCC* TR26-347 (November 2026, unrefereed), [ECCC TR26-347](https://eccc.weizmann.ac.il/report/2026/347/).
+- M. Kundu, F. Panolan, S. Saurabh, J. Xue, M. Zehavi, "After ETH: Foundations of Subexponential Parameterized Algorithms", unrefereed preprint, [arXiv:2612.03668v1](https://arxiv.org/abs/2612.03668v1).
