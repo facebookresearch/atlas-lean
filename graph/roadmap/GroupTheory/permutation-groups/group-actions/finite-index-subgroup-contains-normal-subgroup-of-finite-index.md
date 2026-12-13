@@ -17,7 +17,7 @@ Proof prerequisites:
 - [The kernel of a homomorphism from a group is a normal subgroup](../../group-basics/homomorphisms-and-isomorphism-theorems/kernel-is-normal.md)
 - [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md)
 
-See also: [normal core](../../group-basics/cosets-index-and-normality/normal-core.md); [kernel of the action of $G$ on the left cosets of $H$](kernel-of-action-on-cosets-is-normal-core.md).
+See also: [normal core](../../group-basics/cosets-index-and-normality/normal-core.md); [kernel of the action of $G$ on the left cosets of $H$](kernel-of-action-on-cosets-is-normal-core.md); [mathlib4, Mathlib/GroupTheory/Index.lean](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Index.lean#L902).
 
 ## Sources
 
