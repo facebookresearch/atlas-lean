@@ -5,7 +5,7 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [Action logic and infinitary action logic](action-logic-and-infinitary-action-logic.md)
 - [Logics between action logic and infinitary action logic are undecidable](logics-between-act-and-act-omega-are-undecidable.md)
 - [Recursively enumerable logics between action logic and infinitary action logic are Σ⁰₁-complete](re-logics-between-act-and-act-omega.md)
-- [Commutative action logic is Σ⁰₁-complete and its infinitary version is Π⁰₁-complete](commutative-action-logic-is-sigma-0-1-complete.md)
+- [Commutative action logic](commutative-action-logic/README.md)
 - [Lambek calculus with subexponentials](lambek-calculus-with-subexponentials.md)
 - [Undecidability of Lambek calculi with a subexponential allowing contraction](contractive-subexponential-undecidability/README.md)
 - [Formula](formula.md)
