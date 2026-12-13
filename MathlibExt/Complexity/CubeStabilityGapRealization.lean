@@ -21,9 +21,9 @@ open scoped BigOperators
 
 /-- **A polynomial with endpoint zeros can be realized as a scaled stability gap.**
 Up to a positive scalar, the difference of the stability curves of two centered unit-energy
-real cube tables can equal any such polynomial. The construction uses disjoint Walsh
-supports, with at most one frequency per degree in their union. The identity holds at all
-real rates as a polynomial identity.
+real cube tables on $n$ bits can equal any such nonzero polynomial of degree at most $n$. The
+construction uses disjoint Walsh supports, with at most one frequency per degree in their union. The
+identity holds at all real rates as a polynomial identity.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Theorem 2.49, p. 56, gives the noise-stability polynomial in terms of
