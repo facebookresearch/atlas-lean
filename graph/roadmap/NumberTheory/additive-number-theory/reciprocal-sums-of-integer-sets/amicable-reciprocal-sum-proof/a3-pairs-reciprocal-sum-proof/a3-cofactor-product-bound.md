@@ -20,6 +20,13 @@ The proof: for the members of such a pair, Nguyen and Pomerance have $P(n) \ge n
 $P(n') \ge n'^{\,1/(4 \log\log n')}$ (from $\omega \le 4 \log\log$ and the largest prime power being at least $n^{1/\omega(n)}$);
 dividing $n n'$ by $p p'$ gives the bound.
 
+## Expansion
+
+This node is still to be broken down. The lower bound for the largest prime factor uses the hypothesis that $n$ has no
+proper prime power divisor greater than $\tfrac12 L(n)$ (Nguyen and Pomerance, the last paragraph of §3.3, p. 1512). For
+$e^{300} < n < e^{750}$ the paper does not derive this hypothesis from $n \notin \mathcal A_2$, whose prime-power clauses start
+at $e^{750}$ and $e^{1500}$; a justification is wanted.
+
 ## Sources
 
 - Hanh My Nguyen and Carl Pomerance, *The reciprocal sum of the amicable numbers*, Mathematics of

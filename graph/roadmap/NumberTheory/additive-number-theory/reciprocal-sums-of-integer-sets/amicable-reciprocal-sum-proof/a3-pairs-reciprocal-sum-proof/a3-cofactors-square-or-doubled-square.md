@@ -25,6 +25,12 @@ an odd prime $q$ the sum $\sigma(q^a) = 1 + q + \dots + q^a$ is odd exactly when
 every odd prime divides $m$ to an even power, that is, when $m$ is a square or twice a square. The same holds for $m'$, as
 $\sigma(n') = \sigma(n)$.
 
+## Expansion
+
+This node is still to be broken down. The step $p' \nmid m'$ uses the hypothesis that $n'$ has no proper prime power divisor
+greater than $\tfrac12 L(n')$ (Nguyen and Pomerance, the last paragraph of §3.3, p. 1512). The paper places $n'$ only above
+$e^{298}$ there and does not derive this hypothesis for $n'$ from $n' \notin \mathcal A_2$; a justification is wanted.
+
 ## Remarks
 
 - A related parity statement for a different divisor sum: [the parity of the biunitary divisor sum](../../../../arithmetic-functions/perfect-numbers/biunitary-triperfect-numbers/odd-sigma-biunitary-iff.md).
