@@ -36,6 +36,14 @@ variance $s^2 h$; $s$ is the within-trial noise standard deviation per square ro
   within a trial, for instance with the direction of gaze, are outside this
   definition.
 
+A path that touches a boundary counts as a decision even if it immediately returns to the
+interior. On continuous path space, survival past time $t$ means the entire compact interval
+$[0,t]$ maps into $(0,a)$, so the exit time is Borel measurable there. On the supplied
+Brownian probability space the returned pair is almost-everywhere measurable, and its time
+coordinate equals the raw first-exit infimum on every outcome, even off the full-measure
+set of continuous paths. An infinite exit time has no choice. Stopping changes the later
+evidence, not the free increments.
+
 ## Remarks
 
 The source's claims beyond the statement above. Ratcliff and Tuerlinckx (2002), “The Diffusion Model”: “We fixed *s* at 0.1”. Ratcliff and McKoon (2008), §2, on the scale *s*: “if it were doubled, other parameters could be multiplied or divided by two to produce exactly the same fits of the model to data”.
