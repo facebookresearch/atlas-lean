@@ -19,14 +19,19 @@ open scoped NNReal ENNReal ProbabilityTheory
 
 namespace WantedExt.Probability.BrownianKilledTransitionDensity
 
-/-- For real `b`, `x`, `y` and nonnegative time `t`, `killedDensity b t x y` is the centred
-Gaussian density of variance `t` at `y - x` minus the same density at `2 * b - x - y`
-(both terms are zero at `t = 0`). -/
+/-- **Killed density.** For real $b$, $x$, $y$ and time $t \ge 0$, the killed density at
+$(b, t, x, y)$ is the centred Gaussian density of variance $t$ at $y - x$ minus the same density
+at $2b - x - y$ (both terms are zero at $t = 0$).
+
+Source: I. Karatzas and S. E. Shreve, [*Brownian Motion and Stochastic Calculus*][karatzas-shreve],
+second edition, §2.8.B, p. 97.
+
+[karatzas-shreve]: https://doi.org/10.1007/978-1-4612-0949-2 -/
 public noncomputable def killedDensity (b : ℝ) (t : ℝ≥0) (x y : ℝ) : ℝ :=
   gaussianPDFReal 0 t (y - x) - gaussianPDFReal 0 t (2 * b - x - y)
 
 /-- Brownian motion started at `x < b` and killed on first reaching `b` has surviving
-transition density `killedDensity b t x`. The surviving law is unnormalized. The density
+transition density `killedDensity b t x`. The density
 is strictly positive in the half-line, jointly continuous with zero boundary values and
 joint limit zero at the corner `(b, b)`, and has mass equal to the survival probability
 and to `2 * Φ ((b - x) / √t) - 1 < 1`, where `Φ` is the standard normal CDF. Its transition
@@ -41,9 +46,7 @@ Borel measurability is required for the target set. The kernel state space is `(
 Sources: K. Siegrist, [*Standard Brownian Motion*][siegrist], “The Reflection Principle”
 (path reflection after the first hit) and “Maximums and Hitting Times” (maximum law);
 I. Karatzas and S. E. Shreve, [*Brownian Motion and Stochastic Calculus*][karatzas-shreve],
-second edition, §2.8.A–B, pp. 95–97. The Chapman–Kolmogorov semigroup calculation uses
-Gaussian convolution as in Karatzas–Shreve §2.8, not Siegrist's convolution formula, which
-is for first-hitting-time densities.
+second edition, §2.8.A–B, pp. 95–97.
 
 [siegrist]: https://www.randomservices.org/random/brown/Standard.html
 [karatzas-shreve]: https://doi.org/10.1007/978-1-4612-0949-2 -/
