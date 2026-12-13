@@ -97,50 +97,27 @@ theorem integrated_water_budget {I k S0 : ℝ} (hk : 0 < k) (t : ℝ) :
         = I * t / k + (S0 - I / k) * (1 - Real.exp (-k * t)) / k ∧
       linearReservoirStorage I k S0 t - S0
         = I * t - k * (∫ u in (0 : ℝ)..t, linearReservoirStorage I k S0 u) := by
-  unfold linearReservoirStorage
   have hk' : k ≠ 0 := ne_of_gt hk
-  have hderiv : ∀ x : ℝ, HasDerivAt
-      ((fun u : ℝ => (I / k) * u) + fun u : ℝ =>
-        (-((S0 - I / k) * (1 / k))) * Real.exp (-k * u))
-      (I / k + (S0 - I / k) * Real.exp (-k * x)) x := by
-    intro x
-    have hlin : HasDerivAt (fun u : ℝ => -k * u) (-k) x := by
-      simpa using (hasDerivAt_id x).const_mul (-k)
-    have hexp : HasDerivAt (fun u : ℝ => Real.exp (-k * u))
-        (Real.exp (-k * x) * (-k)) x := hlin.exp
-    have hmul : HasDerivAt
-        (fun u : ℝ => (-((S0 - I / k) * (1 / k))) * Real.exp (-k * u))
-        ((-((S0 - I / k) * (1 / k))) * (Real.exp (-k * x) * (-k))) x :=
-      hexp.const_mul (-((S0 - I / k) * (1 / k)))
-    have h1 : HasDerivAt (fun u : ℝ => (I / k) * u) ((I / k) * 1) x := by
-      simpa using (hasDerivAt_id x).const_mul (I / k)
-    have hadd := h1.add hmul
-    have heq : (I / k) * 1 + (-((S0 - I / k) * (1 / k))) * (Real.exp (-k * x) * (-k))
-        = I / k + (S0 - I / k) * Real.exp (-k * x) := by
+  have hcont : Continuous (linearReservoirStorage I k S0) := by
+    unfold linearReservoirStorage
+    fun_prop
+  -- FTC applied to the ODE `S' = I - k * S`.
+  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun x _ => hasDerivAt_storage_solution hk x)
+    ((continuous_const.sub (continuous_const.mul hcont)).intervalIntegrable 0 t)
+  rw [intervalIntegral.integral_sub intervalIntegrable_const
+      ((hcont.intervalIntegrable 0 t).const_mul k),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul,
+    sub_zero, storage_initial] at hFTC
+  refine ⟨?_, by linarith⟩
+  have hk_int : k * (∫ u in (0 : ℝ)..t, linearReservoirStorage I k S0 u)
+      = I * t - (linearReservoirStorage I k S0 t - S0) := by
+    linarith
+  calc (∫ u in (0 : ℝ)..t, linearReservoirStorage I k S0 u)
+      = (k * ∫ u in (0 : ℝ)..t, linearReservoirStorage I k S0 u) / k := by field_simp
+    _ = I * t / k + (S0 - I / k) * (1 - Real.exp (-k * t)) / k := by
+      rw [hk_int, linearReservoirStorage]
       field_simp
-    rw [heq] at hadd
-    exact hadd
-  have hInt : IntervalIntegrable
-      (fun u : ℝ => I / k + (S0 - I / k) * Real.exp (-k * u))
-      MeasureTheory.volume 0 t :=
-    (by fun_prop :
-      Continuous fun u : ℝ => I / k + (S0 - I / k) * Real.exp (-k * u)).intervalIntegrable
-      0 t
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hderiv x) hInt
-  have hval : ((fun u : ℝ => (I / k) * u) + fun u : ℝ =>
-          (-((S0 - I / k) * (1 / k))) * Real.exp (-k * u)) t
-        - ((fun u : ℝ => (I / k) * u) + fun u : ℝ =>
-          (-((S0 - I / k) * (1 / k))) * Real.exp (-k * u)) 0
-        = I * t / k + (S0 - I / k) * (1 - Real.exp (-k * t)) / k := by
-    simp only [Pi.add_apply, mul_zero, Real.exp_zero]
-    field_simp
-    ring
-  have hclosed : (∫ u in (0 : ℝ)..t, (I / k + (S0 - I / k) * Real.exp (-k * u)))
-      = I * t / k + (S0 - I / k) * (1 - Real.exp (-k * t)) / k :=
-    hFTC.trans hval
-  refine ⟨hclosed, ?_⟩
-  rw [hclosed]
-  field_simp
-  ring
+      ring
 
 end EarthScience
