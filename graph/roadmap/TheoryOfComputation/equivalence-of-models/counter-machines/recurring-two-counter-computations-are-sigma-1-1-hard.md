@@ -4,8 +4,6 @@ Deciding whether a nondeterministic two-counter machine has a recurring computat
 
 **Theorem.** The problem of deciding, for a given [nondeterministic two-counter machine](nondeterministic-two-counter-machines.md) $M$, whether $M$ has a recurring computation (an infinite computation from the configuration $(1, 0, 0)$ in which the location counter has the value $1$ infinitely often) is [$\Sigma^1_1$-hard](../../degrees-and-hierarchies/analytical-class-sigma-1-1.md), the machines being coded as natural numbers (Lemma 5.1 of the source).
 
-The source states the lemma right after recalling that the corresponding problem for nondeterministic Turing machines, the existence of a computation on the empty tape that visits the start state infinitely often, is [$\Sigma^1_1$-complete](recurring-computations-of-nondeterministic-turing-machines.md), and gives as its argument only that the lemma is obtained "along the same lines".
-
 ## Depends on
 
 - [Nondeterministic two-counter machines and recurring computations](nondeterministic-two-counter-machines.md)

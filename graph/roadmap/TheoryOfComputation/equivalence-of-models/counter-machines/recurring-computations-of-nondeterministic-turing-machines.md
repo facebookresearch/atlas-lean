@@ -12,8 +12,6 @@ $$
 
 is [$\Sigma^1_1$-complete](../../degrees-and-hierarchies/analytical-class-sigma-1-1.md) (Proposition 5.1 of the source).
 
-The source sketches the proof. Membership: $m \in G$ exactly when there is a function $f$ with $f(0)$ the code of the empty-tape configuration of $T_m$ such that for every $x$ some $y$ codes a legal segment of computation of $T_m$ from the configuration coded by $f(x)$ to the configuration coded by $f(x + 1)$, both in the start state. Hardness: by the [normal form for $\Sigma^1_1$ sets](sigma-1-1-normal-form-with-consecutive-values.md), it suffices to treat formulas $\exists f\, (f(0) = 1 \wedge \forall x\; g(f(x), f(x + 1)))$ with $g$ recursive; for such a formula, a machine that, starting on the empty tape, writes $x = 0$ and $f(x) = 1$, then keeps increasing $x$ while guessing a value for $f(x + 1)$ that satisfies $g$ and reenters its start state whenever it finds one, repeats its start state infinitely often exactly when the formula is true.
-
 ## Depends on
 
 - [The analytical class $\Sigma^1_1$ and $\Sigma^1_1$-hardness under many-one reductions](../../degrees-and-hierarchies/analytical-class-sigma-1-1.md)
@@ -21,6 +19,10 @@ The source sketches the proof. Membership: $m \in G$ exactly when there is a fun
 ## Proof depends on
 
 - [A normal form for Σ¹₁ sets through consecutive values of a function](sigma-1-1-normal-form-with-consecutive-values.md)
+
+## Proof outline
+
+Membership: $m \in G$ exactly when there is a function $f$ with $f(0)$ the code of the empty-tape configuration of $T_m$ such that for every $x$ some $y$ codes a legal segment of computation of $T_m$ from the configuration coded by $f(x)$ to the configuration coded by $f(x + 1)$, both in the start state. Hardness: by the [normal form for $\Sigma^1_1$ sets](sigma-1-1-normal-form-with-consecutive-values.md), it suffices to treat formulas $\exists f\, (f(0) = 1 \wedge \forall x\; g(f(x), f(x + 1)))$ with $g$ recursive; for such a formula, a machine that, starting on the empty tape, writes $x = 0$ and $f(x) = 1$, then keeps increasing $x$ while guessing a value for $f(x + 1)$ that satisfies $g$ and reenters its start state whenever it finds one, repeats its start state infinitely often exactly when the formula is true.
 
 ## Sources
 
