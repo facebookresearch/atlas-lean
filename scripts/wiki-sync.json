@@ -210024,7 +210024,7 @@
 "WantedExt.Probability.Statistics.KruskalWallisWanted.kruskalWallis_two_samples": "ea042352f3e87ea0",
 "WantedExt.Probability.Statistics.KruskalWallisWanted.rankSum": "fb277e65fd519787",
 "WantedExt.Probability.Statistics.KruskalWallisWanted.sampleSize": "18c32801e30fbc60",
-"WantedExt.Probability.Statistics.KruskalWallisWanted.tendsto_kruskalWallis_chiSquare": "215a249452a8b099",
+"WantedExt.Probability.Statistics.KruskalWallisWanted.tendsto_kruskalWallis_chiSquare": "eaeaf3ed6feb756d",
 "WantedExt.Probability.Statistics.ManskiTreatmentBoundsWanted.bounds_sharp": "7fddd7bf7f8805af",
 "WantedExt.Probability.Statistics.ManskiTreatmentBoundsWanted.bounds_sound": "07ec599ed8d4221f",
 "WantedExt.Probability.Statistics.ManskiTreatmentBoundsWanted.lowerBound": "b14a7c8d36d7916d",

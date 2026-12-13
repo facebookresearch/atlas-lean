@@ -31,6 +31,7 @@ sample problem", Ann. Math. Statist. 23 (1952) 525–540, Sections 3, 4, 6 and 7
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.Statistics.KruskalWallisLimit
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.GroupTheory.Perm.Fin
 public import Mathlib.MeasureTheory.Measure.Real
@@ -65,23 +66,6 @@ noncomputable alias permAverage := MathlibExt.Probability.Statistics.KruskalWall
 @[deprecated MathlibExt.Probability.Statistics.KruskalWallis.rankSum_moments
   (since := "2026-12-01")]
 alias rankSum_moments := MathlibExt.Probability.Statistics.KruskalWallis.rankSum_moments
-
-/-- **The chi-square limit.** Let `C ≥ 2`, and for each `m` let `g m` be
-an assignment of `N_m` positions to `C` samples of sizes `n_i(m)`, with `N_m → ∞` and
-`n_i(m) / N_m → ν_i > 0` for every `i`. Then under the uniform law on rankings, the Kruskal–Wallis
-statistic converges in distribution to the chi-square law with `C - 1` degrees of freedom: for
-every bounded continuous `f : ℝ → ℝ`, the null mean of `f(H)` tends to `∫ f dχ²_{C-1}`.
-
-Sources: W. H. Kruskal, "A nonparametric test for the several sample problem", Ann. Math. Statist.
-23 (1952) 525–540, pp. 527–528, Section 4 (via the Wald–Wolfowitz permutation central limit
-theorem). -/
-public theorem_wanted tendsto_kruskalWallis_chiSquare (hC : 2 ≤ C) (Nm : ℕ → ℕ)
-    (g : (m : ℕ) → Fin (Nm m) → Fin C) (ν : Fin C → ℝ) (hν : ∀ i, 0 < ν i)
-    (hNm : Tendsto Nm atTop atTop)
-    (hfrac : ∀ i, Tendsto (fun m => (sampleSize (g m) i : ℝ) / Nm m) atTop (𝓝 (ν i)))
-    (f : BoundedContinuousFunction ℝ ℝ) :
-    Tendsto (fun m => KruskalWallis.permAverage (fun σ => f (kruskalWallis (g m) σ))) atTop
-      (𝓝 (∫ x, f x ∂(chiSquareMeasure (C - 1))))
 
 /-- The distribution-free law, now proved in the Kruskal–Wallis library. -/
 @[deprecated MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_distributionFree
