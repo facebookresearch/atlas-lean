@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/crystalline-prismatic-site/power-ideal.md"}], "id": "af_2dff594448c9ca3e8ac73872", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CrystallinePrismaticSite.powerIdeal"}}]}

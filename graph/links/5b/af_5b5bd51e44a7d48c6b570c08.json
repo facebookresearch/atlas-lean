@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/universal-hash-macs/carter-wegman-macs/duf-triple.md"}], "id": "af_5b5bd51e44a7d48c6b570c08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CarterWegman.dufTriple"}}]}

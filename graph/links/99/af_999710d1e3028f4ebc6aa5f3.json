@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/the-weak-rank-principle/no-common-zero-of-lt-rank.md"}], "id": "af_999710d1e3028f4ebc6aa5f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.WeakRank.no_common_zero_of_lt_rank"}}]}

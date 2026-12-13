@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/rna-branching-polytope-and-parametric-folding/non-root-count.md"}], "id": "af_1f997218568a41c82fe0e611", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.RNABranchingPolytope.nonRootCount"}}]}

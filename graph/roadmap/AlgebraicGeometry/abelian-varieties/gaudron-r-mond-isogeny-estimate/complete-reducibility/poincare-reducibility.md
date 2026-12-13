@@ -2,7 +2,7 @@
 
 Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a
 perfect field $k$. An abelian variety is simple if it is nonzero and has no
-[abelian subvariety](../../quotient-by-an-abelian-subvariety.md) other than $0$ and itself. Then there
+[abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md) other than $0$ and itself. Then there
 are simple abelian subvarieties $A_1, \dots, A_n$ of $A$ ($n = 0$ when $A = 0$) such that the addition
 map
 
@@ -22,7 +22,7 @@ hypothesis applies to $B$ and $B'$. Simple abelian subvarieties of $B$ and of $B
 subvarieties of $A$, and the addition map from their product to $A$ is the composite of the product
 of the two addition maps with $B \times B' \to A$; products and composites of isogenies are
 isogenies. For the second statement, [isogeny is an equivalence
-relation](isogeny-is-an-equivalence-relation.md): choose one $B_i$ in each class of the $A_j$, with
+relation](isogeny-is-an-equivalence-relation-on-abelian-varieties.md): choose one $B_i$ in each class of the $A_j$, with
 $r_i$ the number of $A_j$ in its class, and an isogeny $B_i \to A_j$ for each $A_j$ in the class of
 $B_i$; their product, followed by the addition map, is an isogeny $\prod_i B_i^{r_i} \to A$.
 
@@ -39,7 +39,7 @@ estimate, over number fields and their extensions, for instance
 
 - [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
-- [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
+- [Quotient of an abelian variety by an abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
 - [Isogeny of abelian schemes](../is-isogeny.md), for isogenies
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md)
@@ -48,9 +48,11 @@ estimate, over number fields and their extensions, for instance
 
 - [Complement of an abelian subvariety](complement-of-an-abelian-subvariety.md), for the abelian
   subvariety $B'$ and the isogeny $B \times B' \to A$
-- [Isogeny is an equivalence relation on abelian varieties](isogeny-is-an-equivalence-relation.md),
+- [Isogeny is an equivalence relation on abelian varieties](isogeny-is-an-equivalence-relation-on-abelian-varieties.md),
   for the grouping of isogenous factors
-- [Abelian varieties are projective](../../abelian-varieties-are-projective.md), for an ample invertible
+- [Identity and composites of isogenies](identity-and-composites-of-isogenies.md), for composites of
+  isogenies
+- [Abelian varieties are projective](../../rigidity-line-bundles-and-duality/abelian-varieties-are-projective.md), for an ample invertible
   sheaf $L$ on $A$
 
 ## Sources

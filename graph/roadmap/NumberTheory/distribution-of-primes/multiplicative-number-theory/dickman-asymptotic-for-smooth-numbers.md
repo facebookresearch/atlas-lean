@@ -27,7 +27,7 @@ In particular, for every fixed real $u > 0$, $\lim_{x \to \infty} \frac{\Psi(x, 
 - [Dickman–de Bruijn functions](../../../Analysis/special-functions/elementary-transcendental-functions/dickman-de-bruijn-function/is-dickman-de-bruijn.md)
 - [Delay differential equation of the Dickman–de Bruijn function](../../../Analysis/special-functions/elementary-transcendental-functions/dickman-de-bruijn-function/delay-eq.md)
 - [Existence and uniqueness of the Dickman–de Bruijn function](../../../Analysis/special-functions/elementary-transcendental-functions/dickman-de-bruijn-function/exists-unique-is-dickman-de-bruijn.md)
-- [Vinogradov–Korobov zero-free region](../../arithmetic-functions/special-integer-classes/mean-value-of-2-n-over-squareful-numbers/zeta-ne-zero-vinogradov-korobov.md)
+- [Vinogradov–Korobov zero-free region](../../arithmetic-functions/special-integer-classes/powerful-and-power-free-numbers/mean-value-of-2-n-over-squareful-numbers/zeta-ne-zero-vinogradov-korobov.md)
 
 ## Expansion
 

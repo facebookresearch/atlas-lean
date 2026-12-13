@@ -9,12 +9,12 @@ On classical one-dimensional Wiener space $H = L^2([0, T])$, $W(h) = \int_0^T h(
 ## Depends on
 
 - [Wiener–Itô chaos decomposition, Wick powers, and Nelson hypercontractivity](../../../stochastic-processes/singular-spdes/mild-and-variational-spdes/wiener-chaos-and-wick-powers-of-gaussian-fields.md)
-- [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Itô integral as an element of $L^2$](../../it-integral/ito-integral-l2.md)
 
 ## Proof depends on
 
-- [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Itô integral as an element of $L^2$](../../it-integral/ito-integral-l2.md)
 
 ## Sources

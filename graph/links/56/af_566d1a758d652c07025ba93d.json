@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/randomized-and-dag-like-lifting/exists-cover-choice.md"}], "id": "af_566d1a758d652c07025ba93d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Computability.CommunicationComplexity.Rectangle.exists_cover_choice"}}]}

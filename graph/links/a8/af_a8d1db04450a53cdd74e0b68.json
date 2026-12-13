@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/gistic-permutation-null-for-copy-number-scores/vuong-statistic-pos-iff.md"}], "id": "af_a8d1db04450a53cdd74e0b68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MutualExclusivity.vuongStatistic_pos_iff"}}]}

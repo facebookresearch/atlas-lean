@@ -18,3 +18,7 @@ Planning collision-free motions of a robot among obstacles: bounded polygonal wo
 - [Topological complexity and configuration-space topology](topological-complexity-and-cspace-topology/README.md)
 - [Kinodynamic and differential-flatness planning](kinodynamic-and-flatness-planning/README.md)
 - [Direct collocation and convex trajectory optimization](direct-collocation-and-convex-trajectory-optimization/README.md)
+- [Asymptotic optimality of sampling-based motion planners](optimality/README.md)
+- [Robust feasibility of sampling-based motion planners](robust-feasibility/README.md)
+- [Walls of the vertical decomposition of a workspace](vertical-decomposition-walls/README.md)
+- [Reducing motion-planning queries to the vertical decomposition](vertical-query-reduction/README.md)

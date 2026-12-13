@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/conformal-group/conformal-group.md"}], "id": "af_1f09076cbf28fd62047e3127", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Manifold.conformalGroup"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/depths-eq-eval.md"}], "id": "af_ab38934a2dae3b9b3cee2f39", "object": [{"location": {"declaration": "Cslib.Circuits.Program.depths_eq_eval"}}]}

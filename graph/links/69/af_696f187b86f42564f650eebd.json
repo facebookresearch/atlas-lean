@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/cell-reach-eq-finite-evidence.md"}], "id": "af_696f187b86f42564f650eebd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SignalingGame.cellReach_eq_finiteEvidence"}}]}

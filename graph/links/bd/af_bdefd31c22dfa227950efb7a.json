@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjunctions-with-parameters/function-unit/source-pre-unit-uncurried.md"}], "id": "af_bdefd31c22dfa227950efb7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctionUnitAdjunction.sourcePre_unit_uncurried"}}]}

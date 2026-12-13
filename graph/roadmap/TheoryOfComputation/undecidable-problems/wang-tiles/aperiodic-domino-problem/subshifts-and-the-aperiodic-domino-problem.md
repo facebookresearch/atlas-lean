@@ -28,7 +28,7 @@ None.
 
 The source's version.
 
-Callard and Hellouin de Menibus, Definition 1, item 2: "A configuration $x \in \Sigma^{\mathbb{Z}^d}$ is (strongly) aperiodic if every vector $p \in \mathbb{Z}^d$ is broken in $x$." This definition holds only for nonzero $p$; see the description. Section 1: "*aperiodic SFTs* (SFTs which contain only (strongly) aperiodic colorings, i.e. colorings with no non-zero period)".
+Callard and Hellouin de Menibus, Definition 1, item 2: a configuration $x \in \Sigma^{\mathbb{Z}^d}$ is (strongly) aperiodic when every vector $p \in \mathbb{Z}^d$ is broken in $x$. This definition holds only for nonzero $p$; see the description. Section 1 describes *aperiodic SFTs* as those containing only (strongly) aperiodic colorings, that is, colorings without a non-zero period.
 
 ## Related topics
 

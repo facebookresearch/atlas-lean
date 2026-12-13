@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/crash-safety/record.md"}], "id": "af_ccf3d371d49ac01f7e791458", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Hoare.AsyncDisk.Journaling.Record"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative/constant-chain-iso.md"}], "id": "af_32f8bcd8f3955f6d4f263096", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "LocalCoefficientSystem.Relative.constantChainIso"}}]}

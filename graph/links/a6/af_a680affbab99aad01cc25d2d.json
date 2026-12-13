@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/ctl-star-formula-substitution/replace-state-subformula-eq.md"}], "id": "af_a680affbab99aad01cc25d2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CTLStar.PathFormula.replaceStateSubformula_eq"}}]}

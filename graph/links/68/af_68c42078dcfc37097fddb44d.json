@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/yield-optimization-in-constraint-based-models/flux-polyhedron.md"}], "id": "af_68c42078dcfc37097fddb44d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.YieldOptimizationWanted.fluxPolyhedron"}}]}

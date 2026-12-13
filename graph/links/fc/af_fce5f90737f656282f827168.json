@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/lifting-kernels-from-the-essential-image-of-an-a/kernel-lift-of-epi-2.md"}], "id": "af_fce5f90737f656282f827168", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.kernelLiftOfEpi_ι"}}]}

@@ -20,3 +20,9 @@ Dold, Newton and realizable sequences, Sylvester, Euclid and Göbel sequences, g
 - [Halving sequences of natural numbers](halving-sequences-of-natural-numbers/README.md)
 - [OEIS conjectures](oeis-conjectures/README.md)
 - [Fractional parts of sums of Catalan-number reciprocals](fractional-parts-of-sums-of-catalan-number-recip/README.md)
+- [Counting short blocks with small lcm (Erdős Problem 873)](erdos-problem873/README.md)
+- [Primes in the sequence aₙ₊₁ = aₙ² + 2 (conjecture)](oeis-a102847/README.md)
+- [Exact divisibility fails in a power recurrence (OEIS A078590)](oeis-a78590/README.md)
+- [The Scholz–Brauer conjecture on addition chains](scholz-brauer-conjecture/README.md)
+
+- [Strong divisibility sequences](strong-divisibility-sequences/README.md)

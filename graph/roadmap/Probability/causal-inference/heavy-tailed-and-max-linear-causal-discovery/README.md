@@ -9,7 +9,7 @@ Causal discovery beyond Markov equivalence via non-Gaussianity and extreme value
 - [DirectLiNGAM exogenous-variable characterization via linear residuals](direct-lingam-exogenous-root-lemma.md)
 - [Causal tail coefficient and its rank-based estimator](causal-tail-coefficient.md)
 - [Exact causal tail coefficient asymmetry in heavy-tailed linear SCMs](heavy-tailed-linear-scm-causal-tail-asymmetry.md)
-- [Consistency of the Extremal Ancestral Search (EASE) algorithm](ease-algorithm-consistency.md)
+- [Consistency of Extremal Ancestral Search](extremal-ancestral-search/README.md)
 - [Recursive max-linear structural causal model](max-linear-structural-causal-model.md)
 - [Kleene star max-times path-weight representation of max-linear SCMs](kleene-star-max-times-path-weights.md)
 - [Angular measure and minimum-DAG identifiability of max-linear SCMs](max-linear-scm-angular-measure-and-identifiability.md)

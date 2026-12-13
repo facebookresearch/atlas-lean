@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/random-reshuffling/vector-sample-mean-without-replacement.md"}], "id": "af_eb68332bf2ddcc677e5dc475", "object": [{"location": {"declaration": "MathlibExt.Probability.Sampling.randExp_sampleMean_vec"}}]}

@@ -1,28 +1,25 @@
 # The logic of repeating values and its games
 
-The logic of repeating values extends linear temporal logic with past by tests that a data value held by a variable now reappears, in some variable, at a later or an earlier position. In its games, an environment player and a system player alternately choose the values of their own variables, and the system wins if the resulting infinite sequence satisfies a given formula.
-
-**Syntax and semantics.** Let $\mathrm{BV}$ be a countable set of Boolean variables, ranging over $\{\top, \bot\}$, and $\mathrm{DV}$ a countable set of data variables, ranging over an infinite domain $\mathbb{D}$. Formulas of LRV are
+In a game of the logic of repeating values (LRV), the system sees the environment's move before it responds. The system **has a winning strategy** for a formula $\phi$ over a data domain $D$ if there is one system strategy $s$ such that, for every environment strategy $e$, the infinite play $\sigma_{e,s}$ satisfies $\phi$ at position zero:
 
 $$
-\phi ::= q \mid x \approx \mathsf{X}^j y \mid x \approx \langle \phi ? \rangle y \mid x \not\approx \langle \phi ? \rangle y \mid x \approx \langle \phi ? \rangle^{-1} y \mid x \not\approx \langle \phi ? \rangle^{-1} y \mid \phi \land \phi \mid \lnot \phi \mid \mathsf{X} \phi \mid \phi \mathbin{\mathsf{U}} \phi \mid \mathsf{X}^{-1} \phi \mid \phi \mathbin{\mathsf{S}} \phi
+\exists s\;\forall e,\qquad \sigma_{e,s},0\models\phi.
 $$
 
-with $q \in \mathrm{BV}$, $x, y \in \mathrm{DV}$ and $j \in \mathbb{Z}$. A model is a finite or infinite sequence $\sigma$ of valuations of all variables, with positions $1, 2, \dots$. Besides the usual clauses for the Boolean and temporal operators, $\sigma, i \models x \approx \mathsf{X}^j y$ if $1 \le i + j \le |\sigma|$ and $\sigma(i)(x) = \sigma(i+j)(y)$; $\sigma, i \models x \approx \langle \phi ? \rangle y$ if there is $j > i$ with $\sigma(i)(x) = \sigma(j)(y)$ and $\sigma, j \models \phi$ (a *future obligation*); $x \not\approx \langle \phi ? \rangle y$ asks instead for $\sigma(i)(x) \ne \sigma(j)(y)$; and the forms with $^{-1}$ ask for such a $j < i$ (*past obligations*). Fragments are written with symbols in brackets: $\top$ forbids nested formulas (the formula inside $\langle \cdot ? \rangle$ must be $\top$, written $x \approx \Diamond y$), $\approx$ forbids the disequality obligations $\not\approx$, $\rightarrow$ forbids past obligations and $\leftarrow$ forbids future obligations. For example $\mathrm{LRV}[\top, \approx, \rightarrow]$ has only non-nested future equality obligations, besides local tests $x \approx \mathsf{X}^j y$ and full LTL with past.
+**Moves and play.** The Boolean variables and the data variables each form a disjoint union of environment and system variables. A valuation assigns each Boolean variable a truth value and each data variable an element of $D$. The definition allows arbitrary variable sets and data domains, including empty ones. The usual game problem takes countably many variable names and an infinite domain.
 
-**Games.** The Boolean and data variables are partitioned between the players *environment* and *system*. In each round, environment first chooses values for all its variables and system then chooses values for all of its own; the infinite play is the model $\sigma = (v^e_1 \oplus v^s_1)(v^e_2 \oplus v^s_2) \cdots$ of the combined valuations. A strategy of environment maps the finite history to its next valuation, and a strategy of system maps the history together with environment's current valuation to system's next valuation. Given a formula $\phi$, system wins a play if $\sigma, 1 \models \phi$, and a strategy of system is winning if it wins against every strategy of environment. The *winning strategy existence problem* asks, given $\phi$ in a fragment of LRV, whether system has a winning strategy. A game is *single-sided* if the formula uses no data variable of environment: of environment's variables it uses only Boolean ones, while it may use data variables of system.
+Starting with the empty history, $e$ maps each finite history of completed rounds to a valuation of the environment's variables. The strategy $s$ maps the same history and the current environment move to a valuation of the system's variables. Combining these valuations gives the next letter of $\sigma_{e,s}$, which is appended to the history. Both strategies are total functions. If there is no system strategy the condition fails; if there is a system strategy but no environment strategy the universal condition is vacuous.
 
-Satisfiability of LRV is related to control-state reachability in vector addition systems, and LRV games to games on vector addition systems with states. Single-sided $\mathrm{LRV}[\top, \leftarrow]$ games, with only past obligations, are decidable, by a reduction to single-sided games on vector addition systems with states.
+**Formulas and satisfaction.** A word $\sigma$ is a finite, possibly empty, or infinite sequence of valuations. Positions are numbered from zero. Outside the word every formula is false, even a negation. At a valid position $i$, the following clauses define the formulas and their truth:
 
-## Depends on
+- $\top$ holds, and a Boolean variable holds when its value is true. Negation and conjunction have their usual meanings.
+- For data variables $x,y$ and an integer $d$, the test $x\approx\mathsf{X}^d y$ holds when $i+d$ is in range and $x$ at $i$ equals $y$ at $i+d$.
+- A future obligation $x\approx\langle\psi?\rangle y$ requires a position $j>i$ where the guard formula $\psi$ holds and $y$ has the value of $x$ at $i$. A past obligation uses $\langle\psi?\rangle^{-1}$ and requires $j<i$. Replacing $\approx$ by $\not\approx$ in either obligation requires a witness with a different value, not merely the absence of an equal one.
+- Next and previous require their operand at the next or previous position, respectively, and fail if that position does not exist.
+- For formulas $p,q$, $p\mathbin{\mathsf{U}}q$ requires $q$ at some $j\ge i$ and $p$ at every position $k$ with $i\le k<j$. Likewise $p\mathbin{\mathsf{S}}q$ requires $q$ at some $j\le i$ and $p$ at every $k$ with $j<k\le i$.
 
-- [Formulas of linear temporal logic](../../../../Logic/temporal-logic/linear-temporal-logic/formula.md)
-- [Satisfaction of LTL formulas on ω-words](../../../../Logic/temporal-logic/linear-temporal-logic/satisfies.md)
-
-## Proof depends on
-
-None.
+**Restrictions.** Fragment flags apply to every obligation, including those inside guards: $\top$ requires the guard to be the truth constant, $\approx$ requires equality, $\rightarrow$ permits only future obligations and $\leftarrow$ only past obligations. They do not restrict signed offsets or the ordinary temporal operators. A formula is *single-sided* if all data variables it mentions, including in guards, belong to the system. This alone does not restrict Boolean variables. See the [separate decidability statement](single-sided-lrv-past-decidable.md) for the past fragment with truth guards and only environment Boolean variables.
 
 ## Sources
 
-- D. Figueira, A. Majumdar and M. Praveen, "Playing with Repetitions in Data Words Using Energy Games", *Logical Methods in Computer Science* 16(3):1, 2020, doi:10.23638/LMCS-16(3:1)2020, <https://lmcs.episciences.org/4898>; numbering of arXiv:1802.07435v7: the syntax, semantics (Table 1) and fragments of LRV in Section 2, the game of repeating values in Section 3, and the decidability of single-sided $\mathrm{LRV}[\top, \leftarrow]$ games in Section 5.
+- D. Figueira, A. Majumdar and M. Praveen, "Playing with Repetitions in Data Words Using Energy Games", *Logical Methods in Computer Science* 16(3):1, 2020, doi:10.23638/LMCS-16(3:1)2020, <https://lmcs.episciences.org/4898>; numbering of arXiv:1802.07435v7: the syntax, semantics (Table 1) and fragments of LRV in Section 2, the game of repeating values in Section 3, and the decidability of single-sided $\mathrm{LRV}[\top, \leftarrow]$ games in Section 5 (not read; unverified).

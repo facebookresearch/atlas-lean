@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/barzilai-borwein-step-size/bb-step.md"}], "id": "af_f2074fccbab730c81a7e13ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.BarzilaiBorwein.bbStep"}}]}

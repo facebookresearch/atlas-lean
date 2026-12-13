@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/exists-mem-sphere-le.md"}], "id": "af_7fd60207a1e2ca71c7a3b580", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.IsContinuousSubharmonicOn.exists_mem_sphere_le"}}]}

@@ -86,6 +86,17 @@ if (ENGINE / "autoform_cli").is_dir() and str(ENGINE) not in sys.path:
 # The wiki's folder, graph/ or blueprint/, whichever this checkout has (graph_folder).
 BLUEPRINT = ROOT / graph_folder.at_import(ROOT)
 LIBRARIES = frozenset({"MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt"})
+
+
+def module_name(path: Path) -> str:
+    """The module the Lean file *path*, relative to the repository root, holds: the path without `.lean` and without
+    its library's folder above the library, library/ or library/tests/ (generate_wiki.module_parts)."""
+    parts = path.with_suffix("").parts
+    if parts[:2] == ("library", "tests") and len(parts) > 2:
+        parts = parts[2:]
+    elif parts[:1] == ("library",) and len(parts) > 1:
+        parts = parts[1:]
+    return ".".join(parts)
 # The key of `missing_articles` for absent targets whose names start with no library name.
 UNPREFIXED = "unprefixed"
 # A definition is its body and an inductive type its constructors, so their values are part of the statement
@@ -455,7 +466,7 @@ def join_missing_quoted_articles(rows: dict[str, dict], missing: set[str], manif
         sources = index.occurrences(authored)
         row = rows[compiled]
         if (len(sources) != 1 or sources[0].private or row.get("private") is not False or
-                sources[0].path.with_suffix("").as_posix().replace("/", ".") != row["module"]):
+                module_name(sources[0].path) != row["module"]):
             raise ValueError(f"cannot bind {compiled} to the unique public source owner of {authored}")
 
     result: dict[str, dict] = {}
@@ -499,8 +510,7 @@ def article_manifest() -> set[str]:
     else:
         import sync_wiki
 
-    files = {links: sync_wiki.read_rows(links.read_text(encoding="utf-8"))
-             for links in sorted((BLUEPRINT / "links").glob("*.jsonl"))}
+    files = link_rows(sync_wiki)
     problems = sync_wiki.credit_problems(files) + sync_wiki.pageless_rows(files)
     if problems:
         raise ValueError(f"{len(problems)} annotation problems, so no article manifest: " + "; ".join(problems[:20]))
@@ -526,6 +536,13 @@ def article_manifest() -> set[str]:
     return names
 
 
+def link_rows(sync_wiki) -> dict[Path, list[dict]]:
+    """The rows of BLUEPRINT/links/ by the file each is in, as *sync_wiki* reads its links folder: in either layout
+    (scripts/graph/fragments.py), each row in the legacy form."""
+    with sync_wiki.relocated(vault=BLUEPRINT):
+        return sync_wiki.read_annotations()
+
+
 def article_aliases() -> dict[str, str]:
     """The declarations the wiki's rows list as duplicates (`sync_wiki.duplicate_names`), each with the declaration
     its row credits: the same result stated again, with no page of its own, so that a use of one is a use of that
@@ -542,8 +559,7 @@ def article_aliases() -> dict[str, str]:
     else:
         import sync_wiki
 
-    aliases, problems = sync_wiki.listed_duplicates({links: sync_wiki.read_rows(links.read_text(encoding="utf-8"))
-                                                     for links in sorted((BLUEPRINT / "links").glob("*.jsonl"))})
+    aliases, problems = sync_wiki.listed_duplicates(link_rows(sync_wiki))
     if problems:
         raise ValueError(f"{len(problems)} duplicates lists to fix, so no article manifest: "
                          + "; ".join(problems[:20]))
@@ -629,7 +645,7 @@ def lean_index():
     """The Lean index of the project's sources, as lean-facts reads it."""
     from autoform_cli.lean import index_project
 
-    return index_project(BLUEPRINT.parent, exclude_roots=("v1", "autoform"))
+    return index_project(BLUEPRINT.parent, exclude_roots=("autoform",))
 
 
 def expression_uses(row: dict | None, statement: bool) -> list[str]:
@@ -962,9 +978,16 @@ def main() -> int:
     except graph_folder.FolderError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
+    if __package__:
+        from . import sync_wiki
+    else:
+        import sync_wiki
+
     try:
-        manifest = article_manifest()
-        listed = article_aliases()
+        # The rows are read once for both (sync_wiki.one_read).
+        with sync_wiki.one_read():
+            manifest = article_manifest()
+            listed = article_aliases()
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

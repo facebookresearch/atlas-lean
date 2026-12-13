@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-colimit-exactness/colimit-map-mul-exact.md"}], "id": "af_2be0517432206131778df054", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.colimitMap_mulExact"}}]}

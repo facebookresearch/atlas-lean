@@ -12,7 +12,7 @@ Then $F'\le G$, $[G:F']=2$, $[\mathrm{SL}(2,\mathbb{Z}):G]=6$, hence $[\mathrm{S
 
 ## Remarks
 
-The source's claims beyond the statement above. “By definition, $G$ is the kernel of the homomorphism $\mathrm{SL}(2,\mathbb Z)\longrightarrow\mathrm{SL}(2,\mathbb Z/2)$ given by reduction modulo $2$.” “A simple counting argument shows that ….” (formula elided: the order of SL(2,ℤ/2) is 6) — Clara Löh, *Geometric Group Theory* (29 July 2022), proof of Proposition 3.4.2(1), p. 77.
+The source's claims beyond the statement above. Clara Löh, *Geometric Group Theory* (29 July 2022), proof of Proposition 3.4.2(1), p. 77: $G$ is, by definition, the kernel of reduction modulo $2$, the homomorphism $\mathrm{SL}(2,\mathbb Z)\longrightarrow\mathrm{SL}(2,\mathbb Z/2)$, and a short count shows that SL(2,ℤ/2) has order 6.
 
 Sources:
 - Clara Löh, _Geometric Group Theory_, lecture notes, Universität Regensburg, summer semester 2022 (version of July 29, 2022), [author-hosted notes](https://loeh.app.uni-regensburg.de/teaching/ggt_ss22/lecture_notes.pdf), Proposition 3.4.2.

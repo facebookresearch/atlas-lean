@@ -23,7 +23,7 @@ A good expansion of this node links each result it uses: Singular cohomology wit
 
 - [Original Grp Cat five Lemma](../../../Algebra/not-yet-classified/exactness-transport/original-grp-cat-five-lemma.md)
 - [The singular homology Mayer–Vietoris sequence](../homology-cohomology/mayer-vietoris.md)
-- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
+- [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 
 ## Sources
 
