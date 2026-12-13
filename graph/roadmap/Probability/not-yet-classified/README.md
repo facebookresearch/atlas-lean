@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Probability distributions on a finite set](is-dist.md)
 - [Product of finite probability distributions](is-dist-product.md)

@@ -69,8 +69,8 @@ TAXONOMY_SCHEMA = "atlas-wiki-taxonomy/v1"
 # Where a module the taxonomy does not place yet appears, so it is visible until someone places it.
 UNPLACED = {
     "slug": "not-yet-classified",
-    "title": "Not yet classified",
-    "description": "Topics added since this subject's fields were last revised.",
+    "title": "Unsorted yet",
+    "description": "Topics added since this subject's fields were last revised, listed here until an editor places them.",
     "subfields": [],
 }
 
