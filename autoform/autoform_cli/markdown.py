@@ -1635,7 +1635,8 @@ _PUNCTUATION = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
 _OPENED = re.compile(rf"\](?:\(|:){_PAST_BREAK}(<{_PAST_BREAK})?")
 #: A destination in angle brackets, up to the '>' that closes them, across a line break.
 _ANGLED = re.compile(r"[^<>]*")
-#: A definition's destination as the site reads it: up to a blank, past a ')' no '(' opens.
+#: A definition's destination as the site reads it where no title is glued to it: up to a blank, past a ')' no
+#: '(' opens.
 _UP_TO_BLANK = re.compile(r"\S*")
 #: A value an attribute list gives a link's address, read unquoted, as it reads one up to a blank, a tab among them
 #: since the site expands tabs first, an '=' or the '}' that ends the list: once taking each escape whole, as the
@@ -1664,18 +1665,21 @@ def _readings(scanned: str) -> set[str]:
     """Each destination the site could read on *scanned*, a page whose line breaks are each a ``\\n``, wherever
     :data:`_OPENED` finds one can start: as :data:`_WRITTEN_BARE` reads it there, or up to the ')' that closes it,
     blanks and nested parentheses included, or, in angle brackets, up to the '>' that closes them, and a definition's
-    as :data:`_UP_TO_BLANK` reads it; each without the blanks around it, with its escapes read, and up to a quote, to
-    the first quote of the other kind after it, or to a blank, any of which can open a title; and each without the
-    '<' before it and the '>' after it, which the site strips from a definition's. The loose reading misses some, as
-    one holding a '(' the site balances or a blank, one in angle brackets across a line break, or a definition's that a
-    byte-order mark, a comment or a character the site deletes hides from it."""
+    as :data:`_UP_TO_BLANK` reads it and up to the last '(' and the last quote of each kind in that, where the site
+    starts a title glued to it that holds a blank, as in ``[r]: 1)%20Intro.md(Chapter one)``; each without the
+    blanks around it, with its escapes read, and up to a quote, to the first quote of the other kind after it, or to
+    a blank, any of which can open a title; and each without the '<' before it and the '>' after it, which the site
+    strips from a definition's. The loose reading misses some, as one holding a '(' the site balances or a blank, one
+    in angle brackets across a line break, or a definition's that a byte-order mark, a comment or a character the
+    site deletes hides from it."""
 
     readings: set[str] = set()
     for found in _OPENED.finditer(scanned):
         at, bare = found.end(), _WRITTEN_BARE.match(scanned, found.end())
         taken = {bare[0] if bare else "", _ANGLED.match(scanned, at)[0] if found[1] else _balanced(scanned, at)}
         if found[0][1] == ":":
-            taken.add(_UP_TO_BLANK.match(scanned, at)[0])
+            up_to_blank = _UP_TO_BLANK.match(scanned, at)[0]
+            taken |= {up_to_blank, *(up_to_blank.rpartition(mark)[0] for mark in "(\"'")}
         for reading in taken:
             for spelled in (reading, _ESCAPED.sub(r"\1", reading)):
                 readings |= {spelled.strip(), *spelled.split()[:1]}

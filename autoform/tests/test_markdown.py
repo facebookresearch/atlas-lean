@@ -1848,6 +1848,26 @@ def test_retarget_links_reads_a_definition_up_to_a_blank(source: str, hrefs: lis
     assert (moved.text, moved.stale, moved.uncounted) == (source, ((line, "Lemma).md"),), ())
 
 
+@pytest.mark.parametrize(
+    ("source", "hrefs", "line"),
+    [
+        # As above, with a title glued to the destination that holds a blank, where the site reads the destination up
+        # to the title's '(' or quote: the link is named.
+        ("\ufeff[r]: Lemma).md(Chapter one)\n\nSee [A][r].\n", ["Lemma).md"], 3),
+        ("- See [A][r].\n- [r]: <!-- was x.md --> Lemma).md(Chapter one)\n", ["Lemma).md"], 1),
+        ("See [A][r] and [B](c.md).\n\n\x02[r]: Lemma).md(Chapter one)\n\n\tcode\n", ["Lemma).md", "c.md"], 1),
+        ("See [A][r].\n\n[\nr]: Lemma).md(Chapter one)\n", ["Lemma).md"], 1),
+        ("\ufeff[r]: Euler's).md'Chapter one'\n\nSee [A][r].\n", ["Euler's).md"], 1),
+    ],
+)
+def test_retarget_links_reads_a_definition_up_to_a_title_glued_to_it(source: str, hrefs: list[str], line: int) -> None:
+    # The first link the site shows is the one whose destination moved.
+    moved = retarget_links(source, lambda destination: "new.md" if destination == hrefs[0] else None)
+
+    assert [link.href for link in site_links(source)] == hrefs
+    assert (moved.text, moved.stale, moved.uncounted) == (source, ((line, hrefs[0]),), ())
+
+
 def test_retarget_links_reads_an_attribute_list_value_past_an_escaped_brace() -> None:
     # The site reads `\}` as an escape before the attribute list reads the value, which runs on to the '}' that
     # ends the list; asked as written or as read, the address is named.
