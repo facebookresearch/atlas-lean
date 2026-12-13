@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.BrauerZeroCycles
+public import MathlibExt.RepresentationTheory.Continuous.EnoughInjectives
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 
@@ -44,13 +45,6 @@ open _root_.CategoryTheory _root_.AlgebraicGeometry
 open BrauerCoefficients BrauerEvaluation BrauerInteroperability
 open BrauerCorestriction BrauerLocalInvariant BrauerZeroCycles IntegerSchemeChow
 open DiscreteGModules
-
-/-- For every topological group $G$, the category of discrete $G$-modules (`ContinuousGModule`:
-abelian groups with an action of $G$ that is continuous for the discrete topology) has enough
-injectives. -/
-public def_wanted source_enough_injectives (G : Type) [Group G]
-    [TopologicalSpace G] [IsTopologicalGroup G] :
-    EnoughInjectives (ContinuousGModule.{0, 0} G)
 
 /-- The absolute Galois group of every field $K$, with its Krull topology, is compact. -/
 public def_wanted source_absolute_galois_compact (K : Type) [Field K] :
@@ -307,10 +301,6 @@ public theorem_wanted completed_evaluation_on_cycles
         cycleEvaluation X ❰source_field_gm_comparison❱ (❰source_residue_field_data❱ k X) a c := by
   rw [BrauerArithmeticCompletion.completedEvaluation_unit]
   exact (❰zero_cycle_descent❱ k X a).property c
-
-private def check_source_enough_injectives (G : Type) [Group G]
-    [TopologicalSpace G] [IsTopologicalGroup G] :
-    DefWanted (EnoughInjectives (ContinuousGModule.{0, 0} G)) := source_enough_injectives G
 
 private def check_source_absolute_galois_compact (K : Type) [Field K] :
     DefWanted (CompactSpace (Field.absoluteGaloisGroup K)) := source_absolute_galois_compact K
