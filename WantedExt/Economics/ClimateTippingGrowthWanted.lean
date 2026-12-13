@@ -81,7 +81,7 @@ with $B = 1$ always. Welfare is $W = \int_0^∞ e^{-ρBar·t}U(C(t))\,dt$ when c
 positive on $[0, ∞)$ and the discounted flow is integrable. A plan gives the followed path for
 each $T > 0$ plus the no-tip path, all feasible, agreeing across dates before the tip. Its
 expected welfare is $EW = \int_0^∞ W(T)f(T)\,dT + (1 - \int_0^∞ f(T)\,dT)·W_{never}$. An optimal
-plan maximizes expected welfare over all plans.
+plan maximizes expected welfare over all plans that have an expected welfare.
 
 Nonnegativity, strictly positive consumption, the signs of the initial stocks, hazard
 nonnegativity and continuity, the concavity domains, the constant-returns scaling, twice
