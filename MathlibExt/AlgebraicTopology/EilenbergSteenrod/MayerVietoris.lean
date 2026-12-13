@@ -56,20 +56,10 @@ end IsExcisive
 /-- The abstract Mayer--Vietoris boundary, natural in ordered covers. -/
 noncomputable def mayerVietorisBoundaryNatTrans
     (E : HomologyTheoryData.{w} C) [E.IsExcisive] (n : ℤ) :
-    spaceFunctor ⋙ E.H n ⟶ interFunctor ⋙ E.H (n - 1) := by
-  let excisionMap := Functor.whiskerRight excisionNatTrans (E.Hₚ n)
-  letI (U : OrderedTwoSetCover.{w}) : IsIso (excisionMap.app U) :=
-    HomologyTheoryData.IsExcisive.isIso_map_excision
-      n U.X U.left U.right U.interior_cover
-  let excisionIso :
-      rightInterPairFunctor ⋙ E.Hₚ n ≅ spaceLeftPairFunctor ⋙ E.Hₚ n :=
-    NatIso.ofComponents
-      (fun U => asIso (excisionMap.app U))
-      (fun f => excisionMap.naturality f)
-  exact
-    Functor.whiskerLeft spaceLeftPairFunctor (E.toRelativeNatTrans n) ≫
-      excisionIso.inv ≫
-        Functor.whiskerLeft rightInterPairFunctor (E.δ n (n - 1))
+    spaceFunctor ⋙ E.H n ⟶ interFunctor ⋙ E.H (n - 1) :=
+  Functor.whiskerLeft spaceLeftPairFunctor (E.toRelativeNatTrans n) ≫
+    (IsExcisive.orderedTwoSetCoverExcisionNatIso E n).inv ≫
+      Functor.whiskerLeft rightInterPairFunctor (E.δ n (n - 1))
 
 /-- The abstract Mayer--Vietoris connecting morphism at an ordered cover. -/
 noncomputable abbrev mayerVietorisBoundary
@@ -92,8 +82,7 @@ public theorem mayerVietorisBoundary_comp_rangeIso_snd
       dsimp only [g]
       rw [Functor.map_comp]
       let _ : IsIso ((E.Hₚ n).map (excisionNatTrans.app U)) :=
-        HomologyTheoryData.IsExcisive.isIso_map_excision
-          n U.X U.left U.right U.interior_cover
+        ((IsExcisive.orderedTwoSetCoverExcisionNatIso E n).app U).isIso_hom
       infer_instance
     E.mayerVietorisBoundary n U ≫
         (E.H (n - 1)).map (TopPair.Hom.snd e.hom) =
@@ -106,8 +95,7 @@ public theorem mayerVietorisBoundary_comp_rangeIso_snd
   let f := excisionNatTrans.app U
   let g : Q ⟶ spaceLeftPairFunctor.obj U := e.inv ≫ f
   let _ : IsIso ((E.Hₚ n).map f) :=
-    HomologyTheoryData.IsExcisive.isIso_map_excision
-      n U.X U.left U.right U.interior_cover
+    ((IsExcisive.orderedTwoSetCoverExcisionNatIso E n).app U).isIso_hom
   let _ : IsIso ((E.Hₚ n).map g) := by
     dsimp only [g]
     rw [Functor.map_comp]
@@ -171,12 +159,8 @@ theorem mayerVietorisBoundary_naturality_theory
         (F.mayerVietorisBoundaryNatTrans n).app U := by
   let eE := (E.Hₚ n).map (excisionNatTrans.app U)
   let eF := (F.Hₚ n).map (excisionNatTrans.app U)
-  let _ : IsIso eE :=
-    HomologyTheoryData.IsExcisive.isIso_map_excision
-      n U.X U.left U.right U.interior_cover
-  let _ : IsIso eF :=
-    HomologyTheoryData.IsExcisive.isIso_map_excision
-      n U.X U.left U.right U.interior_cover
+  let _ : IsIso eE := ((IsExcisive.orderedTwoSetCoverExcisionNatIso E n).app U).isIso_hom
+  let _ : IsIso eF := ((IsExcisive.orderedTwoSetCoverExcisionNatIso F n).app U).isIso_hom
   have hExcision : eE ≫ (f.homₚ n).app (spaceLeftPairFunctor.obj U) =
       (f.homₚ n).app (rightInterPairFunctor.obj U) ≫ eF :=
     (f.homₚ n).naturality (excisionNatTrans.app U)
@@ -418,6 +402,31 @@ private lemma mvBiprodMapComp {A B A' B' A'' B'' : C}
     biprod.map f g ≫ biprod.map f' g' = biprod.map (f ≫ f') (g ≫ g') := by
   apply biprod.hom_ext' <;> simp [Category.assoc]
 
+/-- For homology theories `E`, `F` valued in a preadditive category with binary
+biproducts, a morphism `f : E ⟶ F`, a degree `m` and an ordered two-set cover `U`, the
+Mayer--Vietoris map from the intersection of `U` to the biproduct of its pieces commutes
+with the components of `f`. -/
+private theorem mayerVietorisToPiecesNatTrans_naturality_theory
+    {E F : HomologyTheoryData.{w} C} (f : E ⟶ F) (m : ℤ) (U : OrderedTwoSetCover.{w}) :
+    (E.mayerVietorisToPiecesNatTrans m).app U ≫
+        biprod.map ((f.hom m).app (leftFunctor.obj U)) ((f.hom m).app (rightFunctor.obj U)) =
+      (f.hom m).app (interFunctor.obj U) ≫ (F.mayerVietorisToPiecesNatTrans m).app U := by
+  change biprod.lift ((E.H m).map (interToLeft.app U))
+        (-((E.H m).map (interToRight.app U))) ≫
+      biprod.map ((f.hom m).app (leftFunctor.obj U))
+        ((f.hom m).app (rightFunctor.obj U)) =
+    (f.hom m).app (interFunctor.obj U) ≫
+      biprod.lift ((F.H m).map (interToLeft.app U))
+        (-((F.H m).map (interToRight.app U)))
+  apply biprod.hom_ext
+  · rw [Category.assoc, biprod.map_fst, ← Category.assoc,
+      biprod.lift_fst, Category.assoc, biprod.lift_fst]
+    exact (f.hom m).naturality (interToLeft.app U)
+  · rw [Category.assoc, biprod.map_snd, ← Category.assoc,
+      biprod.lift_snd, Category.assoc, biprod.lift_snd,
+      Preadditive.comp_neg, Preadditive.neg_comp]
+    rw [(f.hom m).naturality (interToRight.app U)]
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The morphism of Mayer--Vietoris sequences induced by a theory morphism. -/
 noncomputable def mayerVietorisSequenceHom
@@ -433,22 +442,7 @@ noncomputable def mayerVietorisSequenceHom
     ((f.hom (n - 1)).app (interFunctor.obj U))
     (biprod.map ((f.hom (n - 1)).app (leftFunctor.obj U))
       ((f.hom (n - 1)).app (rightFunctor.obj U)))
-    (by
-      change biprod.lift ((E.H n).map (interToLeft.app U))
-            (-((E.H n).map (interToRight.app U))) ≫
-          biprod.map ((f.hom n).app (leftFunctor.obj U))
-            ((f.hom n).app (rightFunctor.obj U)) =
-        (f.hom n).app (interFunctor.obj U) ≫
-          biprod.lift ((F.H n).map (interToLeft.app U))
-            (-((F.H n).map (interToRight.app U)))
-      apply biprod.hom_ext
-      · rw [Category.assoc, biprod.map_fst, ← Category.assoc,
-          biprod.lift_fst, Category.assoc, biprod.lift_fst]
-        exact (f.hom n).naturality (interToLeft.app U)
-      · rw [Category.assoc, biprod.map_snd, ← Category.assoc,
-          biprod.lift_snd, Category.assoc, biprod.lift_snd,
-          Preadditive.comp_neg, Preadditive.neg_comp]
-        rw [(f.hom n).naturality (interToRight.app U)])
+    (by exact mayerVietorisToPiecesNatTrans_naturality_theory f n U)
     (by
       change biprod.desc ((E.H n).map (leftToSpace.app U))
             ((E.H n).map (rightToSpace.app U)) ≫
@@ -463,22 +457,7 @@ noncomputable def mayerVietorisSequenceHom
       · rw [biprod.inr_desc_assoc, biprod.inr_map_assoc, biprod.inr_desc]
         exact (f.hom n).naturality (rightToSpace.app U))
     (mayerVietorisBoundary_naturality_theory f n U)
-    (by
-      change biprod.lift ((E.H (n - 1)).map (interToLeft.app U))
-            (-((E.H (n - 1)).map (interToRight.app U))) ≫
-          biprod.map ((f.hom (n - 1)).app (leftFunctor.obj U))
-            ((f.hom (n - 1)).app (rightFunctor.obj U)) =
-        (f.hom (n - 1)).app (interFunctor.obj U) ≫
-          biprod.lift ((F.H (n - 1)).map (interToLeft.app U))
-            (-((F.H (n - 1)).map (interToRight.app U)))
-      apply biprod.hom_ext
-      · rw [Category.assoc, biprod.map_fst, ← Category.assoc,
-          biprod.lift_fst, Category.assoc, biprod.lift_fst]
-        exact (f.hom (n - 1)).naturality (interToLeft.app U)
-      · rw [Category.assoc, biprod.map_snd, ← Category.assoc,
-          biprod.lift_snd, Category.assoc, biprod.lift_snd,
-          Preadditive.comp_neg, Preadditive.neg_comp]
-        rw [(f.hom (n - 1)).naturality (interToRight.app U)])
+    (by exact mayerVietorisToPiecesNatTrans_naturality_theory f (n - 1) U)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Natural transformation of Mayer--Vietoris sequence functors induced by a theory morphism. -/
@@ -488,22 +467,22 @@ noncomputable def mayerVietorisSequenceNatTrans
     E.mayerVietorisSequenceFunctor n ⟶ F.mayerVietorisSequenceFunctor n where
   app U := mayerVietorisSequenceHom f n U
   naturality U V g := by
+    have hPieces (m : ℤ) :
+        biprod.map ((E.H m).map (leftFunctor.map g)) ((E.H m).map (rightFunctor.map g)) ≫
+            biprod.map ((f.hom m).app (leftFunctor.obj V))
+              ((f.hom m).app (rightFunctor.obj V)) =
+          biprod.map ((f.hom m).app (leftFunctor.obj U))
+              ((f.hom m).app (rightFunctor.obj U)) ≫
+            biprod.map ((F.H m).map (leftFunctor.map g)) ((F.H m).map (rightFunctor.map g)) := by
+      rw [mvBiprodMapComp, mvBiprodMapComp,
+        (f.hom m).naturality (leftFunctor.map g),
+        (f.hom m).naturality (rightFunctor.map g)]
     apply ComposableArrows.hom_ext₄
     · change (E.H n).map (interFunctor.map g) ≫
           (f.hom n).app (interFunctor.obj V) =
         (f.hom n).app (interFunctor.obj U) ≫ (F.H n).map (interFunctor.map g)
       exact (f.hom n).naturality (interFunctor.map g)
-    · change biprod.map ((E.H n).map (leftFunctor.map g))
-            ((E.H n).map (rightFunctor.map g)) ≫
-          biprod.map ((f.hom n).app (leftFunctor.obj V))
-            ((f.hom n).app (rightFunctor.obj V)) =
-        biprod.map ((f.hom n).app (leftFunctor.obj U))
-            ((f.hom n).app (rightFunctor.obj U)) ≫
-          biprod.map ((F.H n).map (leftFunctor.map g))
-            ((F.H n).map (rightFunctor.map g))
-      rw [mvBiprodMapComp, mvBiprodMapComp,
-        (f.hom n).naturality (leftFunctor.map g),
-        (f.hom n).naturality (rightFunctor.map g)]
+    · exact hPieces n
     · change (E.H n).map (spaceFunctor.map g) ≫
           (f.hom n).app (spaceFunctor.obj V) =
         (f.hom n).app (spaceFunctor.obj U) ≫ (F.H n).map (spaceFunctor.map g)
@@ -513,17 +492,7 @@ noncomputable def mayerVietorisSequenceNatTrans
         (f.hom (n - 1)).app (interFunctor.obj U) ≫
           (F.H (n - 1)).map (interFunctor.map g)
       exact (f.hom (n - 1)).naturality (interFunctor.map g)
-    · change biprod.map ((E.H (n - 1)).map (leftFunctor.map g))
-            ((E.H (n - 1)).map (rightFunctor.map g)) ≫
-          biprod.map ((f.hom (n - 1)).app (leftFunctor.obj V))
-            ((f.hom (n - 1)).app (rightFunctor.obj V)) =
-        biprod.map ((f.hom (n - 1)).app (leftFunctor.obj U))
-            ((f.hom (n - 1)).app (rightFunctor.obj U)) ≫
-          biprod.map ((F.H (n - 1)).map (leftFunctor.map g))
-            ((F.H (n - 1)).map (rightFunctor.map g))
-      rw [mvBiprodMapComp, mvBiprodMapComp,
-        (f.hom (n - 1)).naturality (leftFunctor.map g),
-        (f.hom (n - 1)).naturality (rightFunctor.map g)]
+    · exact hPieces (n - 1)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The Mayer--Vietoris sequence, functorial in both the excisive homology theory and the

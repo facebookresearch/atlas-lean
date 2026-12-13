@@ -101,16 +101,28 @@ open MeasureTheory ProbabilityTheory
 
 variable {m : ℕ}
 
-/-- **Storey's estimator of the proportion of true nulls** with tuning parameter `lam`, in the
-finite-sample form used by Storey, Taylor and Siegmund (2004, Theorem 3):
-`π̂₀(lam) = (#{j : p j > lam} + 1) / ((1 - lam) m)`. The `+ 1` keeps `π̂₀ > 0` when `0 < m`
-and `lam < 1`, and is used in the FDR proof (`sum_integral_inv_storeyPi0Plus1_update_le`). -/
+/-- **Storey’s estimator of the proportion of true nulls.** For $\lambda \in \mathbb{R}$ and
+$p \in \mathbb{R}^m$, Storey's finite-sample (plus-one) estimator of the proportion of true nulls is
+$\hat\pi_0(\lambda) = (\#\{j : p_j > \lambda\} + 1)/((1 - \lambda)m)$, taking $x/0 = 0$.
+
+Source: J. D. Storey, J. E. Taylor and D. Siegmund, "Strong control, conservative point estimation
+and simultaneous conservative consistency of false discovery rates: a unified approach", *Journal of
+the Royal Statistical Society Series B* 66 (2004), 187–205, §2.2, display before (6), where the
+formula is used for a nonempty family and $0 < \lambda < 1$; the zero-denominator convention is not
+theirs. -/
 noncomputable def storeyPi0Plus1 (lam : ℝ) (p : Fin m → ℝ) : ℝ :=
   (((Finset.univ.filter fun j => lam < p j).card : ℝ) + 1) / ((1 - lam) * m)
 
-/-- The thresholds of the **Storey-BH** step-up procedure: BH at the adaptive level
-`q / π̂₀(lam)`, capped at `lam`, so the `k`-th threshold is `min lam (q k / (m π̂₀(lam)))`. Only
-p-values `≤ lam` can be rejected (Storey, Taylor and Siegmund 2004, Theorem 3). -/
+/-- **Storey–Benjamini–Hochberg thresholds.** For $q, \lambda \in \mathbb{R}$, $p \in \mathbb{R}^m$
+and $k \in \mathbb{N}$, the $k$-th Storey-BH threshold is $\min(\lambda, qk/(m\hat\pi_0(\lambda)))$,
+where $\hat\pi_0(\lambda) = (\#\{j : p_j > \lambda\} + 1)/((1-\lambda)m)$ is the finite-sample
+(plus-one) Storey estimator: Benjamini–Hochberg at the adaptive level $q/\hat\pi_0$, capped at
+$\lambda$. Real division and inversion use $x/0 = 0$ and $0^{-1} = 0$.
+
+Source: J. D. Storey, J. E. Taylor and D. Siegmund, "Strong control, conservative point estimation
+and simultaneous conservative consistency of false discovery rates: a unified approach", *Journal of
+the Royal Statistical Society Series B* 66 (2004), 187–205, §2.2, (5)–(6); the threshold here
+extends their finite-sample capped procedure beyond its statistical domain. -/
 noncomputable def storeyThreshold (q lam : ℝ) (p : Fin m → ℝ) (k : ℕ) : ℝ :=
   min lam (q / storeyPi0Plus1 lam p * k / m)
 
@@ -574,34 +586,17 @@ private theorem sum_integral_loo_le_one {Ω : Type*} [MeasurableSpace Ω] (μ : 
         (integrable_const 1) hpt
     _ = 1 := by simp
 
-/-- **Storey-BH controls the FDR at level `q` under independence** (Storey, Taylor and Siegmund
-2004, Theorem 3). Let `H0` be the set of true nulls. Assume
+/-- **Storey–Benjamini–Hochberg controls the false discovery rate under independence.** Let
+$p_1, \dots, p_m$ be measurable p-values on a probability space and $H_0$ the true nulls, each
+true-null p-value valid and independent of the vector of the other p-values. Then for $q \ge 0$ and
+$0 \le \lambda < 1$, the Storey-BH procedure has false discovery rate at most $q$.
 
-* every true-null p-value `p i` is valid (super-uniform: `μ {p i ≤ t} ≤ t` for `t ∈ [0, 1]`);
-* every true-null p-value `p i` is independent of the vector of all other p-values
-  `(p j)_{j ≠ i}` (implied by mutual independence, `iIndepFun`; the false-null p-values may be
-  arbitrarily dependent among themselves);
-* the tuning parameter `lam ∈ [0, 1)` is fixed, i.e. chosen without looking at the data.
-
-Then BH run at the adaptive level `q / π̂₀(lam)`, with Storey's estimator
-`π̂₀(lam) = (#{p j > lam} + 1) / ((1 - lam) m)` and thresholds capped at `lam`
-(`storeyBHRejections`), has false discovery rate at most `q`, for every `q ≥ 0`.
-
-Unlike plain BH (`E[FDP] ≤ q |H0| / m`), the bound does not shrink with `|H0| / m`: the adaptive
-level spends the slack. The proof goes through the interaction of the adaptive threshold with the
-p-values, not through `E[π̂₀] ≥ |H0| / m` (which holds, `TwoGroupsTesting.le_integral_storeyPi0`
-and `le_integral_storeyPi0Plus1`, but does not suffice). On `{i rejected}` we have `p i ≤ lam`,
-so `π̂₀` does not depend on `p i` and the
-leave-one-out property (`storeyBH_leave_one_out`) gives
-`E[1{i ∈ R} / |R|] ≤ q (1 - lam) E[1 / (N_i + 1)]`, where `N_i` counts the *other* p-values above
-`lam`; then `∑_{i ∈ H0} (1 - lam) E[1 / (N_i + 1)] ≤ 1`
-(`sum_integral_inv_storeyPi0Plus1_update_le`). (For `m = 0` both sides are `0`.)
-
-Source: J. D. Storey, J. E. Taylor and D. Siegmund, *Strong control, conservative point
-estimation and simultaneous conservative consistency of false discovery rates: a unified
-approach*, J. R. Statist. Soc. B 66 (2004), 187–205, Theorem 3; the leave-one-out argument
-follows G. Blanchard and É. Roquain, *Adaptive false discovery rate control under independence and
-dependence*, J. Mach. Learn. Res. 10 (2009), 2837–2871. -/
+Source: J. D. Storey, J. E. Taylor and D. Siegmund, *Strong control, conservative point estimation
+and simultaneous conservative consistency of false discovery rates: a unified approach*, J. R.
+Statist. Soc. B 66 (2004), 187–205, Theorem 3, for $\lambda > 0$ (the case $\lambda = 0$ is not in
+the source); the leave-one-out argument follows G. Blanchard and É. Roquain, *Adaptive false
+discovery rate control under independence and dependence*, J. Mach. Learn. Res. 10 (2009),
+2837–2871. -/
 theorem integral_falseDiscoveryProportion_storeyBHRejections_le {Ω : Type*}
     [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ)
     (hp : ∀ i, Measurable (p i)) (H0 : Finset (Fin m))
@@ -628,14 +623,11 @@ theorem integral_falseDiscoveryProportion_storeyBHRejections_le {Ω : Type*}
     _ ≤ q * 1 := mul_le_mul_of_nonneg_left hsum hq
     _ = q := mul_one q
 
-/-- **The property of Storey's estimator that the FDR proof uses.** Let `π̂₀⁽ⁱ⁾` be Storey's
-estimator computed with `p i` replaced by `0` (equivalently, from the other p-values). If each
-true-null p-value is valid and independent of the other p-values, then
-`∑_{i ∈ H0} E[1 / π̂₀⁽ⁱ⁾] ≤ m`, for `0 ≤ lam < 1`. Combined with the leave-one-out property this
-gives
-`E[FDP] ≤ ∑_{i ∈ H0} (q / m) E[1 / π̂₀⁽ⁱ⁾] ≤ q`. This is a bound on the *inverse* of the
-leave-one-out estimator; conservativeness in expectation, `E[π̂₀] ≥ |H0| / m`
-(`TwoGroupsTesting.le_integral_storeyPi0`), does not imply it (Jensen goes the wrong way). -/
+/-- **Expected inverse leave-one-out Storey estimators.** Let $p_1, \dots, p_m$ be measurable
+p-values on a probability space, each true-null p-value valid and independent of the other p-values,
+$0 \le \lambda < 1$, and $\hat\pi_0^{(i)}$ the finite-sample (plus-one) Storey estimator
+$\hat\pi_0(\lambda) = (\#\{j : p_j > \lambda\} + 1)/((1-\lambda)m)$ computed with $p_i$ replaced by
+$0$. Then $\sum_{i \in H_0}\mathbb{E}[1/\hat\pi_0^{(i)}] \le m$. -/
 theorem sum_integral_inv_storeyPi0Plus1_update_le {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i))
     (H0 : Finset (Fin m))
@@ -651,16 +643,35 @@ theorem sum_integral_inv_storeyPi0Plus1_update_le {Ω : Type*} [MeasurableSpace 
           (fun i hi => valid_measureReal_le (hnull i hi) hlam0 hlam1.le) hlam0) (Nat.cast_nonneg m)
     _ = m := mul_one _
 
-/-- **Bridge to Storey's (2002) estimator on main.** `storeyPi0Plus1` is
-`TwoGroupsTesting.storeyPi0` plus the finite-sample correction `1 / ((1 - lam) m)`. -/
+/-- **Storey’s finite-sample estimator and the original estimator.** For any
+$\lambda \in \mathbb{R}$ and $p \in \mathbb{R}^m$, put $W = \#\{j : p_j > \lambda\}$ and
+$d = (1 - \lambda)m$. The corrected estimator $(W + 1)/d$ equals $W/d + 1/d$, with division by zero
+equal to zero. The identity is algebraic.
+
+Source: J. D. Storey, "A direct approach to false discovery rates", *Journal of the Royal
+Statistical Society Series B* 64 (2002), 479–498, §3, (6), for $W/d$.
+
+Source: J. D. Storey, J. E. Taylor and D. Siegmund, "Strong control, conservative point estimation
+and simultaneous conservative consistency of false discovery rates: a unified approach", *Journal of
+the Royal Statistical Society Series B* 66 (2004), 187–205, §2.2, display before (6), for
+$(W + 1)/d$, with $\lambda > 0$. -/
 theorem storeyPi0Plus1_eq_storeyPi0_add (lam : ℝ) (p : Fin m → ℝ) :
     storeyPi0Plus1 lam p =
       TwoGroupsTesting.storeyPi0 lam p + 1 / ((1 - lam) * m) := by
   rw [storeyPi0Plus1, TwoGroupsTesting.storeyPi0, add_div, mul_comm (m : ℝ)]
 
-/-- The `+ 1` estimator dominates Storey's (2002) estimator pointwise for `lam ≤ 1`; with
-integrability this transfers `TwoGroupsTesting.le_integral_storeyPi0` to it
-(`le_integral_storeyPi0Plus1`). -/
+/-- **The finite-sample Storey estimator dominates the original.** For $\lambda \le 1$ and
+$p \in \mathbb{R}^m$, $W/((1 - \lambda)m) \le (W + 1)/((1 - \lambda)m)$, where
+$W = \#\{j : p_j > \lambda\}$ counts the entries strictly greater than $\lambda$ and division by
+zero is zero. The comparison is algebraic.
+
+Source: J. D. Storey, "A direct approach to false discovery rates", *Journal of the Royal
+Statistical Society Series B* 64 (2002), 479–498, §3, (6), for the original estimator.
+
+Source: J. D. Storey, J. E. Taylor and D. Siegmund, "Strong control, conservative point estimation
+and simultaneous conservative consistency of false discovery rates: a unified approach", *Journal of
+the Royal Statistical Society Series B* 66 (2004), 187–205, §2.2, display before (6), for the
+corrected estimator, with $\lambda > 0$. -/
 theorem storeyPi0_le_storeyPi0Plus1 {lam : ℝ} (hlam : lam ≤ 1) (p : Fin m → ℝ) :
     TwoGroupsTesting.storeyPi0 lam p ≤ storeyPi0Plus1 lam p := by
   rw [storeyPi0Plus1_eq_storeyPi0_add]
@@ -704,10 +715,13 @@ theorem indepFun_rest_of_iIndepFun {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
   exact (iIndepFun.indepFun_set {i} {j | j ≠ i} hST hindep hp).comp
     (measurable_pi_apply (⟨i, Set.mem_singleton i⟩ : ({i} : Set (Fin m)))) measurable_id
 
-/-- **Storey-BH FDR control for mutually independent p-values**: the special case of
-`integral_falseDiscoveryProportion_storeyBHRejections_le` under `iIndepFun`.
+/-- **Storey–Benjamini–Hochberg for mutually independent p-values.** Let $p_1, \dots, p_m$ be
+measurable, mutually independent p-values on a probability space with every true-null p-value valid.
+Then for $q \ge 0$ and $0 \le \lambda < 1$, the Storey-BH procedure has false discovery rate at most
+$q$.
 
-Source: Storey, Taylor and Siegmund (2004), Theorem 3. -/
+Source: Storey, Taylor and Siegmund (2004), Theorem 3, for $\lambda > 0$; the case $\lambda = 0$ is
+not in the source. -/
 theorem integral_falseDiscoveryProportion_storeyBHRejections_le_of_iIndepFun {Ω : Type*}
     [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ)
     (hp : ∀ i, Measurable (p i)) (hindep : iIndepFun p μ) (H0 : Finset (Fin m))

@@ -472,6 +472,33 @@ lemma isProbabilityMeasure_threeStageLaw (hα : 0 < α) (hq : 0 < q) (hσ : σ �
 private lemma ae_nonneg_subjectLaw (α q : ℝ) : ∀ᵐ θ ∂subjectLaw α q, 0 ≤ θ :=
   ae_nonneg_gammaMeasure _ _
 
+/-- Let `σ ≠ 0`, `s c ≥ 0` for all `c`, and `f ≥ 0` on `[0, ∞)`. For every `θ`, let
+`g ↦ f (θ * ∑ c, s c * g c)` be integrable under `cellFactorLaw σ C` with integral `ψ θ`, where
+`ψ` is integrable under `subjectLaw α q`. Then the iterated lower integral of
+`ofReal (f (∑ c, (s c * (θ * g c)).toNNReal))` over `g ~ cellFactorLaw σ C` and then
+`θ ~ subjectLaw α q` is `ofReal (∫ θ, ψ θ ∂subjectLaw α q)`. -/
+private lemma lintegral_ofReal_subjectLaw_cellFactorLaw (hσ : σ ≠ 0) {s : Fin C → ℝ}
+    (hs : ∀ c, 0 ≤ s c) {f ψ : ℝ → ℝ} (hf : ∀ x, 0 ≤ x → 0 ≤ f x)
+    (hint : ∀ θ, Integrable (fun g => f (θ * ∑ c, s c * g c)) (cellFactorLaw σ C))
+    (hψ : ∀ θ, ∫ g, f (θ * ∑ c, s c * g c) ∂cellFactorLaw σ C = ψ θ)
+    (hψint : Integrable ψ (subjectLaw α q)) :
+    ∫⁻ θ, ∫⁻ g, ENNReal.ofReal (f ((∑ c, (s c * (θ * g c)).toNNReal : ℝ≥0) : ℝ))
+      ∂cellFactorLaw σ C ∂subjectLaw α q = ENNReal.ofReal (∫ θ, ψ θ ∂subjectLaw α q) := by
+  have hpos : ∀ θ, 0 ≤ θ → 0 ≤ᵐ[cellFactorLaw σ C] fun g => f (θ * ∑ c, s c * g c) :=
+    fun θ hθ => by
+      filter_upwards [ae_nonneg_cellFactorLaw hσ] with g hg
+      exact hf _ (mul_nonneg hθ (Finset.sum_nonneg fun c _ => mul_nonneg (hs c) (hg c)))
+  rw [ofReal_integral_eq_lintegral_ofReal hψint]
+  · refine lintegral_congr_ae ?_
+    filter_upwards [ae_nonneg_subjectLaw α q] with θ hθ
+    rw [← hψ θ, ofReal_integral_eq_lintegral_ofReal (hint θ) (hpos θ hθ)]
+    refine lintegral_congr_ae ?_
+    filter_upwards [ae_nonneg_cellFactorLaw hσ] with g hg
+    rw [sum_toNNReal_eq hs hθ hg]
+  · filter_upwards [ae_nonneg_subjectLaw α q] with θ hθ
+    rw [← hψ θ]
+    exact integral_nonneg_of_ae (hpos θ hθ)
+
 -- `E[∑ c, K_c] = (∑ c, s_c) * q` under the joint law, as a lower integral.
 lemma lintegral_count_threeStageLaw (hα : 0 < α) (hq : 0 < q) (hσ : σ ≠ 0) {s : Fin C → ℝ}
     (hs : ∀ c, 0 ≤ s c) :
@@ -482,24 +509,11 @@ lemma lintegral_count_threeStageLaw (hα : 0 < α) (hq : 0 < q) (hσ : σ ≠ 0)
   rw [lintegral_threeStageLaw hα hq hσ s fun n => ENNReal.ofReal n]
   simp_rw [lintegral_ofReal_poissonMeasure]
   have hint := (memLp_sum_cellFactorLaw hσ s).integrable one_le_two
-  have step : ∀ᵐ θ ∂subjectLaw α q,
-      ∫⁻ g, ENNReal.ofReal ((∑ c, (s c * (θ * g c)).toNNReal : ℝ≥0) : ℝ) ∂cellFactorLaw σ C =
-        ENNReal.ofReal (θ * ∑ c, s c) := by
-    filter_upwards [ae_nonneg_subjectLaw α q] with θ hθ
-    have h1 : ∀ᵐ g ∂cellFactorLaw σ C,
-        ENNReal.ofReal ((∑ c, (s c * (θ * g c)).toNNReal : ℝ≥0) : ℝ) =
-          ENNReal.ofReal (θ * ∑ c, s c * g c) := by
-      filter_upwards [ae_nonneg_cellFactorLaw hσ] with g hg
-      rw [sum_toNNReal_eq hs hθ hg]
-    rw [lintegral_congr_ae h1, ← ofReal_integral_eq_lintegral_ofReal (hint.const_mul θ)]
-    · rw [integral_const_mul, integral_sum_cellFactorLaw hσ s]
-    · filter_upwards [ae_nonneg_cellFactorLaw hσ] with g hg
-      exact mul_nonneg hθ (Finset.sum_nonneg fun c _ => mul_nonneg (hs c) (hg c))
-  rw [lintegral_congr_ae step, ← ofReal_integral_eq_lintegral_ofReal
-    (f := fun θ => θ * ∑ c, s c) ((integrable_id_subjectLaw hα hq).mul_const _)]
-  · rw [integral_mul_const, integral_id_subjectLaw hα hq, mul_comm]
-  · filter_upwards [ae_nonneg_subjectLaw α q] with θ hθ
-    exact mul_nonneg hθ (Finset.sum_nonneg fun c _ => hs c)
+  have hmean : ∀ θ : ℝ, ∫ g, θ * ∑ c, s c * g c ∂cellFactorLaw σ C = θ * ∑ c, s c := fun θ => by
+    rw [integral_const_mul, integral_sum_cellFactorLaw hσ s]
+  rw [lintegral_ofReal_subjectLaw_cellFactorLaw hσ hs (f := fun x => x) (fun x hx => hx)
+    (fun θ => hint.const_mul θ) hmean ((integrable_id_subjectLaw hα hq).mul_const _),
+    integral_mul_const, integral_id_subjectLaw hα hq, mul_comm]
 
 -- `E[(∑ c, K_c)²]` under the joint law, as a lower integral.
 lemma lintegral_count_sq_threeStageLaw (hα : 0 < α) (hq : 0 < q) (hσ : σ ≠ 0) {s : Fin C → ℝ}
@@ -513,39 +527,21 @@ lemma lintegral_count_sq_threeStageLaw (hα : 0 < α) (hq : 0 < q) (hσ : σ ≠
   simp_rw [lintegral_ofReal_sq_poissonMeasure]
   have hm := memLp_sum_cellFactorLaw hσ s
   have hint := hm.integrable one_le_two
-  have hsq := hm.integrable_sq
   set B := (∑ c, s c) ^ 2 + σ ^ 2 * ∑ c, s c ^ 2 with hB
-  have step : ∀ᵐ θ ∂subjectLaw α q,
-      ∫⁻ g, ENNReal.ofReal (((∑ c, (s c * (θ * g c)).toNNReal : ℝ≥0) : ℝ) +
-          ((∑ c, (s c * (θ * g c)).toNNReal : ℝ≥0) : ℝ) ^ 2) ∂cellFactorLaw σ C =
-        ENNReal.ofReal (θ * ∑ c, s c + θ ^ 2 * B) := by
-    filter_upwards [ae_nonneg_subjectLaw α q] with θ hθ
-    have h1 : ∀ᵐ g ∂cellFactorLaw σ C,
-        ENNReal.ofReal (((∑ c, (s c * (θ * g c)).toNNReal : ℝ≥0) : ℝ) +
-          ((∑ c, (s c * (θ * g c)).toNNReal : ℝ≥0) : ℝ) ^ 2) =
-          ENNReal.ofReal (θ * ∑ c, s c * g c + θ ^ 2 * (∑ c, s c * g c) ^ 2) := by
-      filter_upwards [ae_nonneg_cellFactorLaw hσ] with g hg
-      rw [sum_toNNReal_eq hs hθ hg]
-      ring_nf
-    rw [lintegral_congr_ae h1, ← ofReal_integral_eq_lintegral_ofReal
-      (f := fun g : Fin C → ℝ => θ * ∑ c, s c * g c + θ ^ 2 * (∑ c, s c * g c) ^ 2)
-      ((hint.const_mul θ).add (hsq.const_mul (θ ^ 2)))]
-    · rw [integral_add (hint.const_mul θ) (hsq.const_mul (θ ^ 2)), integral_const_mul,
-        integral_const_mul, integral_sum_cellFactorLaw hσ s, integral_sum_sq_cellFactorLaw hσ s]
-    · filter_upwards [ae_nonneg_cellFactorLaw hσ] with g hg
-      have : 0 ≤ ∑ c, s c * g c := Finset.sum_nonneg fun c _ => mul_nonneg (hs c) (hg c)
-      positivity
+  have hmoment : ∀ θ : ℝ, ∫ g, θ * ∑ c, s c * g c + (θ * ∑ c, s c * g c) ^ 2 ∂cellFactorLaw σ C =
+      θ * ∑ c, s c + θ ^ 2 * B := fun θ => by
+    rw [integral_add (hint.const_mul θ) (hm.const_mul θ).integrable_sq, integral_const_mul,
+      integral_sum_cellFactorLaw hσ s]
+    simp_rw [mul_pow, integral_const_mul]
+    rw [integral_sum_sq_cellFactorLaw hσ s]
   have hθ1 : Integrable (fun θ : ℝ => θ) (subjectLaw α q) := integrable_id_subjectLaw hα hq
   have hθ2 := integrable_sq_subjectLaw hα hq
-  rw [lintegral_congr_ae step, ← ofReal_integral_eq_lintegral_ofReal
-    (f := fun θ => θ * ∑ c, s c + θ ^ 2 * B) ((hθ1.mul_const _).add (hθ2.mul_const _))]
-  · rw [integral_add (hθ1.mul_const _) (hθ2.mul_const _), integral_mul_const,
-      integral_mul_const, integral_id_subjectLaw hα hq, integral_sq_subjectLaw hα hq]
-    ring_nf
-  · filter_upwards [ae_nonneg_subjectLaw α q] with θ hθ
-    have : 0 ≤ ∑ c, s c := Finset.sum_nonneg fun c _ => hs c
-    have : 0 ≤ B := by positivity
-    positivity
+  rw [lintegral_ofReal_subjectLaw_cellFactorLaw hσ hs (f := fun x => x + x ^ 2)
+    (fun x hx => by positivity) (fun θ => (hint.const_mul θ).add (hm.const_mul θ).integrable_sq)
+    hmoment ((hθ1.mul_const _).add (hθ2.mul_const _)),
+    integral_add (hθ1.mul_const _) (hθ2.mul_const _), integral_mul_const, integral_mul_const,
+    integral_id_subjectLaw hα hq, integral_sq_subjectLaw hα hq]
+  ring_nf
 
 -- Mean, second moment and square integrability of the pseudobulk count under the joint law.
 lemma integral_count_threeStageLaw (hα : 0 < α) (hq : 0 < q) (hσ : σ ≠ 0) {s : Fin C → ℝ}

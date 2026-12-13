@@ -14,8 +14,7 @@ public import MathlibExt.CategoryTheory.Sites.Point.SkyscraperGerms
 
 The coordinates of the unit into a skyscraper sheaf are the canonical
 maps into the stalk colimit. The counit reads the coordinate indexed by
-the chosen point of a neighborhood. These formulas use the native
-stalk/skyscraper hom-equivalence.
+the chosen point of a neighborhood. These formulas use the stalk/skyscraper hom-equivalence.
 -/
 
 @[expose] public noncomputable section
@@ -30,7 +29,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (Φ : J.Point.{w}) {A : Type uA} [Category.{vA} A]
   [HasProducts.{w} A] [HasColimitsOfSize.{w, w} A]
 
-/-- Transposing a map from the stalk gives its value on each raw section
+/-- Transposing a map from the stalk gives its value on each section
 representative as a coordinate of the skyscraper sheaf. -/
 @[reassoc]
 theorem skyscraperSheafAdjunction_homEquiv_app_π {F : Sheaf J A} {M : A}
@@ -45,7 +44,7 @@ theorem skyscraperSheafAdjunction_homEquiv_app_π {F : Sheaf J A} {M : A}
       g.app (op X) ≫ Pi.π (fun (_ : Φ.fiber.obj X) ↦ M) x) h).trans
     (Φ.skyscraperPresheafHomEquiv_app_π f X x)
 
-/-- The actual skyscraper/stalk counit reads the specified coordinate
+/-- The skyscraper/stalk counit reads the specified coordinate
 of a section representing a stalk element. -/
 @[reassoc]
 theorem toPresheafFiber_skyscraperSheafAdjunction_counit (M : A)

@@ -7,20 +7,37 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-/- Portions adapted from AxiomMath/Stacks, licensed under Apache 2.0. -/
+/-
+Portions adapted from AxiomMath/Stacks, licensed under Apache 2.0.
+
+Source files:
+* StacksFrontier/AlgebraicGeometry/EtaleCohomology/GlobalSectionsClosed/InverseImage.lean
+* StacksFrontier/AlgebraicGeometry/EtaleCohomology/BaseChangeContinuous.lean
+Repository: https://github.com/AxiomMath/Stacks
+Revision: ea58435651f8d008abd1b5ec5e534e75a56957bb
+License: Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Modifications: use the restricted-over pullback functor and its finite-limit
+instance, and compare it with the existing geometric and Kummer functors.
+-/
 
 public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
 public import Mathlib.CategoryTheory.Limits.MorphismProperty
+public import MathlibExt.AlgebraicGeometry.SmallEtaleGeometry
+public import MathlibExt.AlgebraicGeometry.SmallEtaleKummerFunctoriality
 
 /-!
 # Base change on small étale sites
 
 A scheme morphism `f : X ⟶ Y` induces the base-change functor
 `Y.Etale ⥤ X.Etale`. It is continuous and preserves finite limits. Its object
-formula is the native pullback, and its compositor is the native compositor
+formula is the pullback, and its compositor is the compositor
 for restricted over categories. Direct images of sheaves consequently compose
 for arbitrary coefficient categories.
+
+## References
+
+* The Stacks Project, Section 59.36, Tags 03PZ, 03Q0 and 03Q1.
 -/
 
 @[expose] public section
@@ -33,18 +50,36 @@ universe u uA vA
 
 namespace AlgebraicGeometry.Scheme
 
-/-- Base change between small étale sites, using the native restricted-over
-pullback functor. -/
+/-- A morphism `f : X ⟶ Y` induces the base-change functor `Y.Etale ⥤ X.Etale`. -/
 def smallEtaleBaseChange {X Y : Scheme.{u}} (f : X ⟶ Y) : Y.Etale ⥤ X.Etale :=
-  letI : MorphismProperty.HasPullbacksAlong
-      (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) f := ⟨fun _ _ ↦ inferInstance⟩
-  letI : MorphismProperty.IsStableUnderBaseChangeAlong
-      (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) f :=
+  let _ : MorphismProperty.HasPullbacksAlong (@AlgebraicGeometry.Etale.{u}) f :=
+    ⟨fun _ _ ↦ inferInstance⟩
+  let _ : MorphismProperty.IsStableUnderBaseChangeAlong (@AlgebraicGeometry.Etale.{u}) f :=
     ⟨fun pb hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hg⟩
-  MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) ⊤ f
+  MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale.{u}) ⊤ f
 
-/-- The underlying base-change object is the native pullback, with the factors
-in the order `X ×_Y V`. -/
+/-- For `f : X ⟶ Y`, the restricted-over pullback `Y.Etale ⥤ X.Etale`
+is naturally isomorphic to the functor sending `V ⟶ Y` to `V ×_Y X ⟶ X`
+and each étale morphism to its pullback map. -/
+def smallEtaleBaseChangeGeometryIso {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    smallEtaleBaseChange f ≅
+      MathlibExt.AlgebraicGeometry.SmallEtaleGeometry.etaleBaseChange f :=
+  NatIso.ofComponents (fun _ ↦ Iso.refl _) (by
+    intro U V a
+    simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]
+    apply (Scheme.Etale.forget X).map_injective
+    rfl)
+
+/-- For universe-zero schemes and `f : X ⟶ Y`, the functors
+`smallEtaleBaseChange f` and `SmallEtaleKummerFunctoriality.baseChange f`
+are naturally isomorphic. -/
+def smallEtaleBaseChangeKummerIso {X Y : Scheme.{0}} (f : X ⟶ Y) :
+    smallEtaleBaseChange f ≅
+      MathlibExt.AlgebraicGeometry.SmallEtaleKummerFunctoriality.baseChange f :=
+  Iso.refl _
+
+/-- For an étale morphism `V ⟶ Y`, the scheme underlying its base change
+along `f : X ⟶ Y` is isomorphic to `X ×_Y V`. -/
 def smallEtaleBaseChangeObjIso {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Etale) :
     ((smallEtaleBaseChange f).obj V).left ≅ pullback f V.hom :=
   pullbackSymmetry V.hom f
@@ -64,23 +99,8 @@ instance smallEtaleBaseChange_preservesFiniteLimits {X Y : Scheme.{u}} (f : X �
   let : P.HasPullbacksAlong f := ⟨fun _ _ ↦ inferInstance⟩
   let : P.IsStableUnderBaseChangeAlong f :=
     ⟨fun pb hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hg⟩
-  let F := smallEtaleBaseChange f
-  let G := Scheme.Etale.forget Y
-  let H := Scheme.Etale.forget X
-  have hcomp : G ⋙ Over.pullback f = F ⋙ H := rfl
-  let : PreservesLimitsOfShape WalkingCospan (F ⋙ H) := by
-    rw [← hcomp]
-    infer_instance
-  let : PreservesLimitsOfShape WalkingCospan F :=
-    preservesLimitsOfShape_of_reflects_of_preserves F H
-  let : PreservesLimit (Functor.empty.{0} Y.Etale) (F ⋙ H) := by
-    rw [← hcomp]
-    infer_instance
-  let : PreservesLimit (Functor.empty.{0} Y.Etale) F :=
-    preservesLimit_of_reflects_of_preserves F H
-  let : PreservesLimitsOfShape (Discrete PEmpty.{1}) F :=
-    preservesLimitsOfShape_pempty_of_preservesTerminal F
-  exact preservesFiniteLimits_of_preservesTerminal_and_pullbacks F
+  change PreservesFiniteLimits (MorphismProperty.Over.pullback P ⊤ f)
+  infer_instance
 
 /-- Small étale base change is representably flat. -/
 instance smallEtaleBaseChange_representablyFlat {X Y : Scheme.{u}} (f : X ⟶ Y) :
@@ -138,18 +158,19 @@ def isTerminalSmallEtaleBaseChangeObj {X Y : Scheme.{u}} (f : X ⟶ Y)
     {T : Y.Etale} (hT : IsTerminal T) : IsTerminal ((smallEtaleBaseChange f).obj T) :=
   hT.isTerminalObj (smallEtaleBaseChange f)
 
-/-- The native compositor for successive small étale base changes. -/
+/-- For `f : X ⟶ Y` and `g : Y ⟶ Z`, base change along `f ≫ g`
+is isomorphic to base change along `g` followed by base change along `f`. -/
 def smallEtaleBaseChangeComp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     smallEtaleBaseChange (f ≫ g) ≅
       smallEtaleBaseChange g ⋙ smallEtaleBaseChange f := by
-  letI : MorphismProperty.HasPullbacksAlong
+  let : MorphismProperty.HasPullbacksAlong
       (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) f := ⟨fun _ _ ↦ inferInstance⟩
-  letI : MorphismProperty.HasPullbacksAlong
+  let : MorphismProperty.HasPullbacksAlong
       (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) g := ⟨fun _ _ ↦ inferInstance⟩
-  letI : MorphismProperty.IsStableUnderBaseChangeAlong
+  let : MorphismProperty.IsStableUnderBaseChangeAlong
       (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) f :=
     ⟨fun pb hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hg⟩
-  letI : MorphismProperty.IsStableUnderBaseChangeAlong
+  let : MorphismProperty.IsStableUnderBaseChangeAlong
       (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) g :=
     ⟨fun pb hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hg⟩
   exact MorphismProperty.Over.pullbackComp (P := @AlgebraicGeometry.Etale) (Q := ⊤) f g

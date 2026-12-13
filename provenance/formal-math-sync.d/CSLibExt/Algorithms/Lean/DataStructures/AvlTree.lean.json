@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/DataStructures/AvlTree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "699500078c6b8d5af74c1c61d3303ef12d91428e688e7da6e693dbdc883d8d64", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #961) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "9cd7e459ffd439eb9fce0afc728dad5be358ff864889bd6925be157dd9fe10fc"}
-  ]
-}

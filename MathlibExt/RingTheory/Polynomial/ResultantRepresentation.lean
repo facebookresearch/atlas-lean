@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -418,10 +418,13 @@ end PolynomialExistsMonicResultantAux
 
 namespace Polynomial
 
-/-- A multiplicative function on monic integer polynomials, given on each
-degree by a bounded-degree multivariate polynomial over `ℚ` with leading
-coefficient `1`, is given by taking the resultant with a fixed monic
-rational polynomial of that degree bound. -/
+/-- Let `K` be a field, `n` an even natural number, and `D` a function from integer polynomials to
+`ℚ` with `D(1) = 1`. Call a monic integer polynomial admissible if its constant coefficient is
+nonzero in `K`. Suppose that `D(G H) = D(G) D(H)` for all admissible `G` and `H`, and that for every
+`b` there is a polynomial `N` over `ℚ` in the variables `x_0, …, x_b`, of total degree at most `n`
+and with coefficient `1` on `x_0 ^ n`, such that `D(G) = N(g_0, …, g_b)` for every admissible `G` of
+degree `b + 1` with coefficients `g_i`. Then there is a monic rational polynomial `P` of degree `n`
+such that `D(G) = Res(G, P)` for every admissible `G`. -/
 public theorem exists_monic_eq_resultant_of_mul_of_forall_exists_mvPolynomial
     (K : Type*) [Field K] (D : Polynomial ℤ → ℚ) (n : ℕ) (hn : Even n) (h1 : D 1 = 1)
     (hmul : ∀ G H : Polynomial ℤ, G.Monic → H.Monic → ((G.coeff 0 : ℤ) : K) ≠ 0 →

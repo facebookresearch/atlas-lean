@@ -21,10 +21,9 @@ Blum's axioms (M. Blum, "A machine-independent theory of the complexity of
 recursive functions", *Journal of the ACM* 14 (1967), 322–336) axiomatize
 what a complexity measure for computations should be: the cost `Φₑ(n)` of
 running program `e` on input `n` is defined exactly when the program
-halts, and the graph `{(e, n, m) | Φₑ(n) = m}` is decidable. The speedup,
-gap, union and compression theorems are registered as wanted theorems in
-`WantedExt/TheoryOfComputation/BlumSpeedup.lean`,
-`WantedExt/TheoryOfComputation/BlumGap.lean`,
+halts, and the graph `{(e, n, m) | Φₑ(n) = m}` is decidable. The gap theorem is proved in
+`CSLibExt.Computability.Decidability.BlumGap`. The speedup, union and compression theorems
+are registered as wanted theorems in `WantedExt/TheoryOfComputation/BlumSpeedup.lean`,
 `WantedExt/TheoryOfComputation/BlumUnion.lean` and
 `WantedExt/TheoryOfComputation/BlumCompression.lean`.
 -/

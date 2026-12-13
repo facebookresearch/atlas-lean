@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.CategoryTheory.Adjunction.SectionsComparison
+public import MathlibExt.CategoryTheory.Adjunction.MateId
 public import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
@@ -34,11 +34,11 @@ variable {A : Type uA} {C : Type uC} {D : Type uD}
 /-- The sections mate of the canonical constant comparison is the actual
 intervening adjunction unit followed by the sections functor. -/
 theorem sectionsComparison_leftAdjointUniq :
-    a₁.sectionsComparison a₂ L ((a₁.comp adj).leftAdjointUniq a₂).inv =
+    a₁.mateIdEquiv a₂ L ((a₁.comp adj).leftAdjointUniq a₂).inv =
       Γ.leftUnitor.inv ≫ whiskerRight adj.unit Γ ≫ (Functor.associator L R Γ).hom := by
   let e := (a₁.comp adj).leftAdjointUniq a₂
   apply Eq.symm
-  apply a₁.sectionsComparison_unique a₂ L e.inv
+  apply a₁.mateId_unique a₂ L e.inv
   intro X
   simp only [NatTrans.comp_app, Functor.leftUnitor_inv_app, Functor.whiskerRight_app,
     Functor.associator_hom_app, Category.id_comp, Category.comp_id]

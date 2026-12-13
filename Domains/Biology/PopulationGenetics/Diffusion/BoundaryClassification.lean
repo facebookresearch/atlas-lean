@@ -667,6 +667,60 @@ private theorem wrightFisher_left_singular_sufficiency
       exact hpt x hx
     exact hg.mono' hFmeas hbound
 
+/-- Let `c ∈ Ioo 0 1`. If `F y = k * f y` and `G y = k' * g y` for all `y ∈ Ioo 0 1`, and
+`k * k' = 1`, then `x ↦ (∫ y in x..c, F y) * G x` is integrable on `Ioo 0 c` if and only if
+`x ↦ (∫ y in x..c, f y) * g x` is. -/
+private theorem integrableOn_left_product_const_mul_iff {F G f g : ℝ → ℝ} {c k k' : ℝ}
+    (hc : c ∈ Ioo (0 : ℝ) 1)
+    (hF : ∀ y ∈ Ioo (0 : ℝ) 1, F y = k * f y)
+    (hG : ∀ y ∈ Ioo (0 : ℝ) 1, G y = k' * g y) (hkk' : k * k' = 1) :
+    IntegrableOn (fun x => (∫ y in x..c, F y) * G x) (Ioo 0 c) volume ↔
+      IntegrableOn (fun x => (∫ y in x..c, f y) * g x) (Ioo 0 c) volume := by
+  refine integrableOn_congr_fun (fun x hx => ?_) measurableSet_Ioo
+  have hinner : (∫ y in x..c, F y) = ∫ y in x..c, k * f y := by
+    refine intervalIntegral.integral_congr fun y hy => hF y ?_
+    rw [uIcc_of_le hx.2.le] at hy
+    exact ⟨lt_of_lt_of_le hx.1 hy.1, lt_of_le_of_lt hy.2 hc.2⟩
+  rw [hinner, intervalIntegral.integral_const_mul, hG x ⟨hx.1, hx.2.trans hc.2⟩]
+  linear_combination ((∫ y in x..c, f y) * g x) * hkk'
+
+/-- Feller's product test at `0` for power-law densities. Let `c ∈ Ioo 0 1`. Let `Inner` and
+`Outer` be positive on `Ioo 0 1` and continuous on `Ioc 0 c`. Suppose that for all `y ∈ Ioo 0 c`,
+`Inner y ≤ M₁ * y ^ p` and `m₂ * y ^ q ≤ Outer y ≤ M₂ * y ^ q`, where `0 < m₂` and
+`p + q + 1 = 0`. Then `x ↦ (∫ y in x..c, Inner y) * Outer x` is integrable on `Ioo 0 c` if and
+only if `p < 0`. -/
+private theorem integrableOn_left_product_rpow_iff {Inner Outer : ℝ → ℝ} {c p q M₁ m₂ M₂ : ℝ}
+    (hc : c ∈ Ioo (0 : ℝ) 1)
+    (hInner_pos : ∀ y ∈ Ioo (0 : ℝ) 1, 0 < Inner y)
+    (hOuter_pos : ∀ y ∈ Ioo (0 : ℝ) 1, 0 < Outer y)
+    (hInner_cont : ContinuousOn Inner (Ioc 0 c)) (hOuter_cont : ContinuousOn Outer (Ioc 0 c))
+    (hInner_bound : ∀ y ∈ Ioo (0 : ℝ) c, Inner y ≤ M₁ * y ^ p) (hm₂ : 0 < m₂)
+    (hOuter_bound : ∀ y ∈ Ioo (0 : ℝ) c, m₂ * y ^ q ≤ Outer y ∧ Outer y ≤ M₂ * y ^ q)
+    (hpq : p + q + 1 = 0) :
+    IntegrableOn (fun x => (∫ y in x..c, Inner y) * Outer x) (Ioo 0 c) volume ↔ p < 0 := by
+  obtain ⟨hc0, hc1⟩ := hc
+  have hc2pos : 0 < c / 2 := by linarith
+  have hc2lt : c / 2 < c := by linarith
+  have hInner_Icc : ∀ d : ℝ, 0 < d → d < c → ContinuousOn Inner (Icc d c) :=
+    fun d hd _ => hInner_cont.mono fun y hy => ⟨lt_of_lt_of_le hd hy.1, hy.2⟩
+  rw [wrightFisher_left_split _ c hc0]
+  constructor
+  · intro h
+    by_contra hp
+    have hInner_ge := wrightFisher_left_inner_ge Inner c hc0 hc1
+      (fun y hy => (hInner_pos y hy).le) hInner_pos hInner_Icc
+    exact wrightFisher_left_Feller_mp hc0 hc1 hInner_ge.2 hm₂
+      (by linarith [not_lt.mp hp]) hInner_ge.1
+      (fun x hx => ⟨(hOuter_bound x ⟨hx.1, lt_trans hx.2 hc2lt⟩).1,
+        (hOuter_pos x ⟨hx.1, lt_trans (lt_trans hx.2 hc2lt) hc1⟩).le⟩) h.1
+  · intro hp
+    exact ⟨wrightFisher_left_singular_sufficiency Inner Outer c p q M₁ M₂ hc0 hc1 hpq hp
+        hInner_bound (fun x hx => (hOuter_bound x ⟨hx.1, lt_trans hx.2 hc2lt⟩).2)
+        hInner_pos hOuter_pos hInner_Icc
+        (hOuter_cont.mono fun x hx => ⟨hx.1, hx.2.le.trans hc2lt.le⟩),
+      wrightFisher_left_regular Inner Outer c hc0 (hInner_Icc (c / 2) hc2pos hc2lt)
+        (hOuter_cont.mono fun x hx => ⟨lt_of_lt_of_le hc2pos hx.1, hx.2⟩)⟩
+
 private theorem integrableOn_wrightFisher_left_sigma_iff
     (α θ₁ θ₂ : ℝ) (c : ℝ) (hc : c ∈ Ioo (0 : ℝ) 1) :
     IntegrableOn (fun x => (∫ y in x..c, speedDensityFrom
@@ -675,121 +729,20 @@ private theorem integrableOn_wrightFisher_left_sigma_iff
       scaleDensityFrom
       (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
       (fun x => x * (1 - x)) c x) (Set.Ioo 0 c) volume ↔ θ₁ < 1 := by
-  have hc0 : 0 < c := hc.1
-  have hc1 : c < 1 := hc.2
-  have hc2lt : c / 2 < c := by linarith
-  let G : ℝ → ℝ := fun x =>
-    (∫ y in x..c, selectionMutationSpeedDensity α θ₁ θ₂ y) *
-      selectionMutationScaleDensity α θ₁ θ₂ x
-  have hEq : Set.EqOn (fun x => (∫ y in x..c, speedDensityFrom
-      (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-      (fun x => x * (1 - x)) c y) *
-      scaleDensityFrom
-      (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-      (fun x => x * (1 - x)) c x) G (Ioo 0 c) := by
-    intro x hx
-    have hx0 : 0 < x := hx.1
-    have hxc : x < c := hx.2
-    have hx01 : x ∈ Ioo (0 : ℝ) 1 := ⟨hx0, lt_trans hxc hc1⟩
-    have hinner : (∫ y in x..c, speedDensityFrom
-        (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-        (fun x => x * (1 - x)) c y) =
-        (c ^ (-θ₁) * (1 - c) ^ (-θ₂) * Real.exp (-2 * α * c)) *
-          (∫ y in x..c, selectionMutationSpeedDensity α θ₁ θ₂ y) := by
-      have hpoint : ∀ y ∈ Ioc x c, speedDensityFrom
-          (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-          (fun x => x * (1 - x)) c y =
-          (c ^ (-θ₁) * (1 - c) ^ (-θ₂) * Real.exp (-2 * α * c)) *
-            selectionMutationSpeedDensity α θ₁ θ₂ y :=
-        fun y hy => speedDensityFrom_selectionMutation α θ₁ θ₂ c y hc
-          ⟨lt_trans hx0 hy.1, lt_of_le_of_lt hy.2 hc1⟩
-      have hIoc : uIoc x c = Ioc x c := uIoc_of_le (le_of_lt hxc)
-      have hcongr : (∫ y in x..c, speedDensityFrom
-          (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-          (fun x => x * (1 - x)) c y) =
-          (∫ y in x..c, (c ^ (-θ₁) * (1 - c) ^ (-θ₂) *
-            Real.exp (-2 * α * c)) *
-            selectionMutationSpeedDensity α θ₁ θ₂ y) := by
-        apply intervalIntegral.integral_congr_ae_restrict
-        rw [hIoc]
-        filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc] with y hy
-        exact hpoint y hy
-      rw [hcongr, intervalIntegral.integral_const_mul]
-    have houter : scaleDensityFrom
-        (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-        (fun x => x * (1 - x)) c x =
-        (c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c)) *
-          selectionMutationScaleDensity α θ₁ θ₂ x :=
-      scaleDensityFrom_selectionMutation α θ₁ θ₂ c x hc hx01
-    have hcancel := wrightFisher_left_cancel α θ₁ θ₂ c hc0 hc1
-    have hgoal : (∫ y in x..c, speedDensityFrom
-        (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-        (fun x => x * (1 - x)) c y) *
-        scaleDensityFrom
-        (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-        (fun x => x * (1 - x)) c x =
-        (∫ y in x..c, selectionMutationSpeedDensity α θ₁ θ₂ y) *
-          selectionMutationScaleDensity α θ₁ θ₂ x := by
-      rw [hinner, houter, mul_mul_mul_comm, hcancel, one_mul]
-    exact hgoal
-  have hFiff : IntegrableOn (fun x => (∫ y in x..c, speedDensityFrom
-      (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-      (fun x => x * (1 - x)) c y) *
-      scaleDensityFrom
-      (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-      (fun x => x * (1 - x)) c x) (Set.Ioo 0 c) volume ↔
-      IntegrableOn G (Ioo 0 c) volume :=
-    ⟨fun h => h.congr_fun hEq measurableSet_Ioo,
-      fun h => h.congr_fun (fun x hx => (hEq hx).symm) measurableSet_Ioo⟩
-  rw [hFiff]
-  have hsplit := wrightFisher_left_split G c hc0
-  have hspeed_fun : ∀ d : ℝ, 0 < d → d < c →
-      ContinuousOn (selectionMutationSpeedDensity α θ₁ θ₂) (Icc d c) :=
-    fun d hd0 _hdc => wrightFisher_left_continuous_speed_on α θ₁ θ₂
-      (fun y hy => lt_of_lt_of_le hd0 hy.1) (fun y hy => lt_of_le_of_lt hy.2 hc1)
-  obtain ⟨m₂, _, hm₂, hscale⟩ := wrightFisher_left_scale_bound α θ₁ θ₂ c hc
-  have hspeed_nn : ∀ y ∈ Ioo (0 : ℝ) 1, 0 ≤ selectionMutationSpeedDensity α θ₁ θ₂ y :=
-    fun y hy => le_of_lt (wrightFisher_left_speed_pos α θ₁ θ₂ y hy)
-  have hspeed_pos' : ∀ y ∈ Ioo (0 : ℝ) 1, 0 < selectionMutationSpeedDensity α θ₁ θ₂ y :=
-    fun y hy => wrightFisher_left_speed_pos α θ₁ θ₂ y hy
-  have hInner_full := wrightFisher_left_inner_ge _ _ hc0 hc1 hspeed_nn hspeed_pos' hspeed_fun
-  have hsing : IntegrableOn G (Ioo 0 (c / 2)) volume ↔ θ₁ < 1 := by
-    constructor
-    · intro hInt
-      by_contra hcon
-      have hle : 1 ≤ θ₁ := le_of_not_gt hcon
-      have hr : -θ₁ ≤ -1 := by linarith
-      have hOuter : ∀ x ∈ Ioo (0 : ℝ) (c / 2),
-          m₂ * x ^ (-θ₁) ≤ selectionMutationScaleDensity α θ₁ θ₂ x ∧
-            0 ≤ selectionMutationScaleDensity α θ₁ θ₂ x := by
-        intro x hx
-        exact ⟨(hscale x ⟨hx.1, lt_trans hx.2 hc2lt⟩).1,
-          le_of_lt (wrightFisher_left_scale_pos α θ₁ θ₂ x
-            ⟨hx.1, lt_trans (lt_trans hx.2 hc2lt) hc1⟩)⟩
-      have hfalse : False :=
-        wrightFisher_left_Feller_mp hc0 hc1 hInner_full.2 hm₂ hr hInner_full.1
-          hOuter hInt
-      exact hfalse.elim
-    · intro h
-      obtain ⟨_, M₁, _, hspeed⟩ := wrightFisher_left_speed_bound α θ₁ θ₂ c hc
-      exact wrightFisher_left_singular_sufficiency _ _ c (θ₁ - 1) (-θ₁) _ _
-        hc0 hc1 (by ring) (by linarith) (fun y hy => (hspeed y hy).2)
-        (fun x hx => (hscale x ⟨hx.1, lt_trans hx.2 hc2lt⟩).2)
-        (fun y hy => wrightFisher_left_speed_pos α θ₁ θ₂ y hy)
-        (fun x hx => wrightFisher_left_scale_pos α θ₁ θ₂ x hx) hspeed_fun
-        (wrightFisher_left_continuous_scale_on α θ₁ θ₂ (fun y hy => hy.1)
-          (fun y hy => lt_trans (lt_trans hy.2 hc2lt) hc1))
-  rw [hsplit]
-  constructor
-  · intro h
-    exact hsing.mp h.1
-  · intro h
-    refine ⟨hsing.mpr h, ?_⟩
-    have hc2pos : 0 < c / 2 := by linarith
-    have hO : ContinuousOn (selectionMutationScaleDensity α θ₁ θ₂) (Icc (c/2) c) :=
-      wrightFisher_left_continuous_scale_on α θ₁ θ₂
-        (fun y hy => lt_of_lt_of_le hc2pos hy.1) (fun y hy => lt_of_le_of_lt hy.2 hc1)
-    exact wrightFisher_left_regular _ _ c hc0 (hspeed_fun (c/2) hc2pos hc2lt) hO
+  obtain ⟨_, M₁, _, hspeed⟩ := wrightFisher_left_speed_bound α θ₁ θ₂ c hc
+  obtain ⟨m₂, M₂, hm₂, hscale⟩ := wrightFisher_left_scale_bound α θ₁ θ₂ c hc
+  rw [integrableOn_left_product_const_mul_iff hc
+      (fun y hy => speedDensityFrom_selectionMutation α θ₁ θ₂ c y hc hy)
+      (fun x hx => scaleDensityFrom_selectionMutation α θ₁ θ₂ c x hc hx)
+      (wrightFisher_left_cancel α θ₁ θ₂ c hc.1 hc.2),
+    integrableOn_left_product_rpow_iff hc (wrightFisher_left_speed_pos α θ₁ θ₂)
+      (wrightFisher_left_scale_pos α θ₁ θ₂)
+      (wrightFisher_left_continuous_speed_on α θ₁ θ₂ (fun y hy => hy.1)
+        (fun y hy => lt_of_le_of_lt hy.2 hc.2))
+      (wrightFisher_left_continuous_scale_on α θ₁ θ₂ (fun y hy => hy.1)
+        (fun y hy => lt_of_le_of_lt hy.2 hc.2))
+      (fun y hy => (hspeed y hy).2) hm₂ hscale (by ring)]
+  exact sub_neg
 
 private theorem integrableOn_wrightFisher_left_scale_iff
     (α θ₁ θ₂ : ℝ) (c : ℝ) (hc : c ∈ Ioo (0 : ℝ) 1) :
@@ -799,124 +752,20 @@ private theorem integrableOn_wrightFisher_left_scale_iff
       speedDensityFrom
       (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
       (fun x => x * (1 - x)) c x) (Set.Ioo 0 c) volume ↔ 0 < θ₁ := by
-  have hc0 : 0 < c := hc.1
-  have hc1 : c < 1 := hc.2
-  have hc2lt : c / 2 < c := by linarith
-  let G : ℝ → ℝ := fun x =>
-    (∫ y in x..c, selectionMutationScaleDensity α θ₁ θ₂ y) *
-      selectionMutationSpeedDensity α θ₁ θ₂ x
-  have hEq : Set.EqOn (fun x => (∫ y in x..c, scaleDensityFrom
-      (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-      (fun x => x * (1 - x)) c y) *
-      speedDensityFrom
-      (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-      (fun x => x * (1 - x)) c x) G (Ioo 0 c) := by
-    intro x hx
-    have hx0 : 0 < x := hx.1
-    have hxc : x < c := hx.2
-    have hx01 : x ∈ Ioo (0 : ℝ) 1 := ⟨hx0, lt_trans hxc hc1⟩
-    have hinner : (∫ y in x..c, scaleDensityFrom
-        (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-        (fun x => x * (1 - x)) c y) =
-        (c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c)) *
-          (∫ y in x..c, selectionMutationScaleDensity α θ₁ θ₂ y) := by
-      have hpoint : ∀ y ∈ Ioc x c, scaleDensityFrom
-          (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-          (fun x => x * (1 - x)) c y =
-          (c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c)) *
-            selectionMutationScaleDensity α θ₁ θ₂ y :=
-        fun y hy => scaleDensityFrom_selectionMutation α θ₁ θ₂ c y hc
-          ⟨lt_trans hx0 hy.1, lt_of_le_of_lt hy.2 hc1⟩
-      have hIoc : uIoc x c = Ioc x c := uIoc_of_le (le_of_lt hxc)
-      have hcongr : (∫ y in x..c, scaleDensityFrom
-          (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-          (fun x => x * (1 - x)) c y) =
-          (∫ y in x..c, (c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c)) *
-            selectionMutationScaleDensity α θ₁ θ₂ y) := by
-        apply intervalIntegral.integral_congr_ae_restrict
-        rw [hIoc]
-        filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc] with y hy
-        exact hpoint y hy
-      rw [hcongr, intervalIntegral.integral_const_mul]
-    have houter : speedDensityFrom
-        (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-        (fun x => x * (1 - x)) c x =
-        (c ^ (-θ₁) * (1 - c) ^ (-θ₂) * Real.exp (-2 * α * c)) *
-          selectionMutationSpeedDensity α θ₁ θ₂ x :=
-      speedDensityFrom_selectionMutation α θ₁ θ₂ c x hc hx01
-    have hcancel := wrightFisher_left_cancel α θ₁ θ₂ c hc0 hc1
-    have hgoal : (∫ y in x..c, scaleDensityFrom
-        (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-        (fun x => x * (1 - x)) c y) *
-        speedDensityFrom
-        (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-        (fun x => x * (1 - x)) c x =
-        (∫ y in x..c, selectionMutationScaleDensity α θ₁ θ₂ y) *
-          selectionMutationSpeedDensity α θ₁ θ₂ x := by
-      rw [hinner, houter, mul_mul_mul_comm]
-      have hcancel' : (c ^ θ₁ * (1 - c) ^ θ₂ * Real.exp (2 * α * c)) *
-          (c ^ (-θ₁) * (1 - c) ^ (-θ₂) * Real.exp (-2 * α * c)) = 1 := by
-        rw [mul_comm]; exact hcancel
-      rw [hcancel', one_mul]
-    exact hgoal
-  have hFiff : IntegrableOn (fun x => (∫ y in x..c, scaleDensityFrom
-      (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-      (fun x => x * (1 - x)) c y) *
-      speedDensityFrom
-      (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + α * (x * (1 - x)))
-      (fun x => x * (1 - x)) c x) (Set.Ioo 0 c) volume ↔
-      IntegrableOn G (Ioo 0 c) volume :=
-    ⟨fun h => h.congr_fun hEq measurableSet_Ioo,
-      fun h => h.congr_fun (fun x hx => (hEq hx).symm) measurableSet_Ioo⟩
-  rw [hFiff]
-  have hsplit := wrightFisher_left_split G c hc0
-  have hscale_fun : ∀ d : ℝ, 0 < d → d < c →
-      ContinuousOn (selectionMutationScaleDensity α θ₁ θ₂) (Icc d c) :=
-    fun d hd0 _hdc => wrightFisher_left_continuous_scale_on α θ₁ θ₂
-      (fun y hy => lt_of_lt_of_le hd0 hy.1) (fun y hy => lt_of_le_of_lt hy.2 hc1)
-  obtain ⟨m₁, _, hm₁, hspeed⟩ := wrightFisher_left_speed_bound α θ₁ θ₂ c hc
-  have hscale_nn : ∀ y ∈ Ioo (0 : ℝ) 1, 0 ≤ selectionMutationScaleDensity α θ₁ θ₂ y :=
-    fun y hy => le_of_lt (wrightFisher_left_scale_pos α θ₁ θ₂ y hy)
-  have hscale_pos' : ∀ y ∈ Ioo (0 : ℝ) 1, 0 < selectionMutationScaleDensity α θ₁ θ₂ y :=
-    fun y hy => wrightFisher_left_scale_pos α θ₁ θ₂ y hy
-  have hInner_full := wrightFisher_left_inner_ge _ _ hc0 hc1 hscale_nn hscale_pos' hscale_fun
-  have hsing : IntegrableOn G (Ioo 0 (c / 2)) volume ↔ 0 < θ₁ := by
-    constructor
-    · intro hInt
-      by_contra hcon
-      have hle : θ₁ ≤ 0 := le_of_not_gt hcon
-      have hr : θ₁ - 1 ≤ -1 := by linarith
-      have hOuter : ∀ x ∈ Ioo (0 : ℝ) (c / 2),
-          m₁ * x ^ (θ₁ - 1) ≤ selectionMutationSpeedDensity α θ₁ θ₂ x ∧
-            0 ≤ selectionMutationSpeedDensity α θ₁ θ₂ x := by
-        intro x hx
-        exact ⟨(hspeed x ⟨hx.1, lt_trans hx.2 hc2lt⟩).1,
-          le_of_lt (wrightFisher_left_speed_pos α θ₁ θ₂ x
-            ⟨hx.1, lt_trans (lt_trans hx.2 hc2lt) hc1⟩)⟩
-      have hfalse : False :=
-        wrightFisher_left_Feller_mp hc0 hc1 hInner_full.2 hm₁ hr hInner_full.1
-          hOuter hInt
-      exact hfalse.elim
-    · intro h
-      obtain ⟨_, M₂, _, hscale⟩ := wrightFisher_left_scale_bound α θ₁ θ₂ c hc
-      exact wrightFisher_left_singular_sufficiency _ _ c (-θ₁) (θ₁ - 1) _ _
-        hc0 hc1 (by ring) (by linarith) (fun y hy => (hscale y hy).2)
-        (fun x hx => (hspeed x ⟨hx.1, lt_trans hx.2 hc2lt⟩).2)
-        (fun y hy => wrightFisher_left_scale_pos α θ₁ θ₂ y hy)
-        (fun x hx => wrightFisher_left_speed_pos α θ₁ θ₂ x hx) hscale_fun
-        (wrightFisher_left_continuous_speed_on α θ₁ θ₂ (fun y hy => hy.1)
-          (fun y hy => lt_trans (lt_trans hy.2 hc2lt) hc1))
-  rw [hsplit]
-  constructor
-  · intro h
-    exact hsing.mp h.1
-  · intro h
-    refine ⟨hsing.mpr h, ?_⟩
-    have hc2pos : 0 < c / 2 := by linarith
-    have hO : ContinuousOn (selectionMutationSpeedDensity α θ₁ θ₂) (Icc (c/2) c) :=
-      wrightFisher_left_continuous_speed_on α θ₁ θ₂
-        (fun y hy => lt_of_lt_of_le hc2pos hy.1) (fun y hy => lt_of_le_of_lt hy.2 hc1)
-    exact wrightFisher_left_regular _ _ c hc0 (hscale_fun (c/2) hc2pos hc2lt) hO
+  obtain ⟨m₁, M₁, hm₁, hspeed⟩ := wrightFisher_left_speed_bound α θ₁ θ₂ c hc
+  obtain ⟨_, M₂, _, hscale⟩ := wrightFisher_left_scale_bound α θ₁ θ₂ c hc
+  rw [integrableOn_left_product_const_mul_iff hc
+      (fun y hy => scaleDensityFrom_selectionMutation α θ₁ θ₂ c y hc hy)
+      (fun x hx => speedDensityFrom_selectionMutation α θ₁ θ₂ c x hc hx)
+      (by linear_combination wrightFisher_left_cancel α θ₁ θ₂ c hc.1 hc.2),
+    integrableOn_left_product_rpow_iff hc (wrightFisher_left_scale_pos α θ₁ θ₂)
+      (wrightFisher_left_speed_pos α θ₁ θ₂)
+      (wrightFisher_left_continuous_scale_on α θ₁ θ₂ (fun y hy => hy.1)
+        (fun y hy => lt_of_le_of_lt hy.2 hc.2))
+      (wrightFisher_left_continuous_speed_on α θ₁ θ₂ (fun y hy => hy.1)
+        (fun y hy => lt_of_le_of_lt hy.2 hc.2))
+      (fun y hy => (hscale y hy).2) hm₁ hspeed (by ring)]
+  exact neg_lt_zero
 
 private theorem wrightFisher_right_speed_reflect (α θ₁ θ₂ z : ℝ) :
     selectionMutationSpeedDensity α θ₁ θ₂ (1 - z) =

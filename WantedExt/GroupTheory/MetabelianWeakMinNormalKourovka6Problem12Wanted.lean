@@ -18,7 +18,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.OrderOfElement
-public import WantedExt.GroupTheory.MinimaxFiniteImagesKourovka12Problem90Wanted
+public import Mathlib.GroupTheory.Solvable
+public import MathlibExt.GroupTheory.MinimaxGroup
 
 @[expose] public section
 
@@ -27,7 +28,8 @@ namespace MathlibExt.GroupTheory.MetabelianWeakMinNormalKourovka6Problem12Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.12 (D. I.
-Zaitsev). UnsolvedMath record UM-00700359 (`KOU-6.12`), dataset ulamai/UnsolvedMath v1.8.0.
+Zaitsev). UnsolvedMath record UM-00700359 (`KOU-6.12`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Metabelian is `Subgroup.derivedSeries G 2 = ⊥`. The weak minimal condition for normal subgroups
 (Min-∞-n) says that in every descending chain of normal subgroups the indices `|N_n : N_(n+1)|` are
