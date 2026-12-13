@@ -199,6 +199,12 @@ theorem mem_lattice_ofTau {τ : ℂ} {hτ : τ.im ≠ 0} {z : ℂ} :
   simp only [ofTau_ω₁, ofTau_ω₂, mul_one]
   exact ⟨fun ⟨m, n, h⟩ ↦ ⟨m, n, h.symm⟩, fun ⟨m, n, h⟩ ↦ ⟨m, n, h.symm⟩⟩
 
+/-- The entries of `γ ∈ SL(2, ℤ)` satisfy `γ₀₀ γ₁₁ - γ₀₁ γ₁₀ = 1`. -/
+private theorem _root_.Matrix.SpecialLinearGroup.det_entries (γ : SL(2, ℤ)) :
+    γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0 = 1 := by
+  have := γ.det_coe
+  rwa [Matrix.det_fin_two] at this
+
 /-- **Homothety of the lattices of two points of the upper half-plane.** For $\tau$ and $\tau'$ in
 the upper half-plane $\mathbb{H}$, the lattices $\mathbb{Z} + \mathbb{Z}\tau$ and
 $\mathbb{Z} + \mathbb{Z}\tau'$ are homothetic if and only if
@@ -290,15 +296,8 @@ theorem isHomothetic_ofTau_iff (τ τ' : ℍ) :
     set q := γ 0 1
     set r := γ 1 0
     set s := γ 1 1
-    have hdet : p * s - q * r = 1 := by
-      have := γ.det_coe
-      rw [Matrix.det_fin_two] at this
-      exact this
-    have hden : (r : ℂ) * τ + s ≠ 0 :=
-      BinaryQuadraticForm.int_mul_add_ne_zero hτ0 (by
-        by_contra! h
-        rw [h.1, h.2] at hdet
-        simp at hdet)
+    have hdet : p * s - q * r = 1 := γ.det_entries
+    have hden : (r : ℂ) * τ + s ≠ 0 := ModularGroup.denom_apply γ τ ▸ denom_ne_zero _ τ
     have hcoe : ((γ • τ : ℍ) : ℂ) = ((p : ℂ) * τ + q) / ((r : ℂ) * τ + s) := by
       rw [UpperHalfPlane.coe_specialLinearGroup_apply]
       simp [p, q, r, s]
@@ -413,9 +412,7 @@ theorem substitute_mul (f : ℤ × ℤ × ℤ) (γ δ : SL(2, ℤ)) :
 theorem discrim_substitute (f : ℤ × ℤ × ℤ) (γ : SL(2, ℤ)) :
     discrim (substitute f γ).1 (substitute f γ).2.1 (substitute f γ).2.2 =
       discrim f.1 f.2.1 f.2.2 := by
-  have hdet : γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0 = 1 := by
-    have := γ.det_coe
-    rwa [Matrix.det_fin_two] at this
+  have hdet := γ.det_entries
   simp only [substitute, discrim]
   linear_combination (f.2.1 ^ 2 - 4 * f.1 * f.2.2) *
     (γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0 + 1) * hdet
@@ -448,9 +445,7 @@ theorem gcd_substitute {f : ℤ × ℤ × ℤ} (hf : Int.gcd (Int.gcd f.1 f.2.1 
 /-- The leading coefficient `f(p, r)` of a substituted positive definite form is positive. -/
 theorem substitute_fst_pos {f : ℤ × ℤ × ℤ} (ha : 0 < f.1) (hD : discrim f.1 f.2.1 f.2.2 < 0)
     (γ : SL(2, ℤ)) : 0 < (substitute f γ).1 := by
-  have hdet : γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0 = 1 := by
-    have := γ.det_coe
-    rwa [Matrix.det_fin_two] at this
+  have hdet := γ.det_entries
   simp only [substitute]
   set p := γ 0 0
   set r := γ 1 0
@@ -531,14 +526,8 @@ theorem substitute_root {f : ℤ × ℤ × ℤ} (hprim : Int.gcd (Int.gcd f.1 f.
   refine ⟨gcd_substitute hprim γ, discrim_substitute f γ, rfl, substitute_fst_pos ha hD γ, ?_⟩
   set τ' : ℍ := γ⁻¹ • τ
   have hγ : γ • τ' = τ := smul_inv_smul γ τ
-  have hdet : γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0 = 1 := by
-    have := γ.det_coe
-    rwa [Matrix.det_fin_two] at this
   have hden : ((γ 1 0 : ℤ) : ℂ) * τ' + (γ 1 1 : ℤ) ≠ 0 :=
-    int_mul_add_ne_zero τ'.im_pos.ne' (by
-      by_contra! h
-      rw [h.1, h.2] at hdet
-      simp at hdet)
+    ModularGroup.denom_apply γ τ' ▸ denom_ne_zero _ τ'
   have hcoe : (τ : ℂ) =
       (((γ 0 0 : ℤ) : ℂ) * τ' + (γ 0 1 : ℤ)) / (((γ 1 0 : ℤ) : ℂ) * τ' + (γ 1 1 : ℤ)) := by
     rw [← hγ, UpperHalfPlane.coe_specialLinearGroup_apply]
@@ -614,6 +603,22 @@ theorem properlyEquivalent_iff_exists_smul {f g : ℤ × ℤ × ℤ}
     rw [inv_inv] at h₅
     exact ⟨γ⁻¹, (eq_of_root h₁ hg h₄ hga h₅ hτg).symm⟩
 
+/-- Let `a, b, c : ℤ` with `0 < a`, and let `τ ∈ ℍ` be a root of `a τ² + b τ + c`. Then the
+bounds on `re(τ)` and `|τ|²` used for fundamental domains are the inequalities `b ≤ a`,
+`-a ≤ b`, `-a < b`, `b < 0`, `a ≤ c` and `a < c` on the coefficients, since `2 a re(τ) = -b` and
+`a |τ|² = c`. -/
+private theorem root_bounds_iff {a b c : ℤ} (ha : 0 < a) {τ : ℍ}
+    (hτ : (a : ℂ) * (τ : ℂ) ^ 2 + b * τ + c = 0) :
+    (-(1 / 2) ≤ τ.re ↔ b ≤ a) ∧ (τ.re ≤ 1 / 2 ↔ -a ≤ b) ∧ (τ.re < 1 / 2 ↔ -a < b) ∧
+      (0 < τ.re ↔ b < 0) ∧ (1 ≤ normSq (τ : ℂ) ↔ a ≤ c) ∧ (1 < normSq (τ : ℂ) ↔ a < c) := by
+  have hτ0 : (τ : ℂ).im ≠ 0 := τ.im_pos.ne'
+  have hre := two_mul_mul_re_root hτ0 hτ
+  have hns := mul_normSq_root hτ0 hτ
+  simp only [UpperHalfPlane.coe_re] at hre
+  have ha' : (0 : ℝ) < a := by exact_mod_cast ha
+  simp only [← Int.cast_le (R := ℝ), ← Int.cast_lt (R := ℝ), Int.cast_neg, Int.cast_zero]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> constructor <;> intro h <;> nlinarith
+
 /-- **Reduced forms and the fundamental domain.** Let $a, b, c \in \mathbb{Z}$ with $a > 0$ and
 $D = b^2 - 4ac < 0$, and let $\tau$ be the root of $a\tau^2 + b\tau + c = 0$ in the upper
 half-plane. Then $\tau$ lies in the fundamental domain
@@ -628,55 +633,9 @@ theorem isGaussReduced_iff_root_mem {a b c : ℤ} (ha : 0 < a) (hD : discrim a b
     (hτ : (a : ℂ) * (τ : ℂ) ^ 2 + b * τ + c = 0) :
     IsGaussReduced a b c ↔
       τ.re ∈ Set.Ico (-(1 / 2) : ℝ) (1 / 2) ∧ 1 ≤ ‖(τ : ℂ)‖ ∧ (0 < τ.re → 1 < ‖(τ : ℂ)‖) := by
-  have hτ0 : (τ : ℂ).im ≠ 0 := τ.im_pos.ne'
-  have hre := two_mul_mul_re_root hτ0 hτ
-  have hns := mul_normSq_root hτ0 hτ
-  simp only [UpperHalfPlane.coe_re] at hre
-  have ha' : (0 : ℝ) < a := by exact_mod_cast ha
-  have hn : normSq (τ : ℂ) = ‖(τ : ℂ)‖ ^ 2 := Complex.normSq_eq_norm_sq _
-  have e1 : -(1 / 2 : ℝ) ≤ τ.re ↔ b ≤ a := by
-    constructor
-    · intro h
-      have : (b : ℝ) ≤ a := by nlinarith
-      exact_mod_cast this
-    · intro h
-      have : (b : ℝ) ≤ a := by exact_mod_cast h
-      nlinarith
-  have e2 : τ.re < 1 / 2 ↔ -a < b := by
-    constructor
-    · intro h
-      have : -(a : ℝ) < b := by nlinarith
-      exact_mod_cast this
-    · intro h
-      have : -(a : ℝ) < b := by exact_mod_cast h
-      nlinarith
-  have e3 : 0 < τ.re ↔ b < 0 := by
-    constructor
-    · intro h
-      have : (b : ℝ) < 0 := by nlinarith
-      exact_mod_cast this
-    · intro h
-      have : (b : ℝ) < 0 := by exact_mod_cast h
-      nlinarith
-  have e4 : 1 ≤ ‖(τ : ℂ)‖ ↔ a ≤ c := by
-    rw [← one_le_sq_iff₀ (norm_nonneg _), ← hn]
-    constructor
-    · intro h
-      have : (a : ℝ) ≤ c := by nlinarith
-      exact_mod_cast this
-    · intro h
-      have : (a : ℝ) ≤ c := by exact_mod_cast h
-      nlinarith
-  have e5 : 1 < ‖(τ : ℂ)‖ ↔ a < c := by
-    rw [← one_lt_sq_iff₀ (norm_nonneg _), ← hn]
-    constructor
-    · intro h
-      have : (a : ℝ) < c := by nlinarith
-      exact_mod_cast this
-    · intro h
-      have : (a : ℝ) < c := by exact_mod_cast h
-      nlinarith
-  rw [Set.mem_Ico, e1, e2, e3, e4, e5, IsGaussReduced_iff]
+  obtain ⟨e1, -, e2, e3, e4, e5⟩ := root_bounds_iff ha hτ
+  rw [Set.mem_Ico, e1, e2, e3, ← Complex.one_le_normSq_iff, ← Complex.one_lt_normSq_iff, e4, e5,
+    IsGaussReduced_iff]
   constructor
   · rintro ⟨-, -, h1, h2, h3⟩
     rw [abs_le] at h1
@@ -708,30 +667,9 @@ OpenCourseWare, Fall 2025, Lecture 15, before Lemma 15.10. -/
 theorem root_mem_fd_iff {a b c : ℤ} (ha : 0 < a) {τ : ℍ}
     (hτ : (a : ℂ) * (τ : ℂ) ^ 2 + b * τ + c = 0) :
     τ ∈ ModularGroup.fd ↔ |b| ≤ a ∧ a ≤ c := by
-  have hτ0 : (τ : ℂ).im ≠ 0 := τ.im_pos.ne'
-  have hre := two_mul_mul_re_root hτ0 hτ
-  have hns := mul_normSq_root hτ0 hτ
-  simp only [UpperHalfPlane.coe_re] at hre
-  have ha' : (0 : ℝ) < a := by exact_mod_cast ha
+  obtain ⟨e1, e2, -, -, e3, -⟩ := root_bounds_iff ha hτ
   change 1 ≤ normSq (τ : ℂ) ∧ |τ.re| ≤ 1 / 2 ↔ _
-  have e1 : |τ.re| ≤ 1 / 2 ↔ |b| ≤ a := by
-    rw [abs_le, abs_le]
-    constructor
-    · rintro ⟨h1, h2⟩
-      have : -(a : ℝ) ≤ b ∧ (b : ℝ) ≤ a := ⟨by nlinarith, by nlinarith⟩
-      exact ⟨by exact_mod_cast this.1, by exact_mod_cast this.2⟩
-    · rintro ⟨h1, h2⟩
-      have h1' : -(a : ℝ) ≤ b := by exact_mod_cast h1
-      have h2' : (b : ℝ) ≤ a := by exact_mod_cast h2
-      exact ⟨by nlinarith, by nlinarith⟩
-  have e2 : 1 ≤ normSq (τ : ℂ) ↔ a ≤ c := by
-    constructor
-    · intro h
-      have : (a : ℝ) ≤ c := by nlinarith
-      exact_mod_cast this
-    · intro h
-      have : (a : ℝ) ≤ c := by exact_mod_cast h
-      nlinarith
-  rw [e1, e2, and_comm]
+  rw [abs_le, abs_le, e1, e2, e3]
+  tauto
 
 end BinaryQuadraticForm

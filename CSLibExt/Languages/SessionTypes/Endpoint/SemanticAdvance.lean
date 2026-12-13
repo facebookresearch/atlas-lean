@@ -101,6 +101,24 @@ private theorem opposite_not_subjects {x e : Key} (hx : x ≠ e) (hp : x ≠ e.o
   · intro he
     exact hx (by simpa only [Key.opposite_opposite] using congrArg Key.opposite he)
 
+/-- If lookup at `x` in `(Δ.insert e c).insert e.opposite d` returns `some b`, then
+either `x = e` and `b = c`, `x = e.opposite` and `b = d`, or `x` differs from both
+keys and `Δ.lookup x = some b`. -/
+private theorem lookup_update_cases {Δ : Context} {e x : Key} {c d b : Capability}
+    (h : ((Δ.insert e c).insert e.opposite d).lookup x = some b) :
+    (x = e ∧ b = c) ∨ (x = e.opposite ∧ b = d) ∨
+      (x ≠ e ∧ x ≠ e.opposite ∧ Δ.lookup x = some b) := by
+  by_cases hx : x = e
+  · subst x
+    rw [updated_subject] at h
+    exact Or.inl ⟨rfl, (Option.some.inj h).symm⟩
+  · by_cases hxp : x = e.opposite
+    · subst x
+      rw [Finmap.lookup_insert] at h
+      exact Or.inr (Or.inl ⟨rfl, (Option.some.inj h).symm⟩)
+    · rw [head_update_other _ _ _ _ _ hx hxp] at h
+      exact Or.inr (Or.inr ⟨hx, hxp, h⟩)
+
 /-- Actual compatible source retains semantic duality after the exact update. -/
 theorem SemanticAdvance.compatible {Δ Ξ : Context} (h : SemanticAdvance Δ Ξ)
     (hc : Compatible Δ) : Compatible Ξ := by
@@ -108,24 +126,16 @@ theorem SemanticAdvance.compatible {Δ Ξ : Context} (h : SemanticAdvance Δ Ξ)
   | @matched e c d s u hs hp he hh ht =>
     have hn : (⟨d.rank, u⟩ : Capability).Equivalent (⟨c.rank, s⟩ : Capability).dual := ⟨he.1, ht⟩
     intro x a b ha hb
-    by_cases hx : x = e
-    · subst x
-      rw [updated_subject] at ha
-      rw [Finmap.lookup_insert] at hb
-      cases ha
+    rcases lookup_update_cases ha with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨hx, hxp, ha⟩
+    · rw [Finmap.lookup_insert] at hb
       cases hb
       exact hn
-    · by_cases hxp : x = e.opposite
-      · subst x
-        rw [Finmap.lookup_insert] at ha
-        rw [Key.opposite_opposite, updated_subject] at hb
-        cases ha
-        cases hb
-        exact reverse_dual_equivalent hn
-      · obtain ⟨hoa, hob⟩ := opposite_not_subjects hx hxp
-        rw [head_update_other _ _ _ _ _ hx hxp] at ha
-        rw [head_update_other _ _ _ _ _ hoa hob] at hb
-        exact hc x a b ha hb
+    · rw [Key.opposite_opposite, updated_subject] at hb
+      cases hb
+      exact reverse_dual_equivalent hn
+    · obtain ⟨hoa, hob⟩ := opposite_not_subjects hx hxp
+      rw [head_update_other _ _ _ _ _ hoa hob] at hb
+      exact hc x a b ha hb
 
 /-- From a semantically balanced initial interface, actual advancement retains
 balance with exact old keys and actual new codes. -/
@@ -135,21 +145,13 @@ theorem SemanticAdvance.balanced {Δ Ξ : Context} (h : SemanticAdvance Δ Ξ)
   | @matched e c d s u hs hp he hh ht =>
     have hn : (⟨d.rank, u⟩ : Capability).Equivalent (⟨c.rank, s⟩ : Capability).dual := ⟨he.1, ht⟩
     intro x a ha
-    by_cases hx : x = e
-    · subst x
-      rw [updated_subject] at ha
-      cases ha
-      exact ⟨_, Finmap.lookup_insert _, hn⟩
-    · by_cases hxp : x = e.opposite
-      · subst x
-        rw [Finmap.lookup_insert] at ha
-        cases ha
-        exact ⟨_, by rw [Key.opposite_opposite]; exact updated_subject _ _ _ _,
-          reverse_dual_equivalent hn⟩
-      · obtain ⟨hoa, hob⟩ := opposite_not_subjects hx hxp
-        rw [head_update_other _ _ _ _ _ hx hxp] at ha
-        obtain ⟨b, hp, hr⟩ := hb x a ha
-        exact ⟨b, by rw [head_update_other _ _ _ _ _ hoa hob]; exact hp, hr⟩
+    rcases lookup_update_cases ha with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨hx, hxp, ha⟩
+    · exact ⟨_, Finmap.lookup_insert _, hn⟩
+    · exact ⟨_, by rw [Key.opposite_opposite]; exact updated_subject _ _ _ _,
+        reverse_dual_equivalent hn⟩
+    · obtain ⟨hoa, hob⟩ := opposite_not_subjects hx hxp
+      obtain ⟨b, hp, hr⟩ := hb x a ha
+      exact ⟨b, by rw [head_update_other _ _ _ _ _ hoa hob]; exact hp, hr⟩
 
 /-- Left frame preserves actual old lookups and all literal head evidence. -/
 theorem SemanticAdvance.frame_left {Δ Ξ Θ : Context} (h : SemanticAdvance Δ Ξ) :
@@ -258,21 +260,9 @@ theorem SemanticAdvance.rank_lookup {Δ Ξ : Context} (h : SemanticAdvance Δ Ξ
     {a b : Capability} (ha : Δ.lookup x = some a) (hb : Ξ.lookup x = some b) : a.rank = b.rank := by
   cases h with
   | @matched e c d s u hs hp he hh ht =>
-    by_cases hx : x = e
-    · subst x
-      have hac := Context.unique ha hs
-      subst a
-      rw [updated_subject] at hb
-      cases hb
-      rfl
-    · by_cases hxp : x = e.opposite
-      · subst x
-        have had := Context.unique ha hp
-        subst a
-        rw [Finmap.lookup_insert] at hb
-        cases hb
-        rfl
-      · rw [head_update_other _ _ _ _ _ hx hxp] at hb
-        exact congrArg Capability.rank (Context.unique ha hb)
+    rcases lookup_update_cases hb with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨-, -, hb⟩
+    · rw [Context.unique ha hs]
+    · rw [Context.unique ha hp]
+    · exact congrArg Capability.rank (Context.unique ha hb)
 
 end Cslib.SessionTypes.Endpoint.Conversion

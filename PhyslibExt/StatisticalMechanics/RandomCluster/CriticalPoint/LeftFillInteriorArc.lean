@@ -1018,96 +1018,37 @@ lemma crr_boxImage_edge_endpoint_mem {n : Int} {e : Sym2 (Site 2)}
       · rw [← hyq]
         exact y.2
 
+/-- If the unit squares `f` and `g` are lattice-adjacent and both endpoints of their shared
+primal edge lie in the box `[0, n]²`, then `g` is the right, left, upper or lower neighbour of `f`,
+and the coordinates of `f` satisfy the box bounds of the two endpoints of that shared edge. -/
+private lemma crr_boxInteriorEdge_bounds {n : Int} {f g : Site 2}
+    (hfg : (hypercubicLattice 2).Adj f g) (h : crc2_IsBoxInteriorEdge n f g) :
+    (g 0 = f 0 + 1 ∧ g 1 = f 1 ∧ 0 ≤ f 0 + 1 ∧ f 0 + 1 ≤ n ∧ 0 ≤ f 1 ∧ f 1 + 1 ≤ n) ∨
+    (g 0 = f 0 - 1 ∧ g 1 = f 1 ∧ 0 ≤ f 0 ∧ f 0 ≤ n ∧ 0 ≤ f 1 ∧ f 1 + 1 ≤ n) ∨
+    (g 0 = f 0 ∧ g 1 = f 1 + 1 ∧ 0 ≤ f 0 ∧ f 0 + 1 ≤ n ∧ 0 ≤ f 1 + 1 ∧ f 1 + 1 ≤ n) ∨
+    (g 0 = f 0 ∧ g 1 = f 1 - 1 ∧ 0 ≤ f 0 ∧ f 0 + 1 ≤ n ∧ 0 ≤ f 1 ∧ f 1 ≤ n) := by
+  obtain ⟨p, q, hpq, hp, hq⟩ := h
+  obtain ⟨a, b, rfl⟩ : ∃ a b, f = ![a, b] := ⟨f 0, f 1, by funext i; fin_cases i <;> simp⟩
+  rcases crr_face_nbr_cases a b g hfg with rfl | rfl | rfl | rfl <;>
+    simp only [sharedPrimalEdge_right, sharedPrimalEdge_left, sharedPrimalEdge_top,
+      sharedPrimalEdge_bottom, Sym2.eq_iff] at hpq <;>
+    rcases hpq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    simp only [mem_rect, faceCorner00, faceCorner01, faceCorner10, faceCorner11,
+      Matrix.cons_val_zero, Matrix.cons_val_one, true_and] at hp hq ⊢ <;>
+    omega
+
 lemma crr_face_interior_or_frame {n : Int} {f g : Site 2}
     (hfg : (hypercubicLattice 2).Adj f g) (h : crc2_IsBoxInteriorEdge n f g) :
     f ∈ rect 0 (n - 1) 0 (n - 1) ∨
       f 0 = -1 ∨ f 0 = n ∨ f 1 = -1 ∨ f 1 = n := by
-  obtain ⟨p, q, hpq, hp, hq⟩ := h
-  let a := f 0
-  let b := f 1
-  have hfeq : f = ![a, b] := by funext i; fin_cases i <;> simp [a, b]
-  have endpoints : ∀ u v : Site 2, sharedPrimalEdge f g = s(u, v) →
-      u ∈ rect 0 n 0 n ∧ v ∈ rect 0 n 0 n := by
-    intro u v huv
-    rw [huv] at hpq
-    rw [Sym2.eq_iff] at hpq
-    rcases hpq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact ⟨hp, hq⟩
-    · exact ⟨hq, hp⟩
-  rcases crr_face_nbr_cases a b g (hfeq ▸ hfg) with rfl | rfl | rfl | rfl
-  · have he := endpoints (faceCorner10 a b) (faceCorner11 a b) (by
-      rw [hfeq, sharedPrimalEdge_right])
-    rw [hfeq, mem_rect] at ⊢
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [mem_rect, mem_rect] at he
-    simp only [faceCorner10, faceCorner11, Matrix.cons_val_zero, Matrix.cons_val_one] at he
-    omega
-  · have he := endpoints (faceCorner00 a b) (faceCorner01 a b) (by
-      rw [hfeq, sharedPrimalEdge_left])
-    rw [hfeq, mem_rect] at ⊢
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [mem_rect, mem_rect] at he
-    simp only [faceCorner00, faceCorner01, Matrix.cons_val_zero, Matrix.cons_val_one] at he
-    omega
-  · have he := endpoints (faceCorner01 a b) (faceCorner11 a b) (by
-      rw [hfeq, sharedPrimalEdge_top])
-    rw [hfeq, mem_rect] at ⊢
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [mem_rect, mem_rect] at he
-    simp only [faceCorner01, faceCorner11, Matrix.cons_val_zero, Matrix.cons_val_one] at he
-    omega
-  · have he := endpoints (faceCorner00 a b) (faceCorner10 a b) (by
-      rw [hfeq, sharedPrimalEdge_bottom])
-    rw [hfeq, mem_rect] at ⊢
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [mem_rect, mem_rect] at he
-    simp only [faceCorner00, faceCorner10, Matrix.cons_val_zero, Matrix.cons_val_one] at he
-    omega
+  rw [mem_rect]
+  rcases crr_boxInteriorEdge_bounds hfg h with h | h | h | h <;> omega
 
 lemma crr_boxEdge_one_flank_interior {n : Int} {f g : Site 2}
     (hfg : (hypercubicLattice 2).Adj f g) (h : crc2_IsBoxInteriorEdge n f g) :
     f ∈ rect 0 (n - 1) 0 (n - 1) ∨ g ∈ rect 0 (n - 1) 0 (n - 1) := by
-  obtain ⟨p, q, hpq, hp, hq⟩ := h
-  let a := f 0
-  let b := f 1
-  have hfeq : f = ![a, b] := by funext i; fin_cases i <;> simp [a, b]
-  have endpoints : ∀ u v : Site 2, sharedPrimalEdge f g = s(u, v) →
-      u ∈ rect 0 n 0 n ∧ v ∈ rect 0 n 0 n := by
-    intro u v huv
-    rw [huv] at hpq
-    rw [Sym2.eq_iff] at hpq
-    rcases hpq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact ⟨hp, hq⟩
-    · exact ⟨hq, hp⟩
-  rcases crr_face_nbr_cases a b g (hfeq ▸ hfg) with rfl | rfl | rfl | rfl
-  · have he := endpoints (faceCorner10 a b) (faceCorner11 a b) (by
-      rw [hfeq, sharedPrimalEdge_right])
-    rw [hfeq, mem_rect, mem_rect]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [mem_rect, mem_rect] at he
-    simp only [faceCorner10, faceCorner11, Matrix.cons_val_zero, Matrix.cons_val_one] at he
-    omega
-  · have he := endpoints (faceCorner00 a b) (faceCorner01 a b) (by
-      rw [hfeq, sharedPrimalEdge_left])
-    rw [hfeq, mem_rect, mem_rect]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [mem_rect, mem_rect] at he
-    simp only [faceCorner00, faceCorner01, Matrix.cons_val_zero, Matrix.cons_val_one] at he
-    omega
-  · have he := endpoints (faceCorner01 a b) (faceCorner11 a b) (by
-      rw [hfeq, sharedPrimalEdge_top])
-    rw [hfeq, mem_rect, mem_rect]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [mem_rect, mem_rect] at he
-    simp only [faceCorner01, faceCorner11, Matrix.cons_val_zero, Matrix.cons_val_one] at he
-    omega
-  · have he := endpoints (faceCorner00 a b) (faceCorner10 a b) (by
-      rw [hfeq, sharedPrimalEdge_bottom])
-    rw [hfeq, mem_rect, mem_rect]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [mem_rect, mem_rect] at he
-    simp only [faceCorner00, faceCorner10, Matrix.cons_val_zero, Matrix.cons_val_one] at he
-    omega
+  rw [mem_rect, mem_rect]
+  rcases crr_boxInteriorEdge_bounds hfg h with h | h | h | h <;> omega
 
 lemma crr_whb_box_adj_leftLine {n : Int} {f g : Site 2}
     (hfg : (hypercubicLattice 2).Adj f g) (hf : f 0 = -1) (hg : g 0 = -1) :
@@ -1207,67 +1148,42 @@ lemma crr_whb_box_adj_topLine {n : Int} {f g : Site 2}
   · simp only [Matrix.cons_val_one, Matrix.cons_val_fin_one] at hg; omega
   · simp only [Matrix.cons_val_one, Matrix.cons_val_fin_one] at hg; omega
 
+/-- A lattice walk is, after transfer, a walk in the face region of the box `crr_boxPlanar n`,
+provided every vertex of the walk satisfies `L` and any two lattice-adjacent sites satisfying `L`
+are adjacent in the face region. -/
+private lemma crr_whb_reachable_of_walk {n : Int} {u v : Site 2}
+    (p : (hypercubicLattice 2).Walk u v) (L : Site 2 → Prop) (hsupp : ∀ z ∈ p.support, L z)
+    (hL : ∀ f g, (hypercubicLattice 2).Adj f g → L f → L g →
+      (whb_faceRegion (imageGraph (crr_boxPlanar n))).Adj f g) :
+    (whb_faceRegion (imageGraph (crr_boxPlanar n))).Reachable u v := by
+  refine ⟨p.transfer _ ?_⟩
+  intro e he
+  induction e with
+  | h x y =>
+    exact hL x y (p.adj_of_mem_edges he) (hsupp x (p.fst_mem_support_of_mem_edges he))
+      (hsupp y (p.snd_mem_support_of_mem_edges he))
+
 lemma crr_frame_reachable_outerBeacon (n : Int) {f : Site 2}
     (hf : f 0 = -1 ∨ f 0 = n ∨ f 1 = -1 ∨ f 1 = n) :
     (whb_faceRegion (imageGraph (crr_boxPlanar n))).Reachable f ![-1, -1] := by
   classical
   let H := whb_faceRegion (imageGraph (crr_boxPlanar n))
-  have leftRun : ∀ y0 y1 : Int, H.Reachable (![-1, y0] : Site 2) ![-1, y1] := by
-    intro y0 y1
-    let p := sw_vertSeg (-1) y0 y1
-    refine ⟨p.transfer H ?_⟩
-    intro e he
-    induction e with
-    | h u v =>
-      rw [SimpleGraph.mem_edgeSet]
-      have hu := (sw_vertSeg (-1) y0 y1).fst_mem_support_of_mem_edges he
-      have hv := (sw_vertSeg (-1) y0 y1).snd_mem_support_of_mem_edges he
-      obtain ⟨tu, _htu, rfl⟩ := (sw_vertSeg_mem_support (-1) y0 y1 u).mp hu
-      obtain ⟨tv, _htv, rfl⟩ := (sw_vertSeg_mem_support (-1) y0 y1 v).mp hv
-      exact crr_whb_box_adj_leftLine
-        ((sw_vertSeg (-1) y0 y1).adj_of_mem_edges he) (by simp) (by simp)
-  have rightRun : ∀ y0 y1 : Int, H.Reachable (![n, y0] : Site 2) ![n, y1] := by
-    intro y0 y1
-    let p := sw_vertSeg n y0 y1
-    refine ⟨p.transfer H ?_⟩
-    intro e he
-    induction e with
-    | h u v =>
-      rw [SimpleGraph.mem_edgeSet]
-      have hu := (sw_vertSeg n y0 y1).fst_mem_support_of_mem_edges he
-      have hv := (sw_vertSeg n y0 y1).snd_mem_support_of_mem_edges he
-      obtain ⟨tu, _htu, rfl⟩ := (sw_vertSeg_mem_support n y0 y1 u).mp hu
-      obtain ⟨tv, _htv, rfl⟩ := (sw_vertSeg_mem_support n y0 y1 v).mp hv
-      exact crr_whb_box_adj_rightLine
-        ((sw_vertSeg n y0 y1).adj_of_mem_edges he) (by simp) (by simp)
-  have bottomRun : ∀ x0 x1 : Int, H.Reachable (![x0, -1] : Site 2) ![x1, -1] := by
-    intro x0 x1
-    let p := sw_horizSeg (-1) x0 x1
-    refine ⟨p.transfer H ?_⟩
-    intro e he
-    induction e with
-    | h u v =>
-      rw [SimpleGraph.mem_edgeSet]
-      have hu := (sw_horizSeg (-1) x0 x1).fst_mem_support_of_mem_edges he
-      have hv := (sw_horizSeg (-1) x0 x1).snd_mem_support_of_mem_edges he
-      obtain ⟨tu, _htu, rfl⟩ := (sw_horizSeg_mem_support (-1) x0 x1 u).mp hu
-      obtain ⟨tv, _htv, rfl⟩ := (sw_horizSeg_mem_support (-1) x0 x1 v).mp hv
-      exact crr_whb_box_adj_bottomLine
-        ((sw_horizSeg (-1) x0 x1).adj_of_mem_edges he) (by simp) (by simp)
-  have topRun : ∀ x0 x1 : Int, H.Reachable (![x0, n] : Site 2) ![x1, n] := by
-    intro x0 x1
-    let p := sw_horizSeg n x0 x1
-    refine ⟨p.transfer H ?_⟩
-    intro e he
-    induction e with
-    | h u v =>
-      rw [SimpleGraph.mem_edgeSet]
-      have hu := (sw_horizSeg n x0 x1).fst_mem_support_of_mem_edges he
-      have hv := (sw_horizSeg n x0 x1).snd_mem_support_of_mem_edges he
-      obtain ⟨tu, _htu, rfl⟩ := (sw_horizSeg_mem_support n x0 x1 u).mp hu
-      obtain ⟨tv, _htv, rfl⟩ := (sw_horizSeg_mem_support n x0 x1 v).mp hv
-      exact crr_whb_box_adj_topLine
-        ((sw_horizSeg n x0 x1).adj_of_mem_edges he) (by simp) (by simp)
+  have leftRun : ∀ y0 y1 : Int, H.Reachable (![-1, y0] : Site 2) ![-1, y1] := fun y0 y1 =>
+    crr_whb_reachable_of_walk (sw_vertSeg (-1) y0 y1) (fun z => z 0 = -1)
+      (fun z hz => by obtain ⟨t, _, rfl⟩ := (sw_vertSeg_mem_support _ _ _ z).mp hz; simp)
+      (fun _ _ => crr_whb_box_adj_leftLine)
+  have rightRun : ∀ y0 y1 : Int, H.Reachable (![n, y0] : Site 2) ![n, y1] := fun y0 y1 =>
+    crr_whb_reachable_of_walk (sw_vertSeg n y0 y1) (fun z => z 0 = n)
+      (fun z hz => by obtain ⟨t, _, rfl⟩ := (sw_vertSeg_mem_support _ _ _ z).mp hz; simp)
+      (fun _ _ => crr_whb_box_adj_rightLine)
+  have bottomRun : ∀ x0 x1 : Int, H.Reachable (![x0, -1] : Site 2) ![x1, -1] := fun x0 x1 =>
+    crr_whb_reachable_of_walk (sw_horizSeg (-1) x0 x1) (fun z => z 1 = -1)
+      (fun z hz => by obtain ⟨t, _, rfl⟩ := (sw_horizSeg_mem_support _ _ _ z).mp hz; simp)
+      (fun _ _ => crr_whb_box_adj_bottomLine)
+  have topRun : ∀ x0 x1 : Int, H.Reachable (![x0, n] : Site 2) ![x1, n] := fun x0 x1 =>
+    crr_whb_reachable_of_walk (sw_horizSeg n x0 x1) (fun z => z 1 = n)
+      (fun z hz => by obtain ⟨t, _, rfl⟩ := (sw_horizSeg_mem_support _ _ _ z).mp hz; simp)
+      (fun _ _ => crr_whb_box_adj_topLine)
   rcases hf with hf | hf | hf | hf
   · have hfeq : f = ![-1, f 1] := by funext i; fin_cases i <;> simp [hf]
     rw [hfeq]
@@ -1411,48 +1327,8 @@ lemma crr_LRAdj_exists_cutEdge_incident
 
 lemma crr_LRAdj_has_interior_endpoint {omega : ConfigSpace (Sym2 (Site 2))} {n : Int}
     {f g : Site 2} (hfg : (crr_LRFaceGraph omega n).Adj f g) :
-    f ∈ rect 0 (n - 1) 0 (n - 1) ∨ g ∈ rect 0 (n - 1) 0 (n - 1) := by
-  obtain ⟨p, q, hpq, hp, hq⟩ := hfg.2
-  let a := f 0
-  let b := f 1
-  have hfeq : f = ![a, b] := by funext i; fin_cases i <;> simp [a, b]
-  have endpoints : ∀ u v : Site 2, sharedPrimalEdge f g = s(u, v) →
-      u ∈ rect 0 n 0 n ∧ v ∈ rect 0 n 0 n := by
-    intro u v huv
-    rw [huv] at hpq
-    rw [Sym2.eq_iff] at hpq
-    rcases hpq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact ⟨hp, hq⟩
-    · exact ⟨hq, hp⟩
-  rcases crr_face_nbr_cases a b g (hfeq ▸ hfg.1.1) with rfl | rfl | rfl | rfl
-  · have he := endpoints (faceCorner10 a b) (faceCorner11 a b) (by
-      rw [hfeq, sharedPrimalEdge_right])
-    rw [mem_rect, mem_rect] at he
-    simp only [faceCorner10, faceCorner11, Matrix.cons_val_zero, Matrix.cons_val_one] at he
-    rw [hfeq, mem_rect, mem_rect]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    omega
-  · have he := endpoints (faceCorner00 a b) (faceCorner01 a b) (by
-      rw [hfeq, sharedPrimalEdge_left])
-    rw [mem_rect, mem_rect] at he
-    simp only [faceCorner00, faceCorner01, Matrix.cons_val_zero, Matrix.cons_val_one] at he
-    rw [hfeq, mem_rect, mem_rect]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    omega
-  · have he := endpoints (faceCorner01 a b) (faceCorner11 a b) (by
-      rw [hfeq, sharedPrimalEdge_top])
-    rw [mem_rect, mem_rect] at he
-    simp only [faceCorner01, faceCorner11, Matrix.cons_val_zero, Matrix.cons_val_one] at he
-    rw [hfeq, mem_rect, mem_rect]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    omega
-  · have he := endpoints (faceCorner00 a b) (faceCorner10 a b) (by
-      rw [hfeq, sharedPrimalEdge_bottom])
-    rw [mem_rect, mem_rect] at he
-    simp only [faceCorner00, faceCorner10, Matrix.cons_val_zero, Matrix.cons_val_one] at he
-    rw [hfeq, mem_rect, mem_rect]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    omega
+    f ∈ rect 0 (n - 1) 0 (n - 1) ∨ g ∈ rect 0 (n - 1) 0 (n - 1) :=
+  crr_boxEdge_one_flank_interior hfg.1.1 hfg.2
 
 /-- The cut set in the box between the right complement and its complement. -/
 noncomputable def crr_boxRCut

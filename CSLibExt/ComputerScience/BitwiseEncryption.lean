@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Crypto.PublicKey.BitwiseEncryption
 public import CSLibExt.Crypto.PublicKey.BitwiseSubroutine
+public import CSLibExt.ComputerScience.BitwiseEncryptionPubCPASecureBitwiseSchemeDirect
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Card

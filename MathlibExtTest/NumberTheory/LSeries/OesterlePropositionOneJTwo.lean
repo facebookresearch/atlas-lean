@@ -23,3 +23,5 @@ open MetaMathlibExt
 /-- The bound for `R = {x² + xy + y²}` (`a = 1`), `d = 3`, `M = 1`, `σ = 2`. -/
 example := oesterle_jTwo_le {(1, 1, 1)} (by simp) (d := 3) (M := 1) (by norm_num) one_pos
   (σ := 2) one_lt_two
+
+#check @MetaMathlibExt.oesterle_jTwo_le_of_reducedForms

@@ -247,27 +247,25 @@ theorem not_innerProductSpace_piLp_two (hp : p ≠ 2) :
   exact parallelogram_fails_piLp_two hp
     (@parallelogram_law_with_norm ℝ _ _ _ inst (lpTwoPlus p) (lpTwoMinus p))
 
-/-- Pointwise convexity estimate for `t ↦ |t| ^ q` at the midpoint. -/
-private theorem abs_add_div_two_rpow_le {q : ℝ} (hq : 1 < q) (a b : ℝ) :
-    |(a + b) / 2| ^ q ≤ (|a| ^ q + |b| ^ q) / 2 := by
+/-- For `1 < q`, the triangle inequality gives
+`|(a + b) / 2| ^ q ≤ ((|a| + |b|) / 2) ^ q` for all real `a`, `b`. -/
+private theorem abs_add_div_two_rpow_le_rpow_avg {q : ℝ} (hq : 1 < q) (a b : ℝ) :
+    |(a + b) / 2| ^ q ≤ ((|a| + |b|) / 2) ^ q := by
   have htri : |(a + b) / 2| ≤ (|a| + |b|) / 2 := by
     have h := abs_add_le a b
     rw [abs_div, abs_of_pos (show (0 : ℝ) < 2 by norm_num)]
     linarith
+  exact Real.rpow_le_rpow (abs_nonneg _) htri (zero_lt_one.trans hq).le
+
+/-- Pointwise convexity estimate for `t ↦ |t| ^ q` at the midpoint. -/
+private theorem abs_add_div_two_rpow_le {q : ℝ} (hq : 1 < q) (a b : ℝ) :
+    |(a + b) / 2| ^ q ≤ (|a| ^ q + |b| ^ q) / 2 := by
   have hconv := (convexOn_rpow hq.le).2
     (Set.mem_Ici.mpr (abs_nonneg a)) (Set.mem_Ici.mpr (abs_nonneg b))
     (show (0 : ℝ) ≤ 1 / 2 by norm_num) (show (0 : ℝ) ≤ 1 / 2 by norm_num)
     (show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num)
-  calc |(a + b) / 2| ^ q ≤ ((|a| + |b|) / 2) ^ q :=
-        Real.rpow_le_rpow (abs_nonneg _) htri (zero_lt_one.trans hq).le
-    _ = ((1 / 2 : ℝ) • |a| + (1 / 2 : ℝ) • |b|) ^ q := by
-        congr 1
-        simp [smul_eq_mul]
-        ring_nf
-    _ ≤ (1 / 2 : ℝ) • |a| ^ q + (1 / 2 : ℝ) • |b| ^ q := hconv
-    _ = (|a| ^ q + |b| ^ q) / 2 := by
-        simp [smul_eq_mul]
-        ring_nf
+  simp only [smul_eq_mul, one_div_mul_eq_div, ← add_div] at hconv
+  exact (abs_add_div_two_rpow_le_rpow_avg hq a b).trans hconv
 
 /-- Pointwise strict convexity estimate for `t ↦ |t| ^ q` at the midpoint. -/
 private theorem abs_add_div_two_rpow_lt {q : ℝ} (hq : 1 < q) {a b : ℝ} (hab : a ≠ b) :
@@ -288,24 +286,12 @@ private theorem abs_add_div_two_rpow_lt {q : ℝ} (hq : 1 < q) {a b : ℝ} (hab 
       have hbabs : |-a| ^ q = |a| ^ q := by rw [abs_neg]
       rw [hbabs]
       linarith
-  · have htri : |(a + b) / 2| ≤ (|a| + |b|) / 2 := by
-      have h := abs_add_le a b
-      rw [abs_div, abs_of_pos (show (0 : ℝ) < 2 by norm_num)]
-      linarith
-    have hconv := (strictConvexOn_rpow hq).2
+  · have hconv := (strictConvexOn_rpow hq).2
       (Set.mem_Ici.mpr (abs_nonneg a)) (Set.mem_Ici.mpr (abs_nonneg b)) habs
       (show (0 : ℝ) < 1 / 2 by norm_num) (show (0 : ℝ) < 1 / 2 by norm_num)
       (show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num)
-    calc |(a + b) / 2| ^ q ≤ ((|a| + |b|) / 2) ^ q :=
-          Real.rpow_le_rpow (abs_nonneg _) htri (zero_lt_one.trans hq).le
-      _ = ((1 / 2 : ℝ) • |a| + (1 / 2 : ℝ) • |b|) ^ q := by
-          congr 1
-          simp [smul_eq_mul]
-          ring_nf
-      _ < (1 / 2 : ℝ) • |a| ^ q + (1 / 2 : ℝ) • |b| ^ q := hconv
-      _ = (|a| ^ q + |b| ^ q) / 2 := by
-          simp [smul_eq_mul]
-          ring_nf
+    simp only [smul_eq_mul, one_div_mul_eq_div, ← add_div] at hconv
+    exact (abs_add_div_two_rpow_le_rpow_avg hq a b).trans_lt hconv
 
 /-- For a unit vector in `PiLp p (Fin 2 → ℝ)`, the sum of the `p`-th powers of
 the coordinate norms is `1`. -/
@@ -400,16 +386,23 @@ theorem not_strictConvex_piLp_two_one :
     rw [norm_smul, norm_lpTwoPlus_of_ne_top h1top]
     norm_num [ENNReal.toReal_one, Real.rpow_one]
 
+/-- A real normed space containing two distinct unit vectors `x ≠ y` whose midpoint
+`(1 / 2) • (x + y)` also has norm `1` is not a strictly convex space. -/
+private theorem not_strictConvexSpace_of_exists_unit_midpoint {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (h : ∃ x y : E, ‖x‖ = 1 ∧ ‖y‖ = 1 ∧ x ≠ y ∧ ‖(1 / 2 : ℝ) • (x + y)‖ = 1) :
+    ¬ StrictConvexSpace ℝ E := by
+  intro hs
+  obtain ⟨x, y, hx, hy, hxy, hmid⟩ := h
+  have hlt := (norm_midpoint_lt_iff (x := x) (y := y) (hx.trans hy.symm)).2 hxy
+  exact hlt.ne (hmid.trans hx.symm)
+
 /-- **$\mathbb{R}^2$ with the $\ell^1$ norm is not strictly convex.** The real normed space
 $\mathbb{R}^2$ with the $\ell^1$ norm is not a strictly convex space: not every closed ball of
 positive radius centred at the origin is a strictly convex set. -/
 theorem not_strictConvexSpace_piLp_two_one :
-    ¬ StrictConvexSpace ℝ (PiLp (1 : ENNReal) (fun _ : Fin 2 => ℝ)) := by
-  intro h
-  let _ := h
-  obtain ⟨x, y, hx, hy, hxy, hmid⟩ := not_strictConvex_piLp_two_one
-  have hlt := (norm_midpoint_lt_iff (x := x) (y := y) (hx.trans hy.symm)).2 hxy
-  exact hlt.ne (hmid.trans hx.symm)
+    ¬ StrictConvexSpace ℝ (PiLp (1 : ENNReal) (fun _ : Fin 2 => ℝ)) :=
+  not_strictConvexSpace_of_exists_unit_midpoint not_strictConvex_piLp_two_one
 
 /-- **Two distinct $\ell^\infty$ unit vectors in $\mathbb{R}^2$ with a unit midpoint.** In
 $\mathbb{R}^2$ with the $\ell^\infty$ norm there exist vectors $x \neq y$ with
@@ -436,11 +429,7 @@ theorem not_strictConvex_piLp_two_top :
 $\mathbb{R}^2$ with the $\ell^\infty$ norm is not a strictly convex space: not every closed ball
 of positive radius centred at the origin is a strictly convex set. -/
 theorem not_strictConvexSpace_piLp_two_top :
-    ¬ StrictConvexSpace ℝ (PiLp (⊤ : ENNReal) (fun _ : Fin 2 => ℝ)) := by
-  intro h
-  let _ := h
-  obtain ⟨x, y, hx, hy, hxy, hmid⟩ := not_strictConvex_piLp_two_top
-  have hlt := (norm_midpoint_lt_iff (x := x) (y := y) (hx.trans hy.symm)).2 hxy
-  exact hlt.ne (hmid.trans hx.symm)
+    ¬ StrictConvexSpace ℝ (PiLp (⊤ : ENNReal) (fun _ : Fin 2 => ℝ)) :=
+  not_strictConvexSpace_of_exists_unit_midpoint not_strictConvex_piLp_two_top
 
 end MathlibExt.Analysis.FunctionalAnalysis.LpGeometry
