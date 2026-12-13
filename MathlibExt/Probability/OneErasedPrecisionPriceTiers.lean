@@ -26,10 +26,10 @@ namespace MathlibExt.Probability.OneErasedPrecisionPriceTiers
 open Finset
 
 /-- **Precision still available after losing the most expensive fault in information units.**
-A purchase $x_i$ is a nonnegative amount of precision from independent batch $i$.
-Survivors can be combined after the erasure is revealed. With any one batch
-subject to loss, the guaranteed remaining precision is the total less its largest
-summand. Prices enter the purchase constraint, not the choice of failed batch.
+There are finitely many batches, at least one. A purchase $x_i$ is a nonnegative amount of
+precision from independent batch $i$. Survivors can be combined after the erasure is revealed.
+With any one batch subject to loss, the guaranteed remaining precision is the total less its
+largest summand. Prices enter the purchase constraint, not the choice of failed batch.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23, p. 24. Vadhan considers mean estimation through oracle
@@ -37,12 +37,12 @@ samples. This precision-purchase and adverse erasure problem is defined here. -/
 noncomputable def survives {I : Type*} [Fintype I] [Nonempty I] (x : I → ℝ) :=
   (∑ i,x i)-univ.sup' univ_nonempty x
 
-/-- **Marginal price tiers describe every optimal budget allocation.** For unit budget
-and positive prices there is a positive threshold multiplier $t$ at which the
-positive parts of $1-tc_i$ sum to one. They give least-favorable erasure weights.
-The best guaranteed precision is $t$. All strictly cheap batches must have the
-largest purchase, all expensive ones must have zero, and intermediate purchases
-are possible at the cutoff subject only to the budget and nonnegativity.
+/-- **Marginal price tiers describe every optimal budget allocation.**
+For finitely many batches, unit budget and positive prices there is a positive threshold
+multiplier $t$ at which the positive parts of $1-tc_i$ sum to one. They give least-favorable
+erasure weights. The best guaranteed precision is $t$. All strictly cheap batches must have the
+largest purchase, all expensive ones must have zero, and intermediate purchases are possible at
+the cutoff subject only to the budget and nonnegativity.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23, p. 24. Vadhan estimates an oracle average. This exact
