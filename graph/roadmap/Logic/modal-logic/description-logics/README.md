@@ -11,7 +11,7 @@ Reasoning in the description logic ALC and its extensions: the tableau algorithm
 - [ALC ABox consistency is PSPACE-complete](alc-abox-consistency-is-pspace-complete.md)
 - [ALC with general TBoxes](alc-with-general-tboxes/README.md)
 - [Modal free description logics with non-rigid designators](modal-free-description-logics-with-non-rigid.md)
-- [Global-ontology satisfiability for modal ALCO with the universal role is undecidable](global-ontology-satisfiability-for-modal-alco-u.md)
+- [Global-ontology satisfiability for modal ALCO with the universal role](modal-alco-u-global-ontologies/README.md)
 - [Monodic standpoint ALCOIF with one rigid role is undecidable](standpoint-alcoif-with-a-rigid-role-is.md)
 - [Query inseparability for ALC ontologies](query-inseparability-for-alc-ontologies/README.md)
 - [SHN with arbitrary roles in number restrictions is undecidable](shn-with-arbitrary-roles-in-number-restrictions.md)
