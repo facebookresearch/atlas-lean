@@ -1,18 +1,36 @@
 # Hidden number problem
 
-The hidden number problem asks for an unknown $\alpha\in\mathbb{F}_p^*$ given independent uniform multipliers $t_i$ and approximations $u_i$ of $\alpha t_i\bmod p$ with absolute error less than $p/2^{k+1}$.
+The hidden number problem defines the set of compatible secrets $\alpha\in\mathbb{F}_p^*$ for observations with multipliers $t_i\in\mathbb{F}_p^*$ and integer approximations $u_i$ of $\alpha t_i\bmod p$ with absolute error less than $p/2^{k+1}$.
 
-Let $p$ be an odd prime and $k\in\mathbb{R}_{>1}$. For an integer $x$, write $\mathrm{MSB}_k(x)$ for any integer $u$ with $|x-u|<p/2^{k+1}$. Let $\alpha\in\mathbb{F}_p^*$ and let $t_1,\dots,t_n$ be drawn independently and uniformly from $\mathbb{F}_p^*$. The *hidden number problem* (HNP) is: given
+Let $p$ be an odd prime, $k\in\mathbb{R}_{>1}$, and $n\in\mathbb{N}$, with indices $i\in\mathrm{Fin}(n)$. Here $\mathbb{F}_p^*$ is the set of nonzero elements of $\mathbb{F}_p$. For an integer $x$, write $\mathrm{MSB}_k(x)$ for any integer $u$ with $|x-u|<p/2^{k+1}$, where absolute error and the power $2^{k+1}$ are interpreted over the reals. Let $\mu$ be a joint probability mass function on $\mathrm{Fin}(n)\to\mathbb{F}_p^*$ satisfying
 
 $$
-(t_i,\ u_i)\quad\text{with}\quad u_i=\mathrm{MSB}_k(\alpha t_i\bmod p),\qquad 1\le i\le n,
+\mu(t)=\prod_{i\in\mathrm{Fin}(n)}|\mathbb{F}_p^*|^{-1}
+\qquad\text{for every }t:\mathrm{Fin}(n)\to\mathbb{F}_p^*,
 $$
 
-compute $\alpha$. Here $\alpha t_i\bmod p$ denotes the representative in $\{0,\dots,p-1\}$, and the $u_i$ may be any integers satisfying the error bound.
+expressing independent uniform sampling of the multipliers.
+
+The _hidden number problem_ (HNP) is the set-valued relation
+
+$$
+R:(\mathrm{Fin}(n)\to\mathbb{F}_p^*\times\mathbb{Z})\to\mathrm{Set}(\mathbb{F}_p^*)
+$$
+
+defined, for every tuple of observations $(t_i,u_i)_{i\in\mathrm{Fin}(n)}$ and every $\alpha\in\mathbb{F}_p^*$, by
+
+$$
+\alpha\in R((t_i,u_i)_i)
+\iff
+\forall i\in\mathrm{Fin}(n),\quad
+|\operatorname{rep}(\alpha t_i)-u_i|<\frac{p}{2^{k+1}}.
+$$
+
+Thus $R((t_i,u_i)_i)$ is the set of all $\alpha\in\mathbb{F}_p^*$ for which each $u_i$ is an $\mathrm{MSB}_k$ approximation of $\alpha t_i\bmod p$. Here $\alpha t_i\bmod p$ denotes the representative $\operatorname{rep}(\alpha t_i)$ in $\{0,\dots,p-1\}$, and the $u_i$ may be any integers.
 
 ## Expansion
 
-The non-adaptive version with independent uniform multipliers is the one solved by Boneh and Venkatesan with lattice reduction.
+The two adaptive statements are Galbraith's Lemmas 21.7.3 and 21.7.5 (left as exercises there). The non-adaptive version with independent uniform multipliers is the one solved by Boneh and Venkatesan with lattice reduction.
 
 ## Sources
 
