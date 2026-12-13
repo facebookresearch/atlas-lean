@@ -4,10 +4,6 @@ A topological minor whose representing paths have uniformly bounded length gives
 
 **Lemma.** Let $r \ge 0$, and let $G$ and $H$ be simple undirected graphs. Suppose that $H$ has a topological depth-$r$ model in $G$: the vertices of $H$ are represented by distinct branch vertices of $G$, and every edge of $H$ is represented by a path of length at most $2r+1$ whose interior is disjoint from every other representing path and from all branch vertices. Then $H$ is a depth-$r$ minor of $G$.
 
-**Proof sketch.** Choose a middle edge of each representing path so that each of the two remaining path segments has length at most $r$, and assign the two segments to the branch sets at their respective ends. The pieces assigned to one branch vertex form a connected set of radius at most $r$; the branch sets are disjoint, and the chosen middle edges join the required pairs.
-
-For finite hosts, topological depth $r$ in this source convention is the same path-length condition as [shallow topological depth $2r$](../flip-width-containments/shallow-topological-density.md), whose parameter $s$ permits paths of length at most $s+1$.
-
 ## Depends on
 
 - [Nowhere dense graph classes](nowhere-dense-classes.md)
@@ -15,6 +11,10 @@ For finite hosts, topological depth $r$ in this source convention is the same pa
 ## Proof depends on
 
 None.
+
+## Proof outline
+
+Choose a middle edge of each representing path so that each of the two remaining path segments has length at most $r$, and assign the two segments to the branch sets at their respective ends. The pieces assigned to one branch vertex form a connected set of radius at most $r$; the branch sets are disjoint, and the chosen middle edges join the required pairs.
 
 ## Sources
 
