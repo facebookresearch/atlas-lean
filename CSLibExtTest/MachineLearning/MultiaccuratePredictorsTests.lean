@@ -18,15 +18,15 @@ import CSLibExt.MachineLearning.MultiaccuratePredictors
 * For every probability law, the characterization applies to a bounded predictor and a collection
   of bounded auditors with integrable residuals.
 * For the point mass at `((), true)` on `Unit × Bool`, with the single auditor `1`: the predictor
-  `1` is `0`-multiaccurate, and the predictor `0` is `1`-multiaccurate but not `0`-multiaccurate,
-  since its expected residual is `1`.
+  `1` is `0`-multiaccurate, and the predictor `0` is `1`-multiaccurate but not `0`-multiaccurate.
 -/
 
 open MeasureTheory Set
 
 namespace Cslib.MachineLearning
 
-/-- Every predictor is `α`-multiaccurate with respect to the empty collection of auditors. -/
+/-- For every probability law and every real `α`, every predictor is `α`-multiaccurate with
+respect to the empty collection of auditors. -/
 example {X : Type*} [MeasurableSpace X] (D : Measure (X × Bool)) [IsProbabilityMeasure D]
     (p : X → ℝ) (α : ℝ) : (multiaccuracyPredicate D).1 p ∅ α := by
   simp [multiaccuracyPredicate]
@@ -52,8 +52,7 @@ example : (multiaccuracyPredicate pointMass).1 (fun _ ↦ 1) {fun _ ↦ 1} 0 := 
 example : (multiaccuracyPredicate pointMass).1 (fun _ ↦ 0) {fun _ ↦ 1} 1 := by
   simp [multiaccuracyPredicate]
 
-/-- The predictor `0` is not `0`-multiaccurate with respect to the auditor `1`: its expected
-residual is `1`. -/
+/-- The predictor `0` is not `0`-multiaccurate with respect to the auditor `1`. -/
 example : ¬ (multiaccuracyPredicate pointMass).1 (fun _ ↦ 0) {fun _ ↦ 1} 0 := by
   simp [multiaccuracyPredicate]
 
