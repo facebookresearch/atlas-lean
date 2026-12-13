@@ -30,7 +30,8 @@ def toggles {I : Type*} [Fintype I] (x y : I → Bool) (switch : Bool) :=
   (univ.filter (fun i => x i ≠ (y i ^^ switch))).card
 
 /-- **Successive optimal change budgets reveal the raw distances in decreasing order.**
-With starting polarity fixed, a set of changing edges determines every later flag
+For finitely many wires and edges, with starting polarity fixed, a set of changing edges
+determines every later flag
 by cumulative parity. Any maximum-distance unselected edge extends an optimum by one
 change. The difference of the two optimal bills is the bus width minus twice that
 edge distance. This recovers all distances in decreasing order, not their time order.
