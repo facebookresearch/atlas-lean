@@ -67,10 +67,7 @@ private lemma summation {G : Type*} [AddCommGroup G] (s : Finset ℕ) (f : ℕ �
 
 private lemma partial_diff {G : Type*} [AddCommGroup G] (f : ℕ → G) (k : ℕ) :
     ps (diff f) (k+1) = f k := by
-  induction k with
-  | zero => simp [ps,diff,prev]
-  | succ k ih => rw [show ps (diff f) (k+1+1) = ps (diff f) (k+1) + diff f (k+1) from
-                        sum_range_succ .., ih]; simp [diff, prev]
+  simpa only [ps, diff, prev, sub_zero] using sum_range_sub (prev f) (k + 1)
 
 private lemma bound {G : Type*} [SeminormedAddCommGroup G] (s : Finset ℕ) (f : ℕ → G) {B : ℝ}
     (h : ∀ k, k ∈ pos s ∨ k ∈ neg s → ‖f k‖ ≤ B) : ‖act s f‖ ≤ selectionSwitches s * B := by
@@ -164,7 +161,7 @@ theorem exists_unbounded_selection_of_switches (S : ℕ → Finset ℕ)
   obtain ⟨C,hC⟩ := switches_bdd S (fun a ha ↦ by simpa only [not_lt] using h a ha)
   exact hS ⟨C, fun _ ⟨n,hn⟩ ↦ hn ▸ hC n⟩
 
-/-- **Bounded switching preserves ordered sums in every seminormed additive group.**
+/-- **Bounded switching preserves ordered sums in every seminormed additive commutative group.**
 Suppose the finite selections $S_n$ eventually contain each fixed index and their switch
 counts are uniformly bounded. If the ordinary partial sums converge to $L$, the selected
 sums also converge to $L$. The selections need not be nested and completeness is not required.

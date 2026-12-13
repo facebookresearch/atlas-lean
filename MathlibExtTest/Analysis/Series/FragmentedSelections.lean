@@ -9,7 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.Series.FragmentedSelections
-import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
+import Mathlib.Topology.Algebra.Group.ContinuousDiv
+import Mathlib.Topology.Algebra.Order.Group
+import Mathlib.Topology.Order.LiminfLimsup
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 
