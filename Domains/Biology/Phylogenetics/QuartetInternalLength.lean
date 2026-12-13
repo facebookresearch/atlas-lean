@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Real.Sqrt
 
 import Domains.Biology.PopulationGenetics.Coalescent.MutationPairwise
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import MathlibExt.Probability.Distributions.CompetingExponentialClocks
 import MathlibExt.Probability.Distributions.ExponentialMoments
 
 /-!
@@ -409,22 +410,19 @@ private theorem meas_two' {t : ℝ} {g : ℝ → ℝ} (hg : Measurable g) :
 /-- Two lineages, no merger before `t ≥ 0`: probability `e^{-t}`. -/
 private theorem prob_two_zero {t : ℝ} (ht : 0 ≤ t) :
     ∫ τ, (if mergerCountT t τ = 0 then (1 : ℝ) else 0) ∂piMeasure 2 = Real.exp (-t) := by
+  have hset : (fun x : ℝ => if (if max 0 x ≤ t then 1 else 0) = 0 then (1 : ℝ) else 0) =
+      (Set.Ioi t).indicator 1 := by
+    funext x
+    by_cases hx : t < x
+    · rw [Set.indicator_of_mem hx, ite_eq_right (not_le.mpr (lt_of_lt_of_le hx
+        (le_max_right 0 x)))]
+      rfl
+    · rw [Set.indicator_of_notMem hx, ite_eq_left (max_le ht (not_lt.mp hx))]
+      simp
   have h := integral_piMeasure_two (t := t) (fun q _ _ => if q = 0 then (1 : ℝ) else 0)
-    (by
-      have : (fun x : ℝ => if (if max 0 x ≤ t then 1 else 0) = 0 then (1 : ℝ) else 0) =
-          fun x => if max 0 x ≤ t then 0 else 1 := by
-        funext x; split_ifs <;> simp_all
-      rw [this]; exact meas_two' measurable_const)
-  rw [h, integral_expMeasure_one_of_ge ht (fun x hx hxt => by
-    rw [max_eq_right hx.le, ite_eq_left hxt]; simp)]
-  have : ∫ x in Set.Ioi t, Real.exp (-x) *
-      (if (if max 0 x ≤ t then 1 else 0) = 0 then (1 : ℝ) else 0) =
-      ∫ x in Set.Ioi t, Real.exp (-x) := by
-    refine setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
-    have hx0 : 0 < x := lt_of_le_of_lt ht hx
-    simp only [max_eq_right hx0.le, ite_eq_right (not_le.mpr (show t < x from hx))]
-    simp
-  rw [this, integral_exp_neg_Ioi]
+    (by rw [hset]; exact measurable_one.indicator measurableSet_Ioi)
+  rw [h, hset, integral_indicator_one measurableSet_Ioi, expMeasure_real_Ioi_of_nonneg one_pos ht,
+    one_mul]
 
 /-- Two lineages, one merger before `t ≥ 0`: probability `1 - e^{-t}`. -/
 private theorem prob_two_one {t : ℝ} (ht : 0 ≤ t) :
@@ -706,29 +704,21 @@ private theorem integral_piMeasure_three' {t : ℝ} (Ψ : ℕ → ℝ → ℝ)
   exact integral_piMeasure_three (Φ := fun x y => Ψ (mc3 t x y) (st3 t x y)) hΨ
     (Integrable.of_bound hΨ.aestronglyMeasurable C (Eventually.of_forall fun p => hC p.1 p.2))
 
-private theorem expMeasure_real_Ioi {r : ℝ} (hr : 0 < r) {s : ℝ} (hs : 0 ≤ s) :
-    (expMeasure r).real (Set.Ioi s) = Real.exp (-(r * s)) := by
-  have := isProbabilityMeasure_expMeasure hr
-  have huniv : (expMeasure r).real Set.univ = 1 := by simp [measureReal_def]
-  rw [← Set.compl_Iic, measureReal_compl measurableSet_Iic, huniv, ← cdf_eq_real,
-    cdf_expMeasure_eq hr, ite_eq_left hs]
-  ring
-
 /-- For `x⁺ ≤ t`: the conditional probability that the second merger is after `t`. -/
 private theorem inner_after {t x : ℝ} (hx : max 0 x ≤ t) :
     ∫ y, (if max 0 x + max 0 y ≤ t then (0 : ℝ) else 1) ∂expMeasure 1 =
       Real.exp (-(t - max 0 x)) := by
   have hs : 0 ≤ t - max 0 x := by linarith
-  rw [integral_expMeasure_one_of_ge hs (fun y hy hyt => by
-    rw [max_eq_right hy.le, ite_eq_left (by linarith)])]
-  have : ∫ y in Set.Ioi (t - max 0 x), Real.exp (-y) *
-      (if max 0 x + max 0 y ≤ t then (0 : ℝ) else 1) =
-      ∫ y in Set.Ioi (t - max 0 x), Real.exp (-y) := by
-    refine setIntegral_congr_fun measurableSet_Ioi fun y hy => ?_
-    have hy' : t - max 0 x < y := hy
-    have hy0 : 0 < y := lt_of_le_of_lt hs hy'
-    rw [max_eq_right hy0.le, ite_eq_right (by linarith), mul_one]
-  rw [this, integral_exp_neg_Ioi]
+  have hset : (fun y : ℝ => if max 0 x + max 0 y ≤ t then (0 : ℝ) else 1) =
+      (Set.Ioi (t - max 0 x)).indicator 1 := by
+    funext y
+    by_cases hy : t - max 0 x < y
+    · rw [Set.indicator_of_mem hy, ite_eq_right (not_le.mpr (by linarith [le_max_right 0 y]))]
+      rfl
+    · rw [Set.indicator_of_notMem hy, ite_eq_left]
+      linarith [max_le hs (not_lt.mp hy)]
+  rw [hset, integral_indicator_one measurableSet_Ioi, expMeasure_real_Ioi_of_nonneg one_pos hs,
+    one_mul]
 
 /-- For `x⁺ ≤ t`: the conditional probability that the second merger is before `t`. -/
 private theorem inner_before {t x : ℝ} (hx : max 0 x ≤ t) :
@@ -817,7 +807,8 @@ private theorem prob_three_zero {t : ℝ} (ht : 0 ≤ t) :
       rfl
     · rw [Set.indicator_of_notMem hx, ite_eq_right]
       exact not_lt.mpr (max_le ht (not_lt.mp hx))
-  rw [hset, integral_indicator_one measurableSet_Ioi, expMeasure_real_Ioi (by norm_num) ht]
+  rw [hset, integral_indicator_one measurableSet_Ioi,
+    expMeasure_real_Ioi_of_nonneg (by norm_num) ht]
 
 /-- Three lineages, one merger before `t ≥ 0`: probability `(3/2)(e^{-t} - e^{-3t})`. -/
 private theorem prob_three_one {t : ℝ} (ht : 0 ≤ t) :
@@ -1641,16 +1632,9 @@ end Coefficients
 section Topology
 
 private theorem pairMax_mem (s : Finset ℕ) (hs : s.card = 2) : s.max.getD 0 ∈ s := by
-  obtain ⟨x, y, _, rfl⟩ := Finset.card_eq_two.mp hs
-  have hmax : ({x, y} : Finset ℕ).max.getD 0 = max x y := by
-    rw [Finset.max_insert, Finset.max_singleton, ← WithBot.coe_max]
-    rfl
-  rw [hmax]
-  rcases le_total x y with h | h
-  · rw [max_eq_right h]
-    exact Finset.mem_insert_of_mem (Finset.mem_singleton_self y)
-  · rw [max_eq_left h]
-    exact Finset.mem_insert_self x {y}
+  obtain ⟨a, ha⟩ := Finset.max_of_nonempty (Finset.card_pos.mp (by rw [hs]; norm_num))
+  rw [ha]
+  exact Finset.mem_of_max ha
 
 private theorem mergeAlong_succ {m : ℕ} (bs : List (Finset (Fin 4))) (h : RankedHistory m)
     (t : ℕ) (ht : t < m - 1) :
