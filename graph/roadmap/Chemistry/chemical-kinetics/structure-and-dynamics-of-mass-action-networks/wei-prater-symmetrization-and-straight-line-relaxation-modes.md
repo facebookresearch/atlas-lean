@@ -1,4 +1,4 @@
-# Wei–Prater exact linearization and monotone relaxation theorem for monomolecular systems
+# Wei–Prater symmetrization and straight-line relaxation modes for detailed-balanced monomolecular networks
 
 A reversible first-order reaction network obeying detailed balance has a rate matrix similar to a symmetric negative semidefinite matrix, so all eigenvalues are real and nonpositive and the dynamics splits into straight-line modes that relax monotonically to equilibrium.
 
@@ -32,8 +32,8 @@ None.
 
 ## Expansion
 
-Symmetry: $S_{ij}=k_{ij}\sqrt{c^*_j/c^*_i}$, and detailed balance gives $S_{ij}=S_{ji}$. The quadratic-form identity follows by expanding the square and using $K_{jj}=-\sum_{i\ne j}k_{ij}$; it vanishes iff $x_i/\sqrt{c^*_i}$ is constant along every edge, hence (connectedness) on all vertices. The spectral theorem for $S$ transfers to $K$ through the similarity, $D^{-1}$-orthogonality is Euclidean orthogonality of $D^{-1/2}v_m$, and $\sum_iv_{m,i}=\langle v_m,c^*\rangle_{D^{-1}}=0$. Missing prerequisites: the rate matrix of a monomolecular network and its column-sum-zero property.
+Symmetry: $S_{ij}=k_{ij}\sqrt{c^*_j/c^*_i}$, and detailed balance gives $S_{ij}=S_{ji}$. The quadratic-form identity follows by expanding the square and using $K_{jj}=-\sum_{i\ne j}k_{ij}$; it vanishes iff $x_i/\sqrt{c^*_i}$ is constant along every edge, hence (connectedness) on all vertices. The spectral theorem for $S$ transfers to $K$ through the similarity, $D^{-1}$-orthogonality is Euclidean orthogonality of $D^{-1/2}v_m$, and $\sum_iv_{m,i}=\langle v_m,c^*\rangle_{D^{-1}}=0$. A good expansion adds planned pages for the rate matrix of a monomolecular network and its column-sum-zero property, and for the similarity transfer of the spectral theorem from $S$ to $K$, and then states parts (1)–(3) separately.
 
 ## Sources
 
-- J. Wei and C. D. Prater, *The structure and analysis of complex reaction systems*, Advances in Catalysis (1962), 203–392, doi:10.1016/s0360-0564(08)60289-8.
+- J. Wei and C. D. Prater, *The structure and analysis of complex reaction systems*, Advances in Catalysis 13 (1962), 203–392, doi:10.1016/s0360-0564(08)60289-8.

@@ -22,13 +22,12 @@ $$\prod_{i\in I_+}\Bigl(\frac{n^*_i}{N(n^*)}\Bigr)^{\nu_i}=\exp\Bigl(-\sum_{i\in
 
 ## Context
 
-Undergraduate physical chemistry and convex optimization. This is the rigorous basis for computing chemical equilibria by Gibbs-energy minimization under element balances, and for identifying the minimizer with the solution of the mass-action equations.
+Undergraduate physical chemistry and convex optimization. This is the rigorous basis for computing chemical equilibria by Gibbs-energy minimization under element balances, and for identifying the minimizer with the solution of the mass-action equations. For an ideal-gas mixture at temperature $T$ and pressure $p$, take $g_i=\mu_i^\circ(T)/(RT)+\ln(p/p^\circ)$ with standard chemical potentials $\mu_i^\circ(T)$ and standard pressure $p^\circ$; then $RT\,G(n)$ is the Gibbs energy $\sum_in_i\bigl(\mu_i^\circ(T)+RT\ln\frac{n_ip}{N(n)p^\circ}\bigr)$ of the mixture, the textbook setting of Moran and Shapiro, and if $P$ contains a point with all $n_i>0$ the minimizer is strictly positive. Coupling the equilibrium composition to an adiabatic energy balance is a separate node.
 
 ## Depends on
 
 - [Chemical potential in terms of relative activity](../reaction-gibbs-energy-and-equilibrium-constants/chemical-potential-in-terms-of-relative-activity.md)
 - [Reaction quotient and thermodynamic equilibrium constant](../reaction-gibbs-energy-and-equilibrium-constants/reaction-quotient-and-equilibrium-constant.md)
-- [Left-null weighted totals have zero derivative under the rate law](../../chemical-kinetics/conservation-laws-of-reaction-networks/stoichiometric-left-null-conserved.md)
 
 ## Proof depends on
 
@@ -37,8 +36,9 @@ Undergraduate physical chemistry and convex optimization. This is the rigorous b
 
 ## Expansion
 
-Compactness: $c=\mathbf{1}^{\mathsf T}A$ has positive entries, so $c^{\mathsf T}n=\mathbf{1}^{\mathsf T}b$ bounds $N$ on $P$. Strict convexity: the Hessian computation above, together with $0\notin P$ and the absence of proportional pairs. Existence and uniqueness of $n^*$ follow from continuity and strict convexity. Positivity: by convexity of $P$ there is $\bar n\in P$ with $\bar n_i>0$ for all $i\in I_+$; if $n^*_i=0$ for some $i\in I_+$, the one-sided derivative of $s\mapsto G(n^*+s(\bar n-n^*))$ at $0$ is $-\infty$, contradicting minimality. On the face $\{n_i=0,\ i\notin I_+\}$ containing $P$, $G$ is differentiable at $n^*$, and the Lagrange condition puts $\nabla G(n^*)$ in the row space of $A$ restricted to $I_+$, which is (3). For (4), the mass-action laws say the same gradient condition, which is sufficient for a minimum of a convex function on an affine slice. Missing prerequisites: the Hessian identity with its Cauchy–Schwarz equality case, and the Lagrange multiplier rule on a face of a polytope.
+Compactness: $c=\mathbf{1}^{\mathsf T}A$ has positive entries, so $c^{\mathsf T}n=\mathbf{1}^{\mathsf T}b$ bounds $N$ on $P$. Strict convexity: the Hessian computation above, together with $0\notin P$ and the absence of proportional pairs. Existence and uniqueness of $n^*$ follow from continuity and strict convexity. Positivity: by convexity of $P$ there is $\bar n\in P$ with $\bar n_i>0$ for all $i\in I_+$; if $n^*_i=0$ for some $i\in I_+$, the one-sided derivative of $s\mapsto G(n^*+s(\bar n-n^*))$ at $0$ is $-\infty$, contradicting minimality. On the face $\{n_i=0,\ i\notin I_+\}$ containing $P$, $G$ is differentiable at $n^*$, and the Lagrange condition puts $\nabla G(n^*)$ in the row space of $A$ restricted to $I_+$, which is (3). For (4), the mass-action laws say the same gradient condition, which is sufficient for a minimum of a convex function on an affine slice. A good expansion adds planned pages for the Hessian identity of $n\mapsto\sum_in_i\ln(n_i/N(n))$ with its Cauchy–Schwarz equality case, for the Lagrange multiplier rule for a convex function on a face of a polytope, and for the law of mass action in element-potential form, and then states (1)–(4) as separate statements.
 
 ## Sources
 
 - N. Z. Shapiro and L. S. Shapley, *Mass action laws and the Gibbs free energy function*, Journal of the Society for Industrial and Applied Mathematics 13 (1965), no. 2, 353–375, doi:10.1137/0113020.
+- M. J. Moran and H. N. Shapiro, *Fundamentals of Engineering Thermodynamics*, 6th edition, Wiley, 2008, for chemical equilibrium and the equilibrium constant.

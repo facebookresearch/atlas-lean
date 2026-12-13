@@ -1,6 +1,6 @@
 # Linear irreversible transport and Onsager reciprocal relations
 
-Anisotropic Fourier heat conduction and entropy production, local bilinear entropy balance, positive semidefiniteness of linear phenomenological transport matrices, Onsager–Casimir reciprocity, Soret–Dufour coupling, Kelvin thermoelectric relations, and Prigogine minimum entropy production.
+Anisotropic Fourier heat conduction and entropy production, local bilinear entropy balance, positive semidefiniteness of linear phenomenological transport matrices, Onsager–Casimir reciprocity, Soret–Dufour coupling, Kelvin thermoelectric relations, Prigogine minimum entropy production, and Maxwell–Stefan multicomponent diffusion.
 
 - [Anisotropic Fourier law of heat conduction and positive entropy production](anisotropic-fourier-heat-conduction-and-entropy-production.md)
 - [Entropy Material Deriv](entropy-material-deriv.md)
@@ -12,6 +12,7 @@ Anisotropic Fourier heat conduction and entropy production, local bilinear entro
 - [Soret–Dufour thermodiffusion reciprocity in a binary mixture](coupled-soret-and-dufour-thermodiffusion-reciprocity.md)
 - [Kelvin thermoelectric relations from Onsager reciprocity](kelvin-thermoelectric-relations-from-onsager-reciprocity.md)
 - [Prigogine minimum entropy-production theorem for linear stationary states](prigogine-minimum-entropy-production-theorem.md)
+- [Jüngel–Stelzer global existence and entropy dissipation for Maxwell–Stefan diffusion](jungel-stelzer-maxwell-stefan-global-existence.md)
 
 ## Related topics
 

@@ -34,7 +34,7 @@ None.
 
 ## Expansion
 
-With $\xi=DE(c)$ one has $(\alpha^r-\beta^r)\cdot\xi=\ln a_r-\ln b_r$, so $H(c)\xi=\sum_r\kappa_r(a_r-b_r)(\alpha^r-\beta^r)$, which is minus the reaction term; and $M(c)\nabla\xi=(\delta_i\nabla c_i)_i$, so the diffusion part and the boundary condition match. Symmetry and positivity: $\langle\eta,\mathbb{K}\xi\rangle=\int\nabla\eta:M\nabla\xi+\int\eta\cdot H\xi$ after integrating by parts with the no-flux condition, and $\Lambda>0$. The entropy identity is the chain rule $\frac{d}{dt}E=\langle DE,\partial_tc\rangle$. Missing prerequisites: the logarithmic mean and its positivity, Onsager operators on $L^2(\Omega)^m$ with Neumann conditions, and the chain rule for the relative entropy along classical solutions.
+With $\xi=DE(c)$ one has $(\alpha^r-\beta^r)\cdot\xi=\ln a_r-\ln b_r$, so $H(c)\xi=\sum_r\kappa_r(a_r-b_r)(\alpha^r-\beta^r)$, which is minus the reaction term; and $M(c)\nabla\xi=(\delta_i\nabla c_i)_i$, so the diffusion part and the boundary condition match. Symmetry and positivity: $\langle\eta,\mathbb{K}\xi\rangle=\int\nabla\eta:M\nabla\xi+\int\eta\cdot H\xi$ after integrating by parts with the no-flux condition, and $\Lambda>0$. The entropy identity is the chain rule $\frac{d}{dt}E=\langle DE,\partial_tc\rangle$. A good expansion adds planned pages for the logarithmic mean and its positivity, Onsager operators on $L^2(\Omega)^m$ with Neumann conditions, and the chain rule for the relative entropy along classical solutions.
 
 ## Sources
 

@@ -22,11 +22,12 @@ None.
 
 ## Proof depends on
 
-None.
+- [Rashevskii–Chow theorem](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/rashevskii-chow.md)
+- [Local first integrals of an involutive distribution](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/local-first-integrals.md)
 
 ## Expansion
 
-Suppose $(\omega\wedge d\omega)(p)\ne0$ at some $p\in\Sigma$. This is an open condition, so it holds on a neighborhood $W$ of $p$, and there the corank-one distribution $\mathcal{D}=\ker\omega$ is not involutive: for local frame fields $X,Y$ of $\mathcal{D}$ with $d\omega(X,Y)\ne0$ one has $\omega([X,Y])=-d\omega(X,Y)\ne0$, so $\mathcal{D}+[\mathcal{D},\mathcal{D}]=T\Sigma$ on $W$. By the Chow–Rashevskii theorem (local form, bracket-generating of step two), every point sufficiently close to $p$ is reachable from $p$ by a horizontal piecewise $C^1$ curve inside any prescribed neighborhood, contradicting the principle at $p$. Hence $\omega\wedge d\omega\equiv0$, and the Frobenius theorem for a nonvanishing $1$-form gives local $f,g$ with $\omega=f\,dg$ and $f\ne0$; on a connected neighborhood fix the sign to get $T>0$. Missing prerequisites: horizontal curves of distributions, the local Chow–Rashevskii accessibility theorem for step-two distributions, and the Frobenius integrability theorem for $1$-forms ($\omega\wedge d\omega=0$ iff locally $\omega=f\,dg$).
+Suppose $(\omega\wedge d\omega)(p)\ne0$ at some $p\in\Sigma$. This is an open condition, so it holds on a neighborhood $W$ of $p$, and there the corank-one distribution $\mathcal{D}=\ker\omega$ is not involutive: for local frame fields $X,Y$ of $\mathcal{D}$ with $d\omega(X,Y)\ne0$ one has $\omega([X,Y])=-d\omega(X,Y)\ne0$, so $\mathcal{D}+[\mathcal{D},\mathcal{D}]=T\Sigma$ on $W$. Applied to a local frame $f_1,\dots,f_{n-1}$ of $\mathcal{D}$ on a small connected open $W'\subseteq U\cap W$ around $p$, the Rashevskii–Chow theorem joins $p$ to every point of $W'$ by a trajectory of $\dot x=\sum_iu_if_i(x)$ inside $W'$; it gives bounded measurable controls, and a refinement to piecewise-constant controls, whose trajectories are piecewise $C^1$ curves tangent to $\mathcal{D}$, bridges to the piecewise $C^1$ adiabatic curves used here. Then $\mathcal{A}_U(p)\supseteq W'$, contradicting the principle at $p$. Hence $\omega\wedge d\omega\equiv0$, so $\mathcal{D}$ is involutive, and a local first integral $S$ with $\ker dS=\ker\omega$ gives $\omega=T\,dS$ with $T\ne0$; on a connected neighborhood fix the sign to get $T>0$. A good expansion adds a planned page for that piecewise-constant refinement of accessibility, for the equivalence of $\omega\wedge d\omega=0$ with involutivity of $\ker\omega$, and for the passage from a local first integral of $\ker\omega$ to an integrating factor.
 
 ## Sources
 

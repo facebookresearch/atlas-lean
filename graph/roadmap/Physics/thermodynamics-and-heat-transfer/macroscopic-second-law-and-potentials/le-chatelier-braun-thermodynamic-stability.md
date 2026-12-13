@@ -24,20 +24,20 @@ More generally, for $k=1$ and index sets $J\subseteq J'\subseteq\{2,\dots,n\}$, 
 
 ## Context
 
-Undergraduate and graduate thermodynamics. With $\Phi$ the internal energy $U(S,V)$ at fixed amount, the theorem gives inequalities such as $C_p\ge C_V$ and $\kappa_T\ge\kappa_S$. Samuelson's extension proves the nested-constraint monotonicity used in economics and thermodynamics alike.
+Undergraduate and graduate thermodynamics. With $\Phi$ the internal energy $U(S,V)$ at fixed amount, the theorem gives inequalities such as $C_P\ge C_V$ and $\kappa_T\ge\kappa_S$, which [Convexity, concavity and thermodynamic stability inequalities](thermodynamic-potential-convexity-and-stability.md) states for a simple compressible system. Samuelson's extension proves the nested-constraint monotonicity used in economics and thermodynamics alike.
 
 ## Depends on
 
-- [Equilibrium postulates for the entropy](../fundamental-relation-of-thermodynamics/fundamental-relation.md)
+- [Schur complement of the lower-right block](../../../LinearAlgebra/positive-definite-matrices/positive-definiteness-of-schur-complements/schur-complement.md)
 
 ## Proof depends on
 
-None.
+- [Schur complement of a positive-definite block matrix is positive definite](../../../LinearAlgebra/positive-definite-matrices/positive-definiteness-of-schur-complements/schur-complement-pos-def.md)
 
 ## Expansion
 
-Block inversion gives $(H^{-1})_{11}=(A-BC^{-1}B^{\mathsf T})^{-1}$, the inverse of the Schur complement; positive definiteness of $H$ gives $A\succ0$, $C\succ0$ and $A-BC^{-1}B^{\mathsf T}\succ0$. Since $BC^{-1}B^{\mathsf T}\succeq0$, the Schur complement is $\preceq A$, and matrix inversion is order reversing on positive definite matrices. Equality forces $BC^{-1}B^{\mathsf T}=0$, hence $C^{-1/2}B^{\mathsf T}=0$ and $B=0$. The $k=1$ gap is $1/(\alpha-s)-1/\alpha$. The nested version applies the same Schur-complement step to the principal submatrix indexed by $\{1\}\cup(\{2,\dots,n\}\setminus J)$. Missing prerequisites: Schur-complement inversion formula, order reversal of inversion in the Loewner order, and the identification of partial derivatives at fixed mixed variables via the inverse function theorem.
+Block inversion gives $(H^{-1})_{11}=(A-BC^{-1}B^{\mathsf T})^{-1}$, the inverse of the Schur complement; positive definiteness of $H$ gives $A\succ0$, $C\succ0$ and $A-BC^{-1}B^{\mathsf T}\succ0$. Since $BC^{-1}B^{\mathsf T}\succeq0$, the Schur complement is $\preceq A$, and matrix inversion is order reversing on positive definite matrices. Equality forces $BC^{-1}B^{\mathsf T}=0$, hence $C^{-1/2}B^{\mathsf T}=0$ and $B=0$. The $k=1$ gap is $1/(\alpha-s)-1/\alpha$. The nested version applies the same Schur-complement step to the principal submatrix indexed by $\{1\}\cup(\{2,\dots,n\}\setminus J)$. A good expansion adds planned pages for the block-inversion formula $(H^{-1})_{11}=(A-BC^{-1}B^{\mathsf T})^{-1}$, for order reversal of inversion on positive definite matrices in the Loewner order, and for the identification of partial derivatives at fixed mixed variables through the inverse function theorem, and then states the constrained and relaxed responses, the Loewner inequalities and the nested monotonicity as separate statements.
 
 ## Sources
 
-- P. A. Samuelson, *An extension of the LeChatelier principle*, Econometrica 28 (1960), no. 2, 368, doi:10.2307/1907727.
+- P. A. Samuelson, *An extension of the LeChatelier principle*, Econometrica 28 (1960), no. 2, 368–379, doi:10.2307/1907727.

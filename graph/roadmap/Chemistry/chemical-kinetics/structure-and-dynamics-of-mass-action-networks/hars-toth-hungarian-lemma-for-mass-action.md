@@ -16,15 +16,15 @@ Undergraduate and graduate reaction kinetics. The lemma (the "Hungarian lemma") 
 
 ## Depends on
 
-- [Mass Action Field](../../../Biology/systems-biology/chemical-reaction-network-theory/mass-action-field.md)
+- [Mass Action Field](../../../Biology/systems-biology/reaction-network-structure/disguised-toric-locus/toric-steady-states/mass-action-field.md)
 
 ## Proof depends on
 
-- [Mass Action Field](../../../Biology/systems-biology/chemical-reaction-network-theory/mass-action-field.md)
+- [Mass Action Field](../../../Biology/systems-biology/reaction-network-structure/disguised-toric-locus/toric-steady-states/mass-action-field.md)
 
-## Expansion
+## Proof sketch
 
-Necessity: in $f_i$, a monomial $x^y$ with negative coefficient can only come from reactions $y\to y'$ with $y'_i<y_i$, so $y_i\ge1$. Sufficiency: write $P_i=\sum_\alpha p_{i\alpha}x^\alpha$. For $p_{i\alpha}>0$ add the reaction $\alpha\to\alpha+e_i$ with rate $p_{i\alpha}$; for $p_{i\alpha}<0$ (so $\alpha_i\ge1$) add $\alpha\to\alpha-e_i$ with rate $-p_{i\alpha}$; both complexes lie in $\mathbb{Z}^n_{\ge0}$. Each such reaction contributes exactly $p_{i\alpha}x^\alpha e_i$, so the sum is $P$; merge duplicate reactions by adding rates. Missing prerequisites: none beyond finite sums of monomials and the mass-action field.
+Necessity: in $f_i$, a monomial $x^y$ with negative coefficient can only come from reactions $y\to y'$ with $y'_i<y_i$, so $y_i\ge1$. Sufficiency: write $P_i=\sum_\alpha p_{i\alpha}x^\alpha$. For $p_{i\alpha}>0$ add the reaction $\alpha\to\alpha+e_i$ with rate $p_{i\alpha}$; for $p_{i\alpha}<0$ (so $\alpha_i\ge1$) add $\alpha\to\alpha-e_i$ with rate $-p_{i\alpha}$; both complexes lie in $\mathbb{Z}^n_{\ge0}$. Each such reaction contributes exactly $p_{i\alpha}x^\alpha e_i$, so the sum is $P$; merge duplicate reactions by adding rates.
 
 ## Sources
 

@@ -25,4 +25,3 @@ Equilibrium thermodynamics of gases and chemical systems: equations of state and
 - [Vacancy Fraction](vacancy-fraction.md)
 - [Vacancy Count](vacancy-count.md)
 - [Equilibrium vacancy fraction](equilibrium-vacancy-fraction.md)
-- [Foundations of chemical thermodynamics](foundations-of-chemical-thermodynamics/README.md)

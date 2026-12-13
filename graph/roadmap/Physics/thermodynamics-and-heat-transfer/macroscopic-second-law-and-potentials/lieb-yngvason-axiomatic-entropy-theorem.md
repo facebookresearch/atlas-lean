@@ -37,7 +37,7 @@ None.
 
 ## Expansion
 
-Normalize $S(X_0)=0$, $S(X_1)=1$. Using (A5) and (A4) one shows the map $\lambda\mapsto((1-\lambda)X_0,\lambda X_1)$ is strictly increasing for $\prec$ (from $X_0\prec\prec X_1$ and (A3), (A6)), CH makes every $X$ comparable with each such reference state, and (A6) shows the supremum is attained, so $X\sim((1-S(X))X_0,S(X)X_1)$. Additivity follows by replacing each $t_iX_i$ by its reference decomposition using (A3)–(A5) and cancelling equal amounts of $X_0,X_1$ with the cancellation law (derived from (A6)); uniqueness follows because any representing $S'$ must satisfy $S'(X)=(1-S(X))S'(X_0)+S(X)S'(X_1)$. Missing prerequisites: a formal model of scaled products and their identifications, the cancellation law, and the reference-state lemma.
+Normalize $S(X_0)=0$, $S(X_1)=1$. Using (A5) and (A4) one shows the map $\lambda\mapsto((1-\lambda)X_0,\lambda X_1)$ is strictly increasing for $\prec$ (from $X_0\prec\prec X_1$ and (A3), (A6)), CH makes every $X$ comparable with each such reference state, and (A6) shows the supremum is attained, so $X\sim((1-S(X))X_0,S(X)X_1)$. Additivity follows by replacing each $t_iX_i$ by its reference decomposition using (A3)–(A5) and cancelling equal amounts of $X_0,X_1$ with the cancellation law (derived from (A6)); uniqueness follows because any representing $S'$ must satisfy $S'(X)=(1-S(X))S'(X_0)+S(X)S'(X_1)$. A good expansion adds planned pages for a formal model of scaled products and their identifications, the cancellation law, and the reference-state lemma.
 
 ## Sources
 
