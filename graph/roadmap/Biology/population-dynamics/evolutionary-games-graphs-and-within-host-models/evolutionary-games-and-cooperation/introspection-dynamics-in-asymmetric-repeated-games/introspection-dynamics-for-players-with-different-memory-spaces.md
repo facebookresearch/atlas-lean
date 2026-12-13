@@ -20,9 +20,9 @@ $$\bar\pi_i = \frac{1}{T} \sum_{t = 1}^{T} \pi_i(\omega(t)).$$
 
 For a $3 \times 3$ real matrix $A = (\bar\pi_{S_k S_l})$ of payoffs of the memory spaces against each other, the fitness of memory-space frequencies $x$ is $f = A x$, and the memory spaces evolve by the [replicator equation](../../../replicator-dynamics/is-solution.md) $\dot x_{S_k} = x_{S_k}(f_{S_k} - \bar f)$ for $t \ge 0$, started on the simplex (eqs. (21)–(24)).
 
-## Remarks
+## Related topics
 
-For strategies $p_1, p_2 \in [0, 1]^4$ whose outcome chain (the [Markov matrix](../../../zero-determinant-strategies-in-iterated-games/markov-matrix.md) on the outcomes $CC, CD, DC, DD$) is primitive, $\pi_i = v \cdot \Pi_i$ for a stationary distribution $v$ of that chain (eqs. (13)–(14)): [The Press–Dyson payoff on primitive chains](../payoff-eq-dot-product-of-is-primitive.md).
+- [The Press–Dyson payoff on primitive chains](../payoff-eq-dot-product-of-is-primitive.md): for strategies $p_1, p_2 \in [0, 1]^4$ whose outcome chain (the [Markov matrix](../../../zero-determinant-strategies-in-iterated-games/markov-matrix.md) on the outcomes $CC, CD, DC, DD$) is primitive, $\pi_i = v \cdot \Pi_i$ for a stationary distribution $v$ of that chain (eqs. (13)–(14)).
 
 ## Sources
 
