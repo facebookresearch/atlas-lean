@@ -15,6 +15,7 @@ import Domains.Biology.Epidemiology.SEIRGlobalStability
 import MathlibExt.Analysis.Calculus.IntervalMinimizer
 import MathlibExt.Analysis.Control.Barbalat
 import MathlibExt.Analysis.ODE.BarrierDissipation
+import MathlibExt.Analysis.ODE.DiscreteDelay
 import MathlibExt.Analysis.ODE.ScalarLinearPositivity
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -526,24 +527,21 @@ private theorem snd_nonneg (hg_pos : ∀ k, 0 < g k)
     (hz : IsIntegralCurveOn z (fun _ => vectorField d η g x) (Ici 0)) (hz0 : 0 ≤ (z 0).2)
     (k : Fin r) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ (z t).2 k := by
   have hc := hz.continuousOn
-  have key := image_le_of_deriv_right_lt_deriv_boundary' (a := 0) (b := t)
-    (f := fun s => -(z s).2 k)
-    (f' := fun s => -(g k - (z s).2 k * (1 + ∑ j, η k (x j) * (z s).1 j)))
-    (B := fun _ => 0) (B' := fun _ => 0)
-    (((continuous_apply k).comp_continuousOn
-      (continuous_snd.comp_continuousOn (hc.mono Icc_subset_Ici_self))).neg)
-    (fun s hs => by
-      have h := hasDerivWithinAt_snd_apply ((hz s hs.1).mono (Ici_subset_Ici.2 hs.1)) k
-      simp only [vectorField] at h
-      exact h.neg)
-    (by simpa using hz0 k)
-    continuousOn_const (fun s _ => hasDerivWithinAt_const _ _ _)
-    (fun s _ hs => by
-      have h0 : (z s).2 k = 0 := by simpa using hs
-      simp only [h0, zero_mul, sub_zero]
-      linarith [hg_pos k])
-  have := key ⟨ht, le_rfl⟩
-  linarith
+  -- the coefficient of the linear equation for the resource, extended continuously to `t < 0`
+  have hzc : Continuous fun s => z (max s 0) :=
+    hc.comp_continuous (continuous_id.max continuous_const) fun s => le_max_right s 0
+  refine MathlibExt.Analysis.ODE.DiscreteDelay.nonneg_of_hasDerivWithinAt_eq_mul_add
+    (u := fun s => (z s).2 k) (c := fun s => -(1 + ∑ j, η k (x j) * (z (max s 0)).1 j))
+    (A := fun _ => g k) ?_
+    ((continuous_apply k).comp_continuousOn
+      (continuous_snd.comp_continuousOn (hc.mono Icc_subset_Ici_self)))
+    (fun s hs => ?_) (fun _ _ => (hg_pos k).le) (hz0 k) t ⟨ht, le_rfl⟩
+  · exact continuous_const.add (continuous_finsetSum _ fun j _ => continuous_const.mul
+      ((continuous_apply j).comp (continuous_fst.comp hzc))) |>.neg
+  · have h := hasDerivWithinAt_snd_apply ((hz s hs.1).mono (Ici_subset_Ici.2 hs.1)) k
+    simp only [vectorField, max_eq_left hs.1] at h ⊢
+    convert h using 1
+    ring
 
 /-- The resource concentrations are positive at every positive time. -/
 private theorem snd_pos (hg_pos : ∀ k, 0 < g k)
@@ -685,29 +683,18 @@ private theorem bounds_of_lyap_le {ueq : Fin n → ℝ} {Req : Fin r → ℝ} (h
 /-! #### Convergence -/
 
 /-- A forward solution with values in a compact set on which the field is continuous is
-Lipschitz on `[0, ∞)`, so a function continuous on the compact set is uniformly continuous
-along it. -/
+Lipschitz on `[0, ∞)` (Mathlib's mean value theorem), so a function continuous on the compact set
+is uniformly continuous along it. -/
 private theorem uniformContinuousOn_comp {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {F : V → V} {K : Set V} (hK : IsCompact K) (hF : ContinuousOn F K) {w : ℝ → V}
     (hw : ∀ t, 0 ≤ t → HasDerivAt w (F (w t)) t) (hwK : ∀ t, 0 ≤ t → w t ∈ K) {H : V → ℝ}
     (hH : ContinuousOn H K) : UniformContinuousOn (fun t => H (w t)) (Ici 0) := by
   obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn hF
-  have hlip : ∀ s ∈ Ici (0 : ℝ), ∀ t ∈ Ici (0 : ℝ), ‖w t - w s‖ ≤ max B 0 * ‖t - s‖ := by
-    intro s hs t ht
-    exact Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-      (fun τ hτ => (hw τ hτ).hasDerivWithinAt)
-      (fun τ hτ => (hB _ (hwK τ hτ)).trans (le_max_left _ _)) (convex_Ici 0) hs ht
-  have hwuc : UniformContinuousOn w (Ici 0) := by
-    rw [Metric.uniformContinuousOn_iff]
-    intro ε hε
-    refine ⟨ε / (max B 0 + 1), by positivity, fun s hs t ht hst => ?_⟩
-    rw [dist_eq_norm] at hst ⊢
-    calc ‖w s - w t‖ ≤ max B 0 * ‖s - t‖ := hlip t ht s hs
-      _ ≤ max B 0 * (ε / (max B 0 + 1)) :=
-          mul_le_mul_of_nonneg_left hst.le (le_max_right _ _)
-      _ < ε := by
-          rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
-          nlinarith [le_max_right B 0]
+  have hwuc : UniformContinuousOn w (Ici 0) :=
+    ((convex_Ici 0).lipschitzOnWith_of_nnNorm_hasDerivWithin_le (C := B.toNNReal)
+      (fun τ hτ => (hw τ hτ).hasDerivWithinAt) fun τ hτ => by
+        rw [← NNReal.coe_le_coe, coe_nnNorm]
+        exact (hB _ (hwK τ hτ)).trans (Real.le_coe_toNNReal B)).uniformContinuousOn
   exact (hK.uniformContinuousOn_of_continuous hH).comp hwuc fun t ht => hwK t ht
 
 /-- **Barbălat along a bounded trajectory**: if `W` converges and has derivative `H ∘ w`, with
