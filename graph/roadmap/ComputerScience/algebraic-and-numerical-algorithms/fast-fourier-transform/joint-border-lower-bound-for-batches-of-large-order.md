@@ -16,14 +16,16 @@ The constants are absolute: they do not depend on $J$, $n$, $K$, the groups or t
 
 ## Proof depends on
 
-- Delay dilation: for every natural $d$, the $d$-fold block-diagonal repetition of the image of a joint error border point with $S$ states, rank budget $r$ and support budget $t$ lies, over $\overline K$, in the Zariski closure of the sums $B'+U$ with $\operatorname{rank}B'\le S+\lfloor r\rfloor d$ and at most $hd^3 2^d+td$ nonzero entries in $U$.
-- Augmentation: adjoining identity columns turns this repetition into the block-diagonal list of $Jd$ matrices $(I_n\mid T_j^{\mathsf T})$, block $j$ taken $d$ times, in the same closure with $hd$ more allowed nonzero entries.
-- Budgets: for $d=\lfloor\lambda/64\rfloor$ and $S<\tfrac{\beta_0}{128}h\lambda$, the rank budget is at most $2^{-100}(Jd)n/200$ and the support budget is at most $(Jd)n\,2^{\lambda/8}$.
-- The obstruction: for an algebraically closed field $F$ with a ring homomorphism from $K$ and every nonempty list of Fourier blocks of order $n$ over $K$ with $\sqrt{\log_2 n}\ge1000$, the block-diagonal list of their matrices $(I_n\mid T_j^{\mathsf T})$, mapped to $F$, is outside the Zariski closure of the sums $B'+U$ with $\operatorname{rank}B'\le2^{-100}mn/200$ and at most $mn\,2^{\lambda/8}$ nonzero entries in $U$, where $m$ is the length of the list. It uses a spectral placement price on the plane over the algebraic closure, with its flat diagonal, rectangle and Fourier saturation laws.
+None.
 
 ## Expansion
 
 Break out the delay dilation of a joint border point into a rank and support budget for its repetition, the augmentation by identity columns, the choice of $d$ with its two budget estimates, and the rank and support obstruction for lists of Fourier input–output blocks. State the spectral placement price over an algebraically closed field and the three laws it satisfies on their own pages, together with the theorem that such a price exists over every field.
+
+- Delay dilation: for every natural $d$, the $d$-fold block-diagonal repetition of the image of a joint error border point with $S$ states, rank budget $r$ and support budget $t$ lies, over $\overline K$, in the Zariski closure of the sums $B'+U$ with $\operatorname{rank}B'\le S+\lfloor r\rfloor d$ and at most $hd^3 2^d+td$ nonzero entries in $U$.
+- Augmentation: adjoining identity columns turns this repetition into the block-diagonal list of $Jd$ matrices $(I_n\mid T_j^{\mathsf T})$, block $j$ taken $d$ times, in the same closure with $hd$ more allowed nonzero entries.
+- Budgets: for $d=\lfloor\lambda/64\rfloor$ and $S<\tfrac{\beta_0}{128}h\lambda$, the rank budget is at most $2^{-100}(Jd)n/200$ and the support budget is at most $(Jd)n\,2^{\lambda/8}$.
+- The obstruction: for an algebraically closed field $F$ with a ring homomorphism from $K$ and every nonempty list of Fourier blocks of order $n$ over $K$ with $\sqrt{\log_2 n}\ge1000$, the block-diagonal list of their matrices $(I_n\mid T_j^{\mathsf T})$, mapped to $F$, is outside the Zariski closure of the sums $B'+U$ with $\operatorname{rank}B'\le2^{-100}mn/200$ and at most $mn\,2^{\lambda/8}$ nonzero entries in $U$, where $m$ is the length of the list. It uses a spectral placement price on the plane over the algebraic closure, with its flat diagonal, rectangle and Fourier saturation laws.
 
 ## Sources
 

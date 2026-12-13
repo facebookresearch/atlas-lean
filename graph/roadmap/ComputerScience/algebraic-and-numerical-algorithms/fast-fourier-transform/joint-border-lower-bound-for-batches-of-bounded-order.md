@@ -18,7 +18,7 @@ The constants depend only on $N$, not on $J$, $K$, the groups or the directions.
 
 - [Two-minor bound for the joint error border of a Fourier batch](two-minor-bound-for-the-joint-error-border-of-a-batch.md)
 
-## Proof sketch
+## Proof outline
 
 Put $L=\sqrt{\log_2 N}$ and $a=2^{L/8}$, and take $c=1/(4NL)$, $\beta=1/(16N)$ and $\eta=1/(16Na)$. Since $n\le N$, both budgets are at most $J/16$ and $ch\lambda\le J/4$. The two-minor bound gives $J\le2(s+J/16+J/16)$, so $J/4\le s$.
 

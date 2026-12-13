@@ -14,6 +14,10 @@ Let $K$ be a field with algebraic closure $\overline K$, and let $I$ and $O$ be 
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - OpenAI, [binary linear circuits, gate complexity, feedback systems and the geometric border](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ExactFourier.lean#L64-L200), [characters, admissible fields and the two transforms](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ExactFourier.lean#L202-L225), and [Fourier blocks, batch matrices, entry counts and the joint error border](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ExactFourier.lean#L250-L290), the definitions of the pinned statement of `batchedFourierComplexity`.

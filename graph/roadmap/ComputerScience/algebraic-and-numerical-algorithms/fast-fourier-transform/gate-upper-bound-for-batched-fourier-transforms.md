@@ -19,7 +19,7 @@ The constant $C$ depends only on $\varepsilon$, not on $J$, $K$, the groups or t
 - [Gate complexity under reindexing and of a batch](gate-complexity-under-reindexing-and-batching.md)
 - [Finite abelian Fourier complexity and geometric-border feedback lower bound](finite-abelian-fourier-complexity-and-feedback-border.md), for its upper bound: one $C$ for each $\varepsilon$ bounds the gate complexity of both the forward and the normalized inverse transform of every group of order $n\ge2$ over every admissible field by $Cn(1+\log_2 n)^{1/2+\varepsilon}$.
 
-## Proof sketch
+## Proof outline
 
 The matrix of a block is its group's forward or inverse transform with rows and columns renumbered, so it has that transform's gate complexity, at most $Cn(1+\log_2 n)^{1/2+\varepsilon}$. The gate complexity of the batch is at most the sum over the $J$ blocks.
 
