@@ -12,13 +12,13 @@ public import MathlibExt.Algebra.Homology.DerivedCategory.ExactFunctorHomology
 public import Mathlib.Algebra.Homology.DerivedCategory.Plus
 
 /-!
-# The bounded restriction of an exact functor on derived categories
+# Exact functors on bounded-below derived categories
 
-The earned exact-functor homology comparison preserves the original lower
-and upper cohomological bounds. Its native derived functor therefore lifts
-to the full bounded-below derived category. The underlying complexes and
-maps are the same native derived images, and the single-object comparison
-is the preimage of the native comparison under the fully faithful inclusion.
+Let `F : C ⥤ D` be additive and preserve finite limits and finite colimits between
+abelian categories. Its induced derived functor preserves cohomological lower and
+upper bounds and restricts to the bounded-below derived category. This restriction
+commutes naturally with homology and with the single-object functors in every
+integer degree.
 -/
 
 @[expose] public section

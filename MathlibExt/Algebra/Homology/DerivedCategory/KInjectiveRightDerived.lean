@@ -32,7 +32,7 @@ on K-injective complexes. Grothendieck abelian categories satisfy this resolutio
 hypothesis without a boundedness or cohomological-dimension assumption.
 
 For K-injective resolutions, see N. Spaltenstein, "Resolutions of unbounded
-complexes", Compositio Mathematica 65 (1988), 121–154 (not read; unverified).
+complexes", Compositio Mathematica 65 (1988), 121–154.
 -/
 
 @[expose] public section

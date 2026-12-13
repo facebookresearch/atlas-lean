@@ -15,13 +15,14 @@ public import Mathlib.CategoryTheory.Triangulated.TStructure.TExact
 meta import Lean.Elab.Tactic.Omega
 
 /-!
-# Exact-functor transport of the original lower-truncation projection
+# Exact functors and truncations on bounded-below derived categories
 
-The native bounded restriction of an exact functor is triangulated. Apply it
-to the original truncation triangle. Its first object remains below the cut,
-and its last object remains above the cut. Native truncation of the middle
-map therefore gives an isomorphism. The resulting comparison retains the
-original lower projection and is natural for the same derived-complex maps.
+Let `F : C ⥤ D` be additive and preserve finite limits and finite colimits between
+abelian categories. Its bounded-below derived functor is triangulated and commutes
+naturally with both lower truncation `τ≥n` and upper truncation `τ<n`.
+The comparisons preserve the truncation projections and inclusions, and hence
+identify truncation to any integer interval `[a, b)`. For `[n, n + 1)`, this
+identification commutes with the degree-`n` homology comparison.
 -/
 
 @[expose] public section
@@ -37,10 +38,12 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasDerivedCategory.{wC} C]
 variable {D : Type uD} [Category.{vD} D] [Abelian D] [HasDerivedCategory.{wD} D]
 variable (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
+/-- The bounded-below derived functor of an exact functor commutes with integer shifts. -/
 instance mapDerivedCategoryPlus_commShift : F.mapDerivedCategoryPlus.CommShift ℤ := by
   dsimp only [mapDerivedCategoryPlus]
   infer_instance
 
+/-- The bounded-below derived functor of an exact functor preserves distinguished triangles. -/
 instance mapDerivedCategoryPlus_isTriangulated : F.mapDerivedCategoryPlus.IsTriangulated := by
   dsimp only [mapDerivedCategoryPlus]
   infer_instance
@@ -119,7 +122,7 @@ def mapDerivedCategoryPlusTruncGE (n : ℤ) :
       ← F.mapDerivedCategoryPlus.map_comp, ← F.mapDerivedCategoryPlus.map_comp]
     exact F.mapDerivedCategoryPlus.congr_map ((tC.truncGEπ n).naturality f)
 
-/-- The natural comparison is an isomorphism, with no model isomorphism supplied. -/
+/-- Lower truncation commutes naturally with the bounded-below derived functor of `F`. -/
 def mapDerivedCategoryPlusTruncGEIso (n : ℤ) :
     F.mapDerivedCategoryPlus ⋙ (DerivedCategory.Plus.TStructure.t (C := D)).truncGE n ≅
       (DerivedCategory.Plus.TStructure.t (C := C)).truncGE n ⋙ F.mapDerivedCategoryPlus := by
@@ -201,6 +204,7 @@ def mapDerivedCategoryPlusTruncLT (n : ℤ) :
       ← F.mapDerivedCategoryPlus.map_comp, ← F.mapDerivedCategoryPlus.map_comp]
     exact F.mapDerivedCategoryPlus.congr_map ((tC.truncLTι n).naturality f)
 
+/-- Upper truncation commutes naturally with the bounded-below derived functor of `F`. -/
 def mapDerivedCategoryPlusTruncLTIso (n : ℤ) :
     (DerivedCategory.Plus.TStructure.t (C := C)).truncLT n ⋙ F.mapDerivedCategoryPlus ≅
       F.mapDerivedCategoryPlus ⋙ (DerivedCategory.Plus.TStructure.t (C := D)).truncLT n := by
@@ -208,8 +212,7 @@ def mapDerivedCategoryPlusTruncLTIso (n : ℤ) :
     NatIso.isIso_of_isIso_app (F.mapDerivedCategoryPlusTruncLT n)
   exact asIso (F.mapDerivedCategoryPlusTruncLT n)
 
-/-- The same exact functor transports an actual Postnikov interval. This
-comparison uses the two already-constructed endpoint maps. -/
+/-- The bounded-below derived functor of `F` commutes with truncation to any interval `[a, b)`. -/
 def mapDerivedCategoryPlusTruncGELTIso (a b : ℤ) (K : DerivedCategory.Plus C) :
     F.mapDerivedCategoryPlus.obj
         (((DerivedCategory.Plus.TStructure.t (C := C)).truncGELT a b).obj K) ≅
@@ -273,8 +276,8 @@ private theorem intervalCohomologyProjection (n : ℤ) (K : DerivedCategory.Plus
     simp only [Category.id_comp, Category.comp_id]
   rw [hθ, ← he, ← Category.assoc, Iso.hom_inv_id_app, Category.id_comp]
 
-/-- The transported Postnikov interval retains the same cohomology-sheaf
-pullback comparison. The equation follows from the original endpoint projections. -/
+/-- The comparison for `[n, n + 1)` commutes with the degree-`n` homology comparison
+and the interval-to-homology isomorphisms. -/
 @[reassoc]
 theorem mapDerivedCategoryPlusTruncGELTIso_homology (n : ℤ)
     (K : DerivedCategory.Plus C) :

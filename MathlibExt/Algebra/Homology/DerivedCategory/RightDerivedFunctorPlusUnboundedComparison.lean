@@ -21,7 +21,7 @@ public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 public import MathlibExt.Algebra.Homology.DerivedCategory.KInjectiveRightDerived
 
 /-!
-# Bounded and unbounded right-derived functors
+# Bounded-below and unbounded right-derived functors
 
 Let C and D be abelian categories with derived categories, let C have enough
 injectives, and let F : C → D be additive. Assume that every integer-indexed
@@ -129,8 +129,8 @@ theorem rightDerivedFunctorPlusInclusionUnit_app (K : HomotopyCategory.Plus C) :
   exact (congrArg (fun f => f ≫ (DerivedCategory.Plus.ι (C := D)).map
     (F.rightDerivedFunctorPlusUnith.app K)) hi).trans (Category.id_comp _)
 
-/-- Inclusion in the unbounded derived category preserves computation on bounded
-injective models, so the included bounded functor is still a right derived functor. -/
+/-- Inclusion in the unbounded derived category preserves computation on bounded-below
+injective models, so the included bounded-below functor is still a right derived functor. -/
 instance rightDerivedFunctorPlusInclusion_isRightDerivedFunctor :
     (F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι).IsRightDerivedFunctor
       F.rightDerivedFunctorPlusInclusionUnit (HomotopyCategory.Plus.quasiIso C) := by

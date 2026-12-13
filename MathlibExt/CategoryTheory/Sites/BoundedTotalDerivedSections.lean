@@ -20,19 +20,19 @@ public import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlu
 /-!
 # Bounded-below and total derived sections on essentially small sites
 
-Let `J` be a Grothendieck topology on `C`, and let `A` be a Grothendieck
-abelian coefficient category. We require `C` to be essentially small relative
-to the morphism universe of `A`, and sheafification on its native small model.
-Equivalence transports sheafification to `J`. Grothendieck completeness earns
-the limits needed by that transport and by the native global-sections functor.
-The native sheaf theorem then makes `Sheaf J A` Grothendieck abelian, giving
-enough injectives and K-injective resolutions of every integer-indexed complex.
+Let `J` be a Grothendieck topology on `C`, and let `A` be Grothendieck abelian
+in its morphism universe. Assume `C` is essentially small in that universe and
+that sheafification exists for the topology induced on its small model.
+Then sheafification exists for `J`, and `Sheaf J A` is Grothendieck abelian.
 
-The original `Sheaf.Γ J A`, right adjoint to the constant-sheaf functor, is
-additive. The existing bounded-to-total comparison therefore applies to the
-whole bounded-below derived category. Its unit is the actual termwise sections
-unit in localization coordinates. The coefficient and site object/morphism
-universes, and both derived-category size interfaces, remain independent.
+Global sections `Sheaf.Γ J A` are additive and preserve finite limits, being
+right adjoint to the constant-sheaf functor. Their bounded-below and total
+right-derived functors agree naturally after inclusion in the unbounded
+derived category. This comparison preserves the cochain units and induces
+a natural homology comparison in every integer degree.
+
+The coefficient and site object/morphism universes, and both
+derived-category size interfaces, are independent.
 -/
 
 @[expose] public section

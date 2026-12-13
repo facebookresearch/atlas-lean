@@ -15,15 +15,13 @@ public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 /-!
 # Exact functors and homology on derived categories
 
-An additive exact functor `F : C ⥤ D` commutes with derived-category
-homology. The native short-complex homology comparison supplies the
-physical cochain comparison, which is descended through localization.
-The resulting isomorphism retains the original quotient functor `Q`
-and the native exact-functor and homology factorization maps.
+Let `F : C ⥤ D` be an additive functor between abelian categories that preserves
+finite limits and finite colimits. The induced functor on derived categories commutes
+naturally with homology in every integer degree. On cochain complexes, the comparison
+commutes with the quotient functor `Q` and the short-complex homology comparison.
 
 The two abelian categories, their morphism universes and their chosen
-derived-category universes are independent. No preservation of injective
-objects or resolutions is used.
+derived-category universes are independent.
 -/
 
 @[expose] public noncomputable section
@@ -142,8 +140,7 @@ theorem mapDerivedCategoryHomologyIso_inv_app_Q (K : CochainComplex C ℤ) (n : 
       exactDerivedHomologyLiftingRight, exactComplexHomologyComparison,
       ShortComplex.homologyFunctorIso, Category.assoc])
 
-/-- The original cochain quotient square retains the physical homology
-comparison, rather than replacing it by a chosen object isomorphism. -/
+/-- The cochain quotient square commutes with the short-complex homology comparison. -/
 @[reassoc]
 theorem mapDerivedCategoryHomologyIso_Q_square (K : CochainComplex C ℤ) (n : ℤ) :
     (DerivedCategory.homologyFunctor D n).map
@@ -156,8 +153,7 @@ theorem mapDerivedCategoryHomologyIso_Q_square (K : CochainComplex C ℤ) (n : �
   simp only [mapDerivedCategoryHomologyIso_hom_app_Q, Category.assoc,
     ← F.map_comp, Iso.inv_hom_id_app, F.map_id, Category.comp_id]
 
-/-- The inverse cochain quotient square gives the map needed before
-applying a coefficient functor to inverse-image cohomology. -/
+/-- The inverse comparison commutes with the cochain quotient and homology factorization maps. -/
 @[reassoc]
 theorem mapDerivedCategoryHomologyIso_Q_inv_square (K : CochainComplex C ℤ) (n : ℤ) :
     (mapDerivedCategoryHomologyIso F n).inv.app (DerivedCategory.Q.obj K) ≫
@@ -187,8 +183,8 @@ section Coefficients
 variable {A : Type uA} [Category.{vA} A]
   (ΓC : C ⥤ A) (ΓD : D ⥤ A) (τ : ΓC ⟶ F ⋙ ΓD)
 
-/-- The original coefficient transformation applied to cohomology,
-followed by the earned inverse-image homology comparison. -/
+/-- Applying `τ` to homology and then the inverse exact-functor homology comparison
+gives a natural cohomology map with coefficients in `ΓD`. -/
 def derivedCohomologyCoefficientMap (n : ℤ) :
     DerivedCategory.homologyFunctor C n ⋙ ΓC ⟶
       F.mapDerivedCategory ⋙ DerivedCategory.homologyFunctor D n ⋙ ΓD :=
