@@ -17,12 +17,12 @@ open Real Finset Set
 open scoped BigOperators
 
 /-- **First adjacent-repeat reports identify a hidden continuation probability.**
-Draw independent labels. An equal adjacent pair reports its label; after an unequal
-pair the scan continues with probability $s$ and otherwise stops without reporting.
-Write $d_i$ for the raw probabilities of the reports and $A$ for their sum. Given
-positive $d_i$ with $A<1$, a full-support source and an interior continuation rate
-fit exactly when the square roots of the raw probabilities sum to more than one.
-The fit is unique, although no failed path or path length was retained.
+Draw independent labels from a nonempty finite alphabet. An equal adjacent pair reports its label;
+after an unequal pair the scan continues with probability $s$ and otherwise stops without reporting.
+Write $d_i$ for the raw probabilities of the reports and $A$ for their sum. Given positive $d_i$
+with $A<1$, a full-support source and an interior continuation rate fit exactly when the square
+roots of the raw probabilities sum to more than one. The fit is unique, although no failed path or
+path length was retained.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, uses repeated independent draws from a finite
