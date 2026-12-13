@@ -20,7 +20,8 @@ namespace ParityDuo
 open Finset
 
 /-- **At the maximal incidence bound every ordinary direction has the same price.**
-Assume every query can be positive somewhere. If every independent pair of
+Take a finite panel of queries on a finite binary group with more than two elements, and assume
+every query can be positive somewhere. If every independent pair of
 directions costs at least $K$ on its simultaneous positive answers, the number
 of inputs times total query price bounds four times $K$ times the number of
 nonzero inputs. Under this margin the bound is tight exactly when every nonzero
@@ -85,7 +86,8 @@ theorem balance {V J : Type*} [AddCommGroup V] [Fintype V] [Fintype J] (two : âˆ
   Â· intro f a b az bz ne; have h:=sumLaw a b; rw [f _ az,f _ bz,f _ (non ne)] at h; omega
 
 /-- **A panel near the incidence ceiling must nearly balance the prices of the queries themselves.**
-For any nonzero binary linear functional, total the prices of all rows equal to
+On a finite binary group with more than two elements and a finite live panel, for any nonzero
+binary linear functional, total the prices of all rows equal to
 that functional, taking zero if it is absent. Its price times the input count
 differs from four times the guaranteed intersection margin by at most the slack
 in the incidence ceiling. In particular equality forces the same total price on
