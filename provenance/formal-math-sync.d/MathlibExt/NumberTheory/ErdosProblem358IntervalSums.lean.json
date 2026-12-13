@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem358IntervalSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bc069c5f44a36b85a81a0dd74a1b41865d56081c12730d4d316a7f6a3fd850a3", "rationale": "Moved from WantedExt/NumberTheory/ErdosProblem358IntervalSumsWanted.lean when its theorem_wanted conjecture_holds was proved: same declaration names and statements for RepCount, conjecture and conjecture_holds; the conjecture_holds docstring drops its status paragraph; the proof (namespace EP358) is new ATLAS work."}
+  ]
+}

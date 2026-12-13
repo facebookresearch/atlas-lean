@@ -1,12 +1,15 @@
-# Interval sums with unbounded representation counts (Erdős Problem 358)
+# Erdős Problem 358 (interval sums with unbounded representation counts)
 
 There is a
 strictly increasing sequence $a_0 < a_1 < a_2 < \cdots$ of positive integers such that the
 number $f(n)$ of pairs $(u, v)$ of natural numbers with $u \le v$ and
 $a_u + a_{u+1} + \cdots + a_v = n$ tends to infinity as $n \to \infty$.
 
-Tao (2026) constructed a set $A$ of positive integers with $f(n) \gg \log n$ for all large $n$,
-which gives $f(n) \to \infty$.
+## Remarks
+
+**The source's claims beyond the statement above.** "There exists a set A of positive integers such that" $r_A(n) \gg \log n$ "for every sufficiently large integer n." (Tao, February 2026, Theorem 1.1)
+
+The source is a preprint; no published version is listed.
 
 ## Sources
 
