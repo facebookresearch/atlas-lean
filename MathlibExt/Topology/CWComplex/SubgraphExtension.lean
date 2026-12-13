@@ -118,7 +118,8 @@ The ambient graph may even be disconnected, and the subgraph need not contain al
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.A, Exercise 2, p. 86 (there the ambient graph is connected). -/
+edition, §1.A, Exercise 2, p. 86, for a connected ambient graph; the version without that
+assumption is derived here. -/
 public theorem retract_of_connected (hA : IsConnected (A : Set X)) :
     ∃ r : C(↥C, ↥A), LeftInverse r (inclusion A.subset_complex) := by
   let _ : ConnectedSpace A := isConnected_iff_connectedSpace.mp hA
