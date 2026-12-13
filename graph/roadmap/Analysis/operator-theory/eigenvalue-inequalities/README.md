@@ -7,6 +7,7 @@ Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Youn
 - [Courant–Fischer min–max theorem](courant-fischer-min-max-theorem/README.md)
 - [Cauchy interlacing theorem](cauchy-interlacing-theorem/README.md)
 - [Ky Fan eigenvalue inequality](ky-fan-eigenvalue-inequality/README.md)
+- [Strict joint concavity of the lowest Robin eigenvalue on an interval](strict-concavity-of-the-first-robin-eigenvalue.md)
 - [Peierls and Klein inequalities](peierls-and-klein-inequalities/README.md)
 - [Weyl's eigenvalue inequalities](weyl-s-eigenvalue-inequalities/README.md)
 - [Eckart–Young theorem in operator norm](eckart-young-best-rank-approx-operator-n.md)
