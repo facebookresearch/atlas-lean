@@ -12,8 +12,12 @@ None.
 
 ## Proof depends on
 
-- [Continuous functions vanishing at the endpoints are dense in L^p of a compact interval](../../../../MeasureTheory/lp-spaces/dense-subspaces-of-lp-spaces/exists-continuous-vanishing-endpoints-e.md)
-- [Weierstrass approximation theorem on the unit interval](../../../../Biology/population-genetics/diffusion-theory/wright-fisher-semigroup-and-moment-duality/dense-polynomial-functions.md)
+- [Continuous functions vanishing at the endpoints are dense in L^p of a compact interval](../../MeasureTheory/lp-spaces/dense-subspaces-of-lp-spaces/exists-continuous-vanishing-endpoints-e.md)
+- [Weierstrass approximation theorem on the unit interval](../../Biology/population-genetics/diffusion-theory/wright-fisher-semigroup-and-moment-duality/dense-polynomial-functions.md)
+
+## Related topics
+
+- [Müntz–Szász theorem for integer exponents](muntz-szasz-nat.md)
 
 ## Sources
 

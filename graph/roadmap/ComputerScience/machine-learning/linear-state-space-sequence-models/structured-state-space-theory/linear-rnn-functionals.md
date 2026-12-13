@@ -22,6 +22,10 @@ The **linear RNN hypothesis space** of width $m$ is the set $\hat{\mathcal H}_m$
 
 None.
 
+## Related topics
+
+- [Continuous-time LTI state-space models and bilinear discretization](continuous-time-lti-state-space-and-discretization.md): the general continuous-time linear state-space model
+
 ## Sources
 
 - Z. Li, J. Han, W. E and Q. Li, *Approximation and optimization theory for linear continuous-time recurrent neural networks*, Journal of Machine Learning Research 23(42) (2022), 1–85, <https://jmlr.org/papers/v23/21-0368.html>: §4, the linear RNN dynamics (17), its solution (18), the stable matrices (19) and the hypothesis space (20), p. 9.

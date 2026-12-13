@@ -22,6 +22,8 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 - [Sparse recovery under the restricted isometry property](sparse-recovery-under-the-restricted-isometry-pr/README.md)
 - [Uniform approximation by partial sums of one power series](uniform-approximation-by-partial-sums-of-one-pow/README.md)
 - [Müntz–Szász theorem for integer exponents](muntz-szasz-nat.md)
+- [Polynomials in the decaying exponential are dense in L¹ of the half-line](polynomials-in-e-minus-t-are-dense-in-l1-of-the-half-line.md)
+- [Jackson's theorem for $k$ times continuously differentiable functions](jackson-theorem-for-differentiable-functions.md)
 - [Runge's theorem](runge.md)
 - [Universal approximation theorem](universal-approximation.md)
 - [Vanishing of all Chebyshev U moments forces a function to vanish](eq-zero-on-ioo-of-forall-interval-integr.md)

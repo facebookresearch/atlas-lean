@@ -1,5 +1,7 @@
 # Universal approximation for linear RNNs
 
+Every continuous linear, causal, regular and time-homogeneous family of functionals is a uniform limit of linear RNN functionals.
+
 Let $\{H_t : t \in \mathbb R\}$ be a family of [continuous linear, causal, regular and time-homogeneous functionals](causal-time-homogeneous-linear-functionals-on-signals.md) on $\mathcal X = C_0(\mathbb R, \mathbb R^d)$. Then for every $\varepsilon > 0$ there is a family $\{\hat H_t : t \in \mathbb R\}$ in the [linear RNN hypothesis space](linear-rnn-functionals.md) $\hat{\mathcal H}$ such that
 
 $$
@@ -14,7 +16,7 @@ $$
 ## Proof depends on
 
 - [Kernel representation of causal time-homogeneous linear functionals](kernel-representation-of-causal-time-homogeneous-functionals.md)
-- [Polynomials in the decaying exponential are dense in L¹ of the half-line](exponential-polynomials-are-dense-in-l1-of-the-half-line.md)
+- [Polynomials in the decaying exponential are dense in L¹ of the half-line](../../../../Analysis/approximation-theory/polynomials-in-e-minus-t-are-dense-in-l1-of-the-half-line.md)
 
 ## Sources
 
