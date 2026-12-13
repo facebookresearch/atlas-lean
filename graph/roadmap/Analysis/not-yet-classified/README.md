@@ -347,3 +347,5 @@ Topics added since this subject's fields were last revised.
 - [A unit-ball sequence in a Hilbert space has a subsequence with convergent inner products](exists-subseq-tendsto-inner.md)
 - [Truncated Hilbert Hormander](truncated-hilbert-hormander/README.md)
 - [Open mapping theorem for Fréchet spaces and its consequences](open-mapping-frechet.md)
+- [Implicit Solution](implicit-solution/README.md)
+- [Rational Cauchy Completeness](rational-cauchy-completeness/README.md)
