@@ -23,4 +23,15 @@ example (p : C(E, X)) (hp : IsCoveringMap p) (a : E) (u v : GenLoop N E a)
   obtain ⟨K, ⟨_, sides⟩, _⟩ := lift_cube_track p hp (Path.refl a) u v H h
   exact ⟨⟨K, fun t z hz ↦ (sides t z hz).trans (u.2 z hz).symm⟩⟩
 
+-- The two endpoint classes are already upstairs; no surjectivity on classes is needed.
+example (p : C(E, X)) (hp : IsCoveringMap p) {a b : E} (η : Path a b)
+    (u : HomotopyGroup (Fin 1) E a) (v : HomotopyGroup (Fin 1) E b)
+    (h : Tracks (η.map p.continuous) (HomotopyGroup.mapOfEq p rfl u)
+      (HomotopyGroup.mapOfEq p rfl v)) : Tracks η u v := (covering_tracks p hp η u v).mp h
+
+example (p : C(E, X)) (hp : IsCoveringMap p) {a b : E} (η : Path a b)
+    (u : HomotopyGroup ℕ E a) (v : HomotopyGroup ℕ E b) (h : ¬ Tracks η u v) :
+    ¬ Tracks (η.map p.continuous) (HomotopyGroup.mapOfEq p rfl u) (HomotopyGroup.mapOfEq p rfl v) :=
+  fun h' ↦ h ((covering_tracks p hp η u v).mp h')
+
 end

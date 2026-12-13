@@ -317,29 +317,13 @@ public theorem loopAction_iff (γ : Path x x) (u v : π_ (n + 1) X x) :
   (tracks_iff γ u v).symm
 
 variable {E B : Type*} [TopologicalSpace E] {p : E → B}
-/-- **A covering detects transport of higher homotopy classes along a lifted path.**
-Two classes based at opposite ends of a path upstairs are related by transport along it
-exactly when their projected classes are related along the projected path. The covering
-need not be regular, and the path need not close in either space.
-
-Source: Derived in connection with the problem posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §4.1, Exercise 4, p. 358. -/
-public theorem covering_tracks [TopologicalSpace B] (n : ℕ) (p : C(E, B)) (hp : IsCoveringMap p)
-    {e f : E} (η : Path e f) (a : π_ (n + 2) E e) (b : π_ (n + 2) E f) :
-    Tracks (η.map p.continuous) (mapOfEq p rfl a) (mapOfEq p rfl b) ↔ Tracks η a b := by
-  rw [tracks_iff, tracks_iff, ← natural p rfl rfl η (η.map p.continuous) (fun _ ↦ rfl)]
-  exact (hp.mapOfEq_bijective (N := Fin (n + 2)) e).1.eq_iff
-
 private def deckMap (d : deck p) : C(E, E) := ⟨fun z ↦ d • z, continuous_const_smul d⟩
 private lemma stageMul (e : E) (d g : deck p) (a : π_ n E e) :
     mapOfEq (deckMap (d * g)) (x := e) rfl a =
-      mapOfEq (deckMap d) (x := g • e) rfl (mapOfEq (deckMap g) rfl a) := by
-  induction a using Quotient.inductionOn with | h f =>
-    exact congrArg Quotient.mk'' (GenLoop.ext _ _ fun _ ↦ rfl)
-private lemma stageOne (e : E) (a : π_ n E e) : mapOfEq (deckMap (1 : deck p)) rfl a = a := by
-  induction a using Quotient.inductionOn with | h f =>
-    exact congrArg Quotient.mk'' (GenLoop.ext _ _ fun _ ↦ rfl)
+      mapOfEq (deckMap d) (x := g • e) rfl (mapOfEq (deckMap g) rfl a) :=
+  congrFun (mapOfEq_comp (deckMap d) (deckMap g) (x := e) rfl rfl) a
+private lemma stageOne (e : E) (a : π_ n E e) : mapOfEq (deckMap (1 : deck p)) rfl a = a :=
+  congrFun (mapOfEq_id (N := Fin n) (x := e)) a
 
 private def corrected [SimplyConnectedSpace E] (n : ℕ) (e : E) (d : deck p) :
     π_ (n + 1) E e →* π_ (n + 1) E e :=
@@ -375,13 +359,8 @@ author's online edition, §4.1, Exercise 4, p. 358. Its formulation for transfor
 over an arbitrary map with simply connected source is derived here. -/
 public def deckAction [SimplyConnectedSpace E] (p : E → B) (n : ℕ) (e : E) :
     deck p →* MulAut (π_ (n + 1) E e) where
-  toFun d := MonoidHom.toMulEquiv (corrected n e d) (corrected n e d⁻¹)
-    (by
-      ext1 a
-      exact (corrected_mul n e d⁻¹ d a).symm.trans (by rw [inv_mul_cancel, corrected_one]; rfl))
-    (by
-      ext1 a
-      exact (corrected_mul n e d d⁻¹ a).symm.trans (by rw [mul_inv_cancel, corrected_one]; rfl))
+  toFun d := ((d : E ≃ₜ E).homotopyGroupMulEquiv (Fin (n + 1)) e).trans
+    (changeBasepointMulEquiv n (PathConnectedSpace.somePath e (d • e)))
   map_one' := MulEquiv.ext (corrected_one n e)
   map_mul' d g := MulEquiv.ext (corrected_mul n e d g)
 
@@ -415,8 +394,9 @@ public theorem covering_action [TopologicalSpace B] [SimplyConnectedSpace E]
       (hp.coe_monodromy_mk g ⟨e, rfl⟩).symm.trans (hp.fundamentalGroupMulEquivDeck_smul ..).symm⟩
   have proj : ∀ t, p (η t) = g t := congrFun (hp.liftPath_lifts g.toContinuousMap e g.source)
   have dproj : mapOfEq p (deck.proj_smul d e) (mapOfEq (deckMap d) rfl a) = mapOfEq p rfl a := by
-    induction a using Quotient.inductionOn with | h f =>
-      exact congrArg Quotient.mk'' (GenLoop.ext _ _ fun z ↦ deck.proj_smul d (f z))
+    have fac : p.comp (deckMap d) = p := ContinuousMap.ext (deck.proj_smul d)
+    have h := congrFun (mapOfEq_comp p (deckMap d) (deck.proj_smul d e) (x := e) rfl) a
+    simpa only [fac, Function.comp_apply] using h.symm
   change mapOfEq p rfl (corrected (n + 1) e d a) = changeBasepoint (n + 2) g (mapOfEq p rfl a)
   rw [corrected_read _ e d η]; exact (natural p rfl (deck.proj_smul d e) η g proj _).trans
     (congrArg (changeBasepoint (n + 2) g) dproj)
