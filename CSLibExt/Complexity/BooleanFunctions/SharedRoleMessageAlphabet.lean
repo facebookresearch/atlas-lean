@@ -55,7 +55,8 @@ private theorem code {J : Type*} [Fintype J] {m : Nat} (g : J → J → Bool) :
 
 open scoped Classical in
 /-- **The least shared message alphabet has one symbol per distinct joint role profile.**
-If a fixed encoder confuses two names they must be interchangeable in both roles,
+With finitely many names, if a fixed encoder confuses two names they must be interchangeable in
+both roles,
 not just in one. Conversely the pair of profile classes fixes the value in the cell
 shared by their row and column. For names that themselves are pairs of coordinates,
 compare the first sender's first coordinate with the second sender's second: two
