@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Real.Sqrt
 
 import Domains.Biology.PopulationGenetics.Coalescent.MutationPairwise
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import MathlibExt.Analysis.ScalarCalculus
 import MathlibExt.Probability.Distributions.CompetingExponentialClocks
 import MathlibExt.Probability.Distributions.ExponentialMoments
 
@@ -348,20 +349,11 @@ private theorem integral_mul_exp_neg (t : ℝ) :
   simp only [zero_add, neg_zero, Real.exp_zero, mul_one]
   ring
 
-/-- `∫₀ᵗ e^{-x} dx = 1 - e^{-t}`. -/
+/-- `∫₀ᵗ e^{-x} dx = 1 - e^{-t}`, by Mathlib's `intervalIntegral.integral_comp_neg` and
+`integral_exp`. -/
 private theorem integral_exp_neg' (t : ℝ) :
     ∫ x in (0 : ℝ)..t, Real.exp (-x) * 1 = 1 - Real.exp (-t) := by
-  have hderiv : ∀ x ∈ Set.uIcc (0 : ℝ) t,
-      HasDerivAt (fun x => -Real.exp (-x)) (Real.exp (-x) * 1) x := by
-    intro x _
-    have h2 : HasDerivAt (fun x : ℝ => Real.exp (-x)) (-Real.exp (-x)) x := by
-      simpa using (hasDerivAt_neg x).exp
-    convert h2.neg using 1
-    ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
-    (by apply Continuous.intervalIntegrable; fun_prop)]
-  simp only [neg_zero, Real.exp_zero]
-  ring
+  simp only [mul_one, intervalIntegral.integral_comp_neg, neg_zero, integral_exp, Real.exp_zero]
 
 /-- Integrals against `Exp(1)` of functions vanishing beyond `t ≥ 0` are integrals over
 `(0, t]`. -/
@@ -617,24 +609,14 @@ private theorem integral_three_exp (t : ℝ) :
   simp only [mul_zero, neg_zero, Real.exp_zero, mul_one]
   linear_combination (-(3 / 2)) * he
 
-/-- `∫₀ᵗ 3 e^{-3x} dx = 1 - e^{-3t}`. -/
+/-- `∫₀ᵗ 3 e^{-3x} dx = 1 - e^{-3t}`, from the case $k = 3$ of
+`ScalarCalculus.integral_expDecay`. -/
 private theorem integral_three_exp' (t : ℝ) :
     ∫ x in (0 : ℝ)..t, 3 * Real.exp (-(3 * x)) * 1 = 1 - Real.exp (-(3 * t)) := by
-  have hderiv : ∀ x ∈ Set.uIcc (0 : ℝ) t, HasDerivAt
-      (fun x => -Real.exp (-(3 * x))) (3 * Real.exp (-(3 * x)) * 1) x := by
-    intro x _
-    have h1 : HasDerivAt (fun x : ℝ => -(3 * x)) (-3) x := by
-      have h0 : HasDerivAt (fun x : ℝ => (-3) * x) (-3) x := by
-        simpa using (hasDerivAt_id x).const_mul (-3)
-      convert h0 using 1
-      funext y
-      ring
-    convert h1.exp.neg using 1
-    ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
-    (by apply Continuous.intervalIntegrable; fun_prop)]
-  simp only [mul_zero, neg_zero, Real.exp_zero]
-  ring
+  have h := ScalarCalculus.integral_expDecay (show (0 : ℝ) < 3 by norm_num) t
+  simp only [mul_one, intervalIntegral.integral_const_mul, neg_mul] at h ⊢
+  rw [h]
+  field_simp
 
 /-- `∫₀ᵗ 3 e^{-3x} (t - x) e^{-(t - x)} dx = (3/2) t e^{-t} - (3/4) e^{-t} + (3/4) e^{-3t}`. -/
 private theorem integral_three_sub_exp (t : ℝ) :
