@@ -6,4 +6,4 @@ $b\in[0,1]$.
 
 ## Sources
 
-- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
