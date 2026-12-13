@@ -8,7 +8,7 @@ $$
 \mathsf{AM}[k] = \mathsf{AM}[2] = \mathsf{AM}.
 $$
 
-Equivalently, any constant number of alternating public-coin and prover rounds can be compressed into one Arthur message followed by one Merlin message. The assumption that $k$ is constant is essential: each round-swap step blows up message length polynomially, so iterating it a superconstant number of times does not stay polynomial (and with polynomially many public-coin rounds the class equals $\mathsf{IP} = \mathsf{PSPACE}$ by `goldwasser-sipser.md`).
+Equivalently, any constant number of alternating public-coin and prover rounds can be compressed into one Arthur message followed by one Merlin message. The assumption that $k$ is constant is essential: each round-swap step blows up message length polynomially, so iterating it a superconstant number of times does not stay polynomial (and with polynomially many public-coin rounds the class equals $\mathsf{IP}$ by Goldwasser–Sipser, which equals $\mathsf{PSPACE}$ by Shamir, 1992).
 
 ## Depends on
 
@@ -26,7 +26,7 @@ Equivalently, any constant number of alternating public-coin and prover rounds c
 
 ## Expansion
 
-Add planned prerequisite pages for $k$-message Arthur–Merlin protocols $\mathsf{AM}[k]$ (built on `pub-ipgame.md`), parallel-repetition error amplification for $\mathsf{AM}[k]$ (reducing error to $2^{-p(n)}$ via `multiplicative-chernoff-bounds.md`), and the in-protocol round-swapping lemma (swapping an internal Merlin–Arthur round pair into Arthur–Merlin with polynomial message blowup via amplification and a union bound over Merlin's message). Merging adjacent Merlin messages reduces $\mathsf{AM}[k+1] \subseteq \mathsf{AM}[k]$ inductively down to $k = 2$.
+Add planned prerequisite pages for $k$-message Arthur–Merlin protocols $\mathsf{AM}[k]$ (built on [public-coin interactive proof games](../goldwasser-sipser-theorem/pub-ipgame.md)), parallel-repetition error amplification for $\mathsf{AM}[k]$ (reducing error to $2^{-p(n)}$ via [multiplicative Chernoff bounds](../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)), and the in-protocol round-swapping lemma (swapping an internal Merlin–Arthur round pair into Arthur–Merlin with polynomial message blowup via amplification and a union bound over Merlin's message). Merging the resulting adjacent Arthur messages and adjacent Merlin messages reduces $\mathsf{AM}[k+1] \subseteq \mathsf{AM}[k]$ inductively down to $k = 2$.
 
 ## Sources
 

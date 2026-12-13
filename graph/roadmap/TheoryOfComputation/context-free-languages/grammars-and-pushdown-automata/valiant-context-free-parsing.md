@@ -17,7 +17,7 @@ In particular, for any exponent $\alpha > 2$ such that $n \times n$ Boolean matr
 
 ## Expansion
 
-Define the non-associative grammar product $A \star B$ on upper-triangular $n \times n$ matrices whose entries are subsets of nonterminals $2^V$, reducing one $n \times n$ product to $|R|$ Boolean matrix multiplications. Prove Valiant's recursive transitive-closure lemma: computing the least fixpoint $A^+ = A \cup (A^+ \star A^+)$ of an upper-triangular matrix $A$ reduces in $O(M(n))$ RAM time to computing the closure of two half-size diagonal blocks plus one rectangular closure of the upper-right quadrant. Show that the $(1, n)$-entry of $A^+$ matches the CYK parse table entry for $w$ (`cyk-accepts-iff.md`).
+Define the non-associative grammar product $A \star B$ on upper-triangular $n \times n$ matrices whose entries are subsets of nonterminals $2^V$, reducing one $n \times n$ product to $|R|$ Boolean matrix multiplications. Prove Valiant's recursive transitive-closure lemma: computing the least fixpoint $A^+ = A \cup (A^+ \star A^+)$ of an upper-triangular matrix $A$ reduces in $O(M(n))$ RAM time to computing the closure of two half-size diagonal blocks plus one rectangular closure of the upper-right quadrant. Show that the $(1, n)$-entry of $A^+$ matches the CYK parse table entry for $w$ ([CYK correctness](cyk-algorithm/the-cocke-younger-kasami-recognizer/cyk-accepts-iff.md)).
 
 ## Sources
 

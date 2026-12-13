@@ -2,7 +2,7 @@
 
 The class $\mathsf{LogCFL}$ of languages logspace many-one reducible to context-free languages is closed under complementation.
 
-**Theorem (Borodin, Cook, Dymond, Ruzzo, and Tompa, 1989).** Let $\mathsf{LogCFL}$ be the class of languages logspace many-one reducible to a context-free language (note that `log-space-red.md` defines logspace reductions on bitstring languages, while context-free languages use arbitrary finite alphabets encoded in binary). Then
+**Theorem (Borodin, Cook, Dymond, Ruzzo, and Tompa, 1989).** Let $\mathsf{LogCFL}$ be the class of languages logspace many-one reducible to a context-free language (languages over any finite alphabet, encoded in binary). Then
 
 $$
 \mathsf{LogCFL} = \mathsf{coLogCFL}.

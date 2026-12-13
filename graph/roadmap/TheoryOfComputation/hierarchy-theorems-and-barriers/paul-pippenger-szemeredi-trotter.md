@@ -17,7 +17,7 @@ Equivalently, there exists a language decided in $O(n)$ steps by a nondeterminis
 
 ## Proof depends on
 
-- [Hopcroft–Paul–Valiant pebbling bound: bounded in-degree DAGs on N vertices need only O(N/log N) pebbles](../complexity-classes/catalytic-space-and-tree-evaluation/space-efficient-circuit-and-tree-evaluation/hopcroft-paul-valiant-pebbling-bound.md)
+The segregator / DAG-decomposition lemma for bounded in-degree graphs, the block-respecting multi-tape simulation, the alternating speedup $\mathsf{DTIME}(t) \subseteq \Sigma_4\text{-}\mathsf{TIME}(t / \log^* t)$, and the tight nondeterministic time hierarchy theorem are proof prerequisites still to be supplied, as listed below.
 
 ## Expansion
 

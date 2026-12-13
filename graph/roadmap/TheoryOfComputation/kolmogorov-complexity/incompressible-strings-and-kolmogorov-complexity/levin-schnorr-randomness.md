@@ -2,7 +2,7 @@
 
 An infinite binary sequence is Martin-Löf random if and only if all of its finite initial segments are incompressible under prefix-free Kolmogorov complexity.
 
-**Theorem (Levin, 1973; Schnorr, 1973).** Let $K : \{0, 1\}^* \to \mathbb{N}$ denote prefix-free Kolmogorov complexity with respect to a fixed optimal prefix-free universal Turing machine $U$ (note that this is prefix-free complexity, not plain Kolmogorov complexity `k.md`, for which Martin-Löf's oscillation theorem makes the equivalence false). An infinite binary sequence $\omega \in \{0, 1\}^{\mathbb{N}}$ is Martin-Löf random if and only if there exists a constant $c \in \mathbb{N}$ such that for every $n \in \mathbb{N}$,
+**Theorem (Levin, 1973; Schnorr, 1973).** Let $K : \{0, 1\}^* \to \mathbb{N}$ denote prefix-free Kolmogorov complexity with respect to a fixed optimal prefix-free universal Turing machine $U$ (this is prefix-free complexity, not plain Kolmogorov complexity $C$, for which the equivalence fails by Martin-Löf's oscillation theorem). An infinite binary sequence $\omega \in \{0, 1\}^{\mathbb{N}}$ is Martin-Löf random if and only if there exists a constant $c \in \mathbb{N}$ such that for every $n \in \mathbb{N}$,
 
 $$
 K(\omega \upharpoonright n) \ge n - c,

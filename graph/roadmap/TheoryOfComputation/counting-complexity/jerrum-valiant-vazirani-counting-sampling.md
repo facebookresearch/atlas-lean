@@ -9,6 +9,7 @@ For any self-reducible $\mathsf{NP}$ search relation, approximate counting is po
 
 ## Depends on
 
+- [Polynomial-time computable functions](../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
 - [Polynomial time on multi-tape machines](../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
 
 ## Proof depends on

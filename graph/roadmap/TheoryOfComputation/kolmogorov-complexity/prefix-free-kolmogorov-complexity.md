@@ -8,11 +8,11 @@ $$
 K(x) = \min\{|p| : U(p) = x\},
 $$
 
-well-defined up to an additive constant independent of $x$. Unlike plain Kolmogorov complexity $C(x)$ (`k.md`), prefix-free complexity satisfies Kraft's inequality $\sum_{x \in \{0,1\}^*} 2^{-K(x)} \le 1$ and the upper bound $K(x) \le |x| + 2\log_2 |x| + O(1)$ (not $|x| + O(1)$).
+well-defined up to an additive constant independent of $x$. Unlike plain Kolmogorov complexity $C(x)$, prefix-free complexity satisfies Kraft's inequality $\sum_{x \in \{0,1\}^*} 2^{-K(x)} \le 1$ and the upper bound $K(x) \le |x| + 2\log_2 |x| + O(1)$ (not $|x| + O(1)$).
 
 ## Depends on
 
-None.
+Partial computable functions over finite binary strings are a statement prerequisite still to be supplied, as listed below.
 
 ## Proof depends on
 
@@ -24,7 +24,7 @@ None.
 
 ## Expansion
 
-Define prefix-free partial computable machines over $\{0, 1\}^*$, prove the existence of an optimal prefix-free universal machine $U$ via self-delimiting machine-index encoding, define $K(x) = \min\{|p| : U(p) = x\}$, and prove Kraft's inequality $\sum_x 2^{-K(x)} \le 1$ and the Kraft–Chaitin machine-existence theorem (Downey and Hirschfeldt, 2010, Chapter 3).
+Define prefix-free partial computable machines over $\{0, 1\}^*$, prove the existence of an optimal prefix-free universal machine $U$ via self-delimiting machine-index encoding, define $K(x) = \min\{|p| : U(p) = x\}$, and prove Kraft's inequality $\sum_x 2^{-K(x)} \le 1$ (Downey and Hirschfeldt, 2010, Chapter 3).
 
 ## Sources
 

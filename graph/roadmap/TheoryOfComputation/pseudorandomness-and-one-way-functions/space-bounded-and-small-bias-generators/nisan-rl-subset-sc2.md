@@ -12,7 +12,7 @@ $$
 
 ## Depends on
 
-- [Deterministic, one-sided and two-sided logarithmic space in a transition-table model](../../complexity-classes/time-and-space-complexity-classes/exact-logarithmic-space-derandomization.md)
+Definitions of one-way-coin $\mathsf{BPL}$ and $\mathsf{RL}$ and of the simultaneous time–space classes $\mathsf{DTISP}(T, S)$ and $\mathsf{SC}^k$ are statement prerequisites still to be supplied, as listed below.
 
 ## Proof depends on
 
@@ -21,7 +21,7 @@ $$
 
 ## Expansion
 
-Add planned definition pages for simultaneous time–space classes $\mathsf{DTISP}(T, S)$ / $\mathsf{SC}^k$ and one-way-coin $\mathsf{BPL}$/$\mathsf{RL}$ (noting that `exact-logarithmic-space-derandomization.md` models $\mathsf{RL}$/$\mathsf{BPL}$ via transition tables), plus a planned proof-prerequisite lemma for deterministic verification and search of a *good* hash function at each level of Nisan's generator. Given a $\mathsf{BPL}$ machine on input $x$ of length $n$, construct its polynomial-width read-once branching program (`read-once-branching-programs-and-space-bounded-prgs.md`) and build Nisan's $k = O(\log n)$-level hash sequence $h_1, \dots, h_k$ *one level at a time*: at level $i$, show that a random pairwise-independent hash $h_i$ is good (approximating the composition of level-$(i-1)$ transition matrices within $\varepsilon / k$ in $\ell_\infty$-operator norm) with high probability, and that goodness of a candidate $h_i$ can be checked deterministically in polynomial time using $O(\log^2 n)$ total space ($O(\log^2 n)$ bits to store $h_1, \dots, h_{i-1}$ plus $O(\log n)$ working space to enumerate the $O(\log n)$-bit seed). Once good $h_1, \dots, h_k$ are fixed, enumerate the single $O(\log n)$-bit base seed to approximate the acceptance probability in polynomial time and $O(\log^2 n)$ space.
+Add planned definition pages for simultaneous time–space classes $\mathsf{DTISP}(T, S)$ / $\mathsf{SC}^k$ and one-way-coin $\mathsf{BPL}$/$\mathsf{RL}$ (distinct from transition-table coin models with indexed coin access), plus a planned proof-prerequisite lemma for deterministic verification and search of a *good* hash function at each level of Nisan's generator. Given a $\mathsf{BPL}$ machine on input $x$ of length $n$, construct its polynomial-width read-once branching program ([read-once branching programs](read-once-branching-programs-and-space-bounded-prgs.md)) and build Nisan's $k = O(\log n)$-level hash sequence $h_1, \dots, h_k$ *one level at a time*: at level $i$, show that a random pairwise-independent hash $h_i$ is good (approximating the composition of level-$(i-1)$ transition matrices within $\varepsilon / k$ in $\ell_\infty$-operator norm) with high probability, and that goodness of a candidate $h_i$ can be checked deterministically in polynomial time using $O(\log^2 n)$ total space ($O(\log^2 n)$ bits to store $h_1, \dots, h_{i-1}$ plus $O(\log n)$ working space to enumerate the $O(\log n)$-bit seed). Once good $h_1, \dots, h_k$ are fixed, enumerate the single $O(\log n)$-bit base seed to approximate the acceptance probability in polynomial time and $O(\log^2 n)$ space.
 
 ## Sources
 
