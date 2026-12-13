@@ -117,21 +117,14 @@ private theorem forwardBranchCurrent_neg_of_neg (IsF VT Vbe : ℝ) (hVT : 0 < VT
   unfold forwardBranchCurrent
   exact mul_neg_of_pos_of_neg hIsF hsub
 
+-- `reverseBranchCurrent` has the same body as `forwardBranchCurrent`.
 private theorem reverseBranchCurrent_pos_of_pos (IsR VT Vbc : ℝ) (hVT : 0 < VT)
-    (hIsR : 0 < IsR) (hVbc : 0 < Vbc) : 0 < reverseBranchCurrent IsR VT Vbc := by
-  have hdiv : 0 < Vbc / VT := div_pos hVbc hVT
-  have hexp : 1 < Real.exp (Vbc / VT) := Real.one_lt_exp_iff.mpr hdiv
-  have hsub : 0 < Real.exp (Vbc / VT) - 1 := by linarith
-  unfold reverseBranchCurrent
-  exact mul_pos hIsR hsub
+    (hIsR : 0 < IsR) (hVbc : 0 < Vbc) : 0 < reverseBranchCurrent IsR VT Vbc :=
+  forwardBranchCurrent_pos_of_pos IsR VT Vbc hVT hIsR hVbc
 
 private theorem reverseBranchCurrent_neg_of_neg (IsR VT Vbc : ℝ) (hVT : 0 < VT)
-    (hIsR : 0 < IsR) (hVbc : Vbc < 0) : reverseBranchCurrent IsR VT Vbc < 0 := by
-  have hdiv : Vbc / VT < 0 := div_neg_of_neg_of_pos hVbc hVT
-  have hexp : Real.exp (Vbc / VT) < 1 := Real.exp_lt_one_iff.mpr hdiv
-  have hsub : Real.exp (Vbc / VT) - 1 < 0 := by linarith
-  unfold reverseBranchCurrent
-  exact mul_neg_of_pos_of_neg hIsR hsub
+    (hIsR : 0 < IsR) (hVbc : Vbc < 0) : reverseBranchCurrent IsR VT Vbc < 0 :=
+  forwardBranchCurrent_neg_of_neg IsR VT Vbc hVT hIsR hVbc
 
 private theorem hasDerivAt_forwardBranch (IsF VT Vbe : ℝ) :
     HasDerivAt (fun x => forwardBranchCurrent IsF VT x)
@@ -149,21 +142,11 @@ private theorem hasDerivAt_forwardBranch (IsF VT Vbe : ℝ) :
   rw [heq] at h4
   exact h4
 
+-- `reverseBranchCurrent` has the same body as `forwardBranchCurrent`.
 private theorem hasDerivAt_reverseBranch (IsR VT Vbc : ℝ) :
     HasDerivAt (fun y => reverseBranchCurrent IsR VT y)
-      (IsR / VT * Real.exp (Vbc / VT)) Vbc := by
-  have h1 : HasDerivAt (fun y : ℝ => y / VT) (1 / VT) Vbc :=
-    (hasDerivAt_id Vbc).div_const VT
-  have h2 : HasDerivAt (fun y : ℝ => Real.exp (y / VT))
-      (Real.exp (Vbc / VT) * (1 / VT)) Vbc := h1.exp
-  have h3 : HasDerivAt (fun y : ℝ => Real.exp (y / VT) - 1)
-      (Real.exp (Vbc / VT) * (1 / VT)) Vbc := h2.sub_const 1
-  have h4 : HasDerivAt (fun y : ℝ => IsR * (Real.exp (y / VT) - 1))
-      (IsR * (Real.exp (Vbc / VT) * (1 / VT))) Vbc := h3.const_mul IsR
-  have heq : IsR * (Real.exp (Vbc / VT) * (1 / VT)) =
-      IsR / VT * Real.exp (Vbc / VT) := by ring
-  rw [heq] at h4
-  exact h4
+      (IsR / VT * Real.exp (Vbc / VT)) Vbc :=
+  hasDerivAt_forwardBranch IsR VT Vbc
 
 /-- **Terminal current balance (KCL)** with emitter-out convention: `Ic + Ib - Ie = 0`. -/
 lemma terminal_current_balance (IsF IsR alphaF alphaR VT Vbe Vbc : ℝ) :
