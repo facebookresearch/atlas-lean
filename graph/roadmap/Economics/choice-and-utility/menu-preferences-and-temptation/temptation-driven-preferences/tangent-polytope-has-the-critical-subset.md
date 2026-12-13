@@ -12,7 +12,7 @@ $$x = \bigcap_{\beta \in x_c} \{\alpha \in \Delta(B) : \alpha \cdot g(\beta) \le
 
 the polytope cut out by the hyperplanes tangent to $x^*$ at the points of $x_c$.
 
-A set $x' \subseteq \operatorname{conv}(z)$ is _critical_ for a menu $z$ if $y \sim z$ for every menu $y$ with $x' \subseteq \operatorname{conv}(y) \subseteq \operatorname{conv}(z)$.
+A set $x' \subseteq \operatorname{conv}(z)$ is _critical_ for a set $z$ if $y \sim z$ for every menu $y$ with $x' \subseteq \operatorname{conv}(y) \subseteq \operatorname{conv}(z)$.
 
 **Lemma.** $x_c$ is critical for $x$, and $x \sim x^*$.
 
@@ -26,16 +26,6 @@ Proof prerequisites:
 
 None beyond the statement prerequisites.
 
-- For a convex $y$ with $x_c \subseteq y \subseteq x$ and $\varepsilon > 0$, let $y_\varepsilon$ be the convex hull of $x_c$ together with the points of $y$ at least $\varepsilon$ below every tangent hyperplane.
-- The source's Claim 1 gives $\lambda < 1$ with
-
-    $$\lambda \operatorname{conv}(x_c) + (1-\lambda) y_\varepsilon \subseteq x^*,$$
-
-    first reducing to $y = x$.
-
-- Criticality of $x_c$ for $x^*$, independence and continuity as $\varepsilon \downarrow 0$ then give $y \sim x^* \sim x$.
-
 ## Sources
 
-- E. Dekel, B. L. Lipman and A. Rustichini, "Temptation-driven preferences", *Review of Economic Studies* 76 (2009), 937–971, <https://doi.org/10.1111/j.1467-937X.2009.00560.x>, Appendix B, pp. 958–960: the construction of $S_K$, $\sigma$, $x^*$, $x_c$, $g$ and $S^*$; equation (B1); Lemma 3 with Claim 1 and their proofs. The source says $x_c \subset x$ and that $x_c$ may be taken on the boundary of $x^*$ (p. 958); the page assumes the latter.
-    - The page takes $x^*$, the source's "sphere in the interior of $\Delta(B)$", to be a closed Euclidean ball of radius $\rho > 0$ relative to the affine hull of $\Delta(B)$.
+- E. Dekel, B. L. Lipman and A. Rustichini, "Temptation-driven preferences", *Review of Economic Studies* 76 (2009), 937–971, <https://doi.org/10.1111/j.1467-937X.2009.00560.x>, Appendix B, pp. 958–960: the construction of $S_K$, $x^*$, $x_c$ and $g$; equation (B1); Lemma 3 with Claim 1 and their proofs.
