@@ -3,7 +3,13 @@
 Algebraic branches of generating functions, local expansions, and coefficient extraction for walks and implicit equations.
 
 - [Algebraic holomorphic germs](algebraic-holomorphic-germ.md)
-- [Exceptional set of an algebraic relation](exceptional-set-of-algebraic-relation.md)
+- [Common roots and vanishing resultants](common-roots-and-vanishing-resultants.md)
+- [Multiple roots are the roots shared with the derivative](multiple-roots-and-the-derivative.md)
+- [Gauss's lemma over a GCD domain](irreducible-polynomials-over-the-fraction-field.md)
+- [Fundamental theorem of algebra](fundamental-theorem-of-algebra.md)
+- [Exceptional set of an algebraic relation](exceptional-set-of-a-polynomial-relation.md)
+- [Exceptional parameters are degree drops or root collisions](exceptional-parameters-are-degree-drops-or-collisions.md)
+- [The exceptional set of an irreducible relation is finite](finiteness-of-the-exceptional-set.md)
 - [Continuation away from exceptional values](continuation-off-exceptional-values.md)
 - [Local uniformisation of a finite algebraic-root cycle](local-uniformisation-of-a-finite-algebraic-root-cycle.md)
 - [Newton–Puiseux expansion at an algebraic singularity](newton-puiseux-expansion-at-an-algebraic-singularity.md)

@@ -5,7 +5,7 @@ Let $P\in\mathbb C[z,y]$ be irreducible with positive $y$-degree, let $\zeta\in 
 ## Depends on
 
 - [Algebraic holomorphic germs](algebraic-holomorphic-germ.md)
-- [Exceptional set of an algebraic relation](exceptional-set-of-algebraic-relation.md)
+- [Exceptional set of an algebraic relation](exceptional-set-of-a-polynomial-relation.md)
 - [Analytic continuation along a curve](../../../../../Analysis/complex-analysis/analytic-function-spaces/analytic-continuation-and-monodromy/analytic-continuation-along-a-curve.md)
 
 ## Proof depends on

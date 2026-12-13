@@ -5,10 +5,11 @@ Let $P\in\mathbb C[z,y]$ be irreducible with positive $y$-degree, and let a holo
 ## Depends on
 
 - [Algebraic holomorphic germs](algebraic-holomorphic-germ.md)
-- [Exceptional set of an algebraic relation](exceptional-set-of-algebraic-relation.md)
+- [Exceptional set of an algebraic relation](exceptional-set-of-a-polynomial-relation.md)
 
 ## Proof depends on
 
+- [Exceptional parameters are degree drops or root collisions](exceptional-parameters-are-degree-drops-or-collisions.md)
 - [Weierstrass preparation theorem](../../../../../Analysis/complex-analysis/several-complex-variables/weierstrass-preparation.md)
 
 ## Sources
