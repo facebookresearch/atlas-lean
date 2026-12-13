@@ -10,6 +10,10 @@ Running times are analyzed asymptotically, ignoring constant factors, so that th
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Background
 
 - [Probabilistic polynomial-time Turing machines](../../../cryptography/security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md): a precise machine model for randomized algorithms and their running time.

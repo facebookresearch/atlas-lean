@@ -1,13 +1,13 @@
 # Efficient PAC learnability of a representation class
 
-Let $C = \bigcup_{n \ge 1} C_n$ and $\mathcal{H} = \bigcup_{n \ge 1} \mathcal{H}_n$ be [representation classes](representation-schemes-and-representation-size.md) over $X = \bigcup_{n \ge 1} X_n$, where $X_n$ is $\{0, 1\}^n$ or $\mathbb{R}^n$, such that every concept of $C_n$ has a representation in $\mathcal{H}_n$. For a target $c \in C_n$ and a distribution $\mathcal{D}$ on $X_n$, the error of a hypothesis $h$ is its 0-1 risk $\mathrm{error}(h) = \Pr_{x \sim \mathcal{D}}[h(x) \ne c(x)]$.
+Let $C = \bigcup_{n \ge 1} C_n$ and $\mathcal{H} = \bigcup_{n \ge 1} \mathcal{H}_n$ be [representation classes](representation-schemes-and-representation-size.md) over $X = \bigcup_{n \ge 1} X_n$, where $X_n$ is $\{0, 1\}^n$ or $\mathbb{R}^n$, such that every concept of $C_n$ has a representation in $\mathcal{H}_n$. For a target $c \in C_n$ and a distribution $\mathcal{D}$ on $X_n$, the error of a hypothesis $h$ is its [true error](../occam-bound-for-consistent-learners/true-error.md) against $c$, $\mathrm{error}(h) = \Pr_{x \sim \mathcal{D}}[h(x) \ne c(x)]$.
 
-$C$ is *efficiently PAC learnable using* $\mathcal{H}$ if there are a [learning algorithm](learning-algorithms-with-an-example-oracle.md) $L$ and a polynomial $p$ with the following property. For every $n \ge 1$, every target concept $c \in C_n$, every distribution $\mathcal{D}$ on $X_n$, and all $0 < \varepsilon < 1/2$ and $0 < \delta < 1/2$: if $L$ is given the inputs $\varepsilon$, $\delta$ and $\mathrm{size}(c)$ and access to the example oracle $\mathrm{EX}(c, \mathcal{D})$, then
+$C$ is *efficiently PAC learnable using* $\mathcal{H}$ if there are a [learning algorithm](learning-algorithms-with-an-example-oracle.md) $L$ and a polynomial $p$ with the following property. For every $n \ge 1$, every target concept $c \in C_n$ that has a representation under the scheme of $C$, every distribution $\mathcal{D}$ on $X_n$, and all $0 < \varepsilon < 1/2$ and $0 < \delta < 1/2$: if $L$ is given the inputs $\varepsilon$, $\delta$ and $\mathrm{size}(c)$ and access to the example oracle $\mathrm{EX}(c, \mathcal{D})$, then
 
-- with probability at least $1 - \delta$, over the examples drawn and the internal randomization of $L$, it outputs a representation $h \in \mathcal{H}_n$ with $\mathrm{error}(h) \le \varepsilon$, and
+- with probability at least $1 - \delta$, over the examples drawn and the internal randomization of $L$, it outputs a string $\sigma$ that is a representation under the scheme $\mathcal{R}_{\mathcal{H}}$ of $\mathcal{H}$ of a hypothesis $h = \mathcal{R}_{\mathcal{H}}(\sigma) \in \mathcal{H}_n$ with $\mathrm{error}(h) \le \varepsilon$, and
 - it runs in time at most $p(n, \mathrm{size}(c), 1/\varepsilon, 1/\delta)$.
 
-The dimension $n$ is not an input, since it is implicit in the examples. The time allowed depends on the size of the smallest representation of the target, whichever representation is generating the examples.
+The dimension $n$ is not an input, since it is implicit in the examples. The time allowed depends on $\mathrm{size}(c)$, the size of the smallest representation of the target concept.
 
 $C$ is *efficiently PAC learnable* if it is efficiently PAC learnable using some [polynomially evaluatable](polynomially-evaluatable-representation-classes.md) representation class $\mathcal{H}$, so that the output hypotheses can be evaluated in polynomial time. Learning $C$ using $C$ itself, where the output hypotheses lie in the target class, is *proper* learning; learning it using another hypothesis class is *improper*.
 
@@ -16,7 +16,11 @@ $C$ is *efficiently PAC learnable* if it is efficiently PAC learnable using some
 - [Representation schemes and representation size](representation-schemes-and-representation-size.md)
 - [Learning algorithms with an example oracle and their running time](learning-algorithms-with-an-example-oracle.md)
 - [Polynomially evaluatable representation classes](polynomially-evaluatable-representation-classes.md)
-- [The 0-1 loss as an abstract loss](../risk-of-the-0-1-loss/zero-one-loss.md)
+- [True error against a target labelling](../occam-bound-for-consistent-learners/true-error.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
