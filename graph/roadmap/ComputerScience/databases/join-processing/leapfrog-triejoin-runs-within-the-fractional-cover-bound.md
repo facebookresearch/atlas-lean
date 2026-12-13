@@ -23,7 +23,7 @@ A good expansion adds pages for:
 - the linear-iterator and trie-iterator interfaces with their cost requirements, and the leapfrog join with its running time (Veldhuizen, Sections 3.1–3.3, Proposition 3.1);
 - the triejoin cost bound by the sum-mins $C_0,\dots,C_{k-1}$ (his Section 4.3 and Proposition 4.1);
 - the renumbering transform and families of instances closed under it (his Sections 4.2, 4.4 and 4.5, and Proposition 5.1);
-- the general bound $O(q(n)\log M(n))$ for families closed under renumbering (his Theorem 4.2).
+- the general bound $O(q(n)\log M(n))$ for families closed under renumbering, where $q(n)$ and $M(n)$ are his family's largest output size and largest relation size (his Theorem 4.2).
 
 ## Depends on
 
