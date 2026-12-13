@@ -26,4 +26,4 @@ Let $A_4$ be the alternating group on $\{1, 2, 3, 4\}$ and $\varepsilon = e^{2\p
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>, §3.8, pp. 40–41.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §3.8, pp. 40–41.

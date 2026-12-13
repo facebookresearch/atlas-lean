@@ -23,8 +23,9 @@ of a scaled squared distance to the center and the absolute difference in affini
 the endpoints. The identity also holds for disjoint supports.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, (7.5), p. 117 (squared Hellinger distance and affinity).
-Proved here: the two-law minimax center, radius and exact regret.
+of August 16, 2024, p. 117, (7.5) and the sentence following it: squared Hellinger
+distance is twice one minus the affinity. The minimax center for two laws, its radius
+$2-D$ and the exact regret identity are proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem hellinger_two_law_center {I : Type*} [Fintype I] (p q : I → ℝ)
     (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i) (pm : ∑ i, p i = 1) (qm : ∑ i, q i = 1) :
