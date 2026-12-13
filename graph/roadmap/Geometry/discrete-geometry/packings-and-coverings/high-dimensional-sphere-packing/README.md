@@ -9,6 +9,7 @@
 - [Uniform lower bound on admissible Cohn–Elkies quotients, as a statement](uniform-lower-bound-on-full-cohn-elkies-quotients.md)
 - [Sphere packing density upper bound from the full program, as a statement](sphere-packing-density-upper-bound-statement.md)
 - [The Gorbachev–Cohn–Elkies density bound](gorbachev-cohn-elkies-density-bound.md)
+- [Periodic packings approach the greatest packing density](periodic-packings-approach-the-density.md)
 - [Volume real ball eq unit Ball Volume](volume-real-ball-eq-unit-ball-volume.md)
 - [Full Admissible nonempty](full-admissible-nonempty.md)
 - [Norm function le re function zero](norm-function-le-re-function-zero.md)
