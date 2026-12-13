@@ -55,14 +55,12 @@ rows of `A` represent exactly `e` data points in `ℝ^e / ℝ1`. We use real rep
 max-plus arithmetic, and `d_tr(u,v) = max_i (u_i - v_i) - min_i (u_i - v_i)`;
 distance to a hyperplane is the infimum of this metric over its points. A hyperplane with
 parameter `v` consists of the `x` for which `max_i (x_i - v_i)` is attained at least twice.
-These definitions are unchanged by adding a constant to a representative.
-
 For any maximizing permutation `σ`, tropical volume is `tdet A` minus the maximum weight
 of a permutation different from `σ`; a tied competitor therefore gives volume zero.
 The minimum, over all tropical hyperplanes, of the sum of distances from the rows of `A`
-is `tvol A`. It is attained by the Stiefel hyperplane spanned by all rows except some row
-`r`: its parameter at coordinate `k` is the negative tropical determinant of the matrix
-obtained by deleting row `r` and column `k`. Repeated points and ties are allowed.
+is `tvol A`. It is attained for some row `r` by the hyperplane whose parameter at
+coordinate `k` is the negative tropical determinant of the matrix obtained by deleting
+row `r` and column `k`. Repeated points and ties are allowed.
 The dimension restriction ensures that hyperplanes and competing permutations exist.
 
 Source: Ruriko Yoshida, Leon Zhang and Xu Zhang, "Tropical principal component analysis
