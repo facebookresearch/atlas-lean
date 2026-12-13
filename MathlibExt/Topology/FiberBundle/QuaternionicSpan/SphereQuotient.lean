@@ -45,7 +45,8 @@ a single unit quaternion multiplying every coordinate on the right.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§4.2, Exercise 35, printed p. 392. The marked orbit formulas use the right-line convention. -/
+§4.2, Exercise 35, printed p. 392. Examples 4.44 and 4.46, pp. 377–378, describe the
+complex and quaternionic sphere projections; the formula above uses right quaternionic lines. -/
 theorem sphere_quotient : IsQuotientMap line ∧
     (∀ u v : sphere (0 : EuclideanSpace ℂ (ι × Fin 2)) 1,
       line u = line v ↔ ∃ c : Circle, (c : ℂ) • v.val = u.val) ∧

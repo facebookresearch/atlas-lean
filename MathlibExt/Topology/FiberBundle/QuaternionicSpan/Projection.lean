@@ -27,7 +27,8 @@ namespace Projectivization.QuaternionicSpan
 
 
 /-- **Complex coordinates for right scalar multiplication on quaternions.**
-The coordinate pair $(z,w)$ represents $z+jw$. Thus the real coordinates in the order
+The map $(z,w)\mapsto z+jw$ is a homeomorphism from $\mathbb C^2$ to $\mathbb H$.
+Its real coordinates in the order
 $1,i,j,k$ are the real and imaginary parts of $z$, the real part of $w$, and the negative
 of the imaginary part of $w$.
 
@@ -102,11 +103,11 @@ private def blockMap : EuclideanSpace ℂ (ι × Fin 2) →ₛₗ[intoOpposite] 
   map_add' v w := by funext i; apply Quaternion.ext <;> first | rfl | exact neg_add ..
   map_smul' c v := funext (block_smul c v)
 
-/-- **A complex line has a continuous quaternionic span.**
+/-- **The right quaternionic span depends continuously on the complex line.**
 Group the complex coordinates in pairs $z_i+jw_i=q_i$. The complex line of a nonzero
 vector is sent to the right quaternionic line of $(q_i)_i$. A change of complex
-representative acts by the same quaternionic scalar on the right in all coordinates,
-as expressed by `projection_mk` and `block_smul`.
+representative multiplies all the paired coordinates on the right by the same nonzero
+complex scalar, embedded in the quaternions.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

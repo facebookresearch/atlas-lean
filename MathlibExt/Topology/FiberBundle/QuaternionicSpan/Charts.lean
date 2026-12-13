@@ -164,8 +164,7 @@ private lemma insert_direction (i : ι) (p : spanPro ⁻¹' coordinateOpen i) :
 Above a quaternionic line with nonzero $i$th coordinate, the chart remembers the line
 and the complex line of the $i$th quaternion. To invert the chart, normalize a quaternionic
 representative to have $i$th entry $1$ by multiplying on the right. Multiply that vector
-on the right by a representative of the given complex line in the quaternions. The two
-coordinate formulas are `chart_mk` and `chart_symm_mk`.
+on the right by a representative of the given complex line in the quaternions.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
@@ -206,8 +205,7 @@ lemma projection_chart_symm (i : ι) (p : coordinateOpen i) (f : ℙ ℂ (Fin 2 
 Let $q$ represent a right quaternionic line with $q_i,q_k$ nonzero. In chart $i$ let
 $a$ represent the fibre point, a complex line in the quaternions. Its coordinate in
 chart $k$ is the complex line of $(q_k q_i^{-1})a$. Multiplication in this order
-commutes with right complex rescaling of the fibre representative by `quaternion_smul`
-and associativity.
+is unchanged on complex lines when the fibre representative is rescaled on the right.
 
 Source: Derived here for the quotient-bundle problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
@@ -233,42 +231,6 @@ theorem chart_change (i k : ι) (v : ι → ℍ) (hi : v i ≠ 0) (hk : v k ≠ 
   congr 1; apply quaternion.injective
   exact bk.trans (quaternion.apply_symm_apply _).symm
 
-private def localTrivialization (i : ι) : Bundle.Trivialization (ℙ ℂ (Fin 2 → ℂ)) spanPro := by
-  classical
-  let e := chart i
-  let u := coordinateOpen i
-  let f (p : ℙ ℂ (EuclideanSpace ℂ (ι × Fin 2))) : ℙ ℍᵐᵒᵖ (ι → ℍ) × ℙ ℂ (Fin 2 → ℂ) :=
-    if h : spanPro p ∈ u then (spanPro p, (e ⟨p,h⟩).2) else
-      (spanPro p, Classical.arbitrary (ℙ ℂ (Fin 2 → ℂ)))
-  let g (z : ℙ ℍᵐᵒᵖ (ι → ℍ) × ℙ ℂ (Fin 2 → ℂ)) : ℙ ℂ (EuclideanSpace ℂ (ι × Fin 2)) :=
-    if h : z.1 ∈ u then (e.symm (⟨z.1,h⟩,z.2)).val else
-      mk ℂ (unblock z.1.rep) (unblock_ne_zero z.1.rep_ne_zero)
-  have fe (x : spanPro ⁻¹' u) : f x.val = ((e x).1.val,(e x).2) := by
-    have hx : projection x.val ∈ u := x.2
-    simp [f, hx, chart_fst, e]
-  have ge (z : u × ℙ ℂ (Fin 2 → ℂ)) : g (z.1.val,z.2) = (e.symm z).val := by simp [g,z.1.2]
-  refine { toFun := f, invFun := g, source := spanPro ⁻¹' u, target := u ×ˢ univ,
-           map_source' := ?_, map_target' := ?_, left_inv' := ?_, right_inv' := ?_,
-           open_source := (isOpen_coordinateOpen i).preimage projection.continuous,
-           open_target := (isOpen_coordinateOpen i).prod isOpen_univ,
-           continuousOn_toFun := ?_, continuousOn_invFun := ?_, baseSet := u,
-           open_baseSet := isOpen_coordinateOpen i, source_eq := rfl, target_eq := rfl,
-           proj_toFun := ?_ }
-  · intro x hx; rw [fe ⟨x,hx⟩]; exact ⟨(e ⟨x,hx⟩).1.2,trivial⟩
-  · intro z hz; rw [ge (⟨z.1,hz.1⟩,z.2)]; exact (e.symm _).2
-  · intro x hx; rw [fe ⟨x,hx⟩, ge, e.symm_apply_apply]
-  · intro z hz; rw [ge (⟨z.1,hz.1⟩,z.2), fe, e.apply_symm_apply]
-  · apply continuousOn_iff_continuous_domRestrict.mpr
-    exact ((continuous_subtype_val.prodMap continuous_id).comp e.continuous).congr
-      (fun x => (fe x).symm)
-  · apply continuousOn_iff_continuous_domRestrict.mpr
-    let v (z : u ×ˢ (univ : Set (ℙ ℂ (Fin 2 → ℂ)))) : u × ℙ ℂ (Fin 2 → ℂ) :=
-      (⟨z.val.1,z.2.1⟩,z.val.2)
-    have cv : Continuous v := ((continuous_fst.comp continuous_subtype_val).subtype_mk _).prodMk
-      (continuous_snd.comp continuous_subtype_val)
-    exact (continuous_subtype_val.comp (e.symm.continuous.comp cv)).congr (fun z => (ge (v z)).symm)
-  · intro x hx; change (f x).1 = projection x; rw [fe ⟨x,hx⟩]; rfl
-
 /-- **The quaternionic span makes odd complex projective space a two-sphere bundle.**
 For each $n\ge0$, send a complex line in $\mathbb C^{2(n+1)}$ to its right quaternionic
 span in $\mathbb H^{n+1}$. Every point of quaternionic projective space has an open
@@ -282,6 +244,20 @@ theorem sphere_bundle (n : ℕ) (p : ℙ ℍᵐᵒᵖ (Fin (n + 1) → ℍ)) :
       (projection (ι := Fin (n + 1))), p ∈ t.baseSet := by
   obtain ⟨i,hi⟩ : ∃ i, p.rep i ≠ 0 := by
     by_contra! h; exact p.rep_ne_zero (funext h)
-  exact ⟨(localTrivialization i).transFiberHomeomorph complexProjectiveLineHomeomorphSphere, hi⟩
+  let U := coordinateOpen i
+  let q := U.restrictPreimage (projection (ι := Fin (n + 1)))
+  let t : Bundle.Trivialization (ℙ ℂ (Fin 2 → ℂ)) q := {
+    toOpenPartialHomeomorph := (chart i).toOpenPartialHomeomorph
+    baseSet := univ
+    open_baseSet := isOpen_univ
+    source_eq := by ext; simp
+    target_eq := by ext; simp
+    proj_toFun := fun _ _ => rfl }
+  let t' : Bundle.Trivialization (ℙ ℂ (Fin 2 → ℂ))
+      (fun x : projection ⁻¹' U => projection x.val) :=
+    t.codExtend (isOpen_coordinateOpen i) ⟨p, hi⟩
+  let T := t'.domExtend ((isOpen_coordinateOpen i).preimage projection.continuous)
+  refine ⟨T.transFiberHomeomorph complexProjectiveLineHomeomorphSphere, ?_⟩
+  exact ⟨⟨p, hi⟩, Set.mem_univ _, rfl⟩
 
 end Projectivization.QuaternionicSpan
