@@ -17,14 +17,14 @@ open Finset Set
 open scoped BigOperators
 
 /-- **A winner histogram orders the mean waiting times for different hidden run quotas.**
-Draw iid labels and stop at the first run of $k+1$ equal draws. Let $T$ be mean duration.
-The entry flux into each label's length-one run equals its probability times the
-expected number of eligible draws; extensions of such a run give the terminal flux.
-For a fixed positive histogram of winning labels, *any* two compatible durations
-are strictly ordered by their different quotas (at least three), even if the source changes. Equal
-duration therefore identifies the quota and the source. Bounds using the smallest
-and largest winning shares bound the duration. At fixed shares the ratio of any two
-source probabilities also obeys a quota-dependent bound approaching one.
+Draw iid labels from a nonempty finite alphabet and stop at the first run of $k+1$ equal draws. Let
+$T$ be mean duration. The entry flux into each label's length-one run equals its probability times
+the expected number of eligible draws; extensions of such a run give the terminal flux. For a fixed
+positive histogram of winning labels, *any* two compatible durations are strictly ordered by their
+different quotas (at least three), even if the source changes. Equal duration therefore identifies
+the quota and the source. Bounds using the smallest and largest winning shares bound the duration.
+At fixed shares the ratio of any two source probabilities also obeys a quota-dependent bound
+approaching one.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, describes independent samples on a finite
