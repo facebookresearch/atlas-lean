@@ -12,12 +12,6 @@ Let $\Theta$ be a measurable hypothesis space, $\ell : \Theta \times Z \to [0,1]
 
 For a countable hypothesis index with point-mass posteriors, item 1 gives the Occam bound: for $m \ge 2$, with probability at least $1-\delta$, every $i$ with $P(\{i\}) > 0$ has $L_D(i) \le L_S(i) + \sqrt{(\ln(1/P(\{i\})) + \ln(m/\delta))/(2(m-1))}$.
 
-## Proof sketch
-
-Item 1: with $\Delta(\theta) = L_D(\theta) - L_S(\theta)$, Hoeffding's inequality gives $\mathbb{E}_S\, e^{2(m-1)\Delta(\theta)^2} \le m$ for each $\theta$; Tonelli exchanges the prior and sample expectations, and Markov's inequality bounds the prior average by $m/\delta$ with probability $1 - \delta$. The Donsker-Varadhan change of measure and Jensen's inequality then give $2(m-1)(\mathbb{E}_Q \Delta)^2 \le \mathrm{KL}(Q\|P) + \ln(m/\delta)$ for all $Q$ simultaneously. Item 2: for $m \ge 8$ the binary relative entropy satisfies $\mathbb{E}_S\, e^{m\,\mathrm{kl}(L_S(\theta)\|L_D(\theta))} \le 2\sqrt{m}$, so the same change of measure, with joint convexity of $\mathrm{kl}$, gives $\mathrm{kl}(\mathbb{E}_Q L_S \,\|\, \mathbb{E}_Q L_D) \le (\mathrm{KL}(Q\|P) + \ln(2\sqrt m/\delta))/m$, and binary Pinsker $\mathrm{kl}(q\|p) \ge 2(p-q)^2$ gives item 2.
-
-Sharper constant in item 1: Hoeffding's lemma bounds the moment generating function of $\Delta(\theta)$, and averaging $e^{\lambda \Delta}$ over a Gaussian $\lambda$ gives $\mathbb{E}_S\, e^{2(m-1)\Delta(\theta)^2} \le (1 - (m-1)/m)^{-1/2} = \sqrt{m}$, so the same argument proves item 1 with $\ln(\sqrt{m}/\delta)$ in place of $\ln(m/\delta)$.
-
 ## Depends on
 
 - [PAC-Bayes bound (McAllester form)](../pac-bayes-bound-in-mcallester-form.md)
@@ -27,6 +21,12 @@ Sharper constant in item 1: Hoeffding's lemma bounds the moment generating funct
 ## Proof depends on
 
 - [Binary Pinsker inequality on the closed interval](../../../../../InformationTheory/information-inequalities/binary-pinsker-of-mem-icc.md)
+
+## Proof outline
+
+Item 1: with $\Delta(\theta) = L_D(\theta) - L_S(\theta)$, Hoeffding's inequality gives $\mathbb{E}_S\, e^{2(m-1)\Delta(\theta)^2} \le m$ for each $\theta$; Tonelli exchanges the prior and sample expectations, and Markov's inequality bounds the prior average by $m/\delta$ with probability $1 - \delta$. The Donsker-Varadhan change of measure and Jensen's inequality then give $2(m-1)(\mathbb{E}_Q \Delta)^2 \le \mathrm{KL}(Q\|P) + \ln(m/\delta)$ for all $Q$ simultaneously. Item 2: for $m \ge 8$ the binary relative entropy satisfies $\mathbb{E}_S\, e^{m\,\mathrm{kl}(L_S(\theta)\|L_D(\theta))} \le 2\sqrt{m}$, so the same change of measure, with joint convexity of $\mathrm{kl}$, gives $\mathrm{kl}(\mathbb{E}_Q L_S \,\|\, \mathbb{E}_Q L_D) \le (\mathrm{KL}(Q\|P) + \ln(2\sqrt m/\delta))/m$, and binary Pinsker $\mathrm{kl}(q\|p) \ge 2(p-q)^2$ gives item 2.
+
+Sharper constant in item 1: Hoeffding's lemma bounds the moment generating function of $\Delta(\theta)$, and averaging $e^{\lambda \Delta}$ over a Gaussian $\lambda$ gives $\mathbb{E}_S\, e^{2(m-1)\Delta(\theta)^2} \le (1 - (m-1)/m)^{-1/2} = \sqrt{m}$, so the same argument proves item 1 with $\ln(\sqrt{m}/\delta)$ in place of $\ln(m/\delta)$.
 
 ## Sources
 
