@@ -22,7 +22,7 @@ namespace WantedExt.RingTheory.JacobsonQuotientRadicalTestWanted
 /--
 **Nilradical and Jacobson radical test on quotient rings.** A commutative ring `R`
 is Jacobson if and only if `nilradical (R ⧸ I) = Ring.jacobson (R ⧸ I)` for every
-ideal `I`; in particular `nilradical R = Ring.jacobson R` when `R` is Jacobson.
+ideal `I`.
 Here `nilradical` is the ideal of nilpotent elements and `Ring.jacobson` is the
 intersection of the maximal ideals.
 
