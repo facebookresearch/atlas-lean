@@ -206,9 +206,10 @@ private noncomputable def extendedPlaneHomeomorph {a : E} (ha : ‖a‖ = 1) (t 
     OnePoint E ≃ₜ OnePoint E :=
   (planeReflectionHomeomorph ha t).onePointCongr
 
-/-- Inversion in the sphere of centre `a` and radius `r` (Mathlib's
-`EuclideanGeometry.inversion a r`), extended to `OnePoint E` by exchanging the centre `a` with the
-point at infinity; it is a permutation when `0 < r`. -/
+/-- On `OnePoint E`, this map exchanges `a` with the point at infinity and sends each other finite
+point `x` to `EuclideanGeometry.inversion a r x` (which is `a` when `r = 0`). For a nonzero real
+$r$, it is inversion in the sphere with centre $a$ and radius $\lvert r\rvert$. It is a permutation
+when `0 < r`. -/
 noncomputable def extendedInversion (a : E) (r : ℝ) : OnePoint E → OnePoint E := by
   classical
   exact fun z => z.elim (↑a) (fun x => if x = a then ∞ else ↑(EuclideanGeometry.inversion a r x))

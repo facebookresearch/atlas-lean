@@ -126712,7 +126712,7 @@
 "MathlibExt.Geometry.Mobius.extendedEuclideanDistance_extendedInversion": "cd7e2064835eddef",
 "MathlibExt.Geometry.Mobius.extendedEuclideanDistance_extendedPlaneReflection": "9acea087f8313f4c",
 "MathlibExt.Geometry.Mobius.extendedEuclideanDistance_self": "9b470bee7dc4ea86",
-"MathlibExt.Geometry.Mobius.extendedInversion": "6f57f5a362c93cf4",
+"MathlibExt.Geometry.Mobius.extendedInversion": "f03a1e0534273aa7",
 "MathlibExt.Geometry.Mobius.extendedInversion_continuous": "8b4db926a7fdfdcb",
 "MathlibExt.Geometry.Mobius.extendedInversion_involutive": "88b6cce9bc208aef",
 "MathlibExt.Geometry.Mobius.extendedInversion_preserves_coefficientSphere": "4151c9ebe6ffe4dd",
