@@ -97,11 +97,13 @@ Sources:
   state a density-corrected inequality for simple biregular bipartite graphs (every left vertex
   of degree $a$, every right vertex of degree $b$). The equal-degree multigraph form with
   parallel edges counted separately is proved here.
-- S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*,
-  [§2.4, Lemma 2.5, p. 454](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=16),
-  give the mixing bound for two subsets of one regular graph, using the absolute nontrivial
-  adjacency eigenvalue. The dart-bijection form with a normalized singular value, equal side
-  sizes and the empty case is not stated in the cited lemma and is proved here. -/
+- S. P. Vadhan, *Pseudorandomness*, Chapter 4,
+  [§4.1.3, Lemma 4.15, pp. 89–90](https://people.seas.harvard.edu/~salil/pseudorandomness/expanders.pdf#page=10),
+  states the bound for two vertex sets of one $D$-regular digraph on $N$ vertices whose
+  random-walk matrix has norm at most $\lambda$ on vectors orthogonal to the uniform one. The
+  dart-bijection form between two sides, equal side sizes and the empty case are proved here.
+- S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*, §2.4,
+  Lemma 2.5, p. 454. -/
 public theorem expander_mixing {D : ℕ} (hD : 1 ≤ D) (B : L × Fin D ≃ R × Fin D) :
     card L = card R ∧ ∀ (U : Finset L) (T : Finset R),
       let e := Nat.card {p : L × Fin D // p.1 ∈ U ∧ (B p).1 ∈ T}
@@ -167,11 +169,14 @@ a bijection from darts on one copy of its vertices to darts on a second copy. Th
 nontrivial singular value of this bipartite double cover equals the absolute spectral expansion
 of the original graph.
 
-Source: S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*,
-[§2.4, p. 454](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=16),
-define the adjacency parameter as the largest absolute value among the eigenvalues after the
-first. The equality for the normalized dart double cover is not stated in the cited passage
-and is proved here. -/
+Sources:
+- S. P. Vadhan, *Pseudorandomness*, Chapter 4,
+  [§4.1.2, p. 84](https://people.seas.harvard.edu/~salil/pseudorandomness/expanders.pdf#page=5),
+  defines $\lambda(G)$ of a regular digraph as the largest ratio $\|xM\|/\|x\|$ over nonzero
+  vectors $x$ orthogonal to the uniform distribution, with $M$ the random-walk matrix. The
+  equality for the normalized dart double cover is proved here.
+- S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*, §2.4, p. 454.
+-/
 public theorem sigma_doubleCover (D : ℕ+) (G : RotationMap L (Fin D)) :
     sigma (Function.Involutive.toPerm G.rot G.rot_rot) = G.walkLambda := by
   simp only [sigma, RotationMap.walkLambda, RotationMap.IsWalkBound, RotationMap.normalizedWalk,
