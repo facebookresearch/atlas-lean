@@ -10,6 +10,7 @@ module
 import MathlibExt.AlgebraicTopology.SingularHomology.AxisCircleHomology
 import Mathlib.Tactic
 
+local notation "axes" => CyclicWedgeCover.base (0 : UnitAddCircle)
 open AxisPowerTorus AlgebraicTopology CategoryTheory CategoryTheory.Limits
 
 -- A homomorphism out of positive homology is determined by its restrictions to the two circles.

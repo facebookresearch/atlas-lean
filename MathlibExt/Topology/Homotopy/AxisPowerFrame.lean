@@ -18,6 +18,7 @@ noncomputable section
 open Set Metric Topology Function
 open scoped unitInterval
 namespace AxisPowerTorus
+local notation "axes" => CyclicWedgeCover.base (0 : UnitAddCircle)
 
 private def turn (a : ℝ) : UnitAddCircle := (((a + 1) / 2 : ℝ) : UnitAddCircle)
 private lemma unit_bound (v : closedBall (0 : ℝ × ℝ) 1) : |v.val.1| ≤ 1 ∧ |v.val.2| ≤ 1 :=
@@ -40,8 +41,8 @@ private def square : C(closedBall (0 : ℝ × ℝ) 1, UnitAddCircle × UnitAddCi
   ⟨fun v ↦ (turn v.val.1, turn v.val.2), by unfold turn; fun_prop⟩
 private lemma edge (v) : square v ∈ axes ↔ ‖v.val‖ = 1 := by
   obtain ⟨ha, hb⟩ := unit_bound v
-  change (turn v.val.2 = 0 ∨ turn v.val.1 = 0) ↔ max |v.val.1| |v.val.2| = 1
-  rw [zero_turn hb, zero_turn ha, max_eq_iff]
+  change (turn v.val.1 = 0 ∨ turn v.val.2 = 0) ↔ max |v.val.1| |v.val.2| = 1
+  rw [or_comm, zero_turn hb, zero_turn ha, max_eq_iff]
   constructor
   · rintro (h|h)
     · exact Or.inr ⟨h, ha.trans_eq h.symm⟩
@@ -63,6 +64,8 @@ private lemma onto_square : Surjective square := by
   apply Prod.ext <;> simpa [square, turn] using ‹_›
 
 public def center : UnitAddCircle × UnitAddCircle := (turn 0, turn 0)
+public theorem center_eq : center = (((1/2 : ℝ) : UnitAddCircle), ((1/2 : ℝ) : UnitAddCircle)) := by
+  unfold center turn; norm_num
 public theorem center_off : center ∉ axes := by
   have ne := mt (zero_turn (s := 0) (by norm_num)).mp (by norm_num)
   exact fun h ↦ h.elim ne ne
@@ -171,8 +174,8 @@ private lemma fixed_frame {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (s : I) (a : axe
   rw [ex, motion_at, fixed m n s x ((edge v).mp (hv ▸ b.2))]
 
 /-- **Deleting an interior point leaves the folded coordinate frame as a deformation retract.**
-The point deleted is the center of the square presenting the torus. Its complement retracts
-onto the horizontal and vertical quotient circles, which are fixed throughout the homotopy.
+For positive integers $m,n$, delete the center of the square presenting the torus. Its
+complement retracts onto the two quotient circles and fixes both throughout the homotopy.
 
 Source: Derived for the quotient in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online

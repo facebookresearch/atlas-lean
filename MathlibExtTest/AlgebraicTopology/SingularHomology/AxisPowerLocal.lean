@@ -19,4 +19,4 @@ example {a : UnitAddCircle × UnitAddCircle} (x : a.1 ≠ 0) (y : a.2 ≠ 0) :
       TopPair.excisionTarget (TopCat.of (Space 2 3)) {project 2 3 a}ᶜ,
       TopPair.Hom.fst f = TopCat.ofHom (project 2 3) ∧
         IsIso ((relativeSingularHomologyFunctor AddCommGrpCat (AddCommGrpCat.of ℤ) 2).map f) :=
-  local_iso 2 3 a (fun h ↦ h.elim y x) 2
+  local_iso 2 3 a (fun h ↦ h.elim x y) 2

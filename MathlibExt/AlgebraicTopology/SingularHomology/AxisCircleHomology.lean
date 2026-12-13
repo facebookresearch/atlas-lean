@@ -18,6 +18,7 @@ noncomputable section
 open Set CategoryTheory CategoryTheory.Limits AlgebraicTopology TopPair Topology
 open scoped unitInterval
 namespace AxisPowerTorus
+local notation "axes" => CyclicWedgeCover.base (0 : UnitAddCircle)
 
 -- A punctured circle has a single interval coordinate around zero. Scale that
 -- coordinate to contract each open piece into the other, uncut, coordinate circle.
@@ -59,13 +60,14 @@ private def coverAxes : OrderedTwoSetCover where
   right := piece true
   interior_cover := by
     rw [(open_piece false).interior_eq, (open_piece true).interior_eq]
-    intro z _; rcases z.2 with h | h
+    intro z _; rcases z.2.symm with h | h
     · left; change z.val.2 ∈ arc; rw [h]; exact zero_mem
     · right; change z.val.1 ∈ arc; rw [h]; exact zero_mem
 
 public def axis (b : Bool) : C(UnitAddCircle, axes) :=
-  if b then ⟨fun z ↦ ⟨(0, z), Or.inr rfl⟩, by fun_prop⟩ else ⟨fun z ↦
-    ⟨(z, 0), Or.inl rfl⟩, by fun_prop⟩
+  if b then
+    ⟨CyclicWedgeCover.baseAttachment 0, (continuous_const.prodMk continuous_id).subtype_mk _⟩
+  else ⟨CyclicWedgeCover.baseCircle 0, (continuous_id.prodMk continuous_const).subtype_mk _⟩
 public theorem axis_false (x : UnitAddCircle) : (axis false x).val = (x, 0) := by unfold axis; rfl
 public theorem axis_true (x : UnitAddCircle) : (axis true x).val = (0, x) := by unfold axis; rfl
 private def keep (b : Bool) : C(piece b, UnitAddCircle) :=
@@ -80,8 +82,8 @@ private lemma cont_small (b : Bool) : Continuous (small b) := by
 private def shrinkPiece (b : Bool) (s : I) (z : piece b) : piece b := by
   let a := squeeze s (small b z)
   cases b
-  · refine ⟨⟨(z.val.val.1, a.val), z.val.2.imp (fun h ↦ squeezeFix s _ h) id⟩, a.2⟩
-  · refine ⟨⟨(a.val, z.val.val.2), z.val.2.imp id (fun h ↦ squeezeFix s _ h)⟩, a.2⟩
+  · refine ⟨⟨(z.val.val.1, a.val), z.val.2.imp id (fun h ↦ squeezeFix s _ h)⟩, a.2⟩
+  · refine ⟨⟨(a.val, z.val.val.2), z.val.2.imp (fun h ↦ squeezeFix s _ h) id⟩, a.2⟩
 private lemma cont_shrink (b : Bool) : Continuous
     (fun p : I × piece b ↦ shrinkPiece b p.1 p.2) := by
   have ha := continuous_squeeze.comp (continuous_fst.prodMk ((cont_small b).comp continuous_snd))
@@ -106,8 +108,8 @@ private def circlePiece (b : Bool) : ContinuousMap.HomotopyEquiv UnitAddCircle (
 private def interMove (s : I) (z : ↥(piece false ∩ piece true)) : ↥(piece false ∩ piece true) := by
   let x : arc := ⟨z.val.val.1, z.2.2⟩; let y : arc := ⟨z.val.val.2, z.2.1⟩
   let a := squeeze s x; let b := squeeze s y
-  exact ⟨⟨(a.val, b.val), z.val.2.imp (fun h ↦ squeezeFix s y h)
-    (fun h ↦ squeezeFix s x h)⟩, b.2, a.2⟩
+  exact ⟨⟨(a.val, b.val), z.val.2.imp (fun h ↦ squeezeFix s x h)
+    (fun h ↦ squeezeFix s y h)⟩, b.2, a.2⟩
 private theorem inter_contract : ContractibleSpace ↥(piece false ∩ piece true) := by
   rw [contractible_iff_id_nullhomotopic]
   refine ⟨⟨⟨(0, 0), Or.inl rfl⟩, zero_mem, zero_mem⟩, ⟨ContinuousMap.Homotopy.symm ?_⟩⟩

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Topology.Instances.AddCircle.Real
+public import MathlibExt.Topology.Covering.CyclicWedge
 import Mathlib.Topology.Connected.PathConnected
 import Mathlib.Tactic
 
@@ -15,11 +15,10 @@ import Mathlib.Tactic
 noncomputable section
 open Set Function Topology
 namespace AxisPowerTorus
-
-@[expose] public def axes : Set (UnitAddCircle × UnitAddCircle) := {z | z.2 = 0 ∨ z.1 = 0}
+local notation "axes" => CyclicWedgeCover.base (0 : UnitAddCircle)
 
 private lemma closed_axes : IsClosed axes :=
-  (isClosed_eq continuous_snd continuous_const).union (isClosed_eq continuous_fst continuous_const)
+  (isClosed_eq continuous_fst continuous_const).union (isClosed_eq continuous_snd continuous_const)
 
 private def power (m n : ℕ) : C(UnitAddCircle × UnitAddCircle, UnitAddCircle × UnitAddCircle) :=
   ⟨fun z ↦ (m • z.1, n • z.2), by fun_prop⟩
@@ -72,8 +71,8 @@ private lemma power_eq {m : ℕ} (hm : 0 < m) (x y : UnitAddCircle) :
     (AddCircle.nsmul_eq_zero_iff (p := (1:ℝ)) (u := x-y) hm)
 
 /-- **Only the prescribed rotations identify points on each coordinate circle.**
-Two points of the horizontal circle have the same image exactly when they differ by an
-integral multiple of $1/m$ turns. On the vertical circle the step is $1/n$ turns instead.
+For positive integers $m,n$, two horizontal points have the same image exactly when they
+differ by an integral multiple of $1/m$ turns. On the vertical circle the step is $1/n$ turns.
 
 Source: Follows A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -87,10 +86,10 @@ public theorem rotations {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (x y : UnitAddCir
   constructor
   · constructor
     · rintro (e | ⟨_, _, h, _⟩); exacts [congrArg (fun p ↦ m • p.1) e, h]
-    · intro h; exact Or.inr ⟨Or.inl rfl, Or.inl rfl, h, rfl⟩
+    · intro h; exact Or.inr ⟨Or.inr rfl, Or.inr rfl, h, rfl⟩
   · constructor
     · rintro (e | ⟨_, _, _, h⟩); exacts [congrArg (fun p ↦ n • p.2) e, h]
-    · intro h; exact Or.inr ⟨Or.inr rfl, Or.inr rfl, rfl, h⟩
+    · intro h; exact Or.inr ⟨Or.inl rfl, Or.inl rfl, rfl, h⟩
 
 private lemma same_power (m n : ℕ) : FactorsThrough (power m n) (project m n) := by
   intro a b eq
@@ -121,14 +120,14 @@ public theorem axesPower_quotient {m n : ℕ} (hm : 0 < m) (hn : 0 < n) : IsQuot
     (axesPower m n) := by
   have : CompactSpace axes := isCompact_iff_compactSpace.mp closed_axes.isCompact
   apply IsQuotientMap.of_surjective_continuous _ (axesPower m n).continuous
-  rintro ⟨⟨x, y⟩, h⟩; rcases h with hy | hx
+  rintro ⟨⟨x, y⟩, h⟩; rcases h.symm with hy | hx
   · change y = 0 at hy; subst y; obtain ⟨u, hu⟩ := divides m hm x
-    exact ⟨⟨(u, 0), Or.inl rfl⟩, Subtype.ext (Prod.ext hu (smul_zero _))⟩
+    exact ⟨⟨(u, 0), Or.inr rfl⟩, Subtype.ext (Prod.ext hu (smul_zero _))⟩
   · change x = 0 at hx; subst x; obtain ⟨u, hu⟩ := divides n hn y
-    exact ⟨⟨(0, u), Or.inr rfl⟩, Subtype.ext (Prod.ext (smul_zero _) hu)⟩
+    exact ⟨⟨(0, u), Or.inl rfl⟩, Subtype.ext (Prod.ext (smul_zero _) hu)⟩
 
 private def raw (m n : ℕ) : C(axes, Space m n) :=
-  (project m n).comp ⟨Subtype.val, continuous_subtype_val⟩
+  (project m n).comp (ContinuousMap.subtypeVal axes)
 
 private lemma respects (m n : ℕ) : FactorsThrough (raw m n) (axesPower m n) := fun a b h ↦
   Quotient.sound (s := axisSetoid m n) (Or.inr ⟨a.2, b.2, congrArg Subtype.val h⟩)

@@ -20,6 +20,7 @@ import Mathlib.Tactic
 noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicTopology Function Topology ZeroObject
 namespace AxisPowerTorus
+local notation "axes" => CyclicWedgeCover.base (0 : UnitAddCircle)
 
 private def round : UnitAddCircle ≃ₜ TopCat.sphere.{0} 1 := by
   let L := Complex.orthonormalBasisOneI.repr
@@ -84,12 +85,10 @@ private lemma const_push (x) : push (ContinuousMap.const UnitAddCircle
   have z : push a x = 0 :=
     ConcreteCategory.congr_hom (h.eq_of_tgt ((singularHomologyℤFunctor 1).map (TopCat.ofHom a)) 0) x
   rw [z, map_zero]
-@[expose] public def baseIncl : C(axes, UnitAddCircle × UnitAddCircle) :=
-  ⟨Subtype.val, continuous_subtype_val⟩
 private def incl (b : Bool) :=
   if b then (ContinuousMap.const UnitAddCircle (0 : UnitAddCircle)).prodMk
   (ContinuousMap.id UnitAddCircle) else (ContinuousMap.id UnitAddCircle).prodMk (.const _ 0)
-private lemma incl_eq (b : Bool) : baseIncl.comp (axis b) = incl b := by
+private lemma incl_eq (b : Bool) : (ContinuousMap.subtypeVal axes).comp (axis b) = incl b := by
   cases b <;> apply ContinuousMap.ext <;> intro x
   · exact axis_false x
   · exact axis_true x
@@ -148,19 +147,20 @@ private lemma generators_iso : IsIso generators := by
   have : IsIso frameGenerators := axes_homology 1 one_pos
   unfold generators; infer_instance
 public theorem torus_frame_first : IsIso ((singularHomologyℤFunctor 1).map
-    (TopCat.ofHom baseIncl)) := by
+    (TopCat.ofHom (ContinuousMap.subtypeVal axes))) := by
   have := generators_iso
   have sur := (ConcreteCategory.bijective_of_isIso generators).surjective
   apply (ConcreteCategory.isIso_iff_bijective _).mpr
   constructor
   · intro a b h; obtain ⟨⟨x, y⟩, rfl⟩ := sur a; obtain ⟨⟨u, v⟩, rfl⟩ := sur b
-    change push baseIncl _ = push baseIncl _ at h
+    change push (ContinuousMap.subtypeVal axes) _ = push (ContinuousMap.subtypeVal axes) _ at h
     rw [gen_eval, gen_eval, map_add, map_add, ← comp_push, ← comp_push, ← comp_push, ← comp_push,
       incl_eq, incl_eq] at h
     have eq := (axes_pair x y).symm.trans ((congrArg projections h).trans (axes_pair u v))
     exact congrArg generators eq
   · intro z; refine ⟨generators (projections z), ?_⟩
-    change push baseIncl (generators ((projections z).1, (projections z).2)) = z
+    change push (ContinuousMap.subtypeVal axes)
+      (generators ((projections z).1, (projections z).2)) = z
     rw [gen_eval, map_add, ← comp_push, ← comp_push, incl_eq, incl_eq]
     exact proj_inj (axes_pair ..)
 

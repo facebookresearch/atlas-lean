@@ -17,6 +17,7 @@ import Mathlib.Tactic
 noncomputable section
 open Set Topology CategoryTheory TopPair AlgebraicTopology AlgebraicTopology.OrderedTwoSetCover
 namespace AxisPowerTorus
+local notation "axes" => CyclicWedgeCover.base (0 : UnitAddCircle)
 
 private def folded (m n : ℕ) : Set (Space m n) := project m n '' axes
 private lemma pre_folded (m n : ℕ) (z) : project m n z ∈ folded m n ↔ z ∈ axes := by
@@ -28,8 +29,8 @@ private lemma pre_folded (m n : ℕ) (z) : project m n z ∈ folded m n ↔ z �
 private lemma closed_folded (m n : ℕ) : IsClosed (folded m n) := by
   rw [← (quotient_map m n).isClosed_preimage,
     show (project m n ⁻¹' folded m n) = axes from Set.ext (pre_folded m n)]
-  exact (isClosed_eq continuous_snd continuous_const).union
-    (isClosed_eq continuous_fst continuous_const)
+  exact (isClosed_eq continuous_fst continuous_const).union
+    (isClosed_eq continuous_snd continuous_const)
 private lemma away_inj (m n : ℕ) {a b} (ha : a ∉ axes)
     (e : project m n a = project m n b) : a = b :=
   ((project_eq ..).mp e).resolve_right (fun h ↦ ha h.1)
@@ -49,8 +50,8 @@ private def cover {Y : Type} [TopologicalSpace Y] (A B : Set Y) (a : IsOpen A) (
   interior_cover := by rw [a.interior_eq, b.interior_eq]; exact fun z _ ↦ h z
 private def domain (a : UnitAddCircle × UnitAddCircle) (ha : a ∉ axes) :=
   cover {a}ᶜ axesᶜ isClosed_singleton.isOpen_compl
-    (((isClosed_eq continuous_snd continuous_const).union
-      (isClosed_eq continuous_fst continuous_const) : IsClosed axes).isOpen_compl)
+    (((isClosed_eq continuous_fst continuous_const).union
+      (isClosed_eq continuous_snd continuous_const) : IsClosed axes).isOpen_compl)
     (fun z ↦ by by_cases h : z = a; · exact Or.inr (h ▸ ha)
                 exact Or.inl h)
 private def target (m n : ℕ) (a : UnitAddCircle × UnitAddCircle) (ha : a ∉ axes) :=

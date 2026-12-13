@@ -20,5 +20,5 @@ example (m n : ℕ) (x y : UnitAddCircle) :
     · exact ⟨(congrArg (fun p ↦ m • p.1) e).trans (smul_zero _),
         (congrArg (fun p ↦ n • p.2) e.symm).trans (smul_zero _)⟩
     · exact ⟨l.trans (smul_zero _), r.symm.trans (smul_zero _)⟩
-  · rintro ⟨l, r⟩; exact Or.inr ⟨Or.inl rfl, Or.inr rfl, l.trans (smul_zero _).symm,
+  · rintro ⟨l, r⟩; exact Or.inr ⟨Or.inr rfl, Or.inl rfl, l.trans (smul_zero _).symm,
       (smul_zero _).trans r.symm⟩

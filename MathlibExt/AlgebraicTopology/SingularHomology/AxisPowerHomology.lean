@@ -17,6 +17,7 @@ import Mathlib.Tactic
 noncomputable section
 open Set CategoryTheory CategoryTheory.Limits Topology AlgebraicTopology TopPair Function ZeroObject
 namespace AxisPowerTorus
+local notation "axes" => CyclicWedgeCover.base (0 : UnitAddCircle)
 
 private abbrev H (k : ℕ) :=
   (singularHomologyFunctor.{0} AddCommGrpCat.{0} k).obj (AddCommGrpCat.of ℤ)
@@ -57,9 +58,9 @@ private lemma sub_high {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (k : ℕ) (hk : 2 �
 private lemma square_frame {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (k : ℕ) :
     (H k).map (TopCat.ofHom (puncturedFrame hm hn)) ≫ inc k (P m n) ≫ (H k).map (TopCat.ofHom
       (readPowers m n)) =
-      (H k).map (TopCat.ofHom baseIncl) := by
+      (H k).map (TopCat.ofHom (ContinuousMap.subtypeVal axes)) := by
   have eq : TopCat.ofHom (puncturedFrame hm hn) ≫ (P m n).map ≫ TopCat.ofHom
-    (readPowers m n) = TopCat.ofHom baseIncl := by
+    (readPowers m n) = TopCat.ofHom (ContinuousMap.subtypeVal axes) := by
     apply TopCat.hom_ext; ext1 z
     exact (congrArg (readPowers m n) (puncturedFrame_val hm hn z)).trans (readPowers_frame hm hn z)
   exact (congrArg (fun f ↦ (H k).map (TopCat.ofHom (puncturedFrame hm hn)) ≫ f)
@@ -69,9 +70,10 @@ private lemma mono_one {m n : ℕ} (hm : 0 < m) (hn : 0 < n) : Mono (inc 1 (P m 
   let f := (H 1).map (TopCat.ofHom (puncturedFrame hm hn))
   let r := (H 1).map (TopCat.ofHom (readPowers m n))
   have fi : IsIso f := frameHE_iso hm hn 1
-  have bi : IsIso ((H 1).map (TopCat.ofHom baseIncl)) := torus_frame_first
+  have bi : IsIso ((H 1).map (TopCat.ofHom (ContinuousMap.subtypeVal axes))) := torus_frame_first
   have l : Mono (f ≫ inc 1 (P m n) ≫ r) :=
-    (square_frame hm hn 1).symm ▸ inferInstanceAs (Mono ((H 1).map (TopCat.ofHom baseIncl)))
+    (square_frame hm hn 1).symm ▸
+      inferInstanceAs (Mono ((H 1).map (TopCat.ofHom (ContinuousMap.subtypeVal axes))))
   have h' : Mono (inc 1 (P m n) ≫ r) := by
     exact (IsIso.inv_hom_id_assoc f (inc 1 (P m n) ≫ r)) ▸ (inferInstanceAs (Mono (inv f ≫
       (f ≫ inc 1 (P m n) ≫ r))))
@@ -93,8 +95,9 @@ private lemma rel_high {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (k : ℕ) (hk : 2 �
   have : Epi (rel (j+1) p) := (seq.homology_exact₃ (j+1) j rfl).epi_f zero
   exact isIso_of_mono_of_epi _
 
-private lemma unit_low (k : ℕ) (hb : IsIso ((H k).map (TopCat.ofHom baseIncl))) : IsIso (inc k
-    (P 1 1)) := by
+private lemma unit_low (k : ℕ)
+    (hb : IsIso ((H k).map (TopCat.ofHom (ContinuousMap.subtypeVal axes)))) :
+    IsIso (inc k (P 1 1)) := by
   let f := (H k).map (TopCat.ofHom (puncturedFrame (m := 1) (n := 1) one_pos one_pos))
   let r := (H k).map (TopCat.ofHom (readPowers 1 1))
   have fi : IsIso f := frameHE_iso one_pos one_pos k
@@ -109,12 +112,12 @@ private lemma path_axes : PathConnectedSpace axes := by
     (ContinuousMap.const _ 0).prodMk (.id _)
   have eq : axes = range x ∪ range y := by
     ext ⟨a, b⟩; constructor
-    · rintro (h | h)
+    · rintro h; rcases h.symm with h | h
       · exact Or.inl ⟨a, Prod.ext rfl h.symm⟩
       · exact Or.inr ⟨b, Prod.ext h.symm rfl⟩
     · rintro (⟨c, h⟩|⟨c, h⟩)
-      · exact Or.inl (congrArg Prod.snd h).symm
-      · exact Or.inr (congrArg Prod.fst h).symm
+      · exact Or.inr (congrArg Prod.snd h).symm
+      · exact Or.inl (congrArg Prod.fst h).symm
   apply isPathConnected_iff_pathConnectedSpace.mp; rw [eq]
   exact (isPathConnected_range x.continuous).union (isPathConnected_range y.continuous)
     ⟨(0, 0), ⟨0, rfl⟩, ⟨0, rfl⟩⟩
@@ -124,7 +127,7 @@ private lemma unit_rel_one : IsZero ((R 1).obj (P 1 1)) := by
   have := path_axes
   have h₀ : IsIso (inc 0 (P 1 1)) :=
     unit_low 0 (TopCat.isIso_singularHomologyMap_zero_of_pathConnected
-    (TopCat.ofHom baseIncl) (AddCommGrpCat.of ℤ))
+    (TopCat.ofHom (ContinuousMap.subtypeVal axes)) (AddCommGrpCat.of ℤ))
   have h₁ : IsIso (inc 1 (P 1 1)) := unit_low 1 torus_frame_first
   let seq := singularPairShortComplex_shortExact AddCommGrpCat (AddCommGrpCat.of ℤ) (P 1 1)
   have zero := (seq.homology_exact₁ 1 0 rfl).mono_g_iff.mp (inferInstanceAs (Mono (inc 0 (P 1 1))))
@@ -179,15 +182,15 @@ private lemma frame_iso {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
   exact fact ▸ (IsIso.comp_isIso' fi ii)
 
 private lemma square {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
-    TopCat.ofHom baseIncl ≫ TopCat.ofHom (project m n) = TopCat.ofHom
+    TopCat.ofHom (ContinuousMap.subtypeVal axes) ≫ TopCat.ofHom (project m n) = TopCat.ofHom
       (axesPower m n) ≫ TopCat.ofHom (frame hm hn) := by
   apply TopCat.hom_ext; ext1 z; exact (frame_project hm hn z).symm
 
 /-- **The axis-power quotient preserves torus homology and scales the two loop classes.**
-The integral singular homology is $\mathbb Z$ in degrees zero and two, $\mathbb Z^2$ in
-degree one, and zero above degree two. In first-degree coordinates given by the horizontal
-and vertical quotient circles, projection multiplies by $m$ and $n$, respectively. It is an
-isomorphism in degree two.
+For positive integers $m,n$, integral singular homology is $\mathbb Z$ in degrees zero and
+two, $\mathbb Z^2$ in degree one, and zero above degree two. On first homology the projection
+multiplies the horizontal coordinate by $m$ and the vertical coordinate by $n$. On second
+homology it is an isomorphism.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -196,7 +199,8 @@ public theorem homology {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
     Nonempty (singularHomologyℤ 0 (TopCat.of (Space m n)) ≅ AddCommGrpCat.of ℤ) ∧
     (∃ s : singularHomologyℤ 1 (TopCat.of (UnitAddCircle × UnitAddCircle)) ≃+ ℤ × ℤ,
       ∃ t : singularHomologyℤ 1 (TopCat.of (Space m n)) ≃+ ℤ × ℤ,
-      (∀ a, s (((singularHomologyℤFunctor 1).map (TopCat.ofHom baseIncl)) a) = frameCoordinates a) ∧
+      (∀ a, s (((singularHomologyℤFunctor 1).map
+        (TopCat.ofHom (ContinuousMap.subtypeVal axes))) a) = frameCoordinates a) ∧
       (∀ a, t (((singularHomologyℤFunctor 1).map (TopCat.ofHom
         (frame hm hn))) a) = frameCoordinates a) ∧
       ∀ a, t (((singularHomologyℤFunctor 1).map (TopCat.ofHom (project m n))) a) =
@@ -211,15 +215,17 @@ public theorem homology {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
   refine ⟨⟨@asIso _ _ _ _ ((H 0).map q) z ≪≫ singularHomologyℤPUnitZeroIso⟩, ?_,
     ⟨(asIso ((singularHomologyℤFunctor 2).map (TopCat.ofHom
       (project m n)))).symm ≪≫ torus_two⟩, p₂, ?_⟩
-  · have bi : IsIso ((H 1).map (TopCat.ofHom baseIncl)) := torus_frame_first
+  · have bi : IsIso ((H 1).map (TopCat.ofHom (ContinuousMap.subtypeVal axes))) := torus_frame_first
     have qi := frame_iso hm hn
-    let b := (asIso ((H 1).map (TopCat.ofHom baseIncl))).addCommGroupIsoToAddEquiv
+    let b :=
+      (asIso ((H 1).map (TopCat.ofHom (ContinuousMap.subtypeVal axes)))).addCommGroupIsoToAddEquiv
     let f := (asIso ((H 1).map (TopCat.ofHom (frame hm hn)))).addCommGroupIsoToAddEquiv
     refine ⟨b.symm.trans frameCoordinates, f.symm.trans frameCoordinates,
       fun a ↦ congrArg frameCoordinates (b.symm_apply_apply a),
       fun a ↦ congrArg frameCoordinates (f.symm_apply_apply a), ?_⟩
     intro v; obtain ⟨a, rfl⟩ := b.surjective v
-    have comm := ((H 1).map_comp (TopCat.ofHom baseIncl) (TopCat.ofHom (project m n))).symm.trans <|
+    have comm := ((H 1).map_comp (TopCat.ofHom (ContinuousMap.subtypeVal axes))
+      (TopCat.ofHom (project m n))).symm.trans <|
       (congrArg (H 1).map (square hm hn)).trans ((H 1).map_comp _ _)
     have e : (H 1).map (TopCat.ofHom (project m n)) (b a) = f ((H 1).map (TopCat.ofHom
       (axesPower m n)) a) :=

@@ -10,6 +10,7 @@ module
 import MathlibExt.Topology.Homotopy.AxisPowerFrame
 import Mathlib.Tactic
 
+local notation "axes" => CyclicWedgeCover.base (0 : UnitAddCircle)
 open AxisPowerTorus
 
 -- Arbitrary maps out of the frame extend across the punctured quotient.
