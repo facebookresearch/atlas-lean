@@ -18,7 +18,7 @@ Equilibrium payoffs of the repeated game are therefore characterized recursively
 
 ## Proof depends on
 
-- [One-shot deviation principle for infinite-horizon games](one-shot-deviation-principle-infinite-horizon.md)
+- [One-shot deviation principle for repeated games with imperfect public monitoring](one-shot-deviation-imperfect-public-monitoring.md)
 
 ## Expansion
 

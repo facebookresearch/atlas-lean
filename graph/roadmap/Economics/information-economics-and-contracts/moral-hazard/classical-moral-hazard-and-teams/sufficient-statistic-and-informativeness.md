@@ -10,6 +10,10 @@ When $f$ is differentiable in $a$, with derivative $f_a$, and $a^*\in A$, the si
 
 - [Principal–agent problem and the first-order approach](principal-agent-first-order-model.md)
 
+## Informally uses
+
+- [The Fisher–Neyman factorization theorem](../../../../Probability/statistical-estimation/sufficient-statistics-and-the-factorization-theo/is-sufficient-pmf-iff-exists-factorizati.md)
+
 ## Sources
 
 - Bengt Holmström, "Moral Hazard and Observability", *The Bell Journal of Economics* 10(1):74–91, 1979, [doi:10.2307/3003320](https://doi.org/10.2307/3003320), Section 5, conditions (16) and (17) and the definition of an informative signal.

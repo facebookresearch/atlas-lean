@@ -4,6 +4,6 @@ How players divide a surplus through a sequence of offers, and how long-run rela
 
 - [Alternating-offers bargaining game](alternating-offers-bargaining-game.md)
 - [Repeated game with imperfect public monitoring](repeated-game-with-public-monitoring.md)
-- [One-shot deviation principle for infinite-horizon games](one-shot-deviation-principle-infinite-horizon.md)
+- [One-shot deviation principle for repeated games with imperfect public monitoring](one-shot-deviation-imperfect-public-monitoring.md)
 - [Rubinstein's alternating-offers bargaining theorem](rubinstein-alternating-offers-bargaining.md)
 - [Abreu–Pearce–Stacchetti self-generation theorem](abreu-pearce-stacchetti-self-generation.md)

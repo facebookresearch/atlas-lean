@@ -4,7 +4,7 @@ In the [Rothschild–Stiglitz insurance market](rothschild-stiglitz-insurance-ma
 
 1. (No pooling.) No Rothschild–Stiglitz equilibrium is pooling.
 
-2. (Uniqueness of the candidate.) In every equilibrium the high-risk individuals buy the full-insurance contract $\alpha_H$ at their fair odds, which leaves wealth $W-p_Hd$ in both states, and the low-risk individuals buy the contract $\alpha_L$ that maximizes $V(p_L,\alpha)$ among the contracts with $\Pi(p_L,\alpha)=0$ and $V(p_H,\alpha)\le V(p_H,\alpha_H)$. In particular there is at most one equilibrium, and in it the low-risk individuals are only partially insured.
+2. (Uniqueness of the candidate.) In every equilibrium the high-risk individuals buy the full-insurance contract $\alpha_H$ at their fair odds, which leaves wealth $W-p_Hd$ in both states, and the low-risk individuals buy the contract $\alpha_L$ that maximizes $V(p_L,\alpha)$ among the contracts with $\Pi(p_L,\alpha)=0$ and $V(p_H,\alpha)\le V(p_H,\alpha_H)$. In particular there is at most one equilibrium outcome: the contracts bought in equilibrium are $\alpha_H$ and $\alpha_L$, and the low-risk individuals are only partially insured.
 
 3. (Existence.) The pair $\lbrace\alpha_H,\alpha_L\rbrace$ is an equilibrium if and only if no contract $\alpha$ with $V(p_L,\alpha)\gt V(p_L,\alpha_L)$ makes strictly positive expected profit when bought by the whole population, that is, at the average loss probability $\bar p=\lambda p_H+(1-\lambda)p_L$. Consequently no equilibrium exists when the fraction $\lambda$ of high-risk individuals is sufficiently small.
 

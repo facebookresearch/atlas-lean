@@ -14,7 +14,7 @@ $$
 v^i(S,B\mid e)\ge v^i(S',B'\mid e)\quad\text{for all } S'\subseteq S\text{ and } B'\subseteq B.
 $$
 
-**Ownership.** An **ownership allocation** is a map $\alpha\colon I\to 2^{K}$ whose values are pairwise disjoint with union $K$, so that each asset is owned by exactly one agent, and a coalition $S$ controls the assets $\alpha(S)=\bigcup_{i\in S}\alpha(i)$. Hart and Moore (1990) also allow more general control structures; this page considers only ownership allocations.
+**Ownership.** An **ownership allocation** is a map $\alpha\colon I\to 2^{K}$ whose values are pairwise disjoint with union $K$, so that each asset is owned by exactly one agent, and a coalition $S$ controls the assets $\alpha(S)=\bigcup_{i\in S}\alpha(i)$. Hart and Moore (1990) allow general control structures $\alpha\colon 2^I\to 2^K$ satisfying coalition monotonicity and exclusivity; every one-owner allocation $\alpha(S)=\bigcup_{i\in S}\alpha(i)$ is such a control structure, and the constructive reassignments in Hart and Moore (1990, Section 3, Propositions 5 and 7) map one-owner allocations to one-owner allocations. This page restricts attention to one-owner allocations, as in Hart (1995, Chapter 2) and Bolton and Dewatripont (2005, Chapter 11).
 
 **Bargaining and investment.** After the investments are sunk, the agents bargain efficiently and agent $i$ receives her Shapley value $\pi_i(\alpha\mid e)$ in the coalitional game $S\mapsto V\bigl(S,\alpha(S)\mid e\bigr)$, given by [Shapley's formula](../../../../GameTheory/cooperative-games/shapley-value/shapley-formula.md) as
 
@@ -24,7 +24,7 @@ $$
 
 Agent $i$'s **marginal private return** on investment is $\partial\pi_i(\alpha\mid e)/\partial e_i$. In the **investment game** each agent $i$ chooses $e_i$ to maximize $\pi_i(\alpha\mid e)-C_i(e_i)$. As in Hart and Moore (1990), assume that for every ownership allocation $\alpha$ the investment game has a unique Nash equilibrium, denoted $e(\alpha)$. The **first best** $e^*$ maximizes $V(I,K\mid e)-\sum_i C_i(e_i)$, and an ownership allocation $\alpha$ is **optimal** if it maximizes $V\bigl(I,K\mid e(\alpha)\bigr)-\sum_i C_i\bigl(e_i(\alpha)\bigr)$ among all ownership allocations.
 
-**Asset and agent types.** Definitions 1–4 are adapted from Hart and Moore (1990). Let $k_1\ne k_2$ and $k$ be assets and $i$ an agent; every equality below is required at every investment profile $e$.
+**Asset and agent types.** Definitions 2 and 3 are the definitions of strictly complementary assets and of an indispensable agent in Hart and Moore (1990, Section 3, before Propositions 7 and 5); Definition 4 (essential agent) is indispensability to every asset; and Definition 1 is the strong single-asset independence condition under which access to either asset makes the other redundant to marginal returns (so reassigning one of two commonly owned independent assets to another agent weakly raises every coalition's marginal return within one-owner allocations). Let $k_1\ne k_2$ and $k$ be assets and $i$ an agent; every equality below is required at every investment profile $e$.
 
 1. **Independent assets.** The assets $k_1$ and $k_2$ are independent if access to either one makes the other irrelevant to every marginal return: $v^j(S,B\mid e)=v^j(S,B\setminus\lbrace k_1\rbrace\mid e)=v^j(S,B\setminus\lbrace k_2\rbrace\mid e)$ for every coalition $S$, every $j\in S$ and every $B\supseteq\lbrace k_1,k_2\rbrace$.
 
@@ -42,3 +42,5 @@ Agent $i$'s **marginal private return** on investment is $\partial\pi_i(\alpha\m
 
 - Sanford J. Grossman and Oliver D. Hart, "The Costs and Benefits of Ownership: A Theory of Vertical and Lateral Integration", *Journal of Political Economy* 94(4):691–719, 1986, [doi:10.1086/261404](https://doi.org/10.1086/261404).
 - Oliver Hart and John Moore, "Property Rights and the Nature of the Firm", *Journal of Political Economy* 98(6):1119–1158, 1990, [doi:10.1086/261729](https://doi.org/10.1086/261729).
+- Oliver Hart, *Firms, Contracts, and Financial Structure*, Oxford University Press, 1995, Chapter 2.
+- Patrick Bolton and Mathias Dewatripont, *Contract Theory*, MIT Press, 2005, Chapter 11.

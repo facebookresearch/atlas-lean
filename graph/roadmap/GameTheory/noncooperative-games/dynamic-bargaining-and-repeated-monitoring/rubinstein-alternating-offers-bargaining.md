@@ -14,7 +14,7 @@ The game has a unique subgame-perfect equilibrium. In it, player 1 always propos
 
 ## Proof depends on
 
-- [One-shot deviation principle for infinite-horizon games](one-shot-deviation-principle-infinite-horizon.md)
+- [One-shot deviation principle for multistage games continuous at infinity](../extensive-form-repeated-and-bayesian-games/backward-induction-and-subgame-perfection/one-shot-deviation-multistage-continuous-at-infinity.md)
 
 ## Expansion
 
