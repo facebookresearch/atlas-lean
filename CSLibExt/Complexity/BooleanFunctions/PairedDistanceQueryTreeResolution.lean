@@ -19,7 +19,8 @@ namespace TreeRead
 open Finset
 
 /-- **The tree distance sums the lengths of the edge cuts separating two sites.**
-Deleting an edge gives two sides; the arbitrary naming of these sides is immaterial.
+The tree has finitely many edges. Deleting an edge gives two sides; the arbitrary naming of these
+sides is immaterial.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 11, decision trees and input queries, pp. 211–212,
@@ -29,7 +30,8 @@ def dist {V E : Type*} [Fintype E] (side : E → V → Bool) (w : E → ℚ) (a 
   ∑ e : E,if side e a=side e b then 0 else w e
 
 /-- **The minimum separation of paired-distance codes is the least edge coverage by probe paths.**
-A query subtracts the distances from the same source to its two named landmarks.
+On a finite tree with finitely many queries, a query subtracts the distances from the same source
+to its two named landmarks.
 Two sources have different answers precisely when their path and the probe path
 share an edge. This uses compatibility of tree splits: two edge cuts cannot have
 sites in all four intersections of their sides. Distinct sites are separated, and
