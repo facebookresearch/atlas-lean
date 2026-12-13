@@ -2,11 +2,10 @@
 
 There is a polynomial-time algorithm that, given a [live](../../liveness-and-deadlock-freedom.md) and [bounded](../../boundedness-and-safeness.md) net $(N,M_0)$ that is [extended free-choice](../extended-free-choice-nets.md), whose net is connected and has at least one place and one transition, and a marking $H$ reachable from $M_0$, decides whether $H$ is a [home marking](home-markings-and-cyclic-petri-nets.md).
 
-The algorithm computes the largest trap contained in the set of places unmarked by $H$. By the Home Marking Theorem, $H$ is a home marking exactly when this largest trap is empty.
-
 ## Depends on
 
 - [Home markings and cyclic Petri nets](home-markings-and-cyclic-petri-nets.md)
+- [Reachability set and reachability graph](../../reachability-set-and-reachability-graph.md)
 - [Extended free-choice nets](../extended-free-choice-nets.md)
 - [Liveness and deadlock-freedom of Petri nets](../../liveness-and-deadlock-freedom.md)
 - [Boundedness and safeness of Petri nets](../../boundedness-and-safeness.md)
@@ -17,6 +16,10 @@ The algorithm computes the largest trap contained in the set of places unmarked 
 ## Proof depends on
 
 - [Home Marking Theorem for live and bounded free-choice nets](home-marking-theorem-for-live-bounded-free-choice-nets.md)
+
+## Proof outline
+
+The algorithm computes the largest trap contained in the set of places unmarked by $H$. By the Home Marking Theorem, $H$ is a home marking exactly when this largest trap is empty.
 
 ## Sources
 

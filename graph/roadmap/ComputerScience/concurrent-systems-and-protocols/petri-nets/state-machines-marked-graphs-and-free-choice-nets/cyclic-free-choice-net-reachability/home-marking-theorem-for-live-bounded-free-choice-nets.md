@@ -2,11 +2,10 @@
 
 Let $(N,M_0)$ be a [live](../../liveness-and-deadlock-freedom.md) and [bounded](../../boundedness-and-safeness.md) net that is [extended free-choice](../extended-free-choice-nets.md), whose net is connected and has at least one place and one transition. A marking $H$ reachable from $M_0$ is a [home marking](home-markings-and-cyclic-petri-nets.md) if and only if $H$ marks every [trap](../../siphons-and-traps.md) of $N$.
 
-The book calls a nonempty trap *proper*. Traps on this graph are nonempty by definition, so the two formulations coincide.
-
 ## Depends on
 
 - [Home markings and cyclic Petri nets](home-markings-and-cyclic-petri-nets.md)
+- [Reachability set and reachability graph](../../reachability-set-and-reachability-graph.md)
 - [Extended free-choice nets](../extended-free-choice-nets.md)
 - [Liveness and deadlock-freedom of Petri nets](../../liveness-and-deadlock-freedom.md)
 - [Boundedness and safeness of Petri nets](../../boundedness-and-safeness.md)

@@ -4,6 +4,7 @@ Let $(N,M_0)$ be a [Petri net](../../place-transition-petri-nets.md). A marking 
 
 ## Depends on
 
+- [Place/transition Petri nets](../../place-transition-petri-nets.md)
 - [Reachability set and reachability graph](../../reachability-set-and-reachability-graph.md)
 
 ## Proof depends on

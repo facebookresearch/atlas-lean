@@ -4,7 +4,7 @@ Let $(N,M_0)$ be a live, bounded and cyclic extended free-choice net whose net i
 
 ## Idea
 
-Agreement on S-invariants is necessary for every firing sequence, but the proved reachability theorem also needs the target marking to mark every nonempty trap. The Second Confluence Theorem then supplies a common successor of the initial and target markings, while the Home Marking Theorem makes the target a home marking. The same home-marking characterization turns cyclicity into a condition on the traps marked by the initial marking.
+Agreement on all S-invariants is necessary for reachability; the Reachability Theorem adds that the target marking marks every trap. The Second Confluence Theorem then supplies a common successor of the initial and target markings, while the Home Marking Theorem makes the target a home marking. The same home-marking characterization turns cyclicity into a condition on the traps marked by the initial marking.
 
 ## Statements
 
@@ -20,6 +20,3 @@ Agreement on S-invariants is necessary for every firing sequence, but the proved
 ## Sources
 
 - J. Desel and J. Esparza, *Free Choice Petri Nets*, Cambridge Tracts in Theoretical Computer Science 40, Cambridge University Press, 1995, author's copy <https://www.model.in.tum.de/~esparza/fcbook-middle.pdf> (read 12 December 2026), Chapters 8–9.
-- J. Esparza, *Petri Nets*, lecture notes, Technical University of Munich, version of 18 June 2019, <https://archive.model.in.tum.de/um/courses/petri/SS2019/PNSkript.pdf>, Theorem 5.3.19 and Corollary 5.3.20, pp. 118–119.
-
-**Source note (12 December 2026).** The lecture notes' Theorem 5.3.19 states that agreement on all S-invariants alone characterizes reachability and omits the proof. The proved statement in Desel and Esparza's Theorem 9.6 additionally requires the target marking to mark every proper trap. Exercise 10.6(2), p. 225, states an S-invariant-only form under the structural hypotheses of Theorem 10.16 but supplies no proof. No settled proof of the S-invariant-only form was found in the sources read, so this card follows the book's proved theorem and retains the trap condition.
