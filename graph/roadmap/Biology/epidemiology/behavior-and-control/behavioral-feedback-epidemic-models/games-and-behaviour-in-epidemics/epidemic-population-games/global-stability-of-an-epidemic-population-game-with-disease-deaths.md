@@ -25,14 +25,6 @@ with $a_{\mathcal B} = \mathcal B/(\gamma + \delta\hat R_{\mathcal B})$, $(\hat 
 
 **Theorem.** Under these assumptions, the equilibrium $e^* = (I^*,R^*,x^*,0)$ of the coupled evolutionary-dynamics and epidemic system is globally asymptotically stable on $\mathbb Y = \{0<I\le 1,\ 0\le R\le 1-I\}\times\mathbb X\times\mathbb R$ in the sense of the source's Definition 3, for the Lyapunov function $\mathcal L$ below: $e^*$ is the only zero of $\mathcal L$ on $\mathbb Y$, and from every initial state in $\mathbb Y$, $e^*$ is the one and only accumulation point of the trajectory. (This notion has no Lyapunov-stability clause, so it is weaker than standard global asymptotic stability; the source proves the property and the convergence (22)–(23) below.) Consequently $(I,R,x,q,\mathcal B)(t)\to(I^*,R^*,x^*,0,\beta^*)$ and the planner's running cost $r(t)^{T}x(t)\to c^*$. The endemic infection level converges to the lowest one achievable with long-run average cost $c^*$, without the planner knowing the protocol.
 
-## Depends on
-
-- [Lyapunov function for the normalized SIRS model with disease mortality](lyapunov-function-for-the-normalized-sirs-model-with-disease-mortality.md)
-
-## Proof depends on
-
-- [LaSalle's invariance principle](../../../../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)
-
 ## Expansion
 
 The Lyapunov candidate is $\mathcal L = \mathscr S(I,R,\mathcal B) + \mathcal S(x,p)$. With $G = -\partial_{\mathcal B}\mathscr S$, the $\mathcal B$-dependence of $\mathscr S$ is offset by the passivity supply term, and
