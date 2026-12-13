@@ -29,7 +29,8 @@ def Sync {Q A : Type*} (d : Q → A → Q) (S : Finset Q) :=
   ∃ w : List A,∃ q,∀ x ∈ S,w.foldl d x=q
 
 /-- **Every occupied fiber of a minimum-rank word has the maximum synchronizable mass.**
-Suppose all letters have positive probability, and their weighted preimages preserve
+For a finite automaton over a finite alphabet, suppose all letters have positive probability, and
+their weighted preimages preserve
 a normalized state law on average. Then every word preimage of a heaviest collapsible
 set is again heaviest. Strong connectivity lets each surviving endpoint reach such
 a set. Two endpoints cannot enter it together, since a further word would then lower
