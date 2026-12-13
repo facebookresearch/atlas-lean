@@ -7,6 +7,7 @@ The conductance $\varphi(S) = w(\partial S) / \min(d(S), d(V \setminus S))$ of a
 - [Volume of a vertex set](volume.md)
 - [Easy direction of Cheeger's inequality for conductance](mul-volume-mul-volume-compl-le-of-forall.md)
 - [Cheeger's inequality, hard direction](exists-threshold-cut-le-sqrt.md)
+- [Spielman–Teng local graph clustering theorem (Nibble algorithm)](spielman-teng-local-clustering.md)
 
 ## Related topics
 

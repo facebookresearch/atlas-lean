@@ -7,16 +7,15 @@ A minimum spanning forest of an arbitrary weighted graph can be found in expecte
 ## Depends on
 
 - [Minimum spanning trees via graphs on the whole vertex set](is-minimum-spanning-tree-iff.md)
-- [The blue rule: adding an MOE preserves extendability to an MST](blue-rule.md)
 
 ## Proof depends on
 
-- [Minimum spanning trees via graphs on the whole vertex set](is-minimum-spanning-tree-iff.md)
 - [The blue rule: adding an MOE preserves extendability to an MST](blue-rule.md)
+- [Component halving in Borůvka's algorithm](../boruvka-halving.md)
 
 ## Expansion
 
-Formalize $F$-heavy edges (edges strictly heavier than the maximum edge on their fundamental cycle in a forest $F$) and the cycle property (no $F$-heavy edge belongs to any minimum spanning forest of $G$). Prove: (1) the linear-time MST verification / $F$-heavy edge filtering subroutine of Dixon–Rauch–Tarjan / King ($O(m + n)$ time via lowest common ancestors and path maxima); (2) the Karger–Klein–Tarjan sampling lemma: if $G(p)$ keeps each edge independently with probability $p$ and $F$ is a minimum spanning forest of $G(p)$, then the expected number of $F$-light edges in $G$ is at most $n / p$; and (3) interleaving two Borůvka contraction phases (reducing vertices to $\le n/4$) with $p = 1/2$ sampling and recursive calls yields expected work $T(m, n) \le c(m + n) + T(m/2, n/4) + T(n/2, n/4) = O(m + n)$.
+Add a planned proof-prerequisite page for the cycle property ($F$-heavy edges—edges strictly heavier than the maximum edge on their fundamental cycle in a forest $F$—belong to no minimum spanning forest of $G$). Prove: (1) the linear-time MST verification / $F$-heavy edge filtering subroutine of Dixon–Rauch–Tarjan / King ($O(m + n)$ time via lowest common ancestors and path maxima); (2) the Karger–Klein–Tarjan sampling lemma: if $G(p)$ keeps each edge independently with probability $p$ and $F$ is a minimum spanning forest of $G(p)$, then the expected number of $F$-light edges in $G$ is at most $n / p$; and (3) interleaving two Borůvka contraction phases (`boruvka-halving.md`, `blue-rule.md`, reducing vertices to $\le n/4$) with $p = 1/2$ sampling and recursive calls yields expected work $T(m, n) \le c(m + n) + T(m/2, n/4) + T(n/2, n/4) = O(m + n)$.
 
 ## Sources
 

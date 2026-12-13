@@ -1,11 +1,11 @@
-# Alon–Yuster–Zwick color-coding theorem: fixed-parameter tractable k-path and bounded-treewidth subgraphs
+# Alon–Yuster–Zwick color-coding theorem: fixed-parameter tractable $k$-path and bounded-treewidth subgraphs
 
-Finding a simple path of length $k$ (or any $k$-vertex subgraph of constant treewidth) in an $n$-vertex graph is fixed-parameter tractable in single-exponential time $2^{O(k)} m \log n$, introducing the general method of color-coding.
+Finding a simple path on $k$ vertices in an $n$-vertex, $m$-edge graph is fixed-parameter tractable in single-exponential time $2^{O(k)} m \log n$ (and detecting any $k$-vertex pattern subgraph of treewidth $t$ takes time $2^{O(k)} n^{t+1}$ randomized and $2^{O(k)} n^{t+1} \log n$ deterministic), introducing the method of color-coding.
 
 **Theorem (Alon, Yuster, and Zwick, 1995).** Let $G = (V, E)$ be a directed or undirected graph with $n$ vertices and $m$ edges, and let $k \ge 1$ be an integer.
 
 1. (**Randomized $k$-Path**) A simple path on $k$ vertices in $G$ (if one exists) can be found in randomized time $O((2e)^k m)$ with constant success probability.
-2. (**Deterministic $k$-Path**) Using explicit $k$-perfect hash families of size $2^{O(k)} \log n$, a simple $k$-path can be found deterministically in time $2^{O(k)} m \log n$.
+2. (**Deterministic $k$-Path**) Using explicit $k$-perfect hash families of size $2^{O(k)} \log n$, a simple path on $k$ vertices can be found deterministically in time $2^{O(k)} m \log n$.
 3. (**Bounded-Treewidth Subgraphs**) For any $k$-vertex pattern graph $H$ of treewidth $t$, deciding whether $G$ contains a subgraph isomorphic to $H$ takes randomized time $2^{O(k)} n^{t+1}$ and deterministic time $2^{O(k)} n^{t+1} \log n$.
 
 ## Depends on

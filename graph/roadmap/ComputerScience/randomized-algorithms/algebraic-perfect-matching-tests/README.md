@@ -21,3 +21,4 @@
 - [Isolating weights determine the minimum perfect matching through the determinant](mvv-isolating-determinant.md)
 - [Edmonds Det](edmonds-det.md)
 - [Edmonds Singular Fraction](edmonds-singular-fraction.md)
+- [Fenner–Gurjar–Thierauf theorem: bipartite perfect matching in deterministic quasi-NC](fenner-gurjar-thierauf-quasi-nc-matching.md)

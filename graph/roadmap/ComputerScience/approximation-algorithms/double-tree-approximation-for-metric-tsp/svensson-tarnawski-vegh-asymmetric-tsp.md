@@ -1,24 +1,26 @@
 # Svensson–Tarnawski–Végh theorem: constant-factor approximation for Asymmetric TSP
 
-The Asymmetric Traveling Salesperson Problem (ATSP) on directed graphs satisfying the directed triangle inequality admits a polynomial-time constant-factor approximation, bounding the integrality gap of the Held–Karp LP relaxation by a universal constant.
+The Asymmetric Traveling Salesperson Problem (ATSP) on directed metrics admits a polynomial-time constant-factor approximation, bounding the integrality gap of the asymmetric Held–Karp linear programming relaxation by a universal constant.
 
-**Theorem (Svensson, Tarnawski, and Végh, 2018/2020).** There exists a universal constant $C > 0$ (specifically $C = 506$ in Svensson, Tarnawski, and Végh, 2020) and a deterministic polynomial-time algorithm that, given any finite directed metric $(V, c)$ (nonnegative arc costs satisfying $c(u, w) \le c(u, v) + c(v, w)$), outputs a spanning Eulerian multigraph (equivalently, a Hamiltonian tour) of total cost at most $C \cdot \mathrm{LP}_{\mathrm{HK}}(V, c) \le C \cdot \mathrm{OPT}(V, c)$, where $\mathrm{LP}_{\mathrm{HK}}$ is the Held–Karp subtour-elimination linear relaxation.
+**Theorem (Svensson, Tarnawski, and Végh, 2018/2020).** Let $(V, c)$ be a finite *directed metric*—a finite vertex set $V$ with nonnegative real arc costs $c : V \times V \to \mathbb{R}_{\ge 0}$ satisfying $c(v, v) = 0$ and the directed triangle inequality $c(u, w) \le c(u, v) + c(v, w)$ for all $u, v, w \in V$ (without requiring symmetry $c(u, v) = c(v, u)$). Let $\mathrm{LP}_{\mathrm{HK}}(V, c)$ be the optimum of the asymmetric Held–Karp subtour-elimination linear program:
 
-In particular, the integrality gap of the Held–Karp LP for Asymmetric TSP is bounded by a universal constant.
+$$
+\min \sum_{(u, v)} c(u, v) x_{u, v} \quad \text{subject to} \quad x \ge 0,\; x(\delta^+(v)) = x(\delta^-(v)) = 1 \;(\forall v \in V),\; x(\delta^+(S)) \ge 1 \;(\forall \emptyset \neq S \subsetneq V).
+$$
+
+There exists a universal constant $C > 0$ (specifically $C = 506$ in Svensson, Tarnawski, and Végh, 2020) and a deterministic polynomial-time algorithm that, given $(V, c)$, outputs a spanning Eulerian multigraph (equivalently, by shortcutting, a directed Hamiltonian tour) of total cost at most $C \cdot \mathrm{LP}_{\mathrm{HK}}(V, c) \le C \cdot \mathrm{OPT}(V, c)$.
 
 ## Depends on
 
-- [Metric cost function](is-metric-cost.md)
-- [Tour of a vertex list](is-tour.md)
+- [Length of a tour in the asymmetric TSP](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/asymmetric-traveling-salesperson-problem/tour-length.md)
 
 ## Proof depends on
 
-- [Metric cost function](is-metric-cost.md)
-- [Tour of a vertex list](is-tour.md)
+None.
 
 ## Expansion
 
-Formalize the Asymmetric TSP Held–Karp LP relaxation and its dual, laminar families of tight dual cuts, and Svensson's local-connectivity / circulation-based reduction (from general ATSP to *node-weighted* and *vertebrate* instances). Formalize the Svensson–Tarnawski–Végh pipeline: (1) uncrossing optimal dual solutions to obtain a laminar family $\mathcal{L}$ of tight cuts; (2) reducing general ATSP instances via recursive contraction of tight cuts to irreducible / vertebrate pairs $(G, \mathcal{L})$ where a designated backbone path/cycle crosses every nontrivial cut; and (3) constructing a constant-factor subtour cover (Eulerian edge set) on vertebrate instances whose cost is bounded by $O(1)$ times the dual value.
+Add planned prerequisite pages for finite directed metrics and the asymmetric Held–Karp LP relaxation $\mathrm{LP}_{\mathrm{HK}}$ and its dual (note that `is-metric-cost.md` on `main` enforces symmetry and is not used here). Formalize the Svensson–Tarnawski–Végh pipeline: (1) uncrossing optimal dual solutions to obtain a laminar family $\mathcal{L}$ of tight cuts; (2) reducing general ATSP instances via recursive contraction of tight cuts to irreducible / vertebrate pairs $(G, \mathcal{L})$ where a designated backbone crosses every nontrivial cut; and (3) constructing a constant-factor subtour cover (Eulerian edge set) on vertebrate instances whose cost is bounded by $O(1)$ times the dual value.
 
 ## Sources
 

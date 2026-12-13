@@ -1,8 +1,8 @@
 # Baker's theorem: shifting-technique PTAS for NP-hard optimization on planar graphs
 
-Fundamental $\mathsf{NP}$-hard graph optimization problems—including Maximum Independent Set, Minimum Vertex Cover, and Minimum Dominating Set—admit polynomial-time approximation schemes on planar graphs via BFS-level decomposition into $k$-outerplanar subgraphs.
+Fundamental $\mathsf{NP}$-hard graph optimization problems—including Maximum Independent Set, Minimum Vertex Cover, and Minimum Dominating Set—admit linear-time polynomial-time approximation schemes on planar graphs via outerplanarity-level decomposition into $k$-outerplanar subgraphs.
 
-**Theorem (Baker, 1994).** Let $G = (V, E)$ be an $n$-vertex planar graph (with optional nonnegative vertex weights) and let $k \ge 1$ be an integer. There exist deterministic algorithms running in time $O(8^k k n)$ (for Independent Set and Vertex Cover, and $O(c^k n)$ for Dominating Set) that compute:
+**Theorem (Baker, 1994).** Let $G = (V, E)$ be an $n$-vertex planar graph (with optional nonnegative vertex weights) and let $k \ge 1$ be an integer. There exist deterministic algorithms running in time $O(8^k k n)$ for Maximum Independent Set and Minimum Vertex Cover, and $O(8^{3k} k n)$ (exponential in $k$, linear in $n$) for Minimum Dominating Set, that compute:
 
 1. an independent set of weight at least $\frac{k}{k+1} \mathrm{OPT}_{\mathrm{IS}}(G)$;
 2. a vertex cover of weight at most $\frac{k+1}{k} \mathrm{OPT}_{\mathrm{VC}}(G)$;
@@ -12,8 +12,10 @@ Setting $k = \lceil 1/\varepsilon \rceil$ yields a linear-time $(1 \pm \varepsil
 
 ## Depends on
 
-- [APPROX-VERTEX-COVER is a 2-approximation](approx-vertex-cover-two-approximation.md)
 - [Straight-line planar graph](../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/is-planar.md)
+- [Max Indep Weight](../../../GraphTheory/independence-and-domination/vertex-covers/max-indep-weight.md)
+- [Min Vertex Cover Weight](../../../GraphTheory/independence-and-domination/vertex-covers/min-vertex-cover-weight.md)
+- [Domination number](../../../GraphTheory/independence-and-domination/dominating-sets/domination-number.md)
 
 ## Proof depends on
 
@@ -24,8 +26,8 @@ Setting $k = \lceil 1/\varepsilon \rceil$ yields a linear-time $(1 \pm \varepsil
 
 ## Expansion
 
-Formalize outerplanar and $k$-outerplanar planar embeddings (layering vertices by face-incidence depth from the unbounded face) and prove that every $k$-outerplanar graph has treewidth at most $3k - 1$ (Bodlaender 1998, or Baker's direct dynamic programming over nested $k$-outerplanar slice decompositions). For any fixed $k \ge 1$ and each residue $i \in \{0, \dots, k\}$, delete (for Independent Set) or duplicate/force into the cover (for Vertex Cover) all vertices at layer $\equiv i \pmod{k+1}$, breaking $G$ into disjoint $k$-outerplanar components solved exactly by DP; by averaging over $i \in \{0, \dots, k\}$, at least one residue loses at most a $1/(k+1)$ fraction of an optimal solution.
+Formalize outerplanar and $k$-outerplanar planar embeddings (layering vertices by face-incidence depth from the unbounded face) and prove that every $k$-outerplanar graph has treewidth at most $3k - 1$ (or Baker's direct dynamic programming over nested $k$-outerplanar slice decompositions). For any fixed $k \ge 1$ and each residue $i \in \{0, \dots, k\}$, delete (for Independent Set) or include (for Vertex Cover / Dominating Set) vertices at outerplanarity levels $\equiv i \pmod{k+1}$, decomposing $G$ into disjoint $k$-outerplanar components solved exactly by DP; by averaging over $i \in \{0, \dots, k\}$, at least one residue loses at most a $1/(k+1)$ fraction of an optimal solution.
 
 ## Sources
 
-- B. S. Baker, "Approximation algorithms for NP-complete problems on planar graphs", *Journal of the ACM* 41(1) (1994), 153–180 (conference version: *FOCS 1983*, 265–273).
+- B. S. Baker, "Approximation algorithms for NP-complete problems on planar graphs", *Journal of the ACM* 41(1) (1994), 153–180, Sections 2–3 (conference version: *FOCS 1983*, 265–273).

@@ -4,9 +4,9 @@ Global connectivity problems, such as Hamiltonian Cycle, Steiner Tree, Feedback 
 
 **Theorem (Cygan, Nederlof, Pilipczuk, Pilipczuk, van Rooij, and Wojtaszczyk, 2011/2022).** Given an $n$-vertex graph $G$ together with a tree decomposition of width $t$, there exist Monte Carlo randomized algorithms running in time $c^t \cdot n^{O(1)}$ (with constant base $c$ depending only on the problem) that decide:
 
+- **Connected Vertex Cover** in time $O^*(3^t)$ (and $O^*(2^t)$ via fast subset convolution / Cut & Count on bipartite-cut states in the journal version);
 - **Steiner Tree** in time $O^*(3^t)$;
 - **Feedback Vertex Set** in time $O^*(3^t)$;
-- **Connected Vertex Cover** in time $O^*(3^t)$;
 - **Hamiltonian Cycle** in time $O^*(4^t)$.
 
 All algorithms achieve constant one-sided error probability by combining the Isolation Lemma with counting consistent cuts modulo $2$.
@@ -15,7 +15,6 @@ All algorithms achieve constant one-sided error probability by combining the Iso
 
 - [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
 - [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
-- [Nice tree decompositions](nice-tree-decomposition.md)
 
 ## Proof depends on
 
@@ -24,7 +23,7 @@ All algorithms achieve constant one-sided error probability by combining the Iso
 
 ## Expansion
 
-Formalize the Cut & Count framework: (1) assign uniformly random integer weights $w : U \to [2|U|]$ to ground elements and apply the Mulmuley–Vazirani–Vazirani Isolation Lemma so that if any solution exists, there is a weight $W$ with a unique solution of weight $W$; (2) replace the global connectivity constraint (a spanning subgraph $H$ is connected) by counting *consistent cuts* $(V_1, V_2)$ with a fixed root $r \in V_1$ and no edges of $H$ crossing $(V_1, V_2)$: a subgraph with $\mathrm{cc}(H)$ connected components admits $2^{\mathrm{cc}(H) - 1}$ consistent cuts, which is odd if and only if $\mathrm{cc}(H) = 1$, so counting pairs $(H, (V_1, V_2))$ modulo $2$ cancels all disconnected subgraphs; and (3) perform standard single-exponential dynamic programming over a nice tree decomposition of width $t$ tracking only local cut-side states ($3^t$ or $4^t$) modulo $2$.
+Formalize the Cut & Count framework: (1) assign uniformly random integer weights $w : U \to [2|U|]$ to ground elements and apply the Mulmuley–Vazirani–Vazirani Isolation Lemma (`isolation-lemma.md`) so that if any solution exists, there is a weight $W$ with a unique solution of weight $W$; (2) replace the global connectivity constraint (a spanning subgraph $H$ is connected) by counting *consistent cuts* $(V_1, V_2)$ with a fixed root $r \in V_1$ and no edges of $H$ crossing $(V_1, V_2)$: a subgraph with $\mathrm{cc}(H)$ connected components admits $2^{\mathrm{cc}(H) - 1}$ consistent cuts, which is odd if and only if $\mathrm{cc}(H) = 1$, so counting pairs $(H, (V_1, V_2))$ modulo $2$ cancels all disconnected subgraphs; and (3) perform single-exponential dynamic programming over a nice tree decomposition (`nice-tree-decomposition.md`) of width $t$ tracking only local cut-side states modulo $2$.
 
 ## Sources
 
