@@ -6,9 +6,6 @@ Suppose $A$ and $B$ are nonempty subsets of $\mathbb R$, with $a\leq b$ for each
 
 - [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
 - [Greatest lower bound of a subset](greatest-lower-bound.md)
-
-## Proof depends on
-
 - [Existence of suprema in the real line](real-supremum-existence.md)
 - [Existence of infima in the real line](real-infimum-existence.md)
 

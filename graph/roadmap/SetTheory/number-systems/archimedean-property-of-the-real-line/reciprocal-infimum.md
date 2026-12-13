@@ -4,12 +4,12 @@ The set of all real reciprocals $1/n$ with $n$ a positive integer has greatest l
 
 ## Depends on
 
-- [Greatest lower bound of a subset](greatest-lower-bound.md)
+- [Greatest lower bound of a subset](../order-completeness-of-the-real-line/greatest-lower-bound.md)
 
 ## Proof depends on
 
 - [Positive integer multiples in the real line](archimedean-positive-multiples.md)
-- [Existence of infima in the real line](real-infimum-existence.md)
+- [Existence of infima in the real line](../order-completeness-of-the-real-line/real-infimum-existence.md)
 
 ## Sources
 
