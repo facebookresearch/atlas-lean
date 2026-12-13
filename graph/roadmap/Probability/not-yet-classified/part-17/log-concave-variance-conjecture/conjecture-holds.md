@@ -1,4 +1,4 @@
-# Conjecture holds
+# Log Concave Variance Conjecture (claim)
 
 The statement that there is a real `C` such that for every `n` and every log-concave density `f` on
 `ℝⁿ` (measurable, nonnegative, with `f x ^ (1 - t) * f y ^ t ≤ f ((1 - t) • x + t • y)` for
