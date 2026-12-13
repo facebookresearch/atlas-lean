@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/DiscreteQuadraticCarlesonAIMAnalysisProblem67Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "27c96313828fc244ada7138365f10f7185758901a6ae7ad2b524133c31db4967", "rationale": "ATLAS-side docstring edit not in formal-math: the discreteQuadraticCarleson docstring attributes the AIM question as Question 8 of the list, posed by T. Anderson and L. Pierce, instead of Problem 8 of L. Pierce. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5d46ac244f0e94f924cfe96ae666f79ada7362f7b99abd51048f2bff167ef3db"}
-  ]
-}

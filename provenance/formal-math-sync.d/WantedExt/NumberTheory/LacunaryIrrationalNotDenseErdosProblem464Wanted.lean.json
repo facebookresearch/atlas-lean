@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/LacunaryIrrationalNotDenseErdosProblem464Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "117edbf8e7c35767e6d9414b293eb3ee2dfac8b7bceafccc126aa8aee5ad9133", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6fb1fbe0fbf93372d24fe58387477b842dde9c0f5fc985cf7f1d57a37ecac1a9"}
-  ]
-}

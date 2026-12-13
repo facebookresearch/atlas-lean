@@ -621,13 +621,11 @@ private theorem card_filter_product_eq_sum {α β : Type*} [Fintype α] [Fintype
   intro x _
   rw [Finset.card_filter]
 
-/-- Shor good-unit density (two-prime case, counting form). Let
-`N = p * q` with `p`, `q` distinct odd primes. For a uniform random
-unit `a` modulo `N`, let `r` be the multiplicative order of `a`.
-Then at least half of the units have `r` even and
-`a ^ (r / 2) ≠ -1` in `ZMod N` (such units yield a nontrivial
-factor of `N` from `gcd (a^(r/2) ± 1, N)`). Counting form: the
-number of good units is at least half of all units. -/
+/-- **Shor good-unit density for $N = pq$.** Shor good-unit density (two-prime case, counting form).
+Let `N = p * q` with `p`, `q` distinct odd primes. For a uniform random unit `a` modulo `N`, let `r`
+be the multiplicative order of `a`. Then at least half of the units have `r` even and
+`a ^ (r / 2) ≠ -1` in `ZMod N`. Counting form: the number of good units is at least half of all
+units. -/
 theorem shor_good_units {p q : ℕ} [NeZero (p * q)] (hp : p.Prime) (hq : q.Prime)
     (hpq : p ≠ q) (hp2 : p ≠ 2) (hq2 : q ≠ 2) :
     (2 : ℝ) * ((Finset.univ.filter (fun a : (ZMod (p * q))ˣ =>

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MobiusGroupMaximalClosedCircleAMR10Problem0401Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a2094a1ccf547b7e7aee26cb831e242d0fbe1cf1f4a82aede95202e898205220", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bf879c271df11ea07f323bddb7628755843cc7ca544b29931499a40c386057c9"}
-  ]
-}

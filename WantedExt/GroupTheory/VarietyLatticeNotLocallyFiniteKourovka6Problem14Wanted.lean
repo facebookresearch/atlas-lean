@@ -18,8 +18,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Order.SupClosed
-public import WantedExt.GroupTheory.GroupVarietyShared
-public import WantedExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted
+public import MathlibExt.GroupTheory.GroupVarietyShared
+public import MathlibExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Defs
 
 @[expose] public section
 

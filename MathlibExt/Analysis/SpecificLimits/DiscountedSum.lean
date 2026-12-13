@@ -48,18 +48,18 @@ noncomputable def discountedValue (β : ℝ) (r : ℕ → ℝ) : ℝ :=
 noncomputable def truncatedValue (β : ℝ) (r : ℕ → ℝ) (T : ℕ) : ℝ :=
   ∑ t ∈ Finset.range T, β ^ t * r t
 
+/-- For `0 ≤ β` and `|x| ≤ M`, the discounted term satisfies `‖β ^ n * x‖ ≤ M * β ^ n`. -/
+private lemma norm_pow_mul_le {β M x : ℝ} (hβ0 : 0 ≤ β) (hx : |x| ≤ M) (n : ℕ) :
+    ‖β ^ n * x‖ ≤ M * β ^ n := by
+  rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg hβ0, mul_comm M (β ^ n)]
+  exact mul_le_mul_of_nonneg_left hx (pow_nonneg hβ0 n)
+
 /-- A bounded reward stream has a summable discounted series when `0 ≤ β < 1`. -/
 theorem summable_discounted {β M : ℝ} {r : ℕ → ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1)
     (hr : ∀ t, |r t| ≤ M) : Summable fun t => β ^ t * r t := by
   have hgeo : Summable fun n => β ^ n := summable_geometric_of_lt_one hβ0 hβ1
   have hM : Summable fun n => M * β ^ n := hgeo.mul_left M
-  refine Summable.of_norm_bounded hM (fun t => ?_)
-  show ‖β ^ t * r t‖ ≤ M * β ^ t
-  have hnn : 0 ≤ β ^ t := pow_nonneg hβ0 t
-  have h1 : ‖β ^ t * r t‖ = β ^ t * |r t| := by
-    simp only [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg hβ0]
-  rw [h1, mul_comm (β ^ t) _]
-  exact mul_le_mul_of_nonneg_right (hr t) hnn
+  exact Summable.of_norm_bounded hM (fun t => norm_pow_mul_le hβ0 (hr t) t)
 
 /-- **Truncation error bound.** For `0 ≤ β < 1` and `|r t| ≤ M` for all `t`, the error of the
 `T`-period truncation is at most `M * β ^ T / (1 - β)`. -/
@@ -80,16 +80,8 @@ theorem abs_discountedValue_sub_truncatedValue_le {β M : ℝ} {r : ℕ → ℝ}
     HasSum.mul_left (M * β ^ T) hgeo
   have hbound : ‖∑' i, β ^ (i + T) * r (i + T)‖ ≤ (M * β ^ T) * (1 - β)⁻¹ := by
     refine tsum_of_norm_bounded hmul (fun i => ?_)
-    show ‖β ^ (i + T) * r (i + T)‖ ≤ (M * β ^ T) * β ^ i
-    have hnn : 0 ≤ β ^ (i + T) := pow_nonneg hβ0 _
-    have h1 : ‖β ^ (i + T) * r (i + T)‖ = β ^ (i + T) * |r (i + T)| := by
-      simp only [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg hβ0]
-    rw [h1, pow_add]
-    calc β ^ i * β ^ T * |r (i + T)|
-        = |r (i + T)| * (β ^ i * β ^ T) := by ring
-      _ ≤ M * (β ^ i * β ^ T) :=
-          mul_le_mul_of_nonneg_right (hr _) (mul_nonneg (pow_nonneg hβ0 _) (pow_nonneg hβ0 _))
-      _ = (M * β ^ T) * β ^ i := by ring
+    calc ‖β ^ (i + T) * r (i + T)‖ ≤ M * β ^ (i + T) := norm_pow_mul_le hβ0 (hr (i + T)) (i + T)
+      _ = (M * β ^ T) * β ^ i := by rw [pow_add]; ring
   rw [div_eq_mul_inv]
   exact hbound
 

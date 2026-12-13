@@ -79,6 +79,16 @@ private theorem three_le_card_primeFactors_of_isSZumkeller_even_aux (n : ℕ)
   rw [h23] at hupper
   linarith
 
+/-- For $n \ne 0$ and a set $s$ of prime factors of $n$, $2^{|s|}$ is at most
+$\prod_{q \in s} (v_q(n) + 1)$, since each exponent $v_q(n)$ with $q \in s$ is positive. -/
+private theorem two_pow_card_le_prod_factorization_succ (n : ℕ) (hn : n ≠ 0) (s : Finset ℕ)
+    (hs : s ⊆ n.primeFactors) : 2 ^ s.card ≤ ∏ q ∈ s, (n.factorization q + 1) := by
+  apply Finset.pow_card_le_prod
+  intro q hq
+  have hqpos := Nat.Prime.factorization_pos_of_dvd (Nat.prime_of_mem_primeFactors (hs hq))
+    hn (Nat.dvd_of_mem_primeFactors (hs hq))
+  omega
+
 /-- **Even s-Zumkeller numbers have at least twelve divisors.** If $n$ is an even s-Zumkeller
 number, then $n$ has at least $12$ positive divisors.
 
@@ -97,14 +107,8 @@ public theorem twelve_le_card_divisors_of_isSZumkeller (n : ℕ) (h : IsSZumkell
   have hcard3 :=
     three_le_card_primeFactors_of_isSZumkeller_even_aux n hcopy he hn1
   have h2pow : 2 ^ n.primeFactors.card ≤ n.divisors.card := by
-    calc 2 ^ n.primeFactors.card = ∏ x ∈ n.primeFactors, 2 := by rw [Finset.prod_const]
-    _ ≤ ∏ p ∈ n.primeFactors, (n.factorization p + 1) := by
-      apply Finset.prod_le_prod
-      intro p hp
-      have hpos := Nat.Prime.factorization_pos_of_dvd (Nat.prime_of_mem_primeFactors hp)
-        hn (Nat.dvd_of_mem_primeFactors hp)
-      omega
-    _ = n.divisors.card := (Nat.card_divisors hn).symm
+    rw [Nat.card_divisors hn]
+    exact two_pow_card_le_prod_factorization_succ n hn n.primeFactors subset_rfl
   have hcard3eq : n.primeFactors.card = 3 := by
     by_contra hne3
     have h4 : 4 ≤ n.primeFactors.card := by omega
@@ -122,16 +126,9 @@ public theorem twelve_le_card_divisors_of_isSZumkeller (n : ℕ) (h : IsSZumkell
         = (n.factorization p + 1) * ∏ q ∈ n.primeFactors.erase p,
           (n.factorization q + 1) := (Finset.mul_prod_erase _ _ hp).symm
     have hrest : 2 ^ (n.primeFactors.erase p).card
-        ≤ ∏ q ∈ n.primeFactors.erase p, (n.factorization q + 1) := by
-      have hconst : ∏ x ∈ n.primeFactors.erase p, 2
-          = 2 ^ (n.primeFactors.erase p).card := Finset.prod_const 2
-      rw [← hconst]
-      apply Finset.prod_le_prod
-      intro q hq
-      have hqS := Finset.mem_of_mem_erase hq
-      have hqpos := Nat.Prime.factorization_pos_of_dvd
-        (Nat.prime_of_mem_primeFactors hqS) hn (Nat.dvd_of_mem_primeFactors hqS)
-      omega
+        ≤ ∏ q ∈ n.primeFactors.erase p, (n.factorization q + 1) :=
+      two_pow_card_le_prod_factorization_succ n hn (n.primeFactors.erase p)
+        (Finset.erase_subset p n.primeFactors)
     have hcardE : (n.primeFactors.erase p).card = 2 := by
       rw [Finset.card_erase_of_mem hp, hcard3eq]
     have h3le : 3 ≤ n.factorization p + 1 := by omega

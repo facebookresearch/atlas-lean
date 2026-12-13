@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/InvariantPrimeIndexSeriesSupersolubleKourovka4Problem71Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a0b17fa3dd067e817d451338f329fe0dbd6cd2684bca9822ce9bfa9bfbc895f8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "beb484ca51d1632267c401899f03473eee58a298ec342887eadf616d4fdc5be0"}
-  ]
-}

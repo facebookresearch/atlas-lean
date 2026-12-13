@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Dynamics/MultStructureRecurrenceWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b8e226bec55b2659cd5c54ec8e7c3aa720937ecbac8b3ade835c41893041df64", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "48415ae5dc8a52287fee2ee17f67f693b622ab0325430d0fe706bb185d5ffaf3"}
-  ]
-}

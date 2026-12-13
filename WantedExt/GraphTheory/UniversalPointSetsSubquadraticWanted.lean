@@ -20,7 +20,8 @@ public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 
 namespace MathlibExt.GraphTheory.UniversalPointSetsSubquadraticWanted
 
-/-! Source record `GRAPH-022`. -/
+/-! Source record `GRAPH-022`.
+UnsolvedMath record `GRAPH-022`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. -/
 
 namespace UPSS
 

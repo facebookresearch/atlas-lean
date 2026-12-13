@@ -227,6 +227,15 @@ theorem multiplicity_eq_of_charpoly_eq (hS : ∀ i j, Nonempty (S i ≃ₗ[A] S 
   rw [← hpow, ← hpow]
   exact h a ha
 
+/-- Let `ι` and `κ` be finite types, `κ` with decidable equality, and `R` a commutative monoid.
+For `c : ι → κ`, `p : ι → R` and `χ : κ → R` with `p i = χ (c i)` for every `i`,
+`∏ i, p i = ∏ k, χ k ^ n k`, where `n k` is the number of `i` with `c i = k`. -/
+private theorem prod_eq_prod_pow_card {ι κ R : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
+    [CommMonoid R] (c : ι → κ) {p : ι → R} (χ : κ → R) (h : ∀ i, p i = χ (c i)) :
+    ∏ i, p i = ∏ k, χ k ^ (Finset.univ.filter fun i => c i = k).card := by
+  rw [Finset.prod_congr rfl fun i _ => h i, ← Finset.prod_fiberwise' Finset.univ c χ]
+  simp_rw [Finset.prod_const]
+
 /-- **The Brauer–Nesbitt theorem over an algebraically closed field: equal composition factors.**
 Let `K` be an algebraically closed field, `A` a `K`-algebra, `M` and `N` two `A`-modules of finite
 dimension over `K`, and `X ⊆ A` a subset spanning `A` over `K`. If every `a ∈ X` has the same
@@ -286,42 +295,28 @@ theorem exists_equiv_compositionSeries_of_charpoly_eq {M N : Type*} [AddCommGrou
       (↥(t j.succ) ⧸ Submodule.comap (Submodule.subtype (t j.succ)) (t j.castSucc))) :=
     fun j => (et j).map LinearEquiv.symm
   -- the family `S` of representatives
-  have hfin : ∀ i, FiniteDimensional K (A ⧸ J i) := by
+  have hJ : ∀ i, FiniteDimensional K (A ⧸ J i) ∧ IsSimpleModule A (A ⧸ J i) := by
     rintro (i | j)
     · obtain ⟨e⟩ := hJs i
-      exact Module.Finite.equiv (e.symm.restrictScalars K)
+      exact ⟨Module.Finite.equiv (e.symm.restrictScalars K), IsSimpleModule.congr e⟩
     · obtain ⟨e⟩ := hJt j
-      exact Module.Finite.equiv (e.symm.restrictScalars K)
-  have hsimJ : ∀ i, IsSimpleModule A (A ⧸ J i) := by
-    rintro (i | j)
-    · obtain ⟨e⟩ := hJs i
-      exact IsSimpleModule.congr e
-    · obtain ⟨e⟩ := hJt j
-      exact IsSimpleModule.congr e
-  have : ∀ c, FiniteDimensional K (S c) := fun c => hfin _
-  have : ∀ c, IsSimpleModule A (S c) := fun c => hsimJ _
+      exact ⟨Module.Finite.equiv (e.symm.restrictScalars K), IsSimpleModule.congr e⟩
+  have : ∀ c, FiniteDimensional K (S c) := fun c => (hJ _).1
+  have : ∀ c, IsSimpleModule A (S c) := fun c => (hJ _).2
   have hS : ∀ c c', Nonempty (S c ≃ₗ[A] S c') → c = c' := fun c c' he =>
     eQ.symm.injective (Quotient.out_equiv_out.1 he)
   -- the characteristic polynomials as products over the classes
   set χ : A → Fin r → K[X] := fun a c => (DistribSMul.toLinearMap K (S c) a).charpoly
-  have hfac : ∀ a i, (DistribSMul.toLinearMap K (A ⧸ J i) a).charpoly = χ a (cls i) :=
-    fun a i => charpoly_eq_of_linearEquiv (hcls i).some a
   let e : Fin r → ℕ := fun c => (Finset.univ.filter fun i => cls (Sum.inl i) = c).card
   let f : Fin r → ℕ := fun c => (Finset.univ.filter fun j => cls (Sum.inr j) = c).card
-  have hM : ∀ a, (DistribSMul.toLinearMap K M a).charpoly = ∏ c, χ a c ^ e c := fun a => by
-    rw [charpoly_eq_prod_compositionSeries s hs₀ hs a, ← Finset.prod_fiberwise Finset.univ
-      (fun i => cls (Sum.inl i))]
-    refine Finset.prod_congr rfl fun c _ => ?_
-    rw [← Finset.prod_const]
-    refine Finset.prod_congr rfl fun i hi => ?_
-    rw [← charpoly_eq_of_linearEquiv (hJs i).some a, hfac, (Finset.mem_filter.1 hi).2]
-  have hN : ∀ a, (DistribSMul.toLinearMap K N a).charpoly = ∏ c, χ a c ^ f c := fun a => by
-    rw [charpoly_eq_prod_compositionSeries t ht₀ ht a, ← Finset.prod_fiberwise Finset.univ
-      (fun j => cls (Sum.inr j))]
-    refine Finset.prod_congr rfl fun c _ => ?_
-    rw [← Finset.prod_const]
-    refine Finset.prod_congr rfl fun j hj => ?_
-    rw [← charpoly_eq_of_linearEquiv (hJt j).some a, hfac, (Finset.mem_filter.1 hj).2]
+  have hM : ∀ a, (DistribSMul.toLinearMap K M a).charpoly = ∏ c, χ a c ^ e c := fun a =>
+    (charpoly_eq_prod_compositionSeries s hs₀ hs a).trans <| prod_eq_prod_pow_card
+      (fun i => cls (Sum.inl i)) (χ a) fun i =>
+        charpoly_eq_of_linearEquiv ((hJs i).some.symm.trans (hcls (Sum.inl i)).some) a
+  have hN : ∀ a, (DistribSMul.toLinearMap K N a).charpoly = ∏ c, χ a c ^ f c := fun a =>
+    (charpoly_eq_prod_compositionSeries t ht₀ ht a).trans <| prod_eq_prod_pow_card
+      (fun j => cls (Sum.inr j)) (χ a) fun j =>
+        charpoly_eq_of_linearEquiv ((hJt j).some.symm.trans (hcls (Sum.inr j)).some) a
   have hef : e = f := eq_of_prod_pow_eq S hS hX _ e f rfl fun a ha => by
     rw [← hM, ← hN]
     exact h a ha

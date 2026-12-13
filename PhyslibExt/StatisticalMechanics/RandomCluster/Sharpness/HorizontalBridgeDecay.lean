@@ -124,11 +124,8 @@ lemma mean_mul_coord_of_flip_invariant
     apply Finset.sum_congr rfl
     intro ω _
     rw [hf, hμ]
-  have hpair : ∀ ω, Lindeberg.coord e ω + Lindeberg.coord e (flipE e ω) = 1 := by
-    intro ω
-    unfold Lindeberg.coord
-    simp only [flipE_self]
-    cases ω e <;> simp
+  have hpair : ∀ ω, Lindeberg.coord e ω + Lindeberg.coord e (flipE e ω) = 1 :=
+    coord_add_flip e
   have htwice :
       Lindeberg.mean μ (fun ω => f ω * Lindeberg.coord e ω) +
         Lindeberg.mean μ (fun ω => f ω * Lindeberg.coord e ω) =
@@ -200,55 +197,27 @@ lemma fkMean_flip (g : ConfigSpace (Sym2 V) → ℝ) (e : Sym2 V) :
 
 lemma fkMean_mul_coord_off {e : Sym2 V} (he : e ∉ G.edgeFinset)
     (f : ConfigSpace (Sym2 V) → ℝ) (hf : ∀ ω, f (flipE e ω) = f ω) :
-    fkMean G p q (fun ω => f ω * coordR e ω) = fkMean G p q f / 2 := by
-  have hreindex : fkMean G p q (fun ω => f ω * coordR e ω)
-      = ∑ ω, f ω * coordR e (flipE e ω) * fkProb G p q ω := by
-    rw [fkMean_flip G p q (fun ω => f ω * coordR e ω) e]
-    apply Finset.sum_congr rfl
-    intro ω _
-    rw [hf ω, hbg_fkProb_flipE G p q he ω]
-  have hsum2 : fkMean G p q (fun ω => f ω * coordR e ω)
-        + fkMean G p q (fun ω => f ω * coordR e ω) = fkMean G p q f := by
-    nth_rewrite 2 [hreindex]
-    rw [show fkMean G p q (fun ω => f ω * coordR e ω)
-        = ∑ ω, f ω * coordR e ω * fkProb G p q ω from rfl, ← Finset.sum_add_distrib]
-    unfold fkMean
-    apply Finset.sum_congr rfl
-    intro ω _
-    have hc := coord_add_flip e ω
-    have hrw : f ω * coordR e ω * fkProb G p q ω + f ω * coordR e (flipE e ω) * fkProb G p q ω
-        = f ω * (coordR e ω + coordR e (flipE e ω)) * fkProb G p q ω := by ring
-    rw [hrw, hc, mul_one]
-  linarith
+    fkMean G p q (fun ω => f ω * coordR e ω) = fkMean G p q f / 2 :=
+  mean_mul_coord_of_flip_invariant (fkProb G p q) e (hbg_fkProb_flipE G p q he) f hf
 
 lemma fkMean_one (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
-    fkMean G p q (fun _ => (1 : ℝ)) = 1 := by
-  unfold fkMean
-  simp only [one_mul]
-  exact fkProb_sum_eq_one G hp hp1 hq
+    fkMean G p q (fun _ => (1 : ℝ)) = 1 :=
+  Lindeberg.mean_const (fkProb G p q) (fkProb_sum_eq_one G hp hp1 hq) 1
 
 lemma hbg_fkCov_coord_off (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     {e : Sym2 V} (he : e ∉ G.edgeFinset)
     (f : ConfigSpace (Sym2 V) → ℝ) (hf : ∀ ω, f (flipE e ω) = f ω) :
-    fkCov G p q f (coordR e) = 0 := by
-  unfold fkCov
-  have h1 : fkMean G p q (fun ω => f ω * coordR e ω) = fkMean G p q f / 2 :=
-    fkMean_mul_coord_off G p q he f hf
-  have h2 : fkMean G p q (coordR e) = 1 / 2 := by
-    have := fkMean_mul_coord_off G p q he (fun _ => (1 : ℝ)) (fun _ => rfl)
-    simp only [one_mul] at this
-    rw [this, fkMean_one G p q hp hp1 hq]
-  rw [h1, h2]; ring
+    fkCov G p q f (coordR e) = 0 :=
+  cov_coord_of_flip_invariant (fkProb G p q) (fkProb_sum_eq_one G hp hp1 hq) e
+    (hbg_fkProb_flipE G p q he) f hf
 
 lemma hbg_bridge (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     (f : ConfigSpace (Sym2 V) → ℝ)
     (hf : ∀ e ∉ G.edgeFinset, ∀ ω, f (flipE e ω) = f ω) :
     ∑ e, fkCov G p q f (coordR e)
-      = ∑ e ∈ G.edgeFinset, fkCov G p q f (coordR e) := by
-  symm
-  apply Finset.sum_subset (Finset.subset_univ _)
-  intro e _ he
-  exact hbg_fkCov_coord_off G p q hp hp1 hq he f (hf e he)
+      = ∑ e ∈ G.edgeFinset, fkCov G p q f (coordR e) :=
+  covariance_support_bridge (fkProb G p q) (fkProb_sum_eq_one G hp hp1 hq) G.edgeFinset f
+    (fun _ he => hbg_fkProb_flipE G p q he) hf
 
 lemma hbg_event_bridge (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     (A : Set (ConfigSpace (Sym2 V)))

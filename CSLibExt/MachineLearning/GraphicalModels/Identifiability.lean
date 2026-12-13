@@ -44,7 +44,7 @@ measure-valued observation laws) is equivalent to `IdentifiedOn Set.univ P τ` (
 the general relation needed here: the observation is the joint weight function `b.joint` of a
 network (not a `Measure`), the queried value need not be a real estimand, and the models range
 over a restricted class. `IsIdentifiedBy` needs measure-valued laws, a real estimand and no model
-class; generalizing it to share this relation would edit that file and is left as a follow-up.
+class.
 
 ## References
 
@@ -70,9 +70,10 @@ theorem IdentifiedOn.of_eq_comp {M O R : Type*} {C : Set M} {obs : M → O} {Q :
   intro m hm m' hm' hobs
   rw [h m hm, h m' hm', hobs]
 
-/-- Conversely, when the result type is nonempty, an identified functional is a function of
-the observations on the class: some `F` has `Q m = F (obs m)` for every `m ∈ C`
-(the form used for non-identification witnesses). -/
+/-- **An identified functional factors through the observations.** Let `C` be a class of models,
+`obs` an observation map and `Q` a functional on the models with values in a nonempty type. If `Q`
+is identified on `C` from `obs` (`IdentifiedOn`), then some `F` has `Q m = F (obs m)` for every
+`m ∈ C` (the form used for non-identification witnesses). -/
 theorem IdentifiedOn.exists_eq_comp {M O R : Type*} [Nonempty R] {C : Set M} {obs : M → O}
     {Q : M → R} (h : IdentifiedOn C obs Q) : ∃ F : O → R, ∀ m ∈ C, Q m = F (obs m) := by
   classical
@@ -125,9 +126,12 @@ def frontdoorClass {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {n :
   {b | b.pa = pa ∧ b.FrontdoorCriterion k y M ∧
     ∀ (a' : α) (m : M → α), ∑ x with x k = a' ∧ (fun i : M => x i) = m, b.joint x ≠ 0}
 
-/-- **Back-door identification**: on the class of networks with a fixed graph satisfying the
-back-door criterion and positivity, the interventional probability `P(X_y = v | do(X_k = a))`
-is identified from the observational joint law. -/
+/-- **Back-door identification.** Let $\alpha$ be a finite nonempty value set with decidable
+equality, and let $k \ne y$ be nodes, $Z$ a set of nodes not containing $y$, and $a$, $v$ values. On
+the class of networks with a fixed graph satisfying the back-door criterion for $(k, y, Z)$ and
+positivity at treatment value $a$, the interventional probability $P(X_y = v \mid do(X_k = a))$ is
+identified from the observational joint law: any two networks in the class with the same joint law
+have the same interventional probability. -/
 theorem identifiedOn_backdoorClass {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {n : ℕ}
     (pa : (k : Fin n) → Finset (Fin k)) (k y : Fin n) (Z : Finset (Fin n)) (a v : α)
     (hky : k ≠ y) (hyZ : y ∉ Z) :
@@ -142,9 +146,12 @@ theorem identifiedOn_backdoorClass {α : Type*} [Fintype α] [DecidableEq α] [N
   obtain ⟨-, hcrit, hpos⟩ := hb
   exact BayesNet.backdoor_adjustment b k y Z a v hky hyZ hcrit.1 hcrit.2 hpos
 
-/-- **Front-door identification**: on the class of networks with a fixed graph satisfying the
-front-door criterion and positivity, `P(X_y = v | do(X_k = a))` is identified from the
-observational joint law. -/
+/-- **Front-door identification.** Let $\alpha$ be a finite nonempty value set with decidable
+equality, and let $k \ne y$ be nodes, $M$ a set of nodes containing neither $k$ nor $y$, and $a$,
+$v$ values. On the class of networks with a fixed graph satisfying the front-door criterion for
+$(k, y, M)$ and positivity, the interventional probability $P(X_y = v \mid do(X_k = a))$ is
+identified from the observational joint law: any two networks in the class with the same joint law
+have the same interventional probability. -/
 theorem identifiedOn_frontdoorClass {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
     {n : ℕ} (pa : (k : Fin n) → Finset (Fin k)) (k y : Fin n) (M : Finset (Fin n)) (a v : α)
     (hky : k ≠ y) (hkM : k ∉ M) (hyM : y ∉ M) :

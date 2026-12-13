@@ -54,9 +54,9 @@ structure ModelData where
   a : ℝ → ℝ → ℝ
   b : ℝ → ℝ → ℝ
 
-/-- **Perceptual kernels and nonlocal resource-perception advection.**
-The missing data is a model predicate, specified by an exact characterization;
-no existence or uniqueness of population solutions is asserted.
+/-- **Nonlocal perceived-potential advection-diffusion model with no-flux boundaries.** The missing
+data is a model predicate, specified by an exact characterization; no existence or uniqueness of
+population solutions is asserted.
 
 A detection family is nonnegative, symmetric, normalized on the spatial domain, and
 non-increasing in distance. Concentration to Dirac at zero is weak convergence
