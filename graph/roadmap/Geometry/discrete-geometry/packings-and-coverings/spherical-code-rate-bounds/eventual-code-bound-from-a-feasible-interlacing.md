@@ -7,6 +7,10 @@ This is the statement that the following holds. Fix $0<s<1$. For every level $r$
 - [Admissible spherical codes](is-spherical-code.md)
 - [Interlaced variational objectives for spherical codes](interlaced-spherical-code-objectives.md)
 
+## Expansion
+
+Break the proof down: state the representation graphs of the source's §4 and the two-point certificates built on them, then its spectral calculation (Lemma 7.2) and its dimension estimate (Lemma A.1), before the passage from them to the bound.
+
 ## Sources
 
 - OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 2 (version of 6 August 2026; a preprint): Theorem 1.2, p. 31.
@@ -21,5 +25,5 @@ This is the statement that the following holds. Fix $0<s<1$. For every level $r$
         sphericalCodeRate s ≤ closedHierarchyVariationalRate s
   ```
 
-  whose first conjunct is the statement above. That revision's `formalization.yaml` records it with `sorry_count: 0` and axioms `propext`, `Classical.choice` and `Quot.sound`, with the Comparator check configured in [`ComparatorChallenges/B_SphericalCodes.json`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.json), documented in that revision's `ComparatorChallenges/README.md`.
+  whose first conjunct is the statement above. That revision's `formalization.yaml` records `sorry_count: 0` and only the axioms `propext`, `Classical.choice` and `Quot.sound` for the whole development, and the Comparator check configured in [`ComparatorChallenges/B_SphericalCodes.json`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.json), which names `main_general` with those permitted axioms, is documented in that revision's `ComparatorChallenges/README.md`.
 - OpenAI, [the challenge statement of `main_general`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean), in the same revision, lines 266 to 273: the same statement as a challenge, whose proof there is `sorry`.
