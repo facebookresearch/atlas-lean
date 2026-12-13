@@ -204655,8 +204655,6 @@
 "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.laplace_linearLimit_pow": "20b541fbdff9051a",
 "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.linearLimit_pos_and_atomless": "97689bd71bf1a75b",
 "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.tendsto_linearLimit": "9cb0728645299f39",
-"WantedExt.Probability.BrownianKilledTransitionDensity.killedDensity": "ed4d5c68ea3d51c0",
-"WantedExt.Probability.BrownianKilledTransitionDensity.killedTransitionDensity": "bb44ca451782f26e",
 "WantedExt.Probability.DiscreteGaussianFreeField.Interior": "d392f14a073595c5",
 "WantedExt.Probability.DiscreteGaussianFreeField.discreteGaussianFreeField": "2db44b0a8d9d72f9",
 "WantedExt.Probability.EwensPitmanWanted.blockCounts_fluctuations_iteratedLog": "d969b29828372df7",
