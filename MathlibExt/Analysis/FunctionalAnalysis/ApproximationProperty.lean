@@ -155,6 +155,23 @@ theorem hasApproximationProperty_of_schauderBasis {E : Type*} [NormedAddCommGrou
           field_simp
           ring
 
+/-- Let `E` and `F` be normed spaces over an `RCLike` field `𝕜`. If `E` has the
+approximation property and `A : E →L[𝕜] F` is a continuous linear map, then for
+every compact `K ⊆ E` and every `ε > 0` there is a finite-rank `S : E →L[𝕜] E`
+with `‖A (S x - x)‖ < ε` for all `x ∈ K`. -/
+private theorem HasApproximationProperty.exists_norm_map_sub_lt {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    (h : HasApproximationProperty 𝕜 E) (A : E →L[𝕜] F) {K : Set E} (hK : IsCompact K)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ S : E →L[𝕜] E, FiniteDimensional 𝕜 ↥(LinearMap.range S.toLinearMap) ∧
+      ∀ x ∈ K, ‖A (S x - x)‖ < ε := by
+  -- Continuity of `A` at `0` gives a tolerance `δ` with `‖A v‖ < ε` whenever `‖v‖ < δ`.
+  obtain ⟨δ, hδ, hA⟩ := Metric.continuousAt_iff.mp (A.continuous.continuousAt (x := 0)) ε hε
+  obtain ⟨S, hSfin, hS⟩ := h K hK δ hδ
+  refine ⟨S, hSfin, fun x hx => ?_⟩
+  have hAx := hA (x := S x - x) (by rw [dist_zero_right]; exact hS x hx)
+  rwa [map_zero, dist_zero_right] at hAx
+
 /-- The approximation property is preserved under continuous linear
 equivalence: conjugate a finite-rank approximant by the equivalence. -/
 theorem HasApproximationProperty.of_continuousLinearEquiv {E F : Type*}
@@ -162,13 +179,8 @@ theorem HasApproximationProperty.of_continuousLinearEquiv {E F : Type*}
     (h : HasApproximationProperty 𝕜 E) (e : E ≃L[𝕜] F) :
     HasApproximationProperty 𝕜 F := by
   intro K hK ε hε
-  have hnorm : (0 : ℝ) ≤ ‖e.toContinuousLinearMap‖ := norm_nonneg _
-  have hne : (‖e.toContinuousLinearMap‖ : ℝ) + 1 ≠ 0 :=
-    ne_of_gt (by linarith)
-  have hε' : (0 : ℝ) < ε / (‖e.toContinuousLinearMap‖ + 1) :=
-    div_pos hε (by linarith)
-  obtain ⟨S, hSfin, hS⟩ := h (e.symm '' K) (hK.image e.symm.continuous)
-    (ε / (‖e.toContinuousLinearMap‖ + 1)) hε'
+  obtain ⟨S, hSfin, hS⟩ :=
+    h.exists_norm_map_sub_lt e.toContinuousLinearMap (hK.image e.symm.continuous) hε
   refine ⟨e.toContinuousLinearMap ∘L S ∘L e.symm.toContinuousLinearMap, ?_, ?_⟩
   · -- The conjugate has finite rank: its range is contained in the image
     -- under `e` of the range of `S`.
@@ -195,15 +207,8 @@ theorem HasApproximationProperty.of_continuousLinearEquiv {E F : Type*}
           = e.toContinuousLinearMap (S (e.symm y))
               - e.toContinuousLinearMap (e.symm y) := by rw [hT, happ]
         _ = e.toContinuousLinearMap (S (e.symm y) - e.symm y) := by rw [map_sub]
-    calc ‖(e.toContinuousLinearMap ∘L S ∘L e.symm.toContinuousLinearMap) y - y‖
-        = ‖e.toContinuousLinearMap (S (e.symm y) - e.symm y)‖ := by rw [hEq]
-      _ ≤ ‖e.toContinuousLinearMap‖ * ‖S (e.symm y) - e.symm y‖ :=
-          ContinuousLinearMap.le_opNorm _ _
-      _ ≤ ‖e.toContinuousLinearMap‖ * (ε / (‖e.toContinuousLinearMap‖ + 1)) :=
-          mul_le_mul_of_nonneg_left hS'.le hnorm
-      _ < (‖e.toContinuousLinearMap‖ + 1) * (ε / (‖e.toContinuousLinearMap‖ + 1)) :=
-          mul_lt_mul_of_pos_right (lt_add_one _) hε'
-      _ = ε := by field_simp
+    rw [hEq]
+    exact hS'
 
 /-- The approximation property passes to complemented subspaces: if `P` is a
 continuous projection onto the submodule `F`, restrict a finite-rank
@@ -215,11 +220,7 @@ theorem HasApproximationProperty.of_complemented {E : Type*} [NormedAddCommGroup
     (hPrange : LinearMap.range P.toLinearMap = F) :
     HasApproximationProperty 𝕜 ↥F := by
   intro K hK ε hε
-  have hnorm : (0 : ℝ) ≤ ‖P‖ := norm_nonneg _
-  have hne : (‖P‖ : ℝ) + 1 ≠ 0 := ne_of_gt (by linarith)
-  have hε' : (0 : ℝ) < ε / (‖P‖ + 1) := div_pos hε (by linarith)
-  obtain ⟨S, hSfin, hS⟩ := h (Subtype.val '' K) (hK.image continuous_subtype_val)
-    (ε / (‖P‖ + 1)) hε'
+  obtain ⟨S, hSfin, hS⟩ := h.exists_norm_map_sub_lt P (hK.image continuous_subtype_val) hε
   -- The restricted approximant: `P ∘L S ∘L subtype`, corestricted to `F`.
   have hmemF : ∀ x : ↥F, (P ∘L S ∘L F.subtypeL) x ∈ F := by
     intro x
@@ -262,19 +263,13 @@ theorem HasApproximationProperty.of_complemented {E : Type*} [NormedAddCommGroup
       obtain ⟨z, hz⟩ := hxF
       rw [← hz]
       exact hPid z
-    have hS' : ‖S (x : E) - (x : E)‖ < ε / (‖P‖ + 1) :=
-      hS (x : E) ⟨x, hx, rfl⟩
+    have hS' : ‖P (S (x : E) - (x : E))‖ < ε := hS (x : E) ⟨x, hx, rfl⟩
     calc ‖T x - x‖
         = ‖((T x : ↥F) : E) - (x : E)‖ := by
           rw [← Submodule.norm_coe, Submodule.coe_sub]
       _ = ‖P (S (x : E)) - P (x : E)‖ := by rw [hTx, hPx]
       _ = ‖P (S (x : E) - (x : E))‖ := by rw [map_sub]
-      _ ≤ ‖P‖ * ‖S (x : E) - (x : E)‖ := ContinuousLinearMap.le_opNorm _ _
-      _ ≤ ‖P‖ * (ε / (‖P‖ + 1)) :=
-          mul_le_mul_of_nonneg_left hS'.le hnorm
-      _ < (‖P‖ + 1) * (ε / (‖P‖ + 1)) :=
-          mul_lt_mul_of_pos_right (lt_add_one _) hε'
-      _ = ε := by field_simp
+      _ < ε := hS'
 
 /-- A Hilbert space with a Hilbert basis indexed by `ℕ` has the approximation
 property, via the associated Schauder basis

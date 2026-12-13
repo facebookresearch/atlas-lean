@@ -29,17 +29,28 @@ import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
-from autoform_cli.lean import index_project
-from autoform_cli.markdown import article_parts, link_targets, outside_fences
-from autoform_cli.status import DEFINITION_DECLARATIONS
+ROOT = Path(__file__).resolve().parents[2]
+# AutoformBot's engine is the checkout's own autoform/: the scripts import autoform_cli from there, ahead of any copy
+# installed in the environment, which supplies only its dependencies. A checkout without autoform/ (CI's sparse ones
+# leave it out) uses the installed copy. The folder goes right after sys.path's first entry, the running script's
+# folder or the working directory, so that autoform/'s own tests/ and scripts/ never come before the checkout's.
+# Every script of scripts/ that uses the engine runs this first: generate_wiki and extract_v2_lean_dependencies
+# hold it, and the others import one of them.
+ENGINE = ROOT / "autoform"
+if (ENGINE / "autoform_cli").is_dir() and str(ENGINE) not in sys.path:
+    sys.path.insert(1 if sys.path else 0, str(ENGINE))
+
+from autoform_cli.lean import index_project  # noqa: E402
+from autoform_cli.markdown import article_parts, link_targets, outside_fences  # noqa: E402
+from autoform_cli.status import DEFINITION_DECLARATIONS  # noqa: E402
 
 if __package__:
     from . import graph_folder
 else:
     import graph_folder
 
-ROOT = Path(__file__).resolve().parents[2]
 # The wiki's folder, graph/ or blueprint/, whichever this checkout has (graph_folder).
 VAULT = ROOT / graph_folder.at_import(ROOT)
 ROADMAP = VAULT / "roadmap"
@@ -58,8 +69,8 @@ TAXONOMY_SCHEMA = "atlas-wiki-taxonomy/v1"
 # Where a module the taxonomy does not place yet appears, so it is visible until someone places it.
 UNPLACED = {
     "slug": "not-yet-classified",
-    "title": "Not yet classified",
-    "description": "Topics added since this subject's fields were last revised.",
+    "title": "Unsorted yet",
+    "description": "Topics added since this subject's fields were last revised, listed here until an editor places them.",
     "subfields": [],
 }
 
@@ -138,8 +149,10 @@ V2_DECLARATION = re.compile(
     r"\s*(?P<name>[^\s:(\[{]*)"
 )
 WANTED = {"theorem_wanted": "theorem", "def_wanted": "def"}
-# A bold name may hold a lone asterisk, as in "A\* search" or "$c_0^*$"; it ends at the first "**".
-BOLD_TITLE = re.compile(r"^\*\*(?P<title>(?:[^*]|\*(?!\*))+)\*\*")
+# A bold run, as the site reads one: it may hold a lone asterisk, as in "A\* search" or "$c_0^*$", and wrap over the
+# lines of its paragraph; it ends at the first "**", and a blank line leaves it unclosed. A bold name is one.
+BOLD_RUN = r"(?:[^*\n]|\*(?!\*)|\n(?![ \t]*(?:\n|\Z)))+"
+BOLD_TITLE = re.compile(rf"^\*\*(?P<title>{BOLD_RUN})\*\*")
 ARTICLE_ID = re.compile(r"^article_id: (af_[0-9a-f]{24})$", re.M)
 COMMENT_DELIMITER = re.compile(r"/-|-/")
 LINK_SYNTAX = re.compile(r"\[([^\]\n]*)\]\(([^)\n]*)\)")
@@ -179,6 +192,11 @@ class Target:
     # The statement as the page shows it, when that leaves out a label the docstring opens with (see load_library);
     # None when it is the description. The description stays the whole statement: the docstring digest reads it.
     shown: str | None = None
+    # The docstring's `Source claims:` paragraphs, each as the page's Remarks section shows it (see docstring_parts).
+    remarks: list[str] = field(default_factory=list)
+    # The sources as earlier runs joined each `Sources:` paragraph into one, when that differs from *citations*: the
+    # docstring digest reads them, so that splitting a bulleted list changes no baseline. None when they are the same.
+    digest_citations: list[str] | None = None
 
 
 @dataclass
@@ -206,7 +224,79 @@ def slugify(text: str, limit: int = 48) -> str:
 
 
 def link_text(text: str) -> str:
-    return text.replace("[", "\\[").replace("]", "\\]")
+    """*text*, a title, as a link's label: each square bracket of its prose escaped (escaped_brackets), so that the
+    label shows the title as written and stays one link; its code and math as written."""
+    return escaped_brackets(text)
+
+
+def followed_links(text: str) -> list[re.Match[str]]:
+    """The links of *text* (LINK_SYNTAX) whose target is a URL, a fragment or a page (LINK_TARGET), with any title:
+    those the site follows, which not_a_link keeps."""
+    found = []
+    for link in LINK_SYNTAX.finditer(text):
+        target = re.fullmatch(r"(\S+)(?:[ \t]+(?:\"[^\"]*\"|'[^']*'))?", link.group(2))
+        if target is not None and LINK_TARGET.fullmatch(target.group(1)):
+            found.append(link)
+    return found
+
+
+def title_spans(text: str) -> list[tuple[str, str]]:
+    """*text*, a title or a link's label, cut into its parts as the site reads a heading, in order: "code" for a code
+    span (code_spans), "math" for an inline formula between them ($...$ or \\(...\\), as _FORMULA reads one), whole,
+    whatever it holds, a LaTeX environment included, and "prose" for the rest. The site reads no display math there."""
+    parts, at = [], 0
+    for start, end in [*code_spans(text), (len(text), len(text))]:
+        for formula in _FORMULA.finditer(text, at, start):
+            parts += [("prose", text[at:formula.start()]), ("math", formula.group())]
+            at = formula.end()
+        parts += [("prose", text[at:start]), ("code", text[start:end])]
+        at = end
+    return [(kind, part) for kind, part in parts if part]
+
+
+def escaped_brackets(text: str, keep_links: bool = False) -> str:
+    """*text* with each square bracket of its prose (see title_spans) that no backslash escapes written escaped,
+    "\\[" or "\\]", which the site and Obsidian show as the bracket and read as no part of a link, an image, a footnote
+    or a wikilink. Code and math stay as written: the site reads them before any link, so a bracket there shows as
+    itself and opens or ends nothing, and a backslash would show, or would change the formula. With *keep_links*, a
+    link the site follows (followed_links) stays a link."""
+    if "[" not in text and "]" not in text:
+        return text
+    kept = {at for link in followed_links(text) for at in (link.start(), link.end(1))} if keep_links else set()
+    out, at = [], 0
+    for kind, part in title_spans(text):
+        if kind != "prose":
+            out.append(part)
+        else:
+            backslashes = 0
+            for offset, character in enumerate(part):
+                if character in "[]" and backslashes % 2 == 0 and at + offset not in kept:
+                    out.append("\\")
+                out.append(character)
+                backslashes = backslashes + 1 if character == "\\" else 0
+        at += len(part)
+    return "".join(out)
+
+
+# What the square brackets of a title's prose could open: an inline link or image ("]("), a reference link ("]["), an
+# image ("!["), a footnote ("[^"), or a wikilink or embed, as Obsidian reads "[[" and "]]".
+LINK_OPENERS = re.compile(r"\]\(|\]\[|!\[|\[\^|\[\[|\]\]")
+
+
+def title_heading(title: str, body: str = "") -> str:
+    """*title* as a page's heading: as written, its square brackets included, unless a bracket of its prose could open
+    a link, an image, a footnote or a wikilink (LINK_OPENERS) outside the links the site follows (followed_links), or
+    the page's *body* defines a link reference, which a bracketed run of the heading could name; then with each
+    bracket of its prose escaped (escaped_brackets), those links kept."""
+    if "[" not in title and "]" not in title:
+        return title
+    plain = title
+    for link in followed_links(title):
+        plain = plain[:link.start()] + " " * (link.end() - link.start()) + plain[link.end():]
+    prose = " ".join(part for kind, part in title_spans(plain) if kind == "prose")
+    if LINK_OPENERS.search(prose) or any(_REFERENCE_LINE.match(line) for line in body.splitlines()):
+        return escaped_brackets(title, keep_links=True)
+    return title
 
 
 def chunk(title: str, slug: str, children: list, ranges: bool = True) -> Container:
@@ -981,22 +1071,70 @@ def names_a_work(citation: str) -> bool:
     return any(word.lower() not in ID_WORDS for word in words)
 
 
-def split_docstring(doc: str) -> tuple[str, list[str]]:
-    """Separate the mathematical statement from its citations and Lean-side notes."""
-    statement, citations = [], []
+# The marker that opens a docstring paragraph of what a source claims beyond the declaration's statement: the paragraph
+# leaves the statement and becomes the page's Remarks section (render_target).
+SOURCE_CLAIMS = "Source claims:"
+# The sentence a page's Remarks section opens with when its docstring gives it (BLUEPRINT).
+REMARKS_OPENER = "The source's claims beyond the statement above."
+
+
+class DocstringParts(NamedTuple):
+    statement: str
+    citations: list[str]
+    remarks: list[str]
+    # The citations as one per `Sources:` paragraph, joined as earlier runs had them (Target.digest_citations).
+    joined_citations: list[str]
+
+
+def source_items(text: str) -> list[str]:
+    """The citations of the text after a `Sources:` marker: one per `- ` item when that text is a bulleted list (its
+    first line an item; a line that does not open one goes on the item above), else the whole text as one."""
+    lines = [line for line in text.splitlines() if line.strip()]
+    if not lines or not lines[0].lstrip().startswith("- "):
+        return [" ".join(text.split())]
+    items: list[list[str]] = []
+    for line in lines:
+        if line.lstrip().startswith("- "):
+            items.append([line.lstrip()[2:]])
+        else:
+            items[-1].append(line)
+    return [joined for item in items if (joined := " ".join(" ".join(item).split()))]
+
+
+def docstring_parts(doc: str) -> DocstringParts:
+    """Separate the mathematical statement from its citations, from the paragraphs that say what its source claims
+    beyond it (`Source claims:`) and from Lean-side notes."""
+    statement, citations, joined, remarks = [], [], [], []
     for paragraph in re.split(r"\n\s*\n", doc):
         if re.match(r"(?i)proves `?wanted`? entr", paragraph.strip()):
+            continue
+        if paragraph.strip().startswith(SOURCE_CLAIMS):
+            if claim := paragraph.strip()[len(SOURCE_CLAIMS):].strip():
+                remarks.append(claim)
             continue
         cite = re.search(r"(?m)^Sources?:\s*", paragraph)
         if cite:
             statement.append(paragraph[: cite.start()].strip())
             citation = " ".join(paragraph[cite.end() :].split())
             if names_a_work(citation):
-                citations.append(citation)
+                joined.append(citation)
+            citations += [item for item in source_items(paragraph[cite.end() :]) if names_a_work(item)]
         else:
             statement.append(paragraph.strip())
     text = "\n\n".join(part for part in statement if part)
-    return (text, citations) if text else (doc, [])
+    return DocstringParts(text, citations, remarks, joined) if text else DocstringParts(doc, [], [], [])
+
+
+def remark_text(claim: str) -> str:
+    """A `Source claims:` paragraph as the page's Remarks section shows it: written as the statement is, so that no
+    line of it is read as a heading and opens another section."""
+    return safe_math_markdown(page_body(claim))
+
+
+def split_docstring(doc: str) -> tuple[str, list[str]]:
+    """Separate the mathematical statement from its citations and Lean-side notes (see docstring_parts)."""
+    parts = docstring_parts(doc)
+    return parts.statement, parts.citations
 
 
 def page_body(text: str) -> str:
@@ -1282,7 +1420,8 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                 is_data = declaration in DEFINITION_DECLARATIONS
                 statement = not (is_data and has_sorry)
                 proof = not is_data and not has_sorry
-            statement_text, citations = split_docstring(doc)
+            parts = docstring_parts(doc)
+            statement_text, citations = parts.statement, parts.citations
             shown_text = statement_text
             bold = BOLD_TITLE.match(statement_text)
             if bold and " ".join(bold.group("title").split()).rstrip(".") == humanize(short) != name_title(short, lean):
@@ -1310,7 +1449,9 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                 Target(
                     book=library,
                     idx=len(targets),
-                    title=title.replace("[", "(").replace("]", ")"),
+                    # As written, its square brackets included: "[a, b]" is not "(a, b)". Where a title is written
+                    # into a page, its brackets are kept from opening links (title_heading, link_text).
+                    title=title,
                     slug=slugify(humanize(short) or title, 40),
                     location=subject,
                     description=safe_math_markdown(body),
@@ -1321,6 +1462,8 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                     proof=proof,
                     names=[lean],
                     citations=citations,
+                    remarks=[remark_text(claim) for claim in parts.remarks],
+                    digest_citations=None if parts.joined_citations == citations else parts.joined_citations,
                     module=module,
                     module_title=module_title,
                     sections=labels[number],
@@ -1681,7 +1824,7 @@ def listed(children: list) -> list:
 
 def render_container(node: Container, previous: str | None, extra: str = "") -> str:
     vault_path = under(node.path, VAULT)
-    lines = [f"# {node.title}", ""]
+    lines = [f"# {title_heading(node.title, node.prose or '')}", ""]
     if node.prose:
         lines += [node.prose.replace("SOURCES/", rel(vault_path, Path("sources")) + "/"), ""]
     if extra:
@@ -1743,7 +1886,13 @@ def render_target(target: Target, previous: str | None) -> str:
     if target.lean:
         fields.append(("lean", target.lean))
     shown = target.description if target.shown is None else target.shown
-    lines = [f"# {publishable(target.title, heading=True)}", "", shown, "", "## Depends on", ""]
+    # The heading goes in last: whether its brackets are escaped depends on the body (title_heading).
+    lines = ["", "", shown, ""]
+    if target.remarks:
+        # What the source claims beyond the statement, as its docstring gives it (SOURCE_CLAIMS), with the opener.
+        first, *rest = target.remarks
+        lines += ["## Remarks", "", f"{REMARKS_OPENER} {first}", ""] + [line for remark in rest for line in (remark, "")]
+    lines += ["## Depends on", ""]
     if target.depends:
         lines += [f"- [{link_text(o.title)}]({rel(vault_path, under(o.path, VAULT))})" for o in target.depends]
     else:
@@ -1755,6 +1904,8 @@ def render_target(target: Target, previous: str | None) -> str:
         ]
     if target.citations:
         lines += ["", "## Sources", ""] + [f"- {publishable(citation)}" for citation in target.citations]
+    body = "\n".join(lines[1:])
+    lines[0] = f"# {publishable(title_heading(target.title, body), heading=True)}"
     return frontmatter(fields, previous) + "\n".join(lines) + "\n"
 
 
@@ -1811,17 +1962,18 @@ def render_coverage(rows: list[tuple[str, str, str]], library_navigation: str = 
 
 
 def render_roadmap_root(taxonomy: dict, subjects: list[str], previous: str | None) -> str:
-    lines = ["# ATLAS roadmap"]
+    lines = ["# The Graph of all Maths"]
     for region, members in regions(taxonomy, subjects).items():
         lines += ["", f"## {region}", ""]
         lines += [f"- [{taxonomy['subjects'][subject]['title']}]({subject}/README.md)" for subject in members]
+    # The same pages again, by the Lean library holding their declarations: code-library navigation, not an area.
+    lines += ["", "## Lean libraries", "", "The same pages, by the Lean library that holds their declarations.", ""]
     for library, description in (
-        ("Domains", "Application-specific models and their roadmaps."),
-        ("CSLibExt", "Computer-science developments and their roadmaps."),
-        ("PhyslibExt", "Physics developments and their roadmaps."),
+        ("Domains", "application-specific models."),
+        ("CSLibExt", "computer-science developments."),
+        ("PhyslibExt", "physics developments."),
     ):
-        lines += ["", f"## {library}", "", description, "",
-                  f"- [Browse {library}](../coverage/README.md#{library.lower()})"]
+        lines.append(f"- [{library}](../coverage/README.md#{library.lower()}): {description}")
     return frontmatter([], previous) + "\n".join(lines) + "\n"
 
 
@@ -1908,8 +2060,8 @@ def generate(titles: dict | None = None, dependency_file: Path | None = None, re
     lacks, as `path:line name`, to ``unindexed``; ``index`` is the project's, when already built."""
     # The archived v1 release is not part of the wiki, and it declares many v2
     # names again. Autoform selects neither declaration of a name declared twice,
-    # so indexing it would leave those articles unlinked.
-    index = index or index_project(ROOT, exclude_roots=("v1",))
+    # so indexing it would leave those articles unlinked. autoform/'s Lean files are AutoformBot's test fixtures.
+    index = index or index_project(ROOT, exclude_roots=("v1", "autoform"))
     files: dict[Path, str] = {}
     # A page keeps the article id it had at its path, which is all the renderers take from the page before.
     ids_at = {path: entry["article_id"] for path, entry in committed_pages().items() if "article_id" in entry}
