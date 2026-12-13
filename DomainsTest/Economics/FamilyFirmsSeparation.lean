@@ -27,9 +27,12 @@ import Mathlib.Tactic.Ring
 * The weak inequality of the source does not give strict separation: with `vF = B = 1/4`, `vM = 2`,
   `c = 0` and `k = 4`, `vF + B = vM ^ 2 / (2 * k)`, and at `φbar = 1` no accepted arrangement beats
   family management.
-* The page's counterexample: with `vM = -1`, `k = 1`, `c = -6/5`, `vF = 0` and `B = 3/10`, which
-  satisfy the model's two assumptions and `vM ^ 2 / (2 * k) > vF + B`, no accepted arrangement beats
-  family management, so claim 2 needs `0 < vM`.
+* Claim 2 needs positive professional revenues: with `vM = -1`, `c = 0`, `vF = -2`, `B = 12/5`
+  and `k = 1`, which satisfy `0 ≤ c`, the model's two assumptions and `vF + B < vM ^ 2 / (2 * k)`,
+  no arrangement under a professional manager is accepted at `φbar = 1`.
+* Claim 2 needs a nonnegative outside utility: with `vM = 2`, `c = -10`, `vF = 0`, `B = 9/5` and
+  `k = 1`, which satisfy `0 < vM`, the model's two assumptions and `vF + B < vM ^ 2 / (2 * k)`,
+  every arrangement under a professional manager at `φbar = 1` gives less than family management.
 -/
 
 open MathlibExt.Economics.FamilyFirmsWanted MathlibExt.Economics.ProfessionalManagerWanted
@@ -73,12 +76,36 @@ example (α α' φ w m : ℝ) (hα : α ∈ Set.Icc (0 : ℝ) 1) (hw : w ∈ Set
   norm_num at h
   exact h
 
-/-- The page's counterexample: with negative professional revenues, no accepted arrangement beats
-family management, although `vM ^ 2 / (2 * k) = 1/2 > 3/10 = vF + B`. -/
-example (φbar α φ w m : ℝ) (hpart : managerParticipates (-1) (-6 / 5) w φbar m) :
-    professionalWelfare (-1) 1 w φbar m < familyWelfare α 0 (3 / 10) φ := by
+/-- Claim 2 needs positive professional revenues: `vM = -1`, `c = 0`, `vF = -2`, `B = 12/5` and
+`k = 1` satisfy `0 ≤ c`, the model's two assumptions and `vF + B < vM ^ 2 / (2 * k)`, yet under no
+legal protection the manager accepts no arrangement. -/
+example : (0 : ℝ) ≤ 0 ∧ (-2 : ℝ) < -1 - 0 ∧ (-1 : ℝ) / 1 + 0 / -1 < 1 ∧
+    (-2 : ℝ) + 12 / 5 < (-1) ^ 2 / (2 * 1) ∧
+    ¬ ∃ α ∈ Set.Icc (0 : ℝ) 1, ∃ w ∈ Set.Ici (0 : ℝ), ∃ m ∈ Set.Icc (0 : ℝ) 1,
+      managerParticipates (-1) 0 w 1 m ∧ m = min 1 (α * -1 / 1) := by
+  refine ⟨le_rfl, by norm_num, by norm_num, by norm_num, ?_⟩
+  rintro ⟨α, hα, w, hw, m, -, hpart, hcons⟩
   unfold managerParticipates managerPayoff at hpart
+  have hmα : m ≤ α * -1 / 1 := by
+    rw [hcons]
+    exact min_le_right _ _
+  have hw' : (0 : ℝ) ≤ w := hw
+  linarith [hα.1]
+
+/-- Claim 2 needs a nonnegative outside utility: `vM = 2`, `c = -10`, `vF = 0`, `B = 9/5` and
+`k = 1` satisfy `0 < vM`, the model's two assumptions and `vF + B < vM ^ 2 / (2 * k)`, yet under no
+legal protection every arrangement under a professional manager gives less than family
+management. -/
+example : (0 : ℝ) < 2 ∧ (0 : ℝ) < 2 - -10 ∧ (2 : ℝ) / 1 + -10 / 2 < 1 ∧
+    (0 : ℝ) + 9 / 5 < 2 ^ 2 / (2 * 1) ∧
+    ∀ α' φ w m : ℝ, w ∈ Set.Ici (0 : ℝ) → m ∈ Set.Icc (0 : ℝ) 1 →
+      professionalWelfare 2 1 w 1 m < familyWelfare α' 0 (9 / 5) φ := by
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩
+  intro α' φ w m hw hm
+  have hw' : (0 : ℝ) ≤ w := hw
+  have hprod : 0 ≤ (1 - m) * (3 - m) :=
+    mul_nonneg (sub_nonneg.mpr hm.2) (by linarith [hm.2])
   unfold professionalWelfare familyWelfare familyPayoff
-  nlinarith [sq_nonneg m]
+  nlinarith
 
 end DomainsTest.Economics.FamilyFirmsSeparation

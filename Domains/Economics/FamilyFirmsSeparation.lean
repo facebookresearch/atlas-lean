@@ -17,11 +17,12 @@ import Mathlib.Tactic.Ring
 /-!
 # When a founder separates ownership from management
 
-In Burkart, Panunzi and Shleifer's model of family firms, the founder compares his welfare under
-family management, `vF + B`, with that of the best arrangement under a professional manager. If the
-family's revenues plus its amenity exceed the professional's revenues net of his outside utility, he
-never separates ownership from management; if the welfare `vM ^ 2 / (2 * k)` of separation under no
-legal protection exceeds them, he always separates, whatever the legal protection.
+In Burkart, Panunzi and Shleifer's model of family firms, with positive professional revenues, a
+nonnegative outside utility and nonnegative wages, the founder compares his welfare under family
+management, $v_F + B$, with that of the best arrangement under a professional manager. If the
+family's revenues plus its amenity exceed the professional's revenues net of his outside utility,
+$v_M - c$, he never separates ownership from management; if the welfare $v_M^2/(2k)$ of separation
+under no legal protection exceeds them, he always separates, whatever the legal protection.
 
 ## Main results
 
@@ -30,8 +31,9 @@ legal protection exceeds them, he always separates, whatever the legal protectio
 
 ## Implementation notes
 
-* The model's notions are `main`'s: `familyWelfare`, `managerParticipates` and
-  `professionalWelfare`, in `MathlibExt.Economics.FamilyFirmsWanted`.
+* The model's notions are `familyWelfare`, `managerParticipates` and `professionalWelfare`, in
+  `MathlibExt.Economics.FamilyFirmsWanted`, from the modules `Domains.Economics.FamilyFirms` and
+  `Domains.Economics.ProfessionalManager`.
 * An arrangement under a professional manager is a retained stake `α ∈ [0, 1]`, a wage rate
   `w ≥ 0` and the date-2 monitoring `m = min φbar (α * vM / k)` in `[0, φbar]`, which the manager
   accepts (`managerParticipates`), as in `professionalManager_stake_wage_and_monitoring`.
