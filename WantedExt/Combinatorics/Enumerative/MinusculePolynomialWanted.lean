@@ -16,6 +16,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 public import MathlibExt.Algebra.Polynomial.RealRooted
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomial
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialClosedForm
+public import MathlibExt.Combinatorics.Enumerative.MinusculeCoefficientNormalLimit
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialLogConcavity
 public import MathlibExt.LinearAlgebra.Matrix.NonnegativeMinors
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialGamma
@@ -92,25 +93,6 @@ public theorem_wanted bender_asymptotic_normality (r : (n : ℕ) → Fin n → �
           (fun k : ℕ => (k : ℝ) ≤ μ n + x * √(σ2 n)), a n k) /
           (∑ k ∈ Finset.range (n + 1), a n k))
         atTop (𝓝 (ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x)))
-
-/-- **Asymptotic normality of the coefficients of the minuscule polynomials.** Let $N_{n,k}$ be
-the coefficient of $x^k$ in the type-A minuscule polynomial $N_n(x)$, and let
-$\sigma_n = \sqrt{(n^2 - n - 2)/(8(n - 1))}$. Then for every real $x$, the sum of the
-coefficients $N_{n,k}$ over $0 \le k < n$ with $k \le n/2 + x \sigma_n$, divided by $N_n(1)$,
-tends to $\Phi(x)$ as $n \to \infty$, where $\Phi$ is the distribution function of the standard
-normal distribution.
-
-The centring $n/2$ and the scale $\sigma_n^2$ are the mean and the variance of the coefficient
-distribution $k \mapsto N_{n,k}/N_n(1)$.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Theorem 13. -/
-public theorem_wanted minusculePolynomialA_asymptotically_normal (x : ℝ) :
-    Tendsto (fun n : ℕ =>
-        (∑ k ∈ (Finset.range n).filter (fun k : ℕ =>
-            (k : ℝ) ≤ n / 2 + x * √(((n : ℝ) ^ 2 - n - 2) / (8 * ((n : ℝ) - 1)))),
-          ((minusculePolynomialA n).coeff k : ℝ)) / (((minusculePolynomialA n).eval 1 : ℚ) : ℝ))
-      atTop (𝓝 (ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x))
 
 /-- **Total positivity of the coefficient matrix of the minuscule polynomials.** Let $N_{n,k}$
 be the coefficient of $x^k$ in the type-A minuscule polynomial $N_n(x)$. The infinite real matrix
