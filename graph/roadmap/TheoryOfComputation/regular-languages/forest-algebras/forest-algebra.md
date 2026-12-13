@@ -26,6 +26,8 @@ None.
 
 A fuller treatment would add a page for forests and contexts over a finite alphabet as their own definition (the inductive syntax, substitution and context composition), so that later pages can depend on it separately.
 
+The expansion also needs the free forest algebra on a possibly infinite alphabet and its extension property for assignments from the alphabet to the vertical monoid. The converse of [division agrees with transformation-monoid division](forest-algebra-division-iff-tm-division.md) uses an alphabet admitting a surjection onto $V_1$, which need not be finite (Wreath products of forest algebras, §4.2, Lemma 4.1, p. 11). The construction stated here covers only finite alphabets.
+
 ## Sources
 
 - M. Bojańczyk, H. Straubing and I. Walukiewicz, "Wreath products of forest algebras, with applications to tree logics", *Logical Methods in Computer Science* 8(3:19), 2012, [doi:10.2168/LMCS-8(3:19)2012](https://doi.org/10.2168/LMCS-8%283%3A19%292012), published journal edition: Section 2 (forests, trees, contexts and the operations $ps$ and $s + \square + t$) and Section 4.1 (definition of forest algebras, morphisms and the free forest algebra $A^\Delta$).

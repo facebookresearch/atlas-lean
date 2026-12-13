@@ -4,7 +4,7 @@ The temporal logic EF, which can only say that some descendant has a property, h
 
 Formulas come in two sorts, defined by mutual recursion. Every letter $a \in A$ is a tree formula; Boolean combinations of tree formulas are tree formulas; $\mathsf{T}$ and $\mathsf{F}$ are forest formulas; Boolean combinations of forest formulas are forest formulas; every forest formula is also a tree formula; and if $\psi$ is a tree formula then $\mathsf{EF}\,\psi$ is a forest formula. A tree $t$ tree-satisfies a letter $a$ when its root is labelled $a$; a tree $t = as$ tree-satisfies a forest formula $\varphi$ when its subforest $s$ forest-satisfies $\varphi$; and a forest $s$ forest-satisfies $\mathsf{EF}\,\psi$ when some node of $s$ has a subtree that tree-satisfies $\psi$. Thus for a forest the operator counts every node, while for a tree it looks only at proper descendants of the root.
 
-**Theorem.** A regular forest language $L \subseteq H_A$ is defined by a forest formula of EF if and only if its [syntactic forest algebra](syntactic-forest-algebra.md) $(H_L, V_L)$ satisfies
+**Theorem.** A regular forest language $L \subseteq H_A$ is defined by a forest formula of EF if and only if its [syntactic forest algebra](syntactic-forest-quotient.md) $(H_L, V_L)$ satisfies
 
 1. $H_L$ is idempotent and commutative: $h + h = h$ and $g + h = h + g$ for all $g, h \in H_L$; and
 2. $vh + h = vh$ for all $v \in V_L$ and $h \in H_L$.
@@ -16,12 +16,13 @@ Each condition reflects what EF cannot see: commutativity and idempotence say th
 ## Depends on
 
 - [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
-- [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
+- [The syntactic quotient and its projection](syntactic-forest-quotient.md)
 
 ## Proof depends on
 
 - [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
-- [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
+- [The syntactic forest morphism recognizes its language](syntactic-morphism-recognizes.md)
+- [The syntactic algebra divides every recognizing algebra](syntactic-algebra-divides-recognizer.md)
 
 ## Expansion
 

@@ -6,7 +6,7 @@ Call a forest language $L \subseteq H_A$ *regular* when it is definable in monad
 
 1. $L$ is regular;
 2. $L$ is recognized by a finite forest algebra, that is $L = \alpha^{-1}(X)$ for a morphism $\alpha$ from the free forest algebra $A^\Delta$ to a finite forest algebra and a subset $X$ of its horizontal monoid;
-3. the [syntactic forest algebra](syntactic-forest-algebra.md) $(H_L, V_L)$ of $L$ is finite.
+3. the [syntactic forest algebra](syntactic-forest-quotient.md) $(H_L, V_L)$ of $L$ is finite.
 
 Moreover the syntactic morphism and syntactic forest algebra of a regular forest language can be computed from any automaton that recognizes it. Items 2 and 3 are equivalent because the syntactic algebra divides every recognizing algebra and itself recognizes $L$.
 
@@ -14,12 +14,14 @@ This theorem is the base of the decidable characterizations of logics over trees
 
 ## Depends on
 
-- [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
+- [Recognition of a forest language by a morphism](recognition-by-a-forest-algebra.md)
+- [The syntactic quotient and its projection](syntactic-forest-quotient.md)
 - [Forest algebra](forest-algebra.md)
 
 ## Proof depends on
 
-- [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
+- [The syntactic forest morphism recognizes its language](syntactic-morphism-recognizes.md)
+- [The syntactic algebra divides every recognizing algebra](syntactic-algebra-divides-recognizer.md)
 - [Forest algebra](forest-algebra.md)
 
 ## Expansion
