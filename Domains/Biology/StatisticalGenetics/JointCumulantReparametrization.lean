@@ -857,7 +857,7 @@ allele-count vectors are independent under this law. The remainder in the hierar
 identity depends only on cumulants of nonempty proper subsets. These are algebraic
 refinements of the reparametrization; likelihood optimization and standardized LD are
 separate applications.
- The proof uses only that the frequencies are nonnegative; their positivity and the
+The proof uses only that the frequencies are nonnegative; their positivity and the
 bound `θ h < 1` restate the source's setting.
 
 Source: B. Balliu, J. J. Houwing-Duistermaat and S. Böhringer, "Powerful testing via
