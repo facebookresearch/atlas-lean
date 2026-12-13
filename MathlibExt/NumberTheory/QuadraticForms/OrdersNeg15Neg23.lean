@@ -26,15 +26,17 @@ namespace BinaryQuadraticForm.FormClass
 
 open MetaMathlibExt
 
-@[expose] public local instance : Fact (¬ IsSquare (-15 : ℤ)) :=
+@[expose] public local instance instFactNeg15NotSquare : Fact (¬ IsSquare (-15 : ℤ)) :=
   ⟨by rintro ⟨x, hx⟩; nlinarith [sq_nonneg x]⟩
 
-@[expose] public local instance : Fact ((-15 : ℤ) % 4 = 0 ∨ (-15 : ℤ) % 4 = 1) := ⟨by decide⟩
+@[expose] public local instance instFactNeg15Disc :
+    Fact ((-15 : ℤ) % 4 = 0 ∨ (-15 : ℤ) % 4 = 1) := ⟨by decide⟩
 
-@[expose] public local instance : Fact (¬ IsSquare (-23 : ℤ)) :=
+@[expose] public local instance instFactNeg23NotSquare : Fact (¬ IsSquare (-23 : ℤ)) :=
   ⟨by rintro ⟨x, hx⟩; nlinarith [sq_nonneg x]⟩
 
-@[expose] public local instance : Fact ((-23 : ℤ) % 4 = 0 ∨ (-23 : ℤ) % 4 = 1) := ⟨by decide⟩
+@[expose] public local instance instFactNeg23Disc :
+    Fact ((-23 : ℤ) % 4 = 0 ∨ (-23 : ℤ) % 4 = 1) := ⟨by decide⟩
 
 private theorem nonprincipal {D a b c : ℤ} [Fact (D % 4 = 0 ∨ D % 4 = 1)]
     {hd : discrim a b c = D} {hp : Int.gcd (Int.gcd a b : ℤ) c = 1}

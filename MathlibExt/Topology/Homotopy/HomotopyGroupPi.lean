@@ -33,7 +33,7 @@ path-connected, the statements here fix basepoints and need no connectedness.
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022),
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
   §4.1, Proposition 4.2, p. 343. Page numbers here are those of that edition.
 -/
 
@@ -64,8 +64,8 @@ on $B_N$, modulo homotopies fixed on $B_N$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
 Proposition 4.2, page 343, which states that $\pi_n\bigl(\prod_\alpha X_\alpha\bigr) \cong
-\prod_\alpha \pi_n(X_\alpha)$ for all $n$ and any family of path-connected spaces; it is the case
-$N = \{1, \dots, n\}$, here with basepoints and without connectedness. -/
+\prod_\alpha \pi_n(X_\alpha)$ for all $n$ and any family of path-connected spaces. Its underlying
+bijection is the case $N = \{1, \dots, n\}$, here with basepoints and without connectedness. -/
 theorem pi_mapOfEq_eval_bijective :
     Function.Bijective fun (a : HomotopyGroup N (∀ i, X i) x) (i : ι) ↦
       mapOfEq (ContinuousMap.eval i) (rfl : ContinuousMap.eval i x = x i) a := by
