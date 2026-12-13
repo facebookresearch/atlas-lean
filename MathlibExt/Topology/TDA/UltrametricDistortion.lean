@@ -34,7 +34,7 @@ A factor $K\ge1$ is feasible for a distance table $d$ if there is a genuine ultr
 $u$ on the same set of points such that $d(x,y)\le K u(x,y)$ and $u(x,y)\le K d(x,y)$
 for every pair. The factor is not the product of the two one-sided constants.
 
-Source: proved here. -/
+Source: defined here. -/
 @[expose] def HasUltrametricFit (d : X → X → ℝ) (K : ℝ) : Prop :=
   1 ≤ K ∧ ∃ U : MetricSpace X, @IsUltrametricDist X U.toDist ∧
     ∀ x y, d x y ≤ K * U.dist x y ∧ U.dist x y ≤ K * d x y

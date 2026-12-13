@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Topology.TDA.UltrametricDistortion
+import MathlibExt.Topology.TDA.SingleLinkageCharacterization
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
@@ -108,19 +109,9 @@ private lemma nat_unit_chain (n : ℕ) : SLEquiv dist 1 (0 : ℕ) n := by
 -- but the ratios for the pairs (0,n) are unbounded.
 example : (∀ x y : ℕ, x ≠ y → 0 < slDist dist x y) ∧
     ∀ K : ℝ, ¬ HasUltrametricFit (dist : ℕ → ℕ → ℝ) K := by
-  let u (a b : ℕ) : ℝ := if a = b then 0 else 1
-  have minor (x y : ℕ) : u x y ≤ slDist dist x y := by
-    apply le_slDist (u := u)
-    · intro a b; by_cases h : a = b
-      · subst b; simp [u]
-      · simpa [u, h] using Nat.pairwise_one_le_dist h
-    · simp [u]
-    · intro a b; simp [u, eq_comm]
-    · intro a b c; by_cases hab : a = b
-      · subst b; exact le_max_right ..
-      · apply le_trans _ (le_max_left ..); simp [u, hab]; split_ifs <;> norm_num
   constructor
-  · intro x y hxy; have h := minor x y; simp [u, hxy] at h; linarith
+  · exact fun _ _ hxy ↦ zero_lt_one.trans_le
+      (le_slDist_of_sep (fun _ _ h ↦ Nat.pairwise_one_le_dist h) hxy)
   · intro K h; obtain ⟨n,hn⟩ := exists_nat_gt (K^2)
     have H := ((hasUltrametricFit_iff_slDist K).mp h).2 (0 : ℕ) n
     have hs := slDist_le_of_slEquiv zero_le_one (nat_unit_chain n)
