@@ -8,9 +8,9 @@ $$
 
 that is, each $v_i$ minimizes $f(P_i \cup \{v\}) - f(\{v\})$ among the vertices $v = v_i, \dots, v_{n+2}$ not yet ordered. At the first step all these scores are $0$, so the first vertex is arbitrary, and ties are allowed.
 
-## Remarks
+## Related topics
 
-For a weighted graph, with symmetric nonnegative weights and $f$ the cut capacity $f(X) = w(\delta(X))$, the MA orderings are those in which each $v_i$ maximizes the total weight of edges to $P_i$ among the remaining vertices: [Maximum adjacency equals maximum prefix weight for graph cuts](is-maximum-adjacency-ordering-cut-capaci.md).
+- [Maximum adjacency equals maximum prefix weight for graph cuts](is-maximum-adjacency-ordering-cut-capaci.md): for a weighted graph, with symmetric nonnegative weights and $f$ the cut capacity $f(X) = w(\delta(X))$, the MA orderings are those in which each $v_i$ maximizes the total weight of edges to $P_i$ among the remaining vertices.
 
 ## Sources
 
