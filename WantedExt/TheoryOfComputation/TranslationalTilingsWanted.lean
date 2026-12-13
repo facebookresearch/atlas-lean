@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Combinatorics.PeriodicTilingConjectureWanted
+public import MathlibExt.Combinatorics.PeriodicTilingConjecture.Defs
 public import MathlibExt.Combinatorics.Enumerative.LunnonDimensionDecomposition
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
