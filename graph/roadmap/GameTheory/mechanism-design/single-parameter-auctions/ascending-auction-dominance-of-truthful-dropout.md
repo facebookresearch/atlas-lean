@@ -4,7 +4,7 @@
 
 ## Depends on
 
-- [Standard auction econometric model](standard-auction-econometric-model.md)
+- [Standard auction econometric model](../../../Economics/econometric-theory/structural-auction-identification/standard-auction-econometric-model.md)
 
 ## Proof depends on
 

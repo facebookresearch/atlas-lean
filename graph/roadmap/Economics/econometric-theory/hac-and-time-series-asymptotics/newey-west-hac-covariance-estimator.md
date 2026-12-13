@@ -19,6 +19,7 @@
 ## Depends on
 
 - [Long-run variance](long-run-variance.md)
+- [Strong and uniform mixing coefficients](../../../Probability/central-limit-theorems/functional-clt-for-strong-mixing-sequences/strong-and-uniform-mixing-coefficients.md)
 - [Bartlett (Newey–West) HAC estimator](bartlett-newey-west-hac-estimator.md)
 
 ## Proof depends on

@@ -6,6 +6,7 @@ Convergence in law of normalized sums and their error terms: central limit theor
 - [Berry–Esseen theorem](berry-esseen-theorem/README.md)
 - [De Moivre–Laplace theorem](de-moivre-laplace-theorem/README.md)
 - [Donsker's invariance principle](donsker-s-invariance-principle/README.md)
+- [Functional CLT for strong-mixing sequences](functional-clt-for-strong-mixing-sequences/README.md)
 - [Martingale CLT under the conditional-variance normalization](martingale-clt-under-the-conditional-variance-no/README.md)
 - [Martingale functional CLT in the Skorokhod space `D([0,T])`](martingale-functional-clt-in-the-skorokhod-space/README.md)
 - [McLeish's martingale central limit theorem](mcleish-s-martingale-central-limit-theorem/README.md)

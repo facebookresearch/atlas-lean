@@ -48,12 +48,14 @@ Then, jointly as $n \to \infty$:
 
 - [Unit-root autoregression and Dickey–Fuller statistics](unit-root-autoregression-and-dickey-fuller-statistics.md)
 - [Long-run variance](long-run-variance.md)
+- [Strong and uniform mixing coefficients](../../../Probability/central-limit-theorems/functional-clt-for-strong-mixing-sequences/strong-and-uniform-mixing-coefficients.md)
+- [Skorokhod space](../../../Probability/central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/skorokhod-space.md)
 - [Existence of Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 
 ## Proof depends on
 
-- [Strong-mixing functional central limit theorem](strong-mixing-functional-central-limit-theorem.md)
-- [Continuous mapping theorem, integral form](../../../Probability/convergence-of-measures/continuous-mapping-theorem/continuous-mapping.md)
+- [Strong-mixing functional central limit theorem](../../../Probability/central-limit-theorems/functional-clt-for-strong-mixing-sequences/strong-mixing-functional-central-limit-theorem.md)
+- [Continuous mapping theorem on a Polish space](../../../Probability/convergence-of-measures/continuous-mapping-on-polish-and-outer-approxima/tendsto-map-of-tendsto-of-ae-continuous-2.md)
 - [Slutsky's theorem for a random matrix times a random vector](../../../Probability/convergence-of-measures/slutsky-s-theorem-and-the-delta-method/slutsky-s-theorem-for-a-random-matrix-times-a-random-vector.md)
 
 ## Expansion

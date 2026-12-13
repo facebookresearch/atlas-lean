@@ -32,8 +32,8 @@
 ## Proof depends on
 
 - [Truthful bidding is dominant](../../../GameTheory/mechanism-design/single-parameter-auctions/utility-update-le.md)
-- [Ascending auction dominance of truthful dropout](ascending-auction-dominance-of-truthful-dropout.md)
-- [Symmetric first-price auction equilibrium](symmetric-first-price-auction-equilibrium.md)
+- [Ascending auction dominance of truthful dropout](../../../GameTheory/mechanism-design/single-parameter-auctions/ascending-auction-dominance-of-truthful-dropout.md)
+- [Symmetric first-price auction equilibrium](../../../GameTheory/mechanism-design/single-parameter-auctions/symmetric-first-price-auction-equilibrium.md)
 
 ## Expansion
 

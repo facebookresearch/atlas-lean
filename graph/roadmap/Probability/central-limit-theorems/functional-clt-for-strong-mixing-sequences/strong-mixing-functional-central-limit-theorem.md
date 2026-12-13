@@ -18,8 +18,10 @@ converges weakly to $W$ in the Skorokhod space $D[0,1]$.
 
 ## Depends on
 
-- [Long-run variance](long-run-variance.md)
-- [Existence of Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Strong and uniform mixing coefficients](strong-and-uniform-mixing-coefficients.md)
+- [Skorokhod space](../martingale-functional-clt-in-the-skorokhod-space/skorokhod-space.md)
+- [Long-run variance](../../../Economics/econometric-theory/hac-and-time-series-asymptotics/long-run-variance.md)
+- [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 
 ## Proof depends on
 
@@ -34,7 +36,7 @@ None.
 ## Remarks
 
 - These are the conditions of Phillips (1987, Assumption 2.1), which rests the unit-root limit theory on this invariance principle of Herrndorf (1984).
-- Donsker's invariance principle is the special case of independent and identically distributed $u_t$ with finite variance, for which no mixing condition is needed and $\beta = 2$ suffices.
+- For independent and identically distributed $u_t$, $\alpha_m = 0$ and the theorem gives Donsker's invariance principle under a finite $\beta$-th moment, $\beta \gt 2$; Donsker's theorem itself needs only a finite variance.
 
 ## Sources
 
