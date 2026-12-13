@@ -30,8 +30,12 @@ instance moduleEndLieRing (V : Type w) [AddCommGroup V] [Module ℂ V] :
     LieRing (Module.End ℂ V) :=
   LieRing.ofAssociativeRing
 
+/-- **The indices $0$ and $1$ of $\mathrm{Fin}\,2$ are distinct.** Used to form the matrix unit
+in position $(1,2)$. -/
 theorem fin2_zero_ne_one : (0 : Fin 2) ≠ (1 : Fin 2) := by decide
 
+/-- **The indices $1$ and $0$ of $\mathrm{Fin}\,2$ are distinct.** Used to form the matrix unit
+in position $(2,1)$. -/
 theorem fin2_one_ne_zero : (1 : Fin 2) ≠ (0 : Fin 2) := by decide
 
 /-- **The raising generator $e$ of $\mathfrak{sl}_2(\mathbb{C})$.** The matrix unit in position
