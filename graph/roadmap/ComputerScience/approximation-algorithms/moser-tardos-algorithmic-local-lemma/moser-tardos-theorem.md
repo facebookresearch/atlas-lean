@@ -23,4 +23,4 @@ The $k$-th resampling of $A_i$ yields a distinct proper witness tree rooted at $
 
 ## Sources
 
-- Robin A. Moser and Gábor Tardos, "A Constructive Proof of the General Lovász Local Lemma", Journal of the ACM 57(2), 2010. (not read; unverified)
+- Robin A. Moser and Gábor Tardos, "A Constructive Proof of the General Lovász Local Lemma", Journal of the ACM 57(2), 2010.
