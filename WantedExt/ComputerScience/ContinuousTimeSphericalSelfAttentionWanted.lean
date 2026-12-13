@@ -104,7 +104,6 @@ $$\dot x_i(t) = P_{x_i(t)^\perp}\Bigl(n^{-1}\sum_j
 for USA. Here $P_{u^\perp}(y)=y-⟨u,y⟩u$,
 $Z_{β,i}(x)=\sum_k e^{β⟨Qx_i,Kx_k⟩}$ and
 $A_{ij}(x)=e^{β⟨Qx_i,Kx_j⟩}/Z_{β,i}(x)$, using the prerequisite softmax.
-The identity-parameter case is the exact instance $Q=K=V=I_d$.
 Time derivatives are `HasDerivWithinAt` on the specified domain, including
 one-sided derivatives at endpoints of time intervals.
 
