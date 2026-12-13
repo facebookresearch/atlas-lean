@@ -236,6 +236,21 @@ theorem ivw_eq_weightedMean (bX bY se : ι → ℝ) :
   · rw [div_mul_div_comm, show bX j ^ 2 * bY j = bX j * bY j * bX j by ring,
       mul_div_mul_right _ _ hb]
 
+/-- IVW is affine in the outcome associations: `ivw (β β̂_X + e) = β + ∑ c_j e_j` with
+`c_j = β̂_{Xj} / σ_j² / ∑ w`. -/
+private theorem ivw_linear {bX se : ι → ℝ} (hW : ∑ j, ivwWeight bX se j ≠ 0) (β : ℝ)
+    (e : ι → ℝ) :
+    ivw bX (fun j => β * bX j + e j) se =
+      β + ∑ j, bX j / se j ^ 2 / (∑ k, ivwWeight bX se k) * e j := by
+  unfold ivw
+  rw [show ∑ j, bX j * (β * bX j + e j) / se j ^ 2 =
+      β * ∑ j, ivwWeight bX se j + ∑ j, bX j * e j / se j ^ 2 by
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun j _ => by unfold ivwWeight; ring,
+    add_div, mul_div_assoc, div_self hW, mul_one, Finset.sum_div]
+  congr 1
+  exact Finset.sum_congr rfl fun j _ => by ring
+
 /-- The IVW estimator is the weighted least-squares slope through the origin: it minimizes
 the weighted residual sum of squares. This holds for all data: if every `β̂_{Xj} = 0` the sum
 does not depend on the slope (and `ivw` is the junk value `0`), and a SNP with `σ_j = 0` has
@@ -284,27 +299,7 @@ theorem sum_ivwWeight_pos {bX se : ι → ℝ} (hse : ∀ j, 0 < se j) (hX : ∃
 This algebraic statement does not itself give `β` a causal interpretation. -/
 theorem ivw_of_proportional {bX se : ι → ℝ} (hse : ∀ j, 0 < se j) (hX : ∃ j, bX j ≠ 0)
     (β : ℝ) : ivw bX (fun j => β * bX j) se = β := by
-  have hW := (sum_ivwWeight_pos hse hX).ne'
-  unfold ivw
-  rw [show ∑ j, bX j * (β * bX j) / se j ^ 2 = β * ∑ j, ivwWeight bX se j by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ => by unfold ivwWeight; ring,
-    mul_div_assoc, div_self hW, mul_one]
-
-/-- IVW is affine in the outcome associations: `ivw (β β̂_X + e) = β + ∑ c_j e_j` with
-`c_j = β̂_{Xj} / σ_j² / ∑ w`. -/
-private theorem ivw_linear {bX se : ι → ℝ} (hW : ∑ j, ivwWeight bX se j ≠ 0) (β : ℝ)
-    (e : ι → ℝ) :
-    ivw bX (fun j => β * bX j + e j) se =
-      β + ∑ j, bX j / se j ^ 2 / (∑ k, ivwWeight bX se k) * e j := by
-  unfold ivw
-  rw [show ∑ j, bX j * (β * bX j + e j) / se j ^ 2 =
-      β * ∑ j, ivwWeight bX se j + ∑ j, bX j * e j / se j ^ 2 by
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun j _ => by unfold ivwWeight; ring,
-    add_div, mul_div_assoc, div_self hW, mul_one, Finset.sum_div]
-  congr 1
-  exact Finset.sum_congr rfl fun j _ => by ring
+  simpa using ivw_linear (sum_ivwWeight_pos hse hX).ne' β (fun _ => 0)
 
 variable {μ : Measure Ω} [IsProbabilityMeasure μ]
 
@@ -401,6 +396,16 @@ intercept `a` and slope `b`. -/
 noncomputable def eggerSSR (v bX bY : ι → ℝ) (a b : ℝ) : ℝ :=
   ∑ j, v j * (bY j - a - b * bX j) ^ 2
 
+/-- For a finite family, deviations from the weighted mean have weighted sum zero:
+`∑ v_j (a_j - ā_v) = 0` whenever the total weight `∑ v_j` is nonzero. -/
+private theorem sum_mul_sub_weightedMean (v a : ι → ℝ) (hS : ∑ j, v j ≠ 0) :
+    ∑ j, v j * (a j - weightedMean v a) = 0 := by
+  rw [show ∑ j, v j * (a j - weightedMean v a) =
+      ∑ j, v j * a j - weightedMean v a * ∑ j, v j by
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun j _ => by ring, weightedMean]
+  rw [div_mul_cancel₀ _ hS, sub_self]
+
 /-- The MR-Egger line is the weighted least-squares line: for nonnegative weights and `β̂_X`
 of nonzero weighted variance (so the total weight is positive and `β̂_X` is not constant on the
 support of the weights), it minimizes the weighted residual sum of squares. -/
@@ -425,18 +430,8 @@ theorem eggerSSR_le {v bX : ι → ℝ} (bY : ι → ℝ) (hv : ∀ j, 0 ≤ v j
     have := hv j
     rw [mul_assoc]
     exact mul_nonneg this (mul_self_nonneg _)
-  have hsx : ∑ j, v j * (bX j - m) = 0 := by
-    rw [show ∑ j, v j * (bX j - m) = ∑ j, v j * bX j - m * S by
-      rw [hS, Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun j _ => by ring, hm, weightedMean, ← hS]
-    field_simp
-    ring
-  have hsy : ∑ j, v j * (bY j - n) = 0 := by
-    rw [show ∑ j, v j * (bY j - n) = ∑ j, v j * bY j - n * S by
-      rw [hS, Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun j _ => by ring, hn, weightedMean, ← hS]
-    field_simp
-    ring
+  have hsx : ∑ j, v j * (bX j - m) = 0 := sum_mul_sub_weightedMean v bX hS0
+  have hsy : ∑ j, v j * (bY j - n) = 0 := sum_mul_sub_weightedMean v bY hS0
   -- `SSR(a, b) = Q(b) + S (n - a - b m)²` with `Q(b) = ∑ v ((y - n) - b (x - m))²`
   have hdec : ∀ a b, eggerSSR v bX bY a b =
       (∑ j, v j * (bY j - n) * (bY j - n)) - 2 * b * Cxy + b ^ 2 * Cxx +
