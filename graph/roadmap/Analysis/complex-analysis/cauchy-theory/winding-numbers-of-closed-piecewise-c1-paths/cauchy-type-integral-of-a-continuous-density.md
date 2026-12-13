@@ -1,6 +1,6 @@
 # Cauchy-type integral of a continuous density
 
-Let $C$ be an oriented contour with piecewise smooth parametrization $\gamma:[a,b]\to\mathbb C$, regular on its smooth pieces, and write $K=\gamma([a,b])$. Here $a<b$ and $\gamma(t)=\eta.\mathrm{extend}((t-a)/(b-a))$ for a Mathlib path $\eta:\mathrm{Path}\ x\ y$, so $K=\mathrm{range}\,\eta$. Fix a finite subdivision $a=p_0<\cdots<p_n=b$. On each closed piece $[p_k,p_{k+1}]$, $\gamma$ is continuously differentiable and its derivative within that piece is nonzero, including the one-sided derivatives at the endpoints.
+Let $C$ be an oriented contour with piecewise smooth parametrization $\gamma:[a,b]\to\mathbb C$, regular on its smooth pieces, and write $K=\gamma([a,b])$. Here $a<b$, $\eta:[0,1]\to\mathbb C$ is a continuous path from $x$ to $y$, and $\gamma(t)=\eta((t-a)/(b-a))$, so $K=\eta([0,1])$. Fix a finite subdivision $a=p_0<\cdots<p_n=b$. On each closed piece $[p_k,p_{k+1}]$, $\gamma$ is continuously differentiable and its derivative within that piece is nonzero, including the one-sided derivatives at the endpoints.
 
 Let $g:K\to\mathbb C$ be continuous, where $K$ has the subspace topology. The unnormalized Cauchy-type integral of $g$ is the function $G:\mathbb C\setminus K\to\mathbb C$ defined by
 

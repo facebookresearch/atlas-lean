@@ -40,10 +40,11 @@ theorem contourParametrization_image {x y : ℂ} (η : Path x y) (a b : ℝ)
 /-- The unnormalized Cauchy-type integral of a continuous density `g : K → ℂ` along an
 oriented, regular, piecewise `C¹` contour is the function `G : ℂ ∖ K → ℂ` defined by
 `G(z) = ∑_{k=0}^{n-1} ∫_{p k}^{p (k+1)} g(γ(t)) γ'_k(t)/(γ(t)-z) dt`, where
-`γ'_k(t) = derivWithin γ (Set.Icc (p k) (p (k+1))) t`.
-Here `a < b`, `γ(t) = η.extend ((t-a)/(b-a))` for a Mathlib path `η`, and
-`K = range η = γ([a,b])`. A finite subdivision `a = p 0 < ⋯ < p n = b` specifies the
-smooth pieces. On each closed piece `γ` is `C¹` and its one-sided derivative is nonzero,
+`γ'_k(t)` is the derivative of `γ` within `[p k, p (k+1)]`.
+Here `a < b`, `η : [0,1] → ℂ` is a continuous path from `x` to `y`, and
+`γ(t) = η((t-a)/(b-a))`, so `K = η([0,1]) = γ([a,b])`. A finite subdivision
+`a = p 0 < ⋯ < p n = b` specifies the smooth pieces. On each closed piece `γ` is `C¹`
+and its one-sided derivative is nonzero,
 including at the endpoints. The parameter integral is taken over these pieces in increasing
 order, using the derivative within each piece. No simplicity or closedness is required,
 and no factor `1/(2πi)` is included.
