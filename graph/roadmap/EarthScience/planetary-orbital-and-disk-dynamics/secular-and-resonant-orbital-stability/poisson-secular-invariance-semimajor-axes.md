@@ -11,6 +11,7 @@ $$
 where $n_j$ is the mean motion and $\mathcal{R}_j$ is the disturbing function of planet $j$, expanded as a Fourier series in the mean longitudes with coefficients depending on the other elements. Expand every element in powers of $\varepsilon$ by successive approximation about the unperturbed Keplerian motion, $a_j(t)=a_j^{(0)}+\varepsilon a_j^{(1)}(t)+\varepsilon^2a_j^{(2)}(t)+O(\varepsilon^3)$, and assume the unperturbed mean motions are non-resonant: $k_1n_1+\dots+k_Nn_N\ne0$ for every nonzero integer vector $(k_1,\dots,k_N)$ occurring in the expansion. Then:
 
 1. (Lagrange) $a_j^{(1)}(t)$ is a finite or convergent sum of purely periodic terms in $t$ and contains no secular term.
+
 2. (Poisson) $a_j^{(2)}(t)$ contains no pure secular term, that is no term of the form $ct$ with $c$ a nonzero constant; it consists of periodic terms and mixed terms of the form $t$ times a trigonometric polynomial of zero mean.
 
 Thus to second order in the masses the semi-major axes, and hence the mean motions, undergo no monotonic secular drift.

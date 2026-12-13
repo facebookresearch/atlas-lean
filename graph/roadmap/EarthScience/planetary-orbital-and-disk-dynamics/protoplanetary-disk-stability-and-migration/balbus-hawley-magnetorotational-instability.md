@@ -11,13 +11,15 @@ $$
 Then:
 
 1. A mode with $\omega^2<0$ exists if and only if $k_z^2v_A^2<-d\Omega^2/d\ln R$. Hence for every $B_0\ne0$ the flow is linearly unstable whenever $d\Omega^2/dR<0$, independently of the sign of $\kappa^2$.
+
 2. The maximum growth rate over $k_z$ is
 
-$$
-|\mathrm{Im}\,\omega|_{\max}=\frac{1}{2}\left|\frac{d\Omega}{d\ln R}\right|,
-$$
+    $$
+    |\mathrm{Im}\,\omega|_{\max}=\frac{1}{2}\left|\frac{d\Omega}{d\ln R}\right|,
+    $$
 
-which for Keplerian rotation $\Omega\propto R^{-3/2}$ equals $\frac{3}{4}\Omega$, attained at $k_z^2v_A^2=\frac{15}{16}\Omega^2$.
+    which for Keplerian rotation $\Omega\propto R^{-3/2}$ equals $\frac{3}{4}\Omega$, attained at $k_z^2v_A^2=\frac{15}{16}\Omega^2$.
+
 3. As $B_0\to0$ the unstable band extends to arbitrarily large $k_z$ while the maximum growth rate is independent of $B_0$.
 
 ## Depends on
