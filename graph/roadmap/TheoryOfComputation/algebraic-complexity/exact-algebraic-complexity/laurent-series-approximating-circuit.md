@@ -5,7 +5,7 @@ Let $F$ be a field, let $F((\varepsilon))$ be the field of formal Laurent series
 - $q$ has a gate-list circuit with at most $s$ gates over the field $F((\varepsilon))$, so that the constants of the circuit are arbitrary Laurent series; and
 - for every monomial $m$ in the variables $x_v$ and every integer $i \le 0$, the coefficient of $\varepsilon^i$ in the coefficient of $m$ in $q$ is the coefficient of $m$ in $f$ if $i = 0$, and is $0$ if $i < 0$.
 
-In other words, $q = f + \varepsilon g$ for a polynomial $g$ whose coefficients are formal power series in $\varepsilon$. The condition constrains only $q$: the intermediate gates of the circuit may have coefficients with negative powers of $\varepsilon$.
+The condition constrains only $q$: the intermediate gates of the circuit may have coefficients with negative powers of $\varepsilon$.
 
 ## Depends on
 

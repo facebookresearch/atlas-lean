@@ -5,7 +5,7 @@ Let $R$ be a commutative semiring, for instance a field, and let $V$ be a set of
 - for every $k < s$, the polynomial $\ell_k$ is a variable $x_v$ with $v \in V$, a constant $c \in R$, or one of $\ell_i + \ell_j$ and $\ell_i \ell_j$ for some $i, j < k$, where $i = j$ is allowed; and
 - $\ell_k = f$ for some $k < s$.
 
-Variables and constants count as gates, and a gate may feed any number of later gates. There is no subtraction gate. For $s = 0$ the list is empty, so no polynomial has a gate-list circuit with at most $0$ gates. The values $\ell_k$ are formal polynomials: $\ell_k = f$ means equality of coefficients, not equality of the functions the two polynomials define on $R$.
+Variables and constants count as gates, and a gate may feed any number of later gates. There is no subtraction gate. The values $\ell_k$ are formal polynomials: $\ell_k = f$ means equality of coefficients, not equality of the functions the two polynomials define on $R$.
 
 ## Depends on
 

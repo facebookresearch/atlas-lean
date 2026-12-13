@@ -11,10 +11,9 @@ Let $R$ be a commutative semiring, for instance a field. A family $f$ of polynom
 
     where $g_n(x, e)$ keeps each $x_v$ and substitutes for $y_i$ the zero of $R$ if $e_i = 0$ and the one of $R$ if $e_i = 1$.
 
-The zero and one of $R$ are substituted even when $R$ has positive characteristic. Since the witness family is in $\mathrm{VP}(R)$, its variable count $|V_n| + r(n)$ is at most $n^a + a$ for its exponent $a$, which bounds $r(n)$ as well.
-
 ## Depends on
 
+- [Polynomial family with finitely many variables](polynomial-family.md)
 - [Gate-list class VP](gate-list-vp.md)
 
 ## Proof depends on

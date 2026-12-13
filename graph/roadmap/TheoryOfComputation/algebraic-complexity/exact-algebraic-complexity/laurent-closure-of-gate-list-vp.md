@@ -6,7 +6,7 @@ Let $F$ be a field. A family $f$ of polynomials over $F$, with variable sets $V_
 - the total degree of $f_n$ is at most $n^a + a$, and
 - $f_n$ is approximated by a Laurent-series approximating circuit with at most $n^a + a$ gates.
 
-These are the conditions of the gate-list class $\mathrm{VP}(F)$ with the exact circuit replaced by an approximating one. Here $0^0 = 1$, and the zero polynomial has total degree $0$.
+Here $0^0 = 1$, and the zero polynomial has total degree $0$.
 
 ## Depends on
 
