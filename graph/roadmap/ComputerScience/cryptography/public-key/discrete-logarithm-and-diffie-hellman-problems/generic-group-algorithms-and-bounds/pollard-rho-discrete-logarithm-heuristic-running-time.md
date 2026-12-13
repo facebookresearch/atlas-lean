@@ -2,9 +2,9 @@
 
 Let $(r_k)_{k\ge1}$ be a sequence of primes with $r_k\to\infty$. For each $k$, let $G_k$ be a group, let $g_k\in G_k$ have order $r_k$, let $h_k\in\langle g_k\rangle$, sample a Pollard-rho step map according to Galbraith's random-walk model, and choose a nonempty set of distinguished points $D_k\subseteq\langle g_k\rangle$ with density $\theta_k=|D_k|/r_k$. Start walks at $g_k^{a_0}h_k^{b_0}$ with $a_0,b_0$ independently and uniformly distributed modulo $r_k$, run each walk until it reaches $D_k$, and store the endpoint and its coefficients. Stop when two walks reach the same distinguished point. Expectations and probabilities are taken over the random choices of the step-map parameters and starting coefficients.
 
-Galbraith's random-walk model makes the following heuristic assumptions along this family:
+Assume, as Galbraith's analysis does (Heuristic 14.2.15 in the asymptotic form of §14.2.5, p. 296, and the proof of Theorem 14.2.16, p. 295), that along this family:
 
-1. cycles and wasted walks contribute negligibly, and if $N_k$ is the number of calls to the walk function before the first collision, then $\mathbb{E}[N_k]=(\sqrt{\pi/2}+o(1))\sqrt{r_k}$;
+1. if $N_k$ is the number of calls to the walk function before the first collision, then $\mathbb{E}[N_k]=(\sqrt{\pi/2}+o(1))\sqrt{r_k}$;
 
 2. after the first collision, the expected number of additional calls before both paths reach their common distinguished point is $2/\theta_k$;
 3. at the detected collision, the two $h_k$-coefficients are independent and uniformly distributed modulo $r_k$.
@@ -19,7 +19,7 @@ $$
 
 The collision-recovery step fails with probability $1/r_k=o(1)$.
 
-Galbraith counts one group operation for each call to the walk function. The cost does not separately include the exponentiations that form fresh starting points or the precomputation of the multipliers $g_j$, and it is not a bit-complexity bound.
+Galbraith counts one group operation for each call to the walk function.
 
 ## Expansion
 
