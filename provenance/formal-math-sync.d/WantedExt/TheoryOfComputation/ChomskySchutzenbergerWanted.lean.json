@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/TheoryOfComputation/ChomskySchutzenbergerWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e1dde828dd3d57e88849ac1ea9adef0ba627ad7e790cb35bf25d19455355b3a", "rationale": "Also: Move the proved `chomsky_schutzenberger` to MathlibExt/TheoryOfComputation/ChomskySchutzenberger.lean and re-export it here.", "upstream_sha256": "5f6370ec1f3c73ade3535868dfd3d69322fecb46c65d1f40a3aa89c3e99b06df"}
-  ]
-}

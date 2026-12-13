@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/GenLeonardoRecurrence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7f1f9115668ea01e13c2124a3dbf9b590fe1b2ffd3d075724cb79672f29ee809", "rationale": "Move and prove genLeonardo_cross from WantedExt/NumberTheory/GenLeonardoWanted.lean, preserving the declaration name, statement and docstring. The upstream commit and digest refer to the original wanted module. Also: Reuse genLeonardo_zero from its owning module and clarify the source page locators.", "upstream_commit": "0d578feabb268d01d4f7f2cc9b9b7d669beff0e5", "upstream_sha256": "153bfe4158df04e5709b8a29a8017413b295355b66fe690e679bde31916cf5e1"}
-  ]
-}

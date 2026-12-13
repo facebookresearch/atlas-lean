@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/PositionalColoredSeparablePermutations.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "30ee1135e53aef80f3cd6ac7b2f6234e9818ac3ddea8d1fa19c23effbc9475c4", "rationale": "Move the even colored composition and pattern-avoidance statement from the wanted library, and prove it by the unique decomposition into rotated interval blocks."}
-  ]
-}

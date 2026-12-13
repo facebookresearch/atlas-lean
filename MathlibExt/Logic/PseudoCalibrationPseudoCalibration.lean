@@ -370,11 +370,11 @@ private theorem plantedMean_mul (n : ℕ) (ω a : ℝ)
     plantedMean n ω (fun G K => a * f G K) = a * plantedMean n ω f := by
   simp only [plantedMean, Finset.mul_sum, mul_left_comm]
 
-/-- Pseudo-calibration for planted clique: the reconstructed moments have the normalized
-Fourier coefficients of the independent-inclusion planted law on retained terms, and zero
-coefficients beyond the vertex cutoff. The planted mixed moment is
-`(ω / n) ^ |V(T) ∪ S|`. Consequently the null average of the linear pseudo-expectation fools
-every test whose nonzero Fourier terms satisfy `|S| ≤ d` and `|V(T) ∪ S| ≤ τ`.
+/-- Pseudo-calibration for planted clique: for $n > 0$ and $0 \le \omega \le n$, the reconstructed
+moments have the normalized Fourier coefficients of the independent-inclusion planted law on
+retained terms, and zero coefficients beyond the vertex cutoff. The planted mixed moment is
+$(\omega / n)^{|V(T) \cup S|}$. Consequently the null average of the linear pseudo-expectation
+fools every test whose nonzero Fourier terms satisfy $|S| \le d$ and $|V(T) \cup S| \le \tau$.
 Here the degree bound is built into `Monomial n d`.
 
 Source: B. Barak, S. B. Hopkins, J. A. Kelner, P. K. Kothari, A. Moitra and A. Potechin,
