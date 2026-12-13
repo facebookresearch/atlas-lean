@@ -25,9 +25,9 @@ namespace MathlibExt.Probability.MidpointVisibilityDiagonalChecksum
 open Finset
 
 /-- **Middle-state histogram for a bridge ending at the reference terminal.**
-A middle visit to $j$ is recorded with relative visibility $v_j$. For each
-starting state $i$ the visible paths to terminal $o$ are normalized separately;
-no frequency of recording or reaching the terminal is supplied.
+On a finite state set, a middle visit to $j$ is recorded with relative visibility $v_j$. For
+each starting state $i$ the visible paths to terminal $o$ are normalized separately; no
+frequency of recording or reaching the terminal is supplied.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, walk transitions, p. 36. Vadhan describes evolution by stochastic walk matrices. This
@@ -36,12 +36,12 @@ noncomputable def middle {I : Type*} [Fintype I] (P : I → I → ℝ) (v : I �
   P i j*v j*P j o/(∑ k,P i k*v k*P k o)
 
 /-- **Diagonal calibration removes even unknown state-dependent midpoint visibility.**
-Match all midpoint histograms for one terminal. The reference is reversible for
-a positive normalized law $m$; the rival need not be. The weighted mean of the
-reference-to-rival self-transition ratios is at least one. It equals one exactly
-when the transition kernels agree and the visibilities differ by a common factor.
-Thus one scalar check separates the row and column distortions that biased bridge
-histograms alone allow, without absolute bridge frequencies.
+On a finite state set, match all midpoint histograms for one terminal. The reference is
+reversible for a positive normalized law $m$; the rival need not be. The weighted mean of the
+reference-to-rival self-transition ratios is at least one. It equals one exactly when the
+transition kernels agree and the visibilities differ by a common factor. Thus one scalar check
+separates the row and column distortions that biased bridge histograms alone allow, without
+absolute bridge frequencies.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, walk transitions, p. 36. Vadhan defines walk transitions. The reversible diagonal
