@@ -138,9 +138,7 @@ $w_j = y_j$ for $j \le l$ and $w_j = 0$ for $j > l$, with $y$ the multipliers of
 constraints and $s = A^{\top} y$ the slacks of the dual program: the weights equal the multipliers
 of the first $l$ constraints. They are sufficient for optimality: for every self-dual weighted
 analytic center $(x, y, s)$, the multipliers $y_1, \dots, y_l$ are nonnegative, and $x$ is a
-weighted analytic center for $b = (e, 0)$ and these weights. The system is homogeneous in $(y, s)$:
-$(x, 0, 0)$ solves it for every feasible $x$. The source adds the normalization
-$\sum_{j \le l} y_j = 1$, which is not part of the definition here.
+weighted analytic center for $b = (e, 0)$ and these weights.
 
 Here the value is the pair of the map taking $b$ and $w$ to the set of weighted analytic centers
 and of the set of self-dual weighted analytic centers $(x, y, s)$, with the properties above.
@@ -148,16 +146,17 @@ The construction uses neither the full row rank of $A$ nor $l \ge 1$, which the 
 from the page.
 
 Source: Y. Ye, "A path to the Arrow–Debreu competitive market equilibrium", *Mathematical
-Programming* 111(1–2) (2007), 315–348, doi:10.1007/s10107-006-0065-5 (not read), in the
-numbering of the author's manuscript "February 20, 2004 (revised July 15, 2005)" (the version
-read): Section 2.1 (problem (2), the definition after it and conditions (3), pp. 4–5) and
-Section 3.1 (problem (16), the definition after Theorem 4 and conditions (17), p. 15, and the
-conditions for a self-dual weighted analytic center and their normalization, p. 18), which are
-stated there for an $m \times n$ matrix $A$ of full row rank, $b \in \mathbb{R}^m$ and nonnegative
-weights (p. 5), and for $b = (e, 0)$ with $l \le m$ (p. 15). The source states conditions (17) as
-necessary and sufficient when the feasible set is bounded and has a nonempty relative interior;
-in the self-dual case $w_j = y_j$, the case stated here, their sufficiency without these
-assumptions is derived here. -/
+Programming* 111(1–2) (2007), 315–348, doi:10.1007/s10107-006-0065-5 (not read), in the numbering of
+the author's manuscript "February 20, 2004 (revised July 15, 2005)" (the version read): Section 2.1
+(problem (2), the definition after it and conditions (3), pp. 4–5) and Section 3.1 (problem (16),
+the definition after Theorem 4 and conditions (17), p. 15, and the conditions for a self-dual
+weighted analytic center, p. 18, which the source notes are homogeneous in $(y, s)$, with the remark
+that the normalization $\sum_{j \le l} y_j = 1$ may be added), which are stated there for an
+$m \times n$ matrix $A$ of full row rank, $b \in \mathbb{R}^m$ and nonnegative weights (p. 5), and
+for $b = (e, 0)$ with $l \le m$ (p. 15). The source states conditions (17) as necessary and
+sufficient when the feasible set is bounded and has a nonempty relative interior; in the self-dual
+case $w_j = y_j$, the case stated here, their sufficiency without these assumptions is derived
+here. -/
 def weightedAnalyticCenter (A : Matrix (Fin m) (Fin n) ℝ) (_hA : A.rank = m) (l : ℕ)
     (_hl : 1 ≤ l) (hlm : l ≤ m) :
     {C : ((Fin m → ℝ) → (Fin n → ℝ≥0) → Set (Fin n → ℝ)) ×
