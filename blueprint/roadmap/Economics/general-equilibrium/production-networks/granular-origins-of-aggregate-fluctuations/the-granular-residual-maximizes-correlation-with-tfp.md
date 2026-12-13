@@ -6,19 +6,9 @@ $$\Gamma = \frac{\sum_{i=1}^KS_i\,(g_i - \bar g)}{\sum_{i=1}^KS_i}, \qquad \bar 
 
 Assume $s_1, \dots, s_K$ are not all equal.
 
+The granular weights are $w_i = (S_i - \bar S)/\sum_{j\le K}S_j$, where $\bar S$ is the mean of $S_1, \dots, S_K$: they sum to $0$ and are not all $0$, and $\Gamma = \sum_{i\le K}w_ig_i$. For every $w$ with $\sum_{i\le K}w_i = 0$ and $w \ne 0$, $\operatorname{corr}(\hat\Lambda, \Gamma') = \langle s_{1:K}, w\rangle/(\|w\|(\sum_{i\le N}s_i^2)^{1/2})$.
+
 **Theorem.** Among such residuals, $\operatorname{corr}(\hat\Lambda, \Gamma')$ is maximized exactly by the positive multiples of $\Gamma$.
-
-**Proof.** Since $\sum_iw_i = 0$, $\Gamma' = \gamma\sum_{i\le K}w_i\hat A_i$, so $f$ drops out. Then
-
-$$\operatorname{cov}(\hat\Lambda, \Gamma') = \gamma\sigma^2\sum_{i\le K}s_iw_i,$$
-
-$\operatorname{var}\Gamma' = \gamma^2\sigma^2\|w\|^2$ and $\operatorname{var}\hat\Lambda = \sigma^2\sum_{i\le N}s_i^2$. Hence
-
-$$\operatorname{corr}(\hat\Lambda, \Gamma') = \frac{\langle s_{1:K}, w\rangle}{\|w\|\,\bigl(\sum_{i\le N}s_i^2\bigr)^{1/2}}.$$
-
-Let $\bar s = \frac1K\sum_{i\le K}s_i$ and $d = s_{1:K} - \bar s\mathbf 1 \ne 0$. For $w \perp \mathbf 1$, $\langle s_{1:K}, w\rangle = \langle d, w\rangle \le \|d\|\|w\|$ by Cauchy–Schwarz, with equality if and only if $w = cd$ for some $c > 0$. The granular residual has weights $w_i = (S_i - \bar S)/\sum_{j\le K}S_j$, where $\bar S$ is the mean of $S_1, \dots, S_K$: indeed $\Gamma = \sum_iS_ig_i/\sum_jS_j - \bar g$, and the weight of $g_i$ is $S_i/\sum_jS_j - 1/K$. These weights are a positive multiple of $d$. ∎
-
-The source states that "any multiple" of $\Gamma$ attains the maximum; negative multiples attain the minimum.
 
 ## Sources
 
