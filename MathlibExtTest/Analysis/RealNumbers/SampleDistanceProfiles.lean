@@ -87,4 +87,17 @@ example : let a : Fin 3 → ℝ := ![0, 0, 2]
 example (a b : Fin 0 → ℝ) (r : ℝ) : (∀ t, |P a t - P b t| ≤ r) ↔ 0 ≤ r := by
   rw [sample_distance_profile_bound_iff]; simp
 
+-- Agreement on the observed values recovers a genuine reordering, including the repeated zero.
+example : let a : Fin 3 → ℝ := ![0, 0, 3]
+    let b : Fin 3 → ℝ := ![3, 0, 0]
+    ∃ e : Equiv.Perm (Fin 3), (∀ i, a i = b (e i)) ∧ e 0 ≠ 0 := by
+  intro a b
+  obtain ⟨e, he⟩ := (exists_relabel_iff_sample_distance_on_observations a b).mpr (by
+    intro t ht
+    rcases ht with ⟨i, rfl⟩ | ⟨i, rfl⟩ <;> fin_cases i <;> norm_num [a, b, Fin.sum_univ_succ])
+  refine ⟨e, he, fun h ↦ ?_⟩
+  have hz := he 0
+  rw [h] at hz
+  norm_num [a, b] at hz
+
 end SampleDistanceProfilesTest

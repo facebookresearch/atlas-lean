@@ -17,10 +17,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Uniform comparison of sample distance profiles
 
-Each order statistic is a breakpoint of the sum of distances to the sample. On the piece
-with exactly $k$ observations to the left, the slope depends only on $k$ and the sample
-size. Comparing the intercepts of pieces of the same slope gives an exact uniform test,
-even when the two pieces occur on disjoint intervals.
+For two real samples of equal size, their uniform profile discrepancy is the largest absolute
+signed sum over all cuts of the sorted observations. This includes cuts between tied observations.
+For nonempty samples the discrepancy is attained at an observation.
 -/
 
 public section
