@@ -9,6 +9,7 @@ module
 
 public import MathlibExtTest.CategoryTheory.Abelian.DiagramLemmas.KernelBoundaryIntegerResidueTests
 public import MathlibExt.CategoryTheory.Abelian.DiagramLemmas.KernelBoundaryImageQuotientNaturality
+public import MathlibExt.CategoryTheory.Abelian.DiagramLemmas.KernelCompositeBoundaryQuotientNaturality
 
 /-!
 # Signed coefficient naturality of the integer/residue connecting obstruction
@@ -63,6 +64,27 @@ def obstructionAction (n : ℤ) : cokernel (inclusion f (g 3)) ⟶
       exact inclusion_naturality f (g 3) f (g 3)
         (coefficientX n) (coefficientY n) (coefficientY n) (first_square n) (second_square n))
 
+private theorem scalarBoundary_square (n : ℤ) : boundary ≫
+    CategoryTheory.KernelCompositeBoundaryQuotient.firstKernelMap
+      f f (coefficientX n) (coefficientY n) (first_square n) = (n • 𝟙 Z) ≫ boundary := by
+  change boundary ≫ kernelAction n = (n • 𝟙 Z) ≫ boundary
+  rw [kernelAction_eq]
+  simp only [comp_zsmul, zsmul_comp, Category.comp_id, Category.id_comp]
+
+def scalarSequenceMap (n : ℤ) : KernelBoundaryIntegerResidueTests.sequence 3 ⟶
+    KernelBoundaryIntegerResidueTests.sequence 3 :=
+  CategoryTheory.KernelCompositeBoundaryQuotient.sequenceMap f (g 3) f (g 3)
+    (coefficientX n) (coefficientY n) (coefficientY n) (first_square n) (second_square n)
+    boundary boundary (n • 𝟙 Z) (by exact scalarBoundary_square n)
+@[simp] theorem scalarSequenceMap_τ₃ (n : ℤ) : (scalarSequenceMap n).τ₃ = obstructionAction n := rfl
+
+def scalarImageSequenceMap (n : ℤ) :
+    CategoryTheory.KernelCompositeBoundaryQuotient.imageSequence f (g 3) boundary ⟶
+      CategoryTheory.KernelCompositeBoundaryQuotient.imageSequence f (g 3) boundary :=
+  CategoryTheory.KernelCompositeBoundaryQuotient.imageSequenceMap f (g 3) f (g 3)
+    (coefficientX n) (coefficientY n) (coefficientY n) (first_square n) (second_square n)
+    boundary boundary (n • 𝟙 Z) (by exact scalarBoundary_square n)
+
 @[reassoc] theorem obstructionAction_naturality (n : ℤ) :
     obstructionAction n ≫ obstructionInclusion f (g 3) =
       obstructionInclusion f (g 3) ≫ nextAction n :=
@@ -76,16 +98,27 @@ def connectingSquare (n : ℤ) : Arrow.mk (connecting f (g 3)) ⟶
       (coefficientX n) (coefficientY n) (coefficientY n) (first_square n) (second_square n)).symm)
 def imageAction (n : ℤ) : image (connecting f (g 3)) ⟶ image (connecting f (g 3)) :=
   image.map (connectingSquare n)
+@[simp] theorem scalarImageSequenceMap_τ₃ (n : ℤ) :
+    (scalarImageSequenceMap n).τ₃ = imageAction n := rfl
 @[reassoc] theorem imageAction_ι (n : ℤ) : imageAction n ≫ image.ι (connecting f (g 3)) =
     image.ι (connecting f (g 3)) ≫ nextAction n := by
   simpa [imageAction, connectingSquare] using image.map_ι (connectingSquare n)
 @[reassoc] theorem obstructionImageIso_naturality (n : ℤ) :
     obstructionAction n ≫ (obstructionImageIso f (g 3)).hom =
       (obstructionImageIso f (g 3)).hom ≫ imageAction n := by
-  apply (cancel_mono (image.ι (connecting f (g 3)))).1
-  simp only [Category.assoc, obstructionImageIso_hom_ι, obstructionImageIso_hom_ι_assoc,
-    imageAction_ι, imageAction_ι_assoc]
-  exact obstructionAction_naturality n
+  have h := CategoryTheory.KernelCompositeBoundaryQuotient.obstructionImageIso_naturality
+    f (g 3) f (g 3) (coefficientX n) (coefficientY n) (coefficientY n)
+    (first_square n) (second_square n)
+  simpa only [obstructionAction, imageAction, connectingSquare,
+    CategoryTheory.KernelCompositeBoundaryQuotient.inclusionQuotientMap,
+    CategoryTheory.KernelCompositeBoundaryQuotient.restrictedImageMap,
+    CategoryTheory.KernelCompositeBoundaryQuotient.firstKernelMap,
+    CategoryTheory.KernelCompositeBoundaryQuotient.middleKernelMap,
+    CategoryTheory.KernelCompositeBoundaryQuotient.lastKernelMap,
+    CategoryTheory.KernelBoundaryImageQuotient.connectingKernelMap,
+    CategoryTheory.KernelBoundaryImageQuotient.targetImageMap,
+    CategoryTheory.KernelBoundaryImageQuotient.targetImageSquare,
+    kernelAction, detectedAction, nextAction] using h
 def detector : image (connecting f (g 3)) ⟶ Y :=
   image.ι (connecting f (g 3)) ≫ kernel.ι (g 3)
 
@@ -130,6 +163,7 @@ def sourceAction (n : ℤ) : cokernel boundary ⟶ cokernel boundary :=
   cokernel.map boundary boundary (n • 𝟙 Z) (kernelAction n) (by
     rw [kernelAction_eq]
     simp only [comp_zsmul, zsmul_comp, Category.comp_id, Category.id_comp])
+@[simp] theorem scalarSequenceMap_τ₁ (n : ℤ) : (scalarSequenceMap n).τ₁ = sourceAction n := rfl
 theorem sourceAction_eq (n : ℤ) : sourceAction n = n • 𝟙 (cokernel boundary) := by
   apply (cancel_epi (cokernel.π boundary)).1
   simp only [sourceAction, cokernel.map, cokernel.π_desc, kernelAction_eq,
@@ -176,5 +210,22 @@ theorem grade_neg_three_ne_zero : (gradeAction (-3)).hom gradeClass ≠ 0 := by
   have hh := grade_neg_three_read
   rw [h, map_zero] at hh
   exact (by decide : (0 : ZMod 2) ≠ 1) hh
+
+@[reassoc] theorem scalarSequence_restrictedImage (n : ℤ) :
+    (KernelBoundaryIntegerResidueTests.sequence 3).g ≫ (obstructionImageIso f (g 3)).hom ≫
+        imageAction n = (scalarSequenceMap n).τ₂ ≫
+      (KernelBoundaryIntegerResidueTests.sequence 3).g ≫ (obstructionImageIso f (g 3)).hom := by
+  have h := CategoryTheory.KernelCompositeBoundaryQuotient.sequenceMap_restrictedImage
+    f (g 3) f (g 3) (coefficientX n) (coefficientY n) (coefficientY n)
+    (first_square n) (second_square n) boundary boundary (n • 𝟙 Z)
+    (by exact scalarBoundary_square n)
+  simpa only [scalarSequenceMap, imageAction, connectingSquare,
+    CategoryTheory.KernelCompositeBoundaryQuotient.restrictedImageMap,
+    CategoryTheory.KernelCompositeBoundaryQuotient.middleKernelMap,
+    CategoryTheory.KernelCompositeBoundaryQuotient.lastKernelMap,
+    CategoryTheory.KernelBoundaryImageQuotient.connectingKernelMap,
+    CategoryTheory.KernelBoundaryImageQuotient.targetImageMap,
+    CategoryTheory.KernelBoundaryImageQuotient.targetImageSquare,
+    detectedAction, nextAction] using h
 
 end KernelBoundaryScalarNaturalityTests
