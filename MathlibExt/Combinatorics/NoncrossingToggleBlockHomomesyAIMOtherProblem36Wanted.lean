@@ -32,7 +32,7 @@ The main result is `noncrossingToggleBlockHomomesy_holds`, which proves the clai
 
 Source: AIM workshop Dynamical algebraic combinatorics, pre-workshop document,
 http://aimath.org/pastworkshops/dac_preworkshop.pdf, §5.4, Conjecture 5.8. UnsolvedMath record
-UM-20003229 (`AIM-OTHER-0036`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-20003229 (`AIM-OTHER-0036`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A noncrossing partition is its linear representation (Einstein et al., §1): the arcs `(i, j)`, `i <
 j`, joining successive elements of a block, with no two arcs crossing or sharing a left or a right

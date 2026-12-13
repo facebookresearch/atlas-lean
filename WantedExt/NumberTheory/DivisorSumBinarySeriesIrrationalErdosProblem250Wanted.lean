@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.DivisorSumBinarySeriesIrrationalErdosProblem25
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #250, https://www.erdosproblems.com/250 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006793 (`EP-250`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006793 (`EP-250`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `σ(n)` is `ArithmeticFunction.sigma 1 n` with `σ(0) = 0`; the series converges since `σ(n) ≤ n²`, so
 the `tsum` is its sum. Compared with the formal-conjectures statement `ErdosProblems/250.lean`

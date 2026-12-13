@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.ThreeTranspositionLocallyFiniteKourovka12Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.76 (A. I.
-Sozutov). UnsolvedMath record UM-00700894 (`KOU-12.76`), dataset ulamai/UnsolvedMath v1.8.0.
+Sozutov). UnsolvedMath record UM-00700894 (`KOU-12.76`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A normal set is closed under conjugation by `G`; involutions are elements `d ≠ 1` with `d² = 1`;
 order at most 3 is stated with explicit powers (`d e = 1`, `(d e)² = 1` or `(d e)³ = 1`), so that

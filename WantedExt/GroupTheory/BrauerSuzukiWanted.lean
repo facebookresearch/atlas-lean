@@ -56,8 +56,9 @@ makes sense as a subgroup, though it need not be of odd order.
 def oddCore (G : Type*) [Group G] : Subgroup G :=
   sSup {N : Subgroup G | N.Normal ∧ Odd (Nat.card N)}
 
-/-- The odd core is normal: conjugation by any `g : G` fixes every normal
-subgroup in the family pointwise, hence fixes their supremum setwise. -/
+/-- The odd core is normal: for all `g : G` and `n ∈ oddCore G`, `g * n * g⁻¹ ∈ oddCore G`.
+Conjugation by `g` maps every normal subgroup in the family into itself, hence maps their supremum
+into itself. -/
 instance oddCore_normal (G : Type*) [Group G] : (oddCore G).Normal where
   conj_mem n hn g := by
     have hn' : n ∈ ⨆ N : {N : Subgroup G // N.Normal ∧ Odd (Nat.card N)},
@@ -75,7 +76,7 @@ instance oddCore_normal (G : Type*) [Group G] : (oddCore G).Normal where
     · -- `g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹)`
       show g * (x * y) * g⁻¹ ∈ oddCore G
       have h_distr : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by
-        group
+        simp only [mul_assoc, inv_mul_cancel_left]
       rw [h_distr]
       exact mul_mem hx hy
 
@@ -106,8 +107,12 @@ The conclusion is phrased entirely in the quotient `G / O(G)`,
 applied to the image of `t` under `QuotientGroup.mk`; the value of
 `t : G` only enters via that map.
 
-Introduces `Defs/OddCore.lean` since Mathlib has no `oddCore`/`O(G)`
-operation.
+## Main declarations
+
+* `GroupTheory.Defs.oddCore`: the odd core `O(G)`, the supremum of the normal subgroups of `G`
+  whose order is finite and odd.
+* `GroupTheory.Defs.oddCore_normal`: the instance stating that `oddCore G` is a normal subgroup.
+* `GroupTheory.brauer_suzuki`: the statement above, as a `theorem_wanted`.
 -/
 
 /- **Brauer–Suzuki theorem (quaternion case).** -/

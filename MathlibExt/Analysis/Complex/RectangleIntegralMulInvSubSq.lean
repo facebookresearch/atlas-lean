@@ -133,7 +133,7 @@ private lemma boundaryIntegral_inv_sub_sq {x₀ x₁ y₀ y₁ : ℝ} {c : ℂ}
   rw [hor y₀ hb, hor y₁ ht, ver x₁ hr, ver x₀ hl]
   ring
 
-/-- **The rectangle integral of `ψ(s) / (s - c)²`.** Let `x₀, x₁, y₀, y₁` be real numbers and `c`
+/-- **The rectangle integral of $\psi(s)/(s-c)^2$.** Let `x₀, x₁, y₀, y₁` be real numbers and `c`
 a complex number with `x₀ < Re c < x₁` and `y₀ < Im c < y₁`, let `Ω` be an open set containing the
 closed rectangle `R` with corners `x₀ + iy₀` and `x₁ + iy₁`, and let `ψ` be holomorphic on `Ω`.
 Then the boundary integral of `s ↦ ψ(s) (s - c)^{-2}` over `R` is `2πi ψ'(c)`.
