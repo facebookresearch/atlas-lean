@@ -12,9 +12,10 @@ public import CSLibExt.Complexity.NPComplete.CoalitionalManipulationBorda
 public import CSLibExt.Computability.Complexity.Karp.PartitionComplete
 
 /-!
-# Tests for the reduction from PARTITION to Borda manipulation
+# Tests for Borda manipulation: the reduction from PARTITION and membership in NP
 
-* With PARTITION's NP-completeness, the reduction gives NP-hardness.
+* With PARTITION's NP-completeness, the reduction gives NP-hardness, and with membership in NP,
+  NP-completeness.
 * The image of the PARTITION instance `[1, 1]`, with nonmanipulator votes `([1, 2, 0], 4)`,
   `([2, 1, 0], 4)` and `([0, 2, 1], 1)` and manipulator weights `4, 4`, is a yes-instance: the
   manipulators vote `[0, 1, 2]` and `[0, 2, 1]`, and candidate `0` scores `18` against `16` and
@@ -32,6 +33,11 @@ open MetaMathlibExt.Complexity.NPComplete.Partition
 example : Cslib.Complexity.NPHard coalitionalManipulationBordaDec :=
   Cslib.Complexity.NPHard.of_polyManyOneRed partition_npComplete.2
     partitionDec_polyManyOneRed_coalitionalManipulationBorda
+
+example : Cslib.Complexity.NPComplete coalitionalManipulationBordaDec :=
+  Cslib.Complexity.NPComplete.mk coalitionalManipulationBorda_mem_NP
+    (Cslib.Complexity.NPHard.of_polyManyOneRed partition_npComplete.2
+      partitionDec_polyManyOneRed_coalitionalManipulationBorda)
 
 example : CoalitionalManipulationBordaFeasible
     ([([1, 2, 0], 4), ([2, 1, 0], 4), ([0, 2, 1], 1)], [4, 4], 0) := by

@@ -28,7 +28,7 @@ tied for the win is not successful: `p` must score strictly more than each other
 
 The instance type, the well-formedness condition, votes (`IsRanking`), positional scores
 (`points`, `score`) and the manipulation question (`ManipulationFeasible`) are those of the
-Borda module `CoalitionalManipulationBordaWanted`, taken with the veto vector instead of the
+Borda module `CoalitionalManipulationBordaDefs`, taken with the veto vector instead of the
 Borda vector. Weights are natural numbers in the canonical binary encoding; the source's
 hardness proof reduces from PARTITION, so the weights carry the hardness.
 

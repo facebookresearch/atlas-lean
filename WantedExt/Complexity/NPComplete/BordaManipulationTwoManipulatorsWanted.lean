@@ -43,7 +43,7 @@ Borda winner (co-winner model, as in Betzler, Niedermeier and Woeginger). Votes 
 
 The candidates are `0, …, m - 1`, and a vote is a list of them in order of preference (a
 permutation of `[0, …, m - 1]`, most preferred first). Scores reuse the positional-scoring
-`points` and `score` of `WantedExt.Complexity.NPComplete.CoalitionalManipulationBordaWanted`,
+`points` and `score` of `CSLibExt.Complexity.NPComplete.CoalitionalManipulationBordaDefs`,
 with the Borda vector `(m - 1, m - 2, …, 0)` and every vote of weight `1`.
 
 Betzler, Niedermeier and Woeginger prove NP-completeness already for three nonmanipulative
