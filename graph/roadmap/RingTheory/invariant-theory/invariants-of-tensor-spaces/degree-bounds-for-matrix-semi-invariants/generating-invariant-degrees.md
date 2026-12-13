@@ -19,7 +19,7 @@ The second bound does not depend on the number of matrices. Neither bound is cla
 ## Proof depends on
 
 - For $n\ge2$, Corollary 3.3 (p. 7) uses the degree-$n(n-1)$ null-cone equations and the homogeneous form of [Noether normalization for nonzero finite-type commutative algebras over a field](../../../integral-extensions/noether-normalization.md) to choose a system of parameters all of that degree.
-- Proposition 3.2 (p. 7) bounds generating degrees for a connected semisimple group in characteristic zero using the degrees of a homogeneous system of parameters.
+- For $n\ge2$, Proposition 3.2 bounds $\beta(n,m)$ by $\max\{r(D-1),D\}$ for the parameters of degree $D=n(n-1)$, with $r=\dim R(n,m)\le mn^2$ by [Krull dimension equals transcendence degree](../../../local-rings/units-residues-dimension-and-depth-of-local-ring/ring-krull-dim-eq-to-enat-trdeg-of-finit.md) applied to the finite-type domain $R(n,m)\subseteq K[V]$; for $n=1$ the action is trivial and $\beta(1,m)=1$ (proof of Theorem 1.2, v1, pp. 7–8).
 - Weyl’s polarization theorem, as recalled immediately before Corollary 1.3 (p. 2), transfers the bound for $n^2$ matrices to an upper bound independent of $m$.
 
 ## Expansion
