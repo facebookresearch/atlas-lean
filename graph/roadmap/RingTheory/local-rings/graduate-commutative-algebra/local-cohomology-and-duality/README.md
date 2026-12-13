@@ -16,5 +16,6 @@ $\operatorname{Ext}$ into the dualizing complex.
 - [Matlis duality](matlis-duality.md)
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
 - [Local duality theorem](matlis-and-local-duality.md)
+- [Type of nearly Gorenstein semigroup rings](type-of-nearly-gorenstein-semigroup-rings/README.md)
 - [Canonical module of a Noetherian local ring](canonical-module.md)
 - [Local duality for a Cohen–Macaulay local ring](local-duality-cohen-macaulay.md)
