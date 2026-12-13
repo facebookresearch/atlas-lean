@@ -6,7 +6,7 @@ $V = \sigma_g^2 K + \sigma_\epsilon^2 I$ for the marginal covariance. Let $\hat\
 generalized least-squares estimate with $X$ of full column rank, $\tilde y = y - X\hat\beta$
 the covariate residuals, and $H = \sigma_g^2 K V^{-1}$.
 
-The in-sample genetic BLUP is $y_{\mathrm{BLUP}} = H\tilde y$. The left-out prediction of
+The in-sample genetic BLUP is $y_{\mathrm{BLUP}} = H\tilde y$. The left-out prediction $y_{k,\,\mathrm{cvBLUP}}$ of
 individual $k$ is $\sigma_g^2 \sum_{j \ne k} K_{kj} [(V_{-k})^{-1} \tilde y_{-k}]_j$, where
 $V_{-k}$ is $V$ without row and column $k$ and $\tilde y_{-k}$ is $\tilde y$ without entry $k$.
 For every $k$ and every $y$, $1 - H_{kk} > 0$ and

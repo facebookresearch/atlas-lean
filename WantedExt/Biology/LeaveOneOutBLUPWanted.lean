@@ -43,7 +43,7 @@ The denominator is positive.
 
 The covariance assumptions are those of `Model`: positive semidefinite `K`, nonnegative
 genetic variance and positive noise variance. The identity holds for any such fixed fitted
-values, hence for REML estimates satisfying these conditions, and for every observed `y`.
+values and for every observed `y`.
 
 Source: X. Liu et al., "GBAT: a gene-based association test for robust detection of trans-gene
 regulation", Genome Biology 21 (2020), 211, Methods, Eq. (2),
