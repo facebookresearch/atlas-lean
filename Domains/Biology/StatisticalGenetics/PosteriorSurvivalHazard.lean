@@ -25,8 +25,8 @@ The genotype and family-history model, posterior survival, and survival-weighted
 Source: G. Nuel, A. Lefebvre and O. Bouaziz, "Computing individual risks based on family
 history in genetic disease in the presence of competing risks", Computational and
 Mathematical Methods in Medicine 2017 (2017), 9193630, Section 2.1, Equation (1),
-Section 2.2, Theorem 1, and Section 2.3, Theorem 2, Equations (9)–(10),
-https://doi.org/10.1155/2017/9193630.
+Section 2.2, Theorem 1, Section 2.3, Theorem 2, Equations (9)–(10), and Appendix B,
+Equations (B.2) and (B.5), https://doi.org/10.1155/2017/9193630.
 -/
 
 @[expose] public section
@@ -428,8 +428,8 @@ private lemma hazard_ratio_antitone (S F hazard hF : ℝ → ℝ) (τ c : ℝ)
     Source: G. Nuel, A. Lefebvre and O. Bouaziz, "Computing individual risks based on family
     history in genetic disease in the presence of competing risks", Computational and
     Mathematical Methods in Medicine 2017 (2017), 9193630, Section 2.1, Equation (1),
-    Section 2.2, Theorem 1, and Section 2.3, Theorem 2, Equations (9)–(10),
-    https://doi.org/10.1155/2017/9193630. -/
+    Section 2.2, Theorem 1, Section 2.3, Theorem 2, Equations (9)–(10), and Appendix B,
+    Equations (B.2) and (B.5), https://doi.org/10.1155/2017/9193630. -/
 public theorem posterior_survival_hazard
     {n : ℕ} (P : Pedigree n) (i : Fin n) (founder : Fin n → PMF Genotype)
     (q : PMF (Fin n → Genotype))

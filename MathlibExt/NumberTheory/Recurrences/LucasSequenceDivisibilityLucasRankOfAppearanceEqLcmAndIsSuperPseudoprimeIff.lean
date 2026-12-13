@@ -49,7 +49,8 @@ Taking for $S$ the property of being a Lucas, strong Lucas or Frobenius pseudopr
 parameters $(P, Q)$ gives the super Lucas, super strong Lucas and super Frobenius pseudoprimes.
 
 Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Definition 3.13. -/
+INTEGERS 25 (2025), Article A107, generalising Definition 3.13, which defines the Lucas case
+and says the strong Lucas and Frobenius cases are defined similarly. -/
 public def IsSuperPseudoprime (L : LucasSequenceParams) (S : ℕ → Prop) (N : ℕ) : Prop :=
   Odd N ∧ 1 < N ∧ ¬ N.Prime ∧ Int.gcd N (L.q * (L.p ^ 2 - 4 * L.q)) = 1 ∧
     ∀ d : ℕ, d ∣ N → 1 < d → d.Prime ∨ S d

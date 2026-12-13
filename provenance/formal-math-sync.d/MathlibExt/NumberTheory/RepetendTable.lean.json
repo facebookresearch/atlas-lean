@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/RepetendTable.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "87ea8d9d435112bd75abf1a5b8b1caaa64ca914e661a38286eaae2bdeccf9a4b", "rationale": "Holds `long_division_remainder_expansion` (#6129), moved from WantedExt/NumberTheory/RepetendTableWanted.lean when proved, with the same names and statements. Also: When `long_division_remainder_expansion` moved here in #6129, its docstring carried the Atlas wiki audit restatement of #987, which the row of WantedExt/NumberTheory/RepetendTableWanted.lean records as a pending backport; Formal-Math does not have that text yet (its backport is still owed). Also: Prove `repetend_block_sum_eq` in the long-division module with its original statement and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
