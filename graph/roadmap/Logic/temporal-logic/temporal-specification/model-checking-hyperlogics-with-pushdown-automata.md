@@ -21,7 +21,8 @@ On the decidable side, HyperPDA model checking for $\Sigma_1$ formulas is in EXP
 
 ## Proof depends on
 
-- [Universality of real-time Büchi one-counter automata is Π¹₂-complete](../../../TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/omega-languages-of-one-counter-automata/universality-of-one-counter-omega-languages.md)
+- [Universality for Büchi pushdown automata](../../../TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/omega-languages-of-one-counter-automata/pushdown-universality-index-set.md)
+- [Universality for real-time Büchi one-counter automata](../../../TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/omega-languages-of-one-counter-automata/one-counter-universality-index-set.md)
 
 ## Expansion
 
