@@ -1,16 +1,12 @@
 # The homogeneous Hasse coefficient of a smooth plane cubic
 
-Let $p\ge5$ be prime and let $C=V(F)\subset\mathbb P^2_{\overline{\mathbb F}_p}$ be a smooth cubic given by a homogeneous cubic $F(w,x,y)$. With any point chosen as the elliptic-curve origin, $C$ is supersingular if and only if
+Let $p\ge5$ be prime and let $C=V(F)\subset\mathbb P^2_{\overline{\mathbb F}_p}$ be a smooth cubic given by a homogeneous cubic $F(w,x,y)$. Suppose $C$ is isomorphic to the plane curve of an elliptic curve $W$ in Weierstrass form. Then $W$ is supersingular if and only if
 
 $$
 [(wxy)^{p-1}]F(w,x,y)^{p-1}=0.
 $$
 
-The scalar is taken for the chosen equation and coordinates; its vanishing is intrinsic.
-
-## Proof sketch
-
-Use $0\to\mathcal O_{\mathbb P^2}(-3)\xrightarrow{F}\mathcal O_{\mathbb P^2}\to\mathcal O_C\to0$. The connecting map identifies $H^1(C,\mathcal O_C)$ with the one-dimensional $H^2(\mathbb P^2,\mathcal O(-3))$. On the latter, the Frobenius on $H^1(C,\mathcal O_C)$ is represented by raising a Čech class to the $p$th power and then multiplying by $F^{p-1}$; indeed $F\cdot F^{p-1}=F^p$ on the left of the sequence. In the standard three-chart cover the degree-$-3$ generator is $1/(wxy)$. In $F^{p-1}/(wxy)^p$ only the term with all three exponents negative survives in Čech degree two, so only the coefficient displayed contributes. This is the single-equation case of Kudo and Harashita's Proposition B.2.2. By their §1, Frobenius on $H^1(C,\mathcal O_C)$ vanishes precisely when the Jacobian of $C$ is superspecial. The smooth cubic has genus one, so its chosen origin identifies it with its Jacobian. In dimension one, superspecial means that this elliptic curve is supersingular.
+The scalar is taken for the chosen equation and coordinates.
 
 ## Expansion
 
