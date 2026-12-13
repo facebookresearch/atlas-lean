@@ -36,7 +36,8 @@ def Legal {I : Type*} [DecidableEq I] (F : Finset (Finset I)) (m : Finset I) :=
 
 open scoped Classical in
 /-- **The finest legal blocks and their projections recover the acceptance table.**
-Two coordinates belong to one block if every legal splice mask treats them alike.
+On a finite coordinate set, two coordinates belong to one block if every legal splice mask treats
+them alike.
 A mask is legal exactly when it contains the entire block of every member. The row
 test is then independent across blocks: matching some accepted row on each block
 is sufficient for acceptance. A nonempty table is assumed in the row test to cover
