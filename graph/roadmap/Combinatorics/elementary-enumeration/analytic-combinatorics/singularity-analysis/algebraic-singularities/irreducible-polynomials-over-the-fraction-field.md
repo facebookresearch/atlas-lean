@@ -1,7 +1,7 @@
-# Irreducible polynomials stay irreducible over the fraction field
+# Gauss's lemma over a GCD domain
 
-Let $D$ be a unique factorization domain with field of fractions $F$. If $f\in D[X]$ has positive degree and is irreducible in $D[X]$, then $f$ is irreducible in $F[X]$.
+Let $R$ be an integral domain in which any two elements have a greatest common divisor, let $K$ be a field of fractions of $R$, and let $p\in R[X]$ be primitive: every $r\in R$ such that the constant polynomial $r$ divides $p$ is a unit. Then $p$ is [irreducible](../../../../../Algebra/divisibility-and-gcd/irreducible-elements.md) in $R[X]$ if and only if its image in $K[X]$ is irreducible in $K[X]$.
 
 ## Sources
 
-- Victor Shoup, *A Computational Introduction to Number Theory and Algebra*, second edition, Cambridge University Press, read in the author's Version 2 PDF (copyright 2008), <https://shoup.net/ntb/ntb-v2.pdf>: §16.9.2, Theorem 16.48 with proof, printed p. 461.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [Polynomial.IsPrimitive.irreducible_iff_irreducible_map_fraction_map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/GaussLemma.lean#L257 "Polynomial.IsPrimitive.irreducible_iff_irreducible_map_fraction_map").

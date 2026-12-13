@@ -6,8 +6,6 @@ $$\operatorname{Res}_{m,n}(\varphi f,\varphi g)=\varphi\bigl(\operatorname{Res}_
 
 The prescribed degrees are the same on both sides, also when $\varphi$ sends the leading coefficient of $f$ or of $g$ to $0$.
 
-For instance, let $P=\sum_{j=0}^{\ell}a_j(z)x^{\ell-j}$ and $Q=\sum_{k=0}^{m}b_k(z)x^{m-k}$ have coefficients in $\mathbb C[z]$. Taking for $\varphi$ the inclusion $\mathbb C[z]\to\mathbb C(z)$, their resultant with prescribed degrees $\ell$ and $m$ formed over the field $\mathbb C(z)$ is the polynomial $R(z)=\operatorname{Res}_{\ell,m}(P,Q)\in\mathbb C[z]$; taking for $\varphi$ evaluation at $z_0\in\mathbb C$, its value is $R(z_0)=\operatorname{Res}_{\ell,m}\bigl(P(z_0,\cdot),Q(z_0,\cdot)\bigr)$, also when $a_0(z_0)=0$ or $b_0(z_0)=0$.
-
 ## Remarks
 
 The source's claims beyond the statement above. Flajolet and Sedgewick, Appendix B.1, printed p. 740: "For instance, take $P(x) = tx - 2$ and $Q(x) = tx^2 - 4$ (with $t$ a parameter); the resultant with respect to $x$ is $R = 4t(1 - t)$. Indeed, the condition $R = 0$ corresponds to either a common root ($t = 1$ for which $P(2) = Q(2) = 0$) or to some degeneracy in degree ($t = 0$ for which $P(x) = -2$ and $Q(x) = -4$ have no common zero)."
