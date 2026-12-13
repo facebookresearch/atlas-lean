@@ -6,6 +6,7 @@
 - [Coefficient recurrence for multiplication by a linear polynomial](get-d-mul-linear-coeff-list.md)
 - [Coefficient-list multiplication agrees with polynomial multiplication](of-coeff-list-mul-linear-coeff-list.md)
 - [Expansion of a product of affine linear polynomials](prod-c-add-x-mul-c-eq-sum.md)
+- [Maximum gaps in cyclotomic polynomials](maximum-gaps-in-cyclotomic-polynomials/README.md)
 - [Coefficients of a product of affine linear polynomials](prod-c-add-x-mul-c-coeff.md)
 - [Degree bound for a product of affine linear polynomials](prod-c-add-x-mul-c-nat-degree-le.md)
 - [Binomial bound on coefficients of a product of affine polynomials](abs-prod-c-add-x-mul-c-coeff-le-choose.md)
