@@ -35,6 +35,17 @@ def explorer(title: str, to_root: str, body: str = "") -> str:
                        f'<script defer="defer" src="{to_root}javascripts/blueprint-dag.js"></script>')
 
 
+def moved(target: str, title: str) -> str:
+    """A redirect page of the book's at an old address, as AutoformBot writes it (graph_pages.write_moved)."""
+    script = "(function(){var to=new URL(" + json.dumps(target) + ",location.href);to.hash=location.hash;" \
+             "location.replace(to.href);})();"
+    return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n<title>Moved: {title}</title>\n'
+            f'<link rel="canonical" href="{target}">\n<script>{script}</script>\n'
+            f'<noscript><meta http-equiv="refresh" content="0; url={target}"></noscript>\n</head><body>\n'
+            f'<div class="bp-dag-viewer" data-page-href="{target}" hidden></div>\n'
+            f'<p><a href="{target}">{title}</a> has moved.</p>\n</body></html>\n')
+
+
 SITE = {
     # The home page runs the explorer, which fetches the catalog its host names, and links to the catalog for download.
     "index.html": explorer("ATLAS", "",
@@ -43,16 +54,26 @@ SITE = {
                            '<p><a href="dependencies/index.json">Download the complete graph data</a>.</p>'),
     "coverage/index.html": explorer("What the sources cover - ATLAS", "../"),
     "404.html": page("ATLAS", '<script src="/assets/javascripts/bundle.js"></script>'),
-    "roadmap/index.html": explorer("ATLAS roadmap - ATLAS", "../"),
+    "wiki/index.html": explorer("ATLAS roadmap - ATLAS", "../"),
     # A page whose fallback link downloads the explorer's data, and which preloads the map's index: both must stay
     # where the links lead.
-    "roadmap/Logic/first-order-syntax/index.html": explorer(
+    "wiki/Logic/first-order-syntax/index.html": explorer(
         "First-order syntax - ATLAS", "../../../",
         '<link rel="preload" href="../../../dependencies/map/data/index.json" as="fetch" crossorigin>\n'
         '<div data-graph-src="../../../dependencies/scopes/Logic/first-order-syntax.json" '
         'data-catalog-src="../../../dependencies/index.json"></div>\n'
         '<a href="../../../dependencies/index.json" download>Download the complete graph data</a>\n'
         '<a href="../../../mathlib/Topology.Basic.html#IsOpen.union">IsOpen.union</a>'),
+    # The book's redirect pages at its old addresses under roadmap/, each naming its page under wiki/ by its canonical
+    # link: the copy leaves them out, and the site's 404 page sends their addresses on.
+    "roadmap/index.html": moved("../wiki/index.html", "ATLAS roadmap"),
+    "roadmap/Logic/first-order-syntax/index.html": moved("../../../wiki/Logic/first-order-syntax/index.html",
+                                                         "First-order syntax"),
+    # Other pages under roadmap/ are stored as the book's are: the card hook's notice at a retired address, and a
+    # redirect page whose page the site does not have.
+    "roadmap/Logic/old.html": page("This page moved - ATLAS", '<h1>This page moved</h1>\n<div class="bp-moved"><p>'
+                                   '<a href="../../wiki/Logic/first-order-syntax/index.html">Continue</a></p></div>'),
+    "roadmap/Logic/gone.html": moved("../../wiki/Logic/gone.html", "Gone"),
     # A page that runs no explorer and links to the catalog with a query and a fragment, and names it in its text and
     # at another site.
     "sources/notes.html": page("Notes - ATLAS", '<p>The catalog, dependencies/index.json:</p>\n'
@@ -88,10 +109,13 @@ SITE["dependencies/wiki-links.json"] = json.dumps({
     "schema": "autoform-wiki-links/v1", "availability": "complete", "references": [[50, 0]], "unavailable_sources": [],
     "index_sha256": hashlib.sha256(SITE["dependencies/index.json"].encode()).hexdigest()})
 PACKED = ["mathlib/Topology.Basic.html", "mathlib/Topology/topological-spaces/index.html", "mathlib/index.html",
-          "roadmap/index.html", "roadmap/Logic/first-order-syntax/index.html"]
+          "wiki/index.html", "wiki/Logic/first-order-syntax/index.html", "roadmap/Logic/gone.html",
+          "roadmap/Logic/old.html"]
 # The bundles of the stored pages, one a folder here, as none reaches the size that starts a new one.
-BUNDLES = ["mathlib/packed-0.bin", "mathlib/Topology/topological-spaces/packed-0.bin", "roadmap/packed-0.bin",
-           "roadmap/Logic/first-order-syntax/packed-0.bin"]
+BUNDLES = ["mathlib/packed-0.bin", "mathlib/Topology/topological-spaces/packed-0.bin", "wiki/packed-0.bin",
+           "wiki/Logic/first-order-syntax/packed-0.bin", "roadmap/Logic/packed-0.bin"]
+# The book's redirect pages at its old addresses, which the copy leaves out.
+LEFT_OUT = ["roadmap/index.html", "roadmap/Logic/first-order-syntax/index.html"]
 EXPLORER = ["index.html", "coverage/index.html", "dependencies/map/index.html"]
 DATA = ["dependencies/map/data/parts/0f.json", "dependencies/map/data/relations.json",
         "dependencies/map/data/search.json", "dependencies/scopes/Logic/first-order-syntax.json"]
@@ -166,7 +190,7 @@ class PackTests(unittest.TestCase):
         write_site(self.site, SITE)
         self.report = packing.pack(self.site, self.out)
 
-    def test_pages_under_mathlib_and_roadmap_become_small_pages_that_open_their_stored_copy(self):
+    def test_pages_under_mathlib_roadmap_and_wiki_become_small_pages_that_open_their_stored_copy(self):
         for path in PACKED:
             original = (self.site / path).read_bytes()
             name, at, size, member = stored_page(self.out, path)
@@ -181,7 +205,7 @@ class PackTests(unittest.TestCase):
             src, place = re.search(r'<script src="([^"]+)" data-packed="([^"]+)"></script>', small).groups()
             src, _, version = src.partition("?")
             self.assertEqual(posixpath.normpath(posixpath.join(posixpath.dirname(path), src)), packing.LOADER_PATH)
-            self.assertEqual(version, "v=3")
+            self.assertEqual(version, "v=4")
             self.assertEqual(place, f"packed-0.bin,{at},{size},{member[-8:].hex()}")
             self.assertEqual(small.count("<script"), 1)
             # A note that says why the page needs JavaScript, shown after two seconds, in one block of the archive.
@@ -189,14 +213,14 @@ class PackTests(unittest.TestCase):
             self.assertIn("p{animation:h 2s step-end}@keyframes h{0%{visibility:hidden}}", small)
             self.assertLess(small.index("<p>"), small.index("<script"))
             self.assertLessEqual(len(small.encode()), 512)
-        logic = "roadmap/Logic/first-order-syntax/index.html"
+        logic = "wiki/Logic/first-order-syntax/index.html"
         self.assertEqual(copied(logic), SITE[logic].replace('<a href="../../../dependencies/index.json" download>',
                                                             '<a href="../../../dependencies/index.json.gz" download>')
                          .encode())
         self.assertIn(b'data-catalog-src="../../../dependencies/index.json"', copied(logic))
         member = packing.deflate((self.site / "mathlib/Topology/topological-spaces/index.html").read_bytes())
         # The place ends with the member's gzip trailer, its CRC-32 and length, by which the loader knows the member.
-        self.assertIn(f'src="../../../javascripts/pages-packing.js?v=3" data-packed="packed-0.bin,0,{len(member)},'
+        self.assertIn(f'src="../../../javascripts/pages-packing.js?v=4" data-packed="packed-0.bin,0,{len(member)},'
                       f'{member[-8:].hex()}"',
                       (self.out / "mathlib/Topology/topological-spaces/index.html").read_text())
         # A folder's bundle holds its pages one after another, in the order of their paths, and nothing else.
@@ -210,7 +234,7 @@ class PackTests(unittest.TestCase):
         # the catalog naming the catalog's stored copy, not with the site's page. The page names the stored copy in
         # its text too, so that the member of the page as built and that of the page as rewritten have one length:
         # the member deflated from the page as built then fits the place that the small page names.
-        path = "roadmap/Same/index.html"
+        path = "wiki/Same/index.html"
         built = page("Same - ATLAS", '<p>The catalog, stored as dependencies/index.json.gz.</p>\n'
                                      '<a href="../../dependencies/index.json">catalog</a>').encode()
         rewritten, changed = packing.pages_links(path, built)
@@ -227,13 +251,13 @@ class PackTests(unittest.TestCase):
         data = bundle.read_bytes()
         bundle.write_bytes(data[:at] + packing.deflate(built) + data[at + size:])
         errors = packing.check(site, out)
-        self.assertIn(f"{path}: its member in roadmap/Same/{name} at {at}, {size} bytes, does not inflate to the page",
+        self.assertIn(f"{path}: its member in wiki/Same/{name} at {at}, {size} bytes, does not inflate to the page",
                       errors)
-        self.assertIn(f"{path}: does not come back from roadmap/Same/{name} at {at}, {size} bytes, as the member pack "
+        self.assertIn(f"{path}: does not come back from wiki/Same/{name} at {at}, {size} bytes, as the member pack "
                       "writes", errors)
 
     def test_a_folder_s_pages_start_a_new_bundle_where_the_next_would_take_one_past_the_limit(self):
-        pages = {f"roadmap/Big/p{n:02}.html": page(f"Page {n} - ATLAS", os.urandom(200).hex()) for n in range(30)}
+        pages = {f"wiki/Big/p{n:02}.html": page(f"Page {n} - ATLAS", os.urandom(200).hex()) for n in range(30)}
         site, out = self.root / "site-big", self.root / "out-big"
         write_site(site, {**SITE, **pages})
         sizes = [len(packing.deflate((site / path).read_bytes())) for path in sorted(pages)]
@@ -251,35 +275,35 @@ class PackTests(unittest.TestCase):
             self.assertEqual(place, (f"packed-{number}.bin", at, size))
             at += size
         self.assertGreater(number, 2)
-        self.assertEqual(sorted(p for p in tree(out) if p.startswith("roadmap/Big/") and p.endswith(".bin")),
-                         [f"roadmap/Big/packed-{n}.bin" for n in range(number + 1)])
+        self.assertEqual(sorted(p for p in tree(out) if p.startswith("wiki/Big/") and p.endswith(".bin")),
+                         [f"wiki/Big/packed-{n}.bin" for n in range(number + 1)])
         for n in range(number + 1):
-            self.assertLessEqual((out / f"roadmap/Big/packed-{n}.bin").stat().st_size, limit)
+            self.assertLessEqual((out / f"wiki/Big/packed-{n}.bin").stat().st_size, limit)
         # A member that fills a bundle exactly to the limit stays in it; the next one starts a new bundle.
         packing.BUNDLE_LIMIT = sum(sizes[:7])
         packing.pack(site, self.root / "out-exact")
         self.assertEqual(packing.check(site, self.root / "out-exact"), [])
         self.assertEqual([stored_page(self.root / "out-exact", path)[:2] for path in sorted(pages)[6:8]],
                          [("packed-0.bin", sum(sizes[:6])), ("packed-1.bin", 0)])
-        self.assertEqual((self.root / "out-exact/roadmap/Big/packed-0.bin").stat().st_size, packing.BUNDLE_LIMIT)
+        self.assertEqual((self.root / "out-exact/wiki/Big/packed-0.bin").stat().st_size, packing.BUNDLE_LIMIT)
         # A page larger than the limit has a bundle of its own.
         packing.BUNDLE_LIMIT = 10
         packing.pack(site, self.root / "out-tiny")
         self.assertEqual(packing.check(site, self.root / "out-tiny"), [])
-        self.assertEqual(stored_page(self.root / "out-tiny", "roadmap/Big/p29.html")[:2], ("packed-29.bin", 0))
+        self.assertEqual(stored_page(self.root / "out-tiny", "wiki/Big/p29.html")[:2], ("packed-29.bin", 0))
 
     def test_every_page_loads_the_loader_by_its_versioned_address(self):
         # The small pages and the pages that run the explorer or the map name one address of the loader, with the
         # version of the small page's format as its query, so that a browser never pairs a new small page with an
         # older loader it cached; check requires it, as stub and loader_tag write it.
-        self.assertEqual(packing.LOADER_VERSION, "?v=3")
+        self.assertEqual(packing.LOADER_VERSION, "?v=4")
         for path in PACKED + EXPLORER:
             self.assertEqual(re.findall(r'<script src="(?:\.\./)*javascripts/pages-packing\.js([^"]*)"',
-                                        (self.out / path).read_text()), ["?v=3"], path)
+                                        (self.out / path).read_text()), ["?v=4"], path)
         out = self.root / "unversioned"
         shutil.copytree(self.out, out)
         for path in (PACKED[0], EXPLORER[0]):
-            (out / path).write_bytes((out / path).read_bytes().replace(b"pages-packing.js?v=3", b"pages-packing.js"))
+            (out / path).write_bytes((out / path).read_bytes().replace(b"pages-packing.js?v=4", b"pages-packing.js"))
         errors = packing.check(self.site, out)
         self.assertIn(f"{EXPLORER[0]}: is not the site's page with {packing.LOADER_PATH} loaded first in its head "
                       "and its links to the catalog naming its stored copy", errors)
@@ -292,7 +316,7 @@ class PackTests(unittest.TestCase):
             src = re.match(rb'(?s).*?<head><script src="([^"]+)"></script>', packed).group(1).decode()
             file, _, version = src.partition("?")
             self.assertEqual(posixpath.normpath(posixpath.join(posixpath.dirname(path), file)), packing.LOADER_PATH)
-            self.assertEqual(version, "v=3")
+            self.assertEqual(version, "v=4")
             self.assertEqual(packed.replace(f'<script src="{src}"></script>'.encode(), b"", 1), copied(path))
             self.assertLess(packed.index(b"pages-packing.js"), packed.index(b"<script", packed.index(b"</script>")))
 
@@ -321,7 +345,7 @@ class PackTests(unittest.TestCase):
         # the loader's rule, is_data, leaves it out.
         self.assertTrue(packing.is_stored(MANIFEST))
         self.assertFalse(packing.is_data(MANIFEST))
-        for path in ("roadmap/publication.json", "publication.json.gz", "Publication.json", "tasks.json"):
+        for path in ("wiki/publication.json", "publication.json.gz", "Publication.json", "tasks.json"):
             self.assertFalse(packing.is_stored(path), path)
         self.assertEqual(packing.check(self.site, self.out), [])
         # check fails if the stored copy is missing, is not gzip, or does not inflate to the site's file, and if the
@@ -350,21 +374,22 @@ class PackTests(unittest.TestCase):
     def test_every_other_file_is_copied_unchanged_and_the_loader_is_added(self):
         packed = tree(self.out)
         for path, content in SITE.items():
-            if path not in PACKED + EXPLORER + DATA + REWRITTEN + LINKING + [MANIFEST]:
+            if path not in PACKED + EXPLORER + DATA + REWRITTEN + LINKING + LEFT_OUT + [MANIFEST]:
                 self.assertEqual(packed[path], content.encode(), path)
         # A page that runs no explorer is changed in its links to the catalog alone; text and other sites are not.
         self.assertEqual(packed["sources/notes.html"], SITE["sources/notes.html"].replace(
             "'../dependencies/index.json?v=2#nodes'", "'../dependencies/index.json.gz?v=2#nodes'").encode())
         self.assertEqual(packed["sources/notes.html"], copied("sources/notes.html"))
         self.assertEqual(packed[packing.LOADER_PATH], (ROOT / "scripts" / "website" / "pages_packing.js").read_bytes())
-        self.assertEqual(set(packed), set(SITE) - set(DATA) - {MANIFEST}
+        self.assertEqual(set(packed), set(SITE) - set(DATA) - {MANIFEST} - set(LEFT_OUT)
                          | {f"{p}.gz" for p in DATA + [MANIFEST, CATALOG]} | set(BUNDLES) | {packing.LOADER_PATH})
         # Every address a page of the copy links to, preloads or loads still has its file: the data download, now the
         # catalog's stored copy, the map's index and the Mathlib page's small page among them. So does every file that
         # the copy's catalog names. No page links to the catalog's own address, which holds only a note.
         links = set()
         for path, content in SITE.items():
-            if path.endswith(".html"):
+            # The pages of the copy, but the redirect page whose page the site does not have, which links nowhere.
+            if path.endswith(".html") and path not in LEFT_OUT + ["roadmap/Logic/gone.html"]:
                 links |= {posixpath.normpath(posixpath.join(posixpath.dirname(path), href))
                           for href in LINK.findall(copied(path).decode())}
         catalog = json.loads(gzip.decompress(packed["dependencies/index.json.gz"]))["nodes"]
@@ -425,13 +450,15 @@ class PackTests(unittest.TestCase):
         deflated = sum((self.out / f"{p}.gz").stat().st_size for p in DATA)
         manifest = (self.out / f"{MANIFEST}.gz").stat().st_size
         loaded = sum((self.out / p).stat().st_size for p in EXPLORER)
-        pages, data, others, rewritten, linking = (sum(sizes[p] for p in paths)
-                                                   for paths in (PACKED, DATA, EXPLORER, REWRITTEN, LINKING))
+        pages, data, others, rewritten, linking, left = (sum(sizes[p] for p in paths) for paths in
+                                                         (PACKED, DATA, EXPLORER, REWRITTEN, LINKING, LEFT_OUT))
         written = sum((self.out / p).stat().st_size for p in [f"{CATALOG}.gz"] + REWRITTEN)
         total = sum(len(content) for content in tree(self.out).values())
         self.assertEqual(self.report, [
-            f"pages under mathlib/ and roadmap/: 5 pages, {pages:,} bytes, stored with their small pages in "
-            f"{stored:,} bytes, in 4 bundles of 4 folders",
+            f"pages under mathlib/, roadmap/ and wiki/: 7 pages, {pages:,} bytes, stored with their small pages in "
+            f"{stored:,} bytes, in 5 bundles of 5 folders",
+            f"the book's redirect pages at its old addresses under roadmap/, left out for the 404 page to send on to "
+            f"wiki/: 2 pages, {left:,} bytes",
             f"the data under dependencies/map/data/, dependencies/scopes/, dependencies/chapters/ but the map's "
             f"index.json: 4 files, {data:,} bytes, stored in {deflated:,} bytes",
             f"publication.json, Autoform's manifest of the render, stored as publication.json.gz alone: 1 files, "
@@ -443,11 +470,38 @@ class PackTests(unittest.TestCase):
             f"2 files, {rewritten:,} -> {written:,} bytes",
             f"links to dependencies/index.json, naming dependencies/index.json.gz instead: 3 links in 3 pages, of "
             f"which 1 other pages, {linking:,} -> {linking + 3:,} bytes",
-            f"other files, copied unchanged: {len(SITE) - 16} files, "
-            f"{sum(sizes.values()) - pages - data - sizes[MANIFEST] - others - rewritten - linking:,} bytes",
-            f"site: {len(SITE)} files, {sum(sizes.values()):,} bytes -> {len(SITE) + 6} files, {total:,} bytes, "
+            f"other files, copied unchanged: {len(SITE) - 20} files, "
+            f"{sum(sizes.values()) - left - pages - data - sizes[MANIFEST] - others - rewritten - linking:,} bytes",
+            f"site: {len(SITE)} files, {sum(sizes.values()):,} bytes -> {len(SITE) + 5} files, {total:,} bytes, "
             f"with {packing.LOADER_PATH}",
         ])
+
+    def test_the_books_redirect_pages_at_its_old_addresses_are_left_out(self):
+        # A page under roadmap/ is left out when its canonical link names the file at the same path under wiki/, which
+        # the site has; check then requires it to be absent. Nothing else under roadmap/ is: the card hook's notice and
+        # a redirect page whose page the site does not have are stored as the book's pages are.
+        self.assertEqual(packing.left_out(self.site, packing.site_files(self.site)), set(LEFT_OUT))
+        for path in LEFT_OUT:
+            self.assertFalse((self.out / path).exists(), path)
+        out = self.root / "with-redirect"
+        shutil.copytree(self.out, out)
+        (out / LEFT_OUT[0]).write_text(SITE[LEFT_OUT[0]], encoding="utf-8")
+        self.assertEqual(packing.check(self.site, out), [f"{LEFT_OUT[0]}: not a file of the packed site"])
+        # The canonical link is read as the page writes it, escaped and percent-encoded; a page that names another
+        # page under wiki/, or that is too large to be a redirect page, is no redirect page of the book's.
+        cases = {
+            "roadmap/Logic/a b.html": (moved("../../wiki/Logic/a%20b.html", "A &amp; B"), True),
+            "roadmap/Logic/q.html": (moved("../../wiki/Logic/q.html?x=1&amp;y=2", "Q"), True),
+            "roadmap/Logic/other.html": (moved("../../wiki/Logic/a%20b.html", "Other"), False),
+            "roadmap/Logic/large.html": (moved("../../wiki/Logic/large.html", "L" * packing.REDIRECT_LIMIT), False),
+            "roadmap/Logic/none.html": (page("No canonical"), False),
+            "mathlib/Logic/x.html": (moved("../../wiki/Logic/x.html", "Not the book"), False),
+        }
+        site = self.root / "cases"
+        write_site(site, {**{path: content for path, (content, _) in cases.items()},
+                          **{f"wiki/{path.split('/', 1)[1]}": page("Live") for path in cases}})
+        self.assertEqual(packing.left_out(site, packing.site_files(site)),
+                         {path for path, (_, left) in cases.items() if left})
 
     def test_check_reports_every_departure_from_the_site(self):
         mathlib_page, explorer_page = PACKED[0], EXPLORER[1]
@@ -563,9 +617,9 @@ class PackTests(unittest.TestCase):
             shutil.copyfile(self.site / LINKING[0], out / LINKING[0])
 
         def stored_link(out):
-            # The roadmap page stored as the site has it, its download link at the catalog's own address, with the
+            # The book page stored as the site has it, its download link at the catalog's own address, with the
             # small page that names that member: the member is not the one pack writes.
-            path = "roadmap/Logic/first-order-syntax/index.html"
+            path = "wiki/Logic/first-order-syntax/index.html"
             member = packing.deflate(SITE[path].encode())
             (out / path).write_bytes(packing.stub(path, SITE[path].encode(), "packed-0.bin", 0, member))
             (out / posixpath.dirname(path) / "packed-0.bin").write_bytes(member)
@@ -615,7 +669,7 @@ class PackTests(unittest.TestCase):
                            "head and its links to the catalog naming its stored copy",
             other_link: f"{LINKING[0]}: differs from the site's file with its links to the catalog naming its stored "
                         "copy",
-            stored_link: "roadmap/Logic/first-order-syntax/index.html: not the small page that opens it from "
+            stored_link: "wiki/Logic/first-order-syntax/index.html: not the small page that opens it from "
                          "packed-0.bin, with its member's length and trailer",
             missing_scope: f"dependencies/index.json: a data_url names {DATA[3]}.gz, which is not a file",
             stale_wiki_links: "dependencies/wiki-links.json: is not the site's file bound to the packed",
@@ -659,7 +713,7 @@ class PackTests(unittest.TestCase):
     def test_check_fails_on_a_page_that_links_to_preloads_or_loads_a_stored_data_file(self):
         stored = "dependencies/map/data/search.json"
         cases = {
-            "link": ("roadmap/Logic/first-order-syntax/index.html",
+            "link": ("wiki/Logic/first-order-syntax/index.html",
                      '<a href="../../../dependencies/map/data/search.json">'),
             "preload": ("index.html",
                         '<link rel="preload" href="dependencies/map/data/search.json" as="fetch" crossorigin>'),
@@ -718,7 +772,7 @@ class PackTests(unittest.TestCase):
 
     def test_pack_refuses_what_it_cannot_store_faithfully(self):
         cases = {
-            "collision": {"roadmap/packed-0.bin": "a bundle's name"},
+            "collision": {"wiki/packed-0.bin": "a bundle's name"},
             "mathlib-collision": {"mathlib/Topology/packed-12.bin": "a bundle's name"},
             "data-collision": {"dependencies/map/data/search.json.gz": "stored already"},
             "manifest-collision": {"publication.json.gz": "stored already"},
@@ -823,17 +877,17 @@ def loader_files() -> dict[str, bytes]:
            b"<p>This page is stored compressed: it opens with JavaScript.</p>"
            b'<script src="../../javascripts/pages-packing.js" data-packed-page="index.html.gz"></script>\n')
     return {
-        "roadmap/Logic/a.html": packing.stub("roadmap/Logic/a.html", OTHER, "packed-0.bin", 0, other),
-        "roadmap/Logic/index.html": packing.stub("roadmap/Logic/index.html", LOGIC, "packed-0.bin", len(other),
+        "wiki/Logic/a.html": packing.stub("wiki/Logic/a.html", OTHER, "packed-0.bin", 0, other),
+        "wiki/Logic/index.html": packing.stub("wiki/Logic/index.html", LOGIC, "packed-0.bin", len(other),
                                                  logic),
-        "roadmap/Logic/packed-0.bin": other + logic,
-        "roadmap/Old/index.html": old,
+        "wiki/Logic/packed-0.bin": other + logic,
+        "wiki/Old/index.html": old,
         # Small pages of the old form that name a stored file outside their folder: neither is fetched.
-        "roadmap/Evil/index.html": old.replace(b'"index.html.gz"', b'"https://evil.test/x.gz"'),
-        "roadmap/Up/index.html": old.replace(b'"index.html.gz"', b'"../Old/index.html.gz"'),
-        "roadmap/Old/index.html.gz": packing.deflate(OLD),
-        "roadmap/Gone/index.html": packing.stub("roadmap/Gone/index.html", LOGIC, "packed-0.bin", 0, logic),
-        "roadmap/plain.html": b"<p>A page as built</p>",
+        "wiki/Evil/index.html": old.replace(b'"index.html.gz"', b'"https://evil.test/x.gz"'),
+        "wiki/Up/index.html": old.replace(b'"index.html.gz"', b'"../Old/index.html.gz"'),
+        "wiki/Old/index.html.gz": packing.deflate(OLD),
+        "wiki/Gone/index.html": packing.stub("wiki/Gone/index.html", LOGIC, "packed-0.bin", 0, logic),
+        "wiki/plain.html": b"<p>A page as built</p>",
         "dependencies/map/data/parts/0f.json.gz": packing.deflate(b'{"parts": {"Logic": {}}}'),
         "dependencies/scopes/Logic/x.json.gz": packing.deflate(b'{"nodes": []}'),
         "dependencies/chapters/Logic.json.gz": packing.deflate(b'{"nodes": [1]}'),
@@ -841,11 +895,11 @@ def loader_files() -> dict[str, bytes]:
         # The catalog, stored as the copy stores it: gzipped, with the note at its address.
         "dependencies/index.json": packing.CATALOG_NOTE,
         "dependencies/index.json.gz": packing.deflate(CATALOG_TEXT),
-        **deployed("roadmap/F", EQUAL, ["p2", "p3"]), **deployed("roadmap/F", EQUAL, ["p1", "p2", "p3"], "stale:"),
-        **deployed("roadmap/G", UNEQUAL, ["q2", "q3"]), **deployed("roadmap/G", UNEQUAL, ["q1", "q2", "q3"], "stale:"),
+        **deployed("wiki/F", EQUAL, ["p2", "p3"]), **deployed("wiki/F", EQUAL, ["p1", "p2", "p3"], "stale:"),
+        **deployed("wiki/G", UNEQUAL, ["q2", "q3"]), **deployed("wiki/G", UNEQUAL, ["q1", "q2", "q3"], "stale:"),
         # H: the same deploy, but with the bundle of the deploy before in the browser's cache, and no stale small page.
-        **deployed("roadmap/H", EQUAL, ["p2", "p3"]),
-        "stale:roadmap/H/packed-0.bin": deployed("roadmap/H", EQUAL, ["p1", "p2", "p3"])["roadmap/H/packed-0.bin"],
+        **deployed("wiki/H", EQUAL, ["p2", "p3"]),
+        "stale:wiki/H/packed-0.bin": deployed("wiki/H", EQUAL, ["p1", "p2", "p3"])["wiki/H/packed-0.bin"],
     }
 
 
@@ -854,7 +908,7 @@ def loader_files() -> dict[str, bytes]:
 # sends the whole bundle but its last byte, "wrong", which sends a range one byte later than asked, or "end", which
 # sends the range asked but its last byte; a "stale:" small page in place of the current one, as a browser's cache
 # does, unless the request is made past the cache ("no-cache"), or always in mode "stale"; it refuses a redirect it was
-# told to refuse, as the browser does; every other GET under roadmap/ or mathlib/, or of a .gz or a bundle, finds
+# told to refuse, as the browser does; every other GET under wiki/ or mathlib/, or of a .gz or a bundle, finds
 # nothing; any other request is answered "plain". It records each request: method, URL, credentials, whether its
 # signal is aborted, redirect, range, cache mode and body.
 SERVER = r"""
@@ -890,7 +944,7 @@ async function server(input, init) {
     const type = file.endsWith(".html") ? "text/html" : "application/octet-stream";
     return new Response(data, {headers: {"Content-Type": file.endsWith(".gz") ? "application/gzip" : type}});
   }
-  if (/^(roadmap|mathlib)\//.test(file) || /\.(gz|bin)$/.test(file)) return new Response("missing", {status: 404});
+  if (/^(roadmap|wiki|mathlib)\//.test(file) || /\.(gz|bin)$/.test(file)) return new Response("missing", {status: 404});
   return new Response("plain");
 }
 """
@@ -903,24 +957,25 @@ class LoaderTests(unittest.TestCase):
 
     SITE_URL = "https://example.test/atlas-lean/"
     # The paths below the site's root that a fetch may name; whether each is stored must follow pack_pages_site.py.
-    PATHS = ["mathlib/Topology.Basic.html", "mathlib/index.html", "roadmap/index.html", "roadmap/Logic/a%20b.html",
-             "roadmap/Logic/", "index.html", "coverage/index.html", "404.html", "dependencies/index.json",
-             "dependencies/scopes/Logic/x.html", "roadmap.html", "mathlib.html", "xroadmap/a.html", "roadmap/a.json",
-             "roadmap/a.html.gz", "search/search_index.json", "dependencies/map/data/index.json",
+    PATHS = ["mathlib/Topology.Basic.html", "mathlib/index.html", "wiki/index.html", "wiki/Logic/a%20b.html",
+             "roadmap/index.html", "roadmap/Logic/a%20b.html", "roadmap.html", "xroadmap/a.html", "roadmap/a.json",
+             "wiki/Logic/", "index.html", "coverage/index.html", "404.html", "dependencies/index.json",
+             "dependencies/scopes/Logic/x.html", "wiki.html", "mathlib.html", "xwiki/a.html", "wiki/a.json",
+             "wiki/a.html.gz", "search/search_index.json", "dependencies/map/data/index.json",
              "dependencies/map/data/search.json", "dependencies/map/data/relations.json",
              "dependencies/map/data/parts/0f.json", "dependencies/map/data/parts/index.json",
              "dependencies/map/data/parts/", "dependencies/map/data/parts/0f.json.gz", "dependencies/map/data/a.html",
              "dependencies/map/data.json", "dependencies/map/index.html", "dependencies/scopes/Logic/x.json",
              "dependencies/chapters/Logic.json", "xdependencies/map/data/a.json", "dependencies/map/data/.json",
-             "tasks.json", "publication.json", "roadmap/Logic/packed-0.bin", "dependencies/index.json.gz",
+             "tasks.json", "publication.json", "wiki/Logic/packed-0.bin", "dependencies/index.json.gz",
              "dependencies/index.json.gz/", "xdependencies/index.json", "dependencies/index.json/x.json",
              "dependencies/wiki-links.json"]
     HARNESS = SERVER + r"""
 const window = {fetch: server};
 const context = {window, URL, Request, Response, DecompressionStream, TypeError, Error, String, Number,
-  location: {href: site + "roadmap/index.html", hash: ""},
-  document: {baseURI: site + "roadmap/index.html",
-             currentScript: {src: site + "javascripts/pages-packing.js?v=3", getAttribute: () => null}}};
+  location: {href: site + "wiki/index.html", hash: ""},
+  document: {baseURI: site + "wiki/index.html",
+             currentScript: {src: site + "javascripts/pages-packing.js?v=4", getAttribute: () => null}}};
 vm.createContext(context);
 const loader = fs.readFileSync(loaderPath, "utf8");
 vm.runInContext(loader, context);
@@ -933,17 +988,17 @@ async function read(promise) {
   const out = {};
   let response;
   try {
-    response = await window.fetch(site + "roadmap/Logic/index.html?v=2", {credentials: "same-origin"});
+    response = await window.fetch(site + "wiki/Logic/index.html?v=2", {credentials: "same-origin"});
     out.page = [response.status, response.headers.get("Content-Type"), response.url, response.redirected,
                 await response.text()];
   } catch (error) { out.page = [error.name, error.message]; }
-  out.first = await read(window.fetch(site + "roadmap/Logic/a.html"));
-  out.slash = await read(window.fetch(site + "roadmap/Logic/"));
-  out.old = await read(window.fetch(site + "roadmap/Old/index.html"));
-  out.plain = await read(window.fetch(site + "roadmap/plain.html"));
-  out.gone = await read(window.fetch(site + "roadmap/Gone/index.html"));
-  out.missing = await read(window.fetch(site + "roadmap/missing.html"));
-  out.redirected = await read(window.fetch(site + "roadmap/redirected.html"));
+  out.first = await read(window.fetch(site + "wiki/Logic/a.html"));
+  out.slash = await read(window.fetch(site + "wiki/Logic/"));
+  out.old = await read(window.fetch(site + "wiki/Old/index.html"));
+  out.plain = await read(window.fetch(site + "wiki/plain.html"));
+  out.gone = await read(window.fetch(site + "wiki/Gone/index.html"));
+  out.missing = await read(window.fetch(site + "wiki/missing.html"));
+  out.redirected = await read(window.fetch(site + "wiki/redirected.html"));
   // The explorer fetches the catalog at its address, which holds only a note: the answer is the stored catalog,
   // inflated, also when asked for at the stored address that the copy's pages link to.
   response = await window.fetch(site + "dependencies/index.json", {credentials: "same-origin"});
@@ -951,16 +1006,16 @@ async function read(promise) {
                  Buffer.from(await response.arrayBuffer()).toString("base64")];
   out.catalogStored = await (await window.fetch(site + "dependencies/index.json.gz")).text();
   out.data = await (await window.fetch(site + "dependencies/x.json")).text();
-  out.post = await (await window.fetch(site + "roadmap/Logic/index.html", {method: "POST", body: "{}"})).text();
+  out.post = await (await window.fetch(site + "wiki/Logic/index.html", {method: "POST", body: "{}"})).text();
   // A request object with a body reaches the browser's fetch unread.
   out.postRequest = await (await window.fetch(new Request(site + "dependencies/x.json", {method: "POST", body: "[1]"}))).text();
-  out.getRequest = await read(window.fetch(new Request(site + "roadmap/Logic/index.html")));
+  out.getRequest = await read(window.fetch(new Request(site + "wiki/Logic/index.html")));
   out.relative = await read(window.fetch("Logic/index.html"));
-  out.other = await (await window.fetch("https://other.test/atlas-lean/roadmap/Logic/index.html")).text();
-  out.outside = await (await window.fetch("https://example.test/elsewhere/roadmap/Logic/index.html")).text();
+  out.other = await (await window.fetch("https://other.test/atlas-lean/wiki/Logic/index.html")).text();
+  out.outside = await (await window.fetch("https://example.test/elsewhere/wiki/Logic/index.html")).text();
   const controller = new AbortController();
   controller.abort();
-  await read(window.fetch(site + "roadmap/Logic/index.html", {signal: controller.signal}));
+  await read(window.fetch(site + "wiki/Logic/index.html", {signal: controller.signal}));
   // The map asks for its data with a URL object and a signal, and reads it with json(); the explorer reads a file
   // with the address it asked for when the answer has none (response.url || asked).
   response = await window.fetch(new URL("parts/0f.json", site + "dependencies/map/data/"),
@@ -1000,7 +1055,7 @@ const written = [], listeners = [];
 const note = {textContent: "This page is stored compressed: it opens with JavaScript.", style: {}};
 const document = {
   baseURI: site + pagePath, body: {appendChild: (node) => node},
-  currentScript: {src: site + "javascripts/pages-packing.js?v=3",
+  currentScript: {src: site + "javascripts/pages-packing.js?v=4",
                   getAttribute: (name) => name === attribute ? value : null},
   querySelector: () => note, createElement: () => ({style: {}}), addEventListener: () => {},
   open: () => written.push("open"), write: (text) => written.push(text), close: () => written.push("close"),
@@ -1037,9 +1092,9 @@ const window = {fetch: async (input, init) => {
   return new Response("plain");
 }};
 const context = {window, URL, Request, Response, TypeError, String,
-  location: {href: site + "roadmap/index.html", hash: ""},
-  document: {baseURI: site + "roadmap/index.html",
-             currentScript: {src: site + "javascripts/pages-packing.js?v=3", getAttribute: () => null}}};
+  location: {href: site + "wiki/index.html", hash: ""},
+  document: {baseURI: site + "wiki/index.html",
+             currentScript: {src: site + "javascripts/pages-packing.js?v=4", getAttribute: () => null}}};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
 (async () => {
@@ -1048,7 +1103,7 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
   catch (error) { out.data = [error.name, error.message]; }
   try { await window.fetch(site + "dependencies/index.json"); out.catalog = "answered"; }
   catch (error) { out.catalog = [error.name, error.message]; }
-  out.page = await (await window.fetch(site + "roadmap/Logic/index.html")).text();
+  out.page = await (await window.fetch(site + "wiki/Logic/index.html")).text();
   out.index = await (await window.fetch(site + "dependencies/map/data/index.json")).text();
   out.calls = calls.map(url => url.slice(site.length));
   console.log(JSON.stringify(out));
@@ -1065,7 +1120,7 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
         self.assertEqual(out["catalog"], out["data"])
         # A stored page's address still answers with its small page, as without the loader.
         self.assertEqual([out["page"], out["index"]], ["plain", "plain"])
-        self.assertEqual(out["calls"], ["roadmap/Logic/index.html", "dependencies/map/data/index.json"])
+        self.assertEqual(out["calls"], ["wiki/Logic/index.html", "dependencies/map/data/index.json"])
 
     def test_the_explorer_s_fetch_of_a_stored_file_is_answered_with_the_inflated_file(self):
         out = self.run_node(self.HARNESS, "range", json.dumps(self.PATHS))
@@ -1110,36 +1165,36 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
         def member(url, asked, cache="default"):
             return ["GET", url, "same-origin", False, "error", asked, cache, None]
         self.assertEqual(out["calls"], [
-            ["GET", f"{site}roadmap/Logic/index.html?v=2", *stored],
-            member(f"{site}roadmap/Logic/packed-0.bin?v=2", logic),
-            ["GET", f"{site}roadmap/Logic/a.html", *stored],
-            member(f"{site}roadmap/Logic/packed-0.bin", f"bytes=0-{other - 1}"),
-            ["GET", f"{site}roadmap/Logic/index.html", *stored],
-            member(f"{site}roadmap/Logic/packed-0.bin", logic),
-            ["GET", f"{site}roadmap/Old/index.html", *stored],
-            ["GET", f"{site}roadmap/Old/index.html.gz", *stored],
-            ["GET", f"{site}roadmap/plain.html", *stored],
+            ["GET", f"{site}wiki/Logic/index.html?v=2", *stored],
+            member(f"{site}wiki/Logic/packed-0.bin?v=2", logic),
+            ["GET", f"{site}wiki/Logic/a.html", *stored],
+            member(f"{site}wiki/Logic/packed-0.bin", f"bytes=0-{other - 1}"),
+            ["GET", f"{site}wiki/Logic/index.html", *stored],
+            member(f"{site}wiki/Logic/packed-0.bin", logic),
+            ["GET", f"{site}wiki/Old/index.html", *stored],
+            ["GET", f"{site}wiki/Old/index.html.gz", *stored],
+            ["GET", f"{site}wiki/plain.html", *stored],
             # A missing bundle: the small page once more, past the cache, then the bundle's 404.
-            ["GET", f"{site}roadmap/Gone/index.html", *stored],
-            member(f"{site}roadmap/Gone/packed-0.bin", f"bytes=0-{len(packing.deflate(LOGIC)) - 1}"),
-            ["GET", f"{site}roadmap/Gone/index.html", *again],
-            member(f"{site}roadmap/Gone/packed-0.bin", f"bytes=0-{len(packing.deflate(LOGIC)) - 1}", "no-cache"),
-            ["GET", f"{site}roadmap/missing.html", *stored],
-            ["GET", f"{site}roadmap/redirected.html", *stored],
-            ["GET", f"{site}roadmap/redirected.html", *again],
+            ["GET", f"{site}wiki/Gone/index.html", *stored],
+            member(f"{site}wiki/Gone/packed-0.bin", f"bytes=0-{len(packing.deflate(LOGIC)) - 1}"),
+            ["GET", f"{site}wiki/Gone/index.html", *again],
+            member(f"{site}wiki/Gone/packed-0.bin", f"bytes=0-{len(packing.deflate(LOGIC)) - 1}", "no-cache"),
+            ["GET", f"{site}wiki/missing.html", *stored],
+            ["GET", f"{site}wiki/redirected.html", *stored],
+            ["GET", f"{site}wiki/redirected.html", *again],
             ["GET", f"{site}dependencies/index.json.gz", *stored],
             ["GET", f"{site}dependencies/index.json.gz", *stored],
             ["GET", f"{site}dependencies/x.json", *plain],
-            ["POST", f"{site}roadmap/Logic/index.html", "same-origin", False, "follow", None, "default", "{}"],
+            ["POST", f"{site}wiki/Logic/index.html", "same-origin", False, "follow", None, "default", "{}"],
             ["POST", f"{site}dependencies/x.json", "same-origin", False, "follow", None, "default", "[1]"],
-            ["GET", f"{site}roadmap/Logic/index.html", *stored],
-            member(f"{site}roadmap/Logic/packed-0.bin", logic),
-            ["GET", f"{site}roadmap/Logic/index.html", *stored],
-            member(f"{site}roadmap/Logic/packed-0.bin", logic),
-            ["GET", "https://other.test/atlas-lean/roadmap/Logic/index.html", *plain],
-            ["GET", "https://example.test/elsewhere/roadmap/Logic/index.html", *plain],
-            ["GET", f"{site}roadmap/Logic/index.html", "same-origin", True, "error", None, "default", None],
-            ["GET", f"{site}roadmap/Logic/packed-0.bin", "same-origin", True, "error", logic, "default", None],
+            ["GET", f"{site}wiki/Logic/index.html", *stored],
+            member(f"{site}wiki/Logic/packed-0.bin", logic),
+            ["GET", f"{site}wiki/Logic/index.html", *stored],
+            member(f"{site}wiki/Logic/packed-0.bin", logic),
+            ["GET", "https://other.test/atlas-lean/wiki/Logic/index.html", *plain],
+            ["GET", "https://example.test/elsewhere/wiki/Logic/index.html", *plain],
+            ["GET", f"{site}wiki/Logic/index.html", "same-origin", True, "error", None, "default", None],
+            ["GET", f"{site}wiki/Logic/packed-0.bin", "same-origin", True, "error", logic, "default", None],
             ["GET", f"{site}dependencies/map/data/parts/0f.json.gz", *stored],
             ["GET", f"{site}dependencies/map/data/parts/0f.json.gz", *stored],
             ["GET", f"{site}dependencies/map/data/index.json", *plain],
@@ -1151,7 +1206,7 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
             ["GET", f"{site}dependencies/other/x.json", *plain],
             ["GET", f"{site}dependencies/other/x.json.gz", *plain],
         ])
-        self.assertIn("roadmap/Logic/packed-0.bin", files)
+        self.assertIn("wiki/Logic/packed-0.bin", files)
         # The script asks for the small page at a stored page's own address, and for a stored data file's .gz, also
         # when asked for that .gz, both never redirected; every other address goes to the browser's fetch as it came.
         # The manifest, which pack stores gzipped too but no page fetches, and a bundle, are fetched as they came.
@@ -1168,8 +1223,8 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
         self.assertEqual([out["rule"][self.PATHS.index(path)] for path in ("dependencies/index.json",
                                                                            "dependencies/index.json.gz")],
                          [["dependencies/index.json.gz", "error"]] * 2)
-        self.assertEqual(out["rule"][self.PATHS.index("roadmap/Logic/packed-0.bin")],
-                         ["roadmap/Logic/packed-0.bin", "follow"])
+        self.assertEqual(out["rule"][self.PATHS.index("wiki/Logic/packed-0.bin")],
+                         ["wiki/Logic/packed-0.bin", "follow"])
 
     # The explorer on a page of a packed copy: it fetches the catalog its host names and hashes the bytes of the answer,
     # as Autoform's navigation does before it takes the wiki layer, which must name that SHA-256; and the download
@@ -1177,8 +1232,8 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
     CATALOG_READ = SERVER + r"""
 const window = {fetch: server};
 const context = {window, URL, Request, Response, DecompressionStream, TypeError, Error, String, Number, Uint8Array,
-  Math, location: {href: site + "roadmap/index.html", hash: ""},
-  document: {baseURI: site + "roadmap/Logic/first-order-syntax/index.html",
+  Math, location: {href: site + "wiki/index.html", hash: ""},
+  document: {baseURI: site + "wiki/Logic/first-order-syntax/index.html",
              currentScript: {src: site + "javascripts/pages-packing.js", getAttribute: () => null}}};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
@@ -1317,13 +1372,13 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
                          [["Error", "the stored page does not match its bundle"], "<p>Logic</p>"])
 
     def test_an_old_small_page_opens_only_a_stored_file_of_its_folder(self):
-        out = self.run_node(self.EXPLORE, "range", json.dumps(["roadmap/Evil/index.html", "roadmap/Up/index.html",
-                                                               "roadmap/Old/index.html"]))
+        out = self.run_node(self.EXPLORE, "range", json.dumps(["wiki/Evil/index.html", "wiki/Up/index.html",
+                                                               "wiki/Old/index.html"]))
         refused = ["Error", "the small page names no stored page of its folder"]
         self.assertEqual(out["answers"], [refused, refused, [200, "<p>Old</p>"]])
         self.assertEqual([call[0] for call in out["calls"]],
-                         ["roadmap/Evil/index.html", "roadmap/Evil/index.html", "roadmap/Up/index.html",
-                          "roadmap/Up/index.html", "roadmap/Old/index.html", "roadmap/Old/index.html.gz"])
+                         ["wiki/Evil/index.html", "wiki/Evil/index.html", "wiki/Up/index.html",
+                          "wiki/Up/index.html", "wiki/Old/index.html", "wiki/Old/index.html.gz"])
 
     # The explorer's fetch of each page of PAGES (argv), after the server's files: each answer's status and text, or
     # the error, and the requests.
@@ -1332,7 +1387,7 @@ const window = {fetch: server};
 const context = {window, URL, Request, Response, DecompressionStream, TypeError, Error, String, Number, Uint8Array,
   Math, location: {href: site + "index.html", hash: ""},
   document: {baseURI: site + "index.html",
-             currentScript: {src: site + "javascripts/pages-packing.js?v=3", getAttribute: () => null}}};
+             currentScript: {src: site + "javascripts/pages-packing.js?v=4", getAttribute: () => null}}};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
 (async () => {
@@ -1354,22 +1409,22 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
         # not check; the loader fetches the small page once more past the cache, then the member past the cache too,
         # and opens p2. With the member's retry from the cache, it would find p1 again and give up.
         size = len(packing.deflate(EQUAL["p1"]))
-        place = re.search(r'data-packed="([^"]+)"', loader_files()["roadmap/H/p2.html"].decode()).group(1)
+        place = re.search(r'data-packed="([^"]+)"', loader_files()["wiki/H/p2.html"].decode()).group(1)
         self.assertEqual(place.split(",")[1:3], ["0", str(size)])
-        out = self.run_node(self.OPEN, "range", "roadmap/H/p2.html", "data-packed", place, "")
+        out = self.run_node(self.OPEN, "range", "wiki/H/p2.html", "data-packed", place, "")
         self.assertEqual(out["written"], ["open", EQUAL["p2"].decode(), "close"])
-        self.assertEqual(out["calls"], [["roadmap/H/packed-0.bin", "same-origin", "error", f"bytes=0-{size - 1}"],
-                                        ["roadmap/H/p2.html", "same-origin", "error", None],
-                                        ["roadmap/H/packed-0.bin", "same-origin", "error", f"bytes=0-{size - 1}"]])
+        self.assertEqual(out["calls"], [["wiki/H/packed-0.bin", "same-origin", "error", f"bytes=0-{size - 1}"],
+                                        ["wiki/H/p2.html", "same-origin", "error", None],
+                                        ["wiki/H/packed-0.bin", "same-origin", "error", f"bytes=0-{size - 1}"]])
         self.assertEqual(out["caches"], ["default", "no-cache", "no-cache"])
         for mode in ("range", "whole"):
             with self.subTest(mode):
-                out = self.run_node(self.EXPLORE, mode, json.dumps(["roadmap/H/p2.html", "roadmap/H/p3.html"]))
+                out = self.run_node(self.EXPLORE, mode, json.dumps(["wiki/H/p2.html", "wiki/H/p3.html"]))
                 self.assertEqual(out["answers"], [[200, EQUAL["p2"].decode()], [200, EQUAL["p3"].decode()]])
-                self.assertEqual(out["calls"][:4], [["roadmap/H/p2.html", None, "default"],
-                                                    ["roadmap/H/packed-0.bin", f"bytes=0-{size - 1}", "default"],
-                                                    ["roadmap/H/p2.html", None, "no-cache"],
-                                                    ["roadmap/H/packed-0.bin", f"bytes=0-{size - 1}", "no-cache"]])
+                self.assertEqual(out["calls"][:4], [["wiki/H/p2.html", None, "default"],
+                                                    ["wiki/H/packed-0.bin", f"bytes=0-{size - 1}", "default"],
+                                                    ["wiki/H/p2.html", None, "no-cache"],
+                                                    ["wiki/H/packed-0.bin", f"bytes=0-{size - 1}", "no-cache"]])
 
     # The explorer's fetch of p2 in folder H, its bundle of the deploy before in the browser's cache, with a signal that
     # the page aborts while the loader fetches the small page again past the cache, after the stale member failed; as
@@ -1387,13 +1442,13 @@ const window = {fetch: browser};
 const context = {window, URL, Request, Response, DecompressionStream, TypeError, Error, String, Number, Uint8Array,
   Math, location: {href: site + "index.html", hash: ""},
   document: {baseURI: site + "index.html",
-             currentScript: {src: site + "javascripts/pages-packing.js?v=3", getAttribute: () => null}}};
+             currentScript: {src: site + "javascripts/pages-packing.js?v=4", getAttribute: () => null}}};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
 (async () => {
   let answer;
   try {
-    const response = await window.fetch(site + "roadmap/H/p2.html", {signal: controller.signal});
+    const response = await window.fetch(site + "wiki/H/p2.html", {signal: controller.signal});
     answer = [response.status, await response.text()];
   } catch (error) { answer = [error.name, error.message]; }
   console.log(JSON.stringify({answer, calls: calls.map(call => [call[1].slice(site.length), call[5], call[6]])}));
@@ -1406,9 +1461,9 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
         size = len(packing.deflate(EQUAL["p1"]))
         out = self.run_node(self.ABORT, "range")
         self.assertEqual(out["answer"][0], "AbortError")
-        self.assertEqual(out["calls"], [["roadmap/H/p2.html", None, "default"],
-                                        ["roadmap/H/packed-0.bin", f"bytes=0-{size - 1}", "default"],
-                                        ["roadmap/H/p2.html", None, "no-cache"]])
+        self.assertEqual(out["calls"], [["wiki/H/p2.html", None, "default"],
+                                        ["wiki/H/packed-0.bin", f"bytes=0-{size - 1}", "default"],
+                                        ["wiki/H/p2.html", None, "no-cache"]])
 
     def test_after_a_deploy_a_cached_small_page_never_opens_another_page(self):
         # A deploy removed the first page of F, whose pages' members have equal sizes, and of G, whose members do not:
@@ -1418,32 +1473,32 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
         # small page, the note says why; never does it open another page.
         files = loader_files()
         size = len(packing.deflate(EQUAL["p1"]))
-        stale = re.search(r'data-packed="([^"]+)"', files["stale:roadmap/F/p2.html"].decode()).group(1)
+        stale = re.search(r'data-packed="([^"]+)"', files["stale:wiki/F/p2.html"].decode()).group(1)
         self.assertEqual(stale.split(",")[1:3], [str(size), str(size)])
-        out = self.run_node(self.OPEN, "range", "roadmap/F/p2.html", "data-packed", stale, "")
+        out = self.run_node(self.OPEN, "range", "wiki/F/p2.html", "data-packed", stale, "")
         self.assertEqual(out["written"], ["open", EQUAL["p2"].decode(), "close"])
         self.assertEqual(out["calls"], [
-            ["roadmap/F/packed-0.bin", "same-origin", "error", f"bytes={size}-{2 * size - 1}"],
-            ["roadmap/F/p2.html", "same-origin", "error", None],
-            ["roadmap/F/packed-0.bin", "same-origin", "error", f"bytes=0-{size - 1}"]])
-        stale_q = re.search(r'data-packed="([^"]+)"', files["stale:roadmap/G/q2.html"].decode()).group(1)
-        out = self.run_node(self.OPEN, "range", "roadmap/G/q2.html", "data-packed", stale_q, "")
+            ["wiki/F/packed-0.bin", "same-origin", "error", f"bytes={size}-{2 * size - 1}"],
+            ["wiki/F/p2.html", "same-origin", "error", None],
+            ["wiki/F/packed-0.bin", "same-origin", "error", f"bytes=0-{size - 1}"]])
+        stale_q = re.search(r'data-packed="([^"]+)"', files["stale:wiki/G/q2.html"].decode()).group(1)
+        out = self.run_node(self.OPEN, "range", "wiki/G/q2.html", "data-packed", stale_q, "")
         self.assertEqual(out["written"], ["open", UNEQUAL["q2"].decode(), "close"])
         for mode in ("range", "whole"):
             with self.subTest(mode):
-                out = self.run_node(self.EXPLORE, mode, json.dumps(["roadmap/F/p2.html", "roadmap/G/q2.html",
-                                                                    "roadmap/F/p3.html"]))
+                out = self.run_node(self.EXPLORE, mode, json.dumps(["wiki/F/p2.html", "wiki/G/q2.html",
+                                                                    "wiki/F/p3.html"]))
                 self.assertEqual(out["answers"], [[200, EQUAL["p2"].decode()], [200, UNEQUAL["q2"].decode()],
                                                   [200, EQUAL["p3"].decode()]])
-                self.assertEqual([call for call in out["calls"] if call[0] == "roadmap/F/p2.html"],
-                                 [["roadmap/F/p2.html", None, "default"], ["roadmap/F/p2.html", None, "no-cache"]])
+                self.assertEqual([call for call in out["calls"] if call[0] == "wiki/F/p2.html"],
+                                 [["wiki/F/p2.html", None, "default"], ["wiki/F/p2.html", None, "no-cache"]])
         # A server that keeps sending the small page of the deploy before, even past the cache.
         mismatch = "the stored page does not match its bundle"
-        out = self.run_node(self.OPEN, "stale", "roadmap/F/p2.html", "data-packed", stale, "")
+        out = self.run_node(self.OPEN, "stale", "wiki/F/p2.html", "data-packed", stale, "")
         self.assertEqual(out["written"], [])
         self.assertEqual(out["note"],
                          [f"This page is stored compressed and could not be opened: {mismatch}.", "visible"])
-        out = self.run_node(self.EXPLORE, "stale", json.dumps(["roadmap/F/p2.html", "roadmap/G/q2.html"]))
+        out = self.run_node(self.EXPLORE, "stale", json.dumps(["wiki/F/p2.html", "wiki/G/q2.html"]))
         # In G, the old place runs past the new bundle's end, so the server sends a shorter range than asked.
         self.assertEqual(out["answers"],
                          [["Error", mismatch], ["Error", "the server sent another part of the stored file"]])
@@ -1451,25 +1506,25 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
     def test_a_small_page_opens_its_page_from_its_bundle(self):
         other = len(packing.deflate(OTHER))
         logic = f"bytes={other}-{other + len(packing.deflate(LOGIC)) - 1}"
-        place = re.search(r'data-packed="([^"]+)"', loader_files()["roadmap/Logic/index.html"].decode()).group(1)
+        place = re.search(r'data-packed="([^"]+)"', loader_files()["wiki/Logic/index.html"].decode()).group(1)
         for mode in ("range", "whole"):
             with self.subTest(mode):
-                out = self.run_node(self.OPEN, mode, "roadmap/Logic/index.html", "data-packed", place, "#IsOpen.union")
+                out = self.run_node(self.OPEN, mode, "wiki/Logic/index.html", "data-packed", place, "#IsOpen.union")
                 self.assertEqual(out["written"], ["open", "<p>Logic</p>", "close"])
                 self.assertEqual(out["listeners"], ["load"])
-                self.assertEqual(out["calls"], [["roadmap/Logic/packed-0.bin", "same-origin", "error", logic]])
+                self.assertEqual(out["calls"], [["wiki/Logic/packed-0.bin", "same-origin", "error", logic]])
                 self.assertEqual(out["note"][1], None)
         # A small page of the copy before bundles opens its page's own stored file.
-        out = self.run_node(self.OPEN, "range", "roadmap/Old/index.html", "data-packed-page", "index.html.gz", "")
+        out = self.run_node(self.OPEN, "range", "wiki/Old/index.html", "data-packed-page", "index.html.gz", "")
         self.assertEqual(out["written"], ["open", "<p>Old</p>", "close"])
-        self.assertEqual(out["calls"], [["roadmap/Old/index.html.gz", "same-origin", "error", None]])
+        self.assertEqual(out["calls"], [["wiki/Old/index.html.gz", "same-origin", "error", None]])
         # Another range than asked, a missing bundle or a place that pack does not write: the page is not opened, and
         # the note says why.
         for mode, path, value, why in (
-                ("wrong", "roadmap/Logic/index.html", place, "the server sent another part of the stored file"),
-                ("range", "roadmap/Gone/index.html", place, "HTTP 404"),
-                ("range", "roadmap/Logic/index.html", "packed-0.bin,0,0", None),
-                ("range", "roadmap/Logic/index.html", "../index.html,0,10," + "0" * 16, None)):
+                ("wrong", "wiki/Logic/index.html", place, "the server sent another part of the stored file"),
+                ("range", "wiki/Gone/index.html", place, "HTTP 404"),
+                ("range", "wiki/Logic/index.html", "packed-0.bin,0,0", None),
+                ("range", "wiki/Logic/index.html", "../index.html,0,10," + "0" * 16, None)):
             with self.subTest(mode=mode, path=path, value=value):
                 out = self.run_node(self.OPEN, mode, path, "data-packed", value, "")
                 self.assertEqual(out["written"], [])

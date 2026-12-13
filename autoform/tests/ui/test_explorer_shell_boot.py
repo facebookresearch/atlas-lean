@@ -145,10 +145,10 @@ def test_the_boot_script_lays_the_saved_panes_out_and_gives_the_page_back() -> N
 #: The router on the overview of a topic, 'topic', with an article 'a' on another page: how its cold start reads each
 #: fragment the boot script reads.
 _TOPIC = r"""
-const topicSpec={title:'Topic',route:absolute('roadmap/topic/index.html'),data:'../../dependencies/topic.json',scope:'topic',
+const topicSpec={title:'Topic',route:absolute('wiki/topic/index.html'),data:'../../dependencies/topic.json',scope:'topic',
   catalog:'../../dependencies/index.json'};
 const topicIndex=index();
-topicIndex.nodes.push({id:'topic',title:'Topic',kind:'scope',result:false,route:'../roadmap/topic/index.html',data_url:'topic.json',scope:'topic'});
+topicIndex.nodes.push({id:'topic',title:'Topic',kind:'scope',result:false,route:'../wiki/topic/index.html',data_url:'topic.json',scope:'topic'});
 """
 
 
@@ -256,13 +256,13 @@ def test_the_boot_script_puts_in_the_trail_of_the_statement_the_router_names() -
       assert.deepEqual(dropped.trail.items,['Home','Topic']);assert.deepEqual(dropped.f.attrs,{});
     """, fixture)
     run_router(r"""
-      const spec={title:'Cards',route:absolute('roadmap/cards.html'),data:'../dependencies/a.json',scope:'cards'};
+      const spec={title:'Cards',route:absolute('wiki/cards.html'),data:'../dependencies/a.json',scope:'cards'};
       const catalog=index();
-      catalog.nodes.push({id:'cards',title:'Cards',kind:'scope',result:false,route:'../roadmap/cards.html',data_url:'a.json',scope:'cards'});
+      catalog.nodes.push({id:'cards',title:'Cards',kind:'scope',result:false,route:'../wiki/cards.html',data_url:'a.json',scope:'cards'});
       args.anchors.forEach((anchor,n)=>catalog.nodes.push({id:'card-'+n,title:'Card '+n,kind:'node',result:true,
-        url:'scopes/a.html#node=card-'+n,route:'../roadmap/cards.html#'+anchor,data_url:'a.json',scope:'cards'}));
+        url:'scopes/a.html#node=card-'+n,route:'../wiki/cards.html#'+anchor,data_url:'a.json',scope:'cards'}));
       for(const [typed,expected] of args.addresses){
-        const app=setup({initial:spec,url:new URL('roadmap/cards.html#'+typed,base).href});
+        const app=setup({initial:spec,url:new URL('wiki/cards.html#'+typed,base).href});
         app.contents.set(absolute('dependencies/index.json'),catalog);app.contents.set(spec.route,spec);
         await app.nav.start();
         assert.equal(app.commits.length,1,typed);
@@ -301,7 +301,7 @@ def test_bare_or_navigationless_hosts_do_not_start_an_interactive_client(site: P
         # The bundle's router never takes its place.
         "without the router": "Object.defineProperty(window, 'AutoformNavigation', {get() {}, set() {}, configurable: true});",
     }[host]
-    run_book(site, "roadmap/infimum-loss/", _STATIC, before=_FRAME + before, ready=False)
+    run_book(site, "wiki/infimum-loss/", _STATIC, before=_FRAME + before, ready=False)
 
 
 @pytest.mark.parametrize(("src", "served"), [
@@ -315,11 +315,11 @@ def test_a_book_in_a_folder_runs_only_the_explorer_script_its_folder_serves(
     """A book deployed at /books/demo/ whose page names an explorer script in another folder gets a 404 for it from a
     server for that folder, and must stay as published; the same script named in its own folder starts it."""
     copy = shutil.copytree(site, tmp_path / "site")
-    page = copy / "roadmap/infimum-loss/index.html"
+    page = copy / "wiki/infimum-loss/index.html"
     published = page.read_text(encoding="utf-8")
     assert published.count('src="../../javascripts/blueprint-dag.js"') == 1
     page.write_text(published.replace('src="../../javascripts/blueprint-dag.js"', f'src="{src}"'), encoding="utf-8")
-    run_book(copy, "roadmap/infimum-loss/", "const served = " + json.dumps(served) + ";\n" + r"""
+    run_book(copy, "wiki/infimum-loss/", "const served = " + json.dumps(served) + ";\n" + r"""
       await waitFor(() => document.readyState !== 'loading'); await tick(500);
       // Served, the explorer has the page and Contents; not served, nothing ran: no client, no request, the page as published.
       assert.equal(Boolean(window.AutoformNavigation), served);
@@ -333,20 +333,20 @@ def test_a_book_in_a_folder_runs_only_the_explorer_script_its_folder_serves(
 def test_cold_mount_takes_the_full_page_and_error_restores_native_reading(site: Path) -> None:
     # The book opens the first paint's reading where the reader had scrolled it, then removes the frame it was in.
     scrolled = _FRAME + "document.querySelector('.bp-book-frame .bp-reading-body').scrollTop = 240;"
-    run_book(site, "roadmap/infimum-loss/", r"""
+    run_book(site, "wiki/infimum-loss/", r"""
       assert(document.body.classList.contains('bp-dag-app-page')); assert.equal($('.bp-book-frame'), null);
       const reading = host().querySelector('.bp-reading-body');
       assert.equal(reading.querySelector('.bp-reading-source').dataset.autoformNodeId, 'infimum-loss');
       assert.equal(reading.scrollTop, 240);
     """, before=scrolled)
     # A first commit of another page, as a legacy address naming another topic asks, opens that page at its top.
-    run_book(site, "roadmap/infimum-loss/", r"""
+    run_book(site, "wiki/infimum-loss/", r"""
       assert.equal($('.bp-book-frame'), null); const reading = host().querySelector('.bp-reading-body');
       assert.equal(reading.querySelector('.bp-reading-source').dataset.autoformNodeId, 'full-supervision');
       assert.equal(reading.scrollTop, 0);
     """, hash="#node=full-supervision", before=scrolled)
     # A first page the book cannot read leaves Material's page, with the reason and a way to try again.
-    run_book(site, "roadmap/infimum-loss/", r"""
+    run_book(site, "wiki/infimum-loss/", r"""
       await waitFor(() => document.readyState !== 'loading');
       const viewer = document.querySelector('.bp-dag-viewer[data-graph-src]'), notice = viewer.querySelector('.bp-dag-loading');
       await waitFor(() => notice.querySelector('button'), 'the book never gave up');
@@ -359,7 +359,7 @@ def test_cold_mount_takes_the_full_page_and_error_restores_native_reading(site: 
       errors.length = 0;
     """, before=_FRAME + "net.fail('dependencies/chapters/infimum-loss.json');", ready=False)
     # So does a mount that fails once the book has taken the full page.
-    run_book(site, "roadmap/infimum-loss/", r"""
+    run_book(site, "wiki/infimum-loss/", r"""
       await waitFor(() => document.readyState !== 'loading');
       const viewer = document.querySelector('.bp-dag-viewer[data-graph-src]');
       await waitFor(() => viewer.classList.contains('bp-dag-integrated') && !$('.bp-book-frame'), 'the book never mounted');
@@ -370,9 +370,9 @@ def test_cold_mount_takes_the_full_page_and_error_restores_native_reading(site: 
 
 @pytest.mark.parametrize(("page", "graph"), [
     # The roadmap's own graph has no can_state statement, and its trail ends on its name, unlinked.
-    ("roadmap/", [False, False]),
+    ("wiki/", [False, False]),
     # A chapter's has one, and its trail links the chapter's own crumb to the chapter.
-    ("roadmap/infimum-loss/", [True, True]),
+    ("wiki/infimum-loss/", [True, True]),
 ], ids=["roadmap", "chapter"])
 def test_an_index_that_arrives_after_the_first_commit_renders_the_outline(
     site: Path, page: str, graph: list[bool],
@@ -394,8 +394,8 @@ def test_an_index_that_arrives_after_the_first_commit_renders_the_outline(
     """, before="net.fail('dependencies/index.json'); net.hold('dependencies/index.json');", args={"graph": graph})
 
 
-@pytest.mark.parametrize(("page", "reader"), [("roadmap/", False), ("roadmap/infimum-loss/", False),
-                                              ("roadmap/infimum-loss/#theorems-non-ambiguity-determinism", True)])
+@pytest.mark.parametrize(("page", "reader"), [("wiki/", False), ("wiki/infimum-loss/", False),
+                                              ("wiki/infimum-loss/#theorems-non-ambiguity-determinism", True)])
 def test_a_phones_first_route_already_reads_the_index(site: Path, page: str, reader: bool) -> None:
     # The router validated the index before the first commit, and the first route projects with it: on a phone, Home
     # and a chapter open on the map, and a statement's address opens its card in the reader.
@@ -427,7 +427,7 @@ def map_sites(site: Path, tmp_path_factory: pytest.TempPathFactory) -> dict[str,
 def test_a_map_script_that_fails_or_draws_nothing_leaves_one_notice_in_the_stage(
     site: Path, map_sites: dict[str, Path], outcome: str
 ) -> None:
-    run_book(map_sites.get(outcome, site), "roadmap/infimum-loss/", r"""
+    run_book(map_sites.get(outcome, site), "wiki/infimum-loss/", r"""
       const stage = host().querySelector('.bp-dag-stage'), notes = name => stage.querySelectorAll('.bp-dag-map-' + name);
       const script = Array.from(document.head.querySelectorAll('script')).find(node => /project-map\.js$/.test(node.src));
       assert.equal(script.src, root + 'javascripts/project-map.js');
@@ -478,14 +478,14 @@ assert.equal(crumb.querySelectorAll('li').length, 4); assert(!folded());
 
 
 def test_without_a_resize_observer_a_window_resize_refolds_the_trail_at_once(site: Path) -> None:
-    run_book(site, "roadmap/infimum-loss/", _TRAIL + r"""
+    run_book(site, "wiki/infimum-loss/", _TRAIL + r"""
       width = 300; emit(window, 'resize'); assert(folded()); assert.equal(frames, 0);
       width = 800; emit(window, 'resize'); assert(!folded());
     """, hash="#theorems-non-ambiguity-determinism", before="window.ResizeObserver = undefined;")
 
 
 def test_resize_notifications_refold_once_a_frame_and_none_after_the_host_is_gone(site: Path) -> None:
-    run_book(site, "roadmap/infimum-loss/", _TRAIL + r"""
+    run_book(site, "wiki/infimum-loss/", _TRAIL + r"""
       const stage = host().querySelector('.bp-dag-stage');
       // A burst of reports asks for one frame, and the trail refolds when it comes, out of the observers' delivery.
       width = 300; notify(crumb); notify(stage); notify(crumb); assert.equal(frames, 1); assert(!folded());
@@ -502,7 +502,7 @@ def test_resize_notifications_refold_once_a_frame_and_none_after_the_host_is_gon
 
 
 def test_back_between_the_page_swap_and_materials_notice_leaves_the_title_and_the_old_reading(site: Path) -> None:
-    run_book(site, "roadmap/", r"""
+    run_book(site, "wiki/", r"""
       assert(click($('.bp-dag-navigation-link[data-navigation-node-id="infimum-loss"]')));
       await waitFor(() => document.title === 'Infimum Loss milestone', 'the chapter never opened'); await tick(200);
       // Material's instant navigation swaps the page's content out, then tells its subscribers. Back in between still
@@ -510,13 +510,13 @@ def test_back_between_the_page_swap_and_materials_notice_leaves_the_title_and_th
       // the book taken out of it: the title and the old reading stay as they were.
       const reading = host().querySelector('.bp-reading-body'), kept = reading.innerHTML;
       $('.bp-explorer-page').remove(); await back();
-      assert.equal(location.href, root + 'roadmap/index.html');
+      assert.equal(location.href, root + 'wiki/index.html');
       assert.equal(document.title, 'Infimum Loss milestone'); assert.equal(reading.innerHTML, kept);
     """)
 
 
 def test_the_shipped_bundle_opens_a_searched_statement_on_the_bundled_example_and_back_returns(site: Path) -> None:
-    run_book(site, "roadmap/", r"""
+    run_book(site, "wiki/", r"""
       // The explorer has the page, Contents lists the chapters, and the book has asked for the optional wiki layer the
       // index's digest verifies.
       assert(document.body.classList.contains('bp-dag-app-page')); assert.equal(document.title, 'Thesis roadmap');
@@ -527,11 +527,11 @@ def test_the_shipped_bundle_opens_a_searched_statement_on_the_bundled_example_an
       await tick(100); const results = $$('.bp-dag-search-results button');
       assert.equal(results.length, 1); assert(results[0].textContent.startsWith('Non-ambiguity determinism'));
       click(results[0]); await waitFor(() => $('.bp-reading-current'), 'the statement never opened');
-      assert.equal(location.href, root + 'roadmap/infimum-loss/index.html#theorems-non-ambiguity-determinism');
+      assert.equal(location.href, root + 'wiki/infimum-loss/index.html#theorems-non-ambiguity-determinism');
       assert.equal(document.title, 'Non-ambiguity determinism');
       assert($('.bp-reading-current').textContent.includes('CabannesThesis.nonAmbiguous_determinism'));
       // Back returns to the roadmap's page.
-      await back(); assert.equal(location.href, root + 'roadmap/index.html'); assert.equal(document.title, 'Thesis roadmap');
+      await back(); assert.equal(location.href, root + 'wiki/index.html'); assert.equal(document.title, 'Thesis roadmap');
       assert.equal($('.bp-reading-current'), null);
       assert.equal(host().querySelector('.bp-reading-body .bp-reading-source').dataset.autoformNodeId, 'roadmap');
     """)

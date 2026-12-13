@@ -17,7 +17,7 @@ from autoform_cli.ui import project_map
 from tests.explorer_fixture import ARTICLE, ORIGIN, build_site, run_book
 from tests.facts_fixture import write_annotated
 
-HERE = "roadmap/here/index.html"
+HERE = "wiki/here/index.html"
 
 
 @pytest.fixture(scope="module")
@@ -44,7 +44,7 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 def scope(node_id: str, parent: str | None, **extra: object) -> dict[str, object]:
     """An index row for a topic, routed to its page as render routes one."""
-    route = "../roadmap/index.html" if node_id == "roadmap" else f"../roadmap/{node_id}/index.html"
+    route = "../wiki/index.html" if node_id == "roadmap" else f"../wiki/{node_id}/index.html"
     return {"id": node_id, "title": node_id, "kind": "scope", "scope": node_id, "parent": parent, "result": False,
             "status": "planned", "route": route, **extra}
 
@@ -62,8 +62,8 @@ def relabel(nodes: list[dict[str, object]], current: str) -> list[dict[str, obje
     """The rows with *current* renamed ``here``, the topic whose page the book opens."""
     name = {current: "here"}
     return [{**node, **{key: name.get(node[key], node[key]) for key in ("id", "parent", "scope") if node.get(key)},
-             **({"route": f"../roadmap/here/index.html#{node['id']}"} if node.get("parent") == current and node["kind"] == "node"
-                else {"route": "../roadmap/here/index.html"} if node["id"] == current else {})} for node in nodes]
+             **({"route": f"../wiki/here/index.html#{node['id']}"} if node.get("parent") == current and node["kind"] == "node"
+                else {"route": "../wiki/here/index.html"} if node["id"] == current else {})} for node in nodes]
 
 
 def padded(nodes: list[dict[str, object]], limit: int) -> list[dict[str, object]]:
@@ -131,7 +131,7 @@ def test_contents_heads_a_collection_and_looks_through_wrappers_and_source_track
 
 def test_contents_marks_the_current_page_and_its_links_navigate_in_place(site: Path) -> None:
     rows = [scope("roadmap", None), scope("cohomology", "roadmap"), scope("varieties", "schemes"),
-            scope("curves", "roadmap"), page("chapter-zero", "roadmap", route="../roadmap/there/index.html"),
+            scope("curves", "roadmap"), page("chapter-zero", "roadmap", route="../wiki/there/index.html"),
             scope("coherent", "schemes"), scope("fine", "varieties"), scope("schemes", "roadmap"), scope("deep", "fine"),
             scope("here", "deep"), scope("wrapped-topic", "transparent"),
             scope("collection", "roadmap", navigation="collection"), scope("transparent", "collection", navigation="transparent")]
@@ -144,17 +144,17 @@ def test_contents_marks_the_current_page_and_its_links_navigate_in_place(site: P
       assert.equal(net.log.length, fetched);
       await clickCancelled(link);
       assert.equal(click(link), true);
-      await waitFor(() => location.pathname === '/roadmap/there/index.html' && document.activeElement.tagName === 'H1');
+      await waitFor(() => location.pathname === '/wiki/there/index.html' && document.activeElement.tagName === 'H1');
       return [before, current, link.getAttribute('href'), window.history.length, $('.bp-reading-body h1').textContent];
     """, files={"dependencies/index.json": index(*rows)}) == [
         [["cohomology", 0], ["curves", 0], ["chapter-zero", 0], ["schemes", 0], ["varieties", 1], ["fine", 2], ["deep", 3],
          ["here", 3], ["coherent", 1], ["# collection", 0], ["wrapped-topic", 1]],
-        ["here"], ORIGIN + "roadmap/there/index.html", 2, "There"]
+        ["here"], ORIGIN + "wiki/there/index.html", 2, "There"]
 
 
 def test_on_a_statements_address_contents_lists_it_but_not_its_peers(site: Path) -> None:
-    rows = [scope("roadmap", None), page("here/result", "here", scope="here", route="../roadmap/here/index.html#result"),
-            scope("topic", "roadmap"), page("here/peer", "here", scope="here", route="../roadmap/here/index.html#peer"),
+    rows = [scope("roadmap", None), page("here/result", "here", scope="here", route="../wiki/here/index.html#result"),
+            scope("topic", "roadmap"), page("here/peer", "here", scope="here", route="../wiki/here/index.html#peer"),
             scope("here", "topic")]
     assert book(site, r"""
       return [outline(), $$('[aria-current="page"]', $('.bp-dag-navigation-inner')).map(link => link.dataset.navigationNodeId)];
@@ -209,7 +209,7 @@ def _areas() -> list[dict[str, object]]:
 def test_area_headings_head_each_run_of_an_areas_chapters(site: Path, current: str, limit: int, expected: list) -> None:
     rows = padded(_areas(), limit) if limit < 120 else _areas()
     on_root = current == "roadmap"
-    assert shown(site, rows if on_root else relabel(rows, current), page="roadmap/index.html" if on_root else HERE) == expected
+    assert shown(site, rows if on_root else relabel(rows, current), page="wiki/index.html" if on_root else HERE) == expected
 
 
 @pytest.mark.parametrize(("areas", "expected"), [
@@ -225,7 +225,7 @@ def test_area_headings_head_each_run_of_an_areas_chapters(site: Path, current: s
 ])
 def test_areas_head_chapters_only_where_the_map_would_group_them(site: Path, areas: list, expected: list) -> None:
     rows = [scope("roadmap", None), *(scope(f"c{at}", "roadmap", **({"area": area} if area else {})) for at, area in enumerate(areas))]
-    assert shown(site, rows, page="roadmap/index.html") == expected
+    assert shown(site, rows, page="wiki/index.html") == expected
 
 
 @pytest.mark.parametrize(("current", "address", "limit", "expected"), [
@@ -254,7 +254,7 @@ def test_contents_always_lists_the_current_topics_own_topics(site: Path, current
             scope("source", "roadmap", navigation="source"), scope("lifted", "source")]
     rows = padded(rows, limit)
     if current == "roadmap":
-        assert shown(site, rows, page="roadmap/index.html") == expected
+        assert shown(site, rows, page="wiki/index.html") == expected
         return
     rows = relabel(rows, current)
     if address:
@@ -333,7 +333,7 @@ def test_area_headings_name_the_regions_the_map_draws(
     headed: dict[str, list[str]] = {}
     found: list[str] = []
     heading = None
-    for name, depth in shown(site, nodes, page="roadmap/index.html"):
+    for name, depth in shown(site, nodes, page="wiki/index.html"):
         if depth == 0:
             heading = name[2:] if name.startswith("# ") and name[2:] in regions else None
             if heading:
@@ -368,7 +368,7 @@ def test_the_trail_refolds_when_its_width_changes_and_keeps_focus(site: Path, fo
     rows = [scope("roadmap", None, title="Library"), scope("a", "roadmap"),
             scope("b", "a", title=groups, reading_title={"format": "inline-parts-v1", "source": groups,
                                                          "parts": [["text", "Groups "], ["math", r"\(\mathbb{Z}/n\)"]]}),
-            scope("here", "b"), page("here/result", "here", scope="here", title="Result", route="../roadmap/here/index.html#result")]
+            scope("here", "b"), page("here/result", "here", scope="here", title="Result", route="../wiki/here/index.html#result")]
     whole, folded, kept, unchanged = book(site, SIZE + r"""
       const roots = [], focusing = [], focus = window.HTMLElement.prototype.focus;
       window.AutoformMath = {refresh(root) { roots.push(root); return Promise.resolve(true); }};
@@ -391,8 +391,8 @@ def test_the_trail_refolds_when_its_width_changes_and_keeps_focus(site: Path, fo
         unchanged];
     """.replace("args.focused", json.dumps(focused)).replace("args.fold", json.dumps(fold)),
         files={"dependencies/index.json": index(*rows)}, hash="#result")
-    assert whole == [["Home", ORIGIN + "index.html"], ["Library", ORIGIN + "roadmap/index.html"], ["a", ORIGIN + "roadmap/a/index.html"],
-                     [r"Groups \(\mathbb{Z}/n\)", ORIGIN + "roadmap/b/index.html"], ["here", ORIGIN + "roadmap/here/index.html"],
+    assert whole == [["Home", ORIGIN + "index.html"], ["Library", ORIGIN + "wiki/index.html"], ["a", ORIGIN + "wiki/a/index.html"],
+                     [r"Groups \(\mathbb{Z}/n\)", ORIGIN + "wiki/b/index.html"], ["here", ORIGIN + "wiki/here/index.html"],
                      ["Result", None]]
     # The fold keeps first / … / parent / current, and the ellipsis names what it hides, formulas read as text.
     hidden = "Library / a / Groups ℤ/n"
@@ -438,10 +438,10 @@ def test_a_collection_ends_its_own_trail_and_never_stands_between_crumbs(site: P
     rows = [scope("roadmap", None), scope("area", "roadmap"), scope("shelf", "area", navigation="collection"), scope("topic", "shelf"),
             page("shelf/thm", "shelf", scope="shelf", title="thm")]
     rows = [{**row, "title": row["id"]} if row["id"] == current else row for row in relabel(rows, current)]
-    rows = [{**row, "id": "here/thm", "route": "../roadmap/here/index.html#thm"} if row["id"] == "shelf/thm" else row for row in rows]
+    rows = [{**row, "id": "here/thm", "route": "../wiki/here/index.html#thm"} if row["id"] == "shelf/thm" else row for row in rows]
     crumbs = book(site, "return trail();", files={"dependencies/index.json": index(*rows)}, hash=address)
-    assert crumbs == [["Home", ORIGIN + "index.html"], ["roadmap", ORIGIN + "roadmap/index.html"],
-                      ["area", ORIGIN + "roadmap/area/index.html"], *expected]
+    assert crumbs == [["Home", ORIGIN + "index.html"], ["roadmap", ORIGIN + "wiki/index.html"],
+                      ["area", ORIGIN + "wiki/area/index.html"], *expected]
 
 
 def test_a_parent_crumb_navigates_in_place_to_the_map_and_home_to_the_reading(site: Path) -> None:
@@ -451,7 +451,7 @@ def test_a_parent_crumb_navigates_in_place_to_the_map_and_home_to_the_reading(si
       // A phone folds only a trail longer than three crumbs.
       assert.deepEqual(trail().map(crumb => crumb[0]), ['Home', 'Library', 'Here']);
       assert.equal(click($$('.bp-dag-breadcrumb a').find(link => link.textContent === 'Library')), true);
-      await waitFor(() => location.pathname === '/roadmap/index.html' && !host().hasAttribute('aria-busy')); await tick(200);
+      await waitFor(() => location.pathname === '/wiki/index.html' && !host().hasAttribute('aria-busy')); await tick(200);
       const parent = [window.history.length, open()];
       assert.equal(click($('.bp-dag-breadcrumb .bp-dag-book')), true);
       await waitFor(() => location.pathname === '/index.html' && !host().hasAttribute('aria-busy')); await tick(200);
@@ -468,12 +468,12 @@ def _payload(site: Path, path: str, crumbs: list[dict[str, object]]) -> dict[str
     # A scope the index has no row for draws the trail its page's payload gives, with Home for its Book, and an outside
     # crumb as text.
     pytest.param("missing-owner", [["Home", ORIGIN + "index.html"], ["External source", None],
-                                   [r"Parent \(V\)", ORIGIN + "roadmap/there/index.html"], ["Result here", None]]),
+                                   [r"Parent \(V\)", ORIGIN + "wiki/there/index.html"], ["Result here", None]]),
     # Without roadmap/README.md the index has no roadmap row, and the payload of the roadmap's page names Book, the roadmap
     # and its explorer's page: the book draws Home and the roadmap's name, current on the page itself and a link on a
     # statement's address.
     pytest.param("roadmap-page", [["Home", ORIGIN + "index.html"], ["Roadmap", None]]),
-    pytest.param("roadmap-statement", [["Home", ORIGIN + "index.html"], ["Roadmap", ORIGIN + "roadmap/index.html"], ["top", None]]),
+    pytest.param("roadmap-statement", [["Home", ORIGIN + "index.html"], ["Roadmap", ORIGIN + "wiki/index.html"], ["top", None]]),
     # Without a statement at its top either, render writes no page for the roadmap: the payload gives it no link, and nor
     # does the book.
     pytest.param("roadmap-without-a-page", [["Home", ORIGIN + "index.html"], ["Roadmap", None], ["intro", None]]),
@@ -482,18 +482,18 @@ def test_fallback_trails_follow_the_payload_and_stay_the_same_when_redrawn(site:
     parts = {"format": "inline-parts-v1", "source": "Parent $V$", "parts": [["text", "Parent "], ["math", r"\(V\)"]]}
     if case == "missing-owner":
         rows = [scope("roadmap", None), page("here/result", "missing-owner", scope="here", title="Result here",
-                                             route="../roadmap/here/index.html#result")]
+                                             route="../wiki/here/index.html#result")]
         files = {"dependencies/chapters/here.json": _payload(site, "dependencies/chapters/here.json", [
-            {"label": "Book", "url": "../../roadmap/index.html"}, {"label": "External source", "url": "https://outside.test/book"},
-            {"label": "Parent $V$", "reading_title": parts, "url": "../../roadmap/there/index.html"}])}
+            {"label": "Book", "url": "../../wiki/index.html"}, {"label": "External source", "url": "https://outside.test/book"},
+            {"label": "Parent $V$", "reading_title": parts, "url": "../../wiki/there/index.html"}])}
         where = {"hash": "#result"}
     else:
         statement = "intro" if case == "roadmap-without-a-page" else "top"
-        rows = [page(statement, "missing-roadmap", route=f"../roadmap/index.html#{statement}")]
+        rows = [page(statement, "missing-roadmap", route=f"../wiki/index.html#{statement}")]
         files = {"dependencies.json": _payload(site, "dependencies.json", [
-            {"label": "Book", "url": "index.html" if statement == "intro" else "roadmap/index.html"},
-            {"label": "Roadmap", "url": None if statement == "intro" else "roadmap/index.html"}, {"label": "Top level", "url": None}])}
-        where = {"page": "roadmap/index.html", "hash": "" if case == "roadmap-page" else f"#{statement}"}
+            {"label": "Book", "url": "index.html" if statement == "intro" else "wiki/index.html"},
+            {"label": "Roadmap", "url": None if statement == "intro" else "wiki/index.html"}, {"label": "Top level", "url": None}])}
+        where = {"page": "wiki/index.html", "hash": "" if case == "roadmap-page" else f"#{statement}"}
     drawn = book(site, SIZE + "const first = trail(); size(600, 500); size(700, 500); return [first, trail()];",
                  files={"dependencies/index.json": index(*rows), **files}, **where)
     assert drawn == [expected, expected]
@@ -501,9 +501,9 @@ def test_fallback_trails_follow_the_payload_and_stay_the_same_when_redrawn(site:
 
 #: Each chapter's link opens an address that fails: whether the notice then offers that address as the complete article.
 FAILURES = {
-    "missing-page": ("../roadmap/gone/index.html", True),
-    "missing-folder-with-query": ("../roadmap/gone/?edition=2#main", True),
-    "hostile-message": ("../roadmap/broken/index.html", True),
+    "missing-page": ("../wiki/gone/index.html", True),
+    "missing-folder-with-query": ("../wiki/gone/?edition=2#main", True),
+    "hostile-message": ("../wiki/broken/index.html", True),
     "graph-data": ("../dependencies.json", False),
     "data-with-query": ("../scopes/topic.json?edition=2#main", False),
     "encoded-data": ("../scopes/topic%2ejson", False),
@@ -516,7 +516,7 @@ def test_a_failed_view_offers_only_a_same_origin_page_as_the_complete_article(si
     of same-origin http(s) addresses, the page's own data among them, and of an index row's outside address."""
     rows = [scope("roadmap", None), scope("here", "roadmap"),
             *(scope(name, "roadmap", route=route) for name, (route, _) in FAILURES.items()),
-            {**scope("outside", "roadmap"), "route": None, "url": "https://other.example.invalid/roadmap/topic/index.html"}]
+            {**scope("outside", "roadmap"), "route": None, "url": "https://other.example.invalid/wiki/topic/index.html"}]
     message = '<img src=x onerror="window.pwned=1"> <script>bad()</script> $not_math$'
     notices = book(site, r"""
       const roots = [], notice = $('.bp-dag-error');
@@ -565,6 +565,6 @@ def test_a_search_result_asks_for_the_map_only_for_a_topic(site: Path, record: d
     assert book(site, r"""
       const search = $('.bp-dag-search'); search.focus(); search.value = 'Wanted'; emit(search, 'input');
       await waitFor(() => $('.bp-dag-result')); click($('.bp-dag-result'));
-      await waitFor(() => location.pathname === '/roadmap/shelf/index.html' && !host().hasAttribute('aria-busy')); await tick(200);
+      await waitFor(() => location.pathname === '/wiki/shelf/index.html' && !host().hasAttribute('aria-busy')); await tick(200);
       return host().classList.contains('bp-dag-overview-only');
     """, files={"dependencies/index.json": index(*rows)}) is map_first

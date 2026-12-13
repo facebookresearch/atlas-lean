@@ -5,20 +5,20 @@ What `render` publishes, and how the site is deployed and checked. The
 
 ## Rendered pages
 
-`dependencies.md` and old pages under `dependencies/` redirect to the matching
-book page, keeping the address's fragment when JavaScript runs; `structure.md`
-links the book. `dependencies.json` and the payloads under `dependencies/`, such
-as the index `dependencies/index.json`, are internal; their schemas may change.
-`dependencies/map/` is a standalone page: one zoomable map of the project, which
-loads `dependencies/map/data/` level by level and shows each result's statement
-from its article and, on a click, its local graph. A formal statement links to
-its canonical article or containing chapter card; legacy `#node=<id>`, view and
-filter links redirect there, not to a second viewer. A `lean:` declaration
-resolving to a repository permalink gets a source link; a catalog's Lean row
-shows its first eight names and counts the rest. Render percent-encodes each
-link it writes from file and folder names, such as the book's dependency links;
-a Markdown link it moves keeps its decoded spelling and starts with `./` when
-its first segment holds a colon, so no name can make a `javascript:` URL.
+The book publishes `roadmap/` under `wiki/`; each old page address, under `roadmap/` or
+`dependencies/`, `dependencies.html` or `structure.html`, is a bare stub that redirects to
+its book page, with the fragment when JavaScript runs. `dependencies.json` and the payloads
+under `dependencies/`, such as `dependencies/index.json`, are internal; their schemas may change.
+The book shows one zoomable map of the project beside the reading, which loads
+`dependencies/map/data/` level by level and, on a click, a result's local graph.
+`dependencies/map/`, the map's old page, is a stub to the book's root page that turns
+`#result=<id>` and `#part=<id>` into `#node=<id>`. A formal statement links to its canonical
+article or containing chapter card; legacy `#node=<id>`, view and filter links redirect there,
+not to a second viewer. A `lean:` declaration resolving to a repository permalink gets a source
+link; a catalog's Lean row shows its first eight names and counts the rest. Render
+percent-encodes each link it writes from file and folder names, such as the book's dependency
+links; a Markdown link it moves keeps its decoded spelling and starts with `./` when its first
+segment holds a colon, so no name can make a `javascript:` URL.
 
 Authored Mermaid is supported in the vault and book, drawn in strict mode with
 plain-text labels and loaded only on a page that has one: click callbacks and
@@ -35,13 +35,13 @@ the schema and when render replaces an earlier site.
 `javascripts/blueprint-mermaid.js`, `javascripts/blueprint-dag.js`,
 `stylesheets/blueprint-dag.css`, `javascripts/project-map.js`,
 `stylesheets/project-map.css`, `assets/autoform.svg`, `SUMMARY.md`,
-`structure.md`, `publication.json`, `dependencies.md`, `dependencies.json`, the
+`structure.html`, `publication.json`, `dependencies.html`, `dependencies.json`, the
 `dependencies/` pages, and the chapter pages it consolidates, over the vault's
-copies. A directory holding a file at any of these paths, or a file where one of
-their folders goes, stops `render` with its path before anything is written, and
-`check` warns about it. The stale root `dependencies.html`, `graph.html`, and
-`progress.md` are kept out of the site. A `tex-macros.json` directory that holds
-files leaves the site without project macros, with a warning.
+copies. A directory holding a file at any of these paths, a file where one of their
+folders goes, or a vault `wiki/` stops `render` with its path before anything is written,
+and `check` warns about it. The stale root `graph.html` and `progress.md` are kept out.
+A `tex-macros.json` directory that holds files leaves the site without project
+macros, with a warning.
 
 Besides its Markdown pages, a vault publishes only images (`.png`, `.jpg`,
 `.jpeg`, `.gif`, `.webp`, `.avif`, `.bmp`, `.ico`), `.pdf`, and `.txt`, `.csv`,
@@ -84,8 +84,7 @@ navigation get no extra MathJax tab stop, menu or accessibility explorer. Refres
 retain earlier glyph styles; metadata titles and Material navigation read formulas as
 text, while `discussion:` values and Material ToC stay as typed. Explorer reading links and
 breadcrumbs typeset publisher-derived title parts with project macros. A formula paints only within
-its own line and block, and an inline formula wider than its paragraph is cut at
-its edge, so write one that wide as a display, which scrolls.
+its own line and block; write an inline one wider than its paragraph as a display, which scrolls.
 
 ## Pages deploys
 
@@ -102,6 +101,7 @@ its Lean linked by them. Pull requests and manual runs build the site but never
 deploy or cancel a waiting deploy. To redeploy, re-run the Pages run started by
 the newest successful verify push to `main`; an older one deploys its commit.
 Deleting, renaming or disabling `autoform-verify.yml` silently stops deploys.
+The workflow sets `site_url` from the Pages address: canonical links and a sitemap.
 
 ## Pages reports
 

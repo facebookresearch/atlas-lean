@@ -521,9 +521,39 @@ def test_an_old_dependency_page_opened_in_the_book_goes_on_to_the_page_it_names(
     """)
 
 
+def test_an_old_book_address_is_followed_in_place_through_the_stub_render_writes(tmp_path: Path) -> None:
+    # The bytes render writes at a page's old roadmap/ address: the router reads its marker and opens the page it names,
+    # keeping the anchor, as the stub's own script would.
+    stub = graph_pages.write_moved(tmp_path / "roadmap/old.md", tmp_path / "roadmap/a.md", "A theorem")
+    _route(r"""
+      const app=setup(),old=absolute('roadmap/old.html');
+      app.contents.set(old,args.stub);await app.nav.start();
+      const root=mount(app,await app.nav.navigateNode('b'));
+      const link=element(app.win,'a',{href:old+'#theorem-a'},'Old address');root.append(link);app.nav.bindReader(root);
+      assert.equal(click(link),true,'an old roadmap/ address is followed in place');
+      const opened=await app.nav.navigate(old+'#theorem-a');
+      assert.equal(opened.url,aSpec.route+'#theorem-a');
+      assert(opened.readingSource.textContent.includes('Complete source statement'));
+      assert(!opened.readingSource.textContent.includes('has moved'));
+      app.nav.dispose();
+    """, stub=stub.read_text(encoding="utf-8"))
+
+
+def test_the_book_folder_and_its_old_one_are_in_place_before_the_index_names_a_page() -> None:
+    _route(r"""
+      // No search row routes either page: the book's folder, wiki/, and its old one, roadmap/, are in place by their prefix.
+      const app=setup();await app.nav.start();const root=mount(app,await app.nav.navigateNode('a'));
+      const book=element(app.win,'a',{href:absolute('wiki/chapter/other.html')},'Book'),
+        old=element(app.win,'a',{href:absolute('roadmap/chapter/other.html')},'Old address'),
+        guide=element(app.win,'a',{href:absolute('guide/other.html')},'Guide');
+      root.append(book,old,guide);app.nav.bindReader(root);
+      assert.equal(click(guide),false);assert.equal(click(book),true);assert.equal(click(old),true);app.nav.dispose();
+    """)
+
+
 def test_an_old_dependency_page_script_keeps_the_fragment_and_drops_the_query(tmp_path: Path) -> None:
     # jsdom cannot leave a document, so the page's script runs against a location that records where it would go.
-    page = graph_pages._write_moved(tmp_path / "dependencies/chapters/a.md", "../../roadmap/a.html")
+    page = graph_pages.write_moved(tmp_path / "dependencies/chapters/a.md", tmp_path / "wiki/a.md", "Dependency explorer")
     script = re.search(r"<script>(.*?)</script>", page.read_text(encoding="utf-8"), re.DOTALL)[1]
     run_router(r"""
       const old='https://example.test/project/dependencies/chapters/a.html', replaced=[];
@@ -532,9 +562,81 @@ def test_an_old_dependency_page_script_keeps_the_fragment_and_drops_the_query(tm
         new Function('location',args.script)({href:url.href,search:url.search,hash:url.hash,replace(to){replaced.push(to);}});
       }
       // The book reads a node and the old view and filter links from the fragment; a query would only refetch the page.
-      const book='https://example.test/project/roadmap/a.html';
+      const book='https://example.test/project/wiki/a.html';
       assert.deepEqual(replaced,[book,book+'#node=a%2Fb',book+'#view=list&status=fully_proved',book+'#node=a',book]);
     """, args={"script": script})
+
+
+def test_the_old_map_address_sends_its_fragment_into_the_book_as_a_node(tmp_path: Path) -> None:
+    # The bytes render writes at dependencies/map/: no alias marker, so the router never opens it in place, and a
+    # refresh to the book's root page without a fragment. jsdom cannot leave a document, so the script runs against a
+    # location that records where it would go.
+    page = graph_pages.write_moved(tmp_path / "dependencies/map/index.html", tmp_path / "wiki/README.md", "Project map",
+                                   map_hash=True)
+    text = page.read_text(encoding="utf-8")
+    assert page == tmp_path / "dependencies/map/index.html" and "bp-dag-viewer" not in text
+    assert '<meta http-equiv="refresh" content="0; url=../../wiki/index.html">' in text
+    assert '<link rel="canonical" href="../../wiki/index.html">' in text
+    script = re.search(r"<script>(.*?)</script>", text, re.DOTALL)[1]
+    run_router(r"""
+      const old='https://example.test/project/dependencies/map/', book='https://example.test/project/wiki/index.html';
+      const cases=[
+        ['', book],
+        // A result, and a topic, by their ids.
+        ['#result=Algebra%2Fgroups%2Flagrange', book+'#node=Algebra%2Fgroups%2Flagrange'],
+        ['#part=Algebra', book+'#node=Algebra'],
+        // A group the map made inside a part, nested or not, is that part.
+        ['#part=c1%2F~1', book+'#node=c1'],
+        ['#part=c1%2Fs1%2F~2%2F~1', book+'#node=c1%2Fs1'],
+        // The map's own holders and regions have no node: the root page.
+        ['#part=~results', book], ['#part=~roadmap', book], ['#part=region%3AAlgebra%20and%20Analysis', book],
+        // A ~ inside a segment is no group, and an id the book does not know goes on as it is.
+        ['#part=c1%2Fa~b', book+'#node=c1%2Fa%7Eb'],
+        ['#part=nowhere', book+'#node=nowhere'],
+        ['?visit=1#part=Algebra', book+'#node=Algebra'],
+      ];
+      const replaced=[];
+      for (const [suffix] of cases) {
+        const url=new URL(old+suffix);
+        new Function('location',args.script)({href:url.href,search:url.search,hash:url.hash,replace(to){replaced.push(to);}});
+      }
+      assert.deepEqual(replaced,cases.map(entry=>entry[1]));
+    """, args={"script": script})
+
+
+def test_a_roadmap_without_its_own_page_sends_the_old_map_address_home(tmp_path: Path) -> None:
+    # With no roadmap README and no card at its top, the book's root page is the site's home page.
+    page = graph_pages.write_moved(tmp_path / "dependencies/map/index.html", tmp_path / "README.md", "Project map",
+                                   map_hash=True)
+    text = page.read_text(encoding="utf-8")
+    assert '<a href="../../index.html">Project map</a> has moved.' in text
+    assert '"../../index.html"' in re.search(r"<script>(.*?)</script>", text, re.DOTALL)[1]
+
+
+def test_an_in_reading_link_to_the_old_map_is_a_full_load() -> None:
+    _route(r"""
+      // The old map's stub translates its fragment in its own script, so the router leaves its links to the browser; the
+      // old dependency pages beside it stay in place.
+      const app=setup();await app.nav.start();const root=mount(app,await app.nav.navigateNode('a'));
+      const map=element(app.win,'a',{href:absolute('dependencies/map/#part=a')},'Map'),
+        page=element(app.win,'a',{href:absolute('dependencies/map/index.html#result=a')},'Map page'),
+        chapter=element(app.win,'a',{href:absolute('dependencies/chapters/a.html')},'Chapter');
+      root.append(map,page,chapter);app.nav.bindReader(root);
+      assert.equal(click(map),false);assert.equal(click(page),false);assert.equal(click(chapter),true);app.nav.dispose();
+    """)
+
+
+def test_the_book_opens_the_node_the_old_map_address_names_and_its_root_page_for_an_unknown_one() -> None:
+    _route(r"""
+      // Where the stub lands: the book's root page with #node=. A known node opens its page; with an unknown one the
+      // root page stays open, selecting nothing.
+      const known=setup({url:rootSpec.route+'#node=a'}),opened=await known.nav.start();
+      assert.equal(opened.nodeId,'a');assert.equal(opened.url,absolute('roadmap/a.html#theorem-a'));
+      assert.equal(known.errors.length,0);known.nav.dispose();
+      const unknown=setup({url:rootSpec.route+'#node=nowhere'}),root=await unknown.nav.start();
+      assert.equal(root.url,rootSpec.route+'#node=nowhere');assert.equal(root.node,null);assert.equal(root.title,'Root');
+      assert.equal(unknown.errors.length,0);unknown.nav.dispose();
+    """)
 
 
 @pytest.mark.parametrize("query", ("?edition=1", "?edition=2"))

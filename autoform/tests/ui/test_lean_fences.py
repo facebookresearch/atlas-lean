@@ -164,7 +164,7 @@ def test_mkdocs_publishes_each_fence_as_render_wrote_it(tmp_path: Path) -> None:
         )
 
     render_site(blueprint, tmp_path / "site-src", lean_root=tmp_path)
-    chapter = (tmp_path / "site-src/roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (tmp_path / "site-src/wiki/README.md").read_text(encoding="utf-8")
     assert "\nThe plain result.\n" in chapter and "<p>The ordered result.</p>" in chapter
     typed = (tmp_path / "site-src/typed.md").read_text(encoding="utf-8")
     assert "as typed" in typed and "bp-lean-fence" not in typed
@@ -173,7 +173,7 @@ def test_mkdocs_publishes_each_fence_as_render_wrote_it(tmp_path: Path) -> None:
     notes = (tmp_path / "site/notes.html").read_text(encoding="utf-8")
     assert _read_back(notes) == [code for _, code in _FENCES.values()]
     assert notes.count('<div class="highlight">') == 1 and "listed" in notes.split('<div class="highlight">')[1]
-    built = (tmp_path / "site/roadmap/index.html").read_text(encoding="utf-8")
+    built = (tmp_path / "site/wiki/index.html").read_text(encoding="utf-8")
     assert _read_back(built) == [
         "theorem plain : True := trivial",
         "#check plain",

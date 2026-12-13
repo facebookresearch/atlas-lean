@@ -8,31 +8,35 @@ stored gzipped.
 GitHub Pages publishes sites of up to 1 GB. It compresses the files it sends but counts the files it stores, and it
 serves a stored `.gz` file as `application/gzip`, without `Content-Encoding`, so a browser does not inflate it by
 itself. `pack` copies a built site, the wiki job's or the full site of scripts/website/build_mathlib_pages.py, to OUT and stores
-each page under `mathlib/` and `roadmap/` gzipped, in a bundle of its folder, `packed-N.bin`: the folder's pages one
-gzip member after another, in the order of their paths, a new bundle starting where the next page would take the bundle
-past 1 MiB. At the page's address it writes a small page that names the page's bundle, where its member starts, its
-length and its last 8 bytes, the gzip trailer that holds the page's CRC-32 and length. The Pages archive carries each
-file with a 512-byte header and pads it to a whole block, so one bundle a folder instead of one stored file a page saves
-both on every page. The small page loads scripts/website/pages_packing.js, which OUT serves as `javascripts/pages-packing.js`:
-the script fetches the page's member, asking for its bytes alone by range and cutting it from the whole bundle if the
-server sends that, checks that it is a gzip member with that trailer, inflates it with `DecompressionStream` and opens
-it in place of the small page. A small page cached from an earlier copy may name another place than the bundle now has,
-or a bundle cached from an earlier copy may hold another member there; the script then fetches the small page and its
-member again, past the cache, so that it never opens another page. Pages load the script as `pages-packing.js?v=3`
-(LOADER_VERSION). The explorer and the project map fetch the pages they show, and their data; the script answers their
-fetch of a stored file with the inflated file, so the other pages that run either load it too, at the start of their
-head. The map's data under `dependencies/map/data/`, but its `index.json`, and the explorer's scope and chapter data
-under `dependencies/scopes/` and `dependencies/chapters/` are stored as `FILE.gz` alone, since only the map and the
-explorer read them, by fetch. Each `data_url` of `dependencies/index.json`, the catalog, that names a stored file gets
-`.gz`, the address of its stored copy, and `dependencies/wiki-links.json`, bound to the catalog by its SHA-256 in
-`index_sha256`, names the SHA-256 of the catalog so changed. The catalog so changed is stored as
+each page under `mathlib/`, `roadmap/` and `wiki/` gzipped, in a bundle of its folder, `packed-N.bin`: the folder's
+pages one gzip member after another, in the order of their paths, a new bundle starting where the next page would take
+the bundle past 1 MiB. At the page's address it writes a small page that names the page's bundle, where its member
+starts, its length and its last 8 bytes, the gzip trailer that holds the page's CRC-32 and length. The Pages archive
+carries each file with a 512-byte header and pads it to a whole block, so one bundle a folder instead of one stored file
+a page saves both on every page. The small page loads scripts/website/pages_packing.js, which OUT serves as
+`javascripts/pages-packing.js`: the script fetches the page's member, asking for its bytes alone by range and cutting it
+from the whole bundle if the server sends that, checks that it is a gzip member with that trailer, inflates it with
+`DecompressionStream` and opens it in place of the small page. A small page cached from an earlier copy may name another
+place than the bundle now has, or a bundle cached from an earlier copy may hold another member there; the script then
+fetches the small page and its member again, past the cache, so that it never opens another page. Pages load the script
+as `pages-packing.js?v=4` (LOADER_VERSION). The explorer and the project map fetch the pages they show, and their data;
+the script answers their fetch of a stored file with the inflated file, so the other pages that run either load it too,
+at the start of their head. The map's data under `dependencies/map/data/`, but its `index.json`, and the explorer's
+scope and chapter data under `dependencies/scopes/` and `dependencies/chapters/` are stored as `FILE.gz` alone, since
+only the map and the explorer read them, by fetch. Each `data_url` of `dependencies/index.json`, the catalog, that names
+a stored file gets `.gz`, the address of its stored copy, and `dependencies/wiki-links.json`, bound to the catalog by
+its SHA-256 in `index_sha256`, names the SHA-256 of the catalog so changed. The catalog so changed is stored as
 `dependencies/index.json.gz`, with which the script also answers the explorer's fetch of `dependencies/index.json`; its
 own address holds only a short note that names its stored copy, and each link of a page to the catalog, the download of
 the explorer's data, names `dependencies/index.json.gz` instead. `publication.json`, Autoform's manifest of the render,
 which nothing in the site reads, is stored as `publication.json.gz` alone too: its public address at the site's root
-changes from `publication.json` to `publication.json.gz`. Every other file is copied unchanged.
+changes from `publication.json` to `publication.json.gz`. The book's redirect pages at its old addresses under
+`roadmap/`, one for every page of the book, which publishes under `wiki/`, are left out: GitHub Pages serves the site's
+404 page at an address the copy lacks, and that page (website/theme/404.html) sends an address under `roadmap/` on to
+the same path under `wiki/`. Every other file is copied unchanged.
 
-`check` verifies OUT against SITE: every file of SITE comes back from OUT byte for byte, as its copy, by inflating its
+`check` verifies OUT against SITE: every file of SITE but the redirect pages it leaves out comes back from OUT byte
+for byte, as its copy, by inflating its
 stored copy or its member of its folder's bundle, by removing the script tag `pack` added or by undoing those changes to
 the catalog, to `dependencies/wiki-links.json` and to the links to the catalog, each small page is the one `pack` writes
 and names its page's member where `pack` puts it, with its trailer, each member is exactly the one `pack` writes and
@@ -64,11 +68,21 @@ LOADER = ROOT / "scripts" / "website" / "pages_packing.js"
 LOADER_PATH = "javascripts/pages-packing.js"
 # The query of the loader's address in the pages that load it: the small pages and the pages that run the explorer or
 # the map. Bump it whenever the small page's format or the files the loader answers with change, so that a browser
-# never runs a cached older loader on a new copy (v=3: the catalog stored gzipped); the loader finds the site's root
-# from its own address, which ignores the query.
-LOADER_VERSION = "?v=3"
-# The pages stored gzipped; scripts/website/pages_packing.js applies the same rule to the explorer's fetches.
-PACKED = ("mathlib/", "roadmap/")
+# never runs a cached older loader on a new copy (v=4: the book's pages stored under wiki/); the loader finds the site's
+# root from its own address, which ignores the query.
+LOADER_VERSION = "?v=4"
+# The pages stored gzipped; scripts/website/pages_packing.js applies the same rule to the explorer's fetches. The book
+# publishes under wiki/, and roadmap/ keeps the card hook's notices at the addresses the card move ledger retired.
+PACKED = ("mathlib/", "roadmap/", "wiki/")
+# The book's old addresses. AutoformBot publishes the book under BOOK, and at the old address under OLD_BOOK of each
+# page it publishes writes a bare page that sends its readers on to the page, naming it by its canonical link
+# (graph_pages.write_moved). The copy leaves those pages out (left_out): each costs a header and a padded block of the
+# Pages archive, and the book has one for every page. GitHub Pages serves the site's 404 page at an address the copy
+# lacks, and website/theme/404.html sends an address under OLD_BOOK on to the same path under BOOK, with its query and
+# fragment. A page under OLD_BOOK larger than REDIRECT_LIMIT is not one of them, and is not read to see.
+BOOK, OLD_BOOK = "wiki/", "roadmap/"
+CANONICAL = re.compile(rb'<link rel="canonical" href="([^"]*)">')
+REDIRECT_LIMIT = 4096
 # The bundles of a folder's stored pages, numbered from 0, and the size past which the next page starts a new one: a
 # browser that cannot ask for a page's bytes by range fetches its whole bundle, which this bounds.
 BUNDLE = "packed-{}.bin"
@@ -117,6 +131,29 @@ TITLE = re.compile(rb"<title>(.*?)</title>", re.S)
 
 def is_packed(path: str) -> bool:
     return path.startswith(PACKED) and path.endswith(".html")
+
+
+def left_out(site: Path, files: list[str]) -> set[str]:
+    """The book's redirect pages at its old addresses, which the copy leaves out: each page under OLD_BOOK, of at most
+    REDIRECT_LIMIT bytes, whose canonical link names the file at the same path under BOOK, which the site has."""
+    present = set(files)
+    found = set()
+    for path in files:
+        if not (path.startswith(OLD_BOOK) and path.endswith(".html")) or (site / path).stat().st_size > REDIRECT_LIMIT:
+            continue
+        canonical = CANONICAL.search((site / path).read_bytes())
+        if canonical is None:
+            continue
+        target = site_path(path, urlsplit(html.unescape(canonical.group(1).decode("utf-8", "replace"))))
+        if target == BOOK + path[len(OLD_BOOK):] and target in present:
+            found.add(path)
+    return found
+
+
+def listed(names) -> str:
+    """`a`, `a and b` or `a, b and c`."""
+    names = list(names)
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
 
 
 def is_data(path: str) -> bool:
@@ -242,8 +279,8 @@ def stub(path: str, page: bytes, bundle: str, at: int, member: bytes) -> bytes:
     Its note shows only if the page has not opened after two seconds; the loader replaces it with what went wrong if
     opening fails. The loader comes after the note, so that a slow download of the loader cannot hold back the note.
     It leaves out the tags HTML lets a page omit and fits in one 512-byte block of the Pages archive unless its title
-    or its depth is unusually long: each page under mathlib/ and roadmap/ has one, so every byte over a block costs a
-    block per page.
+    or its depth is unusually long: each page under mathlib/, roadmap/ and wiki/ has one, so every byte over a block
+    costs a block per page.
     """
     found = TITLE.search(page)
     title = found.group(1).decode("utf-8").strip() if found else ""
@@ -316,6 +353,7 @@ def site_files(site: Path) -> list[str]:
 def pack(site: Path, out: Path) -> list[str]:
     files = site_files(site)
     present = set(files)
+    redirects = left_out(site, files)
     for path in files:
         if is_stored(path) and path + ".gz" in present:
             raise ValueError(f"{path}: the site already has {path}.gz")
@@ -335,7 +373,7 @@ def pack(site: Path, out: Path) -> list[str]:
     # pages so changed, that neither are stored nor run the explorer, and their bytes before and after.
     links = [0, 0]
     linking = [0, 0, 0]
-    folders = bundled(files)
+    folders = bundled([path for path in files if path not in redirects])
     bundles = 0
     for folder, pages in folders.items():
         (out / folder).mkdir(parents=True, exist_ok=True)
@@ -360,7 +398,7 @@ def pack(site: Path, out: Path) -> list[str]:
         bundles += number + 1
     for path in files:
         source, target = site / path, out / path
-        if is_packed(path):
+        if is_packed(path) or path in redirects:
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         if catalog is not None and path in (CATALOG, WIKI_LINKS):
@@ -402,9 +440,12 @@ def pack(site: Path, out: Path) -> list[str]:
     loader.write_bytes(LOADER.read_bytes())
     total_in = sum((site / path).stat().st_size for path in files)
     total_out = sum((out / path).stat().st_size for path in site_files(out))
+    left = sum((site / path).stat().st_size for path in redirects)
     return [
-        f"pages under {' and '.join(PACKED)}: {packed[0]:,} pages, {packed[1]:,} bytes, stored with their small "
+        f"pages under {listed(PACKED)}: {packed[0]:,} pages, {packed[1]:,} bytes, stored with their small "
         f"pages in {packed[2]:,} bytes, in {bundles:,} bundles of {len(folders):,} folders",
+        f"the book's redirect pages at its old addresses under {OLD_BOOK}, left out for the 404 page to send on to "
+        f"{BOOK}: {len(redirects):,} pages, {left:,} bytes",
         f"the data under {', '.join(DATA)} but the map's index.json: {data[0]:,} files, {data[1]:,} bytes, "
         f"stored in {data[2]:,} bytes",
         f"{MANIFEST}, Autoform's manifest of the render, stored as {MANIFEST}.gz alone: {manifest[0]:,} files, "
@@ -417,10 +458,12 @@ def pack(site: Path, out: Path) -> list[str]:
         f"links to {CATALOG}, naming {CATALOG}.gz instead: {links[0]:,} links in {links[1]:,} pages, of which "
         f"{linking[0]:,} other pages, {linking[1]:,} -> {linking[2]:,} bytes",
         f"other files, copied unchanged: "
-        f"{len(files) - packed[0] - data[0] - manifest[0] - explorer[0] - rewritten[0] - linking[0]:,} files, "
-        f"{total_in - packed[1] - data[1] - manifest[1] - explorer[1] - rewritten[1] - linking[1]:,} bytes",
-        f"site: {len(files):,} files, {total_in:,} bytes -> {len(files) + bundles + 1 + (catalog is not None):,} "
-        f"files, {total_out:,} bytes, with {LOADER_PATH}",
+        f"{len(files) - len(redirects) - packed[0] - data[0] - manifest[0] - explorer[0] - rewritten[0] - linking[0]:,}"
+        f" files, "
+        f"{total_in - left - packed[1] - data[1] - manifest[1] - explorer[1] - rewritten[1] - linking[1]:,} bytes",
+        f"site: {len(files):,} files, {total_in:,} bytes -> "
+        f"{len(files) - len(redirects) + bundles + 1 + (catalog is not None):,} files, {total_out:,} bytes, with "
+        f"{LOADER_PATH}",
     ]
 
 
@@ -506,7 +549,10 @@ def check(site: Path, out: Path) -> list[str]:
         return [str(error)]
     expected = {LOADER_PATH}
     catalog = (site / CATALOG).read_bytes() if CATALOG in files else None
+    redirects = left_out(site, files)
     for path in files:
+        if path in redirects:
+            continue
         source, target = site / path, out / path
         content = source.read_bytes()
         expected.add(path)
@@ -548,7 +594,7 @@ def check(site: Path, out: Path) -> list[str]:
         elif target.read_bytes() != copy:
             errors.append(f"{path}: differs from the site's file"
                           + (" with its links to the catalog naming its stored copy" if copy != content else ""))
-    for folder, pages in bundled(files).items():
+    for folder, pages in bundled([path for path in files if path not in redirects]).items():
         errors += bundle_errors(site, out, folder, pages, expected)
     loader = out / LOADER_PATH
     if not loader.is_file() or loader.read_bytes() != LOADER.read_bytes():

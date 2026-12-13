@@ -365,12 +365,7 @@ def test_records_carry_an_escaped_title_as_its_page_shows_it_in_the_form_the_map
     assert records[6]["reading_title"] == site_index._reading_label(r"Cost \$5 for $x$")
 
 
-def test_page_escapes_its_links_and_title(tmp_path: Path) -> None:
-    page = project_map.render_page(title='A "map" <b>', map_base="data/", routes="../dependencies/index.json",
-                                   home="../", script="../javascripts/project-map.js", style="../stylesheets/project-map.css",
-                                   mathjax="../javascripts/mathjax.js")
-    assert "<title>A &quot;map&quot; &lt;b&gt; · map</title>" in page
-    assert 'data-map="data/"' in page
+def test_the_map_files_carry_the_schema(tmp_path: Path) -> None:
     written = project_map.write_project_map(tmp_path, project_map.build_project_map(*_library()))
     assert tmp_path / "index.json" in written
     assert json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))["schema"] == project_map.SCHEMA

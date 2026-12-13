@@ -23,7 +23,7 @@ from ..markdown import (
 )
 from ..readback import READBACKS_DIR
 from ..tex_macros import TEX_MACROS
-from . import _page_pool, mathjax
+from . import _page_pool, graph_pages, mathjax
 from .chapters import _chapter_layout, _chapter_stretches
 from .lean_blocks import _lean_fences_as_blocks
 from .markdown_html import _LEAN_FENCE_BLOCK, _protect_narrative_markdown
@@ -122,7 +122,7 @@ def _publication(
     }
     targets.update(
         {
-            node_id: (destination / _relative(node.path, blueprint), "")
+            node_id: (destination / graph_pages.published_path(_relative(node.path, blueprint)), "")
             for node_id, node in graph.nodes.items()
             if node_id in containers or (not node.formalizable and node.catalog is None)
         }
@@ -132,6 +132,10 @@ def _publication(
     }
 
     chapters = {page: group for group, page in group_pages.items()}
+    # A link to an old dependency page or the structure page goes where its stub sends readers.
+    moved = graph_pages.moved_pages(graph, targets, destination) | {
+        "structure.md": destination / graph_pages.book_contents(graph)
+    }
     warnings: list[str] = []
     typed: set[Path] = set()
     unavailable_source_ids: set[str] = set()
@@ -192,16 +196,18 @@ def _publication(
                     kept_over[source] = (kept[name], name)
                 else:  # every article's page is published
                     warnings.append(
-                        f"{_relative(source, blueprint).as_posix()}: MkDocs builds it at {name}.html, as it builds "
+                        f"{_relative(source, blueprint).as_posix()}: MkDocs builds it at "
+                        f"{graph_pages.published_path(Path(name)).as_posix()}.html, as it builds "
                         f"{_relative(kept[name], blueprint).as_posix()}, and keeps one of them, so its strict build "
                         "fails; rename one"
                     )
         # A disk that ignores case writes these pages over one another.
         first, *others = sorted(spellings, key=lambda name: (name.rpartition("/")[2] != "index", name))
         warnings.extend(
-            f"{_relative(kept[name], blueprint).as_posix()}: MkDocs builds it at {name}.html and "
-            f"{_relative(kept[first], blueprint).as_posix()} at {first}.html, so on a disk that ignores case one is "
-            "written over the other; rename one of them"
+            f"{_relative(kept[name], blueprint).as_posix()}: MkDocs builds it at "
+            f"{graph_pages.published_path(Path(name)).as_posix()}.html and "
+            f"{_relative(kept[first], blueprint).as_posix()} at {graph_pages.published_path(Path(first)).as_posix()}"
+            ".html, so on a disk that ignores case one is written over the other; rename one of them"
             for name in others
         )
     left_out |= {_resolve(source) for source in kept_over}
@@ -254,6 +260,7 @@ def _publication(
             dropped=dropped,
             links=links,
             resolved=resolved,
+            moved=moved,
         )
         return rewritten, dropped
 
@@ -421,7 +428,8 @@ def _publication(
             # An article's page, or a page render builds a view from, keeps its name.
             keeps = _resolve(kept_page[0]) in node_sources or kept_page[0] in views
             warnings.append(
-                f"{relative.as_posix()}: MkDocs would build it at {kept_page[1]}.html, where the site publishes "
+                f"{relative.as_posix()}: MkDocs would build it at "
+                f"{graph_pages.published_path(Path(kept_page[1])).as_posix()}.html, where the site publishes "
                 f"{_relative(kept_page[0], blueprint).as_posix()}, so the site leaves it out; "
                 f"rename {'it' if keeps else 'one of them'}"
             )
@@ -443,7 +451,7 @@ def _publication(
                 else:
                     omitted[source] = "not-utf8"
                 continue
-            text, found = published(written, source, destination / relative)
+            text, found = published(written, source, destination / graph_pages.published_path(relative))
             files[source] = (
                 shown_as_typed(text) if found
                 # Render shows the contract's table as the coverage view, and

@@ -6,8 +6,8 @@ from __future__ import annotations
 import os
 import re
 import unicodedata
-from collections.abc import Iterable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
@@ -21,10 +21,15 @@ from ..markdown import (
     _CODE_SPAN,
     _INLINE_MATH,
     _LABEL_ALONE,
+    _LIST_ITEM,
+    _SITE_LINK,
     _blank,
     _blank_code,
+    _closing_brackets,
     _definition_at,
     _display_formula,
+    _indent,
+    _site_text,
     _unquoted,
     reference_images,
     reference_links,
@@ -34,6 +39,7 @@ from ..markdown import _LINK_DEFINITION as _SITE_LINK_DEFINITION
 from ..markdown import content_lines as _content_lines
 from ..markdown import outside_fences as _outside_fences
 from ..markdown import text_blocks as _text_blocks
+from . import graph_pages
 from .capture import _is_hidden
 from .markdown_html import _as_published, _body_converter
 from .site_files import _PUBLISHED_SOURCE_SUFFIXES
@@ -45,15 +51,12 @@ from .site_files import _PUBLISHED_SOURCE_SUFFIXES
 _LINK_LABEL = r"(?:[^\[\]]|\[[^\[\]]*\])*"
 #: An inline link. A bare destination or a title may hold one level of
 #: balanced parentheses, a quoted title may leave a `(` open, and an escaped
-#: parenthesis is text, as in Python-Markdown. A rewrite drops the title of a
-#: link it moves, so a match that ran past the link's own `)` would drop text.
+#: parenthesis is text, as in Python-Markdown.
 _MARKDOWN_LINK = re.compile(
     rf"(?<!!)\[(?P<label>{_LINK_LABEL})\]\(\s*"
     r"(?P<target><[^>]+>|(?:\\.|[^\\()\s]|\((?:\\.|[^\\()\s])*\))+)"
     r"""(?:\s+(?:"[^")]*"\s*|'[^')]*'\s*|(?:\\.|[^\\()]|\((?:\\.|[^\\()])*\))*))?\)"""
 )
-#: An inline image, read as an inline link is.
-_MARKDOWN_IMAGE = re.compile("!" + _MARKDOWN_LINK.pattern.removeprefix("(?<!!)"))
 #: A reference-style link definition, `[label]: target "title"`. Markdown
 #: resolves `[Paper][paper]` through one of these, so a rewrite that only sees
 #: inline links leaves the destination behind and publishes a dead link. As in
@@ -235,23 +238,78 @@ class _PageLinks(Mapping[str, str]):
         return len(self._targets)
 
 
-def _link_mask(line: str, *, quoted: bool = False) -> str:
+def _link_mask(line: str) -> str:
     """*line*, or a block's lines joined, with its code spans, inline math and bracket escapes blanked.
 
     The site reads code and math before links and an escaped bracket as text,
     as check does. Blanking keeps every offset, so a link matched in the mask
-    reads its label and target back from *line*. With *quoted*, each line's
-    quote markers are blanked too, as the site reads a quote's lines without
-    them, so a destination on a later line of a quote is found.
+    reads its label and target back from *line*.
     """
-    masked = _BRACKET_ESCAPE.sub(_blank, _code_and_math_mask(line))
-    if not quoted:
-        return masked
-    pieces = []
-    for piece in masked.split("\n"):
+    return _BRACKET_ESCAPE.sub(_blank, _code_and_math_mask(line))
+
+
+@dataclass(frozen=True)
+class _Inline:
+    """An inline link or image as the site reads it, by offsets in the text it
+    was read in: from its ``[``, or an image's ``!``, to past its ``)``."""
+
+    start: int
+    label: tuple[int, int]
+    #: Its destination as written, in angle brackets or not, without a title.
+    target: tuple[int, int]
+    end: int
+
+    def span(self, group: str) -> tuple[int, int]:
+        """The span of its ``label`` or its ``target``, as a match's span of that group."""
+        return self.target if group == "target" else self.label
+
+
+def _site_inlines(line: str, labels: Collection[str], *, image: bool) -> list[_Inline]:
+    """The inline links in *line*, a block's lines joined, or with *image* its
+    images, as the site's link pass reads links and its image pass then reads
+    images; *labels* are those the page defines.
+
+    The site reads a quote's lines without their markers, code, math, escapes
+    and defined references before links, and a label's brackets to any depth.
+    Its getLink reads the destination, which runs to the link's ``)`` but for a
+    title quoted at its end: it holds spaces and parentheses that balance, and
+    a title needs no space before it. The link pass reads on past each link it
+    makes, and the image pass reads what those links leave, their labels too.
+    """
+    quoteless = []
+    for piece in line.split("\n"):
         content = _unquoted(piece)[0]
-        pieces.append(" " * (len(piece) - len(content)) + content)
-    return "\n".join(pieces)
+        quoteless.append(" " * (len(piece) - len(content)) + content)
+    site = _site_text("\n".join(quoteless), labels)
+    closing = _closing_brackets(site)
+
+    def read(opening: int) -> _Inline | None:
+        if (close := closing.get(opening)) is None:
+            return None
+        href, _title, end, handled = _SITE_LINK.getLink(site, close + 1)
+        # A link getLink runs on to the end of its text, after a '(' in a title, keeps what it holds.
+        if not handled or end < 0:
+            return None
+        written = _SITE_LINK.RE_LINK.match(site, close + 1)
+        target = written.span(1) if written.group(1) else (written.end(), written.end() + len(href))
+        return _Inline(opening, (opening + 1, close), target, end)
+
+    links: list[_Inline] = []
+    start = site.find("[")
+    while start >= 0:
+        found = read(start) if site[start - 1 : start] != "!" else None
+        links += [found] if found else []
+        start = site.find("[", found.end if found else start + 1)
+    if not image:
+        return links
+    images: list[_Inline] = []
+    start = site.find("![")
+    while start >= 0:
+        # A link's destination and title are the link pass's.
+        found = None if any(link.label[1] < start < link.end for link in links) else read(start + 1)
+        images += [replace(found, start=start)] if found else []
+        start = site.find("![", found.end if found else start + 1)
+    return images
 
 
 def _code_and_math_mask(line: str) -> str:
@@ -304,6 +362,7 @@ def _rewrite_links(
     dropped: list[str] | None = None,
     links: Mapping[str, str] | None = None,
     resolved: dict[str, Path] | None = None,
+    moved: Mapping[str, Path] | None = None,
 ) -> str:
     """Resolve a page's relative links against where it is being published.
 
@@ -322,6 +381,11 @@ def _rewrite_links(
     A caller rewriting several texts from one capture may share work between
     them: *links*, which must be :func:`_anchored_links` for this *page*, and
     *resolved*, each path written so far with what it resolved to.
+
+    A page under roadmap/ is published under wiki/. A link to one of *moved*,
+    the old pages render writes as stubs, by their paths in the blueprint,
+    goes to the book page the stub sends readers to, since MkDocs would find
+    no Markdown page there.
     """
     # A coverage page can name most of the graph, so one mapping serves the
     # whole text and links each target page it reaches once.
@@ -331,6 +395,9 @@ def _rewrite_links(
         resolved = {}
     # A reference image takes its destination from a definition anywhere on the page.
     references = _page_definitions(text)
+    # The site reads a reference whose label the page defines before it reads links.
+    labels = references.keys()
+    continued = _item_continuations(_content_lines(text))
 
     def moved_target(raw: str, *, image: bool = False) -> str | None:
         """Where *raw* should point once published, None to leave it alone, or ""
@@ -409,23 +476,23 @@ def _rewrite_links(
                     dropped.append(_RepositoryImage(raw))
                 return ""
             return f"{_source_href(sources_base, relative.parts[1:])}{asked}{query}{separator}{fragment}"
+        # A path that moves is written percent-encoded, as relative_link gives it and a node's link is written, so
+        # one holding a space, a parenthesis, a quote, '#', '?', '%', '|' or a bracket stays one destination that
+        # names its file, and a colon in its first segment cannot read as a scheme.
+        if moved is not None and (book := moved.get(relative.as_posix())) is not None:
+            return f"{relative_link(book, page, book.suffix)}{asked}{query}{separator}{fragment}"
         if candidate in left_out:
             # Nor is a file the site leaves out; its image or definition goes too.
             return ""
         # atlas.json stays off the site, so a link to it keeps only its text, and its definition goes too.
         if relative.as_posix().casefold() == "atlas.json":
             return ""
-        published = destination / relative
-        # relative_link percent-encodes for raw HTML and explorer payloads.
-        # This is Markdown: keep its decoded spelling so an
-        # unchanged link stays byte-for-byte unchanged, and ``bracketed`` can
-        # protect a moved path containing a space or parenthesis.
-        href = unquote(relative_link(published, page, candidate.suffix))
-        # Decoded, a first segment that holds a colon, such as a folder named
-        # ``javascript:x``, would read as the URL's scheme.
-        if ":" in href.split("/", 1)[0]:
-            href = f"./{href}"
-        return f"{href}{asked}{query}{separator}{fragment}"
+        published = destination / graph_pages.published_path(relative)
+        # A destination that already names the published file from where the page is published stays as written,
+        # however it is spelled, so an unmoved link or image keeps its bytes.
+        if os.path.normpath(page.parent / unquote(path)) == os.path.normpath(published):
+            return None
+        return f"{relative_link(published, page, candidate.suffix)}{asked}{query}{separator}{fragment}"
 
     def rewrite(line: str) -> str:
         # A link, an image and a definition each contain a bracket, which
@@ -464,6 +531,15 @@ def _rewrite_links(
         # as one paragraph; one it drops leaves the quote or item empty.
         first, newline, rest = line.partition("\n")
         expanded = first.expandtabs(4)
+        # A list item's continuation, indented by steps of four, is read once the site takes those steps off,
+        # a definition in it too; indented code holds none.
+        if first in continued and (step := _indent(first) // 4 * 4):
+            inner = expanded[step:]
+            container = _DEFINITION_CONTAINER.match(inner)
+            if _LINK_DEFINITION.match(inner[container.end() :] if container else inner):
+                if (written := rewrite(inner)) != inner:
+                    first = f"{expanded[:step]}{written}" if written else ""
+                return f"{first}{newline}{rewrite(rest)}"
         container = _DEFINITION_CONTAINER.match(expanded)
         if container is not None and _LINK_DEFINITION.match(inner := expanded[container.end() :]):
             if (written := rewrite(inner)) != inner:
@@ -480,10 +556,15 @@ def _rewrite_links(
         if definition is not None and "\n" in line and not _SITE_LINK_DEFINITION.match(line):
             definition = None
         if definition is not None:
-            href = moved_target(definition.group("target"))
+            target = definition.group("target")
+            href = moved_target(target)
             if href == "":
                 # A label over two lines keeps both, so every later line stays where it was written.
                 return "\n" * line.count("\n")
+            # The site reads a definition's destination only up to whitespace, in angle brackets too, so one there
+            # that holds a space is written out even where its file did not move.
+            if href is None and target.startswith("<") and re.search(r"\s", target):
+                href = target[1:-1]
             if href:
                 indent, label = definition.group("indent"), definition.group("label")
                 # Python-Markdown reads a definition's destination only up to
@@ -491,14 +572,19 @@ def _rewrite_links(
                 href = re.sub(r"\s", lambda space: quote(space.group()), href)
                 return f"{indent}[{label}]: {href}{definition.group('rest') or ''}"
             return line
-        # An image of a file the site leaves out keeps only its alternative text.
+        # An image of a file the site leaves out keeps only its alternative text, and one of a file the site
+        # publishes elsewhere, such as a figure under roadmap/, names it there.
         pieces: list[str] = []
         end = 0
-        for match in _MARKDOWN_IMAGE.finditer(_link_mask(line, quoted=True)):
-            raw = _inline_destination(line, match)
-            if moved_target(raw, image=True) == "":
-                pieces += [line[end : match.start()], _kept_text(line[match.start("label") : match.end("label")])]
-                end = match.end()
+        for found in _site_inlines(line, labels, image=True):
+            raw = _inline_destination(line, found)
+            href = moved_target(raw, image=True)
+            if href == "":
+                pieces += [line[end : found.start], _kept_text(line[slice(*found.label)])]
+                end = found.end
+            elif href is not None and raw not in (href, f"<{href}>"):
+                pieces += [line[end : found.target[0]], _bracketed(href)]
+                end = found.target[1]
         line = "".join(pieces) + line[end:]
         # So does a reference image of a file a page cannot show, or of one whose
         # definition goes. A definition the site links in the repository stays,
@@ -513,23 +599,41 @@ def _rewrite_links(
                 line = line[:start] + _kept_text(line[text_start:text_end]) + line[stop:]
         pieces = []
         end = 0
-        for match in _MARKDOWN_LINK.finditer(_link_mask(line, quoted=True)):
-            raw = _inline_destination(line, match)
+        for found in _site_inlines(line, labels, image=False):
+            raw = _inline_destination(line, found)
             href = moved_target(raw)
             if href is None or raw in (href, f"<{href}>"):  # nothing moved: keep the link as written
                 continue
-            label = line[match.start("label") : match.end("label")]
+            label = line[slice(*found.label)]
             # A destination on a later line keeps the break and quote markers before it, and a title on a
             # later line goes but leaves its breaks, so every later line of a moved link stays where it was
             # written. A link cut down to its label does not, as a break there could end the paragraph.
-            lead = line[match.end("label") + 2 : match.start("target")]
+            lead = line[found.label[1] + 2 : found.target[0]]
             lead = lead if "\n" in lead else ""
-            breaks = "\n" * line.count("\n", match.end("target"), match.end())
-            pieces += [line[end : match.start()], f"[{label}]({lead}{_bracketed(href)}{breaks})" if href else label]
-            end = match.end()
+            breaks = "\n" * line.count("\n", found.target[1], found.end)
+            pieces += [line[end : found.start], f"[{label}]({lead}{_bracketed(href)}{breaks})" if href else label]
+            end = found.end
         return "".join(pieces) + line[end:]
 
     return _outside_fences(text, rewrite, page=True, joined=True)
+
+
+def _item_continuations(lines: list[str]) -> set[str]:
+    """Those of *lines*, as :func:`content_lines` masks a page, that carry on a
+    list item, indented four spaces or more: the site takes the item's indent
+    off before it reads one. The mask leaves out indented code."""
+
+    found: set[str] = set()
+    listed = False
+    for line in lines:
+        if not line.strip():
+            continue
+        if _indent(line) < 4:
+            # The line every indented one below it is read against, across blank lines too.
+            listed = _LIST_ITEM.match(line) is not None
+        elif listed:
+            found.add(line)
+    return found
 
 
 def _page_definitions(text: str) -> dict[str, str]:
@@ -609,9 +713,9 @@ def _kept_text(text: str) -> str:
 
 
 def _bracketed(href: str) -> str:
-    """*href* as a Markdown link's destination. A decoded path, or a query or
-    fragment kept from angle brackets, can hold a space, a parenthesis or a
-    quote. CommonMark allows no space in a bare destination, Python-Markdown
-    needs its parentheses balanced, and it reads a quote as opening a title."""
+    """*href* as a Markdown link's destination. A query or fragment kept from
+    angle brackets can hold a space, a parenthesis or a quote. CommonMark
+    allows no space in a bare destination, Python-Markdown needs its
+    parentheses balanced, and it reads a quote as opening a title."""
 
     return f"<{href}>" if re.search(r"[\s()'\"]", href) else href

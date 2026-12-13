@@ -3,8 +3,10 @@
 The tests read the template and evaluate its conditions for each event GitHub
 can send it, with a small evaluator for the part of GitHub's expression
 language the workflow uses: property lookups, string literals, `==`, `!=`, `!`,
-`&&`, `||`, parentheses, and `format`. As on GitHub, `==` compares strings
-without regard to case, and `&&` and `||` return one of their operands.
+`&&`, `||`, parentheses, `format`, and `failure()` and `cancelled()`, which read
+false, as for a run whose jobs so far have neither failed nor been cancelled. As
+on GitHub, `==` compares strings without regard to case, and `&&` and `||`
+return one of their operands.
 """
 
 from __future__ import annotations
@@ -86,6 +88,10 @@ def _evaluate(expression: str, context: dict) -> object:
         assert name is not None, token.group()
         if peek() == "(":
             take()
+            if peek() == ")":
+                take()
+                assert name in {"failure", "cancelled"}, name
+                return False
             arguments = [either()]
             while peek() == ",":
                 take()
@@ -400,6 +406,29 @@ def test_only_the_verify_audit_reports_as_build(pages: dict) -> None:
 
     assert reported == [("verify", "audit")]
     assert pages["jobs"]["build"]["name"] == "build site"
+
+
+def test_the_site_address_comes_from_a_job_that_runs_no_project_code(pages: dict) -> None:
+    """The build runs the project's code, MkDocs hooks among it, so it reads no Pages setting itself (#888). A job
+    with no checkout and only pages: read runs configure-pages, on every event but a pull request, and a failure there
+    stops nothing. The build waits for it, builds without it when it was skipped, and hands its base_url to MkDocs,
+    which reads it as site_url; a pull request's build has none."""
+
+    job = pages["jobs"]["pages-url"]
+    (step,) = job["steps"]
+    build = pages["jobs"]["build"]
+    mkdocs = next(step for step in build["steps"] if step["name"] == "Build the Markdown site")
+    template = (_ROOT / "autoform_cli/templates/mkdocs.yml").read_text(encoding="utf-8")
+
+    assert job["permissions"] == {"pages": "read"}
+    assert step["uses"].startswith("actions/configure-pages@") and "with" not in step
+    assert step["id"] == "pages" and step["continue-on-error"] is True
+    assert job["outputs"] == {"base_url": "${{ steps.pages.outputs.base_url }}"}
+    for event, github in _EVENTS.items():
+        assert bool(_evaluate(job["if"], {"github": github})) == (github["event_name"] != "pull_request"), event
+    assert build["needs"] == "pages-url" and build["if"].startswith("!failure() && !cancelled() && (")
+    assert mkdocs["env"] == {"SITE_URL": "${{ needs.pages-url.outputs.base_url }}"}
+    assert '\nsite_url: !ENV [SITE_URL, ""]\n' in template
 
 
 def test_a_deploy_fetches_the_ileans_of_the_verify_run_it_renders(pages: dict) -> None:

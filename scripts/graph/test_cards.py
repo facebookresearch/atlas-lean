@@ -102,13 +102,13 @@ def site_index(hook) -> dict:
     for page in sorted(wiki.ROADMAP.rglob("*.md")):
         node = cards.node_id(page)
         if page.name == "README.md":
-            route = "../roadmap/index.html" if node == "roadmap" else f"../roadmap/{node}/index.html"
+            route = "../wiki/index.html" if node == "roadmap" else f"../wiki/{node}/index.html"
             entries.append({"id": node, "kind": "scope", "route": route, "title": node})
         elif annotations.get(page.resolve(), {}).get("kind"):
-            route = f"../roadmap/{node.rsplit('/', 1)[0]}/index.html#{page.stem}"
+            route = f"../wiki/{node.rsplit('/', 1)[0]}/index.html#{page.stem}"
             entries.append({"id": node, "kind": "node", "route": route, "title": page.stem})
         else:
-            entries.append({"id": node, "kind": "node", "route": f"../roadmap/{node}.html", "title": page.stem})
+            entries.append({"id": node, "kind": "node", "route": f"../wiki/{node}.html", "title": page.stem})
     return {"schema": hook.INDEX_SCHEMA, "nodes": entries}
 
 
@@ -567,7 +567,7 @@ class Origins(Vault):
                          ("someone else's\n", [".cards.json.partial", "cards.json"]))
         hook = load_hook()
         site = hook.build(json.loads(output.read_text()), site_index(hook), "", self.tmp / "site-src")
-        blocks = {name: site.blocks[f"roadmap/{g}/{name}/index.html"] for name in "amn"}
+        blocks = {name: site.blocks[f"wiki/{g}/{name}/index.html"] for name in "amn"}
         for name in "mn":
             self.assertIn('atlas-card-mathlib">in Mathlib</span>', blocks[name])
         self.assertIn('atlas-card-fully_proved">fully proved</span>', blocks["a"])
@@ -1959,8 +1959,9 @@ class FolderRemoval(Vault):
 
     def published(self) -> tuple[dict[str, str], dict[str, str], object]:
         """What the site hook publishes for the checkout as built: render's index of its roadmap (cards.render_index),
-        the roadmap as the site source, the ledger's files and the replacements the annotations give; its explorer
-        table, the target of each folder notice by folder, and the site."""
+        the roadmap as the site source (the book under wiki/, and a page at each old roadmap/ address of a live one),
+        the ledger's files and the replacements the annotations give; its explorer table, the target of each folder
+        notice by folder, and the site."""
         hook = load_hook()
         files, problems = card_moves.read_ledger(wiki.ROOT / "scripts")
         self.assertEqual(problems, [])
@@ -1969,7 +1970,10 @@ class FolderRemoval(Vault):
                         for page, row in cards.read_annotations().items()
                         if isinstance(row.get("id"), str) and page.is_file()}
         site = hook.Site()
-        hook.redirects(site, ledger, hook.Pages(cards.render_index(hook.ROOT)), replacements, wiki.VAULT)
+        docs = Path(tempfile.mkdtemp(dir=self.tmp))
+        for folder in (hook.BOOK, hook.ROOT):
+            (docs / folder).symlink_to(wiki.ROADMAP, target_is_directory=True)
+        hook.redirects(site, ledger, hook.Pages(cards.render_index(hook.ROOT)), replacements, docs)
         script = site.files.get(hook.SCRIPT, "")
         table = json.loads(script.split("var moves = ", 1)[1].split(", own = ", 1)[0]) if script else {}
         notices = {path[len("roadmap/"):-len("/README.md")]: re.search(r'<p><a href="([^"]+)">Continue', text).group(1)
@@ -2005,7 +2009,7 @@ class EmptiedFolders(FolderRemoval):
         self.assertEqual(errors, [])
         self.assertIn(self.note(f"{g}/p/q", 40, f"{g}/p", "card-moves.jsonl:2", 1), warnings)
         table, notices, _ = self.published()
-        self.assertEqual((table[f"{g}/p/q"], notices[f"{g}/p/q"]), (f"{g}/p", "../index.html"))
+        self.assertEqual((table[f"{g}/p/q"], notices[f"{g}/p/q"]), (f"{g}/p", f"../../../../../wiki/{g}/p/index.html"))
 
     def test_an_emptied_folder_s_page_with_no_row_below_it_stays(self) -> None:
         # No row leaves an address below p/q, and none moves or retires it: its old address would get no route.
@@ -2158,8 +2162,9 @@ class EmptiedFolders(FolderRemoval):
         errors, warnings = cards.check(base_ledger=self.ledger(rows), base_annotations=base)
         self.assertEqual((errors, warnings), ([], [self.note(f"{g}/e", 93, g, "card-moves.jsonl:1")]))
         table, notices, site = self.published()
-        self.assertEqual((table, notices), ({f"{g}/e": g, f"{g}/e/q/x": f"{g}/live/x"}, {f"{g}/e": "../index.html"}))
-        self.assertIn('href="../../../../../roadmap/Algebra/groups/e/q/index.html"',
+        self.assertEqual((table, notices), ({f"{g}/e": g, f"{g}/e/q/x": f"{g}/live/x"},
+                                            {f"{g}/e": f"../../../../wiki/{g}/index.html"}))
+        self.assertIn('href="../../../../../wiki/Algebra/groups/e/q/index.html"',
                       site.files[f"dependencies/scopes/{g}/e/q.md"])
 
     def test_hidden_paths_are_no_part_of_the_roadmap(self) -> None:
@@ -2185,7 +2190,7 @@ class EmptiedFolders(FolderRemoval):
                     self.assertEqual(cards.render_index()[f"{g}/e/q"]["kind"], "node")
                     self.assertFalse([node for node in cards.render_index() if "/." in node])
                     table, notices, _ = self.published()
-                    self.assertEqual((table[f"{g}/e"], notices[f"{g}/e"]), (g, "../index.html"))
+                    self.assertEqual((table[f"{g}/e"], notices[f"{g}/e"]), (g, f"../../../../wiki/{g}/index.html"))
                 self.doCleanups()
                 self.setUp()
 
@@ -2198,7 +2203,8 @@ class EmptiedFolders(FolderRemoval):
         self.assertEqual(sorted(warnings), sorted([self.note(f"{g}/e", 93, g, "card-moves.jsonl:1"),
                                                    self.note(f"{g}/e/q", 94, g, "card-moves.jsonl:1")]))
         table, notices, _ = self.published()
-        self.assertEqual(notices, {f"{g}/e": "../index.html", f"{g}/e/q": "../../index.html"})
+        self.assertEqual(notices, {f"{g}/e": f"../../../../wiki/{g}/index.html",
+                                   f"{g}/e/q": f"../../../../../wiki/{g}/index.html"})
 
     def test_a_folder_removed_below_a_retained_page_only_folder_leads_to_it(self) -> None:
         # The mirror: q's folder page goes, e's stays, holding nothing below it; render indexes e as a node at its own
@@ -2210,7 +2216,7 @@ class EmptiedFolders(FolderRemoval):
         self.assertEqual((errors, warnings), ([], [self.note(f"{g}/e/q", 94, f"{g}/e", "card-moves.jsonl:1")]))
         table, notices, _ = self.published()
         self.assertEqual((table, notices), ({f"{g}/e/q": f"{g}/e", f"{g}/e/q/x": f"{g}/live/x"},
-                                            {f"{g}/e/q": "../index.html"}))
+                                            {f"{g}/e/q": f"../../../../../wiki/{g}/e/index.html"}))
 
     def test_an_unpublished_folder_below_holds_nothing_the_site_publishes(self) -> None:
         # e's folder page goes; s's stays, and holds only s/u, whose folder page says `published: false`; the only row
@@ -2227,7 +2233,7 @@ class EmptiedFolders(FolderRemoval):
         errors, warnings = cards.check(base_ledger=self.ledger(rows), base_annotations=base)
         self.assertEqual((errors, warnings), ([], [self.note(f"{g}/e", 93, g, "card-moves.jsonl:1")]))
         index = cards.render_index()
-        self.assertEqual((index[f"{g}/e/s"]["kind"], index[f"{g}/e/s"]["path"]), ("node", f"roadmap/{g}/e/s/index.html"))
+        self.assertEqual((index[f"{g}/e/s"]["kind"], index[f"{g}/e/s"]["path"]), ("node", f"wiki/{g}/e/s/index.html"))
         self.assertNotIn(f"{g}/e/s/u", index)
 
     def test_a_wiki_autoform_refuses_leaves_the_route_untold(self) -> None:
@@ -2426,7 +2432,7 @@ class StrictSideCases(FolderRemoval):
                 else:
                     self.assertEqual((errors, warnings), ([self.gone(D, 40)], []))
                 table, notices, _ = self.published()
-                self.assertEqual(notices[D], "../../replacement/index.html")
+                self.assertEqual(notices[D], f"../../../../../wiki/{Y}/index.html")
                 self.doCleanups()
                 self.setUp()
 
@@ -2471,7 +2477,7 @@ class RenderIndex(Vault):
             if node == g or node.startswith(f"{g}/"):
                 short = "T" + node[len(g):]
                 folder = entry["path"].endswith("/index.html")
-                found[short] = (entry["kind"], f"T{entry['path'][len('roadmap/' + g):]}" if folder else None)
+                found[short] = (entry["kind"], f"T{entry['path'][len('wiki/' + g):]}" if folder else None)
         self.assertEqual(found, pinned)
         self.assertNotIn(f"{g}/w", entries)
         self.assertEqual(entries["roadmap"]["kind"], "scope")
@@ -2819,9 +2825,9 @@ class SiteData(Vault):
         data = json.loads(self.output.read_text())
         hook = load_hook()
         site = hook.build(data, site_index(hook), "", self.tmp / "site-src")
-        self.assertEqual(sorted(site.blocks), [f"roadmap/{self.g}/{name}/index.html" for name in ("a", "b")])
+        self.assertEqual(sorted(site.blocks), [f"wiki/{self.g}/{name}/index.html" for name in ("a", "b")])
         self.assertIn('<dt>Uses</dt><dd><details><summary><a href="../b/index.html">', site.blocks[
-            f"roadmap/{self.g}/a/index.html"])
+            f"wiki/{self.g}/a/index.html"])
 
 
 class LedgerCheck(Vault):
@@ -3036,9 +3042,9 @@ class LedgerCheck(Vault):
         for page in sorted(wiki.ROADMAP.rglob("*.md")):
             if page.is_file():
                 node = cards.node_id(page)
-                nodes.append({"id": node, "kind": "scope", "route": f"../roadmap/{node}/index.html", "title": node}
+                nodes.append({"id": node, "kind": "scope", "route": f"../wiki/{node}/index.html", "title": node}
                              if page.name == "README.md" else
-                             {"id": node, "kind": "node", "route": f"../roadmap/{node}.html", "title": node})
+                             {"id": node, "kind": "node", "route": f"../wiki/{node}.html", "title": node})
         docs = self.tmp / "site-src"
         (docs / "dependencies").mkdir(parents=True)
         (docs / "dependencies" / "index.json").write_text(json.dumps({"schema": hook.INDEX_SCHEMA, "nodes": nodes}))
@@ -5602,11 +5608,11 @@ class FragmentOrder(unittest.TestCase):
         by_id = {af(number): (kind, address) for kind, table in (("folder", final_state[0]), ("page", final_state[1]))
                  for address, number in table.items()}
         replacements = {final: by_id[final] for final in cards.final_replacements(rows).values() if final in by_id}
-        entries = [{"id": address, "kind": "node", "route": f"../roadmap/{address}.html", "title": address}
+        entries = [{"id": address, "kind": "node", "route": f"../wiki/{address}.html", "title": address}
                    for address in final_state[1]]
-        entries += [{"id": address, "kind": "scope", "route": f"../roadmap/{address}/index.html", "title": address}
+        entries += [{"id": address, "kind": "scope", "route": f"../wiki/{address}/index.html", "title": address}
                     for address in final_state[0]]
-        entries.append({"id": "roadmap", "kind": "scope", "route": "../roadmap/index.html", "title": "roadmap"})
+        entries.append({"id": "roadmap", "kind": "scope", "route": "../wiki/index.html", "title": "roadmap"})
         pages = self.hook.Pages(self.hook.read_index({"schema": self.hook.INDEX_SCHEMA, "nodes": entries}))
         # A table, never an error: the history is valid, so the site resolves every address of it.
         table = sorted(self.hook.history(self.hook.read_ledger([(path, data.decode()) for path, data in files]),
@@ -5847,9 +5853,9 @@ class ChronologyControls(unittest.TestCase):
                 for number, row in enumerate(cards.parse_ledger_rows(data), 1)]
         fresh = [path for path, _ in files if path not in known]
         entries = [{"id": name, "kind": "node" if kind == "page" else "scope",
-                    "route": f"../roadmap/{name}.html" if kind == "page" else f"../roadmap/{name}/index.html",
+                    "route": f"../wiki/{name}.html" if kind == "page" else f"../wiki/{name}/index.html",
                     "title": name} for name, (kind, _) in end.items()]
-        entries.append({"id": "roadmap", "kind": "scope", "route": "../roadmap/index.html", "title": "Roadmap"})
+        entries.append({"id": "roadmap", "kind": "scope", "route": "../wiki/index.html", "title": "Roadmap"})
         pages = self.hook.Pages(self.hook.read_index({"schema": self.hook.INDEX_SCHEMA, "nodes": entries}))
         replacements = {af(number): ("page" if kind == "page" else "folder", name)
                         for name, (kind, number) in end.items()}
@@ -5893,14 +5899,16 @@ class ChronologyControls(unittest.TestCase):
                             "page:Topic/old/p": "Topic/live/p", "page:Topic/old/sub/p": "Topic/live/p",
                             "page:Topic/old/q": "Topic/live/q"}
         expected_links = {
-            "roadmap/Topic/old/p.md": ("../live/p.html", True, []),
-            "roadmap/Topic/old/sub/p.md": ("../../live/p.html", True, []),
-            "roadmap/Topic/old/q.md": ("../live/q.html", True, []),
-            "roadmap/Topic/old/README.md": ("../replacement/index.html", False,
-                                            [("p", "../live/p.html"), ("q", "../live/q.html")]),
-            "roadmap/Topic/old/sub/README.md": ("../../replacement/index.html", False, [("p", "../../live/p.html")]),
-            "dependencies/scopes/Topic/old.md": ("../../../roadmap/Topic/replacement/index.html", True, []),
-            "dependencies/scopes/Topic/old/sub.md": ("../../../../roadmap/Topic/replacement/index.html", True, [])}
+            "roadmap/Topic/old/p.md": ("../../../wiki/Topic/live/p.html", True, []),
+            "roadmap/Topic/old/sub/p.md": ("../../../../wiki/Topic/live/p.html", True, []),
+            "roadmap/Topic/old/q.md": ("../../../wiki/Topic/live/q.html", True, []),
+            "roadmap/Topic/old/README.md": ("../../../wiki/Topic/replacement/index.html", False,
+                                            [("p", "../../../wiki/Topic/live/p.html"),
+                                             ("q", "../../../wiki/Topic/live/q.html")]),
+            "roadmap/Topic/old/sub/README.md": ("../../../../wiki/Topic/replacement/index.html", False,
+                                                [("p", "../../../../wiki/Topic/live/p.html")]),
+            "dependencies/scopes/Topic/old.md": ("../../../wiki/Topic/replacement/index.html", True, []),
+            "dependencies/scopes/Topic/old/sub.md": ("../../../../wiki/Topic/replacement/index.html", True, [])}
         expected_table = {"Topic/old": "Topic/replacement", "Topic/old/sub": "Topic/replacement",
                           "Topic/old/p": "Topic/live/p", "Topic/old/sub/p": "Topic/live/p",
                           "Topic/old/q": "Topic/live/q"}
@@ -5929,9 +5937,10 @@ class ChronologyControls(unittest.TestCase):
         for folder in ("Topic/old", "Topic/old/sub", "Topic/old/sub/deeper"):
             self.assertEqual(found["targets"][f"folder:{folder}"], "Topic/replacement")
         self.assertEqual(found["links"]["roadmap/Topic/old/sub/deeper/README.md"],
-                         ("../../../replacement/index.html", False, [("r", "../../../live/r.html")]))
+                         ("../../../../../wiki/Topic/replacement/index.html", False,
+                          [("r", "../../../../../wiki/Topic/live/r.html")]))
         self.assertEqual(found["links"]["dependencies/scopes/Topic/old/sub/deeper.md"],
-                         ("../../../../../roadmap/Topic/replacement/index.html", True, []))
+                         ("../../../../../wiki/Topic/replacement/index.html", True, []))
 
     def test_a_folder_that_a_row_says_or_the_site_has_keeps_its_own_fallbacks(self) -> None:
         # live/sub, gone, rested on live, which the site has: the retirement of old, elsewhere, leaves it alone; and a
@@ -6138,9 +6147,9 @@ class OccupancyEpochs(unittest.TestCase):
             page.write_text("# Page\n")
         self.found = cards.card_folders(self.end_annotations)
         entries = [{"id": name, "kind": "node" if kind == "page" else "scope",
-                    "route": f"../roadmap/{name}.html" if kind == "page" else f"../roadmap/{name}/index.html",
+                    "route": f"../wiki/{name}.html" if kind == "page" else f"../wiki/{name}/index.html",
                     "title": name} for name, (kind, _) in end.items()]
-        entries.append({"id": "roadmap", "kind": "scope", "route": "../roadmap/index.html", "title": "Roadmap"})
+        entries.append({"id": "roadmap", "kind": "scope", "route": "../wiki/index.html", "title": "Roadmap"})
         self.pages = self.hook.Pages(self.hook.read_index({"schema": self.hook.INDEX_SCHEMA, "nodes": entries}))
         self.replacements = {af(number): ("page" if kind == "page" else "folder", name)
                              for name, (kind, number) in end.items()}
@@ -6189,12 +6198,14 @@ class OccupancyEpochs(unittest.TestCase):
                 self.move("folder", 2, "T/start", "T/mid"), self.move("folder", 2, "T/mid", "T/end")]
         oracle = {
             "routes": {"folder:T/start": "T/end", "folder:T/mid": "T/end", "page:T/x": "T/y", "page:T/mid/u": "T/y"},
-            "notices": {"roadmap/T/start/README.md": ("../end/index.html", True, []),
-                        "dependencies/scopes/T/start.md": ("../../../roadmap/T/end/index.html", True, []),
-                        "roadmap/T/mid/README.md": ("../end/index.html", False, [("u", "../y.html")]),
-                        "dependencies/scopes/T/mid.md": ("../../../roadmap/T/end/index.html", True, []),
-                        "roadmap/T/x.md": ("y.html", True, []), "roadmap/T/mid/u.md": ("../y.html", True, [])},
-            "anchors": {"roadmap/T/index.html": [("x", "y.html")]},
+            "notices": {"roadmap/T/start/README.md": ("../../../wiki/T/end/index.html", True, []),
+                        "dependencies/scopes/T/start.md": ("../../../wiki/T/end/index.html", True, []),
+                        "roadmap/T/mid/README.md": ("../../../wiki/T/end/index.html", False,
+                                                    [("u", "../../../wiki/T/y.html")]),
+                        "dependencies/scopes/T/mid.md": ("../../../wiki/T/end/index.html", True, []),
+                        "roadmap/T/x.md": ("../../wiki/T/y.html", True, []),
+                        "roadmap/T/mid/u.md": ("../../../wiki/T/y.html", True, [])},
+            "anchors": {"wiki/T/index.html": [("x", "y.html")]},
             "table": {"T/start": "T/end", "T/mid": "T/end", "T/x": "T/y", "T/mid/u": "T/y"}}
         accepted = 0
         for order in itertools.permutations(range(4)):
@@ -6229,17 +6240,16 @@ class OccupancyEpochs(unittest.TestCase):
             oracle = {
                 "routes": {"folder:T/start": "T/end", "folder:T/mid": "T/end", "folder:T/mid/sub": sub,
                            "page:T/x": "T/y", "page:T/mid/sub/u": "T/y"},
-                "notices": {"roadmap/T/start/README.md": ("../end/index.html", True, []),
-                            "dependencies/scopes/T/start.md": ("../../../roadmap/T/end/index.html", True, []),
-                            "roadmap/T/mid/README.md": ("../end/index.html", True, []),
-                            "dependencies/scopes/T/mid.md": ("../../../roadmap/T/end/index.html", True, []),
-                            "roadmap/T/mid/sub/README.md": ("../../end/index.html" if inside else "../../index.html",
-                                                            False, [("u", "../../y.html")]),
-                            "dependencies/scopes/T/mid/sub.md": (
-                                f"../../../../roadmap/{'T/end' if inside else 'T'}/index.html", True, []),
-                            "roadmap/T/x.md": ("y.html", True, []),
-                            "roadmap/T/mid/sub/u.md": ("../../y.html", True, [])},
-                "anchors": {"roadmap/T/index.html": [("x", "y.html")]},
+                "notices": {"roadmap/T/start/README.md": ("../../../wiki/T/end/index.html", True, []),
+                            "dependencies/scopes/T/start.md": ("../../../wiki/T/end/index.html", True, []),
+                            "roadmap/T/mid/README.md": ("../../../wiki/T/end/index.html", True, []),
+                            "dependencies/scopes/T/mid.md": ("../../../wiki/T/end/index.html", True, []),
+                            "roadmap/T/mid/sub/README.md": (f"../../../../wiki/{sub}/index.html", False,
+                                                            [("u", "../../../../wiki/T/y.html")]),
+                            "dependencies/scopes/T/mid/sub.md": (f"../../../../wiki/{sub}/index.html", True, []),
+                            "roadmap/T/x.md": ("../../wiki/T/y.html", True, []),
+                            "roadmap/T/mid/sub/u.md": ("../../../../wiki/T/y.html", True, [])},
+                "anchors": {"wiki/T/index.html": [("x", "y.html")]},
                 "table": {"T/start": "T/end", "T/mid": "T/end", "T/mid/sub": sub, "T/x": "T/y",
                           "T/mid/sub/u": "T/y"}}
             with self.subTest(order=order):
@@ -6281,23 +6291,26 @@ class OccupancyEpochs(unittest.TestCase):
                       "page:Topic/before/own": "Topic/after/own", "page:Topic/old/r/own": "Topic/after/own",
                       "page:Topic/live/start": "Topic/live/p", "page:Topic/old/r/sub/p": "Topic/live/p"}
             notices = {
-                "roadmap/Topic/old/README.md": ("../replacement/index.html", False, [("q", "../live/q.html")]),
-                "dependencies/scopes/Topic/old.md": ("../../../roadmap/Topic/replacement/index.html", True, []),
-                "roadmap/Topic/old/r/README.md": ("../../after/index.html", False,
-                                                  [("own", "../../after/own.html"), ("q", "../../live/q.html")]),
-                "dependencies/scopes/Topic/old/r.md": ("../../../../roadmap/Topic/after/index.html", True, []),
-                "roadmap/Topic/old/r/sub/README.md": (f"../../../{sub.rsplit('/', 1)[1]}/index.html", False,
-                                                      [("p", "../../../live/p.html")]),
-                "dependencies/scopes/Topic/old/r/sub.md": (f"../../../../../roadmap/{sub}/index.html", True, []),
-                "roadmap/Topic/before/README.md": ("../after/index.html", False, [("own", "../after/own.html")]),
-                "dependencies/scopes/Topic/before.md": ("../../../roadmap/Topic/after/index.html", True, []),
-                "roadmap/Topic/old/q.md": ("../live/q.html", True, []),
-                "roadmap/Topic/old/r/q.md": ("../../live/q.html", True, []),
-                "roadmap/Topic/before/own.md": ("../after/own.html", True, []),
-                "roadmap/Topic/old/r/own.md": ("../../after/own.html", True, []),
-                "roadmap/Topic/live/start.md": ("p.html", True, []),
-                "roadmap/Topic/old/r/sub/p.md": ("../../../live/p.html", True, [])}
-            return {"routes": routes, "notices": notices, "anchors": {"roadmap/Topic/live/index.html": [
+                "roadmap/Topic/old/README.md": ("../../../wiki/Topic/replacement/index.html", False,
+                                                [("q", "../../../wiki/Topic/live/q.html")]),
+                "dependencies/scopes/Topic/old.md": ("../../../wiki/Topic/replacement/index.html", True, []),
+                "roadmap/Topic/old/r/README.md": ("../../../../wiki/Topic/after/index.html", False,
+                                                  [("own", "../../../../wiki/Topic/after/own.html"),
+                                                   ("q", "../../../../wiki/Topic/live/q.html")]),
+                "dependencies/scopes/Topic/old/r.md": ("../../../../wiki/Topic/after/index.html", True, []),
+                "roadmap/Topic/old/r/sub/README.md": (f"../../../../../wiki/{sub}/index.html", False,
+                                                      [("p", "../../../../../wiki/Topic/live/p.html")]),
+                "dependencies/scopes/Topic/old/r/sub.md": (f"../../../../../wiki/{sub}/index.html", True, []),
+                "roadmap/Topic/before/README.md": ("../../../wiki/Topic/after/index.html", False,
+                                                   [("own", "../../../wiki/Topic/after/own.html")]),
+                "dependencies/scopes/Topic/before.md": ("../../../wiki/Topic/after/index.html", True, []),
+                "roadmap/Topic/old/q.md": ("../../../wiki/Topic/live/q.html", True, []),
+                "roadmap/Topic/old/r/q.md": ("../../../../wiki/Topic/live/q.html", True, []),
+                "roadmap/Topic/before/own.md": ("../../../wiki/Topic/after/own.html", True, []),
+                "roadmap/Topic/old/r/own.md": ("../../../../wiki/Topic/after/own.html", True, []),
+                "roadmap/Topic/live/start.md": ("../../../wiki/Topic/live/p.html", True, []),
+                "roadmap/Topic/old/r/sub/p.md": ("../../../../../wiki/Topic/live/p.html", True, [])}
+            return {"routes": routes, "notices": notices, "anchors": {"wiki/Topic/live/index.html": [
                 ("start", "p.html")]}, "table": {key.split(":", 1)[1]: value for key, value in routes.items()}}
 
         orders = [order for order in itertools.permutations(range(9))
@@ -6346,29 +6359,25 @@ class OccupancyEpochs(unittest.TestCase):
         def held(row: int) -> bool:
             return order.index(0) < order.index(row) < order.index(1)
 
-        def name(endpoint: str) -> str:
-            return endpoint.rsplit("/", 1)[1] if endpoint != "T" else ""
-
         routes = {"folder:T/start": "T/end", "folder:T/mid": "T/end"}
-        notices = {"roadmap/T/start/README.md": ("../end/index.html", True, []),
-                   "dependencies/scopes/T/start.md": ("../../../roadmap/T/end/index.html", True, []),
-                   "roadmap/T/mid/README.md": ("../end/index.html", True, []),
-                   "dependencies/scopes/T/mid.md": ("../../../roadmap/T/end/index.html", True, [])}
+        notices = {"roadmap/T/start/README.md": ("../../../wiki/T/end/index.html", True, []),
+                   "dependencies/scopes/T/start.md": ("../../../wiki/T/end/index.html", True, []),
+                   "roadmap/T/mid/README.md": ("../../../wiki/T/end/index.html", True, []),
+                   "dependencies/scopes/T/mid.md": ("../../../wiki/T/end/index.html", True, [])}
         anchors, first = [], {}
         for at, (child, number, before, after) in enumerate(children):
             leave = 3 + 2 * at
             endpoint = "T/end" if held(leave) else "T"
             parts = child.split("/")
             leaf = f"T/mid/{child}/p{number}"
-            up = "../" * (len(parts) + 1)
+            up = "../" * (len(parts) + 3)
             routes[f"folder:T/mid/{child}"] = endpoint
             routes[f"page:T/{before}"] = routes[f"page:{leaf}"] = f"T/{after}"
-            notices[f"roadmap/T/mid/{child}/README.md"] = (f"{up}{name(endpoint) + '/' if name(endpoint) else ''}"
-                                                           "index.html", False, [(f"p{number}", f"{up}{after}.html")])
-            notices[f"dependencies/scopes/T/mid/{child}.md"] = (
-                f"{'../' * (len(parts) + 3)}roadmap/{endpoint}/index.html", True, [])
-            notices[f"roadmap/T/{before}.md"] = (f"{after}.html", True, [])
-            notices[f"roadmap/{leaf}.md"] = (f"{up}{after}.html", True, [])
+            notices[f"roadmap/T/mid/{child}/README.md"] = (f"{up}wiki/{endpoint}/index.html", False,
+                                                           [(f"p{number}", f"{up}wiki/T/{after}.html")])
+            notices[f"dependencies/scopes/T/mid/{child}.md"] = (f"{up}wiki/{endpoint}/index.html", True, [])
+            notices[f"roadmap/T/{before}.md"] = (f"../../wiki/T/{after}.html", True, [])
+            notices[f"roadmap/{leaf}.md"] = (f"{up}wiki/T/{after}.html", True, [])
             anchors.append((before, f"{after}.html"))
             # The gone folders between T/mid and the child, each first left when its first page left.
             for depth in range(1, len(parts)):
@@ -6377,13 +6386,11 @@ class OccupancyEpochs(unittest.TestCase):
                     first[between] = leave
         for between, leave in first.items():
             endpoint = "T/end" if held(leave) else "T"
-            up = "../" * (between.count("/") + 2)
+            up = "../" * (between.count("/") + 4)
             routes[f"folder:T/mid/{between}"] = endpoint
-            notices[f"roadmap/T/mid/{between}/README.md"] = (
-                f"{up}{name(endpoint) + '/' if name(endpoint) else ''}index.html", True, [])
-            notices[f"dependencies/scopes/T/mid/{between}.md"] = (
-                f"{'../' * (between.count('/') + 4)}roadmap/{endpoint}/index.html", True, [])
-        return {"routes": routes, "notices": notices, "anchors": {"roadmap/T/index.html": sorted(anchors)},
+            notices[f"roadmap/T/mid/{between}/README.md"] = (f"{up}wiki/{endpoint}/index.html", True, [])
+            notices[f"dependencies/scopes/T/mid/{between}.md"] = (f"{up}wiki/{endpoint}/index.html", True, [])
+        return {"routes": routes, "notices": notices, "anchors": {"wiki/T/index.html": sorted(anchors)},
                 "table": {key.split(":", 1)[1]: value for key, value in routes.items()}}
 
     def every_shared_order(self, children: list[tuple[str, int, str, str]], sites: int = 1, checks: int = 1) -> dict:
@@ -6421,10 +6428,11 @@ class OccupancyEpochs(unittest.TestCase):
         seen = self.every_shared_order(children)
         self.assertEqual(len(seen), 90)
         early, late = "roadmap/T/mid/sub/early/README.md", "roadmap/T/mid/sub/late/README.md"
-        for order, hrefs in (((2, 3, 0, 4, 5, 1), ("../../../index.html", "../../../end/index.html")),
-                             ((0, 2, 3, 1, 4, 5), ("../../../end/index.html", "../../../index.html")),
-                             ((2, 3, 4, 5, 0, 1), ("../../../index.html", "../../../index.html")),
-                             ((0, 2, 3, 4, 5, 1), ("../../../end/index.html", "../../../end/index.html"))):
+        up = "../../../../../wiki/"
+        for order, hrefs in (((2, 3, 0, 4, 5, 1), (f"{up}T/index.html", f"{up}T/end/index.html")),
+                             ((0, 2, 3, 1, 4, 5), (f"{up}T/end/index.html", f"{up}T/index.html")),
+                             ((2, 3, 4, 5, 0, 1), (f"{up}T/index.html", f"{up}T/index.html")),
+                             ((0, 2, 3, 4, 5, 1), (f"{up}T/end/index.html", f"{up}T/end/index.html"))):
             self.assertEqual((seen[order]["notices"][early][0], seen[order]["notices"][late][0]), hrefs, order)
 
     def test_gone_folders_visited_before_during_and_after_a_folder_s_stay(self) -> None:
@@ -6550,13 +6558,13 @@ class SiteHistory(Vault):
     def assertKept(self, site, folders: dict[str, str], statements: dict[str, str]) -> None:
         for old, new in folders.items():
             notice = site.files[f"roadmap/{old}/README.md"]
-            self.assertIn(f'<p><a href="{Path(os.path.relpath(f"roadmap/{new}", f"roadmap/{old}")).as_posix()}/'
+            self.assertIn(f'<p><a href="{Path(os.path.relpath(f"wiki/{new}", f"roadmap/{old}")).as_posix()}/'
                           'index.html">Continue', notice)
         for old, new in statements.items():
             self.assertIn(f"roadmap/{old}.md", site.files)
             folder, slug = old.rsplit("/", 1)
             holder = (site.files.get(f"roadmap/{folder}/README.md", "")
-                      + "".join(element for _, element in site.anchors.get(f"roadmap/{folder}/index.html", [])))
+                      + "".join(element for _, element in site.anchors.get(f"wiki/{folder}/index.html", [])))
             self.assertIn(f'<p class="atlas-moved" id="{slug}">', holder)
 
     def test_a_child_folder_leaves_a_renamed_folder(self) -> None:

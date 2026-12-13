@@ -349,5 +349,5 @@ hook writes:
   leads, which rewrites an explorer link `#node=<old address>` before the
   explorer starts.
 
-Notices are bare redirect pages, as `website/hooks/trim_pages.py` publishes
-render's own.
+Notices are bare redirect pages, like the ones render writes at the book's old
+`roadmap/` addresses; `website/hooks/trim_pages.py` strips the theme from them.

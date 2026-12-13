@@ -1,7 +1,8 @@
-"""The whole-project map client on its rendered page, run over real map data in jsdom (not browser evidence)."""
+"""The whole-project map client in a book page's stage, run over real map data in jsdom (not browser evidence)."""
 
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 import re
@@ -16,7 +17,8 @@ from tests.explorer_fixture import build_site, run_book
 
 _EXAMPLE = Path(__file__).resolve().parents[2] / "tests/fixtures/cabannes-thesis-project"
 
-# Mounts the map, then gives a walk `app`, `wait`, `$`, `$$`, `emit`, `assert`, `history`, `location` and `net`.
+# Mounts the map in the book's stage, then gives a walk `app`, `book`, `picks`, `shows`, `wait`, `$`, `$$`, `emit`,
+# `assert`, `location` and `net`.
 _HARNESS = r"""
 const fs = require('fs'), path = require('path'), assert = require('assert');
 // Timers and animation frames wait for wait(), which runs them a round at a time in the order they were set, whatever
@@ -34,11 +36,18 @@ async function wait(rounds = 12) {
     for (const run of frames.splice(0)) try { run(); } catch (error) { errors.push(String(error && error.stack || error)); }
   }
 }
-const app = document.querySelector('[data-project-map]'), location = window.location;
+// The book's host, as render writes it: the map makes its own host in the stage. Each page the map asks the book to open
+// is kept in picks, and moves data-map-start as the book's opening of that page does. jsdom loads no stylesheet, so the
+// map's loads at once.
+const location = window.location, book = document.querySelector('[data-whole-map]'), picks = [];
+book.addEventListener('autoform-map-select', event => { picks.push(event.detail.id); book.setAttribute('data-map-start', event.detail.id); });
+const append = document.head.appendChild.bind(document.head);
+document.head.appendChild = node => { const added = append(node); if (node.rel === 'stylesheet') node.dispatchEvent(new window.Event('load')); return added; };
+let app = null;
 const $ = selector => app.querySelector(selector), $$ = (selector, root = app) => Array.from(root.querySelectorAll(selector));
-// The map's files: args.hold waits for net.release(name), args.fail fails once, and net.log lists every request.
-// Anything else, such as a result's page in the book, is missing.
-const data = new URL(app.dataset.map, location.href).href;
+// The map's files, beside the search index: args.hold waits for net.release(name), args.fail fails once, and net.log
+// lists every request. Anything else is missing.
+const data = new URL('map/data/', new URL(book.dataset.wholeMap, location.href)).href;
 const held = new Map(args.hold ? [[args.hold, []]] : []), failing = new Set(args.fail ? [args.fail] : []);
 const net = {log: [], release(name) { (held.get(name) || []).forEach(go => go()); held.delete(name); }};
 window.fetch = url => {
@@ -51,19 +60,6 @@ window.fetch = url => {
     : {ok: false, status: 404};
   return held.has(name) ? new window.Promise(resolve => held.get(name).push(() => resolve(answer()))) : window.Promise.resolve(answer());
 };
-// jsdom's Back and Forward take two timer hops to reach popstate. Here they take them at once, so they land before
-// the timers already waiting, such as a camera write.
-function traverse(go) {
-  const waiting = frames.splice(0);
-  let landed = false;
-  window.addEventListener('popstate', () => { landed = true; }, {once: true});
-  go();
-  for (let hop = 0; hop < 10 && !landed; hop++) frames.splice(0).forEach(run => run());
-  assert(landed, 'Back or Forward reached no popstate');
-  frames.unshift(...waiting);
-}
-const history = {back: () => traverse(() => window.history.back()), forward: () => traverse(() => window.history.forward()),
-  get length() { return window.history.length; }};
 // jsdom has no PointerEvent: a pointer event is a mouse event carrying the pointer's id and type.
 function emit(node, type, {pointerId, pointerType, ...init} = {}) {
   const Kind = type === 'wheel' ? window.WheelEvent : type.startsWith('key') ? window.KeyboardEvent
@@ -80,12 +76,15 @@ async function find(query) {
   return search;
 }
 async function open(query) { const search = await find(query); emit(search, 'keydown', {key: 'Enter'}); await wait(40); return search; }
+// The book showing the page of the result or part `id`, as its Back does.
+async function shows(id) { book.setAttribute('data-map-start', id); await wait(40); }
 // A press and a release in place, which the map reads as a click.
 async function press(node, init = {}) {
   emit(node, 'pointerdown', {button: 0, pointerId: 1, ...init}); emit(node, 'pointerup', {button: 0, pointerId: 1, ...init}); await wait(40);
 }
 eval(args.before);
 load(args.bundle);
+app = book.querySelector('.bp-dag-stage > [data-project-map]');
 await wait(20);
 """
 
@@ -118,92 +117,48 @@ def _library(
     return tmp_path / "map"
 
 
+def _book_host(start: str = "") -> str:
+    """A book page's host as the map finds it: the search index's address and the page's place (``start``), with the
+    stage the map draws in."""
+    return ('<!doctype html><html><head></head><body><div class="bp-dag-viewer" data-catalog-src="../dependencies/index.json"'
+            f' data-whole-map="https://blueprint.example.invalid/dependencies/index.json" data-map-start="{html.escape(start)}">'
+            '<div class="bp-dag-stage"></div></div></body></html>')
+
+
 def _walk(tmp_path: Path, script: str, map_dir: Path | None = None, *,
-          hash: str = "", hold: str = "", fail: str = "", before: str = "") -> str:
-    """Run ``script`` on the rendered map page, opened at ``hash``, over the map at ``map_dir``.
+          start: str = "", hold: str = "", fail: str = "", before: str = "") -> str:
+    """Run ``script`` on the map in a book page's stage whose place is ``start``, over the map at ``map_dir``.
 
     ``hold`` names a data file held until the script calls ``net.release``, and ``fail`` one whose first request fails.
     ``before`` runs ahead of the map's script.
     """
-    assets = dict(render._map_assets("Library"))
     bundle = tmp_path / "project-map.js"
-    bundle.write_text(assets[site_files.MAP_SCRIPT], encoding="utf-8")
+    bundle.write_text(dict(render._map_assets())[site_files.MAP_SCRIPT], encoding="utf-8")
     args = {"bundle": str(bundle), "map": str(map_dir or _library(tmp_path)), "hold": hold, "fail": fail, "before": before}
-    url = "https://blueprint.example.invalid/" + site_files.MAP_PAGE + hash
-    return run_dom(_HARNESS + script, page=assets[site_files.MAP_PAGE], url=url, args=args)
+    return run_dom(_HARNESS + script, page=_book_host(start), url="https://blueprint.example.invalid/wiki/index.html", args=args)
 
 
-def test_overview_search_arrival_pivot_back_and_whole_project(tmp_path: Path) -> None:
+def test_overview_search_arrival_and_whole_project(tmp_path: Path) -> None:
     _walk(tmp_path, r"""
       // Opening shows every region, each with its title and size.
       const labels = $$('.pm-part').map(node => node.getAttribute('aria-label'));
       assert(labels.includes('Algebra, 2 results, 50% fully proved, 1 used elsewhere') && labels.includes('Analysis, 1 results, 0% fully proved'),
         labels.join('; '));
-      // A Lean name reaches its theorem directly, with its statement and Lean name in the reading pane.
+      // A Lean name reaches its theorem directly: the map selects it and asks the book to open it.
       const search = await find('Subgroup.card_dvd');
       assert.strictEqual($$('.pm-hit').length, 1);
       emit(search, 'keydown', {key: 'Enter'}); await wait(40);
-      const reader = $('.pm-reader');
-      assert.strictEqual(reader.querySelector('h2').textContent, "Lagrange's theorem");
-      assert.strictEqual(reader.querySelector('.pm-lean').querySelector('code').textContent, 'Subgroup.card_dvd');
-      assert.strictEqual(location.hash, '#result=' + encodeURIComponent('Algebra/groups/lagrange'));
-      // It lists what uses it, inside and outside its part; the selection lights those links.
-      const usedBy = reader.querySelectorAll('.pm-list');
-      const names = $$('button', usedBy[usedBy.length - 1]).map(b => b.querySelector('span').textContent).sort();
-      assert.deepStrictEqual(names, ['Abel summation for ℝ', "Cauchy's theorem"]);
+      assert.deepStrictEqual(picks, ['Algebra/groups/lagrange']);
+      assert.deepStrictEqual($$('.pm-result.pm-selected').map(node => node.getAttribute('data-result')), ['Algebra/groups/lagrange']);
       // Its card carries its title, and the link from Cauchy's theorem, inside the part, is highlighted.
       assert($$('.pm-card').length >= 2, 'cards carry titles at this zoom');
       const route = $('path[data-key="croute:Algebra/groups/lagrange>Algebra/groups/cauchy"]');
       assert(route && route.getAttribute('class').includes('pm-involved'), 'selection highlights its links');
-      // Following one pivots the focus; Back restores the previous selection.
-      const cauchy = $$('button', usedBy[usedBy.length - 1]).find(b => b.textContent.includes('Cauchy'));
-      emit(cauchy, 'click'); await wait(40);
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, "Cauchy's theorem");
-      history.back(); await wait(40);
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, "Lagrange's theorem");
       // The whole project is one action away, and the trail names where the theorem lives.
       assert.deepStrictEqual($$('li', $('.pm-trail')).map(li => li.textContent), ['Library', 'Algebra', 'Groups', "Lagrange's theorem"]);
       emit($$('button').find(b => b.textContent === 'Whole project'), 'click'); await wait(30);
       assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Library');
     """)
-
-
-def test_a_results_panel_lists_its_informal_links_after_the_counted_ones(tmp_path: Path) -> None:
-    """Abel summation informally uses Cauchy's theorem, in another region (#387)."""
-    library = _library(tmp_path, informal=(("Analysis/series/abel", "Algebra/groups/cauchy"),))
-    _walk(tmp_path, r"""
-      async function open(lean) {
-        const search = $('.pm-search').querySelector('input');
-        search.value = lean; emit(search, 'focus'); emit(search, 'input'); await wait(20);
-        emit(search, 'input'); await wait(5);
-        emit(search, 'keydown', {key: 'Enter'}); await wait(40);
-        return $('.pm-reader');
-      }
-      const heads = reader => $$('h3', reader).map(h => h.textContent);
-      const names = (reader, heading) => {
-        const list = $$('h3', reader).find(h => h.textContent.startsWith(heading)).nextElementSibling
-          .nextElementSibling;
-        return $$('.pm-list button', list)
-          .map(b => b.querySelector('span').textContent + '|' + b.querySelector('small').textContent);
-      };
-      let reader = await open('exists_prime_orderOf');
-      assert.deepStrictEqual(heads(reader), ['Uses (1)', 'Used by (0)', 'Informally used by (1)']);
-      // The other end lives in another region, and its row says where, with no "proof" mark.
-      assert.deepStrictEqual(names(reader, 'Informally used by'), ['Abel summation for ℝ|Series']);
-      // An informal list says, under its heading, that status does not count it.
-      const noted = (reader, heading) => {
-        const note = $$('h3', reader).find(h => h.textContent.startsWith(heading)).nextElementSibling;
-        return note.matches('p.pm-empty') && /\bstatus\b/i.test(note.textContent) && /\bnot\b/i.test(note.textContent);
-      };
-      assert(noted(reader, 'Informally used by'));
-      reader = await open('abel_summation');
-      assert.deepStrictEqual(heads(reader), ['Uses (1)', 'Used by (0)', 'Informally uses (1)']);
-      assert.deepStrictEqual(names(reader, 'Informally uses'), ["Cauchy's theorem|Groups"]);
-      assert(noted(reader, 'Informally uses'));
-      // A result with no informal link shows only the counted lists, as before.
-      reader = await open('Subgroup.card_dvd');
-      assert.deepStrictEqual(heads(reader), ['Uses (0)', 'Used by (2)']);
-    """, library)
 
 
 def test_zooming_into_a_region_opens_it_in_place(tmp_path: Path) -> None:
@@ -217,7 +172,7 @@ def test_zooming_into_a_region_opens_it_in_place(tmp_path: Path) -> None:
       for (let i = 0; i < 3; i++) { emit(canvas, 'wheel', {deltaX: 0, deltaY: -320, ctrlKey: true, clientX: x, clientY: y}); await wait(4); }
       await wait(20);
       // The same page now reads Groups from inside: its results are cards with titles, and the trail says where we are.
-      assert.strictEqual(location.hash, '', 'zooming is not navigation');
+      assert.deepStrictEqual(picks, [], 'zooming is not navigation');
       assert($$('.pm-card').length >= 1, 'the result carries its title');
       assert.deepStrictEqual($$('li', $('.pm-trail')).map(li => li.textContent), ['Library', 'Algebra', 'Groups']);
       assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Groups');
@@ -238,7 +193,7 @@ def test_scrolling_pans_and_control_scrolling_zooms_with_focus_elsewhere(tmp_pat
       assert(Math.abs(box()[1] - (y2 - 50)) < 1, box().join());
       emit(canvas, 'wheel', {deltaX: 0, deltaY: -100, ctrlKey: true, clientX: x2 + w2 / 2, clientY: y2}); await wait(20);
       assert(box()[2] > w2 * 1.1, 'a Control scroll zooms');
-      assert.strictEqual(location.hash, '', 'moving the map is not navigation');
+      assert.deepStrictEqual(picks, [], 'moving the map is not navigation');
     """)
 
 
@@ -326,14 +281,13 @@ def test_without_search_json_the_map_still_draws_and_says_search_is_unavailable(
       await find('lagrange');
       assert.deepStrictEqual($$('.pm-hits li').map(li => li.textContent), ['Search is unavailable.']);
     """, library)
-    # A result named by the address needs search.json to find its part: the map says something went wrong.
+    # A result the book's page names needs search.json to find its part: the map opens the nearest part it knows.
     _walk(tmp_path, r"""
       await wait(20);
-      assert($('.pm-hint').textContent.startsWith('Something went wrong'), $('.pm-hint').textContent);
-      assert($$('.pm-part').length > 0);
-      // The console has the cause.
-      assert.deepStrictEqual(errors.splice(0).map(error => error.split('\n')[0]), ['Error: HTTP 404 for search.json']);
-    """, library, hash="#result=" + "Algebra/groups/lagrange".replace("/", "%2F"))
+      const focus = $('.pm-part.pm-focus');
+      assert(focus && focus.getAttribute('data-part') === 'Algebra', focus && focus.getAttribute('data-part'));
+      assert(!$('.pm-hint').textContent.startsWith('Something went wrong'), $('.pm-hint').textContent);
+    """, library, start="Algebra/groups/lagrange")
 
 
 def test_on_a_phone_a_world_taller_than_the_stage_opens_at_full_width_from_the_top(tmp_path: Path) -> None:
@@ -404,12 +358,6 @@ def test_list_entries_with_formulas_go_to_the_sites_mathjax_a_list_at_a_time(tmp
       await find('abel');
       assert.deepStrictEqual(formulas($('.pm-hits')), R);
       assert(asked.includes($('.pm-hits')) && !asked.some(root => root.closest && root.closest('.pm-hit')), 'one pass for the hits');
-      // And so does the list of what Lagrange's theorem uses.
-      search.value = 'Subgroup.card_dvd'; emit(search, 'input'); await wait(5);
-      emit(search, 'keydown', {key: 'Enter'}); await wait(40);
-      const uses = $('.pm-reader').querySelector('.pm-list');
-      assert.deepStrictEqual(formulas(uses), R);
-      assert(asked.some(root => root.contains(uses)), 'the Uses list goes to MathJax');
     """, library)
 
 
@@ -516,11 +464,8 @@ def test_a_project_that_tracks_no_lean_shows_no_progress(tmp_path: Path, tracks_
       assert.deepStrictEqual([search.placeholder, search.getAttribute('aria-label')], [offer, offer]);
       await find('zzz');
       assert.strictEqual($('.pm-hits').textContent, tracked ? 'No theorem or Lean name matches.' : 'No theorem matches.');
-      // A selected result's chip says its status; with nothing to say, there is no chip.
       search.value = 'Subgroup.card_dvd'; emit(search, 'input'); await wait(5);
       emit(search, 'keydown', {key: 'Enter'}); await wait(40);
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, "Lagrange's theorem");
-      assert.deepStrictEqual($$('.pm-chip', $('.pm-reader')).map(chip => chip.textContent), tracked ? ['fully proved'] : []);
       // The header bands draw bars, and a card's line names an unfinished status; or no bars, and the line names only
       // the result's kind, before its links outside its part.
       assert.strictEqual($$('.pm-seg').length > 0, tracked);
@@ -557,46 +502,28 @@ def test_search_finds_results_in_a_flat_roadmap(tmp_path: Path) -> None:
       const search = await find('flat');
       assert.strictEqual($$('.pm-hit').length, 1);
       emit(search, 'keydown', {key: 'Enter'}); await wait(40);
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Flat result');
-      assert.strictEqual(location.hash, '#result=flat');
+      assert.deepStrictEqual($$('.pm-result.pm-selected').map(node => node.getAttribute('data-result')), ['flat']);
+      assert.deepStrictEqual(picks, ['flat']);
     """, flat)
 
 
-def test_lists_page_through_every_entry_and_back_restores_the_search_and_scroll(tmp_path: Path) -> None:
-    hub = tmp_path / "hub"
-    records: list[dict[str, object]] = [
-        {"id": "roadmap", "kind": "scope", "title": "Library", "parent": None, "result": False},
-        {"id": "c", "kind": "scope", "title": "Chapter", "parent": "roadmap", "result": False},
-        {"id": "c/hub", "kind": "node", "title": "Hub lemma", "parent": "c", "result": True, "status": "fully_proved"},
-    ]
-    records += [{"id": f"c/u{index:02d}", "kind": "node", "title": f"User {index:02d}", "parent": "c", "result": True,
-                 "status": "planned"} for index in range(20)]
-    project_map.write_project_map(hub, project_map.build_project_map(records, [(f"c/u{index:02d}", "c/hub", 1, 0) for index in range(20)]))
+def test_lists_page_through_every_entry(tmp_path: Path) -> None:
+    chain = tmp_path / "chain"
+    records: list[dict[str, object]] = [{"id": "roadmap", "kind": "scope", "title": "Library", "parent": None, "result": False}]
+    for index in range(11):
+        records.append({"id": f"c{index:02d}", "kind": "scope", "title": f"Chapter {index:02d}", "parent": "roadmap", "result": False})
+        records.append({"id": f"c{index:02d}/r", "kind": "node", "title": f"Result {index:02d}", "parent": f"c{index:02d}",
+                        "result": True, "status": "planned"})
+    relations = [(f"c{index:02d}/r", f"c{index + 1:02d}/r", 1, 0) for index in range(10)]
+    project_map.write_project_map(chain, project_map.build_project_map(records, relations))
     _walk(tmp_path, r"""
-      const search = $('.pm-search').querySelector('input'), reader = $('.pm-reader');
-      await open('hub');
-      assert.strictEqual(reader.querySelector('h2').textContent, 'Hub lemma');
-      assert.strictEqual(search.value, 'hub', 'the box keeps the query as typed');
-      // Twenty results use it: the first twelve show, and the rest are one button away.
-      const usedBy = () => $$('.pm-paged', reader).at(-1);
-      assert.strictEqual(usedBy().querySelectorAll('li').length, 12);
-      emit(usedBy().querySelector('.pm-show-more'), 'click');
-      assert.strictEqual(usedBy().querySelectorAll('li').length, 20);
-      assert(usedBy().querySelector('.pm-show-more').hidden, 'nothing is left to show');
-      // Following one and coming Back restores the search box, the reading pane's scroll and the announcement.
-      reader.scrollTop = 140;
-      emit($$('button', usedBy()).find(b => b.textContent.includes('User 15')), 'click'); await wait(40);
-      assert.strictEqual(reader.querySelector('h2').textContent, 'User 15');
-      assert.strictEqual(reader.scrollTop, 0, 'a new result opens at its top');
-      search.value = 'something else';
-      history.back(); await wait(40);
-      assert.strictEqual(reader.querySelector('h2').textContent, 'Hub lemma');
-      assert.strictEqual(search.value, 'hub');
-      assert.strictEqual(reader.scrollTop, 140);
-      assert.strictEqual($('.pm-sr').textContent, 'Showing Hub lemma');
-      emit($$('button').find(b => b.textContent === 'Whole project'), 'click'); await wait(30);
-      assert.strictEqual($('.pm-sr').textContent, 'Whole project');
-    """, hub)
+      // Ten chapters use the next: the first eight links show, and the rest are one button away.
+      const reader = $('.pm-reader'), flows = () => $$('.pm-paged', reader).at(-1);
+      assert.strictEqual(flows().querySelectorAll('li').length, 8);
+      emit(flows().querySelector('.pm-show-more'), 'click');
+      assert.strictEqual(flows().querySelectorAll('li').length, 10);
+      assert(flows().querySelector('.pm-show-more').hidden, 'nothing is left to show');
+    """, chain)
 
 
 def test_one_click_picks_a_part_in_place_and_its_neighbours_are_a_row_away(tmp_path: Path) -> None:
@@ -611,10 +538,11 @@ def test_one_click_picks_a_part_in_place_and_its_neighbours_are_a_row_away(tmp_p
       };
       const names = role => $$('button', $('.pm-reader').querySelector('.pm-' + role))
         .map(button => button.querySelector('.pm-link-name').querySelector('span').textContent);
-      // One click picks Analysis where it is: the pane names what it builds on, outlined, with an arrow from it.
+      // One click picks Analysis where it is, and the book turns to its page: the pane names what it builds on, outlined,
+      // with an arrow from it.
       await tap('Analysis');
       assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Analysis');
-      assert.strictEqual(location.hash, '', 'picking is not navigation');
+      assert.deepStrictEqual(picks, ['Analysis']);
       assert.deepStrictEqual(names('uses'), ['Algebra']);
       assert(tile('Algebra').getAttribute('class').includes('pm-uses') && tile('Analysis').getAttribute('class').includes('pm-picked'));
       assert.strictEqual($$('.pm-link').filter(path => !path.getAttribute('class').includes('pm-flowing')).length, 1);
@@ -630,13 +558,14 @@ def test_one_click_picks_a_part_in_place_and_its_neighbours_are_a_row_away(tmp_p
       assert.deepStrictEqual(names('used-by'), ['Analysis']);
       // A second click on the picked part goes inside and keeps its arrow out to Analysis, starting on the stage.
       await tap('Algebra');
-      assert.strictEqual(location.hash, '#part=Algebra');
+      assert.strictEqual($('.pm-part.pm-focus').getAttribute('data-part'), 'Algebra');
+      assert.deepStrictEqual(picks, ['Analysis', 'Algebra']);
       const kept = $$('.pm-link').filter(path => !path.getAttribute('class').includes('pm-flowing'));
       assert.deepStrictEqual(kept.map(path => path.dataset.key), ['link:used-by:Analysis']);
       const [x, y] = kept[0].getAttribute('d').match(/^M([-\d.]+),([-\d.]+)/).slice(1).map(Number);
       assert(x >= 0 && x <= 1200 && y >= 0 && y <= 800, 'the arrow starts on the stage, at ' + [x, y]);
       // Escape clears it.
-      emit(document, 'keydown', {key: 'Escape'}); await wait(40);
+      emit(app, 'keydown', {key: 'Escape'}); await wait(40);
       assert.strictEqual($$('.pm-link').length, 0);
     """)
 
@@ -1047,7 +976,7 @@ def test_a_section_followed_from_the_reading_pane_opens_the_group_around_it(tmp_
         const point = a.from === 'c1/s1' ? a.start : a.end;
         assert(off(box('c1/s1'), point) <= 0.1, a.key + ' ends ' + off(box('c1/s1'), point) + ' off the edge of Section 1.1');
       }
-    """, _hidden_sections(tmp_path / "hidden", 55), hash="#part=c1%2F~1", before=_MOTION if motion else "")
+    """, _hidden_sections(tmp_path / "hidden", 55), start="c1/~1", before=_MOTION if motion else "")
 
 
 def _own_statements(path: Path, *, crowd: int = 0, wide: int = 0, nested: bool = False) -> Path:
@@ -1095,7 +1024,7 @@ def _own_statements(path: Path, *, crowd: int = 0, wide: int = 0, nested: bool =
 def test_a_folders_own_results_are_picked_as_a_part_with_arrows_to_its_sections(tmp_path: Path) -> None:
     """#884: the server files no link between a folder's own results and its sections. A click beside their cards picks
     them as a part: the pane lists, and arrows join, what they build on and what uses them, inside the folder and out,
-    and each section lists them in turn. A second click opens them, and the address it leaves opens them again."""
+    and each section lists them in turn. A second click opens them."""
     own = _own_statements(tmp_path / "own")
     _walk(tmp_path, _PICKED_ARROWS + r"""
       await wait(30);
@@ -1133,14 +1062,14 @@ def test_a_folders_own_results_are_picked_as_a_part_with_arrows_to_its_sections(
       assert.deepStrictEqual($$('button', $('.pm-reader').querySelector('.pm-uses')).map(button => button.title),
         ['Uses 1 result in Propositional logic itself']);
       assert.deepStrictEqual(keys(arrows('logic/pl/horn')), ['link:uses:logic/pl#results']);
-      // Picked again, a second click opens them, and the address names them.
+      // Picked again, a second click opens them.
       await tap('logic/pl#results'); await tap('logic/pl#results');
       assert(marked('logic/pl#results', 'pm-focus'), 'opened, their box is the focus');
-      assert.strictEqual(location.hash, '#part=' + encodeURIComponent('logic/pl#results'));
       assert.deepStrictEqual($$('li', $('.pm-trail')).map(li => li.textContent), ['Library', 'Logic', 'Propositional logic', 'Propositional logic itself']);
-    """, own, hash="#part=logic%2Fpl")
-    _walk(tmp_path, r"""
+    """, own, start="logic/pl")
+    _walk(tmp_path, _PICKED_ARROWS + r"""
       await wait(40);
+      await tap('logic/pl#results'); await tap('logic/pl#results'); await wait(40);
       assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Propositional logic itself');
       assert(!$('.pm-hint').classList.contains('pm-hint-strong'), $('.pm-hint').textContent);
       // Fages's card counts the links it makes outside the folder's own results, as cards count those into them.
@@ -1151,7 +1080,7 @@ def test_a_folders_own_results_are_picked_as_a_part_with_arrows_to_its_sections(
       assert.strictEqual(most.querySelector('summary').textContent, 'Most-used results (1)');
       assert.deepStrictEqual($$('li', most).map(li => [li.querySelector('span').textContent, li.querySelector('small').textContent]),
         [['Compactness', 'used 2 times']]);
-    """, own, hash="#part=logic%2Fpl%23results")
+    """, own, start="logic/pl")
     # A folder that holds results only keeps them as its whole content, with no part of their own.
     _walk(tmp_path, r"""
       await wait(40);
@@ -1159,7 +1088,7 @@ def test_a_folders_own_results_are_picked_as_a_part_with_arrows_to_its_sections(
       assert(drawn('logic/fol').getAttribute('class').includes('pm-open'));
       assert.strictEqual($$('.pm-card').filter(card => card.getAttribute('data-result').startsWith('logic/fol/')).length, 2);
       assert(!drawn('logic/fol#results'), 'its results are no part of their own');
-    """, own, hash="#part=logic%2Ffol")
+    """, own, start="logic/fol")
 
 
 _RESIZE = "window.ResizeObserver = class { constructor(run) { window.resizeNow = run; } observe() {} };"
@@ -1180,7 +1109,7 @@ def test_a_folders_own_results_opened_by_a_second_click_keep_their_arrows_as_the
         assert.deepStrictEqual(keys(arrows('logic/pl#results')), drawn, 'scrolled ' + dy + ', the same arrows');
         assert.strictEqual(title(), 'Propositional logic itself', 'scrolled ' + dy + ', the pane');
       }
-    """, _own_statements(tmp_path / "own"), hash="#part=logic%2Fpl")
+    """, _own_statements(tmp_path / "own"), start="logic/pl")
 
 
 def test_a_section_lists_a_folders_own_results_by_count_within_the_eight_the_server_names(tmp_path: Path) -> None:
@@ -1201,18 +1130,19 @@ def test_a_section_lists_a_folders_own_results_by_count_within_the_eight_the_ser
       assert.strictEqual(uses.querySelector('button').title, 'Uses 2 results in Logic programs');
       assert.strictEqual(uses.querySelector('h3').textContent, 'Builds on · 11 parts');
       assert.strictEqual($$('button', uses).length, 8);
-    """, crowd, hash="#part=logic%2Fpl%2Fprograms")
-    _walk(tmp_path, r"""
+    """, crowd, start="logic/pl/programs")
+    _walk(tmp_path, _PICKED_ARROWS + r"""
       await wait(40);
+      await tap('logic/pl#results'); await tap('logic/pl#results'); await wait(40);
       // Compactness is used twice outside its box and uses one result there: both, or the first alone, whole.
       const meta = $('[data-key="cm:logic/pl/compact"]').textContent;
       assert(['used 2× elsewhere', 'used 2× elsewhere · uses 1 elsewhere'].includes(meta), meta);
-    """, crowd, hash="#part=logic%2Fpl%23results")
+    """, crowd, start="logic/pl")
 
 
 def test_a_folders_own_results_followed_from_a_section_stay_one_row_after_a_repack(tmp_path: Path) -> None:
     """Followed from Logic programs' pane, Propositional logic's own results are picked in place. After the stage turns
-    and the world is packed again, Logic programs still lists them once, and Back picks them again."""
+    and the world is packed again, Logic programs still lists them once."""
     _walk(tmp_path, _PICKED_ARROWS + r"""
       await wait(30);
       await tap('logic/pl/programs');
@@ -1227,10 +1157,7 @@ def test_a_folders_own_results_followed_from_a_section_stay_one_row_after_a_repa
       emit(row('uses', 'Logic programs'), 'click'); await wait(80);
       assert.deepStrictEqual($$('button', $('.pm-reader').querySelector('.pm-used-by')).map(button => button.title),
         ['1 result in Propositional logic itself uses it']);
-      history.back(); await wait(40);
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Propositional logic itself');
-      assert(picked(), 'Back picks them again');
-    """, _own_statements(tmp_path / "own"), hash="#part=logic%2Fpl", before=_RESIZE)
+    """, _own_statements(tmp_path / "own"), start="logic/pl", before=_RESIZE)
 
 
 def test_a_folders_own_results_opened_on_a_narrow_stage_keep_no_outline_across_it(tmp_path: Path) -> None:
@@ -1244,7 +1171,7 @@ def test_a_folders_own_results_opened_on_a_narrow_stage_keep_no_outline_across_i
       const b = box('logic/pl#results'), classes = tile('logic/pl#results').getAttribute('class').split(' ');
       assert(b.x <= 0 && b.x + b.w >= 390, 'their box spans the stage: ' + JSON.stringify(b));
       assert(classes.includes('pm-focus') && classes.includes('pm-stage-wide'), classes.join(' '));
-    """, _own_statements(tmp_path / "own"), hash="#part=logic%2Fpl", before=_RESIZE)
+    """, _own_statements(tmp_path / "own"), start="logic/pl", before=_RESIZE)
 
 
 def test_a_folder_opens_with_a_card_of_its_own_results_whole_on_the_stage(tmp_path: Path) -> None:
@@ -1260,14 +1187,14 @@ def test_a_folder_opens_with_a_card_of_its_own_results_whole_on_the_stage(tmp_pa
         return x >= 0 && y >= 0 && x + w <= 600 && y + h <= 400;
       });
       assert(whole.length >= 1, 'no card of the own results is whole on the stage');
-    """, _own_statements(tmp_path / "own", crowd=9), hash="#part=logic%2Fpl",
+    """, _own_statements(tmp_path / "own", crowd=9), start="logic/pl",
           before="window.Element.prototype.getBoundingClientRect = () => new window.DOMRect(0, 0, 600, 400);")
 
 
 def test_a_folders_own_results_name_the_same_parts_however_the_map_was_reached(tmp_path: Path) -> None:
     """Fages's theorem uses a result in each of ten sections of Sets. Their pane lists the same parts, each at the depth
-    of the folder's sections, whether the map was reached by an address, which loads search first, or by clicks, which
-    do not: the titles the map has not loaded come with search."""
+    of the folder's sections, whether the book's page sent the map to the folder, which loads search first, or clicks
+    did, which do not: the titles the map has not loaded come with search."""
     wide = _own_statements(tmp_path / "wide", wide=10)
     expected = ["Logic programs", "Sets"] + [f"Set theory {k}" for k in range(6)]
     pane = _PICKED_ARROWS + r"""
@@ -1279,9 +1206,9 @@ def test_a_folders_own_results_name_the_same_parts_however_the_map_was_reached(t
       assert.strictEqual(uses.querySelector('h3').textContent, 'Builds on · 12 parts');
       assert.deepStrictEqual($$('.pm-link-name', uses).map(name => name.querySelector('span').textContent), %s);
     """
-    _walk(tmp_path, pane % ("await tap('logic/pl#results');", json.dumps(expected)), wide, hash="#part=logic%2Fpl")
+    _walk(tmp_path, pane % ("await tap('logic/pl#results');", json.dumps(expected)), wide, start="logic/pl")
     clicks = "await tap('logic/pl'); await tap('logic/pl'); await tap('logic/pl#results');"
-    _walk(tmp_path, pane % (clicks, json.dumps(expected)), wide, hash="#part=logic")
+    _walk(tmp_path, pane % (clicks, json.dumps(expected)), wide, start="logic")
 
 
 def test_a_folders_own_results_link_with_the_own_results_of_the_folder_around_it(tmp_path: Path) -> None:
@@ -1300,7 +1227,7 @@ def test_a_folders_own_results_link_with_the_own_results_of_the_folder_around_it
       emit(row, 'click'); await wait(80);
       assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Logic itself');
       assert.deepStrictEqual(names('uses'), ['Propositional logic']);
-    """, _own_statements(tmp_path / "nested", nested=True), hash="#part=logic%2Fpl")
+    """, _own_statements(tmp_path / "nested", nested=True), start="logic/pl")
 
 
 def test_picking_a_folder_whose_own_results_link_far_reads_no_search_file(tmp_path: Path) -> None:
@@ -1315,7 +1242,7 @@ def test_picking_a_folder_whose_own_results_link_far_reads_no_search_file(tmp_pa
       assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Propositional logic');
       assert(net.log.filter(name => name.startsWith('parts/')).length >= 2, 'part files: ' + net.log.join(' '));
       assert(!net.log.includes('search.json'), 'search.json was read: ' + net.log.join(' '));
-    """, wide, hash="#part=logic")
+    """, wide, start="logic")
 
 
 def _kinds(path: Path) -> Path:
@@ -1346,11 +1273,12 @@ def test_a_cards_status_line_stops_at_the_first_part_that_does_not_fit(tmp_path:
     there, each whole or not at all. The line stops at the first part that does not fit, so no part shows without those
     before it. Notes' kinds run long enough that some card has room for its kind and the last part, but not for the
     middle one."""
-    script = dict(render._map_assets("Library"))[site_files.MAP_SCRIPT]
+    script = dict(render._map_assets())[site_files.MAP_SCRIPT]
     em = re.search(r"CARD_META_EM = ([\d.]+)", script)
     assert em, "the map script names no CARD_META_EM"
-    _walk(tmp_path, f"const EM = {em.group(1)};\n" + r"""
+    _walk(tmp_path, f"const EM = {em.group(1)};\n" + _PICKED_ARROWS + r"""
       await wait(40);
+      await tap('notes#results'); await tap('notes#results'); await wait(40);
       let seen = 0, skips = 0;
       for (const card of $$('.pm-card').filter(node => /^notes\/k\d+$/.test(node.getAttribute('data-result')))) {
         const id = card.getAttribute('data-result'), meta = $('[data-key="cm:' + id + '"]');
@@ -1366,7 +1294,7 @@ def test_a_cards_status_line_stops_at_the_first_part_that_does_not_fit(tmp_path:
         if (parts[0].length + 3 + parts[1].length > chars && parts[0].length + 3 + parts[2].length <= chars) skips++;
       }
       assert(skips, seen + ' status lines, none with room for the last part but not the middle one');
-    """, _kinds(tmp_path / "kinds"), hash="#part=notes%23results")
+    """, _kinds(tmp_path / "kinds"), start="notes")
 
 
 def test_an_arrow_between_neighbours_keeps_off_a_folders_own_results(tmp_path: Path) -> None:
@@ -1403,7 +1331,7 @@ def test_an_arrow_between_neighbours_keeps_off_a_folders_own_results(tmp_path: P
         clearAcross(a);
       }
       apart(arrow('uses'), arrow('used-by'));
-    """, path, hash="#part=c0")
+    """, path, start="c0")
 
 
 @pytest.mark.parametrize(("tiny", "light"), [(18, 80), (26, 10)], ids=["chapter-sets-the-zoom", "section-width-sets-it"])
@@ -1439,7 +1367,7 @@ def test_a_subsection_followed_from_the_reading_pane_opens_every_part_around_it(
         const point = a.from === SUB ? a.start : a.end;
         assert(off(box(SUB), point) <= 0.1, a.key + ' ends ' + off(box(SUB), point) + ' off the edge of the subsection');
       }
-    """, path, hash="#part=" + last.replace("/", "%2F"))
+    """, path, start=last)
 
 
 def test_a_part_opened_by_a_second_click_keeps_an_arrow_to_each_neighbour_on_the_stage(tmp_path: Path) -> None:
@@ -1463,7 +1391,7 @@ def test_a_part_opened_by_a_second_click_keeps_an_arrow_to_each_neighbour_on_the
       });
       const goInside = async () => { await tap('c0/s0'); await tap('c0/s0'); };
       await goInside();
-      assert.strictEqual(decodeURIComponent(location.hash), '#part=c0/s0');
+      assert(tile('c0/s0').getAttribute('class').split(' ').includes('pm-focus'), 'c0/s0 is opened');
       assert(!tile('c0/s0').getAttribute('class').includes('pm-picked'), 'opening lets go of the pick');
       const drawn = arrows('c0/s0'), keys = list => list.map(a => a.key).sort();
       for (const role of ['uses', 'used-by']) {
@@ -1501,17 +1429,20 @@ def test_a_part_opened_by_a_second_click_keeps_an_arrow_to_each_neighbour_on_the
       assert(tile('c0/s0').getAttribute('class').includes('pm-picked'), 'a click inside picks it');
       assert.deepStrictEqual(keys(arrows('c0/s0')), keys(drawn), 'picked inside, the same arrows');
       onStage(arrows('c0/s0'));
-      emit(document, 'keydown', {key: 'Escape'}); await wait(40);
+      emit(app, 'keydown', {key: 'Escape'}); await wait(40);
       assert.strictEqual(arrows('c0/s0').length, 0, 'after Escape, no arrows');
       // Opened again, then a result in it found from the search box: once Escape lets go of the result, no arrows.
       await goInside();
       (await open('Result 0.0.1')).blur();
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Result 0.0.1');
-      emit(document, 'keydown', {key: 'Escape'}); await wait(40);
+      assert(tile('c0/s0') && $('.pm-result.pm-selected[data-result="c0/s0/r1"]'), 'the result is selected');
+      emit(app, 'keydown', {key: 'Escape'}); await wait(40);
       assert.strictEqual(arrows('c0/s0').length, 0, 'after a selection, no arrows');
-      // Up in Chapter 0, no arrows; there Section 0.1 opened: Section 0.0 lies off the stage to its right, and that
-      // arrow ends inside the stage on that side too.
-      emit(document, 'keydown', {key: 'Escape'}); await wait(40);
+      // The next Escape turns the book to Section 0.0's page, and the one after goes up into Chapter 0: no arrows; there
+      // Section 0.1 opened: Section 0.0 lies off the stage to its right, and that arrow ends inside the stage on that
+      // side too.
+      emit(app, 'keydown', {key: 'Escape'}); await wait(40);
+      assert.strictEqual(arrows('c0/s0').length, 0, 'the book on its page, no arrows');
+      emit(app, 'keydown', {key: 'Escape'}); await wait(40);
       assert.strictEqual(arrows('c0/s0').length, 0, 'up a level, no arrows');
       await tap('c0/s1'); await tap('c0/s1');
       const right = arrows('c0/s1').find(a => a.key === 'link:used-by:c0/s0');
@@ -1555,7 +1486,7 @@ def test_a_part_opened_over_less_than_half_the_stage_keeps_its_arrows_as_the_rea
       const name = SECTION.replace(/^c(\d+)\/s(\d+)$/, 'Section $1.$2'), canvas = $('.pm-stage').querySelector('svg');
       const button = label => $$('button').find(node => node.getAttribute('aria-label') === label);
       await tap(SECTION); await tap(SECTION);
-      assert.strictEqual(decodeURIComponent(location.hash), '#part=' + SECTION);
+      assert(tile(SECTION).getAttribute('class').split(' ').includes('pm-focus'), SECTION + ' is opened');
       const b = box(SECTION), share = Math.min(b.w, 1200) * Math.min(b.h, 800) / (1200 * 800), drawn = keys(arrows(SECTION));
       assert(share < UNDER, name + ' opens over ' + share.toFixed(2) + ' of the stage: ' + JSON.stringify(b));
       assert(drawn.length > 0, name + ' opened has arrows');
@@ -1588,10 +1519,10 @@ def test_a_part_opened_over_less_than_half_the_stage_keeps_its_arrows_as_the_rea
       assert.strictEqual(arrows(SECTION).length, 0, 'a step further out, no arrows');
       assert.notStrictEqual(title(), name, 'a step further out, the pane leaves ' + name);
       emit(button('Zoom in'), 'click'); await wait(20); same('a step back in');
-      emit(document, 'keydown', {key: 'Escape'}); await wait(40);
+      emit(app, 'keydown', {key: 'Escape'}); await wait(40);
       assert.strictEqual(title(), SECTION.replace(/^c(\d+)\/.*$/, 'Chapter $1'), 'Escape goes up to its chapter');
       assert.strictEqual(arrows(SECTION).length, 0, 'up a level, no arrows');
-    """, _short_and_narrow(tmp_path / "short"), hash="#part=" + section.split("/")[0])
+    """, _short_and_narrow(tmp_path / "short"), start=section.split("/")[0])
 
 
 def test_a_part_opened_over_a_child_that_fills_the_view_keeps_it_until_the_camera_comes_closer(tmp_path: Path) -> None:
@@ -1619,7 +1550,7 @@ def test_a_part_opened_over_a_child_that_fills_the_view_keeps_it_until_the_camer
       emit($$('button').find(node => node.getAttribute('aria-label') === 'Zoom in'), 'click'); await wait(20);
       assert.strictEqual(title(), 'Section 2.0', 'a step in, Section 2.0 takes the view');
       assert.strictEqual(arrows('c2').length, 0, 'a step in, no arrows of Chapter 2');
-    """, _short_and_narrow(tmp_path / "linked", linked=True), hash="#part=c2",
+    """, _short_and_narrow(tmp_path / "linked", linked=True), start="c2",
         before="window.ResizeObserver = class { constructor(run) { window.resizeNow = run; } observe() {} };")
 
 
@@ -1671,7 +1602,7 @@ def test_a_part_opened_to_the_stages_top_left_keeps_its_arrows_as_the_reader_mov
       emit($('.pm-stage').querySelector('svg'), 'wheel', {deltaX: 0, deltaY: 1}); await wait(20);
       assert.deepStrictEqual(keys(arrows(CROWD)), drawn, 'the stage shrank, the same arrows');
       assert.strictEqual(title(), 'Crowded', 'the stage shrank, the pane');
-    """, path, hash="#part=c0", before="window.ResizeObserver = class { constructor(run) { window.resizeNow = run; } observe() {} };")
+    """, path, start="c0", before="window.ResizeObserver = class { constructor(run) { window.resizeNow = run; } observe() {} };")
 
 
 def test_a_part_whose_opening_leaves_it_closed_keeps_its_arrows_as_the_reader_moves_inside_it(tmp_path: Path) -> None:
@@ -1683,7 +1614,7 @@ def test_a_part_whose_opening_leaves_it_closed_keeps_its_arrows_as_the_reader_mo
       const keys = list => list.map(a => a.key).sort(), title = () => $('.pm-reader').querySelector('h2').textContent;
       await tap(CROWD); await tap(CROWD);
       const drawn = keys(arrows(CROWD));
-      assert.strictEqual(decodeURIComponent(location.hash), '#part=' + CROWD);
+      assert(tile(CROWD).getAttribute('class').split(' ').includes('pm-focus'), CROWD + ' is opened');
       assert(!tile(CROWD).getAttribute('class').includes('pm-open'), 'Crowded opened is drawn closed');
       assert(drawn.length > 0, 'Crowded opened has arrows');
       for (const [dx, dy] of [[0, 1], [0, 20], [0, -21]]) {
@@ -1691,15 +1622,14 @@ def test_a_part_whose_opening_leaves_it_closed_keeps_its_arrows_as_the_reader_mo
         assert.deepStrictEqual(keys(arrows(CROWD)), drawn, 'scrolled ' + [dx, dy] + ', the same arrows');
         assert.strictEqual(title(), 'Crowded', 'scrolled ' + [dx, dy] + ', the pane');
       }
-    """, path, hash="#part=c0", before="window.Element.prototype.getBoundingClientRect = () => new window.DOMRect(0, 0, 600, 900);")
+    """, path, start="c0", before="window.Element.prototype.getBoundingClientRect = () => new window.DOMRect(0, 0, 600, 900);")
 
 
-@pytest.mark.parametrize("way", ["turned", "moved", "back"], ids=["on-a-turned-stage", "moved-then-turned", "reached-by-back"])
+@pytest.mark.parametrize("way", ["turned", "moved"], ids=["on-a-turned-stage", "moved-then-turned"])
 def test_a_short_part_keeps_its_arrows_after_its_cards_local_graph_closes(tmp_path: Path, way: str) -> None:
-    """Section 1.1, wide and short, opened by a second click, then one of its cards' local graph: either the stage turns
+    """Section 1.1, wide and short, opened by a second click, then one of its cards' local graph, and the stage turns
     to 400 x 700 while the graph is open, so Escape frames the section again for it, the reader having scrolled it or
-    not, or the reader opens Section 1.0 instead and comes back to the graph with Back twice. Escape brings the section
-    back with its arrow, which a 1 px scroll keeps, with the reading pane."""
+    not. Escape brings the section back with its arrow, which a 1 px scroll keeps, with the reading pane."""
     _walk(tmp_path, _PICKED_ARROWS + f"const WAY = {json.dumps(way)};\n" + r"""
       await wait(30);
       const keys = list => list.map(a => a.key).sort(), title = () => $('.pm-reader').querySelector('h2').textContent;
@@ -1710,22 +1640,14 @@ def test_a_short_part_keeps_its_arrows_after_its_cards_local_graph_closes(tmp_pa
       if (WAY === 'moved') { emit(canvas, 'wheel', {deltaX: 0, deltaY: 1}); await wait(20); }
       await press($('.pm-result[data-result="c1/s1/r0"]').querySelector('rect')); await wait(60);
       assert(!$('.pm-local').hidden, 'the card opens its local graph');
-      if (WAY !== 'back') {
-        window.Element.prototype.getBoundingClientRect = () => new window.DOMRect(0, 0, 400, 700);
-        window.resizeNow(); await wait(30);
-      } else {
-        emit(document, 'keydown', {key: 'Escape'}); await wait(60);
-        await tap('c1/s0'); await tap('c1/s0');
-        assert.strictEqual(title(), 'Section 1.0', 'Section 1.0 opened');
-        history.back(); await wait(60); history.back(); await wait(60);
-        assert(!$('.pm-local').hidden, 'Back twice reaches the local graph');
-      }
-      emit(document, 'keydown', {key: 'Escape'}); await wait(60);
+      window.Element.prototype.getBoundingClientRect = () => new window.DOMRect(0, 0, 400, 700);
+      window.resizeNow(); await wait(30);
+      emit(app, 'keydown', {key: 'Escape'}); await wait(60);
       assert.deepStrictEqual(keys(arrows('c1/s1')), drawn, 'back from the local graph, the same arrow');
       emit(canvas, 'wheel', {deltaX: 0, deltaY: 1}); await wait(20);
       assert.deepStrictEqual(keys(arrows('c1/s1')), drawn, 'scrolled 1 px, the same arrow');
       assert.strictEqual(title(), 'Section 1.1', 'scrolled 1 px, the pane');
-    """, _short_and_narrow(tmp_path / "short"), hash="#part=c1", before="window.ResizeObserver = class { constructor(run) { window.resizeNow = run; } observe() {} };")
+    """, _short_and_narrow(tmp_path / "short"), start="c1", before="window.ResizeObserver = class { constructor(run) { window.resizeNow = run; } observe() {} };")
 
 
 def test_escape_from_a_local_graph_on_a_turned_stage_goes_back_to_the_part_the_view_was_in(tmp_path: Path) -> None:
@@ -1742,12 +1664,12 @@ def test_escape_from_a_local_graph_on_a_turned_stage_goes_back_to_the_part_the_v
       assert(!$('.pm-local').hidden, 'the card opens its local graph');
       window.Element.prototype.getBoundingClientRect = () => new window.DOMRect(0, 0, 400, 700);
       window.resizeNow(); await wait(30);
-      emit(document, 'keydown', {key: 'Escape'}); await wait(60);
+      emit(app, 'keydown', {key: 'Escape'}); await wait(60);
       const b = box('c1/s0');
       assert(b.x <= 200 && b.x + b.w >= 200 && b.y <= 350 && b.y + b.h >= 350, 'back from the local graph, Section 1.0 is framed: ' + JSON.stringify(b));
       assert.notStrictEqual(title(), 'Section 1.1', 'the section left behind is not the pane');
       assert.strictEqual(arrows('c1/s1').length, 0, 'no arrows of the section left behind');
-    """, _short_and_narrow(tmp_path / "short"), hash="#part=c1",
+    """, _short_and_narrow(tmp_path / "short"), start="c1",
         before="window.ResizeObserver = class { constructor(run) { window.resizeNow = run; } observe() {} };")
 
 
@@ -1763,7 +1685,7 @@ def test_a_part_opened_by_a_second_click_has_its_arrows_back_when_a_cards_local_
       assert(opened.length > 0, 'opened, Section 0.0 has arrows');
       await press($('.pm-result[data-result="c0/s0/r0"]').querySelector('rect')); await wait(60);
       assert(!$('.pm-local').hidden, 'the card opens its local graph');
-      emit(document, 'keydown', {key: 'Escape'}); await wait(60);
+      emit(app, 'keydown', {key: 'Escape'}); await wait(60);
       assert($('.pm-local').hidden, 'Escape closes it');
       assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Section 0.0');
       assert.deepStrictEqual(keys(arrows('c0/s0')), opened, 'back from the local graph, the same arrows');
@@ -1774,7 +1696,7 @@ def test_a_part_opened_by_a_second_click_has_its_arrows_back_when_a_cards_local_
       }
       await wait(60);
       assert(!$('.pm-local').hidden, 'the second card opens its local graph');
-      emit(document, 'keydown', {key: 'Escape'}); await wait(60);
+      emit(app, 'keydown', {key: 'Escape'}); await wait(60);
       assert.deepStrictEqual(keys(arrows('c0/s0')), opened, 'back from the second graph, the same arrows');
     """, _hidden_sections(tmp_path / "hidden", 28))
 
@@ -1793,7 +1715,7 @@ def test_an_opened_parts_arrows_to_parts_beyond_the_room_run_straight_to_its_edg
     _walk(tmp_path, _PICKED_ARROWS + f"const SUB = {json.dumps(sub)}, H = {height};\n" + r"""
       await wait(40);
       await tap(SUB); await tap(SUB); await wait(40);
-      assert.strictEqual(decodeURIComponent(location.hash), '#part=' + SUB);
+      assert(tile(SUB).getAttribute('class').split(' ').includes('pm-focus'), SUB + ' is opened');
       const drawn = arrows(SUB), arrow = key => drawn.find(a => a.key === key), homeEnd = a => a.from === SUB ? a.start : a.end;
       assert.deepStrictEqual(drawn.map(a => a.key).sort(), ['link:used-by:c0/s0', 'link:used-by:c2/s1', 'link:uses:c0/s0']);
       const there = arrow('link:uses:c0/s0'), back = arrow('link:used-by:c0/s0');
@@ -1813,7 +1735,7 @@ def test_an_opened_parts_arrows_to_parts_beyond_the_room_run_straight_to_its_edg
       // above, and its arrow leaves 84 px below the top, clear of the title pinned there.
       const down = arrow('link:used-by:c2/s1');
       assert(Math.abs(homeEnd(down)[1] - {800: 716, 300: 84}[H]) <= 0.1, down.key + ' leaves inside the margins: ' + down.d);
-    """, path, hash="#part=c1%2Fs18",
+    """, path, start="c1/s18",
           before=f"window.Element.prototype.getBoundingClientRect = () => new window.DOMRect(0, 0, 1200, {height});")
 
 
@@ -1933,7 +1855,7 @@ def test_a_picked_parts_arrow_to_a_part_crossing_the_rooms_edge_moves_with_the_c
       }
       assert(!cut(arrow()), 'Section 0.0 came into the room: ' + arrow().d);
       assert(worst <= 2, 'the arrow moved ' + worst.toFixed(1) + ' px beyond the swipe in one step');
-    """, path, hash="#part=c1%2Fs18")
+    """, path, start="c1/s18")
 
 
 def test_with_motion_a_part_opened_keeps_its_arrows_though_the_reader_nudges_the_map_in_flight(tmp_path: Path) -> None:
@@ -1997,14 +1919,13 @@ _TO_LAGRANGE = r"""
 """
 
 
-def test_a_click_on_a_result_opens_its_local_graph_and_escape_and_back_restore_the_map(tmp_path: Path) -> None:
+def test_a_click_on_a_result_opens_its_local_graph_and_escape_restores_the_map(tmp_path: Path) -> None:
     _walk(tmp_path, _TO_LAGRANGE + r"""
       assert(panel.hidden && $$('.pm-part').length > 0);
-      const before = where('lagrange'), entries = history.length;
+      const before = where('lagrange');
       await click('lagrange');
       // Level 1: the index and the coset it rests on, and the subgroup it uses directly; the map's parts make way, at
-      // once with reduced motion. What it feeds into is drawn too, and the reading pane shows the result as a click
-      // shows it.
+      // once with reduced motion. What it feeds into is drawn too, and the result stays selected, as a click selects it.
       assert(!panel.hidden && $$('.pm-part').length === 0);
       assert.deepStrictEqual([$('.pm-ghost').children.length, $('.pm-flying').children.length], [0, 0]);
       assert.strictEqual(panel.querySelector('.pm-local-title strong').textContent, "Lagrange's theorem");
@@ -2016,8 +1937,7 @@ def test_a_click_on_a_result_opens_its_local_graph_and_escape_and_back_restore_t
       assert.strictEqual(panel.querySelector('.pm-local-extra').hidden, true);
       assert.strictEqual(panel.querySelector('.pm-local-details').getAttribute('aria-expanded'), 'false');
       assert(card('lagrange').getAttribute('class').includes('pm-selected'));
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, "Lagrange's theorem");
-      assert.strictEqual(history.length, entries + 1);
+      assert.deepStrictEqual(picks, ['Algebra/groups/lagrange']);
       // Cauchy's theorem uses it only in its proof. Its link to Subgroup, which the index already reaches, is one the
       // map leaves out.
       const routes = $$('.pm-card-route').map(path => path.querySelector('title').textContent);
@@ -2030,25 +1950,21 @@ def test_a_click_on_a_result_opens_its_local_graph_and_escape_and_back_restore_t
       const chip = panel.querySelector('.pm-hub');
       assert.strictEqual(chip.textContent, 'Group');
       assert.strictEqual(panel.querySelector('.pm-local-count').textContent, '4 / 4');
-      assert.strictEqual(history.length, entries + 1, 'a level is not a new place');
-      // A click on a card inside moves the focus there, at the same level, and Back returns. Index's level 3 draws
-      // nothing more than its level 2, which lists Group already, so level 2 is pressed.
+      assert.deepStrictEqual(picks, ['Algebra/groups/lagrange'], 'a level is not a new place');
+      // A click on a card inside moves the focus there, at the same level, and the book opening the result before,
+      // as its Back does, moves it back. Index's level 3 draws nothing more than its level 2, which lists Group already,
+      // so level 2 is pressed.
       await click('index');
       assert.strictEqual(panel.querySelector('.pm-local-title strong').textContent, 'Index');
       assert.strictEqual(level(), '2');
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Index');
-      history.back(); await wait(40);
+      assert.deepStrictEqual(picks, ['Algebra/groups/lagrange', 'Algebra/groups/index']);
+      await shows('Algebra/groups/lagrange');
       assert.strictEqual(panel.querySelector('.pm-local-title strong').textContent, "Lagrange's theorem");
       // Escape goes back to the map as it was: the same camera, and Lagrange's theorem still selected from the search.
       emit(app, 'keydown', {key: 'Escape'}); await wait(30);
       assert(panel.hidden && $$('.pm-part').length > 0);
       assert.strictEqual(where('lagrange'), before);
       assert(card('lagrange').getAttribute('class').includes('pm-selected'));
-      // Back reopens the graph, and once more returns to the search's arrival.
-      history.back(); await wait(40);
-      assert(!panel.hidden && level() === '3');
-      history.back(); await wait(40);
-      assert(panel.hidden && where('lagrange') === before);
       // The chip opens the hub's own graph.
       await click('lagrange');
       emit($$('button', panel).find(b => b.textContent === '3'), 'click'); await wait(10);
@@ -2144,10 +2060,10 @@ def test_a_results_local_graph_draws_solid_the_links_its_folders_map_draws(tmp_p
       assert.deepStrictEqual(implied, faint['body-in']);
       assert.strictEqual($$('path[data-key^="cflow:"]').filter(path => path.dataset.key.includes('least-model-le')).length, 0);
       assert($(`path[data-key="cflow:${H}body-in>${H}derive"]`), 'no dots flow from body-in to derive');
-    """, _horn(tmp_path), hash="#part=Logic/horn")
+    """, _horn(tmp_path), start="Logic/horn")
 
 
-def test_every_way_out_of_a_local_graph_restores_the_map_and_back_draws_the_graph_where_it_was(tmp_path: Path) -> None:
+def test_every_way_out_of_a_local_graph_restores_the_map_and_the_graph_opens_again_where_it_was(tmp_path: Path) -> None:
     _walk(tmp_path, _TO_LAGRANGE + r"""
       const at = id => card(id) ? where(id) : 'not drawn', before = where('lagrange');
       await click('lagrange');
@@ -2163,9 +2079,9 @@ def test_every_way_out_of_a_local_graph_restores_the_map_and_back_draws_the_grap
         assert(panel.hidden, way);
         assert.strictEqual(where('lagrange'), before, way);
         assert(card('lagrange').getAttribute('class').includes('pm-selected'), way);
-        history.back(); await wait(40);
-        assert(!panel.hidden, way + ', then Back');
-        assert.strictEqual(at('lagrange'), inGraph, way + ', then Back');
+        await click('lagrange');
+        assert(!panel.hidden, way + ', then a click');
+        assert.strictEqual(at('lagrange'), inGraph, way + ', then a click');
       }
     """, _groups(tmp_path))
 
@@ -2382,7 +2298,7 @@ def test_with_motion_a_formula_title_the_graph_leaves_fades_out_with_the_map(tmp
     """, library, before=_MOTION)
 
 
-def test_on_the_bundled_example_a_result_opens_its_local_graph_a_click_inside_moves_it_and_back_returns(tmp_path: Path) -> None:
+def test_on_the_bundled_example_a_result_opens_its_local_graph_a_click_inside_moves_it_and_it_comes_back(tmp_path: Path) -> None:
     # Hubs, via edges and the cap need a larger library than the example (the synthetic one in test_project_map_local).
     blueprint = tmp_path / "project/blueprint"
     shutil.copytree(_EXAMPLE / "blueprint", blueprint)
@@ -2409,15 +2325,16 @@ def test_on_the_bundled_example_a_result_opens_its_local_graph_a_click_inside_mo
       const routes = $$('.pm-card-route').map(path => path.querySelector('title').textContent);
       assert(['Supervision recovery uses Full supervision', 'Supervision recovery uses Infimum loss',
         'Supervision recovery uses Non-ambiguity determinism in its proof'].every(route => routes.includes(route)), routes.join('; '));
-      // A click inside moves the graph; Back returns to the result it opened on, and then to the map as it was.
+      // A click inside moves the graph; the book back on the result it opened on moves it back, and Escape returns to
+      // the map as it was.
       await click('infimum-loss/theorems/infimum-loss');
       assert.strictEqual(title(), 'Infimum loss');
-      history.back(); await wait(40);
+      await shows(recovery);
       assert.strictEqual(title(), 'Supervision recovery');
-      history.back(); await wait(40);
+      emit(app, 'keydown', {key: 'Escape'}); await wait(40);
       assert(panel.hidden && card(recovery).getAttribute('class').includes('pm-selected'));
       assert.strictEqual(where(recovery), before);
-    """, tmp_path / "site" / project_map.MAP_DIRECTORY, hash="#result=infimum-loss/theorems/supervision-recovery")
+    """, tmp_path / "site" / project_map.MAP_DIRECTORY, start="infimum-loss/theorems/supervision-recovery")
 
 
 def test_keyboard_focus_stays_on_the_graph_after_a_chip_and_on_the_map_after_closing(tmp_path: Path) -> None:
@@ -2514,7 +2431,7 @@ def test_every_hub_a_result_builds_on_can_be_opened_past_the_twelfth(tmp_path: P
       emit(chips()[12], 'click'); await wait(40);
       assert.strictEqual(panel.querySelector('.pm-local-title strong').textContent, 'Hub 12');
       assert.deepStrictEqual([details().getAttribute('aria-expanded'), panel.querySelector('.pm-local-extra').hidden], ['true', false]);
-    """, hubs, hash="#result=Algebra/hubs/focus")
+    """, hubs, start="Algebra/hubs/focus")
 
 
 def test_a_result_that_builds_only_on_hubs_counts_them(tmp_path: Path) -> None:
@@ -2544,7 +2461,7 @@ def test_a_level_that_adds_nothing_cannot_be_chosen_and_a_graph_where_none_adds_
       emit(button(3), 'click'); await wait(10);
       await click('index');
       assert.deepStrictEqual([title(), level(), button(3).getAttribute('aria-disabled')], ['Index', '2', 'true']);
-      history.back(); await wait(40);
+      await shows('Algebra/groups/lagrange');
       assert.deepStrictEqual([title(), level()], ["Lagrange's theorem", '3']);
       // Group builds on nothing, but its levels reach forward: two steps to Coset and Lagrange's theorem, three to
       // what uses those.
@@ -2555,7 +2472,7 @@ def test_a_level_that_adds_nothing_cannot_be_chosen_and_a_graph_where_none_adds_
       const exercise = $('.pm-result[data-result="Algebra/exercises/e0"]').querySelector('rect');
       await press(exercise);
       assert.deepStrictEqual([title(), panel.querySelector('.pm-local-levels')], ['Exercise 0', null]);
-      history.back(); await wait(40);
+      await shows('Algebra/groups/group');
       // Subgroup builds only on Group; its level 2 reaches two steps forward, and its level 3 adds nothing more.
       await click('subgroup');
       assert.deepStrictEqual([title(), disabled(), level()], ['Subgroup', [null, null, 'true'], '2']);
@@ -2570,7 +2487,7 @@ def test_a_level_that_adds_nothing_cannot_be_chosen_and_a_graph_where_none_adds_
       await click('lagrange');
       assert.deepStrictEqual([title(), level()], ["Lagrange's theorem", '1']);
       // Back to Index keeps that choice.
-      history.back(); await wait(40);
+      await shows('Algebra/groups/index');
       assert.strictEqual(title(), 'Index');
       await click('lagrange');
       assert.deepStrictEqual([title(), level()], ["Lagrange's theorem", '1']);
@@ -2605,8 +2522,8 @@ def test_without_its_relations_file_a_click_on_a_result_still_selects_it(tmp_pat
     _walk(tmp_path, _TO_LAGRANGE + r"""
       await click('index');
       assert(panel.hidden, 'no local graph without its data');
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Index');
       assert(card('index').getAttribute('class').includes('pm-selected'));
+      assert.strictEqual(picks.at(-1), 'Algebra/groups/index');
       assert($('.pm-hint').textContent.includes('relations.json'), $('.pm-hint').textContent);
       errors.splice(0);
     """, _groups(tmp_path), fail="relations.json")
@@ -2621,8 +2538,8 @@ def test_a_relations_file_from_another_build_opens_no_graph_and_the_click_still_
         _walk(tmp_path / name, _TO_LAGRANGE + r"""
           await click('index');
           assert(panel.hidden, 'no local graph from two builds');
-          assert.strictEqual($('.pm-reader').querySelector('h2').textContent, 'Index');
           assert(card('index').getAttribute('class').includes('pm-selected'));
+          assert.strictEqual(picks.at(-1), 'Algebra/groups/index');
           const hint = $('.pm-hint').textContent;
           assert(hint.includes('relations.json and search.json are from different builds'), hint);
           errors.splice(0);
@@ -2633,18 +2550,14 @@ def test_a_part_file_that_arrives_late_does_not_take_the_map_back(tmp_path: Path
     groups = "parts/" + project_map.part_file("Algebra/groups")
     assert groups != "parts/" + project_map.part_file("Analysis/series")
     _walk(tmp_path, r"""
-      const search = $('.pm-search').querySelector('input'), go = async query => {
-        await open(query);
-      };
-      // The reading pane keeps the title's TeX for MathJax.
-      const ABEL = 'Abel summation for \\(\\mathbb{R}\\)';
+      const selected = () => $$('.pm-result.pm-selected').map(node => node.getAttribute('data-result'));
       // Lagrange's part is still loading when the reader asks for Abel summation instead.
-      await go('Subgroup.card_dvd');
-      await go('abel_summation');
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, ABEL);
+      await open('Subgroup.card_dvd');
+      await open('abel_summation');
+      assert.deepStrictEqual(selected(), ['Analysis/series/abel']);
       net.release('GROUPS'); await wait(40);
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, ABEL);
-      assert.strictEqual(location.hash, '#result=' + encodeURIComponent('Analysis/series/abel'));
+      assert.deepStrictEqual(selected(), ['Analysis/series/abel']);
+      assert.deepStrictEqual(picks, ['Analysis/series/abel']);
     """.replace("GROUPS", groups), hold=groups)
 
 
@@ -2655,44 +2568,12 @@ def test_a_file_that_failed_once_loads_when_asked_again(tmp_path: Path) -> None:
       assert($('.pm-hint').textContent.startsWith('Something went wrong'), $('.pm-hint').textContent);
       await open('Subgroup.card_dvd');
       // Asked again, the file loads, and the warning goes.
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, "Lagrange's theorem");
+      assert.deepStrictEqual($$('.pm-result.pm-selected').map(node => node.getAttribute('data-result')), ['Algebra/groups/lagrange']);
       assert.strictEqual(net.log.filter(name => name === 'GROUPS').length, 2);
       assert(!$('.pm-hint').textContent.startsWith('Something went wrong'), $('.pm-hint').textContent);
       // The one failure the network caused is the only error logged.
       assert.deepStrictEqual(errors.map(error => error.split('\n')[0]), ['TypeError: the network dropped GROUPS']); errors.length = 0;
     """.replace("GROUPS", groups), fail=groups)
-
-
-def test_history_holds_one_entry_per_place_and_the_camera_a_flight_ends_at(tmp_path: Path) -> None:
-    _walk(tmp_path, r"""
-      // A deep link is one entry, and it shows its result.
-      assert.strictEqual(history.length, 1);
-      assert.strictEqual($('.pm-reader').querySelector('h2').textContent, "Lagrange's theorem");
-      const card = () => ['x', 'y', 'width'].map(name => Math.round(+$('.pm-result.pm-selected').querySelector('rect').getAttribute(name))).join();
-      // Going to the same place again is not a new entry.
-      const whole = $$('button').find(b => b.textContent === 'Whole project');
-      emit(whole, 'click'); await wait(30);
-      const entries = history.length;
-      emit(whole, 'click'); await wait(30);
-      for (let i = 0; i < 3; i++) { emit($('.pm-stage').querySelector('svg'), 'keydown', {key: 'Escape'}); await wait(5); }
-      assert.strictEqual(history.length, entries);
-      // Back and Forward return to the camera the flight to Lagrange's theorem ended at.
-      history.back(); await wait(40);
-      const arrived = card();
-      history.forward(); await wait(40);
-      history.back(); await wait(40);
-      assert.strictEqual(card(), arrived);
-      // Back before the camera write lands, then Forward: the entry was pushed before the flight, and still ends there.
-      history.forward(); await wait(40);
-      emit(whole, 'click'); await wait(30);
-      const before = history.length, input = $('.pm-search').querySelector('input');
-      input.value = 'Lagrange'; emit(input, 'focus'); emit(input, 'input'); await wait(20); emit(input, 'input'); await wait(5);
-      emit(input, 'keydown', {key: 'Enter'});
-      for (let i = 0; i < 50 && history.length === before; i++) await new Promise(resolve => setImmediate(resolve));
-      history.back(); await wait(40);
-      history.forward(); await wait(40);
-      assert.strictEqual(card(), arrived);
-    """, hash="#result=" + "Algebra%2Fgroups%2Flagrange")
 
 
 def test_a_title_held_at_the_top_is_drawn_as_in_its_band(tmp_path: Path) -> None:
@@ -2723,7 +2604,7 @@ def test_a_title_held_at_the_top_is_drawn_as_in_its_band(tmp_path: Path) -> None
       emit($('.pm-stage').querySelector('svg'), 'wheel', {deltaX: 0, deltaY: 120, clientX: 10, clientY: 10}); await wait(20);
       assert(ids.every(id => $$('.pm-backdrop').some(b => b.dataset.key === 'lb:' + id)), 'the titles are held');
       assert.deepStrictEqual(ids.map(drawn), before);
-    """, sectioned, hash="#part=A")
+    """, sectioned, start="A")
 
 
 def test_titles_always_draw_above_backdrops(tmp_path: Path) -> None:
@@ -2765,9 +2646,12 @@ def test_escape_and_up_go_back_one_level_at_a_time(tmp_path: Path) -> None:
       await open('Subgroup.card_dvd');
       search.blur();
       assert.deepStrictEqual(trail(), ['Library', 'Algebra', 'Groups', "Lagrange's theorem"]);
-      // The first Escape lets go of the result; each one after goes up a level.
+      // The first Escape lets go of the result, and the next turns the book to the part the view is in, where the view
+      // stays; each one after goes up a level.
       await escape();
       assert.deepStrictEqual(trail(), ['Library', 'Algebra', 'Groups']);
+      await escape();
+      assert.deepStrictEqual([trail(), picks.at(-1)], [['Library', 'Algebra', 'Groups'], 'Algebra/groups']);
       await escape();
       assert.deepStrictEqual(trail(), ['Library', 'Algebra']);
       await escape();
@@ -2803,7 +2687,7 @@ def test_modified_keys_and_a_release_off_the_map_leave_the_view_alone(tmp_path: 
     """)
 
 
-def test_a_pinch_zooms_and_back_from_an_outline_part_keeps_the_pane(tmp_path: Path) -> None:
+def test_a_pinch_zooms_and_an_outline_part_opens_at_the_top_of_its_pane(tmp_path: Path) -> None:
     _walk(tmp_path, r"""
       const canvas = $('.pm-stage').querySelector('svg'), reader = $('.pm-reader');
       const width = () => +$$('.pm-part').find(n => n.getAttribute('data-part') === 'Algebra').querySelector('rect').getAttribute('width');
@@ -2814,13 +2698,11 @@ def test_a_pinch_zooms_and_back_from_an_outline_part_keeps_the_pane(tmp_path: Pa
       assert(Math.abs(width() / before - 2) < 0.01, String(width() / before));
       touch('pointerup', 2, 500); touch('pointerup', 1, 300); await wait(10);
       assert.strictEqual($$('.pm-part').filter(n => n.getAttribute('class').includes('pm-picked')).length, 0);
-      // Back from a part chosen in the outline returns the reading pane to where it was scrolled.
+      // A part chosen in the outline opens at the top of the reading pane.
       emit($$('button').find(b => b.textContent === 'Whole project'), 'click'); await wait(30);
       reader.scrollTop = 120;
       emit($$('button', $('.pm-side')).find(b => b.dataset.part === 'Analysis'), 'click'); await wait(40);
       assert.strictEqual(reader.scrollTop, 0, 'the part opens at the top of its pane');
-      history.back(); await wait(40);
-      assert.strictEqual(reader.scrollTop, 120);
     """)
 
 
@@ -2892,7 +2774,7 @@ def example_site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def test_in_the_book_the_map_reads_through_the_router_and_a_pick_moves_the_books_address(example_site: Path) -> None:
     """The book owns the address and history: the map follows data-map-start and asks for a pick with an
     autoform-map-select event; its files come through the book's router (docs/explorer-design.md)."""
-    run_book(example_site, "roadmap/infimum-loss/", r"""
+    run_book(example_site, "wiki/infimum-loss/", r"""
       await styleMap();
       const map = host().querySelector('.bp-dag-stage > .bp-whole-map');
       assert(map && map.dataset.pmReady, "the map mounts in the book's stage");
@@ -2916,7 +2798,7 @@ def test_in_the_book_a_part_opened_on_the_map_keeps_its_arrows_once_the_stage_tu
     """In the book, two clicks on Full Supervision open it on the map, and the book follows to its page: its arrows to
     Infimum Loss show. The stage then turns portrait, the map packs the world again and the book shows the part again,
     which stays opened, with its arrows, framed again for the turned stage. Scrolled a pixel, it keeps them."""
-    run_book(example_site, "roadmap/", r"""
+    run_book(example_site, "wiki/", r"""
       await styleMap();
       const map = host().querySelector('.bp-dag-stage > .bp-whole-map');
       const tap = async id => {
@@ -2943,7 +2825,7 @@ def test_in_the_book_a_part_opened_on_the_map_keeps_its_arrows_once_a_pane_drag_
     portrait: as the drag settles, the map packs the world again and frames the part again for the turned stage, with
     the book's page left as it was. Scrolled a pixel, and pinched to 0.8 of its size, it keeps its arrows. Scrolled back
     and dragged to landscape again, after the scroll, it keeps them too."""
-    run_book(example_site, "roadmap/", r"""
+    run_book(example_site, "wiki/", r"""
       await styleMap();
       const map = host().querySelector('.bp-dag-stage > .bp-whole-map');
       const tap = async id => {
@@ -2985,7 +2867,7 @@ def test_in_the_book_a_part_opened_before_its_file_arrives_keeps_its_arrows(exam
     the book shows it again. Once the file arrives, the map is inside the part, still opened, with its arrows to
     Infimum Loss."""
     shard = "dependencies/map/data/parts/" + project_map.part_file("full-supervision")
-    run_book(example_site, "roadmap/", f"const SHARD = {json.dumps(shard)}, PAGE = 'roadmap/full-supervision/index.html';\n" + r"""
+    run_book(example_site, "wiki/", f"const SHARD = {json.dumps(shard)}, PAGE = 'wiki/full-supervision/index.html';\n" + r"""
       await styleMap();
       const map = host().querySelector('.bp-dag-stage > .bp-whole-map');
       const tap = id => {
@@ -3009,7 +2891,7 @@ def test_in_the_book_a_part_opened_before_its_file_arrives_keeps_its_arrows(exam
 
 
 def test_the_page_names_the_maps_parts_down_to_it_so_a_statement_shows_without_the_search_file(example_site: Path) -> None:
-    run_book(example_site, "roadmap/infimum-loss/", r"""
+    run_book(example_site, "wiki/infimum-loss/", r"""
       await styleMap();
       const id = 'infimum-loss/theorems/supervision-recovery';
       assert.equal(host().dataset.mapStart, id);
@@ -3021,7 +2903,7 @@ def test_the_page_names_the_maps_parts_down_to_it_so_a_statement_shows_without_t
 
 
 def test_the_books_status_filter_dims_the_other_statuses_on_the_map(example_site: Path) -> None:
-    run_book(example_site, "roadmap/infimum-loss/", r"""
+    run_book(example_site, "wiki/infimum-loss/", r"""
       await styleMap();
       const map = host().querySelector('.bp-whole-map'), cards = () => $$('.pm-result', map);
       assert.equal(host().dataset.mapStatuses, undefined); assert.equal(cards().filter(card => card.matches('.pm-dimmed')).length, 0);

@@ -1,0 +1,16 @@
+{% extends "main.html" %}
+
+{#- GitHub Pages serves this page at an address the site does not have. Its copy of the site leaves out the book's
+    redirect pages at its old addresses under roadmap/ (scripts/website/pack_pages_site.py), so this page sends an
+    address whose first folder below the site's root is roadmap/ on to the same path under wiki/, where the book
+    publishes, with its query and fragment. The site's root is the host's root or, for a project site, its first
+    folder. An address under wiki/ that the site does not have either stays here. -#}
+{#- In the head's first block, before any stylesheet, which the script would otherwise wait for. -#}
+{% block site_meta %}
+  {{ super() }}
+  <script>(function(){var m=/^((?:\/[^\/]+)??\/)roadmap\//.exec(location.pathname);if(m)location.replace(m[1]+"wiki/"+location.pathname.slice(m[0].length)+location.search+location.hash);})();</script>
+{% endblock %}
+
+{% block content %}
+  <h1>404 - Not found</h1>
+{% endblock %}

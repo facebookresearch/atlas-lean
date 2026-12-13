@@ -12,7 +12,7 @@ from autoform_cli.scaffold import scaffold_project
 from tests.explorer_fixture import build_site, run_book
 from tests.facts_fixture import write_annotated
 
-_FOCAL = "https://blueprint.example.invalid/roadmap/focal/index.html"
+_FOCAL = "https://blueprint.example.invalid/wiki/focal/index.html"
 #: The line a partial layer adds after its lists.
 _PARTIAL = "Some pages could not be read, so these lists may miss some links."
 
@@ -83,7 +83,7 @@ async function linked() { await waitFor(() => sections().length, 'the article en
 
 
 def _run(site: Path, body: str, *, layer: dict[str, object], hash: str = "", before: str = "", ready: bool = True) -> None:
-    run_book(site, "roadmap/focal/", "const focal = " + json.dumps(_FOCAL) + ";\n" + _LISTS + body, hash=hash,
+    run_book(site, "wiki/focal/", "const focal = " + json.dumps(_FOCAL) + ";\n" + _LISTS + body, hash=hash,
              before=_LAYER + before, args={"layer": layer}, ready=ready)
 
 
@@ -98,7 +98,7 @@ def test_see_also_and_linked_from_end_the_article_naming_each_article_once(wiki:
       assert(reading().firstElementChild.matches('.bp-reading-source')); assert.equal(reading().lastElementChild, section);
       assert.deepEqual(outline(section), [['H2 See also', ['Outgoing concept 1', 'Concepts']], ['H2 Linked from', ['Incoming concept 1']]]);
       assert.deepEqual(lists(section)[0].links().map(link => link.href),
-        ['https://blueprint.example.invalid/roadmap/concepts/index.html#out-1', 'https://blueprint.example.invalid/roadmap/concepts/index.html']);
+        ['https://blueprint.example.invalid/wiki/concepts/index.html#out-1', 'https://blueprint.example.invalid/wiki/concepts/index.html']);
       assert.equal($('.bp-reading-wiki-notice'), null); assert(!section.textContent.includes(' · '));
       // The page redraws its reader as the map's filter changes; the lists stay the lists drawn.
       click($('.bp-dag-filter-summary')); $('.bp-dag-filter-popover input').click(); await tick(100);
@@ -150,7 +150,7 @@ def test_a_see_also_link_is_followed_as_the_articles_own_links_are(wiki: Path) -
       // A modified click is the browser's: the page leaves it alone.
       assert.equal(click(link, {ctrlKey: true}), false); await tick(200); assert.equal(location.href, focal);
       assert.equal(click(link), true); await tick(200);
-      assert.equal(location.href, 'https://blueprint.example.invalid/roadmap/concepts/index.html#out-1');
+      assert.equal(location.href, 'https://blueprint.example.invalid/wiki/concepts/index.html#out-1');
       assert.equal(window.history.length, entries + 1);
     """, layer={"references": [["focal", "concepts/out-1"], ["concepts/in-1", "focal"]]})
 
@@ -191,13 +191,13 @@ def test_a_statements_lists_end_its_card_and_the_pages_own_lists_end_the_page(wi
       assert.equal(new Set(described).size, described.length);
       // Statement Y, followed from X's lists: its card takes its lists, and the page still ends with its own.
       click(lists(own)[0].links()[1]); await tick(200);
-      assert.equal(location.href, 'https://blueprint.example.invalid/roadmap/focal/index.html#y');
+      assert.equal(location.href, 'https://blueprint.example.invalid/wiki/focal/index.html#y');
       assert.deepEqual(sections(card('focal/x')), []);
       assert.deepEqual(outline(sections(card('focal/y'))[0]), [['H5 Linked from', ['Statement X']]]);
       assert.deepEqual(outline(reading().lastElementChild), [['H2 See also', ['Outgoing concept 2']]]);
       // The page itself: only its own lists, at its end.
       click($$('.bp-dag-breadcrumb a').find(link => link.textContent === 'Focal concept')); await tick(200);
-      assert.equal(location.href, 'https://blueprint.example.invalid/roadmap/focal/index.html');
+      assert.equal(location.href, 'https://blueprint.example.invalid/wiki/focal/index.html');
       assert.equal(sections().length, 1); assert.deepEqual(outline(reading().lastElementChild), [['H2 See also', ['Outgoing concept 2']]]);
     """, layer={"references": references, "availability": "partial", "unavailable": ["focal/x"]}, hash="#x")
 
@@ -279,7 +279,7 @@ def test_a_redraw_keeps_the_paged_focused_lists_and_another_article_starts_them_
       assert.equal(reading().children.length, 2);
       // Another article starts its own lists at their first page.
       click($$('.bp-dag-navigation-link').find(link => link.textContent === 'Other canonical concept')); await tick(200);
-      assert.equal(location.href, 'https://blueprint.example.invalid/roadmap/other/index.html');
+      assert.equal(location.href, 'https://blueprint.example.invalid/wiki/other/index.html');
       const [after, before] = lists(sections()[0]);
       assert.equal(after.links().length, 10); assert.equal(before.links().length, 10); assert.equal(after.more.textContent, 'Show 17 more links');
     """, layer={"references": references})

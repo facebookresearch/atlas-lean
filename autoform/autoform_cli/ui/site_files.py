@@ -12,7 +12,7 @@ from .. import status
 from .._fs import relative as _relative
 from ..graph import Graph, _containers
 from ..lean import PUBLICATION_MANIFEST
-from ..markdown import GENERATED_VIEWS, PAGE_SUFFIXES, RETIRED_VIEWS
+from ..markdown import GENERATED_VIEWS, PAGE_SUFFIXES
 from . import dag_viewer, graph_pages, project_map
 from ._assets import _GENERATED_BANNER, _filled_asset, _static_asset
 from .mathjax import MATHJAX_SCRIPT
@@ -37,7 +37,7 @@ _PUBLISHED_SOURCE_SUFFIXES = frozenset({*PAGE_SUFFIXES, *_IMAGE_SUFFIXES})
 #: Root entries every site holds; an authored root entry differing only in case would collide.
 _GENERATED_ROOT_ENTRIES = frozenset(
     {"SUMMARY.md", graph_pages.PROJECT_PAYLOAD, "dependencies.md", "structure.md", PUBLICATION_MANIFEST}
-    | {"assets", "dependencies", "javascripts", "stylesheets"}
+    | {"assets", "dependencies", "javascripts", "stylesheets", graph_pages.BOOK_DIR}
 )
 
 
@@ -53,8 +53,8 @@ DAG_SCRIPT = dag_viewer.SCRIPT_PATH
 DAG_STYLE = dag_viewer.STYLE_PATH
 MAP_SCRIPT = "javascripts/project-map.js"
 MAP_STYLE = "stylesheets/project-map.css"
+#: The standalone map's old address, where a stub now sends readers into the book.
 MAP_PAGE = "dependencies/map/index.html"
-_TO_ROOT = "../" * MAP_PAGE.count("/")
 LOGO = "assets/autoform.svg"
 #: The files render writes into every site, whatever the vault holds there.
 _ASSETS = (STYLESHEET, MERMAID_SCRIPT, MATHJAX_SCRIPT, DAG_SCRIPT, DAG_STYLE, LOGO)
@@ -62,20 +62,14 @@ _ASSETS = (STYLESHEET, MERMAID_SCRIPT, MATHJAX_SCRIPT, DAG_SCRIPT, DAG_STYLE, LO
 _GENERATED_PATHS = _GENERATED_ROOT_ENTRIES | set(_ASSETS)
 
 
-def _map_assets(title: str) -> tuple[tuple[str, str], ...]:
-    """The whole-project map's script, style and page, for a roadmap called ``title``."""
+def _map_assets() -> tuple[tuple[str, str], ...]:
+    """The whole-project map's script and style, which the book loads beside its data."""
     return (
         # The reducer, the layout module and the local graph's rules ship ahead of the controller in one file, so the page
         # makes one request.
         (MAP_SCRIPT, "\n".join(_static_asset(name) for name in ("tex-plain.js", "project-map-layout.js", "project-map-local.js",
                                                                    "project-map.js"))),
         (MAP_STYLE, _static_asset("project-map.css")),
-        # One standalone page over the per-level files beside it.
-        (MAP_PAGE, project_map.render_page(
-            title=title, map_base=_TO_ROOT + project_map.MAP_DIRECTORY + "/",
-            routes=_TO_ROOT + graph_pages.SEARCH_INDEX, home=_TO_ROOT, script=_TO_ROOT + MAP_SCRIPT,
-            style=_TO_ROOT + MAP_STYLE, mathjax=_TO_ROOT + MATHJAX_SCRIPT,
-        )),
     )
 
 
@@ -118,23 +112,57 @@ def _mermaid_script() -> str:
 
 def _site_paths(graph: Graph) -> tuple[str, ...]:
     """Every file render writes into the site for ``graph`` other than the
-    blueprint's own, relative to the site's root: the derived pages, the
-    publication manifest, and the site's assets."""
+    blueprint's own, as the path in the blueprint whose file it writes over:
+    the derived pages, the publication manifest, the site's assets, and each
+    chapter's page at its narrative's place under roadmap/. The stubs at the
+    book's old addresses write over no file of the blueprint's
+    (:func:`_published_paths`)."""
 
+    return tuple(sorted({*_generated_paths(graph), *(_group_source(group).as_posix() for group in _group_nodes(graph))}))
+
+
+def _published_paths(graph: Graph) -> tuple[str, ...]:
+    """Every file render writes into the site for ``graph`` other than the
+    blueprint's own, where the site publishes it, relative to the site's root:
+    as :func:`_site_paths` names them, with each chapter's page under wiki/,
+    and the stub at the old roadmap/ address of each chapter's and article's
+    page the book publishes under wiki/."""
+
+    containers = _containers(graph)
+    pages = {_group_source(group) for group in _group_nodes(graph)} | {
+        Path(_relative(node.path, graph.blueprint_dir))
+        for node_id, node in graph.nodes.items()
+        if node_id in containers or (not node.formalizable and node.catalog is None)
+    }
     return tuple(
         sorted(
             {
-                *(_GENERATED_FILES - RETIRED_VIEWS),
-                STRUCTURE_PAGE,
-                "SUMMARY.md",
-                *(_group_page(group).as_posix() for group in _group_nodes(graph)),
-                *graph_pages.graph_page_paths(graph, wiki_links=True),
-                *project_map.map_paths(),
-                MAP_SCRIPT, MAP_STYLE, MAP_PAGE,
-                *_ASSETS,
+                *_generated_paths(graph),
+                *(graph_pages.published_path(page).as_posix() for page in pages),
+                *(
+                    graph_pages.moved_path(page).as_posix()
+                    for page in pages
+                    if graph_pages.published_path(page) != page
+                ),
             }
         )
     )
+
+
+def _generated_paths(graph: Graph) -> set[str]:
+    """The files render writes at the same place in every site, relative to its root: the derived pages and the
+    stubs at the old dependency pages' addresses (root dependencies.html among them, though it is a retired view's
+    name, since render writes the stub there itself), the publication manifest, and the site's assets."""
+
+    return {
+        *(_GENERATED_FILES - GENERATED_VIEWS),
+        STRUCTURE_PAGE,
+        "SUMMARY.md",
+        *graph_pages.graph_page_paths(graph, wiki_links=True),
+        *project_map.map_paths(),
+        MAP_SCRIPT, MAP_STYLE, MAP_PAGE,
+        *_ASSETS,
+    }
 
 
 def _written_pages(written_over: Collection[str], groups: Iterable[str]) -> dict[str, str]:
@@ -144,7 +172,7 @@ def _written_pages(written_over: Collection[str], groups: Iterable[str]) -> dict
     ``groups``, each with a narrative, is built from that narrative, so it is
     not one of them."""
 
-    chapters = {_group_page(group).as_posix() for group in groups}
+    chapters = {_group_source(group).as_posix() for group in groups}
     return {
         url: path
         for path in written_over
@@ -166,13 +194,18 @@ def _page_url(path: str, suffixes: Collection[str] = PAGE_SUFFIXES) -> str | Non
 
 def _in_the_way(blueprint: Path, graph: Graph, snapshot: dict[Path, bytes]) -> list[str]:
     """A captured file below one of :func:`_site_paths`, or at one of its
-    folders. Render writes these over the captured files it copied, so it
-    names the path before writing anything; capture has already refused a
-    symlink or a special file anywhere."""
+    folders, or at wiki/, where the book publishes. Render writes these over
+    the captured files it copied, so it names the path before writing
+    anything; capture has already refused a symlink or a special file
+    anywhere."""
 
     captured = {_relative(source, blueprint).as_posix() for source in snapshot}
     folders = {"/".join(parts[:end]) for parts in (path.split("/") for path in captured) for end in range(1, len(parts))}
     blocked: dict[str, str] = {}
+    # The book publishes under wiki/, so an authored file or folder there, in any case, would be written over.
+    for where in sorted({path.split("/")[0] for path in captured if _folded(path.split("/")[0]) == graph_pages.BOOK_DIR}):
+        kind = "a directory" if where in folders else "a file"
+        blocked[where] = f"{where}: is {kind}, where autoform render publishes the book; rename it"
     for relative in _site_paths(graph):
         found = (relative, "a directory") if relative in folders else None
         if found is None:
@@ -207,8 +240,8 @@ def _group_nodes(graph: Graph) -> dict[str, list[str]]:
     return grouped
 
 
-def _group_page(group: str) -> Path:
-    """Where a milestone's consolidated chapter lives in the output tree."""
+def _group_source(group: str) -> Path:
+    """Where a milestone's narrative lives in the blueprint, or would."""
     return (
         Path("roadmap/README.md")
         if group in {"", "roadmap"}
@@ -216,7 +249,13 @@ def _group_page(group: str) -> Path:
     )
 
 
-STRUCTURE_PAGE = "structure.md"
+def _group_page(group: str) -> Path:
+    """Where a milestone's consolidated chapter lives in the output tree."""
+    return Path(graph_pages.published_path(_group_source(group)))
+
+
+#: The stub at the old structure page's address, which sends its readers to the book.
+STRUCTURE_PAGE = "structure.html"
 
 
 def _anchor(node_id: str, group: str) -> str:

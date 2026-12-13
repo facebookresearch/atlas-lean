@@ -43,15 +43,16 @@ def af(number: int) -> str:
 
 
 def leaf(node_id: str, title: str | None = None, own_page: bool = False, **extra) -> dict:
-    """An index entry of a statement page: boxed on its folder's page, or published as a page of its own."""
+    """An index entry of a statement page: boxed on its folder's page, or published as a page of its own, under wiki/
+    where the book publishes."""
     folder, name = node_id.rsplit("/", 1)
-    route = f"../roadmap/{node_id}.html" if own_page else f"../roadmap/{folder}/index.html#{name}"
+    route = f"../wiki/{node_id}.html" if own_page else f"../wiki/{folder}/index.html#{name}"
     return {"id": node_id, "kind": "node", "route": route, "title": title or name, "scope": folder,
             "status": "fully_proved", "result": True, **extra}
 
 
 def folder(node_id: str, title: str | None = None) -> dict:
-    route = "../roadmap/index.html" if node_id == "roadmap" else f"../roadmap/{node_id}/index.html"
+    route = "../wiki/index.html" if node_id == "roadmap" else f"../wiki/{node_id}/index.html"
     return {"id": node_id, "kind": "scope", "route": route, "title": title or node_id.rsplit("/", 1)[-1],
             "scope": node_id, "status": "fully_proved", "result": False}
 
@@ -221,11 +222,11 @@ class CardBlockTests(unittest.TestCase):
         self.site = self.library.build()
 
     def block(self, folder_id: str) -> str:
-        return self.site.blocks[f"roadmap/{folder_id}/index.html"]
+        return self.site.blocks[f"wiki/{folder_id}/index.html"]
 
     def test_each_card_page_gets_one_block(self) -> None:
-        self.assertEqual(sorted(self.site.blocks), [f"roadmap/A/f/t/{name}/index.html" for name in ("x", "y")]
-                         + ["roadmap/A/f/u/z/index.html"])
+        self.assertEqual(sorted(self.site.blocks), [f"wiki/A/f/t/{name}/index.html" for name in ("x", "y")]
+                         + ["wiki/A/f/u/z/index.html"])
 
     def test_the_block_shows_the_card_its_main_statement_and_its_progress(self) -> None:
         block = self.block(f"{T}/x")
@@ -290,7 +291,7 @@ class CardBlockTests(unittest.TestCase):
                                                                     for name in "abc"]
         with tempfile.TemporaryDirectory() as docs:
             site = card_pages.build(rollup([a, b, c], edges, (), [group]), index(*entries), "", Path(docs))
-        block = site.blocks[f"roadmap/{T}/c/index.html"]
+        block = site.blocks[f"wiki/{T}/c/index.html"]
         self.assertIn("<dt>In a mutually reachable group of 3 cards</dt>", block)
         self.assertIn('One cycle among them: <a href="../a/index.html">Card A</a> → <a href="../b/index.html">Card B'
                       '</a> → <a href="../a/index.html">Card A</a>.', block)
@@ -299,7 +300,7 @@ class CardBlockTests(unittest.TestCase):
 
     def test_a_card_with_no_edge_says_so(self) -> None:
         lone = card(1, f"{T}/x", ["x-main", "x-lemma"], main=f"{T}/x/x-main")
-        block = self.library.build(rollup([lone])).blocks[f"roadmap/{T}/x/index.html"]
+        block = self.library.build(rollup([lone])).blocks[f"wiki/{T}/x/index.html"]
         self.assertIn("<p>No other card uses this one, and this one uses no other card.</p>", block)
         self.assertNotIn("<dl", block)
 
@@ -377,7 +378,7 @@ class CardDataTests(unittest.TestCase):
 
     def test_a_held_main_is_shown_held(self) -> None:
         held = card(1, f"{T}/x", ["x-main", "x-lemma"], main=f"{T}/x/x-main", headline="held")
-        block = self.library.build(rollup([held])).blocks[f"roadmap/{T}/x/index.html"]
+        block = self.library.build(rollup([held])).blocks[f"wiki/{T}/x/index.html"]
         self.assertIn('<span class="atlas-card-state atlas-card-held">held</span>', block)
         changed = rollup([held])
         changed["cards"][0]["main"]["headline"] = "fully_proved"
@@ -390,7 +391,7 @@ class CardDataTests(unittest.TestCase):
         data = rollup([typed])
         data["cards"][0]["main"]["credit"] = "none"
         data["pages"][f"{T}/x/x-main"].update(credit="none", kind="def")
-        block = self.library.build(data).blocks[f"roadmap/{T}/x/index.html"]
+        block = self.library.build(data).blocks[f"wiki/{T}/x/index.html"]
         self.assertIn('<span class="atlas-card-state atlas-card-can_state">ready to state</span>', block)
         data["pages"][f"{T}/x/x-main"]["kind"] = None
         self.assertRejected(data)
@@ -406,7 +407,7 @@ class CardDataTests(unittest.TestCase):
         data["uses"][1]["witnesses"][0]["origin"] = "bridge"
         data["uses"][1]["origins"] = {"bridge": 1}
         self.assertIn('title="From an ATLAS declaration to a Mathlib one">bridge</span>',
-                      self.library.build(data).blocks[f"roadmap/{T}/x/index.html"])
+                      self.library.build(data).blocks[f"wiki/{T}/x/index.html"])
 
 
 class RedirectTests(unittest.TestCase):
@@ -435,26 +436,50 @@ class RedirectTests(unittest.TestCase):
                          [card(1, f"{T}/card", ["main", "lemma"])],
                          *rename(f"{T}/old", f"{T}/card", 1, pages={"main": 10, "lemma": 11}))
         notice = site.files[f"roadmap/{T}/old/README.md"]
-        self.assertIn('<p><a href="../card/index.html">Continue to the mathematical page</a></p>', notice)
-        self.assertIn('<div class="bp-dag-viewer" data-page-href="../card/index.html" hidden></div>', notice)
-        self.assertEqual(self.elements(notice), [("lemma", "../card/index.html#lemma"),
-                                                 ("main", "../card/index.html#main")])
+        self.assertIn('<p><a href="../../../../../wiki/A/f/t/card/index.html">Continue to the mathematical page'
+                      '</a></p>', notice)
+        self.assertIn('<div class="bp-dag-viewer" data-page-href="../../../../../wiki/A/f/t/card/index.html" hidden>'
+                      '</div>', notice)
+        self.assertEqual(self.elements(notice), [("lemma", "../../../../../wiki/A/f/t/card/index.html#lemma"),
+                                                 ("main", "../../../../../wiki/A/f/t/card/index.html#main")])
         # The elements serve a reader without JavaScript, so no refresh leaves them unread.
         self.assertNotIn("http-equiv", notice)
         # Its old explorer page leads where render's notices for live folders lead: to its page, now the card's.
         explorer = site.files[f"dependencies/scopes/{T}/old.md"]
-        self.assertIn('<a href="../../../../../roadmap/A/f/t/card/index.html">', explorer)
+        self.assertIn('<a href="../../../../../wiki/A/f/t/card/index.html">', explorer)
         self.assertIn('<meta http-equiv="refresh"', explorer)
         # The explorer's table names every old address, the folder's and those of its statements, as the notices do.
         self.assertEqual(self.moves(site), {f"{T}/old": f"{T}/card", f"{T}/old/main": f"{T}/card/main",
                                             f"{T}/old/lemma": f"{T}/card/lemma"})
-        self.assertIn('<a href="../card/index.html#main">', site.files[f"roadmap/{T}/old/main.md"])
+        self.assertIn('<a href="../../../../../wiki/A/f/t/card/index.html#main">',
+                      site.files[f"roadmap/{T}/old/main.md"])
         # The pages an old explorer link reaches load the rewrite first: the folders above the old address, and where
         # the folder went.
-        self.assertEqual(set(site.head), {f"roadmap/{path}index.html" for path in ("", "A/", "A/f/", f"{T}/",
+        self.assertEqual(set(site.head), {f"wiki/{path}index.html" for path in ("", "A/", "A/f/", f"{T}/",
                                                                                     f"{T}/card/")})
-        self.assertEqual(site.head[f"roadmap/{T}/index.html"],
+        self.assertEqual(site.head[f"wiki/{T}/index.html"],
                          '<script src="../../../../javascripts/atlas-card-moves.js"></script>')
+
+    def test_render_s_redirect_pages_are_part_of_the_site_source(self) -> None:
+        # Render writes each old address it keeps as a finished page: an old explorer page there is render's, so the
+        # hook writes none of its own, and a notice over render's page at an old roadmap/ address is refused, as one
+        # over a document of the site source is.
+        entries, cards = [leaf(f"{T}/card/main"), leaf(f"{T}/card/lemma")], [card(1, f"{T}/card", ["main", "lemma"])]
+        rows = ledger(*rename(f"{T}/old", f"{T}/card", 1, pages={"main": 10, "lemma": 11}))
+        for page, notice in ((f"dependencies/scopes/{T}/old.html", None),
+                             (f"roadmap/{T}/old/main.html", f"roadmap/{T}/old/main.md"),
+                             (f"roadmap/{T}/old/index.html", f"roadmap/{T}/old/README.md")):
+            with self.subTest(page), tempfile.TemporaryDirectory() as docs:
+                (Path(docs) / page).parent.mkdir(parents=True)
+                (Path(docs) / page).write_text("<!doctype html>\n")
+                if notice is None:
+                    site = card_pages.build(rollup(cards), index(*entries), rows, Path(docs))
+                    self.assertIn(f"roadmap/{T}/old/README.md", site.files)
+                    self.assertNotIn(f"dependencies/scopes/{T}/old.md", site.files)
+                    continue
+                with self.assertRaises(card_pages.CardDataError) as refused:
+                    card_pages.build(rollup(cards), index(*entries), rows, Path(docs))
+                self.assertEqual(str(refused.exception), f"the site source already has {notice}")
 
     def test_a_merge_whose_source_folder_vanishes(self) -> None:
         site = self.site([leaf(f"{T}/a/a-main"), leaf(f"{T}/a/a-z")], [card(1, f"{T}/a", ["a-main", "a-z"])],
@@ -462,16 +487,17 @@ class RedirectTests(unittest.TestCase):
                          {"card": af(7), "folder": f"{T}/z", "replaced_by": af(1)})
         notice = site.files[f"roadmap/{T}/z/README.md"]
         # The vanished folder's notice leads to the card that replaced it; each old anchor to where its statement went.
-        self.assertIn('<p><a href="../a/index.html">Continue to the mathematical page</a></p>', notice)
-        self.assertEqual(self.elements(notice), [("z-main", "../a/index.html#a-z")])
+        self.assertIn('<p><a href="../../../../../wiki/A/f/t/a/index.html">Continue to the mathematical page</a></p>',
+                      notice)
+        self.assertEqual(self.elements(notice), [("z-main", "../../../../../wiki/A/f/t/a/index.html#a-z")])
         self.assertEqual(self.moves(site), {f"{T}/z": f"{T}/a", f"{T}/z/z-main": f"{T}/a/a-z"})
-        self.assertNotIn(f"roadmap/{T}/z/index.html", site.anchors)
+        self.assertNotIn(f"wiki/{T}/z/index.html", site.anchors)
 
     def test_a_split_that_keeps_its_source_folder(self) -> None:
         site = self.site([leaf(f"{T}/other"), leaf(f"{T}/c/x")], [card(1, f"{T}/c", ["x"])],
                          {"page": f"{T}/x", "to": f"{T}/c/x", "article_id": af(11)})
         # On the old folder page, which still exists: an element with the old anchor and a plain link.
-        self.assertEqual(site.anchors, {f"roadmap/{T}/index.html": [("x", '<p class="atlas-moved" id="x">This '
+        self.assertEqual(site.anchors, {f"wiki/{T}/index.html": [("x", '<p class="atlas-moved" id="x">This '
                                                                           'statement moved: <a href="c/index.html#x">x'
                                                                           "</a>.</p>")]})
         # And at the statement's old page of its own, a notice: see test_every_old_route_shape_is_kept.
@@ -489,22 +515,23 @@ class RedirectTests(unittest.TestCase):
                            for number, name in enumerate(("was-planned", "now-planned", "boxed", "planned"))))
         expected = {"was-planned": "c/index.html#was-planned", "now-planned": "c/now-planned.html",
                     "boxed": "c/index.html#boxed", "planned": "c/planned.html"}
-        anchors = dict(self.elements("".join(element for _, element in site.anchors[f"roadmap/{T}/index.html"])))
+        anchors = dict(self.elements("".join(element for _, element in site.anchors[f"wiki/{T}/index.html"])))
         self.assertEqual(anchors, expected)
         for name, target in expected.items():
             with self.subTest(name):
                 notice = site.files[f"roadmap/{T}/{name}.md"]
-                self.assertIn(f'<p><a href="{target}">Continue to the mathematical page</a></p>', notice)
-                self.assertIn(f'<meta http-equiv="refresh" content="0; url={target}">', notice)
+                link = f"../../../../wiki/{T}/{target}"
+                self.assertIn(f'<p><a href="{link}">Continue to the mathematical page</a></p>', notice)
+                self.assertIn(f'<meta http-equiv="refresh" content="0; url={link}">', notice)
 
     def test_the_move_of_a_leaf_that_had_no_id(self) -> None:
         # A planned page with no declaration kind is published as its own page; it got its id when it moved.
         site = self.site([leaf(f"{T}/c/p", own_page=True)], [card(1, f"{T}/c", ["p"])],
                          {"page": f"{T}/p", "to": f"{T}/c/p", "article_id": af(99)})
         notice = site.files[f"roadmap/{T}/p.md"]
-        self.assertIn('<p><a href="c/p.html">Continue to the mathematical page</a></p>', notice)
-        self.assertIn('<meta http-equiv="refresh" content="0; url=c/p.html">', notice)
-        self.assertEqual([slug for slug, _ in site.anchors[f"roadmap/{T}/index.html"]], ["p"])
+        self.assertIn('<p><a href="../../../../wiki/A/f/t/c/p.html">Continue to the mathematical page</a></p>', notice)
+        self.assertIn('<meta http-equiv="refresh" content="0; url=../../../../wiki/A/f/t/c/p.html">', notice)
+        self.assertEqual([slug for slug, _ in site.anchors[f"wiki/{T}/index.html"]], ["p"])
 
     def test_two_moves_of_one_page(self) -> None:
         site = self.site([leaf(f"{T}/c/m")], [card(1, f"{T}/c", ["m"])],
@@ -512,10 +539,10 @@ class RedirectTests(unittest.TestCase):
                          {"page": f"{T}/mid/m", "to": f"{T}/c/m", "article_id": af(10)})
         # Both old addresses lead to the last one; the folder in between is gone and leads to its nearest live
         # folder, with the old anchor.
-        self.assertEqual(self.elements(site.anchors[f"roadmap/{T}/index.html"][0][1]), [("m", "c/index.html#m")])
+        self.assertEqual(self.elements(site.anchors[f"wiki/{T}/index.html"][0][1]), [("m", "c/index.html#m")])
         notice = site.files[f"roadmap/{T}/mid/README.md"]
-        self.assertIn('<p><a href="../index.html">Continue', notice)
-        self.assertEqual(self.elements(notice), [("m", "../c/index.html#m")])
+        self.assertIn('<p><a href="../../../../../wiki/A/f/t/index.html">Continue', notice)
+        self.assertEqual(self.elements(notice), [("m", "../../../../../wiki/A/f/t/c/index.html#m")])
         self.assertEqual(self.moves(site), {f"{T}/m": f"{T}/c/m", f"{T}/mid/m": f"{T}/c/m", f"{T}/mid": T})
 
     def test_two_siblings_with_the_same_file_name(self) -> None:
@@ -524,9 +551,9 @@ class RedirectTests(unittest.TestCase):
                          [card(1, "A/f/c", ["lemma", "lemma-2"])],
                          {"page": "A/f/t1/lemma", "to": "A/f/c/lemma", "article_id": af(11)},
                          {"page": "A/f/t2/lemma", "to": "A/f/c/lemma-2", "article_id": af(12)})
-        self.assertEqual(self.elements(site.anchors["roadmap/A/f/t1/index.html"][0][1]),
+        self.assertEqual(self.elements(site.anchors["wiki/A/f/t1/index.html"][0][1]),
                          [("lemma", "../c/index.html#lemma")])
-        self.assertEqual(self.elements(site.anchors["roadmap/A/f/t2/index.html"][0][1]),
+        self.assertEqual(self.elements(site.anchors["wiki/A/f/t2/index.html"][0][1]),
                          [("lemma", "../c/index.html#lemma-2")])
         self.assertEqual(self.moves(site), {"A/f/t1/lemma": "A/f/c/lemma", "A/f/t2/lemma": "A/f/c/lemma-2"})
 
@@ -536,7 +563,7 @@ class RedirectTests(unittest.TestCase):
         rows = ({"card": af(8), "folder": f"{T}/z", "replaced_by": af(9)},
                 {"card": af(9), "folder": f"{T}/z", "replaced_by": af(1)})
         site = self.site([leaf(f"{T}/z/z-main")], [card(1, f"{T}/z", ["z-main"])], *rows)
-        self.assertEqual(list(site.blocks), [f"roadmap/{T}/z/index.html"])
+        self.assertEqual(list(site.blocks), [f"wiki/{T}/z/index.html"])
         self.assertEqual((site.anchors, site.files, site.head), ({}, {}, {}))
 
     def test_a_folder_gone_after_replacements_in_place_leads_to_the_last_card(self) -> None:
@@ -549,33 +576,39 @@ class RedirectTests(unittest.TestCase):
         site = self.site([leaf(f"{T}/a/a-main"), leaf(f"{T}/a/a-z"), leaf(f"{T}/a/z-lemma", own_page=True)],
                          [card(2, f"{T}/a", ["a-main", "a-z", "z-lemma"])], *rows)
         notice = site.files[f"roadmap/{T}/z/README.md"]
-        self.assertIn('<p><a href="../a/index.html">Continue to the mathematical page</a></p>', notice)
-        self.assertEqual(self.elements(notice), [("z-lemma", "../a/z-lemma.html"), ("z-main", "../a/index.html#a-z")])
-        self.assertIn('<a href="../a/index.html#a-z">', site.files[f"roadmap/{T}/z/z-main.md"])
+        self.assertIn('<p><a href="../../../../../wiki/A/f/t/a/index.html">Continue to the mathematical page</a></p>',
+                      notice)
+        self.assertEqual(self.elements(notice), [("z-lemma", "../../../../../wiki/A/f/t/a/z-lemma.html"),
+                                                 ("z-main", "../../../../../wiki/A/f/t/a/index.html#a-z")])
+        self.assertIn('<a href="../../../../../wiki/A/f/t/a/index.html#a-z">', site.files[f"roadmap/{T}/z/z-main.md"])
         self.assertEqual(self.moves(site), {f"{T}/z": f"{T}/a", f"{T}/z/z-main": f"{T}/a/a-z",
                                             f"{T}/z/z-lemma": f"{T}/a/z-lemma"})
 
     def assertKept(self, site: card_pages.Site, folders: dict[str, str], statements: dict[str, str]) -> None:
         """Every old address keeps leading where it should, by each route shape: in the explorer's table the site
         serves; an old folder by a notice at its page and at its old explorer page; an old statement by a notice at
-        its page of its own and by its old anchor, on its old folder's page or in that folder's notice."""
+        its page of its own and by its old anchor, on its old folder's page or in that folder's notice. The notices
+        are at the old addresses, under roadmap/, and lead to pages under wiki/, where the book publishes."""
         self.assertEqual(self.moves(site), {**folders, **statements})
         for old, new in folders.items():
             with self.subTest(old=old):
                 page = f"roadmap/{old}/index.html"
-                target = posixpath.relpath(f"roadmap/{new}/index.html", posixpath.dirname(page))
+                target = posixpath.relpath(f"wiki/{new}/index.html", posixpath.dirname(page))
                 self.assertIn(f'<p><a href="{target}">Continue', site.files[f"roadmap/{old}/README.md"])
                 self.assertIn(f"dependencies/scopes/{old}.md", site.files)
         for old, new in statements.items():
             with self.subTest(old=old):
-                box = f"roadmap/{new.rsplit('/', 1)[0]}/index.html#{new.rsplit('/', 1)[1]}"
+                box = f"wiki/{new.rsplit('/', 1)[0]}/index.html#{new.rsplit('/', 1)[1]}"
                 target = posixpath.relpath(box, posixpath.dirname(f"roadmap/{old}.html"))
                 self.assertIn(f'<p><a href="{target}">Continue', site.files[f"roadmap/{old}.md"])
                 folder, slug = old.rsplit("/", 1)
-                holder = (site.files.get(f"roadmap/{folder}/README.md", "")
-                          + "".join(element for _, element in site.anchors.get(f"roadmap/{folder}/index.html", [])))
-                target = posixpath.relpath(box, f"roadmap/{folder}")
-                self.assertIn(f'<p class="atlas-moved" id="{slug}">This statement moved: <a href="{target}">', holder)
+                # The old anchor is on the folder's page, if it still has one, or else in the gone folder's notice.
+                element = '<p class="atlas-moved" id="{}">This statement moved: <a href="{}">'
+                on_page = "".join(pair[1] for pair in site.anchors.get(f"wiki/{folder}/index.html", []))
+                in_notice = site.files.get(f"roadmap/{folder}/README.md", "")
+                self.assertTrue(element.format(slug, posixpath.relpath(box, f"wiki/{folder}")) in on_page
+                                or element.format(slug, posixpath.relpath(box, f"roadmap/{folder}")) in in_notice,
+                                (old, on_page, in_notice))
 
     def test_a_child_folder_leaves_a_renamed_folder(self) -> None:
         # old/sub/x; the folder old is renamed new; then its child new/sub moves to elsewhere. Every address the
@@ -661,9 +694,10 @@ class RedirectTests(unittest.TestCase):
             with self.subTest(replacement):
                 site = self.retired([leaf(replacement, own_page=own_page)], {af(21): ("page", replacement)}, retire)
                 notice = site.files[f"roadmap/{T}/node.md"]
-                self.assertIn(f'<p><a href="{target}">Continue to the mathematical page</a></p>', notice)
+                link = f"../../../../wiki/{T}/{target}"
+                self.assertIn(f'<p><a href="{link}">Continue to the mathematical page</a></p>', notice)
                 anchor = target.removeprefix("index.html")
-                self.assertEqual(self.elements(site.anchors[f"roadmap/{T}/index.html"][0][1]), [("node", anchor)])
+                self.assertEqual(self.elements(site.anchors[f"wiki/{T}/index.html"][0][1]), [("node", anchor)])
                 self.assertEqual(self.moves(site), {f"{T}/node": replacement})
 
     def test_a_retired_statement_may_lead_to_a_folder(self) -> None:
@@ -675,9 +709,10 @@ class RedirectTests(unittest.TestCase):
                 site = self.retired([leaf(f"{replacement}/part"), folder(replacement, "Replacement")],
                                     {af(25): ("folder", replacement)}, retire)
                 notice = site.files[f"roadmap/{T}/node.md"]
-                self.assertIn(f'<p><a href="{target}">Continue to the mathematical page</a></p>', notice)
-                self.assertIn(f'<meta http-equiv="refresh" content="0; url={target}">', notice)
-                self.assertEqual(self.elements(site.anchors[f"roadmap/{T}/index.html"][0][1]), [("node", target)])
+                link = f"../../../../wiki/{T}/{target}"
+                self.assertIn(f'<p><a href="{link}">Continue to the mathematical page</a></p>', notice)
+                self.assertIn(f'<meta http-equiv="refresh" content="0; url={link}">', notice)
+                self.assertEqual(self.elements(site.anchors[f"wiki/{T}/index.html"][0][1]), [("node", target)])
                 if replacement == f"{T}/node":
                     self.assertEqual((card_pages.SCRIPT in site.files, site.head), (False, {}))
                 else:
@@ -702,7 +737,7 @@ class RedirectTests(unittest.TestCase):
         # Boxed: the node may have had a page of its own, which now leads to the box.
         site = self.retired([leaf(f"{T}/node"), leaf(f"{T}/other")], {af(24): ("page", f"{T}/node")}, retire)
         self.assertEqual(list(site.files), [f"roadmap/{T}/node.md"])
-        self.assertIn('<p><a href="index.html#node">Continue to the mathematical page</a></p>',
+        self.assertIn('<p><a href="../../../../wiki/A/f/t/index.html#node">Continue to the mathematical page</a></p>',
                       site.files[f"roadmap/{T}/node.md"])
         self.assertEqual((site.anchors, site.head), ({}, {}))
         # On a page of its own: the node may have been boxed on the topic's page, whose old anchor now leads to the
@@ -710,7 +745,7 @@ class RedirectTests(unittest.TestCase):
         site = self.retired([leaf(f"{T}/node", own_page=True), leaf(f"{T}/other")],
                             {af(24): ("page", f"{T}/node")}, retire)
         self.assertEqual(site.files, {})
-        self.assertEqual(self.elements(site.anchors[f"roadmap/{T}/index.html"][0][1]), [("node", "node.html")])
+        self.assertEqual(self.elements(site.anchors[f"wiki/{T}/index.html"][0][1]), [("node", "node.html")])
         self.assertEqual(site.head, {})
 
     def test_an_address_has_one_owner(self) -> None:
@@ -744,7 +779,7 @@ class RedirectTests(unittest.TestCase):
                             {"page": f"{T}/lemma", "to": f"{T}/node", "article_id": af(21)})
         self.assertEqual(self.moves(site), {f"{T}/lemma": f"{T}/node"})
         self.assertEqual(sorted(site.files), [card_pages.SCRIPT, f"roadmap/{T}/lemma.md"])
-        self.assertEqual(sorted(slug for slug, _ in site.anchors[f"roadmap/{T}/index.html"]), ["lemma", "node"])
+        self.assertEqual(sorted(slug for slug, _ in site.anchors[f"wiki/{T}/index.html"]), ["lemma", "node"])
 
     def test_a_retired_statement_needs_its_replacement_and_a_well_formed_row(self) -> None:
         retire = {"statement": af(20), "page": f"{T}/node", "replaced_by": af(21)}
@@ -778,7 +813,7 @@ class RedirectTests(unittest.TestCase):
         site = self.retired(entries, {af(21): ("page", f"{T}/node-a")},
                             retire, {"page": f"{T}/node", "to": f"{T}/node-a", "article_id": af(21)})
         self.assertIn(f"roadmap/{T}/node.md", site.files)
-        self.assertIn('href="index.html#node-a"', site.files[f"roadmap/{T}/node.md"])
+        self.assertIn('href="../../../../wiki/A/f/t/index.html#node-a"', site.files[f"roadmap/{T}/node.md"])
         self.assertIn(f'"{T}/node":"{T}/node-a"', site.files[card_pages.SCRIPT])
 
     def test_a_final_replacement_moves_out_of_the_retired_address(self) -> None:
@@ -811,12 +846,12 @@ class RedirectTests(unittest.TestCase):
         page = ('<div class="bp-reading-source"><h1>T</h1><h2 id="idea">Idea</h2><p>Text.</p></div>'
                 '<div class="bp-dag-viewer"></div>')
         with self.assertLogs("mkdocs.hooks.card_pages", "INFO") as logged:
-            shown = self.render(site, f"roadmap/{T}/index.html", page)
+            shown = self.render(site, f"wiki/{T}/index.html", page)
         self.assertEqual([slug for slug, _ in self.elements(shown)], ["x"])
         # The ambiguity is reported, not guessed: the page's own element keeps the id, and the statement keeps
         # its old page of its own and its explorer link.
-        self.assertEqual(site.collisions, [f"roadmap/{T}/index.html#idea"])
-        self.assertIn(f"roadmap/{T}/index.html#idea now names an element of that page", logged.output[0])
+        self.assertEqual(site.collisions, [f"wiki/{T}/index.html#idea"])
+        self.assertIn(f"wiki/{T}/index.html#idea now names an element of that page", logged.output[0])
         self.assertIn(f"roadmap/{T}/idea.md", site.files)
         self.assertIn(f"<script>{card_pages.FOLLOW}</script></div></div><div class=\"bp-dag-viewer\">", shown)
 
@@ -837,7 +872,7 @@ class RedirectTests(unittest.TestCase):
         page = ('<div class="bp-dag-viewer" hidden><h2>Frame</h2></div><div class="bp-reading-source">'
                 '<script>var a = "<div><h2>";</script><h1>X</h1><p>Opening.</p><div class="bp-progress-overview">'
                 "</div><h2 id=\"idea\">Idea</h2></div>")
-        shown = self.render(site, f"roadmap/{T}/x/index.html", page)
+        shown = self.render(site, f"wiki/{T}/x/index.html", page)
         self.assertIn('<div class="bp-progress-overview"></div><div class="atlas-card">', shown)
         self.assertTrue(shown.endswith('</div><h2 id="idea">Idea</h2></div>'))
 
@@ -845,7 +880,7 @@ class RedirectTests(unittest.TestCase):
 def node_folder(node_id: str, title: str | None = None, transparent: bool = False) -> dict:
     """An index entry of a folder whose folder page holds nothing below it, as pinned render writes one: a node at
     the folder's own page, plain or transparent."""
-    return {"id": node_id, "kind": "node", "route": f"../roadmap/{node_id}/index.html",
+    return {"id": node_id, "kind": "node", "route": f"../wiki/{node_id}/index.html",
             "title": title or node_id.rsplit("/", 1)[-1], "scope": node_id.rsplit("/", 1)[0], "status": "planned",
             "result": False, **({"navigation": "transparent"} if transparent else {})}
 
@@ -887,7 +922,7 @@ class LeftoverFolderPageTests(unittest.TestCase):
             files = {"site-src/dependencies/index.json": json.dumps(nodes).encode(),
                      "scripts/card-moves.jsonl": text.encode(), "build/card-moves.json": json.dumps(made).encode(),
                      **{f"graph/links/{name}": data for name, data in self.LINKS.items()},
-                     **{f"site-src/roadmap/{folder}/README.md": b"# Left\n" for folder in sources}}
+                     **{f"site-src/wiki/{folder}/README.md": b"# Left\n" for folder in sources}}
             for path, content in files.items():
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_bytes(content)
@@ -911,9 +946,11 @@ class LeftoverFolderPageTests(unittest.TestCase):
                 self.assertEqual(RedirectTests.moves(site), {f"{T}/p/q": f"{T}/s", f"{T}/p/q/x": f"{T}/s/x"})
                 self.assertNotIn(f"roadmap/{T}/p/README.md", site.files)
                 self.assertEqual(self.link(site.files[f"dependencies/scopes/{T}/p.md"]),
-                                 "../../../../../roadmap/A/f/t/p/index.html")
-                self.assertEqual(self.link(site.files[f"roadmap/{T}/p/q/README.md"]), "../../s/index.html")
-                self.assertEqual(self.link(site.files[f"roadmap/{T}/p/q/x.md"]), "../../s/index.html#x")
+                                 "../../../../../wiki/A/f/t/p/index.html")
+                self.assertEqual(self.link(site.files[f"roadmap/{T}/p/q/README.md"]),
+                                 "../../../../../../wiki/A/f/t/s/index.html")
+                self.assertEqual(self.link(site.files[f"roadmap/{T}/p/q/x.md"]),
+                                 "../../../../../../wiki/A/f/t/s/index.html#x")
 
     def test_an_old_explorer_link_through_a_page_only_folder_is_rewritten(self) -> None:
         # The only row moves the page p/x out of p, whose folder page stays with nothing below it. A bookmark of p's old
@@ -925,9 +962,9 @@ class LeftoverFolderPageTests(unittest.TestCase):
                 site, unkept = self.assembled(rows, (f"{T}/p",), entries(f"{T}/p"))
                 self.assertIsNone(unkept)
                 alias = site.files[f"dependencies/scopes/{T}/p.md"]
-                self.assertEqual(self.link(alias), "../../../../../roadmap/A/f/t/p/index.html")
+                self.assertEqual(self.link(alias), "../../../../../wiki/A/f/t/p/index.html")
                 self.assertIn("if(!e&&!to.hash)to.hash=location.hash", alias)
-                self.assertEqual(site.head[f"roadmap/{T}/p/index.html"],
+                self.assertEqual(site.head[f"wiki/{T}/p/index.html"],
                                  '<script src="../../../../../javascripts/atlas-card-moves.js"></script>')
                 self.assertEqual(RedirectTests.moves(site), {f"{T}/p/x": f"{T}/s/x"})
                 self.assertNotIn(f"roadmap/{T}/p/README.md", site.files)
@@ -938,7 +975,7 @@ class LeftoverFolderPageTests(unittest.TestCase):
         self.assertIsNone(unkept)
         self.assertEqual(site.addresses, 3)
         self.assertEqual(RedirectTests.moves(site), {f"{T}/p": T, f"{T}/p/q": f"{T}/s", f"{T}/p/q/x": f"{T}/s/x"})
-        self.assertEqual(self.link(site.files[f"roadmap/{T}/p/README.md"]), "../index.html")
+        self.assertEqual(self.link(site.files[f"roadmap/{T}/p/README.md"]), "../../../../../wiki/A/f/t/index.html")
 
     def test_what_is_bound_to_a_page_only_folder(self) -> None:
         # Below p: the gone folder g, which no row speaks of, held the page x. Indexed, p is where g leads; unindexed,
@@ -954,9 +991,11 @@ class LeftoverFolderPageTests(unittest.TestCase):
                 self.assertEqual(RedirectTests.moves(site), {f"{T}/p/g": target, f"{T}/p/g/x": f"{T}/s/x",
                                                              f"{T}/p/y": f"{T}/s/y"})
                 notice = site.files[f"roadmap/{T}/p/g/README.md"]
-                self.assertEqual(self.link(notice), "../../index.html" if shape == "unindexed" else "../index.html")
-                self.assertEqual(RedirectTests.elements(notice), [("x", "../../s/index.html#x")])
-                anchors = "".join(element for _, element in site.anchors[f"roadmap/{T}/p/index.html"])
+                self.assertEqual(self.link(notice),
+                                 "../../../../../../wiki/A/f/t/index.html" if shape == "unindexed"
+                                 else "../../../../../../wiki/A/f/t/p/index.html")
+                self.assertEqual(RedirectTests.elements(notice), [("x", "../../../../../../wiki/A/f/t/s/index.html#x")])
+                anchors = "".join(element for _, element in site.anchors[f"wiki/{T}/p/index.html"])
                 self.assertEqual(RedirectTests.elements(anchors), [("y", "../s/index.html#y")])
                 self.assertNotIn(f"roadmap/{T}/p/README.md", site.files)
                 site, unkept = self.assembled([{"folder": f"{T}/w", "to": f"{T}/p", "article_id": af(2)}], (f"{T}/p",),
@@ -975,11 +1014,12 @@ class LeftoverFolderPageTests(unittest.TestCase):
                 site, unkept = self.assembled(rows, (f"{T}/e/q",), entries(f"{T}/e/q"), absent=(f"{T}/e",))
                 self.assertIsNone(unkept)
                 self.assertEqual(RedirectTests.moves(site), {f"{T}/e": T, f"{T}/e/q/x": f"{T}/s/x"})
-                self.assertEqual(self.link(site.files[f"roadmap/{T}/e/README.md"]), "../index.html")
+                self.assertEqual(self.link(site.files[f"roadmap/{T}/e/README.md"]),
+                                 "../../../../../wiki/A/f/t/index.html")
                 self.assertEqual(self.link(site.files[f"dependencies/scopes/{T}/e.md"]),
-                                 "../../../../../roadmap/A/f/t/index.html")
+                                 "../../../../../wiki/A/f/t/index.html")
                 self.assertEqual(self.link(site.files[f"dependencies/scopes/{T}/e/q.md"]),
-                                 "../../../../../../roadmap/A/f/t/e/q/index.html")
+                                 "../../../../../../wiki/A/f/t/e/q/index.html")
                 self.assertNotIn(f"roadmap/{T}/e/q/README.md", site.files)
         site, unkept = self.assembled(rows)
         self.assertIsNone(unkept)
@@ -995,7 +1035,8 @@ class LeftoverFolderPageTests(unittest.TestCase):
                 target = T if shape == "unindexed" else f"{T}/e"
                 self.assertEqual(RedirectTests.moves(site), {f"{T}/e/q": target, f"{T}/e/q/x": f"{T}/s/x"})
                 self.assertEqual(self.link(site.files[f"roadmap/{T}/e/q/README.md"]),
-                                 "../../index.html" if shape == "unindexed" else "../index.html")
+                                 "../../../../../../wiki/A/f/t/index.html" if shape == "unindexed"
+                                 else "../../../../../../wiki/A/f/t/e/index.html")
                 self.assertNotIn(f"roadmap/{T}/e/README.md", site.files)
 
     def test_no_explorer_link_is_rewritten_for_an_address_render_publishes(self) -> None:
@@ -1005,7 +1046,7 @@ class LeftoverFolderPageTests(unittest.TestCase):
                                       [leaf(f"{T}/e", own_page=True)])
         self.assertIsNone(unkept)
         self.assertEqual(RedirectTests.moves(site), {f"{T}/e/x": f"{T}/s/x"})
-        self.assertEqual(self.link(site.files[f"roadmap/{T}/e/README.md"]), "../index.html")
+        self.assertEqual(self.link(site.files[f"roadmap/{T}/e/README.md"]), "../../../../../wiki/A/f/t/index.html")
 
     def test_a_retirement_may_be_replaced_by_a_page_only_folder(self) -> None:
         # The statement old is retired for the folder p, whose folder page holds nothing below it once the page p/e
@@ -1018,7 +1059,7 @@ class LeftoverFolderPageTests(unittest.TestCase):
                 site, unkept = self.assembled(rows, (f"{T}/p",), self.SHAPES[shape](f"{T}/p"), replacements)
                 self.assertIsNone(unkept)
                 self.assertEqual(RedirectTests.moves(site), {f"{T}/old": f"{T}/p", f"{T}/p/e": f"{T}/s/y"})
-                self.assertEqual(self.link(site.files[f"roadmap/{T}/old.md"]), "p/index.html")
+                self.assertEqual(self.link(site.files[f"roadmap/{T}/old.md"]), "../../../../wiki/A/f/t/p/index.html")
         # A replacement render publishes no page for, unindexed or absent, still keeps no moved address.
         for sources in ((f"{T}/p",), ()):
             site, unkept = self.assembled(rows, sources, [], replacements)
@@ -1085,9 +1126,9 @@ class ReceiptTests(unittest.TestCase):
     def assertMoves(self, site: card_pages.Site | None) -> None:
         self.assertIsNotNone(site)
         self.assertEqual(RedirectTests.moves(site), self.MOVES)
-        self.assertIn('<p><a href="../a/index.html">Continue to the mathematical page</a></p>',
+        self.assertIn('<p><a href="../../../../../wiki/A/f/t/a/index.html">Continue to the mathematical page</a></p>',
                       site.files[f"roadmap/{T}/z/README.md"])
-        self.assertEqual([slug for slug, _ in site.anchors[f"roadmap/{T}/index.html"]], ["lemma"])
+        self.assertEqual([slug for slug, _ in site.anchors[f"wiki/{T}/index.html"]], ["lemma"])
 
     def test_the_four_states_of_card_data(self) -> None:
         a, b = (lambda folder, pages: card(1, folder, pages)), (lambda: card(2, f"{T}/b", ["b-main"]))
@@ -1099,7 +1140,7 @@ class ReceiptTests(unittest.TestCase):
         site, printed = self.hook(lambda commit: rollup([a(f"{T}/a", ["a-main", "lemma"]), b()], commit=commit))
         self.assertMoves(site)
         self.assertEqual((sorted(site.blocks), printed),
-                         ([f"roadmap/{T}/a/index.html", f"roadmap/{T}/b/index.html"], ""))
+                         ([f"wiki/{T}/a/index.html", f"wiki/{T}/b/index.html"], ""))
         # A consistent rollup with no card, and one that places card 1 at the published b: the same addresses, z
         # still leading to a, and no card, as the rollup is not the receipt's list.
         for data, reason in (
@@ -1138,7 +1179,8 @@ class ReceiptTests(unittest.TestCase):
 
         site, printed = self.hook(change=replaced, rows=rows)
         self.assertEqual(printed, self.STILL.format(self.NO_DATA))
-        self.assertIn('<p><a href="a/index.html#lemma">Continue to the mathematical page</a></p>',
+        self.assertIn('<p><a href="../../../../wiki/A/f/t/a/index.html#lemma">Continue to the mathematical page'
+                      '</a></p>',
                       site.files[f"roadmap/{T}/old-note.md"])
         self.assertEqual(RedirectTests.moves(site), {**self.MOVES, f"{T}/old-note": f"{T}/a/lemma"})
         # Without the replacement in the receipt, nothing is kept.
@@ -1370,13 +1412,15 @@ class OracleTests(unittest.TestCase):
         self.assertEqual(found, {
             "notices": {
                 # Every old page route: a boxed statement's anchor on its folder page, a statement of its own page.
-                f"roadmap/{T}/old/a.md": ("../card/index.html#a", True, []),
-                f"roadmap/{T}/old/b.md": ("../card/b.html", True, []),
-                f"roadmap/{T}/z/z.md": ("../card/index.html#z", True, []),
+                f"roadmap/{T}/old/a.md": ("../../../../../wiki/A/f/t/card/index.html#a", True, []),
+                f"roadmap/{T}/old/b.md": ("../../../../../wiki/A/f/t/card/b.html", True, []),
+                f"roadmap/{T}/z/z.md": ("../../../../../wiki/A/f/t/card/index.html#z", True, []),
                 # Every gone folder: its notice, with an element for each old anchor, and no refresh.
-                f"roadmap/{T}/old/README.md": ("../card/index.html", False,
-                                               [("a", "../card/index.html#a"), ("b", "../card/b.html")]),
-                f"roadmap/{T}/z/README.md": ("../card/index.html", False, [("z", "../card/index.html#z")])},
+                f"roadmap/{T}/old/README.md": ("../../../../../wiki/A/f/t/card/index.html", False,
+                                               [("a", "../../../../../wiki/A/f/t/card/index.html#a"),
+                                                ("b", "../../../../../wiki/A/f/t/card/b.html")]),
+                f"roadmap/{T}/z/README.md": ("../../../../../wiki/A/f/t/card/index.html", False,
+                                             [("z", "../../../../../wiki/A/f/t/card/index.html#z")])},
             "anchors": {},
             "table": {f"{T}/old": f"{T}/card", f"{T}/old/a": f"{T}/card/a", f"{T}/old/b": f"{T}/card/b",
                       f"{T}/z": f"{T}/card", f"{T}/z/z": f"{T}/card/z"},
@@ -1397,16 +1441,18 @@ class OracleTests(unittest.TestCase):
         self.assertEqual(found, {
             "notices": {
                 # The node expanded into the folder of its name: its old page of its own leads to the folder.
-                f"roadmap/{T}/n.md": ("n/index.html", True, []),
+                f"roadmap/{T}/n.md": ("../../../../wiki/A/f/t/n/index.html", True, []),
                 # A chain of retirements ends at the live page k, from both of its addresses.
-                f"roadmap/{T}/m.md": ("k.html", True, []), f"roadmap/{T}/j.md": ("k.html", True, []),
+                f"roadmap/{T}/m.md": ("../../../../wiki/A/f/t/k.html", True, []),
+                f"roadmap/{T}/j.md": ("../../../../wiki/A/f/t/k.html", True, []),
                 # h moved, then sits at i, in place of the boxed i: h's old page leads to i's box, and i's own old
                 # page of its own (the route the boxed replacement lacks) too.
-                f"roadmap/{T}/h.md": ("index.html#i", True, []), f"roadmap/{T}/i.md": ("index.html#i", True, [])},
+                f"roadmap/{T}/h.md": ("../../../../wiki/A/f/t/index.html#i", True, []),
+                f"roadmap/{T}/i.md": ("../../../../wiki/A/f/t/index.html#i", True, [])},
             # On T's page, each old box the endpoint does not have itself: n's, m's, j's, h's (whose link, on the page
             # of i's box, is the box's own anchor); never i's.
-            "anchors": {f"roadmap/{T}/index.html": [("h", "#i"), ("j", "k.html"), ("m", "k.html"),
-                                                     ("n", "n/index.html")]},
+            "anchors": {f"wiki/{T}/index.html": [("h", "#i"), ("j", "k.html"), ("m", "k.html"),
+                                                  ("n", "n/index.html")]},
             # An explorer link to an address that leads to itself needs no rewrite.
             "table": {f"{T}/h": f"{T}/i", f"{T}/j": f"{T}/k", f"{T}/m": f"{T}/k"},
             "explorer": []})
@@ -1586,15 +1632,15 @@ class SiteBuildTests(unittest.TestCase):
 
     PAGES = {
         "index.md": "# Home\n",
-        "roadmap/README.md": "# ATLAS roadmap\n\n- [Subject A](A/README.md)\n",
-        "roadmap/A/README.md": "# Subject A\n\n- [Field F](f/README.md)\n",
-        "roadmap/A/f/README.md": "# Field F\n\n- [Topic T](t/README.md)\n",
+        "wiki/README.md": "# ATLAS roadmap\n\n- [Subject A](A/README.md)\n",
+        "wiki/A/README.md": "# Subject A\n\n- [Field F](f/README.md)\n",
+        "wiki/A/f/README.md": "# Field F\n\n- [Topic T](t/README.md)\n",
     }
     READING = ('<div class="bp-explorer-page" markdown="1">\n'
                '<div class="bp-reading-source" data-autoform-node-id="{id}" markdown="1">\n\n{body}\n</div>\n</div>\n')
-    SUMMARY = ("- [Home](index.md)\n- [ATLAS roadmap](roadmap/README.md)\n    - [Subject A](roadmap/A/README.md)\n"
-               "        - [Field F](roadmap/A/f/README.md)\n            - [Topic T](roadmap/A/f/t/README.md)\n"
-               "                - [Card C](roadmap/A/f/t/c/README.md)\n")
+    SUMMARY = ("- [Home](index.md)\n- [ATLAS roadmap](wiki/README.md)\n    - [Subject A](wiki/A/README.md)\n"
+               "        - [Field F](wiki/A/f/README.md)\n            - [Topic T](wiki/A/f/t/README.md)\n"
+               "                - [Card C](wiki/A/f/t/c/README.md)\n")
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -1615,8 +1661,8 @@ class SiteBuildTests(unittest.TestCase):
         docs = cls.root / "site-src"
         pages = {
             **cls.PAGES,
-            "roadmap/A/f/t/README.md": cls.READING.format(id=T, body="# Topic T\n\n- [Card C](c/README.md)\n"),
-            "roadmap/A/f/t/c/README.md": cls.READING.format(id=f"{T}/c", body=(
+            "wiki/A/f/t/README.md": cls.READING.format(id=T, body="# Topic T\n\n- [Card C](c/README.md)\n"),
+            "wiki/A/f/t/c/README.md": cls.READING.format(id=f"{T}/c", body=(
                 "# Card C\n\nThe main statement in words.\n\n## Idea\n\nWhy it matters.\n\n## Statements\n\n"
                 '<div class="bp-thmwrapper" data-autoform-node-id="A/f/t/c/main" markdown="1">\n'
                 '<h4 class="bp-thmheading" id="main">Main</h4>\n</div>\n')),
@@ -1712,7 +1758,7 @@ class SiteBuildTests(unittest.TestCase):
             with self.subTest(name), self.assertLogs("mkdocs.hooks.card_pages", "INFO") as logged, \
                     self.github() as (printed, summary):
                 site = self.build("website/mkdocs.yml", data)
-            topic = site[f"roadmap/{T}/index.html"].decode()
+            topic = site[f"wiki/{T}/index.html"].decode()
             # On the old folder page: the old anchor with its plain link, and the stylesheet that styles it.
             self.assertIn('<p class="atlas-moved" id="main">This statement moved: <a href="c/index.html#main">Main'
                           "</a>.</p>", topic)
@@ -1721,10 +1767,10 @@ class SiteBuildTests(unittest.TestCase):
             self.assertIn('<script src="../../../../javascripts/atlas-card-moves.js"></script></head>', topic)
             self.assertIn("javascripts/atlas-card-moves.js", site)
             # The notice at the statement's old page of its own.
-            self.assertIn('<p><a href="c/index.html#main">Continue to the mathematical page</a></p>',
-                          site[f"roadmap/{T}/main.html"].decode())
+            self.assertIn('<p><a href="../../../../wiki/A/f/t/c/index.html#main">Continue to the mathematical page'
+                          '</a></p>', site[f"roadmap/{T}/main.html"].decode())
             # No card block.
-            self.assertNotIn("atlas-card\"", site[f"roadmap/{T}/c/index.html"].decode())
+            self.assertNotIn("atlas-card\"", site[f"wiki/{T}/c/index.html"].decode())
             # Said at INFO, as a warning would fail `mkdocs build --strict`, and to GitHub Actions.
             said = f"{reason}; moved addresses are still kept"
             self.assertIn(f"INFO:mkdocs.hooks.card_pages:Card data not shown: {said}", logged.output)
@@ -1769,10 +1815,10 @@ class SiteBuildTests(unittest.TestCase):
 
     def test_moved_addresses_are_kept_with_no_card(self) -> None:
         site = self.build("website/mkdocs.yml", rollup([], commit=self.commit), cards={})
-        topic = site[f"roadmap/{T}/index.html"].decode()
+        topic = site[f"wiki/{T}/index.html"].decode()
         self.assertIn('<p class="atlas-moved" id="main">', topic)
         self.assertIn('href="../../../../stylesheets/atlas-cards.css"', topic)
-        self.assertNotIn("atlas-card\"", site[f"roadmap/{T}/c/index.html"].decode())
+        self.assertNotIn("atlas-card\"", site[f"wiki/{T}/c/index.html"].decode())
 
     @unittest.skipIf(shutil.which("node") is None, "needs Node.js to run the explorer's rewrite")
     def test_an_old_explorer_bookmark_through_a_page_only_folder_is_rewritten_in_the_built_site(self) -> None:
@@ -1781,7 +1827,7 @@ class SiteBuildTests(unittest.TestCase):
         # notice's script to p's own page with the fragment, and p's page loads the rewrite table, which selects
         # where x went: the alias's script, then the table, run as the browser runs them.
         docs = self.root / "site-src"
-        source, index_file = docs / f"roadmap/{T}/p/README.md", docs / "dependencies/index.json"
+        source, index_file = docs / f"wiki/{T}/p/README.md", docs / "dependencies/index.json"
         saved = index_file.read_text(encoding="utf-8")
         source.parent.mkdir(parents=True)
         self.addCleanup(shutil.rmtree, source.parent)
@@ -1792,7 +1838,7 @@ class SiteBuildTests(unittest.TestCase):
         index_file.write_text(json.dumps(nodes), encoding="utf-8")
         site = self.build("website/mkdocs.yml", None,
                           ledger({"page": f"{T}/p/x", "to": f"{T}/c/main", "article_id": af(10)}), cards={})
-        page = site[f"roadmap/{T}/p/index.html"].decode()
+        page = site[f"wiki/{T}/p/index.html"].decode()
         self.assertIn("Page-only P", page)
         self.assertNotIn('class="bp-moved"', page)
         self.assertIn('<script src="../../../../../javascripts/atlas-card-moves.js"></script></head>', page)
@@ -1810,27 +1856,28 @@ class SiteBuildTests(unittest.TestCase):
         table = site["javascripts/atlas-card-moves.js"].decode()
         result = subprocess.run(["node", "-e", harness, start, script, table], capture_output=True, text=True,
                                 check=True)
-        self.assertEqual(json.loads(result.stdout), [f"/site/roadmap/{T}/p/index.html", f"{T}/c/main"])
+        self.assertEqual(json.loads(result.stdout), [f"/site/wiki/{T}/p/index.html", f"{T}/c/main"])
 
     def test_card_data_of_this_commit_is_shown(self) -> None:
         site = self.build("website/mkdocs.yml", self.data())
         self.assertNotEqual(site, self.baseline)
-        card_page = site[f"roadmap/{T}/c/index.html"].decode()
+        card_page = site[f"wiki/{T}/c/index.html"].decode()
         block = card_page.index('<div class="atlas-card">')
         self.assertLess(card_page.index("The main statement in words."), block)
         self.assertLess(block, card_page.index('id="idea"'))
         self.assertIn('<link rel="stylesheet" href="../../../../../stylesheets/atlas-cards.css">', card_page)
         self.assertIn("stylesheets/atlas-cards.css", site)
-        topic = site[f"roadmap/{T}/index.html"].decode()
+        topic = site[f"wiki/{T}/index.html"].decode()
         self.assertIn('<p class="atlas-moved" id="main">This statement moved: <a href="c/index.html#main">Main</a>.'
                       '</p>', topic)
         self.assertIn('<script src="../../../../javascripts/atlas-card-moves.js"></script></head>', topic)
         self.assertIn("javascripts/atlas-card-moves.js", site)
         self.assertNotIn("atlas-card-moves.js", card_page)
-        # The statement's old page of its own, a bare notice as trim_pages publishes render's own.
+        # The statement's old page of its own, under roadmap/: a bare notice, as trim_pages publishes it.
         notice = site[f"roadmap/{T}/main.html"].decode()
         self.assertTrue(notice.startswith("<!doctype html>"))
-        self.assertIn('<p><a href="c/index.html#main">Continue to the mathematical page</a></p>', notice)
+        self.assertIn('<p><a href="../../../../wiki/A/f/t/c/index.html#main">Continue to the mathematical page</a>'
+                      '</p>', notice)
 
 
 if __name__ == "__main__":

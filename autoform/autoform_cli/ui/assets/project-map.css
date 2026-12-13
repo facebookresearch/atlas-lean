@@ -19,11 +19,8 @@
   --pm-link: #8ab4f8; --pm-accent: #8ab4f8; --pm-region: #1e2024; --pm-region-stroke: #3a3e44; --pm-edge: #8a9099;
   --pm-proved: #5cc48a; --pm-progress: #6aa8e8; --pm-planned: #565b62; --pm-select: #ffffff;
 }
-html:has(> body.pm-page), body.pm-page { height: 100%; margin: 0; }
-body.pm-page { background: var(--pm-bg); color: var(--pm-fg); font: 14px/1.45 var(--pm-font); overflow: hidden; }
 .pm-app { display: grid; grid-template-columns: 280px minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr); height: 100vh; }
 .pm-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--pm-border); background: var(--pm-panel); }
-.pm-home { color: var(--pm-link); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .pm-trail { display: flex; flex: 1 1 auto; min-width: 0; gap: 6px; margin: 0; padding: 0; list-style: none; color: var(--pm-muted); font-size: 13px; overflow: hidden; }
 /* Every step shrinks to a readable prefix rather than vanishing; the current step gives way last. */
 .pm-trail li { display: flex; flex: 0 1 auto; min-width: 0; max-width: 24ch; white-space: nowrap; }
@@ -183,31 +180,6 @@ body.pm-page { background: var(--pm-bg); color: var(--pm-fg); font: 14px/1.45 va
 .pm-reader h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
 .pm-path { margin: 0 0 12px; color: var(--pm-muted); font-size: 12px; }
 .pm-path button { padding: 0; border: 0; background: none; color: var(--pm-link); font: inherit; cursor: pointer; }
-.pm-chip { display: inline-block; margin: 0 0 12px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--pm-proved) 14%, transparent); color: var(--pm-fg); font-size: 12px; }
-.pm-statement { margin: 0 0 14px; font-size: 15px; line-height: 1.55; }
-/* The result's block from the book: statement and proof first, sources and Lean rows quieter below. */
-.pm-math { margin: 0 0 14px; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
-.pm-math p { margin: 0 0 10px; }
-.pm-math a { color: var(--pm-link); }
-.pm-math code { padding: 1px 4px; border-radius: 4px; background: var(--pm-bg); font: 12.5px var(--pm-mono); }
-.pm-math pre { overflow: auto; padding: 8px; border-radius: 6px; background: var(--pm-bg); font: 12px/1.45 var(--pm-mono); }
-/* A statement's Lean declarations, as the book shows them under it. The pre is the box, so its code takes none of
-   the inline code's padding and the first line keeps its indent; the book's own rule would take the pre's padding. */
-.pm-math .bp-lean-source { margin: 10px 0 0; }
-.pm-math .bp-lean-source .bp-lean { padding: 8px; }
-.pm-math pre code { padding: 0; background: none; font: inherit; }
-.pm-math .bp-lean-keyword { color: var(--pm-accent); }
-.pm-math .bp-lean-comment { color: var(--pm-muted); }
-.pm-math .bp-lean-string { color: var(--pm-proved); }
-.pm-math .bp-thmnotes, .pm-math .bp-meta { margin-top: 10px; color: var(--pm-muted); font-size: 12.5px; }
-.pm-math .bp-thmnotes h6 { margin: 10px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .02em; }
-.pm-math .bp-row { display: flex; gap: 8px; padding: 2px 0; }
-.pm-math .bp-key { flex: none; min-width: 84px; font-weight: 600; }
-.pm-math details > summary { cursor: pointer; }
-.pm-lean { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; }
-.pm-lean code { padding: 3px 6px; overflow: hidden; border-radius: 5px; background: var(--pm-bg); font: 12px var(--pm-mono); text-overflow: ellipsis; white-space: nowrap; }
-.pm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
-.pm-actions a { color: var(--pm-link); font-weight: 600; text-decoration: none; }
 .pm-reader h3 { margin: 18px 0 6px; color: var(--pm-muted); font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
 .pm-list { margin: 0; padding: 0; list-style: none; }
 .pm-list button { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 6px 0; border: 0; border-bottom: 1px solid var(--pm-border); background: none; color: var(--pm-fg); font: inherit; text-align: left; cursor: pointer; }
@@ -246,4 +218,4 @@ body.pm-page { background: var(--pm-bg); color: var(--pm-fg); font: 14px/1.45 va
 .pm-embedded .pm-hint.pm-hint-strong { width: max-content; max-width: calc(100% - 24px); }
 /* A phone has no keys or Control-scroll, and its stage is short. */
 @media (max-width: 700px) { .pm-embedded .pm-hint:not(.pm-hint-strong) { display: none; } }
-.pm-embedded :is(.pm-home, .pm-trail, .pm-search, .pm-side, .pm-reader) { display: none !important; }
+.pm-embedded :is(.pm-trail, .pm-search, .pm-side, .pm-reader) { display: none !important; }

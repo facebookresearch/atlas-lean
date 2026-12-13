@@ -93,7 +93,10 @@ INDEX_SCHEMA = "autoform-dag-search/v1"
 STYLE = "stylesheets/atlas-cards.css"
 SCRIPT = "javascripts/atlas-card-moves.js"
 SCHEMA = "atlas-cards/v1"
+# The book: its root node id, the vault folder roadmap/, and the folder render publishes it under (AutoformBot's
+# graph_pages.published_path), where each old roadmap/ address of a live page is a redirect render writes.
 ROOT = "roadmap"
+BOOK = "wiki"
 ARTICLE_ID = re.compile(r"af_[0-9a-f]{24}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 KINDS = {"concept": "Concept card", "result": "Result card"}
@@ -251,7 +254,7 @@ class Pages:
         if not isinstance(node_id, str) or node_id not in self.entries:
             return False
         entry = self.entries[node_id]
-        return entry["kind"] == "scope" or (entry["kind"] == "node" and entry["path"] == f"{ROOT}/{node_id}/index.html")
+        return entry["kind"] == "scope" or (entry["kind"] == "node" and entry["path"] == f"{BOOK}/{node_id}/index.html")
 
     def __getitem__(self, node_id: str) -> Node:
         if node_id not in self.nodes:
@@ -900,11 +903,10 @@ def moved_element(slug: str, page: str, target: Node) -> str:
 
 
 def notice(page: str, target: str, elements: list[str]) -> str:
-    """A notice page at a retired address, in the form of render's own notices for old explorer pages, which
-    trim_pages publishes as a bare document: a plain link to ``target``, and an element for each old anchor. Its
-    script follows the link of the element the address's fragment names, or else the plain link with the
-    fragment when ``target`` has none; without elements, a refresh does the same for a reader without
-    JavaScript."""
+    """A notice page at a retired address, which trim_pages publishes as a bare document: a plain link to
+    ``target``, and an element for each old anchor. Its script follows the link of the element the address's fragment
+    names, or else the plain link with the fragment when ``target`` has none; without elements, a refresh does the
+    same for a reader without JavaScript."""
     script = ('(function(){var h=location.hash.slice(1),e,to;try{h=decodeURIComponent(h)}catch(x){}'
               'e=h&&document.getElementById(h);e=e&&e.classList.contains("atlas-moved")&&e.querySelector("a[href]");'
               f'to=new URL(e?e.getAttribute("href"):{json.dumps(target)},location.href);'
@@ -922,6 +924,17 @@ def notice(page: str, target: str, elements: list[str]) -> str:
 def source_path(path: str) -> str:
     """The site source file a published document comes from."""
     return path[:-len("index.html")] + "README.md" if path.endswith("/index.html") else path[:-len(".html")] + ".md"
+
+
+def has_source(docs: Path, path: str) -> bool:
+    """Whether the site source ``docs`` has ``path``, or, for a page, the document it publishes as written: render
+    writes its redirects at old addresses as finished HTML."""
+    if (docs / path).exists():
+        return True
+    if not path.endswith(".md"):
+        return False
+    built = path[:-len("README.md")] + "index.html" if path.rsplit("/", 1)[-1] == "README.md" else path[:-3] + ".html"
+    return (docs / built).exists()
 
 
 def moves_script(moves: dict[str, str]) -> str:
@@ -979,7 +992,7 @@ def redirects(site: Site, ledger: Ledger, pages: Pages, replacements: dict[str, 
     loads the explorer's rewrite table as the pages of the folders above an old address do. No explorer link is
     rewritten for an address render publishes now, whatever holds it."""
     found, served = routes(ledger, pages, replacements,
-                           lambda folder: (docs / ROOT / folder / "README.md").is_file())
+                           lambda folder: (docs / BOOK / folder / "README.md").is_file())
     # A statement's old route was its box on its folder's page or a page of its own, by whether it had a
     # declaration kind then; the ledger does not say which, and a statement credited or uncredited since has another
     # route now. So every old address of a statement keeps both: its old anchor and a notice at `<address>.html`.
@@ -994,10 +1007,10 @@ def redirects(site: Site, ledger: Ledger, pages: Pages, replacements: dict[str, 
         target = pages[endpoint]
         leaves_in[folder].append((slug, endpoint))
         page = f"{ROOT}/{address}.html"
-        if target.path != page:
+        if target.path != f"{BOOK}/{address}.html":
             site.files[source_path(page)] = notice(page, href(page, target), [])
         folder_page = (pages[folder].path if pages.folder_page(folder)
-                       else f"{ROOT}/{folder}/index.html" if folder in served else None)
+                       else f"{BOOK}/{folder}/index.html" if folder in served else None)
         if folder_page is not None and (target.path, target.fragment) != (folder_page, slug):
             site.anchors.setdefault(folder_page, []).append((slug, moved_element(slug, folder_page, target)))
     # A folder that is gone: a notice with an element for each old anchor of its statements, and its old explorer
@@ -1009,7 +1022,7 @@ def redirects(site: Site, ledger: Ledger, pages: Pages, replacements: dict[str, 
         elements = [moved_element(slug, page, pages[target]) for slug, target in sorted(leaves_in[folder])]
         site.files[source_path(page)] = notice(page, href(page, pages[endpoint]), elements)
         scope = f"dependencies/scopes/{folder}.md"
-        if not (docs / scope).exists():
+        if not has_source(docs, scope):
             explorer = f"dependencies/scopes/{folder}.html"
             site.files[scope] = notice(explorer, href(explorer, pages[endpoint]), [])
     # A page-only folder above an address a row leaves held what left it, so render wrote its explorer page then, and
@@ -1018,9 +1031,9 @@ def redirects(site: Site, ledger: Ledger, pages: Pages, replacements: dict[str, 
         if folder == ROOT or pages.folder(folder) or not (pages.folder_page(folder) or folder in served):
             continue
         scope = f"dependencies/scopes/{folder}.md"
-        if not (docs / scope).exists():
+        if not has_source(docs, scope):
             explorer = f"dependencies/scopes/{folder}.html"
-            target = pages[folder] if pages.folder_page(folder) else Node(True, f"{ROOT}/{folder}/index.html", "", "")
+            target = pages[folder] if pages.folder_page(folder) else Node(True, f"{BOOK}/{folder}/index.html", "", "")
             site.files[scope] = notice(explorer, href(explorer, target), [])
     # An explorer link names a node: one that leads to its own node needs no rewrite, and one naming a node render
     # publishes now, whatever holds that address, is that node's and is never rewritten.
@@ -1035,13 +1048,13 @@ def redirects(site: Site, ledger: Ledger, pages: Pages, replacements: dict[str, 
         # where each folder that is gone leads.
         landing = {pages[endpoint].path for (kind, _), endpoint in rewritten.items() if kind == "folder"}
         for _, address in rewritten:
-            landing.update(pages[folder].path if pages.folder_page(folder) else f"{ROOT}/{folder}/index.html"
+            landing.update(pages[folder].path if pages.folder_page(folder) else f"{BOOK}/{folder}/index.html"
                            for folder in ancestors(address) if pages.folder_page(folder) or folder in served)
         for page in sorted(landing):
             source = posixpath.relpath(SCRIPT, posixpath.dirname(page))
             site.head[page] = f'<script src="{attribute(quote(source, safe="/"))}"></script>'
     for path in [*site.files, STYLE]:
-        need(not (docs / path).exists(), f"the site source already has {path}")
+        need(not has_source(docs, path), f"the site source already has {path}")
     site.addresses = len(found)
 
 

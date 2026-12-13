@@ -304,17 +304,17 @@ def test_check_reports_only_the_broken_anchor_in_a_rendered_project_mkdocs_built
     # The canonical theorem permalink reaches complete reading content and its
     # graph in one shell; the old explorer is only a compatibility entrance.
     published = (project / "site/index.html").read_text(encoding="utf-8")
-    assert 'href="roadmap/ch/index.html#third"' in published
+    assert 'href="wiki/ch/index.html#third"' in published
     assert 'class="bp-reading-source"' in published
     assert 'class="bp-dag-viewer"' in published
-    chapter = (project / "site/roadmap/ch/index.html").read_text(encoding="utf-8")
+    chapter = (project / "site/wiki/ch/index.html").read_text(encoding="utf-8")
     assert 'id="third"' in chapter and 'data-autoform-node-id="ch/third"' in chapter
     assert "The last result." in chapter
     alias = (project / "site/dependencies/chapters/ch.html").read_text(encoding="utf-8")
-    assert 'data-page-href="../../roadmap/ch/index.html"' in alias
+    assert 'data-page-href="../../wiki/ch/index.html"' in alias
     assert "The last result." not in alias
     assert report.pages > 0
-    assert report.issues == ("roadmap/ch/index.html: #nowhere names no anchor #nowhere on roadmap/ch/index.html",)
+    assert report.issues == ("wiki/ch/index.html: #nowhere names no anchor #nowhere on wiki/ch/index.html",)
 
 
 def _need_node() -> None:

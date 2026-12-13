@@ -10,44 +10,34 @@
  * stage pixels at the opening pose, a part's children are packed when its file loads, prerequisites come first, and
  * routes run only through the gaps between boxes. A result's local graph, what it builds on, comes from
  * window.AutoformLocalGraph (project-map-local.js, shipped ahead of this file too). This file is the controller: camera,
- * drawing, search, selection, history and the reading pane.
+ * drawing, search, selection and the reading pane.
  */
 (function () {
   "use strict";
 
-  var host = document.querySelector("[data-project-map]");
   // A book page loads this script and names the search index beside the map's data in data-whole-map: the map makes
-  // its own host in the book's stage.
-  var bookHost = !host && document.querySelector("[data-whole-map]"), bookStage = bookHost && bookHost.querySelector(".bp-dag-stage");
-  if (bookStage) {
-    host = document.createElement("div"); host.className = "bp-whole-map";
-    host.setAttribute("data-project-map", ""); host.setAttribute("data-embedded", ""); host.setAttribute("data-routes", bookHost.dataset.wholeMap);
-    bookStage.appendChild(host);
-  }
-  if (!host || host.dataset.pmMounted) return;
-  host.dataset.pmMounted = "1";
+  // its own host in the book's stage, once.
+  var book = document.querySelector("[data-whole-map]"), bookStage = book && book.querySelector(".bp-dag-stage");
+  if (!bookStage || bookStage.querySelector("[data-project-map]")) return;
+  var host = document.createElement("div"); host.className = "bp-whole-map"; host.setAttribute("data-project-map", "");
+  bookStage.appendChild(host);
   var L = window.AutoformMapLayout, LG = window.AutoformLocalGraph;
-  // Inside a book page the map draws in the book's stage. The book has the outline, search, trail and reading pane and
-  // owns the address and history: the map tells it which result or part was picked, with an "autoform-map-select" event
-  // from the host, and follows the book's host (`book`): data-map-start names the page's node or scope, and
-  // data-map-statuses the statuses its filter shows. The map's data and style sit beside the search index (data-routes).
-  var embedded = host.hasAttribute("data-embedded"), fromBook = null;
-  var book = embedded && host.parentNode && host.parentNode.closest("[data-catalog-src]") || host;
-
-  var routeBase = new URL(host.getAttribute("data-routes") || "dependencies/index.json", location.href);
-  var mapBase = new URL(host.getAttribute("data-map") || (embedded ? new URL("map/data/", routeBase).href : "data/"), location.href);
-  // Embedded, the map waits for its stylesheet, so it packs for the styled stage, and stays hidden until its first view is
-  // drawn (painted), so the book never shows it unstyled or on its way to the page's place.
-  var styled = Promise.resolve();
-  if (embedded) {
-    var style = document.createElement("link"); style.rel = "stylesheet"; style.href = new URL("../stylesheets/project-map.css", routeBase).href;
-    host.style.visibility = "hidden";
-    styled = new Promise(function (resolve) { style.onload = style.onerror = resolve; });
-    document.head.appendChild(style);
-  }
-  // In the book the first view is drawn at once where the page is, not flown to from the whole project, and only then
-  // shown; the book drops its loading notice when the host says so.
-  var unpainted = embedded;
+  // The map draws in the book's stage. The book has the outline, search, trail and reading pane and owns the address
+  // and history: the map tells it which result or part was picked, with an "autoform-map-select" event from the host,
+  // and follows the book's host (`book`): data-map-start names the page's node or scope, and data-map-statuses the
+  // statuses its filter shows. The map's data and style sit beside the search index (data-whole-map).
+  var fromBook = null;
+  var routeBase = new URL(book.dataset.wholeMap, location.href);
+  var mapBase = new URL("map/data/", routeBase);
+  // The map waits for its stylesheet, so it packs for the styled stage, and stays hidden until its first view is drawn
+  // (painted), so the book never shows it unstyled or on its way to the page's place.
+  var style = document.createElement("link"); style.rel = "stylesheet"; style.href = new URL("../stylesheets/project-map.css", routeBase).href;
+  host.style.visibility = "hidden";
+  var styled = new Promise(function (resolve) { style.onload = style.onerror = resolve; });
+  document.head.appendChild(style);
+  // The first view is drawn at once where the page is, not flown to from the whole project, and only then shown; the
+  // book drops its loading notice when the host says so.
+  var unpainted = true;
   function painted() {
     if (!unpainted) return;
     unpainted = false; host.style.visibility = "";
@@ -56,7 +46,7 @@
   // Render writes on the book's host the page's place (data-map-path-for) and the map's chain of parts down to the part
   // the map opens for it, each with its file (data-map-path, [part, file] rows), so the first view needs no search
   // (hinted, below). It is checked as it is used: an old page served with new map files takes the usual path.
-  var mapPath = embedded ? readMapPath() : null, holdLoads = false, hintRun = 0;
+  var mapPath = readMapPath(), holdLoads = false, hintRun = 0;
   function readMapPath() {
     try {
       var rows = JSON.parse(book.getAttribute("data-map-path") || "[]"), place = book.getAttribute("data-map-path-for");
@@ -170,9 +160,9 @@
 
   // ---------------------------------------------------------------- data
   // One request per file (at most the index, search and 256 part files); a request that fails or times out is
-  // forgotten, so the next use of the file asks again. In the book, the book's router reads the files
-  // (blueprint-navigation.js fetchJSON) under its stall timeout and keeps no copy; the standalone page has no router
-  // and fetches them itself, giving each request FETCH_MS in all.
+  // forgotten, so the next use of the file asks again. The book's router reads the files (blueprint-navigation.js
+  // fetchJSON) under its stall timeout and keeps no copy; a host without the router fetches them itself, giving each
+  // request FETCH_MS in all.
   var cache = new Map(), FETCH_MS = 30000;
   function request(url, name, read) {
     var controller = window.AbortController ? new AbortController() : null;
@@ -185,7 +175,7 @@
       throw controller && controller.signal.aborted ? new Error("loading " + name + " timed out") : error;
     });
   }
-  var routed = embedded && typeof book.autoformFetchJSON === "function" ? book.autoformFetchJSON : null;
+  var routed = typeof book.autoformFetchJSON === "function" ? book.autoformFetchJSON : null;
   function fetchJSON(relative) {
     if (!cache.has(relative)) {
       var url = new URL(relative, mapBase);
@@ -380,7 +370,6 @@
   host.textContent = "";
   var app = el("div", "pm-app");
   var top = el("header", "pm-top");
-  var home = el("a", "pm-home", "Home"); home.href = host.getAttribute("data-home") || "../";
   var trail = el("ol", "pm-trail"); trail.setAttribute("aria-label", "Where you are on the map");
   var searchBox = el("div", "pm-search");
   var search = el("input"); search.type = "search"; search.placeholder = "Search theorems by name or Lean name"; search.setAttribute("aria-label", "Search theorems by name or Lean name");
@@ -393,7 +382,7 @@
   zoomOut.setAttribute("aria-label", "Zoom out"); zoomIn.setAttribute("aria-label", "Zoom in");
   upLevel.setAttribute("aria-label", "Up one level"); upLevel.title = "Up one level (Escape)";
   tools.append(zoomOut, zoomIn, upLevel, fitAll);
-  top.append(home, trail, searchBox, tools);
+  top.append(trail, searchBox, tools);
 
   var side = el("aside", "pm-side"); side.setAttribute("aria-label", "Project outline");
   var sideInner = el("div", "pm-side-inner"); side.append(sideInner);
@@ -426,21 +415,19 @@
   stage.append(canvas, mathGhost, mathLayer, pin, hint, localPanel);
   var reader = el("aside", "pm-reader"); reader.setAttribute("aria-label", "Reading pane");
   var readerInner = el("div", "pm-reader-inner"); reader.append(readerInner);
-  // Embedded, the book announces where the reader is.
-  var live = el("p", "pm-sr"); if (!embedded) live.setAttribute("aria-live", "polite");
+  // The book announces where the reader is.
+  var live = el("p", "pm-sr");
   app.append(top, side, stage, reader, live);
-  if (embedded) {
-    app.classList.add("pm-embedded");
-    // The book's own drawing under the map listens on its stage: the map's pointer, wheel and keys stop at the map.
-    ["pointerdown", "pointermove", "pointerup", "pointercancel", "wheel"].forEach(function (type) {
-      host.addEventListener(type, function (event) { event.stopPropagation(); });
-    });
-    host.addEventListener("keydown", function (event) {
-      if (!/^(Escape|Arrow|[-+=0]$)/.test(event.key)) return;
-      event.stopPropagation();
-      if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); escape(); }
-    });
-  }
+  app.classList.add("pm-embedded");
+  // The book's own drawing under the map listens on its stage: the map's pointer, wheel and keys stop at the map.
+  ["pointerdown", "pointermove", "pointerup", "pointercancel", "wheel"].forEach(function (type) {
+    host.addEventListener(type, function (event) { event.stopPropagation(); });
+  });
+  host.addEventListener("keydown", function (event) {
+    if (!/^(Escape|Arrow|[-+=0]$)/.test(event.key)) return;
+    event.stopPropagation();
+    if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); escape(); }
+  });
   host.append(app);
 
   // ---------------------------------------------------------------- camera
@@ -454,7 +441,7 @@
     size.w = Math.max(1, box.width); size.h = Math.max(1, box.height);
     if (box.width <= 1 || box.height <= 1) return;
     var now = {x: box.left + box.width / 2, y: box.top + box.height / 2};
-    if (centre && embedded && (settling || book.classList.contains("bp-dag-resizing"))) {
+    if (centre && (settling || book.classList.contains("bp-dag-resizing"))) {
       camera = {x: camera.x + (now.x - centre.x) / camera.k, y: camera.y + (now.y - centre.y) / camera.k, k: camera.k};
     }
     centre = now;
@@ -484,14 +471,11 @@
     var range = limits();
     target = {x: target.x, y: target.y, k: clamp(target.k, range.low, range.high)};
     if (flight) { cancelAnimationFrame(flight.frame); flight = null; }
-    // The current entry takes the flight's end at once, so Back and Forward straight after a jump keep each place.
-    clearTimeout(cameraTimer);
-    try { if (history.state && history.state.pm) history.replaceState(Object.assign({}, history.state, {camera: target}), ""); } catch (_e) { /* ignore */ }
     // Drawn at once, so `done` sees the parts at the target, as at a flight's last frame. Nothing flies to where a drag of
     // the book's panes sent the map either (land, below), nor to the book's first view of its page (painted, above).
     var sent = landing || navEpoch === landingEpoch;
     if (sent) landingEpoch = -1;
-    if (reduceMotion || sent || unpainted) { camera = target; render(); rememberCamera(); if (done) done(); painted(); return; }
+    if (reduceMotion || sent || unpainted) { camera = target; render(); if (done) done(); painted(); return; }
     var start = {x: camera.x, y: camera.y, k: camera.k}, began = performance.now(), duration = 560;
     flight = {frame: 0, target: target};
     var step = function (now) {
@@ -500,7 +484,7 @@
       camera = {x: start.x + (target.x - start.x) * e, y: start.y + (target.y - start.y) * e,
         k: Math.exp(Math.log(start.k) + (Math.log(target.k) - Math.log(start.k)) * e)};
       render();
-      if (t < 1) flight.frame = requestAnimationFrame(step); else { flight = null; rememberCamera(); if (done) done(); }
+      if (t < 1) flight.frame = requestAnimationFrame(step); else { flight = null; if (done) done(); }
     };
     flight.frame = requestAnimationFrame(step);
   }
@@ -1166,12 +1150,12 @@
     var record = viewPart(), text = state.error || HINT;
     if (!state.error && record && record.id !== ROOT && record.data && !state.selected) {
       var inside = record.kids.some(function (id) { return drawn.has(id); }) || drawn.has(record.id + "#results");
-      if (!inside && (record.kids.length || record.results.length)) text = "You are between the parts of " + plain(record.summary.title) + ". Zoom out" + (embedded ? "." : ", or choose a part in the reading pane.");
+      if (!inside && (record.kids.length || record.results.length)) text = "You are between the parts of " + plain(record.summary.title) + ". Zoom out.";
     }
     if (hint.textContent !== text) hint.textContent = text;
     hint.classList.toggle("pm-hint-strong", text !== HINT);
     // In the book the general hint is for the whole project; inside a part or beside a result it would sit on the cards.
-    hint.hidden = embedded && text === HINT && (Boolean(state.selected) || Boolean(record && record.id !== ROOT));
+    hint.hidden = text === HINT && (Boolean(state.selected) || Boolean(record && record.id !== ROOT));
   }
   // Once the part the view is in has its header band scrolled off, its title stays pinned to the top of the stage.
   function pinned() {
@@ -1198,20 +1182,16 @@
   }
 
   // ---------------------------------------------------------------- selection and relationships
-  // Informal links ride beside the counted ones: listed in the panel, never weighed or highlighted.
+  // Informal links are never weighed or highlighted.
   function relationsOf(id) {
     var entry = model.results.get(id), owner = entry && part(entry.home);
-    var uses = [], usedBy = [], informalUses = [], informalUsedBy = [], outside = new Map();
-    var rel = {uses: uses, usedBy: usedBy, informalUses: informalUses, informalUsedBy: informalUsedBy, outside: outside};
+    var uses = [], usedBy = [], outside = new Map();
+    var rel = {uses: uses, usedBy: usedBy, outside: outside};
     if (!owner || !owner.data) return rel;
     (owner.data.outside || []).forEach(function (row) { outside.set(row[0], row); });
     (owner.data.result_edges || []).concat(owner.data.boundary_edges || []).forEach(function (edge) {
       if (edge[0] === id) uses.push({id: edge[1], weight: edge[2] + edge[3], statement: edge[2] > 0});
       else if (edge[1] === id) usedBy.push({id: edge[0], weight: edge[2] + edge[3], statement: edge[2] > 0});
-    });
-    (owner.data.informal_edges || []).forEach(function (edge) {
-      if (edge[0] === id) informalUses.push({id: edge[1], informal: true});
-      else if (edge[1] === id) informalUsedBy.push({id: edge[0], informal: true});
     });
     return rel;
   }
@@ -1230,21 +1210,16 @@
   }
   function select(id, options) {
     options = options || {};
-    var leaving = viewState();
     if (id) state.picked = null;
     deselected = !id && !state.picked && inView(model.results.get(state.selected)) ? state.selected : null;
     state.selected = id;
     state.related = id ? relatedSets(id) : null;
-    // Embedded, the book's reading pane opens the result's page; a result the book sent is not sent back.
-    if (embedded) {
-      if (id && id !== fromBook) {
-        fromBook = id;
-        host.dispatchEvent(new CustomEvent("autoform-map-select", {bubbles: true, detail: {id: id, history: "push", focus: options.focus === false ? false : "reading"}}));
-      }
+    // The book's reading pane opens the result's page; a result the book sent is not sent back.
+    if (id && id !== fromBook) {
+      fromBook = id;
+      host.dispatchEvent(new CustomEvent("autoform-map-select", {bubbles: true, detail: {id: id, history: "push", focus: options.focus === false ? false : "reading"}}));
     }
-    else if (id) showResult(id);
     if (!id) showPart(currentPart());
-    if (options.history !== false) remember(options.replace, leaving);
     schedule();
   }
 
@@ -1283,20 +1258,20 @@
       return ensureChain(partChainFromSearch(model.search.data.parts.indexOf(row)));
     });
   }
-  function goToPart(id, options) {
+  function goToPart(id) {
     // The book showing the opened part again, as when its stage turns, keeps it opened, while its file loads too. Its
     // own results opened are on its page (tell), so the book showing that page keeps them opened.
     if (state.opened && state.opened === id + "#results") id = state.opened;
     var open = state.opened === id, epoch = navigation();
     if (open) state.opened = id;
-    return ensurePart(id).then(function () { if (epoch === navEpoch) return flyToPart(id, Object.assign({}, options, {epoch: epoch, open: open})); });
+    return ensurePart(id).then(function () { if (epoch === navEpoch) return flyToPart(id, {epoch: epoch, open: open}); });
   }
   // One click picks a part where it is: the reading pane and the map show what it builds on and what uses it. The
   // neighbours' parts load too, so the map can draw an arrow to each.
   function pick(id) {
     navigation(); leaveLocal();
     state.picked = id; shownPart = null;
-    select(null, {history: false});
+    select(null);
     return load(id).then(function () {
       shownPart = null; schedule();
       var links = part(id) && part(id).data && part(id).data.links;
@@ -1314,9 +1289,8 @@
       if (epoch !== navEpoch) return;
       var record = part(id), parent = part(record.parent);
       state.focusPart = parent ? parent.id : ROOT;
-      var leaving = viewState(), picking = pick(id);
+      var picking = pick(id);
       epoch = navEpoch;
-      remember(false, leaving);
       return picking.then(function () { if (epoch === navEpoch) flyToNeighbourhood(record, parent); });
     });
   }
@@ -1342,11 +1316,9 @@
     var at = centerOf(wide), b = record.box, halfW = size.w / 2 / k, halfH = size.h / 2 / k, margin = 40 / k;
     flyTo({x: clamp(at[0], b.x + b.w + margin - halfW, b.x - margin + halfW), y: clamp(at[1], b.y + b.h + margin - halfH, b.y - margin + halfH), k: k});
   }
-  // Back from a part opened this way returns to the reading pane as it was, though the pane changes before the part loads.
   function leaveFor(id) {
-    var leaving = viewState();
-    select(null, {history: false});
-    return flyToPart(id, {leaving: leaving});
+    select(null);
+    return flyToPart(id);
   }
   function flyToPart(id, options) {
     options = options || {};
@@ -1361,7 +1333,6 @@
       state.focusPart = id;
       state.opened = options.open ? id : null;
       if (options.open) openedAt = opening(record);
-      if (options.history !== false) remember(options.replace, options.leaving);
       flyToContent(record);
       showPart(record);
     });
@@ -1375,9 +1346,7 @@
       if (!entry || !entry.box) throw new Error("Result not found in its part: " + resultId);
       leaveLocal();
       state.focusPart = homeId;
-      var leaving = viewState();
-      select(resultId, {history: false});
-      if (options.history !== false) remember(options.replace, leaving);
+      select(resultId);
       if (entry.box.w > 0 && entry.box.h > 0) flyTo(cardCamera(entry, record)); else flyToContent(record);
       live.textContent = "Showing " + plain(entry.row.title);
     });
@@ -1390,9 +1359,8 @@
     return {x: at[0], y: at[1] + size.h * 0.2 / k, k: k};
   }
   // A result the map has not loaded yet (from a list in the reading pane): find its path through search.
-  function arriveById(resultId, options) {
-    var entry = model.results.get(resultId), epoch = navigation();
-    options = Object.assign({}, options, {epoch: epoch});
+  function arriveById(resultId) {
+    var entry = model.results.get(resultId), epoch = navigation(), options = {epoch: epoch};
     if (entry) return arrive(resultId, chainOf(entry.home), options);
     return loadSearch().then(function () {
       if (epoch !== navEpoch) return;
@@ -1413,18 +1381,17 @@
   }
   // The one way into a result's local graph, so another control could open it instead: a click on a result's card
   // opens it at level 1 (activate), and a click on a card inside it moves the focus there at the same level. The
-  // result is selected as a click selects it, so the book or the reading pane shows it.
-  function openLocal(id, level, options) {
-    options = options || {};
+  // result is selected as a click selects it, so the book shows it.
+  function openLocal(id, level) {
     // The opened part outlasts the navigation, so a second card pressed while the first one's graph loads keeps it too.
-    var opened = state.opened, epoch = navigation(), leaving = viewState();
+    var opened = state.opened, epoch = navigation();
     state.opened = opened;
     // page: the book's page then, which the book going back to restores the map; stage: the shape the world was packed
     // for then.
-    var before = options.before || (state.local ? state.local.before : {camera: settled(), selected: state.selected,
+    var before = state.local ? state.local.before : {camera: settled(), selected: state.selected,
       focusPart: state.focusPart, view: viewPart() ? viewPart().id : null, picked: state.picked, opened: opened,
-      openedAt: openedAt && openedAt.id === opened ? openedAt : null, page: embedded ? book.getAttribute("data-map-start") || "" : null,
-      stage: {w: stageSize.w, h: stageSize.h}});
+      openedAt: openedAt && openedAt.id === opened ? openedAt : null, page: book.getAttribute("data-map-start") || "",
+      stage: {w: stageSize.w, h: stageSize.h}};
     return Promise.all([loadSearch(), loadGraph()]).then(function () {
       if (epoch !== navEpoch) return;
       // The two files go by row, so a pair from two builds, as when the site was deployed between the two downloads,
@@ -1443,13 +1410,12 @@
           state.local = {id: id, level: level, levels: levels, view: view, layout: localLayout(view), before: before,
             first: state.local ? state.local.first : id};
           state.focusPart = chain[chain.length - 1];
-          select(id, {history: false});
+          select(id);
           // The map's dimming of what the selection does not touch has nothing to say here.
           state.related = null;
-          if (options.history !== false) remember(options.replace, leaving);
           fromPanel = localPanel.contains(document.activeElement);
           showLocalPanel();
-          jumpTo(options.camera || localCamera());
+          jumpTo(localCamera());
         });
         // A chip pressed from the keyboard went with the panel it was in: focus goes to the new focus's card.
         if (fromPanel && !localPanel.contains(document.activeElement)) focusCard(id);
@@ -1469,14 +1435,12 @@
     // Pressing the level drawn in place of the chosen one makes it the choice, and the graph stays as it is.
     if (local.view.level === level) {
       state.local = Object.assign({}, local, {level: level});
-      remember(true);
       return;
     }
     navigation();
     var view = local.levels.views[level - 1];
     carry(function () {
       state.local = Object.assign({}, local, {level: level, view: view, layout: localLayout(view)});
-      remember(true);
       showLocalPanel();
       jumpTo(localCamera());
     });
@@ -1488,7 +1452,7 @@
   // goes to the selection's card or the map.
   function closeLocal(options) {
     options = options || {};
-    var before = state.local.before, leaving = viewState(), active = document.activeElement;
+    var before = state.local.before, active = document.activeElement;
     var refocus = localPanel.contains(active) || resultLayer.contains(active);
     var home = !before.stage || before.stage.w === stageSize.w && before.stage.h === stageSize.h;
     var selected = "selected" in options ? options.selected : before.selected;
@@ -1500,8 +1464,7 @@
       state.opened = before.opened && part(before.opened) ? before.opened : null;
       if (state.opened) openedAt = home ? before.openedAt || null : opening(part(state.opened));
       selected = selected && model.results.has(selected) ? selected : null;
-      select(selected, {history: false, focus: false});
-      if (options.history !== false) remember(false, leaving);
+      select(selected, {focus: false});
       var entry = selected && model.results.get(selected), picked = state.picked && part(state.picked), at = part(state.focusPart || before.view);
       if (home) jumpTo(before.camera);
       else if (entry && entry.box && entry.box.w > 0 && part(entry.home)) jumpTo(cardCamera(entry, part(entry.home)));
@@ -1520,21 +1483,14 @@
   // draws at the graph's camera and a flight starts from the map.
   function leaveLocal() {
     if (!state.local) return;
-    // The graph's history entry keeps the graph's camera, which remember() leaves there, so Back draws it as it was.
-    var entry = !embedded && history.state;
-    if (entry && entry.pm && entry.local && entry.local.id === state.local.id) {
-      try { history.replaceState(Object.assign({}, entry, {camera: settled()}), ""); } catch (_e) { /* ignore */ }
-    }
     camera = Object.assign({}, state.local.before.camera);
     state.local = null; localPanel.hidden = true;
   }
   // The camera at once, as flyTo leaves it when motion is reduced; around a local graph, carry moves the cards instead.
   function jumpTo(target) {
     if (flight) { cancelAnimationFrame(flight.frame); flight = null; }
-    clearTimeout(cameraTimer);
-    try { if (!embedded && history.state && history.state.pm) history.replaceState(Object.assign({}, history.state, {camera: target}), ""); } catch (_e) { /* ignore */ }
     camera = {x: target.x, y: target.y, k: target.k};
-    render(); rememberCamera();
+    render();
   }
   // Opening a local graph, moving it, changing its level and closing it carry the result cards across the stage. A
   // card drawn before and after flies from where it was to where it lands. A card new to a local graph grows out of the
@@ -1976,7 +1932,7 @@
         box.addEventListener("change", function () {
           var checked = new Set(Array.from(facets.querySelectorAll("input")).filter(function (b) { return b.checked; }).map(function (b) { return b.value; }));
           state.facets = checked.size === index.facets.length ? null : checked;
-          schedule(); rememberCamera();
+          schedule();
         });
         box.value = name; label.append(box, document.createTextNode(" " + name)); facets.append(label);
       });
@@ -2134,105 +2090,6 @@
     parts.forEach(function (piece) { node.append(piece); });
     return node;
   }
-  function statement(text, title) {
-    text = String(text || "");
-    // Summaries open with the title as their first sentence; the heading already says it.
-    if (title && text.indexOf(title) === 0 && /^[.:]\s/.test(text.slice(title.length))) text = text.slice(title.length + 1).trim();
-    return withMath(el("p", "pm-statement"), text);
-  }
-  // A link from published data: http(s) only, no credentials; anything else is dropped.
-  function safeLink(value, base) {
-    if (typeof value !== "string" || !value || /[\u0000-\u001f\u007f]/.test(value)) return null;
-    try { var url = new URL(value, base); return /^https?:$/.test(url.protocol) && !url.username && !url.password ? url.href : null; }
-    catch (_error) { return null; }
-  }
-  // The book's page for a result holds its complete statement, proof and sources; the reading pane shows that block
-  // instead of the index's summary. The last PAGES pages stay parsed.
-  var pages = new Map(), PAGES = 6, shownResult = 0;
-  function pageAt(url) {
-    var key = url.split("#")[0];
-    if (!pages.has(key)) {
-      if (pages.size >= PAGES) pages.delete(pages.keys().next().value);
-      pages.set(key, request(key, "the result's page", function (response) { return response.text(); })
-        .then(function (text) { return new DOMParser().parseFromString(text, "text/html"); })
-        .catch(function (error) { pages.delete(key); throw error; }));
-    }
-    return pages.get(key);
-  }
-  // The result's block, cleaned as the explorer cleans what it borrows: no scripts or embeds, no handlers or inline
-  // styles, links rebased to the page and kept only when safe, and no ids to clash with this page's. Its heading and
-  // dependency list go, since the pane has its own.
-  function borrowed(page, id, base) {
-    var block = Array.from(page.querySelectorAll(".bp-thmwrapper")).find(function (node) { return node.getAttribute("data-autoform-node-id") === id; });
-    if (!block) return null;
-    var copy = document.importNode(block, true), source = copy.querySelector(".bp-code-link");
-    source = source && safeLink(source.getAttribute("href"), base);
-    copy.querySelectorAll(".bp-thmheading, .bp-dependencies, script, iframe, object, embed, base, link, style, form").forEach(function (node) { node.remove(); });
-    [copy].concat(Array.from(copy.querySelectorAll("*"))).forEach(function (node) {
-      Array.from(node.attributes).forEach(function (attribute) {
-        var name = attribute.name.toLowerCase();
-        if (/^on/.test(name) || name === "srcdoc" || name === "style" || name === "id") node.removeAttribute(attribute.name);
-      });
-      ["href", "src"].forEach(function (name) {
-        var value = node.getAttribute(name);
-        if (value == null) return;
-        var safe = safeLink(value, base);
-        if (safe) node.setAttribute(name, safe); else node.removeAttribute(name);
-      });
-    });
-    return {block: copy, source: source};
-  }
-  // Settles once the shown result's statement from its book page and its formulas are in the reading pane.
-  var readerReady = Promise.resolve();
-  function showResult(id) {
-    var entry = model.results.get(id);
-    if (!entry) return;
-    shownPart = null;
-    reader.scrollTop = 0;
-    var row = entry.row, rel = relationsOf(id), shown = ++shownResult;
-    readerInner.replaceChildren();
-    readerInner.append(el("p", "pm-kicker", row.caption || "Result"));
-    readerInner.append(withMath(el("h2"), row.title));
-    readerInner.append(pathLine(chainOf(entry.home)));
-    var chip = [tracked() ? statusWords(row.status) : "", row.facet].filter(Boolean).join(" · ");
-    if (chip) readerInner.append(el("span", "pm-chip", chip));
-    var summary = row.summary ? statement(row.summary, row.title) : null;
-    if (summary) readerInner.append(summary);
-    var lean = el("div", "pm-lean");
-    if (row.lean) { lean.append(el("code", "", row.lean)); readerInner.append(lean); }
-    var actions = el("div", "pm-actions"), page = row.route && safeLink(row.route, routeBase);
-    if (page) { var read = el("a", "", "Open in the book"); read.href = page; actions.append(read); }
-    readerInner.append(actions);
-    var book = page && window.DOMParser ? pageAt(page).then(function (parsed) {
-      var math = shown === shownResult && state.selected === id && borrowed(parsed, id, page);
-      if (!math) return;
-      var holder = el("div", "pm-math"); holder.append(math.block);
-      if (summary) summary.replaceWith(holder); else (lean.parentNode ? lean : actions).before(holder);
-      if (math.source && row.lean) { var link = el("a", "", "Lean source"); link.href = math.source; lean.append(link); }
-      return typeset(holder);
-    }).catch(function () { /* the summary and the link to the book stay */ }) : null;
-    // The informal lists come after the counted ones, and only when they hold a link, as the book's rows do.
-    [["Uses", rel.uses], ["Used by", rel.usedBy], ["Informally uses", rel.informalUses], ["Informally used by", rel.informalUsedBy]].forEach(function (pair) {
-      var informal = pair[0].indexOf("Informally") === 0;
-      if (informal && !pair[1].length) return;
-      readerInner.append(el("h3", "", pair[0] + " (" + num(pair[1].length) + ")"));
-      if (!pair[1].length) { readerInner.append(el("p", "pm-empty", pair[0] === "Uses" ? "No prerequisites recorded." : "Nothing uses it yet.")); return; }
-      if (informal) readerInner.append(el("p", "pm-empty", pair[0] === "Informally uses"
-        ? "What the source's argument cites; status does not count these."
-        : "What cites it in its source's argument; status does not count these."));
-      readerInner.append(paged(pair[1], 12, function (item) {
-        var other = model.results.get(item.id), outside = rel.outside.get(item.id);
-        var titleText = other ? other.row.title : outside ? outside[1] : item.id;
-        var where = other ? part(other.home).summary.title : outside && outside[2].length ? (part(outside[2][outside[2].length - 1]) || {summary: {title: ""}}).summary.title || "" : "";
-        var li = el("li"), button = el("button"); button.type = "button";
-        button.append(titled(el("span"), titleText), el("small", "", plain(where) + (item.informal || item.statement ? "" : " · proof")));
-        button.addEventListener("click", function () { arriveById(item.id).catch(report); });
-        li.append(button);
-        return li;
-      }));
-    });
-    readerReady = Promise.all([book, typeset(readerInner)]);
-  }
 
   // ---------------------------------------------------------------- trail
   function updateTrail() {
@@ -2256,80 +2113,8 @@
     if (state.selected) step(plain(model.results.get(state.selected).row.title), null, true);
   }
 
-  // ---------------------------------------------------------------- history
-  // Where the camera is, or where it is going during a flight: history never records a pose halfway along one.
+  // Where the camera is, or where it is going during a flight, which a local graph's way back keeps.
   function settled() { var at = flight ? flight.target : camera; return {x: at.x, y: at.y, k: at.k}; }
-  function snapshot() {
-    return {pm: 1, camera: settled(), selected: state.selected, focusPart: state.focusPart, picked: state.picked,
-      chain: state.selected && model.results.get(state.selected) ? chainOf(model.results.get(state.selected).home) :
-        state.focusPart && state.focusPart !== ROOT ? chainOf(state.focusPart) : [],
-      local: state.local ? {id: state.local.id, level: state.local.level, before: state.local.before} : null};
-  }
-  // What Back restores besides the camera and the selection.
-  function viewState() {
-    return {query: search.value, facets: state.facets ? Array.from(state.facets) : null, readerScroll: reader.scrollTop, sideScroll: side.scrollTop};
-  }
-  // `leaving` is the view state of the entry being left, when the reading pane has already changed under it.
-  function remember(replace, leaving) {
-    if (embedded) return;
-    var snap = snapshot();
-    var hash = snap.selected ? "#result=" + encodeURIComponent(snap.selected) :
-      snap.focusPart && snap.focusPart !== ROOT ? "#part=" + encodeURIComponent(snap.focusPart) : location.pathname + location.search;
-    // The current entry keeps its camera, so Back returns to exactly where the reader was. A local graph's entry just
-    // left has the graph's already: the camera is the map's again.
-    var left = history.state && history.state.local && !state.local;
-    try { history.replaceState(Object.assign({}, history.state || {}, {pm: 1, camera: left ? history.state.camera : settled(), selected: history.state && history.state.selected, focusPart: history.state && history.state.focusPart, chain: history.state && history.state.chain}, leaving || viewState()), ""); } catch (_e) { /* ignore */ }
-    // Going nowhere new (Whole project from the whole project, Escape with nothing chosen) is not a new entry.
-    var current = history.state, same = current && current.pm && current.selected === snap.selected &&
-      current.focusPart === snap.focusPart && current.picked === snap.picked && sameLocal(current.local, snap.local);
-    if (replace || same) history.replaceState(Object.assign(snap, viewState()), "", hash); else history.pushState(snap, "", hash);
-  }
-  function sameLocal(a, b) { return a ? Boolean(b) && a.id === b.id && a.level === b.level : !b; }
-  window.addEventListener("popstate", function (event) {
-    if (embedded) return;
-    var snap = event.state;
-    clearTimeout(cameraTimer);  // a camera write still pending belongs to the entry just left
-    if (snap && snap.pm && snap.local) {
-      search.value = snap.query || "";
-      openLocal(snap.local.id, snap.local.level, {history: false, camera: snap.camera, before: snap.local.before}).catch(report);
-      return;
-    }
-    var epoch = navigation();
-    leaveLocal();
-    if (!snap || !snap.pm) { state.picked = null; select(null, {history: false}); state.focusPart = ROOT; fitProject(true); live.textContent = "Whole project"; return; }
-    ensureChain(snap.chain || []).then(function () {
-      if (epoch !== navEpoch) return;
-      state.focusPart = snap.focusPart || null;
-      state.picked = snap.picked && part(snap.picked) ? snap.picked : null;
-      search.value = snap.query || "";
-      var facets = snap.facets ? new Set(snap.facets) : null;
-      if (String(facets && Array.from(facets)) !== String(state.facets && Array.from(state.facets))) { state.facets = facets; renderSide(); }
-      select(snap.selected || null, {history: false});
-      side.scrollTop = snap.sideScroll || 0;
-      // The reading pane may change again as the view arrives, and a result's statement and formulas land after it
-      // opens. Its scroll comes back once both have, or a shorter pane would cut it short.
-      var scrolled = function () {
-        var restore = function () { if (epoch === navEpoch) reader.scrollTop = snap.readerScroll || 0; };
-        readerReady.then(restore, restore);
-      };
-      var here = snap.selected && model.results.get(snap.selected);
-      live.textContent = here ? "Showing " + plain(here.row.title) : state.focusPart && state.focusPart !== ROOT && part(state.focusPart) ?
-        "Showing " + plain(part(state.focusPart).summary.title) : "Whole project";
-      if (snap.camera) flyTo(snap.camera, scrolled); else scrolled();
-    }).catch(report);
-  });
-  // Keep the camera of the current entry up to date as the reader moves around.
-  var cameraTimer = 0;
-  function rememberCamera() {
-    if (embedded) return;
-    clearTimeout(cameraTimer);
-    cameraTimer = setTimeout(function () {
-      var current = history.state && history.state.pm ? history.state : snapshot();
-      try { history.replaceState(Object.assign({}, current, {camera: settled(), focusPart: state.focusPart}, viewState()), ""); } catch (_e) { /* ignore */ }
-    }, 250);
-  }
-  reader.addEventListener("scroll", rememberCamera);
-  side.addEventListener("scroll", rememberCamera);
 
   // ---------------------------------------------------------------- input
   var drag = null;
@@ -2348,7 +2133,6 @@
       camera = {x: camera.x + event.deltaX * pixels / camera.k, y: camera.y + event.deltaY * pixels / camera.k, k: camera.k};
       schedule();
     }
-    rememberCamera();
   }, {passive: false});
   // A second finger turns a drag into a pinch, which zooms about the fingers' midpoint and pans with it; nothing is
   // activated when the fingers lift.
@@ -2359,7 +2143,7 @@
   }
   function lift(event) {
     touches.delete(event.pointerId);
-    if (pinch && touches.size < 2) { pinch = null; rememberCamera(); }
+    if (pinch && touches.size < 2) pinch = null;
   }
   // The browser's count of quick presses in one place, from the mousedown that follows a pointerdown.
   var presses = 0;
@@ -2394,7 +2178,7 @@
     lift(event);
     if (!drag || event.pointerId !== drag.id) return;
     var moved = drag.moved; drag = null; canvas.classList.remove("pm-dragging");
-    if (moved) { rememberCamera(); return; }
+    if (moved) return;
     // The second press of a double-click lands on the graph the first one drew, on another card: it opens nothing.
     if (presses > 1 && state.local) return;
     activate(event.target);
@@ -2448,13 +2232,11 @@
     else return;
     if (event.key !== "0" && event.key !== "Escape") release();
     event.preventDefault(); schedule();
-    if (event.key !== "0") rememberCamera();
   });
-  zoomIn.addEventListener("click", function () { release(); zoomAt(ZOOM_STEP, size.w / 2, size.h / 2); rememberCamera(); });
-  zoomOut.addEventListener("click", function () { release(); zoomAt(1 / ZOOM_STEP, size.w / 2, size.h / 2); rememberCamera(); });
+  zoomIn.addEventListener("click", function () { release(); zoomAt(ZOOM_STEP, size.w / 2, size.h / 2); });
+  zoomOut.addEventListener("click", function () { release(); zoomAt(1 / ZOOM_STEP, size.w / 2, size.h / 2); });
   function wholeProject() {
-    var leaving = viewState();
-    navigation(); leaveLocal(); state.focusPart = ROOT; state.picked = null; select(null, {history: false}); remember(false, leaving); fitProject(); live.textContent = "Whole project";
+    navigation(); leaveLocal(); state.focusPart = ROOT; state.picked = null; select(null); fitProject(); live.textContent = "Whole project";
   }
   fitAll.addEventListener("click", wholeProject);
   // One level up from where the reader is: from a result to its part, from a part to the part around it.
@@ -2462,13 +2244,13 @@
     if (state.local) { closeLocal(); return; }
     if (state.selected) {
       var home = model.results.get(state.selected) && model.results.get(state.selected).home;
-      if (home) { tell(home); leaveFor(home).catch(report); } else select(null, {history: false});
+      if (home) { tell(home); leaveFor(home).catch(report); } else select(null);
       return;
     }
     var here = state.focusPart && state.focusPart !== ROOT && part(state.focusPart) || viewPart();
     if (!here || here.id === ROOT) return;
-    // Embedded, the reader turns to the part the view is in before the view leaves it, as Up from a result does.
-    if (embedded && fromBook !== here.id && hasPage(here.id)) { tell(here.id); return; }
+    // The reader turns to the part the view is in before the view leaves it, as Up from a result does.
+    if (fromBook !== here.id && hasPage(here.id)) { tell(here.id); return; }
     if (here.parent === ROOT || !part(here.parent)) wholeProject(); else { tell(here.parent); flyToPart(here.parent).catch(report); }
   }
   // Escape closes a local graph first, then lets go of what is chosen, then goes up a level.
@@ -2478,14 +2260,6 @@
     if (state.selected) select(null); else if (state.picked) unpick(); else upOneLevel();
   }
   upLevel.addEventListener("click", function () { unpick(); upOneLevel(); });
-  document.addEventListener("keydown", function (event) {
-    var active = document.activeElement, typing = !!active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
-    // Embedded, "/" is the book's search, and the map's host handles its own Escape.
-    if (embedded) return;
-    if (event.key === "/" && active !== search && !typing) {
-      event.preventDefault(); search.focus(); search.select();
-    } else if (event.key === "Escape" && !typing && !event.defaultPrevented) { event.preventDefault(); escape(); }
-  });
   // The world is packed for the stage's shape: a resize refits the camera, and turning between portrait and landscape repacks.
   // A drag of the book's panes does neither while it goes on: what the map shows stays where it is on the page (measure
   // keeps it there), or the whole project, when that is the view, stays fitted. Nothing flies when it ends: a drag that
@@ -2505,7 +2279,7 @@
   function resized() {
     if (!stageSize) return;
     measure();
-    if (embedded && book.classList.contains("bp-dag-resizing")) {
+    if (book.classList.contains("bp-dag-resizing")) {
       dragged = true; settledSize = null;
       if (size.w > 1 && stageSize.w > 1) {
         if (missed) land();
@@ -2527,13 +2301,13 @@
     if (repack) {
       stageSize = {w: size.w, h: size.h};
       packRoot();
-      if (state.local) camera = localCamera(); else if (!embedded) fitProject(true);
+      if (state.local) camera = localCamera();
     }
     // In the book, a stage that was hidden or repacked goes back to the page's place, and the reading pane opening or
     // closing refits the whole project when that is the view, once the first view is drawn.
-    if (embedded && settling && (repack || missed)) land();
-    else if (embedded && (repack || missed)) { fromBook = null; show(book.getAttribute("data-map-start") || ""); }
-    else if (embedded && !unpainted && wholeView()) fitProject(settling);
+    if (settling && (repack || missed)) land();
+    else if (repack || missed) { fromBook = null; show(book.getAttribute("data-map-start") || ""); }
+    else if (!unpainted && wholeView()) fitProject(settling);
     schedule();
   }
   // As the world repacks for a turned stage, these rules place the view. The whole project, when that is the view, is
@@ -2693,8 +2467,8 @@
     // the book going back to the page it showed then, as Back does, restores the map as Escape does.
     var local = state.local;
     if (local && id === local.id) return;
-    if (local && local.id === local.first && id === local.before.page) return closeLocal({history: false});
-    if (local && model.search && model.search.rowOf.has(id)) return openLocal(id, local.level, {history: false}).catch(report);
+    if (local && local.id === local.first && id === local.before.page) return closeLocal();
+    if (local && model.search && model.search.rowOf.has(id)) return openLocal(id, local.level).catch(report);
     leaveLocal();
     ++hintRun;
     holdLoads = false;
@@ -2705,13 +2479,13 @@
   }
   function usualPath(id) {
     if (knownPart(id)) {
-      if (state.selected) select(null, {history: false});
-      return goToPart(id, {history: false}).catch(report);
+      if (state.selected) select(null);
+      return goToPart(id).catch(report);
     }
-    return arriveById(id, {history: false}).catch(function () {
+    return arriveById(id).catch(function () {
       var home = nearestPart(id);
-      if (state.selected) select(null, {history: false});
-      return home ? goToPart(home, {history: false}) : wholeProject();
+      if (state.selected) select(null);
+      return home ? goToPart(home) : wholeProject();
     }).catch(wholeProject);
   }
   // A result whose card is on the page the hint was written for, as the book shows it: a legacy address naming a result
@@ -2749,8 +2523,8 @@
         if (part(last).kids.some(function (kid) { return /\/~/.test(kid) || id.indexOf(kid + "/") === 0; })) {
           throw new Error("The map path ends above " + id);
         }
-        if (state.selected) select(null, {history: false});
-        return goToPart(last, {history: false});
+        if (state.selected) select(null);
+        return goToPart(last);
       }
       var entry = model.results.get(id);
       if (id !== mapPath.place && !(entry && entry.home === last)) throw new Error("The map path does not hold " + id);
@@ -2773,12 +2547,11 @@
     for (var at = id; at; at = at.slice(0, Math.max(0, at.lastIndexOf("/")))) if (knownPart(at)) return at;
     return null;
   }
-  // Embedded, a part the reader picks, opens or goes up to on the map opens its page in the book, as a picked result
-  // does.
+  // A part the reader picks, opens or goes up to on the map opens its page in the book, as a picked result does.
   function tell(id) {
     // A part's own results are written on its page.
     if (/#results$/.test(id || "")) id = id.slice(0, -"#results".length);
-    if (!embedded || !id || id === fromBook || !hasPage(id)) return;
+    if (!id || id === fromBook || !hasPage(id)) return;
     fromBook = id;
     // Focus stays on the map, so the part can be opened there next.
     host.dispatchEvent(new CustomEvent("autoform-map-select", {bubbles: true, detail: {id: id, history: "push", focus: false}}));
@@ -2792,8 +2565,8 @@
   }
   // The book also marks on its host whether it has a result selected. When it lets go of the page's result (Escape in
   // its reader) the map does too, and Back to the selection selects it again.
-  var bookSelects = embedded && book.classList.contains("bp-dag-has-selection");
-  if (embedded && window.MutationObserver) new MutationObserver(function (records) {
+  var bookSelects = book.classList.contains("bp-dag-has-selection");
+  if (window.MutationObserver) new MutationObserver(function (records) {
     var changed = function (name) { return records.some(function (record) { return record.attributeName === name; }); };
     var start = book.getAttribute("data-map-start") || "", selects = book.classList.contains("bp-dag-has-selection");
     var letGo = bookSelects && !selects, regained = !bookSelects && selects;
@@ -2809,11 +2582,11 @@
     if (changed("data-map-statuses")) { readStatuses(); schedule(); }
     if (!model.parts.has(ROOT)) return;
     if (changed("data-map-start")) show(start);
-    else if (letGo && state.selected === start) { fromBook = null; if (state.local) closeLocal({history: false, selected: null}); else select(null, {history: false}); }
+    else if (letGo && state.selected === start) { fromBook = null; if (state.local) closeLocal({selected: null}); else select(null); }
     else if (regained && state.selected !== start) show(start);
   }).observe(book, {attributes: true, attributeFilter: ["data-map-start", "data-map-statuses", "class"]});
-  if (embedded) readStatuses();
-  // Embedded, the statement being read lights up on the map: the first one in the book's reading pane that reaches below
+  readStatuses();
+  // The statement being read lights up on the map: the first one in the book's reading pane that reaches below
   // the pane's top, as the reader scrolls a chapter. One the map has drawn off the stage comes into view. A scroll that
   // comes with a new width is the text reflowing as a pane moves, which the browser scrolls to keep the reader's place: it
   // moves the light, not the camera.
@@ -2867,13 +2640,7 @@
     state.focusPart = ROOT;
     fitProject(true);
     renderSide();
-    var hash = location.hash.slice(1), params = new URLSearchParams(hash);
-    if (embedded) { show(book.getAttribute("data-map-start") || ""); followReading(); schedule(); return; }
-    var start = params.get("result") ? arriveById(params.get("result"), {replace: true})
-      : params.get("part") ? goToPart(params.get("part"), {replace: true})
-      : Promise.resolve(remember(true));
-    start.catch(report);
-    schedule();
+    show(book.getAttribute("data-map-start") || ""); followReading(); schedule();
   }).catch(function (error) {
     readerInner.replaceChildren(el("p", "pm-empty", "The map could not load: " + error.message));
     hint.textContent = "The map could not load: " + error.message; hint.classList.add("pm-hint-strong"); painted();

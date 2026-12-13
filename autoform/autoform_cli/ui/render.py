@@ -76,7 +76,7 @@ from ..review import (
 from ..scaffold import autoform_revision
 from ..skeleton import SkeletonReport
 from ..tex_macros import TEX_MACROS, project_macros
-from . import _page_pool, dag_viewer, graph_pages, graph_views, mathjax, site_index, source_citations
+from . import _page_pool, dag_viewer, graph_pages, mathjax, source_citations
 from .book_order import _book_page_order, _containment_chain, _reading_order, _reading_walk, _written
 from .capture import (
     _FOLDER_REASONS,
@@ -108,10 +108,12 @@ from .site_files import (
     DAG_SCRIPT,
     DAG_STYLE,
     LOGO,
+    MAP_PAGE,
     MERMAID_SCRIPT,
     STRUCTURE_PAGE,
     STYLESHEET,
     _group_page,
+    _group_source,
     _in_the_way,
     _logo,
     _map_assets,
@@ -120,9 +122,11 @@ from .site_files import (
 )
 from .site_manifest import _inventory, _write_publication_manifest
 from .site_output import RenderReport, _destination_state, _publish, _recover_backup
-from .summary_nav import _render_structure_page, _render_summary_nav
+from .summary_nav import _render_summary_nav
 from .titles import (
+    _file_title,
     _label_html,
+    _page_heading,
     _titled,
 )
 from .vault_pages import _is_utf8, _publication
@@ -457,7 +461,7 @@ def _render_pages(
     containers = _containers(graph)
     group_pages = {group: destination / _group_page(group) for group in groups}
     for source, content in site.files.items():
-        target = destination / _relative(source, blueprint)
+        target = destination / graph_pages.published_path(_relative(source, blueprint))
         # Directories are created on demand, so a directory holding nothing
         # but absorbed nodes leaves no empty shell behind.
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -573,14 +577,9 @@ def _render_pages(
 
     # Pages written since, such as a milestone's, join the book here.
     book_pages = _book_page_order(blueprint, destination, graph, walk)
-    structure = destination / STRUCTURE_PAGE
-    structure.write_text(
-        _render_structure_page(
-            page=structure,
-            entry=destination / graph_pages.book_contents(graph),
-        ),
-        encoding="utf-8",
-    )
+    book_home = destination / graph_pages.book_contents(graph)
+    graph_pages.write_moved(destination / STRUCTURE_PAGE, book_home, "Structure")
+    graph_pages.write_moved(destination / MAP_PAGE, book_home, "Project map", map_hash=True)
     report.pages += 1
     notes = [
         relative
@@ -646,11 +645,19 @@ def _render_pages(
             page_contexts[page] = (payload, scope, node_id if not anchor else None)
         if anchor:
             page_cards.setdefault(page, []).append(node_id)
-    canonical_pages = {
-        destination / _relative(source, blueprint)
-        for source, content in site.files.items()
-        if isinstance(content, str) and source.suffix.lower() in PAGE_SUFFIXES
-    } | set(group_pages.values())
+    # Each book page by its old address, the path in the blueprint, which a stub keeps working.
+    moved = {
+        destination / relative: destination / graph_pages.published_path(relative)
+        for relative in (
+            _relative(source, blueprint)
+            for source, content in site.files.items()
+            if isinstance(content, str) and source.suffix.lower() in PAGE_SUFFIXES
+        )
+    } | {destination / _group_source(group): page for group, page in group_pages.items()}
+    canonical_pages = set(moved.values())
+    for old, page in sorted(moved.items()):
+        if old != page and page.is_file():
+            graph_pages.write_moved(old, page, _page_heading(page.read_text(encoding="utf-8")) or _file_title(page))
     wrapped_files: set[tuple[int, int]] = set()
     source_scopes = _source_scopes(graph)
     overview_routes = _overview_routes(records)
@@ -708,7 +715,7 @@ def _render_pages(
         (MATHJAX_SCRIPT, mathjax._script(site.macros)),
         (DAG_SCRIPT, explorer_script),
         (DAG_STYLE, dag_viewer._style()),
-        *_map_assets(site_index._shown_title(graph_views.group_title(graph, "roadmap"))),
+        *_map_assets(),
         (LOGO, _logo()),
     ):
         asset = destination / relative

@@ -89,10 +89,10 @@ def test_render_publishes_dependencies_between_the_roadmap_root_and_a_chapter(
     output = tmp_path / "site-src"
     _render(blueprint, output)
 
-    project_page = (output / "dependencies.md").read_text(encoding="utf-8")
-    chapter_page = (output / "dependencies/chapters/chapter.md").read_text(encoding="utf-8")
-    full_page = (output / "dependencies/full.md").read_text(encoding="utf-8")
-    assert 'data-page-href="roadmap/index.html"' in project_page
+    project_page = (output / "dependencies.html").read_text(encoding="utf-8")
+    chapter_page = (output / "dependencies/chapters/chapter.html").read_text(encoding="utf-8")
+    full_page = (output / "dependencies/full.html").read_text(encoding="utf-8")
+    assert 'data-page-href="wiki/index.html"' in project_page
     project_payload = json.loads((output / "dependencies.json").read_text(encoding="utf-8"))
     assert project_payload["schema"] == "autoform-dag-view/v2"
     source, target = ("scope:chapter", "scope:roadmap") if root_depends_on_chapter else ("scope:roadmap", "scope:chapter")
@@ -107,9 +107,9 @@ def test_render_publishes_dependencies_between_the_roadmap_root_and_a_chapter(
     boundary = next(node for node in chapter_payload["nodes"] if node["kind"] == "boundary")
     # It stands for what the project's Top level card does.
     assert boundary["title"] == "Top level"
-    assert 'data-page-href="../../roadmap/chapter/index.html"' in chapter_page
+    assert 'data-page-href="../../wiki/chapter/index.html"' in chapter_page
     # The old full page redirects too, and the project payload holds the overview it showed.
-    assert 'data-page-href="../roadmap/index.html"' in full_page
+    assert 'data-page-href="../wiki/index.html"' in full_page
     assert not (output / "dependencies/full.json").exists()
     assert {node["title"] for node in project_payload["nodes"]} == {
         "Top level",
@@ -124,9 +124,9 @@ def test_render_publishes_dependencies_between_the_roadmap_root_and_a_chapter(
     leaf = "chapter/result"
     assert _decoded_relations(search_index) == [[leaf, "roadmap", 1, 0] if root_depends_on_chapter else ["roadmap", leaf, 1, 0]]
     records = {node["id"]: node for node in search_index["nodes"]}
-    assert records[leaf]["route"] == "../roadmap/chapter/index.html#result"
+    assert records[leaf]["route"] == "../wiki/chapter/index.html#result"
     assert records[leaf]["result"] is True and records["roadmap"]["result"] is False
-    canonical = (output / "roadmap/chapter/README.md").read_text(encoding="utf-8")
+    canonical = (output / "wiki/chapter/README.md").read_text(encoding="utf-8")
     assert 'class="bp-reading-source"' in canonical and 'data-autoform-node-id="chapter/result"' in canonical
 
 
@@ -169,15 +169,15 @@ def test_a_boundary_to_the_root_opens_the_page_that_draws_its_articles(tmp_path:
         assert (boundary["id"], boundary["title"]) == ("boundary:roadmap", "Top level")
     # The book opens a boundary at the index's route for the scope it names.
     records = {node["id"]: node for node in json.loads((output / "dependencies/index.json").read_text(encoding="utf-8"))["nodes"]}
-    assert records["roadmap"]["route"] == "../roadmap/index.html"
-    assert (output / "dependencies/chapters/roadmap.md").is_file()
+    assert records["roadmap"]["route"] == "../wiki/index.html"
+    assert (output / "dependencies/chapters/roadmap.html").is_file()
     project = json.loads((output / "dependencies.json").read_text(encoding="utf-8"))
     cards = {node["id"]: (node["title"], node["summary"], node["area"]) for node in project["nodes"]}
     assert cards == {
         "scope:roadmap": ("Top level", None, None),
         "scope:chapter": ("Chapter", "Chapter prose.", "Algebra"),
     }
-    canonical = (output / "roadmap/README.md").read_text(encoding="utf-8")
+    canonical = (output / "wiki/README.md").read_text(encoding="utf-8")
     assert "The whole project." in canonical and 'data-autoform-node-id="base"' in canonical
     assert 'class="bp-reading-source"' in canonical and 'class="bp-dag-viewer"' in canonical
 
@@ -205,8 +205,8 @@ def test_nested_container_keeps_its_own_narrative_and_statements(tmp_path: Path)
     output = tmp_path / "site-src"
     _render(blueprint, output)
 
-    chapter = (output / "roadmap/chapter/README.md").read_text(encoding="utf-8")
-    rendered_section = (output / "roadmap/chapter/section/README.md").read_text(encoding="utf-8")
+    chapter = (output / "wiki/chapter/README.md").read_text(encoding="utf-8")
+    rendered_section = (output / "wiki/chapter/section/README.md").read_text(encoding="utf-8")
     assert "Chapter prose." in chapter
     assert 'id="section-result"' not in chapter
     assert "Section prose." in rendered_section
@@ -228,9 +228,9 @@ def test_prose_only_leaf_article_remains_a_book_page(tmp_path: Path) -> None:
     output = tmp_path / "site-src"
     _render(blueprint, output)
 
-    epilogue = (output / "roadmap/epilogue.md").read_text(encoding="utf-8")
+    epilogue = (output / "wiki/epilogue.md").read_text(encoding="utf-8")
     assert "Closing prose." in epilogue
-    assert "(roadmap/epilogue.md)" in (output / "SUMMARY.md").read_text(encoding="utf-8")
+    assert "(wiki/epilogue.md)" in (output / "SUMMARY.md").read_text(encoding="utf-8")
 
 
 def test_same_named_leaf_slots_are_scoped_to_their_container(tmp_path: Path) -> None:
@@ -259,7 +259,7 @@ def test_same_named_leaf_slots_are_scoped_to_their_container(tmp_path: Path) -> 
     _render(blueprint, output)
 
     for chapter in ("a", "b"):
-        rendered = (output / f"roadmap/{chapter}/README.md").read_text(encoding="utf-8")
+        rendered = (output / f"wiki/{chapter}/README.md").read_text(encoding="utf-8")
         assert f"Statement {chapter.upper()}." in rendered
         assert "Other statements" not in rendered
 
@@ -283,7 +283,7 @@ def test_render_preserves_fragment_on_container_article_link(tmp_path: Path) -> 
     _render(blueprint, output)
 
     rendered = (output / "README.md").read_text(encoding="utf-8")
-    rendered_chapter = (output / "roadmap/chapter/README.md").read_text(encoding="utf-8")
+    rendered_chapter = (output / "wiki/chapter/README.md").read_text(encoding="utf-8")
     # The landing page publishes only its hero, whose lead keeps a link's words, not its target.
     assert '<p class="bp-hero-lead">Details.</p>' in rendered
     assert "[Jump](#details)" in rendered_chapter
@@ -323,10 +323,10 @@ def test_project_scopes_count_targets_not_notes(tmp_path: Path) -> None:
     output = tmp_path / "site-src"
     _render(blueprint, output)
 
-    project_map = (output / "dependencies.md").read_text(encoding="utf-8")
-    chapter_map = (output / "dependencies/chapters/chapter.md").read_text(encoding="utf-8")
-    pair_map = (output / "dependencies/chapters/pair.md").read_text(encoding="utf-8")
-    notes_map = (output / "dependencies/chapters/notes.md").read_text(encoding="utf-8")
+    project_map = (output / "dependencies.html").read_text(encoding="utf-8")
+    chapter_map = (output / "dependencies/chapters/chapter.html").read_text(encoding="utf-8")
+    pair_map = (output / "dependencies/chapters/pair.html").read_text(encoding="utf-8")
+    notes_map = (output / "dependencies/chapters/notes.html").read_text(encoding="utf-8")
     graph = load_graph(blueprint)
     counts = {node.id: (node.item_count, node.status_counts) for node in project_view(graph, derive(graph)).nodes}
     assert counts == {
@@ -336,10 +336,10 @@ def test_project_scopes_count_targets_not_notes(tmp_path: Path) -> None:
     }
     assert sum(count for count, _states in counts.values()) == 3
     for alias, href in (
-        (project_map, "roadmap/index.html"),
-        (chapter_map, "../../roadmap/chapter/index.html"),
-        (pair_map, "../../roadmap/pair/index.html"),
-        (notes_map, "../../roadmap/notes/index.html"),
+        (project_map, "wiki/index.html"),
+        (chapter_map, "../../wiki/chapter/index.html"),
+        (pair_map, "../../wiki/pair/index.html"),
+        (notes_map, "../../wiki/notes/index.html"),
     ):
         assert f'data-page-href="{href}"' in alias
     index = json.loads((output / "dependencies/index.json").read_text(encoding="utf-8"))
@@ -371,7 +371,7 @@ def test_dependency_map_legends_leave_out_containers(tmp_path: Path) -> None:
     view = project_view(graph, derive(graph))
     assert sum(node.item_count for node in view.nodes) == 1
     assert [pair for node in view.nodes for pair in node.status_counts] == [("can_state", 1)]
-    for page in ("dependencies.md", "dependencies/full.md"):
+    for page in ("dependencies.html", "dependencies/full.html"):
         rendered = (output / page).read_text(encoding="utf-8")
         assert 'class="bp-legend-count"' not in rendered
     standalone = tmp_path / "standalone"
