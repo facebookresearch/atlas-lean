@@ -8,20 +8,6 @@ $$F(x) = \exp\bigl(-e^{-x/\sigma}\bigr).$$
 
 $$\Pr(k^\ast = k) = \frac{e^{v_k/\sigma}}{\sum_{l \in K} e^{v_l/\sigma}}.$$
 
-**Proof.** *Ties.* For $k \ne l$, the variable $\varepsilon_k$ has a density and is independent of $\varepsilon_l$. So, conditioning on $\varepsilon_l$, $\Pr(v_k + \varepsilon_k = v_l + \varepsilon_l) = 0$. A finite union of null events is null, so the maximizer is almost surely unique.
-
-*Probabilities.* The density of $\varepsilon_k$ is $f(x) = F'(x) = \sigma^{-1} e^{-x/\sigma} F(x)$. Conditioning on $\varepsilon_k = x$ and using independence,
-
-$$\Pr(k^\ast = k) = \int_{\mathbb{R}} f(x) \prod_{l \ne k} F(x + v_k - v_l)\, dx.$$
-
-Since $F(x + c) = \exp(-e^{-x/\sigma} e^{-c/\sigma})$, the integrand equals $\sigma^{-1} e^{-x/\sigma} \exp(-Q e^{-x/\sigma})$, where
-
-$$Q = \sum_{l \in K} e^{(v_l - v_k)/\sigma},$$
-
-and the term $l = k$ comes from the factor $F(x)$ in $f(x)$. The substitution $u = e^{-x/\sigma}$ gives
-
-$$\Pr(k^\ast = k) = \int_0^\infty e^{-Q u}\, du = \frac{1}{Q} = \frac{e^{v_k/\sigma}}{\sum_{l} e^{v_l/\sigma}}. \qquad \blacksquare$$
-
 ## Expansion
 
 Statement prerequisites:
