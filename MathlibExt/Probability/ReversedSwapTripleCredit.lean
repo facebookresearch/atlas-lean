@@ -52,13 +52,13 @@ private theorem peel {J : Type*} [Fintype J] [DecidableEq J] (a r : ℝ) (t : J 
   linear_combination (1-r)*(-partition)
 
 /-- **Sparse swap contrasts recover triple masses and calibrate the direction mixture.**
-Test every adjacent pair with no preceding third label, then with each possible
-third label alone preceding it. Competing models have the same aggregate pure
-pair mass. Assume twice this aggregate plus total third-witness incidence mass is
-nonzero, as for nonnegative masses with a live tested incidence. All contrasts
-agree exactly when the reversal rates and third-witness tables agree and either
-the pure pair masses agree or the scan direction is fair. In the fair case even
-arbitrary larger prefix tests cannot recover any pure pair mass.
+With finitely many pairs and labels, test every adjacent pair with no preceding third label,
+then with each possible third label alone preceding it. Competing models have the same aggregate
+pure pair mass. Assume twice this aggregate plus total third-witness incidence mass is nonzero,
+as for nonnegative masses with a live tested incidence. All contrasts agree exactly when the
+reversal rates and third-witness tables agree and either the pure pair masses agree or the scan
+direction is fair. In the fair case even arbitrary larger prefix tests cannot recover any pure
+pair mass.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, first satisfied clause, p. 30. Vadhan uses the first satisfied clause to assign witness
