@@ -42,6 +42,7 @@ of m is at least y. At a prime y, separating the multiples of y gives two sums, 
 and the sum of log(p)/(p − 1) over the same primes. When y reaches 4096a + 1, the cofactor
 inequality lets us bound the sum by smaller cofactors using the tail estimate
 ∑_{p ≥ y} log(p)/p² ≤ 4 log(4)/y. Taking a = 1 and y = 2 gives a uniform bound.
+UnsolvedMath record `EP-469`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section
@@ -854,11 +855,11 @@ decreasing_by
   all_goals first | exact Prod.Lex.left _ _ (by omega) | exact Prod.Lex.right _ (by omega)
 
 /--
-**Reciprocals of primitive pseudoperfect numbers have finite sum.** Call a natural number
-$n$ pseudoperfect if $n > 0$ and $n$ is the sum of some set of distinct proper divisors of $n$,
-and primitive pseudoperfect if moreover no proper divisor of $n$ is pseudoperfect. Then the
-family $(1/n)$, indexed by the primitive pseudoperfect numbers $n$, is summable in $\mathbb{R}$,
-that is, the sum of $1/n$ over all primitive pseudoperfect numbers $n$ is finite.
+**Erdős Problem 469, as a statement.** Call a natural number $n$ pseudoperfect if $n > 0$ and $n$ is
+the sum of some set of distinct proper divisors of $n$, and primitive pseudoperfect if moreover no
+proper divisor of $n$ is pseudoperfect. Then the family $(1/n)$, indexed by the primitive
+pseudoperfect numbers $n$, is summable in $\mathbb{R}$, that is, the sum of $1/n$ over all primitive
+pseudoperfect numbers $n$ is finite.
 
 This is Erdős Problem 469, resolved true.
 

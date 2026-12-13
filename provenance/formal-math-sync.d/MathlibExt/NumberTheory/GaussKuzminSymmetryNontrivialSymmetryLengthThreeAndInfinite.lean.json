@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/GaussKuzminSymmetryNontrivialSymmetryLengthThreeAndInfinite.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c68ec770c7556b829e20a22041743d84c47b22163549d3445fcfee46eb98140", "rationale": "Move the proved isStableString_families from WantedExt/NumberTheory/GaussKuzminSymmetryWanted.lean with the same statement and docstring, and credit the published source and its convergent matrix references. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

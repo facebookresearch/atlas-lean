@@ -169,6 +169,13 @@ theorem ati_restrict_measurable_finSig (F : Finset E) :
       atiFinSig F := le_iSup₂_of_le e.1 e.2 le_rfl
   exact measurable_iff_comap_le.mpr hle
 
+omit [Countable E] [DecidableEq E] in
+/-- A finite set of coordinates outside `window` generates a sub-σ-algebra of `outsideSigma window`.
+-/
+theorem atiFinSig_le_outsideSigma (F : Finset E) (window : Set E)
+    (h : (↑F : Set E) ⊆ windowᶜ) : atiFinSig F ≤ outsideSigma window :=
+  iSup₂_mono' fun e he => ⟨e, h he, le_rfl⟩
+
 omit [DecidableEq E] in
 /-- Exterior cylinders generate the σ-algebra `outsideSigma window` of coordinates outside
 `window`. -/
@@ -189,11 +196,17 @@ theorem atiExteriorCylinderRing_generateFrom (window : Set E) :
       simp [S, MeasureTheory.cylinder, ConfigSpace.eval]
   · refine generateFrom_le ?_
     rintro A ⟨F, S, hF, rfl⟩
-    have hle : atiFinSig F ≤ outsideSigma window :=
-      iSup₂_mono' fun e he => ⟨e, hF he, le_rfl⟩
     exact ((ati_restrict_measurable_finSig F).mono
-      hle le_rfl)
+      (atiFinSig_le_outsideSigma F window hF) le_rfl)
       MeasurableSet.of_discrete
+
+/-- Let `μ` be an arbitrary measure on a measurable space `α` and `R` a family of subsets of `α`.
+If `univ ∈ R`, then `R` has a countable subfamily (namely `{univ}`) whose union has `μ`-null
+complement. -/
+private theorem exists_countable_cover_of_univ_mem {α : Type*} {_ : MeasurableSpace α}
+    (μ : Measure α) {R : Set (Set α)} (hR : (Set.univ : Set α) ∈ R) :
+    ∃ D : Set (Set α), D.Countable ∧ D ⊆ R ∧ μ (⋃₀ D)ᶜ = 0 :=
+  ⟨{Set.univ}, Set.countable_singleton _, Set.singleton_subset_iff.mpr hR, by simp⟩
 
 /-- An event measurable outside `window` is approximated in `μ`-measure, to within any `ε > 0`, by
 an
@@ -211,26 +224,19 @@ theorem ati_exterior_approx_cylinder
   have : IsFiniteMeasure nu := by
     dsimp [nu]
     infer_instance
-  have hcover : ∃ D : Set (Set (ConfigSpace E)), D.Countable ∧
-      D ⊆ atiExteriorCylinderRing (E := E) window ∧ nu (⋃₀ D)ᶜ = 0 := by
-    refine ⟨{Set.univ}, Set.countable_singleton _, ?_, by simp⟩
-    intro A hA
-    rw [Set.mem_singleton_iff] at hA
-    subst A
-    exact atiExteriorCylinderRing_univ_mem window
   obtain ⟨A, hAmem, hclose⟩ :=
     @exists_measure_symmDiff_lt_of_generateFrom_isSetRing
       (ConfigSpace E) (outsideSigma window) nu inferInstance
       (atiExteriorCylinderRing (E := E) window)
-      (atiExteriorCylinderRing_isSetRing window) hcover
+      (atiExteriorCylinderRing_isSetRing window)
+      (exists_countable_cover_of_univ_mem nu (atiExteriorCylinderRing_univ_mem window))
       (atiExteriorCylinderRing_generateFrom window) s hs ε hε
   obtain ⟨F, S, hF, rfl⟩ := hAmem
   refine ⟨F, S, hF, ?_⟩
   have hcyl : @MeasurableSet _ (outsideSigma window)
       (MeasureTheory.cylinder F S) := by
-    have hle : atiFinSig F ≤ outsideSigma window :=
-      iSup₂_mono' fun e he => ⟨e, hF he, le_rfl⟩
-    exact ((ati_restrict_measurable_finSig F).mono hle le_rfl)
+    exact ((ati_restrict_measurable_finSig F).mono
+      (atiFinSig_le_outsideSigma F window hF) le_rfl)
       MeasurableSet.of_discrete
   rw [show nu (MeasureTheory.cylinder F S ∆ s) =
       mu (MeasureTheory.cylinder F S ∆ s) from
@@ -259,13 +265,6 @@ theorem atiShift_measurable (g : H) (F : Finset E) :
     (Finset.mem_image_of_mem _ he) le_rfl
 
 omit [Countable E] [DecidableEq E] in
-/-- A finite set of coordinates outside `window` generates a sub-σ-algebra of `outsideSigma window`.
--/
-theorem atiFinSig_le_outsideSigma (F : Finset E) (window : Set E)
-    (h : (↑F : Set E) ⊆ windowᶜ) : atiFinSig F ≤ outsideSigma window :=
-  iSup₂_mono' fun e he => ⟨e, h he, le_rfl⟩
-
-omit [Countable E] [DecidableEq E] in
 /-- For an invariant measure and an invariant event `s`, shifting `A` does not change `μ(s ∆ A)`. -/
 theorem ati_symmDiff_preimage_invariant
     {mu : Measure (ConfigSpace E)}
@@ -281,6 +280,37 @@ theorem ati_symmDiff_preimage_invariant
     _ = mu (s ∆ A) :=
       (hmu g).measure_preimage (hs.symmDiff hA).nullMeasurableSet
 
+/-- Let `H` be a group acting on a countable coordinate set `E` with decidable equality. Let `μ`
+be a finite shift-invariant measure on configurations and `s` a measurable event. Fix a window `W`
+and `ε > 0`. If for every finite `F` there is a `g : H` such that `shift g ⁻¹' s = s` and
+`g⁻¹ • F ⊆ Wᶜ`, then there is an event `A` measurable outside `W` with `μ (s ∆ A) < ε`. -/
+private theorem ati_approx_of_invariant_escape
+    (W : Set E) {mu : Measure (ConfigSpace E)} [IsFiniteMeasure mu]
+    (hmu : IsTranslationInvariant (G := H) mu)
+    {s : Set (ConfigSpace E)} (hs : MeasurableSet s)
+    (hesc : ∀ F : Finset E, ∃ g : H, shift g ⁻¹' s = s ∧
+      (↑(F.image (fun e => g⁻¹ • e)) : Set E) ⊆ Wᶜ)
+    {ε : ℝ≥0∞} (hε : 0 < ε) :
+    ∃ A : Set (ConfigSpace E),
+      @MeasurableSet _ (outsideSigma W) A ∧ mu (s ∆ A) < ε := by
+  obtain ⟨A₀, hA₀mem, hA₀close⟩ :=
+    exists_measure_symmDiff_lt_of_generateFrom_isSetRing atiCylinderRing_isSetRing
+      (exists_countable_cover_of_univ_mem mu atiCylinderRing_univ_mem)
+      atiCylinderRing_generateFrom hs hε
+  obtain ⟨F₀, hF₀⟩ := hA₀mem
+  have hA₀meas : MeasurableSet A₀ :=
+    (atiFinSig_le_outsideSigma F₀ (∅ : Set E) (by simp)).trans
+      (outsideSigma_le _) A₀ hF₀
+  obtain ⟨g, hinvg, hg⟩ := hesc F₀
+  refine ⟨shift g ⁻¹' A₀, ?_, ?_⟩
+  · have hshift : @MeasurableSet _
+        (atiFinSig (F₀.image (fun e => g⁻¹ • e))) (shift g ⁻¹' A₀) :=
+      atiShift_measurable g F₀ hF₀
+    exact atiFinSig_le_outsideSigma _ _ hg _ hshift
+  · rw [ati_symmDiff_preimage_invariant hmu hs hA₀meas g hinvg,
+      symmDiff_comm s A₀]
+    exact hA₀close
+
 /-- A shift-invariant event is approximated in `μ`-measure by events measurable outside `window k`,
 when every finite set can be shifted outside `window k`. -/
 theorem ati_invariant_approx
@@ -294,30 +324,9 @@ theorem ati_invariant_approx
     (k : ℕ) {ε : ℝ≥0∞} (hε : 0 < ε) :
     ∃ A : Set (ConfigSpace E),
       @MeasurableSet _ (outsideSigma (window k)) A ∧ mu (s ∆ A) < ε := by
-  have hcover : ∃ D : Set (Set (ConfigSpace E)), D.Countable ∧
-      D ⊆ atiCylinderRing E ∧ mu (⋃₀ D)ᶜ = 0 := by
-    refine ⟨{Set.univ}, Set.countable_singleton _, ?_, ?_⟩
-    · intro A hA
-      rw [Set.mem_singleton_iff] at hA
-      subst A
-      exact atiCylinderRing_univ_mem
-    · simp
-  obtain ⟨A₀, hA₀mem, hA₀close⟩ :=
-    exists_measure_symmDiff_lt_of_generateFrom_isSetRing
-      atiCylinderRing_isSetRing hcover atiCylinderRing_generateFrom hs hε
-  obtain ⟨F₀, hF₀⟩ := hA₀mem
-  have hA₀meas : MeasurableSet A₀ :=
-    (atiFinSig_le_outsideSigma F₀ (∅ : Set E) (by simp)).trans
-      (outsideSigma_le _) A₀ hF₀
-  obtain ⟨g, hg⟩ := hescape F₀ k
-  refine ⟨shift g ⁻¹' A₀, ?_, ?_⟩
-  · have hshift : @MeasurableSet _
-        (atiFinSig (F₀.image (fun e => g⁻¹ • e))) (shift g ⁻¹' A₀) :=
-      atiShift_measurable g F₀ hF₀
-    exact atiFinSig_le_outsideSigma _ _ hg _ hshift
-  · rw [ati_symmDiff_preimage_invariant hmu hs hA₀meas g (hinv g),
-      symmDiff_comm s A₀]
-    exact hA₀close
+  refine ati_approx_of_invariant_escape (window k) hmu hs (fun F => ?_) hε
+  obtain ⟨g, hg⟩ := hescape F k
+  exact ⟨g, hinv g, hg⟩
 
 /-- Version of `ati_invariant_approx` using only the shifts `g n`. -/
 theorem ati_sequenceInvariant_approx
@@ -331,30 +340,9 @@ theorem ati_sequenceInvariant_approx
     (k : ℕ) {ε : ℝ≥0∞} (hε : 0 < ε) :
     ∃ A : Set (ConfigSpace E),
       @MeasurableSet _ (outsideSigma (window k)) A ∧ mu (s ∆ A) < ε := by
-  have hcover : ∃ D : Set (Set (ConfigSpace E)), D.Countable ∧
-      D ⊆ atiCylinderRing E ∧ mu (⋃₀ D)ᶜ = 0 := by
-    refine ⟨{Set.univ}, Set.countable_singleton _, ?_, by simp⟩
-    intro A hA
-    rw [Set.mem_singleton_iff] at hA
-    subst A
-    exact atiCylinderRing_univ_mem
-  obtain ⟨A₀, hA₀mem, hA₀close⟩ :=
-    exists_measure_symmDiff_lt_of_generateFrom_isSetRing
-      atiCylinderRing_isSetRing hcover atiCylinderRing_generateFrom hs hε
-  obtain ⟨F₀, hF₀⟩ := hA₀mem
-  have hA₀meas : MeasurableSet A₀ :=
-    (atiFinSig_le_outsideSigma F₀ (∅ : Set E) (by simp)).trans
-      (outsideSigma_le _) A₀ hF₀
-  obtain ⟨n, hn⟩ := hescape F₀ k
-  refine ⟨shift (g n) ⁻¹' A₀, ?_, ?_⟩
-  · have hshift : @MeasurableSet _
-        (atiFinSig (F₀.image (fun e => (g n)⁻¹ • e)))
-        (shift (g n) ⁻¹' A₀) :=
-      atiShift_measurable (g n) F₀ hF₀
-    exact atiFinSig_le_outsideSigma _ _ hn _ hshift
-  · rw [ati_symmDiff_preimage_invariant hmu hs hA₀meas (g n) (hinv n),
-      symmDiff_comm s A₀]
-    exact hA₀close
+  refine ati_approx_of_invariant_escape (window k) hmu hs (fun F => ?_) hε
+  obtain ⟨n, hn⟩ := hescape F k
+  exact ⟨g n, hinv n, hn⟩
 
 /-- `s` is a tail event for the windows: measurable for the coordinates outside `window n`, for
 every `n`. -/

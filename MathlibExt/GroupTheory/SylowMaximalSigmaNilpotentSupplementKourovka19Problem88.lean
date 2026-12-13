@@ -21,7 +21,8 @@ the ambient finite group to be σ-nilpotent.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.88 (A. N.
-Skiba). UnsolvedMath record UM-00701636 (`KOU-19.88`), dataset ulamai/UnsolvedMath v1.8.0.
+Skiba). UnsolvedMath record UM-00701636 (`KOU-19.88`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A partition `σ` of the primes is a family `σ : I → Set ℕ` of nonempty, pairwise disjoint sets of
 primes covering all primes; a positive integer (a finite group) is `σ`-primary when its prime
@@ -29,7 +30,7 @@ divisors (those of its order) lie in one block `σᵢ`. A finite group is `σ`-n
 direct product of `σ`-primary groups (an internal direct product of finitely many normal `σ`-primary
 subgroups). Maximal subgroups of `P` are the subgroups covered by `P` (`V ⋖ P`); `V T = G` means
 every element is `v t`. Every partition `σ` is quantified. The `σ`-definitions are the shared ones
-in `WantedExt/GroupTheory/KourovkaNotebookShared.lean`.
+in `MathlibExt/GroupTheory/KourovkaNotebookShared.lean`.
 The shared definitions are re-exported there from `MathlibExt.GroupTheory.SigmaSubnormal` and
 `MathlibExt.GroupTheory.SigmaNilpotent`.
 -/

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/TwoD.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4b744de95be6de7373c2ba00f007ce576ce131a3ea32274d9afd20d0140e3ee7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: Subsets of a non-trilinear set inherit non-trilinearity.", "upstream_sha256": "22c568ed6853997179f9f72d9fca82b70e16d277bce592b11f456de10a67ebad"}
-  ]
-}
