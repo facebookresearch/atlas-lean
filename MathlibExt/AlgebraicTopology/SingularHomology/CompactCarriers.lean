@@ -144,8 +144,9 @@ $V$ over a ring $R$, and $a\in H_n(X;V)$ with $n\ge 0$, there is a compact subse
 that for every $x\notin K$, the image of $a$ in $H_n(X,X\setminus\{x\};V)$ is zero.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, p. 236, discussion after Theorem 3.26 for a top-dimensional class on a
-manifold; the statement in arbitrary spaces and degrees is derived here. -/
+online edition, §3.3, p. 236, after Theorem 3.26, for the compact-support observation in the
+fundamental-class argument on a manifold. The result for arbitrary classes, spaces, degrees and
+module coefficients over any ring is proved here. -/
 theorem exists_compact_localImage_eq_zero
     (a : ((singularHomologyFunctor.{u} (ModuleCat.{u} R) n).obj V).obj X) :
     ∃ K : Set X, IsCompact K ∧ ∀ x ∉ K,
@@ -172,8 +173,9 @@ homology $H_n(X;V)$ has nonzero image in $H_n(X,X\setminus\{x\};V)$ for every $x
 then $X$ is compact. Here $V$ is a module over a ring and $n\ge 0$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, p. 236, following Theorem 3.26, for the compactness argument for a
-fundamental class with nonzero local images; the general criterion is derived here. -/
+online edition, §3.3, p. 236, after Theorem 3.26, for the fundamental-class compactness
+argument. The criterion for arbitrary spaces, degrees and module coefficients over any ring is
+proved here. -/
 theorem compactSpace_of_nonzero_localImage
     (a : ((singularHomologyFunctor.{u} (ModuleCat.{u} R) n).obj V).obj X)
     (ha : ∀ x : X,
