@@ -138344,7 +138344,7 @@
 "MathlibExt.Probability.LogConcaveFirstOrderSampling.queryComplexity": "a5da1273afc3f8e3",
 "MathlibExt.Probability.LogConcaveVarianceConjectureWanted.Rn": "063ab9a1de125655",
 "MathlibExt.Probability.LogConcaveVarianceConjectureWanted.conjecture": "72562e81cf364c1b",
-"MathlibExt.Probability.LogConcaveVarianceConjectureWanted.conjecture_holds": "57f17c4345d960a7",
+"MathlibExt.Probability.LogConcaveVarianceConjectureWanted.conjecture_holds": "8f086f8168b723ac",
 "MathlibExt.Probability.LogConcaveVarianceConjectureWanted.maxCovEigen": "8592d155f0770359",
 "MathlibExt.Probability.LogSobolevTalagrand.SatisfiesLogSobolev": "6cd016eb7e536afd",
 "MathlibExt.Probability.LogSobolevTalagrand.SatisfiesTalagrand": "a384d711737658db",
