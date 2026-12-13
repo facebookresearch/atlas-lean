@@ -17,7 +17,8 @@ open Finset Real Set
 open scoped BigOperators
 
 /-- **Five copy-reader agreements recover the redraw floor and the sixth agreement.**
-Four readers independently keep the same hidden label or redraw from its law. Only
+Four readers independently keep the same hidden label or redraw from its law on a finite label
+set. Only
 agreement indicators are recorded. In reader order $a,b,c,d$, omit the $b,c$ pair.
 Suppose $a\ne d$ and $b\ne c$, all retentions are positive, and independent redraws
 can disagree. The other five rates determine the independent-draw collision probability,
