@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Convex.Contractible
 public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.RingTheory.RootsOfUnity.Complex
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import MathlibExt.AlgebraicTopology.FundamentalGroupoid.PathTransportNaturality
 public import MathlibExt.Topology.Covering.DeckTransformations
@@ -121,9 +122,6 @@ lemma vandermonde_relabel (s : Perm (Fin n)) (u : Ordered n) :
       ((Perm.sign s : ℤˣ) : ℤ) * detV u.val
   rw [Matrix.det_permute]; simp
 
-private lemma sign_cases (s : Perm (Fin n)) : signUnit s = 1 ∨ signUnit s = -1 := by
-  rcases Int.units_eq_one_or (Perm.sign s) with h | h <;> simp [signUnit, h]
-
 /-- **The squared Vandermonde is a nonzero discriminant on unordered planar configurations.**
 
 Let $B_n$ be the quotient of injective complex $n$-tuples by permutation of the labels, with
@@ -141,7 +139,7 @@ def discriminant : C(Base n, ℂˣ) where
       (fun u v ⟨g, h⟩ ↦ by
         rw [← h, vandermonde_relabel, mul_pow]
         change (signUnit g) ^ 2 * (vandermondeUnit v) ^ 2 = (vandermondeUnit v) ^ 2
-        rcases sign_cases g with e | e <;> simp [e])
+        rw [signUnit, ← map_pow, Int.units_sq, map_one, one_mul])
   continuous_toFun :=
     ordering_cover.toIsQuotientMap.continuous_iff.mpr (vandermondeUnit.continuous.pow 2)
 
@@ -271,8 +269,8 @@ private lemma period_ne : period ≠ 0 := by
     mul_ne_zero (mul_ne_zero (by norm_num) (by exact_mod_cast Real.pi_ne_zero)) I_ne_zero
 
 private def nzDisc : C(Base n, nz) :=
-  ⟨fun b ↦ ⟨(discriminant b : ℂ), Units.ne_zero _⟩,
-    (Units.continuous_val.comp discriminant.continuous).subtype_mk _⟩
+  ⟨(unitsHomeomorphNeZero (G₀ := ℂ)) ∘ discriminant,
+    unitsHomeomorphNeZero.continuous.comp discriminant.continuous⟩
 
 private abbrev logPoint (z : nz) : expMap ⁻¹' { z } :=
   ⟨z.val.log, Subtype.ext (Complex.exp_log z.property)⟩
@@ -628,7 +626,7 @@ private lemma det_scale (a : ℂ) (v : Fin n → ℂ) :
       pow_add]
     ring
 
-/-- **One full rotation of all planar points has discriminant winding n times n minus one.**
+/-- **A full rotation of $n$ distinct planar points has discriminant winding $n(n-1)$.**
 
 Start with any ordered tuple of $n$ distinct complex points, rotate all points simultaneously
 by $\exp(2\pi i t)$ for $0\le t\le1$, and forget their order. The winding of the squared
@@ -863,52 +861,52 @@ abbrev orientationProjection (q : Orientation n) : Base n :=
 lemma orientationProjection_apply (u : Ordered n) :
     orientationProjection (oriented u) = forget u := by rfl
 
-theorem orientation_cover [Nontrivial (Fin n)] :
-    IsCoveringMap (orientationProjection (n := n)) :=
-  root_covering.comp_homeomorph rootHomeomorph
+private lemma orientation_bijective_of_subsingleton [Subsingleton (Fin n)] :
+    Bijective (orientationProjection (n := n)) := by
+  constructor
+  · rintro ⟨u⟩ ⟨v⟩ h
+    obtain ⟨g, hg⟩ := ordering_cover.apply_eq_iff_mem_orbit.mp (show forget u = forget v from h)
+    have he : g = 1 := Subsingleton.elim _ _
+    change g • v = u at hg
+    rw [he, one_smul] at hg; exact congrArg oriented hg.symm
+  · intro b; obtain ⟨u, rfl⟩ := ordering_cover.surjective b; exact ⟨oriented u, rfl⟩
+
+theorem orientation_cover : IsCoveringMap (orientationProjection (n := n)) := by
+  rcases subsingleton_or_nontrivial (Fin n) with hs | hn
+  · have lh : IsLocalHomeomorph (orientationProjection (n := n)) :=
+      root_covering.isLocalHomeomorph.comp local_root
+    exact (lh.toHomeomorphOfBijective orientation_bijective_of_subsingleton).isCoveringMap
+  · exact root_covering.comp_homeomorph rootHomeomorph
+
+lemma orientation_card_of_subsingleton [Subsingleton (Fin n)] (b : Base n) :
+    Nat.card (orientationProjection ⁻¹' {b}) = 1 := by
+  obtain ⟨q, h⟩ := orientation_bijective_of_subsingleton.surjective b
+  let _ : Unique (orientationProjection ⁻¹' {b}) :=
+    ⟨⟨⟨q, h⟩⟩, fun x ↦ Subtype.ext
+      (orientation_bijective_of_subsingleton.injective (x.2.trans h.symm))⟩
+  exact Nat.card_unique
 
 lemma root_coordinates [Nontrivial (Fin n)] (u : Ordered n) :
     (rootHomeomorph (oriented u)).val = (forget u, vandermondeUnit u) := by rfl
 
+private def pullbackFiber {B E T : Type*} (f : B → T) (p : E → T) (b : B) :
+    (Function.Pullback.fst (f := f) (g := p) ⁻¹' {b}) ≃ (p ⁻¹' {f b}) where
+  toFun z := ⟨z.val.snd, z.val.property.symm.trans (congrArg f z.2)⟩
+  invFun z := ⟨⟨(b, z.val), z.2.symm⟩, rfl⟩
+  left_inv z := Subtype.ext (Subtype.ext (Prod.ext z.2.symm rfl))
+  right_inv _ := rfl
+
 lemma orientation_card [Nontrivial (Fin n)] (b : Base n) :
-    Nat.card (orientationProjection ⁻¹' { b }) = 2 := by
-  obtain ⟨u, rfl⟩ := ordering_cover.surjective b; let v := vandermondeUnit u
-  let a (t : Bool) :
-    Function.Pullback.fst (f := discriminant (n := n)) (g := square) ⁻¹' {forget u} :=
-    ⟨⟨(forget u, if t then -v else v), by
-        rw [disc_forget]
-        change v ^ 2 = (if t then -v else v) ^ 2; cases t <;> simp⟩,
-      rfl⟩
-  let f (t : Bool) : orientationProjection ⁻¹' {forget u} :=
-    ⟨rootHomeomorph.symm (a t).val,
-      congrArg Function.Pullback.fst (rootHomeomorph.apply_symm_apply _)⟩
-  have eq (t : Bool) : rootHomeomorph (f t).val = (a t).val :=
-    rootHomeomorph.apply_symm_apply _
-  have neg : -v ≠ v := by
-    intro e; have h := congrArg Units.val e; change -(v : ℂ) = v at h
-    exact (Units.ne_zero v) (by linear_combination -h / 2)
-  have bij : Bijective f := by
-    constructor
-    · rintro p q h
-      have e :=
-        congrArg (fun z : orientationProjection ⁻¹' {forget u} ↦ (rootHomeomorph z.val).snd)
-          h
-      rw [eq, eq] at e
-      cases p <;> cases q <;>
-        first
-        | rfl
-        | exact False.elim (neg e)
-        | exact False.elim (neg e.symm)
-    · intro z; let r := rootHomeomorph z.val; have hb : r.fst = forget u := z.property
-      have hr := congrArg Units.val r.property
-      change (discriminant r.fst : ℂ) = (r.snd : ℂ) ^ 2 at hr; rw [hb, disc_forget] at hr
-      change (v : ℂ) ^ 2 = (r.snd : ℂ) ^ 2 at hr
-      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hr with h | h
-      · refine ⟨false, Subtype.ext (rootHomeomorph.injective ?_)⟩; rw [eq]
-        exact Subtype.ext (Prod.ext hb.symm (Units.ext h))
-      · refine ⟨true, Subtype.ext (rootHomeomorph.injective ?_)⟩; rw [eq]
-        exact Subtype.ext (Prod.ext hb.symm (Units.ext (neg_eq_iff_eq_neg.mpr h)))
-  exact (Nat.card_congr (Equiv.ofBijective f bij)).symm.trans (by simp)
+    Nat.card (orientationProjection ⁻¹' {b}) = 2 := by
+  let E := (rootHomeomorph (n := n)).toEquiv.subtypeEquivOfSubtype (p := fun r ↦ r.fst = b)
+  let F := pullbackFiber (discriminant (n := n)) square b
+  let h := Complex.isQuotientCoveringMap_npow 2
+  obtain ⟨q, hq⟩ := h.surjective (discriminant b)
+  let G := h.fiberEquivGroup (x := discriminant b) ⟨q, hq⟩
+  calc
+    _ = Nat.card (powMonoidHom (α := ℂˣ) 2).ker := Nat.card_congr (E.trans (F.trans G))
+    _ = Nat.card (rootsOfUnity 2 ℂ) := by rw [rootsOfUnity_eq_ker]
+    _ = 2 := Complex.card_rootsOfUnity 2
 
 lemma oriented_eq_iff (u v : Ordered n) :
     oriented u = oriented v ↔ ∃ s : Perm (Fin n), Perm.sign s = 1 ∧ s • v = u := by

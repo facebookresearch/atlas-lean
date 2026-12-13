@@ -63,4 +63,12 @@ example : (∃ f : C(Base 1, ℂˣ), ∀ b, f b ^ 2 = discriminant b) ∧
     ¬ (∃ f : C(Base 2, ℂˣ), ∀ b, f b ^ 2 = discriminant b) := by
   rw [square_root_iff, square_root_iff]; decide
 
+-- The orientation projection is a cover even in degrees zero and one. It has just one
+-- orientation there; only for at least two points does it give both discriminant roots.
+example {n : ℕ} : IsCoveringMap (orientationProjection (n := n)) := orientation_cover
+example (a : Base 0) (b : Base 1) (c : Base 2) :
+    Nat.card (orientationProjection ⁻¹' {a}) = 1 ∧ Nat.card (orientationProjection ⁻¹' {b}) = 1 ∧
+    Nat.card (orientationProjection ⁻¹' {c}) = 2 :=
+  ⟨orientation_card_of_subsingleton a, orientation_card_of_subsingleton b, orientation_card c⟩
+
 end PlanarDiscriminantTest
