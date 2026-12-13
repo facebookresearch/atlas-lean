@@ -5,6 +5,7 @@ The map $x\mapsto x+\gamma f(x)$ changes a point along a single direction $\gamm
 - [When a linear translator gives a permutation](permutation-or-equal-fibers.md)
 - [Inverse of a permutation defined by a linear translator](inverse-map.md)
 - [Fixed points and cycle lengths of a translator permutation](lengths-of-the-cycles.md)
+- [Subfield-valued monomials](subfield-valued-monomials/README.md)
 
 ## Related results
 
