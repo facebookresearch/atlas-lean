@@ -69,8 +69,8 @@ TAXONOMY_SCHEMA = "atlas-wiki-taxonomy/v1"
 # Where a module the taxonomy does not place yet appears, so it is visible until someone places it.
 UNPLACED = {
     "slug": "not-yet-classified",
-    "title": "Not yet classified",
-    "description": "Topics added since this subject's fields were last revised.",
+    "title": "Unsorted yet",
+    "description": "Topics added since this subject's fields were last revised, listed here until an editor places them.",
     "subfields": [],
 }
 
@@ -1883,17 +1883,18 @@ def render_coverage(rows: list[tuple[str, str, str]], library_navigation: str = 
 
 
 def render_roadmap_root(taxonomy: dict, subjects: list[str], previous: str | None) -> str:
-    lines = ["# ATLAS roadmap"]
+    lines = ["# The Graph of all Maths"]
     for region, members in regions(taxonomy, subjects).items():
         lines += ["", f"## {region}", ""]
         lines += [f"- [{taxonomy['subjects'][subject]['title']}]({subject}/README.md)" for subject in members]
+    # The same pages again, by the Lean library holding their declarations: code-library navigation, not an area.
+    lines += ["", "## Lean libraries", "", "The same pages, by the Lean library that holds their declarations.", ""]
     for library, description in (
-        ("Domains", "Application-specific models and their roadmaps."),
-        ("CSLibExt", "Computer-science developments and their roadmaps."),
-        ("PhyslibExt", "Physics developments and their roadmaps."),
+        ("Domains", "application-specific models."),
+        ("CSLibExt", "computer-science developments."),
+        ("PhyslibExt", "physics developments."),
     ):
-        lines += ["", f"## {library}", "", description, "",
-                  f"- [Browse {library}](../coverage/README.md#{library.lower()})"]
+        lines.append(f"- [{library}](../coverage/README.md#{library.lower()}): {description}")
     return frontmatter([], previous) + "\n".join(lines) + "\n"
 
 
