@@ -14,10 +14,10 @@ public import MathlibExt.Probability.MarkovChain.RewardPathLaw
 
 Let $P$ be a real matrix with nonnegative entries on a finite set $S$ of states, whose entry
 $P_{s's}$ (`P s' s`) is the weight of a move from $s$ to $s'$, and let the reward laws $q_{s's}$
-(`q s' s`) be probability measures on $\mathbb R$. The finite-horizon path measure
-`pathLaw P q n s` of the first $n + 1$ states $x_0, \dots, x_n$ and the $n$ rewards
-$r_0, \dots, r_{n-1}$ takes each reward from the law of its move, as a factor of a product measure.
-So, against every function of the states, a reward can be replaced by the mean
+(`q s' s`) be probability measures on $\mathbb R$ under which the reward is integrable. The
+finite-horizon path measure `pathLaw P q n s` of the first $n + 1$ states $x_0, \dots, x_n$ and
+the $n$ rewards $r_0, \dots, r_{n-1}$ takes each reward from the law of its move, as a factor of a
+product measure. So, against every function of the states, a reward can be replaced by the mean
 $m_{x_{t+1} x_t} = \int r \, dq_{x_{t+1} x_t}(r)$ of the law of its move:
 `integral_mul_reward_pathLaw` states that the integral of $f(x_0, \dots, x_n)\, r_t$ against
 `pathLaw P q n s` equals that of $f(x_0, \dots, x_n)\, m_{x_{t+1} x_t}$, for every real function

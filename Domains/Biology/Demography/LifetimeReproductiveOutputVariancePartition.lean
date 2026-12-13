@@ -27,8 +27,8 @@ output of the path whose rewards are replaced by the mean rewards of their trans
 between-trajectory variance $\mathrm{Var}(\mathbb E[L \mid X])$ is the variance under the fixed
 reward model $R_2 = R_1 \circ R_1$, computed by the moment formula; and the within-trajectory
 variance $\mathbb E[\mathrm{Var}(L \mid X)]$ is
-$N^\top Z (P \circ (R_2 - R_1 \circ R_1))^\top \mathbf 1 \ge 0$, with its Bernoulli and Poisson
-forms.
+$N^\top Z (P \circ (R_2 - R_1 \circ R_1))^\top \mathbf 1 \ge 0$ for the fundamental matrix $N$
+and the restriction $Z$ to the living states, with its Bernoulli and Poisson forms.
 
 ## Implementation notes
 
@@ -36,7 +36,7 @@ forms.
   reward of that transition have the same integral against every function of the states
   (`RewardConditionalMean.integral_mul_reward_pathLaw`). Dominated convergence passes this to the
   lifetime outputs, and the π-λ theorem extends it from the events of the first states to the
-  σ-algebra of the whole trajectory.
+  σ-algebra of the whole trajectory of states.
 * The fixed reward model. Replacing each reward by the mean reward of its transition maps the
   process to a reward process with the same transition matrix and point-mass rewards, to which
   `lifetime_reproductive_output_moments` applies.
