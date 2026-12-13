@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.Matching.CollegeManipulation.Basic
+public import MathlibExt.GameTheory.Matching.Contracts.Admissions
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.PNat.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
@@ -33,7 +34,8 @@ most linearly and every student is acceptable to every college (`randomMarkets`)
   conditioned on the colleges outside `l`. Its probability of `c` is the sum over `m` of the
   probability that `m` draws fall in `l` and the next one is `c`, a geometric series.
 * **The induced market.** A student with the list `l` ranks the colleges of `l` by their positions
-  in `l`, then remaining unmatched, then the other colleges in a fixed order (`listPrefs`).
+  in `l`, then remaining unmatched, then the other colleges in a fixed order: the strict order
+  `orderOfList l` induced by a list report.
 * **The profile of lists.** Its law is the product of the students' laws (`profileLaw`); the
   students' lists lie in the finite set of lists of length `k`, over which the products sum to one.
 * **Regular sequences.** The `n`-th market of a sequence is indexed by `n : ℕ+`, and regularity
@@ -53,6 +55,8 @@ universe u v
 namespace MathlibExt.GameTheory.Matching.CollegeAdmissions
 
 open MathlibExt.Order Finset
+open MathlibExt.GameTheory.Matching.Contracts.Admissions
+  (orderOfList orderOfList_lt_none_iff orderOfList_lt_iff_of_mem)
 open scoped ENNReal
 
 -- A random market `(C, S, ≻_C, k, 𝒟)`: the colleges' lists, quotas and responsive orders on sets
@@ -289,81 +293,11 @@ def profileLaw [Fintype S] (R : RandomMarket S C) : PMF (S → List C) :=
           ∏ s, R.listLaw R.k (f s)) := hasSum_sum_of_ne_finset_zero hfin
     rwa [← Finset.prod_univ_sum, Finset.prod_eq_one fun s _ => sum_listLaw R R.k] at h⟩
 
--- The rank of an option for a student with the list `l`: the colleges of `l` by their positions
--- in `l`, then remaining unmatched, then the other colleges in a fixed order.
-@[nolint docBlame]
-def listRank (l : List C) : Option C → ℕ
-  | none => l.length
-  | some c => if c ∈ l then l.idxOf c else l.length + 1 + Fintype.equivFin C c
-
--- Different options have different ranks.
-theorem listRank_injective (l : List C) : Function.Injective (listRank l) := by
-  intro a b h
-  have hlt : ∀ c, c ∈ l → l.idxOf c < l.length := fun c hc => List.idxOf_lt_length_of_mem hc
-  have hsome : ∀ c, listRank l (some c) =
-      if c ∈ l then l.idxOf c else l.length + 1 + Fintype.equivFin C c := fun c => rfl
-  have hnone : listRank l none = l.length := rfl
-  cases a with
-  | none =>
-    cases b with
-    | none => rfl
-    | some c =>
-      rw [hnone, hsome] at h
-      by_cases hc : c ∈ l
-      · simp only [hc, ↓reduceIte] at h
-        exact absurd h (ne_of_gt (hlt c hc))
-      · simp only [hc, ↓reduceIte] at h
-        omega
-  | some c =>
-    cases b with
-    | none =>
-      rw [hnone, hsome] at h
-      by_cases hc : c ∈ l
-      · simp only [hc, ↓reduceIte] at h
-        exact absurd h (ne_of_lt (hlt c hc))
-      · simp only [hc, ↓reduceIte] at h
-        omega
-    | some c' =>
-      rw [hsome, hsome] at h
-      by_cases hc : c ∈ l <;> by_cases hc' : c' ∈ l
-      · simp only [hc, hc', ↓reduceIte] at h
-        rw [(List.idxOf_inj hc).1 h]
-      · simp only [hc, hc', ↓reduceIte] at h
-        have := hlt c hc
-        omega
-      · simp only [hc, hc', ↓reduceIte] at h
-        have := hlt c' hc'
-        omega
-      · simp only [hc, hc', ↓reduceIte] at h
-        have h' : (Fintype.equivFin C c : ℕ) = Fintype.equivFin C c' := by omega
-        rw [(Fintype.equivFin C).injective (Fin.ext h')]
-
--- The strict order of a student with the list `l`.
-@[nolint docBlame]
-def listPrefs (l : List C) : StrictTotalOrder (Option C) where
-  lt a b := listRank l a < listRank l b
-  irrefl _ := lt_irrefl _
-  trans := lt_trans
-  total h := lt_or_gt_of_ne fun e => h (listRank_injective l e)
-
-private theorem listPrefs_lt_none_iff (l : List C) (c : C) :
-    (listPrefs l).lt (some c) none ↔ c ∈ l := by
-  change listRank l (some c) < listRank l none ↔ c ∈ l
-  simp only [listRank]
-  split_ifs with hc
-  · exact ⟨fun _ => hc, fun _ => List.idxOf_lt_length_of_mem hc⟩
-  · exact ⟨fun h => by omega, fun h => absurd h hc⟩
-
-private theorem listPrefs_lt_iff (l : List C) {c c' : C} (hc : c ∈ l) (hc' : c' ∈ l) :
-    (listPrefs l).lt (some c) (some c') ↔ l.idxOf c < l.idxOf c' := by
-  change listRank l (some c) < listRank l (some c') ↔ _
-  simp only [listRank, hc, hc', ↓reduceIte]
-
 -- The market induced by a profile `f` of students' lists: the colleges' side of the random
--- market, and each student `s` with the order of the list `f s`.
+-- market, and each student `s` with the strict order `orderOfList (f s)` of the list `f s`.
 @[nolint docBlame]
 def inducedMarket (R : RandomMarket S C) (f : S → List C) : ResponsiveMarket S C :=
-  { R.market with studentPrefs := fun s => listPrefs (f s) }
+  { R.market with studentPrefs := fun s => orderOfList (f s) }
 
 end RandomMarket
 
@@ -464,7 +398,7 @@ def randomMarkets :
       fun l hl => nodup_of_listLaw_ne_zero R R.k R.k_le_card l hl,
       fun hu l l' hl hlen hl' hlen' =>
         listLaw_eq_of_uniform R hu R.k R.k_le_card l l' hl hlen hl' hlen'⟩,
-      fun _ _ => rfl, fun R f => ⟨rfl, rfl, rfl, fun s c => listPrefs_lt_none_iff (f s) c,
-        fun s _ _ hc hc' => listPrefs_lt_iff (f s) hc hc'⟩, fun _ _ _ _ _ _ => Iff.rfl⟩⟩
+      fun _ _ => rfl, fun R f => ⟨rfl, rfl, rfl, fun _ _ => orderOfList_lt_none_iff,
+        fun _ _ _ hc hc' => orderOfList_lt_iff_of_mem hc hc'⟩, fun _ _ _ _ _ _ => Iff.rfl⟩⟩
 
 end MathlibExt.GameTheory.Matching.CollegeAdmissions
