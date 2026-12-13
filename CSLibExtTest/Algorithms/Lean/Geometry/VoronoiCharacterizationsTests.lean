@@ -127,13 +127,13 @@ example : point 1 0 ∈ intrinsicInterior ℝ (voronoiClosedEdge threeSites two_
   ext k
   rw [mem_ofPred_eq, Metric.mem_sphere, mem_insert_iff, mem_singleton_iff]
   fin_cases k
-  · show dist (point 0 0) (point 1 0) = 1 ↔ (0 : Fin 3) = 0 ∨ (0 : Fin 3) = 1
+  · change dist (point 0 0) (point 1 0) = 1 ↔ (0 : Fin 3) = 0 ∨ (0 : Fin 3) = 1
     rw [h0]
     simp
-  · show dist (point 2 0) (point 1 0) = 1 ↔ (1 : Fin 3) = 0 ∨ (1 : Fin 3) = 1
+  · change dist (point 2 0) (point 1 0) = 1 ↔ (1 : Fin 3) = 0 ∨ (1 : Fin 3) = 1
     rw [h1]
     simp
-  · show dist (point 0 2) (point 1 0) = 1 ↔ (2 : Fin 3) = 0 ∨ (2 : Fin 3) = 1
+  · change dist (point 0 2) (point 1 0) = 1 ↔ (2 : Fin 3) = 0 ∨ (2 : Fin 3) = 1
     simp only [h2, false_iff]
     decide
 

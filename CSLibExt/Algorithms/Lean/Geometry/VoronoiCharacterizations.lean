@@ -116,36 +116,11 @@ private theorem setOf_tangentPlane_eq_upperEnvelope (q : Plane) :
   ext k
   exact tangentPlane_eq_upperEnvelope_iff (hn := hn) q k
 
--- Exactly the sites `i` and `j` are nearest to `q`.
-private theorem setOf_mem_voronoiDiagram_eq_pair_iff {q : Plane} {i j : Fin n} (hij : i ≠ j) :
-    {k | q ∈ voronoiDiagram sites hn k} = {i, j} ↔
-      dist q (sites i) = dist q (sites j) ∧
-        ∀ k, k ≠ i → k ≠ j → dist q (sites i) < dist q (sites k) := by
-  simp only [Set.ext_iff, mem_ofPred_eq, mem_insert_iff, mem_singleton_iff,
-    mem_voronoiDiagram_iff]
-  constructor
-  · intro h
-    have hi := (h i).mpr (Or.inl rfl)
-    have hj := (h j).mpr (Or.inr rfl)
-    refine ⟨le_antisymm (hi j) (hj i), fun k hki hkj => (hi k).lt_of_ne ?_⟩
-    intro heq
-    exact (h k).not.mpr (not_or.mpr ⟨hki, hkj⟩) fun l => heq ▸ hi l
-  · rintro ⟨heq, hlt⟩ k
-    have hi : ∀ l, dist q (sites i) ≤ dist q (sites l) := by
-      intro l
-      by_cases hli : l = i
-      · simp [hli]
-      by_cases hlj : l = j
-      · simp [hlj, heq]
-      exact (hlt l hli hlj).le
-    constructor
-    · intro hk
-      by_contra! h
-      exact (hlt k h.1 h.2).not_ge (hk i)
-    · rintro (rfl | rfl)
-      · exact hi
-      · rw [← heq]
-        exact hi
+-- The indices whose closed cells contain `q` are its nearest sites.
+private theorem setOf_mem_voronoiDiagram (q : Plane) :
+    {k | q ∈ voronoiDiagram sites hn k} = ↑(voronoiNearestSites sites hn q) := by
+  ext k
+  exact mem_voronoiNearestSites_iff.symm
 
 /-- **Voronoi diagram as a projected upper envelope.** Let $P$ be a set of $n \ge 2$ distinct
 points $p_1, \dots, p_n$ in $\mathbb{R}^2$. For $p = (a, b) \in P$ let $h(p)$ be the plane
@@ -183,8 +158,8 @@ theorem voronoiDiagram_eq_projection_upperEnvelope :
   · ext q
     exact tangentPlane_eq_upperEnvelope_iff q i
   · ext q
-    rw [mem_ofPred_eq, setOf_tangentPlane_eq_upperEnvelope (hn := hn), mem_voronoiEdge_iff]
-    exact and_congr_right setOf_mem_voronoiDiagram_eq_pair_iff
+    rw [mem_ofPred_eq, setOf_tangentPlane_eq_upperEnvelope (hn := hn), setOf_mem_voronoiDiagram,
+      ← Finset.coe_pair, Finset.coe_inj, mem_voronoiEdge_iff_voronoiNearestSites]
   · ext q
     rw [mem_ofPred_eq, setOf_tangentPlane_eq_upperEnvelope (hn := hn), mem_voronoiVertices_iff,
       Nat.succ_le_iff, Set.two_lt_ncard_iff (Set.toFinite _)]
@@ -232,14 +207,6 @@ private theorem setOf_mem_sphere_emptyCircleRadius (q : Plane) :
       {k | q ∈ voronoiDiagram sites hn k} := by
   ext k
   exact mem_sphere_emptyCircleRadius_iff (hn := hn) q k
-
-private theorem sq_dist_sub_sq_dist (x a b : Plane) :
-    dist x a ^ 2 - dist x b ^ 2 = 2 * ⟪b - a, x⟫ - (‖b‖ ^ 2 - ‖a‖ ^ 2) := by
-  rw [dist_eq_norm, dist_eq_norm, ← real_inner_self_eq_norm_sq (x - a),
-    ← real_inner_self_eq_norm_sq (x - b), ← real_inner_self_eq_norm_sq a,
-    ← real_inner_self_eq_norm_sq b]
-  simp only [inner_sub_left, inner_sub_right, real_inner_comm x a, real_inner_comm x b]
-  ring
 
 -- An open Voronoi edge is the relative interior of the closed edge.
 private theorem intrinsicInterior_voronoiClosedEdge (i j : Fin n) :
@@ -355,9 +322,11 @@ Source: D. M. Mount, *CMSC 754: Computational Geometry*, lecture notes, Universi
 Spring 2020: Lecture 11, p. 69 (the empty circle properties of the edges and vertices of the
 Voronoi diagram), and Lecture 12, p. 76 (the proof of the empty circle property of the Delaunay
 triangulation, which gives the converse for edges: the centre of an empty circle through $p_i$ and
-$p_j$ lies on their Voronoi edge). The converse for vertices, the description of the sites on
-$C_P(q)$ for every $q$, and the identification of the open edges with the relative interiors of
-the closed edges are derived here. -/
+$p_j$ lies on their Voronoi edge). The source has the converse for vertices when no four sites are
+cocircular, through the Delaunay triangulation (Lecture 13, p. 80). The converse for vertices
+without that assumption, the description of the sites on $C_P(q)$ for every $q$, and the
+identification of the open edges with the relative interiors of the closed edges are derived
+here. -/
 theorem voronoi_emptyCircle (q : Plane) :
     IsGreatest {ρ : ℝ | ∀ k, sites k ∉ Metric.ball q ρ} (emptyCircleRadius sites q) ∧
     (∀ k, sites k ∈ Metric.sphere q (emptyCircleRadius sites q) ↔
@@ -377,8 +346,8 @@ theorem voronoi_emptyCircle (q : Plane) :
       Set.two_lt_ncard_iff (Set.toFinite _)]
     simp only [mem_ofPred_eq]
   · rw [intrinsicInterior_voronoiClosedEdge, setOf_mem_sphere_emptyCircleRadius (hn := hn),
-      mem_voronoiEdge_iff]
-    exact and_congr_right fun h => (setOf_mem_voronoiDiagram_eq_pair_iff h).symm
+      setOf_mem_voronoiDiagram, ← Finset.coe_pair, Finset.coe_inj,
+      mem_voronoiEdge_iff_voronoiNearestSites]
   · obtain ⟨a, b, c, ha, hb, hc, hab, hac, hbc⟩ := mem_voronoiVertices_iff.mp hq
     exact ⟨a, b, c, hab, hac, hbc, (mem_sphere_emptyCircleRadius_iff q a).2 ha,
       (mem_sphere_emptyCircleRadius_iff q b).2 hb, (mem_sphere_emptyCircleRadius_iff q c).2 hc,
