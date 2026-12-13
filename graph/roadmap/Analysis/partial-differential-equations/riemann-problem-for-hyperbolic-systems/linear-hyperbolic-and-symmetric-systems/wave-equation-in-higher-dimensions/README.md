@@ -4,6 +4,7 @@ The unit-speed wave equation on Euclidean space: its spherical means, the sphere
 
 - [Classical wave Cauchy problem in Euclidean space](classical-wave-cauchy-problem.md)
 - [Spherical mean](spherical-mean.md)
+- [Wave speed and initial velocity from a spherical patch](wave-speed-and-initial-velocity-from-a-spherical-patch.md)
 - [Sine and cosine propagators for the free wave equation](sine-and-cosine-wave-propagators.md)
 - [Euler–Poisson–Darboux equation for spherical means of waves](euler-poisson-darboux-equation.md)
 - [Wave propagators as spherical means in three dimensions](wave-propagators-as-spherical-means-in-three-dimensions.md)
