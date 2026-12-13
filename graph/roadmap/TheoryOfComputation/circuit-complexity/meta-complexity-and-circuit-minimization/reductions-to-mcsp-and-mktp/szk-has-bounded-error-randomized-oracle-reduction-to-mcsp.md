@@ -29,4 +29,4 @@ On a no-instance, each trial succeeds with probability below $2^{-n}$. On a yes-
 
 ## Sources
 
-- E. Allender and B. Das, "Zero Knowledge and Circuit Minimization", *Information and Computation* 256:2–8, 2017, https://doi.org/10.1016/j.ic.2017.04.004, Section 4, Theorem 4.
+- E. Allender and B. Das, "Zero Knowledge and Circuit Minimization", *Information and Computation* 256:2–8, 2017, https://doi.org/10.1016/j.ic.2017.04.004; read in the accepted manuscript, Rutgers University, https://doi.org/10.7282/T38K7CJT, numbering and page numbers of that version: Section 4, Theorem 4 and its proof, pp. 6–7.
