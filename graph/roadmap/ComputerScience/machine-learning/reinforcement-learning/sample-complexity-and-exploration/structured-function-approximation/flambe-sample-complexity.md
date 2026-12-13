@@ -16,6 +16,12 @@ trajectories and runs in polynomial time with polynomially many calls to MLE and
 
 The source's claims beyond the statement above. "FLAMBE does not require any reachability assumptions, unlike these previous results" and "our bound scales with the number of actions $K$" (Section 5.2, p. 8). Under stronger hypotheses: "Theorem 3. Fix $\delta \in (0, 1)$. If $M$ admits a simplex factorization with embedding dimension $d_{LV}$, Assumption 1 holds, and all $\phi \in \Phi$ satisfy $\phi(x, a) \in \Delta([d_{LV}])$, then FLAMBE with Algorithm 3 as the subroutine and appropriate setting of $J_{\max}$ and $n$ computes a model $\hat M$ such that (1) holds with probability at least $1 - \delta$. The total number of trajectories collected is $\tilde O\big(H^{11} K^5 d_{LV}^5 \log(|\Phi||\Upsilon|/\delta)/\varepsilon^3\big)$." (Section 5.2, p. 9.) With "Assumption 2 (Reachability). There exists a constant $\eta_{\min} > 0$ such that $\forall h \in \{0, \dots, H - 1\}, z \in \mathcal Z_h : \max_\pi \mathbb P[z_{h+1} = z \mid \pi, M] \ge \eta_{\min}$": "Theorem 4. Fix $\delta \in (0, 1)$. In the setup of Theorem 3 with Assumption 2, a version of FLAMBE (described in Appendix D) computes a model $\hat M$ such that (1) holds with probability $1 - \delta$. The algorithm collects $\mathrm{poly}(d_{LV}, H, K, 1/\eta_{\min}, 1/\varepsilon, \log(|\Phi||\Upsilon|/\delta))$ trajectories and runs in polynomial time with $H$ calls to MLE." and "this instantiation of FLAMBE does not require that the function classes support efficient sampling, i.e., we do not use SAMP" (Section 5.2, p. 9). Theorem 4 and Assumption 2 appear only in the authors' arXiv version (v2), not in the NeurIPS 2020 version; that version is unrefereed.
 
+## Expansion
+
+This page becomes ready once the proof prerequisite below has a page, linked under `## Proof depends on`.
+
+- Proof prerequisite: a bound on $\sum_{t=1}^{T} \operatorname{tr}(X_t M_{t-1}^{-1})$ for positive semidefinite $X_t$ with $\operatorname{tr}(X_t) \le 1$ and $M_0 = \lambda I$ with $0 < \lambda < 1$, which the source applies through Lemma 26 in the proof of Corollary 8 to bound the number of outer iterations. A page needs a source that settles it.
+
 ## Depends on
 
 - [Low-rank MDP](low-rank-mdp.md)
