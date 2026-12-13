@@ -1,8 +1,8 @@
 # Minimax regret lower bound for episodic MDPs with stage-dependent transitions
 
-Every learning algorithm has expected regret at least $\frac{1}{48\sqrt6}\sqrt{H^3SAT}$ after $T \ge HSA$ episodes on some episodic MDP with $S$ states, $A$ actions, horizon $H$, stage-dependent transitions and rewards in $[0,1]$, when $A \ge 2$, $S \ge 6$, $S$ and $A$ fit a full $A$-ary tree and $H$ is at least three times its depth. Here $T$ counts episodes, not steps.
+Every learning algorithm has expected regret at least $\frac{1}{48\sqrt6}\sqrt{H^3SAT}$ after $T \ge HSA$ episodes on some episodic MDP with $S$ states, $A$ actions, horizon $H$, stage-dependent transitions and rewards in $[0,1]$, when $A \ge 2$, $S \ge 6$, $S$ and $A$ fit a full $A$-ary tree and $H \ge 3d$, where the tree has $d$ levels. Here $T$ counts episodes, not steps.
 
-Assume $S \ge 6$, $A \ge 2$, that $S = 3 + (A^d - 1)/(A - 1)$ for an integer $d$, and that $H \ge 3d$. Consider [episodic MDPs](../episodic-mdp-with-stage-dependent-transitions.md) with $S$ states, $A$ actions, horizon $H$, stage-dependent kernels $p_h$, rewards $r_h(s, a) \in [0, 1]$ and an initial distribution $\mu$, and the [expected regret](../online-episodic-learning-and-regret.md) after $T$ episodes
+Assume $S \ge 6$, $A \ge 2$, that $S = 3 + (A^d - 1)/(A - 1)$ for an integer $d$, and that $H \ge 3d$. Consider [episodic MDPs](../episodic-mdp-with-stage-dependent-transitions.md) with $S$ states, $A$ actions, horizon $H$, stage-dependent kernels $p_h$ (written $P_h$ on the linked page), rewards $r_h(s, a) \in [0, 1]$ and an initial distribution $\mu$, and the [expected regret](../online-episodic-learning-and-regret.md) after $T$ episodes
 
 $$
 \mathcal{R}_T(\pi, M) = \mathbb{E}_{\pi, M}\Big[\sum_{t=1}^{T} \big(\rho^\star - \rho^{\pi, t}\big)\Big],
@@ -24,7 +24,7 @@ $$
 
 - [Hard instances for the episodic regret lower bound](hard-instances-for-the-episodic-regret-lower-bound.md)
 - [Kullback–Leibler divergence between the histories of two episodic MDPs](kl-divergence-between-episode-histories.md)
-- [Divergence between the expectations of a function with values in the unit interval](../../../../../InformationTheory/information-inequalities/data-processing-inequality/kl-div-ge-binary-kl-of-expectations.md)
+- [Relative entropy bounds the binary relative entropy of expectations](../../../../../InformationTheory/information-inequalities/data-processing-inequality/kl-div-ge-binary-kl-of-expectations.md)
 - [Pinsker's inequality for probability measures](../../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/of-real-two-mul-total-variation-dist-sq.md)
 - [Bernoulli divergence near one half](bernoulli-divergence-near-one-half.md)
 

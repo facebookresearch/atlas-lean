@@ -1,21 +1,22 @@
 # Bernoulli divergence near one half
 
-For $p, q \in [0, 1]$ let $\mathrm{kl}(p, q) = p \log \frac pq + (1 - p) \log \frac{1 - p}{1 - q}$ be the
-Kullback–Leibler divergence between the Bernoulli distributions with means $p$ and $q$ (natural logarithm). Then for
-every $\varepsilon \in [0, 1/4]$,
+For every $\varepsilon \in [0, 1/4]$, the [binary relative entropy](../../../../../InformationTheory/information-inequalities/binary-relative-entropy/binary-relative-entropy.md) satisfies
 
-$$\mathrm{kl}\bigl(\tfrac12, \tfrac12 + \varepsilon\bigr) \le 4 \varepsilon^2 .$$
-
-Indeed $\mathrm{kl}(\frac12, \frac12 + \varepsilon) = -\frac12 \log(1 - 4\varepsilon^2) \le \frac{2\varepsilon^2}{1 - 4\varepsilon^2}$, and
-$1 - 4\varepsilon^2 \ge 3/4 > 1/2$.
+$$\mathrm{kl}\bigl(\tfrac12 \,\big\|\, \tfrac12 + \varepsilon\bigr) \le 4 \varepsilon^2 .$$
 
 ## Depends on
 
-None.
+- [Binary relative entropy](../../../../../InformationTheory/information-inequalities/binary-relative-entropy/binary-relative-entropy.md)
 
 ## Proof depends on
 
 None.
+
+## Proof outline
+
+With the natural logarithm, $\mathrm{kl}(\frac12 \,\|\, \frac12 + \varepsilon) = -\frac12 \log(1 - 4\varepsilon^2)$, and
+$-\log(1 - x) \le \frac{1}{1 - x} - 1$ for $0 < x < 1$ gives the bound $\frac{2\varepsilon^2}{1 - 4\varepsilon^2}$; for
+$\varepsilon \le 1/4$, $1 - 4\varepsilon^2 \ge 3/4 > 1/2$.
 
 ## Sources
 

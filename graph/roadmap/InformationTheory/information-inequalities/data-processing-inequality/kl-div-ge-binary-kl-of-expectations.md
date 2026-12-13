@@ -1,31 +1,32 @@
-# Divergence between the expectations of a function with values in the unit interval
+# Relative entropy bounds the binary relative entropy of expectations
 
 Let $P_1$ and $P_2$ be probability measures on a measurable space $(\Omega, \mathcal F)$, and let $Z : \Omega \to [0, 1]$ be
 measurable, with expectations $\mathbb E_1[Z]$ and $\mathbb E_2[Z]$ under $P_1$ and $P_2$. Then
 
 $$
-\mathrm{KL}(P_1, P_2) \ge \mathrm{kl}\bigl(\mathbb E_1[Z], \mathbb E_2[Z]\bigr),
+D(P_1 \,\|\, P_2) \ge \mathrm{kl}\bigl(\mathbb E_1[Z] \,\big\|\, \mathbb E_2[Z]\bigr),
 $$
 
-an inequality in $[0, \infty]$. Here $\mathrm{KL}$ is the [relative entropy](../../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
-and $\mathrm{kl}(p, q) = p \log \frac pq + (1 - p) \log \frac{1 - p}{1 - q}$, for $p, q \in [0, 1]$, is the relative entropy
-of the Bernoulli distribution with mean $p$ with respect to the one with mean $q$ (natural logarithm, $0 \log 0 = 0$, and
-$\mathrm{kl}(p, q) = \infty$ when $p > 0 = q$ or $p < 1 = q$).
-
-For an event $E$, taking $Z = \mathbf 1_E$ gives $\mathrm{KL}(P_1, P_2) \ge \mathrm{kl}(P_1(E), P_2(E))$, the
-[data-processing inequality](kl-div-map-le.md) for the indicator of $E$. The general case follows by applying that
-case on $\Omega \times [0, 1]$, with the Lebesgue measure $\lambda$ on the second factor, to
-$E = \{(\omega, x) : x \le Z(\omega)\}$: then $(P_j \otimes \lambda)(E) = \mathbb E_j[Z]$ and
-$\mathrm{KL}(P_1 \otimes \lambda, P_2 \otimes \lambda) = \mathrm{KL}(P_1, P_2)$.
+an inequality in $[0, \infty]$, where $D$ is the [relative entropy](../../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md) and $\mathrm{kl}$ the
+[binary relative entropy](../binary-relative-entropy/binary-relative-entropy.md).
 
 ## Depends on
 
 - [Relative entropy of measures](../../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
+- [Binary relative entropy](../binary-relative-entropy/binary-relative-entropy.md)
 
 ## Proof depends on
 
 - [Data-processing inequality for the Kullback–Leibler divergence](kl-div-map-le.md)
 - [Chain rule for the relative entropy](../../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div-comp-prod-eq-add.md)
+
+## Proof outline
+
+On $\Omega \times [0, 1]$, with the Lebesgue measure $\lambda$ on the second factor, take
+$E = \{(\omega, x) : x \le Z(\omega)\}$. The product with $\lambda$ does not change the relative entropy,
+$D(P_1 \otimes \lambda \,\|\, P_2 \otimes \lambda) = D(P_1 \,\|\, P_2)$; the data-processing inequality for the indicator of
+$E$ bounds this below by the binary relative entropy of $(P_1 \otimes \lambda)(E)$ and $(P_2 \otimes \lambda)(E)$; and by
+Fubini's theorem $(P_j \otimes \lambda)(E) = \mathbb E_j[Z]$.
 
 ## Sources
 
