@@ -146294,7 +146294,7 @@
 "MeasureTheory.doubleCosetCutoff_integrable_and_integral": "64200eeaf99ab21c",
 "MeasureTheory.doubleCosetCutoff_nonneg": "f5ede8b95a2c65e2",
 "MeasureTheory.ewma": "6933b8697a8eb771",
-"MeasureTheory.exists_ae_zero_with_prescribed_arithmetic_samples": "6afd5cbbe3a7ce29",
+"MeasureTheory.exists_ae_zero_with_prescribed_arithmetic_samples": "6f71442b12c5ba57",
 "MeasureTheory.exists_continuous_cutoff_of_isClosedEmbedding": "7052ac87f001e09c",
 "MeasureTheory.exists_continuous_cutoff_of_subset_mul": "194932ea8671d5ff",
 "MeasureTheory.exists_gt_not_mem_of_volume_lt_top": "fb996ec64d640fda",
