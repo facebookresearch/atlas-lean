@@ -56,12 +56,12 @@ private theorem tangent (a b c d : ℝ) (pa : 0 < a) (pb : 0 < b) (pc : 0 ≤ c)
   · rintro ⟨rfl,rfl⟩; rfl
 
 /-- **An endogenous ratio threshold characterizes every optimal fractional cut.**
-Suppose a feasible reference split has positive left and right masses $a,b$.
-It maximizes the directional two-ticket product if and only if labels with
-$b p_i>a q_i$ go entirely left and labels with $b p_i<a q_i$ entirely right.
-At any such maximizing split, a competitor ties exactly when it fixes all strict
-labels and preserves the two retained totals. Tied labels may exchange mass. This
-is a product objective, not a max-min balance of the two retained totals.
+On finitely many labels, suppose a feasible reference split has positive left and right masses
+$a,b$. It maximizes the directional two-ticket product if and only if labels with $b p_i>a q_i$
+go entirely left and labels with $b p_i<a q_i$ entirely right. At any such maximizing split, a
+competitor ties exactly when it fixes all strict labels and preserves the two retained totals.
+Tied labels may exchange mass. This is a product objective, not a max-min balance of the two
+retained totals.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37, p. 31. Vadhan defines cuts for graph endpoints. The self-consistent
