@@ -1,5 +1,9 @@
 # Polynomial maps between affine spaces
 
+## Polynomial dynamics
+
+- [Dense orbits of affine plane endomorphisms](dense-orbits-of-affine-plane-endomorphisms/README.md)
+
 ## Mv Polynomial
 
 - [Regular functions](regular-function.md)
