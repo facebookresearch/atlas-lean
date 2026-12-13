@@ -18,7 +18,7 @@ This node is still to be broken down. A good expansion states and links:
 - the spectral sequence of a filtered cochain complex and of a double complex, and its degeneration criteria
   (Neukirch–Schmidt–Wingberg, Chapter II, §§1–3, pp. 97–110);
 - the double complex $C^{pq} = C^p(G/H, H^0(H, X^q(G, A)))$ of the proof of (2.4.1), whose columns are acyclic
-  because $H^0(H, X^q)$ is an [induced](induced-modules-are-cohomologically-trivial.md) $G/H$-module, and the
+  because $H^0(H, X^q)$ is an [induced](induced-modules-and-shapiro-s-lemma/induced-modules-are-cohomologically-trivial.md) $G/H$-module, and the
   identification of its $E_2$-terms and abutment;
 - the edge maps and the five term sequence they give, matching the
   [five term exact sequence](five-term-exact-sequence.md).
@@ -32,7 +32,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Induced modules are cohomologically trivial](induced-modules-are-cohomologically-trivial.md), for the
+- [Induced modules are cohomologically trivial](induced-modules-and-shapiro-s-lemma/induced-modules-are-cohomologically-trivial.md), for the
   acyclicity of the columns of the double complex
 
 ## Sources

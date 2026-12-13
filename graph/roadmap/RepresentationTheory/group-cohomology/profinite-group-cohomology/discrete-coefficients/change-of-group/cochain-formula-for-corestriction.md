@@ -24,14 +24,14 @@ $N_{G/U} \colon A^U \to A^G$.
 
 ## Proof depends on
 
-- [Shapiro's lemma for profinite groups](../shapiro-s-lemma.md), for the cochain-level description of
+- [Shapiro's lemma for profinite groups](../induced-modules-and-shapiro-s-lemma/shapiro-s-lemma.md), for the cochain-level description of
   $\mathrm{sh}$ used in the degree-one computation of Proposition (1.6.5)
 - [Naturality of the connecting homomorphism](../naturality-of-the-connecting-homomorphism.md), for the dimension
   shifting from degree one: $\nu_*$ commutes with the connecting homomorphisms, and the cochain map
   $\operatorname{cor}$ does by the same cochain-level argument (the proof of Proposition (1.5.2))
 - [The long exact cohomology sequence](../long-exact-cohomology-sequence.md) and
-  [Induced modules are acyclic](../induced-modules-are-acyclic.md), for the dimension shifting
-- [Induced modules are cohomologically trivial](../induced-modules-are-cohomologically-trivial.md), for
+  [Induced modules are acyclic](../induced-modules-and-shapiro-s-lemma/induced-modules-are-acyclic.md), for the dimension shifting
+- [Induced modules are cohomologically trivial](../induced-modules-and-shapiro-s-lemma/induced-modules-are-cohomologically-trivial.md), for
   $H^n(U, A) = H^n(X^\bullet(G, A)^U)$
 
 ## Sources
