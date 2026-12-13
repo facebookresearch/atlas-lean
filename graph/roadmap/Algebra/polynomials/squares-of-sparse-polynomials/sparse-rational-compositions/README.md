@@ -1,5 +1,5 @@
 # Sparse rational compositions
 
-A rational function may have a presentation with few monomials even when its numerator and denominator share a factor. Fuchs and Zannier use the number of monomials in such a presentation to bound the degree of the outer map in a decomposition.
+Over an algebraically closed field of characteristic zero, write a rational function as a quotient of two polynomials, which may share a factor. Fuchs and Zannier give a bound on the outer degree that depends only on the total number of terms in this presentation, provided the inner function is not a linear fractional image of $ax^n+bx^{-n}$.
 
 - [Outer degree of a sparse rational composition](outer-degree-bound.md)
