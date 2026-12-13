@@ -34,7 +34,7 @@ example (f : ℝ → ℝ) (hf : Integrable f) : ∀ᵐ x ∂volume.restrict (Icc
     Tendsto (fun n : ℕ ↦ |f (x + n)|) atTop (𝓝 0) := by
   simpa only [Real.norm_eq_abs] using ae_tendsto_unit_interval_nat_samples_zero hf.norm
 
--- A representative of zero can sample to one at the integers and zero at the half-integers.
+-- A representative of zero can sample to one at each natural n and to zero at each n + 1/2.
 example : ∃ f : ℝ → ℝ, Integrable f ∧ f =ᵐ[volume] 0 ∧
     (∀ n : ℕ, f n = 1) ∧ ∀ n : ℕ, f (1 / 2 + n) = 0 := by
   obtain ⟨f, _, hi, he, hs⟩ := exists_ae_zero_with_prescribed_arithmetic_samples

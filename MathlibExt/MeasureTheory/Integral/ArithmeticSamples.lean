@@ -17,7 +17,7 @@ import Mathlib.Algebra.Group.Subgroup.ZPowers.Lemmas
 
 Integrating the sum of the sampled norms over a cell unfolds it to the integral over the
 whole line. The almost-everywhere conclusion is independent of the representative, but individual
-exceptional starting points are not: a periodic representative of zero can prescribe them.
+exceptional starting points are not: a representative of zero can prescribe them.
 -/
 
 public section
@@ -27,7 +27,7 @@ open scoped ENNReal Topology
 
 namespace MeasureTheory
 
-/-- **Two-sided arithmetic samples of an integrable function are absolutely summable.**
+/-- **For a.e. starting point in the cell, two-sided arithmetic samples are absolutely summable.**
 Let $f$ be a Lebesgue integrable function on the real line with values in a normed additive
 commutative group. Fix $a\in\mathbb R$ and a spacing $h>0$. Integrating the sum of the norms
 $\|f(x+kh)\|$, $k\in\mathbb Z$, over $(a,a+h]$ gives the integral of $\|f\|$ over the
@@ -75,7 +75,7 @@ theorem ae_tendsto_unit_interval_nat_samples_zero {f : ℝ → ℝ} (hf : Integr
   simpa only [Function.comp_def, Int.cast_natCast] using
     (hx.comp_injective (Nat.cast_injective (R := ℤ))).tendsto_atTop_zero
 
-/-- **Any Borel null set of starting points in a half-open cell can defeat integer sampling.**
+/-- **Any Borel null set in $[0,1)$ can be the set of starting points where all samples equal one.**
 For each Borel null set $B$ in the real line there is a measurable integrable real function that
 is zero almost everywhere on the line. For every $x\in[0,1)$ its values at $x+n$, for all
 natural $n$, are identically one if $x\in B$ and identically zero otherwise.
