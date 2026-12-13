@@ -2,7 +2,7 @@
 
 A lattice $\Gamma$ in a locally compact group $G$ is a discrete subgroup such that the left-coset space $G / \Gamma$, with its quotient topology and Borel measurable structure, carries a nonzero finite $G$-invariant regular Borel measure; it is uniform (cocompact) if $G / \Gamma$ is compact and nonuniform otherwise. A lattice in a finite-dimensional real smooth Lie group with semisimple Lie algebra is irreducible if $G$ is not compact and $\Gamma N$ is dense in $G$ for every noncompact closed normal subgroup $N$ of the identity component $G^\circ$.
 
-Let $G$ be a locally compact second-countable Hausdorff topological group (for instance, a real Lie group) with its Borel measurable structure and a left Haar measure $\mu$.
+Let $G$ be a locally compact second-countable Hausdorff topological group with its Borel measurable structure and a left Haar measure $\mu$.
 
 **Definition (Lattices).**
 
