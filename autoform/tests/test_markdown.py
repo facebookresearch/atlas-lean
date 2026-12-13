@@ -1762,6 +1762,10 @@ def test_retarget_links_reads_a_destination_the_site_ends_before_the_loose_readi
         ("See [A](` a.md `).\n", "a.md"),
         ("See [A](a.md`x`).\n", "a.mdx"),
         ("See [A](b.md){: href=Euler's.md}.\n", "Euler's.md"),
+        # The same value ended at a tab, which the site expands to blanks first, and one holding a '#' escaped, which
+        # the site reads before the list.
+        ("See [A](b.md){: href=Euler's.md\ttarget=_blank}.\n", "Euler's.md"),
+        ("See [A](b.md){: href=Lemma.md\\#proof}.\n", "Lemma.md#proof"),
     ],
 )
 def test_retarget_links_reads_an_address_the_site_writes_from_a_code_span_or_an_attribute_list(

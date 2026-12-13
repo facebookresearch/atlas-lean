@@ -1632,9 +1632,10 @@ _PUNCTUATION = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
 _OPENED = re.compile(rf"\](?:\(|:){_PAST_BREAK}(<{_PAST_BREAK})?")
 #: A destination in angle brackets, up to the '>' that closes them, across a line break.
 _ANGLED = re.compile(r"[^<>]*")
-#: A value an attribute list gives a link's address, read unquoted, as it reads one up to a blank, an '=' or the
-#: '}' that ends the list: once taking each escape whole, as the site reads escapes before the list, and once not.
-_ATTRIBUTE_VALUE = re.compile(r"\bhref=(?=((?:\\.|[^ =}\n\\])*))([^ =}\n]*)")
+#: A value an attribute list gives a link's address, read unquoted, as it reads one up to a blank, a tab among them
+#: since the site expands tabs first, an '=' or the '}' that ends the list: once taking each escape whole, as the
+#: site reads escapes before the list, and once not.
+_ATTRIBUTE_VALUE = re.compile(r"\bhref=(?=((?:\\.|[^ \t=}\n\\])*))([^ \t=}\n]*)")
 #: A destination up to its first '}' that no backslash escapes.
 _BEFORE_BRACE = re.compile(r"(?:\\.|[^\\}])*", re.DOTALL)
 
@@ -1669,12 +1670,14 @@ def _cut_readings(destination: str) -> set[str]:
     deletes and the '<' before it and the '>' after it, as the site strips a definition's angle brackets; with each
     code span in it read as its text without the blanks around it, which the site writes into an address in its place;
     and up to its first '}' no backslash escapes, where an attribute list's value ends, as the site reads escapes
-    first, or up to each '<' in it, where raw HTML it is written in or a comment can end it."""
+    first, or up to each '<' in it, where raw HTML it is written in or a comment can end it; and each of those with
+    its escapes read, as an escaped '#' is a fragment's to the site."""
 
     text = destination.replace("\x02", "").replace("\x03", "").lstrip("<")
     ends = [index for index, character in enumerate(text) if character == "<"] + [_BEFORE_BRACE.match(text).end()]
     cuts = {text, _CODE_SPAN.sub(lambda span: span[2].strip() if span[1] else span[0], text)}
     cuts |= {text[:end] for end in ends}
+    cuts |= {_ESCAPED.sub(r"\1", cut) for cut in cuts}
     return {cut.rstrip(">") for cut in cuts} - {""}
 
 
