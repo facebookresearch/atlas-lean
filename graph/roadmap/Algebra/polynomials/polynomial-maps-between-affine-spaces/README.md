@@ -9,6 +9,7 @@
 - [Jacobian matrix of a regular function](jacobian.md)
 - [Composition of regular functions](comp.md)
 - [The identity is a left unit for composition](id-comp.md)
+- [Three-dimensional kernels over a degree-eight extension](three-dimensional-kernels-over-degree-eight/README.md)
 - [The identity is a right unit for composition](comp-id.md)
 - [Associativity of composition of regular functions](comp-assoc.md)
 - [Evaluation of a regular function at a point](aeval.md)
