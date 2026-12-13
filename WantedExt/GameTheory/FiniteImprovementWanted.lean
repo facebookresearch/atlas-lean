@@ -22,10 +22,9 @@ costs `cost`, no infinite sequence of strictly improving unilateral moves exists
 only if the improving-move relation is well founded. If there are finitely many strategy
 profiles and the game has a generalized ordinal potential, then it has the finite
 improvement property. If there are finitely many strategy profiles and the game has the
-finite improvement property, then it has a pure Nash equilibrium reachable from every
-profile: from each starting profile, some pure Nash equilibrium can be reached in zero
-or more strictly improving unilateral moves. A weighted potential with all weights
-positive is an ordinal potential (positivity of the weights is part of
+finite improvement property, then from each starting profile, some pure Nash equilibrium
+can be reached in zero or more strictly improving unilateral moves. A weighted potential
+with all weights positive is an ordinal potential (positivity of the weights is part of
 `IsWeightedPotential`).
 
 Finiteness is the page's hypothesis for the potential-to-FIP and FIP-to-Nash claims;
