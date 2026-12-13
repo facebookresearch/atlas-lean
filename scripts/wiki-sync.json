@@ -131849,6 +131849,8 @@
 "MathlibExt.InformationTheory.NormalizedKLTestBound.ofReal_integral_le_klDiv": "5f9c34329dfdc72b",
 "MathlibExt.InformationTheory.NormalizedKLTestBound.twoPointScore": "600127efd2fd11a4",
 "MathlibExt.InformationTheory.NormalizedKLTestBound.uniformBool": "4803db7295e49558",
+"MathlibExt.InformationTheory.OneMergeReserveCollisionFrontier.covers": "58f07069e846101e",
+"MathlibExt.InformationTheory.OneMergeReserveCollisionFrontier.frontier": "cffed78aa9f64a08",
 "MathlibExt.InformationTheory.Pinsker.binary_pinsker_of_mem_Icc": "97ef816173494262",
 "MathlibExt.InformationTheory.Pinsker.csiszar_kullback_pinsker": "0f85a4406f7a8882",
 "MathlibExt.InformationTheory.Pinsker.csiszar_kullback_pinsker_of_nonneg": "46bb9980160ec8be",
