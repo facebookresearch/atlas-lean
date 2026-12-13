@@ -13,13 +13,18 @@ public import MathlibExt.CategoryTheory.Linear.Yoneda.Limits
 public import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
 
 /-!
-# Right-derived linear Coyoneda computes native linear Ext
+# Right-derived linear Coyoneda and module-valued Ext
 
-The actual linear Hom functor is derived in the second argument. Exact native
-forgetting identifies its underlying right-derived groups with the existing
-preadditive DerivedCoyoneda engine. Naturality at scalar identity maps and the
-native Ext scalar formula prove linearity; no Ext group or comparison engine
-is recreated. The source category and morphism universes are independent.
+Let `R` be a commutative ring and `C` an `R`-linear abelian category with
+injective resolutions and `Ext` in its morphism universe. For `X : C`,
+linear Coyoneda sends `Y` to the `R`-module of morphisms `X → Y`.
+Its ordinary right-derived functors are naturally isomorphic to the
+`R`-module-valued Ext functors `Y ↦ Ext_C^n(X,Y)`.
+
+Exact forgetting to abelian groups gives the additive Coyoneda comparison.
+Naturality at scalar multiples of identity maps and the Ext scalar law
+make this comparison `R`-linear. The comparison commutes with coefficient
+morphisms through Ext postcomposition.
 -/
 
 @[expose] public section
@@ -38,7 +43,8 @@ variable (R : Type t) [CommRing R]
 
 variable [HasInjectiveResolutions C] [HasExt.{v} C]
 
-/-- Exact native forgetting reaches the existing additive Coyoneda/Ext comparison. -/
+/-- For an `R`-linear abelian category `C`, exact forgetting identifies right-derived linear
+Coyoneda at `X` with additive Ext. -/
 def rightDerivedLinearCoyonedaForgetIso (X : C) (n : ℕ) :
     (((linearCoyoneda R C).obj (Opposite.op X)).rightDerived n) ⋙
         forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v} ≅
@@ -47,7 +53,8 @@ def rightDerivedLinearCoyonedaForgetIso (X : C) (n : ℕ) :
       (forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v}) n).symm ≪≫
     rightDerivedCoyonedaIsoExtFunctorObj X n
 
-/-- The actual comparison is R-linear, by naturality at r times the identity. -/
+/-- For `X,Y : C` and `n : ℕ`, the additive Coyoneda comparison is an `R`-linear equivalence to
+`Ext_C^n(X,Y)`. -/
 def rightDerivedLinearCoyonedaObjEquiv (X Y : C) (n : ℕ) :
     (((linearCoyoneda R C).obj (Opposite.op X)).rightDerived n).obj Y ≃ₗ[R]
       Ext X Y n := by
@@ -65,14 +72,16 @@ def rightDerivedLinearCoyonedaObjEquiv (X Y : C) (n : ℕ) :
   rw [hr] at h
   exact h.trans (Ext.smul_eq_comp_mk₀ (ea z) r).symm
 
-/-- The linear comparison has exactly the original additive engine's value. -/
+/-- The `R`-linear Ext comparison has the same value as the additive Coyoneda comparison after
+forgetting scalars. -/
 @[simp]
 theorem rightDerivedLinearCoyonedaObjEquiv_apply (X Y : C) (n : ℕ)
     (z : (((linearCoyoneda R C).obj (Opposite.op X)).rightDerived n).obj Y) :
     rightDerivedLinearCoyonedaObjEquiv R X Y n z =
       ((rightDerivedLinearCoyonedaForgetIso R X n).hom.app Y).hom z := rfl
 
-/-- The comparison intertwines native derived coefficient maps with Ext postcomposition. -/
+/-- The `R`-linear comparison commutes with coefficient maps `Y → Y′` through Ext
+postcomposition. -/
 theorem rightDerivedLinearCoyonedaObjEquiv_naturality
     (X : C) {Y Y' : C} (f : Y ⟶ Y') (n : ℕ)
     (z : (((linearCoyoneda R C).obj (Opposite.op X)).rightDerived n).obj Y) :
@@ -90,7 +99,8 @@ theorem rightDerivedLinearCoyonedaObjEquiv_naturality
       (ea z).comp (Ext.mk₀ f) (add_zero n)
   exact h
 
-/-- The actual native linear Hom derived functor is naturally native linear Ext. -/
+/-- For `X : C` and `n : ℕ`, right-derived linear Coyoneda is naturally isomorphic to the
+`R`-module-valued Ext functor. -/
 def rightDerivedLinearCoyonedaIsoExtFunctorObj (X : C) (n : ℕ) :
     ((linearCoyoneda R C).obj (Opposite.op X)).rightDerived n ≅
       linearExtFunctorObj R X n := by

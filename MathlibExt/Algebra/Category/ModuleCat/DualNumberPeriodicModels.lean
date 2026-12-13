@@ -14,14 +14,19 @@ public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.Algebra.CharP.Two
 
 /-!
-# Actual coefficient and differential maps for periodic coinduction
+# Fixed vectors and differentials on dual-number coinduction
 
-The coefficient functor is the kernel of epsilon on each original
-dual-number module. On a coinduced module it identifies with the
-original coefficient module by evaluation at one. The native adjunction
-constructs the periodic differential, with pair coordinates
-`(E x, x + E y)`, and the original complex differential `(0,T x)`.
-These actual functor maps realize the two mapped bicomplex operators.
+Let `k` be a field and `R = TrivSqZeroExt k k`. For an `R`-module `X`,
+write `E` for multiplication by `ε`. The fixed-vector functor sends `X`
+to `ker E` in its underlying `k`-module. On coextension of a `k`-module
+`V`, evaluation at one identifies fixed vectors with `V`.
+
+The coinduction endofunctor is exact. Its periodic map has coordinates
+`(x,y) ↦ (E x,x + E y)` and induces `E` on fixed vectors. For any
+`k`-linear endomorphism `T : V → V`, the map `(x,y) ↦ (0,T x)` is an
+`R`-linear square-zero differential on coextension of `V`. It gives a
+cochain complex with that same coextended module in every integer degree,
+and the coordinate comparisons identify its horizontal and vertical maps.
 -/
 
 @[expose] public noncomputable section
@@ -34,7 +39,7 @@ namespace ModuleCat.DualNumberCoinduction
 
 variable (k : Type u) [Field k]
 
-/-- Multiplication by the original dual-number epsilon. -/
+/-- Multiplication by `ε` defines an `R`-linear endomorphism of every dual-number module `X`. -/
 def epsilonEnd (X : ModuleCat.{max u v} (Ring k)) : X ⟶ X :=
   ModuleCat.ofHom
     { toFun := fun x => epsilon k • x
@@ -63,7 +68,7 @@ theorem epsilonLinear_naturality {X Y : ModuleCat.{max u v} (Ring k)}
       (forget k).map f (epsilonLinear k X x) :=
   (f.hom.map_smul (epsilon k) x).symm
 
-/-- The actual coefficient functor of epsilon-fixed vectors. -/
+/-- The functor on `R`-modules taking `X` to the kernel of `ε` in its underlying `k`-module. -/
 def fixedFunctor : ModuleCat.{max u v} (Ring k) ⥤ ModuleCat.{max u v} k where
   obj X := ModuleCat.of k (LinearMap.ker (epsilonLinear k X))
   map {X Y} f := ModuleCat.ofHom
@@ -94,8 +99,8 @@ instance fixedFunctor_additive : (fixedFunctor k).Additive where
     apply Subtype.ext
     rfl
 
-/-- Fixed vectors retain exactness at the middle of an actual
-short exact sequence, using monicity of its original first map. -/
+/-- The epsilon-fixed-vector functor maps a short exact sequence of `R`-modules to a sequence
+exact at its middle term. -/
 theorem fixedFunctor_map_shortExact_exact
     (S : ShortComplex (ModuleCat.{max u v} (Ring k))) (hS : S.ShortExact) :
     (S.map (fixedFunctor k)).Exact := by
@@ -130,8 +135,7 @@ instance coinduction_additive : (coinduction k).Additive where
     intro r
     rfl
 
-/-- Coinduction preserves actual exact sequences because the two
-coefficient coordinates lift independently along their original maps. -/
+/-- The coinduction endofunctor maps exact sequences of `R`-modules to exact sequences. -/
 theorem coinduction_map_exact
     (S : ShortComplex (ModuleCat.{max u v} (Ring k))) (hS : S.Exact) :
     (S.map (coinduction k)).Exact := by
@@ -161,8 +165,8 @@ instance coinduction_preservesFiniteColimits :
     (coinduction_map_exact k)
   exact h.2
 
-/-- The actual coefficient functor on coinduction is the original
-coefficient module, through its value at one. -/
+/-- For a `k`-module `V`, evaluation at one identifies epsilon-fixed vectors in its coextension
+with `V`. -/
 def fixedCoinducedEquiv (V : ModuleCat.{max u v} k) :
     (fixedFunctor k).obj (Coinduced k V) ≃ₗ[k] V where
   toFun x := (coordinates k V x.val).2
@@ -195,8 +199,7 @@ theorem fixedCoinducedEquiv_map {V W : ModuleCat.{max u v} k}
         ((fixedFunctor k).map ((ModuleCat.coextendScalars (scalarMap k)).map f) x) =
       f (fixedCoinducedEquiv k V x) := rfl
 
-/-- The actual linear map used by the native restriction/coextension
-adjunction to construct the periodic differential. -/
+/-- For an `R`-module `X`, the linear functional on its coinduction sends `(x,y)` to `x+E y`. -/
 def periodicLinear (X : ModuleCat.{max u v} (Ring k)) :
     (forget k).obj ((coinduction k).obj X) →ₗ[k] (forget k).obj X :=
   ((LinearMap.fst k _ _).comp (coordinates k ((forget k).obj X)).toLinearMap) +
@@ -209,8 +212,8 @@ theorem periodicLinear_apply (X : ModuleCat.{max u v} (Ring k))
     periodicLinear k X g = (coordinates k ((forget k).obj X) g).1 +
       epsilonLinear k X (coordinates k ((forget k).obj X) g).2 := rfl
 
-/-- The periodic differential is a genuine original-ring morphism
-constructed by the native adjunction. -/
+/-- The adjoint of the functional `(x,y) ↦ x+E y` defines an `R`-linear map on coinduction of
+`X`. -/
 def periodicDifferential (X : ModuleCat.{max u v} (Ring k)) :
     (coinduction k).obj X ⟶ (coinduction k).obj X :=
   ModuleCat.RestrictionCoextensionAdj.HomEquiv.fromRestriction (scalarMap k)
@@ -230,8 +233,7 @@ theorem coordinates_periodicDifferential (X : ModuleCat.{max u v} (Ring k))
   · change periodicLinear k X ((1 : Ring k) • g) = _
     rw [one_smul, periodicLinear_apply]
 
-/-- After the actual fixed-vector comparison, the periodic operator
-is precisely epsilon on the original module. -/
+/-- On epsilon-fixed vectors of coinduction of `X`, the periodic map corresponds to `E : X → X`. -/
 theorem fixedCoinducedEquiv_periodicDifferential
     (X : ModuleCat.{max u v} (Ring k))
     (x : (fixedFunctor k).obj ((coinduction k).obj X)) :
@@ -245,8 +247,8 @@ theorem fixedCoinducedEquiv_periodicDifferential
   rw [coinduced_fixed_first_zero, zero_add]
   rfl
 
-/-- The original unbounded module differential is also supplied by
-the native adjunction, with pair chart `(0,T a)`. -/
+/-- For a `k`-module `V` and `T : V → V`, the adjunction defines an `R`-linear differential with
+coordinates `(0,T x)`. -/
 def originalDifferential (V : ModuleCat.{max u v} k) (T : V →ₗ[k] V) :
     Coinduced k V ⟶ Coinduced k V :=
   ModuleCat.RestrictionCoextensionAdj.HomEquiv.fromRestriction (scalarMap k)
@@ -271,8 +273,8 @@ theorem originalDifferential_square_zero (V : ModuleCat.{max u v} k)
   apply (coordinates k V).injective
   simp only [coordinates_originalDifferential, map_zero]
 
-/-- The complex has `Coinduced k V` in every integer degree, with
-differential given in pair coordinates by `(0, T x)`. -/
+/-- The cochain complex has coextension of `V` in every integer degree and differential `(x,y) ↦
+(0,T x)`. -/
 def originalCochainComplex (V : ModuleCat.{max u v} k) (T : V →ₗ[k] V) :
     CochainComplex (ModuleCat.{max u v} (Ring k)) ℤ :=
   CochainComplex.of (fun _ => Coinduced k V)
@@ -284,7 +286,8 @@ theorem originalCochainComplex_d_succ (V : ModuleCat.{max u v} k)
     (originalCochainComplex k V T).d q (q + 1) = originalDifferential k V T :=
   CochainComplex.of_d _ _ q
 
-/-- The actual term comparison for the mapped coinduction model. -/
+/-- Applying fixed vectors to coinduction of a coextended `V` gives the two-coordinate module `V
+× V`. -/
 def realizedTermEquiv (V : ModuleCat.{max u v} k) :
     (fixedFunctor k).obj ((coinduction k).obj (Coinduced k V)) ≃ₗ[k] V × V :=
   fixedCoinducedEquiv k ((forget k).obj (Coinduced k V)) ≪≫ₗ coordinates k V

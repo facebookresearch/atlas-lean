@@ -14,12 +14,18 @@ public import Mathlib.Algebra.Category.ModuleCat.Injective
 public import Mathlib.RingTheory.SimpleModule.InjectiveProjective
 
 /-!
-# Native dual-number coinduction coordinates
+# Coinduction coordinates for dual-number modules
 
-For `R = k[ε]/ε²`, native coextension of scalars is the module of
-`k`-linear maps `R → V`. The coordinates `(g ε, g 1)` give the actual
-pair model, with `ε(x,y) = (0,x)`. Coinduction is injective in every
-dimension by the native restriction/coextension adjunction.
+Let `k` be a field, let `R = TrivSqZeroExt k k`, and write `ε = (0,1)`.
+For a `k`-module `V`, coextension along `k → R` is `Hom_k(R,V)`.
+Evaluation at `ε` and one gives coordinates `(x,y) = (g ε,g 1)`;
+`(a,b) ∈ R` acts by `(a x,b x + a y)`, so `ε(x,y) = (0,x)`.
+
+These coordinates commute with `k`-linear coefficient maps. Coextension
+of every `k`-module is injective as an `R`-module. For an `R`-module `X`,
+restriction to `k` followed by coextension has the natural monic
+augmentation `x ↦ (εx,x)`. The source and target module categories use
+the common carrier universe `max u v`.
 -/
 
 @[expose] public noncomputable section
@@ -61,8 +67,7 @@ theorem base_smul_snd (a : k) (r : BaseObject k) : (a • r).2 = a * r.2 := by
   change (scalarMap k a * r).snd = a * r.snd
   simp [scalarMap, TrivSqZeroExt.algebraMap_eq_inl, smul_eq_mul]
 
-/-- The actual restricted dual-number module has its two original
-coordinate basis vectors. -/
+/-- The restricted `k`-module underlying `R = k[ε]/ε²` decomposes as `k·1 ⊕ k·ε`. -/
 theorem base_decomposition (r : BaseObject k) :
     r = r.1 • (1 : BaseObject k) + r.2 • (epsilon k : BaseObject k) := by
   apply Prod.ext
@@ -75,7 +80,8 @@ theorem base_decomposition (r : BaseObject k) :
     rw [base_smul_snd, base_smul_snd]
     simp [epsilon]
 
-/-- The original dual-number action retains both scalar coordinates. -/
+/-- For an `R`-module `X`, the action of `(a,b) ∈ R` is `a x + b(εx)` in its underlying
+`k`-module. -/
 theorem ring_smul_decomposition (X : ModuleCat.{max u v} (Ring k))
     (r : Ring k) (x : X) :
     r • x = r.1 • (x : (forget k).obj X) +
@@ -86,7 +92,8 @@ theorem ring_smul_decomposition (X : ModuleCat.{max u v} (Ring k))
   change r • x = scalarMap k r.1 • x + scalarMap k r.2 • (epsilon k • x)
   rw [← smul_smul, ← add_smul, ← hr]
 
-/-- The linear map determined by the two actual coinduction coordinates. -/
+/-- For a `k`-module `V`, the pair `(x,y)` defines the linear functional `(a,b) ↦ a y + b x` on
+`R`. -/
 def fromCoordinates (V : ModuleCat.{max u v} k) (x : V × V) :
     BaseObject k →ₗ[k] V where
   toFun r := r.1 • x.2 + r.2 • x.1
@@ -96,8 +103,8 @@ def fromCoordinates (V : ModuleCat.{max u v} k) (x : V × V) :
     simp [add_smul, add_add_add_comm]
   map_smul' a r := by simp [mul_smul, smul_add]
 
-/-- Restriction of the native coinduced scalar action agrees with
-the original coefficient scalar action after evaluation. -/
+/-- Evaluation of the `k`-scalar action on coextension `Hom_k(R,V)` is pointwise scalar
+multiplication in `V`. -/
 theorem coinduced_k_smul_apply (V : ModuleCat.{max u v} k)
     (a : k) (g : (forget k).obj (Coinduced k V)) (r : Ring k) :
     (a • g) r = a • g r := by
@@ -107,8 +114,8 @@ theorem coinduced_k_smul_apply (V : ModuleCat.{max u v} k)
   simpa only [ModuleCat.restrictScalars.smul_def, smul_eq_mul] using
     (ModuleCat.CoextendScalars.equiv (scalarMap k) V g).map_smul a r
 
-/-- The actual native coinduction object, restricted to `k`, is the
-pair of its values at epsilon and at one. -/
+/-- For a `k`-module `V`, evaluation at `ε` and one identifies restricted coextension with `V ×
+V`. -/
 def coordinates (V : ModuleCat.{max u v} k) :
     (forget k).obj (Coinduced k V) ≃ₗ[k] V × V where
   toFun g := (g (epsilon k), g 1)
@@ -140,7 +147,7 @@ theorem coordinates_epsilon (V : ModuleCat.{max u v} k) (g : Coinduced k V) :
   · change g ((1 : Ring k) * epsilon k) = g (epsilon k)
     rw [one_mul]
 
-/-- The pair chart preserves the full original dual-number action. -/
+/-- The coordinate comparison for `Hom_k(R,V)` sends the action of `(a,b)` to `(a x,b x+a y)`. -/
 @[simp]
 theorem coordinates_ring_smul (V : ModuleCat.{max u v} k) (r : Ring k) (g : Coinduced k V) :
     coordinates k V (r • g) =
@@ -150,23 +157,22 @@ theorem coordinates_ring_smul (V : ModuleCat.{max u v} k) (r : Ring k) (g : Coin
     coordinates_epsilon]
   apply Prod.ext <;> simp
 
-/-- Native coextension maps apply the same original coefficient map
-to both actual coordinates. -/
+/-- Coextension of a `k`-linear map `V → W` applies that map to both coordinates. -/
 @[simp]
 theorem coordinates_map {V W : ModuleCat.{max u v} k} (f : V ⟶ W)
     (g : Coinduced k V) :
     coordinates k W ((ModuleCat.coextendScalars (scalarMap k)).map f g) =
       (f (coordinates k V g).1, f (coordinates k V g).2) := rfl
 
-/-- The coinduced object is injective without a finite-dimensional
-restriction or an assumed injectivity field. -/
+/-- If `k` is a field, coextension of every `k`-module `V` along `k → R` is injective as an
+`R`-module. -/
 theorem coinduced_injective (V : ModuleCat.{max u v} k) :
     CategoryTheory.Injective (Coinduced k V) := by
   letI : Module.Injective k V := Module.injective_of_isSemisimpleRing k V
   letI : CategoryTheory.Injective V := Module.injective_object_of_injective_module k V
   exact (ModuleCat.restrictCoextendScalarsAdj (scalarMap k)).map_injective V inferInstance
 
-/-- The original coinduction endofunctor of dual-number modules. -/
+/-- Restriction along `k → R` followed by coextension defines an endofunctor on `R`-modules. -/
 def coinduction : ModuleCat.{max u v} (Ring k) ⥤ ModuleCat.{max u v} (Ring k) :=
   forget k ⋙ ModuleCat.coextendScalars (scalarMap k)
 
@@ -177,7 +183,8 @@ theorem coordinates_coinduction_map {X Y : ModuleCat.{max u v} (Ring k)}
       ((forget k).map f (coordinates k ((forget k).obj X) g).1,
         (forget k).map f (coordinates k ((forget k).obj X) g).2) := rfl
 
-/-- Its original augmentation is the native adjunction unit. -/
+/-- The adjunction unit sends an `R`-module `X` to its coinduction, with coordinates `x ↦
+(εx,x)`. -/
 def augmentation (X : ModuleCat.{max u v} (Ring k)) : X ⟶ (coinduction k).obj X :=
   ModuleCat.RestrictionCoextensionAdj.HomEquiv.fromRestriction (scalarMap k)
     (𝟙 ((forget k).obj X))
@@ -190,7 +197,8 @@ theorem coordinates_augmentation (X : ModuleCat.{max u v} (Ring k)) (x : X) :
     simp [coordinates, augmentation,
       ModuleCat.RestrictionCoextensionAdj.HomEquiv.fromRestriction_hom_apply_apply]
 
-/-- The unit is monic because its original value at one recovers its input. -/
+/-- The coinduction augmentation of an `R`-module is monic because evaluation at one recovers
+its argument. -/
 theorem augmentation_mono (X : ModuleCat.{max u v} (Ring k)) :
     Mono (augmentation k X) := by
   apply (ModuleCat.mono_iff_injective _).2

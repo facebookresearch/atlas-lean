@@ -14,13 +14,18 @@ public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 
 /-!
-# Ordinary right-derived coefficients of the dual-number residue module
+# Right-derived fixed-vector functors on the dual-number residue
 
-The original quotient module `k` has zero epsilon action. Its actual
-signed coinduced injective resolution becomes a zero-differential complex
-under the epsilon-fixed coefficient functor. Native injective-resolution
-comparison therefore computes every natural right-derived degree as `k`.
-The comparison retains the original native unit formula.
+Let `k` be a field, `R = TrivSqZeroExt k k`, and let `k` be the residue
+`R`-module, on which `ε` acts by zero. Applying the epsilon-fixed-vector
+functor to its signed coinduced injective resolution makes every
+differential zero. The fixed-coinduction coordinate identifies each term
+of this mapped resolution with `k`.
+
+Consequently its ordinary right-derived functor has value `k` in every
+natural degree at the residue module, and none of these values is zero.
+The degree-zero comparison preserves the functor unit represented by the
+augmentation of that same signed resolution.
 -/
 
 @[expose] public noncomputable section
@@ -58,8 +63,8 @@ def residueCellEquiv :
     (fixedFunctor.{u, 0} k).obj ((coinduction.{u, 0} k).obj (Residue k)) ≃ₗ[k] k :=
   fixedCoinducedEquiv k ((forget k).obj (Residue k)) ≪≫ₗ residueForgetEquiv k
 
-/-- The actual signed resolution map is killed by the coefficient
-functor because the original residue epsilon action is zero. -/
+/-- For the residue `R`-module `k`, the epsilon-fixed-vector functor sends every scaled
+coinduction map `D_s` to zero. -/
 theorem fixed_residue_scaled_zero (s : k) :
     (fixedFunctor k).map (scaledPeriodicDifferential k (Residue k) s) = 0 := by
   apply ModuleCat.hom_ext
@@ -79,8 +84,8 @@ def residueZeroComplex : CochainComplex (ModuleCat.{u} k) ℕ :=
 theorem residueZeroComplex_d_succ (n : ℕ) :
     (residueZeroComplex k).d n (n + 1) = 0 := CochainComplex.of_d _ _ n
 
-/-- The actual mapped resolution is compared to the zero-differential
-complex using its original fixed-coinduction coordinate in every degree. -/
+/-- The fixed-vector image of the signed residue resolution is isomorphic to the zero-
+differential complex with term `k`. -/
 def mappedResidueResolutionIso : mappedResidueResolution k ≅ residueZeroComplex k :=
   HomologicalComplex.Hom.isoOfComponents (fun _ => (residueCellEquiv k).toModuleIso)
     (fun i j hij => by
@@ -100,15 +105,16 @@ def residueZeroHomologyIso (n : ℕ) :
     (by simp [HomologicalComplex.sc, HomologicalComplex.shortComplexFunctor,
       HomologicalComplex.shortComplexFunctor', residueZeroComplex, CochainComplex.of.d])).homologyIso
 
-/-- Every ordinary right-derived degree is computed from the actual
-signed injective resolution and the actual coefficient comparison. -/
+/-- For a field `k` and `n : ℕ`, the `n`-th right-derived epsilon-fixed-vector functor has value
+`k` at the residue module. -/
 def residueRightDerivedIso (n : ℕ) :
     ((fixedFunctor.{u, 0} k).rightDerived n).obj (Residue k) ≅ ModuleCat.of k k :=
   (residueResolution k).isoRightDerivedObj (fixedFunctor k) n ≪≫
     (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (.up ℕ) n).
       mapIso (mappedResidueResolutionIso k) ≪≫ residueZeroHomologyIso k n
 
-/-- The coefficient family does not satisfy any finite vanishing bound. -/
+/-- Every natural-degree right-derived epsilon-fixed-vector value at the residue module is
+nonzero over a field `k`. -/
 theorem residueRightDerived_not_isZero (n : ℕ) :
     ¬ IsZero (((fixedFunctor.{u, 0} k).rightDerived n).obj (Residue k)) := by
   intro h
@@ -116,8 +122,8 @@ theorem residueRightDerived_not_isZero (n : ℕ) :
   have he : (𝟙 (ModuleCat.of k k)) = 0 := (IsZero.iff_id_eq_zero _).mp hk
   exact one_ne_zero (congrArg (fun f : ModuleCat.of k k ⟶ ModuleCat.of k k => f 1) he)
 
-/-- The comparison keeps the native unit of the SAME chosen resolution;
-its coefficient normalization is not replaced by an expected outcome. -/
+/-- The degree-zero residue reader carries the functor unit to the augmentation class of the
+signed injective resolution. -/
 theorem residueRightDerivedZero_unit_formula :
     (fixedFunctor k).toRightDerivedZero.app (Residue k) ≫ (residueRightDerivedIso k 0).hom =
       (residueResolution k).toRightDerivedZero' (fixedFunctor k) ≫

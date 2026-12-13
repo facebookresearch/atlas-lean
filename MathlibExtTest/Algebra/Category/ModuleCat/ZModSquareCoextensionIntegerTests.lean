@@ -12,16 +12,20 @@ public import MathlibExt.Algebra.Category.ModuleCat.ZModSquareCoextension
 public import Mathlib.RingTheory.Flat.TorsionFree
 
 /-!
-# Integer-restriction regressions for square-quotient coextension
+# Integer-restriction classes for square-quotient coextension
 
-The original fraction character in degree one gives a native cycle class
-before the right-derived comparison or the residue reader. Its readout is
-one for `ℤ → ℤ/(n²)`. Restriction to integer modules preserves that class.
+For `n > 0`, put `S = ℤ/(n²)` and coextend the integer module `ℤ/n`
+along `ℤ → S`. The character of one in `S` is the fraction `1/n²`
+in `ℚ/ℤ`. It gives a degree-one cycle in the mapped rational-circle
+resolution. Homology projection and injective-resolution transport give
+its class in first-derived coextension. After integer scalar restriction,
+the residue reader sends this class to one in `ℤ/n`.
 
-The cases `n = 2` and `n = 3` have nonzero image differentials and nonzero
-first-derived classes. Multiplication by `n` kills the class, while scalar
-two changes it for `n = 3`. The original nonzero torsion classes also prove
-that the restricted first-derived modules are not flat over `ℤ`.
+For `n = 2,3` these classes and the image differentials are nonzero.
+Multiplication by `n` kills the class; scalar two kills it for `n = 2`
+and changes its readout to two for `n = 3`. The same nonzero integer
+torsion classes show that both restricted first-derived modules are
+nonflat over `ℤ`.
 -/
 
 @[expose] public noncomputable section
@@ -33,7 +37,7 @@ namespace ZModSquareCoextensionIntegerTests
 abbrev integerRestriction (n : ℕ) : SquareCategory n ⥤ IntegerCategory :=
   ModuleCat.restrictScalars (Int.castRingHom (ZMod (n * n)))
 
-/-- The integer restriction of the residue has its usual integer scalar action. -/
+/-- Restriction to integers of the residue `ℤ/n` over `ℤ/(n²)` is its usual integer module. -/
 def integerResidueMap (n : ℕ) : (integerRestriction n).obj (residue n) ⟶ coefficient n :=
   ModuleCat.ofHom (X := (integerRestriction n).obj (residue n)) (Y := coefficient n)
     { toFun := fun x => x
@@ -55,7 +59,8 @@ abbrev ordinaryCoefficient (n : ℕ) : IntegerCategory :=
 def integerReader (n : ℕ) (hn : 0 < n) : ordinaryCoefficient n ≅ coefficient n :=
   (integerRestriction n).mapIso (rightDerivedOneSquareIso n hn) ≪≫ integerResidueIso n
 
-/-- The cycle comes from the original coextension character, before the value reader. -/
+/-- The character map `a ↦ (s ↦ as/n²)` gives cycles in degree one of the coextended rational-
+circle complex. -/
 def originalCycleMap (n : ℕ) :
     regular (n * n) ⟶ (squareCoextendedCocomplex n).cycles 1 :=
   (squareCoextendedCocomplex n).liftCycles (coextensionCharacter (n * n)) 2 (by simp)
@@ -65,13 +70,15 @@ def originalHomologyClassMap (n : ℕ) :
     regular (n * n) ⟶ (squareCoextendedCocomplex n).homology 1 :=
   originalCycleMap n ≫ (squareCoextendedCocomplex n).homologyπ 1
 
-/-- Native injective-resolution transport carries that same cycle class to `R¹`. -/
+/-- Injective-resolution transport carries these degree-one homology classes to first-derived
+coextension. -/
 def originalClassMap (n : ℕ) (hn : 0 < n) :
     regular (n * n) ⟶ ((squareCoextension n).rightDerived 1).obj (coefficient n) :=
   originalHomologyClassMap n ≫
     ((rationalInjectiveResolution n hn).isoRightDerivedObj (squareCoextension n) 1).inv
 
-/-- The first-derived reader retains the original character and cokernel projection. -/
+/-- The first-derived homology reader sends the character class to the reduction projection
+`ℤ/(n²) → ℤ/n`. -/
 theorem originalHomologyClassMap_reader (n : ℕ) (hn : 0 < n) :
     originalHomologyClassMap n ≫ (squareCoextendedHomologyOneIso n hn).hom =
       squareReductionMap n := by
@@ -133,7 +140,7 @@ theorem originalClassMap_reader (n : ℕ) (hn : 0 < n) :
     Category.assoc, Iso.inv_hom_id_assoc]
   exact originalHomologyClassMap_reader n hn
 
-/-- The original unit character gives the regression class, before the integer reader. -/
+/-- The character of one defines the first-derived class whose integer readout is one in `ℤ/n`. -/
 def originalClass (n : ℕ) (hn : 0 < n) : ordinaryCoefficient n :=
   originalClassMap n hn (1 : ZMod (n * n))
 
@@ -154,7 +161,7 @@ theorem doubledClass_readout (n : ℕ) (hn : 0 < n) :
   change (rightDerivedOneSquareIso n hn).hom (originalClassMap n hn 2) = 2
   simpa only [map_ofNat] using h
 
-/-- The doubled representative is the actual integer scalar-two action on the same class. -/
+/-- The character class of two equals the integer scalar-two multiple of the class of one. -/
 theorem doubledClass_eq_two_smul (n : ℕ) (hn : 0 < n) :
     doubledClass n hn = (2 : ℤ) • originalClass n hn := by
   rw [ModuleCat.restrictScalars.smul_def]
@@ -163,7 +170,7 @@ theorem doubledClass_eq_two_smul (n : ℕ) (hn : 0 < n) :
   simpa only [smul_eq_mul, mul_one] using
     (originalClassMap n hn).hom.map_smul (2 : ZMod (n * n)) (1 : ZMod (n * n))
 
-/-- The original multiplication-by-`n` map is a boundary and kills the same class map. -/
+/-- Multiplication by `n` on `ℤ/(n²)` gives a boundary and kills the first-derived class map. -/
 theorem wrongCoefficientMap_kills_class (n : ℕ) (hn : 0 < n) :
     regularScalar (n * n) (n : ℤ) ≫ originalClassMap n hn = 0 := by
   apply (cancel_mono (rightDerivedOneSquareIso n hn).hom).1
@@ -179,18 +186,21 @@ theorem originalClass_integer_torsion (n : ℕ) (hn : 0 < n) :
   exact ((originalClassMap n hn).hom.map_smul
     ((n : ℤ) : ZMod (n * n)) (1 : ZMod (n * n))).symm.trans h
 
+/-- The character class of one in first-derived coextension along `ℤ → ℤ/4` is nonzero. -/
 theorem originalClass_two_ne_zero : originalClass 2 (by decide) ≠ 0 := by
   intro h
   have hr := congrArg (integerReader 2 (by decide)).hom h
   rw [originalClass_readout, map_zero] at hr
   exact (by decide : (1 : ZMod 2) ≠ 0) hr
 
+/-- The character class of one in first-derived coextension along `ℤ → ℤ/9` is nonzero. -/
 theorem originalClass_three_ne_zero : originalClass 3 (by decide) ≠ 0 := by
   intro h
   have hr := congrArg (integerReader 3 (by decide)).hom h
   rw [originalClass_readout, map_zero] at hr
   exact (by decide : (1 : ZMod 3) ≠ 0) hr
 
+/-- Scalar two annihilates the character class of one for `ℤ → ℤ/4`. -/
 theorem doubledClass_two_zero : doubledClass 2 (by decide) = 0 := by
   apply (integerReader 2 (by decide)).toLinearEquiv.injective
   change (integerReader 2 (by decide)).hom (doubledClass 2 (by decide)) =
@@ -198,12 +208,15 @@ theorem doubledClass_two_zero : doubledClass 2 (by decide) = 0 := by
   rw [doubledClass_readout, map_zero]
   decide
 
+/-- Scalar two changes the character class of one for `ℤ → ℤ/9`. -/
 theorem doubledClass_three_changes : doubledClass 3 (by decide) ≠ originalClass 3 (by decide) := by
   intro h
   have hr := congrArg (integerReader 3 (by decide)).hom h
   rw [doubledClass_readout, originalClass_readout] at hr
   exact (by decide : (2 : ZMod 3) ≠ 1) hr
 
+/-- Coextension along `ℤ → ℤ/4` sends the multiplication-by-two rational-circle differential to
+a nonzero map. -/
 theorem imageDifferential_two_ne_zero : (squareCoextension 2).map (rationalScalar 2) ≠ 0 := by
   intro h
   have hs : regularScalar 4 2 = 0 := by
@@ -213,6 +226,8 @@ theorem imageDifferential_two_ne_zero : (squareCoextension 2).map (rationalScala
   change (2 : ZMod 4) = 0 at hr
   exact (by decide : (2 : ZMod 4) ≠ 0) hr
 
+/-- Coextension along `ℤ → ℤ/9` sends the multiplication-by-three rational-circle differential
+to a nonzero map. -/
 theorem imageDifferential_three_ne_zero : (squareCoextension 3).map (rationalScalar 3) ≠ 0 := by
   intro h
   have hs : regularScalar 9 3 = 0 := by
@@ -222,6 +237,8 @@ theorem imageDifferential_three_ne_zero : (squareCoextension 3).map (rationalSca
   change (3 : ZMod 9) = 0 at hr
   exact (by decide : (3 : ZMod 9) ≠ 0) hr
 
+/-- The integer restriction of the first-derived coextension value for `ℤ → ℤ/4` at `ℤ/2` is
+nonflat. -/
 theorem ordinaryCoefficient_two_not_flat : ¬ Module.Flat ℤ (ordinaryCoefficient 2) := by
   intro h
   letI : Module.Flat ℤ (ordinaryCoefficient 2) := h
@@ -230,6 +247,8 @@ theorem ordinaryCoefficient_two_not_flat : ¬ Module.Flat ℤ (ordinaryCoefficie
       (isRegular_iff_ne_zero.mpr (by decide : (2 : ℤ) ≠ 0))
   exact originalClass_two_ne_zero (hs (by simpa using originalClass_integer_torsion 2 (by decide)))
 
+/-- The integer restriction of the first-derived coextension value for `ℤ → ℤ/9` at `ℤ/3` is
+nonflat. -/
 theorem ordinaryCoefficient_three_not_flat : ¬ Module.Flat ℤ (ordinaryCoefficient 3) := by
   intro h
   letI : Module.Flat ℤ (ordinaryCoefficient 3) := h

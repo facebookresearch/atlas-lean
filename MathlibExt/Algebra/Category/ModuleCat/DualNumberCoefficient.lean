@@ -12,13 +12,17 @@ public import MathlibExt.Algebra.Category.ModuleCat.DualNumberPeriodicModels
 public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 
 /-!
-# The actual Hom coefficient functor and epsilon-fixed vectors
+# Quotient coextension and epsilon-fixed vectors
 
-Coextension along the original quotient `R → k` is the native functor
-`Hom_R(k,-)`. Evaluation at one identifies it naturally with epsilon-fixed
-vectors. The inverse sends a fixed vector to its actual scalar multiples.
-Thus the coefficient functor used by the model inherits native finite-limit
-preservation without a left-exactness premise.
+Let `k` be a field and `R = TrivSqZeroExt k k`. Give `k` its residue
+`R`-module action through the first-coordinate projection `R → k`.
+Coextension along this projection sends an `R`-module `X` to the
+`k`-module `Hom_R(k,X)`.
+
+Evaluation at one identifies this functor naturally with `ker(ε : X → X)`
+in the underlying `k`-module. The inverse sends a fixed vector `x` to
+`a ↦ a x`. This is a `k`-linear functor isomorphism and preserves
+finite limits. Both module categories use the common carrier universe.
 -/
 
 @[expose] public noncomputable section
@@ -44,7 +48,7 @@ theorem coefficientMap_epsilon : coefficientMap k (epsilon k) = 0 := by
 abbrev CoefficientObject : ModuleCat.{max u v} (Ring k) :=
   (ModuleCat.restrictScalars (coefficientMap k)).obj (ModuleCat.of k k)
 
-/-- The genuine native Hom_R(k,-) coefficient functor. -/
+/-- Coextension along `R → k` computes `Hom_R(k,X)` as a `k`-module. -/
 abbrev coefficientFunctor : ModuleCat.{max u v} (Ring k) ⥤ ModuleCat.{max u v} k :=
   ModuleCat.coextendScalars (coefficientMap k)
 
@@ -64,7 +68,8 @@ private theorem coefficient_value_fixed (X : ModuleCat.{max u v} (Ring k))
   simpa only [ModuleCat.restrictScalars.smul_def, smul_eq_mul,
     coefficientMap_epsilon, zero_mul, map_zero, epsilonLinear_apply] using h.symm
 
-/-- The original fixed vector defines an actual R-linear function on k. -/
+/-- An epsilon-fixed vector `x` of an `R`-module `X` defines the `R`-linear map `k → X`, `a ↦ a
+x`, with residue action on `k`. -/
 def coefficientFromFixed (X : ModuleCat.{max u v} (Ring k))
     (x : (fixedFunctor k).obj X) : CoefficientObject k →ₗ[Ring k] X where
   toFun a := (a : k) • (x.val : (forget k).obj X)
@@ -77,8 +82,8 @@ def coefficientFromFixed (X : ModuleCat.{max u v} (Ring k))
       r • ((a : k) • (x.val : (forget k).obj X) : X)
     rw [ring_smul_decomposition, he, smul_zero, add_zero, mul_smul]
 
-/-- Evaluation at one and its explicit fixed-vector inverse give the
-actual coefficient comparison. -/
+/-- For an `R`-module `X`, evaluation at one identifies quotient coextension with epsilon-fixed
+vectors, with inverse `x ↦ (a ↦ a x)`. -/
 def coefficientEquivFixed (X : ModuleCat.{max u v} (Ring k)) :
     (coefficientFunctor k).obj X ≃ₗ[k] (fixedFunctor k).obj X where
   toFun g := ⟨g 1, coefficient_value_fixed k X g⟩
@@ -107,7 +112,8 @@ theorem coefficientEquivFixed_apply (X : ModuleCat.{max u v} (Ring k))
     (g : (coefficientFunctor k).obj X) :
     (coefficientEquivFixed k X g).val = g 1 := rfl
 
-/-- The original R-linear map acts on the same fixed vector on both sides. -/
+/-- The quotient coextension and epsilon-fixed-vector functors on `R`-modules are naturally
+isomorphic over `k`. -/
 def coefficientFunctorIsoFixed : coefficientFunctor k ≅ fixedFunctor k :=
   NatIso.ofComponents (fun X => (coefficientEquivFixed k X).toModuleIso) (fun f => by
     apply ModuleCat.hom_ext

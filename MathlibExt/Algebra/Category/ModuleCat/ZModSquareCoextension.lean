@@ -13,19 +13,19 @@ public import Mathlib.CategoryTheory.Abelian.Injective.Resolution
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 
 /-!
-# The first right-derived functor of integer-to-square-quotient coextension
+# First-derived coextension to a square quotient
 
-For a positive integer `n`, use the injective resolution
-`ℤ/n → ℚ/ℤ --n→ ℚ/ℤ` of the integer module `ℤ/n`. Coextension along
-`ℤ → ℤ/(n²)` identifies both rational-circle terms with the regular
-`ℤ/(n²)`-module and carries the differential to multiplication by `n`.
+For `n > 0`, the integer module `ℤ/n` has the injective resolution
+`ℤ/n → ℚ/ℤ --n→ ℚ/ℤ`, where the augmentation sends `a` to `a/n`.
+Coextension along `ℤ → ℤ/(n²)` identifies both rational-circle terms
+with the regular `ℤ/(n²)`-module and the differential with multiplication
+by `n`.
 
 Reduction `ℤ/(n²) → ℤ/n` is the cokernel of that multiplication map.
-The injective-resolution comparison, homology, opcycles and
-cokernel maps therefore construct `R¹coextension(ℤ/n) ≅ ℤ/n`, with its
-`ℤ/(n²)`-module structure given by reduction. No value isomorphism or
-resolution quasi-isomorphism is an input. In particular the construction
-applies for every `n ≥ 2`.
+The injective-resolution comparison and the homology/opcycle maps give
+`R¹coextension(ℤ/n) ≅ ℤ/n` as `ℤ/(n²)`-modules, with the residue action
+defined by reduction. The cokernel comparison preserves the reduction
+projection. In particular this construction applies for every `n ≥ 2`.
 -/
 
 @[expose] public noncomputable section
@@ -38,7 +38,7 @@ abbrev SquareCategory (n : ℕ) := QuotientCategory (n * n)
 abbrev squareCoextension (n : ℕ) : IntegerCategory ⥤ SquareCategory n := coextension (n * n)
 abbrev coefficient (n : ℕ) : IntegerCategory := ModuleCat.of ℤ (ZMod n)
 
-/-- Reduction from the square modulus to the original modulus. -/
+/-- The reduction homomorphism `ℤ/(n²) → ℤ/n`. -/
 def squareReduction (n : ℕ) : ZMod (n * n) →+* ZMod n :=
   ZMod.castHom (dvd_mul_right n n) (ZMod n)
 
@@ -65,7 +65,8 @@ def squareReductionSequence (n : ℕ) : ShortComplex (SquareCategory n) :=
   ShortComplex.mk (regularScalar (n * n) (n : ℤ)) (squareReductionMap n)
     (squareScalar_reduction n)
 
-/-- Kernel membership of reduction supplies a multiplication-by-`n` preimage in `ℤ/(n²)`. -/
+/-- Kernel membership of reduction `ℤ/(n²) → ℤ/n` supplies a preimage under multiplication by
+`n`. -/
 theorem squareReductionSequence_exact (n : ℕ) : (squareReductionSequence n).Exact := by
   apply (ShortComplex.moduleCat_exact_iff (squareReductionSequence n)).2
   intro x hx
@@ -93,7 +94,8 @@ instance squareCokernelHom_epi (n : ℕ) : Epi (squareCokernelHom n) := by
     infer_instance
   exact epi_of_epi (cokernel.π _) (squareCokernelHom n)
 
-/-- The cokernel of multiplication by `n` is `ℤ/n`, with the reduction module action. -/
+/-- The cokernel of multiplication by `n` on `ℤ/(n²)` is `ℤ/n`, with its reduction-module
+action. -/
 def squareCokernelIso (n : ℕ) : cokernel (regularScalar (n * n) (n : ℤ)) ≅ residue n :=
   haveI : IsIso (squareCokernelHom n) := isIso_of_mono_of_epi _
   asIso (squareCokernelHom n)
@@ -103,7 +105,7 @@ theorem squareCokernelIso_π (n : ℕ) :
     cokernel.π (regularScalar (n * n) (n : ℤ)) ≫ (squareCokernelIso n).hom = squareReductionMap n :=
   cokernel.π_desc _ _ _
 
-/-- The fraction augmentation of the integer coefficient module. -/
+/-- The integer-linear fraction augmentation `ℤ/n → ℚ/ℤ`, `a ↦ a/n`. -/
 def rationalAugmentation (n : ℕ) : coefficient n ⟶ rationalCircle :=
   ModuleCat.ofHom (character n).toIntLinearMap
 
@@ -121,6 +123,8 @@ theorem rationalAugmentation_scalar (n : ℕ) :
 def rationalSequence (n : ℕ) : ShortComplex IntegerCategory :=
   ShortComplex.mk (rationalAugmentation n) (rationalScalar (n : ℤ)) (rationalAugmentation_scalar n)
 
+/-- For `n > 0`, the fraction map `ℤ/n → ℚ/ℤ` is the kernel of the surjective multiplication-
+by-`n` map. -/
 theorem rationalSequence_shortExact (n : ℕ) (hn : 0 < n) : (rationalSequence n).ShortExact := by
   letI : Mono (rationalAugmentation n) := (ModuleCat.mono_iff_injective _).2
     (character_injective n hn)
@@ -151,7 +155,8 @@ theorem resolutionDifferential_squared (n j : ℕ) :
       | zero => exact zero_comp _
       | succ j => exact zero_comp _
 
-/-- The rational-circle resolution complex for multiplication by `n`. -/
+/-- The two-term rational-circle complex in degrees zero and one, with multiplication by `n` as
+its differential. -/
 def rationalCocomplex (n : ℕ) : CochainComplex IntegerCategory ℕ :=
   CochainComplex.of resolutionTerm (resolutionDifferential n) (resolutionDifferential_squared n)
 
@@ -203,6 +208,8 @@ def rationalAugmentationMap (n : ℕ) :
 theorem rationalAugmentationMap_f_zero (n : ℕ) :
     (rationalAugmentationMap n).f 0 = rationalAugmentation n := by simp [rationalAugmentationMap]
 
+/-- For `n > 0`, the fraction augmentation from the degree-zero integer module `ℤ/n` is a quasi-
+isomorphism. -/
 theorem rationalAugmentationMap_quasiIso (n : ℕ) (hn : 0 < n) :
     QuasiIso (rationalAugmentationMap n) := by
   refine ⟨fun j => ?_⟩
@@ -220,7 +227,8 @@ theorem rationalAugmentationMap_quasiIso (n : ℕ) (hn : 0 < n) :
       · exact rationalCocomplex_exactAt_succ n hn j
       · exact CochainComplex.exactAt_succ_single_obj (coefficient n) j
 
-/-- The two rational-circle terms give an injective resolution of the integer module `ℤ/n`. -/
+/-- For `n > 0`, the fraction augmentation and two rational-circle terms with differential `n`
+form an injective resolution of `ℤ/n`. -/
 def rationalInjectiveResolution (n : ℕ) (hn : 0 < n) : InjectiveResolution (coefficient n) where
   cocomplex := rationalCocomplex n
   injective := rationalCocomplex_injective n
@@ -241,7 +249,8 @@ def squareCoextendedDegreeOneIso (n : ℕ) :
     (by simp [squareCoextendedCocomplex, squareCoextendedDegreeOne])
     (by simp [squareCoextendedCocomplex, squareCoextendedDegreeOne])
 
-/-- Multiplication by `n` on the coextended rational-circle terms becomes the regular-module map. -/
+/-- For `n > 0`, the coextended rational-circle term comparison identifies the cokernel
+differential with multiplication by `n` on `ℤ/(n²)`. -/
 def squareCoextensionCokernelIso (n : ℕ) (hn : 0 < n) :
     cokernel ((squareCoextension n).map (rationalScalar (n : ℤ))) ≅
       cokernel (regularScalar (n * n) (n : ℤ)) :=
@@ -257,7 +266,8 @@ def squareCoextendedHomologyOneIso (n : ℕ) (hn : 0 < n) :
         (squareCoextendedDegreeOne n).opcyclesIsoCokernel ≪≫
           squareCoextensionCokernelIso n hn ≪≫ squareCokernelIso n
 
-/-- The injective-resolution reader computes `R¹coextension(ℤ/n)` with the reduction module action. -/
+/-- For `n > 0`, the integer-to-square-quotient coextension has first-derived value `ℤ/n`, with
+its reduction-module action. -/
 def rightDerivedOneSquareIso (n : ℕ) (hn : 0 < n) :
     ((squareCoextension n).rightDerived 1).obj (coefficient n) ≅ residue n :=
   (rationalInjectiveResolution n hn).isoRightDerivedObj (squareCoextension n) 1 ≪≫

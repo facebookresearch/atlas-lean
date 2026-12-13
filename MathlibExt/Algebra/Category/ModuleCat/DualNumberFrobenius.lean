@@ -11,13 +11,16 @@ module
 public import MathlibExt.Algebra.Category.ModuleCat.DualNumberPeriodicModels
 
 /-!
-# The actual Frobenius chart and fixed coefficient reader
+# Frobenius and fixed-vector coordinates for the dual-number ring
 
-The original regular dual-number module maps to coinduction of `k` by
-`r ↦ (s ↦ coefficient_epsilon(s*r))`. Its native coordinates are the
-original pair `(r.fst,r.snd)`, so this is an actual module isomorphism.
-Self-injectivity and the epsilon-fixed coefficient reader follow from
-the proved native coinduction chart.
+Let `k` be a field and `R = TrivSqZeroExt k k`. The map from the regular
+`R`-module to `Hom_k(R,k)` sends `r` to the functional taking `s` to the
+`ε`-coefficient of `sr`. Its coinduction coordinates are `(r.fst,r.snd)`,
+so it is an `R`-module isomorphism.
+
+Coinduction of `k` is injective, hence the regular `R`-module is injective.
+The `ε`-fixed vectors in this regular module identify with `k` by their
+second coordinate; the inverse sends `a` to `εa`.
 -/
 
 @[expose] public noncomputable section
@@ -34,8 +37,8 @@ abbrev Regular : ModuleCat.{u} (Ring k) := ModuleCat.of (Ring k) (Ring k)
 
 abbrev Coefficient : ModuleCat.{u} k := ModuleCat.of k k
 
-/-- The native adjunction extends the original epsilon-coefficient
-linear functional to an original-ring morphism. -/
+/-- The epsilon-coordinate functional on `R` defines the `R`-linear map `r ↦ (s ↦ (sr).snd)`
+into coextension of `k`. -/
 def frobeniusMap : Regular k ⟶ Coinduced.{u, 0} k (Coefficient k) :=
   ModuleCat.RestrictionCoextensionAdj.HomEquiv.fromRestriction (scalarMap k)
     (ModuleCat.ofHom (fromCoordinates.{u, 0} k (Coefficient k) (1, 0)))
@@ -61,7 +64,8 @@ theorem frobeniusMap_bijective : Function.Bijective (frobeniusMap k) := by
     apply (coordinates k (Coefficient k)).injective
     rw [coordinates_frobeniusMap]
 
-/-- The actual regular-module Frobenius isomorphism. -/
+/-- For a field `k`, the Frobenius map identifies the regular dual-number module `R` with
+coextension of `k`. -/
 def frobeniusIso : Regular k ≅ Coinduced.{u, 0} k (Coefficient k) :=
   (LinearEquiv.ofBijective (frobeniusMap k).hom (frobeniusMap_bijective k)).toModuleIso
 
@@ -72,14 +76,14 @@ theorem frobeniusIso_hom : (frobeniusIso k).hom = frobeniusMap k := by
   intro r
   rfl
 
-/-- Self-injectivity is earned from the actual Frobenius chart and
-coinduction of the original one-dimensional coefficient module. -/
+/-- For a field `k`, the Frobenius comparison with injective coextension makes the regular dual-
+number module injective. -/
 theorem regular_injective : CategoryTheory.Injective (Regular k) :=
   CategoryTheory.Injective.of_iso (frobeniusIso k).symm
     (coinduced_injective k (Coefficient k))
 
-/-- Epsilon-fixed vectors in the regular module have their original
-epsilon-coefficient as an explicit reader. -/
+/-- Epsilon-fixed vectors in the regular dual-number module identify with `k` by their second
+coordinate. -/
 def fixedRegularEquiv : (fixedFunctor.{u, 0} k).obj (Regular k) ≃ₗ[k] k :=
   ((fixedFunctor k).mapIso (frobeniusIso k)).toLinearEquiv ≪≫ₗ
     fixedCoinducedEquiv k (Coefficient k)

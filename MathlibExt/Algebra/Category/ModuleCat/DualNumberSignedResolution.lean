@@ -15,13 +15,18 @@ public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 
 /-!
-# Signed native coinduced resolutions over an arbitrary field
+# Signed injective resolutions of dual-number modules
 
-The differential with scalar `s` has coordinates `(s E x, x + s E y)`.
-Adjacent scalars that sum to zero give an exact complex. Taking
-`s_n = (-1)^(n+1)` starts with a differential killing the original
-augmentation `(E m,m)` and gives a native injective resolution over any
-field. In characteristic two the original uniform differential is recovered.
+Let `k` be a field, `R = TrivSqZeroExt k k`, and `X` an `R`-module.
+With `E(x) = εx`, the scaled coinduction map has coordinates
+`D_s(x,y) = (s E x,x + s E y)`. When `s + t = 0`, the sequence
+formed by `D_s` and `D_t` is exact.
+
+The scalars `s_n = (-1)^(n+1)` alternate, start at minus one, and make
+`x ↦ (E x,x)` an augmentation into the resulting cochain complex.
+Its coinduced terms are injective, so it is an injective resolution of
+`X`. In characteristic two every sign is one. The fixed-vector comparison
+carries `D_s` to `s E`.
 -/
 
 @[expose] public noncomputable section
@@ -46,8 +51,8 @@ theorem scaledPeriodicLinear_apply (X : ModuleCat.{max u v} (Ring k))
     scaledPeriodicLinear k X s g = (coordinates k ((forget k).obj X) g).1 +
       s • epsilonLinear k X (coordinates k ((forget k).obj X) g).2 := rfl
 
-/-- The signed operator is an actual original-ring morphism via the
-native adjunction, rather than a guessed pair-module action. -/
+/-- For a dual-number module `X`, the adjoint scaled functional gives the `R`-linear map
+`D_s(x,y)=(s E x,x+s E y)`. -/
 def scaledPeriodicDifferential (X : ModuleCat.{max u v} (Ring k)) (s : k) :
     (coinduction k).obj X ⟶ (coinduction k).obj X :=
   ModuleCat.RestrictionCoextensionAdj.HomEquiv.fromRestriction (scalarMap k)
@@ -90,7 +95,8 @@ theorem scaledPeriodicDifferential_naturality
   simp only [coordinates_coinduction_map, coordinates_scaledPeriodicDifferential,
     map_add, map_smul, epsilonLinear_naturality]
 
-/-- Opposite adjacent signs cancel the square in the actual original ring. -/
+/-- For a dual-number module `X` and scalars `s+t=0`, the consecutive coinduction maps `D_s` and
+`D_t` compose to zero. -/
 theorem scaledPeriodicDifferential_comp_zero
     (X : ModuleCat.{max u v} (Ring k)) (s t : k) (hst : s + t = 0) :
     scaledPeriodicDifferential k X s ≫ scaledPeriodicDifferential k X t = 0 := by
@@ -118,7 +124,8 @@ def scaledShortComplex (X : ModuleCat.{max u v} (Ring k))
   ShortComplex.mk (scaledPeriodicDifferential k X s) (scaledPeriodicDifferential k X t)
     (scaledPeriodicDifferential_comp_zero k X s t hst)
 
-/-- Every kernel value has the actual preceding signed preimage. -/
+/-- For a dual-number module `X` and `s+t=0`, the coinduction sequence with maps `D_s,D_t` is
+exact. -/
 theorem scaledShortComplex_exact (X : ModuleCat.{max u v} (Ring k))
     (s t : k) (hst : s + t = 0) : (scaledShortComplex k X s t hst).Exact := by
   apply (ShortComplex.moduleCat_exact_iff _).2
@@ -229,8 +236,8 @@ theorem signedAugmentation_quasiIso (X : ModuleCat.{max u v} (Ring k)) :
         (CochainComplex.exactAt_succ_single_obj _ _)]
       exact signedCocomplex_exactAt_succ k X n
 
-/-- All native injective-resolution fields are supplied by actual
-coinduced terms, the original unit, and the proved signed quasi-isomorphism. -/
+/-- Over a field `k`, the coinduced terms and alternating maps `D_{(-1)^(n+1)}` give an
+injective resolution of an `R`-module `X`. -/
 def signedInjectiveResolution (X : ModuleCat.{max u v} (Ring k)) : InjectiveResolution X where
   cocomplex := signedCocomplex k X
   injective _ := coinduced_injective k ((forget k).obj X)
@@ -238,7 +245,7 @@ def signedInjectiveResolution (X : ModuleCat.{max u v} (Ring k)) : InjectiveReso
   ι := signedAugmentation k X
   quasiIso := signedAugmentation_quasiIso k X
 
-/-- The actual signed vertical map under the coefficient functor. -/
+/-- On epsilon-fixed vectors of coinduction of `X`, the scaled map `D_s` corresponds to `s E`. -/
 theorem fixedCoinducedEquiv_scaledPeriodicDifferential
     (X : ModuleCat.{max u v} (Ring k)) (s : k)
     (x : (fixedFunctor k).obj ((coinduction k).obj X)) :
