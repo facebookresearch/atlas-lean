@@ -24,7 +24,6 @@ import sys
 from pathlib import Path
 
 import jsonschema
-from autoform_cli.markdown import article_parts
 
 if __package__:
     from . import generate_wiki as wiki
@@ -34,6 +33,7 @@ else:
     import generate_wiki as wiki
     import graph_folder
     import sync_wiki as sync
+from autoform_cli.markdown import article_parts  # noqa: E402  (autoform/'s, which generate_wiki puts on sys.path)
 
 MAP = wiki.ROOT / "scripts" / "mathgraph-map.jsonl"
 SKETCH = "Proof sketch"

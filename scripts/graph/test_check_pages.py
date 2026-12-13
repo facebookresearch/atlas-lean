@@ -872,6 +872,34 @@ class Lean(Fixture):
                                  .replace("theorem g : 1 = 1", "public theorem g\n    : 2 = 2")})
         self.assertFound(self.check(head, base=base), "lean", "credits MathlibExt.Foo.g, whose statement", "warning")
 
+    def test_a_docstring_only_edit_of_a_hand_linked_declaration_passes(self) -> None:
+        # A hand-linked page does not render the docstring: the shapes of #30530 and #30833, a credited declaration
+        # proved under its name with its credit lines reworded.
+        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again")})
+        self.assertEqual(self.warnings(self.check(head), "lean"), [])
+
+    def test_a_docstring_only_edit_of_a_docstring_fed_declaration_is_a_warning(self) -> None:
+        lines = rows_with(groups__g_md=row("Algebra/groups/g.md", af(6), "MathlibExt.Foo.g", **{"from": "docstring"}))
+        base = self.repo.commit({"graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again")})
+        self.assertFound(self.check(head, base=base), "lean", "linked page not updated: it credits MathlibExt.Foo.g, "
+                                                              "whose docstring the change edits", "warning")
+
+    def test_a_docstring_only_edit_of_a_row_the_change_feeds_from_the_docstring_is_a_warning(self) -> None:
+        # Linked by hand at the base and fed from the docstring at the head, the page left as it was is what the
+        # docstring renders from now on.
+        lines = rows_with(groups__g_md=row("Algebra/groups/g.md", af(6), "MathlibExt.Foo.g", **{"from": "docstring"}))
+        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again"),
+                                 "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        self.assertFound(self.check(head), "lean", "linked page not updated: it credits MathlibExt.Foo.g, whose "
+                                                   "docstring the change edits", "warning")
+
+    def test_a_statement_and_docstring_edit_of_a_hand_linked_declaration_is_a_warning(self) -> None:
+        head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again")
+                                 .replace("1 = 1 := rfl", "2 = 2 := rfl")})
+        self.assertFound(self.check(head), "lean", "linked page not updated: it credits MathlibExt.Foo.g, whose "
+                                                   "statement and docstring the change edits", "warning")
+
     def test_a_restated_declaration_whose_page_the_change_fixes_passes(self) -> None:
         head = self.repo.commit({"MathlibExt/Foo.lean": BASE["MathlibExt/Foo.lean"].replace("$g$", "$g$, again"),
                                  "graph/roadmap/Algebra/groups/g.md": "# G\n\nA group again, see [B](../b.md).\n"})

@@ -1,4 +1,4 @@
-# Boundedness of the normalized theta error on $(0, \infty)$
+# Boundedness of the normalized theta error on $[0, \infty)$
 
 Let
 $\theta(x) = \sum_{p \le x} \log p$ be Chebyshev's function, the sum running over primes $p$, and
