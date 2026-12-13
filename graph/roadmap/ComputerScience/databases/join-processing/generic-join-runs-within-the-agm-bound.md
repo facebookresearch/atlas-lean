@@ -14,9 +14,13 @@ $$
 
 Ngo, Ré and Rudra describe [NPRR](nprr-computes-the-join-within-the-agm-bound.md) and [Leapfrog Triejoin](leapfrog-triejoin-runs-within-the-fractional-cover-bound.md) as instances of Generic-Join: NPRR picks $J\in E$ and $I=V\setminus J$ and solves each $Q[t_I]$ by choosing the cheaper of two strategies, and Leapfrog Triejoin fixes an attribute order $V=[n]$ and takes $I=\{1,\dots,n-1\}$ (or equivalently $I=\{1\}$).
 
-## Proof sketch
+## Proof outline
 
-Induction on $|V|$; write $E_I$ and $E_J$ for the relations meeting $I$ and $J$. For $|V|=1$ every edge contains the single attribute, so $\sum_F x_F\ge1$ and $\min_F|R_F|\le\prod_F|R_F|^{x_F}$ (all sizes are at least $1$), and the intersection takes time $\tilde O(m\min_F|R_F|)$. For $|V|\ge2$, the restriction of $x$ to the relations meeting $I$ is a fractional edge cover of the projected query, and projections are no larger than the relations, so computing $L$ takes time $\tilde O(m|I|\prod_{F\in E_I}|R_F|^{x_F})$; computing $Q[t_I]$ takes time $\tilde O(m(n-|I|)\prod_{F\in E_J}|R_F\ltimes t_I|^{x_F})$. Summing over $t_I\in L$ with the [query decomposition lemma](../tractable-conjunctive-queries/join-processing-proof-ingredients/query-decomposition-lemma-for-the-agm-bound.md) bounds the total by $\tilde O\bigl(m|I|\prod_F|R_F|^{x_F}+m(n-|I|)\prod_F|R_F|^{x_F}\bigr)=\tilde O\bigl(mn\prod_F|R_F|^{x_F}\bigr)$.
+Induction on $|V|$; write $E_I$ and $E_J$ for the relations meeting $I$ and $J$. For $|V|=1$ every edge contains the single attribute, so $\sum_F x_F\ge1$ and $\min_F|R_F|\le\prod_F|R_F|^{x_F}$ (all sizes are at least $1$), and the intersection takes time $\tilde O(m\min_F|R_F|)$. For $|V|\ge2$, the restriction of $x$ to the relations meeting $I$ is a fractional edge cover of the projected query, and projections are no larger than the relations, so computing $L$ takes time $\tilde O(m|I|\prod_{F\in E_I}|R_F|^{x_F})$. Every relation in a recursive query $Q[t_I]$ is nonempty: if $F$ meets $I$, membership $t_I\in L$ gives a tuple of $R_F$ that agrees with $t_I$, while relations on edges disjoint from $I$ are unchanged. Computing $Q[t_I]$ therefore takes time $\tilde O(m(n-|I|)\prod_{F\in E_J}|R_F\ltimes t_I|^{x_F})$. Summing over $t_I\in L$ with the [query decomposition lemma](../tractable-conjunctive-queries/join-processing-proof-ingredients/query-decomposition-lemma-for-the-agm-bound.md) bounds the total by $\tilde O\bigl(m|I|\prod_F|R_F|^{x_F}+m(n-|I|)\prod_F|R_F|^{x_F}\bigr)=\tilde O\bigl(mn\prod_F|R_F|^{x_F}\bigr)$.
+
+## Expansion
+
+A good expansion adds a page for the indexed-relation access model used in Section 4.2 of the source. It should specify the global attribute order and the indexed operations that make each projected restriction $\pi_{J\cap F}(R_F\ltimes t_I)$ available to a recursive call, including membership, intersection and iteration over the smallest indexed set, together with the costs of iterating over $L$ and emitting the output union. The resulting page should be listed under `## Depends on`.
 
 ## Depends on
 
