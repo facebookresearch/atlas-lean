@@ -153,22 +153,21 @@ instance scalarSigmaPrimcodable {S : Type*} [Primcodable S] {k : ℕ} :
     Primcodable (Σ r : ℕ, (Fin r → S) × (Fin r → S) × (Fin k → Matrix (Fin r) (Fin r) S)) :=
   Primcodable.ofEquiv _ (scalarFinalEquiv (S := S) (k := k))
 
-/-- **Testing matrix digit products entry by entry.** Let $S$ be a ring with finitely encodable
-elements (`Primcodable S`), let $P$ be a property of scalar sequences over $S$, and fix
-$k \ge 2$. For digit matrices $F_0, \dots, F_{k-1}$ over $S$, all square of the same size,
-write $F(n)$ for their digit-matrix product `kDigitMatrixProd` along the standard base-$k$
-expansion of $n$, so $F(0)$ is the identity matrix. If one multi-stack machine decides $P$ of
-the sequence represented by every finite linear representation -- on a rank $r$, a row $v$,
-digit matrices $M_0, \dots, M_{k-1}$ and a column $w$ it halts with $P$ of
-$n \mapsto v M(n) w$ -- then one multi-stack machine decides whether $P$ holds for all
-fixed-entry sequences $n \mapsto F(n)_{ij}$ over every dimension $d$, and one multi-stack
-machine decides whether $P$ holds for at least one of them. The scalar inputs range over linear
-representations, so no finite generation of any kernel span is assumed.
+/-- **Testing matrix digit products entry by entry.** Let $S$ be a ring with a computable
+encoding (`Primcodable S`), so the decision problems are defined, let $P$ be a property of
+scalar sequences over $S$, and fix $k \ge 2$. For digit matrices $F_0, \dots, F_{k-1}$ over $S$,
+all square of the same size, write $F(n)$ for their digit-matrix product `kDigitMatrixProd`
+along the standard base-$k$ expansion of $n$, so $F(0)$ is the identity matrix. If one
+multi-stack machine decides $P$ of the sequence represented by every finite linear
+representation -- on a rank $r$, a row $v$, digit matrices $M_0, \dots, M_{k-1}$ and a column
+$w$ it halts with $P$ of $n \mapsto v M(n) w$ -- then one multi-stack machine decides whether
+$P$ holds for all fixed-entry sequences $n \mapsto F(n)_{ij}$ over every dimension $d$, and one
+multi-stack machine decides whether $P$ holds for at least one of them.
 
 Source: Daniel Krenn and Jeffrey Shallit, *Decidability and $k$-regular sequences*,
 *Theoretical Computer Science* 907 (2022), 34-44,
-<https://doi.org/10.1016/j.tcs.2022.01.018>, Lemma 3.4 with its proof; §1 ($k$-kernel
-containment) and §1.4 (linear representations). -/
+<https://doi.org/10.1016/j.tcs.2022.01.018>, Lemma 3.4 with its proof; §1.4 (linear
+representations). -/
 theorem_wanted tm2Decidable_kDigitMatrixProd_entries {S : Type*} [Ring S] [Primcodable S]
     (P : (ℕ → S) → Prop) (k : ℕ) (hk : 2 ≤ k)
     (hscalar : Cslib.Decidability.TM2Decidable
