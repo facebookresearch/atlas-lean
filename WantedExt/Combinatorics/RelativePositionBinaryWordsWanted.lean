@@ -35,6 +35,7 @@ public import MathlibExt.Combinatorics.Words.PisaEigenvector
 public import MathlibExt.Combinatorics.Words.PisaRelativePosition
 public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 public import MathlibExt.Combinatorics.Words.RelativePositionFrequency
+public import MathlibExt.Combinatorics.Words.BinaryWordPositionLimits
 public import MathlibExt.Combinatorics.Words.RelativePositionIncrements
 public import MathlibExt.Combinatorics.Words.RelativePositionInjective
 public import MathlibExt.Combinatorics.Words.RelativePositionRuns
@@ -99,34 +100,6 @@ public theorem_wanted frequency_of_tendsto_relativePosition_div {w : ℕ → Boo
       (L = 0 → Tendsto freqB atTop (𝓝 (1 / 2))) ∧
       ∀ x : ℝ, L = x → x ≠ 0 →
         Tendsto freqB atTop (𝓝 ((2 + x - Real.sqrt (4 + x ^ 2)) / (2 * x)))
-
-open Filter Topology in
-/-- **Mean values of the position functions.** Let $w$ be an infinite word over $\{a, b\}$ in
-which both letters occur infinitely often, with letter position functions $p_a$, $p_b$ and
-relative position function $r$, and consider the sequences $r(n)/n$, $p_b(n)/n$ and $p_a(n)/n$
-in the extended reals $[-\infty, \infty]$. If one of the three sequences converges, then so do
-the other two. If $p_b(n)/n \to p$ and $p_a(n)/n \to q$, then $1/p + 1/q = 1$, where
-$1/\infty = 0$. If $r(n)/n \to x$ with $x$ real, then
-$p_b(n)/n \to (2 + x + \sqrt{4 + x^2})/2$ and $p_a(n)/n \to (2 - x + \sqrt{4 + x^2})/2$. If
-$r(n)/n \to \infty$, then $p_b(n)/n \to \infty$ and $p_a(n)/n \to 1$; if $r(n)/n \to -\infty$,
-then $p_b(n)/n \to 1$ and $p_a(n)/n \to \infty$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 34
-(`jis-2025-25.1.5-thm-34`). -/
-public theorem_wanted relativePosition_letterPosition_mean_values {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) :
-    let R := fun n : ℕ => (((relativePosition w n : ℝ) / n : ℝ) : EReal)
-    let P := fun n : ℕ => (((letterPosition w false n : ℝ) / n : ℝ) : EReal)
-    let Q := fun n : ℕ => (((letterPosition w true n : ℝ) / n : ℝ) : EReal)
-    ((∃ x, Tendsto R atTop (𝓝 x)) ↔ ∃ y, Tendsto P atTop (𝓝 y)) ∧
-      ((∃ x, Tendsto R atTop (𝓝 x)) ↔ ∃ z, Tendsto Q atTop (𝓝 z)) ∧
-      (∀ y z, Tendsto P atTop (𝓝 y) → Tendsto Q atTop (𝓝 z) → y⁻¹ + z⁻¹ = 1) ∧
-      (∀ x : ℝ, Tendsto R atTop (𝓝 x) →
-        Tendsto P atTop (𝓝 (((2 + x + Real.sqrt (4 + x ^ 2)) / 2 : ℝ) : EReal)) ∧
-          Tendsto Q atTop (𝓝 (((2 - x + Real.sqrt (4 + x ^ 2)) / 2 : ℝ) : EReal))) ∧
-      (Tendsto R atTop (𝓝 ⊤) → Tendsto P atTop (𝓝 ⊤) ∧ Tendsto Q atTop (𝓝 1)) ∧
-      (Tendsto R atTop (𝓝 ⊥) → Tendsto P atTop (𝓝 1) ∧ Tendsto Q atTop (𝓝 ⊤))
 
 /-- **Position identities for the extended Pisa substitution.** Let $k \ge 1$, $l \ge 0$ and
 $m \ge 1$ be natural numbers, let $\sigma$ be the substitution $a \mapsto a^k b a^l$,
