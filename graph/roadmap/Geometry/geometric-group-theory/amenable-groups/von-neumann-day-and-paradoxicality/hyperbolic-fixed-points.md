@@ -1,5 +1,5 @@
 # Hyperbolic Fixed Points
 
-The hyperbolic fixed points of `A`: the points `p` of the real projective line with
-`projectiveMap A m p = p` for some `m ∈ SL(2, A)` whose trace, read in `ℝ`, satisfies
-`2 < |m 0 0 + m 1 1|`.
+For a subring $A$ of $\mathbb{R}$, the set of points $p$ of the real projective line with
+$m \cdot p = p$ for some $m \in \mathrm{SL}_2(A)$ whose trace, read in $\mathbb{R}$, satisfies
+$2 < |m_{00} + m_{11}|$, where $m \cdot p$ is the projective action of $m$.

@@ -39,19 +39,21 @@ def infinity : RealProjectiveLine :=
     simp at this)
 
 /-- **Projective action of SL₂(A) on the real projective line.**
-For a subring `A` of `ℝ`, a matrix `m ∈ SL(2, A)` and a point `p` of the real projective
-line `ℙ(ℝ²)`, `projectiveMap A m p` is the image of `p` under `m` read in `SL(2, ℝ)` through the
-inclusion `A → ℝ`: its class in `PSL(2, ℝ)` acts on homogeneous coordinates by
-$[v] \mapsto [m v]$. -/
+
+For a subring $A$ of $\mathbb{R}$, a matrix $m \in \mathrm{SL}_2(A)$ and a point $p$ of the real
+projective line $\mathbb{P}^1(\mathbb{R})$, the image of $p$ under $m$ with its entries read in
+$\mathbb{R}$: the class of $m$ in $\mathrm{PSL}_2(\mathbb{R})$ acts on homogeneous coordinates by
+$[v] \mapsto [mv]$. -/
 def projectiveMap (A : Subring ℝ) (m : Matrix.SpecialLinearGroup (Fin 2) A)
     (p : RealProjectiveLine) : RealProjectiveLine :=
   (Matrix.SpecialLinearGroup.map A.subtype m :
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) ℝ) • p
 
 /-- **Hyperbolic fixed points of PSL₂(A) on the real projective line.**
-The hyperbolic fixed points of `A`: the points `p` of the real projective line with
-`projectiveMap A m p = p` for some `m ∈ SL(2, A)` whose trace, read in `ℝ`, satisfies
-`2 < |m 0 0 + m 1 1|`. -/
+
+For a subring $A$ of $\mathbb{R}$, the set of points $p$ of the real projective line with
+$m \cdot p = p$ for some $m \in \mathrm{SL}_2(A)$ whose trace, read in $\mathbb{R}$, satisfies
+$2 < |m_{00} + m_{11}|$, where $m \cdot p$ is the projective action of $m$. -/
 def hyperbolicFixedPoints (A : Subring ℝ) : Set RealProjectiveLine :=
   {p | ∃ m : Matrix.SpecialLinearGroup (Fin 2) A,
     2 < |(m 0 0 : ℝ) + (m 1 1 : ℝ)| ∧ projectiveMap A m p = p}
@@ -61,10 +63,10 @@ def hyperbolicFixedPoints (A : Subring ℝ) : Set RealProjectiveLine :=
 def detPair (v w : Fin 2 → ℝ) : ℝ := v 0 * w 1 - v 1 * w 0
 
 /-- **Positive cyclic order on the real projective line.**
-For points `x`, `y`, `z` of the real projective line `ℙ(ℝ²)` with chosen representatives
-$\hat x$, $\hat y$, $\hat z \in \mathbb{R}^2 \setminus \{0\}$ (`x.rep`, `y.rep`, `z.rep`),
-`PositivelyOrdered x y z` holds when
-$0 < \det(\hat x, \hat y)\,\det(\hat y, \hat z)\,\det(\hat z, \hat x)$, where
+
+For points $x, y, z$ of the real projective line with chosen representatives
+$\hat x, \hat y, \hat z \in \mathbb{R}^2 \setminus \{0\}$, the triple $(x, y, z)$ is positively
+ordered when $0 < \det(\hat x, \hat y)\,\det(\hat y, \hat z)\,\det(\hat z, \hat x)$, where
 $\det(v, w) = v_0 w_1 - v_1 w_0$. -/
 def PositivelyOrdered (x y z : RealProjectiveLine) : Prop :=
   0 < detPair x.rep y.rep * detPair y.rep z.rep * detPair z.rep x.rep
@@ -80,12 +82,14 @@ def closedArc (a b : RealProjectiveLine) : Set RealProjectiveLine :=
   {x | x = a ∨ x = b ∨ PositivelyOrdered a x b}
 
 /-- **Projectively piecewise homeomorphisms of the real projective line.**
-For a subring `A` of `ℝ`, a homeomorphism `g` of the real projective line is projectively
-piecewise over `A` when either `g = projectiveMap A m` on the whole line for some `m ∈ SL(2, A)`,
-or there are `n` and points `a i ≠ b i` for `i < n`, all in `hyperbolicFixedPoints A`, such that
-the closed arcs `{x | x = a i ∨ x = b i ∨ PositivelyOrdered (a i) x (b i)}` cover the line, no
-point lies in the open arcs `{x | PositivelyOrdered (a i) x (b i)}` of two different indices, and
-on each closed arc `g` agrees with `projectiveMap A m` for some `m ∈ SL(2, A)`. -/
+
+For a subring $A$ of $\mathbb{R}$, a homeomorphism $g$ of the real projective line is projectively
+piecewise over $A$ when either $g(x) = m \cdot x$ for every $x$, for some $m \in \mathrm{SL}_2(A)$,
+or there are $n$ and points $a_i \ne b_i$ for $i < n$, all hyperbolic fixed points of $A$, such
+that: the closed arcs consisting of $a_i$, $b_i$ and the points $x$ with $(a_i, x, b_i)$ positively
+ordered cover the line; no point $x$ has both $(a_i, x, b_i)$ and $(a_j, x, b_j)$ positively ordered
+for $i \ne j$; and on each closed arc $g$ agrees with $x \mapsto m \cdot x$ for some
+$m \in \mathrm{SL}_2(A)$. -/
 def ProjectivelyPiecewise (A : Subring ℝ)
     (g : RealProjectiveLine ≃ₜ RealProjectiveLine) : Prop :=
   (∃ m : Matrix.SpecialLinearGroup (Fin 2) A, ∀ x, g x = projectiveMap A m x) ∨
@@ -98,17 +102,18 @@ def ProjectivelyPiecewise (A : Subring ℝ)
       ∀ x ∈ closedArc (a i) (b i), g x = projectiveMap A m x)
 
 /-- **Points in the same piece of the real line cut at a finite set.**
-For a finite set `B` of reals and reals `x`, `y`, `SameRealPiece B x y` holds when
-`x < b ↔ y < b` for every `b ∈ B`. -/
+
+For a finite set $B$ of reals and reals $x, y$, the points $x$ and $y$ lie in the same piece when
+$x < b$ if and only if $y < b$, for every $b \in B$. -/
 def SameRealPiece (B : Finset ℝ) (x y : ℝ) : Prop :=
   ∀ b ∈ B, (x < b ↔ y < b)
 
 /-- **Piecewise projective homeomorphisms of the real line.**
-For a subring `A` of `ℝ`, a homeomorphism `h` of `ℝ` is real-piecewise over `A` when there is a
-finite set `B` of reals such that `finitePoint b ∈ hyperbolicFixedPoints A` for every `b ∈ B`,
-where `finitePoint t` is the point $[t : 1]$ of the real projective line, and for every `x ∉ B`
-there is `m ∈ SL(2, A)` with `finitePoint (h y) = projectiveMap A m (finitePoint y)` for every
-`y ∉ B` such that `SameRealPiece B x y`. -/
+
+For a subring $A$ of $\mathbb{R}$, a homeomorphism $h$ of $\mathbb{R}$ is real-piecewise over $A$
+when there is a finite set $B$ of reals such that $[b : 1]$ is a hyperbolic fixed point of $A$ for
+every $b \in B$, and for every $x \notin B$ there is $m \in \mathrm{SL}_2(A)$ with
+$[h(y) : 1] = m \cdot [y : 1]$ for every $y \notin B$ in the same piece as $x$. -/
 def RealPiecewise (A : Subring ℝ) (h : ℝ ≃ₜ ℝ) : Prop :=
   ∃ B : Finset ℝ,
     (∀ b ∈ B, finitePoint b ∈ hyperbolicFixedPoints A) ∧
@@ -117,37 +122,33 @@ def RealPiecewise (A : Subring ℝ) (h : ℝ ≃ₜ ℝ) : Prop :=
         finitePoint (h y) = projectiveMap A m (finitePoint y)
 
 /-- **Compatibility at infinity of a real-line homeomorphism.**
-For a subring `A` of `ℝ` and a homeomorphism `h` of `ℝ`, `CompatibleAtInfinity A h` holds when,
-if the point $[1 : 0]$ of the real projective line is not in `hyperbolicFixedPoints A`, there are
-`m ∈ SL(2, A)` and `R > 0` with `finitePoint (h t) = projectiveMap A m (finitePoint t)` for every
-real `t` with `R < |t|`, where `finitePoint t` is the point $[t : 1]$. It holds for every `h` when
-$[1 : 0] \in$ `hyperbolicFixedPoints A`. -/
+
+For a subring $A$ of $\mathbb{R}$, a homeomorphism $h$ of $\mathbb{R}$ is compatible at infinity
+when, if $[1 : 0]$ is not a hyperbolic fixed point of $A$, there are $m \in \mathrm{SL}_2(A)$
+and $R > 0$ with $[h(t) : 1] = m \cdot [t : 1]$ for every real $t$ with $R < |t|$. -/
 def CompatibleAtInfinity (A : Subring ℝ) (h : ℝ ≃ₜ ℝ) : Prop :=
   infinity ∉ hyperbolicFixedPoints A →
     ∃ (m : Matrix.SpecialLinearGroup (Fin 2) A) (R : ℝ), 0 < R ∧
       ∀ t, R < |t| → finitePoint (h t) = projectiveMap A m (finitePoint t)
 
 /-- **Stabilizer of infinity in a group of homeomorphisms.**
-For a subgroup `G` of the homeomorphisms of the real projective line, `infinityStabilizer G`
-is the subgroup of the elements `g ∈ G` with `g [1 : 0] = [1 : 0]`: the intersection of `G` with the
-stabilizer of the point $[1 : 0]$ for the action of homeomorphisms by evaluation. -/
+
+For a subgroup $G$ of the homeomorphisms of the real projective line, the subgroup of the elements
+$g \in G$ with $g([1 : 0]) = [1 : 0]$. -/
 def infinityStabilizer (G : Subgroup (RealProjectiveLine ≃ₜ RealProjectiveLine)) :
     Subgroup (RealProjectiveLine ≃ₜ RealProjectiveLine) :=
   G ⊓ MulAction.stabilizer (RealProjectiveLine ≃ₜ RealProjectiveLine) infinity
 
 /-- **Monod's groups as a bundle.**
-For each subring `A` of `ℝ`, a subgroup `G A` of the homeomorphisms of the real projective line
-and a subgroup `H A` of the homeomorphisms of `ℝ`, such that:
 
-* `g ∈ G A` exactly when `g` preserves orientation (`PositivelyOrdered x y z` implies
-  `PositivelyOrdered (g x) (g y) (g z)` for all `x`, `y`, `z`) and `ProjectivelyPiecewise A g`;
-* `h ∈ H A` exactly when `h` is strictly increasing, `RealPiecewise A h` and
-  `CompatibleAtInfinity A h`;
-* `restriction A` is a group isomorphism from `infinityStabilizer (G A)` onto `H A` with
-  `finitePoint (restriction A g t) = g (finitePoint t)` for every `g` and every real `t`, where
-  `finitePoint t` is the point $[t : 1]$;
-* `h ∈ H ⊤`, for the subring `ℝ` itself, exactly when `h` is strictly increasing and
-  `RealPiecewise ⊤ h`. -/
+For each subring $A$ of $\mathbb{R}$, a subgroup $G(A)$ of the homeomorphisms of the real projective
+line, a subgroup $H(A)$ of the homeomorphisms of $\mathbb{R}$, and a group isomorphism $\rho_A$ from
+the stabilizer of $[1 : 0]$ in $G(A)$ onto $H(A)$, such that: $g \in G(A)$ exactly when $g$
+preserves orientation (for all $x, y, z$, if $(x, y, z)$ is positively ordered then so is
+$(g(x), g(y), g(z))$) and $g$ is projectively piecewise over $A$; $h \in H(A)$ exactly when $h$ is
+strictly increasing, real-piecewise over $A$ and compatible at infinity;
+$[\rho_A(g)(t) : 1] = g([t : 1])$ for every $g$ and every real $t$; and $h \in H(\mathbb{R})$
+exactly when $h$ is strictly increasing and real-piecewise over $\mathbb{R}$. -/
 structure MonodGroups where
   G : Subring ℝ → Subgroup (RealProjectiveLine ≃ₜ RealProjectiveLine)
   mem_G : ∀ (A : Subring ℝ) (g : RealProjectiveLine ≃ₜ RealProjectiveLine),
