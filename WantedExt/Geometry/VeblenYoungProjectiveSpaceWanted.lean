@@ -51,11 +51,11 @@ intersect, then their joining lines AC and BD intersect; and
 The subspace predicate holds exactly when a set contains every joining line of
 two distinct members. The span of a set is the intersection of all subspaces
 containing it. A generating subset B of S is minimal when no proper subset of B
-has span S. For a projective subspace S, its dimension is one less than the
-cardinality of a minimal generating subset. Dimensions take values in
+has span S. The dimension `dimension L S` is constrained only when `isSpace L`
+and `isSubspace L S` hold: then it is one less than the cardinality of a minimal
+generating subset of S. Dimensions take values in
 `WithBot Cardinal`: bottom represents −1, a nonzero finite cardinal n gives n − 1,
-and an infinite cardinal κ gives κ. In particular, the empty set has dimension
-−1 and every singleton has dimension 0. No finiteness assumption is imposed.
+and an infinite cardinal κ gives κ.
 
 Sources: O. Veblen and J. W. Young,
 [Projective Geometry, Vol. 1](https://archive.org/details/projectivegeomet01vebluoft),
