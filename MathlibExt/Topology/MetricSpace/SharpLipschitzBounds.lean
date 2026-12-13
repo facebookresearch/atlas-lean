@@ -29,7 +29,7 @@ namespace Real
 $m$ and nonnegative real $K$, the map $x\mapsto x^m$ on $[0,1]$ is $K$-Lipschitz exactly when
 $m\le K$. Here $x^0=1$ even at $x=0$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.4,
+Source: Jiří Lebl, [*Basic Analysis I*](https://github.com/jirilebl/ra/releases/download/v6.3/realanal.pdf), v6.3, §3.4,
 Exercise 3.4.13(a), p. 144. The sharp constant is determined here. -/
 theorem lipschitzOnWith_pow_Icc_zero_one_iff (m : ℕ) (K : ℝ≥0) :
     LipschitzOnWith K (fun x : ℝ => x ^ m) (Icc 0 1) ↔ (m : ℝ≥0) ≤ K := by
@@ -59,7 +59,7 @@ theorem lipschitzOnWith_pow_Icc_zero_one_iff (m : ℕ) (K : ℝ≥0) :
 Let $K\ge 0$ and suppose $f:[0,1]\to\mathbb R$ is $K$-Lipschitz and $f(0)=f(1)=0$. For
 every $x\in[0,1]$, one has $|f(x)|\le K/2$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.4,
+Source: Jiří Lebl, [*Basic Analysis I*](https://github.com/jirilebl/ra/releases/download/v6.3/realanal.pdf), v6.3, §3.4,
 Exercise 3.4.14, p. 144, first assertion. -/
 theorem abs_le_half_of_lipschitzOnWith_zero_endpoints {f : ℝ → ℝ} {K : ℝ≥0}
     (hf : LipschitzOnWith K f (Icc 0 1)) (h0 : f 0 = 0) (h1 : f 1 = 0)
@@ -74,7 +74,7 @@ theorem abs_le_half_of_lipschitzOnWith_zero_endpoints {f : ℝ → ℝ} {K : ℝ
 For every $K\ge 0$ there is a $K$-Lipschitz real function $f$ on $[0,1]$ with
 $f(0)=f(1)=0$ and $f(1/2)=K/2$.
 
-Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.4,
+Source: Jiří Lebl, [*Basic Analysis I*](https://github.com/jirilebl/ra/releases/download/v6.3/realanal.pdf), v6.3, §3.4,
 Exercise 3.4.14, p. 144, asks for an example attaining equality; the midpoint witness is
 constructed here. -/
 theorem exists_lipschitzOnWith_zero_endpoints_attaining_half (K : ℝ≥0) :

@@ -34,6 +34,7 @@ $$
 
 ## Related topics
 
+- [Möbius transformations and the Riemann sphere](../mobius-transformations/README.md) — [a Möbius transformation is a bijection of the extended complex plane](../mobius-transformations/mobius-transformation-of-the-extended-plane.md), extending linear fractional transformations to $\widehat{\mathbb{C}}$.
 - [The projective line is the one-point compactification](../../../Geometry/affine-and-projective-geometry/projective-line/one-point-compactification/homeomorph-projectivization.md) — $\widehat{\mathbb{C}}$ as the complex projective line, on which $\mathrm{GL}(2,\mathbb{C})$ acts linearly.
 - [A Möbius map from the unit disk onto the upper half-plane](../geometric-function-theory/bij-on-cayley-ball-upper-half-plane.md)
 - [Frequency splitting on the Riemann sphere](../../distributions/sato-hyperfunctions-and-frequency-splitting/riemann-sphere-frequency-splitting.md)
