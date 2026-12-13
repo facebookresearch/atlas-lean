@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GroupTheory.SubgroupConjugates
+import Mathlib.Topology.Algebra.Group.DiscontinuousSubgroup
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
@@ -190,14 +192,12 @@ private lemma bound_eq {n : ℕ} (i j : Fin n) (h : (n : ℤ) ∣ (i.val : ℤ) 
     Int.emod_eq_of_lt (by positivity) (by exact_mod_cast i.isLt)] at hh
   exact Fin.ext (by exact_mod_cast hh.symm)
 
-private def remFin (n : ℕ+) (a : ℤ) : Fin n :=
-  ⟨(a % (n.val : ℤ)).toNat,
-    by
-    have h : (0 : ℤ) < n.val := by exact_mod_cast n.property
-    exact (Int.toNat_lt (Int.emod_nonneg _ h.ne')).mpr (Int.emod_lt_of_pos _ h)⟩
+open scoped Fin.IntCast in
+private abbrev remFin (n : ℕ+) (a : ℤ) : Fin n := (a : Fin n)
 
-private lemma rem_coe (n : ℕ+) (a : ℤ) : ((remFin n a).val : ℤ) = a % n.val :=
-  Int.toNat_of_nonneg (Int.emod_nonneg _ (by exact_mod_cast n.ne_zero))
+private lemma rem_coe (n : ℕ+) (a : ℤ) : ((remFin n a).val : ℤ) = a % n.val := by
+  rw [remFin, Fin.val_intCast,
+    Int.toNat_of_nonneg (Int.emod_nonneg _ (by exact_mod_cast n.ne_zero))]
 
 private lemma factor (c : Code) (g : Grid) :
     ∃ i : Fin c.d, ∃ j : Fin c.m, ∃ h ∈ subgroup c, g = h * pair i.val j.val := by
@@ -371,11 +371,11 @@ private lemma eqResidue {d m : ℕ+} {r s : Fin d} {g : Grid} :
   simp only [Code.mk.injEq, heq_eq_eq, true_and, Fin.ext_iff]; change _ ↔ _ % _ = _ % _
   rw [hh, ← rem_coe]; exact Nat.cast_inj.symm
 
-def Conjugate (c e : Code) :=
-  ∃ g : Grid, (subgroup c).map (MulAut.conj g) = subgroup e
-
-lemma conjugate_sizes {c e : Code} (h : Conjugate c e) : c.d = e.d ∧ c.m = e.m := by
-  obtain ⟨g, h⟩ := h; rw [image] at h; have eq := injective h
+lemma conjugate_sizes {c e : Code} (h : subgroup e ∈ (subgroup c).conjugateSubgroups) :
+    c.d = e.d ∧ c.m = e.m := by
+  obtain ⟨g, h⟩ := h
+  change (subgroup c).map (MulAut.conj g) = subgroup e at h
+  rw [image] at h; have eq := injective h
   exact
     ⟨show (conjugated g c).d = e.d from congrArg Code.d eq,
       show (conjugated g c).m = e.m from congrArg Code.m eq⟩
@@ -406,14 +406,16 @@ instance decSameClass (c e : Code) : Decidable (SameClass c e) := by
   unfold SameClass
   infer_instance
 
-theorem conjugate_iff (c e : Code) : Conjugate c e ↔ SameClass c e := by
+theorem conjugate_iff (c e : Code) :
+    subgroup e ∈ (subgroup c).conjugateSubgroups ↔ SameClass c e := by
   rcases c with ⟨d, m, r⟩; rcases e with ⟨d', m', s⟩
   by_cases hd : d = d' <;> by_cases hm : m = m'
   all_goals
     try exact ⟨fun h ↦ False.elim (hd (conjugate_sizes h).1), fun h ↦ False.elim (hd h.1)⟩
   all_goals
     try exact ⟨fun h ↦ False.elim (hm (conjugate_sizes h).2), fun h ↦ False.elim (hm h.2.1)⟩
-  subst d'; subst m'; unfold Conjugate SameClass
+  subst d'; subst m'; unfold SameClass
+  change (∃ g : Grid, (subgroup _).map (MulAut.conj g) = subgroup _) ↔ _
   simp only [image, injective.eq_iff, eqResidue, true_and]
   by_cases h : m.val % 2 = 0
   · rw [ite_eq_left h]; have hs : sign (m.val : ℤ) = 1 := ite_eq_left (by exact_mod_cast h)
@@ -456,8 +458,7 @@ theorem normal_iff (c : Code) :
 
 /-! ## Plane quotients as actual covering spaces -/
 
-abbrev Plane :=
-  ℝ × ℝ
+local notation "Plane" => ℝ × ℝ
 
 private def motion (g : Grid) (z : Plane) : Plane :=
   ((x g : ℝ) + (sign (y g) : ℝ) * z.1, (y g : ℝ) + z.2)
@@ -541,11 +542,6 @@ abbrev Space (H : Subgroup Grid) :=
 abbrev point (H : Subgroup Grid) : Plane → Space H :=
   Quotient.mk _
 
-private instance subProper (H : Subgroup Grid) : ProperlyDiscontinuousSMul H Plane where
-  finite_disjoint_inter_image hK
-    hL :=
-    (finite_disjoint_inter_image (Γ := Grid) hK hL).preimage Subtype.val_injective.injOn
-
 private instance subCont (H : Subgroup Grid) : ContinuousConstSMul H Plane :=
   ⟨fun g ↦ continuous_const_smul (g.val : Grid)⟩
 
@@ -556,7 +552,7 @@ private lemma subCover (H : Subgroup Grid) : IsQuotientCoveringMap (point H) H :
   isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul
 
 def projection (H : Subgroup Grid) : C(Space H, Bottle) where
-  toFun := Quotient.lift topPoint (fun _ _ ⟨g, he⟩ ↦ Quotient.sound ⟨g.val, he⟩)
+  toFun := Quotient.lift topPoint (fun _ _ h ↦ Quotient.sound (MulAction.orbitRel_subgroup_le H h))
   continuous_toFun := continuous_quot_lift _ gridCover.continuous
 
 private lemma project_point (H : Subgroup Grid) (z : Plane) :
@@ -727,13 +723,14 @@ theorem based_iff [PathConnectedSpace E] (hp : IsCoveringMap p) (e : p ⁻¹' { 
 
 /-- **Marked connected finite covers of the Klein bottle are classified by generator triples.**
 
-Fix the image of the origin in the quotient of the plane by the integral Klein bottle glide
-group. Given a connected covering and a chosen point above this origin, with finite fiber
-there, exactly one triple $(d,m,r)$, $d,m>0$ and $0\le r<d$, gives an isomorphic marked
-covering. Its plane quotient uses the subgroup generated by $(d,0)$ and $(r,m)$. The
-equivalence is a homeomorphism over the identity on the base and takes the chosen point to the
-image of the plane origin. This is uniqueness of the parameters, not of all unmarked
-isomorphisms.
+Let $G$ act on $\mathbb R^2$ by $(a,b)\cdot(u,v)=(a+(-1)^b u,b+v)$ for $a,b\in\mathbb Z$.
+Write $K=\mathbb R^2/G$. For $d,m>0$ and $0\le r<d$, let $H$ be generated by $(d,0)$ and
+$(r,m)$. The model cover is $\mathbb R^2/H\to K$. Its height $m$ is the least positive second
+coordinate of an element of $H$, not necessarily the period of a pure vertical translation.
+Fix the image of the plane origin in $K$. Every connected covering with a chosen point over
+that origin and a finite fiber there is isomorphic, over the identity of $K$ and preserving
+the chosen sheet, to the model for exactly one triple $(d,m,r)$, marked at the image of the
+plane origin upstairs.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §1.3, Example 1.42, p. 74, for the glide grid; pp. 67–71 for the
@@ -756,11 +753,13 @@ def Equivalent (c d : Code) :=
 
 /-- **Forgetting the mark identifies twists by a parity-dependent congruence.**
 
-Two model coverings of the Klein bottle are isomorphic over the unmarked base precisely when
-their horizontal periods $d$ and vertical periods $m$ agree and their twists obey the
-following rule. If $m$ is even the normalized residues $r,s$ must be equal up to sign modulo
-$d$. If $m$ is odd they must agree modulo $\gcd(d,2)$. This is equivalence over the identity
-of the base, not equality of marked subgroups or merely homeomorphism of total spaces.
+Let $G$ act on $\mathbb R^2$ by $(a,b)\cdot(u,v)=(a+(-1)^b u,b+v)$ for $a,b\in\mathbb Z$.
+Write $K=\mathbb R^2/G$. For $d,m>0$ and $0\le r<d$, let $H$ be generated by $(d,0)$ and
+$(r,m)$. The model cover is $\mathbb R^2/H\to K$. Its height $m$ is the least positive second
+coordinate of an element of $H$, not necessarily the period of a pure vertical translation.
+Two such covers are isomorphic over the identity of $K$ without a chosen sheet if and only if
+their $d$ and $m$ agree and their twists $r,s$ satisfy the following congruence. At even
+height $s\equiv r$ or $-r\pmod d$; at odd height $s\equiv r\pmod{\gcd(d,2)}$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §1.3, Example 1.42, p. 74, for the glide grid; pp. 67–71 for the
@@ -1060,10 +1059,12 @@ private def unmarkedRows (N : ℕ+) : Unmarked N ≃ Rows N where
 
 /-- **The number of based Klein bottle covers of degree N is the divisor sum.**
 
-For each positive integer $N$, the number of normalized triples classifying marked connected
-degree-$N$ coverings of the Klein bottle is $\sum_{dm=N}d$. The sum is over ordered pairs of
-positive factors: $d$ is the horizontal period, $m$ the least positive height, and there are
-$d$ possible marked twists for that pair.
+Let $G$ act on $\mathbb R^2$ by $(a,b)\cdot(u,v)=(a+(-1)^b u,b+v)$ for $a,b\in\mathbb Z$.
+Write $K=\mathbb R^2/G$. For $d,m>0$ and $0\le r<d$, let $H$ be generated by $(d,0)$ and
+$(r,m)$. The model cover is $\mathbb R^2/H\to K$. Its height $m$ is the least positive second
+coordinate of an element of $H$, not necessarily the period of a pure vertical translation.
+For every positive integer $N$, the number of marked classes of connected degree-$N$ covers of
+$K$ is $\sum_{dm=N}d$, over ordered pairs of positive factors.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §1.3, Example 1.42, p. 74, for the glide grid; pp. 67–71 for the
@@ -1075,11 +1076,13 @@ theorem based_count (N : ℕ+) :
 
 /-- **Counting unmarked Klein bottle covers uses folded residues or parity residues.**
 
-For a positive integer $N$, the number of classes of connected unmarked degree-$N$ covers of
-the Klein bottle, over the identity on the base, is a sum over $dm=N$. The summand is $\lfloor
-d/2\rfloor+1$ for even $m$ and $\gcd(d,2)$ for odd $m$. These are counts of the actual
-quotient by over-base equivalence: folds $r\sim-r$ occur for even height, whereas all residues
-of a given parity modulo $\gcd(d,2)$ coalesce in odd height.
+Let $G$ act on $\mathbb R^2$ by $(a,b)\cdot(u,v)=(a+(-1)^b u,b+v)$ for $a,b\in\mathbb Z$.
+Write $K=\mathbb R^2/G$. For $d,m>0$ and $0\le r<d$, let $H$ be generated by $(d,0)$ and
+$(r,m)$. The model cover is $\mathbb R^2/H\to K$. Its height $m$ is the least positive second
+coordinate of an element of $H$, not necessarily the period of a pure vertical translation.
+For every positive integer $N$, the number of connected degree-$N$ covers up to unmarked
+isomorphism over the identity of $K$ is a sum over $dm=N$. Its summand is $\lfloor
+d/2\rfloor+1$ at even height and $\gcd(d,2)$ at odd height.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §1.3, Example 1.42, p. 74, for the glide grid; pp. 67–71 for the
@@ -1129,10 +1132,12 @@ def Regular (c : Code) :=
 
 /-- **Normality of a finite Klein bottle cover is detected by its periods and twist.**
 
-For the model generated by horizontal translation $(d,0)$ and the height generator $(r,m)$,
-deck transformations act transitively on each fiber if and only if $d$ divides $2r$ for even
-$m$, or $d$ divides $2$ for odd $m$. In particular, odd height does not by itself imply that a
-cover is normal or that it is nonnormal.
+Let $G$ act on $\mathbb R^2$ by $(a,b)\cdot(u,v)=(a+(-1)^b u,b+v)$ for $a,b\in\mathbb Z$.
+Write $K=\mathbb R^2/G$. For $d,m>0$ and $0\le r<d$, let $H$ be generated by $(d,0)$ and
+$(r,m)$. The model cover is $\mathbb R^2/H\to K$. Its height $m$ is the least positive second
+coordinate of an element of $H$, not necessarily the period of a pure vertical translation.
+Deck transformations of this cover act transitively on every fiber exactly when $d\mid2r$ for
+even $m$, or $d\mid2$ for odd $m$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §1.3, Example 1.42, p. 74, for the glide grid; pp. 67–71 for the
@@ -1181,11 +1186,14 @@ lemma torus_point (c : Code) (h : c.m.val % 2 = 0) (z : Plane) :
 
 /-- **Odd-height covers have explicit Klein bottle source coordinates.**
 
-Let $(d,m,r)$ be the normalized parameters with $m$ odd. The homeomorphism from the total
-space of the associated finite cover to the Klein bottle sends the class of $(du+r/2,mv)$ to
-the glide-orbit class of $(u,v)$. The shift by $r/2$ places the reflection axis correctly,
-also when $r$ is odd. This homeomorphism describes the source; it is not itself the projection
-to the base.
+Let $G$ act on $\mathbb R^2$ by $(a,b)\cdot(u,v)=(a+(-1)^b u,b+v)$ for $a,b\in\mathbb Z$.
+Write $K=\mathbb R^2/G$. For $d,m>0$ and $0\le r<d$, let $H$ be generated by $(d,0)$ and
+$(r,m)$. The model cover is $\mathbb R^2/H\to K$. Its height $m$ is the least positive second
+coordinate of an element of $H$, not necessarily the period of a pure vertical translation. If
+$m$ is odd, the homeomorphism from the subgroup quotient $\mathbb R^2/H$ to the full glide
+quotient $K$ sends the class of $(du+r/2,mv)$ to the class of $(u,v)$. This identifies the
+total spaces; it is not the covering projection and need not send the standard marked origin
+to the standard marked origin.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §1.3, Example 1.42, p. 74, for the glide grid; pp. 67–71 for the
@@ -1226,11 +1234,12 @@ theorem not_torus : ¬Nonempty (Bottle ≃ₜ UnitAddCircle × UnitAddCircle) :=
 
 /-- **A connected finite Klein bottle covering has torus source exactly at even height.**
 
-For the classified covering with parameters $(d,m,r)$, its total space is homeomorphic to the
-ordinary two-torus if and only if the least positive height $m$ in the subgroup is even. In
-that case the affine change $(u,v)\mapsto(du+rv,mv)$ takes unit translations to the two
-subgroup generators. In odd height the source is a Klein bottle, which is not homeomorphic to
-the torus: their fundamental groups are respectively noncommutative and commutative.
+Let $G$ act on $\mathbb R^2$ by $(a,b)\cdot(u,v)=(a+(-1)^b u,b+v)$ for $a,b\in\mathbb Z$.
+Write $K=\mathbb R^2/G$. For $d,m>0$ and $0\le r<d$, let $H$ be generated by $(d,0)$ and
+$(r,m)$. The model cover is $\mathbb R^2/H\to K$. Its height $m$ is the least positive second
+coordinate of an element of $H$, not necessarily the period of a pure vertical translation.
+The total space $\mathbb R^2/H$ is homeomorphic to the ordinary two-torus exactly when $m$ is
+even. At odd height it is homeomorphic to the Klein bottle instead.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §1.3, Example 1.42, p. 74, for the glide grid; pp. 67–71 for the
@@ -1258,11 +1267,11 @@ theorem subgroup_eq (c : Code) :
 
 /-- **Finite-index subgroups of the Klein bottle group have unique glide parameters.**
 
-Write the group of the Klein bottle grid as pairs of integers, with multiplication
-$(a,b)(u,v)=(a+(-1)^b u,b+v)$. Every finite-index subgroup is uniquely generated by $(d,0)$
-and $(r,m)$, where $d,m$ are positive integers and $0\le r<d$. The horizontal elements in the
-subgroup are exactly $(dj,0)$; the set of heights is $m\mathbb Z$. At the least positive
-height the possible horizontal entries are all congruent to $r$ modulo $d$.
+Let $G$ be the group of integral motions $(a,b)\cdot(u,v)=(a+(-1)^b u,b+v)$ of the plane. Each
+finite-index subgroup of $G$ has a unique generating pair $(d,0),(r,m)$ with integers $d,m>0$
+and $0\le r<d$. Its horizontal translations are exactly $(dj,0)$ for $j\in\mathbb Z$, and its
+second coordinates form $m\mathbb Z$. The elements with least positive second coordinate have
+the form $(r+dj,m)$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §1.3, Example 1.42, p. 74, for the glide grid; pp. 67–71 for the
