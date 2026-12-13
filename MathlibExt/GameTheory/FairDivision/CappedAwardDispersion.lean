@@ -52,7 +52,8 @@ theorem upper_tails {I : Type*} [Fintype I] (c x : I → ℝ) (u : ℝ)
     have mass := sum_le_sum (s := univ) (fun i _ => h i); exact ⟨by linarith, mass⟩
 
 /-- **Quantitative uniqueness for least squared awards.** For capped equal awards $a_i$ and
-any real allocation $x_i$ below the same caps and with the same total, the difference in the
+any real allocation $x_i$ on the same finite set of claimants below the same caps and with the
+same total, the difference in the
 sums of squares is at least $\sum_i(x_i-a_i)^2$. The surplus over this lower bound is twice
 the sum of $(u-a_i)(a_i-x_i)$. Equality of the squared objectives forces identical awards.
 Nonnegative awards are the bankruptcy case; the identity needs no sign assumption on $u$.
