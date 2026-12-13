@@ -28,16 +28,7 @@ For `0 < δ ≤ 1`, comparison of the ordered positive eigenvalue magnitudes wit
 equivalent to the explicit rate-constant inequality, in both directions. The magnitudes
 coincide exactly when `k₁ * e₀ = k₂` and `kb = 0`; the backward rate is allowed to vanish.
 The final identity expresses `K * e₀ / (K_M + e₀)²`, with `K = k₂ / k₁`, using the
-eigenvalue ratio and the existing Michaelis constant. The source interprets comparable
-eigenvalues as obstructing the timescale separation required for a QSS reduction.
-
-The general lemma for a `2×2` matrix with real nonzero eigenvalues of equal sign is an
-exact instance: for magnitudes `0 < a ≤ b`, set `lam₁ = a`, `lam₂ = b`, `k₁ = 1`,
-`e₀ = k₂ = √(a * b)` and `kb = a + b - 2 * √(a * b)`, which is nonnegative by AM–GM.
-Then `σ₂ = a * b` and `σ₁² - 2 * σ₂ = a² + b² > 0`. Dividing the first inequality by
-this positive denominator gives `δ ≤ a / b ↔ δ / (1 + δ²) ≤ σ₂ / (σ₁² - 2 * σ₂)`;
-the second gives the reverse inequalities. Changing both eigenvalue signs changes only
-the sign of `σ₁`, leaving `σ₁²` and `σ₂` unchanged, so both sign cases are covered.
+eigenvalue ratio and the existing Michaelis constant.
 
 Source: J. Eilertsen, S. Schnell and S. Walcher, "On the anti-quasi-steady-state conditions
 of enzyme kinetics", Mathematical Biosciences 350 (2022), 108870; arXiv:2112.04098,
