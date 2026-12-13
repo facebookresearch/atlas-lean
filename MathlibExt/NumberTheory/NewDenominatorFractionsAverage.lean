@@ -25,13 +25,14 @@ import Mathlib.Tactic.Ring
 # Averages of new-denominator fraction counts
 
 We use Cassels' representability condition: a reduced denominator must **divide** an earlier
-denominator for the fraction to have occurred before. Requiring equality instead would count more
+denominator for the fraction to have occurred before. Requiring equality instead can count more
 fractions. The proof uses sorted blocks of scaled divisors of squarefree integers.
 
 ## References
 
 * P. Erdős, [*Problems and results on diophantine approximations*](https://www.numdam.org/item/CM_1964__16__52_0/),
-  Compositio Mathematica **16** (1964), 52–65, definition before (20) and question (21).
+  Compositio Mathematica **16** (1964), 52–65, definition before (20) and question (21) (not read;
+  unverified).
 * T. F. Bloom, [*Erdős Problems*, Problem 1000](https://www.erdosproblems.com/1000), attributing
   the affirmative resolution to J. A. Haight, *Metric Diophantine approximation and related
   topics*, PhD thesis. Haight's thesis was not consulted.
