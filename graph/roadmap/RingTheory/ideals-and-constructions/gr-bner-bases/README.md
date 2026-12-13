@@ -17,6 +17,9 @@ variables.
 - [Monomial order](monomial-order.md)
 - [Division algorithm for multivariate polynomials](division-algorithm.md)
 - [Every ideal of a polynomial ring has a finite Gröbner basis](existence-of-groebner-bases.md)
+- [Reduced Gröbner basis](reduced-groebner-basis.md)
+- [Uniqueness of the reduced Gröbner basis](uniqueness-of-the-reduced-groebner-basis.md)
+- [Gröbner test for an empty zero set](groebner-test-for-an-empty-zero-set.md)
 - [Buchberger's algorithm terminates with a Gröbner basis](buchberger-algorithm-terminates.md)
 
 ## Related topics

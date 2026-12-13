@@ -1,14 +1,14 @@
 # Reduced Gröbner basis
 
-Let $k$ be a field, fix a [monomial order](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/monomial-order.md) on $k[x_1,\ldots,x_n]$, and let $I$ be an ideal. A [Gröbner basis](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/is-groebner-basis.md) $G$ of $I$ is reduced when
+Let $k$ be a field, fix a [monomial order](monomial-order.md) on $k[x_1,\ldots,x_n]$, and let $I$ be an ideal. A [Gröbner basis](is-groebner-basis.md) $G$ of $I$ is reduced when
 
 1. every $g\in G$ is monic: its leading coefficient is $1$; and
 2. for all $g\ne h$ in $G$, no nonzero term of $h$ is divisible by the leading monomial of $g$.
 
 ## Depends on
 
-- [Gröbner basis](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/is-groebner-basis.md)
-- [Monomial order](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/monomial-order.md)
+- [Gröbner basis](is-groebner-basis.md)
+- [Monomial order](monomial-order.md)
 
 ## Sources
 

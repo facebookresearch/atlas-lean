@@ -1,10 +1,10 @@
-# Unit-ideal test for a smooth pole variety
+# Unit-ideal test for a smooth pole hypersurface
 
 Let $K\subseteq\mathbb C$ be a subfield, $d\ge1$, and let $q\in K[z_1,\ldots,z_d]$ be nonconstant and square-free over $\mathbb C$: up to a nonzero constant factor, $q$ is its own square-free part, the product of its distinct irreducible factors over $\mathbb C$. Let $V=\{z\in\mathbb C^d:q(z)=0\}$, let
 
 $$J=(q,\partial_1q,\ldots,\partial_dq)\subseteq K[z_1,\ldots,z_d],$$
 
-where $\partial_j=\partial/\partial z_j$, fix a monomial order, and let $G$ be the [reduced Gröbner basis](reduced-groebner-basis.md) of $J$ ([unique](uniqueness-of-the-reduced-groebner-basis.md)). The following are equivalent:
+where $\partial_j=\partial/\partial z_j$, fix a monomial order, and let $G$ be the [reduced Gröbner basis](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/reduced-groebner-basis.md) of $J$ ([unique](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/uniqueness-of-the-reduced-groebner-basis.md)). The following are equivalent:
 
 1. $V$ is [smooth](smooth-points-of-a-pole-hypersurface.md): $q,\partial_1q,\ldots,\partial_dq$ have no common zero in $\mathbb C^d$;
 2. $J$ is the unit ideal $K[z_1,\ldots,z_d]$;
@@ -16,19 +16,18 @@ When they hold, $V$ is a complex submanifold of $\mathbb C^d$ of dimension $d-1$
 ## Depends on
 
 - [Smooth points of a pole hypersurface](smooth-points-of-a-pole-hypersurface.md)
-- [Reduced Gröbner basis](reduced-groebner-basis.md)
-- [Uniqueness of the reduced Gröbner basis](uniqueness-of-the-reduced-groebner-basis.md)
+- [Reduced Gröbner basis](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/reduced-groebner-basis.md)
+- [Uniqueness of the reduced Gröbner basis](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/uniqueness-of-the-reduced-groebner-basis.md)
 
 ## Proof depends on
 
 - [Hilbert's Nullstellensatz](../../../../../../RingTheory/ideals-and-constructions/hilbert-s-nullstellensatz/hilbert-nullstellensatz.md)
-- [Gröbner test for an empty zero set](groebner-test-for-an-empty-zero-set.md)
+- [Gröbner test for an empty zero set](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/groebner-test-for-an-empty-zero-set.md)
 - [Smooth points of a pole hypersurface are manifold points](smooth-points-are-manifold-points.md)
 
-## Remarks
+## Related topics
 
-- Conditions 3 and 4 are equivalent because $G$ is reduced: if $1\in G$, every other element of $G$ would be a nonzero polynomial, and each of its terms is divisible by the leading monomial $1$ of $1\in G$, which the definition of a reduced basis forbids; so $G=\{{1\}}$.
-- Conversely, by [A zero of the reduced gradient is not a manifold point](zero-of-the-reduced-gradient-is-singular.md), if $V$ is a complex manifold near each of its points then $V$ is smooth.
+- [A zero of the reduced gradient is not a manifold point](zero-of-the-reduced-gradient-is-not-a-manifold-point.md): the converse, that $V$ is smooth when it is a complex submanifold of $\mathbb C^d$ near each of its points
 
 ## Sources
 

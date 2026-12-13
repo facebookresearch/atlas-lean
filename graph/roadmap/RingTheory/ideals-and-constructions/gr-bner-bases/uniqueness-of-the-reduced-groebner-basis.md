@@ -8,8 +8,9 @@ Let $k$ be a field and fix a monomial order on $k[x_1,\ldots,x_n]$. Every ideal 
 
 ## Proof depends on
 
-- [Every ideal of a polynomial ring has a finite Gröbner basis](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/existence-of-groebner-bases.md)
-- [Division algorithm for multivariate polynomials](../../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/division-algorithm.md)
+- [Every ideal of a polynomial ring has a finite Gröbner basis](existence-of-groebner-bases.md)
+- [Division algorithm for multivariate polynomials](division-algorithm.md)
+- [A Gröbner basis generates its ideal](span-eq.md)
 
 ## Sources
 

@@ -12,7 +12,7 @@ In particular $V$ is a complex submanifold of $\mathbb C^d$ of dimension $d-1$ n
 
 ## Proof depends on
 
-- [Implicit function theorem for holomorphic functions](implicit-function-theorem-for-holomorphic-functions.md)
+- [Implicit function theorem for holomorphic functions](../../../../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/implicit-function-theorem-for-holomorphic-functions.md)
 
 ## Sources
 
