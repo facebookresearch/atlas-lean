@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.NestTrailFoodExchange
+import Domains.Biology.Dynamics.NestTrailFoodExchange
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Tactic.NormNum
