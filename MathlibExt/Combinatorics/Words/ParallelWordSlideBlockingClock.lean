@@ -30,7 +30,7 @@ def legal (v : Nat → Nat → Nat) := ∀ t i,v t i≤v (t+1) i ∧
   v (t+1) i≤v t i+1 ∧ v (t+1) i≤v t (i+1)
 
 /-- **Pairwise oblique delay bounds exactly characterize completion of a noisy slide movie.**
-Measurements may refer to different ranks at different clocks; neither endpoint
+Finitely many measurements may refer to different ranks at different clocks; neither endpoint
 frame is required. The same nonnegative error allowance applies to each reading.
 A lower-rank reading may exceed a higher-rank one only by twice the allowance
 plus the positive part of the difference of their clock-plus-rank coordinates.
