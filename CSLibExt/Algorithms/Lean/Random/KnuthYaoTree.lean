@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.Random.DDGTree
 public import Mathlib.Analysis.Real.OfDigits
+import CSLibExt.Privacy.HypothesisTesting
 import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Data.Fin.Tuple.Take
@@ -93,7 +94,6 @@ private theorem bitsValue_take_succ_le (w : List Bool) (k : ℕ) :
     rw [bitsValue_append_singleton]
     cases b <;> simp
 
--- the value of the first `k` bits of a stream
 -- The value of the first `k` bits of a stream.
 private def streamValue (bits : ℕ → Bool) (k : ℕ) : ℕ :=
   bitsValue (List.ofFn fun i : Fin k => bits i)
@@ -137,10 +137,6 @@ private theorem toReal_le_one (p : PMF α) (a : α) : (p a).toReal ≤ 1 := by
   have := p.coe_le_one a
   exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using this)
 
-private theorem sum_toReal [Fintype α] (p : PMF α) : ∑ a, (p a).toReal = 1 := by
-  have h : ∑ a, p a = 1 := by simpa using p.tsum_coe
-  rw [← ENNReal.toReal_sum (fun a _ => p.apply_ne_top a), h, ENNReal.toReal_one]
-
 private theorem units_succ (p : PMF α) (k : ℕ) (a : α) :
     units p (k + 1) a = 2 * units p k a + digit p (k + 1) a := by
   have h : units p (k + 1) a / 2 = units p k a := by
@@ -168,7 +164,8 @@ private theorem total_le [Fintype α] (p : PMF α) (k : ℕ) : total p k ≤ 2 ^
     rw [total, Nat.cast_sum]
     calc ∑ a, (units p k a : ℝ) ≤ ∑ a, (2 : ℝ) ^ k * (p a).toReal :=
           Finset.sum_le_sum fun a _ => Nat.floor_le (by positivity)
-      _ = 2 ^ k := by rw [← Finset.mul_sum, sum_toReal, mul_one]
+      _ = 2 ^ k := by
+        rw [← Finset.mul_sum, CSLibExt.Privacy.HypothesisTesting.pmf_toReal_sum, mul_one]
   exact_mod_cast h
 
 private theorem total_succ [Fintype α] (p : PMF α) (k : ℕ) :
@@ -451,7 +448,8 @@ private theorem prefixMass_none [Fintype α] (p : PMF α) (n : ℕ) :
     · exact fun a _ => (tree p).measurableSet_evalPrefix n (some a)
   rw [DDGTree.prefixMass, hcompl, measure_compl (Finset.measurableSet_biUnion _
     fun a _ => (tree p).measurableSet_evalPrefix n (some a)) (measure_ne_top _ _),
-    measure_univ, hU, Finset.sum_sub_distrib, sum_toReal, ← ENNReal.ofReal_one,
+    measure_univ, hU, Finset.sum_sub_distrib, CSLibExt.Privacy.HypothesisTesting.pmf_toReal_sum,
+    ← ENNReal.ofReal_one,
     ENNReal.ofReal_sub _ (by positivity)]
 
 private theorem generates [Fintype α] (p : PMF α) : (tree p).Generates fair p := by
@@ -598,8 +596,8 @@ bits, that places a leaf labelled $a$ at depth $k \ge 0$ exactly when
 $\lfloor 2^k p(a) \rfloor \bmod 2 = 1$, and then exactly one: for every $k$ and $a$, the number of
 strings of $k$ bits on which the tree stops for the first time, with output $a$, is
 $\lfloor 2^k p(a) \rfloor \bmod 2$. For $k \ge 1$ this is the $k$-th binary digit of $p(a)$, the
-$k$-th digit after the binary point as Mathlib defines the digits of a real number, and a leaf
-at depth $0$ occurs exactly when $p(a) = 1$.
+$k$-th digit after the binary point of the expansion of $p(a)$ that does not end in repeating
+$1$s, and a leaf at depth $0$ occurs exactly when $p(a) = 1$.
 Equivalently, the tree outputs $a$ within the first $k$ flips with probability exactly
 $\lfloor 2^k p(a) \rfloor / 2^k$, and so it generates $p$. Its expected number of flips equals
 $\sum_{a \in \alpha} \nu(p(a))$, where

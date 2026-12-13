@@ -19,7 +19,7 @@ public import CSLibExt.Algorithms.Lean.Random.KnuthYaoTree
   are `2/3 = 0.1010…` and `1/3 = 0.0101…`: the tree has a leaf `true` at depth `1` and none
   `false` there, a leaf `false` at depth `2` and none `true` there; it outputs `true` within one
   flip with probability `1/2` and `false` within two flips with probability `1/4`, and it
-  outputs `true` with probability `2/3` in all.
+  outputs `true` with probability `2/3` in all; the first binary digit of `2/3` is `1`.
 * For a fair coin, the expected number of flips is `1`.
 * For a point mass, the tree stops at the root: one leaf at depth `0` and no flips on average.
 -/
@@ -82,6 +82,11 @@ example : (knuthYaoTree twoThirds).1.prefixMass fair 2 (some false) = ENNReal.of
   rw [(knuthYaoTree twoThirds).2.2.2.2.1 2 false, twoThirds_false,
     floor_eq (n := 1) (by norm_num) (by norm_num)]
   norm_num
+
+/-- The first binary digit of `2/3` is `1`, since `⌊2 · 2/3⌋ = 1` is odd. -/
+example : (Real.digits (2 / 3 : ℝ) 2 0 : ℕ) = 1 := by
+  rw [← twoThirds_true, ← (knuthYaoTree twoThirds).2.2.2.1 0 true, twoThirds_true,
+    floor_eq (n := 1) (by norm_num) (by norm_num)]
 
 /-- In all, the tree outputs `true` with probability `2/3`. -/
 example : (knuthYaoTree twoThirds).1.outputMass fair true = ENNReal.ofReal (2 / 3) := by
