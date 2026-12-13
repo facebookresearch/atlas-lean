@@ -118,9 +118,9 @@ translations together with all reflections $sr^j$ in one residue class modulo $m
 a nonnegative integer; for $m=0$ the only translation is the identity and the reflection
 offset, if present, is an integer.
 
-Source: The classification is posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-§1.3, Exercise 14, printed p. 80. -/
+Source: Derived here for the classification posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
+edition, §1.3, Exercise 14, printed p. 80. -/
 theorem subgroup_bijective : Bijective subgroup := by
   constructor
   · intro c d e
@@ -254,14 +254,14 @@ private lemma conjugate (g : D) (c : Kind) :
   cases c with
   | cycle m =>
     rcases g with k | k <;> rcases x with j | j
-    · change red m (-k + j + k) = 0 ↔ red m j = 0; abel
+    · change red m (-k + j + k) = 0 ↔ red m j = 0; abel_nf
     · rfl
     · change red m (k - (k + j)) = 0 ↔ red m j = 0
       rw [show k - (k + j) = -j by abel, map_neg, neg_eq_zero]
     · rfl
   | chain m i =>
     rcases g with k | k <;> rcases x with j | j
-    · change red m (-k + j + k) = 0 ↔ red m j = 0; abel
+    · change red m (-k + j + k) = 0 ↔ red m j = 0; abel_nf
     · change red m (j - -k + k) = i ↔ red m j = i - 2 * red m k
       rw [map_add, map_sub, map_neg, two_mul]
       constructor <;> intro h <;> linear_combination (norm := abel) h

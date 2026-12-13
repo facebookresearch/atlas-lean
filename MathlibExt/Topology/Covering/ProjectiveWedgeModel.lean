@@ -374,9 +374,9 @@ sphere with that point on the sheet selected by the corresponding involution. Th
 each unit vector to its line on the corresponding summand evenly covers every base point, with
 that set of sheets.
 
-Source: The classification is posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-§1.3, Exercise 14, printed p. 80. -/
+Source: Derived here for the classification posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
+edition, §1.3, Exercise 14, printed p. 80. -/
 theorem covering (x : Base) : IsEvenlyCovered (projection a) x F := by
   obtain ⟨L, j, h⟩ := charts x; exact evenly a ha L j x h
 
@@ -494,9 +494,9 @@ an involution by lifting its sphere of unit vectors from a marked sheet at the n
 reading the sheet at the south pole. The model for these two involutions is homeomorphic to
 the given total space.
 
-Source: The classification is posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
-§1.3, Exercise 14, printed p. 80. -/
+Source: Derived here for the classification posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
+edition, §1.3, Exercise 14, printed p. 80. -/
 def reconstruction : Model (step hp) ≃ₜ E := by
   let _ : DiscreteTopology (Sheet p) := (hp origin).1
   let q : Model (step hp) → E :=
