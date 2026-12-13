@@ -86,9 +86,9 @@ theorem mem_properAlgebraCochains_iff (n : ℕ) (F : TensorPower k n A →ₗ[k]
     ModuleCat.UniverseTensor.tensorStructure.{u, v} (R := k)
   letI : MonoidalCategory (ModuleCat.{max u v} k) :=
     ModuleCat.UniverseTensor.monoidalCategory.{u, v} (R := k)
-  letI : MonoidalPreadditive (ModuleCat.{max u v} k) :=
+  haveI : MonoidalPreadditive (ModuleCat.{max u v} k) :=
     ModuleCat.UniverseTensor.monoidalPreadditive.{u, v} (R := k)
-  letI : MonoidalLinear k (ModuleCat.{max u v} k) :=
+  haveI : MonoidalLinear k (ModuleCat.{max u v} k) :=
     ModuleCat.UniverseTensor.monoidalLinear.{u, v} (R := k)
   constructor
   · intro hF p q h hp hq a b
@@ -370,9 +370,9 @@ theorem properAlgebraCochainComplex_d_tprod (n : ℕ)
     ∑ j : Fin (n + 2), (-1 : ℤ) ^ j.val •
       F.val.liftBaseChange A (ModuleCat.Algebra.Hochschild.faceValue k A A n j 1 t) := by
   letI := Module.oppositeOfCommutingAction A A
-  letI := Module.oppositeOfCommutingAction_actionsComm A A
-  letI := Module.oppositeOfCommutingAction_smulComm A A (R := k)
-  letI := Module.oppositeOfCommutingAction_isScalarTower A A (R := k)
+  haveI := Module.oppositeOfCommutingAction_actionsComm A A
+  haveI := Module.oppositeOfCommutingAction_smulComm A A (R := k)
+  haveI := Module.oppositeOfCommutingAction_isScalarTower A A (R := k)
   let D : properAlgebraCochains k A M n →ₗ[A] properAlgebraCochains k A M (n + 1) :=
     ((properAlgebraCochainComplex k A M).d n (n + 1)).hom
   let φ := (properAlgebraCochainEquiv k A M n).symm F
