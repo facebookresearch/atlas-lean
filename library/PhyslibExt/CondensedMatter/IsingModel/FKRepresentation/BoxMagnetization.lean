@@ -70,6 +70,13 @@ variable {d n : ℕ}
 
 /-! ## A. Bonds touching the box and box-graph edges -/
 
+/-- Both endpoints of a lattice bond with at least one endpoint in `Λ_n` lie in `Λ_{n+1}`. -/
+private lemma hbx_touch_mem_succ (d n : ℕ) {a b : Site d} (hadj : (hypercubicLattice d).Adj a b)
+    (htouch : a ∈ box d n ∨ b ∈ box d n) : a ∈ box d (n + 1) ∧ b ∈ box d (n + 1) := by
+  rcases htouch with h | h
+  · exact ⟨box_subset_succ d n h, ccb_adj_mem_box_succ hadj h⟩
+  · exact ⟨ccb_adj_mem_box_succ hadj.symm h, box_subset_succ d n h⟩
+
 lemma hbx_mem_bondFinsetTouch_iff (d n : ℕ) (a b : Site d) :
     s(a, b) ∈ bondFinsetTouch d n ↔
       ((hypercubicLattice d).Adj a b ∧ (a ∈ box d n ∨ b ∈ box d n)) := by
@@ -85,15 +92,8 @@ lemma hbx_mem_bondFinsetTouch_iff (d n : ℕ) (a b : Site d) :
   · rintro ⟨hadj, htouch⟩
     refine ⟨(a, b), ?_, rfl⟩
     rw [bondPairsTouch, Finset.mem_filter, Finset.mem_product]
-    refine ⟨⟨?_, ?_⟩, hadj, htouch⟩
-    · rw [Ising.mem_boxFinset]
-      rcases htouch with h | h
-      · exact box_subset_succ d n h
-      · exact ccb_adj_mem_box_succ hadj.symm h
-    · rw [Ising.mem_boxFinset]
-      rcases htouch with h | h
-      · exact ccb_adj_mem_box_succ hadj h
-      · exact box_subset_succ d n h
+    obtain ⟨ha, hb⟩ := hbx_touch_mem_succ d n hadj htouch
+    exact ⟨⟨Ising.mem_boxFinset.2 ha, Ising.mem_boxFinset.2 hb⟩, hadj, htouch⟩
 
 lemma hbx_mem_image_edgeIncl_iff (d m : ℕ) (a b : Site d) :
     s(a, b) ∈ Finset.image (edgeIncl d m) (boxGraph d m).edgeFinset ↔
@@ -125,14 +125,9 @@ lemma hbx_touch_subset_image (d n : ℕ) :
   | _ a b =>
     rw [hbx_mem_bondFinsetTouch_iff] at he
     obtain ⟨hadj, htouch⟩ := he
+    obtain ⟨ha, hb⟩ := hbx_touch_mem_succ d n hadj htouch
     rw [hbx_mem_image_edgeIncl_iff]
-    refine ⟨?_, ?_, hadj⟩
-    · rcases htouch with h | h
-      · exact box_subset_succ d n h
-      · exact ccb_adj_mem_box_succ hadj.symm h
-    · rcases htouch with h | h
-      · exact ccb_adj_mem_box_succ hadj h
-      · exact box_subset_succ d n h
+    exact ⟨ha, hb, hadj⟩
 
 lemma hbx_isingBond_latToBox_eq (d n : ℕ) (τ : {x // x ∈ box d n} → Bool)
     (e : Sym2 (boxVerts d (n + 1))) :

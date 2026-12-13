@@ -514,6 +514,13 @@ lemma abs_roundSigFig_sub_le (k : ℕ+) (x : ℝ) :
     inv_mul_cancel₀ hpos.ne', mul_one, abs_sub_comm]
   exact abs_sub_round _
 
+/-- For a real `x` with `1 ≤ x < 10`, rounding `x` to one significant figure is `round x`. -/
+private lemma roundSigFig_one_of_one_le_of_lt {x : ℝ} (h1 : 1 ≤ x) (h2 : x < 10) :
+    roundSigFig 1 x = round x := by
+  have hx : |x| = x := abs_of_pos (by linarith)
+  rw [roundSigFig_eq_of_zpow_le_of_lt (m := 0) (by simpa [hx]) (by simpa [hx])]
+  simp
+
 /-- **Rounding is not an uncertainty calculus.** Rounding `a` and `b` to one significant figure,
 adding, and rounding the sum can report a different value from rounding the exact sum `a + b`.
 Witness: `a = b = 1.4`, where `1 + 1 = 2` is reported but `1.4 + 1.4 = 2.8` rounds to `3`.
@@ -523,23 +530,14 @@ lemma exists_roundSigFig_add_ne :
     ∃ a b : ℝ, roundSigFig 1 (roundSigFig 1 a + roundSigFig 1 b) ≠ roundSigFig 1 (a + b) := by
   refine ⟨7 / 5, 7 / 5, ?_⟩
   have h75 : roundSigFig 1 (7 / 5) = 1 := by
-    rw [roundSigFig_eq_of_zpow_le_of_lt (m := 0) (by norm_num [abs_of_pos])
-      (by norm_num [abs_of_pos])]
-    have : round (7 / 5 : ℝ) = 1 := by
-      rw [round_eq_iff]
-      norm_num
-    norm_num [this]
+    rw [roundSigFig_one_of_one_le_of_lt (by norm_num) (by norm_num)]
+    norm_num [round_eq]
   have h2 : roundSigFig 1 2 = 2 := by
-    rw [roundSigFig_eq_of_zpow_le_of_lt (m := 0) (by norm_num [abs_of_pos])
-      (by norm_num [abs_of_pos])]
-    norm_num
+    rw [roundSigFig_one_of_one_le_of_lt (by norm_num) (by norm_num)]
+    simp
   have h145 : roundSigFig 1 (7 / 5 + 7 / 5) = 3 := by
-    rw [roundSigFig_eq_of_zpow_le_of_lt (m := 0) (by norm_num [abs_of_pos])
-      (by norm_num [abs_of_pos])]
-    have : round (14 / 5 : ℝ) = 3 := by
-      rw [round_eq_iff]
-      norm_num
-    norm_num [this]
+    rw [roundSigFig_one_of_one_le_of_lt (by norm_num) (by norm_num)]
+    norm_num [round_eq]
   rw [h75, show (1 : ℝ) + 1 = 2 by norm_num, h2, h145]
   norm_num
 
