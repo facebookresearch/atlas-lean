@@ -1,5 +1,5 @@
 # Nested test sets for integer-valued polynomials
 
-With a degree bound fixed, a polynomial over the fraction field can be tested for integrality of its values at finitely many elements of the domain. The test sets below can be chosen together: passing to the next degree bound requires just one additional point.
+Work over a one-dimensional Dedekind domain $A$ that is not a field. For polynomials in $\operatorname{Frac}(A)[X]$ of degree at most $n$, one can test whether all values on $A$ lie in $A$ using $n+2$ points. These sets can be chosen nested, with one new point at each step.
 
 - [Nested integrality tests with two more points than the degree bound](nested-integrality-tests.md)
