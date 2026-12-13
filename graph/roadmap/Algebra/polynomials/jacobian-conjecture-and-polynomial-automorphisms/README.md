@@ -1,6 +1,7 @@
 # Jacobian conjecture and polynomial automorphisms
 
 - [Jacobian determinant of a polynomial endomorphism](jacobian-det.md)
+- [Stabilizers of Shamsuddin derivations](stabilizers-of-shamsuddin-derivations/README.md)
 - [Truncated polynomial ring](truncated-polynomial-ring.md)
 - [Vénéreau's Question 1 (reduction of special automorphisms modulo t^m)](special-automorphism-reduction-surjectiv.md)
 - [Reduction of polynomial coefficients modulo t squared](reduce-mod-tsq.md)
