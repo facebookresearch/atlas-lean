@@ -73,43 +73,37 @@ private theorem re_mul_conj (V I : ℂ) :
   rw [Complex.mul_re, h1, h2]
   ring
 
+/-- For a real function `f`, a real start `a`, and a nonzero real scale `ω`, substituting
+`x = ω * t` in the oriented integral from `a` to `a + 2 * π / ω` gives `ω⁻¹` times the integral
+of `f` from `ω * a` to `ω * a + 2 * π`. -/
+private lemma integral_comp_mul_over_two_pi_div (f : ℝ → ℝ) {ω : ℝ} (hω : ω ≠ 0) (a : ℝ) :
+    (∫ t in a..(a + 2 * Real.pi / ω), f (ω * t))
+      = ω⁻¹ * ∫ x in (ω * a)..(ω * a + 2 * Real.pi), f x := by
+  have hper : ω * (a + 2 * Real.pi / ω) = ω * a + 2 * Real.pi := by
+    rw [mul_add, mul_div_cancel₀ _ hω]
+  rw [intervalIntegral.integral_comp_mul_left f hω, hper, smul_eq_mul]
+
 private theorem cos_sq_period (ω a : ℝ) (hω : 0 < ω) :
     (∫ t in a..(a + 2 * Real.pi / ω), Real.cos (ω * t) ^ 2) = Real.pi / ω := by
   have hω' : ω ≠ 0 := ne_of_gt hω
-  have hper : ω * (a + 2 * Real.pi / ω) = ω * a + 2 * Real.pi := by
-    have h1 : ω * (2 * Real.pi / ω) = 2 * Real.pi := by
-      rw [← mul_div_assoc, div_eq_iff hω']
-      ring
-    rw [mul_add, h1]
-  rw [intervalIntegral.integral_comp_mul_left (fun x : ℝ => Real.cos x ^ 2) hω', hper]
-  simp only [integral_cos_sq, Real.cos_add_two_pi, Real.sin_add_two_pi, smul_eq_mul]
+  rw [integral_comp_mul_over_two_pi_div (fun x : ℝ => Real.cos x ^ 2) hω' a]
+  simp only [integral_cos_sq, Real.cos_add_two_pi, Real.sin_add_two_pi]
   field_simp [hω']
   ring
 
 private theorem sin_sq_period (ω a : ℝ) (hω : 0 < ω) :
     (∫ t in a..(a + 2 * Real.pi / ω), Real.sin (ω * t) ^ 2) = Real.pi / ω := by
   have hω' : ω ≠ 0 := ne_of_gt hω
-  have hper : ω * (a + 2 * Real.pi / ω) = ω * a + 2 * Real.pi := by
-    have h1 : ω * (2 * Real.pi / ω) = 2 * Real.pi := by
-      rw [← mul_div_assoc, div_eq_iff hω']
-      ring
-    rw [mul_add, h1]
-  rw [intervalIntegral.integral_comp_mul_left (fun x : ℝ => Real.sin x ^ 2) hω', hper]
-  simp only [integral_sin_sq, Real.sin_add_two_pi, Real.cos_add_two_pi, smul_eq_mul]
+  rw [integral_comp_mul_over_two_pi_div (fun x : ℝ => Real.sin x ^ 2) hω' a]
+  simp only [integral_sin_sq, Real.sin_add_two_pi, Real.cos_add_two_pi]
   field_simp [hω']
   ring
 
 private theorem sin_mul_cos_period (ω a : ℝ) (hω : 0 < ω) :
     (∫ t in a..(a + 2 * Real.pi / ω), Real.sin (ω * t) * Real.cos (ω * t)) = 0 := by
   have hω' : ω ≠ 0 := ne_of_gt hω
-  have hper : ω * (a + 2 * Real.pi / ω) = ω * a + 2 * Real.pi := by
-    have h1 : ω * (2 * Real.pi / ω) = 2 * Real.pi := by
-      rw [← mul_div_assoc, div_eq_iff hω']
-      ring
-    rw [mul_add, h1]
-  rw [intervalIntegral.integral_comp_mul_left (fun x : ℝ => Real.sin x * Real.cos x) hω',
-    hper]
-  simp only [integral_sin_mul_cos₁, Real.sin_add_two_pi, smul_eq_mul]
+  rw [integral_comp_mul_over_two_pi_div (fun x : ℝ => Real.sin x * Real.cos x) hω' a]
+  simp only [integral_sin_mul_cos₁, Real.sin_add_two_pi]
   field_simp [hω']
   ring
 
@@ -249,11 +243,7 @@ lemma average_rmsWaveform_mul_rmsWaveform
       rmsWaveform V ω t * rmsWaveform I ω t) / (2 * Real.pi / ω)
       = (V * starRingEnd ℂ I).re := by
   have h := integral_rmsWaveform_mul_rmsWaveform_over_period V I hω a
-  have hω' : ω ≠ 0 := ne_of_gt hω
-  have hT : (2 * Real.pi / ω) ≠ 0 := by
-    have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
-    have h2pi : (2:ℝ) * Real.pi ≠ 0 := mul_ne_zero (by norm_num) hpi
-    exact div_ne_zero h2pi hω'
+  have hT : (2 * Real.pi / ω) ≠ 0 := by positivity
   rw [h]
   field_simp [hT]
 
@@ -330,11 +320,7 @@ lemma average_peakWaveform_mul_peakWaveform
       peakWaveform V ω t * peakWaveform I ω t) / (2 * Real.pi / ω)
       = (1 / 2) * (V * starRingEnd ℂ I).re := by
   have h := integral_peakWaveform_mul_peakWaveform_over_period V I hω a
-  have hω' : ω ≠ 0 := ne_of_gt hω
-  have hT : (2 * Real.pi / ω) ≠ 0 := by
-    have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
-    have h2pi : (2:ℝ) * Real.pi ≠ 0 := mul_ne_zero (by norm_num) hpi
-    exact div_ne_zero h2pi hω'
+  have hT : (2 * Real.pi / ω) ≠ 0 := by positivity
   rw [h]
   field_simp [hT]
 
