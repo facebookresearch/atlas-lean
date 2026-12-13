@@ -10,6 +10,10 @@ the elements of $P^*$ that are combinations of all of $p_1, \dots, p_k$ with pos
 
 - [Pseudo-linear sets, semi-pseudo-linear sets and Petri sets](pseudo-linear-sets.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Leroux, "The general vector addition system reachability problem by Presburger inductive invariants", *Logical Methods in Computer Science* 6(3:22), 2010, <https://arxiv.org/abs/1009.1076>, Lemma 4.2 and its proof, p. 9.

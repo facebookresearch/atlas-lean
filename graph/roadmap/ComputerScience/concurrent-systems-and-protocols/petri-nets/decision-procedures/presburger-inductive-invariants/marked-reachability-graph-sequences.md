@@ -18,6 +18,10 @@ The sequence $U$ is *perfect* if for every $c \in \mathbb{N}$ some accepted sequ
 
 - [Vector addition systems with labelled actions](labelled-vector-addition-systems.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Leroux, "The general vector addition system reachability problem by Presburger inductive invariants", *Logical Methods in Computer Science* 6(3:22), 2010, <https://arxiv.org/abs/1009.1076>, Section 2, the paragraph on graphs, pp. 3–4, and Section 3.1: reachability graphs, marked reachability graphs, accepted tuples, marked reachability graph sequences, accepted sequences, their languages and Definition 3.2 (perfect sequences), pp. 4–5.

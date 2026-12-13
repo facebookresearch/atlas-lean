@@ -7,6 +7,10 @@ Let $G = (Q, \Sigma, T)$ be a strongly connected [graph](marked-reachability-gra
 - [Marked reachability graph sequences](marked-reachability-graph-sequences.md)
 - [Characteristic system, large solution condition and loop conditions](characteristic-system-of-a-reachability-graph-sequence.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Leroux, "The general vector addition system reachability problem by Presburger inductive invariants", *Logical Methods in Computer Science* 6(3:22), 2010, <https://arxiv.org/abs/1009.1076>, Section 3.2, the paragraph after the Kirchhoff laws ("Euler's Lemma"), p. 6; the source uses it in the proofs of Lemma 5.2 and of Lemmas A.3 and A.4.

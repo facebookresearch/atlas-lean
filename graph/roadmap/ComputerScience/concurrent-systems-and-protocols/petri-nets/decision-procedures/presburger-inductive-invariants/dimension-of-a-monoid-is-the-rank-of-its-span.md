@@ -10,6 +10,10 @@ Let $M \subseteq \mathbb{Q}^n$ be a [monoid](pseudo-linear-sets.md).
 - [Pseudo-linear sets, semi-pseudo-linear sets and Petri sets](pseudo-linear-sets.md)
 - [Dimension of a set of rational vectors](dimension-of-a-set-of-rational-vectors.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Leroux, "The general vector addition system reachability problem by Presburger inductive invariants", *Logical Methods in Computer Science* 6(3:22), 2010, <https://arxiv.org/abs/1009.1076>, Lemma 7.2 (part 1), Lemma 7.3 and Proposition 7.4 (part 2), with their proofs, pp. 15–16.

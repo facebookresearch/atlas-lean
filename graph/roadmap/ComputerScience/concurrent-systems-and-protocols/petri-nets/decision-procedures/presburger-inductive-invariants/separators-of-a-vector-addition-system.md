@@ -13,6 +13,10 @@ A pair $(S, S')$ is a complete separator if and only if it is a partition of $\m
 - [Vector addition systems with labelled actions](labelled-vector-addition-systems.md)
 - [Semilinear sets are the sets definable in Presburger arithmetic](../semilinear-sets-are-the-presburger-definable-sets.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Leroux, "The general vector addition system reachability problem by Presburger inductive invariants", *Logical Methods in Computer Science* 6(3:22), 2010, <https://arxiv.org/abs/1009.1076>, Section 8: separators, their domains, complete separators, $\mathrm{post}_a$ and $\mathrm{pre}_a$, forward and backward invariants and the characterization of complete separators, and Remark 8.1, p. 19; Section 4, Presburger sets, p. 10.

@@ -19,6 +19,10 @@ The *Parikh image* of a word $\sigma$ is the function $\|\sigma\| : \Sigma \to \
 - [Vector addition systems](../../vector-addition-systems.md)
 - [Parikh image of a language](../../../../../TheoryOfComputation/context-free-languages/closure-and-pumping/parikh-images-and-semilinear-sets/parikh-image.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Leroux, "The general vector addition system reachability problem by Presburger inductive invariants", *Logical Methods in Computer Science* 6(3:22), 2010, <https://arxiv.org/abs/1009.1076>, Section 2: the notation, vector addition systems, configurations and extended configurations, the relations $\xrightarrow{\sigma}$ and $\xrightarrow{*}$, Definition 2.1, the language $L(m, \mathcal{V}, m')$ and the sets $\mathrm{post}^*$ and $\mathrm{pre}^*$, pp. 2–3.

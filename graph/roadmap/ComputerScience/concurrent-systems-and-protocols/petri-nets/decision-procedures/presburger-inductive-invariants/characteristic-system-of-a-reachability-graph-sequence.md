@@ -15,6 +15,10 @@ Let $U = M_0 a_1 M_1 \cdots a_k M_k$ be a [marked reachability graph sequence](m
 
 - [Marked reachability graph sequences](marked-reachability-graph-sequences.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Leroux, "The general vector addition system reachability problem by Presburger inductive invariants", *Logical Methods in Computer Science* 6(3:22), 2010, <https://arxiv.org/abs/1009.1076>, Section 3.2: the input and output loop conditions, p. 5, the Kirchhoff laws, p. 6, and the characteristic system, its homogeneous form (Figure 3) and the large solution condition, p. 7.

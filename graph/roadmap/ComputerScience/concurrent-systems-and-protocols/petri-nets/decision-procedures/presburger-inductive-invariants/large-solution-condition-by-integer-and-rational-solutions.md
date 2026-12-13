@@ -10,6 +10,10 @@ A [marked reachability graph sequence](marked-reachability-graph-sequences.md) $
 - [Marked reachability graph sequences](marked-reachability-graph-sequences.md)
 - [Characteristic system, large solution condition and loop conditions](characteristic-system-of-a-reachability-graph-sequence.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Leroux, "The general vector addition system reachability problem by Presburger inductive invariants", *Logical Methods in Computer Science* 6(3:22), 2010, <https://arxiv.org/abs/1009.1076>, Lemma 3.5 and its proof, pp. 7–8.

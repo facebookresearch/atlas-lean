@@ -8,6 +8,14 @@ for some $k \in \mathbb{N}$, vectors $a_1, \dots, a_k \in \mathbb{Q}^n$ and vect
 
 The dimension is monotone for inclusion, $\dim(X_1 \cup X_2) = \max(\dim X_1, \dim X_2)$, $\dim(X_1 + X_2) \le \dim X_1 + \dim X_2$ and $\dim(a + X) = \dim X$ for $a \in \mathbb{Q}^n$. For instance, $\{(0, 0)\}$, $\{x \in \mathbb{N}^2 \mid x[1] = x[2]\}$ and $\{x \in \mathbb{N}^2 \mid x[2] \le x[1]\}$ have dimensions $0$, $1$ and $2$.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Leroux, "The general vector addition system reachability problem by Presburger inductive invariants", *Logical Methods in Computer Science* 6(3:22), 2010, <https://arxiv.org/abs/1009.1076>, Section 7.1: vector spaces, rank, dimension, Example 7.1 and the properties after it, pp. 14–15.
