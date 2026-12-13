@@ -21,7 +21,7 @@ where $\mathscr{B}$ and $\mathscr{V}$ are the deterministic bias and variance fu
 ## Proof depends on
 
 - [Block-matrix linearization of the random-features ridge resolvent](block-matrix-linearization-rf-resolvent.md)
-- [Asymptotic spectrum of nonlinear random-feature Gram matrices](nonlinear-random-feature-gram-spectrum.md)
+- [Asymptotic spectrum of nonlinear random-feature Gram matrices](asymptotic-spectrum-of-nonlinear-random-feature-gram.md)
 - [Universality of the Gaussian equivalence principle for random features](gaussian-equivalence-principle-universality.md)
 
 ## Expansion
