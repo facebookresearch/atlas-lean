@@ -70,8 +70,7 @@ public def hocbfAdmissibleSet {E U : Type*} [NormedAddCommGroup E] [NormedSpace 
     (x : E) : Set U :=
   {u | 0 ≤ hocbfBarrier f g h α r x u}
 
-/-- `h` is a high-order control barrier function of relative degree `r`: every state in the safe
-set `C_HO` admits an input with `ψ_r(x, u) ≥ 0`. -/
+/-- Every state in the safe set `C_HO` admits an input `u` with `ψ_r(x, u) ≥ 0`. -/
 public def IsHighOrderCBF {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup U] [NormedSpace ℝ U]
     (f : E → E) (g : E → U →L[ℝ] E) (h : E → ℝ) (α : ℕ → ℝ → ℝ) (r : ℕ) : Prop :=
