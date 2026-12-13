@@ -15,8 +15,9 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 
 /-- **Three weighted labels have a uniform second pick at just two unordered shapes.**
-Draw one label using its original mass. Remove it, renormalize the other two and draw
-again. Each label can be equally likely to come second even when the original law is
+Give three labels positive masses summing to one. Draw one label using its original mass. Remove it,
+renormalize the other two and draw again. Each label can be equally likely to come second even when
+the original law is
 not uniform. Up to rearrangement, the sole such nonuniform law has a half and two
 quarters. This concerns the second pick alone, not the joint ordered-pair law.
 
