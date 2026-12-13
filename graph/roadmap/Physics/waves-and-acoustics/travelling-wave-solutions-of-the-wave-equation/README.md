@@ -13,3 +13,7 @@
 - [Second time derivative of the travelling wave A cos(kx − ckt)](wave-second-deriv-time.md)
 - [Second space derivative of the travelling wave A cos(kx − ckt)](wave-second-deriv-space.md)
 - [The travelling wave A cos(kx − ckt) solves the wave equation](wave-travelling-solves.md)
+
+## Reflection at a dynamical endpoint
+
+- [Reflected wave at an endpoint with an acceleration law](reflected-wave-at-an-endpoint-with-an-acceleration-law.md)
