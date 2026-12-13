@@ -15,11 +15,6 @@ $\operatorname{Th}(V\oplus\underline{\mathbb C})\simeq\Sigma^2\operatorname{Th}(
 using product disks, the boundary of the trivial disk and the sphere
 bundle of $V$ both collapse in the smash product with $D^2/S^1$.
 
-## Depends on
-
-- [CW complexes](../homotopy-theory/cw-complex.md)
-- [Smash product of based spaces](../stable-homotopy-theory/smash-product-of-based-spaces.md)
-
 ## Sources
 
 - D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), §4.1, the construction of the Thom spaces and the structure maps of $MU$.
