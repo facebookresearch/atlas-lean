@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/OddProductBlockInitialSegment.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "20637059632f8574bd03251f72dab6ef496c3004cc5d013e7fe894ad99f75d40", "rationale": "Move the statement and docstring of oddProductBlock_congr_initial_segment from WantedExt/NumberTheory/OddPartFactorialTwoAdicWanted.lean and supply its proof."}
-  ]
-}

@@ -24,68 +24,69 @@ open Finset Polynomial LaurentPolynomial
 
 namespace catalanCapacityDist_recurrence
 
-private abbrev beforeHeight {n : ℕ} (w : Fin n → ℕ) (k : Fin n) : ℕ :=
+public abbrev beforeHeight {n : ℕ} (w : Fin n → ℕ) (k : Fin n) : ℕ :=
   (univ.filter (· < k)).sup w
 
-private abbrev afterHeight {n : ℕ} (w : Fin n → ℕ) (k : Fin n) : ℕ :=
+public abbrev afterHeight {n : ℕ} (w : Fin n → ℕ) (k : Fin n) : ℕ :=
   (univ.filter (k < ·)).sup w
 
-private abbrev depth {n : ℕ} (w : Fin n → ℕ) (k : Fin n) : ℕ :=
+public abbrev depth {n : ℕ} (w : Fin n → ℕ) (k : Fin n) : ℕ :=
   min (beforeHeight w k) (afterHeight w k) - w k
 
-private theorem depth_last {n : ℕ} (w : Fin (n + 1) → ℕ) : depth w (Fin.last n) = 0 := by
+public theorem depth_last {n : ℕ} (w : Fin (n + 1) → ℕ) : depth w (Fin.last n) = 0 := by
   have h : afterHeight w (Fin.last n) = 0 := by
     apply Nat.eq_zero_of_le_zero
     exact Finset.sup_le fun k hk => ((not_lt_of_ge (Fin.le_last k)) (mem_filter.mp hk).2).elim
   simp [depth, h]
 
+/-- For `v : Fin p → ℕ`, `u : Fin m → ℕ`, and a decidable predicate `P` on `Fin (p + m)`, the
+filtered supremum of `Fin.append v u` is the join of the supremum of `v` over indices `a` with
+`P (a.castAdd m)` and the supremum of `u` over indices `b` with `P (b.natAdd p)`. -/
+public theorem sup_filter_append {p m : ℕ} (P : Fin (p + m) → Prop) [DecidablePred P]
+    (v : Fin p → ℕ) (u : Fin m → ℕ) :
+    (univ.filter P).sup (Fin.append v u) =
+      (univ.filter fun a => P (a.castAdd m)).sup v ⊔
+        (univ.filter fun b => P (b.natAdd p)).sup u := by
+  apply eq_of_forall_ge_iff
+  intro l
+  simp only [Finset.sup_le_iff, mem_filter, mem_univ, true_and, sup_le_iff,
+    Fin.forall_fin_add (m := p) (n := m), Fin.append_left, Fin.append_right]
+
+/-- In `Fin (p + m)`, each position of the left block precedes each one of the right block. -/
+public theorem castAdd_lt_natAdd {p m : ℕ} (a : Fin p) (b : Fin m) :
+    a.castAdd m < b.natAdd p := by
+  exact Fin.lt_def.mpr (Nat.lt_of_lt_of_le (Fin.castAdd_lt m a) (Fin.le_coe_natAdd p b))
+
 -- The prefix depths are unchanged if the last prefix letter bounds either block from above.
-private theorem depth_append_left {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin m → ℕ)
+public theorem depth_append_left {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin m → ℕ)
     (h : (∀ a, v a ≤ v (Fin.last p)) ∨ (∀ b, u b ≤ v (Fin.last p))) (a : Fin (p + 1)) :
     depth (Fin.append v u) (a.castAdd m) = depth v a := by
   let w := Fin.append v u
   have hl : beforeHeight w (a.castAdd m) = beforeHeight v a := by
-    apply eq_of_forall_ge_iff
-    intro l
-    simp only [beforeHeight, w, Finset.sup_le_iff, mem_filter, mem_univ, true_and,
-      Fin.forall_fin_add (m := p + 1) (n := m), Fin.append_left, Fin.append_right,
-      Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd]
-    exact and_iff_left (fun b hb => by have := a.isLt; omega)
-  have hr : afterHeight v a ≤ afterHeight w (a.castAdd m) := by
-    apply Finset.sup_le
-    intro b hb
-    have hk : a.castAdd m < b.castAdd m := (mem_filter.mp hb).2
-    simpa only [w, Fin.append_left] using
-      (Finset.le_sup (f := w) (mem_filter.mpr ⟨mem_univ (b.castAdd m), hk⟩))
+    simp [w, sup_filter_append, (castAdd_lt_natAdd _ _).asymm]
+    rfl
+  have he : afterHeight w (a.castAdd m) = afterHeight v a ⊔ univ.sup u := by
+    simp [w, sup_filter_append, castAdd_lt_natAdd]
+    rfl
   change min (beforeHeight w (a.castAdd m)) (afterHeight w (a.castAdd m)) - w (a.castAdd m) = _
   have hw : w (a.castAdd m) = v a := Fin.append_left ..
-  rw [hl, hw]
+  rw [hl, hw, he]
   rcases (Fin.le_last a).lt_or_eq with ha | rfl
   · have hlast : v (Fin.last p) ≤ afterHeight v a :=
       Finset.le_sup (mem_filter.mpr ⟨mem_univ _, ha⟩)
     change _ = min (beforeHeight v a) (afterHeight v a) - v a
     rcases h with hv | hu
     · have hv' : beforeHeight v a ≤ v (Fin.last p) := Finset.sup_le fun b _ => hv b
-      rw [min_eq_left (hv'.trans (hlast.trans hr)), min_eq_left (hv'.trans hlast)]
-    · have he : afterHeight w (a.castAdd m) = afterHeight v a := by
-        refine le_antisymm ?_ hr
-        simp only [afterHeight, w, Finset.sup_le_iff, mem_filter, mem_univ, true_and,
-          Fin.forall_fin_add (m := p + 1) (n := m), Fin.append_left, Fin.append_right,
-          Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd]
-        exact ⟨fun b hb => Finset.le_sup (mem_filter.mpr ⟨mem_univ _, hb⟩),
-          fun b _ => (hu b).trans hlast⟩
-      rw [he]
+      rw [min_eq_left (hv'.trans (hlast.trans le_sup_left)), min_eq_left (hv'.trans hlast)]
+    · rw [sup_eq_left.mpr (Finset.sup_le fun b _ => (hu b).trans hlast)]
   · rw [depth_last]
     apply Nat.sub_eq_zero_of_le
     rcases h with hv | hu
     · exact (min_le_left _ _).trans (Finset.sup_le fun b _ => hv b)
-    · refine (min_le_right _ _).trans ?_
-      simp only [afterHeight, w, Finset.sup_le_iff, mem_filter, mem_univ, true_and,
-        Fin.forall_fin_add (m := p + 1) (n := m), Fin.append_left, Fin.append_right,
-        Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd, Fin.val_last]
-      exact ⟨fun b hb => by have := b.isLt; omega, fun b _ => hu b⟩
+    · have h0 : afterHeight v (Fin.last p) = 0 := by simp [Fin.lt_iff_le_and_ne]
+      exact (min_le_right _ _).trans (sup_le (by omega) (Finset.sup_le fun b _ => hu b))
 
-private theorem capacity_snoc {p : ℕ} (v : Fin (p + 1) → ℕ) (i : ℕ)
+public theorem capacity_snoc {p : ℕ} (v : Fin (p + 1) → ℕ) (i : ℕ)
     (h : (∀ a, v a ≤ v (Fin.last p)) ∨ i ≤ v (Fin.last p)) :
     wordCapacity (Fin.snoc (α := fun _ => ℕ) v i) = wordCapacity v := by
   let u : Fin 1 → ℕ := fun _ => i
@@ -96,7 +97,7 @@ private theorem capacity_snoc {p : ℕ} (v : Fin (p + 1) → ℕ) (i : ℕ)
   exact sum_congr rfl fun a _ => depth_append_left v u (h.imp id fun hi _ => hi) a
 
 -- Between a tall prefix endpoint and the terminal `i`, the water level is exactly `i`.
-private theorem capacity_append_snoc {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin m → ℕ)
+public theorem capacity_append_snoc {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin m → ℕ)
     {i : ℕ} (hv : i ≤ v (Fin.last p)) (hu : ∀ b, u b ≤ i) :
     wordCapacity (Fin.snoc (α := fun _ => ℕ) (Fin.append v u) i) =
       wordCapacity v + (m * i - wordArea u) := by
@@ -110,24 +111,17 @@ private theorem capacity_append_snoc {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : 
       simpa [t] using hu b
   have htail (b : Fin m) : depth w (b.castSucc.natAdd (p + 1)) = i - u b := by
     let k := b.castSucc.natAdd (p + 1)
-    let l := (Fin.last p).castAdd (m + 1)
-    let r := (Fin.last m).natAdd (p + 1)
-    have hl : l < k := by simp [l, k, Fin.lt_def]; omega
-    have hr : k < r := by simp [k, r, Fin.lt_def]
     have hL : i ≤ beforeHeight w k := hv.trans (by
-      simpa only [w, l, Fin.append_left] using
-        (Finset.le_sup (f := w) (mem_filter.mpr ⟨mem_univ l, hl⟩)))
+      simpa only [w, Fin.append_left] using (Finset.le_sup (f := w)
+        (mem_filter.mpr ⟨mem_univ ((Fin.last p).castAdd (m + 1)),
+          castAdd_lt_natAdd (Fin.last p) b.castSucc⟩)))
     have hR : afterHeight w k = i := by
-      apply le_antisymm
-      · simp only [afterHeight, w, Finset.sup_le_iff, mem_filter, mem_univ, true_and,
-          Fin.forall_fin_add (m := p + 1) (n := m + 1), Fin.append_left, Fin.append_right,
-          Fin.lt_def, Fin.val_castAdd, Fin.val_natAdd]
-        refine ⟨fun a ha => ?_, fun b' _ => ht b'⟩
-        have := a.isLt
-        simp [k] at ha
-        omega
-      · simpa only [w, r, Fin.append_right, t, Fin.snoc_last] using
-          (Finset.le_sup (f := w) (mem_filter.mpr ⟨mem_univ r, hr⟩))
+      have e : afterHeight w k = afterHeight t b.castSucc := by
+        simp [w, k, sup_filter_append, (castAdd_lt_natAdd _ _).asymm]
+      rw [e]
+      refine le_antisymm (Finset.sup_le fun b' _ => ht b') ?_
+      simpa [t] using
+        (Finset.le_sup (f := t) (mem_filter.mpr ⟨mem_univ _, Fin.castSucc_lt_last b⟩))
     change min (beforeHeight w k) (afterHeight w k) - w k = _
     simp only [hR, min_eq_right hL, w, k, Fin.append_right, t, Fin.snoc_castSucc]
   change (∑ a, depth w a) = (∑ a, depth v a) + (m * i - ∑ b, u b)
@@ -141,7 +135,7 @@ private theorem capacity_append_snoc {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : 
       _ = ∑ b : Fin m, (i - u b) := sum_congr rfl fun b _ => htail b
       _ = _ := by rw [sum_tsub_distrib univ (f := fun _ : Fin m => i) (fun b _ => hu b)]; simp
 
-private theorem ending_succ {n i : ℕ} (S : Finset (Fin (n + 1) → ℕ)) :
+public theorem ending_succ {n i : ℕ} (S : Finset (Fin (n + 1) → ℕ)) :
     wordsEndingIn S i = S.filter fun w => w (Fin.last n) = i := by
   ext w
   rw [mem_wordsEndingIn_iff, mem_filter]
@@ -152,7 +146,7 @@ private theorem last_le_length {n : ℕ} {w : Fin (n + 1) → ℕ} (hw : w ∈ c
   simp only [catalanWords, mem_filter, Fintype.mem_piFinset, mem_Icc] at hw
   exact (hw.1 _).2
 
-private theorem growth_mem {m i : ℕ} (u : Fin (m + 1) → ℕ) :
+public theorem growth_mem {m i : ℕ} (u : Fin (m + 1) → ℕ) :
     u ∈ catalanGrowthWords (m + 1) i ↔
       (∀ b, 1 ≤ u b ∧ u b ≤ i) ∧
       (∀ a b : Fin (m + 1), b.val = a.val + 1 → u b ≤ u a + 1) ∧ u (Fin.last m) = i := by
@@ -160,7 +154,7 @@ private theorem growth_mem {m i : ℕ} (u : Fin (m + 1) → ℕ) :
   simp only [mem_filter, Fintype.mem_piFinset, mem_Icc, and_assoc]
 
 -- Adjacent positions are in the same block, except at the single join.
-private theorem append_mem {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin (m + 1) → ℕ) :
+public theorem append_mem {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin (m + 1) → ℕ) :
     Fin.append v u ∈ catalanWords (p + 1 + (m + 1)) ↔
       v ∈ catalanWords (p + 1) ∧ (∀ b, 1 ≤ u b) ∧
       (∀ a b : Fin (m + 1), b.val = a.val + 1 → u b ≤ u a + 1) ∧
@@ -195,10 +189,10 @@ private theorem append_mem {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin (m + 1
         have := b.isLt
         omega
 
-private def precedingWords (n i : ℕ) : Finset (Fin (n + 1) → ℕ) :=
+@[expose] public def precedingWords (n i : ℕ) : Finset (Fin (n + 1) → ℕ) :=
   (catalanWords (n + 1)).filter fun w => i ≤ w (Fin.last n) + 1
 
-private theorem mem_snoc_ending {n i : ℕ} (hi : 1 ≤ i) (v : Fin (n + 1) → ℕ) :
+public theorem mem_snoc_ending {n i : ℕ} (hi : 1 ≤ i) (v : Fin (n + 1) → ℕ) :
     Fin.snoc (α := fun _ => ℕ) v i ∈ wordsEndingIn (catalanWords (n + 2)) i ↔
       v ∈ precedingWords n i := by
   let u : Fin 1 → ℕ := fun _ => i
@@ -206,7 +200,8 @@ private theorem mem_snoc_ending {n i : ℕ} (hi : 1 ≤ i) (v : Fin (n + 1) → 
   rw [ending_succ, mem_filter, Fin.snoc_last, ← e, append_mem (m := 0)]
   simp [u, hi, precedingWords]
 
-private noncomputable def snocWeight {n : ℕ} (i : ℕ) (w : Fin (n + 1) → ℕ) : LaurentPolynomial ℤ :=
+@[expose] public noncomputable def snocWeight {n : ℕ} (i : ℕ) (w : Fin (n + 1) → ℕ) :
+    LaurentPolynomial ℤ :=
   T (wordCapacity (Fin.snoc (α := fun _ => ℕ) w i) : ℤ)
 
 private theorem dist_eq_sum_snoc {n i : ℕ} (hi : 1 ≤ i) :
@@ -253,7 +248,7 @@ private theorem sum_tall (n i : ℕ) :
         simpa only [tallWords, mem_filter] using hw
       exact mem_Icc.mpr ⟨h.2, last_le_length h.1⟩
 
-private def IsGap {n : ℕ} (i m : ℕ) (w : Fin (n + 1) → ℕ) : Prop :=
+@[expose] public def IsGap {n : ℕ} (i m : ℕ) (w : Fin (n + 1) → ℕ) : Prop :=
   ∃ k : Fin (n + 1), k.val + m = n ∧ i ≤ w k ∧ ∀ a, k < a → w a < i
 
 private noncomputable def gapWords (n i m : ℕ) : Finset (Fin (n + 1) → ℕ) := by
@@ -304,7 +299,7 @@ private theorem sum_low (n i : ℕ) :
   have e := (mem_filter.mp hw).2
   rw [snocWeight, capacity_snoc w i (Or.inl fun k => e.symm ▸ hbound k)]
 
-private theorem height_le_index {n : ℕ} {w : Fin n → ℕ} (hw : w ∈ catalanWords n) (k : Fin n) :
+public theorem height_le_index {n : ℕ} {w : Fin n → ℕ} (hw : w ∈ catalanWords n) (k : Fin n) :
     w k ≤ k.val + 1 := by
   obtain ⟨_, hzero, hstep⟩ := (mem_catalanWords_iff w).mp hw
   induction h : k.val generalizing k with
@@ -314,7 +309,7 @@ private theorem height_le_index {n : ℕ} {w : Fin n → ℕ} (hw : w ∈ catala
     exact (hstep a k h).trans (Nat.succ_le_succ (ih a rfl))
 
 -- The rightmost tall position singles out a unique gap length, including the empty gap.
-private theorem gap_unique {n i m m' : ℕ} {w : Fin (n + 1) → ℕ}
+public theorem gap_unique {n i m m' : ℕ} {w : Fin (n + 1) → ℕ}
     (hm : IsGap i m w) (hm' : IsGap i m' w) : m = m' := by
   obtain ⟨k, hk, ht, hlow⟩ := hm
   obtain ⟨k', hk', ht', hlow'⟩ := hm'
@@ -381,8 +376,7 @@ private theorem append_mem_gap {p m i : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin 
     have hkt : ∀ a : Fin (p + 1), ¬ k < a.castAdd (m + 1) := fun a h =>
       (Fin.le_last a).not_gt (show Fin.last p < a from h)
     have hkr (b : Fin (m + 1)) : k < b.natAdd (p + 1) := by
-      change p < p + 1 + b.val
-      omega
+      exact castAdd_lt_natAdd (Fin.last p) b
     constructor
     · rintro ⟨a, ha, hv, hu⟩
       have e : a = k := Fin.ext (by omega)
@@ -410,7 +404,7 @@ private theorem append_mem_gap {p m i : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin 
     exact ⟨⟨⟨hv, fun b => (hpos b).1, hstep, by have := (hpos 0).2; omega⟩, by omega⟩,
       hj, fun b => by have := (hpos b).2; omega⟩
 
-private theorem area_le_mul {m i : ℕ} (u : Fin m → ℕ) (hu : ∀ b, u b ≤ i) :
+public theorem area_le_mul {m i : ℕ} (u : Fin m → ℕ) (hu : ∀ b, u b ≤ i) :
     wordArea u ≤ m * i := by
   calc
     wordArea u ≤ ∑ _ : Fin m, i := sum_le_sum fun b _ => hu b

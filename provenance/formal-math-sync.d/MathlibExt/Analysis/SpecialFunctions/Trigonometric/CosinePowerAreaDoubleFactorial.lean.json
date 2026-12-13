@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/SpecialFunctions/Trigonometric/CosinePowerAreaDoubleFactorial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "613cf407ed44cd42875fdf7af06ac4044ba2c4902f3841db7968653b6af74b36", "rationale": "Prove the double-factorial limit formulas (Dombrowski and Dresden, Theorem 4) and move the declaration from WantedExt/Analysis/AreasBetweenCosinesWanted.lean with its name, statement and docstring unchanged. The original upstream file and digest remain recorded there. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

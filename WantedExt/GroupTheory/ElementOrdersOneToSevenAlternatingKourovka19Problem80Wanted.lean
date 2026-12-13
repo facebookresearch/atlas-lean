@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.ElementOrdersOneToSevenAlternatingKourovka19Pro
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.80 (W. J.
-Shi). UnsolvedMath record UM-00701628 (`KOU-19.80`), dataset ulamai/UnsolvedMath v1.8.0.
+Shi). UnsolvedMath record UM-00701628 (`KOU-19.80`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `π_e(G)` is the range of `orderOf`; since `0 ∉ {1, …, 7}`, the condition already forces `G` to be
 periodic. `G : Type` is not assumed finite (the finite case was known).

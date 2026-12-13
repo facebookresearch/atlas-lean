@@ -34,12 +34,16 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockLex
 public import MathlibExt.NumberTheory.Digits.ZeckendorfSubcollection
 public import MathlibExt.NumberTheory.Digits.ZeckendorfClosureUnitReduction
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionZeckendorfCollectionSubsetIff
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLimsupZeckendorfBinaryCountDivRpow
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsPrefixEqOfLStarNear
 
 /-!
 # Fundamental sequences and the duality formula for Zeckendorf binary expansions
 
 Statement-only targets from Sungkon Chang, *Distribution of Zeckendorf Expressions*,
 INTEGERS 25 (2025), Article A25 (texts checked against arXiv:2308.12872v1, Lemmas 1.2 and 1.5).
+The theorem `exists_prefix_eq_of_lStar_near` is proved in
+`MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsPrefixEqOfLStarNear`.
 Indices are shifted to start at `0`: the paper's `2^(k-1)` and Fibonacci terms `F_k`
 (`F_1 = 1`, `F_2 = 2`) become `2 ^ k` and `Nat.fib (k + 2)`. A coefficient function with entries
 at most `1` is a finite index set `s : Finset ℕ`.
@@ -71,9 +75,14 @@ public theorem ascLexLT_example :
         Finsupp.single 3 3 + Finsupp.single 4 7)
       (Finsupp.single 0 1 + Finsupp.single 1 3 + Finsupp.single 2 1 + Finsupp.single 3 4 +
         Finsupp.single 4 7) := by
-  refine ⟨3, by simp, fun j hj => ?_⟩
-  simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply]
-  split_ifs <;> omega
+  refine ⟨3, ?_, fun j hj => ?_⟩
+  · simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply]
+    decide
+  · have h0 : (0 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
+    have h1 : (1 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
+    have h2 : (2 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
+    have h3 : (3 : ℕ) ≠ j := Nat.ne_of_lt hj
+    simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply, h0, h1, h2, h3, ↓reduceIte]
 
 /-- **Zeckendorf collections contain zero.** Every Zeckendorf collection $E$ of finitely supported
 coefficient functions $\mathbb N \to \mathbb N$ contains the zero coefficient function.
@@ -125,10 +134,9 @@ public theorem subcollectionCount_of_nonpos (E : Set (ℕ →₀ ℕ)) (H : ℕ 
     (hx : x ≤ 0) : subcollectionCount E H x = 0 := by
   have h : {n : ℕ | (n : ℝ) < x ∧ ∃ μ ∈ E, zeckendorfEval H μ = n} = ∅ := by
     ext n
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
-    intro hn
-    exact absurd hn (not_lt.mpr (le_trans hx (Nat.cast_nonneg n)))
-  simp [subcollectionCount, h]
+    exact ⟨fun hn => absurd hn.1 (not_lt.mpr (le_trans hx (Nat.cast_nonneg n))), fun h => h.elim⟩
+  unfold subcollectionCount
+  rw [h, Set.ncard_empty]
 
 /-- **Power-law bounds for the subcollection count.** Let $L$ and $\tilde L$ be lists of natural
 numbers of length at least $2$ with nonzero first entries, and let $E$ and $\tilde E$ be the
@@ -150,19 +158,6 @@ public theorem_wanted exists_rpow_bounds_subcollectionCount (L L' : List ℕ) (h
     ∃ γ a b : ℝ, 0 < γ ∧ γ < 1 ∧ 0 < a ∧ 0 < b ∧ ∀ᶠ x in Filter.atTop,
       a < (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ ∧
         (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ < b
-
-/-- **Limsup of the count of binary expansions without adjacent ones.** For real $x$ let $z(x)$
-be the number of natural numbers $n < x$ (including $0$) whose binary expansion has no two
-adjacent $1$s, let $\varphi$ be the golden ratio and let $\gamma = \log_2 \varphi$. Then
-$\limsup_{x \to \infty} z(x) / x^{\gamma} = 3^{\gamma} (\varphi + 2) / 5$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 1, Equation (1) (`integers-2025-A25-thm-1`; arXiv:2308.12872v1, Section 1). -/
-public theorem_wanted limsup_zeckendorfBinaryCount_div_rpow :
-    Filter.limsup (fun x : ℝ =>
-      ({n : ℕ | (n : ℝ) < x ∧ n &&& (n >>> 1) = 0}.ncard : ℝ) /
-        x ^ Real.logb 2 Real.goldenRatio) Filter.atTop =
-      3 ^ Real.logb 2 Real.goldenRatio * (Real.goldenRatio + 2) / 5
 
 /-- **Liminf of the count of binary expansions without adjacent ones.** For real $x$ let $z(x)$
 be the number of natural numbers $n < x$ (including $0$) whose binary expansion has no two
@@ -278,32 +273,6 @@ public theorem_wanted existsUnique_lStar_fundamentalSequence (L : List ℕ) (hL 
 
 
 
-
-/-- **Nearby expansions share long prefixes.** Let $L$ be a list of natural numbers of length at
-least $2$ with nonzero first entry, let $E^*$ be its $L^*$-collection, and let $Q$ be a strictly
-decreasing sequence in $(0, 1)$ such that $\varepsilon \mapsto \sum_k \varepsilon_k Q_k$ is a
-bijection from $E^*$ onto $(0, 1)$; indices start at $0$. Let $\varepsilon \in E^*$, put
-$x = \sum_k \varepsilon_k Q_k$, and let $n \in \mathbb N$. Define $\inf(\varepsilon)$ as follows:
-if $\varepsilon$ has infinitely many nonzero entries, then $\inf(\varepsilon) = \varepsilon$;
-otherwise, with $c$ the largest index such that $\varepsilon_c \ne 0$, $\inf(\varepsilon)$ agrees
-with $\varepsilon$ at indices below $c$, has entry $\varepsilon_c - 1$ at index $c$, and agrees
-at indices above $c$ with the maximal $L^*$-block starting at index $c + 1$. Then there is
-$\delta > 0$ such that every $\varepsilon' \in E^*$ with
-$x < \sum_k \varepsilon'_k Q_k < x + \delta$ satisfies $\varepsilon'_i = \varepsilon_i$ for all
-$i \le n$, and every $\varepsilon' \in E^*$ with $x - \delta < \sum_k \varepsilon'_k Q_k < x$
-satisfies $\varepsilon'_i = \inf(\varepsilon)_i$ for all $i \le n$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 5 (`integers-2025-A25-lem-5`; arXiv:2308.12872v1, Section 2.3). -/
-public theorem_wanted exists_prefix_eq_of_lStar_near (L : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) {Q : ℕ → ℝ} (hQ : StrictAnti Q) (hQ01 : ∀ n, 0 < Q n ∧ Q n < 1)
-    (hbij : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q k) (lStarCollection L)
-      (Set.Ioo 0 1)) {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L) (n : ℕ) :
-    ∃ δ > 0,
-      (∀ ε' ∈ lStarCollection L, ∑' k, (ε k : ℝ) * Q k < ∑' k, (ε' k : ℝ) * Q k →
-        ∑' k, (ε' k : ℝ) * Q k < ∑' k, (ε k : ℝ) * Q k + δ → ∀ i ≤ n, ε' i = ε i) ∧
-      (∀ ε' ∈ lStarCollection L, ∑' k, (ε k : ℝ) * Q k - δ < ∑' k, (ε' k : ℝ) * Q k →
-        ∑' k, (ε' k : ℝ) * Q k < ∑' k, (ε k : ℝ) * Q k → ∀ i ≤ n, ε' i = lStarInf L ε i)
 
 /-! ### Sections 3.3-4: the function `δ*` on `(0, 1)`
 
@@ -592,7 +561,12 @@ Notation 2. -/
 public theorem mem_zeckendorfSmoothSet_iff {L L' : List ℕ} {Q' : ℕ → ℝ} {x : ℝ} :
     x ∈ zeckendorfSmoothSet L L' Q' ↔
       ∃ ε ∈ lStarCollection L', ε ∉ lStarClosure L ∧ zeckendorfRealEval Q' ε = x := by
-  simp [zeckendorfSmoothSet, and_assoc]
+  unfold zeckendorfSmoothSet
+  constructor
+  · rintro ⟨ε, ⟨h1, h2⟩, h3⟩
+    exact ⟨ε, h1, h2, h3⟩
+  · rintro ⟨ε, h1, h2, h3⟩
+    exact ⟨ε, ⟨h1, h2⟩, h3⟩
 
 /-- **Reversals characterize the nonzero elements of $\bar E^\ast$.** Let $L$ be a list of natural
 numbers of length at least $2$ with nonzero first entry, let $E$ be the periodic Zeckendorf
