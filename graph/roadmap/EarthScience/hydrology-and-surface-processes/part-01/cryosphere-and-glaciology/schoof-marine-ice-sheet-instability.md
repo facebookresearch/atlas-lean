@@ -24,14 +24,14 @@ a steady grounding line with $b'(x_g)<0$ (a retrograde bed whose depth increases
 
 ## Depends on
 
-- [Glacier mass budget](../glaciology/glacier-mass-budget.md)
+- [Surface balance and total glacier mass change](../glaciology/glacier-mass-budget.md)
 
 ## Proof depends on
 
-- [Glacier mass budget](../glaciology/glacier-mass-budget.md)
+- [Surface balance and total glacier mass change](../glaciology/glacier-mass-budget.md)
 
 ## Sources
 
-- C. Schoof, Ice sheet grounding line dynamics: Steady states, stability, and hysteresis, Journal of Geophysical Research 112, F03S28 (2007).
+- C. Schoof, Ice sheet grounding line dynamics: Steady states, stability, and hysteresis, Journal of Geophysical Research 112, F03S28 (2007), [DOI:10.1029/2006jf000664](https://doi.org/10.1029/2006jf000664).
 - K. M. Cuffey and W. S. B. Paterson, The Physics of Glaciers, 4th ed., Academic Press (2010).
-- R. Greve and H. Blatter, Dynamics of Ice Sheets and Glaciers, Springer (2009).
+- R. Greve and H. Blatter, Dynamics of Ice Sheets and Glaciers, Springer (2009), [DOI:10.1007/978-3-642-03415-2](https://doi.org/10.1007/978-3-642-03415-2).

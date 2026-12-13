@@ -26,15 +26,15 @@ where $\gamma$ is the Euler–Mascheroni constant. Hence $s=\frac{Q}{4\pi T}\lef
 
 ## Depends on
 
-- [Radial Darcy head solves](../radial-flow-to-wells-well-sources-and-fractional/radial-darcy-head-solves.md)
+- [The logarithmic head profile carries the prescribed discharge](../radial-flow-to-wells-well-sources-and-fractional/radial-darcy-head-solves.md)
 - [Darcy law with intrinsic permeability and hydraulic head](../../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
 
 ## Proof depends on
 
-- [Radial Darcy head solves](../radial-flow-to-wells-well-sources-and-fractional/radial-darcy-head-solves.md)
+- [The logarithmic head profile carries the prescribed discharge](../radial-flow-to-wells-well-sources-and-fractional/radial-darcy-head-solves.md)
 
 ## Sources
 
-- C. V. Theis, The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage, Transactions, American Geophysical Union 16 (1935).
-- H. H. Cooper and C. E. Jacob, A generalized graphical method for evaluating formation constants and summarizing well-field history, Transactions, American Geophysical Union 27 (1946).
+- C. V. Theis, The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage, Transactions, American Geophysical Union 16 (1935), pp. 519-524, [DOI:10.1029/tr016i002p00519](https://doi.org/10.1029/tr016i002p00519).
+- H. H. Cooper and C. E. Jacob, A generalized graphical method for evaluating formation constants and summarizing well-field history, Transactions, American Geophysical Union 27 (1946), pp. 526-534, [DOI:10.1029/tr027i004p00526](https://doi.org/10.1029/tr027i004p00526).
 - J. Bear, Dynamics of Fluids in Porous Media, American Elsevier (1972).

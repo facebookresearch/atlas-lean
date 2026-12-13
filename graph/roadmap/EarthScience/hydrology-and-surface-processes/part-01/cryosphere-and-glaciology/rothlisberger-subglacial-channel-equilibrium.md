@@ -26,6 +26,6 @@ None.
 
 ## Sources
 
-- H. Röthlisberger, Water pressure in intra- and subglacial channels, Journal of Glaciology 11 (1972).
+- H. Röthlisberger, Water pressure in intra- and subglacial channels, Journal of Glaciology 11 (1972), pp. 177-203, [DOI:10.3189/s0022143000022188](https://doi.org/10.3189/s0022143000022188).
 - J. F. Nye, The flow law of ice from measurements in glacier tunnels, laboratory experiments and the Jungfraufirn borehole experiment, Proceedings of the Royal Society A 219 (1953).
 - K. M. Cuffey and W. S. B. Paterson, The Physics of Glaciers, 4th ed., Academic Press (2010).

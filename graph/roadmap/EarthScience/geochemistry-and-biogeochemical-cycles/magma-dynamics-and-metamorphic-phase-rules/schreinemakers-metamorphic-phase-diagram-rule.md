@@ -23,14 +23,14 @@ and the $c+2$ tangent lines are pairwise distinct.
 
 ## Depends on
 
-- [Phase rule](../../not-yet-classified/phase-rule/phase-rule-finrank.md)
+- [Gibbs phase rule as a rank-nullity count](../../not-yet-classified/phase-rule/phase-rule-finrank.md)
 
 ## Proof depends on
 
-- [Phase rule](../../not-yet-classified/phase-rule/phase-rule-finrank.md)
+- [Gibbs phase rule as a rank-nullity count](../../not-yet-classified/phase-rule/phase-rule-finrank.md)
 
 ## Sources
 
 - F. A. H. Schreinemakers, In-, mono- and divariant equilibria, Proceedings of the Koninklijke Akademie van Wetenschappen te Amsterdam (1915–1925).
-- E-an Zen, Construction of Pressure-Temperature Diagrams for Multicomponent Systems After the Method of Schreinemakers: A Geometric Approach, U.S. Geological Survey Bulletin 1225 (1966).
+- E-an Zen, Construction of Pressure-Temperature Diagrams for Multicomponent Systems After the Method of Schreinemakers: A Geometric Approach, U.S. Geological Survey Bulletin 1225 (1966), [DOI:10.3133/b1225](https://doi.org/10.3133/b1225).
 - F. S. Spear, Metamorphic Phase Equilibria and Pressure-Temperature-Time Paths, Mineralogical Society of America (1993).

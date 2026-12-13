@@ -32,16 +32,16 @@ is a weak solution on $\mathbb{R}^d\times(0,\infty)$. It conserves the volume $\
 
 ## Depends on
 
-- [Glacier mass budget](../glaciology/glacier-mass-budget.md)
+- [Surface balance and total glacier mass change](../glaciology/glacier-mass-budget.md)
 
 ## Proof depends on
 
-- [Glacier mass budget](../glaciology/glacier-mass-budget.md)
+- [Surface balance and total glacier mass change](../glaciology/glacier-mass-budget.md)
 
 ## Sources
 
-- J. F. Nye, A method of calculating the thicknesses of the ice-sheets, Nature 169 (1952).
+- J. F. Nye, A method of calculating the thicknesses of the ice-sheets, Nature 169 (1952), pp. 529-530, [DOI:10.1038/169529a0](https://doi.org/10.1038/169529a0).
 - S. S. Vialov, Regularities of glacial shields movement and the theory of plastic viscous flow, International Association of Scientific Hydrology Publication 47 (1958).
-- P. Halfar, On the dynamics of the ice sheets, Journal of Geophysical Research 86 (1981).
-- E. Bueler, C. S. Lingle, J. A. Kallen-Brown, D. N. Covey and L. N. Bowman, Exact solutions and verification of numerical models for isothermal ice sheets, Journal of Glaciology 51 (2005).
-- R. Greve and H. Blatter, Dynamics of Ice Sheets and Glaciers, Springer (2009).
+- P. Halfar, On the dynamics of the ice sheets, Journal of Geophysical Research 86 (1981), pp. 11065-11072, [DOI:10.1029/jc086ic11p11065](https://doi.org/10.1029/jc086ic11p11065).
+- E. Bueler, C. S. Lingle, J. A. Kallen-Brown, D. N. Covey and L. N. Bowman, Exact solutions and verification of numerical models for isothermal ice sheets, Journal of Glaciology 51 (2005), pp. 291-306, [DOI:10.3189/172756505781829449](https://doi.org/10.3189/172756505781829449).
+- R. Greve and H. Blatter, Dynamics of Ice Sheets and Glaciers, Springer (2009), [DOI:10.1007/978-3-642-03415-2](https://doi.org/10.1007/978-3-642-03415-2).

@@ -30,7 +30,7 @@ Moreover, the energy method gives global nonlinear stability in the $L^2$ norm f
 
 ## Sources
 
-- C. W. Horton and F. T. Rogers, Convection currents in a porous medium, Journal of Applied Physics 16 (1945).
+- C. W. Horton and F. T. Rogers, Convection currents in a porous medium, Journal of Applied Physics 16 (1945), pp. 367-370, [DOI:10.1063/1.1707601](https://doi.org/10.1063/1.1707601).
 - E. R. Lapwood, Convection of a fluid in a porous medium, Proceedings of the Cambridge Philosophical Society 44 (1948).
-- D. A. Nield and A. Bejan, Convection in Porous Media, 5th ed., Springer (2017).
-- B. Straughan, The Energy Method, Stability, and Nonlinear Convection, 2nd ed., Springer (2004).
+- D. A. Nield and A. Bejan, Convection in Porous Media, 5th ed., Springer (2017), [DOI:10.1007/978-3-319-49562-0](https://doi.org/10.1007/978-3-319-49562-0).
+- B. Straughan, The Energy Method, Stability, and Nonlinear Convection, 2nd ed., Springer (2004), [DOI:10.1007/978-0-387-21740-6](https://doi.org/10.1007/978-0-387-21740-6).
