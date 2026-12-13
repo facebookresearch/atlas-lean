@@ -6,7 +6,7 @@ $$
 \delta\big(\mathrm{XOR}_k(p_0, p_1; 0),\ \mathrm{XOR}_k(p_0, p_1; 1)\big) = \delta(p_0, p_1)^k ,
 $$
 
-where $\delta(\mu, \nu) = \sup_B |\mu(B) - \nu(B)|$ is the total variation distance, the supremum over the measurable sets $B$.
+where $\delta(\mu, \nu) = \sup_B |\mu(B) - \nu(B)|$ is the [total variation distance](../../convergence-of-measures/total-variation-distance/total-variation-dist.md), the supremum over the measurable sets $B$.
 
 ## Sources
 
