@@ -11,11 +11,11 @@ $$c=\inf_{\gamma\in\Gamma_{AB}}\ \max_{t\in[0,1]}V(\gamma(t)).$$
 
 ## Context
 
-Graduate physical chemistry; the precise form of the chemists' definition of a transition state as a first-order saddle point. Both hypotheses of part 2 matter: if the top of a path is not a critical point the path can be lowered, and a degenerate critical point at the top need not have index $1$ (a monkey saddle, $x_1^3-3x_1x_2^2$, has index $0$).
+Graduate physical chemistry; the precise form of the chemists' definition of a transition state as a first-order saddle point. Both hypotheses of part 2 matter: if the top of a path is not a critical point the path can be lowered, and a degenerate critical point at the top need not have index $1$ (a monkey saddle, $x_1^3-3x_1x_2^2$, has index $0$). In chemistry $V$ is a [Born–Oppenheimer potential energy surface](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md), but the theorem uses only that $V$ is smooth.
 
 ## Depends on
 
-- [Born–Oppenheimer potential energy surface](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
+None.
 
 ## Proof depends on
 

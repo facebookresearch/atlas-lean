@@ -12,7 +12,7 @@ Graduate quantum chemistry. This is the rigorous content of the non-crossing rul
 
 ## Depends on
 
-- [Born–Oppenheimer potential energy surface](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
+None.
 
 ## Proof depends on
 

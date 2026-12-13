@@ -18,7 +18,6 @@ Graduate theoretical chemistry. This is the molecular geometric (Berry) phase fo
 ## Depends on
 
 - [Teller's conical intersection normal form](teller-conical-intersection-normal-form.md)
-- [Born–Oppenheimer potential energy surface](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
 
 ## Proof depends on
 

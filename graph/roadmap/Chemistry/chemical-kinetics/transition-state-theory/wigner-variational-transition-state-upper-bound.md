@@ -14,11 +14,11 @@ Equality $k_{\mathrm{exact}}=k_{\mathrm{TST}}(S)$ holds (when both are finite) i
 
 ## Context
 
-Graduate chemical kinetics. Wigner's insight turned transition-state theory into a variational principle: the best dividing surface minimizes the one-way flux, the basis of canonical variational transition-state theory. The bound is classical; quantum tunnelling and zero-point effects are outside it, and identifying $k_{\mathrm{exact}}$ with a phenomenological rate constant requires a separation of time scales between barrier crossing and equilibration within reactants.
+Graduate chemical kinetics. Wigner's insight turned transition-state theory into a variational principle: the best dividing surface minimizes the one-way flux, the basis of canonical variational transition-state theory. The bound is classical; quantum tunnelling and zero-point effects are outside it, and identifying $k_{\mathrm{exact}}$ with a phenomenological rate constant requires a separation of time scales between barrier crossing and equilibration within reactants. The potential $V$ in the example Hamiltonian is typically a [Born–Oppenheimer potential energy surface](../../quantum-chemistry-and-spectroscopy/molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md), but the bound holds for any $C^2$ Hamiltonian with complete flow.
 
 ## Depends on
 
-- [Born–Oppenheimer potential energy surface](../../quantum-chemistry-and-spectroscopy/molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
+None.
 
 ## Proof depends on
 

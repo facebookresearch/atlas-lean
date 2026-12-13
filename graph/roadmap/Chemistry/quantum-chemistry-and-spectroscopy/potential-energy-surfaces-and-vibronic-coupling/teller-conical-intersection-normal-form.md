@@ -14,11 +14,11 @@ The cone is generally tilted (by $s$) and elliptic, not circular.
 
 ## Context
 
-Graduate quantum chemistry; the local model of conical intersections in photochemistry. Teller pointed out that polyatomic molecules, having at least two internal coordinates, can have such intersections between adiabatic surfaces of the same symmetry. Around the seam a real eigenvector changes sign, which is the [Longuet-Higgins sign change](longuet-higgins-sign-change-theorem.md).
+Graduate quantum chemistry; the local model of conical intersections in photochemistry. Teller pointed out that polyatomic molecules, having at least two internal coordinates, can have such intersections between adiabatic surfaces of the same symmetry. Around the seam a real eigenvector changes sign, which is the [Longuet-Higgins sign change](longuet-higgins-sign-change-theorem.md). In applications $H(R)$ is a matrix representation of the electronic Hamiltonian at nuclear configuration $R$, so $E_\pm$ are two adiabatic [Born–Oppenheimer potential energy surfaces](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md); the statement uses only that $H$ is a $C^1$ family of real symmetric matrices.
 
 ## Depends on
 
-- [Born–Oppenheimer potential energy surface](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
+None.
 
 ## Proof depends on
 

@@ -14,7 +14,7 @@ Quantum models of atoms and molecules and their spectra: angular momentum, the r
 - [Electron correlation](electron-correlation/README.md)
 - [Gaussian basis sets](gaussian-basis-sets/README.md)
 - [Hartree–Fock theory](hartree-fock-theory/README.md)
-- [Intermolecular interactions and spectral decay](intermolecular-interactions-and-spectral-decay/README.md)
+- [Intermolecular interactions and decay of bound states](intermolecular-interactions-and-decay-of-bound-s/README.md)
 - [Molecular Hamiltonian and Born–Oppenheimer separation](molecular-hamiltonian-and-born-oppenheimer/README.md)
 - [Photophysics of molecular emitters](photophysics-of-molecular-emitters/README.md)
 - [Potential energy surfaces and vibronic coupling](potential-energy-surfaces-and-vibronic-coupling/README.md)
