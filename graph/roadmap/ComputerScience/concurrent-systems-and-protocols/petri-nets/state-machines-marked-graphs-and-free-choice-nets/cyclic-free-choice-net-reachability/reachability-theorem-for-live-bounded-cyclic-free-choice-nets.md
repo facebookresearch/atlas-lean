@@ -5,11 +5,10 @@ Let $(N,M_0)$ be a [live](../../liveness-and-deadlock-freedom.md), [bounded](../
 1. $M$ and $M_0$ [agree on all S-invariants](../../invariants-siphons-and-traps/agreement-on-all-s-invariants.md).
 2. $M$ marks every [trap](../../siphons-and-traps.md) of $N$.
 
-The book calls a nonempty trap *proper*. Traps on this graph are nonempty by definition, so the two formulations coincide.
-
 ## Depends on
 
 - [Home markings and cyclic Petri nets](home-markings-and-cyclic-petri-nets.md)
+- [Reachability set and reachability graph](../../reachability-set-and-reachability-graph.md)
 - [Extended free-choice nets](../extended-free-choice-nets.md)
 - [Liveness and deadlock-freedom of Petri nets](../../liveness-and-deadlock-freedom.md)
 - [Boundedness and safeness of Petri nets](../../boundedness-and-safeness.md)

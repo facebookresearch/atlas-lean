@@ -2,8 +2,6 @@
 
 Let $(N,M_0)$ be a [live](../../liveness-and-deadlock-freedom.md) and [bounded](../../boundedness-and-safeness.md) net that is [extended free-choice](../extended-free-choice-nets.md), whose net is connected and has at least one place and one transition. The net $(N,M_0)$ is [cyclic](home-markings-and-cyclic-petri-nets.md) if and only if its initial marking $M_0$ marks every [trap](../../siphons-and-traps.md) of $N$.
 
-The book calls a nonempty trap *proper*. Traps on this graph are nonempty by definition, so the two formulations coincide.
-
 ## Depends on
 
 - [Home markings and cyclic Petri nets](home-markings-and-cyclic-petri-nets.md)
