@@ -8,4 +8,4 @@ $\emptyset$, which is also the measurable rectangle $\emptyset \times \emptyset$
 
 ## Sources
 
-- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- defined here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
