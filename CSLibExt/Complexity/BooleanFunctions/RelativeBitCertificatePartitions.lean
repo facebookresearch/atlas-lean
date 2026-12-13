@@ -29,7 +29,8 @@ def Cert {I : Type*} (f : (I → Bool) → Bool) (x : I → Bool) (E : Finset (I
   ∀ y : I → Bool,(∀ e ∈ E,(x e.1 ^^ x e.2)=(y e.1 ^^ y e.2)) → f y=f x
 
 /-- **Successful relative-bit queries can be replaced by a no-larger forest of stars.**
-Each block has a representative and uses one probe per nonrepresentative. Flipping
+On finitely many coordinates, each block has a representative and uses one probe per
+nonrepresentative. Flipping
 an entire block preserves all relative readings there. A budget is feasible exactly
 when some such partition with that cost preserves the verdict under every independent
 choice of block flips. This includes an empty set of queries or coordinates.
