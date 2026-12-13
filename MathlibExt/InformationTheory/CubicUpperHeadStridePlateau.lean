@@ -68,10 +68,10 @@ private theorem visible (b c d h H : ℝ) (ph : 0 < h) (low : h ^ 2 / 4 + c - b 
   linear_combination -(l+r-2*o)/6
 
 /-- **Every hidden stride above a computable threshold has exactly the same deck.**
-The upper envelope on real addresses identifies all three message coefficients.
-With those fixed, the stride is identifiable when the quadratic gap between the
-two heads becomes negative somewhere. Otherwise all and only the strides for
-which it never becomes negative yield this same readout, including tangency.
+Both strides are positive. The upper envelope on real addresses identifies all three message
+coefficients. With those fixed, the stride is identifiable when the quadratic gap between the
+two heads becomes negative somewhere. Otherwise all and only the strides for which it never
+becomes negative yield this same readout, including tangency.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, polynomial evaluation codes, p. 139. Vadhan uses polynomial symbols in evaluation codes.
