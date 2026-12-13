@@ -21,6 +21,7 @@ A translated peak exceeds every finite level on a small interval
 next to its center. Positive weights of total weight one, placed at dense centers, give a sum
 of mass four that exceeds every finite level on a set of positive measure in every nonempty
 bounded open interval.
+Each sum here is Mathlib's `tsum`, which is $0$ at points where the series is not summable.
 -/
 
 public section
