@@ -52,9 +52,11 @@ The construction uses
 ## Main results
 
 * `Cslib.Algorithms.Lean.BinarySearchTree.PreferredPaths.preferredPaths_partition_and_length`:
-  maximal preferred paths partition the keys of a complete reference tree, have no repeated
-  nodes and satisfy the logarithmic length bound, and, when `n + 1 = 2 ^ height`, a node is
-  occupied exactly when its depth is less than `height`, so the reference tree is perfect.
+  for a complete reference tree `P` on the keys `Fin n` (`IsReferenceTree P`), any access
+  sequence `accesses` and any `time`, the maximal preferred paths for the first `time`
+  accesses partition the keys, have no repeated nodes and have length at most
+  `Nat.clog 2 (n + 1)`; and, when `n + 1 = 2 ^ height`, a node is occupied exactly when its
+  depth is less than `height`, so the reference tree is perfect.
 
 Source: Erik D. Demaine, Dion Harmon, John Iacono and Mihai Pătraşcu,
 *Dynamic Optimality—Almost*, SIAM Journal on Computing 37(1) (2007); FOCS (2004).
