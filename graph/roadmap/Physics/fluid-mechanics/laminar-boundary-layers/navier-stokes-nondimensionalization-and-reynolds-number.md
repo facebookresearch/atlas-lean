@@ -48,7 +48,7 @@ For any initial velocity $a:\mathbb R^3\to\mathbb R^3$ and Dirichlet velocity $b
 \mathbf u(t,\mathbf x)=b(t,\mathbf x)
 \quad(t\in\mathbb R,\ \mathbf x\in\partial\Omega),
 \]
-the transformed fields solve the dimensionless initial-boundary-value problem with
+the fields $\mathbf u^*$ and $p^*$ solve the dimensionless initial-boundary-value problem with Reynolds parameter $\mathrm{Re}$, domain $\Omega^*$, and data
 \[
 a^*(\mathbf x^*)=\frac{a(L\mathbf x^*)}{U},
 \qquad
@@ -56,7 +56,7 @@ b^*(t^*,\mathbf x^*)=\frac{b(F(t^*,\mathbf x^*))}{U}.
 \]
 Here $\partial\Omega$ denotes the topological frontier. A dimensionless initial-boundary-value problem with Reynolds parameter $R$, domain $D$, initial data $a$, and Dirichlet data $b$ requires velocity and pressure to be jointly $C^2$ on $\mathbb R\times D$, to satisfy the inertial dimensionless equations with coefficient $R^{-1}$ throughout that domain, and to satisfy the initial condition at time zero on $D$ and the Dirichlet condition on $\mathbb R\times\partial D$.
 
-Thus dimensionless problems for geometrically similar flows with identical dimensionless boundary and initial conditions and equal Reynolds numbers are the same: for any $R_2\in\mathbb R$, $D_2\subseteq\mathbb R^3$, initial data $a_1,a_2:\mathbb R^3\to\mathbb R^3$, and Dirichlet data $b_1,b_2:\mathbb R\times\mathbb R^3\to\mathbb R^3$, if
+Moreover, for any $R_2\in\mathbb R$, $D_2\subseteq\mathbb R^3$, initial data $a_1,a_2:\mathbb R^3\to\mathbb R^3$, and Dirichlet data $b_1,b_2:\mathbb R\times\mathbb R^3\to\mathbb R^3$, if
 \[
 R_2=\mathrm{Re},\qquad D_2=\Omega^*,\qquad
 a_1=a_2\text{ on }\Omega^*,\qquad
@@ -78,15 +78,7 @@ At every $t^*\in\mathbb R$ and $\mathbf x^*\in\Omega^*$,
 \qquad \nabla^*\cdot\mathbf u^*=0.
 \]
 
-## Context
-
-Core undergraduate-to-graduate scaling principle of viscous fluid mechanics, explaining why $\mathrm{Re} \gg 1$ makes the viscous term a singular perturbation confined to thin boundary layers while $\mathrm{Re} \ll 1$ yields Stokes flow.
-
-The physical similarity principle (Reynolds dynamic similarity) reads this as saying that such flows share the same dimensionless velocity and pressure fields; that needs a class in which the problem has at most one solution.
-
 ## Expansion
-
-Apply the chain rule $\nabla = L^{-1}\nabla^*$, $\partial_t = (U/L)\partial_{t^*}$, and $\Delta = L^{-2}\Delta^*$ to the dimensional momentum and continuity equations, dividing by $\rho U^2 / L$ for part 1 and by $\mu U / L^2$ for part 2.
 
 Statement prerequisites:
 
