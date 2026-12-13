@@ -187,9 +187,9 @@ private lemma proper (f : C(carrier, carrier)) (k : ℕ) (bound : ∀ p, p.val.1
   exact ⟨⟨p.2.1, (bound p).trans (add_le_add_left (hM ⟨f p, hp, rfl⟩) _)⟩, p.2.2.1⟩
 
 /-- **The two proper half-ladder shifts compose strictly to the identity in one order.**
-Translation to the right is a section of truncated translation to the left, as actual maps
-on the locally finite graph. Each is proper: the height is bounded and the inverse image
-of a horizontally bounded compact set is again horizontally bounded and closed.
+For every nonnegative integer $k$, right translation $(x,y)\mapsto(x+k,y)$ and truncated left
+translation $(x,y)\mapsto(\max(x-k,0),y)$ are proper self-maps of the half-ladder. Right
+translation followed by truncated left translation is the identity on all points.
 
 Source: Derived here in the construction for A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -363,7 +363,7 @@ private lemma attach (a : ℕ × Fin 3) : ∃ S : Finset (Cells 0),
 @[instance_reducible] public def graph : CWComplex carrier := structureOn
 
 /-- **The planar half-ladder is a classical one-dimensional CW complex.**
-Its zero-cells are the two marked vertices at each integer and its one-cells are the
+Its zero-cells are the two marked vertices at each nonnegative integer and its one-cells are the
 vertical rung and the following bottom and top edges. There are no cells of higher
 dimension. This structure uses the given subspace of the plane, not a new topology.
 

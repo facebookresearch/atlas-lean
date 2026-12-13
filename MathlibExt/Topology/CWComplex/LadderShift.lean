@@ -11,6 +11,7 @@ public import MathlibExt.Topology.CWComplex.HalfLadder
 public import MathlibExt.AlgebraicTopology.FundamentalGroupoid.Retraction
 import MathlibExt.AlgebraicTopology.FundamentalGroupoid.PiOneMapComposition
 import MathlibExt.AlgebraicTopology.FundamentalGroupoid.PathTransportNaturality
+import MathlibExt.AlgebraicTopology.FundamentalGroupoid.FundamentalGroupIso
 import MathlibExt.Topology.Sphere.ContinuousLinearEquiv
 import Mathlib.Topology.Covering.FundamentalGroupCircle
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -128,10 +129,6 @@ private lemma lower_upper (k : ℕ) : LeftInverse (lower k) (upper k) := by
   rw [eq, fundamentalGroupMulEquivOfPath_refl, ← mapOfEq_rfl (advance k) origin]
   exact split_at (advance k) (retreat k) rfl ha (proper_split k).2.2 q
 
-private def rung (t : I) : carrier := ⟨(0, (t : ℝ)), by simp [carrier, t.2.1, t.2.2]⟩
-private lemma rung_cont : Continuous rung :=
-  (continuous_const.prodMk continuous_subtype_val).subtype_mk _
-
 private lemma kill_bounded {k : ℕ} (p : Path origin origin)
     (h : ∀ t, (p t).val.1 ≤ k) : lower k (fromPath (Path.Homotopic.Quotient.mk p)) = 1 := by
   let v : Path (0 : I) 0 :=
@@ -139,24 +136,27 @@ private lemma kill_bounded {k : ℕ} (p : Path origin origin)
       continuous_toFun := (continuous_subtype_val.snd.comp p.continuous).subtype_mk _
       source' := Subtype.ext (congrArg (fun z : carrier ↦ z.val.2) p.source)
       target' := Subtype.ext (congrArg (fun z : carrier ↦ z.val.2) p.target) }
-  let f : C(I, carrier) := ⟨rung, rung_cont⟩
+  let f := edge 0 0
+  have hf : f 0 = origin := by
+    apply Subtype.ext; rw [show (f 0).val = _ from edge_rung 0 0]; simp [origin]
   have e : (p.map (retreat k).continuous).cast (retreat_origin k).symm (retreat_origin k).symm =
-      (v.map f.continuous).cast (by rfl : origin = f 0) (by rfl : origin = f 0) := by
+      (v.map f.continuous).cast hf.symm hf.symm := by
     apply Path.ext; funext t; apply Subtype.ext
-    exact Prod.ext (max_eq_right (sub_nonpos.mpr (h t))) rfl
+    change (max ((p t).val.1 - k) 0, (p t).val.2) = (edge 0 0 (v t)).val
+    rw [edge_rung, max_eq_right (sub_nonpos.mpr (h t)), Nat.cast_zero]; rfl
   have : ContractibleSpace I := (convex_Icc (0 : ℝ) 1).contractibleSpace ⟨0, by simp⟩
   have hv : fromPath (Path.Homotopic.Quotient.mk v) = (1 : FundamentalGroup I 0) :=
     Subsingleton.elim _ _
   have eq : lower k (fromPath (Path.Homotopic.Quotient.mk p)) =
-      mapOfEq f (show f 0 = origin by rfl) (fromPath (Path.Homotopic.Quotient.mk v)) := by
+      mapOfEq f hf (fromPath (Path.Homotopic.Quotient.mk v)) := by
     apply End.ext; rw [lower, mapOfEq_apply, mapOfEq_apply]
     exact (congrArg Path.Homotopic.Quotient.mk e)
   rw [eq, hv, map_one]
 
 /-- **Every based loop on the half-ladder is killed by a sufficiently large left shift.**
-A loop has bounded horizontal coordinate. Once translated sufficiently far left its entire
-image lies on the first rung, which is an interval. This is a statement about every class
-of the actual fundamental group; it does not assume or choose a free basis.
+Base the half-ladder at its bottom-left vertex. For every class $q$ in its fundamental group,
+there is an integer $N\ge0$ such that every truncated left shift by $k\ge N$ squares sends
+$q$ to the identity. The threshold can depend on the class.
 
 Source: Derived here for the example posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -183,24 +183,15 @@ public theorem first_square : ∃ (j : Multiplicative ℤ →* FundamentalGroup 
     ∀ t, lower 1 (j t) = 1 := by
   let e := circleCoord
   let b := e corner
-  let wind := AddCircle.windingNumberIso b
-  let fromCircle := mapOfEq (x := b) (y := corner) (e.symm : C(UnitAddCircle, _))
-    (e.symm_apply_apply corner)
-  let toCircle := FundamentalGroup.map (e : C(_, UnitAddCircle)) corner
-  have circ : LeftInverse toCircle fromCircle := by
-    change LeftInverse (FundamentalGroup.map (e : C(_, UnitAddCircle)) corner) fromCircle
-    rw [← mapOfEq_rfl (e : C(_, UnitAddCircle)) corner]
-    exact split_at _ _ _ _ (by ext1 t; exact e.apply_symm_apply t)
+  let wind := (mulEquivOfHomeomorphAt e corner b rfl).trans (AddCircle.windingNumberIso b)
   have hbase : readFirst origin = corner := by
     rw [← first_corner]; exact DFunLike.congr_fun first_split corner
   let j := mapOfEq first first_corner
   let w := mapOfEq readFirst hbase
   have hw : LeftInverse w j := split_at first readFirst first_corner hbase first_split
-  refine ⟨j.comp (fromCircle.comp wind.symm.toMonoidHom),
-    wind.toMonoidHom.comp (toCircle.comp w), fun t ↦ ?_, fun t ↦ ?_⟩
-  · exact (congrArg (fun u ↦ wind (toCircle u)) (hw _)).trans
-      ((congrArg wind (circ _)).trans (wind.apply_symm_apply t))
-  · let u := fromCircle (wind.symm t)
+  refine ⟨j.comp wind.symm.toMonoidHom, wind.toMonoidHom.comp w, fun t ↦ ?_, fun t ↦ ?_⟩
+  · exact (congrArg wind (hw _)).trans (wind.apply_symm_apply t)
+  · let u := wind.symm t
     obtain ⟨p, hp⟩ := Path.Homotopic.Quotient.mk_surjective u.asHom
     let v := (p.map first.continuous).cast first_corner.symm first_corner.symm
     have ev : j u = fromPath (Path.Homotopic.Quotient.mk v) := by
@@ -229,8 +220,7 @@ private lemma lower_zero (q : FundamentalGroup carrier origin) : lower 0 q = q :
 Right translation followed by truncating one square on the left is exactly the identity. On the
 based fundamental group, transport the shifted basepoint back along the bottom rail. The
 truncated shift is surjective but not injective;
-the right shift is injective but not surjective. A nonidentity class from the first square
-lies in the kernel of the truncated shift.
+the right shift is injective but not surjective.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -244,8 +234,7 @@ public theorem split_not_invertible : LeftInverse (lower 1) (upper 1) ∧ Surjec
 /-- **The kernels of the successive half-ladder shifts strictly increase and exhaust all loops.**
 Each $n$-square truncation kills fewer classes than the next, and their kernels have union
 the whole fundamental group. There is no single truncation that kills all loops, although
-each fixed loop is killed eventually. The strictness witnesses are lifts of a first-square
-class through the right shifts, with change of basepoint on the bottom rail.
+each fixed loop class is killed eventually.
 
 Source: Derived here from the graph construction for A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
