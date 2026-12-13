@@ -24,11 +24,11 @@ adverse merge, reserve allocation and equality classification are derived here.
 namespace MathlibExt.InformationTheory.OneMergeReserveCollisionFrontier
 open Finset
 
-/-- **A uniform upper budget for pair-merger collision risk.** Ordinary label
-masses are $x_i$ and the two reserve masses are $a,b$. The intact collision
-mass is their sum of squares. Merging distinct labels of masses $u,v$ adds
-$2uv$. With merger probability $r$, test the reserve pair, each reserve with
-an ordinary label, and every distinct ordinary pair against the same budget.
+/-- **A uniform upper budget for pair-merger collision risk.**
+Finitely many ordinary labels have masses $x_i$ and the two reserve masses are $a,b$. The intact
+collision mass is their sum of squares. Merging distinct labels of masses $u,v$ adds $2uv$. With
+merger probability $r$, test the reserve pair, each reserve with an ordinary label, and every
+distinct ordinary pair against the same budget.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.2, collision probability, p. 180. Vadhan uses collision probability of independent outputs.
@@ -39,12 +39,11 @@ def covers {I : Type*} [Fintype I] (x : I → ℝ) (a b r t : ℝ) : Prop :=
     ∀ i j,i≠j → S+2*r*x i*x j≤t
 
 /-- **At certain merger the optimal reserve split opens from one point to an interval.**
-Fill each ordinary label to its nonnegative cap $c_i$. Suppose the remaining
-mass $2m$ is positive with $m$ at least every cap. Splitting that residual equally
-attains the least uniform budget over all allocations with the same total. Every
-optimal layout fills all ordinary caps. For merger probability below one it must
-split the reserves equally. At probability one any split works precisely when
-both reserve masses dominate every cap.
+Fill each of finitely many ordinary labels to its nonnegative cap $c_i$. Suppose the remaining
+mass $2m$ is positive with $m$ at least every cap. Splitting that residual equally attains the
+least uniform budget over all allocations with the same total. Every optimal layout fills all
+ordinary caps. For merger probability below one it must split the reserves equally. At
+probability one any split works precisely when both reserve masses dominate every cap.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.2, collision probability, p. 180. Vadhan expresses collision mass as the chance of matching
