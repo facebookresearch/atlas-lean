@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "description": "Functorial coefficient/source/connecting maps for the principal-quotient Ext-one computation, balanced right-derived Hom source naturality and canonical bounded-to-total unit compatibility.",
+  "authors": [
+    "@toskua",
+    "Codex"
+  ],
+  "public_source_parent": {
+    "repository": "https://github.com/facebookresearch/atlas-lean",
+    "pull_request": 17197,
+    "commit": "982481a1b0e2954a30ce45e8cd230da1f302cd10"
+  },
+  "mathlib": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0"
+  },
+  "canonical_existing_owners": [
+    "MathlibExt/Algebra/Category/ModuleCat/RegularElementResolution.lean",
+    "MathlibExt/Algebra/Category/ModuleCat/RegularElementExt.lean",
+    "MathlibExt/CategoryTheory/Abelian/Ext/ProjectivePresentation.lean",
+    "MathlibExt/CategoryTheory/Abelian/Ext/DerivedCoyoneda.lean",
+    "MathlibExt/Algebra/Homology/DerivedCategory/BoundedUnboundedExtOne.lean",
+    "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusUnboundedComparison.lean"
+  ],
+  "new_files": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/RegularElementExtNaturality.lean",
+      "source_sha256": "9b3885554dcce01066cd480bf998b6921565df98f4fd780f405f3c3fbdaf1625",
+      "classification": "authored general API"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/RegularElementExtFunctor.lean",
+      "source_sha256": "4d27c4ebe607b33f1f7f52efeacb352cb9e2dc2cc7a7ca414941c0e779bc1b12",
+      "classification": "authored general API"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedCoyonedaSourceNaturality.lean",
+      "source_sha256": "2f79f7ce71558d86a4a8d163c60b8788b0a1e21a8971bdbd03e5e633ad467c69",
+      "classification": "authored general API"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/BoundedUnboundedNaturality.lean",
+      "source_sha256": "21fa0b0b7566fbb1fe3051964d58d10a60d5053191cc5d62aefba22f5abf896a",
+      "classification": "authored general API"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/IntegralCyclicExtNaturality.lean",
+      "source_sha256": "cb7e29a7f1d5dcb835af65c5243db9dd5fa7a032508595fd7850103785fd97fc",
+      "classification": "authored integral nonflat/nonexact importing client"
+    }
+  ]
+}
