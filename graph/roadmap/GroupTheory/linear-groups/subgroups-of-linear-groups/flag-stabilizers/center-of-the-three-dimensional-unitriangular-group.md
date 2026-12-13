@@ -8,7 +8,9 @@ $$
 
 The quotient of $U$ by its center $Z(U)$ is abelian, and $U$ has nilpotency class two.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Center of a group](../../../group-basics/group-center.md)
