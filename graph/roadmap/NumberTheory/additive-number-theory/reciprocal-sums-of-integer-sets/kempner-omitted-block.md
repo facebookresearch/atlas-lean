@@ -21,8 +21,14 @@ The decimal-word avoidance set is defined above.
 ## Proof depends on
 
 - [Reciprocal sum of block-avoiding integers of a given length](kempner-omitted-block-proof/band-reciprocal-bound.md)
+- [Convergence of the reciprocal series over integers avoiding a digit block](kempner-omitted-block-proof/block-avoiding-reciprocal-series.md)
 
 ## Expansion
+
+When $w$ starts with $0$ and contains a nonzero digit, $A_w$ can be larger (for $w = 05$ it contains
+$5$); the cited sources do not state this case, which remains open here.
+
+## Remarks
 
 The [proof steps](kempner-omitted-block-proof/README.md) count occurrences as the cited sources do,
 by the [number of occurrences of a digit block](../../digits-numeration/digit-properties/digit-block-occurrences.md)
@@ -32,8 +38,6 @@ with exactly $D$ digits is at most $10(1 - 10^{-\ell})^{q}$; each $q$ occurs for
 values of $D$, so the series over the integers $n \ge 1$ with $a_{w,10}(n) = 0$ is at most
 $\ell \cdot 10^{\ell + 1}$. When $w$ does not start with $0$, or consists only of zeros, the leading
 zeros add no occurrence, $A_w$ is exactly that set of integers, and the steps prove the statement.
-When $w$ starts with $0$ and contains a nonzero digit, $A_w$ can be larger (for $w = 05$ it contains
-$5$); the cited sources do not state this case, which remains open here.
 
 ## Sources
 
