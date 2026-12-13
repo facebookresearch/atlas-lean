@@ -35,21 +35,34 @@ import Mathlib.Tactic.Ring
 /-!
 # Two-spinor form of the Dirac equation
 
+Spinor fields satisfying the two-spinor Dirac equations satisfy the Klein–Gordon equation.
+
+## i. Overview
+
 `WantedExt.Physics.firstPartial` and `WantedExt.Physics.secondPartial` are the first and
 second coordinate partials on Minkowski space, `WantedExt.Physics.dalambertian` is the
 d'Alembertian, `WantedExt.Physics.pauliMatrix4` and `WantedExt.Physics.sigmaSymbol` are the
 unnormalized and normalized spinor symbols, `WantedExt.Physics.nablaDown` and
 `WantedExt.Physics.nablaUp` are the lowered and raised spinor coordinate derivatives, and
 `WantedExt.Physics.diracUp` and `WantedExt.Physics.diracDown` are the Dirac operators.
-
-## Main results
-
-`WantedExt.Physics.two_spinor_dirac_klein_gordon` proves that two-component spinor fields
-satisfying the Dirac equations each satisfy the Klein–Gordon equation with mass `m = √2 μ`,
-by applying the Dirac operators to the Dirac equations and using symmetry of the second
+The proof applies the Dirac operators to the Dirac equations and uses symmetry of the second
 derivative together with the sigma-matrix identities.
 
-## References
+## ii. Key results
+
+* `WantedExt.Physics.two_spinor_dirac_klein_gordon`: for `0 < μ` and two-component spinor
+  fields `α` and `β` on Minkowski space whose components are all `C^2`, the Dirac equations
+  `diracUp α = μ • β` and `diracDown β = -μ • α` imply that every component of `α` and of `β`
+  satisfies `□ φ + 2μ² φ = 0` and the Klein–Gordon equation with mass `m = √2 μ`.
+
+## iii. Table of contents
+
+* A. Coordinate derivatives and the Dirac operators
+* B. Calculus of the spinor derivatives
+* C. Sigma-matrix contractions
+* D. The Klein–Gordon equation
+
+## iv. References
 
 R. Penrose and W. Rindler, *Spinors and Space-Time, Volume 1*, Cambridge University Press,
 1984, Chapter 4. R. Penrose and W. Rindler, *Spinors and Space-Time, Volume 2*, Cambridge
@@ -63,6 +76,8 @@ open Matrix
 @[expose] public section
 
 namespace WantedExt.Physics
+
+/-! ## A. Coordinate derivatives and the Dirac operators -/
 
 /-- First partial derivative of a complex field `φ` on Minkowski space `Fin 4 → ℝ` along
 coordinate `i`, as the one-dimensional derivative of `φ` restricted to the coordinate line
@@ -112,8 +127,10 @@ spinor field. -/
 public noncomputable def diracDown (β : Fin 2 → (Fin 4 → ℝ) → ℂ) : Fin 2 → (Fin 4 → ℝ) → ℂ :=
   fun A x => ∑ A' : Fin 2, nablaDown A A' (β A') x
 
+/-! ## B. Calculus of the spinor derivatives -/
+
 /-- A coordinate partial equals the Fréchet derivative applied to the basis vector. -/
-private theorem firstPartial_eq_fderiv (ψ : (Fin 4 → ℝ) → ℂ) (y : Fin 4 → ℝ) (i : Fin 4)
+private lemma firstPartial_eq_fderiv (ψ : (Fin 4 → ℝ) → ℂ) (y : Fin 4 → ℝ) (i : Fin 4)
     (hψ : DifferentiableAt ℝ ψ y) :
     firstPartial i ψ y = fderiv ℝ ψ y (Pi.single i 1) := by
   unfold firstPartial
@@ -126,7 +143,7 @@ private theorem firstPartial_eq_fderiv (ψ : (Fin 4 → ℝ) → ℂ) (y : Fin 4
   exact hcomp.deriv
 
 /-- A coordinate partial of a `C^2` field, as a Fréchet derivative. -/
-private theorem firstPartial_eq_fderiv_apply (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
+private lemma firstPartial_eq_fderiv_apply (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
     (i : Fin 4) :
     (fun y => firstPartial i φ y)
       = fun y => fderiv ℝ φ y (Pi.single i (1 : ℝ) : Fin 4 → ℝ) := by
@@ -134,7 +151,7 @@ private theorem firstPartial_eq_fderiv_apply (φ : (Fin 4 → ℝ) → ℂ) (hφ
   exact firstPartial_eq_fderiv φ y i ((hφ.differentiable (by decide)) y)
 
 /-- A coordinate partial of a `C^2` field is differentiable. -/
-private theorem differentiableAt_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
+private lemma differentiableAt_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
     (i : Fin 4) (x : Fin 4 → ℝ) :
     DifferentiableAt ℝ (fun y => firstPartial i φ y) x := by
   have hφ1 : ContDiffAt ℝ 1 (fderiv ℝ φ) x :=
@@ -146,7 +163,7 @@ private theorem differentiableAt_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (h�
   exact hdiff
 
 /-- The Fréchet derivative of a coordinate partial is the flipped second derivative. -/
-private theorem fderiv_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
+private lemma fderiv_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
     (i : Fin 4) (x : Fin 4 → ℝ) :
     fderiv ℝ (fun y => firstPartial i φ y) x
       = (fderiv ℝ (fderiv ℝ φ) x).flip (Pi.single i (1 : ℝ) : Fin 4 → ℝ) := by
@@ -163,7 +180,7 @@ private theorem fderiv_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDi
   simp
 
 /-- Iterated coordinate partials equal the iterated Fréchet derivative. -/
-private theorem firstPartial_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
+private lemma firstPartial_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
     (a b : Fin 4) (x : Fin 4 → ℝ) :
     firstPartial a (fun y => firstPartial b φ y) x
       = fderiv ℝ (fderiv ℝ φ) x (Pi.single a (1 : ℝ) : Fin 4 → ℝ)
@@ -173,7 +190,7 @@ private theorem firstPartial_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (hφ : 
   rfl
 
 /-- Mixed coordinate partials of a `C^2` field commute. -/
-private theorem firstPartial_comm (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
+private lemma firstPartial_comm (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
     (a b : Fin 4) (x : Fin 4 → ℝ) :
     firstPartial a (fun y => firstPartial b φ y) x
       = firstPartial b (fun y => firstPartial a φ y) x := by
@@ -181,7 +198,7 @@ private theorem firstPartial_comm (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff
   exact ContDiffAt.isSymmSndFDerivAt (hφ.contDiffAt) (by simp) _ _
 
 /-- The diagonal second partial equals `secondPartial`. -/
-private theorem firstPartial_diag (φ : (Fin 4 → ℝ) → ℂ) (a : Fin 4) (x : Fin 4 → ℝ) :
+private lemma firstPartial_diag (φ : (Fin 4 → ℝ) → ℂ) (a : Fin 4) (x : Fin 4 → ℝ) :
     firstPartial a (fun y => firstPartial a φ y) x = secondPartial a φ x := by
   have hpt : ∀ s : ℝ, firstPartial a φ (Function.update x a s)
       = deriv (fun s' => φ (Function.update x a s')) s := by
@@ -197,7 +214,7 @@ private theorem firstPartial_diag (φ : (Fin 4 → ℝ) → ℂ) (a : Fin 4) (x 
   rw [hfun]
 
 /-- Restriction of a differentiable field to a coordinate line is differentiable. -/
-private theorem differentiableAt_restrict (ψ : (Fin 4 → ℝ) → ℂ) (a : Fin 4) (x : Fin 4 → ℝ)
+private lemma differentiableAt_restrict (ψ : (Fin 4 → ℝ) → ℂ) (a : Fin 4) (x : Fin 4 → ℝ)
     (hψ : DifferentiableAt ℝ ψ x) :
     DifferentiableAt ℝ (fun s : ℝ => ψ (Function.update x a s)) (x a) := by
   have hself : (fun s : ℝ => Function.update x a s) (x a) = x :=
@@ -209,14 +226,14 @@ private theorem differentiableAt_restrict (ψ : (Fin 4 → ℝ) → ℂ) (a : Fi
   exact (HasFDerivAt.comp_hasDerivAt (x a) hl (hasDerivAt_update x a (x a))).differentiableAt
 
 /-- `firstPartial` commutes with complex scalar multiples. -/
-private theorem firstPartial_smul (c : ℂ) (ψ : (Fin 4 → ℝ) → ℂ) (a : Fin 4) (x : Fin 4 → ℝ)
+private lemma firstPartial_smul (c : ℂ) (ψ : (Fin 4 → ℝ) → ℂ) (a : Fin 4) (x : Fin 4 → ℝ)
     (hψ : DifferentiableAt ℝ ψ x) :
     firstPartial a (c • ψ) x = c • firstPartial a ψ x := by
   unfold firstPartial
   exact (HasDerivAt.const_smul c (differentiableAt_restrict ψ a x hψ).hasDerivAt).deriv
 
 /-- `firstPartial` distributes over finite sums of fields. -/
-private theorem firstPartial_sum {ι : Type*} (s : Finset ι) (f : ι → (Fin 4 → ℝ) → ℂ)
+private lemma firstPartial_sum {ι : Type*} (s : Finset ι) (f : ι → (Fin 4 → ℝ) → ℂ)
     (a : Fin 4) (x : Fin 4 → ℝ) (hf : ∀ i ∈ s, DifferentiableAt ℝ (f i) x) :
     firstPartial a (∑ i ∈ s, f i) x = ∑ i ∈ s, firstPartial a (f i) x := by
   unfold firstPartial
@@ -228,33 +245,33 @@ private theorem firstPartial_sum {ι : Type*} (s : Finset ι) (f : ι → (Fin 4
   exact deriv_fun_sum (fun i hi => differentiableAt_restrict (f i) a x (hf i hi))
 
 /-- `nablaDown`, as a sum of scalar multiples of partials. -/
-private theorem nablaDown_eq_sum (A A' : Fin 2) (φ : (Fin 4 → ℝ) → ℂ) :
+private lemma nablaDown_eq_sum (A A' : Fin 2) (φ : (Fin 4 → ℝ) → ℂ) :
     nablaDown A A' φ
       = ∑ a : Fin 4, (sigmaSymbol a A A') • (fun y => firstPartial a φ y) := by
   funext x
   simp [nablaDown, smul_eq_mul]
 
 /-- `nablaUp`, as a sum of scalar multiples of `nablaDown`. -/
-private theorem nablaUp_eq_sum (A A' : Fin 2) (φ : (Fin 4 → ℝ) → ℂ) :
+private lemma nablaUp_eq_sum (A A' : Fin 2) (φ : (Fin 4 → ℝ) → ℂ) :
     nablaUp A A' φ = ∑ B : Fin 2, ∑ B' : Fin 2,
       (Fermion.metricRaw A B * Fermion.metricRaw A' B') • nablaDown B B' φ := by
   funext x
   simp [nablaUp, smul_eq_mul]
 
 /-- `diracUp`, as a sum of `nablaUp` terms. -/
-private theorem diracUp_eq_sum (α : Fin 2 → (Fin 4 → ℝ) → ℂ) (A' : Fin 2) :
+private lemma diracUp_eq_sum (α : Fin 2 → (Fin 4 → ℝ) → ℂ) (A' : Fin 2) :
     diracUp α A' = ∑ A : Fin 2, nablaUp A A' (α A) := by
   funext x
   simp [diracUp]
 
 /-- `diracDown`, as a sum of `nablaDown` terms. -/
-private theorem diracDown_eq_sum (β : Fin 2 → (Fin 4 → ℝ) → ℂ) (A : Fin 2) :
+private lemma diracDown_eq_sum (β : Fin 2 → (Fin 4 → ℝ) → ℂ) (A : Fin 2) :
     diracDown β A = ∑ A' : Fin 2, nablaDown A A' (β A') := by
   funext x
   simp [diracDown]
 
 /-- `nablaDown` of a `C^2` field is differentiable. -/
-private theorem differentiableAt_nablaDown (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
+private lemma differentiableAt_nablaDown (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
     (A A' : Fin 2) (x : Fin 4 → ℝ) :
     DifferentiableAt ℝ (nablaDown A A' φ) x := by
   rw [nablaDown_eq_sum]
@@ -262,7 +279,7 @@ private theorem differentiableAt_nablaDown (φ : (Fin 4 → ℝ) → ℂ) (hφ :
     (differentiableAt_firstPartial φ hφ a x).const_smul _)
 
 /-- `nablaUp` of a `C^2` field is differentiable. -/
-private theorem differentiableAt_nablaUp (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
+private lemma differentiableAt_nablaUp (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
     (A A' : Fin 2) (x : Fin 4 → ℝ) :
     DifferentiableAt ℝ (nablaUp A A' φ) x := by
   rw [nablaUp_eq_sum]
@@ -270,14 +287,14 @@ private theorem differentiableAt_nablaUp (φ : (Fin 4 → ℝ) → ℂ) (hφ : C
     (differentiableAt_nablaDown φ hφ B B' x).const_smul _))
 
 /-- `nablaDown` commutes with complex scalar multiples. -/
-private theorem nablaDown_smul (B A' : Fin 2) (c : ℂ) (ψ : (Fin 4 → ℝ) → ℂ) (x : Fin 4 → ℝ)
+private lemma nablaDown_smul (B A' : Fin 2) (c : ℂ) (ψ : (Fin 4 → ℝ) → ℂ) (x : Fin 4 → ℝ)
     (hψ : DifferentiableAt ℝ ψ x) :
     nablaDown B A' (c • ψ) x = c * nablaDown B A' ψ x := by
   simp only [nablaDown, firstPartial_smul _ _ _ _ hψ, smul_eq_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl (fun a _ => by ring)
 
 /-- `nablaDown` distributes over finite sums of fields. -/
-private theorem nablaDown_sum {ι : Type*} (B A' : Fin 2) (s : Finset ι)
+private lemma nablaDown_sum {ι : Type*} (B A' : Fin 2) (s : Finset ι)
     (f : ι → (Fin 4 → ℝ) → ℂ) (x : Fin 4 → ℝ)
     (hf : ∀ i ∈ s, DifferentiableAt ℝ (f i) x) :
     nablaDown B A' (∑ i ∈ s, f i) x = ∑ i ∈ s, nablaDown B A' (f i) x := by
@@ -285,7 +302,7 @@ private theorem nablaDown_sum {ι : Type*} (B A' : Fin 2) (s : Finset ι)
   exact Finset.sum_comm
 
 /-- `nablaUp` commutes with complex scalar multiples. -/
-private theorem nablaUp_smul (B B' : Fin 2) (c : ℂ) (ψ : (Fin 4 → ℝ) → ℂ) (x : Fin 4 → ℝ)
+private lemma nablaUp_smul (B B' : Fin 2) (c : ℂ) (ψ : (Fin 4 → ℝ) → ℂ) (x : Fin 4 → ℝ)
     (hψ : DifferentiableAt ℝ ψ x) :
     nablaUp B B' (c • ψ) x = c * nablaUp B B' ψ x := by
   simp only [nablaUp, nablaDown_smul _ _ _ _ _ hψ, Finset.mul_sum]
@@ -293,7 +310,7 @@ private theorem nablaUp_smul (B B' : Fin 2) (c : ℂ) (ψ : (Fin 4 → ℝ) → 
     Finset.sum_congr rfl (fun C' _ => by ring))
 
 /-- `nablaUp` distributes over finite sums of fields. -/
-private theorem nablaUp_sum {ι : Type*} (B B' : Fin 2) (s : Finset ι)
+private lemma nablaUp_sum {ι : Type*} (B B' : Fin 2) (s : Finset ι)
     (f : ι → (Fin 4 → ℝ) → ℂ) (x : Fin 4 → ℝ)
     (hf : ∀ i ∈ s, DifferentiableAt ℝ (f i) x) :
     nablaUp B B' (∑ i ∈ s, f i) x = ∑ i ∈ s, nablaUp B B' (f i) x := by
@@ -306,6 +323,8 @@ private theorem nablaUp_sum {ι : Type*} (B B' : Fin 2) (s : Finset ι)
   simp only [nablaUp, e]
   rw [Finset.sum_congr rfl (fun C _ => Finset.sum_comm)]
   exact Finset.sum_comm
+
+/-! ## C. Sigma-matrix contractions -/
 
 /-- The Minkowski signature factor: `+1` for time, `-1` for space. -/
 private def eta : Fin 4 → ℂ := fun a => if a = 0 then 1 else -1
@@ -323,7 +342,7 @@ private noncomputable def M2 (c d : Fin 4) (B' A' : Fin 2) : ℂ :=
       * sigmaSymbol d B A'
 
 /-- The square of the symbol normalization factor is one half. -/
-private theorem sqrt2_inv_sq : (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ 2 = 1 / 2 := by
+private lemma sqrt2_inv_sq : (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ 2 = 1 / 2 := by
   have hsqrt : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by exact_mod_cast hsqrt
   have hinv : (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) = ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ :=
@@ -336,7 +355,7 @@ private theorem sqrt2_inv_sq : (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ 2 = 1 / 2 :=
   rw [h2]
 
 /-- The symmetrized `M1` contraction gives the signature times a Kronecker delta. -/
-private theorem M1_symm (a b : Fin 4) (A B : Fin 2) :
+private lemma M1_symm (a b : Fin 4) (A B : Fin 2) :
     M1 a b A B + M1 b a A B
       = (if a = b then eta a else 0) * (if A = B then (1 : ℂ) else 0) := by
   have hq2 : (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ 2 = 1 / 2 := sqrt2_inv_sq
@@ -352,7 +371,7 @@ private theorem M1_symm (a b : Fin 4) (A B : Fin 2) :
     simp [pow_two, Complex.I_mul_I]
 
 /-- The symmetrized `M2` contraction gives the signature times a Kronecker delta. -/
-private theorem M2_symm (c d : Fin 4) (B' A' : Fin 2) :
+private lemma M2_symm (c d : Fin 4) (B' A' : Fin 2) :
     M2 c d B' A' + M2 d c B' A'
       = (if c = d then eta c else 0) * (if A' = B' then (1 : ℂ) else 0) := by
   have hq2 : (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) ^ 2 = 1 / 2 := sqrt2_inv_sq
@@ -368,13 +387,13 @@ private theorem M2_symm (c d : Fin 4) (B' A' : Fin 2) :
     simp [pow_two, Complex.I_mul_I]
 
 /-- The signature-weighted sum of diagonal second partials is the d'Alembertian. -/
-private theorem sum_eta_secondPartial (φ : (Fin 4 → ℝ) → ℂ) (x : Fin 4 → ℝ) :
+private lemma sum_eta_secondPartial (φ : (Fin 4 → ℝ) → ℂ) (x : Fin 4 → ℝ) :
     (∑ a : Fin 4, eta a * secondPartial a φ x) = dalambertian φ x := by
   simp [Fin.sum_univ_four, eta, dalambertian]
   ring
 
 /-- Expansion of the `diracDown`-of-`diracUp` contraction into second partials. -/
-private theorem key1_expand (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
+private lemma key1_expand (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
     (A B : Fin 2) (x : Fin 4 → ℝ) :
     (∑ A' : Fin 2, nablaDown B A' (nablaUp A A' φ) x)
       = ∑ a : Fin 4, ∑ b : Fin 4,
@@ -504,7 +523,7 @@ private theorem key1_expand (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2
   simp only [← Finset.sum_mul]
 
 /-- The `diracDown`-of-`diracUp` contraction is half the d'Alembertian on the diagonal. -/
-private theorem key1 (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ) (A B : Fin 2)
+private lemma key1 (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ) (A B : Fin 2)
     (x : Fin 4 → ℝ) :
     (∑ A' : Fin 2, nablaDown B A' (nablaUp A A' φ) x)
       = (if A = B then 2⁻¹ * dalambertian φ x else 0) := by
@@ -578,7 +597,7 @@ private theorem key1 (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ) (A
   · simp [hAB]
 
 /-- Expansion of the `diracUp`-of-`diracDown` contraction into second partials. -/
-private theorem key2_expand (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
+private lemma key2_expand (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
     (A' B' : Fin 2) (x : Fin 4 → ℝ) :
     (∑ B : Fin 2, nablaUp B B' (nablaDown B A' φ) x)
       = ∑ c : Fin 4, ∑ d : Fin 4,
@@ -690,7 +709,7 @@ private theorem key2_expand (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2
   simp only [← Finset.sum_mul]
 
 /-- The `diracUp`-of-`diracDown` contraction is half the d'Alembertian on the diagonal. -/
-private theorem key2 (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ) (A' B' : Fin 2)
+private lemma key2 (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ) (A' B' : Fin 2)
     (x : Fin 4 → ℝ) :
     (∑ B : Fin 2, nablaUp B B' (nablaDown B A' φ) x)
       = (if A' = B' then 2⁻¹ * dalambertian φ x else 0) := by
@@ -762,6 +781,8 @@ private theorem key2 (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ) (A
   by_cases hAB : A' = B'
   · simp [hAB]
   · simp [hAB]
+
+/-! ## D. The Klein–Gordon equation -/
 
 /-- Let `μ > 0`. If two-component spinor fields satisfy the Dirac equations
 `∇^{AA'} α_A = μ β^{A'}` and `∇_{AA'} β^{A'} = -μ α_A` in flat spacetime, then each
