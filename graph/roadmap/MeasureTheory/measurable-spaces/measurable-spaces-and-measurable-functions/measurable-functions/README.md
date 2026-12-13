@@ -38,4 +38,4 @@ $X \colon \Omega \to \mathbb{R}$ is a measurable map, and its law is the image o
 ## Sources
 
 - R. Durrett, *Probability: Theory and Examples*, 5th ed., Section 1.3, definition of a measurable map (version read: the author's January 2019 PDF).
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

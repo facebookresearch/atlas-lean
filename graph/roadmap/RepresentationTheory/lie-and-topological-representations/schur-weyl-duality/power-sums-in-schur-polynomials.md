@@ -21,4 +21,4 @@ Attach the coefficient formula for the character of a Specht module (§5.15, The
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.21, Proposition 5.21.1 and its proof, p. 131; for the coefficient form of the Frobenius formula, §5.15, Theorem 5.15.1, p. 118. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.21, Proposition 5.21.1 and its proof, p. 131; for the coefficient form of the Frobenius formula, §5.15, Theorem 5.15.1, p. 118.

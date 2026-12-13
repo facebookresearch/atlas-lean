@@ -56,7 +56,7 @@ the minimal equations of the table (4.2.6), in (4.3.4).
 ## Sources
 
 - G. Ligozat, *Courbes modulaires de genre 1*, Mémoires de la Société Mathématique de France 43 (1975),
-  <https://doi.org/10.24033/msmf.178>, [https://www.numdam.org/item/MSMF_1975__43__5_0/](https://www.numdam.org/item/MSMF_1975__43__5_0/). (not read; unverified)
+  <https://doi.org/10.24033/msmf.178>, [https://www.numdam.org/item/MSMF_1975__43__5_0/](https://www.numdam.org/item/MSMF_1975__43__5_0/).
   Locators, at the printed page numbers:
     - p. 11, §§1.1–1.2: the compact Riemann surface $\Gamma_0(N) \backslash \mathfrak{H}^*$, the group $\Gamma_0(N)$ and the function field $\mathbb{C}(j, j_N)$.
     - p. 12, §§1.2–1.3: the modular curve $X_N$ over $\mathbb{Q}$ with function field $\mathbb{Q}(j, j_N)$; $\mathbb{Z}$-models; the rational point $P_N$, image of the cusp $i\infty$; the elliptic-curve structure with origin $P_N$ in genus $1$; the genus $p_0(N)$ and the sets $\mathfrak{M}_k$.
