@@ -23,8 +23,8 @@ import Mathlib.Tactic.Positivity
 import MathlibExt.Analysis.ODE.InvariantRegions
 import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
 import MathlibExt.Analysis.ODE.MaximalSolution
-import MathlibExt.Analysis.ODE.ScalarLinearPositivity
 import MathlibExt.LinearAlgebra.Matrix.TriangularHurwitz
+import MathlibExt.Topology.Order.IntermediateValue
 
 /-!
 # Threshold stability of tree–grass fire equilibria
@@ -53,16 +53,18 @@ The rainfall-dependent model at fixed rainfall, with stability relative to nonne
 * The grass and tree components of the field are $G\,a(G, T)$ and $T\,b(G, T)$ for per-capita
   rates $a$ and $b$, so the field keeps the quadrant
   (`MetaMathlibExt.orthant_invariant_of_boundary_nonneg`). At the desert, the grassland and the
-  forest the Jacobian is upper triangular, since fire intensity and its derivative vanish at zero
-  grass.
+  forest the Jacobian is upper triangular: at the desert and the forest because fire intensity
+  and its derivative vanish at zero grass, and at the grassland because tree biomass is zero
+  there.
 * Stability: with a Hurwitz Jacobian,
   `MathlibExt.Analysis.ODE.LinearizedStability.exists_solution_and_decay_of_contDiffAt` gives
   forward solutions near the equilibrium and their exponential decay, and uniqueness of solutions
   (`ODE_solution_unique_of_mem_Icc_right`) carries the decay to solution segments.
 * Instability: at a boundary equilibrium where the per-capita rate of the absent species is
   positive, a solution started slightly inside the quadrant along that species stays in the
-  quadrant and grows exponentially in that coordinate until it leaves a fixed ball
-  (`MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul`).
+  quadrant and grows exponentially in that coordinate
+  (`MathlibExt.Analysis.ODE.mul_exp_le_of_hasDerivAt`) until it first reaches the boundary of a
+  fixed ball (`ContinuousOn.exists_first_eq`).
 * The last clause: an equilibrium in the quadrant with $T > 0$ forces $R^1_W > 1$, and one with
   $T = 0$ and $G > 0$ forces $R^2_W > 1$, so the desert is unstable.
 -/
@@ -469,35 +471,8 @@ private theorem unstable_of_coord {F : State → State} (hF : ContDiff ℝ 1 F)
     have hd : ∀ t, 0 ≤ t → HasDerivAt d (c (x t) * d t) t := fun t ht => by
       have h' : HasDerivAt (fun s => x s i) (F (x t) i) t := hasDerivAt_pi.1 (hxF t ht) i
       simpa [d, hFi, mul_comm] using h'
-    have hdpos : ∀ t, 0 ≤ t → 0 < d t := fun t ht =>
-      MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul hd
-        (fun s _ _ => (hc.comp hxc).continuousAt.continuousWithinAt)
-        (by simp [d, hx0, z₀, hτpos]) ht
     set κ := c e / 2
     have hκ : 0 < κ := by positivity
-    -- `d t * exp (-κ t)` is nondecreasing
-    have hE : ∀ t, HasDerivAt (fun t => Real.exp (-(κ * t))) (Real.exp (-(κ * t)) * (-κ)) t :=
-      fun t => by
-        have h0 : HasDerivAt (fun t : ℝ => -(κ * t)) (-κ) t := by
-          have := ((hasDerivAt_id t).const_mul κ).fun_neg
-          simpa using this
-        exact h0.exp
-    have hmono : MonotoneOn (fun t => d t * Real.exp (-(κ * t))) (Ici 0) := by
-      refine monotoneOn_of_deriv_nonneg (convex_Ici 0) ?_ ?_ ?_
-      · exact fun t ht => ((hd t ht).continuousAt.mul (hE t).continuousAt).continuousWithinAt
-      · intro t ht
-        rw [interior_Ici] at ht
-        exact ((hd t (le_of_lt ht)).mul (hE t)).differentiableAt.differentiableWithinAt
-      · intro t ht
-        rw [interior_Ici] at ht
-        have h1 : HasDerivAt (fun t => d t * Real.exp (-(κ * t))) _ t :=
-          (hd t (le_of_lt ht)).mul (hE t)
-        rw [h1.deriv]
-        have hcz : κ ≤ c (x t) := hcball _ (Metric.closedBall_subset_closedBall
-          (min_le_right _ _) (hball t (le_of_lt ht)))
-        have hdp := hdpos t (le_of_lt ht)
-        have hexp := Real.exp_pos (-(κ * t))
-        nlinarith [mul_pos hdp hexp]
     -- so `d` grows at least like `τ exp (κ t)`
     obtain ⟨t, ht, hlarge⟩ : ∃ t, 0 ≤ t ∧ ε < τ * Real.exp (κ * t) := by
       refine ⟨Real.log (ε / τ + 1) / κ,
@@ -506,15 +481,12 @@ private theorem unstable_of_coord {F : State → State} (hF : ContDiff ℝ 1 F)
       field_simp
       nlinarith
     have hdt : τ * Real.exp (κ * t) ≤ d t := by
-      have := hmono (mem_Ici.2 le_rfl) (mem_Ici.2 ht) ht
-      simp only [mul_zero, neg_zero, Real.exp_zero, mul_one] at this
       have hd0 : d 0 = τ := by simp [d, hx0, z₀]
-      rw [hd0] at this
-      have he' : Real.exp (-(κ * t)) * Real.exp (κ * t) = 1 := by
-        rw [← Real.exp_add]; simp
-      calc τ * Real.exp (κ * t) ≤ d t * Real.exp (-(κ * t)) * Real.exp (κ * t) :=
-            mul_le_mul_of_nonneg_right this (Real.exp_pos _).le
-        _ = d t := by rw [mul_assoc, he', mul_one]
+      have := MathlibExt.Analysis.ODE.mul_exp_le_of_hasDerivAt (u' := fun s => c (x s) * d s) hd
+        (by rw [hd0]; exact hτpos) (fun s hs hds => mul_le_mul_of_nonneg_right
+          (hcball _ (Metric.closedBall_subset_closedBall (min_le_right _ _) (hball s hs)))
+          hds.le) ht
+      rwa [hd0] at this
     have hnorm : |d t| ≤ ‖x t - e‖ := by
       have := norm_le_pi_norm (x t - e) i
       simpa [d, hei, Real.norm_eq_abs] using this
@@ -523,47 +495,25 @@ private theorem unstable_of_coord {F : State → State} (hF : ContDiff ℝ 1 F)
     linarith
   obtain ⟨t₁, ht₁, hεt₁⟩ := hexit
   -- the first exit time
-  set S : Set ℝ := Icc 0 t₁ ∩ {t | ε ≤ ‖x t - e‖} with hS
-  have hSc : IsClosed S := isClosed_Icc.inter (isClosed_le continuous_const
-    (continuous_norm.comp (hxc.sub continuous_const)))
-  have hSne : S.Nonempty := ⟨t₁, ⟨ht₁, le_rfl⟩, hεt₁⟩
-  have hSbdd : BddBelow S := ⟨0, fun t ht => ht.1.1⟩
-  set T := sInf S with hT
-  have hTS : T ∈ S := hSc.csInf_mem hSne hSbdd
-  have hTnn : 0 ≤ T := hTS.1.1
-  have hbefore : ∀ t, 0 ≤ t → t < T → ‖x t - e‖ < ε := fun t ht htT => by
-    by_contra hge
-    push Not at hge
-    have : T ≤ t := csInf_le hSbdd ⟨⟨ht, htT.le.trans hTS.1.2⟩, hge⟩
-    linarith
-  have hTpos : 0 < T := by
-    rcases hTnn.lt_or_eq with h | h
-    · exact h
-    · have h2 : ε ≤ ‖x T - e‖ := hTS.2
-      rw [← h, hx0, hz₀e] at h2
-      linarith
+  obtain ⟨T, hT, hTε, hbefore⟩ := ContinuousOn.exists_first_eq (g := fun t => ‖x t - e‖) ht₁
+    (hxc.sub continuous_const).norm.continuousOn
+    (show ‖x 0 - e‖ < ε by rw [hx0, hz₀e]; exact hτε) hεt₁
+  have hTpos : 0 < T := hT.1.lt_of_ne fun h => by
+    rw [← h, hx0, hz₀e] at hTε; linarith
   -- on `[0, T]` the solution stays in the closed ball of radius `ε`
-  have hle : ∀ t ∈ Icc 0 T, ‖x t - e‖ ≤ ε := by
-    intro t ht
+  have hle : ∀ t ∈ Icc 0 T, ‖x t - e‖ ≤ ε := fun t ht => by
     rcases ht.2.lt_or_eq with h | h
-    · exact (hbefore t ht.1 h).le
-    · -- at `T`, by continuity from the left
-      rw [h]
-      have hcl : ContinuousWithinAt (fun s => ‖x s - e‖) (Ico 0 T) T :=
-        (continuous_norm.comp (hxc.sub continuous_const)).continuousWithinAt
-      have hmem : T ∈ closure (Ico 0 T) := by
-        rw [closure_Ico hTpos.ne]; exact ⟨hTnn, le_rfl⟩
-      exact ContinuousWithinAt.closure_le hmem hcl continuousWithinAt_const
-        (fun s hs => (hbefore s hs.1 hs.2).le)
+    · exact (hbefore t ⟨ht.1, h⟩).le
+    · rw [h, hTε]
   have hxF : ∀ t ∈ Icc 0 T, HasDerivAt x (F (x t)) t := fun t ht => by
     have hb : x t ∈ Metric.closedBall e ρ := Metric.mem_closedBall.2
       (by rw [dist_eq_norm]; exact (hle t ht).trans (min_le_left _ _))
     have := hx t
     rwa [← hgEq hb] at this
   refine ⟨z₀, hz₀nn, hz₀e ▸ hτδ, T, hTpos, x, hx0, fun t ht => (hxF t ht).hasDerivWithinAt,
-    fun t ht => ?_, hTS.2⟩
+    fun t ht => ?_, hTε.ge⟩
   exact MetaMathlibExt.orthant_invariant_of_boundary_nonneg hF.locallyLipschitz hbd
-    (convex_Icc 0 T) hxF ⟨le_rfl, hTnn⟩ (by rw [hx0]; exact hz₀nn) t ht ht.1
+    (convex_Icc 0 T) hxF ⟨le_rfl, hTpos.le⟩ (by rw [hx0]; exact hz₀nn) t ht ht.1
 
 /-- For a $C^1$ field, a solution segment on $[0, T]$ agrees there with a forward solution that
 has the same initial state. -/
@@ -720,7 +670,7 @@ theorem threshold_stability (p : Params) (hPhysical : p.IsPhysical) :
     (0 < Tstar p ∨ 0 < Gstar p → IsUnstable p desert) ∧
     (∀ e ∈ stateSpace, field p e = 0 → e ≠ desert →
       ¬ IsLocallyAsymptoticallyStable p desert) := by
-  obtain ⟨hW, hγ, hb, hK, -, hδT, hm, hlam, hmin, hminmax, hα, -, hf⟩ := hPhysical
+  obtain ⟨hW, hγ, hb, hK, -, hδT, hm, -, hmin, hminmax, hα, -, hf⟩ := hPhysical
   have hgG : 0 < growth p 0 := div_pos (mul_pos (hγ 0) hW) (add_pos (hb 0) hW)
   have hgT : 0 < growth p 1 := div_pos (mul_pos (hγ 1) hW) (add_pos (hb 1) hW)
   have hR1pos : 0 < R1 p := div_pos hgT hδT
