@@ -20,4 +20,4 @@ $$
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.3, Theorem 5.25.2(3), second equivalence, p. 139, proof p. 141.
+- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.3, Theorem 5.25.2(3), second equivalence, p. 139, proof p. 141. (not read; unverified)

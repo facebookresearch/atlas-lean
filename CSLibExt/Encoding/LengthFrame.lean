@@ -20,9 +20,9 @@ payload to extend another. We use a shifted gamma code for the count, then impro
 that same code only for the width of the count. This second construction is the delta code for
 $k+1$, where $k$ is the payload length.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.10(a–c), printed pp. 117–118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(length-based transformation and overhead targets; the rounding and specific headers are ours).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Prefix separation and the stated integer
+overheads of the chosen length headers are proved here.
 -/
 
 @[expose] public section
@@ -38,18 +38,18 @@ variable {α : Type*}
 framed representation of an object $a$ is $G(k)$ followed immediately by $F(a)$, where $k$ is the
 number of bits of $F(a)$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.10(a), printed pp. 117–118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(the length-header construction). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The length-header framing of a payload
+is defined here. -/
 def lengthFrame (G : ℕ → List Bool) (F : α → List Bool) (a : α) : List Bool :=
   G (F a).length ++ F a
 
 /-- **Prefix separation after framing.** If $F$ distinguishes objects and $G$ is a prefix-free
 representation of natural numbers, the framed code is prefix-free, hence also injective.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.10(a), printed pp. 117–118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(preservation of distinguishability and exclusion of proper prefixes). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Prefix separation for this framing under
+the given hypotheses is proved here. -/
 theorem isPrefixFree_lengthFrame {G : ℕ → List Bool} {F : α → List Bool}
     (hG : IsPrefixFree G) (hF : Function.Injective F) : IsPrefixFree (lengthFrame G F) := by
   intro a b hne hp
@@ -79,9 +79,9 @@ private theorem gamma_length (k : ℕ) :
 code gives a prefix-free representation. A payload of $k$ bits then occupies exactly
 $k+2\lfloor\log_2(k+1)\rfloor+1$ bits with its header.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.10(b), printed p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(logarithmic overhead; the exact count is for this choice of header). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The single-logarithmic overhead for this
+particular header is proved here. -/
 theorem expGolomb_lengthFrame {F : α → List Bool} (hF : Function.Injective F) :
     IsPrefixFree (lengthFrame encodeUnsigned F) ∧ ∀ a, (lengthFrame encodeUnsigned F a).length =
       (F a).length + 2 * ((F a).length + 1).log2 + 1 := by
@@ -93,9 +93,9 @@ theorem expGolomb_lengthFrame {F : α → List Bool} (hF : Function.Injective F)
 Encode $w$ with the unsigned Exp-Golomb code and follow it with the $w$ binary digits remaining
 after the leading one of $k+1$ is removed. For $k=0$ the latter field is empty.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.10(c), printed p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(recursive length-coding idea; this is a shifted delta-code implementation). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The width-coded natural-number header
+and its rounding convention are defined here. -/
 def compactLengthHeader (k : ℕ) : List Bool :=
   let w := (k + 1).log2
   encodeUnsigned w ++ Nat.toBitsBE w (k + 1 - 2 ^ w)
@@ -103,9 +103,9 @@ def compactLengthHeader (k : ℕ) : List Bool :=
 /-- **Unambiguous width-coded lengths.** The compact header is itself a prefix-free encoding
 of all natural numbers, including $0$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.10(c), printed p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(the shorter-header goal; this property verifies the chosen construction). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Unique separation of the width-coded
+headers is proved here. -/
 theorem isPrefixFree_compactLengthHeader : IsPrefixFree compactLengthHeader := by
   let tailBits (k : ℕ) := Nat.toBitsBE (k + 1).log2 (k + 1 - 2 ^ (k + 1).log2)
   have restore (k : ℕ) : 2 ^ (tailBits k).length + Nat.ofBitsBE (tailBits k) = k + 1 := by
@@ -132,9 +132,9 @@ is prefix-free. If the payload has $k$ bits and $w=\lfloor\log_2(k+1)\rfloor$, t
 length is exactly $k+w+2\lfloor\log_2(w+1)\rfloor+1$. In particular the empty payload takes
 one bit.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 2.10(c), printed p. 118, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>
-(the refined overhead target; the exact integer length includes the zero-length case). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The iterated-logarithmic overhead,
+including the exact zero-length convention, is proved here. -/
 theorem compact_lengthFrame {F : α → List Bool} (hF : Function.Injective F) :
     IsPrefixFree (lengthFrame compactLengthHeader F) ∧ ∀ a,
       let k := (F a).length

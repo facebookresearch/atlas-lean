@@ -12,8 +12,8 @@ None among the pages; the circles and the sets $L_{ij}$ are defined in the state
 
 ## Proof depends on
 
-- [Radical axis theorem](../../../euclidean-geometry/circles-and-conics/radical-axes-and-coaxal-circles/radical-axis-theorem.md): each $L_{ij}$ is a line, so two distinct points of equal power determine it.
-- [Coaxal circles criterion](../../../euclidean-geometry/circles-and-conics/radical-axes-and-coaxal-circles/coaxal-circles-criterion.md): $L_{12} = L_{13}$ forces $L_{23} = L_{12}$.
+- [Radical axis theorem](../../../euclidean-geometry/spheres/radical-axes-and-coaxal-circles/radical-axis-theorem.md): each $L_{ij}$ is a line, so two distinct points of equal power determine it.
+- [Coaxal circles criterion](../../../euclidean-geometry/spheres/radical-axes-and-coaxal-circles/coaxal-circles-criterion.md): $L_{12} = L_{13}$ forces $L_{23} = L_{12}$.
 
 ## Sources
 
