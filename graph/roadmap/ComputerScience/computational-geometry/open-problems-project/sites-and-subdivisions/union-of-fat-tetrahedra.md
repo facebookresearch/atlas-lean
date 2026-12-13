@@ -18,7 +18,7 @@ The source's proof (Section 2) assumes the tetrahedra in general position, which
 
 ## Remarks
 
-The source's claims beyond the statement above. Section 2, after Theorem 2.1: “It is relatively easy (using standard techniques; see, e.g., [26]) to construct a set of $n$ $\alpha$-fat tetrahedra that yield $\Omega(n^2 \alpha(n))$ vertices on the boundary of their union (see also [23, 24] for further details).” The source gives no construction; its reference [26] is M. Sharir and P. K. Agarwal, *Davenport–Schinzel Sequences and their Geometric Applications*, Cambridge University Press, 1995. In these quotations $\alpha(n)$ is a function of $n$ that the source does not define, not the fatness constant. Section 4 calls the gap between the upper bound and “the corresponding lower bound $\Omega(n^2 \alpha(n))$ (which we conjecture to be tight)” an open problem.
+The source's claims beyond the statement above. Section 2, after Theorem 2.1: “It is relatively easy (using standard techniques; see, e.g., [26]) to construct a set of $n$ $\alpha$-fat tetrahedra that yield $\Omega(n^2 \alpha(n))$ vertices on the boundary of their union (see also [23, 24] for further details).” Section 4 (p. 22): “Yet, there is still a small remaining gap between our upper bound on the complexity of the union of $n$ $\alpha$-fat tetrahedra and the corresponding lower bound $\Omega(n^2 \alpha(n))$ (which we conjecture to be tight). Closing this gap remains a challenging open problem.”
 
 ## Sources
 

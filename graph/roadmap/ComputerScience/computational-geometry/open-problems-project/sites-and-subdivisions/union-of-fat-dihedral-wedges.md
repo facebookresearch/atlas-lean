@@ -2,9 +2,7 @@
 
 A *dihedral wedge* in $\mathbb{R}^3$ is the intersection of two half-spaces whose boundary consists of a line, its *edge*, and two half-planes bounded by that line. For $\alpha>0$, a dihedral wedge is *$\alpha$-fat* if its dihedral angle is at least $\alpha$. The *combinatorial complexity* of a polyhedral set is the total number of its faces of all dimensions.
 
-**Theorem (Pach, Safruti and Sharir).** For every $\alpha>0$ and $\varepsilon>0$, the combinatorial complexity of the union of $n$ $\alpha$-fat dihedral wedges in $\mathbb{R}^3$ is $O(n^{2+\varepsilon})$, where the constant of proportionality depends on $\alpha$ and $\varepsilon$.
-
-Dihedral wedges are unbounded. The bound enters the proof of [the bound for fat tetrahedra](union-of-fat-tetrahedra.md).
+**Theorem (Pach, Safruti and Sharir).** For every $\alpha>0$ and $\varepsilon>0$, the combinatorial complexity of the union of $n$ $\alpha$-fat dihedral wedges in $\mathbb{R}^3$ is $O(n^{2+\varepsilon})$, where the constant of proportionality depends on $\alpha$ and $\varepsilon$ (Theorem 1.2 of the source).
 
 ## Depends on
 
@@ -20,7 +18,7 @@ The source proves the theorem in three steps. A *special cube* of a family of co
 
 ## Remarks
 
-The source's claims beyond the statement above. Section 1, after Theorems 1.2 to 1.4: “All of these results are nearly tight in the worst case. That is, an $\Omega(n^2)$ lower bound can be easily established in each of these cases.” The source gives no construction for this. Theorem 1.4: “Let $\lambda > 1$, $\varepsilon > 0$. The combinatorial complexity of the union of any family of $n$ cubes in 3-space, whose edge lengths differ only by a factor of at most $\lambda$, is $O(n^{2+\varepsilon})$.” [The bound for cubes of arbitrary sizes and orientations](union-of-cubes-of-arbitrary-sizes.md) extends it.
+The source's claims beyond the statement above. Section 1, after Theorems 1.2 to 1.4: “All of these results are nearly tight in the worst case. That is, an $\Omega(n^2)$ lower bound can be easily established in each of these cases.” Theorem 1.4: “Let $\lambda > 1$, $\varepsilon > 0$. The combinatorial complexity of the union of any family of $n$ cubes in 3-space, whose edge lengths differ only by a factor of at most $\lambda$, is $O(n^{2+\varepsilon})$.”
 
 ## Sources
 
