@@ -31,7 +31,6 @@ these are its eigenvalues counted with algebraic multiplicity. Then
 $\chi_n(g)=\sum_{j=0}^n e^{i(n-2j)\theta}$, where $\chi_n=\rho.\mathrm{character}$.
 If $\sin\theta\ne0$, this value also equals
 $\sin((n+1)\theta)/\sin\theta$, regarded as a complex number.
-The sum has no restriction on $\sin\theta$ and applies at both central matrices.
 
 Source: C. Teleman, [*Representation Theory*]
 (https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005,

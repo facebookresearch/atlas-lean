@@ -10,7 +10,7 @@ $$
 \chi_n(g)=\sum_{j=0}^n e^{i(n-2j)\theta}.
 $$
 
-When $\sin\theta\ne0$, the same value is $\sin((n+1)\theta)/\sin\theta$, regarded as a complex number. The sum applies also at the two central matrices.
+When $\sin\theta\ne0$, the same value is $\sin((n+1)\theta)/\sin\theta$, regarded as a complex number.
 
 ## Sources
 
