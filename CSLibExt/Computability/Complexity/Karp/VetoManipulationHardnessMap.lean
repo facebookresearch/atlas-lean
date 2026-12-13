@@ -53,18 +53,23 @@ open MetaMathlibExt MetaMathlibExt.ComplexityTheory BitstringEncoding Computabil
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open MetaMathlibExt.Complexity.NPComplete.Partition
 
-/-- Each bit `c` written as `true, c`: a delimited block without its final `false`. -/
-private def dbl (l : List Bool) : List Bool := l.flatMap fun c => [true, c]
+-- Each bit `c` written as `true, c`: a delimited block without its final `false`.
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+@[nolint docBlame]
+def dbl (l : List Bool) : List Bool := l.flatMap fun c => [true, c]
 
-private theorem delimit_eq (l : List Bool) : delimit l = dbl l ++ [false] := by
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem delimit_eq (l : List Bool) : delimit l = dbl l ++ [false] := by
   induction l with
   | nil => rfl
   | cons c l ih => simp [delimit, dbl, ih]
 
-private theorem dbl_append (a b : List Bool) : dbl (a ++ b) = dbl a ++ dbl b := by
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem dbl_append (a b : List Bool) : dbl (a ++ b) = dbl a ++ dbl b := by
   simp [dbl]
 
-private theorem dbl_dbl (l : List Bool) :
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem dbl_dbl (l : List Bool) :
     dbl (dbl l) = l.flatMap fun c => [true, true, true, c] := by
   induction l with
   | nil => rfl
@@ -121,11 +126,13 @@ theorem isPolyTime_vetoFrame : IsPolyTime vetoFrame :=
 theorem isPolyTime_vetoMap : IsPolyTime vetoMap :=
   MembershipMachine.isPolyTime_reduceToSubsetSum.comp isPolyTime_vetoFrame
 
-private theorem bitEncode_triple (S : List (List ℕ × ℕ)) (T : List ℕ) (p : ℕ) :
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem bitEncode_triple (S : List (List ℕ × ℕ)) (T : List ℕ) (p : ℕ) :
     bitEncode ((S, T, p) : List (List ℕ × ℕ) × List ℕ × ℕ) =
       delimit (bitEncode S) ++ (delimit (bitEncode T) ++ encodeNat p) := rfl
 
-private theorem bitEncode_listNat (T : List ℕ) :
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem bitEncode_listNat (T : List ℕ) :
     bitEncode T = T.flatMap fun a => delimit (encodeNat a) := by
   change ((T.map bitEncode).map delimit).flatten = _
   simp [List.flatMap, Function.comp_def]
