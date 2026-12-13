@@ -115,7 +115,7 @@ private theorem extend {I K J : Type*} (h : I → K) (a b : J → I) (ai : Funct
           exact (Equiv.swap_apply_of_ne_of_ne (e.injective.ne (ai.ne ne)) ny).trans (ready j old)
 
 /-- **Partial routing needs one distinct intermediate occurrence for each tagged request.**
-Tag any subset of distinct occurrences and prescribe distinct destinations. For
+In a finite word, tag any subset of distinct occurrences and prescribe distinct destinations. For
 an ordered pair of shuffle passes, the request counts in all intersections of
 source blocks of the first pass with destination blocks of the second are a
 complete feasibility test. These local capacities suffice jointly even though
