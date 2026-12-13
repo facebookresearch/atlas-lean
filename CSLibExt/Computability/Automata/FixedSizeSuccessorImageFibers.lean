@@ -28,7 +28,8 @@ deterministic transitions. The class-table convention is local. Defined here. -/
 def partition {I : Type*} (C : I → Finset I) := ∀ i j,i ∈ C j ↔ C i=C j
 
 /-- **Renaming successors by their entire fibers preserves every panel count.**
-The class of a start is the set of names reaching its successor. The table of
+For finitely many starts, the class of a start is the set of names reaching its successor. The
+table of
 these sets obeys the partition convention, and counting the sets seen from a
 batch gives exactly the number of distinct successor names originally reached.
 
