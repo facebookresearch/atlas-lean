@@ -17,7 +17,7 @@ open MetaMathlibExt.ComplexityTheory
 open MetaMathlibExt.Complexity.KeyTheorems.UNSATCoNPComplete
 open Cslib.Logic.LegacyPL
 
-/-- Positive test: `unsatDec` belongs to `coNP` and every `coNP` problem reduces to it. -/
+/-- Positive test: `unsatDec` belongs to `coNP` and polynomial-time many-one reduces to itself. -/
 theorem test_unsat_mem_coNP_and_self_red :
     unsatDec ∈ coNP ∧ Cslib.CookLevin.PolyManyOneRed unsatDec unsatDec :=
   ⟨unsat_conp_complete.1, unsat_conp_complete.2 unsatDec unsat_conp_complete.1⟩
@@ -43,8 +43,9 @@ theorem test_unsatDec_accepts_contradiction :
     exact Bool.noConfusion h2
 
 /-- Genuine negative boundary test: a satisfiable CNF `(x₀)` with valid variable bound is
-rejected by `unsatDec`, and dropping the variable bound (`n = 0` on `(x₀) ∧ (¬x₀)`) also causes
-`unsatDec` to reject despite the formula being unsatisfiable. -/
+rejected by `unsatDec`, dropping the variable bound (`n = 0` on `(x₀) ∧ (¬x₀)`) also causes
+`unsatDec` to reject despite the formula being unsatisfiable, and the empty malformed input `[]`
+is rejected. -/
 theorem test_unsatDec_negative_boundaries :
     unsatDec (bitEncode ((1 : ℕ), ([[(0, true)]] : CNF))) = false ∧
       unsatDec (bitEncode ((0 : ℕ), ([[(0, true)], [(0, false)]] : CNF))) = false ∧

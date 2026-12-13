@@ -22,12 +22,16 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Logics.Propositional.CNF.Semantics
 import MathlibExt.Computability.TuringMachine.Iteration
+import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Preimage
 import CSLibExt.Computability.Complexity.CookLevin.BinaryHardness
+import CSLibExt.Computability.Complexity.Karp.SubsetSumDigits
 import CSLibExt.Computability.Complexity.SatVerifierTM
-import Mathlib.Tactic.Linarith
+import CSLibExt.Logics.Propositional.CookReckhowProperties
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 
@@ -39,12 +43,18 @@ open MetaMathlibExt.ComplexityTheory
 /-!
 # UNSAT is coNP-complete
 
-UNSAT, the set of unsatisfiable CNF formulas, is `coNP`-complete: it is in `coNP` (its
-complement, SAT, is in `NP`), and every `coNP` language polynomial-time many-one reduces to
-it, by the Cook-Levin theorem applied to complements. TAUT, the set of tautologies, is
-`coNP`-complete for the same reason: a formula is a tautology iff its negation is
-unsatisfiable. The instance decodes to a variable count `n` and a CNF formula whose
-variables are below `n`; malformed inputs are satisfiable (not in UNSAT).
+The UNSAT decision problem (`unsatDec`) accepts a bitstring iff it decodes to a pair `(n, φ)`
+consisting of a natural number `n` and a CNF formula `φ` whose variables are all below `n` and
+which is unsatisfiable. Malformed inputs and instances with a variable `≥ n` are rejected.
+
+This module proves that `unsatDec` is `coNP`-complete:
+- **Membership (`unsatDec ∈ coNP`):** the complement `unsatDecᶜ` polynomial-time many-one reduces
+  to `satDec` via `unsatToSat`, which validates the encoding and variable bound and converts valid
+  instances to `encodeCNF φ` while mapping malformed or out-of-bound inputs to the satisfiable
+  empty CNF.
+- **Hardness (`∀ L ∈ coNP, PolyManyOneRed L unsatDec`):** obtained by composing the Cook–Levin
+  reduction for `Lᶜ ∈ NP` with `satToUnsat`, which re-encodes a CNF formula `φ` into
+  `bitEncode (2 ^ |encodeCNF φ|, φ)` with a proved variable bound.
 -/
 
 open Classical in
@@ -101,44 +111,6 @@ private lemma decodeNat_cons_of_last_ne_false {b : Bool} {bs : List Bool}
       simp only [Computability.decodeNat, Computability.decodeNum, Computability.decodePosNum,
         List.cons_ne_nil, ↓reduceIte, PosNum.cast_to_num, PosNum.cast_bit1]
       push_cast; ring
-
-private lemma polyComp {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {f : α → β} {g : β → γ}
-    (hf : IsPolyTime f) (hg : IsPolyTime g) : IsPolyTime (fun x => g (f x)) :=
-  hf.comp hg
-
-private lemma encodeNat_last_ne_false (n : ℕ) :
-    (Computability.encodeNat n).getLast? ≠ some false := by
-  intro h
-  have hn := normalizeNat_encodeNat n
-  unfold normalizeNat at hn
-  simp [h] at hn
-
-private lemma polyId : IsPolyTime (fun x : List Bool => x) := by
-  have h : scan (fun (_ : Unit) (b : Bool) => ((), [b])) (fun _ => []) () =
-      fun x : List Bool => x := by
-    funext x
-    induction x with
-    | nil => rfl
-    | cons b xs ih => simpa [scan] using ih
-  exact h ▸ polyScan (fun (_ : Unit) (b : Bool) => ((), [b])) (fun _ => []) ()
-
-private lemma polyConst (k : List Bool) : IsPolyTime (fun _ : List Bool => k) := by
-  have h : scan (fun (_ : Unit) (_ : Bool) => ((), ([] : List Bool))) (fun _ => k) () =
-      fun _ => k := by
-    funext x
-    induction x with
-    | nil => rfl
-    | cons b xs ih => simpa [scan] using ih
-  exact h ▸ polyScan (fun (_ : Unit) (_ : Bool) => ((), ([] : List Bool))) (fun _ => k) ()
-
-private lemma polyBoolToBits {c : List Bool → Bool} (hc : IsPolyTime c) :
-    IsPolyTime (fun x => [c x]) := by
-  have h1 : IsPolyTime (fun b : Bool => ([b] : List Bool)) := by
-    apply polyEncoded (polyScan (fun (_ : Unit) b => ((), [true, b, false])) (fun _ => []) ())
-    intro b
-    rfl
-  exact hc.comp h1
 
 private lemma polyBitsToBool : IsPolyTime (fun x : List Bool => match x with
     | true :: _ => true | _ => false) := by
@@ -254,16 +226,6 @@ private lemma polyLenEqOne : IsPolyTime lenEqOneFn := by
       simp [scan, step, h2, lenEqOneFn]
   exact (funext h) ▸ polyScanBool step (fun q => decide (q = 1)) 0
 
-private def notFn (b : Bool) : Bool := !b
-
-private lemma polyNot {c : List Bool → Bool} (hc : IsPolyTime c) :
-    IsPolyTime (fun x => !(c x)) := by
-  have h1 : IsPolyTime notFn := by
-    apply polyEncoded (polyScan (fun (_ : Unit) b => ((), [!b])) (fun _ => []) ())
-    intro b
-    cases b <;> rfl
-  exact hc.comp h1
-
 private def selectStep : Fin 7 → Bool → Fin 7 × List Bool
   | 0, true => (1, [])
   | 0, false => (3, [])
@@ -305,28 +267,12 @@ private lemma polyIf {c : List Bool → Bool} {f g : List Bool → List Bool}
     (hc : IsPolyTime c) (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime (fun x => if c x then f x else g x) := by
   have hcomb : IsPolyTime (fun x => [c x] ++ (delimit (f x) ++ g x)) :=
-    polyAppend (polyBoolToBits hc) (polyAppend (hf.comp polyDelimit) hg)
+    polyAppend (hc.comp isPolyTime_singleton) (polyAppend (hf.comp polyDelimit) hg)
   have heq : (fun x => selectBranch ([c x] ++ (delimit (f x) ++ g x))) =
       fun x => if c x then f x else g x := by
     funext x
     exact selectBranch_spec (c x) (f x) (g x)
   exact heq ▸ hcomb.comp (polyScan selectStep (fun _ => []) 0)
-
-private lemma polyAnd {f g : List Bool → Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime (fun x => f x && g x) := by
-  have h : (fun x => match (if f x then [g x] else [false]) with
-      | true :: _ => true | _ => false) = fun x => f x && g x := by
-    funext x
-    cases f x <;> cases g x <;> rfl
-  exact h ▸ (polyIf hf (polyBoolToBits hg) (polyConst [false])).comp polyBitsToBool
-
-private lemma polyBoolEq {f g : List Bool → Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime (fun x => f x == g x) := by
-  have h : (fun x => match (if f x then [g x] else [!(g x)]) with
-      | true :: _ => true | _ => false) = fun x => f x == g x := by
-    funext x
-    cases f x <;> cases g x <;> rfl
-  exact h ▸ (polyIf hf (polyBoolToBits hg) (polyBoolToBits (polyNot hg))).comp polyBitsToBool
 
 private def fstStep : Option Bool → Bool → Option Bool × List Bool
   | none, _ => (none, [])
@@ -397,11 +343,6 @@ private lemma field_weight_le (x : List Bool) :
   | nil => simpa [delimit, scan, sndStep] using hnone b
   | cons d a ih => simpa [delimit, scan, sndStep] using ih
 
-private lemma length_delimit_eq (a : List Bool) : (delimit a).length = 2 * a.length + 1 := by
-  induction a with
-  | nil => rfl
-  | cons _ xs ih => simp [delimit, ih]; omega
-
 private def pack3 (a b c : List Bool) : List Bool := delimit a ++ delimit b ++ c
 
 /-! ### Section 2: Polynomial-time comparison of normalized LSB-first binary naturals -/
@@ -430,7 +371,9 @@ private lemma polyLtStep : IsPolyTime ltStep := by
   have hst' : IsPolyTime (fun s =>
       if headBoolFn (fstF s) == headBoolFn (fstF (sndF s)) then sndF (sndF s)
       else if headBoolFn (fstF (sndF s)) then [true] else []) :=
-    polyIf (polyBoolEq haH hbH) hst (polyIf hbH (polyConst [true]) (polyConst []))
+    polyIf (IsPolyTime.combine (· == ·) haH hbH) hst
+      (polyIf hbH (Cslib.Complexity.isPolyTime_const (α := List Bool) [true])
+        (Cslib.Complexity.isPolyTime_const (α := List Bool) []))
   have hstep : IsPolyTime (fun s =>
       pack3 (tailFn (fstF s)) (tailFn (fstF (sndF s)))
         (if headBoolFn (fstF s) == headBoolFn (fstF (sndF s)) then sndF (sndF s)
@@ -438,9 +381,9 @@ private lemma polyLtStep : IsPolyTime ltStep := by
     unfold pack3
     exact polyAppend (polyAppend ((ha.comp polyTail).comp polyDelimit)
       ((hb.comp polyTail).comp polyDelimit)) hst'
-  exact polyIf (polyAnd haE hbE) polyId
-    (polyIf haE (polyConst (pack3 [] [] [true]))
-      (polyIf hbE (polyConst (pack3 [] [] [])) hstep))
+  exact polyIf (IsPolyTime.combine Bool.and haE hbE) ⟨Turing.idComputableInPolyTime bitEncode⟩
+    (polyIf haE (Cslib.Complexity.isPolyTime_const (α := List Bool) (pack3 [] [] [true]))
+      (polyIf hbE (Cslib.Complexity.isPolyTime_const (α := List Bool) (pack3 [] [] [])) hstep))
 
 private lemma ltStep_length_le (s : List Bool) : (ltStep s).length ≤ s.length + 3 := by
   unfold ltStep
@@ -457,19 +400,19 @@ private lemma ltStep_length_le (s : List Bool) : (ltStep s).length ≤ s.length 
   · omega
   · simp [pack3, delimit]
   · simp [pack3, delimit]
-  · simp only [pack3, List.length_append, length_delimit_eq]
+  · simp only [pack3, List.length_append, length_delimit]
     have ha_pos : 1 ≤ a.length := by
       cases ha : a with | nil => simp_all [isEmptyFn] | cons _ _ => simp
     have hb_pos : 1 ≤ b.length := by
       cases hb : b with | nil => simp_all [isEmptyFn] | cons _ _ => simp
     omega
-  · simp only [pack3, List.length_append, length_delimit_eq, List.length_singleton]
+  · simp only [pack3, List.length_append, length_delimit, List.length_singleton]
     have ha_pos : 1 ≤ a.length := by
       cases ha : a with | nil => simp_all [isEmptyFn] | cons _ _ => simp
     have hb_pos : 1 ≤ b.length := by
       cases hb : b with | nil => simp_all [isEmptyFn] | cons _ _ => simp
     omega
-  · simp only [pack3, List.length_append, length_delimit_eq, List.length_nil]
+  · simp only [pack3, List.length_append, length_delimit, List.length_nil]
     have ha_pos : 1 ≤ a.length := by
       cases ha : a with | nil => simp_all [isEmptyFn] | cons _ _ => simp
     have hb_pos : 1 ≤ b.length := by
@@ -487,7 +430,7 @@ private lemma polyLtNatBits : IsPolyTime ltNatBits := by
   have hinit : IsPolyTime (fun x : List Bool => pack3 (fstF x) (sndF x) []) := by
     unfold pack3
     exact polyAppend (polyAppend (polyFstF.comp polyDelimit) (polySndF.comp polyDelimit))
-      (polyConst [])
+      (Cslib.Complexity.isPolyTime_const (α := List Bool) [])
   have hiter : IsPolyTime (fun s : List Bool => ltStep^[(bitEncode s).length + 1] s) :=
     IsPolyTime.iterate polyLtStep 9 fun s => by
       rw [length_bitEncode_bits, length_bitEncode_bits]
@@ -608,9 +551,10 @@ private lemma ltNatBits_encodeNat (v n : ℕ) :
   set b := Computability.encodeNat n
   have hlen : a.length + b.length ≤ (bitEncode (pack3 a b [])).length + 1 := by
     rw [length_bitEncode_bits]
-    simp only [pack3, List.length_append, length_delimit_eq]
+    simp only [pack3, List.length_append, length_delimit]
     omega
-  rw [ltStep_iterate_spec _ a b [] (encodeNat_last_ne_false v) (encodeNat_last_ne_false n) hlen]
+  rw [ltStep_iterate_spec _ a b [] (Cslib.Complexity.Karp.EmitSS.encodeNat_getLast v)
+    (Cslib.Complexity.Karp.EmitSS.encodeNat_getLast n) hlen]
   have hsnd : sndF (sndF (pack3 [] [] (if a.length < b.length then [true]
       else if b.length < a.length then []
       else if Computability.decodeNat a < Computability.decodeNat b then [true]
@@ -800,8 +744,9 @@ private lemma polyCnfToBitStep : IsPolyTime cnfToBitStep := by
       pack3 (delimit (tailFn (fstF (fstF s)))) [] (sndF (sndF s) ++ delimit (fstF (sndF s)))) := by
     unfold pack3
     exact polyAppend (polyAppend (((hrem.comp polyTail).comp polyDelimit).comp polyDelimit)
-      (polyConst (delimit []))) (polyAppend hacc (hcur.comp polyDelimit))
-  exact polyIf (hrem.comp polyIsEmpty) polyId
+      (Cslib.Complexity.isPolyTime_const (α := List Bool) (delimit [])))
+      (polyAppend hacc (hcur.comp polyDelimit))
+  exact polyIf (hrem.comp polyIsEmpty) ⟨Turing.idComputableInPolyTime bitEncode⟩
     (polyIf (hrem.comp polyHeadBool) hbr1 hbr2)
 
 private lemma cnfToBitStep_length_le (s : List Bool) :
@@ -818,10 +763,10 @@ private lemma cnfToBitStep_length_le (s : List Bool) :
   have hw3 : 2 * rem.length + (sndF p1).length ≤ p1.length := field_weight_le p1
   split_ifs
   · omega
-  · simp only [pack3, List.length_append, length_delimit_eq]
+  · simp only [pack3, List.length_append, length_delimit]
     have hdt := drop_take_length_le rem
     omega
-  · simp only [pack3, List.length_append, length_delimit_eq, List.length_nil]
+  · simp only [pack3, List.length_append, length_delimit, List.length_nil]
     have htr : (tailFn rem).length ≤ rem.length := by cases rem <;> simp [tailFn]
     omega
 
@@ -965,7 +910,8 @@ private lemma polySatToUnsat : IsPolyTime satToUnsat := by
   have hinit : IsPolyTime (fun x : List Bool => pack3 (delimit (stripUnary x)) [] []) := by
     unfold pack3
     exact polyAppend (polyAppend ((polyStripUnary.comp polyDelimit).comp polyDelimit)
-      (polyConst (delimit []))) (polyConst [])
+      (Cslib.Complexity.isPolyTime_const (α := List Bool) (delimit [])))
+      (Cslib.Complexity.isPolyTime_const (α := List Bool) [])
   have hiter : IsPolyTime (fun s : List Bool => cnfToBitStep^[(bitEncode s).length + 1] s) :=
     IsPolyTime.iterate polyCnfToBitStep 18 fun s => by
       rw [length_bitEncode_bits, length_bitEncode_bits]
@@ -984,7 +930,7 @@ private lemma satToUnsat_encodeCNF (φ : CNF) :
   set body := φ.flatMap encodeClause
   have hlen : body.length ≤ (bitEncode (pack3 (delimit body) [] [])).length + 1 := by
     rw [length_bitEncode_bits]
-    simp only [pack3, List.length_append, length_delimit_eq]
+    simp only [pack3, List.length_append, length_delimit]
     omega
   rw [cnfToBitStep_cnf φ [] _ hlen]
   have hsnd : sndF (sndF (pack3 (delimit []) [] ([] ++ bitEncode φ))) = bitEncode φ := by
@@ -999,7 +945,7 @@ private lemma var_lt_two_pow_encodeCNF (φ : CNF) {c : CNFClause} (hc : c ∈ φ
     rw [MetaMathlibExt.BinaryNatEncoding.length_encodeNat]
     exact Nat.lt_size_self l.1
   have hlen1 : (Computability.encodeNat l.1).length ≤ (encodeLit l).length := by
-    simp only [encodeLit, encodeNatPrefix, List.length_append, length_delimit_eq,
+    simp only [encodeLit, encodeNatPrefix, List.length_append, length_delimit,
       List.length_singleton]
     omega
   have hlen2 : (encodeLit l).length ≤ (encodeClause c).length := by
@@ -1214,10 +1160,14 @@ private lemma polyPack8 {g1 g2 g3 g4 g5 g6 g7 g8 : List Bool → List Bool}
 
 private lemma polyBitToCnfFlush : IsPolyTime bitToCnfFlush := by
   unfold bitToCnfFlush
-  exact polyPack8 (polyConst [false]) polyF2 ((polyF3.comp polyFstF).comp polyDelimit)
-    (polyConst (delimit [])) (polyConst []) (polyConst [])
-    (polyAppend (polyConst [true]) polyF7)
-    (polyAppend (polyAppend polyF8 polyF5) (polyAppend (polyConst [false]) polyF6))
+  exact polyPack8 (Cslib.Complexity.isPolyTime_const (α := List Bool) [false]) polyF2
+    ((polyF3.comp polyFstF).comp polyDelimit)
+    (Cslib.Complexity.isPolyTime_const (α := List Bool) (delimit []))
+    (Cslib.Complexity.isPolyTime_const (α := List Bool) [])
+    (Cslib.Complexity.isPolyTime_const (α := List Bool) [])
+    (polyAppend (Cslib.Complexity.isPolyTime_const (α := List Bool) [true]) polyF7)
+    (polyAppend (polyAppend polyF8 polyF5)
+      (polyAppend (Cslib.Complexity.isPolyTime_const (α := List Bool) [false]) polyF6))
 
 private lemma polyBitToCnfPopLit : IsPolyTime bitToCnfPopLit := by
   unfold bitToCnfPopLit
@@ -1225,41 +1175,52 @@ private lemma polyBitToCnfPopLit : IsPolyTime bitToCnfPopLit := by
   have hlit : IsPolyTime (fun s => fstF (fstF (f4 s))) := hcur.comp polyFstF
   have hvNorm : IsPolyTime (fun s => normalizeNat (fstF (fstF (fstF (f4 s))))) :=
     (hlit.comp polyFstF).comp NormalizeMachine.isPolyTime_normalizeNat
-  exact polyPack8 (polyConst [true]) polyF2 ((polyF3.comp polyFstF).comp polyDelimit)
-    ((hcur.comp polySndF).comp polyDelimit) (polyAppend (polyConst [true]) polyF5)
+  exact polyPack8 (Cslib.Complexity.isPolyTime_const (α := List Bool) [true]) polyF2
+    ((polyF3.comp polyFstF).comp polyDelimit)
+    ((hcur.comp polySndF).comp polyDelimit)
+    (polyAppend (Cslib.Complexity.isPolyTime_const (α := List Bool) [true]) polyF5)
     (polyAppend (polyAppend polyF6 (hvNorm.comp polyDelimit)) (hlit.comp polySndF)) polyF7 polyF8
 
 private lemma polyBitToCnfPopCl : IsPolyTime bitToCnfPopCl := by
   unfold bitToCnfPopCl
   have hrem : IsPolyTime (fun s => fstF (f3 s)) := polyF3.comp polyFstF
-  exact polyPack8 (polyConst [true]) polyF2 ((hrem.comp polySndF).comp polyDelimit)
-    ((hrem.comp polyFstF).comp polyDelimit) (polyConst []) (polyConst []) polyF7 polyF8
+  exact polyPack8 (Cslib.Complexity.isPolyTime_const (α := List Bool) [true]) polyF2
+    ((hrem.comp polySndF).comp polyDelimit) ((hrem.comp polyFstF).comp polyDelimit)
+    (Cslib.Complexity.isPolyTime_const (α := List Bool) [])
+    (Cslib.Complexity.isPolyTime_const (α := List Bool) []) polyF7 polyF8
 
 private lemma polyBitToCnfOkLit : IsPolyTime bitToCnfOkLit := by
   unfold bitToCnfOkLit
-  have hcur : IsPolyTime (fun s => fstF (f4 s)) := polyComp polyF4 polyFstF
-  have hlit : IsPolyTime (fun s => fstF (fstF (f4 s))) := polyComp hcur polyFstF
+  have hcur : IsPolyTime (fun s => fstF (f4 s)) := polyF4.comp polyFstF
+  have hlit : IsPolyTime (fun s => fstF (fstF (f4 s))) := hcur.comp polyFstF
   have hvNorm : IsPolyTime (fun s => normalizeNat (fstF (fstF (fstF (f4 s))))) :=
-    polyComp (polyComp hlit polyFstF) NormalizeMachine.isPolyTime_normalizeNat
-  exact polyAnd (polyAnd (polyAnd (hcur.comp polyUndelimitIsSome)
-      (hlit.comp polyUndelimitIsSome))
+    (hlit.comp polyFstF).comp NormalizeMachine.isPolyTime_normalizeNat
+  have hlt : IsPolyTime (fun s =>
+      ltNatBits (delimit (normalizeNat (fstF (fstF (fstF (f4 s))))) ++ f2 s)) := by
+    simpa [Function.comp_def] using
+      (polyAppend (hvNorm.comp polyDelimit) polyF2).comp polyLtNatBits
+  exact IsPolyTime.combine Bool.and
+    (IsPolyTime.combine Bool.and
+      (IsPolyTime.combine Bool.and (hcur.comp polyUndelimitIsSome) (hlit.comp polyUndelimitIsSome))
       ((hlit.comp polySndF).comp polyLenEqOne))
-    (polyComp (polyAppend (hvNorm.comp polyDelimit) polyF2) polyLtNatBits)
+    hlt
 
 private lemma polyBitToCnfOkCl : IsPolyTime bitToCnfOkCl := by
   unfold bitToCnfOkCl
   have hrem : IsPolyTime (fun s => fstF (f3 s)) := polyF3.comp polyFstF
-  exact polyAnd (hrem.comp polyUndelimitIsSome)
+  exact IsPolyTime.combine Bool.and (hrem.comp polyUndelimitIsSome)
     ((hrem.comp polyFstF).comp polyUndelimitBlocksIsSome)
 
 private lemma polyBitToCnfStep : IsPolyTime bitToCnfStep := by
   unfold bitToCnfStep
-  exact polyIf (polyF1.comp polyIsEmpty) polyId
+  exact polyIf (polyF1.comp polyIsEmpty) ⟨Turing.idComputableInPolyTime bitEncode⟩
     (polyIf (polyF1.comp polyHeadBool)
       (polyIf ((polyF4.comp polyFstF).comp polyIsEmpty) polyBitToCnfFlush
-        (polyIf polyBitToCnfOkLit polyBitToCnfPopLit (polyConst bitToCnfErr)))
-      (polyIf ((polyF3.comp polyFstF).comp polyIsEmpty) polyId
-        (polyIf polyBitToCnfOkCl polyBitToCnfPopCl (polyConst bitToCnfErr))))
+        (polyIf polyBitToCnfOkLit polyBitToCnfPopLit
+          (Cslib.Complexity.isPolyTime_const (α := List Bool) bitToCnfErr)))
+      (polyIf ((polyF3.comp polyFstF).comp polyIsEmpty) ⟨Turing.idComputableInPolyTime bitEncode⟩
+        (polyIf polyBitToCnfOkCl polyBitToCnfPopCl
+          (Cslib.Complexity.isPolyTime_const (α := List Bool) bitToCnfErr))))
 
 private lemma bitToCnfStep_length_le (s : List Bool) :
     (bitToCnfStep s).length ≤ s.length + 22 := by
@@ -1272,24 +1233,24 @@ private lemma bitToCnfStep_length_le (s : List Bool) :
   split_ifs
   · omega
   · unfold bitToCnfFlush pack8
-    simp only [List.length_append, length_delimit_eq, List.length_cons, List.length_nil]
+    simp only [List.length_append, length_delimit, List.length_cons, List.length_nil]
     omega
   · unfold bitToCnfPopLit pack8
-    simp only [List.length_append, length_delimit_eq, List.length_cons, List.length_nil]
+    simp only [List.length_append, length_delimit, List.length_cons, List.length_nil]
     have hc1 := field_weight_le (fstF (f4 s))
     have hl1 := field_weight_le (fstF (fstF (f4 s)))
     have hvn := length_normalizeNat_le (fstF (fstF (fstF (f4 s))))
     omega
   · unfold bitToCnfErr pack8
-    simp only [List.length_append, length_delimit_eq, List.length_nil]
+    simp only [List.length_append, length_delimit, List.length_nil]
     omega
   · omega
   · unfold bitToCnfPopCl pack8
-    simp only [List.length_append, length_delimit_eq, List.length_cons, List.length_nil]
+    simp only [List.length_append, length_delimit, List.length_cons, List.length_nil]
     have hr1 := field_weight_le (fstF (f3 s))
     omega
   · unfold bitToCnfErr pack8
-    simp only [List.length_append, length_delimit_eq, List.length_nil]
+    simp only [List.length_append, length_delimit, List.length_nil]
     omega
 
 private lemma bitToCnfStep_err_idle (k : ℕ) :
@@ -1394,7 +1355,7 @@ private lemma undelimitBlocksAux_eq_of_le (x : List Bool) :
             have hr_lt : r.length < m := by
               have hlen : (b :: xs).length = (delimit p).length + r.length := by
                 rw [hdecomp, List.length_append]
-              rw [length_delimit_eq] at hlen
+              rw [length_delimit] at hlen
               omega
             simp only [Option.bind_some]
             congr 1
@@ -1505,7 +1466,7 @@ private lemma bitToCnfStep_clause_spec (n : ℕ) (cur : List Bool) :
         have hcur'_lt : cur'.length < m := by
           have hlen : (b :: bs).length = (delimit lit).length + cur'.length := by
             rw [hdecomp, List.length_append]
-          rw [length_delimit_eq] at hlen
+          rw [length_delimit] at hlen
           omega
         rw [hdecomp] at hf hcur_f ⊢
         rw [bitDecode_list_delimit]
@@ -1690,7 +1651,7 @@ private lemma bitToCnfStep_cnf_spec (n : ℕ) (rem : List Bool) :
         have hlen_sum : m = 2 * cl.length + 1 + rem'.length := by
           have h1 : (b :: bs).length = (delimit cl).length + rem'.length := by
             rw [hdecomp, List.length_append]
-          rw [length_delimit_eq] at h1
+          rw [length_delimit] at h1
           omega
         have hrem'_lt : rem'.length < m := by omega
         rw [hdecomp] at hf hrem_f ⊢
@@ -1746,38 +1707,8 @@ private lemma bitToCnfStep_cnf_spec (n : ℕ) (rem : List Bool) :
           | some c =>
             rw [hcl_dec] at hcl_spec
             dsimp only at hcl_spec
-            have hc_len : c.length ≤ cl.length := by
-              have hlen_bl : ∀ (x : List Bool) (xs : CNFClause),
-                  bitDecode (α := CNFClause) x = some xs → xs.length ≤ x.length := by
-                intro x
-                induction hn' : x.length using Nat.strong_induction_on generalizing x with
-                | ind p ihp =>
-                  intro xs hxs
-                  cases x with
-                  | nil =>
-                    have : xs = [] := Option.some.inj hxs.symm
-                    simp [this]
-                  | cons y ys =>
-                    cases huy : undelimit (y :: ys) with
-                    | none =>
-                      rw [bitDecode_list_of_undelimit_none (by simp) huy] at hxs
-                      simp at hxs
-                    | some ypr =>
-                      rcases ypr with ⟨yp, yr⟩
-                      have hydec := (undelimit_eq_some_iff _ yp yr).mp huy
-                      rw [hydec, bitDecode_list_delimit] at hxs
-                      obtain ⟨a, ha, hrest⟩ := Option.bind_eq_some_iff.mp hxs
-                      obtain ⟨rest, hr, rfl⟩ := Option.map_eq_some_iff.mp hrest
-                      have hyr_lt : yr.length < p := by
-                        have : (y :: ys).length = (delimit yp).length + yr.length := by
-                          rw [hydec, List.length_append]
-                        rw [length_delimit_eq] at this; omega
-                      have h1 := ihp yr.length hyr_lt yr rfl rest hr
-                      have : (y :: ys).length = (delimit yp).length + yr.length := by
-                        rw [hydec, List.length_append]
-                      rw [length_delimit_eq] at this
-                      simp; omega
-              exact hlen_bl cl c hcl_dec
+            have hc_len : c.length ≤ cl.length :=
+              Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hcl_dec
             by_cases hcb : ∀ l ∈ c, l.1 < n
             · split_ifs at hcl_spec
               have hk'_rem : 2 * rem'.length ≤ k' - (c.length + 1) := by omega
@@ -1852,9 +1783,14 @@ private def unsatToSat (x : List Bool) : List Bool :=
 
 private lemma polyUnsatInit : IsPolyTime unsatInit := by
   unfold unsatInit
-  exact polyPack8 (polyConst [false]) (polyFstF.comp NormalizeMachine.isPolyTime_normalizeNat)
-    (polySndF.comp polyDelimit) (polyConst (delimit []))
-    (polyConst []) (polyConst []) (polyConst []) (polyConst [])
+  exact polyPack8 (Cslib.Complexity.isPolyTime_const (α := List Bool) [false])
+    (polyFstF.comp NormalizeMachine.isPolyTime_normalizeNat)
+    (polySndF.comp polyDelimit)
+    (Cslib.Complexity.isPolyTime_const (α := List Bool) (delimit []))
+    (Cslib.Complexity.isPolyTime_const (α := List Bool) [])
+    (Cslib.Complexity.isPolyTime_const (α := List Bool) [])
+    (Cslib.Complexity.isPolyTime_const (α := List Bool) [])
+    (Cslib.Complexity.isPolyTime_const (α := List Bool) [])
 
 private lemma polyUnsatIter : IsPolyTime unsatIter :=
   IsPolyTime.iterate polyBitToCnfStep 66 fun s => by
@@ -1864,13 +1800,17 @@ private lemma polyUnsatIter : IsPolyTime unsatIter :=
 
 private lemma polyUnsatOut : IsPolyTime unsatOut := by
   unfold unsatOut
-  exact polyIf (polyF1.comp polyIsEmpty) (polyConst [false])
-    (polyAppend polyF7 (polyAppend (polyConst [false]) polyF8))
+  exact polyIf (polyF1.comp polyIsEmpty)
+    (Cslib.Complexity.isPolyTime_const (α := List Bool) [false])
+    (polyAppend polyF7
+      (polyAppend (Cslib.Complexity.isPolyTime_const (α := List Bool) [false]) polyF8))
 
 private lemma polyUnsatToSat : IsPolyTime unsatToSat := by
   unfold unsatToSat
-  exact polyIf polyUndelimitIsSome (polyComp (polyComp polyUnsatInit polyUnsatIter) polyUnsatOut)
-    (polyConst [false])
+  have hbody : IsPolyTime (fun x => unsatOut (unsatIter (unsatInit x))) := by
+    simpa [Function.comp_def] using (polyUnsatInit.comp polyUnsatIter).comp polyUnsatOut
+  exact polyIf polyUndelimitIsSome hbody
+    (Cslib.Complexity.isPolyTime_const (α := List Bool) [false])
 
 open Classical in
 private lemma satDec_unsatToSat (x : List Bool) :
@@ -1907,7 +1847,7 @@ private lemma satDec_unsatToSat (x : List Bool) :
     set init := pack8 [false] (Computability.encodeNat n) (delimit rem) (delimit []) [] [] [] []
     have hk : 2 * rem.length ≤ (bitEncode init).length + 1 := by
       rw [length_bitEncode_bits]
-      simp only [init, pack8, List.length_append, length_delimit_eq, List.length_cons,
+      simp only [init, pack8, List.length_append, length_delimit, List.length_cons,
         List.length_nil]
       omega
     have hspec := bitToCnfStep_cnf_spec n rem 0 [] ((bitEncode init).length + 1) hk
