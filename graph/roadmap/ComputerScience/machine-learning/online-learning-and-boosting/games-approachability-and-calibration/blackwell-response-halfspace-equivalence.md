@@ -9,4 +9,4 @@ No finite-dimensionality of $E$ is assumed.
 
 ## Sources
 
-- David Blackwell, "An analog of the minimax theorem for vector payoffs", Pacific Journal of Mathematics, 1956.
+- David Blackwell, "An analog of the minimax theorem for vector payoffs", Pacific Journal of Mathematics, 1956; it states the equivalence for closed convex sets in Euclidean $N$-space (§3, Theorem 3 and Corollary 2), and the extension to an arbitrary real inner product space $E$ (complete convex $S$, no finite-dimensionality) is proved here by the linked declaration.

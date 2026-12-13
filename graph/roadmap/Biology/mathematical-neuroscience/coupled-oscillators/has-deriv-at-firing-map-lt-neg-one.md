@@ -1,14 +1,10 @@
 # The firing map expands
 
-Let `f` and `g` satisfy the source's hypotheses
-(`StateFunction`: `f` smooth on `[0, 1]` with `f(0) = 0`, `f(1) = 1`, `f' > 0`, `f'' < 0`, and `g`
-its inverse), let `ε > 0` and `0 < φ < 1`, and assume no absorption, `f(1 - φ) + ε < 1`. Then the
-firing map `h = firingMap f g ε` has a derivative `d` at `φ` with `d < -1`.
-
-The value of the derivative and the place of `h(φ)` are facts of the source's proof,
-not part of this statement: the proof gives `h'(φ) = -g'(ε + f(1 - φ)) / g'(f(1 - φ))`, which
-is `-f'(1 - φ) / f'(h(φ))` since `g' = 1 / (f' ∘ g)`, and there `h(φ) = g(ε + f(1 - φ))` lies in
-`(1 - φ, 1)` because `g` is increasing, `ε > 0` and `ε + f(1 - φ) < 1`.
+Let `f` and `g` satisfy `StateFunction f g`: `f` is smooth on
+`[0, 1]`, with `f(0) = 0`, `f(1) = 1`, `f' > 0` and `f'' < 0` on `[0, 1]` (one-sided derivatives at
+the endpoints), and `g` maps `[0, 1]` to `[0, 1]` and is the inverse of `f` there. Let `ε > 0` and
+`0 < φ < 1`, and assume no absorption, `f(1 - φ) + ε < 1`. Then the firing map
+`h = firingMap f g ε` has a derivative `d` at `φ` with `d < -1`.
 
 ## Sources
 
