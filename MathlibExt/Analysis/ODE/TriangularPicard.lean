@@ -16,9 +16,10 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Finite propagation of Picard iteration in a triangular cascade
 
-Each coordinate of the vector field reads only earlier coordinates. A Picard round integrates
-all coordinates using the same input paths. Successive rounds therefore give exact answers
-one coordinate at a time, without estimating contraction constants or restricting time.
+Coordinate $i$ reads only earlier coordinates. Regardless of the starting paths, its Picard
+integral iterates agree from round $i+1$ onward, on the whole real line. If the coordinate
+spaces are real Banach spaces and each drift is jointly continuous in time and the earlier
+coordinates, the stabilized paths form the unique global solution.
 -/
 
 public section
