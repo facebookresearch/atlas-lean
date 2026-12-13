@@ -6,7 +6,8 @@ $$L_D(h) \le L_S(h) + \sqrt{\frac{\ln \lvert H \rvert + \ln(m/\delta)}{2(m - 1)}
 
 ## Depends on
 
-- [PAC-Bayes bound (McAllester form)](pac-bayes-bound-in-mcallester-form.md)
+- [Expected risk](../risk.md)
+- [Empirical risk](../empirical-risk.md)
 
 ## Proof depends on
 
