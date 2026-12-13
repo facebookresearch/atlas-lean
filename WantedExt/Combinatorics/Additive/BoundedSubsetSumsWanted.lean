@@ -17,6 +17,7 @@ public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSums
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsNonnegativeZero
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsMixedSign
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsPositive
+public import MathlibExt.Combinatorics.Additive.BoundedPositiveSubsequenceRigidity
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsMixedSign
 public import MathlibExt.Combinatorics.Additive.YangChen
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsComputations
@@ -163,50 +164,6 @@ public theorem_wanted boundedSubsetSums_inverse_mixedSign_zero (A : Finset ℤ) 
       ∃ d : ℤ, 0 < d ∧ A = d • Finset.Icc (-(n : ℤ)) p
 
 /-! ## Inverse theorems for subsequence sums -/
-
-/-- **Inverse theorem for bounded subsequence sums of positive sequences.** Let $k \ge 2$, let
-$a_1 < \dots < a_k$ be positive integers and $A = \{a_1, \dots, a_k\}$, let $t_1, \dots, t_k$ be
-positive integers, let $\mathcal{A}$ be the sequence in which each $a_i$ occurs $t_i$ times, and
-let $h = t_1 + \dots + t_k$. Let $\alpha, \beta$ be natural numbers with
-$1 \le \alpha \le h - 2$, $\beta \le h - 2$ and $\alpha + \beta \le h - 1$, put
-$\bar r = (h - \alpha - \beta, t_1, \dots, t_k)$, and write $E$ for the equality
-$|\Sigma^\beta_\alpha(\mathcal{A})| = L(\bar r, h - \beta)$, where $L$ is the Yang–Chen bound.
-For an integer $e$ and a set $X$ write $e \cdot X = \{e x : x \in X\}$. Then:
-(a) if $k = 2$ and $t_1 = 1$, then $E$ holds; if $k = 2$ and $t_1 \ge 2$, then $E$ holds if and
-only if $A = e \cdot \{1, 2\}$ for some integer $e > 0$;
-(b) if $k = 3$ and $t_1 = t_2 = 1$, then $E$ holds if and only if $A = \{x, y, x + y\}$ for some
-integers $0 < x < y$; if $k = 3$ and $t_1 \ge 2$ or $t_2 \ge 2$, then $E$ holds if and only if
-$A = e \cdot \{1, 2, 3\}$ for some integer $e > 0$;
-(c) if $k \ge 4$, then $E$ holds if and only if $A = e \cdot \{1, 2, \dots, k\}$ for some integer
-$e > 0$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 17 (`integers-2024-A116-thm-17`). -/
-public theorem_wanted boundedSubsequenceSums_inverse_of_pos {k : ℕ} (hk : 2 ≤ k)
-    (b : Fin k → ℤ) (hb : StrictMono b) (hbpos : ∀ i, 0 < b i) (t : Fin k → ℕ)
-    (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα : 1 ≤ α) (hα2 : α + 2 ≤ h)
-    (hβ : β + 2 ≤ h) (hαβ : α + β + 1 ≤ h) :
-    (∀ hk2 : k = 2, t ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hk⟩ = 1 →
-      ((boundedSubsequenceSums α β (repetitionSequence b t)).card : ℤ) =
-        yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β)) ∧
-    (∀ hk2 : k = 2, 2 ≤ t ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hk⟩ →
-      (((boundedSubsequenceSums α β (repetitionSequence b t)).card : ℤ) =
-          yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β) ↔
-        ∃ e : ℤ, 0 < e ∧ Finset.univ.image b = e • Finset.Icc 1 (2 : ℤ))) ∧
-    (∀ hk3 : k = 3, t ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hk⟩ = 1 →
-      t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two hk⟩ = 1 →
-      (((boundedSubsequenceSums α β (repetitionSequence b t)).card : ℤ) =
-          yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β) ↔
-        ∃ x y : ℤ, 0 < x ∧ x < y ∧ Finset.univ.image b = {x, y, x + y})) ∧
-    (∀ hk3 : k = 3, 2 ≤ t ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hk⟩ ∨
-      2 ≤ t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two hk⟩ →
-      (((boundedSubsequenceSums α β (repetitionSequence b t)).card : ℤ) =
-          yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β) ↔
-        ∃ e : ℤ, 0 < e ∧ Finset.univ.image b = e • Finset.Icc 1 (3 : ℤ))) ∧
-    (4 ≤ k →
-      (((boundedSubsequenceSums α β (repetitionSequence b t)).card : ℤ) =
-          yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β) ↔
-        ∃ e : ℤ, 0 < e ∧ Finset.univ.image b = e • Finset.Icc 1 (k : ℤ)))
 
 /-- **Inverse theorem for bounded subsequence sums of nonnegative sequences containing zero.** Let
 $m \ge 2$, let $0 < a_1 < \dots < a_m$ be integers, put $a_0 = 0$ and
