@@ -182,7 +182,8 @@ $$\rho_m = N^{\mathsf T} \Big[ Z (P \circ R_m)^{\mathsf T} \mathbf 1
 
 where $N = (I_\tau - U)^{-1}$ with $I_\tau$ the identity on the living states, $Z$ is the
 restriction of vectors to the living states and $\widetilde R_k = Z R_k Z^{\mathsf T}$ is the
-block of $R_k$ among the living states.
+block of $R_k$ among the living states. By `lifetime_reproductive_output_moments`, $L^k$ is
+integrable against each $\mu_j$ for $k \ge 1$, and $I_\tau - U$ is invertible.
 
 Source: H. Caswell, "Beyond R0: demographic models for variability of lifetime reproductive
 output", PLoS ONE 6(6) (2011), e20809, section "Analysis", Proposition 1 and Eqs. (9)–(13), which

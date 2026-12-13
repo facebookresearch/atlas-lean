@@ -33,9 +33,8 @@ weights on the initial environment.
 
 `K` sends a vector indexed environment first to the same vector indexed stage first, so
 `K A Kᵀ` reindexes a matrix `A` with rows and columns indexed environment first. The moment
-recursion for the joint chain is `RewardMomentRecursion.pathMoment_succ`. A lifetime limit for the
-joint chain would need the individual to die eventually whatever the environments, which
-`ρ(U[e]) < 1` for each environment does not give, so only finite horizons are treated.
+recursion for the joint chain is `RewardMomentRecursion.pathMoment_succ`. Only finite horizons are
+treated here.
 
 ## References
 
