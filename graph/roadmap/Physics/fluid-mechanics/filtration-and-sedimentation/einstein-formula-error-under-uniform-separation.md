@@ -32,12 +32,24 @@ and $C^{-1}\lambda \le |\bar B^1| \le C\lambda$. Here $|\cdot|$ is the operator 
 
 ## Proof depends on
 
-None.
+- [Single-particle Voronoi-cell bounds on the effective viscosity under uniform separation](voronoi-cell-bounds-on-the-effective-viscosity.md)
+- [Dirichlet–Neumann energy gap on a Voronoi cell](dirichlet-neumann-energy-gap-on-a-voronoi-cell.md)
+- [Interparticle-distance sums bounded by the one- and two-point intensities](interparticle-distance-sums-and-intensities.md)
+- [First-order coefficient comparable to the intensity](first-order-coefficient-comparable-to-the-intensity.md)
 
 ## Expansion
 
-This node is to be broken down along the source's proof: the variational lower and upper bounds on $\bar B$ built from single-particle problems on the Voronoi cells of the particles with Dirichlet and Neumann conditions (Section 2.2), their comparison with the whole-space single-particle problem, and the estimate of the interaction terms by the two-point intensity (Sections 2.3–2.4).
+The source's proof of Theorem 2.1 combines the steps above (published memoir, Section 2.2, pp. 26–28). The [Voronoi-cell bounds](voronoi-cell-bounds-on-the-effective-viscosity.md) and the [Dirichlet–Neumann energy gap](dirichlet-neumann-energy-gap-on-a-voronoi-cell.md) bound $|\bar B - (\mathrm{Id} + \bar B^1)|$ by a constant times the average, over the particles containing the origin, of $\mu(\rho_n)\mathbf 1_{\rho_n < 1} + \rho_n^{-d}\mathbf 1_{\rho_n \ge 1}$, with $\rho_n$ and $\mu$ as on the energy-gap page (Eq. (2.16)). Under uniform separation every $\rho_n$ is at least $\rho$, and the source bounds this average with the [interparticle-distance sum estimate](interparticle-distance-sums-and-intensities.md) for $g(r) = \langle r\rangle^{-d}$, where $\langle r\rangle = (1 + r^2)^{1/2}$, which leaves a constant times
+
+$$
+\lambda_2 + \int_{(\ell/2 - 1)_+}^\infty \langle r\rangle^{-d-1}\big(\lambda_2\langle r\rangle^d \wedge \lambda\big)\,dr
+$$
+
+(Step 2, p. 28). The bounds on $|\bar B^1|$ are the page [first-order coefficient comparable to the intensity](first-order-coefficient-comparable-to-the-intensity.md).
+
+What remains is to estimate this integral by a constant times $\lambda_2\log(2 + \lambda/\lambda_2)$. The source states the resulting bound, Eq. (2.4), after estimating the integral, without writing that computation (p. 28).
 
 ## Sources
 
 - M. Duerinckx and A. Gloria, *On Einstein's Effective Viscosity Formula*, Memoirs of the European Mathematical Society, EMS Press (2023), [doi:10.4171/MEMS/7](https://doi.org/10.4171/MEMS/7); read in [arXiv:2008.03837v3](https://arxiv.org/abs/2008.03837v3): Section 1.2.1, Eq. (1.5) (the single-particle problem); Section 1.3.2, Eqs. (1.11), (1.13) and (1.14) (intensity, minimal distance and multi-point intensities); Section 2.1, Assumption (Hunif ρ) and Theorem 1, Eqs. (2.4)–(2.5), in the uniformly separated case.
+- M. Duerinckx and A. Gloria, *On Einstein's Effective Viscosity Formula*, Memoirs of the European Mathematical Society 7, EMS Press (2023), [doi:10.4171/MEMS/7](https://doi.org/10.4171/MEMS/7), published memoir: Theorem 2.1 with Eqs. (2.4)–(2.5), pp. 22–23, and its proof, Eq. (2.16) and Steps 1–2, pp. 26–28.
