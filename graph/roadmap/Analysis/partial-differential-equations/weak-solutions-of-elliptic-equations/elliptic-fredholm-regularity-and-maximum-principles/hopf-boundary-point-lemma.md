@@ -14,8 +14,6 @@ $$
 \frac{\partial u}{\partial \nu}(x^0) > 0.
 $$
 
-The proof constructs the radial barrier $v(x) = e^{-\alpha |x - y|^2} - e^{-\alpha r^2}$ on the annulus $B(y, r) \setminus \overline{B}(y, r/2)$ with $\alpha > 0$ large enough that $Lv \le 0$, then compares $u + \varepsilon v$ against $u(x^0)$ via the weak maximum principle.
-
 ## Expansion
 
 Statement prerequisites:
