@@ -56,9 +56,9 @@ if and only if it admits a continuous lift to the contractible covering space. H
 source need not be locally path-connected; the lift is not required to take a specified
 value at the marked point.
 
-Source: Derived from the covering homotopy property in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, Proposition 1.30, p. 60, for §1.B, Exercise 2, p. 96. -/
+Source: Derived here, using the covering homotopy property, Proposition 1.30, p. 60, of
+A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
+edition, for the null statement posed as an exercise there in §1.B, Exercise 2, p. 96. -/
 public theorem null_iff_lift [ContractibleSpace E] (e : p ⁻¹' {f a}) :
     f.Nullhomotopic ↔ ∃ l : C(A, E), p.comp l = f :=
   ⟨lift_of_null p hp f a e, fun ⟨_, h⟩ ↦ lift_null p f h⟩
@@ -69,9 +69,9 @@ Let a path-connected, locally path-connected space map continuously to the base 
 covering with contractible total space. At a point with a specified lift of its image,
 the map is freely nullhomotopic if and only if its induced fundamental-group map is trivial.
 
-Source: Derived from the lifting criterion in A. Hatcher,
+Source: Derived here, using the lifting criterion, Proposition 1.33, pp. 61–62, of A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, Proposition 1.33, pp. 61–62, for §1.B, Exercise 2, p. 96. -/
+edition, for the null statement posed as an exercise there in §1.B, Exercise 2, p. 96. -/
 public theorem null_iff [ContractibleSpace E] [PathConnectedSpace A] [LocallyPathConnectedSpace A]
     (e : p ⁻¹' {f a}) : f.Nullhomotopic ↔ FundamentalGroup.map f a = 1 := by
   constructor
