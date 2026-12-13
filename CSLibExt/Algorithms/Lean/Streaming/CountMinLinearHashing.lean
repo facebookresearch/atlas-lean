@@ -42,8 +42,8 @@ total weight of the stream with probability at most $(1 / (2^m \varepsilon))^d$,
 
 * G. Cormode and S. Muthukrishnan, "An improved data stream summary: the count-min sketch and its
   applications", *Journal of Algorithms* 55(1) (2005), 58–75, read in the authors' copy: Section 3
-  (the data structure and its update) and Section 4.1, Theorem 1 and the remark after it (the
-  point query).
+  (the data structure and its update), Section 4.1, Theorem 1 and the remark after it (the point
+  query), and Section 6 (the sketch as a linear projection).
 * J. L. Carter and M. N. Wegman, "Universal classes of hash functions", *Journal of Computer and
   System Sciences* 18(2) (1979), 143–154 (not read).
 -/
@@ -68,14 +68,12 @@ private lemma isPairwiseIndependent_comp {K X Y Z : Type*} [Fintype K] [Nonempty
     simp [Equiv.eq_symm_apply]
   rw [hc, h, Fintype.card_prod, Fintype.card_prod, Fintype.card_congr e]
 
--- A counter at the bucket of `x` contains the frequency of `x`.
+-- A counter at the bucket of `x` contains the frequency of `x`: main's `freq_le_estimate` and
+-- `estimate_le_counter` for a single row.
 private lemma le_counter {X : Type*} [Fintype X] [DecidableEq X] (f : X → ℕ) (h : X → ℕ)
-    (x : X) : f x ≤ counter f h (h x) := by
-  unfold counter
-  calc f x = (if h x = h x then f x else 0) := (ite_eq_left rfl).symm
-    _ ≤ ∑ y, (if h y = h x then f y else 0) :=
-        Finset.single_le_sum (f := fun y => if h y = h x then f y else 0)
-          (fun y _ => Nat.zero_le _) (Finset.mem_univ x)
+    (x : X) : f x ≤ counter f h (h x) :=
+  (freq_le_estimate f (fun _ => h) 1 one_pos x).trans
+    (estimate_le_counter f (fun _ => h) 1 one_pos x 0 le_rfl)
 
 -- The total frequency of a weighted stream is its total weight.
 private lemma sum_weightedFreq {X : Type*} [Fintype X] [DecidableEq X] (s : List (X × ℕ)) :
@@ -216,10 +214,13 @@ Theorem 1 with its proof and the remark after it that $\lceil b/\varepsilon \rce
 $\lceil \log_b(1/\delta) \rceil$ rows give the same guarantee for every $b > 1$ (Section 4.1,
 p. 7), which is stated there for hash functions drawn from a pairwise-independent family and for
 updates that keep every count non-negative (Section 2, p. 4). Item 3 is the first guarantee of
-Theorem 1, and item 5 its second with $b = 2$; item 4 is derived here from the Markov bound in its
-proof, and items 1, 2, 6 and 7 are derived here. Universal classes of hash functions go back to
-J. L. Carter and M. N. Wegman, "Universal classes of hash functions", Journal of Computer and
-System Sciences 18(2) (1979), 143–154 (not read). -/
+Theorem 1, and item 5 its second with $b = 2$, whose proof needs only the collision bound of item 2
+(the linear family is not pairwise independent, as every matrix sends $0$ to bucket $0$); item 4
+is derived here from the Markov bound in that proof; item 6 is the linearity of the sketch, which
+Section 6 (pp. 14–15) states: each entry is the sum of the counts of the items hashed to it, a
+linear projection of the count vector; and items 1, 2 and 7 are derived here. Universal classes of
+hash functions go back to J. L. Carter and M. N. Wegman, "Universal classes of hash functions",
+Journal of Computer and System Sciences 18(2) (1979), 143–154 (not read). -/
 theorem countMin_binaryLinearHashing (n m d : ℕ) (hd : 0 < d) :
     let h : Matrix (Fin m) (Fin n) (ZMod 2) → Bits n → Fin (2 ^ m) :=
       fun A x => finFunctionFinEquiv (A *ᵥ x)

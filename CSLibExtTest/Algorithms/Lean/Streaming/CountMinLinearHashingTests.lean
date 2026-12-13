@@ -17,7 +17,7 @@ import Mathlib.Tactic.NormNum
 One-bit items hashed by $1 \times 1$ matrices over the field with two elements: the zero matrix
 sends both items to bucket $0$, and the identity separates them. The examples evaluate the
 estimate of a short stream for both seeds, add the counters of two streams, and instantiate the
-theorem's count of seeds and its tail bound.
+theorem's count of seeds and its tail bound, with $2 \le 2^m \varepsilon$ and without.
 -/
 
 open Cslib.Algorithms.Lean.CountMin MathlibExt.Complexity.AffineHash Matrix
@@ -68,3 +68,15 @@ example (t : List (Bits 3 × ℕ)) (x : Bits 3) :
             seeds (weightedFreq t) x : ℝ)).card : ℝ) /
         Fintype.card (Fin 3 → Matrix (Fin 2) (Fin 3) (ZMod 2)) ≤ 1 / 2 ^ 3 :=
   ((countMin_binaryLinearHashing 3 2 3 (by decide)).2.2 t x).2.2.1 (1 / 2) (by norm_num)
+
+/-- Below the threshold $2 \le 2^m \varepsilon$: with $2$ buckets per row and
+$\varepsilon = 2/3$, so that $2^1 \varepsilon = 4/3$, two rows overestimate by more than two thirds
+of the total weight on at most $(3/4)^2 = 9/16$ of the seeds. -/
+example (t : List (Bits 2 × ℕ)) (x : Bits 2) :
+    ((Finset.univ.filter fun seeds : Fin 2 → Matrix (Fin 1) (Fin 2) (ZMod 2) =>
+        (weightedFreq t x : ℝ) + 2 / 3 * (∑ y, weightedFreq t y : ℕ) <
+          (seededEstimate (by decide : 0 < 2) (fun A y => finFunctionFinEquiv (A *ᵥ y))
+            seeds (weightedFreq t) x : ℝ)).card : ℝ) /
+        Fintype.card (Fin 2 → Matrix (Fin 1) (Fin 2) (ZMod 2)) ≤ 9 / 16 :=
+  le_trans (((countMin_binaryLinearHashing 2 1 2 (by decide)).2.2 t x).2.1 (2 / 3) (by norm_num))
+    (by norm_num)
