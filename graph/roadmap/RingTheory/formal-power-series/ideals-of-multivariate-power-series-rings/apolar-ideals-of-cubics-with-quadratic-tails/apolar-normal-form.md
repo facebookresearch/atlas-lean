@@ -24,8 +24,8 @@ The span condition is nondegeneracy in Remark 3.2; it is not a smoothness assump
 
 ## Proof depends on
 
-- On p. 15 the graded Gorenstein quotient $Q(0)$ identifies the top cubic of a dual generator as a nondegenerate form in $n$ independent linear coordinates, and the full embedding dimension allows the constant and linear pieces of the generator to be discarded.
-- A linear change of variables diagonalizes the pure quadratic part in the remaining $m-n$ coordinates, whose nonzero coefficients can be scaled to one over $K$, leaving only quadratic terms involving at least one of the cubic coordinates (p. 15).
+- The cyclic inverse-system criterion gives $A\cong R/\operatorname{Ann}_R(G)$ for a degree-three generator $G$ (p. 6); the graded quotient $Q(0)$ identifies its nondegenerate cubic part in $n$ coordinates, and embedding dimension $m$ lets one discard the constant and linear parts (pp. 7–8, 15).
+- [Diagonalization of quadratic forms](../../../../LinearAlgebra/bilinear-and-quadratic-forms/diagonalization-of-quadratic-forms.md) writes the pure quadratic part on the last $m-n$ coordinates as a weighted sum of squares; $H_A(1)=m$ forces every weight to be nonzero and algebraic closedness lets one rescale each to $1$, leaving only quadratic terms that involve a cubic coordinate (p. 15).
 - Modulo $(x_1,\ldots,x_m)^4$, substitutions with identity linear part remove those remaining quadratics: the full ranks from the cubic's second derivatives and the calculation in the proof of Theorem 3.3 make the linear system for the substitutions solvable (pp. 16–18).
 
 ## Sources
