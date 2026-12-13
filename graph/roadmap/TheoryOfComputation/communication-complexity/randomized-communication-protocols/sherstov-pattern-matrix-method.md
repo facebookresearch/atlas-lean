@@ -8,7 +8,7 @@ $$
 Q^*_{\delta}(F_{n, m}) \ge \frac{d}{4} \log_2 m - O\!\left(\log \frac{1}{\varepsilon - 2\delta}\right),
 $$
 
-and in particular for $\delta = \varepsilon / 4$ and $m \ge 4$, $Q^*_{\varepsilon/4}(F_{n, m}) \ge \frac{d}{4} \log_2 m - O(\log(1/\varepsilon))$ and $R_{1/3}(F_{n, m}) = \Omega(\widetilde{\deg}_{1/3}(f) \log m)$.
+and in particular for $\delta = \varepsilon / 4$ and $m \ge 4$, $Q^*_{\varepsilon/4}(F_{n, m}) \ge \frac{d}{4} \log_2 m - O(\log(1/\varepsilon))$. Consequently, by error reduction and the constant-factor equivalence of bounded-error approximate degrees, $R_{1/3}(F_{n, m}) = \Omega(\widetilde{\deg}_{1/3}(f) \log m)$.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # Nečiporuk's theorem: $\Omega(n^2 / \log n)$ Boolean formula lower bound over the full binary basis
 
-The method of subfunction counting yields the strongest explicit lower bound known for Boolean formulas over the full binary basis $B_2$ of all $16$ binary Boolean connectives.
+The method of subfunction counting gives an $\Omega(n^2 / \log n)$ lower bound for explicit Boolean functions over the full binary basis $B_2$ of all $16$ binary Boolean connectives.
 
 **Theorem (Nečiporuk, 1966).** Let $f : \{0, 1\}^n \to \{0, 1\}$ be a Boolean function, and let $V_1, \dots, V_m$ be a partition of the $n$ input variables into $m$ disjoint blocks. For each $i \in \{1, \dots, m\}$, let $s_i(f)$ denote the number of distinct subfunctions obtained from $f$ by fixing all variables outside $V_i$ to constants in $\{0, 1\}$. The minimum leaf count $L_{B_2}(f)$ (the minimum number of input-leaf occurrences) of any Boolean formula over the full binary basis $B_2$ computing $f$ satisfies
 

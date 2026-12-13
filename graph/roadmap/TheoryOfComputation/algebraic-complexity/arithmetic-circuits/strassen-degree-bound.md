@@ -12,7 +12,7 @@ where $\deg(V)$ is the geometric degree of the affine algebraic variety $V$. In 
 
 1. Computing the $n$ power functions $(x_1^d, \dots, x_n^d)$ requires at least $n \log_2 d$ non-scalar operations.
 2. Computing all elementary symmetric polynomials $(e_1, \dots, e_n)$ requires $\Omega(n \log n)$ non-scalar operations.
-3. Over any field of characteristic $0$ (or characteristic $p \nmid d$), combining item 1 with the Baur–Strassen theorem gives an $\Omega(n \log d)$ non-scalar complexity lower bound for the single power-sum polynomial $\sum_{i=1}^n x_i^d$.
+3. Over any field $\mathbb{F}$ with $\mathrm{char}(\mathbb{F}) \nmid d$ and $d \ge 2$ (extending from the algebraically closed case because any circuit over $\mathbb{F}$ is also a circuit over its algebraic closure $\overline{\mathbb{F}}$), combining item 1 with the Baur–Strassen partial-derivatives theorem yields the explicit non-scalar lower bound $L_{\mathrm{ns}}\!\left(\sum_{i=1}^n x_i^d\right) \ge \frac{n}{3} \log_2(d - 1)$ for computing the single power-sum polynomial.
 
 ## Depends on
 
