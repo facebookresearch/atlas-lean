@@ -2,8 +2,6 @@
 
 The actions of a steep near-integrable analytic Hamiltonian system stay close to their initial values for times exponentially long in the inverse size of the perturbation.
 
-## Statement
-
 Let $D\subset\mathbb{R}^n$ be open and bounded, and let
 
 $$

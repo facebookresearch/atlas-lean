@@ -2,8 +2,6 @@
 
 An external rotating potential exerts on a thin disk at each Lindblad resonance a torque given by a closed formula that is independent of the dissipation mechanism.
 
-## Statement
-
 Let a thin disk have surface density $\Sigma(r)$, angular velocity $\Omega(r)$ and epicyclic frequency $\kappa(r)$, and let it be perturbed by a potential rotating rigidly with pattern speed $\Omega_p$, such as that of a planet on a circular orbit, decomposed as
 
 $$
@@ -29,6 +27,6 @@ This value is the same in the limit of weak dissipation whether the angular mome
 
 ## Sources
 
-- P. Goldreich and S. Tremaine, The excitation of density waves at the Lindblad and corotation resonances by an external potential, The Astrophysical Journal (1979).
-- J. Binney and S. Tremaine, *Galactic Dynamics*, 2nd edition, Princeton University Press, 2008.
+- P. Goldreich and S. Tremaine, The excitation of density waves at the Lindblad and corotation resonances by an external potential, The Astrophysical Journal (1979), pp. 857, [DOI:10.1086/157448](https://doi.org/10.1086/157448).
+- J. Binney and S. Tremaine, *Galactic Dynamics*, 2nd edition, Princeton University Press, 2008, [DOI:10.1515/9781400828722](https://doi.org/10.1515/9781400828722).
 - P. J. Armitage, *Astrophysics of Planet Formation*, 2nd edition, Cambridge University Press, 2020.

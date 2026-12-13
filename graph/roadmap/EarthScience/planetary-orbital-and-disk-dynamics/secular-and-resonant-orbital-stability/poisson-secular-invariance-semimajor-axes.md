@@ -2,8 +2,6 @@
 
 In the perturbation expansion of the planetary problem in powers of the planetary masses, the semi-major axes acquire no purely secular terms at first or second order.
 
-## Statement
-
 Consider $N$ planets of masses $\varepsilon\mu_1,\dots,\varepsilon\mu_N$ orbiting a star of mass $M$, with $\varepsilon>0$ a small parameter. Describe each planet by its osculating heliocentric elements, among them the semi-major axis $a_j$ and mean longitude $\lambda_j$, which satisfy Lagrange's planetary equation
 
 $$
@@ -29,4 +27,4 @@ Thus to second order in the masses the semi-major axes, and hence the mean motio
 
 - S. D. Poisson, Mémoire sur les inégalités séculaires des moyens mouvements des planètes, Journal de l'École Polytechnique (1809).
 - J.-L. Lagrange, Sur l'altération des moyens mouvements des planètes, Nouveaux Mémoires de l'Académie Royale des Sciences de Berlin (1776).
-- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999.
+- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817).

@@ -2,8 +2,6 @@
 
 A tidally dissipating binary has an equilibrium only if its angular momentum exceeds a critical value, and an equilibrium is stable exactly when the orbital angular momentum exceeds three times the spin angular momentum.
 
-## Statement
-
 Let two bodies of masses $m_1,m_2$ with constant moments of inertia $C_1,C_2$ and spin vectors $\boldsymbol\omega_1,\boldsymbol\omega_2$ move on a Keplerian orbit with semi-major axis $a$, eccentricity $e\in[0,1)$ and unit orbit normal $\hat{\mathbf{h}}$. Let $M=m_1+m_2$, $\mu_r=m_1m_2/M$, $n=\sqrt{GM/a^3}$, $C=C_1+C_2$ and $h=\mu_r(GM)^{2/3}$. The total angular momentum and energy are
 
 $$
@@ -37,6 +35,6 @@ there being exactly one when equality holds and exactly two when the inequality 
 
 ## Sources
 
-- G. H. Darwin, On the precession of a viscous spheroid, and on the remote history of the Earth, Philosophical Transactions of the Royal Society of London (1879).
+- G. H. Darwin, On the precession of a viscous spheroid, and on the remote history of the Earth, Philosophical Transactions of the Royal Society of London (1879), pp. 447-538, [DOI:10.1098/rstl.1879.0073](https://doi.org/10.1098/rstl.1879.0073).
 - C. C. Counselman, Outcomes of tidal evolution, The Astrophysical Journal (1973).
 - P. Hut, Stability of tidal equilibrium, Astronomy and Astrophysics (1980).

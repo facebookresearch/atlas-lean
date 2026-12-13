@@ -2,8 +2,6 @@
 
 A tidally despinning satellite crossing a spin–orbit resonance is captured with a probability fixed by the ratio of the constant and velocity-dependent parts of the tidal torque.
 
-## Statement
-
 Let a satellite with principal moments $A<B<C$ spin about its $C$ axis, normal to its Keplerian orbit of semi-major axis $a$, eccentricity $e$ and mean motion $n$, and let $\theta$ be the angle of its long axis from a fixed direction, $f$ the true anomaly and $\mathcal{M}$ the mean anomaly. Near the resonance $\dot\theta\approx pn$ with $2p$ a positive integer, set $\gamma=\theta-p\mathcal{M}$, and define
 
 $$
@@ -34,5 +32,5 @@ In particular a torque independent of $\dot\gamma$ ($b=0$) gives zero capture pr
 
 ## Sources
 
-- P. Goldreich and S. Peale, Spin-orbit coupling in the solar system, The Astronomical Journal (1966).
-- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999.
+- P. Goldreich and S. Peale, Spin-orbit coupling in the solar system, The Astronomical Journal (1966), pp. 425, [DOI:10.1086/109947](https://doi.org/10.1086/109947).
+- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817).

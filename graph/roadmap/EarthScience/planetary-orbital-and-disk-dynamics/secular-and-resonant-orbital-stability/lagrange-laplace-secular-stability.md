@@ -2,8 +2,6 @@
 
 In the linear secular theory of a planetary system the eccentricities and inclinations stay bounded for all time because weighted sums of their squares are conserved.
 
-## Statement
-
 Let planets of masses $m_1,\dots,m_N$ orbit a star of mass $M$ with fixed distinct semi-major axes $a_j$ and mean motions $n_j$, where $n_j^2a_j^3=G(M+m_j)$. Write $h_j=e_j\sin\varpi_j$, $k_j=e_j\cos\varpi_j$, $p_j=I_j\sin\Omega_j$, $q_j=I_j\cos\Omega_j$ for eccentricity $e_j$, longitude of pericenter $\varpi_j$, inclination $I_j$ and node $\Omega_j$. For $j\ne k$ let $\alpha_{jk}=\min(a_j,a_k)/\max(a_j,a_k)$, let $\bar\alpha_{jk}=\alpha_{jk}$ if $a_j<a_k$ and $\bar\alpha_{jk}=1$ if $a_j>a_k$, and let
 
 $$
@@ -46,5 +44,5 @@ are constant along every solution.
 
 - J.-L. Lagrange, Sur l'altération des moyens mouvements des planètes, Nouveaux Mémoires de l'Académie Royale des Sciences de Berlin (1776).
 - P.-S. Laplace, memoir on the secular inequalities of the planets, Mémoires de l'Académie Royale des Sciences de Paris (1784).
-- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999.
+- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817).
 - S. Tremaine, *Dynamics of Planetary Systems*, Princeton University Press, 2023.

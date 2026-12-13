@@ -2,8 +2,6 @@
 
 The oblateness of a planet makes a satellite orbit's node regress and its pericenter precess at rates fixed by the inclination, and the pericenter is stationary exactly at the critical inclination $\arccos(1/\sqrt{5})$.
 
-## Statement
-
 Let a satellite move in the axisymmetric potential
 
 $$
@@ -39,6 +37,6 @@ At these inclinations the factor $1-5\cos^2i$ appears as a small divisor in the 
 
 ## Sources
 
-- D. Brouwer, Solution of the problem of artificial satellite theory without drag, The Astronomical Journal (1959).
-- Y. Kozai, The motion of a close earth satellite, The Astronomical Journal (1959).
-- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999.
+- D. Brouwer, Solution of the problem of artificial satellite theory without drag, The Astronomical Journal (1959), pp. 378, [DOI:10.1086/107958](https://doi.org/10.1086/107958).
+- Y. Kozai, The motion of a close earth satellite, The Astronomical Journal (1959), pp. 367, [DOI:10.1086/107957](https://doi.org/10.1086/107957).
+- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817).
