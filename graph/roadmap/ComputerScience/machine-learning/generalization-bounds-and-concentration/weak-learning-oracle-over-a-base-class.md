@@ -20,7 +20,7 @@ The source's claims beyond the statement above. "One possible approach is to tak
 
 ## Depends on
 
-None.
+- [Weighted training error](../online-learning-and-boosting/adaboost/err.md)
 
 ## Proof depends on
 
@@ -28,7 +28,7 @@ None.
 
 ## Background
 
-- [The weak-learning assumption](../online-learning-and-boosting/adaboost/weak-learner.md): the deterministic form used in the analysis of AdaBoost's training error, which also asks every weight $D_i$ to be positive and the weighted error to be positive.
+- [The weak-learning assumption](../online-learning-and-boosting/adaboost/weak-learner.md): the deterministic form used in the analysis of AdaBoost's training error, which covers only weightings with every $D_i > 0$ but asks the weighted error to be positive.
 - [Weak PAC learnability](../pac-learning/weak-learnability/is-weak-paclearnable.md): the distributional notion, accuracy slightly better than random guessing on i.i.d. examples from every realizable distribution.
 
 ## Sources
