@@ -217,8 +217,7 @@ private lemma unit_homotopy {D : Type} [TopologicalSpace D] [ContractibleSpace D
 /-- **A nonvanishing factor on a contractible neighborhood does not change local power degree.**
 Suppose on a contractible neighborhood a complex map has the form $j^k v$, with $j$
 nonzero away from a marked point and $v$ everywhere nonzero. The induced map on integral
-second homology relative to the puncture is $k$ times the map induced by $j$. When $j$
-is an open coordinate, excision identifies this with the local degree calculation.
+second homology relative to the puncture is $k$ times the map induced by $j$.
 
 Source: Derived for the multiplicity assertion posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online

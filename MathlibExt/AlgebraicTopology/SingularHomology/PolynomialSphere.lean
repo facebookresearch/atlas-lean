@@ -27,8 +27,7 @@ namespace ComplexPlaneDegree
 
 /-- **A complex polynomial extends continuously to the Riemann sphere.**
 A nonconstant polynomial fixes infinity in this extension. A constant instead extends
-by the same finite constant, including at infinity. Thus continuity does not require
-an incorrect properness assumption in degree zero.
+by the same finite constant, including at infinity.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -51,15 +50,9 @@ public def compactify (P : ℂ[X]) : C(OnePoint ℂ, OnePoint ℂ) :=
 public theorem compactify_infty (P : ℂ[X]) (h : 0 < P.degree) : compactify P ∞ = ∞ := by
   simp [compactify, h]
 
-/-- **The reciprocal coordinate of a polynomial has a zero of order its degree at infinity.**
-In the chart sending infinity to zero, a nonconstant polynomial of degree $d$ equals
-$u^d/P^{\mathrm{rev}}(u)$ near zero. The reversed polynomial has nonzero constant term,
-so this is the monomial of degree $d$ times a continuous nonvanishing factor.
-
-Source: Derived for the topological degree computation posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.2, Exercise 8, p. 155. -/
-public theorem reciprocal_germ (P : ℂ[X]) (h : 0 < P.degree) :
+/- In the reciprocal chart at infinity on source and target, a nonconstant polynomial of
+degree $d$ is $u\mapsto u^d/P^{\mathrm{rev}}(u)$ near zero, with $P^{\mathrm{rev}}(u)\ne0$. -/
+private theorem reciprocal_germ (P : ℂ[X]) (h : 0 < P.degree) :
     ∀ᶠ z in 𝓝 (0 : ℂ), P.reverse.eval z ≠ 0 ∧
       compactify P (invCoe z) = invCoe (z ^ P.natDegree / P.reverse.eval z) := by
   have hP : P ≠ 0 := by rintro rfl; simp at h
@@ -76,7 +69,7 @@ public theorem reciprocal_germ (P : ℂ[X]) (h : 0 < P.degree) :
     rw [invCoe_of_ne_zero h0, compactify_coe, invCoe_of_ne_zero (div_ne_zero (pow_ne_zero _ h0) hz)]
     congr 1; rw [← eq, inv_pow, inv_div, div_eq_mul_inv]
 
-public theorem finite_germ (P : ℂ[X]) (a w : ℂ) (hne : P ≠ C w) :
+private theorem finite_germ (P : ℂ[X]) (a w : ℂ) (hne : P ≠ C w) :
     ∃ Q : ℂ[X], Q.eval 0 ≠ 0 ∧
       ∀ z : ℂ, P.eval (z + a) - w = z ^ (P - C w).rootMultiplicity a * Q.eval z := by
   obtain ⟨q, hq, hdiv⟩ := (P - C w).exists_eq_pow_rootMultiplicity_mul_and_not_dvd
@@ -148,9 +141,9 @@ private lemma chart_degree {Y : Type} [TopologicalSpace Y] {r : ℝ} (hr : 0 < r
 
 /-- **Local homological degree in complex translation coordinates.**
 On every sufficiently small disk about $a$, compare the maps on relative integral second
-homology induced by $f$ and by translation taking $a$ to $w$. The latter is an isomorphism
-by excision. Degree $m$ means that $f(a)=w$, the punctured disk misses $w$, and the first
-map is $m$ times the second. Here we use only nonnegative degrees.
+homology induced by $f$ and by translation taking $a$ to $w$. Degree $m$ means that
+$f(a)=w$, that the punctured disk misses $w$, that the map induced by the translation is an
+isomorphism, and that the first map is $m$ times the second. Here $m$ is a natural number.
 
 Source: Derived from the local degree at an isolated preimage in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -169,8 +162,7 @@ edition, §2.2, pp. 135–136, and Exercise 8, p. 155. -/
 /-- **Local degree at a polynomial preimage is its multiplicity in the level polynomial.**
 For $P(a)=w$ with $P-w$ nonzero, take sufficiently small complex disks about $a$.
 On second integral homology relative to the puncture, $P$ induces exactly the multiplicity
-of $a$ in $P-w$ times the translation that takes $a$ to $w$. This compares maps on local
-homology in oriented complex coordinates, not just the cardinality of a polynomial fiber.
+of $a$ in $P-w$ times the translation that takes $a$ to $w$.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -213,9 +205,7 @@ private def spherePair (P : ℂ[X]) :
 
 /-- **The local homology degree at infinity equals the degree of a nonconstant polynomial.**
 For the polynomial extended to the Riemann sphere, the relative map at its unique preimage
-of infinity multiplies second integral local homology by the polynomial's degree. Both
-the source and target use the reciprocal complex coordinate, so the comparison uses the
-same orientation on both sides.
+of infinity multiplies second integral local homology by the polynomial's degree.
 
 Source: Derived in the proof of the degree assertion posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -262,13 +252,14 @@ private lemma quotient_mono :
 
 /-- **A complex polynomial acts on the top homology of the Riemann sphere by its degree.**
 For any complex polynomial, applying the continuous extension to a singular two-cycle
-multiplies its class by the polynomial degree. This is an equality of the actual induced
-endomorphism with a scalar multiple of the identity; it is independent of which of the
-two generators identifies the top integral homology with $\mathbb Z$.
+multiplies its class by the polynomial degree, taken to be zero for the zero polynomial.
+This is an equality of the actual induced endomorphism with a scalar multiple of the
+identity; it is independent of which of the two generators identifies the top integral
+homology with $\mathbb Z$.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.2, Exercise 8, p. 155. -/
+edition, §2.2, Exercise 8, p. 155; the zero polynomial case is derived here. -/
 public theorem global_degree (P : ℂ[X]) :
     ((singularHomologyFunctor AddCommGrpCat.{0} 2).obj (AddCommGrpCat.of ℤ)).map
       (TopCat.ofHom (compactify P)) = P.natDegree • 𝟙 _ := by
@@ -298,18 +289,26 @@ private def stereographic : OnePoint ℂ ≃ₜ TopCat.sphere.{0} 2 :=
     simp [Complex.finrank_real_complex])).trans
     Homeomorph.ulift.symm
 
+/-- **A complex polynomial as a self-map of the standard two-sphere.**
+The continuous extension of a complex polynomial to the one-point compactification of
+$\mathbb C$, transported to the unit sphere $S^2\subset\mathbb R^3$ by a homeomorphism:
+stereographic projection after a real-linear identification of $\mathbb C$ with a plane.
+
+Source: Posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
+edition, §2.2, Exercise 8, p. 155. -/
 public def sphereMap (P : ℂ[X]) : TopCat.sphere.{0} 2 ⟶ TopCat.sphere.{0} 2 :=
   (TopCat.isoOfHomeo stereographic).inv ≫ TopCat.ofHom (compactify P) ≫
     (TopCat.isoOfHomeo stereographic).hom
 
 /-- **The oriented degree of a complex polynomial on the standard two-sphere.**
-In stereographic coordinates polynomial evaluation induces the scalar $\deg P$ on the
-integral degree object of the standard sphere. The zero polynomial has its constant-map
-degree zero here. Conjugating by a homeomorphism does not change the scalar.
+Read through the oriented identification of reduced integral $H_2(S^2)$ with $\mathbb Z$,
+the polynomial's self-map of the standard two-sphere acts as multiplication by $\deg P$,
+taken to be zero for the zero polynomial.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.2, Exercise 8, p. 155. -/
+edition, §2.2, Exercise 8, p. 155; the zero polynomial case is derived here. -/
 public theorem sphere_degree (P : ℂ[X]) :
     reducedSphereDegreeEndomorphism (AddCommGrpCat.of ℤ) 2 (sphereMap P) = P.natDegree • 𝟙 _ := by
   let Z := AddCommGrpCat.of ℤ
