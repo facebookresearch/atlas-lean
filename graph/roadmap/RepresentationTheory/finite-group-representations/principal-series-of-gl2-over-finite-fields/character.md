@@ -23,4 +23,4 @@ Let $F=\mathbb{F}_q$ be a finite field of odd order and $G=\mathrm{GL}_2(F)$. Fo
 
 ## Sources
 
-- P. Etingof et al., *Introduction to representation theory*, §5.25.3, proof of Theorem 5.25.2, pp. 139–140; §5.25.1, pp. 136–137.
+- P. Etingof et al., *Introduction to representation theory*, §5.25.3, proof of Theorem 5.25.2, pp. 139–140; §5.25.1, pp. 136–137. (not read; unverified)
