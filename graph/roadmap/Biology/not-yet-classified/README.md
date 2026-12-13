@@ -3,7 +3,9 @@
 Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Maximum likelihood from a finite hidden Markov sequence](hidden-markov-mleconsistency/README.md)
+- [Introgression Block](introgression-block/README.md)
 - [Canonical Arc Diagram Returns](canonical-arc-diagram-returns/README.md)
+- [Colon Cancer Fokker Planck Variation](colon-cancer-fokker-planck-variation/README.md)
 - [Compacted De Bruijn Unitigs](compacted-de-bruijn-unitigs/README.md)
 - [Conflict Hypergraph Rounding](conflict-hypergraph-rounding/README.md)
 - [Crooks Fluctuation Theorem](crooks-fluctuation-theorem/README.md)
@@ -21,6 +23,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Rare Variant Discovery Comparison](rare-variant-discovery-comparison/README.md)
 - [Sample Mean Efficiency](sample-mean-efficiency/README.md)
 - [Semi Markov Jump Process](semi-markov-jump-process/README.md)
+- [Sigma KDouble Distance](sigma-kdouble-distance/README.md)
 - [Social Distancing Game](social-distancing-game/README.md)
 - [Sojourn Symmetry](sojourn-symmetry/README.md)
 - [Two Graph Moran](two-graph-moran/README.md)
@@ -31,3 +34,5 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Finite-horizon moment recursions for reproductive output](finite-horizon-moment-recursions.md)
 - [Moment recursions in a variable environment](variable-environment-moment-recursions.md)
 - [Gaussian Network Stretching Free Energy Wanted](gaussian-network-stretching-free-energy.md)
+- [Immunoglobulin Gene Rearrangement Wanted](card-combinations.md)
+- [Surface Erosion Drug Release Wanted](surface-erosion-drug-release-model.md)

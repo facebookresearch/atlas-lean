@@ -6484,6 +6484,29 @@
             "82C44"
           ],
           "subfields": []
+        },
+        {
+          "slug": "quantum-statistical-mechanics",
+          "title": "Quantum statistical mechanics",
+          "description": "Bose–Einstein and Fermi–Dirac ideal gases, three-dimensional Bose–Einstein condensation, Sommerfeld low-temperature asymptotics, Pauli exclusion and Dyson–Lenard stability of matter, KMS equilibrium states on C*-algebras, and quantum reflection positivity for Heisenberg and Hubbard lattice models.",
+          "msc": [
+            "82B10",
+            "82B20",
+            "81V70",
+            "46L60"
+          ],
+          "subfields": []
+        },
+        {
+          "slug": "kinetic-theory-and-hydrodynamic-limits",
+          "title": "Kinetic theory and hydrodynamic limits",
+          "description": "Elastic collision invariants, spatially inhomogeneous and linearized Boltzmann equations, Chapman–Enskog expansion to compressible Euler and Navier–Stokes equations, hard-sphere BBGKY hierarchy, Boltzmann–Grad scaling, Lanford's theorem, and hydrodynamic limits.",
+          "msc": [
+            "82C40",
+            "76P05",
+            "35Q20"
+          ],
+          "subfields": []
         }
       ]
     },
@@ -23433,6 +23456,11 @@
     "CSLibExt/ComputerScience/PopekGoldberg": {
       "to": "ComputerScience/computer-systems",
       "title": "Os resource management"
+    },
+    "CSLibExt/ComputerScience/ResetEnableRegister": {
+      "to": "ComputerScience/computer-systems",
+      "title": "Clocked digital datapaths",
+      "folder": "digital-computer-design"
     },
     "CSLibExt/ComputerScience/ScalesAndExpressiveness": {
       "to": "ComputerScience/computer-systems",
@@ -109122,6 +109150,10 @@
       "title": "Renal clearance and countercurrent multiplication",
       "folder": "renal-clearance-and-countercurrent-multiplication"
     },
+    "WantedExt/Biology/HeritabilityBiasWanted": {
+      "to": "Biology/statistical-genetics",
+      "title": "GREML and Haseman–Elston estimation of SNP heritability"
+    },
     "WantedExt/Biology/HeterogeneousSIRSelfSimilarWanted": {
       "to": "Biology/epidemiology",
       "title": "Incentive design for epidemic control"
@@ -118191,6 +118223,10 @@
     "WantedExt/ComputerScience/FunctionalEncryptionWanted": {
       "to": "ComputerScience/cryptography/public-key",
       "title": "Chosen-ciphertext security"
+    },
+    "WantedExt/ComputerScience/FundamentalLemmaGamePlayingWanted": {
+      "to": "ComputerScience/cryptography/security-games",
+      "title": "Identical-until-bad oracle handlers"
     },
     "WantedExt/ComputerScience/GallagerHumbletSpiraWanted": {
       "to": "ComputerScience/concurrent-systems-and-protocols",

@@ -1,6 +1,6 @@
 # A bounded non-square-integrable solution on one tail detects essential spectrum
 
-Let $q\in L^\infty(\mathbb R;\mathbb R)$. The operator $A=-d^2/dx^2+q$ on complex $L^2(\mathbb R)$ with domain $H^2(\mathbb R)$ is self-adjoint. Suppose $z\in\mathbb C$ and $-u''+qu=zu$ almost everywhere for a solution with $u,u'$ locally absolutely continuous. On one tail, either $(a,\infty)$ or $(-\infty,a)$, suppose that both $u$ and $u'$ are bounded but $\int |u|^2=\infty$ there. Then $z\in\sigma_{\rm ess}(A)$, where the essential spectrum omits isolated eigenvalues of finite multiplicity. No square integrability of the solution is required on the other tail.
+Let $q\in L^\infty(\mathbb R;\mathbb R)$. The operator $A=-d^2/dx^2+q$ on complex $L^2(\mathbb R)$ with domain $H^2(\mathbb R)$ is self-adjoint. Suppose $z\in\mathbb C$ and $-u''+qu=zu$ almost everywhere for a solution with $u,u'$ locally absolutely continuous. On one tail, either $(a,\infty)$ or $(-\infty,a)$, suppose that both $u$ and $u'$ are bounded but $\int |u|^2=\infty$ there. Then $z\in\sigma_{\rm ess}(A)$, where the essential spectrum is the spectrum with its isolated eigenvalues of finite multiplicity removed. No square integrability of the solution is required on the other tail.
 
 ## Depends on
 
