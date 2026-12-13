@@ -187,7 +187,8 @@ flip `n + 1`). The sum is in `ℝ≥0∞`, so it can be `⊤`. -/
 noncomputable def expectedCost (ρ : unitInterval) (w : ℕ → ℝ≥0) : ℝ≥0∞ :=
   ∑' n, (w n : ℝ≥0∞) * T.prefixMass ρ n none
 
-private theorem measurableSet_evalPrefix (n : ℕ) (r : Option α) :
+-- The runs that evaluate to `r` after their first `n` bits form a measurable set.
+theorem measurableSet_evalPrefix (n : ℕ) (r : Option α) :
     MeasurableSet {bits | T.evalPrefix n bits = r} := by
   let restrict : (ℕ → Bool) → (Fin n → Bool) := fun bits i => bits i
   have hm : Measurable restrict := measurable_pi_iff.mpr fun i => measurable_pi_apply (i : ℕ)

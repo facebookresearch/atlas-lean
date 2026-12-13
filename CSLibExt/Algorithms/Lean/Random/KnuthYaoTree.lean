@@ -298,7 +298,6 @@ private noncomputable def tree [Fintype α] (p : PMF α) : DDGTree α where
     obtain ⟨k, hk⟩ := h
     exact ⟨k, hk.append p u⟩
 
-
 /-! ### Fair bits -/
 
 private theorem coinStream_prefix_eq (k : ℕ) (v : Fin k → Bool) :
@@ -321,12 +320,6 @@ private theorem coinStream_prefix_eq (k : ℕ) (v : Fin k → Bool) :
   simp only [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
     PMF.uniformFintype_apply, Fintype.card_bool, Nat.cast_ofNat, Finset.prod_const,
     Finset.card_range]
-
-private theorem measurableSet_prefix_eq (k : ℕ) (v : Fin k → Bool) :
-    MeasurableSet {bits : ℕ → Bool | (fun i : Fin k => bits i) = v} := by
-  have hm : Measurable fun bits : ℕ → Bool => fun i : Fin k => bits i :=
-    measurable_pi_iff.mpr fun i => measurable_pi_apply (i : ℕ)
-  exact hm (measurableSet_singleton v)
 
 private theorem streamValue_eq_iff (bits : ℕ → Bool) (k : ℕ) (v : Fin k → Bool) :
     streamValue bits k = bitsValue (List.ofFn v) ↔ (fun i : Fin k => bits i) = v := by
@@ -420,19 +413,6 @@ private theorem prefixMass_some [Fintype α] (p : PMF α) (n : ℕ) (a : α) :
   · intro k _
     exact measurableSet_streamValue_eq _ _
 
-
-private theorem measurableSet_evalPrefix_some [Fintype α] (p : PMF α) (n : ℕ) (a : α) :
-    MeasurableSet {bits | (tree p).evalPrefix n bits = some a} := by
-  classical
-  have hset : {bits | (tree p).evalPrefix n bits = some a} =
-      ⋃ k ∈ (Finset.range (n + 1)).filter (fun k => digit p k a = 1),
-        {bits | streamValue bits k = base p k + offset p k a} := by
-    ext bits
-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Finset.mem_filter, exists_prop, and_assoc]
-    exact evalPrefix_eq_some_iff p n bits a
-  rw [hset]
-  exact Finset.measurableSet_biUnion _ fun k _ => measurableSet_streamValue_eq _ _
-
 private theorem units_div_le (p : PMF α) (n : ℕ) (a : α) :
     (units p n a : ℝ) / 2 ^ n ≤ (p a).toReal := by
   rw [div_le_iff₀ (by positivity), mul_comm]
@@ -468,10 +448,10 @@ private theorem prefixMass_none [Fintype α] (p : PMF α) (n : ℕ) :
       intro bits h1 h2
       simp only [Set.mem_ofPred_eq] at h1 h2
       exact hab (Option.some.inj (h1.symm.trans h2))
-    · exact fun a _ => measurableSet_evalPrefix_some p n a
+    · exact fun a _ => (tree p).measurableSet_evalPrefix n (some a)
   rw [DDGTree.prefixMass, hcompl, measure_compl (Finset.measurableSet_biUnion _
-    fun a _ => measurableSet_evalPrefix_some p n a) (measure_ne_top _ _), measure_univ, hU,
-    Finset.sum_sub_distrib, sum_toReal, ← ENNReal.ofReal_one,
+    fun a _ => (tree p).measurableSet_evalPrefix n (some a)) (measure_ne_top _ _),
+    measure_univ, hU, Finset.sum_sub_distrib, sum_toReal, ← ENNReal.ofReal_one,
     ENNReal.ofReal_sub _ (by positivity)]
 
 private theorem generates [Fintype α] (p : PMF α) : (tree p).Generates fair p := by
