@@ -93,19 +93,24 @@ private lemma evalZeroCLM_basis_zero :
   rw [hRHS] at h2
   exact h2
 
+/-- Let `E` and `F` be real normed spaces, `L : E →L[ℝ] ℝ`, and `x v : E`. If `L v = 1` and
+`g : ℝ → F` has derivative `g'` at `L x`, then the Fréchet derivative of `fun z => g (L z)`
+at `x`, applied to `v`, equals `g'`. -/
+private lemma fderiv_comp_clm_apply_of_eq_one {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] ℝ) (g : ℝ → F)
+    (g' : F) (x v : E) (hv : L v = 1) (hg : HasDerivAt g g' (L x)) :
+    fderiv ℝ (fun z => g (L z)) x v = g' := by
+  have hcomp := hg.hasFDerivAt.comp x L.hasFDerivAt
+  show fderiv ℝ (g ∘ L) x v = g'
+  rw [hcomp.fderiv]
+  simp only [ContinuousLinearMap.comp_apply, hv, ContinuousLinearMap.toSpanSingleton_apply,
+    one_smul]
+
 private lemma fderiv_space_slice (ψ : ℝ → ℝ) (ψ' : ℝ) (x' : Space 1)
     (hψ : HasDerivAt ψ ψ' (x' 0)) :
-    fderiv ℝ (fun z : Space 1 => ψ (z 0)) x' (Space.basis (d := 1) 0) = ψ' := by
-  have hπ : HasFDerivAt (fun z : Space 1 => z 0) evalZeroCLM x' :=
-    evalZeroCLM.hasFDerivAt
-  have hψF : HasFDerivAt ψ (ContinuousLinearMap.toSpanSingleton ℝ ψ') (x' 0) :=
-    hψ.hasFDerivAt
-  have hcomp := hψF.comp x' hπ
-  have hfd := hcomp.fderiv
-  show fderiv ℝ (ψ ∘ fun z : Space 1 => z 0) x' (Space.basis (d := 1) 0) = ψ'
-  rw [hfd]
-  simp only [ContinuousLinearMap.comp_apply, evalZeroCLM_basis_zero,
-    ContinuousLinearMap.toSpanSingleton_apply, one_smul]
+    fderiv ℝ (fun z : Space 1 => ψ (z 0)) x' (Space.basis (d := 1) 0) = ψ' :=
+  fderiv_comp_clm_apply_of_eq_one evalZeroCLM ψ ψ' x' (Space.basis (d := 1) 0)
+    evalZeroCLM_basis_zero hψ
 
 /-- The underlying real value of a `Time`, as a linear map. -/
 private def timeValLinear : Time →ₗ[ℝ] ℝ where
@@ -159,22 +164,10 @@ private lemma constVecCLM_apply (y : ℝ) :
 private lemma fderiv_time_transport (ψ : ℝ → ℝ) (ψ' : ℝ) (t' : Time)
     (hψ : HasDerivAt ψ ψ' t'.val) :
     fderiv ℝ (fun s : Time => WithLp.toLp 2 (fun _ : Fin 1 => ψ s.val)) t' 1 =
-      WithLp.toLp 2 (fun _ : Fin 1 => ψ') := by
-  have hV : HasFDerivAt (fun s : Time => s.val) timeValCLM t' :=
-    timeValCLM.hasFDerivAt
-  have hψF : HasFDerivAt ψ (ContinuousLinearMap.toSpanSingleton ℝ ψ') t'.val :=
-    hψ.hasFDerivAt
-  have hE : HasFDerivAt (fun y : ℝ => WithLp.toLp 2 (fun _ : Fin 1 => y)) constVecCLM (ψ t'.val) :=
-    constVecCLM.hasFDerivAt
-  have h1 := hψF.comp t' hV
-  have h2 := hE.comp t' h1
-  have hfd := h2.fderiv
-  show fderiv ℝ ((fun y : ℝ => WithLp.toLp 2 (fun _ : Fin 1 => y)) ∘
-      (ψ ∘ fun s : Time => s.val)) t' 1 =
-    WithLp.toLp 2 (fun _ : Fin 1 => ψ')
-  rw [hfd]
-  simp only [ContinuousLinearMap.comp_apply, timeValCLM_one,
-    ContinuousLinearMap.toSpanSingleton_apply, one_smul, constVecCLM_apply]
+      WithLp.toLp 2 (fun _ : Fin 1 => ψ') :=
+  fderiv_comp_clm_apply_of_eq_one timeValCLM (fun y => WithLp.toLp 2 (fun _ : Fin 1 => ψ y))
+    (WithLp.toLp 2 (fun _ : Fin 1 => ψ')) t' 1 timeValCLM_one
+    (constVecCLM.hasFDerivAt.comp_hasDerivAt t'.val hψ)
 
 /-! ## B. Derivative adapters -/
 
