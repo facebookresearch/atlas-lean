@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Physics.TwoSpinorDiracKleinGordon
+public import PhyslibExt.Relativity.TwoSpinorDiracKleinGordon
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -38,7 +38,7 @@ component and the mass-form corollary.
 
 @[expose] public section
 
-namespace MathlibExtTest.Physics.TwoSpinorDiracKleinGordon
+namespace PhyslibExtTest.Relativity.TwoSpinorDiracKleinGordon
 
 open _root_.WantedExt.Physics
 
@@ -246,4 +246,4 @@ theorem test_dirac_nontrivial (μ : ℝ) (hμ : 0 < μ) (x : Fin 4 → ℝ) :
   exact mul_ne_zero (by exact_mod_cast hμ.ne')
     (mul_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero) (test_planeWave_ne_zero μ x))
 
-end MathlibExtTest.Physics.TwoSpinorDiracKleinGordon
+end PhyslibExtTest.Relativity.TwoSpinorDiracKleinGordon
