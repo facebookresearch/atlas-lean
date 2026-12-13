@@ -89,7 +89,8 @@ theorem passes {n m : Nat} (t : Nat → Fin n) (distinct : ∀ j < m, t j ≠ t 
     exact count m le_rfl
 
 /-- **The stable witness attains every attainable audit budget for the requested order.**
-Each projection is charged once even if its list contains several reversed
+Over a finite family of projections, each projection is charged once even if its list contains
+several reversed
 pairs. Extra mandatory comparisons can keep repeated letters in their original
 occurrence order. No bound on the number of passes is imposed on the rival in
 the forward feasibility test.
