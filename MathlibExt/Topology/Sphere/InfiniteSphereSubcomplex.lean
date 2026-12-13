@@ -193,9 +193,7 @@ private lemma realizes_onto : Surjective realize := by
     · obtain ⟨k, bound⟩ := bounded; let n := Nat.findGreatest occupied k
       obtain ⟨a, ha⟩ := any
       have hn : occupied n := Nat.findGreatest_spec (bound _ ha) ha
-      have maxm {m : ℕ} (hm : occupied m) : m ≤ n := by
-        by_contra bad
-        exact Nat.findGreatest_is_greatest (lt_of_not_ge bad) (bound _ hm) hm
+      have maxm {m : ℕ} (hm : occupied m) : m ≤ n := Nat.le_findGreatest (bound _ hm) hm
       obtain ⟨b, hb⟩ := hn
       let d : Option Bool := if index n (!b) ∈ A.I n then none else some b
       have top (c : Bool) : selected d c ↔ index n c ∈ A.I n := by

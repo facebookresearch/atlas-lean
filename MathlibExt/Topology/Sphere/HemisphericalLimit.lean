@@ -11,7 +11,7 @@ module
 public import MathlibExt.Topology.DirectLimit
 public import Mathlib.Topology.Category.TopCat.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Convex.GaugeRescale
+import MathlibExt.Topology.CWComplex.DiskAttachmentChart
 public import Mathlib.Topology.CWComplex.Classical.Subcomplex
 public import Mathlib.Tactic
 
@@ -280,21 +280,8 @@ private lemma lift_onto_hemisphere (n : ℕ) (b : Bool) {p : limit} (hp : p ∈ 
 -- Transport the max-norm CW ball to the round disk; use the same map on its boundary.
 private lemma round (d : ℕ) :
     ∃ H : V d ≃ₜ E d, H '' ball 0 1 = ball 0 1 ∧ H '' closedBall 0 1 = closedBall 0 1 := by
-  let L : V d ≃L[ℝ] E d := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin d ↦ ℝ)).symm
-  let e := L.toHomeomorph; let B := e '' ball 0 1
-  have ho : IsOpen B := e.isOpenMap _ isOpen_ball
-  have hc : Convex ℝ B := (convex_ball (0 : V d) 1).linear_image L.toLinearMap
-  have hn : (interior B).Nonempty := by
-    rw [ho.interior_eq]
-    exact (nonempty_ball.mpr zero_lt_one).image _
-  have hb : Bornology.IsBounded B :=
-    L.toContinuousLinearMap.lipschitzWith.isBounded_image isBounded_ball
-  obtain ⟨g, go, gd, _⟩ :=
-    exists_homeomorph_image_interior_closure_frontier_eq_unitBall hc hn hb
-  refine
-    ⟨e.trans g, (image_image g e _).symm.trans ?_, (image_image g e _).symm.trans ?_⟩
-  · simpa only [ho.interior_eq] using go
-  · rw [← closure_ball (0 : V d) one_ne_zero, e.image_closure]; exact gd
+  obtain ⟨H, ho, hc, _⟩ := TopCat.CellAttachmentChart.exists_round_chart d
+  exact ⟨H, ho, hc⟩
 
 private def diskChart (n : ℕ) : V n ≃ₜ E n :=
   (round n).choose

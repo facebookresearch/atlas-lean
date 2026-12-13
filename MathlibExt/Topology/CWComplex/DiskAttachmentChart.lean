@@ -33,7 +33,7 @@ private abbrev V (d : ℕ) := Fin d → ℝ
 private abbrev E (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
 -- Change the norm used on the parameter space, carrying both balls and their boundaries.
-private lemma round (d : ℕ) : ∃ H : V d ≃ₜ E d,
+theorem exists_round_chart (d : ℕ) : ∃ H : (Fin d → ℝ) ≃ₜ EuclideanSpace ℝ (Fin d),
     H '' Metric.ball 0 1 = Metric.ball 0 1 ∧ H '' closedBall 0 1 = closedBall 0 1 ∧
     H '' Metric.sphere 0 1 = Metric.sphere 0 1 := by
   let L := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin d => ℝ)).symm
@@ -104,7 +104,7 @@ theorem exists_chart {X Y Z : TopCat.{0}} (d : ℕ) {a : TopCat.diskBoundary d �
     TopCat.isHomeomorph_restrictPreimage_inr_of_isPushout sq hr.isOpen_compl
       (by ext x; exact iff_of_false (fun h => h (mem_range_self x)) id)
       (fun x hx => (avoidance x).mp hx)
-  obtain ⟨H, hb, hd, _⟩ := round d
+  obtain ⟨H, hb, hd, _⟩ := exists_round_chart d
   let ed : closedBall (0 : V d) 1 ≃ₜ TopCat.disk.{0} d :=
     (H.subtype (image_mem_iff H.injective hd)).trans Homeomorph.ulift.symm
   have inside (x : closedBall (0 : V d) 1) : x.val ∈ Metric.ball 0 1 ↔ c (ed x) ∈ U := by
