@@ -68,16 +68,8 @@ theorem orbit_test (p q : ℙ ℂ (ι → ℂ)) : weights p = weights q ↔
     rw [← hh, rotate_assemble, inv_mul_cancel_right, ← e]; exact hg
   · rintro ⟨g,rfl⟩; exact weights_rotate q g
 
-lemma weights_quotient : IsOpenQuotientMap (weights (ι := ι)) := by
-  have sec := section_read (ι := ι)
-  have hq : IsQuotientMap (weights (ι := ι)) := by
-    apply IsQuotientMap.of_inverse sec.1 continuous_weights; intro t; exact sec.2 t 1
-  refine ⟨hq.surjective,hq.continuous,?_⟩; intro U hu; rw [← hq.isOpen_preimage]
-  have e : weights ⁻¹' (weights '' U) = ⋃ g : ι → Circle, (fun p => g • p) ⁻¹' U := by
-    ext p; simp only [mem_preimage,mem_image,mem_iUnion]; constructor
-    · rintro ⟨q,hq',eq⟩; obtain ⟨g,rfl⟩ := (orbit_test q p).mp eq; exact ⟨g,hq'⟩
-    · rintro ⟨g,hg⟩; exact ⟨g • p,hg,weights_rotate p g⟩
-  rw [e]; exact isOpen_iUnion fun g => hu.preimage (continuous_rotate g)
+private lemma quotient_weights : IsQuotientMap (weights (ι := ι)) :=
+  IsQuotientMap.of_inverse section_read.1 continuous_weights (fun t ↦ section_read.2 t 1)
 
 /-- **The orbit space of the coordinate torus on complex projective space is the closed simplex.**
 Quotienting finite complex projective space by independent coordinate phases gives the real
@@ -91,8 +83,12 @@ N. Netsvetaev and V. Kharlamov,
 def simplex_quotient : Quotient (MulAction.orbitRel (ι → Circle) (ℙ ℂ (ι → ℂ))) ≃ₜ StdSimplex ℝ ι :=
   let f : C(ℙ ℂ (ι → ℂ), StdSimplex ℝ ι) := ⟨weights,continuous_weights⟩
   (Homeomorph.Quotient.congrRight (r' := Setoid.ker f) fun p q => (orbit_test p q).symm).trans
-    (IsQuotientMap.homeomorph (f := f) weights_quotient.isQuotientMap)
+    (IsQuotientMap.homeomorph (f := f) quotient_weights)
 
 lemma quotient_read (p : ℙ ℂ (ι → ℂ)) : simplex_quotient (Quotient.mk _ p) = weights p := by rfl
+
+lemma weights_quotient : IsOpenQuotientMap (weights (ι := ι)) := by
+  let : ContinuousConstSMul (ι → Circle) (ℙ ℂ (ι → ℂ)) := ⟨continuous_rotate⟩
+  exact simplex_quotient.isOpenQuotientMap.comp MulAction.isOpenQuotientMap_quotientMk
 
 end Topology.ProjectiveTorus

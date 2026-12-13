@@ -32,11 +32,8 @@ lemma direction_read {z : ℂ} (h : z ≠ 0) : (direction z : ℂ) = z / (‖z�
   rw [mul_comm]; exact polar z
 
 lemma continuousAt_direction {z : ℂ} (h : z ≠ 0) : ContinuousAt direction z := by
-  apply tendsto_subtype_rng.mpr; change ContinuousAt (fun w => (direction w : ℂ)) z
-  apply ContinuousAt.congr_of_eventuallyEq
-    (continuousAt_id.div (continuous_ofReal.continuousAt.comp continuous_norm.continuousAt)
-      (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr h)))
-  filter_upwards [isOpen_ne.mem_nhds h] with x hx using direction_read hx
+  exact AddCircle.homeomorphCircle'.continuous.continuousAt.comp
+    (Complex.continuousAt_arg_coe_angle h)
 
 @[expose]
 def amplitude (t : StdSimplex ℝ ι) (i : ι) : ℂ := Real.sqrt (t.weights i)
