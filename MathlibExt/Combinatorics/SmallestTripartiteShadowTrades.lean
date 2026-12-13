@@ -37,11 +37,11 @@ def silent {I : Type*} [Fintype I] (x : I → I → I → ℝ) :=
   (∀ j k,(∑ i,x i j k)=0) ∧ (∀ i k,(∑ j,x i j k)=0) ∧ ∀ i j,(∑ k,x i j k)=0
 
 /-- **Eight changed signatures are necessary, with equality only on an alternating box.**
-A pair-invisible table is nonzero at a named pivot. Count distinct nonzero entries,
-not their multiplicities. At least eight signatures change. When just eight do,
-there are three other labels, one per bank, and the full table is the signed box on
-these label pairs with amplitude equal to the pivot. Conversely each such signed
-box is invisible and has exactly eight changed signatures for any nonzero amplitude.
+A pair-invisible table on a finite label set is nonzero at a named pivot. Count distinct nonzero
+entries, not their multiplicities. At least eight signatures change. When just eight do, there
+are three other labels, one per bank, and the full table is the signed box on these label pairs
+with amplitude equal to the pivot. Conversely each such signed box is invisible and has exactly
+eight changed signatures for any nonzero amplitude.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.10(1), p. 126. Vadhan studies counts of unique neighbors. The sharp minimum

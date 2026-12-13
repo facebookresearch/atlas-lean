@@ -114982,6 +114982,8 @@
 "MathlibExt.Combinatorics.SixPointsThreeTriplesErdosProblem716Wanted.sixThreeExtremalNumberLittleO_holds": "23887f5c3d1c47ab",
 "MathlibExt.Combinatorics.SmallDoublingTriplingAIMCombinatoricsProblem242Wanted.smallDoublingImpliesSmallTripling": "168479a93a57d898",
 "MathlibExt.Combinatorics.SmallDoublingTriplingAIMCombinatoricsProblem242Wanted.smallDoublingImpliesSmallTripling_refuted": "18690c1782a1fe01",
+"MathlibExt.Combinatorics.SmallestTripartiteShadowTrades.box": "7c40d387cb3b9064",
+"MathlibExt.Combinatorics.SmallestTripartiteShadowTrades.silent": "1300161392f4e672",
 "MathlibExt.Combinatorics.SnevilyTransversalWanted.conjecture": "e58cbf69c9b2e802",
 "MathlibExt.Combinatorics.SnevilyTransversalWanted.conjecture_holds": "cca6d27f4c6ef084",
 "MathlibExt.Combinatorics.SpectralExpander.IsSpectralBound": "5ead9a6d12eec310",
