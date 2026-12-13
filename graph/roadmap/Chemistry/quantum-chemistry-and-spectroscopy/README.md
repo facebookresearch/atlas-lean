@@ -2,6 +2,8 @@
 
 Quantum models of atoms and molecules and their spectra: angular momentum, the rigid rotor and hydrogen-like atoms, variational and perturbation methods and Hückel theory, molecular symmetry and vibrational modes, and nuclear magnetic resonance.
 
+Self-adjointness, essential spectra and ionization bounds for molecular Coulomb Hamiltonians, and the stability of matter, are under [Stability of matter and Coulomb spectra](../../Physics/quantum-mechanics/stability-of-matter-and-coulomb-spectra/README.md) in Physics.
+
 - [Angular momentum, rigid rotor and hydrogen-like atom](angular-momentum-rigid-rotor-and-hydrogen-like-a/README.md)
 - [Molecular symmetry and vibrational modes](molecular-symmetry-and-vibrational-modes/README.md)
 - [Nuclear magnetic resonance](nuclear-magnetic-resonance/README.md)
@@ -22,3 +24,4 @@ Quantum models of atoms and molecules and their spectra: angular momentum, the r
 - [One-particle charge measure](one-particle-charge-measure.md)
 - [Coulomb Energy](../../MeasureTheory/optimal-transport/monge-minimizers-for-multimarginal-coulomb-trans/coulomb-energy.md)
 - [Indirect Coulomb energy at fixed density](indirect-coulomb-energy-of-density.md)
+- [Thomas–Fermi theory and heavy atoms](thomas-fermi-theory-and-heavy-atoms/README.md)

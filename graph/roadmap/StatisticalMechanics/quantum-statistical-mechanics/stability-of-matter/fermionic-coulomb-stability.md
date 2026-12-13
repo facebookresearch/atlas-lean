@@ -15,6 +15,8 @@ $$
 
 This is stability of the second kind. Neither charge neutrality nor a positive lower bound on the nuclear separations is required.
 
+In Hartree units, with kinetic energy $-\frac12\Delta$, the bound holds with $2C(q, Z)$ in place of $C(q, Z)$, because dilating lengths by a factor $2$ turns that Hamiltonian, with nuclei at $R$, into twice $H_{N,K}(2R)$; it also holds for dynamic nuclei of arbitrary masses and statistics, whose kinetic energy is a nonnegative operator.
+
 ## Depends on
 
 - [Many-body Coulomb Hamiltonian](many-body-coulomb-hamiltonian.md): the form domain, nuclear repulsion and variational energy.

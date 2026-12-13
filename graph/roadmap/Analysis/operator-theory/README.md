@@ -19,6 +19,7 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Trotter–Kato approximation theorem](trotter-kato-approximation-theorem.md)
 - [Norm-resolvent convergence to a bounded operator forces eventual norm convergence](norm-resolvent-convergence-to-a-bounded-limit.md)
 - [Integral identities for a strongly continuous semigroup and its generator](integral-identities-for-semigroup-generators.md)
+- [Kato–Herbst sharp relativistic Coulomb inequality](kato-herbst-relativistic-coulomb-inequality.md)
 - [Resolvent-positive operators](resolvent-positive-operators/README.md)
 - [Initial growth of a semigroup and the numerical abscissa](initial-growth-and-numerical-abscissa.md)
 
