@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Set.Prod
+import Mathlib.Topology.Category.TopCat.Limits.Pullbacks
 public import MathlibExt.Topology.Homotopy.MappingCylinder
 public import Mathlib.Topology.Homotopy.Lifting
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
@@ -24,6 +25,9 @@ variable {A B E : Type*} [TopologicalSpace A] [TopologicalSpace B] [TopologicalS
 
 public def coreMap : C(Function.Pullback (target f) p, B) :=
   ⟨Function.Pullback.fst, continuous_subtype_val.fst⟩
+
+@[simp] public theorem coreMap_apply (c : Function.Pullback (target f) p) :
+    coreMap f p c = c.val.1 := by unfold coreMap; rfl
 
 variable (hp : IsCoveringMap p)
 
@@ -287,16 +291,9 @@ public def onto_core : (ContinuousMap.id E).HomotopyRel
   prop' t _ hz := up_core f p hp t hz
 
 private def endSubspace {D : Type*} [TopologicalSpace D] (i : C(D, MappingCylinder f))
-    (hi : IsEmbedding i) : Function.Pullback i p ≃ₜ (p ⁻¹' range i) := by
-  let e := hi.toHomeomorph
-  let base : C((p ⁻¹' range i), range i) :=
-    ⟨fun z ↦ ⟨p z.val, z.2⟩, (p.continuous.comp continuous_subtype_val).subtype_mk _⟩
-  refine ⟨⟨fun z ↦ ⟨z.val.2, z.val.1, z.2⟩, fun z ↦ ⟨(e.symm (base z), z.val), ?_⟩,
-    ?_, fun _ ↦ rfl⟩, continuous_subtype_val.snd.subtype_mk _, ?_⟩
-  · exact congrArg Subtype.val (e.apply_symm_apply (base z))
-  · intro z; apply Subtype.ext; refine Prod.ext ?_ rfl
-    apply e.injective; rw [e.apply_symm_apply]; exact Subtype.ext z.2.symm
-  · exact ((e.symm.continuous.comp base.continuous).prodMk continuous_subtype_val).subtype_mk _
+    (hi : IsEmbedding i) : Function.Pullback i p ≃ₜ (p ⁻¹' range i) :=
+  ((Homeomorph.prodComm D E).subtype (fun _ ↦ eq_comm)).trans
+    (TopCat.pullbackHomeoPreimage p p.continuous i hi)
 
 public def coreSubspace : Function.Pullback (target f) p ≃ₜ (p ⁻¹' range (target f)) :=
   endSubspace f p (target f) (deformation_retracts_onto_target f).1
@@ -426,9 +423,9 @@ private lemma source_emb : IsEmbedding (source f) := by
 
 /-- **The lifted bottom of a mapping cylinder has the full preimage topology.**
 The bottom pullback carries the subspace topology from the covering space:
-forgetting its label is a homeomorphism onto the full preimage of the bottom. The
-corresponding target identification is `coreSubspace`. Neither requires injectivity of
-the original attaching map.
+forgetting its label is a homeomorphism onto the full preimage of the bottom. Forgetting
+the target label likewise identifies the target pullback with the full inverse image of the
+target. Neither identification needs a covering hypothesis on $p$ or injectivity of $f$.
 
 Source: Follows A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §1.B, proof of Theorem 1B.11, p. 94. The pullback description
