@@ -12,7 +12,13 @@ with $P(-1; t) = 0$. The function $y(t) = c\, e^{-\beta t} + \alpha / \beta$, wi
 
 $$H(z) = \frac{1}{T} \int_0^T e^{u\, y(t)}\, dt = \frac{e^{u \alpha / \beta}}{\beta T} \Big[\mathrm{Ei}(u c) - \mathrm{Ei}\big(u c\, e^{-\beta T}\big)\Big],$$
 
-for $u c \ne 0$, where $\mathrm{Ei}$ is the real exponential integral (principal value for positive arguments). The page assumes $T > 0$ for this formula. If $u c = 0$, that is $z = 1$ or $y_0 = \alpha/\beta$ (a start from stationarity), then $y(t) \equiv \alpha/\beta$ or $u = 0$, and $H(z) = e^{u \alpha/\beta}$. If instead cells are desynchronized and $T \to \infty$, the time average converges to the stationary law (ergodic theorem): $P(x) = \lim_{T \to \infty} T^{-1} \int_0^T P(x; t)\, dt = \lim_{t \to \infty} P(x; t)$.
+for $u c \ne 0$, where $\mathrm{Ei}$ is the real exponential integral (principal value for positive arguments). The page assumes $T > 0$ for this formula. If $u c = 0$, that is $z = 1$ or $y_0 = \alpha/\beta$ (a start from stationarity), then $y(t) \equiv \alpha/\beta$ or $u = 0$, and $H(z) = e^{u \alpha/\beta}$. If instead cells are desynchronized and $T \to \infty$, the time-averaged state probabilities converge to the stationary law: $P(x) = \lim_{T \to \infty} T^{-1} \int_0^T P(x; t)\, dt = \lim_{t \to \infty} P(x; t)$.
+
+## Proof
+
+For $t\ge 0$ the mean $y(t)$ is a convex combination of $y_0$ and $\alpha/\beta$. Differentiating the Poisson masses as an exponential times a polynomial verifies the forward equations even when $y_0=0$, without dividing by the mean. To prove uniqueness, subtract this Poisson curve from any other probability solution with the same initial law, then add the known immigration–death solution started from count zero. The result is a bounded, possibly signed solution with point-mass initial data. Uniqueness for that initial condition forces the difference to vanish.
+
+The bound on the mean gives a summable factorial bound on the absolute generating-series terms, uniformly over nonnegative process times. This allows integration against any observation-time probability measure, including measures with atoms, for every real $z$. For uniform observation, the real exponential integral has derivative $e^x/x$ on both sides of zero, so the chain rule evaluates the integral when $u c\ne 0$. If $u c=0$, the integrand is constant instead. Finally, rescale $[0,T]$ to $[0,1]$: for each positive rescaled time the state mass tends to its stationary value, and it is bounded by one. Dominated convergence gives the time-average limit; no sample-path ergodic theorem is needed.
 
 ## Remarks
 
