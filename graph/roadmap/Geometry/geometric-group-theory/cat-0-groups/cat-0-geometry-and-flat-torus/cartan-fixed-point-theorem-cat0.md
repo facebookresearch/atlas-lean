@@ -13,7 +13,7 @@ Every group $\Gamma$ acting by isometries on a complete $\mathrm{CAT}(0)$ metric
 
 - [Bruhat–Tits circumcenter lemma](bruhat-tits-circumcenter-lemma.md)
 - [Group action](../../../../GroupTheory/permutation-groups/group-actions/group-action.md)
-- [CAT(0) space](../../../../Geometry/metric-geometry/cat-0-spaces/is-catzero.md)
+- [CAT(0) space](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/is-catzero.md)
 
 ## Proof depends on
 
