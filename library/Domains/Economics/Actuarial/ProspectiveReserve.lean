@@ -77,6 +77,22 @@ noncomputable def twoStateFutureLoss (δ b g π : ℝ → ℝ) (n E t x : ℝ) :
     ∫ s in t..min x n, Real.exp (-∫ u in t..s, δ u) * (g s - π s)) +
     if n < x then Real.exp (-∫ u in t..n, δ u) * E else 0
 
+/-- For a continuous `f` and a real `t`, the function `s ↦ exp (-∫ u in t..s, f u)` is
+continuous. -/
+private theorem continuous_exp_neg_integral {f : ℝ → ℝ} (hf : Continuous f) (t : ℝ) :
+    Continuous fun s => Real.exp (-∫ u in t..s, f u) :=
+  Real.continuous_exp.comp
+    (intervalIntegral.continuous_primitive (fun a b => hf.intervalIntegrable a b) t).neg
+
+/-- For a continuous `f` and reals `t` and `s`, the function `x ↦ -exp (-∫ u in t..x, f u)` has
+derivative `f s * exp (-∫ u in t..s, f u)` at `s`. -/
+private theorem hasDerivAt_neg_exp_neg_integral {f : ℝ → ℝ} (hf : Continuous f) (t s : ℝ) :
+    HasDerivAt (fun x => -Real.exp (-∫ u in t..x, f u))
+      (f s * Real.exp (-∫ u in t..s, f u)) s := by
+  convert ((hf.integral_hasStrictDerivAt t s).hasDerivAt.neg.exp).neg using 1
+  simp only [Pi.neg_apply]
+  ring
+
 -- A law `ν` on `ℝ` with `ν (s, ∞) = exp (-∫ u in t..s, μ u)` on `[t, n]`, for a continuous `μ`,
 -- has the density `μ s * exp (-∫ u in t..s, μ u)` on `(t, n]`.
 private theorem setIntegral_Ioc_of_survival {ν : Measure ℝ} [IsProbabilityMeasure ν]
@@ -88,14 +104,8 @@ private theorem setIntegral_Ioc_of_survival {ν : Measure ℝ} [IsProbabilityMea
   set S : ℝ → ℝ := fun s => Real.exp (-∫ u in t..s, μ u) with hS
   have hM (s : ℝ) : HasDerivAt (fun s => ∫ u in t..s, μ u) (μ s) s :=
     (hμ.integral_hasStrictDerivAt t s).hasDerivAt
-  have hMc : Continuous fun s => ∫ u in t..s, μ u :=
-    continuous_iff_continuousAt.2 fun s => (hM s).continuousAt
-  have hSc : Continuous S := Real.continuous_exp.comp hMc.neg
-  have hSd (s : ℝ) : HasDerivAt (fun s => -S s) (μ s * S s) s := by
-    have h := ((hM s).neg.exp).neg
-    convert h using 1
-    simp only [S, Pi.neg_apply]
-    ring
+  have hSd (s : ℝ) : HasDerivAt (fun s => -S s) (μ s * S s) s :=
+    hasDerivAt_neg_exp_neg_integral hμ t s
   -- The cumulative hazard is monotone on `[t, n]`, so the continuous `μ` is nonnegative there.
   have hmono : MonotoneOn (fun s => ∫ u in t..s, μ u) (Icc t n) := by
     intro s hs s' hs' hss'
@@ -110,7 +120,7 @@ private theorem setIntegral_Ioc_of_survival {ν : Measure ℝ} [IsProbabilityMea
       rwa [derivWithin_of_mem_nhds (Icc_mem_nhds hs.1 hs.2), (hM s).deriv] at h
     have h := closure_minimal hIoo (isClosed_le continuous_const hμ)
     rwa [closure_Ioo htn'.ne] at h
-  have hdc : Continuous fun s => μ s * S s := hμ.mul hSc
+  have hdc : Continuous fun s => μ s * S s := hμ.mul (continuous_exp_neg_integral hμ t)
   set f : ℝ → ENNReal := fun s => ENNReal.ofReal (μ s * S s) with hf
   have hfm : Measurable f := ENNReal.measurable_ofReal.comp hdc.measurable
   -- The law restricted to `(t, n]` is the measure with density `μ S`.
@@ -167,23 +177,12 @@ private theorem integral_twoStateFutureLoss_of_survival {Ω : Type*} [Measurable
   set D : ℝ → ℝ := fun s => Real.exp (-∫ u in t..s, δ u) with hD
   set S : ℝ → ℝ := fun s => Real.exp (-∫ u in t..s, μ u) with hS
   set Φ : ℝ → ℝ := fun y => ∫ s in t..y, D s * (g s - π s) with hΦ
-  have hδd (s : ℝ) : HasDerivAt (fun s => ∫ u in t..s, δ u) (δ s) s :=
-    (hδ.integral_hasStrictDerivAt t s).hasDerivAt
-  have hμd (s : ℝ) : HasDerivAt (fun s => ∫ u in t..s, μ u) (μ s) s :=
-    (hμ.integral_hasStrictDerivAt t s).hasDerivAt
-  have hDc : Continuous D :=
-    Real.continuous_exp.comp (continuous_iff_continuousAt.2 fun s => (hδd s).continuousAt).neg
-  have hSc : Continuous S :=
-    Real.continuous_exp.comp (continuous_iff_continuousAt.2 fun s => (hμd s).continuousAt).neg
+  have hDc : Continuous D := continuous_exp_neg_integral hδ t
+  have hSc : Continuous S := continuous_exp_neg_integral hμ t
   have hkc : Continuous fun s => D s * (g s - π s) := hDc.mul (hg.sub hπ)
   have hΦd (s : ℝ) : HasDerivAt Φ (D s * (g s - π s)) s :=
     (hkc.integral_hasStrictDerivAt t s).hasDerivAt
   have hΦc : Continuous Φ := continuous_iff_continuousAt.2 fun s => (hΦd s).continuousAt
-  have hSd (s : ℝ) : HasDerivAt (fun s => -S s) (μ s * S s) s := by
-    have h := ((hμd s).neg.exp).neg
-    convert h using 1
-    simp only [S, Pi.neg_apply]
-    ring
   set φ : ℝ → ℝ := fun x => D x * b x + Φ x with hφ
   have hφc : Continuous φ := (hDc.mul hb).add hΦc
   set c : ℝ := Φ n + D n * E with hc
@@ -232,8 +231,8 @@ private theorem integral_twoStateFutureLoss_of_survival {Ω : Type*} [Measurable
   -- Integrate the survival-payment term by parts.
   have hparts := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := t) (b := n) (u := Φ)
     (v := fun s => -S s) (u' := fun s => D s * (g s - π s)) (v' := fun s => μ s * S s)
-    (fun x _ => hΦd x) (fun x _ => hSd x) (hkc.intervalIntegrable _ _)
-    ((hμ.mul hSc).intervalIntegrable _ _)
+    (fun x _ => hΦd x) (fun x _ => hasDerivAt_neg_exp_neg_integral hμ t x)
+    (hkc.intervalIntegrable _ _) ((hμ.mul hSc).intervalIntegrable _ _)
   have hΦt : Φ t = 0 := intervalIntegral.integral_same
   have hF (s : ℝ) : Real.exp (-∫ u in t..s, δ u + μ u) = D s * S s := by
     rw [intervalIntegral.integral_add (hδ.intervalIntegrable _ _) (hμ.intervalIntegrable _ _),
@@ -298,8 +297,8 @@ private theorem eqOn_twoStateReserve_of_hasDerivAt {δ μ π b W : ℝ → ℝ} 
   set q : ℝ → ℝ := fun s => Real.exp (-A s) * (μ s * b s - π s) with hq
   have hAd (x : ℝ) : HasDerivAt A (δ x + μ x) x :=
     ((hδ.add hμ).integral_hasStrictDerivAt 0 x).hasDerivAt
-  have hAc : Continuous A := continuous_iff_continuousAt.2 fun x => (hAd x).continuousAt
-  have hqc : Continuous q := (Real.continuous_exp.comp hAc.neg).mul ((hμ.mul hb).sub hπ)
+  have hEc : Continuous fun x => Real.exp (-A x) := continuous_exp_neg_integral (hδ.add hμ) 0
+  have hqc : Continuous q := hEc.mul ((hμ.mul hb).sub hπ)
   have hQd (x : ℝ) : HasDerivAt (fun x => ∫ s in (0 : ℝ)..x, q s) (q x) x :=
     (hqc.integral_hasStrictDerivAt 0 x).hasDerivAt
   have hQc : Continuous fun x => ∫ s in (0 : ℝ)..x, q s :=
@@ -311,7 +310,7 @@ private theorem eqOn_twoStateReserve_of_hasDerivAt {δ μ π b W : ℝ → ℝ} 
     simp only [q, Pi.neg_apply]
     ring
   have hhc : ContinuousOn h (Icc 0 n) :=
-    (hW.mul (Real.continuous_exp.comp hAc.neg).continuousOn).add hQc.continuousOn
+    (hW.mul hEc.continuousOn).add hQc.continuousOn
   intro t ht
   have hconst : h t = h n := by
     rcases ht.2.eq_or_lt with rfl | htn
@@ -486,13 +485,11 @@ theorem integral_cond_twoStateFutureLoss_eq_twoStateReserve {Ω : Type*} [Measur
     refine ContinuousOn.congr (f := twoStateReserve (δ ∘ cl) (μ ∘ cl) (π ∘ cl - g ∘ cl) (b ∘ cl)
       n E) ?_ fun t ht => hV t ht
     have hr : Continuous fun u => (δ ∘ cl) u + (μ ∘ cl) u := hδc.add hμc
-    have hAd (x : ℝ) : HasDerivAt (fun x => ∫ u in (0 : ℝ)..x, (δ ∘ cl) u + (μ ∘ cl) u)
-        ((δ ∘ cl) x + (μ ∘ cl) x) x := (hr.integral_hasStrictDerivAt 0 x).hasDerivAt
     have hAc : Continuous fun x => ∫ u in (0 : ℝ)..x, (δ ∘ cl) u + (μ ∘ cl) u :=
-      continuous_iff_continuousAt.2 fun x => (hAd x).continuousAt
+      intervalIntegral.continuous_primitive (fun a c => hr.intervalIntegrable a c) 0
     have hqc : Continuous fun s => Real.exp (-∫ u in (0 : ℝ)..s, (δ ∘ cl) u + (μ ∘ cl) u) *
         ((μ ∘ cl) s * (b ∘ cl) s - (π ∘ cl - g ∘ cl) s) :=
-      (Real.continuous_exp.comp hAc.neg).mul ((hμc.mul hbc).sub (hπc.sub hgc))
+      (continuous_exp_neg_integral hr 0).mul ((hμc.mul hbc).sub (hπc.sub hgc))
     have hIc : Continuous fun x => ∫ s in x..n, Real.exp (-∫ u in (0 : ℝ)..s,
         (δ ∘ cl) u + (μ ∘ cl) u) * ((μ ∘ cl) s * (b ∘ cl) s - (π ∘ cl - g ∘ cl) s) := by
       have h := intervalIntegral.continuous_primitive (μ := volume)

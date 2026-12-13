@@ -92,6 +92,25 @@ theorem opt_eq_iInf [Fintype J] (f : I → ℝ) (c : I → J → ℝ)
     (P : (I → ℝ) → (I → J → ℝ) → Prop) :
     opt f c P = ⨅ y, ⨅ x, ⨅ (_ : P y x), (cost f c y x : EReal) := by simp only [opt]
 
+/-- For finite facilities and customers with fixed real costs `f` and `c`, if every point
+satisfying `P` satisfies `Q`, then the optimum over `Q` is at most the optimum over `P`. -/
+private theorem opt_anti [Fintype J] (f : I → ℝ) (c : I → J → ℝ)
+    {P Q : (I → ℝ) → (I → J → ℝ) → Prop} (hPQ : ∀ y x, P y x → Q y x) :
+    opt f c Q ≤ opt f c P := by
+  rw [opt_eq_iInf f c Q, opt_eq_iInf f c P]
+  exact iInf_mono fun y => biInf_mono (hPQ y)
+
+/-- For finite facilities with decidable equality, let `(y, x)` be mixed feasible and let `a`
+assign every customer `j` to a facility with `0 < x (a j) j`. Then the set `S` of facilities
+with `y i = 1` contains every `a j`, and `y` is the indicator of `S`. -/
+private theorem exists_open_finset [DecidableEq I] {y : I → ℝ} {x : I → J → ℝ}
+    (h : MixedFeasible y x) {a : J → I} (ha : ∀ j, a j ∈ univ.filter fun i => 0 < x i j) :
+    ∃ S : Finset I, (∀ j, a j ∈ S) ∧ ∀ i, y i = if i ∈ S then 1 else 0 := by
+  refine ⟨univ.filter (fun i => y i = 1), fun j => mem_filter.mpr ⟨mem_univ _, ?_⟩, fun i => ?_⟩
+  · exact (h.opening_binary (a j)).resolve_left fun h0 =>
+      (mem_filter.mp (ha j)).2.not_ge (h0 ▸ h.relaxed.assignment_le_opening (a j) j)
+  · rcases h.opening_binary i with hi | hi <;> simp [hi]
+
 /-- **Formulation and LP lower bound for uncapacitated facility location.** For finite facilities
 and a nonempty finite customer type, let real opening costs $f_i$ and assignment costs $c_{ij}$ be
 nonnegative. Binary feasible points (one assignment per customer, $x_{ij} \le y_i$) encode a set
@@ -149,26 +168,14 @@ theorem uncapacitated_facility_location_lp_bounds [Fintype J] [DecidableEq I] [N
       apply le_antisymm _ (hx i j)
       exact le_of_not_gt fun hi => hn ⟨i, mem_filter.mpr ⟨mem_univ i, hi⟩⟩
     simpa [hz] using hsum j
-  have binary_open (y : I → ℝ) (x : I → J → ℝ) (h : MixedFeasible y x) {i : I} {j : J}
-      (hp : 0 < x i j) : y i = 1 := by
-    rcases h.opening_binary i with h0 | h1
-    · exact False.elim (hp.not_ge (h0 ▸ h.relaxed.assignment_le_opening i j))
-    · exact h1
   have hround (y : I → ℝ) (x : I → J → ℝ) (h : MixedFeasible y x) :
       ∃ xr, IntegralFeasible y xr ∧ cost f c y xr ≤ cost f c y x := by
     have hmin (j : J) := exists_min_image _ (fun i => c i j)
       (supported x h.relaxed.assignment_sum h.relaxed.assignment_nonneg j)
     choose a ha hca using hmin
-    let S := univ.filter fun i => y i = 1
-    have haS (j : J) : a j ∈ S := mem_filter.mpr
-      ⟨mem_univ _, binary_open y x h (mem_filter.mp (ha j)).2⟩
-    have hy : (fun i => if i ∈ S then (1 : ℝ) else 0) = y := by
-      funext i
-      rcases h.opening_binary i with h0 | h1
-      · simp [S, h0]
-      · simp [S, h1]
+    obtain ⟨S, haS, hy⟩ := exists_open_finset h ha
     let xr (i : I) (j : J) : ℝ := if i = a j then 1 else 0
-    refine ⟨xr, hy ▸ integral_of_assign S a haS, ?_⟩
+    refine ⟨xr, (funext hy).symm ▸ integral_of_assign S a haS, ?_⟩
     simp only [cost_apply]
     apply add_le_add_right
     apply sum_le_sum
@@ -180,18 +187,16 @@ theorem uncapacitated_facility_location_lp_bounds [Fintype J] [DecidableEq I] [N
     by_cases hi : 0 < x i j
     · exact mul_le_mul_of_nonneg_right (hca j i (mem_filter.mpr ⟨mem_univ _, hi⟩)) hi.le
     · simp [le_antisymm (le_of_not_gt hi) (h.relaxed.assignment_nonneg i j)]
-  refine ⟨?_, ?_, hround, ?_, ?_, ?_⟩
+  have relaxed_le_integral : opt f c RelaxedFeasible ≤ opt f c IntegralFeasible :=
+    opt_anti f c fun _ _ h => h.mixed.relaxed
+  refine ⟨?_, ?_, hround, ?_, relaxed_le_integral, ?_⟩
   · intro y x
     constructor
     · intro h
       have hchoose (j : J) := supported x h.mixed.relaxed.assignment_sum
         h.mixed.relaxed.assignment_nonneg j
       choose a ha using hchoose
-      let S := univ.filter fun i => y i = 1
-      have hy (i : I) : y i = if i ∈ S then 1 else 0 := by
-        rcases h.mixed.opening_binary i with h0 | h1
-        · simp [S, h0]
-        · simp [S, h1]
+      obtain ⟨S, haS, hy⟩ := exists_open_finset h.mixed ha
       have ha1 (j : J) : x (a j) j = 1 := by
         rcases h.assignment_binary (a j) j with h0 | h1
         · exact False.elim (ne_of_gt (mem_filter.mp (ha j)).2 h0)
@@ -209,8 +214,7 @@ theorem uncapacitated_facility_location_lp_bounds [Fintype J] [DecidableEq I] [N
         by_cases hi : i = a j
         · simpa [hi] using ha1 j
         · simpa [hi] using hother j i hi
-      refine ⟨S, a, fun j => mem_filter.mpr ⟨mem_univ _,
-        binary_open y x h.mixed (mem_filter.mp (ha j)).2⟩, hy, hx, ?_⟩
+      refine ⟨S, a, haS, hy, hx, ?_⟩
       simp only [cost_apply, hy, hx, mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ, ite_true]
       rw [← sum_filter, filter_mem_eq_inter, univ_inter]
     · rintro ⟨S, a, ha, hy, hx, _⟩
@@ -224,15 +228,11 @@ theorem uncapacitated_facility_location_lp_bounds [Fintype J] [DecidableEq I] [N
     obtain ⟨j⟩ := ‹Nonempty J›
     simpa using h.mixed.relaxed.assignment_sum j
   · apply le_antisymm
-    · rw [opt_eq_iInf f c IntegralFeasible]
-      exact le_iInf fun y => le_iInf fun x => le_iInf fun h => opt_le MixedFeasible y x h.mixed
+    · exact opt_anti f c fun _ _ h => h.mixed
     · rw [opt_eq_iInf f c MixedFeasible]
       refine le_iInf fun y => le_iInf fun x => le_iInf fun h => ?_
       obtain ⟨xr, hr, hcost⟩ := hround y x h
       exact (opt_le IntegralFeasible y xr hr).trans (EReal.coe_le_coe_iff.mpr hcost)
-  · rw [opt_eq_iInf f c IntegralFeasible]
-    exact le_iInf fun y => le_iInf fun x => le_iInf fun h =>
-      opt_le RelaxedFeasible y x h.mixed.relaxed
   · intro v w z hw hz hvc hwf d
     let D : Set ((I → ℝ) × (I → J → ℝ)) :=
       {p | (∀ i, 0 ≤ p.1 i) ∧ (∀ i j, 0 ≤ p.2 i j) ∧ ∀ j, ∑ i, p.2 i j = 1}
@@ -289,10 +289,7 @@ theorem uncapacitated_facility_location_lp_bounds [Fintype J] [DecidableEq I] [N
         (sum_nonneg fun j _ => sum_nonneg fun i _ =>
           mul_nonneg (hc i j) (h.mixed.relaxed.assignment_nonneg i j))
     have hbot : opt f c IntegralFeasible ≠ ⊥ := ne_bot_of_le_ne_bot (by simp) hn
-    have hdi : (d : EReal) ≤ opt f c IntegralFeasible := hd.trans <| by
-      rw [opt_eq_iInf f c IntegralFeasible]
-      exact le_iInf fun y => le_iInf fun x => le_iInf fun h =>
-        opt_le RelaxedFeasible y x h.mixed.relaxed
+    have hdi : (d : EReal) ≤ opt f c IntegralFeasible := hd.trans relaxed_le_integral
     rw [← EReal.coe_toReal htop hbot, EReal.coe_le_coe_iff] at hdi
     exact sub_le_sub_left hdi _
 
