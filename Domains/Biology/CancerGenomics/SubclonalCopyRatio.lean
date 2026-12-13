@@ -170,6 +170,13 @@ theorem subclonalMixCopy_sub_two (n : ℝ) (c : ℕ) (s : ℝ) :
   unfold subclonalMixCopy
   ring
 
+/-- The subclonal mixture copy number is symmetric in the non-tumour fraction and the subclonal
+fraction: `subclonalMixCopy n c s = subclonalMixCopy s c n` for all real `n` and `s`. -/
+private theorem subclonalMixCopy_comm (n : ℝ) (c : ℕ) (s : ℝ) :
+    subclonalMixCopy n c s = subclonalMixCopy s c n := by
+  unfold subclonalMixCopy
+  ring
+
 /-- **Normal admixture raises the mixture copy number of a loss** (derived from Adalsteinsson et
 al. 2017, Eq. 2). For a copy number `c < 2` and a subclonal fraction `s < 1`, the subclonal
 mixture copy number `n ↦ subclonalMixCopy n c s = 2n + 2s(1 - n) + (1 - s)(1 - n)c` is strictly
@@ -177,14 +184,7 @@ increasing in the non-tumour fraction `n` on all of `ℝ`: a lower tumour fracti
 same direction as subclonality does (`strictMono_subclonalMixCopy`). -/
 theorem strictMono_subclonalMixCopy_nonTumour (hs : s < 1) (hc : c < 2) :
     StrictMono fun n => subclonalMixCopy n c s := by
-  intro a b hab
-  have hc' : (c : ℝ) < 2 := by exact_mod_cast hc
-  have key : subclonalMixCopy b c s - subclonalMixCopy a c s = (b - a) * (1 - s) * (2 - c) := by
-    unfold subclonalMixCopy
-    ring
-  have := mul_pos (mul_pos (sub_pos.2 hab) (sub_pos.2 hs)) (sub_pos.2 hc')
-  simp only
-  linarith
+  simpa only [subclonalMixCopy_comm _ c s] using strictMono_subclonalMixCopy hs hc
 
 /-- **Normal admixture lowers the mixture copy number of a gain** (derived from Adalsteinsson et
 al. 2017, Eq. 2). For a copy number `2 < c` and a subclonal fraction `s < 1`, the subclonal
@@ -193,14 +193,7 @@ decreasing in the non-tumour fraction `n` on all of `ℝ`: a lower tumour fracti
 same direction as subclonality does (`strictAnti_subclonalMixCopy`). -/
 theorem strictAnti_subclonalMixCopy_nonTumour (hs : s < 1) (hc : 2 < c) :
     StrictAnti fun n => subclonalMixCopy n c s := by
-  intro a b hab
-  have hc' : (2 : ℝ) < c := by exact_mod_cast hc
-  have key : subclonalMixCopy a c s - subclonalMixCopy b c s = (b - a) * (1 - s) * (c - 2) := by
-    unfold subclonalMixCopy
-    ring
-  have := mul_pos (mul_pos (sub_pos.2 hab) (sub_pos.2 hs)) (sub_pos.2 hc')
-  simp only
-  linarith
+  simpa only [subclonalMixCopy_comm _ c s] using strictAnti_subclonalMixCopy hs hc
 
 /-- **Equal mixture copy numbers of a subclonal and a clonal event** (derived from Adalsteinsson
 et al. 2017, Eqs. 1 and 2). An event of copy number `c` carried by a fraction `1 - s` of the
