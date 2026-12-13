@@ -23,6 +23,11 @@
 - [The l = 1 representation is irreducible](l-one-irreducible.md)
 - [Representation dimensions 2l + 1 for l = 0, 1/2, 1](angular-momentum-rep-dimensions.md)
 
+## Tensor operators and time reversal
+
+- [Wigner–Eckart theorem for molecular spherical tensor operators](wigner-eckart-theorem-for-molecular-tensors.md)
+- [Kramers' degeneracy theorem for odd-electron molecular systems](kramers-degeneracy-theorem.md)
+
 ## Rigid rotor and spherical harmonics
 
 - [Rigid-rotor energy levels](rigid-rotor-energy.md)

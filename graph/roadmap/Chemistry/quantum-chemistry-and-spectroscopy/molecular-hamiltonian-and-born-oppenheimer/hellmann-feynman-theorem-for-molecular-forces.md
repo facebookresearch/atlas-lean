@@ -18,18 +18,18 @@ Undergraduate/graduate quantum chemistry. Feynman's electrostatic theorem: once 
 
 ## Depends on
 
-- [Clamped-nuclei electronic Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
-- [Born–Oppenheimer potential energy surface](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
+- [Clamped-nuclei electronic Hamiltonian](clamped-nuclei-electronic-hamiltonian.md)
+- [Born–Oppenheimer potential energy surface](born-oppenheimer-potential-energy-surface.md)
 
 ## Proof depends on
 
-- [Clamped-nuclei electronic Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
-- [Born–Oppenheimer potential energy surface](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
+- [Clamped-nuclei electronic Hamiltonian](clamped-nuclei-electronic-hamiltonian.md)
+- [Born–Oppenheimer potential energy surface](born-oppenheimer-potential-energy-surface.md)
 
 ## Expansion
 
-Part 1: write $\psi_0=\psi(\lambda_0)$; since $H_0$ is symmetric on $\mathcal D$, $(E(\lambda)-E(\lambda_0))\braket{\psi_0,\psi(\lambda)}=\braket{\psi_0,(V(\lambda)-V(\lambda_0))\psi(\lambda)}$. Divide by $\lambda-\lambda_0$ and use $\braket{\psi_0,\psi(\lambda)}\to1$. Part 2: by the variational principle $E(R)\le f(R)$, where $f(R)=\braket{\psi,H_e(R)\psi}+\sum_{A<B}Z_AZ_B|R_A-R_B|^{-1}=E(R^0)-\sum_AZ_A\int\rho(x)\big(|x-R_A|^{-1}-|x-R^0_A|^{-1}\big)dx+\cdots$, with equality at $R^0$. The Newtonian potential of $\rho\in L^1\cap L^\infty$ is $C^1$, so $f$ is differentiable, and $f-E\ge0$ has a minimum at $R^0$, forcing $\nabla E(R^0)=\nabla f(R^0)$, which is the displayed formula. Needed: boundedness of densities of Coulomb eigenfunctions, $C^1$ regularity of Newtonian potentials of bounded integrable densities, and (for the parenthetical) real analyticity of a nondegenerate ground-state energy in $R$.
+Part 1: write $\psi_0=\psi(\lambda_0)$; since $H_0$ is symmetric on $\mathcal D$, $(E(\lambda)-E(\lambda_0))\braket{\psi_0,\psi(\lambda)}=\braket{\psi_0,(V(\lambda)-V(\lambda_0))\psi(\lambda)}$. Divide by $\lambda-\lambda_0$ and use $\braket{\psi_0,\psi(\lambda)}\to1$. Part 2: by the variational principle $E(R)\le f(R)$, where $f(R)=\braket{\psi,H_e(R)\psi}+\sum_{A<B}Z_AZ_B|R_A-R_B|^{-1}=E(R^0)-\sum_AZ_A\int\rho(x)\big(|x-R_A|^{-1}-|x-R^0_A|^{-1}\big)dx+\cdots$, with equality at $R^0$. The Newtonian potential of $\rho\in L^1\cap L^\infty$ is $C^1$, so $f$ is differentiable, and $f-E\ge0$ has a minimum at $R^0$, forcing $\nabla E(R^0)=\nabla f(R^0)$, which is the displayed formula. A good expansion adds pages for the boundedness of one-electron densities of Coulomb eigenfunctions, the $C^1$ regularity of Newtonian potentials of bounded integrable densities, and (for the parenthetical) the real analyticity of a nondegenerate ground-state energy in $R$.
 
 ## Sources
 
-- R. P. Feynman, *Forces in Molecules*, Physical Review 56 (1939) 340–343, <https://doi.org/10.1103/physrev.56.340>.
+- R. P. Feynman, *Forces in Molecules*, Physical Review 56 (4) (1939) 340–343, <https://doi.org/10.1103/physrev.56.340>.

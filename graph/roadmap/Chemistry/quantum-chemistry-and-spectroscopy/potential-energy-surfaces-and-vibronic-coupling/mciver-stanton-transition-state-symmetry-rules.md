@@ -1,14 +1,13 @@
 # McIver–Stanton symmetry rules for chemical transition states
 
-At a transition state of a symmetric potential energy surface the transition vector spans a one-dimensional real representation of the transition-state symmetry group: it is symmetric under operations preserving reactant and product and antisymmetric under operations exchanging them, never degenerate.
+A symmetry of a transition state that fixes the transition vector fixes both the reactant and the product, and one that reverses it exchanges them. Hence a transition state between minima that are not symmetry-equivalent has no symmetry beyond what reactant and product share.
 
-Let $G$ be a finite group acting orthogonally on mass-weighted nuclear coordinates in $\mathbb R^m$ (rotations, reflections and permutations of identical nuclei), $U\subset\mathbb R^m$ open and $G$-invariant, and $V\in C^2(U,\mathbb R)$ with $V(gx)=V(x)$. Let $x^*$ be a transition state, a nondegenerate critical point of index $1$, with stabilizer $G_{x^*}$, and let the transition vector $v$ be a unit eigenvector of the unique negative eigenvalue of $\nabla^2V(x^*)$. Let $\gamma_\pm$ be the two steepest-descent branches ($\dot x=-\nabla V(x)$) leaving $x^*$ along $\pm v$, and assume each converges to a critical point $x_\pm$ (reactant and product minima). Then:
+Use the setting of [Pechukas's symmetry-conservation theorem](pechukas-reaction-path-symmetry-conservation.md): a finite group $G$ acting orthogonally on mass-weighted nuclear coordinates in $\mathbb R^m$, an open $G$-invariant set $U\subseteq\mathbb R^m$, a $G$-invariant potential $V\in C^2(U,\mathbb R)$, stabilizers $G_x=\{g\in G:gx=x\}$, a transition state $x^*$ (a nondegenerate critical point of index $1$), the homomorphism $\chi:G_{x^*}\to\{\pm1\}$ with $gv=\chi(g)v$ for a unit vector $v$ spanning the negative eigenspace of $\nabla^2V(x^*)$, and the steepest-descent branches $\gamma_+$, $\gamma_-$ leaving $x^*$ along $+v$ and $-v$. Part 2 of that theorem, that $v$ spans a one-dimensional real representation of $G_{x^*}$ and each $g\in G_{x^*}$ maps $\gamma_+$ onto $\gamma_{\chi(g)}$, contains the original rules of Stanton and McIver. Assume moreover that each branch, parametrized as a solution of $\dot x=-\nabla V(x)$, converges as $t\to\infty$ to a point $x_\pm\in U$ (the reactant and product minima). Then:
 
-1. $gv=\chi(g)v$ for $g\in G_{x^*}$, where $\chi:G_{x^*}\to\{\pm1\}$ is a homomorphism; so $v$ spans a real one-dimensional representation and never belongs to a degenerate irreducible representation of $G_{x^*}$.
-2. $\chi(g)=1$ iff $g$ maps each branch to itself, and then $g$ fixes both branches pointwise and $g\in G_{x_+}\cap G_{x_-}$; $\chi(g)=-1$ iff $g$ exchanges the branches, and then $gx_+=x_-$.
-3. Consequently $\ker\chi\subseteq G_{x_+}\cap G_{x_-}$ and $[G_{x^*}:\ker\chi]\le2$. Assume moreover $x_+\ne x_-$. Then $\chi$ is nontrivial if and only if some $g\in G_{x^*}$ satisfies $gx_+=x_-$, in which case the reaction is an identity reaction and $[G_{x^*}:\ker\chi]=2$; otherwise (in particular if reactant and product are not symmetry-equivalent) $G_{x^*}=\ker\chi\subseteq G_{x_+}\cap G_{x_-}$. The hypothesis $x_+\ne x_-$ cannot be dropped: on a tilted Mexican-hat surface with trivial symmetry group, both branches from the saddle on the rim descend to the same minimum, so the identity maps $x_+$ to $x_-$ while $\chi$ is trivial.
+1. (Endpoints.) If $g\in G_{x^*}$ and $\chi(g)=1$, then $g\in G_{x_+}\cap G_{x_-}$. If $\chi(g)=-1$, then $gx_+=x_-$ and $gx_-=x_+$. In particular $\ker\chi\subseteq G_{x_+}\cap G_{x_-}$, and $\ker\chi$ has index at most $2$ in $G_{x^*}$.
+2. (Identity reactions.) Assume $x_+\ne x_-$. Then $\chi$ is nontrivial if and only if $gx_+=x_-$ for some $g\in G_{x^*}$; in that case the reaction is an identity reaction, with reactant and product related by a symmetry of the transition state, and $\ker\chi$ has index exactly $2$ in $G_{x^*}$. Otherwise, in particular whenever reactant and product are not related by any element of $G_{x^*}$, $G_{x^*}=\ker\chi\subseteq G_{x_+}\cap G_{x_-}$. The hypothesis $x_+\ne x_-$ cannot be dropped: on a tilted Mexican-hat surface with trivial symmetry group, both branches from the saddle on the rim descend to the same minimum, so the identity maps $x_+$ to $x_-$ while $\chi$ is trivial.
 
-Corollary: a critical point at which the Hessian's negative eigenspace carries a degenerate irreducible representation of the stabilizer cannot be a transition state; if its only negative eigenvalues come from such a representation, it has index at least $2$.
+Corollary: let $y\in U$ be a nondegenerate critical point of $V$ and suppose the negative eigenspace of $\nabla^2V(y)$ contains a nonzero $G_y$-invariant subspace on which $G_y$ acts irreducibly with dimension at least $2$. Then $y$ has index at least $2$, so it is not a transition state.
 
 ## Context
 
@@ -16,16 +15,17 @@ Graduate theoretical chemistry. These rules constrain the geometry of transition
 
 ## Depends on
 
-- [Murrell–Laidler index-1 theorem for chemical transition states](murrell-laidler-transition-state-index-theorem.md)
+- [Pechukas symmetry-conservation theorem for steepest-descent reaction paths](pechukas-reaction-path-symmetry-conservation.md)
 
 ## Proof depends on
 
-- [Pechukas symmetry-conservation theorem for steepest-descent reaction paths](pechukas-reaction-path-symmetry-conservation.md)
+None.
 
-## Expansion
+## Proof sketch
 
-For $g\in G_{x^*}$, $G$-invariance and orthogonality give $g\nabla^2V(x^*)g^{\mathsf T}=\nabla^2V(x^*)$, so $g$ preserves the one-dimensional negative eigenspace, giving $\chi$. By the Pechukas theorem $g$ maps the unstable curve of $x^*$ to itself, sending the branch tangent to $v$ to the branch tangent to $\chi(g)v$, and a branch-preserving element fixes the branch pointwise because $V$ is strictly decreasing along it; passing to limits gives $gx_\pm=x_\pm$ or $gx_+=x_-$. Part 3: if $x_+\ne x_-$ and $gx_+=x_-$, then $\chi(g)=1$ would force $gx_+=x_+$, so $\chi(g)=-1$; the converse is part 2. The corollary uses that a degenerate irreducible representation contributes at least two negative eigenvalues, while an index-$1$ point has one. Needed: equivariance of Hessians, the steepest-descent branches of an index-$1$ saddle and their symmetry, and the definition of transition state as a nondegenerate index-$1$ critical point.
+Part 1: for $g\in G_{x^*}$, $G$-invariance of $V$ and orthogonality of $g$ make $t\mapsto g\gamma_+(t)$ a solution of $\dot x=-\nabla V(x)$; by Pechukas's theorem its image is $\gamma_{\chi(g)}$, so it is a time translate of $\gamma_{\chi(g)}$, and letting $t\to\infty$ gives $gx_+=x_{\chi(g)}$. The same argument with $-v$ in place of $v$ gives $gx_-=x_{-\chi(g)}$. The kernel of a homomorphism onto a subgroup of $\{\pm1\}$ has index at most $2$. Part 2: if $x_+\ne x_-$ and $gx_+=x_-$, then $\chi(g)=1$ would give $gx_+=x_+\ne x_-$, so $\chi(g)=-1$; conversely $\chi(g)=-1$ gives $gx_+=x_-$ by part 1. If no such $g$ exists, $\chi$ is trivial and part 1 gives the inclusion. Corollary: the index of $y$ is the dimension of the negative eigenspace, which contains a subspace of dimension at least $2$.
 
 ## Sources
 
 - Richard E. Stanton and James W. McIver, *Group theoretical selection rules for the transition states of chemical reactions*, Journal of the American Chemical Society 97 (1975) 3632–3646, <https://doi.org/10.1021/ja00846a012>.
+- Philip Pechukas, *On simple saddle points of a potential surface, the conservation of nuclear symmetry along paths of steepest descent, and the symmetry of transition states*, The Journal of Chemical Physics 64 (1976) 1516–1521, <https://doi.org/10.1063/1.432370>; its abstract states the restriction of transition-state symmetry to the joint symmetry of reactant and product, with the exception of reactions between symmetry-related reactant and product.

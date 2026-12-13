@@ -8,6 +8,7 @@ Coulomb and exchange integrals, the Fock operator, the Hartree–Fock energy and
 - [Positive semidefiniteness of the two-electron integral matrix](two-electron-integrals-positive-semidefinite.md)
 - [Hartree–Fock equations](hartree-fock-equations.md)
 - [Roothaan–Hall equations](roothaan-hall-equations.md)
+- [Cancès–Le Bris convergence theorem for Roothaan and optimal-damping SCF iterations](cances-le-bris-scf-convergence-theorem.md)
 - [Koopmans' theorem](koopmans-theorem.md)
 - [Brillouin's theorem](brillouin-theorem.md)
 - [No unfilled shells in unrestricted Hartree–Fock theory](no-unfilled-shells-in-hartree-fock.md)

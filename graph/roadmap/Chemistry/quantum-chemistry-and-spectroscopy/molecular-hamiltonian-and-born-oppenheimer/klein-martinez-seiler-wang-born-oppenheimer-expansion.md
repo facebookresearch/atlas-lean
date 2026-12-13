@@ -20,18 +20,18 @@ Research level; the rigorous justification of the Born–Oppenheimer and harmoni
 
 ## Depends on
 
-- [Molecular Coulomb Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/molecular-coulomb-hamiltonian.md)
-- [Born–Oppenheimer potential energy surface](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
+- [Molecular Coulomb Hamiltonian](molecular-coulomb-hamiltonian.md)
+- [Born–Oppenheimer potential energy surface](born-oppenheimer-potential-energy-surface.md)
 
 ## Proof depends on
 
-- [Clamped-nuclei electronic Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
-- [Born–Oppenheimer potential energy surface](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
+- [Clamped-nuclei electronic Hamiltonian](clamped-nuclei-electronic-hamiltonian.md)
+- [Born–Oppenheimer potential energy surface](born-oppenheimer-potential-energy-surface.md)
 
 ## Expansion
 
-Let $\Pi(x)$ be the spectral projector of $\lambda(x)$ on $\Omega$, smooth by (H1)–(H2). Agmon-type estimates using (H3) localize low-lying eigenfunctions near $x_0$ up to $O(h^\infty)$. Reduce $H(h)$ by a Feshbach–Schur or Grushin problem onto $\operatorname{ran}\Pi$, obtaining an effective nuclear operator $-h^2\Delta+\lambda(x)+h^2W(x)+\cdots$ with smooth corrections from the derivatives of $\Pi$. Rescale $x=x_0+h^{1/2}y$ and Taylor expand: the operator becomes $\lambda(x_0)+h\big(K+h^{1/2}K_1+hK_2+\cdots\big)$, and Rayleigh–Schrödinger perturbation theory for the simple eigenvalue $e_k$ of $K$ yields formal series which the localization estimates turn into true asymptotics; the counting statement follows from a min–max comparison with the harmonic oscillator. Needed: Hunziker distortion and smoothness of electronic projectors, Agmon estimates, the Grushin reduction, the spectrum of the multidimensional harmonic oscillator, and semiclassical quasimode constructions.
+Let $\Pi(x)$ be the spectral projector of $\lambda(x)$ on $\Omega$, smooth by (H1)–(H2). Agmon-type estimates using (H3) localize low-lying eigenfunctions near $x_0$ up to $O(h^\infty)$. Reduce $H(h)$ by a Feshbach–Schur or Grushin problem onto $\operatorname{ran}\Pi$, obtaining an effective nuclear operator $-h^2\Delta+\lambda(x)+h^2W(x)+\cdots$ with smooth corrections from the derivatives of $\Pi$. Rescale $x=x_0+h^{1/2}y$ and Taylor expand: the operator becomes $\lambda(x_0)+h\big(K+h^{1/2}K_1+hK_2+\cdots\big)$, and Rayleigh–Schrödinger perturbation theory for the simple eigenvalue $e_k$ of $K$ yields formal series which the localization estimates turn into true asymptotics; the counting statement follows from a min–max comparison with the harmonic oscillator. A good expansion adds pages for the Hunziker distortion and the smoothness of electronic spectral projectors, Agmon estimates, the Grushin reduction, the spectrum of the multidimensional harmonic oscillator, and semiclassical quasimode constructions.
 
 ## Sources
 
-- M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion for polyatomic molecules*, Communications in Mathematical Physics 143 (1992) 607–639, <https://doi.org/10.1007/bf02099269>.
+- M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion for polyatomic molecules*, Communications in Mathematical Physics 143 (3) (1992) 607–639, <https://doi.org/10.1007/bf02099269>.

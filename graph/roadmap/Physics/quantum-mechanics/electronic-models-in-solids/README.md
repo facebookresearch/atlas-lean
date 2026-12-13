@@ -11,3 +11,4 @@ Periodic-lattice electronic band models and localized-carrier hopping models, wi
 - [Topological band theory](topological-band-theory/README.md)
 - [BCS superconductivity and Ginzburg–Landau theory](superconductivity-bcs-and-ginzburg-landau/README.md)
 - [Optimal hop radius in Mott's three-dimensional hopping model](mott-variable-range-hopping.md)
+- [Lieb's theorem on the ground-state spin of the half-filled Hubbard model](lieb-hubbard-ground-state-spin-theorem.md)

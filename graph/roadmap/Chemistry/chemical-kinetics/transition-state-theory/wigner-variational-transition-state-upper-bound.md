@@ -10,7 +10,7 @@ the canonical one-way flux through $S$ from the reactant side, where $\delta(s(q
 
 $$k_{\mathrm{exact}}\le k_{\mathrm{TST}}(S)\quad\text{for every dividing surface }S,\qquad k_{\mathrm{exact}}\le\inf_Sk_{\mathrm{TST}}(S).$$
 
-Equality $k_{\mathrm{exact}}=k_{\mathrm{TST}}(S)$ holds (when both are finite) if and only if, for almost every phase point $z\in S\times\mathbb R^f$ with $\dot s(z)>0$ with respect to the flux measure, the trajectory through $z$ came from $R$ and goes to $P$ without crossing $S$ again in either direction: there is no recrossing.
+Equality $k_{\mathrm{exact}}=k_{\mathrm{TST}}(S)$ holds (when both are finite) if and only if, for almost every phase point $z\in S\times\mathbb R^f$ with $\dot s(z)>0$ with respect to the flux measure, the trajectory through $z$ was in $R$ at some time before reaching $z$ and is in $P$ at some time after it, and on the segment between its last exit from $R$ before $z$ and its first entry into $P$ after $z$ it meets $S$ only at $z$: there is no recrossing within the reactive segment. Nothing is assumed about the trajectory before that exit from $R$ or after that entry into $P$.
 
 ## Context
 
@@ -18,17 +18,21 @@ Graduate chemical kinetics. Wigner's insight turned transition-state theory into
 
 ## Depends on
 
-- [Born–Oppenheimer potential energy surface](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
+- [Born–Oppenheimer potential energy surface](../../quantum-chemistry-and-spectroscopy/molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
 
 ## Proof depends on
 
 None.
 
+## Informally uses
+
+- [Liouville's theorem for Hamiltonian flows](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/liouville-theorem-for-hamiltonian-flows.md)
+
 ## Expansion
 
-The measure $\mu=e^{-\beta H}dq\,dp$ is invariant under $\phi_t$ by Liouville's theorem and conservation of $H$. Its flux measure on $S\times\mathbb R^f$, with density $\delta(s)\,(\dot s)_+$ for positive crossings, counts positive crossings of $S$ per unit time (a standard flux-counting formula for invariant measures). Along a reactive segment $s$ passes from negative to positive values, so it has at least one positive crossing; assigning each segment its first positive crossing defines an injection from reactive segments into positive crossings, giving the inequality. The difference $k_{\mathrm{TST}}(S)-k_{\mathrm{exact}}$ is the flux of positive crossings that are not first crossings of a reactive segment, which vanishes iff almost every positive crossing belongs to a reactive segment crossing $S$ exactly once. Needed: Liouville's theorem, the flux (Kac-type) counting formula for transversal sections of measure-preserving flows, and measurable selection of first crossings.
+The measure $\mu=e^{-\beta H}dq\,dp$ is invariant under $\phi_t$ by Liouville's theorem and conservation of $H$. Its flux measure on $S\times\mathbb R^f$, with density $\delta(s)\,(\dot s)_+$ for positive crossings, counts positive crossings of $S$ per unit time (a standard flux-counting formula for invariant measures). Along a reactive segment $s$ passes from negative to positive values, so it has at least one positive crossing; assigning each segment its first positive crossing defines an injection from reactive segments into positive crossings, giving the inequality. The difference $k_{\mathrm{TST}}(S)-k_{\mathrm{exact}}$ is the flux of positive crossings that are not first crossings of a reactive segment, which vanishes iff almost every positive crossing belongs to a reactive segment crossing $S$ exactly once. A good expansion adds pages for the flux (Kac-type) counting formula for transversal sections of measure-preserving flows, and measurable selection of first crossings.
 
 ## Sources
 
-- E. Wigner, *Calculation of the Rate of Elementary Association Reactions*, The Journal of Chemical Physics 5 (1937) 720–725, <https://doi.org/10.1063/1.1750107>.
-- James C. Keck, *Variational Theory of Reaction Rates*, Advances in Chemical Physics (1967) 85–121, <https://doi.org/10.1002/9780470140154.ch5>.
+- E. Wigner, *Calculation of the Rate of Elementary Association Reactions*, The Journal of Chemical Physics 5 (9) (1937) 720–725, <https://doi.org/10.1063/1.1750107>.
+- James C. Keck, *Variational Theory of Reaction Rates*, in I. Prigogine (ed.), Advances in Chemical Physics, vol. 13, Wiley, 1967, pp. 85–121, <https://doi.org/10.1002/9780470140154.ch5>.

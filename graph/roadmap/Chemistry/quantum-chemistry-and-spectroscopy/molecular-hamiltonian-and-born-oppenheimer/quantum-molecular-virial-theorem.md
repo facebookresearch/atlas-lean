@@ -18,17 +18,17 @@ Undergraduate/graduate quantum chemistry. The molecular virial theorem relates t
 
 ## Depends on
 
-- [Clamped-nuclei electronic Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
-- [Born–Oppenheimer potential energy surface](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
+- [Clamped-nuclei electronic Hamiltonian](clamped-nuclei-electronic-hamiltonian.md)
+- [Born–Oppenheimer potential energy surface](born-oppenheimer-potential-energy-surface.md)
 
 ## Proof depends on
 
-- [Clamped-nuclei electronic Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
-- [Born–Oppenheimer potential energy surface](../molecular-hamiltonian-and-born-oppenheimer/born-oppenheimer-potential-energy-surface.md)
+- [Clamped-nuclei electronic Hamiltonian](clamped-nuclei-electronic-hamiltonian.md)
+- [Born–Oppenheimer potential energy surface](born-oppenheimer-potential-energy-surface.md)
 
 ## Expansion
 
-For $\gamma>0$ let $\psi_\gamma(x)=\gamma^{3N/2}\psi(\gamma x)$, a normalized function in the domain. Coulomb homogeneity gives $\braket{\psi_\gamma,T\psi_\gamma}=\gamma^2\braket{T}$ and $\braket{\psi_\gamma,V_{R/\gamma}\psi_\gamma}=\gamma\braket{\psi,V_R\psi}$. By the variational principle, $E(R/\gamma)\le g(\gamma)=\gamma^2\braket{T}+\gamma\braket{V_R}$, with equality at $\gamma=1$. Hence $g(\gamma)-E(R/\gamma)$ has a minimum at $\gamma=1$, and since both terms are differentiable there, $g'(1)=\frac{d}{d\gamma}E(R/\gamma)|_{\gamma=1}=-\sum_AR_A\cdot\nabla_{R_A}E(R)$, which is the claim. Excited states satisfy the analogous identity with the Hellmann–Feynman force expectations in place of $\nabla E$; this requires the rigorous virial identity for eigenfunctions via the dilation generator. Needed: unitary dilations on $L^2(\mathbb R^{3N})$, the scaling of the Coulomb Hamiltonian, and the variational characterization of the ground-state energy.
+For $\gamma>0$ let $\psi_\gamma(x)=\gamma^{3N/2}\psi(\gamma x)$, a normalized function in the domain. Coulomb homogeneity gives $\braket{\psi_\gamma,T\psi_\gamma}=\gamma^2\braket{T}$ and $\braket{\psi_\gamma,V_{R/\gamma}\psi_\gamma}=\gamma\braket{\psi,V_R\psi}$. By the variational principle, $E(R/\gamma)\le g(\gamma)=\gamma^2\braket{T}+\gamma\braket{V_R}$, with equality at $\gamma=1$. Hence $g(\gamma)-E(R/\gamma)$ has a minimum at $\gamma=1$, and since both terms are differentiable there, $g'(1)=\frac{d}{d\gamma}E(R/\gamma)|_{\gamma=1}=-\sum_AR_A\cdot\nabla_{R_A}E(R)$, which is the claim. Excited states satisfy the analogous identity with the Hellmann–Feynman force expectations in place of $\nabla E$; this requires the rigorous virial identity for eigenfunctions via the dilation generator. A good expansion adds pages for unitary dilations on $L^2(\mathbb R^{3N})$, the scaling of the Coulomb Hamiltonian, and the variational characterization of the ground-state energy.
 
 ## Sources
 

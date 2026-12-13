@@ -27,4 +27,5 @@ Rates of chemical reactions and reactors: integrated rate laws and half-lives, t
 
 - [Plug-flow reactors](plug-flow-reactor/README.md)
 - [Residence-time distributions](residence-time-distributions/README.md)
+- [Transition-state theory](transition-state-theory/README.md)
 - [Turing patterns of the Brusselator](turing-patterns-of-the-brusselator/README.md)
