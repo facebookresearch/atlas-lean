@@ -1,0 +1,25 @@
+# Finite rooted trees suffice for IPC formulas in ∧, ∨, → and ¬
+
+Let $\varphi$ be a formula built from propositional variables with $\wedge$, $\vee$, $\to$ and $\neg$, where $\neg\psi$ stands for $\psi \to \bot$ as in [natural deduction for IPC](../natural-deduction-for-intuitionistic-propositional-logic.md). Then $\vdash \varphi$, that is, $\varphi$ is derivable from the empty context, if and only if $r \Vdash \varphi$ for every [Kripke model](../kripke-models-for-ipc.md) $(C, \le, \Vdash)$ such that
+
+- the set $C$ of states is finite;
+- $(C, \le)$ is a [tree](../../../../SetTheory/infinitary-combinatorics/aronszajn-suslin-and-special-trees/trees-in-set-theory/tree-set-theory.md): for every state $c$, the states $c'$ with $c' < c$ form a chain (as $C$ is finite, $<$ is well-founded);
+- $C$ has a least element $r$, the root.
+
+## Depends on
+
+- [Natural deduction for intuitionistic propositional logic](../natural-deduction-for-intuitionistic-propositional-logic.md)
+- [Kripke models for intuitionistic propositional logic](../kripke-models-for-ipc.md)
+- [Tree (set theory)](../../../../SetTheory/infinitary-combinatorics/aronszajn-suslin-and-special-trees/trees-in-set-theory/tree-set-theory.md)
+
+## Proof depends on
+
+- [Kripke soundness of intuitionistic propositional logic](../kripke-soundness-of-ipc.md)
+- [Finite model property of intuitionistic propositional logic](finite-model-property-of-ipc.md)
+- [Forcing is unchanged in generated submodels](generated-submodels-preserve-forcing.md)
+- [P-morphisms of Kripke models preserve forcing](p-morphisms-preserve-forcing.md)
+
+## Sources
+
+- J. Moschovakis, “Intuitionistic Logic”, *The Stanford Encyclopedia of Philosophy* (Summer 2024 Edition), E. N. Zalta and U. Nodelman (eds.), <https://plato.stanford.edu/archives/sum2024/entries/logic-intuitionistic/> (substantive revision of 16 December 2022), Section 5.1, the paragraph that begins “Propositional Kripke semantics is particularly simple”: the statement. Section 2.1 gives the propositional language, built from proposition letters with $\wedge$, $\vee$, $\to$ and $\neg$, and Section 2.2 relates the Hilbert-style system to natural deduction.
+- N. Bezhanishvili, *Lattices of intermediate and cylindric modal logics*, PhD thesis, University of Amsterdam, ILLC Dissertation Series DS-2006-02, 2006, Section 2.1.2, p. 17: a finite tree is a finite rooted Kripke frame in which the predecessors of every point form a chain, and Theorem 2.1.17, that IPC is complete with respect to the class of finite trees, which the text before it says follows by filtration and unravelling.
