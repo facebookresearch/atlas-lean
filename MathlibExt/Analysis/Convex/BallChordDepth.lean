@@ -16,10 +16,10 @@ import Mathlib.Geometry.Euclidean.Triangle
 /-!
 # Sharp clearance along a chord of a Euclidean ball
 
-A point a fraction $t$ along a chord lies deeper inside a closed Euclidean ball when its
-endpoints are farther apart. Stewart's theorem gives the distance bound; two boundary points
-of a planar disk realize it. Thus the guaranteed radius of a closed ball around that point
-is exact, including diameters and endpoint parameters.
+For a fixed parameter $t$, a lower bound on the separation of two points in a closed
+Euclidean ball gives a guaranteed clearance around the point a fraction $t$ between them.
+Stewart's theorem gives the bound; two boundary points of a planar disk attain it. The
+result includes diameters and endpoint parameters.
 -/
 
 public section
