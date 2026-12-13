@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Topology.Separation.CompletelyRegular
-public import Mathlib.Topology.TietzeExtension
+import Mathlib.Analysis.Complex.Tietze
 public import Mathlib.Topology.UnitInterval
 import Mathlib.Tactic
 
@@ -36,10 +36,11 @@ On a finite subset of any topological space, prescribed values in $[0,1]$ extend
 map on the entire space if and only if the data agree on any two sample points not distinguished
 by continuous interval-valued maps. Equivalently these points have the same Stone–Čech image.
 
-Source: Derived here for the mapping-space compactness question posed as an exercise in O. Viro,
+Source: Pointwise noncompactness for interval self-maps is posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§25x, Problem 25.11x, printed p. 136. -/
+§25x, Problem 25.11x, printed p. 136. The compact-open part is asked as a question. The
+result here for general domains is derived. -/
 theorem interpolate (F : Finset X) (v : X → I) : (∃ g : C(X, I), EqOn g v F) ↔
     ∀ x ∈ F, ∀ y ∈ F, stoneCechUnit x = stoneCechUnit y → v x = v y := by
   classical
@@ -55,12 +56,13 @@ theorem interpolate (F : Finset X) (v : X → I) : (∃ g : C(X, I), EqOn g v F)
     have hw : FactorsThrough w u := fun x y e =>
       h x.val x.property y.val y.property (congrArg Subtype.val e)
     let z := Function.extend u w (fun _ => (0 : I))
-    let a : C(S, ℝ) := ⟨fun x => (z x : ℝ), continuous_of_discreteTopology⟩
-    obtain ⟨b,hb,ha⟩ := a.exists_restrict_eq_forall_mem_of_closed (fun x => (z x).property)
-      (show (Icc (0 : ℝ) 1).Nonempty from ⟨0,by simp⟩) hS.isClosed
-    refine ⟨⟨fun x => ⟨b (stoneCechUnit x),hb _⟩,
-      (b.continuous.comp continuous_stoneCechUnit).subtype_mk _⟩,?_⟩
-    intro x hx; apply Subtype.ext
-    exact (DFunLike.congr_fun ha (u ⟨x,hx⟩)).trans (congrArg Subtype.val (hw.extend_apply _ ⟨x,hx⟩))
+    let a : C(S, I) := ⟨z, continuous_of_discreteTopology⟩
+    obtain ⟨b, hb⟩ := a.exists_restrict_eq hS.isClosed
+    refine ⟨b.comp ⟨stoneCechUnit, continuous_stoneCechUnit⟩, ?_⟩
+    intro x hx
+    change b (stoneCechUnit x) = v x
+    calc
+      _ = z (u ⟨x,hx⟩) := DFunLike.congr_fun hb (u ⟨x,hx⟩)
+      _ = _ := hw.extend_apply (fun _ => (0 : I)) ⟨x,hx⟩
 
 end ContinuousMap.IntervalCompactness

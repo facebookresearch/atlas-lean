@@ -27,19 +27,17 @@ Let $X$ be completely regular and Hausdorff. Under either the pointwise or the c
 topology, the space of continuous maps from $X$ to the unit interval is compact precisely when
 $X$ is discrete. The domain need not be finite.
 
-Source: Derived here for the mapping-space compactness question posed as an exercise in O. Viro,
+Source: Pointwise noncompactness for interval self-maps is posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§25x, Problem 25.11x, printed p. 136. -/
+§25x, Problem 25.11x, printed p. 136. The compact-open part is asked as a question. The
+result here for general domains is derived. -/
 theorem tychonoff (X : Type*) [TopologicalSpace X] [T35Space X] :
     (CompactSpace {g : X → I // Continuous g} ↔ DiscreteTopology X) ∧
     (CompactSpace C(X, I) ↔ DiscreteTopology X) := by
   have e (x : X) : stoneCechUnit ⁻¹' {stoneCechUnit x} = {x} := by
     ext y; exact injective_stoneCechUnit_of_t35Space.eq_iff
   simpa only [e, discreteTopology_iff_isOpen_singleton] using both_compact_iff X
-
-private lemma interval_connected : PreconnectedSpace I :=
-  isPreconnected_iff_preconnectedSpace.mp isPreconnected_Icc
 
 /-- **Neither the pointwise nor the compact-open space of interval self-maps is compact.**
 The space of continuous self-maps of the closed unit interval is noncompact in the topology
@@ -53,7 +51,7 @@ compact; the negative answer is given here. -/
 theorem interval_noncompact :
     ¬ CompactSpace {g : I → I // Continuous g} ∧ ¬ CompactSpace C(I, I) := by
   have hn : ¬ DiscreteTopology I := by
-    intro _; have := interval_connected
+    intro _
     have : Subsingleton I := subsingleton_of_preconnected_totallyDisconnected
     exact zero_ne_one (Subsingleton.elim (0 : I) 1)
   exact ⟨mt (tychonoff I).1.mp hn,mt (tychonoff I).2.mp hn⟩
@@ -70,7 +68,7 @@ lemma powers_tendsto : Tendsto (fun n => (powerMap n : I → I)) atTop (𝓝 spi
     simpa [powerMap,spike,h] using tendsto_pow_atTop_nhds_zero_of_lt_one t.property.1 hlt
 
 lemma spike_discontinuous : ¬ Continuous spike := by
-  intro h; have := interval_connected
+  intro h
   have pre : spike ⁻¹' Ioi (0 : I) = {1} := by ext t; by_cases ht : t = 1 <;> simp [spike,ht]
   have hopen : IsOpen ({1} : Set I) := pre ▸ isOpen_Ioi.preimage h
   have hall := (show IsClopen ({1} : Set I) from ⟨isClosed_singleton,hopen⟩).eq_univ

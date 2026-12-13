@@ -60,10 +60,11 @@ lemma cube_value (h : IsLocallyConstant (stoneCechUnit : X → StoneCech X)) (g 
 For an arbitrary topological space $X$, each of the two mapping spaces of continuous maps to
 $[0,1]$ is compact exactly when every fiber of $X\to\beta X$ is open in $X$.
 
-Source: Derived here for the compactness question posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
+Source: Pointwise noncompactness for interval self-maps is posed as an exercise in O. Viro,
+O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§25x, Problem 25.11x, printed p. 136. -/
+§25x, Problem 25.11x, printed p. 136. The compact-open part is asked as a question. The
+arbitrary-domain criterion is derived here. -/
 theorem both_compact_iff :
     (CompactSpace {g : X → I // Continuous g} ↔
       ∀ x : X, IsOpen (stoneCechUnit ⁻¹' {stoneCechUnit x})) ∧

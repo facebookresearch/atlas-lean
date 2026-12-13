@@ -31,10 +31,11 @@ private lemma equal_at {x y : X} (e : stoneCechUnit x = stoneCechUnit y) :
 For any space $X$, a function $v:X\to[0,1]$ belongs to the pointwise closure of the continuous
 maps exactly when $v$ is constant on each fiber of the canonical map $X\to\beta X$.
 
-Source: Derived here for the mapping-space compactness question posed as an exercise in O. Viro,
+Source: Pointwise noncompactness for interval self-maps is posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§25x, Problem 25.11x, printed p. 136. -/
+§25x, Problem 25.11x, printed p. 136. The compact-open part is asked as a question. The
+result here for general domains is derived. -/
 theorem closure_iff (v : X → I) : v ∈ closure {g : X → I | Continuous g} ↔
     FactorsThrough v stoneCechUnit := by
   constructor

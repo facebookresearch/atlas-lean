@@ -28,10 +28,11 @@ The closure inside $[0,1]^X$ of the continuous interval-valued maps is homeomorp
 product of copies of the interval indexed by the equivalence classes of points having the same
 Stone–Čech image. Pullback repeats a class coordinate at every point in that class.
 
-Source: Derived here for the mapping-space compactness question posed as an exercise in O. Viro,
+Source: Pointwise noncompactness for interval self-maps is posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§25x, Problem 25.11x, printed p. 136. -/
+§25x, Problem 25.11x, printed p. 136. The compact-open part is asked as a question. The
+result here for general domains is derived. -/
 def closureCube : (Q → I) ≃ₜ (closure {g : X → I | Continuous g}) where
   toFun u := ⟨u ∘ π,(closure_iff _).mpr fun _ _ h => congrArg u (Quotient.sound h)⟩
   invFun f q := f.val q.out
