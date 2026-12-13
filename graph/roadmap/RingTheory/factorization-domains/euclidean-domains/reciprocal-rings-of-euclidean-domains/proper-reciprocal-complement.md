@@ -1,4 +1,4 @@
-# A proper reciprocal complement is a discrete valuation ring
+# A proper reciprocal complement of a Euclidean domain is a discrete valuation ring
 
 Let $D$ be a commutative integral domain and $K=\operatorname{Frac}(D)$. Assume $D$ admits a Euclidean function in the sense of Definition 2.5: there is a map $f:D\setminus\{0\}\to\mathbb Z$ such that, for nonzero $a,b\in D$,
 
