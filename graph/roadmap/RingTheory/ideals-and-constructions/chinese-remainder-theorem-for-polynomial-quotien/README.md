@@ -2,6 +2,7 @@
 
 ## Ideal
 
+- [Swapping monic polynomial quotients](swapping-monic-polynomial-quotients/README.md)
 - [Chinese remainder theorem as an algebra isomorphism](quotient-inf-alg-equiv-pi-quotient.md)
 
 ## Adjoin Root
