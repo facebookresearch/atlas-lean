@@ -25,7 +25,12 @@ properties of a nonnegative function.
 ## Main results
 
 `WantedExt.Economics.VariationalInequalitiesAsOptimizationWanted.variationalInequality_optimization`
-  gives nonnegativity, the equality case, and the two minimum characterizations.
+  takes an extended-real function `f` on `EuclideanSpace ℝ (Fin n)` that is never `⊥`, is
+  finite somewhere, has convex epigraph and is lower semicontinuous, and any map `F` from the
+  effective domain of `f` to `EuclideanSpace ℝ (Fin n)`. It gives nonnegativity of the gap
+  `φ`, `φ v = 0` exactly at solutions of the variational inequality, existence of a solution
+  exactly when a zero minimum of `φ` is attained, and, when a solution exists, the solutions
+  are precisely the minimizers of `φ`.
 
 ## References
 
