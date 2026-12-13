@@ -14,4 +14,4 @@ $A'$. Then $\nu_1 = \nu_1'$ and $\nu_2 = \nu_2'$.
 
 ## Sources
 
-- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
