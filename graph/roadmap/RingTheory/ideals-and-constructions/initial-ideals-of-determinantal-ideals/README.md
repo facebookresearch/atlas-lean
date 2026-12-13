@@ -2,6 +2,7 @@
 
 - [Row-graded matrix of linear forms](conca-matrix.md)
 - [Ideal of 2-minors of a matrix](two-minors-ideal.md)
+- [Minimal-prime counts for adjacent minors](minimal-prime-counts-for-adjacent-minors/README.md)
 - [Initial ideal for a monomial order](initial-ideal.md)
 - [Square-free monomial ideal in the row grading](is-row-squarefree.md)
 - [Conca's conjecture on initial ideals of 2-minors of linear-form matrices](conca-squarefree-initial-ideal.md)
