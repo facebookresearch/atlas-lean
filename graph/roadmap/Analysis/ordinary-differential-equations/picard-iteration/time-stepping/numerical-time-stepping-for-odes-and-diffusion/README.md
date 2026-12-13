@@ -15,6 +15,7 @@
 ## D. Certified analytic-vs-numerical comparison
 
 - [Numeric error bound for explicit Euler on exponential decay](decay-euler-numeric-bound.md)
+- [Sharp Cayley errors on nonuniform time meshes](sharp-cayley-errors-on-nonuniform-time-meshes.md)
 
 ## E. Defects through the ten-step decay recurrence
 
