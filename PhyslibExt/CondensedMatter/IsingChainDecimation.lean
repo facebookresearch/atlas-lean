@@ -11,32 +11,47 @@ public import PhyslibExt.CondensedMatter.IsingChainTransferMatrix
 
 import Mathlib.Analysis.SpecialFunctions.Artanh
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Dynamics.FixedPoints.Topology
 import Mathlib.Topology.Order.MonotoneConvergence
+import PhyslibExt.CondensedMatter.IsingModel.GKS
 
 /-!
 # Exact decimation renormalization group of the Ising chain
+
+Summing out every other spin of the periodic zero-field Ising chain halves the chain and
+renormalizes its coupling.
+
+## i. Overview
 
 Summing out every other spin of the periodic zero-field Ising chain on `2 N` sites gives the
 Ising chain on `N` sites at the renormalized coupling `K' = R(K) = ½ log cosh 2K`, up to the
 factor `√(4 cosh 2K)` per remaining bond. In matrix form, the square of the zero-field transfer
 matrix at coupling `K` is `√(4 cosh 2K)` times the transfer matrix at `K'`, so the trace formula
 for the partition function gives the identity on rings. The renormalization map has no fixed
-point at a positive finite coupling, and every finite coupling flows to `0`.
+point at a positive finite coupling, and every nonnegative coupling flows to `0`.
 
-## Main results
+## ii. Key results
 
-* `StatMech.Ising.ising_chain_decimation_rg`: the decimation identity, the ring identity, the
-  renormalization equation of the free energy, and the fixed points and flow of `R`.
+- `StatMech.Ising.ising_chain_decimation_rg` : the decimation identity, the ring identity, the
+  renormalization equation of the free energy, and the fixed points and flow of `R`
 
-## References
+## iii. Table of contents
 
-* M. Kardar, *Statistical Mechanics II: Statistical Physics of Fields*, MIT OpenCourseWare 8.334,
+- A. The renormalized coupling
+- B. Decimation and the ring identity
+- C. The free energy
+- D. The flow of the renormalization map
+- E. The decimation renormalization group
+
+## iv. References
+
+- M. Kardar, *Statistical Mechanics II: Statistical Physics of Fields*, MIT OpenCourseWare 8.334,
   Spring 2014, Lecture 13, "Position space renormalization group", §V.B "Exact treatment in
-  d = 1", pp. 78–80.
-* D. R. Nelson and M. E. Fisher, "Soluble renormalization groups and scaling fields for
-  low-dimensional Ising systems", *Annals of Physics* 91 (1975), 226–274 (not read).
-* J. Cardy, *Scaling and Renormalization in Statistical Physics*, Cambridge University Press, 1996,
-  §3.1 (not read).
+  d = 1", pp. 78–80
+- D. R. Nelson and M. E. Fisher, "Soluble renormalization groups and scaling fields for
+  low-dimensional Ising systems", *Annals of Physics* 91 (1975), 226–274 (not read)
+- J. Cardy, *Scaling and Renormalization in Statistical Physics*, Cambridge University Press, 1996,
+  §3.1 (not read)
 -/
 
 @[expose] public section
@@ -45,6 +60,8 @@ open Filter Topology
 open WantedExt.Analysis.IsingChainTransferMatrixWanted
 
 namespace StatMech.Ising
+
+/-! ## A. The renormalized coupling -/
 
 -- `exp (R K)` is `√(cosh 2K)` for the renormalized coupling `R K = ½ log cosh 2K`.
 private lemma exp_renormalized (K : ℝ) :
@@ -78,6 +95,8 @@ private lemma renormalized_pos_lt {K : ℝ} (hK : 0 < K) :
   have := (Real.log_lt_iff_lt_exp (Real.cosh_pos _)).mpr hlt
   linarith
 
+/-! ## B. Decimation and the ring identity -/
+
 -- Summing one decimated spin: `2 cosh (K (τ + τ')) = √(4 cosh 2K) e^{R K τ τ'}` for spins `±1`.
 private lemma decimation {K τ τ' : ℝ} (hτ : τ = 1 ∨ τ = -1) (hτ' : τ' = 1 ∨ τ' = -1) :
     2 * Real.cosh (K * (τ + τ')) = Real.sqrt (4 * Real.cosh (2 * K)) *
@@ -103,11 +122,6 @@ private lemma decimation {K τ τ' : ℝ} (hτ : τ = 1 ∨ τ = -1) (hτ' : τ'
       show Real.log (Real.cosh (2 * K)) / 2 * -1 * -1 = Real.log (Real.cosh (2 * K)) / 2 by ring,
       hE, h4, mul_assoc, Real.mul_self_sqrt hc.le]
 
--- A single spin is `1` or `-1`.
-private lemma spin_cases (b : Bool) :
-    StatMech.Ising.spin id b = 1 ∨ StatMech.Ising.spin id b = -1 := by
-  cases b <;> simp [StatMech.Ising.spin]
-
 -- Decimation in matrix form: the square of the zero-field transfer matrix at coupling `K` is
 -- `√(4 cosh 2K)` times the transfer matrix at the renormalized coupling.
 private lemma transferMatrix_sq (K : ℝ) :
@@ -121,7 +135,8 @@ private lemma transferMatrix_sq (K : ℝ) :
   ext b b'
   rw [sq, Matrix.mul_apply, Fintype.sum_bool, Matrix.smul_apply, smul_eq_mul]
   simp only [hT]
-  rw [← decimation (spin_cases b) (spin_cases b'), Real.cosh_eq, ← Real.exp_add, ← Real.exp_add]
+  rw [← decimation (StatMech.Ising.spin_eq_pm id b) (StatMech.Ising.spin_eq_pm id b'), Real.cosh_eq,
+    ← Real.exp_add, ← Real.exp_add]
   cases b <;> cases b' <;> norm_num [StatMech.Ising.spin] <;> ring_nf
 
 -- The ring identity, from the trace formula of the transfer-matrix solution.
@@ -132,6 +147,8 @@ private lemma chainZ_two_mul (N : ℕ) [NeZero N] (K : ℝ) :
   rw [(ising_chain_transfer_matrix_solution.1 (2 * N) (by omega) K 0 1 one_pos).1,
     (ising_chain_transfer_matrix_solution.1 N hN _ 0 1 one_pos).1, pow_mul, transferMatrix_sq,
     smul_pow, Matrix.trace_smul, smul_eq_mul]
+
+/-! ## C. The free energy -/
 
 -- At zero field and unit inverse temperature, `λ₊ = 2 cosh K`, so `f(K) = -log (2 cosh K)`.
 private lemma freeEnergy_zero_field (K : ℝ) :
@@ -171,6 +188,8 @@ private lemma freeEnergy_renormalized (K : ℝ) :
     push_cast
     ring
   linarith
+
+/-! ## D. The flow of the renormalization map -/
 
 -- `R K → ∞` as `K → ∞`, since `R K ≥ K - ½ log 2`.
 private lemma tendsto_renormalized_atTop :
@@ -213,41 +232,38 @@ private lemma tendsto_iterate_renormalized {K : ℝ} (hK : 0 ≤ K) :
   have hcont : Continuous R :=
     ((Real.continuous_cosh.comp (continuous_const.mul continuous_id)).log
       fun x => (Real.cosh_pos _).ne').div_const 2
-  have hfix : R (⨅ n, R^[n] K) = ⨅ n, R^[n] K := by
-    have h1 := (hcont.tendsto _).comp hlim
-    have h2 : Tendsto (fun n => R^[n + 1] K) atTop (𝓝 (⨅ n, R^[n] K)) :=
-      hlim.comp (tendsto_add_atTop_nat 1)
-    simp only [Function.iterate_succ_apply'] at h2
-    exact tendsto_nhds_unique h1 h2
+  have hfix : Function.IsFixedPt R (⨅ n, R^[n] K) :=
+    isFixedPt_of_tendsto_iterate hlim hcont.continuousAt
   have h0 : ⨅ n, R^[n] K = 0 := by
     rcases hL.lt_or_eq with hpos | heq
-    · exact absurd hfix (renormalized_pos_lt hpos).2.ne
+    · exact absurd hfix.eq (renormalized_pos_lt hpos).2.ne
     · exact heq.symm
   rw [h0] at hlim
   exact hlim
 
+/-! ## E. The decimation renormalization group -/
+
 /-- **Exact decimation renormalization group of the 1D Ising chain.** For a coupling $K$, let
 $Z_N(K) = \sum_{\sigma \in \{-1, +1\}^N} \exp\big(K \sum_j \sigma_j \sigma_{j+1}\big)$ be the
 partition function of the zero-field Ising chain on the periodic ring of $N \ge 1$ sites
-(`chainZ N K 1 0`, at coupling $K$ and inverse temperature $1$), and let $f(K)$ be its free energy
-per spin (`freeEnergy K (1, 0)`), the limit of $-M^{-1} \log Z_M(K)$ (item 2). Let
+(`chainZ N K 1 0`, at coupling $K$ and inverse temperature $1$), where $j$ runs over the $N$ sites
+and $\sigma_{N+1} = \sigma_1$: for $N = 1$ the single bond joins the spin to itself, and for
+$N = 2$ the two spins are joined by two bonds. Let $f(K)$ be its free energy per spin
+(`freeEnergy K (1, 0)`), the limit of $-M^{-1} \log Z_M(K)$ (item 2), and let
 $R(K) = \tfrac12 \log \cosh 2K$.
 
 1. For every $K > 0$:
-   * the renormalized coupling $K' = R(K)$ is positive and satisfies $\tanh K' = \tanh^2 K$, and
-     it is the only real number that does;
-   * (the exact $b = 2$ decimation identity) for spins $\tau, \tau' \in \{-1, +1\}$,
-     $2 \cosh\big(K(\tau + \tau')\big) = (4 \cosh 2K)^{1/2} \exp(K' \tau \tau')$: this is the sum
-     over a decimated spin between the spins $\tau$ and $\tau'$;
-   * $Z_{2N}(K) = (4 \cosh 2K)^{N/2} Z_N(K')$ for every $N \ge 1$;
-   * $f(K) = -\tfrac12 \log\big(2 \sqrt{\cosh 2K}\big) + \tfrac12 f(K')$.
+    * the renormalized coupling $K' = R(K)$ is positive and satisfies $\tanh K' = \tanh^2 K$,
+      and it is the only real number that does;
+    * (the exact $b = 2$ decimation identity) for spins $\tau, \tau' \in \{-1, +1\}$,
+      $2 \cosh\big(K(\tau + \tau')\big) = (4 \cosh 2K)^{1/2} \exp(K' \tau \tau')$: this is the
+      sum over a decimated spin between the spins $\tau$ and $\tau'$;
+    * $Z_{2N}(K) = (4 \cosh 2K)^{N/2} Z_N(K')$ for every $N \ge 1$;
+    * $f(K) = -\tfrac12 \log\big(2 \sqrt{\cosh 2K}\big) + \tfrac12 f(K')$.
 2. For every real $K$, $-(M + 1)^{-1} \log Z_{M+1}(K)$ tends to $f(K)$ as $M \to \infty$.
-3. (Fixed points and flow.) On $[0, \infty)$ the only fixed point of $R$ is $0$, and
-   $R(K) \to \infty$ as $K \to \infty$, so $R$ extends continuously to $[0, \infty]$ with the
-   second fixed point $\infty$. For every $K > 0$, $0 < R(K) < K$, and for every $K \ge 0$ the
-   iterates $R^{(n)}(K)$ tend to $0$. So the fixed point $0$ ($T = \infty$) attracts every finite
-   coupling and is stable, every finite coupling flows away from $\infty$ ($T = 0$), which is
-   unstable, and there is no fixed point at a finite positive temperature.
+3. (Fixed points and flow.) On $[0, \infty)$ the only fixed point of $R$ is $0$;
+   $R(K) \to \infty$ as $K \to \infty$; for every $K > 0$, $0 < R(K) < K$; and for every $K \ge 0$
+   the iterates $R^{(n)}(K)$ tend to $0$.
 
 Source: M. Kardar, *Statistical Mechanics II: Statistical Physics of Fields*, MIT OpenCourseWare
 8.334, Spring 2014, Lecture 13, §V.B "Exact treatment in d = 1": the decimation of every other
