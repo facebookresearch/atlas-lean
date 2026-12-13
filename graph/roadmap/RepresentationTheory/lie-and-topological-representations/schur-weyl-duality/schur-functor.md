@@ -6,9 +6,11 @@ $$
 V\longmapsto \operatorname{Hom}_{S_n}(\pi,V^{\otimes n}).
 $$
 
-The Hom space consists of the $k$-linear maps intertwining the given action on $\pi$ with permutation of the tensor factors.
+The Hom space consists of the $k$-linear maps intertwining the given action on $\pi$ with permutation of the tensor factors. A linear map $f : V \to W$ goes to the map $\operatorname{Hom}_{S_n}(\pi,V^{\otimes n}) \to \operatorname{Hom}_{S_n}(\pi,W^{\otimes n})$ given by $\varphi \mapsto f^{\otimes n} \circ \varphi$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
 - [Linear map](../../../Algebra/modules/linear-map.md)
