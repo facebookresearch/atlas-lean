@@ -2,8 +2,6 @@
 
 On a Keplerian orbit, the annual-mean insolation at every latitude scales with eccentricity as $(1-e^2)^{-1/2}$ and does not depend on the longitude of perihelion. The whole planet receives equal energy over equal arcs of true longitude, so the astronomical summer and winter half-years deliver equal global totals despite their unequal lengths.
 
-## Statement
-
 A spherical planet of radius $R$ follows a Keplerian ellipse of semimajor axis $a$, eccentricity $e\in[0,1)$ and period $T_{\mathrm{yr}}$ around a star whose flux at distance $a$ is $S_0$. The obliquity is $\varepsilon$, and the longitude of perihelion, measured from the vernal equinox, is $\varpi$. Let $\lambda$ be the true longitude. The distance $r$ and solar declination $\delta$ satisfy
 
 $$
@@ -44,14 +42,14 @@ is independent of $\varpi$. It equals the total that latitude $-\varphi$ receive
 
 ## Depends on
 
-- [Global-mean solar input](../global-mean-solar-input/global-mean-solar-input-eq.md)
+- [Global mean solar input is a quarter of the solar constant](../global-mean-solar-input/global-mean-solar-input-eq.md)
 
 ## Proof depends on
 
-- [Global-mean solar input](../global-mean-solar-input/global-mean-solar-input-eq.md)
+- [Global mean solar input is a quarter of the solar constant](../global-mean-solar-input/global-mean-solar-input-eq.md)
 
 ## Sources
 
 - M. Milankovitch, *Kanon der Erdbestrahlung und seine Anwendung auf das Eiszeitenproblem*, Royal Serbian Academy, Belgrade, 1941.
-- A. L. Berger, Long-term variations of daily insolation and Quaternary climatic changes, *Journal of the Atmospheric Sciences* 35 (1978).
+- A. L. Berger, Long-term variations of daily insolation and Quaternary climatic changes, *Journal of the Atmospheric Sciences* 35 (1978), pp. 2362-2367, [DOI:10.1175/1520-0469(1978)035<2362:ltvodi>2.0.co;2](https://doi.org/10.1175/1520-0469(1978)035<2362:ltvodi>2.0.co;2).
 - R. T. Pierrehumbert, *Principles of Planetary Climate*, Cambridge University Press, 2010.

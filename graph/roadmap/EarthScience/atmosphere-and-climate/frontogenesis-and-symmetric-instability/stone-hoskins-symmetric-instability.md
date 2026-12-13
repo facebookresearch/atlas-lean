@@ -2,8 +2,6 @@
 
 A statically stable baroclinic zonal flow in thermal wind balance is unstable to along-flow-independent (symmetric) disturbances exactly when $fq<0$, where $q$ is its Ertel potential vorticity. For a uniformly sheared flow this is equivalent to $\mathrm{Ri}<1$.
 
-## Statement
-
 Consider an inviscid, non-diffusive Boussinesq fluid on an $f$-plane, $f\neq0$. The basic state is a steady zonal flow $U(y,z)$ with buoyancy $B(y,z)$, in thermal wind balance $f\,\partial_zU=-\partial_yB$, with uniform gradients. Define
 
 $$
@@ -44,17 +42,17 @@ It is attained exactly by wavevectors $(l,m)$ parallel to the eigenvector of $\l
 
 ## Depends on
 
-- [Thermal wind of a hydrostatic fluid](../../geophysical-fluid-dynamics/thermal-wind-balance/thermal-wind-of-hydrostatic.md)
-- [Ertel potential vorticity conservation](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/ertel-potential-vorticity-conservation.md)
-- [Eady baroclinic instability dispersion relation](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/eady-baroclinic-instability-dispersion.md)
+- [Thermal wind from hydrostatic and geostrophic balance](../../geophysical-fluid-dynamics/thermal-wind-balance/thermal-wind-of-hydrostatic.md)
+- [Ertel's potential vorticity theorem](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/ertel-potential-vorticity-conservation.md)
+- [Eady model of baroclinic instability and short-wave cutoff](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/eady-baroclinic-instability-dispersion.md)
 
 ## Proof depends on
 
-- [Thermal wind of a hydrostatic fluid](../../geophysical-fluid-dynamics/thermal-wind-balance/thermal-wind-of-hydrostatic.md)
-- [Eady baroclinic instability dispersion relation](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/eady-baroclinic-instability-dispersion.md)
+- [Thermal wind from hydrostatic and geostrophic balance](../../geophysical-fluid-dynamics/thermal-wind-balance/thermal-wind-of-hydrostatic.md)
+- [Eady model of baroclinic instability and short-wave cutoff](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/eady-baroclinic-instability-dispersion.md)
 
 ## Sources
 
-- P. H. Stone, On non-geostrophic baroclinic stability, *Journal of the Atmospheric Sciences* 23 (1966).
-- B. J. Hoskins, The role of potential vorticity in symmetric stability and instability, *Quarterly Journal of the Royal Meteorological Society* 100 (1974).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017.
+- P. H. Stone, On non-geostrophic baroclinic stability, *Journal of the Atmospheric Sciences* 23 (1966), pp. 390-400, [DOI:10.1175/1520-0469(1966)023<0390:ongbs>2.0.co;2](https://doi.org/10.1175/1520-0469(1966)023<0390:ongbs>2.0.co;2).
+- B. J. Hoskins, The role of potential vorticity in symmetric stability and instability, *Quarterly Journal of the Royal Meteorological Society* 100 (1974), pp. 480-482, [DOI:10.1002/qj.49710042520](https://doi.org/10.1002/qj.49710042520).
+- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

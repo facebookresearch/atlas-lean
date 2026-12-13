@@ -2,8 +2,6 @@
 
 In a forced, damped barotropic channel flow over topography, the low-order Charney–DeVore truncation can have three steady states for the same forcing: a stable high-index zonal state, a stable low-index blocked state near topographic Rossby resonance, and an unstable state between them. Saddle-node bifurcations bound the region where they coexist.
 
-## Statement
-
 Consider the quasi-geostrophic barotropic vorticity equation on a $\beta$-plane channel, periodic in $x$, with walls at $y=0,L$:
 
 $$
@@ -30,14 +28,14 @@ $$
 
 ## Depends on
 
-- [Quasi-geostrophic potential vorticity equation](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/quasi-geostrophic-potential-vorticity-equation.md)
-- [Geostrophic velocity](../../geophysical-fluid-dynamics/geostrophic-balance/geostrophic-velocity.md)
+- [Continuous three-dimensional quasi-geostrophic potential vorticity equation](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/quasi-geostrophic-potential-vorticity-equation.md)
+- [Off the equator, geostrophic balance determines the velocity](../../geophysical-fluid-dynamics/geostrophic-balance/geostrophic-velocity.md)
 
 ## Proof depends on
 
-- [Quasi-geostrophic potential vorticity equation](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/quasi-geostrophic-potential-vorticity-equation.md)
+- [Continuous three-dimensional quasi-geostrophic potential vorticity equation](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/quasi-geostrophic-potential-vorticity-equation.md)
 
 ## Sources
 
-- J. G. Charney and J. G. DeVore, Multiple flow equilibria in the atmosphere and blocking, *Journal of the Atmospheric Sciences* 36 (1979).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017.
+- J. G. Charney and J. G. DeVore, Multiple flow equilibria in the atmosphere and blocking, *Journal of the Atmospheric Sciences* 36 (1979), pp. 1205-1216, [DOI:10.1175/1520-0469(1979)036<1205:mfeita>2.0.co;2](https://doi.org/10.1175/1520-0469(1979)036<1205:mfeita>2.0.co;2).
+- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

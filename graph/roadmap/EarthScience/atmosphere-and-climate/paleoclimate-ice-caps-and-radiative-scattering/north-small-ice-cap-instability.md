@@ -2,8 +2,6 @@
 
 In the one-dimensional diffusive Budyko–Sellers energy-balance model with a step ice albedo, every equilibrium polar cap smaller than a finite critical size is unstable. A slowly warming climate therefore loses its last ice cap through a discontinuous jump to the ice-free state.
 
-## Statement
-
 Let $x=\sin(\text{latitude})\in[0,1]$ and assume hemispheric symmetry. Let $A$ and $B>0$ be the outgoing-radiation coefficients, $D>0$ the constant diffusivity, $Q>0$ the solar constant divided by four, and $S(x)>0$ a smooth normalized insolation distribution. Let the ice-edge temperature be $T_s$. Choose co-albedos $0<a_1<a_0$ and, for an ice edge $x_s\in(0,1)$, set $a(x;x_s)=a_0$ for $x<x_s$ and $a(x;x_s)=a_1$ for $x>x_s$. Steady states with ice edge $x_s$ satisfy
 
 $$
@@ -23,14 +21,14 @@ $$
 ## Depends on
 
 - [One-dimensional diffusive Budyko–Sellers energy-balance model](../budyko-sellers-energy-balance/one-dimensional-diffusive-budyko-sellers-ebm.md)
-- [Cahalan–North slope-stability theorem](../budyko-sellers-energy-balance/cahalan-north-slope-stability-theorem.md)
+- [Cahalan–North slope-stability theorem for diffusive energy-balance models](../budyko-sellers-energy-balance/cahalan-north-slope-stability-theorem.md)
 
 ## Proof depends on
 
 - [One-dimensional diffusive Budyko–Sellers energy-balance model](../budyko-sellers-energy-balance/one-dimensional-diffusive-budyko-sellers-ebm.md)
-- [Cahalan–North slope-stability theorem](../budyko-sellers-energy-balance/cahalan-north-slope-stability-theorem.md)
+- [Cahalan–North slope-stability theorem for diffusive energy-balance models](../budyko-sellers-energy-balance/cahalan-north-slope-stability-theorem.md)
 
 ## Sources
 
-- G. R. North, The small ice cap instability in diffusive climate models, *Journal of the Atmospheric Sciences* 41 (1984).
+- G. R. North, The small ice cap instability in diffusive climate models, *Journal of the Atmospheric Sciences* 41 (1984), pp. 3390-3395, [DOI:10.1175/1520-0469(1984)041<3390:tsicii>2.0.co;2](https://doi.org/10.1175/1520-0469(1984)041<3390:tsicii>2.0.co;2).
 - R. T. Pierrehumbert, *Principles of Planetary Climate*, Cambridge University Press, 2010.

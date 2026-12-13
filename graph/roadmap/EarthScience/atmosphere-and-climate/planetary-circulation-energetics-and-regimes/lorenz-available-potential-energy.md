@@ -2,8 +2,6 @@
 
 The available potential energy of a hydrostatic dry atmosphere is the excess of its total potential energy over the minimum reachable by adiabatic rearrangement of mass. The minimizer has horizontal isentropes, the excess is nonnegative, and it evolves through the Lorenz conversion and generation terms.
 
-## Statement
-
 Consider a dry, hydrostatic, ideal-gas atmosphere over a flat planetary surface $\mathcal{A}$ of area $|\mathcal{A}|$. Let $\kappa=R/c_p$ and reference pressure $p_0$, with potential temperature $\theta=T(p_0/p)^\kappa$ increasing with height. Describe the mass field by the pressure $p(\mathbf{x},\theta)$ on each isentrope. Below ground, follow Lorenz's convention $p(\mathbf{x},\theta)=p_s(\mathbf{x})$ for $\theta$ below the surface potential temperature. Then $\theta\mapsto p(\mathbf{x},\theta)$ is nonincreasing, and $\theta p^{1+\kappa}\to0$ as $\theta\to\infty$.
 
 1. (Total potential energy.) The sum of internal and gravitational energy is
@@ -48,5 +46,5 @@ None.
 
 ## Sources
 
-- E. N. Lorenz, Available potential energy and the maintenance of the general circulation, *Tellus* 7 (1955).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017.
+- E. N. Lorenz, Available potential energy and the maintenance of the general circulation, *Tellus* 7 (1955), pp. 157-167, [DOI:10.1111/j.2153-3490.1955.tb01148.x](https://doi.org/10.1111/j.2153-3490.1955.tb01148.x).
+- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

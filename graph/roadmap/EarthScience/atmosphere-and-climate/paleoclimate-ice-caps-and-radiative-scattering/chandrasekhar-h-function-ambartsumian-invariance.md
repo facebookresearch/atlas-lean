@@ -2,8 +2,6 @@
 
 For a semi-infinite plane-parallel atmosphere that scatters isotropically, Ambartsumian's invariance principle reduces diffuse reflection to Chandrasekhar's nonlinear $H$-equation. This gives closed-form expressions for the emergent intensity, the plane albedo and the spherical (Bond) albedo.
 
-## Statement
-
 Consider a semi-infinite, plane-parallel, homogeneous atmosphere with isotropic scattering and single-scattering albedo $\varpi_0\in(0,1]$. Parallel radiation of net flux $\pi F$ per unit area normal to the beam falls on the top at direction cosine $\mu_0\in(0,1]$. Write the diffusely reflected intensity in direction $\mu\in(0,1]$ as $I(\mu;\mu_0)=\frac{F}{4\mu}S(\mu,\mu_0)$.
 
 1. (Ambartsumian invariance.) Adding a thin layer of the same material on top leaves the reflected field unchanged. This forces the scattering function to satisfy
@@ -52,7 +50,7 @@ In the conservative case $\varpi_0=1$, all incident energy is reflected: $A_p\eq
 
 ## Depends on
 
-- [Explicit form of radiative transfer without scattering](../radiative-transfer-without-scattering/explicit-form.md)
+- [Explicit solution of the nonscattering transfer equation](../radiative-transfer-without-scattering/explicit-form.md)
 - [Well-posedness of radiative transfer in a scattering gray slab](../../../Analysis/partial-differential-equations/radiative-transfer-in-a-gray-slab/well-posedness-of-radiative-transfer-in-a-scattering-gray-slab.md)
 
 ## Proof depends on
@@ -62,5 +60,5 @@ In the conservative case $\varpi_0=1$, all incident energy is reflected: $A_p\eq
 ## Sources
 
 - V. A. Ambartsumian, Diffuse reflection of light by a foggy medium, *Comptes Rendus (Doklady) de l'Académie des Sciences de l'URSS* 38 (1943).
-- S. Chandrasekhar, *Radiative Transfer*, Clarendon Press, Oxford, 1950.
+- S. Chandrasekhar, *Radiative Transfer*, Clarendon Press, Oxford, 1950, pp. 498-498, [DOI:10.1002/qj.49707633016](https://doi.org/10.1002/qj.49707633016).
 - R. T. Pierrehumbert, *Principles of Planetary Climate*, Cambridge University Press, 2010.
