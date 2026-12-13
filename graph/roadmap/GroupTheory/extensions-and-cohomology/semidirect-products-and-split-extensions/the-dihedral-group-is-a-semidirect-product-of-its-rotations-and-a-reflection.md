@@ -1,6 +1,6 @@
 # The dihedral group is a semidirect product of its rotations and a reflection
 
-Let $n \ge 2$, let $D_n$ be the dihedral group of order $2n$, and write $r = r_1$ and $s = s_0$, so that $r$ has order $n$, $s$ has order $2$ and $s r s^{-1} = r^{-1}$. Then the cyclic subgroup $\langle r \rangle$ is normal in $D_n$, $\langle r \rangle \langle s \rangle = D_n$ and $\langle r \rangle \cap \langle s \rangle = \{1\}$, so that $D_n$ is the semidirect product of its subgroups $\langle r \rangle$ and $\langle s \rangle$: the map $(x, y) \mapsto xy$ is an isomorphism
+Let $n \ge 2$, let $D_n$ be the dihedral group of order $2n$, and write $r = r_1$ and $s = s_0$. Then $r$ has order $n$, $s$ has order $2$, $s r s^{-1} = r^{-1}$, the cyclic subgroup $\langle r \rangle$ is normal in $D_n$, $\langle r \rangle \langle s \rangle = D_n$ and $\langle r \rangle \cap \langle s \rangle = \{1\}$, and $D_n$ is the semidirect product of its subgroups $\langle r \rangle$ and $\langle s \rangle$: the map $(x, y) \mapsto xy$ is an isomorphism
 
 $$
 \langle r \rangle \rtimes_\theta \langle s \rangle \to D_n,
