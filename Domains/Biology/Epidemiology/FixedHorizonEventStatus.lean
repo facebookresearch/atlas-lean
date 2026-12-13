@@ -44,9 +44,10 @@ Sources: Penn State, STAT 509 §5.2, “Special Considerations for Event Times�
 “Safety and Efficacy (Phase II) Studies: Survival Analysis”
 (https://online.stat.psu.edu/stat509/lesson/11/11.5).
 The equality cases follow from the specified event-wins-ties flag. -/
+@[nolint unusedArguments]
 noncomputable def fixedHorizonEventStatus :
     { classify : ℝ → (ℝ × Bool) → Option Bool //
-      ∀ (h T C : ℝ) (hh : 0 ≤ h) (hT : 0 ≤ T) (hC : 0 ≤ C),
+      ∀ (h T C : ℝ) (_hh : 0 ≤ h) (_hT : 0 ≤ T) (_hC : 0 ≤ C),
         let obs := censoredObsMap (T, C)
         (classify h obs = some true ↔ obs.1 ≤ h ∧ obs.2 = true) ∧
         (classify h obs = some false ↔ h < obs.1 ∨ obs.1 = h ∧ obs.2 = false) ∧
