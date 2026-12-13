@@ -19,14 +19,15 @@ namespace WantedExt.Biology.StatisticalGenetics.LeaveOneOutBLUPWanted
 
 open Matrix MathlibExt.Biology.StatisticalGenetics.BOLTLMM
 
-/-- The BLUP hat matrix `H = σ_g² K V⁻¹`, where `V = σ_g² K + σ_e² I` is `Model.V`; applied to
-the residuals `y - X β̂` it gives the in-sample BLUP `Model.blup`. -/
+/-- For a model with variance components $\sigma_g^2$ and $\sigma_\epsilon^2$ and relatedness matrix
+$K$, the matrix $H = \sigma_g^2 K V^{-1}$, where $V = \sigma_g^2 K + \sigma_\epsilon^2 I$. -/
 noncomputable def hatMatrix {n : ℕ} (M : Model n) : Matrix (Fin n) (Fin n) ℝ :=
   (M.σg2 • M.K) * M.V⁻¹
 
-/-- The BLUP of individual `k`'s genetic value from the other individuals' entries of `r`:
-`∑_{j ≠ k} σ_g² K k j ((V₋ₖ)⁻¹ r₋ₖ) j`, where `V₋ₖ` is `V` with row and column `k` deleted and
-`r₋ₖ` is `r` without its entry `k`, which is not used; the variance components are those of `M`. -/
+/-- For a model on $n + 1$ individuals with variance component $\sigma_g^2$, relatedness matrix $K$
+and marginal covariance $V$, a vector $r$ and an individual $k$, the number
+$\sigma_g^2 \sum_{j \ne k} K_{kj} [(V_{-k})^{-1} r_{-k}]_j$, where $V_{-k}$ is $V$ with row and
+column $k$ deleted and $r_{-k}$ is $r$ without its entry $k$. -/
 noncomputable def deletedBLUP {n : ℕ} (M : Model (n + 1)) (r : Fin (n + 1) → ℝ)
     (k : Fin (n + 1)) : ℝ :=
   (fun j => M.σg2 * M.K k (k.succAbove j)) ⬝ᵥ

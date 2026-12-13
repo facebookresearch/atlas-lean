@@ -1,5 +1,6 @@
 # Deleted BLUP
 
-The BLUP of individual `k`'s genetic value from the other individuals' entries of `r`:
-`∑_{j ≠ k} σ_g² K k j ((V₋ₖ)⁻¹ r₋ₖ) j`, where `V₋ₖ` is `V` with row and column `k` deleted and
-`r₋ₖ` is `r` without its entry `k`, which is not used; the variance components are those of `M`.
+For a model on $n + 1$ individuals with variance component $\sigma_g^2$, relatedness matrix $K$
+and marginal covariance $V$, a vector $r$ and an individual $k$, the number
+$\sigma_g^2 \sum_{j \ne k} K_{kj} [(V_{-k})^{-1} r_{-k}]_j$, where $V_{-k}$ is $V$ with row and
+column $k$ deleted and $r_{-k}$ is $r$ without its entry $k$.

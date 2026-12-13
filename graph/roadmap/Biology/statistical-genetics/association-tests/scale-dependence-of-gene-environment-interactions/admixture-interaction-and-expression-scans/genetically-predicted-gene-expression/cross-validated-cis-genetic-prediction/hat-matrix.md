@@ -1,4 +1,4 @@
 # Hat Matrix
 
-The BLUP hat matrix `H = σ_g² K V⁻¹`, where `V = σ_g² K + σ_e² I` is `Model.V`; applied to
-the residuals `y - X β̂` it gives the in-sample BLUP `Model.blup`.
+For a model with variance components $\sigma_g^2$ and $\sigma_\epsilon^2$ and relatedness matrix
+$K$, the matrix $H = \sigma_g^2 K V^{-1}$, where $V = \sigma_g^2 K + \sigma_\epsilon^2 I$.

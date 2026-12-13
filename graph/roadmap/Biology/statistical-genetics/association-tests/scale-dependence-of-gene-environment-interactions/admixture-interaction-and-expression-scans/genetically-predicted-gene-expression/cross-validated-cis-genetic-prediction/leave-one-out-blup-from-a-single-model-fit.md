@@ -16,7 +16,7 @@ $$y_{k,\,\mathrm{cvBLUP}} = \frac{y_{k,\,\mathrm{BLUP}} - H_{kk}\,\tilde y_k}{1 
 ## Remarks
 
 The source's claims beyond the statement above. GBAT (Methods, the sentence introducing
-Eq. (2)): "The cvBLUPs can therefore be calculated in linear time as:"
+Eq. (2)): "The cvBLUPs can therefore be calculated in linear time…"
 
 ## Expansion
 
