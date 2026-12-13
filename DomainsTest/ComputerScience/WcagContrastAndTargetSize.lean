@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import all MathlibExt.ComputerScience.WcagContrastAndTargetSize
+import all Domains.ComputerScience.WcagContrastAndTargetSize
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -34,7 +34,7 @@ SC 1.4.3, 1.4.6, 1.4.11, 2.5.5, and 2.5.8. The sRGB linearization is from
 IEC 61966-2-1:1999, *Default RGB colour space — sRGB*.
 -/
 
-namespace MathlibExtTest.ComputerScience.WcagContrastAndTargetSize
+namespace DomainsTest.ComputerScience.WcagContrastAndTargetSize
 
 open WCAG22
 
@@ -360,4 +360,4 @@ private theorem angle_corollary :
   obtain ⟨hlo, hhi⟩ := angle_of
   constructor <;> linarith
 
-end MathlibExtTest.ComputerScience.WcagContrastAndTargetSize
+end DomainsTest.ComputerScience.WcagContrastAndTargetSize
