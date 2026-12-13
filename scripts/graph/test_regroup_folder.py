@@ -3087,6 +3087,180 @@ class LinksSignalsAndLedger(unittest.TestCase):
         self.assertNotIn("more than 24", result.stdout)
 
 
+HOLDING = "Algebra/not-yet-classified"
+
+
+def holding(fixture: Fixture) -> dict[str, str]:
+    """A not-yet-classified folder in Algebra, which the subject's page lists: a page right in it, and a part holding a
+    topic folder of two pages and a topic page, whose modules (LooseOne, LooseTwo, LooseThree) the taxonomy does not
+    place. The article id of each page, by page."""
+    fixture.write("MathlibExt/Algebra/LooseOne.lean", module(["loose_one_a", "loose_one_b", "loose_one_c"]))
+    fixture.write("MathlibExt/Algebra/LooseTwo.lean", module(["loose_two"]))
+    fixture.write("MathlibExt/Algebra/LooseThree.lean", module(["loose_three"]))
+    fixture.write("graph/roadmap/Algebra/README.md", "# Algebra\n\nOperations.\n\n- [Polynomials](polynomials/README.md)\n"
+                  "- [Groups](groups/README.md)\n- [Unsorted yet](not-yet-classified/README.md)\n")
+    pages = {
+        f"{HOLDING}/README.md": ("# Unsorted yet\n\nTopics listed here until an editor places them.\n\n"
+                                 "- [Loose three](loose-three.md)\n\n## [Part 2 of 2](part-02/README.md)\n\n"
+                                 "- [Loose one](part-02/loose-one/README.md)\n- [Loose two](part-02/loose-two.md)\n", None),
+        f"{HOLDING}/loose-three.md": ("# Loose three\n\nThe statement loose_three.\n", "Ext.loose_three"),
+        f"{HOLDING}/part-02/README.md": ("# Part 2 of 2\n\n- [Loose one](loose-one/README.md)\n"
+                                         "- [Loose two](loose-two.md)\n", None),
+        f"{HOLDING}/part-02/loose-one/README.md": ("# Loose one\n\n- [Loose one a](loose-one-a.md)\n"
+                                                   "- [Loose one b](loose-one-b.md)\n", None),
+        f"{HOLDING}/part-02/loose-one/loose-one-a.md": ("# Loose one a\n\nThe statement loose_one_a.\n", "Ext.loose_one_a"),
+        f"{HOLDING}/part-02/loose-one/loose-one-b.md": ("# Loose one b\n\nThe statement loose_one_b.\n", "Ext.loose_one_b"),
+        f"{HOLDING}/part-02/loose-two.md": ("# Loose two\n\nThe statement loose_two.\n", "Ext.loose_two"),
+    }
+    ids = {page: fixture.add_page(page, text, declaration) for page, (text, declaration) in pages.items()}
+    fixture.base = fixture.commit("a not-yet-classified folder")
+    return ids
+
+
+PLACED = [{"topic": f"{HOLDING}/part-02/loose-one", "to": "Algebra/groups", "title": "Loose ones", "reason": "groups"},
+          {"topic": f"graph/roadmap/{HOLDING}/part-02/loose-two.md", "to": "Algebra/polynomials", "title": "Loose two"}]
+
+
+@unittest.skipUnless(shutil.which("git") and shutil.which("grep"), "git and grep are needed")
+class Place(unittest.TestCase):
+    """place: the plan of moving topics out of a not-yet-classified folder into fields, and what it refuses."""
+
+    def setUp(self) -> None:
+        self.fixture = Fixture(self)
+        self.ids = holding(self.fixture)
+
+    def place(self, lines: list, *flags: str, held: list[str] | None = None) -> subprocess.CompletedProcess:
+        plan = self.fixture.root.parent / f"{self.fixture.root.name}-plan.jsonl"
+        plan.write_text("".join((line if isinstance(line, str) else json.dumps(line)) + "\n" for line in lines))
+        self.addCleanup(plan.unlink, True)
+        extra = []
+        if held is not None:
+            ids = self.fixture.root.parent / f"{self.fixture.root.name}-held.txt"
+            ids.write_text("# live holds\n" + "".join(f"{article}\n" for article in held))
+            self.addCleanup(ids.unlink, True)
+            extra = ["--held", str(ids)]
+        return self.fixture.tool("place", HOLDING, "--plan", str(plan), *extra, *flags)
+
+    def refused(self, lines: list, message: str, held: list[str] | None = None) -> None:
+        result = self.place(lines, "--plan-only", held=held)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(message, result.stderr)
+        self.assertIn("(nothing written)", result.stderr)
+        self.assertEqual(self.fixture.status(), "")
+
+    def test_the_plan_moves_each_topic_into_its_field_and_places_its_modules(self) -> None:
+        result = self.place(PLACED, "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        out = result.stdout
+        self.assertIn(f"  {HOLDING}/part-02/loose-one/README.md -> Algebra/groups/loose-one/README.md\n", out)
+        self.assertIn(f"  {HOLDING}/part-02/loose-two.md -> Algebra/polynomials/loose-two.md\n", out)
+        folder, page = f"{HOLDING}/part-02/loose-one", f"{HOLDING}/part-02/loose-two"
+        for row in ({"folder": folder, "to": "Algebra/groups/loose-one", "article_id": self.ids[f"{folder}/README.md"]},
+                    {"page": f"{folder}/loose-one-a", "to": "Algebra/groups/loose-one/loose-one-a",
+                     "article_id": self.ids[f"{folder}/loose-one-a.md"]},
+                    {"page": f"{folder}/loose-one-b", "to": "Algebra/groups/loose-one/loose-one-b",
+                     "article_id": self.ids[f"{folder}/loose-one-b.md"]},
+                    {"page": page, "to": "Algebra/polynomials/loose-two", "article_id": self.ids[f"{page}.md"]}):
+            self.assertIn(f"  {json.dumps(row)}\n", out)
+        self.assertIn('ledger rows (4):', out)
+        # A topic folder whose name is not its title's slug keeps it with a "folder" key; a topic page needs none.
+        self.assertIn('  +   "MathlibExt/Algebra/LooseOne": {"to": "Algebra/groups", "title": "Loose ones", '
+                      '"folder": "loose-one"},\n', out)
+        self.assertIn('  +   "MathlibExt/Algebra/LooseTwo": {"to": "Algebra/polynomials", "title": "Loose two"},\n', out)
+        self.assertIn(f"  line 1: {folder} -> Algebra/groups/loose-one  title 'Loose ones'  (groups)\n", out)
+        self.assertIn("    moves 2 pages and 1 folders (the topic's own folder included)\n", out)
+        self.assertIn(f"  line 2: {page}.md -> Algebra/polynomials/loose-two.md  title 'Loose two'\n", out)
+        self.assertIn("    moves 1 pages and 0 folders\n", out)
+        self.assertIn("    Algebra/groups: 3 entries once placed\n", out)
+        self.assertIn("    Algebra/polynomials: 5 entries once placed\n", out)
+        # The part both topics leave is emptied; the folder keeps its own page, so it stays.
+        self.assertIn(f"  emptied, and removed with their folder pages and rows: {HOLDING}/part-02\n", out)
+        self.assertEqual(self.fixture.status(), "")
+
+    def test_a_plan_that_empties_the_folder_reports_its_item_on_the_subject_s_page(self) -> None:
+        lines = [*PLACED, {"topic": f"{HOLDING}/loose-three.md", "to": "Algebra/polynomials", "title": "Loose three"}]
+        result = self.place(lines, "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"  emptied, and removed with their folder pages and rows: {HOLDING}/part-02, {HOLDING}\n",
+                      result.stdout)
+        self.assertIn(f"    {HOLDING}: its item on Algebra/README.md goes too\n", result.stdout)
+        self.assertIn("    Algebra/polynomials: 6 entries once placed\n", result.stdout)
+
+    def test_held_pages_move_only_where_the_line_says_so(self) -> None:
+        held = self.ids[f"{HOLDING}/part-02/loose-one/loose-one-b.md"]
+        self.refused(PLACED[:1], f"it moves held pages ({held}); a line that moves a held page says", held=[held])
+        result = self.place([{**PLACED[0], "held_ok": True}], "--plan-only", held=[held])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"    held pages it moves (held_ok): {held}\n", result.stdout)
+        self.refused(PLACED[:1], "--held", held=["af_not-an-id"])
+
+    def test_a_dry_run_or_an_apply_is_not_yet_offered(self) -> None:
+        for flags in (("--dry-run",), ()):
+            result = self.place(PLACED, *flags)
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertIn("place plans only for now (--plan-only)", result.stderr)
+            self.assertEqual(self.fixture.status(), "")
+
+    def test_what_a_plan_line_cannot_say_is_refused(self) -> None:
+        line = PLACED[0]
+        self.refused(["{not json"], "not a JSON object")
+        self.refused([{**line, "where": "x"}], "unknown keys where")
+        self.refused([{key: value for key, value in line.items() if key != "title"}], "'title' must be a non-empty string")
+        self.refused([{**line, "held_ok": "yes"}], "'held_ok' must be true or false")
+        self.refused([{**line, "title": "Two\nlines"}], "the title must be one line")
+        self.refused([], "no line to place")
+
+    def test_a_topic_or_a_destination_out_of_bounds_is_refused(self) -> None:
+        line = PLACED[0]
+        self.refused([{**line, "topic": "Algebra/groups/big-topic"}], "not a topic of Algebra/not-yet-classified")
+        self.refused([{**line, "topic": f"{HOLDING}/part-02"}], "a part of the folder")
+        self.refused([{**line, "topic": f"{HOLDING}/.."}], "without '.' or '..'")
+        self.refused([{**line, "topic": f"{HOLDING}/part-02/nothing"}], "no topic folder (with its README.md) or page")
+        self.refused([line, {**line, "title": "Other"}], "placed by line 1 already")
+        self.refused([{**line, "to": "Algebra/groups/big-topic"}], "is not a field or subfield of Algebra")
+        self.refused([{**line, "to": "Geometry/plane"}], "is not in Algebra; place moves a topic within its subject only")
+        self.refused([{**line, "folder": "big-topic"}], "Algebra/groups/big-topic exists already")
+        self.refused([{**line, "folder": "part-03"}], "is no name for a folder or page there")
+        self.refused([{**line, "title": "Big topic"}], "a topic titled 'Big topic' is placed in Algebra/groups already")
+        self.refused([line, {**PLACED[1], "to": "Algebra/groups", "title": "Loose ones"}],
+                     "line 1 places a topic of the same title in Algebra/groups")
+
+    def test_a_module_a_placement_could_not_place_as_planned_is_refused(self) -> None:
+        # A page of LooseOne right in the folder stays when only its topic folder goes, and the taxonomy places PolyA.
+        self.fixture.write("MathlibExt/Algebra/PolyA.lean", module(["poly_a1", "poly_a2", "poly_a3"]))
+        self.fixture.add_page(f"{HOLDING}/loose-one-c.md", "# Loose one c\n\nThe statement loose_one_c.\n",
+                              "Ext.loose_one_c")
+        self.fixture.add_page(f"{HOLDING}/poly-a3.md", "# Poly a3\n\nThe statement poly_a3.\n", "Ext.poly_a3")
+        self.fixture.base = self.fixture.commit("two more pages")
+        self.refused(PLACED[:1], f"MathlibExt/Algebra/LooseOne: its pages {HOLDING}/loose-one-c.md stay in {HOLDING}")
+        self.refused([PLACED[0], {"topic": f"{HOLDING}/loose-one-c.md", "to": "Algebra/polynomials", "title": "C"}],
+                     "MathlibExt/Algebra/LooseOne: its pages go to two places")
+        self.refused([{"topic": f"{HOLDING}/poly-a3.md", "to": "Algebra/groups", "title": "A3"}],
+                     "MathlibExt/Algebra/PolyA: placed already by MathlibExt/Algebra/PolyA (Algebra/polynomials)")
+
+    def test_new_placements_go_among_the_others_in_key_order(self) -> None:
+        # One placement written over several lines, as scripts/taxonomy.json has some.
+        single = '  "MathlibExt/Algebra/Single": {"to": "Algebra/polynomials", "title": "Single"},'
+        text = taxonomy_text(TAXONOMY)
+        self.assertIn(single, text)
+        text = text.replace(single, '  "MathlibExt/Algebra/Single": {\n    "to": "Algebra/polynomials",\n'
+                                    '    "title": "Single"\n  },')
+        new = {"MathlibExt/Algebra/Aaa": {"to": "Algebra/groups", "title": "A"},
+               "MathlibExt/Algebra/Rest": {"to": "Algebra/groups", "title": "R", "folder": "rest"},
+               "MathlibExt/Algebra/Sz": {"to": "Algebra/groups", "title": "S"},
+               "ZzzExt/Last": {"to": "Algebra/polynomials", "title": "Z"}}
+        edited = regroup.with_new_placements(text, new)
+        self.assertEqual(json.loads(edited)["placements"], {**TAXONOMY["placements"], **new})
+        keys = list(json.loads(edited)["placements"])
+        self.assertEqual(keys, sorted(keys))
+        wanted = "WantedExt/Algebra/PolyAWanted"
+        self.assertEqual([row for row in edited.split("\n") if row not in text.split("\n")],
+                         [f"  {json.dumps(key)}: {json.dumps(value)}," for key, value in list(new.items())[:3]]
+                         + [f"  {json.dumps(wanted)}: {json.dumps(TAXONOMY['placements'][wanted])},",
+                            f"  {json.dumps('ZzzExt/Last')}: {json.dumps(new['ZzzExt/Last'])}"])
+        self.assertEqual(len(edited.split("\n")), len(text.split("\n")) + len(new))
+
+
 class CheckoutFirst(unittest.TestCase):
     """The regroup moves the wiki's pages, so it checks the checkout first (graph_folder.consistent)."""
 
