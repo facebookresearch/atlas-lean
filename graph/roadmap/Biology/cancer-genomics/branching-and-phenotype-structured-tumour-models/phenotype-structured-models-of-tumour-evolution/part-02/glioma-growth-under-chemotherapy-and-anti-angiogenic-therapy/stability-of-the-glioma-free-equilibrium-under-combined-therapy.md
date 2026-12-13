@@ -5,10 +5,9 @@ $p_1,p_2,p_3,p_4,\beta_1,\beta_2,\beta_3,a_1,a_2,a_4,a_5,d_{10},d_{11},d_{12},d_
 are strictly positive real numbers.
 
 The real state coordinates are ordered as $(g_1,g_2,g_3,g_4,g_5,q,y)$, with the sup norm. Use the domain
-$$
-\Omega=\{(g_1,g_2,g_3,g_4,g_5,q,y)\in\mathbb R^7:
-a_1+g_1>0,\ a_2+g_2>0,\ a_4+g_4>0,\ a_5+g_5>0,\ 1+\tau g_4>0\}.
-$$
+
+$$\Omega=\{(g_1,g_2,g_3,g_4,g_5,q,y)\in\mathbb R^7: a_1+g_1>0,\ a_2+g_2>0,\ a_4+g_4>0,\ a_5+g_5>0,\ 1+\tau g_4>0\}.$$
+
 Let $F(z)=1$ when $z>0$ and $F(z)=0$ otherwise, and let
 $d_i(g_4,y)=d_{i0}+d_{i1}g_4+d_{i2}y$ for $i\in\{1,2,5\}$.
 
@@ -29,7 +28,9 @@ Write $f$ for the vector field given by these seven equations. A global solution
 **Equilibrium.** Put $q_0=\phi/\psi$, $y_0=\delta/\gamma$ and $E_0=(0,0,0,0,0,q_0,y_0)$.
 
 **Theorem.** Assume
+
 $$p_1 < \frac{d_1(0,y_0)\,q_0}{a_1},\qquad p_2 - u - \rho < \frac{d_2(0,y_0)\,q_0}{a_2},\qquad p_3 < \rho,\qquad p_4 < \frac{d_4\,y_0}{a_4},$$
+
 with $d_i(0,y_0)=d_{i0}+d_{i2}\delta/\gamma$ for $i\in\{1,2,5\}$.
 
 Then $f(E_0)=0$ and $E_0$ is locally asymptotically stable in the following sense. There exists $r>0$ such that every real initial state $z$ with $\|z-E_0\|_\infty<r$ admits a global solution with $x(0)=z$. For every $\varepsilon>0$ there exists $\eta>0$ such that every global solution with $\|x(0)-E_0\|_\infty<\eta$ satisfies $\|x(t)-E_0\|_\infty<\varepsilon$ for all $t\ge0$. Every global solution with $\|x(0)-E_0\|_\infty<r$ converges to $E_0$ as $t\to\infty$.

@@ -41,7 +41,7 @@ usual derivative at positive times. The fourth inequality is equivalent to
 
 Source: L. Hanum, N. Susyanto and D. Ertiningsih, "Mathematical Model of the Impact
 of Chemotherapy and Anti-Angiogenic Therapy on Drug Resistance in Glioma Growth"
-(2023), Sections 2 and 3, Teorema 3.1 and 3.2,
+(2023), Sections 2 and 3, Teorema 3.1,
 https://doi.org/10.48550/arXiv.2308.11212. -/
 theorem_wanted glioma_free_equilibrium_locally_asymptotically_stable
     (p1 p2 p3 p4 beta1 beta2 beta3 a1 a2 a4 a5
