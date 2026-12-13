@@ -155,10 +155,6 @@ Moreover:
 6. every execution, a sequence of deliveries from the initial state, has at most
    $2N \lfloor \log_2 N \rfloor + N$ deliveries.
 
-So every run of deliveries stops within that many deliveries, in a state that admits none, and
-there, by 2, 1 and the distinctness of the values, exactly the process with the largest initial
-value is elected.
-
 Source's version: Peterson argues phase by phase. An active process survives a phase only if the
 active process to its left does not, so at most $\lfloor m/2 \rfloor$ of $m > 1$ active
 processes survive a phase, and one active process remains after at most $\lfloor \log n \rfloor$
