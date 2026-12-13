@@ -10,11 +10,12 @@ Let $n\in\mathbb N$, let $\alpha,\varepsilon>0$ be arbitrarily small and set $t=
 
 $$\sup_{\boldsymbol\eta\in\Omega_n,\ \boldsymbol\eta\subset[\![\alpha N,(1-\alpha)N]\!]}|f_t(\boldsymbol\eta)-1|\le CN^{-c}.$$
 
-The finite-speed hypothesis, the source's (7.17), is that for any small $\kappa,\alpha>0$, uniformly in configurations $\boldsymbol\eta\subset[\![\alpha N,(1-\alpha)N]\!]$ and in $s$, $d(\boldsymbol\eta,\boldsymbol\xi)\ge N^{\kappa}\ell$ implies $r_s(\boldsymbol\eta,\boldsymbol\xi)<e^{-N^{\kappa/2}}$ for large enough $N$. Its exponent $\kappa$ is unrelated to the $c$ of the conclusion.
+The finite-speed hypothesis, the source's (7.17), is that for any small $\kappa,\alpha>0$, uniformly in configurations $\boldsymbol\eta\subset[\![\alpha N,(1-\alpha)N]\!]$ and in $s$, $d(\boldsymbol\eta,\boldsymbol\xi)>N^{\kappa}\ell$ implies $r_s(\boldsymbol\eta,\boldsymbol\xi)<e^{-N^{\kappa/2}}$ for large enough $N$. Its exponent $\kappa$ is unrelated to the $c$ of the conclusion.
 
 ## Depends on
 
 - [Dyson eigenvector flow and the Bourgade–Yau eigenvector moment flow](dyson-eigenvector-flow-and-moment-flow.md)
+- [Flattened short-range dynamics estimate](flattened-short-range-dynamics-estimate.md), for the short-range generator, its semigroup, the kernel $r_s$ and the distance $d$
 - [Stieltjes transform and inversion](../spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md), for $m$ and the resolvent
 - [Wigner's semicircle law](../semicircle-law.md), the law whose Stieltjes transform $m$ is
 
@@ -24,7 +25,7 @@ The finite-speed hypothesis, the source's (7.17), is that for any small $\kappa,
 - [Isotropic local semicircle law](../local-laws-and-rigidity/isotropic-local-semicircle-law.md), for $G$ and $m$, which the proof uses through the event $A_1$.
 
 - [Flattened short-range dynamics estimate](flattened-short-range-dynamics-estimate.md), the input that makes the time scale $N^{-1+\varepsilon}$ possible.
-- The source's approximation of the global dynamics by the short-range one, $\|(U_{\mathcal B}(0,s)-U_{\mathcal S}(0,s))\delta_{\boldsymbol\eta}\|_1\le CNs/\ell$, its one-particle maximum-principle inequality, and the induction on the number of particles.
+- The source's approximation of the global dynamics by the short-range one, $\|(U_{\mathcal B}(0,s)-U_{\mathcal S}(0,s))\delta_{\boldsymbol\eta}\|_1\le CNs/\ell$, where $U_{\mathcal B}$ is the semigroup of the full generator $\mathcal B$ and $U_{\mathcal S}$ that of its short-range part, its one-particle maximum-principle inequality, and the induction on the number of particles.
 
 ## Expansion
 

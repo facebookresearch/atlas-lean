@@ -31,8 +31,6 @@ Let $H$ be an $N \times N$ real symmetric ($\beta = 1$) or complex Hermitian ($\
 - [Isotropic local semicircle law](../local-laws-and-rigidity/isotropic-local-semicircle-law.md)
 - [Isotropic eigenvector delocalization for generalized Wigner matrices](isotropic-eigenvector-delocalization.md)
 - [Maximum principle relaxation of the eigenvector moment flow](maximum-principle-relaxation-of-the-moment-flow.md)
-- [Bulk relaxation of the eigenvector moment flow at optimal time](bulk-relaxation-of-the-moment-flow-at-optimal-time.md)
-- [Bulk eigenvector relaxation for a deterministic initial matrix](bulk-eigenvector-relaxation-deterministic-initial-matrix.md), which discharges the finite-speed hypothesis of the bulk theorem
 - [Asymptotic Gaussianity of eigenvector entries of generalized Wigner matrices](asymptotic-gaussianity-of-wigner-eigenvectors.md)
 
 ## Expansion
