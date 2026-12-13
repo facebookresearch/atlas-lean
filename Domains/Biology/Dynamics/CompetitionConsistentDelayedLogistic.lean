@@ -10,6 +10,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Domains.Biology.Epidemiology.EarlyEpidemicFinalSize
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -304,8 +305,6 @@ private theorem le_exp_profile {x x' D d a : ℝ → ℝ} {s₁ s₂ c h a₀ : 
   have := key (ε / (1 + (s - s₁))) (div_pos hε hc) s hs
   rwa [div_mul_cancel₀ _ hc.ne'] at this
 
-
-
 /-- **Slow rise towards an upper delayed level.** On `[s₂, s₃]`, if `x' ≤ a (c - x) + d` where
 `0 ≤ a ≤ a₁`, `x(s₂) ≤ c - g` with `g ≥ 0`, and `d` is the right derivative of a nondecreasing `D`,
 then `x(s) ≤ c - g e^{-a₁ (s - s₂)} + (D s - D s₂)`. -/
@@ -365,7 +364,6 @@ private theorem le_rise_profile {x x' D d a : ℝ → ℝ} {s₂ s₃ c g a₁ :
   have hc : 0 < 1 + (s - s₂) := by linarith [hs.1]
   have := key (ε / (1 + (s - s₂))) (div_pos hε hc) s hs
   rwa [div_mul_cancel₀ _ hc.ne'] at this
-
 
 /-- The arithmetic of the contradiction. -/
 private theorem arith_gap {osc q E η : ℝ} (hosc : 0 < osc) (hq : 0 < q) (hq1 : q ≤ 1) (hE : 0 < E)
@@ -1090,20 +1088,12 @@ private theorem IsSolution.not_tendsto_zero (hγ : 0 ≤ γ) (hμ : 0 ≤ μ) (h
     rw [hx.eqOn_history hs]
     linarith [isMinOn_iff.1 hmin s hs]
 
-/-- For `a, b ≥ 0`, `|e^{-a} - e^{-b}| ≤ |a - b|`. -/
+/-- For `a, b ≥ 0`, `|e^{-a} - e^{-b}| ≤ |a - b|`: `abs_exp_sub_exp_le_of_nonpos` at `-a`, `-b`. -/
 private theorem abs_exp_neg_sub_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     |Real.exp (-a) - Real.exp (-b)| ≤ |a - b| := by
-  wlog hab : a ≤ b generalizing a b
-  · rw [abs_sub_comm, abs_sub_comm a]
-    exact this hb ha (le_of_not_ge hab)
-  have h1 : Real.exp (-b) ≤ Real.exp (-a) := Real.exp_le_exp.2 (by linarith)
-  have h2 : Real.exp (-b) = Real.exp (-a) * Real.exp (-(b - a)) := by
-    rw [← Real.exp_add]; ring_nf
-  have h3 : 1 - (b - a) ≤ Real.exp (-(b - a)) := Real.one_sub_le_exp_neg (b - a)
-  have h4 : Real.exp (-a) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
-  rw [abs_of_nonneg (by linarith), abs_of_nonpos (by linarith), h2]
-  have := Real.exp_pos (-a)
-  nlinarith
+  have h := MathlibExt.Biology.Epidemiology.EarlyEpidemicFinalSize.abs_exp_sub_exp_le_of_nonpos
+    (neg_nonpos.2 ha) (neg_nonpos.2 hb)
+  rwa [neg_sub_neg, abs_sub_comm b] at h
 
 /-- **A stability bound.** Near a positive equilibrium `c`, a solution from a nonnegative history
 within `δ ≤ 1` of `c` stays within `δ (1 + (γτ + 1) e^{κτ(c + 1)})` of `c`. -/
