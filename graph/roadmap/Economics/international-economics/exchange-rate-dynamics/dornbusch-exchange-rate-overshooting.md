@@ -1,10 +1,6 @@
-# Dornbusch's Exchange-Rate Overshooting Theorem
+# Dornbusch's exchange-rate overshooting theorem
 
-With sticky goods prices and perfect foresight, a monetary expansion makes the exchange rate jump past its new long-run level.
-
-## Statement
-
-In the [sticky-price monetary model](heckscher-ohlin-and-open-macro-models.md) with perfect-foresight expectations, consider an unanticipated permanent increase $dm\gt 0$ of the money supply, with $y$, $r^*$, and $u$ fixed. The long-run price level and exchange rate rise in proportion, $d\bar p=d\bar e=dm$, while on impact, with $p$ predetermined, the domestic interest rate falls by $dm/\lambda$ and
+With sticky goods prices and perfect foresight, a monetary expansion makes the exchange rate jump past its new long-run level. Precisely, in the [Dornbusch sticky-price model](dornbusch-sticky-price-model.md) with perfect-foresight expectations, consider an unanticipated permanent increase $dm\gt 0$ of the money supply, with $y$, $r^*$, and $u$ fixed. The long-run price level and exchange rate rise in proportion, $d\bar p=d\bar e=dm$, while on impact, with $p$ predetermined, the domestic interest rate falls by $dm/\lambda$ and
 
 $$\frac{de}{dm}=1+\frac{1}{\lambda\tilde\theta}\gt 1,\qquad\tilde\theta=\frac{\pi}{2}\Big(\delta+\frac{\sigma}{\lambda}\Big)+\sqrt{\frac{\pi^2}{4}\Big(\delta+\frac{\sigma}{\lambda}\Big)^2+\frac{\pi\delta}{\lambda}}.$$
 
@@ -12,11 +8,7 @@ Afterwards $e$ appreciates toward $\bar e$ at rate $\tilde\theta$ while $p$ rise
 
 ## Depends on
 
-- [Heckscher–Ohlin and Open-Economy Macro Models](heckscher-ohlin-and-open-macro-models.md)
-
-## Proof depends on
-
-- [Heckscher–Ohlin and Open-Economy Macro Models](heckscher-ohlin-and-open-macro-models.md)
+- [Dornbusch sticky-price model](dornbusch-sticky-price-model.md)
 
 ## Expansion
 
@@ -31,4 +23,4 @@ Afterwards $e$ appreciates toward $\bar e$ at rate $\tilde\theta$ while $p$ rise
 
 ## Sources
 
-- Rudiger Dornbusch, "Expectations and Exchange Rate Dynamics", *Journal of Political Economy* 84(6):1161–1176, 1976, [doi:10.1086/260506](https://doi.org/10.1086/260506).
+- Rudiger Dornbusch, "Expectations and Exchange Rate Dynamics", *Journal of Political Economy* 84(6):1161–1176, 1976, [doi:10.1086/260506](https://doi.org/10.1086/260506), Section III (equations (14)–(15), the perfect-foresight rate) and Section IV (equations (16)–(17), the impact effect).

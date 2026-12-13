@@ -1,10 +1,6 @@
-# Heckscher–Ohlin Trade Theorem
+# Heckscher–Ohlin trade theorem
 
-A country exports the good that uses its abundant factor intensively.
-
-## Statement
-
-Work in the [Heckscher–Ohlin model](heckscher-ohlin-and-open-macro-models.md) with good 1 capital intensive and no factor-intensity reversals, identical homothetic preferences with strictly decreasing relative demand, and both countries incompletely specialized in autarky and in free trade. Suppose $H$ is capital abundant in the physical sense:
+A country exports the good that uses its abundant factor intensively. Precisely, work in the [Heckscher–Ohlin two-by-two model](heckscher-ohlin-two-by-two-model.md) with good 1 capital intensive and no factor-intensity reversals, identical homothetic preferences with strictly decreasing relative demand, and both countries incompletely specialized in autarky and in free trade. Suppose $H$ is capital abundant in the physical sense:
 
 $$\frac{K^H}{L^H}\gt \frac{K^F}{L^F}.$$
 
@@ -17,17 +13,20 @@ Then:
 
 ## Depends on
 
-- [Heckscher–Ohlin and Open-Economy Macro Models](heckscher-ohlin-and-open-macro-models.md)
+- [Heckscher–Ohlin two-by-two model](heckscher-ohlin-two-by-two-model.md)
 
 ## Proof depends on
 
-- [Heckscher–Ohlin and Open-Economy Macro Models](heckscher-ohlin-and-open-macro-models.md)
-- [Stolper–Samuelson magnification: the rental rises and the wage falls](../stolper-samuelson-theorem/rental-magnified-wage-falls.md)
+- [Shephard's lemma for unit cost functions](../stolper-samuelson-theorem/has-fderiv-at.md)
 
 ## Expansion
 
-1. **Goods prices determine factor prices.** For an incompletely specialized country the zero-profit conditions $p_1=c_1(w,r)$ and $p_2=c_2(w,r)$ determine $r/w$ as a strictly increasing function of $p$ when good 1 is capital intensive. This is the monotone link behind the Stolper–Samuelson magnification effect.
-2. **Relative supply.** At fixed $p$ the input ratios $k_i=a_{Ki}/a_{Li}$ are fixed, with $k_1\gt k_2$. Solving the full-employment equations with $k=K/L\in(k_2,k_1)$ gives
+1. **Goods prices determine factor prices.** For an incompletely specialized country, zero profits give $p=c_1(w,r)/c_2(w,r)=c_1(\omega,1)/c_2(\omega,1)$ with $\omega=w/r$, by homogeneity of degree one. By Shephard's lemma, $\frac{d}{d\omega}\ln c_i(\omega,1)=a_{Li}/c_i=1/(\omega+k_i)$ with $k_i=a_{Ki}/a_{Li}$, so
+
+    $$\frac{d}{d\omega}\ln\frac{c_1(\omega,1)}{c_2(\omega,1)}=\frac{1}{\omega+k_1}-\frac{1}{\omega+k_2}\lt 0,$$
+
+    since $k_1\gt k_2$. Hence $r/w$ is a strictly increasing function of $p$.
+2. **Relative supply.** At fixed $p$ the input ratios $k_i$ are fixed, with $k_1\gt k_2$. Solving the full-employment equations with $k=K/L\in(k_2,k_1)$ gives
 
     $$\frac{y_1}{y_2}=\frac{a_{L2}}{a_{L1}}\cdot\frac{k-k_2}{k_1-k},$$
 

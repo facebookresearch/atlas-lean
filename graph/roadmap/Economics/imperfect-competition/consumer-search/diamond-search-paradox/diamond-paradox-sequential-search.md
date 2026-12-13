@@ -1,10 +1,6 @@
-# Diamond's Paradox in Sequential Consumer Search
+# Diamond's paradox in sequential consumer search
 
-Any positive search cost, however small, lets every firm charge the monopoly price. With costless search, by contrast, competition between two or more firms drives the price to cost, as in [Bertrand duopoly](../bertrand-duopoly/is-bertrand-nash.md).
-
-## Statement
-
-In the [sequential consumer search model](capacity-collusion-search-oligopoly-models.md) with $n\ge1$ firms and search cost $s\gt 0$, a price vector $(p_1,\dots,p_n)$ is an equilibrium if and only if
+Any positive search cost, however small, lets every firm charge the monopoly price. Precisely, in the [sequential consumer search market](sequential-consumer-search-market.md) with $n\ge1$ firms and search cost $s\gt 0$, a price vector $(p_1,\dots,p_n)$ is an equilibrium if and only if
 
 $$p_1=p_2=\dots=p_n=v.$$
 
@@ -12,15 +8,11 @@ In equilibrium every consumer buys from the first firm sampled and consumer surp
 
 ## Depends on
 
-- [Capacity, Collusion, and Search Oligopoly Models](capacity-collusion-search-oligopoly-models.md)
+- [Sequential consumer search market](sequential-consumer-search-market.md)
 
-## Proof depends on
+## Proof
 
-- [Capacity, Collusion, and Search Oligopoly Models](capacity-collusion-search-oligopoly-models.md)
-
-## Expansion
-
-**Proof sketch.** Let $\underline p=\min_jp_j$ in a candidate equilibrium and put $p'=\min\{\underline p+s,\,v\}$.
+Let $\underline p=\min_jp_j$ in a candidate equilibrium and put $p'=\min\{\underline p+s,\,v\}$.
 
 1. **Stopping rule.** Every other firm charges at least $\underline p$, so a consumer holding an offer at price $p\le p'$ saves at most $p-\underline p\le s$ by searching further and gets $v-p\ge0$ by buying; with ties broken toward stopping, the consumer buys. So every consumer who reaches a firm has rejected only prices above $p'$.
 2. **No price below $v$.** Suppose $\underline p\lt v$, so $p'\gt \underline p$, and let firm $k$ charge $\underline p$. Consumers do not see $k$'s price before visiting it, so a deviation by $k$ to $p'$ does not change which consumers visit $k$. By step 1 each visitor buys at $p'$: earlier offers all exceed $p'$, further search saves at most $s$, and $v-p'\ge0$. Firm $k$ keeps all its sales, which are at least the mass $1/n$ of first visitors, at a strictly higher price, so the deviation is profitable. Hence $\underline p\ge v$.
@@ -30,3 +22,4 @@ In equilibrium every consumer buys from the first firm sampled and consumer surp
 ## Sources
 
 - Peter A. Diamond, "A model of price adjustment", *Journal of Economic Theory* 3(2):156–168, 1971, [doi:10.1016/0022-0531(71)90013-5](https://doi.org/10.1016/0022-0531(71)90013-5).
+- Paul Belleflamme and Martin Peitz, *Industrial Organization: Markets and Strategies*, Cambridge University Press, 2010, Section 7.1.2 (consumer search; the Diamond paradox).

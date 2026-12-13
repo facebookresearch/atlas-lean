@@ -1,20 +1,12 @@
-# Jackson–Wolinsky Theorem: Pairwise Stability versus Efficiency
+# Jackson–Wolinsky theorem: pairwise stability versus efficiency
 
-No reasonable way of dividing value guarantees that some efficient network is stable.
-
-## Statement
-
-In the [network formation model](pairwise-stable-network-formation-model.md) with $n\ge3$ players, there is no allocation rule $Y$ that is anonymous and component balanced and such that, for every component additive value function $v$, at least one efficient network is pairwise stable for $v$ and $Y$.
+No reasonable way of dividing value guarantees that some efficient network is stable. Precisely, in the [pairwise-stable network formation model](pairwise-stable-network-formation-model.md) with $n\ge3$ players, there is no allocation rule $Y$ that is anonymous and component balanced and such that, for every component additive value function $v$, at least one efficient network is pairwise stable for $v$ and $Y$.
 
 In the connections model the efficient networks, called strongly efficient by Jackson and Wolinsky, are: the complete network alone if $c\lt \delta-\delta^2$; the stars, that is, the networks with $n-1$ links all sharing one center player, unique up to relabeling the center, if $\delta-\delta^2\lt c\lt \delta+\frac{(n-2)\delta^2}{2}$; and the empty network alone if $c\gt \delta+\frac{(n-2)\delta^2}{2}$.
 
 ## Depends on
 
-- [Pairwise-Stable Network Formation Model](pairwise-stable-network-formation-model.md)
-
-## Proof depends on
-
-- [Pairwise-Stable Network Formation Model](pairwise-stable-network-formation-model.md)
+- [Pairwise-stable network formation model](pairwise-stable-network-formation-model.md)
 
 ## Expansion
 
@@ -26,4 +18,4 @@ In the connections model the efficient networks, called strongly efficient by Ja
 
 ## Sources
 
-- Matthew O. Jackson and Asher Wolinsky, "A Strategic Model of Social and Economic Networks", *Journal of Economic Theory* 71(1):44–74, 1996, [doi:10.1006/jeth.1996.0108](https://doi.org/10.1006/jeth.1996.0108).
+- Matthew O. Jackson and Asher Wolinsky, "A Strategic Model of Social and Economic Networks", *Journal of Economic Theory* 71(1):44–74, 1996, [doi:10.1006/jeth.1996.0108](https://doi.org/10.1006/jeth.1996.0108), Theorem 1 (Section 4) for the impossibility and Proposition 1 (Section 3.1.1) for the efficient networks of the connections model.
