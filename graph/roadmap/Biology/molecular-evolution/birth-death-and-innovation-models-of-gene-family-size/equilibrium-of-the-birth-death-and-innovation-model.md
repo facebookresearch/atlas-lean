@@ -37,4 +37,4 @@ The source's claims beyond the statement above. The source works at large $N$, a
 
 ## Sources
 
-- G. P. Karev, Y. I. Wolf, A. Y. Rzhetsky, F. S. Berezovskaya and E. V. Koonin, "Birth and death of protein domains: a simple model of evolution explains power law behavior", BMC Evolutionary Biology 2 (2002) 18, Eqs. (2.1)–(2.3), (3.1)–(3.8), Propositions 1 and 2, <https://doi.org/10.1186/1471-2148-2-18>, PMCID PMC137606.
+- G. P. Karev, Y. I. Wolf, A. Y. Rzhetsky, F. S. Berezovskaya and E. V. Koonin, "Birth and death of protein domains: a simple model of evolution explains power law behavior", BMC Evolutionary Biology 2 (2002) 18, Eqs. (2.1)–(2.3), (3.1)–(3.8), Propositions 1 and 2, <https://doi.org/10.1186/1471-2148-2-18>, PMCID PMC137606. Derived here: the positivity of the equilibrium and of the frequencies, the explicit rate and the uniform constant of the exponential bounds, and the exact power-law clause for $N \ge 3$.
