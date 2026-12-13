@@ -1388,16 +1388,6 @@ theorem exists_forall_le_choreMaximinShare (c : ι → γ → ℝ) (i : ι) :
   apply Finset.le_max'
   exact Finset.mem_image_of_mem _ (Finset.mem_univ j)
 
--- An allocation all of whose bundles agent `i` values at least `t` gives `t ≤` her maximin share.
-private theorem le_maximinShare_of_forall_le (v : ι → γ → ℝ) (i : ι) (A : γ → ι) {t : ℝ}
-    (h : ∀ j, t ≤ bundleValue v i (bundle A j)) : t ≤ maximinShare v i := by
-  unfold maximinShare
-  refine le_trans ?_ (Finset.le_max' _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ A)))
-  apply Finset.le_min'
-  intro y hy
-  obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hy
-  exact h j
-
 /-- **The chores maximin share is minus the maximin share of the negated costs.** The chores
 maximin share for costs `c` is minus the maximin share for the values `-c`. -/
 theorem choreMaximinShare_eq_neg_maximinShare (c : ι → γ → ℝ) (i : ι) :
@@ -1412,9 +1402,9 @@ theorem choreMaximinShare_eq_neg_maximinShare (c : ι → γ → ℝ) (i : ι) :
     rw [hneg] at this
     linarith
   · obtain ⟨A, hA⟩ := exists_forall_le_choreMaximinShare c i
-    have := le_maximinShare_of_forall_le (fun j g => -c j g) i A (t := -choreMaximinShare c i)
-      fun j => by rw [hneg]; linarith [hA j]
-    linarith
+    obtain ⟨j, hj⟩ := exists_le_maximinShare (fun j g => -c j g) i A
+    rw [hneg] at hj
+    linarith [hA j]
 
 /-- **Eleven-ninths maximin share allocations of chores.** For nonnegative costs `c`, some
 allocation gives every agent a bundle costing her at most `11/9` times her chores maximin share.
