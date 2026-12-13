@@ -8,11 +8,11 @@ For each positive integer $k$, define $M_j(k)=\int_{E_j}e^{ik\theta}\,d\theta$, 
 
 For polynomials of degree at most $d\ge2$, the criterion is needed only for $1\le k<d$. When it holds, sampling every window at the same $2d-2$ distinct positive radii less than one suffices, for **any** choice of those radii. This is a sufficient sample count, not a claim of minimality.
 
-**Two sectors.** For two arcs of the same angular width $w\in(0,2\pi)$ centered at $\beta_1,\beta_2$, the test in every harmonic holds exactly when $w/(2\pi)$ and $(\beta_1-\beta_2)/\pi$ are both irrational; they need not be rationally independent. Even when it holds, the individual coefficient inversions can be badly conditioned. In the Euclidean norm on the scaled radial coefficients specified below, the exact amplification at step $k$ with earlier coefficients known is
+**Two sectors.** For two arcs of the same angular width $w\in(0,2\pi)$ centered at $\beta_1,\beta_2$, the test in every harmonic holds exactly when $w/(2\pi)$ and $(\beta_1-\beta_2)/\pi$ are both irrational; they need not be rationally independent. Even when it holds, the individual coefficient inversions can be badly conditioned. Write $c_k=[z^k]f'=(k+1)[z^{k+1}]f$. With the earlier coefficients known, the exact amplification from Euclidean error in the scaled radial data $(d_{1,k},d_{2,k})$ defined below to absolute error in $c_k$ is
 
 $$\frac{k}{4|\sin(kw/2)|\sqrt{1-|\cos(k(\beta_1-\beta_2))|}}.$$
 
-This measures error in the radial Taylor coefficients, **not** in the raw area samples used to estimate them. It grows at least quadratically along a subsequence when the test holds and can grow faster than every fixed power along a subsequence for suitable identifiable sectors.
+This measures error in the radial Taylor coefficients, **not** in the raw area samples used to estimate them. For the Taylor coefficient $[z^{k+1}]f$ itself the displayed amplification is divided by $k+1$; the growth claims here refer to $c_k$. It grows at least quadratically along a subsequence when the test holds and can grow faster than every fixed power along a subsequence for suitable identifiable sectors.
 
 ## Depends on
 
@@ -26,7 +26,7 @@ This measures error in the radial Taylor coefficients, **not** in the raw area s
 $$A_j(r)=\int_0^r\rho\int_{E_j}|f'(\rho e^{i\theta})|^2\,d\theta\,d\rho.$$
 
 This also holds for Borel windows: at fixed $r$ both sides are finite Borel measures on the angle circle. On the left this follows by injectivity and the fact that $f$ is a homeomorphism onto its image, so Borel sectors have Borel images. Individual rays have zero image area since the map is smooth on the closed smaller disc. The measures agree on arcs by the previous argument and hence agree on all Borel sets.
-- [The Taylor series of a holomorphic map converges to it](../../several-complex-variables/holomorphic-functions-of-several-variables-are-a/has-fpower-series-on-ball-of-differentia.md): write $f'(z)=\sum_{a\ge0}c_a z^a$, with $c_0=1$. On every smaller closed disc the power series converges absolutely and uniformly, so one can multiply by its conjugate and integrate term by term. Hence $A_j(r)/r^2$ extends to a real analytic function for $|r|<1$. Its $k$th power-series coefficient multiplied by $k+2$ is
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): write $f'(z)=\sum_{a\ge0}c_a z^a$, with $c_0=1$. For each $0<r<R<1$, apply the one-variable formula to $f'$ on $|z|\le R$. Its coefficient integral gives $|c_a|\le(\max_{|z|=R}|f'(z)|)R^{-a}$. Thus the series and its product with its conjugate converge absolutely and uniformly on $|z|\le r$, permitting termwise integration. Hence $A_j(r)/r^2$ extends to a real analytic function for $|r|<1$. Its $k$th power-series coefficient multiplied by $k+2$ is
 
 $$d_{j,k}=\sum_{a=0}^k c_a\overline{c_{k-a}} M_j(2a-k).$$
 
