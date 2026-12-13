@@ -17,7 +17,7 @@ open MeasureTheory Real
 /-- **An agreement filter can make the midpoint of two repeat readings less precise.**
 For two independent uniform errors on $[-1,1]$, let $d$ be half the absolute gap. In the
 midpoint and gap coordinates the midpoint error ranges uniformly between $-(1-d)$ and
-$1-d$, and the gap density is $2(1-d)$. Retaining the closest fraction $p$ of pairs gives
+$1-d$, and the gap density is $2(1-d)$. Retaining the closest fraction $p\in(0,1)$ of pairs gives
 conditional squared error $(2-p)/6$, larger than the unfiltered value. Retaining instead
 the most separated fraction $p$ gives $p/6$. The difference between the two equally frequent
 policies is exactly $(1-p)/3$; the signs of both selection effects are strict.

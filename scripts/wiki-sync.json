@@ -87369,6 +87369,7 @@
 "InformationTheory.quantizedConditionalEntropy": "d3ba57d1187e01aa",
 "InformationTheory.quantizedConditionalEntropy_const": "19663ae8fce81e37",
 "InformationTheory.quantizedConditionalEntropy_singleton": "8977490efe7b457c",
+"InformationTheory.replicate_agreement_filter_risk": "db252b76ec909955",
 "InformationTheory.secondMRRWRate": "adfff48085409fa6",
 "InformationTheory.selfInformationNatsZeroExtension": "c7b5b7d050a9c716",
 "InformationTheory.shannonEntropy": "e2c5c7686eb3408e",
