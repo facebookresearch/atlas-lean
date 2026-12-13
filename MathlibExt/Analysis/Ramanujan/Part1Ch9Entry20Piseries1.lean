@@ -172,13 +172,16 @@ theorem two_pow_mul_factorial_sq_div_factorial_le_one (k : ℕ) :
   rw [div_le_one hpos]
   exact hcast
 
-private theorem aux_factorial_summable (u : ℝ) : Summable (chapter9Entry23FactorialTerm u) := by
-  have hbase : Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by
-    have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
-      (Real.summable_one_div_nat_pow).mpr (by norm_num)
-    exact (summable_nat_add_iff 1).mpr h
-  apply Summable.of_norm_bounded hbase
-  intro k
+private theorem aux_one_div_sq_summable :
+    Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by
+  have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
+    (Real.summable_one_div_nat_pow).mpr (by norm_num)
+  exact (summable_nat_add_iff 1).mpr h
+
+/-- For every real `u` and every `k : ℕ`, the term `chapter9Entry23FactorialTerm u k` has norm
+at most `1 / (k + 1) ^ 2`. -/
+private theorem aux_factorial_term_norm_le (u : ℝ) (k : ℕ) :
+    ‖chapter9Entry23FactorialTerm u k‖ ≤ (1 : ℝ) / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
   have hsin_le : |Real.sin u ^ (2 * k + 2)| ≤ 1 := by
     have h1 : |Real.sin u| ≤ 1 := Real.abs_sin_le_one _
     have h0 : 0 ≤ |Real.sin u| := abs_nonneg _
@@ -189,7 +192,6 @@ private theorem aux_factorial_summable (u : ℝ) : Summable (chapter9Entry23Fact
     exact Nat.cast_pos.mpr (by omega)
   have hfact_pos : (0 : ℝ) < ((((2 * k + 1).factorial : ℕ)) : ℝ) :=
     Nat.cast_pos.mpr (Nat.factorial_pos _)
-  change ‖chapter9Entry23FactorialTerm u k‖ ≤ (1 : ℝ) / ((((k + 1 : ℕ)) : ℝ) ^ 2)
   unfold chapter9Entry23FactorialTerm
   rw [Real.norm_eq_abs]
   have h2pos : (0 : ℝ) ≤ (2 : ℝ) ^ (2 * k) := by positivity
@@ -228,6 +230,9 @@ private theorem aux_factorial_summable (u : ℝ) : Summable (chapter9Entry23Fact
       gcongr
   calc _ ≤ 1 / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 := hstep2
     _ ≤ 1 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := hstep3
+
+private theorem aux_factorial_summable (u : ℝ) : Summable (chapter9Entry23FactorialTerm u) :=
+  Summable.of_norm_bounded aux_one_div_sq_summable (aux_factorial_term_norm_le u)
 
 private theorem aux_factorial_term_zero (k : ℕ) :
     chapter9Entry23FactorialTerm 0 k = 0 := by
@@ -402,12 +407,6 @@ private theorem aux_cosine_hasDerivAt (x : ℝ) :
   rw [hderiv] at hmain
   exact hmain
 
-private theorem aux_one_div_sq_summable :
-    Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by
-  have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
-    (Real.summable_one_div_nat_pow).mpr (by norm_num)
-  exact (summable_nat_add_iff 1).mpr h
-
 private theorem aux_one_div_cube_summable :
     Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 3)) := by
   have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 3)) :=
@@ -426,61 +425,7 @@ private theorem aux_factorial_continuous :
     · exact continuous_const
     · exact Real.continuous_sin.pow _
   · intro k u
-    have hsin_le : |Real.sin u ^ (2 * k + 2)| ≤ 1 := by
-      have h1 : |Real.sin u| ≤ 1 := Real.abs_sin_le_one _
-      have h0 : 0 ≤ |Real.sin u| := abs_nonneg _
-      calc |Real.sin u ^ (2 * k + 2)| = |Real.sin u| ^ (2 * k + 2) := by rw [abs_pow]
-        _ ≤ 1 := pow_le_one₀ h0 h1
-    have hden_pos : (0 : ℝ) < ((((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
-      apply pow_pos
-      exact Nat.cast_pos.mpr (by omega)
-    have hfact_pos : (0 : ℝ) < ((((2 * k + 1).factorial : ℕ)) : ℝ) :=
-      Nat.cast_pos.mpr (Nat.factorial_pos _)
-    change ‖chapter9Entry23FactorialTerm u k‖ ≤ (1 : ℝ) / ((((k + 1 : ℕ)) : ℝ) ^ 2)
-    have hpoint : ‖chapter9Entry23FactorialTerm u k‖ ≤
-        1 / ((((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
-      change ‖(2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) * Real.sin u ^ (2 * k + 2) /
-        ((((2 * k + 1).factorial : ℝ)) * ((((2 * k + 2 : ℕ)) : ℝ) ^ 2))‖ ≤ _
-      have h2pos : (0 : ℝ) ≤ (2 : ℝ) ^ (2 * k) := by positivity
-      have hkpos : (0 : ℝ) ≤ ((k.factorial : ℝ) ^ 2) := by positivity
-      have hnum_abs : |(2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) *
-          Real.sin u ^ (2 * k + 2) /
-          ((((2 * k + 1).factorial : ℝ)) * (((2 * k + 2 : ℕ)) : ℝ) ^ 2)|
-          = ((2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) /
-            (((2 * k + 1).factorial : ℝ))) *
-            (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
-        rw [abs_div, abs_mul, abs_mul, abs_mul,
-          abs_of_nonneg h2pos, abs_of_nonneg hkpos,
-          abs_of_pos hfact_pos, abs_of_nonneg (le_of_lt hden_pos)]
-        ring
-      rw [Real.norm_eq_abs, hnum_abs]
-      have hstep1 : |Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2
-          ≤ 1 / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 := by
-        gcongr
-      have hnn_sin_div : (0 : ℝ) ≤
-          |Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 :=
-        div_nonneg (abs_nonneg _) (le_of_lt hden_pos)
-      have hcoeff := two_pow_mul_factorial_sq_div_factorial_le_one k
-      have hmid : ((2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) /
-          (((2 * k + 1).factorial : ℝ))) *
-            (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2)
-          ≤ 1 * (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2) := by
-        exact mul_le_mul_of_nonneg_right hcoeff hnn_sin_div
-      calc ((2 : ℝ) ^ (2 * k) * ((k.factorial : ℝ) ^ 2) /
-          (((2 * k + 1).factorial : ℝ))) *
-            (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2)
-          ≤ 1 * (|Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2) := hmid
-        _ = |Real.sin u ^ (2 * k + 2)| / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 := by ring
-        _ ≤ 1 / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 := hstep1
-    have hstep3 : (1 : ℝ) / (((2 * k + 2 : ℕ)) : ℝ) ^ 2 ≤
-        1 / ((((k + 1 : ℕ)) : ℝ) ^ 2) := by
-      apply one_div_le_one_div_of_le
-      · positivity
-      · have hle : ((((k + 1 : ℕ)) : ℝ)) ≤ ((((2 * k + 2 : ℕ)) : ℝ)) := by
-          apply Nat.cast_le.mpr
-          omega
-        gcongr
-    exact le_trans hpoint hstep3
+    exact aux_factorial_term_norm_le u k
 
 private theorem aux_sine_continuous :
     Continuous (fun y => ∑' j : ℕ, chapter9SineFourierTwoTerm y j) := by
@@ -940,65 +885,13 @@ private theorem auxK_hasDerivAt {x : ℝ}
 
 private theorem auxK_eq {x : ℝ} (hx : x ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2)) :
     auxK x = x := by
-  have hDderiv : ∀ y ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2),
-      HasDerivAt (fun y => auxK y - y) 0 y := by
-    intro y hy
-    have h := (auxK_hasDerivAt hy).sub (hasDerivAt_id y)
-    simp only [sub_self] at h
-    exact h
-  have hDcont : ∀ y ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2),
-      ContinuousAt (fun y => auxK y - y) y := fun y hy => (hDderiv y hy).continuousAt
-  by_cases hx0 : x = 0
-  · subst hx0
-    exact auxK_zero
-  · rcases lt_or_gt_of_ne hx0 with hneg | hpos
-    · have hIcc_sub : Set.Icc x 0 ⊆ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-        intro y hy
-        have hy1 : x ≤ y := (Set.mem_Icc.mp hy).1
-        have hy2 : y ≤ 0 := (Set.mem_Icc.mp hy).2
-        have hx1 : -(Real.pi / 2) < x := (Set.mem_Ioo.mp hx).1
-        have hx2 : x < Real.pi / 2 := (Set.mem_Ioo.mp hx).2
-        constructor <;> linarith [Real.pi_pos]
-      have hcont : ContinuousOn (fun y => auxK y - y) (Set.Icc x 0) := by
-        intro y hy
-        exact (hDcont y (hIcc_sub hy)).continuousWithinAt
-      have hderiv : ∀ y ∈ Set.Ioo x 0, HasDerivAt (fun y => auxK y - y) 0 y := by
-        intro y hy
-        have hyIcc : y ∈ Set.Icc x 0 :=
-          ⟨le_of_lt (Set.mem_Ioo.mp hy).1, le_of_lt (Set.mem_Ioo.mp hy).2⟩
-        exact hDderiv y (hIcc_sub hyIcc)
-      obtain ⟨c, _, hc⟩ :=
-        exists_hasDerivAt_eq_slope (fun y => auxK y - y) (fun _ => 0) hneg hcont hderiv
-      rw [auxK_zero, sub_self (0 : ℝ), zero_sub (auxK x - x)] at hc
-      have hne : (0 : ℝ) - x ≠ 0 := ne_of_gt (by linarith)
-      have h0 : (-(auxK x - x)) / (0 - x) = 0 := hc.symm
-      rw [div_eq_zero_iff] at h0
-      have hnum : -(auxK x - x) = 0 := h0.resolve_right hne
-      have hDx : auxK x - x = 0 := neg_eq_zero.mp hnum
-      exact sub_eq_zero.mp hDx
-    · have hIcc_sub : Set.Icc 0 x ⊆ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-        intro y hy
-        have hy1 : 0 ≤ y := (Set.mem_Icc.mp hy).1
-        have hy2 : y ≤ x := (Set.mem_Icc.mp hy).2
-        have hx1 : -(Real.pi / 2) < x := (Set.mem_Ioo.mp hx).1
-        have hx2 : x < Real.pi / 2 := (Set.mem_Ioo.mp hx).2
-        constructor <;> linarith [Real.pi_pos]
-      have hcont : ContinuousOn (fun y => auxK y - y) (Set.Icc 0 x) := by
-        intro y hy
-        exact (hDcont y (hIcc_sub hy)).continuousWithinAt
-      have hderiv : ∀ y ∈ Set.Ioo 0 x, HasDerivAt (fun y => auxK y - y) 0 y := by
-        intro y hy
-        have hyIcc : y ∈ Set.Icc 0 x :=
-          ⟨le_of_lt (Set.mem_Ioo.mp hy).1, le_of_lt (Set.mem_Ioo.mp hy).2⟩
-        exact hDderiv y (hIcc_sub hyIcc)
-      obtain ⟨c, _, hc⟩ :=
-        exists_hasDerivAt_eq_slope (fun y => auxK y - y) (fun _ => 0) hpos hcont hderiv
-      rw [auxK_zero, sub_self (0 : ℝ), sub_zero (auxK x - x)] at hc
-      have hne : (x : ℝ) - 0 ≠ 0 := ne_of_gt (by linarith)
-      have h0 : (auxK x - x) / (x - 0) = 0 := hc.symm
-      rw [div_eq_zero_iff] at h0
-      have hnum : auxK x - x = 0 := h0.resolve_right hne
-      exact sub_eq_zero.mp hnum
+  have h0 : (0 : ℝ) ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
+    constructor <;> linarith [Real.pi_pos]
+  exact isOpen_Ioo.eqOn_of_deriv_eq (f := auxK) (g := id) isPreconnected_Ioo
+    (fun y hy => (auxK_hasDerivAt hy).differentiableAt.differentiableWithinAt)
+    (fun y _ => (hasDerivAt_id y).differentiableAt.differentiableWithinAt)
+    (fun y hy => (auxK_hasDerivAt hy).deriv.trans (hasDerivAt_id y).deriv.symm)
+    h0 auxK_zero hx
 
 private theorem aux_sin_abs_le_sin_c {c : ℝ} (hc0 : 0 < c) (hc1 : c < Real.pi / 2)
     {y : ℝ} (hy : y ∈ Set.Ioo (-c) c) : |Real.sin y| ≤ Real.sin c := by
@@ -1204,74 +1097,13 @@ private theorem auxH_eq {x : ℝ} (hx : x ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi 
     have heq : (2 * y) / 2 = y := by ring
     rw [heq] at hdiv
     exact hdiv
-  have hDderiv : ∀ y ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2),
-      HasDerivAt (fun y => auxH y - y ^ 2 / 2) 0 y := by
-    intro y hy
-    have h := (auxH_hasDerivAt hy).sub (hsq y)
-    simp only [sub_self] at h
-    exact h
-  have hDcont : ∀ y ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2),
-      ContinuousAt (fun y => auxH y - y ^ 2 / 2) y :=
-    fun y hy => (hDderiv y hy).continuousAt
-  have hD0 : (fun y => auxH y - y ^ 2 / 2) 0 = 0 := by
-    simp [auxH_zero]
-  by_cases hx0 : x = 0
-  · subst hx0
-    simp [auxH_zero]
-  · rcases lt_or_gt_of_ne hx0 with hneg | hpos
-    · have hIcc_sub : Set.Icc x 0 ⊆ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-        intro y hy
-        have hy1 : x ≤ y := (Set.mem_Icc.mp hy).1
-        have hy2 : y ≤ 0 := (Set.mem_Icc.mp hy).2
-        have hx1 : -(Real.pi / 2) < x := (Set.mem_Ioo.mp hx).1
-        have hx2 : x < Real.pi / 2 := (Set.mem_Ioo.mp hx).2
-        constructor <;> linarith [Real.pi_pos]
-      have hcont : ContinuousOn (fun y => auxH y - y ^ 2 / 2) (Set.Icc x 0) := by
-        intro y hy
-        exact (hDcont y (hIcc_sub hy)).continuousWithinAt
-      have hderiv : ∀ y ∈ Set.Ioo x 0,
-          HasDerivAt (fun y => auxH y - y ^ 2 / 2) 0 y := by
-        intro y hy
-        have hyIcc : y ∈ Set.Icc x 0 :=
-          ⟨le_of_lt (Set.mem_Ioo.mp hy).1, le_of_lt (Set.mem_Ioo.mp hy).2⟩
-        exact hDderiv y (hIcc_sub hyIcc)
-      obtain ⟨c, _, hc⟩ :=
-        exists_hasDerivAt_eq_slope (fun y => auxH y - y ^ 2 / 2) (fun _ => 0)
-          hneg hcont hderiv
-      have hD0' : auxH 0 - (0 : ℝ) ^ 2 / 2 = 0 := by simp [auxH_zero]
-      rw [hD0', zero_sub (auxH x - x ^ 2 / 2)] at hc
-      have hne : (0 : ℝ) - x ≠ 0 := ne_of_gt (by linarith)
-      have h0 : (-(auxH x - x ^ 2 / 2)) / (0 - x) = 0 := hc.symm
-      rw [div_eq_zero_iff] at h0
-      have hnum : -(auxH x - x ^ 2 / 2) = 0 := h0.resolve_right hne
-      have hDx : auxH x - x ^ 2 / 2 = 0 := neg_eq_zero.mp hnum
-      exact sub_eq_zero.mp hDx
-    · have hIcc_sub : Set.Icc 0 x ⊆ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-        intro y hy
-        have hy1 : 0 ≤ y := (Set.mem_Icc.mp hy).1
-        have hy2 : y ≤ x := (Set.mem_Icc.mp hy).2
-        have hx1 : -(Real.pi / 2) < x := (Set.mem_Ioo.mp hx).1
-        have hx2 : x < Real.pi / 2 := (Set.mem_Ioo.mp hx).2
-        constructor <;> linarith [Real.pi_pos]
-      have hcont : ContinuousOn (fun y => auxH y - y ^ 2 / 2) (Set.Icc 0 x) := by
-        intro y hy
-        exact (hDcont y (hIcc_sub hy)).continuousWithinAt
-      have hderiv : ∀ y ∈ Set.Ioo 0 x,
-          HasDerivAt (fun y => auxH y - y ^ 2 / 2) 0 y := by
-        intro y hy
-        have hyIcc : y ∈ Set.Icc 0 x :=
-          ⟨le_of_lt (Set.mem_Ioo.mp hy).1, le_of_lt (Set.mem_Ioo.mp hy).2⟩
-        exact hDderiv y (hIcc_sub hyIcc)
-      obtain ⟨c, _, hc⟩ :=
-        exists_hasDerivAt_eq_slope (fun y => auxH y - y ^ 2 / 2) (fun _ => 0)
-          hpos hcont hderiv
-      have hD0' : auxH 0 - (0 : ℝ) ^ 2 / 2 = 0 := by simp [auxH_zero]
-      rw [hD0', sub_zero (auxH x - x ^ 2 / 2)] at hc
-      have hne : (x : ℝ) - 0 ≠ 0 := ne_of_gt (by linarith)
-      have h0 : (auxH x - x ^ 2 / 2) / (x - 0) = 0 := hc.symm
-      rw [div_eq_zero_iff] at h0
-      have hnum : auxH x - x ^ 2 / 2 = 0 := h0.resolve_right hne
-      exact sub_eq_zero.mp hnum
+  have h0 : (0 : ℝ) ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
+    constructor <;> linarith [Real.pi_pos]
+  exact isOpen_Ioo.eqOn_of_deriv_eq (f := auxH) (g := fun y => y ^ 2 / 2) isPreconnected_Ioo
+    (fun y hy => (auxH_hasDerivAt hy).differentiableAt.differentiableWithinAt)
+    (fun y _ => (hsq y).differentiableAt.differentiableWithinAt)
+    (fun y hy => (auxH_hasDerivAt hy).deriv.trans (hsq y).deriv.symm)
+    h0 (by simp [auxH_zero]) hx
 
 private def auxF (x : ℝ) : ℝ := ∑' k : ℕ, chapter9Entry23FactorialTerm x k
 
