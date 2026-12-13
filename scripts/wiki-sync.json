@@ -130926,6 +130926,8 @@
 "MathlibExt.InformationTheory.FDivergence.sum_mul_comp_div_le": "609319db95fee892",
 "MathlibExt.InformationTheory.Fano.fano_inequality": "43e0ce83c3d0693b",
 "MathlibExt.InformationTheory.Fano.fano_inequality_general": "37da9bdda154f49b",
+"MathlibExt.InformationTheory.FixedSliceHammingWeightShifts.distance": "6de550883620df7a",
+"MathlibExt.InformationTheory.FixedSliceHammingWeightShifts.fibers": "7fc13700a331b4c5",
 "MathlibExt.InformationTheory.GallagerExponent.concaveOn_gallagerE0": "f803797c073a95cb",
 "MathlibExt.InformationTheory.GallagerExponent.exists_gallagerE0_sub_pos": "4a8b7c50d257889c",
 "MathlibExt.InformationTheory.GallagerExponent.gallagerE0": "4c33413cf8d9089b",

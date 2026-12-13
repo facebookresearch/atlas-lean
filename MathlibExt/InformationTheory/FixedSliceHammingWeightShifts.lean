@@ -25,10 +25,10 @@ This inverse allows heterogeneous unknown costs and restricts the probes to one 
 namespace MathlibExt.InformationTheory.FixedSliceHammingWeightShifts
 open Finset
 
-/-- **Mismatch bill of a signed-cost binary word against a probe.** At a positive
-site the target bit is zero and its mismatch costs $x_i$; at a negative site it is
-one with cost $-x_i$. A zero-cost bit has no observable orientation. The set $S$
-lists the ones of the probe. Its cardinality is held fixed in the experiment.
+/-- **Mismatch bill of a signed-cost binary word against a probe.**
+On finitely many sites, at a positive site the target bit is zero and its mismatch costs $x_i$;
+at a negative site it is one with cost $-x_i$. A zero-cost bit has no observable orientation.
+The set $S$ lists the ones of the probe. Its cardinality is held fixed in the experiment.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan uses the fraction of mismatches between words. This weighted
@@ -36,13 +36,13 @@ slice-restricted probe model is defined here. -/
 def distance {I : Type*} [Fintype I] (x : I → ℝ) (S : Finset I) :=
   (∑ i,max 0 (-x i))+∑ i∈S,x i
 
-/-- **The full slice deck leaves a shift on a clipped scalar level set.** Let $B$
-be a nonempty proper probe mask. Read every probe of that size, and put $B$ on
-the lowest signed-cost entries for the minimum-level conclusion. Equal decks
-are precisely common translations preserving the scalar function below. Its
-minimum is attained exactly when all shifted entries on $B$ are nonpositive
-and all those off $B$ are nonnegative. Thus, on the minimum level an interval
-of shifts can survive. A separate two-site example has two isolated shifts.
+/-- **The full slice deck leaves a shift on a clipped scalar level set.**
+On finitely many sites, let $B$ be a nonempty proper probe mask. Read every probe of that size,
+and put $B$ on the lowest signed-cost entries for the minimum-level conclusion. Equal decks are
+precisely common translations preserving the scalar function below. Its minimum is attained
+exactly when all shifted entries on $B$ are nonpositive and all those off $B$ are nonnegative.
+Thus, on the minimum level an interval of shifts can survive. A separate two-site example has
+two isolated shifts.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Definition 5.2, p. 133. Vadhan defines distance by coordinate disagreement. This fiber and
