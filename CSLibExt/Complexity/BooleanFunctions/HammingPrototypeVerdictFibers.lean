@@ -35,7 +35,8 @@ model. The tie convention is local. Defined here. -/
 def accepts {I : Type*} [Fintype I] (a b x : I → Bool) := distance x a < distance x b
 
 /-- **Directed verdict-changing edges identify exactly the ordered prototype disagreements.**
-A coordinate can switch a negative verdict to positive by setting it to a specified
+On finitely many coordinates, a coordinate can switch a negative verdict to positive by setting it
+to a specified
 bit precisely when the prototypes differ there and the first prototype has that bit.
 Consequently all pairs inducing the same table have exactly the same differing bits,
 in the same direction; the common bits on every other coordinate can vary freely.
