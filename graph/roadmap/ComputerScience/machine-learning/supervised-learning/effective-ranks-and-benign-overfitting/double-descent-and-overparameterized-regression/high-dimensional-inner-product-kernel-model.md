@@ -1,6 +1,6 @@
 # High-dimensional inner-product kernel model
 
-Liang and Rakhlin's model for kernel interpolation in high dimension. Observe $n$ i.i.d. pairs $(x_i, y_i)$, $1 \le i \le n$, drawn from a distribution $\mu$ on $\Omega \times \mathbb{R}$, where $\Omega \subset \mathbb{R}^d$ is compact; write $\mu$ also for the marginal law of $x$. The regression function $f_*(x) = \mathbb{E}[y \mid x]$ lies in the reproducing kernel Hilbert space $\mathcal{H}$ of a positive definite kernel $K$ on $\Omega$. Let $X \in \mathbb{R}^{n \times d}$ be the matrix with rows $x_1, \dots, x_n$, and let $\Sigma_d = \mathbb{E}_\mu[x x^*]$ be the covariance matrix. The assumptions are:
+Liang and Rakhlin's model for kernel interpolation in high dimension. Observe $n$ i.i.d. pairs $(x_i, y_i)$, $1 \le i \le n$, drawn from a distribution $\mu$ on $\Omega \times \mathbb{R}$, where $\Omega \subset \mathbb{R}^d$ is compact; write $\mu$ also for the marginal law of $x$. The regression function $f_*(x) = \mathbb{E}[y \mid x]$ lies in the reproducing kernel Hilbert space $\mathcal{H}$ of a positive definite kernel $K$ on $\Omega$. Let $X \in \mathbb{R}^{n \times d}$ be the matrix with rows $x_1, \dots, x_n$, and let $\Sigma_d = \mathbb{E}_\mu[x x^\top]$ be the covariance matrix. The assumptions are:
 
 - **(A.1) High dimensionality.** There are universal constants $c, C \in (0, \infty)$ with $c \le d/n \le C$, and $\|\Sigma_d\|_{\mathrm{op}} \le 1$.
 - **(A.2) $(8 + m)$-moments.** The vectors $z_i := \Sigma_d^{-1/2} x_i \in \mathbb{R}^d$, $i = 1, \dots, n$, are i.i.d., and their entries $z_i(k)$, $1 \le k \le d$, are i.i.d. with $\mathbb{E} z_i(k) = 0$, $\operatorname{Var}(z_i(k)) = 1$ and $|z_i(k)| \le C d^{2/(8+m)}$ for some $m > 0$.
@@ -16,14 +16,14 @@ $$
 and the **linearized kernel** is
 
 $$
-K^{\mathrm{lin}}(X, X) := \gamma I_n + \alpha \mathbf{1}\mathbf{1}^\top + \beta \frac{X X^*}{d} \in \mathbb{R}^{n \times n}, \qquad K^{\mathrm{lin}}(X, x) := \beta \frac{X x}{d} \in \mathbb{R}^{n \times 1} \quad (x \in \Omega),
+K^{\mathrm{lin}}(X, X) := \gamma I_n + \alpha \mathbf{1}\mathbf{1}^\top + \beta \frac{X X^\top}{d} \in \mathbb{R}^{n \times n}, \qquad K^{\mathrm{lin}}(X, x) := \beta \frac{X x}{d} \in \mathbb{R}^{n \times 1} \quad (x \in \Omega),
 $$
 
 with $K^{\mathrm{lin}}(x, X)$ its transpose. The coefficient $\alpha$ is that of the rank-one term in El Karoui's linearization.
 
 ## Depends on
 
-None.
+- [Positive definite kernel](../../../../../Analysis/hilbert-spaces/positive-definite-kernels/is-pos-def-kernel.md)
 
 ## Proof depends on
 
