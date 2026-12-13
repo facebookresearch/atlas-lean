@@ -21,6 +21,10 @@ Clause 1 follows from clause 2 by the transitivity of traces, $\operatorname{Tr}
 - [Different of the layers of a totally ramified Z_p-extension](different-of-the-layers-of-a-totally-ramified-z-p-extension.md), for (1.70) for $K_n/K$ and $K_{n+1}/K$
 - [Trace of powers of the maximal ideal](../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/map-trace-maximal-ideal-zpow.md), for $\operatorname{Tr}_{K_{n+1}/K_n}(\mathfrak{m}_{n+1}^i) = \mathfrak{m}_n^j$ with $j = \lfloor (i + d_{n+1})/p \rfloor$, where $\mathfrak{D}_{K_{n+1}/K_n} = \mathfrak{m}_{n+1}^{d_{n+1}}$
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Tate's 1967 paper in the Driebergen proceedings on local fields (locator to be checked), of which no readable copy is written on main.
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
