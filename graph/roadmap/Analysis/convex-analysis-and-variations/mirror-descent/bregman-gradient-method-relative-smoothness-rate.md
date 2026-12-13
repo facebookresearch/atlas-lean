@@ -13,7 +13,7 @@ Let $x_0, x_1, x_2, \ldots \in X^o$ be iterates of the Bregman gradient method: 
 
     $$\sum_{t=1}^{N} \bigl(f(x_t) - f(x^\star)\bigr) \le \gamma\, V_{x_0}(x^\star),$$
 
-    and hence $f(x_N) - f(x^\star) \le \gamma\, V_{x_0}(x^\star) / N$.
+    and $f(x_N) - f(x^\star) \le \gamma\, V_{x_0}(x^\star) / N$.
 
 ## Expansion
 

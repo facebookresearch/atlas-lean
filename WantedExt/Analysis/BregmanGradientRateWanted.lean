@@ -26,12 +26,12 @@ namespace WantedExt.Analysis.BregmanGradientRateWanted
 nonempty compact convex set with relative interior `X^o`, let `ω : ℝⁿ → ℝ` be convex on `X`
 and differentiable at every point of `X`, and write `V_y(x)` for its Bregman divergence
 `bregman ω (fderiv ℝ ω) y x`. Let `f : ℝⁿ → ℝ` be convex on `X` and differentiable at every
-point of `X`, and let `γ > 0` satisfy condition (8),
+point of `X`, and let `γ > 0` satisfy
 `f x ≤ f y + Df(y)(x - y) + γ V_y(x)` for all `x ∈ X` and `y ∈ X^o`. Let
 `x_0, x_1, … ∈ X^o` be iterates of the Bregman gradient method, each `x_{t+1}` minimizing
 `x ↦ f(x_t) + Df(x_t)(x - x_t) + γ V_{x_t}(x)` over `X`, and let `x⋆` minimize `f` over `X`.
 Then `f(x_{t+1}) ≤ f(x_t)` for every `t`, and for every `N ≥ 1`,
-`∑_{t=1}^N (f(x_t) - f(x⋆)) ≤ γ V_{x_0}(x⋆)` and hence
+`∑_{t=1}^N (f(x_t) - f(x⋆)) ≤ γ V_{x_0}(x⋆)` and
 `f(x_N) - f(x⋆) ≤ γ V_{x_0}(x⋆) / N`.
 
 Source: B. Birnbaum, N. R. Devanur and L. Xiao, *Distributed algorithms via gradient descent
