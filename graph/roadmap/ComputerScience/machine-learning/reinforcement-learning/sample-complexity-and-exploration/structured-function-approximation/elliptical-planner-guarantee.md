@@ -9,10 +9,8 @@ $$
 so the planner halts after at most $T + 1$ iterations. If $T \ge 1$, its output $\rho$ satisfies, for every policy $\pi$,
 
 $$
-\mathbb{E}\Big[\phi_{H-1}(x_{H-1}, a_{H-1})^{\mathsf T} \big(\Sigma_\rho + I/T\big)^{-1} \phi_{H-1}(x_{H-1}, a_{H-1}) \,\Big|\, \tilde M, \pi\Big] \le T\beta, \qquad \Sigma_\rho = \frac1T \sum_{t=1}^{T} \Sigma_{\pi_t}.
+\mathbb{E}\Big[\phi_{H-1}(x_{H-1}, a_{H-1})^{\mathsf T} \big(\Sigma_\rho + I/T\big)^{-1} \phi_{H-1}(x_{H-1}, a_{H-1}) \,\Big|\, \pi, \tilde M\Big] \le T\beta, \qquad \Sigma_\rho = \frac1T \sum_{t=1}^{T} \Sigma_{\pi_t}.
 $$
-
-If $T = 0$, the planner halts at once, and its halting condition says that $\mathbb{E}[\lVert \phi_{H-1}(x_{H-1}, a_{H-1}) \rVert_2^2 \mid \tilde M, \pi] \le \beta$ for every policy $\pi$.
 
 ## Depends on
 
