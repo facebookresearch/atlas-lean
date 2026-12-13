@@ -39,10 +39,11 @@ maps $X\to[0,1]$, the constant zero map has a countable neighborhood base if and
 are compact sets $K_n\subseteq X$, $n\ge0$, such that every compact subset of $X$ lies in
 some $K_n$. Neither monotonicity nor nesting inside successive interiors is required.
 
-Source: Derived here in connection with the metrization question posed as an exercise in O. Viro,
+Source: Derived here in connection with the metrization exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§25x, Problem 25.13x, p. 136. The exercise assumes nesting inside successive interiors. -/
+§25x, Problem 25.13x, p. 136, which asks to prove metrizability for a bounded metric target
+when $X$ is a union of compact sets $X_i\subseteq\operatorname{int}X_{i+1}$. -/
 theorem at_zero_iff [T35Space X] :
     (𝓝 (const X (0 : unitInterval))).IsCountablyGenerated ↔
       ∃ K : ℕ → Compacts X, IsCofinal (range K) := by
@@ -76,10 +77,10 @@ For a completely regular Hausdorff space $X$, the compact-open space $C(X,[0,1])
 if and only if some sequence of compact subsets of $X$ contains every compact subset in one of
 its terms. This hypothesis does not require local compactness or specify a final topology on $X$.
 
-Source: Derived here for the question posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev
-and V. Kharlamov,
+Source: Derived here in connection with the metrization exercise in O. Viro, O. Ivanov,
+N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§25x, Problem 25.13x, p. 136, which asks for a sufficient condition, not this equivalence. -/
+§25x, Problem 25.13x, p. 136, which asks to prove a sufficient condition, not this equivalence. -/
 theorem metrizable_iff [T35Space X] : MetrizableSpace C(X, unitInterval) ↔
     ∃ K : ℕ → Compacts X, IsCofinal (range K) := by
   constructor
@@ -126,7 +127,7 @@ The space of continuous maps from $\mathbb Q$ to $[0,1]$ with the pointwise topo
 countable. In the compact-open space of the same maps, the constant zero function has no
 countable neighborhood base, and the space is not metrizable.
 
-Source: Derived here as a contrast to the metrization question posed as an exercise in O. Viro,
+Source: Derived here as a contrast to the metrization exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §25x, Problem 25.13x, p. 136. The exercise does not concern the rational line. -/
