@@ -242,6 +242,7 @@ def test_a_community_too_big_for_one_level_splits_along_its_links() -> None:
 def test_search_table_rebuilds_every_path_and_stores_short_ids() -> None:
     files = project_map.build_project_map(*_library())
     search = files["search.json"]
+    assert "moved" not in search
     parts = search["parts"]
     position = {row[0]: index for index, row in enumerate(parts)}
 
@@ -455,3 +456,18 @@ def test_a_blueprint_chapter_named_map_keeps_its_page(tmp_path: Path) -> None:
     assert "# Maps\n\nCharts and atlases." in (site / "map/README.md").read_text(encoding="utf-8")
     assert not (site / "map/index.html").exists()
     assert (site / "dependencies/map/index.html").is_file() and (site / project_map.MAP_DIRECTORY / "index.json").is_file()
+
+
+def test_search_table_keeps_where_old_addresses_lead_sorted_and_only_when_some_moved() -> None:
+    moved = {"pages": {"Algebra/old/b": "NumberTheory/euclid", "Algebra/old/a": "Algebra/MathlibExt/part-01/groups/cauchy"},
+             "folders": {"Analysis/series": "Analysis/WantedExt/series"}}
+    search = project_map.build_project_map(*_library(), old_addresses=moved)["search.json"]
+    assert search["moved"] == {"folders": {"Analysis/series": "Analysis/WantedExt/series"},
+                               "pages": {"Algebra/old/a": "Algebra/MathlibExt/part-01/groups/cauchy",
+                                         "Algebra/old/b": "NumberTheory/euclid"}}
+    assert list(search["moved"]["pages"]) == ["Algebra/old/a", "Algebra/old/b"]
+    # Nothing moved, or no table at all: search.json is as it was, with no key.
+    for nothing in ({"folders": {}, "pages": {}}, {}, None):
+        assert "moved" not in project_map.build_project_map(*_library(), old_addresses=nothing)["search.json"]
+    assert project_map.build_project_map(*_library(), old_addresses={"folders": {}, "pages": {}}) == \
+        project_map.build_project_map(*_library())
