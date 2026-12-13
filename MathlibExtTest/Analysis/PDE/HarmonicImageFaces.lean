@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.PDE.HarmonicImageFaces
+import Mathlib.Analysis.InnerProductSpace.Convex
 import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
 
 open Metric Set Real InnerProductSpace HarmonicImageFaces
@@ -48,3 +49,26 @@ example {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensiona
     (hs : affineSpan ℝ (f '' U) = ⊤) {p : ℂ} (hp : p ∈ U) :
     ∃ δ > 0, ball (f p) δ ⊆ convexHull ℝ (f '' U) :=
   Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp (image_interior hU hc hf hs ⟨p, hp, rfl⟩))
+
+-- Contact with one side of the unit square forces the first coordinate there throughout
+-- the disk. The second coordinate need not be constant, as the example above shows.
+example {f : ℂ → ℝ × ℝ} (hf : HarmonicOnNhd f (ball 0 1))
+    (hb : ∀ z ∈ ball 0 1, ‖f z‖ ≤ 1) (he : (f 0).1 = 1) :
+    ∀ z ∈ ball 0 1, (f z).1 = 1 := by
+  let L := ContinuousLinearMap.fst ℝ ℝ ℝ
+  have B (z : ℂ) (hz : z ∈ ball 0 1) : L (f z) ≤ 1 := by
+    change (f z).1 ≤ 1
+    exact (le_abs_self _).trans ((le_max_left |(f z).1| |(f z).2|).trans (hb z hz))
+  exact supporting_face isOpen_ball (convex_ball (0 : ℂ) 1).isPreconnected hf L B
+    (mem_ball_self zero_lt_one) he
+
+-- Into the Euclidean disk, two different interior sample values exclude any contact
+-- with the unit circle. Only harmonicity, not complex differentiability, is assumed.
+example {f : ℂ → ℂ} (hf : HarmonicOnNhd f (ball 0 1))
+    (hb : ∀ z ∈ ball 0 1, ‖f z‖ ≤ 1) (hne : f 0 ≠ f (1 / 2)) :
+    ∀ z ∈ ball 0 1, ‖f z‖ < 1 := by
+  intro z hz; by_contra! h
+  have hm : IsMaxOn (norm ∘ f) (ball 0 1) z := fun w hw => (hb w hw).trans h
+  have c := strict_norm_max isOpen_ball (convex_ball (0 : ℂ) 1).isPreconnected hf hz hm
+  have hh : (1 / 2 : ℂ) ∈ ball 0 1 := by rw [mem_ball_zero_iff, norm_div]; norm_num
+  exact hne ((c (mem_ball_self zero_lt_one)).trans (c hh).symm)
