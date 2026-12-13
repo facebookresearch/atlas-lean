@@ -14,7 +14,7 @@ The first stage of the structure theorem's proof: the procedure that projects on
 
 **Definition (matching cover).** A *$(\sigma, \delta, c')$-matching cover* of a set of points is a set $\mathcal{M}$ of matchings such that, for at least a fraction $\delta$ of directions $u$, some $M_u \in \mathcal{M}$ has at least $c'n$ pairs, each satisfying $\langle v_i - v_j, u \rangle \ge 2\sigma/\sqrt{d}$. Its *matching graph* is the multigraph union of those matchings.
 
-**Definition ($k$-core).** For a set of points $(\sigma, \delta, c')$-matching covered with matching graph $M$, the *$k$-core* $S_k$ consists of the points $v$ that are $(\tfrac{\sigma}{k^2\sqrt{d}}, 1/2)$-covered by points within $k$ hops of $v$ in $M$.
+**Definition ($k$-core).** For a set of points $(\sigma, \delta, c')$-matching covered with matching graph $M$, the *$k$-core* $S_k$ consists of the points $v$ that are $(k\,\sigma/(2\sqrt{d}), 1/2)$-covered by points within $k$ hops of $v$ in $M$.
 
 **Lemma.** For every set of $n$ points $(\sigma, \delta, c')$-matching covered by $\mathcal{M}$ with matching graph $M$, there are positive constants $a = a(\delta, c')$ and $b = b(\delta, c')$ such that for every $k \ge 1$, either $\lvert S_k \rvert \ge a^k n$, or some pair $(v_i, v_j)$ at distance at most $k$ in $M$ has $\lVert v_i - v_j \rVert \ge b\sigma/\sqrt{k}$.
 
@@ -32,7 +32,7 @@ Not broken down here.
 
 ## Expansion
 
-The theorem follows from the lemma with Lemma 3, that a failing set-find leaves a matching cover, Lemma 6, that step 1 does not halt, and Lemma 5 for the final union bound. The lemma itself rests on the uniform matching covers of Definition 5, Lemma 4, the concentration and boosting results Lemma 9 and Claim 13, and Lemmas 10 and 11. Pages for those are what this statement needs.
+The theorem follows from the lemma with Lemma 3, that a failing set-find leaves a matching cover, Lemma 6, that step 1 does not halt, and Lemma 5 for the final union bound. Lemma 6 is stated for $c < 1/3$; this loses nothing, since a $c$-spread representation is $c_0$-spread for every $0 < c_0 \le \min(c, 1 - c)$. The lemma itself rests on the uniform matching covers of Definition 5, Lemma 4, the concentration and boosting results Lemma 9 and Claim 13, and Lemmas 10 and 11. Pages for those are what this statement needs.
 
 ## Remarks
 
@@ -40,4 +40,4 @@ The source's claims beyond the statement above. On a later strengthening: "the a
 
 ## Sources
 
-- S. Arora, S. Rao and U. Vazirani, "Expander flows, geometric embeddings and graph partitioning", *Journal of the ACM* 56(2) (2009), Article 5, pp. 5:1–5:37, doi:[10.1145/1502793.1502794](https://doi.org/10.1145/1502793.1502794); the published article, open on an author's page at [berkeley.edu](https://people.eecs.berkeley.edu/~vazirani/pubs/arvjacm.pdf): Section 3.1, set-find, p. 5:11; Section 3.2, Definitions 4 and 6 and Lemma 3, pp. 5:12–5:13; Section 3.4, Definition 8, Lemma 7 and Theorem 8, pp. 5:14–5:15.
+- S. Arora, S. Rao and U. Vazirani, "Expander flows, geometric embeddings and graph partitioning", *Journal of the ACM* 56(2) (2009), Article 5, pp. 5:1–5:37, doi:[10.1145/1502793.1502794](https://doi.org/10.1145/1502793.1502794); the published article, open on an author's page at [berkeley.edu](https://people.eecs.berkeley.edu/~vazirani/pubs/arvjacm.pdf): Section 3, set-find, p. 5:11; Section 3.2, Definitions 4 and 6 and Lemma 3, pp. 5:12–5:13; Section 3.4, Definition 8, Lemma 7 and Theorem 8, pp. 5:14–5:15.
