@@ -19,8 +19,6 @@ open CategoryTheory Limits Set Function Topology HomotopyGroup ContinuousMap
 
 namespace HomotopyUnion
 
-private abbrev T := AddCircle (1 : ℝ)
-
 private def bound (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)
 
 private lemma below (n : ℕ) : bound n < 1 := by unfold bound; exact sub_lt_self _ (by positivity)
@@ -32,8 +30,8 @@ private lemma nonneg (n : ℕ) : 0 ≤ bound n := by
 private lemma increasing : Monotone bound := by
   intro i j h; unfold bound; gcongr
 
-private def param (n : ℕ) : C(Icc 0 (bound n), T) :=
-  ⟨fun x ↦ (x.val : T), (AddCircle.continuous_mk' _).comp continuous_subtype_val⟩
+private def param (n : ℕ) : C(Icc 0 (bound n), UnitAddCircle) :=
+  ⟨fun x ↦ (x.val : UnitAddCircle), (AddCircle.continuous_mk' _).comp continuous_subtype_val⟩
 
 private lemma embedded (n : ℕ) : IsClosedEmbedding (param n) := by
   apply (param n).continuous.isClosedEmbedding; intro a b eq; apply Subtype.ext
@@ -41,12 +39,12 @@ private lemma embedded (n : ℕ) : IsClosedEmbedding (param n) := by
   · exact ⟨a.2.1, by simpa using a.2.2.trans_lt (below n)⟩
   · exact ⟨b.2.1, by simpa using b.2.2.trans_lt (below n)⟩
 
-private def arcs : ℕ →o Set T where
+private def arcs : ℕ →o Set UnitAddCircle where
   toFun n := range (param n)
   monotone' := by
     rintro i j h _ ⟨a, rfl⟩; exact ⟨⟨a.val, a.2.1, a.2.2.trans (increasing h)⟩, rfl⟩
 
-private lemma mark (n : ℕ) : (0 : T) ∈ arcs n := ⟨⟨0, le_rfl, nonneg n⟩, rfl⟩
+private lemma mark (n : ℕ) : (0 : UnitAddCircle) ∈ arcs n := ⟨⟨0, le_rfl, nonneg n⟩, rfl⟩
 
 private lemma rest (n : ℕ) (a : arcs n) : Subsingleton (π_ 1 (arcs n) a) := by
   let e := (embedded n).isEmbedding.toHomeomorph
@@ -80,7 +78,8 @@ public theorem closed_arcs : ∃ (S : ℕ →o Set (AddCircle (1 : ℝ))) (hx : 
     Subsingleton (GrpCat.FilteredColimits.colimit.{0, 0}
       (basedStages S 0 hx ⋙ PointedTopCat.homotopyGroupFunctor 0)) ∧
     Nonempty (π_ 1 (AddCircle (1 : ℝ)) 0 ≃* Multiplicative ℤ) := by
-  let e := (pi1MulEquivFundamentalGroup (X := T) (x := 0)).trans (AddCircle.windingNumberIso 0)
+  let e := (pi1MulEquivFundamentalGroup (X := UnitAddCircle) (x := 0)).trans
+    (AddCircle.windingNumberIso 0)
   let D := basedStages arcs 0 mark ⋙ PointedTopCat.homotopyGroupFunctor 0
   let C := GrpCat.FilteredColimits.colimitCocone.{0, 0} D
   let P :=
@@ -93,7 +92,7 @@ public theorem closed_arcs : ∃ (S : ℕ →o Set (AddCircle (1 : ℝ))) (hx : 
     exact eq.symm.trans ((congrArg (C.ι.app i) eb).trans (map_one (C.ι.app i).hom))
   have no : ¬IsCoherentWith (range arcs) := by
     intro weak; let h := groups arcs 0 mark (capture arcs all_arcs weak) 0
-    have nt : Nontrivial (π_ 1 T 0) := e.toEquiv.nontrivial_congr.mpr inferInstance
+    have nt : Nontrivial (π_ 1 UnitAddCircle 0) := e.toEquiv.nontrivial_congr.mpr inferInstance
     have ht := h.groupIsoToMulEquiv.toEquiv.subsingleton_congr.mp trivial
     exact (not_nontrivial_iff_subsingleton.mpr ht) nt
   refine ⟨arcs, mark, all_arcs, fun i ↦ ?_, no, trivial, ⟨e⟩⟩
