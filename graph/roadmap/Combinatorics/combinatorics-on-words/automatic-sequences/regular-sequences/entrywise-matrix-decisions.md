@@ -1,14 +1,15 @@
 # Testing matrix digit products entry by entry
 
-Let $S$ be a ring and let $P$ be a property of scalar sequences over $S$. Fix $k\ge 2$. Given square matrices $F_0,\ldots,F_{k-1}$ over $S$ of the same size, define
+Let $S$ be a ring whose elements have a computable encoding and let $P$ be a property of scalar sequences over $S$. Fix $k\ge 2$. Given square matrices $F_0,\ldots,F_{k-1}$ over $S$ of the same size, define
 
 $$
 F(n)=F_{n_0}\cdots F_{n_{s-1}},\qquad (n)_k=n_{s-1}\cdots n_0,
 $$
 
-using the standard expansion, so $F(0)=I$. Suppose a scalar algorithm takes **every** finite base-$k$ linear representation over $S$ as input. On a row $v$, digit matrices $M_0,\ldots,M_{k-1}$ and a column $w$ of compatible sizes, it halts and decides $P$ for the sequence they represent. Then one can decide whether $P$ holds for **all** fixed-entry sequences of $F(n)$, or instead whether it holds for **at least one** of them.
+using the standard expansion, so $F(0)=I$. Suppose a multi-stack machine takes **every** finite base-$k$ linear representation over $S$ as input. On a row $v$, digit matrices $M_0,\ldots,M_{k-1}$ and a column $w$ of compatible sizes, it decides whether $P$ holds for $n \mapsto v\,M(n)\,w$, where $M(n)$ is the digit-matrix product of $M_0,\ldots,M_{k-1}$. Then each of the following is decidable by a multi-stack machine, on input a size $d$ and $F_0,\ldots,F_{k-1}$:
 
-Here $k$-regularity uses Krenn and Shallit’s convention (§1): the $k$-kernel is **contained in** a finitely generated $S$-module of sequences. The algorithm must not require the kernel span itself to be finitely generated. Over $\mathbb Q$ the two conditions agree, since every subspace of a finite-dimensional vector space is finite-dimensional.
+- $P$ holds for every entry sequence $n \mapsto F(n)_{ij}$;
+- $P$ holds for at least one of them.
 
 ## Expansion
 
@@ -23,4 +24,4 @@ Proof prerequisites:
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §1 (kernel containment), §1.4 (finite representations) and Lemma 3.4 with its proof.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §1.4 (finite representations) and Lemma 3.4 with its proof.
