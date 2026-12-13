@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Complex.UnitDisc.Basic
+import Mathlib.Analysis.Normed.Module.Ball.Action
 public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Topology.Homeomorph.Quotient
 public import Mathlib.Tactic
@@ -16,8 +18,7 @@ public import Mathlib.Tactic
 public noncomputable section
 open Set Function Topology Metric
 namespace PinchedDisk
-abbrev Disk :=
-  closedBall (0 : ℂ) 1
+local notation "Disk" => (closedBall (0 : ℂ) 1)
 
 @[expose]
 def onRim (p : Disk) :=
@@ -25,7 +26,7 @@ def onRim (p : Disk) :=
 
 @[expose]
 def rimPoint (z : Circle) : Disk :=
-  ⟨z.val, by rw [mem_closedBall, dist_zero_right, Circle.norm_coe]⟩
+  Set.inclusion sphere_subset_closedBall z
 
 @[expose]
 def left : Disk :=
@@ -114,33 +115,8 @@ private def bend {l c : ℝ} (h : l ^ 2 + c ^ 2 = 1) (hc : |c| < 1) (hl : l ≠ 
   continuous_toFun := boostC ..
   continuous_invFun := boostC ..
 
-private def rotate (r : Circle) : Disk ≃ₜ Disk where
-  toFun
-    p :=
-    ⟨r.val * p.val, by
-      change dist _ 0 ≤ 1
-      rw [dist_zero_right, norm_mul, Circle.norm_coe, one_mul]
-      simpa only [mem_closedBall, dist_zero_right] using p.property⟩
-  invFun
-    p :=
-    ⟨r⁻¹.val * p.val, by
-      change dist _ 0 ≤ 1
-      rw [dist_zero_right, norm_mul, Circle.norm_coe, one_mul]
-      simpa only [mem_closedBall, dist_zero_right] using p.property⟩
-  left_inv
-    p :=
-    Subtype.ext
-      (by
-        change ((r⁻¹ : Circle) : ℂ) * (r.val * p.val) = _
-        rw [← mul_assoc, ← Circle.coe_mul]; simp)
-  right_inv
-    p :=
-    Subtype.ext
-      (by
-        change r.val * (((r⁻¹ : Circle) : ℂ) * p.val) = _
-        rw [← mul_assoc, ← Circle.coe_mul]; simp)
-  continuous_toFun := (continuous_const.mul continuous_subtype_val).subtype_mk _
-  continuous_invFun := (continuous_const.mul continuous_subtype_val).subtype_mk _
+private def rotate (r : Circle) : Disk ≃ₜ Disk :=
+  Homeomorph.smul (show sphere (0 : ℂ) 1 from r)
 
 private lemma rotate_rim (r : Circle) (p : Disk) : onRim (rotate r p) ↔ onRim p := by
   change ‖r.val * p.val‖ = 1 ↔ _; rw [norm_mul, Circle.norm_coe, one_mul]; rfl

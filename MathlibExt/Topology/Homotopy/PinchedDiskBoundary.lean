@@ -17,6 +17,7 @@ public import Mathlib.Tactic
 public noncomputable section
 open Set Function Topology Metric
 namespace PinchedDisk
+local notation "Disk" => (closedBall (0 : ℂ) 1)
 local notation "I" => unitInterval
 local notation "T" => UnitAddCircle
 structure Marks where
@@ -434,7 +435,7 @@ abbrev Rose :=
   (CyclicWedgeCover.base (0 : T) : Set (T × T))
 
 def petal (i : Bool) (t : I) : Rose :=
-  if i then ⟨(0, clock t), .inl rfl⟩ else ⟨(clock t, 0), .inr rfl⟩
+  if i then CyclicWedgeCover.baseAttachment 0 (clock t) else CyclicWedgeCover.baseCircle 0 (clock t)
 
 private lemma petalC (i : Bool) : Continuous (petal i) := by
   cases i
@@ -456,41 +457,18 @@ private lemma petalsQ : IsQuotientMap petals := by
   · obtain ⟨t, e⟩ := clockOnto w; exact ⟨(true, t), Subtype.ext (Prod.ext h.symm e)⟩
   · obtain ⟨t, e⟩ := clockOnto z; exact ⟨(false, t), Subtype.ext (Prod.ext e h.symm)⟩
 
-private lemma agrees : FactorsThrough petals m.arcs := by
-  rintro ⟨i, t⟩ ⟨j, v⟩ h
-  exact (petalEq ..).mpr ((m.arc_eq ..).mp h)
+private lemma same_fibres (p q : Bool × I) : m.arcs p = m.arcs q ↔ petals p = petals q :=
+  (m.arc_eq p.1 q.1 p.2 q.2).trans (petalEq p.1 q.1 p.2 q.2).symm
 
-private def markRose : C(m.Boundary, Rose) :=
-  m.arcsQ.lift petals m.agrees
+def boundaryRose : m.Boundary ≃ₜ Rose :=
+  m.arcsQ.homeomorph.symm.trans
+    ((Homeomorph.Quotient.congrRight (r := Setoid.ker m.arcs) (r' := Setoid.ker petals)
+      m.same_fibres).trans petalsQ.homeomorph)
 
-private lemma mark_arc (i : Bool) (t : I) : m.markRose (m.arc i t) = petal i t :=
-  DFunLike.congr_fun (m.arcsQ.lift_comp petals m.agrees) (i, t)
-
-private lemma agreesRev : FactorsThrough m.arcs petals := by
-  rintro ⟨i, t⟩ ⟨j, v⟩ h
-  exact (m.arc_eq ..).mpr ((petalEq ..).mp h)
-
-private def unmarkRose : C(Rose, m.Boundary) :=
-  petalsQ.lift m.arcs m.agreesRev
-
-def boundaryRose : m.Boundary ≃ₜ Rose where
-  toFun := m.markRose
-  invFun := m.unmarkRose
-  left_inv
-    z := by
-    obtain ⟨⟨i, t⟩, rfl⟩ := m.arcSurj z; rw [m.mark_arc]
-    exact DFunLike.congr_fun (petalsQ.lift_comp m.arcs m.agreesRev) (i, t)
-  right_inv
-    z := by
-    obtain ⟨⟨i, t⟩, rfl⟩ := petalsQ.surjective z
-    have e : m.unmarkRose (petals (i, t)) = m.arc i t :=
-      DFunLike.congr_fun (petalsQ.lift_comp m.arcs m.agreesRev) (i, t)
-    rw [e]; exact m.mark_arc ..
-  continuous_toFun := m.markRose.continuous
-  continuous_invFun := m.unmarkRose.continuous
-
-lemma marked_petals (i : Bool) (t : I) : m.boundaryRose (m.arc i t) = petal i t :=
-  m.mark_arc ..
+lemma marked_petals (i : Bool) (t : I) : m.boundaryRose (m.arc i t) = petal i t := by
+  have he : m.arcsQ.homeomorph (Quotient.mk (Setoid.ker m.arcs) (i,t)) = m.arc i t := rfl
+  unfold boundaryRose; simp only [Homeomorph.trans_apply]
+  rw [← he, Homeomorph.symm_apply_apply]; rfl
 
 private def witness : C(m.Boundary, T) :=
   ⟨fun x ↦ (m.boundaryRose x).val.1,
@@ -562,28 +540,14 @@ lemma retracts : m.time.comp m.chordCircle = ContinuousMap.id T := by
   apply ContinuousMap.ext; intro z; obtain ⟨t, rfl⟩ := clockOnto z
   change m.time (m.chordCircle (clock t)) = clock t; rw [m.chord_at, m.time_at]
 
-private def slide (r s : I) : I :=
-  ⟨(1 - r.val) * s.val + r.val * (1 / 2), by
-    constructor
-    · exact
-        add_nonneg (mul_nonneg (sub_nonneg.mpr r.property.2) s.property.1)
-          (mul_nonneg r.property.1 (by norm_num))
-    · have h := mul_nonneg (sub_nonneg.mpr r.property.2) (sub_nonneg.mpr s.property.2)
-      nlinarith [r.property.1]⟩
+private def slide (r s : I) : I := Set.Icc.convexComb s mid r
 
-private lemma slide0 (s : I) : slide 0 s = s := by apply Subtype.ext; simp [slide]
-
-private lemma slide1 (s : I) : slide 1 s = mid := by apply Subtype.ext; simp [slide, mid]
-
-private lemma slideMid (r : I) : slide r mid = mid := by
-  apply Subtype.ext
-  change (1 - r.val) * (1 / 2) + r.val * (1 / 2) = (1 / 2 : ℝ); ring
-
-private lemma slideC : Continuous (Function.uncurry slide) :=
-  (((continuous_const.sub (continuous_subtype_val.comp continuous_fst)).mul
-            (continuous_subtype_val.comp continuous_snd)).add
-        ((continuous_subtype_val.comp continuous_fst).mul continuous_const)).subtype_mk
-    _
+private lemma slide0 (s : I) : slide 0 s = s := Set.Icc.convexComb_zero ..
+private lemma slide1 (s : I) : slide 1 s = mid := Set.Icc.convexComb_one ..
+private lemma slideMid (r : I) : slide r mid = mid := Set.Icc.convexComb_eq ..
+private lemma slideC : Continuous (Function.uncurry slide) := by
+  exact Set.Icc.continuous_convexComb_prod.comp
+    (continuous_snd.prodMk (continuous_const.prodMk continuous_fst))
 
 -- Move the height parameter to the middle of its chord, keeping the
 -- horizontal coordinate (and hence both collapsed sides) fixed.

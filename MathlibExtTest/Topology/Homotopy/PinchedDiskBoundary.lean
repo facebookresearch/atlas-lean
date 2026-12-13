@@ -13,6 +13,7 @@ import MathlibExt.Topology.Homotopy.PinchedDiskBoundary
 noncomputable section
 open Function Set Topology PinchedDisk
 namespace PinchedDiskTest
+local notation "Disk" => (Metric.closedBall (0 : ℂ) 1)
 
 variable (m : Marks) {Y : Type*} [TopologicalSpace Y]
 
