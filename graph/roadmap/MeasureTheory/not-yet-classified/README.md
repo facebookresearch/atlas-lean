@@ -8,6 +8,7 @@ Topics added since this subject's fields were last revised.
 - [Generated Sign Conditions](generated-sign-conditions/README.md)
 - [Haar Weighted Inversion](haar-weighted-inversion/README.md)
 - [Inverse Power Convolution](inverse-power-convolution/README.md)
+- [Lebesgue Decomposition Arbitrary](lebesgue-decomposition-arbitrary/README.md)
 - [Monotone Class Theorem](monotone-class-theorem/README.md)
 - [Signed Measure Fourier Uniqueness](signed-measure-fourier-uniqueness/README.md)
 - [Coercive Sector Bound](abs-im-integral-inner-le-of-coercive.md)

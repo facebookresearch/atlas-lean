@@ -1,7 +1,7 @@
 # Lebesgue measure on the real line
 
 The Lebesgue outer measure of $A \subseteq \mathbb{R}$ is $m^*(A) = \inf \sum_k \ell(I_k)$ over the sequences of open
-intervals $I_k$ that cover $A$. A set $A$ is Lebesgue measurable if it contains a Borel set $B$ with
+intervals $I_k$ that cover $A$, where $\ell(I)$ is the length of the interval $I$. A set $A$ is Lebesgue measurable if it contains a Borel set $B$ with
 $m^*(A \setminus B) = 0$, and Lebesgue measure assigns to each such set the number $m(A) = m^*(A)$.
 
 ## Idea
@@ -29,5 +29,5 @@ Carathéodory's criterion or approximation from outside by open sets.
 
 ## Sources
 
-- Mathlib: [Lebesgue mass of a closed interval](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean#L87-L88) and [mass of a left-open, right-closed interval](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean#L111-L112).
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- Mathlib: [Lebesgue measure of a closed interval](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean#L87-L88) and [measure of a left-open, right-closed interval](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean#L111-L112).
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
