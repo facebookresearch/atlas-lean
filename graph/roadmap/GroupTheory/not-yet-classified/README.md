@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Map Bijective](bijective-of-abelianization-map.md)
 - [Perfect Homomorphism](eq-one-of-mem-perfect-subgroup.md)

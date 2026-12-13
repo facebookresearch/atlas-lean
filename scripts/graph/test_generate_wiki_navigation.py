@@ -276,7 +276,7 @@ class NavigationTests(unittest.TestCase):
     def test_an_unplaced_module_is_listed_as_not_yet_classified(self):
         targets = [_target(0, module="MathlibExt/Geometry/NewTopic"), _target(1, module="MathlibExt/Geometry/NewTopic")]
         (field,) = wiki.subject_tree("Geometry", targets, TAXONOMY).children
-        self.assertEqual(field.title, "Not yet classified")
+        self.assertEqual(field.title, "Unsorted yet")
         self.assertEqual([topic.title for topic in field.children], ["New Topic"])
 
     def test_a_module_with_one_article_is_that_article(self):

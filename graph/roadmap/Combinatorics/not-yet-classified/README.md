@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Countable Paths](countable-paths/README.md)
 - [Crossing Column Arc](crossing-column-arc/README.md)

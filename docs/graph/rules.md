@@ -169,8 +169,9 @@ where the page uses it.
 
 - **A page sits where `scripts/taxonomy.json` places it:** subject, field, any
   depth of subfields, then topic folders. A subject with fields holds only
-  field folders, and `not-yet-classified/` holds modules the taxonomy has not
-  placed. A card may group pages inside a topic ([Cards](#cards)).
+  field folders, and `not-yet-classified/`, titled "Unsorted yet", holds
+  modules the taxonomy has not placed. A card may group pages inside a topic
+  ([Cards](#cards)).
 - **Every page and subfolder is listed on its folder page** (`README.md`). The
   lists are the website's navigation: an unlisted planned page or subfolder
   does not appear.

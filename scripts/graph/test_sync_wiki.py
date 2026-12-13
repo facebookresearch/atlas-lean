@@ -4262,7 +4262,7 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual(list(roadmap.rglob("backlog.md")), [])
         self.assertEqual(sorted(path.name for path in (roadmap / "Algebra/not-yet-classified/rings").iterdir()),
                          ["README.md", "fields.md", "units.md"])
-        self.assertIn("- [Not yet classified](not-yet-classified/README.md)", (roadmap / "Algebra/README.md").read_text())
+        self.assertIn("- [Unsorted yet](not-yet-classified/README.md)", (roadmap / "Algebra/README.md").read_text())
         self.assertIn("- [Rings](rings/README.md)", (roadmap / "Algebra/not-yet-classified/README.md").read_text())
         # Only the new pages, the folder pages that list them, the links file and the baseline changed; no catalog.
         after = self.tree()
