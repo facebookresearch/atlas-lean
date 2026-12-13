@@ -8,11 +8,11 @@ and a regret representation $(\mu, K)$ is a Borel probability measure $\mu$ on $
 
 $$V(A) = \max_{p \in A} \int_{\mathcal U} [u(p) - K(\max_{q \in A} u(q) - u(p))]\, \mu(du)$$
 
-represents the preference. A *regret preference* is one with a regret representation. For a regret representation $(\mu, K)$ put
+represents the preference. For a regret representation $(\mu, K)$ put
 
-$$v(p) = \int_{\mathcal U} u(p)\, \mu(du), \qquad r(A) = \min_{p \in A} \int_{\mathcal U} K\big(\max_{q \in A} u(q) - u(p)\big)\, \mu(du),$$
+$$v(z) = \int_{\mathcal U} u(z)\, \mu(du) \qquad (z \in Z),$$
 
-so that $V(A) = \max_{p \in A} v(p) - r(A)$; $\|v\|$ is the Euclidean norm of $v$ as a vector in $\mathbb R^Z$.
+and let $\|v\|$ be the Euclidean norm of $v$ as a vector in $\mathbb R^Z$.
 
 The preference satisfies *singleton nontriviality* if $\{p\} \succ \{q\}$ for some lotteries $p, q$.
 
@@ -27,11 +27,6 @@ None beyond the definitions on this page.
 Proof prerequisites:
 
 None beyond the statement prerequisites.
-
-- $\sum_z v_z = \int \sum_z u_z\, \mu(du) = 0$, and $V(\{p\}) = v(p)$.
-- If $v \ne 0$, some coordinate is positive and another negative. The two degenerate lotteries are then strictly ranked, which gives singleton nontriviality.
-- If $v = 0$, all singletons are indifferent.
-- When $v \ne 0$, $v/\|v\|$ has coordinate sum $0$ and norm $1$, so it lies in $\mathcal U$.
 
 ## Sources
 
