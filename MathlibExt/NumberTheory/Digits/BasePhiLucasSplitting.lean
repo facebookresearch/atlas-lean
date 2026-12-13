@@ -228,6 +228,13 @@ private theorem IsLucasTiling.append {a b c : ℕ} {P Q : List (ℕ × ℕ)}
     obtain ⟨hlo, htail⟩ := (isLucasTiling_cons a b p P).mp hP
     exact (isLucasTiling_cons a c p (P ++ Q)).mpr ⟨hlo, ih htail⟩
 
+/-- Every Lucas number is positive: $0 < L_k$ for every natural number $k$. -/
+private theorem lucasNumber_pos (k : ℕ) : 0 < lucasNumber k := by
+  rcases k with _ | k
+  · decide
+  · rw [lucasNumber_add_one_eq_fib_add_fib]
+    exact Nat.add_pos_right _ (Nat.fib_pos.mpr (by omega))
+
 -- The outside endpoints and the two joins of the three translated intervals.
 private theorem lucasInterval_split_endpoints (m : ℕ) :
     lucasIntervalLo (m + 4) + lucasNumber (m + 5) = lucasIntervalLo (m + 6) ∧
@@ -236,12 +243,9 @@ private theorem lucasInterval_split_endpoints (m : ℕ) :
     lucasIntervalHi (m + 3) + lucasNumber (m + 6) + 1 =
       lucasIntervalLo (m + 4) + lucasNumber (m + 6) ∧
     lucasIntervalHi (m + 4) + lucasNumber (m + 6) = lucasIntervalHi (m + 6) := by
-  have hpos (k : ℕ) : 0 < lucasNumber (k + 1) := by
-    rw [lucasNumber_add_one_eq_fib_add_fib]
-    exact Nat.add_pos_right _ (Nat.fib_pos.mpr (by omega))
-  have h₄ := hpos (m + 3)
-  have h₅ := hpos (m + 4)
-  have h₇ := hpos (m + 6)
+  have h₄ := lucasNumber_pos (m + 4)
+  have h₅ := lucasNumber_pos (m + 5)
+  have h₇ := lucasNumber_pos (m + 7)
   have hL₅ := lucasNumber_add_two (m + 3)
   have hL₆ := lucasNumber_add_two (m + 4)
   have hL₇ := lucasNumber_add_two (m + 5)
@@ -250,10 +254,8 @@ private theorem lucasInterval_split_endpoints (m : ℕ) :
   have he₆ : (m + 6) % 2 = 0 ↔ m % 2 = 0 := by omega
   simp only [lucasIntervalLo, lucasIntervalHi, Nat.even_iff, he₃, he₄, he₆]
   simp only [Nat.add_assoc, Nat.reduceAdd] at h₄ h₅ h₇ hL₅ hL₆ hL₇ ⊢
-  by_cases h : m % 2 = 0
-  · simp only [h, not_true_eq_false, ite_true, ite_false]
-    exact ⟨by omega, by omega, by omega, by omega⟩
-  · simp only [h, not_false_eq_true, ite_true, ite_false]
+  by_cases h : m % 2 = 0 <;>
+    simp only [h, not_true_eq_false, not_false_eq_true, ite_true, ite_false] <;>
     exact ⟨by omega, by omega, by omega, by omega⟩
 
 private theorem canonicalLucasSplitting_tiling {n : ℕ} (hn : 3 ≤ n) :
@@ -296,6 +298,12 @@ private abbrev kappa : List ℕ → List ℕ :=
 
 local notation "κ" => kappa
 
+/-- Every iterate $\kappa^n$ maps a concatenation $u v$ of words to $\kappa^n(u)\,\kappa^n(v)$. -/
+private theorem kappa_iterate_append (n : ℕ) (u v : List ℕ) :
+    κ^[n] (u ++ v) = κ^[n] u ++ κ^[n] v := by
+  have hκ : Function.Semiconj₂ κ List.append List.append := fun _ _ => List.flatMap_append
+  exact hκ.iterate n u v
+
 private theorem canonicalLucasSplitting_code_add_six (m : ℕ) :
     code (m + 6) = code (m + 4) ++ code (m + 3) ++ code (m + 4) := by
   simp only [code, canonicalLucasSplitting_add_six m, List.map_append, List.map_map,
@@ -305,30 +313,21 @@ private theorem canonicalLucasSplitting_code_add_six (m : ℕ) :
 private theorem canonicalLucasSplitting_code (n : ℕ) :
     code (2 * n + 3) = κ^[n] [3] ∧ code (2 * n + 4) = κ^[n] [4] ∧
     code (2 * n + 5) = κ^[n] [5] := by
-  have hκ : Function.Semiconj₂ κ List.append List.append := by
-    intro u v
-    exact List.flatMap_append
   induction n with
-  | zero =>
-    simp only [code, Nat.mul_zero, Nat.zero_add,
-      canonicalLucasSplitting_of_lt_six 3 (by decide),
-      canonicalLucasSplitting_of_lt_six 4 (by decide),
-      canonicalLucasSplitting_of_lt_six 5 (by decide)]
-    exact ⟨rfl, rfl, rfl⟩
+  | zero => exact ⟨rfl, rfl, rfl⟩
   | succ n ih =>
     obtain ⟨h₃, h₄, h₅⟩ := ih
-    have happ (u v : List ℕ) : κ^[n] (u ++ v) = κ^[n] u ++ κ^[n] v := hκ.iterate n u v
     refine ⟨?_, ?_, ?_⟩
     · rw [show 2 * (n + 1) + 3 = 2 * n + 5 by omega, h₅,
         Function.iterate_succ_apply, show κ [3] = [5] by decide]
     · rw [show 2 * (n + 1) + 4 = 2 * n + 6 by omega, canonicalLucasSplitting_code_add_six,
         h₄, h₃, Function.iterate_succ_apply,
-        show κ [4] = [4] ++ [3] ++ [4] by decide, happ _ _, happ _ _]
+        show κ [4] = [4] ++ [3] ++ [4] by decide, kappa_iterate_append n, kappa_iterate_append n]
     · rw [show 2 * (n + 1) + 5 = (2 * n + 1) + 6 by omega,
         canonicalLucasSplitting_code_add_six,
         show 2 * n + 1 + 4 = 2 * n + 5 by omega, show 2 * n + 1 + 3 = 2 * n + 4 by omega,
         h₅, h₄, Function.iterate_succ_apply, show κ [5] = [5] ++ [4] ++ [5] by decide,
-        happ _ _, happ _ _]
+        kappa_iterate_append n, kappa_iterate_append n]
 
 /-- **Dekking's Theorem 4: the coding of the canonical splittings of Lucas intervals.** Write
 $\Lambda_m = [\ell_m, h_m]$ for the Lucas interval with left end $\ell_m$ and right end $h_m$. For
@@ -410,19 +409,15 @@ public theorem xi_canonical_splitting_coding :
     have ho : ¬Even (2 * n - 1) := by rw [Nat.even_iff]; omega
     have he : Even (2 * n) := even_two_mul _
     have hs : 2 * n - 1 + 1 = 2 * n := by omega
-    have hpos : 0 < lucasNumber (2 * n) := by
-      rw [← hs, lucasNumber_add_one_eq_fib_add_fib]
-      exact Nat.add_pos_right _ (Nat.fib_pos.mpr (by omega))
     simp only [lucasIntervalLo, lucasIntervalHi, ite_eq_right ho, ite_eq_left he, hs]
       at htodd hteven
-    exact htodd.append (by simpa only [Nat.sub_add_cancel (by omega : 1 ≤ lucasNumber (2 * n))]
+    exact htodd.append (by simpa only [Nat.sub_add_cancel (lucasNumber_pos (2 * n))]
       using hteven)
   · intro n
-    have happ : Function.Semiconj₂ κ List.append List.append := fun _ _ => List.flatMap_append
-    have hiter (u v : List ℕ) : κ^[n] (u ++ v) = κ^[n] u ++ κ^[n] v := happ.iterate n u v
     rw [List.map_append]
     change code (2 * n + 3) ++ code (2 * n + 4) = xiDecoration (xiSubstitution^[n] ['b'])
-    rw [(canonicalLucasSplitting_code n).1, (canonicalLucasSplitting_code n).2.1, ← hiter]
+    rw [(canonicalLucasSplitting_code n).1, (canonicalLucasSplitting_code n).2.1,
+      ← kappa_iterate_append n]
     exact (xiDecoration_semiconj.iterate_right n ['b']).symm
 
 end
