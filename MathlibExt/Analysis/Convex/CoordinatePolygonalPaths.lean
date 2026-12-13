@@ -100,8 +100,7 @@ private theorem local_box {U : Set (ι → ℝ)} (hU : IsOpen U) {x : ι → ℝ
   rw [← pi_univ_uIcc] at hz
   apply (dist_pi_lt_iff hr).mpr; intro i
   have hi := (dist_pi_lt_iff hr).mp hy i
-  rw [Real.dist_eq, abs_sub_lt_iff] at hi ⊢
-  rcases mem_uIcc.mp (hz i trivial) with h | h <;> constructor <;> linarith [h.1, h.2]
+  exact (Real.dist_right_le_of_mem_uIcc (uIcc_comm (x i) (y i) ▸ hz i trivial)).trans_lt hi
 
 omit [Fintype ι] in
 /-- **Continuous and axis-parallel polygonal paths have the same reach in an open set.**
@@ -116,34 +115,20 @@ theorem joinedIn_iff [Finite ι] {U : Set (ι → ℝ)} (hU : IsOpen U) (x y : �
     JoinedIn U x y ↔ ∃ n, Legs U n x y := by
   let _ := Fintype.ofFinite ι
   constructor
-  · intro h; let R := {z | ∃ n, Legs U n x z}
-    have connect {v w : ι → ℝ} (h : v ∈ R) (hb : uIcc v w ⊆ U) : w ∈ R := by
-      obtain ⟨n, hn⟩ := h
-      exact ⟨_, append hn (least_legs hb).1⟩
-    have hR : R ⊆ U := by
-      rintro z ⟨n, hn⟩; cases n with
-      | zero => obtain ⟨rfl, hx⟩ := hn; exact hx
-      | succ n => obtain ⟨w, -, -, hseg, -⟩ := hn; exact hseg (right_mem_segment ..)
-    have hRO : IsOpen R := Metric.isOpen_iff.mpr fun z hz => by
-      obtain ⟨r, hr, hb⟩ := local_box hU (hR hz)
-      exact ⟨r, hr, fun w hw => connect hz (hb w hw)⟩
-    have hDO : IsOpen (U \ R) := Metric.isOpen_iff.mpr fun z hz => by
-      obtain ⟨r, hr, hb⟩ := local_box hU hz.1
-      refine ⟨r, hr, fun w hw => ⟨hb w hw right_mem_uIcc, fun hwr => hz.2 (connect hwr ?_)⟩⟩
-      simpa only [uIcc_comm w z] using hb w hw
-    have hx : x ∈ R := ⟨0, rfl, h.mem.1⟩
-    obtain ⟨γ, hγ⟩ := h
-    have hrange : range γ ⊆ R ∪ (U \ R) := by
-      rw [union_sdiff_cancel hR]; exact range_subset_iff.mpr hγ
-    exact (isPreconnected_range γ.continuous).subset_left_of_subset_union hRO hDO
-      disjoint_sdiff_right hrange ⟨x, γ.source_mem_range, hx⟩ γ.target_mem_range
+  · rintro ⟨γ, hγ⟩
+    refine (isPreconnected_range γ.continuous).induction₂' (fun v w => ∃ n, Legs U n v w)
+      ?_ ?_ γ.source_mem_range γ.target_mem_range
+    · rintro _ ⟨t, rfl⟩
+      obtain ⟨r, hr, hb⟩ := local_box hU (hγ t)
+      filter_upwards [mem_nhdsWithin_of_mem_nhds (ball_mem_nhds (γ t) hr)] with w hw
+      have hbox := hb w hw
+      exact ⟨⟨_, (least_legs hbox).1⟩, ⟨_, (least_legs (uIcc_comm (γ t) w ▸ hbox)).1⟩⟩
+    · rintro _ _ _ _ _ _ ⟨m, hm⟩ ⟨n, hn⟩; exact ⟨m+n, append hm hn⟩
   · rintro ⟨n, hn⟩; induction n generalizing y with
     | zero => obtain ⟨rfl, hx⟩ := hn; exact JoinedIn.refl hx
     | succ n ih =>
       obtain ⟨z, hz, -, hs, -⟩ := hn
-      have a := left_mem_segment ℝ z y; have b := right_mem_segment ℝ z y
-      have hpath := (convex_segment (𝕜 := ℝ) z y).isPathConnected ⟨z, a⟩
-      exact (ih z hz).trans ((hpath.joinedIn z a y b).mono hs)
+      exact (ih z hz).trans (JoinedIn.of_segment_subset hs)
 
 omit [Fintype ι] in
 /-- **Realizing an axis-parallel chain by regular affine pieces.**
