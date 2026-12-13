@@ -14,6 +14,8 @@ public import CSLibExt.Computability.Complexity.Karp.Partition
 import CSLibExt.Computability.Complexity.Karp.PartitionDouble
 import CSLibExt.Computability.Complexity.Karp.PartitionMembership
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.Karp.VetoManipulationHardnessMap
+import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.CoalitionalManipulationVeto
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.Preimage
@@ -75,6 +77,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.CoalitionalManipulationBorda
 open MetaMathlibExt BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open MetaMathlibExt.Complexity.NPComplete.Partition
+open Cslib.Complexity.Karp.VetoManipulation
+  (dbl delimit_eq dbl_append dbl_dbl vetoHead bitEncode_triple bitEncode_listNat)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
 /-! ### Scores -/
 
@@ -256,28 +261,6 @@ private theorem not_feasible_noInstance :
 
 /-! ### The bit-level map -/
 
--- Each bit `c` written as `true, c`: a delimited block without its final `false`.
-private def dbl (l : List Bool) : List Bool := l.flatMap fun c => [true, c]
-
-private theorem delimit_eq (l : List Bool) : delimit l = dbl l ++ [false] := by
-  induction l with
-  | nil => rfl
-  | cons c l ih => simp [delimit, dbl, ih]
-
-private theorem dbl_append (a b : List Bool) : dbl (a ++ b) = dbl a ++ dbl b := by
-  simp [dbl]
-
-private theorem dbl_dbl (l : List Bool) :
-    dbl (dbl l) = l.flatMap fun c => [true, true, true, c] := by
-  induction l with
-  | nil => rfl
-  | cons c l ih => simpa [dbl] using ih
-
--- The fixed bits before the first copy of the weight: the first vote's ranking, inside the frames
--- of the vote list and of the vote.
-private def bordaHead : List Bool :=
-  (delimit (bitEncode ([1, 2, 0] : List ℕ))).flatMap fun c => [true, true, true, c]
-
 -- The fixed bits between the two copies of the weight: the end of the first vote and the second
 -- vote's ranking.
 private def bordaMid : List Bool :=
@@ -303,25 +286,15 @@ private theorem quad_eq (l : List Bool) : quad l = l.flatMap fun c => [true, tru
 -- the Borda instance with that target as the weight of the first two votes and those numbers as
 -- manipulator weights.
 private def bordaFrame (y : List Bool) : List Bool :=
-  bordaHead ++ (quad (field true false y) ++ (bordaMid ++ (quad (field true false y) ++
+  vetoHead ++ (quad (field true false y) ++ (bordaMid ++ (quad (field true false y) ++
     (bordaTail ++ delimit (field false true y)))))
 
 -- The map of the reduction: PARTITION to SUBSET-SUM, doubling, and reframing.
 private def bordaMap : List Bool → List Bool :=
   bordaFrame ∘ DoubleStream.transform .start ∘ reduceToSubsetSum
 
--- A constant output is a finite-state scan.
-private theorem polyConst (c : List Bool) : ComplexityTheory.IsPolyTime fun _ : List Bool => c := by
-  have h : scan (fun (_ : Unit) (_ : Bool) => ((), ([] : List Bool))) (fun _ => c) () =
-      fun _ => c := by
-    funext x
-    induction x with
-    | nil => rfl
-    | cons b x ih => simpa [scan] using ih
-  exact h ▸ polyScan _ _ _
-
 private theorem isPolyTime_bordaFrame : ComplexityTheory.IsPolyTime bordaFrame :=
-  polyAppend (polyConst bordaHead)
+  polyAppend (polyConst vetoHead)
     (polyAppend ((polyField true false).comp (polyScan _ _ _))
       (polyAppend (polyConst bordaMid)
         (polyAppend ((polyField true false).comp (polyScan _ _ _))
@@ -337,15 +310,6 @@ private theorem transform_encodeSS (ds : List ℕ) (t : ℕ) :
       Cslib.Complexity.Karp.encodeSS (ds.map (· * 2)) (t * 2) := by
   have h := DoubleStream.transform_nums (t :: ds)
   simpa [Cslib.Complexity.Karp.encodeSS, List.flatMap_cons] using h
-
-private theorem bitEncode_triple (S : List (List ℕ × ℕ)) (T : List ℕ) (p : ℕ) :
-    bitEncode ((S, T, p) : List (List ℕ × ℕ) × List ℕ × ℕ) =
-      delimit (bitEncode S) ++ (delimit (bitEncode T) ++ encodeNat p) := rfl
-
-private theorem bitEncode_listNat (T : List ℕ) :
-    bitEncode T = T.flatMap fun a => delimit (encodeNat a) := by
-  change ((T.map bitEncode).map delimit).flatten = _
-  simp [List.flatMap, Function.comp_def]
 
 private theorem bitEncode_votes (t : ℕ) :
     bitEncode ([([1, 2, 0], t), ([2, 1, 0], t), ([0, 2, 1], 1)] : List (List ℕ × ℕ)) =
@@ -366,7 +330,7 @@ private theorem bordaFrame_encodeSS (ds : List ℕ) (t : ℕ) :
         CoalitionalManipulationInstance) := by
   rw [bordaFrame, Cslib.Complexity.Karp.encodeSS, field_delimit, field_delimit,
     bitEncode_triple, bitEncode_votes, bitEncode_listNat ds]
-  simp only [ite_true, quad_eq, bordaHead, bordaMid, bordaTail, ← dbl_dbl]
+  simp only [ite_true, quad_eq, vetoHead, bordaMid, bordaTail, ← dbl_dbl]
   simp only [delimit_eq, dbl_append, List.append_assoc]
   rfl
 
