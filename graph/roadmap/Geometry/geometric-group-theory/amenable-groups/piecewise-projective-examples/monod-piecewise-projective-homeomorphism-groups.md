@@ -17,14 +17,6 @@ identified with a subgroup of real-line homeomorphisms by restriction, and consi
 
 The infinity convention is that, whenever $\infty\notin P_A$, there must exist one element of $\mathrm{PSL}_2(A)$ and $R>0$ whose projective action agrees with the homeomorphism for every real $t$ with $|t|>R$, on both tails. When $\infty\in P_A$, no such shared-tail condition is imposed. One writes $H = H(\mathbb{R})$ for the ambient group of all piecewise $\mathrm{PSL}_2(\mathbb{R})$ homeomorphisms of $\mathbb{R}$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Group](../../../../GroupTheory/group-basics/group.md)
-- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
-- [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
-
 ## Sources
 
 - Nicolas Monod, *Groups of piecewise projective homeomorphisms*, Proc. Natl. Acad. Sci. USA 110 (2013), no. 12, 4524–4527, [DOI 10.1073/pnas.1218426110](https://doi.org/10.1073/pnas.1218426110); [arXiv:1209.5229v2](https://arxiv.org/abs/1209.5229v2), Section "Construction".
