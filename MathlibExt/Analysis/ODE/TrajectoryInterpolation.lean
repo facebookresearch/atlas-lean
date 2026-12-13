@@ -35,7 +35,7 @@ For a real time set $T$, a scalar drift $F(t,y)$, and allowed sets $B(t)\subsete
 this is the family of real paths $u$ on the line satisfying $u(t)\in B(t)$ everywhere and
 $u'=F(t,u)$ within $T$ at each of its points. Outside $T$ only the state restriction applies.
 
-Source: proved here. -/
+Source: defined here. -/
 @[expose] def trajectories (T : Set ℝ) (F : ℝ → ℝ → ℝ) (B : ℝ → Set ℝ) : Set (ℝ → ℝ) :=
   {u | (∀ t, u t ∈ B t) ∧ ∀ t ∈ T, HasDerivWithinAt u (F t (u t)) T t}
 
