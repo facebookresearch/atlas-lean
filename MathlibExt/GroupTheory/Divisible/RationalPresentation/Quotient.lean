@@ -66,8 +66,8 @@ is surjective if and only if multiplication by every nonzero integer on $G$ is s
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.F, Exercise 4, printed p. 320, for some direct sum. The criterion for this specified
-surjection is derived here. -/
+§3.F, Exercise 4, printed p. 320, for some direct sum. The criterion for when the evaluation
+map is surjective is derived here. -/
 theorem evaluation_onto : Function.Surjective (evaluation G) ↔ Nonempty (DivisibleBy G ℤ) := by
   refine ⟨divisible_of_surjection _, fun ⟨_⟩ x => ?_⟩
   obtain ⟨f, hf⟩ := exists_line x

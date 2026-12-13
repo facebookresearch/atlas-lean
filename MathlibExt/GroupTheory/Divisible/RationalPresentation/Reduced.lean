@@ -66,8 +66,8 @@ lemma quotient_reduced (G : Type*) [AddCommGroup G] : part (G ⧸ part G) = ⊥ 
   have hz := (QuotientAddGroup.eq_zero_iff _).mpr hm
   exact (DFunLike.congr_fun hs x).symm.trans hz
 
-/-- **Maps to a group without a divisible subgroup factor through the reduced quotient.**
-If the divisible part of $H$ is zero, every homomorphism $G\to H$ factors uniquely through
+/-- **Maps to reduced groups factor uniquely through the reduced quotient.**
+If $H$ has no nonzero divisible subgroup, every homomorphism $G\to H$ factors uniquely through
 $G/D$, where $D$ is the divisible part of $G$. This factorization does not use a splitting.
 
 Source: Posed as an exercise in Allen Hatcher,
