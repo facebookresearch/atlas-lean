@@ -16,4 +16,5 @@ Elementary theory of semirings, rings, division rings and fields: homomorphisms 
 - [Sums of squares and orderable fields](sums-of-squares-and-orderable-fields/README.md)
 - [Amalgams of finite rings](amalgams-of-finite-rings/README.md)
 - [Subring containing the identity](subring-with-identity.md)
+- [When additive subgroups of a ring are ideals](when-additive-subgroups-are-ideals.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](domain.md)
