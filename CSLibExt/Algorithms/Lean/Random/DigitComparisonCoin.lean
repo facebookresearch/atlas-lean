@@ -30,7 +30,8 @@ with probability `∑ᵢ dᵢ 2^{-(i+1)}`, it is still running after `n` flips w
 
 ## References
 
-* L. Devroye, *Non-Uniform Random Variate Generation*, Springer, 1986, Chapter XV, Section 1.2.
+* L. Devroye, *Non-Uniform Random Variate Generation*, Springer, 1986, read in the author's
+  posting of Chapter XV (the version read), Section 1.2, pp. 769–770.
 -/
 
 @[expose] public section
@@ -247,11 +248,14 @@ Here the probability of an output is the DDG tree's eventual output mass, the ex
 the DDG tree's expected cost, $\sum_{n \ge 0} w_n$ times the probability of still running after
 $n$ flips, and the expected number of flips is the expectation of the stopping time.
 
-Source's version: Devroye's Bernoulli($p$) generator reads random bits until the first $i$ with
-$B_i \ne p_i$, for the binary expansion $p = 0.p_1 p_2 \dots$, and returns $1$ if $B_i < p_i$ and
-$0$ otherwise; the source notes that the probability of exiting after $i$ bits is $2^{-i}$, so that
-the expected number of bits is $2$, independently of $p$, and recognizes the inversion method
-for $U = 0.B_1 B_2 \dots$. The output law and the digit costs of part 3 are derived here.
+Source's version: for $p \ne 1/2$ with binary expansion $p = 0.p_1 p_2 \dots$, Devroye's
+Binomial$(1, p)$ generator reads random bits until the first $i$ with $B_i \ne p_i$ and returns $1$
+if $B_i < p_i$ and $0$ otherwise. The source notes that it returns the indicator of $U \le p$ for
+the uniform variate $U = 0.B_1 B_2 \dots$, recognizing the inversion method, and that the
+probability of exiting after $i$ bits is $2^{-i}$, so that the expected number of bits is $2$,
+independently of $p$. The case $\rho = 1/2$, the statement for every digit sequence with sum
+$\rho$ (both binary expansions of a dyadic $\rho$, and all ones for $\rho = 1$), and the digit
+costs of part 3 are derived here.
 
 Source: L. Devroye, *Non-Uniform Random Variate Generation*, Springer, 1986, in the author's
 posting of Chapter XV (the version read), Section 1.2, pp. 769–770. -/
