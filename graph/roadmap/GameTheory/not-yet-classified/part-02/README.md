@@ -1,11 +1,16 @@
 # Part 2 of 2
 
 - [Assignment Game](assignment-game/README.md)
+- [Bargaining Frontier Support](bargaining-frontier-support/README.md)
 - [Basic](basic/README.md)
 - [Bridge](bridge/README.md)
 - [Chomp](chomp/README.md)
 - [CISNim](cisnim/README.md)
+- [Equilibrium Fibres](equilibrium-fibres/README.md)
 - [Fair Cost Sharing Undirected Paths](fair-cost-sharing-undirected-paths/README.md)
+- [Graph Coloring](graph-coloring/README.md)
+- [Hide And Seek](hide-and-seek/README.md)
+- [Hospital Tie Stability](hospital-tie-stability/README.md)
 - [Matroid Congestion Game](matroid-congestion-game/README.md)
 - [Ordered Instance Reduction](ordered-instance-reduction/README.md)
 - [Picking Sequence](picking-sequence/README.md)
