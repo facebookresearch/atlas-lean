@@ -8,7 +8,7 @@ A [timed automaton](timed-automata-over-finite-timed-words.md) with one clock $x
 
 ## Remarks
 
-The source's claims beyond the statement above. "The timed language $A$ is regular but its complement can not be accepted by any timed automaton because such an automaton should have an unbounded number of clocks to check that no pair of $a$'s is separated by a time distance 1, [AD94]." (Finkel, proof of Theorem 1). Ouaknine and Worrell write of the same automaton, in weakly monotonic time, "any timed automaton capturing the complement of $L(A)$ would require an unbounded number of clocks to keep track of the times of all the $a$'s within the past one time unit", and attribute the formal proof to Herrmann (Section 3, Example 6). No source read here proves it for finite timed words with positive delays.
+The source's claims beyond the statement above. "The timed language $A$ is regular but its complement can not be accepted by any timed automaton because such an automaton should have an unbounded number of clocks to check that no pair of $a$'s is separated by a time distance 1, [AD94]." (Finkel, proof of Theorem 1). Ouaknine and Worrell write of the same automaton, in weakly monotonic time, "any timed automaton capturing the complement of $L(A)$ would require an unbounded number of clocks to keep track of the times of all the $a$'s within the past one time unit", and attribute the formal proof to Herrmann (Section 3, Example 6). Finkel and Alur and Dill give only the unbounded-clocks reason; Ouaknine and Worrell, in weakly monotonic time, attribute a formal proof to Herrmann. None of the cited sources proves it for finite timed words with positive delays.
 
 ## Depends on
 
