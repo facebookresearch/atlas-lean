@@ -31,8 +31,8 @@ than the copy; in every case the read reappears, letter for letter, at the match
 `s'`. Choosing one image position per read gives the list `T'`.
 
 This module proves `exists_confusable_of_unbridged_interleaved`, formerly stated as a wanted
-theorem in `WantedExt.Biology.ComputationalBiology.ShotgunAssemblyBridgingWanted`, which
-re-exports this module.
+theorem, under its original namespace
+`WantedExt.Biology.ComputationalBiology.ShotgunAssemblyBridgingWanted`.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
@@ -41,7 +41,7 @@ sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds"
 
 @[expose] public section
 
-namespace Domains.Biology.ComputationalBiology.ShotgunAssemblyBridgingExistsConfusableOfUnbridgedInterleaved
+namespace WantedExt.Biology.ComputationalBiology.ShotgunAssemblyBridgingWanted
 
 open Domains.Biology.ComputationalBiology.ShotgunAssemblyUkkonen
 open Domains.Biology.ComputationalBiology.UniqueLmerAbundance (lmer)
@@ -505,6 +505,6 @@ public theorem exists_confusable_of_unbridged_interleaved {α : Type*} {s A B : 
     intro t ht
     exact (Classical.choose_spec (spec t) ht).2
 
-end Domains.Biology.ComputationalBiology.ShotgunAssemblyBridgingExistsConfusableOfUnbridgedInterleaved
+end WantedExt.Biology.ComputationalBiology.ShotgunAssemblyBridgingWanted
 
 end

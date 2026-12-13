@@ -24,7 +24,7 @@ same length carrying the same reads.
 namespace DomainsTest.Biology.ComputationalBiology
 namespace ShotgunAssemblyBridgingExistsConfusableOfUnbridgedInterleaved
 
-open Domains.Biology.ComputationalBiology.ShotgunAssemblyBridgingExistsConfusableOfUnbridgedInterleaved
+open WantedExt.Biology.ComputationalBiology.ShotgunAssemblyBridgingWanted
 open Domains.Biology.ComputationalBiology.UniqueLmerAbundance (lmer)
 
 example : ∃ s' : List ℕ, s' ≠ [0, 0, 1, 7, 7, 2, 8, 8, 1, 9, 9, 2, 3, 3, 3] ∧ s'.length = 15 ∧
