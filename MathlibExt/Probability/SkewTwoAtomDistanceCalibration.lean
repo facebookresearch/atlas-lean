@@ -35,12 +35,12 @@ distance. The two-atom calibration readout is defined here. -/
 def overlap (a x y : ℝ) := min x a+min y (1-a)
 
 /-- **Ordered pair distances determine the law and distinguish visible minority weights.**
-Suppose both laws are nonnegative and normalized, both minority weights lie strictly
-between zero and one half, and the same designated anchor has mass no larger than the
-minority weight in either model. Give three distinct names. Agreement of off-diagonal
-readings forces equality of the laws. The weights agree as well unless the entire common
-law is below both caps, when any such caps give exactly the same readings. This includes
-a sole heavy atom above the majority cap, whose unclipped mass is fixed by normalization.
+Suppose both laws on a finite set are nonnegative and normalized, both minority weights lie
+strictly between zero and one half, and the same designated anchor has mass no larger than the
+minority weight in either model. Give three distinct names. Agreement of off-diagonal readings
+forces equality of the laws. The weights agree as well unless the entire common law is below
+both caps, when any such caps give exactly the same readings. This includes a sole heavy atom
+above the majority cap, whose unclipped mass is fixed by normalization.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, statistical difference, p. 169. Vadhan uses event probabilities to
