@@ -4,7 +4,7 @@ Associative, many-valued and spatial modal logics, and properties of modal logic
 
 - [Algebraic semantics of associative modal logics](algebraic-semantics-of-associative-modal-logics/README.md)
 - [Associative normal modal logic](associative-normal-modal-logic.md)
-- [Associative modal logics valid on the union frame are undecidable](associative-modal-logics-below-the-union-frame.md)
+- [Associative modal logics valid on the union frame are undecidable](associative-logics-below-the-union-frame/README.md)
 - [Completeness undecidability](completeness-undecidability/README.md)
 - [Modal many-valued logics](modal-many-valued-logics/README.md)
 - [Global modal Łukasiewicz and product logics](modal-lukasiewicz-and-product-logics/README.md)
