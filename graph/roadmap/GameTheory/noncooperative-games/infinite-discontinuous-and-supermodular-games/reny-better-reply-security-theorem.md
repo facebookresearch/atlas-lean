@@ -1,6 +1,6 @@
 # Reny's better-reply security equilibrium existence theorem
 
-Let $G=(N,(S_i)_{i\in N},(u_i)_{i\in N})$ be a strategic game with finitely many players in which every $S_i$ is a nonempty compact Hausdorff space and every $u_i$ is bounded. Write $u=(u_1,\dots,u_n)\colon S\to\mathbb{R}^n$ for the vector payoff function, and let $\overline{\Gamma}$ be the closure in $S\times\mathbb{R}^n$ of the graph $\lbrace (s,u(s)) : s\in S\rbrace$. A profile $s^{\ast}\in S$ is a pure Nash equilibrium if $u_i(s^{\ast})\ge u_i(s_i,s^{\ast}_{-i})$ for every $i\in N$ and every $s_i\in S_i$.
+Let $G=(N,(S_i)_{i\in N},(u_i)_{i\in N})$ be a strategic game with finitely many players in which every $S_i$ is a nonempty compact Hausdorff space and every $u_i$ is bounded. Write $u=(u_1,\dots,u_n)\colon S\to\mathbb{R}^n$ for the vector payoff function, and let $\overline{\Gamma}$ be the closure in $S\times\mathbb{R}^n$ of the graph $\lbrace (s,u(s)) : s\in S\rbrace$. Pure equilibrium is [pure-strategy Nash equilibrium](../../not-yet-classified/part-02/strategic-game/is-nash.md).
 
 - Player $i$ can secure a payoff $\alpha\in\mathbb{R}$ at $s\in S$ if there is $\bar s_i\in S_i$ and an open neighborhood $V$ of $s_{-i}$ in $S_{-i}$ such that $u_i(\bar s_i,s'_{-i})\ge\alpha$ for every $s'_{-i}\in V$.
 - $G$ is better-reply secure if, whenever $(s^{\ast},u^{\ast})\in\overline{\Gamma}$ and $s^{\ast}$ is not a pure Nash equilibrium, some player $i$ can secure a payoff strictly greater than $u^{\ast}_i$ at $s^{\ast}$.
@@ -14,6 +14,7 @@ Let $G=(N,(S_i)_{i\in N},(u_i)_{i\in N})$ be a strategic game with finitely many
 ## Depends on
 
 - [Strategic Game](../../not-yet-classified/part-02/strategic-game/strategic-game.md)
+- [Pure-strategy Nash equilibrium](../../not-yet-classified/part-02/strategic-game/is-nash.md)
 - [Mixed extension of a compact game](mixed-extension-of-a-compact-game.md)
 
 ## Proof depends on
@@ -29,4 +30,5 @@ Let $G=(N,(S_i)_{i\in N},(u_i)_{i\in N})$ be a strategic game with finitely many
 
 ## Sources
 
-- Philip J. Reny, "On the Existence of Pure and Mixed Strategy Nash Equilibria in Discontinuous Games", *Econometrica* 67(5):1029–1056, 1999, [doi:10.1111/1468-0262.00069](https://doi.org/10.1111/1468-0262.00069).
+- Philip J. Reny, "On the Existence of Pure and Mixed Strategy Nash Equilibria in Discontinuous Games", *Econometrica* 67(5):1029–1056, 1999, [doi:10.1111/1468-0262.00069](https://doi.org/10.1111/1468-0262.00069), Proposition 5.1 (payoff-sum upper semicontinuity on mixed extensions, as cited in Reny 2020 p. 456).
+- Philip J. Reny, "Nash Equilibrium in Discontinuous Games", *Annual Review of Economics* 12:439–470, 2020, [doi:10.1146/annurev-economics-082019-111720](https://doi.org/10.1146/annurev-economics-082019-111720), Section 3.1.1 (p. 445, better-reply security), Section 3 Theorem 3(c) (p. 444, payoff security and reciprocal upper semicontinuity), and Section 5 Theorem 7 (p. 456, mixed-strategy existence via the mixed extension).

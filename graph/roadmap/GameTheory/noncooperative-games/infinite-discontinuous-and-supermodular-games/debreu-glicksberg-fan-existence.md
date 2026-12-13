@@ -2,12 +2,13 @@
 
 Let $G=(N,(S_i)_{i\in N},(u_i)_{i\in N})$ be a strategic game with finite player set $N$, and write a profile $s\in S=\prod_{i\in N}S_i$ as $s=(s_i,s_{-i})$ with $s_{-i}\in S_{-i}=\prod_{j\ne i}S_j$.
 
-1. **Pure strategy equilibrium.** Suppose every $S_i$ is a nonempty compact convex subset of a Hausdorff locally convex real topological vector space, every $u_i$ is continuous on $S$, and every $u_i$ is quasiconcave in $s_i$: for every $s_{-i}\in S_{-i}$ and every $\alpha\in\mathbb{R}$ the set $\lbrace s_i\in S_i : u_i(s_i,s_{-i})\ge\alpha\rbrace$ is convex. Then $G$ has a pure Nash equilibrium $s^{\ast}$, that is, $u_i(s^{\ast})\ge u_i(s_i,s^{\ast}_{-i})$ for all $i\in N$ and $s_i\in S_i$. In particular this holds when every $S_i$ is a nonempty compact convex subset of a Euclidean space.
+1. **Pure strategy equilibrium.** Suppose every $S_i$ is a nonempty compact convex subset of a Hausdorff locally convex real topological vector space, every $u_i$ is continuous on $S$, and every $u_i$ is quasiconcave in $s_i$: for every $s_{-i}\in S_{-i}$ and every $\alpha\in\mathbb{R}$ the set $\lbrace s_i\in S_i : u_i(s_i,s_{-i})\ge\alpha\rbrace$ is convex. Then $G$ has a [pure-strategy Nash equilibrium](../../not-yet-classified/part-02/strategic-game/is-nash.md) $s^{\ast}$. In particular this holds when every $S_i$ is a nonempty compact convex subset of a Euclidean space.
 2. **Mixed strategy equilibrium.** Suppose every $S_i$ is a nonempty compact Hausdorff space and every $u_i$ is continuous on $S$. Then $G$ has a mixed strategy Nash equilibrium.
 
 ## Depends on
 
 - [Strategic Game](../../not-yet-classified/part-02/strategic-game/strategic-game.md)
+- [Pure-strategy Nash equilibrium](../../not-yet-classified/part-02/strategic-game/is-nash.md)
 - [Mixed extension of a compact game](mixed-extension-of-a-compact-game.md)
 
 ## Proof depends on

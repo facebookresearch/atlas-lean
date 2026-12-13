@@ -25,17 +25,15 @@ In particular every payoff vector in the interior of $V^{\ast}$ belongs to $E(\d
 - [Mixed minmax payoff](../feasible-and-individually-rational-payoffs/minmax-payoff.md)
 - [Is Strictly Individually Rational](../feasible-and-individually-rational-payoffs/is-strictly-individually-rational.md)
 
-## Proof depends on
-
-- [Hahn–Banach extension of a linear functional dominated by a sublinear functional](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-real-sublinear.md)
 
 ## Expansion
 
 - Self-generation: a bounded set $W$ with $W\subseteq B(W,\delta)$, where $B(W,\delta)$ is the set of payoffs enforceable by a stage action profile and continuation payoffs in $W$ depending only on the signal, satisfies $W\subseteq E(\delta)$.
 - Local self-generation: if every point of a compact convex $W$ has a neighborhood $U$ with $U\cap W\subseteq B(W,\delta_U)$, then $W\subseteq E(\delta)$ for all $\delta$ close to $1$.
 - Enforceability on hyperplanes: individual full rank lets continuation payoffs deter each player's deviations, and pairwise full rank lets them do so while keeping the continuation payoffs on any given hyperplane whose normal has at least two nonzero coordinates; coordinate directions are handled by the minmax profiles.
-- Separation: for each boundary point of a smooth $W$ use the tangent hyperplane, a supporting hyperplane obtained from the Hahn–Banach theorem, to decompose the point into a stage payoff and continuation payoffs inside $W$.
+- Separation: for each boundary point $v$ of a smooth $W$, use its unique tangent hyperplane $P_v$ (given directly by the [smooth set](smooth-set.md) definition) to decompose $v$ into a stage payoff and continuation payoffs inside $W$.
 
 ## Sources
 
 - Drew Fudenberg, David Levine, and Eric Maskin, "The Folk Theorem with Imperfect Public Information", *Econometrica* 62(5):997–1039, 1994, [doi:10.2307/2951505](https://doi.org/10.2307/2951505).
+- George J. Mailath and Larry Samuelson, *Repeated Games and Reputations: Long-Run Relationships*, Oxford University Press, 2006, Chapter 9 (folk theorem under imperfect public monitoring, individual and pairwise full rank, and smooth sets).

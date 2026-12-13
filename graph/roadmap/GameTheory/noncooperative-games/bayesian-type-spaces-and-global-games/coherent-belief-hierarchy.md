@@ -6,7 +6,7 @@ $$
 X^k_i=X^{k-1}_i\times\prod_{j\ne i}\Delta(X^{k-1}_j).
 $$
 
-A belief hierarchy of player $i$ is a sequence $(\mu^1_i,\mu^2_i,\dots)$ with $\mu^k_i\in\Delta(X^{k-1}_i)$ for every $k\ge 1$. It is coherent if, for every $k\ge 1$, the marginal of $\mu^{k+1}_i$ on $X^{k-1}_i$ equals $\mu^k_i$, where $X^k_i=X^{k-1}_i\times\prod_{j\ne i}\Delta(X^{k-1}_j)$ is projected onto its first factor. The set $H_i$ of coherent belief hierarchies of player $i$ carries the topology it inherits from the product $\prod_{k\ge 1}\Delta(X^{k-1}_i)$.
+A belief hierarchy of player $i$ is a sequence $(\mu^1_i,\mu^2_i,\dots)$ with $\mu^k_i\in\Delta(X^{k-1}_i)$ for every $k\ge 1$. It is coherent if, for every $k\ge 1$, the marginal of $\mu^{k+1}_i$ on $X^{k-1}_i$ equals $\mu^k_i$, where $X^k_i$ is projected onto its first factor $X^{k-1}_i$. The set $H_i$ of coherent belief hierarchies of player $i$ carries the topology it inherits from the product $\prod_{k\ge 1}\Delta(X^{k-1}_i)$.
 
 ## Sources
 

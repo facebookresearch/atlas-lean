@@ -1,6 +1,6 @@
 # Milgrom–Roberts supermodular games equilibrium and lattice theorem
 
-Let $G=(N,(S_i)_{i\in N},(u_i)_{i\in N})$ be a supermodular game, and give $S=\prod_i S_i$ the coordinatewise order. Call a pure strategy $s_i$ strictly dominated relative to a product set $T=\prod_j T_j\subseteq S$ if some $s_i'\in S_i$ satisfies $u_i(s_i',s_{-i})\gt u_i(s_i,s_{-i})$ for every $s_{-i}\in T_{-i}=\prod_{j\ne i}T_j$. Let $T^0=S$, let $T^{k+1}$ consist of the profiles in $T^k$ none of whose coordinates is strictly dominated relative to $T^k$, and let $T^{\infty}=\bigcap_{k\ge 0}T^k$ be the set of serially undominated profiles. A profile $s^{\ast}$ is a pure Nash equilibrium if $u_i(s^{\ast})\ge u_i(s_i,s^{\ast}_{-i})$ for every $i$ and every $s_i\in S_i$.
+Let $G=(N,(S_i)_{i\in N},(u_i)_{i\in N})$ be a supermodular game, and give $S=\prod_i S_i$ the coordinatewise order. Call a pure strategy $s_i$ strictly dominated relative to a product set $T=\prod_j T_j\subseteq S$ if some $s_i'\in S_i$ satisfies $u_i(s_i',s_{-i})\gt u_i(s_i,s_{-i})$ for every $s_{-i}\in T_{-i}=\prod_{j\ne i}T_j$. Let $T^0=S$, let $T^{k+1}$ consist of the profiles in $T^k$ none of whose coordinates is strictly dominated relative to $T^k$, and let $T^{\infty}=\bigcap_{k\ge 0}T^k$ be the set of serially undominated profiles. Pure equilibrium is [pure-strategy Nash equilibrium](../../not-yet-classified/part-02/strategic-game/is-nash.md).
 
 1. **Extremal equilibria.** $T^{\infty}$ has a largest element $\bar s$ and a smallest element $\underline{s}$, and both $\bar s$ and $\underline{s}$ are pure Nash equilibria of $G$.
 2. **Bracketing.** Every serially undominated profile $s\in T^{\infty}$, and in particular every pure Nash equilibrium, satisfies $\underline{s}\le s\le\bar s$. Suppose moreover that every $S_i$ carries a compact metrizable topology in which every order interval of $S_i$ is closed, and that every $u_i$ is bounded and Borel measurable. Then every rationalizable strategy $s_i$ of $G$ satisfies $\underline{s}_i\le s_i\le\bar s_i$; every mixed strategy Nash equilibrium $(\sigma_i)_{i\in N}$ of $G$ satisfies $\sigma_i([\underline{s}_i,\bar s_i])=1$ for every $i$; and every correlated equilibrium $\mu$ of $G$ satisfies $\mu([\underline{s},\bar s])=1$.
@@ -10,6 +10,7 @@ Let $G=(N,(S_i)_{i\in N},(u_i)_{i\in N})$ be a supermodular game, and give $S=\p
 ## Depends on
 
 - [Supermodular game](supermodular-game.md)
+- [Pure-strategy Nash equilibrium](../../not-yet-classified/part-02/strategic-game/is-nash.md)
 - [Rationalizable strategies in a game with compact metric strategy sets](rationalizable-strategies-in-a-compact-game.md)
 - [Mixed extension of a compact game](mixed-extension-of-a-compact-game.md)
 - [Correlated equilibrium of a game with compact metric strategy sets](correlated-equilibrium-of-a-compact-game.md)
