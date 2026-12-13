@@ -219,7 +219,7 @@ this family is nonempty. The interior defining `𝓛` is relative to the
 affine span of its cone.
 
 The market is a finite-horizon vector semimartingale with a complete,
-right-continuous filtration, zero interest and a nonempty family of equivalent
+right-continuous filtration and a nonempty family of equivalent
 local-martingale probability measures. Wealth is `x + H · S`; `𝓧(x)` requires
 nonnegativity simultaneously at all times in `[0,T]` almost surely.
 Maximality compares terminal wealth in the same `𝓧(x)`: domination almost
