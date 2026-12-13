@@ -1,4 +1,4 @@
-# Finiteness of algebraic intermediate fields in a rational function field
+# Finiteness of algebraic intermediate fields when the rational function field is separably generated over the given subfield
 
 Let $K$ be any field and $L=K(x_1,\ldots,x_n)$ the rational function field in algebraically independent indeterminates. Choose $f_1,\ldots,f_m\in L$ and set $E=K(f_1,\ldots,f_m)$. Assume that $L/E$ is **separably generated**: it has a transcendence basis $T$ over $E$ such that $L/E(T)$ is algebraic and separable.
 
