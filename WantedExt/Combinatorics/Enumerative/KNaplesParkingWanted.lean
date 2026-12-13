@@ -21,6 +21,7 @@ public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesDyckPath
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesPaddedDyckWord
 public import MathlibExt.Combinatorics.Enumerative.KNaplesParking
 public import MathlibExt.Combinatorics.Enumerative.KNaplesParkingInt
+public import MathlibExt.Combinatorics.Enumerative.NaplesMarkedPolygonDissections
 public import MathlibExt.Combinatorics.FineNumber
 public import MathlibExt.Combinatorics.NoncrossingPartition.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Tree
@@ -214,48 +215,6 @@ public theorem leftSpineLength_examples :
         (BinaryTree.node () .nil .nil)) = 2 := by
   decide
 
-/-- **Edges of an inscribed polygon.** Let $R$ be a set of vertices of the convex $s$-gon with
-vertices $0, 1, \dots, s - 1$. The edges of the polygon with vertex set $R$ are the pairs
-$(a, b)$ of elements of $R$ with $a < b$ such that either no element of $R$ lies strictly
-between $a$ and $b$, or $a$ is the least and $b$ the greatest element of $R$.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Section 6 (Theorem 6.3). -/
-public def inscribedPolygonEdges {s : ℕ} (R : Finset (Fin s)) : Finset (Fin s × Fin s) :=
-  (R ×ˢ R).filter fun e => e.1 < e.2 ∧
-    ((∀ c ∈ R, ¬ (e.1 < c ∧ c < e.2)) ∨ ∀ c ∈ R, e.1 ≤ c ∧ c ≤ e.2)
-
-/-- **$r$-in-$s$ dissection.** Let $D$ be a set of pairs $(a, b)$ of vertices of the convex
-$s$-gon with vertices $0, 1, \dots, s - 1$, and let $R$ be a set of its vertices. Then $D$ is
-an $r$-in-$s$ dissection with inner polygon $R$ when all of the following hold: the number of
-elements of $D$ plus $r$ equals $s$, and $R$ has $r$ elements; every $(a, b) \in D$ is a
-diagonal, that is, $a + 2 \le b$ and $(a, b) \ne (0, s - 1)$; no $(a, b)$ and $(c, d)$ in $D$
-cross, that is, $a < c < b < d$ never holds; every edge of the polygon with vertex set $R$ is a
-side of the $s$-gon, $(a, a + 1)$ or $(0, s - 1)$, or lies in $D$; and every element of $D$
-with both endpoints in $R$ is an edge of the polygon with vertex set $R$.
-
-The remaining $s - r$ faces of such a dissection are triangles.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Section 6 (Definition 6.1). -/
-public def IsInnerPolygonDissection (s r : ℕ) (D : Finset (Fin s × Fin s))
-    (R : Finset (Fin s)) : Prop :=
-  D.card + r = s ∧ R.card = r ∧
-    (∀ e ∈ D, e.1.val + 2 ≤ e.2.val ∧ ¬ (e.1.val = 0 ∧ e.2.val + 1 = s)) ∧
-    (∀ e ∈ D, ∀ f ∈ D, ¬ (e.1 < f.1 ∧ f.1 < e.2 ∧ e.2 < f.2)) ∧
-    (∀ e ∈ inscribedPolygonEdges R,
-      e.2.val = e.1.val + 1 ∨ (e.1.val = 0 ∧ e.2.val + 1 = s) ∨ e ∈ D) ∧
-    ∀ e ∈ D, e.1 ∈ R → e.2 ∈ R → e ∈ inscribedPolygonEdges R
-
-public instance (s r : ℕ) (D : Finset (Fin s × Fin s)) (R : Finset (Fin s)) :
-    Decidable (IsInnerPolygonDissection s r D R) := by
-  unfold IsInnerPolygonDissection
-  exact @instDecidableAnd _ _ inferInstance (@instDecidableAnd _ _ inferInstance
-    (@instDecidableAnd _ _ inferInstance (@instDecidableAnd _ _ inferInstance
-      (@instDecidableAnd _ _ inferInstance inferInstance))))
-
 /-- **Examples of $r$-in-$s$ dissections.** For the convex polygons with vertices
 $0, 1, \dots, s - 1$: the square ($s = 4$) with no diagonals is a $4$-in-$4$ dissection whose
 quadrilateral has all four vertices; the pentagon ($s = 5$) with the single diagonal $(0, 2)$
@@ -270,25 +229,6 @@ public theorem isInnerPolygonDissection_examples :
       IsInnerPolygonDissection 5 4 {(0, 2)} {0, 2, 3, 4} ∧
       ¬ IsInnerPolygonDissection 5 4 {(0, 2)} {0, 1, 2, 3} := by
   decide
-
-open Classical in
-/-- **Descending strictly $k$-Naples parking functions and polygon dissections.** Let $n$ and
-$k \ge 1$ be natural numbers and let $s = n + k + 1$. Then $s$ times the number of weakly
-decreasing preferences of length $n$ that are $k$-Naples but not $(k - 1)$-Naples parking
-functions equals the number of triples $(D, R, e)$ such that the set of diagonals $D$ and the
-vertex set $R$ form a $(2k + 2)$-in-$s$ dissection of the convex $s$-gon with vertices
-$0, \dots, s - 1$, and $e$ is an edge of the inscribed polygon with vertex set $R$.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Theorem 6.3 (published as Proposition 6). -/
-public theorem_wanted mul_descendingStrictNaplesCount_eq_card_dissection {n k : ℕ}
-    (hk : 1 ≤ k) :
-    (n + k + 1) * descendingStrictNaplesCount n k =
-      (Finset.univ.filter fun x : Finset (Fin (n + k + 1) × Fin (n + k + 1)) ×
-          Finset (Fin (n + k + 1)) × (Fin (n + k + 1) × Fin (n + k + 1)) =>
-        IsInnerPolygonDissection (n + k + 1) (2 * k + 2) x.1 x.2.1 ∧
-          x.2.2 ∈ inscribedPolygonEdges x.2.1).card
 
 open Classical in
 /-- **Descending strictly $k$-Naples parking functions and noncrossing partitions.** For every
