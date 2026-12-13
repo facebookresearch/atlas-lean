@@ -41,9 +41,7 @@ private lemma bump [CompletelyRegularSpace X] {S : Set X} (hS : IsClosed S) {x :
 /-- **A countable local base at the pointwise zero map detects a countable domain.**
 Let $X$ be completely regular and $T_1$. Give the continuous maps $X\to[0,1]$ the topology
 of pointwise convergence. The constant zero map has a countable neighborhood base if and only
-if $X$ is countable. Each neighborhood of zero contains all continuous functions vanishing
-on some finite set. At any point outside that finite set, one of these functions takes the
-value one.
+if $X$ is countable.
 
 Source: Derived here in solving the interval case posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
@@ -79,10 +77,7 @@ theorem countable_basis_iff [T35Space X] :
 /-- **The pointwise zero singleton is a G-delta exactly on separable domains.**
 Let $X$ be completely regular. In the pointwise topology on continuous maps $X\to[0,1]$,
 the singleton consisting of the constant zero map is a $G_\delta$ set if and only if $X$ has
-a countable dense subset. A continuous function vanishing on a dense set vanishes everywhere.
-Conversely, if countably many open sets isolate the zero map, take the union of their finite
-coordinate controls. A continuous function would distinguish any point outside the closure
-of that countable union from the whole union, so the union must be dense.
+a countable dense subset.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
@@ -124,9 +119,9 @@ theorem singleton_isGδ_iff [CompletelyRegularSpace X] :
       ((continuous_apply x).comp continuous_subtype_val)
 
 /-- **Pointwise and compact-open spaces of continuous interval maps are not homeomorphic.**
-On the set of continuous self-maps of $[0,1]$, the compact-open topology is metrizable,
-whereas the pointwise topology has no countable neighborhood base at the constant zero map.
-Thus no homeomorphism exists between the two spaces, even one that moves the zero map.
+The set of continuous maps $[0,1]\to[0,1]$ with the compact-open topology is not
+homeomorphic to the same set with the topology of pointwise convergence, by any
+homeomorphism whatsoever.
 
 Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
