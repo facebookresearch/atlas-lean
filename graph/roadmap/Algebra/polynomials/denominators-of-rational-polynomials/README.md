@@ -5,3 +5,4 @@
 - [Divisibility by a polynomial denominator](polynomial-denominator-dvd-iff.md)
 - [Denominator after natural scaling](polynomial-denominator-nat-cast-mul.md)
 - [Denominator one characterizes integer polynomials](polynomial-denominator-eq-one-iff.md)
+- [Power sums of arithmetic progressions](power-sums-of-arithmetic-progressions/README.md)
