@@ -625,9 +625,10 @@ private lemma hit_edge {G : SimpleGraph V} [DecidableRel G.Adj] {T : SimpleGraph
     ((ri.trans (lift p avoids)).trans rj)
 
 open MathlibExt.Combinatorics.SimpleGraph.MengerVertexWanted in
-/-- **Adjacent-bag intersections are minimal separators.** Pick any vertex exclusive to
-each side of a tree edge, relative to its two endpoint bags. Deleting the bag intersection
-separates these vertices. Every separating subset of the intersection contains the whole
+/-- **Edges of a clique tree give minimal separators.** In a tree on the maximal cliques
+satisfying running intersection, choose adjacent bags and one vertex in each bag outside
+the other. Deleting the intersection separates these two vertices.
+Every separating subset of the intersection contains the whole
 intersection: restoring any one member restores a two-edge walk. Minimality is by inclusion
 for this pair of terminals, not an assertion of minimum cardinality over all separators.
 
