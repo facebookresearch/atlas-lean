@@ -1,17 +1,11 @@
 # Free riding in total-effort reliability games
 
-In a total-effort system reliability game with differentiable, strictly concave reliability, a profile is a pure Nash equilibrium iff the aggregate effort equals the largest stand-alone optimum $\max_i \bar x_i$ and only agents attaining the largest benefit-cost ratio $v_i / c_i$ exert effort; generically a single agent provides all effort. Equilibrium aggregate effort is at most the socially optimal effort, and with at least two agents strictly less whenever the socially optimal effort is positive; the agents providing effort in equilibrium need not be those with the lowest cost of effort. Adding agents weakly increases equilibrium reliability under total effort (the largest stand-alone optimum can only grow), whereas under weakest link it weakly decreases.
+In a [system reliability game](varians-system-reliability-games.md) with finitely many agents, at least one, and the total-effort technology, let the reliability $P$ be strictly concave and differentiable on $[0, \infty)$. Call an effort profile $y$ *socially optimal* if it minimizes the sum $\sum_i \bigl(v_i\,(1 - P(\sum_j y_j)) + c_i y_i\bigr)$ of the agents' expected costs over all effort profiles. Then for every [pure Nash equilibrium](../../../not-yet-classified/part-02/strategic-game/is-nash.md) $x$ and every socially optimal profile $y$,
 
-## Proof sketch
+$$\sum_i x_i \le \sum_i y_i,$$
 
-Each agent's best response sets the aggregate to its stand-alone level if that exceeds the others' effort and contributes nothing otherwise; the social optimum equates the sum of marginal benefits with the minimum cost, exceeding every individual first-order condition.
-
-## Depends on
-
-- [Varian's system reliability games](varians-system-reliability-games.md)
-- [Stand-alone optimum](is-standalone-optimum.md), for the stand-alone optimum $\bar x_i$
-- [Pure-strategy Nash equilibrium](../../../not-yet-classified/part-02/strategic-game/is-nash.md)
+with strict inequality when there are at least two agents and $\sum_i y_i > 0$.
 
 ## Sources
 
-- Hal R. Varian, "System Reliability and Free Riding", Economics of Information Security, Springer, 2004.
+- Hal R. Varian, "System Reliability and Free Riding", Economics of Information Security, Springer, 2004; numbering of the author's copy of 30 November 2004: §2 (the model) and §4.1 (Fact 3). The source treats two agents and maximizes the social payoff; the statement for any finite number of agents, with the social optimum as a minimum of total expected cost, is derived here.
