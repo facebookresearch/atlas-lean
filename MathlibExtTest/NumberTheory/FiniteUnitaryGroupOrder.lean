@@ -61,3 +61,24 @@ example : let n := Nat.card {g : V ≃ₗ[K] V // ∀ x y, plane (g x) (g y) = p
   rw [hd] at h
   norm_num [Finset.prod_Icc_succ_top, -Prod.forall] at h
   exact ⟨by exact_mod_cast h.1, by linarith [h.2]⟩
+
+-- Among the five lines in the standard Hermitian plane over F₄, two are nondegenerate.
+private noncomputable abbrev regularCount (k : ℕ) := Nat.card {S : Submodule K V //
+  Module.finrank K S = k ∧ ∀ x ∈ S, (∀ y ∈ S, plane x y = 0) → x = 0}
+
+private theorem regularCount_eq (k : ℕ) (hk : k ≤ 2) :
+    let U := fun j : ℕ => (2 : ℤ) ^ (j * (j - 1) / 2) *
+      ∏ i ∈ Finset.Icc 1 j, ((2 : ℤ) ^ i - (-1) ^ i)
+    (regularCount k : ℤ) = U 2 / (U k * U (2 - k)) := by
+  have hd : Module.finrank K V = 2 := by simp [V, Module.finrank_prod]
+  have e := MetaMathlibExt.natCard_nondegenerate_hermitian_subspaces 2 Nat.prime_two.isPrimePow
+    (GaloisField.card 2 2 (by decide)) plane planeHerm planeNondeg k (hk.trans hd.ge)
+  dsimp only at e
+  rwa [hd] at e
+
+example : regularCount 0 = 1 ∧ regularCount 1 = 2 ∧ regularCount 2 = 1 := by
+  have h₀ := regularCount_eq 0 (by decide)
+  have h₁ := regularCount_eq 1 (by decide)
+  have h₂ := regularCount_eq 2 (by decide)
+  norm_num [Finset.prod_Icc_succ_top] at h₀ h₁ h₂
+  omega

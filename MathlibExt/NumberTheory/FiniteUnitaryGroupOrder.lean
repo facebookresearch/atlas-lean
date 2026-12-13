@@ -451,4 +451,230 @@ public theorem card_finiteUnitaryGroup
     push_cast
     rw [← mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hqr), one_mul]
 
+
+namespace UnitaryOrder
+
+open Module Submodule
+
+variable {q : ℕ} {F : Type u} [Field F] {W : Type v} [AddCommGroup W] [Module F W]
+
+private def Form.Regular (h : Form q F W) (S : Submodule F W) : Prop :=
+  ∀ x ∈ S, (∀ y ∈ S, h.val x y = 0) → x = 0
+
+private abbrev Form.Planes (h : Form q F W) (k : ℕ) :=
+  {S : Submodule F W // finrank F S = k ∧ h.Regular S}
+
+private def Form.onPlane (h : Form q F W) {k : ℕ} (S : h.Planes k) : Form q F S.val where
+  val := { toFun := fun x y => h.val x.val y.val
+           map_add' := fun x y => by ext; simp
+           map_smul' := fun c x => by ext; simp }
+  herm := fun x y => h.herm x.val y.val
+  nondeg := fun x hx => Subtype.ext (S.prop.2 x.val x.prop (fun y hy => hx ⟨y, hy⟩))
+
+/-- Adjoin the distinguished unit line to a subspace of its perpendicular space. -/
+private def Form.adjoin (h : Form q F W) (v : h.UnitVec) (B : Submodule F (h.Perp v)) :
+    Submodule F W := ((⊤ : Submodule F F).prod B).map (h.split v).toLinearMap
+
+private theorem Form.split_mem_adjoin (h : Form q F W) (v : h.UnitVec) (B : Submodule F (h.Perp v))
+    (a : F) (z : h.Perp v) : h.split v (a,z) ∈ h.adjoin v B ↔ z ∈ B := by
+  change h.split v (a,z) ∈ ((⊤ : Submodule F F).prod B).map (h.split v).toLinearMap ↔ _
+  rw [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply]
+  exact and_iff_right (Submodule.mem_top : a ∈ (⊤ : Submodule F F))
+
+private theorem Form.unit_mem_adjoin (h : Form q F W) (v : h.UnitVec) (B : Submodule F (h.Perp v)) :
+    v.val ∈ h.adjoin v B := by
+  have hv : h.split v (1,0) = v.val := by change (1 : F) • v.val + 0 = _; simp
+  rw [← hv]; exact (h.split_mem_adjoin v B 1 0).mpr B.zero_mem
+
+private theorem Form.dim_adjoin (h : Form q F W) [FiniteDimensional F W] (v : h.UnitVec)
+    (B : Submodule F (h.Perp v)) : finrank F (h.adjoin v B) = finrank F B + 1 := by
+  let e : (F × B) ≃ₗ[F] h.adjoin v B := {
+    toFun := fun p => ⟨h.split v (p.1,p.2.val), (h.split_mem_adjoin ..).mpr p.2.prop⟩
+    invFun := fun x => let p := (h.split v).symm x.val
+                       (p.1, ⟨p.2, (h.split_mem_adjoin ..).mp (by
+                         change h.split v ((h.split v).symm x.val) ∈ _
+                         rw [LinearEquiv.apply_symm_apply]; exact x.prop)⟩)
+    map_add' := fun x y => Subtype.ext (map_add (h.split v) (x.1,x.2.val) (y.1,y.2.val))
+    map_smul' := fun c x => Subtype.ext (map_smul (h.split v) c (x.1,x.2.val))
+    left_inv := fun x => by
+      apply Prod.ext
+      · change ((h.split v).symm ((h.split v) (x.1,x.2.val))).1 = x.1
+        rw [LinearEquiv.symm_apply_apply]
+      · apply Subtype.ext
+        change ((h.split v).symm ((h.split v) (x.1,x.2.val))).2 = x.2.val
+        rw [LinearEquiv.symm_apply_apply]
+    right_inv := fun x => Subtype.ext ((h.split v).apply_symm_apply x.val) }
+  rw [← e.finrank_eq, Module.finrank_prod, Module.finrank_self, add_comm]
+
+private theorem Form.adjoin_drop (h : Form q F W) (v : h.UnitVec) (S : Submodule F W)
+    (hv : v.val ∈ S) : h.adjoin v (S.comap (h.Perp v).subtype) = S := by
+  ext x; obtain ⟨⟨a,z⟩, rfl⟩ := (h.split v).surjective x
+  rw [h.split_mem_adjoin]
+  change z.val ∈ S ↔ a • v.val + z.val ∈ S
+  exact (S.add_mem_iff_right (S.smul_mem a hv)).symm
+
+private theorem Form.drop_adjoin (h : Form q F W) (v : h.UnitVec) (B : Submodule F (h.Perp v)) :
+    (h.adjoin v B).comap (h.Perp v).subtype = B := by
+  ext z
+  have hz : h.split v (0,z) = z.val := by change (0 : F) • v.val + z.val = _; simp
+  change z.val ∈ h.adjoin v B ↔ _
+  rw [← hz]; exact h.split_mem_adjoin v B 0 z
+
+variable [Finite F]
+
+private theorem Form.adjoin_regular (h : Form q F W) (hq : IsPrimePow q) (hF : Nat.card F = q ^ 2)
+    (v : h.UnitVec) (B : Submodule F (h.Perp v)) :
+    h.Regular (h.adjoin v B) ↔ (h.restrict hq hF v).Regular B := by
+  constructor
+  · intro hr z hz hzero
+    have ha := (h.split_mem_adjoin v B 0 z).mpr hz
+    have h₀ := hr _ ha (by
+      intro y hy
+      obtain ⟨⟨a,w⟩, rfl⟩ := (h.split v).surjective y
+      rw [h.split_pair hq hF]
+      have hzw := hzero w ((h.split_mem_adjoin v B a w).mp hy)
+      change h.val z.val w.val = 0 at hzw
+      simpa only [zero_mul, zero_add] using hzw)
+    apply Subtype.ext; simpa [Form.split] using h₀
+  · intro hr x hx hzero
+    obtain ⟨⟨a,z⟩, rfl⟩ := (h.split v).surjective x
+    have ha := hzero (h.split v (1,0)) ((h.split_mem_adjoin v B 1 0).mpr B.zero_mem)
+    rw [h.split_pair hq hF] at ha
+    have ha₀ : a = 0 := by
+      simpa only [one_pow, mul_one, Submodule.coe_zero, h.herm 0 z.val, map_zero, Pi.zero_apply,
+        zero_pow hq.ne_zero, add_zero] using ha
+    subst a
+    have hz := hr z ((h.split_mem_adjoin v B 0 z).mp hx) (fun w hw => by
+      have hy := hzero (h.split v (0,w)) ((h.split_mem_adjoin v B 0 w).mpr hw)
+      change h.val z.val w.val = 0
+      simpa only [h.split_pair hq hF, zero_mul, zero_add] using hy)
+    subst z; exact map_zero (h.split v)
+
+
+private def Form.through [FiniteDimensional F W] (h : Form q F W) (hq : IsPrimePow q)
+    (hF : Nat.card F = q ^ 2) (v : h.UnitVec) (k : ℕ) :
+    (h.restrict hq hF v).Planes k ≃ {S : h.Planes (k + 1) // v.val ∈ S.val} where
+  toFun B := ⟨⟨h.adjoin v B.val, (h.dim_adjoin v B.val).trans (congrArg (· + 1) B.prop.1),
+    (h.adjoin_regular hq hF v B.val).mpr B.prop.2⟩, h.unit_mem_adjoin v B.val⟩
+  invFun S := by
+    let B := S.val.val.comap (h.Perp v).subtype
+    have he : h.adjoin v B = S.val.val := h.adjoin_drop v S.val.val S.prop
+    have hd := h.dim_adjoin v B
+    rw [he, S.val.prop.1] at hd
+    refine ⟨B, by omega, (h.adjoin_regular hq hF v B).mp ?_⟩
+    rw [he]; exact S.val.prop.2
+  left_inv B := Subtype.ext (h.drop_adjoin v B.val)
+  right_inv S := by
+    apply Subtype.ext
+    apply Subtype.ext
+    change h.adjoin v (S.val.val.comap (h.Perp v).subtype) = S.val.val
+    exact h.adjoin_drop v S.val.val S.prop
+
+private def Form.incidence (h : Form q F W) (k : ℕ) :
+    (Σ S : h.Planes k, (h.onPlane S).UnitVec) ≃ Σ v : h.UnitVec, {S : h.Planes k // v.val ∈ S.val}
+    where
+  toFun z := ⟨⟨z.2.val.val, z.2.prop⟩, z.1, z.2.val.prop⟩
+  invFun z := ⟨z.2.val, ⟨z.1.val, z.2.prop⟩, z.1.prop⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+private def stepFactor (q : ℤ) (j : ℕ) : ℤ := q ^ j * (q ^ (j + 1) - (-1) ^ (j + 1))
+
+private theorem orders_step (Q : ℤ) (j : ℕ) : orders Q (j + 1) = orders Q j * stepFactor Q j :=
+  Finset.prod_range_succ ..
+
+private theorem orders_pos (Q : ℤ) (hQ : 1 < Q) (n : ℕ) : 0 < orders Q n := by
+  refine Finset.prod_pos (fun j _ => mul_pos (pow_pos (by omega : 0 < Q) _) (sub_pos.mpr ?_))
+  have h₁ : (-1 : ℤ) ^ (j + 1) ≤ 1 := (le_abs_self _).trans (by rw [abs_neg_one_pow])
+  exact h₁.trans_lt (one_lt_pow₀ hQ (Nat.succ_ne_zero j))
+
+/-- Count incidences of a nondegenerate plane and its first unit vector, in either order. -/
+private theorem Form.incidence_card [FiniteDimensional F W] (h : Form q F W) (hq : IsPrimePow q)
+    (hF : Nat.card F = q ^ 2) (k : ℕ) [Fintype h.UnitVec] :
+    (Nat.card (h.Planes (k + 1)) : ℤ) * stepFactor q k =
+      ∑ v : h.UnitVec, (Nat.card ((h.restrict hq hF v).Planes k) : ℤ) := by
+  classical
+  have : _root_.Finite W := Module.finite_of_finite F
+  have : _root_.Finite (Submodule F W) := _root_.Finite.of_injective _ SetLike.coe_injective
+  let _ := Fintype.ofFinite (h.Planes (k + 1))
+  have finiteSub (v : h.UnitVec) : _root_.Finite (Submodule F (h.Perp v)) :=
+    _root_.Finite.of_injective _ SetLike.coe_injective
+  let e := (h.incidence (k + 1)).trans (Equiv.sigmaCongrRight fun v => (h.through hq hF v k).symm)
+  have hc := congrArg (fun t : ℕ => (t : ℤ)) (Nat.card_congr e)
+  simp only [Nat.card_sigma, Nat.cast_sum] at hc
+  have left (S : h.Planes (k + 1)) : (Nat.card (h.onPlane S).UnitVec : ℤ) = stepFactor q k := by
+    simpa only [stepFactor, Nat.add_one_sub_one] using
+      Form.unit_count hq hF (k + 1) (h.onPlane S) S.prop.1
+  simpa only [left, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_eq_nat_card]
+    using hc
+
+private theorem Form.plane_count (hq : IsPrimePow q) (hF : Nat.card F = q ^ 2) (k d : ℕ)
+    {W : Type v} [AddCommGroup W] [Module F W] [FiniteDimensional F W] (h : Form q F W)
+    (hd : finrank F W = k + d) :
+    (Nat.card (h.Planes k) : ℤ) * orders q k * orders q d = orders q (k + d) := by
+  induction k generalizing W with
+  | zero =>
+    have hc : Nat.card (h.Planes 0) = 1 := by
+      apply Nat.card_eq_one_iff_exists.mpr
+      refine ⟨⟨⊥, finrank_bot F W, fun x hx _ => hx⟩, fun S => Subtype.ext ?_⟩
+      exact Submodule.finrank_eq_zero.mp S.prop.1
+    rw [hc]; simp [orders]
+  | succ k ih =>
+    classical
+    have : _root_.Finite W := Module.finite_of_finite F
+    let _ := Fintype.ofFinite h.UnitVec
+    have hp (v : h.UnitVec) : finrank F (h.Perp v) = k + d := by have := h.dim_perp v; omega
+    have hu : (Nat.card h.UnitVec : ℤ) = stepFactor q (k + d) := by
+      have hn : finrank F W = k + d + 1 := by omega
+      simpa only [stepFactor, Nat.add_one_sub_one] using Form.unit_count hq hF _ h hn
+    calc
+      _ = ((Nat.card (h.Planes (k + 1)) : ℤ) * stepFactor q k) * (orders q k * orders q d) := by
+        rw [orders_step]; ring
+      _ = ∑ v : h.UnitVec, (Nat.card ((h.restrict hq hF v).Planes k) : ℤ) * orders q k *
+            orders q d := by rw [h.incidence_card hq hF k, Finset.sum_mul]; simp only [mul_assoc]
+      _ = (Nat.card h.UnitVec : ℤ) * orders q (k + d) := by
+        simp only [ih (h.restrict hq hF _) (hp _), Finset.sum_const, Finset.card_univ,
+          nsmul_eq_mul, Fintype.card_eq_nat_card]
+      _ = _ := by rw [hu, show k + 1 + d = (k + d) + 1 by omega, orders_step, mul_comm]
+
+end UnitaryOrder
+
+/-- **Nondegenerate subspaces of a finite Hermitian space.** Let $W$ have dimension $n$ over
+$\mathbb F_{q^2}$, with a nondegenerate Hermitian form for the involution $a\mapsto a^q$.
+For $0\le k\le n$, the number of $k$-subspaces on which the restricted form is nondegenerate is
+
+$$\frac{U_n}{U_k U_{n-k}},\qquad U_j=q^{\binom j2}\prod_{i=1}^j(q^i-(-1)^i).$$
+
+Here $U_j$ is the order of the unitary isometry group, not the similitude group. The empty
+product is one, and the formula includes characteristic two.
+
+Source: S. P. Glasby, A. C. Niemeyer and C. E. Praeger, *Random generation of direct sums of
+finite non-degenerate subspaces*, Linear Algebra and its Applications 649 (2022), 408–432,
+[DOI](https://doi.org/10.1016/j.laa.2022.05.016), read in
+[arXiv:2111.02198v2](https://arxiv.org/pdf/2111.02198v2#page=12), §4, (4)–(5), p. 12, and
+Proposition 4.1(a) and its proof, p. 13. They give the unitary group-order ratio for
+$1\le k\le n-1$; the endpoints $k=0$ and $k=n$, including dimension zero, are proved here. -/
+public theorem natCard_nondegenerate_hermitian_subspaces
+    (q : ℕ) (hq : IsPrimePow q) {F : Type u} [Field F] [Finite F] (hF : Nat.card F = q ^ 2)
+    {W : Type v} [AddCommGroup W] [Module F W] [FiniteDimensional F W] (h : W →ₗ[F] (W → F))
+    (hHermitian : ∀ x y : W, h y x = h x y ^ q)
+    (hNondegenerate : ∀ x : W, (∀ y : W, h x y = 0) → x = 0)
+    (k : ℕ) (hk : k ≤ Module.finrank F W) :
+    let n := Module.finrank F W
+    let U := fun j : ℕ => (q : ℤ) ^ (j * (j - 1) / 2) *
+      ∏ i ∈ Finset.Icc 1 j, ((q : ℤ) ^ i - (-1) ^ i)
+    (Nat.card {S : Submodule F W // Module.finrank F S = k ∧
+      ∀ x ∈ S, (∀ y ∈ S, h x y = 0) → x = 0} : ℤ) = U n / (U k * U (n - k)) := by
+  let b : UnitaryOrder.Form q F W := ⟨h, hHermitian, hNondegenerate⟩
+  let n := Module.finrank F W
+  have he : n = k + (n - k) := by dsimp [n]; omega
+  have hc := UnitaryOrder.Form.plane_count hq hF k (n - k) b he
+  rw [← he] at hc
+  have hQ : 1 < (q : ℤ) := by exact_mod_cast hq.one_lt
+  have hpos (j : ℕ) := (UnitaryOrder.orders_pos (q : ℤ) hQ j).ne'
+  have hratio := Int.ediv_eq_of_eq_mul_left (mul_ne_zero (hpos k) (hpos (n - k)))
+    (hc.symm.trans (mul_assoc ..))
+  simpa only [UnitaryOrder.orders_closed, UnitaryOrder.Form.Planes, UnitaryOrder.Form.Regular, b, n]
+    using hratio.symm
+
 end MetaMathlibExt
