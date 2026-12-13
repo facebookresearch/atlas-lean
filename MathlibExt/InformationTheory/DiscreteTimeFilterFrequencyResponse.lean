@@ -12,6 +12,7 @@ public import MathlibExt.Analysis.Fourier.DiscreteTimeFourier.TransformL1
 public import Mathlib.Analysis.Fourier.FourierTransform
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import MathlibExt.Analysis.Normed.Lp.DualC0
 
 /-!
 # Frequency responses of discrete-time filters
@@ -56,6 +57,7 @@ open scoped lp Real FourierTransform ENNReal
 namespace MathlibExt.InformationTheory.DiscreteTimeFilters
 
 open MathlibExt.Analysis.Fourier.DiscreteTimeFourier
+open MathlibExt.Analysis.Normed.Lp.DualC0 (summable_norm_lp_one)
 
 section Helpers
 
@@ -64,19 +66,11 @@ private lemma memℓp_one_of_summable {f : ℤ → ℂ} (hf : Summable fun k => 
     Memℓp f 1 :=
   memℓp_gen (by simpa using hf)
 
--- The coordinates of an element of `ℓ¹` are absolutely summable.
-private lemma summable_norm_of_l1 (x : ℓ¹(ℤ, ℂ)) : Summable fun k => ‖x k‖ := by
-  simpa using (memℓp_gen_iff (by norm_num : 0 < (1 : ℝ≥0∞).toReal)).1 (lp.memℓp x)
-
 -- The transform at a real frequency, from `discreteTimeFourierTransform_l1`.
 private lemma dtft_real (x : ℓ¹(ℤ, ℂ)) (ν : ℝ) :
     dtft x (ν : UnitAddCircle) =
       ∑' n : ℤ, x n * Complex.exp (-2 * π * Complex.I * (ν : ℂ) * n) :=
   (discreteTimeFourierTransform_l1 x).2.2.1 ν
-
--- `e^{i t}` has modulus `1` for real `t`.
-private lemma norm_exp_real_mul_I (t : ℝ) : ‖Complex.exp ((t : ℂ) * Complex.I)‖ = 1 :=
-  Complex.norm_exp_ofReal_mul_I t
 
 end Helpers
 
@@ -130,10 +124,10 @@ satisfies:
 
 Source: M. Vetterli, J. Kovačević and V. K. Goyal, *Foundations of Signal Processing*,
 Cambridge University Press, 2014 (free version v1.1): the transform pair
-$\alpha^n u_n \leftrightarrow 1/(1 - \alpha e^{-j\omega})$ for $|\alpha| < 1$ and the shift in
-time (Table 3.4, p. 222), which give part 1, and the frequency response (3.110a) (Section 3.4.4,
-p. 227); the impulse response of the recursion, parts 2 and 3 and the monotonicity are derived
-here. -/
+$\alpha^n u_n \leftrightarrow 1/(1 - \alpha e^{-j\omega})$ for $|\alpha| < 1$, with $u_n$ the unit
+step and $j$ the imaginary unit, and the shift in time (Table 3.4, p. 222), which give part 1,
+and the frequency response (3.110a) (Section 3.4.4, p. 227); the impulse response of the
+recursion, parts 2 and 3 and the monotonicity are derived here. -/
 theorem onePoleFilter_frequencyResponse (a : ℝ) (ha : |a| < 1) :
     let h : ℤ → ℂ := fun k => if 1 ≤ k then (1 - a) * (a : ℂ) ^ (k - 1).toNat else 0
     (∀ k ≤ 0, h k = 0) ∧
@@ -202,7 +196,7 @@ theorem onePoleFilter_frequencyResponse (a : ℝ) (ha : |a| < 1) :
     have hnorm : ‖(a : ℂ) * e‖ < 1 := by
       rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, he,
         show (-θ : ℂ) * Complex.I = ((-θ : ℝ) : ℂ) * Complex.I by push_cast; ring,
-        norm_exp_real_mul_I, mul_one]
+        Complex.norm_exp_ofReal_mul_I, mul_one]
       exact ha
     let F : ℤ → ℂ := fun k => x k * Complex.exp (-2 * π * Complex.I * ((θ / (2 * π) : ℝ) : ℂ) * k)
     have hterm : ∀ m : ℕ, F ((m + 1 : ℕ) : ℤ) = (1 - a) * e * ((a : ℂ) * e) ^ m := fun m => by
@@ -239,7 +233,7 @@ theorem onePoleFilter_frequencyResponse (a : ℝ) (ha : |a| < 1) :
     rw [hH, Complex.sq_norm, Complex.normSq_div, Complex.normSq_mul,
       normSq_one_sub_mul_exp, show ((1 : ℂ) - a) = ((1 - a : ℝ) : ℂ) by push_cast; ring,
       Complex.normSq_ofReal, show (-θ : ℂ) * Complex.I = ((-θ : ℝ) : ℂ) * Complex.I by
-        push_cast; ring, Complex.normSq_eq_norm_sq, norm_exp_real_mul_I]
+        push_cast; ring, Complex.normSq_eq_norm_sq, Complex.norm_exp_ofReal_mul_I]
     ring
   refine ⟨hH, ?_, hsq, ?_, fun hapos => ?_, fun haneg => ?_⟩
   · -- The dc gain.
@@ -362,8 +356,8 @@ theorem complexExp_eigenfunctions_and_movingAverage :
         ‖h k * Complex.exp (2 * π * Complex.I * ν * ((n - k : ℤ) : ℂ))‖ = ‖h k‖ := fun k => by
       rw [norm_mul, show 2 * (π : ℂ) * Complex.I * ν * ((n - k : ℤ) : ℂ) =
           ((2 * π * ν * (n - k) : ℝ) : ℂ) * Complex.I by push_cast; ring,
-        norm_exp_real_mul_I, mul_one]
-    refine ⟨by simpa only [hnorm] using summable_norm_of_l1 h, ?_⟩
+        Complex.norm_exp_ofReal_mul_I, mul_one]
+    refine ⟨by simpa only [hnorm] using summable_norm_lp_one h, ?_⟩
     calc ∑' k : ℤ, h k * Complex.exp (2 * π * Complex.I * ν * ((n - k : ℤ) : ℂ))
         = ∑' k : ℤ, Complex.exp (2 * π * Complex.I * ν * n) *
             (h k * Complex.exp (-2 * π * Complex.I * (ν : ℂ) * k)) :=
@@ -377,7 +371,7 @@ theorem complexExp_eigenfunctions_and_movingAverage :
       fun τ => by
         rw [norm_mul, show 2 * (π : ℂ) * Complex.I * f * (t - τ) =
             ((2 * π * f * (t - τ) : ℝ) : ℂ) * Complex.I by push_cast; ring,
-          norm_exp_real_mul_I, mul_one]
+          Complex.norm_exp_ofReal_mul_I, mul_one]
     refine ⟨hh.norm.mono' (hh.aestronglyMeasurable.mul
       (Continuous.aestronglyMeasurable (by fun_prop))) (ae_of_all _ fun τ => (hnorm τ).le), ?_⟩
     rw [Real.fourier_real_eq_integral_exp_smul, ← integral_mul_const]
