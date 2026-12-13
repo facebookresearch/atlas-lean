@@ -181,6 +181,26 @@ private theorem symm_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (h : A.IsS
     (i j : Fin n) : A i j = A j i :=
   (h.apply i j).symm
 
+/-- The inbreeding coefficient of animal `k` lies in `[0, 1)` provided `0 ≤ A s d < 2` whenever
+`s` and `d` are the known sire and dam of `k`. -/
+private theorem inbreeding_bounds_of {n : ℕ} (ped : Pedigree n)
+    (A : Matrix (Fin n) (Fin n) ℝ) (k : Fin n)
+    (h : ∀ s d, ped.sire k = some s → ped.dam k = some d → 0 ≤ A s d ∧ A s d < 2) :
+    0 ≤ ped.inbreeding A k ∧ ped.inbreeding A k < 1 := by
+  cases hs : ped.sire k
+  case none =>
+    rw [inbreeding_of_sire_none _ _ _ hs]
+    norm_num
+  case some s =>
+    cases hd : ped.dam k
+    case none =>
+      rw [inbreeding_of_dam_none _ _ _ hd]
+      norm_num
+    case some d =>
+      rw [inbreeding_some_some _ _ _ _ _ hs hd]
+      obtain ⟨hlo, hhi⟩ := h s d hs hd
+      constructor <;> linarith
+
 /-- Every entry of a tabular matrix with indices at most `m` lies in `[0, 2)`. -/
 private theorem entry_bounds_aux {n : ℕ} (ped : Pedigree n)
     (A : Matrix (Fin n) (Fin n) ℝ) (hA : ped.IsTabular A) (m : ℕ) (i j : Fin n)
@@ -236,22 +256,10 @@ private theorem entry_bounds_aux {n : ℕ} (ped : Pedigree n)
     · have hij : i = j := Fin.ext_iff.mpr h
       subst hij
       have hF : 0 ≤ ped.inbreeding A i ∧ ped.inbreeding A i < 1 := by
-        cases hsi : ped.sire i
-        case none =>
-          rw [inbreeding_of_sire_none _ _ _ hsi]
-          norm_num
-        case some s =>
-          cases hdi : ped.dam i
-          case none =>
-            rw [inbreeding_of_dam_none _ _ _ hdi]
-            norm_num
-          case some d =>
-            rw [inbreeding_some_some _ _ _ _ _ hsi hdi]
-            have hsi' : s < i := ped.sire_lt i s hsi
-            have hdi' : d < i := ped.dam_lt i d hdi
-            have hsd := ih s d (by omega) (by omega)
-            obtain ⟨hlo, hhi⟩ := hsd
-            constructor <;> linarith
+        refine inbreeding_bounds_of ped A i fun s d hsi hdi => ?_
+        have hsi' : s < i := ped.sire_lt i s hsi
+        have hdi' : d < i := ped.dam_lt i d hdi
+        exact ih s d (by omega) (by omega)
       have hdiag_i : A i i = 1 + ped.inbreeding A i := hdiag i
       obtain ⟨flo, fhi⟩ := hF
       rw [hdiag_i]
@@ -267,20 +275,8 @@ private theorem entry_bounds {n : ℕ} (ped : Pedigree n) (A : Matrix (Fin n) (F
 /-- Every inbreeding coefficient lies in `[0, 1)`. -/
 private theorem inbreeding_bounds {n : ℕ} (ped : Pedigree n)
     (A : Matrix (Fin n) (Fin n) ℝ) (hA : ped.IsTabular A) (k : Fin n) :
-    0 ≤ ped.inbreeding A k ∧ ped.inbreeding A k < 1 := by
-  cases hs : ped.sire k
-  case none =>
-    rw [inbreeding_of_sire_none _ _ _ hs]
-    norm_num
-  case some s =>
-    cases hd : ped.dam k
-    case none =>
-      rw [inbreeding_of_dam_none _ _ _ hd]
-      norm_num
-    case some d =>
-      rw [inbreeding_some_some _ _ _ _ _ hs hd]
-      obtain ⟨hlo, hhi⟩ := entry_bounds ped A hA s d
-      constructor <;> linarith
+    0 ≤ ped.inbreeding A k ∧ ped.inbreeding A k < 1 :=
+  inbreeding_bounds_of ped A k fun s d _ _ => entry_bounds ped A hA s d
 
 /-- Every Mendelian variance is positive. -/
 private theorem mendelianVar_pos {n : ℕ} (ped : Pedigree n)
@@ -313,67 +309,18 @@ private theorem sum_mul_parentMatrix {n : ℕ} (ped : Pedigree n)
     (M : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) :
     ∑ l, M i l * ped.parentMatrix j l =
       (parentEntry M i (ped.sire j) + parentEntry M i (ped.dam j)) / 2 := by
-  cases hs : ped.sire j
-  case none =>
-    cases hd : ped.dam j
-    case none =>
-      rw [parentEntry_none]
-      have h0 : ∀ l, M i l * ped.parentMatrix j l = 0 := by
-        intro l
-        unfold parentMatrix
-        rw [hs, hd]
-        simp
-      simp [h0]
-    case some d =>
-      rw [parentEntry_none, parentEntry_some]
-      have hPl : ∀ l, M i l * ped.parentMatrix j l =
-          (if d = l then M i l * (1/2) else 0) := by
-        intro l
-        unfold parentMatrix
-        rw [hs, hd]
-        by_cases h : d = l <;> simp [h]
-      simp only [hPl, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-      ring
-  case some s =>
-    cases hd : ped.dam j
-    case none =>
-      rw [parentEntry_some, parentEntry_none]
-      have hPl : ∀ l, M i l * ped.parentMatrix j l =
-          (if s = l then M i l * (1/2) else 0) := by
-        intro l
-        unfold parentMatrix
-        rw [hs, hd]
-        by_cases h : s = l <;> simp [h]
-      simp only [hPl, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-      ring
-    case some d =>
-      rw [parentEntry_some, parentEntry_some]
-      have hPl : ∀ l, M i l * ped.parentMatrix j l =
-          (if s = l then M i l * (1/2) else 0) +
-            (if d = l then M i l * (1/2) else 0) := by
-        intro l
-        unfold parentMatrix
-        rw [hs, hd]
-        by_cases h1 : s = l <;> by_cases h2 : d = l <;> simp [h1, h2, mul_add]
-      simp only [hPl, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-      ring
+  unfold parentMatrix
+  cases ped.sire j <;> cases ped.dam j <;>
+    simp [parentEntry, mul_add, Finset.sum_add_distrib] <;> ring
 
 /-- Right multiplication by `(I - P)ᵀ` subtracts the parent average. -/
 private theorem mul_Lt {n : ℕ} (ped : Pedigree n) (M : Matrix (Fin n) (Fin n) ℝ)
     (i j : Fin n) :
     (M * (1 - ped.parentMatrix : Matrix (Fin n) (Fin n) ℝ)ᵀ) i j =
       M i j - (parentEntry M i (ped.sire j) + parentEntry M i (ped.dam j)) / 2 := by
-  have hsub : ∀ l, M i l * ((1 - ped.parentMatrix)ᵀ l j) =
-      M i l * (((if j = l then (1:ℝ) else 0) - ped.parentMatrix j l)) := by
-    intro l
-    rw [Matrix.transpose_apply, Matrix.sub_apply, Matrix.one_apply]
-  have hdirac : ∀ l, M i l * (if j = l then (1:ℝ) else 0) =
-      (if j = l then M i l else 0) := by
-    intro l
-    by_cases h : j = l <;> simp [h]
-  rw [Matrix.mul_apply]
-  simp only [hsub, mul_sub, Finset.sum_sub_distrib, hdirac, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true]
+  rw [Matrix.transpose_sub, Matrix.transpose_one, Matrix.mul_sub, Matrix.mul_one,
+    Matrix.sub_apply, Matrix.mul_apply]
+  simp only [Matrix.transpose_apply]
   rw [sum_mul_parentMatrix]
 
 /-- A column of `M` summed against a row of the parent matrix, both parents known. -/
@@ -381,127 +328,66 @@ private theorem sum_parentMatrix_mul_some_some {n : ℕ} (ped : Pedigree n)
     (M : Matrix (Fin n) (Fin n) ℝ) (i j s d : Fin n) (hs : ped.sire i = some s)
     (hd : ped.dam i = some d) :
     ∑ k, ped.parentMatrix i k * M k j = (M s j + M d j) / 2 := by
-  have hP : ∀ k, ped.parentMatrix i k * M k j =
-      (if s = k then (1/2 : ℝ) * M k j else 0) +
-        (if d = k then (1/2 : ℝ) * M k j else 0) := by
-    intro k
-    unfold parentMatrix
-    rw [hs, hd]
-    by_cases h1 : s = k <;> by_cases h2 : d = k <;> simp [h1, h2, add_mul]
-  simp only [hP, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  ring
+  simpa [hs, hd, parentEntry, mul_comm (ped.parentMatrix i _) (M _ j)] using
+    sum_mul_parentMatrix ped Mᵀ j i
 
 /-- A column of `M` summed against a row of the parent matrix, only the sire known. -/
 private theorem sum_parentMatrix_mul_some_none {n : ℕ} (ped : Pedigree n)
     (M : Matrix (Fin n) (Fin n) ℝ) (i j s : Fin n) (hs : ped.sire i = some s)
     (hd : ped.dam i = none) :
     ∑ k, ped.parentMatrix i k * M k j = M s j / 2 := by
-  have hP : ∀ k, ped.parentMatrix i k * M k j =
-      (if s = k then (1/2 : ℝ) * M k j else 0) := by
-    intro k
-    unfold parentMatrix
-    rw [hs, hd]
-    by_cases h : s = k <;> simp [h]
-  simp only [hP, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  ring
+  simpa [hs, hd, parentEntry, mul_comm (ped.parentMatrix i _) (M _ j)] using
+    sum_mul_parentMatrix ped Mᵀ j i
 
 /-- A column of `M` summed against a row of the parent matrix, only the dam known. -/
 private theorem sum_parentMatrix_mul_none_some {n : ℕ} (ped : Pedigree n)
     (M : Matrix (Fin n) (Fin n) ℝ) (i j d : Fin n) (hs : ped.sire i = none)
     (hd : ped.dam i = some d) :
     ∑ k, ped.parentMatrix i k * M k j = M d j / 2 := by
-  have hP : ∀ k, ped.parentMatrix i k * M k j =
-      (if d = k then (1/2 : ℝ) * M k j else 0) := by
-    intro k
-    unfold parentMatrix
-    rw [hs, hd]
-    by_cases h : d = k <;> simp [h]
-  simp only [hP, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  ring
+  simpa [hs, hd, parentEntry, mul_comm (ped.parentMatrix i _) (M _ j)] using
+    sum_mul_parentMatrix ped Mᵀ j i
 
 /-- A column of `M` summed against a row of the parent matrix, no parent known. -/
 private theorem sum_parentMatrix_mul_none_none {n : ℕ} (ped : Pedigree n)
     (M : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) (hs : ped.sire i = none)
     (hd : ped.dam i = none) :
     ∑ k, ped.parentMatrix i k * M k j = 0 := by
-  have h0 : ∀ k, ped.parentMatrix i k * M k j = 0 := by
-    intro k
-    unfold parentMatrix
-    rw [hs, hd]
-    simp
-  simp [h0]
+  simpa [hs, hd, parentEntry, mul_comm (ped.parentMatrix i _) (M _ j)] using
+    sum_mul_parentMatrix ped Mᵀ j i
+
+/-- Entry `(i, j)` of `(I - P) M` is `M i j` minus the sum `∑ k, P i k * M k j`. -/
+private theorem one_sub_parentMatrix_mul_apply {n : ℕ} (ped : Pedigree n)
+    (M : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) :
+    ((1 - ped.parentMatrix) * M) i j = M i j - ∑ k, ped.parentMatrix i k * M k j := by
+  rw [Matrix.sub_mul, Matrix.one_mul, Matrix.sub_apply, Matrix.mul_apply]
 
 /-- Left multiplication by `I - P`, both parents known. -/
 private theorem L_mul_some_some {n : ℕ} (ped : Pedigree n)
     (M : Matrix (Fin n) (Fin n) ℝ) (i j s d : Fin n) (hs : ped.sire i = some s)
     (hd : ped.dam i = some d) :
     ((1 - ped.parentMatrix) * M) i j = M i j - (M s j + M d j) / 2 := by
-  have hsub : ∀ k, ((1 - ped.parentMatrix) i k) * M k j =
-      (((if i = k then (1:ℝ) else 0) - ped.parentMatrix i k) * M k j) := by
-    intro k
-    rw [Matrix.sub_apply, Matrix.one_apply]
-  have hdirac : ∀ k, (if i = k then (1:ℝ) else 0) * M k j =
-      (if i = k then M k j else 0) := by
-    intro k
-    by_cases h : i = k <;> simp [h]
-  rw [Matrix.mul_apply]
-  simp only [hsub, sub_mul, Finset.sum_sub_distrib, hdirac, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true]
-  rw [sum_parentMatrix_mul_some_some _ _ _ _ _ _ hs hd]
+  rw [one_sub_parentMatrix_mul_apply, sum_parentMatrix_mul_some_some _ _ _ _ _ _ hs hd]
 
 /-- Left multiplication by `I - P`, only the sire known. -/
 private theorem L_mul_some_none {n : ℕ} (ped : Pedigree n)
     (M : Matrix (Fin n) (Fin n) ℝ) (i j s : Fin n) (hs : ped.sire i = some s)
     (hd : ped.dam i = none) :
     ((1 - ped.parentMatrix) * M) i j = M i j - M s j / 2 := by
-  have hsub : ∀ k, ((1 - ped.parentMatrix) i k) * M k j =
-      (((if i = k then (1:ℝ) else 0) - ped.parentMatrix i k) * M k j) := by
-    intro k
-    rw [Matrix.sub_apply, Matrix.one_apply]
-  have hdirac : ∀ k, (if i = k then (1:ℝ) else 0) * M k j =
-      (if i = k then M k j else 0) := by
-    intro k
-    by_cases h : i = k <;> simp [h]
-  rw [Matrix.mul_apply]
-  simp only [hsub, sub_mul, Finset.sum_sub_distrib, hdirac, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true]
-  rw [sum_parentMatrix_mul_some_none _ _ _ _ _ hs hd]
+  rw [one_sub_parentMatrix_mul_apply, sum_parentMatrix_mul_some_none _ _ _ _ _ hs hd]
 
 /-- Left multiplication by `I - P`, only the dam known. -/
 private theorem L_mul_none_some {n : ℕ} (ped : Pedigree n)
     (M : Matrix (Fin n) (Fin n) ℝ) (i j d : Fin n) (hs : ped.sire i = none)
     (hd : ped.dam i = some d) :
     ((1 - ped.parentMatrix) * M) i j = M i j - M d j / 2 := by
-  have hsub : ∀ k, ((1 - ped.parentMatrix) i k) * M k j =
-      (((if i = k then (1:ℝ) else 0) - ped.parentMatrix i k) * M k j) := by
-    intro k
-    rw [Matrix.sub_apply, Matrix.one_apply]
-  have hdirac : ∀ k, (if i = k then (1:ℝ) else 0) * M k j =
-      (if i = k then M k j else 0) := by
-    intro k
-    by_cases h : i = k <;> simp [h]
-  rw [Matrix.mul_apply]
-  simp only [hsub, sub_mul, Finset.sum_sub_distrib, hdirac, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true]
-  rw [sum_parentMatrix_mul_none_some _ _ _ _ _ hs hd]
+  rw [one_sub_parentMatrix_mul_apply, sum_parentMatrix_mul_none_some _ _ _ _ _ hs hd]
 
 /-- Left multiplication by `I - P`, no parent known. -/
 private theorem L_mul_none_none {n : ℕ} (ped : Pedigree n)
     (M : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) (hs : ped.sire i = none)
     (hd : ped.dam i = none) :
     ((1 - ped.parentMatrix) * M) i j = M i j := by
-  have hsub : ∀ k, ((1 - ped.parentMatrix) i k) * M k j =
-      (((if i = k then (1:ℝ) else 0) - ped.parentMatrix i k) * M k j) := by
-    intro k
-    rw [Matrix.sub_apply, Matrix.one_apply]
-  have hdirac : ∀ k, (if i = k then (1:ℝ) else 0) * M k j =
-      (if i = k then M k j else 0) := by
-    intro k
-    by_cases h : i = k <;> simp [h]
-  rw [Matrix.mul_apply]
-  simp only [hsub, sub_mul, Finset.sum_sub_distrib, hdirac, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true]
-  rw [sum_parentMatrix_mul_none_none _ _ _ _ hs hd, sub_zero]
+  rw [one_sub_parentMatrix_mul_apply, sum_parentMatrix_mul_none_none _ _ _ _ hs hd, sub_zero]
 
 /-- Entries of `A (I - P)ᵀ` vanish above the diagonal. -/
 private theorem ALt_offdiag {n : ℕ} (ped : Pedigree n) (A : Matrix (Fin n) (Fin n) ℝ)
