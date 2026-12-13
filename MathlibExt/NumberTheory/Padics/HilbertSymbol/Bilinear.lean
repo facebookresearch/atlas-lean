@@ -164,15 +164,11 @@ private theorem mul_left_two (a a' b : ℚ_[2]ˣ) :
   obtain ⟨α, u, ha⟩ := exists_zpow_mul_unit a
   obtain ⟨α', u', ha'⟩ := exists_zpow_mul_unit a'
   obtain ⟨β, v, hb⟩ := exists_zpow_mul_unit b
-  have ha2 : (a : ℚ_[2]) = (2 : ℚ_[2]) ^ α * ((u : ℤ_[2]) : ℚ_[2]) := by exact_mod_cast ha
-  have ha2' : (a' : ℚ_[2]) = (2 : ℚ_[2]) ^ α' * ((u' : ℤ_[2]) : ℚ_[2]) := by exact_mod_cast ha'
-  have hb2 : (b : ℚ_[2]) = (2 : ℚ_[2]) ^ β * ((v : ℤ_[2]) : ℚ_[2]) := by exact_mod_cast hb
-  have hmul : ((a * a' : ℚ_[2]ˣ) : ℚ_[2]) =
-      (2 : ℚ_[2]) ^ (α + α') * (((u * u' : ℤ_[2]ˣ) : ℤ_[2]) : ℚ_[2]) := by
-    exact_mod_cast decomp_mul ha ha'
-  rw [padicHilbertSymbol.eq_formula_two _ _ _ _ _ _ hmul hb2,
-    padicHilbertSymbol.eq_formula_two _ _ _ _ _ _ ha2 hb2,
-    padicHilbertSymbol.eq_formula_two _ _ _ _ _ _ ha2' hb2, ← pow_add]
+  have hmul := decomp_mul ha ha'
+  rw [Nat.cast_ofNat] at ha ha' hb hmul
+  rw [padicHilbertSymbol.eq_formula_two _ _ _ _ _ _ hmul hb,
+    padicHilbertSymbol.eq_formula_two _ _ _ _ _ _ ha hb,
+    padicHilbertSymbol.eq_formula_two _ _ _ _ _ _ ha' hb, ← pow_add]
   apply neg_one_pow_eq_of_cast_eq
   have hu := oddRes8_of_isUnit u.isUnit
   have hu' := oddRes8_of_isUnit u'.isUnit
@@ -302,53 +298,47 @@ private theorem isUnit_five : IsUnit (5 : ℤ_[2]) := by
   rw [PadicInt.norm_int_lt_one_iff_dvd] at h'
   omega
 
+/-- Let $a = 2^\alpha u$ and $b = 2^\beta v$ with $u, v$ units of $\mathbb{Z}_2$. If
+$(a, b)_2 = 1$, then the exponent $\varepsilon(u)\varepsilon(v) + |\alpha|\,\omega(v) +
+|\beta|\,\omega(u)$ of $-1$ in `padicHilbertSymbol.eq_formula_two` is even. -/
+private theorem even_exponent_of_eq_one_two {a b : ℚ_[2]ˣ} {α β : ℤ} {u v : ℤ_[2]ˣ}
+    (ha : (a : ℚ_[2]) = ((2 : ℕ) : ℚ_[2]) ^ α * ((u : ℤ_[2]) : ℚ_[2]))
+    (hb : (b : ℚ_[2]) = ((2 : ℕ) : ℚ_[2]) ^ β * ((v : ℤ_[2]) : ℚ_[2]))
+    (h : padicHilbertSymbol 2 a b = 1) :
+    Even (((PadicInt.toZModPow 3 (u : ℤ_[2])).val - 1) / 2 *
+          (((PadicInt.toZModPow 3 (v : ℤ_[2])).val - 1) / 2) +
+        α.natAbs * (((PadicInt.toZModPow 3 (v : ℤ_[2])).val ^ 2 - 1) / 8) +
+      β.natAbs * (((PadicInt.toZModPow 3 (u : ℤ_[2])).val ^ 2 - 1) / 8)) := by
+  rw [padicHilbertSymbol.eq_formula_two _ _ _ _ _ _ (by exact_mod_cast ha) (by exact_mod_cast hb)]
+    at h
+  exact (neg_one_pow_eq_one_iff_even (by decide : (-1 : ℤ) ≠ 1)).1 h
+
 /-- Nondegeneracy for $p = 2$. -/
 private theorem isSquare_of_forall_two {b : ℚ_[2]ˣ}
     (h : ∀ a : ℚ_[2]ˣ, padicHilbertSymbol 2 a b = 1) : IsSquare b := by
   obtain ⟨β, v, hb⟩ := exists_zpow_mul_unit b
-  have hb2 : (b : ℚ_[2]) = (2 : ℚ_[2]) ^ β * ((v : ℤ_[2]) : ℚ_[2]) := by exact_mod_cast hb
   have hv := oddRes8_of_isUnit v.isUnit
   set rv : ZMod 8 := PadicInt.toZModPow 3 (v : ℤ_[2]) with hrv
-  have even_of : ∀ n : ℕ, (-1 : ℤ) ^ n = 1 → Even n := fun n hn =>
-    (neg_one_pow_eq_one_iff_even (by decide : (-1 : ℤ) ≠ 1)).1 hn
-  have h0 : ∀ u : ℤ_[2]ˣ, (unitZpToQp u : ℚ_[2]) = (2 : ℚ_[2]) ^ (0 : ℤ) * ((u : ℤ_[2]) : ℚ_[2]) :=
-    fun u => by exact_mod_cast coe_unitZpToQp u
   -- Against `5`: `β` is even.
   have hβ : Even β.natAbs := by
-    have h1 := h (unitZpToQp isUnit_five.unit)
-    rw [padicHilbertSymbol.eq_formula_two _ _ _ _ _ _ (h0 _) hb2, IsUnit.unit_spec] at h1
-    have h2 := even_of _ h1
-    have h5 : (PadicInt.toZModPow 3 (5 : ℤ_[2])).val = 5 := by
-      rw [map_ofNat]
-      rfl
-    rw [h5] at h2
-    simp only [Int.natAbs_zero, zero_mul, add_zero] at h2
+    have h2 := even_exponent_of_eq_one_two (coe_unitZpToQp _) hb (h (unitZpToQp isUnit_five.unit))
+    rw [IsUnit.unit_spec, map_ofNat, ZMod.val_ofNat] at h2
     rw [Nat.even_iff] at h2 ⊢
     norm_num at h2
     omega
   -- Against `-1`: `ε(v) = 0`.
   have he : Even ((rv.val - 1) / 2) := by
-    have h1 := h (unitZpToQp (-1 : ℤ_[2]ˣ))
-    rw [padicHilbertSymbol.eq_formula_two _ _ _ _ _ _ (h0 _) hb2] at h1
-    have h2 := even_of _ h1
-    have h7 : (PadicInt.toZModPow 3 (((-1 : ℤ_[2]ˣ) : ℤ_[2]))).val = 7 := by
-      rw [Units.val_neg, Units.val_one, map_neg, map_one]
-      rfl
-    rw [h7, ← hrv] at h2
-    simp only [Int.natAbs_zero, zero_mul, add_zero] at h2
+    have h2 := even_exponent_of_eq_one_two (coe_unitZpToQp _) hb (h (unitZpToQp (-1 : ℤ_[2]ˣ)))
+    rw [Units.val_neg, Units.val_one, map_neg, map_one, ZMod.val_neg_one 7, ← hrv] at h2
     rw [Nat.even_iff] at h2 ⊢
     norm_num at h2
     omega
   -- Against `2`: `ω(v) = 0`.
   have hw : Even ((rv.val ^ 2 - 1) / 8) := by
-    have h1 := h (Units.mk0 (2 : ℚ_[2]) two_ne_zero)
-    have hc : (Units.mk0 (2 : ℚ_[2]) two_ne_zero : ℚ_[2]) =
-        (2 : ℚ_[2]) ^ (1 : ℤ) * (((1 : ℤ_[2]ˣ) : ℤ_[2]) : ℚ_[2]) := by
-      rw [Units.val_mk0, zpow_one, Units.val_one, PadicInt.coe_one, mul_one]
-    rw [padicHilbertSymbol.eq_formula_two _ _ _ _ _ _ hc hb2, Units.val_one, map_one] at h1
-    have h2 := even_of _ h1
+    have h2 := even_exponent_of_eq_one_two coe_p_unit hb
+      (h (Units.mk0 ((2 : ℕ) : ℚ_[2]) bil_p_ne_zero))
     have hone : (1 : ZMod 8).val = 1 := rfl
-    rw [hone, ← hrv] at h2
+    rw [Units.val_one, map_one, hone, ← hrv] at h2
     simpa using h2
   have hv1 : rv = 1 := by
     clear_value rv
