@@ -20,4 +20,4 @@ $L(\delta_h) = L(h)$. The bound holds simultaneously for all posteriors, hence f
 
 ## Sources
 
-- S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning*, Cambridge University Press, 2014 (author copy), Theorem 31.1, and §31.3, Exercise 2 (first item), p. 418: the bound for a finite class with the uniform prior and a point-mass posterior. <https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf>
+- S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning*, Cambridge University Press, 2014 (author copy), §31.1, Theorem 31.1, p. 416. <https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf>
