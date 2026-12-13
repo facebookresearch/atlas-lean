@@ -202,19 +202,20 @@ private theorem linearizedField_modal {m N : ℕ} {ι : Type*} [DecidableEq ι] 
   congr 1
   ring
 
-/-- For nonnegative weights, every eigenvalue of the weighted Laplacian (on a nonzero eigenvector) is nonnegative. -/
+/-- For nonnegative weights, every eigenvalue of the weighted Laplacian (on a nonzero
+eigenvector) is nonnegative. -/
 private theorem eigenvalue_nonneg {N : ℕ} {ι : Type*} [DecidableEq ι] [Fintype ι]
     (end₁ end₂ : ι → Fin N) (w : ι → ℝ) (hw : 0 ≤ w)
     (lam : ℝ) (v : Fin N → ℝ)
     (hev : (laplacian end₁ end₂ w) *ᵥ v = lam • v) (hv : v ≠ 0) :
     0 ≤ lam := by
   have hquad : 0 ≤ v ⬝ᵥ ((laplacian end₁ end₂ w) *ᵥ v) := by
-    rw [dotProduct_mulVec_laplacian]
-    exact Finset.sum_nonneg fun e _ => mul_nonneg (hw e) (sq_nonneg _)
+    simpa [star_trivial] using
+      (posSemidef_iff_dotProduct_mulVec.1 (posSemidef_laplacian end₁ end₂ hw)).2 v
   have hpos : 0 < v ⬝ᵥ v := by
     have hne : v ⬝ᵥ v ≠ 0 := fun h => hv (dotProduct_self_eq_zero.1 h)
     have hnn : 0 ≤ v ⬝ᵥ v := by
-      show 0 ≤ ∑ i, v i * v i
+      change 0 ≤ ∑ i, v i * v i
       exact Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
     exact lt_of_le_of_ne hnn hne.symm
   have h1 : v ⬝ᵥ ((laplacian end₁ end₂ w) *ᵥ v) = lam * (v ⬝ᵥ v) := by
@@ -261,7 +262,7 @@ private theorem constProj_mulVec_eq (N : ℕ) (x : Fin N → ℝ) :
 
 /-- The projector is symmetric. -/
 private theorem constProj_transpose (N : ℕ) : (constProj N)ᵀ = constProj N := by
-  show ((N : ℝ)⁻¹ • Matrix.vecMulVec (1 : Fin N → ℝ) 1)ᵀ
+  change ((N : ℝ)⁻¹ • Matrix.vecMulVec (1 : Fin N → ℝ) 1)ᵀ
     = (N : ℝ)⁻¹ • Matrix.vecMulVec 1 1
   rw [Matrix.transpose_smul, Matrix.transpose_vecMulVec]
 
@@ -308,7 +309,7 @@ private theorem shifted_isHermitian {N : ℕ} {ι : Type*} [DecidableEq ι] [Fin
     (end₁ end₂ : ι → Fin N) (w : ι → ℝ) :
     (laplacian end₁ end₂ w - constProj N).IsHermitian := by
   rw [Matrix.isHermitian_iff_isSymm]
-  show (laplacian end₁ end₂ w - constProj N)ᵀ = _
+  change (laplacian end₁ end₂ w - constProj N)ᵀ = _
   rw [Matrix.transpose_sub, laplacian_transpose, constProj_transpose]
 
 /-- The constant vector is a `(-1)`-eigenvector of the shifted Laplacian. -/
@@ -318,7 +319,8 @@ private theorem shifted_mulVec_one {N : ℕ} {ι : Type*} [DecidableEq ι] [Fint
       = -(1 : Fin N → ℝ) := by
   rw [Matrix.sub_mulVec, laplacian_mulVec_one, constProj_mulVec_one N hN, zero_sub]
 
-/-- For nonnegative weights, a unit `(-1)`-eigenvector of the shifted Laplacian is `±` the normalized constant vector. -/
+/-- For nonnegative weights, a unit `(-1)`-eigenvector of the shifted Laplacian is `±` the
+normalized constant vector. -/
 private theorem shifted_neg_one_eigenvector {N : ℕ} {ι : Type*} [DecidableEq ι]
     [Fintype ι] (hN : 2 ≤ N) (end₁ end₂ : ι → Fin N) (w : ι → ℝ) (hw : 0 ≤ w)
     (v : Fin N → ℝ) (hv1 : v ⬝ᵥ v = 1)
@@ -347,8 +349,8 @@ private theorem shifted_neg_one_eigenvector {N : ℕ} {ι : Type*} [DecidableEq 
     congr 1
     ring
   have hLvnn : 0 ≤ v ⬝ᵥ ((laplacian end₁ end₂ w) *ᵥ v) := by
-    rw [dotProduct_mulVec_laplacian]
-    exact Finset.sum_nonneg fun e _ => mul_nonneg (hw e) (sq_nonneg _)
+    simpa [star_trivial] using
+      (posSemidef_iff_dotProduct_mulVec.1 (posSemidef_laplacian end₁ end₂ hw)).2 v
   have hvarnn : 0 ≤ (N : ℝ) * (v ⬝ᵥ v) - (∑ i, v i) ^ 2 := by
     have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := v)
     rw [Finset.card_univ, Fintype.card_fin] at h
