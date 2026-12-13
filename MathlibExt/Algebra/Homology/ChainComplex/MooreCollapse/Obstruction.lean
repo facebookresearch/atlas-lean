@@ -45,7 +45,6 @@ abbrev productHomology := MonoidalCategory.tensorRight (moore m n) ⋙
 Fix the reduced Moore cellular complex $M$ of attaching degree $m>1$ and lower degree $n>0$.
 On any full subcategory containing $M$ and the single upper sphere cell, the functor
 $K\mapsto H_{2n+1}(K\otimes M)$ is not naturally isomorphic to any functor of $H_*(K)$.
-Indeed the collapse and zero map agree on graded homology, but not after tensoring with $M$.
 In particular the direct sum of the usual tensor and Tor terms cannot be a natural splitting.
 
 Source: Posed as an exercise in Allen Hatcher,

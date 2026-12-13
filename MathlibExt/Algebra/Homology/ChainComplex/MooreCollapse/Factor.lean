@@ -60,13 +60,12 @@ lemma collapse_low : (collapse m n).f n (low m n) = 0 :=
 /-- **The Moore collapse kills reduced integral homology in every degree.**
 In the two-term cellular complex with differential $m$ from degree $n+1$ to $n$, collapse
 the lower cell and send the upper cell to the generator of the sphere in degree $n+1$.
-For $m>0$ this chain map is zero on homology, since the upper differential is injective
-and the target has no homology in any other degree.
+For $m>0$ this chain map is zero on homology in every degree.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.B, Exercise 3, printed p. 280, for the product obstruction. This one-factor calculation
-uses the reduced cellular model; the extension to lower degree zero is algebraic. -/
+§3.B, Exercise 3, printed p. 280, for the product obstruction. This one-factor calculation in
+the reduced cellular model, including lower degree zero, is derived here. -/
 lemma collapse_homology (hm : 0 < m) (k : ℕ) : homologyMap (collapse m n) k = 0 := by
   by_cases hk : k = n + 1
   · subst k

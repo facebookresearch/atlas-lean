@@ -77,9 +77,8 @@ lemma imageTop_spans (x : (landing m n).X (degree n + 1)) : ∃ a : ℤ, a • i
     ((congrArg e.inv (zsmul_one _)).trans (e.toLinearEquiv.symm_apply_apply _))
 
 /-- **Collapsing the first Moore factor sends the mixed cycle to the sphere–Moore cell.**
-The upper–lower tensor survives the collapse with coefficient one, while the lower–upper
-tensor is killed. Thus the mixed chain maps to the product of the sphere generator with the
-lower Moore generator; the top square maps to the product with the upper Moore generator.
+The mixed chain maps to the product of the sphere generator with the lower Moore generator,
+and the top square maps to the product with the upper Moore generator.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
