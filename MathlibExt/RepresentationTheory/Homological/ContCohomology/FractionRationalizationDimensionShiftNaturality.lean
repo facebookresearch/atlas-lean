@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.RepresentationTheory.Continuous.FractionRationalizationNaturality
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.FractionRationalizationDimensionShift
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
 /-!
 # Naturality of rationalization connecting maps
@@ -23,40 +24,7 @@ dimension-shift isomorphisms.
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex
 
-universe uC vC uI uR uK v w
-
-private theorem complex_delta_naturality
-    {C : Type uC} [Category.{vC} C] [Abelian C]
-    {I : Type uI} {c : ComplexShape I}
-    {S T : ShortComplex (HomologicalComplex C c)}
-    (hS : S.ShortExact) (hT : T.ShortExact) (φ : S ⟶ T)
-    (i j : I) (hij : c.Rel i j) :
-    homologyMap φ.τ₃ i ≫ hT.δ i j hij = hS.δ i j hij ≫ homologyMap φ.τ₁ j := by
-  let f : HomologySequence.snakeInput hS i j hij ⟶
-      HomologySequence.snakeInput hT i j hij :=
-    { f₀ := (homologyFunctor C c i).mapShortComplex.map φ
-      f₁ := (opcyclesFunctor C c i).mapShortComplex.map φ
-      f₂ := (cyclesFunctor C c j).mapShortComplex.map φ
-      f₃ := (homologyFunctor C c j).mapShortComplex.map φ
-      comm₀₁ := by
-        apply ShortComplex.Hom.ext
-        · exact (natTransHomologyι C c i).naturality φ.τ₁
-        · exact (natTransHomologyι C c i).naturality φ.τ₂
-        · exact (natTransHomologyι C c i).naturality φ.τ₃
-      comm₁₂ := by
-        apply ShortComplex.Hom.ext
-        · exact (natTransOpCyclesToCycles C c i j).naturality φ.τ₁
-        · exact (natTransOpCyclesToCycles C c i j).naturality φ.τ₂
-        · exact (natTransOpCyclesToCycles C c i j).naturality φ.τ₃
-      comm₂₃ := by
-        apply ShortComplex.Hom.ext
-        · exact (natTransHomologyπ C c j).naturality φ.τ₁
-        · exact (natTransHomologyπ C c j).naturality φ.τ₂
-        · exact (natTransHomologyπ C c j).naturality φ.τ₃ }
-  have h := (ShortComplex.SnakeInput.naturality_δ f).symm
-  change homologyMap φ.τ₃ i ≫ hT.δ i j hij =
-    hS.δ i j hij ≫ homologyMap φ.τ₁ j at h
-  exact h
+universe uR uK v w
 
 namespace ContinuousCohomology
 
@@ -74,9 +42,9 @@ theorem δ_naturality (hS : TopRep.ContShortExact S) (hT : TopRep.ContShortExact
         (forget₂ (TopModuleCat R) (ModuleCat R)).map (map (.id G) φ.τ₁ j) := by
   let F := cochainsModuleCatFunctor R G
   let φF := F.mapShortComplex.map φ
-  have h := complex_delta_naturality
+  have h := (HomologicalComplex.HomologySequence.δ_naturality φF
     (map_cochainsModuleCatFunctor_shortExact hS)
-    (map_cochainsModuleCatFunctor_shortExact hT) φF i j hij
+    (map_cochainsModuleCatFunctor_shortExact hT) i j hij).symm
   change homologyMap (F.map φ.τ₃) i ≫
       (map_cochainsModuleCatFunctor_shortExact hT).δ i j hij =
     (map_cochainsModuleCatFunctor_shortExact hS).δ i j hij ≫
