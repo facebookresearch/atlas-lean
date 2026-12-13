@@ -8,6 +8,10 @@ Let $k$ be a perfect field of characteristic $p$, $W = W(k)$, $K_0 = W[1/p]$ wit
 
 2. if $k$ is algebraically closed, a $\varphi$-module $D$ pure of slope $\mu = d/h$ satisfies $D \cong K_0 \otimes_{\mathbb{Q}_{p^h}} D^{\varphi^h = p^d}$, and every short exact sequence of $\varphi$-modules over $K_0$ splits.
 
+## Remarks
+
+See also on main: [Of Phi](../of-phi.md).
+
 ## Depends on
 
 - [Weakly admissible filtered (φ, N)-modules](../weakly-admissible-filtered-phi-n-modules.md), for $\varphi$-modules over $K_0$ (the case $N = 0$) and the Newton number $t_N$
@@ -17,6 +21,10 @@ Let $k$ be a perfect field of characteristic $p$, $W = W(k)$, $K_0 = W[1/p]$ wit
 - [Harder–Narasimhan filtration of a φ-module over K_0](harder-narasimhan-filtration-of-a-phi-module.md), for the Harder–Narasimhan filtration of $D$ (Proposition 8.32), and [Exactness of the slope filtration](exactness-of-the-slope-filtration.md), for the exactness of $D \mapsto D^\mu$ (Proposition 8.33); applied both to $\varphi$ and to $\varphi^{-1}$ (a $\varphi^{-1}$-module pure of slope $\mu$ is a $\varphi$-module pure of slope $-\mu$), they show by induction on the length of the $\varphi^{-1}$-filtration that the first step of the $\varphi$-filtration is a direct summand, which gives item 1
 - [Weakly admissible filtered (φ, N)-modules](../weakly-admissible-filtered-phi-n-modules.md), for the additivity of $t_N$ in exact sequences and $t_N(D) = \mu \dim D$ for $D$ pure of slope $\mu$, which give the formula for $t_N$
 - [Fontaine's equivalence for étale φ-modules](fontaine-etale-phi-module-equivalence.md), for the theory of étale $\varphi$-modules (Proposition 3.33: an étale $\varphi$-module over the ring of integers is spanned, after the unramified completion, by its $\varphi$-invariants), which Fontaine–Ouyang say to imitate for item 2, together with Lemma 3.21 and Theorem 3.22; they apply it to $p^{-d}\varphi^h$, which is semilinear for $\sigma^h$, and give no further argument for item 2
+
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine's Exposé III in Astérisque 223 (1994), Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63, or Y. Manin, "Theory of commutative formal groups over fields of finite characteristic", Russian Math. Surveys 18 (1963), 1–83 (locators to be checked), of which no readable copy is written on main.
 
 ## Sources
 
