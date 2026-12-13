@@ -20,7 +20,8 @@ open scoped BigOperators
 Measure counts of changes on two and on three consecutive edges. In each window keep
 the ratio of the next-to-highest count to the highest. Normalizing the retained counts
 or removing all no-change cases does not affect the data. The two directional switch
-probabilities are identified up to exchange, without observing either label by name.
+probabilities, all strictly between zero and one, are identified up to exchange, without observing
+either label by name.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.26, p. 214, describes independent coordinate refreshes on a
