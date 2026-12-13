@@ -369,7 +369,8 @@ private theorem amplitudes_dispersion (G ρ₀ cₛ : ℝ) (hρ₀ : 0 < ρ₀)
     exact hVM
   exact ⟨hdisp, hP', hV'⟩
 
-/-- Amplitudes exist exactly for frequencies satisfying the dispersion relation. -/
+/-- For `0 < ρ₀`, `k ≠ 0` and `C ≠ 0`, velocity and potential amplitudes solving the system exist
+exactly when `ω² = cₛ²‖k‖² - 4πGρ₀`. -/
 private theorem exists_iff_dispersion (G ρ₀ cₛ : ℝ) (hρ₀ : 0 < ρ₀)
     (k : EuclideanSpace ℝ (Fin 3)) (hk : k ≠ 0) (ω C : ℂ) (hC : C ≠ 0) :
     (∃ (V : Fin 3 → ℂ) (P : ℂ), JeansPlaneWaveSolves G ρ₀ cₛ k ω C V P) ↔
