@@ -17,7 +17,7 @@ open Finset
 open scoped BigOperators
 
 /-- **One- and two-control wins bound a two-case win, with a sharp survival-profile deficit.**
-A case of rank $i$ beats $i$ of $n$ equally likely control slots. Observe the chance
+A case of rank $i$ beats $i$ of $n\ge1$ equally likely control slots. Observe the chance
 of a case beating one control and of beating two independent controls. Match these
 reads to a mixture of uniform ranks and a fair endpoint pair. Among all rank laws
 matching both, this mixture alone minimizes the chance that two independent cases
