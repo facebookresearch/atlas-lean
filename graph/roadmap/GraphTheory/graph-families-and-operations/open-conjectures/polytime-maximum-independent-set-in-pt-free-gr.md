@@ -18,7 +18,7 @@ None.
 
 ## What would settle it
 
-A polynomial-time algorithm for every fixed $t$ settles it positively, and one for $t = 7$ settles the least open case. NP-hardness for some fixed $t$ settles it negatively; by the known quasi-polynomial algorithms this would place NP in quasi-polynomial time and so contradict the Exponential Time Hypothesis, which is why a polynomial-time answer is widely expected.
+A polynomial-time algorithm for every fixed $t$ settles it positively, and one for $t = 7$ settles the least open case. NP-hardness for some fixed $t$ settles it negatively; by the known quasi-polynomial algorithms this would place NP in quasi-polynomial time and so contradict the Satisfiability Hypothesis (Weak ETH; MIT Hardness Group, arXiv:2611.02650v2, unrefereed), the surviving subexponential assumption after the late-2026 refutations of ETH (Mazor and Pass, ECCC TR26-347, unrefereed), which is why a polynomial-time answer is widely expected.
 
 ## Status
 
@@ -30,3 +30,5 @@ As of 2026-12-12, the cited sources pose this as an open question in the version
 - A. Grzesik, T. Klimošová, M. Pilipczuk and M. Pilipczuk, "Polynomial-time algorithm for maximum weight independent set on $P_6$-free graphs", SODA (2019); arXiv:1707.05491v2.
 - P. Gartland and D. Lokshtanov, "Independent set on $P_k$-free graphs in quasi-polynomial time", FOCS (2020); arXiv:2005.00690v1.
 - M. Pilipczuk, M. Pilipczuk and P. Rzążewski, "Quasi-polynomial-time algorithm for independent set in $P_t$-free graphs via shrinking the space of induced paths", SOSA (2021); arXiv:2009.13494.
+- N. Mazor and R. Pass, "Counting from Geographic Information Retrieval: An Elementary Refutation of ETH", *ECCC* TR26-347 (November 2026, unrefereed), [ECCC TR26-347](https://eccc.weizmann.ac.il/report/2026/347/).
+- MIT Hardness Group, J. Brunner, E. D. Demaine, F. Frei, T. Gomez, M. Hecher, J. Li, J. Lynch, "ETH is Dead, Long Live SH", unrefereed preprint, [arXiv:2611.02650v2](https://arxiv.org/abs/2611.02650v2).
