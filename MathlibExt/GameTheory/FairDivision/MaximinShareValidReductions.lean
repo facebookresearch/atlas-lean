@@ -22,9 +22,10 @@ The agents form a finite type `ι` of `n` agents and the goods are `Fin m`, the 
 bundle additively, and the instance is ordered: every agent's values are nonincreasing along the
 goods. Garg and Taki show that giving one agent `i` the bundle `{g₁}`, `{gₙ, gₙ₊₁}` or
 `{g₂ₙ₋₁, g₂ₙ, g₂ₙ₊₁}` does not lower the maximin share of any other agent `j`, computed for the
-remaining goods and the `n - 1` other agents. So if agent `i` values that bundle at least `α`
+remaining goods and the `n - 1` other agents. So if agent `i` values that bundle at least `α ≥ 0`
 times its maximin share, an allocation of the remaining goods that gives every other agent at
-least `α` times that maximin share completes to an `α`-MMS allocation.
+least `α` times that maximin share completes to an allocation that gives every agent at least `α`
+times its maximin share, an `α`-MMS allocation when `0 < α ≤ 1`.
 
 ## Main results
 
@@ -294,7 +295,9 @@ theorem maximinShare_le_restrictedMaximinShare_of_mem_Icc_iff [Nonempty ι] {m :
 
 -- If no agent other than `i` has a smaller maximin share when `i` leaves with its bundle, then an
 -- allocation that gives `i` at least `α ≥ 0` times its maximin share, and every other agent at
--- least `α` times its maximin share restricted to the agents other than `i`, is `α`-MMS.
+-- least `α` times its maximin share restricted to the agents other than `i`, gives every agent at
+-- least `α` times its maximin share: it is `α`-MMS when the item values are nonnegative and
+-- `0 < α ≤ 1`.
 theorem forall_mul_maximinShare_le_value_of_le_restrictedMaximinShare [Nonempty ι] {γ : Type*}
     [Fintype γ] [DecidableEq γ] (v : ι → γ → ℝ) (X : γ → ι) (i : ι)
     (hred : ∀ j (hji : j ≠ i), maximinShare v j ≤ restrictedMaximinShare v X
@@ -328,7 +331,8 @@ smallest value to $j$ of a bundle. Then:
 
 1. $\mu_j \le \mu_j'$ for every agent $j \ne i$;
 2. for every $\alpha \ge 0$, if $v_i(S) \ge \alpha \mu_i$ and $v_j(X_j) \ge \alpha \mu_j'$ for every
-   agent $j \ne i$, then $v_k(X_k) \ge \alpha \mu_k$ for every agent $k$: $X$ is $\alpha$-MMS.
+   agent $j \ne i$, then $v_k(X_k) \ge \alpha \mu_k$ for every agent $k$; for $0 < \alpha \le 1$
+   this says that $X$ is $\alpha$-MMS.
 
 In the statement the goods are indexed from $0$, the good $g_r$ having index $r - 1$.
 
@@ -336,7 +340,7 @@ Source's version: Garg and Taki prove part 1 for an ordered instance in which ev
 maximin share is normalized to $1$ (Section 3, p. 5), in Lemma 4, which also assumes
 $v_i(S) \ge 3/4$; part 2 is their remark after Definition 1 that an $\alpha$-MMS allocation of the
 reduced instance gives one of the original instance, for $\alpha \in (0, 1)$. Here the maximin
-shares are not normalized, and part 2 holds for every $\alpha \ge 0$.
+shares are not normalized, and the value bounds of part 2 hold for every $\alpha \ge 0$.
 
 Source: J. Garg and S. Taki, *An improved approximation algorithm for maximin shares*, Artificial
 Intelligence 300 (2021), 103547; numbering of arXiv:1903.00029v2 (the version read): Section 2.1.3,
