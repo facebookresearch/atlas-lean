@@ -12,13 +12,13 @@ These are unrestricted direct products, not direct sums indexed by $A$.
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flatness-ideal-criterion.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 - [Coherent commutative ring and its finitely generated ideals](coherent-ring.md)
 
 ## Proof depends on
 
 - [Coherent commutative ring and its finitely generated ideals](coherent-ring.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flatness-ideal-criterion.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
