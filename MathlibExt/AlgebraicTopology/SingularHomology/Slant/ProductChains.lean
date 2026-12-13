@@ -31,32 +31,20 @@ variable (R : Type u) [CommRing R]
 private abbrev unitMod := ModuleCat.of R R
 private abbrev copies := sigmaConst.{u}.obj (unitMod R)
 
-private def gen {T : Type u} (t : T) : unitMod R ⟶ (ModuleCat.free R).obj T :=
-  ModuleCat.ofHom (Finsupp.lsingle t)
+private def basisIso (T : Type u) : (copies R).obj T ≅ (ModuleCat.free R).obj T :=
+  (colimit.isColimit _).coconePointUniqueUpToIso (ModuleCat.finsuppCoconeIsColimit R R T)
 
-private def coeff {T : Type u} (t : T) : unitMod R ⟶ (copies R).obj T :=
-  Sigma.ι (fun _ : T => unitMod R) t
-
-private def basisIso (T : Type u) : (copies R).obj T ≅ (ModuleCat.free R).obj T where
-  hom := Sigma.desc (gen R)
-  inv := ModuleCat.freeDesc (↾fun t => coeff R t (1 : R))
-  hom_inv_id := by
-    apply Sigma.hom_ext; intro t; rw [Sigma.ι_comp_desc_assoc (gen R)]
-    apply ModuleCat.hom_ext; apply LinearMap.ext_ring
-    exact ModuleCat.freeDesc_apply _ t
-  inv_hom_id := by
-    apply ModuleCat.free_hom_ext; intro t
-    rw [ModuleCat.comp_apply, ModuleCat.freeDesc_apply]
-    exact ConcreteCategory.congr_hom (Sigma.ι_comp_desc (gen R) t) (1 : R)
+private lemma basis_leg {T : Type u} (t : T) :
+    Sigma.ι (fun _ : T => unitMod R) t ≫ (basisIso R T).hom =
+      ModuleCat.ofHom (Finsupp.lsingle t) :=
+  (colimit.isColimit _).comp_coconePointUniqueUpToIso_hom
+    (ModuleCat.finsuppCoconeIsColimit R R T) ⟨t⟩
 
 private def basisNat : copies R ≅ ModuleCat.free R :=
   NatIso.ofComponents (basisIso R) fun {S T} f => by
     apply Sigma.hom_ext; intro s
     change Sigma.ι _ s ≫ Sigma.map' f _ ≫ _ = _
-    rw [Sigma.ι_comp_map'_assoc, Category.id_comp]
-    change Sigma.ι _ (f s) ≫ Sigma.desc (gen R) =
-      Sigma.ι _ s ≫ Sigma.desc (gen R) ≫ (ModuleCat.free R).map f
-    rw [Sigma.ι_comp_desc, Sigma.ι_comp_desc_assoc]
+    rw [Sigma.ι_comp_map'_assoc, Category.id_comp, basis_leg, ← Category.assoc, basis_leg]
     apply ModuleCat.hom_ext; apply LinearMap.ext_ring
     exact (ModuleCat.free_map_apply f s).symm
 
