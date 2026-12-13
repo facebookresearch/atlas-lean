@@ -11,13 +11,7 @@ Two variables *interfere* when they are live at a common program point ([live-va
 - each block $B_{u,v}$ is a direct predecessor of the blocks $B_u$ and $B_v$;
 - an entry block that branches to every block $B_{u,v}$.
 
-$P_G$ has $|V|+|E|+1$ blocks.
-
 **Lemma.** The interference graph of $P_G$ is $G$ together with the vertex $x$ and an edge $\{u,x\}$ for every $u\in V$.
-
-Chaitin et al. let two variables interfere when one of them is live at a definition of the other. Bouchez, Darte, Guillon and Rastello note that this coincides with interference by a common live point for *strict* programs, those in which every control-flow path from the entry to a use of a variable passes through a definition of it, and that the programs of their constructions are strict.
-
-The original program of Chaitin et al. is written in PL/I: a procedure with one static variable $\mathrm{NODE}_i$ per vertex, which jumps to a code fragment for a given edge; the fragment for an edge $(\mathrm{NODE}_i,\mathrm{NODE}_j)$ sums the two variables into a variable $X$ "in order to make them interfere" and then jumps to a fragment that uses $X$ and $\mathrm{NODE}_i$, or one that uses $X$ and $\mathrm{NODE}_j$. Pereira and Palsberg draw this program and its interference graph for the cycle of length four.
 
 ## Depends on
 
@@ -34,8 +28,11 @@ In $B_{u,v}$ the variables $u$, $v$ and $x$ are all live after the definition of
 
 The same graph arises with the interference of [Interference graphs](interference-graphs.md), where two variables interfere when they belong to a common live-out set or one is defined by an instruction at whose exit the other is live: in $P_G$ two variables are live together only at the exits of the definitions of $v$ and of $x$ in a block $B_{u,v}$ and at the entry of a block $B_u$, which follows the exit of a definition of $x$, while at the exit of the definition of $u$ only $u$ is live.
 
+## Remarks
+
+The source's claims beyond the statement above. Bouchez, Darte, Guillon and Rastello: "Actually, Chaitin et al's definition of interference is slightly different: Two variables interfere only if one is live at the definition of the other one. However, the two definitions coincide for programs where any static control-flow path from the beginning of the program to a given use of a variable goes through a definition of this variable. Such programs are called strict. This is the case for all the programs we manipulate in our NP-completeness proofs." (footnote 2, PDF p. 3).
+
 ## Sources
 
 - F. Bouchez, A. Darte, C. Guillon and F. Rastello, "Register allocation: what does the NP-completeness proof of Chaitin et al. really prove?", Annual Workshop on Duplicating, Deconstructing, and Debunking (WDDD 2006), held with ISCA 2006, Boston (refereed workshop proceedings), <https://pharm.ece.wisc.edu/wddd/2006/papers/wddd_05.pdf>: Section 2 with footnote 2 (strict programs and Chaitin et al.'s notion of interference), and Figures 1 and 2 (PDF pp. 3–4).
-- G. J. Chaitin, M. A. Auslander, A. K. Chandra, J. Cocke, M. E. Hopkins and P. W. Markstein, "Register allocation via coloring", *Computer Languages* 6 (1981) 47–57: Section 3 (interference of names, pp. 48–49) and Appendix 2, "Proof that all graphs can arise in register allocation" (p. 56).
-- F. M. Q. Pereira and J. Palsberg, "Register allocation after classical SSA elimination is NP-complete", *Foundations of Software Science and Computation Structures (FoSSaCS 2006)*, <https://web.cs.ucla.edu/~palsberg/paper/fossacs06.pdf>: Section 1.3 and Fig. 4 (a) and (b), top.
+- G. J. Chaitin, M. A. Auslander, A. K. Chandra, J. Cocke, M. E. Hopkins and P. W. Markstein, "Register allocation via coloring", *Computer Languages* 6 (1981) 47–57: Appendix 2, "Proof that all graphs can arise in register allocation" (p. 56).
