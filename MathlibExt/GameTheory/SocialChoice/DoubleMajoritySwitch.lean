@@ -33,7 +33,7 @@ def passes {I X : Type*} [Fintype I] [DecidableEq X] (A : I → Finset X)
   k ≤ (univ.filter fun i => d i ≤ (S ∩ A i).card).card
 
 /-- **The two vote requirements cost the larger shortfall, not their sum.** Assume the
-switchable ballot pools of all districts are disjoint, the popular shortfall fits in
+switchable ballot pools of all finitely many districts are disjoint, the popular shortfall fits in
 the total pool, and at least $k$ districts have enough switchable ballots. Let $L$ be
 the least sum of district shortfalls over $k$ such districts. Exactly the switch counts
 from $\max(P,L)$ through the total number of switchable ballots can pass the motion.
