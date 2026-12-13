@@ -247,6 +247,12 @@ Here the probability of an output is the DDG tree's eventual output mass, the ex
 the DDG tree's expected cost, $\sum_{n \ge 0} w_n$ times the probability of still running after
 $n$ flips, and the expected number of flips is the expectation of the stopping time.
 
+Source's version: Devroye's Bernoulli($p$) generator reads random bits until the first $i$ with
+$B_i \ne p_i$, for the binary expansion $p = 0.p_1 p_2 \dots$, and returns $1$ if $B_i < p_i$ and
+$0$ otherwise; the source notes that the probability of exiting after $i$ bits is $2^{-i}$, so that
+the expected number of bits is $2$, independently of $p$, and recognizes the inversion method
+for $U = 0.B_1 B_2 \dots$. The output law and the digit costs of part 3 are derived here.
+
 Source: L. Devroye, *Non-Uniform Random Variate Generation*, Springer, 1986, in the author's
 posting of Chapter XV (the version read), Section 1.2, pp. 769–770. -/
 theorem digitComparisonTree_spec (ρ : ℝ≥0) (d : ℕ → Bool)
