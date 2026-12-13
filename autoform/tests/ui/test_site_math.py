@@ -25,7 +25,7 @@ from autoform_cli.ui import dag_viewer
 from autoform_cli.ui.mathjax import REBUILT, mathjax_script
 from autoform_cli.ui.publishable import _rendered_article, _site_converter, publishable_article, shown_as_typed
 from autoform_cli.ui.render import render_site
-from autoform_cli.ui.site_files import _GENERATED_FILES, _site_paths
+from autoform_cli.ui.site_files import _GENERATED_FILES, _published_paths, _site_paths
 from tests.dom_fixture import NODE, check_jsdom
 from tests.style_fixture import contrast, styled
 from tests.ui.test_render import _project
@@ -345,12 +345,13 @@ def test_the_guarded_paths_are_every_file_render_writes(tmp_path: Path) -> None:
 
     site = _render(blueprint)
 
+    # The vault's roadmap/ publishes under wiki/.
     written = {
-        path.relative_to(site).as_posix()
-        for path in site.rglob("*")
-        if path.is_file() and not (blueprint / path.relative_to(site)).is_file()
+        relative
+        for relative in (path.relative_to(site).as_posix() for path in site.rglob("*") if path.is_file())
+        if not (blueprint / (f"roadmap/{relative[5:]}" if relative.startswith("wiki/") else relative)).is_file()
     }
-    assert written <= set(_site_paths(load_graph(blueprint)))
+    assert written <= set(_published_paths(load_graph(blueprint)))
 
 
 def test_the_guarded_paths_do_not_depend_on_how_the_site_root_resolves(
@@ -406,7 +407,7 @@ def test_something_other_than_a_file_where_render_writes_one_stops_render(
 @pytest.mark.parametrize(
     ("make", "reason"),
     [
-        (_directory_with_a_file, "dependencies.md: is a directory, where autoform render writes a file; remove it"),
+        (_directory_with_a_file, "dependencies.html: is a directory, where autoform render writes a file; remove it"),
         (_file, "dependencies: is a file, where autoform render needs a folder for dependencies/"),
     ],
     ids=["directory", "file"],
@@ -703,7 +704,7 @@ def test_a_statement_keeps_the_indent_check_read_it_with(tmp_path: Path) -> None
     _with_article(blueprint, f"    {_FORGED}\n\nEvery object is equal to itself.")
 
     assert main(["check", str(blueprint)]) == 0
-    published = _published(_render(blueprint) / "roadmap/README.md")
+    published = _published(_render(blueprint) / "wiki/README.md")
 
     assert "<script>" not in published
     assert '<span class="bp-mark">FORGED' not in published
@@ -721,19 +722,20 @@ _ENCODED_MARKUP = (
 def test_a_link_whose_target_decodes_to_markup_publishes_none(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Render resolves a relative link's target decoded, as the file system
-    names it, and writes it back. Check reads each page with its links moved,
-    so a target that decodes to a parenthesis and tags, which would end the
-    link and spell out a script and a status mark, is reported, and the site
-    shows the page as typed."""
+    """A relative link's target that decodes to a parenthesis and tags, which
+    would end the link and spell out a script and a status mark, names its
+    file where the page is published, so render leaves it percent-encoded, as
+    written, and so does check: the page is published, with neither tag."""
 
     blueprint = _vault(tmp_path)
     (blueprint / "notes.md").write_text(f"# Notes\n\nThe notes, {_ENCODED_MARKUP}\n", encoding="utf-8")
 
-    site = _warned(blueprint, capsys, "notes.md: the site shows it as typed until these are fixed")
-    notes = _published(site / "notes.md")
+    assert main(["check", str(blueprint)]) == 0
+    assert "shows it as typed" not in capsys.readouterr().out
+    notes = _published(_render(blueprint) / "notes.md")
     assert "<script" not in notes and "FORGED</span>" not in notes
-    assert '<pre class="bp-as-typed">' in notes
+    assert '<pre class="bp-as-typed">' not in notes
+    assert 'href="%29%3Cscript%3Edocument.title%3D1%3C/script%3E' in notes
 
 
 def _with_base_notes(blueprint: Path, notes: str) -> None:
@@ -767,7 +769,7 @@ def test_a_fence_left_open_cannot_run_into_the_next_article(
     _with_article(blueprint, f"The main result.\n\n{fence}\n{_FORGED} $\\gdef\\x{{1}}$\n{fence}")
 
     site = _warned(blueprint, capsys, "base: line 7: code fence is not closed")
-    published = _published(site / "roadmap/README.md")
+    published = _published(site / "wiki/README.md")
     assert "<script" not in published and '<span class="bp-mark">FORGED' not in published
     assert published.count('<span class="bp-mark"') == 2
     assert published.count('<pre class="bp-as-typed">') == 1
@@ -787,7 +789,7 @@ def test_a_chapter_is_read_in_the_stretches_its_page_has(tmp_path: Path, capsys:
     _with_narrative(blueprint, f"## Definitions\n\n`a\n- [Base](base.md)\nb` and `c {_FORGED} d`")
 
     site = _warned(blueprint, capsys, "roadmap: line 12: raw HTML is not allowed: <span>, </span>, <script>")
-    published = _published(site / "roadmap/README.md")
+    published = _published(site / "wiki/README.md")
     assert "<script" not in published and '<span class="bp-mark">FORGED' not in published
 
 
@@ -822,7 +824,7 @@ def test_a_fence_the_next_margin_line_ends_is_published(
     assert main(["check", str(blueprint)]) == 0
     assert "code fence is not closed" not in capsys.readouterr().out
     site = _render(blueprint)
-    published = _published(site / "roadmap/README.md")
+    published = _published(site / "wiki/README.md")
     assert published.count('<span class="bp-mark"') == 2
     assert "bp-as-typed" not in published + (site / "notes.md").read_text(encoding="utf-8")
 
@@ -902,7 +904,7 @@ def test_a_statement_after_a_paragraph_is_a_box_of_its_own(tmp_path: Path) -> No
     blueprint = _vault(tmp_path)
     _with_narrative(blueprint, "## Definitions\n\nThe base object comes first:\n- [Base](base.md)\nand then the rest.")
 
-    published = _published(_render(blueprint) / "roadmap/README.md")
+    published = _published(_render(blueprint) / "wiki/README.md")
 
     assert "<p>The base object comes first:</p>" in published
     assert "<p>and then the rest.</p>" in published
@@ -984,7 +986,7 @@ def test_a_link_that_could_run_script_is_never_published(
     assert main(["check", str(blueprint)]) == 0
     out = capsys.readouterr().out
     assert re.search(rf"{re.escape(where)}: lines? \d+.*: links are not allowed to {scheme}: addresses", out), out
-    page = _published(_render(blueprint) / ("roadmap/README.md" if where in {"base", "roadmap"} else where))
+    page = _published(_render(blueprint) / ("wiki/README.md" if where in {"base", "roadmap"} else where))
     assert f'="{scheme}' not in page.lower()
 
 
@@ -1012,7 +1014,7 @@ def test_a_link_to_a_page_or_a_web_address_is_published(tmp_path: Path) -> None:
     )
 
     assert main(["check", str(blueprint)]) == 0
-    html = _published(_render(blueprint) / "roadmap/README.md")
+    html = _published(_render(blueprint) / "wiki/README.md")
     assert 'href="https://example.org/p.pdf"' in html
     assert 'href="mailto:a@example.org"' in html
     assert "<code>javascript:void(0)</code>" in html
@@ -1038,7 +1040,7 @@ def test_check_judges_the_text_render_publishes(tmp_path: Path, monkeypatch: pyt
     assert main(["check", str(blueprint)]) == 0
 
     assert any("See [the base](#base)." in text for text in judged)
-    assert any("See [the result](roadmap/README.md#top)." in text for text in judged)
+    assert any("See [the result](wiki/README.md#top)." in text for text in judged)
     assert not any("base.md" in text or "roadmap/top.md" in text for text in judged)
 
 
@@ -1141,7 +1143,7 @@ def test_a_page_that_is_not_utf8_is_left_out_by_name(tmp_path: Path, capsys: pyt
 
     site = _warned(blueprint, capsys, "notes.md: is not UTF-8 text, as a Markdown page must be, so the site leaves it out")
     assert not (site / "notes.md").exists()
-    chapter = (site / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (site / "wiki/README.md").read_text(encoding="utf-8")
     assert "The main result, see the notes." in chapter and "notes.md" not in chapter
 
 
@@ -1177,7 +1179,7 @@ def test_a_chapter_is_checked_whole_with_its_dependency_section(
     chapter.write_text(chapter.read_text(encoding="utf-8") + f"\n## Depends on\n\n    x = 1\u2028{_FORGED}\n", encoding="utf-8")
 
     site = _warned(blueprint, capsys, f"roadmap: line 19: {_HTML}")
-    assert "<script" not in _published(site / "roadmap/README.md")
+    assert "<script" not in _published(site / "wiki/README.md")
 
 
 def test_frontmatter_never_reaches_the_built_page(tmp_path: Path) -> None:
@@ -1315,11 +1317,11 @@ def test_a_title_reaches_the_places_render_writes_it_as_text(tmp_path: Path, hea
         summary,
         get_data((site / "README.md").read_text(encoding="utf-8"))[1]["title"],
         # A chapter shown as typed keeps its title in its header.
-        get_data((site / "roadmap/README.md").read_text(encoding="utf-8"))[1].get("title", ""),
+        get_data((site / "wiki/README.md").read_text(encoding="utf-8"))[1].get("title", ""),
     ]
     assert not any("<img" in text for text in published), published
     # The chapter is in the navigation, under its own title.
-    assert re.search(r"^ +- \[Top\b.*\]\(roadmap/README\.md\)$", summary, flags=re.MULTILINE), summary
+    assert re.search(r"^ +- \[Top\b.*\]\(wiki/README\.md\)$", summary, flags=re.MULTILINE), summary
 
 
 def test_check_reads_past_a_hidden_article_render_never_captures(
@@ -1351,7 +1353,7 @@ def test_a_link_to_a_file_the_site_leaves_out_keeps_only_its_text(
     )
 
     site = _warned(blueprint, capsys, "roadmap/figures/square.svg: the site leaves out .svg files")
-    chapter = (site / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (site / "wiki/README.md").read_text(encoding="utf-8")
     assert "square.svg" not in chapter
     assert "The main result: a square, the figure, and it." in chapter
 
@@ -1365,7 +1367,7 @@ def test_a_flagged_statement_keeps_its_chapter_in_place(tmp_path: Path, capsys: 
     base.write_text(base.read_text(encoding="utf-8").replace("The base object.", "The base <kbd>object</kbd>."), encoding="utf-8")
 
     site = _warned(blueprint, capsys, "base: the site shows it as typed until these are fixed")
-    published = (site / "roadmap/README.md").read_text(encoding="utf-8")
+    published = (site / "wiki/README.md").read_text(encoding="utf-8")
     assert "Other statements" not in published
     assert published.count('<pre class="bp-as-typed">') == 1
     definitions, results = published.index("## Definitions"), published.index("## Results")
@@ -1388,7 +1390,7 @@ def test_a_page_nested_deeper_than_the_converter_reads_is_shown_as_typed(
     label = "notes.md" if relative == "notes.md" else "top"
 
     site = _warned(blueprint, capsys, f"{label}: the page nests lists deeper than the site's Markdown converter")
-    published = (site / ("notes.md" if relative == "notes.md" else "roadmap/README.md")).read_text(encoding="utf-8")
+    published = (site / ("notes.md" if relative == "notes.md" else "wiki/README.md")).read_text(encoding="utf-8")
     assert '<pre class="bp-as-typed">' in published
     # The block holds the page as render publishes it: no frontmatter, no comment.
     assert "kind: note" not in published and "private" not in published
@@ -1478,9 +1480,8 @@ def test_a_page_named_with_markup_is_titled_as_text(tmp_path: Path) -> None:
 
 def test_a_graph_page_is_published_under_a_fixed_title(tmp_path: Path) -> None:
     """An old dependency page only redirects, under a title of its own, so a
-    roadmap title holding markup never reaches it."""
-
-    from mkdocs.utils.meta import get_data
+    roadmap title holding markup never reaches it; the stub at the roadmap's
+    old address shows its title as text."""
 
     blueprint = _vault(tmp_path)
     roadmap = blueprint / "roadmap/README.md"
@@ -1491,10 +1492,12 @@ def test_a_graph_page_is_published_under_a_fixed_title(tmp_path: Path) -> None:
 
     site = _render(blueprint)
 
-    for page in ("dependencies.md", "dependencies/chapters/roadmap.md"):
+    for page in ("dependencies.html", "dependencies/chapters/roadmap.html"):
         text = (site / page).read_text(encoding="utf-8")
-        assert get_data(text)[1]["title"] == "This page moved"
+        assert "<title>Moved: Dependency explorer</title>" in text
         assert "svg" not in text
+    stub = (site / "roadmap/index.html").read_text(encoding="utf-8")
+    assert "&lt;/title&gt;&lt;svg onload=alert(1)&gt;" in stub and "<svg" not in stub and stub.count("</title>") == 1
 
 
 def test_a_title_holding_a_backslash_escape_is_read_back_as_written(tmp_path: Path) -> None:
@@ -1507,7 +1510,7 @@ def test_a_title_holding_a_backslash_escape_is_read_back_as_written(tmp_path: Pa
     chapter.write_text(chapter.read_text(encoding="utf-8").replace("# Roadmap", "# Roadmap \\UDEADBEEF"), encoding="utf-8")
 
     summary = (_render(blueprint) / "SUMMARY.md").read_text(encoding="utf-8")
-    assert "- [Roadmap &#92;UDEADBEEF](roadmap/README.md)" in summary
+    assert "- [Roadmap &#92;UDEADBEEF](wiki/README.md)" in summary
 
 
 def test_a_page_shown_as_typed_keeps_its_title(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -1522,8 +1525,8 @@ def test_a_page_shown_as_typed_keeps_its_title(tmp_path: Path, capsys: pytest.Ca
 
     site = _warned(blueprint, capsys, "notes.md: the site shows it as typed until these are fixed")
     assert get_data((site / "notes.md").read_text(encoding="utf-8"))[1]["title"] == "Notes today"
-    assert get_data((site / "roadmap/README.md").read_text(encoding="utf-8"))[1]["title"] == "Roadmap"
-    assert "- [Roadmap](roadmap/README.md)" in (site / "SUMMARY.md").read_text(encoding="utf-8")
+    assert get_data((site / "wiki/README.md").read_text(encoding="utf-8"))[1]["title"] == "Roadmap"
+    assert "- [Roadmap](wiki/README.md)" in (site / "SUMMARY.md").read_text(encoding="utf-8")
 
 
 @pytest.mark.skipif(os.name == "nt", reason="Windows cannot name a folder with a colon")
@@ -1584,11 +1587,11 @@ def test_a_rewritten_link_into_a_folder_named_like_a_scheme_stays_relative(
 
     assert main(["check", str(blueprint)]) == 0
     assert "warning" not in capsys.readouterr().out
-    chapter = (_render(blueprint) / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (_render(blueprint) / "wiki/README.md").read_text(encoding="utf-8")
     assert "see [the data](./javascript:x/data.txt)." in chapter
 
 
-@pytest.mark.parametrize("name", ["dependencies.html", "graph.html", "progress.md"])
+@pytest.mark.parametrize("name", ["graph.html", "progress.md"])
 def test_a_directory_named_like_a_view_render_never_writes_is_published(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], name: str
 ) -> None:
@@ -1628,7 +1631,7 @@ def test_an_obsidian_canvas_stays_in_the_vault_without_a_warning(
     assert "canvas" not in capsys.readouterr().out
     site = _render(blueprint)
     assert not (site / "Untitled.canvas").exists()
-    assert "The main result, drawn." in (site / "roadmap/README.md").read_text(encoding="utf-8")
+    assert "The main result, drawn." in (site / "wiki/README.md").read_text(encoding="utf-8")
 
 
 def test_a_landing_page_named_in_lowercase_is_a_page_of_its_own(
@@ -1694,12 +1697,12 @@ def test_a_link_to_a_read_back_card_keeps_only_its_text(tmp_path: Path, capsys: 
 
     assert main(["check", str(blueprint)]) == 0, capsys.readouterr().out
     site = _render(blueprint)
-    chapter = (site / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (site / "wiki/README.md").read_text(encoding="utf-8")
     assert "readbacks" not in chapter
     assert "The main result, as read back." in chapter
     assert not (site / "readbacks").exists()
     # Nor is a card a row of the vault's structure page.
-    assert "Main.md" not in (site / "structure.md").read_text(encoding="utf-8")
+    assert "Main.md" not in (site / "structure.html").read_text(encoding="utf-8")
 
 
 def test_a_chapter_shown_as_typed_keeps_its_statements_outside_the_block(
@@ -1712,7 +1715,7 @@ def test_a_chapter_shown_as_typed_keeps_its_statements_outside_the_block(
     _with_narrative(blueprint, "## Definitions\n\nThe <b>base</b> object.\n\n- [Base](base.md)")
 
     site = _warned(blueprint, capsys, "roadmap: the site shows it as typed until these are fixed")
-    published = _published(site / "roadmap/README.md")
+    published = _published(site / "wiki/README.md")
     block = published[published.index('<pre class="bp-as-typed">') : published.index("</pre>")]
     assert "bp-thmwrapper" not in block
     assert published.count('class="bp-thmwrapper') == 2
@@ -1776,7 +1779,7 @@ def test_a_comment_after_a_code_span_is_left_out_of_the_site(
     out = capsys.readouterr().out
     assert "HTML comments are not allowed" not in out and "shows it as typed" not in out
     site = _render(blueprint)
-    for published in (_published(site / "notes.md"), _published(site / "roadmap/README.md")):
+    for published in (_published(site / "notes.md"), _published(site / "wiki/README.md")):
         assert "secret" not in published and "Hidden heading" not in published and "hidden text" not in published
         assert "&lt;!--" not in published and "bp-as-typed" not in published and "After it." in published
 

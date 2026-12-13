@@ -19,6 +19,7 @@ from ..graph import Graph
 from ..lean import PUBLICATION_MANIFEST, PUBLICATION_SCHEMA, SourceLinker
 from ..markdown import PAGE_SUFFIXES
 from ..readback import READBACKS_DIR
+from . import graph_pages
 from .capture import _FOLDER_REASONS
 from .markdown_html import _as_published
 from .site_files import _GENERATED_FILES
@@ -114,8 +115,8 @@ def _inventory(
 
     omitted = {_relative(source, blueprint).as_posix(): reason for source, reason in site.omitted.items()}
     published = {
-        relative: url(destination / relative)
-        for relative in (_relative(source, blueprint).as_posix() for source in site.files)
+        relative.as_posix(): url(destination / graph_pages.published_path(relative))
+        for relative in (_relative(source, blueprint) for source in site.files)
     }
     published.update(
         (relative, url(*site.targets[node_id]))

@@ -79,7 +79,7 @@ def _book(site: Path, page: str, body: str, *, hash: str = "", media: dict[str, 
 
 
 def test_the_status_menu_closes_only_when_focus_leaves_it_and_never_takes_the_focus(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       const [first, second] = $$('.bp-dag-filter-popover input'), away = outside(), popover = $('.bp-dag-filter-popover');
       click(summary()); first.focus(); second.focus();
       assert.equal(popover.hidden, false, 'Focus moved within the menu');
@@ -96,7 +96,7 @@ def test_the_status_menu_closes_only_when_focus_leaves_it_and_never_takes_the_fo
 
 
 def test_escape_closes_the_status_menu_and_returns_the_focus_once_without_scrolling(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       click(summary()); const checkbox = $('.bp-dag-filter-popover input'); checkbox.focus();
       assert(key(checkbox, {key: 'Escape'}).defaultPrevented); assert.equal($('.bp-dag-filter-popover').hidden, true);
       assert.equal(document.activeElement, summary()); assert(quiet(summary()));
@@ -109,7 +109,7 @@ def test_escape_closes_the_status_menu_and_returns_the_focus_once_without_scroll
 @pytest.mark.parametrize(("hash", "stop"), [("", "svg"), ("#b", "card")], ids=["chapter-map", "selected-statement-card"])
 def test_back_to_map_hands_the_focus_to_the_maps_own_tab_stop_once_it_paints(book: Path, hash: str, stop: str) -> None:
     # The map's tab stop is the card it has selected, else the map itself.
-    _book(book, "roadmap/chapter/index.html", "const stop=" + json.dumps(stop) + r""";
+    _book(book, "wiki/chapter/index.html", "const stop=" + json.dumps(stop) + r""";
       if (stop === 'card') await drawMap();
       const target = stop === 'card' ? $('.bp-whole-map .pm-result.pm-selected[tabindex="0"]') : mapStop();
       assert(target); list(); const entries = window.history.length;
@@ -124,7 +124,7 @@ def test_back_to_map_hands_the_focus_to_the_maps_own_tab_stop_once_it_paints(boo
 
 
 def test_only_the_latest_back_to_map_takes_the_focus_when_its_own_frames_end_and_saves_it(book: Path) -> None:
-    saved = json.loads(_book(book, "roadmap/chapter/index.html", r"""
+    saved = json.loads(_book(book, "wiki/chapter/index.html", r"""
       list(); pressBack(); await tick(16);
       list(); pressBack(); await tick(16);
       // The first press's second frame comes first, and it no longer acts.
@@ -133,13 +133,13 @@ def test_only_the_latest_back_to_map_takes_the_focus_when_its_own_frames_end_and
       await tick(100); return window.history.state;
     """, map="load"))
     # The entry it saves gives the map the focus back when the page opens on it again, as a reload or Back does.
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       await tick(32); assert.equal(document.activeElement, mapStop()); assert(quiet(mapStop()));
     """, map="load", saved=saved)
 
 
 def test_a_pending_map_focus_gives_way_to_a_move_of_the_reader_but_not_to_the_explorer_hiding_its_owner(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       const away = outside('a'), elsewhere = outside(), browse = $('.bp-dag-browse > button');
       const splitter = $('.bp-dag-splitter[aria-label="Resize the reading pane"]');
       // A visible owner keeps its boxes; jsdom draws none.
@@ -166,7 +166,7 @@ def test_a_pending_map_focus_gives_way_to_a_move_of_the_reader_but_not_to_the_ex
 def test_a_pending_map_focus_survives_the_explorer_replacing_its_owner(book: Path) -> None:
     # The index arrives between Back to map and its frames and redraws the status menu, dropping the checkbox that held
     # the focus. The focus falls to the page by the explorer's doing, not the reader's, so the map still takes it.
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       // Without the index there is no source text, and Browse shows the statements itself.
       click($('.bp-dag-browse > button')); assert.equal(backToMap().hidden, false);
       click(summary()); const checkbox = $('.bp-dag-filter-popover input'); checkbox.focus();
@@ -180,13 +180,13 @@ def test_a_pending_map_focus_survives_the_explorer_replacing_its_owner(book: Pat
 
 @pytest.mark.parametrize("change", ["list", "navigation-started", "page-changed"])
 def test_a_map_focus_asked_for_on_a_view_the_reader_left_takes_nothing(book: Path, change: str) -> None:
-    _book(book, "roadmap/chapter/index.html", "const change=" + json.dumps(change) + r""";
+    _book(book, "wiki/chapter/index.html", "const change=" + json.dumps(change) + r""";
       list(); pressBack();
       if (change === 'list') list();
       else {
         // The trail's link to the roadmap; a held page has not arrived when the map's frames come.
-        if (change === 'navigation-started') net.hold('roadmap/index.html');
-        assert(click($('.bp-dag-breadcrumb a[href$="roadmap/index.html"]'))); await flush();
+        if (change === 'navigation-started') net.hold('wiki/index.html');
+        assert(click($('.bp-dag-breadcrumb a[href$="wiki/index.html"]'))); await flush();
       }
       await tick(48);
       assert.notEqual(document.activeElement, mapStop()); assert.notEqual(document.activeElement, summary());
@@ -200,7 +200,7 @@ def test_a_map_focus_asked_for_on_a_view_the_reader_left_takes_nothing(book: Pat
 def test_a_full_phone_reader_covering_the_map_keeps_the_pending_map_focus_and_its_fallback(
     book: Path, phone: bool, map_loads: bool, expected: str,
 ) -> None:
-    _book(book, "roadmap/chapter/index.html", "const [phone, expected] = " + json.dumps([phone, expected]) + r""";
+    _book(book, "wiki/chapter/index.html", "const [phone, expected] = " + json.dumps([phone, expected]) + r""";
       const layout = '(max-width: 720px)';
       // A phone's reader handle cycles peek, half and full.
       if (!phone) { click(handle()); click(handle()); assert(host().classList.contains('bp-dag-sheet-full')); media[layout] = false; }
@@ -213,7 +213,7 @@ def test_a_full_phone_reader_covering_the_map_keeps_the_pending_map_focus_and_it
 
 @pytest.mark.parametrize("map_state", ["missing", "unstyled"])
 def test_a_missing_or_still_unstyled_map_leaves_the_focus_on_the_filter(book: Path, map_state: str) -> None:
-    _book(book, "roadmap/chapter/index.html", "const unstyled=" + json.dumps(map_state == "unstyled") + r""";
+    _book(book, "wiki/chapter/index.html", "const unstyled=" + json.dumps(map_state == "unstyled") + r""";
       // Until its stylesheet loads the map is visibility: hidden, and its tab stop refuses the focus jsdom would give it.
       if (unstyled) mapStop().focus = function () {};
       list(); pressBack(); await tick(48);
@@ -222,7 +222,7 @@ def test_a_missing_or_still_unstyled_map_leaves_the_focus_on_the_filter(book: Pa
 
 
 def test_showing_the_filtered_out_rows_focuses_the_filter_and_keeps_every_status(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       list(); const boxes = $$('.bp-dag-filter-popover input'), stated = boxes.find(box => box.value === 'can_state');
       stated.checked = false; emit(stated, 'change');
       const reveal = $('.bp-dag-hidden-button'), entries = window.history.length;
@@ -236,7 +236,7 @@ def test_showing_the_filtered_out_rows_focuses_the_filter_and_keeps_every_status
 
 
 @pytest.mark.parametrize(("page", "hash", "expected"), [
-    ("roadmap/chapter/index.html", "#b", "chapter/b"), ("roadmap/index.html", "", "chapter"),
+    ("wiki/chapter/index.html", "#b", "chapter/b"), ("wiki/index.html", "", "chapter"),
 ], ids=["current-page-link", "first-link-fallback"])
 def test_contents_focuses_the_current_pages_link_or_else_its_first(book: Path, page: str, hash: str, expected: str) -> None:
     _book(book, page, "const expected=" + json.dumps(expected) + r""";
@@ -250,7 +250,7 @@ def test_contents_focuses_the_current_pages_link_or_else_its_first(book: Path, p
 
 
 def test_slash_searches_from_within_the_explorer_and_command_k_from_anywhere(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       const away = outside(), browse = $('.bp-dag-browse > button'), checkbox = $('.bp-dag-filter-popover input');
       search().value = 'abc';
       away.focus(); assert.equal(key(away, {key: '/'}).defaultPrevented, false); assert.equal(document.activeElement, away);
@@ -272,7 +272,7 @@ def test_slash_searches_from_within_the_explorer_and_command_k_from_anywhere(boo
 
 
 def test_a_full_phone_reader_shortcut_reveals_search_at_half_before_focusing_it(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       const main = $('.bp-dag-main'), source = $('.bp-reading-body .bp-reading-source'), href = location.href, focusAt = [];
       const focus = search().focus; search().focus = function (options) { focusAt.push(host().classList.contains('bp-dag-sheet-full')); return focus.call(this, options); };
       search().value = 'abc';
@@ -291,7 +291,7 @@ def test_a_full_phone_reader_shortcut_reveals_search_at_half_before_focusing_it(
 
 
 def test_ignored_shortcuts_leave_a_full_phone_reader_and_its_focus_alone(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       click(handle()); assert(host().classList.contains('bp-dag-sheet-full'));
       const main = $('.bp-dag-main'), link = $('.bp-reading-body .bp-reading-source a'), entries = window.history.length;
       const unchanged = (node, name) => {
@@ -314,7 +314,7 @@ def test_ignored_shortcuts_leave_a_full_phone_reader_and_its_focus_alone(book: P
 
 
 def test_escape_in_the_reader_clears_the_selection_with_one_history_entry_and_none_without_one(book: Path) -> None:
-    _book(book, "roadmap/chapter/index.html", r"""
+    _book(book, "wiki/chapter/index.html", r"""
       const link = $('.bp-reading-body .bp-reading-source a'), entries = window.history.length, href = location.href;
       assert(host().classList.contains('bp-dag-has-selection'));
       link.focus(); assert(key(link, {key: 'Escape'}).defaultPrevented);

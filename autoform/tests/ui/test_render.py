@@ -158,12 +158,12 @@ def test_render_writes_a_derived_tree_and_leaves_the_vault_alone(tmp_path: Path)
     # Progress belongs to the integrated mathematical site, not a separate page.
     assert not (out / "progress.md").exists()
     assert not (out / "book.md").exists()
-    assert (out / "dependencies.md").is_file()
+    assert (out / "dependencies.html").is_file()
     assert (out / "dependencies.json").is_file()
-    assert (out / "dependencies/chapters/roadmap.md").is_file()
+    assert (out / "dependencies/chapters/roadmap.html").is_file()
     assert (out / "dependencies/chapters/roadmap.json").is_file()
     assert not (out / "dependencies/nodes").exists()
-    assert (out / "dependencies/full.md").is_file()
+    assert (out / "dependencies/full.html").is_file()
     # Only the old full page read this payload, and it now redirects.
     assert not (out / "dependencies/full.json").exists()
     assert (out / "dependencies/index.json").is_file()
@@ -173,14 +173,14 @@ def test_render_writes_a_derived_tree_and_leaves_the_vault_alone(tmp_path: Path)
     assert (out / "javascripts/blueprint-dag.js").is_file()
     assert (out / PUBLICATION_MANIFEST).is_file()
     # Nodes are absorbed into their chapter, not published one page each.
-    assert not (out / "roadmap/base.md").exists()
-    assert not (out / "roadmap/top.md").exists()
+    assert not (out / "wiki/base.md").exists()
+    assert not (out / "wiki/top.md").exists()
     # The source vault keeps no generated files.
     assert not (project / "blueprint" / "dependencies.md").exists()
     assert "## Depends on" in (project / "blueprint/roadmap/top.md").read_text(encoding="utf-8")
 
-    graph_pages = [out / "dependencies.md", *(out / "dependencies").rglob("*.md")]
-    for graph_page in graph_pages:
+    graph_pages = [out / "dependencies.html", *(out / "dependencies").rglob("*.html")]
+    for graph_page in [page for page in graph_pages if page != out / site_files_module.MAP_PAGE]:
         document = graph_page.read_text(encoding="utf-8")
         # An old dependency page only sends its visitors on to the book: no explorer and no data of its own.
         assert document.count('class="bp-dag-viewer"') == 1 and "data-graph-src" not in document
@@ -190,8 +190,8 @@ def test_render_writes_a_derived_tree_and_leaves_the_vault_alone(tmp_path: Path)
         assert 'class="bp-reading-source"' not in document and 'class="mermaid' not in document
         assert "location.replace(" in document and '<meta http-equiv="refresh"' in document
 
-    project_page = (out / "dependencies.md").read_text(encoding="utf-8")
-    assert 'data-page-href="roadmap/index.html"' in project_page
+    project_page = (out / "dependencies.html").read_text(encoding="utf-8")
+    assert 'data-page-href="wiki/index.html"' in project_page
     assert "data-search-src" not in project_page  # Material reserves and strips this prefix.
     assert "Explore all nodes" not in project_page
     project_payload = json.loads((out / "dependencies.json").read_text(encoding="utf-8"))
@@ -202,23 +202,23 @@ def test_render_writes_a_derived_tree_and_leaves_the_vault_alone(tmp_path: Path)
     # The book names the scope by the payload's bare title.
     assert chapter_payload["title"] == "Top level"
     assert chapter_payload["view"]["breadcrumbs"][-1] == {"label": "Top level", "url": None}
-    full_page = (out / "dependencies/full.md").read_text(encoding="utf-8")
-    assert 'data-page-href="../roadmap/index.html"' in full_page
-    assert "search:\n  exclude: true" in full_page
-    assert "search:\n  exclude: true" in project_page
+    full_page = (out / "dependencies/full.html").read_text(encoding="utf-8")
+    assert 'data-page-href="../wiki/index.html"' in full_page
+    # Bare pages MkDocs copies as they are, outside site search.
+    assert full_page.startswith("<!doctype html>") and project_page.startswith("<!doctype html>")
     search_index = json.loads((out / "dependencies/index.json").read_text(encoding="utf-8"))
     assert len(search_index["nodes"]) == 3
     assert search_index["schema"] == "autoform-dag-search/v1"
     records = {node["id"]: node for node in search_index["nodes"]}
     # Canonical routes carry the full mathematics, so a routed row repeats no context URL.
     assert "url" not in records["roadmap"] and "url" not in records["top"]
-    assert records["roadmap"]["route"] == "../roadmap/index.html"
+    assert records["roadmap"]["route"] == "../wiki/index.html"
     assert records["roadmap"]["scope"] == "roadmap"
-    assert records["top"]["route"] == "../roadmap/index.html#top"
+    assert records["top"]["route"] == "../wiki/index.html#top"
     assert records["top"]["scope"] == "roadmap" and type(records["top"]["parent"]) is int
     assert search_index["nodes"][records["top"]["parent"]]["id"] == "roadmap"
     assert _decoded_relations(search_index) == [["base", "top", 1, 0]]
-    chapter = (out / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (out / "wiki/README.md").read_text(encoding="utf-8")
     assert chapter.count('class="bp-reading-source"') == chapter.count('class="bp-dag-viewer"') == 1
     assert "This chapter develops the base object before the main result." in chapter
     assert 'data-autoform-node-id="top"' in chapter and 'id="top"' in chapter
@@ -374,14 +374,14 @@ def test_small_and_large_chapters_use_the_same_json_payload(
 
     render_site(blueprint, tmp_path / "out")
 
-    page = (tmp_path / "out/dependencies/chapters/large.md").read_text(encoding="utf-8")
-    assert 'data-page-href="../../roadmap/large/index.html"' in page
+    page = (tmp_path / "out/dependencies/chapters/large.html").read_text(encoding="utf-8")
+    assert 'data-page-href="../../wiki/large/index.html"' in page
     assert "data-graph-src" not in page
     assert "```mermaid" not in page
     assert "blueprint-dag.js" not in page
     # The chapter's book page reads this payload.
     assert 'data-graph-src="../../dependencies/chapters/large.json"' in (
-        tmp_path / "out/roadmap/large/README.md"
+        tmp_path / "out/wiki/large/README.md"
     ).read_text(encoding="utf-8")
     payload = json.loads((tmp_path / "out/dependencies/chapters/large.json").read_text(encoding="utf-8"))
     assert len(payload["nodes"]) == node_count
@@ -392,37 +392,260 @@ def test_small_and_large_chapters_use_the_same_json_payload(
 def test_the_structure_compatibility_page_opens_the_book(tmp_path: Path) -> None:
     """Hierarchy has one public UI, rather than a second repository-sized tree."""
     _render(tmp_path)
-    page = (tmp_path / "out/structure.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/structure.html").read_text(encoding="utf-8")
     summary = (tmp_path / "out/SUMMARY.md").read_text(encoding="utf-8")
 
-    assert "# This page moved" in page
-    assert "[Roadmap](roadmap/README.md)" in page
+    assert not (tmp_path / "out/structure.md").exists()
+    assert '<p><a href="wiki/index.html">Structure</a> has moved.</p>' in page
     assert "bp-tree" not in page and "data-autoform-node-id" not in page
     assert "Base" not in page and "Top" not in page
     assert "Browse all mathematics" not in summary
     assert "Vault structure" not in summary
 
 
-def test_the_site_publishes_no_second_copy_of_the_vault(tmp_path: Path) -> None:
-    """One address per statement.
-
-    The site used to mirror the authored Markdown under `wiki/`, which gave
-    every article a second URL holding the same words. What that was for is
-    already covered: an absorbed leaf keeps an anchor on its chapter page, and
-    each statement links to its own file in the repository, where the raw text
-    comes with history and an edit button.
+def test_the_book_publishes_under_wiki_and_its_old_addresses_only_redirect(tmp_path: Path) -> None:
+    """One address per statement: the book's pages publish under wiki/, and
+    roadmap/, where they were, holds only a stub at each page's old address.
+    No Markdown page sits beside a stub, which MkDocs' strict build refuses.
+    The stubs are in publication.json's files and in the published paths, and
+    not among the vault paths render writes over, so no authored page reads as
+    generated. An absorbed leaf keeps an anchor on its chapter page, and each
+    statement links to its own file in the repository.
     """
-    _render(tmp_path)
+    project, report = _render(tmp_path)
     out = tmp_path / "out"
-    chapter = (out / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (out / "wiki/README.md").read_text(encoding="utf-8")
 
-    assert not (out / "wiki").exists()
+    assert [path.relative_to(out).as_posix() for path in (out / "roadmap").rglob("*")] == ["roadmap/index.html"]
+    for stub in out.rglob("*.html"):
+        assert not stub.with_suffix(".md").exists(), stub
+        assert not (stub.name == "index.html" and (stub.parent / "README.md").exists()), stub
+    assert not [warning for warning in report.warnings if "itself, so the site leaves this" in warning]
+    manifest = json.loads((out / PUBLICATION_MANIFEST).read_text(encoding="utf-8"))
+    assert {"roadmap/index.html", "wiki/README.md", "dependencies.html", "structure.html"} <= set(manifest["files"])
+    assert manifest["inventory"]["published"]["roadmap/README.md"] == "wiki/index.html"
+    assert manifest["inventory"]["published"]["roadmap/top.md"] == "wiki/index.html#top"
+    graph = load_graph(project / "blueprint")
+    published = set(site_files_module._published_paths(graph))
+    assert {"roadmap/index.html", "wiki/README.md", "dependencies.html", "structure.html"} <= published
+    assert {path.relative_to(out).as_posix() for path in out.rglob("*") if path.is_file()} - published <= {
+        "README.md", "coverage/README.md"
+    }
+    written_over = set(site_files_module._site_paths(graph))
+    assert "roadmap/README.md" in written_over and not {"roadmap/index.html", "wiki/README.md"} & written_over
     summary = (out / "SUMMARY.md").read_text(encoding="utf-8")
     assert "Markdown source" not in summary
     assert summary.startswith("---\nsearch:\n  exclude: true\n---\n")
-    # The two things the mirror was there for.
     assert 'id="top"' in chapter
     assert "blueprint/roadmap/top.md" in chapter
+
+
+def test_a_stub_names_its_book_page_in_its_link_canonical_refresh_and_script(tmp_path: Path) -> None:
+    """The link, the canonical, the refresh, the script's target and the router's
+    marker are one relative link to the page now at the old address, with no
+    noindex beside them; the title and the link are escaped."""
+    _render(tmp_path)
+    out = tmp_path / "out"
+    for relative, href, title in (
+        ("roadmap/index.html", "../wiki/index.html", "Roadmap"),
+        ("dependencies.html", "wiki/index.html", "Dependency explorer"),
+        ("dependencies/full.html", "../wiki/index.html", "Dependency explorer"),
+        ("structure.html", "wiki/index.html", "Structure"),
+    ):
+        text = (out / relative).read_text(encoding="utf-8")
+        tree = html5lib.parse(text, treebuilder="etree", namespaceHTMLElements=False)
+        assert tree.find(".//title").text == f"Moved: {title}"
+        assert [link.get("href") for link in tree.iter("link") if link.get("rel") == "canonical"] == [href]
+        assert [link.get("href") for link in tree.iter("a")] == [href]
+        (marker,) = [div for div in tree.iter("div") if div.get("class") == "bp-dag-viewer"]
+        assert marker.get("data-page-href") == href and marker.get("hidden") is not None
+        (script,) = [element for element in tree.iter("script")]
+        assert json.loads(re.search(r'new URL\(("[^"]*"),location\.href\)', script.text)[1]) == href
+        assert "to.hash=location.hash" in script.text
+        (refresh,) = [element for element in tree.iter("meta") if element.get("http-equiv") == "refresh"]
+        assert refresh.get("content") == f"0; url={href}"
+        assert "noindex" not in text
+        assert ((out / relative).parent / href).parent.joinpath("README.md").is_file()
+
+    stub = graph_pages.write_moved(tmp_path / "x/a b/README.md", tmp_path / "x/wiki/c\"d</script>.md", "<b>&</b>")
+    text = stub.read_text(encoding="utf-8")
+    assert stub == tmp_path / "x/a b/index.html"
+    assert "<b>" not in text and "<title>Moved: &lt;b&gt;&amp;&lt;/b&gt;</title>" in text
+    assert 'href="../wiki/c%22d%3C/script%3E.html"' in text and "</script>.html" not in text
+
+
+def test_a_figure_under_roadmap_publishes_under_wiki_and_every_link_to_it_follows(tmp_path: Path) -> None:
+    """A static file under roadmap/ publishes only under wiki/, with no copy left at its old address, and a page
+    outside the book names it there in an inline image, keeping the image's title, and in a link. The chapter's own
+    image of it, beside it in the book, stays as written."""
+    project = _project(tmp_path)
+    blueprint = project / "blueprint"
+    (blueprint / "roadmap/figures").mkdir()
+    (blueprint / "roadmap/figures/fig.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+    _edit(blueprint / "roadmap/README.md", "## Definitions\n", "![chart](figures/fig.png)\n\n## Definitions\n")
+    (blueprint / "guide.md").write_text(
+        '# Guide\n\n![fig](roadmap/figures/fig.png "A figure") and [the figure](roadmap/figures/fig.png).\n',
+        encoding="utf-8",
+    )
+
+    render_site(blueprint, tmp_path / "out", lean_root=project)
+    out = tmp_path / "out"
+
+    assert (out / "wiki/figures/fig.png").read_bytes() == b"\x89PNG\r\n\x1a\n"
+    assert not (out / "roadmap/figures").exists()
+    assert '![fig](wiki/figures/fig.png "A figure") and [the figure](wiki/figures/fig.png).' in (
+        out / "guide.md"
+    ).read_text(encoding="utf-8")
+    assert "![chart](figures/fig.png)" in (out / "wiki/README.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("written", "published"),
+    [
+        # A destination that already lands on its file keeps its bytes, however it is spelled.
+        pytest.param("![Hasse](Hasse%20diagram.png)", None, id="unmoved-space"),
+        pytest.param("![a](a%23b.png) and [b](./a%23b.png)", None, id="unmoved-encoded-hash"),
+        pytest.param("| x | ![a](a%7Cb.png) |", None, id="unmoved-pipe-in-a-table"),
+        # A moved one is written percent-encoded, as a node's link is.
+        pytest.param("![a](roadmap/figs/a%23b.png)", "![a](wiki/figs/a%23b.png)", id="moved-encoded-hash"),
+        pytest.param(
+            "[![a](fig%5D.png)](roadmap/notes.md)", "[![a](fig%5D.png)](wiki/notes.md)", id="encoded-bracket-inside"
+        ),
+        # Read as the site reads them: a label's brackets nest to any depth, a bare destination holds spaces and
+        # parentheses that balance, and a title needs no space before it.
+        pytest.param(
+            "[![Plot on [0,1]](roadmap/ch/plot.png)](roadmap/ch/plot.pdf)",
+            "[![Plot on [0,1]](wiki/ch/plot.png)](wiki/ch/plot.pdf)",
+            id="nested-brackets",
+        ),
+        pytest.param("[the poster](roadmap/ch/my poster.pdf)", "[the poster](wiki/ch/my%20poster.pdf)", id="space"),
+        pytest.param("![f](roadmap/ch/fig((1)).png)", "![f](wiki/ch/fig%28%281%29%29.png)", id="nested-parentheses"),
+        pytest.param('![a](roadmap/fig.png"A figure")', '![a](wiki/fig.png"A figure")', id="title-without-space"),
+        # A definition in a list item's indented continuation moves; indented code holds none.
+        pytest.param(
+            "1. Read.\n\n    See [the poster][p].\n\n    [p]: roadmap/ch/poster.pdf\n",
+            "1. Read.\n\n    See [the poster][p].\n\n    [p]: wiki/ch/poster.pdf\n",
+            id="definition-in-an-item",
+        ),
+        pytest.param(
+            "- Outer\n    - [r]: roadmap/ch/fig.png\n\n![f][r]\n",
+            "- Outer\n    - [r]: wiki/ch/fig.png\n\n![f][r]\n",
+            id="definition-in-a-nested-item",
+        ),
+        pytest.param("Text.\n\n    [p]: roadmap/ch/poster.pdf\n", None, id="indented-code"),
+    ],
+)
+def test_a_link_from_outside_the_book_follows_its_file_however_it_is_written(
+    tmp_path: Path, written: str, published: str | None
+) -> None:
+    """A page outside the book names a file under roadmap/ under wiki/, in any
+    form the site reads as a link, an image or a definition; one whose file
+    did not move stays as written."""
+    from autoform_cli.ui.page_links import _rewrite_links
+
+    blueprint = tmp_path / "blueprint"
+    rewritten = _rewrite_links(
+        written,
+        source_dir=blueprint,
+        page=tmp_path / "out/guide.md",
+        blueprint=blueprint,
+        destination=tmp_path / "out",
+        node_sources={},
+        targets={},
+    )
+
+    assert rewritten == (written if published is None else published)
+
+
+@pytest.mark.parametrize("suffix", [".md", ".markdown", ".mdown", ".mkdn", ".mkd"])
+def test_a_folder_readme_in_any_page_suffix_keeps_its_old_index_address(tmp_path: Path, suffix: str) -> None:
+    """MkDocs publishes a README in any page suffix as its folder's index.html, so that is the old address its stub
+    takes, and the address a link to it names."""
+    readme = PurePosixPath("roadmap/notes", f"README{suffix}")
+
+    assert graph_pages.moved_path(readme) == PurePosixPath("roadmap/notes/index.html")
+    assert graph_pages._published_link(tmp_path / "wiki/notes" / readme.name, tmp_path / "a.html") == (
+        "wiki/notes/index.html"
+    )
+    stub = graph_pages.write_moved(tmp_path / readme, tmp_path / "wiki/notes" / readme.name, "Notes")
+    assert stub == tmp_path / "roadmap/notes/index.html"
+    assert '<a href="../../wiki/notes/index.html">Notes</a>' in stub.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("folder", ["wiki", "Wiki"])
+def test_an_authored_wiki_folder_is_refused(tmp_path: Path, folder: str) -> None:
+    """The book publishes under wiki/, so check names an authored wiki/ folder,
+    in any case, as a stop, and render refuses it."""
+    project = _project(tmp_path)
+    (project / "blueprint" / folder).mkdir()
+    (project / "blueprint" / folder / "x.md").write_text("# X\n", encoding="utf-8")
+    expected = (
+        "wiki: is a directory, where autoform render publishes the book; rename it"
+        if folder == "wiki"
+        else "refusing blueprint path Wiki: it differs only in case from the generated wiki"
+    )
+
+    issues = render_module.publication_issues(load_graph(project / "blueprint"), project / "blueprint")
+    assert any(expected in issue and issue.endswith("autoform render stops until this is fixed") for issue in issues)
+    with pytest.raises(PublicationError) as refused:
+        render_site(project / "blueprint", tmp_path / "out", lean_root=project)
+    assert any(expected in issue for issue in refused.value.issues)
+
+
+def test_check_gives_the_verdicts_it_gave_before_the_book_moved_to_wiki(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Check resolves the pages' links with the vault as the site's root, so a book target is a path under
+    blueprint/wiki/ that the vault does not hold. Its verdicts are the ones it gave before the book moved there: a
+    citation into a chapter README, with or without a section, a link to a page or a statement under roadmap/, and
+    links that resolve nowhere get no warning, and a link into a hidden path keeps its warning. The expected output is
+    what check printed for this vault at e45656681, the commit before the move. The site links the same targets
+    under wiki/."""
+    project = _project(tmp_path)
+    blueprint = project / "blueprint"
+    (blueprint / "sources.md").write_text("# Sources\n\nThe paper.\n", encoding="utf-8")
+    (blueprint / "roadmap/.draft.md").write_text("# Draft\n", encoding="utf-8")
+    (blueprint / "roadmap/notes.md").write_text(
+        "# Notes\n\nSee [the results](README.md#results), [the base](base.md), [the top](top.md#top), "
+        "[a missing page](missing.md), [a missing section](README.md#nowhere) and [a draft](.draft.md).\n",
+        encoding="utf-8",
+    )
+    (blueprint / "guide.md").write_text(
+        "# Guide\n\nStart at [the definitions](roadmap/README.md#definitions) or [the notes](roadmap/notes.md).\n",
+        encoding="utf-8",
+    )
+
+    assert main(["check", str(blueprint)]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "OK: 4 articles, 1 dependencies",
+        "    2 fully proved",
+        (
+            "warning: notes: links to '.draft.md', which is hidden or in a folder the site leaves out, so the site "
+            "keeps only the link's text"
+        ),
+    ]
+    render_site(blueprint, tmp_path / "out", lean_root=project)
+    assert "See [the results](README.md#results), [the base](README.md#base), [the top](README.md#top), " in (
+        tmp_path / "out/wiki/notes.md"
+    ).read_text(encoding="utf-8")
+    assert "Start at [the definitions](wiki/README.md#definitions) or [the notes](wiki/notes.md)." in (
+        tmp_path / "out/guide.md"
+    ).read_text(encoding="utf-8")
+
+
+def test_a_citation_into_a_chapter_readme_keeps_its_verdict_and_follows_the_book(tmp_path: Path) -> None:
+    """A page outside the book that links a chapter's README, as a source page
+    does, gets the same verdict from check, and the site links the chapter's
+    page under wiki/, anchor and all."""
+    project = _project(tmp_path)
+    blueprint = project / "blueprint"
+    (blueprint / "notes.md").write_text("# Notes\n\nSee [the results](roadmap/README.md#results).\n", encoding="utf-8")
+
+    issues = render_module.publication_issues(load_graph(blueprint), blueprint)
+    render_site(blueprint, tmp_path / "out", lean_root=project)
+
+    assert not [issue for issue in issues if "notes.md" in issue]
+    assert "[the results](wiki/README.md#results)" in (tmp_path / "out/notes.md").read_text(encoding="utf-8")
 
 
 def test_the_site_carries_its_own_mark(tmp_path: Path) -> None:
@@ -465,15 +688,15 @@ def test_the_home_page_and_legacy_entrance_share_canonical_book_routes(tmp_path:
     out = tmp_path / "out"
 
     overview = (out / "README.md").read_text(encoding="utf-8")
-    dependencies = (out / "dependencies.md").read_text(encoding="utf-8")
+    dependencies = (out / "dependencies.html").read_text(encoding="utf-8")
     assert 'data-graph-src="dependencies.json"' in overview
     assert "data-graph-src" not in dependencies
     assert overview.count("blueprint-dag.js") == 1
     assert 'class="bp-reading-source"' in overview
     assert 'data-page-href="index.html"' in overview
-    assert 'data-page-href="roadmap/index.html"' in dependencies
+    assert 'data-page-href="wiki/index.html"' in dependencies
     links = _project_book_links(out)
-    assert links == {"roadmap/index.html"}
+    assert links == {"wiki/index.html"}
     for link in links:
         assert out / unquote(link) in _published_pages(out), f"home page links to a missing page: {link}"
 
@@ -497,18 +720,18 @@ def test_the_home_page_project_explorer_survives_named_chapters(tmp_path: Path) 
     render_site(project / "blueprint", out, lean_root=project)
 
     links = _project_book_links(out)
-    assert "roadmap/structure/index.html" in links
+    assert "wiki/structure/index.html" in links
     assert not any("scope:" in link for link in links)
     for link in links:
         assert out / unquote(link) in _published_pages(out), f"home page links to a missing page: {link}"
 
 
 def _published_pages(out: Path) -> set[Path]:
-    """Where MkDocs, with ``use_directory_urls: false``, publishes each page."""
+    """Where MkDocs, with ``use_directory_urls: false``, publishes each page, and the pages it copies as they are."""
     return {
         page.with_name("index.html") if page.stem in {"README", "index"} else page.with_suffix(".html")
         for page in out.rglob("*.md")
-    }
+    } | set(out.rglob("*.html"))
 
 
 def test_every_explorer_breadcrumb_reaches_a_published_page(tmp_path: Path) -> None:
@@ -557,17 +780,17 @@ def test_every_explorer_breadcrumb_reaches_a_published_page(tmp_path: Path) -> N
     render_site(project / "blueprint", out, lean_root=project)
 
     # Every trail starts at the canonical mathematical contents, not at the home page.
-    assert book_crumbs() == {out / "roadmap/index.html"}
+    assert book_crumbs() == {out / "wiki/index.html"}
     # The app layout hides a section explorer's other links, so it carries one to the section's own page.
     section = json.loads((out / "dependencies/scopes/algebra/groups.json").read_text(encoding="utf-8"))
-    assert section["view"]["book"] == "../../../roadmap/algebra/groups/index.html"
-    assert out / "roadmap/algebra/groups/index.html" in _published_pages(out)
+    assert section["view"]["book"] == "../../../wiki/algebra/groups/index.html"
+    assert out / "wiki/algebra/groups/index.html" in _published_pages(out)
     # The root article is the contents page without root leaves too. With neither
     # there is no contents page, so trails start at home.
     for name in ("base.md", "top.md"):
         (project / "blueprint/roadmap" / name).unlink()
     render_site(project / "blueprint", out, lean_root=project)
-    assert book_crumbs() == {out / "roadmap/index.html"}
+    assert book_crumbs() == {out / "wiki/index.html"}
     (project / "blueprint/roadmap/README.md").unlink()
     render_site(project / "blueprint", out, lean_root=project)
     assert book_crumbs() == {out / "index.html"}
@@ -611,14 +834,14 @@ def test_a_page_that_only_lists_its_child_topics_is_an_overview_from_its_first_p
 
     render_site(project / "blueprint", out, lean_root=project)
 
-    assert _overview_mark(out / "roadmap/README.md") == (True, ["Roadmap"], ["Roadmap"])
+    assert _overview_mark(out / "wiki/README.md") == (True, ["Roadmap"], ["Roadmap"])
     # A topic's page that holds a statement, and the home page, are read.
-    assert _overview_mark(out / "roadmap/algebra/README.md") == (False, [], [])
+    assert _overview_mark(out / "wiki/algebra/README.md") == (False, [], [])
     assert _overview_mark(out / "README.md") == (False, [], [])
     # So is a page with a word of its own.
     _edit(project / "blueprint/roadmap/README.md", "## Topics", "Two subjects.\n\n## Topics")
     render_site(project / "blueprint", out, lean_root=project)
-    assert _overview_mark(out / "roadmap/README.md") == (False, [], [])
+    assert _overview_mark(out / "wiki/README.md") == (False, [], [])
 
 
 def test_an_overview_counts_every_child_topic_beyond_what_contents_first_shows(tmp_path: Path) -> None:
@@ -633,7 +856,7 @@ def test_an_overview_counts_every_child_topic_beyond_what_contents_first_shows(t
 
     render_site(project / "blueprint", out, lean_root=project)
 
-    assert _overview_mark(out / "roadmap/README.md") == (True, ["Roadmap"], ["Roadmap"])
+    assert _overview_mark(out / "wiki/README.md") == (True, ["Roadmap"], ["Roadmap"])
 
 
 _OVERVIEW = "# Chapter\n\n## Topics\n\n- [Topic A](a/README.md)\n- [Topic B](b/README.md)\n"
@@ -889,9 +1112,9 @@ def test_a_topics_child_index_is_hidden_in_its_frame_and_named_for_the_book(tmp_
         return named and named.group(1), re.findall(r"<style>(.*?)</style>", frame)
 
     rule = '.bp-book-frame [id="{0}"], .bp-book-frame [id="{0}"] + :is(ul, ol) {{ display: none !important; }}'
-    assert marks(out / "roadmap/README.md") == ("topics", [rule.format("topics")])
-    assert marks(out / "roadmap/algebra/README.md") == ("subtopics", [rule.format("subtopics")])
-    assert marks(out / "roadmap/topology/README.md") == (None, [])
+    assert marks(out / "wiki/README.md") == ("topics", [rule.format("topics")])
+    assert marks(out / "wiki/algebra/README.md") == ("subtopics", [rule.format("subtopics")])
+    assert marks(out / "wiki/topology/README.md") == (None, [])
 
 
 @pytest.mark.parametrize(
@@ -929,7 +1152,7 @@ def test_statement_headings_and_references_do_not_repeat_the_kind(tmp_path: Path
         authored = path.read_text(encoding="utf-8")
         path.write_text(authored.replace(f"# {node_id.capitalize()}\n", f"# {title}\n"), encoding="utf-8")
     render_site(project / "blueprint", tmp_path / "out", lean_root=project, repository_url="", ref="")
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     base, top = page[page.index('id="base"') : page.index('id="top"')], page[page.index('id="top"') :]
 
     # A title that is only the kind word is the name, shown once with no kind above it.
@@ -1016,7 +1239,7 @@ def test_a_statements_title_reads_the_same_in_its_heading_its_links_and_the_map_
             roadmap / f"{stem}.md", f"---\ndeclaration: theorem\n---\n\n# {title}\n\n## Depends on\n\n- [Base](base.md)\n"
         )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project, repository_url="", ref="")
-    cards = _cards((tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8"))
+    cards = _cards((tmp_path / "out/wiki/README.md").read_text(encoding="utf-8"))
 
     assert (cards["base"]["caption"], cards["base"]["title"]) == (None, "Definition")
     assert cards["base"]["label"] == "Link to Definition" and cards["top"]["links"]["base"] == "Definition"
@@ -1057,7 +1280,7 @@ def test_next_up_names_a_chapter_as_its_page_heading_shows_it(tmp_path: Path, au
 
     render_site(project / "blueprint", out, lean_root=project)
 
-    assert f'<a href="roadmap/chapter/index.html">{shown}</a>' in (out / "README.md").read_text(encoding="utf-8")
+    assert f'<a href="wiki/chapter/index.html">{shown}</a>' in (out / "README.md").read_text(encoding="utf-8")
     assert not any("\\(literal\\)" in page.read_text(encoding="utf-8") for page in out.rglob("*.md"))
 
 
@@ -1077,7 +1300,7 @@ def test_a_declaration_with_no_caption_reads_as_written(tmp_path: Path) -> None:
     for node_id, before, after in (("base", "def", "noncomputable def"), ("top", "theorem", "short exact sequence")):
         edit_annotated(roadmap / f"{node_id}.md", f"declaration: {before}\n", f"declaration: {after}\n")
     render_site(project / "blueprint", tmp_path / "out", lean_root=project, repository_url="", ref="")
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     assert '<span class="bp-thmcaption" data-search-exclude>Definition</span>' in page
     assert '<span class="bp-thmcaption" data-search-exclude>Short exact sequence</span>' in page
@@ -1086,7 +1309,7 @@ def test_a_declaration_with_no_caption_reads_as_written(tmp_path: Path) -> None:
 
 def test_a_chapter_places_statements_in_the_authored_narrative(tmp_path: Path) -> None:
     _render(tmp_path)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     assert page.index("This chapter develops") < page.index('class="bp-progress-overview"')
     assert page.index("## Definitions") < page.index('id="base"') < page.index("## Results")
@@ -1131,7 +1354,7 @@ def test_a_one_statement_chapter_leaves_its_status_to_the_card(tmp_path: Path) -
     )
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     assert 'id="top"' in page
     assert "bp-progress-overview" not in page
@@ -1150,7 +1373,7 @@ def test_inline_triple_backticks_do_not_hide_the_chapter_structure(tmp_path: Pat
     )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert page.index('class="bp-progress-overview"') < page.index("## Definitions") < page.index('id="base"')
     assert "Other statements" not in page
 
@@ -1164,7 +1387,7 @@ def test_unplaced_statements_use_an_explicit_fallback_section(tmp_path: Path) ->
     )
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     assert page.index('id="top"') < page.index("## Other statements")
     assert page.index("## Other statements") < page.index('id="base"')
@@ -1180,7 +1403,7 @@ def test_a_bullet_with_a_bracket_before_its_link_keeps_its_prose(tmp_path: Path)
     )
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     assert "- [Hartshorne II.3] constructs [Base](#base)\n- [x] [Top](#top)\n" in page
     assert page.index("## Other statements") < page.index('id="base"')
@@ -1207,9 +1430,9 @@ def test_a_label_holding_half_open_math_is_still_a_link(tmp_path: Path) -> None:
     )
 
     render_site(blueprint, tmp_path / "out", lean_root=project, repository_url="", ref="")
-    page = (tmp_path / "out/roadmap/ch/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/ch/README.md").read_text(encoding="utf-8")
 
-    assert "(roadmap/ch/README.md)" in (tmp_path / "out/SUMMARY.md").read_text(encoding="utf-8")
+    assert "(wiki/ch/README.md)" in (tmp_path / "out/SUMMARY.md").read_text(encoding="utf-8")
     assert "Other statements" not in page
     assert "- [Lemma on $(0,1]$](../../sources/paper.md)\n" in page
 
@@ -1223,14 +1446,14 @@ def test_authored_slots_override_dependency_order_for_book_flow(tmp_path: Path) 
     )
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     assert page.index('id="top"') < page.index('id="base"')
 
 
 def test_cross_references_point_at_anchors_on_the_chapter(tmp_path: Path) -> None:
     _render(tmp_path)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     ref = json.loads((tmp_path / "out" / PUBLICATION_MANIFEST).read_text(encoding="utf-8"))["git_ref"]
 
     assert f"https://github.com/owner/repo/blob/{ref}/Project/Basic.lean#L5" in page
@@ -1259,7 +1482,7 @@ def test_a_statement_shows_its_lean_declaration_under_it(tmp_path: Path) -> None
     _edit(project / "blueprint/roadmap/top.md", "lean: Project.top\n", "lean: Project.top, Project.small\n")
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     # Each block follows its statement box, and search leaves it out.
     blocks = re.findall(r'</div>\n\n<div class="bp-lean-source" data-search-exclude="1">\n(.*?)\n</div>', page, re.S)
@@ -1290,7 +1513,7 @@ def test_a_long_declaration_folds_and_a_statement_shows_three_at_most(tmp_path: 
     _edit(project / "blueprint/roadmap/top.md", "lean: Project.top\n", "lean: Project.missing, Project.top, Project.t0, Project.t1, Project.t2\n")
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     assert '<details class="bp-lean-fold"><summary><code>Project.Base</code> · 15 lines</summary><pre class="bp-lean">' in page
     # Fourteen lines still show open.
@@ -1331,7 +1554,7 @@ def test_a_name_in_a_lean_block_links_its_statement_and_carries_its_card(tmp_pat
     )
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     top = page.split('data-autoform-node-id="top"', 1)[1].split('<div class="bp-lean-source" data-search-exclude="1">\n', 1)[1]
     code, cards = top.split("</code></pre>", 1)
 
@@ -1386,7 +1609,7 @@ def test_a_private_declaration_whose_name_another_file_shares_links_nothing(tmp_
     )
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     top = page.split('data-autoform-node-id="top"', 1)[1].split("</code></pre>", 1)[0]
 
     assert 'data-lean-name="Project.Base"' in top and "Project.helper" not in top
@@ -1491,7 +1714,7 @@ def _exact_project(tmp_path: Path, **fields: object) -> tuple[Path, Path]:
 
 def _top_block(out: Path) -> str:
     """The code of the top statement's Lean block."""
-    page = (out / "roadmap/README.md").read_text(encoding="utf-8")
+    page = (out / "wiki/README.md").read_text(encoding="utf-8")
     statement = page.split('data-autoform-node-id="top"', 1)[1]
     return statement.split('<pre class="bp-lean"><code>', 1)[1].split("</code></pre>", 1)[0]
 
@@ -1535,7 +1758,7 @@ def test_a_lean_block_links_each_name_to_what_the_build_resolved_it_to(tmp_path:
     assert f"∧ Cslib.Thing ∧ ({pt}.mk True).x" in code
     assert "Project.top" not in code
     # The project's names still carry their cards; the build's data raised no warning.
-    assert 'data-lean-name="Project.helper" data-search-exclude="1"' in (tmp_path / "out/roadmap/README.md").read_text(
+    assert 'data-lean-name="Project.helper" data-search-exclude="1"' in (tmp_path / "out/wiki/README.md").read_text(
         encoding="utf-8"
     )
     assert not _ilean_notes(report)
@@ -1875,7 +2098,7 @@ def test_a_dependency_list_drops_its_separators(tmp_path: Path) -> None:
         "## Depends on\n\n- [Base](base.md)\n- [Blocker](blocker.md)\n",
     )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     undotted = (
         '<div class="bp-dependency-body" id="undotted"><a class="bp-ref" href="#a">A</a> '
         '<span class="bp-ref-sep">·</span> <a class="bp-ref" href="#b">B</a></div>'
@@ -1901,7 +2124,7 @@ def test_the_dependency_line_counts_both_directions(tmp_path: Path) -> None:
         "## Proof depends on\n\n- [Base](base.md)\n- [Blocker](blocker.md)\n",
     )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     top = page[page.index('id="top"'):]
 
     # A prerequisite of both the statement and the proof is counted once, and
@@ -1947,7 +2170,7 @@ def test_informal_links_get_rows_of_their_own_in_both_directions(tmp_path: Path)
         "## Informally uses\n\n- [Cited](cited.md)\n",
     )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     def disclosure(node_id: str) -> str:
         # Only this statement's card: up to the next card, so a missing line cannot borrow a later one.
@@ -1992,7 +2215,7 @@ def test_overview_carries_the_counts_without_a_separate_progress_page(tmp_path: 
     assert 'href="coverage/index.html"' in overview
     assert 'role="img"' not in overview
     assert "items settled" not in overview
-    chapter = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert "<strong>2</strong> fully proved" in chapter
     # Progress stays on the landing page; the only summary link explains scope.
     assert "bp-progress-link" not in overview
@@ -2146,7 +2369,7 @@ def test_a_project_that_tracks_no_lean_shows_no_lean_progress(tmp_path: Path, tr
     assert coverage.index('#subgroup"') < coverage.index('#lagrange"')
     assert (
         '<p markdown="span"><strong>Notes</strong></p>\n\n'
-        '<p markdown="span">[Reading notes](../roadmap/algebra/groups/notes.md)</p>\n'
+        '<p markdown="span">[Reading notes](../wiki/algebra/groups/notes.md)</p>\n'
     ) in coverage
 
 
@@ -2291,7 +2514,7 @@ def test_the_ready_figure_links_the_list_of_exactly_what_it_counts(tmp_path: Pat
     assert [el.get("class") for el in hero.iter() if el.tag in {"p", "a"}][:2] == ["bp-hero-lead", "bp-intro-book"]
     [link] = [el for el in hero.iter() if "bp-figure-link" in (el.get("class") or "").split()]
     assert [child.get("class") for child in link] == ["bp-figure-value", "bp-figure-label", "bp-figure-note"]
-    assert link.get("href") == "roadmap/index.html#view=list&status=can_state,can_prove"
+    assert link.get("href") == "wiki/index.html#view=list&status=can_state,can_prove"
     # The list the link asks for, rebuilt as the explorer filters it, is what the figure counts.
     states = set(parse_qs(urlsplit(link.get("href")).fragment)["status"][0].split(","))
     index = json.loads((tmp_path / "out/dependencies/index.json").read_text(encoding="utf-8"))
@@ -2352,10 +2575,10 @@ def test_a_mathlib_article_shows_its_mathlib_declarations_as_text(tmp_path: Path
         '<div class="bp-row"><span class="bp-key">Mathlib</span>'
         '<span class="bp-value"><code>add_comm</code> · <code>«a&lt;b&amp;c»</code></span></div>'
     )
-    page = (tmp_path / "shown/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "shown/wiki/README.md").read_text(encoding="utf-8")
     assert page.count(row) == 1
     # The row is the page's only change, and --require-declarations ignores it.
-    before = (tmp_path / "without/roadmap/README.md").read_text(encoding="utf-8")
+    before = (tmp_path / "without/wiki/README.md").read_text(encoding="utf-8")
     assert page.replace(f'<div class="bp-meta">{row}</div>\n', "") == before
     assert (shown.unresolved, shown.warnings) == (
         without.unresolved,
@@ -2429,12 +2652,12 @@ def test_module_catalog_is_separate_from_formalization_progress(
     assert '<div class="bp-figure-note">2 of 3 statements</div>' in overview
     assert "of 4 statements" not in overview
     assert '<p class="bp-hero-counts">1 module inventory</p>' in overview
-    assert not (tmp_path / "out/roadmap/catalog.md").exists()
+    assert not (tmp_path / "out/wiki/catalog.md").exists()
     graph = load_graph(project / "blueprint")
     roadmap = project_view(graph, derive(graph)).nodes[0]
     assert roadmap.item_count == 4
     assert roadmap.status_counts == (("fully_proved", 2), ("can_state", 1), ("inventory_checked", 1))
-    chapter = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert (
         '<span class="bp-thmcaption" data-search-exclude>Module</span><span class="bp-thmtitle">Existing module</span>'
     ) in chapter
@@ -2477,8 +2700,8 @@ def test_catalog_slot_with_bracketed_inline_code_is_absorbed(
 
     render_site(project / "blueprint", tmp_path / "out")
 
-    chapter = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
-    assert not (tmp_path / "out/roadmap/catalog.md").exists()
+    chapter = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
+    assert not (tmp_path / "out/wiki/catalog.md").exists()
     assert "](catalog.md)" not in chapter
     assert 'id="catalog"' in chapter
     assert "A checked inventory with bracketed mathematics in its title." in chapter
@@ -2670,15 +2893,15 @@ def test_a_topic_of_unchecked_catalogs_counts_each_as_a_pending_inventory(tmp_pa
     graph = load_graph(blueprint)
     view = project_view(graph, derive(graph)).nodes[0]
     assert view.status_counts == (("inventory_pending", 3),) and view.item_count == 3
-    alias = (out / "dependencies.md").read_text(encoding="utf-8")
-    assert 'data-page-href="roadmap/index.html"' in alias
+    alias = (out / "dependencies.html").read_text(encoding="utf-8")
+    assert 'data-page-href="wiki/index.html"' in alias
     assert "Module A" not in alias
     chapter = json.loads((out / "dependencies/chapters/library.json").read_text(encoding="utf-8"))
     assert {node["id"]: node["status"] for node in chapter["nodes"]} == dict.fromkeys(
         ("library/a", "library/b", "library/c"), "inventory_pending"
     )
     assert chapter["palette"]["inventory_pending"]["label"] == "inventory pending"
-    book = (out / "roadmap/library/README.md").read_text(encoding="utf-8")
+    book = (out / "wiki/library/README.md").read_text(encoding="utf-8")
     for name in ("a", "b", "c"):
         assert f'<div class="bp-thmwrapper theorem-style-definition bp-planned" data-autoform-node-id="library/{name}" ' in book
         assert f'<h4 class="bp-thmheading" id="{name}">' in book
@@ -2714,7 +2937,7 @@ def test_the_landing_page_preserves_its_full_reading_hero_in_one_integrated_shel
     intro = overview.split('class="bp-landing-intro"', 1)[1]
     # The way into the book comes straight after the claim, before the progress.
     assert intro.index("bp-hero-title") < intro.index("bp-intro-book") < intro.index("bp-hero-status")
-    assert '<a class="bp-intro-book" href="roadmap/index.html">Start reading</a>' in intro
+    assert '<a class="bp-intro-book" href="wiki/index.html">Start reading</a>' in intro
     # The hero's title is the page's one heading.
     assert overview.count("<h1") == 1 and "\n# " not in overview
     # The page's stage holds the whole-project map, so the hero no longer links it.
@@ -2899,7 +3122,7 @@ def test_the_summary_lists_the_book_and_never_the_project_views(tmp_path: Path) 
     _render(tmp_path)
     summary = (tmp_path / "out/SUMMARY.md").read_text(encoding="utf-8")
     assert "- Mathematics\n" in summary
-    assert "[Roadmap](roadmap/README.md)" in summary
+    assert "[Roadmap](wiki/README.md)" in summary
     assert "- Book\n" not in summary and "- Graph\n" not in summary
     assert "[Dependency explorer](dependencies.md)" not in summary
     assert "Full dependency graph" not in summary
@@ -2923,7 +3146,7 @@ def test_links_naming_a_node_file_follow_it_onto_the_chapter(tmp_path: Path) -> 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
     published = (tmp_path / "out/coverage/README.md").read_text(encoding="utf-8")
-    assert "[Top](../roadmap/README.md#top)" in published
+    assert "[Top](../wiki/README.md#top)" in published
 
 
 def test_the_book_nav_nests_each_page_under_its_folder_whatever_the_book_order(tmp_path: Path) -> None:
@@ -2968,11 +3191,11 @@ def test_the_book_nav_nests_each_page_under_its_folder_whatever_the_book_order(t
     nav = (tmp_path / "out/SUMMARY.md").read_text(encoding="utf-8")
     book = [line for line in nav.splitlines() if line.startswith("    ")]
     assert book[:5] == [
-        "    - [Roadmap](roadmap/README.md)",
-        "        - [Homology](roadmap/homology/README.md)",
-        "            - [Local degree](roadmap/homology/computations/local-degree/README.md)",
-        "            - [Notes](roadmap/homology/notes.md)",
-        "        - [Cohomology](roadmap/cohomology/README.md)",
+        "    - [Roadmap](wiki/README.md)",
+        "        - [Homology](wiki/homology/README.md)",
+        "            - [Local degree](wiki/homology/computations/local-degree/README.md)",
+        "            - [Notes](wiki/homology/notes.md)",
+        "        - [Cohomology](wiki/cohomology/README.md)",
     ]
 
     class Globber:
@@ -2991,7 +3214,7 @@ def test_the_book_nav_nests_each_page_under_its_folder_whatever_the_book_order(t
     # MkDocs reads the nav through literate-nav, which refuses a skipped level.
     parsed = parser.NavParser(lambda folder: ("SUMMARY.md", nav) if folder in (".", "") else None, Globber())
     (section,) = parsed.markdown_to_nav()[1].values()
-    assert section[0]["Roadmap"][0] == "roadmap/README.md"
+    assert section[0]["Roadmap"][0] == "wiki/README.md"
 
 
 @pytest.mark.parametrize(
@@ -3029,7 +3252,7 @@ def test_coverage_is_reachable_once_the_landing_page_stops_listing_it(
     # Inside the book's root, not beside it: navigation.indexes would make a
     # README right under Mathematics the page the Mathematics heading opens,
     # and a section of its own has an empty pane on a narrow screen.
-    assert nav.endswith(f"\n    - [Roadmap](roadmap/README.md)\n        - [{label}](coverage/README.md)\n")
+    assert nav.endswith(f"\n    - [Roadmap](wiki/README.md)\n        - [{label}](coverage/README.md)\n")
     assert 'href="coverage/index.html"' in overview
 
 
@@ -3354,8 +3577,8 @@ def test_a_destination_on_the_line_after_its_label_moves_where_it_stands(tmp_pat
 
     guide = (tmp_path / "out" / "guide.md").read_text(encoding="utf-8")
     assert (
-        "See [the base][b] and [base](\nroadmap/README.md#base).\n\n> See [base](\n> roadmap/README.md#base).\n\n"
-        "[b]:\n  roadmap/README.md#base\n"
+        "See [the base][b] and [base](\nwiki/README.md#base).\n\n> See [base](\n> wiki/README.md#base).\n\n"
+        "[b]:\n  wiki/README.md#base\n"
     ) in guide
 
 
@@ -3584,7 +3807,7 @@ def test_a_sources_folder_holding_only_a_committed_unpublished_folder_is_linked_
 
     report = render_site(project / "blueprint", tmp_path / "out", lean_root=project, repository_url=_REPOSITORY, ref=ref)
 
-    chapter = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert f"[the notes]({_REPOSITORY}/tree/{ref}/blueprint/sources)" in chapter
     assert not any("links were omitted" in warning for warning in report.warnings)
 
@@ -3599,7 +3822,7 @@ def test_a_file_named_sources_leaves_the_source_links_on(tmp_path: Path) -> None
     report = render_site(project / "blueprint", tmp_path / "out", lean_root=project, repository_url=_REPOSITORY, ref=ref)
 
     assert not any("links were omitted" in warning for warning in report.warnings)
-    assert f"/blob/{ref}/Project/Basic.lean" in (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    assert f"/blob/{ref}/Project/Basic.lean" in (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
 
 def test_the_source_nav_leaves_out_a_path_no_link_can_name(tmp_path: Path) -> None:
@@ -3773,7 +3996,7 @@ def test_a_page_of_deeply_nested_links_renders_at_a_verified_commit(tmp_path: Pa
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project, repository_url=_REPOSITORY, ref=ref)
 
-    assert "x" in (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    assert "x" in (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
 
 def test_a_reference_image_takes_the_last_definition_of_its_label(tmp_path: Path) -> None:
@@ -3844,8 +4067,8 @@ def test_the_coverage_page_shows_its_contract_as_the_coverage_view(tmp_path: Pat
 
     page = (tmp_path / "out/coverage/README.md").read_text(encoding="utf-8")
     assert "| Area | Coverage | Evidence |" not in page
-    base = '<a class="bp-ref bp-ref-fully_proved" href="../roadmap/index.html#base">Base</a>'
-    top = '<a class="bp-ref bp-ref-fully_proved" href="../roadmap/index.html#top">Top</a>'
+    base = '<a class="bp-ref bp-ref-fully_proved" href="../wiki/index.html#base">Base</a>'
+    top = '<a class="bp-ref bp-ref-fully_proved" href="../wiki/index.html#top">Top</a>'
     both = (
         '<details class="bp-dependencies" data-search-exclude><summary>2 statements · 2 fully proved</summary>'
         f'<div class="bp-dependency-body">{base} <span class="bp-ref-sep">·</span> {top}</div></details>'
@@ -3866,18 +4089,18 @@ def test_the_coverage_page_shows_its_contract_as_the_coverage_view(tmp_path: Pat
         "What the project covers.\n",
         "\n## Decomposed (11) {#coverage-decomposed}\n",
         f"{row('Results (Ch. 1)')}\n\n{both}\n\n",
-        f"{row('Base alone', '[Base](../roadmap/README.md#base) is the base object')}\n\n{one(base)}\n\n",
+        f"{row('Base alone', '[Base](../wiki/README.md#base) is the base object')}\n\n{one(base)}\n\n",
         f"{row('Top only')}\n\n{one(top)}\n\n",
-        f"{row('Scanned', '[Base](../roadmap/README.md#base) ![scan](https://example.test/scan.png)')}\n\n{one(base)}",
-        f"{row('Noted', '[Top](../roadmap/README.md#top) and [notes](https://example.test/notes)')}\n\n{one(top)}",
-        f"{row('Section', '[Results](../roadmap/README.md#results)')}\n\n{both}\n\n",
-        f"{row('Chapter', '[Roadmap](../roadmap/README.md)')}\n\n{both}\n\n",
-        f"{row('Part', '[Top](../roadmap/README.md#top)')}\n\n{one(top)}\n\n",
+        f"{row('Scanned', '[Base](../wiki/README.md#base) ![scan](https://example.test/scan.png)')}\n\n{one(base)}",
+        f"{row('Noted', '[Top](../wiki/README.md#top) and [notes](https://example.test/notes)')}\n\n{one(top)}",
+        f"{row('Section', '[Results](../wiki/README.md#results)')}\n\n{both}\n\n",
+        f"{row('Chapter', '[Roadmap](../wiki/README.md)')}\n\n{both}\n\n",
+        f"{row('Part', '[Top](../wiki/README.md#top)')}\n\n{one(top)}\n\n",
         f"{row('Twice')}\n\n{one(top)}\n\n",
-        f"{row('Both ways', '[Roadmap](../roadmap/README.md) and [Top](../roadmap/README.md#top)')}\n\n{both}\n\n",
-        f"{row('Marked', '[Top](../roadmap/README.md#top)*')}\n\n{one(top)}\n\n",
+        f"{row('Both ways', '[Roadmap](../wiki/README.md) and [Top](../wiki/README.md#top)')}\n\n{both}\n\n",
+        f"{row('Marked', '[Top](../wiki/README.md#top)*')}\n\n{one(top)}\n\n",
         "\n## Deferred (1) {#coverage-deferred}\n",
-        f"{row('Later', '[Top](../roadmap/README.md#top) and [Base](../roadmap/README.md#base)')}\n",
+        f"{row('Later', '[Top](../wiki/README.md#top) and [Base](../wiki/README.md#base)')}\n",
         "\n## Out of scope (1) {#coverage-out}\n",
         f"{row('**Preamble**', 'Not a target')}\n",
         "\n## After\n\n| x | y |\n| - | - |\n| 1 | 2 |\n",
@@ -3925,8 +4148,8 @@ def test_a_long_list_beside_evidence_is_cut_but_one_that_replaces_it_is_not(tmp_
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
     page = (tmp_path / "out/coverage/README.md").read_text(encoding="utf-8")
-    base = '<a class="bp-ref bp-ref-fully_proved" href="../roadmap/index.html#base">Base</a>'
-    top = '<a class="bp-ref bp-ref-fully_proved" href="../roadmap/index.html#top">Top</a>'
+    base = '<a class="bp-ref bp-ref-fully_proved" href="../wiki/index.html#base">Base</a>'
+    top = '<a class="bp-ref bp-ref-fully_proved" href="../wiki/index.html#top">Top</a>'
     assert (
         "<summary>2 statements · 2 fully proved</summary>"
         f'<div class="bp-dependency-body">{base} <span class="bp-ref-sep">·</span> and 1 more</div>'
@@ -4034,7 +4257,7 @@ def test_a_chapter_whose_title_alone_holds_a_lt_keeps_its_reference_links(tmp_pa
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    chapter = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert '<a href="https://example.test/plan">the plan</a>' in chapter
     assert "[the plan][p]" not in chapter
 
@@ -4096,12 +4319,12 @@ def test_a_hoisted_body_keeps_its_other_links_working(tmp_path: Path) -> None:
     )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    chapter = (tmp_path / "out/roadmap/chapter/README.md").read_text(encoding="utf-8")
+    chapter = (tmp_path / "out/wiki/chapter/README.md").read_text(encoding="utf-8")
     assert "[Paper](../../sources.md)" in chapter
 
 
 def test_a_link_to_the_chapters_own_directory_is_published(tmp_path: Path) -> None:
-    """``./`` on a chapter page is the page's own directory, which is ``.`` once published."""
+    """``./`` on a chapter page is the page's own directory, where the page is published too, so it stays."""
     project = _project(tmp_path)
     readme = project / "blueprint/roadmap/README.md"
     readme.write_text(
@@ -4113,9 +4336,9 @@ def test_a_link_to_the_chapters_own_directory_is_published(tmp_path: Path) -> No
     )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    chapter = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
-    assert "[this folder](.)" in chapter
-    assert "[its results](.#results)" in chapter
+    chapter = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
+    assert "[this folder](./)" in chapter
+    assert "[its results](./#results)" in chapter
 
 
 def test_a_hoisted_body_can_link_to_the_chapter_it_lands_on(tmp_path: Path) -> None:
@@ -4130,7 +4353,7 @@ def test_a_hoisted_body_can_link_to_the_chapter_it_lands_on(tmp_path: Path) -> N
     )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    chapter = (tmp_path / "out/roadmap/chapter/README.md").read_text(encoding="utf-8")
+    chapter = (tmp_path / "out/wiki/chapter/README.md").read_text(encoding="utf-8")
     assert "[the chapter](.)" in chapter
 
 
@@ -4147,8 +4370,8 @@ def test_render_leaves_an_unpublished_folder_out(tmp_path: Path) -> None:
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    assert (tmp_path / "out" / "roadmap" / "README.md").exists()
-    assert not (tmp_path / "out" / "roadmap" / "drafts").exists()
+    assert (tmp_path / "out" / "wiki" / "README.md").exists()
+    assert not (tmp_path / "out" / "wiki" / "drafts").exists()
     idea.write_text(idea.read_text(encoding="utf-8") + "\nAn edit.\n", encoding="utf-8")
     assert publication_source_revision(project / "blueprint") == revision
 
@@ -4232,7 +4455,7 @@ def test_a_link_to_atlas_json_keeps_only_its_text(tmp_path: Path) -> None:
 
     render_site(blueprint, out, lean_root=project)
 
-    published = (out / "roadmap" / "README.md").read_text(encoding="utf-8")
+    published = (out / "wiki" / "README.md").read_text(encoding="utf-8")
     assert "See the atlas." in published
     assert "atlas.json" not in published
 
@@ -4274,7 +4497,7 @@ def test_malformed_link_targets_are_published_as_written(tmp_path: Path) -> None
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    chapter = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert f"after [the paper]({ipv6}) and [the note]({nul})." in chapter
     assert f"- [Paper]({ipv6})" in chapter
     assert f"- [Reprint]({ipv6})\n- [Notes]({nul})" in chapter
@@ -4288,7 +4511,7 @@ def test_a_protected_article_preserves_malformed_link_targets(tmp_path: Path) ->
     original = article.read_bytes()
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    chapter = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     tree = html5lib.parse(site_converter().convert(chapter), treebuilder="etree", namespaceHTMLElements=False)
     card = next(el for el in tree.iter() if el.get("data-autoform-node-id") == "top")
     statement = next(el for el in card.iter() if "bp-thmcontent" in el.get("class", "").split())
@@ -4312,7 +4535,7 @@ def test_unresolved_declarations_are_reported_not_linked(tmp_path: Path) -> None
     report = render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
     assert report.unresolved == ["declaration not found in the Lean sources: top: Project.absent"]
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert "not found in the Lean sources" in page
 
 
@@ -4323,7 +4546,7 @@ def test_a_declaration_beside_an_earlier_private_twin_is_located_at_the_public_o
     report = render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
     assert report.unresolved == []
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert '<code>Project.top</code> <span class="bp-where">Project/Basic.lean</span>' in page
 
 
@@ -4340,7 +4563,7 @@ def test_a_declaration_defined_twice_is_reported_not_located(
         "(Project/A.lean:1, Project/Basic.lean:5)"
     )
     assert report.unresolved == [message]
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert '<code>Project.top</code> <span class="bp-missing">defined more than once in the Lean sources</span>' in page
     arguments = ["render", str(project / "blueprint"), "--output", str(tmp_path / "again"), "--require-declarations"]
     assert main([*arguments, "--lean-root", str(project)]) == 1
@@ -4355,8 +4578,9 @@ def test_stale_generated_files_are_not_republished(tmp_path: Path) -> None:
     (project / "blueprint/progress.md").write_text("stale", encoding="utf-8")
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    assert not (tmp_path / "out/dependencies.html").exists()
-    assert (tmp_path / "out/dependencies.md").is_file()
+    # Render writes its own stub at dependencies.html, never the vault's stale copy.
+    assert (tmp_path / "out/dependencies.html").read_text(encoding="utf-8") != "stale"
+    assert not (tmp_path / "out/dependencies.md").exists()
     assert not (tmp_path / "out/progress.md").exists()
     # The capture never reads a generated name at the root, so no stale copy is hashed.
     assert publication_source_revision(project / "blueprint") == revision
@@ -4392,10 +4616,10 @@ def test_a_nested_article_named_like_a_generated_view_is_published(tmp_path: Pat
     assert report.nodes == 4
     search_index = json.loads((out / "dependencies/index.json").read_text(encoding="utf-8"))
     assert {"ch/progress", "ch/structure"} <= {node["id"] for node in search_index["nodes"]}
-    assert 'id="progress"' in (out / "roadmap/ch/README.md").read_text(encoding="utf-8")
-    assert "Prose named like a generated page." in (out / "roadmap/ch/structure.md").read_text(encoding="utf-8")
-    vault_structure = (out / "structure.md").read_text(encoding="utf-8")
-    assert "[Roadmap](roadmap/README.md)" in vault_structure
+    assert 'id="progress"' in (out / "wiki/ch/README.md").read_text(encoding="utf-8")
+    assert "Prose named like a generated page." in (out / "wiki/ch/structure.md").read_text(encoding="utf-8")
+    vault_structure = (out / "structure.html").read_text(encoding="utf-8")
+    assert '<a href="wiki/index.html">Structure</a>' in vault_structure
 
 
 def test_authored_mermaid_survives_while_generated_graph_pages_use_the_explorer(
@@ -4498,7 +4722,7 @@ def test_the_reading_measure_reaches_running_text_in_the_explorer_pane(tmp_path:
     cap it.
     """
     _render(tmp_path)
-    chapter = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     widths = styled(
         _page_html(chapter),
         """
@@ -4720,9 +4944,9 @@ def test_render_is_deterministic_and_records_a_path_free_manifest(
             "published": {
                 "README.md": "index.html",
                 "coverage/README.md": "coverage/index.html",
-                "roadmap/README.md": "roadmap/index.html",
-                "roadmap/base.md": "roadmap/index.html#base",
-                "roadmap/top.md": "roadmap/index.html#top",
+                "roadmap/README.md": "wiki/index.html",
+                "roadmap/base.md": "wiki/index.html#base",
+                "roadmap/top.md": "wiki/index.html#top",
             },
             "linked": {},
             "omitted": _PROJECT_ANNOTATIONS,
@@ -4789,11 +5013,11 @@ def test_publication_json_says_where_each_file_render_read_went(tmp_path: Path) 
             "figures/unit circle\u00e9.png": "figures/unit%20circle%C3%A9.png",
             "guides/Index.md": "guides/Index.html",
             "notes/readme.md": "notes/readme.html",
-            "roadmap/Index.md": "roadmap/Index.html",
-            "roadmap/README.md": "roadmap/index.html",
-            "roadmap/base.md": "roadmap/index.html#base",
-            "roadmap/lemma \u00e9.md": "roadmap/index.html#lemma%20%C3%A9",
-            "roadmap/top.md": "roadmap/index.html#top",
+            "roadmap/Index.md": "wiki/Index.html",
+            "roadmap/README.md": "wiki/index.html",
+            "roadmap/base.md": "wiki/index.html#base",
+            "roadmap/lemma \u00e9.md": "wiki/index.html#lemma%20%C3%A9",
+            "roadmap/top.md": "wiki/index.html#top",
         },
         "linked": {},
         "omitted": {
@@ -4817,7 +5041,7 @@ def test_publication_json_says_where_each_file_render_read_went(tmp_path: Path) 
     }
     _accounts_once(manifest["inventory"], [path.relative_to(blueprint).as_posix() for path in blueprint.rglob("*") if path.is_file()])
     # In MkDocs only a page named exactly README or index is a folder's index; each explorer names its page's URL.
-    for page, href in {"notes/readme.md": "readme.html", "guides/Index.md": "Index.html", "roadmap/Index.md": "Index.html"}.items():
+    for page, href in {"notes/readme.md": "readme.html", "guides/Index.md": "Index.html", "wiki/Index.md": "Index.html"}.items():
         assert f'data-page-href="{href}"' in (tmp_path / "out" / page).read_text(encoding="utf-8")
 
 
@@ -4966,7 +5190,7 @@ def test_publication_json_lists_every_file_the_verified_commit_holds(tmp_path: P
         "sources/private": "unpublished",
         "templates": "mkdocs-excluded",
     }
-    assert inventory["published"]["roadmap/top.md"] == "roadmap/index.html#top"
+    assert inventory["published"]["roadmap/top.md"] == "wiki/index.html#top"
     assert inventory["published"]["sources/paper.md"] == "sources/paper.html"
     assert inventory["published"]["sources/figure.png"] == "sources/figure.png"
     assert "private-idea" not in manifest and "letter" not in manifest
@@ -5298,11 +5522,11 @@ def test_render_says_when_the_explorer_replaces_an_authored_file(tmp_path: Path)
 @pytest.mark.parametrize(
     ("authored", "generated"),
     [
-        ("dependencies/full.md", "dependencies/full.md"),
-        ("dependencies/chapters/roadmap.md", "dependencies/chapters/roadmap.md"),
-        ("dependencies/scopes/algebra/groups.md", "dependencies/scopes/algebra/groups.md"),
-        ("dependencies/Full.md", "dependencies/full.md"),
-        ("dependencies/full.markdown", "dependencies/full.md"),
+        ("dependencies/full.md", "dependencies/full.html"),
+        ("dependencies/chapters/roadmap.md", "dependencies/chapters/roadmap.html"),
+        ("dependencies/scopes/algebra/groups.md", "dependencies/scopes/algebra/groups.html"),
+        ("dependencies/Full.md", "dependencies/full.html"),
+        ("dependencies/full.markdown", "dependencies/full.html"),
         ("dependencies/map/README.md", "dependencies/map/index.html"),
         ("dependencies/map/index.md", "dependencies/map/index.html"),
         ("SUMMARY.md", "SUMMARY.md"),
@@ -5376,8 +5600,8 @@ def test_a_page_at_the_roadmap_url_is_left_out_when_render_writes_that_page(tmp_
 
     assert [line for line in report.warnings if line.startswith("roadmap/README.markdown:")] == [warning]
     assert warning in render_module.publication_issues(load_graph(blueprint), blueprint)
-    assert "A page of my own" not in (out / "roadmap/README.md").read_text(encoding="utf-8")
-    assert "README.markdown" not in os.listdir(out / "roadmap")
+    assert "A page of my own" not in (out / "wiki/README.md").read_text(encoding="utf-8")
+    assert "README.markdown" not in os.listdir(out / "wiki")
 
 
 def test_a_page_url_is_where_mkdocs_publishes_the_page() -> None:
@@ -5395,7 +5619,8 @@ def test_a_page_url_is_where_mkdocs_publishes_the_page() -> None:
 
 
 def test_a_link_to_a_page_render_writes_spelled_in_another_case_keeps_only_its_text(tmp_path: Path) -> None:
-    """The site leaves dependencies/Full.md out, so a strict build would find a link to it missing."""
+    """The site leaves dependencies/Full.md out, so a strict build would find a link to it missing. A link to the
+    old dependency page goes where its stub sends readers."""
     project = _project(tmp_path)
     blueprint = project / "blueprint"
     (blueprint / "dependencies").mkdir()
@@ -5407,7 +5632,7 @@ def test_a_link_to_a_page_render_writes_spelled_in_another_case_keeps_only_its_t
 
     render_site(blueprint, out, lean_root=project)
 
-    assert "See my page and [the graph](dependencies/full.md)." in (out / "notes.md").read_text(encoding="utf-8")
+    assert "See my page and [the graph](wiki/README.md)." in (out / "notes.md").read_text(encoding="utf-8")
 
 
 def test_a_file_render_writes_spelled_in_another_case_is_left_out(tmp_path: Path) -> None:
@@ -5550,7 +5775,7 @@ def test_implementation_notes_stay_out_of_the_published_wiki(tmp_path: Path) -> 
 
     assert not (tmp_path / "out/.implementation-notes").exists()
     assert (tmp_path / "out/agents.md").is_file()
-    assert ".implementation-notes" not in (tmp_path / "out/structure.md").read_text(
+    assert ".implementation-notes" not in (tmp_path / "out/structure.html").read_text(
         encoding="utf-8"
     )
     assert publication_source_revision(blueprint) == with_public_page
@@ -5621,7 +5846,7 @@ def test_source_notes_are_pages_and_their_scans_stay_in_the_repository(tmp_path:
     render_site(project / "blueprint", out, lean_root=project, repository_url=_REPOSITORY, ref=ref)
 
     assert sorted(path.name for path in (out / "sources").iterdir()) == ["figure.png", "paper.md"]
-    chapter = (out / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (out / "wiki/README.md").read_text(encoding="utf-8")
     assert "](../sources/paper.md#lemma-3)" in chapter
     assert "/blueprint/sources/paper.md" not in chapter
     note = (out / "sources/paper.md").read_text(encoding="utf-8")
@@ -5682,10 +5907,10 @@ def test_a_source_note_ends_with_the_articles_that_cite_it_by_the_heading_they_n
     tree = _cited_by(out / "sources/paper.md")
     assert [" ".join("".join(p.itertext()).split()) for p in tree.iter("p")] == ["2 articles cite this note."]
     assert _items(tree) == [
-        "Base: The paper; A heading it lacks -> ../roadmap/README.md#base",
+        "Base: The paper; A heading it lacks -> ../wiki/README.md#base",
         "Lemma 3 -> #lemma-3",
-        "Base: Paper, Lemma 3 -> ../roadmap/README.md#base",
-        "Top: Paper, Lemma 3 (p. 4); Stacks, tag 03H0 -> ../roadmap/README.md#top",
+        "Base: Paper, Lemma 3 -> ../wiki/README.md#base",
+        "Top: Paper, Lemma 3 (p. 4); Stacks, tag 03H0 -> ../wiki/README.md#top",
     ]
     assert "Cited by" not in (out / "sources/other.md").read_text(encoding="utf-8")
 
@@ -5731,16 +5956,16 @@ def test_a_citations_title_and_label_reach_the_note_only_as_their_text(tmp_path:
     assert all(attrib == {"class": "arithmatex"} and not children for attrib, children, _ in spans)
     assert ["".join(code.itertext()) for code in tree.iter("code")] == ["<b>x</b>"]
     assert _items(tree) == [
-        r"Top \(a`b\) and more: ![scan](../sources/scan.pdf) -> ../roadmap/README.md#top",
+        r"Top \(a`b\) and more: ![scan](../sources/scan.pdf) -> ../wiki/README.md#top",
         r"Lemma \(x`y\) -> #lemma-xy",
-        r"Top \(a`b\) and more: Tick, \(c`d\) (p. 2) -> ../roadmap/README.md#top",
+        r"Top \(a`b\) and more: Tick, \(c`d\) (p. 2) -> ../wiki/README.md#top",
         "Lemma 4 -> #lemma-4",
         'Top \\(a`b\\) and more: <span class="arithmatex"><script>alert(593)</script></span>'
-        " -> ../roadmap/README.md#top",
-        "Gons: Gons, p. 9 -> ../roadmap/README.md#%24n%24-gons",
+        " -> ../wiki/README.md#top",
+        "Gons: Gons, p. 9 -> ../wiki/README.md#%24n%24-gons",
         "Lemma 5 -> #lemma-5",
         'Top \\(a`b\\) and more: The <b>x</b> case; <span class="arithmatex"><img src="scan.pdf"></span>'
-        " -> ../roadmap/README.md#top",
+        " -> ../wiki/README.md#top",
     ]
 
 
@@ -5829,7 +6054,7 @@ def test_a_quote_that_opens_a_title_on_the_site_is_a_warning_check_and_render_sh
     assert [warning for warning in report.warnings if "opens a title" in warning] == warnings
     issues = render_module.publication_issues(load_graph(blueprint), blueprint)
     assert [issue for issue in issues if "opens a title" in issue] == warnings
-    assert "[first](https://x.org/#f') step," in (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    assert "[first](https://x.org/#f') step," in (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert main(["check", str(blueprint)]) == 0
     printed = capsys.readouterr().out.splitlines()
     assert [line for line in printed if "opens a title" in line] == [f"warning: {warning}" for warning in warnings]
@@ -5871,7 +6096,7 @@ def test_a_fence_line_in_a_comment_leaves_the_links_after_it_rewritten(tmp_path:
     render_site(project / "blueprint", out, lean_root=project, repository_url="https://github.com/owner/repo", ref=ref)
 
     expected = f"Grounded in [Scan](https://github.com/owner/repo/blob/{ref}/blueprint/sources/scan.pdf)."
-    assert expected in (out / "roadmap/README.md").read_text(encoding="utf-8")
+    assert expected in (out / "wiki/README.md").read_text(encoding="utf-8")
 
 
 def test_a_comment_that_never_closes_leaves_the_code_after_it_as_typed(tmp_path: Path) -> None:
@@ -5888,7 +6113,7 @@ def test_a_comment_that_never_closes_leaves_the_code_after_it_as_typed(tmp_path:
 
     render_site(project / "blueprint", out, lean_root=project, repository_url="https://github.com/owner/repo", ref=ref)
 
-    page = (out / "roadmap/README.md").read_text(encoding="utf-8")
+    page = (out / "wiki/README.md").read_text(encoding="utf-8")
     assert "see [Paper](../sources/paper.md)" in page
     assert "see [Paper](https://" not in page
 
@@ -5909,7 +6134,7 @@ def test_a_comment_opener_in_code_leaves_a_later_code_block_as_typed(tmp_path: P
 
     render_site(project / "blueprint", out, lean_root=project, repository_url="https://github.com/owner/repo", ref=ref)
 
-    page = (out / "roadmap/README.md").read_text(encoding="utf-8")
+    page = (out / "wiki/README.md").read_text(encoding="utf-8")
     assert "see [Paper](../sources/paper.md)" in page
     assert "see [Paper](https://" not in page
 
@@ -5932,7 +6157,7 @@ def test_a_fence_between_comment_markers_in_code_that_never_closes_is_reported(t
     )
 
     assert any("code fence is not closed" in warning for warning in report.warnings)
-    assert '<pre class="bp-as-typed">' in (out / "roadmap/README.md").read_text(encoding="utf-8")
+    assert '<pre class="bp-as-typed">' in (out / "wiki/README.md").read_text(encoding="utf-8")
 
 
 def test_a_backtick_in_the_frontmatter_leaves_the_links_after_a_comment_rewritten(tmp_path: Path) -> None:
@@ -5953,7 +6178,7 @@ def test_a_backtick_in_the_frontmatter_leaves_the_links_after_a_comment_rewritte
     render_site(project / "blueprint", out, lean_root=project, repository_url="https://github.com/owner/repo", ref=ref)
 
     expected = f"Grounded in [Scan](https://github.com/owner/repo/blob/{ref}/blueprint/sources/scan.pdf)."
-    assert expected in (out / "roadmap/README.md").read_text(encoding="utf-8")
+    assert expected in (out / "wiki/README.md").read_text(encoding="utf-8")
 
 
 def test_source_notes_stay_published_when_there_is_nowhere_to_send_readers(
@@ -5972,7 +6197,7 @@ def test_source_notes_stay_published_when_there_is_nowhere_to_send_readers(
     render_site(project / "blueprint", out, lean_root=project, repository_url="", ref="")
 
     assert (out / "sources/paper.md").is_file() and (out / "sources/scan.pdf").is_file()
-    assert "github.com" not in (out / "roadmap/README.md").read_text(encoding="utf-8")
+    assert "github.com" not in (out / "wiki/README.md").read_text(encoding="utf-8")
 
 
 def test_a_published_link_out_of_the_blueprint_keeps_only_its_text(
@@ -6066,7 +6291,7 @@ def test_permalinks_are_relative_to_the_repository_not_the_vaults_parent(
         ref=ref,
     )
 
-    chapter = (out / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (out / "wiki/README.md").read_text(encoding="utf-8")
     assert f"blob/{ref}/docs/project/blueprint/roadmap/top.md" in chapter
     assert f"blob/{ref}/blueprint/roadmap/top.md" not in chapter
 
@@ -6086,7 +6311,7 @@ def _chapter_with(
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project, repository_url=repository_url, ref=ref)
 
-    return (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8"), ref
+    return (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8"), ref
 
 
 def test_reference_style_links_are_rewritten_with_the_inline_ones(tmp_path: Path) -> None:
@@ -6191,7 +6416,7 @@ def _render_statement_link(
         project / "blueprint", out, lean_root=project, repository_url=_REPOSITORY if committed else "", ref=commit
     )
 
-    return (out / "roadmap/README.md").read_text(encoding="utf-8"), commit
+    return (out / "wiki/README.md").read_text(encoding="utf-8"), commit
 
 
 def test_angle_bracket_link_destinations_with_spaces_are_rewritten_whole(tmp_path: Path) -> None:
@@ -6201,11 +6426,11 @@ def test_angle_bracket_link_destinations_with_spaces_are_rewritten_whole(tmp_pat
     assert f"[Smith]({_REPOSITORY}/blob/{commit}/blueprint/sources/Smith%202019.pdf)" in chapter
 
 
-def test_a_site_relative_link_with_a_decoded_space_parenthesis_or_quote_is_bracketed(tmp_path: Path) -> None:
-    """Without repository coordinates the note stays on the site under its
-    decoded path, whose space, unbalanced `(` or quote a bare destination
-    cannot hold: the site reads a quote as opening a title, which the `')`
-    after `[y]` would close."""
+def test_a_site_relative_link_with_an_encoded_space_parenthesis_or_quote_keeps_its_spelling(tmp_path: Path) -> None:
+    """Without repository coordinates the note stays on the site where the
+    link names it, so the link keeps its percent-encoded spelling. Decoded, its
+    space, unbalanced `(` or quote would need angle brackets: the site reads a
+    bare quote as opening a title, which the `')` after `[y]` would close."""
     links = (
         "[Smith](../sources/Smith%202019.pdf) and [x](../sources/a%28b.md) and [y](../sources/it%27s.md) "
         "(the 'note')"
@@ -6218,7 +6443,7 @@ def test_a_site_relative_link_with_a_decoded_space_parenthesis_or_quote_is_brack
     # Exact destinations and the whole visible sentence guard against decoding
     # '(' as a bare-link delimiter and swallowing the following text.
     assert [(el.text, el.get("href")) for el in _authored_body_elements(statement) if el.tag == "a"] == [
-        ("Smith", "../sources/Smith 2019.pdf"), ("x", "../sources/a(b.html"), ("y", "../sources/it's.html"),
+        ("Smith", "../sources/Smith%202019.pdf"), ("x", "../sources/a%28b.md"), ("y", "../sources/it%27s.md"),
     ]
     assert " ".join("".join(statement.itertext()).split()) == "The main result. See Smith and x and y (the 'note')."
 
@@ -6355,7 +6580,7 @@ def test_a_link_to_a_file_the_verified_commit_lacks_under_sources_keeps_its_text
 
     report = render_site(blueprint, tmp_path / "out", lean_root=project, repository_url=_REPOSITORY, ref=ref)
 
-    published = "roadmap/README.md" if page == "roadmap/top.md" else page
+    published = "wiki/README.md" if page == "roadmap/top.md" else page
     assert kept in (tmp_path / "out" / published).read_text(encoding="utf-8")
     assert warning in report.warnings
 
@@ -6399,7 +6624,7 @@ def test_a_hidden_source_note_the_commit_lacks_keeps_its_text(tmp_path: Path) ->
 
     report = render_site(project / "blueprint", tmp_path / "out", lean_root=project, repository_url=_REPOSITORY, ref=ref)
 
-    assert "See the draft." in (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    assert "See the draft." in (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert (
         "top: links to '../sources/.draft.md', which the verified commit does not hold, so the site does not link it"
         in report.warnings
@@ -6490,7 +6715,7 @@ def test_a_wrapped_link_after_a_list_items_definition_still_moves(tmp_path: Path
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    assert "It uses [the base\n  object](#base)." in (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    assert "It uses [the base\n  object](#base)." in (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
 
 def test_a_hidden_source_note_keeps_its_repository_link(tmp_path: Path) -> None:
@@ -6524,7 +6749,7 @@ def test_a_query_on_a_node_link_is_kept_before_its_anchor(tmp_path: Path) -> Non
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
     published = (tmp_path / "out/coverage/README.md").read_text(encoding="utf-8")
-    assert "See [Top](../roadmap/README.md?plain=1#top) and [the overview](../README.md?plain=1)." in published
+    assert "See [Top](../wiki/README.md?plain=1#top) and [the overview](../README.md?plain=1)." in published
 
 
 def test_a_link_whose_text_wraps_points_at_its_card(tmp_path: Path) -> None:
@@ -6534,7 +6759,7 @@ def test_a_link_whose_text_wraps_points_at_its_card(tmp_path: Path) -> None:
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    chapter = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert "develops [the base\nobject](#base) before" in chapter
 
 
@@ -6548,7 +6773,7 @@ def test_a_link_whose_text_wraps_in_code_is_published_as_typed(tmp_path: Path) -
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    assert code in (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    assert code in (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize(
@@ -6569,7 +6794,7 @@ def test_a_link_whose_text_wraps_in_code_is_published_as_typed(tmp_path: Path) -
         ),
         (
             "See [N][n] and [A][a].\n\n[a]:\n[n]:\n  ../drafts/idea.md\n",
-            "See [N][n] and [A][a].\n\n[a]:\ntheorems/[n]:\n  ../drafts/idea.md\n",
+            "See [N][n] and [A][a].\n\n[a]:\ntheorems/%5Bn%5D%3A\n  ../drafts/idea.md\n",
         ),
         # The site reads no definition whose label holds a bracket.
         ("[a [b\nc]: ../drafts/idea.md\n\nNext.\n", "[a [b\nc]: ../drafts/idea.md\n\nNext.\n"),
@@ -6597,7 +6822,7 @@ def test_a_block_is_rewritten_in_its_own_lines(tmp_path: Path, text: str, expect
 
     blueprint = tmp_path / "blueprint"
     source_dir = blueprint / "roadmap" / "ch" / "theorems"
-    page = tmp_path / "out" / "roadmap" / "ch" / "README.md"
+    page = tmp_path / "out" / "wiki" / "ch" / "README.md"
 
     rewritten = _rewrite_links(
         text,
@@ -6620,7 +6845,7 @@ def test_a_query_on_a_book_link_keeps_its_chapter_in_the_book(tmp_path: Path) ->
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    assert "[Roadmap](roadmap/README.md)" in (tmp_path / "out/SUMMARY.md").read_text(encoding="utf-8")
+    assert "[Roadmap](wiki/README.md)" in (tmp_path / "out/SUMMARY.md").read_text(encoding="utf-8")
 
 
 def test_a_fresh_vault_reports_no_work_rather_than_one_ready_item(tmp_path: Path) -> None:
@@ -6688,7 +6913,7 @@ def test_render_leaves_html_comments_out_of_the_site_but_not_out_of_code(tmp_pat
     )
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert "The main result. Shown." in page
     assert "secret note" not in page and "gone" not in page
     box = site_converter().convert(get_data(page)[0])
@@ -6813,7 +7038,7 @@ def test_the_same_link_from_two_folders_reaches_each_folders_file(tmp_path: Path
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
 
-    page = (tmp_path / "out/roadmap/ch/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/ch/README.md").read_text(encoding="utf-8")
     assert "[the plot](one/figures/plot.md)" in page
     assert "[the plot](two/figures/plot.md)" in page
 
@@ -6870,7 +7095,7 @@ def test_an_escaped_link_destination_is_resolved_as_the_site_reads_it(tmp_path: 
 
     blueprint, destination = tmp_path / "blueprint", tmp_path / "out"
     source_dir = blueprint / "roadmap"
-    chapter = destination / "roadmap/README.md"
+    chapter = destination / "wiki/README.md"
 
     def rewrite(text: str) -> str:
         return _rewrite_links(
@@ -6912,7 +7137,7 @@ def test_a_display_formula_is_published_as_written(tmp_path: Path) -> None:
         return _rewrite_links(
             text,
             source_dir=blueprint / "roadmap/definitions",
-            page=destination / "roadmap/README.md",
+            page=destination / "wiki/README.md",
             blueprint=blueprint,
             destination=destination,
             node_sources={},
@@ -7021,7 +7246,7 @@ def test_the_search_index_follows_the_book_order(tmp_path: Path) -> None:
         (source, node.id) for node in graph.nodes.values() for source in node.dependencies
     }
     summary = (out / "SUMMARY.md").read_text(encoding="utf-8")
-    chapters = re.findall(r"\(roadmap/([^)]+)/README\.md\)", summary)
+    chapters = re.findall(r"\(wiki/([^)]+)/README\.md\)", summary)
     assert chapters == [node_id for node_id in ids if node_id in chapters]
     assert chapters[-1] == "irrationality-proof"
 
@@ -7043,7 +7268,7 @@ def test_render_reads_each_page_of_the_book_once_for_its_order(tmp_path: Path, m
 
 
 def _summary_chapters(out: Path) -> list[str]:
-    return re.findall(r"\(roadmap/([^)]+)/README\.md\)", (out / "SUMMARY.md").read_text(encoding="utf-8"))
+    return re.findall(r"\(wiki/([^)]+)/README\.md\)", (out / "SUMMARY.md").read_text(encoding="utf-8"))
 
 
 def test_a_commented_out_link_leaves_the_book_order_alone(tmp_path: Path) -> None:
@@ -7220,7 +7445,7 @@ def test_the_reading_order_runs_down_each_page_and_across_chapters(tmp_path: Pat
         for page in pages
         for node_id in re.findall(
             r'<div class="bp-thmwrapper [^"]*" data-autoform-node-id="([^"]+)"',
-            (out / "roadmap" / page / "README.md").read_text(encoding="utf-8"),
+            (out / "wiki" / page / "README.md").read_text(encoding="utf-8"),
         )
     ]
     assert len(statements) == 6 + (variant == "unlisted-result") + 2 * (variant == "unlinked-scope")
@@ -7262,9 +7487,9 @@ def test_a_root_article_and_search_share_its_generated_canonical_book_route(tmp_
     index = json.loads((out / "dependencies/index.json").read_text(encoding="utf-8"))
     top = {node["id"]: node for node in index["nodes"]}["top"]
     assert "url" not in top  # Its route reaches the statement; no context link is repeated.
-    assert top["route"] == "../roadmap/index.html#top"
+    assert top["route"] == "../wiki/index.html#top"
     assert top["scope"] == "roadmap"
-    chapter = (out / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (out / "wiki/README.md").read_text(encoding="utf-8")
     assert 'data-autoform-node-id="top"' in chapter and 'id="top"' in chapter
     assert 'data-page-href="index.html"' in chapter
     assert 'class="bp-reading-source"' in chapter and 'class="bp-dag-viewer"' in chapter
@@ -7272,7 +7497,7 @@ def test_a_root_article_and_search_share_its_generated_canonical_book_route(tmp_
     assert "bp-context-link" not in chapter
     # The root leaves' chapter is still the book's contents, where explorer trails start.
     project_view = json.loads((out / "dependencies.json").read_text(encoding="utf-8"))["view"]
-    assert project_view["breadcrumbs"][0] == {"label": "Book", "url": "roadmap/index.html"}
+    assert project_view["breadcrumbs"][0] == {"label": "Book", "url": "wiki/index.html"}
 
 
 def test_without_its_readme_the_roadmaps_page_names_the_roadmap_after_home_in_its_frame(tmp_path: Path) -> None:
@@ -7285,7 +7510,7 @@ def test_without_its_readme_the_roadmaps_page_names_the_roadmap_after_home_in_it
 
     render_site(project / "blueprint", out, lean_root=project)
 
-    chapter = (out / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (out / "wiki/README.md").read_text(encoding="utf-8")
     home = '<li><a class="bp-dag-book" href="../index.html" tabindex="-1">Home</a></li>'
     assert re.findall(r'<nav class="bp-dag-breadcrumb"><ol>(.*?)</ol>', chapter) == [
         home + '<li aria-current="page">Roadmap</li>'
@@ -7293,7 +7518,7 @@ def test_without_its_readme_the_roadmaps_page_names_the_roadmap_after_home_in_it
     (statements,) = re.findall(r"<template data-boot-statements>(.*?)</template>", chapter)
     assert statements.startswith(home + '<li><a href="index.html" tabindex="-1">Roadmap</a></li><li data-anchor="')
     (payload,) = re.findall(r'data-graph-src="([^"]+)"', chapter)
-    trail = json.loads((out / "roadmap" / unquote(payload)).read_text(encoding="utf-8"))["view"]["breadcrumbs"]
+    trail = json.loads((out / "wiki" / unquote(payload)).read_text(encoding="utf-8"))["view"]["breadcrumbs"]
     assert [crumb["label"] for crumb in trail][:2] == ["Book", "Roadmap"], trail
 
 
@@ -7316,14 +7541,14 @@ def test_without_its_readme_or_a_statement_at_its_top_the_roadmap_has_no_page_an
 
     render_site(project / "blueprint", out, lean_root=project)
 
-    assert out / "roadmap/index.html" not in _published_pages(out)
-    note = (out / "roadmap/intro.md").read_text(encoding="utf-8")
+    assert out / "wiki/index.html" not in _published_pages(out)
+    note = (out / "wiki/intro.md").read_text(encoding="utf-8")
     (frame,) = re.findall(r'<nav class="bp-dag-breadcrumb"><ol>(.*?)</ol>', note)
     home = '<li><a class="bp-dag-book" href="../index.html" tabindex="-1">Home</a></li>'
     assert frame.startswith(home + "<li>Roadmap</li>"), frame
     (payload,) = re.findall(r'data-graph-src="([^"]+)"', note)
-    trail = json.loads((out / "roadmap" / unquote(payload)).read_text(encoding="utf-8"))["view"]["breadcrumbs"]
-    book = Path(os.path.normpath((out / "roadmap" / unquote(payload)).parent / trail[0]["url"]))
+    trail = json.loads((out / "wiki" / unquote(payload)).read_text(encoding="utf-8"))["view"]["breadcrumbs"]
+    book = Path(os.path.normpath((out / "wiki" / unquote(payload)).parent / trail[0]["url"]))
     assert (trail[0]["label"], book, trail[1]) == ("Book", out / "index.html", {"label": "Roadmap", "url": None}), trail
 
 
@@ -7377,7 +7602,7 @@ def test_a_conditional_proof_names_the_open_statements_it_assumes(
     _edit(project / "blueprint/roadmap/top.md", "discussion: 42\n", "discussion: 42\nmathlib_declaration: add_comm\n")
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project, repository_url="", ref="")
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     top = page[page.index('id="top"'):]
 
     assert '<div class="bp-thmwrapper theorem-style-plain bp-conditional" data-autoform-node-id="top"' in page
@@ -7401,7 +7626,7 @@ def test_an_unfinished_status_mark_is_a_ring_and_not_a_finished_dot(tmp_path: Pa
     # white fill take a ring, as the explorer's swatches leave them unfilled.
     project = _conditional_project(tmp_path, "allowed")
     render_site(project / "blueprint", tmp_path / "out", lean_root=project, repository_url="", ref="")
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     def mark(node_id: str) -> tuple[str, str]:
         box = page[page.index(f'data-autoform-node-id="{node_id}"'):]
@@ -7417,7 +7642,7 @@ def test_the_strict_policy_shows_the_same_proof_as_proved_with_no_assumptions(tm
     project = _conditional_project(tmp_path, "forbidden")
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     assert '<div class="bp-thmwrapper theorem-style-plain bp-proved" data-autoform-node-id="top"' in page
     assert '<span class="bp-key">Assumes</span>' not in page
@@ -7449,15 +7674,15 @@ def test_next_up_explains_readiness_without_naming_a_policy(tmp_path: Path, drop
     [
         (
             "chapter",
-            "roadmap/chapter/index.html#deep",
-            "roadmap/chapter/index.html",
-            "roadmap/chapter/index.html#node=chapter%2Fdeep",
+            "wiki/chapter/index.html#deep",
+            "wiki/chapter/index.html",
+            "wiki/chapter/index.html#node=chapter%2Fdeep",
         ),
         (
             "chapter/part",
-            "roadmap/chapter/part/index.html#deep",
-            "roadmap/chapter/index.html",
-            "roadmap/chapter/part/index.html#node=chapter%2Fpart%2Fdeep",
+            "wiki/chapter/part/index.html#deep",
+            "wiki/chapter/index.html",
+            "wiki/chapter/part/index.html#node=chapter%2Fpart%2Fdeep",
         ),
     ],
     ids=["chapter", "nested-section"],
@@ -7548,7 +7773,7 @@ def test_compact_comparisons_keep_later_statements_and_proof_notes(tmp_path: Pat
     authored = {path: path.read_bytes() for path in (base, top)}
 
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text()
+    page = (tmp_path / "out/wiki/README.md").read_text()
     # Use the real configured Markdown converter. Merely finding the cards in
     # generated Markdown misses the silent loss during md_in_html extraction.
     rendered = site_converter().convert(page + '\n<nav id="following-chapter">Next</nav>\n')
@@ -7593,7 +7818,7 @@ def test_body_protection_shares_references_in_both_directions(
     top.write_text(source)
     original = top.read_bytes()
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    chapter = (tmp_path / "out/roadmap/README.md").read_text()
+    chapter = (tmp_path / "out/wiki/README.md").read_text()
     if affected == "neither":
         # An unaffected article still leaves its ordinary Markdown/definitions
         # for the final site conversion rather than preconverting its chunks.
@@ -7802,7 +8027,7 @@ def test_a_statement_keeps_its_subheadings_inside_the_theorem(tmp_path: Path) ->
         "## Sources\n\nA citation.\n\n## Depends on\n\n- [Base](base.md)\n",
     )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     box = _statement_box(page, "top")
 
     assert "The main result." in box and "The hypotheses." in box
@@ -7823,7 +8048,7 @@ def test_a_hidden_heading_does_not_cut_a_statement_short(tmp_path: Path) -> None
         "## Depends on\n\n- [Base](base.md)\n",
     )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    box = _statement_box((tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8"), "top")
+    box = _statement_box((tmp_path / "out/wiki/README.md").read_text(encoding="utf-8"), "top")
 
     assert "The main result." in box and "Its second sentence." in box
 
@@ -7837,7 +8062,7 @@ def test_neither_dependency_section_is_republished(tmp_path: Path) -> None:
         "## Sources\nA citation.\n",
     )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     assert "Statement prerequisites." not in page
     assert "Proof depends on" not in page
@@ -7852,7 +8077,7 @@ def test_prose_above_the_title_is_published_in_the_theorem(tmp_path: Path) -> No
         "A lead-in sentence.\n\n# Top\n\nThe main result.\n\n## Depends on\n\n- [Base](base.md)\n",
     )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    box = _statement_box((tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8"), "top")
+    box = _statement_box((tmp_path / "out/wiki/README.md").read_text(encoding="utf-8"), "top")
 
     assert "A lead-in sentence." in box and "The main result." in box
 
@@ -7865,7 +8090,7 @@ def test_a_statement_written_below_a_section_is_still_published(tmp_path: Path) 
         "## Sources\n\nA citation.\n\n# Top\n\nThe main result.\n\n## Depends on\n\n- [Base](base.md)\n",
     )
     render_site(project / "blueprint", tmp_path / "out", lean_root=project)
-    page = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    page = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
 
     assert "The main result." in _statement_box(page, "top")
     assert "## Depends on" not in page
@@ -7874,7 +8099,7 @@ def test_a_statement_written_below_a_section_is_still_published(tmp_path: Path) 
 def test_finder_metadata_does_not_block_replacing_an_owned_publication(tmp_path: Path) -> None:
     project, output, _site = _published(tmp_path)
     # ._* is the extended-attribute file macOS writes beside a file on a non-APFS volume.
-    finder_files = [output / ".DS_Store", output / "roadmap" / ".DS_Store", output / "._README.md"]
+    finder_files = [output / ".DS_Store", output / "wiki" / ".DS_Store", output / "._README.md"]
     for path in finder_files:
         path.write_bytes(b"\x00\x00\x00\x01Bud1")
 
@@ -7888,7 +8113,7 @@ def test_metadata_files_macos_deletes_with_their_file_do_not_stop_the_deletion(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     project, output, _site = _published(tmp_path)
-    finder_files = [output / "._README.md", output / "roadmap" / "._README.md"]
+    finder_files = [output / "._README.md", output / "wiki" / "._README.md"]
     for path in finder_files:
         path.write_bytes(b"\x00\x05\x16\x07")
     unlink = os.unlink
@@ -8142,7 +8367,7 @@ def test_a_ctrl_c_after_the_fallback_install_keeps_the_new_site(
         render_site(project / "blueprint", output, lean_root=project)
     monkeypatch.undo()
 
-    assert "Revised." in (output / "roadmap/README.md").read_text(encoding="utf-8")
+    assert "Revised." in (output / "wiki/README.md").read_text(encoding="utf-8")
     assert _tree(site_output_module._backup(output)) == site
     render_site(project / "blueprint", output, lean_root=project)  # retires the backup
     assert not _debris(tmp_path)
@@ -8161,7 +8386,7 @@ def test_without_an_atomic_exchange_render_replaces_through_a_backup(
     monkeypatch.setattr(site_output_module, "_exchange", unsupported)
     render_site(project / "blueprint", output, lean_root=project)
 
-    assert "Revised." in (output / "roadmap/README.md").read_text(encoding="utf-8")
+    assert "Revised." in (output / "wiki/README.md").read_text(encoding="utf-8")
     assert not _debris(tmp_path)
 
 
@@ -8396,7 +8621,7 @@ def test_only_names_that_collide_with_generated_output_are_refused(
 
     if generated is None:
         render_site(project / "blueprint", output, lean_root=project)
-        assert (output / name).is_file()
+        assert (output / graph_pages.published_path(Path(name))).is_file()
         return
     with pytest.raises(PublicationError, match=f"only in case from the generated {re.escape(generated)}"):
         render_site(project / "blueprint", output, lean_root=project)
@@ -8546,7 +8771,7 @@ def test_repository_links_use_the_verified_commit_not_a_mutable_ref(tmp_path: Pa
     render_site(project / "blueprint", output, lean_root=project, repository_url=_REPOSITORY, ref="HEAD")
 
     assert json.loads((output / PUBLICATION_MANIFEST).read_text(encoding="utf-8"))["git_ref"] == commit
-    assert f"/blob/{commit}/Project/Basic.lean#L5" in (output / "roadmap/README.md").read_text(encoding="utf-8")
+    assert f"/blob/{commit}/Project/Basic.lean#L5" in (output / "wiki/README.md").read_text(encoding="utf-8")
 
 
 def test_a_symlinked_lean_root_still_gets_verified_links(tmp_path: Path) -> None:
@@ -8559,7 +8784,7 @@ def test_a_symlinked_lean_root_still_gets_verified_links(tmp_path: Path) -> None
     report = render_site(project / "blueprint", output, lean_root=alias, repository_url=_REPOSITORY, ref=commit)
 
     assert report.linked == 2
-    assert f"/blob/{commit}/blueprint/roadmap/top.md" in (output / "roadmap/README.md").read_text(encoding="utf-8")
+    assert f"/blob/{commit}/blueprint/roadmap/top.md" in (output / "wiki/README.md").read_text(encoding="utf-8")
 
 
 def test_dirty_lean_snapshot_does_not_borrow_the_clean_commit_ref(tmp_path: Path) -> None:
@@ -8570,7 +8795,7 @@ def test_dirty_lean_snapshot_does_not_borrow_the_clean_commit_ref(tmp_path: Path
 
     report = render_site(project / "blueprint", output, lean_root=project, repository_url=_REPOSITORY, ref="HEAD")
 
-    assert "/blob/" not in (output / "roadmap/README.md").read_text(encoding="utf-8")
+    assert "/blob/" not in (output / "wiki/README.md").read_text(encoding="utf-8")
     assert json.loads((output / PUBLICATION_MANIFEST).read_text(encoding="utf-8"))["git_ref"] is None
     assert report.warnings == [
         "repository links were omitted because the captured Lean inputs do not match one "
@@ -8602,7 +8827,7 @@ def test_a_lean_root_below_the_repository_top_level_gets_links_at_repository_pat
     lean_root = None if layout == "implicit" else project
     report = render_site(blueprint, output, lean_root=lean_root, repository_url=_REPOSITORY, ref="HEAD")
 
-    chapter = (output / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (output / "wiki/README.md").read_text(encoding="utf-8")
     assert report.linked == 2
     assert report.warnings == []
     assert f"/blob/{commit}/v1/Project/Basic.lean#L5" in chapter
@@ -8627,7 +8852,7 @@ def test_a_blueprint_outside_the_repository_keeps_its_lean_code_links(tmp_path: 
 
     report = render_site(blueprint, output, lean_root=project, repository_url=_REPOSITORY, ref="HEAD")
 
-    chapter = (output / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (output / "wiki/README.md").read_text(encoding="utf-8")
     assert f"/blob/{commit}/Project/Basic.lean#L5" in chapter
     # Render's copy places the vault at blueprint/, which names nothing in the Lean repository's commit.
     assert f"/blob/{commit}/blueprint/" not in chapter
@@ -8643,7 +8868,7 @@ def test_an_uncommitted_blueprint_edit_drops_only_the_markdown_source_links(tmp_
 
     report = render_site(project / "blueprint", output, lean_root=project, repository_url=_REPOSITORY, ref="HEAD")
 
-    chapter = (output / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (output / "wiki/README.md").read_text(encoding="utf-8")
     assert f"/blob/{commit}/Project/Basic.lean#L5" in chapter
     assert f"/blob/{commit}/blueprint/" not in chapter
     assert json.loads((output / PUBLICATION_MANIFEST).read_text(encoding="utf-8"))["git_ref"] == commit
@@ -8665,7 +8890,7 @@ def test_an_untracked_source_note_or_directory_gets_no_commit_link(tmp_path: Pat
 
     report = render_site(project / "blueprint", output, lean_root=project, repository_url=_REPOSITORY, ref=commit)
 
-    assert f"/{commit}/blueprint/sources" not in (output / "roadmap/README.md").read_text(encoding="utf-8")
+    assert f"/{commit}/blueprint/sources" not in (output / "wiki/README.md").read_text(encoding="utf-8")
     assert not note or (output / "sources" / note).is_file()
     # An empty folder holds nothing to link, so the commit need not hold it.
     omitted = [warning for warning in report.warnings if warning.startswith("Markdown source links were omitted")]
@@ -8682,7 +8907,7 @@ def test_markdown_source_permalink_quotes_the_original_repository_path(tmp_path:
 
     render_site(project / "blueprint", output, lean_root=project, repository_url=_REPOSITORY)
 
-    page = (output / "roadmap/README.md").read_text(encoding="utf-8")
+    page = (output / "wiki/README.md").read_text(encoding="utf-8")
     assert f"/blob/{commit}/blueprint/roadmap/top%20lemma%20%C3%A9.md" in page
     assert ".autoform-publication" not in page and "autoform-blueprint-" not in page
 
@@ -8725,7 +8950,7 @@ def test_decomposed_file_names_link_to_the_spelling_git_committed(
 
     report = render_site(project / "blueprint", output, lean_root=project, repository_url=_REPOSITORY, ref=commit)
 
-    chapter = (output / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (output / "wiki/README.md").read_text(encoding="utf-8")
     committed = "Poincar%C3%A9%E2%84%AB"
     assert f"/blob/{commit}/Project/{committed}.lean#L5" in chapter
     assert f"/blob/{commit}/blueprint/roadmap/{committed}.md" in chapter
@@ -8750,7 +8975,7 @@ def test_a_decomposed_lean_root_below_the_top_level_links_the_spelling_git_commi
 
     report = render_site(project / "blueprint", output, lean_root=project, repository_url=_REPOSITORY, ref=commit)
 
-    chapter = (output / "roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (output / "wiki/README.md").read_text(encoding="utf-8")
     assert f"/blob/{commit}/Poincar%C3%A9/Project/B%C3%A9.lean#L5" in chapter
     assert f"/blob/{commit}/Poincar%C3%A9/blueprint/roadmap/top.md" in chapter
     assert report.warnings == []
@@ -8777,7 +9002,7 @@ def test_a_link_to_a_folder_names_the_spelling_git_committed(tmp_path: Path, mon
 
     report = render_site(blueprint, tmp_path / "out", lean_root=project, repository_url=_REPOSITORY, ref=commit)
 
-    chapter = (tmp_path / "out/roadmap/README.md").read_text(encoding="utf-8")
+    chapter = (tmp_path / "out/wiki/README.md").read_text(encoding="utf-8")
     assert f"/tree/{commit}/Poincar%C3%A9/blueprint/sources" in chapter
     assert "[the paper](../sources/paper.md)" in chapter
     assert f"/blob/{commit}/Poincar%C3%A9/blueprint/roadmap/top.md" in chapter
@@ -8819,7 +9044,7 @@ def test_in_repo_outputs_never_supply_lean_source_links(tmp_path: Path) -> None:
 
     for name in ("aaa-output", "zzz-output"):
         render_site(project / "blueprint", project / name, lean_root=project, repository_url=_REPOSITORY)
-        page = (project / name / "roadmap/README.md").read_text(encoding="utf-8")
+        page = (project / name / "wiki/README.md").read_text(encoding="utf-8")
         assert f"{_REPOSITORY}/blob/{commit}/blueprint/proofs.lean#L1" in page
 
 
@@ -8836,7 +9061,7 @@ def test_an_older_site_in_the_lean_root_is_never_indexed(tmp_path: Path, schema:
 
     render_site(project / "blueprint", project / "zzz-output", lean_root=project, repository_url=_REPOSITORY)
 
-    page = (project / "zzz-output/roadmap/README.md").read_text(encoding="utf-8")
+    page = (project / "zzz-output/wiki/README.md").read_text(encoding="utf-8")
     assert f"{_REPOSITORY}/blob/{commit}/blueprint/proofs.lean#L1" in page
 
 

@@ -81,13 +81,13 @@ def test_each_statement_card_is_one_search_record_holding_its_lean_names(tmp_pat
         )
     else:
         render_site(project / "blueprint", project / "site-src")
-    chapter = (project / "site-src/roadmap/ch/README.md").read_text(encoding="utf-8")
+    chapter = (project / "site-src/wiki/ch/README.md").read_text(encoding="utf-8")
     # With verified code links, the names are in no visible text, only in the icons' labels.
     assert ('class="bp-code-link"' in chapter) is code_links
 
     records = _records(project)
 
-    chapter_records = [record for record in records if record["location"].startswith("roadmap/ch/index.html")]
+    chapter_records = [record for record in records if record["location"].startswith("wiki/ch/index.html")]
     anchors = [record["location"].partition("#")[2] for record in chapter_records]
     assert anchors.count("first") == anchors.count("second") == 1
     cards = {record["location"].partition("#")[2]: record for record in chapter_records}
@@ -104,7 +104,7 @@ def test_each_statement_card_is_one_search_record_holding_its_lean_names(tmp_pat
     # No notes heading starts a record of its own.
     assert not {"sources", "proof-sketch", "bound-for-nk", "remarks", "case-a"} & set(anchors)
     # A card is no entry in the page's table of contents, and every link and anchor still resolves.
-    page = (project / "site/roadmap/ch/index.html").read_text(encoding="utf-8")
+    page = (project / "site/wiki/ch/index.html").read_text(encoding="utf-8")
     assert 'href="#first"' not in page.split('class="md-content"')[0]
     assert check_site(project / "site", project / "site-src").issues == ()
 
@@ -119,7 +119,7 @@ def test_a_statements_lean_and_its_name_cards_stay_out_of_search(tmp_path: Path)
         encoding="utf-8",
     )
     render_site(project / "blueprint", project / "site-src", lean_root=project)
-    chapter = (project / "site-src/roadmap/ch/README.md").read_text(encoding="utf-8")
+    chapter = (project / "site-src/wiki/ch/README.md").read_text(encoding="utf-8")
     assert chapter.count('<div data-lean-name="Project.') == 2
 
     text = " ".join(record["text"] for record in _records(project))
@@ -139,11 +139,11 @@ def test_a_kind_only_title_keeps_its_own_search_record_and_canonical_anchor(tmp_
     render_site(project / "blueprint", project / "site-src")
 
     records = _records(project)
-    first = next(record for record in records if record["location"] == "roadmap/ch/index.html#first")
+    first = next(record for record in records if record["location"] == "wiki/ch/index.html#first")
     assert first["title"] == title and first["title"] != "Chapter"
     assert "Project.first" in first["text"] and "firstsketchword" in first["text"]
     assert check_site(project / "site", project / "site-src").issues == ()
-    page = (project / "site/roadmap/ch/index.html").read_text(encoding="utf-8")
+    page = (project / "site/wiki/ch/index.html").read_text(encoding="utf-8")
     tree = html5lib.parse(page, treebuilder="etree", namespaceHTMLElements=False)
     heading = next(node for node in tree.iter("h4") if node.get("id") == "first")
     # The title is the name it shows, once: no kind line above it repeats the word.
@@ -156,7 +156,7 @@ def test_isolating_notes_headings_keeps_every_card_and_heading_whole(tmp_path: P
     render_site(project / "blueprint", project / "site-src")
     _records(project)
 
-    page = (project / "site/roadmap/ch/index.html").read_text(encoding="utf-8")
+    page = (project / "site/wiki/ch/index.html").read_text(encoding="utf-8")
     tree = html5lib.parse(page, treebuilder="etree", namespaceHTMLElements=False)
     article = next(el for el in tree.iter("article") if "md-content__inner" in el.get("class", "").split())
     cards = [el for el in article.iter("div") if "bp-thmwrapper" in el.get("class", "").split()]

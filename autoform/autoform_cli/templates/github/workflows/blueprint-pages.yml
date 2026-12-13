@@ -43,19 +43,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The site's address, for canonical links and the sitemap. Only this job reads
+  # Pages, and it runs none of the project's code. A site with Pages not yet
+  # enabled builds without the address.
+  pages-url:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: read
+    outputs:
+      base_url: ${{ steps.pages.outputs.base_url }}
+    steps:
+      - name: Read the Pages address
+        id: pages
+        continue-on-error: true
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
   build:
     # A check name of its own: a ruleset that requires `build` means the verify
     # workflow's audit job.
     name: build site
     # A verify run deploys only when it is this project's own verify workflow,
     # by its file rather than its name, and it passed on a push to main here.
+    # It waits for the address, and builds without it when that job was skipped.
+    needs: pages-url
     if: >-
-      github.event_name != 'workflow_run'
+      !failure() && !cancelled()
+      && (github.event_name != 'workflow_run'
       || (github.event.workflow_run.conclusion == 'success'
       && github.event.workflow_run.event == 'push'
       && github.event.workflow_run.head_branch == 'main'
       && github.event.workflow_run.path == '.github/workflows/autoform-verify.yml'
-      && github.event.workflow_run.head_repository.full_name == github.repository)
+      && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     steps:
       - name: Check out the verified commit
@@ -159,6 +178,8 @@ jobs:
           tar xzf "$RUNNER_TEMP/mathjax.tgz" -C "$RUNNER_TEMP/mathjax"
 
       - name: Build the Markdown site
+        env:
+          SITE_URL: ${{ needs.pages-url.outputs.base_url }}
         run: >-
           uvx --from mkdocs==1.6.1
           --with mkdocs-material==9.7.7

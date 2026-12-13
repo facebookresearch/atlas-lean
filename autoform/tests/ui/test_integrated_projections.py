@@ -17,7 +17,7 @@ from autoform_cli.ui import graph_pages, landing
 from tests.explorer_fixture import ARTICLE, build_site, run_book
 from tests.facts_fixture import write_annotated
 
-HERE = "roadmap/here/index.html"
+HERE = "wiki/here/index.html"
 INDEX = "dependencies/index.json"
 #: More modules than the 120 the explorer's map was sized for.
 MODULES = 121
@@ -57,7 +57,7 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def row(node_id: str, parent: str | None, *, scope: str | None = None, **extra: object) -> dict[str, object]:
     """An index row: a topic when it is its own *scope* (the default), else a statement on its scope's page."""
     scope = scope or node_id
-    route = "../roadmap/index.html" if scope == "roadmap" else f"../roadmap/{scope}/index.html"
+    route = "../wiki/index.html" if scope == "roadmap" else f"../wiki/{scope}/index.html"
     return {"id": node_id, "title": node_id, "kind": "scope" if scope == node_id else "node", "scope": scope, "parent": parent,
             "result": scope != node_id, "status": "planned",
             "route": route + ("" if scope == node_id else "#" + node_id.rsplit("/", 1)[-1]), **extra}
@@ -115,7 +115,7 @@ def _places(current: str) -> list[dict[str, object]]:
     for node in rows:
         node = {**node, **{key: rename.get(node[key], node[key]) for key in ("id", "parent", "scope") if node.get(key)}}
         if node["scope"] == "here":
-            node["route"] = "../roadmap/here/index.html" + ("" if node["id"] == "here" else "#" + node["id"])
+            node["route"] = "../wiki/here/index.html" + ("" if node["id"] == "here" else "#" + node["id"])
         placed.append(node)
     return placed
 
@@ -221,18 +221,18 @@ def test_until_the_index_arrives_the_page_offers_only_the_entries_it_lists(site:
 @pytest.mark.parametrize(("query", "landing"), [
     # Before the index the page's own entries answer the search, and a view's typed id names a record: a topic's view
     # entry its topic, a boundary its scope's entry.
-    pytest.param("View Atlas", "/roadmap/there/index.html", id="view-scope"),
+    pytest.param("View Atlas", "/wiki/there/index.html", id="view-scope"),
     pytest.param("View boundary", "/index.html", id="view-boundary"),
     # An index id that looks typed is still the record's own.
     pytest.param("Typed topic", "/index.html", id="typed-index-id"),
-    pytest.param("Typed statement", "/roadmap/here/index.html#peer", id="typed-statement-id"),
+    pytest.param("Typed statement", "/wiki/here/index.html#peer", id="typed-statement-id"),
 ])
 def test_index_ids_are_the_records_own_and_a_view_id_names_its_record(site: Path, query: str, landing: str) -> None:
     entries = [{"id": "scope:Atlas", "title": "View Atlas", "kind": "scope", "status": "planned"},
                {"id": "boundary:scope:Atlas", "title": "View boundary", "kind": "boundary", "status": "planned"}]
-    rows = [row("roadmap", None), row("here", "roadmap"), row("Atlas", "roadmap", title="Atlas topic", route="../roadmap/there/index.html"),
+    rows = [row("roadmap", None), row("here", "roadmap"), row("Atlas", "roadmap", title="Atlas topic", route="../wiki/there/index.html"),
             row("scope:Atlas", "roadmap", title="Typed topic", route="../index.html"),
-            row("scope:Geometry", "here", scope="here", title="Typed statement", route="../roadmap/here/index.html#peer")]
+            row("scope:Geometry", "here", scope="here", title="Typed statement", route="../wiki/here/index.html#peer")]
     late = query.startswith("View")
     assert book(site, r"""
       const query = QUERY, landing = new URL(LANDING, location.href);
@@ -250,13 +250,13 @@ def test_a_statement_is_selected_from_the_index_whatever_view_its_page_carries(s
     # A statement placed directly under the roadmap is published with the project's view, which lists only topics.
     rows = [row("roadmap", None), row("here", "roadmap"), row("top", "roadmap", scope="roadmap", title="Top statement")]
     selected = "return [host().classList.contains('bp-dag-has-selection'), $('.bp-dag-sheet-title').textContent];"
-    assert book(site, selected, page="roadmap/index.html", hash="#top", files={INDEX: index(*rows)}) == [True, "Top statement"]
+    assert book(site, selected, page="wiki/index.html", hash="#top", files={INDEX: index(*rows)}) == [True, "Top statement"]
     # A topic is never the selection, even on its own page.
     assert book(site, selected, files={INDEX: index(*rows)})[0] is False
     # Before the index loads, the page's own entries decide.
     early = r"""const state = () => host().classList.contains('bp-dag-has-selection'); return state();"""
     assert book(site, early, hash="#node=here/result", before=LATE) is True
-    assert book(site, early, page="roadmap/index.html", hash="#node=top", before=LATE) is False
+    assert book(site, early, page="wiki/index.html", hash="#node=top", before=LATE) is False
 
 
 def test_an_oversized_module_scope_keeps_its_articles_navigable_without_proof_claims(site: Path) -> None:
@@ -268,20 +268,20 @@ def test_an_oversized_module_scope_keeps_its_articles_navigable_without_proof_cl
     assert {records[node_id]["status"] for node_id in modules} == {"inventory_pending", "inventory_checked"}
     for state in ("inventory_pending", "inventory_checked"):
         assert "not a mathematical proof" in context["palette"][state]["meaning"]
-    page = (site / "roadmap/catalogs/index.html").read_text(encoding="utf-8")
+    page = (site / "wiki/catalogs/index.html").read_text(encoding="utf-8")
     assert page.count("The mathematical content includes the identity") == MODULES
-    assert page.count('class="bp-reading-source"') == 1 and not (site / "roadmap/catalogs/module-120").exists()
+    assert page.count('class="bp-reading-source"') == 1 and not (site / "wiki/catalogs/module-120").exists()
     listed = book(site, r"""
       const shown = [statements(), $('.bp-dag-inventory h2').textContent, $('.bp-dag-inventory-summary').textContent,
         $('.bp-dag-load-more').hidden];
       click($('.bp-dag-load-more'));
       const all = [rows(), $('.bp-dag-inventory-summary').textContent, $('.bp-dag-load-more').hidden,
         document.activeElement.dataset.inventoryNodeId];
-      click($$('.bp-dag-inventory-row').at(-1)); await landed('/roadmap/catalogs/index.html');
+      click($$('.bp-dag-inventory-row').at(-1)); await landed('/wiki/catalogs/index.html');
       const opened = location.hash;
       click($('.bp-dag-browse > button')); click($$('.bp-dag-browse-popover button').find(choice => choice.textContent === 'Source texts'));
       return [shown, all, opened, rows()];
-    """, page="roadmap/catalogs/index.html")
+    """, page="wiki/catalogs/index.html")
     shown, every, opened, sources = listed
     assert shown == [modules[:100], "Statements & articles", f"100 of {MODULES}", False]
     # Paging focuses the first new row; every article stays a real navigation target.

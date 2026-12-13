@@ -145,17 +145,17 @@ def test_an_articles_page_is_kept_over_another_page_at_its_url(tmp_path: Path) -
     # The article's page keeps its name, so the warning says to rename the other.
     assert warnings == [
         (
-            "roadmap/guide.markdown: MkDocs would build it at roadmap/guide.html, where the site publishes "
+            "roadmap/guide.markdown: MkDocs would build it at wiki/guide.html, where the site publishes "
             "roadmap/guide.md, so the site leaves it out; rename it"
         ),
         (
-            "roadmap/index.markdown: MkDocs would build it at roadmap/index.html, where the site publishes "
+            "roadmap/index.markdown: MkDocs would build it at wiki/index.html, where the site publishes "
             "roadmap/README.md, so the site leaves it out; rename it"
         ),
     ]
     assert (inventory["published"]["roadmap/README.md"], inventory["published"]["roadmap/guide.md"]) == (
-        "roadmap/index.html",
-        "roadmap/guide.html",
+        "wiki/index.html",
+        "wiki/guide.html",
     )
     assert (
         inventory["omitted"]["roadmap/index.markdown"]
@@ -203,8 +203,8 @@ def test_a_page_at_a_leafs_name_is_no_twin(tmp_path: Path) -> None:
 
     assert warnings == []
     assert (inventory["published"]["roadmap/result.md"], inventory["published"]["roadmap/result.markdown"]) == (
-        "roadmap/index.html#result",
-        "roadmap/result.html",
+        "wiki/index.html#result",
+        "wiki/result.html",
     )
 
 
@@ -214,25 +214,32 @@ def test_two_articles_at_one_url_are_both_published_with_a_warning(tmp_path: Pat
 
     assert warnings == [
         (
-            "roadmap/README.md: MkDocs builds it at roadmap/index.html, as it builds roadmap/index.md, and keeps one of "
+            "roadmap/README.md: MkDocs builds it at wiki/index.html, as it builds roadmap/index.md, and keeps one of "
             "them, so its strict build fails; rename one"
         )
     ]
     assert inventory["published"]["roadmap/README.md"] == inventory["published"]["roadmap/index.md"]
 
 
-def test_pages_whose_urls_differ_only_in_case_are_both_published_with_a_warning(tmp_path: Path) -> None:
-    warnings, inventory = _rendered(tmp_path, {"guides/README.md": "# Guides\n", "guides/Index.md": "# Index\n"})
+# Under roadmap/, the pages are no articles, which the graph reads only from .md files, and publish under wiki/.
+@pytest.mark.parametrize(
+    ("folder", "suffix", "published"), [("guides/", ".md", "guides/"), ("roadmap/guides/", ".markdown", "wiki/guides/")]
+)
+def test_pages_whose_urls_differ_only_in_case_are_both_published_with_a_warning(
+    tmp_path: Path, folder: str, suffix: str, published: str
+) -> None:
+    readme, index = f"{folder}README{suffix}", f"{folder}Index{suffix}"
+    warnings, inventory = _rendered(tmp_path, {readme: "# Guides\n", index: "# Index\n"})
 
     assert warnings == [
         (
-            "guides/Index.md: MkDocs builds it at guides/Index.html and guides/README.md at guides/index.html, so on a "
+            f"{index}: MkDocs builds it at {published}Index.html and {readme} at {published}index.html, so on a "
             "disk that ignores case one is written over the other; rename one of them"
         )
     ]
-    assert (inventory["published"]["guides/README.md"], inventory["published"]["guides/Index.md"]) == (
-        "guides/index.html",
-        "guides/Index.html",
+    assert (inventory["published"][readme], inventory["published"][index]) == (
+        f"{published}index.html",
+        f"{published}Index.html",
     )
 
 

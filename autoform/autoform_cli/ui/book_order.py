@@ -13,6 +13,7 @@ from .._fs import resolve as _resolve
 from ..graph import Graph, _containers
 from ..markdown import outside_fences as _outside_fences
 from ..markdown import published_page
+from . import graph_pages
 from .page_links import _MARKDOWN_LINK, _link_mask
 
 
@@ -102,7 +103,7 @@ def _reading_walk(blueprint: Path, destination: Path, graph: Graph) -> list[Path
     while pending:
         source, parent = pending.pop()
         if parent is not None:
-            ordered.append(destination / _relative(source, blueprint))
+            ordered.append(destination / graph_pages.published_path(_relative(source, blueprint)))
         own = children.get(parent, [])
         linked = [node_sources[path] for path in _book_links(source, blueprint, node_sources)] if source.is_file() else []
         direct: dict[str, int] = {}

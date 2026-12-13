@@ -32,9 +32,9 @@ else:
     playwright = pytest.importorskip("playwright.sync_api", reason="the optional browser extra is required")
 
 _BUNDLE_SHA256 = "300480069078b5892d2363a2b65e2dfbbf30fe5c80f83edbfecf4610fd093862"
-_ALGEBRA = "roadmap/algebra/index.html"
-_TOPOLOGY = "roadmap/topology/index.html"
-_EFFECTS = "roadmap/effects/index.html"
+_ALGEBRA = "wiki/algebra/index.html"
+_TOPOLOGY = "wiki/topology/index.html"
+_EFFECTS = "wiki/effects/index.html"
 _ALGEBRA_TITLE = "Complete unit-distance theorem"
 _TOPOLOGY_TITLE = "Complete continuity theorem"
 _ALGEBRA_TEX = (

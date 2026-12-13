@@ -2892,7 +2892,7 @@ def example_site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def test_in_the_book_the_map_reads_through_the_router_and_a_pick_moves_the_books_address(example_site: Path) -> None:
     """The book owns the address and history: the map follows data-map-start and asks for a pick with an
     autoform-map-select event; its files come through the book's router (docs/explorer-design.md)."""
-    run_book(example_site, "roadmap/infimum-loss/", r"""
+    run_book(example_site, "wiki/infimum-loss/", r"""
       await styleMap();
       const map = host().querySelector('.bp-dag-stage > .bp-whole-map');
       assert(map && map.dataset.pmReady, "the map mounts in the book's stage");
@@ -2916,7 +2916,7 @@ def test_in_the_book_a_part_opened_on_the_map_keeps_its_arrows_once_the_stage_tu
     """In the book, two clicks on Full Supervision open it on the map, and the book follows to its page: its arrows to
     Infimum Loss show. The stage then turns portrait, the map packs the world again and the book shows the part again,
     which stays opened, with its arrows, framed again for the turned stage. Scrolled a pixel, it keeps them."""
-    run_book(example_site, "roadmap/", r"""
+    run_book(example_site, "wiki/", r"""
       await styleMap();
       const map = host().querySelector('.bp-dag-stage > .bp-whole-map');
       const tap = async id => {
@@ -2943,7 +2943,7 @@ def test_in_the_book_a_part_opened_on_the_map_keeps_its_arrows_once_a_pane_drag_
     portrait: as the drag settles, the map packs the world again and frames the part again for the turned stage, with
     the book's page left as it was. Scrolled a pixel, and pinched to 0.8 of its size, it keeps its arrows. Scrolled back
     and dragged to landscape again, after the scroll, it keeps them too."""
-    run_book(example_site, "roadmap/", r"""
+    run_book(example_site, "wiki/", r"""
       await styleMap();
       const map = host().querySelector('.bp-dag-stage > .bp-whole-map');
       const tap = async id => {
@@ -2985,7 +2985,7 @@ def test_in_the_book_a_part_opened_before_its_file_arrives_keeps_its_arrows(exam
     the book shows it again. Once the file arrives, the map is inside the part, still opened, with its arrows to
     Infimum Loss."""
     shard = "dependencies/map/data/parts/" + project_map.part_file("full-supervision")
-    run_book(example_site, "roadmap/", f"const SHARD = {json.dumps(shard)}, PAGE = 'roadmap/full-supervision/index.html';\n" + r"""
+    run_book(example_site, "wiki/", f"const SHARD = {json.dumps(shard)}, PAGE = 'wiki/full-supervision/index.html';\n" + r"""
       await styleMap();
       const map = host().querySelector('.bp-dag-stage > .bp-whole-map');
       const tap = id => {
@@ -3009,7 +3009,7 @@ def test_in_the_book_a_part_opened_before_its_file_arrives_keeps_its_arrows(exam
 
 
 def test_the_page_names_the_maps_parts_down_to_it_so_a_statement_shows_without_the_search_file(example_site: Path) -> None:
-    run_book(example_site, "roadmap/infimum-loss/", r"""
+    run_book(example_site, "wiki/infimum-loss/", r"""
       await styleMap();
       const id = 'infimum-loss/theorems/supervision-recovery';
       assert.equal(host().dataset.mapStart, id);
@@ -3021,7 +3021,7 @@ def test_the_page_names_the_maps_parts_down_to_it_so_a_statement_shows_without_t
 
 
 def test_the_books_status_filter_dims_the_other_statuses_on_the_map(example_site: Path) -> None:
-    run_book(example_site, "roadmap/infimum-loss/", r"""
+    run_book(example_site, "wiki/infimum-loss/", r"""
       await styleMap();
       const map = host().querySelector('.bp-whole-map'), cards = () => $$('.pm-result', map);
       assert.equal(host().dataset.mapStatuses, undefined); assert.equal(cards().filter(card => card.matches('.pm-dimmed')).length, 0);

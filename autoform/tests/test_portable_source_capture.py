@@ -47,7 +47,7 @@ def test_render_links_declarations_on_every_system(
     assert status == 0
     assert "warning:" not in stdout
     assert "2 code links" in stdout
-    assert "Project/Basic.lean" in (output / "roadmap" / "README.md").read_text(encoding="utf-8")
+    assert "Project/Basic.lean" in (output / "wiki" / "README.md").read_text(encoding="utf-8")
 
 
 @pytest.mark.skipif(os.name != "nt", reason="NTFS junctions")

@@ -18,7 +18,7 @@ from pathlib import Path, PurePath
 from urllib.parse import quote
 
 from ..graph import Graph, Node
-from ..markdown import header_title, relative_link, rendered_visible_text, title_text
+from ..markdown import PAGE_SUFFIXES, header_title, relative_link, rendered_visible_text, title_text
 from ..status import INVENTORY_STATES, MEANINGS, STATES, NodeStatus
 from . import dag_viewer, project_map, site_index
 from .graph_views import (
@@ -41,6 +41,26 @@ NodeLinks = Callable[[Path, Iterable[str]], Mapping[str, str]]
 PROJECT_PAYLOAD = "dependencies.json"
 SEARCH_INDEX = "dependencies/index.json"
 WIKI_LINKS = "dependencies/wiki-links.json"
+#: The folder the site publishes the vault's roadmap/ under: the book's address.
+BOOK_DIR = "wiki"
+
+
+def published_path(relative: PurePath) -> PurePath:
+    """Where the site publishes the blueprint's file at *relative*, a path in the blueprint: under :data:`BOOK_DIR`
+    for a file under roadmap/, and where it is for any other, such as the home page's README.md."""
+    parts = relative.parts
+    return type(relative)(BOOK_DIR, *parts[1:]) if parts[:1] == ("roadmap",) else relative
+
+
+def moved_path(page: PurePath) -> PurePath:
+    """The file MkDocs published the Markdown page at *page* as, where a stub now sends its readers on: a README, in
+    any page suffix, is its folder's index.html."""
+    return page.with_name("index.html") if _is_readme(page) else page.with_suffix(".html")
+
+
+def _is_readme(page: PurePath) -> bool:
+    """Whether MkDocs publishes the Markdown page at *page* as its folder's index.html."""
+    return page.stem == "README" and page.suffix in PAGE_SUFFIXES
 
 
 def is_card(node: Node, containers: Collection[str]) -> bool:
@@ -60,19 +80,20 @@ def book_contents(graph: Graph) -> Path:
     """
     containers = {node.parent for node in graph.nodes.values() if node.parent is not None}
     cards = any(node.parent is None and is_card(node, containers) for node in graph.nodes.values())
-    return Path("roadmap/README.md" if "roadmap" in graph.nodes or cards else "README.md")
+    return Path(published_path(Path("roadmap/README.md" if "roadmap" in graph.nodes or cards else "README.md")))
 
 
 def graph_page_paths(graph: Graph, *, wiki_links: bool = False) -> tuple[str, ...]:
     """Every page, payload and index file :func:`write_graph_pages` writes for
     ``graph`` with book targets, as render publishes it, relative to the site's
-    root: each page, the payloads reader contexts name, and the search index."""
+    root: each page's stub, the payloads reader contexts name, and the search index."""
 
     # Resolved as scope_page_path resolves its destination: on Windows "/" is the drive's root.
     root = Path("/").resolve()
     planned = _pages(graph, root, group_nodes(graph))
     project_page, full_page, chapter_pages, scope_pages = planned
-    pages = {project_page, full_page, *chapter_pages.values(), *scope_pages.values()}
+    # With book targets, each page is a stub that sends its readers into the book.
+    pages = {moved_path(page) for page in (project_page, full_page, *chapter_pages.values(), *scope_pages.values())}
     files = {*pages, *_read_payloads(_publication_contexts(graph, root, planned), project_page), root / SEARCH_INDEX}
     if wiki_links:
         files.add(root / WIKI_LINKS)
@@ -269,7 +290,7 @@ def write_graph_pages(
     def canonical(scope: str | None = None) -> Path | None:
         if book_targets is None:
             return None
-        return book_targets.get(scope or "roadmap", (book_root, ""))[0]
+        return _book_page(book_targets, book_root, scope)
 
     # The roadmap's crumb opens the roadmap's page. In the book, a roadmap render writes no page for links nothing
     # there, as the frame's trail does, rather than borrowing the Book crumb's home.
@@ -320,7 +341,7 @@ def write_graph_pages(
         book_page = (
             book_root
             if group in {"", "roadmap"}
-            else destination / "roadmap" / group / "README.md"
+            else destination / published_path(Path("roadmap", group, "README.md"))
         )
         navigation = _navigation(
             ("Dependency explorer", _markdown_link(project_page, chapter_page)),
@@ -375,7 +396,7 @@ def write_graph_pages(
             _write_page(
                 scope_page,
                 view=view,
-                book=_published_link(destination / "roadmap" / scope / "README.md", scope_page),
+                book=_published_link(destination / published_path(Path("roadmap", scope, "README.md")), scope_page),
                 statuses=_selected_statuses(graph, statuses, view, containers),
                 links=links,
                 title=_dependency_subject(view),
@@ -484,7 +505,7 @@ def _write_page(
             book=book,
         )
     if canonical is not None:
-        return _write_moved(page, _published_link(canonical, page))
+        return write_moved(page, canonical, "Dependency explorer")
     explorer = dag_viewer.render_container(
         quote(payload.name),
         script_href=_viewer_script_link(page, site_root),
@@ -523,31 +544,58 @@ def _write_page(
     return page
 
 
-def _write_moved(page: Path, href: str) -> Path:
-    """Write an old dependency page that sends its visitors on to *href*, their book page.
+def write_moved(page: Path, target: Path, title: str) -> Path:
+    """Write a bare page where MkDocs published the page at *page* (:func:`moved_path`) that sends its readers on to
+    *target*, the page now there, and return its path.
 
-    The script keeps the fragment, where the book reads a ``#node=`` selection
-    and old view and filter links; without script, the refresh drops it. The
-    hidden host is the router's alias marker, which it follows when it opens
-    this page in place. *href* comes percent-encoded from
-    :func:`_published_link`, so one string serves the marker, the link, the
-    script and the refresh.
+    MkDocs copies it as it stands, outside the sitemap and site search, and it paints one line. The script keeps the
+    fragment, where the book reads an anchor, a ``#node=`` selection and old view and filter links; without script,
+    the refresh drops it. The canonical link names the same page for search engines. The hidden host is the router's
+    alias marker, which it follows when it opens this page in place. The link, the refresh, the script's target and
+    the canonical are one relative link, percent-encoded by :func:`_published_link`, and *title* is shown as text.
     """
-    target = html.escape(href, quote=True)
-    script = "(function(){var to=new URL(" + json.dumps(href) + ",location.href);to.hash=location.hash;location.replace(to.href);})();"
+    stub = Path(moved_path(page))
+    href = _published_link(target, stub)
+    target_html = html.escape(href, quote=True)
+    shown = html.escape(title)
+    script = (
+        "(function(){var to=new URL(" + json.dumps(href).replace("<", "\\u003c")
+        + ",location.href);to.hash=location.hash;location.replace(to.href);})();"
+    )
     lines = [
-        "---", "title: This page moved", "search:", "  exclude: true", "hide:", "  - navigation", "  - toc", "---", "",
-        "# This page moved", "",
-        '<div class="bp-moved">',
-        f'<div class="bp-dag-viewer" data-page-href="{target}" hidden></div>',
-        f'<p><a href="{target}">Continue to the mathematical page</a></p>',
+        "<!doctype html>",
+        '<html lang="en"><head><meta charset="utf-8">',
+        f"<title>Moved: {shown}</title>",
+        f'<link rel="canonical" href="{target_html}">',
         f"<script>{script}</script>",
-        f'<noscript><meta http-equiv="refresh" content="0; url={target}"></noscript>',
-        "</div>",
+        f'<noscript><meta http-equiv="refresh" content="0; url={target_html}"></noscript>',
+        "</head><body>",
+        f'<div class="bp-dag-viewer" data-page-href="{target_html}" hidden></div>',
+        f'<p><a href="{target_html}">{shown}</a> has moved.</p>',
+        "</body></html>",
     ]
-    page.parent.mkdir(parents=True, exist_ok=True)
-    page.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return page
+    stub.parent.mkdir(parents=True, exist_ok=True)
+    stub.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return stub
+
+
+def _book_page(book_targets: Mapping[str, tuple[Path, str]], book_root: Path, scope: str | None) -> Path:
+    """The book page an old dependency page for *scope* sends its readers to: the scope's own page, else the book's
+    contents page."""
+    return book_targets.get(scope or "roadmap", (book_root, ""))[0]
+
+
+def moved_pages(graph: Graph, book_targets: Mapping[str, tuple[Path, str]], destination: Path) -> dict[str, Path]:
+    """Each old dependency page, as an author would link it relative to the site's root, with the book page under
+    *destination* its stub sends readers to (:func:`write_graph_pages`)."""
+    root = Path("/").resolve()
+    project_page, full_page, chapter_pages, scope_pages = _pages(graph, root, group_nodes(graph))
+    scopes = {project_page: None, full_page: None, **{page: scope for scope, page in scope_pages.items()}}
+    scopes.update({page: group for group, page in chapter_pages.items()})
+    book_root = destination / book_contents(graph)
+    return {
+        page.relative_to(root).as_posix(): _book_page(book_targets, book_root, scope) for page, scope in scopes.items()
+    }
 
 
 def _selected_statuses(
@@ -608,9 +656,9 @@ def _markdown_link(target: Path, page: Path) -> str:
 
 
 def _published_link(target: Path, page: Path) -> str:
-    # MkDocs publishes README.md as index.html. It rewrites the links it
+    # MkDocs publishes a README as index.html. It rewrites the links it
     # parses, but never these, which reach the explorer as JSON.
-    if target.name == "README.md":
+    if _is_readme(target):
         target = target.with_name("index.md")
     return relative_link(target, page, ".html")
 
@@ -732,11 +780,16 @@ def render_legend_tip(
 
 
 __all__ = [
+    "BOOK_DIR",
     "PROJECT_PAYLOAD",
     "SEARCH_INDEX",
     "graph_page_paths",
+    "moved_pages",
+    "moved_path",
+    "published_path",
     "render_legend",
     "render_legend_tip",
     "scope_page_path",
     "write_graph_pages",
+    "write_moved",
 ]

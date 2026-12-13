@@ -7,6 +7,10 @@ repo_url: https://github.com/VivienCabannes/cabannes-thesis
 docs_dir: site-src
 site_dir: site
 use_directory_urls: false
+# The deployment's address, which the Pages workflow passes in: with it each
+# page names its canonical URL and sitemap.xml lists the pages. Unset, as in a
+# pull request's build, the site has neither.
+site_url: !ENV [SITE_URL, ""]
 
 # The nav is not listed here. `autoform render` writes it to SUMMARY.md from
 # the vault's own page order, which mkdocs-literate-nav reads, so a project's
