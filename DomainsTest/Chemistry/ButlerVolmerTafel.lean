@@ -50,7 +50,7 @@ private theorem signs_and_branches :
       Real.log (netCurrentDensity 3 (1 / 2) (1 / 4) 2 4 1 / 3) ∧
     Real.log (|netCurrentDensity 3 (1 / 2) (1 / 4) 2 4 (-1)| / 3) =
       Real.log (-netCurrentDensity 3 (1 / 2) (1 / 4) 2 4 (-1) / 3) := by
-  have h := Domains.Chemistry.butler_volmer_tafel_asymptotes
+  have h := WantedExt.Chemistry.butler_volmer_tafel_asymptotes
     (j₀ := 3) (αₐ := 1 / 2) (α_c := 1 / 4) (n := 2) (f := 4)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   exact ⟨(h.1 1).1.mpr (by norm_num), (h.1 (-1)).2.mpr (by norm_num),
@@ -61,7 +61,7 @@ private theorem asymptotes :
       atTop (𝓝 0) ∧
     Tendsto (fun η => η + Real.log (-netCurrentDensity 3 (1 / 2) (1 / 4) 2 4 η / 3) / 2)
       atBot (𝓝 0) := by
-  have h := Domains.Chemistry.butler_volmer_tafel_asymptotes
+  have h := WantedExt.Chemistry.butler_volmer_tafel_asymptotes
     (j₀ := 3) (αₐ := 1 / 2) (α_c := 1 / 4) (n := 2) (f := 4)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   norm_num at h ⊢
@@ -77,7 +77,7 @@ private theorem lines_and_intercepts :
       (-Real.log (J / 3) / 2 = 0 ↔ J = 3)) ∧
     Real.log ((6 : ℝ) / 3) / 4 ≠ 0 ∧ -Real.log ((6 : ℝ) / 3) / 2 ≠ 0 ∧
     netCurrentDensity 3 (1 / 2) (1 / 4) 2 4 0 = 0 := by
-  have h := Domains.Chemistry.butler_volmer_tafel_asymptotes
+  have h := WantedExt.Chemistry.butler_volmer_tafel_asymptotes
     (j₀ := 3) (αₐ := 1 / 2) (α_c := 1 / 4) (n := 2) (f := 4)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hd := h.2.2.2.2.1 2
@@ -114,7 +114,7 @@ private theorem deviation_and_decay :
     Tendsto (fun η =>
       |η - Real.log (|netCurrentDensity 3 (1 / 2) (1 / 4) 2 4 η| / 3) / 4| /
         Real.exp (-(6 * η))) atTop (𝓝 (1 / 4)) := by
-  have h := Domains.Chemistry.butler_volmer_tafel_asymptotes
+  have h := WantedExt.Chemistry.butler_volmer_tafel_asymptotes
     (j₀ := 3) (αₐ := 1 / 2) (α_c := 1 / 4) (n := 2) (f := 4)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have he := h.2.2.2.2.2.2.2.2.2.2.2
