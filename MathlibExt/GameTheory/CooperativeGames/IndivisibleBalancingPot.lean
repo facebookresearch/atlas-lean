@@ -33,13 +33,13 @@ def gainsProduct {I : Type*} [Fintype I] (v : I → ℝ) (M : ℝ) (S : Finset I
   ((∑ i ∈ S, v i) + x) * ((∑ i, v i) - (∑ i ∈ S, v i) + M - x)
 
 /-- **The smallest partition discrepancy is the exact cash threshold for equal gains.**
-Let $W$ be total asset value and $d_S=2v(S)-W$ the signed asset imbalance. Write $D$
-for the minimum of $|d_S|$ over all ownership splits. With pot $M≥0$, four times the
-best product is $(W+M)^2-\max(0,D-M)^2$. A split $S$ is optimal precisely when
-$|d_S|≤\max(D,M)$, and then its first-party cash award is uniquely $(M-d_S)/2$ clipped
-to $[0,M]$. In particular, below $D$ only minimum-discrepancy partitions work. At or
-above $D$ every partition whose discrepancy the cash can erase is optimal. These
-statements include an empty asset set, zero-valued assets and equal-value ties.
+For finitely many assets, let $W$ be total asset value and $d_S=2v(S)-W$ the signed asset imbalance.
+Write $D$ for the minimum of $|d_S|$ over all ownership splits. With pot $M≥0$, four times the best
+product is $(W+M)^2-\max(0,D-M)^2$. A split $S$ is optimal precisely when $|d_S|≤\max(D,M)$, and
+then its first-party cash award is uniquely $(M-d_S)/2$ clipped to $[0,M]$. In particular, below $D$
+only minimum-discrepancy partitions work. At or above $D$ every partition whose discrepancy the cash
+can erase is optimal. These statements include an empty asset set, zero-valued assets and
+equal-value ties.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 12.4.4, p. 211, specifies the
