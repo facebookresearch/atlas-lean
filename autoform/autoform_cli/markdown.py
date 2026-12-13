@@ -1508,6 +1508,12 @@ def retarget_links(text: str, retarget: Callable[[str], str | None]) -> Retarget
     # list can give a link's address, and each of those as the site could read it otherwise.
     values = {value for found in _ATTRIBUTE_VALUE.findall(page) for value in found if value}
     readings = _readings(text) | {destination for _, destination in loose} | values
+    if "\t" in text:
+        # The same on the page the site converts, as its converter reads it once it has deleted the characters it
+        # deletes and expanded each tab to the blanks up to the next stop.
+        spelled = published_page(text).replace("\x02", "").replace("\x03", "").expandtabs(_CODE_INDENT)
+        readings |= _readings(spelled) | {found.group(found.lastindex) for found in _DESTINATION.finditer(spelled)}
+        readings |= {value for found in _ATTRIBUTE_VALUE.findall(spelled) for value in found if value}
     readings |= {cut for reading in readings for cut in _cut_readings(reading)}
     if not changed and all(retarget(reading) in (None, reading) for reading in sorted(readings - asked)):
         return Retargeted(text, (), (), ())
@@ -1634,8 +1640,10 @@ _OPENED = re.compile(rf"\](?:\(|:){_PAST_BREAK}(<{_PAST_BREAK})?")
 _ANGLED = re.compile(r"[^<>]*")
 #: A value an attribute list gives a link's address, read unquoted, as it reads one up to a blank, a tab among them
 #: since the site expands tabs first, an '=' or the '}' that ends the list: once taking each escape whole, as the
-#: site reads escapes before the list, and once not.
-_ATTRIBUTE_VALUE = re.compile(r"\bhref=(?=((?:\\.|[^ \t=}\n\\])*))([^ \t=}\n]*)")
+#: site reads escapes before the list, and once not; and read in quotes, up to the next quote of its kind on its
+#: line, past the 'href=' alone, so that a quote an earlier 'href="' runs to, as one in a code span does, still
+#: opens one.
+_ATTRIBUTE_VALUE = re.compile(r"\bhref=(?=((?:\\.|[^ \t=}\n\\])*))(?=(?:\"([^\"\n]*)\"|'([^'\n]*)')?)([^ \t=}\n]*)")
 #: A destination up to its first '}' that no backslash escapes.
 _BEFORE_BRACE = re.compile(r"(?:\\.|[^\\}])*", re.DOTALL)
 

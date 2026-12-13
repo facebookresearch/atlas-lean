@@ -1766,11 +1766,36 @@ def test_retarget_links_reads_a_destination_the_site_ends_before_the_loose_readi
         # the site reads before the list.
         ("See [A](b.md){: href=Euler's.md\ttarget=_blank}.\n", "Euler's.md"),
         ("See [A](b.md){: href=Lemma.md\\#proof}.\n", "Lemma.md#proof"),
+        # A quoted value whose opening quote an earlier 'href="' runs to, as one in a code span or in another value
+        # does: the site reads the value from that quote.
+        ('Write `href="` as in [A](b.md){: href="Lemma.md"}.\n', "Lemma.md"),
+        ("Write `href='` as in [A](b.md){: href='Lemma.md'}.\n", "Lemma.md"),
+        ('See [A](b.md){: title="a href=" href="Lemma.md\\#p"}.\n', "Lemma.md#p"),
     ],
 )
 def test_retarget_links_reads_an_address_the_site_writes_from_a_code_span_or_an_attribute_list(
     source: str, address: str
 ) -> None:
+    moved = retarget_links(source, lambda destination: "new.md" if destination == address else None)
+
+    assert [link.href for link in site_links(source)] == [address]
+    assert (moved.text, moved.stale, moved.uncounted) == (source, ((1, address),), ())
+
+
+@pytest.mark.parametrize(
+    ("source", "address"),
+    [
+        # A tab in a destination, bare or in angle brackets, in an attribute list's quoted value or in a code span:
+        # the site expands it to the blanks up to the next stop before it reads the page, so no place is written as
+        # the site reads it, and each link is named. A comment the site does not publish moves the stop.
+        ("See [ABC](Euler\tlemma.md).\n", "Euler lemma.md"),
+        ("See [AB](<Euler\tlemma.md>).\n", "Euler lemma.md"),
+        ('See [A](b.md){: href="Euler\tlemma.md"}.\n', "Euler lemma.md"),
+        ("See [A](`Lemma\t2.md`).\n", "Lemma  2.md"),
+        ("See <!-- c -->[A](Euler\tlemma.md).\n", "Euler   lemma.md"),
+    ],
+)
+def test_retarget_links_reads_a_destination_with_its_tabs_expanded(source: str, address: str) -> None:
     moved = retarget_links(source, lambda destination: "new.md" if destination == address else None)
 
     assert [link.href for link in site_links(source)] == [address]
