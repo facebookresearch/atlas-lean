@@ -28,7 +28,8 @@ abbrev Admissible {I J Q B : Type*} (row : I → J) (tag : Q → B) (v : I → Q
   ∀ i k,row i=row k → tag (v i)=tag (v k)
 
 /-- **The edit enumerator factors by rows, retaining every concrete legal redirection.**
-Use weight one for leaving an entry intact and weight $x$ for changing its destination.
+For finite tables, use weight one for leaving an entry intact and weight $x$ for changing its
+destination.
 A target block containing the old destination offers one free choice and charges for
 all the others. In any other block every choice is charged. Sum over candidate blocks
 within a row and multiply over rows. Every row is occupied, so a legal table counts once.
