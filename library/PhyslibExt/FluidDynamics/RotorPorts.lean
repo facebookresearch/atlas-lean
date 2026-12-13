@@ -463,12 +463,7 @@ lemma compressor_iff {ι : Type*} [Fintype ι] {ω : ℝ} {o : Fin 3 → ℝ} {x
         ω * inlet.r * inlet.cθ < ω * outlet.r * outlet.cθ) := by
   obtain ⟨-, -, hpow⟩ := powerOnFluid_eq (ω := ω) hin hout hbal
   obtain ⟨-, -, hshaft⟩ := shaftPowerOut_eq (ω := ω) hin hout hbal hrotor hreact
-  have hpos : ∀ X : ℝ, (0 < mdot * X ↔ 0 < X) :=
-    fun X => ⟨fun h => pos_of_mul_pos_right h hm.le, fun h => mul_pos hm h⟩
-  have hneg : ∀ X : ℝ, (mdot * X < 0 ↔ X < 0) :=
-    fun X => ⟨fun h => neg_of_mul_neg_right h hm.le, fun h => mul_neg_of_pos_of_neg hm h⟩
-  rw [hpow, hshaft, hpos, hneg]
-  constructor <;> constructor <;> intro h <;> linarith
+  simp [hpow, hshaft, mul_pos_iff_of_pos_left hm, mul_neg_iff, hm, not_lt_of_gt hm]
 
 /-- **Turbine sign.** With positive throughflow `ṁ > 0`, the rotor torque on the fluid exerted by
 forces at points moving with the rotor, the steady lumped balances, and a steadily turning rotor
@@ -484,12 +479,7 @@ lemma turbine_iff {ι : Type*} [Fintype ι] {ω : ℝ} {o : Fin 3 → ℝ} {x F 
       (rotorPower ω o x F < 0 ↔ ω * outlet.r * outlet.cθ < ω * inlet.r * inlet.cθ) := by
   obtain ⟨-, -, hpow⟩ := powerOnFluid_eq (ω := ω) hin hout hbal
   obtain ⟨-, -, hshaft⟩ := shaftPowerOut_eq (ω := ω) hin hout hbal hrotor hreact
-  have hpos : ∀ X : ℝ, (0 < mdot * X ↔ 0 < X) :=
-    fun X => ⟨fun h => pos_of_mul_pos_right h hm.le, fun h => mul_pos hm h⟩
-  have hneg : ∀ X : ℝ, (mdot * X < 0 ↔ X < 0) :=
-    fun X => ⟨fun h => neg_of_mul_neg_right h hm.le, fun h => mul_neg_of_pos_of_neg hm h⟩
-  rw [hshaft, hpow, hpos, hneg]
-  constructor <;> constructor <;> intro h <;> linarith
+  simp [hpow, hshaft, mul_pos_iff_of_pos_left hm, mul_neg_iff, hm, not_lt_of_gt hm]
 
 /-- **The swirl in Euler's formula is inertial.** At a port point the fluid velocity relative to
 the rotor is `w = c - ω e₃ ⨯₃ (x - o)`; its tangential component is `cθ - ω r`, not the inertial
@@ -730,10 +720,11 @@ density and area, the port laws give the far-wake speed `U_w = 2 v_i`, twice the
 `v_i = U_d`. -/
 lemma hover_uWake_eq {d : ActuatorDisk} (h : d.PortLaws) (hρ : 0 < d.ρ) (hA : 0 < d.A)
     (h0 : d.uInf = 0) (hF : d.force ≠ 0) : d.uWake = 2 * d.uDisk := by
-  obtain ⟨bu, bd, md, mt⟩ := h
-  simp only [h0] at bu mt
   have e1 : d.force = -(d.ρ * d.A * d.uWake ^ 2 / 2) := by
-    linear_combination md - d.A * bu - d.A * bd
+    rw [(pressureJump_eq h).2, h0]
+    ring
+  have mt := h.momentum_tube
+  rw [h0] at mt
   have h2 : d.ρ * d.A * (d.uWake ^ 2 - 2 * d.uWake * d.uDisk) = 0 := by
     linear_combination 2 * e1 - 2 * mt
   have hρA : d.ρ * d.A ≠ 0 := ne_of_gt (mul_pos hρ hA)
@@ -760,12 +751,9 @@ lemma hover_thrust_eq {d : ActuatorDisk} (h : d.PortLaws) (hρ : 0 < d.ρ) (hA :
     rw [hT]
     exact neg_ne_zero.mpr (ne_of_gt hTpos)
   have hw := hover_uWake_eq h hρ hA h0 hF
-  obtain ⟨bu, bd, md, _⟩ := h
-  simp only [h0] at bu
-  have e1 : d.force = -(d.ρ * d.A * d.uWake ^ 2 / 2) := by
-    linear_combination md - d.A * bu - d.A * bd
-  rw [hT, hw] at e1
-  linear_combination -e1
+  have mt := h.momentum_tube
+  rw [hT, h0, hw] at mt
+  linear_combination -mt
 
 /-- **Induced velocity.** For a powered hovering disk, one whose thrust does positive work on the
 stream (`T v_i > 0`), the induced velocity is `v_i = √(T / (2 ρ A))`. -/
