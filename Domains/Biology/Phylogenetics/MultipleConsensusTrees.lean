@@ -31,10 +31,10 @@ Following Guénoche (2013):
 
 * `generalizedScore_values`: the one-class score is the number of trees times the weight of the
   whole profile's consensus, and the score of the partition into singletons is the total number
-  of internal splits, which for `n ≥ 3` taxa is the number of trees times `n - 3`;
-* `generalizedScore_pair`: for two trees sharing `k` internal splits the one-class score is `4k`
-  and the singleton score is `n₁ + n₂`, so one class wins exactly when `4k > n₁ + n₂`; for
-  `n ≥ 3` taxa this says that the trees share more than half of their `n - 3` internal splits.
+  of internal splits, which for $n \ge 3$ taxa is the number of trees times $n - 3$;
+* `generalizedScore_pair`: for two trees sharing $k$ internal splits the one-class score is $4k$
+  and the singleton score is $n_1 + n_2$, so one class wins exactly when $4k > n_1 + n_2$; for
+  $n \ge 3$ taxa this says that the trees share more than half of their $n - 3$ internal splits.
 
 ## Implementation notes
 
@@ -48,17 +48,17 @@ trivial clusters, the singletons and the set of all taxa but `a`, which every tr
 nonempty profile it is `majorityInternalSplits` of the whole profile together with those trivial
 clusters (`majoritySplits_eq_union`).
 
-The trees of `UnrootedBinaryTree` are binary, hence fully resolved, so on `n ≥ 3` taxa each has
-exactly `n - 3` internal splits (`card_internalClusters_clusterSet_add_three`, from
+The trees of `UnrootedBinaryTree` are binary, hence fully resolved, so on $n \ge 3$ taxa each has
+exactly $n - 3$ internal splits (`card_internalClusters_clusterSet_add_three`, from
 `Cslib.Bioinformatics.Phylogenetics.Splits.card_clusterSet_sdiff_add_three`). The source's general
-bound `Σ nᵢ ≤ m(n - 3)` on the atomic score therefore holds here with equality, and that equality is
-derived here.
+bound $\sum_i n_i \le m(n - 3)$ on the atomic score therefore holds here with equality, and that
+equality is derived here.
 
-The source's Proposition 1 is stated correctly, but its proof writes `W¹ = 2k`, where its own
-Definition 1 gives `W¹ = m · W_π(C) = 2 · 2k = 4k` for two trees. With `4k`, as here, one class wins
-exactly when `k > (n₁ + n₂)/4`, which for two fully resolved trees is more than half their internal
-splits, the conclusion the source states. With the `2k` of that proof, `2k > n₁ + n₂` would never
-hold, since `k` is at most `n₁` and at most `n₂`.
+The source's Proposition 1 is stated correctly, but its proof writes $W^1 = 2k$, where its own
+Definition 1 gives $W^1 = m \cdot W_\pi(C) = 2 \cdot 2k = 4k$ for two trees. With $4k$, as here,
+one class wins exactly when $k > (n_1 + n_2)/4$, which for two fully resolved trees is more than
+half their internal splits, the conclusion the source states. With the $2k$ of that proof,
+$2k > n_1 + n_2$ would never hold, since $k$ is at most $n_1$ and at most $n_2$.
 
 ## References
 
@@ -145,7 +145,7 @@ set of splits seen from a reference taxon `a`. The weight of the majority-rule c
 sub-profile is the sum of the supports of its majority splits.
 
 Source: A. Guénoche, "Multiple consensus trees: a method to separate divergent genes", BMC
-Bioinformatics 14 (2013), 46, Background, the weight `W_π(C)` of the consensus tree. -/
+Bioinformatics 14 (2013), 46, Background, the weight $W_\pi(C)$ of the consensus tree. -/
 noncomputable def consensusWeight (T : ι → UnrootedBinaryTree X) (a : X) (s : Finset ι) : ℕ :=
   ∑ A ∈ majorityInternalSplits T a s, splitSupport T a s A
 
@@ -320,10 +320,10 @@ phylogenetic trees on the taxa `X`, indexed by `ι`, each tree read as its set o
 reference taxon `a`. The generalized score of the partition into one class is the number of trees
 times the weight of the majority consensus tree of the whole profile. The generalized score of the
 partition into singletons is the sum over the trees of their numbers of internal splits, which for
-`n ≥ 3` taxa is the number of trees times `n - 3`.
+$n \ge 3$ taxa is the number of trees times $n - 3$.
 
 Source's version: the source's trees need not be resolved, so it states the atomic value as
-`W^m = Σ nᵢ ≤ m(n - 3)`; here the trees are binary, and the bound holds with equality.
+$W^m = \sum_i n_i \le m(n - 3)$; here the trees are binary, and the bound holds with equality.
 
 Source: A. Guénoche, "Multiple consensus trees: a method to separate divergent genes", BMC
 Bioinformatics 14 (2013), 46, Definition 1 and the text after it. -/
@@ -346,16 +346,16 @@ theorem generalizedScore_values [Fintype ι] (T : ι → UnrootedBinaryTree X) (
   simp [Finset.card_univ]
 
 /-- **Tree profiles: a single consensus of two trees.** For a profile of two unrooted binary
-phylogenetic trees on the taxa `X`, seen from a reference taxon `a`, with `n₁` and `n₂` internal
-splits of which they share `k`, the generalized score of the partition into one class is `4k`, that
-of the partition into singletons is `n₁ + n₂`, and the single class scores higher exactly when
-`4k > n₁ + n₂`. For `n ≥ 3` taxa both trees have `n - 3` internal splits, so the single class scores
-higher exactly when they share more than half of them, that is when `2k > n - 3`.
+phylogenetic trees on the taxa `X`, seen from a reference taxon `a`, with $n_1$ and $n_2$ internal
+splits of which they share $k$, the generalized score of the partition into one class is $4k$, that
+of the partition into singletons is $n_1 + n_2$, and the single class scores higher exactly when
+$4k > n_1 + n_2$. For $n \ge 3$ taxa both trees have $n - 3$ internal splits, so the single class
+scores higher exactly when they share more than half of them, that is when $2k > n - 3$.
 
-Source's version: Proposition 1 there takes two trees with any numbers `n₁` and `n₂` of internal
-edges, not necessarily resolved, where here both trees are binary. Its proof writes `W¹ = 2 × k` and
-concludes `k > (n₁ + n₂)/2`; `W¹ = 4k` and the criterion `4k > n₁ + n₂` are derived here from its
-Definition 1.
+Source's version: Proposition 1 there takes two trees with any numbers $n_1$ and $n_2$ of internal
+edges, not necessarily resolved, where here both trees are binary. Its proof writes
+$W^1 = 2 \times k$ and concludes $k > (n_1 + n_2)/2$; $W^1 = 4k$ and the criterion
+$4k > n_1 + n_2$ are derived here from its Definition 1.
 
 Source: A. Guénoche, "Multiple consensus trees: a method to separate divergent genes", BMC
 Bioinformatics 14 (2013), 46, Proposition 1. -/
