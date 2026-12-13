@@ -1,7 +1,6 @@
 # Harmonic functions of polynomial growth on $\mathbb{R}^n$ are polynomials
 
-Let $n \ge 1$ and let $u \in C^2(\mathbb{R}^n)$ satisfy $\Delta u = 0$ on $\mathbb{R}^n$. Suppose there are a
-nonnegative growth exponent $N$ and a constant $C$ such that
+Let $n \ge 1$ and let $u \in C^2(\mathbb{R}^n)$ satisfy $\Delta u = 0$ on $\mathbb{R}^n$. Suppose there are real numbers $N \ge 0$ and $C$ such that
 
 $$|u(x)| \le C \, (1 + |x|^N) \qquad \text{for every } x \in \mathbb{R}^n.$$
 
@@ -16,7 +15,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md): applied along lines, a function whose derivatives of order greater than $N$ vanish is a polynomial of degree at most $N$.
+- [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
 
 ## Related topics
 
