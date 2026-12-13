@@ -46,7 +46,7 @@ enveloping-algebra bar resolution with M over Aᵉ, using its canonical symmetri
 and retaining the ground tensor tails. -/
 def symmetricEnvelopingTensorComplex : ChainComplex (ModuleCat.{max u v w} k) ℕ := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
   letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   exact AdjacentBar.coefficientTensorComplex k A M
@@ -58,7 +58,7 @@ isomorphism identifies symmetricEnvelopingTensorComplex with chainComplex(k,A,M)
 def symmetricEnvelopingTensorChainIso : symmetricEnvelopingTensorComplex k A M ≅ chainComplex k A M
     := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
   letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   exact AdjacentBar.coefficientTensorChainIso k A M
@@ -69,7 +69,7 @@ For a commutative ring k, a commutative k-algebra A and a compatible A-module M,
 tprod(a)) in degree n maps to ((a₀aₙ) • m) ⊗ tprod(init(a)), for a : Fin(n+1) → A. -/
 theorem symmetricEnvelopingTensorChainIso_mk_tprod (n : ℕ) (m : M) (a0 : A) (a : Fin (n + 1) → A) :
     letI := Module.oppositeOfCommutingAction A M
-    letI := Module.oppositeOfCommutingAction_actionsComm A M
+    letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
     letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
     letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
     letI := EnvelopingCoefficient.rightEnvelopingModule k A M
@@ -80,7 +80,7 @@ theorem symmetricEnvelopingTensorChainIso_mk_tprod (n : ℕ) (m : M) (a0 : A) (a
         (AdjacentBar.envelopingBarDegree k A n).carrier m (a0 ⊗ₜ[k] PiTensorProduct.tprod k a))) =
       ((a0 * a (Fin.last n)) • m) ⊗ₜ[k] PiTensorProduct.tprod k (Fin.init a) := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
   letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   letI := EnvelopingCoefficient.rightEnvelopingModule k A M
@@ -104,11 +104,11 @@ tensor the enveloping bar complex with f on its coefficient factor. -/
 def symmetricEnvelopingTensorComplexMap (f : M →ₗ[A] N) :
     symmetricEnvelopingTensorComplex k A M ⟶ symmetricEnvelopingTensorComplex k A N := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
   letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   letI := Module.oppositeOfCommutingAction A N
-  letI := Module.oppositeOfCommutingAction_actionsComm A N
+  letI := Module.oppositeOfCommutingAction_smulComm A N (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A N (R := k)
   letI := Module.oppositeOfCommutingAction_isScalarTower A N (R := k)
   exact AdjacentBar.coefficientTensorComplexMap k A M (f.restrictScalars k)
@@ -124,11 +124,11 @@ nth component is f ⊗ id on M ⊗[k] A⊗n. -/
 def symmetricOriginalCoefficientChainMap (f : M →ₗ[A] N) : chainComplex k A M ⟶ chainComplex k A N
     := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
   letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   letI := Module.oppositeOfCommutingAction A N
-  letI := Module.oppositeOfCommutingAction_actionsComm A N
+  letI := Module.oppositeOfCommutingAction_smulComm A N (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A N (R := k)
   letI := Module.oppositeOfCommutingAction_isScalarTower A N (R := k)
   exact AdjacentBar.originalCoefficientChainMap k A M (f.restrictScalars k)
@@ -158,11 +158,11 @@ theorem symmetricEnvelopingTensorChainIso_hom_naturality (f : M →ₗ[A] N) :
       (symmetricEnvelopingTensorChainIso k A M).hom ≫ symmetricOriginalCoefficientChainMap k A M f
           := by
   letI := Module.oppositeOfCommutingAction A M
-  letI := Module.oppositeOfCommutingAction_actionsComm A M
+  letI := Module.oppositeOfCommutingAction_smulComm A M (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A M (R := k)
   letI := Module.oppositeOfCommutingAction_isScalarTower A M (R := k)
   letI := Module.oppositeOfCommutingAction A N
-  letI := Module.oppositeOfCommutingAction_actionsComm A N
+  letI := Module.oppositeOfCommutingAction_smulComm A N (R := A)
   letI := Module.oppositeOfCommutingAction_smulComm A N (R := k)
   letI := Module.oppositeOfCommutingAction_isScalarTower A N (R := k)
   exact AdjacentBar.coefficientTensorChainIso_hom_naturality k A M (f.restrictScalars k)

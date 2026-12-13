@@ -227,9 +227,11 @@ theorem properProjectors_normalization :
 /-- Let k be a commutative ℚ-algebra, A a commutative k-algebra and M an A-module with compatible
 k-action. The raw and normalized proper-shuffle quotient complexes are homotopy equivalent in
 the category of A-modules. Projecting the Hochschild normalization inverse and homotopy through
-their Eulerian split images constructs the equivalence. Its forward map is the quotient
-normalization N, and its inverse is s̄ ≫ N⁻¹ ≫ π; no commutation of the full normalization
-homotopy with the projectors is assumed. -/
+their Eulerian split images constructs the equivalence. Write q for the ambient normalization
+projection and i for its chain section, with i ≫ q = 𝟙. The forward map is the quotient
+normalization induced by q; its homotopy inverse is s̄ ≫ i ≫ π. The right-inverse equation is
+strict and the other composite is homotopic to identity. No commutation of the full
+normalization homotopy with the projectors is assumed. -/
 def algebraPositiveNormalizationHomotopyEquiv :
     HomotopyEquiv (algebraPositiveQuotientComplex k A M)
       (algebraNormalizedPositiveQuotientComplex k A M) :=
@@ -272,8 +274,9 @@ theorem algebraPositiveNormalizationHomotopyEquiv_hom :
 
 /-- Let k be a commutative ℚ-algebra, A a commutative k-algebra and M an A-module with compatible
 k-action. The inverse chain map of the proper normalization equivalence is the normalized
-Eulerian section, followed by the Hochschild normalization inverse and the raw proper quotient
-projection: s̄ ≫ N⁻¹ ≫ π. -/
+Eulerian section s̄, followed by the ambient Hochschild normalization section i and the raw
+proper quotient projection π: s̄ ≫ i ≫ π. The section i is a strict right inverse of the
+ambient normalization projection. -/
 theorem algebraPositiveNormalizationHomotopyEquiv_inv :
     (algebraPositiveNormalizationHomotopyEquiv k A M).inv =
       algebraNormalizedPositiveEulerianSection k A M ≫ algebraNormalizationInverse k A M ≫
