@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Algorithms.Lean.Geometry.PlanarConvexHullShared
 public import Mathlib.Analysis.Convex.Combination
 public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Analysis.Normed.Module.Basic
@@ -21,18 +22,9 @@ public import Mathlib.Order.Lex
 
 namespace Cslib.Algorithms.Lean.Geometry
 
-/-- Twice the signed area of the triangle; positive means a counterclockwise turn. -/
-def planarTurn (a b c : ℝ × ℝ) : ℝ :=
-  Matrix.det !![b.1 - a.1, b.2 - a.2; c.1 - a.1, c.2 - a.2]
-
 /-- The points traced by the consecutive closed segments of a chain. -/
 def hullChainTrace (chain : List (ℝ × ℝ)) : Set (ℝ × ℝ) :=
   {p | ∃ u v, (u, v) ∈ chain.zip chain.tail ∧ p ∈ segment ℝ u v}
-
-/-- The input points that are not convex combinations of the other input points. -/
-noncomputable def planarHullVertices (P : Finset (ℝ × ℝ)) : Finset (ℝ × ℝ) := by
-  classical
-  exact P.filter fun p => p ∉ convexHull ℝ (↑(P.erase p) : Set (ℝ × ℝ))
 
 open Classical in
 /-- **Convex hull of a finite planar point set.** A list of coordinate pairs represents
