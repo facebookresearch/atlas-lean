@@ -1,10 +1,10 @@
 # Linear feedback shift register
 
-An $n$-bit *linear feedback shift register* (LFSR) with tap set $T \subseteq \{0, \dots, n-1\}$ has state $(b_{n-1}, \dots, b_0) \in \{0,1\}^n$. Each clock cycle it outputs $b_0$, computes the feedback bit $b = \bigoplus_{v \in T} b_v$, and moves to the state $(b, b_{n-1}, \dots, b_1)$. As a generator it maps the initial state (the seed) to the first $\ell$ output bits; the output sequence satisfies the linear recurrence $y_{i+n} = \bigoplus_{v \in T} y_{i+v}$.
+For a positive integer $n$, an $n$-bit *linear feedback shift register* (LFSR) with tap set $T \subseteq \{0, \dots, n-1\}$ has state $(b_{n-1}, \dots, b_0) \in \{0,1\}^n$. Each clock cycle it outputs $b_0$, computes the feedback bit $b = \bigoplus_{v \in T} b_v$, and moves to the state $(b, b_{n-1}, \dots, b_1)$. For any taps and seed, its output sequence satisfies, at every natural index $i$, the linear recurrence $y_{i+n} = \bigoplus_{v \in T} y_{i+v}$.
 
-## Depends on
+## Related topics
 
-- [PRG advantage](../pseudorandom-generators/prg-advantage.md)
+- [Generator of a linear feedback shift register](generator.md): the LFSR as a generator, mapping the seed to the first $\ell$ output bits.
 
 ## Sources
 
