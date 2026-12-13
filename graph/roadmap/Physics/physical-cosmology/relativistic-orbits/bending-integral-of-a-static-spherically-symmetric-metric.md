@@ -11,9 +11,12 @@ on a region $r > r_1$ through which the light rays considered pass. Assume $A$ a
 1. $E = A\,\dot t$ and $L = r^2\dot\varphi$ are constant along the geodesic. Suppose $E\ne0$ and $L\ne0$, and put $b = |L/E|$, the impact parameter.
 2. $\dot r^2 = L^2\,\big(b^{-2} - A/r^2\big)/(AB)$. At a point where $\dot r = 0$, at radius $r_0$, we have $A(r_0)/r_0^2 = 1/b^2$.
 3. Where $\dot r\ne0$, $\varphi$ is a function of $r$ along the geodesic, with
-   $$\left|\frac{d\varphi}{dr}\right| = \frac1{r^2}\sqrt{\frac{AB}{b^{-2} - A/r^2}}\,.$$
+
+    $$\left|\frac{d\varphi}{dr}\right| = \frac1{r^2}\sqrt{\frac{AB}{b^{-2} - A/r^2}}\,.$$
+
 4. Suppose the ray comes from and returns to the asymptotically flat region, with closest approach $r_0$. Then the angle $\alpha$ between its asymptotic directions, the total change of $\varphi$ minus $\pi$, is
-   $$\alpha = 2\int_{r_0}^\infty \frac1{r^2}\sqrt{\frac{AB}{b^{-2} - A/r^2}}\,dr - \pi .$$
+
+    $$\alpha = 2\int_{r_0}^\infty \frac1{r^2}\sqrt{\frac{AB}{b^{-2} - A/r^2}}\,dr - \pi .$$
 
 ## Remarks
 
