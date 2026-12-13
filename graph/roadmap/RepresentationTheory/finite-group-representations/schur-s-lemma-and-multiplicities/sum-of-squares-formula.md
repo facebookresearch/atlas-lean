@@ -22,4 +22,4 @@ see also [Sum of squares of the Wedderburn block sizes](../characters-of-represe
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>: Theorem 3.1 (ii) (Maschke; the "sum of squares formula"), p. 33, under the standing assumption of §1.2 (p. 7) that $k$ is algebraically closed; Theorem 2.12, p. 26. Published as Student Mathematical Library 59, American Mathematical Society, 2011; numbering and pages here are those of the arXiv version.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>: Theorem 3.1 (ii) (Maschke; the "sum of squares formula"), p. 33, under the standing assumption of §1.2 (p. 7) that $k$ is algebraically closed; Theorem 2.12, p. 26. Published as Student Mathematical Library 59, American Mathematical Society, 2011; numbering and pages here are those of the arXiv version. (not read; unverified)
