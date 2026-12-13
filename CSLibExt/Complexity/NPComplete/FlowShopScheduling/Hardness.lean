@@ -230,7 +230,8 @@ private theorem bitDecode_list_eq {β : Type} [MetaMathlibExt.BitstringEncoding 
 
 private theorem decodeNat_nil : Computability.decodeNat ([] : List Bool) = 0 := rfl
 
-private theorem decodeNat_eq_zero_iff (E : List Bool) :
+-- A binary payload decodes to `0` exactly when it is empty.
+theorem decodeNat_eq_zero_iff (E : List Bool) :
     Computability.decodeNat E = 0 ↔ E = [] := by
   constructor
   · intro h
