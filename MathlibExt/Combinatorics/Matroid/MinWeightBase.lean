@@ -34,10 +34,10 @@ its finite bases `B`.
 ## Implementation notes
 
 Bases are compared as `Finset`s, so that their weights are finite sums; a matroid with an
-infinite base has no finite base, and the statements are then vacuous. The exchange argument
-moves a second base toward the given one an element at a time: the lightest element `f` of
-`B' \ B` enters `B` in place of some `e ∈ B \ B'` with `w e ≤ w f`, and `e` enters `B'` in place
-of some `g ∈ B' \ B`, whose weight is at least `w f`.
+infinite base has no finite base (`Matroid.IsBase.infinite_of_infinite`), and the statements are
+then vacuous. The exchange argument moves a second base toward the given one an element at a
+time: the lightest element `f` of `B' \ B` enters `B` in place of some `e ∈ B \ B'` with
+`w e ≤ w f`, and `e` enters `B'` in place of some `g ∈ B' \ B`, whose weight is at least `w f`.
 
 ## References
 
