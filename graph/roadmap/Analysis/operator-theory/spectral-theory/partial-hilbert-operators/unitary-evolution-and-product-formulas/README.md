@@ -8,5 +8,6 @@ Working on a separable complex Hilbert space, these pages define the generator o
 - [Invariant dense subspaces are cores for a unitary group generator](invariant-dense-subspace-is-a-generator-core.md)
 - [Sum of two partial semilinear maps](operator-sum-on-the-common-domain.md)
 - [Lower bound for a symmetric Hilbert-space operator](lower-bound-of-a-symmetric-operator.md)
+- [Time-integrated transition probabilities and square-integrable spectral densities](time-integral-of-quantum-transition-probabilities.md)
 - [Trotter product formula for unitary groups](trotter-product-for-unitary-groups.md)
 - [Trotter product formula for lower-semibounded operators](trotter-product-for-lower-semibounded-operators.md)
