@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/SubsetProductDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c9dcf02386a7adf98672ffe0fa7149781b6f66bd6cd72adbdde4c16c59018cac", "rationale": "Moved `SubsetProductInstance`, `WellFormed`, `SubsetProductFeasible`, `subsetProductDec` from WantedExt/Complexity/NPComplete/SubsetProductWanted.lean, preserving their names and definitions."}
-  ]
-}

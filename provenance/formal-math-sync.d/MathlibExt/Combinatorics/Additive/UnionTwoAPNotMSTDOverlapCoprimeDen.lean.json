@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/UnionTwoAPNotMSTDOverlapCoprimeDen.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d564c8466ca2939f06aacda53173e8fcdcf8b17a6dc26f76d8116ded894333de", "rationale": "Move the original Lemma 19 declaration and docstring from WantedExt/Combinatorics/Additive/UnionTwoAPNotMSTDWanted.lean, preserving the name and type, and prove it by a finite-set counting argument. Also: Make `not_isMSTDSet_of_extra_differences` public so the overlapping-progression proofs share the counting argument."}
-  ]
-}

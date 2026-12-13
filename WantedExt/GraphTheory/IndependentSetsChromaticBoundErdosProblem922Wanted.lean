@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.IndependentSetsChromaticBoundErdosProblem922Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #922, https://www.erdosproblems.com/922 (status
-PROVED). UnsolvedMath record UM-30007089 (`EP-922`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007089 (`EP-922`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Finite graphs (`V : Type` with `Fintype V`). A subgraph on a vertex set `S` has at least the
 independent sets of the induced subgraph on `S`, so the hypothesis for all subgraphs is the same as

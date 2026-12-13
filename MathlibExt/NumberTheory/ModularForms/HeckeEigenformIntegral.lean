@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -117,27 +117,48 @@ theorem IsNormalizedEigenform.exists_integralClosure_coe_eq_qCoeff [NeZero N]
         (coe_heckeTLin_apply 2 hℓ hℓN x) hx)
       hv hf.ne_zero_aux ((heig ℓ hℓ).1 hℓN)
 
+/-- For `N ≠ 0`, a predicate on the weight-`k` Hecke algebra away from `S` holds at every
+element if it holds at each `T_ℓ` for prime `ℓ ∤ N` with `ℓ ∉ S`, each `U_q` for prime `q ∣ N`
+with `q ∉ S`, and each integer cast, and is preserved under addition and multiplication. -/
+@[elab_as_elim]
+private theorem heckeAlgebra.induction_on [NeZero N] {k : ℤ} {S : Set ℕ}
+    {p : heckeAlgebra N k S → Prop} (t : heckeAlgebra N k S)
+    (hT : ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) (hℓS : ℓ ∉ S), p (heckeAlgebra.T hℓ hℓN hℓS))
+    (hU : ∀ (q : ℕ) (hq : q.Prime) (hqN : q ∣ N) (hqS : q ∉ S), p (heckeAlgebra.U hq hqN hqS))
+    (hint : ∀ n : ℤ, p n) (hadd : ∀ x y, p x → p y → p (x + y))
+    (hmul : ∀ x y, p x → p y → p (x * y)) : p t := by
+  obtain ⟨t, ht⟩ := t
+  refine Algebra.adjoin_induction (p := fun t ht => p ⟨t, ht⟩) ?_ (fun n => ?_)
+    (fun x y hx hy => hadd ⟨x, hx⟩ ⟨y, hy⟩) (fun x y hx hy => hmul ⟨x, hx⟩ ⟨y, hy⟩) ht
+  · rintro x (⟨ℓ, hℓ, hℓN, hℓS, rfl⟩ | ⟨q, hqN, hq, hqS, rfl⟩)
+    · exact hT ℓ hℓ hℓN hℓS
+    · exact hU q hq hqN hqS
+  · have h := hint n
+    rwa [← eq_intCast (algebraMap ℤ (heckeAlgebra N k S)) n] at h
+
 private theorem apply_eq_qCoeff_one_smul_of_mem [NeZero N] {S : Set ℕ}
     {f : CuspForm (CongruenceSubgroup.Gamma0 N) 2} (hf : f.IsNormalizedEigenform)
     {t : Module.End ℂ (CuspForm (CongruenceSubgroup.Gamma0 N) 2)}
     (ht : t ∈ heckeAlgebra N 2 S) : t f = qCoeff ⇑(t f) 1 • f := by
   have h1 : qCoeff ⇑f 1 = 1 := hf.qCoeff_one
   have hgen := (isNormalizedEigenform_iff_heckeTLin f).mp hf
-  refine Algebra.adjoin_induction
-    (p := fun (t : Module.End ℂ (CuspForm (CongruenceSubgroup.Gamma0 N) 2)) _ =>
-      t f = qCoeff ⇑(t f) 1 • f) ?_ ?_ ?_ ?_ ht
-  · rintro x (⟨ℓ, hℓ, hℓN, -, rfl⟩ | ⟨q, hqN, hq, -, rfl⟩)
-    · have h := (hgen.2 ℓ hℓ).1 hℓN
-      rw [h, CuspForm.qCoeff_smul, h1, mul_one]
-    · have h := (hgen.2 q hq).2 hqN
-      rw [h, CuspForm.qCoeff_smul, h1, mul_one]
-  · intro r
-    rw [Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, one_apply_eq_self,
-      ← Int.cast_smul_eq_zsmul ℂ, CuspForm.qCoeff_smul, h1, mul_one]
-  · intro x y _ _ hx hy
-    rw [LinearMap.add_apply, qCoeff_add_aux, add_smul, ← hx, ← hy]
-  · intro x y _ _ hx hy
-    rw [mul_apply_eq_comp, hy, map_smul, hx, smul_smul, CuspForm.qCoeff_smul, h1, mul_one]
+  refine heckeAlgebra.induction_on
+    (p := fun t : heckeAlgebra N 2 S =>
+      (t : Module.End ℂ (CuspForm (CongruenceSubgroup.Gamma0 N) 2)) f =
+        qCoeff ⇑((t : Module.End ℂ (CuspForm (CongruenceSubgroup.Gamma0 N) 2)) f) 1 • f)
+    ⟨t, ht⟩ ?_ ?_ ?_ ?_ ?_
+  · intro ℓ hℓ hℓN _
+    rw [heckeAlgebra.coe_T, (hgen.2 ℓ hℓ).1 hℓN, CuspForm.qCoeff_smul, h1, mul_one]
+  · intro q hq hqN _
+    rw [heckeAlgebra.coe_U, (hgen.2 q hq).2 hqN, CuspForm.qCoeff_smul, h1, mul_one]
+  · intro n
+    rw [SubringClass.coe_intCast, intCast_apply_eq_smul, ← Int.cast_smul_eq_zsmul ℂ,
+      CuspForm.qCoeff_smul, h1, mul_one]
+  · intro x y hx hy
+    rw [Subalgebra.coe_add, LinearMap.add_apply, qCoeff_add_aux, add_smul, ← hx, ← hy]
+  · intro x y hx hy
+    rw [Subalgebra.coe_mul, mul_apply_eq_comp, hy, map_smul, hx, smul_smul,
+      CuspForm.qCoeff_smul, h1, mul_one]
 
 /-- For `N ≠ 0`, the Hecke eigenvalues of a weight-two normalized eigenform `f` on `Γ₀(N)` form a
 ring homomorphism `χ` on the Hecke algebra away from `S`, with `χ(T_ℓ) = a_ℓ(f)` and
@@ -193,36 +214,21 @@ theorem IsNormalizedEigenform.exists_ringHom_heckeAlgebra_integralClosure [NeZer
       (t : Module.End ℂ (CuspForm (CongruenceSubgroup.Gamma0 N) 2)) f = (χ t : ℂ) • f := by
   obtain ⟨χ, hχ, hT, hU⟩ := hf.exists_ringHom_heckeAlgebra S
   have hmem : ∀ t : heckeAlgebra N 2 S, χ t ∈ integralClosure ℤ ℂ := by
-    rintro ⟨t, ht⟩
-    refine Algebra.adjoin_induction (p := fun t ht => χ ⟨t, ht⟩ ∈ integralClosure ℤ ℂ)
-      ?_ ?_ ?_ ?_ ht
-    · rintro x (⟨ℓ, hℓ, hℓN, hℓS, rfl⟩ | ⟨q, hqN, hq, hqS, rfl⟩)
-      · obtain ⟨a, ha⟩ := hf.exists_integralClosure_coe_eq_qCoeff hN ℓ hℓ
-        have : χ ⟨heckeTLin 2 hℓ hℓN, heckeTLin_mem_heckeAlgebra hℓ hℓN hℓS⟩ = qCoeff ⇑f ℓ :=
-          hT ℓ hℓ hℓN hℓS
-        rw [this, ← ha]
-        exact a.2
-      · obtain ⟨a, ha⟩ := hf.exists_integralClosure_coe_eq_qCoeff hN q hq
-        have : χ ⟨heckeULin 2 hqN, heckeULin_mem_heckeAlgebra hq hqN hqS⟩ = qCoeff ⇑f q :=
-          hU q hq hqN hqS
-        rw [this, ← ha]
-        exact a.2
-    · intro r
-      have : (⟨algebraMap ℤ _ r, Subalgebra.algebraMap_mem _ r⟩ : heckeAlgebra N 2 S) =
-          algebraMap ℤ (heckeAlgebra N 2 S) r := rfl
-      rw [this, eq_intCast (algebraMap ℤ (heckeAlgebra N 2 S)) r, map_intCast χ]
-      have h := Subalgebra.algebraMap_mem (integralClosure ℤ ℂ) r
-      rwa [eq_intCast] at h
-    · intro x y hx hy hx' hy'
-      have : (⟨x + y, Subalgebra.add_mem _ hx hy⟩ : heckeAlgebra N 2 S) = ⟨x, hx⟩ + ⟨y, hy⟩ :=
-        rfl
-      rw [this, χ.map_add]
-      exact add_mem hx' hy'
-    · intro x y hx hy hx' hy'
-      have : (⟨x * y, Subalgebra.mul_mem _ hx hy⟩ : heckeAlgebra N 2 S) = ⟨x, hx⟩ * ⟨y, hy⟩ :=
-        rfl
-      rw [this, map_mul χ]
-      exact mul_mem hx' hy'
+    intro t
+    refine heckeAlgebra.induction_on t (fun ℓ hℓ hℓN hℓS => ?_) (fun q hq hqN hqS => ?_)
+      (fun n => ?_) (fun x y hx hy => ?_) (fun x y hx hy => ?_)
+    · obtain ⟨a, ha⟩ := hf.exists_integralClosure_coe_eq_qCoeff hN ℓ hℓ
+      rw [hT ℓ hℓ hℓN hℓS, ← ha]
+      exact a.2
+    · obtain ⟨a, ha⟩ := hf.exists_integralClosure_coe_eq_qCoeff hN q hq
+      rw [hU q hq hqN hqS, ← ha]
+      exact a.2
+    · rw [map_intCast]
+      exact intCast_mem _ n
+    · rw [χ.map_add x y]
+      exact add_mem hx hy
+    · rw [map_mul]
+      exact mul_mem hx hy
   exact ⟨χ.codRestrict (integralClosure ℤ ℂ) hmem, fun t => by rw [hχ t]; rfl⟩
 
 end CuspForm
@@ -288,37 +294,19 @@ theorem exists_isNormalizedEigenform_ker_le_of_isPrime [NeZero N]
   obtain ⟨f, hf, hcoeff⟩ :=
     exists_isNormalizedEigenform_of_forall_heckeTLin_eq_smul hg0 av {ℓ | ℓ ∣ N} hgT
   refine ⟨f, hf, ?_⟩
-  have hfχ : ∀ (x : Module.End ℂ (CuspForm (CongruenceSubgroup.Gamma0 N) 2))
-      (hx : x ∈ heckeAlgebra N 2 {ℓ | ℓ ∣ N}), x f = χ ⟨x, hx⟩ • f := by
-    intro x hx
-    refine Algebra.adjoin_induction (hx := hx) ?_ ?_ ?_ ?_
-    · rintro x (⟨ℓ, hℓ, hℓN, hℓS, rfl⟩ | ⟨q, hqN, hq, hqS, rfl⟩)
-      · have e1 : qCoeff f ℓ = χ (heckeAlgebra.T hℓ hℓN hℓN) := by
-          rw [← hav ℓ hℓ hℓN]
-          exact hcoeff ℓ hℓ hℓN hℓN
-        change heckeTLin 2 hℓ hℓN f = χ (heckeAlgebra.T hℓ hℓN hℓN) • f
-        rw [(((isNormalizedEigenform_iff_heckeTLin f).mp hf).2 ℓ hℓ).1 hℓN, e1]
-      · exact absurd hqN hqS
-    · intro n
-      have e : χ (⟨algebraMap ℤ _ n, Subalgebra.algebraMap_mem _ n⟩ :
-          heckeAlgebra N 2 {ℓ | ℓ ∣ N}) = (n : ℂ) := by
-        change χ (algebraMap ℤ (heckeAlgebra N 2 {ℓ | ℓ ∣ N}) n) = n
-        simp only [eq_intCast, map_intCast]
-      rw [e, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, one_apply_eq_self,
-        Int.cast_smul_eq_zsmul]
-    · intro x y hx hy ihx ihy
-      rw [LinearMap.add_apply, ihx, ihy, ← add_smul]
-      congr 1
-      exact (map_add χ (⟨x, hx⟩ : heckeAlgebra N 2 {ℓ | ℓ ∣ N})
-        (⟨y, hy⟩ : heckeAlgebra N 2 {ℓ | ℓ ∣ N})).symm
-    · intro x y hx hy ihx ihy
-      rw [mul_apply_eq_comp, ihy, map_smul, ihx, smul_smul, mul_comm]
-      congr 1
-      exact (map_mul χ (⟨x, hx⟩ : heckeAlgebra N 2 {ℓ | ℓ ∣ N})
-        (⟨y, hy⟩ : heckeAlgebra N 2 {ℓ | ℓ ∣ N})).symm
+  have hfχ : ∀ t : heckeAlgebra N 2 {ℓ | ℓ ∣ N},
+      (t : Module.End ℂ (CuspForm (CongruenceSubgroup.Gamma0 N) 2)) f = χ t • f := by
+    intro t
+    refine heckeAlgebra.induction_on t (fun ℓ hℓ hℓN _ => ?_) (fun q _ hqN hqS => absurd hqN hqS)
+      (fun n => ?_) (fun x y hx hy => ?_) (fun x y hx hy => ?_)
+    · rw [heckeAlgebra.coe_T, (((isNormalizedEigenform_iff_heckeTLin f).mp hf).2 ℓ hℓ).1 hℓN,
+        hcoeff ℓ hℓ hℓN hℓN, hav ℓ hℓ hℓN]
+    · rw [SubringClass.coe_intCast, intCast_apply_eq_smul, map_intCast, Int.cast_smul_eq_zsmul]
+    · rw [Subalgebra.coe_add, LinearMap.add_apply, hx, hy, χ.map_add x y, add_smul]
+    · rw [Subalgebra.coe_mul, mul_apply_eq_comp, hy, map_smul, hx, smul_smul, map_mul, mul_comm]
   intro t ht
   rw [← hkerχ]
-  have h := hfχ t.1 t.2
+  have h := hfχ t
   rw [ht] at h
   rcases smul_eq_zero.mp h.symm with h0 | h0
   · simpa using h0

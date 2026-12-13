@@ -177,31 +177,28 @@ theorem oddsConst_pos {α : Type*} (M : BinaryIndependenceModel α) (Q : Finset 
     intro t _
     exact div_pos (sub_pos.mpr (hp t).2) (sub_pos.mpr (hu t).2)
 
+/-- Over a finite type `α`, the product `∏ t, if x t then f t else 1 - f t` is positive for
+every `x : α → Bool` when every value is interior, `0 < f t < 1`. -/
+private theorem prod_ite_pos {α : Type*} [Fintype α] (f : α → ℝ)
+    (hf : ∀ t, 0 < f t ∧ f t < 1) (x : α → Bool) :
+    0 < ∏ t, if x t then f t else 1 - f t := by
+  apply Finset.prod_pos
+  intro t _
+  exact Mathlib.Meta.Positivity.ite_pos (x t = true) (hf t).1 (sub_pos.mpr (hf t).2)
+
 /-- Over a finite feature universe α ([Fintype α]), the relevance product of every binary
 document is positive when every relevant-occurrence parameter is interior, `0 < M.p t < 1`. -/
 theorem relLik_pos {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
     (hp : ∀ t, 0 < M.p t ∧ M.p t < 1) (x : α → Bool) : 0 < M.relLik x := by
   unfold BinaryIndependenceModel.relLik
-  apply Finset.prod_pos
-  intro t _
-  by_cases h : x t = true
-  · rw [ite_eq_left h]
-    exact (hp t).1
-  · rw [ite_eq_right h]
-    exact sub_pos.mpr (hp t).2
+  exact prod_ite_pos M.p hp x
 
 /-- Over a finite feature universe α ([Fintype α]), the nonrelevance product of every binary
 document is positive when every nonrelevant-occurrence parameter is interior, `0 < M.u t < 1`. -/
 theorem nonrelLik_pos {α : Type*} [Fintype α] (M : BinaryIndependenceModel α)
     (hu : ∀ t, 0 < M.u t ∧ M.u t < 1) (x : α → Bool) : 0 < M.nonrelLik x := by
   unfold BinaryIndependenceModel.nonrelLik
-  apply Finset.prod_pos
-  intro t _
-  by_cases h : x t = true
-  · rw [ite_eq_left h]
-    exact (hu t).1
-  · rw [ite_eq_right h]
-    exact sub_pos.mpr (hu t).2
+  exact prod_ite_pos M.u hu x
 
 /-- **BIM log-odds identity.** Over a finite feature universe `α` (`[Fintype α]`), with
 interior probabilities `0 < M.p t < 1` and `0 < M.u t < 1` for every term `t`, an interior
@@ -337,16 +334,19 @@ and `rsj_eq_zero_iff`, not here. -/
 noncomputable def rsj (N n : ℕ) : ℝ :=
   Real.log (((N : ℝ) - (n : ℝ) + 1 / 2) / ((n : ℝ) + 1 / 2))
 
+/-- For natural counts `n ≤ N`, the argument `(N - n + 1/2) / (n + 1/2)` of the
+half-smoothed Robertson-Spärck Jones weight is positive. -/
+private theorem rsj_arg_pos {N n : ℕ} (h : n ≤ N) :
+    (0 : ℝ) < ((N : ℝ) - (n : ℝ) + 1 / 2) / ((n : ℝ) + 1 / 2) := by
+  have hle : (n : ℝ) ≤ (N : ℝ) := by exact_mod_cast h
+  exact div_pos (by linarith) (by positivity)
+
 /-- **Negative RSJ boundary.** For natural counts `n ≤ N`, the half-smoothed
 Robertson-Spärck Jones weight is negative iff the term occurs in more than half of the
 documents: `rsj N n < 0 ↔ N < 2 * n`. -/
 theorem rsj_neg_iff {N n : ℕ} (h : n ≤ N) : rsj N n < 0 ↔ N < 2 * n := by
   have hnpos : (0 : ℝ) < (n : ℝ) + 1 / 2 := by positivity
-  have hNnpos : (0 : ℝ) < (N : ℝ) - (n : ℝ) + 1 / 2 := by
-    have hle : (n : ℝ) ≤ (N : ℝ) := by exact_mod_cast h
-    linarith
-  have hA : (0 : ℝ) < ((N : ℝ) - (n : ℝ) + 1 / 2) / ((n : ℝ) + 1 / 2) :=
-    div_pos hNnpos hnpos
+  have hA := rsj_arg_pos h
   unfold rsj
   rw [Real.log_neg_iff hA, div_lt_one hnpos]
   constructor
@@ -362,11 +362,7 @@ Jones weight is zero iff the term occurs in exactly half of the documents:
 `rsj N n = 0 ↔ 2 * n = N`. -/
 theorem rsj_eq_zero_iff {N n : ℕ} (h : n ≤ N) : rsj N n = 0 ↔ 2 * n = N := by
   have hnpos : (0 : ℝ) < (n : ℝ) + 1 / 2 := by positivity
-  have hNnpos : (0 : ℝ) < (N : ℝ) - (n : ℝ) + 1 / 2 := by
-    have hle : (n : ℝ) ≤ (N : ℝ) := by exact_mod_cast h
-    linarith
-  have hA : (0 : ℝ) < ((N : ℝ) - (n : ℝ) + 1 / 2) / ((n : ℝ) + 1 / 2) :=
-    div_pos hNnpos hnpos
+  have hA := rsj_arg_pos h
   unfold rsj
   rw [Real.log_eq_zero]
   constructor

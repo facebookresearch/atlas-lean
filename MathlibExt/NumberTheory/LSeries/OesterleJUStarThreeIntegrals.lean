@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.NumberTheory.LSeries.OesterleThreeIntegrals
 public import MathlibExt.NumberTheory.LSeries.OesterleSquaredSeriesDomination
+public import MathlibExt.NumberTheory.ImaginaryQuadraticDiscriminant
+public import MathlibExt.NumberTheory.QuadraticForms.GaussClassNumberTotient
 
 /-!
 # Oesterlé's (3.4.3): `|J(U*)| ≤ J₁ + J₂ + J₃`
@@ -153,5 +155,60 @@ theorem norm_oesterleIntegral_le_threeIntegrals (R : Finset (ℤ × ℤ × ℤ))
       rw [LSeries_shift, LSeries_shift, hgs', LSeries_convolution' hψS hgS])
     hdom hφS
   exact hJ.trans (dominatingIntegral_le_threeIntegrals R hd hR hM (by linarith) hσ)
+
+/-- **Oesterlé's (3.4.3): `|J(U*)| ≤ J₁ + J₂ + J₃`.** Let `-d` be a fundamental discriminant with
+`d > 4`, `Q_d^{réd}` the finite set of Gauss-reduced forms `q = (a, b, c)` with `b² - 4ac = -d`,
+`h = |Q_d^{réd}|` and `a(q) = a`, and let `b_n` and `z_n` be the coefficients of
+`B(s) = Σ_{q ∈ Q_d^{réd}} (a(q)^{-s} + Σ_{(m, n) ∈ ℤ × ℤ_{≥1}, gcd(m, n) = 1} q(m, n)^{-s})` and of
+`ζ(2s)²`. Let `M > 0`, `γ(s) = M^s Γ(s)²`, and let `Ψ(s) = Σ ψ_n n^{-s}` and `G(s) = Σ g_n n^{-s}`
+satisfy Oesterlé's condition (C1) in the form `|ψ_n n^{-1/2}| ≤ z_n` and
+`|g_n n^{-1/2}| ≤ Σ_{kl = n} b_k b_l` for `n ≥ 1`. For `U ≥ 1` let `G(U*, s) = Σ g_n n^{-s}` over
+the
+`n` that have a prime factor `≥ U` (the `n` that are not `⌈U⌉`-smooth), and let `J(U*)` be the
+integral, on `Re s = σ + 1/2`, of Oesterlé's fundamental identity. Then for every `U ≥ 1` and
+`σ > 1`, `|J(U*)| ≤ J₁ + J₂ + J₃`, where `J₁`, `J₂`, `J₃` are Oesterlé's (3.4.4)–(3.4.6), written
+out
+in the statement.
+
+Here `≤` is the order of `ComplexOrder`. This is `norm_oesterleIntegral_le_threeIntegrals` at
+`R = Q_d^{réd}`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, (3.4.3)–(3.4.6) (p. 317). -/
+theorem norm_oesterleIntegral_le_threeIntegrals_of_reducedForms {d : ℤ}
+    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
+    (hd : 4 < d)
+    {M : ℝ} (hM : 0 < M) {U : ℝ} (hU : 1 ≤ U) {σ : ℝ} (hσ : 1 < σ) (ψ g : ℕ → ℂ)
+    (hψ : ∀ n ≠ 0, ‖ψ n * (n : ℂ) ^ (-(1 / 2 : ℂ))‖ ≤ zetaTwoSqCoeffs n)
+    (hg : ∀ n ≠ 0, ‖g n * (n : ℂ) ^ (-(1 / 2 : ℂ))‖ ≤
+        (reducedFormsCoeffs (reducedFormsOfDiscriminant (-d)) ⍟
+          reducedFormsCoeffs (reducedFormsOfDiscriminant (-d))) n) :
+    ((‖oesterleIntegral (d : ℝ) M ψ
+        (L fun n => if n ∈ Nat.smoothNumbers ⌈U⌉₊ then 0 else g n) (σ + 1 / 2)‖ : ℝ) : ℂ) ≤
+      ((reducedFormsOfDiscriminant (-d)).card : ℂ) ^ 2 * ((1 / (2 * Real.pi)) • ∫ t : ℝ,
+        ((d : ℝ) : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (U : ℂ) ^ (-((σ : ℂ) + t * I)) * ((σ : ℂ) + t * I) ^ 2 *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 5)⁻¹) +
+      Real.pi * (reducedFormsOfDiscriminant (-d)).card * ((1 / (2 * Real.pi)) • ∫ t : ℝ,
+        (2 : ℂ) ^ ((σ : ℂ) + t * I) * ((d : ℝ) : ℂ) ^ (((σ : ℂ) + t * I - 1) / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (((σ : ℂ) + t * I) / ((σ : ℂ) + t * I - 1)) *
+          (∑ q ∈ reducedFormsOfDiscriminant (-d), (q.1 : ℂ) ^ (-((σ : ℂ) + t * I))) *
+              riemannZeta (2 * ((σ : ℂ) + t * I)) *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹) +
+      Real.pi ^ 2 / 4 * ((reducedFormsOfDiscriminant (-d)).card : ℂ) ^ 2 / (√(d : ℝ) : ℝ) * ((1 /
+          (2 * Real.pi)) • ∫ t : ℝ,
+        (2 : ℂ) ^ (2 * ((σ : ℂ) + t * I)) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (((σ : ℂ) + t * I) / ((σ : ℂ) + t * I - 1)) ^ 2 *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹) := by
+  have hR : ∀ q ∈ reducedFormsOfDiscriminant (-d), 0 < q.1 ∧ |q.2.1| ≤ q.1 ∧ q.1 ≤ q.2.2 ∧
+      q.2.1 ^ 2 - 4 * q.1 * q.2.2 = -d := by
+    intro q hq
+    obtain ⟨hr, hdisc⟩ := GaussClassNumberTotient.mem_reducedForms.1 hq
+    obtain ⟨ha, -, hb, hac, -⟩ := hr
+    exact ⟨ha, hb, hac, hdisc⟩
+  exact norm_oesterleIntegral_le_threeIntegrals _ (by omega) hR hM hU hσ ψ g hψ hg
 
 end MetaMathlibExt
