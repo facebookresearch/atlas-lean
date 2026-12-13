@@ -30,7 +30,8 @@ def Fair {I : Type*} [Fintype I] (a p : I → ℚ) (h : I → Bool → ℚ) :=
   ∀ x : I → Bool,(∑ i,p i*h i (x i))=∑ i,if x i then a i else -a i
 
 /-- **Sampling in proportion to absolute weight uniquely minimizes the worst second moment.**
-Unbiasedness fixes each weighted response difference and one baseline sum. At the
+On a nonempty finite index set, unbiasedness fixes each weighted response difference and one
+baseline sum. At the
 two opposite input vectors aligning all coefficients, the mean has magnitude equal
 to the total absolute weight. Attaining its squared bound forces zero response
 variance at both vectors, hence fixes both outputs at every index and the sampling
