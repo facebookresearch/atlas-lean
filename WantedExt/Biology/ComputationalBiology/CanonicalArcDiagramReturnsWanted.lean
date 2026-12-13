@@ -32,12 +32,8 @@ the sum of the counts over all return positions. This retains the count's leadin
 
 namespace WantedExt.Biology.ComputationalBiology.CanonicalArcDiagramReturnsWanted
 
-open Domains.Biology.ComputationalBiology.TopologicalRNAStructures (IsStructure)
-open MetaMathlibExt (PartialChordDiagram)
 open Filter
 open scoped Asymptotics
-
-variable {n : ℕ}
 
 /-- Probability of a return at one-based position `i` under uniform sampling at length `n`.
 
