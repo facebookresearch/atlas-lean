@@ -44,8 +44,9 @@ multiplication; the operation on the right is substitution, not ordinary multipl
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 7, printed p. 291, for the primitive classification. This substitution formula
-in its coordinates is derived here. -/
+§3.C, Exercise 7, printed p. 291 (prime field), in the ordinary tensor-product case: even-degree
+generator or characteristic two, as distinguished in Example 3C.1, printed p. 284. This substitution
+formula in Frobenius coordinates is derived here. -/
 lemma linearize_mul (p : ℕ) [Fact p.Prime] (f g : (ZMod p)[X]) :
     linearize p (f * g) = (linearize p f).comp (linearize p g) := by
   induction f using Polynomial.induction_on' with
@@ -70,8 +71,9 @@ in a larger field Frobenius need not fix the coefficients.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 7, printed p. 291, for the primitive classification. Commutativity under
-substitution over the prime field is derived here. -/
+§3.C, Exercise 7, printed p. 291 (prime field), in the ordinary tensor-product case: even-degree
+generator or characteristic two, as distinguished in Example 3C.1, printed p. 284.
+Commutativity under substitution over the prime field is derived here. -/
 lemma primitive_comp_comm (p : ℕ) [Fact p.Prime] {f g : (ZMod p)[X]}
     (hf : Bialgebra.IsPrimitiveElem (ZMod p) (rankOne (ZMod p) f))
     (hg : Bialgebra.IsPrimitiveElem (ZMod p) (rankOne (ZMod p) g)) : f.comp g = g.comp f := by

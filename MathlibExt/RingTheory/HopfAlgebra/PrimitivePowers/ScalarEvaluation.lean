@@ -26,7 +26,8 @@ specialization; it is not the formal polynomial classification.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 7, printed p. 291, for the formal primitive classification. The effect of
+§3.C, Exercise 7, printed p. 291 (prime field), in the ordinary tensor-product case: even-degree
+generator or characteristic two, as distinguished in Example 3C.1, printed p. 284. The effect of
 restricting evaluation to the prime field is derived here. -/
 lemma prime_eval (p : ℕ) [Fact p.Prime] (g : (ZMod p)[X]) (s : ZMod p) :
     (linearize p g).eval s = g.eval 1 * s := by
@@ -41,8 +42,9 @@ primitive itself need not be the zero polynomial.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 7, printed p. 291, for the classification of primitives. This kernel criterion
-is derived here. -/
+§3.C, Exercise 7, printed p. 291 (prime field), in the ordinary tensor-product case: even-degree
+generator or characteristic two, as distinguished in Example 3C.1, printed p. 284.
+This kernel criterion is derived here. -/
 lemma vanishes_iff (p : ℕ) [Fact p.Prime] (g : (ZMod p)[X]) :
     (∀ s : ZMod p, (linearize p g).eval s = 0) ↔ X - 1 ∣ g := by
   rw [← C_1, dvd_iff_isRoot, IsRoot]

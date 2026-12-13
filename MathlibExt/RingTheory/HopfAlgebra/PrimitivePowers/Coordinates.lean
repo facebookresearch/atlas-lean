@@ -69,7 +69,8 @@ sum, not an infinite series expansion.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 7, printed p. 291, for the classification over the prime field.
+§3.C, Exercise 7, printed p. 291 (prime field), in the ordinary tensor-product case: even-degree
+generator or characteristic two, as distinguished in Example 3C.1, printed p. 284.
 The linear equivalence and its coordinate formula are derived here. -/
 def coordinateEquiv (p : ℕ) [Fact p.Prime] [CharP K p] (e : K[X] ≃ₐ[K] A)
     (hx : Bialgebra.IsPrimitiveElem K (e X)) :

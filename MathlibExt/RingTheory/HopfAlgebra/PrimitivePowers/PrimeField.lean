@@ -40,14 +40,15 @@ lemma rankOne_primitive (K : Type*) [Field K] : Bialgebra.IsPrimitiveElem K (ran
   exact add_comm ..
 
 /-- **Over the prime field the primitives are finite sums of powers of Frobenius.**
-In the polynomial Hopf algebra on one primitive generator $x$ over $\mathbb F_p$, a polynomial
-is primitive exactly when it is a finite linear combination of the monomials $x^{p^i}$.
+In the ordinary polynomial Hopf algebra on one primitive generator $x$ over $\mathbb F_p$,
+a polynomial is primitive exactly when it is a finite linear combination of the monomials $x^{p^i}$.
 The scalars in this expression are unique. There is no maximum allowed exponent and no
 relation identifying $x^p$ with $x$.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 7, printed p. 291. -/
+§3.C, Exercise 7, printed p. 291 (prime field), in the ordinary tensor-product case: even-degree
+generator or characteristic two, as distinguished in Example 3C.1, printed p. 284. -/
 theorem primeField (p : ℕ) [Fact p.Prime] (f : (ZMod p)[X]) :
     Bialgebra.IsPrimitiveElem (ZMod p) (rankOne (ZMod p) f) ↔
       ∃! a : ℕ →₀ ZMod p, assemble p a = f := by

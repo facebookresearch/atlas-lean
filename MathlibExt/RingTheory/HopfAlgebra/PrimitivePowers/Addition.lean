@@ -52,7 +52,8 @@ In particular the constant coefficient is zero.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 7, printed p. 291, for the polynomial Hopf algebra over the prime field.
+§3.C, Exercise 7, printed p. 291 (prime field), in the ordinary tensor-product case: even-degree
+generator or characteristic two, as distinguished in Example 3C.1, printed p. 284.
 The coefficient formulation over any field of that characteristic is derived here. -/
 lemma powers_of_formal (p : ℕ) [Fact p.Prime] [CharP K p] {f : K[X]} (h : FormalAdditive f)
     {n : ℕ} (hn : f.coeff n ≠ 0) : ∃ i : ℕ, n = p ^ i := by

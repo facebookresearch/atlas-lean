@@ -67,8 +67,9 @@ coproduct and includes the zero polynomial.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 7, printed p. 291, over the prime field. The field-general formulation and
-transport across polynomial coordinates are derived here. -/
+§3.C, Exercise 7, printed p. 291 (prime field), in the ordinary tensor-product case: even-degree
+generator or characteristic two, as distinguished in Example 3C.1, printed p. 284. The field-general
+formulation and transport across polynomial coordinates are derived here. -/
 theorem primitive_iff (p : ℕ) [Fact p.Prime] [CharP K p] (e : K[X] ≃ₐ[K] A)
     (hx : Bialgebra.IsPrimitiveElem K (e X)) (f : K[X]) : Bialgebra.IsPrimitiveElem K (e f) ↔
     ∀ n, f.coeff n ≠ 0 → ∃ i : ℕ, n = p ^ i := by
@@ -92,7 +93,8 @@ This includes $n=1$ and excludes $n=0$.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 7, printed p. 291, for all polynomials over the prime field.
+§3.C, Exercise 7, printed p. 291 (prime field), in the ordinary tensor-product case: even-degree
+generator or characteristic two, as distinguished in Example 3C.1, printed p. 284.
 The monomial criterion in these coordinates is derived here. -/
 lemma generatorPower_iff (p : ℕ) [Fact p.Prime] [CharP K p] (e : K[X] ≃ₐ[K] A)
     (hx : Bialgebra.IsPrimitiveElem K (e X)) (n : ℕ) :
@@ -112,8 +114,9 @@ No quotient by polynomial functions or by an upper degree bound is taken.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 7, printed p. 291, over the prime field. The field-general tensor identity
-is derived here. -/
+§3.C, Exercise 7, printed p. 291 (prime field), in the ordinary tensor-product case: even-degree
+generator or characteristic two, as distinguished in Example 3C.1, printed p. 284. The field-general
+tensor identity is derived here. -/
 theorem tensor_iff (p : ℕ) [Fact p.Prime] [CharP K p] (f : K[X]) :
     aeval (X ⊗ₜ[K] (1 : K[X]) + (1 : K[X]) ⊗ₜ[K] X) f =
       f ⊗ₜ[K] 1 + 1 ⊗ₜ[K] f ↔ ∀ n, f.coeff n ≠ 0 → ∃ i : ℕ, n = p ^ i := by
