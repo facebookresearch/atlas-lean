@@ -29,7 +29,7 @@ open MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
 open MathlibExt.AlgebraicGeometry.IndSheafBoundedTensorModels
 open WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
 
-/-- The native total vanishes below its lower bound and above its upper bound. -/
+/-- There are integers a and b such that the native total vanishes in degrees a - 1 and b + 1. -/
 theorem total_vanishes_outside_bounds (k : Type) [Field k] (X : TopCat.{0})
     [CompactSheafSource k X]
     [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
