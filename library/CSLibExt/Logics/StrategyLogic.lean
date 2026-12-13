@@ -300,23 +300,21 @@ theorem eval_ofLTL (φ : LTL.Formula Atom) (χ : Assignment G s Var) (p : G.Prof
     (hp : χ.HasProfile p) :
     (ofLTL φ).eval χ ↔
       LTL.Word.Satisfies (fun u a => a ∈ G.labels u) (ConcurrentGame.play p) φ := by
+  have hasProfile_after_playPrefix {t : State} {η : Assignment G t Var} {q : G.Profile t}
+      (hq : η.HasProfile q) (i : ℕ) :=
+    Assignment.hasProfile_shift hq (ConcurrentGame.playPrefix q i).2
   induction φ generalizing s with
   | atom a => rfl
   | top => rfl
   | not φ ih => exact not_congr (ih χ p hp)
   | and φ ψ ihφ ihψ => exact and_congr (ihφ χ p hp) (ihψ χ p hp)
   | next φ ih =>
-    simp only [ofLTL, eval, LTL.Word.Satisfies, Assignment.exists_profile_iff hp]
-    rw [ih _ _ (Assignment.hasProfile_shift hp _), ConcurrentGame.play_shift]
-    exact LTL.Word.satisfies_drop.trans LTL.Word.satisfies_tail.symm
+    simp (disch := apply hasProfile_after_playPrefix hp) only [ofLTL, eval,
+      LTL.Word.Satisfies.next_iff, LTL.Word.SatisfiesAt, Assignment.exists_profile_iff hp, ih,
+      ConcurrentGame.play_shift]
   | «until» φ ψ ihφ ihψ =>
-    have hφ (j : ℕ) : (ofLTL φ).eval (χ.shift (ConcurrentGame.playPrefix p j).2) ↔
-        LTL.Word.Satisfies (fun u a => a ∈ G.labels u) ((ConcurrentGame.play p).drop j) φ := by
-      rw [ihφ _ _ (Assignment.hasProfile_shift hp _), ConcurrentGame.play_shift]
-    have hψ (i : ℕ) : (ofLTL ψ).eval (χ.shift (ConcurrentGame.playPrefix p i).2) ↔
-        LTL.Word.Satisfies (fun u a => a ∈ G.labels u) ((ConcurrentGame.play p).drop i) ψ := by
-      rw [ihψ _ _ (Assignment.hasProfile_shift hp _), ConcurrentGame.play_shift]
-    simp only [ofLTL, eval, LTL.Word.Satisfies, Assignment.exists_profile_iff hp, hφ, hψ]
+    simp (disch := apply hasProfile_after_playPrefix hp) only [ofLTL, eval, LTL.Word.Satisfies,
+      Assignment.exists_profile_iff hp, ihφ, ihψ, ConcurrentGame.play_shift]
 
 /-- Satisfaction on a concurrent game at the current state under an assignment of all the free
 names of the formula (Mogavero et al., Definition 2.14). -/
