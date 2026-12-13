@@ -1,10 +1,12 @@
 # Recursive shape indices and the Yule second-moment recursion
 
+For every nonempty finite set of distinct leaf labels, the concrete Yule tree weights are nonnegative and sum to one. The root splits into an unordered pair: even when its subtrees have equal sizes, ordering the split counts the tree twice.
+
 **Yule splitting rule.** Let $P_Y$ be the Yule distribution on rooted binary trees with leaf set $\{1,\dots,n\}$. If $\emptyset\ne S_k\subsetneq\{1,\dots,n\}$ has $|S_k|=k$, $T_k$ is a tree on $S_k$ and $T'_{n-k}$ a tree on the complement, then the tree $T_k\,\widehat{\ }\,T'_{n-k}$ obtained by joining them at a new root has
 
 $$P_Y\big(T_k\,\widehat{\ }\,T'_{n-k}\big)=\frac{2}{(n-1)\binom{n}{k}}\,P_Y(T_k)\,P_Y(T'_{n-k}).$$
 
-**Recursive shape index.** A shape index $I$ is *recursive* if there is a symmetric function $f_I$ with
+**Recursive shape index.** A shape index $I$ is invariant under relabeling the leaves. It is *recursive* if there is a symmetric function $f_I$ with
 
 $$I\big(T_k\,\widehat{\ }\,T'_{n-k}\big)=I(T_k)+I(T'_{n-k})+f_I(k,n-k).$$
 
@@ -28,4 +30,4 @@ The source's claims beyond the statement above.
 
 ## Sources
 
-- Gabriel Cardona, Arnau Mir, Francesc Rosselló, "Exact formulas for the variance of several balance indices under the Yule model", arXiv:1202.6573 (2012). Lemma 1 (Yule splitting rule), Lemma 3 and Corollary 1 (second-moment recursion), <https://doi.org/10.48550/arXiv.1202.6573>.
+- Gabriel Cardona, Arnau Mir and Francesc Rosselló, *Exact formulas for the variance of several balance indices under the Yule model*, [arXiv:1202.6573v2](https://arxiv.org/pdf/1202.6573v2). The tree weights and splitting rule are in §2.1, equation (1) and Lemma 1 (p. 4); the moment formulas are in §3, Lemma 3 and Corollary 1 (pp. 6–9). Permanent identifier: <https://doi.org/10.48550/arXiv.1202.6573>. Lemma 1 uses a subset of the standard label set and its complement; the same rule holds on arbitrary disjoint nonempty finite label sets.
