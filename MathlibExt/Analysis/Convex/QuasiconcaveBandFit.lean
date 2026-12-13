@@ -19,8 +19,9 @@ import Mathlib.Tactic.Linarith
 # Real-valued quasiconcave fits to prescribed bands
 
 At each level, take the convex hull of the points whose lower bound reaches that level.
-A feasible upper bound must clear every such hull. Taking the supremum of the levels at
-one point yields the least admissible majorant; threshold attainment need not be assumed.
+A feasible upper bound must clear every such hull. When the levels reaching each point are
+bounded above there, their pointwise supremum is the least quasiconcave majorant. A highest
+level need not exist.
 -/
 
 public section

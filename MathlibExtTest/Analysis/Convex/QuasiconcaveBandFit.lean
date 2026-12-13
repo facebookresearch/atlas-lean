@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Analysis.Convex.QuasiconcaveBandFit
 import Mathlib.Analysis.Convex.Segment
+import Mathlib.Order.Bounds.Image
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -24,9 +25,10 @@ namespace QuasiconcaveBandFitTest
 -- endpoint in the decreasing case; the roles reverse for the upper bound.
 example (f : Set.Icc (0 : ℝ) 1 → ℝ) (h : Monotone f ∨ Antitone f) :
     BddBelow (range f) ∧ BddAbove (range f) := by
+  rw [← image_univ]
   rcases h with hi | hd
-  · exact ⟨⟨f ⊥,fun _ ⟨x,hx⟩ ↦ hx ▸ hi bot_le⟩, ⟨f ⊤,fun _ ⟨x,hx⟩ ↦ hx ▸ hi le_top⟩⟩
-  · exact ⟨⟨f ⊤,fun _ ⟨x,hx⟩ ↦ hx ▸ hd le_top⟩, ⟨f ⊥,fun _ ⟨x,hx⟩ ↦ hx ▸ hd bot_le⟩⟩
+  · exact ⟨hi.map_bddBelow (OrderBot.bddBelow _), hi.map_bddAbove (OrderTop.bddAbove _)⟩
+  · exact ⟨hd.map_bddAbove (OrderTop.bddAbove _), hd.map_bddBelow (OrderBot.bddBelow _)⟩
 
 open QuasiconcaveFit
 
