@@ -58,18 +58,23 @@ namespace MathlibExt.Combinatorics.ErdosProblem1023Wanted
 
 open MathlibExt.Combinatorics.UnionFreeFamiliesErdosProblem447Wanted
 
-/-- `F n` is the maximal size of a family of subsets of `{1, …, n}` such
-that no set in this family is the union of other members of the family. -/
+/-- For a natural number $n$, $F(n)$ is the maximal size of a family of subsets of $\{1,\dots,n\}$
+such that no set in this family is the union of other members of the family. -/
 noncomputable def F (n : ℕ) : ℕ :=
   sSup {m | ∃ S ⊆ (Finset.Icc 1 n).powerset, S.SubfamilyUnionFree ∧ S.card = m}
 
-/-- The exact asymptotic $F(n) \sim c\,2^n/n^{1/2}$ for a constant $c > 0$. -/
+/-- For a natural number $n$, let $F(n)$ be the maximal size of a family of subsets of
+$\{1,\dots,n\}$ such that no set in the family is the union of other members of the family. The
+exact asymptotic is that there is a constant $c > 0$ with $F(n) \sim c\,2^n/n^{1/2}$ as
+$n \to \infty$. -/
 def exactAsymptotic : Prop :=
   ∃ c : ℝ, 0 < c ∧
     ((fun n : ℕ => (F n : ℝ)) ~[atTop]
       (fun n : ℕ => c * 2 ^ n / (n : ℝ) ^ (1 / 2 : ℝ)))
 
-/-- The binomial form $F(n) \sim \binom{n}{\lfloor n/2 \rfloor}$. -/
+/-- For a natural number $n$, let $F(n)$ be the maximal size of a family of subsets of
+$\{1,\dots,n\}$ such that no set in the family is the union of other members of the family. The
+binomial form is $F(n) \sim \binom{n}{\lfloor n/2 \rfloor}$ as $n \to \infty$. -/
 def binomialForm : Prop :=
   (fun n : ℕ => (F n : ℝ)) ~[atTop]
     (fun n : ℕ => (n.choose (n / 2) : ℝ))
@@ -205,9 +210,13 @@ private lemma middle_isEquivalent :
     ← Real.sqrt_eq_rpow]
   ring
 
-/-- **Exact asymptotic for Erdős Problem 1023.** `F n ~ √(2 / π) * 2 ^ n / n ^ (1 / 2)`, so
-`exactAsymptotic` holds with `c = √(2 / π)`. Source: Erdős Problems #1023,
-https://www.erdosproblems.com/1023. -/
+/-- **Exact asymptotic for Erdős Problem 1023.** For $n \ge 1$, let $F(n)$ be the maximal size of a
+family of subsets of $\{1,\dots,n\}$ such that no set in the family is the union of other members of
+the family. Then there is a constant $c > 0$ with $F(n) \sim c\,2^n/n^{1/2}$ as $n \to \infty$.
+
+Source: T. F. Bloom, Erdős Problem #1023, <https://www.erdosproblems.com/1023>, accessed 2026-12-08:
+the definition of $F(n)$ and the question whether such a constant exists.
+-/
 public theorem exactAsymptotic_holds : exactAsymptotic := by
   exact ⟨Real.sqrt (2 / Real.pi), Real.sqrt_pos.mpr (by positivity),
     binomialForm_holds.trans middle_isEquivalent⟩

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/TensorProduct/BasicCompat.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "af5afbf2e06c6b83c342d585458f3115a26ccba9bc5352456754a136d990e502", "rationale": "Selectively backport the additive tensor-Hom equivalences liftAddEquivNat and liftAddEquivInt from Mathlib PR42860, commit4d9c97ac1bb4deb8ce8e6005aca99087372c2d77. Retain the additive equivalence constructions with a private pure-tensor extensionality proof, the original license, and self-contained mathematical documentation. Exact source and upgrade-removal conditions are recorded in BACKPORTS.md. Restore the line-comment prefix on the wrapped immutable-source banner; declaration bodies are unchanged. Also: the banner names the local changes and links the backport list at its new path, MathlibExt/BACKPORTS.md.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "1e398bf8655df9e216e85ab41b02e06d882d2bcbbd353d5169a3a4fcf1b75a2f"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/Euclidean/Menelaus.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f6c55abe43472427085ac97bdce5121506627cd0cf396289dedc8e45afa3fab4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "11b49291ee1277bc4740fcae3e00c8efc9ea0dde77a38fc79f616f8b744c1dd9"}
-  ]
-}

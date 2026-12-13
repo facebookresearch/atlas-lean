@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/GammaDiagramNilpotentCompletionKourovka6Problem36Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6e2a5b985a489364dd02c449127e30e2718f572aa81667d9f891f33ba6be360a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "140dee7a3f1df9ceaf3b2001e263637d8955218e9e178ea30327c967083646ac"}
-  ]
-}

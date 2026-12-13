@@ -207,8 +207,8 @@ private lemma subset_witness {l : ℕ} (x y : ℕ → ℝ)
     rw [epochSum, epochSum, Finset.sum_range_succ, Finset.sum_range_succ,
       Finset.sum_range_succ, hS, add_assoc, hlast_eq]
 
-/-- For `n ≥ 2` and `1 ≤ k < ⌈n/2⌉`, the `k`-epoch coalescence image is a proper subset
-of the `(k+1)`-epoch image (Proposition 6). -/
+/-- **Coal Set strict growth.** For $n \ge 2$ and $1 \le k < \lceil n/2 \rceil$, the $k$-epoch
+coalescence image is a proper subset of the $(k+1)$-epoch image (Proposition 6). -/
 public theorem coalSet_strict_growth {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
     (hlt : k < (n + 1) / 2) : coalSet n k ⊂ coalSet n (k + 1) := by
   have _ := hn

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/LSeries/LindelofOfRiemannHypothesis.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "949420faac25d6de48ba6965171caa45ae8f8b440b9fbd785e39d77b334c8b0f", "rationale": "Expose uniform reciprocal Lindelof bound inv_zeta_le_rpow_uniform_of_riemannHypothesis from already-proved lindelof_right for reuse in Franel-Landau"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/FranelLandauTheoremWanted.lean", "disposition": "retired", "line_fingerprint": ["07bb44ba2d06", "1fbf5af8f7db", "21f29224bb65", "2881bb1f2359", "2d5a2aba6859", "34ea757d9235", "38ef1f9abecf", "3dff840b8298", "416efb131d4e", "431ace7829ec", "46554e0e0b50", "514b73720e66", "57b34edff200", "5b6460d8c9ae", "60048846788e", "6db1e68a575f", "78a0a638bdb7", "7edc25f64f10", "82b044c8c816", "82ee532216a3", "8e4c98e694e2", "9185f068aad4", "94f3dd8c07d1", "952478e7edb0", "991f0dfaec82", "9a6e111902fd", "9ded5b38e0bd", "a3cfdf6e51c4", "a52e90d53a35", "b89857e49972", "bafb401f3ae1", "c078c154b069", "c60df3fc840e", "c93be1d2f279", "e38e2028371f", "e61fd411d596", "e744ffc17b03", "ebe450030344", "f13c219d2171", "f28184b95557", "f340fafa98ed", "fc7f026d015e", "fdc04c2d2638", "fffb81d52439"], "published_sha256": "147dde7a39c82ddd996219d99ca83fc0ecd66aec0df69047d50e68ff0f8fc46d", "upstream_sha256": "1b168c663281e7d1f0bcbe05960004d8791f7889a92827c8beda4fbda8b4dcbf"}
-  ]
-}

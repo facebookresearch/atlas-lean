@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/DirectSummandFGModulesKourovka2Problem33Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5284b030d827b60bca330c91806bbdf128c9f60843ff303c1abc4ae9dfedef58", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "93c709c93157ce428e91659ebfa05ee34754591b079904a26a0bd5a48698b1f0"}
-  ]
-}

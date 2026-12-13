@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/FunctionalAnalysis/ScottishBook91.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c83bdd67f85fe92fb69b21916f4ab53c03fd03d7e5c2033b449678c93143622a", "rationale": "Moved from WantedExt/Analysis/FunctionalAnalysis/ScottishBook91Wanted.lean when the refutation was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Analysis/FunctionalAnalysis/ScottishBook91Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the docstring of `mazur91_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
-  ]
-}

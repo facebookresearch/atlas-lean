@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/FranelLandauTheoremComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7892f90ad1589ee85779e89a28bb194032de5680823188f912141f701d7be274", "rationale": "Proved franel_landau (retiring WantedExt/NumberTheory/FranelLandauTheoremWanted.lean)"}
-  ]
-}

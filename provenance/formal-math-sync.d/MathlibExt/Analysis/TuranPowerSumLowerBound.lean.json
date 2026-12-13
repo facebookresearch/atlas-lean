@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/TuranPowerSumLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "912789cf49ce962777b27ce040c312e4ccfd5ea0195794c888c30059c42613f1", "rationale": "Move the public definition, wanted statement and documentation for Erdős Problem 519 from the tracked wanted module and prove Atkinson’s bound using the signed Newton identities. Clarify that the promoted statement is existential and its proof uses 1/6."}
-  ]
-}
