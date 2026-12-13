@@ -63,4 +63,8 @@ example : mixed.toTopologicalSpace =
     TopologicalSpace.induced (fun f : Fin 2 → Multiplicative ℝ => f 0) inferInstance ⊓
     TopologicalSpace.induced (fun f : Fin 2 → Multiplicative ℝ => f 1) ⊥ := mixed_read
 
+example {K : Type*} [Monoid K] [TopologicalSpace K] [ContinuousMul K]
+    (T : GroupTopology G) (e : Extends i T) (f : G →* K) (h : Continuous (f.comp i)) :
+    Continuous[T.1, inferInstance] f := (restrict_iff i T e f).mpr h
+
 end OpenSubgroupExtensionTest

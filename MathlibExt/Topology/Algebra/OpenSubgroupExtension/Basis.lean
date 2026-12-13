@@ -26,10 +26,10 @@ lemma filter_iff (i : H →* G) (inj : Injective i) (T : GroupTopology G) :
   let _ := T.toTopologicalSpace; have : IsTopologicalGroup G := T.toIsTopologicalGroup
   constructor
   · intro e; have emb : IsOpenEmbedding i := e; simpa using (emb.map_nhds_eq 1).symm
-  · intro eq; have same : T.1 = cosetTopology i := by
-      apply TopologicalSpace.ext_nhds; intro g
-      rw [neighborhood i inj,← map_mul_left_nhds_one g,eq,map_map]; rfl
-    change @IsOpenEmbedding H G t T.1 i; rw [same]; exact include_embed i inj
+  · intro eq
+    exact IsOpenEmbedding.of_continuous_injective_isOpenMap
+      (continuous_of_tendsto_nhds_one i eq.ge) inj
+      (IsTopologicalGroup.isOpenMap_iff_nhds_one.mpr eq.le)
 
 /-- **Preserving one whole identity basis detects the open-subgroup extension.**
 Given an injective homomorphism of an independently topologized group into a topological group,
@@ -46,16 +46,16 @@ theorem basis_iff (i : H →* G) (inj : Injective i) (T : GroupTopology G)
     Extends i T ↔ (@nhds G T.1 1).HasBasis p (fun j => i '' U j) := by
   rw [filter_iff i inj]; exact ⟨fun e => e ▸ h.map i,fun b => b.eq_of_same_basis (h.map i)⟩
 
-/-- **Continuity of an outgoing group homomorphism is detected on a prescribed open subgroup.**
+/-- **Continuity into a topological monoid is detected on a prescribed open subgroup.**
 If the topology on the source group extends the prescribed topology on a subgroup with open
-image, a group homomorphism from the source to any topological group is continuous exactly when
+image, a homomorphism from the source to any topological monoid is continuous exactly when
 its restriction to that subgroup is continuous. The subgroup need not generate the ambient group.
 
 Source: Derived here for the abelian topology-extension problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §28, Problem 28.1x, printed p. 151. -/
-theorem restrict_iff {K : Type*} [Group K] [TopologicalSpace K] [IsTopologicalGroup K]
+theorem restrict_iff {K : Type*} [Monoid K] [TopologicalSpace K] [ContinuousMul K]
     (i : H →* G) (T : GroupTopology G) (e : Extends i T) (f : G →* K) :
     Continuous[T.1,inferInstance] f ↔ Continuous (f.comp i) := by
   let _ := T.toTopologicalSpace; have : IsTopologicalGroup G := T.toIsTopologicalGroup

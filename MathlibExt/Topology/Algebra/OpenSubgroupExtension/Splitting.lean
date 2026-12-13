@@ -23,9 +23,6 @@ namespace Topology.OpenSubgroupExtension
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
-private def offset (H : Subgroup G) (s : G ⧸ H → G) (hs : ∀ q, QuotientGroup.mk (s q) = q)
-    (g : G) : H := ⟨(s (QuotientGroup.mk g))⁻¹*g,QuotientGroup.eq.mp (hs _)⟩
-
 /-- **Any choice of coset representatives gives a marked product chart for an open subgroup.**
 As a space, a topological group with open subgroup is the product of the discrete left coset
 space and the subgroup. For any chosen section of the coset projection the inverse chart sends
@@ -40,14 +37,13 @@ def splitting (H : Subgroup G) (op : IsOpen (H : Set G)) (s : G ⧸ H → G)
     (hs : ∀ q, QuotientGroup.mk (s q) = q) : G ≃ₜ (G ⧸ H) × H := by
   let _ := QuotientGroup.discreteTopology op
   have sc : Continuous s := continuous_of_discreteTopology
+  let e := Subgroup.quotientEquivProdOfLE' (bot_le : (⊥ : Subgroup G) ≤ H) s hs
+  let d : H ⧸ (⊥ : Subgroup G).subgroupOf H ≃ H :=
+    (Subgroup.quotientEquivOfEq (by simp [Subgroup.subgroupOf])).trans
+      (QuotientGroup.quotientEquivSelf H)
   exact {
-    toFun := fun g => (QuotientGroup.mk g,offset H s hs g)
-    invFun := fun u => s u.1*u.2.val
-    left_inv := fun g => mul_inv_cancel_left _ _
-    right_inv := fun ⟨q,h⟩ => by
-      have eq : QuotientGroup.mk (s q*h.val) = q :=
-        (QuotientGroup.mk_mul_of_mem _ h.property).trans (hs q)
-      apply Prod.ext eq; apply Subtype.ext; simp [offset,eq]
+    toEquiv := (QuotientGroup.quotientEquivSelf G).symm.trans
+      (e.trans (Equiv.prodCongr (Equiv.refl _) d))
     continuous_toFun := QuotientGroup.continuous_mk.prodMk
       (((sc.comp QuotientGroup.continuous_mk).inv.mul continuous_id).subtype_mk _)
     continuous_invFun := (sc.comp continuous_fst).mul (continuous_subtype_val.comp continuous_snd) }

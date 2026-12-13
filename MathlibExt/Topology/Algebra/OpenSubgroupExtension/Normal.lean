@@ -32,13 +32,14 @@ O. Ivanov, N. Netsvetaev and V. Kharlamov,
 theorem normal_iff {G : Type*} [Group G] (H : Subgroup G) [H.Normal] [t : TopologicalSpace H]
     [IsTopologicalGroup H] : (∃ T, Extends H.subtype T) ↔
       ∀ g : G, Continuous (MulAut.conjNormal (H := H) g) := by
-  rw [exists_iff H.subtype Subtype.val_injective]; constructor
-  · intro h g; obtain ⟨T,e⟩ := (exists_iff H.subtype Subtype.val_injective).mpr h
+  constructor
+  · rintro ⟨T,e⟩ g
     let _ := T.toTopologicalSpace; have : IsTopologicalGroup G := T.toIsTopologicalGroup
     have emb : IsOpenEmbedding H.subtype := e
     apply emb.isInducing.continuous_iff.mpr
-    exact (continuous_const.mul emb.continuous).mul continuous_const
-  · intro h g; rw [tendsto_map'_iff]
+    exact (IsTopologicalGroup.continuous_conj g).comp emb.continuous
+  · intro h; apply (exists_iff H.subtype Subtype.val_injective).mpr
+    intro g; rw [tendsto_map'_iff]
     have v := (h g).continuousAt (x := 1)
     have m : Tendsto (MulAut.conjNormal (H := H) g) (𝓝 1) (𝓝 1) := by simpa [ContinuousAt] using v
     exact (tendsto_map (f := H.subtype)).comp m
