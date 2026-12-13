@@ -43,8 +43,7 @@ private lemma primitive_last (x : Fin (d + 1) → A) :
 
 /-- **Summing the fine vertex coefficients detects boundaries in the contracted cover.**
 For a circle divided into $d+1$ edges with monodromy $T^{d+1}$, a vertex vector is a
-cellular boundary exactly when its total lies in $(T^{d+1}-1)A$. A fine edge cycle has
-constant entries, with its value at the cut fixed by $T^{d+1}$.
+cellular boundary exactly when its total lies in $(T^{d+1}-1)A$.
 
 Source: Derived here for the cellular model of the problem posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

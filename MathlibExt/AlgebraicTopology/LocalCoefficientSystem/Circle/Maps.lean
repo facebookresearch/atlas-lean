@@ -69,11 +69,12 @@ variable (d : ℕ)
   squareMap _ _ h ne LinearMap.id (normMap T d) fun x => (telescope T d x).symm
 
 /-- **Finite circle covers act by the identity and the monodromy norm on marked classes.**
-For a degree-$d>0$ cover the upstairs transport is $T^d$. In homology the projection is the
-quotient map induced by the identity in degree zero and $N_d$ on fixed elements in degree one;
-the transfer is induced by $N_d$ in degree zero and inclusion in degree one. In cohomology,
-pullback is inclusion in degree zero and the norm in degree one; transfer is the norm in
-degree zero and the quotient map in degree one.
+In the marked cellular model of a degree-$d$ circle cover, with upstairs transport $T^d$,
+consider the chain map that is $N_d$ at the source of the differential and the identity at its
+target, and the one that is the identity at the source and $N_d$ at the target. On classes the
+first sends a fixed element $x$ to $N_d x$ and the class of $a$ to the class of $a$; the second
+sends a fixed element to itself and the class of $a$ to the class of $N_d a$. In homology these
+are the projection and the transfer; in cohomology, the transfer and the pullback.
 
 Source: Derived here for the cellular model of the problem posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

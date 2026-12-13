@@ -54,12 +54,11 @@ private lemma noFixed (ne : i ≠ j) : IsZero ((model flip h).homology i) := by
 
 /-- **Cellular homology and cohomology of the circle with its integral sign line.**
 In degrees zero and one the cellular homology groups are $\mathbb Z/2,0$ and the cellular
-cohomology groups are $0,\mathbb Z/2$. Both theories vanish above degree one. In the two
-nonzero groups the coordinate of a marked fibre element is its residue modulo two.
+cohomology groups are $0,\mathbb Z/2$. Both theories vanish above degree one.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.H, Exercise 1, printed p. 336. The cellular generator markings are derived here. -/
+§3.H, Exercise 1, printed p. 336. -/
 theorem sign_groups : Nonempty ((chains flip).homology 0 ≃ₗ[ℤ] ZMod 2) ∧
     IsZero ((chains flip).homology 1) ∧ IsZero ((cellularCochains flip).homology 0) ∧
     Nonempty ((cellularCochains flip).homology 1 ≃ₗ[ℤ] ZMod 2) ∧
@@ -85,9 +84,9 @@ lemma norm_odd (r : ℕ) (a : ℤ) : normMap flip (2 * r + 1) a = a := by
   rw [norm_succ, norm_even, flip_even]; exact zero_add _
 
 /-- **Even circle covers kill the sign norm and odd covers preserve the fibre mark.**
-For even positive degree the pulled-back integral sign line is trivial. On coinvariants the
-identity leg sends an upstairs integer to its parity and the norm leg from downstairs is zero.
-For odd degree the line is still the sign line and both legs preserve the parity mark.
+For an even degree $2r$, on the coinvariant classes the identity leg sends the class of an
+upstairs integer to its parity and the norm leg from downstairs is zero. For an odd degree
+$2r+1$ the norm leg sends the class of an integer $a$ to the class of $a$ upstairs.
 
 Source: Derived here for the cellular model of the problem posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

@@ -49,7 +49,7 @@ private lemma killed : (relation T).range ≤ (evalAtZero T).toIntLinearMap.ker 
 /-- **Balanced cellular chains on one orbit of the line identify with one fibre.**
 For forward transport $T$, the balanced chain group has relations $[i+1,a]=[i,Ta]$.
 Its coordinate sends $[i,a]$ to $T^i a$; the inverse puts a coefficient on the chosen lift
-at zero. In this coordinate the lifted edge boundary on fibre $a$ is $Ta-a$.
+at zero.
 
 Source: Derived here for the cellular model of the problem posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
