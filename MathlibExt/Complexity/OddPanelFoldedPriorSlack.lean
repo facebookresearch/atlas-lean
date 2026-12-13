@@ -18,7 +18,7 @@ open scoped BigOperators
 
 /-- **Odd-panel readings constrain the joint two- and four-vote unanimity tradeoff.**
 Retain the rescaled successive odd-majority readings, including the one-vote mean,
-on a known grid of positive latent bias magnitudes. Compare four-vote unanimity to
+on a known finite grid of positive latent bias magnitudes. Compare four-vote unanimity to
 an arbitrary multiple of two-vote unanimity. Every value between the two explicit
 bounds is attainable without changing those odd readings. The extremizing excess
 mass switches sites: it belongs at the squared magnitude nearest to, or farthest
