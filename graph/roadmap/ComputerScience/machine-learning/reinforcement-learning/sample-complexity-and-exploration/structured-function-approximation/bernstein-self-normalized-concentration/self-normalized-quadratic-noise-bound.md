@@ -21,7 +21,7 @@ $$
 - [Freedman's inequality for real-valued martingale differences on a general filtered probability space](freedman-inequality-general-filtration.md)
 - [Elliptical potential lemma](../../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
 
-## Expansion
+## Proof outline
 
 Center each summand by its conditional expectation. The resulting martingale differences are bounded in magnitude by $2R^2$, and their predictable quadratic variation is at most $2R^2\sigma^2d\log(1+tL^2/(d\lambda))$. Apply Freedman's inequality with failure probability $\delta/(4t^2)$, use the conditional second-moment bound and the elliptical potential lemma, and take the union bound over $t$.
 

@@ -16,10 +16,6 @@ $$
 \le \sqrt{2v\log(1/\delta)}+\frac{2}{3}M\log(1/\delta).
 $$
 
-## Remarks
-
-Zhou, Gu and Szepesvári's Lemma 11 prints $\mathbb E[x_i^2\mid\mathcal G_i]$ while taking $x_i$ to be $\mathcal G_i$-measurable. After shifting the filtration index, the predictable reading used in their applications is the statement above: $\ell_i$ is measurable at the next σ-field, while both its centering and conditional second moment are taken with respect to the current σ-field.
-
 ## Depends on
 
 - [Filtrations and stopping times](../../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
@@ -28,9 +24,13 @@ Zhou, Gu and Szepesvári's Lemma 11 prints $\mathbb E[x_i^2\mid\mathcal G_i]$ wh
 
 ## Proof depends on
 
-None.
+- [Bennett's inequality and its Bernstein relaxation](../../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/bennett-inequality.md)
+
+## Proof outline
+
+Apply Freedman's Theorem (1.6) to $X_i=\ell_i/M$ with the σ-fields $\mathcal F_i=\mathcal G_{i+1}$, setting $X_i=0$ for $i>n$: then $|X_i|\le1$, $\mathbb E[X_i\mid\mathcal F_{i-1}]=0$, and the conditional variances sum to $T_n=M^{-2}\sum_{i=1}^n\mathbb E[\ell_i^2\mid\mathcal G_i]\le v/M^2$. Since $T_n\le v/M^2$, the event $\sum_{i=1}^n\ell_i\ge\varepsilon$ lies in the event $\{S_k\ge a\text{ and }T_k\le b\text{ for some }k\}$ of the theorem with $a=\varepsilon/M$ and $b=v/M^2$, which bounds $\Pr[\sum_{i=1}^n\ell_i\ge\varepsilon]$ by $\bigl(\tfrac{b}{a+b}\bigr)^{a+b}e^{a}=\exp\bigl(-b\,h(a/b)\bigr)=\exp\bigl(-\tfrac{v}{M^2}h(\tfrac{M\varepsilon}{v})\bigr)$, where $h(u)=(1+u)\ln(1+u)-u$. The Bernstein relaxation $h(u)\ge\frac{u^2}{2(1+u/3)}$ turns this into $\exp\bigl(-\frac{\varepsilon^2}{2(v+M\varepsilon/3)}\bigr)$, and for $\varepsilon=\sqrt{2v\log(1/\delta)}+\frac23M\log(1/\delta)$ this is at most $\delta$.
 
 ## Sources
 
-- D. A. Freedman, "On Tail Probabilities for Martingales", *The Annals of Probability* 3(1), 1975, 100–118.
+- D. A. Freedman, "On Tail Probabilities for Martingales", *The Annals of Probability* 3(1), 1975, 100–118, Section 1: the setting (1.1), p. 101, and Theorem (1.6), p. 102.
 - D. Zhou, Q. Gu and Cs. Szepesvári, "Nearly Minimax Optimal Reinforcement Learning for Linear Mixture Markov Decision Processes", *Proceedings of the 34th Conference on Learning Theory*, PMLR 134 (2021), 4532–4576, Appendix B.1, Lemma 11 and its uses in Lemmas 13–14. [Published paper](https://proceedings.mlr.press/v134/zhou21a.html).

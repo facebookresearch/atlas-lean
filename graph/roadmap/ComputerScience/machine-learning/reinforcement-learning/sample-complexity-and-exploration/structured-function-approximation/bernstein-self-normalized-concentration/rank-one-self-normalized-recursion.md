@@ -17,7 +17,7 @@ $$
 - [Woodbury identity for positive definite matrices](../../../../../../LinearAlgebra/matrix-decompositions/variational-data-assimilation-3d-var/woodbury.md)
 - [Outer-product update of the Gram matrix](../../../multi-armed-bandits/linear-bandits/elliptical-gram-succ.md)
 
-## Expansion
+## Proof outline
 
 Since $d_t=d_{t-1}+x_t\eta_t$, apply the rank-one inverse formula to $Z_t=Z_{t-1}+x_tx_t^{\mathsf T}$ and expand $d_t^{\mathsf T}Z_t^{-1}d_t$. The two resulting increments telescope to the displayed inequality.
 

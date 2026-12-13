@@ -1,6 +1,6 @@
 # Bernstein confidence bound for the ridge estimate
 
-Under the [Bernstein self-normalized martingale setup](bernstein-self-normalized-martingale-data.md), let $y_t=\langle\mu^\ast,x_t\rangle+\eta_t$, $b_t=\sum_{i=1}^t y_i x_i$ and $\mu_t=Z_t^{-1}b_t$. With probability at least $1-\delta$, simultaneously for every $t\ge1$,
+Under the [Bernstein self-normalized martingale setup](bernstein-self-normalized-martingale-data.md), with $y_t$, $b_t$ and $\mu_t$ as in the setup, with probability at least $1-\delta$, simultaneously for every $t\ge1$,
 
 $$
 \lVert\mu_t-\mu^\ast\rVert_{Z_t}
@@ -16,7 +16,7 @@ $$
 
 - [Bernstein self-normalized bound for the vector-valued noise sum](bernstein-self-normalized-noise-bound.md)
 
-## Expansion
+## Proof outline
 
 Use
 

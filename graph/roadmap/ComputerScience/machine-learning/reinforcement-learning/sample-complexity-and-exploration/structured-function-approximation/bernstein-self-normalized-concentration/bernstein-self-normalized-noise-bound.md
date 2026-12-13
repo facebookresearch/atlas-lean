@@ -10,7 +10,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. After Theorem 2 it calls the result “a strengthened version of self-normalized tail inequality for vector-valued martingales when the magnitude and the variance of the noise are bounded,” and Appendix A.1 compares its $\widetilde O(\sigma\sqrt d+R)$ radius with the $\widetilde O(R\sqrt d)$ radius under an $R$-sub-Gaussian assumption (§4.2, p. 8; Appendix A.1, pp. 18–19). It also says, “We face a so-called heteroscedastic linear bandit problem,” and motivates weighted ridge regression to exploit non-uniform conditional-variance information (§4.1–4.3, pp. 7–9).
+The source's claims beyond the statement above. After Theorem 2 (§4.2, p. 8): “a strengthened version of self-normalized tail inequality for vector-valued martingales when the magnitude and the variance of the noise are bounded.” §4.1 (p. 7): “We face a so-called heteroscedastic linear bandit problem.”
 
 ## Depends on
 
@@ -22,7 +22,7 @@ The source's claims beyond the statement above. After Theorem 2 it calls the res
 - [Uniform bound for the stopped self-normalized cross term](stopped-self-normalized-cross-term-bound.md)
 - [Uniform bound for the self-normalized quadratic noise term](self-normalized-quadratic-noise-bound.md)
 
-## Expansion
+## Proof outline
 
 On the event where the stopped cross-term and quadratic-term bounds both hold, use induction on $t$. The induction hypothesis makes every earlier stopping indicator equal to one, and the rank-one recursion gives $r_t^2\le3\beta_t^2/4+\beta_t^2/4$.
 

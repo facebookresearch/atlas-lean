@@ -22,7 +22,7 @@ $$
 - [Freedman's inequality for real-valued martingale differences on a general filtered probability space](freedman-inequality-general-filtration.md)
 - [Elliptical potential lemma](../../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
 
-## Expansion
+## Proof outline
 
 The stopping indicator gives the $i$th summand magnitude at most $R\beta_t\min\{1,2w_i\}$ up to time $t$. Bound its predictable quadratic variation by $8\sigma^2\beta_t^2d\log(1+tL^2/(d\lambda))$, apply Freedman's inequality at fixed $t$ with failure probability $\delta/(4t^2)$, and take the union bound over $t$.
 
