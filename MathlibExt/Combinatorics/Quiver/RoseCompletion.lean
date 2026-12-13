@@ -92,9 +92,9 @@ allowing reverse traversals, not directed reachability.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.A, Exercise 10, p. 87. Here a graph cover is expressed by bijective incoming
-and outgoing stars. The construction gives the same factorization for an arbitrary label
-type, with finitely many edges in the completed graph when the label type is finite. -/
+edition, §1.A, Exercise 10, p. 87, for a finite rose. Here a graph cover is expressed by
+bijective incoming and outgoing stars. The same factorization for an arbitrary label type is
+derived here; the completed graph has finitely many edges when the label type is finite. -/
 theorem of_subcover [Finite V] {E : Type*} [Quiver E] (i : V ⥤q E) (p : E ⥤q SingleObj L)
     (iv : Injective i.obj) (ie : ∀ x y, Injective (@i.map x y)) (cover : p.IsCovering)
     (conn : ∀ a b : Symmetrify V, Reachable a b) :
