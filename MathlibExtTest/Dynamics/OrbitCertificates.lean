@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Dynamics.OrbitCertificates
 import Mathlib.Dynamics.BirkhoffSum.Basic
+import Mathlib.Data.List.Basic
 import Mathlib.Topology.Instances.Nat
 
 open Set Filter Function MathlibExt.OrbitCertificates
@@ -56,15 +57,9 @@ private def budget (x : Bool) : ℝ := if x then 2 else 6
 
 private lemma block (x : Bool) (w : List Bool) (h : w.length = 1 + 1) :
     payoff next cost stop w x ≤ stop x := by
-  obtain ⟨i, j, rfl⟩ : ∃ i j, w = [i, j] := by
-    cases w with
-    | nil => simp at h
-    | cons i w => cases w with
-      | nil => simp at h
-      | cons j w =>
-        have hh : w.length + 1 + 1 = 1 + 1 := h
-        have hw : w.length = 0 := by omega
-        exact ⟨i, j, by rw [List.length_eq_zero_iff.mp hw]⟩
+  obtain ⟨i, t, hw, ht⟩ := List.length_eq_succ_iff.mp h
+  obtain ⟨j, u, ht', hu⟩ := List.length_eq_succ_iff.mp ht
+  subst w; subst t; obtain rfl := List.length_eq_zero_iff.mp hu
   cases x <;> cases i <;> cases j <;> norm_num [payoff,cost,stop,next]
 
 -- All length-two words are dominated by stopping, but taking one step is uniquely best at

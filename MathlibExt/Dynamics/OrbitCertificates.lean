@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Topology.UniformSpace.Dini
-import Mathlib.Data.Finset.Lattice.Fold
+import Mathlib.Data.Set.Finite.List
+import Mathlib.Order.ConditionallyCompleteLattice.Finset
 import Mathlib.Topology.Order.Lattice
 
 /-!
@@ -75,18 +76,6 @@ theorem capped_iff (T : A → X → X) (c : A → X → ℝ) (a b : X → ℝ) :
     · rintro v ⟨hv, _, hs⟩ x; exact ciSup_le fun w ↦ dominated hv hs w x
   · intro h x w; exact (dominated h.1.1 h.1.2.2 w x).trans (h.1.2.1 x)
 
-private def words [Fintype A] [DecidableEq A] : ℕ → Finset (List A)
-  | 0 => {[]}
-  | n+1 => insert [] (univ.biUnion fun i ↦ (words n).image (List.cons i))
-
-private lemma mem_words [Fintype A] [DecidableEq A] (n : ℕ) (w : List A) :
-    w ∈ words n ↔ w.length ≤ n := by
-  induction n generalizing w with
-  | zero => simp [words]
-  | succ n ih => cases w with
-    | nil => simp [words]
-    | cons i w => simp [words, ih]
-
 /-- **Finite-horizon reserve for a switching system.**
 At a state $x$ and horizon $n$, take the supremum of the payoffs of all words of length at most
 $n$, including the empty word. For finitely many actions this is a finite maximum; for arbitrary
@@ -96,35 +85,23 @@ Source: defined here. -/
 @[expose] noncomputable def horizon (T : A → X → X) (c : A → X → ℝ) (a : X → ℝ) (n : ℕ)
     (x : X) : ℝ := sSup ((fun w ↦ payoff T c a w x) '' {w | w.length ≤ n})
 
-private lemma finite_max [Fintype A] [DecidableEq A] (n : ℕ) (x : X) :
-    horizon T c a n x = (words n).sup' (show (words n : Finset (List A)).Nonempty from
-      ⟨[], (mem_words n []).mpr (Nat.zero_le n)⟩) (fun w ↦ payoff T c a w x) := by
-  rw [Finset.sup'_eq_csSup_image]; unfold horizon
-  congr 2; ext w; exact (mem_words n w).symm
-
 private lemma horizon_greatest [Finite A] (n : ℕ) (x : X) :
     IsGreatest ((fun w ↦ payoff T c a w x) '' {w | w.length ≤ n}) (horizon T c a n x) := by
-  classical
-  let _ := Fintype.ofFinite A
-  rw [finite_max]; constructor
-  · obtain ⟨w, hw, eq⟩ := Finset.exists_mem_eq_sup' (s := words n)
-      (show (words n : Finset (List A)).Nonempty from ⟨[], (mem_words n []).mpr (Nat.zero_le n)⟩)
-      (fun w ↦ payoff T c a w x)
-    exact ⟨w, (mem_words n w).mp hw, eq.symm⟩
-  · rintro _ ⟨w, hw, rfl⟩
-    exact le_sup' (fun z ↦ payoff T c a z x) ((mem_words n w).mpr hw)
+  have ne : ({w : List A | w.length ≤ n} : Set (List A)).Nonempty := ⟨[], Nat.zero_le n⟩
+  exact (ne.image _).isGreatest_csSup ((List.finite_length_le A n).image _)
 
 private lemma horizon_cont [TopologicalSpace X] [Finite A] (hT : ∀ i, Continuous (T i))
     (hc : ∀ i, Continuous (c i)) (ha : Continuous a) (n : ℕ) : Continuous (horizon T c a n) := by
   classical
-  let _ := Fintype.ofFinite A
   have H (w : List A) : Continuous (payoff T c a w) := by
     induction w with
     | nil => exact ha
     | cons i w ih => exact (hc i).add (ih.comp (hT i))
-  simp_rw [show horizon T c a n = fun x ↦ (words n).sup' _ (fun w ↦ payoff T c a w x) from
-    funext (finite_max n)]
-  exact Continuous.finset_sup'_apply _ fun w _ ↦ H w
+  let W := (List.finite_length_le A n).toFinset
+  have hW : W.Nonempty := ⟨[], by simp [W]⟩
+  have eqn : horizon T c a n = fun x ↦ W.sup' hW (fun w ↦ payoff T c a w x) := by
+    funext x; rw [Finset.sup'_eq_csSup_image]; simp [horizon, W]
+  rw [eqn]; exact Continuous.finset_sup'_apply hW (fun w _ ↦ H w)
 
 /-- **A single block test gives a finite, continuous least reserve.**
 For finitely many continuous state maps and real step costs on a topological space and a
