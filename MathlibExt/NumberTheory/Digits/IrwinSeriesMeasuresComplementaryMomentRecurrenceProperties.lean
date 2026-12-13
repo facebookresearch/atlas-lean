@@ -228,16 +228,24 @@ private theorem digit_gap_nonneg {b d : ℕ} {v : ℕ → ℕ → ℝ} (hb : 1 <
   have hr : (a : ℝ) + 1 ≤ b := by exact_mod_cast (by omega : a + 1 ≤ b)
   linarith
 
+/-- Assume `1 < b` and that `v` satisfies `ComplementaryMomentRecurrence b d v`. For row `j + 1`
+and degree `m`, the gap residual is at least the translate by the omitted digit of the gap of
+row `j`, plus the weighted digit sum of row `j + 1`. -/
+private theorem gap_residual_succ_ge_add {b d : ℕ} {v : ℕ → ℕ → ℝ} (hb : 1 < b)
+    (hv : ComplementaryMomentRecurrence b d v) (j m : ℕ) :
+    translate (omitted b d) (gap (v j)) m +
+        ∑ a ∈ digits b (omitted b d), ((b : ℝ) - 1 - a) * translate a (v (j + 1)) m ≤
+      residual (digits b (omitted b d)) ((b : ℝ) ^ (m + 2)) (gap (v (j + 1))) m := by
+  rw [gap_residual_eq hb hv, forcing, forcing, translate_gap]
+  have he : (omitted b d : ℝ) + 1 ≤ b := by exact_mod_cast omitted_lt hb
+  have ht := translate_nonneg (moment_nonneg hb hv j) (omitted b d) m
+  linarith [mul_nonneg (sub_nonneg.mpr he) ht]
+
 private theorem gap_residual_succ_ge {b d : ℕ} {v : ℕ → ℕ → ℝ} (hb : 1 < b)
     (hv : ComplementaryMomentRecurrence b d v) (j m : ℕ) :
     translate (omitted b d) (gap (v j)) m ≤
       residual (digits b (omitted b d)) ((b : ℝ) ^ (m + 2)) (gap (v (j + 1))) m := by
-  rw [gap_residual_eq hb hv, forcing, forcing, translate_gap]
-  have hs := digit_gap_nonneg hb hv (j + 1) m
-  have ht := translate_nonneg (moment_nonneg hb hv j) (omitted b d) m
-  have he : (1 : ℝ) + omitted b d ≤ b := by
-    exact_mod_cast (by have := omitted_lt (d := d) hb; omega : 1 + omitted b d ≤ b)
-  nlinarith only [hs, ht, he]
+  linarith [gap_residual_succ_ge_add hb hv j m, digit_gap_nonneg hb hv (j + 1) m]
 
 private theorem gap_nonneg {b d : ℕ} {v : ℕ → ℕ → ℝ} (hb : 1 < b)
     (hv : ComplementaryMomentRecurrence b d v) (j : ℕ) : ∀ m, 0 ≤ gap (v j) m := by
@@ -276,12 +284,12 @@ private theorem digit_gap_pos {b d : ℕ} {v : ℕ → ℕ → ℝ} (hb : 1 < b)
 private theorem gap_pos {b d : ℕ} {v : ℕ → ℕ → ℝ} (hb : 1 < b) (hd : d < b)
     (hv : ComplementaryMomentRecurrence b d v) (j m : ℕ)
     (he : ¬(b = 2 ∧ d = 1 ∧ j = 0)) : 0 < gap (v j) m := by
+  apply pos_of_residual (coeff_lt hb (omitted_lt (d := d) hb) (m + 1)) (gap_nonneg hb hv j)
   by_cases h : b = 2 ∧ d = 1
   · obtain ⟨rfl, rfl⟩ := h
     cases j with
     | zero => exact (he ⟨rfl, rfl, rfl⟩).elim
     | succ j =>
-      apply pos_of_residual (coeff_lt hb (omitted_lt hb) (m + 1)) (gap_nonneg hb hv _)
       rw [gap_residual_eq hb hv]
       have hg := translate_nonneg (gap_nonneg hb hv j) 0 m
       have hp := moment_pos hb hv j m
@@ -293,20 +301,11 @@ private theorem gap_pos {b d : ℕ} {v : ℕ → ℕ → ℝ} (hb : 1 < b) (hd :
       linarith only [hg, hp]
   · cases j with
     | zero =>
-      apply pos_of_residual (coeff_lt hb (omitted_lt hb) (m + 1)) (gap_nonneg hb hv 0)
       rw [gap_residual_eq hb hv]
       simpa [forcing, pow_succ'] using digit_gap_pos hb hd hv h 0 m
     | succ j =>
-      apply pos_of_residual (coeff_lt hb (omitted_lt hb) (m + 1)) (gap_nonneg hb hv _)
-      rw [gap_residual_eq hb hv]
-      have hs := digit_gap_pos hb hd hv h (j + 1) m
       have hg := translate_nonneg (gap_nonneg hb hv j) (omitted b d) m
-      have ht := translate_nonneg (moment_nonneg hb hv j) (omitted b d) m
-      have he' : (1 : ℝ) + omitted b d ≤ b := by
-        exact_mod_cast (by have := omitted_lt (d := d) hb; omega : 1 + omitted b d ≤ b)
-      simp only [forcing]
-      rw [translate_gap] at hg
-      nlinarith only [hs, hg, ht, he']
+      linarith [gap_residual_succ_ge_add hb hv j m, digit_gap_pos hb hd hv h (j + 1) m]
 
 private theorem moment_le_base {b d : ℕ} {v : ℕ → ℕ → ℝ} (hb : 1 < b)
     (hv : ComplementaryMomentRecurrence b d v) (j m : ℕ) : v j m ≤ b := by
@@ -377,8 +376,7 @@ private theorem decreasing {b d : ℕ} {v : ℕ → ℕ → ℝ} (hb : 1 < b) (h
     intro m hm
     change translate (omitted b d) (v 0) m < (b : ℝ) ^ (m + 1)
     have hb' : 0 < (b : ℝ) := by exact_mod_cast (by omega : 0 < b)
-    have he : (omitted b d : ℝ) + 1 ≤ b := by
-      exact_mod_cast (by have := omitted_lt (d := d) hb; omega : omitted b d + 1 ≤ b)
+    have he : (omitted b d : ℝ) + 1 ≤ b := by exact_mod_cast omitted_lt hb
     have hp : (b : ℝ) * ((omitted b d : ℝ) + 1) ^ m ≤ (b : ℝ) ^ (m + 1) := by
       rw [pow_succ']
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) he m) hb'.le
