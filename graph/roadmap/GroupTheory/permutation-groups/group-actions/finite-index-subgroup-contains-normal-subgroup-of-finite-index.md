@@ -2,14 +2,16 @@
 
 Let $G$ be a [group](../../group-basics/group.md) and let $H$ be a [subgroup](../../group-basics/subgroup.md) of $G$ of finite [index](../../group-basics/cosets-index-and-normality/subgroup-index.md). Then $G$ has a [normal subgroup](../../group-basics/normal-subgroup.md) $N$ of finite index with $N \subseteq H$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Group](../../group-basics/group.md)
 - [Subgroup](../../group-basics/subgroup.md)
 - [Index of a subgroup](../../group-basics/cosets-index-and-normality/subgroup-index.md)
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [A group action is a homomorphism to the symmetric group](action-as-homomorphism-to-symmetric-group.md)
 - [The kernel of a homomorphism from a group is a normal subgroup](../../group-basics/homomorphisms-and-isomorphism-theorems/kernel-is-normal.md)
