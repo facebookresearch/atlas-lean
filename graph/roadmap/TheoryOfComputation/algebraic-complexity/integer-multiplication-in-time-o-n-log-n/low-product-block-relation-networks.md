@@ -12,6 +12,10 @@ For a family of relations $R_y$ on $G$ indexed by the $n$-bit words $y$, a pair 
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - OpenAI, [blocks, networks, degrees, bounded networks, relations, attained outputs and good pairs](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/MultitapeWeakETH/Tables.lean#L11-L49), [words, the low product word and errors](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/MultitapeWeakETH/Machine.lean#L11-L17) and [density over input pairs](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/MultitapeWeakETH/Machine.lean#L90-L93).

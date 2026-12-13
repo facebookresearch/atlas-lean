@@ -6,7 +6,7 @@ For each fixed finite multitape machine whose choice set is finite and nonempty,
 
 Assume power-saving Weak ETH. Fix one such machine with the following soundness condition: for every $n,T$, schedule, input pair and output word, if that schedule yields a timely accepting run writing that output, the output is the exact low product word. No approximation allowance is made on accepting outputs.
 
-There are a real $c>0$ and natural $n_0$ such that for every $n\ge n_0$ and deadline $T$, if the fraction of the $2^{2n}$ input pairs having **some** timely accepting schedule whose accepting configuration writes an $n$-bit output word on the designated interval is at least $2^{-n/100}$, then $T\ge c n\sqrt{\log_2 n}$. The choice witness may depend on the input. The constants need not equal those in the randomized clause.
+There are a real $c>0$ and natural $n_0$ such that for every $n\ge n_0$ and deadline $T$, if the fraction of the $2^{2n}$ input pairs having **some** timely accepting schedule whose accepting configuration writes an $n$-bit output word on the designated interval is at least $2^{-n/100}$, then $T\ge c n\sqrt{\log_2 n}$. The choice witness may depend on the input.
 
 ## Depends on
 

@@ -13,18 +13,15 @@ $$
 2^{-n/100-A(1+T/b)}.
 $$
 
-The constants $D$ and $A$ depend only on the machine. In the first case the schedule is the same for all the counted input pairs; in the second the schedule may depend on the input pair, and soundness is what makes the output unique.
+The constants $D$ and $A$ depend only on the machine. In the first case the schedule is the same for all the counted input pairs; in the second the schedule may depend on the input pair.
 
 ## Depends on
 
 - [Block relation networks for the low product bits](low-product-block-relation-networks.md)
-- The local tape/schedule semantics above.
 
 ## Proof depends on
 
-- The run of a schedule frozen at its first halting test, so that a timely accepting run is a frozen run that stops by the deadline in an accepting state.
-- The coarse trace of a run: time cut into $\lfloor T/b\rfloor+1$ epochs of length $b$ and, for each tape and epoch, the change by $-1$, $0$ or $1$ of the block of $b$ cells holding its head, so that there are at most $3^{k(\lfloor T/b\rfloor+1)}$ traces for a machine with $k$ tapes; and a choice of one trace shared by a large part of the successful input pairs.
-- The network of consecutive uses of tape blocks and of the controller along a common trace, with its degree and width bounds, and local tables testing the input, the frozen epochs and the output.
+None.
 
 ## Expansion
 

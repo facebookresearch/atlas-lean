@@ -13,13 +13,10 @@ The constants $c$ and $m_0$ depend only on $D$, uniformly over the widths, the n
 ## Depends on
 
 - [Block relation networks for the low product bits](low-product-block-relation-networks.md)
-- The power-saving Weak ETH hypothesis above.
 
 ## Proof depends on
 
-- A deterministic multitape machine for width-three CNF satisfiability within the forbidden power-saving time bound, built from a characteristic-zero port (a family of strongly connected regular graphs with a quadratic distance inequality for configurations realizable over the algebraic closure of $\mathbb Q$); so under power-saving Weak ETH no such port exists.
-- The size lower bound, from the absence of a characteristic-zero port, for block relation networks whose vertex tables take values in the algebraic closure of $\mathbb Q$ and contract, on a good pair, to a single nonzero output within $n/100$ errors of the low product word.
-- The realization of every relation on a fixed network by field-valued vertex tables over an infinite field whose contraction is nonzero exactly at the attained outputs.
+None.
 
 ## Expansion
 
