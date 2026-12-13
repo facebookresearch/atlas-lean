@@ -11,7 +11,7 @@ Choose a generator $\sigma$ of $G$. For $1\le j\le p$, let $V_j$ denote the inde
 
 - [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) and [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) specify the group and the underlying space of its representation over $F$.
 - [Jordan block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md), [Indecomposable modules](../../../../GroupTheory/group-rings/projective-modules-over-group-rings/is-indecomposable.md) and [Fixed points of an action](../../../../GroupTheory/permutation-groups/group-actions/fixed-points-of-an-action.md) specify the block types and fixed spaces used to count summands in Fleischmann–Sezer–Shank–Woodcock (v1, p. 2).
-- [The fixed subring of a group action](../../invariants-of-finite-groups/fixed-subring.md) and [Graded Algebra](../../../commutative-rings/homogeneous-ideals-and-their-radicals/graded-algebra.md) specify the invariant subalgebra and the degree used in the representation's Noether number (v1, p. 1).
+- [The fixed subring of a group action](../../invariants-of-finite-groups/fixed-subring.md) describes the elements fixed by $G$, so in the polynomial grading of $F[W]$ (v1, p. 1) the degree-$d$ invariants are the elements of $\operatorname{Sym}^d_F(W^*)$ fixed by $G$.
 
 ## Proof depends on
 
