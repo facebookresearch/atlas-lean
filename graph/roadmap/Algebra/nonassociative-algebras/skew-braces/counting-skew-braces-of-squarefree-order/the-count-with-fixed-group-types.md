@@ -1,6 +1,6 @@
-# The number of skew braces with prescribed group types
+# The number of skew braces of squarefree order with prescribed group types
 
-Let $n\ge1$ be squarefree, meaning that no prime square divides $n$. Fix two groups of order $n$: $A$ is the prescribed **additive** group and $M$ the prescribed **multiplicative** group. Write $b(M,A)$ for the number of isomorphism classes of skew left braces $(B,+,*)$ with $(B,+)\cong A$ and $(B,*)\cong M$. The law is $a*(b+c)=(a*b)+(-a)+(a*c)$, in that order; addition need not be commutative. An isomorphism of braces is one bijection preserving both laws.
+Let $n\ge1$ be squarefree, meaning that no prime square divides $n$. Fix two groups of order $n$: $A$ is the prescribed **additive** group and $M$ the prescribed **multiplicative** group. The count $b(M,A)$ is taken up to brace isomorphism among skew left braces $(B,+,*)$ whose multiplicative group is isomorphic to $M$ and whose additive group is isomorphic to $A$. The law is $a*(b+c)=(a*b)+(-a)+(a*c)$, in that order; addition need not be commutative. An isomorphism of braces is one bijection preserving both laws.
 
 Use the squarefree-group presentations of Lemma 2.1:
 
@@ -45,8 +45,8 @@ Represent the two prescribed group types separately and count automorphism orbit
 
 ## Related results
 
-- [Brace laws on a fixed group up to isomorphism](https://github.com/facebookresearch/atlas-lean/blob/c7f84fd7654a879340986c59ad8bd41d5e75788c/graph/roadmap/Algebra/nonassociative-algebras/skew-braces/constructing-skew-braces-from-regular-subgroups/isomorphism-and-automorphism-conjugacy.md) (#44657) identifies brace isomorphism with automorphism-conjugacy of regular subgroups; Theorem 2.2 evaluates the number of orbits in squarefree order.
-- [When the two brace laws give the same element orders](https://github.com/facebookresearch/atlas-lean/blob/db4b7c62650731f717a841efbc0c0807f39319dc/graph/roadmap/Algebra/nonassociative-algebras/skew-braces/element-orders-in-finite-left-braces/matching-element-orders.md) compares individual orders in a finite left brace under a prime-power rank hypothesis rather than counting isomorphism classes.
+- [Brace laws on a fixed group up to isomorphism](https://github.com/facebookresearch/atlas-lean/blob/c7f84fd7654a879340986c59ad8bd41d5e75788c/graph/roadmap/Algebra/nonassociative-algebras/skew-braces/constructing-skew-braces-from-regular-subgroups/isomorphism-and-automorphism-conjugacy.md) identifies brace isomorphism with automorphism-conjugacy of regular subgroups; Theorem 2.2 evaluates the number of orbits in squarefree order.
+- [When the two brace laws give the same element orders](https://github.com/facebookresearch/atlas-lean/blob/97081aa0ba4832dbcff39b5e790666a8535ffdad/graph/roadmap/Algebra/nonassociative-algebras/skew-braces/element-orders-in-finite-left-braces/matching-element-orders.md) compares individual orders in a finite left brace under a prime-power rank hypothesis rather than counting isomorphism classes.
 
 ## Sources
 
