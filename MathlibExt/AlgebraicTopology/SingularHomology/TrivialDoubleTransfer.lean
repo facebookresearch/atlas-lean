@@ -55,9 +55,6 @@ private def chainsCofan : IsColimit (BinaryCofan.mk ((chains V).map (sheet X fal
     preservesColimitsOfShape_of_equiv (Discrete.equivalence Equiv.ulift.{u}) (chains V)
   exact mapIsColimitOfPreservesOfIsColimit (chains V) _ _ (spaceCofan X)
 
-private lemma double_zero {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (a : M) : a + a = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 by decide, zero_smul]
-
 private lemma sheet_proj (b : Bool) :
     (chains V).map (sheet X b) ≫ (chains V).map π[X] = 𝟙 _ :=
   ((chains V).map_comp _ _).symm.trans ((chains V).map_id X)
@@ -70,7 +67,7 @@ private lemma sheet_swap (b : Bool) :
 def sequence : ShortComplex (ChainComplex (ModuleCat.{u} (ZMod 2)) ℕ) :=
   let C := (singularChainComplexFunctor.{u} (ModuleCat.{u} (ZMod 2))).obj V
   ShortComplex.mk (C.map (sheet X false) + C.map (sheet X true))
-    (C.map π[X]) (by rw [Preadditive.add_comp, sheet_proj, sheet_proj]; exact double_zero _)
+    (C.map π[X]) (by rw [Preadditive.add_comp, sheet_proj, sheet_proj]; exact ZModModule.add_self _)
 
 /- The chosen chain section uses the first sheet. The complementary coordinate reads the second. -/
 @[no_expose] def firstSheetSplitting : (sequence X V).Splitting := by
@@ -91,7 +88,7 @@ def sequence : ShortComplex (ChainComplex (ModuleCat.{u} (ZMod 2)) ℕ) :=
     · change b ≫ _ = b ≫ _
       rw [Preadditive.comp_add, ← Category.assoc, br, Category.id_comp, ← Category.assoc,
         sheet_proj, Category.id_comp, Category.comp_id]
-      rw [add_comm a b, add_assoc, double_zero, add_zero]
+      rw [add_comm a b, add_assoc, ZModModule.add_self, add_zero]
 
 lemma firstSheetSplitting_section :
     let C := (singularChainComplexFunctor.{u} (ModuleCat.{u} (ZMod 2))).obj V
@@ -164,7 +161,7 @@ theorem exchange_section (n : ℕ) :
     (𝟙 ((C.obj (TopCat.of (X × Bool))).homology n) + homologyMap (C.map (exchange X)) n) at a
   rw [← Category.assoc, hs, Category.id_comp, Preadditive.comp_add, Category.comp_id] at a
   change _ = s + homologyMap tau n
-  rw [a, ← add_assoc, double_zero, zero_add]
+  rw [a, ← add_assoc, ZModModule.add_self, zero_add]
 
 /-- **A section invariant under sheet exchange exists only in vanishing homology.**
 Let $p:X\times\{0,1\}\to X$ be the trivial double cover, and let $e$ exchange its sheets.
