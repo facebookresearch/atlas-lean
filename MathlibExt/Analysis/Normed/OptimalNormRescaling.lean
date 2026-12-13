@@ -13,9 +13,9 @@ public import Mathlib.Analysis.Normed.Operator.NNNorm
 /-!
 # Optimal scalar calibration of two equivalent norms
 
-For a linear isomorphism the largest and smallest stretches govern uniform relative error
-under rescaling. Their arithmetic mean determines the unique minimax scale, whether or not
-any vector attains either extremum. In finite dimensions both stretches are attained.
+For a continuous linear isomorphism between nonzero real normed spaces, let $m$ and $M$ be the
+infimum and supremum of unit-vector stretches. The unique scale minimizing uniform relative error
+is $2/(M+m)$, whether or not either bound is attained. In finite dimensions both are attained.
 -/
 
 public section
