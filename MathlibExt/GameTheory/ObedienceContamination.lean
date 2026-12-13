@@ -60,11 +60,11 @@ theorem worst {I : Type*} [Fintype I] (p g : I → ℝ) (t : ℝ) (ht : 0 ≤ t)
     have bound := sum_le_sum (s := univ) (fun i _ => mul_le_mul_of_nonneg_left (low i) (nn i))
     simpa [← sum_mul, total] using bound
 
-/-- **All tolerable contamination levels.** Suppose a baseline recommendation distribution
-is obedient. For each deviation $j$ let $S_j$ be its nonnegative baseline slack and $m_j$
-its worst outcome slack. A fraction $t∈[0,1]$ is safe against every contaminating law exactly
-when $t≤S_j/(S_j-m_j)$ for each $j$ with $m_j<0$. Nonnegative minima impose no restriction.
-In particular a binding baseline constraint with a negative outcome allows no positive
+/-- **All tolerable contamination levels.** Suppose a baseline recommendation distribution on
+finitely many outcomes is obedient. For each deviation $j$ let $S_j$ be its nonnegative baseline
+slack and $m_j$ its worst outcome slack. A fraction $t∈[0,1]$ is safe against every contaminating
+law exactly when $t≤S_j/(S_j-m_j)$ for each $j$ with $m_j<0$. Nonnegative minima impose no
+restriction. In particular a binding baseline constraint with a negative outcome allows no positive
 contamination. The extremizing outcome need not be the same for different deviations.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
