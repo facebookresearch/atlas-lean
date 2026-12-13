@@ -69,6 +69,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Brownian Dyadic Control](part-17/brownian-dyadic-control/README.md)
 - [Brownian Finite Dimensional](part-17/brownian-finite-dimensional/README.md)
 - [Brownian Kolmogorov Tail](part-17/brownian-kolmogorov-tail/README.md)
+- [Brownian Last Zero](part-17/brownian-last-zero/README.md)
 - [Brownian Modification Law](part-17/brownian-modification-law/README.md)
 - [Brownian Moment Bound](part-17/brownian-moment-bound/README.md)
 - [Brownian Product Process](part-17/brownian-product-process/README.md)
@@ -150,3 +151,5 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Finite single-server queue occupancy from two prescribed Poisson clocks](part-17/finite-single-server-queue-models.md)
 - [Rounded Ratio](part-17/rounded-ratio-consistent.md)
 - [Midpoint Median Majority](part-17/two-copy-majority-median-failure.md)
+- [Maximal couplings realize statistical distance](part-17/maximal-discrete-coupling.md)
+- [Sharp quarter bound for a fair binomial split](part-17/integral-min-sub-of-has-law-fair-binomia.md)

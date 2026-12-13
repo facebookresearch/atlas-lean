@@ -36,9 +36,7 @@ label each vertex independently with a fair bit. The probability that at least h
 edges have differently labeled endpoints is at least $1/(2m)$.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, version of 6 Dec 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The probability bound is proved here:
-the expected cut has size $m/2$, a failed cut has twice its size at most $m-1$, and no cut
-has more than $m$ edges. Summing these inequalities gives success probability at least $1/(2m)$. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The probability bound is proved here. -/
 theorem le_measureReal_fairLaw_half_le_cutCount (hm : 0 < G.edgeFinset.card) :
     1 / (2 * (G.edgeFinset.card : ℝ)) ≤
       (fairLaw V).real {x | G.edgeFinset.card ≤ 2 * cutCount G x} := by
@@ -77,10 +75,8 @@ the probability that at least one of the cuts crosses at least half the edges is
 $1-2^{-k}$.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, version of 6 Dec 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The $2mk$-trial bound is proved here:
-independence makes the probability of missing on every cut the product of the miss probabilities.
-Each block of $2m$ cuts misses with probability at most $e^{-1}<1/2$. For $k=0$ the stated
-lower bound is zero. No running-time bound is asserted. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The $2mk$-trial bound is proved here.
+For $k=0$ the stated lower bound is zero. No running-time bound is asserted. -/
 theorem le_measureReal_fairRuns_exists_half_le_cutCount (hm : 0 < G.edgeFinset.card) (k : ℕ) :
     1 - (1 / 2 : ℝ) ^ k ≤ (Measure.pi fun _ : Fin (2 * G.edgeFinset.card * k) => fairLaw V).real
       {ω | ∃ i, G.edgeFinset.card ≤ 2 * cutCount G (ω i)} := by
