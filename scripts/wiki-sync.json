@@ -127321,7 +127321,7 @@
 "MathlibExt.GraphTheory.AbelianSpokeGraphFinitenessAIMOtherProblem50Wanted.spokeNorm": "48f28c9532bef29a",
 "MathlibExt.GraphTheory.AcyclicChromaticMaxDegreeErdosProblem797Wanted.IsAcyclicColoring": "1ba516144b1221dc",
 "MathlibExt.GraphTheory.AcyclicChromaticMaxDegreeErdosProblem797Wanted.acyclicChromaticSubquadratic": "6c06c523342e813f",
-"MathlibExt.GraphTheory.AcyclicChromaticMaxDegreeErdosProblem797Wanted.acyclicChromaticSubquadratic_holds": "ca3f806bed35d7c8",
+"MathlibExt.GraphTheory.AcyclicChromaticMaxDegreeErdosProblem797Wanted.acyclicChromaticSubquadratic_holds": "66c3780065e02b93",
 "MathlibExt.GraphTheory.AlephOneChromaticCyclesThroughEdgeErdosProblem737Wanted.alephOneChromaticEdgeInAllLargeCycles": "24dc86b1b64161ec",
 "MathlibExt.GraphTheory.AlephOneChromaticCyclesThroughEdgeErdosProblem737Wanted.alephOneChromaticEdgeInAllLargeCycles_holds": "52a2bfc5627a7721",
 "MathlibExt.GraphTheory.AlephOneChromaticInfinitelyConnectedErdosProblem1067Wanted.IsInfinitelyConnected": "01afe92f7d297c04",
