@@ -30,7 +30,8 @@ namespace MathlibExt.CirclePathMean
 /-- **An extra fraction of a period can be traversed without changing any periodic average.**
 For $0\le d\le1$ there is a continuous strictly increasing clock $T$ from $T(0)=0$ to
 $T(1)=1+d$ such that $\int_0^1 H(T(t))\,dt=\int_0^1 H(t)\,dt$ for every continuous
-one-periodic function $H$ with values in a real normed space.
+one-periodic function $H$ with values in a real normed space. The integrals are Bochner integrals,
+taken to be zero when the target space is not complete.
 
 Source: proved here. -/
 theorem exists_period_preserving_clock {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
