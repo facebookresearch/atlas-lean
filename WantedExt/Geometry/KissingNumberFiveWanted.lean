@@ -13,13 +13,13 @@ public import MathlibExt.Geometry.Spherical.SphericalCodeMaximumAndRate
 public import MathlibExt.Geometry.KissingNumberFiveFortyLeSphericalCodeMaximumFiveHalf
 
 /-!
-# Bounds for the five-dimensional kissing number
+# Bounds and conjecture for the five-dimensional kissing number
 
 The kissing number in dimension five is the supremum of the cardinalities of finite sets of
-unit vectors in `ℝ⁵` with pairwise inner products at most `1/2` for distinct vectors. The bound
-below and `forty_le_sphericalCodeMaximum_five_half`, proved in
-`MathlibExt.Geometry.KissingNumberFiveFortyLeSphericalCodeMaximumFiveHalf`, do not assert that
-either endpoint is optimal.
+unit vectors in `ℝ⁵` with pairwise inner products at most `1/2` for distinct vectors. The proved
+lower bound `forty_le_sphericalCodeMaximum_five_half` and the wanted upper bound below give the
+published interval from forty to forty-four. The second wanted statement records the open
+conjecture that the lower endpoint is exact; it is not a proof of that conjecture.
 
 ## References
 
@@ -44,5 +44,18 @@ Source: Mittelmann and Vallentin, *High-accuracy semidefinite programming bounds
 numbers*, Table 1. -/
 public theorem_wanted sphericalCodeMaximum_five_half_le_fortyFour :
     sphericalCodeMaximum 5 (1 / 2) ≤ 44
+
+/-- **Conjectural five-dimensional kissing number.** Let $A(5, 1/2)$ be the supremum, in the
+extended natural numbers, of the sizes of finite sets of unit vectors in $\mathbb{R}^5$ whose
+distinct vectors have inner product at most $1/2$. The conjecture is that $A(5, 1/2) = 40$.
+
+This is an open conjecture. H. Cohn and I. Rajagopal, *Variations on Five-Dimensional Sphere
+Packings*, Discrete & Computational Geometry **76**(3) (2026), Section 2, p. 1662, write that the
+five-dimensional kissing number "appears to be 40". D. Davis, P. Ivanisvili, T. Tao and
+contributors, *Optimization Constants in Mathematics*, constant 29 at revision
+`2d4c0317dcb1170f17f5eb1577bf8dbefbeccf50`, say that this equality is widely believed but has
+not been proved. -/
+public theorem_wanted sphericalCodeMaximum_five_half_eq_forty :
+    sphericalCodeMaximum 5 (1 / 2) = 40
 
 end MathlibExt.Geometry.SphericalCode
