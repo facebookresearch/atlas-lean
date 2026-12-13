@@ -17,7 +17,7 @@ open Finset Real
 open scoped BigOperators
 
 /-- **An active support face gives the exact worst mean inside a Pearson ball.**
-Take a positive reference law and a score. On a nonempty candidate face of mass $P$,
+Take a positive reference law on a finite set and a score. On a nonempty candidate face of mass $P$,
 write $m,v$ for the conditional mean and variance. If $s>0$ and $m-s$ separates the
 face from its complement, set the squared-density budget to $(v+s^2)/(Ps^2)$ (one
 plus Pearson divergence). The unique worst density ratio is proportional to the

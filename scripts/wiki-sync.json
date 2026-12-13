@@ -142698,6 +142698,7 @@
 "MathlibExt.Probability.measureReal_weightLaw_singleton": "0435d656b67194de",
 "MathlibExt.Probability.mul_lt_setIntegral_Ioi_id": "83c530f6b894db86",
 "MathlibExt.Probability.one_sub_rpow_le_mul_div": "a2b6d6077950d70a",
+"MathlibExt.Probability.pearson_face_score_bound": "ebb08e48919583f5",
 "MathlibExt.Probability.pgf": "ed009fea01999b73",
 "MathlibExt.Probability.pgf_add_of_indepFun": "0a8744ace1ed62c9",
 "MathlibExt.Probability.pgf_eq_tsum": "59c80a315f28d161",
