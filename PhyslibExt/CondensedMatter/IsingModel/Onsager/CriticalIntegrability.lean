@@ -95,6 +95,23 @@ lemma ons_criticalLogBound_nonneg (y : ℝ) :
   have h2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   positivity
 
+private lemma ons_one_sub_cos_pos_Icc {k : ℝ}
+    (hk : k ∈ Set.Icc (-Real.pi) Real.pi) (hk0 : k ≠ 0) :
+    0 < 1 - Real.cos k := by
+  have hbnonneg : 0 ≤ 1 - Real.cos k := by
+    linarith [Real.cos_le_one k]
+  apply lt_of_le_of_ne hbnonneg
+  intro hbzero
+  have hcos : Real.cos k = 1 := by linarith
+  have habs : |k| ≤ Real.pi := by
+    rw [abs_le]
+    exact hk
+  have hz : k = 0 :=
+    (Real.cos_eq_one_iff_of_lt_of_lt
+      (by rw [abs_le] at habs; linarith [Real.pi_pos])
+      (by rw [abs_le] at habs; linarith [Real.pi_pos])).mp hcos
+  exact hk0 hz
+
 lemma ons_log_gInt_bound
     (beta k1 k2 : ℝ)
     (hslo : (1 / 2 : ℝ) ≤ Real.sinh (2 * beta))
@@ -105,21 +122,8 @@ lemma ons_log_gInt_bound
   let s := Real.sinh (2 * beta)
   let a := 2 - Real.cos k1 - Real.cos k2
   let b := 1 - Real.cos k2
-  have hbnonneg : 0 ≤ b := by
-    dsimp [b]
-    linarith [Real.cos_le_one k2]
-  have hbpos : 0 < b := by
-    apply lt_of_le_of_ne hbnonneg
-    intro hbzero
-    have hcos : Real.cos k2 = 1 := by dsimp [b] at hbzero; linarith
-    have habs : |k2| ≤ Real.pi := by
-      rw [abs_le]
-      exact hk2
-    have hz : k2 = 0 := by
-      exact (Real.cos_eq_one_iff_of_lt_of_lt
-        (by rw [abs_le] at habs; linarith [Real.pi_pos])
-        (by rw [abs_le] at habs; linarith [Real.pi_pos])).mp hcos
-    exact hk20 hz
+  have hbpos : 0 < b := ons_one_sub_cos_pos_Icc hk2 hk20
+  have hbnonneg : 0 ≤ b := hbpos.le
   have hab : b ≤ a := by
     dsimp [a, b]
     linarith [Real.cos_le_one k1]
@@ -186,6 +190,12 @@ lemma ons_eventually_sinh_bounds :
 
 /-! ## B. Inner integrals -/
 
+/-- A point of the interval `Ι (-π) π` lies in `[-π, π]`. -/
+private lemma ons_mem_Icc_of_mem_uIoc {k : ℝ} (hk : k ∈ Ι (-Real.pi) Real.pi) :
+    k ∈ Set.Icc (-Real.pi) Real.pi := by
+  have hk' := Set.uIoc_subset_uIcc hk
+  rwa [Set.uIcc_of_le (by linarith [Real.pi_pos])] at hk'
+
 lemma ons_inner_integral_tendsto_betaC (k1 : ℝ) :
     Filter.Tendsto
       (fun beta : ℝ => ∫ k2 in (-Real.pi)..Real.pi,
@@ -203,27 +213,12 @@ lemma ons_inner_integral_tendsto_betaC (k1 : ℝ) :
   · filter_upwards [ons_eventually_sinh_bounds] with beta hbeta
     filter_upwards [MeasureTheory.volume.ae_ne (0 : ℝ)] with k2 hk20 hk2
     rw [Real.norm_eq_abs]
-    have hk2' := Set.uIoc_subset_uIcc hk2
-    rw [Set.uIcc_of_le (by linarith [Real.pi_pos])] at hk2'
+    have hk2' := ons_mem_Icc_of_mem_uIoc hk2
     exact ons_log_gInt_bound beta k1 k2 hbeta.1 hbeta.2 hk2' hk20
   · exact ons_intervalIntegrable_criticalLogBound
   · filter_upwards [MeasureTheory.volume.ae_ne (0 : ℝ)] with k2 hk20 hk2
-    have hbpos : 0 < 1 - Real.cos k2 := by
-      have hbnonneg : 0 ≤ 1 - Real.cos k2 := by
-        linarith [Real.cos_le_one k2]
-      apply lt_of_le_of_ne hbnonneg
-      intro hbzero
-      have hcos : Real.cos k2 = 1 := by linarith
-      have hk2mem := Set.uIoc_subset_uIcc hk2
-      rw [Set.uIcc_of_le (by linarith [Real.pi_pos])] at hk2mem
-      have habs : |k2| ≤ Real.pi := by
-        rw [abs_le]
-        exact hk2mem
-      have hz : k2 = 0 :=
-        (Real.cos_eq_one_iff_of_lt_of_lt
-          (by rw [abs_le] at habs; linarith [Real.pi_pos])
-          (by rw [abs_le] at habs; linarith [Real.pi_pos])).mp hcos
-      exact hk20 hz
+    have hk2' := ons_mem_Icc_of_mem_uIoc hk2
+    have hbpos := ons_one_sub_cos_pos_Icc hk2' hk20
     have hgpos : 0 < ons_gInt ons_betaC k1 k2 := by
       rw [ons_gInt_betaC]
       have hc : Real.cos k1 ≤ 1 := Real.cos_le_one k1
@@ -233,23 +228,6 @@ lemma ons_inner_integral_tendsto_betaC (k1 : ℝ) :
       unfold ons_gInt
       fun_prop
     exact (hc.log hgpos.ne').tendsto
-
-private lemma ons_one_sub_cos_pos_Icc {k : ℝ}
-    (hk : k ∈ Set.Icc (-Real.pi) Real.pi) (hk0 : k ≠ 0) :
-    0 < 1 - Real.cos k := by
-  have hbnonneg : 0 ≤ 1 - Real.cos k := by
-    linarith [Real.cos_le_one k]
-  apply lt_of_le_of_ne hbnonneg
-  intro hbzero
-  have hcos : Real.cos k = 1 := by linarith
-  have habs : |k| ≤ Real.pi := by
-    rw [abs_le]
-    exact hk
-  have hz : k = 0 :=
-    (Real.cos_eq_one_iff_of_lt_of_lt
-      (by rw [abs_le] at habs; linarith [Real.pi_pos])
-      (by rw [abs_le] at habs; linarith [Real.pi_pos])).mp hcos
-  exact hk0 hz
 
 lemma ons_inner_integral_continuous_near_betaC (beta : ℝ)
     (hslo : (1 / 2 : ℝ) ≤ Real.sinh (2 * beta))
@@ -268,13 +246,11 @@ lemma ons_inner_integral_continuous_near_betaC (beta : ℝ)
   · filter_upwards [] with k1'
     filter_upwards [MeasureTheory.volume.ae_ne (0 : ℝ)] with k2 hk20 hk2
     rw [Real.norm_eq_abs]
-    have hk2' := Set.uIoc_subset_uIcc hk2
-    rw [Set.uIcc_of_le (by linarith [Real.pi_pos])] at hk2'
+    have hk2' := ons_mem_Icc_of_mem_uIoc hk2
     exact ons_log_gInt_bound beta k1' k2 hslo hshi hk2' hk20
   · exact ons_intervalIntegrable_criticalLogBound
   · filter_upwards [MeasureTheory.volume.ae_ne (0 : ℝ)] with k2 hk20 hk2
-    have hk2' := Set.uIoc_subset_uIcc hk2
-    rw [Set.uIcc_of_le (by linarith [Real.pi_pos])] at hk2'
+    have hk2' := ons_mem_Icc_of_mem_uIoc hk2
     have hbpos := ons_one_sub_cos_pos_Icc hk2' hk20
     have hgpos : 0 < ons_gInt beta k1 k2 := by
       rw [ons_gInt_decompose]
@@ -308,8 +284,7 @@ lemma ons_inner_integral_norm_le (beta k1 : ℝ)
   · rw [ae_restrict_iff' measurableSet_uIoc]
     filter_upwards [MeasureTheory.volume.ae_ne (0 : ℝ)] with k2 hk20 hk2
     rw [Real.norm_eq_abs]
-    have hk2' := Set.uIoc_subset_uIcc hk2
-    rw [Set.uIcc_of_le (by linarith [Real.pi_pos])] at hk2'
+    have hk2' := ons_mem_Icc_of_mem_uIoc hk2
     exact ons_log_gInt_bound beta k1 k2 hslo hshi hk2' hk20
   · exact ons_intervalIntegrable_criticalLogBound
 
