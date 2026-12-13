@@ -37,12 +37,12 @@ def score {I : Type*} [Fintype I] (d e : I → ℝ) (a b : ℝ) (x : I → ℤ) 
   min ((∑ i,d i*(x i:ℝ))+a*k) ((∑ i,e i*(x i:ℝ))-b*k)
 
 /-- **A strict ordinary-outcome margin makes pivot rounding the entire price of the grid.**
-At the pivot take $a,b>0$. Each ordinary outcome gets either zero or all $N$ tickets
-according to the sign of $W_i=bd_i+ae_i$. Suppose the corresponding continuous pivot
-crossing $t$ lies in $[0,N)$. If every $|W_i|$ exceeds $a+b$ times the cheaper pivot
-rounding loss, these ordinary allocations are forced at every optimum. Only the lower
-and upper neighboring pivot counts can attain the maximum; both do exactly at a tie.
-The formula uses the unnormalized ticket score and permits zero rounding loss.
+At the pivot take $a,b>0$. Each of finitely many ordinary outcomes gets either zero or all $N$
+tickets according to the sign of $W_i=bd_i+ae_i$. Suppose the corresponding continuous pivot
+crossing $t$ lies in $[0,N)$. If every $|W_i|$ exceeds $a+b$ times the cheaper pivot rounding
+loss, these ordinary allocations are forced at every optimum. Only the lower and upper
+neighboring pivot counts can attain the maximum; both do exactly at a tie. The formula uses the
+unnormalized ticket score and permits zero rounding loss.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169. Vadhan uses acceptance advantages to distinguish laws. The shared
