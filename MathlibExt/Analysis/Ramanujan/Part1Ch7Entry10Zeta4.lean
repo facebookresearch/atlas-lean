@@ -47,12 +47,15 @@ private theorem diff_ncpow_aux (n : ℕ) (hn : 0 < n) :
   have h1 : Differentiable ℂ (fun r : ℂ => r + 1) := differentiable_id.add_const 1
   exact Differentiable.const_cpow h1 (Or.inl hn0)
 
+/-- A function `f : ℂ → ℂ` that is complex differentiable everywhere is meromorphic on
+`Set.univ`. -/
+private theorem meromorphicOn_univ_of_differentiable {f : ℂ → ℂ} (h : Differentiable ℂ f) :
+    MeromorphicOn f Set.univ :=
+  (Complex.analyticOnNhd_univ_iff_differentiable.mpr h).meromorphicOn
+
 private theorem mero_ncpow_aux (n : ℕ) (hn : 0 < n) :
-    MeromorphicOn (fun r : ℂ => Complex.cpow (n : ℂ) (r + 1)) Set.univ := by
-  have hdiff := diff_ncpow_aux n hn
-  have hanal : AnalyticOnNhd ℂ (fun r : ℂ => Complex.cpow (n : ℂ) (r + 1)) Set.univ :=
-    fun x _ => hdiff.analyticAt x
-  exact AnalyticOnNhd.meromorphicOn hanal
+    MeromorphicOn (fun r : ℂ => Complex.cpow (n : ℂ) (r + 1)) Set.univ :=
+  meromorphicOn_univ_of_differentiable (diff_ncpow_aux n hn)
 
 /-- The function `r ↦ sin (π * r / 2)` is differentiable on `ℂ`. -/
 theorem differentiable_sin_pi_mul_div_two :
@@ -76,19 +79,13 @@ private theorem mero_bstar_comp_aux :
     MeromorphicOn (fun r : ℂ => chapter7BernoulliStar (r + 1)) Set.univ := by
   unfold chapter7BernoulliStar
   have hadd1 : AnalyticOnNhd ℂ (fun r : ℂ => r + 1) Set.univ :=
-    fun x _ => diff_add1_aux.analyticAt x
-  have hGamma : MeromorphicOn (fun r : ℂ => Complex.Gamma ((r + 1) + 1)) Set.univ := by
-    have hinner_diff : Differentiable ℂ (fun r : ℂ => (r + 1) + 1) :=
-      diff_add1_aux.add_const 1
-    have hinner : AnalyticOnNhd ℂ (fun r : ℂ => (r + 1) + 1) Set.univ :=
-      fun x _ => hinner_diff.analyticAt x
-    exact MeromorphicOn.Gamma.comp_analyticOnNhd hinner (Set.mapsTo_univ _ _)
+    Complex.analyticOnNhd_univ_iff_differentiable.mpr diff_add1_aux
+  have hGamma : MeromorphicOn (fun r : ℂ => Complex.Gamma ((r + 1) + 1)) Set.univ :=
+    Meromorphic.Gamma.comp_analyticOnNhd (hadd1.add (analyticOnNhd_const (v := (1 : ℂ))))
   have hzeta : MeromorphicOn (fun r : ℂ => riemannZeta (r + 1)) Set.univ :=
     meromorphicOn_riemannZeta.comp_analyticOnNhd hadd1 (Set.mapsTo_univ _ _)
-  have hpow : MeromorphicOn (fun r : ℂ => Complex.cpow (2 * (Real.pi : ℂ)) (r + 1)) Set.univ := by
-    have hanal : AnalyticOnNhd ℂ (fun r : ℂ => Complex.cpow (2 * (Real.pi : ℂ)) (r + 1)) Set.univ :=
-      fun x _ => differentiable_two_mul_pi_cpow_add_one.analyticAt x
-    exact AnalyticOnNhd.meromorphicOn hanal
+  have hpow : MeromorphicOn (fun r : ℂ => Complex.cpow (2 * (Real.pi : ℂ)) (r + 1)) Set.univ :=
+    meromorphicOn_univ_of_differentiable differentiable_two_mul_pi_cpow_add_one
   have hconst : MeromorphicOn (fun _ : ℂ => (2 : ℂ)) Set.univ :=
     analyticOnNhd_const.meromorphicOn
   have hnum : MeromorphicOn
@@ -103,10 +100,10 @@ private theorem mero_bernoulli_side_aux (n : ℕ) (hn : 0 < n) :
   have hsub : MeromorphicOn (fun r : ℂ => Complex.cpow (n : ℂ) (r + 1) - 1) Set.univ :=
     hpow.sub analyticOnNhd_const.meromorphicOn
   have hsin : MeromorphicOn (fun r : ℂ => Complex.sin ((Real.pi : ℂ) * r / 2)) Set.univ :=
-    AnalyticOnNhd.meromorphicOn (fun x _ => differentiable_sin_pi_mul_div_two.analyticAt x)
+    meromorphicOn_univ_of_differentiable differentiable_sin_pi_mul_div_two
   have hB := mero_bstar_comp_aux
   have hden : MeromorphicOn (fun r : ℂ => (r + 1 : ℂ)) Set.univ :=
-    AnalyticOnNhd.meromorphicOn (fun x _ => diff_add1_aux.analyticAt x)
+    meromorphicOn_univ_of_differentiable diff_add1_aux
   exact ((hsub.mul hsin).mul hB).div hden
 
 private theorem pointwise_eq_aux (n : ℕ) (_hn : 0 < n) (r : ℂ) (hr0 : r ≠ 0)
