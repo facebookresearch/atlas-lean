@@ -13,13 +13,13 @@ With equality of polygons understood up to this translation:
 
 - [Lattice polygon](../../../../Geometry/discrete-geometry/part-01/pick-s-theorem/lat-poly.md) supplies the integer vertices; convexity and positive area give the two-dimensional polygons in the theorem.
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md) describes algebraic closedness; here $K$ itself is assumed algebraically closed.
-- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) gives $K[t]$, while the one-variable Laurent ring also permits negative integral powers of $t$.
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) gives $K[t]$, whereas [Laurent polynomials](../../../../AlgebraicGeometry/varieties-and-projective-geometry/tropical-varieties/laurent-poly.md) gives $K[t,t^{-1}]$ for one variable and the coordinate ring $K[x^{\pm1},y^{\pm1}]$ of the torus for two.
 - [Zariski Closure](../../../../AlgebraicGeometry/not-yet-classified/affine-tangent/zariski-closure.md) gives closure by vanishing equations, taken here in the torus rather than in the whole affine plane.
 - [Newton polygon of a finite set of exponents](../../../../AlgebraicGeometry/varieties-and-projective-geometry/bernstein-s-theorem-on-sparse-polynomial-systems/newton-polygon.md) allows the integer exponents of a Laurent equation, extending the [Newton polygon](../newton-polygon.md) for ordinary bivariate polynomials.
 
 ## Proof depends on
 
-- Theorem 1.1 and the balancing identity on p. 2 of the cited version relate the inward directions to pairs of orders of vanishing on the projective line and exclude a polygon with all its normals in the nonnegative quadrant.
+- [Principal divisors on the rational function field have degree zero](../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/principal-divisors-on-the-rational-function-fiel/has-principal-divisors.md) gives the balancing identity for the two coordinate functions on $\mathbb P^1$, so Theorem 1.1 (v3, p. 2) identifies the inward normal rays with the nonzero order directions and rules out all of them lying in the closed nonnegative quadrant.
 - Lemma 4.1 and (4.1) describe the parametrizations by products of powers of polynomials with pairwise coprime homogenizations; negative orders for polynomial coordinates can only occur at infinity, and for Laurent coordinates only at zero or infinity.
 - Proposition 3.1 provides a [Birational map](../../../../AlgebraicGeometry/varieties-and-projective-geometry/birational-maps-and-the-cremona-group/birational-map.md) for the generic choice used in the converse, so the construction realizes the polygon of the image curve itself.
 
