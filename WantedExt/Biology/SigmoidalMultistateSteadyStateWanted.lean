@@ -186,7 +186,7 @@ def OutsideSteadyStatesNearThresholds {N M : ℕ} {m : Fin N → ℕ}
     s ∈ (⋃ x, K x) ∨ ∃ t ∈ thresholdSet k, dist s t < δ
 
 /-- **Steady-state correspondence between sigmoidal ODEs and multistate
-networks (Veliz-Cuba et al., Theorem 3.4 and Corollary 3.6).** Let `fbar^n`,
+networks (Veliz-Cuba et al.).** Let `fbar^n`,
 indexed by the vector parameter `n : Fin M → ℕ` of sigmoid exponents, be
 continuous maps `[0, 1]^N → [0, 1]^N` and `f` a multistate network on
 `S = ∏ j, {0, …, m j}`. Under condition (1) — uniform convergence
@@ -198,14 +198,16 @@ compacts — each `K x` holds at most one steady state, every such steady state
 is asymptotically stable relative to the cube (for forward solutions staying in
 the cube), hence the ODE steady states in `K` are in one-to-one correspondence
 with the fixed points of `f`. Moreover, for every `ε > 0` the cover `K` can be
-chosen with `μ ([0, 1]^N ∖ K) ≤ ε` with the same conclusions, and steady states
-outside `K` can only lie near the threshold hyperplanes.
+chosen with `μ ([0, 1]^N ∖ K) ≤ ε` with the same conclusions, and for all
+`δ > 0` and `n` large enough, every steady state not in `K` is within `δ` of
+the threshold hyperplanes.
 
 The one-to-one correspondence is stated under (1) and (2): the source's proof
 obtains uniqueness in `K x` only from (2), and it fails under (1) alone.
-Limits in `n` are as every entry tends to infinity (`Filter.atTop` on
-`Fin M → ℕ`); interior points are for the topology inherited from the cube,
-as in the source.
+The maps are indexed by a vector `n` of exponents in `ℕ^M`, with 'n large
+enough' and all limits taken as every component of `n` tends to infinity
+(`Filter.atTop` on `Fin M → ℕ`); interior points are for the topology
+inherited from the cube, as in the source.
 
 Source: A. Veliz-Cuba, J. Arthur, L. Hochstetler, V. Klomps and E. Korpi,
 "On the Relationship of Steady States of Continuous and Discrete Models Arising
