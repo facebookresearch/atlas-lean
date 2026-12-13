@@ -12,6 +12,7 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md)
 - [Asymptotic stability of periodic linear systems under decaying perturbations](asymptotic-stability-of-periodic-linear-systems-under-decaying-perturbations.md)
 - [Stability of periodic linear systems under integrable perturbations](stability-of-periodic-linear-systems-under-integrable-perturbations.md)
+- [All Floquet spectra from one unmarked cell spectrum](all-floquet-spectra-from-one-unmarked-cell-spectrum.md)
 
 ## Related topics
 
