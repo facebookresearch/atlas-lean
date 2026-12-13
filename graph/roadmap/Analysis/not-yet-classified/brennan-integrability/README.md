@@ -6,7 +6,6 @@
 - [Derivative Power Integral](derivative-power-integral.md)
 - [Derivative Integrable](derivative-integrable.md)
 - [Universal Integrability](universal-integrability.md)
-- [Conjecture](conjecture.md)
 - [Admissible Exponent Set](admissible-exponent-set.md)
 - [B Bre](b-bre.md)
 - [C67](c67.md)
