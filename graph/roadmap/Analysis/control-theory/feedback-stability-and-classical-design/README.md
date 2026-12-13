@@ -25,3 +25,5 @@ Closed-loop stability and classical design for single loops: Routh–Hurwitz con
 - [Response](response.md)
 - [Velocity](velocity.md)
 - [Is Solution](is-solution.md)
+- [Pole Plus](pole-plus.md)
+- [Pole Minus](pole-minus.md)
