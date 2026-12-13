@@ -7,15 +7,13 @@ Let $S \subset \mathbb{R}^3$ be a smooth closed surface and let $P$ be an $\vare
 - The *restricted Delaunay triangulation* $\operatorname{Del} P|_S$ consists of the simplices $\operatorname{conv}\{p_0, \dots, p_k\}$ of $\operatorname{Del} P$ such that $V_{p_0} \cap \dots \cap V_{p_k} \cap S \ne \emptyset$.
 - For a set $K$ of simplices, its *underlying space* $|K|$ is the union of its simplices.
 
-Following Amenta, Choi, Dey and Leekha (Section 2.2), assume that $P$ is in general position and that $S$ passes through no vertex of the Voronoi diagram of $P$; the survey cited below does not restate these assumptions.
+Following Amenta, Choi, Dey and Leekha (Section 2.2), assume that $P$ is in general position and that $S$ passes through no vertex of the Voronoi diagram of $P$.
 
 **Theorem.** If $\varepsilon \le 0.06$, then $|\operatorname{Del} P|_S|$ is [homeomorphic](../../../../Topology/topological-spaces/homeomorphism.md) to $S$.
 
-The survey presents this as the combination of a theorem of Edelsbrunner and Shah, which gives the homeomorphism when the intersection of $S$ with every face of the Voronoi diagram of $P$ satisfies the closed ball property, with the result of Amenta and Bern that every $\varepsilon$-sample with $\varepsilon \le 0.06$ has this property. The restricted Delaunay triangulation cannot be computed from $P$ alone, since it depends on $S$.
-
 ## Remarks
 
-**The source's claims beyond the statement above.** Amenta and Bern state the result with a larger constant. In their notation $W$ is the surface and $S$ the sample, an $r$-sample is an $\varepsilon$-sample with $\varepsilon = r$, and a good triangle is a triangle with vertices in the sample that is dual to a vertex of the restricted Voronoi diagram: "Theorem 2. If $S$ is an $r$-sample of $W$ for $r \le 0.1$, then the good triangles form a polyhedron homeomorphic to $W$." (Amenta and Bern, p. 486).
+The source's claims beyond the statement above. Amenta and Bern: "Theorem 2. If $S$ is an $r$-sample of $W$ for $r \le 0.1$, then the good triangles form a polyhedron homeomorphic to $W$." (p. 486)
 
 ## Depends on
 
@@ -25,6 +23,10 @@ The survey presents this as the combination of a theorem of Edelsbrunner and Sha
 ## Proof depends on
 
 None.
+
+## Proof outline
+
+The survey presents this as the combination of a theorem of Edelsbrunner and Shah, which gives the homeomorphism when the intersection of $S$ with every face of the Voronoi diagram of $P$ satisfies the closed ball property, with the result of Amenta and Bern that every $\varepsilon$-sample with $\varepsilon \le 0.06$ has this property.
 
 ## Sources
 

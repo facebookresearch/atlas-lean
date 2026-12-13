@@ -2,22 +2,24 @@
 
 **Question as posed (TOPP 26).** Given a sufficiently dense sample of points on a surface in $\mathbb{R}^3$ (an $\varepsilon$-sample, in the sense of [local feature size and ε-samples](local-feature-size-and-epsilon-samples.md)), reconstruct a surface [homeomorphic](../../../../Topology/topological-spaces/homeomorphism.md) to the original.
 
-For smooth closed surfaces this is settled: [the Cocone algorithm reconstructs smooth closed surfaces up to homeomorphism](the-cocone-algorithm-reconstructs-smooth-closed-surfaces.md). The Open Problems Project and its sources record the question as open for surfaces with sharp edges and corners, which is what this page covers. Amenta and Bern asked "Can the crust be extended to inputs with creases and corners, such as machine parts?", and Amenta, Choi, Dey and Leekha listed among the goals that remain "to correctly reconstruct surfaces with sharp edges and corners". Dey's survey poses it as: "Design an algorithm that reconstructs nonsmooth surfaces under reasonable sampling conditions."
+For smooth closed surfaces, see [the Cocone algorithm reconstructs smooth closed surfaces up to homeomorphism](the-cocone-algorithm-reconstructs-smooth-closed-surfaces.md).
+
+## Remarks
+
+The source's claims beyond the statement above. The Open Problems Project, problem 26: "This has recently been accomplished for smooth surfaces [ACDL00], but remains open for surfaces with sharp edges and corners." (Status.) Amenta and Bern: "Can the crust be extended to inputs with creases and corners, such as machine parts?" (Section 7, p. 503.) Amenta, Choi, Dey and Leekha, among the goals that remain: "to correctly reconstruct surfaces with sharp edges and corners" (Section 7, p. 221). Dey's survey: "Design an algorithm that reconstructs nonsmooth surfaces under reasonable sampling conditions." (Open problem 1 at the end of Section 35.2, p. 931.)
 
 ## Depends on
 
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
 - [Local feature size and ε-samples of a surface](local-feature-size-and-epsilon-samples.md)
 
-A class of surfaces with sharp edges and corners, and a sampling condition near them.
-
 ## Proof depends on
 
-The question does not assume an answer.
+None.
 
 ## Expansion
 
-Specify the class of surfaces and the sampling condition near edges and corners, from a source that poses the question with them. The sources above give neither, and the $\varepsilon$-sample condition cannot serve unchanged: Dey's survey notes that "it is not clear what would be a reasonable definition of dense samples for general shapes that are nonsmooth or nonmanifold. The $\epsilon$-sampling condition would require infinite sampling in these cases."
+A complete expansion adds a class of surfaces with sharp edges and corners, and a sampling condition near them, as statement prerequisites. Specify the class of surfaces and the sampling condition near edges and corners, from a source that poses the question with them. The sources above give neither, and the $\varepsilon$-sample condition cannot serve unchanged: Dey's survey notes that "it is not clear what would be a reasonable definition of dense samples for general shapes that are nonsmooth or nonmanifold. The $\epsilon$-sampling condition would require infinite sampling in these cases."
 
 ## Sources
 

@@ -17,6 +17,10 @@ $$d(p, x) \le \varepsilon f(x).$$
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
 - [Compact space](../../../../Topology/topological-spaces/compact-space.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - T. K. Dey, "Curve and surface reconstruction", Chapter 35 of *Handbook of Discrete and Computational Geometry*, 3rd edition, J. E. Goodman, J. O'Rourke and C. D. Tóth (editors), CRC Press, 2017; read in the preliminary version dated July 19, 2017, <http://www.csun.edu/~ctoth/Handbook/chap35.pdf>: the glossary entries "Sample", "Medial axis" (p. 915), "Local feature size" and "ε-sample" (p. 916), the glossary entries "Surface", "Smooth Surface" and "Smooth Closed Surface" (p. 921).
