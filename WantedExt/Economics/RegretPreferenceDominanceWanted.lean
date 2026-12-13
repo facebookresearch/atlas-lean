@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Topology.Order.Compact
+public import WantedExt.Economics.MenuSupportFunctionsWanted
 
 @[expose] public section
 
@@ -18,8 +19,7 @@ open MeasureTheory
 
 namespace WantedExt.Economics.RegretPreferenceDominance
 
-def lotterySimplex (Z : Type*) [Fintype Z] : Set (Z → ℝ) :=
-  {p | (∀ z, 0 ≤ p z) ∧ ∑ z, p z = 1}
+open MathlibExt.Economics.MenuSupportFunctionsWanted
 
 abbrev utilSpace (Z : Type*) [Fintype Z] :=
   { u : Z → ℝ // ∑ z, u z = 0 ∧ ∑ z, u z ^ 2 = 1 }
