@@ -13,16 +13,16 @@ public import Mathlib.Computability.ContextFreeGrammar
 public import Domains.Chemistry.SelfiesChainGrammar
 
 /-!
-# The SELFIES chain-derivation grammar
+# SELFIES queue outputs read by erasure
 
-Atom symbols select productions; they are not the terminal words parsed by the grammar.
-The finite type `P` indexes the chosen atom spellings, `typeOf : P → A` names their atom
-types, and `name : P → String` gives their atom parts. This explicitly fixes a finite
-atom-symbol alphabet, independently of the finite atom-type universe: finiteness of `A`
-alone would not make an unrestricted collection of spellings finite.
+`erase` reads the SMILES output of a sentential form by deleting its nonterminals.
+`outputLanguage ν typeOf name` is the set of all queue outputs: the erasures of the stopped
+configurations reachable from the start, including the erasure of a continuation left when
+the queue runs out. Mathlib's grammar language, by contrast, requires a fully terminal
+derivation.
 
-Terminals are SMILES characters. Queue exhaustion reads a sentential form by erasure, whereas
-Mathlib's grammar language requires a fully terminal derivation.
+The chain grammar, its productions and `selfies_chain_grammar_wanted` are in the publicly
+imported `Domains.Chemistry.SelfiesChainGrammar`.
 
 Budgets have the meaning used by `MolecularGraph.IsAdmissible`; no assertion about chemical
 stability or SMILES syntactic validity is made here.
