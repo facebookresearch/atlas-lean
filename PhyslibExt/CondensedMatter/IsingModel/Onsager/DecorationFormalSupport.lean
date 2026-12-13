@@ -185,12 +185,6 @@ lemma ons_decLoopInternalExponent_surgery
         ((v (k + 1)).2 + 2) (v k).2,
       Finsupp.single (ons_decChainEdge (v k).1 i) 1
   change (∑ k, term surgery k) = ∑ k, term loop k
-  have hadd1 : ∀ k : Fin n, k.val + 1 < n →
-      ((k + 1 : Fin n)).val = k.val + 1 := by
-    intro k hk
-    rw [Fin.val_add, Fin.val_one',
-      Nat.mod_eq_of_lt (by omega : (1 : ℕ) < n),
-      Nat.mod_eq_of_lt hk]
   have soff : ∀ p : Fin n, ¬(l < p ∧ p < m) →
       surgery p = loop p := by
     intro p hp
@@ -221,7 +215,8 @@ lemma ons_decLoopInternalExponent_surgery
       rintro ⟨hlk1, hk1m⟩
       apply hk
       by_cases hkn : k.val + 1 < n
-      · have hval : (k + 1 : Fin n).val = k.val + 1 := hadd1 k hkn
+      · have hval : (k + 1 : Fin n).val = k.val + 1 :=
+          Fin.val_add_one_of_lt' (i := k) hkn
         have hlv : l.val < (k + 1 : Fin n).val := hlk1
         have hmv : (k + 1 : Fin n).val < m.val := hk1m
         rw [hval] at hlv hmv
@@ -241,14 +236,16 @@ lemma ons_decLoopInternalExponent_surgery
     simp only [term, hk0, hk1]
   let T : Finset (Fin n) :=
     Finset.univ.filter (fun k => l ≤ k ∧ k < m)
-  have hsigmaMem : ∀ k ∈ T, ons_mir l m (k + 1) ∈ T := by
-    intro k hk
-    rw [show T = Finset.univ.filter
-      (fun k => l ≤ k ∧ k < m) from rfl,
-      Finset.mem_filter] at hk ⊢
-    obtain ⟨-, hlk, hkm⟩ := hk
+  have hmemT : ∀ k, k ∈ T ↔ l ≤ k ∧ k < m := by
+    intro k
+    simp only [T, Finset.mem_filter, Finset.mem_univ, true_and]
+  have hmirSucc : ∀ k : Fin n, l ≤ k → k < m →
+      l ≤ k + 1 ∧ k + 1 ≤ m ∧
+        (ons_mir l m (k + 1)).val = l.val + m.val - (k.val + 1) ∧
+        ons_mir l m (k + 1) + 1 = ons_mir l m k := by
+    intro k hlk hkm
     have hk1 : (k + 1 : Fin n).val = k.val + 1 :=
-      hadd1 k (by omega)
+      Fin.val_add_one_of_lt' (i := k) (by omega)
     have hlk1 : l ≤ (k + 1 : Fin n) := by
       change l.val ≤ _
       rw [hk1]
@@ -257,10 +254,21 @@ lemma ons_decLoopInternalExponent_surgery
       change _ ≤ m.val
       rw [hk1]
       omega
-    have hval : (ons_mir l m (k + 1)).val =
+    have hsigk : (ons_mir l m (k + 1)).val =
         l.val + m.val - (k.val + 1) := by
       rw [ons_mir_val hlk1 hk1m, hk1]
-    refine ⟨Finset.mem_univ _, ?_, ?_⟩
+    refine ⟨hlk1, hk1m, hsigk, ?_⟩
+    apply Fin.ext
+    rw [Fin.val_add_one_of_lt' (i := ons_mir l m (k + 1))
+        (by rw [hsigk]; omega), hsigk,
+      ons_mir_val hlk (le_of_lt hkm)]
+    omega
+  have hsigmaMem : ∀ k ∈ T, ons_mir l m (k + 1) ∈ T := by
+    intro k hk
+    obtain ⟨hlk, hkm⟩ := (hmemT k).mp hk
+    obtain ⟨-, -, hval, -⟩ := hmirSucc k hlk hkm
+    rw [hmemT]
+    constructor
     · change l.val ≤ _
       rw [hval]
       omega
@@ -270,38 +278,10 @@ lemma ons_decLoopInternalExponent_surgery
   have hsigmaSigma : ∀ k ∈ T,
       ons_mir l m (ons_mir l m (k + 1) + 1) = k := by
     intro k hk
-    rw [show T = Finset.univ.filter
-      (fun k => l ≤ k ∧ k < m) from rfl,
-      Finset.mem_filter] at hk
-    obtain ⟨-, hlk, hkm⟩ := hk
-    have hk1 : (k + 1 : Fin n).val = k.val + 1 :=
-      hadd1 k (by omega)
-    have hlk1 : l ≤ (k + 1 : Fin n) := by
-      change l.val ≤ _
-      rw [hk1]
-      omega
-    have hk1m : (k + 1 : Fin n) ≤ m := by
-      change _ ≤ m.val
-      rw [hk1]
-      omega
-    have hmir : (ons_mir l m (k + 1)).val =
-        l.val + m.val - (k.val + 1) := by
-      rw [ons_mir_val hlk1 hk1m, hk1]
-    have hmir1 : (ons_mir l m (k + 1) + 1 : Fin n).val =
-        l.val + m.val - k.val := by
-      rw [hadd1 _ (by rw [hmir]; omega), hmir]
-      omega
-    have hlmir : l ≤ (ons_mir l m (k + 1) + 1 : Fin n) := by
-      change l.val ≤ _
-      rw [hmir1]
-      omega
-    have hmirm : (ons_mir l m (k + 1) + 1 : Fin n) ≤ m := by
-      change _ ≤ m.val
-      rw [hmir1]
-      omega
-    apply Fin.ext
-    rw [ons_mir_val hlmir hmirm, hmir1]
-    omega
+    obtain ⟨hlk, hkm⟩ := (hmemT k).mp hk
+    obtain ⟨-, -, -, hsig1⟩ := hmirSucc k hlk hkm
+    rw [hsig1]
+    exact ons_mir_mir hlk (le_of_lt hkm)
   have hsigmaReindex :
       (∑ k ∈ T, term loop (ons_mir l m (k + 1))) =
         ∑ k ∈ T, term loop k := by
@@ -312,31 +292,9 @@ lemma ons_decLoopInternalExponent_surgery
   have term_in : ∀ k ∈ T,
       term surgery k = term loop (ons_mir l m (k + 1)) := by
     intro k hk
-    rw [show T = Finset.univ.filter
-      (fun k => l ≤ k ∧ k < m) from rfl,
-      Finset.mem_filter] at hk
-    obtain ⟨-, hlk, hkm⟩ := hk
+    obtain ⟨hlk, hkm⟩ := (hmemT k).mp hk
     have hkm' : k ≤ m := le_of_lt hkm
-    have hk1 : (k + 1 : Fin n).val = k.val + 1 :=
-      hadd1 k (by omega)
-    have hlk1 : l ≤ (k + 1 : Fin n) := by
-      change l.val ≤ _
-      rw [hk1]
-      omega
-    have hk1m : (k + 1 : Fin n) ≤ m := by
-      change _ ≤ m.val
-      rw [hk1]
-      omega
-    have hmirk : (ons_mir l m k).val =
-        l.val + m.val - k.val := ons_mir_val hlk hkm'
-    have hsigk : (ons_mir l m (k + 1)).val =
-        l.val + m.val - (k.val + 1) := by
-      rw [ons_mir_val hlk1 hk1m, hk1]
-    have hsig1 :
-        (ons_mir l m (k + 1) + 1 : Fin n) = ons_mir l m k := by
-      apply Fin.ext
-      rw [hadd1 _ (by rw [hsigk]; omega), hsigk, hmirk]
-      omega
+    obtain ⟨hlk1, hk1m, -, hsig1⟩ := hmirSucc k hlk hkm
     have hsk : surgery k = rev (loop (ons_mir l m k)) := by
       rw [hs]
       exact ons_revSeg_inside rev loop hlk hkm'
@@ -420,6 +378,31 @@ lemma ons_decLoopScalar_surgery_sign
 
 /-! ## B. Lemma 5 for decorated weights -/
 
+/-- Assume `2 < L` and `n ≠ 0`. Let `loop'` have `c` times the decorated loop scalar of `loop`,
+and the same loop exponent as `loop` whenever
+`(loop k).1 = ons_dirStep L (loop (k + 1)).2 (loop (k + 1)).1` for every `k`. Then the loop
+weight of `loop'` in the decorated-weight Kac-Ward matrix is `c` times that of `loop`. -/
+private lemma ons_loopWeight_KWmatDecorationWeightedPhase_transfer
+    {L n : ℕ} [Fact (2 < L)] [NeZero n]
+    (decWeight : ons_DecEdge L → ℂ) (omega u v c : ℂ)
+    (loop loop' : Fin n → ons_Dart L)
+    (hscalar : ons_decLoopScalar L omega u v loop' =
+      c * ons_decLoopScalar L omega u v loop)
+    (hexp : (∀ k : Fin n,
+      (loop k).1 = ons_dirStep L (loop (k + 1)).2 (loop (k + 1)).1) →
+      ons_decLoopExponent L loop' = ons_decLoopExponent L loop) :
+    ons_loopWeight
+        (ons_KWmatDecorationWeightedPhase L decWeight omega u v) loop' =
+      c * ons_loopWeight
+        (ons_KWmatDecorationWeightedPhase L decWeight omega u v) loop := by
+  rw [ons_loopWeight_KWmatDecorationWeightedPhase,
+    ons_loopWeight_KWmatDecorationWeightedPhase, hscalar]
+  by_cases hzero : ons_decLoopScalar L omega u v loop = 0
+  · rw [hzero, mul_zero, zero_mul, zero_mul, mul_zero]
+  · have hvalid := ons_decLoop_valid_of_scalar_ne_zero
+      L omega u v loop hzero
+    rw [hexp hvalid, mul_assoc]
+
 lemma ons_KWmatDecorationWeightedPhase_surgery_sign
     (L : ℕ) [NeZero L] [Fact (2 < L)] {n : ℕ} [NeZero n]
     (decWeight : ons_DecEdge L → ℂ)
@@ -435,24 +418,12 @@ lemma ons_KWmatDecorationWeightedPhase_surgery_sign
       -ons_loopWeight
         (ons_KWmatDecorationWeightedPhase L decWeight omega
           (ons_spinPhase L a) (ons_spinPhase L b)) loop := by
-  have hscalarSign :
-      ons_decLoopScalar L omega
-          (ons_spinPhase L a) (ons_spinPhase L b)
-          (ons_surgery d (ons_dartRev L) loop) =
-        -ons_decLoopScalar L omega
-          (ons_spinPhase L a) (ons_spinPhase L b) loop := by
-    exact ons_decLoopScalar_surgery_sign
-      L omega homega a b d loop hloop
-  rw [ons_loopWeight_KWmatDecorationWeightedPhase,
-    ons_loopWeight_KWmatDecorationWeightedPhase]
-  by_cases hscalar : ons_decLoopScalar L omega
-      (ons_spinPhase L a) (ons_spinPhase L b) loop = 0
-  · rw [hscalarSign, hscalar, neg_zero, zero_mul, zero_mul, neg_zero]
-  · have hvalid := ons_decLoop_valid_of_scalar_ne_zero
-      L omega (ons_spinPhase L a) (ons_spinPhase L b) loop hscalar
-    rw [hscalarSign,
-      ons_decLoopExponent_surgery L d loop hvalid hloop]
-    ring
+  rw [← neg_one_mul]
+  apply ons_loopWeight_KWmatDecorationWeightedPhase_transfer
+  · rw [neg_one_mul]
+    exact ons_decLoopScalar_surgery_sign L omega homega a b d loop hloop
+  · intro hvalid
+    exact ons_decLoopExponent_surgery L d loop hvalid hloop
 
 lemma ons_KWmatDecorationWeightedPhase_lemma5
     (L : ℕ) [NeZero L] [Fact (2 < L)] {n : ℕ} [NeZero n]
@@ -530,15 +501,11 @@ lemma ons_loopWeight_KWmatDecorationWeightedPhase_loopRev
       ons_loopWeight
         (ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
           (ons_spinPhase L a) (ons_spinPhase L b)) loop := by
-  rw [ons_loopWeight_KWmatDecorationWeightedPhase,
-    ons_loopWeight_KWmatDecorationWeightedPhase]
-  have hscalar := ons_decLoopScalar_loopRev_spin L a b loop
-  by_cases hzero : ons_decLoopScalar L ons_turnRoot
-      (ons_spinPhase L a) (ons_spinPhase L b) loop = 0
-  · rw [hscalar, hzero, zero_mul, zero_mul]
-  · have hvalid := ons_decLoop_valid_of_scalar_ne_zero
-      L ons_turnRoot (ons_spinPhase L a) (ons_spinPhase L b) loop hzero
-    rw [hscalar, ons_decLoopExponent_loopRev L loop hvalid]
+  rw [← one_mul (ons_loopWeight _ loop)]
+  apply ons_loopWeight_KWmatDecorationWeightedPhase_transfer
+  · rw [one_mul]
+    exact ons_decLoopScalar_loopRev_spin L a b loop
+  · exact ons_decLoopExponent_loopRev L loop
 
 lemma ons_loopWeight_KWmatDecorationWeightedPhase_mask_loopRev
     (L : ℕ) [NeZero L] [Fact (2 < L)] {n : ℕ} [NeZero n]
