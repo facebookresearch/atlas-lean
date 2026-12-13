@@ -21,10 +21,6 @@ Proof prerequisites:
 
 - [A linear representation bounds the span of the $k$-kernel](exists-fg-ge-span-k-kernel.md)
 
-## Proof outline
-
-For each row $i$ and column $j$, the scalar sequence $n\mapsto e_i^{\mathsf T}F(n)e_j$ is given by the original digit matrices with the two coordinate vectors as endpoints. This is a finite scalar representation, so the algorithm applies without a separate test on the kernel span. Apply it to each of the finitely many pairs $(i,j)$ and take the conjunction or disjunction of its answers, respectively. The pair stays fixed as $n$ varies.
-
 ## Sources
 
 - Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §1 (kernel containment), §1.4 (finite representations) and Lemma 3.4 with its proof.
