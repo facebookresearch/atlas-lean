@@ -14,7 +14,10 @@ The bound these results are compared with is Kabatianskii and Levenshtein's of 1
 
 ## Proof depends on
 
-- [Strict decrease of spherical code hierarchy levels, as a statement](strict-decrease-of-spherical-code-hierarchy-levels.md)
+- [The localized hierarchy rate is strictly below the level-one localized rate, as a statement](localized-hierarchy-rate-below-level-one.md)
+- [Level one strictly improves the localized one-row rate, as a statement](level-one-below-localized-row-rate.md)
+- [The localized one-row rate is strictly below the classical localized rate, as a statement](localized-row-rate-below-classical.md)
+- [Level zero is the classical localized rate, as a statement](level-zero-is-the-classical-localized-rate.md)
 
 ## Sources
 
