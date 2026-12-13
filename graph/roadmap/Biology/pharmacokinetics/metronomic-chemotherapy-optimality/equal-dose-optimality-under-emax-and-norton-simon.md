@@ -35,9 +35,9 @@ With $\tilde T=\tilde T_R$, items 8 to 10 concern the palliative problem of mini
 
 ## Remarks
 
-The source's claims beyond the statement above. The source's Corollary 2 states a global optimum assuming only "$d_{\min}>0$ and (25)", where (25) is $[N_{\min},N_{\max}]\cap\mathbb N\neq\emptyset$, with case a) "$\hat N=N_{\max}-1$ and $\hat d_i=d^*$ ... if $(N_{\max}-1)d^*\le N_{\max}d_{\min}$". Item 9 adds $N_{\max}\ge2$ and, in case a), $N_{\min}\le N_{\max}-1$; item 11 states the cases they exclude.
+The source's claims beyond the statement above. The source's Corollary 2 states a global optimum assuming only "$d_{\min}>0$ and (25)", where (25) is $[N_{\min},N_{\max}]\cap\mathbb N\neq\emptyset$, with case a) "$\hat N=N_{\max}-1$ and $\hat d_i=d^*$ ... if $(N_{\max}-1)d^*\le N_{\max}d_{\min}$".
 
 ## Sources
 
 - Luis A. Fernández, Cecilia Pola, Judith Sáinz-Pardo, "A mathematical justification for metronomic chemotherapy in oncology", Mathematical Modelling of Natural Phenomena 17 (2022), 12, <https://doi.org/10.1051/mmnp/2022010>. Published version of arXiv:2110.07250, cited next; locators there refer to the arXiv version.
-- Luis A. Fernández, Cecilia Pola, Judith Sáinz-Pardo, "A mathematical justification for metronomic chemotherapy in oncology", arXiv:2110.07250 (2021): Theorem 1, Proposition 1, Lemma 1, problems $(\hat P_1)$ and $(\hat P_2)$, Theorems 2–3 and Corollaries 1–2. <https://doi.org/10.48550/arXiv.2110.07250>
+- Luis A. Fernández, Cecilia Pola, Judith Sáinz-Pardo, "A mathematical justification for metronomic chemotherapy in oncology", arXiv:2110.07250 (2021): Theorem 1, Proposition 1, Lemma 1, problems $(\hat P_1)$ and $(\hat P_2)$, Theorems 2–3 and Corollaries 1–2. Item 9 adds $N_{\max}\ge2$ and, in case a), $N_{\min}\le N_{\max}-1$ to the source's Corollary 2, and item 11, derived here, states the cases they exclude. <https://doi.org/10.48550/arXiv.2110.07250>
