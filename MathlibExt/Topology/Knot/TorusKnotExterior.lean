@@ -491,6 +491,14 @@ public theorem exterior_pathConnected {m n : ℕ} (c : m.Coprime n) : PathConnec
   exact (isPathConnected_iff_pathConnectedSpace.mpr (connected (homCore c false))).union
     (isPathConnected_iff_pathConnectedSpace.mpr (connected (homCore c true))) ⟨_, (base c).2⟩
 
+/-- **The parallel slope cylinder in the torus-knot exterior.** For coprime $m,n$ with Bézout
+coefficients $\alpha m+\beta n=1$, this map from $[0,1]\times S^1$ into the exterior sends
+$(t,u)$ to the point with Heegaard coordinates $(t,\ mu-\beta/2,\ nu+\alpha/2)$, with angles
+taken modulo one.
+
+Source: Follows A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
+edition, §1.2, Example 1.24, pp. 47–49. The coordinates are derived here. -/
 public def ribbon {m n : ℕ} (c : m.Coprime n) : C(I × UnitAddCircle, exterior m n) :=
   ⟨fun p ↦ ⟨heegaard (p.1, (angles c).symm (p.2, v₀.val)), (off c ..).mpr (Or.inr (by
     rw [Homeomorph.apply_symm_apply]; exact v₀.2))⟩, by fun_prop⟩
