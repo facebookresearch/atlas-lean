@@ -12,4 +12,4 @@ Let $F=\mathbb{F}_q$ be a finite field of odd order and $G=\mathrm{GL}_2(F)$. It
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.2, Proposition 5.25.1, pp. 137–138.
+- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.2, Proposition 5.25.1, pp. 137–138. (not read; unverified)
