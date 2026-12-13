@@ -4,7 +4,7 @@ Bounded-width branching programs of constant width $5$ capture logarithmic-depth
 
 **Theorem (Barrington, 1989).** Let $f : \{0, 1\}^n \to \{0, 1\}$ be a Boolean function computed by a fan-in-2 Boolean circuit (equivalently, Boolean formula) of depth $d$ over $\{\land, \lor, \neg\}$. Then $f$ is computed by a layered width-$5$ permutation branching program of length at most $4^d$.
 
-Consequently, a language belongs to non-uniform $\mathsf{NC}^1$ if and only if it is recognized by a family of polynomial-size layered width-$5$ branching programs. (Note that the linked `nck.md` page defines logspace-uniform $\mathsf{NC}^k$; the DLOGTIME-uniform analogue of Barrington's theorem is proved in Barrington, Immerman, and Straubing, 1990.)
+Consequently, a language belongs to non-uniform $\mathsf{NC}^1$ if and only if it is recognized by a family of polynomial-size layered width-$5$ branching programs. (Note that the linked class defines logspace-uniform $\mathsf{NC}^k$; the DLOGTIME-uniform analogue of Barrington's theorem is proved in Barrington, Immerman, and Straubing, 1990.)
 
 ## Depends on
 

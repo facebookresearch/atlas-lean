@@ -11,7 +11,8 @@ Both bounds are essentially tight since trivial algorithms achieve factor $n$.
 
 ## Depends on
 
-- [Polynomial time on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
+- [The complexity class P](../../complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class NP](../../complexity-classes/the-classes-p-np-and-conp/np.md)
 
 ## Proof depends on
 
@@ -21,7 +22,7 @@ Both bounds are essentially tight since trivial algorithms achieve factor $n$.
 
 ## Expansion
 
-Add planned prerequisite pages for graph clique number $\omega(G)$, chromatic number $\chi(G)$, Håstad's amortized free-bit PCP, Zuckerman's explicit linear-degree dispersers, and the Feige–Kilian reduction from Clique to Chromatic Number. Formalize: (1) the FGLSS graph reduction (`fglss-graph-of-a-pcp-verifier.md`) from PCP verifiers with free-bit complexity $f$ and soundness $s$ to Maximum Clique gap instances; (2) Håstad's optimal amortized free-bit PCP construction giving gap $n^{1-\varepsilon}$ under randomized reductions ($\mathsf{NP} \neq \mathsf{ZPP}$), via long-code testing with Fourier analysis; (3) Zuckerman's deterministic graph-product derandomization using explicit linear-degree dispersers (from sum-product extractors) to eliminate randomness from the FGLSS amplification step, upgrading hardness from $\mathsf{NP} \neq \mathsf{ZPP}$ to $\mathsf{P} \neq \mathsf{NP}$; and (4) Feige–Kilian's reduction (derandomized by Zuckerman) establishing the $n^{1-\varepsilon}$ hardness of $\chi(G)$.
+Add planned prerequisite pages for graph clique number $\omega(G)$, chromatic number $\chi(G)$, Håstad's amortized free-bit PCP, Zuckerman's explicit linear-degree dispersers, and the Feige–Kilian reduction from Clique to Chromatic Number. Formalize: (1) the FGLSS graph reduction ([the FGLSS graph reduction](../pcp-verifiers-and-local-tests/fglss-graph-of-a-pcp-verifier.md)) from PCP verifiers with free-bit complexity $f$ and soundness $s$ to Maximum Clique gap instances; (2) Håstad's optimal amortized free-bit PCP construction giving gap $n^{1-\varepsilon}$ under randomized reductions ($\mathsf{NP} \neq \mathsf{ZPP}$), via long-code testing with Fourier analysis; (3) Zuckerman's deterministic graph-product derandomization using explicit linear-degree dispersers (from sum-product extractors) to eliminate randomness from the FGLSS amplification step, upgrading hardness from $\mathsf{NP} \neq \mathsf{ZPP}$ to $\mathsf{P} \neq \mathsf{NP}$; and (4) Feige–Kilian's reduction (derandomized by Zuckerman) establishing the $n^{1-\varepsilon}$ hardness of $\chi(G)$.
 
 ## Sources
 

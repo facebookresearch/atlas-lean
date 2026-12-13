@@ -21,11 +21,11 @@ where $\deg(V)$ is the geometric degree of the affine algebraic variety $V$. In 
 
 ## Proof depends on
 
-None.
+- [Baur–Strassen theorem: computing a polynomial and all its partial derivatives within a constant factor of circuit size](baur-strassen-partial-derivatives.md)
 
 ## Expansion
 
-Add planned definition pages for non-scalar arithmetic circuit cost with divisions (extending `arithmetic-circuit.md`) and the geometric degree $\deg(V)$ of an affine algebraic variety $V \subseteq \mathbb{A}^N_{\mathbb{F}}$, plus planned proof-prerequisite pages for the affine Bézout inequality $\deg(X \cap Y) \le \deg(X) \deg(Y)$ and linear-projection degree monotonicity $\deg(\overline{\pi(X)}) \le \deg(X)$. Associate to a straight-line program with $L$ non-scalar gates $z_1, \dots, z_L$ the graph variety $W \subseteq \mathbb{A}^{n + L}$ cut out by $L$ quadratic hypersurfaces; apply Bézout inductively to bound $\deg(W) \le 2^L$, project linearly onto $V$ to get $\deg(V) \le 2^L$, and compute $\deg(V) = d^n$ for $(x_1^d, \dots, x_n^d)$ and $n!$ for $(e_1, \dots, e_n)$.
+Add planned definition pages for non-scalar arithmetic circuit cost with divisions (extending [division-free arithmetic circuits](arithmetic-circuit.md)) and the geometric degree $\deg(V)$ of an affine algebraic variety $V \subseteq \mathbb{A}^N_{\mathbb{F}}$, plus planned proof-prerequisite pages for the affine Bézout inequality $\deg(X \cap Y) \le \deg(X) \deg(Y)$ and linear-projection degree monotonicity $\deg(\overline{\pi(X)}) \le \deg(X)$. Associate to a straight-line program with $L$ non-scalar gates $z_1, \dots, z_L$ the graph variety $W \subseteq \mathbb{A}^{n + L}$ cut out by $L$ quadratic hypersurfaces; apply Bézout inductively to bound $\deg(W) \le 2^L$, project linearly onto $V$ to get $\deg(V) \le 2^L$, and compute $\deg(V) = d^n$ for $(x_1^d, \dots, x_n^d)$ and $n!$ for $(e_1, \dots, e_n)$.
 
 ## Sources
 

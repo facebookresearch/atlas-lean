@@ -25,4 +25,4 @@ Here $n$ denotes the size of the input $\mathrm{3SAT}$ formula. Formalize decoda
 
 ## Sources
 
-- D. Moshkovitz and R. Raz, "Two-query PCP with subconstant error", *Journal of the ACM* 57(5) (2010), Article 29 (conference version: *FOCS 2008*, 314–323; ECCC TR08-071, Section 1.4).
+- D. Moshkovitz and R. Raz, "Two-query PCP with subconstant error", *Journal of the ACM* 57(5) (2010), Article 29 Section 1 (conference version: *FOCS 2008*, 314–323); preprint ECCC TR08-071, Section 1.4.

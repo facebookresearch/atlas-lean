@@ -1,32 +1,27 @@
 # Spira's theorem: logarithmic-depth balancing of Boolean formulas
 
-Every Boolean formula can be restructured into an equivalent formula of depth logarithmic in its leaf size, showing that formula depth and the logarithm of formula leaf size coincide up to constant factors.
+Every Boolean formula can be restructured into an equivalent formula whose depth is logarithmic in the original leaf count, establishing that formula depth is tightly controlled by formula size.
 
-**Theorem (Spira, 1971).** Let $F$ be any Boolean formula over the de Morgan basis $\{\land, \lor, \neg\}$ (or over the full binary basis $B_2$) with $S \ge 1$ leaves (input-leaf occurrences, as in `leaf-size.md`; for a de Morgan formula with negations at leaves, $S \le \mathrm{size}(F) + 1$). Then there exists an equivalent Boolean formula $F'$ computing the same Boolean function whose depth satisfies
+**Theorem (Spira, 1971).** Let $F$ be a De Morgan Boolean formula tree (over binary $\land, \lor$ and unary $\neg$, with $L(F) \ge 1$ input-leaf occurrences). Then there exists an equivalent De Morgan Boolean formula tree $F'$ computing the same Boolean function whose depth satisfies
 
 $$
-\mathrm{depth}(F') \le 2 \log_{3/2}(S) + O(1) = O(\log S),
+\mathrm{depth}(F') \le 2 \log_{3/2} L(F) = O(\log L(F)).
 $$
-
-while keeping size polynomial in $S$.
 
 ## Depends on
 
 - [Boolean formula](boolean-formula.md)
+- [Evaluation of a Boolean formula](eval.md)
 - [Depth](depth.md)
-- [Leaf Size](../../minimum-circuit-size-problem/leaf-size.md)
-- [Is Formula](../../minimum-circuit-size-problem/is-formula.md)
 
 ## Proof depends on
 
-- [Evaluation of a Boolean formula](eval.md)
 - [Substitution into a Boolean formula](subst.md)
 - [Evaluation of a substituted formula](eval-subst.md)
-- [Size of a substituted formula, tight form](size-subst-le-tight.md)
 
 ## Expansion
 
-Add a planned lemma page for the $1/3$–$2/3$ rooted binary tree-separator lemma: every rooted binary tree with $S \ge 3$ leaves contains a node $v$ whose rooted subtree $T_v$ has between $\lceil S/3 \rceil$ and $\lfloor 2S/3 \rfloor$ leaves (for $S \le 2$, the depth is already $O(1)$). Route internal subformula replacement through a one-hole formula context $F_0(y)$ (using a fresh input variable $y$ occurring once) together with `subst.md`, `eval-subst.md`, `size-subst-le-tight.md`, and `eval.md` (or a dedicated planned lemma for constant replacement of an internal subformula): for a separator subformula $G$ of $F$, form $F_{G \leftarrow 0}$ and $F_{G \leftarrow 1}$, each having at most $\lfloor 2S/3 \rfloor$ leaves, with $F \equiv (G \land F_{G \leftarrow 1}) \lor (\neg G \land F_{G \leftarrow 0})$. Recursively balance $G$, $F_{G \leftarrow 0}$, and $F_{G \leftarrow 1}$ to obtain depth at most $2 \log_{3/2} S + O(1)$ and polynomial size.
+Add a planned definition page for leaf count $L(F)$ on Boolean formula trees (so both depth and leaf count live on the same formula-tree model) and a planned proof-prerequisite lemma for the binary-tree centroid separator: every rooted binary tree $T$ with $L \ge 2$ leaves contains a subtree $T_v$ with $\frac{1}{3} L \le L(T_v) \le \frac{2}{3} L$. Given a formula tree $F$ with $L(F) \ge 2$, choose a separator subformula $G$ with $\frac{1}{3} L(F) \le L(G) \le \frac{2}{3} L(F)$, let $F_0$ and $F_1$ be the formulas obtained by substituting constants $0$ and $1$ for $G$ ([formula substitution](subst.md) and [evaluation of substitution](eval-subst.md)), recursively balance $G$, $F_0$, and $F_1$ in parallel, and combine via the multiplexer identity $F \equiv (G \land F_1) \lor (\neg G \land F_0)$, increasing depth by at most $2$ while reducing leaf count by a factor of at least $2/3$.
 
 ## Sources
 
