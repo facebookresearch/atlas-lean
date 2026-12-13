@@ -28,7 +28,8 @@ choices. The gain-weighted singleton profile is local. Defined here. -/
 def score (g p : ℚ) (l : Nat) := g*p^l/(1-p^l)
 
 /-- **A level's singleton masses differ from its odds scores by one common factor.**
-To report one named key, that key must survive and every other tower must stop
+Among finitely many keys and at a positive level, to report one named key, that key must survive
+and every other tower must stop
 below the level. Site-dependent gain is applied only to the surviving label.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
