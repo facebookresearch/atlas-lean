@@ -6,7 +6,7 @@ A *data tree* is a finite (or countably infinite) sibling-ordered tree whose nod
 
 **Theorem (Jurdziński and Lazić).** Nonemptiness of ATRA$_1$ over finite data trees becomes undecidable (more precisely, hard for the recursively enumerable sets) if any one of the following is added: upward moves, leftward moves, or a second register. With the weak acceptance mechanism over infinite data trees, nonemptiness of ATRA$_1$ is undecidable as well.
 
-By contrast, nonemptiness of ATRA$_1$ over finite data trees is decidable but not primitive recursive (Theorem 3.1), and nonemptiness of ATRA$_1$ with the safety acceptance mechanism over finite and infinite data trees is decidable but not elementary (Theorem 4.1). The weak-acceptance case already holds for data words, see [nonemptiness of alternating one-register automata on data ω-words](nonemptiness-of-alternating-one-register.md).
+By contrast, nonemptiness of ATRA$_1$ over finite data trees is decidable but not primitive recursive (Theorem 3.1), and nonemptiness of ATRA$_1$ with the safety acceptance mechanism over finite and infinite data trees is decidable but not elementary (Theorem 4.1). The weak-acceptance case already holds for data words, see [nonemptiness of alternating one-register automata on data ω-words](nonemptiness-of-alternating-one-register-automata-on-data-omega-words.md).
 
 As an application, satisfiability of forward XPath with arbitrary DTDs over finite XML trees is decidable, and so is satisfiability of safety forward XPath over finite or infinite trees.
 
@@ -17,7 +17,7 @@ As an application, satisfiability of forward XPath with arbitrary DTDs over fini
 
 ## Proof depends on
 
-- [Nonemptiness of alternating one-register automata on data ω-words is undecidable](nonemptiness-of-alternating-one-register.md)
+- [Nonemptiness of one-way alternating one-register automata on data ω-words is Π⁰₁-complete](nonemptiness-of-alternating-one-register-automata-on-data-omega-words.md)
 
 ## Expansion
 
