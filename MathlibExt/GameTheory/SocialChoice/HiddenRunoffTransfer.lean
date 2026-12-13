@@ -30,7 +30,8 @@ def count (m u : ℕ) (f : (Fin 4 → Fin 4) → ℤ) :=
     (2 * m - u) * (f ![0, 1, 2, 3]+f ![3, 2, 1, 0]) + u * (f ![0, 2, 1, 3]+f ![3, 1, 2, 0])
 
 /-- **Identical rank counts and majority margins need not identify the runoff winner.**
-Throughout this family the count in every position and the tally for every ordered
+For positive $m$, throughout this family the count in every position and the tally for every
+ordered
 pair of names agree with their values at $u=0$. Moreover $B$ strictly beats every rival
 head-to-head. Nevertheless after $A$ is eliminated the second elimination switches
 from $C$ to $B$ as $u$ passes $m$, and those eliminations give different strict winners.
