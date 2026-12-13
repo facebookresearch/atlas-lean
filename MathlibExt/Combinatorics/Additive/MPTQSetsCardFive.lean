@@ -233,18 +233,18 @@ private theorem card_equal_sum_le_one (A : Finset ℝ) (s : ℝ) :
   exact Prod.ext h₁ ((Finset.mem_filter.mp ha).2.symm.trans
     (h₁.trans (Finset.mem_filter.mp hb).2))
 
+/-- The first coordinate is injective on the pairs in `P` whose sum is `s`. -/
+private theorem injOn_fst_fiber_pairSum (P : Finset (ℝ × ℝ)) (s : ℝ) :
+    Set.InjOn Prod.fst (fiber P pairSum s : Set (ℝ × ℝ)) := by
+  refine (Set.fst_injOn_graph (s := Set.univ) (f := fun x : ℝ ↦ s - x)).mono fun a ha ↦ ?_
+  have ha' : a.1 + a.2 = s := (Finset.mem_filter.mp ha).2
+  exact Set.mem_graphOn.mpr ⟨Set.mem_univ _, by linarith only [ha']⟩
+
 private theorem card_sum_fiber_le (A : Finset ℝ) (s : ℝ) :
     (fiber (A ×ˢ A) pairSum s).card ≤ A.card := by
-  refine Finset.card_le_card_of_injOn Prod.fst ?_ ?_
-  · intro p hp
-    exact (Finset.mem_product.mp (Finset.mem_filter.mp hp).1).1
-  · intro p hp q hq h
-    have hp' := (Finset.mem_filter.mp hp).2
-    have hq' := (Finset.mem_filter.mp hq).2
-    change p.1 = q.1 at h
-    change p.1 + p.2 = s at hp'
-    change q.1 + q.2 = s at hq'
-    exact Prod.ext h (by linarith only [h, hp', hq'])
+  refine Finset.card_le_card_of_injOn Prod.fst ?_ (injOn_fst_fiber_pairSum (A ×ˢ A) s)
+  intro p hp
+  exact (Finset.mem_product.mp (Finset.mem_filter.mp hp).1).1
 
 private theorem reflection_of_card_sum_fiber_eq {A : Finset ℝ} {s : ℝ}
     (h : (fiber (A ×ˢ A) pairSum s).card = A.card) : ∀ a ∈ A, s - a ∈ A := by
@@ -254,15 +254,8 @@ private theorem reflection_of_card_sum_fiber_eq {A : Finset ℝ} {s : ℝ}
     intro a ha
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp ha
     exact (Finset.mem_product.mp (Finset.mem_filter.mp hp).1).1
-  have hinj : Set.InjOn Prod.fst (P : Set (ℝ × ℝ)) := by
-    intro p hp q hq he
-    have hp' := (Finset.mem_filter.mp hp).2
-    have hq' := (Finset.mem_filter.mp hq).2
-    change p.1 + p.2 = s at hp'
-    change q.1 + q.2 = s at hq'
-    exact Prod.ext he (by change p.1 = q.1 at he; linarith only [he, hp', hq'])
   have hcov := Finset.eq_of_subset_of_card_le hsub
-    (by rw [Finset.card_image_of_injOn hinj, h])
+    (by rw [Finset.card_image_of_injOn (injOn_fst_fiber_pairSum (A ×ˢ A) s), h])
   intro a ha
   have hImg : a ∈ P.image Prod.fst := by rw [hcov]; exact ha
   obtain ⟨p, hp, hpa⟩ := Finset.mem_image.mp hImg
@@ -334,12 +327,22 @@ private theorem neg_diff_disjoint_zero (A : Finset ℝ) :
   rw [Finset.mem_singleton.mp hzero] at h
   exact (lt_irrefl 0) h
 
+/-- For a nonempty set `A` and a function `g` with `g (-d) = g d` for all `d`, the sum of `g`
+over `A - A` is `g 0` plus twice the sum of `g` over the positive differences. -/
+private theorem sum_diff_eq_of_even {A : Finset ℝ} (hA : A.Nonempty) (g : ℝ → ℕ)
+    (hg : ∀ d, g (-d) = g d) :
+    ∑ d ∈ A - A, g d = g 0 + 2 * ∑ d ∈ posDiffs A, g d := by
+  have h := Finset.sum_filter_add_sum_filter_not (s := A - A) (fun d ↦ 0 < d) g
+  rw [diff_support_partition hA, Finset.sum_union (neg_diff_disjoint_zero A), Finset.sum_singleton,
+    ← map_neg_posDiffs, Finset.sum_map] at h
+  simp only [Equiv.toEmbedding_apply, Equiv.neg_apply, hg] at h
+  change (∑ d ∈ posDiffs A, g d) + ((∑ d ∈ posDiffs A, g d) + g 0) = ∑ d ∈ A - A, g d at h
+  omega
+
 private theorem card_diff_eq_twice_pos_add_one {A : Finset ℝ} (hA : A.Nonempty) :
     (A - A).card = 2 * (posDiffs A).card + 1 := by
-  have h := Finset.card_filter_add_card_filter_not (s := A - A) fun d ↦ 0 < d
-  rw [diff_support_partition hA, Finset.card_union_of_disjoint (neg_diff_disjoint_zero A),
-    ← map_neg_posDiffs, Finset.card_map, Finset.card_singleton] at h
-  change (posDiffs A).card + ((posDiffs A).card + 1) = (A - A).card at h
+  have h := sum_diff_eq_of_even hA (fun _ ↦ 1) fun _ ↦ rfl
+  simp only [Finset.sum_const, smul_eq_mul, mul_one] at h
   omega
 
 private theorem card_diff_fiber_neg (A : Finset ℝ) (d : ℝ) :
@@ -368,19 +371,8 @@ private theorem card_zero_diff_fiber (A : Finset ℝ) :
 private theorem diff_energy_eq (A : Finset ℝ) (hA : A.Nonempty) :
     ∑ d ∈ A - A, (fiber (A ×ˢ A) pairDiff d).card ^ 2 =
       A.card ^ 2 + 2 * ∑ d ∈ posDiffs A, (fiber (A ×ˢ A) pairDiff d).card ^ 2 := by
-  classical
-  let g (d : ℝ) := (fiber (A ×ˢ A) pairDiff d).card ^ 2
-  have h := Finset.sum_filter_add_sum_filter_not (s := A - A) (fun d ↦ 0 < d) g
-  rw [diff_support_partition hA, Finset.sum_union (neg_diff_disjoint_zero A), Finset.sum_singleton,
-    ← map_neg_posDiffs, Finset.sum_map] at h
-  have hneg : ∑ d ∈ posDiffs A, g (-d) = ∑ d ∈ posDiffs A, g d := by
-    refine Finset.sum_congr rfl fun d _ ↦ ?_
-    simp only [g, card_diff_fiber_neg]
-  change (∑ d ∈ posDiffs A, g d) + ((∑ d ∈ posDiffs A, g (-d)) + g 0) =
-    (∑ d ∈ A - A, g d) at h
-  rw [hneg, show g 0 = A.card ^ 2 by simp [g, card_zero_diff_fiber]] at h
-  change (∑ d ∈ A - A, g d) = A.card ^ 2 + 2 * ∑ d ∈ posDiffs A, g d
-  omega
+  rw [sum_diff_eq_of_even hA (fun d ↦ (fiber (A ×ˢ A) pairDiff d).card ^ 2)
+    fun d ↦ by rw [card_diff_fiber_neg], card_zero_diff_fiber]
 
 end AtlasMPTQFive
 
@@ -425,26 +417,18 @@ private theorem sum_energy_upper {A T : Finset ℝ} (hA : A.card = 5) (hT : T �
     intro a ha
     rw [← image_pairSum]
     exact Finset.mem_image_of_mem pairSum ha
-  have hl : ∑ s ∈ A + A, l s = 10 := by
-    have he (s : ℝ) : lowerPairs (P s) = fiber (lowerPairs p) pairSum s := by
-      ext a
-      simp only [P, lowerPairs, fiber, Finset.mem_filter]
-      tauto
-    simp only [l, he]
-    have hm : ∀ a ∈ lowerPairs p, pairSum a ∈ A + A := fun a ha ↦
+  have hfilter (q : ℝ × ℝ → Prop) [DecidablePred q] :
+      ∑ s ∈ A + A, ((P s).filter q).card = (p.filter q).card := by
+    have he (s : ℝ) : (P s).filter q = fiber (p.filter q) pairSum s :=
+      Finset.filter_comm (fun a ↦ pairSum a = s) q p
+    simp only [he]
+    have hm : ∀ a ∈ p.filter q, pairSum a ∈ A + A := fun a ha ↦
       hmap a (Finset.mem_filter.mp ha).1
-    exact (sum_fiber_card_of_mapsTo (lowerPairs p) _ pairSum hm).trans
-      (card_lowerPairs_product hA)
-  have hz : ∑ s ∈ A + A, z s = 5 := by
-    have he (s : ℝ) : equalPairs (P s) = fiber (equalPairs p) pairSum s := by
-      ext a
-      simp only [P, equalPairs, fiber, Finset.mem_filter]
-      tauto
-    simp only [z, he]
-    have hm : ∀ a ∈ equalPairs p, pairSum a ∈ A + A := fun a ha ↦
-      hmap a (Finset.mem_filter.mp ha).1
-    exact (sum_fiber_card_of_mapsTo (equalPairs p) _ pairSum hm).trans
-      ((card_equalPairs_product A).trans hA)
+    exact sum_fiber_card_of_mapsTo (p.filter q) _ pairSum hm
+  have hl : ∑ s ∈ A + A, l s = 10 :=
+    (hfilter fun a ↦ a.2 < a.1).trans (card_lowerPairs_product hA)
+  have hz : ∑ s ∈ A + A, z s = 5 :=
+    (hfilter fun a ↦ a.1 = a.2).trans ((card_equalPairs_product A).trans hA)
   have hloc (s : ℝ) (hs : s ∈ A + A) :
       r s ^ 2 + 3 * z s + 8 + (if s ∈ T then 4 else 0) ≤ 12 * (l s + z s) := by
     have hcount : r s = 2 * l s + z s := sum_fiber_partition A s
@@ -472,13 +456,8 @@ private theorem sum_energy_upper {A T : Finset ℝ} (hA : A.card = 5) (hT : T �
       interval_cases hL : l s <;> interval_cases hZ : z s <;> norm_num [hL, hZ] at *
       omega
   have hbonus : ∑ s ∈ A + A, (if s ∈ T then 4 else 0) = 4 * T.card := by
-    rw [← Finset.sum_filter]
-    have hf : (A + A).filter (· ∈ T) = T := by
-      ext a
-      exact ⟨fun h ↦ (Finset.mem_filter.mp h).2,
-        fun h ↦ Finset.mem_filter.mpr ⟨hT h, h⟩⟩
-    rw [hf]
-    simp [Nat.mul_comm]
+    rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr hT, Finset.sum_const, smul_eq_mul,
+      Nat.mul_comm]
   have h := Finset.sum_le_sum hloc
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul] at h
   change sumEnergy A + 3 * (∑ s ∈ A + A, z s) + (A + A).card * 8 +
@@ -682,13 +661,8 @@ private theorem pos_fiber_sq_bound {A T : Finset ℝ} (hA : A.card = 5)
       exact_mod_cast (show (3 : ℤ) * (g d : ℤ) ≤ (g d : ℤ) ^ 2 + 2 by
         nlinarith only [mul_nonneg (sub_nonneg.mpr h₁) (sub_nonneg.mpr h₂)])
   have hbon : ∑ d ∈ D, (if d ∈ T then 2 else 0) = 2 * T.card := by
-    rw [← Finset.sum_filter]
-    have he : D.filter (· ∈ T) = T := by
-      ext a
-      exact ⟨fun h ↦ (Finset.mem_filter.mp h).2,
-        fun h ↦ Finset.mem_filter.mpr ⟨hT h, h⟩⟩
-    rw [he]
-    simp [Nat.mul_comm]
+    rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr hT, Finset.sum_const, smul_eq_mul,
+      Nat.mul_comm]
   have h := Finset.sum_le_sum hloc
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul] at h
   rw [show ∑ d ∈ D, g d = 10 from sum_posDiff_fibers hA, hbon] at h

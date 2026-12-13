@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/VarietyWithoutIndependentBasisKourovka4Problem64Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0ef9f00325f9159be2161f09ac2463ba0be474551827ab7901dc2241aa783a13", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/GroupLawsShared.lean from MathlibExt/GroupTheory/GroupLawsSharedDefs.lean.", "upstream_sha256": "47a510e7c1888ef3cc388fff0a3b45d9a538ad91c88e7f2decf199d882fa358e"}
-  ]
-}

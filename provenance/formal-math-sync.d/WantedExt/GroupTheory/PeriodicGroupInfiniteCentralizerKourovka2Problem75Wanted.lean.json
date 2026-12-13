@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/PeriodicGroupInfiniteCentralizerKourovka2Problem75Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4f5b398f7105629128e233b5ca87d86c5f0c24c8de6ebc468429985af4d7b079", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "274b18b947d6ccc4718b0a642c13ccec393ad4def634447411814e5645b0dd21"}
-  ]
-}

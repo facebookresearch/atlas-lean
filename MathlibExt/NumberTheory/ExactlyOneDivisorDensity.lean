@@ -42,6 +42,9 @@ For `n = 3`, the same residue-count formula gives a strict dip at `m = 7` betwee
   counterexample. The monotonicity result appears as Theorem 1 in Section 2 of the preprint,
   https://arxiv.org/abs/2501.10333.
 * Thomas F. Bloom, *Erdős Problems*, Problem 692, https://www.erdosproblems.com/692.
+
+Source: T. F. Bloom, Erdős Problems, Problem #692, https://www.erdosproblems.com/692.
+UnsolvedMath record UM-30006981 (`EP-692`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 open Finset Filter

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Complex/RenyiVincze.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "632aeff2beaca9247052c27d29c58ec40ea5ad03f5159f9dead7f17fc7342e3a", "rationale": "Moved from WantedExt/Analysis/HaymanProblem232Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Analysis/HaymanProblem232Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion). Also: give the docstring of `conjecture_refuted` a neutral bold title naming the statement."}
-  ]
-}

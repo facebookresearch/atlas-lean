@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/MonochromaticPathCoverErdosProblem518Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "93ec588940d39a64e37a04191381c9019827f061c44a21efbbd075080ad5838a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9e63ccd8360fb7e0f3eb37fcf42b3ae8d71729456a70ce1e75f2df318fe45cf5"}
-  ]
-}

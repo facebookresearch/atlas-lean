@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/RetractIntersectionFreeGroupKourovka17Problem19.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8a886ad4842bc6512000f74ad8ce20e3a959945d6b448f47de8ccafb23387174", "rationale": "Moved from WantedExt/GroupTheory/RetractIntersectionFreeGroupKourovka17Problem19Wanted.lean when the retract intersection statement was proved, preserving declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the docstring's bold lead is a neutral title."}
-  ]
-}

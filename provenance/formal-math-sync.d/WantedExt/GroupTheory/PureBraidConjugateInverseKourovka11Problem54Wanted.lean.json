@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/PureBraidConjugateInverseKourovka11Problem54Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1e1c9da615cf4abfd956a3b8c349c85de9444f804e7ec0a82f10b402dd6ae5d8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ed67471d46349a1740d2dca0e7d1790dcbc2fc93478f001f3197a026255a2ea6"}
-  ]
-}

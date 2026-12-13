@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/KourovkaProblem2143SolvableElementOrdersWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "053fda6a095cd17835b3a5719d3d35d0f74de35bd776f0981b1aaaebea8a7b5f", "rationale": "Moved `conjecture` from WantedExt/Algebra/KourovkaProblem2143SolvableElementOrdersWanted.lean when `conjecture_refuted` was proved, preserving its name, definition and namespace."}
-  ]
-}

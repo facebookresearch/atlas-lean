@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/HereditaryFormationShmidtLocalKourovka11Problem91Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4c208c31b3041f1f24841c1312a99ebe747b78a1ef54cee976209f66cce66e48", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5d895db963bb4359dc16291d88624682366fdd16d3f4b01d112969fee6c17eb5"}
-  ]
-}

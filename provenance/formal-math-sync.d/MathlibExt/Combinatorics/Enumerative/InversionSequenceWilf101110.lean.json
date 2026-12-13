@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/InversionSequenceWilf101110.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "98afc39e4a91b238cd990d80395aa34ae5524bba2d349f8c53c0e5ce06f23a88", "rationale": "Prove the five-pattern inversion sequence equivalence with its original name, statement and docstring."}
-  ]
-}

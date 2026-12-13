@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ModularForms/JacobiTheta/RamanujanOneTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7f0183d326caca1a43ba03019f1cee13d0ae02f55317e2f4bd511a545c6cc9dc", "rationale": "Move the theta identity at (q, q²) from WantedExt/Combinatorics/Enumerative/Partition/SlaterOrderEighteenThetaWanted.lean when proving it, preserving its name and statement. Also: Reuse the public q-Pochhammer residue-class split in place of the private diagonal split. Also: Replace the local triple-product proof with the shared public theorem. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
