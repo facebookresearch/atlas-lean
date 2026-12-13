@@ -24,8 +24,7 @@ public import Mathlib.Topology.NhdsWithin
 A one-dimensional harmonic chain of alternating masses `M1 ≥ M2 > 0` coupled by springs `K > 0`
 with cell spacing `a > 0` has an acoustic and an optical phonon branch with sound speed
 `vs = a * sqrt (K / (2 * (M1 + M2)))` and, when `M1 > M2`, a forbidden frequency gap
-`(sqrt (2 * K / M1), sqrt (2 * K / M2))`. When `M1 = M2`, the gap closes and the two branches
-fold the monatomic dispersion onto the first Brillouin zone `[-π/a, π/a]`.
+`(sqrt (2 * K / M1), sqrt (2 * K / M2))`.
 
 ## Main declarations
 
@@ -80,9 +79,7 @@ noncomputable def diatomicOpticalBranch (M1 M2 K a k : ℝ) : ℝ :=
 /-- **Long-wavelength sound speed of the diatomic chain** (Ashcroft and Mermin, *Solid State
 Physics*, Chapter 22).
 
-`diatomicSoundSpeed M1 M2 K a` is `vs = a * sqrt (K / (2 * (M1 + M2)))`. For `M1 ≥ M2 > 0`,
-`K > 0` and `a > 0` it is the long-wavelength slope of the acoustic branch at the zone center
-(see `diatomicChain_dispersion`): `ω₋(k) / |k| → vs` as `k → 0` with `k ≠ 0`. -/
+`diatomicSoundSpeed M1 M2 K a` is `vs = a * sqrt (K / (2 * (M1 + M2)))`. -/
 noncomputable def diatomicSoundSpeed (M1 M2 K a : ℝ) : ℝ :=
   a * Real.sqrt (K / (2 * (M1 + M2)))
 
@@ -114,8 +111,10 @@ are the acoustic and optical branches. The acoustic branch has `ω₋(0) = 0` wi
 `ω₋(±π/a) = sqrt (2 * K / M1)`. The optical branch has
 `ω₊(0) = sqrt (2 * K * (1 / M1 + 1 / M2))` with `M1 * U + M2 * V = 0` and
 `ω₊(±π/a) = sqrt (2 * K / M2)`. When `M1 > M2`, `(sqrt (2 * K / M1), sqrt (2 * K / M2))` holds
-no normal mode at any real wavevector `k`; when `M1 = M2`, the gap closes and both branches
-fold the monatomic dispersion `2 * sqrt (K / M) * |sin (k * a / 4)|` onto `[-π/a, π/a]`. -/
+no normal mode at any real wavevector `k`. When `M1 = M2`, this interval is empty,
+`ω₋(k) = 2 * sqrt (K / M1) * |sin (k * a / 4)|` for `k` in `[-π/a, π/a]`,
+`ω₊(k) = 2 * sqrt (K / M1) * |sin ((k - 2 * π / a) * a / 4)|` for `k` in `[0, π/a]`, and
+`ω₊(k) = 2 * sqrt (K / M1) * |sin ((k + 2 * π / a) * a / 4)|` for `k` in `[-π/a, 0]`. -/
 theorem_wanted diatomicChain_dispersion {M1 M2 K a : ℝ}
     (hM : M2 ≤ M1) (hM2 : 0 < M2) (hK : 0 < K) (ha : 0 < a) :
     (∀ k ∈ Set.Icc (-Real.pi / a) (Real.pi / a), ∀ ω : ℝ, 0 ≤ ω →
