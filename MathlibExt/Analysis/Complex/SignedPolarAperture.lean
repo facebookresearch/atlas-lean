@@ -58,14 +58,15 @@ private theorem fiber {z : ℂ} (hz : z ≠ 0) (t : ℝ) :
         sin_add, hd]; linear_combination ‖z‖ * sin z.arg * hsq
 
 /-- **Least angular displacement in a signed polar fiber.**
-Let $P(r,\theta)=r(\cos\theta+i\sin\theta)$ allow real radii of either sign, and let $z\ne0$.
+Let $c\in\mathbb R$ be the center angle, let $z\ne0$, and let
+$P(r,\theta)=r(\cos\theta+i\sin\theta)$ allow real radii of either sign.
 The least $|\theta-c|$ among all representations $P(r,\theta)=z$ equals the distance of
 $\arg z-c$ from $\pi\mathbb Z$, measured by its quotient norm in $\mathbb R/\pi\mathbb Z$.
 The least displacement is attained.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise
-8.5.8(d–e), p. 59, asks about the fibers and failure of openness of the polar map. The
-least-displacement formula for signed radii is derived here. -/
+8.5.8(d), p. 59, asks for surjectivity and an infinite fiber over every target, including zero.
+The least-displacement formula for nonzero targets is derived here. -/
 theorem least_angle (c : ℝ) {z : ℂ} (hz : z ≠ 0) :
     IsLeast ((fun p : ℝ × ℝ => |p.2 - c|) '' {p | P p = z}) (gap c z) := by
   let k := round (π⁻¹ * (z.arg - c))
@@ -86,8 +87,9 @@ private theorem radius_sq {p : ℝ × ℝ} {z : ℂ} (he : P p = z) : p.1 ^ 2 = 
   rw [← he, Complex.norm_polarCoord_symm, sq_abs]
 
 /-- **Exact image test for Euclidean disks at the zero-radius polar axis.**
-For $R>0$ consider the open and closed Euclidean parameter disks about $(0,c)$ of radius $R$.
-Both their signed polar images contain zero. A nonzero $z$ lies in the open disk's image
+Fix a center angle $c\in\mathbb R$ and a radius $R>0$. Consider the open and closed Euclidean
+parameter disks of radius $R$ about $(0,c)$. Both signed polar images contain zero.
+A nonzero $z$ lies in the open disk's image
 exactly when $\|z\|^2+\delta^2<R^2$, where $\delta$ is the distance from $\arg z-c$ to
 $\pi\mathbb Z$. For the closed disk the inequality is nonstrict.
 
@@ -114,10 +116,9 @@ theorem disk_images (c : ℝ) {R : ℝ} (hR : 0 < R) (z : ℂ) :
     ⟨fun ⟨q, hq, he⟩ => (lb q he).trans hq, fun h => ⟨p, hcost.trans_le h, hp⟩⟩⟩
 
 /-- **Sharp aperture for a polar disk to cover a centered target disk.**
-Let $R,s>0$. Under the signed polar map, the image of the open Euclidean disk of radius $R$
-about $(0,c)$ contains the entire open target disk about zero of radius $s$ if and only if
-$s^2+(\pi/2)^2\le R^2$. In particular a positive-radius target disk is possible exactly when
-$R>\pi/2$, independently of $c$.
+Fix a center angle $c\in\mathbb R$ and radii $R,s>0$. Under the signed polar map, the image
+of the open Euclidean parameter disk of radius $R$ about $(0,c)$ contains the entire open
+target disk of radius $s$ about zero if and only if $s^2+(\pi/2)^2\le R^2$.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise
 8.5.8(e), p. 59, asks why signed polar coordinates do not give an open map. The sharp radius

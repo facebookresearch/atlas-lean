@@ -58,6 +58,17 @@ example : let R := √(1 + (π / 2) ^ 2)
   · simpa only [sub_zero] using hc.mpr (Or.inr (by
       simp [Complex.arg_I, Complex.norm_I, AddCircle.norm_half_period_eq, abs_of_pos pi_pos, he]))
 
+-- Use the open reverse implication for a negative real target, and the closed forward
+-- implication to exclude a perpendicular target.
+example : (-1 : ℂ) ∈ P '' disk 0 2 ∧
+    Complex.I ∉ P '' {p : ℝ × ℝ | p.1 ^ 2 + (p.2 - 0) ^ 2 ≤ (1 : ℝ) ^ 2} := by
+  constructor
+  · apply (disk_images 0 (by norm_num : (0 : ℝ) < 2) (-1)).1.mpr
+    right; norm_num [Complex.arg_neg_one, AddCircle.coe_period]
+  · intro h
+    have he := ((disk_images 0 zero_lt_one Complex.I).2.mp h).resolve_left Complex.I_ne_zero
+    simp [Complex.arg_I, AddCircle.norm_half_period_eq, abs_of_pos pi_pos] at he
+
 -- At the exact aperture threshold the image contains zero but no neighborhood of zero.
 -- Thus the signed polar map is not open (Lebl II, Exercise 8.5.8(e)).
 example : ¬ IsOpenMap P := by
@@ -71,7 +82,7 @@ example : ¬ IsOpenMap P := by
   have h := (covers_disk_iff 0 hs hR).mp hin
   dsimp [R] at h; nlinarith [sq_pos_of_pos hs]
 
--- Nonzero radius gives openness locally at every angle, not just on the principal-angle chart.
+-- By the invertible differential in 8.5.8(c), the map is locally open at every nonzero radius.
 example (p : ℝ × ℝ) (hr : p.1 ≠ 0) :
     map polarCoord.symm (𝓝 p) = 𝓝 (polarCoord.symm p) := by
   have hC : ContDiff ℝ 1 (polarCoord.symm : (ℝ × ℝ) → ℝ × ℝ) := by
