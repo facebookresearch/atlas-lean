@@ -19,7 +19,9 @@ the multiplied-out attenuation equation, the perfect-classification case (sensit
 specificity one give back the true mean difference), and the uninformative-recording case
 (predictive values summing to one kill the recorded difference). A four-point probability
 space with balanced exposure and sensitivity and specificity `3/4` satisfies every hypothesis
-and has attenuation factor `1/2`.
+and has attenuation factor `1/2`. A second four-point space with exposure prevalence `1/4` and
+the same sensitivity and specificity has predictive values `1/2` and `9/10`, so its attenuation
+factor `p + n - 1 = 2/5` differs from `se + sp - 1 = 1/2`.
 
 Source: ATLAS, "How a misclassified binary exposure changes a mean difference",
 https://github.com/facebookresearch/atlas-lean.
@@ -191,5 +193,96 @@ private theorem imperfect_classification_ratio :
     (by norm_num [true_condMean])
   norm_num [exposure_mass_half, sensitivity_three_quarters, specificity_three_quarters, ppv] at h
   exact h
+
+private noncomputable def lowPrevalenceMeasure : Measure (Bool × Bool) :=
+  (9 / 16 : NNReal) • Measure.dirac (false, false) +
+    (3 / 16 : NNReal) • Measure.dirac (false, true) +
+    (1 / 16 : NNReal) • Measure.dirac (true, false) +
+    (3 / 16 : NNReal) • Measure.dirac (true, true)
+
+open scoped Classical in
+private theorem lowPrevalenceMeasure_real (s : Set (Bool × Bool)) :
+    lowPrevalenceMeasure.real s = (if (false, false) ∈ s then 9 / 16 else 0) +
+      (if (false, true) ∈ s then 3 / 16 else 0) +
+      (if (true, false) ∈ s then 1 / 16 else 0) +
+      (if (true, true) ∈ s then 3 / 16 else 0) := by
+  rw [lowPrevalenceMeasure, measureReal_add_apply, measureReal_add_apply, measureReal_add_apply]
+  norm_num [measureReal_nnreal_smul_apply, Measure.dirac_real_apply, Set.indicator, mul_ite]
+
+private instance : IsProbabilityMeasure lowPrevalenceMeasure := by
+  constructor
+  apply (ENNReal.toReal_eq_one_iff _).mp
+  change lowPrevalenceMeasure.real Set.univ = 1
+  norm_num [lowPrevalenceMeasure_real]
+
+private theorem low_exposure_mass (e : Bool) :
+    lowPrevalenceMeasure.real (Prod.fst ⁻¹' {e}) = if e then 1 / 4 else 3 / 4 := by
+  cases e <;> norm_num [lowPrevalenceMeasure_real]
+
+private theorem low_recording_mass (e : Bool) :
+    lowPrevalenceMeasure.real (Prod.snd ⁻¹' {e}) = if e then 3 / 8 else 5 / 8 := by
+  cases e <;> norm_num [lowPrevalenceMeasure_real]
+
+private theorem low_sensitivity :
+    propensity lowPrevalenceMeasure (Prod.snd ⁻¹' {true}) Prod.fst true = 3 / 4 := by
+  norm_num [propensity, lowPrevalenceMeasure_real]
+
+private theorem low_specificity :
+    propensity lowPrevalenceMeasure (Prod.snd ⁻¹' {false}) Prod.fst false = 3 / 4 := by
+  norm_num [propensity, lowPrevalenceMeasure_real]
+
+private theorem low_nondifferential :
+    CondIndepDiscrete lowPrevalenceMeasure (Prod.snd ⁻¹' {true}) sampleOutcome Prod.fst := by
+  classical
+  intro B _ e
+  have h1 : Prod.snd ⁻¹' {true} ∩ sampleOutcome ⁻¹' B ∩ Prod.fst ⁻¹' {e} =
+      if (if e then (1 : ℝ) else 0) ∈ B then
+        Prod.snd ⁻¹' {true} ∩ Prod.fst ⁻¹' {e} else ∅ := by
+    ext ω
+    cases ω with | mk a b => cases a <;> cases b <;> cases e <;> simp [sampleOutcome]
+  have h2 : sampleOutcome ⁻¹' B ∩ Prod.fst ⁻¹' {e} =
+      if (if e then (1 : ℝ) else 0) ∈ B then Prod.fst ⁻¹' {e} else ∅ := by
+    ext ω
+    cases ω with | mk a b => cases a <;> cases b <;> cases e <;> simp [sampleOutcome]
+  rw [h1, h2]
+  split_ifs <;> simp
+
+private theorem low_true_condMean (e : Bool) :
+    ∫ ω, sampleOutcome ω ∂lowPrevalenceMeasure[|Prod.fst ⁻¹' {e}] = if e then 1 else 0 := by
+  rw [integral_cond_eq_inv_mul, ← integral_indicator (MeasurableSet.of_discrete)]
+  rw [integral_fintype Integrable.of_finite]
+  cases e <;> norm_num [low_exposure_mass, lowPrevalenceMeasure_real, Fintype.sum_prod_type,
+    Fintype.sum_bool, Set.indicator, sampleOutcome]
+
+/-- With exposure prevalence `1/4` and sensitivity and specificity `3/4`, the predictive values
+are `p = 1/2` and `n = 9/10`, so the recorded mean difference is `2/5` of the true one, and
+`2/5` differs from `se + sp - 1 = 1/2`. -/
+private theorem low_prevalence_ratio :
+    (∫ ω, sampleOutcome ω ∂lowPrevalenceMeasure[|Prod.snd ⁻¹' {true}] -
+      ∫ ω, sampleOutcome ω ∂lowPrevalenceMeasure[|Prod.snd ⁻¹' {false}]) /
+        (∫ ω, sampleOutcome ω ∂lowPrevalenceMeasure[|Prod.fst ⁻¹' {true}] -
+          ∫ ω, sampleOutcome ω ∂lowPrevalenceMeasure[|Prod.fst ⁻¹' {false}]) = 2 / 5 ∧
+    ppv (lowPrevalenceMeasure.real (Prod.fst ⁻¹' {true}),
+        propensity lowPrevalenceMeasure (Prod.snd ⁻¹' {true}) Prod.fst true,
+        propensity lowPrevalenceMeasure (Prod.snd ⁻¹' {false}) Prod.fst false) = 1 / 2 ∧
+    ppv (1 - lowPrevalenceMeasure.real (Prod.fst ⁻¹' {true}),
+        propensity lowPrevalenceMeasure (Prod.snd ⁻¹' {false}) Prod.fst false,
+        propensity lowPrevalenceMeasure (Prod.snd ⁻¹' {true}) Prod.fst true) = 9 / 10 ∧
+    (2 / 5 : ℝ) ≠ propensity lowPrevalenceMeasure (Prod.snd ⁻¹' {true}) Prod.fst true +
+      propensity lowPrevalenceMeasure (Prod.snd ⁻¹' {false}) Prod.fst false - 1 := by
+  have h := meanDifference_ratio_eq_ppv_add_npv_sub_one lowPrevalenceMeasure Prod.fst Prod.snd
+    sampleOutcome
+    (measurable_of_finite _) (measurable_of_finite _) (measurable_of_finite _)
+    Integrable.of_finite
+    (by intro e; rw [low_exposure_mass]; cases e <;> norm_num)
+    (by intro e; rw [low_recording_mass]; cases e <;> norm_num) low_nondifferential
+    (by norm_num [low_true_condMean])
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · norm_num [low_exposure_mass, low_sensitivity, low_specificity, ppv] at h
+    exact h
+  · norm_num [low_exposure_mass, low_sensitivity, low_specificity, ppv]
+  · norm_num [low_exposure_mass, low_sensitivity, low_specificity, ppv]
+  · rw [low_sensitivity, low_specificity]
+    norm_num
 
 end DomainsTest.Biology.MisclassifiedExposure

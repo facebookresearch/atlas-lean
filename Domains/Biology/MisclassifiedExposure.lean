@@ -24,8 +24,12 @@ the true mean difference equals
 `p + n - 1` when the true difference is nonzero, where `p` and `n` are the positive and
 negative predictive values from Bayes' formula.
 
-Source: ATLAS, "How a misclassified binary exposure changes a mean difference",
-https://github.com/facebookresearch/atlas-lean.
+Source: R. H. Keogh, P. A. Shaw, P. Gustafson, R. J. Carroll, V. Deffner, K. W. Dodd,
+H. Küchenhoff, J. A. Tooze, M. P. Wallace, V. Kipnis and L. S. Freedman, "STRATOS guidance
+document on measurement error and misclassification of variables in observational
+epidemiology: Part 1—Basic theory and simple methods of adjustment", Statistics in Medicine
+39(16) (2020), 2197–2231, §3.2.1, equation (14), and §2.2, equation (4),
+https://doi.org/10.1002/sim.8532.
 -/
 
 @[expose] public section
