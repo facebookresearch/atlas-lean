@@ -9,7 +9,6 @@ deterministic automata.
 - [Quantum finite automata can be exponentially smaller than probabilistic ones](quantum-finite-automata-can-be-exponentially-smaller.md)
 - [Injectivity of measure-once quantum finite automata is undecidable](injectivity-of-measure-once-quantum-finite-autom.md)
 - [Non-strict thresholds for measure-once quantum automata are undecidable](non-strict-thresholds-for-measure-once-quantum.md)
-- [Reachability properties of quantum automata are undecidable](reachability-properties-of-quantum-automata-are.md)
 - [Marked Word](marked-word.md)
 - [Dynamics](dynamics.md)
 - [One Way QFA](one-way-qfa.md)
@@ -18,3 +17,22 @@ deterministic automata.
 - [Acceptance Weight](acceptance-weight.md)
 - [Recognizes With Bounded Error](recognizes-with-bounded-error.md)
 - [Acceptance probabilities of one-way quantum finite automata](acceptance-probability.md)
+
+## Reachability of quantum automata
+
+Reachability concerns all infinite action paths from an initial subspace,
+rather than acceptance of a finite input word. For Boolean conditions on
+subspaces, Li and Ying prove undecidability separately for eventual, global,
+ultimately-forever, and infinitely-often reachability. The eventual case uses
+two-counter machine halting; the other three use quantum hyperplane emptiness.
+For formulas without negation, global, ultimately-forever, and infinitely-often
+reachability are decidable ([Li and Ying, Theorem 2.2](https://arxiv.org/abs/1401.6249v1));
+that decidability result does not cover the eventual case.
+
+- [Quantum automata for reachability](quantum-automaton-for-reachability.md)
+- [Universal reachability for quantum automata](universal-quantum-reachability.md)
+- [Universal eventual quantum reachability is undecidable](quantum-eventual-reachability-undecidable.md)
+- [Universal global quantum reachability is undecidable](quantum-global-reachability-undecidable.md)
+- [Universal ultimately-forever quantum reachability is undecidable](quantum-ultimate-reachability-undecidable.md)
+- [Universal infinitely-often quantum reachability is undecidable](quantum-recurrence-undecidable.md)
+- [Quantum hyperplane emptiness is undecidable](quantum-hyperplane-emptiness-undecidable.md)
