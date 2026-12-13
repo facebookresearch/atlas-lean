@@ -9,13 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
+public import MathlibExt.Combinatorics.Digraph.SecondNeighborhood
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Tree-child and normal phylogenetic networks with few reticulations
 
-A binary phylogenetic network is a rooted connected directed acyclic graph without double edges
+A binary phylogenetic network is a finite rooted connected directed acyclic graph without double edges
 whose vertices are a unique root (in-degree $0$, out-degree $2$), leaves (in-degree $1$,
 out-degree $0$), tree vertices (in-degree $1$, out-degree $2$) and reticulation vertices
 (in-degree $2$, out-degree $1$). It is *tree-child* when no reticulation is the child of a
@@ -29,7 +30,8 @@ $\tilde T_{k,\ell}$ and $\tilde N_{k,\ell}$ the leaf-labelled ones with $\ell$ l
 
 ## Main definitions
 
-* `inDegree`, `outDegree`: the numbers of parents and of children of a vertex;
+* `inDegree` and `Digraph.SecondNeighborhood.outDegree`: the numbers of parents and children
+  of a vertex, respectively;
 * `IsNetwork`, `IsTreeChild`, `IsNormal`: the three classes of networks, on a vertex type whose
   elements are the labels;
 * `reticulationCount`, `leafCount`: the numbers of reticulations and of leaves;
@@ -38,8 +40,8 @@ $\tilde T_{k,\ell}$ and $\tilde N_{k,\ell}$ the leaf-labelled ones with $\ell$ l
 * `LeafLabelled`, `LeafLabelledIso`, `leafLabelledTreeChildCount`,
   `leafLabelledNormalCount`: $\tilde T_{k,\ell}$ and $\tilde N_{k,\ell}$, the numbers of such
   networks with $\ell$ labelled leaves, up to isomorphisms that fix the labels;
-* `relabellings`, `labelSymmetries`: the leaf-labelled networks a network admits, and the
-  permutations of the labels that leave one of them unchanged.
+* `relabellings`, `labelSymmetries`: the number of distinct leaf relabellings up to isomorphism
+  and the number of label permutations preserving the isomorphism class, respectively.
 
 The page's counting results are stated in
 `WantedExt.Biology.Phylogenetics.FewReticulationNetworkCountsWanted`.
@@ -62,25 +64,22 @@ library may import `WantedExt`.
 
 namespace Domains.Biology.Phylogenetics.FewReticulationNetworkCounts
 
-/-- The number of parents of a vertex of a directed graph. -/
-noncomputable def inDegree {V : Type*} (G : Digraph V) (v : V) : ℕ :=
+open Digraph.SecondNeighborhood (outDegree)
+
+/-- The number of parents of a vertex in a finite directed graph. -/
+noncomputable def inDegree {V : Type*} [Finite V] (G : Digraph V) (v : V) : ℕ :=
   Nat.card {u : V // G.Adj u v}
 
-/-- The number of children of a vertex of a directed graph. -/
-noncomputable def outDegree {V : Type*} (G : Digraph V) (v : V) : ℕ :=
-  Nat.card {w : V // G.Adj v w}
-
-/-- **A binary phylogenetic network with a given root.** A directed acyclic graph in which
+/-- **A binary phylogenetic network with a given root.** A finite directed acyclic graph in which
 every vertex is reachable from the root `r`, the root has in-degree $0$ and
 out-degree $2$, and every other vertex is a leaf (in-degree $1$, out-degree $0$), a tree vertex
 (in-degree $1$, out-degree $2$) or a reticulation vertex (in-degree $2$, out-degree $1$).
-Adjacency is a relation, so there are no double edges. Finiteness is not asked for here; the
-counts below take their networks on `Fin n`.
+Adjacency is a relation, so there are no double edges.
 
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Section 1 (the definition of a binary phylogenetic network, items (a)–(d)). -/
-def IsNetwork {V : Type*} (G : Digraph V) (r : V) : Prop :=
+def IsNetwork {V : Type*} [Finite V] (G : Digraph V) (r : V) : Prop :=
   G.IsAcyclic ∧ (∀ v, Relation.ReflTransGen G.Adj r v) ∧
     inDegree G r = 0 ∧ outDegree G r = 2 ∧
     ∀ v, v ≠ r →
@@ -92,7 +91,7 @@ def IsNetwork {V : Type*} (G : Digraph V) (r : V) : Prop :=
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Section 1, item (d). -/
-def IsReticulation {V : Type*} (G : Digraph V) (v : V) : Prop :=
+def IsReticulation {V : Type*} [Finite V] (G : Digraph V) (v : V) : Prop :=
   inDegree G v = 2
 
 /-- **A tree-child network.** A phylogenetic network in which no reticulation vertex is the
@@ -102,7 +101,7 @@ vertex; equivalently, every vertex with a child has a child that is not a reticu
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Section 1 (tree-child networks, after Cardona, Rosselló and Valiente). -/
-def IsTreeChild {V : Type*} (G : Digraph V) (r : V) : Prop :=
+def IsTreeChild {V : Type*} [Finite V] (G : Digraph V) (r : V) : Prop :=
   IsNetwork G r ∧ ∀ v, outDegree G v ≠ 0 → ∃ w, G.Adj v w ∧ ¬ IsReticulation G w
 
 /-- **A normal network.** A tree-child network in which no edge joins two vertices that a
@@ -111,7 +110,7 @@ directed path of length at least $2$ already joins.
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Section 1 (normal networks, after Willson). -/
-def IsNormal {V : Type*} (G : Digraph V) (r : V) : Prop :=
+def IsNormal {V : Type*} [Finite V] (G : Digraph V) (r : V) : Prop :=
   IsTreeChild G r ∧ ∀ u v w, G.Adj u v → G.Adj u w → Relation.TransGen G.Adj w v → False
 
 /-- **The number of reticulation vertices.**
@@ -119,7 +118,7 @@ def IsNormal {V : Type*} (G : Digraph V) (r : V) : Prop :=
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Section 1 (the notation $k$). -/
-noncomputable def reticulationCount {V : Type*} (G : Digraph V) : ℕ :=
+noncomputable def reticulationCount {V : Type*} [Finite V] (G : Digraph V) : ℕ :=
   Nat.card {v : V // IsReticulation G v}
 
 /-- **The number of leaves.** The vertices with no outgoing edge.
@@ -127,7 +126,7 @@ noncomputable def reticulationCount {V : Type*} (G : Digraph V) : ℕ :=
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
 Section 1, item (b). -/
-noncomputable def leafCount {V : Type*} (G : Digraph V) : ℕ :=
+noncomputable def leafCount {V : Type*} [Finite V] (G : Digraph V) : ℕ :=
   Nat.card {v : V // outDegree G v = 0}
 
 /-- **$T_{k,n}$, the number of vertex-labelled tree-child networks.** The tree-child networks
@@ -152,8 +151,9 @@ noncomputable def vertexLabelledNormalCount (k n : ℕ) : ℕ :=
   Nat.card {p : Digraph (Fin n) × Fin n //
     IsNormal p.1 p.2 ∧ reticulationCount p.1 = k}
 
-/-- **A leaf-labelled network on $m$ vertices with $\ell$ labelled leaves.** A graph on `Fin m`
-with a root and an injection of the labels $1, \dots, \ell$ onto its leaves.
+/-- **A rooted digraph presentation on `Fin m` with `ℓ` labelled sinks.** The leaf labelling is
+an injection from `Fin ℓ` whose image is exactly the vertices with no outgoing edge. Binary
+phylogenetic network validity is imposed separately by `IsNetwork`.
 
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
@@ -196,9 +196,9 @@ noncomputable def leafLabelledNormalCount (k ℓ : ℕ) : ℕ :=
     IsNormal x.val.1 x.val.2.1 ∧ reticulationCount x.val.1 = k} =>
       LeafLabelledIso p.val q.val)
 
-/-- **The leaf labellings a network admits.** For a graph on `Fin m` with a root and a labelling
-of its leaves by $1, \dots, \ell$, the leaf-labelled networks obtained by relabelling the leaves
-along a permutation, counted up to isomorphism: the set $P(N)$ of the source.
+/-- **The number of distinct leaf relabellings up to isomorphism.** For a rooted graph on `Fin m`
+with leaves labelled by `Fin ℓ`, this counts the isomorphism classes obtained by permuting the
+leaf labels. It is the cardinality $|P(N)|$, not the set of relabellings itself.
 
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
@@ -212,9 +212,9 @@ noncomputable def relabellings {m ℓ : ℕ} (p : LeafLabelled m ℓ) : ℕ :=
         by simpa using fun v => (p.2.2 v).trans ⟨fun ⟨i, hi⟩ => ⟨σ.symm i, by simpa using hi⟩,
           fun ⟨i, hi⟩ => ⟨σ i, hi⟩⟩⟩)
 
-/-- **The label permutations a leaf-labelled network admits.** The permutations $\pi$ of the
-labels for which relabelling along $\pi$ gives an isomorphic leaf-labelled network: the set
-$F(\tilde N)$ of the source.
+/-- **The number of label permutations preserving the isomorphism class.** This counts the
+permutations of `Fin ℓ` for which relabelling yields an isomorphic rooted leaf-labelled graph.
+It is the cardinality $|F(\tilde N)|$, not the set of permutations itself.
 
 Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
 networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
