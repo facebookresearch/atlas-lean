@@ -1,10 +1,10 @@
 # Groups of order 4q for an odd prime q > 3
 
-Let $q > 3$ be a prime and let $C_n$ denote the cyclic group $\mathrm{Multiplicative}(\mathbb{Z}/n\mathbb{Z})$ of order $n$. Consider the following groups of order $4q$:
+Let $q > 3$ be a prime and let $C_n$ denote the cyclic group $\mathbb{Z}/n\mathbb{Z}$ of order $n$, written multiplicatively. Consider the following groups of order $4q$:
 
 1. the abelian groups $C_q \times C_4$ and $C_q \times (C_2 \times C_2)$;
 2. the semidirect product $C_q \rtimes_{\varphi_1} C_4$, where a generator of $C_4$ acts on $C_q$ by inversion $x \mapsto x^{-1}$;
-3. the semidirect product $C_q \rtimes_{\varphi_2} (C_2 \times C_2)$, where each of the two generators $(1, 0)$ and $(0, 1)$ of $C_2 \times C_2$ acts on $C_q$ by inversion, so that $(1, 1)$ acts trivially;
+3. the semidirect product $C_q \rtimes_{\varphi_2} (C_2 \times C_2)$, where each of the two generators $(1, 0)$ and $(0, 1)$ of $C_2 \times C_2$ acts on $C_q$ by inversion, and $(1, 1)$ acts trivially;
 4. when $q \equiv 1 \pmod 4$, the semidirect product $C_q \rtimes_{\varphi_3} C_4$, where a generator of $C_4$ acts on $C_q$ by $x \mapsto x^z$ for an integer $z$ with $z^2 \equiv -1 \pmod q$.
 
 Then:
