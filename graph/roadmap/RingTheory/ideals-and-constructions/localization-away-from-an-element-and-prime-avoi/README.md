@@ -2,3 +2,7 @@
 
 - [Induced map on localizations away from an element](exists-ring-hom-away-comp-eq.md)
 - [Avoiding a prime and its contraction](prime-spectrum-not-mem-comap-as-ideal-if.md)
+
+## Local properties on a cover
+
+- [Unit-additivity on principal opens](unit-additivity-on-principal-opens/README.md)
