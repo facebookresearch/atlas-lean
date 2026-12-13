@@ -49,11 +49,11 @@ private theorem size {I : Type*} (S : Finset I) (x : I → F) : (vanish S x).nat
   rw [vanish,natDegree_prod _ _ (fun i _ ↦ (monic_X_sub_C (x i)).ne_zero)]; simp
 
 /-- **Every feasible fixed-point and paired-root count is attained at exactly the stated degree.**
-Suppose the fixed sites and both members of every two-cycle are all different field
-points. For exactly $d$ sampled roots, the double-zero count $h$ ranges precisely over
-$h=f+2b$, where $f$ fixed sites are roots, $b$ pairs have both roots, and $s$ other pairs
-have one root, with $d=f+2b+s$. These counts must fit the available fixed sites and pairs.
-Every admissible combination occurs for a monic polynomial of degree exactly $d$.
+Suppose the finitely many fixed sites and both members of every two-cycle are all different
+field points. For exactly $d$ sampled roots, the double-zero count $h$ ranges precisely over
+$h=f+2b$, where $f$ fixed sites are roots, $b$ pairs have both roots, and $s$ other pairs have
+one root, with $d=f+2b+s$. These counts must fit the available fixed sites and pairs. Every
+admissible combination occurs for a monic polynomial of degree exactly $d$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, polynomial evaluation and root bounds, pp. 13–15. Vadhan bounds the number of zeros of a
