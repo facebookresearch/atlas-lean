@@ -16,7 +16,7 @@ from tests.ui.test_site_math import _vault, _with_base_notes, _with_narrative
 _FOLDED_FIX = (
     "the site typesets $$...$$ only as a block of its own, so give each a blank line above and below, "
     "with $$ at the start of its line and nothing after the closing $$; in a list item, indent it four spaces "
-    "past the item's marker"
+    "more than the item's marker"
 )
 _GLUED = (
     "a list directly under a line of text prints as that paragraph's text, markers included; "

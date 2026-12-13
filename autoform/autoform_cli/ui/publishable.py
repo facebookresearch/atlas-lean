@@ -317,7 +317,7 @@ def layout_warnings(text: str, pieces: Iterable[str]) -> tuple[str, ...]:
             + f"display formulas print as text: {quoted}{f' and {len(named) - 3} more' if len(named) > 3 else ''}; "
             + "the site typesets $$...$$ only as a block of its own, so give each a blank line above and below, "
             + "with $$ at the start of its line and nothing after the closing $$; in a list item, indent it four "
-            + "spaces past the item's marker"
+            + "spaces more than the item's marker"
         )
     if glued:
         warnings.append(
