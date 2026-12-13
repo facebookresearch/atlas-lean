@@ -18,17 +18,19 @@ For the [Schwarzschild metric](../black-holes/schwarzschild-metric.md), $\gamma 
 
 **The split of the first-order term.** The part $2M/b$ is the deflection when the spatial part is flat ($\gamma = 0$), so it comes from $g_{tt}$ alone. It is what a derivation from the equivalence principle produces (Einstein 1911). The other $2\gamma M/b$ comes from the spatial curvature $g_{ij}$. This split depends on the coordinates; only the total angle between the asymptotic directions is invariant.
 
+## Remarks
+
+The bending integral of a static spherically symmetric metric comes as for Schwarzschild: on the equatorial plane $t$ and $\varphi$ are cyclic, which gives the constants $E$ and $L$, and the null condition gives $d\varphi/dr$, as on [the null orbit page](geodesics-of-the-schwarzschild-metric/null-orbit-equation.md) with general $A$, $B$. Rewrite the metric in the standard form $-A(r)\,dt^2 + B(r)\,dr^2 + r^2\,d\Omega^2$ with $r^2 = B'(r')r'^2$; then $A = 1 - 2a_1M/r + O(M^2/r^2)$ and $B = 1 + 2b_1M/r + O(M^2/r^2)$ with $a_1 = 1$ and $b_1 = \gamma$. Insert these into the bending integral $2\int_{r_0}^\infty r^{-2}\sqrt{AB/(b^{-2}-A/r^2)}\,dr - \pi$ and expand to first order in $M/r_0$; then express $r_0$ in terms of $b$. The first-order coefficient is $2(a_1+b_1)$.
+
 ## Depends on
 
 - [Schwarzschild metric](../black-holes/schwarzschild-metric.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The bending integral of a static spherically symmetric metric comes as for Schwarzschild: on the equatorial plane $t$ and $\varphi$ are cyclic, which gives the constants $E$ and $L$, and the null condition gives $d\varphi/dr$, as on [the null orbit page](geodesics-of-the-schwarzschild-metric/null-orbit-equation.md) with general $A$, $B$. Rewrite the metric in the standard form $-A(r)\,dt^2 + B(r)\,dr^2 + r^2\,d\Omega^2$ with $r^2 = B'(r')r'^2$; then $A = 1 - 2a_1M/r + O(M^2/r^2)$ and $B = 1 + 2b_1M/r + O(M^2/r^2)$ with $a_1 = 1$ and $b_1 = \gamma$. Insert these into the bending integral $2\int_{r_0}^\infty r^{-2}\sqrt{AB/(b^{-2}-A/r^2)}\,dr - \pi$ and expand to first order in $M/r_0$; then express $r_0$ in terms of $b$. The first-order coefficient is $2(a_1+b_1)$.
+- [Bending integral of a static spherically symmetric metric](bending-integral-of-a-static-spherically-symmetric-metric.md), for the bending angle $\alpha$ as an integral
+- [First-order coefficients of the standard and isotropic forms of a weak static field](standard-and-isotropic-first-order-coefficients.md), for $a_1 = \alpha' = 1$ and $b_1 = \gamma$
+- [First-order bending angle of a weak static spherically symmetric field](first-order-bending-angle-of-a-weak-static-field.md), for the first-order coefficient $2(a_1+b_1)$
 
 ## Sources
 
