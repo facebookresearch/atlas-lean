@@ -2,7 +2,7 @@
 
 Let $P$ be a prime ideal in a commutative ring $R$ with identity. For each integer
 $n\geq0$, the **$n$th symbolic power** $P^{(n)}$ is the inverse image of $P^nR_P$
-under the localization map $R\to R_P$. Equivalently, its definition as a kernel is
+under the localization map $R\to R_P$. Moreover,
 
 $$
 P^{(n)}=\ker\!\left(R\longrightarrow R_P/P^nR_P\right).
