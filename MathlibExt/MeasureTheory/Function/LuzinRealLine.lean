@@ -126,7 +126,7 @@ $\varepsilon > 0$ there is a closed set $F \subseteq \mathbb{R}$ whose complemen
 measure $|\mathbb{R} \setminus F| < \varepsilon$ and such that the restriction $g|_F$ is a
 continuous function on $F$ (with the topology $F$ inherits from $\mathbb{R}$).
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 theorem exists_isClosed_volume_compl_lt_continuousOn {g : ℝ → ℝ} (hg : Measurable g) {ε : ℝ}
     (hε : 0 < ε) :
@@ -182,7 +182,7 @@ $\varepsilon > 0$ there are a closed set $F \subseteq E$ with Lebesgue measure
 $|E \setminus F| < \varepsilon$ and a continuous function $h : \mathbb{R} \to \mathbb{R}$ such
 that $h(x) = g(x)$ for every $x \in F$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 theorem exists_isClosed_subset_continuous_eq {E : Set ℝ} (hE : MeasurableSet E) {g : E → ℝ}
     (hg : Measurable g) {ε : ℝ} (hε : 0 < ε) :
@@ -224,7 +224,7 @@ $\mathbb{R}$, extends to a continuous function on $\mathbb{R}$: there is a conti
 $h : \mathbb{R} \to \mathbb{R}$ with $h(x) = g(x)$ for every $x \in F$. Then $F$ is a closed
 subset of $\mathbb{R}$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 theorem isClosed_of_forall_exists_continuous_extension {F : Set ℝ}
     (hF : ∀ g : F → ℝ, Continuous g → ∃ h : ℝ → ℝ, Continuous h ∧ ∀ x : F, h x = g x) :
