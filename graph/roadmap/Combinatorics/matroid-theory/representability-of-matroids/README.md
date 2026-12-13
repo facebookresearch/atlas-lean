@@ -1,0 +1,28 @@
+# Representability of matroids
+
+Representations of matroids over division rings, by subspace arrangements and by random variables, and the undecidability of recognizing the matroids that have them.
+
+- [Matroids](matroids-given-by-rank-functions.md)
+- [Multilinear matroids](multilinear-matroids.md)
+- [Almost multilinear matroids](almost-multilinear-matroids.md)
+- [Entropic matroids](entropic-matroids.md)
+- [Representations of matroids over division rings](representations-of-matroids-over-division-rings.md)
+- [Generalized Dowling geometry of a group presentation](generalized-dowling-geometry.md)
+- [Weak representations relative to a matroid basis](weak-representation-relative-to-a-basis.md)
+- [Block rank in the multiplicative von Staudt construction](multiplicative-von-staudt-block-rank.md)
+- [Finite group images give weak representations of Dowling geometries](finite-images-give-weak-representations.md)
+- [Recovering a matrix group from a weak Dowling representation](matrix-group-from-a-weak-representation.md)
+- [Detecting a word in a finite quotient by weak representation rank](finite-quotient-detection-by-weak-rank.md)
+- [Reducing a finite-quotient word problem to a finite family of matroids](finite-family-reduction-to-matroids.md)
+- [Undecidability of representation by subspace arrangements of unbounded scale](undecidability-of-unbounded-scale-representation.md)
+- [Entropic and almost multilinear representability of matroids are undecidable](entropic-representability-is-undecidable.md)
+- [Representability of matroids over division rings is undecidable](skew-linear-representability-is-undecidable.md)
+- [Is Almost Multilinear Over](is-almost-multilinear-over-2.md)
+- [Multilinear Representation](multilinear-representation.md)
+- [Is Multilinear](is-multilinear.md)
+- [Is CArrangement](is-carrangement.md)
+- [Has CArrangement Representation](has-carrangement-representation.md)
+- [Finrank space](finrank-space.md)
+- [Space eq bot of is Loop](space-eq-bot-of-is-loop.md)
+- [Is CArrangement iff](is-carrangement-iff.md)
+- [Is Multilinear Over iff exists c Arrangement](is-multilinear-over-iff-exists-c-arrange.md)

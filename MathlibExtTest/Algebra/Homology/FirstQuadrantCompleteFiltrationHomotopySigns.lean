@@ -58,14 +58,15 @@ private lemma flipped_level_d_zero (q p p' : ℕ) : (K.flip.X q).d p p' = 0 := b
   rw [horizontal_d_zero, HomologicalComplex.zero_f]
 
 private lemma flipped_d_zero (q q' : ℕ) : K.flip.d q q' = 0 := by
-  ext p
+  apply HomologicalComplex.hom_ext
+  intro p
   change (K.X p).d q q' = 0
   exact row_d_zero (cells p) q q'
 
 private def bridge : K.flip.X 0 ⟶ K.flip.X 1 where
   f p := 𝟙 (cells p)
   comm' p p' _ := by
-    rw [flipped_level_d_zero, flipped_level_d_zero, comp_zero, zero_comp]
+    erw [flipped_level_d_zero, flipped_level_d_zero, comp_zero, zero_comp]
 
 private def verticalComponent (q q' : ℕ) : K.flip.X q ⟶ K.flip.X q' :=
   if h : q = 0 ∧ q' = 1 then
@@ -91,7 +92,7 @@ private def loop : _root_.Homotopy (flipMap (0 : K ⟶ K)) (flipMap (0 : K ⟶ K
     simp [dNext, prevD, flipped_d_zero]
 
 private lemma loop_cell (p : ℕ) : (loop.hom 0 1).f p = 𝟙 (cells p) := by
-  simp [loop, verticalComponent, bridge]
+  simp [loop, verticalComponent, bridge] <;> rfl
 
 private abbrev T := K.total c
 private abbrev H := verticalTotalHomotopy loop
@@ -112,8 +113,8 @@ private lemma total_signed_coordinate (p : ℕ) :
     (totalInput p 0 p (by omega) ≫ H.hom p (p + 1)) ≫ totalCoordinate p (p + 1) =
       (-1 : ℤˣ) ^ p • 𝟙 (cells p) := by
   dsimp only [totalInput, H]
-  rw [ιTotal_verticalTotalHomotopy_hom, loop_cell, Category.id_comp,
-    Linear.units_smul_comp, totalInput_coordinate]
+  erw [ιTotal_verticalTotalHomotopy_hom, loop_cell, Linear.units_smul_comp,
+    Category.id_comp, Linear.units_smul_comp, totalInput_coordinate]
 
 private lemma signed_zero :
     (totalInput 0 0 0 rfl ≫ H.hom 0 1) ≫ totalCoordinate 0 1 = 𝟙 Q := by
@@ -182,7 +183,8 @@ example : (finiteCoordinate 1 1 2).hom
       ((finiteInput 1 (1 : Fin 2) 0 1 rfl).hom (1 : ℚ))) = -1 := by
   have hmap : (finiteInput 1 (1 : Fin 2) 0 1 rfl ≫
       (horizontalFilteredTotalHomotopy loop 1).hom 1 2) ≫ finiteCoordinate 1 1 2 = -(𝟙 Q) := by
-    simpa only [pow_one, Units.smul_def, Units.val_neg, Units.val_one, neg_one_smul] using
+    simpa only [Fin.val_one, cells, pow_one, Units.smul_def, Units.val_neg,
+      Units.val_one, neg_one_smul] using
       finite_signed_coordinate 1 (1 : Fin 2)
   have h := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) hmap
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_neg,
@@ -193,7 +195,8 @@ example : (finiteCoordinate 0 0 1).hom
       ((finiteInput 0 (0 : Fin 1) 0 0 rfl).hom (1 : ℚ))) = 1 := by
   have hmap : (finiteInput 0 (0 : Fin 1) 0 0 rfl ≫
       (horizontalFilteredTotalHomotopy loop 0).hom 0 1) ≫ finiteCoordinate 0 0 1 = 𝟙 Q := by
-    simpa only [pow_zero, one_smul] using finite_signed_coordinate 0 (0 : Fin 1)
+    simpa only [Fin.val_zero, cells, pow_zero, one_smul] using
+      finite_signed_coordinate 0 (0 : Fin 1)
   have h := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) hmap
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
     LinearMap.id_apply] using h
@@ -217,7 +220,7 @@ private abbrev transition := K.partialTotalMap h12
 private lemma transition_input :
     finiteInput 1 (1 : Fin 2) 0 1 rfl ≫ transition.f 1 =
       finiteInput 2 (1 : Fin 3) 0 1 rfl := by
-  simpa only [finiteInput, transition] using
+  simpa [finiteInput, transition] using
     K.partialTotalComponent_partialTotalMap h12 (1 : Fin 2) 0 1 rfl
 
 private lemma transition_then_homotopy :
@@ -226,7 +229,8 @@ private lemma transition_then_homotopy :
         finiteCoordinate 2 1 2 = -(𝟙 Q) := by
   rw [← Category.assoc (finiteInput 1 (1 : Fin 2) 0 1 rfl) (transition.f 1)
     ((horizontalFilteredTotalHomotopy loop 2).hom 1 2), transition_input]
-  simpa only [pow_one, Units.smul_def, Units.val_neg, Units.val_one, neg_one_smul] using
+  simpa only [Fin.val_one, cells, pow_one, Units.smul_def, Units.val_neg,
+    Units.val_one, neg_one_smul] using
     finite_signed_coordinate 2 (1 : Fin 3)
 
 private lemma homotopy_then_transition :
@@ -271,12 +275,17 @@ private lemma completeInput_toTotal (k : ℕ) (p : Fin (k + 1)) (n : ℕ) (hn : 
     completeInput k p n hn ≫ (partialTotalEIntFiltrationι K ((k : ℤ) : EInt)).f n =
       totalInput p.1 0 n (by omega) := by
   have htop : (eqToIso K.partialTotalEIntFiltration_obj_top).hom = 𝟙 T := rfl
-  have hi := HomologicalComplex.congr_hom
-    (K.partialTotalEIntFiltrationObjIso_inv_comp_toTop k) n
-  simp only [HomologicalComplex.comp_f] at hi
-  dsimp only [completeInput, partialTotalEIntFiltrationι]
-  erw [htop, Category.comp_id]
-  rw [Category.assoc, hi]
+  have hι : (K.partialTotalEIntFiltrationObjIso k).inv ≫
+      partialTotalEIntFiltrationι K ((k : ℤ) : EInt) = K.partialTotalι k := by
+    dsimp only [partialTotalEIntFiltrationι]
+    erw [htop, Category.comp_id]
+    exact K.partialTotalEIntFiltrationObjIso_inv_comp_toTop k
+  have hιn : (K.partialTotalEIntFiltrationObjIso k).inv.f n ≫
+      (partialTotalEIntFiltrationι K ((k : ℤ) : EInt)).f n = (K.partialTotalι k).f n := by
+    simpa only [HomologicalComplex.comp_f] using HomologicalComplex.congr_hom hι n
+  change (finiteInput k p 0 n (by omega) ≫
+    (K.partialTotalEIntFiltrationObjIso k).inv.f n) ≫ _ = _
+  rw [Category.assoc, hιn]
   exact K.partialTotalComponent_comp_partialTotalι k p 0 n (by omega)
 
 private lemma complete_signed_coordinate (k : ℕ) (p : Fin (k + 1)) :
@@ -307,7 +316,8 @@ example : (completeCoordinate 1 1 2).hom
   have hmap : (completeInput 1 (1 : Fin 2) 1 rfl ≫
       (horizontalCompleteFilteredTotalHomotopy loop ((1 : ℤ) : EInt)).hom 1 2) ≫
         completeCoordinate 1 1 2 = -(𝟙 Q) := by
-    simpa only [pow_one, Units.smul_def, Units.val_neg, Units.val_one, neg_one_smul] using
+    simpa only [Fin.val_one, cells, pow_one, Units.smul_def, Units.val_neg,
+      Units.val_one, neg_one_smul] using
       complete_signed_coordinate 1 (1 : Fin 2)
   have h := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) hmap
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_neg,
@@ -319,7 +329,8 @@ example : (completeCoordinate 0 0 1).hom
   have hmap : (completeInput 0 (0 : Fin 1) 0 rfl ≫
       (horizontalCompleteFilteredTotalHomotopy loop ((0 : ℤ) : EInt)).hom 0 1) ≫
         completeCoordinate 0 0 1 = 𝟙 Q := by
-    simpa only [pow_zero, one_smul] using complete_signed_coordinate 0 (0 : Fin 1)
+    simpa only [Fin.val_zero, cells, pow_zero, one_smul] using
+      complete_signed_coordinate 0 (0 : Fin 1)
   have h := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) hmap
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
     LinearMap.id_apply] using h
@@ -360,7 +371,7 @@ private lemma cochain_signed_coordinate (p : ℕ) :
   dsimp only [cochainInput, cochainCoordinate, coH,
     horizontalCompleteFiltrationCochainHomotopy]
   rw [_root_.Homotopy.extend_hom_eq _ ComplexShape.embeddingDownNat
-    (by simp [degree]) (by simp [degree])]
+    (i := p) (j := p + 1) (by simp [degree]) (by simp [degree])]
   simpa only [Category.assoc, Iso.inv_hom_id_assoc] using top_signed_coordinate p
 
 private abbrev interval : ComposableArrows EInt 1 := ComposableArrows.mk₁ (𝟙 (⊤ : EInt))
@@ -398,18 +409,22 @@ private lemma upper_signed_coordinate (p : ℕ) :
           coneH.hom (degree p) (degree (p + 1)))) ≫
         ((CochainComplex.mappingCone.snd u).v
           (degree (p + 1)) (degree (p + 1)) (by simp) ≫ cochainCoordinate p) := by
-      simp only [Category.assoc]
+      erw [Category.assoc (cochainInput p)
+        ((CochainComplex.mappingCone.inr u).f (degree p))
+        (coneH.hom (degree p) (degree (p + 1)))]
     _ = _ := by
-      rw [h]
-      simpa only [Category.assoc, CochainComplex.mappingCone.inr_f_snd_v_assoc] using
-        cochain_signed_coordinate p
+      erw [h, Category.assoc, Category.assoc,
+        CochainComplex.mappingCone.inr_f_snd_v_assoc]
+      simpa only [Category.assoc] using cochain_signed_coordinate p
 
 private lemma lower_signed_coordinate (p : ℕ) :
     (lowerInput p ≫ coneH.hom (degree p - 1) (degree (p + 1) - 1)) ≫ lowerCoordinate p =
       -((-1 : ℤˣ) ^ p • 𝟙 (cells p)) := by
   have h := horizontalCompleteFiltrationMappingConeHomotopy_inl loop interval
     (degree p - 1) (degree (p + 1) - 1)
-  simp only [sub_add_cancel] at h
+  have hp : degree p - 1 + 1 = degree p := sub_add_cancel _ _
+  have hp' : degree (p + 1) - 1 + 1 = degree (p + 1) := sub_add_cancel _ _
+  erw [hp, hp'] at h
   change (CochainComplex.mappingCone.inl u).v (degree p) (degree p - 1) (by omega) ≫
       coneH.hom (degree p - 1) (degree (p + 1) - 1) =
     -(coH.hom (degree p) (degree (p + 1))) ≫
@@ -422,12 +437,13 @@ private lemma lower_signed_coordinate (p : ℕ) :
           coneH.hom (degree p - 1) (degree (p + 1) - 1))) ≫
         ((CochainComplex.mappingCone.fst u).1.v
           (degree (p + 1) - 1) (degree (p + 1)) (by omega) ≫ cochainCoordinate p) := by
-      simp only [Category.assoc]
+      erw [Category.assoc (cochainInput p)
+        ((CochainComplex.mappingCone.inl u).v (degree p) (degree p - 1) (by omega))
+        (coneH.hom (degree p - 1) (degree (p + 1) - 1))]
     _ = _ := by
-      rw [h]
-      simpa only [Preadditive.comp_neg, Preadditive.neg_comp, Category.assoc,
-        CochainComplex.mappingCone.inl_v_fst_v_assoc] using
-          congrArg (fun z => -z) (cochain_signed_coordinate p)
+      erw [h, Preadditive.neg_comp, Preadditive.comp_neg, Preadditive.neg_comp,
+        Category.assoc, Category.assoc, CochainComplex.mappingCone.inl_v_fst_v_assoc]
+      simpa only [Category.assoc] using congrArg Neg.neg (cochain_signed_coordinate p)
 
 example : (upperCoordinate 0).hom
     ((coneH.hom (degree 0) (degree 1)).hom ((upperInput 0).hom (1 : ℚ))) = 1 := by
@@ -435,8 +451,9 @@ example : (upperCoordinate 0).hom
       upperCoordinate 0 = 𝟙 Q := by
     simpa only [pow_zero, one_smul] using upper_signed_coordinate 0
   have h := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) hmap
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
-    LinearMap.id_apply] using h
+  change (upperCoordinate 0).hom
+    ((coneH.hom (degree 0) (degree 1)).hom ((upperInput 0).hom (1 : ℚ))) = 1 at h
+  exact h
 
 example : (lowerCoordinate 0).hom
     ((coneH.hom (degree 0 - 1) (degree 1 - 1)).hom ((lowerInput 0).hom (1 : ℚ))) = -1 := by
@@ -444,8 +461,9 @@ example : (lowerCoordinate 0).hom
       lowerCoordinate 0 = -(𝟙 Q) := by
     simpa only [pow_zero, one_smul] using lower_signed_coordinate 0
   have h := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) hmap
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_neg,
-    LinearMap.neg_apply, ModuleCat.hom_id, LinearMap.id_apply] using h
+  change (lowerCoordinate 0).hom
+    ((coneH.hom (degree 0 - 1) (degree 1 - 1)).hom ((lowerInput 0).hom (1 : ℚ))) = -1 at h
+  exact h
 
 example : (lowerCoordinate 1).hom
     ((coneH.hom (degree 1 - 1) (degree 2 - 1)).hom ((lowerInput 1).hom (1 : ℚ))) = 1 := by
@@ -454,8 +472,9 @@ example : (lowerCoordinate 1).hom
     simpa only [pow_one, Units.smul_def, Units.val_neg, Units.val_one,
       neg_one_smul, neg_neg] using lower_signed_coordinate 1
   have h := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) hmap
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
-    LinearMap.id_apply] using h
+  change (lowerCoordinate 1).hom
+    ((coneH.hom (degree 1 - 1) (degree 2 - 1)).hom ((lowerInput 1).hom (1 : ℚ))) = 1 at h
+  exact h
 
 example : (upperCoordinate 1).hom
     ((coneH.hom (degree 1) (degree 2)).hom ((upperInput 1).hom (1 : ℚ))) = -1 := by
@@ -464,7 +483,8 @@ example : (upperCoordinate 1).hom
     simpa only [pow_one, Units.smul_def, Units.val_neg, Units.val_one,
       neg_one_smul] using upper_signed_coordinate 1
   have h := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) hmap
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_neg,
-    LinearMap.neg_apply, ModuleCat.hom_id, LinearMap.id_apply] using h
+  change (upperCoordinate 1).hom
+    ((coneH.hom (degree 1) (degree 2)).hom ((upperInput 1).hom (1 : ℚ))) = -1 at h
+  exact h
 
 end FirstQuadrantCompleteFiltrationHomotopySigns

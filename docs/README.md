@@ -1,51 +1,26 @@
 # Documentation
 
-Notes on how ATLAS runs and how its tools work.
-[CONTRIBUTING.md](../CONTRIBUTING.md) and [REVIEWING.md](../REVIEWING.md), at
-the root of the repository, hold the rules; these notes explain them and go
-into detail.
-
 ## How the project runs
 
-- [github-workflows.md](github-workflows.md): the automatic GitHub workflows,
-  in plain words.
-- [scaling.md](scaling.md): what has limited how fast ATLAS grows, and what
-  helps.
+- [contributing/](contributing/): one guide per step of the
+  [typical workflow](../CONTRIBUTING.md#a-typical-workflow):
+  [picking work](contributing/picking-work.md),
+  [working on a pull request](contributing/working.md) with its
+  [Lean and graph details](contributing/graph-in-pull-requests.md),
+  [public references](contributing/public-references.md) and
+  [code style](contributing/code-style.md), and the
+  [review guide](contributing/reviewing.md): what a review checks.
+- [infra/](infra/): how the project's infrastructure runs:
+  [checks](infra/checks.md), [merging](infra/merging.md), the
+  [website](infra/website.md), [version bumps](infra/version-bumps.md) and
+  [running ATLAS at scale](infra/scaling.md).
 - [glossary.md](glossary.md): the words used in this repository, in plain
   terms.
-- [BUMPS.md](BUMPS.md): moving to new releases of Lean, Mathlib, CSLib and
-  Physlib.
 
-## The graph and the website
+## The graph
 
-- [BLUEPRINT.md](BLUEPRINT.md): building and maintaining the dependency
-  explorer, and the rules for the graph.
-- [cards.md](cards.md): cards, the wiki's reading level.
-- [mathgraph-import.md](mathgraph-import.md): importing pages from mathgraph.
-- [mathlib-layer.md](mathlib-layer.md): the Mathlib layer of the dependency
-  graph.
-- [mathlib-pages.md](mathlib-pages.md): the website's pages for Mathlib.
-
-## Library notes
-
-- [complexity-framework.md](complexity-framework.md): the canonical complexity
-  framework.
-- [functional-analysis-cstar-foundations.md](functional-analysis-cstar-foundations.md):
-  C-star algebra and operator foundations.
-- [logics.md](logics.md): program logics and verification conditions.
-- [specifications.md](specifications.md): relational specifications.
-
-## Records and guides
-
-- [Natural language processing](teaching/natural-language-processing.md): an upper-division course on predicting words, decoding tags, parsing spans and scoring held-out text.
-- [Undergraduate biological engineering](teaching/biological-engineering-undergraduate.md): eight semesters from molecular balances to a bead-image measurement and a passive tracer design project.
-- [Upper-division seismology and inverse geophysics](teaching/seismology-and-inverse-geophysics.md): follow an elastic wave to an arrival pick and test what two travel times can resolve.
-- [provenance/](provenance/): where moved or reused code came from.
-- [teaching/](teaching/): teaching examples, and reading guides that map
-  courses, books and papers to the graph.
-- [Civilian naval architecture and marine engineering](../blueprint/roadmap/Physics/fluid-mechanics/buoyancy-and-flotation-of-a-prism/toy-vessel-loading/README.md): draw a toy hull, read its hydrostatic curve and compare two loading records.
-- [Mechanical engineering](teaching/mechanical-engineering-undergraduate.md): an eight-semester undergraduate route from load paths and energy balances to a worked cylindrical-insulation design.
-- [Statistical pattern recognition](teaching/statistical-pattern-recognition.md): fit two classifiers for artificial tiles, choose a bin under unequal costs, and evaluate both rules on held-out labels.
-- [Automated reasoning](teaching/automated-reasoning.md): undergraduate and graduate courses on proof search, type checking, constraint solving and optimization, with certificate-based labs.
-- [Extreme-value distributions](../blueprint/roadmap/Probability/distributions/distribution-functions/extreme-value-distributions/README.md): three undergraduate lessons from an exact sample maximum to a Gumbel limit and threshold exceedances.
-- Stochastic processes and applications: [undergraduate modeling](teaching/stochastic-processes-undergraduate.md) covers random walks, branching, renewals and queues; [graduate theory and applications](teaching/stochastic-processes-graduate.md) covers path-space limits, martingales, stochastic integration and diffusions.
+- [graph/](graph/): the [graph rules](graph/rules.md) for writing, placing
+  and expanding pages; [maintaining the graph](graph/maintaining.md), with
+  graph-sync batches and credited pages; [cards](graph/cards.md), the graph's
+  reading level; the [Mathlib layer](graph/mathlib-layer.md) of the dependency
+  graph; and the website's [Mathlib pages](graph/mathlib-pages.md).

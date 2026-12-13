@@ -33,6 +33,17 @@ open scoped unitInterval
 
 namespace MathlibExt.Biology.PopulationGenetics.Diffusion.ChainLimit
 
+/-- If `T` and `T'` are continuous linear endomorphisms of a real normed space `E` with
+`‖T‖ ≤ 1` and `‖T'‖ ≤ 1`, then `dist (T f) (T' f) ≤ dist (T d) (T' d) + 2 * dist f d` for all
+`f` and `d`. -/
+private theorem dist_apply_le_add_of_opNorm_le {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {T T' : E →L[ℝ] E} (hT : ‖T‖ ≤ 1) (hT' : ‖T'‖ ≤ 1) (f d : E) :
+    dist (T f) (T' f) ≤ dist (T d) (T' d) + 2 * dist f d := by
+  have hcontr {S : E →L[ℝ] E} (hS : ‖S‖ ≤ 1) (x y : E) : dist (S x) (S y) ≤ dist x y :=
+    (S.dist_le_opNorm x y).trans (mul_le_of_le_one_left dist_nonneg hS)
+  linarith [dist_triangle4 (T f) (T d) (T' d) (T' f), hcontr hT f d, hcontr hT' d f,
+    dist_comm d f]
+
 /-- Uniformly contractive operators that are Cauchy on a dense set are Cauchy everywhere. -/
 theorem cauchySeq_apply_of_dense {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {L : ℕ → E →L[ℝ] E} (hL : ∀ M, ‖L M‖ ≤ 1) {D : Set E}
@@ -43,17 +54,9 @@ theorem cauchySeq_apply_of_dense {E : Type*} [NormedAddCommGroup E] [NormedSpace
   have hε3 : 0 < ε / 3 := by linarith
   obtain ⟨d, hd, hfd⟩ := hD.exists_dist_lt f hε3
   obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp (h d hd) (ε / 3) hε3
-  have hdist (M : ℕ) : dist (L M f) (L M d) ≤ dist f d := by
-    simpa only [dist_eq_norm, ← map_sub, one_mul] using
-      (L M).le_of_opNorm_le (hL M) (f - d)
   refine ⟨N, ?_⟩
   intro M hM P hP
-  have hmid := hN M hM P hP
-  have hlast : dist (L P d) (L P f) ≤ dist f d := by
-    rw [dist_comm]
-    exact hdist P
-  have htri := dist_triangle4 (L M f) (L M d) (L P d) (L P f)
-  linarith [hdist M]
+  linarith [dist_apply_le_add_of_opNorm_le (hL M) (hL P) f d, hN M hM P hP]
 
 /-- Limits of uniformly contractive operators extend from a dense set to the whole space. -/
 theorem tendsto_apply_of_dense {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -65,16 +68,9 @@ theorem tendsto_apply_of_dense {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   intro ε hε
   have hε3 : 0 < ε / 3 := by linarith
   obtain ⟨d, hd, hfd⟩ := hD.exists_dist_lt f hε3
-  have hdist (i : ι) : dist (T i f) (T i d) ≤ dist f d := by
-    simpa only [dist_eq_norm, ← map_sub, one_mul] using
-      (T i).le_of_opNorm_le (hT i) (f - d)
-  have hlast : dist (S d) (S f) ≤ dist f d := by
-    simpa only [dist_eq_norm, ← map_sub, one_mul, norm_sub_rev] using
-      S.le_of_opNorm_le hS (d - f)
   apply (Metric.tendsto_nhds.mp (h d hd) (ε / 3) hε3).mono
   intro i hi
-  have htri := dist_triangle4 (T i f) (T i d) (S d) (S f)
-  linarith [hdist i]
+  linarith [dist_apply_le_add_of_opNorm_le (hT i) hS f d]
 
 /-- Weierstrass approximation: polynomial functions are dense in `C([0, 1], ℝ)`. -/
 theorem dense_polynomialFunctions : Dense (polynomialFunctions I : Set C(I, ℝ)) := by

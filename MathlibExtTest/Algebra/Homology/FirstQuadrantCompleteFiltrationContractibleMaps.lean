@@ -67,7 +67,7 @@ private lemma flipped_level_d_zero (q p p' : ℕ) : (K.flip.X q).d p p' = 0 := b
 private def bridge : K.flip.X 0 ⟶ K.flip.X 1 where
   f p := 𝟙 (cells p)
   comm' p p' _ := by
-    rw [flipped_level_d_zero, flipped_level_d_zero, comp_zero, zero_comp]
+    erw [flipped_level_d_zero, flipped_level_d_zero, comp_zero, zero_comp]
 
 private def contractionComponent (q q' : ℕ) : K.flip.X q ⟶ K.flip.X q' :=
   if h : q = 0 ∧ q' = 1 then
@@ -90,12 +90,12 @@ private def contraction : _root_.Homotopy (flipMap (𝟙 K)) (flipMap (0 : K ⟶
     cases q with
     | zero =>
       simp [flipMap, dNext, prevD, contractionComponent, bridge, K, row,
-        ChainComplex.of.d, rowDiff]
+        ChainComplex.of.d, rowDiff, rowCells] <;> rfl
     | succ q =>
       cases q with
       | zero =>
         simp [flipMap, dNext, prevD, contractionComponent, bridge, K, row,
-          ChainComplex.of.d, rowDiff]
+          ChainComplex.of.d, rowDiff, rowCells] <;> rfl
       | succ q =>
         change (𝟙 (0 : C)) = _
         exact (isZero_zero C).eq_of_src _ _
@@ -115,7 +115,7 @@ example : (K.X 0).d 1 0 ≠ 0 := by
 example : (contraction.hom 0 1).f 0 ≠ 0 := by
   intro h
   have he : (contraction.hom 0 1).f 0 = 𝟙 Q := by
-    simp [contraction, contractionComponent, bridge]
+    simp [contraction, contractionComponent, bridge, cells]
   rw [he] at h
   have hz := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) h
   exact one_ne_zero (show (1 : ℚ) = 0 from hz)

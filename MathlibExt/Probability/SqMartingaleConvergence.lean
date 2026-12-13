@@ -91,6 +91,22 @@ private theorem stronglyAdapted_predictableQuadraticVariation_succ :
     omega
   exact stronglyMeasurable_condExp.mono (ℱ.mono hkn)
 
+/-- For a sigma-finite filtration, stopping a real-valued martingale indexed by `ℕ` at a
+stopping time for that filtration yields a martingale for the same filtration and measure. -/
+private theorem Martingale.stoppedProcess [SigmaFiniteFiltration μ ℱ] (hmart : Martingale f ℱ μ)
+    {τ : Ω → WithTop ℕ} (hτ : IsStoppingTime ℱ τ) : Martingale (stoppedProcess f τ) ℱ μ := by
+  refine martingale_iff.mpr ⟨?_, ?_⟩
+  · have h1 := hmart.neg.submartingale.stoppedProcess hτ
+    rw [MeasureTheory.stoppedProcess_neg] at h1
+    simpa using h1.neg
+  · exact hmart.submartingale.stoppedProcess hτ
+
+/-- Before the first time `leastGE u r` that `u` reaches `r`, `u` stays below `r`:
+if `j < leastGE u r ω` then `u j ω < r`. -/
+private theorem lt_of_lt_leastGE {u : ℕ → Ω → ℝ} {r : ℝ} {ω : Ω} {j : ℕ}
+    (hj : (j : WithTop ℕ) < leastGE u r ω) : u j ω < r := by
+  simpa using notMem_of_lt_hittingAfter (u := u) (s := Set.Ici r) (n := ⊥) (k := j) hj bot_le
+
 /-- The stopped process at the first time `A_{n+1}` reaches `M + 1` is
 uniformly bounded in `L²`: `E[(f^τ_n)²] ≤ E[f_0²] + (M + 1)`. This is the
 helper left unproved in v1 (`stopped_martingale_L1_bound`, `L¹` form).
@@ -109,15 +125,7 @@ private theorem integral_sq_stoppedProcess_le [IsProbabilityMeasure μ]
   set g : ℕ → Ω → ℝ := stoppedProcess f τ with hg_def
   have hτ : IsStoppingTime ℱ τ :=
     stronglyAdapted_predictableQuadraticVariation_succ.isStoppingTime_leastGE _
-  have hg_mart : Martingale g ℱ μ := by
-    refine martingale_iff.mpr ⟨?_, ?_⟩
-    · have h1 := hmart.neg.submartingale.stoppedProcess hτ
-      have hEq : stoppedProcess (-f) τ = -g := by
-        funext i ω
-        simp [hg_def, stoppedProcess, Pi.neg_apply]
-      rw [hEq] at h1
-      simpa using h1.neg
-    · exact hmart.submartingale.stoppedProcess hτ
+  have hg_mart : Martingale g ℱ μ := hmart.stoppedProcess hτ
   have hg_L2 : ∀ n, MemLp (g n) 2 μ := fun n => memLp_stoppedProcess hτ hL2 n
   have hg0 : g 0 = f 0 := by
     funext ω
@@ -251,14 +259,8 @@ private theorem integral_sq_stoppedProcess_le [IsProbabilityMeasure μ]
         · have hlt : (↑(n - 1) : WithTop ℕ) < τ ω := by
             rw [htop]
             exact WithTop.coe_lt_top _
-          have hlt' : (↑(n - 1) : WithTop ℕ) <
-              hittingAfter (fun i => predictableQuadraticVariation μ ℱ f (i + 1))
-                (Set.Ici ((M : ℝ) + 1)) ⊥ ω := hlt
-          have hnot : predictableQuadraticVariation μ ℱ f ((n - 1) + 1) ω ∉
-              Set.Ici ((M : ℝ) + 1) :=
-            notMem_of_lt_hittingAfter (u := fun i => predictableQuadraticVariation μ ℱ f (i + 1))
-              (s := Set.Ici ((M : ℝ) + 1)) (n := ⊥) (k := n - 1) hlt' bot_le
-          rw [Set.mem_Ici, not_le] at hnot
+          have hnot : predictableQuadraticVariation μ ℱ f ((n - 1) + 1) ω < (M : ℝ) + 1 :=
+            lt_of_lt_leastGE (u := fun i => predictableQuadraticVariation μ ℱ f (i + 1)) hlt
           have hn1 : (n - 1) + 1 = n := by omega
           rw [hn1] at hnot
           exact le_of_lt hnot
@@ -297,14 +299,8 @@ private theorem integral_sq_stoppedProcess_le [IsProbabilityMeasure μ]
           have hlt : (↑(t - 1) : WithTop ℕ) < τ ω := by
             rw [← ht]
             exact WithTop.coe_lt_coe.mpr htlt
-          have hlt' : (↑(t - 1) : WithTop ℕ) <
-              hittingAfter (fun i => predictableQuadraticVariation μ ℱ f (i + 1))
-                (Set.Ici ((M : ℝ) + 1)) ⊥ ω := hlt
-          have hnot : predictableQuadraticVariation μ ℱ f ((t - 1) + 1) ω ∉
-              Set.Ici ((M : ℝ) + 1) :=
-            notMem_of_lt_hittingAfter (u := fun i => predictableQuadraticVariation μ ℱ f (i + 1))
-              (s := Set.Ici ((M : ℝ) + 1)) (n := ⊥) (k := t - 1) hlt' bot_le
-          rw [Set.mem_Ici, not_le] at hnot
+          have hnot : predictableQuadraticVariation μ ℱ f ((t - 1) + 1) ω < (M : ℝ) + 1 :=
+            lt_of_lt_leastGE (u := fun i => predictableQuadraticVariation μ ℱ f (i + 1)) hlt
           have ht1 : (t - 1) + 1 = t := by omega
           rw [ht1] at hnot
           have hAt : ∑ k ∈ Finset.range t,
@@ -334,15 +330,7 @@ private theorem exists_ae_tendsto_of_forall_quadVar_le [IsProbabilityMeasure μ]
   set g : ℕ → Ω → ℝ := stoppedProcess f τ with hg_def
   have hτ : IsStoppingTime ℱ τ :=
     stronglyAdapted_predictableQuadraticVariation_succ.isStoppingTime_leastGE _
-  have hg_mart : Martingale g ℱ μ := by
-    refine martingale_iff.mpr ⟨?_, ?_⟩
-    · have h1 := hmart.neg.submartingale.stoppedProcess hτ
-      have hEq : stoppedProcess (-f) τ = -g := by
-        funext i ω
-        simp [hg_def, stoppedProcess, Pi.neg_apply]
-      rw [hEq] at h1
-      simpa using h1.neg
-    · exact hmart.submartingale.stoppedProcess hτ
+  have hg_mart : Martingale g ℱ μ := hmart.stoppedProcess hτ
   have hg_L1 : ∃ R : NNReal, ∀ n, eLpNorm (g n) 1 μ ≤ (R : ENNReal) := by
     refine ⟨Real.toNNReal (Real.sqrt
       (∫ ω, (f 0 ω) ^ 2 ∂μ + ((M : ℝ) + 1))), fun n => ?_⟩

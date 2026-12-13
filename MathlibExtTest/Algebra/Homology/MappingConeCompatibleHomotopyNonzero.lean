@@ -112,7 +112,7 @@ private lemma lower_component :
   erw [CochainComplex.mappingCone.mapCompatibleHomotopyHom_inl,
     Preadditive.neg_comp, Category.assoc,
     CochainComplex.mappingCone.inl_v_fst_v, Category.comp_id]
-  all_goals rw [component_adjacent 2 0]
+  all_goals simpa using congrArg Neg.neg (component_adjacent 2 0)
 
 example : upperCoordinate.hom ((H.hom 0 (-1)).hom (upperInput.hom (1 : ℚ))) = 2 := by
   have h := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) upper_component

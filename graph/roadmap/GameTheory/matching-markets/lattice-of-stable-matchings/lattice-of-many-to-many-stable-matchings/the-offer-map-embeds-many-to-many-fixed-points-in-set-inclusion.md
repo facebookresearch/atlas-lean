@@ -1,0 +1,43 @@
+# The offer map embeds many-to-many fixed points in set inclusion
+
+In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market with [strongly substitutable](../../stable-matching-mechanisms-and-incentives/setwise-stability-in-many-to-many-markets/strongly-substitutable-preferences.md) preferences, order [pre-matchings](../../many-to-many-stability/the-fixed-point-operator-of-many-to-many-matching.md) by inclusion, $\nu' \sqsubseteq \nu$ if $\nu'(f) \subseteq \nu(f)$ and $\nu(w) \subseteq \nu'(w)$ for all $f, w$. This is a lattice with $(\nu \sqcup \nu')(f) = \nu(f) \cup \nu'(f)$ and $(\nu \sqcup \nu')(w) = \nu(w) \cap \nu'(w)$, and the dual meet. Let $\psi\nu$ be the pre-matching with $(\psi\nu)(f) = U(f, \nu)$ and $(\psi\nu)(w) = V(w, \nu)$.
+
+1. $\psi$ is a lattice homomorphism from pre-matchings under [the preference order](the-preference-order-on-many-to-many-pre-matchings.md) $\le$ into pre-matchings under $\sqsubseteq$.
+2. If $\mu \vee \mu'$ and $\mu \wedge \mu'$ are matchings for all $\mu, \mu' \in \mathcal E(P)$, then $\mathcal E(P)$ is a distributive sublattice of the pre-matchings under $\le$, and $\psi$ restricted to $\mathcal E(P)$ is a lattice isomorphism onto its image under $\sqsubseteq$.
+
+## Depends on
+
+- [The preference order on many-to-many pre-matchings](the-preference-order-on-many-to-many-pre-matchings.md)
+- [Strongly substitutable preferences](../../stable-matching-mechanisms-and-incentives/setwise-stability-in-many-to-many-markets/strongly-substitutable-preferences.md)
+
+## Proof depends on
+
+- [Fixed points of the many-to-many operator are individually rational matchings](../../many-to-many-stability/fixed-points-of-the-many-to-many-operator-are-individually-rational-matchings.md)
+- [Strongly substitutable preferences are substitutable](../../stable-matching-mechanisms-and-incentives/setwise-stability-in-many-to-many-markets/strongly-substitutable-preferences-are-substitutable.md)
+
+*Offers of joins and meets.* For all $\nu, \nu'$:
+
+$$U(f, \nu \vee \nu') = U(f, \nu) \cup U(f, \nu'), \qquad V(w, \nu \vee \nu') = V(w, \nu) \cap V(w, \nu'),$$
+
+and dually for $\nu \wedge \nu'$.
+
+- Let $w \in U(f, \nu \vee \nu')$. The set $(\nu \vee \nu')(w)$ is $\nu(w)$ or $\nu'(w)$, so $w \in U(f, \nu)$ or $w \in U(f, \nu')$.
+- Conversely, let $w \in U(f, \nu)$. As $\nu(w)$ is weakly preferred to $(\nu \vee \nu')(w)$, strong substitutability gives $w \in U(f, \nu \vee \nu')$.
+- For $V$: let $f \in V(w, \nu \vee \nu')$, and say $(\nu \vee \nu')(f) = \nu(f)$, which is weakly preferred to $\nu'(f)$. Then $f \in V(w, \nu)$, and strong substitutability gives $f \in V(w, \nu')$. Conversely, $f$ in both sets is in $V(w, \nu \vee \nu')$ because $(\nu \vee \nu')(f)$ is $\nu(f)$ or $\nu'(f)$.
+- The statements for meets are symmetric. They give part 1.
+
+*Sublattice.* Let $\nu_1, \nu_2 \in \mathcal E(P)$ and $\nu = \nu_1 \vee \nu_2$, a matching by assumption. We show $T\nu = \nu$.
+
+- Suppose $(T\nu)(f) \ne \nu(f)$, and say $\nu(f) = \nu_1(f)$, which is weakly preferred to $\nu_2(f)$.
+- For $w \in \nu_1(f)$, individual rationality gives $f \in \mathrm{Ch}(\nu_1(w) \cup \{f\}, P(w))$, and $\nu_1(w)$ is weakly preferred to $\nu(w)$. So strong substitutability gives $w \in U(f, \nu)$. Thus $\nu(f) \subseteq U(f, \nu)$, and $(T\nu)(f) \not\subseteq \nu(f)$.
+- Let $w \in (T\nu)(f) \setminus \nu(f)$. Substitutability gives $w \in \mathrm{Ch}(\nu_1(f) \cup \{w\}, P(f))$, and strong substitutability then gives the same with $\nu_2(f)$. So $f \in V(w, \nu_i)$ for both $i$.
+- Also $w \in U(f, \nu)$, so $f \in \mathrm{Ch}(\nu(w) \cup \{f\}, P(w))$. Let $i$ be such that $\nu(w) = \nu_i(w)$. As $w \notin \nu(f)$ and $\nu$ is a matching, $f \notin \nu_i(w)$. Then $\nu_i(w) \cup \{f\} \subseteq V(w, \nu_i)$ contains a set better than $\nu_i(w) = \mathrm{Ch}(V(w, \nu_i), P(w))$, a contradiction.
+- The case of a worker, and the meet, are symmetric.
+
+So $\nu \in \mathcal E(P)$, and the join of $\nu_1, \nu_2$ in $\mathcal E(P)$ is their join among all pre-matchings, and the same holds for meets. A sublattice of a product of chains is distributive.
+
+*Isomorphism.* If $\psi\nu = \psi\nu'$ for $\nu, \nu' \in \mathcal E(P)$, then $T\nu = T\nu'$, so $\nu = \nu'$. So $\psi$ is one-to-one on $\mathcal E(P)$. A one-to-one lattice homomorphism is an isomorphism onto its image, which is closed under $\sqcup$ and $\sqcap$.
+
+## Sources
+
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 9.4.2, Theorem 9.11, and Section 14.3, Lemma 14.4 and the proof of Theorem 9.11. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>

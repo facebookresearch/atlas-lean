@@ -84,39 +84,6 @@ theorem isValidPValue_of_hasLaw_uniform {μ : Measure Ω} {X : Ω → ℝ}
         measure_mono fun x hx => ⟨hx.2.1, hx.1⟩
     _ = ENNReal.ofReal t := by simp
 
-/-- **Validity from conditional validity.** Let `S` be a measurable count that is at most `N`
-almost surely, and let `P` agree with `q (S ω)` wherever `S ω ≤ N`. If each `q t` is a valid
-p-value conditionally on `S = t` (for `t ≤ N`), then `P` is valid under `μ`.
-
-This is the law of total probability: `μ {P ≤ s} ≤ ∑ₜ μ {S = t} μ[P ≤ s | S = t] ≤ s`. -/
-theorem isValidPValue_of_forall_cond {μ : Measure Ω} [IsProbabilityMeasure μ] {S : Ω → ℕ}
-    (hS : Measurable S) {N : ℕ} (hSN : ∀ᵐ ω ∂μ, S ω ≤ N) {P : Ω → ℝ} {q : ℕ → Ω → ℝ}
-    (hPq : ∀ ω, S ω ≤ N → P ω = q (S ω) ω)
-    (hq : ∀ t ≤ N, IsValidPValue (μ[|S ⁻¹' {t}]) (q t)) : IsValidPValue μ P := by
-  intro s hs
-  have hsub : {ω | P ω ≤ s} ≤ᵐ[μ]
-      (⋃ t ∈ Finset.range (N + 1), S ⁻¹' {t} ∩ {ω | q t ω ≤ s} : Set Ω) := by
-    filter_upwards [hSN] with ω hω hP
-    simp only [Set.mem_iUnion, Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff,
-      Set.mem_ofPred_eq, Finset.mem_range, exists_prop]
-    exact ⟨S ω, Nat.lt_succ_of_le hω, rfl, by rwa [← hPq ω hω]⟩
-  have hdisj : (Finset.range (N + 1) : Set ℕ).PairwiseDisjoint fun t => S ⁻¹' {t} :=
-    fun a _ b _ hab => Set.disjoint_left.2 fun ω ha hb => hab (ha.symm.trans hb)
-  calc μ {ω | P ω ≤ s}
-      ≤ μ (⋃ t ∈ Finset.range (N + 1), S ⁻¹' {t} ∩ {ω | q t ω ≤ s}) := measure_mono_ae hsub
-    _ ≤ ∑ t ∈ Finset.range (N + 1), μ (S ⁻¹' {t} ∩ {ω | q t ω ≤ s}) := measure_biUnion_finset_le _ _
-    _ = ∑ t ∈ Finset.range (N + 1), μ[{ω | q t ω ≤ s} | S ⁻¹' {t}] * μ (S ⁻¹' {t}) :=
-        Finset.sum_congr rfl fun t _ =>
-          (cond_mul_eq_inter (hS (measurableSet_singleton t)) _ μ).symm
-    _ ≤ ∑ t ∈ Finset.range (N + 1), ENNReal.ofReal s * μ (S ⁻¹' {t}) := by
-        gcongr with t ht
-        exact hq t (Nat.lt_succ_iff.1 (Finset.mem_range.1 ht)) s hs
-    _ = ENNReal.ofReal s * μ (⋃ t ∈ Finset.range (N + 1), S ⁻¹' {t}) := by
-        rw [← Finset.mul_sum,
-          measure_biUnion_finset hdisj fun t _ => hS (measurableSet_singleton t)]
-    _ ≤ ENNReal.ofReal s * 1 := by gcongr; exact prob_le_one
-    _ = ENNReal.ofReal s := mul_one _
-
 /-- **Validity from conditional validity, unbounded count.** Let `S` be a measurable count and
 let `P` agree almost everywhere with `q (S ω)`. If each `q t` is a valid p-value conditionally on
 `S = t` whenever `μ {S = t} ≠ 0`, then `P` is valid under `μ`. No bound on `S` is needed, and
@@ -153,6 +120,22 @@ theorem isValidPValue_of_forall_cond_of_ne_zero {μ : Measure Ω} [IsProbability
         rw [ENNReal.tsum_mul_left, measure_iUnion hdisj hSm]
     _ ≤ ENNReal.ofReal s * 1 := by gcongr; exact prob_le_one
     _ = ENNReal.ofReal s := mul_one _
+
+/-- **Validity from conditional validity.** Let `S` be a measurable count that is at most `N`
+almost surely, and let `P` agree with `q (S ω)` wherever `S ω ≤ N`. If each `q t` is a valid
+p-value conditionally on `S = t` (for `t ≤ N`), then `P` is valid under `μ`.
+
+This is the law of total probability: `μ {P ≤ s} ≤ ∑ₜ μ {S = t} μ[P ≤ s | S = t] ≤ s`. -/
+theorem isValidPValue_of_forall_cond {μ : Measure Ω} [IsProbabilityMeasure μ] {S : Ω → ℕ}
+    (hS : Measurable S) {N : ℕ} (hSN : ∀ᵐ ω ∂μ, S ω ≤ N) {P : Ω → ℝ} {q : ℕ → Ω → ℝ}
+    (hPq : ∀ ω, S ω ≤ N → P ω = q (S ω) ω)
+    (hq : ∀ t ≤ N, IsValidPValue (μ[|S ⁻¹' {t}]) (q t)) : IsValidPValue μ P := by
+  refine isValidPValue_of_forall_cond_of_ne_zero hS (P := P) (q := q)
+    (by filter_upwards [hSN] with ω hω using hPq ω hω) fun t ht => hq t ?_
+  -- Only `t ≤ N` can have positive probability, since `S ≤ N` almost surely.
+  by_contra! hNt
+  have hnull : μ {ω | ¬ S ω ≤ N} = 0 := ae_iff.1 hSN
+  exact ht (measure_mono_null (fun ω (hω : S ω = t) => not_le.2 (hω ▸ hNt)) hnull)
 
 /-- The number of p-values that are at most `t`. -/
 noncomputable def numBelow (p : Fin m → ℝ) (t : ℝ) : ℕ :=
@@ -267,9 +250,9 @@ theorem numBelow_update_eq (p : Fin m → ℝ) (i : Fin m) {t : ℝ}
 
 /-! ### Step-up procedures with a fixed threshold sequence -/
 
-/-- Step-up index for an arbitrary threshold sequence `c`: the largest `k ∈ {0, …, m}` such that
-at least `k` p-values are at most `c k` (`k = 0` always qualifies). The Benjamini–Hochberg index
-is the case `c k = q k / m`. -/
+/-- **Step-up index of a multiple-testing procedure.** For real inputs $p_1, \dots, p_m$ and
+thresholds $c_0, c_1, \dots$, the step-up index is the largest $k \in \{0, \dots, m\}$ such that at
+least $k$ inputs are at most $c_k$ ($k = 0$ always qualifies). -/
 noncomputable def stepUpIndex (c : ℕ → ℝ) (p : Fin m → ℝ) : ℕ :=
   ((Finset.range (m + 1)).filter fun k : ℕ => k ≤ numBelow p (c k)).max' ⟨0, by simp⟩
 
@@ -284,7 +267,9 @@ theorem stepUpIndex_le (c : ℕ → ℝ) (p : Fin m → ℝ) : stepUpIndex c p �
   simp only [Finset.mem_filter, Finset.mem_range] at h
   omega
 
-/-- At the step-up index `k`, at least `k` p-values are at most `c k`. -/
+/-- **At least $k^\ast$ real inputs are at or below the step-up threshold.** For thresholds
+$c_0, c_1, \dots$ and real inputs $p_1, \dots, p_m$, let $N(t) = \#\{i : p_i \le t\}$ and let the
+step-up index $k^*$ be the largest $k \le m$ with $N(c_k) \ge k$. Then $N(c_{k^*}) \ge k^*$. -/
 theorem stepUpIndex_le_numBelow (c : ℕ → ℝ) (p : Fin m → ℝ) :
     stepUpIndex c p ≤ numBelow p (c (stepUpIndex c p)) := by
   have h := stepUpIndex_mem c p
@@ -296,8 +281,10 @@ theorem le_stepUpIndex {c : ℕ → ℝ} {p : Fin m → ℝ} {k : ℕ} (hk : k �
     (h : k ≤ numBelow p (c k)) : k ≤ stepUpIndex c p :=
   Finset.le_max' _ k (by simpa [Nat.lt_succ_iff] using ⟨hk, h⟩)
 
-/-- For nondecreasing thresholds, exactly `stepUpIndex c p` p-values are at most
-`c (stepUpIndex c p)`. -/
+/-- **Exactly $k^\ast$ real inputs are at or below the step-up threshold.** For thresholds
+$c_0, c_1, \dots$ and real inputs $p_1, \dots, p_m$, let $N(t) = \#\{i : p_i \le t\}$ and let the
+step-up index $k^*$ be the largest $k \le m$ with $N(c_k) \ge k$. If the thresholds are
+nondecreasing, then $N(c_{k^*}) = k^*$. -/
 theorem numBelow_stepUpIndex {c : ℕ → ℝ} (hc : Monotone c) (p : Fin m → ℝ) :
     numBelow p (c (stepUpIndex c p)) = stepUpIndex c p := by
   refine le_antisymm ?_ (stepUpIndex_le_numBelow c p)
@@ -320,8 +307,11 @@ theorem one_le_stepUpIndex_update {c : ℕ → ℝ} (hc0 : ∀ k, 0 ≤ c k) (p 
   apply Finset.card_pos.mpr
   exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa using hc0 1⟩⟩
 
-/-- For nonnegative thresholds, if `p i` is at most the threshold at the step-up index of the
-vector with `p i` replaced by `0`, the replacement does not change the step-up index. -/
+/-- **Zeroing a p-value at most its updated step-up threshold keeps the step-up index.** For
+thresholds $c_0, c_1, \dots$ and p-values $p_1, \dots, p_m$, let $N(t) = \#\{i : p_i \le t\}$ and
+let the step-up index $k^*$ be the largest $k \le m$ with $N(c_k) \ge k$. Let all thresholds be
+nonnegative and let $k_i^*$ be the step-up index after replacing $p_i$ by $0$. If
+$p_i \le c_{k_i^*}$, then $k^* = k_i^*$. -/
 theorem stepUpIndex_update_eq {c : ℕ → ℝ} (hc0 : ∀ k, 0 ≤ c k) (p : Fin m → ℝ)
     (i : Fin m) (hpi : p i ≤ c (stepUpIndex c (Function.update p i 0))) :
     stepUpIndex c p = stepUpIndex c (Function.update p i 0) := by

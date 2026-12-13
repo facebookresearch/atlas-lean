@@ -481,40 +481,36 @@ theorem boundary_cone (S : C ⥤ C) (e₀ e₁ : 𝟭 C ⟶ S) {Z : C} (hZ : IsZ
       suspensionQuotient S e₀ e₁ hZ f.left :=
   (cofiberIsPushout S e₀ e₁ f.hom).inr_desc _ _ _
 
+/-- Naturality test for maps out of scalar cofibers. Let `C` have a zero object, zero
+morphisms and pushouts, let `S : C ⥤ C` and `e₀ e₁ : 𝟭 C ⟶ S`, let `sq : f ⟶ g` be an arrow
+square, and let `u : (cofiberFunctor S e₀ e₁).obj f ⟶ R` and
+`v : (cofiberFunctor S e₀ e₁).obj g ⟶ R'` go from the scalar cofibers of `f` and `g`, and
+`w : R ⟶ R'`. If
+`sq.right ≫ cofiberTarget S e₀ e₁ g.hom ≫ v = (cofiberTarget S e₀ e₁ f.hom ≫ u) ≫ w` and
+`(coneFunctor S e₁).map sq.left ≫ cofiberCone S e₀ e₁ g.hom ≫ v =
+(cofiberCone S e₀ e₁ f.hom ≫ u) ≫ w`, then `(cofiberFunctor S e₀ e₁).map sq ≫ v = u ≫ w`. -/
+private theorem cofiberFunctor_map_comp_eq (S : C ⥤ C) (e₀ e₁ : 𝟭 C ⟶ S)
+    {f g : Arrow C} (sq : f ⟶ g) {R R' : C} (u : (cofiberFunctor S e₀ e₁).obj f ⟶ R)
+    (v : (cofiberFunctor S e₀ e₁).obj g ⟶ R') (w : R ⟶ R')
+    (hT : sq.right ≫ cofiberTarget S e₀ e₁ g.hom ≫ v = (cofiberTarget S e₀ e₁ f.hom ≫ u) ≫ w)
+    (hC : (coneFunctor S e₁).map sq.left ≫ cofiberCone S e₀ e₁ g.hom ≫ v =
+      (cofiberCone S e₀ e₁ f.hom ≫ u) ≫ w) :
+    (cofiberFunctor S e₀ e₁).map sq ≫ v = u ≫ w := by
+  apply (cofiberIsPushout S e₀ e₁ f.hom).hom_ext
+  · exact (cofiberTarget_map_assoc S e₀ e₁ sq v).trans
+      ((Category.assoc _ _ _).trans (hT.trans (Category.assoc _ _ _)))
+  · exact (cofiberCone_map_assoc S e₀ e₁ sq v).trans
+      ((Category.assoc _ _ _).trans (hC.trans (Category.assoc _ _ _)))
+
 /-- The full scalar boundary keeps every complete original arrow square. -/
 @[reassoc]
 theorem boundary_naturality (S : C ⥤ C) (e₀ e₁ : 𝟭 C ⟶ S) {Z : C} (hZ : IsZero Z)
     {f g : Arrow C} (sq : f ⟶ g) :
     (cofiberFunctor S e₀ e₁).map sq ≫ boundary S e₀ e₁ hZ g =
       boundary S e₀ e₁ hZ f ≫ (suspensionFunctor S e₀ e₁ hZ).map sq.left := by
-  let iF : f.right ⟶ (cofiberFunctor S e₀ e₁).obj f := cofiberTarget S e₀ e₁ f.hom
-  let iG : g.right ⟶ (cofiberFunctor S e₀ e₁).obj g := cofiberTarget S e₀ e₁ g.hom
-  let qF : (coneFunctor S e₁).obj f.left ⟶ (cofiberFunctor S e₀ e₁).obj f :=
-    cofiberCone S e₀ e₁ f.hom
-  let qG : (coneFunctor S e₁).obj g.left ⟶ (cofiberFunctor S e₀ e₁).obj g :=
-    cofiberCone S e₀ e₁ g.hom
-  let bF : (cofiberFunctor S e₀ e₁).obj f ⟶ (suspensionFunctor S e₀ e₁ hZ).obj f.left :=
-    boundary S e₀ e₁ hZ f
-  let bG : (cofiberFunctor S e₀ e₁).obj g ⟶ (suspensionFunctor S e₀ e₁ hZ).obj g.left :=
-    boundary S e₀ e₁ hZ g
-  let m : (cofiberFunctor S e₀ e₁).obj f ⟶ (cofiberFunctor S e₀ e₁).obj g :=
-    (cofiberFunctor S e₀ e₁).map sq
-  let s := (suspensionFunctor S e₀ e₁ hZ).map sq.left
-  have hL : iF ≫ m = sq.right ≫ iG := cofiberTarget_map S e₀ e₁ sq
-  have hR : qF ≫ m = (coneFunctor S e₁).map sq.left ≫ qG := cofiberCone_map S e₀ e₁ sq
-  have hLF : iF ≫ bF = 0 := boundary_target S e₀ e₁ hZ f
-  have hLG : iG ≫ bG = 0 := boundary_target S e₀ e₁ hZ g
-  have hRF : qF ≫ bF = suspensionQuotient S e₀ e₁ hZ f.left := boundary_cone S e₀ e₁ hZ f
-  have hRG : qG ≫ bG = suspensionQuotient S e₀ e₁ hZ g.left := boundary_cone S e₀ e₁ hZ g
-  have sqF : IsPushout f.hom ((inclusionNatTrans S e₀ e₁).app f.left) iF qF :=
-    cofiberIsPushout S e₀ e₁ f.hom
-  apply sqF.hom_ext
-  · change iF ≫ (m ≫ bG) = iF ≫ (bF ≫ s)
-    rw [← Category.assoc, hL, Category.assoc, hLG, comp_zero,
-      ← Category.assoc, hLF, zero_comp]
-  · change qF ≫ (m ≫ bG) = qF ≫ (bF ≫ s)
-    rw [← Category.assoc, hR, Category.assoc, hRG,
-      suspensionQuotient_naturality, ← Category.assoc, hRF]
+  apply cofiberFunctor_map_comp_eq
+  · rw [boundary_target, comp_zero, boundary_target, zero_comp]
+  · rw [boundary_cone, suspensionQuotient_naturality, boundary_cone]
 
 /-- The boundary is a whole natural transformation on the original full arrow category. -/
 def boundaryNatTrans (S : C ⥤ C) (e₀ e₁ : 𝟭 C ⟶ S) {Z : C} (hZ : IsZero Z) :
@@ -587,41 +583,12 @@ theorem rotationComparison_naturality (S : C ⥤ C) (e₀ e₁ : 𝟭 C ⟶ S)
     {Z : C} (hZ : IsZero Z) {f g : Arrow C} (sq : f ⟶ g) :
     (rotationFunctor S e₀ e₁).map sq ≫ rotationComparison S e₀ e₁ hZ g =
       rotationComparison S e₀ e₁ hZ f ≫ (suspensionFunctor S e₀ e₁ hZ).map sq.left := by
-  let iF : (cofiberFunctor S e₀ e₁).obj f ⟶ (rotationFunctor S e₀ e₁).obj f :=
-    cofiberTarget S e₀ e₁ (cofiberTarget S e₀ e₁ f.hom)
-  let iG : (cofiberFunctor S e₀ e₁).obj g ⟶ (rotationFunctor S e₀ e₁).obj g :=
-    cofiberTarget S e₀ e₁ (cofiberTarget S e₀ e₁ g.hom)
-  let qF : (coneFunctor S e₁).obj f.right ⟶ (rotationFunctor S e₀ e₁).obj f :=
-    cofiberCone S e₀ e₁ (cofiberTarget S e₀ e₁ f.hom)
-  let qG : (coneFunctor S e₁).obj g.right ⟶ (rotationFunctor S e₀ e₁).obj g :=
-    cofiberCone S e₀ e₁ (cofiberTarget S e₀ e₁ g.hom)
-  let rF : (rotationFunctor S e₀ e₁).obj f ⟶ (suspensionFunctor S e₀ e₁ hZ).obj f.left :=
-    rotationComparison S e₀ e₁ hZ f
-  let rG : (rotationFunctor S e₀ e₁).obj g ⟶ (suspensionFunctor S e₀ e₁ hZ).obj g.left :=
-    rotationComparison S e₀ e₁ hZ g
-  let m : (rotationFunctor S e₀ e₁).obj f ⟶ (rotationFunctor S e₀ e₁).obj g :=
-    (rotationFunctor S e₀ e₁).map sq
-  let n : (cofiberFunctor S e₀ e₁).obj f ⟶ (cofiberFunctor S e₀ e₁).obj g :=
-    (cofiberFunctor S e₀ e₁).map sq
-  let s := (suspensionFunctor S e₀ e₁ hZ).map sq.left
-  have hL : iF ≫ m = n ≫ iG :=
-    cofiberTarget_map S e₀ e₁ ((rotationArrowFunctor S e₀ e₁).map sq)
-  have hR : qF ≫ m = (coneFunctor S e₁).map sq.right ≫ qG :=
-    cofiberCone_map S e₀ e₁ ((rotationArrowFunctor S e₀ e₁).map sq)
-  have hLF : iF ≫ rF = boundary S e₀ e₁ hZ f := rotationComparison_cofiber S e₀ e₁ hZ f
-  have hLG : iG ≫ rG = boundary S e₀ e₁ hZ g := rotationComparison_cofiber S e₀ e₁ hZ g
-  have hRF : qF ≫ rF = 0 := rotationComparison_cone S e₀ e₁ hZ f
-  have hRG : qG ≫ rG = 0 := rotationComparison_cone S e₀ e₁ hZ g
-  have sqF : IsPushout (cofiberTarget S e₀ e₁ f.hom)
-      ((inclusionNatTrans S e₀ e₁).app f.right) iF qF :=
-    cofiberIsPushout S e₀ e₁ (cofiberTarget S e₀ e₁ f.hom)
-  apply sqF.hom_ext
-  · change iF ≫ (m ≫ rG) = iF ≫ (rF ≫ s)
-    rw [← Category.assoc, hL, Category.assoc, hLG,
-      boundary_naturality, ← Category.assoc, hLF]
-  · change qF ≫ (m ≫ rG) = qF ≫ (rF ≫ s)
-    rw [← Category.assoc, hR, Category.assoc, hRG, comp_zero,
-      ← Category.assoc, hRF, zero_comp]
+  apply cofiberFunctor_map_comp_eq S e₀ e₁ ((rotationArrowFunctor S e₀ e₁).map sq)
+  · dsimp only [rotationArrowFunctor, Arrow.mk_hom, Arrow.homMk_right]
+    rw [rotationComparison_cofiber, rotationComparison_cofiber]
+    exact boundary_naturality S e₀ e₁ hZ sq
+  · dsimp only [rotationArrowFunctor, Arrow.mk_hom]
+    rw [rotationComparison_cone, comp_zero, rotationComparison_cone, zero_comp]
 
 /-- The scalar rotation comparison is natural on the whole original arrow category. -/
 def rotationComparisonNatTrans (S : C ⥤ C) (e₀ e₁ : 𝟭 C ⟶ S) {Z : C} (hZ : IsZero Z) :
@@ -728,35 +695,11 @@ theorem canonicalQuotientComparison_naturality (S : C ⥤ C) (e₀ e₁ : 𝟭 C
     {f g : Arrow C} (sq : f ⟶ g) :
     (cofiberFunctor S e₀ e₁).map sq ≫ canonicalQuotientComparison S e₀ e₁ g =
       canonicalQuotientComparison S e₀ e₁ f ≫ (ordinaryCofiber (C := C)).map sq := by
-  let iF : f.right ⟶ (cofiberFunctor S e₀ e₁).obj f := cofiberTarget S e₀ e₁ f.hom
-  let iG : g.right ⟶ (cofiberFunctor S e₀ e₁).obj g := cofiberTarget S e₀ e₁ g.hom
-  let qF : (coneFunctor S e₁).obj f.left ⟶ (cofiberFunctor S e₀ e₁).obj f :=
-    cofiberCone S e₀ e₁ f.hom
-  let qG : (coneFunctor S e₁).obj g.left ⟶ (cofiberFunctor S e₀ e₁).obj g :=
-    cofiberCone S e₀ e₁ g.hom
-  let cF : (cofiberFunctor S e₀ e₁).obj f ⟶ (ordinaryCofiber (C := C)).obj f :=
-    canonicalQuotientComparison S e₀ e₁ f
-  let cG : (cofiberFunctor S e₀ e₁).obj g ⟶ (ordinaryCofiber (C := C)).obj g :=
-    canonicalQuotientComparison S e₀ e₁ g
-  let m : (cofiberFunctor S e₀ e₁).obj f ⟶ (cofiberFunctor S e₀ e₁).obj g :=
-    (cofiberFunctor S e₀ e₁).map sq
-  let n : (ordinaryCofiber (C := C)).obj f ⟶ (ordinaryCofiber (C := C)).obj g :=
-    (ordinaryCofiber (C := C)).map sq
-  have hL : iF ≫ m = sq.right ≫ iG := cofiberTarget_map S e₀ e₁ sq
-  have hR : qF ≫ m = (coneFunctor S e₁).map sq.left ≫ qG := cofiberCone_map S e₀ e₁ sq
-  have hLF : iF ≫ cF = ordinaryQuotientTarget f := canonicalQuotientComparison_target S e₀ e₁ f
-  have hLG : iG ≫ cG = ordinaryQuotientTarget g := canonicalQuotientComparison_target S e₀ e₁ g
-  have hRF : qF ≫ cF = 0 := canonicalQuotientComparison_cone S e₀ e₁ f
-  have hRG : qG ≫ cG = 0 := canonicalQuotientComparison_cone S e₀ e₁ g
-  have sqF : IsPushout f.hom ((inclusionNatTrans S e₀ e₁).app f.left) iF qF :=
-    cofiberIsPushout S e₀ e₁ f.hom
-  apply sqF.hom_ext
-  · change iF ≫ (m ≫ cG) = iF ≫ (cF ≫ n)
-    rw [← Category.assoc, hL, Category.assoc, hLG,
-      ← ordinaryQuotientTarget_map, ← Category.assoc, hLF]
-  · change qF ≫ (m ≫ cG) = qF ≫ (cF ≫ n)
-    rw [← Category.assoc, hR, Category.assoc, hRG, comp_zero,
-      ← Category.assoc, hRF, zero_comp]
+  apply cofiberFunctor_map_comp_eq
+  · rw [canonicalQuotientComparison_target, canonicalQuotientComparison_target,
+      ordinaryQuotientTarget_map]
+  · rw [canonicalQuotientComparison_cone, comp_zero, canonicalQuotientComparison_cone,
+      zero_comp]
 
 /-- The canonical ordinary quotient comparison is a full natural transformation. -/
 def canonicalQuotientComparisonNatTrans (S : C ⥤ C) (e₀ e₁ : 𝟭 C ⟶ S) :

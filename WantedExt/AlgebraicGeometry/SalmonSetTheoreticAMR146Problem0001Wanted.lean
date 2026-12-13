@@ -28,7 +28,7 @@ namespace MathlibExt.AlgebraicGeometry.SalmonSetTheoreticAMR146Problem0001Wanted
 /-!
 Source: B. Sturmfels, Open problems in algebraic statistics, in Emerging Applications of Algebraic
 Geometry, IMA Vol. Math. Appl. 149 (2009), arXiv:0707.4558, Section 2, Specific Problem.
-UnsolvedMath record UM-00800862 (`AMR-146-0001`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00800862 (`AMR-146-0001`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Tables are points of `ℂ^{64}` indexed by `Fin 4 × Fin 4 × Fin 4`. The variety of tables of tensor
 rank at most `4` is the Zariski closure of the sums of four rank-one tables (the tables of border
