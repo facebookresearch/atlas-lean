@@ -454,19 +454,13 @@ private theorem shape_of_fourBlock_derives {A : Bool}
   change r ∈ [blockJoin, blockStep, blockBase] at hr
   rcases List.mem_cons.mp hr with rfl | hr
   · obtain ⟨n, hn⟩ := ih 0
-    have hArgs : args = fun _ => blockTuple n := by
-      funext i
-      have hi : i = 0 := Subsingleton.elim _ _
-      subst i
-      exact hn
+    have hArgs : args = fun _ => blockTuple n :=
+      (Function.funext_iff_of_subsingleton (β := Tuple (Fin 4) 2) (0 : Fin 1) 0).mp hn
     exact ⟨n, hArgs ▸ blockJoin_apply n⟩
   · rcases List.mem_cons.mp hr with rfl | hr
     · obtain ⟨n, hn⟩ := ih 0
-      have hArgs : args = fun _ => blockTuple n := by
-        funext i
-        have hi : i = 0 := Subsingleton.elim _ _
-        subst i
-        exact hn
+      have hArgs : args = fun _ => blockTuple n :=
+        (Function.funext_iff_of_subsingleton (β := Tuple (Fin 4) 2) (0 : Fin 1) 0).mp hn
       exact ⟨n + 1, hArgs ▸ blockStep_apply n⟩
     · obtain rfl := List.mem_singleton.mp hr
       exact ⟨0, blockBase_apply args⟩
