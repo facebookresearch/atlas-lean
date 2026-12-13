@@ -35,7 +35,7 @@ Sources: David Tong, *Statistical Physics*,
 
 open scoped BigOperators
 
-namespace PhyslibExt.StatisticalMechanics
+namespace WantedExt.StatisticalMechanics
 
 private lemma sum_by_label {X : Type*} [Fintype X] (K : ℕ) (b : X → Fin K)
     (f : Fin K → ℝ) :
@@ -147,4 +147,4 @@ public theorem canonical_probabilities_from_energy_histogram
     rw [hfiber, hj]
     simp
 
-end PhyslibExt.StatisticalMechanics
+end WantedExt.StatisticalMechanics
