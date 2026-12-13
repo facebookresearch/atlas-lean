@@ -8,16 +8,6 @@ $$
 \bigl[E(K) : nE(K)\bigr] < \infty.
 $$
 
-## Proof sketch
-
-The Kummer map into the $n$-Selmer group gives a group homomorphism $\delta_n \colon E(K) \to \operatorname{Sel}^{(n)}(E/K)$ whose kernel is exactly $nE(K)$, yielding an injective homomorphism
-
-$$
-0 \longrightarrow E(K)/nE(K) \longrightarrow \operatorname{Sel}^{(n)}(E/K).
-$$
-
-Because $\operatorname{Sel}^{(n)}(E/K)$ is finite for every $n \ge 1$, the quotient $E(K)/nE(K)$ is finite.
-
 ## Expansion
 
 Statement prerequisites:
@@ -26,13 +16,13 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Mordell Weil](../../../../AlgebraicGeometry/not-yet-classified/mordell-weil.md), since $G / nG$ is finite for every finitely generated abelian group $G$
+- [Mordell Weil](../../../../AlgebraicGeometry/not-yet-classified/mordell-weil.md)
 
 ## Informally uses
 
 - [Kummer Map Selmer](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/kummer-map-selmer.md), for the Kummer homomorphism into the $n$-Selmer group
-- [Ker kummer Map Selmer](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/ker-kummer-map-selmer.md), showing that the kernel of the Kummer map into $\operatorname{Sel}^{(n)}(E/K)$ is $nE(K)$
-- [Finiteness of the n-Selmer group of an elliptic curve](finiteness-of-elliptic-selmer-group.md), giving finiteness of $\operatorname{Sel}^{(n)}(E/K)$, the classical route
+- [Ker kummer Map Selmer](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/ker-kummer-map-selmer.md)
+- [Finiteness of the n-Selmer group of an elliptic curve](finiteness-of-elliptic-selmer-group.md)
 
 ## Sources
 
