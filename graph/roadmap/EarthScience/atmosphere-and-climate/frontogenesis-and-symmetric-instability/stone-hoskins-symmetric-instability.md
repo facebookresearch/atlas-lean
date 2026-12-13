@@ -30,11 +30,11 @@ $$
 
 2. (Maximal growth rate.) The supremum of $\sigma^2$ over all wavevectors is $-\lambda_{\min}$, where $\lambda_{\min}$ is the smaller eigenvalue of the matrix with rows $(N^2,-S^2)$ and $(-S^2,F^2)$:
 
-$$
-\sigma_{\max}^2=\sqrt{\Big(\frac{N^2-F^2}{2}\Big)^2+S^4}-\frac{N^2+F^2}{2}.
-$$
+    $$
+    \sigma_{\max}^2=\sqrt{\Big(\frac{N^2-F^2}{2}\Big)^2+S^4}-\frac{N^2+F^2}{2}.
+    $$
 
-It is attained exactly by wavevectors $(l,m)$ parallel to the eigenvector of $\lambda_{\min}$. The phase lines and the parcel displacements are perpendicular to that eigenvector, along the most unstable slantwise direction.
+    It is attained exactly by wavevectors $(l,m)$ parallel to the eigenvector of $\lambda_{\min}$. The phase lines and the parcel displacements are perpendicular to that eigenvector, along the most unstable slantwise direction.
 
 3. (Uniform vertical shear.) For $U=\Lambda z$ with Richardson number $\mathrm{Ri}=N^2/\Lambda^2$, one has $fq=f^2N^2(1-\mathrm{Ri}^{-1})$. Symmetric instability therefore occurs if and only if $\mathrm{Ri}<1$. When $N^2\gg f^2$, $\sigma_{\max}\approx|f|(\mathrm{Ri}^{-1}-1)^{1/2}$.
 

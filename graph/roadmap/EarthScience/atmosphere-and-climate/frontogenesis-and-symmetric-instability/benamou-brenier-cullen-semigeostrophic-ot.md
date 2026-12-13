@@ -18,15 +18,15 @@ Cullen's stability principle requires $P(\cdot,t)$ to be convex on $\Omega$.
 
 1. (Equivalence.) Let $\nu_t=(\nabla P_t)_\#\big(\mathcal{L}^3|_\Omega\big)$ be the push-forward of Lebesgue measure on $\Omega$, and let $P_t^*$ be the Legendre transform of $P_t$. For smooth solutions with $D^2P_t$ positive definite, the system is equivalent to the dual problem
 
-$$
-\partial_t\nu+\nabla_{\mathbf{X}}\cdot\big(\nu\,\mathbf{w}\big)=0,\qquad \mathbf{w}(\mathbf{X},t)=J\big(\mathbf{X}-\nabla P_t^*(\mathbf{X})\big),
-$$
+    $$
+    \partial_t\nu+\nabla_{\mathbf{X}}\cdot\big(\nu\,\mathbf{w}\big)=0,\qquad \mathbf{w}(\mathbf{X},t)=J\big(\mathbf{X}-\nabla P_t^*(\mathbf{X})\big),
+    $$
 
-$$
-\det D^2P_t^*=\nu_t,\qquad \nabla P_t^*(\mathbf{X})\in\overline{\Omega}.
-$$
+    $$
+    \det D^2P_t^*=\nu_t,\qquad \nabla P_t^*(\mathbf{X})\in\overline{\Omega}.
+    $$
 
-The second line is the second boundary-value problem for the Monge–Ampère equation. Its convex solution is the Brenier optimal map for quadratic cost that carries $\nu_t$ to $\mathcal{L}^3|_\Omega$. The field $\mathbf{w}$ is divergence-free and bounded on bounded sets.
+    The second line is the second boundary-value problem for the Monge–Ampère equation. Its convex solution is the Brenier optimal map for quadratic cost that carries $\nu_t$ to $\mathcal{L}^3|_\Omega$. The field $\mathbf{w}$ is divergence-free and bounded on bounded sets.
 
 2. (Global weak existence.) Let $\nu_0$ be a compactly supported probability density on $\mathbb{R}^3$ (normalizing $|\Omega|=1$) that lies in $L^p(\mathbb{R}^3)$ for some $p>1$. Then for every $T>0$ the dual problem has a weak solution on $[0,T]$ with $\nu\in L^\infty(0,T;L^p(\mathbb{R}^3))$, compact support uniform in time, and $P_t^*$ convex for all $t$.
 

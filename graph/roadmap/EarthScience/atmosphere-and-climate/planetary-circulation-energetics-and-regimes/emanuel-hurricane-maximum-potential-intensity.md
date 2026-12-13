@@ -6,15 +6,15 @@ Consider a steady axisymmetric vortex on an $f$-plane over an ocean with sea-sur
 
 1. (Free troposphere.) Above a boundary layer, the flow is inviscid, hydrostatic and in gradient-wind balance. It conserves $M$ and the saturation moist entropy $s^*$ along streamlines, and it is slantwise neutral: $s^*$ is constant on each surface of constant $M$. Each such surface rises from the boundary-layer top, at radius $r_b$ and temperature $T_b$, to an outflow at temperature $T_o$, where $M/r^2$ is negligible compared with its eyewall value. Integrating the thermal wind along these surfaces gives
 
-$$
-\frac{M}{r_b^2}=-(T_b-T_o)\frac{ds^*}{dM}.
-$$
+    $$
+    \frac{M}{r_b^2}=-(T_b-T_o)\frac{ds^*}{dM}.
+    $$
 
 2. (Boundary layer.) The boundary layer is steady and well mixed, with entropy $s_b$ equal to the $s^*$ of the overlying $M$-surface. Its budgets of $M$ and $s$ balance radial advection against the bulk surface fluxes $\rho C_D|\mathbf{V}|r v$ (torque) and $\rho C_k|\mathbf{V}|(s_0^*-s_b)$ (entropy), with exchange coefficients $C_D,C_k>0$. Hence
 
-$$
-\frac{ds_b}{dM}=-\frac{C_k(s_0^*-s_b)}{C_D\,r\,v}.
-$$
+    $$
+    \frac{ds_b}{dM}=-\frac{C_k(s_0^*-s_b)}{C_D\,r\,v}.
+    $$
 
 3. (Scale assumptions.) At the radius of maximum wind $r_m$, $fr_m\ll v$, so $M\approx r_mv$. Also $T_b=T_s$, and $T_s(s_0^*-s_b)=k_0^*-k_b$ to leading order.
 

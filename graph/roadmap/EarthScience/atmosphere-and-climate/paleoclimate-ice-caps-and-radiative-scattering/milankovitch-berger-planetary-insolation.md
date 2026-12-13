@@ -18,25 +18,25 @@ where $h_0\in[0,\pi]$ is the sunset hour angle, given by $\cos h_0=-\tan\varphi\
 
 1. (Annual mean.) For every latitude $\varphi$,
 
-$$
-\bar Q(\varphi)=\frac{1}{T_{\mathrm{yr}}}\int_0^{T_{\mathrm{yr}}}Q_{\mathrm{day}}\,dt=\frac{S_0}{2\pi^2\sqrt{1-e^2}}\int_0^{2\pi}\Psi(\varphi,\lambda)\,d\lambda.
-$$
+    $$
+    \bar Q(\varphi)=\frac{1}{T_{\mathrm{yr}}}\int_0^{T_{\mathrm{yr}}}Q_{\mathrm{day}}\,dt=\frac{S_0}{2\pi^2\sqrt{1-e^2}}\int_0^{2\pi}\Psi(\varphi,\lambda)\,d\lambda.
+    $$
 
-This depends on the orbit only through $(1-e^2)^{-1/2}$ and $\varepsilon$, and not on $\varpi$.
+    This depends on the orbit only through $(1-e^2)^{-1/2}$ and $\varepsilon$, and not on $\varpi$.
 
 2. (Equal energy over equal arcs.) For any arc $\lambda_1\le\lambda\le\lambda_2$, the total energy intercepted by the planet is
 
-$$
-E(\lambda_1,\lambda_2)=\frac{\pi R^2S_0T_{\mathrm{yr}}}{2\pi\sqrt{1-e^2}}\,(\lambda_2-\lambda_1),
-$$
+    $$
+    E(\lambda_1,\lambda_2)=\frac{\pi R^2S_0T_{\mathrm{yr}}}{2\pi\sqrt{1-e^2}}\,(\lambda_2-\lambda_1),
+    $$
 
-which is independent of $\varpi$ and of where the arc lies on the orbit. In particular, the astronomical summer ($0\le\lambda\le\pi$) and winter ($\pi\le\lambda\le2\pi$) half-years deliver equal global totals for every $e$ and $\varpi$, even though their durations differ when $e\sin\varpi\neq0$.
+    which is independent of $\varpi$ and of where the arc lies on the orbit. In particular, the astronomical summer ($0\le\lambda\le\pi$) and winter ($\pi\le\lambda\le2\pi$) half-years deliver equal global totals for every $e$ and $\varpi$, even though their durations differ when $e\sin\varpi\neq0$.
 
 3. (Caloric half-years at a latitude.) The total insolation received at latitude $\varphi$ during the astronomical summer half-year,
 
-$$
-W_{\mathrm{s}}(\varphi)=\frac{S_0T_{\mathrm{yr}}}{2\pi^2\sqrt{1-e^2}}\int_0^{\pi}\Psi(\varphi,\lambda)\,d\lambda,
-$$
+    $$
+    W_{\mathrm{s}}(\varphi)=\frac{S_0T_{\mathrm{yr}}}{2\pi^2\sqrt{1-e^2}}\int_0^{\pi}\Psi(\varphi,\lambda)\,d\lambda,
+    $$
 
 is independent of $\varpi$. It equals the total that latitude $-\varphi$ receives during the astronomical winter half-year, because $\Psi(\varphi,\lambda+\pi)=\Psi(-\varphi,\lambda)$. Precession therefore redistributes insolation within the seasons, through the daily intensity and the season lengths, but not between the half-year totals.
 

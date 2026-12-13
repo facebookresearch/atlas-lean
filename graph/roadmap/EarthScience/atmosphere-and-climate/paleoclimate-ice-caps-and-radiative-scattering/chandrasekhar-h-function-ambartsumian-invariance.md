@@ -6,39 +6,39 @@ Consider a semi-infinite, plane-parallel, homogeneous atmosphere with isotropic 
 
 1. (Ambartsumian invariance.) Adding a thin layer of the same material on top leaves the reflected field unchanged. This forces the scattering function to satisfy
 
-$$
-\Big(\frac{1}{\mu}+\frac{1}{\mu_0}\Big)S(\mu,\mu_0)=\varpi_0\Big(1+\frac12\int_0^1S(\mu,\mu')\frac{d\mu'}{\mu'}\Big)\Big(1+\frac12\int_0^1S(\mu'',\mu_0)\frac{d\mu''}{\mu''}\Big).
-$$
+    $$
+    \Big(\frac{1}{\mu}+\frac{1}{\mu_0}\Big)S(\mu,\mu_0)=\varpi_0\Big(1+\frac12\int_0^1S(\mu,\mu')\frac{d\mu'}{\mu'}\Big)\Big(1+\frac12\int_0^1S(\mu'',\mu_0)\frac{d\mu''}{\mu''}\Big).
+    $$
 
 2. (Chandrasekhar's $H$-equation.) Consequently
 
-$$
-S(\mu,\mu_0)=\varpi_0\frac{\mu\mu_0}{\mu+\mu_0}H(\mu)H(\mu_0),\qquad H(\mu)=1+\frac12\int_0^1S(\mu,\mu')\frac{d\mu'}{\mu'},
-$$
+    $$
+    S(\mu,\mu_0)=\varpi_0\frac{\mu\mu_0}{\mu+\mu_0}H(\mu)H(\mu_0),\qquad H(\mu)=1+\frac12\int_0^1S(\mu,\mu')\frac{d\mu'}{\mu'},
+    $$
 
-where $H:[0,1]\to[1,\infty)$ solves
+    where $H:[0,1]\to[1,\infty)$ solves
 
-$$
-H(\mu)=1+\frac{\varpi_0}{2}\,\mu\,H(\mu)\int_0^1\frac{H(\mu')}{\mu+\mu'}\,d\mu'.
-$$
+    $$
+    H(\mu)=1+\frac{\varpi_0}{2}\,\mu\,H(\mu)\int_0^1\frac{H(\mu')}{\mu+\mu'}\,d\mu'.
+    $$
 
-The physical solution is the unique continuous solution that satisfies the moment identity
+    The physical solution is the unique continuous solution that satisfies the moment identity
 
-$$
-\int_0^1H(\mu)\,d\mu=\frac{2}{\varpi_0}\Big(1-\sqrt{1-\varpi_0}\Big).
-$$
+    $$
+    \int_0^1H(\mu)\,d\mu=\frac{2}{\varpi_0}\Big(1-\sqrt{1-\varpi_0}\Big).
+    $$
 
-It is positive and increasing, and it has the closed-form representation
+    It is positive and increasing, and it has the closed-form representation
 
-$$
-\ln H(\mu)=-\frac{\mu}{\pi}\int_0^\infty\ln\Big(1-\frac{\varpi_0\arctan t}{t}\Big)\frac{dt}{1+\mu^2t^2}.
-$$
+    $$
+    \ln H(\mu)=-\frac{\mu}{\pi}\int_0^\infty\ln\Big(1-\frac{\varpi_0\arctan t}{t}\Big)\frac{dt}{1+\mu^2t^2}.
+    $$
 
 3. (Emergent reflectance and albedos.) The reflected intensity is
 
-$$
-I(\mu;\mu_0)=\frac{F}{4}\,\varpi_0\,\frac{\mu_0}{\mu+\mu_0}\,H(\mu)H(\mu_0).
-$$
+    $$
+    I(\mu;\mu_0)=\frac{F}{4}\,\varpi_0\,\frac{\mu_0}{\mu+\mu_0}\,H(\mu)H(\mu_0).
+    $$
 
 The plane albedo for incidence $\mu_0$ and the spherical (Bond) albedo of a planet covered by such an atmosphere are
 
