@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/CentralBinomialProductsErdosProblem397Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "de150d5232e740c89fa6ebfb7a9451bc2b4d2dc3fec00160c630583ac10b256f", "rationale": "Move the proved `finitelyManyCentralBinomialProductEqualities_refuted`, and the definition it uses, to MathlibExt/NumberTheory/CentralBinomialProductsErdosProblem397Wanted.lean and re-export them here.", "upstream_sha256": "5be85672afbe1745c683edf8ee67cffd6bf055d3cfe566669beb46758b5806ec"}
-  ]
-}

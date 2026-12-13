@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ProfiniteCompletionHopfianKourovka6Problem30Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aec06cd6e4f88d0a5dcf43efa85b11d8774da7e4f6f92566b890cefc9debd602", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a53127e29b79ec2ad49a0569c8c7c7df693f19c4ee6cba8439564ab584b19bef"}
-  ]
-}

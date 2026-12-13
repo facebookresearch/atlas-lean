@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/FreeGroupEquationFiniteQuotientKourovka14Problem48.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "61f8b5c7e7c06a1c8374df5696186d017d068e04e769aa3c7a5004e4b276bc10", "rationale": "Moved from WantedExt/GroupTheory/FreeGroupEquationFiniteQuotientKourovka14Problem48Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/FreeGroupEquationFiniteQuotientKourovka14Problem48Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

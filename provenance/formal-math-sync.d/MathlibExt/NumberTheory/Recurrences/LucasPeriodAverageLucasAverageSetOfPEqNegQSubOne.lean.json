@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/LucasPeriodAverageLucasAverageSetOfPEqNegQSubOne.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a7378f4610413a90d5571dd0d85eecadf61b70eafd1543919ec54120d85aa5a9", "rationale": "Moved `lucasIndexDivisibleSet` from WantedExt/NumberTheory/Recurrences/LucasPeriodAverageWanted.lean when `lucasAverageSet_of_p_eq_neg_q_sub_one` was proved, preserving their names, definitions and statements."}
-  ]
-}

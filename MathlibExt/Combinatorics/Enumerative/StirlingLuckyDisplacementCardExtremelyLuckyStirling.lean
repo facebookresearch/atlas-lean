@@ -12,7 +12,7 @@ public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
 import Mathlib.Data.Fin.Tuple.Take
 import Mathlib.Data.Fintype.Fin
-import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.Enumerative.DyckWord
 
 /-!
 # Counting extremely lucky Stirling permutations
@@ -692,6 +692,19 @@ private noncomputable def extremelyLuckyEquiv (n : ℕ) :
     refine ⟨⟨w, hw, hl⟩, ?_⟩
     apply Subtype.ext
     exact DyckWord.ext he
+
+/-- **Extremely lucky Stirling permutations and Dyck words.** For every natural number $n$, there
+is a bijection between the Stirling permutations $w$ of order $n$ that are extremely lucky, that
+is, whose set $\mathrm{Lucky}(w)$ of lucky cars has exactly $n$ elements, and the Dyck words of
+semilength $n$ (valid parenthesizations of $n$ pairs of parentheses).
+
+Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
+Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
+Theorem 18 (`jis-2024-24.6.7-thm-18`). -/
+public theorem extremely_lucky_stirling_equiv_dyckWord (n : ℕ) :
+    Nonempty ({w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧ (stirlingLuckySet w).card = n} ≃
+      {p : DyckWord // p.semilength = n}) :=
+  ⟨extremelyLuckyEquiv n⟩
 
 /-- **Extremely lucky Stirling permutations are counted by the Catalan numbers.** For every
 positive integer $n$, the number of Stirling permutations $w$ of order $n$ that are extremely

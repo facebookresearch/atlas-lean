@@ -376,6 +376,13 @@ private lemma catInt_hasDerivAt (a u : ℝ) (ha : 2 ≤ a)
     rw [neg_div]
   rw [heq, sub_neg_eq_add]
 
+/-- For `2 ≤ a` and `0 ≤ u ≤ 1`, the denominator `a ^ 2 - u ^ 2` is positive. -/
+private lemma cat_den_pos (a u : ℝ) (ha : 2 ≤ a) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
+    0 < a ^ 2 - u ^ 2 := by
+  have hub : u ^ 2 ≤ 1 := pow_le_one₀ hu0 hu1
+  have ha2 : (4 : ℝ) ≤ a ^ 2 := by nlinarith
+  linarith
+
 /-- Integral of `a^2/(a^2-u^2)` over `[0,1]`. -/
 private lemma catInt_integral (a : ℝ) (ha : 2 ≤ a) :
     (∫ u in (0 : ℝ)..1, a ^ 2 / (a ^ 2 - u ^ 2)) =
@@ -387,22 +394,7 @@ private lemma catInt_integral (a : ℝ) (ha : 2 ≤ a) :
     apply ContinuousOn.div continuousOn_const ?_ ?_
     · exact (continuousOn_const.sub (ContinuousOn.pow continuousOn_id 2))
     · intro u hu
-      simp only [Set.mem_Icc] at hu
-      have hub : u ^ 2 ≤ 1 := by
-        have habs : |u| ≤ 1 := abs_le.mpr ⟨by linarith [hu.1], by linarith [hu.2]⟩
-        calc u ^ 2 = |u| ^ 2 := by rw [sq_abs]
-          _ ≤ 1 ^ 2 := by
-              exact pow_le_pow_left₀ (abs_nonneg _) habs 2
-          _ = 1 := one_pow 2
-      have ha2 : (2 : ℝ) ≤ a ^ 2 := by
-        calc (2 : ℝ) ≤ a := ha
-          _ ≤ a ^ 2 := by
-              have h1 : (1 : ℝ) ≤ a := by linarith
-              calc a = a * 1 := by rw [mul_one]
-                _ ≤ a * a := by
-                    apply mul_le_mul_of_nonneg_left h1 (by linarith)
-                _ = a ^ 2 := by rw [pow_two]
-      linarith
+      exact (cat_den_pos a u ha hu.1 hu.2).ne'
   have hint : IntervalIntegrable (fun u : ℝ => a ^ 2 / (a ^ 2 - u ^ 2))
       MeasureTheory.volume (0 : ℝ) 1 :=
     hcont.intervalIntegrable_of_Icc (by norm_num)
@@ -521,18 +513,8 @@ private lemma catP_log_eq_integral (m : ℕ) :
       intro n hn
       simp only [Finset.mem_Icc] at hn
       have hnR : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn.1
-      have hub : u ^ 2 ≤ 1 := by
-        have habs : |u| ≤ 1 := abs_le.mpr ⟨by linarith [hu.1], by linarith [hu.2]⟩
-        calc u ^ 2 = |u| ^ 2 := by rw [sq_abs]
-          _ ≤ 1 ^ 2 := by
-              exact pow_le_pow_left₀ (abs_nonneg _) habs 2
-          _ = 1 := one_pow 2
-      have ha2 : (4 : ℝ) ≤ ((2 * (n : ℝ)) ^ 2) := by
-        have h2n : (2 : ℝ) ≤ 2 * (n : ℝ) := by linarith
-        calc (4 : ℝ) = 2 ^ 2 := by norm_num
-          _ ≤ (2 * (n : ℝ)) ^ 2 := by
-              exact pow_le_pow_left₀ (by norm_num) h2n 2
-      have hne : ((2 * (n : ℝ)) ^ 2 - u ^ 2) ≠ 0 := by linarith
+      have hne : ((2 * (n : ℝ)) ^ 2 - u ^ 2) ≠ 0 :=
+        (cat_den_pos (2 * (n : ℝ)) u (by linarith) hu.1 hu.2).ne'
       have hdiv : ((2 * (n : ℝ)) ^ 2 / (((2 * (n : ℝ)) ^ 2 - u ^ 2)))
           = 1 + u ^ 2 / (((2 * (n : ℝ)) ^ 2 - u ^ 2)) := by
         rw [div_eq_iff hne]
@@ -561,19 +543,7 @@ private lemma catP_log_eq_integral (m : ℕ) :
       apply ContinuousOn.div continuousOn_const ?_ ?_
       · exact (continuousOn_const.sub (ContinuousOn.pow continuousOn_id 2))
       · intro u hu
-        simp only [Set.mem_Icc] at hu
-        have hub : u ^ 2 ≤ 1 := by
-          have habs : |u| ≤ 1 := abs_le.mpr ⟨by linarith [hu.1], by linarith [hu.2]⟩
-          calc u ^ 2 = |u| ^ 2 := by rw [sq_abs]
-            _ ≤ 1 ^ 2 := by
-                exact pow_le_pow_left₀ (abs_nonneg _) habs 2
-            _ = 1 := one_pow 2
-        have ha2 : (4 : ℝ) ≤ ((2 * (n : ℝ)) ^ 2) := by
-          have h2n : (2 : ℝ) ≤ 2 * (n : ℝ) := by linarith
-          calc (4 : ℝ) = 2 ^ 2 := by norm_num
-            _ ≤ (2 * (n : ℝ)) ^ 2 := by
-                exact pow_le_pow_left₀ (by norm_num) h2n 2
-        linarith
+        exact (cat_den_pos (2 * (n : ℝ)) u (by linarith) hu.1 hu.2).ne'
     exact hcont.intervalIntegrable_of_Icc (by norm_num)
 
 /-- Cot difference gives cosecant. -/
@@ -658,13 +628,13 @@ private lemma catCot_half_eq (z : ℂ) (n : ℕ) :
   rw [heq1, heq2, one_div_div, one_div_div, hexp]
   ring
 
-/-- Difference series equals alternating cot series. -/
-private lemma catCsc_even_odd (z : ℂ) (hz : z ∈ Complex.integerComplement)
-    (hz2 : z / 2 ∈ Complex.integerComplement) :
-    ∑' n : ℕ, (cotTerm (z / 2) n - cotTerm z n)
-      = ∑' n : ℕ, (-1 : ℂ) ^ (n + 1) * cotTerm z n := by
+/-- For `z ∈ ℤᶜ`, the alternating series `∑ₙ (-1) ^ (n + 1) * cotTerm z n` converges to
+twice the sum of the odd-indexed terms `cotTerm z (2 * k + 1)` minus the full sum of
+`cotTerm z n`. -/
+private lemma catAltCot_hasSum (z : ℂ) (hz : z ∈ Complex.integerComplement) :
+    HasSum (fun n : ℕ => (-1 : ℂ) ^ (n + 1) * cotTerm z n)
+      (2 * ∑' k : ℕ, cotTerm z (2 * k + 1) - ∑' n : ℕ, cotTerm z n) := by
   have hA : Summable (fun n : ℕ => cotTerm z n) := summable_cotTerm hz
-  have hB : Summable (fun n : ℕ => cotTerm (z / 2) n) := summable_cotTerm hz2
   have hinj_even : Function.Injective (fun k : ℕ => 2 * k) := by
     intro a b h
     dsimp only [] at h
@@ -677,16 +647,6 @@ private lemma catCsc_even_odd (z : ℂ) (hz : z ∈ Complex.integerComplement)
     hA.comp_injective hinj_even
   have hA_odd : Summable (fun k : ℕ => cotTerm z (2 * k + 1)) :=
     hA.comp_injective hinj_odd
-  have hB_eq : (fun n : ℕ => cotTerm (z / 2) n)
-      = (fun n : ℕ => 2 * cotTerm z (2 * n + 1)) := by
-    funext n
-    exact catCot_half_eq z n
-  have hB_tsum : (∑' n : ℕ, cotTerm (z / 2) n)
-      = 2 * ∑' k : ℕ, cotTerm z (2 * k + 1) := by
-    rw [hB_eq, tsum_mul_left]
-  have hA_split : (∑' n : ℕ, cotTerm z n)
-      = (∑' k : ℕ, cotTerm z (2 * k)) + ∑' k : ℕ, cotTerm z (2 * k + 1) := by
-    rw [tsum_even_add_odd (f := fun n : ℕ => cotTerm z n) hA_even hA_odd]
   have hpow_even : ∀ k : ℕ, (-1 : ℂ) ^ ((2 * k) + 1) = -1 := by
     intro k
     rw [pow_succ, pow_mul]
@@ -696,38 +656,42 @@ private lemma catCsc_even_odd (z : ℂ) (hz : z ∈ Complex.integerComplement)
     have hexp : ((2 * k + 1 : ℕ)) + 1 = 2 * (k + 1) := by ring
     rw [hexp, pow_mul]
     norm_num
-  have hf_even_eq : (fun k : ℕ => (-1 : ℂ) ^ (((2 * k)) + 1) * cotTerm z (2 * k))
-      = (fun k : ℕ => -(cotTerm z (2 * k))) := by
-    funext k
-    rw [hpow_even k]
+  have hf_even : HasSum (fun k : ℕ => (-1 : ℂ) ^ (((2 * k)) + 1) * cotTerm z (2 * k))
+      (-∑' k : ℕ, cotTerm z (2 * k)) := by
+    simp only [hpow_even, neg_one_mul]
+    exact hA_even.hasSum.neg
+  have hf_odd : HasSum (fun k : ℕ => (-1 : ℂ) ^ (((2 * k + 1)) + 1) * cotTerm z (2 * k + 1))
+      (∑' k : ℕ, cotTerm z (2 * k + 1)) := by
+    simp only [hpow_odd, one_mul]
+    exact hA_odd.hasSum
+  have hA_split : (∑' n : ℕ, cotTerm z n)
+      = (∑' k : ℕ, cotTerm z (2 * k)) + ∑' k : ℕ, cotTerm z (2 * k + 1) := by
+    rw [tsum_even_add_odd (f := fun n : ℕ => cotTerm z n) hA_even hA_odd]
+  have hval : 2 * ∑' k : ℕ, cotTerm z (2 * k + 1) - ∑' n : ℕ, cotTerm z n
+      = -(∑' k : ℕ, cotTerm z (2 * k)) + ∑' k : ℕ, cotTerm z (2 * k + 1) := by
+    rw [hA_split]
     ring
-  have hf_odd_eq : (fun k : ℕ => (-1 : ℂ) ^ (((2 * k + 1)) + 1) * cotTerm z (2 * k + 1))
-      = (fun k : ℕ => cotTerm z (2 * k + 1)) := by
-    funext k
-    rw [hpow_odd k, one_mul]
-  have hf_even : Summable (fun k : ℕ => (-1 : ℂ) ^ (((2 * k)) + 1) * cotTerm z (2 * k)) := by
-    rw [hf_even_eq]
-    exact hA_even.neg
-  have hf_odd : Summable (fun k : ℕ => (-1 : ℂ) ^ (((2 * k + 1)) + 1) * cotTerm z (2 * k + 1)) := by
-    rw [hf_odd_eq]
-    exact hA_odd
-  have hf : Summable (fun n : ℕ => (-1 : ℂ) ^ (n + 1) * cotTerm z n) :=
-    Summable.even_add_odd (f := fun n : ℕ => (-1 : ℂ) ^ (n + 1) * cotTerm z n)
-      hf_even hf_odd
-  have hf_split : (∑' n : ℕ, (-1 : ℂ) ^ (n + 1) * cotTerm z n)
-      = (∑' k : ℕ, (-1 : ℂ) ^ (((2 * k)) + 1) * cotTerm z (2 * k))
-        + ∑' k : ℕ, (-1 : ℂ) ^ (((2 * k + 1)) + 1) * cotTerm z (2 * k + 1) := by
-    rw [tsum_even_add_odd
-      (f := fun n : ℕ => (-1 : ℂ) ^ (n + 1) * cotTerm z n) hf_even hf_odd]
-  rw [hf_split, hf_even_eq, hf_odd_eq]
-  have hneg : (∑' k : ℕ, -(cotTerm z (2 * k)))
-      = -(∑' k : ℕ, cotTerm z (2 * k)) := tsum_neg
-  rw [hneg]
+  rw [hval]
+  exact hf_even.even_add_odd hf_odd
+
+/-- Difference series equals alternating cot series. -/
+private lemma catCsc_even_odd (z : ℂ) (hz : z ∈ Complex.integerComplement)
+    (hz2 : z / 2 ∈ Complex.integerComplement) :
+    ∑' n : ℕ, (cotTerm (z / 2) n - cotTerm z n)
+      = ∑' n : ℕ, (-1 : ℂ) ^ (n + 1) * cotTerm z n := by
+  have hA : Summable (fun n : ℕ => cotTerm z n) := summable_cotTerm hz
+  have hB : Summable (fun n : ℕ => cotTerm (z / 2) n) := summable_cotTerm hz2
+  have hB_eq : (fun n : ℕ => cotTerm (z / 2) n)
+      = (fun n : ℕ => 2 * cotTerm z (2 * n + 1)) := by
+    funext n
+    exact catCot_half_eq z n
+  have hB_tsum : (∑' n : ℕ, cotTerm (z / 2) n)
+      = 2 * ∑' k : ℕ, cotTerm z (2 * k + 1) := by
+    rw [hB_eq, tsum_mul_left]
   have hdiff : ∑' n : ℕ, (cotTerm (z / 2) n - cotTerm z n)
       = (∑' n : ℕ, cotTerm (z / 2) n) - ∑' n : ℕ, cotTerm z n :=
     (hB.hasSum.sub hA.hasSum).tsum_eq
-  rw [hdiff, hB_tsum, hA_split]
-  ring
+  rw [hdiff, hB_tsum, (catAltCot_hasSum z hz).tsum_eq]
 
 /-- Alternating cot terms as alternating reciprocal differences. -/
 private lemma catCotTerm_alt_eq (z : ℂ) (hz : z ∈ Complex.integerComplement)
@@ -768,61 +732,11 @@ private lemma catCsc_tsum (z : ℂ) (hz : z ∈ Complex.integerComplement)
         / (2 * z)) := by
   have hsub := catCsc_sub_eq z hz hz2
   have heven := catCsc_even_odd z hz hz2
-  have hA : Summable (fun n : ℕ => cotTerm z n) := summable_cotTerm hz
-  have hinj_even : Function.Injective (fun k : ℕ => 2 * k) := by
-    intro a b h
-    dsimp only [] at h
-    omega
-  have hinj_odd : Function.Injective (fun k : ℕ => 2 * k + 1) := by
-    intro a b h
-    dsimp only [] at h
-    omega
-  have hA_even : Summable (fun k : ℕ => cotTerm z (2 * k)) :=
-    hA.comp_injective hinj_even
-  have hA_odd : Summable (fun k : ℕ => cotTerm z (2 * k + 1)) :=
-    hA.comp_injective hinj_odd
-  have hpow_even : ∀ k : ℕ, (-1 : ℂ) ^ ((2 * k) + 1) = -1 := by
-    intro k
-    rw [pow_succ, pow_mul]
-    norm_num
-  have hpow_odd : ∀ k : ℕ, (-1 : ℂ) ^ (((2 * k + 1)) + 1) = 1 := by
-    intro k
-    have hexp : ((2 * k + 1 : ℕ)) + 1 = 2 * (k + 1) := by ring
-    rw [hexp, pow_mul]
-    norm_num
-  have hf_even_eq : (fun k : ℕ => (-1 : ℂ) ^ (((2 * k)) + 1) * cotTerm z (2 * k))
-      = (fun k : ℕ => -(cotTerm z (2 * k))) := by
-    funext k
-    rw [hpow_even k]
-    ring
-  have hf_odd_eq : (fun k : ℕ => (-1 : ℂ) ^ (((2 * k + 1)) + 1) * cotTerm z (2 * k + 1))
-      = (fun k : ℕ => cotTerm z (2 * k + 1)) := by
-    funext k
-    rw [hpow_odd k, one_mul]
-  have hf_even : Summable (fun k : ℕ => (-1 : ℂ) ^ (((2 * k)) + 1) * cotTerm z (2 * k)) := by
-    rw [hf_even_eq]
-    exact hA_even.neg
-  have hf_odd : Summable (fun k : ℕ => (-1 : ℂ) ^ (((2 * k + 1)) + 1) * cotTerm z (2 * k + 1)) := by
-    rw [hf_odd_eq]
-    exact hA_odd
-  have hg : Summable (fun n : ℕ => (-1 : ℂ) ^ (n + 1) * cotTerm z n) :=
-    Summable.even_add_odd (f := fun n : ℕ => (-1 : ℂ) ^ (n + 1) * cotTerm z n)
-      hf_even hf_odd
   have h2z : (2 : ℂ) * z ≠ 0 := mul_ne_zero (by norm_num) hz0
   have hfeq : (fun n : ℕ => (-1 : ℂ) ^ (n + 1) * cotTerm z n)
       = (fun n : ℕ => (2 * z) * (((-1 : ℂ) ^ n / ((((n + 1 : ℕ) : ℂ) ^ 2 - z ^ 2))))) := by
     funext n
     exact catCotTerm_alt_eq z hz n
-  have hf : Summable (fun n : ℕ => (-1 : ℂ) ^ n / ((((n + 1 : ℕ) : ℂ) ^ 2 - z ^ 2))) := by
-    have hdiv : Summable (fun n : ℕ => ((-1 : ℂ) ^ (n + 1) * cotTerm z n) / (2 * z)) :=
-      hg.div_const (2 * z)
-    have heq : (fun n : ℕ => ((-1 : ℂ) ^ (n + 1) * cotTerm z n) / (2 * z))
-        = (fun n : ℕ => (-1 : ℂ) ^ n / ((((n + 1 : ℕ) : ℂ) ^ 2 - z ^ 2))) := by
-      funext n
-      rw [catCotTerm_alt_eq z hz n]
-      field_simp
-    rw [heq] at hdiv
-    exact hdiv
   have hmul : (∑' n : ℕ, (-1 : ℂ) ^ (n + 1) * cotTerm z n)
       = (2 * z) * ∑' n : ℕ, ((-1 : ℂ) ^ n / ((((n + 1 : ℕ) : ℂ) ^ 2 - z ^ 2))) := by
     rw [hfeq, tsum_mul_left]
@@ -912,18 +826,10 @@ private noncomputable def ccp_term (u : ℝ) (k : ℕ) : ℝ :=
 
 private lemma ccp_term_den_pos (u : ℝ) (k : ℕ) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
     0 < 4 * (((k + 1 : ℕ) : ℝ) ^ 2) - u ^ 2 := by
-  have hub : u ^ 2 ≤ 1 := by
-    have habs : |u| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
-    calc
-      u ^ 2 = |u| ^ 2 := by rw [sq_abs]
-      _ ≤ 1 ^ 2 := pow_le_pow_left₀ (abs_nonneg _) habs 2
-      _ = 1 := one_pow 2
+  have hub : u ^ 2 ≤ 1 := pow_le_one₀ hu0 hu1
   have hk : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by
     exact_mod_cast Nat.le_add_left 1 k
-  have hk2 : (1 : ℝ) ≤ (((k + 1 : ℕ) : ℝ) ^ 2) := by
-    calc
-      (1 : ℝ) = 1 ^ 2 := by norm_num
-      _ ≤ (((k + 1 : ℕ) : ℝ) ^ 2) := pow_le_pow_left₀ (by norm_num) hk 2
+  have hk2 : (1 : ℝ) ≤ (((k + 1 : ℕ) : ℝ) ^ 2) := one_le_pow₀ hk
   linarith
 
 private lemma ccp_term_nonneg (u : ℝ) (k : ℕ) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
@@ -1003,12 +909,7 @@ private lemma ccp_catFint_eq_alt_sum (N : ℕ) (u : ℝ) :
 
 private lemma ccp_term_zero_le_one (u : ℝ) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
     ccp_term u 0 ≤ 1 := by
-  have hub : u ^ 2 ≤ 1 := by
-    have habs : |u| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
-    calc
-      u ^ 2 = |u| ^ 2 := by rw [sq_abs]
-      _ ≤ 1 ^ 2 := pow_le_pow_left₀ (abs_nonneg _) habs 2
-      _ = 1 := one_pow 2
+  have hub : u ^ 2 ≤ 1 := pow_le_one₀ hu0 hu1
   have hden : 0 < (4 : ℝ) - u ^ 2 := by linarith
   rw [ccp_term]
   norm_num only [zero_add, Nat.cast_one, one_pow, mul_one]
@@ -1030,31 +931,15 @@ private lemma catFint_summable (u : ℝ) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
       ‖(-1 : ℝ) ^ k * (u ^ 2 / ((4 * (((k + 1 : ℕ) : ℝ) ^ 2) - u ^ 2)))‖
         ≤ 1 / (3 * (((k + 1 : ℕ) : ℝ) ^ 2)) := by
     intro k
-    have hub : u ^ 2 ≤ 1 := by
-      have habs : |u| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
-      calc u ^ 2 = |u| ^ 2 := by rw [sq_abs]
-        _ ≤ 1 ^ 2 := by
-            exact pow_le_pow_left₀ (abs_nonneg _) habs 2
-        _ = 1 := one_pow 2
+    have hub : u ^ 2 ≤ 1 := pow_le_one₀ hu0 hu1
     have hden : (3 : ℝ) * (((k + 1 : ℕ) : ℝ) ^ 2)
         ≤ 4 * (((k + 1 : ℕ) : ℝ) ^ 2) - u ^ 2 := by
-      have hm : (1 : ℝ) ≤ (((k + 1 : ℕ) : ℝ) ^ 2) := by
-        have h1 : (1 : ℝ) ≤ (((k + 1 : ℕ) : ℝ)) := by
-          have : (1 : ℕ) ≤ k + 1 := Nat.le_add_left 1 k
-          exact_mod_cast this
-        calc (1 : ℝ) = 1 ^ 2 := by norm_num
-          _ ≤ (((k + 1 : ℕ) : ℝ) ^ 2) := by
-              exact pow_le_pow_left₀ (by norm_num) h1 2
+      have h1 : (1 : ℝ) ≤ (((k + 1 : ℕ) : ℝ)) := by
+        exact_mod_cast Nat.le_add_left 1 k
+      have hm : (1 : ℝ) ≤ (((k + 1 : ℕ) : ℝ) ^ 2) := one_le_pow₀ h1
       linarith
-    have hpos : (0 : ℝ) < 4 * (((k + 1 : ℕ) : ℝ) ^ 2) - u ^ 2 := by
-      have hm : (1 : ℝ) ≤ (((k + 1 : ℕ) : ℝ) ^ 2) := by
-        have h1 : (1 : ℝ) ≤ (((k + 1 : ℕ) : ℝ)) := by
-          have : (1 : ℕ) ≤ k + 1 := Nat.le_add_left 1 k
-          exact_mod_cast this
-        calc (1 : ℝ) = 1 ^ 2 := by norm_num
-          _ ≤ (((k + 1 : ℕ) : ℝ) ^ 2) := by
-              exact pow_le_pow_left₀ (by norm_num) h1 2
-      linarith [hden, hm]
+    have hpos : (0 : ℝ) < 4 * (((k + 1 : ℕ) : ℝ) ^ 2) - u ^ 2 :=
+      ccp_term_den_pos u k hu0 hu1
     have hnonneg : (0 : ℝ) ≤ u ^ 2 / ((4 * (((k + 1 : ℕ) : ℝ) ^ 2) - u ^ 2)) := by
       apply div_nonneg (sq_nonneg _) (le_of_lt hpos)
     rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, Real.norm_eq_abs,
@@ -1096,11 +981,6 @@ private lemma catTsum_eq_flim (u : ℝ) (hu0 : 0 < u) (hu1 : u ≤ 1) :
       = catFlim u := by
   have hu0' : 0 ≤ u := le_of_lt hu0
   have hne_u : u ≠ 0 := ne_of_gt hu0
-  have hub : u ^ 2 ≤ 1 := by
-    have habs : |u| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
-    calc u ^ 2 = |u| ^ 2 := by rw [sq_abs]
-      _ ≤ 1 ^ 2 := pow_le_pow_left₀ (abs_nonneg _) habs 2
-      _ = 1 := one_pow 2
   have hsin : 0 < Real.sin (Real.pi * (u / 2)) := by
     apply Real.sin_pos_of_pos_of_lt_pi
     · have hpi : 0 < Real.pi := Real.pi_pos
@@ -1112,24 +992,14 @@ private lemma catTsum_eq_flim (u : ℝ) (hu0 : 0 < u) (hu1 : u ≤ 1) :
             apply mul_lt_mul_of_pos_left h2 hpi
         _ = Real.pi := mul_one _
   have hsin_ne : Real.sin (Real.pi * (u / 2)) ≠ 0 := ne_of_gt hsin
-  have hf : Summable (fun k : ℕ =>
-      (-1 : ℝ) ^ k * (u ^ 2 / (4 * ((((k + 1 : ℕ)) : ℝ) ^ 2) - u ^ 2))) :=
-    catFint_summable u hu0' hu1
-  have hc : u ^ 2 / 4 ≠ 0 := by positivity
   have hfg : (fun k : ℕ => (-1 : ℝ) ^ k * (u ^ 2 /
       (4 * ((((k + 1 : ℕ)) : ℝ) ^ 2) - u ^ 2)))
       = (fun k : ℕ => (u ^ 2 / 4) *
         (((-1 : ℝ) ^ k / (((((k + 1 : ℕ)) : ℝ) ^ 2 - (u / 2) ^ 2))))) := by
     funext k
+    have hpos : (0 : ℝ) < 4 * ((((k + 1 : ℕ)) : ℝ) ^ 2) - u ^ 2 :=
+      ccp_term_den_pos u k hu0' hu1
     set A : ℝ := ((((k + 1 : ℕ)) : ℝ) ^ 2) with hA
-    have hm : (1 : ℝ) ≤ A := by
-      rw [hA]
-      have h1 : (1 : ℝ) ≤ ((((k + 1 : ℕ)) : ℝ)) := by
-        have : (1 : ℕ) ≤ k + 1 := Nat.le_add_left 1 k
-        exact_mod_cast this
-      calc (1 : ℝ) = 1 ^ 2 := by norm_num
-        _ ≤ ((((k + 1 : ℕ)) : ℝ) ^ 2) := pow_le_pow_left₀ (by norm_num) h1 2
-    have hpos : (0 : ℝ) < 4 * A - u ^ 2 := by rw [hA] at hm ⊢; linarith
     have hpos2 : (0 : ℝ) < A - (u / 2) ^ 2 := by
       have : A - (u / 2) ^ 2 = (4 * A - u ^ 2) / 4 := by ring
       rw [this]
@@ -1142,42 +1012,6 @@ private lemma catTsum_eq_flim (u : ℝ) (hu0 : 0 < u) (hu1 : u ≤ 1) :
     calc (-1 : ℝ) ^ k * (u ^ 2 / (4 * A - u ^ 2))
         = (-1 : ℝ) ^ k * ((u ^ 2 / 4) / (A - (u / 2) ^ 2)) := by rw [hX]
       _ = (u ^ 2 / 4) * ((-1 : ℝ) ^ k / (A - (u / 2) ^ 2)) := by ring
-  have hg : Summable (fun k : ℕ =>
-      (-1 : ℝ) ^ k / (((((k + 1 : ℕ)) : ℝ) ^ 2 - (u / 2) ^ 2))) := by
-    have hmul := hf.mul_left (4 / u ^ 2)
-    have heq : (fun k : ℕ => (4 / u ^ 2) * ((-1 : ℝ) ^ k *
-        (u ^ 2 / (4 * ((((k + 1 : ℕ)) : ℝ) ^ 2) - u ^ 2))))
-        = (fun k : ℕ =>
-          (-1 : ℝ) ^ k / (((((k + 1 : ℕ)) : ℝ) ^ 2 - (u / 2) ^ 2))) := by
-      funext k
-      set A : ℝ := ((((k + 1 : ℕ)) : ℝ) ^ 2) with hA
-      have hm : (1 : ℝ) ≤ A := by
-        rw [hA]
-        have h1 : (1 : ℝ) ≤ ((((k + 1 : ℕ)) : ℝ)) := by
-          have : (1 : ℕ) ≤ k + 1 := Nat.le_add_left 1 k
-          exact_mod_cast this
-        calc (1 : ℝ) = 1 ^ 2 := by norm_num
-          _ ≤ ((((k + 1 : ℕ)) : ℝ) ^ 2) := pow_le_pow_left₀ (by norm_num) h1 2
-      have hpos : (0 : ℝ) < 4 * A - u ^ 2 := by rw [hA] at hm ⊢; linarith
-      have hpos2 : (0 : ℝ) < A - (u / 2) ^ 2 := by
-        have : A - (u / 2) ^ 2 = (4 * A - u ^ 2) / 4 := by ring
-        rw [this]
-        linarith
-      have n1 : 4 * A - u ^ 2 ≠ 0 := ne_of_gt hpos
-      have n2 : A - (u / 2) ^ 2 ≠ 0 := ne_of_gt hpos2
-      have hu2 : u ^ 2 ≠ 0 := pow_ne_zero 2 hne_u
-      have hX : u ^ 2 / (4 * A - u ^ 2) = (u ^ 2 / 4) / (A - (u / 2) ^ 2) := by
-        rw [div_eq_div_iff n1 n2]
-        ring
-      have hcancel : (4 / u ^ 2) * (u ^ 2 / 4) = 1 := by
-        field_simp
-      calc (4 / u ^ 2) * ((-1 : ℝ) ^ k * (u ^ 2 / (4 * A - u ^ 2)))
-          = (-1 : ℝ) ^ k * ((4 / u ^ 2) * (u ^ 2 / (4 * A - u ^ 2))) := by ring
-        _ = (-1 : ℝ) ^ k * ((4 / u ^ 2) * ((u ^ 2 / 4) / (A - (u / 2) ^ 2))) := by rw [hX]
-        _ = (-1 : ℝ) ^ k * (((4 / u ^ 2) * (u ^ 2 / 4)) / (A - (u / 2) ^ 2)) := by ring
-        _ = (-1 : ℝ) ^ k / (A - (u / 2) ^ 2) := by rw [hcancel, mul_one_div]
-    rw [heq] at hmul
-    exact hmul
   have htsum := catCsc_real_tsum u hu0 hu1
   have hmul : (∑' k : ℕ, (-1 : ℝ) ^ k * (u ^ 2 / (4 * ((((k + 1 : ℕ)) : ℝ) ^ 2) - u ^ 2)))
       = (u ^ 2 / 4) * ∑' k : ℕ, ((-1 : ℝ) ^ k / (((((k + 1 : ℕ)) : ℝ) ^ 2 - (u / 2) ^ 2))) := by

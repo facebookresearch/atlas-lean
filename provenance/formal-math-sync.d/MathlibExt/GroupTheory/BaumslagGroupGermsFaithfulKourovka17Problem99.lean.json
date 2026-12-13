@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/BaumslagGroupGermsFaithfulKourovka17Problem99.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc1eb7b5c44f2c4b8ca694600ea9d49496ac8cc4a14d29abf5840d75cd4d67c0", "rationale": "Moved from WantedExt/GroupTheory/BaumslagGroupGermsFaithfulKourovka17Problem99Wanted.lean when the wanted statement was proved; same names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

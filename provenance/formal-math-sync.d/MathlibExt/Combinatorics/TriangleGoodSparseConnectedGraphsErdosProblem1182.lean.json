@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/TriangleGoodSparseConnectedGraphsErdosProblem1182.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "77d95364bf7642b5050afa449823a3c5ee9276d22556c67bd1e6391879142ac1", "rationale": "Moved from WantedExt/Combinatorics/TriangleGoodSparseConnectedGraphsErdosProblem1182Wanted.lean when the wanted statement was proved, with the same names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}
