@@ -15,6 +15,10 @@ work over an algebraically closed field.
 - [The endomorphisms of a finite simple module form a field](../../modules/simple-and-semisimple-modules/is-field-end.md)
 - [Schur's lemma, dimension form](../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/finrank-intertwining-map-eq-one-or-zero.md)
 
+## Centralizers in the first Weyl algebra
+
+- [Centralizers of Weyl pairs](centralizers-of-weyl-pairs/README.md)
+
 ## Semisimplicity and matrix rings
 
 - [Simplicity of a ring and its two-sided ideals](simple-ring.md)
