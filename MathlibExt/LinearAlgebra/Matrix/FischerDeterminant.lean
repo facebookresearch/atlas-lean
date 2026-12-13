@@ -136,8 +136,10 @@ private theorem eigenvalues_ge_one_of_posSemidef_sub_one {n : Type*} [Fintype n]
 /-- If `W - 1` is positive semidefinite, then `1 ≤ det W`, since every
 eigenvalue of `W` is at least `1`. -/
 theorem one_le_det_of_posSemidef_sub_one {n : Type*} [Fintype n] [DecidableEq n]
-    {W : Matrix n n ℝ} (hW : W.IsHermitian) (h : (W - 1).PosSemidef) :
+    {W : Matrix n n ℝ} (h : (W - 1).PosSemidef) :
     1 ≤ W.det := by
+  have hW : W.IsHermitian := by
+    simpa only [sub_add_cancel] using h.isHermitian.add Matrix.isHermitian_one
   have hdet : W.det = ∏ i, hW.eigenvalues i := by
     simpa using hW.det_eq_prod_eigenvalues
   rw [hdet]

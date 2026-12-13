@@ -60,7 +60,7 @@ theorem rendering_equation_fixed_point_and_counterexample :
       exact hpoint
     · intro K
       rw [← hseries]
-      exact norm_neumannSeries_apply_sub_sum_le T c hT ((norm_nonneg T).trans hT) hc E K
+      exact norm_neumannSeries_apply_sub_sum_le T c hT hc E K
   · let e : lp (fun _ : ℕ => ℝ) ⊤ := ⟨fun _ => 1, memℓp_infty ⟨1, by
       rintro _ ⟨n, rfl⟩
       exact (norm_one : ‖(1 : ℝ)‖ = 1).le⟩⟩

@@ -145,8 +145,7 @@ theorem kde_mse_tends_to_zero {K f : ℝ → ℝ} {t B : ℝ} {hh : ℕ → ℝ}
       (fun N : ℕ => (∫ ω, kde K (hh N) (fun i : Fin (N + 1) => X i ω) t ∂P) - f t)
       atTop (𝓝 0) := by
     have hlim : Tendsto (fun N : ℕ => ∫ u, K u * f (t - hh N * u)) atTop (𝓝 (f t)) := by
-      have hcomp := (kernel_smoothing_tendsto hf_meas hf_nonneg hf_le
-        hK_int hK_one hcont).comp hh_within
+      have hcomp := (kernel_smoothing_tendsto hf_meas hf_nonneg hf_le hK_one hcont).comp hh_within
       simpa [Function.comp_def] using hcomp
     have hcongr : (fun N : ℕ =>
             (∫ ω, kde K (hh N) (fun i : Fin (N + 1) => X i ω) t ∂P) - f t)

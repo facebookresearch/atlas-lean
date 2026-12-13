@@ -28,31 +28,31 @@ namespace MathlibExtTest.Algebra.Polynomial.ArithmeticProgressionIrreducibleArit
 example : Irreducible (C (5 : ℤ) * X ^ 3 + C 7 * X ^ 2 + C 9 * X + C 11) := by
   convert
     (MetaMathlibExt.arithProgPoly_irreducible (m := 3) (a := 5) (d := 2)
-      (by decide) (by decide) (by decide) (by decide) (by decide)) using 1
+      (by decide) (by decide) (by decide) (by decide)) using 1
   norm_num [Finset.sum_range_succ]
 
 example : Irreducible (C (3 : ℤ) * X ^ 4 + C 4 * X ^ 3 + C 5 * X ^ 2 + C 6 * X + C 7) := by
   convert
     (MetaMathlibExt.arithProgPoly_irreducible (m := 4) (a := 3) (d := 1)
-      (by decide) (by decide) (by decide) (by decide) (by decide)) using 1
+      (by decide) (by decide) (by decide) (by decide)) using 1
   norm_num [Finset.sum_range_succ]
 
 example : Irreducible (X ^ 2 + C (2 : ℤ) * X + C 3) := by
   convert
     (MetaMathlibExt.arithProgPoly_irreducible (m := 2) (a := 1) (d := 1)
-      (by decide) (by decide) (by decide) (by decide) (by decide)) using 1
+      (by decide) (by decide) (by decide) (by decide)) using 1
   norm_num [Finset.sum_range_succ]
 
 example : Irreducible (C (3 : ℤ) * X ^ 2 + C 5 * X + C 7) := by
   convert
     (MetaMathlibExt.arithProgPoly_irreducible (m := 2) (a := 3) (d := 2)
-      (by decide) (by decide) (by decide) (by decide) (by decide)) using 1
+      (by decide) (by decide) (by decide) (by decide)) using 1
   norm_num [Finset.sum_range_succ]
 
 example : Irreducible (C (2 : ℤ) * X ^ 3 + C 3 * X ^ 2 + C 4 * X + C 5) := by
   convert
     (MetaMathlibExt.arithProgPoly_irreducible (m := 3) (a := 2) (d := 1)
-      (by decide) (by decide) (by decide) (by decide) (by decide)) using 1
+      (by decide) (by decide) (by decide) (by decide)) using 1
   norm_num [Finset.sum_range_succ]
 
 end MathlibExtTest.Algebra.Polynomial.ArithmeticProgressionIrreducibleArithProgPolyIrreducible

@@ -142,7 +142,6 @@ example {ε : ℝ} (hε : 0 < ε) :
     fun_prop
   · intro k x hx
     positivity
-  · norm_num
   · intro k x hx
     exact pow_le_one₀ (by norm_num) (by norm_num)
   · intro x hx

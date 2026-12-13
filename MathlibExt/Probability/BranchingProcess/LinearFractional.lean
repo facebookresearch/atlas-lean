@@ -502,13 +502,15 @@ private lemma prod_map_eq_prod_range {M : Type*} [CommMonoid M] (g : ℕ → M) 
   refine Finset.prod_congr rfl fun i _ => ?_
   simp
 
-/-- **The coalescent point process of i.i.d. branch lengths, stopped at depth `T`.** Let
-`H₁, H₂, …` be independent with `P(H_i > n) = F n`. The tree with node depths
-`[T, H₁, …, H_{N_T - 1}]`, where `N_T = min {i ≥ 1 | H_i > T}`, is `[T, x₁, …, x_{n-1}]`
-(with every `x_i ∈ [1, T]`) exactly when `H_i = x_i` for `i < n` and `H_n > T`; this event has
-probability `cppTreeProb F T [T, x₁, …, x_{n-1}] = P(H > T) ∏ P(H = x_i)`. -/
+/-- **The coalescent point process of i.i.d. branch lengths, stopped at depth `T`.** Let `P`
+be a measure and let `H i` be measurable and independent with respect to `P`, with values in `ℕ∞`
+and common tail measures `P(H i > n) = ENNReal.ofReal (F n)` for a nonnegative real sequence `F`.
+For `x₁, …, xₘ` in `[1, T]`, the stopped tree has node depths `[T, x₁, …, xₘ]` exactly when
+`H i = xᵢ` for `1 ≤ i ≤ m` and `H (m + 1) > T`. The measure of this event is the product of the
+corresponding point masses and the final tail measure, namely
+`ENNReal.ofReal (cppTreeProb F T [T, x₁, …, xₘ])`. -/
 theorem measure_cppTree_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {H : ℕ → Ω → ℕ∞} (hind : ProbabilityTheory.iIndepFun H P)
+    {H : ℕ → Ω → ℕ∞} (hind : ProbabilityTheory.iIndepFun H P)
     (hmeas : ∀ i, Measurable (H i)) {F : ℕ → ℝ} (hF : ∀ n, 0 ≤ F n)
     (htail : ∀ i (n : ℕ), P {ω | (n : ℕ∞) < H i ω} = ENNReal.ofReal (F n)) {T : ℕ}
     {xs : List ℕ}
@@ -535,7 +537,10 @@ theorem measure_cppTree_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       lt_of_le_of_lt (by exact_mod_cast Nat.sub_le x 1 : ((x - 1 : ℕ) : ℕ∞) ≤ x) h
     have hms : MeasurableSet {ω | (x : ℕ∞) < H i ω} :=
       (hmeas i) (MeasurableSet.of_discrete : MeasurableSet (Set.Ioi (x : ℕ∞)))
-    rw [hset, measure_sdiff hsub hms.nullMeasurableSet (measure_ne_top _ _),
+    have hfinite : P {ω | (x : ℕ∞) < H i ω} ≠ ∞ := by
+      rw [htail i x]
+      exact ENNReal.ofReal_ne_top
+    rw [hset, measure_sdiff hsub hms.nullMeasurableSet hfinite,
       htail, htail, ENNReal.ofReal_sub _ (hF x)]
   -- the event is an intersection of independent events
   set n := xs.length

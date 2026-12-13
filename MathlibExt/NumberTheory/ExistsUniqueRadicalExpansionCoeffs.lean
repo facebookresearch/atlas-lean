@@ -20,28 +20,27 @@ Let `θ = v^{1/N}`, so that `θ ^ N = v`. Reducing `(u + X) ^ n` modulo the moni
 irreducible over `ℚ`, it is the minimal polynomial of `θ`, so these powers are linearly
 independent over `ℚ` and the integer coordinates are unique.
 
-The proof uses only the irreducibility of `X ^ N - v`. The statement's other hypotheses (two
-distinct prime divisors of `N`, positive `u` and `v`, coprime `u` and `v`) are kept as stated but
-are not needed.
+The proof uses only the irreducibility of `X ^ N - v`. The statement retains `_hN` (two distinct
+prime divisors of `N`) and `_huv` (coprimality of `u` and `v`) to match the source's hypotheses.
+Together with irreducibility, these conditions imply that `N`, `u` and `v` are positive.
 -/
 
 namespace MetaMathlibExt
 
 open Polynomial
 
-set_option linter.unusedVariables false in
 /-- **Unique integer coordinates of powers of $u + v^{1/N}$.** Let $N$ be a natural number with
-at least two distinct prime divisors, let $u, v$ be coprime positive integers such that
-$x^N - v$ is irreducible over $\mathbb{Q}$, and let $\theta = v^{1/N}$ be the positive real
-$N$-th root of $v$. Then for every natural number $n$ there is exactly one tuple of integers
+at least two distinct prime divisors, let $u, v$ be coprime natural numbers such that
+$x^N - v$ is irreducible over $\mathbb{Q}$, and put $\theta = v^{1/N}$ in $\mathbb{R}$.
+Then for every natural number $n$, including $n = 0$, there is exactly one tuple of integers
 $(a_0, \dots, a_{N-1})$ with $(u + \theta)^n = \sum_{i=0}^{N-1} a_i \theta^i$.
 
 Source: John Ferdinands and Timothy Ferdinands, *Greatest Common Divisors and Lucas's
 Theorem*, Journal of Integer Sequences 28 (2025), Article 25.2.2, Lemma 3
-(`jis-2025-25.2.2-lem-3`). -/
+(`jis-2025-25.2.2-lem-3`). The paper works with positive exponents;
+the case $n = 0$ is derived here. -/
 public theorem existsUnique_radical_expansion_coeffs {N u v : ℕ}
-    (hN : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≠ q ∧ p ∣ N ∧ q ∣ N) (hu : 0 < u) (hv : 0 < v)
-    (huv : u.Coprime v)
+    (_hN : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≠ q ∧ p ∣ N ∧ q ∣ N) (_huv : u.Coprime v)
     (hirr : Irreducible (Polynomial.X ^ N - Polynomial.C (v : ℚ))) (n : ℕ) :
     ∃! a : Fin N → ℤ, ((u : ℝ) + (v : ℝ) ^ (1 / (N : ℝ))) ^ n =
       ∑ i : Fin N, (a i : ℝ) * ((v : ℝ) ^ (1 / (N : ℝ))) ^ (i : ℕ) := by

@@ -27,9 +27,14 @@ example (ε t : ℝ) (hε : 0 < ε) : pwmPrimitive ε (fun _ => 2) t = -t :=
 /-- The headline bound on a constant half duty: the primitive at
 half period (`1/4`) is within the envelope `1 * (1 + 0) = 1`. -/
 example : |pwmPrimitive 1 (fun _ => 1 / 2) (1 / 2)| ≤ 1 * (1 + 0 * 1 / 2) :=
-  abs_pwmPrimitive_le 1 1 0 (fun _ => 1 / 2) (by norm_num) (by norm_num)
+  abs_pwmPrimitive_le 1 1 0 (fun _ => 1 / 2) (by norm_num)
     (fun _ _ => ⟨by norm_num, by norm_num⟩) (LipschitzWith.const (1 / 2 : ℝ)).lipschitzOnWith
     (1 / 2) ⟨by norm_num, by norm_num⟩
+
+/-- The constant-duty bound needs only membership in `[0, T]`, not a separate `0 ≤ T`. -/
+example (T ε c t : ℝ) (hε : 0 < ε) (hc : c ∈ Set.Icc 0 1) (ht : t ∈ Set.Icc 0 T) :
+    |pwmPrimitive ε (fun _ => c) t| ≤ ε * (1 + 0 * T / 2) :=
+  abs_pwmPrimitive_le_of_const T ε c hε hc t ht
 
 /-- One full constant-duty cycle has zero discrepancy integral,
 meeting the cycle bound `0 * 1^2 / 2 = 0`. -/

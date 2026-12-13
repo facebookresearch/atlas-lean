@@ -202,17 +202,21 @@ private theorem abs_le_period_mul_chord (x : AddCircle T) {t : ℝ} (ht : |t| �
 
 /-- **Pointwise Fourier convergence under a local Lipschitz bound.** Let $f$ be integrable on the
 circle of period $T>0$ with normalized Haar measure and fix $x$ on that circle. Suppose there are
-$\delta>0$ and $M\ge0$ such that $|f(x+t)-f(x)|\le M|t|$ for every real $t$ with
+$\delta>0$ and a real $M$ such that $|f(x+t)-f(x)|\le M|t|$ for every real $t$ with
 $|t|<\delta$, interpreting addition modulo $T$. Then the symmetric Fourier partial sums of $f$
-at $x$ converge to $f(x)$.
+at $x$ converge to $f(x)$. The bound itself forces $M\ge0$ by taking $t=\delta/2$.
 
 Source: Jiří Lebl, *Basic Analysis II*, v6.3, §11.8, Theorem 11.8.10, p. 202,
 https://www.jirka.org/ra/. Lebl assumes period $2\pi$ and Riemann integrability;
 the arbitrary positive period and Haar-integrability formulation is derived here. -/
 theorem tendsto_partialFourierSum_of_local_lipschitz {f : AddCircle T → ℂ}
-    (hf : Integrable f haarAddCircle) (x : AddCircle T) {δ M : ℝ} (hδ : 0 < δ) (hM : 0 ≤ M)
+    (hf : Integrable f haarAddCircle) (x : AddCircle T) {δ M : ℝ} (hδ : 0 < δ)
     (h : ∀ t : ℝ, |t| < δ → ‖f (x + (t : AddCircle T)) - f x‖ ≤ M * |t|) :
     Tendsto (fun N ↦ partialFourierSum f N x) atTop (𝓝 (f x)) := by
+  have hδ₂ : 0 < δ / 2 := half_pos hδ
+  have hhalf := h (δ / 2) (by rw [abs_of_pos hδ₂]; exact half_lt_self hδ)
+  rw [abs_of_pos hδ₂] at hhalf
+  have hM : 0 ≤ M := nonneg_of_mul_nonneg_left ((norm_nonneg _).trans hhalf) hδ₂
   apply tendsto_partialFourierSum_of_integrable_dividedDifference hf x
   have hT : 0 < T := Fact.out
   let U := (fun t : ℝ ↦ x + (t : AddCircle T)) '' Metric.ball 0 (min δ (T / 2))

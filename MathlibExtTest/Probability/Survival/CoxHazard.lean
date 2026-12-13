@@ -70,6 +70,22 @@ theorem isCoxConstruction_unitRate :
   rate_nonneg _ _ := zero_le_one
   rate_le _ _ := le_rfl
 
+/-- The weighted survival identity needs no separate probability-measure instance. -/
+example {μ : Measure ℝ}
+    (h : IsCoxConstruction μ (fun _ : ℝ => ()) id (fun _ _ => (1 : ℝ)) 1) :
+    ∫ ω, {ω | ENNReal.ofReal 0 < coxTime (fun _ : ℝ => ()) id (fun _ _ => (1 : ℝ)) ω}.indicator
+      (1 : ℝ → ℝ) ω ∂μ = ∫ _ : ℝ, (1 : ℝ) ∂μ := by
+  simpa [integratedIntensity] using h.integral_mul_indicator_survival (f := fun _ => 1)
+    measurable_const (C := 1) (fun _ => by simp) (t := 0) le_rfl
+
+/-- Conditional survival also needs no separate probability-measure instance. -/
+example {Ω 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒴] {μ : Measure Ω}
+    {Y : Ω → 𝒴} {E : Ω → ℝ} {r : 𝒴 → ℝ → ℝ} {c t : ℝ}
+    (h : IsCoxConstruction μ Y E r c) {B : Set 𝒴} (hB : MeasurableSet B) (ht : 0 ≤ t) :
+    μ.real ({ω | ENNReal.ofReal t < coxTime Y E r ω} ∩ Y ⁻¹' B) =
+      ∫ ω in Y ⁻¹' B, exp (-integratedIntensity (r (Y ω)) t) ∂μ :=
+  h.measureReal_survival_inter hB ht
+
 /-- With unit intensity the first point is the exponential clock: `Pr(T ≤ log 2) = 1/2`. -/
 example : (expMeasure 1).real {ω | coxTime (fun _ : ℝ => ()) id (fun _ _ => (1 : ℝ)) ω ≤
     ENNReal.ofReal (log 2)} = 1 / 2 := by

@@ -168,17 +168,35 @@ private theorem IsIsometry.norm_toEuclideanLin [Fintype out] [Fintype inp] [Deci
     exact LinearMap.congr_fun hAdj y
   exact (ContinuousLinearMap.norm_map_iff_adjoint_comp_self u).mpr hu x
 
-/-- Let `out`, `inp` be finite index types with decidable equality, and let `V`, `W` be complex `out ×
-inp` matrices satisfying `Vᴴ*V = Wᴴ*W = 1`. There exists a square unitary matrix `U` on `out` with
-`U*V = W`. Either index type may be empty.
+/-- Let `out` be a finite index type, let both `out` and `inp` have decidable equality, and let
+`V`, `W` be complex `out × inp` matrices satisfying `Vᴴ*V = Wᴴ*W = 1`. There exists a square
+unitary matrix `U` on `out` with `U*V = W`. The isometry condition implies that `inp` is finite.
+Either index type may be empty.
 -/
 public theorem exists_unitary_mul_eq_of_isometry
     {out inp : Type*}
-    [Fintype out] [DecidableEq out] [Finite inp] [DecidableEq inp]
+    [Fintype out] [DecidableEq out] [DecidableEq inp]
     (V W : Matrix out inp ℂ)
     (hV : IsIsometry V) (hW : IsIsometry W) :
     ∃ U : Matrix out out ℂ, U ∈ unitaryGroup out ℂ ∧ U * V = W := by
   classical
+  have : Finite inp := by
+    have hVV : Vᴴ * V = 1 := hV
+    have hleft : (Vᴴ).mulVecLin ∘ V.col = (fun j : inp => Pi.single j (1 : ℂ)) := by
+      funext j
+      change Vᴴ *ᵥ V.col j = Pi.single j 1
+      calc
+        Vᴴ *ᵥ V.col j = (Vᴴ * V).col j := Matrix.col_mul_eq_mulVec_col.symm
+        _ = (1 : Matrix inp inp ℂ).col j := by rw [hVV]
+        _ = Pi.single j 1 := by
+          funext i
+          change (1 : Matrix inp inp ℂ) i j = (Pi.single j (1 : ℂ) : inp → ℂ) i
+          simp [Matrix.one_apply, Pi.single_apply]
+    have hcols : LinearIndependent ℂ V.col := by
+      apply LinearIndependent.of_comp (Vᴴ).mulVecLin
+      rw [hleft]
+      exact Pi.linearIndependent_single_one inp ℂ
+    exact hcols.finite
   have : Fintype inp := Fintype.ofFinite inp
   by_cases hEmptyInp : IsEmpty inp
   · refine ⟨1, ?_, ?_⟩

@@ -292,11 +292,19 @@ theorem hasLaw_inner_nbCoefProj {Ω'' : Type*} [MeasurableSpace Ω''] {P'' : Mea
     inner_nbCoefProj]
   exact hY (nbCoefIncl t)
 
-/-- **Central limit theorem for the coefficient score under `H₀`, random design.** For i.i.d.
-`(xᵢ, yᵢ)` of random-design negative binomial regression with true parameter `(β₀, θ₀)`,
-`θ₀ > 0`, and a square-integrable centered score, the scaled coefficient score at the truth
-converges in distribution to `Πβ Y` for every `Y` with `⟪Y, t⟫ ~ N(0, ⟪I(p₀) t, t⟫)`; that is,
-to `N(0, B)` with `B` the coefficient block of `I(p₀)`. This is the hypothesis `hT` of
+/-- **Central limit theorem for the coefficient score under `H₀`, random design.** Let `κ` be
+finite and let the true coefficient and shape be `(β₀, θ₀)` with `θ₀ > 0`. The observations
+`(xᵢ, yᵢ)` are mutually independent with common law given by weighting `μX ⊗ counting` by the
+negative binomial mass `NB(y; θ₀, exp(xᵀ β₀))`. Assume the joint score is square-integrable and
+centered under this law. Let `I(p₀)` be the joint Fisher information at `p₀ = (β₀, θ₀)`.
+
+For every direction `t` in the joint coefficient-and-shape space `NBParam κ`, assume
+`⟪Y, t⟫` is almost everywhere measurable and has law `N(0, ⟪I(p₀) t, t⟫)`, allowing zero
+variance. Measurability along a finite basis implies joint almost-everywhere measurability of
+`Y`, so no separate measurability assumption on `Y` is needed.
+
+Then the scaled coefficient score at the truth converges in distribution to `Πβ Y`, with law
+`N(0, B)` for the coefficient block `B` of `I(p₀)`. This is the hypothesis `hT` of
 `NegativeBinomialRestrictedMLE`, discharged. -/
 theorem tendstoInDistribution_nbRegCoefScore {μX : Measure (κ → ℝ)} {β₀ : κ → ℝ} {θ₀ : ℝ}
     (hθ₀ : 0 < θ₀) {X : ℕ → Ω → (κ → ℝ) × ℕ}
@@ -307,7 +315,7 @@ theorem tendstoInDistribution_nbRegCoefScore {μX : Measure (κ → ℝ)} {β₀
       (lawOf (μX.prod Measure.count) nbRegDensity (nbNullParam β₀ θ₀)))
     (hs_mean : ∫ z, nbRegScore (nbNullParam β₀ θ₀) z
       ∂(lawOf (μX.prod Measure.count) nbRegDensity (nbNullParam β₀ θ₀)) = 0)
-    {Y : Ω' → NBParam κ} (hY_meas : AEMeasurable Y P')
+    {Y : Ω' → NBParam κ}
     (hY : ∀ t, HasLaw (fun ω => ⟪Y ω, t⟫) (gaussianReal 0
       (⟪nbRegFisherInfo (μX.prod Measure.count) (nbNullParam β₀ θ₀) t, t⟫).toNNReal) P') :
     TendstoInDistribution (fun (n : ℕ) ω => nbRegCoefScore β₀ θ₀ n fun i => X i ω) atTop
@@ -315,7 +323,7 @@ theorem tendstoInDistribution_nbRegCoefScore {μX : Measure (κ → ℝ)} {β₀
   have hp₀ : 0 < nbParamShape (nbNullParam β₀ θ₀) := hθ₀
   have h := VectorInference.tendstoInDistribution_score hX_law hX_indep
     (by rw [score_nbRegDensity_eq hp₀]; exact measurable_nbRegScore _)
-    (by rwa [score_nbRegDensity_eq hp₀]) (by rwa [score_nbRegDensity_eq hp₀]) hY_meas hY
+    (by rwa [score_nbRegDensity_eq hp₀]) (by rwa [score_nbRegDensity_eq hp₀]) hY
   simp only [score_nbRegDensity_eq hp₀] at h
   have h2 := h.continuous_comp nbCoefProj.continuous
   have heq : (fun (n : ℕ) ω => nbRegCoefScore β₀ θ₀ n fun i => X i ω) = fun (n : ℕ) =>
@@ -376,8 +384,7 @@ theorem tendstoInDistribution_nbRegCompositeScoreStatistic [Nonempty κ]
   have hθ₀ : 0 < θ₀ := hδ.trans hδθ
   obtain ⟨Y, hY⟩ := exists_hasLaw_inner_nbRegFisherInfo (p₀ := nbNullParam β₀ θ₀) hθ₀ (hX_law 0)
     hs_sq hs_mean
-  have hT := tendstoInDistribution_nbRegCoefScore hθ₀ hX_law hX_indep hs_sq hs_mean
-    Y.continuous.measurable.aemeasurable hY
+  have hT := tendstoInDistribution_nbRegCoefScore hθ₀ hX_law hX_indep hs_sq hs_mean hY
   have hscore : ∀ (θ : ℝ) (n : ℕ) (ω : Ω), (nbRegCoefScore β₀ θ n fun i => X i ω) =
       (√(n : ℝ))⁻¹ • nbCoefScoreSum (fun i ω => (X i ω).1) (fun _ _ => 0)
         (fun i ω => (X i ω).2) β₀ n ω θ := fun θ n ω => by
@@ -449,8 +456,7 @@ theorem tendstoInDistribution_nbRegCompositeLRStat [DecidableEq κ] [Nonempty κ
     inner_nbRegFisherInfo_nbShapeVec_nbCoefIncl (p₀ := nbNullParam β₀ θ₀) hθ₀ hJ_int h_info
   obtain ⟨Y, hY⟩ := exists_hasLaw_inner_nbRegFisherInfo (p₀ := nbNullParam β₀ θ₀) hθ₀ (hX_law 0)
     hs_sq hs_mean
-  have hT := tendstoInDistribution_nbRegCoefScore hθ₀ hX_law hX_indep hs_sq hs_mean
-    Y.continuous.measurable.aemeasurable hY
+  have hT := tendstoInDistribution_nbRegCoefScore hθ₀ hX_law hX_indep hs_sq hs_mean hY
   have hd : 0 < Module.finrank ℝ (EuclideanSpace ℝ κ) := by
     rw [finrank_euclideanSpace]; exact Fintype.card_pos
   rw [← finrank_euclideanSpace (𝕜 := ℝ) (ι := κ)] at hQ

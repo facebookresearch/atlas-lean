@@ -178,7 +178,7 @@ theorem exists_isSolution (hu : 0 ≤ u) (hν₀ : ν₀ ∈ Icc (0 : ℝ) 1) {y
     ∃ y, IsSolution s γ u ν₀ y ∧ y 0 = y₀ ∧ ∀ t ∈ Ici (0 : ℝ), y t ∈ Icc 0 1 := by
   obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact isCompact_Icc
     ((locallyLipschitz_field s γ u ν₀).locallyLipschitzOn (s := Icc 0 1))
-  obtain ⟨y, hy0, hybox, hy⟩ := exists_forall_hasDerivAt_mem_Icc zero_le_one hK
+  obtain ⟨y, hy0, hybox, hy⟩ := exists_forall_hasDerivAt_mem_Icc hK
     (by simp only [field]; nlinarith [hν₀.2]) (by simp only [field]; nlinarith [hν₀.1]) 0 hy₀
   exact ⟨y, fun t ht => (hy t ht).hasDerivWithinAt, hy0, hybox⟩
 
@@ -351,7 +351,7 @@ private lemma stable_one (hpos : ∀ y < 1, 0 < field s γ u 0 y)
       rcases (le_max_right y₀ 1).lt_or_eq with h | h
       · exact (hneg _ h).le
       · rw [← h, field_zero_one]
-    obtain ⟨y, hy0, -, hy⟩ := exists_forall_hasDerivAt_mem_Icc (min_le_max) hK hlo hhi 0
+    obtain ⟨y, hy0, -, hy⟩ := exists_forall_hasDerivAt_mem_Icc hK hlo hhi 0
       ⟨min_le_left y₀ 1, le_max_left y₀ 1⟩
     exact ⟨y, fun t ht => (hy t ht).hasDerivWithinAt, hy0⟩
   · rw [Real.ball_eq_Ioo] at hp0

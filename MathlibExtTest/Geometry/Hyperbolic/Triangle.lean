@@ -42,12 +42,11 @@ example : ∃ p q r : Hyperboloid 2, p ≠ q ∧
 
 example {p q r p' q' r' : Hyperboloid 2} (hpq : p ≠ q)
     (hr : (r : Minkowski 2) ∉ Submodule.span ℝ {(p : Minkowski 2), (q : Minkowski 2)})
-    (hpq' : p' ≠ q')
     (hr' : (r' : Minkowski 2) ∉ Submodule.span ℝ {(p' : Minkowski 2), (q' : Minkowski 2)})
     (h₁ : angle q p r = π / 4) (h₂ : angle p q r = π / 4) (h₃ : angle p r q = π / 4)
     (h₁' : angle q' p' r' = π / 4) (h₂' : angle p' q' r' = π / 4) (h₃' : angle p' r' q' = π / 4) :
     ∃ f : Hyperboloid 2 ≃ᵢ Hyperboloid 2, f p = p' ∧ f q = q' ∧ f r = r' :=
-  exists_isometryEquiv_of_angle_eq hpq hr hpq' hr' (h₁.trans h₁'.symm) (h₂.trans h₂'.symm)
+  exists_isometryEquiv_of_angle_eq hpq hr hr' (h₁.trans h₁'.symm) (h₂.trans h₂'.symm)
     (h₃.trans h₃'.symm)
 
 -- Triangles with equal sides have equal angles (by the first law of cosines).

@@ -660,7 +660,7 @@ end O2Rigid
 to a local ring are equal or differ by precomposition with `Fr₂`. -/
 public theorem algHom_eq_or_eq_comp_frobTwo_of_isLocalRing
     {r : ℕ} [Fact r.Prime]
-    (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] [CharZero 𝒪] (hdvr : IsDiscreteValuationRing 𝒪)
+    (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] (hdvr : IsDiscreteValuationRing 𝒪)
     (π : 𝒪) (hπ : Irreducible π) (hcomplete : IsAdicComplete (Ideal.span {π}) 𝒪)
     (hres : Nat.card (𝒪 ⧸ Ideal.span {π}) = r) (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
     (Onr : Type u) [CommRing Onr] [IsDomain Onr] [CharZero Onr] [Algebra 𝒪 Onr] (Fr : Onr ≃ₐ[𝒪] Onr)
@@ -684,6 +684,10 @@ public theorem algHom_eq_or_eq_comp_frobTwo_of_isLocalRing
       ⧸ Ideal.span {(algebraMap 𝒪 ↥(AlgHom.equalizer ((Fr.trans Fr : Onr ≃ₐ[𝒪] Onr) : Onr →ₐ[𝒪]
         Onr) (AlgHom.id 𝒪 Onr)) π) ^ (n + 1)}) →ₐ[𝒪] B) :
     ε' = ε ∨ ε' = ε.comp Fr₂.toAlgHom := by
+  letI : CharZero 𝒪 := by
+    refine ⟨fun m n h => ?_⟩
+    exact Nat.cast_injective (R := Onr) (by
+      simpa only [map_natCast] using congrArg (algebraMap 𝒪 Onr) h)
   obtain ⟨hsq, α, hunit, hadj, s, t, hα⟩ :=
     IsDiscreteValuationRing.frobTwo_frobTwo_and_exists_generator 𝒪 hdvr π hπ hcomplete hres
       hunr Onr Fr hOnr_complete hOnr_max

@@ -113,13 +113,16 @@ theorem contains_star3 (G : SimpleFiniteGraph) {a b c : Fin G.vertNum}
     have h2' := G.symm _ _ h2
     fin_cases u <;> fin_cases v <;> simp_all
 
-/-- Four distinct vertices `a`, `b`, `c`, `d` with `a ~ b` and `c ~ d` give a copy of `2 K_2`. -/
+/-- Two edges `a ~ b` and `c ~ d` of a finite simple graph give a copy of `2 K_2` when their
+endpoint sets are disjoint. Looplessness makes the endpoints of each edge distinct. -/
 theorem contains_match4 (G : SimpleFiniteGraph) {a b c d : Fin G.vertNum}
-    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
+    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d)
     (h1 : G.Adj a b) (h2 : G.Adj c d) :
     ContainsSubgraph G (matchGraph 4) := by
   refine ⟨![a, b, c, d], ?_, ?_⟩
-  · rintro (i : Fin 4) (j : Fin 4) hij
+  · have hab : a ≠ b := fun h => G.loopless a (h ▸ h1)
+    have hcd : c ≠ d := fun h => G.loopless c (h ▸ h2)
+    rintro (i : Fin 4) (j : Fin 4) hij
     fin_cases i <;> fin_cases j <;> simp_all
   · rintro (u : Fin 4) (v : Fin 4) huv
     have h1' := G.symm _ _ h1
@@ -161,8 +164,8 @@ theorem edgeCount_le_one (Fa : SimpleFiniteGraph)
             exact h1 (contains_star3 Fa (Ne.symm hne1) (Ne.symm hcb) (Ne.symm hca) hba
               (by rw [← hdb]; exact hdc))
           · exfalso
-            exact h2 (contains_match4 Fa hne1 (Ne.symm hca) (Ne.symm hda) (Ne.symm hcb)
-              (Ne.symm hdb) hne2 hab hcd)
+            exact h2 (contains_match4 Fa (Ne.symm hca) (Ne.symm hda) (Ne.symm hcb)
+              (Ne.symm hdb) hab hcd)
   have hsub : ∀ s : Finset (Fin Fa.vertNum × Fin Fa.vertNum),
       (∀ p ∈ s, Fa.Adj p.1 p.2) → s.card ≤ 2 := by
     intro s hs

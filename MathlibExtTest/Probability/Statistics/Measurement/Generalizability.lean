@@ -53,11 +53,8 @@ theorem pin_test_two_persons_one_item_unit_error
     (he_cov : ∀ p i q j, cov[e p i, e q j; μ]
       = if (p, i) = (q, j) then (1 : ℝ) else 0)
     (hPI_cov : ∀ p i, cov[P p, I i; μ] = 0)
-    (hIP_cov : ∀ i p, cov[I i, P p; μ] = 0)
     (hPe_cov : ∀ p q i, cov[P p, e q i; μ] = 0)
-    (heP_cov : ∀ p i q, cov[e p i, P q; μ] = 0)
-    (hIe_cov : ∀ i p j, cov[I i, e p j; μ] = 0)
-    (heI_cov : ∀ p i j, cov[e p i, I j; μ] = 0) :
+    (hIe_cov : ∀ i p j, cov[I i, e p j; μ] = 0) :
     Var[Delta_p grandMean X P p; μ] = 1
       ∧ Var[delta_p grandMean X P I p; μ] = 1
       ∧ Var[fun ω => e p 0 ω - (e 0 0 ω + e 1 0 ω) / 2; μ] = 1 / 2
@@ -66,8 +63,7 @@ theorem pin_test_two_persons_one_item_unit_error
   have hm_pos : 0 < (Fintype.card (Fin 1) : ℝ) := by simp
   have hmain := variance_absolute_relative_errors grandMean X P I e 0 0 1 p
     hX hP_mem hI_mem he_mem hP_mean hI_mean he_mean hP_cov hI_cov he_cov
-    hPI_cov hIP_cov hPe_cov heP_cov hIe_cov heI_cov
-    le_rfl le_rfl zero_le_one hm_pos
+    hPI_cov hPe_cov hIe_cov hm_pos
   simp at hmain
   obtain ⟨hDelta, hdelta⟩ := hmain
   have h00 : MemLp (e 0 0) 2 μ := he_mem 0 0
@@ -243,18 +239,14 @@ theorem pin_test_two_items_concrete_variances
     (he_cov : ∀ p i q j, cov[e p i, e q j; μ]
       = if (p, i) = (q, j) then (1 : ℝ) else 0)
     (hPI_cov : ∀ p i, cov[P p, I i; μ] = 0)
-    (hIP_cov : ∀ i p, cov[I i, P p; μ] = 0)
     (hPe_cov : ∀ p q i, cov[P p, e q i; μ] = 0)
-    (heP_cov : ∀ p i q, cov[e p i, P q; μ] = 0)
-    (hIe_cov : ∀ i p j, cov[I i, e p j; μ] = 0)
-    (heI_cov : ∀ p i j, cov[e p i, I j; μ] = 0) :
+    (hIe_cov : ∀ i p j, cov[I i, e p j; μ] = 0) :
     Var[Delta_p grandMean X P p; μ] = 3 / 2
       ∧ Var[delta_p grandMean X P I p; μ] = 1 / 2 := by
   have hm_pos : 0 < (Fintype.card (Fin 2) : ℝ) := by simp
   have hmain := variance_absolute_relative_errors grandMean X P I e 0 2 1 p
     hX hP_mem hI_mem he_mem hP_mean hI_mean he_mean hP_cov hI_cov he_cov
-    hPI_cov hIP_cov hPe_cov heP_cov hIe_cov heI_cov
-    le_rfl (by norm_num) zero_le_one hm_pos
+    hPI_cov hPe_cov hIe_cov hm_pos
   simp only [Fintype.card_fin] at hmain
   obtain ⟨hDelta, hdelta⟩ := hmain
   constructor

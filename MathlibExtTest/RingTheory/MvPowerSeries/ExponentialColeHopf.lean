@@ -58,7 +58,7 @@ private theorem majorant1 : IsMajorized (H 1) m1 := by
 private theorem majorantInv : IsMajorized (H 0)⁻¹ mi := by
   have h := isMajorized_inv (H 0) (c := 2) (M := 2)
     (by norm_num [H, weights, Fin.sum_univ_two]) (by norm_num)
-    (R := fun _ => 1) (r := fun _ => 1/4) (by norm_num) (by norm_num) (by norm_num)
+    (R := fun _ => 1) (r := fun _ => 1/4) (by norm_num) (by norm_num)
     (fun α _ => majorant0 α) (by norm_num [Fin.prod_univ_two])
   simpa [mi] using h
 

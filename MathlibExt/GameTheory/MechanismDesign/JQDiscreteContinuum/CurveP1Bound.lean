@@ -68,7 +68,7 @@ theorem discreteP1Objective_le_cStar_add {t : Finset ℕ} {r : ℕ → ℝ → �
   have hc : 1 < 1 + ε := by linarith only [hε0]
   have ha1 (i : ℕ) (hi : i ∈ t) : virtualQuantile (r i) (1 + ε) < 1 :=
     virtualQuantile_lt_one (hr i hi) (hr0 i hi) (hsell i hi _ hc)
-  obtain ⟨A, hA, hAn, hAl⟩ := hB₂
+  obtain ⟨A, hA, _, hAl⟩ := hB₂
   obtain ⟨B, hB, hBn, hBl⟩ := hBu
   by_cases hn : s.Nonempty
   · let v i := segV (r i) (1 + ε) (Rinv ε)
@@ -100,7 +100,7 @@ theorem discreteP1Objective_le_cStar_add {t : Finset ℕ} {r : ℕ → ℝ → �
     have hm : ObjectiveStepMargin vs S.γ κ δ Ds := ⟨hv, hG.2.2.1, hδ0, hδ1, hκ, rfl⟩
     obtain ⟨N, hGood, _, _, hbound⟩ := discreteP1Objective_le_prepared_terminal_add hst hε0 hε1
       hr hcont hr0 hr1 ha1 hk (fun i hi => hsell i (hst hi)) hC2
-      hA hAn hAl hB hBn hBl hm hDs hvs le_rfl le_rfl
+      hA hAl hB hBn hBl hm hDs hvs le_rfl le_rfl
     let U := ((stepGT hDs)^[N] ⟨S, hGood⟩)
     have hU : 1 < U.1.γ := U.2.2.2.1
     have hterm : contValue U.1.γ ≤ cStar :=
@@ -114,7 +114,7 @@ theorem discreteP1Objective_le_cStar_add {t : Finset ℕ} {r : ℕ → ℝ → �
       · exact Or.inl he.symm
       · exact Or.inr (not_lt.mp fun hstrict => hnS ((hk i hi).mpr ⟨hp, hstrict⟩))
     have hb := discreteP1Objective_le_preprocessed_add hst hε0 hε1
-      (show (1 : ℝ) < 2 by norm_num) hr hcont hr0 hr1 ha1 hd hA hAn hAl hB hBn hBl
+      (show (1 : ℝ) < 2 by norm_num) hr hcont hr0 hr1 ha1 hd hA hAl hB hBn hBl
     change discreteP1Objective t r ≤ hybridP1Objective s (fun i => prepCurve (r i) ε) 2 +
       5 * ε at hb
     rw [hz] at hb

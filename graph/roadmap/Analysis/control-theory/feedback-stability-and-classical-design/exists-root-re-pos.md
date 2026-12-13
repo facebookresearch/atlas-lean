@@ -1,8 +1,8 @@
 # A real cubic beyond the Routh–Hurwitz boundary has a root in the right half-plane
 
-If
-`a₂ ≥ 0`, `a₁ ≥ 0`, `a₀ > 0` and `a₂ a₁ < a₀`, then `z³ + a₂ z² + a₁ z + a₀` has a complex root
-`z` with `Re z > 0`.
+Let $a_0$, $a_1$ and $a_2$ be real coefficients with $a_2 \ge 0$, $a_1 \ge 0$ and $a_2 a_1 < a_0$.
+Then $z^3 + a_2 z^2 + a_1 z + a_0$ has a complex root $z$ with $\operatorname{Re} z > 0$.
+In particular, the hypotheses imply $a_0 > 0$, since $a_2 a_1 \ge 0$.
 
 ## Sources
 

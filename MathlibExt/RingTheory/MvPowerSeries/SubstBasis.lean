@@ -342,13 +342,9 @@ private theorem isRegular_ofFn_of_finite_quotient {k : Type u} [Field k] {d : �
   have : IsArtinianRing (MvPowerSeries (Fin d) k ⧸ Ideal.span (Set.range g)) :=
     IsArtinianRing.of_finite k _
   refine IsLocalRing.isRegular_of_systemOfParameters (depth_mvPowerSeries_fin k d)
-    (ringKrullDim_mvPowerSeries_fin k d) (List.ofFn g) (by simp) ?_ ?_
-  · intro y hy
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hy
-    rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, isUnit_iff_constantCoeff, hg i]
-    exact not_isUnit_zero
-  · rw [ofList_ofFn]
-    exact (ringKrullDimZero_iff_ringKrullDim_eq_zero).mp inferInstance
+    (ringKrullDim_mvPowerSeries_fin k d) (List.ofFn g) (by simp) ?_
+  rw [ofList_ofFn]
+  exact (ringKrullDimZero_iff_ringKrullDim_eq_zero).mp inferInstance
 
 section Completion
 

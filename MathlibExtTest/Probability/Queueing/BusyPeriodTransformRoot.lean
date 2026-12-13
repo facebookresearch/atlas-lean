@@ -30,7 +30,7 @@ example (x : ℝ) (hx : x ∈ Icc 0 1) :
   have hs : 0 < log 2 - 1 / 4 := by
     have h := one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 2); linarith
   have hroot := existsUnique_busy_period_transform_root (P := coin) (B := service)
-    Integrable.of_finite (Filter.Eventually.of_forall fun b ↦ by cases b <;> norm_num [service])
+    (Filter.Eventually.of_forall fun b ↦ by cases b <;> norm_num [service])
     (by rw [hmean]; norm_num) (rate := 1) (by norm_num) (by rw [hmean]; norm_num) hs
   simp only [one_mul] at hroot
   have hthree : (3 / 4 : ℝ) = mgf service coin (-(log 2 - 1 / 4 + 1 - 3 / 4)) := by

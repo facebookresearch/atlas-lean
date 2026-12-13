@@ -242,7 +242,7 @@ private theorem cutoff (n k : ℕ) [NeZero n] (hn : 2 ≤ n) :
   have ht : LinearIndependent ℝ (fun i => signMap n (v i)) := hv.map' (signMap n)
     (LinearMap.ker_eq_bot_of_injective (signMap_inj n))
   let d (i : G n) := level n (oriented n (u i))
-  apply cutoff_of_spectrum (k := k) hn u d (fun _ => Nat.findGreatest_le _)
+  apply cutoff_of_spectrum (k := k) hn u d
   · intro i
     by_cases hi : 0 ≤ u i
     · simpa [d, oriented, hi] using level_bound (hv.ne_zero i) (he i)

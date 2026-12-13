@@ -126,8 +126,9 @@ private theorem psp_from_prime_psp {b : ℕ} (b_ge_two : 2 ≤ b) {p : ℕ} (p_p
     simpa only [one_pow, pow_mul, hq] using Nat.sub_dvd_pow_sub_pow _ 1 q
   exact dvd_trans ha₇ ha₈
 
-/-- **Cipolla's pseudoprime construction.** Let $a > 1$ be a natural number and let $p$ be a
-prime that does not divide $a(a^2 - 1)$. Put $n_1 = (a^p - 1)/(a - 1)$,
+/-- **Cipolla's pseudoprime construction.** Let $a$ be a natural number and let $p$ be a
+prime that does not divide $a(a^2 - 1)$. This nondivisibility forces $a > 1$, since the
+product is zero at $a = 0$ and $a = 1$. Put $n_1 = (a^p - 1)/(a - 1)$,
 $n_2 = (a^p + 1)/(a + 1)$ and $n = n_1 n_2$. Then $n$ is a Fermat pseudoprime to base $a$:
 $n > 1$, $n$ is not prime, and $n$ divides $a^{n-1} - 1$.
 
@@ -139,14 +140,16 @@ Integer Sequences 10 (2007), Theorem 1 (Cipolla, cf. Ribenboim), lines 87--95,
 -/
 theorem cipolla_pseudoprime_construction
     (a p : ℕ)
-    (ha : 1 < a)
     (hp : p.Prime)
     (hnotdvd : ¬ p ∣ a * (a ^ 2 - 1)) :
     let n₁ := (a ^ p - 1) / (a - 1)
     let n₂ := (a ^ p + 1) / (a + 1)
     let n := n₁ * n₂
     Nat.FermatPsp n a := by
-  have ha2 : 2 ≤ a := ha
+  have ha2 : 2 ≤ a := by
+    by_contra h
+    have ha : a = 0 ∨ a = 1 := by omega
+    rcases ha with rfl | rfl <;> simp at hnotdvd
   have htwo_dvd : 2 ∣ a * (a ^ 2 - 1) := by
     rcases Nat.even_or_odd a with he | ho
     · exact dvd_mul_of_dvd_left (even_iff_two_dvd.mp he) _

@@ -1,3 +1,3 @@
 # Hall–Wellner transformation at the level of laws
 
-Let the grid limit $Z$ of the Nelson–Aalen estimator satisfy $\mathrm{Cov}(Z_i, Z_j) = \sigma^2(\min(i, j))$ with $\sigma^2 \ge 0$, and $K = \sigma^2/(1 + \sigma^2)$. If $Z$ is a centered Gaussian vector, then $(Z_i/(1 + \sigma^2_i))_i$ is centered Gaussian with the Brownian-bridge covariance at the times $K_i$.
+For the Nelson–Aalen weighting, let $Z$ be a centered Gaussian vector on a finite linearly ordered grid, with $\mathrm{Cov}(Z_i, Z_j) = \sigma^2(\min(i, j))$. The diagonal gives $\sigma^2_i = \mathrm{Var}(Z_i) \ge 0$, so $1 + \sigma^2_i > 0$ and $K_i = \sigma^2_i/(1 + \sigma^2_i)$ lies in $[0,1)$. Then $(Z_i/(1 + \sigma^2_i))_i$ has the centered multivariate Gaussian law with the Brownian-bridge covariance at the times $K_i$.

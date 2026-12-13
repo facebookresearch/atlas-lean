@@ -269,14 +269,16 @@ private theorem sign_term {n k : ℕ} (hn : 2 ≤ n) :
         _ ≤ _ := by linarith only [hl]
 
 /-- **Cutoff bound from a spectral moment.** Let `2 ≤ n`. Let `v` be a finite family of real
-numbers with a level in `[0,n]` for each index. Suppose that the value
-or its sign twist is at most `cap n j` at level `j`, and that each sign class contains at most
-`n.choose j * n ^ j` indices at that level (zero belongs to the nonnegative class).
+numbers, each assigned a natural-number level. At level `j`, assume that the oriented value
+of each entry `x` (`x` if `x ≥ 0`, and `2/n - x` otherwise) is at most
+`cap n j = min (1 - 2j(n - j + 1)/n²) (1 - j/n)`, with arithmetic in `ℝ`.
+This forces `j ≤ n` for each entry. At each level `j ≤ n`, each sign class contains at most
+`n.choose j * n ^ j` indices (zero belongs to the nonnegative class).
 If `L ≤ 2` and `L² ≤ ∑ᵢ vᵢ^(2k) - 1`, then `L ≤ 2 e³ n exp (-2k/n)`.
 For the random-transposition walk `L` is twice total variation (Diaconis and Shahshahani,
 1981, Theorem 1 and §3). -/
 theorem cutoff_of_spectrum {ι : Type*} [Fintype ι] {n k : ℕ} (hn : 2 ≤ n)
-    (v : ι → ℝ) (level : ι → ℕ) (hl : ∀ i, level i ≤ n)
+    (v : ι → ℝ) (level : ι → ℕ)
     (hcap : ∀ i, oriented n (v i) ≤ cap n (level i))
     (hcpos : ∀ j ≤ n, (univ.filter (fun i ↦ 0 ≤ v i ∧ level i = j)).card ≤ n.choose j * n ^ j)
     (hcneg : ∀ j ≤ n, (univ.filter (fun i ↦ v i < 0 ∧ level i = j)).card ≤ n.choose j * n ^ j)
@@ -284,6 +286,15 @@ theorem cutoff_of_spectrum {ι : Type*} [Fintype ι] {n k : ℕ} (hn : 2 ≤ n)
     L ≤ (2 * exp 3) * ((n : ℝ) * exp (-2 * (k : ℝ) / n)) := by
   let d := 2 * (k : ℝ) / n - log n
   have hN : 0 < (n : ℝ) := by positivity
+  have hl (i : ι) : level i ≤ n := by
+    have ho : 0 ≤ oriented n (v i) := by
+      rw [oriented]
+      split_ifs with hi
+      · exact hi
+      · exact sub_nonneg.mpr ((lt_of_not_ge hi).le.trans (div_nonneg zero_le_two hN.le))
+    have hle : 0 ≤ 1 - (level i : ℝ) / n :=
+      ho.trans ((hcap i).trans (min_le_right _ _))
+    exact_mod_cast (div_le_one hN).mp (sub_nonneg.mp hle)
   have heq : (2 * exp 3) * ((n : ℝ) * exp (-2 * (k : ℝ) / n)) = 2 * exp (3 - d) := by
     rw [show (n : ℝ) * exp (-2 * (k : ℝ) / n) = exp (-d) by
       conv_lhs => lhs; rw [← exp_log hN]

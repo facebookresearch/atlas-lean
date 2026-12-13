@@ -114,7 +114,7 @@ example : (∀ g s : PSL(2, ZMod 5), s ∈ traceOne → g * s * g⁻¹ ∈ trace
   have hchar : ringChar (ZMod 5) ≠ 2 := by rw [ZMod.ringChar_zmod_n]; decide
   have hT : project (traceOneLift 0 1) ∈ traceOne := ⟨_, trace_traceOneLift _ _, rfl⟩
   have hcover := Matrix.ProjectiveSpecialLinearGroup.mul_self_eq_univ_of_trace hchar
-    traceOne_normal traceOne_inv (traceOneLift 0 1) hT (by simp [trace_traceOneLift])
+    traceOne_normal (traceOneLift 0 1) hT (by simp [trace_traceOneLift])
     (by rw [trace_traceOneLift]; decide)
   refine ⟨traceOne_normal, traceOne_inv, traceOne_large, ?_, ?_, ?_, ?_, ?_⟩
   · decide

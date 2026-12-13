@@ -53,10 +53,10 @@ private theorem exactSource_frobTwo
     𝒪 hdvr π hπ hcomplete hres hunr Onr Fr hOnr_complete hOnr_max hOnr_alg hOnr_closed
     hFr n Fr₂ hFr₂
 
-/-- `exactSource` consumer with the original binders. -/
+/-- `exactSource` consumer without a separate characteristic-zero assumption on `𝒪`. -/
 private theorem exactSource_algHom
     {r : ℕ} [Fact r.Prime]
-    (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] [CharZero 𝒪] (hdvr : IsDiscreteValuationRing 𝒪)
+    (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] (hdvr : IsDiscreteValuationRing 𝒪)
     (π : 𝒪) (hπ : Irreducible π) (hcomplete : IsAdicComplete (Ideal.span {π}) 𝒪)
     (hres : Nat.card (𝒪 ⧸ Ideal.span {π}) = r)
     (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})

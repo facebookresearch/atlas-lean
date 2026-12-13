@@ -112,16 +112,16 @@ private theorem logb_two_add_two_le_of_four_lt_bitIndices_length {n : ℕ}
   exact logb_two_add_two_le m n h2n hn hlo (Nat.lt_pow_succ_log_self (by decide) n).le hpow hform
 
 /-- **Lower bound for the 2-complexity of even sums of five or more distinct powers of two.**
-Write $\|n\|_2$ for the 2-complexity of $n$. Let $n \ge 1$ be an even natural number and let $S$
-be a finite set of natural numbers with at least five elements such that $n = \sum_{e \in S} 2^e$.
-Then $\log_2 n + 2 \le \|n\|_2$, where $\log_2$ is the real base-2 logarithm.
+Write $\|n\|_2$ for the 2-complexity of $n$. Let $n$ be an even natural number and let $S$ be a
+finite set of natural numbers with at least five elements such that $n = \sum_{e \in S} 2^e$.
+This sum is positive. Then $\log_2 n + 2 \le \|n\|_2$, where $\log_2$ is the real base-2 logarithm.
 
 This is a particular case of Corollary 4 of the source.
 
 Source: Pengcheng Zhang, "The 2-Complexity of Even Positive
 Integers", Corollary 4. -/
 public theorem logb_two_add_two_le_of_five_powers (n : ℕ)
-    (s : Finset ℕ) (h2n : 2 ∣ n) (hn : 1 ≤ n)
+    (s : Finset ℕ) (h2n : 2 ∣ n)
     (hs : n = ∑ e ∈ s, 2 ^ e) (hcard : 5 ≤ s.card) :
     Real.logb 2 n + 2 ≤ (complexityL 2 n : ℝ) := by
   have hsum : n = (s.sort.map (fun e ↦ 2 ^ e)).sum := by
@@ -130,6 +130,7 @@ public theorem logb_two_add_two_le_of_five_powers (n : ℕ)
   have hbits : 4 < n.bitIndices.length := by
     rw [hsum, Nat.bitIndices_sum_map_two_pow s.sortedLT_sort, Finset.length_sort]
     exact hcard
+  have hn : 1 ≤ n := Nat.pos_of_ne_zero (by rintro rfl; simp at hbits)
   exact logb_two_add_two_le_of_four_lt_bitIndices_length h2n hn hbits
 
 -- A strict bound on the logarithm rules out the next integer cost as well.

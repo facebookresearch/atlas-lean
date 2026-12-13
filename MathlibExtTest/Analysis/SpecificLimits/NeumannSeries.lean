@@ -84,8 +84,7 @@ private theorem scaleOp_norm : ‖scaleOp‖ ≤ 1 / 2 := by
 example : ‖neumannSeries scaleOp 1
     - ∑ k ∈ Finset.range (0 + 1), (scaleOp ^ k) 1‖
     ≤ (1 / 2 : ℝ) ^ (0 + 1) * ‖(1 : ℝ)‖ / (1 - 1 / 2) :=
-  norm_neumannSeries_apply_sub_sum_le scaleOp (1 / 2) scaleOp_norm (by norm_num)
-    (by norm_num) 1 0
+  norm_neumannSeries_apply_sub_sum_le scaleOp (1 / 2) scaleOp_norm (by norm_num) 1 0
 
 /-- The left-hand side above evaluates to `1`. -/
 example : ‖neumannSeries scaleOp 1

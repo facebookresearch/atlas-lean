@@ -126,8 +126,7 @@ example :
 example :
     (2 : ℝ) * ‖scale 2 (3 : ℝ)‖ ≤ ‖bilin 2‖ * ‖scale 2‖ * 1 * 1 * ‖(3 : ℝ)‖ := by
   apply aubinNitsche_rate (α := 2) (Cemb := ‖scale 2‖) (Capp := 1) (h := 1)
-    (by norm_num) coercive_bilin_two le_rfl (norm_nonneg _) (by norm_num)
-    (by norm_num) orth_bot adj_eq
+    (by norm_num) coercive_bilin_two le_rfl (by norm_num) (by norm_num) orth_bot adj_eq
   exact ⟨0, Submodule.zero_mem ⊥, by norm_num⟩
 
 /-- The trivial discrete space `Vh = ⊤`: the error is `0` and the

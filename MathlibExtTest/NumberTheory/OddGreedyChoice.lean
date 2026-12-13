@@ -34,7 +34,7 @@ example (h : MetaMathlibExt.IsOddGreedyChoice (2 / 3 : ℚ) 3)
     (h' : MetaMathlibExt.IsOddGreedyChoice (2 / 3 : ℚ) 5) :
     False :=
   by
-  have h35 : 3 ≤ 5 := h.min h'.pos_d h'.odd h'.inv_le
+  have h35 : 3 ≤ 5 := h.min h'.odd h'.inv_le
   have h53 : (5 : ℕ) = 3 := h'.unique h
   omega
 

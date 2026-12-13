@@ -58,6 +58,13 @@ example : ¬ (2 : ℝ) ∈ radicalAxis firstSphere secondSphere := by
   rw [mem_radicalAxis_iff real_centers_ne]
   norm_num [firstSphere, secondSphere, power, Real.dist_eq]
 
+-- A dimension equation suffices; callers need not provide a `FiniteDimensional` instance.
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (hdim : Module.finrank ℝ E = 2) {s t : Sphere E} (hc : s.center ≠ t.center)
+    {x y : E} (hxy : x ≠ y) (hxs : x ∈ s) (hxt : x ∈ t) (hys : y ∈ s) (hyt : y ∈ t) :
+    radicalAxis s t = line[ℝ, x, y] :=
+  radicalAxis_eq_line_of_mem hdim hc hxy hxs hxt hys hyt
+
 private abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
 private def point (x y : ℝ) : Plane :=

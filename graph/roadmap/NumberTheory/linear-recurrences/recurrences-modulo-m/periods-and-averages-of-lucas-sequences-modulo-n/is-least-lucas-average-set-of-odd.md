@@ -2,10 +2,10 @@
 
 Let $(P, Q)$ be a
 nondegenerate Lucas pair with $P - Q - 1 \ne 0$, Lucas sequence $U$, period set $S(U)$ and average
-set $S'(U)$. Let $n \ge 1$ be odd, and suppose that $P \equiv 2$ and $Q \equiv 1 \pmod{\ell}$ for
-every prime $\ell$ dividing $n$. Then every prime dividing $n$ divides $P^2 - 4Q$, $n$ is the
-least element of $S'(U)$ divisible by $n$ and the least element of $S(U)$ divisible by $n$, and
-$n$ divides $w_1 + \dots + w_n$ for every integer sequence $w$ with
+set $S'(U)$. Let $n$ be an odd natural number (so $n \ge 1$), and suppose that $P \equiv 2$ and
+$Q \equiv 1 \pmod{\ell}$ for every prime $\ell$ dividing $n$. Then every prime dividing $n$ divides
+$P^2 - 4Q$, $n$ is the least element of $S'(U)$ divisible by $n$ and the least element of $S(U)$
+divisible by $n$, and $n$ divides $w_1 + \dots + w_n$ for every integer sequence $w$ with
 $w_{j+2} = P w_{j+1} - Q w_j$ for all $j$.
 
 In the paper's notation $a = P$ and $b = -Q$: the hypotheses read $a + b - 1 \ne 0$, $a \equiv 2$

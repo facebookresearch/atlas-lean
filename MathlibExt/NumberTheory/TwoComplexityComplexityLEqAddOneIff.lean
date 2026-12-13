@@ -112,7 +112,7 @@ theorem complexityL_eq_add_two_iff (m n : ℕ)
     (hm : 3 ≤ m) (h2n : 2 ∣ n) (hn1 : 2 ^ m < n)
     (hn2 : n ≤ 2 ^ (m + 1)) :
     complexityL 2 n = m + 2 ↔ twoComplexityAddTwoForm m n := by
-  refine ⟨?_, complexityL_eq_add_two_of_form m n hm h2n hn1 hn2⟩
+  refine ⟨?_, complexityL_eq_add_two_of_form m n hn2⟩
   intro hc
   by_contra hform
   have hpow : ¬ ∃ a b : ℕ, a ≤ b ∧ n = 2 ^ a + 2 ^ b := by

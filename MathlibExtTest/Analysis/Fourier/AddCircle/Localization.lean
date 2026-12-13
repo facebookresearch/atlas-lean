@@ -45,7 +45,7 @@ example : Tendsto (fun N ↦ partialFourierSum (fourier 1 : C(S, ℂ)) N 0) atTo
   apply tendsto_partialFourierSum_of_local_lipschitz
     ((fourier 1 : C(S, ℂ)).continuous.integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)) 0
-    (δ := 1) (M := 2 * Real.pi) zero_lt_one (by positivity)
+    (δ := 1) (M := 2 * Real.pi) zero_lt_one
   intro t _
   rw [zero_add, fourier_eval_zero, fourier_coe_apply]
   have he : 2 * (Real.pi : ℂ) * Complex.I * (1 : ℤ) * t / 1 =

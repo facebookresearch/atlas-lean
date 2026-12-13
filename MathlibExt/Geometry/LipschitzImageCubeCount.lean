@@ -121,9 +121,10 @@ $i$.
 Source: v1 AnalyticClassNumber.lean, lines 97–112. -/
 theorem scaled_coord_abs_le {n d : ℕ} {f : ↥(unitCube d) → (Fin n → ℝ)}
     {K : ℝ≥0} (hf : LipschitzWith K f) {y y' : ↥(unitCube d)}
-    {t T : ℝ} (ht_pos : 0 < t) (hT_pos : 0 < T) (ht_le : t ≤ T)
+    {t T : ℝ} (ht_pos : 0 < t) (ht_le : t ≤ T)
     (hdist : dist y y' ≤ 1 / T) (i : Fin n) :
     |t * (f y) i - t * (f y') i| ≤ (K : ℝ) := by
+  have hT_pos : 0 < T := ht_pos.trans_le ht_le
   have h1 : |(f y) i - (f y') i| ≤ (K : ℝ) * (1 / T) := by
     calc |(f y) i - (f y') i|
         = dist ((f y) i) ((f y') i) := (Real.dist_eq _ _).symm
@@ -230,7 +231,7 @@ theorem card_integerCubeSet_le {n d : ℕ} (f : ↥(unitCube d) → (Fin n → �
       rw [hfeq, sub_self, abs_zero]
       exact_mod_cast Nat.zero_le L
     · have hdist := dist_bound y
-      have hcoord := scaled_coord_abs_le hf ht_pos hT' ht_le_T hdist i
+      have hcoord := scaled_coord_abs_le hf ht_pos ht_le_T hdist i
       change |⌊t * f y i⌋ - ⌊t * f (y₀ (cube_idx y)) i⌋| ≤ (L : ℤ)
       calc |⌊t * f y i⌋ - ⌊t * f (y₀ (cube_idx y)) i⌋|
           ≤ ⌈(K : ℝ)⌉ := abs_floor_sub_le_ceil hcoord

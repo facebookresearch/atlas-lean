@@ -325,20 +325,18 @@ private theorem tail_le_exp_mul_mgf {n : ℕ} {α : Fin n → Type*} [∀ i, Fin
         · intro x _ _
           apply mul_nonneg (hw_nonneg x) (Real.exp_nonneg _)
 
-/-- McDiarmid's bounded-differences inequality on a finite product
-space with non-identical marginals (one-sided form): if changing one
-coordinate of `f` changes its value by at most `c i`, then the upper
-tail of `f` around its mean is sub-Gaussian with variance proxy
-`(∑ i, c i ^ 2) / 4`: the MGF bound is `exp (s ^ 2 * V / 8)` with
-`V = ∑ i, c i ^ 2`, which under Mathlib's sub-Gaussian convention
-`exp (σ ^ 2 * s ^ 2 / 2)` is the variance proxy `V / 4`. The mean and
-the tail probability are written with the product weights
+/-- McDiarmid's one-sided bounded-differences inequality for a finite product of
+nonempty coordinate spaces with possibly different probability vectors `p i`.
+The bound `c i` applies to pairs agreeing outside coordinate `i`, including identical
+pairs, so each `c i` is nonnegative. Write `V = ∑ i, c i ^ 2` and assume `0 < V`.
+For `t > 0`, the probability of being at least `t` above the mean is at most
+`exp (-2 * t ^ 2 / V)`. Both the mean and the tail use the product weights
 `∏ i, p i (x i)`. -/
 theorem mcdiarmid_product {n : ℕ} {α : Fin n → Type*} [∀ i, Fintype (α i)]
     [∀ i, Nonempty (α i)]
     (p : ∀ i, α i → ℝ) (hp_nonneg : ∀ i a, 0 ≤ p i a)
     (hp_sum : ∀ i, ∑ a, p i a = 1)
-    (f : (∀ i, α i) → ℝ) (c : Fin n → ℝ) (hc_nonneg : ∀ i, 0 ≤ c i)
+    (f : (∀ i, α i) → ℝ) (c : Fin n → ℝ)
     (hc_pos : 0 < ∑ i, c i ^ 2) (t : ℝ) (ht : 0 < t)
     (hbd : ∀ (i : Fin n) (x y : ∀ i, α i),
       (∀ j, j ≠ i → x j = y j) → |f x - f y| ≤ c i) :
@@ -404,16 +402,16 @@ theorem mcdiarmid_product_of_sum_sq_eq_zero {n : ℕ} {α : Fin n → Type*}
   exact le_antisymm (ge_of_tendsto htend ((Filter.eventually_ge_atTop 0).mono hle))
     (Finset.sum_nonneg fun x _ => hw_nonneg x)
 
-/-- McDiarmid on a finite product space, without the positivity
-hypothesis: the same one-sided bound as `mcdiarmid_product`, covering
-the zero-sensitivity endpoint. When `∑ i, c i ^ 2 = 0` the tail is
+/-- The one-sided bound of `mcdiarmid_product` without assuming `0 < ∑ i, c i ^ 2`.
+The coordinate bound still applies when the two inputs agree outside `i`,
+including when they are identical. When `∑ i, c i ^ 2 = 0` the tail is
 actually `0` by `mcdiarmid_product_of_sum_sq_eq_zero`, while the
 right-hand side is `Real.exp 0 = 1` by Lean's convention `x / 0 = 0`. -/
 theorem mcdiarmid_product_general {n : ℕ} {α : Fin n → Type*} [∀ i, Fintype (α i)]
     [∀ i, Nonempty (α i)]
     (p : ∀ i, α i → ℝ) (hp_nonneg : ∀ i a, 0 ≤ p i a)
     (hp_sum : ∀ i, ∑ a, p i a = 1)
-    (f : (∀ i, α i) → ℝ) (c : Fin n → ℝ) (hc_nonneg : ∀ i, 0 ≤ c i)
+    (f : (∀ i, α i) → ℝ) (c : Fin n → ℝ)
     (t : ℝ) (ht : 0 < t)
     (hbd : ∀ (i : Fin n) (x y : ∀ i, α i),
       (∀ j, j ≠ i → x j = y j) → |f x - f y| ≤ c i) :
@@ -425,14 +423,17 @@ theorem mcdiarmid_product_general {n : ℕ} {α : Fin n → Type*} [∀ i, Finty
       h0.symm t ht hbd
     rw [hz]
     exact (Real.exp_pos _).le
-  · exact mcdiarmid_product p hp_nonneg hp_sum f c hc_nonneg hpos t ht hbd
+  · exact mcdiarmid_product p hp_nonneg hp_sum f c hpos t ht hbd
 
-/-- Two-sided McDiarmid on a finite product space. -/
+/-- The two-sided form of `mcdiarmid_product`, with the same hypotheses:
+for `t > 0`, the product weight of deviations of absolute size at least `t`
+from the mean is at most `2 * exp (-2 * t ^ 2 / ∑ i, c i ^ 2)`. The coordinate
+bound applies to all pairs agreeing outside `i`, including identical inputs. -/
 theorem mcdiarmid_product_two_sided {n : ℕ} {α : Fin n → Type*} [∀ i, Fintype (α i)]
     [∀ i, Nonempty (α i)]
     (p : ∀ i, α i → ℝ) (hp_nonneg : ∀ i a, 0 ≤ p i a)
     (hp_sum : ∀ i, ∑ a, p i a = 1)
-    (f : (∀ i, α i) → ℝ) (c : Fin n → ℝ) (hc_nonneg : ∀ i, 0 ≤ c i)
+    (f : (∀ i, α i) → ℝ) (c : Fin n → ℝ)
     (hc_pos : 0 < ∑ i, c i ^ 2) (t : ℝ) (ht : 0 < t)
     (hbd : ∀ (i : Fin n) (x y : ∀ i, α i),
       (∀ j, j ≠ i → x j = y j) → |f x - f y| ≤ c i) :
@@ -442,7 +443,7 @@ theorem mcdiarmid_product_two_sided {n : ℕ} {α : Fin n → Type*} [∀ i, Fin
   classical
   set μ : ℝ := ∑ y, (∏ i, p i (y i)) * f y with hμ_def
   set V : ℝ := ∑ i, c i ^ 2 with hV_def
-  have h1 := mcdiarmid_product p hp_nonneg hp_sum f c hc_nonneg hc_pos t ht hbd
+  have h1 := mcdiarmid_product p hp_nonneg hp_sum f c hc_pos t ht hbd
   simp only [← hμ_def, ← hV_def] at h1
   have hbd_neg : ∀ (i : Fin n) (x y : ∀ i, α i),
       (∀ j, j ≠ i → x j = y j) → |(-f) x - (-f) y| ≤ c i := by
@@ -451,7 +452,7 @@ theorem mcdiarmid_product_two_sided {n : ℕ} {α : Fin n → Type*} [∀ i, Fin
     have heq : (-f) x - (-f) y = -(f x - f y) := by simp [Pi.neg_apply]; ring
     rw [heq, abs_neg]
     exact h
-  have h2 := mcdiarmid_product p hp_nonneg hp_sum (-f) c hc_nonneg hc_pos t ht hbd_neg
+  have h2 := mcdiarmid_product p hp_nonneg hp_sum (-f) c hc_pos t ht hbd_neg
   have hμneg : (∑ y, (∏ i, p i (y i)) * (-f) y) = -μ := by
     have hneg : (∑ y, (∏ i, p i (y i)) * (-f) y)
         = -∑ y, (∏ i, p i (y i)) * f y := by
@@ -508,15 +509,16 @@ theorem mcdiarmid_product_two_sided {n : ℕ} {α : Fin n → Type*} [∀ i, Fin
     _ = 2 * Real.exp (-2 * t ^ 2 / V) := by ring
 
 /-- Two-sided McDiarmid on a finite product space, without the positivity
-hypothesis: the same two-sided bound as `mcdiarmid_product_two_sided`,
-covering the zero-sensitivity endpoint. When `∑ i, c i ^ 2 = 0` the
-two-sided tail is at most the total product weight `1`, while the
-right-hand side is `2 * Real.exp 0 = 2`. -/
+hypothesis: the same two-sided bound as `mcdiarmid_product_two_sided`.
+The coordinate bound applies to all pairs agreeing outside `i`, including identical
+inputs. When `∑ i, c i ^ 2 = 0`, the two-sided tail is at most the total product
+weight `1`, while the right-hand side is `2 * Real.exp 0 = 2` by Lean's convention
+`x / 0 = 0`. -/
 theorem mcdiarmid_product_two_sided_general {n : ℕ} {α : Fin n → Type*}
     [∀ i, Fintype (α i)] [∀ i, Nonempty (α i)]
     (p : ∀ i, α i → ℝ) (hp_nonneg : ∀ i a, 0 ≤ p i a)
     (hp_sum : ∀ i, ∑ a, p i a = 1)
-    (f : (∀ i, α i) → ℝ) (c : Fin n → ℝ) (hc_nonneg : ∀ i, 0 ≤ c i)
+    (f : (∀ i, α i) → ℝ) (c : Fin n → ℝ)
     (t : ℝ) (ht : 0 < t)
     (hbd : ∀ (i : Fin n) (x y : ∀ i, α i),
       (∀ j, j ≠ i → x j = y j) → |f x - f y| ≤ c i) :
@@ -540,4 +542,4 @@ theorem mcdiarmid_product_two_sided_general {n : ℕ} {α : Fin n → Type*}
         fun x _ _ => hw_nonneg x).trans htotal.le
     rw [h0.symm, div_zero, Real.exp_zero, mul_one]
     linarith [hle]
-  · exact mcdiarmid_product_two_sided p hp_nonneg hp_sum f c hc_nonneg hpos t ht hbd
+  · exact mcdiarmid_product_two_sided p hp_nonneg hp_sum f c hpos t ht hbd

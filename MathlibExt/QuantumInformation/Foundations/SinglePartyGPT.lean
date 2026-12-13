@@ -254,23 +254,24 @@ private theorem effect_interval_span (hG : CE.IsReproducing)
   simpa only [smul_smul, inv_mul_cancel₀ hr.ne', one_smul] using
     (Submodule.span ℝ E₀).smul_mem r⁻¹ (Submodule.subset_span hrE)
 
-/-- **Constructing a single-party GPT from cones.** Two closed, zero-containing salient convex
-cones spanning `ℝ^(d+1)`, with nonnegative cross-pairings and unit effect `u` interior to the
-effect cone, give a single-party GPT with the normalized state slice and physical effect interval.
-The slice has affine dimension `d`, and the interval spans `ℝ^(d+1)`, by these cone hypotheses. -/
+/-- **Constructing a single-party GPT from cones.** Two closed, salient convex cones spanning
+`ℝ^(d+1)`, with nonnegative cross-pairings and unit effect `u` interior to the effect cone, give a
+single-party GPT with the normalized state slice and physical effect interval. Both cones contain
+zero by closedness and nonemptiness. The slice has affine dimension `d`, and the interval spans
+`ℝ^(d+1)`. -/
 theorem isSinglePartyGPT_of_cones
-    (hs0 : CS.Pointed) (hsC : IsClosed (CS : Set (V[d]))) (hsS : CS.Salient)
-    (hsG : CS.IsReproducing)
-    (he0 : CE.Pointed) (heC : IsClosed (CE : Set (V[d]))) (heS : CE.Salient)
-    (heG : CE.IsReproducing)
+    (hsC : IsClosed (CS : Set (V[d]))) (hsS : CS.Salient) (hsG : CS.IsReproducing)
+    (heC : IsClosed (CE : Set (V[d]))) (heS : CE.Salient) (heG : CE.IsReproducing)
     (hpair : ∀ e ∈ CE, ∀ x ∈ CS, 0 ≤ ⟪e, x⟫)
     (hu : u ∈ interior (CE : Set (V[d]))) :
     IsSinglePartyGPT u CS CE {x | x ∈ CS ∧ ⟪u, x⟫ = 1} {e | e ∈ CE ∧ u - e ∈ CE} where
-  state_pointed := hs0
+  state_pointed := by
+    obtain ⟨x, hx⟩ := state_slice_nonempty hsG hpair hu
+    exact .of_nonempty_of_isClosed ⟨x, hx.1⟩ hsC
   state_closed := hsC
   state_salient := hsS
   state_reproducing := hsG
-  effect_pointed := he0
+  effect_pointed := .of_nonempty_of_isClosed ⟨u, interior_subset hu⟩ heC
   effect_closed := heC
   effect_salient := heS
   effect_reproducing := heG
@@ -371,7 +372,7 @@ theorem isConsistentGPTTransformations_iff {T : Finset (Module.End ℝ (V[d]))} 
     change {x | x ∈ C ∧ ⟪u, x⟫ = 1} = K at hs
     change IsSinglePartyGPT u C CE K E
     rw [← hs, hE]
-    exact isSinglePartyGPT_of_cones hC0 hCcl hCS hCG hS.effect_pointed hS.effect_closed
-      hS.effect_salient hS.effect_reproducing hpair hu
+    exact isSinglePartyGPT_of_cones hCcl hCS hCG hS.effect_closed hS.effect_salient
+      hS.effect_reproducing hpair hu
 
 end MathlibExt.QuantumInformation.Foundations

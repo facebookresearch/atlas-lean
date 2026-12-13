@@ -233,12 +233,18 @@ lemma exists_prime_dvd_choose_of_sqrt_primorial_bound {n k : ℕ} (hn : 1 ≤ n)
     consecutive_of_factorial_mul_top_pow_sqrt_mul_primorial_lt_start_pow hn hk hbound
   exact ⟨p, hp, by omega, prime_dvd_seq_implies_choose hp (by omega) i hi hp_dvd⟩
 
-/-- **Sylvester–Schur criterion from the Erdős layer bound.** Let $1 \le n < k$ be natural
-numbers, put $N = k + n - 1$ and $L = \lfloor \log_2 N \rfloor$, and write $m\#$ for the product
-of the primes at most $m$. If
-$$n! \cdot n\# \cdot \prod_{i=2}^{L} \lfloor N^{1/i} \rfloor\# < k^n,$$
-then some prime $p > n$ divides $\binom{N}{n}$. -/
-lemma exists_prime_dvd_choose_of_erdos_layers_bound {n k : ℕ} (hn : 1 ≤ n)
+/-- **Sylvester–Schur criterion from the Erdős layer bound.** Let $n < k$ be natural numbers, put
+$N = k + n - 1$ and $L = \lfloor \log_2 N \rfloor$ (zero when $N = 0$), and write $m\#$ for the
+product of the primes at most $m$. Set $P_0 = n\#$ and $P_j = \lfloor N^{1/(j+1)} \rfloor\#$ for
+$j > 0$. If
+
+$$
+n! \cdot \prod_{0 \le j < L} P_j < k^n,
+$$
+
+where the product is empty for $L = 0$, then some prime $p > n$ divides $\binom{N}{n}$.
+The strict bound is impossible for $n = 0$, since the left-hand side is at least $1$. -/
+lemma exists_prime_dvd_choose_of_erdos_layers_bound {n k : ℕ}
     (hk : n < k)
     (hbound :
       n ! *
@@ -246,9 +252,17 @@ lemma exists_prime_dvd_choose_of_erdos_layers_bound {n k : ℕ} (hn : 1 ≤ n)
             if j = 0 then primorial n else primorial (Nat.nthRoot (j + 1) (k + n - 1))) <
         k ^ n) :
     ∃ p : ℕ, p.Prime ∧ n < p ∧ p ∣ Nat.choose (k + n - 1) n := by
-  obtain ⟨i, hi, p, hp, hp_gt, hp_dvd⟩ :=
-    consecutive_of_factorial_mul_prod_erdos_layers_lt_start_pow hn hk hbound
-  exact ⟨p, hp, by omega, prime_dvd_seq_implies_choose hp (by omega) i hi hp_dvd⟩
+  have hn : 1 ≤ n := by
+    by_contra hn
+    have hn0 : n = 0 := by omega
+    subst n
+    simp only [Nat.factorial_zero, Nat.add_zero, one_mul, pow_zero] at hbound
+    have hprod : 0 < ∏ j ∈ Finset.range (Nat.log 2 (k - 1)),
+        if j = 0 then primorial 0 else primorial (Nat.nthRoot (j + 1) (k - 1)) :=
+      Finset.prod_pos fun j _ => by split_ifs <;> exact primorial_pos _
+    omega
+  exact exists_prime_dvd_choose_of_large_prime_dvd_block
+    (consecutive_of_factorial_mul_prod_erdos_layers_lt_start_pow hn hk hbound)
 
 /-- **Sylvester–Schur criterion from the Erdős layer bound with a one-third first layer.** Let
 $n < k$ be natural numbers, put $N = k + n - 1$ and $L = \lfloor \log_2 N \rfloor$, and assume
@@ -268,36 +282,40 @@ lemma exists_prime_dvd_choose_of_erdos_div_three_layers_bound {n k : ℕ}
     consecutive_of_factorial_mul_prod_erdos_div_three_layers_lt_start_pow hk hN6 hbound
   exact ⟨p, hp, by omega, prime_dvd_seq_implies_choose hp (by omega) i hi hp_dvd⟩
 
-/-- **Sylvester–Schur criterion from the coarse power-of-four Erdős bound.** Let $1 \le n < k$ be
+/-- **Sylvester–Schur criterion from the coarse power-of-four Erdős bound.** Let $n < k$ be
 natural numbers and put $N = k + n - 1$. If
 $$n! \cdot 4^{n + \lfloor \sqrt N \rfloor \lfloor \log_2 N \rfloor} < k^n,$$
-then some prime $p > n$ divides $\binom{N}{n}$. -/
+then some prime $p > n$ divides $\binom{N}{n}$. The base-two logarithm is taken as zero at
+$N = 0$. The strict bound forces $n \ge 1$: at $n = 0$ its right-hand side is $1$ and its
+left-hand side is at least $1$. -/
 lemma exists_prime_dvd_choose_of_erdos_layers_four_pow_bound {n k : ℕ}
-    (hn : 1 ≤ n) (hk : n < k)
+    (hk : n < k)
     (hbound :
       n ! *
           4 ^ (n + Nat.sqrt (k + n - 1) * Nat.log 2 (k + n - 1)) <
         k ^ n) :
     ∃ p : ℕ, p.Prime ∧ n < p ∧ p ∣ Nat.choose (k + n - 1) n := by
-  apply exists_prime_dvd_choose_of_erdos_layers_bound hn hk
   have hprod := erdos_layers_le_four_pow (k + n - 1) n
-  exact (Nat.mul_le_mul_left (n !) hprod).trans_lt hbound
+  exact exists_prime_dvd_choose_of_erdos_layers_bound hk
+    ((Nat.mul_le_mul_left (n !) hprod).trans_lt hbound)
 
 /-- **Sylvester–Schur criterion from the three-layer power-of-four Erdős bound.** Let
-$1 \le n < k$ be natural numbers and put $N = k + n - 1$. If
+$n < k$ be natural numbers and put $N = k + n - 1$. If
 $$n! \cdot 4^{n+\lfloor\sqrt N\rfloor+\lfloor N^{1/3}\rfloor\lfloor\log_2 N\rfloor} < k^n,$$
-then some prime $p > n$ divides $\binom{N}{n}$. -/
+then some prime $p > n$ divides $\binom{N}{n}$. The base-two logarithm is taken as zero at
+$N = 0$. The strict bound forces $n \ge 1$: at $n = 0$ its right-hand side is $1$ and its
+left-hand side is at least $1$. -/
 lemma exists_prime_dvd_choose_of_erdos_layers_three_layers_bound {n k : ℕ}
-    (hn : 1 ≤ n) (hk : n < k)
+    (hk : n < k)
     (hbound :
       n ! *
           4 ^ (n + Nat.sqrt (k + n - 1) +
             Nat.nthRoot 3 (k + n - 1) * Nat.log 2 (k + n - 1)) <
         k ^ n) :
     ∃ p : ℕ, p.Prime ∧ n < p ∧ p ∣ Nat.choose (k + n - 1) n := by
-  apply exists_prime_dvd_choose_of_erdos_layers_bound hn hk
   have hprod := erdos_layers_le_four_pow_three_layers (k + n - 1) n
-  exact (Nat.mul_le_mul_left (n !) hprod).trans_lt hbound
+  exact exists_prime_dvd_choose_of_erdos_layers_bound hk
+    ((Nat.mul_le_mul_left (n !) hprod).trans_lt hbound)
 
 /-- **Large prime divisor of the block binomial coefficient from the smooth-number count.**
 Let $n$ and $k$ be natural numbers, let $\pi(n)$ be the number of primes at most $n$, and let

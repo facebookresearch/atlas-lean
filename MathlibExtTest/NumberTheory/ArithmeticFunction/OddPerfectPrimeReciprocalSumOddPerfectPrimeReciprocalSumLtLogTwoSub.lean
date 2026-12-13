@@ -28,9 +28,9 @@ namespace MathlibExtTest.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciproc
 open MetaMathlibExt
 
 -- The correction term is positive, so the bound implies the sum is below `log 2`.
-example (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) (h11 : 11 ≤ n.minFac) :
+example (n : ℕ) (hperf : n.Perfect) (h11 : 11 ≤ n.minFac) :
     ∑ p ∈ n.primeFactors, (1 : ℝ) / p < Real.log 2 := by
-  have h := oddPerfect_primeReciprocalSum_lt_log_two_sub n hodd hperf h11
+  have h := oddPerfect_primeReciprocalSum_lt_log_two_sub n hperf h11
   have hpos : (0 : ℝ) < 11 / (50 * (n.minFac : ℝ) ^ 2) := by
     have hmf : (0 : ℝ) < n.minFac := by
       have h0 : 0 < n.minFac := lt_of_lt_of_le (by norm_num) h11
@@ -39,9 +39,9 @@ example (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) (h11 : 11 ≤ n.minFac) :
   linarith
 
 -- With `log 2 < 0.6931471808`, the prime reciprocal sum is below that constant.
-example (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) (h11 : 11 ≤ n.minFac) :
+example (n : ℕ) (hperf : n.Perfect) (h11 : 11 ≤ n.minFac) :
     ∑ p ∈ n.primeFactors, (1 : ℝ) / p < 0.6931471808 := by
-  have h := oddPerfect_primeReciprocalSum_lt_log_two_sub n hodd hperf h11
+  have h := oddPerfect_primeReciprocalSum_lt_log_two_sub n hperf h11
   have hlog : Real.log 2 < 0.6931471808 := Real.log_two_lt_d9
   have hpos : (0 : ℝ) < 11 / (50 * (n.minFac : ℝ) ^ 2) := by
     have hmf : (0 : ℝ) < n.minFac := by

@@ -28,7 +28,7 @@ example : ∃ g : ℝ → ℝ, ContDiff ℝ 1 g ∧ LeftInverse g (fun x => x + 
 
 -- A uniform lower bound of two certifies bijectivity of this affine map.
 example : Bijective (fun x : ℝ => 2 * x + 1) := by
-  apply bijective_of_deriv_lower_bound (k := 2) (by fun_prop) (by norm_num)
+  apply bijective_of_deriv_lower_bound (k := 2) (by norm_num)
   intro x
   have hd : HasDerivAt (fun y : ℝ => 2 * y + 1) 2 x := by
     simpa using ((hasDerivAt_id x).const_mul 2).add_const 1

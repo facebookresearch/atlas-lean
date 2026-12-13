@@ -1,6 +1,7 @@
 # Solutions trapped in an interval
 
-If `F : ℝ → ℝ` is Lipschitz on `[lo, hi]` (with
-`lo ≤ hi`), `F lo ≥ 0` and `F hi ≤ 0`, then for every `x₀ ∈ [lo, hi]` and every `a` there is
-`x : ℝ → ℝ` with `x a = x₀` that stays in `[lo, hi]` on `[a, ∞)` and has the two-sided derivative
-`F (x t)` at every `t ≥ a`. Nothing is assumed about `F` outside `[lo, hi]`.
+Let $F:\mathbb R\to\mathbb R$ be Lipschitz on $[\mathrm{lo},\mathrm{hi}]$, with
+$F(\mathrm{lo})\ge0$ and $F(\mathrm{hi})\le0$. For every $x_0\in[\mathrm{lo},\mathrm{hi}]$
+and every $a\in\mathbb R$, there is a function $x:\mathbb R\to\mathbb R$ with $x(a)=x_0$
+that stays in $[\mathrm{lo},\mathrm{hi}]$ for $t\ge a$ and has the two-sided derivative $F(x(t))$
+there, including at $t=a$. The interval may be a singleton. Nothing is assumed about $F$ outside it.

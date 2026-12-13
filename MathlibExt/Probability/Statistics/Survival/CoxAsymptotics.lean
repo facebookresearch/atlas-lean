@@ -186,16 +186,16 @@ theorem coxScore_eq_zero_and_abs_sub_lt_of_div {i : ℝ → ℝ} {β₀ v ε bh 
     coxScore T δ z bh = 0 ∧ |bh - β₀| < ε :=
   (isConcaveScore_cox T δ z).score_eq_zero_and_abs_sub_lt_of_div hn hv hε hiv hI hU hbh
 
-/-- **Deterministic core of asymptotic normality.** If `bh` is a root of the score within `ε` of
-`β₀` and the normalized information `I(b) / n` is within `η ≤ v / 2` of `v` on
-`[β₀ - ε, β₀ + ε]`, then `√n (bh - β₀)` differs from `(U(β₀) / √n) / v` by at most
-`|U(β₀) / √n| · 2 η / v²`. -/
-theorem abs_sqrt_mul_sub_sub_le {β₀ ε v η bh : ℝ} (hn : 0 < n) (hv : 0 < v) (hη : η ≤ v / 2)
+/-- **Deterministic core of asymptotic normality.** If `bh` is a root of the scalar Cox score at
+distance at most `ε` from `β₀` and `|I(b) / n - v| < η` on `[β₀ - ε, β₀ + ε]` for `η ≤ v / 2`,
+then `√n (bh - β₀)` differs from `(U(β₀) / √n) / v` by at most `|U(β₀) / √n| · 2 η / v²`.
+The closeness bound at `bh` forces both `v > 0` and `n > 0`. -/
+theorem abs_sqrt_mul_sub_sub_le {β₀ ε v η bh : ℝ} (hη : η ≤ v / 2)
     (hroot : coxScore T δ z bh = 0) (hb : |bh - β₀| ≤ ε)
     (hI : ∀ b ∈ Set.Icc (β₀ - ε) (β₀ + ε), |coxInformation T δ z b / n - v| < η) :
     |√(n : ℝ) * (bh - β₀) - coxScore T δ z β₀ / √(n : ℝ) / v| ≤
       |coxScore T δ z β₀ / √(n : ℝ)| * (2 * η / v ^ 2) :=
-  (isConcaveScore_cox T δ z).abs_sqrt_mul_sub_sub_le hn hv hη hroot hb hI
+  (isConcaveScore_cox T δ z).abs_sqrt_mul_sub_sub_le hη hroot hb hI
 
 end Deterministic
 

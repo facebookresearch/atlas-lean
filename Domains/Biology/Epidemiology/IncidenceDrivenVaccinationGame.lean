@@ -810,8 +810,8 @@ private lemma isLinearlyUnstable_endemic {P : Params} (hP : P.Admissible) (hR : 
     (hγ : P.γ < criticalPush P) (hlt : charA1 P * charA2 P < charA3 P) :
     IsLinearlyUnstable P (endemicEquilibrium P) := by
   obtain ⟨-, hp, -⟩ := endemic_pos hP hR hγ
-  obtain ⟨h1, h2, h3⟩ := charA_pos hP hR hγ
-  obtain ⟨z, hz, hre⟩ := MathlibExt.CubicHopf.exists_root_re_pos h1.le h2.le h3 hlt
+  obtain ⟨h1, h2, -⟩ := charA_pos hP hR hγ
+  obtain ⟨z, hz, hre⟩ := MathlibExt.CubicHopf.exists_root_re_pos h1.le h2.le hlt
   exact ⟨z, (isRoot_endemic_iff hP hR hp.ne' z).2 hz, hre⟩
 
 /-! ### The switching rate as a parameter -/

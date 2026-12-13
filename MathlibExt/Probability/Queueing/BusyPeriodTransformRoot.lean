@@ -44,10 +44,13 @@ Sources:
   [§7.9, equation (7.20), p. 74](https://www.win.tue.nl/~iadan/queueing.pdf#page=74),
   for the busy-period equation in the original time units. -/
 theorem existsUnique_busy_period_transform_root {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {B : Ω → ℝ} (hB : Integrable B P)
+    {P : Measure Ω} [IsProbabilityMeasure P] {B : Ω → ℝ}
     (hn : 0 ≤ᵐ[P] B) (hm : 0 < ∫ ω, B ω ∂P) {rate s : ℝ} (hr : 0 < rate)
     (hload : rate * (∫ ω, B ω ∂P) < 1) (hs : 0 < s) :
     ∃! x : ℝ, x ∈ Icc 0 1 ∧ x = mgf B P (-(s + rate - rate * x)) := by
+  have hB : Integrable B P := by
+    by_contra h
+    exact hm.ne' (integral_undef h)
   let I := Icc (0 : ℝ) 1
   let a (x : ℝ) := -(s + rate - rate * x)
   let F (x : ℝ) (ω : Ω) := exp (a x * B ω)

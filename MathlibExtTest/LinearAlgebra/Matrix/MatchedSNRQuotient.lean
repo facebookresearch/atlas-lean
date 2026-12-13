@@ -124,10 +124,7 @@ example : matchedSNR (Matrix.diagonal ![1, 4] : Matrix (Fin 2) (Fin 2) ℝ)
 /-- Zero signal has zero SNR for a nonzero weight. -/
 example : matchedSNR (Matrix.diagonal ![1, 4] : Matrix (Fin 2) (Fin 2) ℝ)
     0 ![1, 0] = 0 :=
-  matchedSNR_zero_signal _ _ (by
-    intro h
-    have h0 := congrFun h 0
-    simp at h0)
+  matchedSNR_zero_signal _ _
 
 /-- The headline bound on the validation matrix with the
 non-optimal weight `w = (1, 0)`. -/

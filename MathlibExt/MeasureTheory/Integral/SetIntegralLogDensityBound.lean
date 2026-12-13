@@ -65,10 +65,13 @@ variable {X : Type*} [MeasurableSpace X] (μ : Measure X)
 /-- **Upper bound for the integral of the logarithm of a probability density over a set.** Let
 $\mu$ be a measure on a measurable space $X$ and let $f : X \to \mathbb{R}$ be integrable with
 respect to $\mu$, with $f(x) > 0$ for every $x \in X$ and $\int_X f\,d\mu = 1$. Then for every
-measurable set $E \subseteq X$ with $0 < \mu(E) < \infty$ such that $\log f$ is integrable on $E$,
+measurable set $E \subseteq X$ of positive measure such that $\log f$ is integrable on $E$,
 $$
 \int_E \log f\,d\mu \le \mu(E)\log\frac{1}{\mu(E)}.
 $$
+
+Finiteness of $\mu(E)$ follows: $1 \le f - \log f$ pointwise, and $f - \log f$ is integrable on
+$E$, so the constant $1$ is integrable there.
 
 The integrability of $\log f$ on $E$ is assumed so that the statement is real-valued: the
 positive part of $\log f$ is integrable on $E$ (since $(\log f)^{+}\le f$), so if $\log f$
@@ -85,14 +88,21 @@ theorem setIntegral_log_le_measure_mul_log_inv_measure (f : X → ℝ)
     (hf_one : (∫ x, f x ∂μ) = 1)
     (E : Set X) (hE_meas : MeasurableSet E)
     (hE_pos : 0 < μ E)
-    (hE_fin : μ E < ⊤)
     (hf_log_int : IntegrableOn (fun x => Real.log (f x)) E μ) :
     (∫ x in E, Real.log (f x) ∂μ) ≤ (μ E).toReal * Real.log (1 / (μ E).toReal) := by
   let m := (μ E).toReal
   let ν := μ.restrict E
-  have hm : 0 < m := ENNReal.toReal_pos hE_pos.ne' hE_fin.ne
+  have h_one : Integrable (fun _ : X => (1 : ℝ)) ν := by
+    refine (hf_int.restrict.sub hf_log_int).mono_nonneg aestronglyMeasurable_const
+      (ae_of_all ν fun _ => zero_le_one) (ae_of_all ν fun x => ?_)
+    change 1 ≤ f x - Real.log (f x)
+    linarith [Real.log_le_sub_one_of_pos (hf_pos x)]
+  have : IsFiniteMeasure ν := (integrable_const_iff_isFiniteMeasure one_ne_zero).mp h_one
   have hν : ν Set.univ = μ E := Measure.restrict_apply_univ E
-  let : IsFiniteMeasure ν := ⟨by rw [hν]; exact hE_fin⟩
+  have hE_fin : μ E < ⊤ := by
+    rw [← hν]
+    exact measure_lt_top ν Set.univ
+  have hm : 0 < m := ENNReal.toReal_pos hE_pos.ne' hE_fin.ne
   have hf_mass : (∫ x, f x ∂ν) ≤ 1 := by
     change (∫ x in E, f x ∂μ) ≤ 1
     rw [← hf_one, ← integral_add_compl hE_meas hf_int]

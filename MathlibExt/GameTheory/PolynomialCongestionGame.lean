@@ -183,11 +183,15 @@ private theorem stationary_factor {d : ℕ} {φ : ℝ} (hd : 0 < d) (hφ : 0 ≤
       _ = _ := by rw [← pow_succ', Nat.sub_add_cancel hd]
   rw [hμ, mul_assoc, hf, (rootRatio_eq_one hφ).mpr he, mul_one]
 
-/-- Let `d > 0` and `φ > 1` satisfy `φ^(d+1) = (1+φ)^d`. For each `x ≥ 0`,
+/-- Let `d` be a natural degree and let `φ > 1` satisfy `φ^(d+1) = (1+φ)^d`.
+If `d = 0`, the equation gives `φ = 1`, so these hypotheses force `d > 0`. For each `x ≥ 0`,
 `(1 + x)^d - smoothMu d φ * x^(d+1) ≤ smoothLambda d φ`. -/
-theorem pow_add_one_sub_le_smoothLambda {d : ℕ} {φ x : ℝ} (hd : 0 < d) (hφ : 1 < φ)
+theorem pow_add_one_sub_le_smoothLambda {d : ℕ} {φ x : ℝ} (hφ : 1 < φ)
     (he : φ ^ (d + 1) = (1 + φ) ^ d) (hx : 0 ≤ x) :
     (1 + x) ^ d - smoothMu d φ * x ^ (d + 1) ≤ smoothLambda d φ := by
+  have hd : 0 < d := Nat.pos_of_ne_zero fun hd0 => by
+    subst d
+    exact (ne_of_gt hφ) (by simpa only [Nat.zero_add, pow_one, pow_zero] using he)
   let μ := smoothMu d φ
   let f (x : ℝ) := (1 + x) ^ d - μ * x ^ (d + 1)
   have hφ0 : 0 ≤ φ := by linarith
@@ -239,9 +243,10 @@ theorem pow_add_one_sub_le_smoothLambda {d : ℕ} {φ x : ℝ} (hd : 0 < d) (hφ
 theorem smoothLambda_pos (d : ℕ) {φ : ℝ} (hφ : 0 < φ) : 0 < smoothLambda d φ :=
   mul_pos (sub_pos.mpr (smoothMu_mem_Ico d hφ.le).2) (pow_pos hφ _)
 
-/-- Let `d > 0`, `j ≤ d` and `φ > 1` satisfy `φ^(d+1) = (1+φ)^d`. For each `x ≥ 0`,
+/-- Let `d` be a natural degree bound and `j ≤ d` a natural monomial index. Let `φ > 1` satisfy
+`φ^(d+1) = (1+φ)^d`; this forces `d > 0`, since `d = 0` would give `φ = 1`. For each `x ≥ 0`,
 `(1 + x)^j ≤ smoothLambda d φ + smoothMu d φ * x^(j+1)`. -/
-theorem monomial_le_smoothCoefficients {d j : ℕ} {φ x : ℝ} (hd : 0 < d) (hj : j ≤ d)
+theorem monomial_le_smoothCoefficients {d j : ℕ} {φ x : ℝ} (hj : j ≤ d)
     (hφ : 1 < φ) (he : φ ^ (d + 1) = (1 + φ) ^ d) (hx : 0 ≤ x) :
     (1 + x) ^ j ≤ smoothLambda d φ + smoothMu d φ * x ^ (j + 1) := by
   have hφpos : 0 < φ := by linarith
@@ -268,13 +273,14 @@ theorem monomial_le_smoothCoefficients {d j : ℕ} {φ x : ℝ} (hd : 0 < d) (hj
         rw [mul_sub, hsplit]
         have h := mul_le_mul_of_nonneg_left hpow hμ
         linarith only [h]
-      _ ≤ _ := pow_add_one_sub_le_smoothLambda hd hφ he hx
+      _ ≤ _ := pow_add_one_sub_le_smoothLambda hφ he hx
   · exact (le_of_not_ge hsign).trans (smoothLambda_pos d hφpos).le
 
-/-- Let `d > 0`, `j ≤ d` and `φ > 1` with `φ^(d+1) = (1+φ)^d`. For natural comparison
+/-- Let `d` be a natural degree bound and `j ≤ d` a natural monomial index. Let `φ > 1` satisfy
+`φ^(d+1) = (1+φ)^d`; this forces `d > 0`, since `d = 0` would give `φ = 1`. For natural comparison
 and incumbent loads `y` and `z`, the monomial bound is
 `y * (z + 1)^j ≤ smoothLambda d φ * y^(j+1) + smoothMu d φ * z^(j+1)`. -/
-theorem nat_monomial_smoothness {d j : ℕ} {φ : ℝ} (hd : 0 < d) (hj : j ≤ d)
+theorem nat_monomial_smoothness {d j : ℕ} {φ : ℝ} (hj : j ≤ d)
     (hφ : 1 < φ) (he : φ ^ (d + 1) = (1 + φ) ^ d) (y z : ℕ) :
     (y : ℝ) * ((z : ℝ) + 1) ^ j ≤
       smoothLambda d φ * (y : ℝ) ^ (j + 1) + smoothMu d φ * (z : ℝ) ^ (j + 1) := by
@@ -295,13 +301,13 @@ theorem nat_monomial_smoothness {d j : ℕ} {φ : ℝ} (hd : 0 < d) (hj : j ≤ 
       (pow_le_pow_left₀ (by positivity) (by linarith) _) hy0.le
     _ = (y : ℝ) ^ (j + 1) * (1 + x) ^ j := by rw [hz, mul_pow, pow_succ']; ring
     _ ≤ (y : ℝ) ^ (j + 1) * (smoothLambda d φ + smoothMu d φ * x ^ (j + 1)) :=
-      mul_le_mul_of_nonneg_left (monomial_le_smoothCoefficients hd hj hφ he hx)
+      mul_le_mul_of_nonneg_left (monomial_le_smoothCoefficients hj hφ he hx)
         (pow_nonneg hy0.le _)
     _ = _ := by
       rw [mul_add, mul_left_comm ((y : ℝ) ^ (j + 1)) (smoothMu d φ), ← mul_pow, hyx]
       ring
 
-private theorem polynomial_load_le {d : ℕ} {φ : ℝ} (hd : 0 < d) (hφ : 1 < φ)
+private theorem polynomial_load_le {d : ℕ} {φ : ℝ} (hφ : 1 < φ)
     (he : φ ^ (d + 1) = (1 + φ) ^ d) (a : Fin (d + 1) → ℝ) (ha : ∀ j, 0 ≤ a j) (y z : ℕ) :
     (y : ℝ) * (∑ j, a j * ((z : ℝ) + 1) ^ j.val) ≤
       smoothLambda d φ * ((y : ℝ) * (∑ j, a j * (y : ℝ) ^ j.val)) +
@@ -312,7 +318,7 @@ private theorem polynomial_load_le {d : ℕ} {φ : ℝ} (hd : 0 < d) (hφ : 1 < 
     _ = a j * ((y : ℝ) * ((z : ℝ) + 1) ^ j.val) := by ring
     _ ≤ a j * (smoothLambda d φ * (y : ℝ) ^ (j.val + 1) +
         smoothMu d φ * (z : ℝ) ^ (j.val + 1)) :=
-      mul_le_mul_of_nonneg_left (nat_monomial_smoothness hd (Nat.le_of_lt_succ j.isLt)
+      mul_le_mul_of_nonneg_left (nat_monomial_smoothness (Nat.le_of_lt_succ j.isLt)
         hφ he y z) (ha j)
     _ = _ := by rw [pow_succ' (y : ℝ), pow_succ' (z : ℝ)]; ring
 
@@ -322,10 +328,10 @@ variable {ι R : Type*} {S : ι → Type*} [Fintype ι] [DecidableEq ι] [Decida
 variable (G : CongestionGame ι R S)
 
 /-- Consider an unweighted atomic congestion game with finitely many players and resources,
-and delays that are polynomials of degree at most `d` with nonnegative coefficients.
-If `d > 0` and `φ > 1` satisfies `φ^(d+1) = (1+φ)^d`, the cost game is
-`(smoothLambda d φ, smoothMu d φ)`-smooth. -/
-theorem isSmooth_of_polynomial [Finite R] {d : ℕ} {φ : ℝ} (hd : 0 < d) (hφ : 1 < φ)
+and delays that are polynomials of degree at most the natural number `d` with nonnegative
+coefficients. Let `φ > 1` satisfy `φ^(d+1) = (1+φ)^d`; this forces `d > 0`, since `d = 0`
+would give `φ = 1`. Then the cost game is `(smoothLambda d φ, smoothMu d φ)`-smooth. -/
+theorem isSmooth_of_polynomial [Finite R] {d : ℕ} {φ : ℝ} (hφ : 1 < φ)
     (he : φ ^ (d + 1) = (1 + φ) ^ d) (a : R → Fin (d + 1) → ℝ) (ha : ∀ e j, 0 ≤ a e j)
     (hdelay : ∀ e n, G.delay e n = ∑ j, a e j * (n : ℝ) ^ j.val) :
     IsSmooth G.cost (smoothLambda d φ) (smoothMu d φ) := by
@@ -349,7 +355,7 @@ theorem isSmooth_of_polynomial [Finite R] {d : ℕ} {φ : ℝ} (hd : 0 < d) (hφ
   rw [hC s, hC t, mul_sum, mul_sum, ← sum_add_distrib]
   refine hdev.trans (sum_le_sum fun e _ => ?_)
   simpa only [hdelay, Nat.cast_add, Nat.cast_one] using
-    polynomial_load_le hd hφ he (a e) (ha e) (G.load t e) (G.load s e)
+    polynomial_load_le hφ he (a e) (ha e) (G.load t e) (G.load s e)
 
 omit [DecidableEq ι] in
 /-- In a congestion game with polynomial delays and nonnegative coefficients, the social
@@ -370,33 +376,35 @@ private theorem le_rootPower_mul {d : ℕ} {φ x y : ℝ} (hφ : 1 < φ)
   exact (mul_le_mul_iff_of_pos_left hp).mp h'
 
 /-- Consider an unweighted atomic congestion game with finitely many players and resources,
-and delays that are polynomials of degree at most `d` with nonnegative coefficients.
-If `d > 0` and `φ > 1` satisfies `φ^(d+1) = (1+φ)^d`, every pure Nash equilibrium `s`
-has social cost at most `φ^(d+1)` times the social cost of every profile `t`. -/
+and delays that are polynomials of degree at most the natural number `d` with nonnegative
+coefficients. Let `φ > 1` satisfy `φ^(d+1) = (1+φ)^d`; this forces `d > 0`, since `d = 0`
+would give `φ = 1`. Then every pure Nash equilibrium `s` has social cost at most `φ^(d+1)`
+times the social cost of every profile `t`. -/
 theorem socialCost_le_of_isPureNash_of_polynomial [Finite R] {d : ℕ} {φ : ℝ}
-    (hd : 0 < d) (hφ : 1 < φ) (he : φ ^ (d + 1) = (1 + φ) ^ d)
+    (hφ : 1 < φ) (he : φ ^ (d + 1) = (1 + φ) ^ d)
     (a : R → Fin (d + 1) → ℝ) (ha : ∀ e j, 0 ≤ a e j)
     (hdelay : ∀ e n, G.delay e n = ∑ j, a e j * (n : ℝ) ^ j.val)
     {s : ∀ i, S i} (hs : IsPureNash G.cost s) (t : ∀ i, S i) :
     socialCost G.cost s ≤ φ ^ (d + 1) * socialCost G.cost t := by
   have hdev : socialCost G.cost s ≤ ∑ i, G.cost i (Function.update s i (t i)) :=
     sum_le_sum fun i _ => hs i (t i)
-  have hsm := isSmooth_of_polynomial G hd hφ he a ha hdelay s t
+  have hsm := isSmooth_of_polynomial G hφ he a ha hdelay s t
   apply le_rootPower_mul (d := d) hφ
   linarith only [hdev, hsm]
 
 /-- Consider an unweighted atomic congestion game with finitely many players, resources, and
-strategies per player, and delays that are polynomials of degree at most `d` with nonnegative
-coefficients. If `d > 0` and `φ > 1` satisfies `φ^(d+1) = (1+φ)^d`, every exact coarse correlated
-equilibrium has expected social cost at most `φ^(d+1)` times the social cost of every profile. -/
+strategies per player, and delays that are polynomials of degree at most the natural number `d`
+with nonnegative coefficients. Let `φ > 1` satisfy `φ^(d+1) = (1+φ)^d`; this forces `d > 0`,
+since `d = 0` would give `φ = 1`. Then every exact coarse correlated equilibrium has expected
+social cost at most `φ^(d+1)` times the social cost of every profile. -/
 theorem expected_socialCost_le_of_isCoarseCorrelatedEq_of_polynomial [Finite R]
     [∀ i, Fintype (S i)] {d : ℕ} {φ : ℝ}
-    (hd : 0 < d) (hφ : 1 < φ) (he : φ ^ (d + 1) = (1 + φ) ^ d)
+    (hφ : 1 < φ) (he : φ ^ (d + 1) = (1 + φ) ^ d)
     (a : R → Fin (d + 1) → ℝ) (ha : ∀ e j, 0 ≤ a e j)
     (hdelay : ∀ e n, G.delay e n = ∑ j, a e j * (n : ℝ) ^ j.val)
     {σ : (∀ i, S i) → ℝ} (hσ : IsCoarseCorrelatedEq G.cost σ 0) (t : ∀ i, S i) :
     ∑ s, σ s * socialCost G.cost s ≤ φ ^ (d + 1) * socialCost G.cost t := by
-  have h := (isSmooth_of_polynomial G hd hφ he a ha hdelay).expected_socialCost_le hσ t
+  have h := (isSmooth_of_polynomial G hφ he a ha hdelay).expected_socialCost_le hσ t
   apply le_rootPower_mul (d := d) hφ
   simpa only [mul_zero, add_zero] using h
 
@@ -415,7 +423,7 @@ theorem socialCost_le_degreeFactor_of_isPureNash [Finite R] {d : ℕ} (hd : 0 < 
     {s : ∀ i, S i} (hs : IsPureNash G.cost s) (t : ∀ i, S i) :
     socialCost G.cost s ≤ ((d : ℝ) + 1) ^ (d + 1) * socialCost G.cost t := by
   obtain ⟨φ, ⟨hφ, he⟩, _⟩ := existsUnique_polynomialRoot d hd
-  exact (socialCost_le_of_isPureNash_of_polynomial G hd hφ he a ha hdelay hs t).trans
+  exact (socialCost_le_of_isPureNash_of_polynomial G hφ he a ha hdelay hs t).trans
     (mul_le_mul_of_nonneg_right (polynomialRoot_pow_le hd hφ he)
       (socialCost_nonneg_of_polynomial G a ha hdelay t))
 
@@ -430,7 +438,7 @@ theorem expected_socialCost_le_degreeFactor_of_isCoarseCorrelatedEq [Finite R]
     {σ : (∀ i, S i) → ℝ} (hσ : IsCoarseCorrelatedEq G.cost σ 0) (t : ∀ i, S i) :
     ∑ s, σ s * socialCost G.cost s ≤ ((d : ℝ) + 1) ^ (d + 1) * socialCost G.cost t := by
   obtain ⟨φ, ⟨hφ, he⟩, _⟩ := existsUnique_polynomialRoot d hd
-  exact (expected_socialCost_le_of_isCoarseCorrelatedEq_of_polynomial G hd hφ he a ha hdelay
+  exact (expected_socialCost_le_of_isCoarseCorrelatedEq_of_polynomial G hφ he a ha hdelay
     hσ t).trans (mul_le_mul_of_nonneg_right (polynomialRoot_pow_le hd hφ he)
       (socialCost_nonneg_of_polynomial G a ha hdelay t))
 

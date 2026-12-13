@@ -13,11 +13,12 @@ public import Mathlib.RingTheory.Ideal.Operations
 /-!
 # Pairwise coprime factorisations are determined by their radicals
 
-If `∏ i, C i = ∏ i, D i` for two families of pairwise coprime ideals with
-`radical (C i) = radical (D i)` for every `i`, then `C = D`.
+If `∏ i, C i = ∏ i, D i` for two finite families of ideals with
+`radical (C i) = radical (D i)` for every `i` and the `D i` pairwise coprime, then `C = D`.
+The `C i` are also pairwise coprime, since coprimality is detected by radicals.
 
-For fixed `i`, the ideals `C j` with `j ≠ i` are coprime to `D i` (coprimality is detected by
-radicals), so `∏ j ≠ i, C j` and `D i` are comaximal, and `C i * ∏ j ≠ i, C j ≤ D i` forces
+For fixed `i`, the ideals `C j` with `j ≠ i` are coprime to `D i`,
+so `∏ j ≠ i, C j` and `D i` are comaximal, and `C i * ∏ j ≠ i, C j ≤ D i` forces
 `C i ≤ D i`; symmetrically `D i ≤ C i`.
 
 ## Main results
@@ -29,17 +30,23 @@ radicals), so `∏ j ≠ i, C j` and `D i` are comaximal, and `C i * ∏ j ≠ i
 
 namespace Ideal
 
-/-- Two families of pairwise coprime ideals with the same product and the same radicals
-termwise are equal. -/
+/-- Two finite families of ideals with the same product and the same radicals termwise are equal
+if the second family is pairwise coprime. -/
 theorem eq_of_prod_eq_of_radical_eq {R : Type*} [CommRing R]
     {ι : Type*} [Fintype ι]
     (C D : ι → Ideal R)
-    (hC_coprime : Pairwise fun i j => C i ⊔ C j = ⊤)
     (hD_coprime : Pairwise fun i j => D i ⊔ D j = ⊤)
     (hprod : ∏ i : ι, C i = ∏ i : ι, D i)
     (hrad : ∀ i, (C i).radical = (D i).radical) :
     C = D := by
   classical
+  have hC_coprime : Pairwise fun i j => C i ⊔ C j = ⊤ := by
+    intro i j hij
+    apply Ideal.radical_eq_top.mp
+    calc
+      (C i ⊔ C j).radical = ((C i).radical ⊔ (C j).radical).radical := Ideal.radical_sup _ _
+      _ = (D i ⊔ D j).radical := by rw [hrad i, hrad j, ← Ideal.radical_sup]
+      _ = ⊤ := Ideal.radical_eq_top.mpr (hD_coprime hij)
   funext i
   apply le_antisymm
   · have hCD : ∀ j, j ≠ i → C j ⊔ D i = ⊤ := by

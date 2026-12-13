@@ -243,9 +243,9 @@ theorem hclib_forward_core_2q {q : ℝ} (hq2 : 2 ≤ q) (hq4 : q ≤ 4) {t : ℝ
   rwa [← Real.rpow_mul hwpos.le, show q / 2 * (2 / q) = 1 by field_simp, Real.rpow_one] at hmono
 
 /-- The two-point inequality for `0 ≤ b ≤ a`. -/
-theorem hclib_forward_nonneg {q a b : ℝ} (hq2 : 2 ≤ q) (hq4 : q ≤ 4) (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hab : b ≤ a) :
+theorem hclib_forward_nonneg {q a b : ℝ} (hq2 : 2 ≤ q) (hq4 : q ≤ 4) (hb : 0 ≤ b) (hab : b ≤ a) :
     ((|a + b| ^ q + |a - b| ^ q) / 2) ^ (2 / q) ≤ a ^ 2 + (q - 1) * b ^ 2 := by
+  have ha : 0 ≤ a := hb.trans hab
   have hq0 : 0 < q := by linarith
   rcases eq_or_lt_of_le ha with rfl | ha0
   · have hb0 : b = 0 := le_antisymm (by simpa using hab) hb
@@ -286,12 +286,12 @@ theorem hclib_two_point_forward {q : ℝ} (hq2 : 2 ≤ q) (hq4 : q ≤ 4) (a b :
   have key : ((|a + b| ^ q + |a - b| ^ q) / 2) ^ (2 / q) ≤ |a| ^ 2 + (q - 1) * |b| ^ 2 := by
     rw [← bts_abs_sum_eq a b q]
     rcases le_total |b| |a| with hba | hab
-    · exact hclib_forward_nonneg hq2 hq4 (abs_nonneg a) (abs_nonneg b) hba
+    · exact hclib_forward_nonneg hq2 hq4 (abs_nonneg b) hba
     · have hswap : (abs (|a| + |b|) ^ q + abs (|a| - |b|) ^ q) / 2
           = (abs (|b| + |a|) ^ q + abs (|b| - |a|) ^ q) / 2 := by
         rw [show |a| + |b| = |b| + |a| by ring, show |a| - |b| = -(|b| - |a|) by ring, abs_neg]
       rw [hswap]
-      have hforward := hclib_forward_nonneg hq2 hq4 (abs_nonneg b) (abs_nonneg a) hab
+      have hforward := hclib_forward_nonneg hq2 hq4 (abs_nonneg a) hab
       calc ((abs (|b| + |a|) ^ q + abs (|b| - |a|) ^ q) / 2) ^ (2 / q)
           ≤ |b| ^ 2 + (q - 1) * |a| ^ 2 := hforward
         _ ≤ |a| ^ 2 + (q - 1) * |b| ^ 2 := by

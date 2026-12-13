@@ -53,7 +53,7 @@ private lemma lat : Tendsto (fun k : ℕ => exp (1 * (k * 1)) * exp (-(⌈(k : �
 -- Offset `s = 1/2`: the scaled tail tends to `e^{-1/2}` there.
 example : Tendsto (fun k : ℕ => exp (1 * (k * 1 - 1 / 2)) * exp (-(⌈(k : ℝ) * 1 - 1 / 2⌉ : ℝ)))
     atTop (𝓝 (exp (-(1 * (1 / 2))) * 1)) :=
-  tendsto_scaled_tail_offset (F := fun t => exp (-(⌈t⌉ : ℝ))) one_pos step lat
+  tendsto_scaled_tail_offset (h := 1) (F := fun t => exp (-(⌈t⌉ : ℝ))) step lat
     (by norm_num) (by norm_num)
 
 -- Upper envelope: `limsup = C = 1`.

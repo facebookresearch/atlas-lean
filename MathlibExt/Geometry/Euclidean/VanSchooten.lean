@@ -130,12 +130,12 @@ private lemma centroid_eq_zero {a b c : EuclideanSpace ℝ (Fin 2)} {r s : ℝ}
   exact perp_eq_zero_of_norm_eq h1 h2 hab hbc huv hs
 
 /-- **Van Schooten's theorem.** Let $A$, $B$, $C$, $P$ and $O$ be points of the Euclidean plane
-$\mathbb{R}^2$ and let $r > 0$. Suppose that $AB = BC = CA$, that $A$, $B$, $C$ and $P$ lie
-on the circle of radius $r$ about $O$, and that $CP > AP$ and $CP > BP$. Then
+$\mathbb{R}^2$ and let $r$ be real. Suppose that $AB = BC = CA$, that $A$, $B$, $C$ and $P$ lie
+on the sphere of radius $r$ about $O$, and that $CP > AP$ and $CP > BP$. Then
 $PA + PB = PC$.
 
-No hypothesis that $P$ differs from $A$, $B$ or $C$ is needed. -/
-theorem vanSchooten_general (A B C P O : EuclideanSpace ℝ (Fin 2)) (r : ℝ) (hr : 0 < r)
+The hypotheses force $r > 0$. No hypothesis that $P$ differs from $A$, $B$ or $C$ is needed. -/
+theorem vanSchooten_general (A B C P O : EuclideanSpace ℝ (Fin 2)) (r : ℝ)
     (he1 : dist A B = dist B C) (he2 : dist B C = dist C A)
     (hA : A ∈ Metric.sphere O r) (hB : B ∈ Metric.sphere O r)
     (hC : C ∈ Metric.sphere O r) (hP : P ∈ Metric.sphere O r)
@@ -145,6 +145,12 @@ theorem vanSchooten_general (A B C P O : EuclideanSpace ℝ (Fin 2)) (r : ℝ) (
   have hBO : dist B O = r := Metric.mem_sphere.mp hB
   have hCO : dist C O = r := Metric.mem_sphere.mp hC
   have hPO : dist P O = r := Metric.mem_sphere.mp hP
+  have hr : 0 < r := by
+    by_contra! hr
+    have hr0 : r = 0 := le_antisymm hr (hAO ▸ (dist_nonneg : 0 ≤ dist A O))
+    have hAeqO : A = O := dist_eq_zero.mp (hAO.trans hr0)
+    have hCeqO : C = O := dist_eq_zero.mp (hCO.trans hr0)
+    exact (lt_irrefl (dist O P)) (by simpa only [hAeqO, hCeqO] using h1)
   have hrne : r ≠ 0 := ne_of_gt hr
   have hspos : 0 < dist A B := by
     by_contra hle
@@ -400,12 +406,13 @@ points of the Euclidean plane $\mathbb{R}^2$ and let $r > 0$. Suppose that $AB =
 that $A$, $B$, $C$ and $P$ lie on the circle of radius $r$ about $O$, that $P \ne A$,
 $P \ne B$ and $P \ne C$, and that $CP > AP$ and $CP > BP$. Then $PA + PB = PC$.
 
-In the source, $P$ is a point on the arc $AB$ of the circumcircle not containing $C$; here that
-condition is expressed by $CP > AP$ and $CP > BP$.
+Wikipedia states the theorem in terms of the longest of $PA$, $PB$ and $PC$. The strict
+inequalities here select $PC$ as the unique longest segment; cases where the longest length
+is tied are outside this statement.
 
 Source: https://en.wikipedia.org/wiki/Van_Schooten%27s_theorem.
-It follows from `vanSchooten_general`; the hypotheses `P ≠ A`, `P ≠ B` and `P ≠ C` are unused
-and keep the source's shape.
+The wrapper follows from `vanSchooten_general` without using `0 < r`, `P ≠ A`, `P ≠ B` or
+`P ≠ C`. These hypotheses are retained intentionally for the source-shaped API.
 Proves `Wanted` entry `vanSchooten`.
 -/
 theorem vanSchooten : ∀ (A B C P O : EuclideanSpace ℝ (Fin 2)) (r : ℝ),
@@ -420,8 +427,8 @@ theorem vanSchooten : ∀ (A B C P O : EuclideanSpace ℝ (Fin 2)) (r : ℝ),
   dist C P > dist A P →
   dist C P > dist B P →
   dist P A + dist P B = dist P C := by
-  intro A B C P O r hr he1 he2 hA hB hC hP _ _ _ h1 h2
-  exact vanSchooten_general A B C P O r hr he1 he2 hA hB hC hP h1 h2
+  intro A B C P O r _ he1 he2 hA hB hC hP _ _ _ h1 h2
+  exact vanSchooten_general A B C P O r he1 he2 hA hB hC hP h1 h2
 
 end
 

@@ -1812,7 +1812,7 @@ private lemma el_marraki_section5_step {α : ℕ} {A B R u0 v0 : ℝ}
     linarith only [heps0_pos, ht1, ht2, ht3]
   refine ⟨A', hA'_pos, Real.exp T, le_trans hC_ge (Real.exp_le_exp.mpr hT0_le_T), fun x hxT => ?_⟩
   have h10 := el_marraki_prop10 (α := α) (C := C) (K_C := 1) (eps0 := eps0) (eps := eps0) (T := T)
-    hC_ge zero_le_one heps0_pos heps0_pos hCT haT hMC hN_C hN_T hxT
+    hC_ge heps0_pos heps0_pos hCT haT hMC hN_C hN_T hxT
   simpa only [show 2 * (α + 1) = 2 * α + 2 by ring] using h10
 
 /-- **El Marraki Section 5 induction to every logarithmic power.** Let

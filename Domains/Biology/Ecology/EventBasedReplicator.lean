@@ -388,7 +388,7 @@ theorem exists_isIntegralCurveOn_sizeField {N₀ : ℝ} (hN₀ : 0 < N₀) :
     rw [sizeField_eq_logistic q hc.ne' hK.ne']
     exact div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos
       (mul_nonneg (hN₀.le.trans hhi0) hc.le) (sub_nonpos.2 (le_max_right _ _))) hK.le
-  obtain ⟨N, hN0, -, hN⟩ := exists_forall_hasDerivAt_mem_Icc (hN₀.le.trans hhi0) hL
+  obtain ⟨N, hN0, -, hN⟩ := exists_forall_hasDerivAt_mem_Icc hL
     (sizeField_zero q).ge hhi 0 (x₀ := N₀) ⟨hN₀.le, hhi0⟩
   exact ⟨N, hN0, fun t ht => (hN t ht).hasDerivWithinAt⟩
 

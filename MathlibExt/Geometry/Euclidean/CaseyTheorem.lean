@@ -278,10 +278,10 @@ private lemma complex_ptolemy {z1 z2 z3 z4 : ℂ}
   exact hPtol
 
 set_option linter.unusedVariables false in
-/-- **Casey's theorem.** In the Euclidean plane, let a circle have center $O$ and radius $R > 0$,
+/-- **Casey's theorem.** In the Euclidean plane, let a circle have center $O$ and radius $R$,
 and let four circles have centers $c_1, c_2, c_3, c_4$ and radii $r_1, r_2, r_3, r_4$ with
-$0 < r_i < R$ and $|c_i O| + r_i = R$ for each $i$, so that each is internally tangent to the
-outer circle. Assume that the four circles lie outside each other, $r_i + r_j < |c_i c_j|$ for
+$0 < r_i < R$ (hence $R > 0$) and $|c_i O| + r_i = R$ for each $i$, so each is internally tangent to
+the outer circle. Assume that the four circles lie outside each other, $r_i + r_j < |c_i c_j|$ for
 all $i \ne j$, and that they appear counterclockwise around $O$ with every consecutive angular
 gap less than $\pi$: writing $u \times v = u_1 v_2 - u_2 v_1$ for vectors $u = (u_1, u_2)$ and
 $v = (v_1, v_2)$ of the plane, $(c_i - O) \times (c_j - O) > 0$ for
@@ -298,7 +298,6 @@ Source: https://en.wikipedia.org/wiki/Casey%27s_theorem.
 -/
 theorem casey_theorem {O c1 c2 c3 c4 : EuclideanSpace ℝ (Fin 2)}
     {R r1 r2 r3 r4 t12 t23 t34 t41 t13 t24 : ℝ}
-    (hR : 0 < R)
     (hr1 : 0 < r1) (hr2 : 0 < r2) (hr3 : 0 < r3) (hr4 : 0 < r4)
     (hlt1 : r1 < R) (hlt2 : r2 < R) (hlt3 : r3 < R) (hlt4 : r4 < R)
     (hinner1 : dist c1 O + r1 = R)

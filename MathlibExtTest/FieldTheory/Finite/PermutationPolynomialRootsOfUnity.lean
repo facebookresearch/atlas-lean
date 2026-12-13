@@ -40,7 +40,7 @@ example :
       rcases sq_eq_one_iff.mp hx with rfl | rfl <;> decide)
   simpa only [card_sub_one_div_two, pow_one] using
     (isPermutationPolynomial_X_pow_mul_comp_iff (X + C (3 : ZMod 7)) 1 2
-      Nat.one_pos (by decide) two_dvd_card_sub_one).2 ⟨Nat.coprime_one_left _, by
+      Nat.one_pos two_dvd_card_sub_one).2 ⟨Nat.coprime_one_left _, by
         simpa only [card_sub_one_div_two, pow_one, eval_add, eval_X, eval_C] using hbij⟩
 
 /-- With `h = X + 1`, the induced map takes the second root to zero. -/
@@ -51,7 +51,7 @@ example :
       (X ^ ((Nat.card (ZMod 7) - 1) / 2))).IsPermutationPolynomial := by
     simpa only [card_sub_one_div_two, pow_one] using hp
   have hb := ((isPermutationPolynomial_X_pow_mul_comp_iff (X + C (1 : ZMod 7))
-    1 2 Nat.one_pos (by decide) two_dvd_card_sub_one).1 hp').2
+    1 2 Nat.one_pos two_dvd_card_sub_one).1 hp').2
   have hroot : (-1 : ZMod 7) ^ 2 = 1 := by decide
   have hbad := hb.mapsTo hroot
   have heq : ((-1 : ZMod 7) ^ 1 * (X + C (1 : ZMod 7)).eval (-1) ^

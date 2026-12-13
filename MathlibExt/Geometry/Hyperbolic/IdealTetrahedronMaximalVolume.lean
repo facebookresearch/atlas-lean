@@ -104,15 +104,16 @@ theorem hyperbolicVolume_idealTetrahedron_le {θ₀ θ₁ θ₂ : ℝ} (h0 : 0 <
   exact ENNReal.ofReal_le_ofReal
     (lobachevsky_add_lobachevsky_add_lobachevsky_le h0.le h1.le h2.le hs)
 
-/-- Let `θ₀, θ₁ ∈ (0, π/2)` and `θ₂ > 0` with `θ₀ + θ₁ + θ₂ = π`. The ideal tetrahedron with
+/-- Let `θ₀, θ₁ ∈ (0, π/2)` and `θ₀ + θ₁ + θ₂ = π`, so `θ₂ > 0`. The ideal tetrahedron with
 vertices `∞`, `1`, `circleMap 0 1 (2θ₀)`, `circleMap 0 1 (2θ₀ + 2θ₁)`, in normal position
 (`idealPolygonCone 3 (triangleAngles θ₀ θ₁ θ₂)`), has the volume `3 Л(π/3)` of the regular ideal
 tetrahedron, where `Л` is the Lobachevsky function, if and only if `θ₀ = θ₁ = θ₂ = π/3`. -/
 theorem hyperbolicVolume_idealTetrahedron_eq_iff {θ₀ θ₁ θ₂ : ℝ} (h0 : 0 < θ₀) (h1 : 0 < θ₁)
-    (h2 : 0 < θ₂) (h0' : θ₀ < π / 2) (h1' : θ₁ < π / 2) (hs : θ₀ + θ₁ + θ₂ = π) :
+    (h0' : θ₀ < π / 2) (h1' : θ₁ < π / 2) (hs : θ₀ + θ₁ + θ₂ = π) :
     hyperbolicVolume (idealPolygonCone 3 (triangleAngles θ₀ θ₁ θ₂)) =
         hyperbolicVolume (idealPolygonCone 3 fun _ ↦ π / 3) ↔
       θ₀ = π / 3 ∧ θ₁ = π / 3 ∧ θ₂ = π / 3 := by
+  have h2 : 0 < θ₂ := by linarith
   rw [hyperbolicVolume_idealTetrahedron_eq_sum h0 h1 h2 h0' h1' hs,
     hyperbolicVolume_regular_idealTetrahedron,
     ← lobachevsky_add_lobachevsky_add_lobachevsky_eq_iff h0.le h1.le h2.le hs,

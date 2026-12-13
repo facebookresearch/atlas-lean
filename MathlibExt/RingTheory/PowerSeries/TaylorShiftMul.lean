@@ -336,14 +336,15 @@ public theorem summable_taylorShift_coeff (F : PowerSeries L) {ρ M : ℝ}
       * ((n + k).choose n : L) * a ^ k) :=
   (norm_coeff_taylorShift_mul_pow_le F hρ hF a ha n).1
 
-/-- The Taylor shift inherits the same coefficient bound at radius
-`ρ`. -/
+/-- If the coefficients of `F` satisfy `‖PowerSeries.coeff n F‖ * ρ ^ n ≤ M` for all `n`,
+then the Taylor shift by `a` satisfies the same bound whenever `‖a‖ < ρ`. This strict
+inequality implies that the radius `ρ` is positive. -/
 public theorem norm_coeff_taylorShift_mul_pow_le' (F : PowerSeries L)
-    {ρ M : ℝ} (hρ : 0 < ρ)
+    {ρ M : ℝ}
     (hF : ∀ n, ‖PowerSeries.coeff n F‖ * ρ ^ n ≤ M) (a : L)
     (ha : ‖a‖ < ρ) (n : ℕ) :
     ‖PowerSeries.coeff n (taylorShift a F)‖ * ρ ^ n ≤ M :=
-  (norm_coeff_taylorShift_mul_pow_le F hρ hF a ha n).2
+  (norm_coeff_taylorShift_mul_pow_le F (lt_of_le_of_lt (norm_nonneg a) ha) hF a ha n).2
 
 /-- Multiplicativity of the convergent nonarchimedean Taylor shift: shifting
 a product of two power series by `a` inside a common coefficient-bound

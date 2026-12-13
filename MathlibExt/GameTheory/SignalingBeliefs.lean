@@ -287,15 +287,20 @@ theorem not_exists_mem_support_historyLaw {σ : T → M → ℝ} (hσ : IsSender
   have hz := (Finset.sum_eq_zero_iff_of_nonneg fun h _ => G.reach_nonneg hσ h).1 h0 h hh
   linarith
 
-/-- **Conditioning the history law on an information set**: with valid sender rows and a message
-`m` of positive probability, `PMF.filter` of the history law on the information set of `m` gives
-the normalized Bayes update at each history `(t, m)` of the set. -/
+/-- **Conditioning the history law on an information set**: with valid sender rows and a history
+in the information set of `m` that lies in the support of the history law, `PMF.filter` on that
+set gives the normalized Bayes update at each history `(t, m)` of the set. The support witness
+ensures the message has positive probability. -/
 theorem historyLaw_filter_apply {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) {m : M}
-    (hpos : 0 < G.cellReach σ m)
     (hne : ∃ h ∈ (↑(infoSet (T := T) m) : Set (T × M)), h ∈ (G.historyLaw hσ).support) (t : T) :
     (G.historyLaw hσ).filter ↑(infoSet (T := T) m) hne (t, m) =
       ENNReal.ofReal (finitePosterior G.prior (fun t => σ t m) t) := by
   classical
+  have hpos : 0 < G.cellReach σ m := by
+    obtain ⟨h, hh, hs⟩ := hne
+    rw [PMF.mem_support_iff, historyLaw_apply, ne_eq, ENNReal.ofReal_eq_zero, not_le] at hs
+    change 0 < ∑ x ∈ infoSet m, G.reach σ x
+    exact hs.trans_le (Finset.single_le_sum (fun x _ => G.reach_nonneg hσ x) hh)
   have hmem : (t, m) ∈ (↑(infoSet (T := T) m) : Set (T × M)) := mem_infoSet.2 rfl
   have hsum : ∑' a, (↑(infoSet (T := T) m) : Set (T × M)).indicator (G.historyLaw hσ) a =
       ENNReal.ofReal (G.cellReach σ m) := by

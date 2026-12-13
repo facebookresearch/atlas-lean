@@ -318,8 +318,9 @@ theorem estimateSequence_lambda_le {f : E → ℝ} {L μ : ℝ} {α γ : ℕ →
 
 /-- **Optimal rate of Nesterov's scheme started at `γ 0 = L`.**
 Let `f` be differentiable and `μ`-strongly convex on a real Hilbert space with `L`-Lipschitz
-gradient, `0 ≤ μ ≤ L`, `L > 0`, and let `x⋆` minimise `f`. If the sequences follow Nesterov's
-scheme (2.2.6) (`IsNesterovScheme`) started with `γ 0 = L`, then for every `k`,
+gradient, `0 ≤ μ` and `L > 0`, and let `x⋆` minimise `f`. If the sequences follow Nesterov's
+scheme (2.2.6) (`IsNesterovScheme`) started with `γ 0 = L` (which forces `μ ≤ L`), then for every
+`k`,
 `f (x k) - f x⋆ ≤ L min {(1 - √(μ / L)) ^ k, 4 / (k + 2) ^ 2} ‖x 0 - x⋆‖ ^ 2`.
 
 This is the inequality of Theorem 2.2.2 of Yu. Nesterov, *Introductory Lectures on Convex
@@ -328,12 +329,19 @@ Programming, Volume I: Basic course* (lecture notes, July 2, 1998). With `μ = 0
 complexity bound `3 L ‖x 0 - x⋆‖ ^ 2 / (32 (k + 1) ^ 2)` of Theorem 2.1.6 there (valid for
 `2 k + 1 ≤ n` in dimension `n`). -/
 theorem estimateSequence_optimal_rate {f : E → ℝ} {L μ : ℝ} {α γ : ℕ → ℝ} {x y v : ℕ → E}
-    (hS : IsNesterovScheme f L μ α γ x y v) (hL : 0 < L) (hμ : 0 ≤ μ) (hμL : μ ≤ L)
+    (hS : IsNesterovScheme f L μ α γ x y v) (hL : 0 < L) (hμ : 0 ≤ μ)
     (hf : StrongConvexOn Set.univ μ f) (hdiff : Differentiable ℝ f)
     (hsmooth : LipschitzWith ⟨L, hL.le⟩ (gradient f)) (hγ0 : γ 0 = L)
     {xstar : E} (hmin : ∀ z, f xstar ≤ f z) (k : ℕ) :
     f (x k) - f xstar ≤ L * min ((1 - √(μ / L)) ^ k) (4 / ((k : ℝ) + 2) ^ 2) *
       ‖x 0 - xstar‖ ^ 2 := by
+  have hμL : μ ≤ L := by
+    have hαsq : α 0 ^ 2 ≤ 1 := by
+      simpa only [one_pow] using pow_le_pow_left₀ (hS.alpha_pos 0).le (hS.alpha_le_one 0) 2
+    have hγ := (hS.alpha_sq 0).trans (hS.gamma_succ 0)
+    rw [hγ0] at hγ
+    apply le_of_mul_le_mul_left _ (hS.alpha_pos 0)
+    nlinarith only [hγ, mul_le_mul_of_nonneg_left hαsq hL.le]
   have hrate := estimateSequence_rate hS hL hμ hf hdiff xstar k
   obtain ⟨hl1, hl2⟩ := estimateSequence_lambda_le hS hL hμ (hγ0 ▸ hμL) k
   set lam := ∏ i ∈ Finset.range k, (1 - α i)

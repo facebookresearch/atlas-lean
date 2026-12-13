@@ -41,8 +41,10 @@ of `PSL(2, p)` of size strictly greater than `|PSL(2, p)| / log₂ |PSL(2, p)|` 
 `PSL(2, p)`. The proof works directly with matrices of determinant one. The size bound forces
 `S` to contain the image of a matrix of trace different from `0` and `±2`. Over an odd finite
 field the matrices with that trace are conjugate in `SL₂`, and products of matrices with that
-trace or its negative cover every nonidentity projective element. Inverse closure puts the
-identity in the square. The bound on `p` absorbs the prime `2`.
+trace or its negative cover every nonidentity projective element. For the identity, a matrix
+`T` with the chosen trace and its inverse `T⁻¹` have equal traces, so they are conjugate in `SL₂`.
+Normality puts both projective images in `S`, and their product is the identity; inverse closure
+is not needed. The bound on `p` absorbs the prime `2`.
 
 ## References
 
@@ -992,12 +994,12 @@ private theorem project_neg (A : SL(2, K)) : project (-A) = project A := by
     (QuotientGroup.eq_one_iff _).mpr h, one_mul]
 
 /-- **Covering `PSL(2, K)` by squaring a normal subset.** Over a finite field `K` of odd
-characteristic, an inverse-closed normal subset of `PSL(2, K)` whose preimage in `SL(2, K)`
-contains a matrix of trace different from `0` and `±2` has square equal to the whole group. -/
+characteristic, a normal subset of `PSL(2, K)` whose preimage in `SL(2, K)` contains a matrix
+of trace different from `0` and `±2` has square equal to the whole group. -/
 public theorem _root_.Matrix.ProjectiveSpecialLinearGroup.mul_self_eq_univ_of_trace
     [Finite K] (hchar : ringChar K ≠ 2)
     {S : Set PSL(2, K)} (hnormal : ∀ g s : PSL(2, K), s ∈ S → g * s * g⁻¹ ∈ S)
-    (hinv : ∀ s ∈ S, s⁻¹ ∈ S) (T : SL(2, K)) (hT : (T : PSL(2, K)) ∈ S)
+    (T : SL(2, K)) (hT : (T : PSL(2, K)) ∈ S)
     (ht : T.val.trace ≠ 0) (hdisc : T.val.trace ^ 2 ≠ 4) : S * S = Set.univ := by
   let _ := Fintype.ofFinite K
   have h₂ : (2 : K) ≠ 0 := Ring.two_ne_zero hchar
@@ -1011,8 +1013,12 @@ public theorem _root_.Matrix.ProjectiveSpecialLinearGroup.mul_self_eq_univ_of_tr
   have hneg (A : SL(2, K)) (hA : traceSL A = -traceSL T) : project A ∈ S := by
     rw [← project_neg A]
     exact hpos (-A) (by rw [traceSL_neg, hA, neg_neg])
-  have hone : (1 : PSL(2, K)) ∈ S * S :=
-    Set.mem_mul.mpr ⟨_, hT, _, hinv _ hT, mul_inv_cancel _⟩
+  have hone : (1 : PSL(2, K)) ∈ S * S := by
+    have htrace_inv : traceSL (T⁻¹) = traceSL T := by
+      simp [traceSL, Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two,
+        Matrix.trace_fin_two, add_comm]
+    refine Set.mem_mul.mpr ⟨project T, hT, project (T⁻¹), hpos _ htrace_inv, ?_⟩
+    rw [map_inv, mul_inv_cancel]
   have hfactor (C : SL(2, K)) (hC : traceSL C ≠ -2) : project C ∈ S * S := by
     by_cases hcentral : C ∈ Subgroup.center SL(2, K)
     · rwa [show project C = 1 from (QuotientGroup.eq_one_iff C).mpr hcentral]
@@ -1188,11 +1194,11 @@ public theorem finitelyManyPSL2WithLargeNormalSubset_holds :
   have hchar : ringChar (ZMod p) ≠ 2 := by
     rw [ZMod.ringChar_zmod_n]
     exact hp₂.ne'
-  obtain ⟨S, hnormal, hinv, hsize, hsquare⟩ := hS
+  obtain ⟨S, hnormal, _, hsize, hsquare⟩ := hS
   by_cases hgood : ∃ T : SL(2, ZMod p), project T ∈ S ∧ traceSL T ≠ 0 ∧ traceSL T ^ 2 ≠ 4
   · obtain ⟨T, hT, ht, hdisc⟩ := hgood
     exact hsquare (Matrix.ProjectiveSpecialLinearGroup.mul_self_eq_univ_of_trace
-      hchar hnormal hinv T hT ht hdisc)
+      hchar hnormal T hT ht hdisc)
   let fiber (t : ZMod p) : Set SL(2, ZMod p) := {A | traceSL A = t}
   have hbad (A : SL(2, ZMod p)) (hA : project A ∈ S) : A ∈ fiber 0 ∪ (fiber 2 ∪ fiber (-2)) := by
     by_cases h₀ : traceSL A = 0

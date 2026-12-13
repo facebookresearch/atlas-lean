@@ -127,7 +127,7 @@ private theorem gauss_unique {b : ℝ} (hb : b ≤ 1) (y yd : ℝ → ℝ)
 /- **Differential pullback.** A degree-`d` transformation `F(A x) = F(x) / N(x)` holds on the whole
 interval `(0,b)` as soon as `(A, N)` satisfy the multiplier relation and the pulled-back Gauss
 equation there, and have the cusp behaviour of the analytic branch through `x = 0`. -/
-theorem pullback_transform {b d : ℝ} (hb : b ≤ 1) (hd : 0 < d) (A Ad N Nd : ℝ → ℝ)
+theorem pullback_transform {b d : ℝ} (hd : 0 < d) (A Ad N Nd : ℝ → ℝ)
     (hA : ∀ x ∈ Set.Ioo (0 : ℝ) b, A x ∈ Set.Ioo (0 : ℝ) 1)
     (hAd : ∀ x ∈ Set.Ioo (0 : ℝ) b, HasDerivAt A (Ad x) x)
     (hNd : ∀ x ∈ Set.Ioo (0 : ℝ) b, HasDerivAt N (Nd x) x)
@@ -137,6 +137,14 @@ theorem pullback_transform {b d : ℝ} (hb : b ≤ 1) (hd : 0 < d) (A Ad N Nd : 
     (hA0 : Tendsto A (𝓝[>] 0) (𝓝 0)) (hN0 : Tendsto N (𝓝[>] 0) (𝓝 1))
     (hNd0 : Tendsto (fun t => t * (1 - t) * Nd t) (𝓝[>] 0) (𝓝 0)) :
     ∀ x ∈ Set.Ioo (0 : ℝ) b, F (A x) * N x = F x := by
+  have hb : b ≤ 1 := by
+    by_contra! h
+    have h1 : (1 : ℝ) ∈ Set.Ioo (0 : ℝ) b := ⟨one_pos, h⟩
+    have hpos : 0 < d * (A 1 * (1 - A 1)) :=
+      mul_pos hd (mul_pos (hA 1 h1).1 (sub_pos.mpr (hA 1 h1).2))
+    have hzero : d * (A 1 * (1 - A 1)) = 0 := by
+      simpa only [sub_self, mul_zero, zero_mul] using (hrel 1 h1).symm
+    exact hpos.ne' hzero
   intro x0 hx0
   have hb0 : (0 : ℝ) < b := hx0.1.trans hx0.2
   have hAabs : ∀ x ∈ Set.Ioo (0 : ℝ) b, |A x| < 1 := fun x hx =>

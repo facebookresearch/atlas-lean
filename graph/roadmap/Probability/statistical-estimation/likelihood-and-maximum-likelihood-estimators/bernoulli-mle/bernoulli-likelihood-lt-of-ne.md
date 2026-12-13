@@ -1,3 +1,5 @@
 # Uniqueness of the Bernoulli MLE
 
-For a sample $x \in \{0, 1\}^n$ with $n > 0$ and $k$ successes, $0 < k < n$, the likelihood $L(\theta) = \theta^k(1 - \theta)^{n - k}$ satisfies $L(\theta) < L(k/n)$ for every $\theta \in [0, 1]$ with $\theta \ne k/n$.
+Let $x \in \{0, 1\}^n$ have $k$ successes with $0 < k < n$ (so $n > 0$).
+The likelihood $L(\theta) = \theta^k(1 - \theta)^{n - k}$ satisfies
+$L(\theta) < L(k/n)$ for every $\theta \in [0, 1]$ with $\theta \ne k/n$.

@@ -151,16 +151,18 @@ public theorem weightedSchreierCount_of_lt {k n : ℕ} (hnk : n < k) :
   have hk : k ∉ E := fun h => hnk.not_ge (mem_Icc.mp (mem_powerset.mp hE h)).2
   simp [filter_ne', hk]
 
-set_option linter.unusedVariables false in
-/-- **Weighted Schreier counts for $0 < m < k$.** For natural numbers $k \ge 2$ and $m$ with
+/-- **Weighted Schreier counts for $0 < m < k$.** For natural numbers $k$ and $m$ with
 $0 < m < k$, the weighted Schreier count satisfies $a_{k,m} = F_{m+1}$, where $F_j$ is the
 $j$-th Fibonacci number ($F_0 = 0$, $F_1 = 1$).
+
+The source's bound $k \ge 2$ follows from $0 < m < k$. We retain $0 < m$ to state the source's
+positive-index case, although `weightedSchreierCount_of_lt` also covers $m = 0$.
 
 Source: Hùng Việt Chu and Zachary Louis Vasseur, *Weighted Schreier-type Sets and the
 Fibonacci Sequence*, The Fibonacci Quarterly 62 (2024), no. 4, Theorem 1.2, case `k ≥ 2`,
 `-k < ℓ < 0` (`fq-2024-chu08302024rev-thm-1.2`). -/
-public theorem weightedSchreierCount_of_pos_of_lt {k m : ℕ} (hk : 2 ≤ k) (hm : 0 < m)
-    (hmk : m < k) : weightedSchreierCount k m = Nat.fib (m + 1) :=
+public theorem weightedSchreierCount_of_pos_of_lt {k m : ℕ} (_hm : 0 < m) (hmk : m < k) :
+    weightedSchreierCount k m = Nat.fib (m + 1) :=
   weightedSchreierCount_of_lt hmk
 
 open Finset in

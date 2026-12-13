@@ -38,17 +38,22 @@ example {t : ℝ} (ht : 1 < t) (he : t ^ (2 : ℕ) = 1 + t) : t = golden := by
   exact (existsUnique_polynomialRoot 1 (by decide)).unique
     ⟨ht, by simpa only [pow_one] using he⟩ ⟨one_lt_golden, golden_root⟩
 
+/-- The degree-one inequality applies directly at the golden root. -/
+example {x : ℝ} (hx : 0 ≤ x) :
+    (1 + x) ^ (1 : ℕ) - smoothMu 1 golden * x ^ (1 + 1 : ℕ) ≤ smoothLambda 1 golden :=
+  pow_add_one_sub_le_smoothLambda (d := 1) one_lt_golden golden_root hx
+
 /-- Compare two users against three incumbent users at a quadratic latency. -/
 example {φ : ℝ} (hφ : 1 < φ) (he : φ ^ (2 + 1 : ℕ) = (1 + φ) ^ (2 : ℕ)) :
     (32 : ℝ) ≤ 8 * smoothLambda 2 φ + 27 * smoothMu 2 φ := by
-  have h := nat_monomial_smoothness (d := 2) (j := 2) (by decide) le_rfl hφ he 2 3
+  have h := nat_monomial_smoothness (d := 2) (j := 2) le_rfl hφ he 2 3
   norm_num at h
   linarith only [h]
 
 /-- The constant term also uses the degree-two parameters, even with zero incumbent load. -/
 example {φ : ℝ} (hφ : 1 < φ) (he : φ ^ (2 + 1 : ℕ) = (1 + φ) ^ (2 : ℕ)) :
     1 ≤ smoothLambda 2 φ := by
-  have h := nat_monomial_smoothness (d := 2) (j := 0) (by decide) (by decide) hφ he 3 0
+  have h := nat_monomial_smoothness (d := 2) (j := 0) (by decide) hφ he 3 0
   norm_num at h
   linarith only [h]
 
@@ -94,7 +99,7 @@ private theorem expensive_cost : socialCost toy.cost expensive = 10 := by
 example {φ : ℝ} (hφ : 1 < φ) (he : φ ^ (2 + 1 : ℕ) = (1 + φ) ^ (2 : ℕ)) :
     (2 : ℝ) ≤ φ ^ (2 + 1 : ℕ) * 10 := by
   simpa only [cheap_cost, expensive_cost] using
-    socialCost_le_of_isPureNash_of_polynomial (d := 2) toy (by decide) hφ he
+    socialCost_le_of_isPureNash_of_polynomial (d := 2) toy hφ he
       coeff coeff_nonneg toy_delay cheap_nash expensive
 
 private def cheapMass (s : Bool → Bool) : ℝ := by

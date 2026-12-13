@@ -17,7 +17,7 @@ example {G : SimpleGraph (Fin 2)} [DecidableRel G.Adj]
     (Δ : ℕ) (hdeg : ∀ v, G.degree v ≤ Δ) (c d : G.Coloring (Fin 3)) :
     (glauberCouple G c d).expect (fun z => (hammingDist z.1 z.2 : ℝ)) ≤
       (1 - 1 / 2 + 3 * Δ / (2 * 3)) * (hammingDist (⇑c) (⇑d) : ℝ) :=
-  glauber_hamming_contract (by norm_num) (by norm_num) G Δ hdeg c d
+  glauber_hamming_contract G Δ hdeg c d
 
 /-- The synchronous coupling has the Glauber steps as its two
 marginals, for arbitrary maps. -/

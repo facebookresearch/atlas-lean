@@ -297,9 +297,12 @@ private lemma consecutive_of_self_pow_mul_top_pow_three_mul_div_eight_lt_start_p
     (hbound : n ^ n * (k + n - 1) ^ (3 * n / 8) < k ^ n) :
     ∃ i < n, ∃ p : ℕ, p.Prime ∧ n < p ∧ p ∣ k + i := by
   apply consecutive_of_exists_prime_dvd_choose
-  apply exists_large_prime_dvd_choose_of_self_pow_mul_top_pow_three_mul_div_eight_lt_lower_pow
-    (by omega) hn (by omega)
-  simpa [show k + n - 1 + 1 - n = k by omega] using hbound
+  apply exists_large_prime_dvd_choose_of_upper_lt_lower
+    (choose_le_top_pow_three_mul_div_eight_of_no_large hn (by omega))
+  rw [lt_div_iff₀' (by exact_mod_cast Nat.factorial_pos n)]
+  norm_cast
+  rw [show k + n - 1 + 1 - n = k by omega]
+  exact (Nat.mul_le_mul_right ((k + n - 1) ^ (3 * n / 8)) (Nat.factorial_le_pow n)).trans_lt hbound
 
 /- Pure-power large-start form of the `3n/8` criterion. -/
 private lemma consecutive_of_three_eighth_self_pow_large_start {n k : ℕ} (hn : 38 ≤ n)

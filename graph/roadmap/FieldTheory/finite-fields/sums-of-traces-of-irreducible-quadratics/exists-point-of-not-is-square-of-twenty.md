@@ -1,8 +1,8 @@
 # For odd $q \ge 23$ Poonen's curve has a rational point
 
-Let $K$ be a finite field of odd
-characteristic with at least $23$ elements, let $c \in K$ be a nonsquare and let $a \in K$. Then
-there are $x_1, y_1, x_2, y_2 \in K$ with $x_1^2 - c y_1^2 = 1$, $x_2^2 - c y_2^2 = 1$,
+Let $K$ be a finite field with at least $23$ elements, let $c \in K$ be a nonsquare (so $K$ has odd
+characteristic), and let $a \in K$. Then there are $x_1, y_1, x_2, y_2 \in K$ with
+$x_1^2 - c y_1^2 = 1$, $x_2^2 - c y_2^2 = 1$,
 $2x_1 + 2x_2 = a$, $y_1 \ne 0$ and $y_2 \ne 0$. Poonen states this for $a \in \mathbb{F}_q^\times$;
 it holds for every $a$, so $a \ne 0$ is not assumed.
 

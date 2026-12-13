@@ -25,9 +25,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Nonsplit Cartan subgroups of `GL₂` over a finite field
 
-* `Matrix.GeneralLinearGroup.isNonsplitCartanSubgroup_iff`: over a finite field `F` of
-  characteristic other than `2`, with `ε` a non-square, the nonsplit Cartan subgroups of `GL₂(F)`
-  are exactly the conjugates `g C g⁻¹` of the group `C = quadraticAlgebraUnits ε` of invertible
+* `Matrix.GeneralLinearGroup.isNonsplitCartanSubgroup_iff`: over a finite field `F` with `ε` a
+  non-square, the nonsplit Cartan subgroups of `GL₂(F)` are exactly the conjugates `g C g⁻¹` of
+  the group `C = quadraticAlgebraUnits ε` of invertible
   matrices `!![x, ε * y; y, x]`, which is Sutherland's `C_ns` for such `ε`;
 * `Matrix.GeneralLinearGroup.IsSplitCartanSubgroup.natCard_eq`,
   `Matrix.GeneralLinearGroup.IsNonsplitCartanSubgroup.natCard_eq`: over `𝔽_q` they have
@@ -226,22 +226,22 @@ theorem quadraticSubalgebra_eq_adjoin (ε : F) :
     simpa [Matrix.algebraMap_matrix_apply] using congrFun (congrFun hc 1) 0
   exact one_ne_zero h10
 
-/-- **Nonsplit Cartan subgroups are the conjugates of $C_{ns}$.** Over a finite field $F$ of
-characteristic other than $2$, with $\varepsilon$ a non-square in $F$, a subgroup $T$ of
-$\mathrm{GL}_2(F)$ is a nonsplit Cartan subgroup, the group of units of a Cartan subalgebra that
-is a field, if and only if $T = g\, C\, g^{-1}$ for some $g \in \mathrm{GL}_2(F)$, where
-$C$ = `quadraticAlgebraUnits ε` is the group of invertible matrices
-$\begin{pmatrix} x & \varepsilon y \\ y & x \end{pmatrix}$, Sutherland's $C_{ns}$ for this
-$\varepsilon$.
+/-- **Nonsplit Cartan subgroups are the conjugates of $C_{ns}$.** Over a finite field $F$ with a
+non-square $\varepsilon$, a subgroup $T$ of $\mathrm{GL}_2(F)$ is a nonsplit Cartan subgroup,
+the group of units of a Cartan subalgebra that is a field, if and only if $T = g\, C\, g^{-1}$
+for some $g \in \mathrm{GL}_2(F)$, where $C$ = `quadraticAlgebraUnits ε` is the group of
+invertible matrices $\begin{pmatrix} x & \varepsilon y \\ y & x \end{pmatrix}$, Sutherland's
+$C_{ns}$ for this $\varepsilon$. The non-square assumption excludes characteristic $2$.
 
 Source: A. V. Sutherland, *Computing images of Galois representations attached to elliptic curves*,
 Forum Math. Sigma 4 (2016), e4, §3 ("We refer to the conjugates of $C_s(\ell)$ and $C_{ns}(\ell)$ in
 $\mathrm{GL}_2(\ell)$ as split and non-split Cartan groups"), for $F = \mathbb{F}_\ell$ with
 $\ell$ odd. -/
-theorem isNonsplitCartanSubgroup_iff [Finite F] (hF : ringChar F ≠ 2) {ε : F}
+theorem isNonsplitCartanSubgroup_iff [Finite F] {ε : F}
     (hε : ¬IsSquare ε) {T : Subgroup (GL (Fin 2) F)} :
     IsNonsplitCartanSubgroup T ↔
       ∃ g : GL (Fin 2) F, T = (quadraticAlgebraUnits ε).map (MulAut.conj g).toMonoidHom := by
+  have hF : ringChar F ≠ 2 := fun h => hε (FiniteField.isSquare_of_char_two h ε)
   constructor
   · rintro ⟨A, hA, hfield, rfl⟩
     obtain ⟨hc, hs, hr⟩ := hA

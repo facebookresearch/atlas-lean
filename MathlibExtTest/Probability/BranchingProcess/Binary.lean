@@ -24,8 +24,7 @@ open MathlibExt.Probability.GaltonWatson
 
 theorem extinctionProb_binaryOffspring_p_zero :
     extinctionProb (binaryOffspring 0) = 1 := by
-  exact extinctionProb_binaryOffspring_of_le (p := (0 : ℝ)) le_rfl zero_le_one
-    (by norm_num)
+  exact extinctionProb_binaryOffspring_of_le (p := (0 : ℝ)) le_rfl (by norm_num)
 
 theorem law_binaryOffspring_zero_one_real_zero :
     (law (binaryOffspring 0) 1).real {0} = 1 := by
@@ -36,8 +35,7 @@ theorem law_binaryOffspring_zero_one_real_zero :
 
 theorem extinctionProb_binaryOffspring_p_half :
     extinctionProb (binaryOffspring (1 / 2)) = 1 := by
-  exact extinctionProb_binaryOffspring_of_le (p := (1 / 2 : ℝ)) (by norm_num)
-    (by norm_num) (by norm_num)
+  exact extinctionProb_binaryOffspring_of_le (p := (1 / 2 : ℝ)) (by norm_num) le_rfl
 
 theorem extinctionProb_binaryOffspring_p_two_thirds :
     extinctionProb (binaryOffspring (2 / 3)) = 1 / 2 := by

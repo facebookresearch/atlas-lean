@@ -7,8 +7,8 @@ $N = (10^L - 1)/M$ be the repeating block of $1/M$, read as an $L$-digit integer
 zeros. For $1 \le k \le p$ let $B_k = \lfloor N / 10^{\ell (p - k)} \rfloor \bmod 10^\ell$ be
 the $k$-th block of $\ell$ digits of $N$ from the left, and extend the indices to all $j \ge 1$
 by $B_j = B_k$ where $k = ((j - 1) \bmod p) + 1$. Let $r$ and $s$ be natural numbers with
-$1 \le r \le p - 1$, $10^\ell \equiv 2^r \pmod{M}$ and $rs \equiv 1 \pmod{p}$. Then, as
-integers:
+$r \le p - 1$, $10^\ell \equiv 2^r \pmod{M}$ and $rs \equiv 1 \pmod{p}$. The lower bound
+$1 \le r$ follows from primality of $M$ and the inverse congruence. Then, as integers:
 
 (i) for every $k$ with $1 \le k \le p$, $B_{ks+1} = 2B_{(k-1)s+1} - 10^\ell$ if $k = p$,
 $B_{ks+1} = 2B_{(k-1)s+1} + 1$ if $k = p - r$, and $B_{ks+1} = 2B_{(k-1)s+1}$ otherwise;

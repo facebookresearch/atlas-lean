@@ -274,13 +274,13 @@ theorem extinctionProb_binaryOffspring_eq_one_iff (hp0 : 0 ≤ p) (hp1 : p ≤ 1
     binaryOffspring_one_ne_one).trans
     (mean_binaryOffspring_le_one_iff hp0 hp1)
 
-/-- Explicit extinction probability, subcritical/critical case.
+/-- The extinction probability of the binary offspring law is `1` for `0 ≤ p ≤ 1 / 2`.
 Follows from `isLeast_extinctionProb_binaryOffspring'` +
 `isLeast_binaryFixedPoint_one_of_le` by `IsLeast.unique` (equivalently
 from `extinctionProb_binaryOffspring_eq_one_iff`). -/
-theorem extinctionProb_binaryOffspring_of_le (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
-    (hp : p ≤ 1 / 2) :
+theorem extinctionProb_binaryOffspring_of_le (hp0 : 0 ≤ p) (hp : p ≤ 1 / 2) :
     extinctionProb (binaryOffspring p) = 1 := by
+  have hp1 : p ≤ 1 := le_trans hp (by norm_num)
   exact IsLeast.unique (isLeast_extinctionProb_binaryOffspring' hp0 hp1)
     (isLeast_binaryFixedPoint_one_of_le hp0 hp1 hp)
 

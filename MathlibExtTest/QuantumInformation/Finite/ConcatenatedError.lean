@@ -38,7 +38,7 @@ example (k : ℕ) : errors k ≤ (1 / 2 : ℝ) ^ (2 ^ k) / 3 := by
 example : 1 / 48 < errors 1 ∧ errors 2 = 1 / 48 := by norm_num [errors]
 
 example (k : ℕ) (hk : 2 ≤ k) : errors k ≤ 1 / 48 := by
-  apply concatenatedError_le_of_depth (c := 3) (by norm_num) errors_nonneg (fun _ => le_rfl)
+  apply concatenatedError_le_of_depth (c := 3) errors_nonneg (fun _ => le_rfl)
   · norm_num [errors]
   · norm_num [errors]
   · norm_num

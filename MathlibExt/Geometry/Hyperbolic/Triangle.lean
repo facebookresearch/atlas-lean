@@ -399,22 +399,28 @@ private theorem dist_eq_of_cosh_eq {x y x' y' : Hyperboloid n}
 
 /-- **The angles of a hyperbolic triangle determine its sides**, in every dimension: two
 nondegenerate triangles `p, q, r` and `p', q', r'` with equal angles at corresponding vertices have
-equal corresponding sides. -/
+equal corresponding sides. It suffices to assume `p ≠ q` and that each third vertex lies outside
+the real span of its first two vertices: `p' ≠ q'` follows from equality of the angles at `r` and
+`r'`. -/
 theorem dist_eq_of_angle_eq {p q r p' q' r' : Hyperboloid n} (hpq : p ≠ q)
     (hr : (r : Minkowski n) ∉ Submodule.span ℝ {(p : Minkowski n), (q : Minkowski n)})
-    (hpq' : p' ≠ q')
     (hr' : (r' : Minkowski n) ∉ Submodule.span ℝ {(p' : Minkowski n), (q' : Minkowski n)})
     (h₁ : angle q p r = angle q' p' r') (h₂ : angle p q r = angle p' q' r')
     (h₃ : angle p r q = angle p' r' q') :
     dist p q = dist p' q' ∧ dist q r = dist q' r' ∧ dist p r = dist p' r' := by
-  have distinct : ∀ {x y z : Hyperboloid n}, x ≠ y →
+  have distinct : ∀ {x y z : Hyperboloid n},
       (z : Minkowski n) ∉ Submodule.span ℝ {(x : Minkowski n), (y : Minkowski n)} →
-        y ≠ z ∧ x ≠ z := fun {x y z} _ hz =>
+        y ≠ z ∧ x ≠ z := fun {x y z} hz =>
     ⟨fun h => hz (h ▸ Submodule.subset_span (by simp)),
       fun h => hz (h ▸ Submodule.subset_span (by simp))⟩
-  obtain ⟨hqr, hpr⟩ := distinct hpq hr
-  obtain ⟨hqr', hpr'⟩ := distinct hpq' hr'
+  obtain ⟨hqr, hpr⟩ := distinct hr
+  obtain ⟨hqr', hpr'⟩ := distinct hr'
   obtain ⟨sp, sq, sr⟩ := sin_angle_pos hpq hr
+  have hpq' : p' ≠ q' := by
+    intro heq
+    rw [← heq] at h₃
+    rw [h₃, angle_self_of_ne hpr', Real.sin_zero] at sr
+    exact (lt_irrefl 0) sr
   obtain ⟨sp', sq', sr'⟩ := sin_angle_pos hpq' hr'
   refine ⟨dist_eq_of_cosh_eq ?_, dist_eq_of_cosh_eq ?_, dist_eq_of_cosh_eq ?_⟩
   · rw [cosh_dist_eq_of_angles hpq hqr hpr sp.ne' sq.ne',
@@ -435,12 +441,11 @@ theorem dist_eq_of_angle_eq {p q r p' q' r' : Hyperboloid n} (hpq : p ≠ q)
 hyperbolic plane mapping each vertex to the corresponding vertex. -/
 theorem exists_isometryEquiv_of_angle_eq {p q r p' q' r' : Hyperboloid 2} (hpq : p ≠ q)
     (hr : (r : Minkowski 2) ∉ Submodule.span ℝ {(p : Minkowski 2), (q : Minkowski 2)})
-    (hpq' : p' ≠ q')
     (hr' : (r' : Minkowski 2) ∉ Submodule.span ℝ {(p' : Minkowski 2), (q' : Minkowski 2)})
     (h₁ : angle q p r = angle q' p' r') (h₂ : angle p q r = angle p' q' r')
     (h₃ : angle p r q = angle p' r' q') :
     ∃ f : Hyperboloid 2 ≃ᵢ Hyperboloid 2, f p = p' ∧ f q = q' ∧ f r = r' := by
-  obtain ⟨d₁, d₂, d₃⟩ := dist_eq_of_angle_eq hpq hr hpq' hr' h₁ h₂ h₃
+  obtain ⟨d₁, d₂, d₃⟩ := dist_eq_of_angle_eq hpq hr hr' h₁ h₂ h₃
   exact exists_isometryEquiv_of_dist_eq hpq hr d₁ d₂ d₃
 
 end MathlibExt.Hyperbolic.Hyperboloid

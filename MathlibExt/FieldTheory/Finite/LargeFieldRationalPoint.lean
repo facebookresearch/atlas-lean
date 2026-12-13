@@ -44,9 +44,9 @@ namespace FiniteField
 
 variable {K : Type*} [Field K] [Fintype K]
 
-/-- **For odd $q \ge 23$ Poonen's curve has a rational point.** Let $K$ be a finite field of odd
-characteristic with at least $23$ elements, let $c \in K$ be a nonsquare and let $a \in K$. Then
-there are $x_1, y_1, x_2, y_2 \in K$ with $x_1^2 - c y_1^2 = 1$, $x_2^2 - c y_2^2 = 1$,
+/-- **For odd $q \ge 23$ Poonen's curve has a rational point.** Let $K$ be a finite field with at
+least $23$ elements, let $c \in K$ be a nonsquare (so $K$ has odd characteristic), and let $a \in K$.
+Then there are $x_1, y_1, x_2, y_2 \in K$ with $x_1^2 - c y_1^2 = 1$, $x_2^2 - c y_2^2 = 1$,
 $2x_1 + 2x_2 = a$, $y_1 \ne 0$ and $y_2 \ne 0$. Poonen states this for $a \in \mathbb{F}_q^\times$;
 it holds for every $a$, so $a \ne 0$ is not assumed.
 
@@ -59,9 +59,10 @@ the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>)
 $q \ge 23$, the Hasse bound yields $\#X(\mathbb{F}_q) \ge (q + 1 - 2\sqrt q) - 12 > 0$, so
 $a \in U_q + U_q$." -/
 theorem exists_point_of_not_isSquare_of_twentyThree_le_card (hq : 23 ≤ Fintype.card K)
-    (hK : ringChar K ≠ 2) {c : K} (hc : ¬IsSquare c) (a : K) :
+    {c : K} (hc : ¬IsSquare c) (a : K) :
     ∃ x₁ y₁ x₂ y₂ : K, x₁ ^ 2 - c * y₁ ^ 2 = 1 ∧ x₂ ^ 2 - c * y₂ ^ 2 = 1 ∧
       2 * x₁ + 2 * x₂ = a ∧ y₁ ≠ 0 ∧ y₂ ≠ 0 := by
+  have hK : ringChar K ≠ 2 := fun h => hc (isSquare_of_char_two h c)
   rw [← mem_add_tracesOfIrreducibleQuadratics_iff_of_not_isSquare hK hc,
     tracesOfIrreducibleQuadratics_add_self_of_twentyThree_le_card hq]
   exact Set.mem_univ a

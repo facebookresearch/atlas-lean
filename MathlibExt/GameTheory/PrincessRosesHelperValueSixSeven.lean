@@ -356,9 +356,13 @@ public theorem princessRosesHelper_equiv_nimHeap_six_iff_of_mem_U (x y z : ℕ)
 -- For `x ≤ y ≤ z` with `z ≥ x + y` and `y > 2x` (the region `D`), `[x, y, z]` has value six
 -- exactly when it has parity `[O, O, E]` (Theorem 13, seventh bullet). It is public for the
 -- statement of Theorem 13 about the region `D`.
-public theorem princessRosesHelper_equiv_nimHeap_six_iff_of_mem_D (x y z : ℕ) (hxy : x ≤ y)
+public theorem princessRosesHelper_equiv_nimHeap_six_iff_of_mem_D (x y z : ℕ)
     (hyz : y ≤ z) (hD : x + y ≤ z ∧ 2 * x < y) :
     Equiv (princessRosesHelper (x, y, z)) (nimHeap 6) ↔ Odd x ∧ Odd y ∧ Even z := by
+  have hxy : x ≤ y := by
+    calc
+      x ≤ 2 * x := by omega
+      _ ≤ y := Nat.le_of_lt hD.2
   rw [princessRosesHelper_equiv_nimHeap_six_iff_valueSix hxy hyz, Nat.odd_iff, Nat.odd_iff,
     Nat.even_iff]
   constructor
@@ -370,9 +374,13 @@ public theorem princessRosesHelper_equiv_nimHeap_six_iff_of_mem_D (x y z : ℕ) 
 -- For `x ≤ y ≤ z` with `z ≥ x + y` and `y > 2x` (the region `D`), `[x, y, z]` has value seven
 -- exactly when it has parity `[O, O, O]` (Theorem 13, eighth bullet). It is public for the
 -- statement of Theorem 13 about the region `D`.
-public theorem princessRosesHelper_equiv_nimHeap_seven_iff_of_mem_D (x y z : ℕ) (hxy : x ≤ y)
+public theorem princessRosesHelper_equiv_nimHeap_seven_iff_of_mem_D (x y z : ℕ)
     (hyz : y ≤ z) (hD : x + y ≤ z ∧ 2 * x < y) :
     Equiv (princessRosesHelper (x, y, z)) (nimHeap 7) ↔ Odd x ∧ Odd y ∧ Odd z := by
+  have hxy : x ≤ y := by
+    calc
+      x ≤ 2 * x := by omega
+      _ ≤ y := Nat.le_of_lt hD.2
   rw [princessRosesHelper_equiv_nimHeap_seven_iff_valueSeven hxy hyz, Nat.odd_iff, Nat.odd_iff,
     Nat.odd_iff]
   exact ⟨fun ⟨_, _, h⟩ => h, fun h => ⟨hD.1, hD.2, h⟩⟩

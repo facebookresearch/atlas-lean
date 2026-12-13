@@ -48,13 +48,13 @@ example : complexityL 2 100 = 8 := by
   have hform : twoComplexityAddTwoForm 6 100 :=
     twoComplexityAddTwoForm_two_pow_add_two_pow_add_two_pow (a := 5) (b := 2)
       (by decide) (by decide) (by decide)
-  exact complexityL_eq_add_two_of_form 6 100 (by decide) (by decide) (by decide) (by decide) hform
+  exact complexityL_eq_add_two_of_form 6 100 (by decide) hform
 
 -- At the upper endpoint, five concrete set bits force a cost of at least 16.
 -- Two copies of a build of 100 attain that cost.
 example : complexityL 2 10000 = 16 := by
   have hlower := logb_two_add_two_le_of_five_powers 10000 {4, 8, 9, 10, 13}
-    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
   have hlog : (13 : ℝ) < Real.logb 2 (10000 : ℕ) := calc
     (13 : ℝ) = Real.logb 2 ((2 : ℝ) ^ (13 : ℕ)) := by
       rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2), mul_one]

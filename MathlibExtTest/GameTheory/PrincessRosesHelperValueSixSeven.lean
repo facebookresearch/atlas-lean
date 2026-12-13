@@ -46,17 +46,15 @@ example : Equiv (princessRosesHelper (1, 3, 4)) (nimHeap 6) ∧
     Equiv (princessRosesHelper (3, 7, 11)) (nimHeap 7) ∧
     ¬ Equiv (princessRosesHelper (1, 3, 5)) (nimHeap 6) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact (princessRosesHelper_equiv_nimHeap_six_iff_of_mem_D 1 3 4 (by decide) (by decide)
+  · exact (princessRosesHelper_equiv_nimHeap_six_iff_of_mem_D 1 3 4 (by decide)
       (by decide)).2 (by decide)
-  · exact (princessRosesHelper_equiv_nimHeap_six_iff_of_mem_D 3 7 10 (by decide) (by decide)
+  · exact (princessRosesHelper_equiv_nimHeap_six_iff_of_mem_D 3 7 10 (by decide)
       (by decide)).2 (by decide)
-  · rw [princessRosesHelper_equiv_nimHeap_seven_iff_of_mem_D 1 3 4 (by decide) (by decide)
-      (by decide)]
+  · rw [princessRosesHelper_equiv_nimHeap_seven_iff_of_mem_D 1 3 4 (by decide) (by decide)]
     decide
-  · exact (princessRosesHelper_equiv_nimHeap_seven_iff_of_mem_D 1 3 5 (by decide) (by decide)
+  · exact (princessRosesHelper_equiv_nimHeap_seven_iff_of_mem_D 1 3 5 (by decide)
       (by decide)).2 (by decide)
-  · exact (princessRosesHelper_equiv_nimHeap_seven_iff_of_mem_D 3 7 11 (by decide) (by decide)
+  · exact (princessRosesHelper_equiv_nimHeap_seven_iff_of_mem_D 3 7 11 (by decide)
       (by decide)).2 (by decide)
-  · rw [princessRosesHelper_equiv_nimHeap_six_iff_of_mem_D 1 3 5 (by decide) (by decide)
-      (by decide)]
+  · rw [princessRosesHelper_equiv_nimHeap_six_iff_of_mem_D 1 3 5 (by decide) (by decide)]
     decide

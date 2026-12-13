@@ -28,13 +28,13 @@ local instance : Fact (Nat.Prime 23) := ⟨by decide⟩
 example : ∃ x₁ y₁ x₂ y₂ : ZMod 23, x₁ ^ 2 - 5 * y₁ ^ 2 = 1 ∧ x₂ ^ 2 - 5 * y₂ ^ 2 = 1 ∧
     2 * x₁ + 2 * x₂ = 1 ∧ y₁ ≠ 0 ∧ y₂ ≠ 0 :=
   FiniteField.exists_point_of_not_isSquare_of_twentyThree_le_card (by rw [ZMod.card])
-    (by rw [ZMod.ringChar_zmod_n]; decide) (by decide) 1
+    (by decide) 1
 
 /-- Also above $a = 0$, which Poonen excludes. -/
 example : ∃ x₁ y₁ x₂ y₂ : ZMod 23, x₁ ^ 2 - 5 * y₁ ^ 2 = 1 ∧ x₂ ^ 2 - 5 * y₂ ^ 2 = 1 ∧
     2 * x₁ + 2 * x₂ = 0 ∧ y₁ ≠ 0 ∧ y₂ ≠ 0 :=
   FiniteField.exists_point_of_not_isSquare_of_twentyThree_le_card (by rw [ZMod.card])
-    (by rw [ZMod.ringChar_zmod_n]; decide) (by decide) 0
+    (by decide) 0
 
 #check @FiniteField.exists_point_of_not_isSquare_of_twentyThree_le_card
 #check @FiniteField.exists_point_of_irreducible_of_twentyThree_le_card

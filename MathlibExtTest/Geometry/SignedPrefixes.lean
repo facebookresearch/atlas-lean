@@ -77,7 +77,7 @@ private theorem exists_bounded_ordering :
       ‖∑ i ∈ Finset.univ.filter (fun i : Fin 4 => i.val < k), vector (σ i)‖ ≤ 1 := by
   obtain ⟨σ, hσ⟩ :=
     MathlibExt.Geometry.SignedPrefixesWanted.exists_ordering_of_signed_prefixes
-      ℝ 4 (by norm_num) vector total_sum 1 (by norm_num) signed_prefixes
+      ℝ 4 (by norm_num) vector total_sum 1 signed_prefixes
   refine ⟨σ, ?_, hσ⟩
   intro h
   have hb := hσ 2 (by norm_num)

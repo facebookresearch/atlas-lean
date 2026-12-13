@@ -167,21 +167,28 @@ private theorem eventually_le_step {y y' : ℝ → ℝ} {t₀ τ T K : ℝ} (ha�
   have h4 : c = a₂ / a₁ * K := by simp only [c]; ring
   linarith
 
-/-- **Comparison for distributed-delay inequalities.** For `h > 0` and a delay kernel `f` on
-`[0, h]`, let `0 ≤ a₂ < a₁`, let `y` be continuous and bounded above on `[t₀ - h, ∞)`, and let
-`y' ≤ -a₁ y + a₂ ∫₀ʰ f(s) y(t - s) ds` at every `t > t₀` off the grid points `kτ` (`τ > 0`), where
-`y` need not be differentiable. Then for every `ε > 0`, eventually `y(t) ≤ ε`.
+/-- **Comparison for distributed-delay inequalities.** Let `y`, `y'` and `f` be real-valued
+functions on `ℝ`, with real parameters `a₁`, `a₂`, `h`, `τ`, `t₀` and `B`. Assume `0 ≤ a₂ < a₁`,
+`h > 0` and `τ > 0`, and that `f` is a delay kernel (nonnegative and interval integrable on
+`[0, h]`, with integral one). Assume `y` is continuous on `[t₀ - h, ∞)` and `y(t) ≤ B` there.
+For every `k : ℕ` (including zero) and every `t ∈ (kτ, (k + 1)τ)` with `t > t₀`, assume `y`
+has derivative `y'(t)` at `t` and `y'(t) ≤ -a₁ y(t) + a₂ ∫₀ʰ f(s) y(t - s) ds`.
+Then for every `ε > 0` there is a real `T` such that `y(t) ≤ ε` for all `t ≥ T`.
+
+The general inequality comparison, including the case `a₂ = 0`, is derived here; it is not
+Lemma 2 itself.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
 pulse vaccination and distributed time delay", Journal of Biomedicine and Biotechnology 2007
 (2007), 64870, Appendix, proof of Theorem 1 (the comparison (A.4)–(A.5) with Lemma 2). -/
-theorem eventually_le_of_le_delay {y y' : ℝ → ℝ} {t₀ τ B : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 ≤ a₂)
+theorem eventually_le_of_le_delay {y y' : ℝ → ℝ} {t₀ τ B : ℝ} (ha₂ : 0 ≤ a₂)
     (ha : a₂ < a₁) (hh : 0 < h) (hτ : 0 < τ) (hf : IsDelayKernel h f)
     (hcont : ContinuousOn y (Ici (t₀ - h))) (hB : ∀ t, t₀ - h ≤ t → y t ≤ B)
     (hd : ∀ k : ℕ, ∀ t ∈ Ioo (k * τ) ((k + 1) * τ), t₀ < t → HasDerivAt y (y' t) t)
     (hle : ∀ k : ℕ, ∀ t ∈ Ioo (k * τ) ((k + 1) * τ), t₀ < t →
       y' t ≤ -a₁ * y t + a₂ * ∫ s in 0..h, f s * y (t - s)) :
     ∀ ε > 0, ∀ᶠ t in atTop, y t ≤ ε := by
+  have ha₁ : 0 < a₁ := ha₂.trans_lt ha
   intro ε hε
   set r := a₂ / a₁ with hr
   have hr0 : 0 ≤ r := div_nonneg ha₂ ha₁.le
@@ -406,10 +413,10 @@ theorem isGloballyAsymptoticallyStable_iff (ha₁ : 0 < a₁) (ha₂ : 0 ≤ a�
         rcases le_total t 0 with ht0 | ht0
         · exact hmax ⟨ht, ht0⟩
         · exact abs_le_of_abs_le_history ha₂ ha hh hf hy (fun s hs => hmax hs) ht0
-      have hup := eventually_le_of_le_delay (t₀ := 0) (B := |y s₀|) ha₁ ha₂ ha hh one_pos hf
+      have hup := eventually_le_of_le_delay (t₀ := 0) (B := |y s₀|) ha₂ ha hh one_pos hf
         hy.1.continuousOn (fun t ht => (le_abs_self _).trans (hb t (by simpa using ht)))
         (fun k t _ ht => hy.2 t ht) (fun k t _ _ => le_rfl)
-      have hlo := eventually_le_of_le_delay (y := fun t => -y t) (t₀ := 0) (B := |y s₀|) ha₁
+      have hlo := eventually_le_of_le_delay (y := fun t => -y t) (t₀ := 0) (B := |y s₀|)
         ha₂ ha hh one_pos hf (neg_isSolution hy).1.continuousOn
         (fun t ht => (neg_le_abs _).trans (hb t (by simpa using ht)))
         (fun k t _ ht => (neg_isSolution hy).2 t ht) (fun k t _ _ => le_rfl)

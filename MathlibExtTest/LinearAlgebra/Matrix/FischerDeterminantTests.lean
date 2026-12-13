@@ -278,9 +278,6 @@ theorem det_le_det_diag :
 /-- Eigenvalue bound: `1 ≤ det (diag ![2, 3]) = 6`. -/
 theorem one_le_det_diag :
     1 ≤ (Matrix.diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ).det := by
-  have hW : (Matrix.diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ).IsHermitian := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal]
   have h : (Matrix.diagonal ![2, 3] - 1 : Matrix (Fin 2) (Fin 2) ℝ).PosSemidef := by
     have h1 : (1 : Matrix (Fin 2) (Fin 2) ℝ) = Matrix.diagonal ![1, 1] := by
       ext i j
@@ -288,7 +285,7 @@ theorem one_le_det_diag :
     rw [h1, Matrix.diagonal_sub, Matrix.posSemidef_diagonal_iff]
     intro i
     fin_cases i <;> simp
-  exact Matrix.one_le_det_of_posSemidef_sub_one hW h
+  exact Matrix.one_le_det_of_posSemidef_sub_one h
 
 /-- Equality case with `B = 0`: `det [[A, 0], [0, D]] = det A * det D`. -/
 theorem fischer_eq_zero_block :

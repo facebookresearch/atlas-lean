@@ -167,8 +167,8 @@ public theorem prime_dvd_sum_compositions_prod_pow {p : ℕ} (hp : p.Prime) (hp2
   split <;> simp
 
 /-- **Vishwakarma–Singh congruence for ordered partitions, linear case.** Let $p$ be an odd
-prime and let $k, s$ be positive integers with $s \le p - 2$ and $k \equiv 1 \pmod{p(p-1)}$.
-Let $\mu = \lfloor ks/(p - 1) \rfloor$. Then
+prime and let $k, s$ be natural numbers with $0 < s \le p - 2$ and $k \equiv 1 \pmod{p(p-1)}$.
+The congruence implies $k > 0$ since $p(p-1) > 1$. Let $\mu = \lfloor ks/(p - 1) \rfloor$. Then
 
 $$\sum_{j=1}^{\mu} \sum_{\omega} \omega_1 \cdots \omega_s \equiv 0 \pmod{p},$$
 
@@ -183,13 +183,21 @@ Source: Chandan Kumar Vishwakarma and Rajesh P. Singh, *A Congruence Identity on
 Partitions Using Permutation Polynomials*, INTEGERS 24 (2024), Article A12, Corollary 2
 (`integers-2024-A12-cor-2`). -/
 public theorem prime_dvd_sum_compositions_prod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {k s : ℕ} (hk : 0 < k) (hs : 0 < s) (hsp : s ≤ p - 2) (hkcong : k ≡ 1 [MOD p * (p - 1)]) :
+    {k s : ℕ} (hs : 0 < s) (hsp : s ≤ p - 2) (hkcong : k ≡ 1 [MOD p * (p - 1)]) :
     p ∣ ∑ j ∈ Finset.Icc 1 (k * s / (p - 1)),
       ∑ ω ∈ (Fintype.piFinset fun _ : Fin s => Finset.Icc 1 k).filter
           (fun ω => ∑ i, ω i = j * (p - 1)),
         ∏ i, ω i := by
   have hp₁ : 2 ≤ p - 1 := by
     have := hp.two_le
+    omega
+  have hk : 0 < k := by
+    apply Nat.pos_of_ne_zero
+    intro hk₀
+    have hm : 1 < p * (p - 1) :=
+      lt_of_lt_of_le (by omega) (Nat.le_mul_of_pos_left _ hp.pos)
+    have hmod : k % (p * (p - 1)) = 1 % (p * (p - 1)) := hkcong
+    rw [hk₀, Nat.zero_mod, Nat.mod_eq_of_lt hm] at hmod
     omega
   have hnot : ¬ (p - 1) ∣ (1 : ℕ) := by
     intro hdiv

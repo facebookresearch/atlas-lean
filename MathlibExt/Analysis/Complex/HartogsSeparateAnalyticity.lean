@@ -1260,13 +1260,14 @@ private theorem hartogs_eventually_uniform_of_submean_global
   exact (lt_of_mul_lt_mul_left hlt hV.le).le
 
 /-- **Hartogs' lemma for sub-mean-value functions.** Let $n \in \mathbb{N}$, $c \in \mathbb{C}^n$,
-$R > 0$ and $C \ge 0$. For $\rho \ge 0$ write
+$R > 0$ and $C \in \mathbb{R}$. For $\rho \ge 0$ write
 $\overline{P}(c, \rho) = \{x \in \mathbb{C}^n : |x_j - c_j| \le \rho \text{ for all } j\}$ for the
 closed polydisc, and for $x \in \mathbb{C}^n$ and $w \in \mathbb{C}$ write $x_{j \leftarrow w}$
 for $x$ with its $j$-th coordinate replaced by $w$. Let $(u_k)_{k \in \mathbb{N}}$ be real-valued
 functions on $\mathbb{C}^n$ such that each $u_k$ is continuous on $\overline{P}(c, R)$,
 $0 \le u_k(x) \le C$ for all $k$ and all $x \in \overline{P}(c, R)$, and $u_k(x) \to 0$ as
-$k \to \infty$ for every $x \in \overline{P}(c, R)$. Suppose moreover that for every $k$, every
+$k \to \infty$ for every $x \in \overline{P}(c, R)$. The bounds imply $C \ge 0$ by taking
+$k = 0$ and $x = c$. Suppose moreover that for every $k$, every
 $x \in \overline{P}(c, R)$, every coordinate $j$ and every $r > 0$ such that
 $x_{j \leftarrow z} \in \overline{P}(c, R)$ for all $z$ with $|z - x_j| \le r$,
 $$u_k(x) \le \frac{1}{2\pi} \int_0^{2\pi} u_k(x_{j \leftarrow x_j + r e^{i\theta}}) \, d\theta.$$
@@ -1278,7 +1279,6 @@ theorem hartogs_eventually_uniform_of_submean
     (hR : 0 < R)
     (hu : ∀ k, ContinuousOn (u k) (closedBall c R))
     (hu0 : ∀ k x, x ∈ closedBall c R → 0 ≤ u k x)
-    (hC : 0 ≤ C)
     (hub : ∀ k x, x ∈ closedBall c R → u k x ≤ C)
     (hlim : ∀ x ∈ closedBall c R,
       Tendsto (fun k ↦ u k x) atTop (nhds 0))
@@ -1289,6 +1289,8 @@ theorem hartogs_eventually_uniform_of_submean
         Real.circleAverage (fun z ↦ u k (Function.update x i z)) (x i) r)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ k in atTop, ∀ x ∈ closedBall c (R / 4), u k x ≤ ε := by
+  have hc : c ∈ closedBall c R := mem_closedBall_self hR.le
+  have hC : 0 ≤ C := (hu0 0 c hc).trans (hub 0 c hc)
   let K : Set (Fin n → ℂ) := closedBall c R
   let uk : ℕ → C(K, ℝ) := fun k ↦
     ⟨K.domRestrict (u k), (hu k).domRestrict⟩
@@ -1437,7 +1439,6 @@ private theorem hartogs_pi_all {n : ℕ} {f : (Fin n → ℂ) → ℂ}
       let Q : ℝ := s⁻¹ * W
       have hQ : 0 < Q := mul_pos (inv_pos.mpr hs) hW
       let C : ℝ := Real.posLog (m : ℝ) + Real.posLog Q
-      have hC : 0 ≤ C := add_nonneg Real.posLog_nonneg Real.posLog_nonneg
       have hu_bound (k : ℕ) (z : Fin n → ℂ)
           (hz : z ∈ closedBall z₀ 2) : u k z ≤ C := by
         let j : ℕ := k + 1
@@ -1575,7 +1576,7 @@ private theorem hartogs_pi_all {n : ℕ} {f : (Fin n → ℂ) → ℂ}
           _ = _ := by rfl
       have huniform := hartogs_eventually_uniform_of_submean
         (u := u) (c := z₀) (R := 2) (C := C) (by norm_num)
-        hu_cont (fun k z _hz ↦ hu0 k z) hC hu_bound
+        hu_cont (fun k z _hz ↦ hu0 k z) hu_bound
         (fun z _hz ↦ hu_lim z) hu_circle
         (Real.log_pos (by norm_num : (1 : ℝ) < 2))
       have huniform' : ∀ᶠ k in atTop,

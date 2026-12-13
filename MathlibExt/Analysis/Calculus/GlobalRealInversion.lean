@@ -27,17 +27,20 @@ open Set Filter Topology Function
 
 namespace RealAnalysis
 
-/-- **Bijectivity from a uniform positive lower derivative bound.** Let $f:\mathbb R\to\mathbb R$
-be differentiable, and suppose $k>0$ satisfies $f'(x)\ge k$ at every $x\in\mathbb R$. Then $f$ is
-both injective and surjective.
+/-- **Bijectivity from a uniform positive lower derivative bound.** Suppose
+$f:\mathbb R\to\mathbb R$ and $k>0$ satisfy `k ≤ deriv f x` for every $x\in\mathbb R$.
+Then $f$ is both injective and surjective. The bound forces $f$ to be differentiable everywhere,
+since `deriv` is zero at points of nondifferentiability.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 4.4.7(a), §4.4, p. 179,
 <https://www.jirka.org/ra/>; Lebl assumes $f$ is $C^1$, while the conclusion without continuity of
 the derivative is derived here. -/
-theorem bijective_of_deriv_lower_bound {f : ℝ → ℝ} (hd : Differentiable ℝ f) {k : ℝ}
+theorem bijective_of_deriv_lower_bound {f : ℝ → ℝ} {k : ℝ}
     (hk : 0 < k) (hb : ∀ x, k ≤ deriv f x) : Bijective f := by
+  have hpos (x : ℝ) : 0 < deriv f x := hk.trans_le (hb x)
+  have hd : Differentiable ℝ f := fun x => differentiableAt_of_deriv_ne_zero (hpos x).ne'
   have hsec := mul_sub_le_image_sub_of_le_deriv hd hb
-  refine ⟨(strictMono_of_deriv_pos fun x => hk.trans_le (hb x)).injective, hd.continuous.surjective
+  refine ⟨(strictMono_of_deriv_pos hpos).injective, hd.continuous.surjective
     (tendsto_atTop.mpr fun y => ?_) (tendsto_atBot.mpr fun y => ?_)⟩
   · filter_upwards [eventually_ge_atTop (0 : ℝ), eventually_ge_atTop ((y - f 0) / k)] with x hx hy
     linarith [(div_le_iff₀ hk).mp hy, hsec hx]
@@ -55,7 +58,7 @@ theorem exists_contDiff_inverse_of_deriv_lower_bound {f : ℝ → ℝ} (hf : Con
     ∃ g : ℝ → ℝ, ContDiff ℝ 1 g ∧ LeftInverse g f ∧ RightInverse g f := by
   have hd := hf.differentiable one_ne_zero
   have hm := strictMono_of_deriv_pos fun x => hk.trans_le (hb x)
-  let e := (hm.orderIsoOfSurjective f (bijective_of_deriv_lower_bound hd hk hb).2).toHomeomorph
+  let e := (hm.orderIsoOfSurjective f (bijective_of_deriv_lower_bound hk hb).2).toHomeomorph
   refine ⟨e.symm, e.contDiff_symm_deriv (f' := deriv f) (fun x => (hk.trans_le (hb x)).ne')
     (fun x => (hd x).hasDerivAt) hf, e.symm_apply_apply, e.apply_symm_apply⟩
 

@@ -180,9 +180,7 @@ private theorem hasDerivAt_rescaled_growth {f : ℝ → ℝ} (hf : ContDiff ℝ 
     simpa using! (((hf.differentiable (by norm_num)) (z - sqrt t * y)).hasDerivAt.comp z
       ((hasDerivAt_id' z).sub_const (sqrt t * y))).const_mul (heatKernel ℝ 1 y)
 
-/-- Spatial differentiation commutes with heat evolution for exponentially growing
-`C¹` data whose derivative also has exponential growth, including the time extension. -/
-theorem heatSolution_hasDerivAt_deriv_of_exp_growth {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
+private theorem heatSolution_hasDerivAt_deriv_of_exp_growth_aux {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (hg : HasExpGrowth f) (hdg : HasExpGrowth (deriv f)) (t x : ℝ) :
     HasDerivAt (heatSolution f t) (heatSolution (deriv f) t x) x := by
   by_cases ht : 0 < t
@@ -194,11 +192,49 @@ theorem heatSolution_hasDerivAt_deriv_of_exp_growth {f : ℝ → ℝ} (hf : Cont
     rw [he, heatSolution_of_nonpos _ (le_of_not_gt ht)]
     exact (hf.differentiable (by norm_num) x).hasDerivAt
 
+/-- Spatial differentiation commutes with heat evolution at every real time for `C¹` data
+whose derivative has at most exponential growth. The data itself then has at most
+exponential growth by the mean value inequality. -/
+theorem heatSolution_hasDerivAt_deriv_of_exp_growth {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
+    (hdg : HasExpGrowth (deriv f)) (t x : ℝ) :
+    HasDerivAt (heatSolution f t) (heatSolution (deriv f) t x) x := by
+  have hg : HasExpGrowth f := by
+    obtain ⟨M, c, hM, hc, hderiv⟩ := hdg
+    have hc' : 0 ≤ c + 1 := add_nonneg hc zero_le_one
+    refine ⟨|f 0| + M, c + 1, add_nonneg (abs_nonneg _) hM, hc', fun y => ?_⟩
+    have hdiff : Differentiable ℝ f := hf.differentiable (by norm_num)
+    have hbound : ∀ z ∈ Icc (-|y|) |y|, ‖deriv f z‖ ≤ M * exp (c * |y|) := by
+      intro z hz
+      rw [Real.norm_eq_abs]
+      exact (hderiv z).trans (mul_le_mul_of_nonneg_left
+        (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (abs_le.mpr hz) hc)) hM)
+    have h0 : (0 : ℝ) ∈ Icc (-|y|) |y| := ⟨neg_nonpos.mpr (abs_nonneg _), abs_nonneg _⟩
+    have hy : y ∈ Icc (-|y|) |y| := ⟨neg_abs_le _, le_abs_self _⟩
+    have hsub : |f y - f 0| ≤ M * exp (c * |y|) * |y| := by
+      simpa only [Real.norm_eq_abs, sub_zero] using
+        (convex_Icc (𝕜 := ℝ) (-|y|) |y|).norm_image_sub_le_of_norm_deriv_le
+          (fun z _ => hdiff z) hbound h0 hy
+    have hyexp : |y| ≤ exp |y| := by linarith [Real.add_one_le_exp (|y|)]
+    have hf0 : |f 0| ≤ |f 0| * exp ((c + 1) * |y|) := by
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left
+        (one_le_exp (mul_nonneg hc' (abs_nonneg y))) (abs_nonneg (f 0))
+    have hrate : (c + 1) * |y| = c * |y| + |y| := by rw [add_mul, one_mul]
+    calc
+      |f y| ≤ |f y - f 0| + |f 0| := by
+        simpa only [sub_add_cancel] using abs_add_le (f y - f 0) (f 0)
+      _ ≤ M * exp (c * |y|) * |y| + |f 0| := add_le_add hsub le_rfl
+      _ ≤ M * exp (c * |y|) * exp |y| + |f 0| * exp ((c + 1) * |y|) :=
+        add_le_add (mul_le_mul_of_nonneg_left hyexp (mul_nonneg hM (exp_pos _).le)) hf0
+      _ = (|f 0| + M) * exp ((c + 1) * |y|) := by
+        rw [mul_assoc, ← exp_add, ← hrate]
+        ring
+  exact heatSolution_hasDerivAt_deriv_of_exp_growth_aux hf hg hdg t x
+
 /-- The spatial derivative recovers the initial derivative for exponential growth. -/
 theorem heatSolution_deriv_tendsto_zero_of_exp_growth {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (hg : HasExpGrowth f) (hdg : HasExpGrowth (deriv f)) (x : ℝ) :
     Tendsto (fun t => deriv (heatSolution f t) x) (𝓝[>] 0) (𝓝 (deriv f x)) := by
-  simp_rw [(heatSolution_hasDerivAt_deriv_of_exp_growth hf hg hdg _ _).deriv]
+  simp_rw [(heatSolution_hasDerivAt_deriv_of_exp_growth_aux hf hg hdg _ _).deriv]
   exact heatSolution_tendsto_zero_of_exp_growth hf.continuous_deriv_one hdg x
 
 /-- Strictly positive exponentially growing continuous data remain positive. -/

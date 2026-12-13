@@ -23,7 +23,7 @@ example : (28 : ℤ) = 2 * 14 ∧ (57 : ℤ) = 2 * 28 + 1 ∧
     rw [orderOf_eq_iff (by norm_num)]
     decide
   have h := mersenne_reciprocal_block_recurrence 3 (by norm_num)
-    (by rw [hord]; decide) 1 1 (by decide) (by decide) (by rw [hord]; decide) (by decide)
+    (by rw [hord]; decide) 1 1 (by decide) (by rw [hord]; decide) (by decide)
   rw [hord] at h
   exact ⟨h.2.1 rfl 1 (by decide), h.2.1 rfl 2 (by decide),
     h.2.1 rfl 3 (by decide), h.2.2⟩
@@ -36,7 +36,7 @@ example : (64 : ℤ) = 2 * 32 ∧ (129 : ℤ) = 2 * 64 + 1 ∧ (258 : ℤ) = 2 *
     rw [orderOf_eq_iff (by norm_num)]
     decide
   have h := mersenne_reciprocal_block_recurrence 5 (by norm_num)
-    (by rw [hord]; decide) 3 2 (by decide) (by decide) (by rw [hord]; decide) (by decide)
+    (by rw [hord]; decide) 3 2 (by decide) (by rw [hord]; decide) (by decide)
   rw [hord] at h
   exact ⟨h.1 1 (by decide), h.1 2 (by decide), h.1 3 (by decide),
     h.1 4 (by decide), h.1 5 (by decide), h.2.2⟩

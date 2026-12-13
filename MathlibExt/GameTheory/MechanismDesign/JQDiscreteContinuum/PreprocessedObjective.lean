@@ -147,7 +147,8 @@ theorem truncated_virtualObjective_le_hybrid {ι : Type*} (s : Finset ι) (r : �
 
 /- Apply the checked dilation and tail-loss bound to the actual curves, then
 remove exactly the inactive factors. The input tail budgets are those of the
-checked preprocessing loss result (Lemma 30 and the two potential bounds). -/
+checked preprocessing loss result (Lemma 30 and the two potential bounds).
+The tail bound at `2` supplies nonnegativity of `A` on `t`. -/
 theorem discreteP1Objective_le_preprocessed_add {ι : Type*} {s t : Finset ι}
     {r : ι → ℝ → ℝ} {A B : ι → ℝ} {ε γ : ℝ} (hst : s ⊆ t)
     (hε0 : 0 < ε) (hε1 : ε < 1) (hγ : 1 < γ)
@@ -158,7 +159,7 @@ theorem discreteP1Objective_le_preprocessed_add {ι : Type*} {s t : Finset ι}
     (hdrop : ∀ i ∈ t, i ∉ s → let a := virtualQuantile (r i) (1 + ε)
       a = 0 ∨ r i a ≤ (1 + ε) * a)
     (h30₂ : ∀ i ∈ t, ∫ x in Ioi (2 : ℝ), (1 - virtualCDF (r i) x) ≤ A i)
-    (hA : ∀ i ∈ t, 0 ≤ A i) (hpot₂ : ∑ i ∈ t, Real.log (1 + A i) ≤ R 2)
+    (hpot₂ : ∑ i ∈ t, Real.log (1 + A i) ≤ R 2)
     (h30u : ∀ i ∈ t, ∫ x in Ioi (Rinv ε), (1 - virtualCDF (r i) x) ≤ B i)
     (hB : ∀ i ∈ t, 0 ≤ B i) (hpotu : ∑ i ∈ t, Real.log (1 + B i) ≤ ε) :
     let dil i := dilateCurve (r i) (1 + ε) (Rinv ε) (virtualQuantile (r i) (1 + ε))
@@ -173,7 +174,7 @@ theorem discreteP1Objective_le_preprocessed_add {ι : Type*} {s t : Finset ι}
     change (virtualLaw (r i)).real (Ici x) = 1 - (virtualLaw (r i)).real (Iio x)
     rw [virtualLaw_real_Ici (hr i hi), virtualLaw_real_Iio (hr i hi), sub_sub_cancel]
   have hLoss := preprocessing_loss_dilateCurve t hε0 hε1 hr hr1 ha1
-    (fun i hi' => hi i hi' (by norm_num)) h30₂ hA hpot₂
+    (fun i hi' => hi i hi' (by norm_num)) h30₂ hpot₂
     (fun i hi' => hi i hi' (zero_lt_one.trans hu).le) h30u hB hpotu
   have hdropInt : (∫ x in Ioc (1 : ℝ) (Rinv ε), (1 - hybridCDFProduct t dil x)) =
       ∫ x in Ioc (1 : ℝ) (Rinv ε), (1 - hybridCDFProduct s dil x) := by
@@ -212,7 +213,7 @@ theorem discreteP1Objective_le_terminal_add {t : Finset ℕ} {r : ℕ → ℝ �
     (hdrop : ∀ i ∈ t, i ∉ S.1.s → let a := virtualQuantile (r i) (1 + ε)
       a = 0 ∨ r i a ≤ (1 + ε) * a)
     (h30₂ : ∀ i ∈ t, ∫ x in Ioi (2 : ℝ), (1 - virtualCDF (r i) x) ≤ A i)
-    (hA : ∀ i ∈ t, 0 ≤ A i) (hpot₂ : ∑ i ∈ t, Real.log (1 + A i) ≤ R 2)
+    (hpot₂ : ∑ i ∈ t, Real.log (1 + A i) ≤ R 2)
     (h30u : ∀ i ∈ t, ∫ x in Ioi (Rinv ε), (1 - virtualCDF (r i) x) ≤ B i)
     (hB : ∀ i ∈ t, 0 ≤ B i) (hpotu : ∑ i ∈ t, Real.log (1 + B i) ≤ ε)
     (hm : ObjectiveStepMargin vs gs κ δ Ds) (hDs : 0 < Ds)
@@ -223,7 +224,7 @@ theorem discreteP1Objective_le_terminal_add {t : Finset ℕ} {r : ℕ → ℝ �
         R U.γ = R S.1.γ + potTotalT vv S.1 ∧
         discreteP1Objective t r ≤ contValue U.γ + 5 * ε := by
   have hLoss := discreteP1Objective_le_preprocessed_add hst hε0 hε1 S.2.2.2.1
-    hr hcont hr0 hr1 ha1 hdrop h30₂ hA hpot₂ h30u hB hpotu
+    hr hcont hr0 hr1 ha1 hdrop h30₂ hpot₂ h30u hB hpotu
   have he := funext hprep
   change discreteP1Objective t r ≤ hybridP1Objective S.1.s
     (fun i => dilateCurve (r i) (1 + ε) (Rinv ε) (virtualQuantile (r i) (1 + ε))) S.1.γ +
@@ -246,7 +247,7 @@ theorem discreteP1Objective_le_prepared_terminal_add {s t : Finset ℕ} {r : ℕ
     (hs1 : ∀ i ∈ s, ∀ x > 1, sellQuantile (r i) x < 1)
     (hC2 : ∀ x > 1, ∑ i ∈ t, buyerPot (r i) x ≤ R x)
     (h30₂ : ∀ i ∈ t, ∫ x in Ioi (2 : ℝ), (1 - virtualCDF (r i) x) ≤ A i)
-    (hA : ∀ i ∈ t, 0 ≤ A i) (hpot₂ : ∑ i ∈ t, Real.log (1 + A i) ≤ R 2)
+    (hpot₂ : ∑ i ∈ t, Real.log (1 + A i) ≤ R 2)
     (h30u : ∀ i ∈ t, ∫ x in Ioi (Rinv ε), (1 - virtualCDF (r i) x) ≤ B i)
     (hB : ∀ i ∈ t, 0 ≤ B i) (hpotu : ∑ i ∈ t, Real.log (1 + B i) ≤ ε)
     (hm : ObjectiveStepMargin vs gs κ (slackParam ε (prepPot s r ε)) Ds) (hDs : 0 < Ds)
@@ -273,7 +274,7 @@ theorem discreteP1Objective_le_prepared_terminal_add {s t : Finset ℕ} {r : ℕ
     · exact Or.inr (not_lt.mp fun hstrict => hn ((hkeep i hi).mpr ⟨h0, hstrict⟩))
   obtain ⟨N, hN, _, hR, hobj⟩ := discreteP1Objective_le_terminal_add hε0 hε1
     ⟨prepStateT s r ε, hG⟩ hst (fun _ => rfl) hr hcont hr0 hr1 ha1 hdrop
-    h30₂ hA hpot₂ h30u hB hpotu hm hDs hvs hgs hκ
+    h30₂ hpot₂ h30u hB hpotu hm hDs hvs hgs hκ
   exact ⟨N, hG, hN, hR, hobj⟩
 
 end MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum

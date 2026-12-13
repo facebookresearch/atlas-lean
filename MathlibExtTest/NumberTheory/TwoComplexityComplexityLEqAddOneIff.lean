@@ -61,8 +61,7 @@ example : complexityL 2 32 = 5 ∧ (∃ t : ℕ, 1 ≤ t ∧ t ≤ 4 ∧ 32 = 2 
     complexity_eq_of_enumeration (buildSixteen.mul CanBuild.base) (by decide)
   refine ⟨h32, ⟨4, by decide, by decide, by decide⟩, ?_⟩
   intro hform
-  have hc := complexityL_eq_add_two_of_form 4 32
-    (by decide) (by decide) (by decide) (by decide) hform
+  have hc := complexityL_eq_add_two_of_form 4 32 (by decide) hform
   omega
 
 -- In (8, 16], 14 = 8 + 4 + 2 has a minimal five-copy build: ((2 * 2 + 2) * 2) + 2.

@@ -42,7 +42,7 @@ example : filePlacementBlock 2 [1, 4, 4] {(0, 0), (1, 3), (2, 2)} 1 (1, 3) =
 -- The leftmost column is partial, but the other column can use either row.
 example : ∑ F ∈ filePlacementBlock 2 [1, 2] {(0, 0), (1, 1)} 0 (0, 0),
     filePlacementWeight 2 F = 0 := by
-  refine sum_filePlacementWeight_block 2 (by decide) [1, 2] ?_ _ (by decide) (by decide) 0 (0, 0) ?_
+  refine sum_filePlacementWeight_block 2 (by decide) [1, 2] ?_ _ (by decide) 0 (0, 0) ?_
   · unfold IsSingletonBoard
     decide
   · refine ⟨by decide, ?_, by decide, by decide, by simp⟩
@@ -59,9 +59,6 @@ example : ∑ F ∈ filePlacementBlock 2 [1, 3, 4, 4] {(0, 0), (1, 2), (2, 3), (
   · unfold IsSingletonBoard
     decide
   · rw [filePlacements, Finset.mem_filter, Finset.mem_powerset]
-    decide
-  · simp only [levelRookPlacements, Finset.mem_filter, not_and]
-    intro _
     decide
   · refine ⟨by decide, ?_, by decide, by decide, ?_⟩
     · intro k hk

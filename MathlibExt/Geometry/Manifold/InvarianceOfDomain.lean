@@ -688,24 +688,28 @@ private theorem invDom_dimension_lt {m n : ℕ} (hmn : m < n)
 section Dimension
 
 /--
-If nonempty open `s ⊂ ℝ^m` and `t ⊂ ℝ^n` are homeomorphic as subtypes, then `m = n`. Source:
-L. E. J. Brouwer, Beweis der Invarianz der Dimensionenzahl, Math. Ann. 70 (1911), 161–165, DOI
-10.1007/BF01461154; Munkres, Topology; Hatcher, Alg Top 2B.1; Lean states Euclidean open-subset
-finite-dimensional specialization with nonempty `IsOpen s, t` and `s ≃ₜ t`.
+If nonempty open `s ⊂ ℝ^m` and `t ⊂ ℝ^n` are homeomorphic as subtypes, then `m = n`.
+Only `s` needs an explicit nonemptiness hypothesis: the homeomorphism carries a point of `s`
+to a point of `t`.
 
+Sources: L. E. J. Brouwer, Beweis der Invarianz der Dimensionenzahl, Math. Ann. 70 (1911),
+161–165, DOI 10.1007/BF01461154; Munkres, Topology; Hatcher, Algebraic Topology, Theorem 2.26.
 -/
 public theorem invarianceOfDimension
     {m n : ℕ}
     {s : Set (EuclideanSpace ℝ (Fin m))} {t : Set (EuclideanSpace ℝ (Fin n))}
     (hs_open : IsOpen s) (ht_open : IsOpen t)
-    (hs_nonempty : s.Nonempty) (ht_nonempty : t.Nonempty)
+    (hs_nonempty : s.Nonempty)
     (h_homeo : Nonempty (s ≃ₜ t)) :
     m = n := by
+  obtain ⟨φ⟩ := h_homeo
+  have ht_nonempty : t.Nonempty := by
+    obtain ⟨x, hx⟩ := hs_nonempty
+    exact ⟨(φ ⟨x, hx⟩).val, (φ ⟨x, hx⟩).property⟩
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
-  · exact invDom_dimension_lt hlt ht_open ht_nonempty h_homeo
-  · obtain ⟨φ⟩ := h_homeo
-    exact invDom_dimension_lt hgt hs_open hs_nonempty ⟨φ.symm⟩
+  · exact invDom_dimension_lt hlt ht_open ht_nonempty ⟨φ⟩
+  · exact invDom_dimension_lt hgt hs_open hs_nonempty ⟨φ.symm⟩
 
 end Dimension
 

@@ -1,6 +1,6 @@
 # The smoothed max-type function has a Lipschitz gradient
 
-Let $E, F$ be finite-dimensional real inner product spaces, $A : E \to F$ linear, $Q \subseteq F$ nonempty, compact and convex, $\varphi$ continuous and convex on $Q$, $d$ continuous and $\sigma$-strongly convex on $Q$ with $\sigma > 0$, and $\mu > 0$. Then the [smoothed max-type function](smoothed-max.md) $f_\mu$ is convex and differentiable, and
+Let $E, F$ be finite-dimensional real inner product spaces, $A : E \to F$ linear, $Q \subseteq F$ nonempty and compact, $\varphi$ continuous and convex on $Q$ (so $Q$ is convex), $d$ continuous and $\sigma$-strongly convex on $Q$ with $\sigma > 0$, and $\mu > 0$. Then the [smoothed max-type function](smoothed-max.md) $f_\mu$ is convex and differentiable, and
 
 $$
 \|\nabla f_\mu(x) - \nabla f_\mu(y)\| \le \frac{\|A\|^2}{\mu \sigma} \|x - y\| \qquad (x, y \in E).

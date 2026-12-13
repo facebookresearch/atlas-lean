@@ -56,7 +56,6 @@ example : Real.logb 2 62 + 2 ≤ (complexityL 2 62 : ℝ) := by
   · decide
   · decide
   · decide
-  · decide
 
 -- The second power of six is independently a sum of two powers of two.
 example : complexityL 2 36 = 6 :=
@@ -68,7 +67,7 @@ example : (216 : ℕ).bitIndices = [3, 4, 6, 7] := by decide
 -- At the upper endpoint, the displayed five powers and an explicit product give matching costs.
 example : complexityL 2 279936 = 21 := by
   have hlower := logb_two_add_two_le_of_five_powers 279936 {7, 8, 10, 14, 18}
-    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
   have hlog : ((18 : ℕ) : ℝ) < Real.logb 2 (279936 : ℕ) := by
     rw [Real.lt_logb_iff_rpow_lt (by norm_num) (by norm_num), Real.rpow_natCast]
     norm_num

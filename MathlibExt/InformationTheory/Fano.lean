@@ -212,7 +212,6 @@ theorem fano_inequality_general
   rw [hC] at hS
   linarith
 
-set_option linter.unusedDecidableInType false in
 /--
 **Fano's inequality.** Let $\alpha$ and $\beta$ be finite nonempty sets with $|\alpha| \ge 2$, let
 $p : \alpha \times \beta \to \mathbb{R}$ satisfy $p(a, b) > 0$ for all $a, b$ and
@@ -222,13 +221,13 @@ $g$ guesses wrong, and let $H(X \mid Y) = -\sum_{a, b} p(a, b) \log (p(a, b) / p
 $\log$ is the natural logarithm. Then
 $$H(X \mid Y) \le -P_e \log P_e - (1 - P_e) \log (1 - P_e) + P_e \log (|\alpha| - 1).$$
 
+Nonemptiness follows from the cardinality bound for $\alpha$ and normalization for $\beta$.
+
 Source: R. M. Fano, Transmission of Information, MIT Press (1961).
 Proves `Wanted` entry `fano_inequality`.
-It follows from `fano_inequality_general`; the unused `[DecidableEq β]` keeps the source's shape.
 -/
 theorem fano_inequality
-    {α β : Type*} [Fintype α] [Fintype β] [Nonempty α] [Nonempty β]
-    [DecidableEq α] [DecidableEq β]
+    {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α]
     (p : α → β → ℝ)
     (hp_pos : ∀ a b, 0 < p a b)
     (hp_sum : ∑ a : α, ∑ b : β, p a b = 1)
@@ -238,7 +237,12 @@ theorem fano_inequality
     let Pe : ℝ := ∑ b : β, ∑ a : α, if g b ≠ a then p a b else 0
     let HXY : ℝ := -(∑ a : α, ∑ b : β, p a b * Real.log (p a b / pY b))
     HXY ≤ -Pe * Real.log Pe - (1 - Pe) * Real.log (1 - Pe)
-      + Pe * Real.log ((Fintype.card α - 1 : ℕ) : ℝ) :=
-  fano_inequality_general p hp_pos hp_sum g hcard
+      + Pe * Real.log ((Fintype.card α - 1 : ℕ) : ℝ) := by
+  have : Nonempty α := Fintype.card_pos_iff.mp (by omega)
+  have : Nonempty β := by
+    by_contra h
+    have : IsEmpty β := not_nonempty_iff.mp h
+    simp at hp_sum
+  exact fano_inequality_general p hp_pos hp_sum g hcard
 
 end MathlibExt.InformationTheory.Fano

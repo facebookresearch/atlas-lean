@@ -29,7 +29,6 @@ example (hB : ∀ g : ℝ → ℝ, ContinuousOn g (Set.Icc 0 1) →
   classical
   have hKc : IsCompact (Set.Icc (0 : ℝ) 1) := isCompact_Icc
   have hKcv : Convex ℝ (Set.Icc (0 : ℝ) 1) := convex_Icc 0 1
-  have hKne : (Set.Icc (0 : ℝ) 1).Nonempty := Set.nonempty_Icc.mpr zero_le_one
   have hΦne : ∀ x ∈ Set.Icc (0 : ℝ) 1, (({1 - x} : Set ℝ)).Nonempty := by
     intro x _
     exact ⟨1 - x, rfl⟩
@@ -51,7 +50,7 @@ example (hB : ∀ g : ℝ → ℝ, ContinuousOn g (Set.Icc 0 1) →
     apply IsClosed.inter
     · exact isClosed_Icc.preimage continuous_fst
     · exact isClosed_eq continuous_snd (continuous_const.sub continuous_fst)
-  exact exists_mem_self_of_brouwer hKc hKcv hKne hB hΦne hΦcv hΦK hΦgraph
+  exact exists_mem_self_of_brouwer hKc hKcv hB hΦne hΦcv hΦK hΦgraph
 
 -- Example 2: convex values are needed (counterexample with nonconvex value at 1/2)
 example : IsClosed {q : ℝ × ℝ | q.1 ∈ Set.Icc (0 : ℝ) 1 ∧

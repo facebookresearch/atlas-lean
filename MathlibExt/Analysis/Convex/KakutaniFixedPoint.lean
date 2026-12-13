@@ -333,17 +333,20 @@ private theorem exists_fixedDim_approx {E : Type*} [NormedAddCommGroup E] [Norme
   exact ⟨A, B, Λ, x, hxK, hAK, hBK, hΛnn, hΛ_sum, hx_eq_sum, hBmem, hdistA⟩
 
 /-- Kakutani's fixed-point theorem, derived from Brouwer's theorem on the same domain: let `K` be
-a nonempty compact convex subset of a finite-dimensional real normed space, and suppose every
-continuous self-map of `K` has a fixed point (Brouwer). Then every correspondence `Φ` from `K`
-to itself with nonempty convex values and closed graph has a fixed point `x ∈ Φ x`. -/
+a compact convex subset of a finite-dimensional real normed space, and suppose every continuous
+self-map of `K` has a fixed point (Brouwer). Applying this property to the identity shows that
+`K` is nonempty. Then every correspondence `Φ` from `K` to itself with nonempty convex values
+and closed graph has a fixed point `x ∈ Φ x`. -/
 theorem exists_mem_self_of_brouwer {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {K : Set E} (hKc : IsCompact K) (hKcv : Convex ℝ K)
-    (hKne : K.Nonempty)
     (hB : ∀ g : E → E, ContinuousOn g K → Set.MapsTo g K K → ∃ x ∈ K, g x = x)
     {Φ : E → Set E} (hΦne : ∀ x ∈ K, (Φ x).Nonempty) (hΦcv : ∀ x ∈ K, Convex ℝ (Φ x))
     (hΦK : ∀ x ∈ K, Φ x ⊆ K) (hΦgraph : IsClosed {q : E × E | q.1 ∈ K ∧ q.2 ∈ Φ q.1}) :
     ∃ x ∈ K, x ∈ Φ x := by
   classical
+  have hKne : K.Nonempty := by
+    obtain ⟨x, hx, _⟩ := hB id continuous_id.continuousOn (fun _ hx => hx)
+    exact ⟨x, hx⟩
   -- sequences with ε_n = 1/(n+1)
   have hεn : ∀ n : ℕ, (0 : ℝ) < 1 / ((n : ℝ) + 1) := by
     intro n
@@ -489,7 +492,7 @@ theorem exists_mem_self {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : E → Set E} (hΦne : ∀ x ∈ K, (Φ x).Nonempty) (hΦcv : ∀ x ∈ K, Convex ℝ (Φ x))
     (hΦK : ∀ x ∈ K, Φ x ⊆ K) (hΦgraph : IsClosed {q : E × E | q.1 ∈ K ∧ q.2 ∈ Φ q.1}) :
     ∃ x ∈ K, x ∈ Φ x :=
-  exists_mem_self_of_brouwer hKc hKcv hKne
+  exists_mem_self_of_brouwer hKc hKcv
     (fun _ hg hgm =>
       MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint hKc hKcv hKne hg hgm)
     hΦne hΦcv hΦK hΦgraph

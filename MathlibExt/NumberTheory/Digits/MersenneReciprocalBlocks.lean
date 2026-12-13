@@ -48,8 +48,8 @@ $N = (10^L - 1)/M$ be the repeating block of $1/M$, read as an $L$-digit integer
 zeros. For $1 \le k \le p$ let $B_k = \lfloor N / 10^{\ell (p - k)} \rfloor \bmod 10^\ell$ be
 the $k$-th block of $\ell$ digits of $N$ from the left, and extend the indices to all $j \ge 1$
 by $B_j = B_k$ where $k = ((j - 1) \bmod p) + 1$. Let $r$ and $s$ be natural numbers with
-$1 \le r \le p - 1$, $10^\ell \equiv 2^r \pmod{M}$ and $rs \equiv 1 \pmod{p}$. Then, as
-integers:
+$r \le p - 1$, $10^\ell \equiv 2^r \pmod{M}$ and $rs \equiv 1 \pmod{p}$. The lower bound
+$1 \le r$ follows from primality of $M$ and the inverse congruence. Then, as integers:
 
 (i) for every $k$ with $1 \le k \le p$, $B_{ks+1} = 2B_{(k-1)s+1} - 10^\ell$ if $k = p$,
 $B_{ks+1} = 2B_{(k-1)s+1} + 1$ if $k = p - r$, and $B_{ks+1} = 2B_{(k-1)s+1}$ otherwise;
@@ -62,7 +62,7 @@ $B_{k+1} = 2B_k + 1$ if $k = p - 1$, and $B_{k+1} = 2B_k$ otherwise;
 Source: Amitabha Tripathi, *A Note on the Decimal Expansion of Reciprocals of Mersenne Primes*,
 INTEGERS 24 (2024), Article A14, Theorem 1 (`integers-2024-A14-thm-1`). -/
 public theorem mersenne_reciprocal_block_recurrence (p : ℕ) (hM : (2 ^ p - 1).Prime)
-    (hdvd : p ∣ orderOf (10 : ZMod (2 ^ p - 1))) (r s : ℕ) (hr₁ : 1 ≤ r) (hr₂ : r ≤ p - 1)
+    (hdvd : p ∣ orderOf (10 : ZMod (2 ^ p - 1))) (r s : ℕ) (hr₂ : r ≤ p - 1)
     (hr : 10 ^ (orderOf (10 : ZMod (2 ^ p - 1)) / p) ≡ 2 ^ r [MOD 2 ^ p - 1])
     (hs : r * s ≡ 1 [MOD p]) :
     let L := orderOf (10 : ZMod (2 ^ p - 1))
@@ -84,7 +84,16 @@ public theorem mersenne_reciprocal_block_recurrence (p : ℕ) (hM : (2 ^ p - 1).
   let M := 2 ^ p - 1
   let q := 10 ^ ℓ
   change q ≡ 2 ^ r [MOD M] at hr
-  have hp : 1 < p := by omega
+  have hp : 1 < p := by
+    by_contra! h
+    have hp01 : p = 0 ∨ p = 1 := by omega
+    rcases hp01 with rfl | rfl
+    · exact Nat.not_prime_zero hM
+    · exact Nat.not_prime_one hM
+  have hr₁ : 1 ≤ r := by
+    by_contra! h
+    have hr0 : r = 0 := by omega
+    simp [hr0, Nat.ModEq, Nat.mod_eq_of_lt hp] at hs
   have hM₀ : 0 < M := hM.pos
   have hq : 0 < q := pow_pos (by decide) _
   have htwo : 2 ^ p = M + 1 := Nat.sub_add_cancel Nat.one_le_two_pow |>.symm

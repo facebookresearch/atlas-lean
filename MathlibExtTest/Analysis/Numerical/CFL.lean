@@ -83,7 +83,7 @@ example : ∃ f : ℝ → ℝ, ContDiff ℝ ∞ f ∧ Function.Periodic f 4 ∧
     ¬ Tendsto (refinedValue 1 1 stationary f) atTop (𝓝 (f (-1))) := by
   obtain ⟨f, hf, hP, hs, h⟩ := exists_periodic_nonconvergent_advection 0 4 (a := 1) (ratio := 1)
     (time := 1) (p := 4) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) stationary stationary_local
+    stationary stationary_local
   refine ⟨f, hf, hP, ?_, by simpa using h⟩
   intro k
   have hk := hs 2 k
@@ -114,7 +114,7 @@ example : ∃ f : ℝ → ℝ, ContDiff ℝ ∞ f ∧ Function.Periodic f 1 ∧
     ¬ Tendsto (refinedValue 1 (1 / 6) laxFriedrichsTwo f) atTop (𝓝 (f (-1 / 3))) := by
   obtain ⟨f, hf, hp, _, h⟩ := exists_periodic_nonconvergent_advection 1 6 (a := 2) (ratio := 1)
     (time := 1 / 6) (p := 1) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) laxFriedrichsTwo laxFriedrichsTwo_local
+    (by norm_num) laxFriedrichsTwo laxFriedrichsTwo_local
   refine ⟨f, hf, hp, ?_⟩
   convert h using 2
   norm_num

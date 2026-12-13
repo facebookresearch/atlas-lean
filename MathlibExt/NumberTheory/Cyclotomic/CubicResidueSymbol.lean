@@ -571,12 +571,12 @@ public lemma cubicResidueSymbolRaw_prime_dvd
     (hZeta : IsPrimitiveRoot zeta 3)
     (a p : NumberField.RingOfIntegers K)
     (hpPrime : Prime p)
-    (hpNeZero : p ≠ 0)
     (hNormCop :
       Nat.Coprime
         (Ideal.absNorm (Ideal.span ({p} : Set (NumberField.RingOfIntegers K)))) 3)
     (hdvd : p ∣ a) :
     cubicResidueSymbolRaw hZeta a p = 0 := by
+  have hpNeZero := hpPrime.ne_zero
   rw [cubicResidueSymbolRaw_prime hZeta a p hpPrime hpNeZero]
   have hSpanPrime :
       (Ideal.span ({p} : Set (NumberField.RingOfIntegers K))).IsPrime :=
@@ -717,7 +717,7 @@ public lemma cubicResidueSymbol_prime_dvd
     cubicResidueSymbol hZeta a p hpValid = 0 := by
   simpa [cubicResidueSymbol] using
     cubicResidueSymbolRaw_prime_dvd
-      hZeta a p hpPrime hpValid.1 hpValid.2 hdvd
+      hZeta a p hpPrime hpValid.2 hdvd
 
 public lemma cubicResidueSymbol_prime_not_dvd
     {zeta : K}

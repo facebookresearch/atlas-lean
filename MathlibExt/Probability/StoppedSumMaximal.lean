@@ -409,7 +409,6 @@ private theorem indep_predictableFiltration {Ω : Type*} {m0 : MeasurableSpace �
 /-- **Square-integrability of a stopped partial sum**, general-filtration form. -/
 theorem integrable_stopped_partialSum_sq {X : ℕ → Ω → ℝ}
     (hX_iid : ∀ i j, IdentDistrib (X i) (X j) μ μ)
-    (hX_int : Integrable (X 0) μ)
     (hX_sq_int : Integrable (fun ω => (X 0 ω) ^ 2) μ)
     (hmean : ∫ ω, X 0 ω ∂μ = 0)
     {ℱ : Filtration ℕ m0}
@@ -420,7 +419,10 @@ theorem integrable_stopped_partialSum_sq {X : ℕ → Ω → ℝ}
     Integrable (fun ω => (∑ i ∈ Finset.range (τ ω), X i ω) ^ 2) μ := by
   have hX_meas : ∀ k, Measurable (X k) :=
     fun k => (hadapt k).mono (ℱ.le (k + 1)) le_rfl
-  exact integrable_stopped_partialSum_sq_of_integrable_tau hX_iid hX_meas hX_int hX_sq_int
+  have hX_Lp : MemLp (X 0) 2 μ :=
+    (memLp_two_iff_integrable_sq (hX_meas 0).aestronglyMeasurable).mpr hX_sq_int
+  exact integrable_stopped_partialSum_sq_of_integrable_tau hX_iid hX_meas
+    (hX_Lp.integrable one_le_two) hX_sq_int
     hmean (fun k => (hIndep k).symm) hadapt hT hτ_int
 
 /-- **Square-integrability of the maximal stopped partial sum**, in v1's form:

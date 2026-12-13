@@ -423,6 +423,7 @@ private theorem stoppedValueAtTop_ae_eq_condExp_of_uniformIntegrable
     (condExp_condExp_of_le (IsStoppingTime.measurableSpace_mono hL hM hLM)
       hM.measurableSpace_le).symm).trans (condExp_congr_ae hM_eq).symm
 
+omit [SigmaFiniteFiltration μ ℱ] in
 /-- **Conditional optional stopping with UI of the stopped process.** Let $\mu$ be a probability
 measure on $\Omega$, let $(\mathcal{F}_n)_{n \in \mathbb{N}}$ be a filtration, and let
 $(f_n)_{n \in \mathbb{N}}$ be a real-valued martingale with respect to $(\mathcal{F}_n)$ and $\mu$.

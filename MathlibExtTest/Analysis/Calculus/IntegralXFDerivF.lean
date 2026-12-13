@@ -21,7 +21,7 @@ example :
   intro f
   have h : ∀ x ∈ Icc 0 π, f x = sin x / √(π / 2) :=
     fun _ hx ↦ indicator_of_mem hx _
-  apply integral_mul_mul_deriv_eq_neg_half pi_pos
+  apply integral_mul_mul_deriv_eq_neg_half
   · exact (contDiff_sin.contDiffOn.div_const _).congr h
   · simp [h 0 ⟨le_rfl, pi_pos.le⟩]
   · simp [h π ⟨pi_pos.le, le_rfl⟩]

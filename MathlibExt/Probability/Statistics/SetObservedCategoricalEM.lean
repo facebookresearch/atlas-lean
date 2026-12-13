@@ -583,16 +583,19 @@ theorem posteriorKernel_le_posteriorKernel_mapStep [Fintype ι] {S : Fin N → F
 
 /-- **The M-step keeps every observed set of positive mass.** Let $S_1, \dots, S_N$ be finite sets
 of categories, $\pi$ weights with $\pi_j \ge 0$ for every category $j$ and
-$\sum_{j \in S_i} \pi_j > 0$ for every observation $i$, and $c$ pseudo-counts with $c_j \ge 0$ and
-$N + \sum_j c_j > 0$. Then for every observation $i$ the M-step $\pi'$ satisfies
-$\sum_{j \in S_i} \pi'_j > 0$.
+$\sum_{j \in S_i} \pi_j > 0$ for every observation $i$, and $c$ pseudo-counts with $c_j \ge 0$.
+Then for every observation $i$ the M-step $\pi'$ satisfies $\sum_{j \in S_i} \pi'_j > 0$.
+The observation $i$ ensures $N > 0$, so the M-step denominator $N + \sum_j c_j$ is positive.
+When $N = 0$ there is no observation to check.
 
 Source: Y. Zheng, F. Ay, S. Keleş, "Generative modeling of multi-mapping reads with mHi-C advances
 analysis of Hi-C studies", eLife 8 (2019) e38070, Materials and methods, "mHi-C generative model
 and parameter estimation", M-step display. -/
 theorem sum_mem_mapStep_pos [Fintype ι] {S : Fin N → Finset ι} {c π : ι → ℝ} (hπ : ∀ j, 0 ≤ π j)
-    (hS : ∀ i, 0 < ∑ j ∈ S i, π j) (hc : ∀ j, 0 ≤ c j) (hD : 0 < (N : ℝ) + ∑ j, c j)
-    (i : Fin N) : 0 < ∑ j ∈ S i, mapStep S c π j := by
+    (hS : ∀ i, 0 < ∑ j ∈ S i, π j) (hc : ∀ j, 0 ≤ c j) (i : Fin N) :
+    0 < ∑ j ∈ S i, mapStep S c π j := by
+  have hN : 0 < (N : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_of_lt i.isLt)
+  have hD : 0 < (N : ℝ) + ∑ j, c j := add_pos_of_pos_of_nonneg hN (sum_nonneg fun j _ => hc j)
   have hle : ∀ j ∈ S i, responsibility S π i j / (N + ∑ j', c j') ≤ mapStep S c π j :=
     fun j _ => by
       unfold mapStep
@@ -629,7 +632,7 @@ theorem monotone_posteriorKernel_iterate [Fintype ι] {S : Fin N → Finset ι} 
     | succ t ih =>
       rw [Function.iterate_succ_apply']
       exact ⟨mapStep_nonneg ih.1 hc, sum_mapStep ih.2.2 hD,
-        sum_mem_mapStep_pos ih.1 ih.2.2 hc hD⟩
+        fun i => sum_mem_mapStep_pos ih.1 ih.2.2 hc i⟩
   refine monotone_nat_of_le_succ fun t => ?_
   simp only [Function.iterate_succ_apply']
   exact posteriorKernel_le_posteriorKernel_mapStep (inv t).1 (inv t).2.1 (inv t).2.2 hc hD

@@ -520,13 +520,14 @@ theorem strictAnti_inverseMillsRatio : StrictAnti inverseMillsRatio := by
 
 /-- The covariance of outcome and selection errors is `σ₁₂`. -/
 theorem covariance_outcomeError_selectionError {Ω : Type*}
-    [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    [MeasurableSpace Ω] {μ : Measure Ω}
     {u η : Ω → ℝ} {σ₁₁ σ₁₂ : ℝ}
     (hu : HasLaw u (gaussianReal 0 1) μ)
     (hη : HasLaw η (gaussianReal 0 1) μ)
     (hind : IndepFun u η μ) :
     cov[fun ω => σ₁₂ * u ω
       + Real.sqrt (σ₁₁ - σ₁₂ ^ 2) * η ω, u; μ] = σ₁₂ := by
+  letI : IsProbabilityMeasure μ := hu.isProbabilityMeasure
   have hu_mem : MemLp u 2 μ := memLp_of_hasLaw hu
   have hη_mem : MemLp η 2 μ := memLp_of_hasLaw hη
   have hU_eq : (fun ω => σ₁₂ * u ω

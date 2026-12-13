@@ -55,7 +55,7 @@ private theorem main :
     IsLeast {x | 45 ∣ x ∧ x ∈ lucasAverageSet params} 45 ∧
     IsLeast {x | 45 ∣ x ∧ x ∈ lucasPeriodSet params} 45 ∧
     lucasAllAveragesIntegral params 45 := by
-  refine isLeast_lucasAverageSet_of_odd params nondegenerate (by decide) 45 (by decide)
+  refine isLeast_lucasAverageSet_of_odd params nondegenerate (by decide) 45
     (by decide) fun ℓ hℓ hdvd => ?_
   rcases prime_dvd_45 hℓ hdvd with rfl | rfl <;> decide
 

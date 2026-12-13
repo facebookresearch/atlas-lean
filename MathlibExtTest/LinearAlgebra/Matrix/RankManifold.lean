@@ -36,17 +36,16 @@ example {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n K) :
 /-- **Schur rank additivity.** If the top-left block `A` is invertible, the rank of
 `[[A, B], [C, D]]` is `card m` plus the rank of the Schur complement `D - C A⁻¹ B`. -/
 example {m p q : Type*} [Fintype m] [Fintype p] [Fintype q]
-    [DecidableEq m] [DecidableEq p] [DecidableEq q]
+    [DecidableEq m]
     (A : Matrix m m K) (B : Matrix m q K) (C : Matrix p m K) (D : Matrix p q K)
     (hA : IsUnit A.det) :
-    (fromBlocks A B C D).rank = Fintype.card m + (D - C * A⁻¹ * B).rank := by
-  apply _root_.Matrix.rank_fromBlocks_of_isUnit_det
-  assumption
+    (fromBlocks A B C D).rank = Fintype.card m + (D - C * A⁻¹ * B).rank :=
+  _root_.Matrix.rank_fromBlocks_of_isUnit_det A B C D hA
 
 /-- **Schur-complement characterization.** With `A` invertible, `[[A, B], [C, D]]` has rank
 `card m` iff `D - C A⁻¹ B = 0`. -/
 example {m p q : Type*} [Fintype m] [Fintype p] [Fintype q]
-    [DecidableEq m] [DecidableEq p] [DecidableEq q]
+    [DecidableEq m]
     (A : Matrix m m K) (B : Matrix m q K) (C : Matrix p m K) (D : Matrix p q K)
     (hA : IsUnit A.det) :
     (fromBlocks A B C D).rank = Fintype.card m ↔ D - C * A⁻¹ * B = 0 := by
@@ -55,7 +54,7 @@ example {m p q : Type*} [Fintype m] [Fintype p] [Fintype q]
 
 /-- With `A` invertible, `[[A, B], [C, D]]` has rank at most `card m` iff `D - C A⁻¹ B = 0`. -/
 example {m p q : Type*} [Fintype m] [Fintype p] [Fintype q]
-    [DecidableEq m] [DecidableEq p] [DecidableEq q]
+    [DecidableEq m]
     (A : Matrix m m K) (B : Matrix m q K) (C : Matrix p m K) (D : Matrix p q K)
     (hA : IsUnit A.det) :
     (fromBlocks A B C D).rank ≤ Fintype.card m ↔ D - C * A⁻¹ * B = 0 := by
@@ -154,7 +153,7 @@ variable {K : Type*} [Field K]
 /-- Block chart, part 1: if the top-left block is invertible, rank `≤ card m` iff
 rank `= card m`. -/
 example {m p q : Type*} [Fintype m] [Fintype p]
-    [Fintype q] [DecidableEq m] [DecidableEq p] [DecidableEq q]
+    [Fintype q] [DecidableEq m]
     (M : Matrix (m ⊕ p) (m ⊕ q) K) (hM : IsUnit M.toBlocks₁₁.det) :
     M.rank ≤ Fintype.card m ↔ M.rank = Fintype.card m := by
   apply _root_.Matrix.RankManifold.rank_le_iff_rank_eq_of_isUnit_det_toBlocks₁₁
@@ -163,7 +162,7 @@ example {m p q : Type*} [Fintype m] [Fintype p]
 /-- Block chart, part 2: if the top-left block is invertible, rank `= card m` iff the Schur
 complement vanishes. -/
 example {m p q : Type*} [Fintype m]
-    [Fintype p] [Fintype q] [DecidableEq m] [DecidableEq p] [DecidableEq q]
+    [Fintype p] [Fintype q] [DecidableEq m]
     (M : Matrix (m ⊕ p) (m ⊕ q) K) (hM : IsUnit M.toBlocks₁₁.det) :
     M.rank = Fintype.card m ↔ M.toBlocks₂₂ = M.toBlocks₂₁ * M.toBlocks₁₁⁻¹ * M.toBlocks₁₂ := by
   apply _root_.Matrix.RankManifold.rank_eq_iff_toBlocks₂₂_eq_of_isUnit_det_toBlocks₁₁

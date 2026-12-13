@@ -19,7 +19,7 @@ import Mathlib.Algebra.BigOperators.Fin
 # Signed prefixes and bounded orderings
 
 For a nonempty indexed family in a real normed vector space with total sum zero, a
-nonnegative bound on all signed prefixes for every permutation implies an unsigned ordering
+uniform bound on all signed prefixes for every permutation implies an unsigned ordering
 with the same bound. Each permutation has one sign assignment for all its prefixes. The proof
 minimizes the largest unsigned prefix norm and reorders positive terms forward and negative
 terms backward.
@@ -34,7 +34,7 @@ permutation.
 ## Main results
 
 * `MathlibExt.Geometry.SignedPrefixesWanted.exists_ordering_of_signed_prefixes`:
-  a nonempty family with total sum zero and a nonnegative uniform signed-prefix bound
+  a nonempty family with total sum zero and a uniform signed-prefix bound
   admits an ordering with every unsigned prefix bounded by the same constant.
 
 ## References
@@ -149,10 +149,10 @@ private theorem ordering_of_list (N : ℕ) (l : List (Fin N))
   simpa only [List.ofFn_get] using (List.ofFn_congr hlen l.get).symm
 
 /-- **Signed prefixes imply bounded orderings.** Let a nonempty indexed family of vectors in
-a real normed vector space have total sum zero, and let `B ≥ 0`. Suppose that for every
-permutation there is one choice of signs in `{−1, 1}` bounding the norm of every signed
-prefix by `B`. Then some permutation has every unsigned prefix bounded by the same `B`.
-Prefix lengths include both zero and the size of the family.
+a real normed vector space have total sum zero. Suppose that for every permutation there is
+one choice of signs in `{−1, 1}` bounding the norm of every signed prefix by `B`. Then some
+permutation has every unsigned prefix bounded by the same `B`. Prefix lengths include both
+zero and the size of the family, so the signed-prefix condition implies `0 ≤ B`.
 
 Source: Sergei Chobanyan, Levon Chobanyan, Zaza Gorgadze, and Giorgi Ghlonti,
 *An Algorithm for Finding a Near-Optimal Rearrangement in the Steinitz Functional*,
@@ -160,7 +160,7 @@ Bulletin of TICMI 27(1), 21–27 (2023), Theorem 2.1 and Remark 1, p. 22. -/
 public theorem exists_ordering_of_signed_prefixes
     (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (N : ℕ) (hN : 1 ≤ N) (x : Fin N → E) (hsum : ∑ i, x i = 0)
-    (B : ℝ) (hB : 0 ≤ B)
+    (B : ℝ)
     (hsigned : ∀ π : Equiv.Perm (Fin N), ∃ ε : Fin N → ℝ,
       (∀ i, ε i = -1 ∨ ε i = 1) ∧
       ∀ k : ℕ, k ≤ N →
@@ -168,6 +168,11 @@ public theorem exists_ordering_of_signed_prefixes
     ∃ σ : Equiv.Perm (Fin N), ∀ k : ℕ, k ≤ N →
       ‖∑ i ∈ Finset.univ.filter (fun i : Fin N => i.val < k), x (σ i)‖ ≤ B := by
   classical
+  have hB : 0 ≤ B := by
+    obtain ⟨_, -, hbound⟩ := hsigned (Equiv.refl (Fin N))
+    have hempty : Finset.univ.filter (fun i : Fin N => i.val < 0) = ∅ :=
+      Finset.filter_eq_empty_iff.mpr fun i _ => Nat.not_lt_zero i.val
+    simpa only [hempty, Finset.sum_empty, norm_zero] using hbound 0 (Nat.zero_le N)
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero
     (Nat.ne_of_gt (Nat.lt_of_lt_of_le Nat.zero_lt_one hN))
   obtain ⟨π, hπ⟩ := Finite.exists_min (fun π : Equiv.Perm (Fin (n + 1)) =>

@@ -568,13 +568,17 @@ private theorem cos_angle_mul_sinh_of_angle_eq_pi_div_two (hxz : x ≠ z)
     _ = Real.cosh (dist y z) * (Real.cosh (dist x z) ^ 2 - 1) := by rw [hc]; ring
     _ = _ := by rw [← hs]; ring
 
-/-- In a right-angled triangle with pairwise distinct vertices and the right angle at `z`,
+/-- In a triangle with `x ≠ z`, `y ≠ z` and a right angle at `z` (so also `x ≠ y`),
 `cos (angle y x z) = cosh (dist y z) sin (angle x y z)` and
 `cos (angle x y z) = cosh (dist x z) sin (angle y x z)`. -/
-theorem cos_angle_eq_cosh_mul_sin_of_angle_eq_pi_div_two (hxy : x ≠ y) (hyz : y ≠ z)
+theorem cos_angle_eq_cosh_mul_sin_of_angle_eq_pi_div_two (hyz : y ≠ z)
     (hxz : x ≠ z) (hγ : angle x z y = π / 2) :
     Real.cos (angle y x z) = Real.cosh (dist y z) * Real.sin (angle x y z) ∧
       Real.cos (angle x y z) = Real.cosh (dist x z) * Real.sin (angle y x z) := by
+  have hxy : x ≠ y := by
+    intro h
+    rw [← h, angle_self_of_ne hxz] at hγ
+    exact (ne_of_lt Real.pi_div_two_pos) hγ
   have hs := (sinh_dist_pos hxy).ne'
   obtain ⟨h1, h2⟩ := sinh_dist_eq_of_angle_eq_pi_div_two hγ
   have hα := cos_angle_mul_sinh_of_angle_eq_pi_div_two hxz hγ
@@ -597,7 +601,7 @@ theorem cos_angle_eq_tanh_div_tanh_of_angle_eq_pi_div_two (hxy : x ≠ y) (hyz :
     (hxz : x ≠ z) (hγ : angle x z y = π / 2) :
     Real.cos (angle y x z) = Real.tanh (dist x z) / Real.tanh (dist x y) ∧
       Real.cos (angle x y z) = Real.tanh (dist y z) / Real.tanh (dist x y) := by
-  obtain ⟨hα, hβ⟩ := cos_angle_eq_cosh_mul_sin_of_angle_eq_pi_div_two hxy hyz hxz hγ
+  obtain ⟨hα, hβ⟩ := cos_angle_eq_cosh_mul_sin_of_angle_eq_pi_div_two hyz hxz hγ
   obtain ⟨h1, h2⟩ := sinh_dist_eq_of_angle_eq_pi_div_two hγ
   have hSc := (sinh_dist_pos hxy).ne'
   have hCa := (Real.cosh_pos (dist y z)).ne'
@@ -626,7 +630,7 @@ theorem sinh_dist_eq_tanh_mul_cot_of_angle_eq_pi_div_two (hxy : x ≠ y) (hyz : 
       Real.sinh (dist x z) = Real.tanh (dist y z) * Real.cot (angle y x z) := by
   obtain ⟨hαs, hβs⟩ := sin_angle_pos_of_angle_eq_pi_div_two hxy hyz hxz hγ
   obtain ⟨h1, h2⟩ := sinh_dist_eq_of_angle_eq_pi_div_two hγ
-  obtain ⟨hc1, hc2⟩ := cos_angle_eq_cosh_mul_sin_of_angle_eq_pi_div_two hxy hyz hxz hγ
+  obtain ⟨hc1, hc2⟩ := cos_angle_eq_cosh_mul_sin_of_angle_eq_pi_div_two hyz hxz hγ
   have hCa := (Real.cosh_pos (dist y z)).ne'
   have hCb := (Real.cosh_pos (dist x z)).ne'
   have hα := hαs.ne'

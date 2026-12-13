@@ -162,11 +162,12 @@ private lemma ceil_sub_offset (hh : 0 < h) (k : ℕ) {s : ℝ} (hs0 : 0 ≤ s) (
 /-- **Lattice offsets.** If the tail is a lattice step function and the scaled
 tail converges along the lattice, `e^{θ k h} F (k h) → C`, then at each offset
 `0 ≤ s < h` below the lattice it converges to the shifted constant `e^{-θ s} C`. -/
-theorem tendsto_scaled_tail_offset (hh : 0 < h) (hstep : ∀ t, F t = F (h * ⌈t / h⌉))
+theorem tendsto_scaled_tail_offset (hstep : ∀ t, F t = F (h * ⌈t / h⌉))
     (hlat : Tendsto (fun k : ℕ => exp (θ * (k * h)) * F (k * h)) atTop (𝓝 C))
     {s : ℝ} (hs0 : 0 ≤ s) (hsh : s < h) :
     Tendsto (fun k : ℕ => exp (θ * (k * h - s)) * F (k * h - s)) atTop
       (𝓝 (exp (-(θ * s)) * C)) := by
+  have hh : 0 < h := hs0.trans_lt hsh
   refine (hlat.const_mul _).congr fun k => ?_
   have e : h * ((k : ℤ) : ℝ) = k * h := by push_cast; ring
   rw [scaled_eq_lattice hstep ((k : ℝ) * h - s), ceil_sub_offset hh k hs0 hsh, e]
@@ -321,7 +322,7 @@ theorem not_tendsto_scaled_tail (hh : 0 < h) (hθ : 0 < θ) (hC : C ≠ 0)
     (tendsto_mul_h hh).atTop_add (tendsto_const_nhds (x := -(h / 2))) |>.congr fun k => by ring
   have h2 : Tendsto (fun k : ℕ => exp (θ * (k * h - h / 2)) * F (k * h - h / 2)) atTop (𝓝 L) :=
     hL.comp hφ
-  have h3 := tendsto_scaled_tail_offset hh hstep hlat (s := h / 2) (by positivity) (by linarith)
+  have h3 := tendsto_scaled_tail_offset hstep hlat (s := h / 2) (by positivity) (by linarith)
   have hEq : exp (-(θ * (h / 2))) * C = C := by
     rw [tendsto_nhds_unique h3 h2, hCL]
   have hlt : exp (-(θ * (h / 2))) < 1 := Real.exp_lt_one_iff.2 (by nlinarith)

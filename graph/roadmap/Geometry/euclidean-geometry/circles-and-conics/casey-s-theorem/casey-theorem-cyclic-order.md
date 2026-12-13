@@ -1,10 +1,10 @@
 # Casey's theorem for four circles in arbitrary cyclic order
 
 In the Euclidean plane, write
-$d(p, q)$ for the distance between points $p$ and $q$. Let $O$ be a point and $R > 0$, and let
-$c_1, c_2, c_3, c_4$ be points and $r_1, r_2, r_3, r_4$ real numbers with $0 < r_i < R$ and
-$d(c_i, O) + r_i = R$ for each $i$, so that the circle with center $c_i$ and radius $r_i$ is
-internally tangent to the circle with center $O$ and radius $R$. Suppose any two of the four
+$d(p, q)$ for the distance between points $p$ and $q$. Let $O$ be a point and $R$ a real number, and
+let $c_1, c_2, c_3, c_4$ be points and $r_1, r_2, r_3, r_4$ real numbers with $0 < r_i < R$ and
+$d(c_i, O) + r_i = R$ for each $i$. Thus $R > 0$, and the circle with center $c_i$ and radius $r_i$
+is internally tangent to the circle with center $O$ and radius $R$. Suppose any two of the four
 inner circles are disjoint, that is $r_i + r_j < d(c_i, c_j)$ for $i \ne j$, and that
 $c_i - O = d(c_i, O)(\cos\theta_i, \sin\theta_i)$ for real numbers
 $\theta_1 < \theta_2 < \theta_3 < \theta_4 < \theta_1 + 2\pi$. For each pair $(i, j)$ among

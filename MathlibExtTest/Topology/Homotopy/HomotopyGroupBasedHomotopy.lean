@@ -32,11 +32,11 @@ example {X : Type*} [TopologicalSpace X] (f : C(X, X)) (x : X) (hx : f x = x)
 
 -- A based homotopy equivalence induces a group isomorphism on second homotopy groups.
 noncomputable example {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] (f : C(X, Y))
-    (g : C(Y, X)) (x : X) (hg : g (f x) = x)
+    (g : C(Y, X)) (x : X)
     (hgf : (g.comp f).HomotopicRel (ContinuousMap.id X) {x})
     (hfg : (f.comp g).HomotopicRel (ContinuousMap.id Y) {f x}) : π_ 2 X x ≃* π_ 2 Y (f x) :=
   MulEquiv.ofBijective _
-    (HomotopyGroup.mapOfEqMonoidHom_pi_bijective_of_homotopicRel 1 rfl hg hgf hfg)
+    (HomotopyGroup.mapOfEqMonoidHom_pi_bijective_of_homotopicRel 1 rfl hgf hfg)
 
 -- Triviality of a homotopy group transfers along a based homotopy equivalence.
 example {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] (f : C(X, Y)) (g : C(Y, X))

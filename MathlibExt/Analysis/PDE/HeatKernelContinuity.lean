@@ -76,11 +76,12 @@ theorem heatSolution_continuous_of_exp_growth {f : ℝ → ℝ} (hf : Continuous
     exact (continuous_const.mul (hf.comp
       (continuous_snd.sub ((continuous_sqrt.comp continuous_fst).mul continuous_const)))).tendsto p
 
-/-- The spatial derivative is jointly continuous up to initial time under exponential growth. -/
+/-- The spatial derivative is jointly continuous up to initial time under exponential growth
+of the initial derivative. -/
 theorem heatSolution_deriv_continuous_of_exp_growth {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
-    (hg : HasExpGrowth f) (hdg : HasExpGrowth (deriv f)) :
+    (hdg : HasExpGrowth (deriv f)) :
     Continuous (fun p : ℝ × ℝ => deriv (heatSolution f p.1) p.2) := by
-  simp_rw [(heatSolution_hasDerivAt_deriv_of_exp_growth hf hg hdg _ _).deriv]
+  simp_rw [(heatSolution_hasDerivAt_deriv_of_exp_growth hf hdg _ _).deriv]
   exact heatSolution_continuous_of_exp_growth hf.continuous_deriv_one hdg
 
 /-- Heat convolution preserves order for exponentially growing measurable data. -/

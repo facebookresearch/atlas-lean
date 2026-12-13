@@ -57,13 +57,21 @@ lemma integrable_withDensity_ofReal_iff (hgm : Measurable g) (hg : 0 ≤ g) (φ 
   refine integrable_congr (Eventually.of_forall fun x ↦ ?_)
   simp [NNReal.smul_def, Real.coe_toNNReal _ (hg x)]
 
-/-- The law with a probability density `g` is a probability measure. -/
-lemma isProbabilityMeasure_withDensity_ofReal (hg : 0 ≤ g) (hgi : Integrable g)
-    (hg1 : ∫ x, g x = 1) :
+private lemma isProbabilityMeasure_withDensity_ofReal_of_integrable (hg : 0 ≤ g)
+    (hgi : Integrable g volume) (hg1 : ∫ x, g x ∂volume = 1) :
     IsProbabilityMeasure (volume.withDensity fun x ↦ ENNReal.ofReal (g x)) := by
   constructor
   rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     ← ofReal_integral_eq_lintegral_ofReal hgi (Eventually.of_forall hg), hg1, ENNReal.ofReal_one]
+
+/-- If $g : \mathbb{R} \to \mathbb{R}$ is pointwise nonnegative and its Bochner integral
+with respect to Lebesgue volume is $1$, then `volume.withDensity (ENNReal.ofReal ∘ g)` is a
+probability measure. Lean's Bochner integral of `g` with respect to `volume` would be zero if
+`g` were not integrable with respect to `volume`, so normalization forces integrability. -/
+lemma isProbabilityMeasure_withDensity_ofReal (hg : 0 ≤ g) (hg1 : ∫ x, g x ∂volume = 1) :
+    IsProbabilityMeasure (volume.withDensity fun x ↦ ENNReal.ofReal (g x)) := by
+  have hgi : Integrable g volume := Integrable.of_integral_ne_zero (by rw [hg1]; exact one_ne_zero)
+  exact isProbabilityMeasure_withDensity_ofReal_of_integrable hg hgi hg1
 
 end Density
 
@@ -266,7 +274,7 @@ theorem variance_importanceSampling (hgm : Measurable g) (hg : 0 ≤ g) (hgi : I
     (hL2 : MemLp (fun x ↦ f x / g x * h x) 2 (volume.withDensity fun x ↦ ENNReal.ofReal (g x))) :
     Var[fun x ↦ f x / g x * h x; volume.withDensity fun x ↦ ENNReal.ofReal (g x)] =
       (∫ x, (h x * f x) ^ 2 / g x) - (∫ x, h x * f x) ^ 2 := by
-  have := isProbabilityMeasure_withDensity_ofReal hg hgi hg1
+  have := isProbabilityMeasure_withDensity_ofReal_of_integrable hg hgi hg1
   rw [variance_eq_sub hL2]
   simp only [Pi.pow_apply, integral_withDensity_ofReal hgm hg]
   rw [integral_congr_ae (hsupp.mono fun x hx ↦ mul_ratio_eq hx)]

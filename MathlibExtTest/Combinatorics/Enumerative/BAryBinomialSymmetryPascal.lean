@@ -37,16 +37,31 @@ example (n : ℕ) :
 
 example : bAryBinomialCoefficient 3 8 4 (by decide) =
     bAryBinomialCoefficient 3 7 3 (by decide) + bAryBinomialCoefficient 3 7 4 (by decide) :=
-  bAryBinomialCoefficient_pascal 3 8 4 (by decide) (by decide) (by decide) (by decide)
+  bAryBinomialCoefficient_pascal 3 8 4 (by decide) (by decide) (by decide)
 
 -- `6 = 20₃` has a trailing zero digit, so `n - 1 = 12₃` borrows.
 example : bAryBinomialCoefficient 3 6 3 (by decide) =
     bAryBinomialCoefficient 3 5 2 (by decide) + bAryBinomialCoefficient 3 5 3 (by decide) :=
-  bAryBinomialCoefficient_pascal 3 6 3 (by decide) (by decide) (by decide) (by decide)
+  bAryBinomialCoefficient_pascal 3 6 3 (by decide) (by decide) (by decide)
+
+-- Only `k = 3 = 10₃` has a trailing zero digit.
+example : bAryBinomialCoefficient 3 7 3 (by decide) =
+    bAryBinomialCoefficient 3 6 2 (by decide) + bAryBinomialCoefficient 3 6 3 (by decide) :=
+  bAryBinomialCoefficient_pascal 3 7 3 (by decide) (by decide) (by decide)
 
 example : bAryBinomialCoefficient 2 4 4 (by decide) =
     bAryBinomialCoefficient 2 3 3 (by decide) + bAryBinomialCoefficient 2 3 4 (by decide) :=
-  bAryBinomialCoefficient_pascal 2 4 4 (by decide) (by decide) (by decide) (by decide)
+  bAryBinomialCoefficient_pascal 2 4 4 (by decide) (by decide) (by decide)
+
+-- Smallest permitted base and positive index; both predecessors are zero.
+example : bAryBinomialCoefficient 2 1 1 (by decide) =
+    bAryBinomialCoefficient 2 0 0 (by decide) + bAryBinomialCoefficient 2 0 1 (by decide) :=
+  bAryBinomialCoefficient_pascal 2 1 1 (by decide) (by decide) (by decide)
+
+-- At `k = 0`, natural subtraction would turn both right-hand indices into zero.
+example : bAryBinomialCoefficient 2 1 0 (by decide) ≠
+    bAryBinomialCoefficient 2 0 0 (by decide) + bAryBinomialCoefficient 2 0 0 (by decide) := by
+  decide
 
 -- The recurrence needs a nonzero coefficient: `bAryBinomialCoefficient 2 2 1 = 0`, but `1 + 1`.
 example : bAryBinomialCoefficient 2 2 1 (by decide) ≠

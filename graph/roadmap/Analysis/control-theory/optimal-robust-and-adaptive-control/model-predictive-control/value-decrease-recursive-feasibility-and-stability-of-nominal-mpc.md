@@ -1,12 +1,13 @@
 # Value decrease, recursive feasibility and stability of nominal model predictive control
 
-Let $f : \mathbb{R}^n \times \mathbb{R}^m \to \mathbb{R}^n$ with $f(0, 0) = 0$, let $\mathbb{X} \subseteq \mathbb{R}^n$ and $\mathbb{U} \subseteq \mathbb{R}^m$ be constraint sets and $\mathbb{X}_f \subseteq \mathbb{X}$ a terminal set, all containing the origin, let $Q \in \mathbb{R}^{n \times n}$ and $R \in \mathbb{R}^{m \times m}$ be positive definite with stage cost $\ell(x, u) = x^\top Q x + u^\top R u$, and let $V_f : \mathbb{X}_f \to [0, \infty)$ with $V_f(0) = 0$. Fix a horizon $N \ge 1$. For an initial state $x$ and inputs $\mathbf{u} = (u_0, \dots, u_{N-1})$, let $x_0 = x$, $x_{i+1} = f(x_i, u_i)$, call $\mathbf{u}$ **feasible** if $u_i \in \mathbb{U}$ and $x_i \in \mathbb{X}$ for $i < N$ and $x_N \in \mathbb{X}_f$, let $J_N(x, \mathbf{u}) = \sum_{i < N} \ell(x_i, u_i) + V_f(x_N)$, and let $\mathbb{X}_N$ be the set of $x$ that admit a feasible $\mathbf{u}$. Assume:
+Let $f : \mathbb{R}^n \times \mathbb{R}^m \to \mathbb{R}^n$, let $\mathbb{X} \subseteq \mathbb{R}^n$ and $\mathbb{U} \subseteq \mathbb{R}^m$ be constraint sets and $\mathbb{X}_f \subseteq \mathbb{X}$ a terminal set, all containing the origin, let $Q \in \mathbb{R}^{n \times n}$ and $R \in \mathbb{R}^{m \times m}$ be positive definite with stage cost $\ell(x, u) = x^\top Q x + u^\top R u$, and let $V_f : \mathbb{X}_f \to [0, \infty)$ with $V_f(0) = 0$. Fix a horizon $N \ge 1$. For an initial state $x$ and inputs $\mathbf{u} = (u_0, \dots, u_{N-1})$, let $x_0 = x$, $x_{i+1} = f(x_i, u_i)$, call $\mathbf{u}$ **feasible** if $u_i \in \mathbb{U}$ and $x_i \in \mathbb{X}$ for $i < N$ and $x_N \in \mathbb{X}_f$, let $J_N(x, \mathbf{u}) = \sum_{i < N} \ell(x_i, u_i) + V_f(x_N)$, and let $\mathbb{X}_N$ be the set of $x$ that admit a feasible $\mathbf{u}$. Assume:
 
 - (terminal ingredients) there is $\kappa : \mathbb{X}_f \to \mathbb{U}$ with $\kappa(0) = 0$ such that for every $x \in \mathbb{X}_f$, $f(x, \kappa(x)) \in \mathbb{X}_f$ and $V_f(f(x, \kappa(x))) - V_f(x) \le -\ell(x, \kappa(x))$;
 - (local bound) some ball $\{\|x\| < r\}$, $r > 0$, lies in $\mathbb{X}_f$, and $V_f(x) \le \beta \|x\|^2$ there, with $\beta \ge 0$;
 - (exact optimization) for every $x \in \mathbb{X}_N$ the infimum $V_N(x)$ of $J_N(x, \cdot)$ over feasible inputs is attained, and $\kappa_N(x)$ denotes the first input $u_0$ of some chosen minimizer.
 
-Let $\alpha > 0$ be the smallest eigenvalue of $Q$. Then:
+Let $\alpha > 0$ be the smallest eigenvalue of $Q$. The terminal conditions and cost assumptions
+force the equilibrium identity $f(0, 0) = 0$. Then:
 
 1. **Value decrease.** For every $x \in \mathbb{X}_N$, $f(x, \kappa_N(x)) \in \mathbb{X}_N$ and $V_N(f(x, \kappa_N(x))) \le V_N(x) - \ell(x, \kappa_N(x))$.
 2. **Quadratic bounds.** $\alpha \|x\|^2 \le V_N(x)$ for every $x \in \mathbb{X}_N$, and $V_N(x) \le V_f(x) \le \beta \|x\|^2$ whenever $\|x\| < r$.
@@ -15,7 +16,13 @@ Let $\alpha > 0$ be the smallest eigenvalue of $Q$. Then:
 
 No continuity of $f$, of $V_N$ or of the selection $\kappa_N$ is used, and nothing is claimed for approximate optimizers.
 
-**Proof.** For part 1, let $\mathbf{u}^\star$ be the chosen minimizer at $x$, with states $x_0^\star = x, \dots, x_N^\star \in \mathbb{X}_f$. The shifted sequence $\tilde{\mathbf{u}} = (u_1^\star, \dots, u_{N-1}^\star, \kappa(x_N^\star))$ is feasible from $x^+ = f(x, u_0^\star)$: its states are $x_1^\star, \dots, x_N^\star$ and then $f(x_N^\star, \kappa(x_N^\star)) \in \mathbb{X}_f$, with $\mathbb{X}_f \subseteq \mathbb{X}$. Its cost is
+**Proof.** To see the equilibrium, set $y=f(0,0)$. Because $0\in\mathbb{X}_f$ and
+$\kappa(0)=0$, invariance gives $y\in\mathbb{X}_f$. Descent at zero with $\ell(0,0)=V_f(0)=0$
+gives $V_f(y)\le 0$, hence $V_f(y)=0$ by nonnegativity. Invariance also gives
+$f(y,\kappa(y))\in\mathbb{X}_f$. Its nonnegative terminal cost and descent at $y$ give
+$\ell(y,\kappa(y))\le 0$. Since $\ell(y,\kappa(y))\ge\alpha\|y\|^2$ and $\alpha>0$, we get $y=0$.
+
+For part 1, let $\mathbf{u}^\star$ be the chosen minimizer at $x$, with states $x_0^\star = x, \dots, x_N^\star \in \mathbb{X}_f$. The shifted sequence $\tilde{\mathbf{u}} = (u_1^\star, \dots, u_{N-1}^\star, \kappa(x_N^\star))$ is feasible from $x^+ = f(x, u_0^\star)$: its states are $x_1^\star, \dots, x_N^\star$ and then $f(x_N^\star, \kappa(x_N^\star)) \in \mathbb{X}_f$, with $\mathbb{X}_f \subseteq \mathbb{X}$. Its cost is
 
 $$J_N(x^+, \tilde{\mathbf{u}}) = V_N(x) - \ell(x, u_0^\star) + \ell(x_N^\star, \kappa(x_N^\star)) + V_f(f(x_N^\star, \kappa(x_N^\star))) - V_f(x_N^\star) \le V_N(x) - \ell(x, u_0^\star),$$
 

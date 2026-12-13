@@ -157,29 +157,43 @@ private theorem build_form (m n : ℕ) (hform : twoComplexityAddTwoForm m n) :
   · exact build_fixed_form m hm
 
 /-- **Four forms of even numbers with 2-complexity $m + 2$.** Write $\|n\|_2$ for the
-2-complexity of $n$. Let $m \ge 3$ and let $n$ be an even natural number with
-$2^m < n \le 2^{m+1}$. Suppose that $n$ has one of the following forms, where all exponents
-are natural numbers:
+2-complexity of $n$. Let $m$ and $n$ be natural numbers with $n \le 2^{m+1}$.
+Suppose that $n$ has one of the following forms, where all exponents are natural numbers:
 (a) $n = 2^m + 2^{m_2} + 2^{m_3}$ with $m > m_2 > m_3 \ge 1$;
 (b) $n = 2^m + 2^{m_2} + 2^{m_3} + 2^{m_4}$ with $m > m_2 > m_3 > m_4 \ge 2$ and
 $m + m_4 = m_2 + m_3$;
 (c) $n = 2^m + 2^{m-3} + 2^{m_2} + 2^{m_2-1}$ with $m \ge m_2 + 3 \ge 6$;
 (d) $n = 2^m + 2^{m-5} + 2^{m-6} + 2^{m-7}$ with $m \ge 10$.
-Then $\|n\|_2 = m + 2$.
+Then $\|n\|_2 = m + 2$. Each form forces $m \ge 3$, evenness of $n$, and $2^m < n$.
 
 Source: Pengcheng Zhang, "The 2-Complexity of Even Positive
 Integers", Corollary 3. -/
 public theorem complexityL_eq_add_two_of_form (m n : ℕ)
-    (hm : 3 ≤ m) (h2n : 2 ∣ n) (hn1 : 2 ^ m < n)
     (hn2 : n ≤ 2 ^ (m + 1))
     (hform : twoComplexityAddTwoForm m n) :
     complexityL 2 n = m + 2 := by
+  have hdomain : 3 ≤ m ∧ 2 ∣ n := by
+    have hdvd (e : ℕ) (he : e ≠ 0) : (2 : ℕ) ∣ 2 ^ e := dvd_pow_self 2 he
+    rcases hform with ⟨a, b, ha, hb, hpos, rfl⟩ | ⟨a, b, c, ha, hb, hc, hpos, _, rfl⟩ |
+      ⟨a, ha, hpos, rfl⟩ | ⟨hm, rfl⟩
+    · exact ⟨by omega, dvd_add (dvd_add (hdvd m (by omega)) (hdvd a (by omega)))
+        (hdvd b (by omega))⟩
+    · exact ⟨by omega, dvd_add
+        (dvd_add (dvd_add (hdvd m (by omega)) (hdvd a (by omega))) (hdvd b (by omega)))
+        (hdvd c (by omega))⟩
+    · exact ⟨by omega, dvd_add
+        (dvd_add (dvd_add (hdvd m (by omega)) (hdvd (m - 3) (by omega))) (hdvd a (by omega)))
+        (hdvd (a - 1) (by omega))⟩
+    · exact ⟨by omega, dvd_add
+        (dvd_add (dvd_add (hdvd m (by omega)) (hdvd (m - 5) (by omega))) (hdvd (m - 6) (by omega)))
+        (hdvd (m - 7) (by omega))⟩
+  obtain ⟨c, hc1, hc2⟩ := form_interval m n hform
+  have hn1 : 2 ^ m < n := by omega
   have hn : 1 ≤ n := by
-    have hp := Nat.pow_le_pow_right (n := 2) (by decide) hm
+    have hp := Nat.pow_le_pow_right (n := 2) (by decide) hdomain.1
     norm_num at hp
     omega
-  obtain ⟨c, hc1, hc2⟩ := form_interval m n hform
-  have hlog := logb_two_add_one_le n h2n hn (not_two_powers m n c hn1 hn2 hc1 hc2)
+  have hlog := logb_two_add_one_le n hdomain.2 hn (not_two_powers m n c hn1 hn2 hc1 hc2)
   have hlt : (m : ℝ) < Real.logb 2 n := by
     have h := Real.logb_lt_logb (b := 2) (by norm_num) (pow_pos (by norm_num) m)
       (show (2 : ℝ) ^ m < n by exact_mod_cast hn1)

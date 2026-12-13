@@ -1,6 +1,6 @@
 # Optimal rate of Nesterov's scheme started at $\gamma_0 = L$
 
-Let $E$ be a real Hilbert space, $f : E \to \mathbb{R}$ differentiable and $\mu$-strongly convex with $L$-Lipschitz gradient, where $L > 0$ and $0 \le \mu \le L$, and let $x^*$ minimise $f$. If the sequences follow [Nesterov's general scheme](is-nesterov-scheme.md) with $\gamma_0 = L$, then for every $k$,
+Let $E$ be a real Hilbert space, $f : E \to \mathbb{R}$ differentiable and $\mu$-strongly convex with $L$-Lipschitz gradient, where $L > 0$ and $0 \le \mu$, and let $x^*$ minimise $f$. If the sequences follow [Nesterov's general scheme](is-nesterov-scheme.md) with $\gamma_0 = L$ (which forces $\mu \le L$), then for every $k$,
 
 $$
 f(x_k) - f(x^*) \le L \min\Big\{\Big(1 - \sqrt{\mu / L}\Big)^k,\ \frac{4}{(k + 2)^2}\Big\}\, \|x_0 - x^*\|^2 .

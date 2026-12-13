@@ -266,22 +266,24 @@ theorem exists_large_prime_dvd_choose_of_factorial_mul_top_pow_half_add_one_lt_l
 
 /- Lower-bound criterion using the explicit `π(r) ≤ 3r/8` estimate. -/
 private lemma exists_large_prime_dvd_choose_of_top_pow_three_mul_div_eight_lt_lower_bound
-    {N r : ℕ} (hN : 0 < N) (hr : 38 ≤ r) (hrN : r ≤ N)
+    {N r : ℕ} (hr : 38 ≤ r) (hrN : r ≤ N)
     (hbound :
       ((N ^ (3 * r / 8) : ℕ) : ℚ) < ((N + 1 - r : ℕ) ^ r : ℚ) / (r ! : ℚ)) :
     ∃ p : ℕ, p.Prime ∧ r < p ∧ p ∣ Nat.choose N r := by
   exact exists_large_prime_dvd_choose_of_upper_lt_lower
-    (fun hsmall => choose_le_top_pow_three_mul_div_eight_of_no_large hN hr hrN hsmall)
+    (fun hsmall => choose_le_top_pow_three_mul_div_eight_of_no_large hr hrN hsmall)
     hbound
 
 /-- **Large-prime criterion from the 3r/8 exponent bound.** Let $N$ and $r$ be natural numbers
 with $0 < N$, $38 \le r$ and $r \le N$. If $r! \cdot N^{\lfloor 3r/8 \rfloor} < (N + 1 - r)^r$,
-then $\binom{N}{r}$ has a prime divisor $p$ with $p > r$. -/
+then $\binom{N}{r}$ has a prime divisor $p$ with $p > r$.
+
+The hypothesis $0 < N$ is retained for compatibility; it follows from $38 \le r \le N$. -/
 theorem exists_large_prime_dvd_choose_of_factorial_mul_top_pow_three_mul_div_eight_lt_lower_pow
-    {N r : ℕ} (hN : 0 < N) (hr : 38 ≤ r) (hrN : r ≤ N)
+    {N r : ℕ} (_hN : 0 < N) (hr : 38 ≤ r) (hrN : r ≤ N)
     (hbound : r ! * N ^ (3 * r / 8) < (N + 1 - r) ^ r) :
     ∃ p : ℕ, p.Prime ∧ r < p ∧ p ∣ Nat.choose N r := by
-  apply exists_large_prime_dvd_choose_of_top_pow_three_mul_div_eight_lt_lower_bound hN hr hrN
+  apply exists_large_prime_dvd_choose_of_top_pow_three_mul_div_eight_lt_lower_bound hr hrN
   rw [lt_div_iff₀' (by exact_mod_cast Nat.factorial_pos r)]
   norm_cast
 
@@ -290,15 +292,16 @@ numbers with $0 < N$, $38 \le r$ and $r \le N$. If
 $r^r \cdot N^{\lfloor 3r/8 \rfloor} < (N + 1 - r)^r$, then $\binom{N}{r}$ has a prime divisor
 $p$ with $p > r$.
 
-This follows from the criterion with $r!$ in place of $r^r$, since $r! \le r^r$. -/
+This follows from the criterion with $r!$ in place of $r^r$, since $r! \le r^r$.
+The hypothesis $0 < N$ is retained for compatibility; it follows from $38 \le r \le N$. -/
 theorem exists_large_prime_dvd_choose_of_self_pow_mul_top_pow_three_mul_div_eight_lt_lower_pow
-    {N r : ℕ} (hN : 0 < N) (hr : 38 ≤ r) (hrN : r ≤ N)
+    {N r : ℕ} (_hN : 0 < N) (hr : 38 ≤ r) (hrN : r ≤ N)
     (hbound : r ^ r * N ^ (3 * r / 8) < (N + 1 - r) ^ r) :
     ∃ p : ℕ, p.Prime ∧ r < p ∧ p ∣ Nat.choose N r := by
-  apply exists_large_prime_dvd_choose_of_factorial_mul_top_pow_three_mul_div_eight_lt_lower_pow
-    hN hr hrN
-  exact (Nat.mul_le_mul_right (N ^ (3 * r / 8)) (Nat.factorial_le_pow r)).trans_lt
-    hbound
+  apply exists_large_prime_dvd_choose_of_top_pow_three_mul_div_eight_lt_lower_bound hr hrN
+  rw [lt_div_iff₀' (by exact_mod_cast Nat.factorial_pos r)]
+  norm_cast
+  exact (Nat.mul_le_mul_right (N ^ (3 * r / 8)) (Nat.factorial_le_pow r)).trans_lt hbound
 
 /- The same lower-bound criterion with the elementary exponent `r - 1`. -/
 private lemma exists_large_prime_dvd_choose_of_top_pow_sub_one_lt_lower_bound {N r : ℕ}

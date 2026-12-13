@@ -139,7 +139,7 @@ theorem ogd_regret_strongly_convex {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E]
     (proj : E → E) (f : ℕ → E → ℝ) (g : ℕ → E → E) (α G : ℝ)
     (x : ℕ → E) (xstar : E) (T : ℕ)
-    (hα : 0 < α) (_hG0 : 0 ≤ G)
+    (hα : 0 < α)
     (hproj : LipschitzWith 1 proj)
     (hprojstar : proj xstar = xstar)
     (hupd : ∀ t, x (t + 1)
@@ -263,7 +263,8 @@ Running `ogdIterVarying` with the schedule `η t = 1 / (α * (t + 1))`
 enjoys the same regret bound as the abstract sequence in
 `ogd_regret_strongly_convex`, from which this corollary follows directly.
 Only the comparator instance of strong convexity along the iterates is
-assumed.
+assumed. The explicit `_hG0` premise is retained for API compatibility:
+the gradient-norm bound at round `0` already implies `0 ≤ G`.
 -/
 theorem ogdIterVarying_regret_strongly_convex {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E]
@@ -284,6 +285,6 @@ theorem ogdIterVarying_regret_strongly_convex {E : Type*} [NormedAddCommGroup E]
       ≤ (G ^ 2 / (2 * α)) * (1 + Real.log T) := by
   exact ogd_regret_strongly_convex proj f g α G
     (ogdIterVarying proj g (fun t => 1 / (α * ((t : ℝ) + 1))) x0) xstar T
-    hα _hG0 hproj hprojstar (fun t => ogdIterVarying_succ proj g _ x0 t) hsc hG hT
+    hα hproj hprojstar (fun t => ogdIterVarying_succ proj g _ x0 t) hsc hG hT
 
 end MathlibExt.Analysis.Convex.OnlineGradientDescentStronglyConvex

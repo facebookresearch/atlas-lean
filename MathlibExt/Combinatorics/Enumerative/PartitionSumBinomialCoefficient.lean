@@ -576,7 +576,7 @@ Theorem (label thm:1.2), lines 329–336.
 `https://cs.uwaterloo.ca/journals/JIS/VOL13/Kwong/kwong6.tex`
 -/
 theorem choose_mul_eq_partition_sum
-    (n m l : ℕ) (hn : 0 < n) (hm : 0 < m) (hl : 0 < l)
+    (n m l : ℕ) (hn : 0 < n) (hm : 0 < m)
     (hl_lower : 1 ≤ l) (hl_upper : l ≤ n * m) :
     Nat.choose (n * m) l =
       ∑ s : {s : Fin m → Fin (l + 1) //

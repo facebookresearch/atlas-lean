@@ -226,7 +226,7 @@ example : (∫ x in Ioi (1 : ℝ), (1 - ∏ i ∈ Finset.univ, Ds i x)) -
     (b := fun _ => Rinv (1 / 2) * ((1 - F (Rinv (1 / 2))) / F (Rinv (1 / 2))))
     (by norm_num) (by norm_num) (fun i _ y => D_mem y) (fun i _ => D_mono)
     (fun i _ => hint 2 (by norm_num)) (fun i _ => htail 2 le_rfl (by norm_num))
-    (fun i _ => by rw [h2]; norm_num) ?_ (fun i _ => hint _ (by linarith [uStar_mem.1]))
+    ?_ (fun i _ => hint _ (by linarith [uStar_mem.1]))
     (fun i _ => htail _ uStar_mem.1.le uStar_mem.2.le) (fun i _ => by rw [hu]; norm_num) ?_
   · simp only [Finset.univ_unique, Finset.sum_singleton]
     rw [h2, R_two, show (1 : ℝ) + 1 / 3 = 4 / 3 by norm_num]

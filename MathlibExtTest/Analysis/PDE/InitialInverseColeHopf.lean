@@ -114,7 +114,7 @@ example (ν a : ℝ) : HasExpGrowthOnStrip
 
 -- End-to-end bridge: all hypotheses of heat uniqueness can be discharged from
 -- a bounded continuous Burgers field, without regularity of u_x at time zero.
-private theorem profile_eq_heat {u : ℝ → ℝ → ℝ} {ν T : ℝ} (hν : 0 < ν) (hT : 0 ≤ T)
+private theorem profile_eq_heat {u : ℝ → ℝ → ℝ} {ν T : ℝ} (hν : 0 < ν) (_hT : 0 ≤ T)
     (hc : ContinuousOn (Function.uncurry u) (Ici 0 ×ˢ univ))
     (hu : ContDiffOn ℝ 2 (Function.uncurry u) (Ioi 0 ×ˢ univ))
     (hb : ∃ M, ∀ t ∈ Icc 0 T, ∀ x, |u t x| ≤ M)
@@ -122,14 +122,7 @@ private theorem profile_eq_heat {u : ℝ → ℝ → ℝ} {ν T : ℝ} (hν : 0 
       deriv (fun s => u s x) t + u t x * deriv (u t) x = ν * iteratedDeriv 2 (u t) x)
     (a : ℝ) : ∀ t ∈ Icc 0 T, ∀ x,
       initialInverseProfile ν u a t x = heatSolution (initialHeatProfile ν (u 0) a) (ν * t) x := by
-  have h0 : Continuous (u 0) := by
-    rw [← continuousOn_univ]
-    exact hc.comp (continuousOn_const.prodMk continuousOn_id) (fun _ hx => ⟨le_rfl, hx⟩)
-  have hb0 : ∃ M, ∀ x, |u 0 x| ≤ M := by
-    obtain ⟨M, hM⟩ := hb
-    exact ⟨M, hM 0 ⟨le_rfl, hT⟩⟩
-  apply eq_heatSolution_of_exp_growth hν (initialHeatProfile_contDiff h0 ν a).continuous
-    (initialHeatProfile_hasExpGrowth hb0 hν a)
+  apply eq_heatSolution_of_exp_growth hν
     ((initialInverseProfile_continuousOn hc ν a).mono (fun _ hp => ⟨hp.1.1, hp.2⟩))
     (fun t ht x => ?_)
     (fun t ht x => (initialInverseProfile_hasDerivAt_heat hc hu ht.1

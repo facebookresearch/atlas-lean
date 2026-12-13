@@ -345,11 +345,12 @@ theorem coeff_inv_le {σ : Type*} [Fintype σ] (φ : MvPowerSeries σ ℚ)
 theorem isMajorized_inv {σ : Type*} [Fintype σ] (φ : MvPowerSeries σ ℚ)
     {c M : ℚ} (hc : constantCoeff φ = c)
     (hM : 0 ≤ M)
-    {R r : σ → ℚ} (hR : ∀ i, 0 < R i) (hr : ∀ i, 0 < r i)
+    {R r : σ → ℚ} (hr : ∀ i, 0 < r i)
     (inside : ∀ i, r i < R i)
     (rest : ∀ α : (σ →₀ ℕ), α ≠ 0 → |coeff α φ| ≤ M * radiiWeight R α)
     (small : M / |c| * ((∏ i, (1 - r i / R i)⁻¹) - 1) ≤ 1) :
     IsMajorized φ⁻¹ ⟨|c|⁻¹, r, inv_nonneg.mpr (abs_nonneg c), hr⟩ := by
+  have hR : ∀ i, 0 < R i := fun i => (hr i).trans (inside i)
   rw [isMajorized_iff]
   exact coeff_inv_le φ hc hM hR hr inside rest small
 

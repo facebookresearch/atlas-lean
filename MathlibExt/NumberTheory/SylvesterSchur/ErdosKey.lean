@@ -97,7 +97,7 @@ private lemma erdos_choose_prime_factor_gt_second_start (n : ℕ) (hn : 2 ≤ n)
   exact exists_prime_dvd_choose_of_block_interval hp (by omega) (by omega) hp_le_bd
 
 private lemma erdos_choose_prime_factor_gt_bound_dispatch_tail (n k : ℕ)
-    (hn : 7 ≤ n) (hk : n + 3 ≤ k)
+    (hk : n + 3 ≤ k)
     (hblock_large : ¬ ∃ i < n, ∃ p : ℕ, p.Prime ∧ n < p ∧ p ∣ k + i)
     (hprimeCounting_lower : k ^ n ≤ n ! * (k + n - 1) ^ Nat.primeCounting n)
     (hfallback :
@@ -113,12 +113,10 @@ private lemma erdos_choose_prime_factor_gt_bound_dispatch_tail (n k : ℕ)
           4 ^ (n + Nat.sqrt (k + n - 1) +
             Nat.nthRoot 3 (k + n - 1) * Nat.log 2 (k + n - 1)) <
         k ^ n
-  · exact exists_prime_dvd_choose_of_erdos_layers_three_layers_bound
-      (by omega) (by omega) herdos_three
+  · exact exists_prime_dvd_choose_of_erdos_layers_three_layers_bound (by omega) herdos_three
   by_cases herdos_four :
       n ! * 4 ^ (n + Nat.sqrt (k + n - 1) * Nat.log 2 (k + n - 1)) < k ^ n
-  · exact exists_prime_dvd_choose_of_erdos_layers_four_pow_bound
-      (by omega) (by omega) herdos_four
+  · exact exists_prime_dvd_choose_of_erdos_layers_four_pow_bound (by omega) herdos_four
   exact hfallback hprimeCounting_lower hk_le_quadratic_start_bound
 
 private lemma erdos_choose_prime_factor_gt_bound_dispatch_core (n k : ℕ)
@@ -151,12 +149,12 @@ private lemma erdos_choose_prime_factor_gt_bound_dispatch_core (n k : ℕ)
             if j = 0 then primorial n
             else primorial (Nat.nthRoot (j + 1) (k + n - 1))) <
         k ^ n
-  · exact exists_prime_dvd_choose_of_erdos_layers_bound (by omega) (by omega) herdos
+  · exact exists_prime_dvd_choose_of_erdos_layers_bound (by omega) herdos
   by_cases hhalf : n ! * (k + n - 1) ^ (n / 2 + 1) < k ^ n
   · exact exists_prime_dvd_choose_of_half_bound (by omega) (by omega) hhalf
   by_cases hlarge : n ! * 2 ^ (n - 1) < k
   · exact exists_prime_dvd_choose_of_large_start (by omega) (by omega) hlarge
-  exact erdos_choose_prime_factor_gt_bound_dispatch_tail n k hn hk hblock_large
+  exact erdos_choose_prime_factor_gt_bound_dispatch_tail n k hk hblock_large
     (le_of_not_gt hprimeCounting) hfallback
 
 private lemma erdos_choose_prime_factor_gt_second_residual_large (n k : ℕ)

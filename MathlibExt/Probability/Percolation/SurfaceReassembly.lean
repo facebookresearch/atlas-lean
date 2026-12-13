@@ -197,20 +197,19 @@ theorem boundaryEdges_snd_mem_box {S : Finset (Site d)} {L : ℕ} (hL : 1 ≤ L)
     omega
 
 theorem withinConn_transfer_on_cluster {S : Set (Site d)} {K : Set (Site d)}
-    {x : Site d} (hoS : origin d ∈ S)
-    {ω ω' : ConfigSpace (Sym2 (Site d))}
+    {x : Site d} {ω ω' : ConfigSpace (Sym2 (Site d))}
     (hK : clusterWithin d ω S (origin d) = K)
     (hagree : ∀ e ∈ incidentWithin K S, ω e = ω' e)
     (hconn : ω ∈ withinConnEvent d S (origin d) x) :
     ω' ∈ withinConnEvent d S (origin d) x := by
-  obtain ⟨hoS', hxS, hconn⟩ := hconn
+  obtain ⟨hoS, hxS, hconn⟩ := hconn
   obtain ⟨w⟩ := hconn
   have hagree' : ∀ e ∈ incidentWithin (clusterWithin d ω S (origin d)) S, ω e = ω' e := by
     rw [hK]; exact hagree
   have hoK : (origin d) ∈ clusterWithin d ω S (origin d) :=
     ⟨hoS, hoS, connectedWithin_refl ω S ⟨origin d, hoS⟩⟩
   obtain ⟨_, ⟨w'⟩⟩ := walk_transfer hagree' w hoK
-  exact ⟨hoS', hxS, ⟨w'⟩⟩
+  exact ⟨hoS, hxS, ⟨w'⟩⟩
 
 theorem clusterInter_withinConn_dependsOn {S : Finset (Site d)} {K : Finset (Site d)}
     {x : Site d} (hoS : origin d ∈ (S : Set (Site d))) :
@@ -227,11 +226,11 @@ theorem clusterInter_withinConn_dependsOn {S : Finset (Site d)} {K : Finset (Sit
     · rintro ⟨hcl, hwc⟩
       refine ⟨(clusterEvent_iff (K := (K : Set (Site d))) hoS (fun e he => h e he)).mp hcl, ?_⟩
       have hK : clusterWithin d ω (S : Set (Site d)) (origin d) = (K : Set (Site d)) := hcl
-      exact withinConn_transfer_on_cluster hoS hK (fun e he => h e he) hwc
+      exact withinConn_transfer_on_cluster hK (fun e he => h e he) hwc
     · rintro ⟨hcl, hwc⟩
       refine ⟨(clusterEvent_iff (K := (K : Set (Site d))) hoS (fun e he => h e he)).mpr hcl, ?_⟩
       have hK : clusterWithin d ω' (S : Set (Site d)) (origin d) = (K : Set (Site d)) := hcl
-      exact withinConn_transfer_on_cluster hoS hK (fun e he => (h e he).symm) hwc
+      exact withinConn_transfer_on_cluster hK (fun e he => (h e he).symm) hwc
   by_cases hmem : ω ∈ clusterEvent d (S : Set (Site d)) (origin d) (K : Set (Site d))
       ∩ withinConnEvent d (S : Set (Site d)) (origin d) x
   · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (hiff.mp hmem)]

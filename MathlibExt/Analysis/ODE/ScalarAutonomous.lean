@@ -128,15 +128,16 @@ end NormedSpace
 
 variable {F : ℝ → ℝ} {x : ℝ → ℝ}
 
-/-- **Solutions trapped in an interval.** If `F : ℝ → ℝ` is Lipschitz on `[lo, hi]` (with
-`lo ≤ hi`), `F lo ≥ 0` and `F hi ≤ 0`, then for every `x₀ ∈ [lo, hi]` and every `a` there is
-`x : ℝ → ℝ` with `x a = x₀` that stays in `[lo, hi]` on `[a, ∞)` and has the two-sided derivative
-`F (x t)` at every `t ≥ a`. Nothing is assumed about `F` outside `[lo, hi]`. -/
-theorem exists_forall_hasDerivAt_mem_Icc {lo hi : ℝ} {K : ℝ≥0} (hlohi : lo ≤ hi)
+/-- **Solutions trapped in an interval.** If `F : ℝ → ℝ` is Lipschitz on `[lo, hi]`, `F lo ≥ 0`
+and `F hi ≤ 0`, then for every `x₀ ∈ [lo, hi]` and every `a` there is `x : ℝ → ℝ` with `x a = x₀`
+that stays in `[lo, hi]` on `[a, ∞)` and has the two-sided derivative `F (x t)` at every `t ≥ a`.
+Nothing is assumed about `F` outside `[lo, hi]`. -/
+theorem exists_forall_hasDerivAt_mem_Icc {lo hi : ℝ} {K : ℝ≥0}
     (hF : LipschitzOnWith K F (Icc lo hi)) (hlo : 0 ≤ F lo) (hhi : F hi ≤ 0) (a : ℝ) {x₀ : ℝ}
     (hx₀ : x₀ ∈ Icc lo hi) :
     ∃ x : ℝ → ℝ, x a = x₀ ∧ (∀ t ∈ Ici a, x t ∈ Icc lo hi) ∧
       ∀ t ∈ Ici a, HasDerivAt x (F (x t)) t := by
+  have hlohi : lo ≤ hi := hx₀.1.trans hx₀.2
   have hlip : LipschitzOnWith K (fun (y : Unit → ℝ) (_ : Unit) => F (y ()))
       (Icc (fun _ => lo) (fun _ => hi)) := by
     refine LipschitzOnWith.of_dist_le_mul fun y hy z hz => ?_
@@ -356,7 +357,7 @@ theorem not_isLyapunovStable_of_neg (hF : LocallyLipschitz F) {a b : ℝ} (hba :
     ⟨lt_max_of_lt_right (by linarith), max_lt (by linarith) (by linarith)⟩
   obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact isCompact_Icc
     (hF.locallyLipschitzOn (s := Icc b a))
-  obtain ⟨x, hx0, -, hx⟩ := exists_forall_hasDerivAt_mem_Icc hba.le hK hFb.ge hFa.le 0
+  obtain ⟨x, hx0, -, hx⟩ := exists_forall_hasDerivAt_mem_Icc hK hFb.ge hFa.le 0
     (Ioo_subset_Icc_self hy₀)
   have hxi : IsIntegralCurveOn x (fun _ => F) (Ici 0) := fun t ht => (hx t ht).hasDerivWithinAt
   obtain ⟨-, -, hlim⟩ := tendsto_of_forall_mem_Ioc_neg hF hxi (a := b)

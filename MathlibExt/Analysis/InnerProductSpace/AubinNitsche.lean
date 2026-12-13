@@ -195,7 +195,7 @@ for some `zh ∈ Vh`, then the weak-norm error gains the factor `h`:
 theorem aubinNitsche_rate {B : H →L[ℝ] H →L[ℝ] ℝ} {J : H →L[ℝ] L}
     {Vh : Submodule ℝ H} {α Cemb Capp h : ℝ} (hα : 0 < α)
     (hco : ∀ v : H, α * ‖v‖ * ‖v‖ ≤ B v v) (hJ : ‖J‖ ≤ Cemb)
-    (hCemb : 0 ≤ Cemb) (hCapp : 0 ≤ Capp) (hh : 0 ≤ h)
+    (hCapp : 0 ≤ Capp) (hh : 0 ≤ h)
     {e z : H} (horth : ∀ wh ∈ Vh, B e wh = 0)
     (hadj : ∀ v : H, B v z = ⟪J e, J v⟫_ℝ)
     (happrox : ∃ zh ∈ Vh, ‖z - zh‖ ≤ Capp * h * ‖z‖) :
@@ -203,7 +203,8 @@ theorem aubinNitsche_rate {B : H →L[ℝ] H →L[ℝ] ℝ} {J : H →L[ℝ] L}
   obtain ⟨zh, hzh, happrox'⟩ := happrox
   have hstab := adjointSolution_norm_le hco hJ hadj
   by_cases hJe : J e = 0
-  · rw [hJe, norm_zero, mul_zero]
+  · have hCemb : 0 ≤ Cemb := le_trans (norm_nonneg J) hJ
+    rw [hJe, norm_zero, mul_zero]
     exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg B.opNorm_nonneg
       hCemb) hCapp) hh) (norm_nonneg _)
   · have hJen : 0 < ‖J e‖ := norm_pos_iff.mpr hJe

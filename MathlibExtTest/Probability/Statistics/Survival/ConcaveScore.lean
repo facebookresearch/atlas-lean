@@ -71,6 +71,16 @@ example : quadScore 1 (1 / 4) 1 - quadScore 1 (1 / 4) 0 = -1 * (1 - 0) := by
   obtain ⟨c, -, hc⟩ := (isConcaveScore_quad (1 / 4) zero_le_one).exists_score_sub_eq 0 1
   exact hc
 
+/-- The deterministic expansion accepts a root at the interval endpoint, without explicit
+positivity hypotheses on `n` or `v`. -/
+example :
+    |√(1 : ℝ) * ((1 / 4 : ℝ) - 0) - quadScore 1 (1 / 4) 0 / √(1 : ℝ) / 1| ≤
+      |quadScore 1 (1 / 4) 0 / √(1 : ℝ)| * (2 * (1 / 2) / (1 : ℝ) ^ 2) := by
+  simpa only [Nat.cast_one] using
+    ((isConcaveScore_quad (1 / 4) zero_le_one).abs_sqrt_mul_sub_sub_le
+      (n := 1) (β₀ := 0) (ε := 1 / 4) (v := 1) (η := 1 / 2) (bh := 1 / 4)
+      (by norm_num) (by norm_num [quadScore]) (by norm_num) (fun _ _ => by norm_num))
+
 /-! ### Random concave criteria: the asymptotic theorems on a concrete sequence
 
 On the one-point space, `ℓₙ = quadCrit n 0` (curvature `n`, center `β₀ = 0`): score

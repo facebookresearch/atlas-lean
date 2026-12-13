@@ -82,18 +82,27 @@ theorem heatSolution_hasExpGrowthOnStrip {f : ℝ → ℝ} (hf : Continuous f)
         _ = _ := by ring
     _ = _ := by rw [integral_const_mul]; dsimp [J]; ring
 
-/-- For `ν > 0` and continuous initial data `f` of exponential growth, every heat solution on
-`[0, T]` (jointly continuous, `C²` in space and with a left time derivative at positive times)
-with the same initial data and uniform exponential strip growth equals the actual Gaussian
-convolution, including both time endpoints. -/
+/-- For `ν > 0`, every heat solution on `[0, T]` that is jointly continuous, is `C²` in space
+and has a left time derivative at positive times, agrees with `f` initially, and has uniform
+exponential strip growth equals the Gaussian evolution of `f` there. On a nonempty strip,
+continuity and exponential growth of `f` follow from the time-zero slice, including when `T = 0`.
+If `T < 0`, there are no times in the conclusion. -/
 theorem eq_heatSolution_of_exp_growth {u ut : ℝ → ℝ → ℝ} {f : ℝ → ℝ} {ν T : ℝ}
-    (hν : 0 < ν) (hf : Continuous f) (hfg : HasExpGrowth f)
+    (hν : 0 < ν)
     (hc : ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ))
     (hx : ∀ t ∈ Ioc 0 T, ∀ x, ContDiffAt ℝ 2 (u t) x)
     (ht : ∀ t ∈ Ioc 0 T, ∀ x, HasDerivWithinAt (fun s => u s x) (ut t x) (Iic t) t)
     (heq : ∀ t ∈ Ioc 0 T, ∀ x, ut t x = ν * iteratedDeriv 2 (u t) x)
     (hg : HasExpGrowthOnStrip u T) (h₀ : ∀ x, u 0 x = f x) :
     ∀ t ∈ Icc 0 T, ∀ x, u t x = heatSolution f (ν * t) x := by
+  intro t hts
+  have hzero : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, hts.1.trans hts.2⟩
+  have hf : Continuous f := by
+    rw [← funext h₀, ← continuousOn_univ]
+    exact hc.comp (continuousOn_const.prodMk continuousOn_id) (fun _ hx => ⟨hzero, hx⟩)
+  have hfg : HasExpGrowth f := by
+    obtain ⟨M, c, hM, hc, hb⟩ := hg
+    exact ⟨M, c, hM, hc, fun x => by simpa only [h₀ x] using hb 0 hzero x⟩
   have hkc : Continuous (fun p : ℝ × ℝ => heatSolution f (ν * p.1) p.2) :=
     (heatSolution_continuous_of_exp_growth hf hfg).comp
       ((continuous_const.mul continuous_fst).prodMk continuous_snd)
@@ -103,12 +112,12 @@ theorem eq_heatSolution_of_exp_growth {u ut : ℝ → ℝ → ℝ} {f : ℝ → 
       (heatSolution_contDiffOn_scaled_of_exp_growth hf.aestronglyMeasurable hfg hν).contDiffAt
         ((isOpen_Ioi.prod isOpen_univ).mem_nhds ⟨ht.1, mem_univ x⟩)
     exact (hj.of_le (by simp)).comp x (contDiffAt_const.prodMk contDiffAt_id)
-  apply eq_of_heat_equation (v := fun t x => heatSolution f (ν * t) x)
+  refine eq_of_heat_equation (v := fun t x => heatSolution f (ν * t) x)
     (vt := fun t x => ν * iteratedDeriv 2 (heatSolution f (ν * t)) x)
     (f := fun _ _ => 0) hν.le hc hkc.continuousOn hx hkx ht
     (fun t ht x => ?_) (fun t ht x => sub_eq_zero.mpr (heq t ht x))
     (fun _ _ _ => sub_self _) hg (heatSolution_hasExpGrowthOnStrip hf hfg hν.le T)
-    (fun x => by simpa only [mul_zero, heatSolution_zero] using h₀ x)
+    (fun x => by simpa only [mul_zero, heatSolution_zero] using h₀ x) t hts
   simpa only [iteratedDeriv_succ, iteratedDeriv_zero] using!
     (heatSolution_hasDerivAt_time_scaled_of_exp_growth hf.aestronglyMeasurable hfg hν ht.1 x)
       |>.hasDerivWithinAt (s := Iic t)

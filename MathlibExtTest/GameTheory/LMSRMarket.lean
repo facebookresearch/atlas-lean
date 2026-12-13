@@ -123,6 +123,14 @@ theorem finite_quote :
 
 /-! ### The log-score derivation -/
 
+-- Normalization supplies nonemptiness; this application assumes only `Fintype ι`.
+example {ι : Type*} [Fintype ι] {b : ℝ} (hb : 0 < b) (C : (ι → ℝ) → ℝ) (P : (ι → ℝ) → ι → ℝ)
+    (hpos : ∀ q i, 0 < P q i) (hsum : ∀ q, ∑ i, P q i = 1) :
+    ((∀ q i, q i - (C q - C 0) = b * (Real.log (P q i) - Real.log (P 0 i))) ∧
+        C 0 = b * Real.log (Fintype.card ι) ∧ ∀ i j, P 0 i = P 0 j) ↔
+      C = lmsrCost b ∧ P = lmsrPrice b :=
+  logScoreClaim_iff hb C P hpos hsum
+
 /-- The claim relation forces the LMSR cost: an abstract instance of the derivation, for any
 cost and price functions on two outcomes satisfying the hypotheses. -/
 theorem derived_cost {C : (Fin 2 → ℝ) → ℝ} {P : (Fin 2 → ℝ) → Fin 2 → ℝ}

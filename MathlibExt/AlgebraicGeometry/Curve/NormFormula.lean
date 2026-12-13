@@ -258,11 +258,14 @@ theorem norm_mk_fiberCenterPow (hw : w.restrict F = v) {c : integralClosureAt F'
   Algebra.norm_eq_pow_finrank_of_isNilpotent_sub_algebraMap
     (isNilpotent_mk_sub_algebraMap hw hr)
 
-theorem finrank_fiberCenterPow (hw : w.restrict F = v) (hwrat : w.IsRational)
-    (hvrat : v.IsRational) :
+theorem finrank_fiberCenterPow (hw : w.restrict F = v) (hwrat : w.IsRational) :
     Module.finrank (IsLocalRing.ResidueField v.toValuationSubring)
         (integralClosureAt F' v ⧸ fiberCenterPow hw)
       = w.ramificationIndex F := by
+  have hinertia : w.inertiaDeg F = 1 := by
+    have h := w.deg_restrict_mul_inertiaDeg (F := F)
+    rw [(Place.isRational_iff_deg_eq_one w).mp hwrat, Nat.mul_comm] at h
+    exact Nat.dvd_one.mp ⟨(w.restrict F).deg, h.symm⟩
   have : (fiberCenter F' v hw).asIdeal.IsMaximal :=
     (fiberCenter F' v hw).isPrime.isMaximal (fiberCenter F' v hw).ne_bot
   have hne : (IsLocalRing.maximalIdeal v.toValuationSubring).ramificationIdx'
@@ -278,7 +281,7 @@ theorem finrank_fiberCenterPow (hw : w.restrict F = v) (hwrat : w.IsRational)
     rw [Ideal.finrank_prime_pow_ramificationIdx _ _ (fiberCenter F' v hw).ne_bot hne,
       ← Ideal.inertiaDeg_eq_of_isMaximal (IsLocalRing.maximalIdeal v.toValuationSubring),
       ← inertiaDeg_eq_inertiaDeg_fiberCenter _ hw,
-      w.inertiaDeg_eq_one_of_isRational hwrat (hw.symm ▸ hvrat), mul_one,
+      hinertia, mul_one,
       ← ramificationIndex_eq_ramificationIdx_fiberCenter _ hw]
   exact key
 
@@ -606,7 +609,7 @@ theorem norm_mk_fiberIdeal_eq_norm_mk_fiberCenterPow {w : Place K F'}
   exact (Ideal.quotEquivOfEq_mk (fiberIdeal_of_mem v hw)
     (algebraMap v.toValuationSubring (integralClosureAt F' v) r)).symm
 
-theorem residue_norm_eq_prod_evalAt (hv : v.IsRational)
+theorem residue_norm_eq_prod_evalAt
     (hrat : ∀ w ∈ v.fiberOver F', Place.IsRational w) {c : integralClosureAt F' v}
     (hc : algebraMap (integralClosureAt F' v) F' c ≠ 0)
     (hord : ∀ w ∈ v.fiberOver F', w.ord (algebraMap (integralClosureAt F' v) F' c) = 0) :
@@ -622,7 +625,7 @@ theorem residue_norm_eq_prod_evalAt (hv : v.IsRational)
   have hwv : (w : Place K F').restrict F = v := (mem_fiberOver _).mp w.2
   have hsub := sub_algebraMap_evalAt_mem_fiberCenter hwv (hrat w w.2) hc (hord w w.2)
   rw [norm_mk_fiberIdeal_eq_norm_mk_fiberCenterPow hwv c, norm_mk_fiberCenterPow hwv hsub,
-    finrank_fiberCenterPow hwv (hrat w w.2) hv, residue_algebraMap]
+    finrank_fiberCenterPow hwv (hrat w w.2), residue_algebraMap]
 
 end Place
 
@@ -647,7 +650,7 @@ theorem AlgebraicCurve.Place.evalAt_norm_eq_prod_fiber {K F F' : Type*} [Field K
     rw [← Algebra.algebraMap_intNorm (A := v.toValuationSubring) (K := F) (L := F')
       (B := integralClosureAt F' v), Algebra.intNorm_eq_norm]
   refine (algebraMap K v.ResidueField).injective ?_
-  rw [hnorm, Place.algebraMap_evalAt_coe hv _, Place.residue_norm_eq_prod_evalAt hv hrat hf hord,
+  rw [hnorm, Place.algebraMap_evalAt_coe hv _, Place.residue_norm_eq_prod_evalAt hrat hf hord,
     map_prod]
   exact Finset.prod_congr rfl fun w _ => (map_pow _ _ _).symm
 end

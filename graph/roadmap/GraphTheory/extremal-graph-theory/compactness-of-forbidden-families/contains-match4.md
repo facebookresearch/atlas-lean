@@ -1,3 +1,5 @@
 # Contains match4
 
-Four distinct vertices `a`, `b`, `c`, `d` with `a ~ b` and `c ~ d` give a copy of `2 K_2`.
+In a finite simple graph, let $a$ be adjacent to $b$ and $c$ be adjacent to $d$. If neither
+$a$ nor $b$ equals either $c$ or $d$, the graph contains a not necessarily induced copy of two
+disjoint edges, $2K_2$. Looplessness makes the two endpoints of each edge distinct.

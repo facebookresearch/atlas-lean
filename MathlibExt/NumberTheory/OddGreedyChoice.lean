@@ -60,19 +60,18 @@ theorem IsOddGreedyChoice.inv_le {r : ℚ} {d : ℕ}
   h.2.2.2.1
 
 /-- **The odd greedy choice is minimal.** If $d$ is the odd greedy choice at a rational number
-$r$, then $d \le e$ for every positive odd natural number $e$ with $1/e \le r$. -/
+$r$, then $d \le e$ for every odd natural number $e$ (hence $e > 0$) with $1/e \le r$. -/
 theorem IsOddGreedyChoice.min {r : ℚ} {d e : ℕ}
-    (h : IsOddGreedyChoice r d) (he : 0 < e) (hodd : Odd e)
+    (h : IsOddGreedyChoice r d) (hodd : Odd e)
     (hle : (1 : ℚ) / (e : ℚ) ≤ r) : d ≤ e :=
-  h.2.2.2.2 e he hodd hle
+  h.2.2.2.2 e (Nat.pos_of_ne_zero fun he => Nat.not_odd_zero (he ▸ hodd)) hodd hle
 
 /-- **Uniqueness of the odd greedy choice.** If $d$ and $d'$ are both odd greedy choices at the
 same rational number $r$, then $d = d'$. -/
 theorem IsOddGreedyChoice.unique {r : ℚ} {d d' : ℕ}
     (h : IsOddGreedyChoice r d) (h' : IsOddGreedyChoice r d') :
     d = d' :=
-  le_antisymm (h.min h'.pos_d h'.odd h'.inv_le)
-    (h'.min h.pos_d h.odd h.inv_le)
+  le_antisymm (h.min h'.odd h'.inv_le) (h'.min h.odd h.inv_le)
 
 /-- **Characterization of the odd greedy choice.** A natural number $d$ is the odd greedy choice
 at a rational number $r$ if and only if $r > 0$ and $d$ is the least element of the set of
@@ -83,7 +82,7 @@ theorem isOddGreedyChoice_iff {r : ℚ} {d : ℕ} :
   constructor
   · intro h
     exact ⟨h.pos_r, ⟨⟨h.pos_d, h.odd, h.inv_le⟩,
-      fun e he => h.min he.1 he.2.1 he.2.2⟩⟩
+      fun e he => h.min he.2.1 he.2.2⟩⟩
   · rintro ⟨hr, ⟨hd, hodd, hle⟩, hmin⟩
     exact ⟨hr, hd, hodd, hle, fun e he hodd' hle' =>
       hmin ⟨he, hodd', hle'⟩⟩
