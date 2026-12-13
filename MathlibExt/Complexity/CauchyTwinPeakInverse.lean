@@ -16,7 +16,7 @@ namespace MathlibExt.Probability
 open Real Set
 
 /-- **Peak spacing and contrast identify a bimodal equal-weight Cauchy mixture.**
-The two centers are $-a,a$ with common scale $b>0$. When $3a^2>b^2$, the mixture has
+The two centers are $-a,a$ with $a>0$ and common scale $b>0$. When $3a^2>b^2$, the mixture has
 exactly two global maxima. Their squared distance from the center and their height
 divided by the central height recover both $a$ and $b$. In particular, the height is
 that of the mixture, not a likelihood ratio between its two components.
