@@ -71,6 +71,13 @@ private theorem toQuadraticForm'_apply (A : Matrix ι ι ℝ) (w : ι → ℝ) :
   simp only [Matrix.toQuadraticForm', LinearMap.BilinMap.toQuadraticMap_apply,
     Matrix.toLinearMap₂'_apply']
 
+private theorem continuous_quadForm_comp {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {X : Type*} [TopologicalSpace X] {A : X → Matrix ι ι ℝ} {w : X → ι → ℝ}
+    (hA : Continuous A) (hw : Continuous w) :
+    Continuous fun x => Matrix.toQuadraticForm' (A x) (w x) := by
+  simp only [toQuadraticForm'_apply]
+  exact hw.dotProduct (hA.matrix_mulVec hw)
+
 /-- Generalized projection of `y` onto `K`: a point `x ∈ K` minimizing the
 quadratic objective to `y` over `K`. No definiteness hypothesis on `A`. -/
 def IsGenProj (K : Set (EuclideanSpace ℝ ι)) (A : Matrix ι ι ℝ)
@@ -83,24 +90,11 @@ nonempty. -/
 theorem exists_isGenProj {K : Set (EuclideanSpace ℝ ι)} (A : Matrix ι ι ℝ)
     (hK : IsCompact K) (hne : K.Nonempty) (y : EuclideanSpace ℝ ι) :
     ∃ x, IsGenProj K A y x := by
-  have hpoly : Continuous fun w : ι → ℝ => w ⬝ᵥ (A *ᵥ w) := by
-    have hexpand : (fun w : ι → ℝ => w ⬝ᵥ (A *ᵥ w)) =
-        (fun w => ∑ i, (w i * ∑ j, A i j * w j)) := by
-      funext w
-      simp [dotProduct, Matrix.mulVec]
-    rw [hexpand]
-    refine continuous_finsetSum Finset.univ fun i _ => ?_
-    refine Continuous.mul (continuous_apply i) ?_
-    refine continuous_finsetSum Finset.univ fun j _ => ?_
-    exact Continuous.mul continuous_const (continuous_apply j)
-  have hsub : Continuous fun z : EuclideanSpace ℝ ι => z - y :=
-    continuous_id.sub continuous_const
-  have hO : Continuous fun z : EuclideanSpace ℝ ι => WithLp.ofLp (z - y) :=
-    (PiLp.continuous_ofLp 2 (fun _ => ℝ)).comp hsub
+  have hO : Continuous fun z : EuclideanSpace ℝ ι => WithLp.ofLp (z - y) := by
+    fun_prop
   have hcont : Continuous fun z : EuclideanSpace ℝ ι =>
-      Matrix.toQuadraticForm' A (WithLp.ofLp (z - y)) := by
-    simp only [toQuadraticForm'_apply]
-    exact hpoly.comp hO
+      Matrix.toQuadraticForm' A (WithLp.ofLp (z - y)) :=
+    continuous_quadForm_comp continuous_const hO
   obtain ⟨x, hxm, hmin⟩ := hK.exists_isMinOn hne hcont.continuousOn
   exact ⟨x, hxm, fun z hz => hmin hz⟩
 
@@ -255,13 +249,6 @@ private theorem quadForm_mid {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [m1, m2, e1, e2]
   ring
 
-private theorem continuous_quadForm_comp {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {X : Type*} [TopologicalSpace X] {A : X → Matrix ι ι ℝ} {w : X → ι → ℝ}
-    (hA : Continuous A) (hw : Continuous w) :
-    Continuous fun x => Matrix.toQuadraticForm' (A x) (w x) := by
-  simp only [toQuadraticForm'_apply]
-  exact hw.dotProduct (hA.matrix_mulVec hw)
-
 /-- Uniqueness of the generalized projection when `A` is positive definite and `K` is convex. -/
 theorem eq_of_isGenProj {K : Set (EuclideanSpace ℝ ι)} {A : Matrix ι ι ℝ}
     {y x₁ x₂ : EuclideanSpace ℝ ι} (hA : A.PosDef) (hK : Convex ℝ K)
@@ -387,14 +374,12 @@ theorem continuous_genProj_posDef {K : Set (EuclideanSpace ℝ ι)}
           continuous_subtype_val.comp (continuous_fst.fst)
         have hwz : Continuous (fun q : (({A : Matrix ι ι ℝ // A.PosDef} ×
             EuclideanSpace ℝ ι) × EuclideanSpace ℝ ι) =>
-            WithLp.ofLp (z - q.1.2)) :=
-          (PiLp.continuous_ofLp 2 (fun _ => ℝ)).comp
-            (continuous_const.sub continuous_fst.snd)
+            WithLp.ofLp (z - q.1.2)) := by
+          fun_prop
         have hwx : Continuous (fun q : (({A : Matrix ι ι ℝ // A.PosDef} ×
             EuclideanSpace ℝ ι) × EuclideanSpace ℝ ι) =>
-            WithLp.ofLp (q.2 - q.1.2)) :=
-          (PiLp.continuous_ofLp 2 (fun _ => ℝ)).comp
-            (continuous_snd.sub continuous_fst.snd)
+            WithLp.ofLp (q.2 - q.1.2)) := by
+          fun_prop
         have hlhs : Continuous (fun q : (({A : Matrix ι ι ℝ // A.PosDef} ×
             EuclideanSpace ℝ ι) × EuclideanSpace ℝ ι) =>
             Matrix.toQuadraticForm' q.1.1.1 (WithLp.ofLp (z - q.1.2))) :=
