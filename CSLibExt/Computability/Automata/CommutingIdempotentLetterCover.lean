@@ -26,7 +26,8 @@ def moved {Q A : Type*} [Fintype Q] [DecidableEq Q] (d : Q → A → Q) (a : A) 
   univ.filter (fun q => d q a ≠ q)
 
 /-- **A shortest minimum-image word uses a least cover by letter move sets.**
-With idempotent pairwise commuting steps the reachable image is the intersection
+For finitely many states and letters, with idempotent pairwise commuting steps the reachable image
+is the intersection
 of the fixed sets of the letters used. Repetitions never improve this image. Thus
 an exact length budget reduces to a cover of the states moved by any letter, not a
 search through longer ordered runs.
