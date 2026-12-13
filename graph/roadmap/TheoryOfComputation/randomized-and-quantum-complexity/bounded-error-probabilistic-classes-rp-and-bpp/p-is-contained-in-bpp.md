@@ -3,8 +3,6 @@
 Every decision problem decidable in deterministic polynomial time belongs to bounded-error probabilistic polynomial time:
 $\mathsf{P} \subseteq \mathsf{BPP}$.
 
-Let $L \in \mathsf{P}$, witnessed by a deterministic polynomial-time decider $D$. In the random-string definition of BPP, take the constant-zero randomness polynomial and define the verifier on pairs of bitstrings by $R(x,r)=D(x)$. This is the composite of $D$ with the first projection $(x,r)\mapsto x$, so it is polynomial-time computable. It returns the correct answer for the only random string with probability $1$, which satisfies the BPP error bounds.
-
 ## Depends on
 
 - [The complexity class P](../../complexity-classes/the-classes-p-np-and-conp/p.md)
@@ -17,6 +15,10 @@ Let $L \in \mathsf{P}$, witnessed by a deterministic polynomial-time decider $D$
 - [Polynomial-time computable functions](../../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
 - [Polynomial-time functions are closed under composition](../../turing-machines/multi-tape-and-multi-stack/composition-of-multi-stack-machines/comp-2.md)
 - [The first projection takes polynomial time](../../complexity-classes/the-classes-p-np-and-conp/polynomial-time-first-projection-of-bitstring-pa/is-poly-time-fst.md)
+
+## Proof outline
+
+Let $L \in \mathsf{P}$, witnessed by a deterministic polynomial-time decider $D$. In the random-string definition of BPP, take the constant-zero randomness polynomial and define the verifier on pairs of bitstrings by $R(x,r)=D(x)$. This is the composite of $D$ with the first projection $(x,r)\mapsto x$, so it is polynomial-time computable. It returns the correct answer for the only random string with probability $1$, which satisfies the BPP error bounds.
 
 ## Sources
 
