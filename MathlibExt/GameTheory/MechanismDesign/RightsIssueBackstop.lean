@@ -30,7 +30,7 @@ authors' 13 December 2016 edition, Example 12.3.3, p. 208, describes share
 ownership. The fixed-raise subscription and net wealth accounting are defined here. -/
 def wealth (n V C k s t : ℝ) := (s * n + t / k) * ((V + C) / (n + C / k)) - t
 
-/-- **Feasible discount window and underwriting compensation.** Nonnegative fractions
+/-- **Feasible discount window and underwriting compensation.** Let $n,V,C>0$. Nonnegative fractions
 $s_i$ sum to one. Old investors use $t_i=\min(s_iC,h_i)$ of their rights with cash
 limits $h_i≥0$. Write $d_i=s_iC-t_i$, $D=\sum d_i>0$. At price $0<k≤V/n$ each old
 owner loses $d_i r$ and the standby investor gains exactly $Dr$, where
