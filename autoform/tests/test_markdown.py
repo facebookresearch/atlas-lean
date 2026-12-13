@@ -1826,6 +1826,28 @@ def test_retarget_links_reads_a_page_without_the_characters_the_site_deletes(sou
     assert (moved.text, moved.stale, moved.uncounted) == (source, ((1, "Lemma.md"),), ())
 
 
+@pytest.mark.parametrize(
+    ("source", "hrefs", "line"),
+    [
+        # A definition holding a ')' no '(' opens, which the site reads up to a blank, where a byte-order mark, a
+        # comment or a character the site deletes hides it from the loose reading, or its label runs over a line:
+        # the link is named, whether or not the page holds a tab.
+        ("\ufeff[r]: Lemma).md\n\nSee [A][r].\n", ["Lemma).md"], 1),
+        ("\ufeff[r]: Lemma).md\n\nSee [A][r].\n\n\tcode\n", ["Lemma).md"], 1),
+        ("- See [A][r].\n- [r]: <!-- was x.md --> Lemma).md\n", ["Lemma).md"], 1),
+        ("> See [A][r].\n>\n> [r]: <!-- c -->Lemma).md\n\n\tcode\n", ["Lemma).md"], 1),
+        ("See [A][r] and [B](c.md).\n\n[r]\x03: Lemma).md\n", ["Lemma).md", "c.md"], 1),
+        ("See [A][r] and [B](c.md).\n\n\x02[r]: Lemma).md\n\n\tcode\n", ["Lemma).md", "c.md"], 3),
+        ("See [A][r].\n\n[\nr]: Lemma).md\n", ["Lemma).md"], 4),
+    ],
+)
+def test_retarget_links_reads_a_definition_up_to_a_blank(source: str, hrefs: list[str], line: int) -> None:
+    moved = retarget_links(source, lambda destination: "new.md" if destination == "Lemma).md" else None)
+
+    assert [link.href for link in site_links(source)] == hrefs
+    assert (moved.text, moved.stale, moved.uncounted) == (source, ((line, "Lemma).md"),), ())
+
+
 def test_retarget_links_reads_an_attribute_list_value_past_an_escaped_brace() -> None:
     # The site reads `\}` as an escape before the attribute list reads the value, which runs on to the '}' that
     # ends the list; asked as written or as read, the address is named.

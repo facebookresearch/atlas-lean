@@ -1635,6 +1635,8 @@ _PUNCTUATION = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
 _OPENED = re.compile(rf"\](?:\(|:){_PAST_BREAK}(<{_PAST_BREAK})?")
 #: A destination in angle brackets, up to the '>' that closes them, across a line break.
 _ANGLED = re.compile(r"[^<>]*")
+#: A definition's destination as the site reads it: up to a blank, past a ')' no '(' opens.
+_UP_TO_BLANK = re.compile(r"\S*")
 #: A value an attribute list gives a link's address, read unquoted, as it reads one up to a blank, a tab among them
 #: since the site expands tabs first, an '=' or the '}' that ends the list: once taking each escape whole, as the
 #: site reads escapes before the list, and once not; and in quotes, up to the next quote of its kind on its line.
@@ -1646,30 +1648,35 @@ _BEFORE_BRACE = re.compile(r"(?:\\.|[^\\}])*", re.DOTALL)
 
 
 def _spellings(text: str) -> set[str]:
-    """*text* as the site could read it, each line break a ``\\n``: as :func:`published_page` publishes it where it
-    holds a '<!--' and a '-->', and else as written; and that as the site's converter reads it, without a byte-order
-    mark and the characters Python-Markdown's preprocessor deletes, and with each tab expanded to the blanks up to the
-    next stop, as that preprocessor expands it before anything else reads the page."""
+    """*text* as the site could read it, each line break a ``\\n`` and without a byte-order mark, which the site
+    strips first: as :func:`published_page` publishes it where it holds a '<!--' and a '-->', and else as written;
+    and that as the site's converter reads it, without the characters Python-Markdown's preprocessor deletes, and
+    with each tab expanded to the blanks up to the next stop, as that preprocessor expands it before anything else
+    reads the page."""
 
     # The site drops a comment outside code before it reads a destination the comment touches, as in x.md<!-- c -->,
-    # and keeps one that never closes.
-    scanned = published_page(text) if "<!--" in text and "-->" in text else _scanned(text)
-    return {scanned, scanned.removeprefix("\ufeff").replace("\x02", "").replace("\x03", "").expandtabs(_CODE_INDENT)}
+    # and keeps one that never closes. A page holding no tab and no character the preprocessor deletes is read once.
+    scanned = published_page(text) if "<!--" in text and "-->" in text else _scanned(text.removeprefix("\ufeff"))
+    return {scanned, scanned.replace("\x02", "").replace("\x03", "").expandtabs(_CODE_INDENT)}
 
 
 def _readings(scanned: str) -> set[str]:
     """Each destination the site could read on *scanned*, a page whose line breaks are each a ``\\n``, wherever
     :data:`_OPENED` finds one can start: as :data:`_WRITTEN_BARE` reads it there, or up to the ')' that closes it,
-    blanks and nested parentheses included, or, in angle brackets, up to the '>' that closes them; each without the
-    blanks around it, with its escapes read, and up to a quote, to the first quote of the other kind after it, or to a
-    blank, any of which can open a title; and each without the '<' before it and the '>' after it, which the site
-    strips from a definition's. The loose reading misses some, as one holding a '(' the site balances or a blank, or
-    one in angle brackets across a line break."""
+    blanks and nested parentheses included, or, in angle brackets, up to the '>' that closes them, and a definition's
+    as :data:`_UP_TO_BLANK` reads it; each without the blanks around it, with its escapes read, and up to a quote, to
+    the first quote of the other kind after it, or to a blank, any of which can open a title; and each without the
+    '<' before it and the '>' after it, which the site strips from a definition's. The loose reading misses some, as
+    one holding a '(' the site balances or a blank, one in angle brackets across a line break, or a definition's that a
+    byte-order mark, a comment or a character the site deletes hides from it."""
 
     readings: set[str] = set()
     for found in _OPENED.finditer(scanned):
         at, bare = found.end(), _WRITTEN_BARE.match(scanned, found.end())
-        for reading in {bare[0] if bare else "", _ANGLED.match(scanned, at)[0] if found[1] else _balanced(scanned, at)}:
+        taken = {bare[0] if bare else "", _ANGLED.match(scanned, at)[0] if found[1] else _balanced(scanned, at)}
+        if found[0][1] == ":":
+            taken.add(_UP_TO_BLANK.match(scanned, at)[0])
+        for reading in taken:
             for spelled in (reading, _ESCAPED.sub(r"\1", reading)):
                 readings |= {spelled.strip(), *spelled.split()[:1]}
                 readings |= {_UNQUOTED.match(spelled)[0].strip(), _UNQUOTED_OTHER.match(spelled)[0].strip()}
