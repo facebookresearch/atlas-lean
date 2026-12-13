@@ -1,4 +1,4 @@
-# Athey–Haile Nonparametric Identification of Auction Models
+# Athey–Haile nonparametric identification of auction models
 
 **Theorem (Athey and Haile; Guerre, Perrigne and Vuong).** Consider the standard auction model with $n \ge 2$ known risk-neutral bidders.
 
@@ -10,7 +10,7 @@
 
     and $\varphi_n$ is a strictly increasing bijection of $[0,1]$, so $F_V = \varphi_n^{-1} \circ G_{n-1:n}$.
 
-2. **First-price auctions, symmetric IPV (Guerre, Perrigne and Vuong).** In the symmetric independent private values model with all bids observed, let $G$ and $g$ be the distribution and density of equilibrium bids. Then $F_V$ is identified, since for a continuously differentiable strictly increasing equilibrium bidding strategy on $(v_{\min}, v_{\max}]$, each bid $b$ in the interior of the bid support is placed by the value
+2. **First-price auctions, symmetric IPV (Guerre, Perrigne and Vuong).** In the symmetric independent private values model with all bids observed, let $G$ and $g$ be the distribution and density of equilibrium bids. Then $F_V$ is identified, since for a continuously differentiable strictly increasing equilibrium bidding strategy on $(\underline{v}, \overline{v}]$, each bid $b$ in the interior of the bid support is placed by the value
 
     $$
     \xi(b) = b + \frac{G(b)}{(n-1)\,g(b)},
@@ -24,25 +24,31 @@
 
 5. **Non-identification from the transaction price.** In ascending and second-price auctions, the affiliated private values model and common-value models are not nonparametrically identified from the distribution of the transaction price alone: distinct primitives in these classes generate the same price distribution.
 
-Athey and Haile also treat partial observation of bids and further asymmetric, affiliated and common-value settings.
-
 ## Depends on
 
-- [Standard Auction Econometric Model](standard-auction-econometric-model.md)
+- [Standard auction econometric model](standard-auction-econometric-model.md)
+- [Distribution function of an order statistic](../../../Probability/distributions/continuous/measure-real-order-statistic-le.md)
 
 ## Proof depends on
 
-- [Standard Auction Econometric Model](standard-auction-econometric-model.md)
+- [Truthful bidding is dominant](../../../GameTheory/mechanism-design/single-parameter-auctions/utility-update-le.md)
+- [Ascending auction dominance of truthful dropout](ascending-auction-dominance-of-truthful-dropout.md)
+- [Symmetric first-price auction equilibrium](symmetric-first-price-auction-equilibrium.md)
 
 ## Expansion
 
-- **Order statistic distributions.** For i.i.d. values with continuous distribution $F$, show $\Pr(V_{(k:n)} \le v) = \sum_{i=k}^{n}\binom{n}{i}F(v)^{i}(1 - F(v))^{n-i}$, which is a strictly increasing continuous function of $F(v)$ on $[0,1]$ with value $0$ at $0$ and $1$ at $1$ (its derivative is a positive multiple of $s^{k-1}(1-s)^{n-k}$). For $k = n - 1$ this reduces to $\varphi_n(s) = ns^{n-1} - (n-1)s^n$ with $\varphi_n'(s) = n(n-1)s^{n-2}(1-s)$.
-- **Equilibrium prices.** Show that bidding one's value is weakly dominant in second-price and ascending private-value auctions, so the observed transaction price is $V_{(n-1:n)}$; invert the order-statistic map pointwise to obtain $F_V$.
-- **First-price equilibrium.** Derive the symmetric increasing equilibrium $\beta$ from the first-order condition of $\max_b (v - b)F_V(\beta^{-1}(b))^{n-1}$, namely $v - \beta(v) = F_V(v)\beta'(v) / ((n-1) f_V(v))$, and show $\beta$ is strictly increasing and differentiable.
+- **Order statistic distributions.** For independent and identically distributed values with continuous distribution $F$, the distribution function of an order statistic gives $\Pr(V_{(k:n)} \le v) = \sum_{i=k}^{n}\binom{n}{i}F(v)^{i}(1 - F(v))^{n-i}$, which is a strictly increasing continuous function of $F(v)$ on $[0,1]$ with value $0$ at $0$ and $1$ at $1$ (its derivative is a positive multiple of $s^{k-1}(1-s)^{n-k}$). For $k = n - 1$ this reduces to $\varphi_n(s) = ns^{n-1} - (n-1)s^n$ with $\varphi_n'(s) = n(n-1)s^{n-2}(1-s)$.
+- **Equilibrium prices.** In the sealed second-price auction, bidding one's value is weakly dominant by the theorem that truthful bidding is dominant, in its case of a zero reserve price; in the ascending auction, dropping out at one's value is weakly dominant by the ascending-auction dominance theorem. In both, the observed transaction price is $V_{(n-1:n)}$; invert the order-statistic map pointwise to obtain $F_V$.
+- **First-price equilibrium.** Use the symmetric increasing equilibrium $\beta$ of the first-price auction, which satisfies the first-order condition $v - \beta(v) = F_V(v)\beta'(v) / ((n-1) f_V(v))$ and is strictly increasing and differentiable.
 - **Inverse bid function.** Since $G(b) = F_V(\beta^{-1}(b))$ and $g(b) = f_V(\beta^{-1}(b)) / \beta'(\beta^{-1}(b))$, the first-order condition becomes $\beta^{-1}(b) = b + G(b)/((n-1)g(b))$, so the observable bid distribution determines $\beta^{-1}$ and hence $F_V(v) = G(\beta(v))$.
 - **Test across $n$.** Under independence of $F_V$ from $n$, apply item 1 separately for each observed number of bidders; distinct recovered distributions reject the model.
 - **Asymmetric IPV.** The observables give $\Pr(V_{(n-1:n)} \le v,\ \text{winner} = i)$ for each $i$; a competing-risks argument for independent variables, identifying the marginals from the joint law of the second-highest value and the identity of the highest, recovers each $F_i$.
 - **Non-identification.** For affiliated private values, exhibit two distinct affiliated joint distributions of values that induce the same law of $V_{(n-1:n)}$; for common values, exhibit two distinct models whose equilibrium transaction prices have the same law.
+- **Intended sub-pages.** "Identification of symmetric IPV from one order statistic" (item 1), "Guerre–Perrigne–Vuong first-price identification" (item 2), "Test of symmetric IPV across numbers of bidders" (item 3), "Identification of asymmetric IPV from the price and the winner's identity" (item 4), and "Non-identification of affiliated and common-value models from the price" (item 5).
+
+## Remarks
+
+- Athey and Haile also treat partial observation of bids and further asymmetric, affiliated and common-value settings.
 
 ## Sources
 
