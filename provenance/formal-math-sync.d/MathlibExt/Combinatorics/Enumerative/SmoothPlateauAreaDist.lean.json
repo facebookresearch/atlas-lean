@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SmoothPlateauAreaDist.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ced87d1ad0bde28a0b8278e02cb58ea43f4ff57abb9fcd45d63fb3114ac78b82", "rationale": "Preserve the existing smoothPlateauAreaDist definition and smoothPlateauAreaDist_recurrence statement and docstrings moved from WantedExt/Combinatorics/Enumerative/CatalanWordsCapacityWanted.lean. The proof is newly written for ATLAS, following Mansour and Shattuck. Also: Clarify that the partition in the module overview applies to words of length at least two. Also: Move the continued-fraction denominator and its constant-term lemma here, and prove smoothPlateauAreaDist_genFun from the coefficient recurrence."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SFourFreeCharacteristicSubgroupKourovka6Problem7Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2a3a3f5abeb05410c383c47234fbd40f01078af3db59518126ef56be7ff768bf", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "088b774367094ebfc58210cc0a437a576436be3d60dc6b986f09459b7b96b585"}
-  ]
-}

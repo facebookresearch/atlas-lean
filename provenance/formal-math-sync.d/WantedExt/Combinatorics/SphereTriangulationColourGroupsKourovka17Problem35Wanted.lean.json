@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/SphereTriangulationColourGroupsKourovka17Problem35Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "63338dda375a1ead0517ca988c0c284af90fcbe098fcf30a16aeb44c0ef7546d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: Update the import and module reference for the shared simplicial sphere definitions. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "eb6981c164b8b0705ab189f374ed1b4880679d69896224683dd19dabd1aefafa"}
-  ]
-}

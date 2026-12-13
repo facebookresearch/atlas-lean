@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/EqualConsecutiveDivisorCountsErdosProblem946Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3ebe9fbae601de8ecf2583099c884d661e0917f8a7aec787be82446a159f10f0", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3cdfe4c1f063daff4c8bb850fbc8b6404598176bd78af3e18c5037ceefa8cf86"}
-  ]
-}

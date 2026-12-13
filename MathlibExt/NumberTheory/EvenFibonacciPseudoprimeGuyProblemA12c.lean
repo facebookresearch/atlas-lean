@@ -41,6 +41,8 @@ order dividing `3 * d`, while Frobenius gives an order dividing `p * p - 1`.
 * The proof uses `lucas_binet_formulas_of_field` in
   `MathlibExt.NumberTheory.Recurrences.LucasBinetFormula` and `lucasNumber_six_mul_add_mod_four`
   in `MathlibExt.NumberTheory.Recurrences.SquareFibonacciLucas`.
+
+UnsolvedMath record UM-00001877 (`GUY-A12c`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.EvenFibonacciPseudoprimeGuyProblemA12cWanted

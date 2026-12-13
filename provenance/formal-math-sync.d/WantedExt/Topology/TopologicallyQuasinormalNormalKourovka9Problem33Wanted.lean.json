@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Topology/TopologicallyQuasinormalNormalKourovka9Problem33Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ccc4197bd575059739acebb57c091545aac97dc9d9532d4cb98549071f8a5118", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "59b8d25d5a8cbec487ca26d6e7a9e633fd4d9b2abdd618ae6bd51fd590590af7"}
-  ]
-}

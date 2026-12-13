@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/AlgebraicTopology/SimplexCategory/GeneratorsRelations/Equivalence.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "350645bb29eb3f1d67551b017a0ea778780aa3e2603052b77e63730bbfc10503", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "fb33ded9559250c6a40f5ccce97c0209f9192ccdffdf640ea993a0482920e878"}
-  ]
-}
