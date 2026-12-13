@@ -53,14 +53,17 @@ example {Y : Type*} [TopologicalSpace Y] [CompactSpace Y] [T2Space Y] (v : C(Y, 
     let s : C(Bool, ℝ) := ⟨fun b => if b then 1 else 0, continuous_of_discreteTopology⟩
     let l : C(Y × Bool, ℝ) := v.comp p - s.comp ⟨Prod.snd, continuous_snd⟩
     let u : C(Y × Bool, ℝ) := l + ContinuousMap.const _ 1
-    ∃ g : C(Y, ℝ), (∀ x, l x ≤ g (p x) ∧ g (p x) ≤ u x) ∧ g = v := by
+    ∀ h : C(Y, ℝ), (∀ x, l x ≤ h (p x) ∧ h (p x) ≤ u x) ↔ h = v := by
   intro p s l u
   obtain ⟨g, hg⟩ := (exists_between_comp_iff_fiber p (fun y => ⟨(y, true), rfl⟩) l u).mpr
     (by rintro ⟨x,b⟩ ⟨y,c⟩ he; change x = y at he; subst y
         cases b <;> cases c <;> simp [p, l, u, s]; linarith)
-  refine ⟨g, hg, ?_⟩; ext y
-  have h₁ := (hg (y, false)).1; have h₂ := (hg (y, true)).2
-  simp [p, l, u, s] at h₁ h₂; linarith
+  have forced (h : C(Y, ℝ)) (hh : ∀ x, l x ≤ h (p x) ∧ h (p x) ≤ u x) : h = v := by
+    ext y
+    have h₁ := (hh (y, false)).1; have h₂ := (hh (y, true)).2
+    simp [p, l, u, s] at h₁ h₂; linarith
+  intro h; refine ⟨forced h, ?_⟩
+  intro e; rw [e, ← forced g hg]; exact hg
 
 -- Only one value can be observed. The optimal constant for data -1 and 3 has error 2.
 example : let p : C(Bool, Unit) := ContinuousMap.const _ ()
