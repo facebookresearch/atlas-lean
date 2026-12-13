@@ -38,11 +38,11 @@ noncomputable def score {I : Type*} [Fintype I] [DecidableEq I] (m : I → ℕ) 
   w k*((n:ℝ)*p*(1-p)^n/(1-p))
 
 /-- **Two dilution levels distinguish collision from noncollision for any background.**
-Form the mixed difference in total score across the four insertion patterns. For a
-shared bucket its zero occurs exactly when the thinning probability multiplied by the
-post-insertion load equals two. For different buckets it always vanishes. Consequently
-simultaneous vanishing at two distinct interior probabilities characterizes different
-addresses, even if neither weights nor existing loads are observed.
+Over finitely many buckets with positive weights, form the mixed difference in total score
+across the four insertion patterns. For a shared bucket its zero occurs exactly when the
+thinning probability multiplied by the post-insertion load equals two. For different buckets it
+always vanishes. Consequently simultaneous vanishing at two distinct interior probabilities
+characterizes different addresses, even if neither weights nor existing loads are observed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static bucket hashing, p. 67. Vadhan uses a table of static bucket addresses. The
