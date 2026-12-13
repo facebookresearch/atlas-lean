@@ -2,6 +2,7 @@
 
 - [Equioscillation of a polynomial approximation](equioscillates.md)
 - [Uniqueness of the equioscillating best approximation](eq-of-equioscillates.md)
+- [Best polynomial approximation to a resolvent on a real interval](best-polynomial-approximation-to-a-resolvent.md)
 - [Chebyshev equioscillation theorem (sufficiency)](not-lt-of-equioscillates.md)
 - [De la Vallée Poussin's theorem](de-la-vallee-poussin.md)
 
