@@ -64,7 +64,7 @@ def map_paths() -> tuple[str, ...]:
 
 def build_project_map(
     records: Sequence[Mapping[str, object]], relations: Iterable[Relation], *, tracks_lean: bool = True,
-    informal: Iterable[InformalLink] = (),
+    informal: Iterable[InformalLink] = (), old_addresses: Mapping[str, Mapping[str, str]] | None = None,
 ) -> dict[str, object]:
     """Return ``{relative path: payload}`` for the map of one project.
 
@@ -82,6 +82,10 @@ def build_project_map(
     ``informal`` are ``(user, used)`` informal links between record ids. They add no weight to any part, link or
     export: a result's part lists them as ``informal_edges``, and ``relations.json`` as ``informal``, only when there
     are any.
+    ``old_addresses`` is where old addresses lead now (autoform_cli.moved.map_table): ``{"folders": {old: new},
+    "pages": {old: new}}``, an old folder's id with the live folder it leads to and an old page's id with the live page
+    or folder it leads to. ``search.json`` keeps it, each map sorted, as its ``"moved"``, which the map follows for an
+    id it does not know (project-map-layout.js, movedId); without a moved address it has no such key.
     """
     by_id = {str(record["id"]): record for record in records}
     order = {key: index for index, key in enumerate(by_id)}
@@ -377,6 +381,11 @@ def build_project_map(
             for result, at in sorted(home.items())
         ],
     }
+    if old_addresses and (old_addresses.get("folders") or old_addresses.get("pages")):
+        files["search.json"]["moved"] = {
+            kind: {str(old): str(new) for old, new in sorted((old_addresses.get(kind) or {}).items())}
+            for kind in ("folders", "pages")
+        }
     # A result's local graph reads its whole ancestry, so every relation ships in one file: each result is its row in
     # search.json, and each status a code, so the file costs a few bytes a relation.
     row_of = {result: index for index, result in enumerate(sorted(home))}
