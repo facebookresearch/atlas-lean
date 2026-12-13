@@ -2,8 +2,6 @@
 
 A plane P wave striking a welded interface between two elastic solids generates reflected and transmitted P and SV waves that share one horizontal slowness. Their amplitudes are fixed by four continuity conditions, and the vertical energy flux they carry adds up to the incident flux.
 
-## Statement
-
 Let $z$ point downward. The half-space $z<0$ is a homogeneous isotropic solid with P speed $\alpha_1$, S speed $\beta_1<\alpha_1$ and density $\rho_1$; the half-space $z>0$ has $\alpha_2,\beta_2,\rho_2$. The two are welded at $z=0$, so displacement and the traction $\sigma\,e_z$ are continuous there. Fix $\omega>0$ and a horizontal slowness $p\in[0,1/\alpha_1)$, define the incidence angle by $\sin i_1=p\alpha_1$, and define the vertical slownesses
 
 $$\xi_j=\sqrt{\alpha_j^{-2}-p^2},\qquad \eta_j=\sqrt{\beta_j^{-2}-p^2},\qquad j=1,2,$$
@@ -29,8 +27,8 @@ The same conclusions hold, with the obvious changes, for an incident SV wave. Fo
 ## Depends on
 
 - [Snell's law from stationary travel time](../seismic-travel-times-and-snell-s-law/snell-from-stationary.md)
-- [Elastic P-wave speed](../p-and-s-wave-speeds/elastic-p-wave-speed-sq.md)
-- [Elastic S-wave speed](../p-and-s-wave-speeds/elastic-s-wave-speed-sq.md)
+- [Squared P-wave speed of an isotropic elastic solid](../p-and-s-wave-speeds/elastic-p-wave-speed-sq.md)
+- [Squared S-wave speed of an isotropic elastic solid](../p-and-s-wave-speeds/elastic-s-wave-speed-sq.md)
 - [Helmholtz P- and S-wave decomposition in elastodynamics](../../../Physics/elasticity-and-structures/linear-elastostatics/helmholtz-p-and-s-wave-decomposition-in-elastodynamics.md)
 
 ## Proof depends on
@@ -40,6 +38,6 @@ The same conclusions hold, with the obvious changes, for an incident SV wave. Fo
 
 ## Sources
 
-- C. G. Knott, Reflexion and refraction of elastic waves, with seismological applications, Philosophical Magazine (1899).
+- C. G. Knott, Reflexion and refraction of elastic waves, with seismological applications, Philosophical Magazine (1899), pp. 64-97, [DOI:10.1080/14786449908621305](https://doi.org/10.1080/14786449908621305).
 - K. Zoeppritz, Erdbebenwellen VII. VIIb. Über Reflexion und Durchgang seismischer Wellen durch Unstetigkeitsflächen, Nachrichten von der Königlichen Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse (1919).
 - K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).

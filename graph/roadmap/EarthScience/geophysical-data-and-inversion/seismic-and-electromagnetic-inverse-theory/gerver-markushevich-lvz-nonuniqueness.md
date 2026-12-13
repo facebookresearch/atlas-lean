@@ -2,8 +2,6 @@
 
 When a spherically symmetric velocity profile has low-velocity zones, travel times see each zone only through the distribution of its slowness values, so the velocity inside the zone is not unique and depths beneath it are determined only once that distribution is fixed.
 
-## Statement
-
 Let $0<r_0<R$, let $v:[r_0,R]\to(0,\infty)$ be a radial wave speed and $\eta(r)=r/v(r)$, with $\eta$ continuous and piecewise $C^1$ on $[r_0,R]$. Put $m(r)=\min_{s\in[r,R]}\eta(s)$. A radius $r$ is visible if $\eta(r)=m(r)$; let $V$ be the set of visible radii and assume $r_0\in V$. Assume the complement $[r_0,R]\setminus V$ is a finite union of disjoint open intervals $(a_k,b_k)$, $k=1,\dots,K$ (the waveguides, or low-velocity zones). Continuity forces
 
 $$\eta(a_k)=\eta(b_k)=:q_k,\qquad \eta(r)>q_k\quad\text{for}\quad r\in(a_k,b_k).$$
@@ -41,5 +39,5 @@ Each $C_k(p_1)$ depends only on $q_k$ and $N_k$. Thus the data determine every v
 
 ## Sources
 
-- M. L. Gerver and V. M. Markushevich, Determination of a seismic wave velocity from the travel-time curve, Geophysical Journal of the Royal Astronomical Society (1966).
+- M. L. Gerver and V. M. Markushevich, Determination of a seismic wave velocity from the travel-time curve, Geophysical Journal of the Royal Astronomical Society (1966), pp. 165-173, [DOI:10.1111/j.1365-246x.1966.tb03498.x](https://doi.org/10.1111/j.1365-246x.1966.tb03498.x).
 - K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).

@@ -2,8 +2,6 @@
 
 A shear crack that grows at constant speed from a point under uniform stress drop has a self-similar slip profile proportional to $\sqrt{v^2t^2-r^2}$. Summing the moment tensors of the earthquakes in a volume gives exactly the average seismic strain of that volume.
 
-## Statement
-
 Let a homogeneous isotropic elastic whole space have shear modulus $\mu>0$ and S speed $\beta$.
 
 1. (Self-similar crack) In the antiplane (mode III) case, let a planar shear crack nucleate at time $0$ at the origin and grow symmetrically at constant speed $v\in(0,\beta)$, so that at time $t$ it occupies $|x|<vt$. Its faces are subject to a uniform stress drop $\Delta\tau>0$, and the medium is at rest before $t=0$. The elastodynamic problem has a unique self-similar solution, and the slip across the crack is
@@ -25,7 +23,7 @@ If the earthquakes span a time interval of length $T$, the average seismic strai
 
 - [Burridge–Knopoff elastodynamic representation theorem](../seismic-waves-sources-and-free-oscillations/burridge-knopoff-elastodynamic-representation.md)
 - [Backus–Mulcahy indigenous source and double-couple moment tensor](../seismic-waves-sources-and-free-oscillations/backus-mulcahy-double-couple-moment-tensor.md)
-- [Moment magnitude of earthquakes](../moment-magnitude-of-earthquakes/moment-magnitude.md)
+- [Moment magnitude of an earthquake](../moment-magnitude-of-earthquakes/moment-magnitude.md)
 
 ## Proof depends on
 
@@ -34,6 +32,6 @@ If the earthquakes span a time interval of length $T$, the average seismic strai
 
 ## Sources
 
-- B. V. Kostrov, Selfsimilar problems of propagation of shear cracks, Journal of Applied Mathematics and Mechanics (1964).
-- B. V. Kostrov, Seismic moment and energy of earthquakes, and seismic flow of rock, Izvestiya, Academy of Sciences of the USSR, Physics of the Solid Earth (1974).
+- B. V. Kostrov, Selfsimilar problems of propagation of shear cracks, Journal of Applied Mathematics and Mechanics (1964), pp. 1077-1087, [DOI:10.1016/0021-8928(64)90010-3](https://doi.org/10.1016/0021-8928(64)90010-3).
+- B. V. Kostrov, Seismic moment and energy of earthquakes, and seismic flow of rock, Izvestiya, Academy of Sciences of the USSR, Physics of the Solid Earth (1974), pp. A4, [DOI:10.1016/0148-9062(76)90256-4](https://doi.org/10.1016/0148-9062(76)90256-4).
 - K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).

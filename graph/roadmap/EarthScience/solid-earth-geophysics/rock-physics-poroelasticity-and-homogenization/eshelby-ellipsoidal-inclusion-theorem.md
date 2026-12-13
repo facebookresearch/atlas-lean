@@ -2,8 +2,6 @@
 
 A uniform eigenstrain in an ellipsoidal region of an infinite isotropic elastic solid produces a uniform strain and stress inside the ellipsoid, given by a constant tensor that depends only on Poisson's ratio and the ellipsoid's shape.
 
-## Statement
-
 Let $\mathbb{R}^3$ be filled with a homogeneous isotropic linear elastic solid with Lamé parameters $\lambda,\mu$, $\mu>0$, $3\lambda+2\mu>0$, Poisson's ratio $\nu$ and stiffness tensor $C_{ijkl}=\lambda\delta_{ij}\delta_{kl}+\mu(\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk})$. Let $\Omega=\{x:\sum_ix_i^2/a_i^2<1\}$ with $a_1,a_2,a_3>0$. Let $\varepsilon^*$ be a constant symmetric matrix, and consider the eigenstrain $\varepsilon^*\chi_\Omega$. Let $u$ be the displacement with $\nabla u\to0$ at infinity solving
 
 $$\partial_j\big(C_{ijkl}(\partial_lu_k-\varepsilon^*_{kl}\chi_\Omega)\big)=0\quad\text{in}\quad\mathbb{R}^3,$$
@@ -32,5 +30,5 @@ whenever the bracketed fourth-order tensor is invertible on symmetric matrices. 
 
 ## Sources
 
-- J. D. Eshelby, The determination of the elastic field of an ellipsoidal inclusion, and related problems, Proceedings of the Royal Society of London A (1957).
-- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, Cambridge University Press.
+- J. D. Eshelby, The determination of the elastic field of an ellipsoidal inclusion, and related problems, Proceedings of the Royal Society of London A (1957), pp. 376-396, [DOI:10.1098/rspa.1957.0133](https://doi.org/10.1098/rspa.1957.0133).
+- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, Cambridge University Press, [DOI:10.1017/9781108333016](https://doi.org/10.1017/9781108333016).

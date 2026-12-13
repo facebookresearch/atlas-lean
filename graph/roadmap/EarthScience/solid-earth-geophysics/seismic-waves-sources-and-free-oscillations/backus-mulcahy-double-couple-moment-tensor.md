@@ -2,8 +2,6 @@
 
 An internal (indigenous) seismic source acts as the divergence of a symmetric stress glut, so it exerts no net force or torque. Its radiation at long period is that of a symmetric moment tensor, which for shear slip on a fault is a double couple of scalar moment $M_0=\mu\bar DA$.
 
-## Statement
-
 Let an elastic body with density $\rho$ and elastic tensor $c_{ijkl}$, with the symmetries of the representation theorem, experience a true stress $\sigma_{ij}$ (symmetric) with no external body force, so $\rho\,\partial_t^2u_i=\partial_j\sigma_{ij}$. Let $\tau_{ij}=c_{ijkl}\partial_lu_k$ be the stress predicted by linear elasticity, and define the stress glut $\Gamma_{ij}=\tau_{ij}-\sigma_{ij}$. Assume that $\Gamma$ is symmetric and that, for each time, it is supported in a compact source region $V_s$.
 
 1. (Equivalent force) The displacement satisfies the linear elastic equation with body force $f_i=-\partial_j\Gamma_{ij}$ (in the distributional sense). Hence
@@ -29,7 +27,7 @@ $M$ is trace-free with eigenvalues $M_0,0,-M_0$ and eigenvectors $(s+\nu)/\sqrt2
 ## Depends on
 
 - [Burridge–Knopoff elastodynamic representation theorem](burridge-knopoff-elastodynamic-representation.md)
-- [Moment magnitude of earthquakes](../moment-magnitude-of-earthquakes/moment-magnitude.md)
+- [Moment magnitude of an earthquake](../moment-magnitude-of-earthquakes/moment-magnitude.md)
 
 ## Proof depends on
 
@@ -37,6 +35,6 @@ $M$ is trace-free with eigenvalues $M_0,0,-M_0$ and eigenvectors $(s+\nu)/\sqrt2
 
 ## Sources
 
-- G. Backus and M. Mulcahy, Moment tensors and other phenomenological descriptions of seismic sources I. Continuous displacements, Geophysical Journal of the Royal Astronomical Society (1976).
+- G. Backus and M. Mulcahy, Moment tensors and other phenomenological descriptions of seismic sources I. Continuous displacements, Geophysical Journal of the Royal Astronomical Society (1976), pp. 341-361, [DOI:10.1111/j.1365-246x.1976.tb04162.x](https://doi.org/10.1111/j.1365-246x.1976.tb04162.x).
 - G. Backus and M. Mulcahy, Moment tensors and other phenomenological descriptions of seismic sources II. Discontinuous displacements, Geophysical Journal of the Royal Astronomical Society (1976).
 - K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).

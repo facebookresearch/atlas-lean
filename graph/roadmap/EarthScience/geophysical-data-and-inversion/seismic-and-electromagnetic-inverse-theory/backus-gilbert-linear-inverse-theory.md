@@ -2,8 +2,6 @@
 
 Finitely many linear data never determine an Earth model, but they determine local averages whose averaging kernels and error variances follow an explicit, optimal trade-off curve.
 
-## Statement
-
 Let $m\in L^2(a,b)$ be an unknown real model, for example a material property as a function of radius. Let $G_1,\dots,G_N\in L^2(a,b)$ be linearly independent data kernels, and let the data be
 
 $$d_i=\int_a^b G_i(r)\,m(r)\,dr+e_i,\qquad i=1,\dots,N,$$
@@ -32,6 +30,6 @@ None.
 
 ## Sources
 
-- G. Backus and F. Gilbert, The resolving power of gross Earth data, Geophysical Journal of the Royal Astronomical Society (1968).
-- G. Backus and F. Gilbert, Uniqueness in the inversion of inaccurate gross Earth data, Philosophical Transactions of the Royal Society of London A (1970).
-- R. L. Parker, *Geophysical Inverse Theory*, Princeton University Press (1994).
+- G. Backus and F. Gilbert, The resolving power of gross Earth data, Geophysical Journal of the Royal Astronomical Society (1968), pp. 169-205, [DOI:10.1111/j.1365-246x.1968.tb00216.x](https://doi.org/10.1111/j.1365-246x.1968.tb00216.x).
+- G. Backus and F. Gilbert, Uniqueness in the inversion of inaccurate gross Earth data, Philosophical Transactions of the Royal Society of London A (1970), pp. 123-192, [DOI:10.1098/rsta.1970.0005](https://doi.org/10.1098/rsta.1970.0005).
+- R. L. Parker, *Geophysical Inverse Theory*, Princeton University Press (1994), [DOI:10.1515/9780691206837](https://doi.org/10.1515/9780691206837).

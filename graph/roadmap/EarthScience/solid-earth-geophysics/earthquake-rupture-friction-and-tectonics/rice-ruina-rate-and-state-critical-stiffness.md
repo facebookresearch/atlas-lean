@@ -2,8 +2,6 @@
 
 Steady sliding of an elastically loaded block with rate-and-state friction is linearly stable exactly when the loading stiffness exceeds an explicit critical value. Below that value stick-slip instability sets in through an oscillatory (Hopf) bifurcation at a known frequency.
 
-## Statement
-
 A block of mass $m\ge0$ slides with slip $\delta(t)$ and slip rate $V=\dot\delta>0$ under constant normal stress $\sigma>0$. It is driven through a spring of stiffness $k>0$ whose far end moves at constant speed $V_0>0$. The friction coefficient is
 
 $$\mu_f(V,\theta)=\mu_0+a\ln\frac{V}{V_0}+b\ln\frac{V_0\theta}{D_c},\qquad \dot\theta=1-\frac{V\theta}{D_c},$$
@@ -37,6 +35,6 @@ None.
 
 ## Sources
 
-- J. H. Dieterich, Modeling of rock friction 1. Experimental results and constitutive equations, Journal of Geophysical Research (1979).
-- A. Ruina, Slip instability and state variable friction laws, Journal of Geophysical Research (1983).
-- J. R. Rice and A. L. Ruina, Stability of steady frictional slipping, Journal of Applied Mechanics (1983).
+- J. H. Dieterich, Modeling of rock friction 1. Experimental results and constitutive equations, Journal of Geophysical Research (1979), pp. 2161-2168, [DOI:10.1029/jb084ib05p02161](https://doi.org/10.1029/jb084ib05p02161).
+- A. Ruina, Slip instability and state variable friction laws, Journal of Geophysical Research (1983), pp. 10359-10370, [DOI:10.1029/jb088ib12p10359](https://doi.org/10.1029/jb088ib12p10359).
+- J. R. Rice and A. L. Ruina, Stability of steady frictional slipping, Journal of Applied Mechanics (1983), pp. 343-349, [DOI:10.1115/1.3167042](https://doi.org/10.1115/1.3167042).

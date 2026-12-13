@@ -2,8 +2,6 @@
 
 The one-dimensional magnetotelluric response is a Stieltjes function of frequency that determines the conductivity profile uniquely. Finitely many response values can be fitted by some profile exactly when they can be fitted by a stack of thin conducting sheets, and the best possible fit is always attained by such a stack.
 
-## Statement
-
 Let depth be $z\ge0$ and let $\mu_0>0$ be the magnetic permeability. An admissible conductivity profile is a pair $(L,\sigma)$, where $L\in(0,\infty]$ and $\sigma$ is a positive Borel measure on $[0,L)$, finite on each $[0,z]$ with $z<L$, and not identically zero when $L=\infty$. When $L<\infty$ the profile is terminated at depth $L$ by a perfect conductor. For angular frequency $\omega>0$ (time dependence $e^{i\omega t}$), the horizontal electric field $E$ solves the quasi-static induction equation
 
 $$E''(z)=i\omega\mu_0\,\sigma\,E(z)\quad\text{on}\quad(0,L),$$
@@ -34,6 +32,6 @@ None.
 
 ## Sources
 
-- P. Weidelt, The inverse problem of geomagnetic induction, Zeitschrift für Geophysik (1972).
-- R. L. Parker, The inverse problem of electromagnetic induction: existence and construction of solutions based on incomplete data, Journal of Geophysical Research (1980).
-- R. L. Parker, *Geophysical Inverse Theory*, Princeton University Press (1994).
+- P. Weidelt, The inverse problem of geomagnetic induction, Zeitschrift für Geophysik (1972), pp. 379-379, [DOI:10.1093/gji/35.1.379](https://doi.org/10.1093/gji/35.1.379).
+- R. L. Parker, The inverse problem of electromagnetic induction: existence and construction of solutions based on incomplete data, Journal of Geophysical Research (1980), pp. 4421-4428, [DOI:10.1029/jb085ib08p04421](https://doi.org/10.1029/jb085ib08p04421).
+- R. L. Parker, *Geophysical Inverse Theory*, Princeton University Press (1994), [DOI:10.1515/9780691206837](https://doi.org/10.1515/9780691206837).

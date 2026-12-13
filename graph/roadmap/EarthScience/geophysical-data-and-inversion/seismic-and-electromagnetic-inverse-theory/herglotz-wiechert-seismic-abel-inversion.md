@@ -2,8 +2,6 @@
 
 In a spherically symmetric Earth without low-velocity zones, the travel-time curve determines the seismic velocity as a function of radius uniquely through an explicit Abel-type integral.
 
-## Statement
-
 Let the Earth be the ball of radius $R>0$ and let $0<r_0<R$. Let $v:[r_0,R]\to(0,\infty)$ be the wave speed of one body-wave type, a function of radius only, and define the modified slowness $\eta(r)=r/v(r)$. Assume $\eta\in C^1([r_0,R])$ and $\eta'(r)>0$ for all $r\in[r_0,R]$ (no low-velocity zone).
 
 By Snell's law in spherical geometry, a ray leaving a surface source with take-off angle $i_0$ has the constant ray parameter $p=R\sin i_0/v(R)$. For $p\in(\eta(r_0),\eta(R))$ the ray turns at the unique radius $r_p\in(r_0,R)$ with $\eta(r_p)=p$ and returns to the surface at epicentral distance (in radians) and travel time

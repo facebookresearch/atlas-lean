@@ -2,8 +2,6 @@
 
 A noncohesive Coulomb wedge that is everywhere on the verge of failure, sliding over a frictional basal décollement, has a critical taper, the sum of surface slope and basal dip, fixed by its internal and basal friction and its pore-fluid pressures.
 
-## Statement
-
 Consider a subaerial two-dimensional wedge of homogeneous noncohesive Coulomb material with density $\rho$, internal friction angle $\phi\in(0,\pi/2)$ and pore-fluid pressure ratio $\lambda\in[0,1)$, where $\lambda$ is the pore pressure divided by the lithostatic vertical stress. The upper surface dips at angle $\alpha$ and the base at angle $\beta$, so the taper is $\alpha+\beta$. The base is a décollement with friction coefficient $\mu_b>0$ and pore-pressure ratio $\lambda_b\in[0,1)$. The wedge is critical if it is everywhere at compressive Coulomb failure and on the verge of sliding stably along its base. Assume $\mu_b(1-\lambda_b)<(1-\lambda)\tan\phi$ (so the base is weaker than the wedge) and $|\tan\alpha|\le(1-\lambda)\tan\phi$ (equivalently $|\alpha'|\le\phi$, so the slope does not exceed the effective angle of repose). Define
 
 $$\alpha'=\arctan\!\left(\frac{\tan\alpha}{1-\lambda}\right),\qquad \phi_b'=\arctan\!\left(\frac{\mu_b(1-\lambda_b)}{1-\lambda}\right),$$
@@ -32,5 +30,5 @@ Here $1+K=(1+\sin\phi)/(1-\sin\phi)$ is the Rankine passive earth-pressure coeff
 
 ## Sources
 
-- D. Davis, J. Suppe and F. A. Dahlen, Mechanics of fold-and-thrust belts and accretionary wedges, Journal of Geophysical Research (1983).
-- F. A. Dahlen, Noncohesive critical Coulomb wedges: an exact solution, Journal of Geophysical Research (1984).
+- D. Davis, J. Suppe and F. A. Dahlen, Mechanics of fold-and-thrust belts and accretionary wedges, Journal of Geophysical Research (1983), pp. 1153-1172, [DOI:10.1029/jb088ib02p01153](https://doi.org/10.1029/jb088ib02p01153).
+- F. A. Dahlen, Noncohesive critical Coulomb wedges: an exact solution, Journal of Geophysical Research (1984), pp. 10125-10133, [DOI:10.1029/jb089ib12p10125](https://doi.org/10.1029/jb089ib12p10125).

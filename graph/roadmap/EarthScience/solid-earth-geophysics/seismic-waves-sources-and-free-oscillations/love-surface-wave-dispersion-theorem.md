@@ -2,8 +2,6 @@
 
 A uniform elastic layer over a uniform half-space traps horizontally polarized shear waves exactly when the layer is slower, and the trapped Love modes obey an explicit dispersion relation with a known mode count.
 
-## Statement
-
 Let $z\ge0$ be depth with a traction-free surface at $z=0$. A layer $0<z<H$ ($H>0$) has density $\rho_1>0$ and shear modulus $\mu_1>0$, and it is welded at $z=H$ to a half-space $z>H$ with $\rho_2,\mu_2>0$. Put $\beta_j=\sqrt{\mu_j/\rho_j}$. A Love wave is a nonzero SH displacement
 
 $$u_y(x,z,t)=U(z)\,e^{i(kx-\omega t)},\qquad k>0,\ \omega>0,$$
@@ -24,7 +22,7 @@ roots $\beta_1<c_0(\omega)<c_1(\omega)<\dots<c_{N(\omega)-1}(\omega)<\beta_2$, w
 
 ## Depends on
 
-- [Elastic S-wave speed](../p-and-s-wave-speeds/elastic-s-wave-speed-sq.md)
+- [Squared S-wave speed of an isotropic elastic solid](../p-and-s-wave-speeds/elastic-s-wave-speed-sq.md)
 - [Navier–Cauchy equation of isotropic elastodynamics](../../../Physics/elasticity-and-structures/linear-elastostatics/navier-cauchy-equation-of-isotropic-elastodynamics.md)
 
 ## Proof depends on
