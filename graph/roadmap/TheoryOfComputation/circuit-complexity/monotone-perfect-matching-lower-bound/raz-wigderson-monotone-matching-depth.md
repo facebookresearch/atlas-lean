@@ -1,23 +1,27 @@
-# Raz–Wigderson theorem: Ω(n) monotone circuit depth lower bound for bipartite matching
+# Raz–Wigderson theorem: $\Omega(n)$ monotone circuit depth lower bound for bipartite matching
 
-Any monotone Boolean circuit deciding whether an $n \times n$ bipartite graph contains a perfect matching requires linear depth $\Omega(n)$, and hence any monotone formula requires exponential size $2^{\Omega(n)}$.
+Any monotone fan-in-2 Boolean circuit deciding whether an $n \times n$ bipartite graph contains a perfect matching requires linear depth $\Omega(n)$.
 
-**Theorem (Raz and Wigderson, 1992).** Let $\mathrm{PM}_n : \{0, 1\}^{n^2} \to \{0, 1\}$ be the monotone Boolean function deciding whether an $n \times n$ bipartite graph has a perfect matching. Every monotone fan-in-2 Boolean circuit computing $\mathrm{PM}_n$ has depth $\Omega(n)$, and consequently every monotone Boolean formula computing $\mathrm{PM}_n$ has size $2^{\Omega(n)}$.
+**Theorem (Raz and Wigderson, 1992).** Let $\mathrm{PM}_n : \{0, 1\}^{n^2} \to \{0, 1\}$ be the monotone Boolean function whose input encodes the edges of a bipartite graph on $n + n$ vertices and which outputs $1$ if and only if the graph contains a perfect matching. Every well-formed monotone fan-in-2 Boolean circuit computing $\mathrm{PM}_n$ has depth $\Omega(n)$.
 
-In contrast to non-monotone circuits, where bipartite perfect matching lies in $\mathsf{RNC}^2$ and $\mathsf{P}$, this establishes an exponential gap between monotone and non-monotone circuit depth (and formula size) for a problem in $\mathsf{P}$.
+In contrast to non-monotone circuits, where bipartite perfect matching lies in $\mathsf{RNC}^2$ and $\mathsf{P}$, this establishes an exponential gap between monotone and non-monotone circuit depth for a problem in $\mathsf{P}$.
 
 ## Depends on
 
-- [Monotone circuits for bipartite perfect matching need superpolynomial size](monotone-circuit-lower-bound-for-perfect-matching.md)
-- [Depth](../boolean-circuits/boolean-formulas-substitution-depth-and-size/depth.md)
+- [Monotone circuits](../../complexity-classes/time-and-space-complexity-classes/is-monotone-circuit.md)
+- [Circuits of fan-in at most two](../../complexity-classes/time-and-space-complexity-classes/is-fan-in-le-two.md)
+- [Well-formed flat circuits](../../complexity-classes/time-and-space-complexity-classes/well-formed-circuit.md)
+- [Evaluation of a flat Boolean circuit](../../complexity-classes/time-and-space-complexity-classes/circuit-eval.md)
+- [Depth of a flat Boolean circuit](../../complexity-classes/time-and-space-complexity-classes/circuit-depth.md)
 
 ## Proof depends on
 
-- [Depth](../boolean-circuits/boolean-formulas-substitution-depth-and-size/depth.md)
+- [Monotone circuits are rectangle-DAGs for monotone Karchmer–Wigderson games](../../communication-complexity/randomized-and-dag-like-lifting/monotone-circuit-rectangle-dag.md)
+- [Randomized communication complexity of disjointness](../../communication-complexity/randomized-communication-protocols/rand-complexity-disj-fn-ge.md)
 
 ## Expansion
 
-Formalize the monotone Karchmer–Wigderson communication game $\mathrm{KW}^+(f)$ and prove that its deterministic communication complexity equals the minimum monotone circuit depth of $f$. Following Raz and Wigderson (1992), prove the $\Omega(n)$ lower bound for the monotone Karchmer–Wigderson game of bipartite perfect matching via their probabilistic reduction from two-party set disjointness (and the intermediate fork/parity-mismatch search game on matchings of a complete bipartite graph), deducing the $\Omega(n)$ monotone depth bound and $2^{\Omega(n)}$ monotone formula size corollary.
+Formalize the monotone Karchmer–Wigderson communication game $\mathrm{KW}^+(f)$ (equivalently, via `monotone-circuit-rectangle-dag.md`) and prove that its deterministic communication complexity equals the minimum monotone fan-in-2 circuit depth of $f$. Following Raz and Wigderson (1992), prove the $\Omega(n)$ lower bound for the monotone Karchmer–Wigderson game of bipartite perfect matching via their probabilistic reduction from randomized two-party set disjointness (`rand-complexity-disj-fn-ge.md`) and the intermediate fork/parity-mismatch search game on matchings of a complete bipartite graph. (Together with Spira's depth-balancing theorem for monotone formulas, this also implies an exponential $2^{\Omega(n)}$ lower bound on monotone formula size for $\mathrm{PM}_n$.)
 
 ## Sources
 

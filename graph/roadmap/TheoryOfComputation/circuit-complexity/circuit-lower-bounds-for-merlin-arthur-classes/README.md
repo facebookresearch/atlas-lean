@@ -7,4 +7,4 @@ Fixed-polynomial circuit lower bounds for Merlin–Arthur classes with advice an
 - [Promise-MA lacks fixed-polynomial-size circuits](promise-ma-lacks-fixed-polynomial-size-circuits.md)
 - [Smart prMA algorithm with one advice bit for range avoidance](smart-prma-algorithm-for-range-avoidance.md)
 - [Near-maximum circuit lower bound for exponential time with a prMA oracle](near-maximum-circuit-lower-bound-for-exponential-time-with-prma-oracle.md)
-- [Buhrman–Fortnow–Thierauf theorem: MA_EXP is not contained in P/poly](buhrman-fortnow-thierauf-maexp.md)
+- [Buhrman–Fortnow–Thierauf theorem: $\mathsf{MA}_{\mathrm{EXP}}$ is not contained in $\mathsf{P/poly}$](buhrman-fortnow-thierauf-maexp.md)

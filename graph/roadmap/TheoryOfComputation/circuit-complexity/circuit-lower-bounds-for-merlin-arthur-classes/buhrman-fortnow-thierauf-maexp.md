@@ -1,6 +1,6 @@
-# Buhrman–Fortnow–Thierauf theorem: MA_EXP is not contained in P/poly
+# Buhrman–Fortnow–Thierauf theorem: $\mathsf{MA}_{\mathrm{EXP}}$ is not contained in $\mathsf{P/poly}$
 
-Exponential-time Merlin–Arthur games unconditionally require superpolynomial Boolean circuits, separating $\mathsf{MA}_{\mathrm{EXP}}$ from $\mathsf{P/poly}$ without any advice bits or promise restrictions.
+Exponential-time Merlin–Arthur games require superpolynomial Boolean circuits, separating $\mathsf{MA}_{\mathrm{EXP}}$ from $\mathsf{P/poly}$ without advice bits or promise restrictions.
 
 **Theorem (Buhrman, Fortnow, and Thierauf, 1998).** Let $\mathsf{MA}_{\mathrm{EXP}}$ denote the class of languages decided by exponential-time Merlin–Arthur protocols (Merlin sends a $2^{n^{O(1)}}$-bit proof, and Arthur verifies it in probabilistic time $2^{n^{O(1)}}$ with completeness at least $2/3$ and soundness at most $1/3$). Then:
 
@@ -14,6 +14,7 @@ Equivalently, there exists a language in $\mathsf{MA}_{\mathrm{EXP}}$ that canno
 
 - [The class MA (Merlin–Arthur)](../../complexity-classes/time-and-space-complexity-classes/ma.md)
 - [The class EXP](../../complexity-classes/time-and-space-complexity-classes/exp.md)
+- [Polynomial time with polynomial advice](../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
 
 ## Proof depends on
 
@@ -21,7 +22,7 @@ Equivalently, there exists a language in $\mathsf{MA}_{\mathrm{EXP}}$ that canno
 
 ## Expansion
 
-Define $\mathsf{MA}_{\mathrm{EXP}}$ and $\mathsf{P/poly}$ cleanly over multi-tape machines and Boolean circuits. Follow the two-case win-win argument of Buhrman–Fortnow–Thierauf: (1) if $\mathsf{EXP} \not\subseteq \mathsf{P/poly}$ then $\mathsf{MA}_{\mathrm{EXP}} \not\subseteq \mathsf{P/poly}$ immediately since $\mathsf{EXP} \subseteq \mathsf{MA}_{\mathrm{EXP}}$; (2) if $\mathsf{EXP} \subseteq \mathsf{P/poly}$, then by the Babai–Fortnow–Nisan–Wigderson / Meyer collapse $\mathsf{EXP} = \mathsf{MA}$, which implies $\mathsf{MA}_{\mathrm{EXP}}$ contains the exponential-time analogue of a padded $\Sigma_2$-complete or Kannan diagonalization language requiring superpolynomial circuits (using the fact that $\mathsf{PSPACE} \subseteq \mathsf{EXP} \subseteq \mathsf{P/poly}$ yields $\mathsf{PSPACE} = \mathsf{MA}$ and allows Merlin to send polynomial-size circuits verified via the IP = PSPACE interactive proof).
+Add planned prerequisite pages for $\mathsf{MA}_{\mathrm{EXP}}$, $\mathsf{EXPSPACE}$, and the diagonalization lower bound $\mathsf{EXPSPACE} \not\subseteq \mathsf{P/poly}$ (via Kannan's / brute-force diagonalization against circuits of size $n^k$ in exponential space). Follow Buhrman, Fortnow, and Thierauf's $\mathsf{PSPACE}$ case split: (1) if $\mathsf{PSPACE} \not\subseteq \mathsf{P/poly}$, then $\mathsf{MA}_{\mathrm{EXP}} \not\subseteq \mathsf{P/poly}$ immediately since $\mathsf{PSPACE} \subseteq \mathsf{EXP} \subseteq \mathsf{MA}_{\mathrm{EXP}}$; (2) if $\mathsf{PSPACE} \subseteq \mathsf{P/poly}$, then an optimal $\mathsf{PSPACE}$-computable prover for $\mathsf{IP} = \mathsf{PSPACE}$ has polynomial-size circuits, so Merlin can send that prover circuit in one message and Arthur simulates the interactive protocol, giving $\mathsf{PSPACE} = \mathsf{MA}$; padding yields $\mathsf{EXPSPACE} \subseteq \mathsf{MA}_{\mathrm{EXP}}$, contradicting $\mathsf{EXPSPACE} \not\subseteq \mathsf{P/poly}$ if $\mathsf{MA}_{\mathrm{EXP}} \subseteq \mathsf{P/poly}$.
 
 ## Sources
 

@@ -1,6 +1,6 @@
-# Håstad–Zuckerman theorem: deterministic n^{1−ε} inapproximability of Max Clique and Chromatic Number
+# Håstad–Zuckerman theorem: deterministic $n^{1-\varepsilon}$ inapproximability of Max Clique and Chromatic Number
 
-Both Maximum Clique and Graph Chromatic Number on $n$-vertex graphs are $\mathsf{NP}$-hard to approximate within $n^{1 - \varepsilon}$ for every $\varepsilon > 0$, unconditionally under $\mathsf{P} \neq \mathsf{NP}$ (removing Håstad's original $\mathsf{NP} \neq \mathsf{ZPP}$ assumption via Zuckerman's derandomization).
+Both Maximum Clique and Graph Chromatic Number on $n$-vertex graphs are $\mathsf{NP}$-hard to approximate within $n^{1 - \varepsilon}$ for every $\varepsilon > 0$ under deterministic polynomial-time reductions (removing Håstad's original $\mathsf{NP} \neq \mathsf{ZPP}$ assumption via Zuckerman's derandomization).
 
 **Theorem (Håstad, 1999; Zuckerman, 2007).** For every fixed real $\varepsilon > 0$:
 
@@ -11,15 +11,17 @@ Both bounds are essentially tight since trivial algorithms achieve factor $n$.
 
 ## Depends on
 
-- [The PCP theorem: NP = PCP(O(log n), O(1))](../pcp-theorem.md)
+- [Polynomial time on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
 
 ## Proof depends on
 
 - [The PCP theorem: NP = PCP(O(log n), O(1))](../pcp-theorem.md)
+- [Probabilistically checkable proofs](../../complexity-classes/time-and-space-complexity-classes/pcp.md)
+- [FGLSS graph of a nonadaptive PCP verifier](../pcp-verifiers-and-local-tests/fglss-graph-of-a-pcp-verifier.md)
 
 ## Expansion
 
-Formalize the FGLSS graph reduction from PCP verifiers with free-bit complexity $f$ and soundness $s$ to Maximum Clique gap instances. Prove: (1) Håstad's optimal amortized free-bit PCP construction giving gap $n^{1-\varepsilon}$ under randomized reductions ($\mathsf{NP} \neq \mathsf{ZPP}$), via long-code testing with Fourier analysis; (2) Zuckerman's deterministic graph-product derandomization using explicit linear-degree dispersers (obtained from the Bourgain–Katz–Tao / Rao–Zuckerman sum-product extractors) to eliminate randomness from the FGLSS amplification step, upgrading hardness from $\mathsf{NP} \neq \mathsf{ZPP}$ to $\mathsf{P} \neq \mathsf{NP}$; and (3) Feige–Kilian's reduction from Clique / Independent Set to Chromatic Number (also derandomized by Zuckerman) establishing the $n^{1-\varepsilon}$ hardness of $\chi(G)$.
+Add planned prerequisite pages for graph clique number $\omega(G)$, chromatic number $\chi(G)$, Håstad's amortized free-bit PCP, Zuckerman's explicit linear-degree dispersers, and the Feige–Kilian reduction from Clique to Chromatic Number. Formalize: (1) the FGLSS graph reduction (`fglss-graph-of-a-pcp-verifier.md`) from PCP verifiers with free-bit complexity $f$ and soundness $s$ to Maximum Clique gap instances; (2) Håstad's optimal amortized free-bit PCP construction giving gap $n^{1-\varepsilon}$ under randomized reductions ($\mathsf{NP} \neq \mathsf{ZPP}$), via long-code testing with Fourier analysis; (3) Zuckerman's deterministic graph-product derandomization using explicit linear-degree dispersers (from sum-product extractors) to eliminate randomness from the FGLSS amplification step, upgrading hardness from $\mathsf{NP} \neq \mathsf{ZPP}$ to $\mathsf{P} \neq \mathsf{NP}$; and (4) Feige–Kilian's reduction (derandomized by Zuckerman) establishing the $n^{1-\varepsilon}$ hardness of $\chi(G)$.
 
 ## Sources
 
