@@ -33,14 +33,14 @@ def own {I : Type*} [Fintype I] (m : I → ℝ) (k : I → ℕ) (C p z : ℝ) :=
   ∑ i, m i * ((p - z) * C / (k i + 1 : ℝ) + z * C / (k i + 2 : ℝ))
 
 /-- **A joint registration saves at most one sixth of the bill on joint visits.** Let
-$C>0$, and let $p,q,z$ describe the two attendances with nonnegative probabilities for
-all four outcomes and $z>0$. Registering together charges one account whenever at least
-one visitor attends. The difference between their original expected bills is independent
-of $z$. Their pooled saving is $Cz$ times the mean of $k/((k+1)(k+2))$. It is zero
-exactly when no outsider attends on any positive-mass state, and reaches $Cz/6$ exactly
-when every such state has one or two outsiders. Otherwise the saving lies strictly below
-the upper bound. For a known outside attendance law with positive mean relief, savings
-recover $z$ without assuming independence of the two visitors.
+$C>0$, let the outsider count follow a law on finitely many states, and let $p,q,z$ describe the two
+attendances with nonnegative probabilities for all four outcomes and $z>0$. Registering together
+charges one account whenever at least one visitor attends. The difference between their original
+expected bills is independent of $z$. Their pooled saving is $Cz$ times the mean of
+$k/((k+1)(k+2))$. It is zero exactly when no outsider attends on any positive-mass state, and
+reaches $Cz/6$ exactly when every such state has one or two outsiders. Otherwise the saving lies
+strictly below the upper bound. For a known outside attendance law with positive mean relief,
+savings recover $z$ without assuming independence of the two visitors.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Remark 8.2.1, p. 157, concerns payments by
