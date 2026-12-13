@@ -20,9 +20,9 @@ open scoped BigOperators
 For independent interior bits, site $i$ is pivotal for a threshold at one hit exactly
 when all other trials fail, and at two hits exactly when one other trial succeeds. Cancel
 the common all-fail probability and normalize each site's reading within its threshold.
-These two histograms identify every nonconstant bias vector on at least two sites. Two
-constant vectors always have identical shares, even when their common biases differ.
-The readings are pivotal-event probabilities, not variance-weighted influences.
+These two histograms identify every nonconstant bias vector on finitely many, at least two, sites.
+Two constant vectors always have identical shares, even when their common biases differ. The
+readings are pivotal-event probabilities, not variance-weighted influences.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 8.45, p. 223, connects biased-cube influence to the
