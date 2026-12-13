@@ -24,6 +24,8 @@ import Mathlib.Tactic.NormNum
   hypotheses of `finite_birth_death_stationary_law`.
 * The hypotheses matter: with `λ < 0` the M/M/1/K matrix is no rate matrix, and with `μ = 0`
   state `1` does not lead to state `0`.
+* The bundle `finiteBirthDeathQueueRateMatrices` projects to the two matrices; with capacity `1`
+  and one machine both are the two-state matrix `[[-λ, λ], [μ, -μ]]`.
 -/
 
 open ProbabilityTheory Matrix
@@ -91,3 +93,21 @@ example (lam : ℝ) :
       · norm_num [mm1kRateMatrix] at hpos
       · exact le_rfl
   exact absurd (key 1 0 h) (by decide)
+
+-- The bundle records the two matrices.
+example (K N : ℕ) (lam mu : ℝ) :
+    (finiteBirthDeathQueueRateMatrices K N lam mu).1 = mm1kRateMatrix K lam mu := rfl
+
+example (K N : ℕ) (lam mu : ℝ) :
+    (finiteBirthDeathQueueRateMatrices K N lam mu).2 = finiteSourceRateMatrix N lam mu := rfl
+
+-- Capacity `1` and one machine: both components are two-state matrices.
+example (lam mu : ℝ) :
+    (finiteBirthDeathQueueRateMatrices 1 1 lam mu).1 = !![-lam, lam; mu, -mu] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [finiteBirthDeathQueueRateMatrices, mm1kRateMatrix]
+
+example (lam mu : ℝ) :
+    (finiteBirthDeathQueueRateMatrices 1 1 lam mu).2 = !![-lam, lam; mu, -mu] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [finiteBirthDeathQueueRateMatrices, finiteSourceRateMatrix]

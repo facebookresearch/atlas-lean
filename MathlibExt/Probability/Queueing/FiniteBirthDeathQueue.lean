@@ -37,6 +37,8 @@ The two matrices differ only in the upward rate.
   `λ, μ ≥ 0`.
 * `ProbabilityTheory.finiteSourceRateMatrix`: the matrix of the finite-source M/M/1//N queue, a
   rate matrix for `λ, μ ≥ 0`.
+* `ProbabilityTheory.finiteBirthDeathQueueRateMatrices`: the two matrices together, the two
+  queue models.
 
 ## Main results
 
@@ -110,6 +112,38 @@ def finiteSourceRateMatrix (N : ℕ) (lam mu : ℝ) : Matrix (Fin (N + 1)) (Fin 
     else if (m : ℕ) = n + 1 then mu
     else if m = n then -(((N : ℝ) - m) * lam + if 1 ≤ (m : ℕ) then mu else 0)
     else 0
+
+/-- **Finite-capacity and finite-source single-server queue models.** For rates `λ` (`lam`) and
+`μ` (`mu`), positive in the models, each of the two queues below is a continuous-time Markov
+chain on a finite set of states, with any initial law, given by its rate matrix; this
+declaration records the two rate matrices.
+
+* **M/M/1/K** (first component): one server and total capacity `K ≥ 1`, which counts the job in
+  service. Arrival attempts form a Poisson process of rate `λ`; an attempt that finds `K` jobs
+  present is lost and does not return, and services are exponential of rate `μ`. On the states
+  `0, 1, …, K`, the number of jobs present, the rate from `n` to `n + 1` is `λ` for
+  `0 ≤ n ≤ K - 1` and the rate from `n` to `n - 1` is `μ` for `1 ≤ n ≤ K`: the matrix
+  `mm1kRateMatrix K λ μ`.
+* **M/M/1//N** (second component): `N ≥ 1` machines, each failing after an exponential time of
+  rate `λ` while up, and one repairer who repairs one machine at a time in an exponential time
+  of rate `μ`. On the states `0, 1, …, N`, the number of machines down including the one in
+  repair, the rate from `n` to `n + 1` is `(N - n) λ` for `0 ≤ n ≤ N - 1` and the rate from `n`
+  to `n - 1` is `μ` for `1 ≤ n ≤ N`: the matrix `finiteSourceRateMatrix N λ μ`.
+
+In both matrices every other off-diagonal entry is `0`, and each diagonal entry is minus the sum
+of the off-diagonal entries of its row, as required of a rate matrix (`IsRateMatrix`); for
+`λ, μ ≥ 0` both matrices are rate matrices (`isRateMatrix_mm1kRateMatrix` and
+`isRateMatrix_finiteSourceRateMatrix`).
+
+Source: R. C. Larson and A. R. Odoni, *Urban Operations Research*, Prentice-Hall, 1981,
+numbering of the authors' online edition, 1997–99 (the version read): §4.6.3, equations
+(4.51a,b) and Figure 4.8, for the M/M/1/K rates and the loss of blocked callers; I. Glaropoulos,
+*M/M/m systems with limited number of customers*, tutorial notes, KTH, 2012, exercise 6.6 and
+Figure 1 (pp. 1–2), for the finite-source rates, whose states count working machines
+`i = N - n`. -/
+def finiteBirthDeathQueueRateMatrices (K N : ℕ) (lam mu : ℝ) :
+    Matrix (Fin (K + 1)) (Fin (K + 1)) ℝ × Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
+  (mm1kRateMatrix K lam mu, finiteSourceRateMatrix N lam mu)
 
 /-! ### Matrices with one band above and one below the diagonal -/
 
