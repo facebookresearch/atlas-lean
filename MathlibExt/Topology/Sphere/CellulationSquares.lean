@@ -26,32 +26,15 @@ local notation "S" => Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
 local notation "P" => Fin 2 → ℝ
 private def scale := iccHomeoI (-1 : ℝ) 1 (by norm_num)
 
-private def asBall (p : I × I) : closedBall (0 : P) 1 :=
-  ⟨![(scale.symm p.1).val, (scale.symm p.2).val], by
-    rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (by norm_num : (0 : ℝ) ≤ 1)]
-    intro j; fin_cases j
-    · exact abs_le.mpr (scale.symm p.1).property
-    · exact abs_le.mpr (scale.symm p.2).property⟩
-
-private lemma ballC : Continuous asBall := by
-  apply Continuous.subtype_mk; apply continuous_pi; intro j; fin_cases j
-  · exact continuous_subtype_val.comp (scale.symm.continuous.comp continuous_fst)
-  · exact continuous_subtype_val.comp (scale.symm.continuous.comp continuous_snd)
-
-private lemma ball_inj : Injective asBall := by
-  intro p q e
-  have h (i : Fin 2) := congrArg (fun v : closedBall (0 : P) 1 ↦ v.val i) e
-  exact Prod.ext (scale.symm.injective (Subtype.ext (h 0)))
-    (scale.symm.injective (Subtype.ext (h 1)))
-
-private lemma ball_onto : Surjective asBall := by
-  intro v
-  have h := (pi_norm_le_iff_of_nonneg (by norm_num : (0 : ℝ) ≤ 1)).mp
-    (mem_closedBall_zero_iff.mp v.property)
-  let u (j : Fin 2) : Icc (-1 : ℝ) 1 := ⟨v.val j, abs_le.mp (h j)⟩
-  refine ⟨(scale (u 0), scale (u 1)), ?_⟩; apply Subtype.ext; funext j; fin_cases j
-  · exact congrArg Subtype.val (scale.symm_apply_apply (u 0))
-  · exact congrArg Subtype.val (scale.symm_apply_apply (u 1))
+private def asBall : I × I ≃ₜ closedBall (0 : P) 1 :=
+  let side := Icc (-1 : ℝ) 1
+  let e : closedBall (0 : P) 1 ≃ₜ ↥(side ×ˢ side) := Homeomorph.finTwoArrow.subtype
+    (p := fun x : P ↦ x ∈ closedBall 0 1) (q := fun x ↦ x ∈ side ×ˢ side) fun z ↦ by
+      change z ∈ closedBall 0 1 ↔ z 0 ∈ side ∧ z 1 ∈ side
+      rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (by norm_num : (0 : ℝ) ≤ 1),
+        Fin.forall_fin_two]
+      simp only [Real.norm_eq_abs, abs_le, side, mem_Icc]
+  (scale.symm.prodCongr scale.symm).trans ((Homeomorph.Set.prod side side).symm.trans e.symm)
 
 private def Border (p : I × I) : Prop :=
   p.1 = 0 ∨ p.1 = 1 ∨ p.2 = 0 ∨ p.2 = 1
@@ -85,7 +68,18 @@ def pinchedSquare : C(I × I, S) :=
   ⟨fun p ↦
     diskBoundaryQuotientSphere P sphereRank (northPt 2) (Quotient.mk _ (asBall p)),
     (diskBoundaryQuotientSphere P sphereRank (northPt 2)).continuous.comp
-      (continuous_quotient_mk'.comp ballC)⟩
+      (continuous_quotient_mk'.comp asBall.continuous)⟩
+
+lemma pinchedSquare_apply (s t : I) (p : closedBall (0 : P) 1)
+    (h₀ : p.val 0 = 2 * s.val - 1) (h₁ : p.val 1 = 2 * t.val - 1) :
+    pinchedSquare (s, t) =
+      diskBoundaryQuotientSphere P (by simp) (northPt 2) (Quotient.mk _ p) := by
+  have h : asBall (s, t) = p := by
+    apply Subtype.ext; funext i; fin_cases i
+    · change (scale.symm s).val = p.val 0; rw [h₀]; simp [scale]; ring
+    · change (scale.symm t).val = p.val 1; rw [h₁]; simp [scale]; ring
+  change diskBoundaryQuotientSphere P _ _ (Quotient.mk _ (asBall (s, t))) = _
+  rw [h]
 
 lemma pinched_eq (p q : I × I) :
     pinchedSquare p = pinchedSquare q ↔
@@ -99,11 +93,11 @@ lemma pinched_eq (p q : I × I) :
   rw [(diskBoundaryQuotientSphere P sphereRank (northPt 2)).injective.eq_iff,
     Quotient.eq]
   change asBall p = asBall q ∨ ‖(asBall p).val‖ = 1 ∧ ‖(asBall q).val‖ = 1 ↔ _
-  rw [ball_inj.eq_iff, ball_rim, ball_rim]; rfl
+  rw [asBall.injective.eq_iff, ball_rim, ball_rim]; rfl
 
 lemma pinched_surj : Surjective pinchedSquare :=
   (diskBoundaryQuotientSphere P sphereRank (northPt 2)).surjective.comp
-    (Quotient.mk_surjective.comp ball_onto)
+    (Quotient.mk_surjective.comp asBall.surjective)
 
 private def angle : C(I, UnitAddCircle) :=
   ⟨fun t ↦ (t.val : UnitAddCircle),

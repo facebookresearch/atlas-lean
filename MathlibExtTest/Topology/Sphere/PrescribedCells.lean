@@ -74,3 +74,8 @@ example (m k : ℕ) (i : Fin (k + 1)) : letI := meridianStructure m k
       Topology.CWComplex.openCell (C := univ) 2 a = meridianSquare ''
         {p | (i.val : ℝ) < (k + 1) * p.1.val ∧ (k + 1) * p.1.val < (i.val : ℝ) + 1 ∧
           0 < p.2.val ∧ p.2.val < 1} := meridian_faces m k i
+
+example (s t : I) (p : Metric.closedBall (0 : Fin 2 → ℝ) 1)
+    (h₀ : p.val 0 = 2 * s.val - 1) (h₁ : p.val 1 = 2 * t.val - 1) :
+    pinchedSquare (s, t) = diskBoundaryQuotientSphere (Fin 2 → ℝ) (by simp) (northPt 2)
+      (Quotient.mk _ p) := pinchedSquare_apply s t p h₀ h₁

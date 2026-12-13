@@ -88,18 +88,15 @@ private def coord {k : ℕ} : Row k → I
 
 private lemma nat_eq_of_slabs {i j : ℕ} {a b : ℝ} (ha : a ∈ Ioo 0 1) (hb : b ∈ Ioo 0 1)
     (e : i + a = j + b) : i = j := by
-  by_contra ne; rcases lt_or_gt_of_ne ne with l | l
-  · have u : (i : ℝ) + 1 ≤ j := by exact_mod_cast l
-    linarith [ha.2, hb.1]
-  · have u : (j : ℝ) + 1 ≤ i := by exact_mod_cast l
-    linarith [ha.1, hb.2]
+  have h := congrArg (fun z : ℝ ↦ ⌊z⌋) e
+  simpa [Int.floor_natCast_add, Int.floor_eq_zero_iff.mpr (Ioo_subset_Ico_self ha),
+    Int.floor_eq_zero_iff.mpr (Ioo_subset_Ico_self hb)] using h
 
 private lemma no_int {i j : ℕ} {a : ℝ} (h : a ∈ Ioo 0 1) : (i : ℝ) + a ≠ j := by
-  intro e; by_cases l : i < j
-  · have u : (i : ℝ) + 1 ≤ j := by exact_mod_cast l
-    linarith [h.2]
-  · have u : (j : ℝ) ≤ i := by exact_mod_cast Nat.le_of_not_gt l
-    linarith [h.1]
+  intro e; have eq := congrArg (fun z : ℝ ↦ ⌊z⌋) e
+  have ij : i = j := by
+    simpa [Int.floor_natCast_add, Int.floor_eq_zero_iff.mpr (Ioo_subset_Ico_self h)] using eq
+  subst j; exact h.1.ne' (add_eq_left.mp e)
 
 private lemma coord_inj (k : ℕ) : Injective (@coord k) := by
   intro a b h; have e := congrArg Subtype.val h
