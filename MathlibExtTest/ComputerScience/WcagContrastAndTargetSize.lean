@@ -20,8 +20,10 @@ argument orders; for a mid-grey pair it accepts `3.4` and rejects `3.401`. The
 threshold agreement is exercised below the threshold
 (channel 10) and above it (channel 11). Large-scale text is exercised through each of
 its three disjuncts and its negation; the AA and AAA text criteria through their
-large and non-large corollaries; non-text contrast through concrete interface and
-graphic corollaries; pointer targets through size, exception, and failure cases, including a
+large and non-large corollaries and incidental, logotype, and non-text exemptions at
+failing ratios; non-text contrast through concrete interface and graphic corollaries,
+including needed information exempted at a failing adjacent-colour ratio and matching
+non-exempt failures; pointer targets through size, exception, and failure cases, including a
 spacing-only target that passes AA but fails AAA; and the reference-pixel estimate
 through corollary intervals for one and 24 nominal reference pixels.
 
@@ -198,6 +200,53 @@ private theorem headlineText_AAA : TextAAA headlineText 0 1 ↔ 4.5 ≤ contrast
   simp only [headline_large]
   simp [headlineText]
 
+private def incidentalText : TextContext := ⟨12, False, False, True, True, False⟩
+private def logotypeText : TextContext := ⟨12, False, False, True, False, True⟩
+private def nonText : TextContext := ⟨12, False, False, False, False, False⟩
+
+private theorem smallText_gray_notAA (h : ¬ 4.5 ≤ contrastRatio 0.2 0.8) :
+    ¬ TextAA smallText 0.2 0.8 := by
+  rw [textAA_of]
+  simp only [small_notLarge]
+  simpa [smallText] using h
+
+private theorem incidentalText_AA :
+    TextAA incidentalText 0.2 0.8 ∧ ¬ MeetsRatio 0.2 0.8 4.5 := by
+  constructor
+  · rw [textAA_of]
+    simp [incidentalText]
+  · rw [meets_of]
+    norm_num
+
+private theorem smallText_gray_notAAA (h : ¬ 7 ≤ contrastRatio 0.2 0.8) :
+    ¬ TextAAA smallText 0.2 0.8 := by
+  rw [textAAA_of]
+  simp only [small_notLarge]
+  simpa [smallText] using h
+
+private theorem incidentalText_AAA :
+    TextAAA incidentalText 0.2 0.8 ∧ ¬ MeetsRatio 0.2 0.8 7 := by
+  constructor
+  · rw [textAAA_of]
+    simp [incidentalText]
+  · rw [meets_of]
+    norm_num
+
+private theorem logotypeText_exempt :
+    TextAA logotypeText 0.2 0.8 ∧ TextAAA logotypeText 0.2 0.8 := by
+  constructor
+  · rw [textAA_of]
+    simp [logotypeText]
+  · rw [textAAA_of]
+    simp [logotypeText]
+
+private theorem nonText_exempt : TextAA nonText 0.2 0.8 ∧ TextAAA nonText 0.2 0.8 := by
+  constructor
+  · rw [textAA_of]
+    simp [nonText]
+  · rw [textAAA_of]
+    simp [nonText]
+
 private def uiContext : NonTextContext := ⟨True, False, False, True⟩
 private def graphicContext : NonTextContext := ⟨False, True, True, False⟩
 
@@ -209,6 +258,35 @@ private theorem graphic_contrast :
     NonTextContrast graphicContext 0 {1} ↔ 3 ≤ contrastRatio 0 1 := by
   rw [nontext_of]
   simp [graphicContext]
+
+private def exemptUIContext : NonTextContext := ⟨True, True, False, True⟩
+private def exemptGraphicContext : NonTextContext := ⟨False, True, True, True⟩
+
+private theorem ui_low_contrast_fails (h : ¬ 3 ≤ contrastRatio 0.2 0.3) :
+    ¬ NonTextContrast uiContext 0.2 {0.3} := by
+  rw [nontext_of]
+  simpa [uiContext] using h
+
+private theorem ui_low_contrast_exempt :
+    NonTextContrast exemptUIContext 0.2 {0.3} ∧ ¬ MeetsRatio 0.2 0.3 3 := by
+  constructor
+  · rw [nontext_of]
+    simp [exemptUIContext]
+  · rw [meets_of]
+    norm_num
+
+private theorem graphic_low_contrast_fails (h : ¬ 3 ≤ contrastRatio 0.2 0.3) :
+    ¬ NonTextContrast graphicContext 0.2 {0.3} := by
+  rw [nontext_of]
+  simpa [graphicContext] using h
+
+private theorem graphic_low_contrast_exempt :
+    NonTextContrast exemptGraphicContext 0.2 {0.3} ∧ ¬ MeetsRatio 0.2 0.3 3 := by
+  constructor
+  · rw [nontext_of]
+    simp [exemptGraphicContext]
+  · rw [meets_of]
+    norm_num
 
 private def bigTarget : PointerTarget := ⟨24, 30, by norm_num, by norm_num⟩
 private def smallTarget : PointerTarget := ⟨20, 20, by norm_num, by norm_num⟩
