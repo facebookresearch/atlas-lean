@@ -199,7 +199,7 @@ positive atom masses mean full support on the terminal sigma algebra. Integrals 
 finite sums. One-step marginals are distributions on the next partition's cell labels,
 and selections indexed by these labels are precisely measurable selections. These are
 coordinates for finite information partitions, not a finiteness assumption on `Ω`.
-The explicit condition `0 < T` excludes the zero horizon, where `β` is not identifiable;
+The explicit condition `0 < T` excludes the zero horizon;
 rectangularity and adjacent-payment axioms range only over dates with a successor.
 
 Source: L. G. Epstein and M. Schneider, "Recursive multiple-priors", Journal of Economic
