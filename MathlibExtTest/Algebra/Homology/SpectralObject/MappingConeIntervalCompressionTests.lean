@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import MathlibExt.Algebra.Homology.SpectralObject.IntervalKernelCokernelCompression
 public import Mathlib.Algebra.Homology.HomotopyCategory.SpectralObject
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomologicalFunctor
