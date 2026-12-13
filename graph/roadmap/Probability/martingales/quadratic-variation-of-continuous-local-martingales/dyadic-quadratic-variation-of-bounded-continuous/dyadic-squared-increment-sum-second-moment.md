@@ -27,6 +27,11 @@ $$
 
 In the square of $\sum_j\Delta_j^2$, the diagonal terms satisfy $\Delta_j^4\le4K^2\Delta_j^2$. For the off-diagonal terms, take the conditional expectation above after factoring out $\Delta_j^2$. The total is bounded by $12K^2\mathbb E\sum_j\Delta_j^2\le48K^4$.
 
+The times in this sum are deterministic, including the final time `T` when it falls between
+mesh points. If `S` is the sum of each left endpoint value times the following increment, then
+`Q = M_final² − 2S` almost surely. Orthogonality gives `E[S²] ≤ K⁴`, so `E[Q²] ≤ 10 K⁴`,
+which implies the stated estimate without extending the last increment beyond `T`.
+
 ## Sources
 
-- Dexter Chua, *Part III — Stochastic Calculus and Applications*, [§2.4, Quadratic variation](https://dec41.user.srcf.net/h/III_L/stochastic_calculus_and_applications/2_4), proof of the bounded-martingale case, second-moment estimate. Its calculation applies to the grid with the last point truncated to $T$ as above.
+- Dexter Chua, *Part III — Stochastic Calculus and Applications*, [§2.4, Quadratic variation](https://dec41.user.srcf.net/h/III_L/stochastic_calculus_and_applications/2_4), proof of the bounded-martingale case, second-moment estimate. Chua takes the final observation at the ceiling mesh point in the displayed $48K^4$ estimate. The argument above instead samples at $T$ itself when the last interval is partial.
