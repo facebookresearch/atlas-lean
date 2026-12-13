@@ -14,16 +14,15 @@ import Mathlib.Analysis.Normed.Group.BallSphere
 open Set Filter Metric ShrinkingSpheres
 open scoped Topology unitInterval
 noncomputable section
-local notation "P" => sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
 
 -- One continuous nullhomotopic loop hits an arbitrarily prescribed point on *every* sphere.
 -- Taking the outer tips makes it impossible for the loop itself to lie in finitely many petals.
-example (u : ℕ → P) : ∃ q : Path origin origin,
+example (u : ℕ → (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)) : ∃ q : Path origin origin,
     (∀ n, inclusion n (u n) ∈ range q) ∧ q.Homotopic (Path.refl origin) := by
   have rank : 1 < Module.rank ℝ (EuclideanSpace ℝ (Fin 3)) := by
     rw [← Module.finrank_eq_rank]; norm_num
-  let _ : PathConnectedSpace P := isPathConnected_iff_pathConnectedSpace.mp
-    (isPathConnected_sphere rank 0 zero_le_one)
+  let _ : PathConnectedSpace (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :=
+    isPathConnected_iff_pathConnectedSpace.mp (isPathConnected_sphere rank 0 zero_le_one)
   let v (n : ℕ) := PathConnectedSpace.somePath south (u n)
   let a (n : ℕ) := (v n).trans (v n).symm
   let p (n : ℕ) := ((a n).map (inclusion n).continuous).cast
@@ -38,7 +37,7 @@ example (u : ℕ → P) : ∃ q : Path origin origin,
 
 -- The ambient geometric coordinates of the outer tips, not only their abstract labels.
 example (n : ℕ) : (inclusion n (-south)).val = (2 * radius n) • direction := by
-  rw [inclusion_val, show ((-south : P) : EuclideanSpace ℝ (Fin 3)) = -south.val from rfl,
+  rw [inclusion_val, show ((-south).val : EuclideanSpace ℝ (Fin 3)) = -south.val from rfl,
     south_val, neg_neg, ← two_smul ℝ, smul_smul, mul_comm]
 
 end

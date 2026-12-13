@@ -13,6 +13,7 @@ import MathlibExt.AlgebraicTopology.FundamentalGroupoid.PathTransportNaturality
 import MathlibExt.Topology.Homotopy.SphereSimplyConnected
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import MathlibExt.Topology.Sphere.StandardCover
+import Mathlib.Analysis.Normed.Module.Ball.Action
 import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 
@@ -232,25 +233,26 @@ private theorem step [PathConnectedSpace S] (pc : IsPathConnected (punct p))
 
 end OpenPetal
 
-local notation "Ambient" => EuclideanSpace ℝ (Fin 3)
-local notation "Petal" => sphere (0 : Ambient) 1
-private abbrev Flat := EuclideanSpace ℝ (Fin 2)
+private local instance : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 2 + 1) := ⟨by simp⟩
 
-private local instance : Fact (Module.finrank ℝ Ambient = 2 + 1) := ⟨by simp⟩
-
-private def chart (q : Petal) : punct q ≃ₜ Flat :=
+private def chart (q : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
+    punct q ≃ₜ EuclideanSpace ℝ (Fin 2) :=
   (Homeomorph.setCongr (show punct q = (stereographic' 2 q).source by
     rw [stereographic'_source]; rfl)).trans
     ((stereographic' 2 q).toHomeomorphSourceTarget.trans
       ((Homeomorph.setCongr (stereographic'_target q)).trans (Homeomorph.Set.univ _)))
 
-private lemma twice_connected (b : Petal) : IsPathConnected (punct (-b) ∩ punct b) := by
+private lemma twice_connected (b : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
+    IsPathConnected (punct (-b) ∩ punct b) := by
   let E := AlgebraicTopology.spherePuncturedTwoHomeo 2 b (-b) rfl
-  have rank : 1 < Module.rank ℝ Flat := by rw [← Module.finrank_eq_rank]; norm_num
-  have hp := isPathConnected_compl_singleton_of_one_lt_rank rank (0 : Flat)
-  have _ : PathConnectedSpace ({(0 : Flat)}ᶜ : Set Flat) :=
+  have rank : 1 < Module.rank ℝ (EuclideanSpace ℝ (Fin 2)) := by
+    rw [← Module.finrank_eq_rank]; norm_num
+  have hp := isPathConnected_compl_singleton_of_one_lt_rank rank (0 : EuclideanSpace ℝ (Fin 2))
+  have _ : PathConnectedSpace ({0}ᶜ : Set (EuclideanSpace ℝ (Fin 2))) :=
     isPathConnected_iff_pathConnectedSpace.mp hp
-  have both : punct (-b) ∩ punct b = ({b, -b}ᶜ : Set Petal) := by ext x; simp [punct, and_comm]
+  have both : punct (-b) ∩ punct b =
+      ({b, -b}ᶜ : Set (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)) := by
+    ext x; simp [punct, and_comm]
   rw [both, isPathConnected_iff_pathConnectedSpace]
   exact E.symm.surjective.pathConnectedSpace E.symm.continuous
 
@@ -262,14 +264,10 @@ many different coordinates; the nullhomotopy removes their contributions in shri
 Source: Product model derived for the tangent spheres posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
 edition, §1.2, Exercise 19, p. 55. -/
-theorem axes_simply_connected (b : Petal) : SimplyConnectedSpace (Axes b) := by
-  let p : Petal := -b
-  have bp : b ≠ p := by
-    intro eq; have h := congrArg Subtype.val eq
-    have h0 : (b : Ambient) = 0 := by
-      ext j; have hj := congrArg (fun v : Ambient ↦ v j) h
-      change b.val j = -b.val j at hj; change b.val j = 0; linarith
-    exact ne_zero_of_mem_unit_sphere b h0
+theorem axes_simply_connected (b : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
+    SimplyConnectedSpace (Axes b) := by
+  let p : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 := -b
+  have bp : b ≠ p := ne_neg_of_mem_unit_sphere ℝ b
   let E := chart p; let a := E ⟨b, bp⟩
   let G : C(I × punct p, punct p) :=
     ⟨fun w ↦ E.symm ((1 - (w.1 : ℝ)) • (E w.2 - a) + a), by fun_prop⟩
@@ -277,7 +275,8 @@ theorem axes_simply_connected (b : Petal) : SimplyConnectedSpace (Axes b) := by
     AlgebraicTopology.contractibleSpace_sphere_compl_singleton 2 b
   have vp : ContractibleSpace (punct p) :=
     AlgebraicTopology.contractibleSpace_sphere_compl_singleton 2 p
-  have _ : SimplyConnectedSpace Petal := simplyConnectedSpace_sphere_of_three_le_finrank (by simp)
+  have _ : SimplyConnectedSpace (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :=
+    simplyConnectedSpace_sphere_of_three_le_finrank (by simp)
   have pc : PathConnectedSpace (Axes b) := by
     have j (z : Axes b) : Joined (vertex b) z := by
       obtain ⟨n, u, rfl⟩ := present b z; rw [← arm_base b n]
@@ -301,11 +300,11 @@ theorem axes_simply_connected (b : Petal) : SimplyConnectedSpace (Axes b) := by
 open scoped OnePoint
 
 /- Positive coordinate axis of the sphere centers in Euclidean three-space. -/
-@[expose] def direction : Ambient := EuclideanSpace.single 0 1
+@[expose] def direction : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
 private lemma direction_norm : ‖direction‖ = 1 := by simp [direction]
-def south : Petal := ⟨-direction, by simp [direction_norm]⟩
+def south : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 := ⟨-direction, by simp [direction_norm]⟩
 
-@[simp] theorem south_val : (south : Ambient) = -direction := by rfl
+@[simp] theorem south_val : (south : EuclideanSpace ℝ (Fin 3)) = -direction := by rfl
 
 @[expose] def radius (n : ℕ) : ℝ := 1 / (n + 1 : ℝ)
 private lemma radius_pos (n : ℕ) : 0 < radius n := by unfold radius; positivity
@@ -320,8 +319,9 @@ Source: Space in the problem posed as an exercise in A. Hatcher,
 edition, §1.2, Exercise 19, p. 55. -/
 abbrev Space := ↥(⋃ n : ℕ, sphere (radius n • direction) (radius n))
 
-private def point (n : ℕ) (u : Petal) := radius n • (u.val + direction)
-private lemma point_mem (n : ℕ) (u : Petal) :
+private def point (n : ℕ) (u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :=
+  radius n • (u.val + direction)
+private lemma point_mem (n : ℕ) (u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     point n u ∈ sphere (radius n • direction) (radius n) := by
   rw [mem_sphere, dist_eq_norm, point, smul_add, add_sub_cancel_right, norm_smul,
     Real.norm_of_nonneg (radius_pos n).le, norm_eq_of_mem_sphere u, mul_one]
@@ -334,7 +334,7 @@ private lemma point_range (n : ℕ) : range (point n) = sphere (radius n • dir
   refine subset_antisymm (range_subset_iff.mpr (point_mem n)) fun y hn ↦ ?_
   let r := radius n
   let a := r⁻¹ • (y - r • direction)
-  have hu : a ∈ sphere (0 : Ambient) 1 := by
+  have hu : a ∈ sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 := by
     rw [mem_sphere, dist_zero_right, norm_smul, Real.norm_of_nonneg (inv_pos.mpr (radius_pos n)).le]
     rw [← dist_eq_norm, show dist y (r • direction) = r from hn,
       inv_mul_cancel₀ (radius_pos n).ne']
@@ -342,7 +342,7 @@ private lemma point_range (n : ℕ) : range (point n) = sphere (radius n • dir
   change r • (r⁻¹ • (y - r • direction) + direction) = y
   rw [smul_add, smul_inv_smul₀ (radius_pos n).ne', sub_add_cancel]
 
-private lemma label_unique {x : Ambient} {n m : ℕ}
+private lemma label_unique {x : EuclideanSpace ℝ (Fin 3)} {n m : ℕ}
     (hn : x ∈ sphere (radius n • direction) (radius n))
     (hm : x ∈ sphere (radius m • direction) (radius m)) (ne : x ≠ 0) : n = m := by
   have eq (j : ℕ) (h : x ∈ sphere (radius j • direction) (radius j)) :
@@ -357,18 +357,18 @@ private lemma label_unique {x : Ambient} {n m : ℕ}
 
 -- A compact parameter space for both models. Escaping labels tend to the common point,
 -- uniformly over the sphere parameter. No finite-support condition on compact subsets is used.
-private abbrev Params := OnePoint ℕ × Petal
-private def param : C(Params, Axes south) where
+private def param : C(OnePoint ℕ × sphere (0 : EuclideanSpace ℝ (Fin 3)) 1, Axes south) where
   toFun a := a.1.elim (vertex south) (fun n ↦ arm south n a.2)
   continuous_toFun := by
     apply Continuous.subtype_mk; apply continuous_pi; intro j
-    let c : C(Petal, Petal) := .const _ south
-    let w (n : ℕ) : C(Petal, Petal) := if j = n then .id _ else c
+    let c := ContinuousMap.const (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) south
+    let w (n : ℕ) : C(sphere (0 : EuclideanSpace ℝ (Fin 3)) 1, _) := if j = n then .id _ else c
     let k := OnePoint.continuousMapMkNat w c (tendsto_const_nhds.congr'
       ((eventually_gt_atTop j).mono fun n h ↦
-      (ite_eq_right h.ne (t := ContinuousMap.id Petal) (e := c)).symm))
+      (ite_eq_right h.ne (t := ContinuousMap.id _) (e := c)).symm))
     have ct :=
-      (k.continuous.comp (continuous_fst (X := OnePoint ℕ) (Y := Petal))).eval continuous_snd
+      (k.continuous.comp (continuous_fst (X := OnePoint ℕ)
+        (Y := sphere (0 : EuclideanSpace ℝ (Fin 3)) 1))).eval continuous_snd
     apply ct.congr; rintro ⟨i, u⟩; induction i using OnePoint.rec with
     | infty => rfl
     | coe n => change w n u = (if j = n then u else south); by_cases h : j = n <;> simp [w, h, c]
@@ -379,7 +379,8 @@ private lemma quotient_param : IsQuotientMap param :=
 
 private def decode (z : Axes south) :=
   point (present south z).choose (present south z).choose_spec.choose
-private lemma decode_arm (n : ℕ) (u : Petal) : decode (arm south n u) = point n u := by
+private lemma decode_arm (n : ℕ) (u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
+    decode (arm south n u) = point n u := by
   let z := arm south n u; let i := (present south z).choose
   let v := (present south z).choose_spec.choose
   have eq : arm south i v = arm south n u := (present south z).choose_spec.choose_spec
@@ -399,7 +400,8 @@ private lemma decode_vertex : decode (vertex south) = 0 :=
 private lemma decode_continuous : Continuous decode := by
   apply quotient_param.continuous_iff.mpr
   let r := OnePoint.continuousMapMkNat radius 0 tendsto_one_div_add_atTop_nhds_zero_nat
-  have ct : Continuous (fun a : Params ↦ r a.1 • (a.2.val + direction)) := by fun_prop
+  have ct : Continuous (fun a : OnePoint ℕ × sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 ↦
+      r a.1 • (a.2.val + direction)) := by fun_prop
   apply ct.congr; rintro ⟨i, u⟩; induction i using OnePoint.rec with
   | infty => change (0 : ℝ) • _ = decode (vertex south); rw [zero_smul, decode_vertex]
   | coe n => exact (decode_arm n u).symm
@@ -454,15 +456,16 @@ def origin : Space := model (vertex south)
 
 @[simp] theorem origin_val : origin.val = 0 := decode_vertex
 
-def inclusion (n : ℕ) : C(Petal, Space) := (model : C(Axes south, Space)).comp (arm south n)
-def project (n : ℕ) : C(Space, Petal) :=
+def inclusion (n : ℕ) : C(sphere (0 : EuclideanSpace ℝ (Fin 3)) 1, Space) :=
+  (model : C(Axes south, Space)).comp (arm south n)
+def project (n : ℕ) : C(Space, (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)) :=
   ⟨fun x ↦ (model.symm x).val n, (continuous_apply n).comp
     (continuous_subtype_val.comp model.symm.continuous)⟩
 
 @[simp] theorem inclusion_south (n : ℕ) : inclusion n south = origin := by
   change model (arm south n south) = model (vertex south); rw [arm_base]
 
-theorem inclusion_val (n : ℕ) (u : Petal) :
+theorem inclusion_val (n : ℕ) (u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     (inclusion n u).val = radius n • (u.val + direction) := decode_arm n u
 
 theorem range_inclusion (n : ℕ) : range (fun u ↦ (inclusion n u).val) =
@@ -477,7 +480,7 @@ of the Euclidean union. Thus the coordinates detect individual spheres independe
 Source: Derived for the example posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
 edition, §1.2, Exercise 19, p. 55. -/
-theorem project_inclusion (m n : ℕ) (u : Petal) :
+theorem project_inclusion (m n : ℕ) (u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     project m (inclusion n u) = if m = n then u else south := by
   change (model.symm (model (arm south n u))).val m = _
   rw [model.symm_apply_apply]; rfl
@@ -492,7 +495,8 @@ Source: Derived from the radii of the space posed as an exercise in A. Hatcher,
 edition, §1.2, Exercise 19, p. 55. -/
 theorem eventually_spheres {U : Set Space} (hU : U ∈ 𝓝 origin) :
     ∀ᶠ n in atTop, ∀ u, inclusion n u ∈ U := by
-  have e (n : ℕ) (u : Petal) : (shift south)^[n] (arm south 0 u) = arm south n u := by
+  have e (n : ℕ) (u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
+      (shift south)^[n] (arm south 0 u) = arm south n u := by
     induction n with
     | zero => rfl
     | succ n ih =>
