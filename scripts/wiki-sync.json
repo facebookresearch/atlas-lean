@@ -119364,6 +119364,8 @@
 "MathlibExt.GameTheory.HasStrategicSubstitutes": "f0429aa59720b3b4",
 "MathlibExt.GameTheory.HedonicEquilibrium.HedonicModel": "2433f219fca78bbd",
 "MathlibExt.GameTheory.HedonicEquilibrium.IsHedonicEquilibrium": "a3f4da68c3881fee",
+"MathlibExt.GameTheory.HiddenRunoffTransfer.count": "3431fd0a8c55f399",
+"MathlibExt.GameTheory.HiddenRunoffTransfer.fiber": "cd0513d79cc5f07f",
 "MathlibExt.GameTheory.ImpartialPairwiseComparison.IsIPCRates": "b667cf4b53681f24",
 "MathlibExt.GameTheory.ImpartialPairwiseComparison.IsIPCRates.bound_nonneg": "e98d1e26ec243099",
 "MathlibExt.GameTheory.ImpartialPairwiseComparison.IsIPCRates.continuous_rate": "3322f191926542e7",
