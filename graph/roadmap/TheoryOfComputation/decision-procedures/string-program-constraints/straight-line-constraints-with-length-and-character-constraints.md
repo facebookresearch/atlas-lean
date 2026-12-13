@@ -23,7 +23,7 @@ This decidability concerns straight-line constraints only: for unrestricted word
 ## Proof depends on
 
 - [Straight-line transducer constraints are EXPSPACE-complete](straight-line-transducer-constraints-are-expspace-complete.md)
-- [Acyclic transducer constraints are PSPACE-complete](acyclic-transducer-constraints-are-pspace-complete.md)
+- [The solution transducer for concatenation-free straight-line constraints](solution-transducer-for-concatenation-free-straight-line-constraints.md)
 - [Savitch's theorem](../../complexity-classes/savitch.md)
 
 ## Expansion
