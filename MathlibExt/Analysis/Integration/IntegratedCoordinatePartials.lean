@@ -75,11 +75,13 @@ Suppose $f:U\times K\to E$ is continuous, and at every $(x,t)$ each partial deri
 $d_i(x,t)=\partial_{x_i} f(x,t)$ exists and is jointly continuous on $U\times K$.
 Then $F(x)=\int_S f(x,t)\,d\mu(t)$ is $C^1$ on $U$, with Fréchet derivative
 $DF(x)h=\sum_i h_i\int_S d_i(x,t)\,d\mu(t)$.
+Completeness of $E$ excludes the convention that every Bochner integral into an incomplete space
+is zero.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise
 9.1.5, p. 68, poses the continuous differentiability question for a real-valued integral on
 $[0,1]$. The compact-set and Banach-valued formulation and derivative formula are derived here. -/
-theorem integral_c1 [CompleteSpace E] (hu : IsOpen U) (hk : IsCompact K) (μ : Measure A)
+theorem integral_c1 [_hE : CompleteSpace E] (hu : IsOpen U) (hk : IsCompact K) (μ : Measure A)
     (hS : MeasurableSet S) (hm : μ S ≠ ⊤) (hsk : S ⊆ K)
     (hf : ContinuousOn f.uncurry (U ×ˢ K))
     (hd : ∀ i, ∀ x ∈ U, ∀ t ∈ K, HasLineDerivAt ℝ (fun y => f y t) (d i x t) x (Pi.single i 1))
@@ -117,9 +119,11 @@ $r>0$ has the following property for all $x,y\in B(p,r)$, every measure $\mu$ an
 measurable $S\subseteq K$ of finite measure: writing $F(x)=\int_S f(x,t)\,d\mu(t)$, one has
 $\|F(y)-F(x)-\sum_i(y_i-x_i)\int_S d_i(p,t)\,d\mu(t)\|\le\varepsilon\|y-x\|\mu(S)$
 for the sup norm on the parameter space.
+Completeness of $E$ excludes the convention that every Bochner integral into an incomplete space
+is zero.
 
 Source: proved here. -/
-theorem uniform_remainder [CompleteSpace E] (hu : IsOpen U) (hk : IsCompact K)
+theorem uniform_remainder [_hE : CompleteSpace E] (hu : IsOpen U) (hk : IsCompact K)
     {p : Fin n → ℝ} (hp : p ∈ U)
     (hf : ContinuousOn f.uncurry (U ×ˢ K))
     (hd : ∀ i, ∀ x ∈ U, ∀ t ∈ K, HasLineDerivAt ℝ (fun y => f y t) (d i x t) x (Pi.single i 1))
