@@ -36,13 +36,13 @@ hash addresses. This isolated-tag experiment with unknown population depth is de
 def mass (p e : ℝ) (n : ℕ) := e*p*(1-p)^n
 
 /-- **An unopposed arm and two consecutive isolation arms recover the hidden crowd depth.**
-Assume each candidate address law is normalized and strictly interior and the reference
-reporting gains are positive. The comparison gains are forced positive by the fit.
-The reference law takes two different values at named labels. If
-each of the three histogram shapes is equal up to its own positive scale (zero, unknown
-$n$, and $n+1$ competitors), the two laws and depths coincide and the gains differ only
-by one common positive multiple. These conditions also suffice. A uniform address law
-would give no depth information from shapes alone.
+Assume each candidate address law on the finite label set is normalized and strictly interior
+and the reference reporting gains are positive. The comparison gains are forced positive by the
+fit. The reference law takes two different values at named labels. If each of the three
+histogram shapes is equal up to its own positive scale (zero, unknown $n$, and $n+1$
+competitors), the two laws and depths coincide and the gains differ only by one common positive
+multiple. These conditions also suffice. A uniform address law would give no depth information
+from shapes alone.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static hashing and bucket collisions, pp. 66–67. Vadhan uses hash collision
