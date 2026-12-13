@@ -20,10 +20,10 @@ open scoped BigOperators
 A degree-two product-space score has a main-effect energy at each site and an energy
 on each unordered pair. Omitting sites loses every component incident to a deleted
 site. Suppose two tables of energies have omission readings differing by $A$ on all
-pairs and by $B$ on all triples. On at least four sites each incident load then shifts
-by $z=A-B/3$, each pair energy by $v=2z-A$, and each main energy by $z-(n-1)v$.
-Conversely these shifts give exactly the two observed offsets. Neither deck needs an
-absolute zero. Pair weights outside two-element sets are immaterial.
+pairs and by $B$ on all triples. On finitely many sites, at least four, each incident load then
+shifts by $z=A-B/3$, each pair energy by $v=2z-A$, and each main energy by $z-(n-1)v$. Conversely
+these shifts give exactly the two observed offsets. Neither deck needs an absolute zero. Pair
+weights outside two-element sets are immaterial.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 8.19, p. 212, identifies the frequencies retained by a
