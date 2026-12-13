@@ -17,8 +17,8 @@ open Finset Real
 open scoped BigOperators
 
 /-- **A pooled repeat rate and two tag marginals test feasibility of random pair reversals.**
-An ordered pair of independent categorical draws is presented with its tags interchanged
-at an unknown rate below one half. Given distinct reported probability marginals $a,b$
+An ordered pair of independent draws from a finite category set is presented with its tags
+interchanged at an unknown rate below one half. Given distinct reported probability marginals $a,b$
 and a proposed *total* repeat rate $c$, put $D=\sum_i(a_i-b_i)^2$ and
 $K=\sum_i(a_i+b_i)^2-4c$. A fit exists exactly when $D\le K$ and every tag difference
 fits inside its sum after attenuation by $\sqrt{D/K}$. When feasible this quantity is
