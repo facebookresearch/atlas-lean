@@ -20,12 +20,48 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! # Spin-one-half rotation operators -/
+/-!
+# Spin-one-half rotation operators
+
+Closed form, SU(2) structure, and coordinate-axis matrices for spin-1/2 rotations.
+
+## i. Overview
+
+For a real unit axis `n : Fin 3 → ℝ`, let `n · σ` denote the complex linear combination of the
+Pauli matrices `spinHalfJx 2`, `spinHalfJy 2`, and `spinHalfJz 2` (from
+`PhyslibExt.Chemistry.AngularMomentumRotorHydrogen`, built on Physlib's `PauliMatrix.pauliMatrix`).
+The active state-rotation operator by angle `θ : ℝ` is the matrix exponential
+`U n θ = exp ((-i * θ / 2) • (n · σ))`.
+
+This module establishes the closed form `cos (θ / 2) • 1 - (i * sin (θ / 2)) • (n · σ)`, verifies
+that `U n θ ∈ SU(2)`, proves angle addition along a fixed axis and the adjoint/inverse identities,
+characterizes the full-turn sign `U n (2 * π) = -1` and the `4πℤ` identity period, and computes the
+explicit coordinate-axis matrices and passive spinor actions from *The Feynman Lectures on Physics*.
+
+## ii. Key results
+
+* `WantedExt.Physics.spinHalf_rotation_operators`: closed form, `SU(2)` membership, one-axis
+  composition, adjoint/inverse, `2π` sign flip, `4πℤ` identity criterion, and coordinate-axis
+  matrices for spin-1/2 rotation operators.
+
+## iii. Table of contents
+
+* A. Pauli-matrix algebra and matrix exponential
+* B. Main rotation-operator theorem
+
+## iv. References
+
+* R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume III,
+  New Millennium Edition, Sections 6-1 through 6-5 and 17-6,
+  https://www.feynmanlectures.caltech.edu/III_06.html#Ch6-S3
+-/
 
 open Matrix Complex
 open PhyslibExt.Chemistry.AngularMomentumRotorHydrogen
 
 namespace WantedExt.Physics
+
+/-! ## A. Pauli-matrix algebra and matrix exponential -/
 
 private lemma pauli_eq_matrices :
     spinHalfJx 2 = !![(0 : ℂ), 1; 1, 0] ∧
@@ -163,6 +199,8 @@ private lemma exp_neg_I_half_smul_involution {A : Matrix (Fin 2) (Fin 2) ℂ} (h
   rw [show (θ : ℂ) / 2 = ((θ / 2 : ℝ) : ℂ) by push_cast; ring,
     ← Complex.ofReal_cos, ← Complex.ofReal_sin]
   rfl
+
+/-! ## B. Main rotation-operator theorem -/
 
 /-- For a real unit axis `n`, let `σ = ![spinHalfJx 2, spinHalfJy 2, spinHalfJz 2]`, the
 Pauli matrices in the spin-up/spin-down basis along the third axis. Write

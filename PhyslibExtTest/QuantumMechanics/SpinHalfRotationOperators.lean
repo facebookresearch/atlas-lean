@@ -8,12 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Physics.SpinHalfRotationOperatorsComplete
+import PhyslibExt.QuantumMechanics.SpinHalfRotationOperators
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-!
-# Tests for `Domains.Physics.SpinHalfRotationOperatorsComplete`
+# Tests for `PhyslibExt.QuantumMechanics.SpinHalfRotationOperators`
 
 Positive tests on concrete spin-1/2 rotations (`U ![0, 1, 0] π`, `U ![0, 1, 0] (2 * π) = -1`,
 `U ![0, 1, 0] (4 * π) = 1`, and passive `y`-flip on `![2, 3]`), plus a genuine negative
@@ -21,7 +21,7 @@ boundary test showing that dropping unit-axis normalization (`n = ![0, 0, 0]`) b
 `U n (2 * π) = -1`.
 -/
 
-namespace DomainsTest.Physics.SpinHalfRotationOperatorsComplete
+namespace PhyslibExtTest.QuantumMechanics.SpinHalfRotationOperators
 
 open Matrix Complex
 open PhyslibExt.Chemistry.AngularMomentumRotorHydrogen
@@ -66,4 +66,4 @@ example :
   have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ => M 0 0) h
   norm_num at h00
 
-end DomainsTest.Physics.SpinHalfRotationOperatorsComplete
+end PhyslibExtTest.QuantumMechanics.SpinHalfRotationOperators
