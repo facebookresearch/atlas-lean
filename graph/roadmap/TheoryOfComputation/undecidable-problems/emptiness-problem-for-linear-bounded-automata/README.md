@@ -1,5 +1,12 @@
 # Emptiness problem for linear bounded automata
 
+## End-marked machines
+
+- [End-marked linear bounded automaton](end-marked-linear-bounded-automaton.md)
+- [Nonemptiness for end-marked linear bounded automata is undecidable](end-marked-lba-nonemptiness-undecidable.md)
+
+## A machine on fenced inputs
+
 - [Fenced alphabet](fence-symbol.md)
 - [States of the fenced machine](fence-state.md)
 - [Simulated cell of a fenced cell](read.md)
