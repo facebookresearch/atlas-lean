@@ -31,9 +31,6 @@ under (A1) `λ_T = ĉ ^ (-η) * q̂ * γ * T / (ρ - n + ε)`,
 with `-ε < ϑ`, `b = ε ^ 2 * ζ ^ 2 * γ / ((ρ - n + ε) * (ε + ϑ) * ϕ) > 0`,
 `deriv E = a * (E - φ / ϕ) + b * S`, and with `E = deriv S`,
 `deriv (deriv S) = a * deriv S + b * S - c` with `c = a * (φ / ϕ)`.
-The hypotheses (A1), (A2) and (BG) are approximations in the source, taken here
-as exact; nothing asserts they hold along an optimal path or are mutually
-consistent.
 
 Source: S. Dietz and F. Venmans, "Cumulative carbon emissions and economic
 policy: in search of general principles", Journal of Environmental Economics and
