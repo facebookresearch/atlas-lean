@@ -85,13 +85,14 @@ theorem IsBitBlock.length_eq {α : Type} {d : α → Option Bool} {xs : List α}
     (h : IsBitBlock d xs p) : xs.length = p.length := by
   simpa using congrArg List.length h
 
-/-- The bit block of the empty bit string is the empty list of symbols. -/
+/-- Any bit block of the empty bit string is the empty list of symbols. -/
 private theorem IsBitBlock.nil_right {α : Type} {d : α → Option Bool} {xs : List α}
     (h : IsBitBlock d xs []) : xs = [] :=
   List.eq_nil_of_map_eq_nil (show xs.map d = [] from h)
 
-/-- A bit block of the bit string $b :: p$ under $d$ is a symbol $x$ that $d$ reads as $b$,
-followed by a bit block of $p$ under $d$. -/
+/-- For a decoder `d : α → Option Bool`, a bit `b`, and a bit string `p`, every bit block of
+`b :: p` under `d` consists of a symbol decoded as `b`, followed by a bit block of `p` under
+`d`. -/
 private theorem IsBitBlock.cons_right {α : Type} {d : α → Option Bool} {xs : List α} {b : Bool}
     {p : List Bool} (h : IsBitBlock d xs (b :: p)) :
     ∃ x xs', xs = x :: xs' ∧ d x = some b ∧ IsBitBlock d xs' p :=
