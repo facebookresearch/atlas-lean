@@ -2,6 +2,7 @@
 
 - [Lines of the Radon transform](lines-of-the-radon-transform/README.md)
 - [Euclidean Radon transform](euclidean-radon-transform.md)
+- [The first finite-radius correction to the plane Radon profile of a three-dimensional wave](first-correction-to-the-wave-radiation-field.md)
 - [Sectional volumes of a set](sectional-volume.md)
 - [Radon transform on the plane](radon.md)
 - [One-dimensional Fourier transform](fourier1.md)
