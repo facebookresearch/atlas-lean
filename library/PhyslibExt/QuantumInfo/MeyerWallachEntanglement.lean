@@ -78,6 +78,12 @@ private def slice {n : ℕ} (ψ : Ket (Word (n + 1))) (k : Fin (n + 1)) :
     Matrix Q (Word n) ℂ :=
   .of fun a x ↦ ψ (k.insertNth a x)
 
+/-- Retain a single qubit using an equivalence that puts it first and groups the
+remaining coordinates into the second factor. -/
+def oneSiteStateOfSplit {ι β : Type*} [Fintype ι] [DecidableEq ι] [Fintype β] [DecidableEq β]
+    (ψ : Ket (ι → Fin 2)) (split : (Fin 2 × β) ≃ (ι → Fin 2)) : MState (Fin 2) :=
+  ((MState.pure ψ).relabel split).traceRight
+
 /-- **One-site density state.** For a normalized ket on $N$ qubits, move site $k$ to the
 first position and trace out the other $N-1$ sites. The two-by-two Gram matrix of its deletion
 rows is the density matrix of the remaining qubit.
@@ -88,7 +94,7 @@ p. 2](https://arxiv.org/pdf/quant-ph/0108104v1#page=2); published in J. Math. Ph
 no. 9, 4273–4278, [DOI](https://doi.org/10.1063/1.1497700). This computational-basis reduction is
 defined here. -/
 def oneSiteState {n : ℕ} (ψ : Ket (Fin (n + 1) → Fin 2)) (k : Fin (n + 1)) : MState (Fin 2) :=
-  (MState.pure (ψ.relabel (k.insertNthEquiv (fun _ ↦ Fin 2)))).traceRight
+  oneSiteStateOfSplit ψ (k.insertNthEquiv (fun _ ↦ Fin 2))
 
 private lemma gram {n : ℕ} (ψ : Ket (Word (n + 1))) (k : Fin (n + 1)) :
     (oneSiteState ψ k).m = slice ψ k * (slice ψ k)ᴴ := by ext a b; rfl
