@@ -21,7 +21,7 @@ $$
 ## Depends on
 
 - [Projective space](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/proj-space.md) and [Projective vanishing set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/vanishing-set.md), for homogeneous coordinates and vanishing of forms at the specified points.
-- Dumnicki–Szemberg–Tutaj-Gasińska, §§1–2 (v3, pp. 1–2), for symbolic powers and the reduced point configuration.
+- For the reduced points in §§1–2 (v3, pp. 1–2), [Point Ideal](../../../../AlgebraicGeometry/not-yet-classified/nagata-curve-degree-bound/point-ideal.md) defines $\mathfrak p_P$ and [Has Multiplicity At Least](../../../../AlgebraicGeometry/not-yet-classified/nagata-curve-degree-bound/has-multiplicity-at-least.md) identifies vanishing to order at least three at $P$ with membership in $\mathfrak p_P^3$.
 
 ## Proof depends on
 
