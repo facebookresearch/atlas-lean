@@ -2,6 +2,7 @@
 
 - [The heat solution at positive times](heat-solution-of-pos.md)
 - [The heat solution at nonpositive times](heat-solution-of-nonpos.md)
+- [Sharp log-concavity time and merger of two heat peaks](sharp-log-concavity-time-and-merger-of-two-heat-peaks.md)
 - [Heat evolution at time zero](heat-solution-zero.md)
 - [Integrability of the heat convolution integrand](integrable-heat-kernel-mul.md)
 - [Heat Solution const](heat-solution-const.md)
