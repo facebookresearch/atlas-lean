@@ -1,13 +1,13 @@
 # Frequency-based ABBA–BABA counts and the minimum D statistic of a trio
 
-Let $P_1, P_2, P_3$ be three populations and $O$ an outgroup, and let $\hat p_{ij}$ be the estimated derived-allele frequency in
+Let $P_1, P_2, P_3$ be three populations and $O$ an outgroup, and let $\hat p_{ij} \in [0, 1]$ be the estimated derived-allele frequency in
 $P_j$ at biallelic site $i \in \{1,\dots,n\}$, where the outgroup carries the ancestral allele ($\hat p_{iO} = 0$). Define
 
 $$n_{ABBA} = \sum_{i=1}^n (1-\hat p_{i1})\,\hat p_{i2}\,\hat p_{i3}, \qquad
 n_{BABA} = \sum_{i=1}^n \hat p_{i1}\,(1-\hat p_{i2})\,\hat p_{i3}, \qquad
 n_{BBAA} = \sum_{i=1}^n \hat p_{i1}\,\hat p_{i2}\,(1-\hat p_{i3}),$$
 
-the expected numbers of sites with each pattern when one allele is drawn per population, and, when $n_{ABBA} + n_{BABA} > 0$,
+the expected numbers of sites with each pattern when one allele is independently drawn from each population at a site; independence across sites is not required, and, when $n_{ABBA} + n_{BABA} > 0$,
 
 $$D = \frac{n_{ABBA} - n_{BABA}}{n_{ABBA} + n_{BABA}} .$$
 
@@ -21,39 +21,17 @@ the minimum over the three pairs $\{u, v\}$ of the totals $n_{ABBA}, n_{BABA}, n
 minimizes the normalized differences, not their numerators: for totals $1, 3, 6$ the smallest raw difference $|1 - 3|$ gives
 $2/4$, while $D_{\min} = 3/9$.
 
-Under a tree with no gene flow, for the fixed true arrangement, with $P_3$ the outgroup to $(P_1, P_2)$, the expected counts
-satisfy $E[n_{ABBA}] = E[n_{BABA}]$, and $D_{\min}$ is at most the absolute value of $D$ in that arrangement. A $D_{\min}$
-significantly greater than $0$ (by block jackknife) is therefore evidence of gene flow that does not require knowing the topology
-of the trio. Because the arrangement and the sign are chosen from the data, $D_{\min}$ is nonnegative and is not a finite-sample
-statistic with expectation zero under the null.
+Each of the three values of $D$ is nonnegative and is the absolute value of the $D$ of its arrangement before ordering; so $D_{\min} \ge 0$, and $D_{\min}$ is at most the absolute value of $D$ in every arrangement. Under a tree with no gene flow, for the fixed true arrangement, with $P_3$ the outgroup to $(P_1, P_2)$, the expected counts satisfy $E[n_{ABBA}] = E[n_{BABA}]$: precisely, at each site use a finite-edge drift model on a probability space, with square-integrable root and increments and mutually orthogonal increments on distinct edges. Require all frequencies to lie in $[0,1]$, the outgroup to be ancestral, and the unpolarized ABBA and BABA expectations to be integrable. For every edge $e$, require $(w_{1e}-w_{2e})(w_{3e}-w_{Oe})=0$, where $w_{je}$ is the model's edge weight for population $j$. This is the nonoverlap condition on the two contrasts.
 
-When $\hat p_{iO} \ne 0$, using the unpolarized pattern sums
+For general $\hat p_{iO} \in [0, 1]$, the unpolarized pattern sums
 $n_{ABBA} = \sum_i [(1-\hat p_{i1})\hat p_{i2}\hat p_{i3}(1-\hat p_{iO}) + \hat p_{i1}(1-\hat p_{i2})(1-\hat p_{i3})\hat p_{iO}]$ and
-$n_{BABA} = \sum_i [\hat p_{i1}(1-\hat p_{i2})\hat p_{i3}(1-\hat p_{iO}) + (1-\hat p_{i1})\hat p_{i2}(1-\hat p_{i3})\hat p_{iO}]$ recovers
-Patterson's four-population $D$.
+$n_{BABA} = \sum_i [\hat p_{i1}(1-\hat p_{i2})\hat p_{i3}(1-\hat p_{iO}) + (1-\hat p_{i1})\hat p_{i2}(1-\hat p_{i3})\hat p_{iO}]$ reduce to the polarized ones when $\hat p_{iO} = 0$, and when $n_{ABBA} + n_{BABA} > 0$ their $D$ is the negative of Patterson's four-population $D$,
 
-## Depends on
+$$
+\frac{\sum_i (\hat p_{i1} - \hat p_{i2})(\hat p_{i3} - \hat p_{iO})}{\sum_i (\hat p_{i1} + \hat p_{i2} - 2\hat p_{i1}\hat p_{i2})(\hat p_{i3} + \hat p_{iO} - 2\hat p_{i3}\hat p_{iO})} ;
+$$
 
-- [Polarized ABBA site-pattern indicator](abba-pol.md)
-- [Polarized BABA site-pattern indicator](baba-pol.md)
-- [Unpolarized ABBA site-pattern indicator](abba.md)
-- [Unpolarized BABA site-pattern indicator](baba.md)
-
-## Proof depends on
-
-- [Sampling expectation of a product factorizes](sample-expect-prod.md)
-- [The unpolarized D-statistic numerator vanishes on a tree](integral-sample-expect-abba-eq-baba.md)
-
-## Expansion
-
-Drawing one allele independently from each population at site $i$, the probability of pattern ABBA is
-$(1-\hat p_{i1})\hat p_{i2}\hat p_{i3}$ when the outgroup is fixed ancestral, so the sums are expected site-pattern counts. Relabeling
-which population plays $P_3$ permutes the roles of the three totals: with $P_1 = X$, $P_2 = Z$, $P_3 = Y$, for instance, the ABBA
-total is unchanged and the BABA total is the original $n_{BBAA}$. On a tree without gene flow, the numerator of $D$ has expectation
-zero in the true arrangement, so $D_{\min}$, being at most the absolute value of that $D$, is a conservative summary across the three
-arrangements; this bounds $D_{\min}$ by a statistic whose numerator is centred, but the absolute value and the data-chosen
-arrangement keep $D_{\min}$ itself from having mean zero. (Malinsky, Matschiner and Svardal 2021, Equations 1–3 and the description
-of Dtrios.)
+swapping $P_1$ and $P_2$ reconciles the signs.
 
 ## Sources
 
