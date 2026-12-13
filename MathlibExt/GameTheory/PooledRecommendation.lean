@@ -66,11 +66,11 @@ theorem best_policies {I C A : Type*} [Fintype I] [Finite C] [Finite A] [Nonempt
     ⟨⟨pool, rfl⟩, fun _ ⟨f, h⟩ => h ▸ best f (mem_univ f)⟩, upper _,
     by dsimp [V]; rw [sum_sub_distrib]⟩
 
-/-- **Exactly when a coarse response loses nothing.** With known joint recommendation and
-opponent-action probabilities, pooling preserves the optimal payoff if and only if there
-is a response for each label that is a best response at every fine signal mapped there.
-The criterion also applies to any real unnormalized payoff table $p$, including a row of zeros
-for an unused signal. Both policies in the statement attain their respective optima.
+/-- **Exactly when a coarse response loses nothing.** With finitely many fine signals and known
+joint recommendation and opponent-action probabilities, pooling preserves the optimal payoff if and
+only if there is a response for each label that is a best response at every fine signal mapped
+there. The criterion also applies to any real unnormalized payoff table $p$, including a row of
+zeros for an unused signal. Both policies in the statement attain their respective optima.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Remark 7.2.4, pp. 143–144, gives the local
