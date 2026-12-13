@@ -64,7 +64,7 @@ example (γ : ℝ → EuclideanSpace ℝ (Fin 3)) (hγ : ContDiff ℝ 2 γ)
     (hacc : HasRadialAcceleration γ) (hv : deriv γ 0 ≠ 0) :
     ∃ a w, a = ‖deriv γ 0‖ / 1 ∧ w = (1 / ‖deriv γ 0‖) • deriv γ 0 ∧ 0 < a ∧ ‖w‖ = 1 ∧
       ⟪γ 0, w⟫ = 0 ∧ ∀ t, γ t = greatCircleCurve (γ 0) w a t :=
-  eq_greatCircleCurve one_pos γ hγ hmem hacc hv
+  eq_greatCircleCurve γ hγ hmem hacc hv
 
 -- The explicit great-circle curve through a point with a given tangent vector has the right
 -- initial data.

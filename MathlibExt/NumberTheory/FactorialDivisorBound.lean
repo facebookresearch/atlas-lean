@@ -24,17 +24,22 @@ open Nat
 
 namespace MetaMathlibExt
 
-/-- **Divisors of a factorial bounded by their number of prime factors.** Let $n \ge 1$ and let
-$x$ be a positive integer dividing $n!$, and write $\omega(x)$ for the number of distinct prime
-divisors of $x$. Then for every positive integer $a$,
+/-- **Divisors of a factorial bounded by their number of prime factors.** Let $n \ge 1$ and $x$ be
+natural numbers with $x \mid n!$. Then $x > 0$ since $n! \ne 0$. Write $\omega(x)$ for the number of
+distinct prime divisors of $x$. Then for every positive integer $a$,
 $x \le n^{n/a} (a \, \omega(x) + 1)^{n \, \omega(x)}$, where $n^{n/a}$ is a real power.
 
 Source: Abderrahim Makki Naciri, *On the Brocard-Ramanujan Equation with 7-Free
 Integers and Prime Powers*, INTEGERS 25 (2025), Article A71, Lemma 2 (`integers-2025-A71-lem-2`). -/
-public theorem le_rpow_mul_pow_of_dvd_factorial {n x : ℕ} (hn : 0 < n) (hx : 0 < x)
+public theorem le_rpow_mul_pow_of_dvd_factorial {n x : ℕ} (hn : 0 < n)
     (hdvd : x ∣ n !) {a : ℕ} (ha : 0 < a) :
     (x : ℝ) ≤ (n : ℝ) ^ ((n : ℝ) / a) *
       ((a * x.primeFactors.card + 1 : ℕ) : ℝ) ^ (n * x.primeFactors.card) := by
+  have hx : 0 < x := by
+    by_contra! h
+    have hz : x = 0 := by omega
+    subst x
+    exact n.factorial_ne_zero (zero_dvd_iff.mp hdvd)
   have hfactor (p : ℕ) (hp : p ∈ x.primeFactors) :
       p ^ x.factorization p ≤ (a * x.primeFactors.card + 1) ^ n := by
     have hprime := prime_of_mem_primeFactors hp

@@ -20,8 +20,9 @@ public import Mathlib.MeasureTheory.Measure.Prod
 
 Let `μ` and `μ'` be positive measures on `(0, ∞)`, finite on each `(0, c]` but possibly of infinite
 total mass, such that `∫_0^x μ((0, t]) dt ≤ ∫_0^x μ'((0, t]) dt` for every `x ≥ 0`. Then
-`∫ φ dμ ≤ ∫ φ dμ'` for every nonincreasing convex `φ` on `(0, ∞)` that vanishes on `[t_0, ∞)` for
-some `t_0 > 0`. This is the step Oesterlé leaves to the reader at the end of the proof of his
+`∫ φ dμ ≤ ∫ φ dμ'` for every convex `φ` on `(0, ∞)` that vanishes on `[t_0, ∞)` for some
+`t_0 > 0`. Such a function is automatically nonincreasing and nonnegative on `(0, ∞)`. The
+integral comparison is the step Oesterlé leaves to the reader at the end of the proof of his
 Lemme 3 of §3.3.
 
 ## Proof
@@ -74,8 +75,9 @@ open IntegralDecreasingConvex
 measures on `(0, ∞)`, finite on each interval `(0, c]` but possibly of infinite total mass, such
 that
 $$\int_0^x \mu((0, t])\,dt \le \int_0^x \mu'((0, t])\,dt \qquad \text{for every } x \ge 0.$$
-Let `φ : (0, ∞) → ℝ` be nonincreasing and convex, with `φ(t) = 0` for every `t ≥ t_0`, for some
-`t_0 > 0`. Then `φ ≥ 0` on `(0, ∞)` and
+Let `φ : (0, ∞) → ℝ` be convex, with `φ(t) = 0` for every `t ≥ t_0`, for some `t_0 > 0`.
+Convexity and this full zero tail force `φ` to be nonincreasing on `(0, ∞)`. Then `φ ≥ 0` on
+`(0, ∞)` and
 $$\int \varphi\,d\mu \le \int \varphi\,d\mu',$$
 as an inequality in `[0, ∞]`.
 
@@ -92,11 +94,42 @@ exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, the end of the proo
 theorem lintegral_le_of_antitoneOn_convexOn {μ μ' : Measure ℝ} (hμ : ∀ c : ℝ, μ (Ioc 0 c) ≠ ∞)
     (hμ' : ∀ c : ℝ, μ' (Ioc 0 c) ≠ ∞)
     (hH : ∀ x : ℝ, 0 ≤ x → ∫⁻ t in Ioc 0 x, μ (Ioc 0 t) ≤ ∫⁻ t in Ioc 0 x, μ' (Ioc 0 t))
-    {φ : ℝ → ℝ} (hconv : ConvexOn ℝ (Ioi 0) φ) (hanti : AntitoneOn φ (Ioi 0)) {t₀ : ℝ}
+    {φ : ℝ → ℝ} (hconv : ConvexOn ℝ (Ioi 0) φ) {t₀ : ℝ}
     (ht₀ : 0 < t₀) (hzero : ∀ t : ℝ, t₀ ≤ t → φ t = 0) :
     (∀ t : ℝ, 0 < t → 0 ≤ φ t) ∧
       ∫⁻ t in Ioi 0, ENNReal.ofReal (φ t) ∂μ ≤ ∫⁻ t in Ioi 0, ENNReal.ofReal (φ t) ∂μ' := by
-  -- Nonnegativity.
+  -- Convex interpolation gives antitonicity before any integral argument.
+  have hinterp {x y z : ℝ} (hx : 0 < x) (hz : 0 < z) (hxy : x < y) (hyz : y < z) :
+      φ y ≤ ((z - y) / (z - x)) * φ x + ((y - x) / (z - x)) * φ z := by
+    have hzx : 0 < z - x := sub_pos.mpr (hxy.trans hyz)
+    have hsum : (z - y) / (z - x) + (y - x) / (z - x) = 1 := by
+      field_simp [hzx.ne'] <;> ring
+    have hpoint : ((z - y) / (z - x)) * x + ((y - x) / (z - x)) * z = y := by
+      field_simp [hzx.ne'] <;> ring
+    have h := hconv.2 (show x ∈ Ioi 0 from hx) (show z ∈ Ioi 0 from hz)
+      (div_nonneg (sub_nonneg.mpr hyz.le) hzx.le) (div_nonneg (sub_nonneg.mpr hxy.le) hzx.le) hsum
+    simpa only [smul_eq_mul, hpoint] using h
+  have hanti : AntitoneOn φ (Ioi 0) := by
+    intro s hs t _ hst
+    have hz : t₀ < t₀ + 1 := by linarith
+    by_cases hs₀ : s < t₀
+    · -- Interpolate the first zero between `s` and a strictly later zero.
+      have hsnn : 0 ≤ φ s := by
+        have h := hinterp hs (ht₀.trans hz) hs₀ hz
+        rw [hzero t₀ le_rfl, hzero (t₀ + 1) hz.le, mul_zero, add_zero] at h
+        by_contra! hneg
+        exact (not_lt_of_ge h)
+          (mul_neg_of_pos_of_neg (div_pos (sub_pos.mpr hz) (sub_pos.mpr (hs₀.trans hz))) hneg)
+      by_cases ht₀' : t₀ ≤ t
+      · rwa [hzero t ht₀']
+      · rcases eq_or_lt_of_le hst with rfl | hst
+        · exact le_rfl
+        have h := hinterp hs (ht₀.trans hz) hst ((lt_of_not_ge ht₀').trans hz)
+        rw [hzero (t₀ + 1) hz.le, mul_zero, add_zero] at h
+        have hw : (t₀ + 1 - t) / (t₀ + 1 - s) ≤ 1 :=
+          (div_le_iff₀ (sub_pos.mpr (hs₀.trans hz))).2 (by linarith)
+        exact h.trans (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hw hsnn)
+    · rw [hzero s (le_of_not_gt hs₀), hzero t ((le_of_not_gt hs₀).trans hst)]
   have hnn : ∀ t : ℝ, 0 < t → 0 ≤ φ t := fun t ht => by
     rcases le_total t₀ t with h | h
     · exact (hzero t h).ge

@@ -302,7 +302,7 @@ public theorem pell_solutions_in_rotated_square {D : ℤ} {a : Pell.Solution₁ 
   have hexplicit := pell_solutions_in_rotated_square_explicit ha lam
   refine ⟨hexplicit.1, fun t hlam ht hsum => ?_⟩
   obtain ⟨hset, hcard⟩ := hexplicit.2 hlam
-  rw [← pell_inverse_floor ha hlam ht hsum] at hset hcard
+  rw [← pell_inverse_floor ha ht hsum] at hset hcard
   have hcut (n : ℕ) : (n : ℤ) ≤ ⌊t⌋ ↔ (n : ℝ) ≤ t := by
     simpa only [Int.cast_natCast] using (Int.le_floor (z := (n : ℤ)) (a := t))
   simp_rw [hcut] at hset

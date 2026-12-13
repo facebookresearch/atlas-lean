@@ -108,7 +108,7 @@ example :
   refine tendstoInDistribution_naErrorPath (τ := 1) one_pos (fun _ => 1)
     (fun _ _ _ => 0) (fun _ _ _ => 1) (fun _ _ => 0) (fun _ _ => measurable_const)
     (fun _ _ => measurable_const) ?_ (fun _ _ => 0) (fun _ => 0) (fun _ => aemeasurable_const)
-    aemeasurable_const ?_ ?_ ?_
+    ?_ ?_ ?_
   · simp
   · rw [Set.range_const, isTightMeasureSet_iff_exists_isCompact_measure_compl_le]
     intro ε _
@@ -125,7 +125,29 @@ example :
     rw [hpath]
     simp [hε.le]
 
-/-- The time-changed Brownian corollary, applied (hypotheses as variables). -/
+/-- The Brownian wrapper gives an AE-measurable limit for an arbitrary continuous path-valued `Z`,
+without taking path-level AE measurability as an input. -/
+example {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {P : Measure Ω}
+    {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P'] {τ : ℝ} (hτ : 0 < τ)
+    (K : ℕ → ℕ) (N Y : ℕ → ℕ → Ω → ℝ) (α : ℕ → ℕ → ℝ)
+    (hN : ∀ n k, Measurable (N n k)) (hY : ∀ n k, Measurable (Y n k))
+    (hsupp : Tendsto (fun n => P.real {ω | ∃ i < K n, Y n (i + 1) ω = 0}) atTop (𝓝 0))
+    (V : ℕ → Ω → C(Set.Icc (0 : ℝ) τ, ℝ)) (Z : Ω' → C(Set.Icc (0 : ℝ) τ, ℝ))
+    (hV : ∀ n, AEMeasurable (V n) P)
+    (htight : IsTightMeasureSet (Set.range fun n => P.map (V n)))
+    (hfdd : ∀ I : Finset (Set.Icc (0 : ℝ) τ),
+      TendstoInDistribution (fun n ω => I.restrict (fun t => V n ω t)) atTop
+        (fun ω => I.restrict (fun t => Z ω t)) (fun _ => P) P')
+    (hjump : ∀ ε : ℝ, 0 < ε → ∃ A : ℕ → Set Ω, (∀ n, MeasurableSet (A n)) ∧
+      Tendsto (fun n => P.real (A n)) atTop (𝓝 0) ∧
+      ∀ n, ∀ ω ∉ A n, ∀ t, |naMartingalePath τ (K n) n (N n) (Y n) (α n) ω t - V n ω t| ≤ ε)
+    {B : ℝ≥0 → Ω' → ℝ} (hB : IsBrownianReal B P') {σsq : Set.Icc (0 : ℝ) τ → ℝ≥0}
+    (hσ : Monotone σsq) (hZB : ∀ᵐ ω' ∂P', ∀ t, Z ω' t = B (σsq t) ω') :
+    AEMeasurable (fun ω' => SkorokhodSpace.ofContinuous (Z ω')) P' :=
+  (tendstoInDistribution_naErrorPath_timeChangedBrownian hτ K N Y α hN hY hsupp V Z hV htight
+    hfdd hjump hB hσ hZB).1.aemeasurable_limit
+
+/-- The time-changed Brownian covariance formula at the two endpoints. -/
 example {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {P : Measure Ω}
     {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P'] {τ : ℝ} (hτ : 0 < τ)
     {B : ℝ≥0 → Ω' → ℝ} (hB : IsPreBrownianReal B P') {σsq : Set.Icc (0 : ℝ) τ → ℝ≥0}

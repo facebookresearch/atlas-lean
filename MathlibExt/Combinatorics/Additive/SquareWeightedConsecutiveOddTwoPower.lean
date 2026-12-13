@@ -35,7 +35,7 @@ Sequences 27 (2024), Article 24.6.6, Theorem 23. -/
 public theorem weightedConsecutiveConstant_squareSet_odd_twoPower_le_two (r : ℕ)
     (hrOdd : Odd r) :
     weightedConsecutiveConstant (2 ^ r) (squareSet (2 ^ r)) ≤ 2 :=
-  (squareSet_constants_odd_twoValuation (2 ^ r) (pow_pos two_pos r)
+  (squareSet_constants_odd_twoValuation (2 ^ r)
     (Nat.even_pow.mpr ⟨even_two, hrOdd.pos.ne'⟩)
     (by rwa [Nat.factorization_pow_self Nat.prime_two])).2.2.le
 

@@ -15,8 +15,8 @@ public import MathlibExt.Analysis.LaplaceTransform.ExponentialBound
 
 For a signal into a complex Banach space with a continuous derivative on the closed positive
 ray (a right derivative at zero), assume the signal and its derivative are both bounded there
-by `M * Real.exp (a * t)` with `M ≥ 0`. For `a < s.re`, both one-sided Laplace transforms
-converge, and the transform of the derivative is `s • laplace x s - x 0`.
+by `M * Real.exp (a * t)` (so `M ≥ 0` by the bound at zero). For `a < s.re`, both one-sided
+Laplace transforms converge, and the transform of the derivative is `s • laplace x s - x 0`.
 
 ## References
 
@@ -38,18 +38,20 @@ namespace LaplaceTransform
 /-- **Laplace transform of a derivative.** Let `x : ℝ → E` take values in a complex Banach space.
 Suppose `x` has derivative `x'` within `[0, ∞)` at each point of that ray (the right derivative
 at zero), `x'` is continuous there, and `‖x t‖` and `‖x' t‖` are both bounded by
-`M * Real.exp (a * t)` for all `t ≥ 0`, with `M ≥ 0`. If `a < s.re`, the one-sided Laplace
-transforms of `x` and `x'` are absolutely convergent (Bochner integrable after damping on
-`(0, ∞)`), and `laplace x' s = s • laplace x s - x 0`.
+`M * Real.exp (a * t)` for all `t ≥ 0` (so `M ≥ 0` by the bound at zero). If `a < s.re`, the
+one-sided Laplace transforms of `x` and `x'` are absolutely convergent (Bochner integrable after
+damping on `(0, ∞)`), and `laplace x' s = s • laplace x s - x 0`.
 
 Source: Eduardo D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional
 Systems*, 2nd ed., §7.4, p. 334 (finite-dimensional linear-system case). -/
 theorem laplace_deriv_of_norm_le_exp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] (x x' : ℝ → E) (hx : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt x (x' t) (Ici 0) t)
-    (hx' : ContinuousOn x' (Ici 0)) {a M : ℝ} (hM : 0 ≤ M)
+    (hx' : ContinuousOn x' (Ici 0)) {a M : ℝ}
     (hg : ∀ t ≥ 0, ‖x t‖ ≤ M * Real.exp (a * t) ∧ ‖x' t‖ ≤ M * Real.exp (a * t))
     {s : ℂ} (hs : a < s.re) :
     LaplaceConvergent x s ∧ LaplaceConvergent x' s ∧ laplace x' s = s • laplace x s - x 0 := by
+  have hM : 0 ≤ M := by
+    simpa only [mul_zero, Real.exp_zero, mul_one] using (norm_nonneg (x 0)).trans (hg 0 le_rfl).1
   have hcx : ContinuousOn x (Ici 0) := fun t ht ↦ (hx t ht).continuousWithinAt
   have hconv := laplaceConvergent_of_norm_le_exp x a M
     ((hcx.mono Ioi_subset_Ici_self).aestronglyMeasurable measurableSet_Ioi) hM

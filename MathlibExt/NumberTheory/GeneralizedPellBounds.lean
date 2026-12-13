@@ -65,15 +65,15 @@ private theorem balance_zpow {v u r : ℝ} (hv : 0 < v) (hu : 1 < u) (hr : 0 < r
     rw [he] at ht
     exact (lt_of_mul_lt_mul_right ht hs.le).le
 
-/-- **Bounded representatives of generalized Pell solutions.** Let $d$ be a positive nonsquare
-integer and $u=a+b\sqrt d$ with positive integers $a,b$ satisfying $a^2-db^2=1$. Set
-$s=\sqrt u$ and $r=\sqrt{|N|}$. Each integral solution $x^2-dy^2=N\ne0$ has the form
+/-- **Bounded representatives of generalized Pell solutions.** Let $d$ be a nonsquare integer
+and $u=a+b\sqrt d$ with positive integers $a,b$ satisfying $a^2-db^2=1$. These conditions imply
+$d>0$. Set $s=\sqrt u$ and $r=\sqrt{|N|}$. Each integral solution $x^2-dy^2=N\ne0$ has the form
 $x+y\sqrt d=(X+Y\sqrt d)u^k$ for integers $k,X,Y$ with $X^2-dY^2=N$,
 $|X|\le r(s+1/s)/2$ and $|Y|\le r(s+1/s)/(2\sqrt d)$. If $N>0$, the same representative
 satisfies $|Y|\le\sqrt N(s-1/s)/(2\sqrt d)<\sqrt{Nu}/(2\sqrt d)$.
 
 Source: Keith Conrad, *Pell's Equation, II*, §3, Theorem 3.3, pp. 4–6. -/
-public theorem exists_bounded_generalized_solution {d N : ℤ} (hd : 0 < d) (hd' : ¬ IsSquare d)
+public theorem exists_bounded_generalized_solution {d N : ℤ} (hd' : ¬ IsSquare d)
     (ε : Solution₁ d) (ha : 0 < ε.x) (hb : 0 < ε.y) (hN : N ≠ 0) {x y : ℤ}
     (hxy : x ^ 2 - d * y ^ 2 = N) :
     let u : ℝ := ε.x + ε.y * Real.sqrt d
@@ -85,6 +85,13 @@ public theorem exists_bounded_generalized_solution {d N : ℤ} (hd : 0 < d) (hd'
       (0 < N → |(Y : ℝ)| ≤ Real.sqrt N * (s - 1 / s) / (2 * Real.sqrt d) ∧
         Real.sqrt N * (s - 1 / s) / (2 * Real.sqrt d) < Real.sqrt (N * u) / (2 * Real.sqrt d)) := by
   intro u s r
+  have hd : 0 < d := by
+    have hd_ne : d ≠ 0 := fun h ↦ hd' ⟨0, by simp [h]⟩
+    by_contra! h
+    have hd_neg : d < 0 := lt_of_le_of_ne h hd_ne
+    have hx : 1 ≤ ε.x ^ 2 := one_le_pow₀ (by omega)
+    have hdy : d * ε.y ^ 2 < 0 := mul_neg_of_neg_of_pos hd_neg (pow_pos hb 2)
+    nlinarith only [ε.prop, hx, hdy]
   have hd₀ : (0 : ℝ) < d := by exact_mod_cast hd
   let f : ℤ√d →+* ℝ := Zsqrtd.lift ⟨Real.sqrt d, Real.mul_self_sqrt hd₀.le⟩
   let E : Solution₁ d →* ℝ := f.toMonoidHom.comp (unitary (ℤ√d)).subtype

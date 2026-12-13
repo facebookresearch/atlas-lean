@@ -38,7 +38,7 @@ example : pellU 3 2 1 1 + pellV 3 2 1 1 = 3 := by
 example :
     ⌊(Real.log (⌊(1 : ℝ)⌋ : ℝ) + Real.log (2 * Real.sqrt 3 / (1 + Real.sqrt 3))) /
       Real.log (2 + Real.sqrt 3)⌋ = 0 := by
-  have h := pell_inverse_floor isFundamental (x := 1) (t := 0) le_rfl le_rfl (by
+  have h := pell_inverse_floor isFundamental (x := 1) (t := 0) le_rfl (by
     rw [pellU_zero, pellV_zero, add_zero])
   simpa [fundamental] using h.symm
 
@@ -46,7 +46,7 @@ example :
 example :
     ⌊(Real.log (⌊(3 : ℝ)⌋ : ℝ) + Real.log (2 * Real.sqrt 3 / (1 + Real.sqrt 3))) /
       Real.log (2 + Real.sqrt 3)⌋ = 1 := by
-  have h := pell_inverse_floor isFundamental (x := 3) (t := 1) (by norm_num) zero_le_one (by
+  have h := pell_inverse_floor isFundamental (x := 3) (t := 1) zero_le_one (by
     have h := pellU_pellV_natCast isFundamental 1
     simp only [Nat.cast_one, pow_one] at h
     rw [h.1, h.2]

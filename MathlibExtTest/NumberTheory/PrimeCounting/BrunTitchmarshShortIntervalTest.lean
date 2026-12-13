@@ -33,7 +33,7 @@ private theorem first_sieve_level :
       Real.sqrt_sq (by norm_num : 0 ≤ (7 / 2 : ℝ))]
   have h := Nat.brun_titchmarsh_short_interval
     (X := 59) (Y := 49) (k := 4) (l := 3) (z := 10) (u := 7 / 2)
-    (by decide) (by decide) (by decide) (by decide) hu (by norm_num)
+    (by decide) (by decide) (by decide) hu (by norm_num)
   have hcount : Nat.primeCountingMod 59 4 3 - Nat.primeCountingMod (59 - 49) 4 3 = 7 := by
     decide
   rwa [hcount] at h
@@ -47,7 +47,7 @@ private theorem odd_modulus :
       Real.sqrt_sq (by norm_num : 0 ≤ (2 : ℝ))]
   have h := Nat.brun_titchmarsh_short_interval
     (X := 17) (Y := 12) (k := 3) (l := 2) (z := 11) (u := 2)
-    (by decide) (by decide) (by decide) (by decide) hu (by norm_num)
+    (by decide) (by decide) (by decide) hu (by norm_num)
   have hcount : Nat.primeCountingMod 17 3 2 - Nat.primeCountingMod (17 - 12) 3 2 = 2 := by
     decide
   rwa [hcount] at h
@@ -61,7 +61,7 @@ private theorem full_interval_modulus_one :
       Real.sqrt_sq (by norm_num : 0 ≤ (4 : ℝ))]
   have h := Nat.brun_titchmarsh_short_interval
     (X := 16) (Y := 16) (k := 1) (l := 0) (z := 10) (u := 4)
-    (by decide) (by decide) (by decide) (by decide) hu (by norm_num)
+    (by decide) (by decide) (by decide) hu (by norm_num)
   have hcount : Nat.primeCountingMod 16 1 0 - Nat.primeCountingMod (16 - 16) 1 0 = 6 := by
     decide
   simpa only [hcount, Nat.cast_ofNat, Nat.totient_one, Nat.cast_one, one_mul] using h
@@ -75,7 +75,7 @@ private theorem arbitrary_sieve_level (z : ℕ) (hz : 10 ≤ z) :
       Real.sqrt_sq (by norm_num : 0 ≤ (3 / 2 : ℝ))]
   have h := Nat.brun_titchmarsh_short_interval
     (X := 17) (Y := 9) (k := 4) (l := 3) (z := z) (u := 3 / 2)
-    (by decide) (by decide) (by decide) hz hu (by norm_num)
+    (by decide) (by decide) hz hu (by norm_num)
   have hcount : Nat.primeCountingMod 17 4 3 - Nat.primeCountingMod (17 - 9) 4 3 = 1 := by
     decide
   simpa only [hcount, Nat.cast_ofNat, Nat.cast_one] using h

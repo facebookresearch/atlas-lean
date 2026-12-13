@@ -39,7 +39,7 @@ example : ∃ θ ∈ Icc (0 : ℝ) 1, ∀ x ∈ (univ : Set ℝ), 0 ≤ θ * x +
 example {ν : Measure ℝ} [IsProbabilityMeasure ν] (hf : Integrable (fun x : ℝ => x) ν)
     (hneg : ∫ x, x ∂ν < 0) : 0 ≤ ∫ x, -x ∂ν :=
   integral_nonneg_of_twoPoint (f := fun x : ℝ => x) (g := fun x => -x) twoPoint_id_neg
-    (Filter.Eventually.of_forall fun x => mem_univ x) hf hf.neg hneg
+    (Filter.Eventually.of_forall fun x => mem_univ x) hf.neg hneg
 
 /-- For `f = g = id`, the point mass at `-1` lowers both means. -/
 example : ¬ (∀ x ∈ (univ : Set ℝ), ∀ y ∈ (univ : Set ℝ), ∀ ρ ∈ Icc (0 : ℝ) 1,

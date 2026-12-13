@@ -337,13 +337,14 @@ theorem greatCircleCurve_spec (hR : 0 < R)
     field_simp
 
 /-- **Curves with radial acceleration on a sphere parametrise great circles.** Let `γ` be a
-`C²` curve on the sphere of radius `R > 0` about the origin whose acceleration is always a
-multiple of its position, with `γ' 0 ≠ 0`. Then `γ = greatCircleCurve (γ 0) w a` for
-`a = ‖γ' 0‖ / R > 0` and `w = (R / ‖γ' 0‖) • γ' 0`, which has norm `R` and is orthogonal to
+`C²` curve on the sphere of radius `R` about the origin whose acceleration is always a
+multiple of its position, with `γ' 0 ≠ 0`. These assumptions force `R > 0`. Then
+`γ = greatCircleCurve (γ 0) w a` for `a = ‖γ' 0‖ / R > 0` and
+`w = (R / ‖γ' 0‖) • γ' 0`, which has norm `R` and is orthogonal to
 `γ 0`. With `MathlibExt.Geometry.SphereGreatCircles.greatCircleCurve_spec` this says that such
 curves are exactly the curves `greatCircleCurve p w a` with `a ≠ 0` and `p`, `w` orthogonal of
 norm `R`. -/
-theorem eq_greatCircleCurve (hR : 0 < R)
+theorem eq_greatCircleCurve
     (γ : ℝ → EuclideanSpace ℝ (Fin (n + 1))) (hγ : ContDiff ℝ 2 γ)
     (hγmem : ∀ t, γ t ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) R)
     (hgeo : HasRadialAcceleration γ)
@@ -355,6 +356,14 @@ theorem eq_greatCircleCurve (hR : 0 < R)
     ((contDiff_succ_iff_deriv (n := 1)).mp hγ).2.2.differentiable one_ne_zero
   have hnorm : ∀ t, ‖γ t‖ = R :=
     fun t => (mem_sphere_norm (γ t)).mp (hγmem t)
+  have hR_nonneg : 0 ≤ R := (hnorm 0) ▸ norm_nonneg (γ 0)
+  have hR_ne : R ≠ 0 := by
+    intro hR_zero
+    have hzero : γ = fun _ => 0 :=
+      funext fun t => norm_eq_zero.mp ((hnorm t).trans hR_zero)
+    apply hv0
+    rw [hzero, deriv_const]
+  have hR : 0 < R := lt_of_le_of_ne hR_nonneg hR_ne.symm
   have htan : ∀ t, deriv γ t ∈ tangentSubspace (γ t) := by
     intro t
     rw [mem_tangentSubspace]

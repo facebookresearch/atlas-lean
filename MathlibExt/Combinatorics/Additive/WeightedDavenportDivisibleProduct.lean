@@ -16,21 +16,26 @@ import all MathlibExt.Combinatorics.Additive.WeightedDavenportZModProdSelf
 namespace MetaMathlibExt
 
 /-- **Weight sets with prescribed weighted Davenport constant on
-$\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/kn\mathbb{Z}$, divisible case.** Let $n \ge 2$ and
-$k \ge 1$ be natural numbers, let $m \ge 2$ be a divisor of $n$, let
-$\alpha = \lceil n/(m-1) \rceil - 1$, and suppose that $\alpha$ divides $n$. Then for every finite
+$\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/kn\mathbb{Z}$, divisible case.** Let $k \ge 1$ be a natural
+number and let $m \ge 2$ be a divisor of the natural number $n$. Let
+$\alpha = \lceil n/(m-1) \rceil - 1$ and suppose that $\alpha$ divides $n$. Then for every finite
 set $A$ of natural numbers with $n/m \in A \subseteq \{1, \dots, \alpha\}$, the $A$-weighted
-Davenport constant of $\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/kn\mathbb{Z}$ is
+Davenport constant is
 $D_A(\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/kn\mathbb{Z}) = m + \lceil kn/\alpha \rceil - 1$.
+The assumptions on $A$ give $1 \le n/m$, so $n \ge m \ge 2$.
 
 Source: Md Ibrahim Molla, *New Families of Weight Sets Yielding Prescribed Weighted Zero-Sum
 Constants*, INTEGERS 26 (2026), Article A89, Theorem 6(i) (`integers-2026-A89-thm-6`). -/
 public theorem weightedDavenport_zmod_prod_of_dvd (m n k : ℕ) (hm : 2 ≤ m)
-    (hn : 2 ≤ n) (hdvd : m ∣ n) (A : Finset ℕ) (hmem : n / m ∈ A)
+    (hdvd : m ∣ n) (A : Finset ℕ) (hmem : n / m ∈ A)
     (hsub : A ⊆ Finset.Icc 1 (n ⌈/⌉ (m - 1) - 1)) (hα : n ⌈/⌉ (m - 1) - 1 ∣ n)
     (hk : 1 ≤ k) :
     weightedDavenport A (ZMod n × ZMod (k * n)) =
       ((m + (k * n) ⌈/⌉ (n ⌈/⌉ (m - 1) - 1) - 1 : ℕ) : ℕ∞) := by
+  have hn : 2 ≤ n := by
+    have hquot := (Finset.mem_Icc.mp (hsub hmem)).1
+    have hm₀ : 0 < m := by omega
+    exact hm.trans (by simpa only [one_mul] using (Nat.le_div_iff_mul_le hm₀).mp hquot)
   let d := n ⌈/⌉ (m - 1) - 1
   have hdn : d ∣ n := hα
   have hd : 0 < d := Nat.pos_of_dvd_of_pos hdn (by omega)

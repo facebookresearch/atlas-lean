@@ -267,8 +267,8 @@ theorem petersson_heckeTLin [NeZero N] {p : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ 
         UpperHalfPlane.petersson 2 ⇑f
           (⇑g ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) τ := by
     intro f g
-    rw [petersson_eq_integral, ← setIntegral_gammaFundamentalSet_of_le hle neg_one_mem_Gamma0'
-      neg_one_mem_H (fun γ hγ τ => by
+    rw [petersson_eq_integral, ← setIntegral_gammaFundamentalSet_of_le hle neg_one_mem_H
+      (fun γ hγ τ => by
         rw [GammaFundamentalSet.smul_eq_mapGL_smul]
         exact SlashInvariantFormClass.petersson_smul (Subgroup.mem_map_of_mem _ hγ))
       (petersson_eq_integral_gammaFundamentalSet _ g).1, setIntegral_heckeTLin hp hpN]

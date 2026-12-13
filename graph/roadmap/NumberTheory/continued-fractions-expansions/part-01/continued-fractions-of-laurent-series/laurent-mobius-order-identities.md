@@ -1,8 +1,9 @@
 # Degree identities at convergents of a Möbius–Frobenius fixed point
 
 Let $K$ be a finite
-field with $q$ elements, let $A, B, C, D \in K[x]$ with $\Delta = AD - BC \ne 0$ and $C \ne 0$,
+field with $q$ elements, let $A, B, C, D \in K[x]$ with $C \ne 0$,
 and let $\alpha \in K((x^{-1}))$ be irrational with $\alpha = (A \alpha^q + B) / (C \alpha^q + D)$.
+The fixed-point equation and irrationality force $\Delta = AD - BC \ne 0$.
 Let $b_0, b_1, \dots$ be the partial quotients of $\alpha$ and $P_n / Q_n$ its convergents, where
 $P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$, $P_{n+1} = b_{n+1} P_n + P_{n-1}$ and
 $Q_{n+1} = b_{n+1} Q_n + Q_{n-1}$. For a Laurent series $y = \sum_m c_m x^{-m}$ let $v(y)$ be its

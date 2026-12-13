@@ -30,7 +30,7 @@ namespace LaurentSeriesBoundedPartialQuotientsLasjauniasPartialQuotientBound
 open MetaMathlibExt
 
 example (A B C D : Polynomial (ZMod 2))
-    (hΔ : A * D - B * C ≠ 0) (hC : C ≠ 0) (α : LaurentSeries (ZMod 2))
+    (hC : C ≠ 0) (α : LaurentSeries (ZMod 2))
     (hα : LaurentIsIrrational α)
     (hfix : α = (polyToLaurentInv A * α ^ 2 + polyToLaurentInv B) /
       (polyToLaurentInv C * α ^ 2 + polyToLaurentInv D))
@@ -43,7 +43,7 @@ example (A B C D : Polynomial (ZMod 2))
       (D * P - B * Q) / gcd (D * P - B * Q) (-C * P + A * Q) = T ^ 2) :
     2 * (gcd (D * P - B * Q) (-C * P + A * Q)).natDegree + 2 ≤
       (A * D - B * C).natDegree := by
-  have h := lasjaunias_partialQuotient_bound A B C D hΔ hC α hα
+  have h := lasjaunias_partialQuotient_bound A B C D hC α hα
     (by simpa using hfix) 0 P Q hPQ hQ hconv hclose (Or.inl (by simpa using hpow))
   change -(laurentPartialQuotient α 1).order <
     ((A * D - B * C).natDegree : ℤ) -
@@ -54,7 +54,7 @@ example (A B C D : Polynomial (ZMod 2))
   omega
 
 example (A B C D : Polynomial (ZMod 3))
-    (hΔ : A * D - B * C ≠ 0) (hC : C ≠ 0) (α : LaurentSeries (ZMod 3))
+    (hC : C ≠ 0) (α : LaurentSeries (ZMod 3))
     (hα : LaurentIsIrrational α)
     (hfix : α = (polyToLaurentInv A * α ^ 3 + polyToLaurentInv B) /
       (polyToLaurentInv C * α ^ 3 + polyToLaurentInv D))
@@ -67,7 +67,7 @@ example (A B C D : Polynomial (ZMod 3))
       (-C * P + A * Q) / gcd (D * P - B * Q) (-C * P + A * Q) = T ^ 3) :
     2 * (gcd (D * P - B * Q) (-C * P + A * Q)).natDegree + 2 ≤
       (A * D - B * C).natDegree := by
-  have h := lasjaunias_partialQuotient_bound A B C D hΔ hC α hα
+  have h := lasjaunias_partialQuotient_bound A B C D hC α hα
     (by simpa using hfix) 1 P Q hPQ hQ hconv hclose (Or.inr (by simpa using hpow))
   change -(laurentPartialQuotient α 2).order <
     ((A * D - B * C).natDegree : ℤ) -

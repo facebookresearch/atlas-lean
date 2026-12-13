@@ -1,7 +1,7 @@
 # Integer-polynomial values of the Lucas polynomial generating function
 
-Let $a$ and $b$ be
-positive integers with $b \mid a$, let $F_i(x), L_i(x) \in \mathbb{Z}[x]$ be the polynomials with
+Let $a, b \in \mathbb{N}$ with $0 < a$ and $b \mid a$ (so $0 < b$). Let
+$F_i(x), L_i(x) \in \mathbb{Z}[x]$ be the polynomials with
 $F_0 = 0$, $F_1 = 1$, $L_0 = 2$, $L_1 = ax$ and $G_{i+2} = ax\,G_{i+1} + b\,G_i$ for $G = F, L$
 and all $i \ge 0$, and let $l(x, t) = (2 - axt) / (1 - axt - bt^2)$. For a rational function
 $q(x) \in \mathbb{Q}(x)$, the rational function $l(x, q(x))$ is a polynomial with integer

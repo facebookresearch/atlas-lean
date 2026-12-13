@@ -27,21 +27,24 @@ namespace ControlTheory
 
 namespace StateSpaceCoeffs
 
-/-- Growth bound for the discrete trajectory. If every power of `A`
-satisfies `‖(A^k) x‖ ≤ M * ρ^k * ‖x‖`, the inputs satisfy
+/-- Growth bound for the discrete trajectory. For nonnegative `M`, `ρ`, and `r`,
+if every power of `A` satisfies `‖(A^k) x‖ ≤ M * ρ^k * ‖x‖`, the inputs satisfy
 `‖u k‖ ≤ K * r^k`, and `q` strictly exceeds both rates, then
-`‖x k‖ ≤ M * (‖x0‖ + ‖B‖ * K / q) * (1 + k) * q^k`. The factor `1 + k`
-covers the case where the two rates coincide. -/
+`‖x k‖ ≤ M * (‖x0‖ + ‖B‖ * K / q) * (1 + k) * q^k`. The input bound at `k = 0`
+forces `0 ≤ K`, including when `r = 0`. The factor `1 + k` covers the case where
+the two rates coincide. -/
 theorem dtTraj_growth {𝕜 X U Y : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup X] [NormedSpace 𝕜 X]
     [NormedAddCommGroup U] [NormedSpace 𝕜 U]
     [NormedAddCommGroup Y] [NormedSpace 𝕜 Y]
     (S : StateSpaceCoeffs 𝕜 X U Y) (u : ℕ → U) (x0 : X)
-    {M K ρ r q : ℝ} (hM : 0 ≤ M) (hK : 0 ≤ K) (hρ : 0 ≤ ρ) (hr : 0 ≤ r)
+    {M K ρ r q : ℝ} (hM : 0 ≤ M) (hρ : 0 ≤ ρ) (hr : 0 ≤ r)
     (hpow : ∀ (k : ℕ) (x : X), ‖(S.A ^ k) x‖ ≤ M * ρ ^ k * ‖x‖)
     (hu : ∀ k : ℕ, ‖u k‖ ≤ K * r ^ k)
     (hqρ : ρ < q) (hqr : r < q) (k : ℕ) :
     ‖S.dtTraj u x0 k‖ ≤ M * (‖x0‖ + ‖S.B‖ * K / q) * (1 + k) * q ^ k := by
+  have hK : 0 ≤ K :=
+    le_trans (norm_nonneg (u 0)) (by simpa only [pow_zero, mul_one] using hu 0)
   have hqpos : 0 < q := lt_of_le_of_lt hρ hqρ
   have hqnn : 0 ≤ q := le_of_lt hqpos
   have hρq : ρ ≤ q := le_of_lt hqρ

@@ -871,18 +871,24 @@ private theorem key_inequality {X Y k l z : ℕ} (hYX : Y ≤ X)
 /-! ## The pointwise inequality -/
 
 /-- The explicit pointwise Brun–Titchmarsh bound for primes in `(X - Y, X]`
-in the reduced residue class `l` modulo `k`: for `Y ≤ X`, `k` coprime to `l`, `1 ≤ k`,
-`10 ≤ z`, and `u = √(Y/k) > 1`,
+in the reduced residue class `l` modulo `k`: for `Y ≤ X`, `k` coprime to `l`,
+`10 ≤ z`, and `u = √(Y/k) > 1` (which forces `1 ≤ k`),
 `(k.totient * log u / Y) * (primeCountingMod X k l - primeCountingMod (X - Y) k l)
 ≤ log u * (1 / log z + z ^ 2 / (4 * u ^ 2))`.
 The sieve level `z ≥ 10` is free, and `u = √(Y/k) > 1`. This is the bound before
 the final optimization in the paper. -/
 public theorem _root_.Nat.brun_titchmarsh_short_interval {X Y k l z : ℕ} {u : ℝ} (hYX : Y ≤ X)
-    (hkl : Nat.Coprime k l) (hk : 1 ≤ k) (hz : 10 ≤ z)
+    (hkl : Nat.Coprime k l) (hz : 10 ≤ z)
     (hu : u = Real.sqrt ((Y : ℝ) / (k : ℝ))) (hu1 : 1 < u) :
     ((k.totient : ℝ) * Real.log u / Y) *
       ((Nat.primeCountingMod X k l - Nat.primeCountingMod (X - Y) k l : ℕ) : ℝ)
       ≤ Real.log u * (1 / Real.log z + (z : ℝ) ^ 2 / (4 * u ^ 2)) := by
+  have hk : 1 ≤ k := by
+    by_contra h
+    have hk0 : k = 0 := by omega
+    have hu0 : u = 0 := by simpa only [hk0, Nat.cast_zero, div_zero, Real.sqrt_zero] using hu
+    rw [hu0] at hu1
+    exact (not_lt_of_ge zero_le_one) hu1
   have hkR : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
   have hkne : (k : ℝ) ≠ 0 := ne_of_gt hkR
   have hu_sq : u ^ 2 = (Y : ℝ) / (k : ℝ) := by

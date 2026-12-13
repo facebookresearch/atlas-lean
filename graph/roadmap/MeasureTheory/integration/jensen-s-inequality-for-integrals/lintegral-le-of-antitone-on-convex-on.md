@@ -6,8 +6,9 @@ that
 
 $$\int_0^x \mu((0, t])\,dt \le \int_0^x \mu'((0, t])\,dt \qquad \text{for every } x \ge 0.$$
 
-Let `φ : (0, ∞) → ℝ` be nonincreasing and convex, with `φ(t) = 0` for every `t ≥ t_0`, for some
-`t_0 > 0`. Then `φ ≥ 0` on `(0, ∞)` and
+Let `φ : (0, ∞) → ℝ` be convex, with `φ(t) = 0` for every `t ≥ t_0`, for some `t_0 > 0`.
+Antitonicity on `(0, ∞)` follows from convexity and the full zero tail. Then `φ ≥ 0` on `(0, ∞)`
+and the lower integrals satisfy
 
 $$\int \varphi\,d\mu \le \int \varphi\,d\mu',$$
 

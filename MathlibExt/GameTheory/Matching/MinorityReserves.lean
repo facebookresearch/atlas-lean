@@ -392,11 +392,15 @@ theorem not_mem_reserveChoice_iff (hacc : ∀ a : S, p.lt (some a) none) (hrq : 
 -- With `r + qM = q`, a school whose students `Ro` satisfy the stability conditions under the
 -- majority quota `qM` against the students `Pc` chooses all of `Ro` from `Ro ∪ Pc`.
 theorem subset_reserveChoice (hacc : ∀ a : S, p.lt (some a) none) {qM : ℕ} (hrq : r + qM = q)
-    {Ro Pc : Finset S} (hdisj : Disjoint Ro Pc) (hcap : Ro.card ≤ q) (hfeas : (Ro \ M).card ≤ qM)
+    {Ro Pc : Finset S} (hcap : Ro.card ≤ q) (hfeas : (Ro \ M).card ≤ qM)
     (hP : ∀ x ∈ Pc, (Ro.card = q ∧ ∀ t ∈ Ro, p.lt (some t) (some x)) ∨
       (x ∉ M ∧ (∀ t ∈ Ro \ M, p.lt (some t) (some x)) ∧ (Ro \ M).card = qM)) :
     Ro ⊆ reserveChoice p q r M (Ro ∪ Pc) := by
   classical
+  have hdisj : Disjoint Ro Pc := disjoint_left.2 fun x hxRo hxPc => by
+    rcases hP x hxPc with ⟨-, hall⟩ | ⟨hxM, hall, -⟩
+    · exact p.irrefl _ (hall x hxRo)
+    · exact p.irrefl _ (hall x (mem_sdiff.2 ⟨hxRo, hxM⟩))
   intro u hu
   rw [mem_reserveChoice hacc]
   set T := Ro ∪ Pc with hT
@@ -847,12 +851,8 @@ theorem not_lt_daReserves_of_isStableQuotas {qM rm : C → ℕ} (hrm : ∀ c, rm
           univ.filter fun t => (P.pref t).lt (some x.2) (μ.assign t) := by
         ext t; simp [hB, mem_roster, or_comm]
       rw [happ]
-      refine subset_reserveChoice (P.prio_acceptable x.2) (hrm x.2) ?_ (μ.capacity x.2)
+      exact subset_reserveChoice (P.prio_acceptable x.2) (hrm x.2) (μ.capacity x.2)
         (hfeas x.2) (fun t ht => hq t x.2 (mem_filter.1 ht).2) (mem_roster.2 hxμ)
-      refine disjoint_left.2 fun t ht ht' => ?_
-      have h1 := (mem_filter.1 ht').2
-      rw [mem_roster.1 ht] at h1
-      exact (P.pref t).irrefl _ h1
     · change toDual B ≤ toDual (univ \ m.rejectD A)
       refine toDual_le_toDual.2 fun x hx => ?_
       obtain ⟨-, hxr⟩ := mem_sdiff.1 hx

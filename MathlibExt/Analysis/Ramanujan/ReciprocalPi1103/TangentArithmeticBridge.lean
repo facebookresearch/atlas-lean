@@ -50,7 +50,7 @@ private theorem listPoly_path_deriv {f : BiFun} (hf : IsListPoly f) {U V : ℝ �
 arc of that curve. The auxiliary functions are supplied with polynomial representations, to avoid
 expanding their monomial lists in the chain rule. -/
 theorem K_along_regular_arc {s u : BiFun} (hs : IsListPoly s) (hu : IsListPoly u)
-    (hs1 : IsListPoly (Dop s)) (hu1 : IsListPoly (Dop u))
+    (hu1 : IsListPoly (Dop u))
     (hs2 : IsListPoly (Dop (Dop s))) (hu2 : IsListPoly (Dop (Dop u)))
     (hK : ∀ p q : ℝ, P p q = 0 → RussellK (s p q) (u p q) (Dop s p q)
       (Dop (Dop s) p q) (Dop (Dop (Dop s)) p q)
@@ -79,6 +79,9 @@ theorem K_along_regular_arc {s u : BiFun} (hs : IsListPoly s) (hu : IsListPoly u
         hP,he] with t h₁ h₂ hp hne
     exact listPoly_path_deriv hf h₁.differentiableAt.hasDerivAt
         h₂.differentiableAt.hasDerivAt hp hne
+  have hs1 : IsListPoly (Dop s) := by
+    obtain ⟨l, rfl⟩ := hs
+    exact ⟨Guillera1103.Russell29K.Dl l, Guillera1103.Russell29K.Dop_evalM l⟩
   exact K_of_tangent_jets hc (H _ hs) (H _ hs1) (H _ hs2) (H _ hu) (H _ hu1) (H _ hu2)
     (hK (U x) (V x) hP.self_of_nhds)
 

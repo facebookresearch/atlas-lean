@@ -409,10 +409,11 @@ private theorem weightedPrefix_modEq_last {b q n : ℕ} (hbq : b ≡ 1 [MOD q]) 
   simpa only [sum_range_succ, Nat.cast_add, Nat.cast_sum, add_comm (a n : ℤ)] using h
 
 /-- **Palindromes in residue classes modulo a divisor of the base minus one.** Let $b \ge 2$,
-$m \ge 1$ and $q \ge 1$ be natural numbers with $b \equiv 1 \pmod q$, and let $r$ be a natural
-number with $r < q$. Write $m = (a_k a_{k-1} \cdots a_0)_b$ in base $b$. Write $A_b(m, q, r)$ for
-the number of base-$b$ palindromes $n$ with $1 \le n \le m$ and $n \equiv r \pmod q$, $C_b(m)$
-for the palindromic half copy of $m$, $[P]$ for $1$ if $P$ holds and $0$ otherwise, and
+$m \ge 1$ and $q$ be natural numbers with $b \equiv 1 \pmod q$, and let $r$ be a natural
+number with $r < q$ (so $q \ge 1$). Write $m = (a_k a_{k-1} \cdots a_0)_b$ in base $b$. Write
+$A_b(m, q, r)$ for the number of base-$b$ palindromes $n$ with $1 \le n \le m$
+and $n \equiv r \pmod q$, $C_b(m)$ for the palindromic half copy of $m$,
+$[P]$ for $1$ if $P$ holds and $0$ otherwise, and
 $t \bmod d$ for the least nonnegative residue of an integer $t$ modulo a positive integer $d$.
 For $0 \le j \le \lfloor k/2 \rfloor$, define integers $s_j$ and $r_j$ as follows.
 If $q$ is even and $2j \ne k$, let $s_j = a_{k-j} \bmod (q/2)$ and
@@ -447,7 +448,7 @@ Source: K. Onphaeng, T. Khemaratchatakumthorn, P. N. Phunphayap and P. Pongsriia
 Formulas for the Number of Palindromes in Certain Arithmetic Progressions*, Journal of Integer
 Sequences 27 (2024), Article 24.4.8, Theorem 9. -/
 public theorem palindromeAPCount_of_modEq_one {b m q r : ℕ} (hb : 2 ≤ b) (hm : 1 ≤ m)
-    (hq : 1 ≤ q) (hr : r < q) (hbq : b ≡ 1 [MOD q]) :
+    (hr : r < q) (hbq : b ≡ 1 [MOD q]) :
     let a : ℕ → ℕ := fun i => (Nat.digits b m).getD i 0
     let k : ℕ := (Nat.digits b m).length - 1
     let rr : ℕ → ℤ := fun j =>
@@ -523,7 +524,7 @@ public theorem palindromeAPCount_of_modEq_one {b m q r : ℕ} (hb : 2 ≤ b) (hm
   have hz : (if r = 0 then (2 : ℚ) else 0) = z + z := by
     by_cases hr0 : r = 0 <;> norm_num [hr0, z]
   rw [hz] at hcount
-  have hq' : 0 < q := by omega
+  have hq' : 0 < q := Nat.zero_lt_of_lt hr
   let rc := ((r : ℤ) - 2 * ∑ i ∈ range n, (a i : ℤ)) % q
   let sc := ((a n % q : ℕ) : ℤ)
   let rr (j : ℕ) : ℤ :=

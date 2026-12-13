@@ -1,8 +1,9 @@
 # Lasjaunias's bound on the next partial quotient
 
 Let $\mathbb{F}_q$ be a finite field, let
-$A, B, C, D \in \mathbb{F}_q[x]$ with $\Delta = AD - BC \ne 0$ and $C \ne 0$, and let
+$A, B, C, D \in \mathbb{F}_q[x]$ with $C \ne 0$, and let
 $\alpha \in \mathbb{F}_q((x^{-1}))$ be irrational with $\alpha = (A\alpha^q + B)/(C\alpha^q + D)$.
+The fixed-point equation and irrationality force $\Delta = AD - BC \ne 0$.
 Write $|y| = |x|^{\deg y}$ for the absolute value on $\mathbb{F}_q((x^{-1}))$, where $\deg y$ is
 the largest exponent of $x$ occurring in $y \ne 0$, and write $P_n/Q_n$ for the convergents and
 $b_n$ for the partial quotients of $\alpha$. Let $n \ge 0$, let $P, Q \in \mathbb{F}_q[x]$ be

@@ -242,7 +242,7 @@ theorem alpha_close_two :
 example : (laurentPartialQuotient alpha 1).order = -1 := by
   have hU : laurentInvVar (ZMod 2) ≠ 0 := HahnSeries.single_ne_zero one_ne_zero
   have hUord : (laurentInvVar (ZMod 2)).order = -1 := HahnSeries.order_single one_ne_zero
-  have h := (laurentMobius_order_identities X 0 X 1 (by simp [X_ne_zero]) X_ne_zero alpha
+  have h := (laurentMobius_order_identities X 0 X 1 X_ne_zero alpha
     alpha_irrational alpha_fix 0 0 1 isCoprime_one_right one_ne_zero alpha_conv).1 alpha_close_one
   simp only [mul_zero, mul_one, zero_mul, zero_add, sub_zero, ZMod.card,
     polyToLaurentInv_X, polyToLaurentInv_zero, natDegree_X] at h
@@ -253,7 +253,7 @@ example : (laurentPartialQuotient alpha 1).order = -1 := by
 
 -- Clause (ii) at `P/Q = 0/1`: `S₂ = 1`, `R₂ = 0` and `Δ = x`, so `v(α) = 1` gives `v(b₁) = -1`.
 example : (laurentPartialQuotient alpha 1).order = -1 := by
-  have h := (laurentMobius_order_identities X 0 X 1 (by simp [X_ne_zero]) X_ne_zero alpha
+  have h := (laurentMobius_order_identities X 0 X 1 X_ne_zero alpha
     alpha_irrational alpha_fix 0 0 1 isCoprime_one_right one_ne_zero alpha_conv).2 alpha_close_two
   simp only [ZMod.card, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, one_pow,
     mul_zero, mul_one, zero_mul, zero_add, sub_zero, polyToLaurentInv_zero, polyToLaurentInv_one,

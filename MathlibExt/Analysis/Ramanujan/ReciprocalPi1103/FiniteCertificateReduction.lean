@@ -31,7 +31,7 @@ theorem hasSum_1103_of_tangent_vanishing (hK : tangentVanishing) :
   intro A hA A0 hP hn
   have s := isListPoly_sumCoord
   have u := isListPoly_prodCoord
-  exact cusp_K_of_tangent s u (isListPoly_tangent s) (isListPoly_tangent u)
+  exact cusp_K_of_tangent s u (isListPoly_tangent u)
     (isListPoly_tangent (isListPoly_tangent s)) (isListPoly_tangent (isListPoly_tangent u)) hK hA A0
     (hP.mono fun _ h => ⟨h.1,h.2.1,h.2.2.1⟩) hn
 

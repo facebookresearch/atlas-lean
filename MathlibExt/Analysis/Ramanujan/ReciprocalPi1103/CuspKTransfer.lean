@@ -51,7 +51,7 @@ private lemma cusp_deriv_zero {A : ℝ → ℝ} (hA : AnalyticAt ℝ A 0) (A0 : 
 set_option maxRecDepth 1024 in
 /- Lift `K=0` in the quotient by `P` to `K=0` for ordinary derivatives of `A+x,A*x`. -/
 theorem cusp_K_of_tangent (hs : IsListPoly Sf) (hu : IsListPoly Uf)
-    (hs1 : IsListPoly (Dop Sf)) (hu1 : IsListPoly (Dop Uf))
+    (hu1 : IsListPoly (Dop Uf))
     (hs2 : IsListPoly (Dop (Dop Sf))) (hu2 : IsListPoly (Dop (Dop Uf)))
     (hK : tangentVanishing) {A : ℝ → ℝ} (ha : AnalyticAt ℝ A 0) (A0 : A 0 = 0)
     (hP : ∀ᶠ x in 𝓝[>] (0 : ℝ), P (Real.sqrt (A x * x)) (Real.sqrt ((1 - A x) * (1 - x))) = 0
@@ -89,7 +89,7 @@ theorem cusp_K_of_tangent (hs : IsListPoly Sf) (hu : IsListPoly Uf)
     filter_upwards [near] with t ht
     exact Real.sq_sqrt (mul_nonneg (he ht).2.1.le ht.1.le)
   have hreg : evalM (dU monos) (U x) (V x) ≠ 0 := hr.1.ne'
-  have H := K_along_regular_arc (U := U) (V := V) (x := x) hs hu hs1 hu1 hs2 hu2 hK hU hV HPx hreg
+  have H := K_along_regular_arc (U := U) (V := V) (x := x) hs hu hu1 hs2 hu2 hK hU hV HPx hreg
   dsimp only at H
   rwa [eS.eq_of_nhds,eT.eq_of_nhds,eS.deriv_eq,eT.deriv_eq,eS.deriv.deriv_eq,eT.deriv.deriv_eq,
     eS.deriv.deriv.deriv_eq,eT.deriv.deriv.deriv_eq] at H

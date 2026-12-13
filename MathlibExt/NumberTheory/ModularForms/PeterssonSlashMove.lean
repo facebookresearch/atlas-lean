@@ -246,8 +246,8 @@ theorem setIntegral_petersson_slash_eq_adjugate_of_le [NeZero N]
       (gammaFundamentalSet K) := by
     simpa using integrableOn_petersson_slash f g one_det_pos (by
       rw [det_map_intMatrixToGL, det_adjugate, Fintype.card_fin, pow_one]; exact_mod_cast hdet) K
-  rw [setIntegral_gammaFundamentalSet_of_le hHH' hH'1 hH1 hinvL hi₁,
-    setIntegral_gammaFundamentalSet_of_le hHK hK1 hH1 hinvR hi₂, htrans, hrel]
+  rw [setIntegral_gammaFundamentalSet_of_le hHH' hH1 hinvL hi₁,
+    setIntegral_gammaFundamentalSet_of_le hHK hH1 hinvR hi₂, htrans, hrel]
 
 variable (hp : p.Prime) (hpN : ¬ p ∣ N)
 variable {A : Matrix (Fin 2) (Fin 2) ℤ} (hA : A 1 0 = 0) (hdet : A.det = p)

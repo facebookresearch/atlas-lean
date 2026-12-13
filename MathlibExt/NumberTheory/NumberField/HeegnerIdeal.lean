@@ -47,16 +47,40 @@ namespace NumberField.RingOfIntegers
 
 variable {K : Type*} [Field K] [NumberField K]
 
-/-- If `P` is a prime of `𝓞 K` of absolute norm a prime `p` with `p ∉ P ^ 2`, then a natural number
-`k` lies in `P ^ e` if and only if `p ^ e ∣ k`. -/
+/-- If `P` is a prime ideal of `𝓞 K` of absolute norm `p` with `p ∉ P ^ 2`, then a natural number
+`k` lies in `P ^ e` if and only if `p ^ e ∣ k`. The primality of `p` is derived here. -/
 theorem natCast_mem_pow_iff_of_absNorm_eq {P : Ideal (𝓞 K)} [hP : P.IsPrime] {p : ℕ}
-    (hp : p.Prime) (hPp : Ideal.absNorm P = p) (hP2 : (p : 𝓞 K) ∉ P ^ 2) (e k : ℕ) :
+    (hPp : Ideal.absNorm P = p) (hP2 : (p : 𝓞 K) ∉ P ^ 2) (e k : ℕ) :
     (k : 𝓞 K) ∈ P ^ e ↔ p ^ e ∣ k := by
-  have hpP : (p : 𝓞 K) ∈ P := hPp ▸ Ideal.absNorm_mem P
-  have hPbot : P ≠ ⊥ := by
+  have hp0 : p ≠ 0 := by
     rintro rfl
-    simp only [Ideal.absNorm_bot] at hPp
-    exact hp.ne_zero hPp.symm
+    exact hP2 (by simp)
+  have hPbot : P ≠ ⊥ := by
+    intro h
+    apply hp0
+    simpa [h] using hPp.symm
+  have hp : p.Prime := by
+    have hcard : Nat.card (𝓞 K ⧸ P) = p := (Ideal.absNorm_eq_natCard P).symm.trans hPp
+    have hcard0 : Nat.card (𝓞 K ⧸ P) ≠ 0 := hcard.symm ▸ hp0
+    let : Finite (𝓞 K ⧸ P) := Nat.finite_of_card_ne_zero hcard0
+    let := Fintype.ofFinite (𝓞 K ⧸ P)
+    let : P.IsMaximal := hP.isMaximal hPbot
+    let := Ideal.Quotient.field P
+    let ℓ := ringChar (𝓞 K ⧸ P)
+    let : CharP (𝓞 K ⧸ P) ℓ := ringChar.charP (R := 𝓞 K ⧸ P)
+    obtain ⟨f, hℓ, hfcard⟩ := FiniteField.card (𝓞 K ⧸ P) ℓ
+    have hpow : p = ℓ ^ (f : ℕ) := hcard.symm.trans (Nat.card_eq_fintype_card.trans hfcard)
+    have hℓmem : (ℓ : 𝓞 K) ∈ P := by
+      rw [← Ideal.Quotient.eq_zero_iff_mem, map_natCast]
+      exact CharP.cast_eq_zero (𝓞 K ⧸ P) ℓ
+    have hf1 : (f : ℕ) = 1 := by
+      by_contra hf1
+      have hf2 : 2 ≤ (f : ℕ) := by have := f.pos; omega
+      apply hP2
+      rw [hpow, Nat.cast_pow]
+      exact Ideal.pow_le_pow_right hf2 (Ideal.pow_mem_pow hℓmem (f : ℕ))
+    rwa [hpow, hf1, pow_one]
+  have hpP : (p : 𝓞 K) ∈ P := hPp ▸ Ideal.absNorm_mem P
   have hPprime : Prime P := Ideal.prime_of_isPrime hPbot hP
   -- `span {p} = P * A` with `P ∤ A`
   obtain ⟨A, hA⟩ : P ∣ Ideal.span {(p : 𝓞 K)} :=
@@ -128,8 +152,7 @@ theorem exists_ideal_quotient_ringEquiv_zmod {N : ℕ} (hN : N ≠ 0)
     have : ∀ i : ι, ((k : 𝓞 K ⧸ Q i ^ e i) = 0 ↔ i.1 ^ e i ∣ k) := fun i => by
       rw [← map_natCast (Ideal.Quotient.mk _), Ideal.Quotient.eq_zero_iff_mem]
       have := hPprime i i.2
-      exact natCast_mem_pow_iff_of_absNorm_eq (Nat.prime_of_mem_primeFactors i.2)
-        (hPnorm i i.2) (hP2 i i.2) _ _
+      exact natCast_mem_pow_iff_of_absNorm_eq (hPnorm i i.2) (hP2 i i.2) _ _
     simp only [this, ι, e]
     constructor
     · intro hk

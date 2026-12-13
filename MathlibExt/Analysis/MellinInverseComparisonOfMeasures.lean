@@ -140,7 +140,7 @@ theorem mellinInv_prod_transform_le_of_integrated_le {r m : ℕ} (hm : 2 ≤ m) 
   have hσ : 0 < σ := ha0.trans_lt ha
   set Iv : ℝ → ℂ := fun z => mellinInv σ (fun s => ((s - a) ^ m)⁻¹) z with hIv
   obtain ⟨hInn, hIac⟩ := mellinInv_inv_sub_pow_nonneg_antitoneOn_convexOn hm ha
-  obtain ⟨hIanti, hIconv⟩ := hIac ha0
+  have hIconv := (hIac ha0).2
   have hIreal : ∀ z : ℝ, 0 < z → Iv z = ((Iv z).re : ℂ) := fun z hz =>
     Complex.ext (by simp) (by simpa using (Complex.nonneg_iff.1 (hInn z hz)).2.symm)
   have hIre_nn : ∀ z : ℝ, 0 < z → 0 ≤ (Iv z).re := fun z hz =>
@@ -230,13 +230,11 @@ theorem mellinInv_prod_transform_le_of_integrated_le {r m : ℕ} (hm : 2 ≤ m) 
         ext t; simp [mul_pos_iff_of_pos_left hy]
       rw [hpre] at h
       exact h.congr fun t _ => rfl
-    have hantiy : AntitoneOn (fun t : ℝ => (Iv (y * t)).re) (Ioi 0) := fun s hs t ht hst =>
-      hIanti (mul_pos hy hs) (mul_pos hy ht) (mul_le_mul_of_nonneg_left hst hy.le)
     have hzeroy : ∀ t : ℝ, 1 / y ≤ t → (Iv (y * t)).re = 0 := fun t ht => by
       rw [hIzero (y * t) (by rw [div_le_iff₀ hy] at ht; linarith [ht, mul_comm t y])]
       simp
     exact (lintegral_le_of_antitoneOn_convexOn (measure_Ioc_ne_top hσ (hν j))
-      (measure_Ioc_ne_top hσ (hν' j)) hcmp hconvy hantiy (by positivity) hzeroy).2
+      (measure_Ioc_ne_top hσ (hν' j)) hcmp hconvy (by positivity) hzeroy).2
   -- Telescoping: replace `μ` by `μ'` on the indices `< k`.
   set ν : ℕ → Fin r → Measure ℝ := fun k i => if (i : ℕ) < k then μ' i else μ i with hν
   have hνint : ∀ k i, IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) (ν k i) := fun k i => by

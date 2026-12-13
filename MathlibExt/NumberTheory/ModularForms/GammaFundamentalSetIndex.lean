@@ -69,15 +69,16 @@ end GammaFundamentalSet
 
 open GammaFundamentalSet in
 /-- **Integrals over the fundamental set of a finite-index subgroup scale by the index.** For
-finite-index subgroups `Γ' ≤ Γ` of `SL(2, ℤ)` containing `-1` and a `Γ`-invariant function `φ`
-integrable on the fundamental set of `Γ`, the integral over the fundamental set of `Γ'` is
-`[Γ : Γ']` times the integral over that of `Γ`. -/
+finite-index subgroups `Γ' ≤ Γ` of `SL(2, ℤ)` with `-1 ∈ Γ'` (hence `-1 ∈ Γ`) and a `Γ`-invariant
+function `φ` integrable on the fundamental set of `Γ`, the integral over the fundamental set of
+`Γ'` is `[Γ : Γ']` times the integral over that of `Γ`. -/
 theorem setIntegral_gammaFundamentalSet_of_le {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {Γ' Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex] [Γ'.FiniteIndex] (hle : Γ' ≤ Γ)
-    (hΓ : (-1 : SL(2, ℤ)) ∈ Γ) (hΓ' : (-1 : SL(2, ℤ)) ∈ Γ') {φ : ℍ → E}
+    (hΓ' : (-1 : SL(2, ℤ)) ∈ Γ') {φ : ℍ → E}
     (hφ : ∀ γ ∈ Γ, ∀ τ, φ (γ • τ) = φ τ) (hint : IntegrableOn φ (gammaFundamentalSet Γ)) :
     ∫ τ in gammaFundamentalSet Γ', φ τ = Γ'.relIndex Γ • ∫ τ in gammaFundamentalSet Γ, φ τ := by
   classical
+  have hΓ : (-1 : SL(2, ℤ)) ∈ Γ := hle hΓ'
   have : Fintype (SL(2, ℤ) ⧸ Γ) := Subgroup.fintypeQuotientOfFiniteIndex
   have : Fintype (SL(2, ℤ) ⧸ Γ') := Subgroup.fintypeQuotientOfFiniteIndex
   have : Fintype (Γ ⧸ Γ'.subgroupOf Γ) := Subgroup.fintypeQuotientOfFiniteIndex

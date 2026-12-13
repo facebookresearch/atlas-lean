@@ -67,7 +67,7 @@ example : LaplaceConvergent rightStep 2 ∧ LaplaceConvergent (fun _ : ℝ ↦ (
     (a := 0) (M := 1) (s := 2) (fun t ht ↦
       (hasDerivWithinAt_const t (Ici 0) (1 : ℂ)).congr_of_mem
         (fun u hu ↦ by simp [rightStep, mem_Ici.mp hu]) ht)
-    continuous_const.continuousOn zero_le_one
+    continuous_const.continuousOn
     (fun t ht ↦ by simp [rightStep, ht]) (by norm_num)
   simpa only [rightStep, le_refl, ite_true] using h
 
@@ -92,10 +92,10 @@ example :
   have hs : (-1 : ℝ) < Complex.I.re := by simp
   obtain ⟨hconv, hconv', hderiv⟩ := LaplaceTransform.laplace_deriv_of_norm_le_exp x x'
     (fun t _ ↦ (hx t).hasDerivWithinAt) (fun t _ ↦ (hx' t).continuousAt.continuousWithinAt)
-    zero_le_one hbound hs
+    hbound hs
   have hsecond := (LaplaceTransform.laplace_deriv_of_norm_le_exp x' x
     (fun t _ ↦ (hx' t).hasDerivWithinAt) (fun t _ ↦ (hx t).continuousAt.continuousWithinAt)
-    zero_le_one (fun t ht ↦ (hbound t ht).symm) hs).2.2
+    (fun t ht ↦ (hbound t ht).symm) hs).2.2
   have hx0 : x 0 = 1 := by simp [x]
   have hx'0 : x' 0 = -1 := by simp [x, x']
   rw [smul_eq_mul, hx0] at hderiv
