@@ -37,18 +37,19 @@ local notation "Pairs" => Sym2 Circle
 private abbrev angle :=
   AddCircle.homeomorphCircle (one_ne_zero : (1 : ℝ) ≠ 0)
 
-def turn (s : ℝ) : Circle :=
-  angle (s : UnitAddCircle)
+abbrev turn (s : ℝ) : Circle := Real.fourierChar s
 
-lemma continuous_turn : Continuous turn :=
-  angle.continuous.comp (AddCircle.continuous_mk' 1)
+private lemma turn_angle (s : ℝ) : turn s = angle (s : UnitAddCircle) := by
+  rw [angle, AddCircle.homeomorphCircle_apply, AddCircle.toCircle_apply_mk, div_one]; rfl
 
-lemma turn_add (a b : ℝ) : turn (a + b) = turn a * turn b := by
-  simp [turn, angle, AddCircle.homeomorphCircle_apply, AddCircle.toCircle_add]
+lemma continuous_turn : Continuous turn := Real.continuous_fourierChar
 
-lemma turn_zero : turn 0 = 1 := by simp [turn, angle, AddCircle.homeomorphCircle_apply]
+lemma turn_add (a b : ℝ) : turn (a + b) = turn a * turn b := Real.fourierChar.map_add_eq_mul ..
 
-lemma turn_one : turn 1 = 1 := by rw [turn, AddCircle.coe_period]; exact turn_zero
+lemma turn_zero : turn 0 = 1 := Real.fourierChar.map_zero_eq_one
+
+lemma turn_one : turn 1 = 1 := by
+  rw [turn_angle, AddCircle.coe_period]; simp [angle, AddCircle.homeomorphCircle_apply]
 
 private lemma square_surj (q : Circle) : ∃ c : Circle, c ^ 2 = q :=
   (Circle.isQuotientCoveringMap_npow 2).surjective q
@@ -123,7 +124,7 @@ private lemma upper_cont : Continuous upper := by
 
 private lemma upper_trace (t : J) :
     (upper t : ℂ) + ((upper t)⁻¹ : Circle) = 2 * (t.val : ℂ) := by
-  rw [Circle.coe_inv_eq_conj]; apply Complex.ext <;> simp [upper]; ring
+  rw [Circle.coe_inv_eq_conj]; simpa [upper] using Complex.add_conj ((upper t : Circle) : ℂ)
 
 def packet (c : Circle) (t : J) : Pairs :=
   s(c * upper t, c * (upper t)⁻¹)
@@ -179,7 +180,7 @@ private lemma packet_onto : Surjective (fun z : Circle × J ↦ packet z.1 z.2) 
           _ = c ^ 2 := by rw [mul_mul_mul_comm, mul_inv_cancel, one_mul, sq]
           _ = _ := hc
       have hr : 2 * ((h : ℂ).re : ℂ) = (h : ℂ) + ((h⁻¹ : Circle) : ℂ) := by
-        rw [Circle.coe_inv_eq_conj]; apply Complex.ext <;> simp; ring
+        rw [Circle.coe_inv_eq_conj]; simpa using (Complex.add_conj (h : ℂ)).symm
       change (2 * ((h : ℂ).re : ℂ)) * (c : ℂ) = _
       rw [hr, add_mul, ← Circle.coe_mul, ← Circle.coe_mul, hx, hy]
 
@@ -228,12 +229,12 @@ private lemma turn_inj {u v : ℝ} (hu : u ∈ Ico 0 1) (hv : v ∈ Ico 0 1)
     (e : turn u = turn v) : u = v :=
   (AddCircle.coe_eq_coe_iff_of_mem_Ico (p := 1) (a := 0) (by simpa using hu)
         (by simpa using hv)).mp
-    (angle.injective e)
+    (angle.injective (by simpa only [← turn_angle] using e))
 
 private lemma turn_arg (z : Circle) : ∃ s : ℝ, s ∈ Ico 0 1 ∧ turn s = z := by
   let t := AddCircle.equivIco 1 0 (angle.symm z)
   refine ⟨t.val, by simpa using t.property, ?_⟩
-  change angle (t.val : UnitAddCircle) = z
+  rw [turn_angle]
   rw [show (t.val : UnitAddCircle) = angle.symm z from AddCircle.coe_equivIco]
   exact angle.apply_symm_apply _
 
@@ -448,7 +449,7 @@ def cylinder (s h : unitInterval) : TopCat.mappingCone arrow :=
   TopCat.mappingConeCylinder arrow (s, (TopCat.I.homeomorph.{0}).symm h)
 
 def inclusion (z : Circle) : TopCat.mappingCone arrow :=
-  (pushout.inl arrow.hom (TopCat.coneBase arrow.left)) z
+  TopCat.mappingConeInclusion.app arrow z
 
 private lemma cylinder_zero (s : unitInterval) : cylinder s 0 = inclusion (attaching s) := by
   have h : (TopCat.I.homeomorph.{0}).symm (0 : unitInterval) = (0 : TopCat.I.{0}) :=
@@ -517,7 +518,7 @@ private lemma desc_bij : Bijective desc := by
         · rfl
   · intro a; obtain ⟨⟨s, h⟩, rfl⟩ := fan_onto a; exact ⟨cylinder s h, desc_at s h⟩
 
-/-- **The circle symmetric square is the mapping cone of a twice-traversed interval.**
+/-- **The circle symmetric square is the mapping cone of a path winding twice around the circle.**
 
 The mapping cone of the map $[0,1]\to S^1$, $s\mapsto e^{4\pi i s}$, is homeomorphic to the
 symmetric square of $S^1$. Here the source is an interval, not another circle. Its cone base
@@ -806,9 +807,8 @@ def deformation :
 
 lemma turn_half : turn (1 / 2) = -1 := by
   apply Subtype.ext
-  rw [turn, AddCircle.homeomorphCircle_apply, AddCircle.toCircle_apply_mk]
-  change (Circle.exp (2 * Real.pi / 1 * (1 / 2)) : ℂ) = -1
-  rw [show 2 * Real.pi / 1 * (1 / 2) = Real.pi by ring]; exact Complex.exp_pi_mul_I
+  rw [Real.fourierChar_apply, show 2 * Real.pi * (1 / 2) = Real.pi by ring]
+  exact Complex.exp_pi_mul_I
 
 private lemma square_turn (v : ℝ) : turn (v / 2) ^ 2 = turn v := by
   rw [sq, ← turn_add, show v / 2 + v / 2 = v by ring]
@@ -953,7 +953,8 @@ private lemma half_proj (c : Circle) (t : unitInterval) : (halfLap c t) ^ 2 = la
   have h : 2 • (halfEdge t).val.1 = (t.val : UnitAddCircle) :=
     congrArg (fun w : CyclicWedgeCover.base () ↦ w.val.1)
       (CyclicWedgeCover.projection_edge () 2 0 t)
-  change (c * angle (halfEdge t).val.1) ^ 2 = c ^ 2 * angle (t.val : UnitAddCircle)
+  change (c * angle (halfEdge t).val.1) ^ 2 = c ^ 2 * turn t.val
+  rw [turn_angle]
   rw [mul_pow]; congr 1
   simp only [angle, AddCircle.homeomorphCircle_apply, ← AddCircle.toCircle_nsmul, h]
 
@@ -967,7 +968,7 @@ private lemma half_ends (c : Circle) : halfLap c 1 = -c := by
   rw [halfEdge.target]; change c * angle (ZMod.toAddCircle (0 + 1 : ZMod 2)) = -c
   have h : ZMod.toAddCircle (1 : ZMod 2) = ((1 / 2 : ℝ) : UnitAddCircle) := by
     simpa using (ZMod.toAddCircle_intCast (N := 2) (1 : ℤ))
-  rw [zero_add, h, show angle ((1 / 2 : ℝ) : UnitAddCircle) = -1 from turn_half, mul_neg, mul_one]
+  rw [zero_add, h, ← turn_angle, turn_half, mul_neg, mul_one]
 
 def boundaryLap (c : Circle) : Path (Sym2.diag c) (Sym2.diag (-c)) :=
   ⟨⟨fun t ↦ Sym2.diag (halfLap c t),
@@ -1093,7 +1094,7 @@ theorem boundary_winding :
   have h : ((↑) : ℝ → UnitAddCircle) ∘ L = γ := by
     funext t
     change ((2 * t.val : ℝ) : UnitAddCircle) = angle.symm (product (diagonalLoop t))
-    rw [diagonal_product_at]; exact (angle.symm_apply_apply _).symm
+    rw [diagonal_product_at,turn_angle]; exact (angle.symm_apply_apply _).symm
   apply Int.cast_injective (α := ℝ)
   change (AddCircle.windingNumber (.of (.mk γ)) : ℝ) = (2 : ℤ)
   rw [AddCircle.windingNumber_eq_div _ L h]; change (2 * (1 : ℝ) - 2 * 0) / 1 = (2 : ℤ)
