@@ -8,7 +8,7 @@ $$
 \mathrm{subw}(H) = \sup_{f \in \mathcal{F}(H)} \min_{(T, \{B_t\})} \max_{t \in V(T)} f(B_t),
 $$
 
-where the minimum ranges over all tree decompositions $(T, \{B_t\})$ of $H$. Let $\mathcal{H}$ be a recursively enumerable class of hypergraphs, and let $\mathrm{CSP}(\mathcal{H})$ be the binary/arbitrary-arity Constraint Satisfaction Problem (equivalently, Boolean conjunctive query evaluation) restricted to instances whose constraint hypergraph $H$ lies in $\mathcal{H}$.
+where the minimum ranges over all tree decompositions $(T, \{B_t\})$ of $H$. Let $\mathcal{H}$ be a recursively enumerable class of hypergraphs, and let $\mathrm{CSP}(\mathcal{H})$ be the Constraint Satisfaction Problem with constraints of arbitrary arity (equivalently, Boolean conjunctive query evaluation) restricted to instances whose constraint hypergraph $H$ lies in $\mathcal{H}$.
 
 1. (**FPT upper bound**) If $\mathcal{H}$ has bounded submodular width ($\sup_{H \in \mathcal{H}} \mathrm{subw}(H) \le c$ for a constant $c$), then $\mathrm{CSP}(\mathcal{H})$ is fixed-parameter tractable parameterized by $|H|$ (solvable in time $g(|H|) \cdot |D|^{O(c)}$ for a computable function $g$, where $|D|$ is the instance / database size).
 2. (**ETH lower bound**) Conversely, if $\mathcal{H}$ has unbounded submodular width, then assuming the Exponential Time Hypothesis (ETH), $\mathrm{CSP}(\mathcal{H})$ is not fixed-parameter tractable; in fact, no algorithm solves all instances with hypergraph $H \in \mathcal{H}$ and size $|D|$ in time $g(|H|) \cdot |D|^{o(\mathrm{subw}(H)^{1/4})}$.
@@ -27,7 +27,7 @@ In particular, submodular width strictly generalizes fractional hypertree width 
 
 ## Expansion
 
-Add a planned definition page for submodular width $\mathrm{subw}(H)$. Prove both directions of Marx (2013): (1) (**Upper bound**) Show that any instance whose hypergraph $H$ satisfies $\mathrm{subw}(H) \le c$ can be decomposed adaptively into a bounded number $f(|H|)$ of sub-instances, each admitting a tree decomposition whose bags have size at most $|D|^{O(c)}$ (using the minimax characterization of submodular width and Shearer's entropy inequality / fractional edge cover bounds from `bounded-fractional-hypertree-width-makes-csp-polynomial.md`), and solve each via Yannakakis-style dynamic programming; (2) (**ETH lower bound**) Prove that any hypergraph of large submodular width contains a large concurrent-flow / expander embedding of a hard 3-SAT / Partitioned Subgraph Isomorphism instance, yielding the $|D|^{\Omega(\mathrm{subw}(H)^{1/4})}$ lower bound under ETH.
+Add a planned definition page for submodular width $\mathrm{subw}(H)$. Prove both directions of Marx (2013): (1) (**Upper bound**) Show that any instance whose hypergraph $H$ satisfies $\mathrm{subw}(H) \le c$ can be decomposed adaptively into a bounded number $f(|H|)$ of sub-instances, each admitting a tree decomposition whose bags have size at most $|D|^{O(c)}$ (using the minimax characterization of submodular width and Shearer's entropy inequality / fractional edge cover bounds from [bounded fractional hypertree width](bounded-fractional-hypertree-width-makes-csp-polynomial.md)), and solve each via Yannakakis-style dynamic programming; (2) (**ETH lower bound**) Prove that any hypergraph of large submodular width contains a large concurrent-flow / expander embedding of a hard 3-SAT / Partitioned Subgraph Isomorphism instance, yielding the $|D|^{\Omega(\mathrm{subw}(H)^{1/4})}$ lower bound under ETH.
 
 ## Sources
 

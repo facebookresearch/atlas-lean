@@ -1,6 +1,6 @@
 # Hyland–Ong and Abramsky–Jagadeesan–Malacaria theorem: fully abstract game semantics for PCF
 
-Unlike the continuous Scott domain model of PCF (which fails full abstraction due to parallel-or; see `the-scott-model-of-pcf-is-not-fully-abstract.md`), the intrinsic observational quotient of Hyland–Ong arena game semantics yields an intensional, syntax-independent fully abstract model of sequential PCF.
+Unlike the continuous Scott domain model of PCF, the intrinsic observational quotient of Hyland–Ong arena game semantics yields an syntax-independent, extensional fully abstract model of sequential PCF.
 
 **Theorem (Hyland and Ong, 2000).** Let $\mathcal{G}_{\mathrm{HO}}$ be the Cartesian closed category of Hyland–Ong arenas and innocent, well-bracketed strategies, and let $\mathcal{G}_{\mathrm{HO}} / {\approx}$ be its quotient by the intrinsic observational equivalence relation $\approx$ (identifying two strategies $\sigma, \tau : 1 \to A$ whenever they exhibit the same convergence behavior against all innocent, well-bracketed test strategies $A \to \Sigma$). Interpreting PCF types as arenas and PCF terms as equivalence classes of innocent, well-bracketed strategies in $\mathcal{G}_{\mathrm{HO}} / {\approx}$ yields a sound, adequate, and **fully abstract** denotational model of PCF:
 

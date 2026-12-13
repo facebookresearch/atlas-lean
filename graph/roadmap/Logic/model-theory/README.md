@@ -20,8 +20,8 @@ Relations between formal theories and their structures: first-order languages of
 - [Beth's definability theorem](beth-definability-theorem.md)
 - [Downward Löwenheim–Skolem theorem](downward-lowenheim-skolem-theorem.md)
 - [Compactness theorem for first-order logic](compactness-theorem-for-first-order-logic.md)
-- [Lindström's theorem: characterization of first-order logic by compactness and Löwenheim–Skolem](lindstrom-theorem.md)
 - [Upward Löwenheim–Skolem theorem](upward-lowenheim-skolem-theorem.md)
+- [Lindström's theorem: first-order logic is the maximal compact logic with the Löwenheim–Skolem property](lindstrom-theorem.md)
 - [A CH obstruction at the countable Hanf threshold](ch-hanf-categoricity-threshold-obstruction.md)
 
 ## [Koenigsmann's question on fields elementarily equivalent to the rationals to Elementary equivalence of wreath products](part-01/README.md)

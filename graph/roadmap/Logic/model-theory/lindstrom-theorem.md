@@ -1,34 +1,29 @@
-# Lindström's theorem: characterization of first-order logic by compactness and Löwenheim–Skolem
+# Lindström's theorem: first-order logic is the maximal compact logic with the Löwenheim–Skolem property
 
-First-order logic is the strongest abstract regular logic that simultaneously satisfies both the Compactness Theorem and the Downward Löwenheim–Skolem Theorem.
+First-order logic is characterized abstractly as the strongest regular logic that simultaneously satisfies countable compactness and the downward Löwenheim–Skolem property.
 
-**Theorem (Lindström, 1969; Ebbinghaus, Flum, and Thomas, 1994, Chapter XIII).** Let $(\mathcal{L}, \models_{\mathcal{L}})$ be a *regular logical system* in the sense of Ebbinghaus, Flum, and Thomas (Chapter XIII, §1)—that is, a map assigning to each vocabulary $\tau$ a class of $\tau$-sentences with a satisfaction relation $\models_{\mathcal{L}}$ satisfying:
+**Theorem (Lindström, 1969; Ebbinghaus, Flum, and Thomas, 1994, Chapter XIII, Section 1).** Let $\mathcal{L}$ be a *regular abstract logic* over first-order vocabularies (meaning that for every vocabulary $\tau$, $\mathcal{L}[\tau]$ is a class of sentences equipped with a satisfaction relation $\models_{\mathcal{L}}$ between $\tau$-structures and $\mathcal{L}[\tau]$-sentences satisfying: (1) *isomorphism invariance*; (2) *reduct property*: if $\tau \subseteq \tau'$, then $\mathcal{L}[\tau] \subseteq \mathcal{L}[\tau']$ and satisfaction of $\varphi \in \mathcal{L}[\tau]$ depends only on the $\tau$-reduct; (3) *finite occurrence*: every sentence uses only finitely many symbols; and (4) *regularity*: $\mathcal{L}$ extends first-order logic $\mathsf{FO}$, is closed under Boolean connectives $\mathrm{Boole}$ ($\neg, \land$), relativization $\mathrm{Rel}$ to unary predicates, and replacement $\mathrm{Repl}$ of function symbols and constants by relation symbols representing their graphs). Suppose $\mathcal{L}$ satisfies both:
 
-1. (**Monotonicity / reducts**) If $\tau \subseteq \tau'$, then $\mathcal{L}[\tau] \subseteq \mathcal{L}[\tau']$, and for every $\tau'$-structure $\mathfrak{A}$ and $\varphi \in \mathcal{L}[\tau]$, $\mathfrak{A} \models_{\mathcal{L}} \varphi \iff \mathfrak{A}|_\tau \models_{\mathcal{L}} \varphi$.
-2. (**Isomorphism invariance**) If $\mathfrak{A} \cong \mathfrak{B}$, then $\mathfrak{A} \models_{\mathcal{L}} \varphi \iff \mathfrak{B} \models_{\mathcal{L}} \varphi$.
-3. (**Finite occurrence**) Every $\varphi \in \mathcal{L}[\tau]$ belongs to $\mathcal{L}[\tau_0]$ for some finite subvocabulary $\tau_0 \subseteq \tau$.
-4. (**Closure properties: Boole, Rel, Repl**) $\mathcal{L}$ contains atomic first-order sentences, is closed under Boolean connectives ($\neg, \land$), is closed under relativization to unary predicates ($\varphi^P$), and is closed under symbol renaming (replacement).
+1. (**Countable Compactness**) Every countable set of $\mathcal{L}$-sentences whose every finite subset has a model has a model;
+2. (**Downward Löwenheim–Skolem**) Every satisfiable $\mathcal{L}$-sentence (in a finite or countable vocabulary) has a finite or countably infinite model.
 
-Assume that $\mathcal{L}$ extends first-order logic ($\mathrm{FO} \le \mathcal{L}$) and satisfies:
-
-- (**Countable Compactness**) Every countable set of $\mathcal{L}$-sentences whose every finite subset has a model has a model (equivalently, the finite-dependence / Tarski–Vaught compactness property); and
-- (**Downward Löwenheim–Skolem property**) Every satisfiable $\mathcal{L}$-sentence has a countable (finite or countably infinite) model.
-
-Then $\mathcal{L}$ has the exact same expressive power as first-order logic ($\mathcal{L} \equiv \mathrm{FO}$): for every vocabulary $\tau$ and every $\varphi \in \mathcal{L}[\tau]$, there exists a first-order $\tau$-sentence $\psi \in \mathrm{FO}[\tau]$ such that $\mathfrak{A} \models_{\mathcal{L}} \varphi \iff \mathfrak{A} \models \psi$ for all $\tau$-structures $\mathfrak{A}$.
+Then $\mathcal{L}$ has the exact same expressive power as first-order logic $\mathsf{FO}$: for every vocabulary $\tau$ and every $\varphi \in \mathcal{L}[\tau]$, there exists a first-order sentence $\psi \in \mathsf{FO}[\tau]$ such that for all $\tau$-structures $\mathfrak{A}$, $\mathfrak{A} \models_{\mathcal{L}} \varphi \iff \mathfrak{A} \models \psi$.
 
 ## Depends on
 
-None.
+- [Complete theory of a first-order structure](../first-order-logic/theory-of-structure.md)
 
 ## Proof depends on
 
+- [Compactness theorem for first-order logic](compactness-theorem-for-first-order-logic.md)
+- [Downward Löwenheim–Skolem theorem](downward-lowenheim-skolem-theorem.md)
 - [Ehrenfeucht–Fraïssé theorem](../../TheoryOfComputation/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)
 
 ## Expansion
 
-Add a planned definition page for abstract regular logical systems $(\mathcal{L}, \models_{\mathcal{L}})$ following Ebbinghaus, Flum, and Thomas (1994, Chapter XIII, §1). Prove Lindström's theorem (Chapter XIII, §2): suppose toward a contradiction that some $\varphi \in \mathcal{L}[\tau]$ (with $\tau$ finite by finite occurrence) is not equivalent to any $\mathrm{FO}$-sentence. Using the finite number of $\equiv_m$-equivalence classes for each quantifier rank $m$, show that for every $m \in \mathbb{N}$ there exist $\tau$-structures $\mathfrak{A}_m \models_{\mathcal{L}} \varphi$ and $\mathfrak{B}_m \models_{\mathcal{L}} \neg \varphi$ with $\mathfrak{A}_m \equiv_m \mathfrak{B}_m$, hence a winning Duplicator strategy in the $m$-round Ehrenfeucht–Fraïssé game (`ehrenfeuchtfraisse-theorem.md`). Encode $(\mathfrak{A}_m, \mathfrak{B}_m)$ together with a discrete linear order and the back-and-forth partial-isomorphism sequence as a single expanded structure using relativization and Boolean closure in $\mathcal{L}$; apply countable compactness of $\mathcal{L}$ to obtain a nonstandard model containing an infinite back-and-forth system between $\mathfrak{A}^* \models_{\mathcal{L}} \varphi$ and $\mathfrak{B}^* \models_{\mathcal{L}} \neg \varphi$, apply Downward Löwenheim–Skolem of $\mathcal{L}$ to reduce both to countable structures, and conclude $\mathfrak{A}^* \cong \mathfrak{B}^*$ by Cantor's back-and-forth argument, contradicting isomorphism invariance of $\mathcal{L}$.
+Add a planned definition page for regular abstract logics $(\mathcal{L}, \models_{\mathcal{L}})$ extending first-order logic ([the first-order theory of a structure](../first-order-logic/theory-of-structure.md)). Prove Lindström's theorem by contradiction (Ebbinghaus, Flum, and Thomas, 1994, Chapter XIII, Section 1): suppose $\varphi \in \mathcal{L}[\tau]$ is not equivalent to any first-order sentence over a finite relational vocabulary $\tau$ (using finite occurrence and $\mathrm{Repl}$). Then for every $m \in \mathbb{N}$, there exist $\tau$-structures $\mathfrak{A}_m \models_{\mathcal{L}} \varphi$ and $\mathfrak{B}_m \models_{\mathcal{L}} \neg \varphi$ agreeing on all first-order sentences of quantifier rank $\le m$, hence admitting an $m$-round back-and-forth system of partial isomorphisms ([the Ehrenfeucht–Fraïssé theorem](../../TheoryOfComputation/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)). Encode pairs $(\mathfrak{A}, \mathfrak{B})$ together with a strictly descending well-ordered index set $(I, <)$ and indexed partial isomorphisms in a single expanded vocabulary using $\mathrm{Rel}$ and $\mathrm{Boole}$. By Countable Compactness of $\mathcal{L}$, obtain a model where $(I, <)$ contains an infinite descending chain; by Downward Löwenheim–Skolem of $\mathcal{L}$, extract a countable model in which the infinite back-and-forth system builds an actual isomorphism $\mathfrak{A} \cong \mathfrak{B}$, contradicting isomorphism invariance since $\mathfrak{A} \models_{\mathcal{L}} \varphi$ and $\mathfrak{B} \models_{\mathcal{L}} \neg \varphi$.
 
 ## Sources
 
 - P. Lindström, "On extensions of elementary logic", *Theoria* 35(1) (1969), 1–11.
-- H.-D. Ebbinghaus, J. Flum, and W. Thomas, *Mathematical Logic*, 2nd ed., Springer, 1994, Chapter XIII, §§1–2 (Theorem 2.1).
+- H.-D. Ebbinghaus, J. Flum, and W. Thomas, *Mathematical Logic*, 2nd ed., Springer, 1994, Chapter XIII, Section 1.
