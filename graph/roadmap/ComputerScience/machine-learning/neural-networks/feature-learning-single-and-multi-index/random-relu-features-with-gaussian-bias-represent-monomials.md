@@ -25,10 +25,6 @@ Let $\sigma(t) = \max(0, t)$ and let $k \ge 0$ be an integer.
 
     Then $\mathbb{E}[v_k(a, b) \, \sigma(a x + b)] = x^k$ for every $x \in [-1, 1]$, and $\sup_{a, b} |v_k(a, b)|$ is bounded by a constant depending only on $k$.
 
-## Proof outline
-
-For $|x| \le 1$, direct integration gives $\mathbb{E}[6b \, \sigma(ax + b)] = \frac{3}{2} \bigl[\int_{-x}^1 b (x + b) \, db + \int_x^1 b (b - x) \, db\bigr] = 1$ and $\mathbb{E}[2a \, \sigma(ax + b)] = x$. For a twice differentiable $f$, integration by parts gives $\mathbb{E}[2(1 - a) f''(b) \sigma(ax + b)] = \int_x^1 f''(b)(b - x) \, db = f(x) + [f'(1) - f(1)] - f'(1) x$, and the two correction terms cancel the constant and linear parts. Item 2 follows from item 1 by the change of measure from $\mathcal{N}(0, 1)$, restricted to $[-1, 1]$, to $\mathrm{Unif}([-1, 1])$, whose density there is $\frac{1}{2}$; $\mu$ is bounded below on $[-1, 1]$.
-
 ## Depends on
 
 None.
@@ -36,6 +32,10 @@ None.
 ## Proof depends on
 
 None.
+
+## Proof outline
+
+For $|x| \le 1$, direct integration gives $\mathbb{E}[6b \, \sigma(ax + b)] = \frac{3}{2} \bigl[\int_{-x}^1 b (x + b) \, db + \int_x^1 b (b - x) \, db\bigr] = 1$ and $\mathbb{E}[2a \, \sigma(ax + b)] = x$. For a twice differentiable $f$, integration by parts gives $\mathbb{E}[2(1 - a) f''(b) \sigma(ax + b)] = \int_x^1 f''(b)(b - x) \, db = f(x) + [f'(1) - f(1)] - f'(1) x$, and the two correction terms cancel the constant and linear parts. Item 2 follows from item 1 by the change of measure from $\mathcal{N}(0, 1)$, restricted to $[-1, 1]$, to $\mathrm{Unif}([-1, 1])$, whose density there is $\frac{1}{2}$; $\mu$ is bounded below on $[-1, 1]$.
 
 ## Sources
 

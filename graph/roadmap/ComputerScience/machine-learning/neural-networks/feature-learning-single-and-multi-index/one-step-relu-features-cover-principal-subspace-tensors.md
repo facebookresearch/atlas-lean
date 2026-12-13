@@ -15,13 +15,7 @@ $$
 \mathrm{Mat}\Bigl(\mathbb{E}_w\bigl[(\Pi^* g_n(w))^{\otimes 2k}\bigr]\Bigr) \succsim (r d \kappa^2)^{-k} \, \Pi_{\mathrm{Sym}^k(S^*)},
 $$
 
-where the expectation is over $w$ uniform on the unit sphere $S^{d-1}$ with the sample fixed. Since the range of the left side consists of vectorized symmetric $k$-tensors supported on $S^*$, the source's proof reduces this to the bound $\mathbb{E}_w \langle T, (\Pi^* g_n(w))^{\otimes k} \rangle^2 \gtrsim (r d \kappa^2)^{-k}$ for every symmetric $k$-tensor $T$ supported on $S^*$ with $\|T\|_F = 1$.
-
-The source states the lemma without the words "with high probability over the sample"; its proof rests on Lemma 20, which holds with high probability over the data.
-
-## Proof outline
-
-Write $g_n(w) = \frac{Hw}{\sqrt{2\pi}} + r(w)$. With high probability over the data, $\bigl(\mathbb{E}_w \|\Pi^* r(w)\|^j\bigr)^{1/j} \lesssim \sqrt{d \iota^{p+1}/n} + \sqrt{r^2/d^3}$ for $j \le 4p$ (Lemma 20, from the Hermite expansion of $g(w)$ and the concentration of $g_n$ around $g$). Expanding $\langle T, (\Pi^* g_n(w))^{\otimes k} \rangle$ binomially, Young's inequality gives $\mathbb{E} \langle T, (\Pi^* g_n)^{\otimes k} \rangle^2 \ge \frac{1}{2} \mathbb{E} \langle T, (Hw/\sqrt{2\pi})^{\otimes k} \rangle^2 - \mathbb{E}[\delta(w)^2]$. Cauchy–Schwarz and a moment comparison for $w$ uniform on the sphere bound $\mathbb{E}[\delta(w)^2]$ by $\frac{1}{4} \mathbb{E} \langle T, (Hw/\sqrt{2\pi})^{\otimes k} \rangle^2$ under the assumptions on $n$ and $d$. The main term is $\gtrsim d^{-k} \lambda_{\min}(H)^{2k} \|T\|_F^2 = (r d \kappa^2)^{-k}$, where $\lambda_{\min}(H)$ is the smallest nonzero singular value of $H$, since $\|H^\dagger\|_{\mathrm{op}} = \lambda_{\min}(H)^{-1} = \kappa \sqrt{r}$.
+where the expectation is over $w$ uniform on the unit sphere $S^{d-1}$ with the sample fixed.
 
 ## Depends on
 
@@ -31,6 +25,10 @@ Write $g_n(w) = \frac{Hw}{\sqrt{2\pi}} + r(w)$. With high probability over the d
 ## Proof depends on
 
 - [One gradient step aligns ReLU features with the expected Hessian](one-gradient-step-aligns-relu-features-with-expected-hessian.md)
+
+## Proof outline
+
+Since the range of the left side consists of vectorized symmetric $k$-tensors supported on $S^*$, the source's proof reduces the statement to the bound $\mathbb{E}_w \langle T, (\Pi^* g_n(w))^{\otimes k} \rangle^2 \gtrsim (r d \kappa^2)^{-k}$ for every symmetric $k$-tensor $T$ supported on $S^*$ with $\|T\|_F = 1$. Write $g_n(w) = \frac{Hw}{\sqrt{2\pi}} + r(w)$. With high probability over the data, $\bigl(\mathbb{E}_w \|\Pi^* r(w)\|^j\bigr)^{1/j} \lesssim \sqrt{d \iota^{p+1}/n} + \sqrt{r^2/d^3}$ for $j \le 4p$ (Lemma 20, from the Hermite expansion of $g(w)$ and the concentration of $g_n$ around $g$). Expanding $\langle T, (\Pi^* g_n(w))^{\otimes k} \rangle$ binomially, Young's inequality gives $\mathbb{E} \langle T, (\Pi^* g_n)^{\otimes k} \rangle^2 \ge \frac{1}{2} \mathbb{E} \langle T, (Hw/\sqrt{2\pi})^{\otimes k} \rangle^2 - \mathbb{E}[\delta(w)^2]$. Cauchy–Schwarz and a moment comparison for $w$ uniform on the sphere bound $\mathbb{E}[\delta(w)^2]$ by $\frac{1}{4} \mathbb{E} \langle T, (Hw/\sqrt{2\pi})^{\otimes k} \rangle^2$ under the assumptions on $n$ and $d$. The main term is $\gtrsim d^{-k} \lambda_{\min}(H)^{2k} \|T\|_F^2 = (r d \kappa^2)^{-k}$, where $\lambda_{\min}(H)$ is the smallest nonzero singular value of $H$, since $\|H^\dagger\|_{\mathrm{op}} = \lambda_{\min}(H)^{-1} = \kappa \sqrt{r}$.
 
 ## Sources
 

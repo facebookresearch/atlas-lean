@@ -36,12 +36,6 @@ so $c_0 = c_2 = \frac{1}{\sqrt{2\pi}}$, $c_1 = \frac{1}{2}$ and $c_j = 0$ for od
 
     with the error terms bounding Euclidean norms.
 
-By the scale invariance of $\sigma$, Algorithm 1 does not depend on $\|w_j\|$, so the source takes $\|w_j\| = 1$ and $w_j \sim \mathrm{Unif}(S^{d-1})$ without loss of generality (Appendix A.1.4).
-
-## Proof outline
-
-Item 1: at the symmetric initialization $f_{\theta^{(0)}} = 0$ and $b^{(0)} = 0$, so $\nabla_{w_j} \mathcal{L}(\theta^{(0)}) = -\frac{2 a_j}{n} \sum_i (\hat f^*(x_i) + \epsilon_i) x_i \sigma'(w_j \cdot x_i) = -2 a_j g_n(w_j / \|w_j\|)$, and $\lambda_1 = \eta_1^{-1}$ cancels $W^{(0)}$. Item 2: by Stein's lemma, $g(w) = \mathbb{E}_x[\nabla \hat f^*(x) \sigma'(w \cdot x)] + w \, \mathbb{E}_x[\hat f^*(x) \sigma''(w \cdot x)]$, and expanding $\sigma' = \sum_k \frac{c_{k+1}}{k!} \mathrm{He}_k$ and using the orthogonality of Hermite polynomials turns each term into contractions of $\mathbb{E}_x[\nabla^k \hat f^*(x)]$, which equal $C_k$ for $k \ge 2$, $C_1 - \beta$ for $k = 1$ and $C_0 - \alpha$ for $k = 0$. Item 3: the terms with $k \ge 2$ are $O(\sqrt{r \iota^2 / d^2})$ with high probability over $w$ because $C_k$ is supported on $S^*$ (Lemma 46), the concentration of $\alpha$ and $\beta$ around $C_0$ and $C_1$ (Lemma 10) bounds the first two terms by $O(\sqrt{d \iota^{p+1}/n})$, and a uniform concentration bound $\sup_w \|g(w) - g_n(w)\| \lesssim \sqrt{d \iota^{p+1} / n}$ (Corollary 34) transfers the bound to $g_n$.
-
 ## Depends on
 
 - [One-step feature training of a two-layer ReLU network](one-step-feature-training-of-two-layer-relu-networks.md)
@@ -53,6 +47,10 @@ Item 1: at the symmetric initialization $f_{\theta^{(0)}} = 0$ and $b^{(0)} = 0$
 - [Stein's lemma, coordinate form](../../../../Probability/statistical-estimation/stein-s-lemma-and-james-stein-estimation/integral-sub-mul-pi-gaussian-real.md)
 - [Gaussian Hermite inner-product identity](hermite-gaussian-inner-product-identity.md)
 - [Hermite expansion and information exponent of a link function](hermite-expansion-and-information-exponent.md)
+
+## Proof outline
+
+Item 1: at the symmetric initialization $f_{\theta^{(0)}} = 0$ and $b^{(0)} = 0$, so $\nabla_{w_j} \mathcal{L}(\theta^{(0)}) = -\frac{2 a_j}{n} \sum_i (\hat f^*(x_i) + \epsilon_i) x_i \sigma'(w_j \cdot x_i) = -2 a_j g_n(w_j / \|w_j\|)$, and $\lambda_1 = \eta_1^{-1}$ cancels $W^{(0)}$. Item 2: by Stein's lemma, $g(w) = \mathbb{E}_x[\nabla \hat f^*(x) \sigma'(w \cdot x)] + w \, \mathbb{E}_x[\hat f^*(x) \sigma''(w \cdot x)]$, and expanding $\sigma' = \sum_k \frac{c_{k+1}}{k!} \mathrm{He}_k$ and using the orthogonality of Hermite polynomials turns each term into contractions of $\mathbb{E}_x[\nabla^k \hat f^*(x)]$, which equal $C_k$ for $k \ge 2$, $C_1 - \beta$ for $k = 1$ and $C_0 - \alpha$ for $k = 0$. Item 3: the terms with $k \ge 2$ are $O(\sqrt{r \iota^2 / d^2})$ with high probability over $w$ because $C_k$ is supported on $S^*$ (Lemma 46), the concentration of $\alpha$ and $\beta$ around $C_0$ and $C_1$ (Lemma 10) bounds the first two terms by $O(\sqrt{d \iota^{p+1}/n})$, and a uniform concentration bound $\sup_w \|g(w) - g_n(w)\| \lesssim \sqrt{d \iota^{p+1} / n}$ (Corollary 34) transfers the bound to $g_n$.
 
 ## Sources
 
