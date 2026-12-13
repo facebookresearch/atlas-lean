@@ -16,6 +16,12 @@ Then $W(R)[1/p] \to B_{\mathrm{dR}}^+$ is injective; $B_{\mathrm{dR}}^+$ is a co
 - [Teichmüller expansion of Witt vectors over a perfect ring](witt-vectors-of-a-perfect-ring.md), for $W(R)$ being a domain ($R$ is a perfect domain), so that $\xi$ is not a zero divisor in $W(R)[1/p]$, the graded pieces $\xi^n W(R)[1/p]/\xi^{n+1}$ are one-dimensional over $C$, and the $\xi$-adic completion is a complete discrete valuation ring with uniformizer $\xi$ and residue field $C$ (Fontaine–Ouyang state Lemma 6.14 as following from the definition).
 - [Fontaine's map θ and its surjectivity](fontaine-s-map-theta.md), for the $G_{K_0}$-equivariance of $\theta$, so that the Galois action preserves $(\ker \theta)^n$ and passes to the limit.
 
+## Remarks
+
+- See also on main: [The filtration of `B_dR`](../../../fontaine-s-map-and-de-rham-period-rings/fil-bde-rham.md).
+- See also on main: [Every nonzero element of `B_dR` is `u tⁿ`](../../../fontaine-s-map-and-de-rham-period-rings/exists-eq-units-mul-zpow.md).
+
 ## Sources
 
-- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §6.2.2, Definition 6.13, (6.8)–(6.9), Lemma 6.14 and Definition 6.15 (p. 141); Remark 6.16 (the two topologies, pp. 141–142).
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §4.4, (4.4.1) and the injectivity of $W(R)[1/p]$ into it from Corollary 4.4.5 (p. 59), the map $\theta_{\mathrm{dR}}^+$ (p. 60), Proposition 4.4.6 with its proof ($B_{\mathrm{dR}}^+$ is a complete discrete valuation ring with residue field $C_K$ and uniformizer any generator of $\ker \theta_{\mathbb{Q}}$, p. 60), and Definition 4.4.7 ($B_{\mathrm{dR}}$ with its $G_K$-action and filtration by the powers of the maximal ideal, p. 60).
+- For comparison, J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §6.2.2, Definition 6.13, (6.8)–(6.9), Lemma 6.14 and Definition 6.15 (p. 141); Remark 6.16 (the two topologies, pp. 141–142).

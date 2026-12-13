@@ -14,4 +14,5 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang (complete, discret
 
 ## Sources
 
-- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §5.1.2, Proposition 5.7 with its proof and (5.8) (pp. 117–118).
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §4.3, Theorem 4.3.5 with its proof (pp. 54–55; a root of a monic polynomial over $R$ is built from roots of lifts of its images under $\theta_m$, by Coleman's congruence argument and a pigeonhole selection).
+- For comparison, J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §5.1.2, Proposition 5.7 with its proof and (5.8) (pp. 117–118).
