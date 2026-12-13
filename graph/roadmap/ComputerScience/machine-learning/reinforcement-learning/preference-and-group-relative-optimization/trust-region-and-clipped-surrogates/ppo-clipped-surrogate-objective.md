@@ -1,29 +1,41 @@
-# PPO clipped surrogate objective
+# Clipped surrogate objective of proximal policy optimization
 
-The clipped surrogate of proximal policy optimization (PPO) multiplies each advantage estimate by the probability ratio between the new and old policy, clips the ratio to $[1-\epsilon, 1+\epsilon]$ in a second copy, and keeps the smaller of the two terms.
+Let $T$ be a finite batch of
+timesteps $t$, with states $s_t$, actions $a_t$ and real advantage estimates $\hat A_t$. For every
+parameter $\theta$, in any set, every state $s$ and every action $a$, let $\pi_\theta(a \mid s)$ be
+a real number, standing for the probability mass or the density of a policy, and let
+$\theta_{\mathrm{old}}$ be a parameter and $\epsilon$ a real number. With the ratio
+$r_t(\theta) = \pi_\theta(a_t \mid s_t) / \pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)$, the clipped
+surrogate objective is the function
 
-Use either a finite nonempty action set $A$ with probability mass functions, or $A=\mathbb{R}^m$ ($m\ge1$) with finite-valued Lebesgue probability densities; $\pi_\theta(a\mid s)$ denotes the mass or density accordingly. Let a nonempty finite batch of timesteps $t$ be collected by running a policy $\pi_{\theta_{\mathrm{old}}}$, with states $s_t$, actions $a_t$ and advantage estimates $\hat A_t$, and let $\hat{\mathbb{E}}_t$ denote the average over the batch. Almost surely, each sampled action has $\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t) > 0$, since its mass or density is zero only on a set of sampling probability zero; work on this event. Let $\theta$ range over an open subset of $\mathbb{R}^d$. For a parameter $\theta$ the probability ratio is $r_t(\theta) = \pi_\theta(a_t \mid s_t)/\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)$, so $r_t(\theta_{\mathrm{old}}) = 1$. The conservative surrogate is $L^{\mathrm{CPI}}(\theta) = \hat{\mathbb{E}}_t[r_t(\theta) \hat A_t]$, and for a clipping parameter $\epsilon \in (0,1)$ the **clipped surrogate objective** is
+$$L^{\mathrm{CLIP}}(\theta) = \hat{\mathbb{E}}_t\Bigl[\min\bigl(r_t(\theta)\, \hat A_t,\
+  \mathrm{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon)\, \hat A_t\bigr)\Bigr],$$
 
-$$L^{\mathrm{CLIP}}(\theta) = \hat{\mathbb{E}}_t\Bigl[\min\bigl(r_t(\theta)\, \hat A_t,\ \mathrm{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon)\, \hat A_t\bigr)\Bigr],$$
+where $\mathrm{clip}(u, a, b) = \min(\max(u, a), b)$ and $\hat{\mathbb{E}}_t$ is the average over
+the batch. A quotient by $0$ is $0$, and the average over an empty batch is $0$.
 
-where $\mathrm{clip}(u, a, b) = \min(\max(u, a), b)$. Each term equals $(1-\epsilon)\hat A_t$ when $r_t(\theta) \le 1-\epsilon$ and $\hat A_t < 0$, equals $(1+\epsilon)\hat A_t$ when $r_t(\theta) \ge 1+\epsilon$ and $\hat A_t > 0$, and equals $r_t(\theta) \hat A_t$ otherwise; where the first two cases hold with strict inequality and $\theta \mapsto r_t(\theta)$ is continuous, the term is locally constant, so its gradient in $\theta$ vanishes. PPO maximizes $L^{\mathrm{CLIP}}$ by several epochs of minibatch stochastic gradient ascent on each batch.
+In Lean $\pi_\theta(a \mid s)$ is `π θ s a`, for `π : Θ → S → A → ℝ`, and the average is
+`Finset.expect`.
 
-## Depends on
+## Remarks
 
-- [Advantage function](../../performance-difference-lemma/advantage.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Termwise $\min(r_t \hat A_t, \mathrm{clip}(r_t, 1-\epsilon, 1+\epsilon)\hat A_t) \le r_t \hat A_t$, so $L^{\mathrm{CLIP}} \le L^{\mathrm{CPI}}$, with equality at $\theta_{\mathrm{old}}$ and the same gradient there; this is the sense of PPO's description of the objective as a pessimistic (lower) bound, which concerns the surrogate $L^{\mathrm{CPI}}$, not the return of the updated policy. $L^{\mathrm{CPI}}$ is an importance-sampled estimate of the [local surrogate](local-surrogate-of-the-expected-return.md) up to a constant, and clipping is a heuristic replacement for the KL penalty or constraint of trust region methods: unlike the [trust-region policy improvement bound](trust-region-policy-improvement-bound.md), no monotonic improvement guarantee comes with maximizing $L^{\mathrm{CLIP}}$. Wang, He and Tan show that gradient steps on $L^{\mathrm{CLIP}}$ can push a ratio that already lies outside the clipping range further out (their Theorem 2), and that keeping the sampled ratio inside the range does not bound the KL divergence ([ratio clipping does not bound the KL divergence](ratio-clipping-does-not-bound-kl-divergence.md)).
-
-For language models, the same objective is applied per token with ratios $\pi_\theta(o_t \mid q, o_{<t})/\pi_{\theta_{\mathrm{old}}}(o_t \mid q, o_{<t})$ and averaged over the tokens of each output; [GRPO](../group-relative-policy-optimization/grpo-clipped-surrogate-objective.md) replaces the learned advantage by a group-relative one.
+The source's claims beyond the statement above. Schulman and coauthors write: "Let $r_t(\theta)$ denote the probability ratio
+$r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)}$, so
+$r(\theta_{\mathrm{old}}) = 1$." (Section 3, p. 3), "where epsilon is a hyperparameter, say,
+$\epsilon = 0.2$." (Section 3, p. 3) and "Finally, we take the minimum of the clipped and unclipped
+objective, so the final objective is a lower bound (i.e., a pessimistic bound) on the unclipped
+objective. With this scheme, we only ignore the change in probability ratio when it would make the
+objective improve, and we include it when it makes the objective worse. Note that
+$L^{CLIP}(\theta) = L^{CPI}(\theta)$ to first order around $\theta_{\mathrm{old}}$ (i.e., where
+$r = 1$), however, they become different as $\theta$ moves away from $\theta_{\mathrm{old}}$."
+(Section 3, p. 3), where $L^{CPI}$ is the unclipped objective of equation (6). On the batch:
+"Here, the expectation $\hat{\mathbb{E}}_t[\dots]$ indicates the empirical average over a finite
+batch of samples, in an algorithm that alternates between sampling and optimization." (Section 2.1,
+p. 2) and "Each iteration, each of $N$ (parallel) actors collect
+$T$ timesteps of data. Then we construct the surrogate loss on these $NT$ timesteps of data, and
+optimize it with minibatch SGD (or usually for better performance, Adam [KB14]), for $K$ epochs."
+(Section 5, p. 5). The source is an unrefereed preprint.
 
 ## Sources
 
-- J. Schulman, F. Wolski, P. Dhariwal, A. Radford and O. Klimov, *Proximal Policy Optimization Algorithms*, preprint, arXiv:1707.06347v2, Section 3, equations (6) and (7), and Section 5.
-- Y. Wang, H. He and X. Tan, *Truly Proximal Policy Optimization*, Proceedings of the 35th Conference on Uncertainty in Artificial Intelligence (UAI 2019), PMLR 115, Section 4, equations (4) and (7a) to (7b), and Theorem 2. [publisher page](https://proceedings.mlr.press/v115/wang20b.html)
-- Y. Mroueh, N. Dupuis, B. Belgodere, A. Nitsure, M. Rigotti, K. Greenewald, J. Navratil, J. Ross and J. Rios, *Revisiting Group Relative Policy Optimization: Insights into On-Policy and Off-Policy Training*, International Conference on Learning Representations (ICLR 2026), Section 2 (PPO-style clipped objective restated). [PDF](https://proceedings.iclr.cc/paper_files/paper/2026/file/b4008025c2182bfe16fcc8566ee14d64-Paper-Conference.pdf)
+- J. Schulman, F. Wolski, P. Dhariwal, A. Radford and O. Klimov, *Proximal Policy Optimization Algorithms*, preprint, arXiv:1707.06347v2, 2017, Section 2.1 (the empirical average $\hat{\mathbb{E}}_t$ over a finite batch), Section 3 (the ratio $r_t$ and equation (7)) and Section 5.
