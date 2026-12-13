@@ -10,6 +10,7 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Exp
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
+import MathlibExt.RingTheory.PowerSeries.ExponentialDifferentialEquation
 import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc
 import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
 
@@ -29,47 +30,6 @@ uses uniqueness with a prescribed constant coefficient.
 -/
 
 namespace MetaMathlibExt
-
-private theorem eq_of_linear_derivative {R : Type*} [CommRing R] [Algebra ℚ R]
-    (a f g : PowerSeries R) (hf : PowerSeries.derivative f = a * f)
-    (hg : PowerSeries.derivative g = a * g)
-    (h0 : PowerSeries.constantCoeff f = PowerSeries.constantCoeff g) : f = g := by
-  classical
-  apply PowerSeries.ext
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    cases n with
-    | zero => simpa only [PowerSeries.coeff_zero_eq_constantCoeff] using h0
-    | succ n =>
-      have hp : PowerSeries.coeff n (a * f) = PowerSeries.coeff n (a * g) := by
-        rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
-        apply Finset.sum_congr rfl
-        intro p hp
-        have hpn := Finset.mem_antidiagonal.mp hp
-        rw [ih p.2 (by omega)]
-      have h := congrArg (PowerSeries.coeff n) hf
-      have h' := congrArg (PowerSeries.coeff n) hg
-      rw [PowerSeries.coeff_derivative] at h h'
-      have he : PowerSeries.coeff (n + 1) f * (n + 1) =
-          PowerSeries.coeff (n + 1) g * (n + 1) := h.trans (hp.trans h'.symm)
-      have hu : IsUnit (n + 1 : R) := by
-        have hq : IsUnit (n + 1 : ℚ) := isUnit_iff_ne_zero.mpr (by positivity)
-        simpa only [map_add, map_natCast, map_one] using hq.map (algebraMap ℚ R)
-      exact hu.mul_right_cancel he
-
-private theorem eq_subst_exp_of_derivative {R : Type*} [CommRing R] [Algebra ℚ R]
-    (F A : PowerSeries R) (hF : PowerSeries.constantCoeff F = 0)
-    (hA : PowerSeries.constantCoeff A = 1)
-    (hd : PowerSeries.derivative A = PowerSeries.derivative F * A) :
-    A = PowerSeries.subst F (PowerSeries.exp R) := by
-  apply eq_of_linear_derivative (PowerSeries.derivative F) A _ hd
-  · rw [PowerSeries.derivative_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hF),
-      PowerSeries.derivative_exp, mul_comm]
-  · rw [hA]
-    symm
-    exact (PowerSeries.constantCoeff_subst_of_constantCoeff_zero hF
-      (PowerSeries.exp R)).trans (by simp)
 
 private theorem weighted_convolution {R α β : Type*} [CommRing R]
     (s : Finset α) (t : Finset β) (e : α → ℕ) (f : β → ℕ)
@@ -324,7 +284,7 @@ public theorem rMinusAssociatedPermEGF_eq_exp {R : Type*} [CommRing R] [Algebra 
         (PowerSeries.exp R)
     := by
   rw [← circularRMinusPermEGF_eq x r (by omega)]
-  apply eq_subst_exp_of_derivative
+  apply PowerSeries.eq_subst_exp_of_derivative
   · rw [← PowerSeries.coeff_zero_eq_constantCoeff]
     simp [coeff_permExcedanceCycleEGF]
   · have hp : IsRMinusAssociatedCyclePerm r 0 (1 : Equiv.Perm (Fin 0)) := by
