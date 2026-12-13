@@ -1,26 +1,30 @@
 # Threshold for cooperation under multilevel replicator dynamics
 
-**Model.** Groups contain cooperators (fraction $x$) and defectors; individuals reproduce at rates $\pi_C(x), \pi_D(x)$ and groups at rate $G(x)$, all continuously differentiable on $[0,1]$, with an individual advantage to defect $\pi_D(x) > \pi_C(x)$ and a collective advantage $G(1) > G(0)$. In the limit of many large groups, the density $f(t, x)$ of group compositions satisfies
+**Model.** Groups contain cooperators (fraction $x$) and defectors; individuals reproduce at rates $\pi_C(x), \pi_D(x)$ and groups at rate $G(x)$, all continuously differentiable on $[0,1]$, with an individual advantage to defect $\pi_D(x) > \pi_C(x)$ for $x \in [0,1]$ and a collective advantage $G(1) > G(0)$. Group compositions evolve by the multilevel equation, written for densities as
 
 $$\partial_t f(t, x) = -\partial_x\big[x(1-x)\big(\pi_C(x) - \pi_D(x)\big) f(t, x)\big] + \lambda\, f(t, x)\Big[G(x) - \int_0^1 G(y) f(t, y)\, dy\Big],$$
 
-where $\lambda > 0$ is the relative strength of among-group to within-group selection.
+where $\lambda > 0$ is the relative strength of among-group to within-group selection; the equation is taken in the following weak sense. The initial law $\mu_0 = f_0\,dx$ is absolutely continuous, and the solution is a family of probability measures $\mu_t$ on $[0,1]$, $t \ge 0$, with $\mu_0$ at $t = 0$, that solves the equation weakly against $C^1$ test functions: for every continuously differentiable $\varphi$ and every $t \ge 0$,
 
-**Hölder exponent.** The initial density $f_0$ has Hölder exponent $\theta > 0$ at $x = 1$ if $\int_{1-y}^{1} f_0(z)\,dz \,/\, y^{\Theta}$ tends to $0$ for $\Theta < \theta$, to a positive constant for $\Theta = \theta$ and to $\infty$ for $\Theta > \theta$ as $y \to 0$ (e.g. $f_0(x) = \theta(1-x)^{\theta-1}$); small $\theta$ means many nearly fully cooperative groups initially.
+$$\frac{d}{dt}\int \varphi\, d\mu_t = \int \Big[x(1-x)\big(\pi_C(x) - \pi_D(x)\big)\varphi'(x) + \lambda\Big(G(x) - \int G\, d\mu_t\Big)\varphi(x)\Big]\, d\mu_t(x),$$
+
+the derivative in $t$ being taken within $[0, \infty)$, so from the right at $t = 0$. Convergence of $\mu_t$ to a measure $\nu$ as $t \to \infty$ means weak convergence: $\int g\, d\mu_t \to \int g\, d\nu$ for every bounded continuous $g$.
+
+**Hölder exponent.** The initial law $\mu_0$ has Hölder exponent $\theta = \inf\{\Theta \ge 0 : \mu_0([1-y, 1]) \,/\, y^{\Theta}$ tends to a finite positive limit as $y \to 0^+\}$ at $x = 1$, and $\theta > 0$.
 
 **Theorem.** Let
 
 $$\lambda^* = \frac{\theta\,\big(\pi_D(1) - \pi_C(1)\big)}{G(1) - G(0)} .$$
 
-If $\lambda \le \lambda^*$, $f(t, \cdot)$ converges to $\delta_0$ (all groups become pure defectors). If $\lambda > \lambda^*$, $f(t, \cdot)$ converges to a steady-state density $f_\theta^\lambda$ with positive cooperation, and the mean collective payoff converges to
+If $\lambda \le \lambda^*$, $\mu_t$ converges weakly to $\delta_0$ (all groups become pure defectors). If $\lambda > \lambda^*$, $\mu_t$ converges weakly to a probability measure $\nu$ on $[0,1]$ that is absolutely continuous, solves the stationary weak equation
 
-$$\langle G\rangle_{f_\theta^\lambda} = G(1) - \frac{\theta}{\lambda}\big(\pi_D(1) - \pi_C(1)\big) = \frac{\lambda^*}{\lambda} G(0) + \Big(1 - \frac{\lambda^*}{\lambda}\Big) G(1).$$
+$$\int \Big[x(1-x)\big(\pi_C(x) - \pi_D(x)\big)\varphi'(x) + \lambda\Big(G(x) - \int G\, d\nu\Big)\varphi(x)\Big]\, d\nu(x) = 0 \quad \text{for every } C^1 \text{ function } \varphi,$$
 
-**Shadow of lower-level selection.** The long-run mean payoff never exceeds $G(1)$, even as $\lambda \to \infty$. For the pairwise game with payoffs $b - c + d$ (mutual cooperation), $-c$, $b$, $0$, one has $\pi_C(x) = (b+d)x - c$, $\pi_D(x) = bx$, $G(x) = (b-c)x + dx^2$, a prisoner's dilemma for $c - b < d < c$, and $\lambda^*_{PD} = \theta(c - d)/(b - c + d)$. If $d < -(b-c)/2$, $G$ is maximized at the interior composition $x^* = (b-c)/(-2d) < 1$, which multilevel selection can never attain.
+and has $\int x\, d\nu > 0$; moreover $\int G\, d\mu_t \to G(1) - (\theta/\lambda)\big(\pi_D(1) - \pi_C(1)\big)$, and
 
-## Expansion
+$$\langle G\rangle_\nu = \int G\, d\nu = G(1) - \frac{\theta}{\lambda}\big(\pi_D(1) - \pi_C(1)\big) = \frac{\lambda^*}{\lambda} G(0) + \Big(1 - \frac{\lambda^*}{\lambda}\Big) G(1).$$
 
-The threshold balances the two forces at the all-cooperator composition: near $x = 1$, within-group selection drains groups toward defection at rate $\pi_D(1) - \pi_C(1)$ (the linearization of the replicator vector field at $x = 1$), while among-group selection amplifies near-cooperative groups at rate $\lambda(G(1) - \langle G\rangle)$, which is at most $\lambda(G(1) - G(0))$ when the population is mostly defectors. The density of groups within distance $y$ of $x = 1$ scales like $y^\theta$, and the characteristics push mass away from $x = 1$ exponentially, so mass near full cooperation persists iff the amplification beats $\theta$ times the drain, i.e. $\lambda > \lambda^*$. At steady state the same balance pins the mean payoff: $\lambda(G(1) - \langle G\rangle) = \theta(\pi_D(1) - \pi_C(1))$. Because the PDE favours groups only through comparison with $G(1)$ at the within-group equilibrium $x = 1$, an interior payoff optimum is invisible to among-group selection.
+**Shadow of lower-level selection.** In the second case, $\langle G\rangle_\nu \le G(1)$; and $G(1) - (\theta/\lambda)\big(\pi_D(1) - \pi_C(1)\big) \to G(1)$ as $\lambda \to \infty$.
 
 ## Sources
 

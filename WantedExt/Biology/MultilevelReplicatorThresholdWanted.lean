@@ -59,7 +59,7 @@ to defect (`πC x < πD x` for `x ∈ [0, 1]`) and a collective advantage to coo
 (`G 0 < G 1`). Let `θ > 0` be the Hölder exponent of the initial density `f₀` near the
 fully cooperative composition `x = 1`, and `λ > 0` the relative strength of among-group
 to within-group selection. Densities are written as measures: the initial law is
-`μ₀ = f₀ dx` with `μ₀ ≪ volume`, the solution is `μ t = f(t, ·) dx`, and it satisfies
+`μ₀ = f₀ dx` with `μ₀ ≪ volume`, the solution satisfies
 the multilevel PDE `∂f/∂t = -∂/∂x[x(1-x)(πC - πD)f] + λf[G - ⟨G⟩]` in the weak sense
 tested against `C¹` functions. With threshold `λ* = θ(πD 1 - πC 1)/(G 1 - G 0)`, as
 `t → ∞`:
