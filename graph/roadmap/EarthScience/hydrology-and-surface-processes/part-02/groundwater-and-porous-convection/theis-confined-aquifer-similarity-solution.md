@@ -12,9 +12,9 @@ The theorem has three parts.
 
 1. The function
 
-$$s(r,t)=\frac{Q}{4\pi T}W(u),\qquad u=\frac{r^2S}{4Tt},\qquad W(u)=\int_u^{\infty}\frac{e^{-y}}{y}\,dy,$$
+    $$s(r,t)=\frac{Q}{4\pi T}W(u),\qquad u=\frac{r^2S}{4Tt},\qquad W(u)=\int_u^{\infty}\frac{e^{-y}}{y}\,dy,$$
 
-is $C^{\infty}$ on $r>0,t>0$ and satisfies the equation together with all three conditions. The initial and far-field conditions hold as limits as $t\to0^+$ for fixed $r>0$ and as $r\to\infty$ for fixed $t>0$.
+    is $C^{\infty}$ on $r>0,t>0$ and satisfies the equation together with all three conditions. The initial and far-field conditions hold as limits as $t\to0^+$ for fixed $r>0$ and as $r\to\infty$ for fixed $t>0$.
 
 2. It is the unique solution of the form $s=F(u)$ with $F\in{C^2(0,\infty)}$ and $F(u)\to0$ as $u\to\infty$. The substitution reduces the equation to $uF''+(1+u)F'=0$, so $F'=Ce^{-u}/u$, and the well condition forces $C=-Q/(4\pi T)$.
 

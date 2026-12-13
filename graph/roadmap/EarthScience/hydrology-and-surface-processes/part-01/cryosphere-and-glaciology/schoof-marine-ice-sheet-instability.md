@@ -15,7 +15,9 @@ $$q(0,t)=0,\qquad h(x_g,t)=h_f(x_g),\qquad q(x_g,t)=q_g(x_g).$$
 The theorem states three things.
 
 1. A steady state with grounding line at $x_g>0$ exists only if $q_g(x_g)=\mathcal{A}(x_g)$.
+
 2. A steady state with $q_g'(x_g)\neq{a(x_g)}$ is linearly stable if $q_g'(x_g)>a(x_g)$ and linearly unstable if $q_g'(x_g)<a(x_g)$.
+
 3. Since
 
 $$q_g'(x)=\frac{m+n+3}{m+1}\,\frac{\rho_w}{\rho_i}\,\frac{q_g(x)}{h_f(x)}\,b'(x),$$

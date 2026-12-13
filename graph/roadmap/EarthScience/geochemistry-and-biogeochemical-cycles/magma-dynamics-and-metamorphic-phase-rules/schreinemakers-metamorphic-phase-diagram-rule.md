@@ -13,9 +13,9 @@ Then $\dim\mathcal{R}=2$. For each $i$ there is, up to scaling, a unique reactio
 
 1. The set where the $c+1$ phases other than $i$ coexist is the zero set of $\Delta G^{(i)}=\sum_k\nu^{(i)}_kG_k$. This set, the univariant curve $(i)$, is a $C^2$ curve through $(P_0,T_0)$ with Clapeyron slope
 
-$$\frac{dP}{dT}=\frac{\sum_k\nu^{(i)}_kS_k}{\sum_k\nu^{(i)}_kV_k},$$
+    $$\frac{dP}{dT}=\frac{\sum_k\nu^{(i)}_kS_k}{\sum_k\nu^{(i)}_kV_k},$$
 
-and the $c+2$ tangent lines are pairwise distinct.
+    and the $c+2$ tangent lines are pairwise distinct.
 
 2. The point $(P_0,T_0)$ splits curve $(i)$ into two half-curves tangent to opposite rays. On the stable half, the coexisting phases satisfy $G_i>\boldsymbol{\mu}\cdot\mathbf{x}_i$ for their common chemical-potential vector $\boldsymbol{\mu}$, so phase $i$ is metastable. On the metastable extension, $G_i<\boldsymbol{\mu}\cdot\mathbf{x}_i$, so phase $i$ is a stable phase there and the $(i)$ reaction is metastable.
 
