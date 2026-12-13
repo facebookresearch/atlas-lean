@@ -107,9 +107,10 @@ public theorem straighten_mk (p : D) (t : I) (v : E) (hv : v ≠ 0) (e : mk ℝ 
   unfold straighten; exact second_mk t p v hv e
 
 /-- **Orthogonal pairs are a strong deformation retract of distinct ordered real lines.**
-At time zero the motion is the identity. At time one the second line is perpendicular to
-the first. Every ordered pair already perpendicular stays fixed at every time, and the
-first line stays fixed for every input pair.
+For a pair $(L,[v])$, let $P_L$ be orthogonal projection onto $L$. The motion
+$(L,[v])\mapsto(L,[v-tP_Lv])$ is the identity at time zero and takes the second line
+into $L^\perp$ at time one. It fixes the first line throughout and fixes every pair
+that is already orthogonal.
 
 Source: Derived in connection with the even-dimensional assertions posed as an exercise
 in A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),

@@ -10,6 +10,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import MathlibExt.Topology.Algebra.Projectivization
 public import Mathlib.Analysis.Normed.Module.Ball.Action
+import Mathlib.Geometry.Manifold.Instances.Sphere
 import MathlibExt.Geometry.Manifold.HairyBall
 import MathlibExt.Topology.Homotopy.SphereSimplyConnected
 import Mathlib.Topology.Covering.Quotient
@@ -103,20 +104,16 @@ edition, §2.2, Exercise 2, p. 155. -/
 public theorem radial_line (k : ℕ) (dim : Module.finrank ℝ E = 2 * k + 1) (L : C(S, ℙ ℝ E)) :
     ∃ x : S, L x = mk ℝ x.val (ne_zero_of_mem_unit_sphere x) := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
-  obtain ⟨u, hu⟩ := exists_ne (0 : E)
-  let a : S := (homeomorphUnitSphereProd E ⟨u, hu⟩).1
+  obtain ⟨a⟩ : Nonempty S := NormedSpace.sphere_nonempty_rclike (𝕜 := ℝ) zero_le_one
   by_cases h : k = 0
   · have d : Module.finrank ℝ E = 1 := by omega
     obtain ⟨r, hr⟩ := (finrank_eq_one_iff_of_ne_zero' a.val (ne_zero_of_mem_unit_sphere a)).mp d
       (L a).rep
     exact ⟨a, (mk_rep (L a)).symm.trans ((mk_eq_mk_iff' ..).mpr ⟨r, hr⟩)⟩
   · have : SimplyConnectedSpace S := simplyConnectedSpace_sphere_of_three_le_finrank (by omega)
-    have : LocallyPathConnectedSpace ({0}ᶜ : Set E) :=
-      (isClosed_singleton (X := E) (x := 0)).isOpen_compl.locallyPathConnectedSpace
-    have : LocallyPathConnectedSpace (S × Ioi (0 : ℝ)) :=
-      (homeomorphUnitSphereProd E).locallyPathConnectedSpace
+    have : Fact (Module.finrank ℝ E = 2 * k + 1) := ⟨dim⟩
     have : LocallyPathConnectedSpace S :=
-      (isQuotientMap_fst (Y := Ioi (0 : ℝ))).locallyPathConnectedSpace
+      ChartedSpace.locallyPathConnectedSpace (EuclideanSpace ℝ (Fin (2 * k))) S
     obtain ⟨v, hv⟩ := (cover (E := E)).surjective (L a)
     obtain ⟨F, ⟨_, lifts⟩, _⟩ := (cover (E := E)).isCoveringMap.existsUnique_continuousMap_lifts
       L a v hv
