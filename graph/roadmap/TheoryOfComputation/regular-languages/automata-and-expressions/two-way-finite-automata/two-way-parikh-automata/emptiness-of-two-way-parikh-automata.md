@@ -8,16 +8,6 @@ A *two-way Parikh automaton* of dimension $d$ over $\Sigma$ is a triple $P=(A,\l
 
 By contrast, emptiness is PSPACE-complete for deterministic and for bounded-visit two-way Parikh automata, and non-emptiness is NP-complete for $k$-visit ones with $k$ fixed, so emptiness is coNP-complete there (one-way Parikh automata being the case $k=1$); two-way deterministic Parikh automata are effectively equivalent to unambiguous one-way ones, and their inclusion, universality and equivalence problems are coNEXPTIME-complete, while these problems are undecidable for one-way nondeterministic Parikh automata (Klaedtke and Rueß).
 
-## Depends on
-
-- [Semilinear set of vectors](../../../../context-free-languages/closure-and-pumping/parikh-images-and-semilinear-sets/is-semilinear.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-- [Some multi-stack machine has an undecidable halting set](../../../../computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-
 ## Expansion
 
 The reduction is from solvability in $\mathbb N$ of systems of polynomial equations $p_1=p_2$ with natural coefficients (Hilbert's tenth problem). For each polynomial $p$, words over an alphabet with letters $0_x$ for the variables and $1_{p'}$ for the subpolynomials $p'$ of $p$ encode a valuation $\nu$ by the number of $0_x$'s and a value by the number of $1_p$'s. By induction on $p$, a two-way Parikh automaton accepts exactly the correct encodings: for a sum it checks the two summands in separate passes and then counts letters in fresh dimensions with a linear constraint, and for a product it makes a nondeterministically chosen number $k$ of passes, adding the number of $1_{p_2}$'s to a counter on each pass, and requires $k$ to equal the number of $1_{p_1}$'s and the counter to equal the number of $1_{p_1\times p_2}$'s. Combining the automata for both sides of each equation gives one accepting a word iff the system has a solution.
