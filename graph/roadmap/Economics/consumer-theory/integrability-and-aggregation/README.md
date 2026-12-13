@@ -1,7 +1,7 @@
-# Integrability and Aggregation
+# Integrability and aggregation
 
-This chapter collects two classical results on demand systems. The integrability theorem characterizes the demand functions that arise from maximizing a utility function subject to a budget constraint, and Gorman's aggregation theorem characterizes the individual preferences for which aggregate demand depends on the income distribution only through aggregate income.
+Two classical results on demand systems. The integrability theorem gives conditions under which a demand function arises from maximizing a utility function subject to a budget constraint, and Gorman's aggregation theorem characterizes the individual preferences for which aggregate demand depends on the income distribution only through aggregate income.
 
-- [Demand Functions and the Slutsky Matrix](demand-functions-and-slutsky-matrix.md)
-- [Hurwicz–Uzawa Integrability Theorem](hurwicz-uzawa-integrability-theorem.md)
-- [Gorman's Polar Form Exact Linear Aggregation Theorem](gorman-polar-form-aggregation.md)
+- [Demand functions and the Slutsky matrix](demand-functions-and-slutsky-matrix.md)
+- [Hurwicz–Uzawa integrability theorem](hurwicz-uzawa-integrability-theorem.md)
+- [Gorman's aggregation theorem: exact aggregation and the polar form](gorman-polar-form-aggregation.md)

@@ -1,10 +1,6 @@
-# Regular Input Requirement Sets and the Cost Correspondence
+# Regular input requirement sets and the cost correspondence
 
-A technology with $n$ inputs and $m$ outputs can be described by the sets of input vectors that are able to produce each output vector. Its cost function and cost correspondence record the cheapest way of producing each output at given input prices.
-
-## Definitions
-
-Let $Y \subseteq \mathbb{R}^m_{+}$ be a set of output vectors.
+Let $Y \subseteq \mathbb{R}^m_{+}$ be a set of output vectors, and consider technologies with $n$ inputs.
 
 - An **input requirement correspondence** on $Y$ assigns to each $y \in Y$ a set $L(y) \subseteq \mathbb{R}^n_{+}$, the input vectors that can produce $y$.
 - $L$ is **regular** if, for all $y, y' \in Y$:
@@ -25,6 +21,8 @@ Let $Y \subseteq \mathbb{R}^m_{+}$ be a set of output vectors.
 
     which is nonempty, convex and compact.
 
+## Remarks
+
 For a single output produced by a production function $\Phi : \mathbb{R}^n_{+} \to \mathbb{R}$, the sets $L(y) = \lbrace x : \Phi(x) \ge y \rbrace$ form a regular correspondence on the outputs $y$ for which they are nonempty whenever $\Phi$ is upper semicontinuous, nondecreasing and quasiconcave; $C$ is then the [cost function](../cost-function/cost-fn.md) of $\Phi$.
 
 ## Depends on
@@ -33,5 +31,6 @@ For a single output produced by a production function $\Phi : \mathbb{R}^n_{+} \
 
 ## Sources
 
-- W. E. Diewert, "Duality approaches to microeconomic theory", in *Handbook of Mathematical Economics*, Vol. 2, Ch. 12, pp. 535–599, 1982, [doi:10.1016/s1573-4382(82)02007-4](https://doi.org/10.1016/s1573-4382(82)02007-4).
-- Ronald W. Shephard, *Theory of Cost and Production Functions*, Princeton University Press, 1970.
+- W. E. Diewert, "Duality approaches to microeconomic theory", Ch. 12 of *Handbook of Mathematical Economics*, Vol. 2, 1982, pp. 535–599, [doi:10.1016/s1573-4382(82)02007-4](https://doi.org/10.1016/s1573-4382(82)02007-4), pp. 537–545 (duality between cost and production functions).
+- Ronald W. Shephard, *Theory of Cost and Production Functions*, Princeton University Press, 1970, Ch. 9 (production correspondences, pp. 178–222).
+- Andreu Mas-Colell, Michael D. Whinston and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, Section 5.C, Proposition 5.C.2 (pp. 140–141).

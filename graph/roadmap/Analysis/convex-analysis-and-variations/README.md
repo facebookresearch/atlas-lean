@@ -32,6 +32,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Convex hulls of finite sets](convex-hulls-of-finite-sets/README.md)
 - [Polar sets](polar-sets/README.md)
 - [Quadratic clustering with pairwise fusion](quadratic-clustering-with-pairwise-fusion/README.md)
+- [Quasiconcave programming](quasiconcave-programming/README.md)
 - [Rational LP gap checker](rational-lp-gap-checker/README.md)
 - [Real distributions on a finite type from weight functions](real-distributions-on-a-finite-type-from-weight/README.md)
 - [Random reshuffling](random-reshuffling/README.md)

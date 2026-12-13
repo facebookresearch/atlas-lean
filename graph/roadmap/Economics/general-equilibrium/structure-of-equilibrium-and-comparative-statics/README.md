@@ -5,4 +5,5 @@ How equilibria depend on the fundamentals: the equilibrium manifold and its test
 - [Equilibrium manifold and testable restrictions](equilibrium-manifold-and-testable-restrictions/README.md)
 - [Hedonic markets](hedonic-markets/README.md)
 - [Comparative statics under uncertainty](comparative-statics-under-uncertainty/README.md)
+- [Monotone comparative statics](monotone-comparative-statics/README.md)
 - [Determinacy with infinitely many commodities](determinacy-with-infinitely-many-commodities/README.md)

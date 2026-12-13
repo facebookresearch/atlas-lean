@@ -1,8 +1,4 @@
-# Supermodularity, Single Crossing, and Lattices
-
-These order-theoretic notions underlie monotone comparative statics: they compare sets of maximizers and express complementarity between choice variables and parameters without any differentiability.
-
-## Definitions
+# Supermodularity, single crossing and lattices
 
 Let $(X, \le)$ and $(T, \le)$ be partially ordered sets.
 
@@ -21,12 +17,10 @@ Let $(X, \le)$ and $(T, \le)$ be partially ordered sets.
 - A function $f : X \to \mathbb{R}$ on a lattice is **quasisupermodular** if, for all $x, y \in X$, $f(x) \ge f(x \wedge y)$ implies $f(x \vee y) \ge f(y)$, and $f(x) > f(x \wedge y)$ implies $f(x \vee y) > f(y)$.
 - A function $f : X \times T \to \mathbb{R}$ satisfies the **single crossing property** in $(x; t)$ if, for all $x \le x'$ in $X$ and all $t \le t'$ in $T$, $f(x', t) \ge f(x, t)$ implies $f(x', t') \ge f(x, t')$, and $f(x', t) > f(x, t)$ implies $f(x', t') > f(x, t')$.
 
-## Elementary consequences
+## Remarks
 
-- A supermodular function is quasisupermodular: if $f(x) \ge f(x \wedge y)$, then $f(x \vee y) \ge f(x) + f(y) - f(x \wedge y) \ge f(y)$, and the same chain gives the strict implication.
-- Increasing differences imply the single crossing property: the difference $f(x', t') - f(x, t')$ is at least $f(x', t) - f(x, t)$, so it is nonnegative, respectively positive, whenever the latter is.
+These order-theoretic notions underlie monotone comparative statics: they compare sets of maximizers and express complementarity between choice variables and parameters without any differentiability. Supermodularity and increasing differences imply their ordinal counterparts, quasisupermodularity and the single crossing property; see [Supermodular functions are quasisupermodular](supermodular-implies-quasisupermodular.md) and [Increasing differences imply the single crossing property](increasing-differences-implies-single-crossing.md).
 
 ## Sources
 
-- Donald M. Topkis, "Minimizing a Submodular Function on a Lattice", *Operations Research* 26(2):305–321, 1978, [doi:10.1287/opre.26.2.305](https://doi.org/10.1287/opre.26.2.305).
-- Paul Milgrom and Chris Shannon, "Monotone Comparative Statics", *Econometrica* 62(1):157–180, 1994, [doi:10.2307/2951479](https://doi.org/10.2307/2951479).
+- Paul Milgrom and Chris Shannon, "Monotone Comparative Statics", *Econometrica* 62(1):157–180, 1994, [doi:10.2307/2951479](https://doi.org/10.2307/2951479), Section 2 (lattices and the strong set order, p. 159; the single crossing property, p. 160; quasisupermodularity, p. 162) and Section 3 (supermodularity and increasing differences, p. 164).

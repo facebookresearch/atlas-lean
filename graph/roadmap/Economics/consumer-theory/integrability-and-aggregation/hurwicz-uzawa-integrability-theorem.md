@@ -1,10 +1,6 @@
-# Hurwicz–Uzawa Integrability Theorem
+# Hurwicz–Uzawa integrability theorem
 
-The integrability problem, going back to Antonelli (1886), asks which demand functions arise from utility maximization. Hurwicz and Uzawa (1971) gave a global answer: symmetry and negative semidefiniteness of the Slutsky matrix, together with budget balance and a local bound on income effects, are sufficient.
-
-## Statement
-
-Let $h : \Omega \to \mathbb{R}^n_{+}$ be a continuously differentiable demand function, with Slutsky matrix $S$ as in [Demand Functions and the Slutsky Matrix](demand-functions-and-slutsky-matrix.md), such that:
+Let $h : \Omega \to \mathbb{R}^n_{+}$ be a continuously differentiable demand function, with Slutsky matrix $S$ as in [Demand functions and the Slutsky matrix](demand-functions-and-slutsky-matrix.md), such that:
 
 1. (budget balance) $p \cdot h(p,m) = m$ for all $(p,m) \in \Omega$;
 2. (homogeneity) $h$ is homogeneous of degree zero;
@@ -16,15 +12,15 @@ Let $h : \Omega \to \mathbb{R}^n_{+}$ be a continuously differentiable demand fu
 
 Then there exists an upper semicontinuous, nondecreasing, quasiconcave utility function $u : \mathbb{R}^n_{+} \to \mathbb{R}$ such that, for every $(p,m) \in \Omega$, $h(p,m)$ is the unique maximizer of $u$ over $B(p,m)$; that is, $u$ rationalizes $h$.
 
-Condition 2 is not independent of the others: budget balance and symmetry of the Slutsky matrix already imply that $h$ is homogeneous of degree zero. It is listed because the proof uses it directly.
+## Remarks
+
+The integrability problem, going back to Antonelli (1886), asks which demand functions arise from utility maximization. Hurwicz and Uzawa (1971) gave a global answer: symmetry and negative semidefiniteness of the Slutsky matrix, together with budget balance and a local bound on income effects, are sufficient. Mas-Colell, Whinston and Green (Section 3.H) follow their approach.
+
+Condition 2 is not independent of the others: budget balance and symmetry of the Slutsky matrix already imply homogeneity of degree zero (Jehle and Reny, Theorem 2.5). Differentiating budget balance in $p_j$ and in $m$ gives $\sum_i p_i S_{ij} = 0$ for every $j$; symmetry turns this into $\sum_j S_{ij}\, p_j = 0$, which by budget balance reads $\sum_j p_j\, \partial h_i / \partial p_j + m\, \partial h_i / \partial m = 0$, Euler's identity for degree-zero homogeneity along each ray $\lambda \mapsto (\lambda p, \lambda m)$. The condition is listed because the proof uses it directly.
 
 ## Depends on
 
-- [Demand Functions and the Slutsky Matrix](demand-functions-and-slutsky-matrix.md)
-
-## Proof depends on
-
-- [Demand Functions and the Slutsky Matrix](demand-functions-and-slutsky-matrix.md)
+- [Demand functions and the Slutsky matrix](demand-functions-and-slutsky-matrix.md)
 
 ## Expansion
 
@@ -34,7 +30,11 @@ A proof must establish the following steps.
 
     $$\frac{\partial \mu}{\partial p_j}(p) = h_j\bigl(p, \mu(p)\bigr), \qquad j = 1, \dots, n, \qquad \mu(p^0) = m^0,$$
 
-    has a unique solution $\mu(\cdot\,; p^0, m^0)$ defined on all of $\mathbb{R}^n_{++}$. Locally this is the Frobenius integrability theorem: differentiating $h_j\bigl(p, \mu(p)\bigr)$ in $p_k$ along a solution gives $S_{jk}\bigl(p, \mu(p)\bigr)$, so the mixed second derivatives of $\mu$ agree exactly when $S$ is symmetric, and symmetry makes the system completely integrable. Globally, restricting to a path $t \mapsto p(t)$ from $p^0$ turns the system into the ordinary differential equation $\frac{d}{dt}\mu(p(t)) = h\bigl(p(t), \mu(p(t))\bigr) \cdot p'(t)$, whose solutions exist and are unique by the Picard–Lindelöf theorem because $h$ is continuously differentiable; symmetry makes the value at the endpoint independent of the path in the convex set $\mathbb{R}^n_{++}$, and the bound on income effects, a Lipschitz bound in $m$ that is uniform near each price, keeps solutions from escaping in finite time.
+    has a unique solution $\mu(\cdot\,; p^0, m^0)$ defined on all of $\mathbb{R}^n_{++}$. Locally this is the Frobenius integrability theorem: differentiating $h_j\bigl(p, \mu(p)\bigr)$ in $p_k$ along a solution gives $S_{jk}\bigl(p, \mu(p)\bigr)$, so the mixed second derivatives of $\mu$ agree exactly when $S$ is symmetric, and symmetry makes the system completely integrable. Globally, restricting to a path $t \mapsto p(t)$ from $p^0$ turns the system into the ordinary differential equation
+
+    $$\frac{d}{dt}\mu(p(t)) = h\bigl(p(t), \mu(p(t))\bigr) \cdot p'(t),$$
+
+    whose solutions exist and are unique by the Picard–Lindelöf theorem because $h$ is continuously differentiable; symmetry makes the value at the endpoint independent of the path in the convex set $\mathbb{R}^n_{++}$, and the bound on income effects, a Lipschitz bound in $m$ that is uniform near each price, keeps solutions from escaping in finite time.
 
 2. (Concavity.) The Hessian of $\mu(\cdot\,; p^0, m^0)$ at $p$ is $S\bigl(p, \mu(p)\bigr)$, so negative semidefiniteness makes $\mu(\cdot\,; p^0, m^0)$ concave; budget balance and homogeneity make it positively homogeneous of degree one.
 3. (Ordering.) By uniqueness, solutions through different reference pairs never cross, so for a fixed normalizing price $\bar p$ they are ordered by their value at $\bar p$. Setting
@@ -47,4 +47,6 @@ A proof must establish the following steps.
 
 ## Sources
 
-- Leonid Hurwicz and Hirofumi Uzawa, "On the integrability of demand functions", in J. S. Chipman, L. Hurwicz, M. K. Richter, and H. F. Sonnenschein (eds.), *Preferences, Utility, and Demand*, Harcourt Brace Jovanovich, 1971, pp. 114–148; reprinted in *Preference, Production, and Capital*, Cambridge University Press, 1989, pp. 27–64, [doi:10.1017/cbo9780511664496.004](https://doi.org/10.1017/cbo9780511664496.004).
+- Leonid Hurwicz and Hirofumi Uzawa, "On the integrability of demand functions", Ch. 6 of J. S. Chipman, L. Hurwicz, M. K. Richter and H. F. Sonnenschein (eds.), *Preferences, Utility, and Demand*, Harcourt Brace Jovanovich, 1971, pp. 114–148.
+- Andreu Mas-Colell, Michael D. Whinston and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, Section 3.H (integrability, following Hurwicz and Uzawa).
+- Geoffrey A. Jehle and Philip J. Reny, *Advanced Microeconomic Theory*, 3rd ed., Pearson, 2011, Section 2.2: Theorem 2.5 (budget balancedness and symmetry imply homogeneity, p. 85) and Theorem 2.6 (integrability theorem, p. 87).
