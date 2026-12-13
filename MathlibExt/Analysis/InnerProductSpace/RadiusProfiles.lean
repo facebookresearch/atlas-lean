@@ -16,10 +16,10 @@ import MathlibExt.Analysis.FunctionalAnalysis.BanachSaks
 /-!
 # Reading weak limits from a squared radius profile
 
-The limsup of the squared distance to each trial center records more than the minimum radius.
-Sampling this profile far out on a ray recovers the limsup of a scalar projection. In a real
-Hilbert space this gives a criterion for weak convergence using the profile of the original
-sequence alone. A second criterion tests minima instead, but must use every subsequence.
+For a norm-bounded sequence in a real inner product space, the squared distance profile along a
+ray recovers the upper limit of the corresponding scalar projections. In a real Hilbert space,
+weak convergence to a point is equivalent to a Pythagorean identity for the original profile.
+It is also equivalent to that point minimizing the profile of every subsequence.
 -/
 
 public section
