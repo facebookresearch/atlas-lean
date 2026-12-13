@@ -39,13 +39,13 @@ namespace AddCommGrpCat
 
 universe w
 
-private abbrev presentation (n : ℕ) : ShortComplex AddCommGrpCat.{0} :=
+abbrev intModSequence (n : ℕ) : ShortComplex AddCommGrpCat.{0} :=
   ShortComplex.mk (ofHom (nsmulAddMonoidHom (α := ℤ) n)) (ofHom (Int.castAddHom (ZMod n))) (by
     apply int_hom_ext
     change ((n • (1 : ℤ) : ℤ) : ZMod n) = 0
     simp)
 
-private lemma presentation_exact (n : ℕ) (hn : 0 < n) : (presentation n).ShortExact where
+lemma intModSequence_exact (n : ℕ) (hn : 0 < n) : (intModSequence n).ShortExact where
   exact := ShortComplex.ab_exact_iff_range_eq_ker.mpr
     ((Int.range_nsmulAddMonoidHom n).trans (ZMod.ker_intCastAddHom n).symm)
   mono_f := (mono_iff_injective _).mpr fun a b hab => by
@@ -60,23 +60,23 @@ private abbrev fromOne (G : AddCommGrpCat.{0}) : G ≃+ (of ℤ ⟶ G) :=
 
 private def cyclicClass (n : ℕ) (hn : 0 < n) (G : AddCommGrpCat.{0}) :
     G →+ Ext.{w} (of (ZMod n)) G 1 :=
-  ((presentation_exact n hn).extClass.precomp G (add_zero 1)).comp
+  ((intModSequence_exact n hn).extClass.precomp G (add_zero 1)).comp
     ((fromOne G).trans Ext.addEquiv₀.symm).toAddMonoidHom
 
 private lemma cyclicClass_surjective (n : ℕ) (hn : 0 < n) (G : AddCommGrpCat.{0}) :
     Function.Surjective (cyclicClass n hn G) := by
-  let S := presentation n
+  let S := intModSequence n
   have : Projective S.X₂ := by
     change Projective ((forget₂ (ModuleCat ℤ) AddCommGrpCat).obj (ModuleCat.of ℤ ℤ))
     infer_instance
-  have hep := (presentation_exact n hn).extPresentationSequence_epi G
+  have hep := (intModSequence_exact n hn).extPresentationSequence_epi G
   exact ((epi_iff_surjective _).mp hep).comp ((fromOne G).trans Ext.addEquiv₀.symm).surjective
 
 private lemma cyclicClass_ker (n : ℕ) (hn : 0 < n) (G : AddCommGrpCat.{0}) :
     (cyclicClass n hn G).ker = (nsmulAddMonoidHom (α := G) n).range := by
   ext x
-  change (presentation_exact n hn).extClass.comp (Ext.mk₀ (asHom x)) (add_zero 1) = 0 ↔ _
-  rw [(presentation_exact n hn).extClass_comp_mk₀_eq_zero_iff]
+  change (intModSequence_exact n hn).extClass.comp (Ext.mk₀ (asHom x)) (add_zero 1) = 0 ↔ _
+  rw [(intModSequence_exact n hn).extClass_comp_mk₀_eq_zero_iff]
   constructor
   · rintro ⟨f, hf⟩
     refine ⟨f (1 : ℤ), ?_⟩
@@ -111,9 +111,9 @@ lemma extOneZModEquivQuotient_naturality (n : ℕ) (hn : 0 < n) {G H : AddCommGr
     (b : G ⟶ H) (x : G) :
     ((extOneZModEquivQuotient n hn G).symm (QuotientAddGroup.mk x)).comp (Ext.mk₀ b) (add_zero 1) =
       (extOneZModEquivQuotient n hn H).symm (QuotientAddGroup.mk (b x)) := by
-  change ((presentation_exact n hn).extClass.comp (Ext.mk₀ (asHom x)) (add_zero 1)).comp
+  change ((intModSequence_exact n hn).extClass.comp (Ext.mk₀ (asHom x)) (add_zero 1)).comp
     (Ext.mk₀ b) (add_zero 1) =
-      (presentation_exact n hn).extClass.comp (Ext.mk₀ (asHom (b x))) (add_zero 1)
+      (intModSequence_exact n hn).extClass.comp (Ext.mk₀ (asHom (b x))) (add_zero 1)
   rw [Ext.comp_assoc_of_second_deg_zero, Ext.mk₀_comp_mk₀]
   have h : asHom x ≫ b = asHom (b x) := by
     apply int_hom_ext
