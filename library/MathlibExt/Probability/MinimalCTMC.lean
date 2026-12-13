@@ -17,9 +17,8 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
 Jump probabilities and holding-time laws from a rate matrix, the jump times and explosion time of
 a jump-chain and holding-time trajectory, the minimal chain's path with a cemetery state after
-explosion (`minimalCTMCPath`), and the law of the inputs (`HasMinimalCTMCInputLaw`). These keep
-the names they had in `WantedExt.Probability.MinimalCTMCWanted`, which states the existence of the
-minimal chain and re-exports this module.
+explosion (`minimalCTMCPath`), and the law of the inputs (`HasMinimalCTMCInputLaw`). The existence
+and uniqueness of this construction are proved in `MathlibExt.Probability.MinimalCTMCConstruction`.
 -/
 
 @[expose] public section
