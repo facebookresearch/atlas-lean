@@ -2,8 +2,6 @@
 
 The displacement in an elastic body is expressed exactly through its body forces, boundary data and the elastodynamic Green's tensor; a displacement discontinuity across a fault radiates like an equivalent distribution of force couples.
 
-## Statement
-
 Let $V\subset\mathbb{R}^3$ be a bounded Lipschitz domain with boundary $S$ and outward unit normal $n$. Let the density $\rho\in C^1(\overline V)$ be positive, and let the elastic tensor $c_{ijkl}\in C^1(\overline V)$ satisfy $c_{ijkl}=c_{jikl}=c_{klij}$ and be positive definite on symmetric matrices. For a body force $f$, a displacement $u$ solves
 
 $$\rho\,\partial_t^2u_i-\partial_j(c_{ijkl}\,\partial_lu_k)=f_i\quad\text{in}\quad V\times\mathbb{R},$$

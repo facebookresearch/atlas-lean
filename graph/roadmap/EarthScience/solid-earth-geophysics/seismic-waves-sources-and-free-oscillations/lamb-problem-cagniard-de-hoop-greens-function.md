@@ -2,8 +2,6 @@
 
 The transient response of an elastic half-space to an impulsive load is obtained in closed form by deforming the transform integral onto a path along which the exponent is real time. This exhibits the P, S and Rayleigh arrivals, and the Rayleigh pulse propagates without change of shape.
 
-## Statement
-
 Let $\hat f(s)=\int_0^\infty f(t)e^{-st}\,dt$ for $s>0$, and let $z\ge0$ be depth in a homogeneous isotropic half-space with P speed $\alpha$, S speed $\beta<\alpha$ and density $\rho$. For $v\in\{\alpha,\beta\}$ put $\gamma_v(p)=(v^{-2}-p^2)^{1/2}$, analytic in the $p$-plane cut along the real intervals $|p|\ge1/v$, with $\mathrm{Re}\,\gamma_v>0$ on the imaginary axis.
 
 1. (Cagniard–de Hoop inversion) Let $F$ be analytic in the cut plane, with $F(\bar p)=\overline{F(p)}$ and $F(p)=O(|p|^{N})$ as $|p|\to\infty$ for some $N$, and with no singularities other than the cuts and real poles $|p|>1/v$. For $x\ge0$, $z>0$ and $r=\sqrt{x^2+z^2}$ suppose
@@ -37,7 +35,7 @@ $$\mathcal R(p)=(\beta^{-2}-2p^2)^2+4p^2\gamma_\alpha(p)\gamma_\beta(p).$$
 
 ## Sources
 
-- H. Lamb, On the propagation of tremors over the surface of an elastic solid, Philosophical Transactions of the Royal Society of London A (1904).
+- H. Lamb, On the propagation of tremors over the surface of an elastic solid, Philosophical Transactions of the Royal Society of London A (1904), pp. 128-130, [DOI:10.1098/rspl.1903.0029](https://doi.org/10.1098/rspl.1903.0029).
 - L. Cagniard, *Réflexion et réfraction des ondes séismiques progressives*, Gauthier-Villars (1939).
-- A. T. de Hoop, A modification of Cagniard's method for solving seismic pulse problems, Applied Scientific Research B (1960).
+- A. T. de Hoop, A modification of Cagniard's method for solving seismic pulse problems, Applied Scientific Research B (1960), pp. 349-356, [DOI:10.1007/bf02920068](https://doi.org/10.1007/bf02920068).
 - K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).

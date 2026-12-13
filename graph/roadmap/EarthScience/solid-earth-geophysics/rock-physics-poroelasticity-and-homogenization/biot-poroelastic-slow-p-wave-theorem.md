@@ -2,8 +2,6 @@
 
 A fluid-saturated porous solid carries two distinct compressional waves and one shear wave. The second, slow P-wave travels without loss when there is no viscous coupling and becomes diffusive at low frequency when viscous coupling is present.
 
-## Statement
-
 Let a homogeneous isotropic porous solid of porosity $\phi\in(0,1)$ be saturated by a fluid of density $\rho_f>0$. Let $u$ be the solid displacement and $w=\phi(U-u)$ the relative fluid displacement, where $U$ is the fluid displacement. Let $\rho=(1-\phi)\rho_s+\phi\rho_f$ be the bulk density, $m=\mathcal T\rho_f/\phi$ with tortuosity $\mathcal T\ge1$, $\eta\ge0$ the fluid viscosity and $\kappa>0$ the permeability. With frame shear modulus $\mu>0$, Biot–Willis coefficient $\alpha$ and Biot modulus $M$ as in Gassmann's theorem, put
 
 $$H=K_{\mathrm{dry}}+\alpha^2M+\tfrac43\mu,\qquad C=\alpha M.$$
@@ -27,7 +25,7 @@ These roots are the generalized eigenvalues of the pencil $(A,B)$. They are real
 
 - [Gassmann's poroelastic fluid-substitution theorem](gassmann-poroelastic-fluid-substitution.md)
 - [Helmholtz P- and S-wave decomposition in elastodynamics](../../../Physics/elasticity-and-structures/linear-elastostatics/helmholtz-p-and-s-wave-decomposition-in-elastodynamics.md)
-- [Existence and uniqueness for discretized Biot consolidation](../../hydrology-and-surface-processes/part-02/discretized-biot-consolidation/biot-exists-unique.md)
+- [Existence and uniqueness for the nonsingular finite Biot rate system](../../hydrology-and-surface-processes/part-02/discretized-biot-consolidation/biot-exists-unique.md)
 
 ## Proof depends on
 
@@ -36,6 +34,6 @@ These roots are the generalized eigenvalues of the pencil $(A,B)$. They are real
 
 ## Sources
 
-- M. A. Biot, Theory of propagation of elastic waves in a fluid-saturated porous solid. I. Low-frequency range, Journal of the Acoustical Society of America (1956).
-- M. A. Biot, Theory of propagation of elastic waves in a fluid-saturated porous solid. II. Higher frequency range, Journal of the Acoustical Society of America (1956).
-- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, Cambridge University Press.
+- M. A. Biot, Theory of propagation of elastic waves in a fluid-saturated porous solid. I. Low-frequency range, Journal of the Acoustical Society of America (1956), pp. 168-178, [DOI:10.1121/1.1908239](https://doi.org/10.1121/1.1908239).
+- M. A. Biot, Theory of propagation of elastic waves in a fluid-saturated porous solid. II. Higher frequency range, Journal of the Acoustical Society of America (1956), pp. 179-191, [DOI:10.1121/1.1908241](https://doi.org/10.1121/1.1908241).
+- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, Cambridge University Press, [DOI:10.1017/9781108333016](https://doi.org/10.1017/9781108333016).

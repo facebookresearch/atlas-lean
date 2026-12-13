@@ -2,8 +2,6 @@
 
 In a spherically symmetric Earth each free-oscillation multiplet is $(2l+1)$-fold degenerate. Slow rotation splits it, to first order, into equally spaced singlets with an explicit splitting parameter, and ellipticity together with second-order rotation adds a shift quadratic in the azimuthal order.
 
-## Statement
-
 Let the reference Earth be a spherically symmetric, non-rotating, elastic and isotropic ball of radius $a$ with density $\rho(r)$ in hydrostatic equilibrium. Its normal modes come in multiplets labelled by overtone number $n$ and angular degree $l\ge1$, each with a single eigenfrequency $\omega_0>0$ shared by $2l+1$ singlets $m=-l,\dots,l$. The spherical harmonics $Y_{lm}$ are referred to a fixed polar axis. A spheroidal multiplet has eigenfunctions
 
 $$s_m(r,\theta,\phi)=U(r)\,Y_{lm}(\theta,\phi)\,\hat r+V(r)\,\nabla_1Y_{lm}(\theta,\phi),$$
@@ -28,7 +26,7 @@ where $\mathsf b=\beta\Omega/\omega_0$. The constants $\mathsf a$ and $\mathsf c
 ## Depends on
 
 - [Navier–Cauchy equation of isotropic elastodynamics](../../../Physics/elasticity-and-structures/linear-elastostatics/navier-cauchy-equation-of-isotropic-elastodynamics.md)
-- [Adams–Williamson density gradient](../adams-williamson-equation/density-gradient-adams-williamson.md)
+- [The Adams–Williamson density gradient](../adams-williamson-equation/density-gradient-adams-williamson.md)
 
 ## Proof depends on
 
@@ -36,6 +34,6 @@ where $\mathsf b=\beta\Omega/\omega_0$. The constants $\mathsf a$ and $\mathsf c
 
 ## Sources
 
-- G. Backus and F. Gilbert, The rotational splitting of the free oscillations of the Earth, Proceedings of the National Academy of Sciences of the USA (1961).
-- F. A. Dahlen, The normal modes of a rotating, elliptical Earth, Geophysical Journal of the Royal Astronomical Society (1968).
-- F. A. Dahlen and J. Tromp, *Theoretical Global Seismology*, Princeton University Press (1998).
+- G. Backus and F. Gilbert, The rotational splitting of the free oscillations of the Earth, Proceedings of the National Academy of Sciences of the USA (1961), pp. 362-371, [DOI:10.1073/pnas.47.3.362](https://doi.org/10.1073/pnas.47.3.362).
+- F. A. Dahlen, The normal modes of a rotating, elliptical Earth, Geophysical Journal of the Royal Astronomical Society (1968), pp. 329-367, [DOI:10.1111/j.1365-246x.1968.tb00229.x](https://doi.org/10.1111/j.1365-246x.1968.tb00229.x).
+- F. A. Dahlen and J. Tromp, *Theoretical Global Seismology*, Princeton University Press (1998), [DOI:10.1515/9780691216157](https://doi.org/10.1515/9780691216157).

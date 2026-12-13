@@ -2,8 +2,6 @@
 
 At wavelengths much longer than the layer thickness, a finely layered stack of isotropic elastic layers behaves as a homogeneous transversely isotropic medium whose five stiffnesses are explicit thickness averages.
 
-## Statement
-
 Let $\lambda(\zeta)$, $\mu(\zeta)$ and $\rho(\zeta)$ be bounded measurable functions of one variable, periodic with period $1$, with $\mu\ge\mu_*>0$, $\lambda+\frac23\mu\ge\kappa_*>0$ and $\rho\ge\rho_*>0$. Write $\langle g\rangle=\int_0^1g(\zeta)\,d\zeta$ for the thickness average. For $\epsilon>0$, consider the isotropic layered medium with properties $\lambda(z/\epsilon)$, $\mu(z/\epsilon)$, $\rho(z/\epsilon)$, where the layering normal is the $z$-axis. Define, in Voigt notation with $3=z$,
 
 $$C_{33}=\Big\langle\frac{1}{\lambda+2\mu}\Big\rangle^{-1},\qquad C_{13}=\Big\langle\frac{\lambda}{\lambda+2\mu}\Big\rangle C_{33},\qquad C_{44}=\Big\langle\frac1\mu\Big\rangle^{-1},\qquad C_{66}=\langle\mu\rangle,$$
@@ -19,7 +17,7 @@ Then:
 ## Depends on
 
 - [Navier–Cauchy equation of isotropic elastodynamics](../../../Physics/elasticity-and-structures/linear-elastostatics/navier-cauchy-equation-of-isotropic-elastodynamics.md)
-- [Elastic P-wave speed](../p-and-s-wave-speeds/elastic-p-wave-speed-sq.md)
+- [Squared P-wave speed of an isotropic elastic solid](../p-and-s-wave-speeds/elastic-p-wave-speed-sq.md)
 
 ## Proof depends on
 
@@ -27,5 +25,5 @@ Then:
 
 ## Sources
 
-- G. E. Backus, Long-wave elastic anisotropy produced by horizontal layering, Journal of Geophysical Research (1962).
-- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, Cambridge University Press.
+- G. E. Backus, Long-wave elastic anisotropy produced by horizontal layering, Journal of Geophysical Research (1962), pp. 4427-4440, [DOI:10.1029/jz067i011p04427](https://doi.org/10.1029/jz067i011p04427).
+- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, Cambridge University Press, [DOI:10.1017/9781108333016](https://doi.org/10.1017/9781108333016).
