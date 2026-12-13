@@ -18,7 +18,7 @@ Let $w_m(x)$ be the marginal likelihood of $x$ under model $m$, the probability 
 
 ## Proof depends on
 
-None.
+- [Stars and bars](../../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/card-sum-eq-choose.md)
 
 ## Sources
 
