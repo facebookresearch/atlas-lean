@@ -9,6 +9,7 @@ module
 
 public import MathlibExtTest.Algebra.Homology.DerivedCategory.FinitePostnikovFullDualityTests
 public import Mathlib.CategoryTheory.Preadditive.Opposite
+public import MathlibExt.Algebra.Homology.SpectralSequence.OppositeMorphismProperties
 
 /-!
 # Scalar actions through the full opposite spectral-sequence comparison
@@ -349,6 +350,29 @@ example : homologyMap ((roundtripMap 3).hom 3 (by decide)) (0, 0) ≫
     (roundtripSequence.iso 3 4 (0, 0)).hom =
       (roundtripSequence.iso 3 4 (0, 0)).hom ≫ ((roundtripMap 3).hom 4 (by decide)).f (0, 0) :=
   roundtrip_successor 3 3 (by decide) (0, 0)
+
+
+/-! The existing noninvertible full map tests each new opposite reflection law. -/
+
+example : ¬ Epi (CategoryTheory.SpectralSequence.opMap (nativeFull 2)) := by
+  intro h
+  exact native_two_not_mono ((CategoryTheory.SpectralSequence.epi_opMap_iff (nativeFull 2)).mp h)
+
+example : ¬ Mono (CategoryTheory.SpectralSequence.opMap (nativeFull 2)) := by
+  intro h
+  exact native_two_not_epi ((CategoryTheory.SpectralSequence.mono_opMap_iff (nativeFull 2)).mp h)
+
+example : ¬ Mono (CategoryTheory.SpectralSequence.unopMap
+    (CategoryTheory.SpectralSequence.opMap (nativeFull 2))) := by
+  intro h
+  exact native_two_not_mono
+    ((CategoryTheory.SpectralSequence.mono_unop_opMap_iff (nativeFull 2)).mp h)
+
+example : ¬ IsIso (CategoryTheory.SpectralSequence.unopMap
+    (CategoryTheory.SpectralSequence.opMap (nativeFull 2))) := by
+  intro h
+  exact native_two_not_isIso
+    ((CategoryTheory.SpectralSequence.isIso_unop_opMap_iff (nativeFull 2)).mp h)
 
 end
 
