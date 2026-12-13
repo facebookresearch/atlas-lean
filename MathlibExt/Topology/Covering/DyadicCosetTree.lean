@@ -313,11 +313,11 @@ private lemma parity_step {p q j} (h : Near j p q) :
       show unit j = form j 1 by simp [form], add_assoc, ← form_add]
     exact congrArg (fun n ↦ p + form j n) (by omega)
 
-/-- **A dyadic tree vertex has one coarser neighbor and two finer neighbors.**
+/-- **The neighbors of a vertex in the dyadic coset tree.**
 
 At level $j$ a vertex is represented by a dyadic rational $q$ modulo $2^j\mathbb Z$. Its
 neighbors are the class of $q$ at level $j-1$ and the classes of $q$ and $q+2^j$ at level
-$j+1$. All three lie in the integer-level incidence graph.
+$j+1$.
 
 Source: Derived here for the computation posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.B,
