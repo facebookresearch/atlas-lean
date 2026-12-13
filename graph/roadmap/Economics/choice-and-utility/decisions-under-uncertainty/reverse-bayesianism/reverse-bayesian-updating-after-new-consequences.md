@@ -32,11 +32,13 @@ Moreover, $U$ and $U^*$ are unique up to positive affine transformations, $U(p) 
 
 $$\frac{\pi_{\hat F}(s)}{\pi_{\hat F}(s')} = \frac{\pi_{\hat F^*}(s)}{\pi_{\hat F^*}(s')} \quad \text{for all } s, s' \in S(F, C).$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 The source's proof (Appendix A) applies the Anscombe–Aumann theorem (F. J. Anscombe and R. J. Aumann, 1963) and the uniqueness part of the von Neumann–Morgenstern theorem.
 
