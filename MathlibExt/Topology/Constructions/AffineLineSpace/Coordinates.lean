@@ -68,8 +68,8 @@ Give the real affine lines the quotient topology of unit normals and real offset
 squared unit normal and closest point to the origin gives a closed embedding in
 $S^1\times\mathbb C$.
 
-Source: Derived here for the natural topology requested in O. Viro, O. Ivanov, N. Netsvetaev
-and V. Kharlamov,
+Source: Derived here for the natural topology posed as an exercise in O. Viro, O. Ivanov,
+N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §23, Problem 23.1(a, b), printed p. 128. -/
 theorem marking_embedding : IsClosedEmbedding marking := by
