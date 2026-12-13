@@ -111,9 +111,10 @@ Any two ordinary loop classes at the marked unit commute under fundamental-group
 multiplication. Unlike the ordinary two-coordinate argument for higher homotopy groups,
 this one works in dimension one: the second operation comes from the target H-space.
 
-Source: Derived from the product description posed as an exercise in A. Hatcher,
+Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §4.1, Exercise 3, p. 358. -/
+edition, §3.C, Exercise 5, p. 291. Here it follows from the pointwise product formula posed
+in §4.1, Exercise 3, p. 358. -/
 theorem fundamental_commute (a b : FundamentalGroup X e) : Commute a b := by
   let E := HomotopyGroup.pi1MulEquivFundamentalGroup (x := e)
   obtain ⟨p, rfl⟩ := E.surjective a; obtain ⟨q, rfl⟩ := E.surjective b
@@ -139,9 +140,9 @@ variable {ι : Type*}
 
 /- Evaluate a fully bracketed word in a family of maps, without giving the space a Mul
 instance that might conflict with a genuine multiplication already carried by the target. -/
-def wordMap (f : ι → C(Y, X)) : FreeMagma ι → C(Y, X)
-  | .of i => f i
-  | .mul a b => HSpace.hmul.comp ((wordMap f a).prodMk (wordMap f b))
+def wordMap (f : ι → C(Y, X)) (w : FreeMagma ι) : C(Y, X) :=
+  letI : Mul C(Y, X) := ⟨fun g h ↦ HSpace.hmul.comp (g.prodMk h)⟩
+  FreeMagma.lift f w
 
 @[simp] theorem wordMap_leaf (f : ι → C(Y, X)) (i : ι) (z : Y) :
     wordMap f (.of i) z = f i z := by rfl
