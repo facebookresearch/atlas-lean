@@ -74,9 +74,7 @@ def WitnessTree.NoAdjacentAtSameDepth {V E : Type*} {X : V → Type*} [Finite V]
 
 /-- **Labelled rooted-tree isomorphism.** Mutually inverse vertex maps `f` and `g` between the
 vertex sets, mapping the root to the root, preserving child edges in both directions, and
-preserving vertex labels. `IsTree` is not imposed by `Iso` itself. With a linear order on
-labels, each isomorphism class of proper trees satisfying `IsTree` has exactly one
-representative satisfying `IsSorted`. -/
+preserving vertex labels. `IsTree` is not imposed by `Iso` itself. -/
 def WitnessTree.Iso {F : Type*} (τ σ : WitnessTree F) : Prop :=
   ∃ f g : List ℕ → List ℕ,
     (∀ p ∈ τ.verts, f p ∈ σ.verts ∧ g (f p) = p) ∧
