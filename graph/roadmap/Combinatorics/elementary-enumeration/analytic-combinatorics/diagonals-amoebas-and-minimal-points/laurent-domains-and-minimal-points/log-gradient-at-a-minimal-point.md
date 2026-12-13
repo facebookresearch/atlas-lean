@@ -15,7 +15,7 @@ can be written as $G=\gamma v$ with $\gamma\in\mathbb C\setminus\{0\}$ and $v\in
 ## Proof depends on
 
 - [Logarithmic convexity of Laurent convergence](log-convex-laurent-convergence.md)
-- [Nonremovable singularities of a reduced rational function](singular-locus-of-reduced-rational-function.md)
+- [Nonremovable singularities of a reduced rational function](nonremovable-singularities-of-reduced-rational-functions.md)
 - [Surjective differential gives a submersion between finite-dimensional manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/submersion-at-of-surjective-mfderiv.md)
 - [Regular level sets are locally parametrized by immersions](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/regular-level-sets/regular-level-set-local-parametrization.md)
 - [Map nhds eq](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/map-nhds-eq.md)

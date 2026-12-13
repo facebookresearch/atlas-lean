@@ -13,7 +13,7 @@ Prove that the only zero of $H$ on the log-modulus fibre through a positive root
 
 ## Proof depends on
 
-- [Nonremovable singularities of a reduced rational function](singular-locus-of-reduced-rational-function.md)
+- [Nonremovable singularities of a reduced rational function](nonremovable-singularities-of-reduced-rational-functions.md)
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
 
 ## Sources

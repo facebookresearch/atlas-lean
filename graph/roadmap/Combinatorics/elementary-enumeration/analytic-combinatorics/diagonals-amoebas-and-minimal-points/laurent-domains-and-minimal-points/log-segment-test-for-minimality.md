@@ -13,7 +13,7 @@ $$\text{for every }0<t<1,\quad (1-t)u_0+t\ell(w)\in U.$$
 ## Proof depends on
 
 - [Logarithmic convexity of Laurent convergence](log-convex-laurent-convergence.md)
-- [Nonremovable singularities of a reduced rational function](singular-locus-of-reduced-rational-function.md)
+- [Nonremovable singularities of a reduced rational function](nonremovable-singularities-of-reduced-rational-functions.md)
 - [Convergence-boundary fibres meet the singular locus](boundary-fibres-meet-the-singular-locus.md)
 
 ## Sources

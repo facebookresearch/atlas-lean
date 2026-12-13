@@ -10,7 +10,7 @@ Let $A,Q$ be coprime complex polynomials with $Q(0)\ne0$, and use the expansion 
 ## Proof depends on
 
 - [Convergence-boundary fibres meet the singular locus](../laurent-domains-and-minimal-points/boundary-fibres-meet-the-singular-locus.md)
-- [Nonremovable singularities of a reduced rational function](../laurent-domains-and-minimal-points/singular-locus-of-reduced-rational-function.md)
+- [Nonremovable singularities of a reduced rational function](../laurent-domains-and-minimal-points/nonremovable-singularities-of-reduced-rational-functions.md)
 
 ## Expansion
 
