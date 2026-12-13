@@ -49,9 +49,15 @@ private theorem even_value_sum (n : ℕ) :
       ∑ j ∈ Finset.range n, φ ^ (4 * (j : ℤ) + (2 - 2 * (n : ℤ))) := by
   rw [basePhiValue_eq_sum, Finset.sum_image]
   intro a _ b _ h
-  dsimp only at h
-  have h' : (a : ℤ) = (b : ℤ) := by omega
-  exact_mod_cast h'
+  exact Int.ofNat_injective (mul_left_cancel₀ (by decide : (4 : ℤ) ≠ 0) (add_right_cancel h))
+
+/-- For $g : ℕ → ℤ$ and integers $a, b, c$ with $b = c + a$,
+$\sum_{0 \le j < n} \varphi^{g(j) + b} = \varphi^c \sum_{0 \le j < n} \varphi^{g(j) + a}$. -/
+private theorem sum_range_zpow_shift (n : ℕ) (g : ℕ → ℤ) (a c : ℤ) {b : ℤ} (h : b = c + a) :
+    ∑ j ∈ Finset.range n, φ ^ (g j + b) = φ ^ c * ∑ j ∈ Finset.range n, φ ^ (g j + a) := by
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [← zpow_add₀ Real.goldenRatio_ne_zero, h, add_left_comm]
 
 private theorem even_value (n : ℕ) :
     basePhiValue ((Finset.range n).image fun j : ℕ => 4 * (j : ℤ) + (2 - 2 * (n : ℤ))) =
@@ -64,15 +70,8 @@ private theorem even_value (n : ℕ) :
     have hlast : (4 : ℤ) * ((n : ℤ)) + (2 - 2 * ((n + 1 : ℕ) : ℤ)) = 2 * (n : ℤ) := by
       rw [hcast]; ring
     rw [hlast]
-    have hfactor : ∑ j ∈ Finset.range n,
-        φ ^ (4 * (j : ℤ) + (2 - 2 * ((n + 1 : ℕ) : ℤ))) =
-        φ ^ (-2 : ℤ) * ∑ j ∈ Finset.range n, φ ^ (4 * (j : ℤ) + (2 - 2 * (n : ℤ))) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [show 4 * (j : ℤ) + (2 - 2 * ((n + 1 : ℕ) : ℤ)) =
-        (-2 : ℤ) + (4 * (j : ℤ) + (2 - 2 * (n : ℤ))) by rw [hcast]; ring,
-        zpow_add₀ Real.goldenRatio_ne_zero]
+    have hfactor := sum_range_zpow_shift n (fun j => 4 * (j : ℤ)) (2 - 2 * n) (-2)
+      (b := 2 - 2 * ((n + 1 : ℕ) : ℤ)) (by rw [hcast]; ring)
     rw [hfactor, ← even_value_sum, ih]
     have h2 : 2 * (n + 1) = 2 * n + 2 := by omega
     rw [h2]
@@ -91,9 +90,8 @@ private theorem odd_value_sum (n : ℕ) :
     omega
   rw [basePhiValue_eq_sum, Finset.sum_insert hnot, Finset.sum_image]
   intro a _ b _ h
-  dsimp only at h
-  have h' : (a : ℤ) = (b : ℤ) := by omega
-  exact_mod_cast h'
+  exact Int.ofNat_injective
+    (mul_left_cancel₀ (by decide : (4 : ℤ) ≠ 0) (add_right_cancel (add_right_cancel h)))
 
 private theorem odd_value (n : ℕ) :
     basePhiValue (insert (-(2 * (n : ℤ)))
@@ -116,13 +114,8 @@ private theorem odd_value (n : ℕ) :
         rw [← zpow_add₀ Real.goldenRatio_ne_zero]
         congr 1
         rw [hcast]; ring
-      rw [hpow, mul_add, Finset.mul_sum]
-      congr 1
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [show 4 * (j : ℤ) + 3 + (-(2 * ((n + 1 : ℕ) : ℤ))) =
-        (-2 : ℤ) + (4 * (j : ℤ) + 3 + (-(2 * (n : ℤ)))) by rw [hcast]; ring,
-        zpow_add₀ Real.goldenRatio_ne_zero]
+      rw [hpow, mul_add,
+        sum_range_zpow_shift n (fun j => 4 * (j : ℤ) + 3) (-(2 * n)) (-2) (by rw [hcast]; ring)]
     rw [← add_assoc, hfactor, ← odd_value_sum, ih]
     have h2 : 2 * (n + 1) + 1 = (2 * n + 1) + 2 := by omega
     rw [h2]
@@ -154,7 +147,6 @@ private theorem bergman_odd (n : ℕ) :
 
 end bergmanWord_fib
 
-set_option linter.unusedVariables false in
 /-- **Bergman expansions of the Fibonacci numbers.** Let $n \ge 1$ and write $F_m$ for the $m$-th
 Fibonacci number, with $F_1 = F_2 = 1$. Let $S$ be a finite set of integers with no two
 consecutive elements (a Bergman expansion). If the base phi value of $S$ is $F_{2n}$, then
@@ -172,6 +164,7 @@ public theorem bergmanWord_fib (n : ℕ) (hn : 1 ≤ n) :
       ∃ t : ℤ, S = (Finset.range n).image fun j : ℕ => 4 * (j : ℤ) + t) ∧
     (∀ S : Finset ℤ, IsBergmanExpansion S → basePhiValue S = Nat.fib (2 * n + 1) →
       ∃ t : ℤ, S = insert t ((Finset.range n).image fun j : ℕ => 4 * (j : ℤ) + 3 + t)) := by
+  have _hn := hn
   constructor
   · intro S hS hval
     refine ⟨2 - 2 * (n : ℤ), ?_⟩
