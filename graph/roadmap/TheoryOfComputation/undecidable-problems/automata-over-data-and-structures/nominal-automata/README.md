@@ -8,4 +8,5 @@ and the property of being residual stay undecidable.
 - [Equivalence of residual nominal automata is undecidable](equivalence-of-residual-nominal-automata-is-unde.md)
 - [Anchors in nominal automata](anchors-in-nominal-automata.md)
 - [Anchored companions of a nominal automaton](anchored-companions-of-a-nominal-automaton.md)
+- [The anchored companions are residual](anchored-companions-are-residual.md)
 - [Residuality of nominal automata is undecidable](residuality-is-undecidable-for-nominal-automata.md)

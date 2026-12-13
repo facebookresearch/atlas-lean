@@ -2,7 +2,7 @@
 
 No algorithm decides whether a given nondeterministic nominal automaton is residual, that is, whether each of its states accepts a derivative of the language of the automaton.
 
-**Proposition.** Given a nondeterministic [nominal automaton](nominal-automata-and-residual-nominal-automata.md) $\mathcal{A}$, it is undecidable whether $\mathcal{A}$ is residual. The result also holds within the class of non-guessing automata.
+**Proposition.** Given a nondeterministic [nominal automaton](nominal-automata-and-residual-nominal-automata.md) $\mathcal{A}$, it is undecidable whether $\mathcal{A}$ is residual.
 
 So residuality, a semantic property, cannot be characterised syntactically, which is why the source values learning algorithms whose output is residual by construction. For ordinary nondeterministic finite automata, checking residuality is [PSPACE](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)-complete (Denis, Lemay and Terlutte).
 
@@ -14,13 +14,25 @@ So residuality, a semantic property, cannot be characterised syntactically, whic
 ## Proof depends on
 
 - [Anchored companions of a nominal automaton](anchored-companions-of-a-nominal-automaton.md)
-- [Anchors in nominal automata](anchors-in-nominal-automata.md)
+- [The anchored companions are residual](anchored-companions-are-residual.md)
+
+## Remarks
+
+The source's claims beyond the statement above. On the non-guessing subclass: "These results also hold for the subclass of non-guessing automata, as the constructions do not introduce any guessing and universality for non-guessing nondeterministic nominal automata is undecidable." The construction of [the anchored companions](anchored-companions-of-a-nominal-automaton.md) makes every new state initial with the support of the state it copies, so as written it is non-guessing only when every state of $\mathcal{A}$ is equivariant; the source does not give the modified construction.
 
 ## Expansion
 
 The proof reduces universality of nondeterministic nominal automata, which the source states is undecidable, even for non-guessing automata, citing Bojańczyk's book; a page for that result is what this breakdown still needs, and the sibling node on equivalence rests on it too.
 
-Given $\mathcal{A}$, the reduction takes the anchored companion of the construction above, extends the alphabet by two further symbols, and adds an initial state $x$ with a transition on the first symbol to a new accepting state $z$ that loops on every original letter, a loop on the second symbol at $x$, an initial state $y$ with a loop on the second symbol, and a transition from $y$ on the first symbol to each initial state of $\mathcal{A}$. Every state other than $y$ then accepts a derivative of the new automaton's language, and $y$ does exactly when its language equals that of $x$, which happens exactly when $\mathcal{A}$ is universal. The source's argument assumes that the language of $\mathcal{A}$ is nonempty. A page for that argument completes the breakdown.
+Given $\mathcal{A} = (\Sigma, Q, I, F, \delta)$, the reduction takes its [anchored companion](anchored-companions-of-a-nominal-automaton.md) $\mathcal{A}^{\mathrm{anc}}$ over the alphabet $\Sigma'$, extends that alphabet by two further symbols to $\Sigma'' = \Sigma' \cup \{\$, \#\}$, and builds $\mathcal{A}'$ with states $Q^{\mathrm{anc}} \cup \{x, y, z\}$, initial states $I^{\mathrm{anc}} \cup \{x, y\}$, final states $F^{\mathrm{anc}} \cup \{z\}$, and the transitions of $\mathcal{A}^{\mathrm{anc}}$ together with
+
+$$(x, \$, z), \quad (x, \#, x), \quad (y, \#, y), \quad (z, a, z) \ (a \in \Sigma), \quad (y, \$, q) \ (q \in I).$$
+
+The initial states of $\mathcal{A}^{\mathrm{anc}}$, which include those of $\mathcal{A}$, stay initial. Every state other than $y$ accepts a derivative of $\mathcal{L}(\mathcal{A}')$, and when $\mathcal{A}$ is universal the language of $y$ equals that of $x$, so $\mathcal{A}'$ is residual.
+
+The converse needs $\mathcal{L}(\mathcal{A})$ nonempty, and the source says so: "Provided that $\mathcal{L}(\mathcal{A})$ is not empty, there is some $u \in \mathcal{L}(\mathcal{A})$." Taking such a $u$, the word $\$u$ lies in the language of $y$, which forces any $w$ with $\mathcal{L}(y) = w^{-1}\mathcal{L}(\mathcal{A}')$ to be a power of $\#$, whence $\mathcal{L}(y) = \mathcal{L}(x)$ and $\mathcal{A}$ is universal. Without that hypothesis the equivalence fails: if $\mathcal{L}(\mathcal{A}) = \emptyset$ then $\mathcal{L}(y) = \emptyset$, which is the derivative of $\mathcal{L}(\mathcal{A}')$ by a word that prefixes no accepted word, so $\mathcal{A}'$ is residual while $\mathcal{A}$ is not universal.
+
+So the reduction is from universality restricted to automata of nonempty language, and the breakdown needs that restriction discharged: a page stating that emptiness of nondeterministic nominal automata is decidable would do it, and none of the cited sources states that. A page for the reduction's own argument completes the breakdown.
 
 ## Sources
 
