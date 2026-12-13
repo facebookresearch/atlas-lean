@@ -17,10 +17,10 @@ namespace MathlibExt.Probability
 open MeasureTheory ProbabilityTheory Real
 
 /-- **The extrema of two correlated standard Gaussian projections have explicit moments.**
-Take independent standard normals $u,v$, put $s=\sqrt{(1+r)/2}$ and $t=\sqrt{(1-r)/2}$,
-and project to $su+tv$ and $su-tv$. Their maximum and minimum have means
-$\pm\sqrt{(1-r)/\pi}$ and second moments one. Their squared separation has mean $2(1-r)$,
-including at correlations $-1$ and $1$.
+For a correlation $r\in[-1,1]$, take independent standard normals $u,v$, put $s=\sqrt{(1+r)/2}$ and
+$t=\sqrt{(1-r)/2}$, and project to $su+tv$ and $su-tv$. Their maximum and minimum have means
+$\pm\sqrt{(1-r)/\pi}$ and second moments one. Their squared separation has mean $2(1-r)$, including
+at correlations $-1$ and $1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 11.6 and Fact 11.7, p. 330, specify correlated standard
