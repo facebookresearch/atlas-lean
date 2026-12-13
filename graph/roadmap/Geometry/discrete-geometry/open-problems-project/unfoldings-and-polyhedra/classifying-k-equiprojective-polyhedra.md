@@ -2,24 +2,20 @@
 
 **Question as posed (TOPP 76).** For a given integer $k\ge3$, classify or construct all $k$-equiprojective convex polyhedra. The common side count refers to orthogonal projections in directions not parallel to any facet plane.
 
-What is settled is one of two kinds, and the question asks for neither alone.
+Known results are of two kinds, constructions and recognition; an answer also needs exhaustiveness.
 
-- **Constructions.** For every $k\ge5$ a $(k-2)$-gonal prism is $k$-equiprojective, and generalized zonohedra are equiprojective.
-- **Recognition.** The compensating-pair characterization decides whether a given polyhedron is equiprojective, but deciding membership one polyhedron at a time is not a classification.
-- **Exhaustiveness.** Status (TOPP 76, entry revised 11 February 2011, read 12 December 2026): the problem is open, and the partial results listed there are the characterization of Hasan and Lubiw together with the claims of the preprint *Some New Equiprojective Polyhedra* (Hasan, Hossain, López-Ortiz, Nusrat, Quader and Rahman, arXiv:1009.2252, 2010) that every equiprojective polyhedron has a pair of parallel faces, that there is no $3$- or $4$-equiprojective polyhedron, and that the triangular prism is the only $5$-equiprojective one. No page of the graph states those claims, and the preprint combines two conference papers not read here.
+- **Constructions.** For every $k\ge5$ an [$n$-gonal prism is $(n+2)$-equiprojective](prism-shadow-side-count.md), and [generalized zonohedra are equiprojective](generalized-zonohedra-are-equiprojective.md); [a cube has six sides in every admissible projection](six-sided-generic-projections-of-a-cube.md) is the smallest example.
+- **Recognition.** [Characterizing equiprojectivity by compensating pairs](equiprojectivity-criterion-proof/equiprojectivity-by-compensating-pairs-theorem.md) decides whether a given polyhedron is equiprojective, but deciding membership one polyhedron at a time is not a classification.
 
-The question is open: it asks, for a given $k$, for a family of $k$-equiprojective polyhedra together with a proof that it leaves none out.
+Exhaustiveness is what remains. Status (TOPP 76, entry revised 11 February 2011, read 12 December 2026): the problem is open, and the partial results listed there are the characterization of Hasan and Lubiw together with three claims of the preprint *Some New Equiprojective Polyhedra* (Hasan, Hossain, López-Ortiz, Nusrat, Quader and Rahman, [arXiv:1009.2252v1](https://arxiv.org/abs/1009.2252v1) of 12 September 2010) — that every equiprojective polyhedron has a pair of parallel faces, that there is no $3$- or $4$-equiprojective polyhedron, and that the triangular prism is the only $5$-equiprojective one. The question asks, for a given $k$, for a family of $k$-equiprojective polyhedra together with a proof that it leaves none out.
 
 ## Depends on
 
 - [Equiprojective convex polyhedra with a given number of sides](k-equiprojective-convex-polyhedra.md), including which projection directions are admissible.
 
-## Informally uses
+## Expansion
 
-- [An $n$-gonal prism is $(n+2)$-equiprojective](prism-shadow-side-count.md)
-- [Generalized zonohedra are equiprojective](generalized-zonohedra-are-equiprojective.md)
-- [Equiprojectivity by compensating pairs](equiprojectivity-criterion-proof/equiprojectivity-by-compensating-pairs-theorem.md), which recognizes equiprojectivity without classifying it.
-- [A cube has six-sided generic projections](six-sided-generic-projections-of-a-cube.md)
+Break the partial results out, each once a settling source for it has been read: that every equiprojective polyhedron has a pair of parallel faces, that there is no $3$- or $4$-equiprojective polyhedron, and that the triangular prism is the only $5$-equiprojective one.
 
 ## Sources
 
