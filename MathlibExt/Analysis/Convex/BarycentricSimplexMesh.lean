@@ -95,8 +95,8 @@ are affinely independent, so are the means of the first $1,\ldots,n+1$ of them.
 
 Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
-§5.4, Exercise 5.c(1), p. 110, asks the reader to verify affine independence of the prefix
-barycenters in a geometric subdivision. The independence proof for an affinely independent
+§5.4, Exercise 5.c(1), p. 110, poses affine independence of the prefix barycenters in a
+geometric subdivision as an exercise. The independence proof for an affinely independent
 family in a real vector space is supplied here. -/
 theorem affineIndependent_prefix_centroids {v : Fin (n + 1) → E} (hv : AffineIndependent ℝ v) :
     AffineIndependent ℝ (fun j => (Finset.Iic j).centroid ℝ v) := by
@@ -122,7 +122,7 @@ $p(0),\ldots,p(j)$. The child has the same dimension as its parent.
 Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
 §5.4, construction for Lemma 5.4.5, p. 109, indexes Euclidean child cells by permutations.
-Exercise 5.c, p. 110, asks for the independence and convex-hull verifications. The child
+The independence and convex-hull verifications are posed in Exercise 5.c, p. 110. The child
 simplex with its independence witness in a real vector space is constructed here. -/
 noncomputable def child (S : Simplex ℝ E n) (p : Equiv.Perm (Fin (n + 1))) : Simplex ℝ E n where
   points j := (Finset.Iic j).centroid ℝ (S.points ∘ p)

@@ -30,7 +30,7 @@ edges strictly shorter. Removing the tree from the latter graph leaves at most
 * J. Erickson, *Algorithms*, Chapter 7, subsection “Kruskal’s Algorithm”,
   https://jeffe.cs.illinois.edu/teaching/algorithms/book/07-mst.pdf, PDF pp. 9–10.
 * J. Aslam et al., *TAaCGH Suite for Detecting Cancer—Specific Copy Number Changes Using
-  Topological Signatures*, https://doi.org/10.3390/e24070896, Entropy 24 (2022), 896,
+  Topological Signatures*, Entropy 24 (2022), 896,
   §3, proofs of Propositions 3–4, p. 9.
 -/
 
@@ -223,9 +223,9 @@ $R$, and this sum is at most $\lfloor n^2/4\rfloor$.
 Source: G. T. Toussaint, *The relative neighbourhood graph of a finite planar set*,
 [PDF](https://www-cgrl.cs.mcgill.ca/~godfried/teaching/mir-reading-assignments/RNG.pdf#page=4),
 Pattern Recognition 12 (1980), Theorem 1, p. 264, for the inclusion of the planar minimum
-spanning tree; J. Aslam et al., [*TAaCGH Suite*](https://doi.org/10.3390/e24070896),
-*Entropy* 24 (2022), 896, §3, proofs of Propositions 3–4, p. 9, for the triangle-free edge
-bound and single-edge test. The statement here counts graph edges, not homology classes. -/
+spanning tree. The triangle-free edge count is proved here using Mathlib's Mantel bound.
+The statement counts graph edges, not homology classes. J. Aslam et al., *TAaCGH Suite*,
+*Entropy* 24 (2022), 896, §3, proofs of Propositions 3–4, p. 9. -/
 public theorem ripsRemainingEdges_count (hn : 0 < n)
     (hd : Set.InjOn (fun e : Fin n × Fin n ↦ dist (p e.1) (p e.2)) {e | e.1 < e.2}) :
     let R := relativeNeighborhoodGraph p
