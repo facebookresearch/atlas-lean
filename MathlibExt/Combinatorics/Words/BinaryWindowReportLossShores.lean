@@ -28,7 +28,7 @@ supplies indexed words. The cumulative representation is local. Defined here. -/
 def binary (n : Nat) (p : Nat → ℤ) := p 0=0 ∧ ∀ i<n,p (i+1)=p i ∨ p (i+1)=p i+1
 
 /-- **An oriented shore gives the exact price of changing a binary window count.**
-Each named report gives a difference of prefix counts and has a nonnegative price
+Each of finitely many named reports gives a difference of prefix counts and has a nonnegative price
 for losing it. Mark some prefix cuts as a shore containing the target's end but
 not its start. Along a reference zero a mark may start but not stop; along a one
 it may stop but not start. For any budget, some binary rival increases the target

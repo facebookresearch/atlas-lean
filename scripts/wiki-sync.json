@@ -3391,6 +3391,7 @@
 "BinaryTreePartition.toDigraph": "35679824ab383d9d",
 "BiotSchur.biot_rate_equation": "ac25f2424127cd23",
 "BiotSchur.biot_schur": "59749883957b28aa",
+"BitShore.damage": "63d07e487fabf3d6",
 "BitVec.adjoinRootEquiv": "97dab704f5e4c987",
 "BitVec.adjoinRootEquiv_apply": "71d753eecda5f399",
 "BitVec.adjoinRootEquiv_coeff": "ca308eb86949605b",
