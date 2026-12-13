@@ -31,12 +31,10 @@ player's action in `s`, `0` elsewhere) has pure-deviation cost polynomials agree
 ## Implementation notes
 
 The proof is multilinear interpolation. A polynomial `g` affine in each block satisfies
-`g(y) = ∑_s g(e_s) ∏_j y_j(s_j)` whenever every block of `y` sums to `1`: for one monomial, each
-block contributes either `1` or one of its variables, and the sum over pure profiles is the
-product over the players of the per-block sums `∑_b g_j(e_b) y_j(b)`, each of which is `1` or the
-variable's weight. The pure-deviation polynomial of `i` and `a` is the interpolation of `g i a` at
-the weights with player `i`'s block replaced by the point mass at `a`, where `g i a`, which does
-not involve player `i`'s variables, takes the value it takes at the original weights.
+`g(y) = ∑_s g(e_s) ∏_j y_j(s_j)` whenever every block of `y` sums to `1`: for one monomial, the
+sum over pure profiles is the product over the players of the per-block sums
+`∑_b g_j(e_b) y_j(b)`. The pure-deviation polynomial of `i` and `a` is the interpolation of
+`g i a` at the weights with player `i`'s block replaced by the point mass at `a`.
 
 ## References
 
