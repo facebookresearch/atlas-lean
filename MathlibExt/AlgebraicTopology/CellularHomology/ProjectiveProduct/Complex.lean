@@ -22,10 +22,12 @@ namespace CellularHomology.ProjectiveProduct
 variable {m n : ℕ} {A : Type} [AddCommGroup A]
 
 -- Both arrows lower this signed grading; ordinary cohomological degree r is represented by -r.
-@[expose] def grade (co : Bool) (z : Position m n) : ℤ :=
+@[expose]
+def grade (co : Bool) (z : Position m n) : ℤ :=
   if co then -(weight z : ℤ) else weight z
 
-@[expose] def piece (m n : ℕ) (A : Type) [AddCommGroup A] (co : Bool) (d : ℤ) :
+@[expose]
+def piece (m n : ℕ) (A : Type) [AddCommGroup A] (co : Bool) (d : ℤ) :
     AddSubgroup (Position m n → A) where
   carrier := {x | ∀ z, grade co z ≠ d → x z = 0}
   zero_mem' := fun _ _ => rfl

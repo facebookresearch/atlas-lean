@@ -33,20 +33,22 @@ lemma class_zero (z : Marks m n co d ℤ ℤ) : cycleClass co d z = 0 ↔
     rw [hy, read_rep] at eq
     constructor
     · funext a; have e := congrFun eq (.single a.val.1 a.val.2)
-      rw [marked_free] at e; simpa [fill, a.property, normal] using e
+      rw [marked_free, extend_read, dite_eq_left a.property] at e; exact e
     · intro a; refine ⟨(basis co (d + 1) y).val (src co a.val), ?_⟩
-      have e := congrFun eq (dst co a.val); rw [marked_dst, normal_dst] at e
-      simpa [fill, a.property, nsmul_eq_mul] using e
+      have e := congrFun eq (dst co a.val)
+      rw [marked_dst, normal_dst, extend_read, dite_eq_left a.property] at e
+      simpa [nsmul_eq_mul] using e
   · rintro ⟨hf, ht⟩; let w : Target m n co d → ℤ := fun a => (ht a).choose
     let v := preimage co d w
     refine ⟨(basis co (d + 1)).symm v, (basis co d).injective ?_⟩
     rw [read_rep]; apply Subtype.ext; rw [read_normal co rfl, AddEquiv.apply_symm_apply]
     funext p; refine by_positions co (P := fun p => _ = _) ?_ ?_ ?_ p
-    · intro i j; rw [marked_free, hf]; simp [fill, normal]
+    · intro i j; rw [marked_free, hf]; simp [normal]
     · intro a; rw [normal_dst, marked_dst, preimage_src]
       by_cases h : grade co (dst co a) = d
-      · simpa [fill, h, nsmul_eq_mul, w] using ((ht ⟨a,h⟩).choose_spec).symm
-      · simp [fill, h]
+      · rw [extend_read, extend_read, dite_eq_left h, dite_eq_left h]
+        simpa [nsmul_eq_mul, w] using ((ht ⟨a,h⟩).choose_spec).symm
+      · rw [extend_read, extend_read, dite_eq_right h, dite_eq_right h, nsmul_zero]
     · intro a; rw [normal_src, marked_src]
 
 private def residues : Marks m n co d ℤ ℤ →+ Marks m n co d ℤ (ZMod 2) where

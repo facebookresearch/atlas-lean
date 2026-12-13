@@ -22,12 +22,15 @@ namespace CellularHomology.ProjectiveProduct
 -- A lone cell is the bottom cell or the unpaired top cell in odd dimension.
 abbrev Lone (m : ℕ) := {i : Fin (m + 1) // i.val = 0 ∨ (i.val = m ∧ m % 2 = 1)}
 
-@[expose] def low {m : ℕ} (p : Fin (m / 2)) : Fin (m + 1) :=
+@[expose]
+def low {m : ℕ} (p : Fin (m / 2)) : Fin (m + 1) :=
   ⟨2 * p.val + 1, by have := p.isLt; omega⟩
-@[expose] def high {m : ℕ} (p : Fin (m / 2)) : Fin (m + 1) :=
+@[expose]
+def high {m : ℕ} (p : Fin (m / 2)) : Fin (m + 1) :=
   ⟨2 * p.val + 2, by have := p.isLt; omega⟩
 
-@[expose] def factorCell (m : ℕ) : Lone m ⊕ (Fin (m / 2) ⊕ Fin (m / 2)) → Fin (m + 1)
+@[expose]
+def factorCell (m : ℕ) : Lone m ⊕ (Fin (m / 2) ⊕ Fin (m / 2)) → Fin (m + 1)
   | .inl i => i.val
   | .inr (.inl p) => low p
   | .inr (.inr p) => high p

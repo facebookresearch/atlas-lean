@@ -35,7 +35,8 @@ inductive Position (m n : ℕ)
   | upper (a : Arrow m n)
   deriving DecidableEq, Fintype
 
-@[expose] def pairLabels : Position m n ≃
+@[expose]
+def pairLabels : Position m n ≃
     (Lone m ⊕ (Fin (m / 2) ⊕ Fin (m / 2))) × (Lone n ⊕ (Fin (n / 2) ⊕ Fin (n / 2))) where
   toFun
     | .single i j => (.inl i, .inl j)
@@ -60,16 +61,19 @@ inductive Position (m n : ℕ)
   left_inv := by rintro (⟨i,j⟩ | a | a) <;> first | rfl | cases a <;> rfl
   right_inv := by rintro ⟨i | (p | p), j | (q | q)⟩ <;> rfl
 
-@[expose] noncomputable def bidegree : Position m n ≃ Fin (m + 1) × Fin (n + 1) :=
+@[expose]
+noncomputable def bidegree : Position m n ≃ Fin (m + 1) × Fin (n + 1) :=
   pairLabels.trans ((factor m).prodCongr (factor n))
 
-@[expose] def start : Arrow m n → ℕ
+@[expose]
+def start : Arrow m n → ℕ
   | .vertical i q => i.val.val + (low q).val
   | .horizontal p j => (low p).val + j.val.val
   | .first p q => (low p).val + (low q).val
   | .second p q => (low p).val + (high q).val
 
-@[expose] def weight : Position m n → ℕ
+@[expose]
+def weight : Position m n → ℕ
   | .single i j => i.val.val + j.val.val
   | .lower a => start a
   | .upper a => start a + 1

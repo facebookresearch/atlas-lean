@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.CellularHomology.ProjectiveProduct.Complex
+public import Mathlib.Algebra.Group.Pi.Lemmas
 import Mathlib.Tactic
 
 /-!
@@ -17,10 +18,13 @@ import Mathlib.Tactic
 
 public noncomputable section
 namespace CellularHomology.ProjectiveProduct
+local notation "extend₀" => Function.ExtendByZero.hom _ Subtype.val
 variable {m n : ℕ} {A : Type} [AddCommGroup A]
 
-@[expose] def src (co : Bool) (a : Arrow m n) : Position m n := if co then .lower a else .upper a
-@[expose] def dst (co : Bool) (a : Arrow m n) : Position m n := if co then .upper a else .lower a
+@[expose]
+def src (co : Bool) (a : Arrow m n) : Position m n := if co then .lower a else .upper a
+@[expose]
+def dst (co : Bool) (a : Arrow m n) : Position m n := if co then .upper a else .lower a
 lemma adjacent (co : Bool) (a : Arrow m n) : grade co (src co a) = grade co (dst co a) + 1 := by
   cases co <;> simp [grade, src, dst, weight]
 
@@ -37,10 +41,16 @@ abbrev Free (m n : ℕ) (co : Bool) (d : ℤ) :=
   {ij : Lone m × Lone n // grade co (.single ij.1 ij.2) = d}
 abbrev Target (m n : ℕ) (co : Bool) (d : ℤ) := {a : Arrow m n // grade co (dst co a) = d}
 
-@[expose] def fill {I : Type} {p : I → Prop} [DecidablePred p] (f : Subtype p → A) (i : I) :=
-  if h : p i then f ⟨i,h⟩ else 0
+lemma extend_read {I : Type} {p : I → Prop} [DecidablePred p] (f : Subtype p → A) (i : I) :
+    extend₀ f i = if h : p i then f ⟨i,h⟩ else 0 := by
+  change Function.extend Subtype.val f 0 i = _
+  by_cases h : p i
+  · rw [dite_eq_left h]; exact Subtype.val_injective.extend_apply f 0 ⟨i,h⟩
+  · rw [dite_eq_right h]; exact Function.extend_apply' (f := (Subtype.val : Subtype p → I)) f
+      (0 : I → A) i (by rintro ⟨v,rfl⟩; exact h v.property)
 
-@[expose] def assemble (co : Bool) (f : Lone m × Lone n → A) (t s : Arrow m n → A) :
+@[expose]
+def assemble (co : Bool) (f : Lone m × Lone n → A) (t s : Arrow m n → A) :
     Position m n → A
   | .single i j => f (i,j)
   | .lower a => if co then s a else t a
@@ -59,28 +69,30 @@ lemma assemble_src (co : Bool) (f : Lone m × Lone n → A) (t s) (a) :
 abbrev Marks (m n : ℕ) (co : Bool) (d : ℤ) (A B : Type) :=
   (Free m n co d → A) × (Target m n co d → B)
 
-@[expose] def marked (co : Bool) (d : ℤ) (z : Marks m n co d A A) : piece m n A co d :=
-  ⟨assemble co (fill z.1) (fill z.2) 0, by
+@[expose]
+def marked (co : Bool) (d : ℤ) (z : Marks m n co d A A) : piece m n A co d :=
+  ⟨assemble co (extend₀ z.1) (extend₀ z.2) 0, by
     refine by_positions co ?_ ?_ ?_
-    · intro i j h; rw [assemble_single]; exact dite_eq_right h
-    · intro a h; rw [assemble_dst]; exact dite_eq_right h
+    · intro i j h; rw [assemble_single, extend_read, dite_eq_right h]
+    · intro a h; rw [assemble_dst, extend_read, dite_eq_right h]
     · intro a _; rw [assemble_src]; rfl⟩
 
 lemma marked_free (co : Bool) (d : ℤ) (z : Marks m n co d A A) (i j) :
-    (marked co d z).val (.single i j) = fill z.1 (i,j) := by rfl
+    (marked co d z).val (.single i j) = extend₀ z.1 (i,j) := by rfl
 lemma marked_dst (co : Bool) (d : ℤ) (z : Marks m n co d A A) (a) :
-    (marked co d z).val (dst co a) = fill z.2 a := assemble_dst ..
+    (marked co d z).val (dst co a) = extend₀ z.2 a := assemble_dst ..
 lemma marked_src (co : Bool) (d : ℤ) (z : Marks m n co d A A) (a) :
     (marked co d z).val (src co a) = 0 := assemble_src ..
 
 -- Put a coefficient on each source one degree above its target.
 def preimage (co : Bool) (d : ℤ) (w : Target m n co d → A) : piece m n A co (d + 1) :=
-  ⟨assemble co 0 0 (fill w), by
+  ⟨assemble co 0 0 (extend₀ w), by
     refine by_positions co ?_ ?_ ?_
     · intro i j _; rfl
     · intro a _; rw [assemble_dst]; rfl
-    · intro a h; rw [assemble_src]; apply dite_eq_right; intro e; exact h (by rw [adjacent, e])⟩
+    · intro a h; rw [assemble_src, extend_read]; apply dite_eq_right
+      intro e; exact h (by rw [adjacent, e])⟩
 lemma preimage_src (co : Bool) (d : ℤ) (w : Target m n co d → A) (a) :
-    (preimage co d w).val (src co a) = fill w a := assemble_src ..
+    (preimage co d w).val (src co a) = extend₀ w a := assemble_src ..
 
 end CellularHomology.ProjectiveProduct

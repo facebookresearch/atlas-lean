@@ -66,7 +66,8 @@ the upper coordinate is multiplied by the sign of the left cell; the horizontal 
 
 Source: Derived here for the cellular computation posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.B, Exercise 1, printed p. 280. Example 3B.4, printed p. 272, gives the mixed torsion cell. -/
+§3.B, Exercise 1, printed p. 280. Example 3B.4, printed p. 272, gives the mixed torsion class
+and its cellular cycle representative. -/
 lemma diagonal (co : Bool) (x : Position m n → A) :
     shear co false (differential co x) = normal co (shear co false x) := by
   funext z; cases co <;> rcases z with ⟨i,j⟩ | a | a <;> try cases a

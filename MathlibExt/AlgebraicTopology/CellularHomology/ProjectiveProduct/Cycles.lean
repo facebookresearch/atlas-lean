@@ -18,6 +18,7 @@ import Mathlib.Tactic
 public noncomputable section
 open CategoryTheory HomologicalComplex
 namespace CellularHomology.ProjectiveProduct
+local notation "extend₀" => Function.ExtendByZero.hom _ Subtype.val
 variable {m n : ℕ} {A : Type} [AddCommGroup A]
 
 private lemma shear_add (co inv : Bool) (x y : Position m n → A) :
@@ -43,17 +44,14 @@ lemma read_normal (co : Bool) {i j : ℤ} (h : i = j + 1) (x : piece m n A co i)
     (basis co j ((complex m n A co).d i j x)).val = normal co (basis co i x).val := by
   change shear co false _ = _; rw [read_adj co h]; exact diagonal co x.val
 
-private lemma fill_add {I : Type} {p : I → Prop} [DecidablePred p] (f g : Subtype p → A) (i) :
-    fill (f + g) i = fill f i + fill g i := by by_cases h : p i <;> simp [fill, h]
-
 def marksHom (co : Bool) (d : ℤ) : Marks m n co d A A →+ piece m n A co d :=
   AddMonoidHom.mk' (marked co d) fun x y => by
     apply Subtype.ext; funext z; refine by_positions co (P := fun z => _ = _) ?_ ?_ ?_ z
     · intro i j; change (marked co d (x+y)).val (.single i j) = _
-      exact fill_add x.1 y.1 (i,j)
+      exact congrFun (map_add extend₀ x.1 y.1) (i,j)
     · intro a; change (marked co d (x+y)).val (dst co a) =
         (marked co d x).val (dst co a) + (marked co d y).val (dst co a)
-      rw [marked_dst, marked_dst, marked_dst]; exact fill_add ..
+      rw [marked_dst, marked_dst, marked_dst]; exact congrFun (map_add extend₀ x.2 y.2) a
     · intro a; change (marked co d (x+y)).val (src co a) =
         (marked co d x).val (src co a) + (marked co d y).val (src co a)
       rw [marked_src, marked_src, marked_src, add_zero]
@@ -99,11 +97,13 @@ lemma classes_onto (m n : ℕ) (co : Bool) (d : ℤ) :
   apply (basis co d).injective; rw [read_rep]; apply Subtype.ext; funext z
   refine by_positions co (P := fun z => _ = _) ?_ ?_ ?_ z
   · intro i j; rw [marked_free]; by_cases h : grade co (.single i j) = d
-    · simp [fill, h, y]
-    · rw [show y.val (.single i j) = 0 from y.property _ h]; exact dite_eq_right h
+    · rw [extend_read, dite_eq_left h]
+    · rw [show y.val (.single i j) = 0 from y.property _ h]
+      exact (extend_read _ _).trans (dite_eq_right h)
   · intro a; rw [marked_dst]; by_cases h : grade co (dst co a) = d
-    · simp [fill, h, y]
-    · rw [show y.val (dst co a) = 0 from y.property _ h]; exact dite_eq_right h
+    · rw [extend_read, dite_eq_left h]
+    · rw [show y.val (dst co a) = 0 from y.property _ h]
+      exact (extend_read _ _).trans (dite_eq_right h)
   · intro a; rw [marked_src]; exact (hs a).symm
 
 end CellularHomology.ProjectiveProduct
