@@ -11,6 +11,7 @@ Learning policies from pairwise preferences and from groups of sampled responses
 - [Bradley–Terry preferences of the two orders sum to one](add-swap.md)
 - [The Plackett–Luce model for two responses is the Bradley–Terry model](plackett-luce-two.md)
 - [Plackett–Luce weights sum to one over all rankings](sum-plackett-luce.md)
+- [Group estimate of the group-relative advantage](group-advantage.md)
 - [Group estimate as the population advantage of the empirical distribution](group-advantage-eq-population-advantage.md)
 - [Group-relative advantage estimates sum to zero](sum-group-advantage.md)
 - [Unregularized group estimate as the standardized reward](group-advantage-zero-eq-standardize.md)

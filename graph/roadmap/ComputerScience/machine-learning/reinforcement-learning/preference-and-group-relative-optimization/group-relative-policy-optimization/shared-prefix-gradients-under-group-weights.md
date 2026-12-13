@@ -14,7 +14,7 @@ In particular, if $\tilde G$ is the whole group and $\omega_{i,t}$ does not depe
 
 ## Depends on
 
-- [Group-relative advantage](group-relative-advantage.md)
+- [Group estimate of the group-relative advantage](../group-advantage.md)
 - [GRPO clipped surrogate objective](grpo-clipped-surrogate-objective.md)
 
 ## Proof depends on
