@@ -9,10 +9,10 @@
 - [Choice from a represented preference maximizes utility](choice-eq-utility-choice.md)
 - [Rational preferences on finite sets have utility representations](exists-represents.md)
 - [Debreu's continuous utility representation theorem](debreu-continuous-utility-representation.md)
-- [Additive representation on rank-ordered sets](wakker-additive-representation-rank-ordered-sets.md)
 - [Two utility representations differ by a strictly increasing map](utility-representations-differ-by-increasing-maps.md)
 - [Lower Contour Count](lower-contour-count.md)
 - [Natural-number utilities for finite preferences by lower-contour counts](natural-number-utilities-of-finite-preferences.md)
+- [Additive representation on rank-ordered sets](wakker-additive-representation-rank-ordered-sets.md)
 
 ## Sources
 
