@@ -23,15 +23,11 @@ namespace AddCommGrpCat.PruferBounded
 
 private def atOne (n : ℕ) (B : AddCommGrpCat.{0}) (hB : ∀ b : B, n • b = 0) :
     (of (ZMod n) ⟶ B) ≃+ B := by
-  letI : Module (ZMod n) B := AddCommGroup.zmodModule hB
-  let f : (of (ZMod n) ⟶ B) →+ B := AddMonoidHom.mk' (fun u => u 1) (fun _ _ => rfl)
-  refine AddEquiv.ofBijective f ⟨?_, ?_⟩
-  · intro a b hab; apply AddCommGrpCat.hom_ext
-    apply (AddMonoidHom.toZModLinearMap_injective n)
-    apply LinearMap.ext_ring; exact hab
-  · intro b
-    refine ⟨ofHom (LinearMap.toSpanSingleton (ZMod n) B b).toAddMonoidHom, ?_⟩
-    exact one_smul (ZMod n) b
+  let evalOne [Module (ZMod n) B] : (of (ZMod n) ⟶ B) ≃+ B :=
+    (homAddEquiv (M := of (ZMod n)) (N := B)).trans <|
+      (AddMonoidHom.toZModLinearMapEquiv n).trans
+        (LinearMap.ringLmapEquivSelf (ZMod n) (ZMod n) B).toAddEquiv
+  exact @evalOne (AddCommGroup.zmodModule hB)
 
 variable (p r : ℕ) [Fact p.Prime] (B : AddCommGrpCat.{0}) [HasExt.{w} AddCommGrpCat.{0}]
 
