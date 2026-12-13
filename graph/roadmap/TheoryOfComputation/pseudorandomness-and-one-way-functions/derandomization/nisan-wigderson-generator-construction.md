@@ -8,13 +8,15 @@ $$
 \mathrm{NW}^f(z) = \bigl(f(z|_{S_1}), f(z|_{S_2}), \dots, f(z|_{S_m})\bigr).
 $$
 
-The generator is used with an $(\ell, n, a)$-design, a family of such sets with $|S_i \cap S_j| \le a$ for $i \ne j$ ([combinatorial design](is-design.md)).
-
 ## Depends on
+
+None.
+
+## Proof depends on
 
 None.
 
 ## Sources
 
-- S. P. Vadhan, *Pseudorandomness*, *Foundations and Trends in Theoretical Computer Science* 7(1–3):1–336 (volume dated 2011, published 2012), doi:[10.1561/0400000010](https://doi.org/10.1561/0400000010); [published version](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), §7.4.2, Construction 7.23 (p. 234), with designs in Definition 7.21 (p. 233). There $f$ has $\ell$ input bits and the seed has $d$ bits.
-- N. Nisan and A. Wigderson, "Hardness vs randomness", *Journal of Computer and System Sciences* 49(2):149–167, 1994, doi:[10.1016/S0022-0000(05)80043-1](https://doi.org/10.1016/S0022-0000(05)80043-1): the generator $G(x) = f_A(x)$, which applies $f$ to the seed bits selected by each row of a 0-1 matrix $A$; Section 2.3, "The Main Lemma", in the [authors' version](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/NOAM/HARDNESS/final.pdf).
+- S. P. Vadhan, *Pseudorandomness*, *Foundations and Trends in Theoretical Computer Science* 7(1–3):1–336 (volume dated 2011, published 2012), doi:[10.1561/0400000010](https://doi.org/10.1561/0400000010); [published version](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), §7.4.2, Construction 7.23 (p. 234), with designs in Definition 7.21 (p. 233).
+- N. Nisan and A. Wigderson, "Hardness vs randomness", *Journal of Computer and System Sciences* 49(2):149–167, 1994, doi:[10.1016/S0022-0000(05)80043-1](https://doi.org/10.1016/S0022-0000(05)80043-1): Section 2.3, "The Main Lemma", in the [authors' version](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/NOAM/HARDNESS/final.pdf).
