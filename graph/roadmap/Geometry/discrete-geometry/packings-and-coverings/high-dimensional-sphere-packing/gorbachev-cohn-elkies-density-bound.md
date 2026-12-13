@@ -15,8 +15,8 @@ Four steps bridge their statement and the one above. A real Schwartz function de
 
 ## Proof depends on
 
-- [Periodic packings approach the greatest packing density](periodic-packings-approach-the-density.md), which reduces the bound to periodic packings.
-- [Poisson summation formula in Euclidean space](../../../../Analysis/harmonic-analysis/fourier-series/tsum-eq-tsum-fourier-euclidean-space.md), applied over the period lattice of such a packing.
+- [Periodic packings approach the greatest packing density](periodic-packings-approach-the-density.md), which reduces the bound to periodic packings; the folder's upper density is at most the source's supremum over centers, so $\Delta_d$ is at most the maximum density the source's appendix works with.
+- [Poisson summation formula in Euclidean space](../../../../Analysis/harmonic-analysis/fourier-series/tsum-eq-tsum-fourier-euclidean-space.md), which is stated for $\mathbb Z^\iota$ and carried to the period lattice of such a packing by the linear change of variables taking that lattice to $\mathbb Z^d$.
 
 ## Sources
 
