@@ -13,7 +13,7 @@ public import MathlibExt.CategoryTheory.Abelian.RightDerived.ExactVanishing
 public import MathlibExt.CategoryTheory.Sites.TotalDerivedSectionsUpperAmplitude
 public import MathlibExt.CategoryTheory.Sites.ConstantSheafGammaPoint
 public import Mathlib.Algebra.Category.ModuleCat.AB
-public import Mathlib.CategoryTheory.DiscreteCategory
+public import Mathlib.CategoryTheory.Discrete.Basic
 public import Mathlib.CategoryTheory.Sites.Equivalence
 public import Mathlib.CategoryTheory.Sites.Point.Presheaf
 public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
