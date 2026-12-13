@@ -4,7 +4,7 @@ No algorithm decides whether a given nondeterministic nominal automaton is resid
 
 **Proposition.** Given a nondeterministic [nominal automaton](nominal-automata-and-residual-nominal-automata.md) $\mathcal{A}$, it is undecidable whether $\mathcal{A}$ is residual.
 
-So residuality, a semantic property, cannot be characterised syntactically, which is why the source values learning algorithms whose output is residual by construction. For ordinary nondeterministic finite automata, checking residuality is [PSPACE](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)-complete (Denis, Lemay and Terlutte).
+So residuality, a semantic property, cannot be characterised syntactically, which is why the source values learning algorithms whose output is residual by construction. For ordinary nondeterministic finite automata, checking residuality is [PSPACE](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)-complete, which the source attributes to Denis, Lemay and Terlutte in its footnote 4.
 
 ## Depends on
 
@@ -37,3 +37,4 @@ So the reduction is from universality restricted to automata of nonempty languag
 ## Sources
 
 - J. Moerman and M. Sammartino, "Residuality and learning for nondeterministic nominal automata", *Logical Methods in Computer Science* 18(1), paper 29, 2022, doi:[10.46298/lmcs-18(1:29)2022](https://doi.org/10.46298/lmcs-18(1:29)2022); read in arXiv:1910.11666v7, the published LMCS version: Proposition 5.4 with its proof and the remark after it on non-guessing automata, and its footnote 4 for the complexity of the same question for ordinary nondeterministic automata.
+- F. Denis, A. Lemay and A. Terlutte, "Residual finite state automata", *Fundamenta Informaticae* 51(4):339–368, 2002, the source's reference [DLT02], for the complexity of the same question over ordinary nondeterministic automata; not read here. The source's footnote 4 says of it: "They prove that checking residuality for NFAs is PSpace-complete via a reduction from universality."
