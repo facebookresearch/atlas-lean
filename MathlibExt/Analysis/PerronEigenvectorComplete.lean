@@ -12,13 +12,39 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.Data.Matrix.Basic
 public import MathlibExt.LinearAlgebra.Matrix.PerronFrobenius
-public import MathlibExt.LinearAlgebra.Matrix.SpectralRadiusMonotone
+import MathlibExt.LinearAlgebra.Matrix.BlockAntiDiagonal
+import MathlibExt.LinearAlgebra.Matrix.MMatrix
+import MathlibExt.LinearAlgebra.Matrix.PositivePerron
+import MathlibExt.LinearAlgebra.Matrix.SpectralRadiusMonotone
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Topology.Order.MonotoneConvergence
+
+/-!
+# Perron eigenvector of a nonnegative matrix
+
+A real square matrix `B` with nonnegative entries, indexed by a nonempty finite type, has the
+spectral radius of its complexification as an eigenvalue, with an eigenvector whose entries are
+nonnegative. This is the weak form of the Perron–Frobenius theorem: `B` need not be irreducible.
+
+## Main statements
+
+* `WantedExt.Analysis.PerronEigenvectorWanted.perron_eigenvector_nonneg`
+
+## Implementation notes
+
+The proof applies `Matrix.IsIrreducible.perron_frobenius` to the entrywise positive matrices
+`B + (1 / (k + 1)) • J`, where `J` is the all-ones matrix. It normalizes their Perron vectors
+to the standard simplex and passes to the limit along a convergent subsequence. Monotonicity
+of the spectral radius (`Matrix.powers_le_and_spectralRadius_le_of_nonneg`) identifies the
+limit of the Perron roots with the spectral radius of `B`.
+
+## References
+
+* Y. Saad, *Iterative Methods for Sparse Linear Systems*, 2nd ed., SIAM, 2003, §1.10,
+  Theorem 1.25 and the relaxed version for reducible matrices stated after it.
+-/
 
 @[expose] public section
 
@@ -28,69 +54,6 @@ open MathlibExt.LinearAlgebra.Matrix.PerronFrobeniusWanted
 open Filter Topology
 
 section Helpers
-
-/-- Any entrywise strictly positive matrix is irreducible. -/
-private lemma isIrreducible_of_pos {n : Type*} {A : Matrix n n ℝ} (hA : ∀ i j, 0 < A i j) :
-    A.IsIrreducible where
-  nonneg i j := (hA i j).le
-  connected i j := by
-    let : Quiver n := Matrix.toQuiver A
-    exact ⟨Quiver.Path.nil.cons (PLift.up (hA i j)), by simp⟩
-
-/-- If `A.mulVec u = r • u` with `u ≠ 0`, then `(r : ℂ) ∈ spectrum ℂ (toComplexMatrix A)`. -/
-private lemma mem_spectrum_of_mulVec_eq {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℝ} {u : n → ℝ} {r : ℝ} (hu : u ≠ 0) (hAu : A.mulVec u = r • u) :
-    (r : ℂ) ∈ spectrum ℂ (toComplexMatrix A) := by
-  rw [spectrum.mem_iff]
-  intro hunit
-  have hunit' : IsUnit ((r : ℂ) • (1 : Matrix n n ℂ) - toComplexMatrix A) := by
-    rwa [Algebra.algebraMap_eq_smul_one] at hunit
-  have hdet_ne : Matrix.det ((r : ℂ) • (1 : Matrix n n ℂ) - toComplexMatrix A) ≠ 0 :=
-    ((Matrix.isUnit_iff_isUnit_det _).mp hunit').ne_zero
-  let vc : n → ℂ := fun i => (u i : ℂ)
-  have hvc_ne : vc ≠ 0 := by
-    intro h0
-    apply hu
-    funext i
-    exact Complex.ofReal_eq_zero.mp (congr_fun h0 i)
-  have hmul : ((r : ℂ) • (1 : Matrix n n ℂ) - toComplexMatrix A).mulVec vc = 0 := by
-    funext i
-    have hi := congr_fun hAu i
-    simp only [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, Pi.sub_apply,
-      Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-    have hmap : (toComplexMatrix A).mulVec vc i = ((A.mulVec u i : ℝ) : ℂ) := by
-      simp [toComplexMatrix, Matrix.mulVec, dotProduct, vc, Complex.ofReal_sum,
-        Complex.ofReal_mul]
-    rw [hmap, hi]
-    simp [vc]
-  exact hvc_ne (Matrix.eq_zero_of_mulVec_eq_zero hdet_ne hmul)
-
-/-- Every element of `spectrum ℂ (toComplexMatrix A)` is a root of the characteristic polynomial
-`det (μ • 1 - toComplexMatrix A) = 0`. -/
-private lemma det_eq_zero_of_mem_spectrum {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℝ} {μ : ℂ} (hμ : μ ∈ spectrum ℂ (toComplexMatrix A)) :
-    Matrix.det (μ • (1 : Matrix n n ℂ) - toComplexMatrix A) = 0 := by
-  by_contra hne
-  rw [spectrum.mem_iff] at hμ
-  apply hμ
-  rw [Algebra.algebraMap_eq_smul_one]
-  exact (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hne)
-
-/-- If every root `μ` of `det (μ • 1 - toComplexMatrix A) = 0` has `‖μ‖ ≤ r` (with `0 ≤ r`),
-then `spectralRadius ℂ (toComplexMatrix A) ≤ ENNReal.ofReal r`. -/
-private lemma spectralRadius_le_of_det_bound {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℝ} {r : ℝ} (hr : 0 ≤ r)
-    (hbound : ∀ μ : ℂ, Matrix.det (μ • (1 : Matrix n n ℂ) - toComplexMatrix A) = 0 → ‖μ‖ ≤ r) :
-    spectralRadius ℂ (toComplexMatrix A) ≤ ENNReal.ofReal r := by
-  rw [spectralRadius]
-  refine iSup₂_le fun μ hμ => ?_
-  have hle : ‖μ‖ ≤ r := by
-    rw [quasispectrum_eq_spectrum_union_zero] at hμ
-    rcases hμ with hspec | rfl
-    · exact hbound μ (det_eq_zero_of_mem_spectrum hspec)
-    · simpa using hr
-  calc (‖μ‖₊ : ENNReal) = ENNReal.ofReal ‖μ‖ := by rw [← coe_nnNorm, ENNReal.ofReal_coe_nnreal]
-    _ ≤ ENNReal.ofReal r := ENNReal.ofReal_le_ofReal hle
 
 /-- The standard simplex `{u : n → ℝ | (∀ i, 0 ≤ u i) ∧ ∑ i, u i = 1}` is compact. -/
 private lemma isCompact_simplex (n : Type*) [Fintype n] :
@@ -144,39 +107,25 @@ theorem perron_eigenvector_nonneg {n : Type*} [Fintype n] [DecidableEq n] [Nonem
     have hε : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
     simp only [Bp, J, Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, mul_one]
     linarith [hB i j]
-  have hBp_irred : ∀ k, (Bp k).IsIrreducible := fun k => isIrreducible_of_pos (hBp_pos k)
+  have hBp_irred : ∀ k, (Bp k).IsIrreducible := fun k =>
+    MetaMathlibExt.Matrix.isIrreducible_of_pos (hBp_pos k)
   -- Apply Perron–Frobenius to each strictly positive perturbation `Bp k`.
   have hpf : ∀ k, ∃ (r : ℝ) (u : n → ℝ),
       0 < r ∧ (∀ i, 0 ≤ u i) ∧ (∑ i, u i = 1) ∧ (Bp k).mulVec u = r • u ∧
-        ∀ μ : ℂ, Matrix.det (μ • (1 : Matrix n n ℂ) - toComplexMatrix (Bp k)) = 0 → ‖μ‖ ≤ r := by
+        spectralRadius ℂ (toComplexMatrix (Bp k)) = ENNReal.ofReal r := by
     intro k
     obtain ⟨r, v, hr, hv, hmul, hmax⟩ := (hBp_irred k).perron_frobenius
+    have hspec : spectralRadius ℂ (toComplexMatrix (Bp k)) = ENNReal.ofReal r :=
+      Matrix.spectralRadius_eq_of_perron (fun i j => (hBp_pos k i j).le) hr hv hmul hmax
     have hsum_pos : 0 < ∑ i : n, v i :=
       Finset.sum_pos (fun i _ => hv i) Finset.univ_nonempty
     let u : n → ℝ := (∑ i, v i)⁻¹ • v
-    refine ⟨r, u, hr, fun i => mul_nonneg (inv_nonneg.mpr hsum_pos.le) (hv i).le, ?_, ?_, hmax⟩
+    refine ⟨r, u, hr, fun i => mul_nonneg (inv_nonneg.mpr hsum_pos.le) (hv i).le, ?_, ?_, hspec⟩
     · simp only [u, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
       exact inv_mul_cancel₀ hsum_pos.ne'
     · dsimp only [u]
       rw [Matrix.mulVec_smul, hmul, smul_comm]
-  choose r u hr_pos hu_nn hu_sum hmul_eq hmax using hpf
-  -- Identify `spectralRadius ℂ (toComplexMatrix (Bp k)) = ENNReal.ofReal (r k)`.
-  have hspec_eq : ∀ k, spectralRadius ℂ (toComplexMatrix (Bp k)) = ENNReal.ofReal (r k) := by
-    intro k
-    apply le_antisymm (spectralRadius_le_of_det_bound (hr_pos k).le (hmax k))
-    have hu_ne : u k ≠ 0 := by
-      intro h0
-      have h1 := hu_sum k
-      simp [h0] at h1
-    have hmem : (r k : ℂ) ∈ quasispectrum ℂ (toComplexMatrix (Bp k)) := by
-      rw [quasispectrum_eq_spectrum_union_zero]
-      exact Or.inl (mem_spectrum_of_mulVec_eq hu_ne (hmul_eq k))
-    have hle : (‖(r k : ℂ)‖₊ : ENNReal) ≤ spectralRadius ℂ (toComplexMatrix (Bp k)) :=
-      le_iSup₂_of_le (r k : ℂ) hmem le_rfl
-    have heq : (‖(r k : ℂ)‖₊ : ENNReal) = ENNReal.ofReal (r k) := by
-      rw [← ENNReal.ofReal_coe_nnreal, coe_nnNorm, Complex.norm_real,
-        Real.norm_of_nonneg (hr_pos k).le]
-    rwa [heq] at hle
+  choose r u hr_pos hu_nn hu_sum hmul_eq hspec_eq using hpf
   -- Monotonicity gives `spectralRadius(B) ≤ ENNReal.ofReal (r k) ≤ ENNReal.ofReal (r 0)`.
   have hspec_B_le : ∀ k, spectralRadius ℂ (toComplexMatrix B) ≤ ENNReal.ofReal (r k) := by
     intro k
@@ -245,15 +194,8 @@ theorem perron_eigenvector_nonneg {n : Type*} [Fintype n] [DecidableEq n] [Nonem
   have hrLim_ge : (spectralRadius ℂ (toComplexMatrix B)).toReal ≤ rLim :=
     ge_of_tendsto' hr_sub fun k => hr_ge_rho (φ k)
   have hrLim_le : rLim ≤ (spectralRadius ℂ (toComplexMatrix B)).toReal := by
-    have hmem : (rLim : ℂ) ∈ quasispectrum ℂ (toComplexMatrix B) := by
-      rw [quasispectrum_eq_spectrum_union_zero]
-      exact Or.inl (mem_spectrum_of_mulVec_eq huLim_ne hmul_lim)
-    have hle : (‖(rLim : ℂ)‖₊ : ENNReal) ≤ spectralRadius ℂ (toComplexMatrix B) :=
-      le_iSup₂_of_le (rLim : ℂ) hmem le_rfl
-    have heq : (‖(rLim : ℂ)‖₊ : ENNReal) = ENNReal.ofReal rLim := by
-      rw [← ENNReal.ofReal_coe_nnreal, coe_nnNorm, Complex.norm_real,
-        Real.norm_of_nonneg hrLim_nn]
-    rw [heq] at hle
+    have hle : ENNReal.ofReal rLim ≤ spectralRadius ℂ (toComplexMatrix B) :=
+      Matrix.le_spectralRadius_of_smul_le_mulVec hB huLim_nn huLim_ne hrLim_nn hmul_lim.ge
     have h2 := ENNReal.toReal_mono hspec_B_ne_top hle
     rwa [ENNReal.toReal_ofReal hrLim_nn] at h2
   have hrLim_eq : rLim = (spectralRadius ℂ (toComplexMatrix B)).toReal :=
