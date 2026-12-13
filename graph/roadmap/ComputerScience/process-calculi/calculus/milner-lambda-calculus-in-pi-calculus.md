@@ -14,13 +14,25 @@ Then:
    - (*Simulation*) Whenever $M \to_{\mathrm{lazy}} M'$, $\llbracket M \rrbracket_p \Rightarrow \approx \llbracket M' \rrbracket_p$ (reducing via internal $\tau$-steps to a process weakly bisimilar to $\llbracket M' \rrbracket_p$, matching administrative $\tau$-steps up to $\approx$).
    - (*Convergence reflection and preservation*) $M$ converges to a $\lambda$-abstraction under lazy reduction if and only if $\llbracket M \rrbracket_p$ can reduce via $\tau$-steps to a process capable of an observable input on $p$.
    - (*$\beta$-soundness*) If $M =_{\beta} N$ (in particular under lazy reduction), then $\llbracket M \rrbracket_p \approx \llbracket N \rrbracket_p$.
-2. (**Call-by-value operational correspondence and soundness**) Under Milner's call-by-value encoding $\llbracket M \rrbracket_p^{\mathrm{cbv}}$ into the monadic $\pi$-calculus:
+2. (**Call-by-value operational correspondence and soundness**) Define Milner's call-by-value encoding $\llbracket M \rrbracket_p^{\mathrm{cbv}}$ into the monadic $\pi$-calculus (Milner, 1992, Section 5, using bound output with a replicated link on variables so $\beta_v$-reduction is valid):
+
+$$
+\llbracket x \rrbracket_p^{\mathrm{cbv}} = (\nu y)\!\left(\bar{p}\langle y \rangle.\, !\, y(w).\, \bar{x}\langle w \rangle\right), \qquad
+\llbracket \lambda x.\, M \rrbracket_p^{\mathrm{cbv}} = (\nu y)\!\left(\bar{p}\langle y \rangle.\, !\, y(w).\, w(x).\, w(q).\, \llbracket M \rrbracket_q^{\mathrm{cbv}}\right),
+$$
+
+$$
+\llbracket M\, N \rrbracket_p^{\mathrm{cbv}} = (\nu q)(\nu r)\!\left(\llbracket M \rrbracket_q^{\mathrm{cbv}} \mid q(y).\!\left(\llbracket N \rrbracket_r^{\mathrm{cbv}} \mid r(z).\, (\nu w)\!\left(\bar{y}\langle w \rangle.\, \bar{w}\langle z \rangle.\, \bar{w}\langle p \rangle\right)\right)\right).
+$$
+
+Let $=_{\beta_v}$ denote the equivalence closure of Plotkin's call-by-value reduction $\to_{\mathrm{cbv}}$ and $\beta_v$-conversion. Then:
    - (*Simulation*) Whenever $M \to_{\mathrm{cbv}} M'$ in Plotkin's call-by-value $\lambda$-calculus, $\llbracket M \rrbracket_p^{\mathrm{cbv}} \Rightarrow \approx \llbracket M' \rrbracket_p^{\mathrm{cbv}}$.
    - (*Convergence reflection and preservation*) $M$ converges to a value under call-by-value reduction if and only if $\llbracket M \rrbracket_p^{\mathrm{cbv}}$ reduces via $\tau$-steps to a process able to perform an observable output on the location channel $p$.
    - (*$\beta_v$-soundness*) If $M =_{\beta_v} N$ in Plotkin's call-by-value $\lambda$-calculus, then $\llbracket M \rrbracket_p^{\mathrm{cbv}} \approx \llbracket N \rrbracket_p^{\mathrm{cbv}}$.
 
 ## Depends on
 
+- [Call-by-value reduction](../../programming-language-semantics/abstract-machines-and-equivalence/cbv.md)
 - [Processes of the π-calculus](the-calculus-syntax-substitution-structural-cong/proc.md)
 - [Reduction relation of the π-calculus](the-calculus-syntax-substitution-structural-cong/step.md)
 - [Late transition semantics of the π-calculus](../late-bisimulation-in-the-pi-calculus/late-transition-semantics-of-the-pi-calculus.md)
@@ -33,7 +45,7 @@ None.
 
 ## Expansion
 
-Add planned prerequisite pages for weak bisimilarity $\approx$ specialized to the $\pi$-calculus late transition semantics (building on [weak bisimilarity on labeled transition systems](../bisimulation/iff-hom-bisimilarity-saturate.md)) and for lazy call-by-name ($\to_{\mathrm{lazy}}$) and Plotkin call-by-value ($\to_{\mathrm{cbv}}$) reduction strategies. Prove Milner's replication theorems (for a replicated server $!\, x(q).\, P$ whose trigger name $x$ is private, parallel clients share identical replicated copies up to strong/weak bisimilarity), the substitution lemma $\llbracket M[N/x] \rrbracket_p \approx (\nu x)(\llbracket M \rrbracket_p \mid !\, x(q).\, \llbracket N \rrbracket_q)$ (Milner, 1992, Section 3), and the three operational-correspondence and soundness clauses for both lazy call-by-name (Section 3) and call-by-value (Section 5) encodings.
+Add planned prerequisite pages for weak bisimilarity $\approx$ specialized to the $\pi$-calculus late transition semantics (building on [weak bisimilarity on labeled transition systems](../bisimulation/iff-hom-bisimilarity-saturate.md)) and for lazy (weak-head) call-by-name reduction ($\to_{\mathrm{lazy}}$) and the $\beta_v$-conversion equivalence $=_{\beta_v}$ built on [call-by-value reduction](../../programming-language-semantics/abstract-machines-and-equivalence/cbv.md). Prove Milner's replication theorems (for a replicated server $!\, x(q).\, P$ whose trigger name $x$ is private, parallel clients share identical replicated copies up to strong/weak bisimilarity), the substitution lemma $\llbracket M[N/x] \rrbracket_p \approx (\nu x)(\llbracket M \rrbracket_p \mid !\, x(q).\, \llbracket N \rrbracket_q)$ (Milner, 1992, Section 3), and the three operational-correspondence and soundness clauses for both lazy call-by-name (Section 3) and call-by-value (Section 5) encodings.
 
 ## Sources
 

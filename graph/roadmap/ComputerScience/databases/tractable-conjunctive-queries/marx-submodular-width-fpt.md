@@ -1,6 +1,6 @@
 # Marx's theorem: submodular width characterizes fixed-parameter tractable CSPs and conjunctive queries
 
-For recursively enumerable classes of relational structures of unbounded arity, bounded submodular width precisely characterizes when constraint satisfaction problems (equivalently, Boolean conjunctive query evaluation) are fixed-parameter tractable, assuming the Exponential Time Hypothesis (ETH).
+For recursively enumerable classes $\mathcal{H}$ of hypergraphs (constraints of unbounded arity), bounded submodular width precisely characterizes when constraint satisfaction problems (equivalently, Boolean conjunctive query evaluation) are fixed-parameter tractable, assuming the Exponential Time Hypothesis (ETH).
 
 **Theorem (Marx, 2010/2013).** Let $H = (V(H), E(H))$ be a finite hypergraph. A function $f : 2^{V(H)} \to \mathbb{R}_{\ge 0}$ is *edge-dominated* if $f(e) \le 1$ for every $e \in E(H)$, *monotone* if $f(X) \le f(Y)$ for $X \subseteq Y$, and *submodular* if $f(X) + f(Y) \ge f(X \cup Y) + f(X \cap Y)$ for all $X, Y \subseteq V(H)$; let $\mathcal{F}(H)$ be the set of all monotone, submodular, edge-dominated functions with $f(\emptyset) = 0$. The *submodular width* of $H$ is
 

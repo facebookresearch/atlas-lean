@@ -4,7 +4,6 @@ Deciding typability in the Hindley–Milner (Damas–Milner) polymorphic type sy
 
 **Theorem (Mairson, 1990; Kfoury, Tiuryn, and Urzyczyn, 1990).** Consider the core ML (Hindley–Milner) expression language with variables, $\lambda$-abstraction, application, and polymorphic `let`-bindings ($\mathsf{let}\ x = e_1\ \mathsf{in}\ e_2$), typed under the standard Damas–Milner rules. Deciding whether a closed expression $e$ of length $n$ is well-typed in ML is $\mathsf{DEXPTIME}$-complete (complete for $\mathsf{EXPTIME} = \bigcup_{k \ge 1} \mathsf{DTIME}(2^{n^k})$ under polynomial-time many-one reductions).
 
-Moreover, there exist well-typed core ML expressions of syntactic size $O(n)$ whose principal type has tree representation of doubly-exponential size $\Omega(2^{2^n})$.
 
 ## Depends on
 
