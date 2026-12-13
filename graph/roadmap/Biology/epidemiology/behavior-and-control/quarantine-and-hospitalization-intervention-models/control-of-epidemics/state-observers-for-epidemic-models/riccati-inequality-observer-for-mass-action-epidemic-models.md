@@ -6,15 +6,17 @@ $$ \dot x = A x + G f(Hx), \qquad y = C x, $$
 
 with state $x(t) \in \mathbb R^{n_x}$, measured output $y \in \mathbb R^{n_y}$, real matrices $A \in \mathbb R^{n_x\times n_x}$, $G \in \mathbb R^{n_x\times n_f}$, $H \in \mathbb R^{k\times n_x}$, $C \in \mathbb R^{n_y\times n_x}$, and any map $f : \mathbb R^k \to \mathbb R^{n_f}$. Write $\|a\|^2 = a^{\top} a$ and $\|a\|_V^2 = a^{\top} V a$ for a square matrix $V$; for a square matrix $Y$, $Y \prec 0$ means that $-Y$ is symmetric positive definite and $Y \preceq 0$ that $-Y$ is symmetric positive semidefinite.
 
-**Observer.** With gains $J, L \in \mathbb R^{n_x\times n_y}$ and $K \in \mathbb R^{k\times n_y}$, set $M = A - LCA - JC$, $N = I - LC$ and
+**Observer.** With gains $J, L \in \mathbb R^{n_x\times n_y}$ and $K \in \mathbb R^{k\times n_y}$, set $M = A - LCA - JC$, $N = I - LC$ and the [observer field](../../field-3.md)
 
-$$ \dot z = M z + (ML + J) y + N G f(v), \qquad v = H\hat x + K(y - C\hat x), \qquad \hat x = z + L y . $$
+$$ \dot z = M z + (ML + J) y + N G f(v), \qquad v = H\hat x + K(y - C\hat x), \qquad \hat x = z + L y, $$
+
+with the [estimate](../../estimate.md) $\hat x$ and the [argument](../../observer-argument.md) $v$ at which the nonlinearity is evaluated.
 
 Let $x$ be a solution of the system on $[0, \infty)$, $z$ a solution of the observer on $[0, \infty)$ with $y = Cx$, and $e = x - \hat x$. Then $\dot e = M e + NG\,[f(Hx) - f(v)]$ on $[0, \infty)$.
 
 For all $x, z \in \mathbb R^{n_x}$, with $y = Cx$, $\hat x = z + Ly$ and $v = H\hat x + K(y - C\hat x)$, we have $Hx - v = (H - KC)(x - \hat x)$. Let moreover $\mathcal X \subseteq \mathbb R^{n_x}$, $\ell \in \mathbb R$, $x \in \mathcal X$ and $v = H\xi$ for some $\xi \in \mathcal X$. If $\|f(Ha) - f(Hb)\|^2 \le \ell^2 \|H(a - b)\|^2$ for all $a, b \in \mathcal X$, then $\|f(Hx) - f(v)\|^2 \le \ell^2 \|(H - KC)(x - \hat x)\|^2$. Likewise, for square matrices $V$ and $W$, if $\|f(Ha) - f(Hb)\|_V^2 \le \|H(a - b)\|_W^2$ for all $a, b \in \mathcal X$, then $\|f(Hx) - f(v)\|_V^2 \le \|(H - KC)(x - \hat x)\|_W^2$. In particular, these hold at each time $t$ along solutions, with $e(t) = x(t) - \hat x(t)$.
 
-**Theorem (Lipschitz criterion).** Let $\ell \in \mathbb R$, $P \succ 0$ and gains $J, L, K$ satisfy the algebraic Riccati inequality
+**Theorem (Lipschitz criterion).** Let $\ell \in \mathbb R$, $P \succ 0$ and gains $J, L, K$ satisfy the [algebraic Riccati inequality](../../riccati-matrix.md)
 
 $$ M^{\top} P + P M + P N G G^{\top} N^{\top} P + \ell^2 (H - KC)^{\top}(H - KC) \prec 0 . $$
 
