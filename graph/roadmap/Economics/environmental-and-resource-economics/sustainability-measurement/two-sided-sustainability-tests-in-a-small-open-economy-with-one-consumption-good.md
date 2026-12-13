@@ -1,6 +1,6 @@
 # Two-sided sustainability tests in a small open economy with one consumption good
 
-Take the economy of [one-sided unsustainability tests](one-sided-unsustainability-tests.md) with a single consumption good $C$, used as numeraire ($P = 1$), so that green NNP is $Y = C^\ast + Q\cdot I^\ast$. Let $C^m(t)$ be maximum sustainable consumption at $t$, defined like $U^m$ with consumption in place of utility. Call the economy *sustainable in consumption at $t$* if $C^\ast(t) \le C^m(t)$.
+Take the economy of [one-sided unsustainability tests](one-sided-unsustainability-tests.md) with a single consumption good $C$, used as numeraire ($P = 1$), so that [green NNP](green-nnp-equals-the-interest-weighted-present-value-of-consumption.md) is $Y = C^\ast + Q\cdot I^\ast$. Let $C^m(t)$ be maximum sustainable consumption at $t$, defined like $U^m$ with consumption in place of utility. Call the economy *sustainable in consumption at $t$* if $C^\ast(t) \le C^m(t)$.
 
 **Theorem.** Let $t \ge 0$, suppose that $Y$ has a derivative $\dot Y(t)$ at $t$, taken within $[0, \infty)$, and suppose that $C^m(t) = Y(t)$. Then:
 
