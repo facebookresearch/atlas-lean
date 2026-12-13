@@ -17,6 +17,7 @@ For pinned formal power series foundations in Mathlib, see [`PowerSeries`](https
 - [Strebel differentials correspond to metric ribbon graphs](strebel-differentials-correspond-to-metric-ribbon-graphs.md)
 - [Metric ribbon graphs and the Strebel–Harer–Penner–Kontsevich orbicell decomposition](metric-ribbon-graphs-and-orbicell-decomposition.md)
 - [Kontsevich's combinatorial ribbon-graph formula for $\psi$-class intersections](kontsevich-combinatorial-psi-class-formula.md)
+- [Proof of Kontsevich's combinatorial ribbon-graph formula](kontsevich-combinatorial-psi-class-formula-proof/README.md)
 - [Kontsevich's cubic Hermitian matrix integral](kontsevich-cubic-matrix-integral.md)
 - [Kontsevich's matrix Airy identity and identification with Witten's free energy](matrix-airy-identity-and-kontsevich-expansion.md)
 - [The τ-function of a point of the big cell of the Sato Grassmannian](tau-function-of-a-point-of-the-big-cell.md)
