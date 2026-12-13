@@ -14,6 +14,10 @@ $i$-vertices, $I_j$ identifications of $j$-vertices and exactly $b$ cycles of si
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - L. Benigni and S. Péché, "Eigenvalue distribution of some nonlinear models of random matrices", *Electronic Journal of Probability* 26 (2021), Paper no. 150, 1–37, <https://doi.org/10.1214/21-EJP699>; read in arXiv:1904.03090v3 (13 July 2020), which arXiv links to the journal version; numbering and pages of v3: Definition 3.1, Remark 3.3 and Definition 3.4 (pp. 7–8).
