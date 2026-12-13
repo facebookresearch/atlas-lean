@@ -16,7 +16,7 @@ Ol'shanskii constructed a $2$-generated infinite periodic group (a Tarski monste
 
 ## Proof depends on
 
-- [Kesten's spectral radius criterion for amenability](kesten-spectral-radius-criterion-for-amenability.md)
+- [Kesten's spectral radius criterion for amenability](../analytic-tests/kesten-spectral-radius-criterion-for-amenability.md)
 - [Existence of Tarski monsters](../../../../GroupTheory/periodic-and-locally-finite-groups/quasi-finite-groups/tarski-monsters/infinite-group-with-prime-order-subgroup-2.md)
 
 ## Expansion
