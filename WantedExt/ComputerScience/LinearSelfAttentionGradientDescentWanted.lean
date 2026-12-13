@@ -55,9 +55,9 @@ def maskedResidualLinearAttention {d n : ℕ}
     (P * E * Matrix.diagonal (Fin.lastCases (0 : ℝ) (fun _ : Fin n => 1)) *
       E.transpose * K * E)
 
-/-- **In-context empirical squared loss.** For covariates $x_1,\ldots,x_n,x_q$ and
-training labels $y_1,\ldots,y_n$, this is
-$\widehat L_n(w)=(2n)^{-1}\sum_{i=1}^n(\langle w,x_i\rangle-y_i)^2$ on Euclidean
+/-- **In-context empirical squared loss.** For covariates $x_0,\ldots,x_{n-1},x_q$ and
+training labels $y_0,\ldots,y_{n-1}$, this is
+$\widehat L_n(w)=(2n)^{-1}\sum_{i=0}^{n-1}(\langle w,x_i\rangle-y_i)^2$ on Euclidean
 $\mathbb{R}^d$. The query does not occur in the sum. Source: von Oswald et al.,
 *Transformers learn in-context by gradient descent*, ICML 2023, Proposition 1. -/
 def inContextSquaredLoss {d n : ℕ} (x : Fin (n + 1) → Fin d → ℝ)
@@ -66,7 +66,7 @@ def inContextSquaredLoss {d n : ℕ} (x : Fin (n + 1) → Fin d → ℝ)
     ∑ i : Fin n, (dotProduct (WithLp.ofLp w) (x i.castSucc) - y i) ^ 2
 
 /-- **Linear self-attention implements gradient descent.** Let $d,n\ge1$, $\eta>0$ and
-$E=[(x_1,y_1)^\top\ \cdots\ (x_n,y_n)^\top\ (x_q,0)^\top]$. Choose
+$E=[(x_0,y_0)^\top\ \cdots\ (x_{n-1},y_{n-1})^\top\ (x_q,0)^\top]$. Choose
 $W_K^\top W_Q=\operatorname{diag}(I_d,0)$ and
 $W_PW_V=\operatorname{diag}(0_d,\eta)$. For
 $\widehat L_n(w)=(2n)^{-1}\sum_i(\langle w,x_i\rangle-y_i)^2$ and
