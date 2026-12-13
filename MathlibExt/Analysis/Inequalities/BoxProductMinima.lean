@@ -34,13 +34,9 @@ private noncomputable abbrev loss (a t : ℝ) := log a - log (a + t)
 
 private lemma convex_loss {a b : ℝ} (ha : 0 < a) :
     StrictConvexOn ℝ (Set.Icc 0 (b - a)) (loss a) := by
-  refine ⟨convex_Icc .., ?_⟩
-  intro x hx y hy hxy s t hs ht hst
-  have h := strictConcaveOn_log_Ioi.2 (show 0 < a + x from add_pos_of_pos_of_nonneg ha hx.1)
-    (show 0 < a + y from add_pos_of_pos_of_nonneg ha hy.1) (by simpa using hxy) hs ht hst
-  simp only [smul_eq_mul] at h ⊢
-  rw [show s * (a+x) + t * (a+y) = a + (s*x + t*y) by nlinarith [congrArg (· * a) hst]] at h
-  dsimp [loss]; nlinarith [congrArg (· * log a) hst]
+  have h := strictConcaveOn_log_Ioi.translate_right a
+  exact (convexOn_const (log a) (convex_Icc ..)).sub_strictConcaveOn
+    (h.subset (fun x hx ↦ show 0 < a + x from add_pos_of_pos_of_nonneg ha hx.1) (convex_Icc ..))
 
 private lemma sum_excess {p q : ℕ} {a b c : ℝ} {x : Fin (p + q + 1) → ℝ}
     (hs : ∑ i, x i = p * a + q * b + c) :

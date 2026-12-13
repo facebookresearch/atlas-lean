@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Analysis.Inequalities.BoxProductMinima
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.MeanInequalities
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -25,12 +26,11 @@ namespace BoxProductMinimaTest
 -- The equality assertion is a separate part of the exercise, not only a sufficient condition.
 example {x y : ℝ} (hx : 0 < x) (hy : 0 < y) : √(x*y) ≤ (x+y)/2 ∧
     (√(x*y) = (x+y)/2 ↔ x = y) := by
-  have hm : 0 ≤ (x+y)/2 := by positivity
-  refine ⟨sqrt_le_iff.mpr ⟨hm, by nlinarith [sq_nonneg (x-y)]⟩, ?_⟩
-  rw [sqrt_eq_iff_eq_sq (mul_pos hx hy).le hm]
-  constructor
-  · intro h; nlinarith [sq_nonneg (x-y)]
-  · rintro rfl; ring
+  have hhalf : (0 : ℝ) < 1 / 2 := by norm_num
+  have hsum : (1 / 2 : ℝ) + 1 / 2 = 1 := by norm_num
+  rw [sqrt_mul hx.le, sqrt_eq_rpow, sqrt_eq_rpow, show (x+y)/2 = (1/2)*x + (1/2)*y by ring]
+  exact ⟨geom_mean_le_arith_mean2_weighted hhalf.le hhalf.le hx.le hy.le hsum,
+    geom_mean_eq_arith_mean2_weighted_iff_of_pos hhalf hhalf hx.le hy.le hsum⟩
 
 private abbrev slice := {x : Fin 3 → ℝ | (∀ i, x i ∈ Set.Icc 1 4) ∧ ∑ i, x i = 7}
 
