@@ -648,25 +648,30 @@ lemma graphPhase_add {n p : ℕ} (G : Fin n → Fin n → ZMod p)
   simp only [mul_comm, mul_assoc, mul_left_comm]
   ring
 
+/-- For a symmetric weight matrix `G : Fin n → Fin n → ZMod p` with zero diagonal, the
+difference of two graph phases is the graph phase of the difference plus the cross term
+$\sum_i y_i \sum_j G_{ij} (x_j - y_j)$. -/
+private lemma graphPhase_sub {n p : ℕ} (G : Fin n → Fin n → ZMod p)
+    (hsym : ∀ i j, G i j = G j i) (hdiag : ∀ i, G i i = 0) (x y : Fin n → ZMod p) :
+    graphPhase G x - graphPhase G y =
+      graphPhase G (x - y) + ∑ i, y i * ∑ j, G i j * (x j - y j) := by
+  have h := graphPhase_add G y (x - y)
+  rw [show y + (x - y) = x by abel] at h
+  rw [h, graph_cross_generic G hsym hdiag y (x - y)]
+  simp only [Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
+  ring
+
 lemma q2Phase_sub (x y : Fin 9 → ZMod 2) :
     graphPhase q2Cycle x - graphPhase q2Cycle y =
       graphPhase q2Cycle (x - y) +
-        ∑ i, y i * ∑ j, q2Cycle i j * (x j - y j) := by
-  have h := graphPhase_add q2Cycle y (x - y)
-  rw [show y + (x - y) = x by abel] at h
-  rw [h, q2Cycle_cross]
-  simp only [Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
-  ring
+        ∑ i, y i * ∑ j, q2Cycle i j * (x j - y j) :=
+  graphPhase_sub q2Cycle q2Cycle_symm q2Cycle_diag x y
 
 lemma q5Phase_sub (x y : Fin 10 → ZMod 5) :
     graphPhase q5Graph x - graphPhase q5Graph y =
       graphPhase q5Graph (x - y) +
-        ∑ i, y i * ∑ j, q5Graph i j * (x j - y j) := by
-  have h := graphPhase_add q5Graph y (x - y)
-  rw [show y + (x - y) = x by abel] at h
-  rw [h, q5Graph_cross]
-  simp only [Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
-  ring
+        ∑ i, y i * ∑ j, q5Graph i j * (x j - y j) :=
+  graphPhase_sub q5Graph q5Graph_symm q5Graph_diag x y
 
 /-- The `ZMod 2` logical label attached to the logical qubits `a`: the linear combination,
 with coefficients `a 0` and `a 1`, of the check vectors of `q2Check₁` and `q2Check₂` (the
@@ -768,6 +773,23 @@ lemma q2Cycle_zero_of_small_supported (A : Finset (Fin 9)) (hA : A.card ≤ 4)
   have hcard : B.card ≤ A.card := Finset.card_le_card hBA
   omega
 
+/-- Splitting a sum over `Fin n` along `A`: for an additive commutative monoid `R` equipped
+with a multiplication, `y : A → R`, `z : {i // i ∉ A} → R` and `f : Fin n → R`, the sum
+of $\mathrm{paste}(A, y, z)_i \, f_i$ over all `i` is the sum of $y_i f_i$ over `i ∈ A`
+plus the sum of $z_i f_i$ over `i ∉ A`. -/
+private lemma sum_paste_mul {n : ℕ} {R : Type*} [AddCommMonoid R] [Mul R]
+    (A : Finset (Fin n)) (y : A → R) (z : {i : Fin n // i ∉ A} → R) (f : Fin n → R) :
+    ∑ i, paste(A, y, z) i * f i =
+      ∑ i ∈ A.attach, y i * f i.1 + ∑ i : {i : Fin n // i ∉ A}, z i * f i.1 := by
+  rw [← Fintype.sum_subtype_add_sum_subtype (fun i : Fin n => i ∈ A)]
+  simp only [Equiv.piEquivPiSubtypeProd_symm_apply, Finset.coe_mem,
+    fun i : {i : Fin n // i ∉ A} => i.2, dite_true, dite_false, Subtype.coe_eta]
+  have hu : (@Finset.univ {i : Fin n // i ∈ A} (Subtype.fintype _)) =
+      (@Finset.univ (↥A) (Finset.Subtype.fintype A)) := by
+    ext i
+    simp
+  rw [hu, Finset.sum_coe_sort_eq_attach A]
+
 lemma q2_phase_paste_affine (A : Finset (Fin 9)) (a : Fin 2 → ZMod 2)
     (x y : A → ZMod 2) (z : {i : Fin 9 // i ∉ A} → ZMod 2) :
     let d := paste(A, x, 0) - paste(A, y, 0)
@@ -798,18 +820,7 @@ lemma q2_phase_paste_affine (A : Finset (Fin 9)) (a : Fin 2 → ZMod 2)
   have hdj (j : Fin 9) : paste(A, x, z) j - paste(A, y, z) j =
       (paste(A, x, 0) - paste(A, y, 0)) j := congrFun hd j
   simp_rw [hdj]
-  rw [← Fintype.sum_subtype_add_sum_subtype (fun i : Fin 9 => i ∈ A)
-    (fun i => paste(A, y, z) i *
-      ∑ j, q2Cycle i j * (paste(A, x, 0) - paste(A, y, 0)) j)]
-  simp only [Equiv.piEquivPiSubtypeProd_symm_apply, Finset.coe_mem,
-    fun i : {i : Fin 9 // i ∉ A} => i.2, dite_true, dite_false, Subtype.coe_eta]
-  rw [add_assoc]
-  have hu : (@Finset.univ {i : Fin 9 // i ∈ A} (Subtype.fintype _)) =
-      (@Finset.univ (↥A) (Finset.Subtype.fintype A)) := by
-    ext i
-    simp
-  rw [hu]
-  rw [Finset.sum_coe_sort_eq_attach A]
+  rw [sum_paste_mul A y z]
   ring
 
 lemma sum_binary_labels (b : ZMod 2) (d : Fin 9 → ZMod 2) :
@@ -962,23 +973,9 @@ lemma quinary_phase_physical_sum (A : Finset (Fin 9)) (hA : A.card = 4)
       rw [Fin.sum_univ_succ]
       simp only [quinaryWord_zero, quinaryWord_succ]
     rw [hsplit]
-    have hparts :
-        (∑ i : Fin 9, paste(A, y, z) i *
-          ∑ j, q5Graph (Fin.succ i) j * d j) =
-        (∑ i ∈ A.attach, y i * ∑ j, q5Graph (Fin.succ i.1) j * d j) +
-          ∑ i : {i : Fin 9 // i ∉ A}, z i *
-            ∑ j, q5Graph (Fin.succ i.1) j * d j := by
-      rw [← Fintype.sum_subtype_add_sum_subtype (fun i : Fin 9 => i ∈ A)]
-      simp only [Equiv.piEquivPiSubtypeProd_symm_apply, Finset.coe_mem,
-        fun i : {i : Fin 9 // i ∉ A} => i.2, dite_true, dite_false, Subtype.coe_eta]
-      have hu : (@Finset.univ {i : Fin 9 // i ∈ A} (Subtype.fintype _)) =
-          (@Finset.univ (↥A) (Finset.Subtype.fintype A)) := by
-        ext i
-        simp
-      rw [hu, Finset.sum_coe_sort_eq_attach A]
     have hg := congrArg (graphPhase q5Graph) (hd z)
     rw [hg]
-    rw [hparts]
+    rw [sum_paste_mul A y z]
     dsimp only [e, c]
     have ht :
         (∑ i : {i : Fin 9 // i ∉ A}, z i *
@@ -1056,21 +1053,7 @@ lemma q5_phase_paste_affine (A : Finset (Fin 10))
   have hdj (j : Fin 10) : paste(A, x, z) j - paste(A, y, z) j =
       (paste(A, x, 0) - paste(A, y, 0)) j := congrFun hd j
   simp_rw [hdj]
-  rw [← Fintype.sum_subtype_add_sum_subtype (fun i : Fin 10 => i ∈ A)
-    (fun i => paste(A, y, z) i *
-      ∑ j, q5Graph i j * (paste(A, x, 0) - paste(A, y, 0)) j)]
-  simp only [Equiv.piEquivPiSubtypeProd_symm_apply, Finset.coe_mem,
-    fun i : {i : Fin 10 // i ∉ A} => i.2, dite_true, dite_false, Subtype.coe_eta]
-  rw [add_assoc]
-  congr 2
-  have hu : (@Finset.univ {i : Fin 10 // i ∈ A} (Subtype.fintype _)) =
-      (@Finset.univ (↥A) (Finset.Subtype.fintype A)) := by
-    ext i
-    simp
-  rw [hu]
-  exact (Finset.sum_coe_sort_eq_attach A
-    (fun i : A => y i * ∑ j, q5Graph i.1 j *
-      (paste(A, x, 0) - paste(A, y, 0)) j))
+  rw [sum_paste_mul A y z, add_assoc]
 
 set_option maxHeartbeats 450000 in
 -- The character sums over `ZMod 5` take about 225000 heartbeats.
