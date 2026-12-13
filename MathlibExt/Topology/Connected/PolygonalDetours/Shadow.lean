@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Convex.PathConnected
+import Mathlib.Analysis.Convex.Between
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import Mathlib.Topology.Maps.Proper.Basic
 import Mathlib.Tactic
@@ -27,26 +28,13 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 @[expose]
 def shadow (K : Set E) (x : E) : Set E := {z | (segment ℝ x z ∩ K).Nonempty}
 
-/-- **Bends whose segment hits an affine flat lie in the span of the flat and the endpoint.**
-In a real vector space let $x$ be outside an affine subspace $F$. If the segment from $x$ to
-$z$ intersects $F$, then $z$ belongs to the affine span of $F\cup\{x\}$. This is containment,
-not an assertion that every point of that span gives an obstructed segment.
-
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problems 14.24x–14.25x, printed p. 80. -/
+-- A hit forces the bend into the affine span of the endpoint and the flat.
 theorem shadow_subset (F : AffineSubspace ℝ E) {x : E} (outside : x ∉ F) :
     shadow (F : Set E) x ⊆ affineSpan ℝ (insert x (F : Set E)) := by
   rintro z ⟨p, hseg, hp⟩
-  rw [segment_eq_image_lineMap] at hseg
-  obtain ⟨t, _, eq⟩ := hseg
-  have ht : t ≠ 0 := by
-    rintro rfl; simp only [AffineMap.lineMap_apply_zero] at eq; exact outside (eq ▸ hp)
-  have hx := subset_affineSpan ℝ (insert x (F : Set E)) (mem_insert x _)
-  have hq := subset_affineSpan ℝ (insert x (F : Set E)) (mem_insert_of_mem x hp)
-  have hz := AffineMap.lineMap_mem (t⁻¹) hx hq
-  rw [← eq, AffineMap.lineMap_lineMap_right, inv_mul_cancel₀ ht, AffineMap.lineMap_apply_one] at hz
-  exact hz
+  have ne : x ≠ p := fun e => outside (e ▸ hp)
+  have hz := (mem_segment_iff_wbtw.mp hseg).right_mem_affineSpan_of_left_ne ne
+  exact affineSpan_mono ℝ (insert_subset_insert (singleton_subset_iff.mpr hp)) hz
 
 lemma proper_span (F : AffineSubspace ℝ E) (x : E)
     (gap : finrank ℝ F.direction + 2 ≤ finrank ℝ E) : affineSpan ℝ (insert x (F : Set E)) ≠ ⊤ := by

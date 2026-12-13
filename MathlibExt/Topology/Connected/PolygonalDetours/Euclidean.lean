@@ -60,8 +60,8 @@ path-connected, with no closedness or discreteness condition on the removed set.
 Source: Polygonal connectivity is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev
 and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problem 14.24x, printed p. 80. Mathlib already proves the path-connectedness clause;
-the explicit two-segment witness is stated here. -/
+§14, Problem 14.24x, printed p. 80. The exercise asks for polygonal connectivity; the conclusion
+here specifies at most two segments. -/
 theorem plane_points {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : D.Countable) :
     IsPathConnected Dᶜ ∧ ∀ x ∈ Dᶜ, ∀ y ∈ Dᶜ,
       ∃ z, range ((Path.segment x z).trans (Path.segment z y)) ⊆ Dᶜ := by
