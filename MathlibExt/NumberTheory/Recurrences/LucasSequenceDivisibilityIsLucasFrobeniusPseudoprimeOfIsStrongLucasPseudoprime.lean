@@ -21,8 +21,9 @@ nondegenerate Lucas pair with $Q = \pm 1$ and $D = P^2 - 4Q$, then every strong 
 $N$ with parameters $P, Q$ and $\gcd(N, PD) = 1$ is a Frobenius pseudoprime with parameters
 $P, Q$.
 
-The proof first shows, in private lemmas, that every strong Lucas pseudoprime is an Euler–Lucas
-pseudoprime (the statement of the source's Theorem 3.12). For an odd prime $p$ not dividing $QD$
+The proof first shows that every strong Lucas pseudoprime is an Euler–Lucas pseudoprime
+(`isEulerLucasPseudoprime_of_isStrongLucasPseudoprime`, the source's Theorem 3.12).
+For an odd prime $p$ not dividing $QD$
 and $2k = p - (D/p)$, a computation in $\mathbb{F}_p[\sqrt{D}]$ with the Frobenius map and
 Euler's criterion gives $p \mid U_k$ when $(Q/p) = 1$ and $p \mid V_k$ when $(Q/p) = -1$.
 Write $N - (D/N) = 2^s d$ with $d$ odd. If $N \mid U_d$, the rank of appearance of every prime
@@ -472,7 +473,7 @@ public theorem isLucasFrobeniusPseudoprime_of_isStrongLucasPseudoprime
     (N : ℕ)
     (hcop : Int.gcd N (L.p * (L.p ^ 2 - 4 * L.q)) = 1) (h : IsStrongLucasPseudoprime L N) :
     IsLucasFrobeniusPseudoprime L N := by
-  have hEL := isEulerLucasPseudoprime_of_strong L N h
+  have hEL := isEulerLucasPseudoprime_of_isStrongLucasPseudoprime L N h
   obtain ⟨hNodd, hN1, hNprime, -⟩ := h
   have hE : IsEulerPseudoprime L.q N := by
     refine ⟨hNodd, hN1, hNprime, ?_, ?_⟩ <;> rcases hQ with hq | hq <;> rw [hq]
