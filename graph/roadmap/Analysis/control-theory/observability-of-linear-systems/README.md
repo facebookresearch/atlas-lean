@@ -1,6 +1,7 @@
 # Observability of linear systems
 
 - [Observability Gramian of a time-varying linear system](observability-gramian-time-varying.md)
+- [Half-line heat data from endpoint flux samples](half-line-heat-data-from-endpoint-flux-samples.md)
 - [Observability of discrete-time linear systems over a finite horizon](observability-rank-condition-discrete-time.md)
 
 - [Observer error convergence and observer pole assignment](observer-error-convergence-and-observer-pole-assignment.md)
