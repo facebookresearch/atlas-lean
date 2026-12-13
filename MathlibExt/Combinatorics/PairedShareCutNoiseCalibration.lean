@@ -25,14 +25,13 @@ comparisons and their inverse are derived here.
 namespace MathlibExt.Combinatorics.PairedShareCutNoiseCalibration
 open Finset
 
-/-- **Squared cut-coefficient contrast when two vertex errors are shared.** Let $A$
-be the attenuated symmetric edge coefficients in the mean signed cut interaction,
-with zero diagonal. Write $t_i=1/r_i^2-1$ for the excess inverse squared fidelity.
-Averaging products of replicas over fair intended signs kills terms from distinct
-edges. Sharing a vertex error changes its incident squared coefficients from $z$
-to $z(1+t_i)$. The common edge receives both factors, hence the last term in the
-contrast relative to two fresh error patterns. Overall fixed cut units are absorbed
-in the coefficients.
+/-- **Squared cut-coefficient contrast when two vertex errors are shared.**
+Let $A$ be the attenuated symmetric edge coefficients on a finite vertex set in the mean signed
+cut interaction, with zero diagonal. Write $t_i=1/r_i^2-1$ for the excess inverse squared
+fidelity. Averaging products of replicas over fair intended signs kills terms from distinct
+edges. Sharing a vertex error changes its incident squared coefficients from $z$ to $z(1+t_i)$.
+The common edge receives both factors, hence the last term in the contrast relative to two fresh
+error patterns. Overall fixed cut units are absorbed in the coefficients.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37, p. 31. Vadhan counts edges crossing a vertex cut. The two-shared-error
@@ -47,13 +46,13 @@ private theorem strict (a b c x y X Y : ℝ) (pa : 0 < a) (pb : 0 < b) (cc : 0 �
   have n := mul_nonneg cc (mul_nonneg ly (sub_nonneg.mpr up.le))
   nlinarith only [m,n,mul_pos pa (sub_pos.mpr up),mul_nonneg pb.le (sub_nonneg.mpr other)]
 
-/-- **All two-vertex sharing experiments determine individual fidelities.** At least
-three sites are present, and each reference row has positive squared signal. The
-mean table consists of edge weights attenuated by the two endpoint fidelities.
-Positive fidelities are at most one. Equality of the mean tables and of every
-pair-sharing contrast forces both the weights and the entire fidelity vector to
-agree. With two sites distinct fidelity profiles having the same product can give
-the same contrasts even on a live edge.
+/-- **All two-vertex sharing experiments determine individual fidelities.**
+Finitely many sites, at least three, are present, and each reference row has positive squared
+signal. The mean table consists of edge weights attenuated by the two endpoint fidelities.
+Positive fidelities are at most one. Equality of the mean tables and of every pair-sharing
+contrast forces both the weights and the entire fidelity vector to agree. With two sites
+distinct fidelity profiles having the same product can give the same contrasts even on a live
+edge.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37, p. 31. Vadhan's cut test uses the chosen signs of vertices. The inverse

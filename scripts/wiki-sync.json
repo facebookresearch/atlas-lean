@@ -114305,6 +114305,8 @@
 "MathlibExt.Combinatorics.PairSetMappingIndependenceErdosProblem1025Wanted.setMappingIndependence": "18cb8c877a721ed7",
 "MathlibExt.Combinatorics.PairSetMappingIndependenceErdosProblem1025Wanted.setMappingIndependenceAsymp": "e700d225a6921609",
 "MathlibExt.Combinatorics.PairSetMappingIndependenceErdosProblem1025Wanted.setMappingIndependenceAsymp_holds": "45ab4ed884e1a8b6",
+"MathlibExt.Combinatorics.PairedShareCutNoiseCalibration.identify": "46f8e7cf5e999d19",
+"MathlibExt.Combinatorics.PairedShareCutNoiseCalibration.paired": "3f7314958434a79a",
 "MathlibExt.Combinatorics.PalindromicRecurrentOutsidePWanted.InClassP": "1538a46f8c3e7bea",
 "MathlibExt.Combinatorics.PalindromicRecurrentOutsidePWanted.InfWord": "6589e56a08df4fe6",
 "MathlibExt.Combinatorics.PalindromicRecurrentOutsidePWanted.IsFactor": "54b4d23582ae9898",
