@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/OneRelatorLocallyEmbeddableFiniteKourovka3Problem15.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c287dddafe061a51f6822203b2996ca2cc20e58d5637a81ee933087483b55e3b", "rationale": "Move and prove the Formal-Math declarations for Kourovka Problem 3.15(a) in their own module, retaining the original names and statements. Also: Expose the presentation of BS(2,3) through the public abbreviation. Also: Reuse the shared Baumslag–Solitar relator with the established generator labels. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only). Also: states the definition of local embeddability into finite groups in the theorem docstring (docstring only)."}
-  ]
-}

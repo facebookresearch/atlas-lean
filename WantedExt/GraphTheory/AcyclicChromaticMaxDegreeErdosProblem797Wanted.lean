@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.AcyclicChromaticMaxDegreeErdosProblem797Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #797, https://www.erdosproblems.com/797 (status
-PROVED). UnsolvedMath record UM-30007036 (`EP-797`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007036 (`EP-797`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are finite (on `Fin n`). A coloring is acyclic when it is proper and any two color classes
 induce a forest, i.e. no cycle uses only two colors. `f(d) = o(d²)` is: for every `ε > 0` and all

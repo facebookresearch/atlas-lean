@@ -38,4 +38,12 @@ example (G : Type*) [Group G] [Finite G] : Nonempty (LeftInvariantMean G) :=
 example : Nonempty (LeftInvariantMean (Equiv.Perm (Fin 3))) :=
   nonempty_leftInvariantMean_of_finite _
 
+-- The averaging mean of the existence statement evaluates the indicator of the identity to
+-- `1 / |G|`.
+example (G : Type*) [Group G] [Fintype G] [DecidableEq G] :
+    ∃ m : LeftInvariantMean G,
+      m.toPositiveLinearMap (oneAtIdentity (G := G)) = 1 / (Fintype.card G : ℝ) := by
+  obtain ⟨m, hm⟩ := exists_leftInvariantMean_eq_average G
+  exact ⟨m, by rw [hm]; simp [oneAtIdentity]⟩
+
 end MathlibExtTest.LeftInvariantMeanFinite

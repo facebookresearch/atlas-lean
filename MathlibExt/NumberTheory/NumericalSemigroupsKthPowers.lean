@@ -40,6 +40,27 @@ private lemma exists_generator_add {A : Set ℕ} {s : ℕ} (hs : s ∈ AddSubmon
   | zero => exact (hs₀ rfl).elim
   | add_left a ha b hb _ => exact ⟨a, ha, b, hb, rfl⟩
 
+/-- For strictly increasing `x`, every nonzero `s ∈ ⟨x m, x (m + 1), …⟩` satisfies `x m ≤ s`. -/
+private lemma le_of_mem {x : ℕ → ℕ} (hx : StrictMono x) {m s : ℕ}
+    (hs : s ∈ AddSubmonoid.closure (x '' Set.Ici m)) (hs₀ : s ≠ 0) : x m ≤ s := by
+  obtain ⟨_, ⟨j, hj, rfl⟩, b, -, rfl⟩ := exists_generator_add hs hs₀
+  exact (hx.monotone hj).trans (Nat.le_add_right _ _)
+
+/-- For strictly increasing `x` and `j ≥ 1`, `x j` is a minimal generator of
+`⟨x j, x (j + 1), …⟩`: it is nonzero and not the sum of two nonzero elements of that submonoid. -/
+private lemma first_term_mem_minimalGenerators {x : ℕ → ℕ} (hx : StrictMono x) {j : ℕ}
+    (hj : 1 ≤ j) :
+    x j ∈ {s | s ∈ AddSubmonoid.closure (x '' Set.Ici j) ∧ s ≠ 0 ∧
+      ∀ a ∈ AddSubmonoid.closure (x '' Set.Ici j), ∀ b ∈ AddSubmonoid.closure (x '' Set.Ici j),
+        a + b = s → a = 0 ∨ b = 0} := by
+  refine ⟨AddSubmonoid.subset_closure ⟨j, le_refl j, rfl⟩,
+    ((Nat.zero_le (x 0)).trans_lt (hx hj)).ne', ?_⟩
+  intro a ha b hb hab
+  by_contra! h
+  have := le_of_mem hx ha h.1
+  have := le_of_mem hx hb h.2
+  omega
+
 end embeddingDimension_le_of_firstAppearance_ge
 
 open embeddingDimension_le_of_firstAppearance_ge
@@ -78,29 +99,16 @@ public theorem mem_minimalGenerators_iff_firstAppearance_le (x : ℕ → ℕ) (h
   change (x k ∈ β n ↔ sInf {m : ℕ | 1 ≤ m ∧ x k ∈ β m} ≤ n ∧ n ≤ k) ∧
     (β n).ncard = {j : ℕ | 1 ≤ j ∧ sInf {m : ℕ | 1 ≤ m ∧ x j ∈ β m} ≤ n ∧ n ≤ j}.ncard
   have hpos {j : ℕ} (hj : 1 ≤ j) : 0 < x j := (Nat.zero_le (x 0)).trans_lt (hx hj)
-  -- Every nonzero element of `S_m` is at least `x_m`.
-  have le_of_mem {m s : ℕ} (hs : s ∈ AddSubmonoid.closure (x '' Set.Ici m)) (hs₀ : s ≠ 0) :
-      x m ≤ s := by
-    obtain ⟨_, ⟨j, hj, rfl⟩, b, -, rfl⟩ := exists_generator_add hs hs₀
-    exact (hx.monotone hj).trans (Nat.le_add_right _ _)
-  -- So `x_j` is the least nonzero element of `S_j`, hence a minimal generator of `S_j`.
-  have mem_self {j : ℕ} (hj : 1 ≤ j) : x j ∈ β j := by
-    refine ⟨AddSubmonoid.subset_closure ⟨j, le_refl j, rfl⟩, (hpos hj).ne', ?_⟩
-    intro a ha b hb hab
-    by_contra! h
-    have := le_of_mem ha h.1
-    have := le_of_mem hb h.2
-    have := hpos hj
-    omega
   have key {j : ℕ} (hj : 1 ≤ j) :
       x j ∈ β n ↔ sInf {m : ℕ | 1 ≤ m ∧ x j ∈ β m} ≤ n ∧ n ≤ j := by
     constructor
     · -- `x_j` lies in `S_n`, so `x_n ≤ x_j`.
       intro h
-      exact ⟨Nat.sInf_le ⟨hn, h⟩, hx.le_iff_le.mp (le_of_mem h.1 h.2.1)⟩
+      exact ⟨Nat.sInf_le ⟨hn, h⟩, hx.le_iff_le.mp (le_of_mem hx h.1 h.2.1)⟩
     · -- `x_j` is minimal in `S_{r_j}`, which contains `S_n`.
       rintro ⟨hr, hnj⟩
-      have hne : {m : ℕ | 1 ≤ m ∧ x j ∈ β m}.Nonempty := ⟨j, hj, mem_self hj⟩
+      have hne : {m : ℕ | 1 ≤ m ∧ x j ∈ β m}.Nonempty :=
+        ⟨j, hj, first_term_mem_minimalGenerators hx hj⟩
       obtain ⟨-, -, -, hmin⟩ := Nat.sInf_mem hne
       have hsub := AddSubmonoid.closure_mono (Set.image_mono (f := x) (Set.Ici_subset_Ici.mpr hr))
       exact ⟨AddSubmonoid.subset_closure ⟨j, hnj, rfl⟩, (hpos hj).ne',
@@ -148,34 +156,23 @@ public theorem embeddingDimension_le_of_firstAppearance_ge (x : ℕ → ℕ) (hx
   let β (m : ℕ) : Set ℕ := {s | s ∈ AddSubmonoid.closure (x '' Set.Ici m) ∧ s ≠ 0 ∧
     ∀ a ∈ AddSubmonoid.closure (x '' Set.Ici m), ∀ b ∈ AddSubmonoid.closure (x '' Set.Ici m),
       a + b = s → a = 0 ∨ b = 0}
-  change ((β n).ncard : ℤ) ≤ _
-  have index_le {k : ℕ} (hk : n ≤ k) (hs : x k ∈ β n) : k ≤ ⌊(n : ℝ) / α⌋₊ := by
-    have hfirst : sInf {m : ℕ | 1 ≤ m ∧ x k ∈ β m} ≤ n := csInf_le' ⟨hn, hs⟩
+  -- By the previous theorem, `e(S_n)` counts the indices `j ≥ 1` with `r_j ≤ n ≤ j`.
+  rw [(mem_minimalGenerators_iff_firstAppearance_le x hx n n hn hn).2]
+  change ({j : ℕ | 1 ≤ j ∧ sInf {m : ℕ | 1 ≤ m ∧ x j ∈ β m} ≤ n ∧ n ≤ j}.ncard : ℤ) ≤ _
+  have index_le {k : ℕ} (hk : 1 ≤ k) (hfirst : sInf {m : ℕ | 1 ≤ m ∧ x k ∈ β m} ≤ n) :
+      k ≤ ⌊(n : ℝ) / α⌋₊ := by
     apply Nat.le_floor
     apply (le_div_iff₀ hα).mpr
     rw [mul_comm]
-    exact (hr k (hn.trans hk)).trans (Nat.cast_le.mpr hfirst)
-  -- The first term of the tail is its smallest positive element, hence a minimal generator.
-  have hpos : 0 < x n := (Nat.zero_le (x 0)).trans_lt (hx hn)
-  have hmin : x n ∈ β n := by
-    refine ⟨AddSubmonoid.subset_closure ⟨n, le_refl n, rfl⟩, hpos.ne', ?_⟩
-    intro a ha b _ hab
-    by_cases ha₀ : a = 0
-    · exact Or.inl ha₀
-    obtain ⟨_, ⟨k, hk, rfl⟩, c, _, hc⟩ := exists_generator_add ha ha₀
-    have hnk : x n ≤ x k := hx.monotone hk
-    exact Or.inr (by omega)
-  have hsub : β n ⊆ x '' Set.Icc n ⌊(n : ℝ) / α⌋₊ := by
-    intro s hs
-    obtain ⟨_, ⟨k, hk, rfl⟩, b, hb, hsum⟩ := exists_generator_add hs.1 hs.2.1
-    have hdecomp := hs.2.2 _ (AddSubmonoid.subset_closure ⟨k, hk, rfl⟩) b hb hsum
-    have hpos_k := hpos.trans_le (hx.monotone hk)
-    obtain rfl := hdecomp.resolve_left hpos_k.ne'
-    rw [add_zero] at hsum
-    exact ⟨k, ⟨hk, index_le hk (hsum ▸ hs)⟩, hsum⟩
-  have hcard := Set.ncard_le_ncard hsub ((Set.finite_Icc ..).image x)
-  rw [Set.ncard_image_of_injective _ hx.injective, Set.ncard_Icc_nat] at hcard
-  have hn_floor := index_le le_rfl hmin
+    exact (hr k hk).trans (Nat.cast_le.mpr hfirst)
+  -- These indices `j` with `r_j ≤ n ≤ j` lie in `[n, n / α]`.
+  have hsub : {j : ℕ | 1 ≤ j ∧ sInf {m : ℕ | 1 ≤ m ∧ x j ∈ β m} ≤ n ∧ n ≤ j} ⊆
+      Set.Icc n ⌊(n : ℝ) / α⌋₊ :=
+    fun j hj => ⟨hj.2.2, index_le hj.1 hj.2.1⟩
+  have hcard := Set.ncard_le_ncard hsub (Set.finite_Icc ..)
+  rw [Set.ncard_Icc_nat] at hcard
+  -- The first term of the tail is a minimal generator, so `r_n ≤ n`.
+  have hn_floor := index_le hn (csInf_le' ⟨hn, first_term_mem_minimalGenerators hx hn⟩)
   rw [← Int.natCast_floor_eq_floor (div_nonneg (Nat.cast_nonneg n) hα.le)]
   omega
 

@@ -36,6 +36,8 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedCon
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetOddSquareLargePrime
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetLargePrimePowerLeFive
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetFivePowerLeSeven
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetSquareDivisibleFiveFourth
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetSquareOddSquarefree
 
 namespace MetaMathlibExt
 
@@ -84,8 +86,8 @@ public theorem zeroSingleton_hasWeightedZeroSum (n : ℕ) (hn : 2 ≤ n) :
     intro h
     have h' : ((1 : ℕ) : ZMod n) = 0 := by simpa only [Nat.cast_one] using h
     have hd : n ∣ 1 := (ZMod.natCast_eq_zero_iff 1 n).mp h'
-    have hle : n ≤ 1 := Nat.le_of_dvd (by omega) hd
-    omega
+    exact absurd (Nat.le_of_dvd Nat.one_pos hd)
+      (Nat.not_le.mpr (Nat.lt_of_lt_of_le Nat.one_lt_two hn))
   · simp
 
 
@@ -101,35 +103,6 @@ public theorem_wanted weightedDavenport_squareSet_even_twoValuation_lowerBound (
     (hn : 2 ≤ n) (hvalEven : Even (n.factorization 2))
     (hval : 2 ≤ n.factorization 2) :
     3 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n)
-
-/-- **Square-weighted consecutive constant of squares divisible by 625 is at most seven.** Let
-$n \ge 2$ be a perfect square with $5^4 \mid n$. Write $S(n)$ for the set of nonzero squares in
-$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$ and $C_{S(n)}$ for the $S(n)$-weighted consecutive constant
-of $\mathbb{Z}_n$. Then $C_{S(n)} \le 7$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 38. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_square_divisible_fiveFourth
-    (n : ℕ) (hn : 2 ≤ n) (hnSquare : IsSquare n) (hdiv : 5 ^ 4 ∣ n) :
-    weightedConsecutiveConstant n (squareSet n) ≤ 7
-
-/-- **Consecutive square-weighted constant of the square of an odd squarefree number.** Let $m$
-be an odd squarefree natural number and let $n = m^2$ with $n \ge 2$. Write $S(n)$ for the set
-of nonzero squares of $\mathbb{Z}/n\mathbb{Z}$. Then there is a positive length $k$ such that
-every sequence $x_1, \dots, x_k$ in $\mathbb{Z}/n\mathbb{Z}$ has a nonempty block of
-consecutive terms $x_i, \dots, x_j$ and weights $a_i, \dots, a_j \in S(n)$ with
-$a_i x_i + \dots + a_j x_j = 0$, and the consecutive $S(n)$-weighted zero-sum constant
-$C_{S(n)}$, the least such $k$, equals $9$.
-
-The hypothesis $n \ge 2$ is the paper's standing convention.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 39. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_square_oddSquarefree
-    (n m : ℕ) (hn : 2 ≤ n) (hnm : n = m ^ 2) (hmOdd : Odd m)
-    (hmSquarefree : Squarefree m) :
-    (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
-      weightedConsecutiveConstant n (squareSet n) = 9
 
 end
 
