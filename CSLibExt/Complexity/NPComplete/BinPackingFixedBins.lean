@@ -44,8 +44,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.BinPackingFixedBins
 open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-
-private abbrev Bits := List Bool
+open EqualCardinalityPartition (Bits)
 
 /-! ### The reduction to BIN PACKING -/
 
@@ -101,16 +100,6 @@ private theorem reduce_eq (K : ℕ) (x : Bits) :
 
 private theorem binPackingDec_nil : BinPacking.binPackingDec [] = false := rfl
 
--- Decoding a pair reads the first frame, then the rest.
-private theorem decode_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (x : Bits) :
-    bitDecode (α := α × β) x = (match undelimit x with
-      | none => none
-      | some (p, r) => match bitDecode (α := α) p, bitDecode (α := β) r with
-        | some a, some b => some (a, b)
-        | _, _ => none) := rfl
-
-private theorem decode_nat (p : Bits) : bitDecode (α := ℕ) p = some (decodeNat p) := rfl
-
 private theorem reduce_correct (K : ℕ) (x : Bits) :
     binPackingFixedBinsDec K x = BinPacking.binPackingDec (reduce K x) := by
   classical
@@ -120,7 +109,7 @@ private theorem reduce_correct (K : ℕ) (x : Bits) :
   | none =>
     have hacc : accept x = false := by simp [accept, hx]
     have hd : bitDecode (α := BinPackingFixedBinsInstance) x = none := by
-      rw [decode_pair, hx]
+      simp only [bitDecode, BitstringEncoding.toEncoding, hx]
     rw [hacc, ite_eq_right Bool.false_ne_true, binPackingDec_nil, hd]
   | some pr =>
     obtain ⟨p, r⟩ := pr
@@ -134,19 +123,14 @@ private theorem reduce_correct (K : ℕ) (x : Bits) :
     -- Decoding the instance and its BIN PACKING image goes through the same two fields.
     have hdx : bitDecode (α := BinPackingFixedBinsInstance) x =
         (bitDecode (α := List ℕ) p).map fun L => (L, decodeNat r) := by
-      rw [decode_pair, hx]
-      dsimp only
-      rw [decode_nat]
-      cases bitDecode (α := List ℕ) p <;> rfl
+      simp only [bitDecode, BitstringEncoding.toEncoding, hx, encodingNatBool]
+      cases (undelimitBlocks p).bind fun x => List.mapM (bitDecode (α := ℕ)) x <;> rfl
     have hdy : bitDecode (α := BinPacking.BinPackingInstance)
         (delimit p ++ (delimit r ++ encodeNat K)) =
         (bitDecode (α := List ℕ) p).map fun L => (L, decodeNat r, K) := by
-      rw [decode_pair, undelimit_delimit]
-      dsimp only
-      rw [decode_pair, undelimit_delimit]
-      dsimp only
-      rw [decode_nat, decode_nat, decode_encodeNat]
-      cases bitDecode (α := List ℕ) p <;> rfl
+      simp only [bitDecode, BitstringEncoding.toEncoding, undelimit_delimit, encodingNatBool,
+        decode_encodeNat]
+      cases (undelimitBlocks p).bind fun x => List.mapM (bitDecode (α := ℕ)) x <;> rfl
     have himage : BinPacking.binPackingDec (delimit p ++ (delimit r ++ encodeNat K)) =
         match (bitDecode (α := List ℕ) p).map fun L => (L, decodeNat r, K) with
         | some i => decide (BinPacking.BinPackingFeasible i)
