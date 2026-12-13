@@ -22,4 +22,4 @@ Here $L_\mu(V)$ is the irreducible algebraic representation of highest weight $\
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.23, Theorem 5.23.2(ii), p. 133, proof p. 134. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.23, Theorem 5.23.2(ii), p. 133, proof p. 134.

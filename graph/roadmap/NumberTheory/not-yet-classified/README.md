@@ -131,3 +131,5 @@ Topics added since this subject's fields were last revised.
 - [Descends](coeff-map-q-twist.md)
 - [Genus Neg56](genus-neg56/README.md)
 - [Local Global Pow](local-global-pow/README.md)
+- [Sixty-five has four unordered four-square representations; 2, 7, 15 and 23 have one each](four-square-orbits-at-two-seven-fifteen.md)
+- [The two five-adic Gaussian branches and their principal ideals](five-adic-gaussian-factor-branches.md)

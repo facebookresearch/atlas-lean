@@ -17,4 +17,4 @@ Let $k$ be a field of characteristic zero and $V$ a finite-dimensional $k$-vecto
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.19, Example 5.19.3, p. 125; §5.12, Example 5.12.3, pp. 113–114, for the trivial and sign Specht modules. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.19, Example 5.19.3, p. 125; §5.12, Example 5.12.3, pp. 113–114, for the trivial and sign Specht modules.
