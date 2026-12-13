@@ -16,9 +16,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 namespace WantedExt.Biology.PresymptomaticSelectionWanted
 
 /-- **Selection coefficient of a mutation under pre-symptomatic transmission.**
-In the reduced epidemic model with immediate symptomatic isolation, zero asymptomatic
-and symptomatic transmission, and no exposed-stage delay, a pre-symptomatic class with
-traits `(βP, f, κP)` has instantaneous per-capita growth `S (1 - f) βP - κP`.
+A pre-symptomatic class with traits `(βP, f, κP)` has instantaneous per-capita growth
+`S (1 - f) βP - κP`.
 The hypotheses give these class balances for wild-type and mutant densities at time `t`,
 with admissible fractions, nonnegative transmission rates, positive progression rates,
 and both densities positive. No equation for mutant frequency is assumed.
@@ -29,12 +28,11 @@ Writing `qP = Pm / (Pw + Pm)`, its exact derivative is
 For traits scaled by `ε`, the growth-rate difference is
 `σ(ε) = ε s - ε² S Δf ΔβP`. Thus `σ'(0) = s`, and the first-order part
 of the frequency velocity, with the current frequency fixed, is `s qP (1 - qP)`.
-This is the weak-selection meaning of `dqP/dt = s qP (1 - qP)`.
 
 The genetic variation is positive, so the first-order frequency velocity is positive
 exactly when `s > 0`. Increasing pre-symptomatic transmission, decreasing the asymptomatic
 fraction, and decreasing the progression rate contribute nonnegatively in their favorable
-directions; the combined coefficient determines increase. For positive progression rates,
+directions. For positive progression rates,
 a smaller rate is equivalent to a longer mean pre-symptomatic duration `1 / κP`.
 
 Source: T. Day, S. Gandon, S. Lion and S. P. Otto,
