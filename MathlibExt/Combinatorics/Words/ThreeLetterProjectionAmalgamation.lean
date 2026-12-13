@@ -31,7 +31,7 @@ def Realizes {X A : Type*} (lab : X → A) (edge : X → X → Prop) (S : Finset
 
 open scoped Classical in
 /-- **A complete system of pair orders glues exactly when each three-letter restriction glues.**
-The input is an occurrence set with comparable distinct occurrences, as read from
+The input is a finite occurrence set with comparable distinct occurrences, as read from
 complete pair projections. No witness word is assumed. Under the local test the
 number of required predecessors gives a canonical gapless global position. Every
 other realization orders the occurrences in the same way, and hence yields the same
