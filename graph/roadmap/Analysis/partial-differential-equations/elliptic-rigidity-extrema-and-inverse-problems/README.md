@@ -5,5 +5,6 @@
 - [Nonuniqueness of bounded measurable scalar conductivities in three dimensions, as a statement](scalar-conductivity-nonuniqueness-for-full-boundary-data.md)
 - [Strict interior hot-spots bound on smooth simply connected planar domains](strict-hot-spots-on-simply-connected-planar-domains.md)
 - [Subcritical Hénon–Lane–Emden nonexistence off the origin](subcritical-henon-lane-emden-nonexistence.md)
+- [Which boundary densities maximize the first Steklov eigenvalue of the disk?](optimal-boundary-density-for-a-disk-steklov-level.md)
 - [Regularity of domain boundaries](regularity-of-domain-boundaries/README.md)
 - [Inverse conductivity problem](inverse-conductivity-problem/README.md)
