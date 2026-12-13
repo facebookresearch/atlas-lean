@@ -8,11 +8,37 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Kolmogorov.Basic
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.SetTheory.Cardinal.Finite
+
+/-!
+# Probabilistic time-bounded Kolmogorov complexity
+
+This module defines the probabilistic time-bounded Kolmogorov complexity `pK^t` of Goldberg,
+Kabanets, Lu and Oliveira (`probabilisticTimeBoundedKolmogorovComplexity`) for an abstract timed
+execution interface `U`: `U p y w t = some x` means that the program `p`, with auxiliary input `y`
+and public random string `w`, prints `x` within `t` steps.
+
+* `publicRandomSuccessCount U t k x y` counts the random strings `w` of length `t` for which some
+  program of length at most `k` prints `x`.
+* The conditional measure `pK^t(x | y)` is the least `k` for which at least two thirds of the
+  `2^t` random strings succeed, and infinity when there is no such `k`.
+* `pK^t(x)` is `pK^t(x | y)` for the empty `y`, and for a time bound `t : ℕ → ℕ` that is a
+  function of the length, `pK^t(x)` is `pK^{t(|x|)}(x)`.
+
+The three measures are defined by these formulas, so the laws of the statement hold by `rfl`.
+
+Source: introduced here, for pK^t of H. Goldberg, V. Kabanets, Z. Lu and I. C. Oliveira,
+"Probabilistic Kolmogorov Complexity with Applications to Average-Case Complexity", ECCC
+TR22-072, Definition 17, and Section 1.2.1 for a time bound that is a function of the length
+(the copy on I. C. Oliveira's web page, the version read), which is stated there for RAM machines
+of length exactly `k` that run on `(w, y)`: here the interface `U` takes the place of the machine
+model, and the programs have length at most `k`. The definition is also given by S. Hirahara,
+R. Ilango, Z. Lu, M. Nanashima and I. C. Oliveira, STOC 2023, ECCC TR23-035, Section 2.1,
+Equation (6) (not read).
+-/
 
 @[expose] public section
 
@@ -20,6 +46,9 @@ set_option autoImplicit false
 
 namespace Cslib.ProbabilisticTimeBoundedKolmogorovComplexityWanted
 
+-- The number of random strings `w` of length `t` for which some program of length at most `k`,
+-- with auxiliary input `y`, prints `x` within `t` steps.
+@[nolint docBlame]
 noncomputable def publicRandomSuccessCount
     (U : List Bool → List Bool → List Bool → ℕ → Option (List Bool))
     (t k : ℕ) (x y : List Bool) : ℕ :=
@@ -57,7 +86,7 @@ Equation (6). Both sources define these measures for a fixed universal machine m
 (RAM machines in the first, a time-optimal Turing machine in the second) and take
 programs of length exactly `k`; this declaration takes an arbitrary interface `U` and
 programs of length at most `k`. -/
-def_wanted probabilisticTimeBoundedKolmogorovComplexity
+noncomputable def probabilisticTimeBoundedKolmogorovComplexity
     (U : List Bool → List Bool → List Bool → ℕ → Option (List Bool)) :
     {pK : (ℕ → List Bool → List Bool → ℕ∞) ×
         (ℕ → List Bool → ℕ∞) × ((ℕ → ℕ) → List Bool → ℕ∞) //
@@ -65,6 +94,10 @@ def_wanted probabilisticTimeBoundedKolmogorovComplexity
         pK.1 t x y = sInf {n : ℕ∞ | ∃ k : ℕ,
           n = (k : ℕ∞) ∧ 3 * publicRandomSuccessCount U t k x y ≥ 2 * 2 ^ t}) ∧
       (∀ (t : ℕ) (x : List Bool), pK.2.1 t x = pK.1 t x []) ∧
-      (∀ (t : ℕ → ℕ) (x : List Bool), pK.2.2 t x = pK.2.1 (t x.length) x)}
+      (∀ (t : ℕ → ℕ) (x : List Bool), pK.2.2 t x = pK.2.1 (t x.length) x)} :=
+  let pKc : ℕ → List Bool → List Bool → ℕ∞ := fun t x y =>
+    sInf {n : ℕ∞ | ∃ k : ℕ, n = (k : ℕ∞) ∧ 3 * publicRandomSuccessCount U t k x y ≥ 2 * 2 ^ t}
+  ⟨(pKc, fun t x => pKc t x [], fun t x => pKc (t x.length) x []),
+    fun _ _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl⟩
 
 end Cslib.ProbabilisticTimeBoundedKolmogorovComplexityWanted
