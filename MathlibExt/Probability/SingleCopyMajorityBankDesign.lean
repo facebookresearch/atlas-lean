@@ -25,11 +25,11 @@ here.
 namespace MathlibExt.Probability.SingleCopyMajorityBankDesign
 open Finset
 
-/-- **Variance budget for two banks with one possible duplicated draw.** All
-ordinary observations have unit variance and the same expectation. Copying one
-sample into another adds twice the product of their weights to the independent
-variance. Any cross-bank pair and the specified minor-bank pairs are allowed;
-there are no copy pairs inside the major bank.
+/-- **Variance budget for two banks with one possible duplicated draw.**
+Both banks are finite. All ordinary observations have unit variance and the same expectation.
+Copying one sample into another adds twice the product of their weights to the independent
+variance. Any cross-bank pair and the specified minor-bank pairs are allowed; there are no copy
+pairs inside the major bank.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, averaging samplers, Definition 3.29, p. 71. Vadhan defines averaging samplers through
