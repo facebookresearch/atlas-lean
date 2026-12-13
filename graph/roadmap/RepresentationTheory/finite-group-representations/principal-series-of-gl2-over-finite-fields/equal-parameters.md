@@ -28,4 +28,4 @@ where $g$ acts on the line $C_\mu$ by $\mu(\det g)$ and $W_\mu$ is irreducible o
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.3, Theorem 5.25.2(2), p. 139, proof pp. 139–140.
+- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.3, Theorem 5.25.2(2), p. 139, proof pp. 139–140. (not read; unverified)

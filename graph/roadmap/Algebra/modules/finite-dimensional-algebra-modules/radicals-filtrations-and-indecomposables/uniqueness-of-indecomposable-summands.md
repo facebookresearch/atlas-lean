@@ -15,4 +15,4 @@ Let $A$ be a unital associative algebra over an algebraically closed field. Ever
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §2.3, Definition 2.3.8, p. 11; §3.8, Theorem 3.8.1, pp. 54–55.
+Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §2.3, Definition 2.3.8, p. 11; §3.8, Theorem 3.8.1, pp. 54–55. (not read; unverified)
