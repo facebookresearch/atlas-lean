@@ -6,21 +6,21 @@ Let the core be $\{|\mathbf{x}|<c\}$ and let $S=\{|\mathbf{x}|=c\}$. The core is
 
 1. $B_r$ satisfies the surface conservation law below on $S$:
 
-$$
-\partial_tB_r+\nabla_H\cdot(\mathbf{u}_HB_r)=0.
-$$
+    $$
+    \partial_tB_r+\nabla_H\cdot(\mathbf{u}_HB_r)=0.
+    $$
 
 2. Let $\Sigma_0\subset{S}$ be a closed region bounded by a smooth curve on which $B_r=0$ and $\nabla_HB_r\ne\mathbf{0}$. Let $\Sigma(t)$ be its image under the flow of $\mathbf{u}_H$ on $S$. Then $\Sigma(t)$ is again bounded by a null-flux curve, and:
 
-$$
-\frac{d}{dt}\int_{\Sigma(t)}B_r\,dS=0.
-$$
+    $$
+    \frac{d}{dt}\int_{\Sigma(t)}B_r\,dS=0.
+    $$
 
 3. Suppose every zero of $B_r$ on $S$ is regular, meaning $\nabla_HB_r\ne\mathbf{0}$ there. Then the number and topology of the null-flux curves, the flux through each patch they bound, and the total unsigned flux are all invariant:
 
-$$
-\frac{d}{dt}\int_S|B_r|\,dS=0.
-$$
+    $$
+    \frac{d}{dt}\int_S|B_r|\,dS=0.
+    $$
 
 ## Depends on
 
