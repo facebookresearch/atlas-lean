@@ -16,15 +16,7 @@ $$
 x_i(t + 1) = \frac{1}{|N_i(t)|} \sum_{j \in N_i(t)} x_j(t) \qquad (1 \le i \le n).
 $$
 
-Equivalently, $x(t + 1) = A(x(t))\, x(t)$, where $A(x)$ is the state-dependent row-stochastic averaging matrix with entries $A_{ij}(x) = |N_i(x)|^{-1}$ for $j \in N_i(x)$ and $0$ otherwise. The **interaction graph** at step $t$ is the undirected simple graph $G(t)$ on $\{1, \dots, n\}$ with edges $\{i, j\}$ whenever $i \ne j$ and $\|x_j(t) - x_i(t)\|_2 \le \varepsilon$.
-
-## Depends on
-
-- [DeGroot opinion dynamics](de-groot/degroot-opinion.md)
-
-## Proof depends on
-
-None.
+Coordinate by coordinate, this is one [DeGroot step](de-groot/degroot-opinion.md) with the state-dependent [confidence weights](confidence-weights.md) $A(x(t))$, with entries $A_{ij}(x) = |N_i(x)|^{-1}$ for $j \in N_i(x)$ and $0$ otherwise: $x(t + 1) = A(x(t))\, x(t)$.
 
 ## Sources
 
