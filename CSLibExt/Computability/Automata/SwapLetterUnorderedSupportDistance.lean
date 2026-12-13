@@ -29,7 +29,8 @@ def report {I J : Type*} [DecidableEq I] (a b : J → I) (f : Equiv.Perm I) (j :
   {f (a j),f (b j)}
 
 /-- **A transposition always witnesses the cheapest loss of registration information.**
-Every probe has two distinct endpoints and a nonnegative integer erasure price.
+There are finitely many probes. Every probe has two distinct endpoints and a nonnegative integer
+erasure price.
 Against any fixed bijective registration, a distinct registration is affordable
 exactly when some two-state set has affordable boundary: only probes with one
 endpoint inside that pair and one outside must be lost. In fact every rival's
