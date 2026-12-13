@@ -17,7 +17,7 @@ namespace MathlibExt.Probability
 open Real Set
 
 /-- **One tail and a global mean calibrate a hidden asymmetric Laplace mode.**
-With mode below the zero cutoff, the retained mass $s$ and mean excess $b$ specify
+With mode below the zero cutoff, the retained mass $s\in(0,1)$ and mean excess $b>0$ specify
 the visible exponential branch but not the left scale. The population mean $m$ fixes
 both hidden parameters exactly in the open interval below. As the left scale tends to
 zero, the mean loses sensitivity quadratically in the left-to-right scale ratio.
