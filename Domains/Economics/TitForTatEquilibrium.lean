@@ -18,6 +18,11 @@ import Mathlib.Tactic.NormNum
 We use the behavioural strategies and discounted outcome distribution of the iterated game.
 Multiplying the expected discounted payoff by a common positive constant does not change its
 ordering: the normalized weights here are $(1-\beta)\beta^t$ with $t$ starting at zero.
+
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Authors’ version of 13 December 2016, §6.4, pp. 129–130, equation (6.2) uses unnormalized weights
+starting at round one; Lemma 6.4.3 states the mutual Tit-for-Tat equilibrium. The normalized
+zero-based payoff formulation is used here.
 -/
 
 public section
@@ -39,9 +44,12 @@ defection pays each player $2$. If the continuation probability satisfies $1/3<\
 player can improve their expected discounted payoff by any unilateral behavioural strategy,
 including one depending on the entire public history.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory,
-Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December
-13, 2016, Definition 6.4.2 and Lemma 6.4.3. -/
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Authors’ version of 13 December 2016, §6.4, pp. 129–130, equation (6.2), Definitions 6.4.1–6.4.2
+and Lemma 6.4.3. The book defines behavioral strategies on action histories and states the
+equilibrium for this payoff matrix when the discount factor exceeds one third and is below one.
+The normalized discounted distribution, with round indices starting at zero, is the formulation
+proved here. -/
 theorem titForTat_isNash {β : ℝ} (hβ : 1 / 3 < β) (h₁ : β < 1) :
     (symmetricGame (fun σ τ : Strategy => discountedDist σ τ β ⬝ᵥ payoffX 6 0 8 2)).IsNash
       (fun _ => tft) := by
