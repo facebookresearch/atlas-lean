@@ -27,14 +27,19 @@ private lemma outer_read (f g : ℚ[X]) (i j : ℕ) :
     ((outer f g).coeff i).coeff j = f.coeff i * g.coeff j := by
   simp [outer, coeff_mul_C]
 
-def tensorComparison (L : AddSubgroup ℚ[X]) : (L ⊗[ℤ] L) →ₗ[ℤ] ℚ[X][X] := TensorProduct.lift
-  (LinearMap.mk₂ ℤ (fun f g : L => outer f.val g.val)
-    (fun f g h => by simp [outer, add_mul]) (fun c f g => by simp [outer, zsmul_eq_mul, mul_assoc])
-    (fun f g h => by simp [outer, mul_add])
-    (fun c f g => by simp [outer, zsmul_eq_mul, mul_left_comm]))
+def tensorComparison (L : AddSubgroup ℚ[X]) : (L ⊗[ℤ] L) →ₗ[ℤ] ℚ[X][X] :=
+  let left :=
+    ((Polynomial.mapRingHom (C : ℚ →+* ℚ[X])).toAddMonoidHom.comp L.subtype).toIntLinearMap
+  let right := ((C : ℚ[X] →+* ℚ[X][X]).toAddMonoidHom.comp L.subtype).toIntLinearMap
+  (LinearMap.mul' ℤ ℚ[X][X]).comp (TensorProduct.map left right)
+
+lemma tensorComparison_tmul (L : AddSubgroup ℚ[X]) (f g : L) :
+    tensorComparison L (f ⊗ₜ[ℤ] g) = f.val.map C * C g.val := by
+  unfold tensorComparison
+  rfl
 
 private lemma pure_read (f g : lattice r) :
-    tensorComparison (lattice r) (f ⊗ₜ[ℤ] g) = outer f.val g.val := rfl
+    tensorComparison (lattice r) (f ⊗ₜ[ℤ] g) = outer f.val g.val := tensorComparison_tmul ..
 
 private lemma multiple_product {a b x y : ℚ} (h : x ∈ zmultiples a) (h' : y ∈ zmultiples b) :
     x * y ∈ zmultiples (a * b) := by
@@ -57,7 +62,8 @@ lemma double_monomial (i j : ℕ) :
   by_cases hi : i = k <;> by_cases hj : j = l <;> simp [hi, hj]
 
 /-- **The integral tensor square is exactly the bivariate coefficient lattice.**
-Map the tensor of two members of the lattice to their product in separate variables. Its
+Let $L=\bigoplus_n\mathbb Z r_n x^n$. Map the tensor of two members of $L$ to their product
+in separate variables. Its
 image consists precisely of the bivariate rational polynomials whose coefficient in every
 bidegree $(i,j)$ is an integral multiple of $r_i r_j$.
 

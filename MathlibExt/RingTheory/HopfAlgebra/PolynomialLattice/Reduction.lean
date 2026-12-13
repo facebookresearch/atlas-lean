@@ -50,7 +50,8 @@ lemma lift_read (n i j : ℕ) (w : lattice r ⊗[ℤ] lattice r)
     rw [ite_eq_right h]; exact_mod_cast (mul_eq_zero.mp e.symm).resolve_right hn
 
 /-- **Marked tensor-basis coordinates of multiplication and primitive comultiplication modulo p.**
-After extension of scalars to $\mathbb F_p$, the class of the integral product $e_i e_j$ has
+Write $e_n=x^n/d_n$ for the marked generators. After extension of scalars to $\mathbb F_p$,
+the class of the integral product $e_i e_j$ has
 coordinate $d_{i + j}/(d_i d_j)$ in degree $i + j$. The integral lift of $\Delta e_n$ has reduced
 coordinate $\binom{i + j}{i}d_i d_j/d_n$ at $(i,j)$ if $i + j=n$, and zero elsewhere. The quotients
 are taken in the integers before reducing, including when some $d_i$ are divisible by $p$.

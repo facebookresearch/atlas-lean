@@ -29,16 +29,12 @@ structure Marked (L : AddSubgroup ℚ[X]) : Prop where
   constants : layer L 0 = zmultiples 1
   linear : layer L 1 = zmultiples 1
 
-private lemma least {a b : ℚ} (ha : 0 < a) (hb : 0 < b) (h : b ∈ zmultiples a) : a ≤ b := by
-  obtain ⟨k,hk⟩ := mem_zmultiples_iff.mp h; rw [zsmul_eq_mul] at hk
-  have ht : 0 < (k : ℚ) := pos_of_mul_pos_left (hk.symm ▸ hb) ha.le
-  have hi : 0 < k := by exact_mod_cast ht
-  have hl : (1 : ℚ) ≤ k := by exact_mod_cast (show (1 : ℤ) ≤ k by omega)
-  nlinarith
-
 private lemma generator_unique {a b : ℚ} (ha : 0 < a) (hb : 0 < b)
-    (h : zmultiples a = zmultiples b) : a = b :=
-  le_antisymm (least ha hb (h ▸ mem_zmultiples b)) (least hb ha (h ▸ mem_zmultiples a))
+    (h : zmultiples a = zmultiples b) : a = b := by
+  have inf := not_isOfFinAddOrder_of_isAddTorsionFree ha.ne'
+  rcases (zmultiples_eq_zmultiples_iff inf).mp h with e | e
+  · exact e
+  · linarith
 
 lemma layer_lattice (r : ℕ → ℚ) (n : ℕ) : layer (lattice r) n = zmultiples (r n) :=
   SetLike.ext fun a => monomial_mem r n a
@@ -89,7 +85,9 @@ Let $L\subset\mathbb Q[x]$ be graded with one nonzero cyclic integral lattice in
 line, and with $\mathbb Z$ and $\mathbb Zx$ in its first two degrees. Multiplication preserves
 $L$ and the primitive coproduct takes $L$ into the image of $L\otimes_{\mathbb Z}L$ exactly when
 $L$ is the polynomial lattice with basis $x^n/d_n$ for a unique selection of prime-power levels.
-Here the grading is by powers of a fixed generator of positive even degree.
+For each prime $p$ choose a subset $S_p$ of the positive integers; the positive denominator is
+determined by $v_p(d_n)=\sum_{k\in S_p}\lfloor n/p^k\rfloor$. The grading is by powers of a fixed
+generator of positive even degree.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
