@@ -139,4 +139,20 @@ example : Matrix.trace (partialTraceLeft testMatrix * !![1, 2; 3, 4]) = 134 := b
   rw [hA]
   norm_num [Matrix.trace, Fin.sum_univ_two]
 
+-- A product identity identifies the whole map, even on inputs that are not simple products.
+example (F : Matrix (Fin 2 × Fin 3) (Fin 2 × Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ)
+    (h : ∀ (A : Matrix (Fin 2) (Fin 2) ℂ) (B : Matrix (Fin 3) (Fin 3) ℂ),
+      F (A ⊗ₖ B) = B.trace • A) : ⇑F = partialTraceRight := by
+  obtain ⟨R, hR, hchar⟩ := (partialTrace_unique_of_kronecker (𝕜 := ℂ)
+    (m := Fin 2) (n := Fin 3)).2
+  rw [(hchar F).mp h, hR]
+
+-- Existence as well as uniqueness over the reals, including an empty traced-out index.
+example : ∃! L : Matrix (Fin 0 × Fin 2) (Fin 0 × Fin 2) ℝ →ₗ[ℝ] Matrix (Fin 2) (Fin 2) ℝ,
+    ∀ (A : Matrix (Fin 0) (Fin 0) ℝ) (B : Matrix (Fin 2) (Fin 2) ℝ),
+      L (A ⊗ₖ B) = A.trace • B := by
+  obtain ⟨L, _, hchar⟩ := (partialTrace_unique_of_kronecker (𝕜 := ℝ)
+    (m := Fin 0) (n := Fin 2)).1
+  exact ⟨L, (hchar L).mpr rfl, fun F h ↦ (hchar F).mp h⟩
+
 end MathlibExtTest.LinearAlgebra.Matrix.PartialTraceTests

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import WantedExt.Economics.MenuSupportFunctionsWanted
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 public import Mathlib.Analysis.Real.Sqrt
@@ -18,12 +19,7 @@ public import Mathlib.Analysis.Real.Sqrt
 namespace WantedExt.Economics.RegretSingletonNontrivialityWanted
 
 open MeasureTheory
-
-def lotterySimplex (Z : Type*) [Fintype Z] : Set (Z → ℝ) :=
-  {p | (∀ z, 0 ≤ p z) ∧ ∑ z, p z = 1}
-
-def tangentSphere (Z : Type*) [Fintype Z] : Set (Z → ℝ) :=
-  {u | ∑ z, u z = 0 ∧ ∑ z, u z ^ 2 = 1}
+open MathlibExt.Economics.MenuSupportFunctionsWanted
 
 noncomputable def regretValue (Z : Type*) [Fintype Z]
     (μ : Measure ↥(tangentSphere Z)) (K : ℝ) (A : Set (Z → ℝ)) : ℝ :=
@@ -52,8 +48,9 @@ def SingletonNontrivial (Z : Type*) [Fintype Z]
     Pref {p} {q} ∧ ¬Pref {q} {p}
 
 /-- **Singleton nontriviality iff the commitment utility is nonzero.** Let `Z` be a
-finite set of prizes, `lotterySimplex Z` the simplex `Δ(Z)`, `tangentSphere Z` the
-set `U = {u : ∑ u = 0 ∧ ∑ u ^ 2 = 1}`, `regretValue Z μ K A` the regret value
+finite set of prizes, `lotterySimplex Z` the simplex `Δ(Z)` and `tangentSphere Z`
+the set `U = {u : ∑ u = 0 ∧ ∑ u ^ 2 = 1}` (both imported from
+`MenuSupportFunctionsWanted`), `regretValue Z μ K A` the regret value
 `V(A) = max_{p ∈ A} ∫_U [u(p) - K (max_{q ∈ A} u(q) - u(p))] μ(du)` (maxima
 formalized as `sSup`), `commitmentUtility Z μ` the commitment utility
 `v(z) = ∫_U u(z) μ(du)`, and `commitmentUtilityNorm Z μ` its Euclidean norm `‖v‖`

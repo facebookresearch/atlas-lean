@@ -5,6 +5,11 @@ Relationship between cause-specific and Fine–Gray subdistribution hazards, dyn
 - [Cause-specific versus subdistribution hazard identity](cause-specific-versus-subdistribution-hazard-relation.md)
 - [Landmark conditional survival and dynamic prediction](landmark-conditional-survival-and-dynamic-prediction.md)
 - [Landmark supermodel with competing risks](landmark-supermodel-with-competing-risks.md)
+- [Survival function of a failure time](survival.md)
+- [Cause-specific hazard quotient](cause-specific-hazard-quotient.md)
+- [Existence of the cause-specific hazard](has-cause-specific-hazard-at.md)
+- [Cause-specific hazard of a failure time](cause-specific-hazard.md)
+- [Logarithmic derivative of one minus a cumulative incidence](has-deriv-within-at-neg-log-one-sub-cif.md)
 
 ## Related topics
 

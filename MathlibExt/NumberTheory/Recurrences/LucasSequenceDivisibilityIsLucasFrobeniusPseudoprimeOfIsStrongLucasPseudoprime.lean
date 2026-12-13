@@ -449,6 +449,17 @@ private theorem isEulerLucasPseudoprime_of_strong (L : LucasSequenceParams) (N :
 
 /-! ### Statement -/
 
+/-- **Strong Lucas pseudoprimes are Euler–Lucas pseudoprimes.** Let $P$ and $Q \ne 0$ be
+integers. Every strong Lucas pseudoprime with parameters $P$ and $Q$ is an Euler–Lucas
+pseudoprime with parameters $P$ and $Q$.
+
+Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
+INTEGERS 25 (2025), Article A107, Theorem 3.12 (`integers-2025-A107-thm-3-12`). -/
+public theorem isEulerLucasPseudoprime_of_isStrongLucasPseudoprime
+    (L : LucasSequenceParams) (N : ℕ) (h : IsStrongLucasPseudoprime L N) :
+    IsEulerLucasPseudoprime L N :=
+  isEulerLucasPseudoprime_of_strong L N h
+
 /-- **From strong Lucas to Frobenius pseudoprimes when Q = ±1.** Let $P$ and $Q$ be integers
 forming a nondegenerate Lucas pair with $Q = 1$ or $Q = -1$, and let $D = P^2 - 4Q$. If $N$ is a
 strong Lucas pseudoprime with parameters $P, Q$ and $\gcd(N, PD) = 1$, then $N$ is a Frobenius
