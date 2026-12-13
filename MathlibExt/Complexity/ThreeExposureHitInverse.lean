@@ -17,8 +17,8 @@ open Finset
 open scoped BigOperators
 
 /-- **Three doubling exposures identify positive-hit rates despite unknown label efficiencies.**
-A label has one-dose no-hit probability $x_i$ strictly between zero and one, so its
-hit probability at $k$ independent doses is $1-x_i^k$. Multiply by an unknown positive
+Each of finitely many labels has one-dose no-hit probability $x_i$ strictly between zero and one, so
+its hit probability at $k$ independent doses is $1-x_i^k$. Multiply by an unknown positive
 reporting weight before normalizing the label histogram separately at each exposure.
 If three labels have distinct one-dose probabilities, the histograms for $k=1,2,4$
 identify every $x_i$ and leave only a common multiplier on all reporting weights.
