@@ -47,7 +47,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../restriction-corestriction-inflation-and-tate-s-theorem.md),
   for the finite-group results, Tate's theorem among them, from which the profinite statements pass to the limit
-- [Shapiro's lemma for profinite groups](discrete-coefficients/shapiro-s-lemma.md), used in the proofs of (3.4.1)
+- [Shapiro's lemma for profinite groups](discrete-coefficients/induced-modules-and-shapiro-s-lemma/shapiro-s-lemma.md), used in the proofs of (3.4.1)
   and (3.4.6)
 - [Properties of cohomological dimension](properties-of-cohomological-dimension.md), for (3.3.4) and (3.3.5) in
   these proofs; the proof of (3.4.1) also uses Proposition (3.3.11), as Neukirch–Schmidt–Wingberg cite it there,
