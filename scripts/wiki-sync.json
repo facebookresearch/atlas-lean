@@ -142709,6 +142709,7 @@
 "MathlibExt.Probability.rpow_integral_le_pgf": "ca0cc9a95df97416",
 "MathlibExt.Probability.secondOrderTilt": "35673cd9d7606a95",
 "MathlibExt.Probability.setIntegral_Iio_id_lt_mul": "781553cf9c299688",
+"MathlibExt.Probability.shared_rounding_knot": "c35bc4a29f1802f8",
 "MathlibExt.Probability.tendsto_map_of_tendsto_of_ae_continuousAt": "83a25a11a3f5449f",
 "MathlibExt.Probability.tendsto_map_of_tendsto_of_ae_continuousAt_polish": "561cb11ca622fa3c",
 "MathlibExt.Probability.tendsto_stationary_of_unique": "fc52680996710ea3",

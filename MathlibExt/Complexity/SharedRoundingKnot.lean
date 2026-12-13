@@ -18,7 +18,7 @@ open scoped BigOperators
 
 /-- **A shared rounding level hits its two-mean gain ceiling only between the supports.**
 Unbiased rounding of a score $x$ to neighboring levels $l,h$ accumulates squared error
-$(x-l)(h-x)$ in expectation. Insert $t$ into the unit interval for two weighted cohorts.
+$(x-l)(h-x)$ in expectation. Insert $t$ into the unit interval for two finite weighted cohorts.
 Write $a$ for the first mean and $b$ for one minus the second mean, both positive.
 Their smaller improvement is at most $ab/(a+b)$. Equality requires and suffices that
 $t=a/(a+b)$, all first-cohort scores lie at or below $t$, and all second-cohort scores
