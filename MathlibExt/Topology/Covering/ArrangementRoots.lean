@@ -185,11 +185,15 @@ private lemma τ_ne : τ ≠ 0 :=
   mul_ne_zero (mul_ne_zero (by norm_num) (by exact_mod_cast Real.pi_ne_zero)) I_ne_zero
 
 private lemma period_exp (n : ℤ) : exp (n * τ) = 1 := by
-  rw [Complex.exp_eq_one_iff]
-  exact ⟨n, by unfold τ; ring⟩
+  exact Complex.exp_int_mul_two_pi_mul_I n
 
 abbrev Logs :=
-  { z : A.Complement × (ι → ℂ) // ∀ i, exp (z.2 i) = A.form i z.1.val }
+  Function.Pullback (fun x : A.Complement ↦ fun i ↦ A.form i x.val)
+    (fun l : ι → ℂ ↦ fun i ↦ exp (l i))
+
+omit [Finite ι] in
+private lemma log_spec (z : A.Logs) (i : ι) : exp (z.val.2 i) = A.form i z.val.1.val :=
+  (congrFun z.property i).symm
 
 private abbrev down (z : A.Logs) :=
   z.val.1
@@ -198,11 +202,12 @@ private abbrev logs (z : A.Logs) :=
   z.val.2
 
 private def initial (x : A.Complement) : A.Logs :=
-  ⟨(x, fun i ↦ log (A.form i x.val)), fun i ↦ exp_log (x.property i)⟩
+  ⟨(x, fun i ↦ log (A.form i x.val)), funext fun i ↦ (exp_log (x.property i)).symm⟩
 
 private def shift (k : ι → ℤ) (z : A.Logs) : A.Logs :=
-  ⟨(A.down z, fun i ↦ k i * τ + A.logs z i), fun i ↦ by
-    rw [exp_add, period_exp, one_mul, z.property]⟩
+  ⟨(A.down z, fun i ↦ k i * τ + A.logs z i), funext fun i ↦ by
+    change A.form i z.val.1.val = exp (_ + _)
+    rw [exp_add, period_exp, one_mul, A.log_spec]⟩
 
 omit [Finite ι] in
 private lemma shift_cont (k : ι → ℤ) : Continuous (A.shift k) := by
@@ -229,8 +234,8 @@ omit [Finite ι] in
 private lemma same_fiber (z w : A.Logs) (h : A.down z = A.down w) : ∃ k, A.shift k z = w := by
   classical
   have e (i : ι) : exp (A.logs w i) = exp (A.logs z i) :=
-    (w.property i).trans
-      ((congrArg (fun x : A.Complement ↦ A.form i x.val) h.symm).trans (z.property i).symm)
+    (A.log_spec w i).trans
+      ((congrArg (fun x : A.Complement ↦ A.form i x.val) h.symm).trans (A.log_spec z i).symm)
   have ex (i : ι) : ∃ m : ℤ, A.logs w i = m * τ + A.logs z i := by
     obtain ⟨m, hm⟩ := Complex.exp_eq_exp_iff_exists_int.mp (e i)
     exact ⟨m, by unfold τ; linear_combination hm⟩
@@ -306,7 +311,7 @@ private lemma circle_data [DecidableEq ι] (i : ι) :
         exp_log (slitPlane_ne_zero (slit t j e))]
       dsimp only [g]; field_simp [clean j e]
   let L : C(unitInterval, A.Logs) :=
-    ⟨fun t ↦ ⟨(x t, l t), el t⟩, (x.continuous.prodMk cl).subtype_mk _⟩
+    ⟨fun t ↦ ⟨(x t, l t), funext fun i ↦ (el t i).symm⟩, (x.continuous.prodMk cl).subtype_mk _⟩
   refine ⟨p, q, hp, hq, clean, r, hr, disk, L, fun _ ↦ rfl, Subtype.ext ?_, ?_⟩
   · change lerp p q (turn r 1) = lerp p q (turn r 0); rw [turn_one, turn_zero]
   · intro j; change l 1 j - l 0 j = _; by_cases e : j = i <;> simp [l, e, turn_zero, turn_one]
@@ -326,13 +331,13 @@ private lemma reach (z : A.Logs) (y : A.Complement) :
   let c := (A.base_joined (A.down z) y).somePath
   let d (i : ι) := (A.coord i).comp c.toContinuousMap
   have ini (i : ι) : d i 0 = ex (A.logs z i) :=
-    Subtype.ext (by change A.form i (c 0).val = _; rw [c.source]; exact (z.property i).symm)
+    Subtype.ext (by change A.form i (c 0).val = _; rw [c.source]; exact (A.log_spec z i).symm)
   let L (i : ι) := Complex.isCoveringMap_exp.liftPath (d i) (A.logs z i) (ini i)
   have hl (t : unitInterval) (i : ι) : exp (L i t) = A.form i (c t).val :=
     congrArg Subtype.val
       (congrFun (Complex.isCoveringMap_exp.liftPath_lifts (d i) _ (ini i)) t)
   let Z : C(unitInterval, A.Logs) :=
-    ⟨fun t ↦ ⟨(c t, fun i ↦ L i t), hl t⟩,
+    ⟨fun t ↦ ⟨(c t, fun i ↦ L i t), funext fun i ↦ (hl t i).symm⟩,
       (c.continuous.prodMk (continuous_pi fun i ↦ (L i).continuous)).subtype_mk _⟩
   refine ⟨Z 1, c.target, ⟨⟨Z, Subtype.ext (Prod.ext c.source ?_), rfl⟩⟩⟩
   exact funext fun i ↦ Complex.isCoveringMap_exp.liftPath_zero (d i) _ (ini i)
@@ -446,16 +451,17 @@ private lemma wind_of_logPath (z : A.Logs) (k : ι → ℤ) (c : Path z (A.shift
     ⟨fun t ↦ A.logs (c t) i,
       (continuous_apply i).comp
         (continuous_snd.comp (continuous_subtype_val.comp c.continuous))⟩
-  apply calibrated (A.coord i) p l (fun t ↦ (c t).property i)
+  apply calibrated (A.coord i) p l (fun t ↦ A.log_spec (c t) i)
   change A.logs (c 1) i = _ + A.logs (c 0) i; rw [c.source, c.target]; rfl
 
 /-- **Loops in an arrangement complement realize all integer meridian windings.**
 
-Remove finitely many distinct complex affine hyperplanes from a complex normed vector space.
-At every basepoint in the complement, the homomorphism sending a loop class to the windings of
-the individual defining affine forms maps onto the full integer lattice indexed by the
-hyperplanes. Linear independence of the forms and general position of their zero sets are not
-required. Surjectivity does not assert that the winding vector determines the loop class.
+Take finitely many nonconstant continuous complex affine forms on a complex normed vector space
+with distinct zero hyperplanes, and remove those hyperplanes. At every basepoint in the
+complement, the homomorphism sending a loop class to the windings of the individual defining
+affine forms maps onto the full integer lattice indexed by the hyperplanes. Linear independence
+of the forms and general position of their zero sets are not required. Surjectivity does not
+assert that the winding vector determines the loop class.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 the author’s online edition, §1.1, Theorem 1.7, pp. 29–30 (positive circle generator), as
@@ -494,7 +500,7 @@ theorem positive_meridian [DecidableEq ι] (i : ι) :
     ⟨fun t ↦ A.logs (L t) j,
       (continuous_apply j).comp
         (continuous_snd.comp (continuous_subtype_val.comp L.continuous))⟩
-  apply calibrated (A.coord j) c l (fun t ↦ (L t).property j)
+  apply calibrated (A.coord j) c l (fun t ↦ A.log_spec (L t) j)
   have h := hlog j; change A.logs (L 1) j = _ * τ + A.logs (L 0) j
   split_ifs with e <;> simp [e] at h ⊢ <;> linear_combination h
 
@@ -620,12 +626,9 @@ private lemma tag_cont (d : ℕ) (a : ι → ℤ) : Continuous (A.tag (d := d) (
     ((continuous_snd.comp continuous_subtype_val).pow _).div'
       ((A.product _).continuous.comp (continuous_fst.comp continuous_subtype_val))
 
-private lemma root_finite (d : ℕ) [NeZero d] : Finite (rootsOfUnity d ℂ) :=
-  Nat.finite_of_card_ne_zero (by rw [Complex.card_rootsOfUnity]; exact NeZero.ne _)
-
 private lemma tag_discrete (d : ℕ) [NeZero d] (a : ι → ℤ) :
     DiscreteTopology (rootsOfUnity (divisor d a) ℂ) := by
-  let _ : NeZero (divisor d a) := ⟨(gpos d a).ne'⟩; let _ := root_finite (divisor d a)
+  let _ : NeZero (divisor d a) := ⟨(gpos d a).ne'⟩
   infer_instance
 
 lemma tag_locallyConstant (d : ℕ) [NeZero d] (a : ι → ℤ) :
@@ -662,7 +665,7 @@ private lemma dot_cont (a : ι → ℤ) : Continuous (A.dot a) := by
 
 private lemma eu_dot (a : ι → ℤ) (z : A.Logs) : eu (A.dot a z) = A.product a (A.down z) := by
   apply Units.ext; rw [A.product_value]; change exp (∑ i, _) = _; rw [Complex.exp_sum]
-  apply Finset.prod_congr rfl; intro i _; rw [Complex.exp_int_mul, z.property]
+  apply Finset.prod_congr rfl; intro i _; rw [Complex.exp_int_mul, A.log_spec]
 
 private lemma dot_shift (a k : ι → ℤ) (z : A.Logs) :
     A.dot a (A.shift k z) = A.dot a z + ((∑ i, a i * k i : ℤ) : ℂ) * τ := by
@@ -757,11 +760,12 @@ lemma tag_pathConnected (d : ℕ) [NeZero d] (a : ι → ℤ) (η : rootsOfUnity
 
 /-- **Two arrangement roots are joined precisely when their reduced root labels agree.**
 
-For $y^d=\prod_i\ell_i(x)^{a_i}$ on the complement of finitely many distinct complex affine
-hyperplanes, let $d>0$ and let $g$ be the positive greatest common divisor of $d$ and all the
-integer weights. To a point $(x,y)$ of the root space assign the $g$th root of unity
-$y^{d/g}/\prod_i\ell_i(x)^{a_i/g}$. Two points, even over different basepoints, can be joined
-by a continuous path of roots if and only if these actual root-of-unity labels agree.
+Let $M$ be the complement of the distinct zero hyperplanes of finitely many nonconstant
+continuous complex affine forms $\ell_i$ on a complex normed vector space. For the equation
+$y^d=\prod_i\ell_i(x)^{a_i}$ over $M$, let $d>0$ and let $g$ be the gcd of $d$ and the integer
+weights. To a point $(x,y)$ of the root space assign the $g$th root of unity
+$y^{d/g}/\prod_i\ell_i(x)^{a_i/g}$. Two points, even over different basepoints, can be joined by
+a continuous path of roots if and only if these actual root-of-unity labels agree.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 the author’s online edition, §1.3, Proposition 1.33, pp. 61–62, and pp. 68–70 (covering lifts
@@ -794,10 +798,11 @@ lemma components_mk {d : ℕ} [NeZero d] {a : ι → ℤ} (z : A.Root d a) :
 
 /-- **The number of arrangement root components is the gcd of the degree and weights.**
 
-Over the complement of finitely many distinct complex affine hyperplanes with defining forms
-$\ell_i$, the space of roots $y^d=\prod_i\ell_i(x)^{a_i}$ has exactly $\gcd(d,a_1,\ldots,a_r)$
-path components, for $d>0$. The weights are integers and may be negative or zero. If there are
-no hyperplanes, the product is one and there are $d$ path components.
+Take finitely many nonconstant continuous complex affine forms $\ell_i$ on a complex normed
+vector space, with distinct zero hyperplanes. Over their complement the space of roots
+$y^d=\prod_i\ell_i(x)^{a_i}$ has exactly $\gcd(d,a_1,\ldots,a_r)$ path components, for $d>0$.
+The weights are integers and may be negative or zero. If there are no hyperplanes, the product
+is one and there are $d$ path components.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 the author’s online edition, §1.3, Proposition 1.33, pp. 61–62, and pp. 68–70 (covering lifts
@@ -834,10 +839,12 @@ private lemma degree {X : Type*} (f : X → ℂˣ) (d : ℕ) [NeZero d] (x : X) 
 
 /-- **Each path component of an arrangement root cover has the same sheet number.**
 
-For the root cover $y^d=\prod_i\ell_i(x)^{a_i}$ of a complex affine arrangement complement,
-put $g=\gcd(d,a_1,\ldots,a_r)$, where $d>0$. In each component labeled by a $g$th root of
-unity and above every specified point of the complement, there are exactly $d/g$ roots. This
-is the degree of that component, not the number of roots in the whole fibre.
+Take the cover $y^d=\prod_i\ell_i(x)^{a_i}$ on the complement of the distinct zero hyperplanes
+of finitely many nonconstant continuous complex affine forms on a complex normed vector space.
+Put $g=\gcd(d,a_1,\ldots,a_r)$, where $d>0$ and the weights $a_i$ are integers. In each
+component labeled by a $g$th root of unity and above every specified point of the complement,
+there are exactly $d/g$ roots. This is the degree of that component, not the number of roots in
+the whole fibre.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 the author’s online edition, §1.3, Proposition 1.33, pp. 61–62, and pp. 68–70 (covering lifts
@@ -860,7 +867,6 @@ private lemma global_implies {d : ℕ} [NeZero d] {a : ι → ℤ} (f : C(A.Comp
     (continuous_snd.comp continuous_subtype_val |>.div'
           (f.continuous.comp (continuous_fst.comp continuous_subtype_val))).subtype_mk
       _
-  let _ := root_finite d
   have lc := (IsLocallyConstant.iff_continuous ratio).mpr cr
   obtain ⟨x⟩ := A.complement_nonempty
   let lift (t : rootsOfUnity d ℂ) : A.Root d a :=
@@ -873,18 +879,18 @@ private lemma global_implies {d : ℕ} [NeZero d] {a : ι → ℤ} (f : C(A.Comp
     change ratio (p 0) = ratio (p 1) at h; rw [p.source, p.target] at h
     have eq := congrArg Subtype.val h; change t.val * f x / f x = s.val * f x / f x at eq
     exact Subtype.ext (by simpa using eq)
-  let _ : NeZero (divisor d a) := ⟨(gpos d a).ne'⟩; let _ := root_finite (divisor d a)
+  let _ : NeZero (divisor d a) := ⟨(gpos d a).ne'⟩
   have le := Nat.card_le_card_of_injective _ inj
   rw [Complex.card_rootsOfUnity, Complex.card_rootsOfUnity] at le
   exact Nat.le_antisymm (Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne d)) (div_data d a).1) le
 
 /-- **A weighted arrangement product has a global continuous root exactly at divisible weights.**
 
-Let $d>0$ and let $P=\prod_i\ell_i^{a_i}$ on the complement of finitely many distinct complex
-affine hyperplanes, using one nonconstant affine equation per hyperplane. The product has a
-global continuous $d$th root if and only if $d$ divides every integer exponent $a_i$.
-Distinctness matters: two equations for the same hyperplane are not two independent winding
-coordinates.
+Let the ambient space be a complex normed vector space. Let $d>0$ and let
+$P=\prod_i\ell_i^{a_i}$ on the complement of finitely many distinct complex affine
+hyperplanes, using one nonconstant continuous complex affine equation per hyperplane. The
+product has a global continuous $d$th root if and only if $d$ divides every integer exponent
+$a_i$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 the author’s online edition, §1.3, Proposition 1.33, pp. 61–62, and pp. 68–70 (covering lifts
@@ -918,11 +924,12 @@ private lemma liftedLog_exp {X : Type*} [TopologicalSpace X] (f : C(X, NZ))
 
 /-- **The winding of a weighted arrangement product is the sum of the weighted windings.**
 
-Let $P=\prod_i \ell_i^{a_i}$ on the complement of the distinct complex affine hyperplanes cut
-out by the forms $\ell_i$, with integer exponents $a_i$ of either sign. On any continuous
-loop, if $w_i$ is the winding of the $i$th form, the final minus initial value of any
-continuous logarithm of $P$ along that loop is $2\pi i\sum_i a_iw_i$. Winding is positive on a
-counterclockwise turn. No differentiability of the loop is required.
+Let the ambient space be a complex normed vector space. Let $P=\prod_i \ell_i^{a_i}$ on the
+complement of the distinct zero hyperplanes of finitely many nonconstant continuous complex
+affine forms, with integer exponents $a_i$ of either sign. On any continuous loop, if $w_i$ is
+the winding of the $i$th form, the final minus initial value of any continuous logarithm of
+$P$ along that loop is $2\pi i\sum_i a_iw_i$. Winding is positive on a counterclockwise turn.
+No differentiability of the loop is required.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 the author’s online edition, §1.1, Theorem 1.7, pp. 29–30 (positive circle generator), as
@@ -947,11 +954,12 @@ theorem weighted_log (a : ι → ℤ) {x : A.Complement} (c : Path x x) (l : C(u
 
 /-- **Root transport around an arrangement loop reads the weighted winding modulo the degree.**
 
-For a positive integer $d$, take the roots $y^d=P(x)$ of the nonzero weighted product
-$P=\prod_i\ell_i^{a_i}$ on a complex affine arrangement complement. Along any continuous loop
-with individual form windings $w_i$, a continued root ends at its initial value multiplied by
-$\exp(2\pi i\sum_i a_iw_i/d)$. This holds for every initial root, not only for one numbering
-of the sheets.
+Let the ambient space be a complex normed vector space. For a positive integer $d$, take the
+roots $y^d=P(x)$ of the nonzero weighted product $P=\prod_i\ell_i^{a_i}$ on the complement of
+the distinct zero hyperplanes of finitely many nonconstant continuous complex affine forms,
+with integer weights $a_i$. Along any continuous loop with individual form windings $w_i$, a
+continued root ends at its initial value multiplied by $\exp(2\pi i\sum_i a_iw_i/d)$. This
+holds for every initial root, not only for one numbering of the sheets.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 the author’s online edition, §1.3, Proposition 1.33, pp. 61–62, and pp. 68–70 (covering lifts
