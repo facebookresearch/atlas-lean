@@ -15,3 +15,4 @@ Topics added since this subject's fields were last revised.
 - [Subtraction Game](part-02/subtraction-game/README.md)
 - [Weighted Envy Freeness](part-02/weighted-envy-freeness/README.md)
 - [Nisan-Ronen lower bound (factor 2)](part-02/exists-task-count-not-is-approximate-of.md)
+- [Price of anarchy $(3 + \sqrt5)/2$ for weighted affine congestion games](part-02/weighted-affine-price-of-anarchy.md)

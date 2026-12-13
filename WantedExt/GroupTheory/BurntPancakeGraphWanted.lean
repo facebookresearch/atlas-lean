@@ -14,20 +14,17 @@ public import Mathlib.Algebra.Group.TypeTags.Finite
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.SemidirectProduct
+public import Domains.Biology.ComputationalBiology.RearrangementWalkLikelihood
+public import WantedExt.GraphTheory.AMR11Problem33Wanted
 
 @[expose] public section
+
+open MathlibExt.GraphTheory.AMR11Problem33Wanted.AMR11Q33
+open Domains.Biology.ComputationalBiology.RearrangementWalkLikelihood
 
 universe u
 
 namespace WantedExt.GroupTheory.BurntPancakeGraphWanted
-
-structure RegularCayleyGraph (G : Type u) [Group G] [DecidableEq G]
-    (k : ℕ) where
-  gen : Finset G
-  symm_mem : ∀ s ∈ gen, s⁻¹ ∈ gen
-  one_not_mem : (1 : G) ∉ gen
-  connected : ∀ g : G, ∃ l : List G, (∀ s ∈ l, s ∈ gen) ∧ l.prod = g
-  regular : gen.card = k
 
 abbrev SignedPermGroup (n : ℕ) : Type :=
   (Fin n → Multiplicative (ZMod 2)) ⋊[mulAutArrow] (Equiv.Perm (Fin n))
@@ -76,13 +73,9 @@ def burntPancakeGens (n : ℕ) : Finset (SignedPermGroup n) :=
     (fun j : Fin n => signedPrefixReversal n (j.val + 1) (Nat.succ_le_of_lt j.isLt))
     Finset.univ
 
-def wordProd {G : Type u} [Group G] [DecidableEq G] {k : ℕ}
-    (Γ : RegularCayleyGraph G k) (m : ℕ) (w : Fin m → Γ.gen) : G :=
-  (List.ofFn fun i => (w i : G)).prod
-
 theorem exists_word {G : Type u} [Group G] [DecidableEq G] {k : ℕ}
     (Γ : RegularCayleyGraph G k) (g : G) :
-    ∃ m : ℕ, ∃ w : Fin m → Γ.gen, wordProd Γ m w = g := by
+    ∃ m : ℕ, ∃ w : Fin m → Γ.gen, wordProd w = g := by
   obtain ⟨l, hmem, hprod⟩ := Γ.connected g
   refine ⟨l.length, fun i => ⟨l.get i, hmem _ (List.get_mem l i)⟩, ?_⟩
   simp only [wordProd]
@@ -92,7 +85,7 @@ theorem exists_word {G : Type u} [Group G] [DecidableEq G] {k : ℕ}
 noncomputable def cayleyDiameter {G : Type u} [Group G] [DecidableEq G] [Fintype G]
     {k : ℕ} (Γ : RegularCayleyGraph G k) : ℕ :=
   Finset.sup Finset.univ (fun g =>
-    @Nat.find (fun m => ∃ w : Fin m → Γ.gen, wordProd Γ m w = g)
+    @Nat.find (fun m => ∃ w : Fin m → Γ.gen, wordProd w = g)
       (fun _m => Classical.propDecidable _) (exists_word Γ g))
 
 /-- **Burnt pancake graph and burnt pancake number.** For $n \ge 1$, the *burnt pancake graph*

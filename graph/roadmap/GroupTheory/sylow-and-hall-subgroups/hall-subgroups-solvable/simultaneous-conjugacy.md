@@ -10,7 +10,7 @@ Let $(P_p)$ and $(Q_p)$ be Sylow bases of the same finite solvable group $G$, in
 
 ## Expansion
 
-The cited result is Hall’s simultaneous conjugacy theorem, Theorem 2.4 in Rosenbaum’s account.
+The cited result is Hall’s simultaneous conjugacy theorem, Theorem 2.4 of Rosenbaum, arXiv:1412.0639v1.
 
 ## Sources
 
