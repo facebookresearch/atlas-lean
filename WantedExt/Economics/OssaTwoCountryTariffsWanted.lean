@@ -90,7 +90,9 @@ p ^ (-σ) * G₂ ^ (σ - 1) * μ * L₂`.
 The predicate neither selects a solution nor derives firms' decisions.
 
 Indirect utility is `μ ^ μ * (1 - μ) ^ (1 - μ) * I * G ^ (-μ)` for income
-`I ≥ 0` and price index `G > 0`; welfare evaluates it at `I = L_j`.
+`I ≥ 0` and price index `G > 0`; for every real quadruple `(n₁, n₂, G₁, G₂)`, country j's
+welfare is the indirect utility at income `I = L_j` and price index `G = G_j`, i.e.
+`welfare e = (indirectUtility L₁ G₁, indirectUtility L₂ G₂)`.
 A tariff pair is Pareto efficient if it is admissible and every equilibrium
 at it is undominated by any equilibrium at an admissible pair giving both
 countries weakly greater welfare and one strictly greater welfare. Quantifying
