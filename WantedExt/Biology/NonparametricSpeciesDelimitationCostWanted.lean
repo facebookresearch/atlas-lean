@@ -30,7 +30,8 @@ def treeClades {α : Type*} [DecidableEq α] : PlaneTree α → Finset (Finset �
       (treeClades l ∪ treeClades r)
 
 /-- The smallest species clade containing the nonempty set `B` of species labels,
-provided `B` is contained in the leaves of the species tree. -/
+provided `B` is contained in the leaves of the species tree and leaf labels are
+distinct. -/
 def leastContainingClade {β : Type*} [DecidableEq β] (B : Finset β) :
     PlaneTree β → Finset β
   | .leaf x => {x}
