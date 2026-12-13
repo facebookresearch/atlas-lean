@@ -32,7 +32,7 @@ def IsSylowSystem {G : Type u} [Group G] [Finite G]
 $|G|$. Define the type $S$ of Sylow systems in the complement convention by
 $S = \{(H_p)_{p \in \pi(G)} \mid \forall p \in \pi(G),\ \forall a,m \in \mathbb{N},\
 |G| = p^a m \land p \nmid m \implies |H_p| = m \land [G:H_p] = p^a\}$,
-where each $H_p$ is a subgroup of $G$. Thus its elements are families of Hall $p'$-subgroups.
+where each $H_p$ is a subgroup of $G$.
 
 Sources: D. J. Rosenbaum, *Breaking the $n^{\log n}$ Barrier for Solvable-Group Isomorphism*,
 arXiv:1205.0642v6 (2013), Appendix B.1, notation preceding Definition B.3 and Definition B.3,
