@@ -9,8 +9,6 @@ Let $\mathcal{P}$ be a set of [punctured tiles](punctured-tiles-and-finite-local
 
 **Proposition (Barbieri and Bitar).** For all integers $K \ge 117$ and $L \ge 2K + 14$, the map $\Psi$ is a homeomorphism from $\Omega_\circ(\mathcal{P})$, with its metric, onto the space $\mathcal{M}(\Gamma(\mathcal{P}, K, L))$ of [models](blueprints-and-their-models.md) of the patch blueprint, with its product topology (Proposition 6.6 of the source).
 
-The source does not claim that the bounds on $K$ and $L$ are optimal. It states the proposition without the hypothesis $\Omega(\mathcal{P}) \ne \varnothing$, which the patch blueprint needs.
-
 ## Depends on
 
 - [The patch blueprint of a set of punctured tiles](patch-blueprint-of-punctured-tiles.md)

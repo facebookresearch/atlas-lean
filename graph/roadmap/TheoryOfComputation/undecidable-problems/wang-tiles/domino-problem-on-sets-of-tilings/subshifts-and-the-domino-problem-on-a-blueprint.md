@@ -18,7 +18,7 @@ $$
 
 A $\varphi$-subshift (a $\Gamma$-subshift) is *of finite type*, a $\varphi$-SFT (a $\Gamma$-SFT), if it is $X[\Gamma, \varphi, \mathcal{F}]$ ($X[\Gamma, \mathcal{F}]$) for a finite set $\mathcal{F}$, and a *nearest-neighbor* SFT if moreover every pattern of $\mathcal{F}$ has support $\{\varepsilon, s\}$ for some generator $s \in S$.
 
-**Domino problems.** An algorithm receives a pattern $p$ as the finite list of the triples $(m, a, w)$ with $w \in \mathrm{supp}(p)$ and $p(w) = (m, a)$. The *$\Gamma$-domino problem* asks, given an alphabet $A$ and a finite set $\mathcal{F}$ of nearest-neighbor forbidden patterns over $A$, whether $X[\Gamma, \mathcal{F}] \ne \varnothing$. For a model $\varphi \in \mathcal{M}(\Gamma)$, the *$\varphi$-domino problem* asks, for the same inputs, whether $X[\Gamma, \varphi, \mathcal{F}] \ne \varnothing$. A domino problem is *decidable* if some algorithm answers it correctly on every input, and *undecidable* otherwise. The inputs are finite data when $M$ and $S$ are finite, as for the finitely presented blueprints to which the source applies these problems.
+**Domino problems.** An algorithm receives a pattern $p$ as the finite list of the triples $(m, a, w)$ with $w \in \mathrm{supp}(p)$ and $p(w) = (m, a)$. The *$\Gamma$-domino problem* asks, given an alphabet $A$ and a finite set $\mathcal{F}$ of nearest-neighbor forbidden patterns over $A$, whether $X[\Gamma, \mathcal{F}] \ne \varnothing$. For a model $\varphi \in \mathcal{M}(\Gamma)$, the *$\varphi$-domino problem* asks, for the same inputs, whether $X[\Gamma, \varphi, \mathcal{F}] \ne \varnothing$. A domino problem is *decidable* if some algorithm answers it correctly on every input, and *undecidable* otherwise.
 
 ## Depends on
 

@@ -7,7 +7,7 @@ For a set of punctured tiles of $\mathbb{R}^d$ with finite local complexity and 
 1. the $\Gamma$-domino problem is undecidable;
 2. for every model $\varphi \in \mathcal{M}(\Gamma)$, the $\varphi$-domino problem is undecidable.
 
-This is Proposition 6.13 of the source, which states it without the hypothesis $\Omega(\mathcal{P}) \ne \varnothing$, needed for $\Gamma$ to be a blueprint.
+(Proposition 6.13 of the source.)
 
 ## Depends on
 
@@ -20,11 +20,12 @@ This is Proposition 6.13 of the source, which states it without the hypothesis $
 - [The domino problem of a minimal blueprint reduces to the domino problem of a quasi-isometric model](domino-problem-reduces-to-a-quasi-isometric-model.md)
 - [The models of the patch blueprint are the punctured tilings](models-of-the-patch-blueprint-are-punctured-tilings.md)
 - [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md)
+- [The group Z^n is quasi-isometric to Euclidean space R^n](../../../../Geometry/geometric-group-theory/word-metrics-and-quasi-isometries/free-abelian-groups-are-quasi-isometric-to-euclidean-space.md)
 - [Decidability transfers along mapping reductions](../../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-The source shows that every model graph of $\Gamma$ is quasi-isometric to $\mathbb{R}^d$. For a model $\varphi$, the map $f(\underline{w}_\Gamma) = \mathrm{val}(w)$ on the vertices of $G(\Gamma, \varphi)$ is well defined (Lemma 6.3); $\|f(x) - f(y)\| \le 3\rho\, d(x, y)$ by the bound on the valuations of generators; $\rho\, d(x, y) - \rho \le \|f(x) - f(y)\|$ by the interpolation lemma (Lemma 6.4) applied to the tiling $\Psi^{-1}(\varphi)$ of the [correspondence](models-of-the-patch-blueprint-are-punctured-tilings.md); and every point of $\mathbb{R}^d$ lies within $\rho$ of the image. As $\mathbb{Z}^d$ is quasi-isometric to $\mathbb{R}^d$, and the blueprint of the group $\mathbb{Z}^d$ has a single model and is therefore minimal, the undecidability of the domino problem of $\mathbb{Z}^d$ for $d \ge 2$ transfers to $\Gamma$ by the invariance theorem and to each model by the reduction to a quasi-isometric model. The paths that give the lower bound also make $\Gamma$ strongly connected, which both theorems assume. The source calls the undecidability of the domino problem of $\mathbb{Z}^d$ for $d \ge 2$ well known; the linked tiling page states the case $d = 2$, for Wang tiles. A complete expansion states the quasi-isometry of the model graphs with $\mathbb{R}^d$, Lemmas 6.3 and 6.4, and the undecidability of the nearest-neighbor domino problem of $\mathbb{Z}^d$ for every $d \ge 2$ as pages and links them.
+The source shows that every model graph of $\Gamma$ is quasi-isometric to $\mathbb{R}^d$. For a model $\varphi$, the map $f(\underline{w}_\Gamma) = \mathrm{val}(w)$ on the vertices of $G(\Gamma, \varphi)$ is well defined (Lemma 6.3); $\|f(x) - f(y)\| \le 3\rho\, d(x, y)$ by the bound on the valuations of generators; $\rho\, d(x, y) - \rho \le \|f(x) - f(y)\|$ by the interpolation lemma (Lemma 6.4) applied to the tiling $\Psi^{-1}(\varphi)$ of the [correspondence](models-of-the-patch-blueprint-are-punctured-tilings.md); and every point of $\mathbb{R}^d$ lies within $\rho$ of the image. As [$\mathbb{Z}^d$ is quasi-isometric to $\mathbb{R}^d$](../../../../Geometry/geometric-group-theory/word-metrics-and-quasi-isometries/free-abelian-groups-are-quasi-isometric-to-euclidean-space.md), and the blueprint of the group $\mathbb{Z}^d$ has a single model and is therefore minimal, the undecidability of the domino problem of $\mathbb{Z}^d$ for $d \ge 2$ transfers to $\Gamma$ by the invariance theorem and to each model by the reduction to a quasi-isometric model. The paths that give the lower bound also make $\Gamma$ strongly connected, which both theorems assume. A complete expansion states the quasi-isometry of the model graphs with $\mathbb{R}^d$ and Lemmas 6.3 and 6.4 as pages and links them. It also adds a page for the undecidability of the nearest-neighbor domino problem of $\mathbb{Z}^d$ for every $d \ge 2$, from a source that settles it; the linked tiling page covers $d = 2$.
 
 ## Sources
 

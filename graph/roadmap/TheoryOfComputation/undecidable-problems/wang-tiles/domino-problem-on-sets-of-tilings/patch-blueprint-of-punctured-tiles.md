@@ -12,11 +12,9 @@ Let $\mathcal{P}$ be a set of [punctured tiles](punctured-tiles-and-finite-local
     $$
 
     The valuation extends to words by $\mathrm{val}(\varepsilon) = 0$ and $\mathrm{val}(s_1 \cdots s_n) = \sum_{i=1}^n \mathrm{val}(s_i)$.
-- **Relations.** $R = \{ (w, w') \in S^* \times S^* : |w| + |w'| \le L,\ \mathfrak{i}(w) = \mathfrak{i}(w') \text{ and } \mathrm{val}(w) = \mathrm{val}(w') \}$, a finite set. The source defines initial states only for nonempty words and leaves $\mathfrak{i}(\varepsilon)$ undefined; the condition $\mathfrak{i}(w) = \mathfrak{i}(w')$ is read as applying only when both words are nonempty, so $R$ also contains $(w, \varepsilon)$ and $(\varepsilon, w)$ whenever $|w| \le L$ and $\mathrm{val}(w) = 0$. Under the other reading, that both words must be nonempty, the empty word would be equivalent to no other word, its vertex would have no incoming edge, and no model graph would be strongly connected, while the source's arguments identify words of equal valuation, the empty word included.
+- **Relations.** $R = \{ (w, w') \in S^* \times S^* : |w| + |w'| \le L,\ \mathrm{val}(w) = \mathrm{val}(w'), \text{ and } \mathfrak{i}(w) = \mathfrak{i}(w') \text{ when both words are nonempty} \}$, a finite set.
 
 The *patch blueprint* of $\mathcal{P}$ is the finitely presented [blueprint](blueprints-and-their-models.md) $\Gamma(\mathcal{P}, K, L) = (M, S, \mathfrak{i}, \mathfrak{t}, R)$ (Definition 6.2 of the source).
-
-The source writes the condition on generators as $v = \mathrm{pos}(t)$ for some $t \in M$; it is read here as a tile $t$ of the patch $m$, the tile the generator moves to. It states the definition without the hypothesis $\Omega(\mathcal{P}) \ne \varnothing$; without it $M$ can be empty, while a blueprint has a nonempty set of states. The bound $3\rho$ on the valuations, rather than the $2\rho$ that reaches every adjacent tile, leaves room to follow a segment through the tiles (Lemma 6.4).
 
 ## Depends on
 
