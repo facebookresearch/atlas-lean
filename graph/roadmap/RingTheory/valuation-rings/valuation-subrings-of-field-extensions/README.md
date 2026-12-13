@@ -7,6 +7,7 @@ Valuation subrings under field extensions and isomorphisms: Galois conjugacy, va
 - [Simple residue roots over a valuation subring](exists-unique-is-root-residue-eq-of-root.md)
 - [Galois conjugacy of valuation subrings](exists-alg-equiv-comap-eq-of-is-galois.md)
 - [Values of a valuation on an algebraic extension](exists-pow-valuation-eq-valuation-algebr.md)
+- [Reciprocal rings and branches at infinity](reciprocal-rings-and-branches-at-infinity/README.md)
 - [Extensions of a Henselian valuation ring](forall-mem-iff-is-integral-and-eq-of-hen.md)
 - [Valuation subrings of a simple extension](mem-iff-mem-of-mem-adjoin-simple-of-fora.md)
 - [A proper valuation subring is not a field](not-is-field-of-ne-top.md)
