@@ -11,3 +11,4 @@
 - [Subtraction Game](subtraction-game/README.md)
 - [Weighted Envy Freeness](weighted-envy-freeness/README.md)
 - [Nisan-Ronen lower bound (factor 2)](exists-task-count-not-is-approximate-of.md)
+- [Price of anarchy $(3 + \sqrt5)/2$ for weighted affine congestion games](weighted-affine-price-of-anarchy.md)

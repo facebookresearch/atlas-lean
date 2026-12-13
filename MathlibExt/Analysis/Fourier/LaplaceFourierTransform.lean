@@ -16,7 +16,10 @@ import MathlibExt.Analysis.Fourier.Scaling
 /-!
 # Fourier transforms of `e^{-|x|}` and of the Poisson kernel on the line
 
-With the convention $\hat f(u)=\int e^{iux}f(x)\,dx$:
+Use the convention $\hat f(u)=\int e^{iux}f(x)\,dx$, with the complex Bochner integral against
+Lebesgue measure on the real line. Both formulas below have nonzero right-hand sides for the
+stated parameters, so the integrands are integrable: the integral of a nonintegrable function
+would be zero.
 
 * $e^{-|x|}$ has transform $2/(1+u^2)$: split the line at $0$ and integrate the exponentials
   $e^{(iu\mp1)x}$;
@@ -52,7 +55,8 @@ private theorem integrable (u : ℝ) :
   exact (integrableOn_Iic u).union (integrableOn_Ioi u)
 
 /-- **The Fourier transform of $e^{-|x|}$.** For every real $u$,
-$\int_{\mathbb R}e^{iux}e^{-|x|}\,dx=\dfrac{2}{1+u^2}$.
+$\int_{\mathbb R}e^{iux}e^{-|x|}\,dx=\dfrac{2}{1+u^2}$, with the complex Bochner integral
+against Lebesgue measure.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
 24.4(1), p. 366, and (16.1), p. 161. -/
@@ -83,8 +87,8 @@ theorem integral_exp_mul_exp_neg_abs (u : ℝ) :
   ring
 
 /-- **The Fourier transform of the Poisson kernel on the line.** For $y>0$ let
-$P(x,y)=\dfrac1\pi\dfrac{y}{x^2+y^2}$. Then $\int_{\mathbb R}e^{iux}P(x,y)\,dx=e^{-|u|y}$ for every
-real $u$.
+$P(x,y)=\dfrac1\pi\dfrac{y}{x^2+y^2}$. For every real $u$, its complex Bochner integral against
+Lebesgue measure satisfies $\int_{\mathbb R}e^{iux}P(x,y)\,dx=e^{-|u|y}$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
 24.4(2), p. 366, (24.4), p. 354, and (16.1), p. 161. -/
