@@ -1,14 +1,12 @@
 # Classical semicircle eigenvalue locations
 
-For an integer $N \ge 1$, the classical eigenvalue locations $\gamma_1, \dots, \gamma_N$ in $(-2, 2)$ are defined as the midpoint quantiles of the Wigner semicircle density $\rho_{\mathrm{sc}}(x) = \frac{1}{2\pi}\sqrt{(4 - x^2)_+}$.
+For an integer $N \ge 1$, classical eigenvalue locations $\gamma_1, \dots, \gamma_N$ are points of $(-2, 2)$ at the midpoint quantile levels of the Wigner semicircle density $\rho_{\mathrm{sc}}(x) = \frac{1}{2\pi}\sqrt{(4 - x^2)_+}$.
 
-Fix an integer $N \ge 1$ and let $\rho_{\mathrm{sc}}(x) = \frac{1}{2\pi}\sqrt{(4 - x^2)_+}$ be the semicircle probability density supported on $[-2, 2]$. For each $k \in \{1, \dots, N\}$, the **classical eigenvalue location** (or **classical quantile**) $\gamma_k = \gamma_{k,N}$ is a point of $(-2, 2)$ with
+Fix an integer $N \ge 1$ and let $\rho_{\mathrm{sc}}(x) = \frac{1}{2\pi}\sqrt{(4 - x^2)_+}$ be the semicircle density. For each $k \in \{1, \dots, N\}$, the **classical eigenvalue location** (or **classical quantile**) $\gamma_k = \gamma_{k,N}$ is a point of $(-2, 2)$ with
 
 $$
 \int_{-2}^{\gamma_k} \rho_{\mathrm{sc}}(x)\, dx = \frac{k - \tfrac{1}{2}}{N}, \qquad 1 \le k \le N.
 $$
-
-This midpoint convention is Bourgade–Lopatto–Zeitouni, equation (1.6). Erdős–Knowles–Yau–Yin (Section 7, equation (7.26)) and Erdős–Yau–Yin (Section 1, equation (1.3)) use $k/N$ in place of $(k - \tfrac{1}{2})/N$.
 
 ## Expansion
 
