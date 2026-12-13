@@ -4,16 +4,17 @@ On the labeled circle $\mathbb R/(2\pi\mathbb Z)$, observe at one known time $T>
 
 First recover $\rho$: for any base point $x_0$, normalize $p(x_0,x)/p(x,x_0)$ to have integral one. Checking the balance identity for every pair tests the hypothesis; a failure is **outside** this theorem, not a general diffusion nonexistence test. Use the stationary mass coordinate $y=F(x)=\int_0^x\rho(u)\,du$ modulo $2\pi$, and denote by $K$ the conjugated observation operator on $L^2(m)$ in the $y$ coordinate. It is a compact self-adjoint contraction fixing constants. Put $e_n(y)=e^{iny}$.
 
-1. **Translation-invariant step in the mass coordinate.** Test whether each $e_n$ is an eigenvector, $K e_n=k_n e_n$. In this case there is an embedding exactly when there exist $a>0$, $\sigma\in\{-1,1\}$ with
+**Translation-invariant step in the mass coordinate.** Test whether each $e_n$ is an eigenvector, $K e_n=k_n e_n$. In this case there is an embedding exactly when there exist $a>0$, $\sigma\in\{-1,1\}$ with
 
-   $$k_n=\sigma^n e^{-aTn^2}\quad(n\in\mathbb Z).$$
+$$k_n=\sigma^n e^{-aTn^2}\quad(n\in\mathbb Z).$$
 
-   In particular $0<|k_1|<1$, $a=-\log|k_1|/T$, $\sigma=\operatorname{sign}k_1$. All generators in mass coordinates are $a\partial_y^2+c\partial_y$, with $cT\in2\pi\mathbb Z$ if $\sigma=1$ and $cT\in\pi+2\pi\mathbb Z$ if $\sigma=-1$. A half-turn step is reversible despite its negative odd multipliers. In this case *none* of its embeddings is continuously reversible.
-2. **All other steps.** There is at most one embedding. Reject a negative eigenvalue or a nontrivial kernel. Otherwise take $B=T^{-1}\log K$ by the spectral calculus (zero may be an accumulation point). Require every $e_n$ to belong to $D(B)$. Define $a(y)=-\operatorname{Re}(e_{-1}Be_1)(y)$ as an almost-everywhere class. Require a smooth periodic strictly positive representative and test
+In particular $0<|k_1|<1$, $a=-\log|k_1|/T$, and $\sigma=\operatorname{sign}k_1$. All generators in mass coordinates are $a\partial_y^2+c\partial_y$, with $cT\in2\pi\mathbb Z$ if $\sigma=1$ and $cT\in\pi+2\pi\mathbb Z$ if $\sigma=-1$. A half-turn step is reversible despite its negative odd multipliers. None of the half-turn step's embeddings is continuously reversible.
 
-   $$Be_n=(-n^2 a+in a')e_n\qquad(n\in\mathbb Z)$$
+**All other steps.** There is at most one embedding. Reject a negative eigenvalue or a nontrivial kernel. Otherwise take $B=T^{-1}\log K$ by the spectral calculus (zero may be an accumulation point). Require every $e_n$ to belong to $D(B)$. Define $a(y)=-\operatorname{Re}(e_{-1}Be_1)(y)$ as an almost-everywhere class. Require a smooth periodic strictly positive representative and test
 
-   in $L^2(m)$. These tests are necessary and sufficient; the unique mass-coordinate generator is $(a\partial_y)'$, meaning $f\mapsto(af')'$. In particular its current is zero. The derivative term in the test cannot be discarded merely because the first harmonic supplied the coefficient.
+$$Be_n=(-n^2 a+in a')e_n\qquad(n\in\mathbb Z)$$
+
+in $L^2(m)$. These tests are necessary and sufficient; the unique mass-coordinate generator is $f\mapsto(af')'$. In particular its current is zero. The derivative term in the test cannot be discarded merely because the first harmonic supplied the coefficient.
 
 For either branch, writing a surviving mass-coordinate operator as $(a f')'+c f'$, convert back to the original coefficients by
 
