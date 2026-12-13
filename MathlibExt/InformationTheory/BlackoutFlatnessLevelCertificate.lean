@@ -78,11 +78,11 @@ private theorem tails {I : Type*} [Fintype I] (b c x : I → ℕ) (T : ℕ)
     have s := sum_le_sum (s:=univ) (fun i _ ↦ cmp i); omega
 
 /-- **A single capped integer inventory is optimal for every one-label-loss threshold.**
-Retain $T$ tickets under arbitrary named caps. One can choose the same inventory
-for every threshold $p$ between zero and one: if any allocation of that size has
-post-blackout flatness $p$, so does the chosen one. Every unsaturated bin of that
-inventory is at most one ticket below any other bin. This does not require evenly
-sized initial classes, divisibility, or positive capacity at every label.
+Retain $T$ tickets under arbitrary caps on finitely many named labels. One can choose the same
+inventory for every threshold $p$ between zero and one: if any allocation of that size has
+post-blackout flatness $p$, so does the chosen one. Every unsaturated bin of that inventory is
+at most one ticket below any other bin. This does not require evenly sized initial classes,
+divisibility, or positive capacity at every label.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.2, flat sources, p. 173. Vadhan uses uniform finite supports as flat sources. This
