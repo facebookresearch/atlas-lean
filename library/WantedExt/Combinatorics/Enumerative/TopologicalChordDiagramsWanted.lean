@@ -28,7 +28,7 @@ C. M. Reidys, *A combinatorial interpretation of the `κ*_g(n)` coefficients*, a
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Combinatorics.Enumerative.TopologicalChordDiagrams
+public import MathlibExt.Combinatorics.Enumerative.LiReidysKappaIntegrality
 
 @[expose] public section
 
@@ -46,14 +46,5 @@ arXiv:1606.06956 (2016), Theorem 2, attributed there to J. Harer and D. Zagier, 
 characteristic of the moduli space of curves*, Invent. Math. 85 (1986). -/
 public theorem_wanted chordSeries_eq_chordFormula {g : ℕ} (hg : 1 ≤ g) :
     chordSeries g = chordFormula g
-
-/-- **The coefficients `κ_g(n)` are integers** (Li–Reidys 2016, Theorem 3): for all `g` and `n`,
-`κ_g(n)` is a natural number.
-
-Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
-arXiv:1606.06956 (2016), Theorem 3, attributed there to T. J. X. Li and C. M. Reidys, *A
-combinatorial interpretation of the `κ*_g(n)` coefficients*, arXiv:1406.3162 (2014). -/
-public theorem_wanted exists_nat_kappa_eq (g n : ℕ) :
-    ∃ k : ℕ, kappa g n = k
 
 end WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted
