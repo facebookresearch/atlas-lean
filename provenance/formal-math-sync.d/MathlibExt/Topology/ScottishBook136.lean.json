@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Topology/ScottishBook136.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3bf56c42fa5529794ffb6d133ed4fb2ff289ae1b85826aa0f493c7b4842c0c12", "rationale": "Move the statement from WantedExt/Topology/ScottishBook136Wanted.lean after proving it, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Topology/ScottishBook136Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

@@ -125,30 +125,42 @@ def SatisfiesEquilibriumConditions (p : G → ℝ) (x : B → G → ℝ) : Prop 
     (∀ i j, 0 < x i j → ∀ k, M.utility i k * p j ≤ M.utility i j * p k) ∧
     ∀ i, p ⬝ᵥ x i = M.budget i
 
+omit [Fintype B] in
+/-- In a linear Fisher market with finitely many goods, suppose buyer `i` values good `j`
+positively, `0 < t`, and `p j * t ≤ M.budget i - p ⬝ᵥ x`. Then `x` is not a Marshallian demand
+bundle. If `x` is nonnegative and within budget, `x + Pi.single j t` is also nonnegative and within
+budget and gives strictly higher utility. -/
+private lemma not_isMarshallianDemand_of_affordable_single {p : G → ℝ} {x : G → ℝ} {i : B}
+    {j : G} {t : ℝ} (hu : 0 < M.utility i j) (ht : 0 < t)
+    (hcost : p j * t ≤ M.budget i - p ⬝ᵥ x) :
+    ¬ _root_.Economics.Consumer.IsMarshallianDemand (fun y => M.utility i ⬝ᵥ y)
+      {z | 0 ≤ z} p (M.budget i) x := by
+  classical
+  rintro ⟨⟨hxX, -⟩, hmax⟩
+  have hsingle : (0 : G → ℝ) ≤ Pi.single j t := Pi.single_nonneg.mpr ht.le
+  have hymem : x + Pi.single j t ∈
+      MathlibExt.Economics.Consumer.budgetSet {z | 0 ≤ z} p (M.budget i) := by
+    refine ⟨add_nonneg hxX hsingle, ?_⟩
+    rw [dotProduct_add, dotProduct_single]
+    linarith
+  have hlt : M.utility i ⬝ᵥ x < M.utility i ⬝ᵥ (x + Pi.single j t) := by
+    rw [dotProduct_add, dotProduct_single]
+    exact lt_add_of_pos_right _ (mul_pos hu ht)
+  exact (not_le_of_gt hlt) (hmax _ hymem)
+
 /-- **Equilibrium prices are positive.** At an equilibrium of a linear Fisher market every price
 is positive: a good with price zero is valued by some buyer, who could add it to her bundle for
 free. -/
 theorem IsEquilibrium.price_pos {M : LinearFisherMarket B G} {p : G → ℝ} {x : B → G → ℝ}
     (h : M.IsEquilibrium p x) (j : G) : 0 < p j := by
-  classical
   obtain ⟨hp0, -, hdem, -⟩ := h
   by_contra hc
   push Not at hc
   have hpj : p j = 0 := le_antisymm hc (hp0 j)
   obtain ⟨i, huij⟩ := M.exists_valuing_buyer j
-  obtain ⟨hmem, hmax⟩ := hdem i
-  obtain ⟨hxiX, hxicost⟩ := hmem
-  have hsingle : (0 : G → ℝ) ≤ Pi.single j (1 : ℝ) := Pi.single_nonneg.mpr zero_le_one
-  have hymem : x i + Pi.single j 1 ∈
-      MathlibExt.Economics.Consumer.budgetSet {z | 0 ≤ z} p (M.budget i) := by
-    refine ⟨add_nonneg hxiX hsingle, ?_⟩
-    rw [dotProduct_add, dotProduct_single, hpj]
-    simpa using hxicost
-  have hlt : M.utility i ⬝ᵥ x i < M.utility i ⬝ᵥ (x i + Pi.single j 1) := by
-    rw [dotProduct_add, dotProduct_single]
-    have hpos : 0 < M.utility i j * 1 := by rw [mul_one]; exact huij
-    exact lt_add_of_pos_right _ hpos
-  exact (not_le_of_gt hlt) (hmax _ hymem)
+  refine M.not_isMarshallianDemand_of_affordable_single (t := 1) huij one_pos ?_ (hdem i)
+  rw [hpj, zero_mul, sub_nonneg]
+  exact (hdem i).1.2
 
 /-- **The equilibrium conditions force positive prices.** If prices `p` and an allocation `x`
 satisfy the three equilibrium conditions, every price is positive: a buyer who values a good of
@@ -246,31 +258,14 @@ theorem isEquilibrium_iff_satisfiesEquilibriumConditions_of_pos {p : G → ℝ} 
         exact mul_lt_mul_of_pos_left hle hxj
       exact (not_le_of_gt hlt) (hmax _ hymem)
     · intro i
-      obtain ⟨hmem, hmax⟩ := hdem i
-      obtain ⟨hxiX, hxicost⟩ := hmem
+      have hxicost : p ⬝ᵥ x i ≤ M.budget i := (hdem i).1.2
       by_contra hne
       have hlt_cost : p ⬝ᵥ x i < M.budget i := lt_of_le_of_ne' hxicost (Ne.symm hne)
       obtain ⟨j, huj⟩ := M.exists_valued_good i
-      have hpj : 0 < p j := hp j
-      have hpj_ne : p j ≠ 0 := ne_of_gt hpj
       have hslack : 0 < M.budget i - p ⬝ᵥ x i := sub_pos.mpr hlt_cost
-      set t : ℝ := (M.budget i - p ⬝ᵥ x i) / p j with ht_def
-      have ht_pos : 0 < t := by
-        rw [ht_def]
-        exact div_pos hslack hpj
-      have hsingle : (0 : G → ℝ) ≤ Pi.single j t := Pi.single_nonneg.mpr ht_pos.le
-      have hpt : p j * t = M.budget i - p ⬝ᵥ x i := by
-        rw [ht_def, mul_comm (p j), div_mul_cancel₀ _ hpj_ne]
-      have hymem : x i + Pi.single j t ∈
-          MathlibExt.Economics.Consumer.budgetSet {z | 0 ≤ z} p (M.budget i) := by
-        refine ⟨add_nonneg hxiX hsingle, ?_⟩
-        rw [dotProduct_add, dotProduct_single, hpt]
-        linarith
-      have hlt : M.utility i ⬝ᵥ x i < M.utility i ⬝ᵥ (x i + Pi.single j t) := by
-        rw [dotProduct_add, dotProduct_single]
-        have hpos : 0 < M.utility i j * t := mul_pos huj ht_pos
-        exact lt_add_of_pos_right _ hpos
-      exact (not_le_of_gt hlt) (hmax _ hymem)
+      refine M.not_isMarshallianDemand_of_affordable_single
+        (t := (M.budget i - p ⬝ᵥ x i) / p j) huj (div_pos hslack (hp j)) ?_ (hdem i)
+      rw [mul_div_cancel₀ _ (hp j).ne']
   · intro h
     obtain ⟨hp0, hfeas, hclear, hratio, hspend⟩ := h
     have hnn : ∀ i j, 0 ≤ x i j := hfeas.1

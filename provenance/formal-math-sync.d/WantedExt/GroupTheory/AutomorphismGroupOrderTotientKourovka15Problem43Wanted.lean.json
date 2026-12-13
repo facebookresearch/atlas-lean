@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AutomorphismGroupOrderTotientKourovka15Problem43Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f05fc7769bf4b7c2d317e314f373b314c42a1361a016d7e295beec3af84ebf90", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: Move the proved `totientLeAutOrder_refuted` to MathlibExt/GroupTheory/AutomorphismGroupOrderTotient.lean and re-export it here. Import the proved totient result and the two conjecture definitions from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "63cbf69e635a0dcc06b1220072818fb9372daef6e0ffedafaa8bb5d39171d268"}
-  ]
-}

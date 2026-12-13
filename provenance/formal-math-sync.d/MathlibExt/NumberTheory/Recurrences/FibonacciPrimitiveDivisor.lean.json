@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/FibonacciPrimitiveDivisor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "525e01d9a042287e311130c55a3d18419a88ea44aba650d537dea39df62dad5e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "420f86e26f87333a7c41802910f5700809d32b7160e3dff41ed64b436724a8b8"}
-  ]
-}

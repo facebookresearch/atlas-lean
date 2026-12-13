@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/StronglyMaximalMatchingAMR29Problem0084.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a3722a6656572737f2ff58faf47831a4d3e5e94e57372a6735c1f0bc762b5090", "rationale": "Moved from WantedExt/Combinatorics/StronglyMaximalMatchingAMR29Problem0084Wanted.lean when its theorem_wanted boundedEdgesStronglyMaximalMatching_refuted was proved: same declaration names and statements for IsMatching, IsStronglyMaximal, boundedEdgesStronglyMaximalMatching and boundedEdgesStronglyMaximalMatching_refuted, narrower imports, and the proof following Hollom and Randall Shaw. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: give the docstring of `boundedEdgesStronglyMaximalMatching_refuted` a neutral bold title naming the statement."}
-  ]
-}

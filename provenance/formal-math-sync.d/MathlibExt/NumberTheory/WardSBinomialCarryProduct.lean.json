@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/WardSBinomialCarryProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6b3741b447a8d32eb304f6b9b8d865b441a056822ebc709a1f1076d00c7b04a9", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "8d404952718e08f9f33a56628c58e1f56a067ef53028fb5db37a1baff7542337"}
-  ]
-}

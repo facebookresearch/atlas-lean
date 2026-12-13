@@ -14,7 +14,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.FirstOrder.Arithmetic
 public import CSLibExt.Logics.FirstOrder.Consistency
-public import WantedExt.TheoryOfComputation.ChurchUndecidabilityWanted
+public import CSLibExt.Logics.FirstOrder.GodelNumbering
 
 @[expose] public section
 
