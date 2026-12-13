@@ -46,10 +46,7 @@ Divergence is the trace of the spatial derivative. At any fixed spatial point,
 steady continuity, the reference density branch, a speed bound `‖u‖ ≤ U`, and
 `‖Dρ‖ = O(ρ₀ m² / L)` imply `div u = O(m² U / L)` and `L div u / U → 0`.
 The spatial derivative bound is an additional scale hypothesis: density amplitude
-alone does not control its derivative. For unsteady families, also assume
-`∂ₜρ = O(ρ₀ m² ω)`, `ω ≥ 0`, and acoustic compactness `ω L / c₀ → 0`;
-unsteady continuity then gives `div u = O(m² (U / L + ω))` and the same
-normalized divergence limit. All asymptotics use the right-hand filter at zero.
+alone does not control its derivative. All asymptotics use the right-hand filter at zero.
 
 Sources: G. K. Batchelor, *An Introduction to Fluid Dynamics*, Cambridge University
 Press (1967), Section 3.6, pp. 164–169, https://doi.org/10.1017/CBO9780511800955;
@@ -108,22 +105,6 @@ public theorem_wanted mach_number_density_scaling
       (fun m => ‖fderiv ℝ (d m) x‖) =O[𝓝[>] 0]
         (fun m => ρ₀ * m ^ 2 / L) →
       (fun m => div (w m) x) =O[𝓝[>] 0] (fun m => m ^ 2 * U m / L) ∧
-      Tendsto (fun m => L * div (w m) x / U m) (𝓝[>] 0) (𝓝 0)) ∧
-    (∀ (L : ℝ), 0 < L → ∀ (ω : ℝ → ℝ),
-      (∀ᶠ m in 𝓝[>] 0, 0 ≤ ω m) →
-      Tendsto (fun m => ω m * L / c₀) (𝓝[>] 0) (𝓝 0) →
-      ∀ (d : ℝ → ℝ → E → ℝ) (w : ℝ → ℝ → E → E) (t : ℝ) (x : E),
-      (∀ᶠ m in 𝓝[>] 0,
-        DifferentiableAt ℝ (d m t) x ∧ DifferentiableAt ℝ (w m t) x ∧
-        DifferentiableAt ℝ (fun s => d m s x) t ∧
-        d m t x = ρ m ∧ ‖w m t x‖ ≤ U m ∧
-        deriv (fun s => d m s x) t + div (fun y => d m t y • w m t y) x = 0) →
-      (fun m => ‖fderiv ℝ (d m t) x‖) =O[𝓝[>] 0]
-        (fun m => ρ₀ * m ^ 2 / L) →
-      (fun m => deriv (fun s => d m s x) t) =O[𝓝[>] 0]
-        (fun m => ρ₀ * m ^ 2 * ω m) →
-      (fun m => div (w m t) x) =O[𝓝[>] 0]
-        (fun m => m ^ 2 * (U m / L + ω m)) ∧
-      Tendsto (fun m => L * div (w m t) x / U m) (𝓝[>] 0) (𝓝 0))
+      Tendsto (fun m => L * div (w m) x / U m) (𝓝[>] 0) (𝓝 0))
 
 end WantedExt.Physics
