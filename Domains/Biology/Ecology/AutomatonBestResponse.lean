@@ -114,17 +114,17 @@ variable {Q : Type*} (A : DFA Bool Q)
 noncomputable def cooperates (q : Q) : Bool := by
   classical exact decide (q ∈ A.accept)
 
-/-- **Strategy of a finite automaton in the repeated prisoner's dilemma.** For an automaton over
-the actions $C$ and $D$ with initial state $q_0$, transitions $\mu(q, a)$ on the co-player's
-action $a$ and a set of accepting states, the pure strategy that, in round $t$ after the history
+/-- **Strategy of an automaton in the repeated prisoner's dilemma.** For an automaton over the
+actions $C$ and $D$ with initial state $q_0$, transitions $\mu(q, a)$ on the co-player's action
+$a$ and a set of accepting states, the pure strategy that, in round $t$ after the history
 $h$ of the outcomes of the earlier rounds read from its own side, cooperates exactly when the
 automaton accepts the co-player's actions $b_0, \dots, b_{t-1}$ in $h$: when the state $q_t$
 given by $q_{s+1} = \mu(q_s, b_s)$ for $s < t$ is accepting.
 
-Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 5.2 (an
-automaton with states $1, \dots, N_S$ is a pure strategy that plays $\lambda_S(i)$ in its state $i$
-and moves by $\mu_S$ on the opponent's action; here the states with $\lambda_S(i) = C$ are the
-accepting ones). -/
+Source: introduced here, for the automata of J. García and M. van Veelen, Frontiers in Robotics
+and AI 5 (2018) 102, Section 5.2, which are stated there with the states $1, \dots, N_S$ and the
+initial state $1$, playing $\lambda_S(i)$ in the state $i$ and moving by $\mu_S$ on the
+opponent's action; the accepting states are those with $\lambda_S(i) = C$. -/
 noncomputable def automatonStrategy : PureStrategy :=
   ⟨ofAction fun _ h => coActions h ∈ A.accepts, isPure_ofAction _⟩
 
@@ -141,7 +141,7 @@ theorem cooperates_eq_true_iff (q : Q) : cooperates A q = true ↔ q ∈ A.accep
 
 end Automaton
 
-/-- **Best-response decision problem against a finite automaton.** For real stage payoffs
+/-- **Best-response decision problem against an automaton.** For real stage payoffs
 $R, S, T, P$ and an automaton over the actions $C$ and $D$ with a set of states $Q$, transitions
 $\mu(q, a)$ and a set of accepting states, in which it cooperates, the Markov decision process
 with states $Q$ and actions $C$ and $D$ in which the action $a$ in the state $q$ earns
@@ -340,8 +340,8 @@ theorem univ_nonempty_of_dfa {Q : Type*} [Fintype Q] (A : DFA Bool Q) :
     (univ : Finset Q).Nonempty :=
   ⟨A.start, mem_univ _⟩
 
-/-- **Value iteration finds the best response to a finite automaton in the repeated prisoner's
-dilemma.** Let $R, S, T, P$ be real stage payoffs, where $\pi(a, b)$ is $R$, $S$, $T$ or $P$ when
+/-- **Value iteration finds the best response to a finite automaton.** In the repeated prisoner's
+dilemma, let $R, S, T, P$ be real stage payoffs, where $\pi(a, b)$ is $R$, $S$, $T$ or $P$ when
 a player plays $a$ against $b$ and $(a, b)$ is $(C, C)$, $(C, D)$, $(D, C)$ or $(D, D)$; let
 $0 \le \delta < 1$; and let $A$ be an automaton over the actions $C$ and $D$ with a finite set of
 states $Q$, initial state $q_0$, transitions $\mu(q, a)$ on the co-player's action $a$, and the
@@ -367,7 +367,8 @@ $V^*$ be its unique fixed point. Then:
    $(1 - \delta) V^*(q_0)$.
 
 Source: J. García and M. van Veelen, Frontiers in Robotics and AI 5 (2018) 102, Section 5.2, for
-an automaton $S$ with states $1, \dots, N_S$ and initial state $1$: the system for the values
+an automaton $S$ with states $1, \dots, N_S$ and initial state $1$ in the repeated prisoner's
+dilemma of their Section 3.1, where $T > R > P > S$: the system for the values
 $V^*_S$, the best responder started from values below $V^*_S$, Lemma 1 (the iteration converges
 to $V^*_S$ when it starts below $V^*_S$ and $\delta \in [0, 1)$; its proof shows the contraction of
 $\max_i (V^*_S(i) - V_{S,n}(i))$ by $\delta$), the remark that the start below $V^*_S$ is not
