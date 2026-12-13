@@ -25,7 +25,8 @@ resource, and produce `F (x, y, θ r, r)` from resources `r`. `assignmentEconomy
 notions of the economy `E`: output per unit of resource, the firm's problem, feasible allocations,
 equilibrium, the type allocation and assortative matching. `integral_le_integral_of_isEquilibrium`
 shows that, under conditions on profits, wages and the use of resources, an equilibrium
-allocation maximizes total output among feasible allocations.
+allocation maximizes total output among feasible allocations for which output per unit of
+resource is integrable.
 
 ## Implementation notes
 
@@ -46,9 +47,10 @@ allocation maximizes total output among feasible allocations.
 * The efficiency theorem is derived here: the source invokes the first welfare theorem. Output is
   at most profit plus wage bill, `f (x, y, θ) ≤ π y + θ w x`, with equality on the support of an
   equilibrium allocation, which carries the allocation. Integrating, the firm marginal at most
-  `Hf` and the workers hired at most `Hw` bound the total output of any feasible allocation by
-  `∫ π dHf + ∫ w dHw`, and full use of resources where profits are positive, with market clearing
-  where wages are positive, gives the equilibrium allocation exactly this output.
+  `Hf` and the workers hired at most `Hw` bound the total output of any feasible allocation under
+  which $f$ is integrable by `∫ π dHf + ∫ w dHw`, and full use of resources where profits are
+  positive, with market clearing where wages are positive, gives the equilibrium allocation
+  exactly this output.
 
 Helpers are undocumented.
 
