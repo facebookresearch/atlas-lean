@@ -1,6 +1,6 @@
-# Low-Reynolds biological locomotion
+# Low-Reynolds-number biological locomotion
 
-Hydrodynamic theorems governing microorganism swimming in Stokes flow: Purcell's scallop theorem, gauge-field holonomy of shape deformations, and Taylor's undulating swimming sheet.
+Kinematic and hydrodynamic principles of microscale swimming in Stokes flow, including Purcell's scallop principle and Taylor's swimming sheet.
 
 - [Purcell and Shapere–Wilczek scallop theorem](purcell-shapere-wilczek-scallop-theorem.md)
-- [Taylor's swimming sheet theorem](taylor-swimming-sheet-theorem.md)
+- [Taylor's swimming sheet propulsion formula](taylor-swimming-sheet-theorem.md)

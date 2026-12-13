@@ -6,4 +6,3 @@
 - [Lotka–Volterra permanence and coexistence](permanence-and-coexistence/README.md)
 - [Random ecological webs and May's stability–complexity criterion](random-ecological-webs/README.md)
 - [Competitive systems and community ecology](competitive-systems-and-community-ecology/README.md)
-- [Structured demography and resource dynamics](structured-demography-and-resource-dynamics/README.md)

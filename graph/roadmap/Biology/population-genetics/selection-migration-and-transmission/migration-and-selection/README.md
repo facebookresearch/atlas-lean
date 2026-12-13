@@ -12,3 +12,6 @@
 - [Two-locus clines under diffusion](two-locus-clines-under-diffusion/README.md)
 - [SPDE on metric graphs](spde-on-metric-graphs/README.md)
 - [Multilocus barriers to gene flow](multilocus-barriers-to-gene-flow/README.md)
+- [Dempster's hard vs. soft selection polymorphism dichotomy](dempster-hard-vs-soft-selection-dichotomy.md)
+- [Karlin–McGregor small parameter theorem](karlin-mcgregor-small-parameter-theorem.md)
+- [Slatkin's cline length and Nagylaki's critical pocket size theorem](slatkin-nagylaki-cline-and-critical-pocket-size.md)

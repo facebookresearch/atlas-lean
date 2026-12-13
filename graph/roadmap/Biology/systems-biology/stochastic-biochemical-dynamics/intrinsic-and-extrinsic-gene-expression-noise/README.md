@@ -16,3 +16,5 @@
 - [Slow promoter kinetics and multimodality](slow-promoter-kinetics-and-multimodality/README.md)
 - [Variance-to-mean ratio tests for autoregulation](variance-to-mean-ratio-tests-for-autoregulation/README.md)
 - [Switching gene expression with a pre-mRNA stage](switching-gene-expression-with-pre-mrna-stage/README.md)
+- [Lestas–Vinnicombe–Paulsson quartic-root fluctuation bound](lestas-vinnicombe-paulsson-fluctuation-limit.md)
+- [Paulsson's fluctuation–dissipation decomposition of gene expression noise](paulsson-fluctuation-dissipation-gene-noise.md)

@@ -12,3 +12,4 @@ Methods that use relatives: segregation ratios in ascertained sibships, recurren
 - [Transmission disequilibrium test](transmission-disequilibrium-test/README.md)
 - [Lander–Green multipoint pedigree likelihood](lander-green-multipoint-pedigree-likelihood/README.md)
 - [Parent-offspring duo HMM](parent-offspring-duo-hmm/README.md)
+- [Elston–Stewart exact pedigree likelihood peeling theorem](elston-stewart-pedigree-peeling-theorem.md)

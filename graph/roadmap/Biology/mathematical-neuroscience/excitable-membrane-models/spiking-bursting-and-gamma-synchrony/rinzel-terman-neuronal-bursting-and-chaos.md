@@ -16,5 +16,5 @@ A sound expansion replaces this node with planned pages covering:
 ## Sources
 
 - J. Rinzel, "A formal classification of bursting mechanisms in excitable systems", in *Mathematical Topics in Population Biology, Morphogenesis and Neurosciences*, Lecture Notes in Biomathematics, Vol. 71, Springer, Berlin, 1987, 267–281.
-- D. Terman, "Chaotic spikes arising from a model of bursting in excitable membranes", *Journal of Nonlinear Science* 1 (1991), 399–431.
+- D. Terman, "Chaotic spikes arising from a model of bursting in excitable membranes", *SIAM Journal on Applied Mathematics* 51 (1991), 1418–1450, doi:10.1137/0151071.
 - D. Terman, "The transition from bursting to continuous spiking in excitable membrane models", *Journal of Nonlinear Science* 2 (1992), 135–182.

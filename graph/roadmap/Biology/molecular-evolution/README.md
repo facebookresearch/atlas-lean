@@ -27,3 +27,4 @@
 - [Minimum epistasis interpolation](minimum-epistasis-interpolation/README.md)
 - [Rho statistic dating of lineages](rho-statistic-dating-of-lineages/README.md)
 - [Sparse Walsh approximation of fitness landscapes](sparse-walsh-approximation-of-fitness-landscapes/README.md)
+- [Gillespie's overdispersed molecular clock theorem](gillespie-overdispersed-molecular-clock.md)

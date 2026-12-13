@@ -1,4 +1,6 @@
-# Fisher–KPP travelling waves
+# Scalar travelling fronts and Fisher–KPP waves
+
+Travelling fronts for scalar one-dimensional and multidimensional reaction–diffusion equations, covering Fisher–KPP minimal-speed waves, hair-trigger spreading speeds, Bramson's logarithmic front shift, and bistable fronts.
 
 ## Profiles, fronts and the travelling-wave equation
 
@@ -68,3 +70,9 @@
 
 - [Proliferating–quiescent tumour invasion waves](proliferating-quiescent-tumour-invasion-waves/README.md)
 - [Phenotypic segregation across invasion fronts](phenotypic-segregation-across-invasion-fronts/README.md)
+
+## Spreading speeds, logarithmic shifts and bistable fronts
+
+- [Aronson–Weinberger hair-trigger effect and spreading speed theorem](aronson-weinberger-hair-trigger-spreading-speed.md)
+- [Bramson's logarithmic shift theorem for the Fisher–KPP equation](bramson-logarithmic-shift-fisher-kpp.md)
+- [Fife–McLeod global exponential stability theorem for bistable fronts](fife-mcleod-bistable-traveling-front-stability.md)

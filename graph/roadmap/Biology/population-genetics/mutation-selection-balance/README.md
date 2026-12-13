@@ -92,3 +92,7 @@
 - [Mutation matrix of phase-variable genes](mutation-matrix.md)
 - [Pure mutation model](mutation-step.md)
 - [Mutation–selection model](selection-step.md)
+
+## House-of-cards condensation
+
+- [Kingman's house-of-cards condensation phase transition](kingman-house-of-cards-condensation.md)

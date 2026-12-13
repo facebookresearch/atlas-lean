@@ -75,3 +75,7 @@ state.
 - [Minimal Keller–Segel on an interval: some n ≥ 1 unstable iff n = 1 is](minimal-keller-segel-exists-neumann-iff.md)
 
 - [Inverse design of cross-diffusion instabilities](inverse-design-of-cross-diffusion-instabilities/README.md)
+
+## Nonlinear cross-diffusion and spatial segregation
+
+- [Shigesada–Kawasaki–Teramoto (SKT) cross-diffusion spatial segregation theorem](shigesada-kawasaki-teramoto-cross-diffusion.md)

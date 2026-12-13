@@ -1,6 +1,6 @@
 # Population structure and admixture
 
-f-statistics, admixture graphs, ancestry models and linkage-disequilibrium methods for inferring the relationships and mixture histories of populations.
+f-statistics, admixture graphs, ancestry models and linkage-disequilibrium methods for inferring the relationships, isolation-by-distance slopes and mixture histories of populations.
 
 - [f-statistics](f-statistics/README.md)
 - [Admixture graph models](admixture-graph-models/README.md)
@@ -11,6 +11,7 @@ f-statistics, admixture graphs, ancestry models and linkage-disequilibrium metho
 - [Wright's F-statistics](wright-s-f-statistics/README.md)
 - [Clustering, introgression tests and scenario choice](clustering-introgression-tests-and-scenario-choice/README.md)
 - [Spectral analysis of local ancestry](spectral-analysis-of-local-ancestry/README.md)
+- [Isolation-by-distance regression](isolation-by-distance-regression/README.md)
 
 ## Related topics
 
@@ -23,4 +24,3 @@ f-statistics, admixture graphs, ancestry models and linkage-disequilibrium metho
 - [Graph-structured populations and speciation graphs](graph-structured-populations-and-speciation/README.md)
 - [Nonparametric spatial ancestry localization](nonparametric-spatial-ancestry-localization/README.md)
 - [Diversity and ancestry of admixed populations](diversity-and-ancestry-of-admixed-populations/README.md)
-- [Isolation by distance regression](isolation-by-distance-regression/README.md)

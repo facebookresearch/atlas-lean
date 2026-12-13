@@ -4,7 +4,7 @@ Cardiac output is heart rate times stroke volume; mean arterial pressure is the 
 a cardiac cycle. Within the idealizations of fluid mechanics, Poiseuille's law makes a vessel's resistance scale as the
 inverse fourth power of its radius, and Bernoulli's equation relates pressure to speed across a narrowing when viscous
 losses are neglected; neither idealization describes the whole circulation. The Frank–Starling mechanism, which links
-ventricular filling to stroke volume within physiological limits, is presented as a source-qualified empirical relation.
+ventricular filling to stroke volume within physiological limits, is presented as a source-qualified empirical relation, alongside optimal vascular branching and pulsatile arterial flow.
 
 - [Stroke volume](stroke-volume.md)
 - [Cardiac output](cardiac-output.md)

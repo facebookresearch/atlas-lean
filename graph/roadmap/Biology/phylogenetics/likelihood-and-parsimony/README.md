@@ -27,3 +27,4 @@ Character-based computation on a given tree: Felsenstein's pruning algorithm for
 - [Phylogeny reconstruction from Cas9 lineage tracing](cas9-lineage-tracing-phylogeny-reconstruction/README.md)
 - [Maximum likelihood supertrees](maximum-likelihood-supertrees/README.md)
 - [Phylogenetic multivariate probit model](phylogenetic-multivariate-probit-model/README.md)
+- [Felsenstein's phylogenetically independent contrasts theorem](felsenstein-phylogenetically-independent-contrasts.md)

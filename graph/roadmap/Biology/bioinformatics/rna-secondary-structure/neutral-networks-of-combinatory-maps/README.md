@@ -17,3 +17,4 @@ Combinatory sequence-to-shape maps (a combinatorial model of molecular folding w
 - [Induced bipartite subgraphs are shapes of the combinatory map of $\mathcal R^\dagger$](exists-shape-adj-iff-of-is-bipartite-ind.md)
 - [Subgraphs of the cycle base graph are shapes of the combinatory map of $\mathcal R^\dagger$](exists-shape-eq-of-le-cycle-base-graph.md)
 - [Combinatory maps of $\mathcal R^\dagger$ on cycles have many large preimages for $n \ge 1$](sqrt-two-pow-le-ncard-shapes-large-preim.md)
+- [Reidys–Stadler–Schuster neutral network percolation threshold theorem](reidys-stadler-schuster-neutral-network-percolation.md)

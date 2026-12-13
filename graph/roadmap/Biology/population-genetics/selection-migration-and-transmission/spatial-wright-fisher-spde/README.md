@@ -21,3 +21,4 @@
 - [Solution Path](solution-path.md)
 - [Solution Law](solution-law.md)
 - [Is Mild Solution](is-mild-solution.md)
+- [Brunet–Derrida and Mueller–Mytnik–Quastel noisy Fisher–KPP velocity shift](brunet-derrida-noisy-fkpp-velocity-shift.md)

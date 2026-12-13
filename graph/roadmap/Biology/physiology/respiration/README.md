@@ -5,7 +5,7 @@ once physiological dead-space ventilation is subtracted. In the steady-state mas
 is inversely proportional to alveolar ventilation at a fixed carbon dioxide output, and the alveolar gas equation gives
 alveolar oxygen from inspired oxygen, alveolar carbon dioxide and the respiratory exchange ratio. Hemoglobin's
 saturation curve, the oxygen content of blood and the Bohr shift complete the picture of oxygen transport; dissolved
-oxygen follows [Henry's law](../../../Chemistry/solutions-and-aqueous-equilibria/henry-s-law/README.md).
+oxygen follows [Henry's law](../../../Chemistry/solutions-and-aqueous-equilibria/henry-s-law/README.md), and microvascular oxygen diffusion supplies surrounding tissue.
 
 - [Minute Ventilation](minute-ventilation.md)
 - [Dead Space Ventilation](dead-space-ventilation.md)

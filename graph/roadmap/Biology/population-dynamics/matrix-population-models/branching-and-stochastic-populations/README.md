@@ -17,3 +17,4 @@ Populations as random processes: branching processes and branching random walks,
 - [Mutant clone sizes under deterministic wild-type growth](mutant-clone-sizes-under-deterministic-wild-type-growth/README.md)
 - [Rarefaction of species richness](rarefaction-of-species-richness/README.md)
 - [Branching processes for cell proliferation](branching-processes-for-cell-proliferation/README.md)
+- [Yaglom's exponential limit law for critical Galton–Watson processes](yaglom-exponential-limit-critical-branching.md)

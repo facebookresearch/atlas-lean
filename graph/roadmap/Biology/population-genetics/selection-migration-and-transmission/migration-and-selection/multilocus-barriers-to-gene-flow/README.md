@@ -4,3 +4,4 @@ Migration–selection–recombination balance for a block of locally deleterious
 
 - [Introgression of a multilocus deleterious block](introgression-of-a-multilocus-deleterious-block.md)
 - [Barrier strength to neutral gene flow](barrier-strength-to-neutral-gene-flow.md)
+- [Barton's multilocus hybrid-zone coupling phase transition](barton-multilocus-hybrid-zone-coupling.md)

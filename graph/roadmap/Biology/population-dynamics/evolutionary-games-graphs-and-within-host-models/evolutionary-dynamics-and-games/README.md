@@ -56,3 +56,4 @@ Selection dynamics, games and long-term coexistence: aspiration and transparent 
 - [Canonical equation of the two-host community](two-host-canonical-field.md)
 - [Jacobian of the canonical equation of the two-host community](two-host-canonical-jacobian.md)
 - [Birth-death fixation formula on properly two-colored biregular graphs](fixation-prob-two-colored-biregular.md)
+- [Grafen's biological handicap signaling equilibrium theorem](grafen-handicap-signaling-equilibrium.md)

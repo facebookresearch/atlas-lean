@@ -14,3 +14,4 @@
 - [Evolutionary branching point](branching-point.md)
 - [Canonical equation of adaptive dynamics from a logistic birth–death–mutation process](canonical-equation-of-adaptive-dynamics.md)
 - [Optimal foraging and life history](optimal-foraging-and-life-history/README.md)
+- [Shoval–Alon Pareto optimality and archetype polytope theorem](shoval-alon-pareto-archetype-polytope-theorem.md)

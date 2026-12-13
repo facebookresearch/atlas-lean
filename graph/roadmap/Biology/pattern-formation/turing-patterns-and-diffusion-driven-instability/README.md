@@ -84,3 +84,4 @@
 - [Turing instability conditions on an evolving manifold](turing-conditions-on-evolving-manifolds.md)
 - [Turing instability is not sufficient for a patterned state: bistable examples](turing-instability-insufficient-under-bistability.md)
 - [Turing patterns in bilayer domains](turing-patterns-in-bilayer-domains/README.md)
+- [Wei–Winter and Kolokolnikov–Ward–Wei spike solutions in morphogenesis](wei-winter-kolokolnikov-ward-spike-solutions.md)

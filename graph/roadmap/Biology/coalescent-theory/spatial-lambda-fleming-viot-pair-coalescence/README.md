@@ -64,3 +64,7 @@
 
 - [Generator of the non-coalescing lineage pair](non-coalescing-generator.md)
 - [Non-coalescing lineage pair process](is-non-coalescing-pair-process.md)
+
+## Critical branching random walks and clumping
+
+- [Felsenstein's pain in the torus](felsenstein-pain-in-the-torus-theorem.md)

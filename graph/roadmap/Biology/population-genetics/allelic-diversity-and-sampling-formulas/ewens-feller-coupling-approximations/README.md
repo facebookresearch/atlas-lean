@@ -1,5 +1,5 @@
-# Ewens Feller coupling approximations
+# Ewens–Feller coupling approximations
 
-Coupling constructions and explicit total-variation error bounds comparing finite-sample Ewens allelic count configurations to independent Poisson laws.
+Total-variation Poisson-process approximations to small allele-count spectra under the Ewens sampling formula via the Feller coupling.
 
 - [Arratia–Barbour–Tavaré Feller coupling theorem for Ewens sampling](arratia-barbour-tavare-feller-coupling-ewens.md)

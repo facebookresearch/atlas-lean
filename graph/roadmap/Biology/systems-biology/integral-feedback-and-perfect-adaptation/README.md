@@ -26,3 +26,4 @@ See [single-input single-output linear systems](../../../Analysis/control-theory
 - [Antithetic integral control](antithetic-integral-control/README.md)
 - [Kinetic pairing and the RPA polynomial of reaction networks](kinetic-pairing-and-the-rpa-polynomial-of-reaction-networks.md)
 - [Opposer and balancer modules of robust perfect adaptation](opposer-and-balancer-modules-of-robust-perfect-adaptation/README.md)
+- [Barkai–Leibler robust exact adaptation theorem for bacterial chemotaxis](barkai-leibler-robust-chemotaxis-adaptation.md)

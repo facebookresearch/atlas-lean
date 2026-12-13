@@ -10,3 +10,4 @@
 
 - [A viability matrix negative definite on the simplex directions gives a unique, locally stable multiallelic polymorphism](multiallelic-stable-polymorphism-criterion.md)
 - [Complexity of diploid selection dynamics](complexity-of-diploid-selection-dynamics/README.md)
+- [Losert–Akin global convergence theorem for diploid selection](losert-akin-global-convergence-diploid-selection.md)
