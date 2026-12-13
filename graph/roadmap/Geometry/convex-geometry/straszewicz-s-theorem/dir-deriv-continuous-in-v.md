@@ -1,4 +1,4 @@
-# Continuity of the directional derivative of a support function in the direction
+# Continuity of the directional derivative of the support function of a nonempty compact set in the direction
 
 Let
 $E$ be a real normed space with continuous dual $E^*$, let $K \subseteq E$ be a nonempty compact
