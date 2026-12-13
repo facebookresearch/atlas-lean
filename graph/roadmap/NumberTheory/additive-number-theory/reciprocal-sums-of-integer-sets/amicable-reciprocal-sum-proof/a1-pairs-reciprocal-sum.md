@@ -11,19 +11,28 @@ $n, n'$ lies in $\mathcal A_1$ is less than $0.029$.
 
 ## Proof depends on
 
-The estimates and computations are specified under Expansion.
+- [Many prime factors: reciprocal sum over one exponential block](a1-pairs-reciprocal-sum-proof/many-prime-factors-block-reciprocal-sum.md)
+- [Multipliers for the partner of an amicable number](a1-pairs-reciprocal-sum-proof/amicable-partner-multipliers.md)
+- [Growth of the odd-prime multiplier](a1-pairs-reciprocal-sum-proof/odd-multiplier-growth-bound.md)
+- [The $\mathcal A_1$ block sum up to $k = 5000$](a1-pairs-reciprocal-sum-proof/a1-block-sum-to-5000.md)
+- [The $\mathcal A_1$ block sum beyond $k = 5000$](a1-pairs-reciprocal-sum-proof/a1-block-sum-beyond-5000.md)
+
+Following Nguyen and Pomerance (p. 1510): if a member of a pair exceeds $e^{100}$, then both members
+exceed $e^{97}$, by the Rosser–Schoenfeld step under Expansion. A pair counted here has a member in
+$\mathcal A_1$, which is not in $\mathcal A_0$, so its two members have the same parity. In each such
+pair choose a member $m$ with $\omega(m) > 4 \log\log m$, the smaller one if both qualify; then its
+partner $m'$ satisfies $m' > m$, or $m' < m$ and $\omega(m') \le 4 \log\log m'$. With
+$e^{k-1} < m < e^k$, so $k \ge 98$, the multiplier page gives $1/m + 1/m' < \mu_k / m$, and
+$\omega(m) > 4 \log(k-1)$. Distinct pairs give distinct $m$, so by the block page the sum is less than
+$\frac{1}{24} \sum_{k \ge 98} \mu_k (4+k)^4 / (k-1)^{4 \log 4}$. The terms with $k \le 5000$ add to less
+than $0.0249$; for $k > 5000$, the growth bound for $\mu_k$ and the second computed sum give less than
+$0.0036$. The total is less than $0.0285 < 0.029$.
 
 ## Expansion
 
-This node is still to be broken down. Nguyen and Pomerance bound the sum over $n > e^K$ with
-$\omega(n) > 4 \log\log n$ through $\tau_4(n) \ge 4^{\omega(n)}$ and their Lemma 2.5 (the bound
-$\sum_{n \le x} \tau_j(n)/n \le (j + \log x)^j / j!$, from Kim and Pomerance, their reference [10]).
-They account for the partner with the multipliers (3.2) and (3.3), where $\mu_k$ is the product of
-$p/(p-1)$ over the first $\lfloor 4 \log k \rfloor$ odd primes, use Rosser–Schoenfeld (their
-reference [18], Theorem 15) to pass from $s(n) > e^{100}$ to $n > e^{97}$, and finish with computed
-sums: less than $0.0249$ for $98 \le k \le 5000$, and less than $0.0036$ for $k > 5000$ using
-$\mu_k < 1.3 \log(1 + 4 \log k)$, verified directly for $5000 < k \le 20\,000$ and from
-Rosser–Schoenfeld beyond. A good expansion states these inputs and the computations.
+This node is still to be broken down. The step from $e^{100}$ to $e^{97}$ is Theorem 15 of Rosser and
+Schoenfeld (Nguyen and Pomerance's reference [18]), which they apply in the form: if
+$s(n) > e^{100}$, then $n > e^{97}$. A good expansion states that bound from a source, or proves it.
 
 ## Sources
 
