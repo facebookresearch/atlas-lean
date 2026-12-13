@@ -23,7 +23,7 @@ natural electron count at least one, and positive temperature factor.
 
 ## Main results
 
-- `Domains.Chemistry.butler_volmer_tafel_asymptotes`
+- `WantedExt.Chemistry.butler_volmer_tafel_asymptotes`
 
 ## References
 
@@ -35,7 +35,7 @@ concentrations, temperature and pressure; note 25 uses complementary transfer co
 [doi:10.1039/9781847557889](https://doi.org/10.1039/9781847557889).
 -/
 
-namespace Domains.Chemistry
+namespace WantedExt.Chemistry
 
 open Filter Topology
 open Domains.Chemistry.Kinetics.ButlerVolmer
@@ -191,4 +191,4 @@ public theorem butler_volmer_tafel_asymptotes {j₀ αₐ α_c f : ℝ} {n : ℕ
     rw [hdev η hη]
     ring
 
-end Domains.Chemistry
+end WantedExt.Chemistry
