@@ -39,7 +39,8 @@ def shift (k : Nat) (C : Nat → Int) (i : Nat) :=
 
 open scoped Classical in
 /-- **Forced and free residue bits determine the feasibility and exact window-report multiplicity.**
-Allow only initial bits that stay binary throughout their residue chain. If any class
+For a positive window length $k$, allow only initial bits that stay binary throughout their
+residue chain. If any class
 has no allowed bit, there is no word. Otherwise mandatory ones must fit the initial
 window sum; its remaining ones are chosen among precisely the classes allowing both
 bits. Padding beyond the segment is fixed, so every initial choice names one word.
