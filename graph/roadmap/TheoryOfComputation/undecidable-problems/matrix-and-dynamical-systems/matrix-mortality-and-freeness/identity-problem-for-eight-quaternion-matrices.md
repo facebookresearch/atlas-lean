@@ -12,6 +12,12 @@ Replacing the integer embedding by one into quaternions halves the dimension and
 
 - [The identity problem for eight 4×4 integer matrices of determinant one is undecidable](identity-problem-for-eight-sl4-matrices.md)
 
+## Expansion
+
+This corollary needs the embedding of a group alphabet into the rational quaternions, which replaces the composition the theorem's proof uses. The source cites it to Bell and Potapov rather than proving it, and no page states it.
+
 ## Sources
 
 - S.-K. Ko, R. Niskanen and I. Potapov, "On the identity problem for the special linear group and the Heisenberg group", in *45th International Colloquium on Automata, Languages, and Programming (ICALP 2018)*, LIPIcs 107, paper 132, 2018, doi:[10.4230/LIPIcs.ICALP.2018.132](https://doi.org/10.4230/LIPIcs.ICALP.2018.132); read in the published version, whose numbering and pagination are used: page 132:13, which states the bound of eight for the identity problem in the rational quaternion matrices.
+- The same work, read in [arXiv:1706.04166v5](https://arxiv.org/abs/1706.04166v5), whose numbering differs: its Theorem 20 is the published Theorem 13, and its Corollaries 21 and 22 are the two corollaries. The paragraph before them, on page 25, carries what the published one-sentence remark does not: "The most recent undecidability bound in $\mathbb{Z}^{4 \times 4}$ is shown to be 14 by Halava et al. [24]. We improve the bound to eight, as the identity matrix is the only diagonal matrix of the semigroup $S$ in the proof of Theorem 20. We also prove that the identity problem is undecidable in $H(\mathbb{Q})^{2 \times 2}$ as well by replacing the composition $f \circ \alpha$ of mappings with a mapping from a group alphabet to the set of rational quaternions; see [5]."
+- P. C. Bell and I. Potapov, "Reachability problems in quaternion matrix and rotation semigroups", *Information and Computation* 206(11):1353–1361, 2008, doi:[10.1016/j.ic.2008.06.004](https://doi.org/10.1016/j.ic.2008.06.004), the source's reference [5], which supplies the mapping from a group alphabet to the rational quaternions; not read here.
