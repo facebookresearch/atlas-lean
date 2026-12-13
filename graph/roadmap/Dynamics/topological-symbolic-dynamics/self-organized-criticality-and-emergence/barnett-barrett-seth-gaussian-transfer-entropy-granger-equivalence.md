@@ -26,6 +26,7 @@ Statement prerequisites:
 
 - [Conditional mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md)
 - [Transfer entropy](../../../Biology/mathematical-neuroscience/neural-coding/neural-data-analysis-and-model-fitting/transfer-entropy-connectivity-inference/transfer-entropy.md)
+- [Lagged transfer entropy and entropy upper bounds](lagged-transfer-entropy-and-entropy-bounds.md)
 
 Proof prerequisites:
 
