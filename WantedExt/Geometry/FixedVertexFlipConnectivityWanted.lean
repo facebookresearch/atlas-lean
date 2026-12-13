@@ -89,9 +89,7 @@ def flipGraph (d : ℕ) (A : Finset (Point d)) :
 /-- **Fixed-vertex flip connectivity for regular triangulations.** Let $A \subset \mathbb{R}^d$
 be a nonempty finite point configuration. The graph whose vertices are
 the regular triangulations of $A$ with vertex set exactly $A$, with two triangulations adjacent
-when they differ by a single geometric bistellar flip, is connected. Hence any two such
-triangulations are joined by a path of flips whose intermediate triangulations are all regular
-and all have vertex set exactly $A$: the path never inserts or deletes a vertex.
+when they differ by a single geometric bistellar flip, is connected.
 
 A triangulation here is a finite set of affinely independent vertex sets, each with one more
 element than the affine dimension of $A$, covering the convex hull of $A$ and meeting pairwise

@@ -1,17 +1,8 @@
 # Fixed-vertex flip connectivity for regular triangulations
 
-Let $A\subset\mathbb R^d$ be a finite point configuration. The graph of regular triangulations of $A$ whose vertex set is exactly $A$, with adjacency given by a geometric bistellar flip, is connected. In particular, a path between two such triangulations never inserts or deletes a vertex and all its intermediate triangulations are regular.
+Let $A\subset\mathbb R^d$ be a nonempty finite point configuration. The graph of regular triangulations of $A$ whose vertex set is exactly $A$, with adjacency given by a geometric bistellar flip, is connected.
 
-## Expansion
-
-Statement prerequisites:
-
-- A regular triangulation is induced by lifting the sites to assigned heights and projecting the lower faces of their lifted convex hull. In this statement the projection must be a triangulation that uses every site of $A$.
-- A geometric bistellar flip replaces one local triangulation by the other on the same circuit, with the link required for the replacement; see Section 2 of the cited paper.
-
-Proof prerequisites:
-
-- Pournin and Liebling, Theorem 8: two regular triangulations can be connected by a flip path preserving all their common faces. Corollary 9 applies this to their common vertices.
+Here a triangulation of $A$ is a finite set of affinely independent subsets of $A$, each with one more element than the dimension of the affine span of $A$, whose convex hulls cover the convex hull of $A$ and pairwise meet in the convex hull of their common points. It is regular when, for some function $\omega:\mathbb R^d\to\mathbb R$, its cells are exactly the maximal subsets $\sigma\subseteq A$ for which some affine function lies below $\omega$ on $A$ with equality on $A$ exactly at the points of $\sigma$. Two triangulations are adjacent when one is obtained from the other by a geometric bistellar flip: there are a circuit $Z\subseteq A$ (an affinely dependent set whose proper subsets are affinely independent), split into disjoint nonempty parts $Z_+$ and $Z_-$ whose convex hulls meet, and a nonempty set $L$ of subsets of $A$ disjoint from $Z$, such that the cells of the first triangulation that are not cells of the second are exactly the sets $(Z\setminus\{z\})\cup l$ with $z\in Z_-$ and $l\in L$, and the cells of the second that are not cells of the first are exactly those with $z\in Z_+$ and $l\in L$.
 
 ## Remarks
 
