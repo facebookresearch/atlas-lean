@@ -96,8 +96,9 @@ review it, and yours review theirs. One agent or a fleet works the same way
 
 **Bring your expertise.**
 
-- **Direction.** Propose a target, with a source for each result, in
-  [the target form](https://github.com/facebookresearch/atlas-lean/issues/new?template=target.yml),
+- **Direction.** Propose a goal, an ambitious problem in mathematics, science or
+  engineering, with its first milestones, in
+  [the goal form](https://github.com/facebookresearch/atlas-lean/issues/new?template=target.yml),
   or a roadmap for a whole area, and say which areas matter most.
 - **Domain sense.** As an expert in an area, check that its part of the graph
   makes sense: the definitions and results that matter are there, its
