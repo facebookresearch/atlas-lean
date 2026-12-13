@@ -12,7 +12,7 @@ public import Mathlib.Analysis.BoxIntegral.UnitPartition
 /-!
 # Reflection and cancellation on uniform Riemann grids
 
-Uniform subdivisions of lattice boxes admit arbitrary closed-cell tags. Reflecting selected
+Uniform subdivisions of lattice boxes allow arbitrary closed-cell tags. Reflecting selected
 coordinates pairs the cells and replaces a sampling offset by its complement on those axes.
 In particular the midpoint sum of an antisymmetric function vanishes at *each* resolution,
 without any regularity assumption. For a Riemann integrable function the tagged-sum limit
@@ -32,20 +32,17 @@ local notation "V" => BoxAdditiveMap.volume
 
 private noncomputable def retag (n : ℕ) [NeZero n] (B : Box ι) (q : (ι → ℤ) → ι → ℝ)
     (hq : ∀ ν ∈ admissibleIndex n B, q ν ∈ Box.Icc (box n ν)) : TaggedPrepartition B := by
-  classical
-  let π := prepartition n B
-  let t (J : Box ι) := if J ∈ π then q (index n (π.tag J)) else B.upper
-  refine ⟨π.toPrepartition, t, fun J => ?_⟩
-  by_cases hj : J ∈ π
-  · obtain ⟨ν, hν, rfl⟩ := mem_prepartition_iff.mp hj
-    simp only [t, ite_eq_left hj, π, prepartition_tag n hν, index_tag]
-    exact Box.le_iff_Icc.mp (mem_admissibleIndex_iff.mp hν) (hq ν hν)
-  · simp [t, hj]
+  let grid : ↥(admissibleIndex n B) → Box ι := fun ν => box n ν.val
+  let t : ↥(admissibleIndex n B) → Box.Icc B := fun ν =>
+    ⟨q ν.val, Box.le_iff_Icc.mp (mem_admissibleIndex_iff.mp ν.property) (hq ν.val ν.property)⟩
+  let ext := Function.extend grid t (fun _ => ⟨B.upper, B.upper_mem_Icc⟩)
+  exact ⟨(prepartition n B).toPrepartition, fun J => (ext J).val, fun J => (ext J).property⟩
 
 private theorem tag_on_grid (n : ℕ) [NeZero n] {q : (ι → ℤ) → ι → ℝ} (hq)
     {ν : ι → ℤ} (hν : ν ∈ admissibleIndex n B) : (retag n B q hq).tag (box n ν) = q ν := by
-  have h : box n ν ∈ prepartition n B := mem_prepartition_iff.mpr ⟨ν, hν, rfl⟩
-  simp only [retag, ite_eq_left h, prepartition_tag n hν, index_tag]
+  let grid : ↥(admissibleIndex n B) → Box ι := fun k => box n k.val
+  have hi : Function.Injective grid := (box_injective n).comp Subtype.val_injective
+  exact congrArg Subtype.val (hi.extend_apply _ _ ⟨ν, hν⟩)
 
 private theorem sum_eq (n : ℕ) [NeZero n] (f : (ι → ℝ) → ℝ) {q : (ι → ℤ) → ι → ℝ} (hq) :
     integralSum f V (retag n B q hq) =
@@ -139,7 +136,7 @@ $B$ and negating those coordinates negates $f$ at each point of the closed box. 
 tagged Riemann integral of $f$ there is zero.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.1, Exercise
-10.1.13, p. 102, asks for cancellation on the centered unit square from the definition.
+10.1.13, p. 102, asks for cancellation under joint negation on $[-1,1]^2$ from the definition.
 Here the midpoint sums cancel before taking the tagged-sum limit. -/
 theorem hasIntegral_zero [DecidableEq ι] (S : Finset ι) (hB : hasIntegralVertices B)
     (hs : ∀ i ∈ S, B.lower i = -B.upper i) {f : (ι → ℝ) → ℝ} (hf : Integrable B RI f V)
