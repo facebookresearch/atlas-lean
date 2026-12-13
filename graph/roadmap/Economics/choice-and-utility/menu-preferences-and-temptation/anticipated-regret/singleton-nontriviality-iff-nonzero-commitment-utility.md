@@ -1,6 +1,6 @@
 # Singleton nontriviality holds exactly when the commitment utility is nonzero
 
-*Setting.* $Z$ is a finite set of prizes, menus are the nonempty closed subsets of $\Delta(Z)$,
+*Setting.* $Z$ is a finite set of prizes, $\Delta(Z)$ is the set of probability vectors $p \in \mathbb R^Z$ (with $p_z \ge 0$ and $\sum_z p_z = 1$), menus are the nonempty closed subsets of $\Delta(Z)$, $u(p) = \sum_z u_z p_z$ for $u \in \mathbb R^Z$ and $p \in \Delta(Z)$,
 
 $$\mathcal U = \{u \in \mathbb R^Z : \sum_z u_z = 0,\ \sum_z u_z^2 = 1\},$$
 
@@ -8,13 +8,13 @@ and a regret representation $(\mu, K)$ is a Borel probability measure $\mu$ on $
 
 $$V(A) = \max_{p \in A} \int_{\mathcal U} [u(p) - K(\max_{q \in A} u(q) - u(p))]\, \mu(du)$$
 
-represents the preference. For a regret representation $(\mu, K)$ put
+represents the preference, i.e. $A \succsim B$ iff $V(A) \ge V(B)$ for all menus $A$ and $B$. For a regret representation $(\mu, K)$ put
 
-$$v(z) = \int_{\mathcal U} u(z)\, \mu(du) \qquad (z \in Z),$$
+$$v(z) = \int_{\mathcal U} u_z\, \mu(du) \qquad (z \in Z),$$
 
 and let $\|v\|$ be the Euclidean norm of $v$ as a vector in $\mathbb R^Z$.
 
-The preference satisfies *singleton nontriviality* if $\{p\} \succ \{q\}$ for some lotteries $p, q$.
+The preference satisfies *singleton nontriviality* if $\{p\} \succsim \{q\}$ but not $\{q\} \succsim \{p\}$ for some $p, q \in \Delta(Z)$.
 
 **Lemma.** Let $(\mu, K)$ be a regret representation of $\succsim$. Then $\|v\| \ne 0$ if and only if $\succsim$ satisfies singleton nontriviality, and in that case $v/\|v\| \in \mathcal U$.
 
