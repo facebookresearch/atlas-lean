@@ -15,4 +15,4 @@ Let $X$ be a combinatorial class without size-zero objects. Write $F(t)=\sum_{n\
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Theorem I.1, pp. 27–28 (sequence rule and its proof)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§I.2.2, Theorem I.1, p. 27 (the translation $A=\mathrm{SEQ}(B)\Rightarrow A(z)=1/(1-B(z))$ and the proviso "For the sequence, powerset, multiset, and cycle translations, it is assumed that $B_0=\emptyset$") and its proof, "Sequence construction", p. 28 (the geometric sum "converges in the sense of formal power series since $[z^0]B(z)=0$")](https://ac.cs.princeton.edu/home/AC.pdf); [Appendix A.5, p. 731 (the sum of all the powers $f^k$ with $k$ at least $0$ exists whenever $f_0=0$, and is the quasi-inverse $(1-f)^{-1}$)](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.

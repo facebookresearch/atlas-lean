@@ -9,4 +9,4 @@ For a combinatorial class $(X,w)$ and an integer $k\ge0$, the class of sequences
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§I.2.1, pp. 25–26 (the sequence class as the sum of the neutral class and the products $B$, $B\times B$, $B\times B\times B$, $\ldots$, and the size of a sequence)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§I.2.1, "Sequence construction", p. 25 (the class $\mathrm{SEQ}(B)=\{\epsilon\}+B+(B\times B)+(B\times B\times B)+\cdots$, that is, the tuples $(\beta_1,\ldots,\beta_\ell)$ with $\ell\ge0$, the neutral structure being $\ell=0$) and p. 26 (the size $|\alpha|=|\beta_1|+\cdots+|\beta_\ell|$)](https://ac.cs.princeton.edu/home/AC.pdf); [§I.2.2, "Restricted constructions", p. 30, Eq. (26) and the display after it ($\mathrm{SEQ}_k(B):=B\times\cdots\times B\equiv B^k$)](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.

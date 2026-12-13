@@ -13,4 +13,4 @@ Let $(X,w)$ be a combinatorial class with counting series $F(t)=\sum_{n\ge0}|X_n
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009: [Theorem I.1, proof, "Cartesian product" (the derivation extends to an arbitrary number of factors) and "Sequence construction" (the summands $1$, $B(z)$, $B(z)^2$, $\ldots$), p. 28](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§I.2.2, "Restricted constructions", p. 31, Eq. (27) ($A=\mathrm{SEQ}_k(B)\Rightarrow A(z)=B(z)^k$, since $\mathrm{SEQ}_k(B)$ "is really an abbreviation for a $k$-fold product")](https://ac.cs.princeton.edu/home/AC.pdf); [§I.2.2, Theorem I.1, proof, "Cartesian product", p. 28 (the derivation extends to an arbitrary number of factors) and "Sequence construction", p. 28 (the summands $1$, $B(z)$, $B(z)^2$, $\ldots$)](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.
