@@ -13,6 +13,7 @@ public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 
 /-!
 # Tests for cycles, cacti, and cycle and tree edges
@@ -154,5 +155,56 @@ example : ¬ IsCactus threeParallel := by
   rw [← hCD] at h2
   obtain ⟨i, hi⟩ := h2
   fin_cases i <;> simp at hi
+
+/-! ### Full and half weights on the same cactus -/
+
+private lemma pendant_cycle_set {C : Set (Fin 3)} (hC : IsCycle withPendant C) :
+    C = {0, 1} := by
+  have h2 : (2 : Fin 3) ∉ C := fun hc ↦
+    withPendant_isTreeEdge.2 ⟨mem_edgeSet_ofEnds _ _, C, hC, hc⟩
+  obtain ⟨n, _, e, _, he, _, rfl⟩ := hC
+  have h01 : e 0 ≠ e 1 := fun h ↦ Fin.zero_ne_one (he h)
+  have h0 : e 0 ≠ 2 := fun h ↦ h2 ⟨0, h⟩
+  have h1 : e 1 ≠ 2 := fun h ↦ h2 ⟨1, h⟩
+  have cover : ∀ a b x : Fin 3, a ≠ b → a ≠ 2 → b ≠ 2 → x ∈ ({0, 1} : Set (Fin 3)) →
+      x = a ∨ x = b := by decide
+  ext x
+  constructor
+  · intro hx
+    have hx2 : x ≠ 2 := fun eq ↦ h2 (eq ▸ hx)
+    fin_cases x <;> simp_all
+  · intro hx
+    obtain rfl | rfl := cover _ _ _ h01 h0 h1 hx
+    · exact ⟨0, rfl⟩
+    · exact ⟨1, rfl⟩
+
+private lemma pendant_cactus : IsCactus withPendant := by
+  refine ⟨⟨1, trivial⟩, ?_, fun _ _ _ hC hD _ _ ↦ (pendant_cycle_set hC).trans
+    (pendant_cycle_set hD).symm⟩
+  intro u _ v _
+  have to_mid (a : Fin 3) : Relation.ReflTransGen withPendant.Adj a 1 := by
+    fin_cases a
+    · exact .single ⟨0, Or.inl rfl⟩
+    · exact .refl
+    · exact .single ⟨2, Or.inr rfl⟩
+  let : Std.Symm withPendant.Adj := ⟨fun _ _ h ↦ h.symm⟩
+  exact (to_mid u).trans (Std.Symm.symm _ _ (to_mid v))
+
+-- Weights on the parallel edges are both 3, not 6. The pendant edge gets 6.
+example : let w := (lambda_weighting withPendant pendant_cactus 6 (by norm_num)).val
+    w ⟨0, mem_edgeSet_ofEnds _ 0⟩ = 3 ∧ w ⟨1, mem_edgeSet_ofEnds _ 1⟩ = 3 ∧
+      w ⟨2, mem_edgeSet_ofEnds _ 2⟩ = 6 := by
+  let w := lambda_weighting withPendant pendant_cactus 6 (by norm_num)
+  have cycle : IsCycle withPendant (Set.range (![0, 1] : Fin 2 → Fin 3)) := by
+    refine ⟨0, ![0, 1], ![0, 1], by decide, by decide, ?_, rfl⟩
+    intro i
+    fin_cases i
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  have half (j : Fin 3) (hj : j ∈ Set.range (![0, 1] : Fin 2 → Fin 3)) :
+      w.val ⟨j, mem_edgeSet_ofEnds _ j⟩ = 3 := by
+    calc _ = 6 / 2 := w.property.2 _ ⟨mem_edgeSet_ofEnds _ _, _, cycle, hj⟩
+         _ = 3 := by norm_num
+  exact ⟨half 0 ⟨0, rfl⟩, half 1 ⟨1, rfl⟩, w.property.1 _ withPendant_isTreeEdge⟩
 
 end MathlibExtTest.Combinatorics.GraphWeightedCactus
