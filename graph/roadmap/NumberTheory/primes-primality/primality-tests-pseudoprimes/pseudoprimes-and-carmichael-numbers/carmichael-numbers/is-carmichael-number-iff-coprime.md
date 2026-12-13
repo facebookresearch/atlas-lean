@@ -22,6 +22,12 @@ For a natural number $n$, the following are equivalent:
 The equivalences to formalize are those between the two natural-number
 predicates and between the natural and integer coprime-base conditions.
 
+## Proof sketch
+
+Suppose condition 1 holds and $\gcd(a,n)=1$. Then $a$ is invertible modulo $n$, and cancelling it in $a^n\equiv a\pmod n$ gives $a^{n-1}\equiv1\pmod n$.
+
+Conversely, suppose $n>1$ is not prime and $a^{n-1}\equiv1\pmod n$ for every $a$ coprime to $n$. If $p^2\mid n$ for a prime $p$, lift an element of order $p$ modulo $p^2$ to a unit modulo $n$ by the Chinese remainder theorem. Its order gives $p\mid n-1$, which is impossible because $p\mid n$. So $n$ is squarefree. For each prime $p\mid n$, lift a primitive root modulo $p$ to a unit modulo $n$ in the same way. This gives $p-1\mid n-1$. Korselt's criterion then gives condition 1.
+
 ## Sources
 
 - For the all-base definition: `Nat.IsCarmichaelNumber` in `MathlibExt.NumberTheory.CarmichaelNumber`.

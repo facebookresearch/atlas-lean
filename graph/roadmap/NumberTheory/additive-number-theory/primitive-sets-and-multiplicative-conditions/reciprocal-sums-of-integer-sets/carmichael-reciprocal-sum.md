@@ -19,12 +19,13 @@ once, not once per Fermat-test base.
 - [Carmichael numbers as Fermat pseudoprimes to every coprime base](../../../primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/carmichael-numbers/is-carmichael-number-iff-coprime.md).
 - [Oddness of Carmichael numbers](../../../primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/carmichael-numbers/is-carmichael-odd.md).
 - [Reciprocal sum of odd base-2 pseudoprimes](odd-pseudoprime-reciprocal-sum.md), with bound $33$ (for qualitative convergence only).
+- [Carmichael numbers up to $10^{21}$](pseudoprime-carmichael-reciprocal-sums-proof/carmichael-reciprocal-sum-small-range.md)
+- [Carmichael numbers between $10^{21}$ and $e^{100}$](pseudoprime-carmichael-reciprocal-sums-proof/carmichael-reciprocal-sum-middle-range.md)
+- [Carmichael numbers beyond $e^{100}$](pseudoprime-carmichael-reciprocal-sums-proof/carmichael-reciprocal-sum-large-range.md)
 
-## Expansion
-
-For the sharper bound $28$, expand the Carmichael-specific estimates of
-Bayless–Kinlaw and their explicit tail control. Link those prerequisites
-before exposing the numerical bound as a proof task.
+The set $\mathcal C$ is the set of Carmichael numbers, by the first linked page. Bayless and Kinlaw add
+the three ranges: $0.0047188 + 17.5412697 + 10.326409 < 27.8724 < 28$ (Theorem 13, p. 14). The series
+converges since its terms are positive and its partial sums are bounded.
 
 ## Sources
 
