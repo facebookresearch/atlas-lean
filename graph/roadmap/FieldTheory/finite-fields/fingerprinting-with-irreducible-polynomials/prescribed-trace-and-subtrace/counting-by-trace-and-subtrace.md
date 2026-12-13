@@ -28,13 +28,13 @@ The divisor sums are over positive integers. The shift $s+t^2$ is computed in $\
 
 ## Depends on
 
-- [The Galois field with pⁿ elements](../../finite-field-existence.md) supplies the fields used for the counts, and the [Field theory reading route](../../../extensions-and-closure/field-theory-reading-route.md), §4, describes the $q$-power Frobenius that generates the Galois group over $\mathbb F_q$.
+- [The Galois field with pⁿ elements](../../finite-field-existence.md) supplies the fields used here; for $\mathbb F_{q^r}/\mathbb F_q$, the first $r$ powers of $z\mapsto z^q$, starting at the identity, give the Galois automorphisms (`FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow`).
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies the coefficients of a polynomial, here with coefficient field $\mathbb F_q$.
 - The [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) gives the signed weights $\mu(d)$.
 
 ## Proof depends on
 
-- In the minimal-polynomial grouping (v4, pp. 3–4), each monic irreducible of degree $e\mid n$ contributes its $e$ distinct roots, and the full list of $n$ Frobenius conjugates of each root repeats its orbit $n/e$ times.
+- Each monic irreducible of degree $e\mid n$ contributes its $e$ distinct roots in the grouping on pp. 3–4 of v4, and repeating their Frobenius orbit $d=n/e$ times changes the first two symmetric sums $(u,v)$ to $(du,dv+\binom{d}{2}u^2)$ by coefficient multiplication in [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md).
 - Ri, Myong, Kim and Rim apply the generalized divisor inversion of Cattell, Miers, Ruskey, Sawada and Serra to the resulting multiplicities, distinguishing the repetition counts modulo four (v4, pp. 3–5).
 
 ## Expansion
