@@ -12,7 +12,7 @@ public import PhyslibExt.Circuits.WheatstoneBridge
 import Mathlib.Tactic.NormNum
 
 open PhyslibExt.Circuits.LinearMNAStamping
-open PhyslibExt.Physics
+open WantedExt.Physics
 
 namespace PhyslibExtTest.Circuits.WheatstoneBridge
 
