@@ -6,6 +6,7 @@
 - [Heisenberg's uncertainty principle in Fourier form](heisenberg-uncertainty-fourier.md)
 - [Heisenberg's uncertainty principle about an arbitrary center](heisenberg-uncertainty-shifted.md)
 - [Heisenberg's uncertainty principle about the mean position](heisenberg-uncertainty-centered.md)
+- [Gaussian overlap from the covariance-adjusted uncertainty deficit](gaussian-fidelity-from-the-uncertainty-deficit.md)
 - [Heisenberg uncertainty principle](integral-sq-mul-norm-sq-mul-integral-sq.md)
 - [Heisenberg uncertainty inequality with shifted moments](exists-const-sq-integral-sq-le-mul-shift.md)
 - [Weighted $L^2$ inequality for real Schwartz functions](integral-sq-le-two-mul-sqrt-integral-mul.md)
