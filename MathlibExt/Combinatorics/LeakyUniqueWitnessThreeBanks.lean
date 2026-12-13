@@ -45,13 +45,13 @@ private theorem contrast (c m t : ℝ) (v : Fin 5 → ℝ) (z : ℝ) :
     mixed (readout c m t v) z=(c-2)*m+(3-3*c)*t*z := by dsimp [mixed,readout]; ring
 
 /-- **Below saturation two mixed scans and a pooled control recover the neighborhood law.**
-Every address has one neighbor in banks $A,B$ and at most one in bank $C$. Normalize
-the total address mass to one. Activating all of $A,B$ and none of $C$ thus reads
-$c$. Next form the $AB$ interaction at each named triple with its third site off
-and on. With $c<1$, the pooled and mixed readings agree exactly when the leakage,
-the pure-pair masses and the triple masses all agree, regardless of the nuisance
-terms. At $c=1$ a four-address swap exchanges which pairs carry a third neighbor
-yet gives the same total on every activation of all five sites involved.
+Bank $C$ is finite and nonempty. Every address has one neighbor in banks $A,B$ and at most one
+in bank $C$. Normalize the total address mass to one. Activating all of $A,B$ and none of $C$
+thus reads $c$. Next form the $AB$ interaction at each named triple with its third site off and
+on. With $c<1$, the pooled and mixed readings agree exactly when the leakage, the pure-pair
+masses and the triple masses all agree, regardless of the nuisance terms. At $c=1$ a
+four-address swap exchanges which pairs carry a third neighbor yet gives the same total on every
+activation of all five sites involved.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.10(1), p. 126. Vadhan studies neighbors having exactly one active incidence. The
