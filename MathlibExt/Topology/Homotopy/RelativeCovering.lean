@@ -28,7 +28,7 @@ variable {E X : Type*} [TopologicalSpace E] [TopologicalSpace X] {p : C(E, X)}
 variable {V K : Type*} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
   [ContinuousAdd V] [ContinuousSMul ℝ V] [TopologicalSpace K]
 
-/-- **A family of maps on a convex set lifts uniquely from one prescribed value per parameter.**
+/-- **For a covering, one marked lift per parameter determines a lift on a convex domain.**
 Let $p:E\to X$ be a covering, $D$ a convex set in a real topological vector space, and
 $s\in D$. For a continuous family $F:K\times D\to X$, prescribe continuously one
 lift of $F(k, s)$ for each $k$. There is a unique jointly continuous lift with these
@@ -142,11 +142,11 @@ def groups (hp : IsCoveringMap p) (A : Set X) (e : E) (he : p e ∈ A) (k : ℕ)
 local notation "Disk" n => Subtype (Membership.mem (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1))
 local notation "Rim" n => Set.ofPred (fun z : Disk n ↦ ‖Subtype.val z‖ = 1)
 
-/-- **Projection identifies the compact-open spaces of marked relative disk maps.**
-Fix a disk boundary point $s$ and a lift $e$ of the marked value in $A$. Each
-relative disk downstairs has exactly one lift through $e$, its boundary necessarily
-in $p^{-1}A$. This bijection of actual representatives is a homeomorphism, not only
-a correspondence after taking classes. The whole boundary is not required to be constant.
+/-- **A covering identifies the compact-open spaces of marked relative disk maps.**
+Let $p:E\to X$ be a covering. Fix a disk boundary point $s$ and a lift $e$ of the
+marked value in $A$. Each relative disk downstairs has exactly one lift through $e$, its boundary
+necessarily in $p^{-1}A$. This bijection of actual representatives is a homeomorphism,
+not only a correspondence after taking classes. The whole boundary is not required to be constant.
 
 Source: Derived here for the disk formulation (p. 343) of the problem posed as an exercise in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's
@@ -210,12 +210,12 @@ def boundary {Y : Type*} [TopologicalSpace Y] (A : Set Y) (e : A) (k : ℕ) :
       HomotopyGroup (Fin (k + 1)) A e :=
   HomotopyGroup.mapOfEqMonoidHom (start A e.val) rfl
 
-/-- **Projection commutes with the boundary of a relative cube.**
+/-- **Covering projection commutes with the boundary of a relative cube.**
 Evaluate the free face of a projected cube, or evaluate upstairs and project that
 face by the covering restricted to $p^{-1}A$: the same based homotopy class in $A$
 results. In relative degree two this is an equality in the fundamental group of $A$.
 
-Source: Derived here using the boundary and naturality on pp. 343–344 in A. Hatcher,
+Source: Derived here using the boundary on p. 344 and its naturality on p. 345 in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
 edition, for the problem posed as an exercise in §4.1, Exercise 6, p. 358. -/
 theorem boundary_project (hp : IsCoveringMap p) (A : Set X) (e : p ⁻¹' A) (k : ℕ)
@@ -224,11 +224,11 @@ theorem boundary_project (hp : IsCoveringMap p) (A : Set X) (e : p ⁻¹' A) (k 
       HomotopyGroup.mapOfEq (p.restrictPreimage A) rfl (boundary (p ⁻¹' A) e k a) := by
   induction a using Quotient.inductionOn with | h f => rfl
 
-/-- **Every prescribed higher boundary value has one lift, with matching relative classes.**
-In relative degree at least three, prescribe any absolute boundary value in the base
-subspace. There is exactly one value in the full inverse image that projects to it,
-and projection bijects the relative classes with those respective boundaries. The
-matched sets can both be empty: this does not assert that every value is attained.
+/-- **Higher boundary classes lift uniquely through a covering at a fixed lifted basepoint.**
+Let $p:E\to X$ be a covering, $A\subseteq X$, and fix $e\in p^{-1}A$. For $n\ge3$,
+any $b\in\pi_{n-1}(A,p(e))$ has a unique lift $u\in\pi_{n-1}(p^{-1}A,e)$. Projection
+bijects relative classes with boundary $u$ upstairs and those with boundary $b$ downstairs.
+Both sets may be empty; the statement does not require $b$ to be attained.
 
 Source: Derived from the relative comparison posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
