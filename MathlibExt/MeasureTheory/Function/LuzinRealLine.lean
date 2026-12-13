@@ -27,9 +27,9 @@ function is continuous on a closed set whose complement has arbitrarily small me
 agrees there with a continuous function on the whole line. We also show that a subset of the real
 line from which every continuous function extends continuously to the whole line is closed.
 
-The proofs work one open interval $(m, m + 1)$, $m \in \mathbb{Z}$, at a time: each piece has
-finite measure, so the finite-measure Lusin theorem and inner regularity apply, and closed sets
-chosen inside these disjoint intervals have a closed union.
+The proofs of the two Luzin theorems work one open interval $(m, m + 1)$, $m \in \mathbb{Z}$, at
+a time: each piece has finite measure, so the finite-measure Lusin theorem and inner regularity
+apply, and closed sets chosen inside these disjoint intervals have a closed union.
 -/
 
 /-- Closed sets chosen inside the intervals `(m, m + 1)` have a closed union. -/
