@@ -67,20 +67,12 @@ private lemma open_block (A : I → Set D) (i : I) {B : Set D} (hb : (A i \ B).F
 private lemma compact_block (A : I → Set D) (i : I) (B : Set D) (hB : B ⊆ A i) :
     let _ := topology A; IsCompact (block i B) := by
   let := topology A
-  apply isCompact_of_finite_subcover
-  intro κ U hU hc
-  obtain ⟨k, hk⟩ := mem_iUnion.mp (hc (mem_insert _ _))
-  have hf : (B \ L ⁻¹' U k).Finite := (hU k i hk).subset (sdiff_subset_sdiff_left hB)
-  obtain ⟨t, ht⟩ := (hf.image L).isCompact.elim_finite_subcover U hU
-    (fun _ ⟨x, hx, he⟩ ↦ he ▸ hc (mem_insert_of_mem _ ⟨x, hx.1, rfl⟩))
-  classical
-  refine ⟨insert k t, ?_⟩
-  rintro z (rfl | ⟨x, hx, rfl⟩)
-  · exact mem_iUnion₂.mpr ⟨k, Finset.mem_insert_self .., hk⟩
-  · by_cases hm : L x ∈ U k
-    · exact mem_iUnion₂.mpr ⟨k, Finset.mem_insert_self .., hm⟩
-    · obtain ⟨j, hj, h⟩ := mem_iUnion₂.mp (ht ⟨x, ⟨hx, hm⟩, rfl⟩)
-      exact mem_iUnion₂.mpr ⟨j, Finset.mem_insert_of_mem hj, h⟩
+  rw [block, Set.image_eq_range]
+  apply Filter.Tendsto.isCompact_insert_range_of_cofinite
+  apply tendsto_nhds.mpr
+  intro U ho hi
+  apply Filter.mem_cofinite.mpr
+  exact ((ho i hi).preimage Subtype.val_injective.injOn).subset fun x hx ↦ ⟨hB x.prop, hx⟩
 
 private def star (A : I → Set D) : D ⊕ I → Set (D ⊕ I) :=
   Sum.elim (fun d ↦ {L d}) (fun i ↦ block i (A i))
