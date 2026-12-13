@@ -13,6 +13,7 @@
 - [Douglas factor factors A through B](eq-comp-douglas-factor.md)
 - [Uniqueness of the Douglas factor](douglas-factor-eq-of-mem-orthogonal-and.md)
 - [Douglas' lemma: range inclusion iff factorization](range-le-iff-exists-factorization.md)
+- [Closed operators from three resolvent intensities](closed-operators-from-three-resolvent-intensities.md)
 - [Factorization implies majorization](majorization-of-factorization.md)
 - [Douglas' lemma: majorization gives a norm-bounded factor](exists-factorization-of-majorization.md)
 - [Douglas' lemma: majorization iff factorization](majorization-iff-exists-factorization.md)
