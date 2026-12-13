@@ -38,14 +38,14 @@ noncomputable def returns {E : Type*} [Fintype E] (bank : E → Bool) (m a w : E
   ∑ e,let x := (if bank e then u else v)*a e; w e*(m e+x)*(m e-x)
 
 /-- **Current conservation identifies the relative gain unless each bank conserves separately.**
-The incidence coefficient $d_{ie}$ assigns the signed contribution of measured edge
-$e$ to row $i$. Assume positive inverse attenuations in the reference and rival,
-a balanced reference traffic, and nonzero weighted skew energy in both banks.
-Then equality of the pooled return audit and balance of the rival determine both
-gains uniquely whenever a row has nonzero first-bank imbalance. If every such row
-vanishes, the entire positive equal-energy ellipse remains, including the explicit
-unequal fit below. These algebraic fits must also respect any separately imposed
-nonnegativity bounds on individual reconstructed directed flows.
+There are finitely many measured edges. The incidence coefficient $d_{ie}$ assigns the signed
+contribution of measured edge $e$ to row $i$. Assume positive inverse attenuations in the
+reference and rival, a balanced reference traffic, and nonzero weighted skew energy in both
+banks. Then equality of the pooled return audit and balance of the rival determine both gains
+uniquely whenever a row has nonzero first-bank imbalance. If every such row vanishes, the entire
+positive equal-energy ellipse remains, including the explicit unequal fit below. These algebraic
+fits must also respect any separately imposed nonnegativity bounds on individual reconstructed
+directed flows.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, walk transition matrices, p. 36. Vadhan uses two successive walk transitions. The

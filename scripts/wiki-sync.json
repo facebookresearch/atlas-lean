@@ -135743,6 +135743,8 @@
 "MathlibExt.Probability.CharFunTaylorBounds.norm_charFun_sub_one_le_sq_mul_variance": "004f47d49f73cee3",
 "MathlibExt.Probability.CharFunTaylorBounds.norm_charFun_sub_one_sub_le": "fbb15c86f88cfa69",
 "MathlibExt.Probability.CharFunTaylorBounds.norm_exp_ofReal_mul_I_sub_one_sub_le": "6699ab504aa42317",
+"MathlibExt.Probability.ColoredWalkArrowTraceCalibration.calibrate": "959e62b6d82f651e",
+"MathlibExt.Probability.ColoredWalkArrowTraceCalibration.returns": "6df634d95a8f81dd",
 "MathlibExt.Probability.Combinatorics.BallsIntoBins.card_le_load_le": "700d9833b53061e5",
 "MathlibExt.Probability.Combinatorics.BallsIntoBins.eventually_measureReal_lt_maxLoad_le_inv": "d8dea7bd35876100",
 "MathlibExt.Probability.Combinatorics.BallsIntoBins.exists_eventually_measureReal_exists_le_load_le": "e21c6a69f2340c17",
