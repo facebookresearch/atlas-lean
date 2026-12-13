@@ -5,6 +5,7 @@ For every [parsing expression grammar](parsing-expression-grammars.md) $G = (V_N
 ## Depends on
 
 - [Parsing expression grammars](parsing-expression-grammars.md)
+- [Language of a parsing expression grammar](../../parsing-expression-languages/language.md)
 
 ## Proof depends on
 

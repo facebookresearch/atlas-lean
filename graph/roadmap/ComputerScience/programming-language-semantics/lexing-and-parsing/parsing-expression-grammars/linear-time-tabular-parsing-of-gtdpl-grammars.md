@@ -1,10 +1,11 @@
 # Linear-time tabular parsing of GTDPL grammars
 
-For every [GTDPL grammar](gtdpl-grammars.md) $G = (V_N, V_T, R, S)$ there is an algorithm that, on a unit-cost random-access machine, decides for each input $x \in V_T^*$ whether $x \in L(G)$ in time $O(|x|)$, the constant depending on $G$. This is the special case, for GTDPL grammars, of Ford's corollary that every parsing expression grammar has such an algorithm.
+For every [GTDPL grammar](gtdpl-grammars.md) $G = (V_N, V_T, R, S)$ there is an algorithm that, on a unit-cost random-access machine, decides for each input $x \in V_T^*$ whether $x \in L(G)$ in time $O(|x|)$, the constant depending on $G$.
 
 ## Depends on
 
 - [GTDPL grammars](gtdpl-grammars.md)
+- [Language of a parsing expression grammar](../../parsing-expression-languages/language.md)
 
 ## Proof depends on
 
