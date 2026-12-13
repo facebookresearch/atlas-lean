@@ -45,3 +45,4 @@ for the Ising model.
 - [Continuous-symmetry lattice models and continuum gases](continuous-spin-and-continuum-models/README.md)
 - [Disordered elastic systems, depinning, and the random-field Ising model](disordered-elastic-systems-and-rfim/README.md)
 - [Quantum statistical mechanics](quantum-statistical-mechanics/README.md)
+- [Kinetic theory and hydrodynamic limits](kinetic-theory-and-hydrodynamic-limits/README.md)
