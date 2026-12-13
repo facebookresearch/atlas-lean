@@ -49,12 +49,12 @@ private theorem delta {T : Type*} [Fintype T] [DecidableEq T] (i : T) :
     (∑ j,stay i j)=1 := by simp [stay]
 
 /-- **A pair of occasionally moving coordinates identifies a normalized clock interaction.**
-Both candidate pairs have row sums one and nonzero marginal activation rates. Each
-reference coordinate has an off-diagonal move of nonzero weight. All joint endpoint
-probabilities agree precisely when the lazy marginal transition tables agree and the
-ratio of the simultaneous activation rate to the product of the two individual rates
-agrees. Individual clocks need not be observable, since active kernels can hold. The
-identity extends algebraically to signed entries satisfying the same row sums.
+On finite coordinate state sets, both candidate pairs have row sums one and nonzero marginal
+activation rates. Each reference coordinate has an off-diagonal move of nonzero weight. All
+joint endpoint probabilities agree precisely when the lazy marginal transition tables agree and
+the ratio of the simultaneous activation rate to the product of the two individual rates agrees.
+Individual clocks need not be observable, since active kernels can hold. The identity extends
+algebraically to signed entries satisfying the same row sums.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3, tensor product walks, pp. 106–107. Vadhan studies product walks. The identifiable clock
