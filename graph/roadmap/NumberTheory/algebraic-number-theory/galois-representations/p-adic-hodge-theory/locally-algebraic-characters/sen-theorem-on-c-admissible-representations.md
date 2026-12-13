@@ -30,10 +30,10 @@ $1$, for $V = \mathbb{Q}_p(\eta)$, the statement is Tate's, the case of the
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §4.2.2, before Proposition 4.14, p. 95 ($P = \widehat{K^{\mathrm{ur}}}$, the completion of $K^{\mathrm{ur}}$ in $C$,
   and $\overline{P}$, the algebraic closure of $P$ in $C$, with $\mathrm{Gal}(\overline{P}/P) = I_K$), and Remark 4.15, (4.8),
-  p. 95 ("$V$ is $\overline{P}$-admissible $\iff$ $\mathrm{Ker}\,\rho \cap I_K$ is open in $I_K$"); §4.3.5, p. 105,
-  Proposition 4.43 (Sen: "In general, $\Theta = 0$ if and only if $\rho(I_K)$ is finite") and Proposition 4.44 ("A
-  $p$-adic representation $V$ of $G_K$ is $C$-admissible if and only if the action of $I_K$ on $V$ is discrete, i.e.
-  $V$ is $\overline{P}$-admissible"), deduced there from Proposition 4.43 and Corollary 4.41, with Corollary 4.45, the case
+  p. 95 ($V$ is $\overline{P}$-admissible if and only if $\mathrm{Ker}\,\rho \cap I_K$ is open in $I_K$); §4.3.5, p. 105,
+  Proposition 4.43 (Sen's result that, in general, $\Theta = 0$ if and only if $\rho(I_K)$ is finite) and Proposition 4.44
+  (a $p$-adic representation $V$ of $G_K$ is $C$-admissible if and only if $I_K$ acts on $V$ discretely, that is,
+  $V$ is $\overline{P}$-admissible), deduced there from Proposition 4.43 and Corollary 4.41, with Corollary 4.45, the case
   of dimension $1$; Theorem 4.40 and Corollary 4.41 (the Sen operator), and §4.4 (Theorem 4.47, from which
   Proposition 4.43 follows).
 - S. Sen, "Continuous cohomology and p-adic Galois representations", Invent. Math. 62 (1980), 89–116,
@@ -41,7 +41,7 @@ $1$, for $V = \mathbb{Q}_p(\eta)$, the statement is Tate's, the case of the
   listing this paper as [Sen80] in their bibliography.
 - L. Berger, "Représentations p-adiques et équations différentielles", Invent. Math. 148 (2002), 219–284,
   author's version <https://perso.ens-lyon.fr/laurent.berger/articles/article02.pdf>: §0.1, p. 2 ($K$ a finite totally
-  ramified extension of $W(k)[1/p]$ for a perfect field $k$ of characteristic $p$); p. 6 ("$V$ est $C_p$-admissible (ce
-  qui équivaut à $V$ de Hodge-Tate et tous ses poids de Hodge-Tate sont nuls)"); Théorème 0.8, p. 7 ("Si $V$ est une
-  représentation $p$-adique de $G_K$, alors les deux conditions suivantes sont équivalentes: (1) $V$ est
-  $C_p$-admissible; (2) le sous-groupe d'inertie de $G_K$ agit sur $V$ à travers un quotient fini"), a result of Sen.
+  ramified extension of $W(k)[1/p]$ for a perfect field $k$ of characteristic $p$); p. 6 ($V$ is $C_p$-admissible if
+  and only if $V$ is Hodge–Tate with all its Hodge–Tate weights zero); Théorème 0.8, p. 7 (for a $p$-adic
+  representation $V$ of $G_K$, $V$ is $C_p$-admissible if and only if the inertia subgroup of $G_K$ acts on $V$
+  through a finite quotient), a result of Sen.

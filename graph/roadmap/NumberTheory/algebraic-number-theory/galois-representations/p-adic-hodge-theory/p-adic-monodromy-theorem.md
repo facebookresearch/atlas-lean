@@ -19,17 +19,17 @@ semistable representations are de Rham, is elementary.)
 ## Sources
 
 - L. Berger, "Représentations p-adiques et équations différentielles", Invent. Math. 148 (2002), 219–284,
-  author's version <https://perso.ens-lyon.fr/laurent.berger/articles/article02.pdf>: Théorème 0.7 ("Si $V$ est
-  une représentation de de Rham, alors $V$ est potentiellement semi-stable"), deduced in the introduction from
+  author's version <https://perso.ens-lyon.fr/laurent.berger/articles/article02.pdf>: Théorème 0.7 (every de Rham
+  representation is potentially semistable), deduced in the introduction from
   the quasi-unipotence of $N_{\mathrm{dR}}(V)$ proved by André, Kedlaya and Mebkhout; it is Corollaire 5.22 of the
   paper. There $K$ is a finite totally ramified extension of $W(k)[1/p]$ for a perfect field $k$ of characteristic
   $p$ (§0.1).
 - O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version),
-  <https://math.stanford.edu/~conrad/papers/notes.pdf>: Theorem 9.3.5, p. 148 ("A $p$-adic representation $V$ of
-  $G_K$ is de Rham if and only if it is potentially semistable in the sense that $V$ is a semistable
-  $G_{K'}$-representation for some finite extension $K'/K$"), attributed there to Berger and to
-  André–Kedlaya–Mebkhout; §4.2, p. 50 ("$K = \mathcal{O}_K[1/p]$ is a finite extension of $K_0 = W(k)[1/p]$ of
-  degree $e$, and it must be totally ramified as such since the residue fields coincide").
+  <https://math.stanford.edu/~conrad/papers/notes.pdf>: Theorem 9.3.5, p. 148 (a $p$-adic representation $V$ of
+  $G_K$ is de Rham if and only if it is potentially semistable, that is, semistable as a
+  $G_{K'}$-representation for some finite extension $K'/K$), attributed there to Berger and to
+  André–Kedlaya–Mebkhout; §4.2, p. 50 ($K = \mathcal{O}_K[1/p]$ is a finite extension of $K_0 = W(k)[1/p]$ of
+  degree $e$, totally ramified because the residue fields coincide).
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §8.3.1, Theorem A and Remark 8.50 (the $p$-adic monodromy conjecture, first proved by Berger), for $K$ a

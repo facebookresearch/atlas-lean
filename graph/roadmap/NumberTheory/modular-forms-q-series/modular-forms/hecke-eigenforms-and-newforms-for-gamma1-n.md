@@ -46,18 +46,18 @@ Its proof uses the inputs listed in the expansion note.
 
 - W. Stein, *Modular Forms: A Computational Approach*, Graduate Studies in Mathematics 79, American
   Mathematical Society (2007), author's version <https://wstein.org/books/modform/stein-modform.pdf>: §9.2,
-  p. 161 ((9.2.1), the degeneracy maps $\alpha_t \colon f(q) \mapsto f(q^t)$; "There are also maps $\beta_t$ in the other
-  direction; see [Lan95, Ch. VIII]") and p. 162 ("The old subspace of $S_k(\Gamma_1(N))$ … is the sum of the images of
-  all maps $\alpha_t$ with $M$ a proper divisor of $N$ and $t$ any divisor of $N/M$ … The new subspace of
-  $S_k(\Gamma_1(N))$ … is the intersection of the kernel of all maps $\beta_t$ with $M$ a proper divisor of $N$. One can
-  use the Petersson inner product to show that $S_k(\Gamma_1(N)) = S_k(\Gamma_1(N))^{\mathrm{new}} \oplus
-  S_k(\Gamma_1(N))^{\mathrm{old}}$. Moreover, the new and old subspaces are preserved by all Hecke operators");
-  Definition 9.9, p. 164 ("A newform is a $\mathbb{T}$-eigenform $f \in S_k(\Gamma_1(N))^{\mathrm{new}}$
-  that is normalized so that the coefficient of $q$ is $1$") and Proposition 9.10 ($T_n f = a_n f$ for a
+  p. 161 ((9.2.1), the degeneracy maps $\alpha_t \colon f(q) \mapsto f(q^t)$; Stein notes that there are also maps
+  $\beta_t$ in the other direction and refers to [Lan95, Ch. VIII] for them) and p. 162 (the old subspace of
+  $S_k(\Gamma_1(N))$ is the sum of the images of all the maps $\alpha_t$ with $M$ a proper divisor of $N$ and $t$ any
+  divisor of $N/M$; the new subspace is the intersection of the kernels of all the maps $\beta_t$ with $M$ a proper
+  divisor of $N$; the Petersson inner product gives $S_k(\Gamma_1(N)) = S_k(\Gamma_1(N))^{\mathrm{new}} \oplus
+  S_k(\Gamma_1(N))^{\mathrm{old}}$, and all Hecke operators preserve both subspaces);
+  Definition 9.9, p. 164 (a newform is a $\mathbb{T}$-eigenform $f \in S_k(\Gamma_1(N))^{\mathrm{new}}$ normalized so
+  that its coefficient of $q$ is $1$) and Proposition 9.10 ($T_n f = a_n f$ for a
   normalized eigenvector of all $T_n$ in $M_k(N, \varepsilon)$); Remark 9.11, p. 164 (the diamond operators lie in
-  the Hecke algebra, "Thus any $\mathbb{T}$-eigenform in $M_k(\Gamma_1(N))$ lies in a subspace $M_k(N, \varepsilon)$ for some
-  Dirichlet character $\varepsilon$").
+  the Hecke algebra, so every $\mathbb{T}$-eigenform in $M_k(\Gamma_1(N))$ lies in a subspace $M_k(N, \varepsilon)$ for
+  some Dirichlet character $\varepsilon$).
 - K. Kato, "p-adic Hodge theory and values of zeta functions of modular forms", Astérisque 295 (2004),
-  117–290, <https://www.numdam.org/item/AST_2004__295__117_0.pdf>: §6.3, p. 161 (for a normalized newform $f$,
-  "$F = \mathbb{Q}(a_n ; n \ge 1) \subset \mathbb{C}$. Then $F$ is a finite extension of $\mathbb{Q}$"), where §6 fixes
+  117–290, <https://www.numdam.org/item/AST_2004__295__117_0.pdf>: §6.3, p. 161 (for a normalized newform $f$, the
+  field $F = \mathbb{Q}(a_n ; n \ge 1) \subset \mathbb{C}$ is a finite extension of $\mathbb{Q}$), where §6 fixes
   $k \geq 2$ (p. 160).
