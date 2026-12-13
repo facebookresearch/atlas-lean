@@ -18,4 +18,4 @@ and whose functions $r$ and $p_a$ satisfy the second identity for all $n \ge 1$ 
 
 ## Sources
 
-- Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 57 (`jis-2025-25.1.5-thm-57`), https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.html
+- Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, [Theorem 57, (6), pp. 26–27](https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf#page=26), for both identities and uniqueness. The proof here corrects the lower bound on p. 27: with positions counted from zero, $p_a(n) \ge n-1$, not necessarily $n$.
