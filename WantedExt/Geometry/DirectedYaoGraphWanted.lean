@@ -36,14 +36,12 @@ convention `startInclusive`, and an injective ranking `rank : ↥P → ℕ`, the
 `Y_k(P)` has vertex set `P`. Its arc relation contains `u → v` exactly when `u ≠ v` and, in
 one of the `k` sectors about `u` of angle `2π/k`, `v` minimizes the Euclidean distance `‖v - u‖`
 among points of `P` other than `u` in that sector, and has the smallest rank among points in
-that sector at that minimum distance. Thus each nonempty sector contributes exactly one
-outgoing arc and an empty sector contributes none. The same `rank`, `axis`, and boundary
+that sector at that minimum distance. The same `rank`, `axis`, and boundary
 convention are used at every vertex.
 
 When `startInclusive = true`, sector `j` uses `[j·2π/k, (j+1)·2π/k)` with angles reduced to
 `[0, 2π)` relative to `axis`. When `startInclusive = false`, it uses
-`(j·2π/k, (j+1)·2π/k]` with angles reduced to `(0, 2π]`. In both cases every nonzero direction
-belongs to exactly one sector.
+`(j·2π/k, (j+1)·2π/k]` with angles reduced to `(0, 2π]`.
 
 Sources: J. Li and W. Zhan, *Almost All Even Yao-Yao Graphs Are Spanners*, ESA 2016, §1,
 pp. 62:1–62:2, https://doi.org/10.4230/LIPIcs.ESA.2016.62; Y. Jin, J. Li and W. Zhan,
