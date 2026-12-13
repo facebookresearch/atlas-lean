@@ -38,12 +38,12 @@ noncomputable def credit {S I : Type*} [Fintype S] [Fintype I] (w : S → ℝ) (
     (r : I → ℝ) (T : Finset I) := ∑ s,w s*(∑ i∈T,(p s i*r i))/(∑ i,(p s i*r i))
 
 /-- **Separated priority groups force an observable credit gain across every live crossing.**
-For nonnegative assignment weights and normalized nonnegative reference rows, all
-priority ratios are positive. When inside ratios are at least $u$ and outside ratios
-at most $l$, with $0<l<u$, compare against the two-level change taking exactly these
-values. This least possible cut credit is attained; it has the displayed formula
-using only the original inside shares. Moreover *every* aggregate credit is unchanged
-precisely if each positive-weight witness row has a single ratio on its support.
+For nonnegative weights on finitely many assignments and normalized nonnegative reference rows
+over finitely many witnesses, all priority ratios are positive. When inside ratios are at least
+$u$ and outside ratios at most $l$, with $0<l<u$, compare against the two-level change taking
+exactly these values. This least possible cut credit is attained; it has the displayed formula
+using only the original inside shares. Moreover *every* aggregate credit is unchanged precisely
+if each positive-weight witness row has a single ratio on its support.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, first satisfied clause, p. 30. Vadhan selects the first satisfying clause of an

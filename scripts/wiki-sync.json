@@ -142642,6 +142642,8 @@
 "MathlibExt.Probability.WignerOperatorNormWanted.tendsto_wigner_opNorm_div_sqrt": "7a845d31cbd4cc65",
 "MathlibExt.Probability.WignerOperatorNormWanted.wigner_opNorm_le_two_add": "b8e9518c855de47f",
 "MathlibExt.Probability.WignerOperatorNormWanted.wigner_opNorm_upper_tail": "469bcccde2676372",
+"MathlibExt.Probability.WitnessRaceOrderGapStability.credit": "c1ab37af9899df38",
+"MathlibExt.Probability.WitnessRaceOrderGapStability.stability": "c400d9b24fc98617",
 "MathlibExt.Probability.XorConstruction.ParitySelector": "114ee04984c5be4a",
 "MathlibExt.Probability.XorConstruction.card_paritySelector": "0646c8bb9b05e5fa",
 "MathlibExt.Probability.XorConstruction.map_uniform_selectorEquiv": "3e59465a9458866e",
