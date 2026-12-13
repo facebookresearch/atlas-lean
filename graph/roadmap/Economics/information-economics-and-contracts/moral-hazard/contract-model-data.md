@@ -1,8 +1,12 @@
-# Contract Model Data
+# Contract model data
 
-Bundles the five unconstrained fields whose intended meaning is imposed by
-`flexibleMoralHazard`: `utility : ProbabilityMeasure X → WageContract X → ℝ`,
-a two-place predicate `incentiveCompatible` on distribution and contract pairs,
-a one-place predicate `implementable` on distributions, and two propositions
-`monotoneCost` and `smoothCost`. The structure puts no constraint on them;
-`flexibleMoralHazard` fixes the fields by its defining equations.
+Let $X$ be a set of nonnegative outputs, $\mathcal{M}$ the set of
+Borel probability measures on $X$ and $\mathcal{W}$ the set of wage contracts on $X$. The data
+are a function $U : \mathcal{M} \times \mathcal{W} \to \mathbb{R}$, a relation between
+$\mathcal{M}$ and $\mathcal{W}$ (incentive compatibility), a predicate on $\mathcal{M}$
+(implementability) and two propositions (monotone cost and smooth cost), with no condition
+imposed on them.
+
+## Sources
+
+- G. Georgiadis, D. Ravid and B. Szentes, “Flexible moral hazard problems”, Econometrica 92(2) (2024), 387–409, Section 2, https://doi.org/10.3982/ecta21383.
