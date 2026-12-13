@@ -15,7 +15,7 @@ This answers an open question of Doyen, Henzinger and Raskin. The same paper sho
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/emptiness-problem-for-probabilistic-automata.md)
+- [Fixed-cut-point emptiness for probabilistic automata is undecidable](../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/fixed-cut-point-emptiness-is-undecidable.md)
 
 ## Proof sketch
 

@@ -21,7 +21,7 @@ $$
    $6 \times 6$ matrices with a fixed starting distribution, the only input being the rational output vector $\eta \in [0, 1]^6$.
 
 All statements hold also with the weak inequality $\ge \lambda$. In the fixed cases a single probabilistic automaton, up to the starting distribution or the output values, has an undecidable emptiness problem.
-This sharpens the classical undecidability of [emptiness for probabilistic automata](../emptiness-problem-for-probabilistic-automata.md).
+This sharpens the classical undecidability of [emptiness for probabilistic automata](../fixed-cut-point-emptiness-is-undecidable.md).
 
 ## Depends on
 

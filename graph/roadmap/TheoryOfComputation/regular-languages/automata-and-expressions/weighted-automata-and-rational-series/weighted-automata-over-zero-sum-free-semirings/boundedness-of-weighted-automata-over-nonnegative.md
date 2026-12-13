@@ -18,7 +18,7 @@ The threshold problems remain undecidable for linearly ambiguous automata. For f
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](../emptiness-problem-for-probabilistic-automata.md)
+- [Fixed-cut-point emptiness for probabilistic automata is undecidable](../fixed-cut-point-emptiness-is-undecidable.md)
 - [The value-1 problem for probabilistic automata is undecidable](../value-1-problem-for-probabilistic-automata.md)
 
 ## Expansion
