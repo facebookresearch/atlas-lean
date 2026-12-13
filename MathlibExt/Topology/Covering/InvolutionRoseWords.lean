@@ -553,8 +553,7 @@ private def treeMap :
 
 Let $a$ generate the infinite cyclic factor of $\mathbb Z*C_2$ and let $b$ be the nonidentity
 element of the order-two factor. The simple undirected Cayley graph on $a,b$ is connected and
-acyclic. Here parallel edges are forgotten; the interval graph has two edges between $g$ and
-$gb$.
+acyclic.
 
 Source: Derived here for the Cayley graph posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,

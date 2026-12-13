@@ -756,7 +756,7 @@ def bigon (g : GroupWord) : Path (vertex g) (vertex g) :=
 
 In the Cayley rose cover for $\mathbb Z*C_2=\langle a,b\mid b^2=1\rangle$, every interior point
 on the forward $b$-edge from $g$ is different from every interior point on the forward $b$-edge
-from $gb$. Only their endpoints are shared.
+from $gb$.
 
 Source: Derived here for the Cayley graph posed as an exercise in A. Hatcher, [*Algebraic
 Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
