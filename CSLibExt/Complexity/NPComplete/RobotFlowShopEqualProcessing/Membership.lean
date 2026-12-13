@@ -14,6 +14,7 @@ import CSLibExt.Complexity.NPComplete.FlowShopScheduling.Hardness
 import CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Host
+import CSLibExt.Computability.Complexity.Karp.VetoManipulationMembershipMap
 import CSLibExt.Computability.Complexity.Preimage
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -312,6 +313,7 @@ end Interleave
 
 open StreamScan MetaMathlibExt.ComplexityTheory
 open FlowShopScheduling (bitDecode_nat_eq bitDecode_pair_eq decodeNat_eq_zero_iff)
+open Cslib.Complexity.Karp.VetoManipulation (decode_frameList decode_prod_delimit)
 
 -- `delimit l` with each bit preceded by a marker, computed by a one-state scan.
 def qOf : List Bool → List Bool :=
@@ -447,31 +449,17 @@ theorem mapM_some {α β : Type} (f : α → Option β) (g : α → β) (h : ∀
   rw [show f = fun a => pure (g a) from funext h]
   exact List.mapM_pure
 
-theorem decode_list {β : Type} [BitstringEncoding β] (cs : List (List Bool)) :
-    bitDecode (α := List β) (cs.map delimit).flatten = cs.mapM bitDecode := by
-  change (undelimitBlocks _).bind (·.mapM bitDecode) = _
-  rw [undelimitBlocks_flatten_delimit]
-  rfl
-
 theorem decode_listNat (Bs : List (List Bool)) :
     bitDecode (α := List ℕ) (Bs.map delimit).flatten = some (Bs.map Computability.decodeNat) := by
   rw [decode_list_nat, undelimitBlocks_flatten_delimit]
   rfl
-
-theorem decode_pair_delimit {β γ : Type} [BitstringEncoding β] [BitstringEncoding γ]
-    (a r : List Bool) :
-    bitDecode (α := β × γ) (delimit a ++ r) =
-      (bitDecode (α := β) a).bind fun u => (bitDecode (α := γ) r).map fun w => (u, w) := by
-  rw [bitDecode_pair_eq, undelimit_delimit]
-  dsimp only
-  cases bitDecode (α := β) a <;> cases bitDecode (α := γ) r <;> simp
 
 theorem robot_decode (B1 B3 : List Bool) (Bs : List (List Bool)) :
     bitDecode (α := RobotFlowShopEqualProcessingInstance)
       (delimit B1 ++ (delimit (Bs.map delimit).flatten ++ B3)) =
       some (Computability.decodeNat B1, Bs.map Computability.decodeNat,
         Computability.decodeNat B3) := by
-  rw [decode_pair_delimit, decode_pair_delimit, bitDecode_nat_eq, decode_listNat, bitDecode_nat_eq]
+  rw [decode_prod_delimit, decode_prod_delimit, bitDecode_nat_eq, decode_listNat, bitDecode_nat_eq]
   rfl
 
 theorem flow_decode (B1 T : List Bool) (Bs : List (List Bool)) :
@@ -489,9 +477,9 @@ theorem flow_decode (B1 T : List Bool) (Bs : List (List Bool)) :
       ((Bs.map fun B => delimit B1 ++ delimit B ++ delimit B1).map delimit).flatten =
       some (Bs.map (fun B => [Computability.decodeNat B1, Computability.decodeNat B,
         Computability.decodeNat B1])) := by
-    rw [decode_list, List.mapM_map]
+    rw [decode_frameList, List.mapM_map]
     exact mapM_some _ _ hjob Bs
-  rw [decode_pair_delimit, decode_pair_delimit, bitDecode_nat_eq, hjobs, bitDecode_nat_eq,
+  rw [decode_prod_delimit, decode_prod_delimit, bitDecode_nat_eq, hjobs, bitDecode_nat_eq,
     Computability.decode_encodeNat]
   rfl
 
@@ -637,7 +625,7 @@ theorem robot_none_of_invalid (x : List Bool) (hv : valid x = false) :
     obtain ⟨B1, R1⟩ := pr
     have hx := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).1 h1
     have hr : restOf x = R1 := by rw [hx]; simp [restOf, field_delimit]
-    rw [hx, decode_pair_delimit]
+    rw [hx, decode_prod_delimit]
     cases h2 : undelimit R1 with
     | none =>
       have : bitDecode (α := List ℕ × ℕ) R1 = none := by rw [bitDecode_pair_eq, h2]
@@ -657,7 +645,7 @@ theorem robot_none_of_invalid (x : List Bool) (hv : valid x = false) :
         change (undelimitBlocks B2).bind _ = none
         rw [h3]
         rfl
-      rw [hR, decode_pair_delimit, hB]
+      rw [hR, decode_prod_delimit, hB]
       simp
 
 theorem reduce_correct (x : List Bool) :
@@ -671,7 +659,7 @@ theorem reduce_correct (x : List Bool) :
       rw [undelimitBlocks_append_true]
       rfl
     have hf : bitDecode (α := FlowShopScheduling.FlowShopSchedulingInstance) (reduce x) = none := by
-      rw [reduce, decode_pair_delimit, decode_pair_delimit]
+      rw [reduce, decode_prod_delimit, decode_prod_delimit]
       simp only [hv, Bool.false_eq_true, ↓reduceIte, hj]
       simp
     simp [robotFlowShopEqualProcessingDec, FlowShopScheduling.flowShopSchedulingDec, hr, hf]
