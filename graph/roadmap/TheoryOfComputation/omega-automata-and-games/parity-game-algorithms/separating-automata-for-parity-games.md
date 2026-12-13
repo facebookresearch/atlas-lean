@@ -1,7 +1,7 @@
 # Separating automata for parity games
 
 A *parity graph* is a directed graph whose edges carry priorities in $\{1, \dots, d\}$; no vertex is required to have a successor. It *satisfies parity* from a vertex $v$
-if the sequence of priorities read along every infinite path from $v$ satisfies the parity condition, that is, the largest priority occurring infinitely often is
+if the sequence of priorities read along every infinite path from $v$ satisfies the [parity condition](../parity-games/wins.md), that is, the largest priority occurring infinitely often is
 even; this holds vacuously when no infinite path starts at $v$. An automaton $A$ reading infinite words
 over $\{1, \dots, d\}$, with any notion of acceptance, is *$(n, d)$-separating* if
 
