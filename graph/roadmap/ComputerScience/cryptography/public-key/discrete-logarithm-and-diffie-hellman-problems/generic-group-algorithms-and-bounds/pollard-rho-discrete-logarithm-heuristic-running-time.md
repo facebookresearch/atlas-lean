@@ -1,23 +1,29 @@
-# Conditional square-root running time of Pollard rho for discrete logarithms
+# Heuristic square-root running time of Pollard rho for discrete logarithms
 
-Let $g$ have prime order $r$, let $h\in\langle g\rangle$, and fix a Pollard-rho walk. Let $D\subseteq\langle g\rangle$ be the set of *distinguished points*, determined by an easily checked property of a group element's binary representation, and put $\theta=|D|/r$. Start walks one after another at $g^{a_0}h^{b_0}$ with $a_0,b_0$ chosen independently and uniformly modulo $r$; run each walk until it reaches $D$ and store the endpoint with its coefficients. Stop when two walks reach the same distinguished point, then recover the discrete logarithm from their coefficient collision when their $h$-coefficients differ.
+Let $(r_k)_{k\ge1}$ be a sequence of primes with $r_k\to\infty$. For each $k$, let $G_k$ be a group, let $g_k\in G_k$ have order $r_k$, let $h_k\in\langle g_k\rangle$, sample a Pollard-rho step map according to Galbraith's random-walk model, and choose a nonempty set of distinguished points $D_k\subseteq\langle g_k\rangle$ with density $\theta_k=|D_k|/r_k$. Start walks at $g_k^{a_0}h_k^{b_0}$ with $a_0,b_0$ independently and uniformly distributed modulo $r_k$, run each walk until it reaches $D_k$, and store the endpoint and its coefficients. Stop when two walks reach the same distinguished point. Expectations and probabilities are taken over the random choices of the step-map parameters and starting coefficients.
 
-Assume the following explicit performance hypotheses for this randomized attempt:
+Galbraith's random-walk model makes the following heuristic assumptions along this family:
 
-1. before the first collision, no walk cycles or contributes wasted walk updates, and the expected number of walk updates before that collision is $\sqrt{\pi r/2}$;
-2. after the first collision, the expected number of additional walk updates before both paths reach the same distinguished point is $2/\theta$;
-3. at the detected collision, the two $h$-coefficients are independent and uniformly distributed modulo $r$.
+1. cycles and wasted walks contribute negligibly, and if $N_k$ is the number of calls to the walk function before the first collision, then $\mathbb{E}[N_k]=(\sqrt{\pi/2}+o(1))\sqrt{r_k}$;
 
-If also $\theta>\log(r)/\sqrt r$, then the expected number of walk updates is
+2. after the first collision, the expected number of additional calls before both paths reach their common distinguished point is $2/\theta_k$;
+3. at the detected collision, the two $h_k$-coefficients are independent and uniformly distributed modulo $r_k$.
+
+If $\theta_k>\log(r_k)/\sqrt{r_k}$ for all sufficiently large $k$, the model predicts
 
 $$
-\sqrt{\frac{\pi r}{2}}+\frac{2}{\theta}
-=\left(\sqrt{\frac\pi2}+o(1)\right)\sqrt r,
+\mathbb{E}[\text{walk-function calls}]
+=\mathbb{E}[N_k]+\frac{2}{\theta_k}
+=\left(\sqrt{\frac\pi2}+o(1)\right)\sqrt{r_k}.
 $$
 
-and the recovery step fails with probability $1/r$.
+The collision-recovery step fails with probability $1/r_k=o(1)$.
 
-These explicit hypotheses isolate the random-walk model that Galbraith packages as Heuristic 14.2.15 and uses in Theorem 14.2.16; they are assumptions, not claims about every deterministic rho walk. Galbraith's cost convention counts one group operation for each call to the walk function. It does not separately charge the exponentiations that form fresh starting points or the precomputation of the multipliers $g_j$, and it is not a bit-complexity bound.
+Galbraith counts one group operation for each call to the walk function. The cost does not separately include the exponentiations that form fresh starting points or the precomputation of the multipliers $g_j$, and it is not a bit-complexity bound.
+
+## Expansion
+
+A good expansion replaces Heuristic 14.2.15 with a settled probabilistic model and theorem. It should define the probability space for the walk or selection function, distinguish sampled starting elements from calls to the walk function, prove the first-collision asymptotic and the distinguished-point detection delay, and state exactly which implementable or idealized rho walk the result covers. Galbraith §14.2.5 says that no complete rigorous analysis is known for the implementable walk and that existing results use an idealized random selection function.
 
 ## Depends on
 
@@ -34,4 +40,4 @@ None.
 
 ## Sources
 
-- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 Chapter 14, <https://www.math.auckland.ac.nz/~sgal018/crypto-book/crypto-book.html>, read December 12, 2026, Definition 14.2.11, Lemma 14.2.14, Heuristic 14.2.15 with the conditions stated before it, Theorem 14.2.16 with its proof, and the discussion in Section 14.2.5, printed pp. 293–296.
+- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 Chapter 14, <https://www.math.auckland.ac.nz/~sgal018/crypto-book/crypto-book.html>, read December 12, 2026, Definition 14.2.11, Lemma 14.2.14, Heuristic 14.2.15 and Theorem 14.2.16 with its proof, printed pp. 293–295; limitations and idealized random-selection-function results in §14.2.5, printed pp. 296–297.

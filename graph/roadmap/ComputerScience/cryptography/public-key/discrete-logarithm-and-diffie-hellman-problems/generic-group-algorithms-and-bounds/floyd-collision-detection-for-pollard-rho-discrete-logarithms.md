@@ -1,6 +1,6 @@
-# Floyd detects a Pollard-rho discrete-logarithm collision
+# Floyd cycle detection for Pollard rho walks
 
-Let $x_1,x_2,\ldots$ be a Pollard-rho walk. Suppose its tail has length $\ell_t$ and its cycle has length $\ell_h>0$, so that its first repeated value is
+Let $f$ be either Pollard-rho step map and let $x_{i+1}=f(x_i)$. Suppose the walk's tail has length $\ell_t$ and its cycle has length $\ell_h>0$, so that its first repeated value is
 
 $$
 x_{\ell_t+\ell_h}=x_{\ell_t}.
@@ -20,7 +20,7 @@ satisfies $x_{2i}=x_i$. Floyd's method therefore detects a collision by advancin
 
 ## Proof depends on
 
-None.
+- [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
 
 ## Sources
 
