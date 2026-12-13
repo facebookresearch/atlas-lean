@@ -6,7 +6,7 @@ Some fixed choice of colors and forbidden adjacent pairs makes origin-constraine
 
 ## Expansion
 
-This page becomes ready once a source that settles it is cited. The source below states the result and credits it to Börger, Grädel and Gurevich, *The Classical Decision Problem* (Springer, 1997), without a locator.
+This page becomes ready once a source that settles it is cited.
 
 - Settling source: a refereed or curated source, cited with a locator, that proves undecidability for one fixed set of colors and fixed forbidden-pair sets with the prefix as the only input, such as the theorem of Börger, Grädel and Gurevich that the source credits. If that theorem prescribes a prefix of the first row rather than the first column, the page also needs the transposition of the quadrant, which exchanges the roles of $H$ and $V$.
 - Proof route: the colors and pairs simulate one fixed machine with an undecidable halting set, linked below, with the machine's input written along the prefix, so that the prefixes with a solution are the inputs on which the machine never halts.

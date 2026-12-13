@@ -15,7 +15,7 @@ The source obtains them from its Lemma E.6 with $S^0$ as the only flagged relati
 - **Signature.** $\sigma'$ keeps $S^+$, $K_i$ and $K'_i$, replaces $S^0$ by a ternary relation $\widehat S^0$ whose last position is a flag, and adds a ternary relation $\mathrm{Or}$ and a unary relation $\mathrm{True}$. Every relation of $\sigma'$ has arity at most two except $\widehat S^0$ and $\mathrm{Or}$.
 - **Dependencies.** $\Sigma'$ consists of the three dependencies of $\Sigma$ with $S^+$ in the body, unchanged, and of $\widehat S^0(x, y, b) \to \exists z\, \widehat S^0(y, z, b)$ and $\widehat S^0(x, y, b) \to S^+(x, y)$.
 - **Query.** $Q'$ is the conjunctive query displayed below, where $Q'_i(\vec x_i, z_i)$ is obtained from $Q_i$ by replacing each atom $S^0(u, v)$ with $\widehat S^0(u, v, z_i)$. It does not mention $S^+$.
-- **Facts.** For two fresh elements $t$ and $f$, $F'_0(\vec c)$ contains $\mathrm{True}(t)$; the facts $\mathrm{Or}(b, b', b \vee b')$ for $b, b' \in \{f, t\}$, reading $f$ as false and $t$ as true; the facts of $F_0(\vec c)$, with each $S^0(a, a')$ replaced by $\widehat S^0(a, a', t)$; and the pseudo-facts $\widehat S^0(f, f, f)$, $S^+(f, f)$, $K_i(f, f)$ and $K'_i(f)$ for every color.
+- **Facts.** For two fresh elements $t$ and $f$, $F'_0(\vec c)$ consists of $\mathrm{True}(t)$; the facts $\mathrm{Or}(b, b', b \vee b')$ for $b, b' \in \{f, t\}$, reading $f$ as false and $t$ as true; the facts of $F_0(\vec c)$, with each $S^0(a, a')$ replaced by $\widehat S^0(a, a', t)$; and the pseudo-facts $\widehat S^0(f, f, f)$, $S^+(f, f)$, $K_i(f, f)$ and $K'_i(f)$ for every color.
 
 $$
 Q' = \exists z_1 \ldots z_m\, z'_1 \ldots z'_{m-1}\, \vec x_1 \ldots \vec x_m\;
