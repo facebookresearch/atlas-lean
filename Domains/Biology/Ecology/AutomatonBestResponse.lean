@@ -353,7 +353,8 @@ Bellman optimality operator of the co-player's decision problem,
 $(T_A V)(q) = \max_{a \in \{C, D\}} \bigl(\pi(a, \lambda(q)) + \delta V(\mu(q, a))\bigr)$, and let
 $V^*$ be its unique fixed point. Then:
 
-1. $V^*$ solves the Bellman system $T_A V^* = V^*$, and $V^* \ge 0$ when $R, S, T, P \ge 0$.
+1. $V^*$ solves the Bellman system $T_A V^* = V^*$, and $V^* \ge 0$ when the payoffs of
+   cooperation are nonnegative, $R \ge 0$ and $S \ge 0$.
 2. For every $V_0 \le V^*$, the iterates $V_{n+1} = T_A V_n$ satisfy, for every $n$,
    $0 \le \max_q (V^*(q) - V_{n+1}(q)) \le \delta \max_q (V^*(q) - V_n(q))$ and
    $\max_q (V^*(q) - V_n(q)) \le \delta^n \max_q (V^*(q) - V_0(q))$; and from every $V_0$ the
@@ -382,7 +383,7 @@ theorem best_response_value_iteration {Q : Type*} [Fintype Q] [DecidableEq Q] (A
     let M := bestResponseMDP R S T P A
     let V := optimalValue M δ (bestResponseMDP_stochastic R S T P A) hδ0 hδ1
     let gap : (Q → ℝ) → ℝ := fun W => univ.sup' (univ_nonempty_of_dfa A) fun q => V q - W q
-    (bellman M δ V = V ∧ (0 ≤ R → 0 ≤ S → 0 ≤ T → 0 ≤ P → ∀ q, 0 ≤ V q)) ∧
+    (bellman M δ V = V ∧ (0 ≤ R → 0 ≤ S → ∀ q, 0 ≤ V q)) ∧
     (∀ V₀ : Q → ℝ, V₀ ≤ V → ∀ n,
       (0 ≤ gap (valueIteration M δ (n + 1) V₀) ∧
         gap (valueIteration M δ (n + 1) V₀) ≤ δ * gap (valueIteration M δ n V₀)) ∧
@@ -452,7 +453,7 @@ theorem best_response_value_iteration {Q : Type*} [Fintype Q] [DecidableEq Q] (A
     ⟨⟨responder A g, heq g hgmax⟩, by
       rintro x ⟨τ, rfl⟩
       exact hle τ⟩
-  refine ⟨⟨hfix, fun hR hS _ _ q => ?_⟩, fun V₀ h n => ⟨⟨?_, ?_⟩, ?_⟩,
+  refine ⟨⟨hfix, fun hR hS q => ?_⟩, fun V₀ h n => ⟨⟨?_, ?_⟩, ?_⟩,
     fun V₀ => tendsto_valueIteration hM hδ0 hδ1 V₀, ⟨hgreatest, heq⟩, ?_⟩
   · -- the iterates from `0` stay nonnegative, so their limit is nonnegative
     have hnn : ∀ n, 0 ≤ valueIteration M δ n 0 := by
