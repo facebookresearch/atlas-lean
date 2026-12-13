@@ -20,9 +20,10 @@ Within each answer class assume a constant chance of missing a call independentl
 preceding miss. Normalize the four cell counts by replies, not by invitations. The second
 to first wave ratio in each class is its miss probability. Dividing its first-wave share
 by one minus that ratio and normalizing identifies the population proportions. This also
-identifies the fraction of invitations that yielded no answer after two calls. A strictly
-positive first-wave share in each class and a smaller callback share in that class are the
-only extra feasibility restrictions on a nonnegative normalized observation table.
+identifies the fraction of invitations that yielded no answer after two calls. For a
+nonnegative normalized observation table with a strictly positive first-wave share in each
+class, a fit exists exactly when the callback share in each class is smaller than its
+first-wave share.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise VI.7, p. 662 (Bernoulli probability estimation).
