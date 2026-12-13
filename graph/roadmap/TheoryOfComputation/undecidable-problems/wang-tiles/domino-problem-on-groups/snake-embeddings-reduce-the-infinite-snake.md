@@ -6,7 +6,7 @@ A snake embedding of one finitely generated group into another turns every tiles
 
 ## Remarks
 
-The source's claims beyond the statement above. Proposition 7 states the reduction for the ouroboros problem too: "the infinite snake (resp. ouroboros) problem on (G, S) many-one reduces to the infinite snake (resp. ouroboros) problem on (H, T)" (Proposition 7). Its proof in Appendix A of the arXiv version records the transducer's state in the tiles of the image snake, and does not show that this state comes back to its starting value along an ouroboros.
+The source's claims beyond the statement above. "the infinite snake (resp. ouroboros) problem on (G, S) many-one reduces to the infinite snake (resp. ouroboros) problem on (H, T)" (Proposition 7, Section 5).
 
 ## Depends on
 
@@ -18,7 +18,7 @@ The source's claims beyond the statement above. Proposition 7 states the reducti
 
 None.
 
-## Expansion
+## Proof outline
 
 Let $\mathcal M=(Q,S,T,q_0,\delta,\eta)$ be the transducer of the embedding $\phi$ and $\Gamma=(A,B)$ a tileset graph for $(G,S)$. The tileset graph $\tilde\Gamma$ has the tiles $A\times Q$, and an edge from $(a,q)$ to $(a',q')$ labeled $t$ whenever $(a,a',s)$ is an edge of $\Gamma$, $\delta(q,s)=q'$ and $\eta(q,s)=t$ for some $s\in S\cup S^{-1}$; it is computable from $\Gamma$. A $\Gamma$-snake $(\omega,\zeta)$ gives the $\tilde\Gamma$-snake whose skeleton is $\phi\circ\omega$ and whose scales pair $\zeta(i)$ with the state reached after reading the steps of $\omega$; the skeleton stays injective because $\phi$ is. Conversely, from a bi-infinite $\tilde\Gamma$-snake, the inverses of the injective maps $\eta(q,\cdot)$ read off a skeleton in $G$ whose image under $\phi$ is a translate of the given one, so that it is injective too, and the first components of the scales give a $\Gamma$-snake.
 
