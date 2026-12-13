@@ -29,10 +29,11 @@ local notation "sep" => Symbol.terminal (T := Option Bool) (N := Unit) none
 With `false` the remaining rule is $S\to0S0$. With `true` the additional choices are
 $S\to0S1\mid S0$. Here `none` is $\#$, and the two digits are tagged Booleans.
 
-Source: Productions chosen here for Jeff Erickson,
+Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(p,s), p. 19
-(PDF p. 100). -/
+Spring 2018, 28 December 2018 compilation, Lecture 5, Exercise 1(p) and (s), p. 19 (PDF
+p. 100), specifies the two languages and asks for grammars. The exercise does not give these
+productions; the Boolean selector and tagged separator implement the two solutions here. -/
 abbrev markedTallyGrammar (b : Bool) : ContextFreeGrammar (Option Bool) where
   NT := Unit
   initial := ()
@@ -151,9 +152,11 @@ private theorem cross_complete (x y : List Bool) (h : x.count false = y.count tr
 prefix, a marker, and a suffix of zeros whose length equals the prefix's zero count.
 Empty prefixes and empty suffixes are allowed whenever that equality holds.
 
-Source: Grammar chosen here for Jeff Erickson,
+Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(p), p. 19 (PDF p. 100). -/
+Spring 2018, 28 December 2018 compilation, Lecture 5, Exercise 1(p), p. 19 (PDF p. 100),
+specifies the unary tally language as a grammar-construction problem. The equality for this
+grammar is proved here by checking the rules and deriving the tally by induction on the prefix. -/
 theorem markedTallyGrammar_unary_language : (markedTallyGrammar false).language =
     {w | ∃ x : List Bool,
       w = x.map some ++ none :: List.replicate (x.count false) (some false)} := by
@@ -167,9 +170,12 @@ theorem markedTallyGrammar_unary_language : (markedTallyGrammar false).language 
 /-- **Cross-marker balance of selected digits.** The second grammar produces precisely $x\#y$
 with as many zeros in the binary word $x$ as ones in the binary word $y$.
 
-Source: Grammar chosen here for Jeff Erickson,
+Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(s), p. 19 (PDF p. 100). -/
+Spring 2018, 28 December 2018 compilation, Lecture 5, Exercise 1(s), p. 19 (PDF p. 100), asks
+for a grammar for the cross-marker count condition. Correctness of these productions is proved
+here: in the converse direction a final zero on the right can be peeled off, while a final one
+can be paired with a leading zero on the left. -/
 theorem markedTallyGrammar_cross_language : (markedTallyGrammar true).language =
     {w | ∃ x y : List Bool, x.count false = y.count true ∧
       w = x.map some ++ none :: y.map some} := by
@@ -181,10 +187,11 @@ theorem markedTallyGrammar_cross_language : (markedTallyGrammar true).language =
 /-- **Exactly one separator.** Every terminal word of either marked-tally grammar contains
 one occurrence of `none`.
 
-Source: Consequence for the languages in Jeff Erickson,
+Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
-Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(p,s), p. 19
-(PDF p. 100). -/
+Spring 2018, 28 December 2018 compilation, Lecture 5, Exercise 1(p) and (s), p. 19 (PDF
+p. 100), places one separator between binary strings in both specifications. This counting
+statement is proved here from those word forms: no tagged digit equals `none`. -/
 theorem markedTallyGrammar_count_separator {b : Bool} {w : List (Option Bool)}
     (hw : w ∈ (markedTallyGrammar b).language) : w.count none = 1 := by
   obtain ⟨x, y, -, rfl⟩ := sound b hw
