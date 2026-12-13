@@ -8,7 +8,9 @@ $$
 
 where $C_G(x)$ is the centralizer of $x$ in $G$ and $H C_G(x)$ denotes the subgroup product.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Normal subgroup](../../../group-basics/normal-subgroup.md)
 - [Conjugacy class](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md)
@@ -17,7 +19,7 @@ where $C_G(x)$ is the centralizer of $x$ in $G$ and $H C_G(x)$ denotes the subgr
 - [Centralizer of a subset of a group](../../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
 - [Number of elements of a type, with ∞ for infinite types](../../../../SetTheory/finite-sets/group-order.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Class size times centralizer order](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class-card-mul-centralizer-card.md)
 
