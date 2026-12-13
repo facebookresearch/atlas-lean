@@ -36,11 +36,11 @@ lemma phase_add (T x y : ℝ) : phase T (x + y) = phase T x * phase T y := by
 On $(-l,u)$, with $l,u>0$ and $l+u\le T$ for a positive period $T$, the map
 $x\mapsto\exp(2\pi i x/T)$ is a homeomorphism onto its image in the unit circle.
 
-Source: The request for a one-sided chart is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
+Source: Derived here for the one-sided chart example posed as an exercise in O. Viro,
+O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′4x, Problem 28.19x, printed p. 154. This interval family is derived using Mathlib’s
-`AddCircle.homeomorphCircle`; the symmetric arc bijection is already in Mathlib. -/
+§28′4x, Problem 28.19x, printed p. 154, using Mathlib’s `AddCircle.homeomorphCircle`; the
+symmetric arc bijection is already in Mathlib. -/
 def circle_chart (hT : 0 < T) (hl : 0 < l) (hu : 0 < u) (width : l + u ≤ T) :
     Ioo (-l) u ≃ₜ phase T '' Ioo (-l) u :=
   let W := Ioo (-l) u
