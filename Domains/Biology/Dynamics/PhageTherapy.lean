@@ -21,11 +21,11 @@ import MathlibExt.Analysis.ODE.IntegralEquationComparison
 /-!
 # Positive invariance for phage therapy with resistance and innate immunity
 
-The phage therapy model of Li, Leung, Wardi et al. (2020) follows antibiotic-sensitive and
-resistant bacteria, the two phage populations that target them and the innate immune response,
-with phage injection rates as controls. This file proves that every measurable control with
-values in the dosing simplex `U` keeps every integral solution that starts in the region
-`omegaSet` inside it on its whole time interval.
+The phage therapy model of Li, Leung, Wardi et al. (2020) follows phage-sensitive and
+phage-resistant bacteria, the two phage populations that target them and the innate immune
+response, with phage injection rates as controls. This file proves that every measurable
+control with values in the dosing simplex `U` keeps every integral solution that starts in the
+region `omegaSet` inside it on its whole time interval.
 
 ## Main definitions
 
@@ -834,18 +834,6 @@ private theorem inward {p : Params} (hp : p.IsValid) {M η : ℝ} (hM : 1 ≤ M)
     change -((K0 + K1 + K2 + K3 + K5 + K6 + K7) * N) ≤ -p.field u x 4
     exact step_bound hK6 (by linarith) (by positivity) (by linarith) (inw8 hp w hu hk')
 
-/-- Modify the control on a null set so that it lies in `U` everywhere. -/
-private theorem exists_ctrl (u : ℝ → Control)
-    (hU : ∀ᵐ t ∂(volume.restrict (Ici (0 : ℝ))), u t ∈ U) :
-    ∃ v : ℝ → Control, (∀ t, v t ∈ U) ∧ ∀ᵐ t ∂(volume.restrict (Ici (0 : ℝ))), v t = u t := by
-  classical
-  refine ⟨fun t => if u t ∈ U then u t else 0, fun t => ?_, hU.mono fun t ht => by simp [ht]⟩
-  by_cases h : u t ∈ U
-  · simp [h]
-  · change (if u t ∈ U then u t else 0) ∈ U
-    simp only [h, ↓reduceIte]
-    simp [U]
-
 private theorem isSolution_congr (p : Params) {u v : ℝ → Control} {x : ℝ → State} {T : ℝ}
     (huv : ∀ᵐ t ∂(volume.restrict (Ici (0 : ℝ))), v t = u t) (hx : p.IsSolution u x T)
     (hT : 0 ≤ T) : p.IsSolution v x T := by
@@ -1015,20 +1003,17 @@ invariance throughout a solution's lifetime.
 Source: G. Li, C. Y. Leung, Y. Wardi et al., "Optimizing the timing and composition of therapeutic
 phage cocktails: a control-theoretic approach", Bulletin of Mathematical Biology 82 (2020),
 article 75, https://doi.org/10.1007/s11538-020-00751-w, §2.1, equations (1)–(13), and §3.1,
-Proposition 1.
-
-The proof does not use the measurability hypothesis `_hu`: `p.IsSolution u x T` already asks
-`fun s => p.field (u s) (x s)` to be integrable on `[0, T]`. -/
+Proposition 1. -/
 theorem omegaSet_posInvariant (p : Params) (hp : p.IsValid)
-    (u : ℝ → Control) (_hu : AEMeasurable u (volume.restrict (Ici 0)))
+    (u : ℝ → Control) (hu : AEMeasurable u (volume.restrict (Ici 0)))
     (hU : ∀ᵐ t ∂(volume.restrict (Ici 0)), u t ∈ U)
     (T : ℝ) (hT : 0 ≤ T) (x : ℝ → State) (hx : p.IsSolution u x T)
     (hx₀ : x 0 ∈ p.omegaSet) :
     ∀ t ∈ Icc 0 T, x t ∈ p.omegaSet := by
-  obtain ⟨v, hvU, hvu⟩ := exists_ctrl u hU
-  have hxv := isSolution_congr p hvu hx hT
+  obtain ⟨v, -, hvU, huv⟩ := hu.exists_ae_eq_range_subset hU ⟨0, by simp [U]⟩
+  have hxv := isSolution_congr p huv.symm hx hT
   have hc := continuousOn_of_isSolution hxv hT
   exact mem_of_local (isClosed_omegaSet p) hc hx₀ fun t₀ ht₀ hxt₀ =>
-    local_step hp hvU hxv hc ht₀ hxt₀
+    local_step hp (fun t => hvU ⟨t, rfl⟩) hxv hc ht₀ hxt₀
 
 end WantedExt.Biology.PhageTherapyWanted
