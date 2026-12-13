@@ -8,12 +8,6 @@ $$
 
 Precisely, for every promise problem $(Y,N)\in\mathsf{SZK}$ there is a probabilistic polynomial-time oracle Turing machine $M$ such that $x\in Y$ implies $M^{\mathsf{MCSP}}(x)$ accepts with probability at least $2/3$, while $x\in N$ implies it accepts with probability at most $1/3$. The behavior on inputs outside $Y\cup N$ is unrestricted.
 
-## Proof sketch
-
-By completeness and $\mathsf{NISZK}_h=\mathsf{SZK}$, it suffices to solve $\mathrm{PIID}$ with an MCSP oracle. On an instance $(n,D_0,D_1)$, repeat the following trial polynomially many times: choose uniform $x$ and inverter coins $s$, set $z=D_0(x)$, run the MCSP-oracle inverter for $D_1$ on $z$, and count a success when the resulting $y$ satisfies $D_1(y)=z$. Accept when at least $\log n$ trials succeed.
-
-On a no-instance, each trial succeeds with probability below $2^{-n}$. On a yes-instance, the output distributions of $D_0$ and $D_1$ are within $2^{-n}$, so the inverter's inverse-polynomial success probability on $D_1(x)$ changes by at most $2^{-n}$ when its target is instead $D_0(x)$. Taking sufficiently many independent trials and applying Chernoff bounds gives error at most $1/3$ in both cases.
-
 ## Depends on
 
 - [Promise-SZK and HVSZK: statistical zero-knowledge proofs for promise problems](../../../randomized-and-quantum-complexity/interactive-proofs/statistical-zero-knowledge-structure/promise-szk-and-hvszk.md)
@@ -26,6 +20,12 @@ On a no-instance, each trial succeeds with probability below $2^{-n}$. On a yes-
 - [Non-interactive statistical zero knowledge with help equals SZK](noninteractive-statistical-zero-knowledge-with-help-equals-szk.md)
 - [Dense KT-random oracles invert polynomial-time functions](kt-random-oracles-invert-polynomial-time-functions.md)
 - [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
+
+## Proof outline
+
+By completeness and $\mathsf{NISZK}_h=\mathsf{SZK}$, it suffices to solve $\mathrm{PIID}$ with an MCSP oracle. On an instance $(n,D_0,D_1)$, repeat the following trial polynomially many times: choose uniform $x$ and inverter coins $s$, set $z=D_0(x)$, run the MCSP-oracle inverter for $D_1$ on $z$, and count a success when the resulting $y$ satisfies $D_1(y)=z$. Accept when at least $\log n$ trials succeed.
+
+On a no-instance, each trial succeeds with probability below $2^{-n}$. On a yes-instance, the output distributions of $D_0$ and $D_1$ are within $2^{-n}$, so the inverter's inverse-polynomial success probability on $D_1(x)$ changes by at most $2^{-n}$ when its target is instead $D_0(x)$. Taking sufficiently many independent trials and applying Chernoff bounds gives error at most $1/3$ in both cases.
 
 ## Sources
 

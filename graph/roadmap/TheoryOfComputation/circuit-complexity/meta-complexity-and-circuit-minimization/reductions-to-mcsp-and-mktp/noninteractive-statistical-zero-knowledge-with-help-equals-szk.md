@@ -6,8 +6,6 @@ $$
 \mathsf{NISZK}_h=\mathsf{SZK}.
 $$
 
-The inclusion $\mathsf{NISZK}_h\subseteq\mathsf{SZK}$ follows by reducing Image Intersection Density to Statistical Difference and using honest-verifier SZK $=$ general SZK. For the reverse inclusion, the source reduces the $\mathsf{SZK}$-complete Entropy Difference problem to Image Intersection Density through Entropy Approximation, its complement, and closure of $\mathsf{NISZK}_h$ under the required conjunctions and disjunctions.
-
 ## Expansion
 
 Known unstated proof prerequisites needed before this page is ready for formalization:
@@ -27,6 +25,10 @@ Known unstated proof prerequisites needed before this page is ready for formaliz
 - [The Entropy Difference problem ED](../../../randomized-and-quantum-complexity/interactive-proofs/statistical-zero-knowledge-structure/entropy-difference-problem.md)
 - [Goldreich–Vadhan: every HVSZK problem Karp-reduces to Entropy Difference](../../../randomized-and-quantum-complexity/interactive-proofs/statistical-zero-knowledge-structure/every-hvszk-problem-reduces-to-ed.md)
 - [Goldreich–Sahai–Vadhan: Statistical Difference from Uniform and Entropy Approximation are NISZK-complete](../../../randomized-and-quantum-complexity/interactive-proofs/statistical-zero-knowledge-structure/sdu-and-ea-niszk-complete.md)
+
+## Proof outline
+
+The inclusion $\mathsf{NISZK}_h\subseteq\mathsf{SZK}$ follows by reducing Image Intersection Density to Statistical Difference and using honest-verifier SZK $=$ general SZK. For the reverse inclusion, the source reduces the $\mathsf{SZK}$-complete Entropy Difference problem to Image Intersection Density through Entropy Approximation, its complement, and closure of $\mathsf{NISZK}_h$ under the required conjunctions and disjunctions.
 
 ## Sources
 

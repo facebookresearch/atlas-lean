@@ -9,7 +9,7 @@ For some fixed constant $k$, **Polarized Image Intersection Density** $\mathrm{P
     \Pr_{x\leftarrow U_m}\bigl[\exists y\in\{0,1\}^m,\ D_1(y)=D_0(x)\bigr]<2^{-n}.
     $$
 
-The problem $\mathrm{PIID}$ is complete for $\mathsf{NISZK}_h$ under polynomial-time reductions between promise problems. For the strict no-instance threshold, pad the source instance so that Ben-Or and Gutfreund's Lemma 20 is applied with parameter $n+1$: its support-overlap bound is then at most $2^{-(n+1)}<2^{-n}$. The completeness still holds while assuming $m\ge n^\delta$ for a fixed $\delta>0$: unused input bits may be added to both circuits without changing either condition.
+The problem $\mathrm{PIID}$ is complete for $\mathsf{NISZK}_h$ under polynomial-time reductions between promise problems. Completeness holds also for instances with $m\ge n^\delta$, for a fixed $\delta>0$.
 
 ## Depends on
 
@@ -22,7 +22,11 @@ The problem $\mathrm{PIID}$ is complete for $\mathsf{NISZK}_h$ under polynomial-
 
 None.
 
+## Remarks
+
+The source's claims beyond the statement above. On assuming $m\ge n^\delta$: "This can be accomplished by simply adding dummy input variables. It is easy to check that adding dummy variables to both circuits does not change the statistical difference. Similarly, this does not alter the probability that the output produced by a random input to the first circuit is in the support of the second circuit." (Allender–Das, ECCC TR14-068, revision 1, §4, p. 5).
+
 ## Sources
 
 - M. Ben-Or and D. Gutfreund, "Trading Help for Interaction in Statistical Zero-Knowledge Proofs", *Journal of Cryptology* 16(2):95–116, 2003, https://doi.org/10.1007/s00145-002-0113-0, Section 4.1, Definition 19, Lemma 20, and Theorems 21–22.
-- E. Allender and B. Das, "Zero Knowledge and Circuit Minimization", *Information and Computation* 256:2–8, 2017, https://doi.org/10.1016/j.ic.2017.04.004, Section 4, the definition and padding observation immediately before Theorem 4.
+- E. Allender and B. Das, "Zero Knowledge and Circuit Minimization", *Information and Computation* 256:2–8, 2017, https://doi.org/10.1016/j.ic.2017.04.004, Section 4, the definition of PIID, its completeness for $\mathsf{NISZK}_h$ by Ben-Or and Gutfreund's Lemma 20, and the observation that $m\ge n^\delta$ may be assumed, immediately before Theorem 4; read in ECCC TR14-068, revision 1 (27 June 2014), https://eccc.weizmann.ac.il/report/2014/068/, numbering of that version: §4, pp. 4–5, before Theorem 3.
