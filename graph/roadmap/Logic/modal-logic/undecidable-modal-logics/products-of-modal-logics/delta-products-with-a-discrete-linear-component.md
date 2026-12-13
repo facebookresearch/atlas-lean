@@ -14,7 +14,7 @@ Here a frame $(W, R)$ is *modally discrete* if there are no points $x_0, x_1, \d
 ## Proof depends on
 
 - [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
-- [δ-products with a linear component are undecidable](delta-products-with-a-linear-component-are.md)
+- [Lₕ ×δ Lᵥ is undecidable for every Kripke complete Lₕ containing K4.3 with ⟨ω, <⟩ among its frames and every Kripke complete Lᵥ with an ω-fan among its frames](delta-products-with-a-linear-component/lh-delta-lv-is-undecidable-for-a-k4-3-component.md)
 
 ## Expansion
 

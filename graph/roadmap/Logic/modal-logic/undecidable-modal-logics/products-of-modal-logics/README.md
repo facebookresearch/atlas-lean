@@ -8,7 +8,7 @@ Marx’s reduction uses a formula imposed as a global axiom: it constrains every
 - [δ-products over finite frames are not recursively enumerable](delta-products-over-finite-frames-are-not.md)
 - [δ-products with a discrete linear component are Π¹₁-hard](delta-products-with-a-discrete-linear-component.md)
 - [δ-products with a K component](delta-products-with-a-k-component/README.md)
-- [δ-products with a linear component are undecidable](delta-products-with-a-linear-component-are.md)
+- [δ-products with a linear component](delta-products-with-a-linear-component/README.md)
 - [Products of linear orders and difference frames](products-of-linear-orders-and-difference-frames.md)
 - [Satisfiability over finite linear orders times difference frames is undecidable](finite-linear-orders-times-difference.md)
 - [Satisfiability over products of ω with difference frames is Σ¹₁-complete](omega-times-difference-satisfiability-is-sigma.md)
