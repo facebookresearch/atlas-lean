@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Idempotent Range](idempotent-range/README.md)
 - [Integer Coefficients](integer-coefficients/README.md)
@@ -349,3 +349,11 @@ Topics added since this subject's fields were last revised.
 - [Open mapping theorem for Fréchet spaces and its consequences](open-mapping-frechet.md)
 - [Implicit Solution](implicit-solution/README.md)
 - [Rational Cauchy Completeness](rational-cauchy-completeness/README.md)
+- [Implicit function theorem on open product neighbourhoods](exists-unique-implicit-graph.md)
+- [Finite Extremal Limits](finite-extremal-limits/README.md)
+- [Frechet Banach Product](frechet-banach-product/README.md)
+- [Poisson Concentration](poisson-concentration/README.md)
+- [Variation of the argument on a Jordan contour](winding-number-image-eq-zeros-sub-poles.md)
+- [Geometric Triangular Series](geometric-triangular-series/README.md)
+- [Iterated Coordinate Partials](iterated-coordinate-partials/README.md)
+- [Linear Implicit Graph](linear-implicit-graph/README.md)

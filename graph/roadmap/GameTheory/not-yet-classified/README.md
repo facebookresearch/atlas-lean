@@ -1,18 +1,29 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 ## [Part 2 of 2](part-02/README.md)
 
 - [Assignment Game](part-02/assignment-game/README.md)
+- [Backward Induction Traversal](part-02/backward-induction-traversal/README.md)
+- [Bargaining Frontier Support](part-02/bargaining-frontier-support/README.md)
 - [Basic](part-02/basic/README.md)
 - [Bridge](part-02/bridge/README.md)
 - [Chomp](part-02/chomp/README.md)
 - [CISNim](part-02/cisnim/README.md)
+- [Continuous Ultimatum](part-02/continuous-ultimatum/README.md)
+- [Equilibrium Fibres](part-02/equilibrium-fibres/README.md)
+- [Expert Loss Coin Rounding](part-02/expert-loss-coin-rounding/README.md)
 - [Fair Cost Sharing Undirected Paths](part-02/fair-cost-sharing-undirected-paths/README.md)
+- [Graph Coloring](part-02/graph-coloring/README.md)
+- [Hide And Seek](part-02/hide-and-seek/README.md)
+- [Hospital Tie Stability](part-02/hospital-tie-stability/README.md)
 - [Matroid Congestion Game](part-02/matroid-congestion-game/README.md)
+- [No Repeat Horizon](part-02/no-repeat-horizon/README.md)
 - [Ordered Instance Reduction](part-02/ordered-instance-reduction/README.md)
 - [Picking Sequence](part-02/picking-sequence/README.md)
+- [Plus One](part-02/plus-one/README.md)
+- [Quality Disclosure](part-02/quality-disclosure/README.md)
 - [Quantitative Arrow](part-02/quantitative-arrow/README.md)
 - [Selfish Routing Arc Walk Bridge](part-02/selfish-routing-arc-walk-bridge/README.md)
 - [Strategic Game](part-02/strategic-game/README.md)
@@ -20,8 +31,8 @@ Topics added since this subject's fields were last revised.
 - [Weighted Envy Freeness](part-02/weighted-envy-freeness/README.md)
 - [Zero Sum Parallel Sum](part-02/zero-sum-parallel-sum/README.md)
 - [Nisan-Ronen lower bound (factor 2)](part-02/exists-task-count-not-is-approximate-of.md)
-- [Price of anarchy $(3 + \sqrt5)/2$ for weighted affine congestion games](part-02/weighted-affine-price-of-anarchy.md)
 - [Strong Nash equilibria are Pareto optimal pure Nash equilibria](part-02/is-pure-nash-and-pareto-optimal.md)
 - [The best Nash equilibrium need not minimize the potential](part-02/best-nash-not-potential-minimizer.md)
 - [Valid reductions for the maximin share](part-02/maximin-share-le-restricted-maximin-shar.md)
 - [Block-affine polynomials are realized as expected pure-strategy costs](part-02/eval-cost-polynomial-some-eq-of-block-af.md)
+- [Borda independence with preference strengths](part-02/borda-comparison-of-rank-gaps-eq.md)

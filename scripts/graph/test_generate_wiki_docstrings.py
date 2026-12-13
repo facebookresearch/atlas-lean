@@ -394,6 +394,75 @@ class NameTitle(unittest.TestCase):
                 self.assertEqual(wiki.name_title(name), wiki.humanize(name))
 
 
+# A title whose formula holds a LaTeX environment, as on NumberTheory/modular-forms-q-series/hecke-operators.
+HECKE = r"Agreement of $[\Gamma_0(N) \begin{pmatrix}1 & 0\\ 0 & p\end{pmatrix} \Gamma_0(N)]_k$"
+
+
+class TitleBrackets(unittest.TestCase):
+    """A title's square brackets show as written, in its page's heading and in a link to the page, and open no link."""
+
+    def test_a_heading_keeps_its_brackets_unless_they_could_open_a_link(self) -> None:
+        from autoform_cli.markdown import page_title
+        from autoform_cli.ui.publishable import publishable_article
+
+        cases = {  # title: (heading, what the site shows)
+            "Regret for costs in [a, b]": ("Regret for costs in [a, b]", "Regret for costs in [a, b]"),
+            "Lengths lie in $[0, 1]$": ("Lengths lie in $[0, 1]$", r"Lengths lie in \([0, 1]\)"),
+            "The half-open $[0, n)$ and [0, 1)": ("The half-open $[0, n)$ and [0, 1)",
+                                                  r"The half-open \([0, n)\) and [0, 1)"),
+            "Regret on `[a, b]`": ("Regret on `[a, b]`", "Regret on [a, b]"),
+            "The word `R[w]` is reduced": ("The word `R[w]` is reduced", "The word R[w] is reduced"),
+            # A link the site follows stays one; the brackets beside it show as written.
+            "Bound on [0, 1] ([Hoeffding](https://example.org/h))": (
+                "Bound on [0, 1] ([Hoeffding](https://example.org/h))", "Bound on [0, 1] (Hoeffding)"),
+            # Brackets that could open a link, an image, a footnote or a wikilink are escaped, in prose only.
+            "See [a](b) on $[0, 1]$": (r"See \[a\](b) on $[0, 1]$", r"See [a](b) on \([0, 1]\)"),
+            "The [[7, 1, 3]] code": (r"The \[\[7, 1, 3\]\] code", "The [[7, 1, 3]] code"),
+            "Image ![x](y.png)": (r"Image !\[x\](y.png)", "Image ![x](y.png)"),
+            "Note[^1] on [a, b]": (r"Note\[^1\] on \[a, b\]", "Note[^1] on [a, b]"),
+            # A formula is read whole, a LaTeX environment in it included: the site reads no display math in a heading.
+            HECKE: (HECKE, r"Agreement of \(" + HECKE[14:-1] + r"\)"),
+        }
+        for title, (heading, shown) in cases.items():
+            with self.subTest(title=title):
+                self.assertEqual(wiki.title_heading(title), heading)
+                page = f"# {heading}\n\nA statement.\n"
+                self.assertEqual(page_title(page), shown)
+                self.assertEqual(publishable_article(page)[1], ())
+        # A page that defines a link reference could make a bracketed run of its heading a link, its brackets gone.
+        body = "\n\nA statement.\n\n[1]: https://example.org/one\n"
+        self.assertEqual(page_title("# Bound [1]" + body), "Bound 1")
+        self.assertEqual(wiki.title_heading("Bound [1]", body), r"Bound \[1\]")
+        self.assertEqual(page_title("# " + wiki.title_heading("Bound [1]", body) + body), "Bound [1]")
+
+    def test_a_label_escapes_the_brackets_of_its_prose_only(self) -> None:
+        from autoform_cli.markdown import render_tree
+
+        cases = {  # title: (label, what the link shows)
+            "Regret for costs in [a, b]": (r"Regret for costs in \[a, b\]", "Regret for costs in [a, b]"),
+            "The interval [0, 1) is half-open": (r"The interval \[0, 1) is half-open",
+                                                 "The interval [0, 1) is half-open"),
+            # Code and math as written: a backslash would show in code and change the formula.
+            "Regret on `[a, b]`": ("Regret on `[a, b]`", "Regret on [a, b]"),
+            "The word `R[w]` is reduced": ("The word `R[w]` is reduced", "The word R[w] is reduced"),
+            "Comparators inside $[0, n)$": ("Comparators inside $[0, n)$", r"Comparators inside \([0, n)\)"),
+            "On $(0,1]$": ("On $(0,1]$", r"On \((0,1]\)"),
+            HECKE: (HECKE, r"Agreement of \(" + HECKE[14:-1] + r"\)"),
+            # A heading's escapes are not escaped again; a link in the title shows as written.
+            r"The \[\[7, 1, 3\]\] code": (r"The \[\[7, 1, 3\]\] code", "The [[7, 1, 3]] code"),
+            "Bound ([Hoeffding](https://example.org/h))": (r"Bound (\[Hoeffding\](https://example.org/h))",
+                                                           "Bound ([Hoeffding](https://example.org/h))"),
+        }
+        for title, (label, shown) in cases.items():
+            with self.subTest(title=title):
+                self.assertEqual(wiki.link_text(title), label)
+                tree = render_tree(f"- [{label}](page.md)\n")
+                links = list(tree.iter("a"))
+                self.assertEqual([link.get("href") for link in links], ["page.md"])
+                self.assertEqual("".join(links[0].itertext()), shown)
+                self.assertEqual("".join(next(tree.iter("li")).itertext()), shown)
+
+
 class LabelRest(unittest.TestCase):
     """A bold run a docstring opens with is a label of its own when it ends with a stop or with its line."""
 
