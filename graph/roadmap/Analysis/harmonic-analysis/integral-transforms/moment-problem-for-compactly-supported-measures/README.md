@@ -9,6 +9,8 @@ theory is the motivating example.
 - [Moment bounds confine the support](measure-lt-abs-eq-zero-of-integral-pow-l.md)
 - [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md)
 
+- [Half-line Jacobi coefficients from the boundary resolvent at infinity](jacobi-coefficients-from-the-boundary-resolvent-jet.md)
+
 ## Related topics
 
 - [Hausdorff moment problem](../hausdorff-moment-problem/README.md)
