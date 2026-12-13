@@ -12,6 +12,7 @@ Linear and nonlinear second-order uniformly elliptic PDEs: Gårding's energy ine
 - [Weak maximum principle for weak solutions of divergence-form elliptic equations](weak-maximum-principle-for-weak-elliptic-solutions.md)
 - [Harnack inequality for second-order uniformly elliptic equations](harnack-inequality-for-uniformly-elliptic-operators.md)
 - [Boundary H² regularity for divergence-form elliptic Dirichlet problems](boundary-h2-regularity-for-elliptic-dirichlet.md)
+- [An $H^2$ compatibility condition for Poisson data on a reentrant sector](h2-compatibility-for-poisson-data-on-a-reentrant-sector.md)
 - [Higher interior and boundary Sobolev regularity for elliptic equations](higher-elliptic-sobolev-regularity.md)
 - [Schauder C^{2,α} interior and boundary estimates and classical existence](schauder-interior-and-boundary-estimates.md)
 - [Caccioppoli energy inequality for divergence-form elliptic equations](caccioppoli-inequality-for-divergence-elliptic.md)
