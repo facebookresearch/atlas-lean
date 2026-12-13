@@ -3,6 +3,7 @@
 - [The Nguyen–Pomerance subfamilies of the amicable numbers](nguyen-pomerance-subfamilies.md)
 - [Reciprocal sum of the amicable numbers below $10^{14}$](amicable-reciprocal-sum-below-ten-to-the-fourteen.md)
 - [Tail of the reciprocal squares of the primes](prime-square-reciprocal-tail.md)
+- [Tail of the reciprocal squares of the primes up to $10^4$](prime-square-reciprocal-tail-small-x.md)
 - [Refined bound for reciprocal sums of smooth numbers](refined-smooth-reciprocal-tail-bound.md)
 - [Reciprocal sum of the amicable numbers in $\mathcal A_0$](a0-reciprocal-sum.md)
 - [Amicable pairs with a member in $\mathcal A_1$](a1-pairs-reciprocal-sum.md)
