@@ -18,7 +18,7 @@ open scoped BigOperators
 
 /-- **A mean singleton-survey budget escapes to the largest allowed panel.**
 For failure probability $r$ the singleton-hit score is proportional to $j r^j$.
-Assume a unique best integer size $k$ and prescribe a mean strictly above it. At
+Assume a unique best positive integer size $k$ and prescribe a mean strictly above it. At
 every sufficiently large hard cap $N$, the optimal design mixes just $k$ and $N$;
 all other supported sizes strictly lower success. The exact deficit at that optimum
 goes to zero with first-order coefficient $(m-k)k r^k$ in these score units. Thus
