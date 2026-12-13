@@ -4,7 +4,7 @@ Let $\lambda$ be an ordinal. Write $[\lambda]^\omega$ for the set of subsets of 
 
 Here elementarity is the preservation of first-order formulas of set theory with parameters, for the set structures $(M, \in)$ and $(N, \in)$.
 
-**Proof.** Let $\kappa$ be the least ordinal moved by $j$, so $\kappa$ is not in the range of $j$. Since $\lambda$ is the second largest ordinal of both models, $j(\lambda) = \lambda$. Suppose such a $T$ exists. Take an $\omega$-Jónsson function $f \colon [\lambda]^\omega \to \lambda$ in $M$, that is, one with $f``[A]^\omega = \lambda$ for every $A \subseteq \lambda$ of cardinality $\lambda$. By elementarity $j(f) \colon [\lambda]^\omega \to \lambda$ is $\omega$-Jónsson in $N$, so some $s \in [T]^\omega$ in $N$ has $j(f)(s) = \kappa$. Then $s \in M$, and since $s$ has order type $\omega$ and consists of fixed points, $j(s) = j``s = s$. Hence $\kappa = j(f)(j(s)) = j(f(s))$ lies in the range of $j$, a contradiction.
+**Proof.** Let $\kappa$ be the least ordinal moved by $j$, so $\kappa$ is not in the range of $j$. Since $\lambda$ is the second largest ordinal of both models, $j(\lambda) = \lambda$. Suppose such a $T$ exists. Take an $\omega$-Jónsson function $f \colon [\lambda]^\omega \to \lambda$ in $M$, that is, one with $f(s)$, $s \in [A]^\omega$, ranging over all of $\lambda$ for every $A \subseteq \lambda$ of cardinality $\lambda$. By elementarity $j(f) \colon [\lambda]^\omega \to \lambda$ is $\omega$-Jónsson in $N$, so some $s \in [T]^\omega$ in $N$ has $j(f)(s) = \kappa$. Then $s \in M$, and since $s$ has order type $\omega$ and consists of fixed points, $j(s) = \{j(\beta) : \beta \in s\} = s$. Hence $\kappa = j(f)(j(s)) = j(f(s))$ lies in the range of $j$, a contradiction.
 
 ## Depends on
 
@@ -17,7 +17,7 @@ None on this graph yet; the cited input is listed below.
 
 ## Expansion
 
-- Missing proof input: the Erdős–Hajnal theorem that for every ordinal $\lambda$ there is an $\omega$-Jónsson function $f \colon [\lambda]^\omega \to \lambda$, used in the source as cited from Kanamori, *The Higher Infinite* (not read). The source notes that such a function exists in $V_{\lambda+2}$, so its existence is one of the sentences of $\mathrm{ZFC}_{+2}$.
+- Missing proof input: the Erdős–Hajnal theorem that for every ordinal $\lambda$ there is an $\omega$-Jónsson function $f \colon [\lambda]^\omega \to \lambda$, used in the source as cited from Kanamori, *The Higher Infinite* (not read). The source notes that such a function exists in $V_{\lambda+2}$, so its existence is one of the sentences of $\mathrm{ZFC}_{+2}$ (§6, the paragraph before Lemma 36, p. 38).
 
 ## Sources
 
