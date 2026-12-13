@@ -2584,6 +2584,7 @@ def test_a_hook_left_in_the_checkout_does_not_run_in_the_loop_s_git_calls(tmp_pa
     commit = git(tmp_path, "rev-parse", "HEAD")
     ran = tmp_path / "hook-ran"
     hook = tmp_path / ".git" / "hooks" / "post-checkout"
+    hook.parent.mkdir(parents=True, exist_ok=True)  # a git whose `init` copies no templates makes no hooks/
     hook.write_text(f"#!/bin/sh\ntouch {ran}\n")
     hook.chmod(0o755)
     gitops.reset_worktree(tmp_path, commit)
