@@ -12,10 +12,12 @@ with probability at least $1 - \delta$, using a number of membership oracle quer
 
 ## Depends on
 
+- [Well-described polyhedra, centered convex bodies and the strong and weak oracle problems](../../../../GraphTheory/graph-invariants-and-labelings/theta-sandwich-and-perfect-graph-optimization/well-described-polyhedra-and-oracle-problems.md)
 - [Uniform distribution on a convex body](../../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/body-law.md)
 
 ## Proof depends on
 
+- [Brunn–Minkowski inequality](../../../../Geometry/convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/brunn-minkowski.md)
 - [Cheeger's inequality, hard direction](../../../../GraphTheory/algebraic-graph-theory/part-02/conductance-and-cheeger-s-inequality/exists-threshold-cut-le-sqrt.md)
 - [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
 

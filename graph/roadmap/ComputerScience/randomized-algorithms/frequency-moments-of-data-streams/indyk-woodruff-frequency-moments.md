@@ -1,6 +1,6 @@
 # Indyk–Woodruff theorem: $\tilde{O}(n^{1 - 2/k})$-space streaming approximation of frequency moments $F_k$
 
-For every $k > 2$, the $k$-th frequency moment $F_k$ of an insertion-only data stream over a universe of size $n$ can be $(1 \pm \varepsilon)$-approximated in a single pass using $\tilde{O}(n^{1 - 2/k})$ bits of space, matching the $\Omega(n^{1 - 2/k})$ one-pass lower bound of Bar-Yossef, Jayram, Kumar, and Sivakumar (2004) up to polylogarithmic factors.
+For every $k > 2$, the $k$-th frequency moment $F_k$ of an insertion-only data stream over a universe of size $n$ can be $(1 \pm \varepsilon)$-approximated in a single pass using $\tilde{O}(n^{1 - 2/k})$ bits of space, matching the $\Omega(n^{1 - 2/k})$ one-pass lower bound of Chakrabarti, Khot, and Sun (2003) up to polylogarithmic factors.
 
 **Theorem (Indyk and Woodruff, 2005).** Let $k > 2$ be a fixed real constant and let $\varepsilon \in (0, 1)$. Consider an insertion-only one-pass data stream of length $m = \mathrm{poly}(n)$ updating a nonnegative frequency vector $f \in \mathbb{N}^n$ with $k$-th frequency moment $F_k = \sum_{i=1}^n f_i^k$. There exists a one-pass randomized streaming algorithm that outputs an estimate $\tilde{F}_k$ satisfying
 
@@ -33,4 +33,4 @@ Add a planned prerequisite page for the Count-Sketch / $\ell_2$ heavy-hitters st
 ## Sources
 
 - P. Indyk and D. Woodruff, "Optimal approximations of the frequency moments of data streams", *Proceedings of the 37th Annual ACM Symposium on Theory of Computing (STOC 2005)*, 202–208.
-- Z. Bar-Yossef, T. S. Jayram, R. Kumar, and D. Sivakumar, "An information statistics approach to data stream and communication complexity", *Journal of Computer and System Sciences* 68(4) (2004), 702–732.
+- A. Chakrabarti, S. Khot, and X. Sun, "Near-optimal lower bounds on the multi-party communication complexity of set disjointness", *Proceedings of the 18th IEEE Annual Conference on Computational Complexity (CCC 2003)*, 107–117.

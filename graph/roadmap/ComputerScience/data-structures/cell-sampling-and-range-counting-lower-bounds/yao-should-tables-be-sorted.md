@@ -16,11 +16,11 @@ cell probes, matching binary search on a sorted array.
 
 ## Proof depends on
 
-None.
+- [Infinite Ramsey theorem](../../../Combinatorics/ramsey-theory/structural-ramsey/infinite-ramsey-theorem.md)
 
 ## Expansion
 
-Formalize deterministic decision trees probing a table $T[1..n]$ storing a permutation of $S \in \binom{[U]}{n}$. Prove Yao's hypergraph Ramsey argument: color each $n$-subset $S \in \binom{[U]}{n}$ by the order type of the permutation stored in $T(S)$ together with the finite isomorphism type of the query decision tree restricted to elements of $S$; by Ramsey's theorem for $n$-uniform hypergraphs, for $U \ge U_0(n)$ there exists a large monochromatic subset $W \subseteq [U]$ on which the storage scheme stores every $n$-subset $S \subseteq W$ in a fixed order type and the query strategy behaves as a pure comparison decision tree on $S$, forcing depth at least $\lceil \log_2(n + 1) \rceil$.
+Formalize deterministic decision trees probing a table $T[1..n]$ storing a permutation of $S \in \binom{[U]}{n}$. Prove Yao's hypergraph Ramsey argument: color each $n$-subset $S \in \binom{[U]}{n}$ by the order type of the permutation stored in $T(S)$ together with the finite isomorphism type of the query decision tree restricted to elements of $S$; by the finite Ramsey theorem for $n$-uniform hypergraphs (derived from [the infinite Ramsey theorem](../../../Combinatorics/ramsey-theory/structural-ramsey/infinite-ramsey-theorem.md) by compactness, or proved directly with explicit threshold $U_0(n)$), for $U \ge U_0(n)$ there exists a large monochromatic subset $W \subseteq [U]$ on which the storage scheme stores every $n$-subset $S \subseteq W$ in a fixed order type and the query strategy behaves as a pure comparison decision tree on $S$, forcing depth at least $\lceil \log_2(n + 1) \rceil$.
 
 ## Sources
 

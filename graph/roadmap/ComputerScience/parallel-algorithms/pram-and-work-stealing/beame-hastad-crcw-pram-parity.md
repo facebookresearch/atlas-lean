@@ -12,6 +12,8 @@ $$
 
 ## Depends on
 
+- [Parity function](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/symmetrization-and-the-approximate-degree-of-par/parity-function.md)
+- [The majority language](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/majority-dec.md)
 - [Priority CRCW step function](../pram-steps-memory-access-legality-and-pointer-ju/step-crcw.md)
 
 ## Proof depends on
@@ -21,7 +23,7 @@ $$
 
 ## Expansion
 
-Add a planned prerequisite page for the $n$-bit Parity function $\oplus_n$ (and link `majority-dec.md` if including Majority). Formalize the Beame–Håstad simulation of a $T$-step Priority CRCW PRAM with $P$ processors by a sequence of decision trees (one per processor state and one per memory cell at each step $t = 0, 1, \dots, T$) under random restrictions $\rho$. Using Håstad's Switching Lemma (`hastad-s-switching-lemma.md`) inductively at each step $t$: show that if every processor and memory cell at step $t - 1$ is computed by a small-depth decision tree (depth $\le d$), then after applying a random restriction leaving a $p$-fraction of variables unset, the read-address and write-resolution functions at step $t$ (encoded as CNFs/DNFs of width $\le d$) collapse back to decision trees of depth $\le d$ with high probability across all $P$ processors and active cells. After $T$ rounds, if $T = o(\log n / \log \log P)$, unset variables remain while the output cell has collapsed to a constant or small decision tree, contradicting that Parity remains non-constant under every restriction with at least one unset variable.
+Add a planned prerequisite page for the $n$-bit Parity function $\oplus_n$. Formalize the Beame–Håstad simulation of a $T$-step Priority CRCW PRAM with $P$ processors by a sequence of decision trees (one per processor state and one per memory cell at each step $t = 0, 1, \dots, T$) under random restrictions $\rho$. Using Håstad's Switching Lemma ([Håstad switching lemma](../../../TheoryOfComputation/circuit-complexity/lower-bounds-for-ac0-circuits/hastad-s-switching-lemma.md)) inductively at each step $t$: show that if every processor and memory cell at step $t - 1$ is computed by a small-depth decision tree (depth $\le d$), then after applying a random restriction leaving a $p$-fraction of variables unset, the read-address and write-resolution functions at step $t$ (encoded as CNFs/DNFs of width $\le d$) collapse back to decision trees of depth $\le d$ with high probability across all $P$ processors and active cells. After $T$ rounds, if $T = o(\log n / \log \log P)$, unset variables remain while the output cell has collapsed to a constant or small decision tree, contradicting that Parity remains non-constant under every restriction with at least one unset variable.
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 Bin Packing admits a polynomial-time approximation algorithm using at most $O(\log^2 \mathrm{OPT})$ additive bins above the optimum, yielding an asymptotic fully polynomial-time approximation scheme (AFPTAS).
 
-**Theorem (Karmarkar and Karp, 1982).** Given $n$ items with rational sizes $s_1, \dots, s_n \in (0, 1]$ (equivalently, positive integer sizes $a_i \le C$ scaled by the bin capacity $C$, matching `packings-and-volume-bound.md`), let $\mathrm{OPT}$ be the minimum number of unit-capacity bins needed to pack all $n$ items. There exists a deterministic polynomial-time algorithm that computes a valid packing using at most
+**Theorem (Karmarkar and Karp, 1982).** Given $n$ items with rational sizes $s_1, \dots, s_n \in (0, 1]$ (equivalently, positive integer sizes $a_i \le C$ scaled by the bin capacity $C$, matching [the bin-packing volume-bound page](packings-and-volume-bound.md)), let $\mathrm{OPT}$ be the minimum number of unit-capacity bins needed to pack all $n$ items. There exists a deterministic polynomial-time algorithm that computes a valid packing using at most
 
 $$
 \mathrm{OPT} + O\!\left(\log^2 \mathrm{OPT}\right)

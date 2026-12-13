@@ -1,4 +1,4 @@
-# Matoušek's simplicial partition theorem and optimal simplex range searching
+# Matoušek's partition theorem: simplicial partitions and near-optimal halfspace range searching
 
 Every finite point set in $\mathbb{R}^d$ admits a balanced simplicial partition with hyperplane crossing number $O(r^{1 - 1/d})$, yielding linear-space simplex range searching data structures with query time $O(n^{1 - 1/d} (\log n)^{O(1)})$.
 
@@ -9,7 +9,8 @@ Every finite point set in $\mathbb{R}^d$ admits a balanced simplicial partition 
 
 ## Depends on
 
-None.
+- [Relatively open simplex in $\mathbb{R}^d$](relatively-open-simplex.md)
+- [Simplicial partition and hyperplane crossing number](simplicial-partition-and-crossing-number.md)
 
 ## Proof depends on
 
@@ -17,7 +18,7 @@ None.
 
 ## Expansion
 
-Add planned definition pages for relatively open simplices and hyperplane arrangements in $\mathbb{R}^d$, plus a planned proof-prerequisite page for Chazelle–Friedman $(1/t)$-cuttings (a decomposition of $\mathbb{R}^d$ into $O(t^d)$ simplices each crossed by at most $|H|/t$ hyperplanes from a test set $H$, built using `epsilon-net-theorem.md`). Prove the Matoušek test-set lemma (a set $Q$ of $O(r^d)$ test hyperplanes controls the maximum crossing number over all hyperplanes in $\mathbb{R}^d$ up to a constant factor), greedily extract cells $(P_i, \Delta_i)$ of size $n/r$ via multiplicative reweighting on $Q$ (each step choosing a simplex of a $(1/t)$-cutting of the reweighted arrangement), and analyze the resulting recursive partition tree for linear-space simplex range searching.
+Add a planned proof-prerequisite page for Chazelle–Friedman $(1/t)$-cuttings (a decomposition of $\mathbb{R}^d$ into $O(t^d)$ simplices each crossed by at most $|H|/t$ hyperplanes from a test set $H$, built using [the $\varepsilon$-net theorem](../../machine-learning/pac-learning/sample-complexity-and-combinatorial-dimensions/vc-sample-complexity-and-epsilon-nets/epsilon-net-theorem.md)). Prove the Matoušek test-set lemma (a set $Q$ of $O(r^d)$ test hyperplanes controls the maximum crossing number over all hyperplanes in $\mathbb{R}^d$ up to a constant factor), greedily extract cells $(P_i, \Delta_i)$ of size $n/r$ via multiplicative reweighting on $Q$ (each step choosing a simplex of a $(1/t)$-cutting of the reweighted arrangement), and analyze the resulting recursive partition tree for linear-space simplex range searching.
 
 ## Sources
 
