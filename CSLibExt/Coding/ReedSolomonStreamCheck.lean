@@ -176,7 +176,7 @@ thirds of the seeds reject.
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §5.4, Exercise 5.24(2), p. 112, asks for streaming detection of a
-full-length $[q,k]_q$ code with success at least $2/3$. Definition 2.3.2 (§2.3, p. 37)
+full-length $[q,k]_q$ Reed–Solomon code with success at least $2/3$. Definition 2.3.2 (§2.3, p. 37)
 identifies a code with its parity-check kernel. Perfect acceptance and at least $2/3$ rejection
 for this checksum with a uniform seed in an extension of size at least $3q$ are proved here,
 not a bit-complexity bound. -/
