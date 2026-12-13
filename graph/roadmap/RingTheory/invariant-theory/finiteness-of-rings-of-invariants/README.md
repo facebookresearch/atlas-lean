@@ -1,5 +1,6 @@
 # Finiteness of rings of invariants
 
+- [Modular cyclic vector invariants](modular-cyclic-vector-invariants/README.md)
 - [Linear change of variables by an invertible matrix](linear-subst.md)
 - [Invariant polynomial of a matrix group](is-invariant.md)
 - [Linear algebraic subgroup of GL_n(C)](is-algebraic.md)
