@@ -70,28 +70,18 @@ $U'' < 0$ and constant elasticity of intertemporal substitution
 $-U'(C)/(C·U''(C)) = 1/η$.
 
 Exactly, along a carbon path $P$ the tipping date has survival function
-$S_P(t) = e^{-\int_0^t H(P(s))\,ds}$ for $t ≥ 0$ whenever $H ∘ P$ is interval-integrable
-on $[0, t]$, and density $f_P(t) = H(P(t))·S_P(t)$. The exact conditional probability of a
-tip in $(t, t+h]$ given no tip by $t$ is $1 - e^{-\int_t^{t+h} H(P(s))\,ds}$; its first-order
-approximation is $H(P(t))·h$, which holds at every $t ≥ 0$ where $H ∘ P$ is continuous, in
-particular along feasible paths when the pre-tip carbon path is continuous. A feasible path
-at $T$ has nonnegative capital, carbon, fossil use and renewables, strictly positive
-consumption on $[0, ∞)$, starts at $K(0) = K_0$ and $P(0) = P_0$, has measurable paths, and
-satisfies the capital and carbon dynamics in integral form
-$K(t) = K_0 + \int_0^t (Q - d_F F - d_X X - C - δK)\,ds$ and
-$P(t) = P_0 + \int_0^t (F/A - γP)\,ds$ for every $t ≥ 0$ with interval-integrable
-right-hand sides, so fossil use, renewables and consumption may jump; fossil use is measured
-in carbon so emissions per unit fall at rate $gBar$ along the balanced growth trajectory.
-A feasible no-tip path satisfies the same conditions with $B = 1$ always. Welfare is
-$W = \int_0^∞ e^{-ρBar·t}U(C(t))\,dt$ when consumption is positive on $[0, ∞)$ and the
-discounted flow is integrable, so utility is only evaluated where it is pinned down. A plan
-gives the followed path for each $T > 0$ plus the no-tip path, all feasible, agreeing across
-dates before the tip. Its expected welfare is
-$EW = \int_0^∞ W(T)f(T)\,dT + (1 - \int_0^∞ f(T)\,dT)·W_{never}$, where $1 - \int f$ is the
-never-tip (survival-at-infinity) probability weighting the welfare of the no-tip path, so
-plans with finite cumulative hazard are valued through their no-tip branch with no
-almost-sure-tip requirement. An optimal plan maximizes expected welfare over all plans; no
-existence of an optimum is asserted.
+$S_P(t) = e^{-\int_0^t H(P(s))\,ds}$ for $t ≥ 0$ whenever $H ∘ P$ is interval-integrable on
+$[0, t]$, and density $f_P(t) = H(P(t))·S_P(t)$. A feasible path at $T$ has nonnegative capital,
+carbon, fossil use and renewables, strictly positive consumption on $[0, ∞)$, starts at
+$K(0) = K_0$ and $P(0) = P_0$, has measurable paths, and satisfies the capital and carbon
+dynamics in integral form $K(t) = K_0 + \int_0^t (Q - d_F F - d_X X - C - δK)\,ds$ and
+$P(t) = P_0 + \int_0^t (F/A - γP)\,ds$ for every $t ≥ 0$ with interval-integrable right-hand
+sides; fossil use is measured in carbon. A feasible no-tip path satisfies the same conditions
+with $B = 1$ always. Welfare is $W = \int_0^∞ e^{-ρBar·t}U(C(t))\,dt$ when consumption is
+positive on $[0, ∞)$ and the discounted flow is integrable. A plan gives the followed path for
+each $T > 0$ plus the no-tip path, all feasible, agreeing across dates before the tip. Its
+expected welfare is $EW = \int_0^∞ W(T)f(T)\,dT + (1 - \int_0^∞ f(T)\,dT)·W_{never}$. An optimal
+plan maximizes expected welfare over all plans.
 
 Nonnegativity, strictly positive consumption, the signs of the initial stocks, hazard
 nonnegativity and continuity, the concavity domains, the constant-returns scaling, twice
