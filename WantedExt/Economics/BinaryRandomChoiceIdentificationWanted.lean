@@ -85,9 +85,9 @@ Formalization notes. Affine `u : ΔX → ℝ` is identified with its Bernoulli u
 utility `∑ s, q s * E[u(f s)]`. The background σ-algebra `H` is an arbitrary `MeasurableSpace`
 parameter, and each `ρ_F` is a measure for
 `MeasurableSpace.generateFrom ({E | MeasurableSet[H] E} ∪ {F})`; Mathlib measures applied to
-arbitrary sets give the outer measure, which is the page's convention for nonmeasurable `G`, so
-tied acts that `H` does not separate can both have outer probability `1`. Signal distributions
-are probability measures on `S → ℝ` supported on beliefs. Finiteness is `Fintype`;
+arbitrary sets give the outer measure, which is the page's convention for nonmeasurable `G`.
+Signal distributions are probability measures on `S → ℝ` supported on beliefs. Finiteness
+is `Fintype`;
 nonemptiness of menus is explicit, as the source requires `ρ_F(F) = 1`.
 
 Source: J. Lu, "Random choice and private information", Econometrica 84(6) (2016), 1983–2027,
