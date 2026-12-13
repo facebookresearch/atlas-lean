@@ -27,7 +27,7 @@ The source's claims beyond the statement above. In contrast with the result abov
 A complete expansion states the steps the proof uses and the facts its corollaries need.
 
 - The construction lemma the corollaries rest on: from a five-pair instance one builds eight matrices in $\mathrm{SL}(4, \mathbb{Z})$ whose generated semigroup contains a diagonal matrix if and only if it contains the identity, and that happens if and only if the instance has a solution. The theorem above states only the last equivalence, so a corollary about diagonal matrices needs this one.
-- The embedding of a group alphabet into the rational quaternions, from P. Bell and I. Potapov, "On the undecidability of the identity correspondence problem and its applications for word and matrix semigroups", *International Journal of Foundations of Computer Science* 21(6):963–978, 2010, doi:[10.1142/S0129054110007660](https://doi.org/10.1142/S0129054110007660), the source's reference [6], which the quaternion corollary needs.
+- The embedding of a group alphabet into the rational quaternions, from P. C. Bell and I. Potapov, "Reachability problems in quaternion matrix and rotation semigroups", *Information and Computation* 206(11):1353–1361, 2008, doi:[10.1016/j.ic.2008.06.004](https://doi.org/10.1016/j.ic.2008.06.004), the preprint's reference [5], which the quaternion corollary needs.
 - The five-pair instances whose solution starts with a designated pair occurring only once, a property the source's closing remark attributes to Neary's instances.
 - The step that turns reaching a designated pair of matrices into reaching the identity, by way of the anti-diagonal entries, which is the source's own technique.
 

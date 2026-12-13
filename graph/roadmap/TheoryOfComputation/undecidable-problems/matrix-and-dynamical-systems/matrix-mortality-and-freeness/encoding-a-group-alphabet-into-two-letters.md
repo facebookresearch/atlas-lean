@@ -20,7 +20,7 @@ The source's claims beyond the statement above. The source states the lemma for 
 
 ## Proof depends on
 
-- That $\{a^n b a^{-n} : n \ge 0\}$ is a Nielsen basis, which Birget and Margolis record in the proof of their Proposition 1.2 and which gives the injectivity above. No page states it.
+- That $\{a^n b a^{-n} : n \ge 0\}$ is a Nielsen basis, which Birget and Margolis record in the proof of their Proposition 1.2 and which gives the injectivity above.
 
 ## Sources
 
