@@ -22,7 +22,7 @@ Leg currents, midpoint potentials and the oriented output voltage of the unloade
 
 An unloaded Wheatstone bridge compares the midpoints of two voltage dividers
 driven by one ideal DC source. The main result,
-`PhyslibExt.Physics.wheatstoneBridge_outputVoltage`, says that with positive
+`WantedExt.Physics.wheatstoneBridge_outputVoltage`, says that with positive
 ohmic arms `A`, `B`, `C`, `D` and a source of arbitrary real voltage `E`, the
 two leg currents are `E / (A + B)` and `E / (C + D)`, the midpoint potentials
 are the drops `E * B / (A + B)` and `E * D / (C + D)` across the bottom arms,
@@ -42,7 +42,7 @@ antisymmetry is a ring identity.
 
 ## ii. Key results
 
-- `PhyslibExt.Physics.wheatstoneBridge_outputVoltage`: leg currents, midpoint
+- `WantedExt.Physics.wheatstoneBridge_outputVoltage`: leg currents, midpoint
   potentials, the oriented output voltage and the equal-arms case of the
   unloaded bridge.
 
@@ -65,7 +65,7 @@ antisymmetry is a ring identity.
 
 public section
 
-namespace PhyslibExt.Physics
+namespace WantedExt.Physics
 
 open PhyslibExt.Circuits.LinearMNAStamping
 open Matrix MathlibExt.Combinatorics.Graph.ArcNetwork
@@ -242,4 +242,4 @@ public theorem wheatstoneBridge_outputVoltage
     exact ⟨hv2eq, hv3eq, by linarith⟩
   exact ⟨hv1, ⟨hi0, hi1⟩, ⟨hi2, hi3⟩, ⟨hv2, hv3⟩, ⟨hv2', hv3'⟩, hVout, hVoutSymm, heq⟩
 
-end PhyslibExt.Physics
+end WantedExt.Physics
