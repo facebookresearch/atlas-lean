@@ -8,10 +8,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Group.ForwardDiff
-public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Topology.Algebra.Ring.Real
+import Mathlib.Topology.Algebra.Polynomial
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Order.Interval.Set.Infinite
 import Mathlib.RingTheory.Polynomial.Pochhammer
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
 /-! # Recognizing polynomials by differences on refining grids -/
@@ -58,18 +60,12 @@ private lemma grid_poly {q : ℕ} (hq : 0 < q) {f : ℝ → ℝ} {d : ℕ}
 
 private lemma grid_dense {D : Set ℕ} (hD : ¬ BddAbove D) :
     Ici (0 : ℝ) ⊆ closure {x : ℝ | ∃ q ∈ D, ∃ k : ℕ, x = k / (q : ℝ)} := by
-  intro x hx; rw [Metric.mem_closure_iff]; intro ε hε
-  obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
+  intro x hx
+  apply mem_closure_of_frequently_of_tendsto (b := Filter.atTop (α := ℕ)) _
+    ((tendsto_nat_floor_mul_div_atTop (a := x) hx).comp tendsto_natCast_atTop_atTop)
+  apply Filter.frequently_atTop.mpr; intro N
   obtain ⟨q, hqD, hq⟩ := not_bddAbove_iff.mp hD N
-  have hq' : 1 / ε < (q : ℝ) := hN.trans (by exact_mod_cast hq)
-  have hp : 0 < (q : ℝ) := (by positivity : 0 < 1 / ε).trans hq'
-  let k := ⌊x*q⌋₊
-  have h₁ : (k : ℝ) ≤ x*q := Nat.floor_le (mul_nonneg hx hp.le)
-  have h₂ : x*q < (k : ℝ) + 1 := Nat.lt_floor_add_one _
-  refine ⟨k / (q : ℝ), ⟨q, hqD, k, rfl⟩, ?_⟩
-  rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr ((div_le_iff₀ hp).mpr h₁)), sub_lt_iff_lt_add]
-  apply (mul_lt_mul_iff_left₀ hp).mp
-  rw [add_mul, div_mul_cancel₀ _ hp.ne']; linarith [(div_lt_iff₀ hε).mp hq']
+  exact ⟨q, hq.le, q, hqD, ⌊x*q⌋₊, rfl⟩
 
 /-- **Polynomial recognition by forward differences on reciprocal-integer grids.** Let $D$ be an
 unbounded set of positive integer denominators, $d\ge0$ an integer, and $f$ continuous on

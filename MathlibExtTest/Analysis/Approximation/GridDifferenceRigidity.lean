@@ -20,10 +20,9 @@ open Set Finset Function Polynomial
 example (P : ℝ[X]) (a x : ℝ) : P.eval x = ∑ j ∈ Finset.range (P.natDegree + 1),
     iteratedDeriv j P.eval a / j.factorial * (x - a)^j := by
   have hd (j : ℕ) : iteratedDeriv j P.eval = (derivative^[j] P).eval := by
-    induction j with
-    | zero => rfl
-    | succ j ih =>
-      rw [iteratedDeriv_succ, ih, iterate_succ_apply']; funext y; exact Polynomial.deriv _
+    have h : Semiconj (fun R : ℝ[X] ↦ R.eval) derivative deriv :=
+      fun R ↦ funext fun y ↦ (R.deriv (x := y)).symm
+    rw [iteratedDeriv_eq_iterate]; exact (h.iterate_right j P).symm
   have ht := (taylor a P).eval_eq_sum_range' (n := P.natDegree + 1)
     (by rw [natDegree_taylor]; omega) (x-a)
   rw [taylor_eval_sub] at ht; rw [ht]; apply sum_congr rfl; intro j _
