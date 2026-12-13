@@ -29,4 +29,4 @@ The proof (Lemma 21 of the supplement) bounds $W_2^2(q, q_t) \le (1 - e^{-t})^2 
 
 ## Sources
 
-- S. Chen, S. Chewi, J. Li, Y. Li, A. Salim and A. R. Zhang, *Sampling is as easy as learning the score: theory for diffusion models with minimal data assumptions*, ICLR 2023, Section 3.2, Lemma 3, p. 7, and Lemma 21 of the supplement with its proof, Appendix E, pp. 27–28. <https://par.nsf.gov/servlets/purl/10502932> In arXiv:2209.11215v3 it is Lemma 20. The source states it with $\varepsilon \ll \sqrt d$, $t \asymp \varepsilon^2/(\sqrt d\,(R \vee \sqrt d))$ and the bounds in items 2 and 3 up to universal constants ($\lesssim$); item 3 is its "for every $t' \ge t$, $q_{t'}$ satisfies Assumption 1 with $L \lesssim d R^2 (R \vee \sqrt d)^2 / \varepsilon^4$", Assumption 1 being that the score is $L$-Lipschitz.
+- S. Chen, S. Chewi, J. Li, Y. Li, A. Salim and A. R. Zhang, *Sampling is as easy as learning the score: theory for diffusion models with minimal data assumptions*, ICLR 2023, Section 3.2, Lemma 3, p. 7, and Lemma 21 of the supplement with its proof, Appendix E, pp. 27–28. <https://par.nsf.gov/servlets/purl/10502932> In arXiv:2209.11215v3 it is Lemma 20.

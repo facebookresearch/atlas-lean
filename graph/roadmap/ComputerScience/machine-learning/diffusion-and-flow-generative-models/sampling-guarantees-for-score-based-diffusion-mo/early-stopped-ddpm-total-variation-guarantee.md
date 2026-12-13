@@ -15,7 +15,7 @@ where $m_2(q_t)^2 = \mathbb{E}_{q_t}[\|x\|^2]$ and $\mathrm{TV}(\mu, \nu) = \sup
 
 ## Remarks
 
-The source's claims beyond the statement above. Corollary 4 states: "Suppose that $q$ is supported on the ball of radius $R \ge 1$. Let $t \asymp \varepsilon_{W_2}^2/(\sqrt d\,(R \vee \sqrt d))$. Then, the output $p_{T-t}$ of DDPM is $\varepsilon_{\mathrm{TV}}$-close in TV to the distribution $q_t$, which is $\varepsilon_{W_2}$-close in $W_2$ to $q$, provided that the step size $h$ is chosen appropriately according to Theorem 2 and $N = \widetilde\Theta\bigl(\frac{d^3 R^4 (R \vee \sqrt d)^4}{\varepsilon_{\mathrm{TV}}^2 \varepsilon_{W_2}^8}\bigr)$ and $\varepsilon_{\mathrm{score}} \le \widetilde O(\varepsilon_{\mathrm{TV}})$" (Section 3.2, p. 7). Its $\widetilde\Theta$ and $\widetilde O$ leave constants and polylogarithmic factors unspecified.
+The source's claims beyond the statement above. Corollary 4 states: "Suppose that $q$ is supported on the ball of radius $R \ge 1$. Let $t \asymp \varepsilon_{W_2}^2/(\sqrt d\,(R \vee \sqrt d))$. Then, the output $p_{T-t}$ of DDPM is $\varepsilon_{\mathrm{TV}}$-close in TV to the distribution $q_t$, which is $\varepsilon_{W_2}$-close in $W_2$ to $q$, provided that the step size $h$ is chosen appropriately according to Theorem 2 and $N = \widetilde\Theta\bigl(\frac{d^3 R^4 (R \vee \sqrt d)^4}{\varepsilon_{\mathrm{TV}}^2 \varepsilon_{W_2}^8}\bigr)$ and $\varepsilon_{\mathrm{score}} \le \widetilde O(\varepsilon_{\mathrm{TV}})$" (Section 3.2, p. 7).
 
 ## Depends on
 

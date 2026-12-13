@@ -19,5 +19,5 @@ The convergence guarantee of Chen et al. for score-based diffusion sampling: the
 - [Bounded Lipschitz metric](bounded-lipschitz-metric.md)
 - [Total variation and Wasserstein bounds on the bounded Lipschitz metric](bounded-lipschitz-metric-upper-bounds.md)
 - [Early-stopped DDPM guarantee in the bounded Lipschitz metric](early-stopped-ddpm-bounded-lipschitz-guarantee.md)
-- [A 1-Lipschitz map does not increase the Wasserstein distance of order 2](wasserstein-two-under-lipschitz-maps.md)
+- [Projection onto a ball does not increase the Wasserstein distance of order 2](projection-onto-a-ball-contracts-w2.md)
 - [Early-stopped DDPM guarantee in Wasserstein distance after projection onto a ball](early-stopped-ddpm-projected-w2-guarantee.md)

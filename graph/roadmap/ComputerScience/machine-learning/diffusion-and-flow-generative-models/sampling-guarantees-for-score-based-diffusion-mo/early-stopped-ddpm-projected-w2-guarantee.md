@@ -10,7 +10,7 @@ where $W_2$ is the [Wasserstein distance of order $2$](../../../../MeasureTheory
 
 ## Remarks
 
-The source's claims beyond the statement above. Corollary 6 states: "Suppose that $q$ is supported on the ball of radius $R \ge 1$. Let $t \asymp \varepsilon_{W_2}^2/(\sqrt d\,(R \vee \sqrt d))$, and let $p_{T-t,R_0}$ denote the output of DDPM at time $T - t$ projected onto $B(0, R_0)$ for $R_0 = \widetilde\Theta(R)$. Then, it holds that $W_2(p_{T-t,R_0}, q) \le \varepsilon$, provided that the step size $h$ is chosen appropriately according to Theorem 2, $N = \widetilde\Theta(d^3 R^8 (R \vee \sqrt d)^4/\varepsilon^{12})$, and $\varepsilon_{\mathrm{score}} \le \widetilde O(\varepsilon_{\mathrm{TV}})$" (Section 3.2, p. 7), and its proof takes "$\varepsilon_{W_2} = \varepsilon/3$, $R_0 = \widetilde\Theta(R)$, and $\varepsilon_{\mathrm{TV}} = \widetilde\Theta(\varepsilon^2/R^2)$" (Appendix B.5, p. 19). Its $\widetilde\Theta$ and $\widetilde O$ leave constants and polylogarithmic factors unspecified.
+The source's claims beyond the statement above. Corollary 6 states: "Suppose that $q$ is supported on the ball of radius $R \ge 1$. Let $t \asymp \varepsilon_{W_2}^2/(\sqrt d\,(R \vee \sqrt d))$, and let $p_{T-t,R_0}$ denote the output of DDPM at time $T - t$ projected onto $B(0, R_0)$ for $R_0 = \widetilde\Theta(R)$. Then, it holds that $W_2(p_{T-t,R_0}, q) \le \varepsilon$, provided that the step size $h$ is chosen appropriately according to Theorem 2, $N = \widetilde\Theta(d^3 R^8 (R \vee \sqrt d)^4/\varepsilon^{12})$, and $\varepsilon_{\mathrm{score}} \le \widetilde O(\varepsilon_{\mathrm{TV}})$" (Section 3.2, p. 7), and its proof takes "$\varepsilon_{W_2} = \varepsilon/3$, $R_0 = \widetilde\Theta(R)$, and $\varepsilon_{\mathrm{TV}} = \widetilde\Theta(\varepsilon^2/R^2)$" (Appendix B.5, p. 19).
 
 ## Depends on
 
@@ -21,7 +21,7 @@ The source's claims beyond the statement above. Corollary 6 states: "Suppose tha
 
 - [Early-stopped DDPM guarantee in total variation for compactly supported data](early-stopped-ddpm-total-variation-guarantee.md)
 - [Triangle inequality for the Wasserstein distance](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-triangle.md)
-- [A 1-Lipschitz map does not increase the Wasserstein distance of order 2](wasserstein-two-under-lipschitz-maps.md)
+- [Projection onto a ball does not increase the Wasserstein distance of order 2](projection-onto-a-ball-contracts-w2.md)
 - [Data-processing inequality for total variation](../../../../InformationTheory/information-inequalities/strong-data-processing-and-dobrushin-s-coefficie/total-variation-dist-comp-le-self.md)
 
 ## Expansion
