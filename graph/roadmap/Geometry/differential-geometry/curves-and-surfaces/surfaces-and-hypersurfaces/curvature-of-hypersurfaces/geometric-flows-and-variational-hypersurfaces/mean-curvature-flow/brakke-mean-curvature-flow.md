@@ -15,7 +15,8 @@ Every classical smooth mean curvature flow satisfies Brakke's inequality with eq
 
 ## Depends on
 
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [First and second variation of hypersurface area and the Jacobi operator](first-and-second-variation-of-hypersurface-area.md)
 - [d-dimensional Hausdorff measure](../../../../../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md)
 

@@ -28,7 +28,8 @@ for all $t \in [0, T_{\mathrm{MCF}})$.
 - [Hamilton's Ricci flow equation](../../../../../differentiable-manifolds/riemannian-geometry/ricci-solitons/ricci-flow-and-perelman-monotonicity/ricci-flow-equation.md)
 - [Scalar curvature and volume evolution along Ricci flow](../../../../../differentiable-manifolds/riemannian-geometry/ricci-solitons/ricci-flow-and-perelman-monotonicity/ricci-flow-curvature-evolution.md)
 - [Mean curvature of the unit sphere](../../level-set-mean-curvature-sphere.md)
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [Evolution of metric, mean curvature, and second fundamental form along MCF](mcf-curvature-evolution.md)
 - [Type I and Type II singularities and self-shrinkers of MCF](mcf-singularity-types-and-self-shrinkers.md)
 
@@ -38,7 +39,8 @@ for all $t \in [0, T_{\mathrm{MCF}})$.
 - [Hamilton–DeTurck short-time existence and uniqueness of Ricci flow](../../../../../differentiable-manifolds/riemannian-geometry/ricci-solitons/ricci-flow-and-perelman-monotonicity/hamilton-deturck-short-time-existence.md)
 - [Scalar curvature and volume evolution along Ricci flow](../../../../../differentiable-manifolds/riemannian-geometry/ricci-solitons/ricci-flow-and-perelman-monotonicity/ricci-flow-curvature-evolution.md)
 - [Mean curvature of the unit sphere](../../level-set-mean-curvature-sphere.md)
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [Evolution of metric, mean curvature, and second fundamental form along MCF](mcf-curvature-evolution.md)
 - [Huisken's backward-heat-kernel monotonicity formula for MCF](huisken-monotonicity-formula.md)
 
