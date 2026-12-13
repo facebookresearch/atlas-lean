@@ -7,3 +7,4 @@
 - [Vénéreau's question on x-preserving automorphisms modulo t squared](nonliftable-xpreserving-reduction-exists.md)
 - [Laplacian on complex polynomials](laplacian.md)
 - [Zhao's vanishing conjecture for quartic forms](conjecture.md)
+- [Polynomial conjugacy of affine maps](polynomial-conjugacy-of-affine-maps/README.md)
