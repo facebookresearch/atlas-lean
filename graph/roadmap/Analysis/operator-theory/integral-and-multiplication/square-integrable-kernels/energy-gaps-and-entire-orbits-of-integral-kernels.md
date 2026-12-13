@@ -3,9 +3,7 @@
 Let $(X,\mu)$ be a $\sigma$-finite measure space with separable $L^2(X,\mu;\mathbb C)$. Let $a:X\to\mathbb R$ be measurable, not necessarily bounded. For real $t$ let $U(t)$ multiply by $e^{-ita(x)}$. Fix a nonzero square-integrable kernel $K(x,y)$, let $T_K$ be its integral operator, and set $\Delta(x,y)=a(x)-a(y)$. Given real $\alpha\le\beta$, the following conditions are equivalent:
 
 1. $\alpha\le\Delta\le\beta$ almost everywhere for the finite measure $d\nu=|K(x,y)|^2\,d(\mu\otimes\mu)$.
-2. $U(t)T_K U(-t)$ extends to an entire function $F$ with values in the Hilbert–Schmidt operators, holomorphic in their norm, and there is $C<\infty$ such that for all $s\ge0$,
-
-   $$\|F(is)\|_{\rm HS}\le C e^{\beta s},\qquad \|F(-is)\|_{\rm HS}\le C e^{-\alpha s}.$$
+2. $U(t)T_K U(-t)$ extends to an entire function $F$ with values in the Hilbert–Schmidt operators, holomorphic in their norm. Some constant $C<\infty$ satisfies both $\|F(is)\|_{\rm HS}\le C e^{\beta s}$ and $\|F(-is)\|_{\rm HS}\le C e^{-\alpha s}$ for every $s\ge0$.
 
 Under these conditions the extension is unique. On the whole lines $t\pm is$ the same bounds hold with the optimal common prefactor $C=\|K\|_2$. The actual edges of the smallest admissible interval are recovered from the two limits
 
