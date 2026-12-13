@@ -38,13 +38,13 @@ def terms {I : Type*} [Fintype I] (w a b c : I → ℝ) :=
   (∑ i,w i*(c i)^2,∑ i,w i*c i*a i*b i,∑ i,w i*(a i)^2*(b i)^2)
 
 /-- **Four replicates certify independence at each visible seed; three cannot do so.**
-Allow nonnegative seed masses and conditionally independent replicates of a binary pair.
-The signed combination of the three readings is zero exactly when every positive-mass
-seed has independent bits. For sharpness, one mixture has parameter $t=±1/8$ equally
-often and the other has $t=0,±1/4$ with weights $3/4,1/8,1/8$. The four-cell law has
-marginals $1/2+t,1/2-t$ and joint positive mass $15/64$. All three-copy cell probabilities
-agree between mixtures, although the first has zero defect and the second has positive
-squared defect. This distinguishes within-seed independence from pooled independence.
+Allow nonnegative masses on finitely many seeds and conditionally independent replicates of a
+binary pair. The signed combination of the three readings is zero exactly when every
+positive-mass seed has independent bits. For sharpness, one mixture has parameter $t=±1/8$
+equally often and the other has $t=0,±1/4$ with weights $3/4,1/8,1/8$. The four-cell law has
+marginals $1/2+t,1/2-t$ and joint positive mass $15/64$. All three-copy cell probabilities agree
+between mixtures, although the first has zero defect and the second has positive squared defect.
+This distinguishes within-seed independence from pooled independence.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5, pairwise independence, pp. 64–65; §3.6, moment calculations, p. 76. Vadhan analyzes
