@@ -16,7 +16,7 @@ The number of tiles $k=4$ and the dimension $n=4$ are fixed; the shapes are the 
 
 ## Proof depends on
 
-- [Tiling 3-space with translates of 5 polycubes is undecidable](tiling-z3-with-5-polycubes-is-undecidable.md)
+- [Five-polycube Wang simulator tiling equivalence](five-polycube-wang-tile-tiling-equivalence.md)
 
 ## Expansion
 
