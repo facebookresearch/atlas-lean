@@ -9,6 +9,7 @@ $(2^k - 2)/k$ irreducible polynomials of prime degree $k$ to choose from.
 - [Monic irreducible polynomials of prime degree over Z2](ncard-monic-irreducible-zmod-two-of-prim.md)
 - [At most deg H / k irreducible factors of degree k](card-filter-dvd-mul-le-nat-degree.md)
 - [The fingerprint error count](card-filter-exists-dvd-mul-le-sum-nat-de.md)
+- [Irreducibility after a cubic substitution](irreducibility-after-a-cubic-substitution/README.md)
 
 ## Related topics
 
