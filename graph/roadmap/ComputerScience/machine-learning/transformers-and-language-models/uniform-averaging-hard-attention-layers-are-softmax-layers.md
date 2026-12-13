@@ -1,10 +1,18 @@
 # Uniform averaging-hard-attention layers are softmax layers
 
-A uniform averaging-hard-attention layer, with $K = Q = 0$, computes the same function as the softmax layer with the same maps $Q$, $K$, $V$ and the same ReLU network $N$. All scores are $0$, and both softmax and averaging hard attention give every one of the $n$ positions the weight $1/n$. Consequently a transformer with only uniform averaging-hard-attention layers is also a softmax attention transformer with the same language, and $\mathrm{NoPE}$-$\mathrm{AHAT}[\mathrm{U}] \subseteq \mathrm{NoPE}$-$\mathrm{SMAT}$, with the same number of layers.
+A uniform averaging-hard-attention layer, with $K = Q = 0$, computes the same function as the softmax layer with the same maps $Q$, $K$, $V$ and the same ReLU network $N$. Consequently a transformer with only uniform averaging-hard-attention layers is also a softmax attention transformer with the same language, and $\mathrm{NoPE}$-$\mathrm{AHAT}[\mathrm{U}] \subseteq \mathrm{NoPE}$-$\mathrm{SMAT}$, with the same number of layers.
 
 ## Depends on
 
 - [Transformers with averaging hard or softmax attention and no positional encoding](nope-transformers-with-averaging-hard-or-softmax-attention.md)
+
+## Proof depends on
+
+None.
+
+## Proof outline
+
+All scores are $0$, and both softmax and averaging hard attention give every one of the $n$ positions the weight $1/n$.
 
 ## Sources
 

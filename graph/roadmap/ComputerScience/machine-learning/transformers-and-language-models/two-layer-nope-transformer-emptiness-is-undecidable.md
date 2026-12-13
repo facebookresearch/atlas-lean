@@ -4,8 +4,6 @@ Given an average-hard-attention transformer with only uniform attention layers, 
 
 Precisely: given a transformer in $\mathrm{NoPE}$-$\mathrm{AHAT}[\mathrm{U}]$ or in $\mathrm{NoPE}$-$\mathrm{SMAT}$ with two attention layers, all its parameters rational, it is undecidable whether its language is empty.
 
-The degree count of the proof is derived here. The source asserts that the zero set of a quadratic system is a semialgebraic language of degree at most $2$ (Appendix B, p. 16). This holds under the Boolean-combination definition, since $q = 0$ if and only if $\neg(q > 0) \wedge \neg(-q > 0)$; the source's own route of Section 3, $-q^2 + 1 > 0$, would double the degree.
-
 ## Depends on
 
 - [Transformers with averaging hard or softmax attention and no positional encoding](nope-transformers-with-averaging-hard-or-softmax-attention.md)
@@ -22,11 +20,7 @@ The degree count of the proof is derived here. The source asserts that the zero 
 
 ## Remarks
 
-**The source's version.** Sälzer, Köcher, Kozachinskiy, Zetzsche and Lin state their Theorem 1.4 (Section 1) as: "Given a $\mathsf{NoPE\text{-}AHAT}[\mathsf{U}]$ or $\mathsf{SMAT}$ (with just two attention layers), it is undecidable whether its language is empty" (italics not reproduced).
-
-**The source's claims beyond the statement above.**
-
-For a single attention layer they state their Theorem B.2 (Appendix B): "$\mathsf{NoPE\text{-}AHAT}[\mathsf{\leq 1}]=\mathsf{NoPE\text{-}AHAT}[\mathsf{\leq 1,U}]=\mathsf{QFPA}$", and continue: "This means, with a single attention layer, NoPE-AHAT can recognize precisely those counting properties expressible using quantifier-free Presburger formulas." They add: "However, we leave open whether $\mathsf{SMAT}$ with one attention layer have a decidable emptiness problem." (Appendix B).
+The source's claims beyond the statement above. "$\mathsf{NoPE\text{-}AHAT}[\mathsf{\leq 1}]=\mathsf{NoPE\text{-}AHAT}[\mathsf{\leq 1,U}]=\mathsf{QFPA}$" (Appendix B, Theorem B.2, printed p. 16); "This means, with a single attention layer, NoPE-AHAT can recognize precisely those counting properties expressible using quantifier-free Presburger formulas." (Appendix B, printed p. 16); and "However, we leave open whether $\mathsf{SMAT}$ with one attention layer have a decidable emptiness problem." (Appendix B, printed p. 17).
 
 ## Sources
 
