@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.AlgebraicGeometry.EllipticCurve.AffineCoordinates
 public import Cslib.Algorithms.Lean.TimeM
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
@@ -139,11 +140,6 @@ theorem doubleAdd_eq {x₁ y₁ x₂ y₂ ℓ₁ x₃ ℓ₂ x₄ y₄ : F} (h�
   rfl
 
 /-! ### Affine doubling and addition -/
-
--- The affine coordinates of a point, and `none` for the point at infinity.
-def coords {W : Affine F} : W.Point → Option (F × F)
-  | .zero => none
-  | .some x y _ => some (x, y)
 
 variable [DecidableEq F]
 
