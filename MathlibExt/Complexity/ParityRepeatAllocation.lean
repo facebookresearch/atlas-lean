@@ -17,13 +17,13 @@ open Finset Set
 open scoped BigOperators
 
 /-- **Even repeat counts can make equal allocation strictly worse for recovering a parity.**
-Each independent fair bit is read through the same channel of accuracy $p>1/2$.
-With $2j+1$ reads its optimal sign advantage is $A_j$: the first gain from an extra
-pair is $2(2p-1)p(1-p)$, and the successive majority gains have the ratio below.
-Independent posterior signs factor the parity advantage. Allocate one read per site
-plus the displayed extra reads. To maximize it, the number of sites with an even
-total must equal the unavoidable budget remainder, and the numbers of effective
-extra pairs must be balanced. In particular equal totals can be strictly suboptimal.
+Each independent fair bit is read through the same channel of accuracy $p>1/2$. With $2j+1$
+reads its optimal sign advantage is $A_j$: the first gain from an extra pair is $2(2p-1)p(1-p)$,
+and the successive majority gains have the ratio below. Independent posterior signs factor the
+parity advantage. Over finitely many sites, allocate one read per site plus the displayed extra
+reads. To maximize it, the number of sites with an even total must equal the unavoidable budget
+remainder, and the numbers of effective extra pairs must be balanced. In particular equal totals
+can be strictly suboptimal.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 2.1, p. 43, defines odd-panel majority. The optimal
