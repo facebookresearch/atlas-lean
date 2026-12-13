@@ -82,7 +82,9 @@ def productHomeomorph (hr : Tendsto r atTop (𝓝 0)) :
 /-- **A coordinate box of bounded sequences is compact exactly when its radii tend to zero.**
 For any sequence of nonnegative real numbers $r_n$, consider all bounded real sequences
 $x$ satisfying $|x_n|\le r_n$ at every coordinate, with the supremum norm. This set is
-compact if and only if $r_n\to0$. In particular, the box with radii $2^{-n}$ is compact.
+compact if and only if $r_n\to0$. In particular, the box with successive radii
+$1/2,1/4,1/8,\ldots$ is compact: the book's first radius is $1/2$, so $r_n=2^{-(n+1)}$
+when indexing from $n=0$.
 
 Source: Compactness of the dyadic box is posed as an exercise in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
@@ -127,11 +129,12 @@ Suppose $r_n>0$ and $r_n\to0$. With the supremum-norm topology, the bounded sequ
 satisfying $|x_n|=r_n$ are homeomorphic to the middle-thirds Cantor set in $[0,1]$.
 The ternary digits $0$ and $2$ specify the negative and positive endpoints respectively.
 
-Source: The case $r_n=2^{-n}$ is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
-V. Kharlamov,
+Source: The existence of a homeomorphism for the radii $1/2,1/4,1/8,\ldots$ is posed as an
+exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§18, Problem 18.5x, p. 99. The Cantor set is defined in §2, p. 15; the general positive
-null-radius version is derived here. -/
+§18, Problem 18.5x, p. 99. The first radius is $1/2$, so $r_n=2^{-(n+1)}$ for $n\ge0$.
+The Cantor set is defined in §2, p. 15. The specified digit-to-sign map and the extension to
+arbitrary positive radii tending to zero are derived here. -/
 def cantorHomeomorph (hr : Tendsto r atTop (𝓝 0)) (h₀ : ∀ n, 0 < r n) :
     cantorSet ≃ₜ endpoints r := by
   let e : (ℕ → Bool) ≃ endpoints r :=
