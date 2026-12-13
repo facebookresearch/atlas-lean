@@ -19,7 +19,7 @@ open Real Finset MeasureTheory
 open scoped BigOperators
 
 /-- **A calibrated winner-lead cutoff identifies absolute rates, not just their ratios.**
-Independent exponential clocks have total rate $T$ and shares $p_i$. Keep the winning
+Finitely many independent exponential clocks have total rate $T$ and shares $p_i$. Keep the winning
 label only when it finishes at least one time unit before the runner-up. Its recorded
 mass is $p_i e^{-T(1-p_i)}$. For positive shares below one, equality of these raw masses
 identifies both the total and all shares. More sharply, if a competing larger total
