@@ -1,26 +1,26 @@
 # Fixation probability of the k-th surviving passenger mutation
 
-In the multi-type birth–death model of a clonal expansion (birth rate $b$, death rate $d$, $\delta = d/b \in (0,1)$, a new neutral passenger in one daughter cell with probability $u$ per division, infinitely many alleles), label the passengers whose lineages survive as $1, 2, \dots$ in order of appearance. Approximate the population sizes at which surviving passengers arise by a Poisson process of rate $u$ on $[0, M]$ with $M \to \infty$, so the $k$-th one arises at a size $z$ with the $\mathrm{Gamma}(k, u)$ density $u(zu)^{k-1}e^{-zu}/(k-1)!$.
+Let $0 < d < b$, $\delta = d/b$, $u > 0$ and let $k \ge 1$ be a natural number. A tumour grows from one cell whose cells divide at rate $b$ and die at rate $d$, one daughter cell receiving a new passenger mutation with probability $u$ at each division. The source approximates the population sizes at which passengers with surviving lineages arise by a Poisson process of rate $u$ on $[0, M]$, $M$ being the final population size, taken large (its integrals run over $[0, \infty)$), and the eventual cell fraction of a surviving passenger that arose beside $z$ other cells by the law $K_\delta(z)$ of the [Eventual fraction of a passenger beside a real number of other cells](../../fraction-kernel.md). In that approximation the law of the eventual fraction $x_k$ of the $k$-th surviving passenger is $\mu$, the [Law of the eventual fraction of the `k`-th surviving passenger](../../kth-fraction-law.md): the mixture of $K_\delta(z)$ over $z$ distributed by the gamma law of shape $k$ and rate $u$. Then:
 
-**Fixation.** The $k$-th surviving passenger reaches frequency one exactly when the lineages of all $z$ other cells die out, which has probability $\delta^z$. Hence
+- **Arrival size.** For every Poisson process of rate $u$ on $[0, \infty)$ on a measure space (in the formal statement, one whose underlying type lies in the lowest type universe), that is, a counting process that is almost surely $0$ at time $0$ and nondecreasing, with independent increments of Poisson law of mean $u(t - s)$ over $(s, t]$, the first time at which it reaches $k$ has the gamma law of shape $k$ and rate $u$, whose density at $z \ge 0$ is $u (z u)^{k-1} e^{-z u}/(k-1)!$.
+- **Fraction beside $z$ other cells.** At every natural $z$, $K_\delta(z)$ is the law of the [Fraction Law](../../fraction-law.md), which for $z \ge 1$ is the law of the eventual fraction of a surviving passenger that arose beside $z$ other cells in the large-time model ([Eventual fraction of a passenger mutation in a birth–death expansion](eventual-fraction-of-a-passenger-mutation-in-a-birth-death-expansion.md)), and the probability that $z$ lineages of the birth–death process, each started from one cell, are all extinct by time $t$ tends to $\delta^z$ as $t \to \infty$. For every real $z \ge 0$, $K_\delta(z)$ is a probability measure with $\Pr[x = 1] = \delta^z$ and $\Pr[x \le \alpha] = 1 - (1 - \alpha(1 - \delta))^z$ for $0 \le \alpha < 1$.
+- **Fixation.** $\mu$ is a probability measure, and the fixation probability of the $k$-th surviving passenger is
 
-$$\rho_k \approx \int_0^\infty \frac{u(zu)^{k-1}e^{-zu}}{(k-1)!}\,\delta^z\,dz = \left(\frac{u}{u-\log\delta}\right)^{k}.$$
+$$\rho_k = \mu\{1\} = \int_0^\infty \frac{u (z u)^{k-1} e^{-z u}}{(k-1)!}\,\delta^z\,dz = \left(\frac{u}{u - \log\delta}\right)^{k}.$$
 
-Fixation of passenger $k$ implies fixation of passengers $1,\dots,k-1$.
+- **Earlier passengers fix too.** Fixation of a passenger implies fixation of each earlier passenger whose lineage survives. In the cell tree of the linear birth–death process with birth rate $b$ and death rate $d$ started from one cell, for every realization of its randomness, a passenger that arose in a cell is carried by that cell and its descendants. Let $c$ and $c'$ be cells, $c$ born strictly before $c'$. If at arbitrarily late times some living cell is $c$ or descends from $c$, and from some time on every living cell is $c'$ or descends from $c'$, then from some time on every living cell is $c$ or descends from $c$.
+- **Frequency distribution.** For $0 \le \alpha < 1$,
 
-**Frequency distribution.** Combining the same Gamma law with the single-mutation law $\Pr[x \le \alpha \mid z] = 1-(1-\alpha(1-\delta))^z$, the cell fraction $x_k$ of the $k$-th surviving passenger satisfies, for $0 < \alpha < 1$,
+$$\Pr[x_k \le \alpha] = \int_0^\infty \frac{u (z u)^{k-1} e^{-z u}}{(k-1)!}\,\bigl(1 - (1 - \alpha(1 - \delta))^z\bigr)\,dz = 1 - \left(1 - \frac{\log\bigl(1 - (1 - \delta)\alpha\bigr)}{u}\right)^{-k},$$
 
-$$\Pr[x_k \le \alpha] \approx 1 - \left(1 - \frac{\log\bigl(1-(1-\delta)\alpha\bigr)}{u}\right)^{-k},$$
+  and $\Pr[x_k \le \alpha] \to 1 - \rho_k$ as $\alpha \to 1$ from below.
+- **Median.** A real $m$ is a median of $x_k$, that is, $\Pr[x_k \le m] \ge 1/2$ and $\Pr[x_k \ge m] \ge 1/2$, if and only if $m = \min\bigl\{1, (1 - e^{u(1 - 2^{1/k})})/(1 - \delta)\bigr\}$.
 
-so $\rho_k = 1 - \lim_{\alpha\uparrow 1}\Pr[x_k \le \alpha]$, and the median fraction is $\min\bigl\{1, (1 - e^{u(1-2^{1/k})})/(1-\delta)\bigr\}$.
+## Remarks
 
-## Depends on
+**The source's claims beyond the statement above.**
 
-- [Eventual fraction of a passenger mutation in a birth–death expansion](eventual-fraction-of-a-passenger-mutation-in-a-birth-death-expansion.md)
-
-## Expansion
-
-$\int_0^\infty u^k z^{k-1} e^{-z(u-\log\delta)}\,dz/(k-1)! = u^k/(u-\log\delta)^k$ is the Gamma moment generating function evaluated at $\log\delta < 0$. The frequency law is the same integral applied to $(1-\alpha(1-\delta))^z = e^{z\log(1-\alpha(1-\delta))}$. With the exome passenger rate $u \approx 0.015$, $\rho_1 \approx 0.04$ at $\delta = 0.72$ but $\rho_1 \approx 0.6$ at $\delta = 0.99$: in slowly growing tumours several clonal passengers can be acquired during the expansion rather than being present in the founding cell.
+Bozic, Gerold and Nowak (2016), Methods, "Probability of fixation of k-th mutation": "Probability that the $k$-th mutation with surviving lineage eventually fixates and becomes present in all cells is approximately given by" Eq. (18), and "Here we use the fact that the population sizes at which mutations with surviving lineage appear can be approximated by a Poisson process on $[0,M]$ with rate $u$ [14], that final population size $M$ is large and that if $k$-th mutation is produced when there are $z$ other cells in the population, it will reach fixation if and only if the lineages of the other $z$ cells die out." Results, "Probability of fixation of new mutations": "Assuming normal mutation rate in the exome we have $u = 0.015$. Thus, in a fast-growing population, in which $\delta$ is significantly smaller than 1, it is unlikely that any new mutation reaches fixation. For example, for $\delta = 0.72$, the probability that the first appearing mutation with surviving lineage reaches fixation is $\rho_1 \approx 0.04$. For $\delta = 0.96$ this probability is $\rho_1 \approx 0.27$. When growth is particularly slow, for example $\delta = 0.99$, the first mutation with surviving lineage has a $\rho_1 \approx 0.6$ chance of fixation, while the second has a $\rho_2 \approx 0.36$ chance and even the fifth can fixate with probability $\rho_5 \approx 0.08$." Results, "Frequency and phylogenies": "For fast growing tumors, $\delta = 0.72$, the median frequencies of the first three surviving mutations are all smaller than 5% (Fig 2A). In contrast, for slow growing tumors, $\delta = 0.99$, the median frequencies of the first three mutations are all greater than 40% (Fig 2B)."
 
 ## Sources
 

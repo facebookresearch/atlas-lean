@@ -42,13 +42,18 @@ open Filter
 /-!
 Source: Y. Kohayakawa (with V. Rödl and E. Tengan), in Combinatorics, Probability and Computing,
 Oberwolfach Reports 3 (2006), no. 48, p. 2914, Problem 1, DOI 10.4171/OWR/2006/48. UnsolvedMath
-record UM-30000603 (`OWR-1386-007`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-30000603 (`OWR-1386-007`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `r̂(P_n)` is the least number of edges of a graph `G` with `G → (P_n)₂`; the two limits are stated
 without it: `r̂(P_n)/n → ∞` says that for every `C` and all large `n` every graph arrowing `P_n` has
 more than `C n` edges, and `r̂(P_n)/n² → 0` that for every `ε > 0` and all large `n` some graph
 arrowing `P_n` has at most `ε n²` edges. Graphs live on `Fin m` for arbitrary `m`; copies need not
 be induced.
+
+Proof note: the proof follows A. Dudek and P. Prałat, "An alternative proof of the linearity of
+the size-Ramsey number of paths", Combinatorics, Probability and Computing 24 (2015), 551–555,
+DOI 10.1017/S096354831400056X (arXiv:1405.1663), Lemma 2.1 and the proof of Theorem 1.1, with a
+counting argument in place of their random graph.
 -/
 
 /-- The edges of `G` that the colouring `c` gives colour `b`, as a graph on the vertices of `G`. -/
@@ -209,8 +214,8 @@ private lemma pathGraph_or_bipartite_hole {V : Type*}
   · exact Or.inl (pathGraph_isContained_of_chain Q hQlen hQnd hQch)
   · exact Or.inr hhole
 
-/-- **Deterministic Beck Reduction**: if `G` on `11 * n` vertices has an edge between every pair of
-disjoint `n`-element vertex sets, then `ArrowsPath G n`. -/
+/-- Two-colour reduction (after Dudek and Prałat): if `G` on `11 * n` vertices has an edge between
+every pair of disjoint `n`-element vertex sets, then `ArrowsPath G n`. -/
 private lemma arrowsPath_of_disjoint_edge {n : ℕ} (G : SimpleGraph (Fin (11 * n)))
     (hex : ∀ X Y : Finset (Fin (11 * n)), Disjoint X Y → X.card = n → Y.card = n →
       ∃ x ∈ X, ∃ y ∈ Y, G.Adj x y) :
@@ -324,8 +329,8 @@ private lemma card_edgeSet_graphOfPairs_le {m E : ℕ} (f : Fin E → Fin m × F
     _ ≤ (Finset.univ : Finset (Fin E)).card := Finset.card_image_le
     _ = E := by simp
 
-/-- **Probabilistic Existence (Beck 1983)**: for every `n ≥ 1`, there exists a graph on `11 * n`
-vertices with at most `2760 * n` edges that arrows `P_n`. -/
+/-- Existence by counting: for every `n ≥ 1`, there exists a graph on `11 * n` vertices with at
+most `2760 * n` edges that arrows `P_n`. -/
 private lemma exists_linear_ramsey_path (n : ℕ) (hn : 1 ≤ n) :
     ∃ G : SimpleGraph (Fin (11 * n)), ArrowsPath G n ∧ G.edgeSet.ncard ≤ 2760 * n := by
   set m := 11 * n
@@ -421,9 +426,11 @@ Resolved false: Beck proved `r̂(P_n) ≤ c n` for an absolute constant `c`, as 
 right after the problem, so `r̂(P_n)/n` stays bounded. Source: Y. Kohayakawa (with V. Rödl and E.
 Tengan), in Combinatorics, Probability and Computing, Oberwolfach Reports 3 (2006), no. 48, p. 2914,
 Problem 1, DOI 10.4171/OWR/2006/48; resolution: J. Beck, On size Ramsey number of paths, trees, and
-circuits. I, J. Graph Theory 7 (1983), 115-129, as quoted in the source (p. 2914): Beck proved
-r̂(P_n) ≤ c n for an absolute constant c; explicit linear-size Ramsey graphs for paths are due to
-Alon and Chung, https://doi.org/10.1002/jgt.3190070115.
+circuits. I, J. Graph Theory 7 (1983), 115-129, https://doi.org/10.1002/jgt.3190070115, as quoted
+in the source (p. 2914): Beck proved r̂(P_n) ≤ c n for an absolute constant c; explicit linear-size
+Ramsey graphs for paths are due to N. Alon and F. R. K. Chung, Explicit construction of linear
+sized tolerant networks, Discrete Mathematics 72 (1988), 15–19,
+https://doi.org/10.1016/0012-365X(88)90189-6.
 -/
 public theorem sizeRamseyPathSuperlinear_refuted : ¬ sizeRamseyPathSuperlinear := by
   intro h
@@ -441,9 +448,10 @@ Resolved true: Beck's bound `r̂(P_n) ≤ c n`, recorded in the source right aft
 `r̂(P_n)/n² ≤ c / n → 0`. Source: Y. Kohayakawa (with V. Rödl and E. Tengan), in Combinatorics,
 Probability and Computing, Oberwolfach Reports 3 (2006), no. 48, p. 2914, Problem 1, DOI
 10.4171/OWR/2006/48; resolution: J. Beck, On size Ramsey number of paths, trees, and circuits. I,
-J. Graph Theory 7 (1983), 115-129, as quoted in the source (p. 2914): Beck proved r̂(P_n) ≤ c n for
-an absolute constant c; explicit linear-size Ramsey graphs for paths are due to Alon and Chung,
-https://doi.org/10.1002/jgt.3190070115.
+J. Graph Theory 7 (1983), 115-129, https://doi.org/10.1002/jgt.3190070115, as quoted in the source
+(p. 2914): Beck proved r̂(P_n) ≤ c n for an absolute constant c; explicit linear-size Ramsey graphs
+for paths are due to N. Alon and F. R. K. Chung, Explicit construction of linear sized tolerant
+networks, Discrete Mathematics 72 (1988), 15–19, https://doi.org/10.1016/0012-365X(88)90189-6.
 -/
 public theorem sizeRamseyPathSubquadratic_holds : sizeRamseyPathSubquadratic := by
   intro ε hε
