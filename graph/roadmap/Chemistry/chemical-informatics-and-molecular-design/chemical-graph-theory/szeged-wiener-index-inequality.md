@@ -18,15 +18,16 @@ Graduate chemical graph theory. The Szeged index was introduced as the cycle-awa
 
 ## Depends on
 
+- [Szeged index](szeged-index.md)
 - [Wiener index of an induced subgraph](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/wiener-connectors/minimum-wiener-connector-wiener-index.md)
 
 ## Proof depends on
 
 - [Wiener index of an induced subgraph](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/wiener-connectors/minimum-wiener-connector-wiener-index.md)
 
-## Expansion
+## Proof sketch
 
-Rewrite $Sz(G)=\sum_{\{x,y\}}N(x,y)$, where $N(x,y)$ is the number of edges $uv$ with $x$ strictly closer to $u$ and $y$ strictly closer to $v$ (or vice versa). Fix a geodesic $x=w_0,\dots,w_d=y$; for each of its $d=d(x,y)$ edges $w_{i}w_{i+1}$ we have $d(x,w_i)=i<i+1=d(x,w_{i+1})$ and symmetrically for $y$, so $N(x,y)\ge d(x,y)$ and $Sz\ge W$. If all blocks are complete, distances are additive along the block-cut tree and an edge $uv$ inside a block separates $x,y$ only if it lies on every geodesic between them, which gives $N=d$. Conversely, the equality case needs a lemma: in a $2$-connected graph $H$ that is not complete there are vertices $x,y$ with $N(x,y)>d(x,y)$. Take an induced path $x z y$ in $H$ (it exists because $H$ is connected and not complete) and a shortest cycle $C$ through it (it exists by $2$-connectivity); if $x,y$ have a second common neighbour $z'$, the edges $xz'$, $z'y$ also separate $x$ from $y$, and otherwise the edge of $C$ antipodal to $z$ supplies the extra separating edge. That this antipodal edge separates $x$ from $y$ needs the shortest such cycle to behave isometrically, which is itself a lemma (taken from the equality analysis of Klavžar, Rajapakse and Gutman) and not assumed here. Since distances inside a block agree with distances in $G$, this makes the inequality strict. Lean ingredients: blocks and the block-cut tree, geodesics, and the double-counting identity for $Sz$.
+Rewrite $Sz(G)=\sum_{\{x,y\}}N(x,y)$, where $N(x,y)$ is the number of edges $uv$ with $x$ strictly closer to $u$ and $y$ strictly closer to $v$ (or vice versa). Fix a geodesic $x=w_0,\dots,w_d=y$; for each of its $d=d(x,y)$ edges $w_{i}w_{i+1}$ we have $d(x,w_i)=i<i+1=d(x,w_{i+1})$ and symmetrically for $y$, so $N(x,y)\ge d(x,y)$ and $Sz\ge W$. If all blocks are complete, distances are additive along the block-cut tree and an edge $uv$ inside a block separates $x,y$ only if it lies on every geodesic between them, which gives $N=d$. Conversely, Klavžar, Rajapakse and Gutman show that a block $H$ of $G$ that is not complete contains vertices $x,y$ with $N(x,y)>d(x,y)$; since every block is an isometric subgraph of $G$, the inequality $Sz(G)\ge W(G)$ is then strict. For example, if $x z y$ is an induced path in $H$ and $x,y$ have a second common neighbour $z'$, then the four edges $xz$, $zy$, $xz'$, $z'y$ all separate $x$ from $y$, so $N(x,y)\ge4>2=d(x,y)$.
 
 ## Sources
 

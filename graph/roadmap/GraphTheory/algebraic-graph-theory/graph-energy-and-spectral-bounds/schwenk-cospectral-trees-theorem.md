@@ -27,4 +27,3 @@ Limb lemma: if $T$ has a vertex $v$ and $T'$ a vertex $v'$ with $\phi(T)=\phi(T'
 ## Sources
 
 - Allen J. Schwenk, *Almost all trees are cospectral*, in *New Directions in the Theory of Graphs* (F. Harary, ed.), Academic Press, 1973, 275–307.
-- Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986. <https://doi.org/10.1007/978-3-642-70982-1>

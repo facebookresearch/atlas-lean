@@ -24,9 +24,9 @@ Undergraduate graph theory and chemical graph theory. Wiener introduced the path
 
 - [Wiener index of an induced subgraph](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/wiener-connectors/minimum-wiener-connector-wiener-index.md)
 
-## Expansion
+## Proof sketch
 
-Write $W(T)=\sum_{\{u,v\}}\sum_{e\in E}[e\in P_{uv}]$ where $P_{uv}$ is the edge set of the unique $u$–$v$ path, and exchange the sums. An edge $e$ lies on $P_{uv}$ exactly when $u$ and $v$ lie in different components of $T-e$: if they were in the same component, that component contains a $u$–$v$ path avoiding $e$, which by uniqueness is $P_{uv}$; conversely, if they lie in different components every $u$–$v$ path uses $e$. Hence edge $e$ is counted by exactly $n_1(e)n_2(e)$ pairs. Lean ingredients: the distance in a tree as the length of the unique path, the two-component decomposition of $T-e$ with vertex counts summing to $n$, and a Fubini-type exchange of finite sums over pairs and edges.
+Write $W(T)=\sum_{\{u,v\}}\sum_{e\in E}[e\in P_{uv}]$ where $P_{uv}$ is the edge set of the unique $u$–$v$ path, and exchange the sums. An edge $e$ lies on $P_{uv}$ exactly when $u$ and $v$ lie in different components of $T-e$: if they were in the same component, that component contains a $u$–$v$ path avoiding $e$, which by uniqueness is $P_{uv}$; conversely, if they lie in different components every $u$–$v$ path uses $e$. Hence edge $e$ is counted by exactly $n_1(e)n_2(e)$ pairs.
 
 ## Sources
 

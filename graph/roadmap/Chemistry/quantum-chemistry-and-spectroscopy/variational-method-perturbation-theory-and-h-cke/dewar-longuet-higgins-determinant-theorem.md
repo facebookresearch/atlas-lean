@@ -24,11 +24,11 @@ None.
 
 None.
 
-## Expansion
+## Proof sketch
 
-With $A=\begin{pmatrix}0&B\\B^{\mathsf T}&0\end{pmatrix}$ and $B$ of size $n/2$, $\det A=(-1)^{n/2}(\det B)^2$ (swap the two block columns), and $\det B=\sum_\sigma\operatorname{sgn}\sigma\prod_iB_{i\sigma(i)}=K_+-K_-$ since the nonzero terms are exactly the perfect matchings. For the plane case: the symmetric difference of two perfect matchings $M,M'$ is a disjoint union of $M$-alternating cycles, and $\sigma_{M'}\sigma_M^{-1}$ has a cycle of length $\ell$ for each alternating cycle of length $2\ell$, so the signs agree iff each such cycle has length $\equiv2\pmod4$. By Euler's formula applied to a cycle $C$ and its interior, if every bounded face has length $\equiv2\pmod4$ then $|C|\equiv2+2i\pmod4$, where $i$ is the number of vertices strictly inside $C$; for an alternating cycle the interior vertices are matched among themselves (planarity), so $i$ is even and $|C|\equiv2\pmod4$. Lean ingredients: block determinants, the permutation expansion, symmetric differences of matchings, and Euler's formula for plane graphs.
+With $A=\begin{pmatrix}0&B\\B^{\mathsf T}&0\end{pmatrix}$ and $B$ of size $n/2$, $\det A=(-1)^{n/2}(\det B)^2$ (swap the two block columns), and $\det B=\sum_\sigma\operatorname{sgn}\sigma\prod_iB_{i\sigma(i)}=K_+-K_-$ since the nonzero terms are exactly the perfect matchings. For the plane case: the symmetric difference of two perfect matchings $M,M'$ is a disjoint union of $M$-alternating cycles, and $\sigma_{M'}\sigma_M^{-1}$ has a cycle of length $\ell$ for each alternating cycle of length $2\ell$, so the signs agree iff each such cycle has length $\equiv2\pmod4$. By Euler's formula applied to a cycle $C$ and its interior, if every bounded face has length $\equiv2\pmod4$ then $|C|\equiv2+2i\pmod4$, where $i$ is the number of vertices strictly inside $C$; for an alternating cycle the interior vertices are matched among themselves (planarity), so $i$ is even and $|C|\equiv2\pmod4$.
 
 ## Sources
 
 - Michael James Stewart Dewar and Hugh Christopher Longuet-Higgins, *The correspondence between the resonance and molecular orbital theories*, Proceedings of the Royal Society of London. Series A. Mathematical and Physical Sciences 214(1119) (1952) 482–493. <https://doi.org/10.1098/rspa.1952.0184>
-- Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986. <https://doi.org/10.1007/978-3-642-70982-1>
+- Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986, Ch. 6, *Special Molecular Graphs*, pp. 46–66. <https://doi.org/10.1007/978-3-642-70982-1>

@@ -14,17 +14,17 @@ Graduate chemical graph theory. The right-hand side was introduced as the quasi-
 
 ## Depends on
 
-- [Weighted Laplacian of a multigraph](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
-- [Effective resistance](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance.md)
+- [Weighted Laplacian of a multigraph](../part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
+- [Effective resistance](../part-01/effective-resistance-and-electrical-networks/effective-resistance.md)
 
 ## Proof depends on
 
-- [Weighted Laplacian of a multigraph](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
-- [Effective resistance](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance.md)
+- [Weighted Laplacian of a multigraph](../part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
+- [Effective resistance](../part-01/effective-resistance-and-electrical-networks/effective-resistance.md)
 
-## Expansion
+## Proof sketch
 
-Let $u_1=n^{-1/2}\mathbf 1,u_2,\dots,u_n$ be an orthonormal eigenbasis of $L$; then $L^{+}=\sum_{i\ge2}\mu_i^{-1}u_iu_i^{\mathsf T}$, $L^{+}\mathbf 1=0$ and $\operatorname{tr}L^{+}=\sum_{i\ge2}\mu_i^{-1}$. Summing over ordered pairs, $\sum_{x,y}(e_x-e_y)^{\mathsf T}L^{+}(e_x-e_y)=2n\operatorname{tr}L^{+}-2\,\mathbf 1^{\mathsf T}L^{+}\mathbf 1=2n\operatorname{tr}L^{+}$, and dividing by $2$ for unordered pairs gives the claim. Lean ingredients: the spectral decomposition of the real symmetric Laplacian, the pseudoinverse formula for effective resistance on a connected graph, and the kernel $\ker L=\mathbb R\mathbf 1$.
+Let $u_1=n^{-1/2}\mathbf 1,u_2,\dots,u_n$ be an orthonormal eigenbasis of $L$; then $L^{+}=\sum_{i\ge2}\mu_i^{-1}u_iu_i^{\mathsf T}$, $L^{+}\mathbf 1=0$ and $\operatorname{tr}L^{+}=\sum_{i\ge2}\mu_i^{-1}$. Summing over ordered pairs, $\sum_{x,y}(e_x-e_y)^{\mathsf T}L^{+}(e_x-e_y)=2n\operatorname{tr}L^{+}-2\,\mathbf 1^{\mathsf T}L^{+}\mathbf 1=2n\operatorname{tr}L^{+}$, and dividing by $2$ for unordered pairs gives the claim.
 
 ## Sources
 

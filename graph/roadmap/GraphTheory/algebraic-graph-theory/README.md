@@ -8,6 +8,7 @@ Graphs studied through groups and matrices: Cayley and vertex-transitive graphs,
 - [Random walks on regular graphs](random-walks-on-regular-graphs/README.md)
 - [Spectral expansion and connectivity](spectral-expansion-and-connectivity/README.md)
 - [Bourgain–Gamburd spectral expansion in $\mathrm{SL}_2(\mathbb{F}_p)$](bourgain-gamburd-spectral-expansion/README.md)
+- [Graph energy and spectral bounds](graph-energy-and-spectral-bounds/README.md)
 
 ## [Part 1 of 2](part-01/README.md)
 

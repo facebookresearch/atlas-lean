@@ -14,17 +14,17 @@ Graduate quantum chemistry. In Hückel theory the total $\pi$-electron energy of
 
 ## Depends on
 
-None.
+- [Graph energy](graph-energy.md)
 
 ## Proof depends on
 
 None.
 
-## Expansion
+## Proof sketch
 
-Upper bound: Cauchy–Schwarz gives $E^2\le n\sum_i\lambda_i^2=n\operatorname{tr}A^2=2mn$, with equality iff all $|\lambda_i|$ equal some $c$. Then $A^2=c^2I$: every vertex has degree $c^2$ and distinct vertices have no common neighbour, which forces degree $0$ or $1$ everywhere, i.e. $m=0$ or $\tfrac n2K_2$. Lower bound: $E^2=\sum_i\lambda_i^2+\sum_{i\ne j}|\lambda_i||\lambda_j|=2m+\sum_{i\ne j}|\lambda_i\lambda_j|$, and AM–GM over the $n(n-1)$ ordered pairs gives $\sum_{i\ne j}|\lambda_i\lambda_j|\ge n(n-1)\big(\prod_i|\lambda_i|^{2(n-1)}\big)^{1/(n(n-1))}=n(n-1)|\det A|^{2/n}$. For $n\le2$ the AM–GM step is an identity. For $n\ge3$ equality needs all pairwise products equal; if one $\lambda_i$ vanishes all products vanish, so at most one eigenvalue is nonzero and $\operatorname{tr}A=0$ gives $m=0$; otherwise all $|\lambda_i|$ are equal and the upper-bound analysis applies. Lean ingredients: $\operatorname{tr}A^2=2m$, Cauchy–Schwarz and AM–GM on finite families, and $\det A=\prod\lambda_i$.
+Upper bound: Cauchy–Schwarz gives $E^2\le n\sum_i\lambda_i^2=n\operatorname{tr}A^2=2mn$, with equality iff all $|\lambda_i|$ equal some $c$. Then $A^2=c^2I$: every vertex has degree $c^2$ and distinct vertices have no common neighbour, which forces degree $0$ or $1$ everywhere, i.e. $m=0$ or $\tfrac n2K_2$. Lower bound: $E^2=\sum_i\lambda_i^2+\sum_{i\ne j}|\lambda_i||\lambda_j|=2m+\sum_{i\ne j}|\lambda_i\lambda_j|$, and AM–GM over the $n(n-1)$ ordered pairs gives $\sum_{i\ne j}|\lambda_i\lambda_j|\ge n(n-1)\big(\prod_i|\lambda_i|^{2(n-1)}\big)^{1/(n(n-1))}=n(n-1)|\det A|^{2/n}$. For $n\le2$ the AM–GM step is an identity. For $n\ge3$ equality needs all pairwise products equal; if one $\lambda_i$ vanishes all products vanish, so at most one eigenvalue is nonzero and $\operatorname{tr}A=0$ gives $m=0$; otherwise all $|\lambda_i|$ are equal and the upper-bound analysis applies.
 
 ## Sources
 
 - B. J. McClelland, *Properties of the Latent Roots of a Matrix: The Estimation of π-Electron Energies*, The Journal of Chemical Physics 54(2) (1971) 640–643. <https://doi.org/10.1063/1.1674889>
-- Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986. <https://doi.org/10.1007/978-3-642-70982-1>
+- Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986, Ch. 12, *Thermodynamic Stability of Conjugated Molecules*, pp. 135–154. <https://doi.org/10.1007/978-3-642-70982-1>

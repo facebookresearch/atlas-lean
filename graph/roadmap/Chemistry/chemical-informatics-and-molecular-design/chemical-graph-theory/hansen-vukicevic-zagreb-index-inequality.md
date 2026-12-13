@@ -24,12 +24,12 @@ None.
 
 None.
 
-## Expansion
+## Proof sketch
 
-Write $M_2/m-M_1/n$ as an average over edges and vertices and reduce to the degree-pair counts $m_{ij}=|\{uv\in E:\{d_u,d_v\}=\{i,j\}\}|$: since $M_1=\sum_{uv\in E}(d_u+d_v)$ and $n=n_0+\sum_{uv\in E}(1/d_u+1/d_v)$ with $n_0$ the number of isolated vertices, the claim becomes $\big(\sum_{i\le j}m_{ij}(i+j)\big)\big(\sum_{i\le j}m_{ij}\big)\le\big(\sum_{i\le j}m_{ij}\,ij\big)\big(n_0+\sum_{i\le j}m_{ij}(1/i+1/j)\big)$, an inequality between two quadratic forms in the nonnegative counts $m_{ij}$; the term $n_0$ only strengthens the right-hand side. For maximum degree at most $4$ only the ten pairs $1\le i\le j\le4$ occur, and the missing lemma is that the difference of the two forms is nonnegative on the nonnegative orthant for these pairs (a finite check of pairwise coefficient sums). Lean ingredients: the degree-pair reformulation and a finite check of the coefficient inequalities for degrees at most $4$. The equality cases stated are direct computations ($M_1/n=ab=M_2/m$ for $(a,b)$-semiregular bipartite graphs).
+Write $M_2/m-M_1/n$ as an average over edges and vertices and reduce to the degree-pair counts $m_{ij}=|\{uv\in E:\{d_u,d_v\}=\{i,j\}\}|$: since $M_1=\sum_{uv\in E}(d_u+d_v)$ and $n=n_0+\sum_{uv\in E}(1/d_u+1/d_v)$ with $n_0$ the number of isolated vertices, the claim becomes $\big(\sum_{i\le j}m_{ij}(i+j)\big)\big(\sum_{i\le j}m_{ij}\big)\le\big(\sum_{i\le j}m_{ij}\,ij\big)\big(n_0+\sum_{i\le j}m_{ij}(1/i+1/j)\big)$, an inequality between two quadratic forms in the nonnegative counts $m_{ij}$; the term $n_0$ only strengthens the right-hand side. Writing $s_{ij}=1/i+1/j$, the coefficient of $m_{ij}m_{kl}$ in the right-hand side minus the left-hand side (with $n_0=0$) is $ij\,s_{kl}+kl\,s_{ij}-(i+j)-(k+l)$ for distinct pairs and $ij\,s_{ij}-(i+j)=0$ for equal ones. For maximum degree at most $4$ only the ten pairs $1\le i\le j\le4$ occur, and checking the $45$ distinct products shows every such coefficient is nonnegative, so the difference is nonnegative for all nonnegative counts. With degree $5$ allowed the coefficient of $m_{15}m_{22}$ is $-1/5$, which the counterexample $K_{1,5}\cup K_3$ realizes. The equality cases stated are direct computations ($M_1/n=ab=M_2/m$ for $(a,b)$-semiregular bipartite graphs).
 
 ## Sources
 
 - Pierre Hansen and Damir Vukičević, *Comparing the Zagreb indices*, Croatica Chemica Acta 80(2) (2007) 165–168.
 - Lingli Sun and Ting Chen, *Comparing the Zagreb indices for graphs with small difference between the maximum and minimum degrees*, Discrete Applied Mathematics 157(7) (2009) 1650–1654. <https://doi.org/10.1016/j.dam.2008.10.007>
-- Sanja Stevanović, *On a Relation Between the Zagreb Indices*, Croatica Chemica Acta (2011) 17–19. <https://doi.org/10.5562/cca1579>
+- Sanja Stevanović, *On a Relation Between the Zagreb Indices*, Croatica Chemica Acta 84(1) (2011) 17–19. <https://doi.org/10.5562/cca1579>

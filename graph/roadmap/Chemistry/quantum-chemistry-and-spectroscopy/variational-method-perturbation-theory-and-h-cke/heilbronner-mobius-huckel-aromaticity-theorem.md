@@ -10,21 +10,20 @@ Fill $q$ electrons ($0\le q\le2N$) into levels in increasing energy, two per orb
 
 ## Context
 
-Graduate organic and quantum chemistry. Heilbronner's analysis of twisted annulenes is the origin of Möbius aromaticity and of the Hückel/Möbius selection rules for pericyclic transition states. The even Hückel ring case is the [Hückel cycle pairing](../../quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-cycle-pairing.md) situation.
+Graduate organic and quantum chemistry. Heilbronner's analysis of twisted annulenes is the origin of Möbius aromaticity and of the Hückel/Möbius selection rules for pericyclic transition states. The even Hückel ring case is the [Hückel cycle pairing](huckel-cycle-pairing.md) situation.
 
 ## Depends on
 
-- [Hückel matrix of a graph](../../quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-matrix.md)
+- [Hückel matrix of a graph](huckel-matrix.md)
 
 ## Proof depends on
 
-- [Hückel matrix of a graph](../../quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-matrix.md)
+- [Hückel matrix of a graph](huckel-matrix.md)
 
-## Expansion
+## Proof sketch
 
-The Hückel $A$ is a circulant with eigenvectors $(\omega^{kr})_r$, $\omega=e^{2\pi\mathrm i/N}$; the Möbius $A$ has eigenvectors $(\zeta^{(2k+1)r})_r$ with $\zeta=e^{\pi\mathrm i/N}$, since the phase $\zeta^{(2k+1)N}=-1$ absorbs the inverted bond. Degeneracies: $\cos(2\pi k/N)$ takes each value for $k$ and $N-k$, simple only at $k=0$ and (even $N$) $k=N/2$; $\cos((2k+1)\pi/N)$ pairs $k$ with $N-1-k$, simple only at $2k+1=N$ (odd $N$). Listing levels by increasing energy (decreasing cosine since $\beta<0$), cumulative capacities are $2,6,10,\dots$ ending with $2N$ in the Hückel case and $4,8,\dots$ ending with $2N$ in the Möbius case, which gives the closed-shell criteria. A zero cosine needs $4k=N$ or $3N$ (Hückel) or $2(2k+1)=N$ or $3N$ (Möbius). Lean ingredients: circulant and skew-circulant diagonalization, the cosine level ordering, and the switching similarity for sign-inverted bonds.
+The Hückel $A$ is a circulant with eigenvectors $(\omega^{kr})_r$, $\omega=e^{2\pi\mathrm i/N}$; the Möbius $A$ has eigenvectors $(\zeta^{(2k+1)r})_r$ with $\zeta=e^{\pi\mathrm i/N}$, since the phase $\zeta^{(2k+1)N}=-1$ absorbs the inverted bond. Degeneracies: $\cos(2\pi k/N)$ takes each value for $k$ and $N-k$, simple only at $k=0$ and (even $N$) $k=N/2$; $\cos((2k+1)\pi/N)$ pairs $k$ with $N-1-k$, simple only at $2k+1=N$ (odd $N$). Listing levels by increasing energy (decreasing cosine since $\beta<0$), cumulative capacities are $2,6,10,\dots$ ending with $2N$ in the Hückel case and $4,8,\dots$ ending with $2N$ in the Möbius case, which gives the closed-shell criteria. A zero cosine needs $4k=N$ or $3N$ (Hückel) or $2(2k+1)=N$ or $3N$ (Möbius).
 
 ## Sources
 
 - E. Heilbronner, *Hückel molecular orbitals of Möbius-type conformations of annulenes*, Tetrahedron Letters 5(29) (1964) 1923–1928. <https://doi.org/10.1016/s0040-4039(01)89474-0>
-- Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986. <https://doi.org/10.1007/978-3-642-70982-1>

@@ -8,4 +8,3 @@ Chemical representations, molecular comparison and generative design, and chemis
 - [Generative models of chemical space](generative-molecular-models/README.md)
 - [Autonomous experiment planning](autonomous-experiment-planning/README.md)
 - [Chemical graph theory](chemical-graph-theory/README.md)
-- [Spectral molecular graph theory](spectral-molecular-graph-theory/README.md)

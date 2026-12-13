@@ -14,18 +14,18 @@ Graduate quantum chemistry. In Hückel theory the most branched acyclic polyene 
 
 ## Depends on
 
-None.
+- [Graph energy](graph-energy.md)
 
 ## Proof depends on
 
 - [Coulson's integral formula for total π-electron energy](coulson-integral-formula-for-pi-electron-energy.md)
 - [Sachs' coefficient theorem for molecular characteristic polynomials](sachs-coefficient-theorem.md)
 
-## Expansion
+## Proof sketch
 
-For a tree, Sachs' theorem gives $\phi(T,x)=\sum_k(-1)^km(T,k)x^{n-2k}$, and Coulson's real integral formula becomes $E(T)=\frac2\pi\int_0^\infty x^{-2}\ln\big(\sum_km(T,k)x^{2k}\big)dx$. Hence if $m(T,k)\le m(T',k)$ for all $k$, then $E(T)\le E(T')$, strictly if some inequality is strict. All trees share $m(T,0)=1$ and $m(T,1)=n-1$; the star has $m(K_{1,n-1},k)=0$ for $k\ge2$, and every non-star tree has $m(T,2)>0$. For the path, induction with the recursion $m(T,k)=m(T-v,k)+m(T-u-v,k-1)$ for a leaf $v$ with neighbour $u$ shows $m(T,k)\le m(P_n,k)$ for all $k$; strictness for $T\not\cong P_n$ comes from $m(T,2)=\binom{n-1}2-\sum_v\binom{d_v}2$, as the path uniquely minimizes $\sum_vd_v^2$ among trees. Lean ingredients: the forest case of Sachs' theorem, Coulson's formula, monotonicity of the integrand in the coefficients, and the matching recursion.
+For a tree, Sachs' theorem gives $\phi(T,x)=\sum_k(-1)^km(T,k)x^{n-2k}$, and Coulson's real integral formula becomes $E(T)=\frac2\pi\int_0^\infty x^{-2}\ln\big(\sum_km(T,k)x^{2k}\big)dx$. Hence if $m(T,k)\le m(T',k)$ for all $k$, then $E(T)\le E(T')$, strictly if some inequality is strict. All trees share $m(T,0)=1$ and $m(T,1)=n-1$; the star has $m(K_{1,n-1},k)=0$ for $k\ge2$, and every non-star tree has $m(T,2)>0$. For the path, induction with the recursion $m(T,k)=m(T-v,k)+m(T-u-v,k-1)$ for a leaf $v$ with neighbour $u$ shows $m(T,k)\le m(P_n,k)$ for all $k$; strictness for $T\not\cong P_n$ comes from $m(T,2)=\binom{n-1}2-\sum_v\binom{d_v}2$, as the path uniquely minimizes $\sum_vd_v^2$ among trees.
 
 ## Sources
 
 - Ivan Gutman, *Acyclic systems with extremal Hückel π-electron energy*, Theoretica Chimica Acta 45(2) (1977) 79–87. <https://doi.org/10.1007/bf00552542>
-- Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986. <https://doi.org/10.1007/978-3-642-70982-1>
+- Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986, Ch. 12, *Thermodynamic Stability of Conjugated Molecules*, pp. 135–154. <https://doi.org/10.1007/978-3-642-70982-1>

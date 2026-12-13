@@ -14,19 +14,18 @@ Graduate quantum chemistry. The alternation of polarizability signs underlies th
 
 ## Depends on
 
-- [Hückel matrix of a graph](../../quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-matrix.md)
+- [Hückel matrix of a graph](huckel-matrix.md)
 - [Coulson–Rushbrooke pairing theorem for alternant hydrocarbons](coulson-rushbrooke-pairing-theorem.md)
 
 ## Proof depends on
 
-- [Hückel matrix of a graph](../../quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-matrix.md)
+- [Hückel matrix of a graph](huckel-matrix.md)
 - [Coulson–Rushbrooke pairing theorem for alternant hydrocarbons](coulson-rushbrooke-pairing-theorem.md)
 
-## Expansion
+## Proof sketch
 
-First-order perturbation of the occupied spectral projection gives $\pi_{rs}=4\sum_{j\,\mathrm{occ}}\sum_{k\,\mathrm{empty}}c_{jr}c_{js}c_{kr}c_{ks}/(E_j-E_k)$ with $E=\alpha+\lambda\beta$; the occupied orbitals are those with $\lambda>0$ and $E_j-E_k=\beta(\lambda_j-\lambda_k)$. By Coulson–Rushbrooke pairing the empty orbitals are $Dc_{j'}$ with eigenvalue $-\lambda_{j'}$, so $\pi_{rs}=\frac{4\varepsilon_r\varepsilon_s}{\beta}\sum_{j,j'\,\mathrm{occ}}\frac{x_jx_{j'}}{\lambda_j+\lambda_{j'}}$ with $x_j=c_{jr}c_{js}$, and $\frac1{\lambda_j+\lambda_{j'}}=\int_0^\infty e^{-t(\lambda_j+\lambda_{j'})}dt$ turns the double sum into $\int_0^\infty(\sum_jx_je^{-t\lambda_j})^2dt=\int_0^\infty((e^{-tA}P_+)_{rs})^2dt\ge0$. It vanishes iff the exponential sum vanishes identically, i.e. iff $(Q_\mu)_{rs}=0$ for each positive $\mu$; for $r=s$ the diagonal entries $(Q_\mu)_{rr}$ sum to $\tfrac12$ by uniform charge, so some is positive. Lean ingredients: analytic dependence of spectral projections on a gapped Hermitian family and its first-order formula, the pairing theorem, and the Laplace-transform identity.
+First-order perturbation of the occupied spectral projection gives $\pi_{rs}=4\sum_{j\,\mathrm{occ}}\sum_{k\,\mathrm{empty}}c_{jr}c_{js}c_{kr}c_{ks}/(E_j-E_k)$ with $E=\alpha+\lambda\beta$; the occupied orbitals are those with $\lambda>0$ and $E_j-E_k=\beta(\lambda_j-\lambda_k)$. By Coulson–Rushbrooke pairing the empty orbitals are $Dc_{j'}$ with eigenvalue $-\lambda_{j'}$, so $\pi_{rs}=\frac{4\varepsilon_r\varepsilon_s}{\beta}\sum_{j,j'\,\mathrm{occ}}\frac{x_jx_{j'}}{\lambda_j+\lambda_{j'}}$ with $x_j=c_{jr}c_{js}$, and $\frac1{\lambda_j+\lambda_{j'}}=\int_0^\infty e^{-t(\lambda_j+\lambda_{j'})}dt$ turns the double sum into $\int_0^\infty(\sum_jx_je^{-t\lambda_j})^2dt=\int_0^\infty((e^{-tA}P_+)_{rs})^2dt\ge0$. It vanishes iff the exponential sum vanishes identically, i.e. iff $(Q_\mu)_{rs}=0$ for each positive $\mu$; for $r=s$ the diagonal entries $(Q_\mu)_{rr}$ sum to $\tfrac12$ by uniform charge, so some is positive.
 
 ## Sources
 
 - Charles Alfred Coulson and Hugh Christopher Longuet-Higgins, *The electronic structure of conjugated systems I. General theory*, Proceedings of the Royal Society of London. Series A. Mathematical and Physical Sciences 191(1024) (1947) 39–60. <https://doi.org/10.1098/rspa.1947.0102>
-- Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986. <https://doi.org/10.1007/978-3-642-70982-1>

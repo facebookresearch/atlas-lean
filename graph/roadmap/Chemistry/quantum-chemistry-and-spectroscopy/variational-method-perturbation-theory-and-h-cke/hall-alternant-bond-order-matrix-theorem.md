@@ -18,18 +18,17 @@ Graduate quantum chemistry. Hall expressed all Hückel bond orders of an alterna
 
 ## Depends on
 
-- [Hückel matrix of a graph](../../quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-matrix.md)
+- [Hückel matrix of a graph](huckel-matrix.md)
 - [Coulson–Rushbrooke pairing theorem for alternant hydrocarbons](coulson-rushbrooke-pairing-theorem.md)
 
 ## Proof depends on
 
 - [Coulson–Rushbrooke pairing theorem for alternant hydrocarbons](coulson-rushbrooke-pairing-theorem.md)
 
-## Expansion
+## Proof sketch
 
-Since $P_++P_0+P_-=I$, $2P_++P_0=I+(P_+-P_-)$. Write $\operatorname{sgn}(A)=A\,g(A^2)$ with $g(t)=t^{-1/2}$ for $t>0$ and $g(0)=0$ (spectral calculus); $A^2$ is block diagonal and $A$ is block anti-diagonal in the order $V_+,V_-$, so $\operatorname{sgn}(A)$ is block anti-diagonal, giving zero same-parity bond orders and unit charges (the Coulson–Rushbrooke pairing $D\operatorname{sgn}(A)D=-\operatorname{sgn}(A)$ is the same fact). If $A$ is nonsingular then $P_0=0$, $g(A^2)=(A^2)^{-1/2}$, and $(P/2)^2=P_+^2=P_+$. The block formula follows from $A^2=\operatorname{diag}(BB^{\mathsf T},B^{\mathsf T}B)$ with $B$ square and invertible. Lean ingredients: continuous functional calculus for real symmetric matrices, spectral projections, and block-matrix bookkeeping for bipartite adjacency matrices.
+Since $P_++P_0+P_-=I$, $2P_++P_0=I+(P_+-P_-)$. Write $\operatorname{sgn}(A)=A\,g(A^2)$ with $g(t)=t^{-1/2}$ for $t>0$ and $g(0)=0$ (spectral calculus); $A^2$ is block diagonal and $A$ is block anti-diagonal in the order $V_+,V_-$, so $\operatorname{sgn}(A)$ is block anti-diagonal, giving zero same-parity bond orders and unit charges (the Coulson–Rushbrooke pairing $D\operatorname{sgn}(A)D=-\operatorname{sgn}(A)$ is the same fact). If $A$ is nonsingular then $P_0=0$, $g(A^2)=(A^2)^{-1/2}$, and $(P/2)^2=P_+^2=P_+$. The block formula follows from $A^2=\operatorname{diag}(BB^{\mathsf T},B^{\mathsf T}B)$ with $B$ square and invertible.
 
 ## Sources
 
 - G. G. Hall, *The bond orders of alternant hydrocarbon molecules*, Proceedings of the Royal Society of London. Series A. Mathematical and Physical Sciences 229(1177) (1955) 251–259. <https://doi.org/10.1098/rspa.1955.0085>
-- Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986. <https://doi.org/10.1007/978-3-642-70982-1>

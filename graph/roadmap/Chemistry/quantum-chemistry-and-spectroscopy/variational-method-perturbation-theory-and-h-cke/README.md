@@ -51,3 +51,12 @@
 
 - [Factorization of the two-orbital secular determinant](lcao-det.md)
 - [LCAO energies are roots of the secular determinant](lcao-energies-are-roots.md)
+
+## Alternant hydrocarbons and annulenes
+
+- [Coulson–Rushbrooke pairing theorem for alternant hydrocarbons](coulson-rushbrooke-pairing-theorem.md)
+- [Hall's alternant bond-order matrix theorem](hall-alternant-bond-order-matrix-theorem.md)
+- [Coulson–Longuet-Higgins alternant polarizability sign theorem](coulson-longuet-higgins-polarizability-sign-theorem.md)
+- [Longuet-Higgins NBMO and Cvetković–Gutman tree nullity theorem](longuet-higgins-nbmo-and-tree-nullity-theorem.md)
+- [Dewar–Longuet-Higgins determinant and algebraic structure count theorem](dewar-longuet-higgins-determinant-theorem.md)
+- [Heilbronner's Möbius–Hückel $4m$ aromaticity theorem](heilbronner-mobius-huckel-aromaticity-theorem.md)

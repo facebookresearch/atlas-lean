@@ -18,15 +18,16 @@ Research-level spectral graph theory. Koolen and Moulton sharpened McClelland's 
 
 ## Depends on
 
-None.
+- [Graph energy](graph-energy.md)
 
 ## Proof depends on
 
 - [McClelland's upper bound on graph and π-electron energy](mcclelland-upper-bound-on-graph-energy.md)
+- [Non-principal eigenvalues of a connected non-complete strongly regular graph](../part-01/strongly-regular-graphs/srg-nonprincipal-eigenvalue-quadratic.md)
 
-## Expansion
+## Proof sketch
 
-By Cauchy–Schwarz on $\lambda_2,\dots,\lambda_n$ and $\sum_i\lambda_i^2=2m$, $E(G)\le\lambda_1+\sqrt{(n-1)(2m-\lambda_1^2)}=:f(\lambda_1)$. The function $f$ is decreasing on $[\sqrt{2m/n},\sqrt{2m}]$, and the Rayleigh quotient with $\mathbf 1$ gives $\lambda_1\ge2m/n$, which lies in that interval exactly when $2m\ge n$; hence $E(G)\le f(2m/n)$. Equality forces $\lambda_1=2m/n$ (so $G$ is regular) and $|\lambda_2|=\dots=|\lambda_n|$. A regular graph with these properties is $K_n$ (one nontrivial eigenvalue $-1$), $\tfrac n2K_2$ (disconnected: then all $|\lambda_i|$ equal the degree, which forces degree $1$), or connected with exactly three distinct eigenvalues, i.e. strongly regular. Maximizing $f(2m/n)$ over $m$ gives the second bound, attained iff $2m/n=(n+\sqrt n)/2$ and the first bound is an equality; with that degree, $K_n$ qualifies only for $n=4$, the perfect matching never does, and integrality of the strongly regular parameters forces $n=s^2$ with $s$ even, so the non-complete case has $n\ge16$. Lean ingredients: Cauchy–Schwarz, the Rayleigh bound $\lambda_1\ge$ average degree with equality iff regular, and the characterization of connected regular graphs with three eigenvalues as strongly regular graphs.
+By Cauchy–Schwarz on $\lambda_2,\dots,\lambda_n$ and $\sum_i\lambda_i^2=2m$, $E(G)\le\lambda_1+\sqrt{(n-1)(2m-\lambda_1^2)}=:f(\lambda_1)$. The function $f$ is decreasing on $[\sqrt{2m/n},\sqrt{2m}]$, and the Rayleigh quotient with $\mathbf 1$ gives $\lambda_1\ge2m/n$, which lies in that interval exactly when $2m\ge n$; hence $E(G)\le f(2m/n)$. Equality forces $\lambda_1=2m/n$ (so $G$ is regular) and $|\lambda_2|=\dots=|\lambda_n|$. A regular graph with these properties is $K_n$ (one nontrivial eigenvalue $-1$), $\tfrac n2K_2$ (disconnected: then all $|\lambda_i|$ equal the degree, which forces degree $1$), or connected with exactly three distinct eigenvalues, i.e. strongly regular. Maximizing $f(2m/n)$ over $m$ gives the second bound, attained iff $2m/n=(n+\sqrt n)/2$ and the first bound is an equality; with that degree, $K_n$ qualifies only for $n=4$, the perfect matching never does, and integrality of the strongly regular parameters forces $n=s^2$ with $s$ even, so the non-complete case has $n\ge16$.
 
 ## Sources
 

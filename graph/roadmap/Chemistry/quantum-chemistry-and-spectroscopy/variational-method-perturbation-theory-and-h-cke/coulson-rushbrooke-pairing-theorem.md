@@ -16,21 +16,21 @@ equals $1$ for every atom $r$. This is independent of the orthonormal bases chos
 
 ## Context
 
-Graduate quantum chemistry. Alternant hydrocarbons, whose carbon atoms can be starred so that no two starred atoms are bonded, have mirror-image bonding and antibonding levels and no intrinsic charge separation. The theorem generalizes the pairing for even Hückel cycles ([Hückel cycle pairing](../../quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-cycle-pairing.md)) to arbitrary bipartite skeletons, including branched, polycyclic and disconnected ones. The converse (c), that a symmetric spectrum forces bipartiteness, is presented with the pairing theorem in Gutman and Polansky.
+Graduate quantum chemistry. Alternant hydrocarbons, whose carbon atoms can be starred so that no two starred atoms are bonded, have mirror-image bonding and antibonding levels and no intrinsic charge separation. The theorem generalizes the pairing for even Hückel cycles ([Hückel cycle pairing](huckel-cycle-pairing.md)) to arbitrary bipartite skeletons, including branched, polycyclic and disconnected ones. The converse (c), that a symmetric spectrum forces bipartiteness, is presented with the pairing theorem in Gutman and Polansky, Ch. 6.
 
 ## Depends on
 
-- [Hückel matrix of a graph](../../quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-matrix.md)
+- [Hückel matrix of a graph](huckel-matrix.md)
 
 ## Proof depends on
 
-- [Hückel matrix of a graph](../../quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-matrix.md)
+- [Hückel matrix of a graph](huckel-matrix.md)
 
-## Expansion
+## Proof sketch
 
-(a) Since $A$ has zero diagonal blocks in the ordering $V_+,V_-$, $DAD=-A$, so $A(Dx)=-DAx=-\lambda Dx$, and $D$ is an orthogonal involution mapping the $\lambda$-eigenspace onto the $(-\lambda)$-eigenspace. (b) The same identity gives $DP_+D=P_-$, so $(P_+)_{rr}=(P_-)_{rr}$ because $D$ is diagonal with entries $\pm1$; with $P_++P_0+P_-=I$ we get $q_r=(P_+)_{rr}+(P_-)_{rr}+(P_0)_{rr}=1$. Occupations expressed through spectral projections make the result basis independent. (c) A symmetric spectrum gives $\operatorname{tr}A^{2k+1}=\sum_i\lambda_i^{2k+1}=0$ for all $k$, so $G$ has no closed walk of odd length, hence no odd cycle, hence is bipartite. Lean ingredients: block structure of bipartite adjacency matrices, spectral projections of real symmetric matrices, and the odd-cycle characterization of bipartite graphs.
+(a) Since $A$ has zero diagonal blocks in the ordering $V_+,V_-$, $DAD=-A$, so $A(Dx)=-DAx=-\lambda Dx$, and $D$ is an orthogonal involution mapping the $\lambda$-eigenspace onto the $(-\lambda)$-eigenspace. (b) The same identity gives $DP_+D=P_-$, so $(P_+)_{rr}=(P_-)_{rr}$ because $D$ is diagonal with entries $\pm1$; with $P_++P_0+P_-=I$ we get $q_r=(P_+)_{rr}+(P_-)_{rr}+(P_0)_{rr}=1$. Occupations expressed through spectral projections make the result basis independent. (c) A symmetric spectrum gives $\operatorname{tr}A^{2k+1}=\sum_i\lambda_i^{2k+1}=0$ for all $k$, so $G$ has no closed walk of odd length, hence no odd cycle, hence is bipartite.
 
 ## Sources
 
 - C. A. Coulson and G. S. Rushbrooke, *Note on the method of molecular orbitals*, Mathematical Proceedings of the Cambridge Philosophical Society 36(2) (1940) 193–200. <https://doi.org/10.1017/s0305004100017163>
-- Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986. <https://doi.org/10.1007/978-3-642-70982-1>
+- Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986, Ch. 6, *Special Molecular Graphs*, pp. 46–66. <https://doi.org/10.1007/978-3-642-70982-1>

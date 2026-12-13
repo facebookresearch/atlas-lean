@@ -15,15 +15,15 @@ Graduate chemical graph theory. Trees are partial cubes whose $\Theta$-classes a
 ## Depends on
 
 - [Wiener index of an induced subgraph](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/wiener-connectors/minimum-wiener-connector-wiener-index.md)
-- [Klavžar–Rajapakse–Gutman Szeged–Wiener theorem](szeged-wiener-index-inequality.md)
+- [Szeged index](szeged-index.md)
 
 ## Proof depends on
 
 - [Wiener index of an induced subgraph](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/wiener-connectors/minimum-wiener-connector-wiener-index.md)
 
-## Expansion
+## Proof sketch
 
-Winkler's theorem: a connected graph is a partial cube iff it is bipartite and $\Theta$ is transitive; then each class $F$ is the set of edges between the two convex halves $W_{ab}=\{w:d(w,a)<d(w,b)\}$ and $W_{ba}$ for any $ab\in F$, and $d(x,y)$ equals the number of classes separating $x$ from $y$ (each separating class is crossed exactly once by a geodesic). Summing over pairs gives the $W$ formula. Since $G$ is bipartite, no vertex is equidistant from the ends of an edge, so for $ab\in F$ we have $n_a=|W_{ab}|$, $n_b=|W_{ba}|$, giving the $Sz$ formula. For benzenoids, prove that each elementary cut disconnects the system into two parts (simple connectedness) and that the cut edges are pairwise $\Theta$-related and that edges of distinct cuts are not, so the cuts are the $\Theta$-classes. Lean ingredients: the relation $\Theta$, Winkler's characterization of partial cubes, convexity of halves, and a combinatorial model of the hexagonal lattice and its elementary cuts.
+Winkler's theorem: a connected graph is a partial cube iff it is bipartite and $\Theta$ is transitive; then each class $F$ is the set of edges between the two convex halves $W_{ab}=\{w:d(w,a)<d(w,b)\}$ and $W_{ba}$ for any $ab\in F$, and $d(x,y)$ equals the number of classes separating $x$ from $y$ (each separating class is crossed exactly once by a geodesic). Summing over pairs gives the $W$ formula. Since $G$ is bipartite, no vertex is equidistant from the ends of an edge, so for $ab\in F$ we have $n_a=|W_{ab}|$, $n_b=|W_{ba}|$, giving the $Sz$ formula. For benzenoids, prove that each elementary cut disconnects the system into two parts (simple connectedness) and that the cut edges are pairwise $\Theta$-related and that edges of distinct cuts are not, so the cuts are the $\Theta$-classes.
 
 ## Sources
 
