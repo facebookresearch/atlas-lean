@@ -3,5 +3,6 @@
 Time-dependent Maxwell fields: potentials and gauges, energy flow, and retarded solutions.
 
 - [Maxwell's equations in the Lorenz gauge are wave equations for the potentials](lorenz-gauge-wave-equations.md)
+- [Coordinate Curl](coordinate-curl.md)
 - [Poynting's theorem](poynting-theorem.md)
 - [Retarded potentials solve Maxwell's equations](retarded-potentials.md)
