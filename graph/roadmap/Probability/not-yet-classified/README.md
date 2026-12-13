@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Probability distributions on a finite set](is-dist.md)
 - [Product of finite probability distributions](is-dist-product.md)
@@ -69,6 +69,7 @@ Topics added since this subject's fields were last revised.
 - [Brownian Dyadic Control](part-17/brownian-dyadic-control/README.md)
 - [Brownian Finite Dimensional](part-17/brownian-finite-dimensional/README.md)
 - [Brownian Kolmogorov Tail](part-17/brownian-kolmogorov-tail/README.md)
+- [Brownian Last Zero](part-17/brownian-last-zero/README.md)
 - [Brownian Modification Law](part-17/brownian-modification-law/README.md)
 - [Brownian Moment Bound](part-17/brownian-moment-bound/README.md)
 - [Brownian Product Process](part-17/brownian-product-process/README.md)
@@ -84,6 +85,7 @@ Topics added since this subject's fields were last revised.
 - [Exchangeable Quadratic Form](part-17/exchangeable-quadratic-form/README.md)
 - [Far Dart Contour](part-17/far-dart-contour/README.md)
 - [Fieller Ratio](part-17/fieller-ratio/README.md)
+- [Finite Exit Label Independence Test](part-17/finite-exit-label-independence-test/README.md)
 - [Finite Transport](part-17/finite-transport/README.md)
 - [Finite Witness Union Bound](part-17/finite-witness-union-bound/README.md)
 - [FKSharp Diff Ineq](part-17/fksharp-diff-ineq/README.md)
@@ -97,6 +99,7 @@ Topics added since this subject's fields were last revised.
 - [KLSConstant](part-17/klsconstant/README.md)
 - [Kruskal Wallis Fourth Moments](part-17/kruskal-wallis-fourth-moments/README.md)
 - [Lipschitz Integrands](part-17/lipschitz-integrands/README.md)
+- [Lipschitz Report Repair Frontier](part-17/lipschitz-report-repair-frontier/README.md)
 - [Log Concave Cheeger Isoperimetric Bound](part-17/log-concave-cheeger-isoperimetric-bound/README.md)
 - [Log Concave Variance Conjecture](part-17/log-concave-variance-conjecture/README.md)
 - [Mediation Formula](part-17/mediation-formula/README.md)
@@ -114,6 +117,7 @@ Topics added since this subject's fields were last revised.
 - [Reimer Symmetric Box Compression](part-17/reimer-symmetric-box-compression/README.md)
 - [Reimer Weight Injection](part-17/reimer-weight-injection/README.md)
 - [Revealment Sum](part-17/revealment-sum/README.md)
+- [Reward Moment Recursion](part-17/reward-moment-recursion/README.md)
 - [Russo Formula](part-17/russo-formula/README.md)
 - [Russo Prefactor](part-17/russo-prefactor/README.md)
 - [Self Dual Dichotomy](part-17/self-dual-dichotomy/README.md)
@@ -147,3 +151,5 @@ Topics added since this subject's fields were last revised.
 - [Finite single-server queue occupancy from two prescribed Poisson clocks](part-17/finite-single-server-queue-models.md)
 - [Rounded Ratio](part-17/rounded-ratio-consistent.md)
 - [Midpoint Median Majority](part-17/two-copy-majority-median-failure.md)
+- [Maximal couplings realize statistical distance](part-17/maximal-discrete-coupling.md)
+- [Sharp quarter bound for a fair binomial split](part-17/integral-min-sub-of-has-law-fair-binomia.md)

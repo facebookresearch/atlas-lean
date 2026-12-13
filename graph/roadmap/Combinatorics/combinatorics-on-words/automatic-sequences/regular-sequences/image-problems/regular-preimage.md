@@ -22,8 +22,8 @@ is regular, that is, recognized by a deterministic finite automaton. The standar
 
 ## Remarks
 
-Krenn and Shallit's proof (§4.1, Theorem H), paraphrased: subtracting $q$ turns a preimage of $q$ into a preimage of zero. Given an integer polynomial $p$ in $t$ variables, equation (4.1) adds two squares: the square of $p$ evaluated at the counts of the first $t$ nonzero digits, and the square of the difference of two further digit counts. The claim is that the zero language is nonregular exactly when $p$ has a nonnegative integer solution. A test for regularity would therefore decide Hilbert's tenth problem, even with the target fixed at zero.
+Krenn and Shallit's proof (§4.1, Theorem H), paraphrased (not read; unverified): subtracting $q$ turns a preimage of $q$ into a preimage of zero. Given an integer polynomial $p$ in $t$ variables, equation (4.1) adds two squares: the square of $p$ evaluated at the counts of the first $t$ nonzero digits, and the square of the difference of two further digit counts. The claim is that the zero language is nonregular exactly when $p$ has a nonnegative integer solution. A test for regularity would therefore decide Hilbert's tenth problem, even with the target fixed at zero.
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §4.1, Theorem H, equation (4.1) and the following claim; §§1.2–1.4.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §4.1, Theorem H, equation (4.1) and the following claim; §§1.2–1.4. (not read; unverified)
