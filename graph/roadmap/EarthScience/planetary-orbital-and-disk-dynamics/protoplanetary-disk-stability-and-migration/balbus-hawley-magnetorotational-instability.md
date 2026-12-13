@@ -2,8 +2,6 @@
 
 A weakly magnetized, perfectly conducting disk whose angular velocity decreases outward is linearly unstable, even when it is stable by the hydrodynamic Rayleigh criterion.
 
-## Statement
-
 Let an ideal, incompressible, perfectly conducting fluid of density $\rho$ rotate with angular velocity $\Omega(R)$ and squared epicyclic frequency $\kappa^2=R\,d\Omega^2/dR+4\Omega^2$, threaded by a uniform vertical magnetic field $B_0\hat{\mathbf{z}}$, and let $v_A=B_0/\sqrt{4\pi\rho}$ be the Alfvén speed. For local axisymmetric perturbations proportional to $\exp[i(k_zz-\omega t)]$, neglecting vertical stratification, the linearized ideal MHD equations give
 
 $$

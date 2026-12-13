@@ -2,8 +2,6 @@
 
 When a body's orbit precesses uniformly, its spin axis has two or four equilibrium orientations, all coplanar with the orbit normal and the precession axis.
 
-## Statement
-
 Let $\mathbf{s}$ be the unit spin axis of a rotating body and $\mathbf{n}$ its unit orbit normal, which precesses uniformly at rate $g\ne0$ about a fixed unit vector $\mathbf{k}$ at constant inclination $I\in(0,\pi/2)$. Let $\alpha>0$ be the spin-axis precession constant; for an axisymmetric body with moments $A<C$ spinning at rate $\omega$ in an orbit of mean motion $n$, $\alpha=\frac{3n^2}{2\omega}\frac{C-A}{C}$. The orbit-averaged gyroscopic equation is
 
 $$
@@ -45,6 +43,6 @@ None.
 
 ## Sources
 
-- G. Colombo, Cassini's second and third laws, The Astronomical Journal (1966).
-- S. J. Peale, Generalized Cassini's laws, The Astronomical Journal (1969).
+- G. Colombo, Cassini's second and third laws, The Astronomical Journal (1966), pp. 891, [DOI:10.1086/109983](https://doi.org/10.1086/109983).
+- S. J. Peale, Generalized Cassini's laws, The Astronomical Journal (1969), pp. 483, [DOI:10.1086/110825](https://doi.org/10.1086/110825).
 - S. Tremaine, *Dynamics of Planetary Systems*, Princeton University Press, 2023.

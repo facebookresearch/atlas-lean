@@ -2,8 +2,6 @@
 
 A thin Keplerian disk with power-law viscosity evolves through an exact self-similar solution in which mass accretes inward while angular momentum is carried outward.
 
-## Statement
-
 Let a thin axisymmetric disk orbit a point mass $M$ with Keplerian angular velocity $\Omega=\sqrt{GM/R^3}$, surface density $\Sigma(R,t)$ and kinematic viscosity $\nu(R)$. Conservation of mass and angular momentum gives
 
 $$
@@ -38,5 +36,5 @@ None.
 
 ## Sources
 
-- D. Lynden-Bell and J. E. Pringle, The evolution of viscous discs and the origin of the nebular variables, Monthly Notices of the Royal Astronomical Society (1974).
+- D. Lynden-Bell and J. E. Pringle, The evolution of viscous discs and the origin of the nebular variables, Monthly Notices of the Royal Astronomical Society (1974), pp. 603-637, [DOI:10.1093/mnras/168.3.603](https://doi.org/10.1093/mnras/168.3.603).
 - P. J. Armitage, *Astrophysics of Planet Formation*, 2nd edition, Cambridge University Press, 2020.

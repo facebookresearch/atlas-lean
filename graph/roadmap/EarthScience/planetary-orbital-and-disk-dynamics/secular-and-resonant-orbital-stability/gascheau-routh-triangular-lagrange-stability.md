@@ -2,8 +2,6 @@
 
 The equilateral equilibria of the circular restricted three-body problem are linearly stable exactly when the mass parameter satisfies $\mu(1-\mu)<1/27$.
 
-## Statement
-
 Let primaries of masses $m_1\ge m_2>0$ move on circular orbits about their barycenter. Choose units with $G(m_1+m_2)=1$, unit separation and unit angular velocity, set $\mu=m_2/(m_1+m_2)\in(0,1/2]$, and place the primaries at $(-\mu,0)$ and $(1-\mu,0)$ in the rotating frame. A massless particle at $(x,y)$ obeys
 
 $$
@@ -42,5 +40,5 @@ which reduces to $27\mu(1-\mu)<1$ in the limit $m_3\to0$.
 ## Sources
 
 - E. Gascheau, Examen d'une classe d'équations différentielles et application à un cas particulier du problème des trois corps, Comptes Rendus de l'Académie des Sciences (1843).
-- E. J. Routh, On Laplace's three particles, with a supplement on the stability of steady motion, Proceedings of the London Mathematical Society (1875).
-- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999.
+- E. J. Routh, On Laplace's three particles, with a supplement on the stability of steady motion, Proceedings of the London Mathematical Society (1875), pp. 86-97, [DOI:10.1112/plms/s1-6.1.86](https://doi.org/10.1112/plms/s1-6.1.86).
+- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817).

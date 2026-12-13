@@ -2,8 +2,6 @@
 
 A thin rotating self-gravitating gas disk is stable to local axisymmetric perturbations exactly when $Q=c_s\kappa/(\pi G\Sigma)>1$.
 
-## Statement
-
 Let a razor-thin, self-gravitating, barotropic gas disk have surface density $\Sigma(R)$, sound speed $c_s(R)$ ($c_s^2=dP/d\Sigma$) and angular velocity $\Omega(R)$, and let
 
 $$
@@ -35,6 +33,6 @@ Then $\omega^2>0$ for every wavenumber $k$ if and only if $Q>1$. If $Q<1$, the p
 ## Sources
 
 - V. S. Safronov, On the gravitational instability in flattened systems with axial symmetry and non-uniform rotation, Annales d'Astrophysique (1960).
-- A. Toomre, On the gravitational stability of a disk of stars, The Astrophysical Journal (1964).
-- J. Binney and S. Tremaine, *Galactic Dynamics*, 2nd edition, Princeton University Press, 2008.
+- A. Toomre, On the gravitational stability of a disk of stars, The Astrophysical Journal (1964), pp. 1217, [DOI:10.1086/147861](https://doi.org/10.1086/147861).
+- J. Binney and S. Tremaine, *Galactic Dynamics*, 2nd edition, Princeton University Press, 2008, [DOI:10.1515/9781400828722](https://doi.org/10.1515/9781400828722).
 - P. J. Armitage, *Astrophysics of Planet Formation*, 2nd edition, Cambridge University Press, 2020.

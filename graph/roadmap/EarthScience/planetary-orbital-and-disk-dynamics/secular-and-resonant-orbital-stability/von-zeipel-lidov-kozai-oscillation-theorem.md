@@ -2,8 +2,6 @@
 
 A test particle perturbed by a distant companion undergoes coupled eccentricity and inclination oscillations, and its circular orbit is unstable exactly when $\cos^2i<3/5$.
 
-## Statement
-
 Let a test particle orbit a body of mass $m_0$ with semi-major axis $a$, eccentricity $e$, inclination $i$ and argument of pericenter $\omega$, measured relative to the orbital plane of a perturber of mass $m'$ that moves on a fixed Keplerian orbit with semi-major axis $a'$ and eccentricity $e'$ about $m_0$, with $a\ll a'$. Keep the quadrupole term of the perturbing potential and average it over both orbits. The resulting secular potential is
 
 $$
@@ -33,7 +31,7 @@ at which $\omega=90^\circ$ or $270^\circ$, while $i$ oscillates in antiphase so 
 
 ## Sources
 
-- H. von Zeipel, Sur l'application des séries de M. Lindstedt à l'étude du mouvement des comètes périodiques, Astronomische Nachrichten (1910).
+- H. von Zeipel, Sur l'application des séries de M. Lindstedt à l'étude du mouvement des comètes périodiques, Astronomische Nachrichten (1910), pp. 345-418, [DOI:10.1002/asna.19091832202](https://doi.org/10.1002/asna.19091832202).
 - M. L. Lidov, The evolution of orbits of artificial satellites of planets under the action of gravitational perturbations of external bodies, Planetary and Space Science (1962).
 - Y. Kozai, Secular perturbations of asteroids with high inclination and eccentricity, The Astronomical Journal (1962).
 - S. Tremaine, *Dynamics of Planetary Systems*, Princeton University Press, 2023.
