@@ -17,7 +17,7 @@ open Finset
 open scoped BigOperators
 
 /-- **Unlabeled changes identify the persistence and the three masses of a refresh chain.**
-A stationary ternary chain redraws from a positive nonuniform law with probability $s$,
+A stationary ternary chain redraws from a positive nonuniform law with probability $s>0$,
 otherwise keeping its label. Let $m$ be the change probability, $j$ the probability of
 changes on consecutive steps, and $h$ the probability of changes separated by one
 intervening step. Both correlations use only change flags, not label names. These three
