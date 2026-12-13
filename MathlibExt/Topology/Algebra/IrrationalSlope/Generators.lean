@@ -28,7 +28,6 @@ lemma expand {A : Type*} [AddCommGroup A] {a : ℝ} (ha : Irrational a) (f : gro
 /-- **Generator images test continuity of every additive map from an irrational-slope subgroup.**
 Let $a$ be irrational and let $f:\mathbb Z+a\mathbb Z\to\mathbb R$ be additive, with the
 real subspace topology on its domain. Then $f$ is continuous exactly when $f(a)=af(1)$.
-When this holds, $f(x)=f(1)x$ on the entire subgroup.
 
 Source: Derived here for the counterexample requested in the direct-product problem posed as
 an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,

@@ -47,18 +47,13 @@ lemma discrete_leg (a t : ℝ) : DiscreteTopology (leg a t) := by
     ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk
       (fun x : leg a t => x.property)) inj
 
-private def axisMap {a t : ℝ} (ht : t ∈ groupAt a) : ℤ →+ leg a t where
-  toFun k := ⟨⟨k • t,(groupAt a).zsmul_mem ht k⟩,AddSubgroup.mem_zmultiples_iff.mpr ⟨k,rfl⟩⟩
-  map_zero' := Subtype.ext (Subtype.ext (zero_zsmul t))
-  map_add' k l := Subtype.ext (Subtype.ext (add_zsmul t k l))
-
 private def axisEquiv {a t : ℝ} (ht : t ∈ groupAt a) (ne : t ≠ 0) : ℤ ≃+ leg a t :=
-  AddEquiv.ofBijective (axisMap ht) ⟨fun i j e => by
-    have h := congrArg (fun x : leg a t => x.val.val) e
-    change i • t = j • t at h; simp only [zsmul_eq_mul] at h
-    exact_mod_cast mul_right_cancel₀ ne h,by
-    intro x; obtain ⟨k,h⟩ := AddSubgroup.mem_zmultiples_iff.mp x.property
-    exact ⟨k,Subtype.ext (Subtype.ext h)⟩⟩
+  (AddSubgroup.zmultiplesEquivInt ne).symm.trans
+    (AddSubgroup.addSubgroupOfEquivOfLe (AddSubgroup.zmultiples_le.mpr ht)).symm
+
+private lemma axis_read {a t : ℝ} (ht : t ∈ groupAt a) (ne : t ≠ 0) (k : ℤ) :
+    ((axisEquiv ht ne k).val : ℝ) = k • t :=
+  AddSubgroup.coe_zmultiplesEquivInt_symm_apply ne k
 
 private lemma one_mem (a : ℝ) : (1 : ℝ) ∈ groupAt a := ⟨(1,0),by simp [value_read]⟩
 private lemma slope_mem (a : ℝ) : a ∈ groupAt a := ⟨(0,1),by simp [value_read]⟩
@@ -82,7 +77,9 @@ theorem bad_product {a : ℝ} (ha : Irrational a) : ∃ e : leg a 1 × leg a a �
     obtain ⟨⟨i,j⟩,rfl⟩ := (axes ha).surjective u
     change coordinates ha ((axes ha).symm ((axes ha) (i,j))) = _
     rw [AddEquiv.symm_apply_apply]; apply Subtype.ext
-    change (i : ℝ)+j*a = i • (1:ℝ) + j • a; simp [zsmul_eq_mul]
+    change (i : ℝ)+j*a = ((axisEquiv (one_mem a) one_ne_zero i).val : ℝ) +
+      ((axisEquiv (slope_mem a) ha.ne_zero j).val : ℝ)
+    rw [axis_read,axis_read]; simp [zsmul_eq_mul]
   let _ := discrete_leg a 1; let _ := discrete_leg a a
   refine ⟨e,read,continuous_of_discreteTopology,fun h => nondiscrete ha ?_⟩
   exact DiscreteTopology.of_continuous_injective h e.symm.injective

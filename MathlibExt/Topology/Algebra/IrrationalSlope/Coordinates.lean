@@ -48,15 +48,12 @@ lemma coe_coordinates {a : ℝ} (ha : Irrational a) (i j : ℤ) :
     ((coordinates ha (i,j) : groupAt a) : ℝ) = i+j*a := rfl
 
 lemma generated (a : ℝ) : groupAt a = AddSubgroup.closure {a,1} := by
-  apply le_antisymm
-  · rintro _ ⟨⟨i,j⟩,rfl⟩
-    have g : a ∈ AddSubgroup.closure ({a,1} : Set ℝ) := AddSubgroup.subset_closure (Or.inl rfl)
-    have u : (1:ℝ) ∈ AddSubgroup.closure ({a,1} : Set ℝ) := AddSubgroup.subset_closure (Or.inr rfl)
-    simpa [value_read,zsmul_eq_mul] using AddSubgroup.add_mem _ (AddSubgroup.zsmul_mem _ u i)
-      (AddSubgroup.zsmul_mem _ g j)
-  · rw [AddSubgroup.closure_le]
-    exact pair_subset (show a ∈ groupAt a from ⟨(0,1),by simp [value_read]⟩)
-      (show 1 ∈ groupAt a from ⟨(1,0),by simp [value_read]⟩)
+  ext x
+  rw [AddSubgroup.mem_closure_pair]
+  change (∃ u : ℤ × ℤ, value a u = x) ↔ _
+  constructor
+  · rintro ⟨⟨i,j⟩,rfl⟩; exact ⟨j,i,by simp [value_read,zsmul_eq_mul,add_comm]⟩
+  · rintro ⟨j,i,rfl⟩; exact ⟨(i,j),by simp [value_read,zsmul_eq_mul,add_comm]⟩
 
 lemma dense_group {a : ℝ} (ha : Irrational a) : Dense (groupAt a : Set ℝ) := by
   rw [generated,dense_addSubgroupClosure_pair_iff]; simpa using ha
