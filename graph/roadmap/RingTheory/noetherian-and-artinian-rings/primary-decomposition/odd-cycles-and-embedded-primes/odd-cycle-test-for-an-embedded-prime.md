@@ -13,13 +13,13 @@ There is an embedded prime in $\operatorname{Ass}_R(R/I^t)$ if and only if some 
 ## Depends on
 
 - [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md) specifies the edges used for the generators. [Odd cycle lengths](../../../../GraphTheory/paths-cycles-connectivity/cycle-lengths-and-circumference/odd-cycle-lengths.md) uses the [Length of a cycle](../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/length.md), not the number of distinct lengths in the graph.
-- The coefficients lie in a [Field](../../../../Algebra/rings-and-fields/field.md); [Multivariate polynomials and their coefficients](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/README.md) supplies the ambient ring, with a separate variable for each vertex.
+- Over the [Field](../../../../Algebra/rings-and-fields/field.md) $k$, take the polynomial ring with one indeterminate for each vertex (`MvPolynomial` indexed by the vertex set); iterating the [Hilbert basis theorem: a polynomial ring over a commutative Noetherian ring is Noetherian](../../hilbert-basis-theorem.md) shows that $R$ is Noetherian.
 - The edge monomials generate an [Ideal of a ring](../../../commutative-rings/ideal.md). Iterating the product in [Sum, intersection and product of two ideals](../../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md) gives $I^t$.
 - In the [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md), the annihilator of $f+I^t$ is [The colon of an ideal by an element](../colon-by-an-element.md), here $(I^t:f)$. [Testing an associated prime by embedding a cyclic quotient](../../associated-primes-of-modules/cyclic-submodule-test.md) expresses association in terms of such an element. For minimality, compare $P$ by inclusion with every prime above $I^t$, using [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md).
 
 ## Proof depends on
 
-- Theorem 4.4 describes associated primes using [Vertex covers](../../../../GraphTheory/independence-and-domination/vertex-covers/README.md); in the proof of Corollary 4.5, its nonminimal-cover case yields the bound on an odd cycle, and an odd cycle within that bound supplies a witness in the other direction.
+- Theorem 4.4 (v4, pp. 18–19) uses covers in the sense of [Vertex Cover Finsets](../../../../GraphTheory/independence-and-domination/vertex-covers/vertex-cover-finsets.md): its nonminimal case forces an odd cycle of length at most $2t-1$, and conversely a shortest odd cycle of length $2s+1\le 2t-1$ is induced and has $\mu^*=s<t$ (v4, Definition 3.3 and Example 3.4, p. 15), providing the witness for Corollary 4.5.
 
 ## Sources
 
