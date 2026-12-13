@@ -39,7 +39,7 @@ tape positions. The two-leg observation is local. Defined here. -/
 def joint (c u v : ℤ) := c+|u|+|v|-|u+v|
 
 /-- **Closure couples the orientation blocks left by incomplete two-leg observations.**
-Read every complementary saving in a closed log with more than two nonzero legs,
+Read every complementary saving in a finite closed log with more than two nonzero legs,
 and at least one two-leg saving. The dispatch tariff and every leg length are
 fixed. A rival log changes sign on whole connected blocks of monitored pairs;
 those blocks may be reversed together exactly when their signed displacements
