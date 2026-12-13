@@ -72,6 +72,15 @@ theorem ContinuousFKG.comonotone_nonneg {f g : ℝ → ℝ}
     have h2 : 0 ≤ g x - g y := sub_nonneg.mpr (hg h)
     exact mul_nonneg h1 h2
 
+/-- For a finite measure `μ` on a measurable space, the product of two measurable real functions
+`u`, `v` with pointwise bounds `|u| ≤ Cu` and `|v| ≤ Cv` is integrable. -/
+private theorem ContinuousFKG.integrable_mul_of_bdd {α : Type*} [MeasurableSpace α]
+    (μ : Measure α) [IsFiniteMeasure μ] {u v : α → ℝ} (hu : Measurable u) (hv : Measurable v)
+    {Cu Cv : ℝ} (huC : ∀ x, |u x| ≤ Cu) (hvC : ∀ x, |v x| ≤ Cv) :
+    Integrable (fun x => u x * v x) μ :=
+  (ContinuousFKG.integrable_of_bdd μ hu huC).mul_bdd hv.aestronglyMeasurable
+    (Filter.Eventually.of_forall (fun x => by simpa [Real.norm_eq_abs] using hvC x))
+
 /-- **Chebyshev's integral inequality**: under a probability measure on `ℝ`, two bounded measurable
 monotone functions satisfy `E[f] E[g] ≤ E[f g]`. -/
 theorem chebyshev_correlation_prob (μ : Measure ℝ) [IsProbabilityMeasure μ]
@@ -79,29 +88,19 @@ theorem chebyshev_correlation_prob (μ : Measure ℝ) [IsProbabilityMeasure μ]
     {Cf Cg : ℝ} (hfC : ∀ x, |f x| ≤ Cf) (hgC : ∀ x, |g x| ≤ Cg)
     (hf : Monotone f) (hg : Monotone g) :
     (∫ x, f x ∂μ) * (∫ x, g x ∂μ) ≤ ∫ x, f x * g x ∂μ := by
-  have hCf0 : 0 ≤ Cf := le_trans (abs_nonneg _) (hfC 0)
-  have hCg0 : 0 ≤ Cg := le_trans (abs_nonneg _) (hgC 0)
   set ν := μ.prod μ with hν
-  have hA : Integrable (fun z : ℝ × ℝ => f z.1 * g z.1) ν := by
-    apply ContinuousFKG.integrable_of_bdd ν (C := Cf * Cg)
-    · exact (hfm.comp measurable_fst).mul (hgm.comp measurable_fst)
-    · intro z; rw [abs_mul]
-      exact mul_le_mul (hfC _) (hgC _) (abs_nonneg _) hCf0
-  have hB : Integrable (fun z : ℝ × ℝ => f z.1 * g z.2) ν := by
-    apply ContinuousFKG.integrable_of_bdd ν (C := Cf * Cg)
-    · exact (hfm.comp measurable_fst).mul (hgm.comp measurable_snd)
-    · intro z; rw [abs_mul]
-      exact mul_le_mul (hfC _) (hgC _) (abs_nonneg _) hCf0
-  have hC' : Integrable (fun z : ℝ × ℝ => f z.2 * g z.1) ν := by
-    apply ContinuousFKG.integrable_of_bdd ν (C := Cf * Cg)
-    · exact (hfm.comp measurable_snd).mul (hgm.comp measurable_fst)
-    · intro z; rw [abs_mul]
-      exact mul_le_mul (hfC _) (hgC _) (abs_nonneg _) hCf0
-  have hD : Integrable (fun z : ℝ × ℝ => f z.2 * g z.2) ν := by
-    apply ContinuousFKG.integrable_of_bdd ν (C := Cf * Cg)
-    · exact (hfm.comp measurable_snd).mul (hgm.comp measurable_snd)
-    · intro z; rw [abs_mul]
-      exact mul_le_mul (hfC _) (hgC _) (abs_nonneg _) hCf0
+  have hA : Integrable (fun z : ℝ × ℝ => f z.1 * g z.1) ν :=
+    ContinuousFKG.integrable_mul_of_bdd ν (hfm.comp measurable_fst) (hgm.comp measurable_fst)
+      (fun z => hfC z.1) (fun z => hgC z.1)
+  have hB : Integrable (fun z : ℝ × ℝ => f z.1 * g z.2) ν :=
+    ContinuousFKG.integrable_mul_of_bdd ν (hfm.comp measurable_fst) (hgm.comp measurable_snd)
+      (fun z => hfC z.1) (fun z => hgC z.2)
+  have hC' : Integrable (fun z : ℝ × ℝ => f z.2 * g z.1) ν :=
+    ContinuousFKG.integrable_mul_of_bdd ν (hfm.comp measurable_snd) (hgm.comp measurable_fst)
+      (fun z => hfC z.2) (fun z => hgC z.1)
+  have hD : Integrable (fun z : ℝ × ℝ => f z.2 * g z.2) ν :=
+    ContinuousFKG.integrable_mul_of_bdd ν (hfm.comp measurable_snd) (hgm.comp measurable_snd)
+      (fun z => hfC z.2) (fun z => hgC z.2)
   have hHnn : 0 ≤ ∫ z, (f z.1 - f z.2) * (g z.1 - g z.2) ∂ν := by
     apply integral_nonneg
     intro z; exact ContinuousFKG.comonotone_nonneg hf hg z.1 z.2
@@ -155,6 +154,26 @@ theorem hasFKG_subsingleton {β : Type*} [MeasurableSpace β] [Preorder β] [Sub
         apply integral_congr_ae; apply Filter.Eventually.of_forall
         intro b; rw [Subsingleton.elim b₀ b]
 
+/-- Let `β` be a measurable preordered space with a probability measure `ν`, and let
+`h : ℝ × β → ℝ` be measurable, monotone for the product order, and pointwise bounded by
+`|h| ≤ C`. Then the fiber integral `t ↦ ∫ b, h (t, b) ∂ν` is measurable, bounded in absolute
+value by `C`, and monotone. -/
+private theorem ContinuousFKG.fiberIntegral_measurable_bdd_monotone
+    {β : Type*} [MeasurableSpace β] [Preorder β] (ν : Measure β) [IsProbabilityMeasure ν]
+    {h : ℝ × β → ℝ} (hm : Measurable h) {C : ℝ} (hC : ∀ z, |h z| ≤ C) (hmono : Monotone h) :
+    Measurable (fun t => ∫ b, h (t, b) ∂ν) ∧ (∀ t, |∫ b, h (t, b) ∂ν| ≤ C) ∧
+      Monotone (fun t => ∫ b, h (t, b) ∂ν) := by
+  have hfib : ∀ t : ℝ, Integrable (fun b => h (t, b)) ν := fun t =>
+    ContinuousFKG.integrable_of_bdd ν (hm.comp (measurable_const.prodMk measurable_id))
+      (fun b => hC (t, b))
+  refine ⟨(hm.stronglyMeasurable.integral_prod_right').measurable, fun t => ?_, ?_⟩
+  · simpa [Real.norm_eq_abs, probReal_univ] using
+      (norm_integral_le_of_norm_le_const (μ := ν) (f := fun b => h (t, b)) (C := C)
+        (Filter.Eventually.of_forall (fun b => by simpa [Real.norm_eq_abs] using hC (t, b))))
+  · intro t1 t2 ht
+    apply integral_mono (hfib t1) (hfib t2)
+    intro b; exact hmono (Prod.mk_le_mk.mpr ⟨ht, le_refl b⟩)
+
 /-- The FKG property passes from `μ` on `ℝ` and `ν` to the product `μ × ν` (coordinatewise order).
 -/
 theorem prod_fkg_step
@@ -164,48 +183,14 @@ theorem prod_fkg_step
     (hcheb : HasFKG μ) (hν : HasFKG ν) :
     HasFKG (μ.prod ν) := by
   intro f g hfm hgm ⟨Cf, hfC⟩ ⟨Cg, hgC⟩ hfmono hgmono
-  have hCf0 : 0 ≤ Cf := by
-    have h1 : (0 : ℝ) ≤ ∫ z, |f z| ∂(μ.prod ν) := integral_nonneg (fun z => abs_nonneg _)
-    have h2 : ∫ z, |f z| ∂(μ.prod ν) ≤ ∫ _z, Cf ∂(μ.prod ν) :=
-      integral_mono (ContinuousFKG.integrable_of_bdd _ hfm.abs
-        (fun z => by rw [abs_abs]; exact hfC z)) (integrable_const Cf) (fun z => hfC z)
-    rw [integral_const, probReal_univ, one_smul] at h2
-    linarith
-  have hfib_f : ∀ t : ℝ, Integrable (fun b => f (t, b)) ν := fun t =>
-    ContinuousFKG.integrable_of_bdd ν (hfm.comp (measurable_const.prodMk measurable_id))
-      (fun b => hfC (t, b))
-  have hfib_g : ∀ t : ℝ, Integrable (fun b => g (t, b)) ν := fun t =>
-    ContinuousFKG.integrable_of_bdd ν (hgm.comp (measurable_const.prodMk measurable_id))
-      (fun b => hgC (t, b))
+  obtain ⟨hFm, hFC, hFmono⟩ :=
+    ContinuousFKG.fiberIntegral_measurable_bdd_monotone ν hfm hfC hfmono
+  obtain ⟨hGm, hGC, hGmono⟩ :=
+    ContinuousFKG.fiberIntegral_measurable_bdd_monotone ν hgm hgC hgmono
   set F : ℝ → ℝ := fun t => ∫ b, f (t, b) ∂ν with hF
   set G : ℝ → ℝ := fun t => ∫ b, g (t, b) ∂ν with hG
-  have hFm : Measurable F := (hfm.stronglyMeasurable.integral_prod_right').measurable
-  have hGm : Measurable G := (hgm.stronglyMeasurable.integral_prod_right').measurable
-  have hFC : ∀ t, |F t| ≤ Cf := by
-    intro t
-    calc |F t| ≤ ∫ b, |f (t, b)| ∂ν := by rw [hF]; exact abs_integral_le_integral_abs
-      _ ≤ ∫ b, Cf ∂ν := by
-            apply integral_mono ((hfib_f t).abs) (integrable_const Cf)
-            intro b; exact hfC (t, b)
-      _ = Cf := by simp
-  have hGC : ∀ t, |G t| ≤ Cg := by
-    intro t
-    calc |G t| ≤ ∫ b, |g (t, b)| ∂ν := by rw [hG]; exact abs_integral_le_integral_abs
-      _ ≤ ∫ b, Cg ∂ν := by
-            apply integral_mono ((hfib_g t).abs) (integrable_const Cg)
-            intro b; exact hgC (t, b)
-      _ = Cg := by simp
-  have hFmono : Monotone F := by
-    intro t1 t2 ht; rw [hF]
-    apply integral_mono (hfib_f t1) (hfib_f t2)
-    intro b; exact hfmono (Prod.mk_le_mk.mpr ⟨ht, le_refl b⟩)
-  have hGmono : Monotone G := by
-    intro t1 t2 ht; rw [hG]
-    apply integral_mono (hfib_g t1) (hfib_g t2)
-    intro b; exact hgmono (Prod.mk_le_mk.mpr ⟨ht, le_refl b⟩)
   have hfgi : Integrable (fun z : ℝ × β => f z * g z) (μ.prod ν) :=
-    ContinuousFKG.integrable_of_bdd (μ.prod ν) (hfm.mul hgm) (C := Cf * Cg) (fun z => by
-      rw [abs_mul]; exact mul_le_mul (hfC z) (hgC z) (abs_nonneg _) hCf0)
+    ContinuousFKG.integrable_mul_of_bdd (μ.prod ν) hfm hgm hfC hgC
   have hfi : Integrable f (μ.prod ν) := ContinuousFKG.integrable_of_bdd (μ.prod ν) hfm hfC
   have hgi : Integrable g (μ.prod ν) := ContinuousFKG.integrable_of_bdd (μ.prod ν) hgm hgC
   have hmargf : ∫ z, f z ∂(μ.prod ν) = ∫ t, F t ∂μ := by rw [integral_prod f hfi]
@@ -224,8 +209,7 @@ theorem prod_fkg_step
     simpa [hF, hG, hH] using this
   have hHi : Integrable H μ := by simpa [hH] using hfgi.integral_prod_left
   have hFGi : Integrable (fun t => F t * G t) μ :=
-    ContinuousFKG.integrable_of_bdd μ (hFm.mul hGm) (C := Cf * Cg) (fun t => by
-      rw [abs_mul]; exact mul_le_mul (hFC t) (hGC t) (abs_nonneg _) hCf0)
+    ContinuousFKG.integrable_mul_of_bdd μ hFm hGm hFC hGC
   calc (∫ z, f z ∂(μ.prod ν)) * (∫ z, g z ∂(μ.prod ν))
       = (∫ t, F t ∂μ) * (∫ t, G t ∂μ) := by rw [hmargf, hmargg]
     _ ≤ ∫ t, F t * G t ∂μ := hcheb F G hFm hGm ⟨Cf, hFC⟩ ⟨Cg, hGC⟩ hFmono hGmono

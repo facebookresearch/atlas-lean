@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.MemoryDrivenSVQI
+public import Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsCharFunEqDetLinearization
 
 /-!
 # Well-posedness, endemic stability and crossing direction for the memory-driven SVQI model
@@ -18,11 +19,12 @@ The SVQI model with memory-driven isolation and vaccination, its solutions, equi
 uniform kernel, the characteristic function and the function `K` are those of
 `Domains.Biology.Epidemiology.MemoryDrivenSVQI`, which also proves nonnegativity and boundedness
 of solutions, the invariance of `Γ`, the equilibrium count, the stability results at the
-disease-free state and the characterization of purely imaginary roots. The statements below
-record the existence and uniqueness part of Theorem 1, the stability of the endemic equilibrium
-for small behavioral sensitivities (Proposition 5) and for fast return from isolation with small
-`q₂` (Theorem 6), the form of the characteristic function of the linearization at an endemic
-equilibrium with the uniform kernel, and the crossing direction of purely imaginary roots
+disease-free state and the characterization of purely imaginary roots. The theorem
+`exists_charFun_eq_det_linearization` is proved in
+`Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsCharFunEqDetLinearization`. The statements
+below record the existence and uniqueness part of Theorem 1, the stability of the endemic
+equilibrium for small behavioral sensitivities (Proposition 5) and for fast return from isolation
+with small `q₂` (Theorem 6), and the crossing direction of purely imaginary roots
 (Proposition 8) of Bouziane, Bercisse, Chekroun and Girel.
 
 ## Conventions
@@ -81,24 +83,6 @@ theorem_wanted exists_isLocallyAsymptoticallyStable_endemic_of_large_δ {P : Par
     ∃ δ₀ > 0, ∃ η > 0, ∀ δ q₂ : ℝ, δ₀ < δ → 0 < q₂ → q₂ < η →
       ∃ x, {y | IsEndemicEquilibrium { P with δ := δ, q₂ := q₂ } y} = {x} ∧
         IsLocallyAsymptoticallyStable (IsSolution { P with δ := δ, q₂ := q₂ } f τ) x
-
-/-- **The characteristic function of the linearization at an endemic equilibrium.** For admissible
-parameters and an endemic equilibrium `x`, let `J` be the Jacobian of `field P (x 3)` at `x` and
-`b = ∂ field P m x / ∂ m` at `m = x 3`. There are real coefficients `c`, independent of `L` and
-`T`, such that `charFun c L T ζ = det (ζ - J - k(ζ) b e₃ᵀ)` for all `L`, `T` and `ζ`, where
-`k(ζ) = (1 - e^(-ζ L)) / (ζ L) · e^(-ζ T)`, which for `L > 0`, `T ≥ 0` and `ζ ≠ 0` is the Laplace
-transform of the uniform kernel, and `b e₃ᵀ` is the matrix whose prevalence column is `b` and whose
-other entries vanish.
-
-Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 6, (6) with the kernel (7). -/
-theorem_wanted exists_charFun_eq_det_linearization {P : Params} (hP : P.Admissible)
-    {x : Fin 4 → ℝ} (hx : IsEndemicEquilibrium P x) :
-    ∃ c : CharCoeffs, ∀ L T : ℝ, ∀ ζ : ℂ,
-      charFun c L T ζ = Matrix.det (ζ • (1 : Matrix (Fin 4) (Fin 4) ℂ) -
-        Matrix.of (fun i j => ((fderiv ℝ (field P (x 3)) x (Pi.single j 1) i : ℝ) : ℂ)) -
-        ((1 - Complex.exp (-ζ * L)) / (ζ * L) * Complex.exp (-ζ * T)) •
-          Matrix.of (fun i j => if j = 3 then ((deriv (fun m => field P m x) (x 3) i : ℝ) : ℂ)
-            else 0))
 
 /-- **Crossing direction of purely imaginary roots.** For `L > 0`, `w > 0` and
 `(B₂ (i w)² + B₁ (i w) + B₀) (1 - e^(-i w L)) ≠ 0`, let `ζ` be differentiable at `T₀` with

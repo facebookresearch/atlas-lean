@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/RFibonacciPolynomialWeightedSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5961892c96860a58447df167a21f753419d67885f42ca6163e7830e6dcd163bb", "rationale": "Move the geometrically weighted r-Fibonacci partial sum from WantedExt/NumberTheory/RFibonacciPolynomialWanted.lean with its proof, preserving the declaration name, statement and docstring."}
-  ]
-}

@@ -30,7 +30,8 @@ namespace MathlibExt.NumberTheory.EqualDifferencesSqrtDenseErdosProblem331Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #331, https://www.erdosproblems.com/331 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006826 (`EP-331`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006826 (`EP-331`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `≫ N^{1/2}` is `≥ c N^{1/2}` for some `c > 0` and all large `N`. Compared with the
 formal-conjectures statement `ErdosProblems/331.lean` (equivalent, with the growth written as

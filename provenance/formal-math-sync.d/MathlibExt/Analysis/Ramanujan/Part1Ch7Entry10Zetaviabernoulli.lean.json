@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch7Entry10Zetaviabernoulli.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bf2fa419fcd7e57e74e62395a204096fe4520558d5e402b9b257e8b2095c9aba", "rationale": "Record the ATLAS-side changes already merged in a795867a1b8c20598f67e3949f71177acbac4bfd (Restate Ramanujan docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "7f5ee9a40eaea88b0971d8f2577fa99ecc8ebb327acbb2123625854e5051aa21"}
-  ]
-}

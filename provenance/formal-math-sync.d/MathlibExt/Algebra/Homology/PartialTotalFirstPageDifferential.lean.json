@@ -1,3 +1,0 @@
-{"rows": [
-  {"path": "MathlibExt/Algebra/Homology/PartialTotalFirstPageDifferential.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0900cd79907d4cdcb63849c1aee5f0fbe9ee1d33c4a7ae28acafda2a0072386f", "rationale": "The original first-page differential comparisons, proof bodies, worlds and source credits are retained. The connecting-map docstring now explicitly includes postcomposition with the preceding-row quotient, rather than claiming equality for the bare connecting morphism.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "389c085066f57ca62f4faf313a35b0437a36ad13211f192027ee89ca0b358f5a"}
-]}
