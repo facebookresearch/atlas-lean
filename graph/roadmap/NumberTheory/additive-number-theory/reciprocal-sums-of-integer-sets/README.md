@@ -16,6 +16,7 @@ infinitely often.
 - [Carmichael numbers](carmichael-reciprocal-sum.md), with reciprocal sum less than $28$.
 - [Prime pairs with any fixed positive even gap](fixed-gap-prime-reciprocal-sum.md), not necessarily consecutive primes.
 - [Sophie Germain primes](sophie-germain-reciprocal-sum.md), and consequently safe primes.
+- [Primes $p$ with $ap+b$ prime](linear-prime-pair-reciprocal-sum.md), for coprime $a, b > 0$ with $ab$ even: Wagstaff's general theorem behind the two entries above.
 
 ## Divisor conditions and perfect powers
 
