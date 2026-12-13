@@ -854,10 +854,10 @@ theorem planeReflection_eq_reflection {a : E} (ha : ‖a‖ = 1) (t : ℝ) (x : 
     real_inner_self_eq_norm_sq]
   module
 
-/-- **Inversion is conformal.** For `r ≠ 0`, Mathlib's inversion `EuclideanGeometry.inversion a r`
-in the sphere of centre `a` and radius `r` is conformal at every point `x ≠ a`; its derivative there
-is the positive multiple `(r / dist x a)²` of a reflection
-(`EuclideanGeometry.hasFDerivAt_inversion`). -/
+/-- **Inversion is conformal.**
+Let $a$ be a point in a real inner product space $E$ and let $r$ be a nonzero real number.
+Inversion in the sphere with centre $a$ and radius $\lvert r\rvert$ is conformal at each point
+$x \in E$ with $x \ne a$. -/
 theorem conformalAt_inversion {a x : E} {r : ℝ} (hr : r ≠ 0) (hx : x ≠ a) :
     ConformalAt (EuclideanGeometry.inversion a r) x :=
   ⟨_, EuclideanGeometry.hasFDerivAt_inversion hx, (r / dist x a) ^ 2,
