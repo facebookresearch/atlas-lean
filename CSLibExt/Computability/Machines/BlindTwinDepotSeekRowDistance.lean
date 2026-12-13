@@ -29,12 +29,12 @@ supplies tape addresses. The paired readout is local. Defined here. -/
 def bill (a b x : ℚ) := ((x-a)^2+b,(x+a)^2+b)
 
 /-- **Every rival ruler loses all rows outside one squared radius, and the loss is sharp.**
-Neither the spacing, the additive pedestal nor the centered landmarks are known.
-Consider rivals changing the spacing or pedestal. For any possible reference
-radius there is a different ruler matching exactly the landmarks on that shell.
-Thus a common table within $e$ corrupt paired rows of both fits exists exactly
-when discarding at most $2e$ landmarks can leave just one squared radius. Signed
-positions within a retained shell need not agree with each other.
+Neither the positive spacing, the additive pedestal nor the finitely many centered landmarks are
+known. Consider rivals with positive spacing that change the spacing or pedestal. For any
+possible reference radius there is a different ruler matching exactly the landmarks on that
+shell. Thus a common table within $e$ corrupt paired rows of both fits exists exactly when
+discarding at most $2e$ landmarks can leave just one squared radius. Signed positions within a
+retained shell need not agree with each other.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, addressed tape cells and local moves, p. 3,
@@ -97,13 +97,12 @@ theorem shells {I : Type*} [Fintype I] (a b : ℚ) (pos : 0 < a) (x : I → ℚ)
       intro eq; exact ne (by simp [z,um,(keep i).2 eq])
 
 /-- **Connected partial observations tie all depot gaps to one scale.**
-Several differently spaced depot pairs may inspect different noncentral targets.
-The overlap graph of the pairs is connected when a path of shared targets joins
-any two pairs. A competing fit rescales every target by one common factor and
-every oriented half-gap by its reciprocal. Unless that factor is one, every
-depot pair must have the same spacing and all targets the same absolute offset.
-In that exceptional case exactly one scalar mean-bill equation remains. This
-also describes the ambiguity when the pedestal is fixed by another component.
+Several depot pairs with positive, possibly different, spacings may inspect different noncentral
+targets. The overlap graph of the pairs is connected when a path of shared targets joins any two
+pairs. A competing fit rescales every target by one common factor and every oriented half-gap by
+its reciprocal. Unless that factor is one, every depot pair must have the same spacing and all
+targets the same absolute offset. In that exceptional case exactly one scalar mean-bill equation
+remains. This also describes the ambiguity when the pedestal is fixed by another component.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, addressed tape cells and local moves, p. 3,
