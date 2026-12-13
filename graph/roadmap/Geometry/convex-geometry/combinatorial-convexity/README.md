@@ -8,3 +8,4 @@ Theorems of Helly, Radon and Carathéodory type, and other combinatorial propert
 - [Knaster–Kuratowski–Mazurkiewicz lemma](kkm-lemma.md)
 - [Rado's centerpoint theorem](rado-centerpoint.md)
 - [Tverberg's theorem](tverberg.md)
+- [Relatively open simplex in $\mathbb{R}^d$](relatively-open-simplex.md)

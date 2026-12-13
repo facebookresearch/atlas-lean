@@ -2,13 +2,13 @@
 
 Bin Packing admits a polynomial-time approximation algorithm using at most $O(\log^2 \mathrm{OPT})$ additive bins above the optimum, yielding an asymptotic fully polynomial-time approximation scheme (AFPTAS).
 
-**Theorem (Karmarkar and Karp, 1982).** Given $n$ items with rational sizes $s_1, \dots, s_n \in (0, 1]$ (equivalently, positive integer sizes $a_i \le C$ scaled by the bin capacity $C$, matching [the bin-packing volume-bound page](packings-and-volume-bound.md)), let $\mathrm{OPT}$ be the minimum number of unit-capacity bins needed to pack all $n$ items. There exists a deterministic polynomial-time algorithm that computes a valid packing using at most
+**Theorem (Karmarkar and Karp, 1982).** Given $n$ items with rational sizes $s_1, \dots, s_n \in (0, 1]$ (equivalently, positive integer sizes $a_i \le C$ scaled by the bin capacity $C$, matching [the bin-packing volume-bound page](packings-and-volume-bound.md)), let $\mathrm{OPT}(I)$ be the minimum number of unit-capacity bins needed to pack all $n$ items of the instance $I$, and let $\mathrm{LP}(I)$ denote the optimum value of the Gilmore–Gomory configuration linear programming relaxation for $I$. There exists a deterministic polynomial-time algorithm that computes a valid packing using at most
 
 $$
-\mathrm{OPT} + O\!\left(\log^2 \mathrm{OPT}\right)
+\mathrm{OPT}(I) + O\!\left(\log^2 \mathrm{OPT}(I)\right)
 $$
 
-bins (and in fact at most $\mathrm{LP}_{\mathrm{Gilmore\text{-}Gomory}} + O(\log^2 \mathrm{OPT})$ bins).
+bins (and in fact at most $\mathrm{LP}(I) + O(\log^2 \mathrm{OPT}(I))$ bins).
 
 In particular, Bin Packing admits an asymptotic FPTAS achieving $(1 + \varepsilon)\mathrm{OPT} + O(1/\varepsilon^2)$ in time polynomial in $n$ and $1/\varepsilon$.
 

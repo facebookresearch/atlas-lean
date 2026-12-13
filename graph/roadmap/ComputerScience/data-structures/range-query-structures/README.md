@@ -13,6 +13,5 @@ Structures answering range, interval or nearest-point queries: segment trees, Fe
 - [Sparse table](sparse-table/README.md)
 - [Advanced data structures](advanced-data-structures/README.md)
 - [Redundancy of Static and Dynamic Rank/Select](succinct-rank-select-redundancy/README.md)
-- [Relatively open simplex in $\mathbb{R}^d$](relatively-open-simplex.md)
 - [Simplicial partition and hyperplane crossing number](simplicial-partition-and-crossing-number.md)
-- [Matoušek's partition theorem: simplicial partitions and near-optimal halfspace range searching](matousek-simplicial-partition.md)
+- [Matoušek's partition theorem: simplicial partitions and near-optimal simplex range searching](matousek-simplicial-partition.md)

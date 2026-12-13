@@ -6,7 +6,7 @@ A hyperplane $H \subset \mathbb{R}^d$ *crosses* a simplex $\Delta_i$ if $H \cap 
 
 ## Depends on
 
-- [Relatively open simplex in $\mathbb{R}^d$](relatively-open-simplex.md)
+- [Relatively open simplex in $\mathbb{R}^d$](../../../Geometry/convex-geometry/combinatorial-convexity/relatively-open-simplex.md)
 - [Hyperplane arrangement](../../../Combinatorics/partially-ordered-sets/m-bius-algebras-and-flag-vectors/is-hyperplane-arrangement.md)
 
 ## Proof depends on

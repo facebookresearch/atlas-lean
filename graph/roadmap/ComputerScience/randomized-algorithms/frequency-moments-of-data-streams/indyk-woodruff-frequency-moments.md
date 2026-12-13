@@ -33,4 +33,4 @@ Add a planned prerequisite page for the Count-Sketch / $\ell_2$ heavy-hitters st
 ## Sources
 
 - P. Indyk and D. Woodruff, "Optimal approximations of the frequency moments of data streams", *Proceedings of the 37th Annual ACM Symposium on Theory of Computing (STOC 2005)*, 202–208.
-- A. Chakrabarti, S. Khot, and X. Sun, "Near-optimal lower bounds on the multi-party communication complexity of set disjointness", *Proceedings of the 18th IEEE Annual Conference on Computational Complexity (CCC 2003)*, 107–117.
+- A. Chakrabarti, S. Khot, and X. Sun, "Near-optimal lower bounds on the multi-party communication complexity of set disjointness", *Proceedings of the 18th IEEE Annual Conference on Computational Complexity (CCC 2003)*, 107–117, Theorem 2.6 and Section 4.
