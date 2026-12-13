@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import pytest
@@ -59,8 +60,16 @@ def test_a_display_under_a_line_of_text_is_named() -> None:
         # Indented as the item's text, two spaces, a display still folds; so does one indented at the top.
         ("- an item\n\n  $$x = 1$$\n\n- another\n", "$$x = 1$$", 3),
         ("Text.\n\n  $$a = b$$\n\nMore.\n", "$$a = b$$", 3),
-        # A short formula is named where it is, not where its letter first shows.
+        # A short formula is named where it is, not where its letter first shows,
+        # nor at a display of its own that starts with the same TeX.
         ("---\nsummary: x\n---\n\nx is here.\n\nThe value\n$$x$$\nis.\n", "$$x$$", 8),
+        ("Text.\n\n$$x = 1$$\n\nThe value\n$$x$$\nis.\n", "$$x$$", 6),
+        # Four spaces past where the marker ends is not in the item: the advice counts from where it starts.
+        ("- an item\n\n      $$x = 1$$\n\n- another\n", "$$x = 1$$", 3),
+        ("1. an item\n\n       $$x = 1$$\n\n2. another\n", "$$x = 1$$", 3),
+        # A display written over two lines is quoted on one, as each warning is a line.
+        ("The sum satisfies\n$$\\sum_{i=1}^n a_i\n= S$$\nfor every n.\n", "$$\\sum_{i=1}^n a_i = S$$", 2),
+        ("Text $$$$ here.\n", "$$  $$", 1),
     ],
 )
 def test_a_display_folded_anywhere_is_named(text: str, quoted: str, line: int) -> None:
@@ -80,6 +89,8 @@ def test_a_display_folded_anywhere_is_named(text: str, quoted: str, line: int) -
         "```mermaid\ngraph TD\nA[$$x$$] --> B\n```\n",
         "> ```mermaid\n> graph TD\n> A[$$x$$] --> B\n> ```\n",
         "A price of \\$$5 here.\n",
+        # Prose about $$ before a display of its own holding the same TeX.
+        "Write \\$\\$x = 1\\$\\$ in your editor:\n\n$$\nx = 1\n$$\n",
     ],
 )
 def test_a_display_of_its_own_or_a_dollar_shown_as_typed_is_not_named(text: str) -> None:
@@ -117,6 +128,88 @@ def test_a_display_or_list_written_twice_names_each_line() -> None:
 def test_a_lead_in_line_glued_to_a_list_in_a_quote_or_under_frontmatter_is_named() -> None:
     assert _warnings("> Text\n> - one\n> - two\n") == (f"lines 2, 3: {_GLUED}",)
     assert layout_warnings("---\ntags:\n- a\n---\n\nIntro\n- a\n", ["Intro\n- a\n"]) == (f"line 7: {_GLUED}",)
+    # A byte-order mark keeps no frontmatter in, as the site reads it.
+    assert layout_warnings("\ufeff---\ntags:\n- a\n---\n\nIntro\n- a\n", ["Intro\n- a\n"]) == (f"line 7: {_GLUED}",)
+
+
+def test_a_list_under_a_code_fence_is_named() -> None:
+    """The site leaves a list directly under a fence's closing line in the paragraph the fence stands in."""
+
+    assert _warnings("```lean\ntheorem x\n```\n- item\n- two\n") == (f"lines 4, 5: {_GLUED}",)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "- First case:\n  $$\n  x = 1\n  $$\n- Second case:\n  $$\n  x = 2\n  $$\n- Third.\n",
+        "1. First case:\n   $$\n   x = 1\n   $$\n2. Second case:\n   $$\n   x = 2\n   $$\n3. Third.\n",
+    ],
+)
+def test_displays_in_consecutive_list_items_are_each_named(text: str) -> None:
+    """Obsidian's usual shape: each display ends its item, so the line after
+    its closing $$ is written past the next item's marker."""
+
+    assert _warnings(text) == (f"lines 2, 6: display formulas print as text: $$ x = 1 $$, $$ x = 2 $$; {_FOLDED_FIX}",)
+
+
+def test_a_display_that_ends_its_block_closes_there() -> None:
+    """A heading after a display's closing $$ neither runs into its quote nor
+    hides the glued list or the display after it."""
+
+    glued = "The set is\n$$\nB = \\{0\\}\n$$\n\n## Next\n\nIntro\n- glued\n- more\n"
+    two = "The set is\n$$\nB = \\{0\\}\n$$\n\n## Next\n\nThe map is\n$$\nf = g\n$$\nwith more.\n"
+
+    assert _warnings(glued) == (
+        f"line 2: display formulas print as text: $$ B = {{0}} $$; {_FOLDED_FIX}",
+        f"lines 9, 10: {_GLUED}",
+    )
+    assert _warnings(two) == (
+        f"lines 2, 9: display formulas print as text: $$ B = {{0}} $$, $$ f = g $$; {_FOLDED_FIX}",
+    )
+
+
+def test_a_display_never_typeset_is_named_past_one_of_its_own_with_the_same_tex() -> None:
+    text = (
+        "Text.\n\n$$\n\\begin{aligned}\na &= b\n\\end{aligned}\n$$\n\n"
+        "The sum is\n$$\n\\begin{aligned}\nc &= d\n\\end{aligned}\n$$\nwith more.\n"
+    )
+
+    assert _warnings(text) == (
+        f"line 10: display formulas print as text: $$ \\begin{{aligned}} c &= d \\end{{aligne...; {_FOLDED_FIX}",
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "lines"),
+    [
+        ("- [A](a.md)\n\nThe conditions:\n- $x \\in A$\n- $y \\in B$\n", "lines 4, 5"),
+        ("Let:\n\n- $G$ be a group\n\nAssume:\n- $x > 0$\n- $y > 0$\n", "lines 6, 7"),
+        # An autolink prints without its brackets.
+        ("Text\n- <https://x.org> site\n", "line 2"),
+    ],
+)
+def test_a_glued_list_is_named_where_it_is_not_at_an_earlier_list(text: str, lines: str) -> None:
+    """Each formula is matched by its TeX, so a glued list of formulas is not
+    found at the first list line above it."""
+
+    assert _warnings(text) == (f"{lines}: {_GLUED}",)
+
+
+def test_a_glued_item_of_many_formulas_is_named_in_time() -> None:
+    """The item's own line is not written as it prints, and the next list
+    line holds many formulas: a pattern that let each formula match anything
+    took seconds at 7 and 40 formulas, more with each, and stalled check."""
+
+    glued = "- " + ", ".join(f"${letter}$" for letter in "abcdefghijkl") + " <https://x.org>"
+    text = "Intro\n" + glued + "\n\n- " + ", ".join(f"$x_{{{index}}}$" for index in range(120)) + "\n"
+
+    started = time.perf_counter()
+    warnings = _warnings(text)
+    elapsed = time.perf_counter() - started
+
+    assert warnings == (f"line 2: {_GLUED}",)
+    # Measured at a few hundredths of a second; the bound leaves room for a loaded CI machine.
+    assert elapsed < 10, f"layout_warnings took {elapsed:.1f} s"
 
 
 def test_a_display_left_open_is_named_and_a_start_is_given_as_a_number() -> None:
@@ -155,13 +248,24 @@ def test_a_list_glued_to_its_lead_in_line_and_one_not_starting_at_1_are_named() 
         "Read\nthe section 1. Then go on.\n",
         "1. one\n\n3. a later item of the same list\n",
         "Text.\n\n01. one\n02. two\n",
-        # CommonMark starts no list at an escaped marker.
+        # CommonMark starts no list at an escaped marker, nor is one found at a later list's line.
         "A line\n\\- a\n\\* b\n\\+ c\n1\\. d\n",
         "\\- a\nb\n\n- a\n",
+        "A line\n\\- a\n\n- a\n",
     ],
 )
 def test_a_list_the_site_prints_as_an_editor_shows_it_is_not_named(text: str) -> None:
     assert _warnings(text) == ()
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Text.\n\n0. > $a$ quoted\n", "Text.\n\n0. - an item\n", "Text.\n\n0. `x`\n   more\n"],
+)
+def test_a_list_not_starting_at_1_is_named_through_a_quote_list_or_code_its_item_opens_with(text: str) -> None:
+    assert _warnings(text) == (
+        "line 3: numbered lists that start at 0 are numbered from 1 on the site; number each from 1",
+    )
 
 
 def test_the_lines_of_an_untypeset_display_are_tex_not_a_list() -> None:
