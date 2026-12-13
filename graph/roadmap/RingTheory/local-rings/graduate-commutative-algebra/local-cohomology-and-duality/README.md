@@ -17,4 +17,5 @@ $\operatorname{Ext}$ into the dualizing complex.
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
 - [Local duality theorem](matlis-and-local-duality.md)
 - [Canonical module of a Noetherian local ring](canonical-module.md)
+- [Canonical trace and the conductor](canonical-trace-and-the-conductor/README.md)
 - [Local duality for a Cohen–Macaulay local ring](local-duality-cohen-macaulay.md)
