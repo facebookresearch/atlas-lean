@@ -18,7 +18,7 @@ open Real Set
 /-- **Three reader error odds and latent bias are visible among split votes alone.**
 Only nonunanimous panels of three named readers are retained. The dissenter identity
 and the majority sign give two cells per reader. Write $a,b,c$ for positive error odds
-below one and $h$ for the positive latent sign mean. Conditional cell sums and signed
+below one and $h\in(0,1)$ for the latent sign mean. Conditional cell sums and signed
 differences suffice to read all four parameters when the first two odds differ. The
 frequency of rejected panels and the unanimous orientations are not needed.
 
