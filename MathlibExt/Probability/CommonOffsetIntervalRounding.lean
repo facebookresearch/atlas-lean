@@ -46,12 +46,13 @@ private lemma floorSum (D : ℕ) (pos : 0 < D) (x : ℕ) : (∑ t ∈ range D,(x
     have shift (t : ℕ) : x.succ+t=x+(t+1) := by omega
     simp_rw [shift]; omega
 
-/-- **Simultaneous consistency and exact interval error.** On any contiguous interval
-of numerator length $n$, the shared-offset count equals its lower quotient or that quotient
-plus one. Exactly $n$ modulo $D$ offsets give the larger result; all $D$ counts sum to $n$.
-Thus with a uniform offset the count is unbiased, with variance $r(D-r)/D^2$ for remainder
-$r$. Adjacent intervals add exactly at every offset. No independence between their errors
-is asserted, and the starting numerator can be arbitrarily large.
+/-- **Simultaneous consistency and exact interval error.**
+On any contiguous interval of numerator length $n$ and denominator $D>0$, the shared-offset
+count equals its lower quotient or that quotient plus one. Exactly $n$ modulo $D$ offsets give
+the larger result; all $D$ counts sum to $n$. Thus with a uniform offset the count is unbiased,
+with variance $r(D-r)/D^2$ for remainder $r$. Adjacent intervals add exactly at every offset. No
+independence between their errors is asserted, and the starting numerator can be arbitrarily
+large.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. Vadhan discusses unbiased
