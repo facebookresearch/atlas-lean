@@ -20,3 +20,5 @@
 - [Energy-density rate is a divergence under the QG equation](energy-flux-divergence-of-qg.md)
 - [The Jacobian vanishes when both x-derivatives vanish](jacobian-eq-zero-of-x-derivs-eq-zero.md)
 - [Energy and enstrophy conservation in a quasigeostrophic channel](energy-and-enstrophy-conservation-in-a-quasigeostrophic-channel.md)
+- [Arnol'd's first nonlinear stability theorem](arnold-first-nonlinear-stability-theorem.md)
+- [Arnol'd's second nonlinear stability theorem](arnold-second-nonlinear-stability-theorem.md)

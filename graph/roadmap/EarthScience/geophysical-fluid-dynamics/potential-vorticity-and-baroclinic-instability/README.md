@@ -10,6 +10,9 @@ Ertel potential vorticity conservation, continuous and two-layer quasi-geostroph
 - [Phillips two-layer baroclinic instability and critical vertical shear](phillips-baroclinic-instability-critical-shear.md)
 - [Eliassen–Palm flux and the Charney–Drazin non-acceleration theorem](eliassen-palm-flux-and-non-acceleration-theorem.md)
 - [Geostrophic turbulence dual cascades and Rhines jet arrest](geostrophic-turbulence-inverse-cascade-frontier.md)
+- [Bjerknes baroclinic circulation theorem](bjerknes-baroclinic-circulation-theorem.md)
+- [Kuo's barotropic instability criterion](kuo-barotropic-instability-criterion.md)
+- [Fjørtoft's shear instability theorem](fjortoft-shear-instability-theorem.md)
 
 ## Related topics
 

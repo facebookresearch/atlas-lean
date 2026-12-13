@@ -21,3 +21,4 @@ Linear waves and acoustics: frequency, wavenumber and wavelength, travelling-wav
 - [Standing waves and harmonics](standing-waves-and-harmonics/README.md)
 - [Superposition, beats and group velocity](superposition-beats-and-group-velocity/README.md)
 - [Acoustic Helmholtz equation and Green's-function radiation](acoustic-helmholtz-and-radiation/README.md)
+- [Wave action and slowly varying dispersive waves](wave-action-and-dispersive-waves/README.md)

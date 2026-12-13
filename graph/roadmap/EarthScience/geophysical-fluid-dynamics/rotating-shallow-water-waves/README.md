@@ -8,6 +8,8 @@ Linearized f-plane and equatorial beta-plane rotating shallow-water waves, Poinc
 - [Rossby geostrophic adjustment and the one-third energy partition](rossby-geostrophic-adjustment-energy-partition.md)
 - [Matsuno equatorial wave spectrum and the equatorial Kelvin wave](equatorial-beta-plane-kelvin-and-matsuno-waves.md)
 - [Slow-manifold balance and nonlinear wave–mean interactions in rotating shallow water](nonlinear-geophysical-wave-mean-interaction-frontier.md)
+- [Gill's steady tropical response to equatorially symmetric heating](matsuno-gill-tropical-response.md)
+- [Taylor's Kelvin-wave reflection and amphidromic-point theorem](taylor-kelvin-wave-reflection-amphidromic.md)
 
 ## Related topics
 

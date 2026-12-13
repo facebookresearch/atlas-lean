@@ -5,3 +5,4 @@
 - [Rossby dispersion relation with the denominator cleared](rossby-dispersion-clear-denom.md)
 - [Solved and product forms of the Rossby dispersion relation agree](rossby-dispersion-iff.md)
 - [Zonal phase speed of a Rossby wave](rossby-phase-speed.md)
+- [Rossby–Haurwitz spherical waves](rossby-haurwitz-spherical-waves.md)

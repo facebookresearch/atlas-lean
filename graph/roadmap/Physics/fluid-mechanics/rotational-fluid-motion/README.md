@@ -14,3 +14,5 @@ Circulation and vorticity connect the motion of material loops to the stability 
 - [Helmholtz third theorem and Beltrami barotropic vorticity transport](helmholtz-material-vorticity-conservation.md)
 - [Biot–Savart law for velocity recovery from vorticity in three dimensions](biot-savart-velocity-from-vorticity.md)
 - [Complex velocity potential for steady two-dimensional irrotational incompressible flow](complex-velocity-potential-for-planar-irrotational-flow.md)
+- [Miles–Howard stability theorem](miles-howard-stability-theorem.md)
+- [Howard's semicircle theorem](howard-semicircle-theorem.md)
