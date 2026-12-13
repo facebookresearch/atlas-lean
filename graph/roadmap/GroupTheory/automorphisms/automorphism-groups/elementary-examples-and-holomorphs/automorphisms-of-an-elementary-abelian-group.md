@@ -2,14 +2,16 @@
 
 Let $p$ be prime and $n$ a positive integer. Set $V=\mathbb F_p^n$ and take the elementary abelian group $(V,+)$. Its group automorphisms are precisely the invertible $\mathbb F_p$-linear maps $V\to V$. In coordinates this identifies $\operatorname{Aut}(V,+)$ with $\mathrm{GL}_n(\mathbb F_p)$, the group of invertible $n\times n$ matrices over $\mathbb F_p$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Automorphism group](../../inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
 - [Std Rep](../../../linear-groups/general-linear-groups/std-rep.md), for the matrix action on coordinate vectors
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
-## Proof depends on
+Proof prerequisites:
 
 The proof uses prime-field linearity of additive maps and the coordinate identification of invertible linear maps with invertible matrices; the two results are linked below.
 
