@@ -15,21 +15,22 @@ public import PhyslibExt.FluidDynamics.FiniteVolumeInventory
 
 namespace MathlibExt.Analysis.Numerical
 
-/-- Face fluxes for the nonperiodic upwind–diffusion pipe scheme on `N` cells.
-For `N > 0`, the inlet flux is `a * g - D * (u 0 - g) / dx`. For each non-last cell
-`i`, its right-face flux is `a * u i - D * (u (i + 1) - u i) / dx`. The outlet flux
-is `a * u last` (zero diffusive gradient). For `N = 0` there is just one face; its
-flux is `a * g` and no cell value is read. -/
+/-- Face fluxes $F_0, \dots, F_N$ of the nonperiodic upwind–diffusion pipe scheme on $N$ cells
+with values $u_0, \dots, u_{N-1}$, cell width $\Delta x$, velocity $a$, diffusivity $D$ and inlet
+concentration $g$. For $N \ge 1$, the inlet flux is $F_0 = a g - D (u_0 - g)/\Delta x$, the
+interior fluxes are $F_{i+1} = a u_i - D (u_{i+1} - u_i)/\Delta x$ for $0 \le i \le N - 2$, and
+the outlet flux is $F_N = a u_{N-1}$. For $N = 0$ there is a single face, with flux $F_0 = a g$. -/
 noncomputable def nonperiodicUpwindDiffusionFlux {N : ℕ} (u : Fin N → ℝ)
     (dx a D g : ℝ) : Fin (N + 1) → ℝ :=
   Fin.cases
     (a * g - D * ((if h : 0 < N then u ⟨0, h⟩ else g) - g) / dx)
     (fun i => a * u i - D * ((if h : i.val + 1 < N then u ⟨i.val + 1, h⟩ else u i) - u i) / dx)
 
-/-- One explicit nonperiodic upwind–diffusion pipe step:
-`u i - dt / dx * (F i.succ - F i.castSucc)` with
-`F = nonperiodicUpwindDiffusionFlux u dx a D g`, the conservative finite-volume
-update with no reaction term. -/
+/-- One explicit step of the nonperiodic upwind–diffusion pipe scheme on $N$ cells with values
+$u_0, \dots, u_{N-1}$: with time step $\Delta t$, cell width $\Delta x$, velocity $a$,
+diffusivity $D$, inlet concentration $g$ and the face fluxes $F_0, \dots, F_N$ of the scheme for
+these data, the new cell values are $u_i^+ = u_i - \frac{\Delta t}{\Delta x}(F_{i+1} - F_i)$
+for $0 \le i \le N - 1$, with no reaction term. -/
 noncomputable def nonperiodicUpwindDiffusionStep {N : ℕ} (u : Fin N → ℝ)
     (dx dt a D g : ℝ) : Fin N → ℝ :=
   fun i => u i - dt / dx * (nonperiodicUpwindDiffusionFlux u dx a D g i.succ -
@@ -46,9 +47,7 @@ let `ν = a * dt / dx` and `μ = D * dt / dx ^ 2`. The three update rows are:
 
 For every cell data function, the width-weighted inventory identity is
 `(∑ i, dx * u⁺ᵢ) - (∑ i, dx * uᵢ) = dt * (F₀ - F_N)`.
-This is the constant-width, zero-source specialization of
-`FluidDynamics.FiniteVolumeInventory.nonperiodic_inventory_balance` and needs no CFL bound.
-Under `ν + 2 * μ ≤ 1`, all update coefficients are nonnegative, so nonnegative
+Under `ν + 2 * μ ≤ 1`, all update coefficients are nonnegative, and nonnegative
 cell data stay nonnegative. The scheme is not periodic; implicit schemes,
 convergence and reaction steps are outside this result.
 
