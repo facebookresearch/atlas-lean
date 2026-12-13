@@ -39,6 +39,13 @@ namespace InformationTheory
 open Real
 open scoped ENNReal NNReal
 
+/-- **Lag-$(k, \ell)$ transfer entropy of a finite joint law.** For a probability distribution
+$p$ on $A \times A^k \times B^\ell$, the sum over all triples $t = (x, u, v)$ of
+
+$$p(t)\,\log_2 \frac{p(t) / p_{UV}(u, v)}{p_{XU}(x, u) / p_U(u)},$$
+
+where $p_{UV}$, $p_{XU}$ and $p_U$ are the marginal laws of $(u, v)$, $(x, u)$ and $u$. The
+arithmetic is in the reals, where a quotient by $0$ is $0$ and $\log_2 0 = 0$. -/
 noncomputable def laggedTransferEntropy {α β : Type*} [Fintype α] [Fintype β] {k ℓ : ℕ}
     (p : PMF (α × (Fin k → α) × (Fin ℓ → β))) : ℝ :=
   ∑ t, (p t).toReal * logb 2 ((p t).toReal / ((p.map fun s ↦ s.2) t.2).toReal /
