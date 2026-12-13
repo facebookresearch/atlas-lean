@@ -6,6 +6,7 @@ The pages here define the regular Sturm–Liouville operator with separated boun
 - [Regular Sturm–Liouville operator with separated boundary conditions](separated-boundary-operator.md)
 - [Entire dependence of the principal matrix on the spectral parameter](entire-principal-matrix.md)
 - [Boundary Wronskian of a separated Sturm–Liouville problem](boundary-wronskian.md)
+- [Recovering a rod from two resolvent diagonals](recovering-a-rod-from-two-resolvent-diagonals.md)
 - [Eigenvalues as zeros of the boundary Wronskian](zeros-of-the-boundary-wronskian.md)
 - [Green kernel of the regular Sturm–Liouville resolvent](green-kernel-resolvent.md)
 - [Compactness of the regular Sturm–Liouville resolvent](compactness-of-the-resolvent.md)
