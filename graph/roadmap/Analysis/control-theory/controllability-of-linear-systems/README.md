@@ -7,6 +7,7 @@ The pages below state all three criteria for time-invariant systems on finite-di
 - [Controllability of a linear control system](is-controllable-on.md)
 - [Controllability Gramian](gramian.md)
 - [Quadratic form of the Gramian](inner-gramian-apply.md)
+- [Directional smoothing for diffusion with linear drift](directional-smoothing-for-diffusion-with-linear-drift.md)
 - [Gramian criterion for controllability](is-controllable-on-iff-bijective-gramian.md)
 - [Kalman subspace](kalman-subspace.md)
 - [Kalman rank condition, dual form](kalman-subspace-eq-top-iff.md)
