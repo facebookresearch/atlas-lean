@@ -193479,7 +193479,7 @@
 "StatMech.OSSS.DecisionTree": "a54954f8790172fe",
 "StatMech.OSSS.DecisionTree.Computes": "3fd06a2845a15e97",
 "StatMech.OSSS.DecisionTree.card_queried_le_depth": "36c385869a05665e",
-"StatMech.OSSS.DecisionTree.decision_tree_spectral_tail": "4ac07fbc5061a743",
+"StatMech.OSSS.DecisionTree.decision_tree_spectral_tail": "901326fd76d8f52c",
 "StatMech.OSSS.DecisionTree.depth": "de4d665584524ab7",
 "StatMech.OSSS.DecisionTree.eval": "64d14a7cd8b62dff",
 "StatMech.OSSS.DecisionTree.evalR": "de1ed7674ce0e350",
