@@ -249,7 +249,7 @@ public theorem component_basis (x₀ : X) :
 
 /-- **Two meridian circuits agree exactly when their original points are joined by a path.**
 Both circuits return along the meridian over the same reference point of the original
-space. A circuit is trivial exactly on the reference path component.
+space.
 
 Source: Derived for the unreduced suspension problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online

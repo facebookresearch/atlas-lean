@@ -48,7 +48,8 @@ numbers. The fundamental group itself is countable and infinite.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.2, Exercise 18(a), p. 54, unreduced suspension clause. -/
+edition, §1.2, Exercise 18(a), p. 54, unreduced suspension clause. The explicit generators
+are derived here. -/
 public theorem free_countable :
     (∃ e : FreeGroup ℕ ≃* FundamentalGroup (Suspension points) (project (limitPoint, 0)),
       ∀ n, e (.of n) = circuit limitPoint (term n)) ∧
