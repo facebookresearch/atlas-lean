@@ -59,7 +59,8 @@ private theorem recurrence {Q : Type*} [DecidableEq Q] (s : Q → Bool → Q) (n
   simp [ways,tapes,List.map_map,Function.comp_def]
 
 /-- **The dynamic program counts exactly the fair-bit executions reaching each state.**
-For arbitrary initial multiplicities, each initial state contributes its multiplicity times
+For arbitrary initial multiplicities on a finite state set, each initial state contributes its
+multiplicity times
 the number of length-$t$ bit words reaching the specified destination. Total multiplicity
 is scaled by $2^t$, including when distinct bits give identical transitions. For unit
 initial mass this gives acceptance probability by summing accepting counts and dividing
