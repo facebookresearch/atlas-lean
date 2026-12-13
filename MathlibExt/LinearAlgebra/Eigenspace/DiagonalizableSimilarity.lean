@@ -37,7 +37,8 @@ $\lambda$-eigenspaces of $S$ and $T$ have equal dimensions for every scalar $\la
 Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5D, Exercise 9, p. 172](https://linear.axler.net/LADR4e.pdf#page=186), for two operators on
 the same real or complex space of dimension three with the three specified distinct eigenvalues.
-The criterion for possibly different spaces, repeated eigenvalues, and any field is derived here.
+The criterion for arbitrary finite dimensions, possibly different spaces, repeated eigenvalues,
+and arbitrary fields is proved here.
 
 Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [5.55(a)–(c), p. 165](https://linear.axler.net/LADR4e.pdf#page=179), for the equivalent

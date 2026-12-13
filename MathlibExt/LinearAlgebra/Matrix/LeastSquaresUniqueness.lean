@@ -33,9 +33,12 @@ variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n] [DecidableEq n
 right-hand side $b$, there is exactly one vector $x$ minimizing the Euclidean norm of $b-Ax$
 if and only if $A^*A$ is invertible.
 
-Sheldon Axler, *Linear Algebra Done Right*, 4th ed., §6C, 6.61 (p. 217), identifies the unique
-nearest point in a finite-dimensional subspace; 6.70(a) (p. 222) describes the minimizing inputs
-as a translate of the kernel. For the identity $\ker(T^*T)=\ker T$, see §7E, 7.64(b) (p. 270).
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed.,
+[§6C, 6.61, p. 217](https://linear.axler.net/LADR4e.pdf#page=231), identifies the unique nearest
+point in a finite-dimensional subspace;
+[6.70(a), p. 222](https://linear.axler.net/LADR4e.pdf#page=236) describes the minimizing inputs
+as a translate of the kernel. For $\ker(T^*T)=\ker T$ on nonzero
+finite-dimensional spaces, see [§7E, 7.64(b), p. 270](https://linear.axler.net/LADR4e.pdf#page=284).
 The Gram-invertibility criterion for uniqueness of the coefficient vector is proved here for
 arbitrary finite row and column labels, including empty ones.
 
