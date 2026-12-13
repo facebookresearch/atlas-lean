@@ -1,9 +1,9 @@
 # Posterior odds from population spike counts
 
-Take two stimuli $A,B$ with positive prior weights $p_A,p_B$. Under the [independent Poisson encoding model](poisson-spike-count-encoding.md), write $a_i,b_i>0$ for channel $i$'s expected counts under the two stimuli in the same observation window. For observed counts $n_i$, the natural logarithm of the posterior odds is
+Take two stimuli $A,B$ with positive prior weights $p_A,p_B$. Under the [independent Poisson encoding model](poisson-spike-count-encoding.md), write $a_i,b_i>0$ for channel $i$'s expected counts under the two stimuli in the same observation window. For an observed vector $n$ of natural-number counts (zeros allowed) on a finite, possibly empty, set of channels, let $L_A$ and $L_B$ be the probabilities of observing exactly $n$ under the two stimuli, and let $w_A = p_A L_A/(p_A L_A + p_B L_B)$ and $w_B = p_B L_B/(p_A L_A + p_B L_B)$. Then, with $\log$ the natural logarithm,
 
 $$
-\log\frac{P(A\mid n)}{P(B\mid n)}
+\log\frac{w_A}{w_B}
 =\log\frac{p_A}{p_B}+\sum_i\left[n_i\log\frac{a_i}{b_i}-(a_i-b_i)\right].
 $$
 
