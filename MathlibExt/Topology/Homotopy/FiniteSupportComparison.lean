@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Topology.Homotopy.OrdinarySupportHomotopy
 public import Mathlib.Topology.Covering.FundamentalGroupCircle
+public import Mathlib.Topology.Instances.AddCircle.Real
 import Mathlib.Tactic
 
 /-! # Comparing the two topologies on finite-support tuples -/
@@ -47,10 +48,18 @@ private def change (k : ℕ) :=
 private lemma commutes (k : ℕ) (i : ι) (a : π_ (k + 1) W (origin X b)) :
     mapOfEq (read X b i) (read_base X b i) (change X b k a) =
       mapOfEq (projection X b i) (projection_origin X b i) a := by
-  obtain ⟨p, rfl⟩ := Quotient.exists_rep a
-  change mapOfEq _ _ (mapOfEq (forgetTopology X b) (forget_base X b) ⟦p⟧) = _
-  rw [mapOfEq_mk, mapOfEq_mk, mapOfEq_mk]; apply congrArg (Quotient.mk _)
-  exact GenLoop.ext _ _ fun t ↦ forget_read X b (p t) i
+  have comp : (read X b i).comp (forgetTopology X b) = projection X b i :=
+    ContinuousMap.ext (fun z ↦ forget_read X b z i)
+  have eq := congrFun (mapOfEq_comp (N := Fin (k + 1)) (read X b i) (forgetTopology X b)
+    (read_base X b i) (forget_base X b)) a
+  simp only [change, coe_mapOfEqMonoidHom]
+  simpa only [comp, Function.comp_apply] using eq.symm
+
+public theorem forget_injective [∀ i, T1Space (X i)] (k : ℕ) :
+    Injective (mapOfEqMonoidHom (N := Fin (k + 1)) (forgetTopology X b) (forget_base X b)) := by
+  obtain ⟨w, hw⟩ := coordinates X b k
+  intro a c eq; apply w.injective; apply RestrictedProduct.ext; intro i
+  rw [hw, hw, ← commutes, ← commutes]; exact congrArg (mapOfEq (read X b i) (read_base X b i)) eq
 
 /-- **Changing topology includes precisely the finitely supported homotopy classes.**
 For a countable family of pointed $T_1$ spaces, the identity on the underlying tuples from
@@ -67,8 +76,7 @@ public theorem image [Countable ι] [∀ i, T1Space (X i)] (k : ℕ) :
   obtain ⟨w, hw⟩ := coordinates X b k; obtain ⟨e, he⟩ := ordinary_coordinates X b k
   change Injective (change X b k) ∧ _
   constructor
-  · intro a c eq; apply w.injective; apply RestrictedProduct.ext; intro i
-    rw [hw, hw, ← commutes, ← commutes, eq]
+  · exact forget_injective X b k
   · intro a; constructor
     · rintro ⟨c, rfl⟩; have bound := eventually_cofinite.mp (w c).2
       apply bound.subset; intro i hi
@@ -91,8 +99,8 @@ Source: Derived here to compare the topologies for J. P. May, *A Concise Course 
 Topology*, author's revised online edition, Ch. 22 §1, pp. 176–177
 ([PDF](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf)). -/
 public theorem circle_windings :
-    let T := fun _ : ℕ ↦ AddCircle (1 : ℝ)
-    let b := fun _ : ℕ ↦ (0 : AddCircle (1 : ℝ))
+    let T := fun _ : ℕ ↦ UnitAddCircle
+    let b := fun _ : ℕ ↦ (0 : UnitAddCircle)
     let f := mapOfEqMonoidHom (N := Fin 1) (forgetTopology T b) (forget_base T b)
     ∃ e : π_ 1 (ordinary T b) (base T b) ≃* (ℕ → Multiplicative ℤ),
       (∀ a i, (e a i).toAdd = AddCircle.windingNumber (pi1MulEquivFundamentalGroup
@@ -101,7 +109,7 @@ public theorem circle_windings :
       e.symm (fun _ ↦ Multiplicative.ofAdd (1 : ℤ)) ∉ f.range := by
   intro T b f
   obtain ⟨v, hv⟩ := ordinary_coordinates T b 0
-  let w := (pi1MulEquivFundamentalGroup (X := AddCircle (1 : ℝ)) (x := 0)).trans
+  let w := (pi1MulEquivFundamentalGroup (X := UnitAddCircle) (x := 0)).trans
     (AddCircle.windingNumberIso 0)
   let e := v.trans (MulEquiv.piCongrRight fun _ : ℕ ↦ w)
   have test (a) : a ∈ f.range ↔ {i | (e a i).toAdd ≠ 0}.Finite := by
