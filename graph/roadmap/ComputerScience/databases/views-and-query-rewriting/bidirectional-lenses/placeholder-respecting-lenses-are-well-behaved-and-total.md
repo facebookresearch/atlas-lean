@@ -13,6 +13,10 @@ $V_\Omega$ as the set of views.
 - [Lenses respecting the missing-view placeholder](lenses-respecting-the-missing-view-placeholder.md)
 - [Well-behaved and very well-behaved lenses](well-behaved-and-very-well-behaved-lenses.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", *ACM Transactions on Programming Languages and Systems* 29(3), Article 17, 2007, <https://doi.org/10.1145/1232420.1232424>; authors' final version, <https://www.cis.upenn.edu/~bcpierce/papers/lenses-toplas-final.pdf>, Lemma 3.20 (p. 11 of the authors' final version).

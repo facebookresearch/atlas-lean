@@ -10,13 +10,16 @@ require, $(l;k){\nearrow}\,\Omega = \Omega$ and $(l;k){\searrow}(\Omega, c) = \O
 
 The view is extracted in two stages, and an edited view is first put by $k$ into the intermediate view $l{\nearrow} c$
 and the result then put by $l$ into $c$. Each side of the two formulas is defined exactly when every application in
-it is defined. If $l$ obeys convention 1, then for $a \ne \Omega$ the putback $(l;k){\searrow}(a, \Omega)$ uses $k$ to
-put $a$ into $l{\nearrow}\,\Omega = \Omega$ and then $l$ to put the result into $\Omega$.
+it is defined.
 
 ## Depends on
 
 - [Well-behaved and very well-behaved lenses](well-behaved-and-very-well-behaved-lenses.md)
 - [Lenses respecting the missing-view placeholder](lenses-respecting-the-missing-view-placeholder.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
