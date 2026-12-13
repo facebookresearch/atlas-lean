@@ -105,7 +105,7 @@ private theorem extremum {I : Type*} [LinearOrder I] [Inhabited I] (A : Finset I
 
 /-- **Exact common-prefix reports have extremal minimum ordered coarsenings.**
 Each prefix position before a reported mismatch must stay equal after merging,
-and the pair at the mismatch must still be separated. The reports are jointly
+and the pair at the mismatch must still be separated. The finitely many reports are jointly
 feasible precisely when each mismatch has a boundary not forbidden by any
 prefix comparison, including comparisons from other word pairs. If feasible,
 one smallest alphabet uses as few early boundaries as every competitor at
