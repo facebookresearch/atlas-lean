@@ -6,6 +6,7 @@ Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Youn
 - [Testing the Schatten norm with two orthonormal families](testing-the-schatten-norm-with-two-orthonormal-families.md)
 - [Bauer–Fike theorem](bauer-fike-theorem/README.md)
 - [Courant–Fischer min–max theorem](courant-fischer-min-max-theorem/README.md)
+- [Trial-space estimates for self-adjoint operators](trial-space-estimates-for-self-adjoint-operators/README.md)
 - [Cauchy interlacing theorem](cauchy-interlacing-theorem/README.md)
 - [Ky Fan eigenvalue inequality](ky-fan-eigenvalue-inequality/README.md)
 - [Peierls and Klein inequalities](peierls-and-klein-inequalities/README.md)
