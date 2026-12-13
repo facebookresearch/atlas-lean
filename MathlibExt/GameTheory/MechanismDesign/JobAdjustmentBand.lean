@@ -31,7 +31,7 @@ def consistent {I : Type*} [Fintype I] (p z : I → ℝ) (d h f u v : ℝ) :=
   u=∑ i, p i * max (d * u) (z i - h + d * v) ∧ v=∑ i, p i * max (d * u - f) (z i + d * v)
 
 /-- **Hysteresis from hiring and separation costs.** Under $0<d<1$, nonnegative fees
-and nonnegative draw masses totalling one, let $q$ solve
+and nonnegative masses on finitely many draws totalling one, let $q$ solve
 $q=E[\min(h,\max(-f,z+dq))]$. This equation has a unique real solution in $[-f,h]$;
 there are no others outside. The idle value is $E[\max(0,z+dq-h)]/(1-d)$ and the active
 value exceeds it by $q$ (a signed difference). Hiring beats or ties remaining idle exactly
