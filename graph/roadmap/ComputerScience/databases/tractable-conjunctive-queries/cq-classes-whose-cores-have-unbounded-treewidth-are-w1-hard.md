@@ -26,6 +26,10 @@ Let p-$\mathcal C$-Evaluation be the parameterized problem whose input is a quer
 - [FPT-reductions compose](../../../TheoryOfComputation/complexity-classes/parameterized-complexity/fpt-reductions-compose.md)
 - [Parameterized complexity: FPT and $\mathrm{W}\lbrack 1\rbrack$-completeness of Clique](../../../TheoryOfComputation/complexity-classes/parameterized-complexity/parameterized-clique-w1-complete.md)
 
+## Expansion
+
+- The clique encoding and its correctness for queries with constants, with a settling source.
+
 ## Sources
 
 - M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community>, Definition 12.1 (p. 93), which allows constants in conjunctive queries, and Theorem 23.2 with the overall idea behind its hardness direction (pp. 193–196).
