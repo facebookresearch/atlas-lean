@@ -69,6 +69,17 @@ theorem SameSideFar.symm {δ : ℝ} {a b : Tagged} (h : SameSideFar δ a b) : Sa
 
 /-! ## Packing -/
 
+/-- For reals `u` and `v` in `[0, s)` lying on the same side of `s / 2` (`u ≤ s / 2` if and only
+if `v ≤ s / 2`), `|u - v| ≤ s / 2`. -/
+private theorem abs_sub_le_half_of_iff {s u v : ℝ} (hu : 0 ≤ u ∧ u < s) (hv : 0 ≤ v ∧ v < s)
+    (h : u ≤ s / 2 ↔ v ≤ s / 2) : |u - v| ≤ s / 2 := by
+  rw [abs_le]
+  by_cases hn : u ≤ s / 2
+  · have := h.1 hn
+    constructor <;> linarith
+  · have := mt h.2 hn
+    constructor <;> linarith
+
 /-- Two points of the same side in the same `s/2`-square of the rectangle are at squared distance
 at most `s² / 2`. -/
 private theorem dist2_le_of_same_cell {s xmid y₀ : ℝ} {a b : Tagged}
@@ -85,28 +96,17 @@ private theorem dist2_le_of_same_cell {s xmid y₀ : ℝ} {a b : Tagged}
     · have h1 := haR h
       have h2 := hbR (hside ▸ h)
       rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)] at hcx
-      rw [abs_le]
-      by_cases hn : a.1.1 - xmid ≤ s / 2
-      · have := hcx.1 hn
-        constructor <;> linarith
-      · have := mt hcx.2 hn
-        constructor <;> linarith
+      have := abs_sub_le_half_of_iff (u := a.1.1 - xmid) (v := b.1.1 - xmid)
+        ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ hcx
+      rwa [sub_sub_sub_cancel_right] at this
     · have h1 := haL h
       have h2 := hbL (hside ▸ h)
       rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)] at hcx
-      rw [abs_le]
-      by_cases hn : -(a.1.1 - xmid) ≤ s / 2
-      · have := hcx.1 hn
-        constructor <;> linarith
-      · have := mt hcx.2 hn
-        constructor <;> linarith
+      have := abs_sub_le_half_of_iff (u := -(a.1.1 - xmid)) (v := -(b.1.1 - xmid))
+        ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ hcx
+      rwa [neg_sub_neg, sub_sub_sub_cancel_right, abs_sub_comm] at this
   have hy : |a.1.2 - b.1.2| ≤ s / 2 := by
-    rw [abs_le]
-    by_cases hn : a.1.2 - y₀ ≤ s / 2
-    · have := hcy.1 hn
-      constructor <;> linarith
-    · have := mt hcy.2 hn
-      constructor <;> linarith
+    simpa only [sub_sub_sub_cancel_right] using abs_sub_le_half_of_iff hya hyb hcy
   have hx2 : (a.1.1 - b.1.1) ^ 2 ≤ (s / 2) ^ 2 := by
     rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hx 2
   have hy2 : (a.1.2 - b.1.2) ^ 2 ≤ (s / 2) ^ 2 := by
@@ -321,9 +321,7 @@ theorem closestRec_time_le (xs : List (ℝ × ℝ)) (hs : xs.Pairwise fun a b =>
       set Y := tagged.mergeSort fun a b => decide (a.1.2 ≤ b.1.2) with hY
       have hperm : Y ~ tagged := List.mergeSort_perm _ _
       have hsorted : Y.Pairwise fun a b => a.1.2 ≤ b.1.2 :=
-        (List.pairwise_mergeSort (le := fun a b => decide (a.1.2 ≤ b.1.2))
-          (fun a b c hab hbc => by simp only [decide_eq_true_eq] at hab hbc ⊢; exact hab.trans hbc)
-          (fun a b => by simpa using le_total a.1.2 b.1.2) tagged).imp (fun h => by simpa using h)
+        List.pairwise_mergeSort' (fun a b : Tagged => a.1.2 ≤ b.1.2) tagged
       have htagged : tagged.Pairwise (SameSideFar δ) := by
         refine List.pairwise_append.2 ⟨?_, ?_, ?_⟩
         · rw [List.pairwise_map, List.pairwise_iff_forall_sublist]
@@ -384,9 +382,7 @@ Source: CLRS, third edition, Section 33.4. -/
 theorem closestPair_time_le (ps : List (ℝ × ℝ)) :
     (closestPair ps).time ≤ 7 * ps.length * Nat.clog 2 ps.length + ps.length := by
   have hsorted : (ps.mergeSort fun a b => decide (a.1 ≤ b.1)).Pairwise fun a b => a.1 ≤ b.1 :=
-    (List.pairwise_mergeSort (le := fun a b => decide (a.1 ≤ b.1))
-      (fun a b c hab hbc => by simp only [decide_eq_true_eq] at hab hbc ⊢; exact hab.trans hbc)
-      (fun a b => by simpa using le_total a.1 b.1) ps).imp (fun h => by simpa using h)
+    List.pairwise_mergeSort' (fun a b : ℝ × ℝ => a.1 ≤ b.1) ps
   have := closestRec_time_le _ hsorted
   rwa [List.length_mergeSort] at this
 
