@@ -114,7 +114,8 @@ theorem panels {I J : Type*} [LinearOrder I] (P : J → Finset I) (w v : I → N
   exact ⟨⟨invert,fun v => toArms (all v)⟩,⟨all,fun e => invert (toArms e)⟩⟩
 
 /-- **The possible sets of peaks above the least fit form an explicit conflict graph.**
-Take the greatest clipped measurement available at each edge, or zero when it
+Over finitely many monitored panels, take the greatest clipped measurement available at each edge,
+or zero when it
 is uncovered. This is itself a full fit and is no larger than any fit. Raising
 a set of its entries by one preserves every bill precisely when every entry is
 individually raisable and no two share a monitored panel. Thus overlapping

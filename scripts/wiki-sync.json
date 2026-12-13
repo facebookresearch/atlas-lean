@@ -82923,6 +82923,7 @@
 "FreeMonoid.isFreeSubmonoid_iff_isStableSubmonoid": "7f0de6821caf0cc8",
 "FreeMonoid.mem_cuts": "182ea4a90155b53b",
 "FreeMonoid.submonoidAtoms": "3bde07ffbfd703cc",
+"FreePeak.peaks": "aa8f5d0af2c84de6",
 "FreyCurve.isPeuRamifieeAt_odd_of_integralForm": "920de49778f7d565",
 "FreyPackage": "e9af73667513ab33",
 "FreyPackage.exists_of_fermat_counterexample": "b716a7c68081560b",
