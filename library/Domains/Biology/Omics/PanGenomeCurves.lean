@@ -15,6 +15,7 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 /-!
 # Pan-genome and core-genome size curves
@@ -291,48 +292,42 @@ private theorem powersetCard_univ_filter_subset [DecidableEq G] (S : Finset G) (
   simp only [mem_filter, mem_powersetCard, subset_univ, true_and]
   tauto
 
+/-- For a finite type `G`, a decidable predicate `P` on `G` and `k : ℕ`, the number of
+`k`-element subsets of `G` whose members all satisfy `P` is `C(#{g | P g}, k)`. -/
+private theorem card_powersetCard_filter_forall (P : G → Prop) [DecidablePred P] (k : ℕ) :
+    #{A ∈ powersetCard k (univ : Finset G) | ∀ g ∈ A, P g} = (#{g | P g}).choose k := by
+  classical
+  rw [← card_powersetCard, ← powersetCard_univ_filter_subset {g | P g}]
+  congr 1
+  ext A
+  simp [subset_iff]
+
 -- Summed over the `k`-element sets of genomes, each family `f` is in the core genome of
 -- `C(m_f, k)` of them.
 theorem sum_core_powersetCard (k : ℕ) :
     ∑ A ∈ powersetCard k univ, core R A = ∑ f, (frequency R f).choose k := by
-  calc ∑ A ∈ powersetCard k univ, core R A
-      = ∑ A ∈ powersetCard k univ, ∑ f, if ∀ g ∈ A, R g f then 1 else 0 := by
-        simp only [core, card_filter]
-    _ = ∑ f, ∑ A ∈ powersetCard k univ, if ∀ g ∈ A, R g f then 1 else 0 := sum_comm
-    _ = ∑ f, #{A ∈ powersetCard k univ | ∀ g ∈ A, R g f} := by simp only [card_filter]
-    _ = ∑ f, (frequency R f).choose k := by
-        classical
-        refine sum_congr rfl fun f _ => ?_
-        rw [frequency, ← card_powersetCard, ← powersetCard_univ_filter_subset {g | R g f}]
-        congr 1
-        ext A
-        simp [subset_iff]
+  refine (sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (s := powersetCard k univ)
+    (t := univ) (fun A f => ∀ g ∈ A, R g f)).trans ?_
+  exact sum_congr rfl fun f _ => card_powersetCard_filter_forall (R · f) k
 
 -- Summed over the `k`-element sets of genomes, each family `f` is in the pan-genome of all but
 -- the `C(n - m_f, k)` of them drawn from the genomes that lack it.
 theorem sum_pan_powersetCard (k : ℕ) :
     ∑ A ∈ powersetCard k univ, pan R A =
       ∑ f, ((Fintype.card G).choose k - (Fintype.card G - frequency R f).choose k) := by
-  calc ∑ A ∈ powersetCard k univ, pan R A
-      = ∑ A ∈ powersetCard k univ, ∑ f, if ∃ g ∈ A, R g f then 1 else 0 := by
-        simp only [pan, card_filter]
-    _ = ∑ f, ∑ A ∈ powersetCard k univ, if ∃ g ∈ A, R g f then 1 else 0 := sum_comm
-    _ = ∑ f, #{A ∈ powersetCard k univ | ∃ g ∈ A, R g f} := by simp only [card_filter]
-    _ = ∑ f, ((Fintype.card G).choose k - (Fintype.card G - frequency R f).choose k) := by
-        classical
-        refine sum_congr rfl fun f _ => ?_
-        have hsplit := card_filter_add_card_filter_not (s := powersetCard k (univ : Finset G))
-          (fun A => ∃ g ∈ A, R g f)
-        have hlack : #{A ∈ powersetCard k (univ : Finset G) | ¬∃ g ∈ A, R g f} =
-            (Fintype.card G - frequency R f).choose k := by
-          have hcard := card_filter_add_card_filter_not (s := (univ : Finset G)) (R · f)
-          rw [card_univ] at hcard
-          rw [show Fintype.card G - frequency R f = #{g | ¬R g f} by rw [frequency]; omega,
-            ← card_powersetCard, ← powersetCard_univ_filter_subset {g | ¬R g f}]
-          congr 1
-          exact filter_congr fun A _ => by simp [subset_iff]
-        rw [card_powersetCard, card_univ] at hsplit
-        omega
+  refine (sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (s := powersetCard k univ)
+    (t := univ) (fun A f => ∃ g ∈ A, R g f)).trans ?_
+  dsimp only [bipartiteBelow]
+  refine sum_congr rfl fun f _ => ?_
+  have hsplit := card_filter_add_card_filter_not (s := powersetCard k (univ : Finset G))
+    (fun A => ∃ g ∈ A, R g f)
+  have hlack : #{A ∈ powersetCard k (univ : Finset G) | ¬∃ g ∈ A, R g f} =
+      (Fintype.card G - frequency R f).choose k := by
+    simp only [not_exists, not_and]
+    classical
+    rw [frequency, ← card_compl, compl_filter, ← card_powersetCard_filter_forall (¬R · f) k]
+  rw [card_powersetCard, card_univ] at hsplit
+  omega
 
 theorem expect_pan {k : ℕ} (hk : k ≤ Fintype.card G) :
     𝔼 A ∈ powersetCard k univ, (pan R A : ℝ) =

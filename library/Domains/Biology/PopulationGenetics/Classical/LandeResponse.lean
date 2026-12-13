@@ -70,6 +70,23 @@ of a non-integrable function is set to `0`. -/
 noncomputable def selectedShift (W : (ι → ℝ) → ℝ) (Z X : Ω → ι → ℝ) (P : Measure Ω) : ι → ℝ :=
   fun i => (∫ ω, W (Z ω) * X ω i ∂P) / (∫ ω, W (Z ω) ∂P) - ∫ ω, X ω i ∂P
 
+/-- If a weight `w` is independent of the residual `a - t`, then the fitness-weighted shift
+`𝔼[w a] / 𝔼[w] - 𝔼[a]` of `a` equals that of `t`, assuming `𝔼[w] ≠ 0`, that `w` and `a - t`
+are a.e. strongly measurable, and that `a`, `t`, `w a` and `w t` are integrable. -/
+private lemma weightedShift_eq_of_indepFun_sub {w a t : Ω → ℝ}
+    (hind : IndepFun w (fun ω => a ω - t ω) P) (hwm : AEStronglyMeasurable w P)
+    (hrm : AEStronglyMeasurable (fun ω => a ω - t ω) P) (hw : ∫ ω, w ω ∂P ≠ 0)
+    (ha : Integrable a P) (ht : Integrable t P)
+    (hwa : Integrable (fun ω => w ω * a ω) P) (hwt : Integrable (fun ω => w ω * t ω) P) :
+    (∫ ω, w ω * a ω ∂P) / (∫ ω, w ω ∂P) - ∫ ω, a ω ∂P =
+      (∫ ω, w ω * t ω ∂P) / (∫ ω, w ω ∂P) - ∫ ω, t ω ∂P := by
+  -- `𝔼[w (a - t)] = 𝔼[w] 𝔼[a - t]` by independence
+  have hwr := hind.integral_fun_mul_eq_mul_integral hwm hrm
+  simp only [mul_sub] at hwr
+  rw [integral_sub hwa hwt, integral_sub ha ht] at hwr
+  field_simp
+  linear_combination hwr
+
 /-- **Gaussian cross-covariance response** `Δz̄ = G P⁻¹ S`. Let `(A, Z)` be jointly
 Gaussian with cross-covariance `Cov(A_i, Z_j) = G_ij` and `Cov(Z_i, Z_j) = P_ij`, `P`
 positive definite, and select with measurable fitness weights `W(Z) ≥ 0` with
@@ -117,39 +134,24 @@ theorem selectedShift_breeding_eq {A Z : Ω → ι → ℝ} {G Pm : Matrix ι ι
     rw [this, sub_self]
   have hind := hRZ.indepFun_of_covariance_eval hcov
   have hR2 : ∀ i, MemLp (R i) 2 P := fun i => (hRZ.fst.eval (X := R) i).memLp_two
-  have hWi : Integrable (fun ω => W (Z ω)) P := by
-    by_contra h; exact hw.ne' (integral_undef h)
   have hWmeas : AEStronglyMeasurable (fun ω => W (Z ω)) P :=
     (hWm.comp_aemeasurable hAZ.snd.aemeasurable).aestronglyMeasurable
   ext i
-  -- `𝔼[W(Z) R_i] = 𝔼[W(Z)] 𝔼[R_i]` by independence
-  have hWR : ∫ ω, W (Z ω) * R i ω ∂P = (∫ ω, W (Z ω) ∂P) * ∫ ω, R i ω ∂P :=
-    (hind.symm.comp hWm (measurable_pi_apply i)).integral_fun_mul_eq_mul_integral hWmeas
-      (hR2 i).aestronglyMeasurable
-  have h1 : ∫ ω, W (Z ω) * A ω i ∂P =
-      ∫ ω, W (Z ω) * R i ω ∂P + ∑ k, M i k * ∫ ω, W (Z ω) * Z ω k ∂P := by
-    have hsum : Integrable (fun ω => ∑ k, M i k * (W (Z ω) * Z ω k)) P :=
-      integrable_finsetSum _ fun k _ => (hWZ k).const_mul (M i k)
-    have he : (fun ω => W (Z ω) * R i ω) =
-        fun ω => W (Z ω) * A ω i - ∑ k, M i k * (W (Z ω) * Z ω k) := by
-      funext ω; simp only [hR, mul_sub, mul_sum]; congr 1; refine sum_congr rfl fun k _ => ?_; ring
-    rw [he, integral_sub (hWA i) hsum, integral_finsetSum _ fun k _ => (hWZ k).const_mul (M i k)]
-    simp only [integral_const_mul]
-    ring
-  have h2 : ∫ ω, A ω i ∂P = ∫ ω, R i ω ∂P + ∑ k, M i k * ∫ ω, Z ω k ∂P := by
-    have hsum : Integrable (fun ω => ∑ k, M i k * Z ω k) P :=
-      integrable_finsetSum _ fun k _ => ((hZ2 k).integrable one_le_two).const_mul (M i k)
-    rw [hR]
-    simp only
-    rw [integral_sub ((hA2 i).integrable one_le_two) hsum,
-      integral_finsetSum _ fun k _ => ((hZ2 k).integrable one_le_two).const_mul (M i k)]
-    simp only [integral_const_mul]
-    ring
+  have hZi : ∀ k, Integrable (fun ω => M i k * Z ω k) P := fun k =>
+    ((hZ2 k).integrable one_le_two).const_mul (M i k)
+  have hWZi : ∀ k, Integrable (fun ω => M i k * (W (Z ω) * Z ω k)) P := fun k =>
+    (hWZ k).const_mul (M i k)
+  have he : (fun ω => W (Z ω) * ∑ k, M i k * Z ω k) =
+      fun ω => ∑ k, M i k * (W (Z ω) * Z ω k) := by
+    funext ω; rw [mul_sum]; refine sum_congr rfl fun k _ => ?_; ring
+  have hshift := weightedShift_eq_of_indepFun_sub (w := fun ω => W (Z ω))
+    (t := fun ω => ∑ k, M i k * Z ω k)
+    (hind.symm.comp hWm (measurable_pi_apply i)) hWmeas (hR2 i).aestronglyMeasurable hw.ne'
+    ((hA2 i).integrable one_le_two) (integrable_finsetSum _ fun k _ => hZi k) (hWA i)
+    (he ▸ integrable_finsetSum _ fun k _ => hWZi k)
   simp only [selectedShift, mulVec, dotProduct, mul_sub, sum_sub_distrib, mul_div_assoc', ← sum_div]
-  have hwne : (∫ ω, W (Z ω) ∂P) ≠ 0 := hw.ne'
-  rw [h1, h2, hWR]
-  field_simp
-  ring
+  rw [hshift, he, integral_finsetSum _ fun k _ => hWZi k, integral_finsetSum _ fun k _ => hZi k]
+  simp only [integral_const_mul]
 
 /-- **Lande's multivariate response, genetic-covariance form** `Δz̄ = G P⁻¹ S`. This is
 `selectedShift_breeding_eq` under the additional identification of `G` as the additive
@@ -194,26 +196,14 @@ theorem breeding_response_univariate {A Z : Ω → ℝ} {Va Vp : ℝ} {W : ℝ �
     field_simp
     ring
   have hind := hRZ.indepFun_of_covariance_eq_zero hcov
-  have hWi : Integrable (fun ω => W (Z ω)) P := by
-    by_contra h; exact hw.ne' (integral_undef h)
-  have hWR : ∫ ω, W (Z ω) * R ω ∂P = (∫ ω, W (Z ω) ∂P) * ∫ ω, R ω ∂P :=
-    (hind.symm.comp hWm measurable_id).integral_fun_mul_eq_mul_integral
-      (hWm.comp_aemeasurable hAZ.snd.aemeasurable).aestronglyMeasurable
-      hRZ.fst.memLp_two.aestronglyMeasurable
-  have h1 : ∫ ω, W (Z ω) * A ω ∂P = ∫ ω, W (Z ω) * R ω ∂P + h * ∫ ω, W (Z ω) * Z ω ∂P := by
-    have he : (fun ω => W (Z ω) * R ω) = fun ω => W (Z ω) * A ω - h * (W (Z ω) * Z ω) := by
-      funext ω; simp only [hR]; ring
-    rw [he, integral_sub hWA (hWZ.const_mul h), integral_const_mul]
-    ring
-  have h2 : ∫ ω, A ω ∂P = ∫ ω, R ω ∂P + h * ∫ ω, Z ω ∂P := by
-    rw [hR]
-    simp only
-    rw [integral_sub (hA2.integrable one_le_two) ((hZ2.integrable one_le_two).const_mul h),
-      integral_const_mul]
-    ring
-  have hwne : (∫ ω, W (Z ω) ∂P) ≠ 0 := hw.ne'
-  rw [h1, h2, hWR]
-  field_simp
+  have he : (fun ω => W (Z ω) * (h * Z ω)) = fun ω => h * (W (Z ω) * Z ω) := by
+    funext ω; ring
+  rw [weightedShift_eq_of_indepFun_sub (w := fun ω => W (Z ω)) (t := fun ω => h * Z ω)
+    (hind.symm.comp hWm measurable_id)
+    (hWm.comp_aemeasurable hAZ.snd.aemeasurable).aestronglyMeasurable
+    hRZ.fst.memLp_two.aestronglyMeasurable hw.ne' (hA2.integrable one_le_two)
+    ((hZ2.integrable one_le_two).const_mul h) hWA (he ▸ hWZ.const_mul h), he,
+    integral_const_mul, integral_const_mul]
   ring
 
 /-- **Breeder's equation** `R = h² S` with `h² = V_A / V_P`. This is the univariate
