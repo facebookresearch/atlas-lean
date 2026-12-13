@@ -81,7 +81,7 @@ theorem certificate {S A : Type*} [Finite S] [Nonempty S] (d : ℝ) (hd : 0 ≤ 
 no immediate payoff. State one pays one per step and state two pays zero. An all-zero estimate
 ties both initial actions; sending the player to state two is greedy but loses $d/(1-d)$.
 The signed residuals take both zero and one. Thus no smaller constant multiplying their range
-works uniformly for the stated discount.
+works uniformly for the stated discount $0\le d<1$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 5.2.1, p. 101, gives a contraction estimate.
