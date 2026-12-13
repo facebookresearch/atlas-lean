@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Decidability/RiceShapiro.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "46328e2515f28c4f4daee2d9e4177911f03e817e2993036472fed97cc733241c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "8b7c8e516f7bc54efd0c8d857d71e653e9bc3f236b30d58bf9fd12c9e2f8a00e"}
-  ]
-}

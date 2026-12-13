@@ -1,0 +1,13 @@
+# Order-sum bound under a normal quotient
+
+Let $G$ be a finite group and let $N\trianglelefteq G$. Then
+
+$$
+\psi(G)\leq |N|^2\psi(G/N).
+$$
+
+Equivalently, $\sigma(G)\leq\sigma(G/N)$. The endpoints $N=1$ and $N=G$ are included.
+
+## Sources
+
+- M. Baniasad Azad and B. Khosravi, *On two conjectures about the sum of element orders*, [arXiv:1905.00815](https://arxiv.org/abs/1905.00815), Lemma 1.3; M. Tărnăuceanu, *Detecting structural properties of finite groups by the sum of element orders*, [arXiv:1904.03340](https://arxiv.org/abs/1904.03340), equation (1).

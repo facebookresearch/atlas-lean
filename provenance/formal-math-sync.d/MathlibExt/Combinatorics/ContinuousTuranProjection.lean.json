@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/ContinuousTuranProjection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "141074b0885133fbe704856419245ce1fde5088fb820be5d3e0b4459f5b9c08d", "rationale": "Move and prove mul_opxD_init_le from WantedExt/Combinatorics/ContinuousTuranWanted.lean, preserving its public name, statement, and docstring. Also: Reuse the existing avoiding-set volume comparison after promoting it in ContinuousTuran.lean. Also: Move and prove opxD_eq_mul_opxD_init from the same wanted module, preserving its public name, statement, and docstring."}
-  ]
-}

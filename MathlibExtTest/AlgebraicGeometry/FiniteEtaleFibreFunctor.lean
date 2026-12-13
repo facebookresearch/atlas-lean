@@ -57,3 +57,11 @@ example [IsAlgClosed K] (σ : Aut (fintypeFibreFunctor x)) (Y : FiniteEtaleOver 
 example [IsAlgClosed K] :
     Continuous (autFintypeFibreFunctorContinuousMulEquiv x).symm :=
   (autFintypeFibreFunctorContinuousMulEquiv x).symm.continuous
+
+-- The bundled statement gives an isomorphism acting on each lift as the original automorphism.
+example [IsAlgClosed K] (σ : Aut (fintypeFibreFunctor x)) (Y : FiniteEtaleOver X)
+    (s : geometricFibre x Y) :
+    ∃ e : Aut (fintypeFibreFunctor x) ≃ₜ* ArithmeticFundamentalGroup x,
+      (e σ).asIso.hom.app Y s = σ.asIso.hom.app Y s := by
+  obtain ⟨e, he⟩ := exists_continuousMulEquiv_autFintypeFibreFunctor x
+  exact ⟨e, by rw [he]; rfl⟩

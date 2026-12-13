@@ -1,0 +1,21 @@
+# Radiative–convective equilibrium and climate feedbacks
+
+Two-stream grey radiative transfer in a finite-depth planetary atmosphere, radiative–convective tropopause adjustment, logarithmic carbon-dioxide forcing from exponential band wings, and linear climate feedback decomposition.
+
+- [Two-stream grey Schwarzschild equations for a planetary atmosphere](schwarzschild-two-stream-equations.md)
+- [Radiative-equilibrium profile and surface temperature jump in a two-stream Eddington atmosphere](eddington-grey-planetary-atmosphere.md)
+- [Convective instability threshold and radiative–convective tropopause in a grey atmosphere](radiative-convective-tropopause-criterion.md)
+- [Logarithmic CO2 radiative forcing from exponential absorption band wings](exponential-band-wing-logarithmic-co2-forcing.md)
+- [Planck radiative feedback parameter](planck-radiative-feedback.md)
+- [Linear climate feedback decomposition and feedback gain](linear-climate-feedback-decomposition.md)
+- [Equilibrium climate sensitivity and the feedback gain](equilibrium-climate-sensitivity-and-feedback-gain.md)
+- [Water-vapor and lapse-rate feedback compensation at constant relative humidity](water-vapor-lapse-rate-compensation.md)
+- [Existence and state dependence of spectral radiative–convective equilibrium](spectral-radiative-convective-equilibrium-frontier.md)
+
+## Related topics
+
+- [Radiative transfer without scattering](../radiative-transfer-without-scattering/README.md): nonscattering Schwarzschild ray integral underlying flux equations.
+- [One-layer grey atmosphere](../one-layer-grey-atmosphere/README.md): discrete single-layer greenhouse model.
+- [Optical depth and transmission](../optical-depth-and-transmission/README.md): vertical optical depth and Beer–Lambert transmission.
+- [Two-box climate response](../two-box-climate-response/README.md): transient and equilibrium warming under prescribed radiative forcing.
+- [Radiation and observation](../../../Physics/astrophysics/radiation-and-observation/README.md): semi-infinite stellar grey Eddington profile.

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/HypercubeInterchangeMixingAIMProbabilityProblem47Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "45907225540724846f26d31cfb64aa258abed98f63dcfcbafb2b156c38bb8d47", "rationale": "ATLAS-side docstring edit not in formal-math: the interchangeDistToUniform docstring says that it is a total variation distance only for t >= 0 and half the sum of absolute differences for t < 0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "de0e77063a98cbc5388ad649c4262ef3b1b27fc79ae277f8740522217450b553"}
-  ]
-}

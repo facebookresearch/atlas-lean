@@ -52,33 +52,33 @@ def IsLCAReconciliation (TG : RootedBinTree G) (TS : RootedBinTree S) (lab : G �
     (∀ c ∈ TG.children u, TS.Le (M c) (M u)) ∧
       ∀ s, (∀ c ∈ TG.children u, TS.Le (M c) s) → TS.Le (M u) s
 
-private theorem ancestor_zero {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) :
+theorem ancestor_zero {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) :
     T.ancestor 0 v = some v := rfl
 
-private theorem ancestor_succ {V : Type*} [Fintype V] (T : RootedBinTree V) (k : ℕ) (v : V) :
+theorem ancestor_succ {V : Type*} [Fintype V] (T : RootedBinTree V) (k : ℕ) (v : V) :
     T.ancestor (k + 1) v = (T.ancestor k v).bind T.parent := by
   exact Function.iterate_succ_apply' _ _ _
 
-private theorem iterate_none {V : Type*} [Fintype V] (T : RootedBinTree V) (k : ℕ) :
+theorem iterate_none {V : Type*} [Fintype V] (T : RootedBinTree V) (k : ℕ) :
     Nat.iterate (fun o => Option.bind o T.parent) k none = none := by
   induction k with
   | zero => rfl
   | succ k ih => simp only [Function.iterate_succ_apply', ih, Option.bind_none]
 
-private theorem ancestor_add {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem ancestor_add {V : Type*} [Fintype V] (T : RootedBinTree V)
     (k l : ℕ) (v : V) :
     T.ancestor (k + l) v =
       Nat.iterate (fun o => Option.bind o T.parent) l (T.ancestor k v) := by
   rw [RootedBinTree.ancestor, Nat.add_comm, Function.iterate_add_apply]
   rfl
 
-private theorem ancestor_root_succ {V : Type*} [Fintype V] (T : RootedBinTree V) (k : ℕ) :
+theorem ancestor_root_succ {V : Type*} [Fintype V] (T : RootedBinTree V) (k : ℕ) :
     T.ancestor (k + 1) T.root = none := by
   rw [Nat.add_comm, ancestor_add]
   change Nat.iterate (fun o => Option.bind o T.parent) k (T.parent T.root) = none
   rw [T.parent_root, iterate_none]
 
-private theorem root_time_unique {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem root_time_unique {V : Type*} [Fintype V] (T : RootedBinTree V)
     (v : V) (k l : ℕ) (hk : T.ancestor k v = some T.root)
     (hl : T.ancestor l v = some T.root) : k = l := by
   by_contra h
@@ -97,15 +97,15 @@ private theorem root_time_unique {V : Type*} [Fintype V] (T : RootedBinTree V)
   · exact bad l k hl hk h
 
 open Classical in
-private noncomputable def depth {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) : ℕ :=
+noncomputable def depth {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) : ℕ :=
   Nat.find (T.reach_root v)
 
-private theorem ancestor_depth {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) :
+theorem ancestor_depth {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) :
     T.ancestor (depth T v) v = some T.root := by
   classical
   exact Nat.find_spec (T.reach_root v)
 
-private theorem depth_of_ancestor {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem depth_of_ancestor {V : Type*} [Fintype V] (T : RootedBinTree V)
     (v u : V) (k : ℕ) (h : T.ancestor k v = some u) :
     depth T v = k + depth T u := by
   apply root_time_unique T v
@@ -113,33 +113,33 @@ private theorem depth_of_ancestor {V : Type*} [Fintype V] (T : RootedBinTree V)
   · rw [ancestor_add, h]
     exact ancestor_depth T u
 
-private theorem le_refl {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) : T.Le v v :=
+theorem le_refl {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) : T.Le v v :=
   ⟨0, rfl⟩
 
-private theorem le_trans {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem le_trans {V : Type*} [Fintype V] (T : RootedBinTree V)
     {v u w : V} (hvu : T.Le v u) (huw : T.Le u w) : T.Le v w := by
   obtain ⟨k, hk⟩ := hvu
   obtain ⟨l, hl⟩ := huw
   exact ⟨k + l, by rw [ancestor_add, hk]; exact hl⟩
 
-private theorem le_depth {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem le_depth {V : Type*} [Fintype V] (T : RootedBinTree V)
     {v u : V} (h : T.Le v u) : depth T u ≤ depth T v := by
   obtain ⟨k, hk⟩ := h
   rw [depth_of_ancestor T v u k hk]
   omega
 
-private theorem eq_of_le_depth {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem eq_of_le_depth {V : Type*} [Fintype V] (T : RootedBinTree V)
     {v u : V} (h : T.Le v u) (hd : depth T v = depth T u) : v = u := by
   obtain ⟨k, hk⟩ := h
   have hdepth := depth_of_ancestor T v u k hk
   have : k = 0 := by omega
   simpa only [this, ancestor_zero, Option.some.injEq] using hk
 
-private theorem le_antisymm {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem le_antisymm {V : Type*} [Fintype V] (T : RootedBinTree V)
     {v u : V} (hvu : T.Le v u) (huv : T.Le u v) : v = u := by
   exact eq_of_le_depth T hvu (Nat.le_antisymm (le_depth T huv) (le_depth T hvu))
 
-private theorem ancestors_comparable {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem ancestors_comparable {V : Type*} [Fintype V] (T : RootedBinTree V)
     {v u w : V} (hvu : T.Le v u) (hvw : T.Le v w) : T.Le u w ∨ T.Le w u := by
   obtain ⟨k, hk⟩ := hvu
   obtain ⟨l, hl⟩ := hvw
@@ -155,27 +155,27 @@ private theorem ancestors_comparable {V : Type*} [Fintype V] (T : RootedBinTree 
     rw [ancestor_add, hl] at hk
     exact hk
 
-private theorem child_le {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem child_le {V : Type*} [Fintype V] (T : RootedBinTree V)
     {v u : V} (h : v ∈ T.children u) : T.Le v u := by
   classical
   exact ⟨1, (Finset.mem_filter.mp h).2⟩
 
-private theorem depth_child {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem depth_child {V : Type*} [Fintype V] (T : RootedBinTree V)
     {v u : V} (h : v ∈ T.children u) : depth T v = depth T u + 1 := by
   classical
   simpa only [Nat.add_comm] using depth_of_ancestor T v u 1 (Finset.mem_filter.mp h).2
 
-private theorem child_internal {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem child_internal {V : Type*} [Fintype V] (T : RootedBinTree V)
     {v u : V} (h : v ∈ T.children u) : ¬ T.IsLeaf u := by
   intro hl
   rw [RootedBinTree.IsLeaf] at hl
   rw [hl] at h
   exact Finset.notMem_empty v h
 
-private noncomputable def rank {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) : ℕ :=
+noncomputable def rank {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) : ℕ :=
   (∑ u, depth T u) - depth T v
 
-private theorem rank_child {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem rank_child {V : Type*} [Fintype V] (T : RootedBinTree V)
     {v u : V} (h : v ∈ T.children u) : rank T v < rank T u := by
   have hd : depth T v ≤ ∑ u, depth T u :=
     Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ v)
@@ -183,7 +183,7 @@ private theorem rank_child {V : Type*} [Fintype V] (T : RootedBinTree V)
   unfold rank
   omega
 
-private theorem descendants_induction {V : Type*} [Fintype V] (T : RootedBinTree V)
+theorem descendants_induction {V : Type*} [Fintype V] (T : RootedBinTree V)
     (P : V → Prop) (step : ∀ u, (∀ c ∈ T.children u, P c) → P u) (u : V) : P u := by
   induction h : rank T u using Nat.strong_induction_on generalizing u with
   | ind n ih =>

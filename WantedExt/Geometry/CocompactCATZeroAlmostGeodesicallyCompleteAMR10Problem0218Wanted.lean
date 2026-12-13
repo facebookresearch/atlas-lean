@@ -18,7 +18,7 @@ geodesically complete?
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Geometry.CATZeroSpaceShared
+public import MathlibExt.Geometry.CATZeroSpaceSharedDefs
 
 @[expose] public section
 
@@ -29,7 +29,7 @@ Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 
 Geoghegan), https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record
 UM-01100218 (`AMR-010-0218`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
-CAT(0) (`IsCATZero`, `WantedExt.Geometry.CATZeroSpaceShared`, shared with Q 1.17) is a nonempty
+CAT(0) (`IsCATZero`, `MathlibExt.Geometry.CATZeroSpaceSharedDefs`, shared with Q 1.17) is a nonempty
 geodesic space with the Berg–Nikolaev four-point condition (`IsCAT0FourPoint`, MathlibExt), which
 characterizes CAT(0) among geodesic spaces. `Isom(M)` acts cocompactly when the isometric images of
 one compact set cover `M`. `M` is assumed non-compact, as in Geoghegan–Ontaneda: a compact space (a

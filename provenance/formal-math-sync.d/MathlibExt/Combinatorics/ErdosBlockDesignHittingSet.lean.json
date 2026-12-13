@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/ErdosBlockDesignHittingSet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1a0d518a6693cdac78587ac819147fc7d4c4337d03a6d73c2fc908b31beb51dd", "rationale": "Moved from WantedExt/Combinatorics/ErdosBlockDesignHittingSetWanted.lean when the wanted statement was proved, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/ErdosBlockDesignHittingSetWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: give the docstring of `conjecture_refuted` a neutral bold title naming the statement."}
-  ]
-}

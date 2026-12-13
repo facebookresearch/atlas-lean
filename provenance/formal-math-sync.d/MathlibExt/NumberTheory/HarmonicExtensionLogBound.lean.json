@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/HarmonicExtensionLogBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "991db56eceb849701498e22a01cbc919075b93ecfdf30b541f9f07d1a2c4a6c5", "rationale": "Move and prove `harmonicExtension_lt_two_log` from WantedExt/NumberTheory/RobinKanekoLagariasWanted.lean, preserving its statement and docstring. Also: Move and prove harmonicExtension_mul_log_lt using the corrected upper bound and logarithmic estimates. Also: Move and prove both parts of harmonic_succ_le_and_log_harmonicExtension_le, reusing the integral comparison. Also: Cite Lemmas 7 and 8 together at their published locator. Also: Move and prove `harmonicExtension_lt_log_add` using the defining integral, the shared strict logarithmic bound, and the harmonic-number limit, preserving its statement and docstring."}
-  ]
-}
