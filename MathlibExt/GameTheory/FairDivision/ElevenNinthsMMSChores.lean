@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GameTheory.FairDivision.MaximinShareProportional
 public import MathlibExt.GameTheory.FairDivision.OrderedInstanceReduction
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -1396,20 +1397,6 @@ private theorem le_maximinShare_of_forall_le (v : ι → γ → ℝ) (i : ι) (A
   intro y hy
   obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hy
   exact h j
-
--- Some allocation gives agent `i` at least her maximin share in every bundle.
-private theorem exists_forall_maximinShare_le (v : ι → γ → ℝ) (i : ι) :
-    ∃ A : γ → ι, ∀ j, maximinShare v i ≤ bundleValue v i (bundle A j) := by
-  have : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
-  unfold maximinShare
-  obtain ⟨A, -, hA⟩ := Finset.mem_image.mp (Finset.max'_mem
-    (Finset.univ.image fun A : γ → ι =>
-      (Finset.univ.image fun j : ι => bundleValue v i (bundle A j)).min'
-        (Finset.image_nonempty.mpr Finset.univ_nonempty))
-    (Finset.image_nonempty.mpr Finset.univ_nonempty))
-  refine ⟨A, fun j => ?_⟩
-  rw [← hA]
-  exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ j))
 
 /-- **The chores maximin share is minus the maximin share of the negated costs.** The chores
 maximin share for costs `c` is minus the maximin share for the values `-c`. -/
