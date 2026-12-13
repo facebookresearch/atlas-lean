@@ -23,5 +23,5 @@ $x$ into $N$.
 
 ## Sources
 
-- Andreas Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), TU Kaiserslautern 2013/14 notes (PDF of April 2, 2026), Definition 8.25(a) and Proposition 8.27, pp. 76–77.
-- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03 (March 23, 2020), Theorem 19.10, p. 91.
+- Andreas Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), TU Kaiserslautern 2013/14 notes, Definition 8.25(a) and Proposition 8.27, pp. 76–77 (the radical-of-colon convention and the component radicals of an ideal).
+- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03, Theorem 19.10, p. 91 (the radical-of-colon equality for ideals).
