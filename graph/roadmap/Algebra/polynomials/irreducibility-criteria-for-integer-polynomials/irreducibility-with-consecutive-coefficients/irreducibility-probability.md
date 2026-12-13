@@ -23,7 +23,7 @@ Here $\log$ is the natural logarithm. Irreducibility means that $A$ cannot be wr
 
 ## Proof depends on
 
-- Propositions 2.2–2.3, combined on p. 14, use joint reduction modulo four primes to bound the chance that a positive-degree integer divisor occurs below the chosen degree cutoff, with the constant coefficient conditioned to be nonzero.
+- Propositions 2.2–2.3, combined on p. 14, use joint reduction modulo four primes to bound the conditional probability, given $a_0\ne 0$, that $A$ has a divisor in $\mathbb Z[T]$ of degree $d$ with $1\le d\le\theta n$, where $\theta n$ is the chosen cutoff.
 - For $N\ge35$, the Fourier bound in §3.1 for the four primes with product $210$ allows the cutoff $n/2$, which detects every reducible polynomial in the sample.
 - For $2\le N\le34$, §3.2 excludes the small divisor degrees with probability tending to one, and Lemma 3.2 gives a positive proportion avoiding the remaining degrees through $n/2$.
 
