@@ -1,24 +1,18 @@
 # Spectral sparsification by effective-resistance sampling
 
-There are absolute constants $C>0$ and $N_0$ with the following property. Let $G=(V,E,w)$ be a [connected](../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/underlying-graph.md) weighted undirected graph with $n=|V|\ge N_0$ and positive edge weights. For each edge $e$, let $R_e$ be the [effective resistance](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance.md) between its endpoints. Given $1/\sqrt n<\varepsilon\le 1$, let $q$ be the least natural number with
+There are absolute constants $C>0$ and $N_0$ with the following property. Let $G=(V,E,w)$ be a [connected](../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/underlying-graph.md) weighted undirected graph with $n=|V|\ge N_0$ and positive edge weights. For each edge $e$, let $R_e$ be the [effective resistance](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance.md) between its endpoints. Given $1/\sqrt n<\varepsilon\le 1$, let
 
-$$q\ge \frac{9C^2 n\log n}{\varepsilon^2}.$$
+$$q=\frac{9C^2 n\log n}{\varepsilon^2}.$$
 
 Independently sample $q$ edges with replacement, choosing $e$ with probability
 
 $$p_e=\frac{w_eR_e}{n-1},$$
 
-and add weight $w_e/(qp_e)$ to each sampled edge, adding the contributions when an edge is selected more than once. If $H$ is the resulting weighted subgraph, then $\mathbb E[L_H]=L_G$, and with probability at least $1/2$,
+and add weight $w_e/(qp_e)$ to each sampled edge, adding the contributions when an edge is selected more than once. If $H$ is the resulting weighted subgraph, then with probability at least $1/2$,
 
 $$(1-\varepsilon)L_G\preceq L_H\preceq(1+\varepsilon)L_G.$$
 
-When $\varepsilon<1$, this says that, with probability at least $1/2$, $H$ is an $\varepsilon$-[spectral approximation](../../../GraphTheory/algebraic-graph-theory/part-02/spectral-sparsification/spectral-approximation-of-graphs.md) of $G$. The number of samples is $O(n\log n/\varepsilon^2)$.
-
-The proof forms the projection
-
-$$\Pi=W^{1/2}B^{\mathsf T}L_G^+BW^{1/2}.$$
-
-Its diagonal entries are $w_eR_e$, and [Foster's identity](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/sum-mul-effective-resistance.md) normalizes their sum to $n-1$. Sampling edges becomes sampling independent rank-one positive semidefinite matrices whose expectation is $\Pi$. The map $W^{1/2}B^{\mathsf T}$ sends the subspace of vertex vectors orthogonal to the all-ones vector isomorphically onto $\operatorname{im}\Pi$, where concentration controls the sampled quadratic form. Spielman and Srivastava obtain that concentration from their Lemma 5, attributed there to Rudelson and Vershynin, and then apply Markov's inequality.
+The number of samples is $O(n\log n/\varepsilon^2)$.
 
 ## Depends on
 
@@ -32,6 +26,14 @@ Its diagonal entries are $w_eR_e$, and [Foster's identity](../../../GraphTheory/
 
 - [Foster's identity](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/sum-mul-effective-resistance.md)
 - [Matrix Chernoff inequality](../../../Probability/concentration-inequalities/matrix-concentration-inequalities/matrix-chernoff.md)
+
+## Proof outline
+
+The proof forms the projection
+
+$$\Pi=W^{1/2}B^{\mathsf T}L_G^+BW^{1/2}.$$
+
+Its diagonal entries are $w_eR_e$, and [Foster's identity](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/sum-mul-effective-resistance.md) normalizes their sum to $n-1$. Sampling edges becomes sampling independent rank-one positive semidefinite matrices whose expectation is $\Pi$. The map $W^{1/2}B^{\mathsf T}$ sends the subspace of vertex vectors orthogonal to the all-ones vector isomorphically onto $\operatorname{im}\Pi$, where concentration controls the sampled quadratic form. Spielman and Srivastava obtain that concentration from their Lemma 5, attributed there to Rudelson and Vershynin, and then apply Markov's inequality.
 
 ## Expansion
 
