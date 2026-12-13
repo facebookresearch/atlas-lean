@@ -25,8 +25,9 @@ equilibrium law of positive slope `m`, `kremserCoefficient N A` is
 liquid (`x 0 = 0`) and the stage component balances, `kremser_equation` proves the
 absorbed flow `L * x N` equals this coefficient times the entering gas solute flow,
 whatever the sign of the entering flow, so the coefficient equals the absorbed
-fraction when the entering solute flow is positive, shows every flow vanishes for
-zero entering flow, shows the coefficient lies in `[0, 1]`, and shows
+fraction when the entering solute flow is positive, shows every liquid and gas
+solute flow `L * x k` and `V * y (k + 1)`, for `k ≤ N`, vanishes when the entering
+gas solute flow is zero, shows the coefficient lies in `[0, 1]`, and shows
 `(N : ℝ) / ((N : ℝ) + 1)` is the punctured limit of the rational expression at
 `A = 1`. The proof solves the geometric stage-to-stage recurrence for the liquid
 compositions.
