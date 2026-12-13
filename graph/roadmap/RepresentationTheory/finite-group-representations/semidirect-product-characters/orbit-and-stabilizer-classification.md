@@ -27,6 +27,6 @@ Attach the finite-group Clifford correspondence used for the little-group classi
 
 ## Sources
 
-Source: T. Ceccherini-Silberstein, F. Scarabotti and F. Tolli, [*Homogeneous spaces of semidirect products and finite Gelfand pairs*](https://arxiv.org/pdf/2405.08371v1), §4, equations (4.1)–(4.2), p. 9 of the authors’ version (exhaustion and inequivalence), and the proof of Proposition 4.1, equation (4.7), p. 10 (the stabilizer-subgroup action).
-
-Source: A. Singh, [*Representation Theory of Finite Groups*](https://arxiv.org/pdf/1001.0462v2), revised November 2022, Chapter 21, p. 97, construction immediately before Theorem 21.3 (inflation from the stabilizer and induction).
+- T. Ceccherini-Silberstein, F. Scarabotti and F. Tolli, [*Homogeneous spaces of semidirect products and finite Gelfand pairs*](https://arxiv.org/pdf/2405.08371v1), §4, equations (4.1)–(4.2) and the text following (4.2), p. 9 of the authors’ version (irreducibility, exhaustion and inequivalence); equation (4.7), p. 10 (the stabilizer-subgroup action).
+- G. Venkataraman, [*On irreducibility of induced modules and an adaptation of the Wigner–Mackey method of little groups*](https://arxiv.org/pdf/0908.0026v1), §4, construction before Theorem 4.1 and Theorem 4.1(i)–(iii), pp. 8–9, applied over $\mathbb C$.
+- A. Singh, *Representation Theory of Finite Groups*, arXiv:1001.0462v2, Chapter 21, p. 97, immediately before Theorem 21.3.

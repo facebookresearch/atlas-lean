@@ -31,8 +31,8 @@ integer $m$ for which $(T-aI)^m$ kills that entire subspace.
 
 Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer,
 [§8B, Exercise 6, p. 316](https://linear.axler.net/LADR4e.pdf#page=330), for an eigenvalue on a
-nonzero real or complex space. The arbitrary-field extension and the formulation by the kernel
-stabilization index are derived here. -/
+nonzero finite-dimensional real or complex space. The arbitrary-field extension and the formulation
+by the kernel stabilization index are derived here. -/
 public theorem maxGenEigenspaceIndex_eq_rootMultiplicity_minpoly (T : End K V) (a : K)
     (ha : T.HasEigenvalue a) :
     let r := (minpoly K T).rootMultiplicity a
