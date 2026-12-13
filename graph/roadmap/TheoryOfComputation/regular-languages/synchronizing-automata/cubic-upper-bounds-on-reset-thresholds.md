@@ -14,6 +14,8 @@ This page becomes ready once:
 ## Depends on
 
 - [Synchronizing automata and reset words](synchronizing-automata-and-reset-words.md)
+- [Reset threshold](reset-threshold.md)
+- [Černý function](cerny-function.md)
 
 ## Sources
 
