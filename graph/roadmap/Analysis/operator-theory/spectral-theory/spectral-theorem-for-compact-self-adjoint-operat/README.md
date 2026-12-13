@@ -7,6 +7,7 @@
 - [Deflation step](exists-next-eigenvector-of-invariant.md)
 - [Next eigenvalue after a finite family of eigenvectors](exists-next-eigenvector-of-finite-eigenv.md)
 - [Finite-rank approximation of compact self-adjoint operators](exists-finite-rank-approx.md)
+- [Operator-norm distance between unitary orbits of compact self-adjoint operators](norm-distance-between-compact-unitary-orbits.md)
 - [Maximum principle for compact self-adjoint operators](exists-nonzero-eigenvalue-enumeration.md)
 - [Maximum principle for compact self-adjoint operators in finite dimension](exists-finite-eigenvalue-enumeration.md)
 - [Maximum principle as a sequence in infinite dimension](exists-ordered-eigenvalue-sequence.md)
