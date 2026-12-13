@@ -7,6 +7,7 @@
 - [Terms of a p-ordering lie in the set](mem.md)
 - [Minimality of a p-ordering](min-le.md)
 - [Each term of a p-ordering attains the least valuation](is-least.md)
+- [Absolute irreducibility of ordering products](absolute-irreducibility-of-ordering-products/README.md)
 - [Building a p-ordering](intro.md)
 - [The stage-zero valuation vanishes](p-ordering-valuation-zero.md)
 - [The stage-zero condition of a p-ordering is automatic](is-pordering-iff-pos.md)
