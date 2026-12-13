@@ -16,9 +16,10 @@ Assume the stiffness matrix $A=\begin{pmatrix}H&C\\C&M\end{pmatrix}$ and the ine
 
 1. (Lossless case $\eta=0$) Plane waves $e^{i(kx-\omega t)}$ with real $k,\omega\ne0$ exist exactly for the following speeds $v=\omega/k$. The first is one shear wave with $v_S^2=\mu/(\rho-\rho_f^2/m)$. The others are the compressional waves whose $v^2$ are the roots of
 
-$$\det(A-v^2B)=(\rho m-\rho_f^2)v^4-(Hm+M\rho-2C\rho_f)v^2+(HM-C^2)=0.$$
+    $$\det(A-v^2B)=(\rho m-\rho_f^2)v^4-(Hm+M\rho-2C\rho_f)v^2+(HM-C^2)=0.$$
 
-These roots are the generalized eigenvalues of the pencil $(A,B)$. They are real and positive, $v_{\mathrm{fast}}^2\ge v_{\mathrm{slow}}^2>0$, and they are distinct unless $A$ is a scalar multiple of $B$. Hence there are two compressional waves, the fast wave and the slow wave.
+    These roots are the generalized eigenvalues of the pencil $(A,B)$. They are real and positive, $v_{\mathrm{fast}}^2\ge v_{\mathrm{slow}}^2>0$, and they are distinct unless $A$ is a scalar multiple of $B$. Hence there are two compressional waves, the fast wave and the slow wave.
+
 2. (Low-frequency limit with viscous coupling, $\eta>0$) As $\omega\to0$, the fast wave speed tends to $\sqrt{H/\rho}$, which is the Gassmann saturated P-wave speed. The slow wave becomes a diffusion mode: its wavenumber satisfies $k^2\sim i\omega/D$ with a real diffusivity $D>0$ proportional to $\kappa/\eta$, so it is critically damped within about one wavelength.
 
 ## Depends on

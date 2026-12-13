@@ -11,9 +11,10 @@ $$\Delta(p)=2\int_{r_p}^{R}\frac{p\,dr}{r\sqrt{\eta(r)^2-p^2}},\qquad T(p)=2\int
 Then:
 
 1. (Benndorf relation) Along the travel-time curve, $dT=p\,d\Delta$, so wherever $\Delta$ is a strictly monotone function of $p$ the ray parameter is recovered from the data as $p=dT/d\Delta$.
+
 2. (Inversion in the ray parameter) For every $p_1\in(\eta(r_0),\eta(R))$,
 
-$$\ln\frac{R}{r_{p_1}}=\frac{1}{\pi}\int_{p_1}^{\eta(R)}\frac{\Delta(p)\,dp}{\sqrt{p^2-p_1^2}},\qquad v(r_{p_1})=\frac{r_{p_1}}{p_1}.$$
+    $$\ln\frac{R}{r_{p_1}}=\frac{1}{\pi}\int_{p_1}^{\eta(R)}\frac{\Delta(p)\,dp}{\sqrt{p^2-p_1^2}},\qquad v(r_{p_1})=\frac{r_{p_1}}{p_1}.$$
 
 3. (Herglotz–Wiechert form) If in addition $\Delta$ is strictly decreasing and $C^1$ on $(\eta(r_0),\eta(R))$ with $\Delta(p)\to0$ as $p\to\eta(R)$, let $p(\Delta)$ denote its inverse. Then for every $\Delta_1$ in the range of $\Delta$, with $p_1=p(\Delta_1)$,
 

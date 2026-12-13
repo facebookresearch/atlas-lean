@@ -10,14 +10,16 @@ $$\psi_0=\frac12\arcsin\!\left(\frac{\sin\alpha'}{\sin\phi}\right)-\frac{\alpha'
 
 1. (Exact critical taper) The wedge is critical if and only if
 
-$$\alpha+\beta=\psi_b-\psi_0,$$
+    $$\alpha+\beta=\psi_b-\psi_0,$$
 
-where $\psi_0$ and $\psi_b$ are the angles between the maximum compressive principal stress and the upper surface and the base, respectively. In the critical state the stress field is uniform up to a linear increase with depth.
+    where $\psi_0$ and $\psi_b$ are the angles between the maximum compressive principal stress and the upper surface and the base, respectively. In the critical state the stress field is uniform up to a linear increase with depth.
+
 2. (Small-angle form) If $\alpha$, $\beta$, $\mu_b$ and the resulting angles are small, the relation reduces to
 
-$$\alpha+\beta\approx\frac{\beta+\mu_b(1-\lambda_b)}{1+(1-\lambda)K},\qquad K=\frac{2\sin\phi}{1-\sin\phi}.$$
+    $$\alpha+\beta\approx\frac{\beta+\mu_b(1-\lambda_b)}{1+(1-\lambda)K},\qquad K=\frac{2\sin\phi}{1-\sin\phi}.$$
 
-Here $1+K=(1+\sin\phi)/(1-\sin\phi)$ is the Rankine passive earth-pressure coefficient.
+    Here $1+K=(1+\sin\phi)/(1-\sin\phi)$ is the Rankine passive earth-pressure coefficient.
+
 3. (Mechanical interpretation) A wedge with taper below critical deforms internally and thickens until it reaches the critical taper. A wedge with taper above critical slides along its base without internal deformation. Raising the basal pore-pressure ratio $\lambda_b$ lowers the critical taper.
 
 ## Depends on

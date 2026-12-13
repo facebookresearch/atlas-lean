@@ -10,13 +10,14 @@ with $\nabla_1$ the surface gradient on the unit sphere. A toroidal multiplet ha
 
 1. (First-order rotational splitting) Let the Earth rotate uniformly with angular velocity $\Omega$ about the polar axis. Suppose $\Omega/\omega_0$ is small and the multiplet is isolated, meaning no other multiplet coupled to it by the Coriolis force (one of the same type and degree $l$, or one of the other type, spheroidal or toroidal, of degree $l\pm1$) has a frequency within $O(\Omega)$. Then, to first order in $\Omega$, the multiplet splits into $2l+1$ singlets
 
-$$\omega_m=\omega_0+m\,\beta\,\Omega,\qquad m=-l,\dots,l,$$
+    $$\omega_m=\omega_0+m\,\beta\,\Omega,\qquad m=-l,\dots,l,$$
 
-with splitting parameter
+    with splitting parameter
 
-$$\beta_{\mathrm{sph}}=\frac{\int_0^a\rho\,(2UV+V^2)\,r^2\,dr}{\int_0^a\rho\,(U^2+l(l+1)V^2)\,r^2\,dr},\qquad \beta_{\mathrm{tor}}=\frac{1}{l(l+1)}.$$
+    $$\beta_{\mathrm{sph}}=\frac{\int_0^a\rho\,(2UV+V^2)\,r^2\,dr}{\int_0^a\rho\,(U^2+l(l+1)V^2)\,r^2\,dr},\qquad \beta_{\mathrm{tor}}=\frac{1}{l(l+1)}.$$
 
-The splitting comes from the Coriolis force alone, and the singlets are equally spaced.
+    The splitting comes from the Coriolis force alone, and the singlets are equally spaced.
+
 2. (Ellipticity and second-order rotation) Let the Earth also have a small hydrostatic ellipticity of figure $\varepsilon(r)$ consistent with $\Omega$. To first order in $\varepsilon$ and second order in $\Omega$, a multiplet isolated in this sense from every multiplet coupled to it by rotation or ellipticity splits as
 
 $$\omega_m=\omega_0\,(1+\mathsf a+\mathsf b\,m+\mathsf c\,m^2),\qquad m=-l,\dots,l,$$
