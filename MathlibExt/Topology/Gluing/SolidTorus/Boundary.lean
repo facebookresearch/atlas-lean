@@ -27,12 +27,11 @@ local notation "T" => Circle × Circle
 @[expose]
 def rim (p : T) : V := (p.1, ⟨(p.2 : ℂ), by simp [mem_closedBall]⟩)
 
-lemma rim_injective : Injective rim := by
-  intro a b h
-  exact Prod.ext (congrArg (fun p : V => p.1) h) (Subtype.ext (congrArg (fun p : V => p.2.val) h))
+lemma rim_injective : Injective rim :=
+  injective_id.prodMap (Set.inclusion_injective (sphere_subset_closedBall (x := (0 : ℂ)) (ε := 1)))
 
-lemma continuous_rim : Continuous rim := continuous_fst.prodMk
-  ((continuous_subtype_val.comp continuous_snd).subtype_mk _)
+lemma continuous_rim : Continuous rim :=
+  continuous_id.prodMap (continuous_inclusion (sphere_subset_closedBall (x := (0 : ℂ)) (ε := 1)))
 
 /-- **Boundary gluing of two closed solid tori with ordered circle coordinates.**
 For a boundary homeomorphism $h:S^1\times S^1\to S^1\times S^1$, take the quotient of the

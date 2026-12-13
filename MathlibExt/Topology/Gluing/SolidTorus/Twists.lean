@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Topology.Gluing.SolidTorus.Boundary
 public import Mathlib.Topology.Homeomorph.Quotient
+import Mathlib.Analysis.Normed.Module.Ball.Action
 import Mathlib.Tactic
 
 /-!
@@ -28,10 +29,10 @@ Let $h,k$ be two boundary gluings. Suppose $e$ is a homeomorphism of the solid t
 restriction sends each right attaching point $h(p)$ to $k(p)$. The quotients are homeomorphic
 by a map acting as the identity on the left copy and as $e$ on the right copy.
 
-Source: Derived here for the boundary gluings posed as exercises in O. Viro, O. Ivanov,
+Source: The change-of-attaching-map principle is posed as a problem in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§22, Problems 22.23 and 22.25, printed p. 123. -/
+§22, Problem 22.N, printed p. 123. The actions on the two marked solid tori are derived here. -/
 @[expose]
 def changeRight (h k : T ≃ₜ T) (e : V ≃ₜ V)
     (he : ∀ p, e (rim (h p)) = rim (k p)) : Space h ≃ₜ Space k := by
@@ -54,48 +55,41 @@ lemma change_right (h k : T ≃ₜ T) (e : V ≃ₜ V) (he : ∀ p, e (rim (h p)
     changeRight h k e he (right h x) = right k (e x) := by rfl
 
 -- Longitude-dependent rotation of a meridian disk. The core is pointwise fixed.
-private def turn (n : ℤ) (p : V) : V :=
-  (p.1, ⟨((p.1 ^ n : Circle) : ℂ) * p.2.val, by
-    rw [mem_closedBall_zero_iff, norm_mul, Circle.norm_coe, one_mul]
-    exact mem_closedBall_zero_iff.mp p.2.property⟩)
-private lemma cont_turn (n : ℤ) : Continuous (turn n) := by unfold turn; fun_prop
-
 @[expose]
 def shear (n : ℤ) : T ≃ₜ T where
-  toFun p := (p.1, p.1 ^ n * p.2)
-  invFun p := (p.1, p.1 ^ (-n) * p.2)
-  left_inv p := by simp [zpow_neg, ← mul_assoc]
-  right_inv p := by simp [zpow_neg, ← mul_assoc]
-  continuous_toFun := by fun_prop
-  continuous_invFun := by fun_prop
+  toEquiv := Equiv.prodCongrRight fun u : Circle => Equiv.mulLeft (u ^ n)
+  continuous_toFun := by change Continuous fun p : T => (p.1, p.1 ^ n * p.2); fun_prop
+  continuous_invFun := by change Continuous fun p : T => (p.1, (p.1 ^ n)⁻¹ * p.2); fun_prop
 
 private def twist (n : ℤ) : V ≃ₜ V where
-  toFun := turn n
-  invFun := turn (-n)
-  left_inv p := by
-    refine Prod.ext rfl ?_; apply Subtype.ext; change _ * (_ * p.2.val) = p.2.val
-    rw [← mul_assoc, ← Circle.coe_mul]; simp [turn, zpow_neg]
-  right_inv p := by
-    refine Prod.ext rfl ?_; apply Subtype.ext; change _ * (_ * p.2.val) = p.2.val
-    rw [← mul_assoc, ← Circle.coe_mul]; simp [turn, zpow_neg]
-  continuous_toFun := cont_turn n
-  continuous_invFun := cont_turn (-n)
+  toEquiv := Equiv.prodCongrRight fun u : Circle =>
+    MulAction.toPerm (show sphere (0 : ℂ) 1 from u ^ n)
+  continuous_toFun := by
+    change Continuous fun p : V => (p.1, (show sphere (0 : ℂ) 1 from p.1 ^ n) • p.2)
+    have c : Continuous (fun p : V => (show sphere (0 : ℂ) 1 from p.1 ^ n)) :=
+      (continuous_fst.zpow n : Continuous fun p : V => p.1 ^ n)
+    exact continuous_fst.prodMk (c.smul continuous_snd)
+  continuous_invFun := by
+    change Continuous fun p : V => (p.1, (show sphere (0 : ℂ) 1 from (p.1 ^ n)⁻¹) • p.2)
+    have c : Continuous (fun p : V => (show sphere (0 : ℂ) 1 from (p.1 ^ n)⁻¹)) :=
+      (continuous_fst.zpow n : Continuous fun p : V => p.1 ^ n).inv
+    exact continuous_fst.prodMk (c.smul continuous_snd)
 
 /-- **Integer meridian-disk twists preserve the homeomorphism type of every such gluing.**
 For any integer $n$, postcomposing a boundary identification $h$ with
 $(u,v)\mapsto(u,u^n v)$ does not change the homeomorphism type of the two-solid-torus gluing.
 
-Source: Derived here for the boundary gluings posed as exercises in O. Viro, O. Ivanov,
+Source: The change-of-attaching-map principle is posed as a problem in O. Viro, O. Ivanov,
 N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§22, Problems 22.23 and 22.25, printed p. 123. -/
+§22, Problem 22.N, printed p. 123. The integer disk-twist specialization is derived here. -/
 def twisted (h : T ≃ₜ T) (n : ℤ) : Space h ≃ₜ Space (h.trans (shear n)) :=
   changeRight _ _ (twist n) (fun _ => by rfl)
 
 lemma twist_core (h : T ≃ₜ T) (n : ℤ) (u : Circle) :
     twisted h n (right h (u, ⟨0, mem_closedBall_self zero_le_one⟩)) =
       right (h.trans (shear n)) (u, ⟨0, mem_closedBall_self zero_le_one⟩) := by
-  change right _ (turn n _) = _
+  change right _ ((twist n) _) = _
   congr 1; refine Prod.ext rfl ?_; apply Subtype.ext; exact mul_zero _
 
 end Topology.SolidTorusGluing
