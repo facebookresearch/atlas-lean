@@ -63,7 +63,7 @@ lemma zero_forces {U : Set Orbit} (op : IsOpen U) (z : tip ∈ U) :
   exact ⟨(by simpa [to_horizontal 0 n] using hx : horizontal 0 ∈ U),
     (by simpa [to_vertical 0 m] using hy : vertical 0 ∈ U)⟩
 
-/-- **Two open-line tests and one specialization determine the reciprocal orbit topology.**
+/-- **Openness is detected on two real charts and by both axis specializations to the origin.**
 An orbit subset is open exactly when its pullbacks under $u\mapsto[(1,u)]$ and
 $u\mapsto[(u,1)]$ are open in the usual real line and inclusion of the fixed origin orbit
 forces inclusion of both punctured-axis orbits. Containing the origin does not force all
