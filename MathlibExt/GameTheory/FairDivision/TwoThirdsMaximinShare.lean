@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GameTheory.FairDivision.AlphaMaximinShare
+public import MathlibExt.GameTheory.FairDivision.MaximinShareProportional
 public import MathlibExt.GameTheory.FairDivision.MaximinShareValidReductions
 public import MathlibExt.GameTheory.FairDivision.OrderedInstanceReduction
 import Mathlib.Data.Finset.Sort
@@ -23,12 +25,10 @@ import Mathlib.Tactic.Ring
 
 With additive nonnegative valuations, every instance with `n` agents has a complete allocation that
 gives every agent at least `2n / (3n - 1)` times its maximin share, and hence at least `2/3` of it
-(`exists_alphaMMS_two_thirds`). The module also contains the α-MMS predicates
-(`alphaMMSPredicates`).
+(`exists_alphaMMS_two_thirds`), stated with the α-MMS predicates `alphaMMSPredicates`.
 
 ## Main results
 
-* `alphaMMSPredicates`: α-maximin-share and maximin-share allocations.
 * `exists_alphaMMS_two_thirds`: the theorem.
 
 ## Implementation notes
@@ -50,7 +50,7 @@ This is Garg and Taki's route (reductions, then bag filling from seeded bags), r
   (`exists_bagFilling`) fills one seed at a time with goods of the pool until some agent values it
   at least `r_n μ_i`, and gives it to that agent; the others value it less than `3 r_n μ_i / 2`.
   An agent's value for all goods is at least `n μ_i = r_n μ_i + (n - 1) · 3 r_n μ_i / 2`
-  (`card_mul_maximinShare_le_sum`, `mmsRatio_add_mul`), which is exactly what bag filling needs.
+  (`card_mul_maximinShare_le`, `mmsRatio_add_mul`), which is exactly what bag filling needs.
 
 Public helpers: `maximinShare_nonneg`, `unionList` and its lemmas, `exists_bagFilling`, `mmsRatio`
 and its lemmas, `exists_of_reduction`, `seedBag`, `bagPool` and their lemmas,
@@ -72,34 +72,6 @@ universe u
 
 namespace MathlibExt.GameTheory.FairDivision.Indivisible
 
-/-! ### α-maximin-share allocations -/
-
-/-- **α-maximin-share and maximin-share allocation predicates.** The first
-predicate of the returned pair is α-MMS: valuations are nonnegative, `0 < α ≤ 1`,
-and every agent receives value at least α times its maximin share. The second
-predicate is MMS, the specialization of the first at `α = 1`.
-
-Agents and goods are finite. The agent type is nonempty so that the minimum over
-one bundle per agent is defined. The imported `bundleValue` sums individual good
-values, and `maximinShare` maximizes the minimum bundle value over all partitions.
-A total function `A : γ → ι` assigns every good to exactly one agent; empty
-bundles and an empty goods type are permitted. The predicates are false outside
-the domain of nonnegative valuations and, for α-MMS, outside `(0, 1]`.
-
-Source: D. Kurokawa, A. D. Procaccia and J. Wang, *Fair Enough: Guaranteeing
-Approximate Maximin Shares*, Journal of the ACM 65(2) (2018); EC 2016. -/
-def alphaMMSPredicates {ι γ : Type*} [Fintype ι] [Fintype γ]
-    [DecidableEq γ] [DecidableEq ι] [Nonempty ι] (v : ι → γ → ℝ) :
-    { P : (ℝ → (γ → ι) → Prop) × ((γ → ι) → Prop) //
-      (∀ (α : ℝ) (A : γ → ι), P.1 α A ↔
-        (∀ i g, 0 ≤ v i g) ∧ (0 < α ∧ α ≤ 1) ∧
-          ∀ i, α * maximinShare v i ≤ value v A i) ∧
-      (∀ (A : γ → ι), P.2 A ↔ P.1 1 A) } :=
-  ⟨((fun α A => (∀ i g, 0 ≤ v i g) ∧ (0 < α ∧ α ≤ 1) ∧ ∀ i, α * maximinShare v i ≤ value v A i),
-    fun A => (∀ i g, 0 ≤ v i g) ∧ (0 < (1 : ℝ) ∧ (1 : ℝ) ≤ 1) ∧
-      ∀ i, 1 * maximinShare v i ≤ value v A i),
-    fun _ _ => Iff.rfl, fun _ => Iff.rfl⟩
-
 /-! ### Maximin shares -/
 
 section Helpers
@@ -117,26 +89,6 @@ theorem maximinShare_nonneg (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) 
   obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hx
   exact Finset.sum_nonneg fun g _ => hv i g
 
--- An agent's maximin share is at most its proportional share: `n μ_i ≤ v_i(M)`.
-private theorem card_mul_maximinShare_le_sum (v : ι → γ → ℝ) (i : ι) :
-    (Fintype.card ι : ℝ) * maximinShare v i ≤ ∑ g, v i g := by
-  have : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
-  obtain ⟨A, -, hA⟩ := Finset.mem_image.mp (Finset.max'_mem
-    (Finset.univ.image fun A : γ → ι =>
-      (Finset.univ.image fun j : ι => bundleValue v i (bundle A j)).min'
-        (Finset.image_nonempty.mpr Finset.univ_nonempty))
-    (Finset.image_nonempty.mpr Finset.univ_nonempty))
-  have hle : ∀ j, maximinShare v i ≤ bundleValue v i (bundle A j) := fun j => by
-    unfold maximinShare
-    rw [← hA]
-    exact Finset.min'_le _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ j))
-  calc (Fintype.card ι : ℝ) * maximinShare v i = ∑ _j : ι, maximinShare v i := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    _ ≤ ∑ j, bundleValue v i (bundle A j) := Finset.sum_le_sum fun j _ => hle j
-    _ = ∑ g, v i g := by
-        unfold bundleValue bundle
-        exact Finset.sum_fiberwise Finset.univ A (v i)
-
 end Helpers
 
 /-! ### Bag filling -/
@@ -146,6 +98,7 @@ section BagFilling
 variable {ι γ : Type*} [DecidableEq ι] [DecidableEq γ]
 
 -- The goods of a list of bundles.
+@[nolint docBlame]
 def unionList (L : List (Finset γ)) : Finset γ :=
   L.foldr (· ∪ ·) ∅
 
@@ -398,6 +351,7 @@ end BagFilling
 /-! ### The ratio `2n / (3n - 1)` -/
 
 -- A fraction `2n / (3n - 1)` of the maximin share that all `n` agents can be guaranteed at once.
+@[nolint docBlame]
 noncomputable def mmsRatio (n : ℕ) : ℝ := 2 * n / (3 * n - 1)
 
 -- The ratio is positive.
@@ -536,10 +490,12 @@ section Seeds
 
 -- The `k`-th seed for `n` agents and the goods `0, …, m - 1`: the goods with indices `k` and
 -- `2n - 1 - k`.
+@[nolint docBlame]
 def seedBag (n m k : ℕ) : Finset (Fin m) :=
   Finset.univ.filter fun g => (g : ℕ) = k ∨ (g : ℕ) = 2 * n - 1 - k
 
 -- The pool for `n` agents: the goods with indices at least `2n`.
+@[nolint docBlame]
 def bagPool (n m : ℕ) : Finset (Fin m) :=
   Finset.univ.filter fun g => 2 * n ≤ (g : ℕ)
 
@@ -640,7 +596,7 @@ theorem exists_mmsRatio_ordered (hn : 2 ≤ Fintype.card ι)
   by_cases hm0 : m = 0
   · subst hm0
     refine ⟨fun g => g.elim0, fun i => ?_⟩
-    have h1 := card_mul_maximinShare_le_sum w i
+    have h1 := card_mul_maximinShare_le w i
     have hval : value w (fun g => g.elim0) i = 0 := by
       unfold value bundleValue
       exact Finset.sum_eq_zero fun g _ => g.elim0
@@ -737,7 +693,7 @@ theorem exists_mmsRatio_ordered (hn : 2 ≤ Fintype.card ι)
       linarith)
     (fun i _ => by
       rw [unionList_seedBag_union_bagPool n m, Finset.card_univ]
-      have h1 := card_mul_maximinShare_le_sum w i
+      have h1 := card_mul_maximinShare_le w i
       have h2 := mmsRatio_add_mul (n := n) (by omega)
       rw [← hrdef] at h2
       have : r * maximinShare w i + ((n : ℝ) - 1) * (3 / 2 * (r * maximinShare w i)) =
@@ -769,7 +725,7 @@ theorem exists_mmsRatio_aux : ∀ (n : ℕ) {ι : Type u} [Fintype ι] [Decidabl
       refine ⟨fun _ => i₀, fun i => ?_⟩
       have hi : i = i₀ := Fintype.card_le_one_iff.1 (by omega) i i₀
       subst hi
-      have h1 := card_mul_maximinShare_le_sum v i
+      have h1 := card_mul_maximinShare_le v i
       rw [hcard, Nat.cast_one, one_mul] at h1
       have hm1 : mmsRatio (0 + 1) = 1 := by norm_num [mmsRatio]
       rw [hm1, one_mul]
