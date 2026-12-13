@@ -49,9 +49,7 @@ nonempty set $S$, within $\delta\ge0$ of the true value of an unknown real $K$-L
 function. Over all estimators, the least worst-case absolute error for its integral is
 $\delta+K\int d(x,S)\,d\mu(x)$.
 
-Source: proved here. Related: Jiří Lebl, *Basic Analysis I*, v6.3, §6.1, Exercise 6.1.11,
-p. 233, https://www.jirka.org/ra/, compares centered integral averages with point values on
-an interval. The optimal recovery problem from noisy values is a separate result. -/
+Source: proved here. -/
 theorem isLeast_sampled_integral_error (μ : Measure X) [IsProbabilityMeasure μ] {a : X}
     (ha : Integrable (fun x ↦ dist x a) μ) {S : Set X} (hS : S.Nonempty) (K : ℝ≥0)
     {δ : ℝ} (hδ : 0 ≤ δ) :
@@ -112,29 +110,21 @@ private lemma avg_dist (c : ℝ) (hc : c ∈ Icc (0 : ℝ) 1) :
   have cont : Continuous (fun t ↦ dist t c) := continuous_id.dist continuous_const
   rw [← intervalIntegral.integral_add_adjacent_intervals (cont.intervalIntegrable 0 c)
     (cont.intervalIntegrable c 1)]
-  have left : (∫ t in (0 : ℝ)..c, dist t c) = ∫ t in (0 : ℝ)..c, c - t := by
-    apply intervalIntegral.integral_congr; rw [uIcc_of_le hc.1]; intro t ht
-    change dist t c = c - t
-    rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr ht.2), neg_sub]
-  have right : (∫ t in c..1, dist t c) = ∫ t in c..1, t - c := by
-    apply intervalIntegral.integral_congr; rw [uIcc_of_le hc.2]; intro t ht
-    change dist t c = t - c
-    rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr ht.1)]
-  have idint (a b : ℝ) : IntervalIntegrable (fun t : ℝ ↦ t) volume a b :=
-    continuous_id.intervalIntegrable _ _
-  rw [left, right, intervalIntegral.integral_sub (f := fun _ ↦ c) intervalIntegrable_const
-    (idint 0 c), intervalIntegral.integral_sub (g := fun _ ↦ c) (idint c 1)
-    intervalIntegrable_const, integral_id, integral_id, intervalIntegral.integral_const,
-    intervalIntegral.integral_const]
-  simp only [smul_eq_mul]; ring
+  have hl := integral_pow_abs_sub_uIoc (a := c) (b := 0) (n := 1)
+  have hr := integral_pow_abs_sub_uIoc (a := c) (b := 1) (n := 1)
+  rw [uIoc_of_ge hc.1] at hl
+  rw [uIoc_of_le hc.2] at hr
+  simp only [intervalIntegral.integral_of_le hc.1, intervalIntegral.integral_of_le hc.2,
+    Real.dist_eq]
+  norm_num only [pow_one, Nat.cast_one, zero_sub, abs_neg, Nat.reduceAdd] at hl hr
+  rw [hl, hr, sq_abs, sq_abs]; ring
 
 /-- **The error of reporting one noisy observation is bounded by its site and noise level.**
 For a real $K$-Lipschitz function on $[0,1]$, let $y$ differ from the value at $c\in[0,1]$
 by at most $\delta$. Then $y$ estimates the integral with absolute error at most
 $\delta+K((c-1/2)^2+1/4)$.
 
-Source: proved here. Compare Jiří Lebl, *Basic Analysis I*, v6.3, §6.1, Exercise 6.1.11,
-p. 233, https://www.jirka.org/ra/, on approximating a point value by centered averages. -/
+Source: proved here. -/
 theorem error_of_single_observation {K : ℝ≥0} {f : ℝ → ℝ} (hf : LipschitzOnWith K f (Icc 0 1))
     {δ c y : ℝ} (hc : c ∈ Icc (0 : ℝ) 1) (hy : |f c - y| ≤ δ) :
     |(∫ x in (0 : ℝ)..1, f x) - y| ≤ δ + K * ((c - 1/2) ^ 2 + 1/4) := by
@@ -167,9 +157,7 @@ An estimator of the integral of a real $K$-Lipschitz function on $[0,1]$ receive
 number within $\delta\ge0$ of $f(c)$, where $0\le c\le1$. The least uniform absolute error,
 over arbitrary estimators, equals $\delta+K((c-1/2)^2+1/4)$.
 
-Source: proved here. Compare Jiří Lebl, *Basic Analysis I*, v6.3, §6.1, Exercise 6.1.11,
-p. 233, https://www.jirka.org/ra/. The exercise asks for convergence of centered averages,
-not a sharp estimate from one observation. -/
+Source: proved here. -/
 theorem isLeast_single_sample (K : ℝ≥0) {δ c : ℝ} (hδ : 0 ≤ δ) (hc : c ∈ Icc (0 : ℝ) 1) :
     IsLeast {e : ℝ | ∃ R : ℝ → ℝ, ∀ (f : ℝ → ℝ) (y : ℝ), LipschitzOnWith K f (Icc 0 1) →
       |f c - y| ≤ δ → |(∫ x in (0 : ℝ)..1, f x) - R y| ≤ e}
@@ -194,9 +182,7 @@ For real functions on $[0,1]$ with Lipschitz bound $K>0$ and measurement error a
 $\delta\ge0$, some estimator based only on the observation at $c\in[0,1]$ guarantees an
 absolute integration error of at most $\delta+K/4$ if and only if $c=1/2$.
 
-Source: proved here. Related: Jiří Lebl, *Basic Analysis I*, v6.3, §6.1, Exercise 6.1.11,
-p. 233, https://www.jirka.org/ra/, uses centered averages. The uniqueness of the optimal
-sampling site is not part of that exercise. -/
+Source: proved here. -/
 theorem achieves_midpoint_error_iff {K : ℝ≥0} (hK : 0 < K) {δ c : ℝ} (hδ : 0 ≤ δ)
     (hc : c ∈ Icc (0 : ℝ) 1) :
     (∃ R : ℝ → ℝ, ∀ (f : ℝ → ℝ) (y : ℝ), LipschitzOnWith K f (Icc 0 1) →

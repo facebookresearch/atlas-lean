@@ -26,8 +26,8 @@ example {e : ℝ} (R : (({0} : Set ℝ) → ℝ) → ℝ)
       simpa using h f y hf hy⟩)
   norm_num [infDist_singleton, Real.dist_eq] at H; exact H
 
--- Jiří Lebl, *Basic Analysis I*, v6.3, §6.1, Exercise 6.1.11, p. 233: for a Lipschitz
--- extension the centered average (parametrized on [0,1]) has error at most Kr/2 at radius r.
+-- On a centered window of radius r, the midpoint estimate bounds the difference between
+-- the average of a K-Lipschitz function and its center value by Kr/2.
 example {f : ℝ → ℝ} {K : ℝ≥0} (hf : LipschitzWith K f) (x : ℝ) (r : ℝ≥0) :
     |(∫ t in (0 : ℝ)..1, f (x + (2 * t - 1) * r)) - f x| ≤ K * r / 2 := by
   let g (t : ℝ) := x + (2 * t - 1) * r
