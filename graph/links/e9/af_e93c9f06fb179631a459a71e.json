@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/wealth-and-income-distribution/tenure-closed-form.md"}], "id": "af_e93c9f06fb179631a459a71e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TenureEquationWanted.tenureClosedForm"}}]}
