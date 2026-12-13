@@ -178,10 +178,8 @@ private theorem rc_zero_hosts_le {p q : ℝ} (hp : p ∈ Ico 0 1) (hq : 0 ≤ q)
   have hgap := mul_nonneg (mul_nonneg hp.1 (sub_nonneg.mpr hp.2.le)) (sq_nonneg (1 - q))
   have hcs : biteWeight p q ≤ exposure p q :=
     le_of_sq_le_sq (by linarith) (exposure_nonneg p q)
-  have h : 1 ≤ Rc βHM βMH γ μ ρ 0 p q / R0 βHM βMH γ μ ρ 0 := by
-    rw [rc_ratio_zero hR.ne', le_div_iff₀ hc, one_mul]
-    exact hcs
-  simpa only [le_div_iff₀ hR, one_mul] using h
+  rw [← one_le_div₀ hR, rc_ratio_zero hR.ne', one_le_div₀ hc]
+  exact hcs
 
 private theorem rc_zero_hosts_strict {p q : ℝ} (hp : p ∈ Ioo 0 1) (hq : q ∈ Ico 0 1)
     (hR : 0 < R0 βHM βMH γ μ ρ 0) :
@@ -189,13 +187,10 @@ private theorem rc_zero_hosts_strict {p q : ℝ} (hp : p ∈ Ioo 0 1) (hq : q �
   have hc := biteWeight_pos hp.1.le hp.2 hq.1
   have hsq := biteWeight_sq_gap (q := q) hp.1.le hp.2.le
   have hgap := mul_pos (mul_pos hp.1 (sub_pos.mpr hp.2)) (sq_pos_of_pos (sub_pos.mpr hq.2))
-  have hcs : biteWeight p q < exposure p q := by
-    rw [← abs_of_nonneg hc.le, ← abs_of_nonneg (exposure_nonneg p q), ← sq_lt_sq]
-    linarith
-  have h : 1 < Rc βHM βMH γ μ ρ 0 p q / R0 βHM βMH γ μ ρ 0 := by
-    rw [rc_ratio_zero hR.ne', lt_div_iff₀ hc, one_mul]
-    exact hcs
-  simpa only [lt_div_iff₀ hR, one_mul] using h
+  have hcs : biteWeight p q < exposure p q :=
+    lt_of_pow_lt_pow_left₀ 2 (exposure_nonneg p q) (by linarith)
+  rw [← one_lt_div₀ hR, rc_ratio_zero hR.ne', one_lt_div₀ hc]
+  exact hcs
 
 private theorem full_adoption_eq {q : ℝ} (hq : 0 < q) (hR : 0 < R0 βHM βMH γ μ ρ 0) :
     Rc βHM βMH γ μ ρ 0 1 q = R0 βHM βMH γ μ ρ 0 := by
