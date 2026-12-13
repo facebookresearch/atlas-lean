@@ -752,31 +752,49 @@ private theorem repair2R_eq_of_not_mem {Outcome : Type*} [Fintype Outcome]
     linarith [hle1]
   simp only [repair2R, max_eq_left hLp, min_eq_left hUp]
 
+/-- Over a finite nonempty outcome type, for `0 ≤ eps`, a sum over all outcomes
+whose summand `g` vanishes off
+`excessSet P Q eps ∪ excessSet Q P eps`, equals
+`c₁ * ((P w).toReal - exp eps * (Q w).toReal) / (exp eps + 1)` on
+`excessSet P Q eps` and `c₂ * ((Q w).toReal - exp eps * (P w).toReal) / (exp eps + 1)`
+on `excessSet Q P eps`, is `(c₁ * excessMass P Q eps + c₂ * excessMass Q P eps) /
+(exp eps + 1)`. -/
+private theorem sum_eq_of_excessSet {Outcome : Type*} [Fintype Outcome]
+    [Nonempty Outcome] (P Q : PMF Outcome) (eps : ℝ) (heps : 0 ≤ eps)
+    (g : Outcome → ℝ) (c₁ c₂ : ℝ)
+    (hvan : ∀ w, w ∉ excessSet P Q eps → w ∉ excessSet Q P eps → g w = 0)
+    (hP : ∀ w ∈ excessSet P Q eps, g w =
+      c₁ * ((P w).toReal - Real.exp eps * (Q w).toReal) / (Real.exp eps + 1))
+    (hQ : ∀ w ∈ excessSet Q P eps, g w =
+      c₂ * ((Q w).toReal - Real.exp eps * (P w).toReal) / (Real.exp eps + 1)) :
+    ∑ w, g w =
+      (c₁ * excessMass P Q eps + c₂ * excessMass Q P eps) / (Real.exp eps + 1) := by
+  classical
+  have hdisj : Disjoint (excessSet P Q eps) (excessSet Q P eps) :=
+    Finset.disjoint_left.mpr (fun w hPQ hQP =>
+      not_mem_excess_both P Q eps heps w hPQ hQP)
+  have hvan' : ∀ w ∈ (Finset.univ : Finset Outcome),
+      w ∉ excessSet P Q eps ∪ excessSet Q P eps → g w = 0 := by
+    intro w _ hw
+    rw [Finset.mem_union, not_or] at hw
+    exact hvan w hw.1 hw.2
+  rw [← Finset.sum_subset (Finset.subset_univ _) hvan', Finset.sum_union hdisj,
+    Finset.sum_congr rfl hP, Finset.sum_congr rfl hQ, ← Finset.sum_div,
+    ← Finset.sum_div, ← Finset.mul_sum, ← Finset.mul_sum, add_div]
+  simp only [excessMass]
+
 private theorem sum_repair2R_sub {Outcome : Type*} [Fintype Outcome]
     [Nonempty Outcome] (P Q : PMF Outcome) (eps : ℝ) (heps : 0 ≤ eps) :
     (∑ w, repair2R P Q eps w) - 1 =
       (excessMass Q P eps - excessMass P Q eps) / (Real.exp eps + 1) := by
-  classical
   have hc0 : Real.exp eps + 1 ≠ 0 := ne_of_gt (exp_add_one_pos eps)
-  have hdisj : Disjoint (excessSet P Q eps) (excessSet Q P eps) :=
-    Finset.disjoint_left.mpr (fun w hPQ hQP =>
-      not_mem_excess_both P Q eps heps w hPQ hQP)
-  have hvan : ∀ w ∈ (Finset.univ : Finset Outcome),
-      w ∉ excessSet P Q eps ∪ excessSet Q P eps →
+  have hvan : ∀ w, w ∉ excessSet P Q eps → w ∉ excessSet Q P eps →
       repair2R P Q eps w - (P w).toReal = 0 := by
-    intro w _ hw
-    rw [Finset.mem_union, not_or] at hw
-    rw [repair2R_eq_of_not_mem P Q eps w hw.1 hw.2, sub_self]
-  have hsplit : ∑ w, (repair2R P Q eps w - (P w).toReal) =
-      (∑ w ∈ excessSet P Q eps, (repair2R P Q eps w - (P w).toReal)) +
-      (∑ w ∈ excessSet Q P eps, (repair2R P Q eps w - (P w).toReal)) := by
-    have hsub := Finset.sum_subset (Finset.subset_univ
-      (excessSet P Q eps ∪ excessSet Q P eps)) hvan
-    rw [Finset.sum_union hdisj] at hsub
-    exact hsub.symm
+    intro w hPQ hQP
+    rw [repair2R_eq_of_not_mem P Q eps w hPQ hQP, sub_self]
   have hP : ∀ w ∈ excessSet P Q eps,
       repair2R P Q eps w - (P w).toReal =
-        (Real.exp eps * (Q w).toReal - (P w).toReal) / (Real.exp eps + 1) := by
+        (-1) * ((P w).toReal - Real.exp eps * (Q w).toReal) / (Real.exp eps + 1) := by
     intro w hw
     rw [repair2R_eq_U_of_mem P Q eps heps w hw]
     simp only [repair2U, repair2L]
@@ -784,78 +802,30 @@ private theorem sum_repair2R_sub {Outcome : Type*} [Fintype Outcome]
     ring
   have hQ : ∀ w ∈ excessSet Q P eps,
       repair2R P Q eps w - (P w).toReal =
-        ((Q w).toReal - Real.exp eps * (P w).toReal) / (Real.exp eps + 1) := by
+        1 * ((Q w).toReal - Real.exp eps * (P w).toReal) / (Real.exp eps + 1) := by
     intro w hw
     rw [repair2R_eq_L_of_mem_swap P Q eps heps w hw]
     simp only [repair2L]
     field_simp
     ring
-  have hexpPQ : excessMass P Q eps =
-      (∑ w ∈ excessSet P Q eps, (P w).toReal) -
-        Real.exp eps * ∑ w ∈ excessSet P Q eps, (Q w).toReal := by
-    simp only [excessMass, Finset.sum_sub_distrib, Finset.mul_sum]
-  have hexpQP : excessMass Q P eps =
-      (∑ w ∈ excessSet Q P eps, (Q w).toReal) -
-        Real.exp eps * ∑ w ∈ excessSet Q P eps, (P w).toReal := by
-    simp only [excessMass, Finset.sum_sub_distrib, Finset.mul_sum]
-  have hfactor : ∀ (s : Finset Outcome) (f : Outcome → ℝ),
-      (∑ w ∈ s, f w / (Real.exp eps + 1)) =
-        (Real.exp eps + 1)⁻¹ * ∑ w ∈ s, f w := by
-    intro s f
-    have hterm : ∀ w ∈ s, f w / (Real.exp eps + 1) =
-        (Real.exp eps + 1)⁻¹ * f w := by
-      intro w _
-      simp only [div_eq_mul_inv]
-      ring
-    rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
-  have hPsum : ∑ w ∈ excessSet P Q eps,
-      (repair2R P Q eps w - (P w).toReal) =
-      -(excessMass P Q eps) / (Real.exp eps + 1) := by
-    rw [Finset.sum_congr rfl hP,
-      hfactor _ (fun w => Real.exp eps * (Q w).toReal - (P w).toReal),
-      Finset.sum_sub_distrib, ← Finset.mul_sum, hexpPQ, div_eq_mul_inv]
-    ring
-  have hQsum : ∑ w ∈ excessSet Q P eps,
-      (repair2R P Q eps w - (P w).toReal) =
-      (excessMass Q P eps) / (Real.exp eps + 1) := by
-    rw [Finset.sum_congr rfl hQ,
-      hfactor _ (fun w => (Q w).toReal - Real.exp eps * (P w).toReal),
-      Finset.sum_sub_distrib, ← Finset.mul_sum, hexpQP, div_eq_mul_inv]
-    ring
-  have htot : ∑ w, (repair2R P Q eps w - (P w).toReal) =
-      (excessMass Q P eps - excessMass P Q eps) / (Real.exp eps + 1) := by
-    rw [hsplit, hPsum, hQsum]
-    ring
-  have hdecomp : ∑ w, (repair2R P Q eps w - (P w).toReal) =
-      (∑ w, repair2R P Q eps w) - 1 := by
-    rw [Finset.sum_sub_distrib, pmf_toReal_sum_univ P]
-  rw [← hdecomp, htot]
+  have htot := sum_eq_of_excessSet P Q eps heps
+    (fun w => repair2R P Q eps w - (P w).toReal) (-1) 1 hvan hP hQ
+  rw [Finset.sum_sub_distrib, pmf_toReal_sum_univ P] at htot
+  rw [htot]
+  ring
 
 private theorem sum_abs_sub_repair2R {Outcome : Type*} [Fintype Outcome]
     [Nonempty Outcome] (P Q : PMF Outcome) (eps : ℝ) (heps : 0 ≤ eps) :
     ∑ w, |(P w).toReal - repair2R P Q eps w| =
       (excessMass P Q eps + excessMass Q P eps) / (Real.exp eps + 1) := by
-  classical
   have hc0 : Real.exp eps + 1 ≠ 0 := ne_of_gt (exp_add_one_pos eps)
-  have hdisj : Disjoint (excessSet P Q eps) (excessSet Q P eps) :=
-    Finset.disjoint_left.mpr (fun w hPQ hQP =>
-      not_mem_excess_both P Q eps heps w hPQ hQP)
-  have hvan : ∀ w ∈ (Finset.univ : Finset Outcome),
-      w ∉ excessSet P Q eps ∪ excessSet Q P eps →
+  have hvan : ∀ w, w ∉ excessSet P Q eps → w ∉ excessSet Q P eps →
       |(P w).toReal - repair2R P Q eps w| = 0 := by
-    intro w _ hw
-    rw [Finset.mem_union, not_or] at hw
-    rw [repair2R_eq_of_not_mem P Q eps w hw.1 hw.2, sub_self, abs_zero]
-  have hsplit : ∑ w, |(P w).toReal - repair2R P Q eps w| =
-      (∑ w ∈ excessSet P Q eps, |(P w).toReal - repair2R P Q eps w|) +
-      (∑ w ∈ excessSet Q P eps, |(P w).toReal - repair2R P Q eps w|) := by
-    have hsub := Finset.sum_subset (Finset.subset_univ
-      (excessSet P Q eps ∪ excessSet Q P eps)) hvan
-    rw [Finset.sum_union hdisj] at hsub
-    exact hsub.symm
+    intro w hPQ hQP
+    rw [repair2R_eq_of_not_mem P Q eps w hPQ hQP, sub_self, abs_zero]
   have hP : ∀ w ∈ excessSet P Q eps,
       |(P w).toReal - repair2R P Q eps w| =
-        ((P w).toReal - Real.exp eps * (Q w).toReal) / (Real.exp eps + 1) := by
+        1 * ((P w).toReal - Real.exp eps * (Q w).toReal) / (Real.exp eps + 1) := by
     intro w hw
     rw [repair2R_eq_U_of_mem P Q eps heps w hw,
       abs_of_nonneg (sub_nonneg.mpr (repair2U_le_of_mem P Q eps w hw))]
@@ -864,44 +834,15 @@ private theorem sum_abs_sub_repair2R {Outcome : Type*} [Fintype Outcome]
     ring
   have hQ : ∀ w ∈ excessSet Q P eps,
       |(P w).toReal - repair2R P Q eps w| =
-        ((Q w).toReal - Real.exp eps * (P w).toReal) / (Real.exp eps + 1) := by
+        1 * ((Q w).toReal - Real.exp eps * (P w).toReal) / (Real.exp eps + 1) := by
     intro w hw
     rw [repair2R_eq_L_of_mem_swap P Q eps heps w hw,
       abs_of_nonpos (sub_nonpos.mpr (repair2L_ge_of_mem_swap P Q eps w hw))]
     simp only [repair2L]
     field_simp
     ring
-  have hexpPQ : excessMass P Q eps =
-      (∑ w ∈ excessSet P Q eps, (P w).toReal) -
-        Real.exp eps * ∑ w ∈ excessSet P Q eps, (Q w).toReal := by
-    simp only [excessMass, Finset.sum_sub_distrib, Finset.mul_sum]
-  have hexpQP : excessMass Q P eps =
-      (∑ w ∈ excessSet Q P eps, (Q w).toReal) -
-        Real.exp eps * ∑ w ∈ excessSet Q P eps, (P w).toReal := by
-    simp only [excessMass, Finset.sum_sub_distrib, Finset.mul_sum]
-  have hfactor : ∀ (s : Finset Outcome) (f : Outcome → ℝ),
-      (∑ w ∈ s, f w / (Real.exp eps + 1)) =
-        (Real.exp eps + 1)⁻¹ * ∑ w ∈ s, f w := by
-    intro s f
-    have hterm : ∀ w ∈ s, f w / (Real.exp eps + 1) =
-        (Real.exp eps + 1)⁻¹ * f w := by
-      intro w _
-      simp only [div_eq_mul_inv]
-      ring
-    rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
-  have hPsum : ∑ w ∈ excessSet P Q eps, |(P w).toReal - repair2R P Q eps w| =
-      (excessMass P Q eps) / (Real.exp eps + 1) := by
-    rw [Finset.sum_congr rfl hP,
-      hfactor _ (fun w => (P w).toReal - Real.exp eps * (Q w).toReal),
-      Finset.sum_sub_distrib, ← Finset.mul_sum, hexpPQ, div_eq_mul_inv]
-    ring
-  have hQsum : ∑ w ∈ excessSet Q P eps, |(P w).toReal - repair2R P Q eps w| =
-      (excessMass Q P eps) / (Real.exp eps + 1) := by
-    rw [Finset.sum_congr rfl hQ,
-      hfactor _ (fun w => (Q w).toReal - Real.exp eps * (P w).toReal),
-      Finset.sum_sub_distrib, ← Finset.mul_sum, hexpQP, div_eq_mul_inv]
-    ring
-  rw [hsplit, hPsum, hQsum]
+  rw [sum_eq_of_excessSet P Q eps heps
+    (fun w => |(P w).toReal - repair2R P Q eps w|) 1 1 hvan hP hQ]
   ring
 
 private theorem sum_repair2L {Outcome : Type*} [Fintype Outcome]
@@ -1414,6 +1355,42 @@ private theorem exists_dominated_of_common {Outcome : Type*} [Fintype Outcome]
       _ = g w := by rw [mul_comm, div_mul_cancel₀ _ ht0]
       _ ≤ (Q w).toReal := hg_le w
 
+/-- Over a finite outcome type, given `1 ≤ a` and nonnegative `u v : Outcome → ℝ`
+with `∑ u < ∑ v`, `u w / a ≤ v w` and `v w ≤ a * u w` for every `w`, there is a
+nonnegative `g` with `∑ g = ∑ u`, `g ≤ v`, `u ≤ a * g` and `g ≤ a * u` pointwise;
+namely the convex combination `α * (u / a) + β * v` whose weights put `∑ u`
+between `(∑ u) / a` and `∑ v`. -/
+private theorem exists_shrunk_partner {Outcome : Type*} [Fintype Outcome]
+    (u v : Outcome → ℝ) (a : ℝ) (ha1 : 1 ≤ a)
+    (hu : ∀ w, 0 ≤ u w) (hv : ∀ w, 0 ≤ v w)
+    (hlt : ∑ w, u w < ∑ w, v w)
+    (hua_le_v : ∀ w, u w / a ≤ v w) (hv_le_au : ∀ w, v w ≤ a * u w) :
+    ∃ g : Outcome → ℝ, (∀ w, 0 ≤ g w) ∧ ∑ w, g w = ∑ w, u w ∧
+      (∀ w, g w ≤ v w) ∧ (∀ w, u w ≤ a * g w) ∧ (∀ w, g w ≤ a * u w) := by
+  have hapos : (0:ℝ) < a := lt_of_lt_of_le zero_lt_one ha1
+  have hva : (∑ w, u w) / a ≤ ∑ w, u w := by
+    rw [div_le_iff₀ hapos]
+    exact le_mul_of_one_le_right (Finset.sum_nonneg (fun w _ => hu w)) ha1
+  obtain ⟨α, β, hα, hβ, hαβ, hmix⟩ :=
+    (Convex.mem_Icc (hva.trans hlt.le)).mp ⟨hva, hlt.le⟩
+  have hg_ge : ∀ w, u w / a ≤ α * (u w / a) + β * v w := fun w =>
+    calc u w / a = α * (u w / a) + β * (u w / a) := by rw [← add_mul, hαβ, one_mul]
+      _ ≤ α * (u w / a) + β * v w :=
+          add_le_add_right (mul_le_mul_of_nonneg_left (hua_le_v w) hβ) _
+  have hg_le : ∀ w, α * (u w / a) + β * v w ≤ v w := fun w =>
+    calc α * (u w / a) + β * v w ≤ α * v w + β * v w :=
+          add_le_add_left (mul_le_mul_of_nonneg_left (hua_le_v w) hα) _
+      _ = v w := by rw [← add_mul, hαβ, one_mul]
+  refine ⟨fun w => α * (u w / a) + β * v w, fun w => ?_, ?_, hg_le, fun w => ?_,
+    fun w => (hg_le w).trans (hv_le_au w)⟩
+  · exact add_nonneg (mul_nonneg hα (div_nonneg (hu w) hapos.le))
+      (mul_nonneg hβ (hv w))
+  · rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+      ← Finset.sum_div, hmix]
+  · calc u w = a * (u w / a) := (mul_div_cancel₀ _ hapos.ne').symm
+      _ ≤ a * (α * (u w / a) + β * v w) :=
+          mul_le_mul_of_nonneg_left (hg_ge w) hapos.le
+
 theorem exists_dominated_pure_pair_of_approxMaxDivLE_both
 {Outcome : Type*} [Fintype Outcome] [Nonempty Outcome]
 (P Q : PMF Outcome) (eps delta : ℝ)
@@ -1427,8 +1404,6 @@ maxDivLE P₀ Q₀ eps ∧ maxDivLE Q₀ P₀ eps ∧
   classical
   have ha1 : (1:ℝ) ≤ Real.exp eps := Real.one_le_exp heps
   have hapos : (0:ℝ) < Real.exp eps := Real.exp_pos eps
-  have ha0 : (0:ℝ) ≤ Real.exp eps := le_of_lt hapos
-  have hane : Real.exp eps ≠ 0 := ne_of_gt hapos
   have _hdelta_nonneg : 0 ≤ delta := hdelta
   have hp_nonneg : ∀ w : Outcome, 0 ≤ (P w).toReal :=
     fun w => ENNReal.toReal_nonneg
@@ -1475,88 +1450,16 @@ maxDivLE P₀ Q₀ eps ∧ maxDivLE Q₀ P₀ eps ∧
     fun w => capEnvelope_nonneg Q P eps w
   rcases lt_trichotomy (∑ w, capEnvelope P Q eps w)
       (∑ w, capEnvelope Q P eps w) with hlt | heq | hgt
-  · have hva : (∑ w, capEnvelope P Q eps w) / Real.exp eps ≤
-        ∑ w, capEnvelope P Q eps w := by
-      rw [div_le_iff₀ hapos]
-      exact le_mul_of_one_le_right (le_of_lt hu_pos) ha1
-    have hD_pos : (0:ℝ) < (∑ w, capEnvelope Q P eps w) -
-        (∑ w, capEnvelope P Q eps w) / Real.exp eps :=
-      sub_pos.mpr (lt_of_le_of_lt hva hlt)
-    have hD0 : (∑ w, capEnvelope Q P eps w) -
-        (∑ w, capEnvelope P Q eps w) / Real.exp eps ≠ 0 := ne_of_gt hD_pos
-    set θ : ℝ := ((∑ w, capEnvelope P Q eps w) -
-        (∑ w, capEnvelope P Q eps w) / Real.exp eps) /
-        ((∑ w, capEnvelope Q P eps w) -
-          (∑ w, capEnvelope P Q eps w) / Real.exp eps) with hθdef
-    have hN_nonneg : (0:ℝ) ≤ (∑ w, capEnvelope P Q eps w) -
-        (∑ w, capEnvelope P Q eps w) / Real.exp eps :=
-      sub_nonneg.mpr hva
-    have hθ0 : 0 ≤ θ := by
-      rw [hθdef]
-      exact div_nonneg hN_nonneg (le_of_lt hD_pos)
-    have hθ1 : θ ≤ 1 := by
-      rw [hθdef, div_le_one hD_pos]
-      exact sub_le_sub_right (le_of_lt hlt) _
-    have hθD : θ * ((∑ w, capEnvelope Q P eps w) -
-        (∑ w, capEnvelope P Q eps w) / Real.exp eps) =
-        (∑ w, capEnvelope P Q eps w) -
-          (∑ w, capEnvelope P Q eps w) / Real.exp eps := by
-      rw [hθdef]
-      exact div_mul_cancel₀ _ hD0
-    have hsplit : (∑ w, (θ * capEnvelope Q P eps w + (1 - θ) *
-        (capEnvelope P Q eps w / Real.exp eps))) =
-        θ * (∑ w, capEnvelope Q P eps w) + (1 - θ) *
-          ((∑ w, capEnvelope P Q eps w) / Real.exp eps) := by
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-        ← Finset.sum_div]
-    have hsum_g1 : (∑ w, (θ * capEnvelope Q P eps w + (1 - θ) *
-        (capEnvelope P Q eps w / Real.exp eps))) =
-        ∑ w, capEnvelope P Q eps w := by
-      rw [hsplit]
-      exact shrink_sum_eq _ _ _ _ hθD
-    have hg1_nonneg : ∀ w : Outcome, 0 ≤ θ * capEnvelope Q P eps w +
-        (1 - θ) * (capEnvelope P Q eps w / Real.exp eps) := by
-      intro w
-      apply add_nonneg
-      · exact mul_nonneg hθ0 (hr_nonneg w)
-      · apply mul_nonneg (sub_nonneg.mpr hθ1)
-        exact div_nonneg (hl_nonneg w) ha0
-    have hg1_ge : ∀ w : Outcome, capEnvelope P Q eps w / Real.exp eps ≤
-        θ * capEnvelope Q P eps w +
-          (1 - θ) * (capEnvelope P Q eps w / Real.exp eps) := by
-      intro w
-      exact le_convex_of_le θ _ _ hθ0 hθ1 (hla_le_r w)
-    have hg1_le : ∀ w : Outcome, θ * capEnvelope Q P eps w +
-        (1 - θ) * (capEnvelope P Q eps w / Real.exp eps) ≤
-        capEnvelope Q P eps w := by
-      intro w
-      exact convex_le_of_le θ _ _ hθ0 hθ1 (hla_le_r w)
-    have hfg : ∀ w : Outcome, capEnvelope P Q eps w ≤ Real.exp eps *
-        (θ * capEnvelope Q P eps w + (1 - θ) *
-          (capEnvelope P Q eps w / Real.exp eps)) := by
-      intro w
-      have hcancel : Real.exp eps * (capEnvelope P Q eps w / Real.exp eps) =
-          capEnvelope P Q eps w := by
-        rw [mul_comm, div_mul_cancel₀ _ hane]
-      calc capEnvelope P Q eps w
-          = Real.exp eps * (capEnvelope P Q eps w / Real.exp eps) :=
-            hcancel.symm
-        _ ≤ Real.exp eps * (θ * capEnvelope Q P eps w + (1 - θ) *
-            (capEnvelope P Q eps w / Real.exp eps)) :=
-            mul_le_mul_of_nonneg_left (hg1_ge w) ha0
-    have hgf : ∀ w : Outcome, (θ * capEnvelope Q P eps w + (1 - θ) *
-        (capEnvelope P Q eps w / Real.exp eps)) ≤
-        Real.exp eps * capEnvelope P Q eps w := by
-      intro w
-      exact (hg1_le w).trans (hr_le_al w)
+  · obtain ⟨g, hg_nonneg, hg_sum, hg_le_r, hfg, hgf⟩ :=
+      exists_shrunk_partner (capEnvelope P Q eps) (capEnvelope Q P eps)
+        (Real.exp eps) ha1 hl_nonneg hr_nonneg hlt hla_le_r hr_le_al
     have hf_le : ∀ w : Outcome, capEnvelope P Q eps w ≤ (P w).toReal :=
       fun w => capEnvelope_le_left P Q eps w
-    have hg_le : ∀ w : Outcome, (θ * capEnvelope Q P eps w + (1 - θ) *
-        (capEnvelope P Q eps w / Real.exp eps)) ≤ (Q w).toReal := by
-      intro w
-      exact (hg1_le w).trans (capEnvelope_le_left Q P eps w)
-    exact exists_dominated_of_common P Q eps delta _ _ _
-      hl_nonneg hg1_nonneg rfl hsum_g1 hu hu_pos hfg hgf hf_le hg_le
+    have hg_le : ∀ w : Outcome, g w ≤ (Q w).toReal :=
+      fun w => (hg_le_r w).trans (capEnvelope_le_left Q P eps w)
+    exact exists_dominated_of_common P Q eps delta (capEnvelope P Q eps) g
+      (∑ w, capEnvelope P Q eps w) hl_nonneg hg_nonneg rfl hg_sum hu hu_pos
+      hfg hgf hf_le hg_le
   · have hfg : ∀ w : Outcome, capEnvelope P Q eps w ≤
         Real.exp eps * capEnvelope Q P eps w := hl_le_ar
     have hgf : ∀ w : Outcome, capEnvelope Q P eps w ≤
@@ -1567,88 +1470,16 @@ maxDivLE P₀ Q₀ eps ∧ maxDivLE Q₀ P₀ eps ∧
       fun w => capEnvelope_le_left Q P eps w
     exact exists_dominated_of_common P Q eps delta _ _ _
       hl_nonneg hr_nonneg rfl heq.symm hu hu_pos hfg hgf hf_le hg_le
-  · have hva : (∑ w, capEnvelope Q P eps w) / Real.exp eps ≤
-        ∑ w, capEnvelope Q P eps w := by
-      rw [div_le_iff₀ hapos]
-      exact le_mul_of_one_le_right (le_of_lt hv_pos) ha1
-    have hD_pos : (0:ℝ) < (∑ w, capEnvelope P Q eps w) -
-        (∑ w, capEnvelope Q P eps w) / Real.exp eps :=
-      sub_pos.mpr (lt_of_le_of_lt hva hgt)
-    have hD0 : (∑ w, capEnvelope P Q eps w) -
-        (∑ w, capEnvelope Q P eps w) / Real.exp eps ≠ 0 := ne_of_gt hD_pos
-    set θ : ℝ := ((∑ w, capEnvelope Q P eps w) -
-        (∑ w, capEnvelope Q P eps w) / Real.exp eps) /
-        ((∑ w, capEnvelope P Q eps w) -
-          (∑ w, capEnvelope Q P eps w) / Real.exp eps) with hθdef
-    have hN_nonneg : (0:ℝ) ≤ (∑ w, capEnvelope Q P eps w) -
-        (∑ w, capEnvelope Q P eps w) / Real.exp eps :=
-      sub_nonneg.mpr hva
-    have hθ0 : 0 ≤ θ := by
-      rw [hθdef]
-      exact div_nonneg hN_nonneg (le_of_lt hD_pos)
-    have hθ1 : θ ≤ 1 := by
-      rw [hθdef, div_le_one hD_pos]
-      exact sub_le_sub_right (le_of_lt hgt) _
-    have hθD : θ * ((∑ w, capEnvelope P Q eps w) -
-        (∑ w, capEnvelope Q P eps w) / Real.exp eps) =
-        (∑ w, capEnvelope Q P eps w) -
-          (∑ w, capEnvelope Q P eps w) / Real.exp eps := by
-      rw [hθdef]
-      exact div_mul_cancel₀ _ hD0
-    have hsplit : (∑ w, (θ * capEnvelope P Q eps w + (1 - θ) *
-        (capEnvelope Q P eps w / Real.exp eps))) =
-        θ * (∑ w, capEnvelope P Q eps w) + (1 - θ) *
-          ((∑ w, capEnvelope Q P eps w) / Real.exp eps) := by
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-        ← Finset.sum_div]
-    have hsum_f1 : (∑ w, (θ * capEnvelope P Q eps w + (1 - θ) *
-        (capEnvelope Q P eps w / Real.exp eps))) =
-        ∑ w, capEnvelope Q P eps w := by
-      rw [hsplit]
-      exact shrink_sum_eq _ _ _ _ hθD
-    have hf1_nonneg : ∀ w : Outcome, 0 ≤ θ * capEnvelope P Q eps w +
-        (1 - θ) * (capEnvelope Q P eps w / Real.exp eps) := by
-      intro w
-      apply add_nonneg
-      · exact mul_nonneg hθ0 (hl_nonneg w)
-      · apply mul_nonneg (sub_nonneg.mpr hθ1)
-        exact div_nonneg (hr_nonneg w) ha0
-    have hf1_ge : ∀ w : Outcome, capEnvelope Q P eps w / Real.exp eps ≤
-        θ * capEnvelope P Q eps w +
-          (1 - θ) * (capEnvelope Q P eps w / Real.exp eps) := by
-      intro w
-      exact le_convex_of_le θ _ _ hθ0 hθ1 (hra_le_l w)
-    have hf1_le : ∀ w : Outcome, θ * capEnvelope P Q eps w +
-        (1 - θ) * (capEnvelope Q P eps w / Real.exp eps) ≤
-        capEnvelope P Q eps w := by
-      intro w
-      exact convex_le_of_le θ _ _ hθ0 hθ1 (hra_le_l w)
-    have hfg : ∀ w : Outcome, (θ * capEnvelope P Q eps w + (1 - θ) *
-        (capEnvelope Q P eps w / Real.exp eps)) ≤
-        Real.exp eps * capEnvelope Q P eps w := by
-      intro w
-      exact (hf1_le w).trans (hl_le_ar w)
-    have hgf : ∀ w : Outcome, capEnvelope Q P eps w ≤ Real.exp eps *
-        (θ * capEnvelope P Q eps w + (1 - θ) *
-          (capEnvelope Q P eps w / Real.exp eps)) := by
-      intro w
-      have hcancel : Real.exp eps * (capEnvelope Q P eps w / Real.exp eps) =
-          capEnvelope Q P eps w := by
-        rw [mul_comm, div_mul_cancel₀ _ hane]
-      calc capEnvelope Q P eps w
-          = Real.exp eps * (capEnvelope Q P eps w / Real.exp eps) :=
-            hcancel.symm
-        _ ≤ Real.exp eps * (θ * capEnvelope P Q eps w + (1 - θ) *
-            (capEnvelope Q P eps w / Real.exp eps)) :=
-            mul_le_mul_of_nonneg_left (hf1_ge w) ha0
-    have hf_le : ∀ w : Outcome, (θ * capEnvelope P Q eps w + (1 - θ) *
-        (capEnvelope Q P eps w / Real.exp eps)) ≤ (P w).toReal := by
-      intro w
-      exact (hf1_le w).trans (capEnvelope_le_left P Q eps w)
+  · obtain ⟨f, hf_nonneg, hf_sum, hf_le_l, hgf, hfg⟩ :=
+      exists_shrunk_partner (capEnvelope Q P eps) (capEnvelope P Q eps)
+        (Real.exp eps) ha1 hr_nonneg hl_nonneg hgt hra_le_l hl_le_ar
+    have hf_le : ∀ w : Outcome, f w ≤ (P w).toReal :=
+      fun w => (hf_le_l w).trans (capEnvelope_le_left P Q eps w)
     have hg_le : ∀ w : Outcome, capEnvelope Q P eps w ≤ (Q w).toReal :=
       fun w => capEnvelope_le_left Q P eps w
-    exact exists_dominated_of_common P Q eps delta _ _ _
-      hf1_nonneg hr_nonneg hsum_f1 rfl hv hv_pos hfg hgf hf_le hg_le
+    exact exists_dominated_of_common P Q eps delta f (capEnvelope Q P eps)
+      (∑ w, capEnvelope Q P eps w) hf_nonneg hr_nonneg hf_sum rfl hv hv_pos
+      hfg hgf hf_le hg_le
 
 /-- Common-mass transfer: an `alpha`-fraction of ideal mass satisfying the
 approximate bound transfers it to the outer distributions, charging the

@@ -5,10 +5,10 @@
 Use Python 3.11–3.14 and the Lean toolchain in `lean-toolchain`.
 
 ```sh
-python3 -m venv .venv
+uv venv .venv
 . .venv/bin/activate
-python -m pip install -r scripts/requirements-blueprint.txt \
-  "git+https://github.com/facebookresearch/autoform-bot@$(cat .github/autoform-ref)"
+uv sync --locked --project autoform --active
+uv pip install -r scripts/requirements-blueprint.txt jsonschema==4.26.0
 python -m unittest \
   scripts.graph.test_generate_wiki_navigation \
   scripts.graph.test_generate_wiki_docstrings \
@@ -133,8 +133,9 @@ Pages → Run workflow**).
 
 On a pull request, its first job, `decide whether to build`, runs the build
 only if the merge commit changes, against its first parent, a path the job
-lists in `BUILD_PATHS`: what builds and checks the website, the toolchain pins,
-the graph and the ledgers its checks compare with the base. Otherwise only
+lists in `BUILD_PATHS`: what builds and checks the website, AutoformBot's
+package in `autoform/`, the toolchain pins, the graph and the ledgers its checks
+compare with the base. Otherwise only
 `test the site scripts` runs, in a few minutes instead of about 50;
 `scripts/ci_scope.py` says when even those tests are skipped. Merge groups do
 not run the workflow.
@@ -181,7 +182,7 @@ The jobs:
   Runs from before that guard have none: do not re-run their deployment.
 
 `Graph sync` (`graph-sync.yml`) runs on every pull request and merge group. Its
-`graph sync` job installs Autoform at `.github/autoform-ref` and runs the scoped
+`graph sync` job installs AutoformBot from the commit's `autoform/` and runs the scoped
 check of [Maintaining the graph](../graph/maintaining.md) on the merge commit
 against its first parent (or the queue's base). It reads Lean sources only,
 takes a few minutes, and only reports, in the job summary and the `graph-sync`
