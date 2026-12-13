@@ -20,7 +20,7 @@ where $\mathbf{1} \in \mathbb{R}^n$ is the all-ones vector and $\|\cdot\|$ the E
 
 ## Expansion
 
-- A settled source for this bound with the term $8 \sigma^2 h(0)^2 \| K^{\mathrm{lin}}(X, X)^{-1} \mathbf{1} \|^2$ and El Karoui's coefficient $\alpha$; Liang and Rakhlin's Theorem 2 omits both. Its proof needs the [linearization of the kernel at a test point](kernel-linearization-at-a-test-point.md) without the hypothesis $h(0)=0$, and the [operator-norm linearization](operator-norm-linearization-of-kernel-matrices.md) with this $\alpha$.
+- A settled source for this bound with the term $8 \sigma^2 h(0)^2 \| K^{\mathrm{lin}}(X, X)^{-1} \mathbf{1} \|^2$ and El Karoui's coefficient $\alpha$. Its proof needs the [linearization of the kernel at a test point](kernel-linearization-at-a-test-point.md) without the hypothesis $h(0)=0$, and the [operator-norm linearization](operator-norm-linearization-of-kernel-matrices.md) with this $\alpha$.
 
 ## Sources
 

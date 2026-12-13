@@ -19,7 +19,7 @@ This is a non-asymptotic form of El Karoui's operator-norm approximation of inne
 
 ## Expansion
 
-- A settled source for this non-asymptotic bound with El Karoui's rank-one coefficient $\alpha$, which has the factor $\tfrac12$. Liang and Rakhlin's Proposition A.2 is stated with their Eq. (3.3), which omits that factor, and El Karoui's Theorem 2.1 gives the coefficient only in an asymptotic statement.
+- A settled source for this non-asymptotic bound with El Karoui's rank-one coefficient $\alpha$, which has the factor $\tfrac12$ (see the page-problem issue drafted for this PR).
 
 ## Sources
 
