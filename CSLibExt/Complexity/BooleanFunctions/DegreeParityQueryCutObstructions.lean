@@ -31,7 +31,7 @@ noncomputable def incidence {V E : Type*} [DecidableEq V] (l r : E → V) (e : E
   Pi.single (l e) 1-Pi.single (r e) 1
 
 /-- **Fully inspected cuts of odd residual parity are precisely the negative query obstructions.**
-Subtract the degrees of the actual input from its required parities to obtain the
+On a finite graph, subtract the degrees of the actual input from its required parities to obtain the
 residual. The unqueried edge bits may change arbitrarily, equivalently by arbitrary
 binary increments. A cut color is a bit at each vertex. Its residual sum is nonzero
 exactly when its selected side has odd residual. The minimum certifying query count
