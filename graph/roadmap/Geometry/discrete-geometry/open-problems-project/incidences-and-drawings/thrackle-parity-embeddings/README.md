@@ -4,3 +4,5 @@ Fulek and Pach's Corollary 1 relates [generalized thrackle drawings in the plane
 
 - [Generalized thrackles and parity embeddings](fulek-pach-equivalence.md): the equivalence for finite simple graphs.
 - [Connected nonbipartite generalized thrackles and parity embeddings](connected-nonbipartite-equivalence.md): the projective-plane equivalence with the connectedness hypothesis.
+- [Bipartite generalized thrackles and planarity](bipartite-generalized-thrackles-and-planarity.md): Lovász, Pach and Szegedy's characterization of the bipartite case.
+- [A generalized thrackle has no two vertex-disjoint odd cycles](generalized-thrackles-have-no-two-disjoint-odd-cycles.md): their Lemma 2.1(ii) for generalized thrackles.

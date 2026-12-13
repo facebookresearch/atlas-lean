@@ -15,14 +15,17 @@ In particular, if $G$ is bipartite and admits a thrackle drawing (exactly one me
 ## Proof depends on
 
 - [Connected nonbipartite generalized thrackles and parity embeddings](connected-nonbipartite-equivalence.md): Cairns–Nikolayevsky, Theorem 2 and its plane specialization, Corollary 2.
-- Bipartite generalized thrackles and plane embeddings: Lovász–Pach–Szegedy, Theorem 1.4.
+- [Bipartite generalized thrackles and planarity](bipartite-generalized-thrackles-and-planarity.md): Lovász–Pach–Szegedy, Theorem 1.4.
+- [A generalized thrackle has no two vertex-disjoint odd cycles](generalized-thrackles-have-no-two-disjoint-odd-cycles.md): Lovász–Pach–Szegedy, Lemma 2.1(ii) for generalized thrackles, for graphs with several nonbipartite components.
 - [Bipartite graphs are the graphs without odd cycles](../../../../../GraphTheory/social-networks/balance-of-signed-graphs/is-bipartite-iff-forall-is-cycle-even.md).
 
 ## Expansion
 
-Source: Fulek and Pach state Corollary 1 for all graphs (§3, p. 162); their proof does not spell out the disconnected nonbipartite case, the passage from a parity embedding of a bipartite graph in $\mathbb{RP}^2$ to a plane embedding, or the comparison of the cited sources' drawing conventions.
+Source: Fulek and Pach state Corollary 1 for all graphs (§3, p. 162) and prove it from Cairns and Nikolayevsky's Theorem 2 for nonbipartite graphs and Lovász, Pach and Szegedy's Theorem 1.4 for bipartite graphs, noting that a planar bipartite graph can be embedded in the projective plane with every cycle two-sided. A complete breakdown still needs settled sources for three steps that their proof does not spell out:
 
-Fulek–Pach explicitly note that a planar bipartite graph can be embedded in the projective plane with all cycles two-sided.
+- the disconnected nonbipartite case, in both directions, beyond the bound on nonbipartite components that Lemma 2.1(ii) gives;
+- the passage from a parity embedding of a bipartite graph in $\mathbb{RP}^2$ to a crossing-free embedding in the Euclidean plane;
+- the comparison of the drawing conventions: smooth drawings with transverse crossings for Cairns and Nikolayevsky, Jordan arcs with no three edges through one crossing for Lovász, Pach and Szegedy, and continuous arcs without tangencies for Fulek and Pach.
 
 ## Sources
 
