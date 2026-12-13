@@ -23,7 +23,7 @@ namespace WantedExt.Geometry.MeasurableChromaticNumberPlaneWanted
 open MeasureTheory
 
 /-- **Measurable proper coloring of the plane.** For a natural number $k$, a coloring
-$c : \mathbb{R}^2 \to \{1, \ldots, k\}$ is a measurable proper coloring if $c(u) \ne c(v)$
+$c : \mathbb{R}^2 \to \{0, \ldots, k-1\}$ is a measurable proper coloring if $c(u) \ne c(v)$
 for every pair of points $u, v$ at Euclidean distance one, and each color class
 $c^{-1}(\{i\})$ is Lebesgue measurable.
 
@@ -38,7 +38,7 @@ def IsMeasurableProperColoring (k : ℕ) (c : EuclideanSpace ℝ (Fin 2) → Fin
 /-- **Measurable chromatic number of the plane.** The measurable chromatic number
 $\chi_m(\mathbb{R}^2)$ is the least positive integer $k$ for which there is a measurable
 proper coloring of the plane with $k$ colors: $k$ is positive, there exists a coloring
-$c : \mathbb{R}^2 \to \{1, \ldots, k\}$ with $c(u) \ne c(v)$ for every pair of points $u, v$
+$c : \mathbb{R}^2 \to \{0, \ldots, k-1\}$ with $c(u) \ne c(v)$ for every pair of points $u, v$
 at Euclidean distance one and with every color class $c^{-1}(\{i\})$ Lebesgue measurable,
 and no smaller positive integer admits such a coloring.
 
