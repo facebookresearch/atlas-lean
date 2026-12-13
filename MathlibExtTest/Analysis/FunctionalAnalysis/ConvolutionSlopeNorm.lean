@@ -21,7 +21,8 @@ private abbrev Signal := {h : ℝ → ℝ // Continuous h ∧ ∀ t, |h t| ≤ 1
 private noncomputable abbrev slopes (g : ℝ → ℝ) (x : ℝ) :=
   range (fun h : Signal => deriv (conv h g) x)
 
--- Lebl II 9.1.2: no global bound on the continuous input in the exercise.
+-- Jiří Lebl, Basic Analysis II, v6.3, §9.1, Exercise 9.1.2, p. 68, https://www.jirka.org/ra/:
+-- differentiability of h*g holds for every continuous input h, with no global bound on h.
 example {g h : ℝ → ℝ} (hg : ContDiff ℝ 1 g) (hs : HasCompactSupport g) (hh : Continuous h) :
     Differentiable ℝ (fun x => ∫ t, h t * g (x - t)) := fun x =>
   (hs.hasDerivAt_convolution_right (ContinuousLinearMap.mul ℝ ℝ)

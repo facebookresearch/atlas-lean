@@ -83,9 +83,7 @@ Let $g:\mathbb R\to\mathbb R$ be continuously differentiable with compact suppor
 $x\in\mathbb R$. Write $(h*g)(x)=\int_{\mathbb R} h(t)g(x-t)\,dt$. Among all continuous
 real inputs $h$ with $|h|\le1$, the supremum of $(h*g)'(x)$ is $\int_{\mathbb R}|g'(t)|\,dt$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise
-9.1.2, p. 68, asks for differentiability for a continuous input and a compactly supported
-$C^1$ kernel. The sharp bound for inputs bounded by one is derived here. -/
+Source: proved here. -/
 theorem slope_supremum (hg : ContDiff ℝ 1 g) (hs : HasCompactSupport g) (x : ℝ) :
     IsLUB (slopes g x) (∫ t, |deriv g t|) := by
   have hk := hg.continuous_deriv_one
@@ -111,9 +109,7 @@ Let $g$ be a compactly supported real $C^1$ function on the line, $h$ continuous
 $|h|\le1$, and $x\in\mathbb R$. Then $(h*g)'(x)=\int_{\mathbb R}|g'|$ if and only if
 $h(x-t)=1$ wherever $g'(t)>0$ and $h(x-t)=-1$ wherever $g'(t)<0$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise
-9.1.2, p. 68, poses the differentiability question for the convolution. The equality
-criterion for the slope bound is derived here. -/
+Source: proved here. -/
 theorem equality_iff {h : ℝ → ℝ} (hh : Continuous h) (hb : ∀ t, |h t| ≤ 1)
     (hg : ContDiff ℝ 1 g) (hs : HasCompactSupport g) (x : ℝ) :
     deriv (smooth h g) x = (∫ t, |deriv g t|) ↔
@@ -145,9 +141,7 @@ Fix $x\in\mathbb R$ and a compactly supported real $C^1$ kernel $g$ on the line.
 continuous $h:\mathbb R\to[-1,1]$ attains $(h*g)'(x)=\int_{\mathbb R}|g'|$ if and only if
 the closures of $\{t:g'(t)>0\}$ and $\{t:g'(t)<0\}$ are disjoint.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise
-9.1.2, p. 68, asks for differentiability, not attainment of a bound. The disjoint-closure
-criterion is derived here. -/
+Source: proved here. -/
 theorem attained_iff (hg : ContDiff ℝ 1 g) (hs : HasCompactSupport g) (x : ℝ) :
     (∫ t, |deriv g t|) ∈ slopes g x ↔
       Disjoint (closure {t | 0 < deriv g t}) (closure {t | deriv g t < 0}) := by
@@ -189,9 +183,7 @@ $A=\int_{\mathbb R}|g'(t)|\,dt$. A real number $v$ occurs as $(h*g)'(x)$ for a c
 real input with $|h|\le1$ exactly when $|v|<A$, or when $|v|=A$ and the closures of the
 positive and negative sets of $g'$ are disjoint.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise
-9.1.2, p. 68, poses the differentiability problem. The full interval of attainable slopes,
-including the endpoint condition, is derived here. -/
+Source: proved here. -/
 theorem range_iff (hg : ContDiff ℝ 1 g) (hs : HasCompactSupport g) (x v : ℝ) :
     let A := ∫ t, |deriv g t|
     v ∈ slopes g x ↔ |v| < A ∨ |v| = A ∧
