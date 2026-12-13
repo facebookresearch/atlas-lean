@@ -97,18 +97,15 @@ private theorem suffix_closed (n i : ℕ) (D : PartialChordDiagram n)
   rw [partner_partner] at hc
   omega
 
-private def prefixVertex (n i : ℕ) (hi : i ≤ n) (j : Fin i) : Fin n :=
-  ⟨j.val, lt_of_lt_of_le j.isLt hi⟩
-
 private def prefixDiagram (n i : ℕ) (D : PartialChordDiagram n) (hi : i ≤ n)
     (hc : ∀ j : Fin n, j.val < i → (D.val j).val < i) : PartialChordDiagram i := by
   let f : Fin i → Fin i := fun j =>
-    ⟨(D.val (prefixVertex n i hi j)).val, hc _ j.isLt⟩
+    ⟨(D.val (Fin.castLE hi j)).val, hc _ j.isLt⟩
   have hf : Function.Involutive f := by
     intro j
     apply Fin.ext
-    change (D.val (prefixVertex n i hi (f j))).val = j.val
-    have he : prefixVertex n i hi (f j) = D.val (prefixVertex n i hi j) := by
+    change (D.val (Fin.castLE hi (f j))).val = j.val
+    have he : Fin.castLE hi (f j) = D.val (Fin.castLE hi j) := by
       apply Fin.ext
       rfl
     rw [he, partner_partner]
@@ -117,8 +114,8 @@ private def prefixDiagram (n i : ℕ) (D : PartialChordDiagram n) (hi : i ≤ n)
 
 private theorem prefixDiagram_apply (n i : ℕ) (D : PartialChordDiagram n) (hi : i ≤ n)
     (hc : ∀ j : Fin n, j.val < i → (D.val j).val < i) (j : Fin i) :
-    prefixVertex n i hi ((prefixDiagram n i D hi hc).val j) =
-      D.val (prefixVertex n i hi j) := by
+    Fin.castLE hi ((prefixDiagram n i D hi hc).val j) =
+      D.val (Fin.castLE hi j) := by
   rfl
 
 private theorem prefix_arc_iff (n i : ℕ) (D : PartialChordDiagram n) (hi : i ≤ n)
@@ -127,7 +124,7 @@ private theorem prefix_arc_iff (n i : ℕ) (D : PartialChordDiagram n) (hi : i �
   constructor
   · rintro ⟨ha, hb, hab, he⟩
     refine ⟨lt_of_lt_of_le ha hi, lt_of_lt_of_le hb hi, hab, ?_⟩
-    exact congrArg (prefixVertex n i hi) he
+    exact congrArg (Fin.castLE hi) he
   · rintro ⟨ha, _, hab, he⟩
     have hai : a < i := lt_trans hab hb
     refine ⟨hai, hb, hab, ?_⟩
@@ -141,28 +138,28 @@ private theorem canonical_prefix (n i k σ : ℕ) (D : PartialChordDiagram n) (h
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨l, r, hl, hr, hlr, he⟩
     apply hD.1
-    refine ⟨fun t => prefixVertex n i hi (l t), fun t => prefixVertex n i hi (r t),
+    refine ⟨fun t => Fin.castLE hi (l t), fun t => Fin.castLE hi (r t),
       hl, hr, hlr, ?_⟩
     intro t
-    exact congrArg (prefixVertex n i hi) (he t)
+    exact congrArg (Fin.castLE hi) (he t)
   · intro j hj
-    exact hD.2.1 (prefixVertex n i hi j) hj
+    exact hD.2.1 (Fin.castLE hi j) hj
   · intro j hj houter t ht
-    have houterD : ¬ (1 ≤ (prefixVertex n i hi j : ℕ) ∧
-        IsArcAt D ((prefixVertex n i hi j : ℕ) - 1)
-          ((D.val (prefixVertex n i hi j) : ℕ) + 1)) := by
+    have houterD : ¬ (1 ≤ (Fin.castLE hi j : ℕ) ∧
+        IsArcAt D ((Fin.castLE hi j : ℕ) - 1)
+          ((D.val (Fin.castLE hi j) : ℕ) + 1)) := by
       rintro ⟨hjpos, ha, hb, hab, he⟩
       have hleft : (j : ℕ) - 1 < i := by omega
       have hright := hc ⟨(j : ℕ) - 1, ha⟩ hleft
-      change D.val ⟨j.val - 1, ha⟩ = ⟨(D.val (prefixVertex n i hi j) : ℕ) + 1, hb⟩ at he
+      change D.val ⟨j.val - 1, ha⟩ = ⟨(D.val (Fin.castLE hi j) : ℕ) + 1, hb⟩ at he
       rw [he] at hright
       apply houter
       refine ⟨hjpos, (prefix_arc_iff n i D hi hc _ _ hright).mpr ?_⟩
       exact ⟨ha, hb, hab, he⟩
-    obtain ⟨ha, hb, hab, he⟩ := hD.2.2 (prefixVertex n i hi j) hj houterD t ht
-    have hb' : (D.val (prefixVertex n i hi j) : ℕ) - t < i := by
+    obtain ⟨ha, hb, hab, he⟩ := hD.2.2 (Fin.castLE hi j) hj houterD t ht
+    have hb' : (D.val (Fin.castLE hi j) : ℕ) - t < i := by
       have hp := ((prefixDiagram n i D hi hc).val j).isLt
-      change (D.val (prefixVertex n i hi j) : ℕ) < i at hp
+      change (D.val (Fin.castLE hi j) : ℕ) < i at hp
       omega
     exact (prefix_arc_iff n i D hi hc _ _ hb').mpr ⟨ha, hb, hab, he⟩
 
@@ -516,7 +513,7 @@ private def joinAt (n i : ℕ) (hi : i ≤ n) (D : PartialChordDiagram i)
 
 private theorem joinAt_left (n i : ℕ) (hi : i ≤ n) (D : PartialChordDiagram i)
     (E : PartialChordDiagram (n - i)) (j : Fin i) :
-    (joinAt n i hi D E).val (prefixVertex n i hi j) = prefixVertex n i hi (D.val j) := by
+    (joinAt n i hi D E).val (Fin.castLE hi j) = Fin.castLE hi (D.val j) := by
   apply Fin.ext
   rw [joinAt, diagramCast_apply]
   change ((glueDiagram i (n - i) D E).val (j.castAdd (n - i))).val = (D.val j).val
@@ -536,7 +533,7 @@ private theorem joinAt_closed (n i : ℕ) (hi : i ≤ n) (D : PartialChordDiagra
     (E : PartialChordDiagram (n - i)) :
     ∀ j : Fin n, j.val < i → ((joinAt n i hi D E).val j).val < i := by
   intro j hj
-  have he : j = prefixVertex n i hi ⟨j.val, hj⟩ := rfl
+  have he : j = Fin.castLE hi ⟨j.val, hj⟩ := rfl
   rw [he, joinAt_left]
   exact (D.val ⟨j.val, hj⟩).isLt
 
@@ -573,7 +570,7 @@ private theorem joinAt_split (n i : ℕ) (D : PartialChordDiagram n) (hi : i ≤
   apply Subtype.ext
   ext j
   by_cases hj : j.val < i
-  · have he : j = prefixVertex n i hi ⟨j.val, hj⟩ := rfl
+  · have he : j = Fin.castLE hi ⟨j.val, hj⟩ := rfl
     rw [he, joinAt_left, prefixDiagram_apply]
   · have he : j = suffixVertex n i hi ⟨j.val - i, by have hh := j.isLt; omega⟩ := by
       apply Fin.ext
@@ -591,7 +588,7 @@ private theorem return_prefix_iff (n i : ℕ) (D : PartialChordDiagram n) (hi : 
     intro j _
     exact ((prefixDiagram n i D hi hc).val j).isLt
   · rintro ⟨⟨j, hj, hp⟩, _⟩
-    exact ⟨⟨prefixVertex n i hi j, hj, hp⟩, hc⟩
+    exact ⟨⟨Fin.castLE hi j, hj, hp⟩, hc⟩
 
 private noncomputable def splitEquiv (n i k σ : ℕ) (hi : i ≤ n) (hk : 2 ≤ k) :
     {D : PartialChordDiagram n // IsCanonical D k σ ∧ HasReturn D i} ≃
