@@ -6,7 +6,7 @@ For smooth closed surfaces, see [the Cocone algorithm reconstructs smooth closed
 
 ## Remarks
 
-The source's claims beyond the statement above. The Open Problems Project, problem 26: "This has recently been accomplished for smooth surfaces [ACDL00], but remains open for surfaces with sharp edges and corners." (Status.) Amenta and Bern: "Can the crust be extended to inputs with creases and corners, such as machine parts?" (Section 7, p. 503.) Amenta, Choi, Dey and Leekha, among the goals that remain: "to correctly reconstruct surfaces with sharp edges and corners" (Section 7, p. 221). Dey's survey: "Design an algorithm that reconstructs nonsmooth surfaces under reasonable sampling conditions." (Open problem 1 at the end of Section 35.2, p. 931.)
+The source's claims beyond the statement above. The Open Problems Project, problem 26: "This has recently been accomplished for smooth surfaces [ACDL00], but remains open for surfaces with sharp edges and corners." (Partial and Related Results.) "Open." (Status/Conjectures.) Amenta and Bern: "Can the crust be extended to inputs with creases and corners, such as machine parts?" (Section 7, p. 503.) Amenta, Choi, Dey and Leekha, among the goals that remain: "to correctly reconstruct surfaces with sharp edges and corners" (Section 7, p. 221). Dey's survey: "Design an algorithm that reconstructs nonsmooth surfaces under reasonable sampling conditions." (Open problem 1 at the end of Section 35.2, p. 931.)
 
 ## Depends on
 
