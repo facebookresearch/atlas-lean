@@ -6,21 +6,21 @@ Fix the sphere radius $a > 0$, equivalent depth $H > 0$, gravity $g > 0$, intege
 
 1. **Inertia–gravity modes (Class 1).** For each $n \ge s$, there are two simple real gravity branches $\sigma_\pm(\Omega)$ whose Hough functions converge to the associated Legendre polynomial $P_n^s(\mu)$ and whose dimensional frequencies satisfy
 
-$$
-\sigma_\pm(\Omega) = \pm\frac{\sqrt{g H\,n(n+1)}}{a} - \frac{\Omega s}{n(n+1)} + O(\Omega^2) \qquad (\Omega \to 0^+),
-$$
+    $$
+    \sigma_\pm(\Omega) = \pm\frac{\sqrt{g H\,n(n+1)}}{a} - \frac{\Omega s}{n(n+1)} + O(\Omega^2) \qquad (\Omega \to 0^+),
+    $$
 
-or equivalently in dimensionless variables,
+    or equivalently in dimensionless variables,
 
-$$
-\nu_\pm(\varepsilon) = \pm\sqrt{\frac{n(n+1)}{\varepsilon}} - \frac{s}{2n(n+1)} + O(\varepsilon^{1/2}) \qquad (\varepsilon \to 0^+).
-$$
+    $$
+    \nu_\pm(\varepsilon) = \pm\sqrt{\frac{n(n+1)}{\varepsilon}} - \frac{s}{2n(n+1)} + O(\varepsilon^{1/2}) \qquad (\varepsilon \to 0^+).
+    $$
 
 2. **Planetary Rossby–Haurwitz modes (Class 2).** For each $n \ge s$, there is a westward planetary branch whose velocity streamfunction converges to $P_n^s(\mu)$ and whose dimensionless frequency satisfies
 
-$$
-\nu(\varepsilon) = -\frac{s}{n(n+1)} + O(\varepsilon) \qquad (\varepsilon \to 0^+),
-$$
+    $$
+    \nu(\varepsilon) = -\frac{s}{n(n+1)} + O(\varepsilon) \qquad (\varepsilon \to 0^+),
+    $$
 
 matching the linear nondivergent [Rossby–Haurwitz spherical waves](../rossby-waves/rossby-haurwitz-spherical-waves.md) in the rigid-lid limit.
 

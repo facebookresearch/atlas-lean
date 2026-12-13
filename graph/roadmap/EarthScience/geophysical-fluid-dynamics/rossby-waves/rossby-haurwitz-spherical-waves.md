@@ -33,6 +33,5 @@ None.
 ## Sources
 
 - B. Haurwitz, *The motion of atmospheric disturbances on the spherical earth*, J. Mar. Res. 3(3) (1940), 254–267, Section 2, eq. (11).
-- B. Haurwitz, *Atmospheric disturbances on the rotating Earth*, Eos Trans. AGU 21(2) (1940), 262–264, [DOI:10.1029/tr021i002p00262](https://doi.org/10.1029/tr021i002p00262).
 - J. Pedlosky, *Geophysical Fluid Dynamics*, 2nd ed., Springer (1987), Section 3.25, [DOI:10.1007/978-1-4612-4650-3](https://doi.org/10.1007/978-1-4612-4650-3).
 - G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Section 6.4.4, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

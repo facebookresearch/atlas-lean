@@ -28,4 +28,4 @@ None.
 
 - H.-L. Kuo, *Dynamic instability of two-dimensional nondivergent flow in a barotropic atmosphere*, J. Meteorol. 6(2) (1949), 105–122, Section 3, eqs. (8)–(11), [DOI:10.1175/1520-0469(1949)006<0105:diotdn>2.0.co;2](https://doi.org/10.1175/1520-0469(1949)006<0105:diotdn>2.0.co;2).
 - J. Pedlosky, *Geophysical Fluid Dynamics*, 2nd ed., Springer (1987), Section 7.4, [DOI:10.1007/978-1-4612-4650-3](https://doi.org/10.1007/978-1-4612-4650-3).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Section 9.4.1, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
+- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Section 9.2, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

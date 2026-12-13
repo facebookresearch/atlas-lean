@@ -13,18 +13,19 @@ with no normal flow $u(\lambda_E, \phi) = 0$ at the eastern wall. Then throughou
 1. The meridional velocity is strictly poleward: $v(\lambda, \phi) = \frac{a w_0}{H}\tan\phi > 0$.
 2. Integrating the continuity equation westward from $\lambda = \lambda_E$ yields the strictly eastward zonal velocity
 
-$$
-u(\lambda, \phi) = \frac{2 a w_0}{H}\,(\lambda_E - \lambda)\,\sin\phi > 0,
-$$
+    $$
+    u(\lambda, \phi) = \frac{2 a w_0}{H}\,(\lambda_E - \lambda)\,\cos\phi > 0,
+    $$
 
-which flows away from the western wall everywhere in $(0, \lambda_E) \times (0, \pi/2)$.
+    which flows away from the western wall everywhere in $(0, \lambda_E) \times (0, \pi/2)$.
+
 3. The interior poleward volume transport across latitude $\phi$ is $T_I(\phi) = H a \cos\phi \int_0^{\lambda_E} v\,d\lambda = S_0\sin\phi$, where $S_0 = a^2 \lambda_E w_0$ is the total upwelling over the sector. Supplying the sector from a localized polar source of strength $S_0$ at $\phi = \pi/2$, mass conservation of the region poleward of latitude $\phi$ (whose upwelling loss is $S_0(1 - \sin\phi)$) requires a southward western boundary current of transport
 
-$$
-T_W(\phi) = S_0 - S_0(1 - \sin\phi) + T_I(\phi) = 2 S_0\sin\phi,
-$$
+    $$
+    T_W(\phi) = S_0 - S_0(1 - \sin\phi) + T_I(\phi) = 2 S_0\sin\phi,
+    $$
 
-which approaches $2 S_0$ as $\phi \to \pi/2^-$ (recirculating an additional transport $S_0$ from the poleward interior flow).
+    which approaches $2 S_0$ as $\phi \to \pi/2^-$ (recirculating an additional transport $S_0$ from the poleward interior flow).
 
 ## Depends on
 

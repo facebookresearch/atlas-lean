@@ -1,11 +1,11 @@
 # Gill's steady tropical response to equatorially symmetric heating
 
-In the damped steady equatorial beta-plane shallow-water model driven by equatorially symmetric localized heating, the bounded response separates into an eastward-decaying Kelvin wave and a westward-decaying planetary Rossby wave with off-equatorial low-pressure gyres.
+In the damped steady long-wave equatorial beta-plane shallow-water model driven by equatorially symmetric localized heating, the bounded response separates into an eastward-decaying Kelvin wave and a westward-decaying planetary Rossby wave with off-equatorial low-pressure gyres.
 
-In dimensionless equatorial beta-plane units (length scale $(c/(2\beta))^{1/2}$, velocity scale $c$) with equal Rayleigh friction and Newtonian cooling rate $\varepsilon > 0$, consider the steady linearized shallow-water equations for horizontal velocity $(u, v)$ and geopotential perturbation $p$ on $\mathbb{R}^2$ driven by heating $Q(x, y)$:
+In dimensionless equatorial beta-plane units (length scale $(c/(2\beta))^{1/2}$, velocity scale $c$) with equal Rayleigh friction and Newtonian cooling rate $\varepsilon > 0$, consider the steady long-wave (low-frequency) linearized shallow-water equations for horizontal velocity $(u, v)$ and geopotential perturbation $p$ on $\mathbb{R}^2$ driven by heating $Q(x, y)$ (where $\varepsilon v$ is neglected in the meridional momentum balance so zonal flow is geostrophic):
 
 $$
-\varepsilon u - \frac{1}{2}y v = -\partial_x p, \qquad \varepsilon v + \frac{1}{2}y u = -\partial_y p, \qquad \varepsilon p + \partial_x u + \partial_y v = -Q.
+\varepsilon u - \frac{1}{2}y v = -\partial_x p, \qquad \frac{1}{2}y u = -\partial_y p, \qquad \varepsilon p + \partial_x u + \partial_y v = -Q.
 $$
 
 Suppose the heating is equatorially symmetric with Gaussian meridional profile $Q(x, y) = F(x)\,e^{-y^2/4}$, where $F \in C_c^0(\mathbb{R})$ is continuous and compactly supported. Define the bounded functions $q_0$ and $q_2$ on $\mathbb{R}$ as the bounded solutions of
@@ -43,7 +43,7 @@ with vertical velocity $w = \varepsilon p + Q$. The Kelvin component ($q_0$) is 
 
 ## Sources
 
-- A. E. Gill, *Some simple solutions for heat-induced tropical circulation*, Q. J. R. Meteorol. Soc. 106(449) (1980), 447–462, Sections 3–4, eqs. (3.1)–(4.5), pp. 449–455, [DOI:10.1256/smsqj.44904](https://doi.org/10.1256/smsqj.44904).
+- A. E. Gill, *Some simple solutions for heat-induced tropical circulation*, Q. J. R. Meteorol. Soc. 106(449) (1980), 447–462, Section 2, eqs. (2.6), (2.8), (2.11)–(2.12), p. 450 (long-wave approximation), and Sections 3–4, eqs. (3.1)–(4.5), pp. 451–455, [DOI:10.1256/smsqj.44904](https://doi.org/10.1256/smsqj.44904).
 - T. Matsuno, *Quasi-geostrophic motions in the equatorial area*, J. Meteorol. Soc. Jpn. 44(1) (1966), 25–43, Section 3, [DOI:10.2151/jmsj1965.44.1_25](https://doi.org/10.2151/jmsj1965.44.1_25).
 - A. E. Gill, *Atmosphere–Ocean Dynamics*, Academic Press (1982), Section 11.12, [ScienceDirect](https://www.sciencedirect.com/bookseries/international-geophysics/vol/30).
 - G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Section 8.4, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

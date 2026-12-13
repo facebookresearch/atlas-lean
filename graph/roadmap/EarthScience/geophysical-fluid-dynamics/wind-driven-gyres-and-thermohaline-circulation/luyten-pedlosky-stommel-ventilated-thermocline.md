@@ -13,9 +13,9 @@ Then south of the outcrop line ($y < y_2$), the steady inviscid planetary-geostr
 1. **Sverdrup depth relation:** $\gamma_2 h^2 + \gamma_1 h_1^2 = \gamma_2 H_0^2 + D_0^2(x, y)$.
 2. **Ventilated zone:** on streamlines originating at the outcrop $y = y_2$ where $q_2 = f/h_2 = f_2/h$, the layer thicknesses are
 
-$$
-h_2 = \frac{f}{f_2}\,h, \qquad h_1 = \left(1 - \frac{f}{f_2}\right)h, \qquad h^2 = \frac{\gamma_2 H_0^2 + D_0^2(x, y)}{\gamma_2 + \gamma_1(1 - f/f_2)^2}.
-$$
+    $$
+    h_2 = \frac{f}{f_2}\,h, \qquad h_1 = \left(1 - \frac{f}{f_2}\right)h, \qquad h^2 = \frac{\gamma_2 H_0^2 + D_0^2(x, y)}{\gamma_2 + \gamma_1(1 - f/f_2)^2}.
+    $$
 
 3. **Shadow zone:** east of the limiting trajectory emanating from $(x_e, y_2)$, characterized by $D_0^2(x, y) < \gamma_1 H_0^2(1 - f/f_2)^2$, layer 2 is stagnant ($h = H_0$, $\mathbf{u}_2 = \mathbf{0}$) and all Sverdrup transport is carried in layer 1 with $h_1 = D_0 / \sqrt{\gamma_1}$.
 4. **Western pool:** west of the trajectory emanating from $(x_w, y_2)$, streamlines do not reach the outcrop $y = y_2$, so $q_2$ is not determined by outcrop boundary data alone.

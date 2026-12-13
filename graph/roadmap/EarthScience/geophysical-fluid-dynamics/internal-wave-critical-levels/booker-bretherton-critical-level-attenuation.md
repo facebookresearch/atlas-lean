@@ -11,17 +11,17 @@ $$
 with phase-averaged vertical flux of horizontal momentum $\tau(z) = -\frac{\rho_0}{2k}\operatorname{Im}(\hat{w}^*(z)\hat{w}'(z))$.
 
 1. On every interval not containing a critical level ($U(z) \neq c$), $\tau(z)$ is constant (Eliassen–Palm momentum-flux invariance).
-2. Suppose the local Richardson number at the critical level satisfies $\operatorname{Ri}_c = N(z_c)^2 / U'(z_c)^2 > 1/4$, and set $\mu = \sqrt{\operatorname{Ri}_c - 1/4} > 0$. Near $z = z_c$, the Frobenius exponents of the regular singular point are $\frac{1}{2} \pm i\mu$. Selecting the physical branch across $z_c$ by the causal (initial-value) prescription $c \mapsto c + i\delta$ with $\delta \to 0^+$ (giving $\arg(U(z) - c) = -\pi\operatorname{sgn}(U'(z_c))$ on the side where $U < c$ when $\arg = 0$ where $U > c$), any single Frobenius branch representing a wave carrying vertical energy flux $\rho_0(c - U)\tau$ across $z_c$ has the magnitude of its momentum flux reduced on the transmitted side by the exact factor
+2. Suppose the local Richardson number at the critical level satisfies $\operatorname{Ri}_c = N(z_c)^2 / U'(z_c)^2 > 1/4$, and set $\mu = \sqrt{\operatorname{Ri}_c - 1/4} > 0$. Near $z = z_c$, the Frobenius exponents of the regular singular point are $\frac{1}{2} \pm i\mu$. Selecting the physical branch across $z_c$ by the causal (initial-value) prescription $c \mapsto c + i\delta$ with $\delta \to 0^+$ (giving $\arg(z - z_c) = -\pi\operatorname{sgn}(U'(z_c))$ on the side $z < z_c$, equivalently $\arg(U(z) - c) = -\pi$ where $U(z) < c$), any single Frobenius branch representing a wave carrying Eliassen–Palm vertical energy flux $(c - U)\tau$ across $z_c$ has the magnitude of its momentum flux reduced on the transmitted side by the exact factor
 
-$$
-\frac{|\tau_{\text{trans}}|}{|\tau_{\text{inc}}|} = e^{-2\pi\mu} = \exp\!\left(-2\pi\sqrt{\operatorname{Ri}_c - \tfrac{1}{4}}\right),
-$$
+    $$
+    \frac{|\tau_{\text{trans}}|}{|\tau_{\text{inc}}|} = e^{-2\pi\mu} = \exp\!\left(-2\pi\sqrt{\operatorname{Ri}_c - \tfrac{1}{4}}\right),
+    $$
 
-while the wave amplitude is attenuated across the critical level by $e^{-\pi\mu}$.
+    while the wave amplitude is attenuated across the critical level by $e^{-\pi\mu}$.
 
 ## Depends on
 
-- [Miles–Howard stability theorem](../../../Physics/fluid-mechanics/rotational-fluid-motion/miles-howard-stability-theorem.md)
+None.
 
 ## Proof depends on
 

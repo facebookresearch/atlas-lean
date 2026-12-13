@@ -26,11 +26,11 @@ where the reflected Kelvin wave is trapped against $y = 0$, and suppose $R \in \
 2. Away from the closed end, $\eta$ equals the two-Kelvin superposition up to an error $O(e^{-\kappa_1 x})$ uniformly in $y \in [0, b]$.
 3. The two-Kelvin superposition vanishes in $x > 0$, $y \in [0, b]$ precisely at the points
 
-$$
-y = \frac{b}{2}, \qquad x = x_0 + \frac{m\pi c}{\sigma} > 0, \quad m \in \mathbb{Z},
-$$
+    $$
+    y = \frac{b}{2}, \qquad x = x_0 + \frac{m\pi c}{\sigma} > 0, \quad m \in \mathbb{Z},
+    $$
 
-where $x_0 = (\pi - \arg R)\,c / (2\sigma)$, and each zero is nondegenerate. Consequently, for all sufficiently large $m$, the full field $\eta$ has nondegenerate amphidromic points (zeros of tidal amplitude around which the phase winds once) at distances converging exponentially as $O(e^{-\kappa_1 x})$ to these positions along the channel axis, spaced half a Kelvin wavelength $\pi c/\sigma$ apart.
+    where $x_0 = (\pi - \arg R)\,c / (2\sigma)$, and each zero is nondegenerate. Consequently, for all sufficiently large $m$, the full field $\eta$ has nondegenerate amphidromic points (zeros of tidal amplitude around which the phase winds once) at distances converging exponentially as $O(e^{-\kappa_1 x})$ to these positions along the channel axis, spaced half a Kelvin wavelength $\pi c/\sigma$ apart.
 
 ## Depends on
 

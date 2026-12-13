@@ -26,7 +26,7 @@ so $(\Psi, Q)$ is nonlinearly Lyapunov stable in the $L^2$ norm of $\delta q$ (a
 
 ## Depends on
 
-- [Arnol'd's first nonlinear stability theorem](arnold-first-nonlinear-stability-theorem.md)
+None.
 
 ## Proof depends on
 

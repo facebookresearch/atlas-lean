@@ -12,11 +12,12 @@ Define the hodograph variables $\sigma = 4\sqrt{h} \ge 0$ and $\lambda = 2(u + t
 
 1. Wherever the transformation Jacobian $\partial(x, t)/\partial(\sigma, \lambda)$ is nonzero, $(h, u)$ solves the nonlinear shallow-water equations if and only if $\phi$ satisfies the linear cylindrical wave equation on the fixed half-line $\sigma > 0$,
 
-$$
-\partial_{\lambda\lambda}\phi - \partial_{\sigma\sigma}\phi - \frac{1}{\sigma}\,\partial_\sigma\phi = 0,
-$$
+    $$
+    \partial_{\lambda\lambda}\phi - \partial_{\sigma\sigma}\phi - \frac{1}{\sigma}\,\partial_\sigma\phi = 0,
+    $$
 
-with the moving shoreline mapped to the fixed boundary $\sigma = 0$ and physical coordinates recovered from $x = \frac{1}{16}\sigma^2 - \frac{1}{4}\partial_\lambda\phi + \frac{1}{2}u^2$ and $t = \frac{1}{2}\lambda - u$.
+    with the moving shoreline mapped to the fixed boundary $\sigma = 0$ and physical coordinates recovered from $x = \frac{1}{16}\sigma^2 - \frac{1}{4}\partial_\lambda\phi + \frac{1}{2}u^2$ and $t = \frac{1}{2}\lambda - u$.
+
 2. For the standing-wave potential $\phi(\sigma, \lambda) = A\,J_0(\sigma)\cos\lambda$ ($A > 0$, $J_0$ the zeroth-order Bessel function), the shoreline position is $x_s(\lambda) = \frac{1}{4}A\sin\lambda + \frac{1}{8}A^2\cos^2\lambda$, the maximum vertical run-up is $R = A/4$, and near the shoreline the Jacobian satisfies $\partial(x, t)/\partial(\sigma, \lambda) = \frac{\sigma}{16}(1 - A\sin\lambda)^2 + o(\sigma)$ as $\sigma \to 0^+$, so the solution remains a classical (smooth, single-valued) solution near the shoreline for all time if and only if $A < 1$.
 
 ## Depends on

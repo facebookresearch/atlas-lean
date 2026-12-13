@@ -12,9 +12,9 @@ with a strictly positive diffusivity tensor $K \in C^1(\overline{D})$ ($K \ge k_
 
 1. In the limit $\kappa \to 0$ (assuming $q = q_0 + \kappa q_1 + O(\kappa^2)$ with $q_0, q_1 \in C^2(\overline{D})$), leading order gives $J(\psi, q_0) = 0$, so $q_0 = Q(\psi)$ is constant on each closed streamline $\psi = C$ inside $D$, and the first-order solvability condition on every closed contour $C_\psi = \{\psi = \text{const}\} \subset D$ is
 
-$$
-0 = \oint_{C_\psi} (K\,\nabla q_0) \cdot \mathbf{n}\,ds = Q'(\psi)\oint_{C_\psi} (K\,\nabla\psi) \cdot \frac{\nabla\psi}{|\nabla\psi|}\,ds.
-$$
+    $$
+    0 = \oint_{C_\psi} (K\,\nabla q_0) \cdot \mathbf{n}\,ds = Q'(\psi)\oint_{C_\psi} (K\,\nabla\psi) \cdot \frac{\nabla\psi}{|\nabla\psi|}\,ds.
+    $$
 
 2. Because the boundary integral is strictly positive on every regular closed streamline, $Q'(\psi) = 0$, so $q_0$ is constant throughout $D$ (Prandtl–Batchelor homogenization).
 3. More generally, for any exact solution $q \in C^2(\overline{D})$ of $J(\psi, q) = \kappa\,\nabla \cdot (K\,\nabla q)$ with $q = q_b$ constant on $\partial D$ and $\kappa > 0$, multiplying by $q - q_b$ and integrating over $D$ gives $\int_D (K\nabla q) \cdot \nabla q\,dx = 0$, so $q \equiv q_b$ identically in $D$.

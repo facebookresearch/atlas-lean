@@ -30,6 +30,6 @@ Decomposition targets include: (1) deriving the quartic Zakharov Hamiltonian and
 ## Sources
 
 - K. Hasselmann, *On the non-linear energy transfer in a gravity-wave spectrum. Part 1. General theory*, J. Fluid Mech. 12(4) (1962), 481–500, Sections 2–5, [DOI:10.1017/s0022112062000373](https://doi.org/10.1017/s0022112062000373).
-- V. E. Zakharov, *Stability of periodic waves of finite amplitude on the surface of a deep fluid*, J. Appl. Mech. Tech. Phys. 9(2) (1968), 190–194, [DOI:10.1007/bf00913182](https://doi.org/10.1007/bf00913182).
+- V. E. Zakharov, *Stability of periodic waves of finite amplitude on the surface of a deep fluid*, J. Appl. Mech. Tech. Phys. 9(2) (1968), 190–194, Section 1, pp. 190–192, [DOI:10.1007/bf00913182](https://doi.org/10.1007/bf00913182).
 - V. E. Zakharov, V. S. L'vov, and G. Falkovich, *Kolmogorov Spectra of Turbulence I: Wave Turbulence*, Springer (1992), Sections 2.1 and 3.1.
 - S. Nazarenko, *Wave Turbulence*, Springer (2011), Chapter 6.

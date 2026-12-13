@@ -8,7 +8,7 @@ $$
 \hat{w}''(z) + \left(\frac{N^2(z)}{(U(z) - c)^2} - \frac{U''(z)}{U(z) - c} - k^2\right)\hat{w}(z) = 0, \qquad \hat{w}(z_1) = \hat{w}(z_2) = 0.
 $$
 
-Define the local gradient Richardson number $\operatorname{Ri}(z) = N^2(z) / (U'(z))^2$ where $U'(z) \neq 0$ (and $+\infty$ where $U'(z) = 0$ and $N^2(z) > 0$). If $c_i > 0$, then setting $G(z) = \hat{w}(z) / (U(z) - c)^{1/2}$ (with a smooth branch of the square root on the upper half-plane $\operatorname{Im}(U - c) = -c_i < 0$) yields Howard's identity
+Define the local gradient Richardson number $\operatorname{Ri}(z) = N^2(z) / (U'(z))^2$ where $U'(z) \neq 0$ (and $+\infty$ where $U'(z) = 0$ and $N^2(z) > 0$). If $c_i > 0$, then setting $G(z) = \hat{w}(z) / (U(z) - c)^{1/2}$ (with a smooth branch of the square root on the lower half-plane, where $U - c$ takes its values ($\operatorname{Im}(U - c) = -c_i < 0$)) yields Howard's identity
 
 $$
 \int_{z_1}^{z_2} \left(|G'(z)|^2 + k^2 |G(z)|^2\right) dz + \int_{z_1}^{z_2} \left(N^2(z) - \frac{1}{4}(U'(z))^2\right) \frac{|G(z)|^2}{|U(z) - c|^2}\,dz = 0.

@@ -10,7 +10,7 @@ $$
 \frac{\partial}{\partial T}\!\left(\frac{E}{\hat{\omega}}\right) + \nabla_{\mathbf{X}} \cdot \!\left(\mathbf{c}_g\,\frac{E}{\hat{\omega}}\right) = 0.
 $$
 
-In particular, for a localized wavepacket whose support remains bounded in a smoothly varying background, the total wave action $\int (E/\hat{\omega})\,d\mathbf{X}$ is conserved to leading order along rays, whereas total wave energy $\int E\,d\mathbf{X}$ changes whenever $\hat{\omega}$ varies along the ray.
+In particular, for a compactly supported wavepacket in a smoothly varying background, the total wave action $\int (E/\hat{\omega})\,d\mathbf{X}$ is conserved at leading order, while the total wave energy evolves as $\frac{d}{dT}\int E\,d\mathbf{X} = \int (E/\hat{\omega})(\partial_T + \mathbf{c}_g \cdot \nabla_{\mathbf{X}})\hat{\omega}\,d\mathbf{X}$.
 
 ## Depends on
 
