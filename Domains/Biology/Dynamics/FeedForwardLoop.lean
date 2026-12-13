@@ -149,6 +149,17 @@ theorem ffl_on_eq_zero {αy βy αz βz Kxz Kyz : ℝ} (hα : 0 < αy) (hβ : 0 
       simp [andGate, hGate]
     _ = 0 := by simp
 
+/-- The decay-weighted integral of a constant production rate `β`: for `α ≠ 0` and any reals
+`t`, `a`, `b`, `∫ₐᵇ e^{-α (t - s)} β ds = (β/α)(e^{-α (t - b)} - e^{-α (t - a)})`. -/
+private theorem integral_exp_mul_const {α : ℝ} (hα : α ≠ 0) (β t a b : ℝ) :
+    ∫ s in a..b, exp (-α * (t - s)) * β =
+      β / α * (exp (-α * (t - b)) - exp (-α * (t - a))) := by
+  have h (s : ℝ) : -α * (t - s) = α * s - α * t := by ring
+  simp only [h]
+  rw [intervalIntegral.integral_mul_const,
+    intervalIntegral.integral_comp_mul_sub Real.exp hα (α * t), integral_exp, smul_eq_mul]
+  ring
+
 /-- **Delayed rise.** After `T_on` the FFL target relaxes from `0` towards `β_z/α_z`:
 `Z(t) = (β_z/α_z)(1 - e^{-α_z (t - T_on)})` (for `α_z > 0`, `K_xz < 1`). -/
 theorem ffl_on_eq {αy βy αz βz Kxz Kyz : ℝ} (hα : 0 < αy) (hβ : 0 < βy) (hK : 0 < Kyz)
@@ -174,18 +185,8 @@ theorem ffl_on_eq {αy βy αz βz Kxz Kyz : ℝ} (hα : 0 < αy) (hβ : 0 < βy
       ext s; simp only [mem_inter_iff, mem_Ioc, mem_Ioi]; constructor
       · rintro ⟨⟨_, h2⟩, h3⟩; exact ⟨h3, h2⟩
       · rintro ⟨h1, h2⟩; exact ⟨⟨by linarith, h2⟩, h1⟩,
-    ← intervalIntegral.integral_of_le ht]
-  have hDeriv (s : ℝ) :
-      HasDerivAt (fun u ↦ βz / αz * exp (-αz * (t - u)))
-        (exp (-αz * (t - s)) * βz) s := by
-    have h := ((((hasDerivAt_id' s).const_sub t).const_mul (-αz)).exp).const_mul
-      (βz / αz)
-    convert h using 1
-    field_simp
-  have hCont : Continuous (fun s : ℝ ↦ exp (-αz * (t - s)) * βz) := by fun_prop
-  rw [integral_eq_sub_of_hasDerivAt (fun s _ ↦ hDeriv s) (hCont.intervalIntegrable T t)]
-  simp only [sub_self, mul_zero, exp_zero, mul_one]
-  ring
+    ← intervalIntegral.integral_of_le ht, integral_exp_mul_const hαz.ne' βz t T t]
+  simp only [sub_self, mul_zero, exp_zero]
 
 /-- Simple regulation responds without delay: `Z(t) = (β_z/α_z)(1 - e^{-α_z t}) > 0` for all
 `t > 0`. -/
@@ -193,17 +194,8 @@ theorem simple_on_pos {αz βz Kxz : ℝ} (hαz : 0 < αz) (hβz : 0 < βz) (hKx
     (ht : 0 < t) : 0 < simpleOn αz βz Kxz t := by
   unfold simpleOn relaxation
   simp only [simpleGate, ite_eq_left hKxz, zero_mul, zero_add]
-  have hDeriv (s : ℝ) :
-      HasDerivAt (fun u ↦ βz / αz * exp (-αz * (t - u)))
-        (exp (-αz * (t - s)) * βz) s := by
-    have h := ((((hasDerivAt_id' s).const_sub t).const_mul (-αz)).exp).const_mul
-      (βz / αz)
-    convert h using 1
-    field_simp
-  have hCont : Continuous (fun s : ℝ ↦ exp (-αz * (t - s)) * βz) := by fun_prop
-  rw [integral_eq_sub_of_hasDerivAt (fun s _ ↦ hDeriv s)
-    (hCont.intervalIntegrable 0 t)]
-  simp only [sub_self, mul_zero, exp_zero, mul_one, sub_zero]
+  rw [integral_exp_mul_const hαz.ne' βz t 0 t]
+  simp only [sub_self, mul_zero, exp_zero, sub_zero]
   have he : exp (-αz * t) < 1 := exp_lt_one_iff.mpr (by nlinarith [mul_pos hαz ht])
   nlinarith [mul_pos (div_pos hβz hαz) (sub_pos.mpr he)]
 
