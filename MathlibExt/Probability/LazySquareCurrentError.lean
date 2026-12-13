@@ -44,12 +44,12 @@ lazy-square current reading is defined here. -/
 def readout (w : I → ℝ) (P : Matrix I I ℝ) (i j : I) (t : ℝ) :=
   current w (((1-t) • (1 : Matrix I I ℝ)+t • P)^2) i j
 
-/-- **Two lazy-square currents give one-step current with a sharp error bound.** Let
-$0<a<b\le 1$ be two step probabilities. Multiply the first reading by $b^2$, subtract
-$a^2$ times the second reading, then divide by $2ab(b-a)$. This recovers
-the one-step current. Under separate absolute error budgets $u,v$ at the two
-settings, the largest possible absolute error of that reconstruction is exactly
-$(b^2u+a^2v)/(2ab(b-a))$. No invertibility or detailed balance is assumed.
+/-- **Two lazy-square currents give one-step current with a sharp error bound.**
+Let $0<a<b\le 1$ be two step probabilities on a finite state set. Multiply the first reading by
+$b^2$, subtract $a^2$ times the second reading, then divide by $2ab(b-a)$. This recovers the
+one-step current. Under separate absolute error budgets $u,v$ at the two settings, the largest
+possible absolute error of that reconstruction is exactly $(b^2u+a^2v)/(2ab(b-a))$. No
+invertibility or detailed balance is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, walk transition matrices, p. 36. Vadhan treats directed walk powers. The laziness
