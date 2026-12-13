@@ -6,7 +6,7 @@ Each block of the order must be mapped onto itself, and a block is rigid exactly
 
 $$L_{p,q} \text{ is rigid} \iff p(\bar x) \ne q(\bar x) \text{ for all } \bar x \in \mathbb{N}^k.$$
 
-Moreover $L_{p,q}$ is scattered, since $\delta$, $\omega$ and $\omega^*$ all are.
+Moreover $L_{p,q}$ is scattered: it is a sum over the well-order $(\mathbb{N}^k; \le_{\mathrm{lex}})$ of sums over $\omega^*$ and $\omega$ of the scattered orders $m + \delta$, and a scattered-indexed sum of scattered orders is scattered.
 
 ## Depends on
 
@@ -19,4 +19,4 @@ None.
 
 ## Sources
 
-- D. Kuske, "Isomorphisms of scattered automatic linear orders", *Theoretical Computer Science* 533:46–63, 2014, doi:[10.1016/j.tcs.2014.03.022](https://doi.org/10.1016/j.tcs.2014.03.022); read in arXiv:1204.5653v1 ([arXiv](https://arxiv.org/abs/1204.5653v1)), whose numbering is used and whose published numbering and text were not checked: Section 3.2, the paragraph after the definition of $L_{p,q}$, with its displayed equivalence (1).
+- D. Kuske, "Isomorphisms of scattered automatic linear orders", [arXiv:1204.5653v1](https://arxiv.org/abs/1204.5653v1), the only version readable here and the one whose numbering is used; it appeared as *Theoretical Computer Science* 533:46–63, 2014, doi:[10.1016/j.tcs.2014.03.022](https://doi.org/10.1016/j.tcs.2014.03.022), whose text is paywalled and was not checked, so the published numbering may differ: Section 3.2, the paragraph after the definition of $L_{p,q}$, with its displayed equivalence (1).

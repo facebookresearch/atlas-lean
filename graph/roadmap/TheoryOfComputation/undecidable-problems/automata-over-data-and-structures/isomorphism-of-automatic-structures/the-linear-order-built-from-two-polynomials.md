@@ -21,4 +21,4 @@ None.
 
 ## Sources
 
-- D. Kuske, "Isomorphisms of scattered automatic linear orders", *Theoretical Computer Science* 533:46–63, 2014, doi:[10.1016/j.tcs.2014.03.022](https://doi.org/10.1016/j.tcs.2014.03.022); read in arXiv:1204.5653v1 ([arXiv](https://arxiv.org/abs/1204.5653v1)), whose numbering is used and whose published numbering and text were not checked: Section 3.2, where $L_{p,q}$ and its blocks are defined, and Section 2.2, where the indexed sum, $L \cdot I$ and $\delta = \omega \cdot \omega^*$ are fixed.
+- D. Kuske, "Isomorphisms of scattered automatic linear orders", [arXiv:1204.5653v1](https://arxiv.org/abs/1204.5653v1), the only version readable here and the one whose numbering is used; it appeared as *Theoretical Computer Science* 533:46–63, 2014, doi:[10.1016/j.tcs.2014.03.022](https://doi.org/10.1016/j.tcs.2014.03.022), whose text is paywalled and was not checked, so the published numbering may differ: Section 3.2, where $L_{p,q}$ and its blocks are defined, and Section 2.2, where the indexed sum, $L \cdot I$ and $\delta = \omega \cdot \omega^*$ are fixed.
