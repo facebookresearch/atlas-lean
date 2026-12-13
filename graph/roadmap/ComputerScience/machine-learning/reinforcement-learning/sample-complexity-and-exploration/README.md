@@ -52,6 +52,7 @@ How many samples reinforcement learning needs: planning in an empirical model bu
 - [A fixed-sum stochastic game whose adversary has one action is a Markov decision process](guaranteed-value-eq-agent-mdp.md)
 - [Every Markov decision process is a fixed-sum stochastic game with one adversary action](exists-policy-of-mdp.md)
 - [The induced MDP is stochastic](induced-on-2.md)
+- [Known states of a Markov decision process](known-states.md)
 - [Returns in the known-state MDP are at most the true returns](induced-on-return-le.md)
 - [Episodic MDP with total reward in the unit interval](is-normalized-episodic-mdp.md)
 - [Parameter set of a linear combination of base models](combination-params.md)

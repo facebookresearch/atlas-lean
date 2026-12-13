@@ -1,33 +1,27 @@
-# Known-state MDP
+# Induced MDP on a set of states
 
-Given a set $S$ of states whose transitions and payoffs are well estimated, the known-state MDP keeps the dynamics among states of $S$ and redirects every transition that leaves $S$ to one absorbing state. Exploration and exploitation policies are then computed in this partial model.
+Let $M$ be a Markov decision process with a finite set
+$X$ of states, actions $a$, and rewards $r(x, a)$ and transition probabilities $P(x, a, y)$ in a
+commutative additive monoid $K$ with a one, such as $\mathbb{R}$, and let $S \subseteq X$. The
+induced MDP $M_S$ has the states of $S$ and one new state $s_0$, and the actions of $M$. For
+$i, j \in S$ and every action $a$:
 
-Let $M$ be a Markov decision process on states $1, \dots, N$ with actions $a_1, \dots, a_k$, transition probabilities $P^a_M(ij)$ and payoff means $R_M(i) \in [0, R_{\max}]$ (payoffs attached to states), and let $S$ be any subset of the states.
+* its rewards are $r_S(i, a) = r(i, a)$ and $r_S(s_0, a) = 0$;
+* its transition probabilities are $P_S(i, a, j) = P(i, a, j)$,
+  $P_S(i, a, s_0) = \sum_{y \in X \setminus S} P(i, a, y)$, $P_S(s_0, a, s_0) = 1$ and
+  $P_S(s_0, a, j) = 0$.
 
-**Definition (induced MDP).** The induced MDP $M_S$ has states $S \cup \{s_0\}$ and
+So $M_S$ keeps the transitions of $M$ between states of $S$, sends every other transition from
+$S$ to $s_0$, and $s_0$ is absorbing. No condition is imposed on $r$ and $P$. The sets $X$ and $S$
+may be empty, when $M_S$ has the one state $s_0$, and the set of actions may be empty or
+infinite.
 
-- payoffs $R_{M_S}(i) = R_M(i)$ for $i \in S$, deterministic even if the payoffs of $M$ are random, and $R_{M_S}(s_0) = 0$;
-- transitions $P^a_{M_S}(s_0 s_0) = 1$ for every action $a$, so $s_0$ is absorbing;
-- $P^a_{M_S}(ij) = P^a_M(ij)$ for $i, j \in S$, and $P^a_{M_S}(i s_0) = \sum_{j \notin S} P^a_M(ij)$ for $i \in S$.
+## Remarks
 
-**Known states.** In the E3 algorithm a state $i$ is known once each action has been executed from $i$ at least $m_{\mathrm{known}}$ times, where the visit threshold $m_{\mathrm{known}}$ meets the accuracy of the source's Lemma 5: except with probability $\delta/(3N)$ for each state, the empirical transition probabilities and the empirical payoff mean of a known state are within $O((\varepsilon/(N T G^T_{\max}))^2)$ of their true values. Here $T$ is the mixing or horizon time being targeted, $G^T_{\max}$ the largest possible $T$-step return ($G^T_{\max} \le R_{\max}$ for average returns and $G^T_{\max} \le T R_{\max}$ for discounted returns) and $\mathrm{Var}_{\max}$ the largest payoff variance.
+*Stochastic processes, returns and known states.* For a finite set of states and transition probabilities in an ordered field, [the induced MDP is stochastic](../induced-on-2.md) when $M$ is. For finitely many states and actions, nonnegative real rewards and stochastic real transition probabilities, [returns in the known-state MDP are at most the true returns](../induced-on-return-le.md), for a policy of $M_S$ that acts as a policy of $M$ along histories in $S$. The set $S$ of the source's algorithm is the set of [known states](../known-states.md).
 
-The source's Lemma 5 prints the choice $m_{\mathrm{known}} = O((N T G^T_{\max}/\varepsilon)^4\,\mathrm{Var}_{\max}\log(1/\delta))$. A count logarithmic in $1/\delta$ is what Hoeffding-type bounds give for bounded quantities such as the transition indicators; for payoffs whose variance alone is bounded the source's derivation does not give it, so the threshold is specified by the accuracy it must meet rather than by that formula. The algorithm works with the empirical approximation $\hat M_S$ of $M_S$ built from the observed frequencies at known states.
-
-Since $M_S$ agrees with $M$ on paths inside $S$, payoffs are nonnegative and $s_0$ pays nothing, every policy's $T$-step return in $M_S$ from a state of $S$ is at most its $T$-step return in $M$ (the source's Lemma 7).
-
-## Depends on
-
-- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-The accuracy in Lemma 5 is the one the source's simulation lemma needs for $T$-step returns in $\hat M_S$ and $M_S$ to differ by at most $\varepsilon$. The source derives the payoff part from the variance bound through a Chernoff-type bound; that step is not reproduced here, since a variance bound does not by itself give deviation probabilities logarithmic in $1/\delta$. Chebyshev's inequality meets the payoff accuracy with a count polynomial in $N$, $T$, $G^T_{\max}/\varepsilon$, $\mathrm{Var}_{\max}$ and $1/\delta$. R-max uses the same construction with an optimistic payoff $R_{\max}$ at the absorbing state instead of $0$, and the PAC-MDP framework generalizes it to known state-action pairs.
+The source's claims beyond the statement above. Kearns and Singh write: "Let $M$ be a Markov decision process, and let $S$ be any subset of the states of $M$. The induced Markov decision process on $S$, denoted $M_S$, has states $S \cup \{s_0\}$, and transitions and payoffs defined as follows: • For any state $i \in S$, $R_{M_S}(i) = R_M(i)$; all payoffs in $M_S$ are deterministic (zero variance) even if the payoffs in $M$ are stochastic. • $R_{M_S}(s_0) = 0$. • For any action $a$, $P^a_{M_S}(s_0 s_0) = 1$. Thus, $s_0$ is an absorbing state. • For any states $i, j \in S$, and any action $a$, $P^a_{M_S}(ij) = P^a_M(ij)$. Thus, transitions in $M$ between states in $S$ are preserved in $M_S$. • For any state $i \in S$ and any action $a$, $P^a_{M_S}(is_0) = \sum_{j \notin S} P^a_M(ij)$. Thus, all transitions in $M$ that are not between states in $S$ are redirected to $s_0$ in $M_S$." (Definition 9, p. 222), and: "Definition 9 describes an MDP directly induced on $S$ by the true unknown MDP $M$, and as such preserves the true transition probabilities between states in $S$." (Section 5.3, p. 222).
 
 ## Sources
 
-- M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time", *Machine Learning* 49 (2002), 209–232, doi:10.1023/A:1017984413808: Definitions 8 and 9 and Lemmas 5–7 (Sections 5.2–5.3, pp. 221–223).
+- M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time", *Machine Learning* 49 (2002), 209–232, doi:10.1023/A:1017984413808: Definition 9 and the sentence after it (Section 5.3, p. 222).

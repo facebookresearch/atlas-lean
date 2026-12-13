@@ -96,16 +96,17 @@ $i, j \in S$ and every action $a$:
   $P_S(s_0, a, j) = 0$.
 
 So $M_S$ keeps the transitions of $M$ between states of $S$, sends every other transition from
-$S$ to $s_0$, and $s_0$ is absorbing. No condition is imposed on $r$ and $P$.
+$S$ to $s_0$, and $s_0$ is absorbing. No condition is imposed on $r$ and $P$. The sets $X$ and $S$
+may be empty, when $M_S$ has the one state $s_0$, and the set of actions may be empty or
+infinite.
 
-Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
-*Machine Learning* 49 (2002), 209–232, Definition 9. Kearns and Singh define $M_S$ for a Markov
+Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time", *Machine
+Learning* 49 (2002), 209–232, Definition 9 (p. 222). Kearns and Singh define $M_S$ for a Markov
 decision process on states $1, \dots, N$ with a finite list of actions $a_1, \dots, a_k$, real
-transition probabilities $P^a_M(ij) \ge 0$ that sum to $1$ over $j$, and payoffs attached to
-states, whose means satisfy $0 \le R_M(i) \le R_{\max}$ (their Definition 1): their $R_M(i)$, the
-mean of a possibly random payoff, is $r(i, a)$ for every action $a$, and the payoff of $M_S$ at
-$i \in S$ is deterministic, equal to $R_M(i)$. The construction here does not need finitely many
-actions. -/
+transition probabilities $P^a_M(ij) \ge 0$ that sum to $1$ over $j$, and payoffs attached to states,
+whose means satisfy $0 \le R_M(i) \le R_{\max}$ (their Definition 1): their $R_M(i)$, the mean of a
+possibly random payoff, is $r(i, a)$ for every action $a$, and the payoff of $M_S$ at $i \in S$ is
+deterministic, equal to $R_M(i)$. The construction here does not need finitely many actions. -/
 def MDP.inducedOn [AddCommMonoidWithOne K] (M : MDP X A K) (S : Finset X) :
     MDP (Option S) A K where
   reward o a := match o with
