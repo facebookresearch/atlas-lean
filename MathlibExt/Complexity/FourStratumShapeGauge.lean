@@ -17,8 +17,8 @@ open Finset
 open scoped BigOperators
 
 /-- **Four separately normalized count strata determine heterogeneous negative-binomial shapes.**
-Let $w_i$ be a label's positive baseline mass in count zero, $a_i>0$ its shape, and
-$t_i>0$ its continuation parameter. To move from count $k$ to $k+1$, its mass is
+Over finitely many labels, let $w_i$ be a label's positive baseline mass in count zero, $a_i>0$ its
+shape, and $t_i>0$ its continuation parameter. To move from count $k$ to $k+1$, its mass is
 multiplied by $(a_i+k)t_i/(k+1)$. Normalize over labels separately in each of counts
 zero through three. If at least two shapes differ, equality of the four histograms
 is equivalent to equality of all shapes, one common multiplier on the continuation
