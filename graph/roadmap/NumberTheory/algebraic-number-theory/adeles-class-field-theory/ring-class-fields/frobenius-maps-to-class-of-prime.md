@@ -29,6 +29,8 @@ Write $\mathfrak{p}$ also for the $\mathcal{O}$-ideal $\mathfrak{p} \cap \mathca
 
 ## Remarks
 
+For $\mathcal{O} = \mathcal{O}_K$ this is the prime-ideal case of the [Artin action on CM $j$-invariants](../hilbert-class-field/artin-action-on-cm-j-invariants.md), whose proof reduces the same isogeny modulo primes.
+
 For such a prime, the reduction modulo a prime $\mathfrak{q}$ of $L$ above $\mathfrak{p}$, which shows that $\Psi(\sigma_{\mathfrak{p}}) = [\mathfrak{p} \cap \mathcal{O}] = \alpha$, so $\Psi$ is surjective (Lecture 21, proof of Theorem 21.1).
 
 ## Sources
