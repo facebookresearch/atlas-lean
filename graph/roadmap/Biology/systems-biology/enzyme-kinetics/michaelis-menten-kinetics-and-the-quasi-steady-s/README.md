@@ -46,4 +46,5 @@
 - [Enzyme inhibition mechanisms](enzyme-inhibition-mechanisms/README.md)
 - [Open Michaelis–Menten mechanism with substrate inflow](open-michaelis-menten-mechanism-with-substrate-inflow.md)
 - [Eigenvalue-ratio criterion against quasi-steady-state reduction](eigenvalue-ratio-criterion-against-quasi-steady-state-reduction.md)
+- [Eigenvalue-ratio inequalities in the Michaelis–Menten rate constants](eigenvalue-ratio-criterion.md)
 - [Matching timescale for the onset of quasi-steady state](matching-timescale-for-the-onset-of-quasi-steady-state.md)
