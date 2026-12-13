@@ -64,7 +64,7 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(
             rendered,
             "---\narticle_id: af_000000000000000000000001\n---\n\n"
-            "# ATLAS roadmap\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
+            "# The Graph of all Maths\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
             "## Algebra & Number Theory\n\n- [Algebra](Algebra/README.md)\n\n"
             "## Domains\n\nApplication-specific models and their roadmaps.\n\n"
             "- [Browse Domains](../coverage/README.md#domains)\n\n"

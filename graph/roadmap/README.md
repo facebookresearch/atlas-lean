@@ -1,4 +1,4 @@
-# ATLAS roadmap
+# The Graph of all Maths
 
 ## Foundations & Logic
 
