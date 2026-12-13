@@ -31,7 +31,7 @@ Recovery is of the overlap function, not of a labeled arrangement: translations 
 
 ## Proof depends on
 
-- [Uniqueness for scalar linear equations through an integrating factor](../../linear-systems-and-fundamental-matrices/eq-on-icc-of-has-deriv-within-at-linear.md): the integrating factor $e^{-Fx}$ gives $(e^{-Fx}u)'=-j e^{-Fx}e^V$. Integrating over one period from $x$ and using periodicity gives
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): the product of the smooth integrating factor with the absolutely continuous $u$ is absolutely continuous, so its almost-everywhere derivative can be integrated across the interfaces. The integrating factor $e^{-Fx}$ gives $(e^{-Fx}u)'=-j e^{-Fx}e^V$. Integrating over one period from $x$ and using periodicity gives
 
 $$\frac{u(x)}j=\frac1{1-e^{-FL}}\int_0^L e^{-Ft}e^{V(x+t)}dt.$$
 
@@ -49,7 +49,7 @@ solves $-K_F''+F^2 K_F=0$ inside this interval, is continuous across the join an
 $$R=\frac{L}{F}+\eta F\left(\frac{p}{F^2}-\int_0^L\chi w\right)=\frac{L}{F}+\eta F\min_{z\in H^1_{\rm per}}\int_0^L\big[(z')^2+F^2(z-\chi/F^2)^2\big]dx.$$
 
 For the second identity expand the square and use the weak equation: replacing $w$ by $w+v$ adds exactly $\int[(v')^2+F^2v^2]$, and the value at $w$ is $p/F^2-\int\chi w$. This sign matters: an unrestricted trial function gives an **upper** bound for $R$, hence a lower bound for $j$.
-- [Oriented integral balance law](has-deriv-at-integral-of-local-conservat.md): to exploit the elliptic balance, restrict the trial functions to those with one common value $c/F^2$ at every interface. On a segment of length $d$ and indicator value $e\in\{0,1\}$, take
+- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/weak-h10.md): use the unrestricted interval $H^1$ characterization on that page, rescaled to $(0,L)$, with equal endpoint traces for periodicity. Continuous piecewise smooth trial functions with bounded piecewise derivative and matching period endpoints belong to this space; their derivatives need not match at the interfaces. To bound the variational minimum, restrict the trial functions to those with one common value $c/F^2$ at every interface. On a segment of length $d$ and indicator value $e\in\{0,1\}$, take
 
 $$z(y)=\frac{e}{F^2}+\frac{c-e}{F^2}\frac{\cosh(F(y-d/2))}{\cosh(Fd/2)},\qquad 0\le y\le d.$$
 
