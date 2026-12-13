@@ -31,7 +31,7 @@ noncomputable def spectrum {I : Type*} [Fintype I] (g : I → Nat) (p : Equiv.Pe
   ∑ i,(∑ a ∈ range (g i+1),X^a)*(∑ b ∈ range (g (p i)+1),X^b)
 
 /-- **The one-marker spectrum detects exactly the multiplicities of adjacent gap sums.**
-The gap lengths are supplied with their names but their circular order is unknown.
+The finitely many gap lengths are supplied with their names but their circular order is unknown.
 If sums distinguish unordered pairs of gap names, the observations determine which
 unordered pairs are neighbors. A direction for traversing the circles is not read.
 
