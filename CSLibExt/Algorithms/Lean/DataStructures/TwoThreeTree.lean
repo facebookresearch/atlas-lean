@@ -302,6 +302,18 @@ public theorem all_iff_forall_flatten {p : α → Prop} {h : Nat} {t : Tree α h
   · intro hforall y hy
     exact hforall y (mem_flatten.mpr hy)
 
+/-- In a preordered type, if the lists `L` and `R` are strictly increasing, every element of `L`
+is below `a` and every element of `R` is above `a`, then `L ++ a :: R` is strictly increasing. -/
+private theorem pairwise_lt_append_cons [Preorder α] {L R : List α} {a : α}
+    (hL : L.Pairwise (· < ·)) (hR : R.Pairwise (· < ·)) (hLa : ∀ y ∈ L, y < a)
+    (haR : ∀ y ∈ R, a < y) : (L ++ a :: R).Pairwise (· < ·) := by
+  rw [List.pairwise_append]
+  refine ⟨hL, List.pairwise_cons.2 ⟨haR, hR⟩, ?_⟩
+  intro y hy z hz
+  rcases List.mem_cons.mp hz with rfl | hz
+  · exact hLa y hy
+  · exact lt_trans (hLa y hy) (haR z hz)
+
 /-- **Inorder traversal of an ordered 2-3 tree is strictly increasing.** Let $\alpha$ be a
 linearly ordered type. For every natural number $h$ and every ordered 2-3 tree $t$ over $\alpha$
 of height $h$, the flattening (inorder traversal) of $t$ is strictly increasing: whenever a key
@@ -314,44 +326,25 @@ public theorem ordered_flatten_pairwise [LinearOrder α] {h : Nat} {t : Tree α 
     obtain ⟨hOl, hOr, hAl, hAr⟩ := hOrd
     have hBl : ∀ y ∈ flatten l, y < a := all_iff_forall_flatten.mp hAl
     have hBr : ∀ y ∈ flatten r, a < y := all_iff_forall_flatten.mp hAr
-    rw [flatten_node2, List.pairwise_append]
-    refine ⟨ihl hOl, ?_, ?_⟩
-    · rw [List.pairwise_cons]
-      exact ⟨hBr, ihr hOr⟩
-    · intro y hy z hz
-      rcases List.mem_cons.mp hz with rfl | hz
-      · exact hBl y hy
-      · exact lt_trans (hBl y hy) (hBr z hz)
+    rw [flatten_node2]
+    exact pairwise_lt_append_cons (ihl hOl) (ihr hOr) hBl hBr
   | node3 a b l m r ihl ihm ihr =>
     obtain ⟨hOl, hOm, hOr, hab, hAl, hAmgt, hAmlt, hAr⟩ := hOrd
     have hBl : ∀ y ∈ flatten l, y < a := all_iff_forall_flatten.mp hAl
     have hBmgt : ∀ y ∈ flatten m, a < y := all_iff_forall_flatten.mp hAmgt
     have hBmlt : ∀ y ∈ flatten m, y < b := all_iff_forall_flatten.mp hAmlt
     have hBr : ∀ y ∈ flatten r, b < y := all_iff_forall_flatten.mp hAr
-    have hpwMid : List.Pairwise (· < ·) (flatten m ++ b :: flatten r) := by
-      rw [List.pairwise_append]
-      refine ⟨ihm hOm, ?_, ?_⟩
-      · rw [List.pairwise_cons]
-        exact ⟨hBr, ihr hOr⟩
-      · intro y hy z hz
-        rcases List.mem_cons.mp hz with rfl | hz
-        · exact hBmlt y hy
-        · exact lt_trans (hBmlt y hy) (hBr z hz)
-    have hpwTail : List.Pairwise (· < ·) (a :: (flatten m ++ b :: flatten r)) := by
-      rw [List.pairwise_cons]
-      refine ⟨?_, hpwMid⟩
+    have hpwMid : List.Pairwise (· < ·) (flatten m ++ b :: flatten r) :=
+      pairwise_lt_append_cons (ihm hOm) (ihr hOr) hBmlt hBr
+    have hBmid : ∀ y ∈ flatten m ++ b :: flatten r, a < y := by
       intro y hy
       rcases List.mem_append.mp hy with hy | hy
       · exact hBmgt y hy
       · rcases List.mem_cons.mp hy with rfl | hy
         · exact hab
         · exact lt_trans hab (hBr y hy)
-    rw [flatten_node3, List.pairwise_append]
-    refine ⟨ihl hOl, hpwTail, ?_⟩
-    intro y hy z hz
-    rcases List.mem_cons.mp hz with rfl | hz
-    · exact hBl y hy
-    · exact lt_trans (hBl y hy) ((List.pairwise_cons.mp hpwTail).1 z hz)
+    rw [flatten_node3]
+    exact pairwise_lt_append_cons (ihl hOl) hpwMid hBl hBmid
 
 /-- **The traversal of an ordered 2-3 tree has no duplicates.** If the keys are linearly ordered
 and a 2-3 tree $t$ (of any height) is ordered, then no key occurs twice in the flattening of
@@ -657,6 +650,15 @@ private theorem all_ins [LinearOrder α] {p : α → Prop} {x : α} (hx : p x) :
         rw [hEq]
         exact ⟨hAl, hpa, hAm, hpb, hAr⟩
 
+/-- For a linearly ordered key type, if inserting `x` into `t` gives the result `o`, `p x` holds
+and every key of `t` satisfies `p`, then every key of `o` satisfies `p` (for a split, both trees
+and the promoted key). -/
+private theorem all_of_ins_eq [LinearOrder α] {p : α → Prop} {x : α} {h : Nat}
+    {t : Tree α h} {o : Overflow α h} (hins : ins x t = o) (hx : p x) (ht : All p t) :
+    AllOverflow p o := by
+  rw [← hins]
+  exact all_ins hx t ht
+
 /-- **Correctness of 2-3 tree insertion.** Let $\alpha$ be linearly ordered, let $x \in \alpha$,
 and let $t$ be an ordered 2-3 tree of height $h$. Then inserting $x$ into $t$ meets the insertion
 specification. If the insertion returns a single tree $t'$ of height $h$, then $t'$ is ordered
@@ -685,10 +687,7 @@ public theorem ins_spec [LinearOrder α] (x : α) :
       | ok l' =>
         rw [hins] at ih
         obtain ⟨hOl', hf⟩ := ih
-        have hAll' : All (· < a) l' := by
-          have hAll := all_ins (p := (· < a)) hxa l hAl
-          rw [hins] at hAll
-          exact hAll
+        have hAll' : All (· < a) l' := all_of_ins_eq hins hxa hAl
         have hEq : ins x (Tree.node2 a l r) = Overflow.ok (Tree.node2 a l' r) := by
           simp [ins, hxa, hins]
         rw [hEq]
@@ -698,9 +697,7 @@ public theorem ins_spec [LinearOrder α] (x : α) :
       | split l₁ k l₂ =>
         rw [hins] at ih
         obtain ⟨hO₁, hO₂, hA₁, hA₂, hf⟩ := ih
-        have hAllSplit := all_ins (p := (· < a)) hxa l hAl
-        rw [hins] at hAllSplit
-        obtain ⟨-, hka, hAa₂⟩ := hAllSplit
+        obtain ⟨-, hka, hAa₂⟩ := all_of_ins_eq hins hxa hAl
         have hEq : ins x (Tree.node2 a l r) =
             Overflow.ok (Tree.node3 k a l₁ l₂ r) := by
           simp [ins, hxa, hins]
@@ -717,10 +714,7 @@ public theorem ins_spec [LinearOrder α] (x : α) :
         | ok r' =>
           rw [hins] at ih
           obtain ⟨hOr', hf⟩ := ih
-          have hAll' : All (a < ·) r' := by
-            have hAll := all_ins (p := (a < ·)) hax r hAr
-            rw [hins] at hAll
-            exact hAll
+          have hAll' : All (a < ·) r' := all_of_ins_eq hins hax hAr
           have hEq : ins x (Tree.node2 a l r) =
               Overflow.ok (Tree.node2 a l r') := by
             simp [ins, hxa, hax, hins]
@@ -731,9 +725,7 @@ public theorem ins_spec [LinearOrder α] (x : α) :
         | split r₁ k r₂ =>
           rw [hins] at ih
           obtain ⟨hO₁, hO₂, hA₁, hA₂, hf⟩ := ih
-          have hAllSplit := all_ins (p := (a < ·)) hax r hAr
-          rw [hins] at hAllSplit
-          obtain ⟨hAa₁, hak, -⟩ := hAllSplit
+          obtain ⟨hAa₁, hak, -⟩ := all_of_ins_eq hins hax hAr
           have hEq : ins x (Tree.node2 a l r) =
               Overflow.ok (Tree.node3 a k l r₁ r₂) := by
             simp [ins, hxa, hax, hins]
@@ -759,10 +751,7 @@ public theorem ins_spec [LinearOrder α] (x : α) :
       | ok l' =>
         rw [hins] at ih
         obtain ⟨hOl', hf⟩ := ih
-        have hAll' : All (· < a) l' := by
-          have hAll := all_ins (p := (· < a)) hxa l hAl
-          rw [hins] at hAll
-          exact hAll
+        have hAll' : All (· < a) l' := all_of_ins_eq hins hxa hAl
         have hEq : ins x (Tree.node3 a b l m r) =
             Overflow.ok (Tree.node3 a b l' m r) := by
           simp [ins, hxa, hins]
@@ -773,9 +762,7 @@ public theorem ins_spec [LinearOrder α] (x : α) :
       | split l₁ k l₂ =>
         rw [hins] at ih
         obtain ⟨hO₁, hO₂, hA₁, hA₂, hf⟩ := ih
-        have hAllSplit := all_ins (p := (· < a)) hxa l hAl
-        rw [hins] at hAllSplit
-        obtain ⟨hAa₁, hka, hAa₂⟩ := hAllSplit
+        obtain ⟨hAa₁, hka, hAa₂⟩ := all_of_ins_eq hins hxa hAl
         have hEq : ins x (Tree.node3 a b l m r) =
             Overflow.split (Tree.node2 k l₁ l₂) a (Tree.node2 b m r) := by
           simp [ins, hxa, hins]
@@ -793,14 +780,8 @@ public theorem ins_spec [LinearOrder α] (x : α) :
           | ok m' =>
             rw [hins] at ih
             obtain ⟨hOm', hf⟩ := ih
-            have hAllGt : All (a < ·) m' := by
-              have hAll := all_ins (p := (a < ·)) hax m hAmgt
-              rw [hins] at hAll
-              exact hAll
-            have hAllLt : All (· < b) m' := by
-              have hAll := all_ins (p := (· < b)) hxb m hAmlt
-              rw [hins] at hAll
-              exact hAll
+            have hAllGt : All (a < ·) m' := all_of_ins_eq hins hax hAmgt
+            have hAllLt : All (· < b) m' := all_of_ins_eq hins hxb hAmlt
             have hEq : ins x (Tree.node3 a b l m r) =
                 Overflow.ok (Tree.node3 a b l m' r) := by
               simp [ins, hxa, hax, hxb, hins]
@@ -812,12 +793,8 @@ public theorem ins_spec [LinearOrder α] (x : α) :
           | split m₁ k m₂ =>
             rw [hins] at ih
             obtain ⟨hO₁, hO₂, hA₁, hA₂, hf⟩ := ih
-            have hAllGt := all_ins (p := (a < ·)) hax m hAmgt
-            rw [hins] at hAllGt
-            obtain ⟨hAm₁gt, hak, -⟩ := hAllGt
-            have hAllLt := all_ins (p := (· < b)) hxb m hAmlt
-            rw [hins] at hAllLt
-            obtain ⟨-, hkb, hAm₂lt⟩ := hAllLt
+            obtain ⟨hAm₁gt, hak, -⟩ := all_of_ins_eq hins hax hAmgt
+            obtain ⟨-, hkb, hAm₂lt⟩ := all_of_ins_eq hins hxb hAmlt
             have hEq : ins x (Tree.node3 a b l m r) =
                 Overflow.split (Tree.node2 a l m₁) k (Tree.node2 b m₂ r) := by
               simp [ins, hxa, hax, hxb, hins]
@@ -837,10 +814,7 @@ public theorem ins_spec [LinearOrder α] (x : α) :
             | ok r' =>
               rw [hins] at ih
               obtain ⟨hOr', hf⟩ := ih
-              have hAll' : All (b < ·) r' := by
-                have hAll := all_ins (p := (b < ·)) hbx r hAr
-                rw [hins] at hAll
-                exact hAll
+              have hAll' : All (b < ·) r' := all_of_ins_eq hins hbx hAr
               have hEq : ins x (Tree.node3 a b l m r) =
                   Overflow.ok (Tree.node3 a b l m r') := by
                 simp [ins, hxa, hax, hxb, hbx, hins]
@@ -852,9 +826,7 @@ public theorem ins_spec [LinearOrder α] (x : α) :
             | split r₁ k r₂ =>
               rw [hins] at ih
               obtain ⟨hO₁, hO₂, hA₁, hA₂, hf⟩ := ih
-              have hAllSplit := all_ins (p := (b < ·)) hbx r hAr
-              rw [hins] at hAllSplit
-              obtain ⟨hAr₁, hbk, hAr₂⟩ := hAllSplit
+              obtain ⟨hAr₁, hbk, hAr₂⟩ := all_of_ins_eq hins hbx hAr
               have hEq : ins x (Tree.node3 a b l m r) =
                   Overflow.split (Tree.node2 a l m) b (Tree.node2 k r₁ r₂) := by
                 simp [ins, hxa, hax, hxb, hbx, hins]
