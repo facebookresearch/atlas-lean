@@ -9,13 +9,13 @@ For $f\in G$, its pullback is the linear operator $f^*$ on $\mathbb C[X,Y]$ defi
 ## Depends on
 
 - [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md) gives the conjugacy class when $G$ acts on itself by conjugation.
-- [Zariski Closure](../../../../AlgebraicGeometry/not-yet-classified/affine-tangent/zariski-closure.md) describes closure in an affine coefficient space; the degree stage uses the induced topology, so relative closedness is tested among the automorphisms of degree at most $m$.
-- [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md) applies to the pullback: a basis vector $r$ must satisfy $r\circ f=\lambda r$ for a scalar $\lambda$.
+- [Zariski Closure](../../../../AlgebraicGeometry/not-yet-classified/affine-tangent/zariski-closure.md) gives closure in the affine coefficient space; equip each $G_{\le m}$ with the [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md), so the class is closed in $G$ precisely when its intersection with each stage is a [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md) there.
+- Apply [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md) to $f^*$: semisimplicity requires a [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md) of eigenvectors that spans $\mathbb C[X,Y]$, so every polynomial is a finite linear combination of members of that family.
 
 ## Proof depends on
 
 - Proposition 2.3 bounds the degree of a diagonalizing conjugation for a semisimple map, and Lemma 2.6 uses the bound to keep every limit of its conjugates within a fixed degree stage semisimple.
-- For a diagonal limit, Lemmas 3.1 and 3.2 use the multiplicative semigroup of eigenvalues and a fixed-point comparison to recover the original unordered pair, with Lemma 3.4 treating the finite-order case.
+- For a diagonal limit, Lemma 3.2 recovers the unordered eigenvalue pair when neither limit eigenvalue is $1$; if one is $1$, the final proof instead uses Lemma 3.1 and the unchanged Jacobian determinant, invoking Lemma 3.4 when the other eigenvalue is a root of unity.
 - In the converse direction, two coordinate rescalings specialize a triangular representative first to an affine map and then to a diagonal one.
 - For a nontriangularizable representative, the fixed-point theorem of Friedland and Milnor, as recalled in the proof, allows a fixed point to be placed at the origin, where scalar rescaling specializes the map to its linear part and linear conjugacy closure then gives a semisimple map.
 
