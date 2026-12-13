@@ -20,8 +20,6 @@ Call $h$ a **High-Order Control Barrier Function (HOCBF)** of relative degree $r
 
 **Theorem (Xiao–Belta, 2022).** Let $h$ be an HOCBF of relative degree $r$, let $K_{\mathrm{hocbf}}(x) = \{u \in \mathbb{R}^m : \psi_r(x, u) \ge 0\}$, and let $C_{\mathrm{HO}} = \bigcap_{k=1}^r C_k$. If $x(t_0) \in C_{\mathrm{HO}}$, then any Lipschitz continuous controller $u(t)$ with $u(t) \in K_{\mathrm{hocbf}}(x(t))$ for all $t \ge t_0$ renders $C_{\mathrm{HO}}$ forward invariant for $\dot x = f(x) + g(x) u$: $x(t) \in C_{\mathrm{HO}}$, and in particular $h(x(t)) = \psi_0(x(t)) \ge 0$, for all $t \ge t_0$.
 
-**Proof.** First, forward induction on $k = 0, \dots, r - 2$ shows that $\psi_k$ is a smooth composition of $h, L_f h, \dots, L_f^k h$, so by the chain rule and $L_g L_f^j h \equiv 0$ ($j \le r - 2$) we have $L_g \psi_k \equiv 0$ for every $0 \le k \le r - 2$. Now proceed by backward induction on $j = r - 1, \dots, 0$. At $j = r - 1$,
-
 $$
 \frac{d}{dt}\psi_{r-1}(x(t)) = L_f \psi_{r-1}(x) + L_g \psi_{r-1}(x) u(t) \ge -\alpha_r(\psi_{r-1}(x))
 $$
@@ -34,11 +32,13 @@ $$
 
 which yields $\frac{d}{dt}\psi_{j-1}(x(t)) \ge -\alpha_j(\psi_{j-1}(x(t)))$ with $\psi_{j-1}(x(t_0)) \ge 0$, so comparison again implies $\psi_{j-1}(x(t)) \ge 0$. Reaching $j = 0$ gives $h(x(t)) = \psi_0(x(t)) \ge 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Control barrier functions keep the safe set forward invariant](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Control barrier functions keep the safe set forward invariant](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
