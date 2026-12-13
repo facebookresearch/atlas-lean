@@ -222,7 +222,7 @@ theorem dualResolutionTailFunctorHom_app (f : K ⟶ L) (i : ℤ) :
 @[simp]
 theorem dualResolutionTailFunctorHom_id : dualResolutionTailFunctorHom (𝟙 K) = 𝟙 _ := by
   apply NatTrans.ext
-  intro i
+  funext i
   change dualResolutionTailHom (𝟙 K) (-i) = 𝟙 _
   exact dualResolutionTailHom_id (-i)
 
@@ -230,7 +230,7 @@ theorem dualResolutionTailFunctorHom_comp (f : K ⟶ L) (g : L ⟶ M) :
     dualResolutionTailFunctorHom (f ≫ g) =
       dualResolutionTailFunctorHom g ≫ dualResolutionTailFunctorHom f := by
   apply NatTrans.ext
-  intro i
+  funext i
   change dualResolutionTailHom (f ≫ g) (-i) =
     dualResolutionTailHom g (-i) ≫ dualResolutionTailHom f (-i)
   exact dualResolutionTailHom_comp f g (-i)

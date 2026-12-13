@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntFirstPageRow
-public import MathlibExt.Algebra.Homology.CartanEilenberg.IntSplitRowContraction
+public import MathlibExt.Algebra.Homology.CartanEilenberg.IntMainRowSplitting
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntComparison
 public import MathlibExt.Algebra.Homology.Embedding.NonnegativeIntNatCohomology
 public import MathlibExt.CategoryTheory.Abelian.Injective.OpDuality
@@ -108,7 +108,7 @@ private abbrev M := F.op.mapBicomplexInt Q.bicomplex
 resolution degrees. The original homology degree remains an integer. -/
 def secondFamilyNatHomologyRow (q : ℤ) : CochainComplex D ℕ :=
   (ComplexShape.embeddingUpNat.restrictionFunctor D).obj
-    ((M Q F).dualResolutionHorizontalHomologyComplex q)
+    ((F.op.mapBicomplexInt Q.bicomplex).dualResolutionHorizontalHomologyComplex q)
 
 /-- The actual coefficient row charts are natural for the original vertical
 row maps; consequently they identify the whole native resolution complex. -/
@@ -117,14 +117,14 @@ def secondFamilyNatCoefficientRowIso (q : ℤ) :
       (F.mapHomologicalComplex (.up ℕ)).obj
         (HomologicalComplex₂.hHomologyCx Q.bicomplex q).unop :=
   HomologicalComplex.isoOfComponents
-    (fun p => ((Q.rowSplitContraction p).coefficientRowHomologyIso F.op q).unop.symm)
+    (fun p => (Q.rowMainCoefficientHomologyIso F.op (p : ℤ) q).unop.symm)
     (fun p p' hp => by
       obtain rfl : p + 1 = p' := hp
       let a := Q.bicomplex.flip.d ((p + 1 : ℕ) : ℤ) (p : ℤ)
-      let e := (Q.rowSplitContraction p).coefficientRowHomologyIso F.op q
-      let e' := (Q.rowSplitContraction (p + 1)).coefficientRowHomologyIso F.op q
-      have hn := (Q.rowSplitContraction (p + 1)).coefficientRowHomologyIso_naturality
-        F.op (Q.rowSplitContraction p) a q
+      let e := Q.rowMainCoefficientHomologyIso F.op (p : ℤ) q
+      let e' := Q.rowMainCoefficientHomologyIso F.op ((p + 1 : ℕ) : ℤ) q
+      have hn := Q.rowMainCoefficientHomologyIso_naturality
+        F.op ((p + 1 : ℕ) : ℤ) (p : ℤ) q
       change homologyMap ((F.op.mapHomologicalComplex (.down ℤ)).map a) q ≫ e.hom =
         e'.hom ≫ F.op.map (homologyMap a q) at hn
       have hi :
@@ -149,40 +149,40 @@ def secondFamilyNatRowInjectiveIso (q : ℤ) :
 /-- The mapped row is zero at every negative resolution degree, by the
 given CE vanishing field, without an original-complex bound. -/
 theorem secondFamilyHomologyRow_isZero_neg (p q : ℤ) (hp : p < 0) :
-    IsZero (((M Q F).dualResolutionHorizontalHomologyComplex q).X p) := by
-  let K := ((M Q F).flip.X p).unop
+    IsZero (((F.op.mapBicomplexInt Q.bicomplex).dualResolutionHorizontalHomologyComplex q).X p) := by
+  let K := ((F.op.mapBicomplexInt Q.bicomplex).flip.X p).unop
   have hz : IsZero (K.X q) := by
     change IsZero (Opposite.unop (F.op.obj ((Q.bicomplex.X q).X p)))
     exact (F.op.map_isZero (Q.vanishes q p hp)).unop
   exact (ShortComplex.isZero_homology_of_isZero_X₂ (K.sc q) hz).of_iso
-    ((M Q F).dualResolutionRowHomologyTermIso p q).symm
+    ((F.op.mapBicomplexInt Q.bicomplex).dualResolutionRowHomologyTermIso p q).symm
 
 instance secondFamilyHomologyRow_supported (q : ℤ) :
-    ((M Q F).dualResolutionHorizontalHomologyComplex q).IsStrictlySupported
+    ((F.op.mapBicomplexInt Q.bicomplex).dualResolutionHorizontalHomologyComplex q).IsStrictlySupported
       ComplexShape.embeddingUpNat :=
   isStrictlySupported_embeddingUpNat_of_negative_zero _
     (fun p hp => Q.secondFamilyHomologyRow_isZero_neg F p q hp)
 
-variable [(M Q F).HasTotal (.down ℤ)]
+variable [(F.op.mapBicomplexInt Q.bicomplex).HasTotal (.down ℤ)]
 
 /-- The original signed first-page row, restricted to its genuine
 nonnegative support, computes the same stored injective resolution. -/
 def secondFamilyPageOneRowNatIso (q : ℤ) :
     (ComplexShape.embeddingUpNat.restrictionFunctor D).obj
-        ((M Q F).dualResolutionTailSpectralSequence.firstPageRow q) ≅
+        ((F.op.mapBicomplexInt Q.bicomplex).dualResolutionTailSpectralSequence.firstPageRow q) ≅
       (F.mapHomologicalComplex (.up ℕ)).obj
         (Q.homologyInjectiveResolution q).cocomplex :=
   (ComplexShape.embeddingUpNat.restrictionFunctor D).mapIso
-      ((M Q F).dualResolutionTailFirstPageRowUntwistedIso q) ≪≫
+      ((F.op.mapBicomplexInt Q.bicomplex).dualResolutionTailFirstPageRowUntwistedIso q) ≪≫
     Q.secondFamilyNatRowInjectiveIso F q
 
 /-- The actual second page vanishes in every negative resolution degree. -/
 theorem secondFamilyPageTwo_isZero_neg (p q : ℤ) (hp : p < 0) :
-    IsZero ((((M Q F).dualResolutionTailSpectralSequence).page 2).X (p, q)) :=
+    IsZero ((((F.op.mapBicomplexInt Q.bicomplex).dualResolutionTailSpectralSequence).page 2).X (p, q)) :=
   (ShortComplex.isZero_homology_of_isZero_X₂
-    (((M Q F).dualResolutionHorizontalHomologyComplex q).sc p)
+    (((F.op.mapBicomplexInt Q.bicomplex).dualResolutionHorizontalHomologyComplex q).sc p)
     (Q.secondFamilyHomologyRow_isZero_neg F p q hp)).of_iso
-      ((M Q F).dualResolutionTailE2HomologyResolutionIso p q)
+      ((F.op.mapBicomplexInt Q.bicomplex).dualResolutionTailE2HomologyResolutionIso p q)
 
 section OrdinaryRightDerived
 
@@ -191,10 +191,10 @@ variable [HasInjectiveResolutions C]
 /-- The native phase-normalized second page is the ordinary derived functor
 on the original cohomology object, in every nonnegative resolution degree. -/
 def secondFamilyPageTwoDerivedIso (p : ℕ) (q : ℤ) :
-    (((M Q F).dualResolutionTailSpectralSequence).page 2).X ((p : ℤ), q) ≅
+    (((F.op.mapBicomplexInt Q.bicomplex).dualResolutionTailSpectralSequence).page 2).X ((p : ℤ), q) ≅
       (F.rightDerived p).obj (A.homology q) :=
-  (M Q F).dualResolutionTailE2HomologyResolutionIso (p : ℤ) q ≪≫
-    ((M Q F).dualResolutionHorizontalHomologyComplex q).nonnegativeIntNatHomologyIso p ≪≫
+  (F.op.mapBicomplexInt Q.bicomplex).dualResolutionTailE2HomologyResolutionIso (p : ℤ) q ≪≫
+    ((F.op.mapBicomplexInt Q.bicomplex).dualResolutionHorizontalHomologyComplex q).nonnegativeIntNatHomologyIso p ≪≫
     (HomologicalComplex.homologyFunctor D (.up ℕ) p).mapIso
       (Q.secondFamilyNatRowInjectiveIso F q) ≪≫
     ((Q.homologyInjectiveResolution q).isoRightDerivedObj F p).symm ≪≫
@@ -203,7 +203,7 @@ def secondFamilyPageTwoDerivedIso (p : ℕ) (q : ℤ) :
 /-- The all-integer second-family display, with the original natural-number
 derived functor in nonnegative degree and zero in negative degree. -/
 def secondFamilyPageTwoAllIntIso (p q : ℤ) :
-    (((M Q F).dualResolutionTailSpectralSequence).page 2).X (p, q) ≅
+    (((F.op.mapBicomplexInt Q.bicomplex).dualResolutionTailSpectralSequence).page 2).X (p, q) ≅
       (match p with
       | Int.ofNat n => (F.rightDerived n).obj (A.homology q)
       | Int.negSucc _ => (0 : D)) := by
@@ -229,7 +229,7 @@ variable [PreservesFiniteLimits F]
 /-- In degree zero the native second page is the actual coefficient image
 of the original cohomology object, through the canonical ordinary unit. -/
 def secondFamilyPageTwoZeroCoefficientIso (q : ℤ) :
-    (((M Q F).dualResolutionTailSpectralSequence).page 2).X (0, q) ≅
+    (((F.op.mapBicomplexInt Q.bicomplex).dualResolutionTailSpectralSequence).page 2).X (0, q) ≅
       F.obj (A.homology q) :=
   Q.secondFamilyPageTwoDerivedIso F 0 q ≪≫
     F.rightDerivedZeroIsoSelf.app (A.homology q)

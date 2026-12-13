@@ -577,16 +577,11 @@ theorem dualResolutionRowHomologyTermIso_naturality (p q : ℤ) :
         (K.dualResolutionRowHomologyTermIso (p + 1) q).hom =
       (K.dualResolutionRowHomologyTermIso p q).hom ≫
         (K.dualResolutionHorizontalHomologyComplex q).d p (p + 1) := by
-  let φ := K.dualResolutionVerticalRowMap p
-  have h := HomologicalComplex.homologyOp_hom_naturality φ q
-  have hu := congrArg Quiver.Hom.unop h
-  dsimp only [dualResolutionRowHomologyTermIso, HomologicalComplex.homologyUnop,
-    dualResolutionHorizontalHomologyComplex] at hu ⊢
-  simp only [unop_comp, HomologicalComplex.op_unop, Opposite.unop_op] at hu
-  apply (cancel_mono ((K.flip.X (p + 1)).unop.homologyOp q).hom.unop).1
-  simp only [Category.assoc]
-  rw [← unop_comp, Iso.inv_hom_id, unop_id, Category.comp_id]
-  exact hu.symm
+  have h := congrArg Quiver.Hom.unop
+    (HomologicalComplex.homologyOp_hom_naturality (K.dualResolutionVerticalRowMap p) q)
+  simpa only [dualResolutionRowHomologyTermIso, HomologicalComplex.homologyUnop,
+    dualResolutionHorizontalHomologyComplex, dualResolutionVerticalRowMap,
+    CategoryTheory.unop_comp, HomologicalComplex.op_unop, Opposite.unop_op] using h.symm
 
 /-- The actual first-page object comparison with the original signed
 horizontal-homology resolution term. -/
