@@ -9,3 +9,4 @@
 - [Process Capability Indices affine](process-capability-indices-affine.md)
 - [Process Capability pass events](process-capability-pass-events.md)
 - [Process Capability Indices affine moments](process-capability-indices-affine-moment.md)
+- [Quickest detection and change-point inference](quickest-detection-and-change-point-inference/README.md)
