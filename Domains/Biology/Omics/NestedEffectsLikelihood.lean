@@ -59,10 +59,32 @@ namespace WantedExt.Biology.NestedEffectsLikelihoodWanted
 
 open scoped BigOperators
 
+/-- A network hypothesis on `n` signaling genes (S-genes): `Φ a b = true` when the edge `a → b` is
+present.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Statistical Inference Framework for Signaling Pathways from RNAi Data" (a network
+hypothesis `Φ ∈ {0,1}^(n × n)`). -/
 abbrev Network (n : ℕ) := Fin n → Fin n → Bool
 
+/-- An attachment of each of `m` effect genes (E-genes) to a single S-gene: `θ i = j` when E-gene
+`i` is attached to S-gene `j`.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Statistical Inference Framework for Signaling Pathways from RNAi Data" (the model parameter
+`Θ = {θ_i}`). -/
 abbrev Attachments (n m : ℕ) := Fin m → Fin n
 
+/-- Attachment weights that may depend on the network: `w Φ i j` is the weight of attaching E-gene
+`i` to S-gene `j` under the network `Φ`, in the role of the probability `P(θ_i = j | Φ)`. No sign or
+normalization condition is part of the type.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Statistical Inference Framework for Signaling Pathways from RNAi Data" (`P(θ_i = j | Φ)`).
+-/
 abbrev AttachmentPrior (n m : ℕ) := Network n → Fin m → Fin n → ℝ
 
 /-- Positive-length transitive closure; self-reachability does not add a raw diagonal edge. -/
@@ -70,15 +92,41 @@ noncomputable def closure {n : ℕ} (Φ : Network n) : Network n := by
   classical
   exact fun k j => decide (Relation.TransGen (fun a b => Φ a b = true) k j)
 
+/-- `Predicts Φ k j`: S-gene `j` is reachable from S-gene `k` along a path of edges of `Φ` of length
+zero or more, so that knocking down `k` is predicted to affect the E-genes attached to `j`. Every
+S-gene predicts itself.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Statistical Inference Framework for Signaling Pathways from RNAi Data" (knocking down `S_k`
+affects the E-genes attached to `S_k` and to all S-genes depending on `S_k`). -/
 def Predicts {n : ℕ} (Φ : Network n) (k j : Fin n) : Prop :=
   Relation.ReflTransGen (fun a b => Φ a b = true) k j
 
+/-- Attachment weights that depend on the network only through its positive-length transitive
+closure: networks with equal `closure` get equal weights. This condition is introduced here; the
+source does not use it. -/
 def ClosureInvariant {n m : ℕ} (w : AttachmentPrior n m) : Prop :=
   ∀ Φ Ψ, closure Φ = closure Ψ → w Φ = w Ψ
 
+/-- The density `f₁(p) = π + (1 - π) · Beta(p; 1, β)` of a p-value under the alternative hypothesis:
+a mixture of the `Beta(1, β)` density and a uniform component of weight `π`. The Beta density is
+Mathlib's `ProbabilityTheory.betaPDFReal 1 β`, which is zero outside the open interval `(0, 1)`.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Generalized Inference Framework" (`f₁(D_ik) = π_k + (1 - π_k) Beta(D_ik, 1, β_k)`). -/
 noncomputable def effectDensity (π β p : ℝ) : ℝ :=
   π + (1 - π) * ProbabilityTheory.betaPDFReal 1 β p
 
+/-- The density of the p-value `p` of knockdown `k` for an E-gene attached to S-gene `j` under the
+network `Φ`: `effectDensity (π k) (β k) p` when `Φ` predicts an effect of `k` on `j`, and `1`
+otherwise.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Generalized Inference Framework" (`P(D_ik | Φ, θ_i) = f₁(D_ik)` if `Φ` predicts an effect
+and `1` otherwise). -/
 noncomputable def observationDensity {n : ℕ} (Φ : Network n)
     (π β : Fin n → ℝ) (k j : Fin n) (p : ℝ) : ℝ := by
   classical
@@ -91,16 +139,42 @@ noncomputable def jointDensity {n m : ℕ} (D : Fin m → Fin n → ℝ)
   (∏ i, w Φ i (θ i)) *
     ∏ i, ∏ k, observationDensity Φ π β k (θ i) (D i k)
 
+/-- The marginal density of the data `D` under the network `Φ`: the sum of `jointDensity` over all
+attachments of the E-genes.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Statistical Inference Framework for Signaling Pathways from RNAi Data" (`P(D | Φ) = ∫ P(D |
+Φ, Θ) P(Θ | Φ) dΘ`). -/
 noncomputable def marginalDensity {n m : ℕ} (D : Fin m → Fin n → ℝ)
     (π β : Fin n → ℝ) (w : AttachmentPrior n m) (Φ : Network n) : ℝ :=
   ∑ θ : Attachments n m, jointDensity D π β w Φ θ
 
+/-- The likelihood of the network `Φ`: the product over E-genes `i` of the sum over S-genes `j` of
+`w Φ i j` times the product over knockdowns `k` of `observationDensity Φ π β k j (D i k)`.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Statistical Inference Framework for Signaling Pathways from RNAi Data" (`P(D | Φ) = ∏_i ∑_j
+P(D_i | Φ, θ_i = j) P(θ_i = j | Φ)`) and section "Generalized Inference Framework" (`P(D_i | Φ, θ_i)
+= ∏_k P(D_ik | Φ, θ_i)`). -/
 noncomputable def likelihood {n m : ℕ} (D : Fin m → Fin n → ℝ)
     (π β : Fin n → ℝ) (w : AttachmentPrior n m) (Φ : Network n) : ℝ :=
   ∏ i, ∑ j, w Φ i j * ∏ k, observationDensity Φ π β k j (D i k)
 
+/-- The value `1` of a present edge and `0` of an absent one.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Regularization" (`Φ_ij ∈ {0,1}`). -/
 def edgeValue (e : Bool) : ℝ := if e then 1 else 0
 
+/-- The total absolute difference `∑ a, ∑ b, |Φ_ab - belief a b|` between the edges of `Φ`, as
+values `0` and `1`, and the edge beliefs.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Regularization" (the difference of each edge `Φ_ij` from the prior assumptions). -/
 noncomputable def edgePenalty {n : ℕ} (Φ : Network n)
     (belief : Fin n → Fin n → ℝ) : ℝ :=
   ∑ a, ∑ b, |edgeValue (Φ a b) - belief a b|
@@ -110,25 +184,50 @@ noncomputable def graphPrior {n : ℕ} (lam : ℝ)
     (belief : Fin n → Fin n → ℝ) (Φ : Network n) : ℝ :=
   ∏ a, ∏ b, Real.exp (-lam * |edgeValue (Φ a b) - belief a b|)
 
+/-- The normalizing constant of the posterior under the Laplace edge prior: the sum over all
+networks of `marginalDensity` times `graphPrior lam belief`.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Statistical Inference Framework for Signaling Pathways from RNAi Data" (`P(Φ | D) ∝ P(D |
+Φ) P(Φ)`) and section "Regularization". -/
 noncomputable def evidence {n m : ℕ} (D : Fin m → Fin n → ℝ)
     (π β : Fin n → ℝ) (w : AttachmentPrior n m) (lam : ℝ)
     (belief : Fin n → Fin n → ℝ) : ℝ :=
   ∑ Φ : Network n, marginalDensity D π β w Φ * graphPrior lam belief Φ
 
+/-- The posterior weight of the network `Φ` for a weight function `prior` on networks:
+`marginalDensity D π β w Φ * prior Φ` divided by its sum over all networks, with Lean's convention
+that division by zero gives zero.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Statistical Inference Framework for Signaling Pathways from RNAi Data" (`P(Φ | D) ∝ P(D |
+Φ) P(Φ)`). -/
 noncomputable def posteriorWithPrior {n m : ℕ} (D : Fin m → Fin n → ℝ)
     (π β : Fin n → ℝ) (w : AttachmentPrior n m)
     (prior : Network n → ℝ) (Φ : Network n) : ℝ :=
   marginalDensity D π β w Φ * prior Φ /
     ∑ Ψ : Network n, marginalDensity D π β w Ψ * prior Ψ
 
+/-- The posterior weight of the network `Φ` under the Laplace edge prior `graphPrior lam belief`.
+
+Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka and T. Beißbarth, "Large scale statistical
+inference of signaling pathways from RNAi and microarray data", BMC Bioinformatics 8 (2007), 386,
+section "Regularization" (the posterior with the Laplace prior on the edges). -/
 noncomputable def posterior {n m : ℕ} (D : Fin m → Fin n → ℝ)
     (π β : Fin n → ℝ) (w : AttachmentPrior n m) (lam : ℝ)
     (belief : Fin n → Fin n → ℝ) (Φ : Network n) : ℝ :=
   posteriorWithPrior D π β w (graphPrior lam belief) Φ
 
+/-- The network `0 → 1 → 2` on three S-genes, of the chain example `RawGraphCounterexample`. The
+example is introduced here; the source does not use it. -/
 def chain : Network 3 :=
   fun a b => decide ((a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2))
 
+/-- The network on three S-genes with the edges `0 → 1`, `1 → 2` and `0 → 2`: `chain` with the edge
+`0 → 2` added, of the chain example `RawGraphCounterexample`. The example is introduced here; the
+source does not use it. -/
 def shortcut : Network 3 :=
   fun a b => decide ((a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 0 ∧ b = 2))
 
@@ -616,7 +715,9 @@ idempotent; for closure-invariant attachment weights the likelihood is constant 
 and has a maximum at a closed network; uniform attachment weights are closure-invariant and sum to
 one; for closure-invariant attachment weights and graph prior the posterior is constant on closure
 classes and has a maximum at a closed network; and the three-gene chain example
-`RawGraphCounterexample` holds.
+`RawGraphCounterexample` holds. This form, without the hypotheses that the observations lie in
+`[0, 1]`, that the attachment weights sum to one, that the edge beliefs lie in `[0, 1]` and that
+`lam` is nonnegative, is derived here.
 
 Source: H. Fröhlich, M. Fellmann, H. Sültmann, A. Poustka, T. Beißbarth,
 "Large scale statistical inference of signaling pathways from RNAi and microarray data",
@@ -720,6 +821,7 @@ network.
 The observation domain includes both endpoints of `[0,1]`. Mathlib's Beta density uses zero
 at those endpoints, a valid density representative. Positivity is therefore required only
 for the real-log identity, rather than silently assuming it at every admissible observation.
+
 The hypotheses that the observations lie in `[0, 1]`, that each E-gene's attachment weights sum to
 one, that the edge beliefs lie in `[0, 1]` and that `lam` is nonnegative restate the source's
 setting; the proof does not use them.

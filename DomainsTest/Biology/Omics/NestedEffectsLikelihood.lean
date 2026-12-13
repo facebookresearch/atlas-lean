@@ -26,7 +26,7 @@ network, the idempotence of the closure and the chain example.
   https://doi.org/10.1186/1471-2105-8-386.
 -/
 
-namespace DomainsTest.Biology.NestedEffectsLikelihood
+namespace DomainsTest.Biology.Omics.NestedEffectsLikelihood
 
 open WantedExt.Biology.NestedEffectsLikelihoodWanted
 
@@ -48,4 +48,4 @@ example : (∃ Φ : Network 3, closure Φ = Φ ∧ ∀ Ψ,
   obtain ⟨-, -, -, -, -, hidem, hinv, ⟨hunif, -⟩, -, hraw⟩ := h
   exact ⟨(hinv hunif).2.2, hidem chain, hraw⟩
 
-end DomainsTest.Biology.NestedEffectsLikelihood
+end DomainsTest.Biology.Omics.NestedEffectsLikelihood
