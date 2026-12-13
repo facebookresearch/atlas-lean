@@ -21,8 +21,8 @@ open scoped ENNReal Topology
 
 namespace WantedExt.Probability
 
-/-- **The time domain `[0, u)` of a finite-variation path.** The set of `s ≥ 0` with `s < u`,
-allowing `u = ∞`. -/
+/-- **The time domain of a finite-variation path.** For $u \in [0, \infty]$, the interval $[0, u)$
+of real numbers $s$ with $0 \le s < u$; it is $[0, \infty)$ when $u = \infty$. -/
 def finiteVariationTimeDomain (u : ℝ≥0∞) : Set ℝ :=
   {s | 0 ≤ s ∧ ENNReal.ofReal s < u}
 
@@ -31,10 +31,10 @@ theorem stieltjesMeasure_isFinite_restrict_Ioc (P : StieltjesFunction ℝ) (t : 
   apply isFiniteMeasure_restrict.mpr
   simp
 
-/-- **Signed Stieltjes measure of a decomposition on `(0, t]`.** The difference of the Stieltjes
-measures of `P` and `N`, each restricted to `(0, t]`:
-`(P.measure.restrict (Ioc 0 t)).toSignedMeasure -
-(N.measure.restrict (Ioc 0 t)).toSignedMeasure`. -/
+/-- **Signed Stieltjes measure of a decomposition.** For nondecreasing right-continuous functions
+$P, N : \mathbb{R} \to \mathbb{R}$ and $t \in \mathbb{R}$, the finite signed measure
+$\mu_P|_{(0, t]} - \mu_N|_{(0, t]}$, where $\mu_P$ and $\mu_N$ are the Stieltjes measures of $P$
+and $N$, each restricted to $(0, t]$. -/
 noncomputable def finiteVariationStieltjesMeasure (P N : StieltjesFunction ℝ) (t : ℝ) :
     SignedMeasure ℝ :=
   letI : IsFiniteMeasure (P.measure.restrict (Ioc 0 t)) :=
