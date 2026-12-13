@@ -15,14 +15,6 @@ The statement sought is that, for each fixed number $n$ of agents, the value of 
 is computable in time polynomial in the size of the model and of the $n$ policy trees, with the encoding of the
 probabilities and rewards stated; without fixing $n$ the statement needs its own source.
 
-The sources read do not state such a bound. Oliehoek and Amato give the cost of evaluating each joint policy by
-the backward recursion as $O(|S| \cdot |O_\dagger|^{nh})$, where $|O_\dagger|$ is the size of the largest
-individual observation set, and note that evaluating a policy this way takes time exponential in both the
-number of agents and the horizon; they state neither a bound in terms of the size of the policy trees nor the
-cost of the arithmetic. Bernstein, Givan, Immerman and Zilberstein evaluate a guessed joint policy in time
-exponential in the size of the model, through the POMDP over joint observations and its belief-state MDP, in the
-proof of their Theorem 1, which places the decision problem in NEXP.
-
 A good expansion finds a source that settles the polynomial bound, or the operation count it rests on, and states
 it as a theorem with the input encoding fixed.
 
