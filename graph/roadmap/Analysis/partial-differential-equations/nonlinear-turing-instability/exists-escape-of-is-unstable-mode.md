@@ -6,9 +6,9 @@ with $P(0)$ the identity, $P(s + t) = P(s) P(t)$, continuous orbits $t \mapsto P
 $\lVert P(t) \rVert$ bounded on bounded time intervals. Let $J$ be a real $2 \times 2$ matrix with
 $\operatorname{tr} J < 0$, let $d_u, d_v \ge 0$ and $L \ge 0$, let $n \in \mathbb{N}$, and suppose
 the mode with the
-[Neumann wavenumber](../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md)
+[Neumann wavenumber](../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md)
 $k_n = n\pi/L$ ($0$ for every $n$ when $L = 0$) is
-[linearly unstable](../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/is-unstable-mode.md):
+[linearly unstable](../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/is-unstable-mode.md):
 the mode matrix $J - k_n^2 D$, with $D = \operatorname{diag}(d_u, d_v)$, has a complex eigenvalue
 with positive real part. Let $\lambda$ be the [growth rate](growth-rate.md) of the mode $k_n$,
 positive under these hypotheses. Let $u_0 \in X$, let $\Phi : \mathbb{R} \times X \to X$, and let

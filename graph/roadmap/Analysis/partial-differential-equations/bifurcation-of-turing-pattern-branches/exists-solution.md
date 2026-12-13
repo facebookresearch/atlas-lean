@@ -5,9 +5,9 @@ Jacobian of the kinetics at a homogeneous steady state), let $d_u, d_v$ be real 
 $D = \operatorname{diag}(d_u, d_v)$, and let $L \neq 0$. If $\mu$ is a
 [Neumann eigenvalue](is-neumann-eigenvalue.md), then there are $n \in \mathbb{N}$ and a nonzero
 $v \in \mathbb{C}^2$ such that the
-[Fourier mode](../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/fourier-mode.md)
+[Fourier mode](../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/fourier-mode.md)
 $w(t, x) = e^{\mu t} \cos(k_n x)\, v$, with $k_n = n\pi/L$, is a
-[classical solution](../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/is-linearized-solution.md)
+[classical solution](../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/is-linearized-solution.md)
 of the linearized system $w_t = D w_{xx} + J w$ on $\mathbb{R} \times \mathbb{R}$, and for every $t$
 its $x$-derivative vanishes at $x = 0$ and at $x = L$ (zero flux at both ends).
 

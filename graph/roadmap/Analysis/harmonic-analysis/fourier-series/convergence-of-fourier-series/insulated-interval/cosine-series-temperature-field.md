@@ -14,7 +14,7 @@ $$
 
 ## Depends on
 
-- [Neumann wavenumber on an interval](../../../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md)
+- [Neumann wavenumber on an interval](../../../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md)
 - [Sealed-end cosine mode of a cable](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/cos-mode.md)
 - [Cosine coefficient of a cable profile](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/mode-coeff.md): here $a_n$ is $2/L$ times the unnormalized integral against the mode.
 - [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)

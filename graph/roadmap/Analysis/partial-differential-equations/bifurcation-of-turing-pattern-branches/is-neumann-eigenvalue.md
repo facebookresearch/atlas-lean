@@ -4,9 +4,9 @@ Let $J = \begin{pmatrix} f_u & f_v \\ g_u & g_v \end{pmatrix}$ be a real $2 \tim
 Jacobian of the kinetics at a homogeneous steady state), let $d_u, d_v$ be real and
 $D = \operatorname{diag}(d_u, d_v)$, and let $L$ be real. A complex number $\mu$ is a Neumann
 eigenvalue when it is an eigenvalue of the
-[mode matrix](../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/mode-matrix.md)
+[mode matrix](../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/mode-matrix.md)
 $J - k_n^2 D$ for some $n \in \mathbb{N}$, where $k_n$ are the
-[Neumann wavenumbers](../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md)
+[Neumann wavenumbers](../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md)
 $k_n = n\pi/L$ ($n \in \mathbb{N}$, all $0$ when $L = 0$): $(J - k_n^2 D)\, v = \mu v$ for some
 nonzero $v \in \mathbb{C}^2$.
 

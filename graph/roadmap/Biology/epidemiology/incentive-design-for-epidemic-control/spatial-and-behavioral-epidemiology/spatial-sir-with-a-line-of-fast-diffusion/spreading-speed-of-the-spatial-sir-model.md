@@ -30,7 +30,7 @@ Dividing $\partial_t S = -\beta S I$ by $S$ and integrating gives $\ln(S/S_0) = 
 
 Statement prerequisites:
 
-- [Kolmogorov–Petrovsky–Piskunov: fronts exist at every speed $c \ge 2\sqrt{rD}$](../../../../pattern-formation/fisher-kpp-travelling-waves/exists-is-front-of-le.md)
+- [Kolmogorov–Petrovsky–Piskunov: fronts exist at every speed $c \ge 2\sqrt{rD}$](../../../../pattern-formation/travelling-waves-fronts-and-excitable-pulses/fisher-kpp-travelling-waves/exists-is-front-of-le.md)
 - [Final-size relation (Kermack–McKendrick 1927)](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/final-size.md)
 
 ## Sources

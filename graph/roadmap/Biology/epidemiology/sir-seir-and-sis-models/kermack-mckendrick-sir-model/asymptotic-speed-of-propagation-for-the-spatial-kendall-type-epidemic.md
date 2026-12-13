@@ -12,7 +12,7 @@ which models the spatio-temporal spread of an epidemic (Eq. (1.1)), under hypoth
 2. The travelling-wave equation (2.1)–(2.2), the characteristic function and the definition of $c_0$.
 3. Existence of travelling waves for $c \ge c_0$ and their nonexistence for $c < c_0$, as recalled from the earlier papers under their extra technical assumptions on $A$, $V$ and $g$.
 4. Theorem 1 by comparison with the linearized equation, and Theorem 2 by subsolutions built after Aronson and Weinberger.
-5. Comparison with the [Fisher–KPP travelling waves](../../../pattern-formation/fisher-kpp-travelling-waves/has-deriv-at-wave-xx.md) as the reaction–diffusion analogue.
+5. Comparison with the [Fisher–KPP travelling waves](../../../pattern-formation/travelling-waves-fronts-and-excitable-pulses/fisher-kpp-travelling-waves/has-deriv-at-wave-xx.md) as the reaction–diffusion analogue.
 
 ## Sources
 

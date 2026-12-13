@@ -16,7 +16,7 @@ then every travelling wave is trivial; consequently $n(t, x) = N(x - ct)$ is a F
 ## Proof depends on
 
 - [Reaction–diffusion model of a gene drive with demographic feedback](gene-drive-reaction-diffusion-model.md)
-- [Every Fisher–KPP front speed is at least the minimal speed](../../pattern-formation/fisher-kpp-travelling-waves/two-mul-sqrt-le-of-is-front.md)
+- [Every Fisher–KPP front speed is at least the minimal speed](../../pattern-formation/travelling-waves-fronts-and-excitable-pulses/fisher-kpp-travelling-waves/two-mul-sqrt-le-of-is-front.md)
 
 ## Expansion
 
