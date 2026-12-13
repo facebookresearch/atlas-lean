@@ -38,12 +38,12 @@ defined here. -/
 noncomputable def profile (a b s : ℝ) := a^2/(s*a+(1-s)*b)
 
 /-- **The stationary scale between holds and jumps is determined unless their profiles coincide.**
-Assume the two site profiles are strictly positive and separately sum to one, and both
-proposed hold fractions lie strictly between zero and one. The double-hold label weights
-are proportional by a positive scalar exactly when the fractions agree or the profiles
-are identical. In either case the unnormalized profiles above even agree exactly. Once
-the scale is known it combines the conditional jump-edge weights and hold weights into
-the original stationary traffic table.
+Assume the two profiles on finitely many sites are strictly positive and separately sum to one,
+and both proposed hold fractions lie strictly between zero and one. The double-hold label
+weights are proportional by a positive scalar exactly when the fractions agree or the profiles
+are identical. In either case the unnormalized profiles above even agree exactly. Once the scale
+is known it combines the conditional jump-edge weights and hold weights into the original
+stationary traffic table.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transitions, pp. 35–37; §4.3.2, two-step walks, pp. 105–106. Vadhan defines
