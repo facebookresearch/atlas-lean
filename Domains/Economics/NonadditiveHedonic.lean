@@ -105,19 +105,19 @@ attribute [nolint docBlame] WorkerModel.Z WorkerModel.X WorkerModel.E WorkerMode
   WorkerModel.existsUnique_isMaxOn WorkerModel.mem_interior_of_isMaxOn WorkerModel.mixedDeriv_neg
 
 -- The partial derivative in the first coordinate of a differentiable function of `(z, x, ε)`.
-theorem hasDerivAt_comp_fst {H : ℝ × (Fin n → ℝ) × ℝ → ℝ} (hH : Differentiable ℝ H) (z : ℝ)
+private theorem hasDerivAt_comp_fst {H : ℝ × (Fin n → ℝ) × ℝ → ℝ} (hH : Differentiable ℝ H) (z : ℝ)
     (x : Fin n → ℝ) (ε : ℝ) : HasDerivAt (fun z => H (z, x, ε)) (fderiv ℝ H (z, x, ε) (1, 0)) z :=
   (hH _).hasFDerivAt.comp_hasDerivAt z ((hasDerivAt_id z).prodMk (hasDerivAt_const z (x, ε)))
 
 -- The partial derivative in the last coordinate of a differentiable function of `(z, x, ε)`.
-theorem hasDerivAt_comp_snd_snd {H : ℝ × (Fin n → ℝ) × ℝ → ℝ} (hH : Differentiable ℝ H)
+private theorem hasDerivAt_comp_snd_snd {H : ℝ × (Fin n → ℝ) × ℝ → ℝ} (hH : Differentiable ℝ H)
     (z : ℝ) (x : Fin n → ℝ) (ε : ℝ) :
     HasDerivAt (fun e => H (z, x, e)) (fderiv ℝ H (z, x, ε) (0, 0, 1)) ε :=
   (hH _).hasFDerivAt.comp_hasDerivAt ε
     ((hasDerivAt_const ε z).prodMk ((hasDerivAt_const ε x).prodMk (hasDerivAt_id ε)))
 
 -- The mean value theorem between two distinct points in either order.
-theorem exists_mul_eq_sub_of_ne {f f' : ℝ → ℝ} {a b : ℝ} (hab : a ≠ b)
+private theorem exists_mul_eq_sub_of_ne {f f' : ℝ → ℝ} {a b : ℝ} (hab : a ≠ b)
     (hf : ∀ c ∈ uIcc a b, HasDerivAt f (f' c) c) : ∃ c ∈ uIcc a b, f' c * (b - a) = f b - f a := by
   rcases lt_or_gt_of_ne hab with h | h
   · obtain ⟨c, hc, hfc⟩ := exists_hasDerivAt_eq_slope f f' h
@@ -448,7 +448,8 @@ every worker has a unique optimum, which is interior to $\tilde Z$, and $U_{z\va
 *supply function* $z = s(x, \varepsilon)$ is the optimal choice. Then:
 
 * $P_z(s(x, \varepsilon)) - U_z(s(x, \varepsilon), x, \varepsilon) = 0$, the first-order condition;
-* $s$ is strictly increasing in $\varepsilon$, and so invertible in $\varepsilon$;
+* $s$ is strictly increasing in $\varepsilon$ on $\tilde E$;
+* $s$ is injective in $\varepsilon$ on $\tilde E$;
 * at $\varepsilon$ interior to $\tilde E$ where the denominator
   $P_{zz}(s(x, \varepsilon)) - U_{zz}(s(x, \varepsilon), x, \varepsilon)$ is nonzero, it is
   negative, and $\partial s(x, \varepsilon) / \partial \varepsilon$ is
@@ -464,15 +465,17 @@ differentiable function on $\mathbb{R} \times \mathbb{R}^n \times \mathbb{R}$ wi
 $U_{z\varepsilon}(z, x, \varepsilon) < 0$ for every $z$, every $x \in \tilde X$ and every
 $\varepsilon$; the supply function is $0$ off $\tilde X \times \tilde E$; and the law of
 $(x, \varepsilon)$ is the product of the laws with densities $f_x$ on $\tilde X$ and
-$f_\varepsilon$ on $\tilde E$.
+$f_\varepsilon$ on $\tilde E$. The densities enter only through that law: their
+differentiability and positivity are assumed, as on the page, but not used. The derivative is
+stated where the denominator is nonzero, as the implicit function theorem requires, since an
+interior optimum makes the denominator only nonpositive.
 
 Source's version: Heckman, Matzkin and Nesheim state the first-order condition (2.1) and, by the
-implicit function theorem, the derivative (2.2), which they call positive since
-$U_{z\varepsilon} < 0$ and the denominator is negative from the assumption of an interior optimum,
-and conclude that $s$ is strictly monotonic in $\varepsilon$. An interior optimum makes the
-denominator only nonpositive, so (2.2) is stated here where the denominator is nonzero, and the
-strict monotonicity is derived here from the optimality of the choices and the first-order
-condition.
+implicit function theorem, the derivative (2.2), which they argue is positive because
+$U_{z\varepsilon} < 0$ and the denominator is negative at an interior optimum (p. 1573), and they
+deduce that $s$ is strictly monotone in $\varepsilon$; their workers may also stay out of the
+market, for a reservation utility $V_0$ (p. 1572). The strict monotonicity is derived here from
+the optimality of the choices and the first-order condition.
 
 Source: J. J. Heckman, R. L. Matzkin and L. Nesheim, *Nonparametric identification and estimation
 of nonadditive hedonic models*, Econometrica 78(5) (2010), 1569–1591, Section 2 (the worker's
