@@ -16,4 +16,4 @@ Its complex dimension is $q+1$.
 
 ## Sources
 
-- P. Etingof et al., *Introduction to representation theory*, §5.25.3, before Theorem 5.25.2, pp. 138–139.
+- P. Etingof et al., *Introduction to representation theory*, §5.25.3, before Theorem 5.25.2, pp. 138–139. (not read; unverified)
