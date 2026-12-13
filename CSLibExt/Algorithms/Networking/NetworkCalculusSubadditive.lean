@@ -72,7 +72,11 @@ noncomputable def absorbing : ExtendedCurve where
         · simp [hb] }
   zero_of_neg ht := ite_eq_left ht
 
--- Sub-additivity of a curve: `f (t + s) ≤ f t + f s` for all `s, t ≥ 0`.
+-- Sub-additivity of a curve: `f (t + s) ≤ f t + f s` for all `s, t ≥ 0`. For a curve this is
+-- equivalent to Mathlib's `Subadditive ⇑f` (`Mathlib/Analysis/Subadditive.lean`), which asks for
+-- the inequality at all real times: a curve is zero before time zero and monotone, so the
+-- inequality holds whenever `s` or `t` is negative. That module is not imported, since it would
+-- add about 500 modules to the build.
 @[nolint docBlame]
 def IsSubadditive (f : ExtendedCurve) : Prop :=
   ∀ s t : ℝ, 0 ≤ s → 0 ≤ t → f (t + s) ≤ f t + f s
