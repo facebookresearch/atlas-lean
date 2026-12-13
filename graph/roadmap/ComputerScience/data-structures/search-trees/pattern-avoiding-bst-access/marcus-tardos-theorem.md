@@ -1,6 +1,6 @@
 # Marcus–Tardos theorem on excluded permutation matrices
 
-For every $k \times k$ permutation matrix $P$ there is a constant $c_P$ such that every $n \times n$ $0$-$1$ matrix that does not contain $P$ (that is, has no $k \times k$ submatrix, obtained by deleting rows and columns, with a one wherever $P$ has one) has at most $c_P\, n$ ones. This proves the Füredi–Hajnal conjecture for permutation matrices, which by Klazar's reduction implies the Stanley–Wilf conjecture that the number of $\pi$-avoiding permutations of $[n]$ is at most $C_\pi^n$.
+For every $k \times k$ permutation matrix $P$ there is a constant $c_P$ such that every $n \times n$ $0$-$1$ matrix that does not contain $P$ (that is, has no $k \times k$ submatrix, obtained by deleting rows and columns, with a one wherever $P$ has one) has at most $c_P\, n$ ones.
 
 ## Proof sketch
 
