@@ -23,6 +23,7 @@ Thus **every maximizing sequence of images** converges to $R_0$ in trace norm, w
 
 ## Proof depends on
 
+- [The trace-class ideal and its basis-independent cyclic trace](../../spectral-theory/trace-class-ideal-and-cyclic-trace.md): trace-class operators are compact and form a two-sided ideal. Thus $S=URU^*$ is compact, $P_mS$ and $KS$ are trace class, and their traces may be computed in any orthonormal basis, including a basis completed by kernel vectors.
 - [Spectral theorem for compact normal operators](../../spectral-theory/compact-normal-hilbert-basis.md): choose orthonormal positive eigenvectors $(v_i)$ of $S$ in the listed order. In finite rank extend the list by a basis of its kernel; in infinite rank its closed span is $(\ker S)^\perp$, which need not be all of $H$. Let $Q_m$ be the projection onto the first $m$ listed vectors. The weights $t_i=\|P_m v_i\|^2$ lie in $[0,1]$ and sum to at most $m$ by Bessel’s inequality applied to each $e_j$, $j\le m$. In the basis trace $\operatorname{tr}(P_m S)=\sum_i r_i t_i$, any omitted kernel vectors contribute zero. Hence
 
 $$
