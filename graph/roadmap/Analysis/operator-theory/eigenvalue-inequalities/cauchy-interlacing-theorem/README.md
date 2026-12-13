@@ -4,6 +4,7 @@
 - [Action of the compression of an operator](compression-apply.md)
 - [Compression of a symmetric operator is symmetric](compression-is-symmetric.md)
 - [Rayleigh form of a compression](compression-rayleigh.md)
+- [Spectra of hyperplane deletions in a marked subspace](spectra-of-hyperplane-deletions-in-a-marked-subspace.md)
 - [Subspaces of every smaller dimension inside a given subspace](exists-submodule-le-finrank-eq.md)
 - [Cauchy interlacing, upper half](eigenvalue-compression-le-eigenvalue.md)
 - [Cauchy interlacing, lower half](eigenvalue-le-eigenvalue-compression.md)
