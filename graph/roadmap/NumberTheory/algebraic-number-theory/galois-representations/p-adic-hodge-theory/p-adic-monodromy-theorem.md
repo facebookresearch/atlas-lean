@@ -24,15 +24,6 @@ semistable representations are de Rham, is elementary.)
   the quasi-unipotence of $N_{\mathrm{dR}}(V)$ proved by André, Kedlaya and Mebkhout; it is Corollaire 5.22 of the
   paper. There $K$ is a finite totally ramified extension of $W(k)[1/p]$ for a perfect field $k$ of characteristic
   $p$ (§0.1).
-- P. Colmez, "Espaces vectoriels de dimension finie et représentations de de Rham", Astérisque 319 (2008),
-  117–186, <http://www.numdam.org/item?id=AST_2008__319__117_0>: §0.1, p. 117 ($F = W(k_F)[1/p]$ for a perfect
-  field $k_F$ of characteristic $p$), and §0.2, p. 118: for $K$ a finite extension of $F$ and $V$ a
-  $\mathbb{Q}_p$-representation of $\mathcal{G}_K$ of dimension $d$, $V$ is de Rham if
-  $B_{\mathrm{dR}}^+[1/t] \otimes_{\mathbb{Q}_p} V \cong (B_{\mathrm{dR}}^+[1/t])^d$ as a $\mathcal{G}_K$-module,
-  semistable if $B_{\mathrm{st}}^+[1/t] \otimes_{\mathbb{Q}_p} V \cong (B_{\mathrm{st}}^+[1/t])^d$, and potentially
-  semistable if it is semistable as a representation of $\mathcal{G}_L$ for a finite extension $L$ of $K$;
-  Théorème 0.1 ("Toute représentation de de Rham de $\mathcal{G}_K$ est potentiellement semi-stable"), with a proof
-  that does not use $p$-adic differential equations.
 - O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version),
   <https://math.stanford.edu/~conrad/papers/notes.pdf>: Theorem 9.3.5, p. 148 ("A $p$-adic representation $V$ of
   $G_K$ is de Rham if and only if it is potentially semistable in the sense that $V$ is a semistable

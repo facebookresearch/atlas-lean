@@ -10,14 +10,14 @@ $C \otimes_{\mathbb{Q}_p} V \cong C^{\dim V}$ as a $C$-semilinear representation
 $C$-admissible if and only if $\rho(I_K)$ is finite, that is, $\ker \rho \cap I_K$ is open in $I_K$.
 
 A [Hodge–Tate representation](../hodge-tate-representations.md) is $C$-admissible exactly when its Hodge–Tate
-numbers $h_i$ vanish for $i \ne 0$, since $C \otimes_{\mathbb{Q}_p} V \cong \bigoplus_i C(i)^{h_i}$. In dimension
+numbers $h_i$ vanish for $i \ne 0$. In dimension
 $1$, for $V = \mathbb{Q}_p(\eta)$, the statement is Tate's, the case of the
 [Tate–Sen theorem](../tate-sen-theorem.md) on $C(\eta)^{G_K}$.
 
 ## Depends on
 
 - [Admissible representations for a regular ring of periods](../admissible-representations.md), for $C$-admissibility
-- [Hodge–Tate representations](../hodge-tate-representations.md), for the Hodge–Tate numbers $h_i$ and the decomposition $C \otimes_{\mathbb{Q}_p} V \cong \bigoplus_i C(i)^{h_i}$
+- [Hodge–Tate representations](../hodge-tate-representations.md), for the Hodge–Tate numbers $h_i$
 
 ## Proof depends on
 
