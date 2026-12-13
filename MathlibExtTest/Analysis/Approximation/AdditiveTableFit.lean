@@ -46,6 +46,12 @@ example : (∀ i k j c, |x i j + x k c - x i c - x k j| ≤ 3) ∧
     have H := (hasAdditiveTableFit_iff_cycles _ _).mp h 3 row row (by rfl)
     norm_num [sum_range_succ, row, x] at H
 
+-- Even the single rectangle on rows 0, 1 and columns 0, 1 rules out an exact additive fit.
+example : ¬ HasAdditiveTableFit x x := by
+  intro fit
+  have bad := (hasAdditiveTableFit_self_iff_rectangles x).mp fit 0 1 0 1
+  norm_num [x] at bad
+
 -- Computing the supremum in the weighted theorem (all weights one) gives least error 1.
 example : IsLeast {r : ℝ | 0 ≤ r ∧ ∃ a b : Fin 3 → ℝ, ∀ i j, |a i + b j - x i j| ≤ r} 1 := by
   let D := insert (0 : ℝ) {d | ∃ (n : ℕ) (i j : ℕ → Fin 3), 0 < n ∧ i n = i 0 ∧

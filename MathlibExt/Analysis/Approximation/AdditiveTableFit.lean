@@ -114,8 +114,9 @@ private lemma weight_bands (x w : I → J → ℝ) (r : ℝ) (n : ℕ) (i : ℕ 
   apply sum_congr rfl; intro s _; ring
 
 /-- **Weighted least uniform error of a row-plus-column approximation.**
-Give each entry $x_{ij}$ a positive tolerance weight $w_{ij}$. For each nonempty closed
-row walk with one chosen column per step, divide the sum of the entry differences
+Let the row and column index sets be nonempty, and give each entry $x_{ij}$ a positive
+tolerance weight $w_{ij}$. For each nonempty closed row walk with one chosen column per step,
+divide the sum of the entry differences
 $x_{i_{s+1},j_s}-x_{i_s,j_s}$ by the sum of the corresponding weights at both ends of
 each step. Let $D$ consist of zero and all such ratios. If $D$ is bounded above, the
 least $r\ge0$ allowing $|a_i+b_j-x_{ij}|\le r w_{ij}$ everywhere is $\sup D$, and this
@@ -173,7 +174,7 @@ theorem hasAdditiveTableFit_self_iff_rectangles [Nonempty I] [Nonempty J] (x : I
 /-- **A rectangular contrast bound gives an additive fit at half that bound.**
 If the absolute value of every rectangular contrast $x_{ij}+x_{kl}-x_{il}-x_{kj}$ is
 at most $D$, there are row and column functions whose sum has uniform error at most
-$D/2$. Neither the table nor its index sets need be bounded.
+$D/2$. The entry values need not be bounded, and the nonempty index sets may be infinite.
 
 Source: proved here. -/
 theorem exists_additive_fit_of_rectangle_bound [Nonempty I] [Nonempty J] (x : I → J → ℝ)
