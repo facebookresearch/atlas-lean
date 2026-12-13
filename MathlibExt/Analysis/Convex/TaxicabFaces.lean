@@ -9,18 +9,18 @@ module
 
 public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.Analysis.Convex.Exposed
-import Mathlib.Analysis.Convex.Combination
+import MathlibExt.Geometry.Polytope.Faces
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.Normed.Module.Convex
 
 /-!
 # The taxicab balls and their supporting faces
 
-The closed unit ball for the sum norm is the convex hull of the signed coordinate vectors,
-whereas the open unit ball is the interior of that hull. A linear functional selects the
-hull of exactly the signed vertices where its coefficient is maximal in absolute value and
-the sign agrees. The proof separates a fact about arbitrary convex hulls from the coordinate
-geometry of this particular ball.
+For a nonempty finite coordinate set, the signed unit vectors generate the closed unit ball
+of the real sum-norm space by convex combinations. Its open unit ball is the interior of that hull.
+A linear functional selects the convex hull of the signed vertices where it takes its largest
+value. In particular, the zero functional selects the whole ball. The proof separates a fact
+about arbitrary convex hulls from the coordinate geometry of this ball.
 -/
 
 public section
@@ -42,21 +42,16 @@ theorem exposed_hull {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   classical
   apply Subset.antisymm
   · rintro x ⟨hx, hm⟩
-    obtain ⟨J, _, w, z, hw, hsum, hz, hx'⟩ := mem_convexHull_iff_exists_fintype.mp hx
-    have hle (j : J) := hm (z j) (subset_convexHull ℝ S (hz j))
-    have he : (∑ j, w j * L (z j)) = ∑ j, w j * L x := by
-      rw [← Finset.sum_mul, hsum, one_mul, ← hx', map_sum]; simp [map_smul]
-    have ht := (Finset.sum_eq_sum_iff_of_le
-      (fun j _ => mul_le_mul_of_nonneg_left (hle j) (hw j))).mp he
-    let A := Finset.univ.filter (fun j => w j ≠ 0)
-    have hz' (j : J) (hj : j ∈ A) : z j ∈ L.toExposed S := by
-      have h := mul_left_cancel₀ (Finset.mem_filter.mp hj).2 (ht j (Finset.mem_univ _))
-      exact ⟨hz j, fun y hy => h ▸ hm y (subset_convexHull ℝ S hy)⟩
-    have hA : ∑ j ∈ A, w j = 1 := by simpa [A, Finset.sum_filter_ne_zero] using hsum
-    have hZ : ∑ j ∈ A, w j • z j = x := by
-      rw [← hx']; apply Finset.sum_filter_of_ne; intro i _ hi hw0; simp [hw0] at hi
-    rw [← hZ]; exact (convex_convexHull ..).sum_mem (fun j _ => hw j) hA
-      (fun j hj => subset_convexHull ℝ _ (hz' j hj))
+    rw [convexHull_eq_union_convexHull_finite_subsets] at hx
+    obtain ⟨T, hTS, hxt⟩ := mem_iUnion₂.mp hx
+    have hmax : x ∈ L.toExposed (convexHull ℝ (T : Set E)) :=
+      ⟨hxt, fun y hy => hm y (convexHull_mono hTS hy)⟩
+    have hface := MathlibExt.Geometry.Polytope.eq_convexHull_inter_of_mem_faces
+      (s := T) (F := L.toExposed (convexHull ℝ (T : Set E))) ContinuousLinearMap.toExposed.isExposed
+    rw [hface] at hmax
+    apply convexHull_mono _ hmax
+    rintro y ⟨hy, hyT⟩
+    exact ⟨hTS hyT, fun z hz => (hm z (subset_convexHull ℝ S hz)).trans (hy.2 x hxt)⟩
   · apply convexHull_min _
       (ContinuousLinearMap.toExposed.isExposed.convex (convex_convexHull ℝ S))
     rintro x ⟨hx, hm⟩; refine ⟨subset_convexHull ℝ _ hx, ?_⟩; intro y hy
