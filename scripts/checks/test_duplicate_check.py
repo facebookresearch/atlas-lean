@@ -665,11 +665,6 @@ class PagesTest(Layout, unittest.TestCase):
         self.assertTrue(dc.is_exposition(dc.row_state({})))
         self.assertFalse(dc.is_exposition(dc.row_state({"extensions": {"org.autoform": {"not_ready": True}}})))
 
-    def test_defaults_are_the_links_folders(self):
-        folder = dc.graph_folder.checkout(dc.ROOT)
-        defaults = json.loads((dc.ROOT / folder / "links" / "_defaults.json").read_text(encoding="utf-8"))
-        self.assertEqual(defaults, dc.DEFAULTS)
-
     def test_duplicates_have_the_listing_page_and_holds_none(self):
         repo = Repo(self)
         repo.write("MathlibExt/D.lean", "theorem own : True := trivial\ntheorem twin : True := trivial\n"
@@ -1583,14 +1578,19 @@ class JudgeRulesTest(unittest.TestCase):
 
 
 AUTOFORM = importlib.util.find_spec("autoform_cli") is not None
-@unittest.skipUnless(AUTOFORM, "needs Autoform (.github/autoform-ref)")
+@unittest.skipUnless(AUTOFORM, "needs AutoformBot installed (docs/infra/website.md)")
 class MirrorTest(unittest.TestCase):
     """The row reader mirrors the repository's own (sync_wiki), so that the check needs only Python and Git; this test
-    holds it to the original where Autoform is installed."""
+    holds it to the original, and its link defaults to the graph's, where Autoform is installed. It is the only test
+    here that reads the graph, so that the tool tests do not depend on graph data."""
 
     def setUp(self):
         self.addCleanup(setattr, dc, "FOLDER", dc.FOLDER)
         dc.FOLDER = dc.graph_folder.checkout(dc.ROOT)  # the folder sync_wiki reads
+
+    def test_defaults_are_the_links_folders(self):
+        defaults = json.loads((dc.ROOT / dc.FOLDER / "links" / "_defaults.json").read_text(encoding="utf-8"))
+        self.assertEqual(defaults, dc.DEFAULTS)
 
     def test_row_states_match_sync_wiki(self):
         import sync_wiki

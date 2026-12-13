@@ -55,9 +55,9 @@ diagnostics workflow; and `check_public_references.py`, the advisory Public refe
 theorems and planned pages nearest to each new theorem, wanted statement and planned page for an agent to judge by
 [`duplicate_check/RUBRIC.md`](checks/duplicate_check/RUBRIC.md), as the
 [atlas-duplicate-check](../.agents/skills/atlas-duplicate-check/SKILL.md) skill says
-(`python3 scripts/checks/duplicate_check.py --help`). Listing needs only Python and Git; judging is one model
-judgment per new item. No CI job runs it on pull requests; CI runs its unit tests, with a fake judge, and never calls
-a model.
+(`python3 scripts/checks/duplicate_check.py --help`). Run the listing only where no secret is reachable. Listing needs
+only Python and Git; judging is one model judgment per new item. No CI job runs it on pull requests; CI runs its unit
+tests, with a fake judge, and never calls a model.
 
 ## `graph/`: the wiki graph
 

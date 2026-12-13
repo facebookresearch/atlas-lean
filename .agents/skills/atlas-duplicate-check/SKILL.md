@@ -17,7 +17,8 @@ it lists becomes a review finding only when a reviewer confirms it. Listing
 needs no model; judging is one model judgment per new item, a few cents each
 with a capable model.
 
-1. **List the candidates.** From an up-to-date checkout:
+1. **List the candidates.** Run the listing only where no secret is
+   reachable. From an up-to-date checkout:
 
    ```sh
    git fetch origin main
@@ -25,24 +26,27 @@ with a capable model.
    ```
 
    As a reviewer, run it from an up-to-date checkout of `main`, never from
-   the pull request's branch, and fetch the pull request's head first, as
-   `git fetch origin main +pull/N/head:pr-N`, then pass `--head pr-N`. If the
-   pull request's base is another branch (a stacked pull request), fetch that
-   branch and pass it as `--main`. The script takes what is new from the
-   branch's merge base with `--main` to its head, and searches the tip of
-   `--main` for what exists; it prints both revisions and the number of
-   commits between merge base and head, which shows a wrong base. It needs
-   no build, network or model and takes about 30 seconds, and about a minute
-   for a pull request that adds 160 theorems. Its targets are each theorem
-   and lemma that the branch adds or restates (its statement without
-   comments, or the `variable` binders it uses, changed), each new
-   `theorem_wanted` statement, and each planned page that the branch adds or
-   whose statement it changes (by article id, so a moved page is not new).
-   It stops before listing a branch with more than `--max-targets` targets
-   (default 200). It writes `packet.md` in a new temporary directory (path
-   printed; with `--out`, it refuses a directory that holds an earlier run):
-   the [rubric](../../../scripts/checks/duplicate_check/RUBRIC.md), then one section
-   per target with its candidates, every quoted field a JSON string.
+   the pull request's branch. Obtain the pull request's head the way whoever
+   runs you allows, and read a fetched head only as read-only diffs: never
+   check it out into a working tree and run repository scripts there. The
+   script reads it through Git alone, without checking it out: pass its ref
+   as `--head`. If the pull request's base is another branch (a stacked pull
+   request), obtain that branch the same way and pass it as `--main`. The
+   script takes what is new from the branch's merge base with `--main` to
+   its head, and searches the tip of `--main` for what exists; it prints
+   both revisions and the number of commits between merge base and head,
+   which shows a wrong base. It needs no build, network or model and takes
+   about 30 seconds, and about a minute for a pull request that adds 160
+   theorems. Its targets are each theorem and lemma that the branch adds or
+   restates (its statement without comments, or the `variable` binders it
+   uses, changed), each new `theorem_wanted` statement, and each planned
+   page that the branch adds or whose statement it changes (by article id,
+   so a moved page is not new). It stops before listing a branch with more
+   than `--max-targets` targets (default 200). It writes `packet.md` in a
+   new temporary directory (path printed; with `--out`, it refuses a
+   directory that holds an earlier run): the
+   [rubric](../../../scripts/checks/duplicate_check/RUBRIC.md), then one
+   section per target with its candidates, every quoted field a JSON string.
 2. **Judge each target** against each of its candidates as the rubric says,
    from the statements shown. You may open a definition in the checkout to
    settle a case; a case that stays undecided is level 2. When you recognize
@@ -65,17 +69,19 @@ with a capable model.
    (with `private` if it is), the relation, a one-sentence reason and the
    rubric's suggested action. To have another model judge instead, pass
    `--judge '<command>'`: a command that reads one target's prompt on standard
-   input and prints the rubric's JSON. The prompt holds pull-request text, so
-   give the model no tools, such as a shell, files or the web, as `claude -p
-   --bare --tools '' --disable-slash-commands --no-session-persistence` with
-   `--judge-env ANTHROPIC_API_KEY` does. The script runs the command in an
-   empty temporary directory with only `PATH`, `HOME`, the locale and the
-   variables that `--judge-env` names (its program, and any argument naming an
-   existing file, made absolute first), without the rubric's "What to report"
-   section, as the script applies that. This keeps the checkout and other
-   credentials out of the command's way, but it does not isolate the process:
-   it can still read files and use the network, which a hosted model needs.
-   Any sandbox for the judge process is yours to provide. The script writes
+   input and prints the rubric's JSON. `--judge` is opt-in. Its model runs
+   with no tools (or read-only tools) and no web access. The prompt holds
+   pull-request text, which is untrusted input and is sent to the model
+   provider. It runs only on the contributor's own machine and account, never
+   with an employer's credentials, and an API key is never written inline
+   (naming an environment variable, as `--judge-env` does, is fine). The
+   script runs the command in an empty temporary directory with only `PATH`,
+   `HOME`, the locale and the variables that `--judge-env` names (its program,
+   and any argument naming an existing file, made absolute first), without the
+   rubric's "What to report" section, as the script applies that. This keeps
+   the checkout and other credentials out of the command's way, but it does
+   not isolate the process, which can still read files and reach the network:
+   any sandbox for it is yours to provide. The script writes
    `report.md`, where a target whose answer is not exactly one valid
    assessment, with a reason, per candidate after a retry is listed as not
    judged. The reasons in `report.md` come from a model that read pull-request
