@@ -19,7 +19,7 @@ Then $x^0$ maximizes $f$ over the feasible set provided at least one of the foll
 
 ## Remarks
 
-The theorem extends the sufficiency half of the Karush–Kuhn–Tucker theory from concave to quasiconcave programs. It generalizes [Convex KKT conditions are sufficient](../is-min-on-of-karush-kuhn-tucker-convex.md), which assumes a convex program; here the objective and the $g_k$ are only quasiconcave, and condition 4 is handled directly in step 3 below.
+The theorem extends the sufficiency half of the Karush–Kuhn–Tucker theory from concave to quasiconcave programs. It is the quasiconcave analogue of [Convex KKT conditions are sufficient](../is-min-on-of-karush-kuhn-tucker-convex.md), which assumes a convex program; here the objective and the $g_k$ are only quasiconcave, and condition 4 is handled directly in step 3 below.
 
 ## Proof depends on
 

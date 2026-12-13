@@ -16,10 +16,6 @@ Maximizers move up in the strong set order with both the parameter and the const
 
 - [Supermodularity, single crossing and lattices](supermodularity-single-crossing-and-lattices.md)
 
-## Proof depends on
-
-- [Supermodular functions are quasisupermodular](supermodular-implies-quasisupermodular.md)
-- [Increasing differences imply the single crossing property](increasing-differences-implies-single-crossing.md)
 
 ## Proof sketch
 
@@ -27,7 +23,6 @@ Maximizers move up in the strong set order with both the parameter and the const
 
 (1 implies 2.) For quasisupermodularity fix $t$ and $x, y \in X$, and take $S = \lbrace x, x \wedge y \rbrace$ and $S' = \lbrace y, x \vee y \rbrace$, which satisfy $S \sqsubseteq S'$. If $f(x, t) \ge f(x \wedge y, t)$ but $f(y, t) > f(x \vee y, t)$, then $x \in M(t, S)$ and $M(t, S') = \lbrace y \rbrace$, so condition 1 would put $x \vee y$ in $\lbrace y \rbrace$, which forces $x \vee y = y$ and contradicts $f(y, t) > f(x \vee y, t)$. If $f(x, t) > f(x \wedge y, t)$ but $f(y, t) \ge f(x \vee y, t)$, then $M(t, S) = \lbrace x \rbrace$ and $y \in M(t, S')$, so condition 1 puts $x \wedge y$ in $\lbrace x \rbrace$; then $x \le y$, so $x \wedge y = x$, contradicting $f(x, t) > f(x \wedge y, t)$. For single crossing take $x \le x'$, $t \le t'$ and the chain $S = S' = \lbrace x, x' \rbrace$. If $f(x', t) \ge f(x, t)$ but $f(x', t') < f(x, t')$, then $x' \in M(t, S)$ and $M(t', S) = \lbrace x \rbrace$, so condition 1 puts $x' \vee x = x'$ in $\lbrace x \rbrace$, a contradiction. If $f(x', t) > f(x, t)$ but $f(x', t') \le f(x, t')$, then $M(t, S) = \lbrace x' \rbrace$ and $x \in M(t', S)$, so condition 1 puts $x' \wedge x = x$ in $\lbrace x' \rbrace$, forcing $x = x'$, a contradiction.
 
-The sufficient condition in the remarks follows by combining condition 2 with [Supermodular functions are quasisupermodular](supermodular-implies-quasisupermodular.md) and [Increasing differences imply the single crossing property](increasing-differences-implies-single-crossing.md).
 
 ## Sources
 

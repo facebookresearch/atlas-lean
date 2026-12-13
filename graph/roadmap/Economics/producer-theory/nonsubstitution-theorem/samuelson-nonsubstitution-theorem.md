@@ -17,16 +17,13 @@ In an open Leontief economy with a single primary factor and no joint production
 ## Proof depends on
 
 - [Productive matrices, spectral radius and the Leontief inverse](productive-matrix-spectral-radius-leontief-inverse.md)
-- [Neumann series for the Leontief inverse when row sums are below one](../../general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
-- [Invertibility of 1 − A when row sums are below one](../../general-equilibrium/leontief-input-output-model/is-unit-one-sub-of-row-sum-lt-one.md)
-- [Leontief inverse is nonnegative when row sums are below one](../../general-equilibrium/leontief-input-output-model/inv-one-sub-nonneg-of-row-sum-lt-one.md)
 - [Leontief balance condition for gross output](../../general-equilibrium/leontief-input-output-model/is-gross-output.md)
 
 ## Expansion
 
 A proof must establish the following steps.
 
-1. (Productive matrices.) For a productive input matrix $A$, the matrix $I - A$ is invertible with $(I - A)^{-1} = \sum_{k \ge 0} A^k \ge 0$, by the planned lemma on productive matrices; for a productive $x$, the three row-sum pages apply to $\operatorname{diag}(x)^{-1} A \operatorname{diag}(x)$, whose row sums $(A x)_i / x_i$ are below one.
+1. (Productive matrices.) For a productive input matrix $A$, [Productive matrices, spectral radius and the Leontief inverse](productive-matrix-spectral-radius-leontief-inverse.md) gives that $I - A$ is invertible with $(I - A)^{-1} = \sum_{k \ge 0} A^k \ge 0$.
 2. (Choice of technique.) Starting from a technique with a productive matrix, repeatedly replace the activity for a good $j$ by an activity $(a, \ell) \in \mathcal{A}_j$ with $\hat p \cdot a + \ell < \hat p_j$, where $\hat p$ is the current price vector. Each replacement keeps the input matrix productive and lowers the price vector in the componentwise order, strictly in coordinate $j$; since there are finitely many techniques, the procedure stops at a technique satisfying the stated price inequalities.
 3. (Lower bound.) For any plan producing $y$, the price inequalities give that its labor input is at least $\hat p$ applied to its net output, which is at least $\hat p \cdot y$ because $\hat p \ge 0$.
 4. (Attainment.) The gross outputs $x = (I - \hat A)^{-1} y$ satisfy the Leontief balance condition $x = \hat A x + y$, so operating the chosen technique at $x$ produces exactly $y$, with labor input $\hat \ell\, (I - \hat A)^{-1} y = \hat p \cdot y$.

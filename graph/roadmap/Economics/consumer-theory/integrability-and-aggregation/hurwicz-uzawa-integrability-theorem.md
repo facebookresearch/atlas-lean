@@ -22,6 +22,10 @@ Condition 2 is not independent of the others: budget balance and symmetry of the
 
 - [Demand functions and the Slutsky matrix](demand-functions-and-slutsky-matrix.md)
 
+## Proof depends on
+
+- [Picard–Lindelöf theorem with an explicit existence interval](../../../Analysis/ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md)
+
 ## Expansion
 
 A proof must establish the following steps.
@@ -48,5 +52,5 @@ A proof must establish the following steps.
 ## Sources
 
 - Leonid Hurwicz and Hirofumi Uzawa, "On the integrability of demand functions", Ch. 6 of J. S. Chipman, L. Hurwicz, M. K. Richter and H. F. Sonnenschein (eds.), *Preferences, Utility, and Demand*, Harcourt Brace Jovanovich, 1971, pp. 114–148.
-- Andreu Mas-Colell, Michael D. Whinston and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, Section 3.H (integrability, following Hurwicz and Uzawa).
+- Andreu Mas-Colell, Michael D. Whinston and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, Section 3.H, pp. 80–83 (integrability of demand functions, following Hurwicz and Uzawa).
 - Geoffrey A. Jehle and Philip J. Reny, *Advanced Microeconomic Theory*, 3rd ed., Pearson, 2011, Section 2.2: Theorem 2.5 (budget balancedness and symmetry imply homogeneity, p. 85) and Theorem 2.6 (integrability theorem, p. 87).

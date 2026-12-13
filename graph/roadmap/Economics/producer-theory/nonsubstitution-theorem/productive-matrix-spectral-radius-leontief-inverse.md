@@ -8,29 +8,22 @@ Let $A$ be a real $n \times n$ matrix with nonnegative entries, and let $\rho(A)
 
 When they hold, the Neumann series $\sum_{k \ge 0} A^k$ converges to $(I - A)^{-1}$.
 
-## Remarks
-
-The pages on main for the Leontief inverse assume that every row sum of $A$ is below one. Condition 1 is weaker, and the proof reduces it to that case by a diagonal rescaling.
-
 ## Depends on
 
 - [Open Leontief production technology](open-leontief-production-technology.md)
 
 ## Proof depends on
 
-- [Neumann series for the Leontief inverse when row sums are below one](../../general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
-- [Invertibility of 1 − A when row sums are below one](../../general-equilibrium/leontief-input-output-model/is-unit-one-sub-of-row-sum-lt-one.md)
-- [Leontief inverse is nonnegative when row sums are below one](../../general-equilibrium/leontief-input-output-model/inv-one-sub-nonneg-of-row-sum-lt-one.md)
+- [No nonnegative recycle balance at spectral radius at least one](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/no-nonnegative-recycle-balance-of-spectral-radius-ge-one.md)
+- [A nonnegative inverse of I − B forces ρ(B) < 1](../../../Analysis/numerical-analysis/stationary-iterative-methods/regular-splittings-and-m-matrices/nonnegative-inverse-forces-spectral-radius-below-one.md)
+- [Neumann series under a spectral radius below one](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
 
 ## Proof sketch
 
-(1 implies 3.) If $x \ge 0$ and $x - A x$ has positive coordinates, then $x \ge A x + (x - A x)$ has positive coordinates because $A x \ge 0$. Let $D = \operatorname{diag}(x)$ and $B = D^{-1} A D$. Then $B \ge 0$ and the $i$-th row sum of $B$ is $(A x)_i / x_i \lt 1$, so the row-sum pages give that $I - B$ is invertible, that $\sum_{k} B^k = (I - B)^{-1}$, and that this inverse is nonnegative. Since $A^k = D B^k D^{-1}$ and $I - A = D (I - B) D^{-1}$, the matrix $I - A$ is invertible with $(I - A)^{-1} = D (I - B)^{-1} D^{-1} = \sum_{k} A^k \ge 0$.
-
-(3 implies 1.) With $\mathbf{1}$ the all-ones vector, $x = (I - A)^{-1} \mathbf{1} \ge 0$ satisfies $x - A x = \mathbf{1}$.
-
-(1 implies 2.) With $B$ as above, the maximal row sum $\theta$ of $B$ is below one, so $B$ has operator norm at most $\theta$ for the maximum norm, and $\rho(A) = \rho(B) \le \theta \lt 1$ because similar matrices have the same eigenvalues.
-
-(2 implies 3.) By Gelfand's formula $\lVert A^k \rVert^{1/k} \to \rho(A) \lt 1$, so the Neumann series converges absolutely; its sum $N$ satisfies $(I - A) N = N (I - A) = I$, and $N \ge 0$ as a limit of nonnegative matrices.
+- (1 implies 2.) Given $x \ge 0$ with $f = x - A x$ strictly positive in every coordinate, $x = f + A x$ is a nonnegative recycle balance with strictly positive forcing $f$; by [No nonnegative recycle balance at spectral radius at least one](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/no-nonnegative-recycle-balance-of-spectral-radius-ge-one.md), this forces $\rho(A) \lt 1$.
+- (2 implies 3 and Neumann series.) By [Neumann series under a spectral radius below one](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md), $\sum_{k \ge 0} A^k$ converges to $(I - A)^{-1}$, which is nonnegative as a limit of nonnegative partial sums.
+- (3 implies 2.) Direct from [A nonnegative inverse of I − B forces ρ(B) < 1](../../../Analysis/numerical-analysis/stationary-iterative-methods/regular-splittings-and-m-matrices/nonnegative-inverse-forces-spectral-radius-below-one.md).
+- (3 implies 1.) With $\mathbf{1}$ the all-ones vector, $x = (I - A)^{-1} \mathbf{1} \ge 0$ satisfies $x - A x = \mathbf{1}$, whose coordinates are all positive.
 
 ## Sources
 
