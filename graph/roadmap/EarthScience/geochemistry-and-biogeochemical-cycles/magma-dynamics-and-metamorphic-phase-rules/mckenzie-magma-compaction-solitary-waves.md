@@ -14,17 +14,17 @@ The theorem has three parts.
 
 1. **Dispersion.** Small perturbations $\phi=1+\epsilon e^{i(\kappa z-\omega t)}$ obey, to first order in $\epsilon$,
 
-$$\omega=\frac{n\kappa}{1+\kappa^2}.$$
+    $$\omega=\frac{n\kappa}{1+\kappa^2}.$$
 
-Waves much longer than $\delta_c$ travel kinematically at speed $n$, while shorter waves are slowed. The compaction length is therefore the dispersive length scale.
+    Waves much longer than $\delta_c$ travel kinematically at speed $n$, while shorter waves are slowed. The compaction length is therefore the dispersive length scale.
 
 2. **Solitary waves.** For every amplitude $A>1$ there is a unique speed $c>n$ such that
 
-$$\int_1^A\frac{c(s-1)-(s^n-1)}{s^n}\,ds=0,$$
+    $$\int_1^A\frac{c(s-1)-(s^n-1)}{s^n}\,ds=0,$$
 
-and a traveling wave $\phi=f(z-ct)$ that is unique up to translation, even about its maximum $f=A$, and satisfies $1<f\leq{A}$ and $f\to1$ exponentially as $|z-ct|\to\infty$. With $\xi=z-ct$, it satisfies
+    and a traveling wave $\phi=f(z-ct)$ that is unique up to translation, even about its maximum $f=A$, and satisfies $1<f\leq{A}$ and $f\to1$ exponentially as $|z-ct|\to\infty$. With $\xi=z-ct$, it satisfies
 
-$$\frac{1}{2}\left(f'\right)^2=\int_1^f\frac{c(s-1)-(s^n-1)}{c\,s^n}\,ds.$$
+    $$\frac{1}{2}\left(f'\right)^2=\int_1^f\frac{c(s-1)-(s^n-1)}{c\,s^n}\,ds.$$
 
 3. **Explicit case $n=3$.** The speed is $c=2A+1$. With the peak at $\xi=0$, the profile is given implicitly for $1<f\leq{A}$ by
 

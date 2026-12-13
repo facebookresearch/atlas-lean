@@ -10,15 +10,15 @@ The theorem has three parts.
 
 1. **Vialov steady profile.** Let $d=1$, let $M>0$ be constant and let $L>0$. The function
 
-$$H(x)=\left(\frac{2^nM}{\Gamma}\right)^{\frac{1}{2n+2}}L^{1/2}\left(1-\left(\frac{|x|}{L}\right)^{\frac{n+1}{n}}\right)^{\frac{n}{2n+2}},\qquad |x|\leq{L},$$
+    $$H(x)=\left(\frac{2^nM}{\Gamma}\right)^{\frac{1}{2n+2}}L^{1/2}\left(1-\left(\frac{|x|}{L}\right)^{\frac{n+1}{n}}\right)^{\frac{n}{2n+2}},\qquad |x|\leq{L},$$
 
-is the unique even function that is continuous on $[-L,L]$, $C^1$ on $(-L,L)$, satisfies $H(\pm{L})=0$ and has steady flux equal to the accumulation integrated from the divide:
+    is the unique even function that is continuous on $[-L,L]$, $C^1$ on $(-L,L)$, satisfies $H(\pm{L})=0$ and has steady flux equal to the accumulation integrated from the divide:
 
-$$-\Gamma H^{n+2}|H'|^{n-1}H'=Mx,\qquad |x|<L.$$
+    $$-\Gamma H^{n+2}|H'|^{n-1}H'=Mx,\qquad |x|<L.$$
 
 2. **Nye plastic profile.** If ice is perfectly plastic with yield stress $\tau_0>0$, so that $\rho gH|H'|=\tau_0$ on $0<|x|<L$ with $H(\pm{L})=0$, then
 
-$$H(x)=\sqrt{\frac{2\tau_0(L-|x|)}{\rho g}}.$$
+    $$H(x)=\sqrt{\frac{2\tau_0(L-|x|)}{\rho g}}.$$
 
 3. **Halfar similarity solution.** Let $M=0$, let $H_0,R_0>0$, and set $\beta=\frac{1}{(2n+1)d+n+1}$, $\alpha=d\beta$ and
 
