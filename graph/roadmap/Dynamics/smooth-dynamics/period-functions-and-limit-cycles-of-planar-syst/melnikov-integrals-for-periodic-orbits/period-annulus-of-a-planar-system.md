@@ -2,7 +2,7 @@
 
 For an autonomous equation $\dot x=f(x)$, let $D\subseteq\mathbb R^2$ be open and let $f:\mathbb R^2\to\mathbb R^2$ be $C^1$ on $D$. A _period annulus_ is an annular region $A\subseteq D$ filled by nonconstant periodic orbits of the equation: every $a\in A$ is the initial point of such an orbit, defined for all real times and with its entire range in $A$. Here annular means homeomorphic to the open circular annulus $\{x\in\mathbb R^2:1<\|x\|_2<2\}$.
 
-There is a period function $T:A\to\mathbb R$. For every $a\in A$ and every nonconstant periodic orbit $\gamma$ of the equation defined for all real times, with $\gamma(0)=a$ and its entire range in $A$, $T(a)$ is a period of $\gamma$ and its least positive return time to $a$, the time needed for the orbit through $a$ to make one circuit.
+There is a period function $T:A\to\mathbb R$. For every $a\in A$ and every nonconstant periodic orbit $\gamma$ of the equation defined for all real times, with $\gamma(0)=a$ and its entire range in $A$, $T(a)$ is a period of $\gamma$ and its least positive return time to $a$.
 
 ## Sources
 

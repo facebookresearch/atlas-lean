@@ -20,6 +20,12 @@ open Set
 open MathlibExt.Analysis.ODE.PlanarFlowStability
 open MathlibExt.Dynamics.PoincareBendixsonWanted.Dynamics
 
+/-- **Period annulus.** For `f : ℝ² → ℝ²` and `D, A ⊆ ℝ²`, the set `A` is a period annulus of
+`ẋ = f(x)` in `D` when `A ⊆ D`, `A` is homeomorphic to the open circular annulus
+`{x ∈ ℝ² | 1 < ‖x‖ < 2}` for the Euclidean norm, and every `a ∈ A` is the initial point of a
+nonconstant periodic integral curve of `f` defined on all of `ℝ`, with values in `D` and range
+in `A`.
+See Teschl, *Ordinary Differential Equations and Dynamical Systems*, §12.4, p. 324. -/
 def IsPeriodAnnulus (f : (ℝ × ℝ) → ℝ × ℝ) (D A : Set (ℝ × ℝ)) : Prop :=
   A ⊆ D ∧
     Nonempty (Homeomorph A {x : Plane // 1 < ‖x‖ ∧ ‖x‖ < 2}) ∧
@@ -32,7 +38,7 @@ annulus of `ẋ = f(x)` in `D` when `A ⊆ D`, `A` is homeomorphic to the open c
 annulus `{x : ℝ² | 1 < ‖x‖ < 2}`, and every `a ∈ A` is the initial point of a
 nonconstant periodic integral curve defined on all of `ℝ` whose range stays in `A`.
 There is a period function `T : A → ℝ`: for every such curve through `a`, `T(a)` is a
-period and the least positive return time to `a`, so it is the time for one circuit.
+period and the least positive return time to `a`.
 
 Source: Gerald Teschl, *Ordinary Differential Equations and Dynamical Systems*,
 AMS Graduate Studies in Mathematics 140, author's preliminary version, §12.4,
