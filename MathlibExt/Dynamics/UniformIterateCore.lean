@@ -17,9 +17,10 @@ import Mathlib.Topology.Sequences
 /-!
 # Uniform convergence of iterates and the persistent image
 
-The persistent image of a map is the intersection of the ranges of all its iterates. Uniform
-convergence forces every persistent point to be fixed. On a compact metric space it suffices
-in addition that the iterates be equicontinuous at those points, not everywhere in advance.
+The persistent image of a self-map of a metric space is the intersection of the ranges of its
+iterates. Uniform convergence of the iterates forces every persistent point to be fixed. For a
+continuous self-map of a compact metric space, the iterates converge uniformly if every persistent
+point is fixed and the iterates are equicontinuous there, testing nearby points in the whole space.
 -/
 
 public section
@@ -32,8 +33,9 @@ namespace MathlibExt.UniformIterateCore
 variable {X : Type*} [MetricSpace X] {f L : X → X}
 
 /-- **Uniform convergence of iterates fixes every point in all their images.**
-If the iterates of $f$ converge uniformly on $S$, then $f(y)=y$ for every point $y$ in all
-sets $f^n(S)$. The set need not be invariant, and continuity is not required.
+Let $f:X\to X$ be a self-map of a metric space and $S\subseteq X$. If its iterates converge
+uniformly on $S$, then $f(y)=y$ for every $y\in\bigcap_n f^n(S)$. The set need not be invariant,
+and continuity is not required.
 
 Source: proved here. -/
 theorem fixed_of_persistent_image {s : Set X}
@@ -107,8 +109,9 @@ theorem uniform_limit_iff_on_core [CompactSpace X] (hf : Continuous f) :
     linarith [hu N, bnd (p N) (hp N), bnd (q N) (hq N)]
 
 /-- **The uniform limit of continuous iterates retracts onto their persistent image.**
-If the powers of a continuous self-map $f$ converge uniformly to $L$, the image of $L$ equals
-$\bigcap_n f^n(X)$. The map $L$ is continuous and idempotent, and $L\circ f=f\circ L=L$.
+Let $f:X\to X$ be a continuous self-map of a metric space. If its iterates converge uniformly
+to $L$, the image of $L$ equals $\bigcap_n f^n(X)$. The map $L$ is continuous and idempotent,
+and $L\circ f=f\circ L=L$.
 No compactness is required for these conclusions.
 
 Source: proved here. -/
