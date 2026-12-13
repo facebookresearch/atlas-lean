@@ -466,9 +466,8 @@ $U_{z\varepsilon}(z, x, \varepsilon) < 0$ for every $z$, every $x \in \tilde X$ 
 $\varepsilon$; the supply function is $0$ off $\tilde X \times \tilde E$; and the law of
 $(x, \varepsilon)$ is the product of the laws with densities $f_x$ on $\tilde X$ and
 $f_\varepsilon$ on $\tilde E$. The densities enter only through that law: their
-differentiability and positivity are assumed, as on the page, but not used. The derivative is
-stated where the denominator is nonzero, as the implicit function theorem requires, since an
-interior optimum makes the denominator only nonpositive.
+differentiability, positivity and normalization to total mass $1$ are assumed, as on the page,
+but not used. The derivative is stated where the denominator is nonzero.
 
 Source's version: Heckman, Matzkin and Nesheim state the first-order condition (2.1) and, by the
 implicit function theorem, the derivative (2.2), which they argue is positive because
