@@ -109,9 +109,7 @@ plane. Every loop in `Γ` outside `R Γ` is contained in one such component. For
 number `n`, every family `U : Fin n → Domain` of pairwise distinct connected components of `S`,
 and every family `A : Fin n → Set Configuration` of measurable events,
 `Q (R Γ) {Ξ | ∀ i, restrictConfiguration (U i).val Ξ ∈ A i} = ∏ i, (P (U i)) (A i)`.
-The restriction retains exactly the loops contained in the component. Thus the kernel
-satisfies the conditional-probability integral identity and all finite component-product
-identities with the assigned laws. -/
+The restriction retains exactly the loops contained in the component. -/
 def HasRestriction (P : Domain → ProbabilityMeasure Configuration)
     (D V : Domain) : Prop :=
   Measurable (revealedLoops D.val V.val) ∧
