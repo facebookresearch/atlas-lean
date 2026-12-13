@@ -141,7 +141,7 @@ private lemma qDegree_reduced_monomial_le {R : Type*} [CommRing R] [Nontrivial R
       exact (ih _ hlt).trans ((digitSum_add_le hq t s).trans_eq (digitSum_blocks hq m e))
 
 /-- **Digit-sum degree under reduction.** For $q\ge2$ and $m\ge1$, taking the polynomial
-remainder modulo $X^{q^m}-X$ cannot increase $q$-degree.
+remainder modulo $X^{q^m}-X$ over a nontrivial commutative ring cannot increase $q$-degree.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
