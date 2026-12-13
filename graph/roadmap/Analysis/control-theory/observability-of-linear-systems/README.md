@@ -1,5 +1,6 @@
 # Observability of linear systems
 
+- [Two-point observation of periodic Schrödinger evolution](two-point-observation-of-periodic-schrodinger-evolution.md)
 - [Observability Gramian of a time-varying linear system](observability-gramian-time-varying.md)
 - [Observability of discrete-time linear systems over a finite horizon](observability-rank-condition-discrete-time.md)
 
