@@ -12,7 +12,7 @@ with the implicit constant allowed to depend on $k$.
 
 ## What would settle it
 
-An algorithm with running time $n^{\mathrm{poly}(k)}$ would answer the question positively. A conditional lower bound, for instance from the Exponential Time Hypothesis, ruling out time $n^{p(k)}$ for every polynomial $p$ would answer it negatively.
+An algorithm with running time $n^{\mathrm{poly}(k)}$ would answer the question positively. A conditional lower bound, for instance from the Satisfiability Hypothesis (Weak ETH; MIT Hardness Group, arXiv:2611.02650v2, unrefereed) following the late-2026 refutations of ETH (Mazor and Pass, ECCC TR26-347, unrefereed), ruling out time $n^{p(k)}$ for every polynomial $p$ would answer it negatively.
 
 ## Status
 
@@ -30,3 +30,5 @@ None.
 
 - M. Bentert, A. Nichterlein, M. Renken, P. Zschoche, "Using a Geometric Lens to Find k Disjoint Shortest Paths", ICALP 2021, DOI 10.4230/LIPIcs.ICALP.2021.26, arXiv:2007.12502v2.
 - W. Lochet, "A Polynomial Time Algorithm for the k-Disjoint Shortest Paths Problem", SODA 2021.
+- N. Mazor and R. Pass, "Counting from Geographic Information Retrieval: An Elementary Refutation of ETH", *ECCC* TR26-347 (November 2026, unrefereed), [ECCC TR26-347](https://eccc.weizmann.ac.il/report/2026/347/).
+- MIT Hardness Group, J. Brunner, E. D. Demaine, F. Frei, T. Gomez, M. Hecher, J. Li, J. Lynch, "ETH is Dead, Long Live SH", unrefereed preprint, [arXiv:2611.02650v2](https://arxiv.org/abs/2611.02650v2).
