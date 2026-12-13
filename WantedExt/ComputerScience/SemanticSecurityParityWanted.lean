@@ -24,7 +24,8 @@ open Cslib.Crypto.Framework
 open Cslib.Probability.PMF (uniformOfFintype)
 open scoped BigOperators
 
-/-- The uniform distribution on `L`-bit messages of parity `b`. Boolean addition is XOR. -/
+/-- For an integer $L \ge 1$ and a bit $b$, the uniform distribution on the messages
+$m \in \{0,1\}^L$ with $\bigoplus_i m_i = b$. -/
 noncomputable def uniformParity {L : ℕ} (hL : 1 ≤ L) (b : Bool) :
     PMF (Fin L → Bool) := by
   classical
@@ -35,17 +36,22 @@ noncomputable def uniformParity {L : ℕ} (hL : 1 ≤ L) (b : Bool) :
       simp⟩⟩
   exact (uniformOfFintype {m : Fin L → Bool // (∑ j, m j) = b}).map Subtype.val
 
-/-- Sample a uniform message, a hidden key, its encryption and the predictor's coins;
-output whether the ciphertext-only predictor recovers the message's parity. -/
+/-- For a symmetric cipher on the message space $\{0,1\}^L$, a distribution of random coins and an
+adversary $A$ that maps a ciphertext $c$ and coins $r$ to a bit $A(c, r)$, the parity experiment
+samples a uniform message $m \in \{0,1\}^L$, a key $k$ from the key distribution, a ciphertext $c$
+of $m$ under $\mathrm{Enc}_k$ and coins $r$, and outputs $1$ exactly when
+$A(c, r) = \bigoplus_i m_i$. -/
 noncomputable def parityExp {L : ℕ} {K C R : Type*}
     (S : SymmEncScheme (Fin L → Bool) K C) (coins : PMF R) (A : C → R → Bool) :
     PMF Bool :=
   (uniformOfFintype (Fin L → Bool)).bind fun m => S.gen.bind fun k =>
     (S.enc k m).bind fun c => coins.map fun r => decide (A c r = ∑ i, m i)
 
-/-- The Boneh–Shoup adversary submits independent uniform parity-zero and parity-one
-messages, then returns one invocation of the predictor on the challenge ciphertext.
-Both stages make no encryption-oracle query. -/
+/-- For $L \ge 1$, a distribution of random coins and an adversary $A$ that maps a ciphertext $c$
+and coins $r$ to a bit $A(c, r)$, this is the adversary for the one-time semantic-security game that
+samples a uniform message $m_0 \in \{0,1\}^L$ of parity $0$, an independent uniform message
+$m_1 \in \{0,1\}^L$ of parity $1$ and coins $r$, submits $(m_0, m_1)$ as its challenge pair without
+any encryption query, and outputs $A(c, r)$ on the challenge ciphertext $c$. -/
 noncomputable def toSSAdversary {L : ℕ} (hL : 1 ≤ L) {C R : Type*}
     (coins : PMF R) (A : C → R → Bool) :
     CPAAdversary (Fin L → Bool) C ((Fin L → Bool) × (Fin L → Bool) × R) where
@@ -62,11 +68,8 @@ parity-one message, both of length `L`, and outputs the predictor's parity guess
 
 Here Boneh–Shoup's `SSadv[B]` is `|Pr[W₀] - Pr[W₁]|`, represented by `advantage` between
 the two `cpaExp` worlds. The reduction makes zero oracle queries and calls `A` once.
-Besides that call, it samples two parity-conditioned messages and the coins of `A`;
-each message can be sampled by choosing `L - 1` uniform bits and setting the remaining
-bit to obtain its prescribed parity. Thus the overhead is linear in `L`. The framework
-has no running-time predicate; the explicit per-adversary reduction applies in particular
-to efficient predictors and supplies their comparable semantic-security adversary.
+Besides that call, it samples two parity-conditioned messages and the coins of `A`.
+The framework has no running-time predicate.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*,
 version 0.6 (2023), §2.2.2, Attack Game 2.1 and Definition 2.2. -/
