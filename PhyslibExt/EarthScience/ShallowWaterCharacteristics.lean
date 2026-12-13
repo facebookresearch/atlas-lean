@@ -125,6 +125,14 @@ lemma shallow_water_primitive_iff_quasilinear
 
 /-! ## B. Characteristic speeds and directions -/
 
+/-- The characteristic polynomial of the primitive coefficient matrix
+`!![u, h; g, u]` is `X ^ 2 - (u + u) X + (u * u - h * g)`. -/
+private lemma shallowWaterPrimitiveMatrix_charpoly (g h u : ℝ) :
+    (shallowWaterPrimitiveMatrix g h u).charpoly
+      = X ^ 2 - C (u + u) * X + C (u * u - h * g) := by
+  unfold shallowWaterPrimitiveMatrix
+  rw [Matrix.charpoly_fin_two, Matrix.trace_fin_two_of, Matrix.det_fin_two_of]
+
 /-- Characteristic speeds. If `0 ≤ g * h` (in particular for positive
 gravity and depth), the real roots of the characteristic polynomial
 of the primitive coefficient matrix, counted with multiplicity, are
@@ -132,16 +140,11 @@ exactly `u - √(g h)` and `u + √(g h)`. -/
 theorem shallow_water_characteristic_speeds {g h u : ℝ} (hgh : 0 ≤ g * h) :
     (shallowWaterPrimitiveMatrix g h u).charpoly.roots =
       {u - √(g * h), u + √(g * h)} := by
-  unfold shallowWaterPrimitiveMatrix
   set s : ℝ := √(g * h) with hs
   have hsq_mul : s * s = g * h := Real.mul_self_sqrt hgh
   have hmul : (u - s) * (u + s) = u * u - h * g := by
     linear_combination -hsq_mul
   have hsum : (u - s) + (u + s) = u + u := by ring
-  have hchar : (!![u, h; g, u] : Matrix (Fin 2) (Fin 2) ℝ).charpoly
-      = Polynomial.X ^ 2 - Polynomial.C (u + u) * Polynomial.X
-        + Polynomial.C (u * u - h * g) := by
-    rw [Matrix.charpoly_fin_two, Matrix.trace_fin_two_of, Matrix.det_fin_two_of]
   have hCadd : (Polynomial.C (u - s) : ℝ[X]) + Polynomial.C (u + s)
       = Polynomial.C (u + u) := by
     rw [← Polynomial.C_add, hsum]
@@ -156,17 +159,26 @@ theorem shallow_water_characteristic_speeds {g h u : ℝ} (hgh : 0 ≤ g * h) :
           + Polynomial.C (u - s) * Polynomial.C (u + s) := by ring
       _ = Polynomial.X ^ 2 - Polynomial.C (u + u) * Polynomial.X
           + Polynomial.C (u * u - h * g) := by rw [hCadd, hCmul]
-  have hcharfac : (!![u, h; g, u] : Matrix (Fin 2) (Fin 2) ℝ).charpoly
-      = (Polynomial.X - Polynomial.C (u - s)) * (Polynomial.X - Polynomial.C (u + s)) := by
-    rw [hchar, ← hfac]
   have hne1 : (Polynomial.X - Polynomial.C (u - s) : ℝ[X]) ≠ 0 :=
     Polynomial.X_sub_C_ne_zero _
   have hne2 : (Polynomial.X - Polynomial.C (u + s) : ℝ[X]) ≠ 0 :=
     Polynomial.X_sub_C_ne_zero _
   have hne : (Polynomial.X - Polynomial.C (u - s)) * (Polynomial.X - Polynomial.C (u + s))
       ≠ 0 := mul_ne_zero hne1 hne2
-  rw [hcharfac, Polynomial.roots_mul hne, Polynomial.roots_X_sub_C, Polynomial.roots_X_sub_C]
+  rw [shallowWaterPrimitiveMatrix_charpoly, ← hfac, Polynomial.roots_mul hne,
+    Polynomial.roots_X_sub_C, Polynomial.roots_X_sub_C]
   rfl
+
+/-- Right-eigenvector relation for a square root `s` of `g * h`: if `s * s = g * h`,
+the primitive coefficient matrix maps `(h, s)` to `(u + s) • (h, s)`. -/
+private lemma shallowWaterPrimitiveMatrix_mulVec_eigen {g h u s : ℝ} (hs : s * s = g * h) :
+    shallowWaterPrimitiveMatrix g h u *ᵥ ![h, s] = (u + s) • ![h, s] := by
+  unfold shallowWaterPrimitiveMatrix
+  rw [Matrix.smul_vec2]
+  simp only [Matrix.cons_mulVec, Matrix.empty_mulVec, Matrix.vec2_dotProduct', smul_eq_mul]
+  refine Matrix.vec2_eq ?_ ?_
+  · ring
+  · linear_combination -hs
 
 /-- Characteristic directions. If `0 ≤ g * h`, the vectors
 `(h, √(g h))` and `(h, -√(g h))` satisfy the right-eigenvector
@@ -180,25 +192,11 @@ lemma shallow_water_characteristic_eigenvectors {g h u : ℝ}
         (u + √(g * h)) • ![h, √(g * h)] ∧
       shallowWaterPrimitiveMatrix g h u *ᵥ ![h, -√(g * h)] =
         (u - √(g * h)) • ![h, -√(g * h)] := by
-  unfold shallowWaterPrimitiveMatrix
   have hsq : √(g * h) * √(g * h) = g * h := Real.mul_self_sqrt hgh
-  constructor
-  · ext i
-    fin_cases i
-    · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.of_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.mk_zero, Pi.smul_apply, smul_eq_mul]
-      ring
-    · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.of_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.mk_one, Pi.smul_apply, smul_eq_mul]
-      linear_combination -hsq
-  · ext i
-    fin_cases i
-    · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.of_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.mk_zero, Pi.smul_apply, smul_eq_mul]
-      ring
-    · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.of_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.mk_one, Pi.smul_apply, smul_eq_mul]
-      linear_combination -hsq
+  have hsq_neg : -√(g * h) * -√(g * h) = g * h := by rw [neg_mul_neg, hsq]
+  refine ⟨shallowWaterPrimitiveMatrix_mulVec_eigen (s := √(g * h)) hsq, ?_⟩
+  rw [sub_eq_add_neg]
+  exact shallowWaterPrimitiveMatrix_mulVec_eigen (s := -√(g * h)) hsq_neg
 
 /-- Distinct speeds exactly at positive depth. For positive gravity and
 nonnegative depth, the two characteristic speeds are distinct (the
@@ -236,23 +234,18 @@ hyperbolic there. -/
 lemma shallow_water_no_real_characteristic_speeds {g h u : ℝ}
     (hgh : g * h < 0) :
     (shallowWaterPrimitiveMatrix g h u).charpoly.roots = 0 := by
-  unfold shallowWaterPrimitiveMatrix
-  have hchar : (!![u, h; g, u] : Matrix (Fin 2) (Fin 2) ℝ).charpoly
-      = Polynomial.X ^ 2 - Polynomial.C (u + u) * Polynomial.X
-        + Polynomial.C (u * u - h * g) := by
-    rw [Matrix.charpoly_fin_two, Matrix.trace_fin_two_of, Matrix.det_fin_two_of]
-  have hne : (!![u, h; g, u] : Matrix (Fin 2) (Fin 2) ℝ).charpoly ≠ 0 :=
+  have hne : (shallowWaterPrimitiveMatrix g h u).charpoly ≠ 0 :=
     (Matrix.charpoly_monic _).ne_zero
   rw [Multiset.eq_zero_iff_forall_notMem]
   intro x hx
   rw [Polynomial.mem_roots hne] at hx
-  have heval : Polynomial.eval x (!![u, h; g, u] : Matrix (Fin 2) (Fin 2) ℝ).charpoly
+  have heval : Polynomial.eval x (shallowWaterPrimitiveMatrix g h u).charpoly
       = (x - u) ^ 2 - g * h := by
-    rw [hchar]
+    rw [shallowWaterPrimitiveMatrix_charpoly]
     simp only [Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul,
       Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C]
     ring
-  have hpos : 0 < Polynomial.eval x (!![u, h; g, u] : Matrix (Fin 2) (Fin 2) ℝ).charpoly := by
+  have hpos : 0 < Polynomial.eval x (shallowWaterPrimitiveMatrix g h u).charpoly := by
     rw [heval]
     have hsq : (0 : ℝ) ≤ (x - u) ^ 2 := sq_nonneg _
     have hneg : (0 : ℝ) < -(g * h) := neg_pos.mpr hgh
