@@ -19,7 +19,8 @@ namespace CutFair
 open Finset
 
 /-- **Moving the start across a block reverses exactly the cross-block comparisons.**
-Prices are supplied symmetrically on the two ends of each comparison. Its price
+On a finite cyclic key order, prices are supplied symmetrically on the two ends of each
+comparison. Its price
 is charged once when one end belongs to the displaced block and the other does
 not. Translating the block varies the hidden start while preserving its shape.
 
@@ -63,7 +64,8 @@ private theorem mixed {I : Type*} [AddCommGroup I] [Fintype I] [DecidableEq I] (
     sum_add_distrib]; dsimp [f]; rw [sym (s+b) (s+a)]; ring
 
 /-- **The averaged price schedule is a competitor with the same chord inventory.**
-Its price on a pair depends only on the displacement between the two endpoints.
+On a finite cyclic key order, its price on a pair depends only on the displacement between the two
+endpoints.
 For every prescribed displacement the total assigned price is unchanged.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
