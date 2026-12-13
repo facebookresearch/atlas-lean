@@ -18,8 +18,8 @@ time `b > 0` followed by a strict local maximum at a later time `a > b`.
 Then `z` has no bounce: there is a time `τ* ∈ [0, ∞]` such that every strict
 local maximum of `z` in `(0, ∞)` lies in `(0, τ*]` and every strict local
 minimum lies in `[τ*, ∞)`. The possible shapes of `z` on `[0, ∞)` are
-therefore monotone, fall-then-rise, rise-then-fall, or rise-fall-rise about
-ordered turning times, but never fall-rise-fall.
+monotone, fall-then-rise, rise-then-fall, or rise-fall-rise about ordered
+turning times.
 
 Source: Y. Yamamoto et al., "Tumour and immune cell dynamics explain the PSA
 bounce after prostate cancer brachytherapy", British Journal of Cancer (2016),
@@ -46,8 +46,8 @@ namespace WantedExt.Biology.MarkerNoBounceRadiationWanted
 open Set Filter Topology
 open scoped Topology
 
-/-- Marker input `h(t) = (p + s e^{-lam t}) x(t)`: production by the tumour at
-rate `p x` plus release by radiation-killed cells at rate `s e^{-lam t} x`. -/
+/-- For real numbers $p$, $s$, $\lambda$ and a function $x : \mathbb{R} \to \mathbb{R}$, the marker
+input at time $t \in \mathbb{R}$ is $h(t) = (p + s e^{-\lambda t})\, x(t)$. -/
 noncomputable def markerInput (p s lam : ℝ) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
   (p + s * Real.exp (-lam * t)) * x t
 
@@ -61,8 +61,7 @@ every strict local minimum lies in `[τ*, ∞)`; in particular no strict local
 minimum at `b > 0` is followed by a strict local maximum at `a > b` (no
 bounce). Moreover `z` on `[0, ∞)` is monotone, or falls then rises about a
 turning time `c ≥ 0`, or rises then falls about a turning time `c ≥ 0`, or
-rises, falls and rises again about ordered turning times `0 ≤ c₁ ≤ c₂`;
-in particular it never falls, rises and falls again.
+rises, falls and rises again about ordered turning times `0 ≤ c₁ ≤ c₂`.
 
 Source: Y. Yamamoto et al., British Journal of Cancer (2016),
 https://doi.org/10.1038/bjc.2016.171, Equations (1a) and (3) with the immune
