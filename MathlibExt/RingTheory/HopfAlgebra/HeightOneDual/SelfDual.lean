@@ -91,8 +91,9 @@ In particular this sends the image of the distinguished generator to its negativ
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 13, printed p. 292, for the prime-field truncated-polynomial half. This is the
-antipode check with the even-generator or characteristic-two convention. -/
+§3.C, Exercise 13, printed p. 292, for the prime-field truncated-polynomial half. This antipode
+check over a field of characteristic $p$ is derived here, with the even-generator or
+characteristic-two convention. -/
 lemma selfDual_antipode (x : A) : selfDual K p (HopfAlgebra.antipode K x) =
     HopfAlgebra.antipode K (selfDual K p x) := by
   have eq : (selfDual K p).toAlgEquiv.toAlgHom.comp (HopfAlgebra.antipodeAlgHom K A) =

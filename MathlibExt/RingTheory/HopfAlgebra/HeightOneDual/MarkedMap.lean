@@ -44,7 +44,7 @@ generator or in characteristic two.
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
 §3.C, Exercise 13, printed p. 292, for the prime-field truncated-polynomial half. This
-primitive generator of the dual is identified here. -/
+primitive generator of the dual is derived here, over a field of characteristic $p$. -/
 lemma comul_reader : Bialgebra.comulAlgHom K D (reader K p 1) =
     reader K p 1 ⊗ₜ[K] 1 + 1 ⊗ₜ[K] reader K p 1 := by
   let f := reader K p 1
