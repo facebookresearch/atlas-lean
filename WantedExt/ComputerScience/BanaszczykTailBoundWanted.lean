@@ -29,10 +29,6 @@ finite-dimensional real inner-product space `E` of dimension `n = finrank ℝ E`
 `{x ∈ L - v : ‖x‖ > c * s * √n}` is strictly less than
 `(c * √(2πe) * e^(-πc²))^n` times the zero-centered mass of `L`.
 At $c = 1$ the factor is below $(1/4)^n$ for $n \ge 1$.
-Banaszczyk (1993, Lemma 1.5) proves this bound for `v ∈ L` and, for arbitrary
-`v`, with an extra factor `2` on the right; the factor-free form for every shift
-stated here follows from the two steps of the proof sketch, both of which hold
-for every `v`.
 
 Sources: W. Banaszczyk, "New Bounds in Some Transference Theorems in the Geometry of
 Numbers", Mathematische Annalen 296, 1993; D. Micciancio and O. Regev,
