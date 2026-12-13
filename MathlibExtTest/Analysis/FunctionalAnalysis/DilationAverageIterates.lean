@@ -30,14 +30,14 @@ example {X : Type*} [MetricSpace X] [CompactSpace X] (F : ℕ → C(X, ℂ)) (g 
 example : let a : I := ⟨1/2, by constructor <;> norm_num⟩
     let μ := Measure.dirac a
     (∀ f : C(I, ℝ), Tendsto (fun n : ℕ => (dilationAverage μ)^[n] f) atTop
-      (𝓝 (ContinuousMap.const I (f 0)))) ∧ ∀ n : ℕ, ¬ ∀ f : C(I, ℝ), ‖f‖ ≤ 1 →
-        ∀ x, |(dilationAverage μ)^[n] f x - f 0| ≤ 1 := by
+      (𝓝 (ContinuousMap.const I (f 0)))) ∧ ∀ (n : ℕ) (B : ℝ),
+      (∀ f : C(I, ℝ), ‖f‖ ≤ 1 → ∀ x, |(dilationAverage μ)^[n] f x - f 0| ≤ B) ↔ 2 ≤ B := by
   intro a μ
   have ha : a ≠ 0 := by intro he; have hh := congrArg Subtype.val he; norm_num [a] at hh
   constructor
   · apply (tendsto_iterate_dilationAverage_iff μ).mpr
     norm_num [μ, integral_dirac, a]
-  · intro n; rw [iterate_dilationAverage_bound_iff]; norm_num [μ, measureReal_def,
+  · intro n B; rw [iterate_dilationAverage_bound_iff]; norm_num [μ, measureReal_def,
       Measure.dirac_apply, indicator_apply, ha]
 
 -- Pure dilation by one does not have the asserted convergence on all continuous functions.
