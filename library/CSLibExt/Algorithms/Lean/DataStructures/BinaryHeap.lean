@@ -131,46 +131,48 @@ def smallerChild {α : Type u} [LinearOrder α]
   else
     none
 
+/-- **Cases of the smaller child.** Let $a$ be an array over a linearly ordered type and $i$ an
+index with children $\ell = 2i + 1$ and $r = 2i + 2$. If $c$ is the smaller child of $i$ in $a$,
+then $\ell < |a|$, and either $c = \ell$ and $a_r < a_\ell$ fails whenever $r < |a|$, or
+$r < |a|$, $c = r$ and $a_r < a_\ell$. -/
+private theorem smallerChild_cases_of_eq_some {α : Type u} [LinearOrder α]
+    {a : Array α} {i c : Nat} (h : smallerChild a i = some c) :
+    ∃ hl : heapLeft i < a.size,
+      (c = heapLeft i ∧ ∀ hr : heapRight i < a.size, ¬a[heapRight i] < a[heapLeft i]) ∨
+      (∃ hr : heapRight i < a.size, c = heapRight i ∧ a[heapRight i] < a[heapLeft i]) := by
+  unfold smallerChild at h
+  split at h
+  · rename_i hl
+    split at h
+    · rename_i hr
+      split at h <;> simp only [Option.some.injEq] at h <;> subst c
+      · rename_i hlt
+        exact ⟨hl, .inr ⟨hr, rfl, hlt⟩⟩
+      · rename_i hnot
+        exact ⟨hl, .inl ⟨rfl, fun _ => hnot⟩⟩
+    · rename_i hnr
+      simp only [Option.some.injEq] at h
+      subst c
+      exact ⟨hl, .inl ⟨rfl, fun hr => absurd hr hnr⟩⟩
+  · contradiction
+
 private theorem smallerChild_parent {α : Type u} [LinearOrder α]
     (a : Array α) (i c : Nat)
     (h : smallerChild a i = some c) : heapParent c = i := by
-  unfold smallerChild at h
-  split at h
-  · split at h
-    · split at h
-      · simp only [Option.some.injEq] at h
-        subst c
-        exact heapParent_right i
-      · simp only [Option.some.injEq] at h
-        subst c
-        exact heapParent_left i
-    · simp only [Option.some.injEq] at h
-      subst c
-      exact heapParent_left i
-  · contradiction
+  obtain ⟨_, ⟨rfl, _⟩ | ⟨_, rfl, _⟩⟩ := smallerChild_cases_of_eq_some h
+  · exact heapParent_left i
+  · exact heapParent_right i
 
 /-- **The smaller child has a larger index.** For every array $a$ over a linearly ordered type
 and all indices $i$ and $c$, if $c$ is the smaller child of $i$ in $a$, then $i < c$. -/
 theorem smallerChild_gt {α : Type u} [LinearOrder α]
     (a : Array α) (i c : Nat)
     (h : smallerChild a i = some c) : i < c := by
-  unfold smallerChild at h
-  split at h
-  · split at h
-    · split at h
-      · simp only [Option.some.injEq] at h
-        subst c
-        unfold heapRight
-        omega
-      · simp only [Option.some.injEq] at h
-        subst c
-        unfold heapLeft
-        omega
-    · simp only [Option.some.injEq] at h
-      subst c
-      unfold heapLeft
-      omega
-  · contradiction
+  obtain ⟨_, ⟨rfl, _⟩ | ⟨_, rfl, _⟩⟩ := smallerChild_cases_of_eq_some h
+  · unfold heapLeft
+    omega
+  · unfold heapRight
+    omega
 
 /-- **The smaller child is a valid index.** For every array $a$ over a linearly ordered type and
 all indices $i$ and $c$, if $c$ is the smaller child of $i$ in $a$, then $c$ is less than the
@@ -178,41 +180,22 @@ length $|a|$ of $a$. -/
 theorem smallerChild_valid {α : Type u} [LinearOrder α]
     (a : Array α) (i c : Nat)
     (h : smallerChild a i = some c) : c < a.size := by
-  unfold smallerChild at h
-  split at h
-  · split at h
-    · split at h <;> simp only [Option.some.injEq] at h <;> subst c <;>
-        assumption
-    · simp only [Option.some.injEq] at h
-      subst c
-      assumption
-  · contradiction
+  obtain ⟨hl, ⟨rfl, _⟩ | ⟨hr, rfl, _⟩⟩ := smallerChild_cases_of_eq_some h
+  · exact hl
+  · exact hr
 
 private theorem smallerChild_le {α : Type u} [LinearOrder α]
     (a : Array α) (i c : Nat)
     (h : smallerChild a i = some c) (j : Nat) (hj : j < a.size)
     (hjpos : 0 < j) (hp : heapParent j = i) :
     a[c]'(smallerChild_valid a i c h) ≤ a[j] := by
-  unfold smallerChild at h
-  split at h
-  · split at h
-    · split at h
-      · simp only [Option.some.injEq] at h
-        subst c
-        rcases eq_left_or_right i j hjpos hp with rfl | rfl
-        · exact le_of_lt ‹a[heapRight i] < a[heapLeft i]›
-        · exact le_rfl
-      · simp only [Option.some.injEq] at h
-        subst c
-        rcases eq_left_or_right i j hjpos hp with rfl | rfl
-        · exact le_rfl
-        · exact le_of_not_gt ‹¬a[heapRight i] < a[heapLeft i]›
-    · simp only [Option.some.injEq] at h
-      subst c
-      rcases eq_left_or_right i j hjpos hp with rfl | rfl
-      · exact le_rfl
-      · omega
-  · contradiction
+  obtain ⟨_, ⟨rfl, hnot⟩ | ⟨_, rfl, hlt⟩⟩ := smallerChild_cases_of_eq_some h
+  · rcases eq_left_or_right i j hjpos hp with rfl | rfl
+    · exact le_rfl
+    · exact le_of_not_gt (hnot hj)
+  · rcases eq_left_or_right i j hjpos hp with rfl | rfl
+    · exact le_of_lt hlt
+    · exact le_rfl
 
 /-- **Sift-up.** Given an array $a$ of length $|a|$ over a linearly ordered type, indexed from $0$,
 and an index $i$, the sift-up of $a$ from $i$ is defined by recursion on $i$. If $i = 0$ or
@@ -776,34 +759,6 @@ def MinHeap.extractTail {α : Type u} [LinearOrder α]
       siftDown_ordered moved 0
         (moveLastToRoot_siftDownReady h.data h.ordered htwo)⟩
 
-private theorem MinHeap.extractTail_elements {α : Type u} [LinearOrder α]
-    (h : MinHeap α) (hne : 0 < h.data.size) :
-    (h.extractTail hne).elements = h.elements.erase (h.data[0]'hne) := by
-  unfold MinHeap.extractTail
-  split
-  · have hlist : h.data.toList = [h.data[0]'hne] := by
-      apply List.ext_get
-      · simp
-        omega
-      · intro i hi₁ hi₂
-        have hi : i = 0 := by
-          simp at hi₂
-          omega
-        subst i
-        simp [Array.getElem_toList]
-    change ((#[] : Array α).toList : Multiset α) =
-      (↑h.data.toList : Multiset α).erase (h.data[0]'hne)
-    rw [hlist]
-    simp
-  · have hp := (siftDown_perm (moveLastToRoot h.data hne) 0).toList
-    have hm :
-        (↑(siftDown (moveLastToRoot h.data hne) 0).toList : Multiset α) =
-        (↑(moveLastToRoot h.data hne).toList : Multiset α) :=
-      Multiset.coe_eq_coe.mpr hp
-    change (↑(siftDown (moveLastToRoot h.data hne) 0).toList : Multiset α) =
-      (↑h.data.toList : Multiset α).erase (h.data[0]'hne)
-    exact hm.trans (moveLastToRoot_elements h.data hne)
-
 private theorem MinHeap.extractTail_cons_elements {α : Type u} [LinearOrder α]
     (h : MinHeap α) (hne : 0 < h.data.size) :
     h.data[0]'hne ::ₘ (h.extractTail hne).elements = h.elements := by
@@ -827,6 +782,11 @@ private theorem MinHeap.extractTail_cons_elements {α : Type u} [LinearOrder α]
     have hmove := moveLastToRoot_cons_perm h.data hne
     apply Multiset.coe_eq_coe.mpr
     exact (List.Perm.cons _ hsift).trans hmove
+
+private theorem MinHeap.extractTail_elements {α : Type u} [LinearOrder α]
+    (h : MinHeap α) (hne : 0 < h.data.size) :
+    (h.extractTail hne).elements = h.elements.erase (h.data[0]'hne) := by
+  rw [← h.extractTail_cons_elements hne, Multiset.erase_cons_head]
 
 /-- **Extracting the minimum of a binary min-heap.** For a binary min-heap $h$ over a linearly
 ordered type, extraction returns nothing when the level-order array of $h$ is empty. Otherwise it

@@ -212,20 +212,10 @@ public theorem mem_insert {α : Type u} [LinearOrder α] {x y : α}
   induction tree with
   | nil => simp [insert]
   | node key left right ihLeft ihRight =>
-    by_cases hxKey : x < key
+    rcases lt_trichotomy x key with hxKey | rfl | hKeyX
     · simp [insert, hxKey, ihLeft, or_assoc, or_left_comm]
-    · by_cases hKeyX : key < x
-      · simp [insert, hxKey, hKeyX, ihRight, or_left_comm]
-      · have hxEq : x = key := le_antisymm (le_of_not_gt hKeyX) (le_of_not_gt hxKey)
-        subst x
-        have hKeyKey : ¬key < key := lt_irrefl key
-        rw [insert]
-        simp only [hKeyKey, ite_false]
-        constructor
-        · exact Or.inr
-        · rintro (rfl | hy)
-          · exact Or.inr (Or.inl rfl)
-          · exact hy
+    · simp [insert, lt_irrefl, or_left_comm]
+    · simp [insert, not_lt_of_gt hKeyX, hKeyX, ihRight, or_left_comm]
 
 /-- **Binary search tree insertion preserves order.** Let $\alpha$ be a linearly ordered type.
 For every key $x \in \alpha$ and every ordered binary tree $T$ over $\alpha$, the tree obtained
@@ -243,6 +233,12 @@ public theorem ordered_insert {α : Type u} [LinearOrder α] {x : α}
       exact ⟨hLeft, ihRight hRight, hAllLeft, all_insert hKeyX hAllRight⟩
     · exact hTree
 
+/-- If every key of a binary tree satisfies $p$ and $x$ does not satisfy $p$, then $x$ is not a
+member of the tree. -/
+private theorem not_mem_of_all {α : Type u} {p : α → Prop} {tree : BinaryTree α} {x : α}
+    (hAll : All p tree) (hx : ¬ p x) : x ∉ tree :=
+  fun hxMem => hx (all_iff_forall_mem.mp hAll x hxMem)
+
 /-- **Search in a binary search tree is correct.** For a linearly ordered type $\alpha$, a key
 $x \in \alpha$ and a binary tree $t$ with keys in $\alpha$ that is ordered (recursively, every
 key in the left subtree of a node is strictly smaller than the node's key and every key in its
@@ -255,22 +251,12 @@ public theorem contains_eq_true_iff {α : Type u} [LinearOrder α] {x : α}
   | nil => simp [contains]
   | node key left right ihLeft ihRight =>
     rcases hTree with ⟨hLeft, hRight, hAllLeft, hAllRight⟩
-    by_cases hxKey : x < key
-    · have hxNotRight : ¬x ∈ right := by
-        intro hxRight
-        have hKeyX := (all_iff_forall_mem.mp hAllRight) x hxRight
-        exact lt_asymm hxKey hKeyX
+    rcases lt_trichotomy x key with hxKey | rfl | hKeyX
+    · have hxNotRight := not_mem_of_all hAllRight (not_lt_of_gt hxKey)
       simp [contains, hxKey, ihLeft hLeft, hxNotRight, ne_of_lt hxKey]
-    · by_cases hKeyX : key < x
-      · have hxNotLeft : ¬x ∈ left := by
-          intro hxLeft
-          have hxKey' := (all_iff_forall_mem.mp hAllLeft) x hxLeft
-          exact lt_asymm hKeyX hxKey'
-        simp [contains, hxKey, hKeyX, ihRight hRight, hxNotLeft, ne_of_gt hKeyX]
-      · have hxEq : x = key := le_antisymm (le_of_not_gt hKeyX) (le_of_not_gt hxKey)
-        subst x
-        have hKeyKey : ¬key < key := lt_irrefl key
-        simp [contains, hKeyKey]
+    · simp [contains, lt_irrefl]
+    · have hxNotLeft := not_mem_of_all hAllLeft (not_lt_of_gt hKeyX)
+      simp [contains, not_lt_of_gt hKeyX, hKeyX, ihRight hRight, hxNotLeft, ne_of_gt hKeyX]
 
 /-- **The inorder traversal of an ordered binary tree is strictly increasing.** Let $\alpha$ be
 a linearly ordered type. If a binary tree $T$ over $\alpha$ is ordered, then in the inorder
@@ -340,23 +326,14 @@ public theorem numNodes_insert_of_mem {α : Type u} [LinearOrder α] {x : α}
   | nil => simp at hx
   | node key left right ihLeft ihRight =>
     rcases hTree with ⟨hLeft, hRight, hAllLeft, hAllRight⟩
-    by_cases hxKey : x < key
+    rcases lt_trichotomy x key with hxKey | rfl | hKeyX
     · have hxLeft : x ∈ left := by
-        rcases hx with hxLeft | hxEq | hxRight
-        · exact hxLeft
-        · exact (ne_of_lt hxKey hxEq).elim
-        · have hKeyX := (all_iff_forall_mem.mp hAllRight) x hxRight
-          exact (lt_asymm hxKey hKeyX).elim
+        simpa [ne_of_lt hxKey, not_mem_of_all hAllRight (not_lt_of_gt hxKey)] using hx
       simp [insert, hxKey, ihLeft hLeft hxLeft]
-    · by_cases hKeyX : key < x
-      · have hxRight : x ∈ right := by
-          rcases hx with hxLeft | hxEq | hxRight
-          · have hxKey' := (all_iff_forall_mem.mp hAllLeft) x hxLeft
-            exact (lt_asymm hKeyX hxKey').elim
-          · exact (ne_of_gt hKeyX hxEq).elim
-          · exact hxRight
-        simp [insert, hxKey, hKeyX, ihRight hRight hxRight]
-      · simp [insert, hxKey, hKeyX]
+    · simp [insert, lt_irrefl]
+    · have hxRight : x ∈ right := by
+        simpa [ne_of_gt hKeyX, not_mem_of_all hAllLeft (not_lt_of_gt hKeyX)] using hx
+      simp [insert, not_lt_of_gt hKeyX, hKeyX, ihRight hRight hxRight]
 
 /-- **Inserting an absent key into a binary search tree adds one node.** Let the keys be
 linearly ordered. For every binary tree $T$ and every key $x$ that does not lie in $T$, the tree
@@ -367,16 +344,14 @@ public theorem numNodes_insert_of_not_mem {α : Type u} [LinearOrder α] {x : α
   induction tree with
   | nil => simp [insert]
   | node key left right ihLeft ihRight =>
-    by_cases hxKey : x < key
+    rcases lt_trichotomy x key with hxKey | rfl | hKeyX
     · have hxLeft : ¬x ∈ left := fun h => hx (Or.inl h)
       simp [insert, hxKey, ihLeft hxLeft, Nat.add_assoc, Nat.add_comm,
         Nat.add_left_comm]
-    · by_cases hKeyX : key < x
-      · have hxRight : ¬x ∈ right := fun h => hx (Or.inr (Or.inr h))
-        simp [insert, hxKey, hKeyX, ihRight hxRight, Nat.add_assoc, Nat.add_comm,
-          Nat.add_left_comm]
-      · have hxEq : x = key := le_antisymm (le_of_not_gt hKeyX) (le_of_not_gt hxKey)
-        exact (hx (Or.inr (Or.inl hxEq))).elim
+    · exact (hx (Or.inr (Or.inl rfl))).elim
+    · have hxRight : ¬x ∈ right := fun h => hx (Or.inr (Or.inr h))
+      simp [insert, not_lt_of_gt hKeyX, hKeyX, ihRight hxRight, Nat.add_assoc, Nat.add_comm,
+        Nat.add_left_comm]
 
 /-- **Rank counts the smaller inorder entries.** For a linearly ordered type $\alpha$, a key
 $x \in \alpha$ and a binary tree $t$ with keys in $\alpha$, the rank of $x$ in $t$ equals the

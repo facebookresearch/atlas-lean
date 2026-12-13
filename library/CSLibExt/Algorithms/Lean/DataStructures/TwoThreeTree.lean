@@ -302,6 +302,18 @@ public theorem all_iff_forall_flatten {p : α → Prop} {h : Nat} {t : Tree α h
   · intro hforall y hy
     exact hforall y (mem_flatten.mpr hy)
 
+/-- In a preordered type, if the lists `L` and `R` are strictly increasing, every element of `L`
+is below `a` and every element of `R` is above `a`, then `L ++ a :: R` is strictly increasing. -/
+private theorem pairwise_lt_append_cons [Preorder α] {L R : List α} {a : α}
+    (hL : L.Pairwise (· < ·)) (hR : R.Pairwise (· < ·)) (hLa : ∀ y ∈ L, y < a)
+    (haR : ∀ y ∈ R, a < y) : (L ++ a :: R).Pairwise (· < ·) := by
+  rw [List.pairwise_append]
+  refine ⟨hL, List.pairwise_cons.2 ⟨haR, hR⟩, ?_⟩
+  intro y hy z hz
+  rcases List.mem_cons.mp hz with rfl | hz
+  · exact hLa y hy
+  · exact lt_trans (hLa y hy) (haR z hz)
+
 /-- **Inorder traversal of an ordered 2-3 tree is strictly increasing.** Let $\alpha$ be a
 linearly ordered type. For every natural number $h$ and every ordered 2-3 tree $t$ over $\alpha$
 of height $h$, the flattening (inorder traversal) of $t$ is strictly increasing: whenever a key
@@ -314,44 +326,25 @@ public theorem ordered_flatten_pairwise [LinearOrder α] {h : Nat} {t : Tree α 
     obtain ⟨hOl, hOr, hAl, hAr⟩ := hOrd
     have hBl : ∀ y ∈ flatten l, y < a := all_iff_forall_flatten.mp hAl
     have hBr : ∀ y ∈ flatten r, a < y := all_iff_forall_flatten.mp hAr
-    rw [flatten_node2, List.pairwise_append]
-    refine ⟨ihl hOl, ?_, ?_⟩
-    · rw [List.pairwise_cons]
-      exact ⟨hBr, ihr hOr⟩
-    · intro y hy z hz
-      rcases List.mem_cons.mp hz with rfl | hz
-      · exact hBl y hy
-      · exact lt_trans (hBl y hy) (hBr z hz)
+    rw [flatten_node2]
+    exact pairwise_lt_append_cons (ihl hOl) (ihr hOr) hBl hBr
   | node3 a b l m r ihl ihm ihr =>
     obtain ⟨hOl, hOm, hOr, hab, hAl, hAmgt, hAmlt, hAr⟩ := hOrd
     have hBl : ∀ y ∈ flatten l, y < a := all_iff_forall_flatten.mp hAl
     have hBmgt : ∀ y ∈ flatten m, a < y := all_iff_forall_flatten.mp hAmgt
     have hBmlt : ∀ y ∈ flatten m, y < b := all_iff_forall_flatten.mp hAmlt
     have hBr : ∀ y ∈ flatten r, b < y := all_iff_forall_flatten.mp hAr
-    have hpwMid : List.Pairwise (· < ·) (flatten m ++ b :: flatten r) := by
-      rw [List.pairwise_append]
-      refine ⟨ihm hOm, ?_, ?_⟩
-      · rw [List.pairwise_cons]
-        exact ⟨hBr, ihr hOr⟩
-      · intro y hy z hz
-        rcases List.mem_cons.mp hz with rfl | hz
-        · exact hBmlt y hy
-        · exact lt_trans (hBmlt y hy) (hBr z hz)
-    have hpwTail : List.Pairwise (· < ·) (a :: (flatten m ++ b :: flatten r)) := by
-      rw [List.pairwise_cons]
-      refine ⟨?_, hpwMid⟩
+    have hpwMid : List.Pairwise (· < ·) (flatten m ++ b :: flatten r) :=
+      pairwise_lt_append_cons (ihm hOm) (ihr hOr) hBmlt hBr
+    have hBmid : ∀ y ∈ flatten m ++ b :: flatten r, a < y := by
       intro y hy
       rcases List.mem_append.mp hy with hy | hy
       · exact hBmgt y hy
       · rcases List.mem_cons.mp hy with rfl | hy
         · exact hab
         · exact lt_trans hab (hBr y hy)
-    rw [flatten_node3, List.pairwise_append]
-    refine ⟨ihl hOl, hpwTail, ?_⟩
-    intro y hy z hz
-    rcases List.mem_cons.mp hz with rfl | hz
-    · exact hBl y hy
-    · exact lt_trans (hBl y hy) ((List.pairwise_cons.mp hpwTail).1 z hz)
+    rw [flatten_node3]
+    exact pairwise_lt_append_cons (ihl hOl) hpwMid hBl hBmid
 
 /-- **The traversal of an ordered 2-3 tree has no duplicates.** If the keys are linearly ordered
 and a 2-3 tree $t$ (of any height) is ordered, then no key occurs twice in the flattening of
