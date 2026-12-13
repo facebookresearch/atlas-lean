@@ -15,10 +15,10 @@ import Mathlib.Tactic
 # A finite reduction to additive approximate circuit average
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.2, Computational Problem 2.29, Theorem 2.30 and Corollary 2.31, pp. 27–28. Vadhan proves
-completeness of an asymptotic promise problem. This contribution proves the finite circuit
-transformation and its acceptance guarantees; it does not compile Turing machines or assert the
-complete complexity-class result.
+§2.3.2, Computational Problem 2.29, Theorem 2.30 and Corollary 2.31, pp. 27–28. Vadhan gives a
+proof sketch for the completeness of an asymptotic promise problem. This contribution proves the
+finite circuit transformation and its acceptance guarantees; it does not compile Turing machines
+or assert the complete complexity-class result.
 -/
 
 public section
