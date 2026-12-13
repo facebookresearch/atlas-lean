@@ -18,6 +18,7 @@ import CSLibExt.Computability.Complexity.Karp.VetoManipulationHardnessMap
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.CoalitionalManipulationVeto
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
+import CSLibExt.Computability.Complexity.Karp.VetoManipulationMembershipMap
 import CSLibExt.Computability.Complexity.Preimage
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.CookLevin
@@ -386,13 +387,6 @@ section Membership
 open Cslib.GameTheory.VetoPartition
 open MetaMathlibExt.Complexity.NPComplete.CoalitionalManipulationVeto
 
--- For `p < 3`, the candidates `p`, `lowOpponent p` and `highOpponent p` are the three candidates.
-private theorem opponents_facts {p : ℕ} (hp : p < 3) :
-    lowOpponent p < 3 ∧ highOpponent p < 3 ∧ lowOpponent p ≠ p ∧ highOpponent p ≠ p ∧
-      lowOpponent p ≠ highOpponent p ∧
-      ∀ d < 3, d = p ∨ d = lowOpponent p ∨ d = highOpponent p := by
-  interval_cases p <;> decide
-
 -- The Borda points of `p`, `lowOpponent p` and `highOpponent p` on a ranking.
 private theorem points_cases_gen {v : List ℕ} (hv : IsRanking v) {p : ℕ} (hp : p < 3) :
     (points bordaVector v p = 2 ∧ points bordaVector v (lowOpponent p) = 1 ∧
@@ -490,7 +484,7 @@ private theorem bordaFeasible_iff_split (S : List (List ℕ × ℕ)) (ws : List 
         score bordaVector S (lowOpponent p) < score bordaVector S p + ws.sum + s.sum ∧
         score bordaVector S (highOpponent p) <
           score bordaVector S p + ws.sum + (ws.sum - s.sum) := by
-  obtain ⟨hlo, hhi, hlp, hhp, -, hcover⟩ := opponents_facts hp
+  obtain ⟨hlo, hhi, hlp, hhp, -, hcover⟩ := opponents hp
   constructor
   · rintro ⟨T, hl, hT, hw⟩
     obtain ⟨l, hsub, h1, h2, h3, h4⟩ := split_scores_gen hp T ws hl hT
@@ -569,7 +563,7 @@ private theorem vetoCount_map_ballot (ws : List ℕ) (d c : ℕ) :
 private theorem vetoVotes_wellFormed (S : List (List ℕ × ℕ)) (ws : List ℕ) (p : ℕ)
     (h : WellFormed (S, ws, p)) : WellFormed (vetoVotes S ws p, ws, p) := by
   obtain ⟨hS, hp⟩ := h
-  obtain ⟨hlo, hhi, -⟩ := opponents_facts hp
+  obtain ⟨hlo, hhi, -⟩ := opponents hp
   refine ⟨fun b hb => ?_, hp⟩
   simp only [vetoVotes, List.mem_append, List.mem_map] at hb
   rcases hb with (((hb | hb) | ⟨v, hv, rfl⟩) | ⟨w, -, rfl⟩) | ⟨w, -, rfl⟩
@@ -586,7 +580,7 @@ private theorem bordaFeasible_iff_vetoFeasible (S : List (List ℕ × ℕ)) (ws 
       CoalitionalManipulationVetoFeasible (vetoVotes S ws p, ws, p) := by
   have hS : ∀ v ∈ S, IsRanking v.1 := h.1
   have hp : p < 3 := h.2
-  obtain ⟨hlo, hhi, hlp, hhp, hlh, -⟩ := opponents_facts hp
+  obtain ⟨hlo, hhi, hlp, hhp, hlh, -⟩ := opponents hp
   rw [bordaFeasible_iff_split S ws hp,
     coalitionalManipulationVetoFeasible_iff_sublist _ ws p (vetoVotes_wellFormed S ws p h)]
   have ep := vetoCount_add_score S hS hp
@@ -616,56 +610,9 @@ section MembershipMap
 
 open Cslib.GameTheory.VetoPartition
 open Cslib.Complexity.Karp.ManipulationInstance
-
-private theorem dbl_cons (c : Bool) (l : List Bool) : dbl (c :: l) = true :: c :: dbl l := rfl
-
--- Classifying one number payload: states `0`, `1`, `2`, `3` stand for `[]`, `[true]`, `[false]`,
--- `[false, true]`, and state `4` for every other list.
-private def leafStep : Fin 5 → Bool → Fin 5
-  | 0, true => 1
-  | 0, false => 2
-  | 2, true => 3
-  | _, _ => 4
-
--- The class of a number: its value if it is below `3`, else `3`.
-private def leafRes : Fin 5 → ℕ
-  | 0 => 0
-  | 1 => 1
-  | 2 => 2
-  | 3 => 2
-  | 4 => 3
-
-private theorem leafStep_four (l : List Bool) : l.foldl leafStep 4 = 4 := by
-  induction l with
-  | nil => rfl
-  | cons b l ih => exact ih
-
--- The classifier reads numbers as the decoder does.
-private theorem leafRes_foldl (l : List Bool) :
-    leafRes (l.foldl leafStep 0) = min (decodeNat l) 3 := by
-  match l with
-  | [] => decide
-  | [true] => decide
-  | [false] => decide
-  | [false, true] => decide
-  | true :: c :: t =>
-    have h1 : (1 : ℕ) ≤ (decodePosNum (c :: t) : ℕ) := PosNum.one_le_cast _
-    have h : 3 ≤ decodeNat (true :: c :: t) := by
-      simp [decodeNat, decodeNum, decodePosNum]; omega
-    change leafRes (t.foldl leafStep 4) = _
-    rw [leafStep_four, Nat.min_eq_right h]; rfl
-  | false :: false :: t =>
-    have h1 : (1 : ℕ) ≤ (decodePosNum t : ℕ) := PosNum.one_le_cast _
-    have h : 3 ≤ decodeNat (false :: false :: t) := by
-      simp [decodeNat, decodeNum, decodePosNum]; omega
-    change leafRes (t.foldl leafStep 4) = _
-    rw [leafStep_four, Nat.min_eq_right h]; rfl
-  | false :: true :: c :: t =>
-    have h1 : (1 : ℕ) ≤ (decodePosNum (c :: t) : ℕ) := PosNum.one_le_cast _
-    have h : 3 ≤ decodeNat (false :: true :: c :: t) := by
-      simp [decodeNat, decodeNum, decodePosNum]; omega
-    change leafRes (t.foldl leafStep 4) = _
-    rw [leafStep_four, Nat.min_eq_right h]; rfl
+open Cslib.Complexity.Karp.VetoManipulation
+  (polyIte frameList decode_frameList decode_prod_delimit raw_of_bitDecode vote_raw)
+open Cslib.Complexity.PolynomialEncoding (mapM_decode_nat)
 
 -- Reading the entries of a ranking: the index of the current entry (stopping at `3`), whether a
 -- payload bit is due, and the classifier state of the middle entry.
@@ -725,13 +672,15 @@ private theorem midRun_rank (rk l : List Bool) (r : RkSt) :
   induction rk generalizing r with
   | nil => rfl
   | cons d rk ih =>
-    rw [dbl_cons, List.foldl_cons, ← ih]
+    rw [show dbl (d :: rk) = true :: d :: dbl rk from rfl, List.foldl_cons, ← ih]
     simp [midRun, midStep]
 
 private theorem midRun_none (wt : List Bool) : midRun none wt = (none, dbl wt) := by
   induction wt with
   | nil => rfl
-  | cons b wt ih => simp [midRun, midStep, ih, dbl_cons]
+  | cons b wt ih =>
+    rw [show dbl (b :: wt) = true :: b :: dbl wt from rfl]
+    simp [midRun, midStep, ih]
 
 private theorem midRun_vote (rk wt : List Bool) :
     midRun midStart (delimit rk ++ wt) =
@@ -757,7 +706,7 @@ private theorem out_dbl (v rest : List Bool) (m : MidSt) :
   induction v generalizing m with
   | nil => rfl
   | cons b v ih =>
-    rw [dbl_cons]
+    rw [show dbl (b :: v) = true :: b :: dbl v from rfl]
     simp only [List.cons_append, scan, outStep, midRun, List.nil_append, ih, List.append_assoc]
 
 private theorem midVotes_vote (e₀ e₁ e₂ wt rest : List Bool) :
@@ -782,21 +731,17 @@ private theorem extraVotes_flatten (d : ℕ) (bs : List (List Bool)) :
     rw [extraVotes, blocks_frame, ← extraVotes, ih, delimit_eq (delimit _ ++ f), dbl_append]
     simp [dbl, List.append_assoc]
 
--- The first field of an instance, its second field, and the rest.
-private def fieldA (x : List Bool) : List Bool := field true false x
-
-private def fieldB (x : List Bool) : List Bool := field true false (field false true x)
-
-private def fieldC (x : List Bool) : List Bool := field false true (field false true x)
-
--- The veto instance for the preferred candidate `k`.
+-- The veto instance for the preferred candidate `k`, from the vote list `field true false x` and
+-- the manipulator weights `field true false (field false true x)` of the instance `x`.
 private def branch (k : ℕ) (x : List Bool) : List Bool :=
-  delimit (fieldA x ++ fieldA x ++ midVotes (fieldA x) ++ extraVotes (lowOpponent k) (fieldB x) ++
-    extraVotes (highOpponent k) (fieldB x)) ++ (delimit (fieldB x) ++ encodeNat k)
+  delimit (field true false x ++ field true false x ++ midVotes (field true false x) ++
+    extraVotes (lowOpponent k) (field true false (field false true x)) ++
+    extraVotes (highOpponent k) (field true false (field false true x))) ++
+    (delimit (field true false (field false true x)) ++ encodeNat k)
 
 -- Whether the preferred candidate is `k`, read off the third field.
 private def pTest (k : ℕ) (x : List Bool) : Bool :=
-  decide (leafRes ((fieldC x).foldl leafStep 0) = k)
+  decide (leafRes ((field false true (field false true x)).foldl leafStep 0) = k)
 
 -- The map of the reduction to veto manipulation.
 private def bordaVetoMap (x : List Bool) : List Bool :=
@@ -806,100 +751,25 @@ private def bordaVetoMap (x : List Bool) : List Bool :=
 
 /-! #### Polynomial time -/
 
--- The selector reads a flag bit, then writes the frame that follows if the flag is `true`, and
--- what follows that frame otherwise.
-private def selStep : Fin 7 → Bool → Fin 7 × List Bool
-  | 0, b => (if b then 1 else 4, [])
-  | 1, true => (2, [])
-  | 1, false => (3, [])
-  | 2, c => (1, [c])
-  | 3, _ => (3, [])
-  | 4, true => (5, [])
-  | 4, false => (6, [])
-  | 5, _ => (4, [])
-  | 6, c => (6, [c])
-
-private theorem select_drop (v : List Bool) : scan selStep (fun _ => []) 3 v = [] := by
-  induction v with
-  | nil => rfl
-  | cons c v ih => exact ih
-
-private theorem select_copy (v : List Bool) : scan selStep (fun _ => []) 6 v = v := by
-  induction v with
-  | nil => rfl
-  | cons c v ih => simpa [scan, selStep] using ih
-
-private theorem select_frame (u v : List Bool) :
-    scan selStep (fun _ => []) 1 (delimit u ++ v) = u := by
-  induction u with
-  | nil => exact select_drop v
-  | cons c u ih => simpa [scan, selStep, delimit] using ih
-
-private theorem select_skip (u v : List Bool) :
-    scan selStep (fun _ => []) 4 (delimit u ++ v) = v := by
-  induction u with
-  | nil => exact select_copy v
-  | cons c u ih => simpa [scan, selStep, delimit] using ih
-
-private theorem select_eq (b : Bool) (u v : List Bool) :
-    scan selStep (fun _ => []) 0 (b :: (delimit u ++ v)) = if b then u else v := by
-  cases b
-  · exact select_skip u v
-  · exact select_frame u v
-
--- Polynomial-time maps are closed under a polynomial-time case split.
-private theorem polyIte {b : List Bool → Bool} {f g : List Bool → List Bool}
-    (hb : ComplexityTheory.IsPolyTime b) (hf : ComplexityTheory.IsPolyTime f)
-    (hg : ComplexityTheory.IsPolyTime g) :
-    ComplexityTheory.IsPolyTime fun x => if b x then f x else g x := by
-  have h₁ : ComplexityTheory.IsPolyTime fun x => [b x] ++ (delimit (f x) ++ g x) :=
-    polyAppend (hb.comp ComplexityTheory.isPolyTime_singleton)
-      (polyAppend (hf.comp polyDelimit) hg)
-  have h := h₁.comp (polyScan selStep (fun _ => []) 0)
-  have he : (scan selStep (fun _ => []) 0 ∘ fun x => [b x] ++ (delimit (f x) ++ g x)) =
-      fun x => if b x then f x else g x := by
-    funext x
-    exact select_eq (b x) (f x) (g x)
-  rwa [he] at h
-
--- A finite-state fold followed by a final test is polynomial-time.
-private theorem isPolyTime_foldl {Q : Type} [Finite Q] (step : Q → Bool → Q) (q₀ : Q)
-    (fin : Q → Bool) :
-    ComplexityTheory.IsPolyTime fun s : List Bool => fin (s.foldl step q₀) := by
-  have hs : ∀ (s : List Bool) (q : Q),
-      scan (fun q b => (step q b, ([] : List Bool))) (fun q => [fin q]) q s =
-        [fin (s.foldl step q)] := by
-    intro s
-    induction s with
-    | nil => intro q; rfl
-    | cons b s ih => intro q; simpa [scan] using ih (step q b)
-  have head : ComplexityTheory.IsPolyTime (fun x : List Bool => x.headD false) :=
-    ComplexityTheory.isPolyTime_dup.comp (ComplexityTheory.isPolyTime_heads fun a _ => a)
-  have h := (polyScan (fun q b => (step q b, ([] : List Bool))) (fun q => [fin q]) q₀).comp head
-  simpa [Function.comp_def, hs] using h
-
-private theorem isPolyTime_fieldA : ComplexityTheory.IsPolyTime fieldA := polyField true false
-
-private theorem isPolyTime_fieldB : ComplexityTheory.IsPolyTime fieldB :=
-  (polyField false true).comp (polyField true false)
-
-private theorem isPolyTime_fieldC : ComplexityTheory.IsPolyTime fieldC :=
-  (polyField false true).comp (polyField false true)
-
 private theorem isPolyTime_branch (k : ℕ) : ComplexityTheory.IsPolyTime (branch k) := by
-  have hA := isPolyTime_fieldA
-  have hB := isPolyTime_fieldB
-  have hM : ComplexityTheory.IsPolyTime fun x => midVotes (fieldA x) :=
+  have hA : ComplexityTheory.IsPolyTime fun x => field true false x := polyField true false
+  have hB : ComplexityTheory.IsPolyTime fun x => field true false (field false true x) :=
+    (polyField false true).comp (polyField true false)
+  have hM : ComplexityTheory.IsPolyTime fun x => midVotes (field true false x) :=
     hA.comp (polyScan _ _ _)
-  have hE (d : ℕ) : ComplexityTheory.IsPolyTime fun x => extraVotes d (fieldB x) :=
+  have hE (d : ℕ) :
+      ComplexityTheory.IsPolyTime fun x => extraVotes d (field true false (field false true x)) :=
     hB.comp (polyBlocks _ _ _)
-  have hV : ComplexityTheory.IsPolyTime fun x => fieldA x ++ fieldA x ++ midVotes (fieldA x) ++
-      extraVotes (lowOpponent k) (fieldB x) ++ extraVotes (highOpponent k) (fieldB x) :=
+  have hV : ComplexityTheory.IsPolyTime fun x =>
+      field true false x ++ field true false x ++ midVotes (field true false x) ++
+        extraVotes (lowOpponent k) (field true false (field false true x)) ++
+        extraVotes (highOpponent k) (field true false (field false true x)) :=
     polyAppend (polyAppend (polyAppend (polyAppend hA hA) hM) (hE _)) (hE _)
   exact polyAppend (hV.comp polyDelimit) (polyAppend (hB.comp polyDelimit) (polyConst _))
 
 private theorem isPolyTime_pTest (k : ℕ) : ComplexityTheory.IsPolyTime (pTest k) :=
-  isPolyTime_fieldC.comp (isPolyTime_foldl leafStep 0 fun q => decide (leafRes q = k))
+  ((polyField false true).comp (polyField false true)).comp
+    (isPolyTime_foldl leafStep 0 fun q => decide (leafRes q = k))
 
 private theorem isPolyTime_bordaVetoMap : ComplexityTheory.IsPolyTime bordaVetoMap :=
   polyIte isPolyTime_instanceValid
@@ -909,153 +779,40 @@ private theorem isPolyTime_bordaVetoMap : ComplexityTheory.IsPolyTime bordaVetoM
 
 /-! #### Decoding -/
 
-private theorem bitDecode_prod_eq {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (s : List Bool) :
-    bitDecode (α := α × β) s = (undelimit s).bind fun pr =>
-      (bitDecode (α := α) pr.1).bind fun a => (bitDecode (α := β) pr.2).map fun b => (a, b) := by
-  change (match undelimit s with
-    | none => none
-    | some (block, rest) =>
-      match bitDecode (α := α) block, bitDecode (α := β) rest with
-      | some a, some b => some (a, b)
-      | _, _ => none) = _
-  rcases undelimit s with _ | ⟨block, rest⟩
-  · rfl
-  · simp only [Option.bind_some]
-    rcases bitDecode (α := α) block with _ | a <;> rcases bitDecode (α := β) rest with _ | b <;> rfl
-
-private theorem prod_split {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {x : List Bool} {a : α} {b : β} (h : bitDecode (α := α × β) x = some (a, b)) :
-    ∃ u r, x = delimit u ++ r ∧ bitDecode (α := α) u = some a ∧ bitDecode (α := β) r = some b := by
-  rw [bitDecode_prod_eq] at h
-  rcases hx : undelimit x with _ | ⟨u, r⟩
-  · simp [hx] at h
-  · rcases hu : bitDecode (α := α) u with _ | a'
-    · simp [hx, hu] at h
-    · rcases hr : bitDecode (α := β) r with _ | b'
-      · simp [hx, hu, hr] at h
-      · simp only [hx, hu, hr, Option.bind_some, Option.map_some, Option.some.injEq,
-          Prod.mk.injEq] at h
-        obtain ⟨rfl, rfl⟩ := h
-        exact ⟨u, r, (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hx, hu, hr⟩
-
-private theorem bitDecode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {u r : List Bool} {a : α} {b : β} (hu : bitDecode (α := α) u = some a)
-    (hr : bitDecode (α := β) r = some b) :
-    bitDecode (α := α × β) (delimit u ++ r) = some (a, b) := by
-  rw [bitDecode_prod_eq, undelimit_delimit]
-  simp [hu, hr]
-
-private theorem undelimitBlocksAux_eq_some (fuel : ℕ) :
-    ∀ {s : List Bool} {fs : List (List Bool)}, undelimitBlocksAux fuel s = some fs →
-      s = (fs.map delimit).flatten := by
-  induction fuel with
-  | zero =>
-    intro s fs h
-    cases s with
-    | nil => simp only [undelimitBlocksAux, Option.some.injEq] at h; subst h; rfl
-    | cons b s => simp [undelimitBlocksAux] at h
-  | succ n ih =>
-    intro s fs h
-    cases s with
-    | nil => simp only [undelimitBlocksAux, Option.some.injEq] at h; subst h; rfl
-    | cons b s =>
-      simp only [undelimitBlocksAux] at h
-      rcases hu : undelimit (b :: s) with _ | ⟨u, r⟩
-      · simp [hu] at h
-      · rcases hr : undelimitBlocksAux n r with _ | gs
-        · simp [hu, hr] at h
-        · simp only [hu, hr, Option.bind_some, Option.map_some, Option.some.injEq] at h
-          subst h
-          rw [(Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu, ih hr]
-          simp
-
-private theorem list_split {γ : Type} [BitstringEncoding γ] {s : List Bool} {l : List γ}
-    (h : bitDecode (α := List γ) s = some l) :
-    ∃ fs : List (List Bool), s = (fs.map delimit).flatten ∧
-      fs.mapM (bitDecode (α := γ)) = some l := by
-  change (undelimitBlocks s).bind (·.mapM bitDecode) = some l at h
-  rcases hu : undelimitBlocks s with _ | fs
-  · simp [hu] at h
-  · simp only [hu, Option.bind_some] at h
-    exact ⟨fs, undelimitBlocksAux_eq_some s.length hu, h⟩
-
-private theorem bitDecode_flatten {γ : Type} [BitstringEncoding γ] (fs : List (List Bool)) :
-    bitDecode (α := List γ) (fs.map delimit).flatten = fs.mapM (bitDecode (α := γ)) := by
-  change (undelimitBlocks _).bind _ = _
-  rw [undelimitBlocks_flatten_delimit]
-  rfl
-
-private theorem mapM_cons_some {β γ : Type} {f : β → Option γ} {a : β} {l : List β}
-    {r : List γ} (h : (a :: l).mapM f = some r) :
-    ∃ c cs, f a = some c ∧ l.mapM f = some cs ∧ r = c :: cs := by
-  rw [List.mapM_cons] at h
-  rcases ha : f a with _ | c
-  · simp [ha] at h
-  · rcases hl : l.mapM f with _ | cs
-    · simp [ha, hl] at h
-    · simp only [ha, hl] at h
-      exact ⟨c, cs, rfl, rfl, (Option.some.inj h).symm⟩
-
-private theorem mapM_append_some {β γ : Type} {f : β → Option γ} {l₁ l₂ : List β}
-    {r₁ r₂ : List γ} (h₁ : l₁.mapM f = some r₁) (h₂ : l₂.mapM f = some r₂) :
-    (l₁ ++ l₂).mapM f = some (r₁ ++ r₂) := by
-  rw [List.mapM_append, h₁, h₂]
-  rfl
-
-private theorem mapM_nat (bs : List (List Bool)) :
-    bs.mapM (bitDecode (α := ℕ)) = some (bs.map decodeNat) := by
-  induction bs with
-  | nil => rfl
-  | cons b bs ih => rw [List.mapM_cons, ih]; rfl
-
--- The structure of a bit string that decodes to an instance.
-private theorem split_of_bitDecode {x : List Bool} {S : List (List ℕ × ℕ)} {ws : List ℕ} {p : ℕ}
-    (h : bitDecode (α := CoalitionalManipulationInstance) x = some (S, ws, p)) :
-    ∃ a b c, x = delimit a ++ (delimit b ++ c) ∧
-      bitDecode (α := List (List ℕ × ℕ)) a = some S ∧ bitDecode (α := List ℕ) b = some ws ∧
-      decodeNat c = p := by
-  obtain ⟨a, r, rfl, ha, hr⟩ := prod_split h
-  obtain ⟨b, c, rfl, hb, hc⟩ := prod_split hr
-  exact ⟨a, b, c, rfl, ha, hb, Option.some.inj hc⟩
-
 -- The middle-candidate pass on the frames of a well-formed vote list.
 private theorem midVotes_decode : ∀ (vs : List (List Bool)) (S : List (List ℕ × ℕ)),
     vs.mapM (bitDecode (α := List ℕ × ℕ)) = some S → (∀ v ∈ S, IsRanking v.1) →
-    ∃ gs : List (List Bool), midVotes (vs.map delimit).flatten = (gs.map delimit).flatten ∧
+    ∃ gs : List (List Bool), midVotes (frameList vs) = frameList gs ∧
       gs.mapM (bitDecode (α := List ℕ × ℕ)) =
         some (S.map fun v => (vetoBallot (v.1.getD 1 0), v.2))
   | [], S, h, _ => by
-    have hS : S = [] := (Option.some.inj h).symm
-    subst hS
+    simp only [List.mapM_nil, Option.pure_def, Option.some.injEq] at h
+    subst h
     exact ⟨[], rfl, rfl⟩
   | v :: vs, S, h, hS => by
-    obtain ⟨⟨r, w⟩, S', hv, hvs, rfl⟩ := mapM_cons_some h
+    simp only [List.mapM_cons, Option.pure_def, Option.bind_eq_bind, Option.bind_eq_some_iff,
+      Option.some.injEq] at h
+    obtain ⟨e, he, S', hS', rfl⟩ := h
     obtain ⟨gs, hg, hgs⟩ :=
-      midVotes_decode vs S' hvs fun u hu => hS u (List.mem_cons_of_mem _ hu)
-    have hr : IsRanking r := hS (r, w) List.mem_cons_self
-    obtain ⟨rk, wt, rfl, hrk, hwt⟩ := prod_split hv
-    obtain ⟨es, rfl, hes⟩ := list_split hrk
-    rw [mapM_nat] at hes
-    have hes' : es.map decodeNat = r := Option.some.inj hes
+      midVotes_decode vs S' hS' fun u hu => hS u (List.mem_cons_of_mem _ hu)
+    obtain ⟨es, wb, rfl, rfl⟩ := vote_raw he
+    have hr : IsRanking (es.map decodeNat) := hS _ List.mem_cons_self
     have hlen : es.length = 3 := by
-      rw [← List.length_map (f := decodeNat), hes']
+      rw [← List.length_map (f := decodeNat)]
       exact hr.length_eq
-    match es, hlen, hes' with
-    | [e₀, e₁, e₂], _, hes' =>
-      subst hes'
+    match es, hlen, hr with
+    | [e₀, e₁, e₂], _, hr =>
       have hmid : leafRes (e₁.foldl leafStep 0) = decodeNat e₁ := by
         have := mid_lt hr
-        rw [leafRes_foldl]
+        rw [leafClass_eq]
         simp only [List.map_cons, List.map_nil, List.getD_cons_succ, List.getD_cons_zero] at this
         omega
-      refine ⟨(delimit (bitEncode (vetoBallot (leafRes (e₁.foldl leafStep 0)))) ++ wt) :: gs,
+      refine ⟨(delimit (bitEncode (vetoBallot (leafRes (e₁.foldl leafStep 0)))) ++ wb) :: gs,
         ?_, ?_⟩
-      · rw [List.map_cons, List.flatten_cons, midVotes_vote, hg, List.map_cons, List.flatten_cons]
-      · rw [List.mapM_cons, bitDecode_delimit_append (bitDecode_bitEncode _) rfl, hgs, hmid]
-        simp only [List.map_cons, List.map_nil, List.getD_cons_succ, List.getD_cons_zero]
-        have hw : decodeNat wt = w := Option.some.inj hwt
-        rw [hw]
+      · change midVotes (delimit (delimit (([e₀, e₁, e₂].map delimit).flatten) ++ wb) ++
+          frameList vs) = delimit _ ++ frameList gs
+        rw [midVotes_vote, hg]
+      · rw [List.mapM_cons, decode_prod_delimit, bitDecode_bitEncode, hgs, hmid]
         rfl
 
 private theorem extra_decode (d : ℕ) (bs : List (List Bool)) :
@@ -1065,7 +822,7 @@ private theorem extra_decode (d : ℕ) (bs : List (List Bool)) :
   induction bs with
   | nil => rfl
   | cons f bs ih =>
-    rw [List.map_cons, List.mapM_cons, bitDecode_delimit_append (bitDecode_bitEncode _) rfl, ih]
+    rw [List.map_cons, List.mapM_cons, decode_prod_delimit, bitDecode_bitEncode, ih]
     rfl
 
 -- On a well-formed instance, the branch of its preferred candidate writes the veto instance.
@@ -1074,45 +831,37 @@ private theorem branch_decode {x : List Bool} {S : List (List ℕ × ℕ)} {ws :
     (hS : ∀ v ∈ S, IsRanking v.1) :
     bitDecode (α := CoalitionalManipulationInstance) (branch p x) =
       some (vetoVotes S ws p, ws, p) := by
-  obtain ⟨a, b, c, rfl, ha, hb, -⟩ := split_of_bitDecode hx
-  obtain ⟨vs, rfl, hvs⟩ := list_split ha
-  obtain ⟨bs, rfl, hbs⟩ := list_split hb
-  rw [mapM_nat] at hbs
-  have hws : bs.map decodeNat = ws := Option.some.inj hbs
+  obtain ⟨vs, bs, c, rfl, hvs, rfl, -⟩ := raw_of_bitDecode hx
   obtain ⟨gs, hg, hgs⟩ := midVotes_decode vs S hvs hS
-  have hA : fieldA (delimit (vs.map delimit).flatten ++ (delimit (bs.map delimit).flatten ++ c)) =
-      (vs.map delimit).flatten := by
-    simp [fieldA, field_delimit]
-  have hB : fieldB (delimit (vs.map delimit).flatten ++ (delimit (bs.map delimit).flatten ++ c)) =
-      (bs.map delimit).flatten := by
-    simp [fieldB, field_delimit]
+  have hA : field true false (delimit (frameList vs) ++ (delimit (frameList bs) ++ c)) =
+      frameList vs := by
+    simp [field_delimit]
+  have hB : field true false (field false true
+      (delimit (frameList vs) ++ (delimit (frameList bs) ++ c))) = frameList bs := by
+    simp [field_delimit]
+  have hV : frameList vs ++ frameList vs ++ frameList gs ++
+      extraVotes (lowOpponent p) (frameList bs) ++ extraVotes (highOpponent p) (frameList bs) =
+      frameList (vs ++ vs ++ gs ++
+        bs.map (fun f => delimit (bitEncode (vetoBallot (lowOpponent p))) ++ f) ++
+        bs.map (fun f => delimit (bitEncode (vetoBallot (highOpponent p))) ++ f)) := by
+    simp only [frameList, extraVotes_flatten, List.map_append, List.flatten_append]
+  have hn : bitDecode (α := ℕ) (encodeNat p) = some p := congrArg some (decode_encodeNat p)
   unfold branch
-  rw [hA, hB, hg, extraVotes_flatten, extraVotes_flatten]
-  refine bitDecode_delimit_append ?_ (bitDecode_delimit_append ?_ ?_)
-  · have hV : (vs.map delimit).flatten ++ (vs.map delimit).flatten ++ (gs.map delimit).flatten ++
-        ((bs.map fun f => delimit (bitEncode (vetoBallot (lowOpponent p))) ++ f).map
-          delimit).flatten ++
-        ((bs.map fun f => delimit (bitEncode (vetoBallot (highOpponent p))) ++ f).map
-          delimit).flatten =
-        ((vs ++ vs ++ gs ++
-          bs.map (fun f => delimit (bitEncode (vetoBallot (lowOpponent p))) ++ f) ++
-          bs.map (fun f => delimit (bitEncode (vetoBallot (highOpponent p))) ++ f)).map
-            delimit).flatten := by
-      simp [List.map_append, List.flatten_append]
-    rw [hV, bitDecode_flatten, vetoVotes, ← hws]
-    exact mapM_append_some (mapM_append_some (mapM_append_some (mapM_append_some hvs hvs) hgs)
-      (extra_decode _ bs)) (extra_decode _ bs)
-  · rw [bitDecode_flatten, mapM_nat, hws]
-  · exact congrArg some (decode_encodeNat p)
+  rw [hA, hB, hg, hV, decode_prod_delimit, decode_prod_delimit, decode_frameList,
+    decode_frameList, mapM_decode_nat, hn]
+  simp only [List.mapM_append, hvs, hgs, extra_decode, Option.bind_eq_bind, Option.bind_some,
+    Option.pure_def, Option.map_some]
+  rfl
 
 private theorem bordaVetoMap_valid {x : List Bool} {S : List (List ℕ × ℕ)} {ws : List ℕ} {p : ℕ}
     (hx : bitDecode (α := CoalitionalManipulationInstance) x = some (S, ws, p))
     (hS : ∀ v ∈ S, IsRanking v.1) (hp : p < 3) : bordaVetoMap x = branch p x := by
   have hv : instanceValid x = true := (instanceValid_eq_true_iff x).mpr ⟨S, ws, p, hx, hS, hp⟩
-  obtain ⟨a, b, c, rfl, -, -, hc⟩ := split_of_bitDecode hx
-  have ht (k : ℕ) : pTest k (delimit a ++ (delimit b ++ c)) = decide (p = k) := by
-    simp only [pTest, fieldC, field_delimit, Bool.false_eq_true, ↓reduceIte, List.nil_append]
-    rw [leafRes_foldl, hc, Nat.min_eq_left (by omega)]
+  obtain ⟨vs, bs, c, rfl, -, -, hc⟩ := raw_of_bitDecode hx
+  have ht (k : ℕ) :
+      pTest k (delimit (frameList vs) ++ (delimit (frameList bs) ++ c)) = decide (p = k) := by
+    simp only [pTest, field_delimit, Bool.false_eq_true, ↓reduceIte, List.nil_append]
+    rw [leafClass_eq, ← hc, Nat.min_eq_left (by omega)]
   unfold bordaVetoMap
   rw [ite_eq_left hv, ht, ht]
   interval_cases p <;> simp

@@ -105,8 +105,9 @@ private theorem selectBranch_eq (b : Bool) (u v : List Bool) :
   · exact select_skip u v
   · exact select_frame u v
 
-/-- **Polynomial-time maps are closed under a polynomial-time case split.** -/
-private theorem polyIte {b : List Bool → Bool} {f g : List Bool → List Bool} (hb : IsPolyTime b)
+-- **Polynomial-time maps are closed under a polynomial-time case split.**
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem polyIte {b : List Bool → Bool} {f g : List Bool → List Bool} (hb : IsPolyTime b)
     (hf : IsPolyTime f) (hg : IsPolyTime g) : IsPolyTime fun x => if b x then f x else g x := by
   have h₁ : IsPolyTime fun x => [b x] ++ (delimit (f x) ++ g x) :=
     polyAppend (IsPolyTime.comp hb isPolyTime_singleton) (polyAppend (hf.comp polyDelimit) hg)
@@ -372,19 +373,23 @@ theorem isPolyTime_vetoMKMap : IsPolyTime vetoMKMap :=
 
 /-! ### What the map outputs -/
 
-/-- Frames of the payloads `L`, concatenated. -/
-private abbrev frameList (L : List (List Bool)) : List Bool := (L.map delimit).flatten
+-- Frames of the payloads `L`, concatenated.
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+@[nolint docBlame]
+abbrev frameList (L : List (List Bool)) : List Bool := (L.map delimit).flatten
 
 private theorem frameList_append (A B : List (List Bool)) :
     frameList (A ++ B) = frameList A ++ frameList B := by
   simp [frameList]
 
-private theorem decode_frameList {α : Type} [BitstringEncoding α] (L : List (List Bool)) :
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem decode_frameList {α : Type} [BitstringEncoding α] (L : List (List Bool)) :
     bitDecode (α := List α) (frameList L) = L.mapM (bitDecode (α := α)) := by
   rw [bitDecode_list_eq, undelimitBlocks_flatten_delimit]
   rfl
 
-private theorem decode_prod_delimit {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem decode_prod_delimit {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (a b : List Bool) :
     bitDecode (α := α × β) (delimit a ++ b) =
       (bitDecode (α := α) a).bind fun u => (bitDecode (α := β) b).map fun v => (u, v) := by
@@ -392,7 +397,8 @@ private theorem decode_prod_delimit {α β : Type} [BitstringEncoding α] [Bitst
   rfl
 
 -- The raw shape of an encoded instance.
-private theorem raw_of_bitDecode {x : List Bool} {S : List (List ℕ × ℕ)} {T : List ℕ} {p : ℕ}
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem raw_of_bitDecode {x : List Bool} {S : List (List ℕ × ℕ)} {T : List ℕ} {p : ℕ}
     (h : bitDecode (α := List (List ℕ × ℕ) × List ℕ × ℕ) x = some (S, T, p)) :
     ∃ vs ts pb, x = delimit (frameList vs) ++ (delimit (frameList ts) ++ pb) ∧
       vs.mapM (bitDecode (α := List ℕ × ℕ)) = some S ∧ T = ts.map decodeNat ∧
@@ -418,7 +424,8 @@ private theorem raw_of_bitDecode {x : List Bool} {S : List (List ℕ × ℕ)} {T
     (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hr, blocks_decode_sound hvs,
     blocks_decode_sound hts]
 
-private theorem vote_raw {v : List Bool} {e : List ℕ × ℕ}
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem vote_raw {v : List Bool} {e : List ℕ × ℕ}
     (h : bitDecode (α := List ℕ × ℕ) v = some e) :
     ∃ es wb, v = delimit (frameList es) ++ wb ∧ e = (es.map decodeNat, decodeNat wb) := by
   rw [bitDecode_prod_eq] at h

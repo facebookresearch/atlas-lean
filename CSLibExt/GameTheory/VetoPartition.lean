@@ -99,9 +99,10 @@ theorem exists_getLast?_of_perm {v : List ℕ} (hv : v.Perm [0, 1, 2]) :
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
   omega
 
-/-- For a candidate `p`, the candidates `p`, `lowOpponent p` and `highOpponent p` are the three
-candidates, each once. -/
-private theorem opponents {p : ℕ} (hp : p < 3) :
+-- For a candidate `p`, the candidates `p`, `lowOpponent p` and `highOpponent p` are the three
+-- candidates, each once.
+-- Public, without a page, for `CoalitionalManipulationBorda`.
+theorem opponents {p : ℕ} (hp : p < 3) :
     lowOpponent p < 3 ∧ highOpponent p < 3 ∧ lowOpponent p ≠ p ∧ highOpponent p ≠ p ∧
       lowOpponent p ≠ highOpponent p ∧
       ∀ d < 3, d = p ∨ d = lowOpponent p ∨ d = highOpponent p := by
