@@ -50,8 +50,8 @@ private lemma binomial_cross (M a L1 L2 n : ℕ) (hN : L1 + L2 = M + a)
     rw [e1, e2]
     field_simp
 
-/-- Homogenised Bernoulli polynomial: for `t ≠ 0`,
-`∑_{n ≤ M} C(M, n) B_n t^n u^(M - n) = t^M · B_M(u / t)`. -/
+/-- Homogenised Bernoulli polynomial: for a natural number `M` and rational numbers `t` and `u`
+with `t ≠ 0`, `∑_{n ≤ M} C(M, n) B_n t^n u^(M - n) = t^M · B_M(u / t)`. -/
 private lemma sum_choose_bernoulli_mul_pow_eq (M : ℕ) {t : ℚ} (ht : t ≠ 0) (u : ℚ) :
     ∑ n ∈ Finset.range (M + 1), (M.choose n : ℚ) * bernoulli n * t ^ n * u ^ (M - n)
       = t ^ M * (Polynomial.bernoulli M).eval (u / t) := by

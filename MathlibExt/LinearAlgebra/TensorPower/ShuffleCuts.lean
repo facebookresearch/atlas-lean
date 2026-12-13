@@ -145,9 +145,9 @@ theorem signedShuffleProduct_tprod (p q : ℕ) (a : Fin p → V) (b : Fin q → 
   simp only [signedShuffleEnd, LinearMap.sum_apply, ← Int.cast_smul_eq_zsmul k,
     LinearMap.smul_apply, LinearEquiv.coe_toLinearMap, PiTensorProduct.reindex_tprod]
 
-/-- Let `k` be a commutative ring and `V` a `k`-module.
-If `s₀` is the only `(p,q)`-shuffle, its sign is `1` and its permutation is the identity, then
-the signed shuffle endomorphism `sh_(p,q)` is the identity of `V^⊗(p+q)`. -/
+/-- Let `k` be a commutative ring, `V` a `k`-module, and `p` and `q` natural numbers.
+If the unique `(p, q)`-shuffle has sign `1` and its permutation is the identity, then the signed
+shuffle endomorphism `sh_(p,q)` is the identity of `V^⊗(p+q)`. -/
 private theorem signedShuffleEnd_eq_id_of_unique {p q : ℕ}
     (s₀ : AlgebraicTopology.EilenbergZilber.Shuffle p q) (h : ∀ s, s = s₀)
     (hsign : AlgebraicTopology.EilenbergZilber.shuffleSignZ s₀ = 1)
