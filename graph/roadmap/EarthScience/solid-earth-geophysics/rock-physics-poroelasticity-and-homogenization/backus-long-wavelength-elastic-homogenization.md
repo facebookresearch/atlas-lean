@@ -11,7 +11,9 @@ $$C_{11}=\Big\langle\frac{4\mu(\lambda+\mu)}{\lambda+2\mu}\Big\rangle+\Big\langl
 Then:
 
 1. The constants define a transversely isotropic stiffness tensor $C^{\mathrm{eff}}$ with symmetry axis $z$, and it is positive definite on symmetric matrices.
+
 2. (Homogenization) Let $\Omega\subset\mathbb{R}^3$ be a bounded Lipschitz domain, let $f\in L^2(\Omega\times(0,T))^3$, and let $u^\epsilon$ be the weak solution of the layered elastodynamic system with zero initial data and a clamped boundary. Then $u^\epsilon\to u^0$ weakly-star in $L^\infty(0,T;H^1_0(\Omega)^3)$ and strongly in $L^2(\Omega\times(0,T))^3$ as $\epsilon\to0$, where $u^0$ solves the same problem for the homogeneous medium with stiffness $C^{\mathrm{eff}}$ and density $\bar\rho$.
+
 3. (Long-wave speeds) In particular, plane waves with wavelength much longer than $\epsilon$ that travel normal to the layering have speeds $\sqrt{C_{33}/\bar\rho}$ (P) and $\sqrt{C_{44}/\bar\rho}$ (S). Fine layering of isotropic layers therefore produces apparent anisotropy, and $C_{66}\ge C_{44}$, with equality only when $\mu$ is constant.
 
 ## Depends on

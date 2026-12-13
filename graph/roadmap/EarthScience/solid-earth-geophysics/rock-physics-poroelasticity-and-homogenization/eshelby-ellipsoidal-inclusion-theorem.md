@@ -9,11 +9,13 @@ $$\partial_j\big(C_{ijkl}(\partial_lu_k-\varepsilon^*_{kl}\chi_\Omega)\big)=0\qu
 and let $\varepsilon^c=\frac12(\nabla u+\nabla u^{\mathsf T})$ be the constrained strain.
 
 1. (Uniformity) Inside $\Omega$ the constrained strain is uniform, $\varepsilon^c_{ij}=S_{ijkl}\varepsilon^*_{kl}$. The Eshelby tensor $S$ is constant and depends only on $\nu$ and the ratios $a_1:a_2:a_3$; in the principal axes it is expressible through elliptic integrals. The interior stress $\sigma=C:(S-I):\varepsilon^*$ is uniform as well.
+
 2. (Sphere) For $a_1=a_2=a_3$,
 
-$$S_{ijkl}=\frac{5\nu-1}{15(1-\nu)}\delta_{ij}\delta_{kl}+\frac{4-5\nu}{15(1-\nu)}\big(\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk}\big),$$
+    $$S_{ijkl}=\frac{5\nu-1}{15(1-\nu)}\delta_{ij}\delta_{kl}+\frac{4-5\nu}{15(1-\nu)}\big(\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk}\big),$$
 
-so a dilatational eigenstrain is multiplied by $(1+\nu)/(3(1-\nu))$ and a deviatoric one by $2(4-5\nu)/(15(1-\nu))$.
+    so a dilatational eigenstrain is multiplied by $(1+\nu)/(3(1-\nu))$ and a deviatoric one by $2(4-5\nu)/(15(1-\nu))$.
+
 3. (Inhomogeneity) If instead $\Omega$ is filled with a different isotropic material of stiffness $C^*$ and the solid is loaded by a uniform remote strain $\varepsilon^\infty$, then the strain inside $\Omega$ is uniform and equals
 
 $$\varepsilon=\big[I+S\,C^{-1}(C^*-C)\big]^{-1}\varepsilon^\infty,$$

@@ -6,9 +6,10 @@ Let a homogeneous isotropic elastic whole space have shear modulus $\mu>0$ and S
 
 1. (Self-similar crack) In the antiplane (mode III) case, let a planar shear crack nucleate at time $0$ at the origin and grow symmetrically at constant speed $v\in(0,\beta)$, so that at time $t$ it occupies $|x|<vt$. Its faces are subject to a uniform stress drop $\Delta\tau>0$, and the medium is at rest before $t=0$. The elastodynamic problem has a unique self-similar solution, and the slip across the crack is
 
-$$D(x,t)=C\!\left(\frac v\beta\right)\frac{\Delta\tau}{\mu}\sqrt{v^2t^2-x^2},\qquad |x|<vt,$$
+    $$D(x,t)=C\!\left(\frac v\beta\right)\frac{\Delta\tau}{\mu}\sqrt{v^2t^2-x^2},\qquad |x|<vt,$$
 
-where $C$ is an explicit positive function of $v/\beta$ (given by complete elliptic integrals) with $C(v/\beta)\to2$ as $v\to0$, which is the static elliptical crack. The analogous statement holds for a circular crack of radius $vt$ in three dimensions with slip proportional to $\sqrt{v^2t^2-r^2}$. The slip rate $\partial_tD=C(v/\beta)\,\frac{\Delta\tau}{\mu}\,v\,\big(1-x^2/(vt)^2\big)^{-1/2}$ depends only on $x/(vt)$, and both the slip rate and the stress have inverse-square-root singularities at the crack tips.
+    where $C$ is an explicit positive function of $v/\beta$ (given by complete elliptic integrals) with $C(v/\beta)\to2$ as $v\to0$, which is the static elliptical crack. The analogous statement holds for a circular crack of radius $vt$ in three dimensions with slip proportional to $\sqrt{v^2t^2-r^2}$. The slip rate $\partial_tD=C(v/\beta)\,\frac{\Delta\tau}{\mu}\,v\,\big(1-x^2/(vt)^2\big)^{-1/2}$ depends only on $x/(vt)$, and both the slip rate and the stress have inverse-square-root singularities at the crack tips.
+
 2. (Strain summation) Let $V$ be a region of volume $|V|$, and let earthquakes $n=1,\dots,N$ occur on fault surfaces $\Sigma_n\subset V$ with tangential slip $[u]^{(n)}$ and normals $\nu^{(n)}$, with moment tensors
 
 $$M^{(n)}_{ij}=\mu\int_{\Sigma_n}\big([u_i]^{(n)}\nu^{(n)}_j+[u_j]^{(n)}\nu^{(n)}_i\big)\,d\Sigma.$$

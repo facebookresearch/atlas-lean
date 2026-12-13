@@ -6,18 +6,20 @@ Let an elastic body with density $\rho$ and elastic tensor $c_{ijkl}$, with the 
 
 1. (Equivalent force) The displacement satisfies the linear elastic equation with body force $f_i=-\partial_j\Gamma_{ij}$ (in the distributional sense). Hence
 
-$$\int f_i\,dV=0,\qquad \int\varepsilon_{kij}\,x_if_j\,dV=0,$$
+    $$\int f_i\,dV=0,\qquad \int\varepsilon_{kij}\,x_if_j\,dV=0,$$
 
-so an indigenous source exerts zero net force and zero net torque.
+    so an indigenous source exerts zero net force and zero net torque.
+
 2. (Exact radiation and moment tensor) With the Green's tensor $G_{np}$,
 
-$$u_n(x,t)=\int_{-\infty}^{\infty}\!\!\int_{V_s}\Gamma_{pq}(\xi,\tau)\,\partial_{\xi_q}G_{np}(x,t-\tau;\xi,0)\,dV(\xi)\,d\tau.$$
+    $$u_n(x,t)=\int_{-\infty}^{\infty}\!\!\int_{V_s}\Gamma_{pq}(\xi,\tau)\,\partial_{\xi_q}G_{np}(x,t-\tau;\xi,0)\,dV(\xi)\,d\tau.$$
 
-Define the symmetric moment tensor $M_{pq}(t)=\int_{V_s}\Gamma_{pq}(\xi,t)\,dV(\xi)$. If $V_s$ lies in the closed ball $B$ of radius $\ell$ about $\xi_0$ and $x\notin B$, then
+    Define the symmetric moment tensor $M_{pq}(t)=\int_{V_s}\Gamma_{pq}(\xi,t)\,dV(\xi)$. If $V_s$ lies in the closed ball $B$ of radius $\ell$ about $\xi_0$ and $x\notin B$, then
 
-$$u_n(x,t)=\int_{-\infty}^{\infty}M_{pq}(\tau)\,\partial_{\xi_q}G_{np}(x,t-\tau;\xi_0,0)\,d\tau+R_n(x,t),$$
+    $$u_n(x,t)=\int_{-\infty}^{\infty}M_{pq}(\tau)\,\partial_{\xi_q}G_{np}(x,t-\tau;\xi_0,0)\,d\tau+R_n(x,t),$$
 
-where $|R_n|$ is at most $\ell$ times the supremum over $B$ of the second $\xi$-derivatives of $G$ (time-convolved) times $\int|\Gamma|\,dV$. This is the point-source approximation, valid when $\ell$ is small compared with the wavelengths considered.
+    where $|R_n|$ is at most $\ell$ times the supremum over $B$ of the second $\xi$-derivatives of $G$ (time-convolved) times $\int|\Gamma|\,dV$. This is the point-source approximation, valid when $\ell$ is small compared with the wavelengths considered.
+
 3. (Double couple) Let the medium be isotropic with shear modulus $\mu$ near a plane fault patch $\Sigma$ of area $A$, unit normal $\nu$ and tangential slip $[u]=D(\xi)\,s$, where $s\perp\nu$ is a fixed unit vector and $D\ge0$. Then $\Gamma_{pq}=\mu D(s_p\nu_q+s_q\nu_p)\,\delta_\Sigma$, and
 
 $$M=M_0\,(s\,\nu^{\mathsf T}+\nu\,s^{\mathsf T}),\qquad M_0=\mu\int_\Sigma D\,d\Sigma=\mu\bar DA.$$

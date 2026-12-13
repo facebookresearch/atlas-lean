@@ -10,12 +10,16 @@ in the distributional sense, with $E$ bounded on $[0,L)$, $E(L)=0$ if $L<\infty$
 
 1. (Weidelt representation) For every admissible profile there are a number $a\ge0$ and a positive Borel measure $\tau$ on $[0,\infty)$ with $\int(1+\lambda)^{-1}d\tau(\lambda)<\infty$ such that
 
-$$c(\omega)=a+\int_{[0,\infty)}\frac{d\tau(\lambda)}{\lambda+i\omega}\quad\text{for all}\quad\omega>0,$$
+    $$c(\omega)=a+\int_{[0,\infty)}\frac{d\tau(\lambda)}{\lambda+i\omega}\quad\text{for all}\quad\omega>0,$$
 
-where $a=\lim_{\omega\to\infty}c(\omega)$ is the thickness of the insulating top layer.
+    where $a=\lim_{\omega\to\infty}c(\omega)$ is the thickness of the insulating top layer.
+
 2. (Uniqueness) Conversely, every function of this form that is not identically zero is the response of exactly one admissible profile. Hence the complete response $\{c(\omega):\omega>0\}$ determines $(L,\sigma)$ uniquely.
+
 3. (The class $D^+$) A profile is in $D^+$ if $\sigma=\sum_{n=1}^{K}\tau_n\delta_{z_n}$ with $0\le z_1<\dots<z_K$ and conductances $\tau_n>0$, either over an insulating half-space ($L=\infty$) or over a perfect conductor at some depth $L>z_K$. The responses of $D^+$ profiles are exactly the functions in item 1 with $\tau$ a finite sum of point masses. The number of point masses equals the number of sheets, and the profile has an insulating base exactly when $\tau$ has an atom at $\lambda=0$.
+
 4. (Parker's existence theorem) Let $0<\omega_1<\dots<\omega_M$ and let $c_1,\dots,c_M\in\mathbb{C}$ be data. An admissible profile with $c(\omega_j)=c_j$ for all $j$ exists if and only if a $D^+$ profile with at most $2M$ sheets does. This happens if and only if there are $a\ge0$ and a positive measure $\tau$ with $c_j=a+\int d\tau(\lambda)/(\lambda+i\omega_j)$, a convex feasibility problem.
+
 5. (Best fit lies in $D^+$) For standard errors $s_j>0$, the misfit
 
 $$\chi^2=\sum_{j=1}^{M}\frac{|c(\omega_j)-c_j|^2}{s_j^2}$$

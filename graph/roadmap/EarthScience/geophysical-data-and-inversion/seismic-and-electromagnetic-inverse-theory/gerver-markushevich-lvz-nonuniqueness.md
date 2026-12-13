@@ -17,7 +17,9 @@ $$N_k(s)=\int_{\{r\in(a_k,b_k):\,\eta(r)>s\}}\frac{dr}{r},\qquad s\ge q_k.$$
 Then:
 
 1. (Uniqueness above the first waveguide) On $V\cap[b_1^*,R]$, where $b_1^*$ is the largest $b_k$, the function $\Delta$ determines $\eta$ uniquely by the Herglotz–Wiechert formula.
+
 2. (Invisibility of the internal structure) The function $p\mapsto\Delta(p)$, and likewise the travel time $T(p)$, depend on the restriction of $\eta$ to $(a_k,b_k)$ only through $q_k$ and $N_k$. In particular, if $\tilde\eta$ coincides with $\eta$ outside $(a_k,b_k)$ and is defined inside by the reflection $\tilde\eta(r)=\eta(a_kb_k/r)$, then $\tilde\eta$ produces exactly the same travel-time data; it differs from $\eta$ unless $\eta$ is symmetric under $r\mapsto a_kb_k/r$ on that waveguide. Hence the velocity inside a waveguide is not determined by travel times.
+
 3. (Corrected inversion beneath waveguides) For every admissible $p_1$,
 
 $$\ln\frac{R}{r_{p_1}}=\frac{1}{\pi}\int_{p_1}^{\eta(R)}\frac{\Delta(p)\,dp}{\sqrt{p^2-p_1^2}}+\sum_{k:\,q_k>p_1}C_k(p_1),$$

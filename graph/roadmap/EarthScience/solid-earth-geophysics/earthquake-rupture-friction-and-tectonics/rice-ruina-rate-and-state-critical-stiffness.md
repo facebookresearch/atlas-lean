@@ -13,9 +13,10 @@ $$m\,\ddot\delta=k\,(V_0t-\delta)-\sigma\,\mu_f(V,\theta).$$
 Steady sliding $V\equiv V_0$, $\theta\equiv D_c/V_0$ is an equilibrium, with steady-state friction $\mu_{ss}(V)=\mu_0+(a-b)\ln(V/V_0)$. Put $\mathcal M=mV_0^2/(\sigma D_c)$.
 
 1. (Velocity strengthening) If $a\ge b$, steady sliding is linearly stable for every $k>0$.
+
 2. (Critical stiffness) If $b>a$, steady sliding is linearly asymptotically stable if $k>k_c$ and linearly unstable if $k<k_c$, where
 
-$$k_c=\frac{\sigma(b-a)}{D_c}\left(1+\frac{\mathcal M}{a}\right),\qquad k_c=\frac{\sigma(b-a)}{D_c}\quad\text{in the quasi-static case}\quad m=0.$$
+    $$k_c=\frac{\sigma(b-a)}{D_c}\left(1+\frac{\mathcal M}{a}\right),\qquad k_c=\frac{\sigma(b-a)}{D_c}\quad\text{in the quasi-static case}\quad m=0.$$
 
 3. (Hopf frequency) At $k=k_c$ the linearization has a pair of purely imaginary eigenvalues $\pm i\omega_c$ with
 

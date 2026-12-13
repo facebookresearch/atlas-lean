@@ -6,20 +6,21 @@ Let $\hat f(s)=\int_0^\infty f(t)e^{-st}\,dt$ for $s>0$, and let $z\ge0$ be dept
 
 1. (Cagniard–de Hoop inversion) Let $F$ be analytic in the cut plane, with $F(\bar p)=\overline{F(p)}$ and $F(p)=O(|p|^{N})$ as $|p|\to\infty$ for some $N$, and with no singularities other than the cuts and real poles $|p|>1/v$. For $x\ge0$, $z>0$ and $r=\sqrt{x^2+z^2}$ suppose
 
-$$\hat U(x,z,s)=\frac{1}{2\pi i}\int_{-i\infty}^{i\infty}F(p)\,e^{-s(px+\gamma_v(p)z)}\,dp\quad\text{for all}\quad s>0.$$
+    $$\hat U(x,z,s)=\frac{1}{2\pi i}\int_{-i\infty}^{i\infty}F(p)\,e^{-s(px+\gamma_v(p)z)}\,dp\quad\text{for all}\quad s>0.$$
 
-For $t\ge r/v$ the equation $px+\gamma_v(p)z=t$ has the root
+    For $t\ge r/v$ the equation $px+\gamma_v(p)z=t$ has the root
 
-$$p(t)=\frac{xt+iz\sqrt{t^2-r^2/v^2}}{r^2}$$
+    $$p(t)=\frac{xt+iz\sqrt{t^2-r^2/v^2}}{r^2}$$
 
-in the first quadrant. Then
+    in the first quadrant. Then
 
-$$U(x,z,t)=\frac{1}{\pi}\,H\!\left(t-\frac{r}{v}\right)\mathrm{Im}\!\left[F(p(t))\,\frac{dp(t)}{dt}\right].$$
+    $$U(x,z,t)=\frac{1}{\pi}\,H\!\left(t-\frac{r}{v}\right)\mathrm{Im}\!\left[F(p(t))\,\frac{dp(t)}{dt}\right].$$
 
-The proof deforms the Bromwich path onto $p(t)$ and its conjugate and then applies the uniqueness of the Laplace transform.
+    The proof deforms the Bromwich path onto $p(t)$ and its conjugate and then applies the uniqueness of the Laplace transform.
+
 2. (Lamb's problem) For an impulsive vertical line load on the free surface $z=0$, every component of the displacement and stress is a finite sum of terms of the form in item 1, with $v=\alpha$ or $v=\beta$, plus head-wave terms along the cuts. Each term has the Rayleigh denominator
 
-$$\mathcal R(p)=(\beta^{-2}-2p^2)^2+4p^2\gamma_\alpha(p)\gamma_\beta(p).$$
+    $$\mathcal R(p)=(\beta^{-2}-2p^2)^2+4p^2\gamma_\alpha(p)\gamma_\beta(p).$$
 
 3. (Rayleigh pole) In the cut plane, $\mathcal R$ vanishes exactly at $p=\pm1/c_R$, where $c_R\in(0,\beta)$ is the unique Rayleigh-wave speed. On the surface $z=0$ the displacement vanishes for $t<|x|/\alpha$, has arrivals at $t=|x|/\alpha$ and $t=|x|/\beta$, and contains a Rayleigh contribution of the form $g(t-|x|/c_R)$ that comes from the residue at the pole. The pulse shape $g$ does not depend on $|x|$, so the two-dimensional Rayleigh pulse propagates without geometric spreading.
 

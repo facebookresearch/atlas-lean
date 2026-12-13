@@ -9,11 +9,13 @@ $$u_y(x,z,t)=U(z)\,e^{i(kx-\omega t)},\qquad k>0,\ \omega>0,$$
 with $u_x=u_z=0$, that solves $\rho\,\partial_t^2u_y=\partial_x(\mu\,\partial_xu_y)+\partial_z(\mu\,\partial_zu_y)$ in each region, with $\mu_1U'(0)=0$, $U$ and $\mu U'$ continuous at $z=H$, and $U(z)\to0$ as $z\to\infty$. Write $c=\omega/k$ for the phase speed.
 
 1. (Existence) Love waves exist if and only if $\beta_1<\beta_2$, and every Love wave has $\beta_1<c<\beta_2$.
+
 2. (Dispersion relation) With $\eta_1=\sqrt{\beta_1^{-2}-c^{-2}}$ and $\eta_2=\sqrt{c^{-2}-\beta_2^{-2}}$, the pair $(\omega,c)$ belongs to a Love wave if and only if
 
-$$\tan(\omega H\eta_1)=\frac{\mu_2\,\eta_2}{\mu_1\,\eta_1},$$
+    $$\tan(\omega H\eta_1)=\frac{\mu_2\,\eta_2}{\mu_1\,\eta_1},$$
 
-in which case $U(z)=\cos(\omega\eta_1z)$ on $[0,H]$ and $U(z)=\cos(\omega\eta_1H)\,e^{-\omega\eta_2(z-H)}$ for $z>H$, up to a constant factor.
+    in which case $U(z)=\cos(\omega\eta_1z)$ on $[0,H]$ and $U(z)=\cos(\omega\eta_1H)\,e^{-\omega\eta_2(z-H)}$ for $z>H$, up to a constant factor.
+
 3. (Mode count) Let $\beta_1<\beta_2$ and $\eta_{\max}=\sqrt{\beta_1^{-2}-\beta_2^{-2}}$. For each $\omega>0$ the dispersion relation has exactly
 
 $$N(\omega)=\left\lceil\frac{\omega H\eta_{\max}}{\pi}\right\rceil$$
