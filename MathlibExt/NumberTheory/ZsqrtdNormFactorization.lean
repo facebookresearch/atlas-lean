@@ -563,8 +563,8 @@ $N(x^n) = N(x)^n$ for every $x \in \mathbb{Z}[\sqrt{d}]$ and every natural numbe
 public theorem norm_pow (x : ℤ√d) (n : ℕ) : Zsqrtd.norm (x ^ n) = Zsqrtd.norm x ^ n :=
   map_pow Zsqrtd.normMonoidHom x n
 
-/-- An element of $\mathbb{Z}[\sqrt{d}]$ whose norm satisfies $|N(\alpha)| = q^f$ for a prime
-number $q$ and a natural number $f \ne 0$ is nonzero and not a unit. -/
+/-- For any integer $d$, an element $\alpha$ of the formal quadratic ring `Zsqrtd d` with
+$|N(\alpha)| = q^f$ for a prime $q$ and a nonzero natural number $f$ is nonzero and not a unit. -/
 private theorem ne_zero_and_not_isUnit_of_natAbs_norm_eq_pow {q f : ℕ} (hq : q.Prime)
     (hf : f ≠ 0) {α : ℤ√d} (hα : (Zsqrtd.norm α).natAbs = q ^ f) : α ≠ 0 ∧ ¬ IsUnit α := by
   constructor

@@ -767,9 +767,10 @@ private lemma z3p_bound_tendsto_zero (C : ℝ) :
   Filter.Tendsto.const_div_atTop
     (tendsto_natCast_atTop_atTop (R := ℝ).comp z3p_atTop_two_mul_add_one) C
 
-/-- Let `u = 2 * m + 1`. If `f m = A u * (log (1 + 1 / u) - 1 / u + 1 / (2 * u ^ 2)) + r u`
-for every `m : ℕ`, and `0 ≤ A u` and `A u * (2 / u ^ 3) + |r u| ≤ C / u` for every real
-`u ≥ 2`, then `f m → 0`. -/
+/-- Fix `f : ℕ → ℝ`, `A r : ℝ → ℝ`, and `C : ℝ`. For each `m : ℕ`, put `u = 2 * m + 1`.
+If `f m = A u * (log (1 + 1 / u) - 1 / u + 1 / (2 * u ^ 2)) + r u` for every `m`, and
+`0 ≤ A u` and `A u * (2 / u ^ 3) + |r u| ≤ C / u` for every real `u ≥ 2`, then `f m → 0`
+as `m → ∞`. -/
 private lemma z3p_tendsto_zero_of_log_expansion {f : ℕ → ℝ} {A r : ℝ → ℝ} (C : ℝ)
     (hf : ∀ m : ℕ, f m = A (2 * m + 1) * (Real.log (1 + 1 / (2 * m + 1))
       - 1 / (2 * m + 1) + 1 / (2 * (2 * m + 1) ^ 2)) + r (2 * m + 1))

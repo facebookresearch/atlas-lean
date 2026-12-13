@@ -50,8 +50,9 @@ private theorem bit_prepend_low (k r b : ℕ) (hr : r < 2 ^ k) {j : ℤ} (hj : j
     simp only [takagiBit_eq, ite_eq_left h, Nat.testBit_two_pow_mul_add b hr, ite_eq_left hj']
   · rw [takagiBit_neg _ _ (lt_of_not_ge h), takagiBit_neg _ _ (lt_of_not_ge h)]
 
-/-- After prepending a digit `b` above a number `r < 2 ^ k`, the bit at position
-`k - (j + 1)` is the bit of `r` at position `k - 1 - j`. -/
+/-- For natural numbers `k`, `r`, `b`, and `j` with `r < 2 ^ k`, the bit of `2 ^ k * b + r` at
+integer position `k - (j + 1)` equals the bit of `r` at integer position `k - 1 - j`. Bits at
+negative positions are zero. -/
 private theorem bit_prepend_shift (k r b : ℕ) (hr : r < 2 ^ k) (j : ℕ) :
     takagiBit (2 ^ k * b + r) ((k : ℤ) - (↑(j + 1) : ℤ)) =
       takagiBit r ((k : ℤ) - 1 - (j : ℤ)) := by
@@ -59,8 +60,8 @@ private theorem bit_prepend_shift (k r b : ℕ) (hr : r < 2 ^ k) (j : ℕ) :
   congr 1
   omega
 
-/-- A number `r < 2 ^ (k + 1)` splits as `2 ^ k * b + s` with leading digit `b < 2` and
-remainder `s < 2 ^ k`. -/
+/-- For natural numbers `k` and `r` with `r < 2 ^ (k + 1)`, write `r = 2 ^ k * b + s`
+with leading digit `b < 2` and remainder `s < 2 ^ k`, both natural numbers. -/
 private theorem digit_split (k r : ℕ) (hr : r < 2 ^ (k + 1)) :
     ∃ b s, b < 2 ∧ s < 2 ^ k ∧ 2 ^ k * b + s = r := by
   obtain ⟨⟨b, s⟩, h⟩ := (finProdFinEquiv (m := 2) (n := 2 ^ k)).surjective

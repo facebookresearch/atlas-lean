@@ -53,8 +53,8 @@ private theorem lt_pow_sub_two {s : ℕ} (hs : 6 ≤ s) : s < 2 ^ (s - 2) := by
       omega
   simpa using key n
 
-/-- If `x ≥ 2`, `s ≠ 0` and `(x - 1) ^ s ∣ x ^ s - 1`, then for every prime `p`,
-`s * multiplicity p (x - 1) ≤ multiplicity p (x ^ s - 1)`. -/
+/-- For natural numbers `x` and `s` with `x ≥ 2`, `s ≠ 0`, and `(x - 1) ^ s ∣ x ^ s - 1`,
+we have `s * multiplicity p (x - 1) ≤ multiplicity p (x ^ s - 1)` for every prime `p`. -/
 private theorem mul_multiplicity_le_of_pow_dvd {p x s : ℕ} (hp : p.Prime) (hx : 2 ≤ x)
     (hs : s ≠ 0) (hdvd : (x - 1) ^ s ∣ x ^ s - 1) :
     s * multiplicity p (x - 1) ≤ multiplicity p (x ^ s - 1) := by

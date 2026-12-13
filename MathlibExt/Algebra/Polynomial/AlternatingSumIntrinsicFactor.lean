@@ -77,9 +77,9 @@ private theorem X_sub_one_pow_dvd_alternating_sum_eval (n : ℕ) (p : (ℝ[X])[X
       rw [mul_sum]
       exact sum_congr rfl fun i _ ↦ mul_left_comm (p.coeff j) _ _
 
-/-- If `F` evaluates to `t i` at `X ^ i` for every `i`, then `(X - 1)^n` divides the
-alternating binomial sum, over `i ∈ range (n + 1)`, of the products of `t k` over
-`k ∈ range (n + 1)` with `k ≠ i`. -/
+/-- Fix `n : ℕ`, `t : ℕ → ℝ[X]`, and `F : (ℝ[X])[X]`. If `F` evaluates to `t i` at `X ^ i`
+for every `i`, then `(X - 1) ^ n` divides the alternating binomial sum over `i ∈ range (n + 1)`
+of the products of `t k` over `k ∈ range (n + 1)` with `k ≠ i`. -/
 private theorem X_sub_one_pow_dvd_alternating_sum_prod (n : ℕ) (t : ℕ → ℝ[X]) (F : (ℝ[X])[X])
     (hF : ∀ i, F.eval (X ^ i) = t i) :
     (X - 1 : ℝ[X]) ^ n ∣ ∑ i ∈ range (n + 1),
