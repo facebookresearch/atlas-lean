@@ -8,7 +8,7 @@ For a probability measure $D$ on $Z$ and a sample $S=(z_1,\ldots,z_m)\in Z^m$, $
 
 $$L_D(Q)=\mathbb E_{h\sim Q}\,L_D(h),\qquad L_S(Q)=\mathbb E_{h\sim Q}\,L_S(h).$$
 
-By linearity of expectation, $L_D(Q)$ and $L_S(Q)$ are the expected and the empirical risk of the loss $z\mapsto\ell(Q,z)$. All of these lie in $[0,1]$.
+By linearity of expectation and, for $L_D(Q)$, Tonelli's theorem, $L_D(Q)$ and $L_S(Q)$ are the expected and the empirical risk of the loss $z\mapsto\ell(Q,z)$. All of these lie in $[0,1]$.
 
 ## Depends on
 
@@ -17,4 +17,4 @@ By linearity of expectation, $L_D(Q)$ and $L_S(Q)$ are the expected and the empi
 
 ## Sources
 
-- S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to Algorithms*, Cambridge University Press (2014), <https://doi.org/10.1017/CBO9781107298019>; read in the authors' copy <https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf>, printed page numbers, §31.1, p. 415: the loss $\ell(Q,z)$ of a posterior $Q$ and its generalization and training losses $L_D(Q)$ and $L_S(Q)$. The source does not state measurability conditions; here $H$ and $Z$ are measurable spaces and $\ell$ is jointly measurable, so that these expectations are defined.
+- S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to Algorithms*, Cambridge University Press (2014), <https://doi.org/10.1017/CBO9781107298019>; read in the authors' copy <https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf>, printed page numbers, §31.1, p. 415: the loss $\ell(Q,z)$ of a posterior $Q$ and its generalization and training losses $L_D(Q)$ and $L_S(Q)$.

@@ -2,6 +2,7 @@
 
 Generalization bounds for randomized predictors: for a prior $\pi$ fixed before seeing the data, with high probability over an i.i.d. sample the expected risk of every posterior $\rho$ is bounded by its empirical risk plus a complexity term in $\mathrm{KL}(\rho \,\|\, \pi)$. The bound holds simultaneously for all $\rho$ because of the Donsker–Varadhan change of measure inequality, applied to the exponential moments of the generalization gap that Hoeffding's lemma controls.
 
+- [Expected and empirical loss of a posterior](loss-of-a-posterior.md)
 - [Bounds on the generalisation gap](abs-risk-sub-empirical-risk-le.md)
 - [Catoni's PAC-Bayes bound](catoni-pac-bayes.md)
 - [The empirical risk inherits the bounds of the loss](empirical-risk-mem-icc.md)
@@ -10,8 +11,6 @@ Generalization bounds for randomized predictors: for a prior $\pi$ fixed before 
 - [Tonelli step](lintegral-pi-lintegral-exp-le.md)
 - [Joint measurability of the exponentiated generalisation gap](measurable-of-real-exp-gap.md)
 - [The risk inherits the bounds of the loss](risk-mem-icc.md)
-- [Expected and empirical loss of a posterior](loss-of-a-posterior.md)
-- [Exponential moment of the squared generalization gap](quadratic-exponential-moment-of-the-generalization-gap.md)
 - [PAC-Bayes bound (McAllester form)](pac-bayes-bound-in-mcallester-form.md)
 - [PAC-Bayes bound for finite classes](pac-bayes-bound-for-finite-classes.md)
 - [PAC-Bayes-kl, Catoni and Gibbs Posterior Bounds](pac-bayes-kl-and-catoni-bounds/README.md)

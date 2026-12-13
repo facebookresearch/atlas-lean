@@ -13,10 +13,12 @@ Here "with probability at least $1-\delta$" means that the set of samples $S$ fo
 
 ## Proof depends on
 
-- [Exponential moment of the squared generalization gap](quadratic-exponential-moment-of-the-generalization-gap.md)
+- [Sub-Gaussian empirical-mean deviation and its square exponential moment](../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/subgaussian-empirical-mean-deviation.md): with $f = \ell(h, \cdot)$ it bounds $\mathbb E_S\, e^{2(m-1)(L_D(h)-L_S(h))^2}$ by $\sqrt m \le m$ for each $h$
 - [Donsker–Varadhan inequality for bounded test functions](../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/integral-sub-log-integral-exp-le-to-real.md)
 - [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
 - [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
+- [Jensen's inequality](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md): for $(\mathbb E_{h\sim Q}\Delta(h))^2\le\mathbb E_{h\sim Q}\Delta(h)^2$, where $\Delta(h)=L_D(h)-L_S(h)$
+- [Joint measurability of the exponentiated generalisation gap](measurable-of-real-exp-gap.md): the same measurability, of $(S, h) \mapsto e^{2(m-1)\Delta(h)^2}$, is needed for the exchange of the expectations
 
 ## Related topics
 
@@ -24,4 +26,4 @@ Here "with probability at least $1-\delta$" means that the set of samples $S$ fo
 
 ## Sources
 
-- S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to Algorithms*, Cambridge University Press (2014), <https://doi.org/10.1017/CBO9781107298019>; read in the authors' copy <https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf>, printed page numbers, §31.1, Theorem 31.1 and its proof, pp. 416–417: Markov's inequality (31.1), the change of measure (31.2) by Jensen's inequality, the exchange of the expectations over $S$ and over the prior (31.4), the bound $\mathbb E_S[e^{2(m-1)\Delta(h)^2}]\le m$, and Jensen's inequality $(\mathbb E_{h\sim Q}\Delta(h))^2\le\mathbb E_{h\sim Q}\Delta(h)^2$ in (31.6). The source writes the relative entropy as $D(Q\Vert P)=\mathbb E_{h\sim Q}[\ln(Q(h)/P(h))]$ for densities and does not state measurability conditions; here $H$ and $Z$ are measurable spaces, $\ell$ is jointly measurable, and $D(Q\Vert P)$ is the relative entropy of probability measures.
+- S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to Algorithms*, Cambridge University Press (2014), <https://doi.org/10.1017/CBO9781107298019>; read in the authors' copy <https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf>, printed page numbers, §31.1, Theorem 31.1 and its proof, pp. 416–417: Markov's inequality (31.1), the change of measure (31.2) by Jensen's inequality, the exchange of the expectations over $S$ and over the prior (31.4), the bound $\mathbb E_S[e^{2(m-1)\Delta(h)^2}]\le m$, and Jensen's inequality $(\mathbb E_{h\sim Q}\Delta(h))^2\le\mathbb E_{h\sim Q}\Delta(h)^2$ in (31.6).

@@ -2,11 +2,7 @@
 
 Let $\Theta$ be a measurable hypothesis space, $\ell : \Theta \times Z \to [0,1]$ jointly measurable, $P$ a prior probability measure on $\Theta$ fixed before the sample, $D$ a distribution on $Z$ and $\delta \in (0,1)$. Each of the following holds with probability at least $1 - \delta$ over $S \sim D^m$, for every posterior probability measure $Q$ on $\Theta$ with $\mathrm{KL}(Q \,\|\, P) < \infty$, possibly depending on $S$:
 
-1. if $m \ge 2$,
-
-    $$
-    \mathbb{E}_{\theta \sim Q} L_D(\theta) \le \mathbb{E}_{\theta \sim Q} L_S(\theta) + \sqrt{\frac{\mathrm{KL}(Q\,\|\,P) + \ln(m/\delta)}{2(m-1)}};
-    $$
+1. if $m \ge 2$, the [PAC-Bayes bound (McAllester form)](../pac-bayes-bound-in-mcallester-form.md);
 
 2. if $m \ge 8$,
 
