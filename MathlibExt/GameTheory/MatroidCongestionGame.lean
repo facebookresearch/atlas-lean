@@ -61,8 +61,8 @@ The converse, Theorem 3.1 of Ackermann, Röglin and Vöcking, is stated in
 * The proof replaces each delay `d_r(k)`, for loads `1 ≤ k ≤ n`, by its rank: the number of
   pairs `(r', k')` with `1 ≤ k' ≤ n` and `d_{r'}(k') ≤ d_r(k)`, at most `n m`. Ackermann, Röglin
   and Vöcking give equal delays equal ranks, numbering the distinct delay values; both rankings
-  order the delays as the delays do, which is all the proof uses. With the same delay function on
-  every resource, the ranks count loads only and are at most `n`.
+  order the delays as the delays do, which, with the bound on the ranks, is all the proof uses.
+  With the same delay function on every resource, the ranks count loads only and are at most `n`.
 * A player's cost against fixed other players is the weight of its resource set under the
   delays at the other players' loads plus one. A best response is a base of minimum weight,
   which depends only on the order of the weights (`Matroid.IsBase.forall_sum_le_iff`); so a
@@ -171,8 +171,9 @@ those of `G` do: `G.delay e k ≤ G.delay f k' ↔ G'.delay e k ≤ G'.delay f k
 `e, f` and all `k, k'` with `1 ≤ k, k' ≤ n`. Then every best-response move of `G` is a
 best-response move of `G'`.
 
-Ackermann, Röglin and Vöcking's version (Lemma 2.6): for natural-number delays, a best response
-that strictly decreases a player's delay strictly decreases it under the ranked delays as well.
+Ackermann, Röglin and Vöcking's version (Lemma 2.6): for natural-number delays in a matroid
+congestion game, a best response that strictly decreases a player's delay strictly decreases it
+under the ranked delays as well.
 
 Source: H. Ackermann, H. Röglin and B. Vöcking, "On the impact of combinatorial structure on
 congestion games", Journal of the ACM 55(6) (2008), 1–22, numbering of the authors' version of

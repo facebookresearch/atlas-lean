@@ -22,10 +22,10 @@ games with exponentially long sequences of best-response moves.
 ## Implementation notes
 
 * Ackermann, Röglin and Vöcking call a family `Σ` of subsets of a finite set `R` a non-matroid
-  set system when `(R, {X ⊆ S | S ∈ Σ})` is not a matroid, that is, when `Σ` is not the set of
-  bases of a matroid (Lemma 3.4), and an anti-chain when no member of `Σ` is a proper subset of
-  another (§3). The statement takes the second form of non-matroid, for matroids on `R` with any
-  ground set.
+  set system when `(R, {X ⊆ S | S ∈ Σ})` is not a matroid, that is, for an anti-chain `Σ`, when
+  `Σ` is not the set of bases of a matroid (Lemma 3.4), and an anti-chain when no member of `Σ`
+  is a proper subset of another (§3). The statement takes the second form of non-matroid, for
+  matroids on `R` with any ground set.
 * The statement asks for a nonempty family `F`. The empty family is an anti-chain and is the set
   of bases of no matroid, since every matroid has a base; but with it no player has a strategy,
   no strategy profile exists, and the conclusion fails. In Ackermann, Röglin and Vöcking's
