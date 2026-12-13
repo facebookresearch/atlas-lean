@@ -4,7 +4,9 @@ Given a rank $r$ complex vector bundle $V$ over a CW complex, choose a
 Hermitian metric and let $D(V)$ and $S(V)$ denote its unit disk and unit
 sphere bundles. The Thom space is the based quotient
 $\operatorname{Th}(V)=D(V)/S(V)$, with a disjoint basepoint adjoined if
-the sphere bundle is empty. In particular, $\operatorname{Th}(0_X)=X_+$.
+the sphere bundle is empty; it is compactly generated and weak Hausdorff,
+as are the based quotients and smash products below. Moreover,
+$\operatorname{Th}(0_X)=X_+$.
 
 For $r>0$ the fibre over a point gives a map from
 $D^{2r}/S^{2r-1}\cong S^{2r}$ to $\operatorname{Th}(V)$.

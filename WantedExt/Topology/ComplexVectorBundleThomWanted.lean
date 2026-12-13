@@ -22,32 +22,35 @@ open MathlibExt.Topology.SmashProductWanted
 
 namespace WantedExt.Topology.ComplexVectorBundleThomWanted
 
-/-- The closed unit disk of a normed space: vectors `a` satisfying `‖a‖ ≤ 1`. -/
+/-- **Closed unit disk.**
+The closed unit disk of a normed space: vectors `a` satisfying `‖a‖ ≤ 1`. -/
 abbrev UnitDisk (A : Type) [NormedAddCommGroup A] := { a : A // ‖a‖ ≤ 1 }
 
-/-- The unit disk bundle `D(E)` for the chosen fibre norms: total-space points `v`
+/-- **Unit disk bundle.**
+The unit disk bundle `D(E)` for the chosen fibre norms: total-space points `v`
 satisfying `‖v.snd‖ ≤ 1`. -/
 abbrev DiskBundle (X F : Type) (E : X → Type) [∀ x, NormedAddCommGroup (E x)] :=
   { v : Bundle.TotalSpace F E // ‖v.snd‖ ≤ 1 }
 
-/-- The unit sphere bundle `S(E)`: points `v` of the disk bundle satisfying
+/-- **Unit sphere bundle.**
+The unit sphere bundle `S(E)`: points `v` of the disk bundle satisfying
 `‖v.val.snd‖ = 1`. -/
 def sphereBundle (X F : Type) (E : X → Type) [∀ x, NormedAddCommGroup (E x)] :
     Set (DiskBundle X F E) := { v | ‖v.val.snd‖ = 1 }
 
-/-- The predicate on `A ⊕ PUnit` that holds exactly on the collapsed subset
+/-- **Collapsed points of the based quotient.**
+The predicate on `A ⊕ PUnit` that holds exactly on the collapsed subset
 `Sum.inl '' S ∪ Set.range Sum.inr`: it holds on `Sum.inl a` iff `a ∈ S`, and on every added
 point `Sum.inr p`. -/
 def collapsed (A : Type) (S : Set A) : A ⊕ PUnit → Prop :=
   Sum.elim (fun a => a ∈ S) (fun _ => True)
 
-/-- Data for the based quotient of `A` by `S`, using an added point even when `S` is empty.
+/-- **Based quotient data.**
+Data for the based quotient of `A` by `S`, using an added point even when `S` is empty.
 The continuous map `projection : A ⊕ PUnit → T.right` is a quotient map onto `T.right`, as
 required by `quotient_map`. The field `eq_iff` says that `projection a = projection b` exactly
 when `a = b` or both representatives satisfy `collapsed A S`. The field `basepoint_iff` says
-that `projection a = T.hom PUnit.unit` exactly when `collapsed A S a`. Thus the fibre over the
-basepoint is precisely `Sum.inl '' S ∪ Set.range Sum.inr`, representing `S ∪ {pt}`; all other
-classes are singletons. When `S` is empty, the quotient retains a disjoint basepoint. -/
+that `projection a = T.hom PUnit.unit` exactly when `collapsed A S a`. -/
 structure ThomQuotient (A : Type) [TopologicalSpace A] (S : Set A)
     (T : PointedTopCat) where
   projection : C(A ⊕ PUnit, T.right)
@@ -57,21 +60,24 @@ structure ThomQuotient (A : Type) [TopologicalSpace A] (S : Set A)
   basepoint_iff (a : A ⊕ PUnit) :
     projection a = T.hom PUnit.unit ↔ collapsed A S a
 
-/-- A vector `v` in the unit disk of the fibre over `x` gives the total-space point
+/-- **Fibre-disk vectors lie in the disk bundle.**
+A vector `v` in the unit disk of the fibre over `x` gives the total-space point
 `Bundle.TotalSpace.mk x v.val` whose fibre norm is at most `1`. -/
 theorem fibreDisk_mem (X F : Type) (E : X → Type)
     [∀ x, NormedAddCommGroup (E x)] (x : X) (v : UnitDisk (E x)) :
     ‖(Bundle.TotalSpace.mk x v.val : Bundle.TotalSpace F E).snd‖ ≤ 1 :=
   v.property
 
-/-- The inclusion of the unit disk of the fibre over `x` into the total disk bundle,
+/-- **Fibre-disk inclusion.**
+The inclusion of the unit disk of the fibre over `x` into the total disk bundle,
 sending `v` to `Bundle.TotalSpace.mk x v.val`, with its norm bound supplied by `fibreDisk_mem`. -/
 def fibreDiskInclusion (X F : Type) (E : X → Type)
     [∀ x, NormedAddCommGroup (E x)] (x : X) (v : UnitDisk (E x)) :
     DiskBundle X F E :=
   ⟨Bundle.TotalSpace.mk x v.val, fibreDisk_mem X F E x v⟩
 
-/-- Fibre quotient data at `x` and its map to the total Thom quotient `T`.
+/-- **Fibre data of the Thom space.**
+Fibre quotient data at `x` and its map to the total Thom quotient `T`.
 The field `fibre` is a based space, and `quotient` presents it as the based quotient of the
 closed unit disk of `E x` by its unit sphere `{v | ‖v.val‖ = 1}`, with the added point collapsed.
 The field `sphere` is an underlying-space homeomorphism from `fibre.right` to the unit sphere
@@ -98,20 +104,23 @@ structure FibreThomData (X : TopCat) (F : Type) (E : X → Type)
   sphereMap : C(Metric.sphere (0 : EuclideanSpace ℝ (Fin (2*r+1))) 1, T.right)
   sphereMap_eq (a : fibre.right) : sphereMap (sphere a) = inclusion.right a
 
-/-- The round unit disk bundle of the orthogonal sum with a trivial complex line:
+/-- **Round disk bundle of the sum with a trivial line.**
+The round unit disk bundle of the orthogonal sum with a trivial complex line:
 total-space points `v` satisfying `‖v.snd.1‖ ^ 2 + ‖v.snd.2‖ ^ 2 ≤ 1`. -/
 abbrev SumDiskBundle (X F : Type) (E : X → Type)
     [∀ x, NormedAddCommGroup (E x)] :=
   { v : Bundle.TotalSpace (F × ℂ) (fun x => E x × Bundle.Trivial X ℂ x) //
     ‖v.snd.1‖ ^ 2 + ‖v.snd.2‖ ^ 2 ≤ 1 }
 
-/-- The round unit sphere bundle of the orthogonal sum with a trivial complex line:
+/-- **Round sphere bundle of the sum with a trivial line.**
+The round unit sphere bundle of the orthogonal sum with a trivial complex line:
 points `v` of the round disk bundle satisfying `‖v.val.snd.1‖ ^ 2 + ‖v.val.snd.2‖ ^ 2 = 1`. -/
 def sumSphereBundle (X F : Type) (E : X → Type)
     [∀ x, NormedAddCommGroup (E x)] : Set (SumDiskBundle X F E) :=
   { v | ‖v.val.snd.1‖ ^ 2 + ‖v.val.snd.2‖ ^ 2 = 1 }
 
-/-- Data comparing the Thom quotient after adding a trivial complex line with double
+/-- **Line-extension data of the Thom space.**
+Data comparing the Thom quotient after adding a trivial complex line with double
 suspension, represented by the smash product with the complex disk quotient.
 The field `line` is a based compactly generated weak Hausdorff space; `lineQuotient` presents
 it as `D²/S¹`, the based quotient of `UnitDisk ℂ` by `{z | ‖z.val‖ = 1}`.
@@ -125,7 +134,6 @@ from this round disk bundle to `DiskBundle X F E × UnitDisk ℂ`. For every rou
 `v`, `boundary_iff` requires
 `v ∈ sumSphereBundle X F E ↔
   (diskHomeomorph v).1 ∈ sphereBundle X F E ∨ ‖(diskHomeomorph v).2.val‖ = 1`.
-Thus it takes the round sphere bundle exactly onto `S(E) × D² ∪ D(E) × S¹`.
 
 The field `equivalence : sum.val ≅ smashProduct.obj T line` is a based homeomorphism,
 an isomorphism in `PointedTopCat`. For every `v : DiskBundle X F E` and `z : UnitDisk ℂ`,
@@ -152,7 +160,8 @@ structure LineExtensionData (X : TopCat) (F : Type) (E : X → Type)
       smashProduct.quotient T line
         (q.projection (Sum.inl v), lineQuotient.projection (Sum.inl z))
 
-/-- Data for the Thom space with its empty-sphere, zero-rank, fibre, compactification
+/-- **Thom space data.**
+Data for the Thom space with its empty-sphere, zero-rank, fibre, compactification
 and line-extension refinements. The field `thom` is a based compactly generated weak Hausdorff
 space, and `quotient` presents it as the based quotient of `DiskBundle X F E ⊕ PUnit`,
 collapsing precisely `sphereBundle X F E` together with the added point, as specified by
