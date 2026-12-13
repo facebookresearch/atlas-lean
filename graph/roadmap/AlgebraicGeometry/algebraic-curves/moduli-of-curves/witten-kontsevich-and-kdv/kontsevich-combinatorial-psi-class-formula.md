@@ -29,6 +29,7 @@ This follows Looijenga's exposé (§§2–3, pp. 194–198); two steps are still
 - [Descendant $\psi$-class intersection numbers $\langle \tau_{d_1} \cdots \tau_{d_n} \rangle_g$](descendant-intersection-numbers.md)
 - [Metric ribbon graphs and the Strebel–Harer–Penner–Kontsevich orbicell decomposition](metric-ribbon-graphs-and-orbicell-decomposition.md)
 - [Kontsevich's piecewise-linear representatives of the first Chern classes](kontsevich-combinatorial-psi-class-formula-proof/kontsevich-piecewise-linear-chern-forms.md)
+- [Witten's free energy $F(t_0, t_1, \dots)$ and partition function $Z_{\mathrm{WK}}$](witten-free-energy-and-tau-function.md)
 
 ## Expansion
 
