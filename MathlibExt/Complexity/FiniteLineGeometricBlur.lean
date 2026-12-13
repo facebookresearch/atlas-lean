@@ -15,8 +15,9 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 
 /-- **A finite line histogram has an interval of admissible symmetric geometric blur strengths.**
-At strength $0\le t<1$, a source at bin $j$ contributes its mass times $t^{|i-j|}$ to
-bin $i$. The left and right recursions below sum those contributions, including the
+On bins $0,\dots,n$ with $n\ge1$ and a strictly positive observed histogram $g$, at strength $0\le
+t<1$, a source at bin $j$ contributes its mass times $t^{|i-j|}$ to bin $i$. The left and right
+recursions below sum those contributions, including the
 source itself once in each direction. The inverse at an endpoint uses just two bins;
 in the interior it uses both neighbors. Nonnegative inverse masses are necessary and
 sufficient, and feasibility persists on reducing the blur strength. Window totals need
