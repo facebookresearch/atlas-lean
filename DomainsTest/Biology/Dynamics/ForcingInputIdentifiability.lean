@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Dynamics.ForcingInputIdentifiability
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-! Tests for `Domains.Biology.Dynamics.ForcingInputIdentifiability`.
 
@@ -89,6 +90,22 @@ example {Θ C C' V ι : Type*} [MeasurableSpace Θ] {μ : Measure Θ} {c : Θ �
     {v : Θ → ι → V} {k : ι} (h : Refines c' c) (hid : LocallyIdentifiableValueAE μ c v k) :
     LocallyIdentifiableValueAE μ c' v k :=
   hid.of_refines h
+
+/-- The almost-everywhere form is not vacuous, and the measure decides it. With `c θ = |θ|` on
+`ℤ` and the parameter as the value, identifiability holds almost everywhere for the Dirac
+measure at `0`, whose one parameter is pinned down, and fails for the Dirac measure at `1`,
+which shares its coefficients with `-1`. -/
+example : GloballyIdentifiableValueAE (Measure.dirac (0 : ℤ)) (fun θ : ℤ => θ.natAbs)
+    (fun (θ : ℤ) (_ : Unit) => θ) () := by
+  rw [GloballyIdentifiableValueAE, ae_dirac_iff (by trivial)]
+  intro θ' h
+  simpa using (Int.natAbs_eq_zero.mp h.symm).symm
+
+example : ¬ GloballyIdentifiableValueAE (Measure.dirac (1 : ℤ)) (fun θ : ℤ => θ.natAbs)
+    (fun (θ : ℤ) (_ : Unit) => θ) () := by
+  intro h
+  rw [GloballyIdentifiableValueAE, ae_dirac_iff (by trivial)] at h
+  exact absurd (h (-1) (by decide)) (by decide)
 
 end Tests
 
