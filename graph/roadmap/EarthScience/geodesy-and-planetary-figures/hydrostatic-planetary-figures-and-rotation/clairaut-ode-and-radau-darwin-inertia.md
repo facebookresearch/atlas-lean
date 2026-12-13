@@ -2,8 +2,6 @@
 
 In first-order hydrostatic theory the flattening of the level surfaces of a rotating stratified planet obeys Clairaut's equation, and Radau's transformation of it yields an exact first-order formula, and the Darwin–Radau approximation, for the polar moment of inertia in terms of the surface flattening and the rotation parameter.
 
-## Statement
-
 Let a planet of mass $M$ and mean radius $R$ rotate rigidly with angular velocity $\omega\ne0$ in hydrostatic equilibrium, with density constant on each level surface of the effective potential. Label level surfaces by their mean radius $s\in[0,R]$ and let $\rho:[0,R]\to[0,\infty)$ be the density, assumed piecewise continuous and non-increasing with $\rho(0)\gt0$. Put $m=\omega^2R^3/(GM)$ and
 
 $$
@@ -76,6 +74,6 @@ For a homogeneous planet, $\eta\equiv0$, so $f=5m/4$ and $C/(MR^2)=2/5$.
 
 - A. C. Clairaut, *Théorie de la figure de la terre, tirée des principes de l'hydrostatique*, Durand, Paris, 1743.
 - R. Radau, Sur la loi des densités à l'intérieur de la Terre, *Comptes Rendus de l'Académie des Sciences de Paris* 100 (1885).
-- G. H. Darwin, The theory of the figure of the earth carried to the second order of small quantities, *Monthly Notices of the Royal Astronomical Society* 60 (1899).
+- G. H. Darwin, The theory of the figure of the earth carried to the second order of small quantities, *Monthly Notices of the Royal Astronomical Society* 60 (1899), pp. 82-124, [DOI:10.1093/mnras/60.2.82](https://doi.org/10.1093/mnras/60.2.82).
 - H. Jeffreys, *The Earth: Its Origin, History and Physical Constitution*, 6th edition, Cambridge University Press, 1976.
-- H. Moritz, *The Figure of the Earth: Theoretical Geodesy and the Earth's Interior*, Wichmann, Karlsruhe, 1990.
+- H. Moritz, *The Figure of the Earth: Theoretical Geodesy and the Earth's Interior*, Wichmann, Karlsruhe, 1990, [DOI:10.1007/springerreference_225658](https://doi.org/10.1007/springerreference_225658).

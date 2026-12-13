@@ -2,8 +2,6 @@
 
 A layered self-gravitating fluid planet that is spherical at rest admits, for every sufficiently small angular velocity, a rigidly rotating equilibrium figure close to the sphere whose interfaces depend analytically on the square of the angular velocity.
 
-## Statement
-
 Let a non-rotating self-gravitating incompressible fluid body consist of $N$ concentric spherical layers $R_{k-1}\lt{r}\lt{R_k}$, $k=1,\dots,N$, with $0=R_0\lt{R_1}\lt\dots\lt{R_N}$, of constant densities $\rho_1\gt\rho_2\gt\dots\gt\rho_N\gt0$. Then there is $\Omega_*\gt0$ such that for every $\Omega$ with $|\Omega|\lt\Omega_*$ there exist functions $h_1,\dots,h_N$ on $[0,\pi]$ with the following properties:
 
 1. the surfaces $r=R_k\left(1+h_k(\theta)\right)$, $\theta$ the co-latitude, are axially symmetric, symmetric about the equatorial plane, real-analytic, and enclose the same layer volumes as the spheres $r=R_k$;
@@ -33,6 +31,6 @@ The statement needs to be checked against the original memoir and monograph: the
 
 ## Sources
 
-- L. Lichtenstein, Untersuchungen über die Gleichgewichtsfiguren rotierender Flüssigkeiten, deren Teilchen einander nach dem Newtonschen Gesetze anziehen, *Mathematische Zeitschrift* 1 (1918).
-- L. Lichtenstein, *Gleichgewichtsfiguren rotierender Flüssigkeiten*, Springer, Berlin, 1933.
+- L. Lichtenstein, Untersuchungen über die Gleichgewichtsfiguren rotierender Flüssigkeiten, deren Teilchen einander nach dem Newtonschen Gesetze anziehen, *Mathematische Zeitschrift* 1 (1918), pp. 172-174, [DOI:10.1007/bf01292604](https://doi.org/10.1007/bf01292604).
+- L. Lichtenstein, *Gleichgewichtsfiguren rotierender Flüssigkeiten*, Springer, Berlin, 1933, pp. 10-28, [DOI:10.1007/978-3-642-94542-7_2](https://doi.org/10.1007/978-3-642-94542-7_2).
 - U. Heilig, On Lichtenstein's analysis of rotating Newtonian stars, *Annales de l'Institut Henri Poincaré, Physique Théorique* 60 (1994).

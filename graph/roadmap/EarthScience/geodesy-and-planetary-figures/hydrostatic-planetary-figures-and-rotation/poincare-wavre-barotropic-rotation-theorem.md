@@ -2,8 +2,6 @@
 
 For a fluid in steady differential rotation about an axis, rotation on cylinders, a potential for the effective gravity, and coincidence of isobaric and isopycnic surfaces are equivalent.
 
-## Statement
-
 Let $D\subset\mathbb{R}^3$ be a connected open set invariant under rotations about the $z$-axis such that every line parallel to the $z$-axis meets $D$ in an interval or not at all (for example an axisymmetric ellipsoid), with cylindrical coordinates $(s,\phi,z)$ and unit vectors $\mathbf{e}_s,\mathbf{e}_\phi$. Let a fluid in $D$ have density $\rho\in{C^1(D)}$ with $\rho\gt0$, pressure $p\in{C^1(D)}$, and velocity $\mathbf{v}=\omega(s,z)\,s\,\mathbf{e}_\phi$ with $\omega\in{C^1}$, and let it be subject to a body force $-\nabla\Phi$ with $\Phi\in{C^2(D)}$ (for example its own Newtonian gravity). Assume the steady Euler equation
 
 $$

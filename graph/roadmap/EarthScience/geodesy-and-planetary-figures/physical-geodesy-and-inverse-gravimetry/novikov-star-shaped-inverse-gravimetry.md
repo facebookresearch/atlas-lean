@@ -2,8 +2,6 @@
 
 Two bodies of the same constant density that are star-shaped with respect to a common point and produce the same exterior gravitational potential are identical.
 
-## Statement
-
 Let $\mathbf{x}_0\in\mathbb{R}^3$ and for $j=1,2$ let $R_j:S^2\to(0,\infty)$ be continuous and
 
 $$
@@ -31,4 +29,4 @@ The hypothesis of equal constant density cannot be dropped: by the shell theorem
 ## Sources
 
 - P. S. Novikov, Sur le problème inverse du potentiel, *Comptes Rendus (Doklady) de l'Académie des Sciences de l'URSS* 18 (1938).
-- V. Isakov, *Inverse Source Problems*, Mathematical Surveys and Monographs 34, American Mathematical Society, Providence, 1990.
+- V. Isakov, *Inverse Source Problems*, Mathematical Surveys and Monographs 34, American Mathematical Society, Providence, 1990, [DOI:10.1090/surv/034](https://doi.org/10.1090/surv/034).

@@ -2,8 +2,6 @@
 
 To first order in the flattening, the geometric flattening $f$ and the gravity flattening $\beta$ of a rotating planet whose surface is an equipotential spheroid satisfy $f+\beta=\tfrac{5}{2}m$, where $m$ is the ratio of centrifugal to gravitational acceleration at the equator.
 
-## Statement
-
 Let a planet of total mass $M\gt0$ rotate rigidly with constant angular velocity $\omega$ about the $z$-axis, with its center of mass at the origin and all its mass inside a closed surface $S$. Outside $S$ the gravitational potential $V$ is harmonic and regular at infinity, and the effective gravity potential is
 
 $$
@@ -55,6 +53,6 @@ The hypotheses involve only the surface $S$, the mass $M$ and the angular veloci
 ## Sources
 
 - A. C. Clairaut, *Théorie de la figure de la terre, tirée des principes de l'hydrostatique*, Durand, Paris, 1743.
-- W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967.
+- W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967, pp. 491-492, [DOI:10.1007/bf02525647](https://doi.org/10.1007/bf02525647).
 - B. Hofmann-Wellenhof and H. Moritz, *Physical Geodesy*, 2nd edition, Springer, Vienna, 2006.
 - H. Jeffreys, *The Earth: Its Origin, History and Physical Constitution*, 6th edition, Cambridge University Press, 1976.

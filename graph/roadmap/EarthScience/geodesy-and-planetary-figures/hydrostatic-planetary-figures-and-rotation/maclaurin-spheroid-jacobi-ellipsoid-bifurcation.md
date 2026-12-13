@@ -2,8 +2,6 @@
 
 A uniformly rotating homogeneous self-gravitating fluid ellipsoid is in equilibrium exactly on the Maclaurin sequence of oblate spheroids and the Jacobi sequence of triaxial ellipsoids, which branches from the Maclaurin sequence at eccentricity about $0.8127$.
 
-## Statement
-
 Let a homogeneous incompressible fluid of density $\rho\gt0$, attracting itself by Newtonian gravitation, rotate rigidly with angular velocity $\Omega\ne0$ about the $x_3$-axis and occupy the ellipsoid $x_1^2/a_1^2+x_2^2/a_2^2+x_3^2/a_3^2\le1$ with $a_1\ge{a_2}\gt0$ and $a_3\gt0$. Define
 
 $$
@@ -45,6 +43,6 @@ and then $a_1\gt{a_2}\gt{a_3}$. Up to scaling, the solutions form a one-paramete
 ## Sources
 
 - C. Maclaurin, *A Treatise of Fluxions*, Edinburgh, 1742.
-- C. G. J. Jacobi, Über die Figur des Gleichgewichts, *Annalen der Physik und Chemie* 33 (1834).
+- C. G. J. Jacobi, Über die Figur des Gleichgewichts, *Annalen der Physik und Chemie* 33 (1834), pp. 229-233, [DOI:10.1002/andp.18341090808](https://doi.org/10.1002/andp.18341090808).
 - S. Chandrasekhar, *Ellipsoidal Figures of Equilibrium*, Yale University Press, New Haven, 1969.
 - H. Poincaré, *Figures d'équilibre d'une masse fluide*, Naud, Paris, 1902.

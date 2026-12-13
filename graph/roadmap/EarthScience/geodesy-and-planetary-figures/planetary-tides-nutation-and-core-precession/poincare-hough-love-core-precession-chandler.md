@@ -2,8 +2,6 @@
 
 To first order in the ellipticities, a rotating planet with a rigid mantle and an inviscid fluid core has exactly two free rotational modes, the Chandler wobble and the Free Core Nutation, and elastic yielding lengthens the Chandler period by the factor $1/(1-k_2/k_s)$.
 
-## Statement
-
 Frequencies are angular frequencies in the frame rotating with the planet, positive for prograde motion.
 
 1. (Euler.) A rigid axisymmetric body with principal moments $A=B\lt{C}$ rotating freely about its symmetry axis with angular velocity $\Omega$ has free nutation frequency $\sigma_E=\tfrac{C-A}{A}\Omega$.
@@ -38,9 +36,9 @@ where $k_s$ is the secular (fluid) Love number.
 
 ## Sources
 
-- S. S. Hough, The oscillations of a rotating ellipsoidal shell containing fluid, *Philosophical Transactions of the Royal Society of London, Series A* 186 (1895).
-- H. Poincaré, Sur la précession des corps déformables, *Bulletin Astronomique* 27 (1910).
-- A. E. H. Love, The yielding of the earth to disturbing forces, *Proceedings of the Royal Society of London, Series A* 82 (1909).
+- S. S. Hough, The oscillations of a rotating ellipsoidal shell containing fluid, *Philosophical Transactions of the Royal Society of London, Series A* 186 (1895), pp. 469-506, [DOI:10.1098/rsta.1895.0012](https://doi.org/10.1098/rsta.1895.0012).
+- H. Poincaré, Sur la précession des corps déformables, *Bulletin Astronomique* 27 (1910), pp. 321-356, [DOI:10.3406/bastr.1910.12831](https://doi.org/10.3406/bastr.1910.12831).
+- A. E. H. Love, The yielding of the earth to disturbing forces, *Proceedings of the Royal Society of London, Series A* 82 (1909), pp. 73-88, [DOI:10.1098/rspa.1909.0008](https://doi.org/10.1098/rspa.1909.0008).
 - W. H. Munk and G. J. F. MacDonald, *The Rotation of the Earth*, Cambridge University Press, 1960.
 - K. Lambeck, *The Earth's Variable Rotation: Geophysical Causes and Consequences*, Cambridge University Press, 1980.
 - P. M. Mathews, T. A. Herring and B. A. Buffett, Modeling of nutation and precession: New nutation series for nonrigid Earth and insights into the Earth's interior, *Journal of Geophysical Research* 107 (2002).

@@ -2,8 +2,6 @@
 
 Far from a bounded body, its Newtonian potential equals the point-mass term plus a quadrupole term fixed by the inertia tensor, with an explicit bound on the remainder.
 
-## Statement
-
 Let $\rho\in{L^\infty(\mathbb{R}^3)}$, $\rho\ge0$, vanish outside the closed ball $|\mathbf{y}|\le{a}$, have mass $M=\int\rho\gt0$ and center of mass at the origin, $\int\rho(\mathbf{y})\mathbf{y}\,d\mathbf{y}=0$. Let
 
 $$
@@ -33,6 +31,6 @@ $$
 
 ## Sources
 
-- J. MacCullagh, *The Collected Works of James MacCullagh*, edited by J. H. Jellett and S. Haughton, Hodges, Figgis, Dublin, 1880.
-- W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967.
+- J. MacCullagh, *The Collected Works of James MacCullagh*, edited by J. H. Jellett and S. Haughton, Hodges, Figgis, Dublin, 1880, [DOI:10.5962/bhl.title.33025](https://doi.org/10.5962/bhl.title.33025).
+- W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967, pp. 491-492, [DOI:10.1007/bf02525647](https://doi.org/10.1007/bf02525647).
 - H. Jeffreys, *The Earth: Its Origin, History and Physical Constitution*, 6th edition, Cambridge University Press, 1976.

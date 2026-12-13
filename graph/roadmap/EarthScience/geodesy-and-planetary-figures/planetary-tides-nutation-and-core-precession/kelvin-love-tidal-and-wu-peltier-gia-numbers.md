@@ -2,8 +2,6 @@
 
 The linear response of a spherically symmetric planet to a degree-$n$ tidal potential is described by Love numbers, given in closed form for Kelvin's homogeneous incompressible sphere and, for Maxwell viscoelastic planets, by a finite sum of exponentially relaxing normal modes.
 
-## Statement
-
 1. (Love numbers.) Let a non-rotating, self-gravitating, spherically symmetric, isotropic, linearly elastic planet of radius $a$ and surface gravity $g$, in hydrostatic prestress, be perturbed by an external potential of degree $n\ge2$,
 
 $$
@@ -42,7 +40,7 @@ $$
 
 - [Shell theorem](../../../Physics/classical-mechanics/gravitation-and-orbits/newtonian-potential-of-a-point-mass/shell-theorem.md)
 - [MacCullagh's gravitational quadrupole theorem](../physical-geodesy-and-inverse-gravimetry/maccullagh-gravitational-quadrupole-theorem.md)
-- [Adams–Williamson density gradient](../../solid-earth-geophysics/adams-williamson-equation/density-gradient-adams-williamson.md)
+- [The Adams–Williamson density gradient](../../solid-earth-geophysics/adams-williamson-equation/density-gradient-adams-williamson.md)
 
 ## Proof depends on
 
@@ -50,9 +48,9 @@ $$
 
 ## Sources
 
-- W. Thomson (Lord Kelvin), On the rigidity of the earth, *Philosophical Transactions of the Royal Society of London* 153 (1863).
-- A. E. H. Love, The yielding of the earth to disturbing forces, *Proceedings of the Royal Society of London, Series A* 82 (1909).
+- W. Thomson (Lord Kelvin), On the rigidity of the earth, *Philosophical Transactions of the Royal Society of London* 153 (1863), pp. 573-582, [DOI:10.1098/rstl.1863.0027](https://doi.org/10.1098/rstl.1863.0027).
+- A. E. H. Love, The yielding of the earth to disturbing forces, *Proceedings of the Royal Society of London, Series A* 82 (1909), pp. 73-88, [DOI:10.1098/rspa.1909.0008](https://doi.org/10.1098/rspa.1909.0008).
 - A. E. H. Love, *Some Problems of Geodynamics*, Cambridge University Press, 1911.
-- W. R. Peltier, The impulse response of a Maxwell Earth, *Reviews of Geophysics and Space Physics* 12 (1974).
+- W. R. Peltier, The impulse response of a Maxwell Earth, *Reviews of Geophysics and Space Physics* 12 (1974), pp. 649-669, [DOI:10.1029/rg012i004p00649](https://doi.org/10.1029/rg012i004p00649).
 - P. Wu and W. R. Peltier, Viscous gravitational relaxation, *Geophysical Journal of the Royal Astronomical Society* 70 (1982).
 - W. H. Munk and G. J. F. MacDonald, *The Rotation of the Earth*, Cambridge University Press, 1960.
