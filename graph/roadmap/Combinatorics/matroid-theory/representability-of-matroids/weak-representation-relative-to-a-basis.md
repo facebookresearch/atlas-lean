@@ -1,11 +1,12 @@
 # Weak representations relative to a matroid basis
 
-Fix a finite matroid $M=(E,r)$, a basis $B$ of $M$, a field $F$ and an integer $c\ge 1$. Let $A=(A_e)_{e\in E}$ be subspaces of a common $F$-vector space with $\dim_F A_e=c$ for every $e$. Write $r_A^c(X)=\dim_F(\sum_{e\in X}A_e)/c$ for the normalized rank of $X\subseteq E$.
+Fix a finite matroid $M=(E,r)$, a basis $B$ of $M$, a field $F$ and an integer $c\ge 1$. Let $A=(A_e)_{e\in E}$ be subspaces of an $F$-vector space $V$. Write $r_A^c(X)=\dim_F(\sum_{e\in X}A_e)/c$ for the normalized rank of $X\subseteq E$.
 
-The arrangement $A$ is a *weak $c$-representation of $M$ with respect to $B$* if it satisfies both conditions:
+The arrangement $A$ is a *weak $c$-representation of $M$ with respect to $B$* if it satisfies all three conditions:
 
-1. $r_A^c(X)\le r(X)$ for every $X\subseteq E$.
-2. $r_A^c(Y)=r(Y)$ for every $Y\subseteq E$ with $|Y\setminus B|\le 1$.
+1. $\dim_F A_e=c$ for every $e\in E$.
+2. $r_A^c(X)\le r(X)$ for every $X\subseteq E$.
+3. $r_A^c(Y)=r(Y)$ for every $Y\subseteq E$ with $|Y\setminus B|\le 1$.
 
 In contrast, a representation as a $c$-arrangement requires equality on **every** subset. The weak condition does not require every subspace sum to have dimension divisible by $c$.
 
