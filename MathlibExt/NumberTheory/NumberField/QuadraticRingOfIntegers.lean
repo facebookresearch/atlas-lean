@@ -31,6 +31,11 @@ Let `K` be a number field with `[K : ℚ] = 2` and ring of integers `𝒪_K = in
 * `NumberField.discr_eq_of_sq_eq_fundamental`: if `θ² = D` for a fundamental discriminant
   `D ≠ 1`, then `disc K = D`.
 
+## References
+
+* K. Conrad, [*The Different Ideal*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/different.pdf),
+  Example 4.24, pp. 17–18 (the trace image).
+
 The source is F. Keune, *Number Fields*, Radboud University Press, 2023: Theorem 1.9
 ("Integers of a quadratic number field", p. 7) and Example 1.44 (p. 21).
 -/
@@ -543,5 +548,39 @@ theorem discr_eq_of_sq_eq_fundamental (hK : finrank ℚ K = 2) {θ : K} {D : ℤ
     have hm1 : m ≠ 1 := by omega
     have hm4 : ¬ m % 4 = 1 := by omega
     rw [discr_eq_of_sq_eq hK hθ' hm hm1, ite_eq_right_of_eq_false _ _ (eq_false hm4)]
+
+/-- **Trace image of the quadratic integers.** Let $K=\mathbb Q(\sqrt m)$ with $m\ne1$
+squarefree. The set of traces to $\mathbb Q$ of elements of $\mathcal O_K$ is $\mathbb Z$ if
+$m\equiv1\pmod4$, and $2\mathbb Z$ otherwise.
+
+Source: K. Conrad, [*The Different Ideal*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/different.pdf),
+Example 4.24, pp. 17–18. -/
+theorem trace_image_integralClosure_of_sq_eq (hK : finrank ℚ K = 2) {θ : K} {m : ℤ}
+    (hθ : θ ^ 2 = m) (hm : Squarefree m) (hm1 : m ≠ 1) :
+    (Algebra.trace ℚ K) '' (integralClosure ℤ K : Set K) =
+      Set.range (fun z : ℤ => if m % 4 = 1 then (z : ℚ) else 2 * z) := by
+  let w : K := if m % 4 = 1 then (1 + θ) / 2 else θ
+  have hw (a b : ℤ) : (a : K) + b * w ∈ integralClosure ℤ K :=
+    (mem_integralClosure_iff_of_sq_eq hK hθ hm hm1 _).mpr ⟨a, b, rfl⟩
+  have htr (a b : ℤ) : Algebra.trace ℚ K ((a : K) + b * w) =
+      if m % 4 = 1 then (2 * a + b : ℚ) else 2 * a := by
+    by_cases h : m % 4 = 1
+    · simp only [w, h, ite_true]
+      have he : (a : K) + b * ((1 + θ) / 2) =
+          ((a + (b : ℚ) / 2 : ℚ) : K) + ((b / 2 : ℚ) : K) * θ := by push_cast; ring
+      rw [he, trace_add_mul hK hθ hm hm1]; ring
+    · simpa [w, h] using trace_add_mul hK hθ hm hm1 (a : ℚ) (b : ℚ)
+  ext t
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    obtain ⟨a, b, rfl⟩ := (mem_integralClosure_iff_of_sq_eq hK hθ hm hm1 _).mp hx
+    rw [htr]
+    by_cases h : m % 4 = 1
+    · exact ⟨2 * a + b, by simp [h]⟩
+    · exact ⟨a, by simp [h]⟩
+  · rintro ⟨z, rfl⟩
+    by_cases h : m % 4 = 1
+    · exact ⟨_, hw 0 z, by rw [htr]; simp [h]⟩
+    · exact ⟨_, hw z 0, by rw [htr]; simp [h]⟩
 
 end NumberField

@@ -10,6 +10,8 @@ Here $C_{\operatorname{Sym}(X)}(g)$ is the group of permutations commuting with 
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, AMS (2011), §5.14, notation on p. 116 and the proof of Theorem 5.14.3, p. 117 (order in terms of all cycle multiplicities).
+Source: MIT OpenCourseWare, [*Algebra I Student Notes*, Lecture 21](https://ocw.mit.edu/courses/res-18-011-algebra-i-student-notes-fall-2021/mit18_701f21_lec21.pdf), Fall 2021, Example 21.9, p. 103 (the count for each cycle length, including the fixed points).
 
-Source: The Mathlib Community, *mathlib4*, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [`Equiv.Perm.nat_card_centralizer`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/Centralizer.lean#L638 "Equiv.Perm.nat_card_centralizer"). The declaration separates the factorial of the number of fixed points from the factors for nontrivial cycles.
+Source: P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, AMS (2011), §5.14, notation on p. 116 and proof of Theorem 5.14.3, p. 117. (not read; unverified)
+
+Source: The Mathlib Community, *mathlib4*, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [`Equiv.Perm.nat_card_centralizer`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/Centralizer.lean#L638 "Equiv.Perm.nat_card_centralizer"). The declaration gives the fixed-point factorial, the product of the nontrivial cycle lengths, and one multiplicity factorial for each distinct nontrivial length.

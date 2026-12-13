@@ -15,9 +15,12 @@ import Mathlib.LinearAlgebra.Lagrange
 /-!
 # Consecutive roots for Reed–Solomon words on a cyclic set of nodes
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.9, (5.2), p. 104.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.9, Eq. (5.2), p. 104. The exercise asks for the
+consecutive-root criterion at the powers of a generator of $\mathbb F_q^\times$. Here it is
+proved for primitive-root nodes over an arbitrary field, specialized to the finite-field
+generator, and supplemented by closure under rotation.
 -/
 
 public section

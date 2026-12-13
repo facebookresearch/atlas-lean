@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Add Basepoint](add-basepoint/README.md)
 - [Algebra](algebra/README.md)
@@ -435,3 +435,12 @@ Topics added since this subject's fields were last revised.
 - [Parametrized Additive Cochains](parametrized-additive-cochains/README.md)
 - [Pseudomanifold](pseudomanifold/README.md)
 - [Ward Continuity](ward-continuity/README.md)
+- [The compactly generated CW product topology](compactly-generated-prod-eq.md)
+- [Weak Hausdorffness after collapsing a closed subspace](weak-hausdorff-space-of-collapse.md)
+- [Exterior Presentation](exterior-presentation/README.md)
+- [Scalar Invariants](scalar-invariants/README.md)
+- [A sphere admits a nowhere-zero continuous tangent field exactly in odd dimension](exists-nonvanishing-tangent-field-sphere.md)
+- [Compact Intersections](compact-intersections/README.md)
+- [Deck Normalizer](deck-normalizer/README.md)
+- [Integer Degree](integer-degree/README.md)
+- [Relative Homotopy Inverse](relative-homotopy-inverse/README.md)

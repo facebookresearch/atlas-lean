@@ -24,8 +24,9 @@ open scoped BigOperators
 successor depth it consists of one finder seed and two child seed trees.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.4, Lemma 6.37, p. 156, with §6.6, Exercise 6.31, pp. 167–168.
-This product models fresh randomness in the reduction. -/
+May 2021 edition, Lemma 6.37, p. 156, reduces learning a junta to finding a relevant
+coordinate; Exercise 6.31, pp. 167–168, asks for a proof. The finite product of seeds at the
+nodes and leaves is defined here. -/
 abbrev SearchCoins (I : Type) (n : ℕ) : ℕ → Type
   | 0 => BoolCube n
   | k+1 => I × SearchCoins I n k × SearchCoins I n k
@@ -46,7 +47,9 @@ example as a constant prediction. The complete splitting tree with depth budget 
 internal nodes and $2^k$ leaves. A finder may return any coordinate on a constant target.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.4, Lemma 6.37, p. 156, with §6.6, Exercise 6.31, pp. 167–168. -/
+May 2021 edition, Lemma 6.37, p. 156, states a learning reduction; Exercise 6.31, pp. 167–168,
+asks for its proof. The particular recursive predictor and its finite seed tree are defined
+here. -/
 def learnBySplitting {I : Type} {n : ℕ}
     (find : (BoolCube n → Bool) → I → Fin n) : (k : ℕ) → (BoolCube n → Bool) →
       SearchCoins I n k → BoolCube n → Bool
@@ -80,9 +83,9 @@ leaf produces the entire truth table correctly except with probability at most
 $(2^k-1)\delta$. Correctness means agreement everywhere, not just on a fresh example.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.4, Lemma 6.37, p. 156, with §6.6, Exercise 6.31, pp. 167–168.
-The probability bound is for the reduction given a finder on the restricted
-targets; no runtime for implementing that finder is asserted. -/
+May 2021 edition, Lemma 6.37, p. 156, states a runtime reduction using a high-confidence
+relevant-coordinate finder. Exercise 6.31, pp. 167–168, asks for a proof. The finite
+uniform-seed success bound for this recursive procedure is proved here. -/
 theorem relevant_coordinate_learning {I : Type} [Fintype I] [Nonempty I] {n k : ℕ}
     (find : (BoolCube n → Bool) → I → Fin n) {δ : ℝ} (nn : 0 ≤ δ) :
     let depends := fun (f : BoolCube n → Bool) (J : Finset (Fin n)) =>
@@ -154,7 +157,9 @@ that pattern is $2^{-|J|}$. Given a match, the remaining bits are uniform: each 
 extension has conditional probability $1/2^{|J^c|}$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.4, Lemma 6.37, p. 156, with §6.6, Exercise 6.31, pp. 167–168. -/
+May 2021 edition, Exercise 6.31, pp. 167–168, asks for the reduction of Lemma 6.37. The exact
+matching and conditional extension probabilities for a uniform restricted example are proved
+here. -/
 theorem restriction_example_probability {n : ℕ} (J : Finset (Fin n)) (z : BoolCube n) :
     let good := univ.filter fun x : BoolCube n => ∀ i ∈ J, x i = z i
     (good.card : ℝ)/2^n = 1/2^J.card ∧ ∀ x ∈ good,
