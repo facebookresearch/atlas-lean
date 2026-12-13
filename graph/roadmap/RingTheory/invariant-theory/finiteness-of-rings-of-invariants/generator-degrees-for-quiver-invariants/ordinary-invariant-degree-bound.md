@@ -1,6 +1,6 @@
 # A degree bound for generators of quiver invariant rings
 
-Let $K$ be an algebraically closed field of any characteristic. Let $Q$ be a finite quiver with vertex set $Q_0$ and arrow set $Q_1$; loops and oriented cycles are allowed. Fix a $K$-vector space $V_i$ of dimension $\alpha_i$ at each vertex. A representation $X$ assigns to each arrow $a:i\to j$ a linear map $X_a:V_i\to V_j$. Thus
+Let $K$ be an algebraically closed field of any characteristic. Let $Q$ be a finite quiver with vertex set $Q_0$ and arrow set $Q_1$; loops and oriented cycles are allowed. Fix a dimension vector $\alpha\in\mathbb Z_{\ge 0}^{Q_0}$ and, at each vertex $i$, a $K$-vector space $V_i$ of dimension $\alpha_i$. A representation $X$ assigns to each arrow $a:i\to j$ a linear map $X_a:V_i\to V_j$. Thus
 
 $$
 \operatorname{Rep}(Q,\alpha)=\prod_{a:i\to j}\operatorname{Hom}_K(V_i,V_j).
@@ -14,8 +14,8 @@ For a single vertex of dimension $n$ with $m$ loops, the action is simultaneous 
 
 ## Depends on
 
-- [Representation](../../../../AlgebraicGeometry/not-yet-classified/quiver-git/representation.md) gives the affine space of arrow matrices; the head and tail spaces determine the two factors in the change-of-basis formula (§1.2, v1, pp. 1–2).
-- [Finitely generated ring of invariants](../invariants-fg.md) describes algebra generation for a complex matrix group; here generation is over $K$, with a bound on total polynomial degree as in Definition 1.1 (v1, p. 1).
+- [Representation](../../../../AlgebraicGeometry/not-yet-classified/quiver-git/representation.md) gives the affine space of arrow matrices; the [Base Change Group](../../../../AlgebraicGeometry/not-yet-classified/quiver-git/base-change-group.md) acts on it by [Base Change](../../../../AlgebraicGeometry/not-yet-classified/quiver-git/base-change.md) (§1.2, v1, pp. 1–2).
+- The [Coordinate Ring](../../../../AlgebraicGeometry/not-yet-classified/quiver-git/coordinate-ring.md) is graded by total degree in the matrix entries; [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md) gives the meaning of generation over $K$, and Definition 1.1 (v1, p. 1) defines the generating degree using homogeneous invariants.
 
 ## Proof depends on
 
