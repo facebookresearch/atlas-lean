@@ -16,7 +16,7 @@ namespace MathlibExt.Probability
 open Real Set
 
 /-- **Uniform mutation creates a fold in the stationary ternary pair-agreement law.**
-Retaining equal iid pairs squares the three masses before normalization. Mix in a
+Retaining equal iid pairs squares the three positive masses before normalization. Mix in a
 uniform redraw with probability $e$. A nonuniform fixed point must have one exceptional
 mass and two equal masses. The ratio $r$ of exceptional to ordinary mass satisfies
 $e(r+1)(r+2)=3r$. In particular mutation rates strictly between $1/2$ and the fold
