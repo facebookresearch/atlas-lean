@@ -461,9 +461,19 @@ class Citations(unittest.TestCase):
         parser = markdown_renderer.Markdown(extensions=list(SITE_EXTENSIONS), extension_configs=SITE_EXTENSION_CONFIGS)
         self.assertIn('<a href="https://arxiv.org/pdf/2110.07271v1">', parser.convert(page))
 
-    def test_unknown_key_is_reported(self) -> None:
-        with self.assertRaisesRegex(ValueError, "Unknown citation key nonexistent2026"):
-            self._page(["[N. Author, *A work*][nonexistent2026]."])
+    def test_a_local_markdown_reference_does_not_stop_page_generation(self) -> None:
+        citation = "O. R. Pols, [*Stellar Structure and Evolution*][pols], §2.2."
+        doc = (f"A result.\n\nSource: {citation}\n\n"
+               "[pols]: https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf")
+        _, citations = wiki.split_docstring(doc)
+        self.assertEqual(citations, [citation])
+        self.assertIn(f"## Sources\n\n- {citation}\n", self._page(citations))
+
+    def test_bibliography_links_resolve_alongside_local_references(self) -> None:
+        citation = "[A local source][source]; [L. Tóth, *Menon's identity*][toth2021menon]."
+        page = self._page([citation])
+        self.assertIn("[A local source][source]", page)
+        self.assertIn("[L. Tóth, *Menon's identity*](<https://arxiv.org/pdf/2110.07271v1>)", page)
 
     def test_citation_syntax_in_code_is_left_alone(self) -> None:
         example = "Use `[label][nonexistent2026]` in a docstring."
