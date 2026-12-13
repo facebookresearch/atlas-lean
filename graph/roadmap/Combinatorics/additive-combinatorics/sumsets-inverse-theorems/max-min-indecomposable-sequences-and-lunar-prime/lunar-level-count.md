@@ -1,14 +1,17 @@
 # Level counts of a lunar number
 
-Let $f$ be a lunar number of base $b$ and degree at most
-$n$, with digits $c_0, \dots, c_n \in \{0, \dots, b - 1\}$, and let $i$ be a natural number. The
-level count $|f_i|$ is the number of indices $k \le n$ with $c_k \ge i$, that is, the number of
-nonzero coefficients of the $i$-level support $f_i = s_i(f)$, the Boolean polynomial with
-coefficient $1$ at $x^k$ when $c_k \ge i$ and $0$ otherwise.
+For a digit array $c_0, \dots, c_n$ in base $b$, the level count $|f_i|$ at a natural number $i$
+is the number of indices $k \le n$ with $c_k \ge i$. In the source's range $b \ge 2$ and
+$1 \le i \le b - 1$, it is the size of the support of $s_i(f)$, the Boolean polynomial whose
+coefficient at $x^k$ is $1$ when $c_k \ge i$ and $0$ otherwise.
 
-A lunar number $f$ is not a monomial $t x^m$ (with $t = 0$ allowed) if and only if $|f_1| \ge 2$,
-and $f_i$ is not a monomial if and only if $|f_i| \ge 2$.
+The count at level zero is $n+1$: it includes zero digits, even those after the last nonzero
+coefficient. For example, the arrays $(0)$ and $(0,0)$ represent the same zero polynomial but
+have level-zero counts $1$ and $2$. At positive levels $i \ge b$, the count is zero.
+
+For $b \ge 2$, a lunar number $f$ is not a monomial $t x^m$ (with $t = 0$ allowed) if and only if
+$|f_1| \ge 2$. For $1 \le i \le b - 1$, the same criterion for $s_i(f)$ is $|f_i| \ge 2$.
 
 ## Sources
 
-- Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Section 2, Definitions 13 and 16.
+- Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Section 2, Definitions 13 and 16, for the positive-level support. The remaining levels use the digit-array convention above.
