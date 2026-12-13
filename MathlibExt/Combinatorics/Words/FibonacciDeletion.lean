@@ -97,7 +97,12 @@ public theorem relativePosition_deletion_fibonacciWord (n : ℕ) (hn : 1 ≤ n) 
   push_cast at hb' ha'
   omega
 
-private theorem bothLettersInfinite_fibonacci : BothLettersInfinite (fun i => !fibInf i) := by
+/-- **Both letters occur infinitely often in the Fibonacci word.** In the encoding with `true`
+for $a$ and `false` for $b$, neither letter has a last occurrence.
+
+Source: Coons, Ramsey and Strungaru, [*Relative Position in Binary Substitutions*, Theorem 38(a–b), p. 18](https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf#page=18).
+This follows from the positive successive gaps in `fibonacciWord_letterPosition_diff`. -/
+public theorem bothLettersInfinite_fibonacci : BothLettersInfinite (fun i => !fibInf i) := by
   obtain ⟨ha, hb, _⟩ := fibonacciWord_letterPosition_diff
   refine bothLettersInfinite_iff.mpr fun b => ?_
   by_contra! h
