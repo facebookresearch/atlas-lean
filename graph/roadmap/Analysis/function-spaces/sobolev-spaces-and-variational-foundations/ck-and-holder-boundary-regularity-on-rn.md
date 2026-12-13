@@ -1,8 +1,6 @@
 # C^k and C^{k,α} boundary regularity of open sets in ℝⁿ
 
-An open subset $U \subseteq \mathbb{R}^n$ has $C^k$ (or $C^{k,\alpha}$) boundary if near every boundary point, after a rigid rotation and translation, $U$ lies locally on one side of the graph of a $C^k$ (or $C^{k,\alpha}$) function.
-
-Let $n \ge 2$, let $k \ge 1$ be an integer (or $k = \infty$), and let $0 < \alpha \le 1$. An open set $U \subseteq \mathbb{R}^n$ has a $C^k$ boundary (respectively a $C^{k,\alpha}$ boundary) if for every point $x^0 \in \partial U$ there exist a radius $r > 0$, an orthogonal coordinate system on $\mathbb{R}^n$ centered at $x^0$ with coordinates $x = (x', x_n) \in \mathbb{R}^{n-1} \times \mathbb{R}$, and a function $\gamma : \mathbb{R}^{n-1} \to \mathbb{R}$ of class $C^k$ (respectively $C^{k,\alpha}$) such that
+Let $n \ge 2$, let $k \ge 1$ be an integer (or $k = \infty$), and let $0 < \alpha \le 1$. An open set $U \subseteq \mathbb{R}^n$ has a $C^k$ boundary (respectively a $C^{k,\alpha}$ boundary) if for every point $x^0 \in \partial U$ there exist a radius $r > 0$, an orthogonal coordinate system on $\mathbb{R}^n$ centered at $x^0$ with coordinates $x = (x', x_n) \in \mathbb{R}^{n-1} \times \mathbb{R}$, and a function $\gamma : \mathbb{R}^{n-1} \to \mathbb{R}$ of class $C^k$ (respectively $C^{k,\alpha}$), where $C^{k,\alpha}$ for finite $k$ is the Hölder space of the linked prerequisite and $C^{\infty,\alpha}$ means $C^\infty$, with $\gamma(0) = 0$ such that
 
 $$
 U \cap B(x^0, r) = \bigl\{ x \in B(x^0, r) : x_n > \gamma(x') \bigr\}.
@@ -17,10 +15,6 @@ Statement prerequisites:
 Proof prerequisites:
 
 - [Hölder space $C^{r,\alpha}(\mathbb{R}^n)$](../sobolev-embedding-theorem/mem-holder.md)
-
-## Remarks
-
-The source's claims beyond the statement above. Equivalently, there is a local $C^k$ (or $C^{k,\alpha}$) diffeomorphism straightening $\partial U \cap B(x^0, r)$ onto a piece of the hyperplane $\{y_n = 0\}$ and mapping $U \cap B(x^0, r)$ into $\{y_n > 0\}$.
 
 ## Sources
 
