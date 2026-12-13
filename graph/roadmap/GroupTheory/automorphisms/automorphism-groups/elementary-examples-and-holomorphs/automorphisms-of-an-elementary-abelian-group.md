@@ -15,6 +15,8 @@ Proof prerequisites:
 
 No proof is written here yet.
 
+See also: [additive maps and scalars modulo an integer](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Module/ZMod.lean#L63); [invertible matrices and invertible linear maps on the coordinate module](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/Defs.lean#L121).
+
 ## Sources
 
 - J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Example 3.1(a), p. 43.
