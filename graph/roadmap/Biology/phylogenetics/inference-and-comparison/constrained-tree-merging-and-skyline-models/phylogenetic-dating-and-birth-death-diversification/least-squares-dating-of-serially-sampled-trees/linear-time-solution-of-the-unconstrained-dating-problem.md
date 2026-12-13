@@ -1,10 +1,10 @@
 # Linear-time solution of the unconstrained dating problem
 
-In the setting of the [weighted least-squares dating criterion](weighted-least-squares-dating-criterion.md), let $n \ge 2$ and let a rooted binary tree have internal nodes $1, \dots, n-1$ with root $1$ and tips $n, \dots, 2n-1$ of known date, with parent map $a$ satisfying $a(i) \in \{1, \dots, n-1\}$ and $a(i) < i$ for every node $i \ge 2$, and with each internal node $i$ having exactly two children, the nodes $j$ with $a(j) = i$. With branch lengths $b_i$ and weights $w_i > 0$, the minimizer $(\hat\omega, \hat t_1, \dots, \hat t_{n-1})$ of
+In the setting of the [weighted least-squares dating criterion](weighted-least-squares-dating-criterion.md), let $n \ge 2$ and let a rooted binary tree have internal nodes $1, \dots, n-1$ with root $1$ and tips $n, \dots, 2n-1$ of known date, with parent map $a$ satisfying $a(i) \in \{1, \dots, n-1\}$ and $a(i) < i$ for every node $i \ge 2$, and with each internal node $i$ having exactly two children, the nodes $j$ with $a(j) = i$. With branch lengths $b_i$, weights $w_i > 0$ and the criterion
 
-$$\varphi(\omega, t) = \sum_{i=2}^{2n-1} w_i\bigl(b_i - \omega(t_i - t_{a(i)})\bigr)^2$$
+$$\varphi(\omega, t) = \sum_{i=2}^{2n-1} w_i\bigl(b_i - \omega(t_i - t_{a(i)})\bigr)^2,$$
 
-over $\omega \ge \omega_{\min}$ and $t \in \mathbb R^{n-1}$, for a rate floor $\omega_{\min} > 0$, can be computed with at most $60n$ arithmetic operations:
+a procedure using at most $60n$ arithmetic operations computes a rate $\hat\omega$ and dates $\hat t_1, \dots, \hat t_{n-1}$ for a rate floor $\omega_{\min} > 0$; when two tip dates differ, $(\hat\omega, \hat t)$ minimizes $\varphi$ over $\omega \ge \omega_{\min}$ and $t \in \mathbb R^{n-1}$:
 
 1. For fixed $\omega > 0$, the stationarity conditions $\partial\varphi/\partial t_i = 0$ say that each internal date is the weighted average of the dates implied by its neighbours: with children $s_1, s_2$ of $i$,
 
