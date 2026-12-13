@@ -182,8 +182,8 @@ private lemma travel {X : Type*} [TopologicalSpace X] {a b c : X} (p : Path a b)
     Path.Homotopic.Quotient.mk _ =
       (Path.Homotopic.Quotient.mk _).trans (Path.Homotopic.Quotient.mk _)
   rw [← Path.Homotopic.Quotient.mk_trans]; apply congrArg Path.Homotopic.Quotient.mk
-  apply Path.ext; funext t; rw [Path.cast_coe]
-  simp only [Path.map_coe, Path.trans_apply, Function.comp_apply]; split_ifs <;> rfl
+  exact (congrArg (fun q => q.cast ha.symm hc.symm) (Path.map_trans p q g.continuous)).trans
+    (Path.cast_trans _ _ _ _ _)
 
 private lemma backwards {X : Type*} [TopologicalSpace X] {a b : X} (p : Path a b)
     (g : C(X, T)) (ha : g a = 0) (hb : g b = 0) :
@@ -233,11 +233,11 @@ private lemma turn_wind : winding turn = 1 :=
   AddCircle.windingNumber_zsmulLoop 0 1
 
 private lemma zero_wind : winding (Path.refl (0 : T)) = 0 := by
-  have eq := AddCircle.windingNumber_eq_div (Path.refl (0 : T)) (.const _ (0 : ℝ)) rfl
-  apply Int.cast_injective (α := ℝ); simpa [winding] using eq
+  change (AddCircle.windingNumberIso (0 : T) 1).toAdd = 0
+  rw [map_one]; rfl
 
 private def windClass (a : FundamentalGroup T 0) : ℤ :=
-  (AddCircle.windingNumberIso (0 : T) a).toAdd
+  AddCircle.windingNumber a
 
 private lemma w_mul (a b : FundamentalGroup T 0) :
     windClass (a * b) = windClass a + windClass b :=

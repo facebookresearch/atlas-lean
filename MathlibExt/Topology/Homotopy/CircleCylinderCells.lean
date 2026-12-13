@@ -99,9 +99,8 @@ private lemma clock1 : clock 1 = 0 :=
   AddCircle.coe_period 1
 
 private lemma clockOnto : Surjective clock := by
-  intro a
-  let z := AddCircle.equivIco 1 0 a
-  exact ⟨⟨z.val, z.property.1, by simpa using z.property.2.le⟩, AddCircle.coe_equivIco⟩
+  intro a; obtain ⟨r, hr, he⟩ := (AddCircle.coe_image_Icc_eq (1:ℝ) 0).ge (mem_univ a)
+  exact ⟨⟨r, by simpa using hr⟩, he⟩
 
 private lemma clock_end {s : I} : clock s = 0 ↔ s = 0 ∨ s = 1 := by
   constructor
@@ -183,23 +182,15 @@ private def stamp (f : C(T, T)) (x : T) : MappingCylinder f → Code :=
       (fun y : T ↦ (flag y (f x), 2)))
     (by rintro _ _ ⟨a, rfl, rfl⟩; simp)
 
-private def cv (v : Side) : I :=
-  ⟨(v.val + 1) / 2, by constructor <;> linarith [v.property.1, v.property.2]⟩
+private def cv := iccHomeoI (-1 : ℝ) 1 (by norm_num)
 
-private def bk (v : I) : Side :=
-  ⟨2 * v.val - 1, by constructor <;> linarith [v.property.1, v.property.2]⟩
+private abbrev bk := cv.symm
 
-private lemma cv_bk (v : I) : cv (bk v) = v := by
-  apply Subtype.ext
-  change (2 * v.val - 1 + 1) / 2 = v.val; ring
+private lemma cv_bk (v : I) : cv (bk v) = v := cv.apply_symm_apply v
 
-private lemma cv_inj : Injective cv := by
-  intro v w e; apply Subtype.ext
-  have h := congrArg Subtype.val e; change (v.val + 1) / 2 = (w.val + 1) / 2 at h
-  linarith
+private lemma cv_inj : Injective cv := cv.injective
 
-private lemma cvC : Continuous cv :=
-  ((continuous_subtype_val.add continuous_const).div_const _).subtype_mk _
+private lemma cvC : Continuous cv := cv.continuous
 
 private def slot (r : ℝ) : Fin 3 :=
   if r = -1 then 0 else if r = 1 then 2 else 1
@@ -222,18 +213,10 @@ private lemma middle (s : Side) : slot s.val = 1 ↔ |s.val| < 1 := by
       ⟨lt_of_le_of_ne s.property.1 (Ne.symm lo), lt_of_le_of_ne s.property.2 hi⟩
 
 private lemma cv0 (v : Side) : cv v = 0 ↔ v.val = -1 := by
-  constructor
-  · intro h
-    have e := congrArg Subtype.val h; change (v.val + 1) / 2 = 0 at e; linarith
-  · intro h
-    apply Subtype.ext; change (v.val + 1) / 2 = 0; rw [h]; ring
+  rw [← cv_bk 0, cv.injective.eq_iff, Subtype.ext_iff]; simp [bk, cv]
 
 private lemma cv1 (v : Side) : cv v = 1 ↔ v.val = 1 := by
-  constructor
-  · intro h
-    have e := congrArg Subtype.val h; change (v.val + 1) / 2 = 1 at e; linarith
-  · intro h
-    apply Subtype.ext; change (v.val + 1) / 2 = 1; rw [h]; ring
+  rw [← cv_bk 1, cv.injective.eq_iff, Subtype.ext_iff]; norm_num [bk, cv]
 
 private lemma slot_cv (v : Side) : level (cv v) = slot v.val := by
   simp only [level, cv0, cv1, slot]
@@ -351,7 +334,7 @@ private lemma arc_param (y z : T) :
   by_cases h : z = y
   · subst z; refine ⟨bk 0, ?_, ?_⟩
     · unfold arc; rw [cv_bk, clock0, add_zero]
-    · simp [bk, slot]
+    · simp [bk, cv, slot]
   · obtain ⟨s, hs⟩ := clockOnto (z - y)
     have nz : clock s ≠ 0 := fun e ↦ h (sub_eq_zero.mp (hs ▸ e)); refine ⟨bk s, ?_, ?_⟩
     · unfold arc; rw [cv_bk, hs, add_comm, sub_add_cancel]
@@ -372,7 +355,7 @@ private lemma represents (z : MappingCylinder f) :
     · funext j; fin_cases j
       · change slot v.val = if flag y (f x) then 1 else 0; rw [l]
         by_cases eq : y = f x <;> simp [eq, flag]
-      · apply (high _).mpr; norm_num [bk]
+      · apply (high _).mpr; norm_num [bk, cv]
     · change target f (arc (f x) v) = _; rw [h]
   obtain ⟨p | y⟩ := z
   · by_cases ht : p.2 = 1
@@ -514,12 +497,8 @@ private lemma inj_cell {n : ℕ} (c : Index n) : InjOn (cellMap f x c) (ball 0 1
 private def chart {n : ℕ} (c : Index n) : PartialEquiv (V n) (MappingCylinder f) :=
   InjOn.toPartialEquiv (cellMap f x c) (ball 0 1)
     (inj_cell f x c)
-      -- Over an open cell even the closed characteristic cube has unique preimages.
-      -- Images of closed subsets of that compact cube therefore detect inverse continuity.
 
--- Over an open cell even the closed characteristic cube has unique preimages.
--- Images of closed subsets of that compact cube therefore detect inverse continuity.
--- The inverse on an open cell is continuous: test closed sets on its compact closed cube.
+-- On the open cell, unique preimages in the compact closed cube give inverse continuity.
 private lemma inverseC {n : ℕ} (c : Index n) :
     ContinuousOn (chart f x c).symm (chart f x c).target := by
   let fn := cellMap f x c; let openPart := fn '' ball 0 1
@@ -574,35 +553,26 @@ private lemma disjoint_cells :
 private instance finiteIndex (n : ℕ) : Fintype (Index n) :=
   inferInstanceAs (Fintype { c : Code // dim (code c) = n })
 
-@[implicit_reducible]
-def decomposition : CWComplex (univ : Set (MappingCylinder f)) where
-  cell := Index
-  map _ := chart f x
-  source_eq _ _ := rfl
-  continuousOn _ c := (cellC f x c).continuousOn
-  continuousOn_symm _ c := inverseC f x c
-  pairwiseDisjoint' := disjoint_cells f x
-  mapsTo' n
-    c := by
-    refine ⟨fun _ ↦ Finset.univ, ?_⟩; intro v h
-    obtain ⟨m, lt, d, w⟩ := lower f x c h; apply mem_iUnion.mpr
-    refine
-      ⟨m, mem_iUnion.mpr ⟨lt, mem_iUnion.mpr ⟨d, mem_iUnion.mpr ⟨Finset.mem_univ _, w⟩⟩⟩⟩
-  closed' S _
-    h := by
-    have eq : S = ⋃ c : Code, S ∩ cellMap f x (idx c) '' closedBall 0 1 := by
-      ext z
-      rw [mem_iUnion]; constructor
-      · intro m
-        exact ⟨stamp f x z, m, image_mono ball_subset_closedBall (cell_of f x z)⟩
-      · rintro ⟨_, m, _⟩; exact m
-    rw [eq]; exact isClosed_iUnion_of_finite (fun c ↦ h _ (idx c))
-  union' := by
-    apply eq_univ_of_forall; intro z; let c := stamp f x z
-    have h := image_mono ball_subset_closedBall (cell_of f x z)
-    apply mem_iUnion.mpr; exact ⟨_, mem_iUnion.mpr ⟨idx c, h⟩⟩
-
 private lemma dims : ∀ c : Code, dim (code c) ≤ 2 := by decide
+
+private lemma noHigh : ∀ᶠ n in Filter.atTop, IsEmpty (Index n) := by
+  refine Filter.eventually_atTop.mpr ⟨3, fun n hn ↦ ⟨fun c ↦ ?_⟩⟩
+  have bound := dims c.val; rw [c.property] at bound; omega
+
+private lemma belowCells (n : ℕ) (c : Index n) : MapsTo (chart f x c) (sphere 0 1)
+    (⋃ (m < n) (j : Index m), chart f x j '' closedBall 0 1) := by
+  intro v hv; obtain ⟨m,hm,j,hj⟩ := lower f x c hv
+  exact mem_iUnion.mpr ⟨m, mem_iUnion.mpr ⟨hm, mem_iUnion.mpr ⟨j,hj⟩⟩⟩
+
+private lemma exhaust : (⋃ n, ⋃ c : Index n, chart f x c '' closedBall 0 1) = univ := by
+  apply eq_univ_of_forall; intro z
+  exact mem_iUnion.mpr ⟨_,mem_iUnion.mpr ⟨_,image_mono ball_subset_closedBall (cell_of f x z)⟩⟩
+
+@[implicit_reducible]
+def decomposition : CWComplex (univ : Set (MappingCylinder f)) :=
+  CWComplex.mkFinite univ Index (fun _ ↦ chart f x) noHigh (fun _ ↦ inferInstance)
+    (fun _ _ ↦ rfl) (fun _ c ↦ (cellC f x c).continuousOn) (fun _ ↦ inverseC f x)
+    (disjoint_cells f x) (belowCells f x) (exhaust f x)
 
 private lemma index_card (n : ℕ) :
     Nat.card (Index n) = Fintype.card { c : Code // dim (code c) = n } := by
@@ -633,15 +603,10 @@ lemma cell_counts :
 
 lemma finite_cells :
     let _ : CWComplex (univ : Set (MappingCylinder f)) := decomposition f x
-    CWComplex.Finite (univ : Set (MappingCylinder f)) := by
-  let _ : CWComplex (univ : Set (MappingCylinder f)) := decomposition f x
-  exact
-    { eventually_isEmpty_cell :=
-        Filter.eventually_atTop.mpr
-          ⟨3, fun n hn ↦ by
-            obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
-            rw [Nat.add_comm]; exact (cell_counts f x).2.2.2 m⟩
-      finite_cell := fun n ↦ (inferInstance : Finite (Index n)) }
+    CWComplex.Finite (univ : Set (MappingCylinder f)) :=
+  CWComplex.finite_mkFinite univ Index (fun _ ↦ chart f x) noHigh (fun _ ↦ inferInstance)
+    (fun _ _ ↦ rfl) (fun _ c ↦ (cellC f x c).continuousOn) (fun _ ↦ inverseC f x)
+    (disjoint_cells f x) (belowCells f x) (exhaust f x)
 
 private def labelLevel (top : Bool) : Fin 3 :=
   if top then 2 else 0
@@ -861,8 +826,7 @@ lemma characteristic :
     rw [fill, dite_eq_left (allFree j)]
     change clamp ((u p) ((indexing c).symm (indexing c ⟨j, _⟩)).val).val = _
     rw [(indexing c).symm_apply_apply]; exact Set.projIcc_val ..
-  have cb : Continuous bk :=
-    ((continuous_const.mul continuous_subtype_val).sub continuous_const).subtype_mk _
+  have cb : Continuous bk := cv.symm.continuous
   have cu : Continuous u := by
     apply continuous_pi; intro j; fin_cases j
     · exact cb.comp continuous_fst
@@ -885,10 +849,7 @@ lemma characteristic :
     · intro v; let w := fill c v.val; let p : I × I := (cv (w 0), cv (w 1))
       have eq : u p = w := by
         funext j
-        fin_cases j <;> apply Subtype.ext <;>
-          first
-          | change 2 * (((w 0).val + 1) / 2) - 1 = (w 0).val; ring
-          | change 2 * (((w 1).val + 1) / 2) - 1 = (w 1).val; ring
+        fin_cases j <;> exact cv.symm_apply_apply _
       exact ⟨p, Subtype.ext ((congrArg (probe c) eq).trans (read_fill c v.property))⟩
   let e : (I × I) ≃ₜ closedBall (0 : Fin 2 → ℝ) 1 :=
     Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective G bu) (cF.subtype_mk _)
