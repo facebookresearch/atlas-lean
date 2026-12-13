@@ -13,10 +13,10 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # Multiaccurate predictors
 
-A predictor is multiaccurate with respect to a collection of auditors when no auditor detects a
-correlation between its own values and the predictor's residuals: for every auditor $c$, the
-expected product of $c$ and the residual, label minus prediction, is at most $\alpha$ in
-absolute value.
+For a real number $\alpha$, a predictor is $\alpha$-multiaccurate with respect to a collection of
+auditors when no auditor detects a correlation between its own values and the predictor's
+residuals: for every auditor $c$, the expected product of $c$ and the residual, label minus
+prediction, is at most $\alpha$ in absolute value.
 
 ## Main definitions
 
