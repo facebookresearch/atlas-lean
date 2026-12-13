@@ -14,7 +14,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.TFAE
 
 /-!
-# Competitive and submissive memory-one strategies
+# Characterization of competitive and submissive memory-one strategies
 
 In the repeated prisoner's dilemma with stage payoffs `T > R > P > S` and continuation probability
 `0 < δ < 1`, player I's payoff is `π_I = v · g_I` and player II's is `π_II = v · g_II`, where
@@ -43,6 +43,7 @@ namespace Domains.Biology.Ecology.MemoryOneCompetitiveStrategies
 open Matrix
 open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 open Domains.Biology.Ecology.IteratedGameMeanDistribution
+open Domains.Biology.Ecology.MemoryOnePartnerStrategies (allD_dist dist_facts)
 
 /-- **Competitive strategy in the iterated prisoner's dilemma.** For stage payoffs `R, S, T, P` and
 a real `δ`, a strategy `σ` of player I is competitive when, for every strategy `τ` of player II,
@@ -75,14 +76,6 @@ private lemma payoff_sub (R S T P : ℝ) (v : Fin 4 → ℝ) :
     v ⬝ᵥ payoffX R S T P - v ⬝ᵥ payoffY R S T P = (T - S) * (v 2 - v 1) := by
   simp [dotProduct, Fin.sum_univ_four, payoffX, payoffY]
   ring
-
--- The mean distribution is a probability vector.
-private lemma dist_facts (σ τ : Strategy) (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) :
-    (∀ o, 0 ≤ discountedDist σ τ δ o) ∧
-      discountedDist σ τ δ 0 + discountedDist σ τ δ 1 + discountedDist σ τ δ 2 +
-        discountedDist σ τ δ 3 = 1 := by
-  refine ⟨discountedDist_nonneg σ τ hδ₀ hδ₁, ?_⟩
-  simpa [Fin.sum_univ_four] using sum_discountedDist σ τ hδ₀ hδ₁
 
 -- The memory-one identity of player I, written out entry by entry.
 private lemma identity {p : Fin 4 → ℝ} {p₀ : ℝ} (hp : IsStrategy p)
@@ -130,21 +123,6 @@ private lemma one_sub_le_discountedDist {σ τ : Strategy} {o : Fin 4} (hδ₀ :
   simp only [pow_zero, one_mul, h0] at hle
   rw [discountedDist_apply]
   nlinarith [mul_le_mul_of_nonneg_left hle (by linarith : (0 : ℝ) ≤ 1 - δ)]
-
--- AllD never cooperates, so only `CD` and `DD` occur.
-private lemma allD_dist (σ : Strategy) :
-    discountedDist σ (memoryOne ![0, 0, 0, 0] 0) δ 0 = 0 ∧
-      discountedDist σ (memoryOne ![0, 0, 0, 0] 0) δ 2 = 0 := by
-  have hcoop : ∀ t (h : Fin t → Fin 4), (memoryOne ![0, 0, 0, 0] 0).coop t h = 0 := by
-    intro t h
-    cases t with
-    | zero => rfl
-    | succ t =>
-      rw [memoryOne_coop_succ]
-      generalize h (Fin.last t) = a
-      fin_cases a <;> rfl
-  exact ⟨discountedDist_eq_zero fun t h => by simp [stepProb, hcoop],
-    discountedDist_eq_zero fun t h => by simp [stepProb, hcoop]⟩
 
 -- AllC always cooperates, so only `CC` and `DC` occur.
 private lemma allC_dist (σ : Strategy) :
@@ -391,16 +369,15 @@ memory-one strategy `(p; p₀) = (p_CC, p_CD, p_DC, p_DD; p₀)` is `memoryOne p
    `p₀ = p_DD = 0`; and a submissive memory-one strategy is nice (`IsNice`).
 4. AllD and Tit-for-Tat with `p₀ = 0`, `(1, 0, 1, 0; 0)`, are competitive.
 
-The bound `δ > 0` is needed: for `δ = 0` only the first round counts, and
-`(0, 0, 0, 1; 0)` is competitive although `p_DD = 1`.
-
 Source: C. Hilbe, A. Traulsen and K. Sigmund, "Partners or rivals? Strategies for the iterated
 prisoner's dilemma", Games and Economic Behavior 92 (2015), 41–52: Section 2, Eqs. (3)–(5) (the
-setting), Lemma 1 (the memory-one identity, used in the proofs) and Definition 2 (nice and
-cautious strategies); Section 3: Definition 3 (ii) (competitive strategies), Proposition 2 with its
-proof (item 1), the definition after it (submissive strategies) and Proposition 3, which the paper
-states without proof (item 2). The proof of item 2 here is the mirror image of that of
-Proposition 2, and items 3 and 4 follow from items 1 and 2. -/
+setting) and Lemma 1 (the memory-one identity, used in the proofs); Section 3: Definition 2 (nice
+and cautious strategies), Definition 3 (ii) (competitive strategies) and the remark after it that
+for `δ < 1` a competitive strategy is cautious (item 3, here for memory-one strategies),
+Proposition 2 with its proof (item 1), the definition after it (submissive strategies) and
+Proposition 3, which the paper states without proof (item 2). Propositions 2 and 3 are stated there
+for a discount factor `δ < 1`; here `0 < δ < 1`. The proof of item 2 here is the mirror image of
+that of Proposition 2, and items 3 and 4 follow from items 1 and 2. -/
 theorem memoryOne_competitive_submissive {R S T P δ : ℝ} (hTR : R < T) (hRP : P < R)
     (hPS : S < P) (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :
     (∀ σ τ : Strategy, discountedDist σ τ δ ⬝ᵥ payoffX R S T P -
