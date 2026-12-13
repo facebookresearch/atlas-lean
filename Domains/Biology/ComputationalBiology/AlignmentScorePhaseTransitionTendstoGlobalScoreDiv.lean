@@ -300,7 +300,7 @@ private lemma sampleLetters_measurable (P : Measure Ω) (Z : ℕ ⊕ ℕ → Ω 
     have h := hZ.measurable (Sum.inr (i + k))
     simpa [sampleLetters, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using h
 
-private lemma sampleLetters_law (P : Measure Ω) [IsProbabilityMeasure P]
+private lemma sampleLetters_law (P : Measure Ω)
     (Z : ℕ ⊕ ℕ → Ω → α) (hZ : IIDLetters P Z) (i n : ℕ) :
     P.map (sampleLetters Z i n) = Measure.pi (fun _ : Fin n ⊕ Fin n => P.map (Z (Sum.inl 1))) := by
   let f : Fin n ⊕ Fin n → ℕ ⊕ ℕ :=
@@ -345,7 +345,7 @@ private lemma blockScore_integrable [Countable α] [MeasurableSingletonClass α]
   constructor <;> nlinarith
 
 private lemma blockScore_integral_eq [Countable α] [MeasurableSingletonClass α]
-    (P : Measure Ω) [IsProbabilityMeasure P] (Z : ℕ ⊕ ℕ → Ω → α)
+    (P : Measure Ω) (Z : ℕ ⊕ ℕ → Ω → α)
     (hZ : IIDLetters P Z) (μ δ : ℝ) (i n : ℕ) :
     (∫ ω, blockScore μ δ Z i n ω ∂P) = ∫ ω, globalScore μ δ Z n ω ∂P := by
   have h : IdentDistrib (sampleLetters Z i n) (sampleLetters Z 0 n) P P :=
@@ -381,6 +381,63 @@ private lemma expectedScore_le [Countable α] [MeasurableSingletonClass α]
   · simpa only [integral_const, probReal_univ, smul_eq_mul, one_mul, blockScore, globalScore]
       using h
   · exact (optScore_bounds μ δ _ _ hμ hδ).2.trans_eq (by simp [window])
+
+
+-- Read consecutive pairs of word blocks from disjoint sets of positive-index coordinates.
+private lemma consecutiveSamples_indep (P : Measure Ω) (Z : ℕ ⊕ ℕ → Ω → α)
+    (hZ : IIDLetters P Z) (m n : ℕ) :
+    IndepFun (sampleLetters Z 0 m) (sampleLetters Z m n) P := by
+  let L := {a : ℕ ⊕ ℕ | a.elim id id < m}
+  have sep := hZ.indep.indepFun_set L Lᶜ disjoint_compl_right hZ.measurable
+  let pre (k : Fin m ⊕ Fin m) : L := ⟨Sum.map Fin.val Fin.val k, by cases k <;> exact Fin.isLt _⟩
+  let post (k : Fin n ⊕ Fin n) : (Lᶜ : Set (ℕ ⊕ ℕ)) :=
+    ⟨Sum.map (fun i : Fin n => m + i) (fun i : Fin n => m + i) k, by cases k <;> simp [L]⟩
+  have h := sep.comp (measurable_pi_iff.mpr (fun k => measurable_pi_apply (pre k)))
+    (measurable_pi_iff.mpr (fun k => measurable_pi_apply (post k)))
+  convert h using 1 <;> funext ω k <;> cases k <;>
+    simp [sampleLetters, pre, post, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+
+/-- **Supermultiplicativity of global-alignment upper tails.** Let two words have jointly i.i.d.
+letters on a countable alphabet with measurable singletons, and let $S_n$ be the maximum score
+of an order-preserving alignment of their first $n$ letters. Each matched equal pair scores $1$,
+each matched unequal pair scores $-μ$, and each unpaired letter scores $-δ$, with finite
+$μ,δ\ge0$. For every real $q$ and natural $m,n$,
+$P(S_m\ge qm)P(S_n\ge qn)\le P(S_{m+n}\ge q(m+n))$.
+
+Source: derived here. -/
+public theorem globalScore_tail_mul_le [Countable α] [MeasurableSingletonClass α]
+    (P : Measure Ω) [IsProbabilityMeasure P] (Z : ℕ ⊕ ℕ → Ω → α) (hZ : IIDLetters P Z)
+    (μ δ : ℝ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) (q : ℝ) (m n : ℕ) :
+    P.real {ω | q * m ≤ globalScore μ δ Z m ω} * P.real {ω | q * n ≤ globalScore μ δ Z n ω} ≤
+      P.real {ω | q * (m + n : ℕ) ≤ globalScore μ δ Z (m + n) ω} := by
+  let A (l : ℕ) := {x : Fin l ⊕ Fin l → α | q * l ≤ sampleScore μ δ l x}
+  have ma (l) : MeasurableSet (A l) := (Set.to_countable _).measurableSet
+  have e (i l : ℕ) : sampleLetters Z i l ⁻¹' A l = {ω | q * l ≤ blockScore μ δ Z i l ω} := by
+    ext ω; change (q * l ≤ sampleScore μ δ l _) ↔ _; rw [← blockScore_sample]; rfl
+  have ind := (consecutiveSamples_indep P Z hZ m n).measure_inter_preimage_eq_mul
+    (A m) (A n) (ma m) (ma n)
+  have ident : IdentDistrib (sampleLetters Z m n) (sampleLetters Z 0 n) P P :=
+    ⟨(sampleLetters_measurable P Z hZ _ _).aemeasurable,
+     (sampleLetters_measurable P Z hZ _ _).aemeasurable,
+     (sampleLetters_law P Z hZ m n).trans (sampleLetters_law P Z hZ 0 n).symm⟩
+  have same := ident.measure_mem_eq (ma n)
+  -- Only the probability is shifted here, not the intersection of the two block events.
+  rw [same] at ind
+  simp only [e] at ind
+  have sub : {ω | q * m ≤ blockScore μ δ Z 0 m ω} ∩ {ω | q * n ≤ blockScore μ δ Z m n ω} ⊆
+      {ω | q * (m + n : ℕ) ≤ globalScore μ δ Z (m + n) ω} := by
+    intro ω ⟨h₁, h₂⟩; change q * (m + n : ℕ) ≤ _
+    change q * m ≤ blockScore μ δ Z 0 m ω at h₁
+    change q * n ≤ blockScore μ δ Z m n ω at h₂
+    have le := add_le_add h₁ h₂
+    simp only [Nat.cast_add, mul_add]
+    refine le.trans ?_
+    unfold globalScore blockScore
+    rw [window_append, window_append, Nat.zero_add]
+    exact optScore_append _ _ _ _ _ _ hμ hδ
+  have bound := measureReal_mono (μ := P) sub
+  rw [measureReal_def, ind, ENNReal.toReal_mul] at bound
+  exact bound
 
 open scoped Pointwise in
 private lemma expectedScore_tendsto [Countable α] [MeasurableSingletonClass α]
@@ -566,7 +623,15 @@ private lemma globalScore_subgaussian [Countable α] [MeasurableSingletonClass �
   simpa only [Function.comp_def, ← blockScore_sample, blockScore, globalScore] using hfinal
 
 open scoped NNReal in
-private lemma globalScore_deviation_le [Countable α] [MeasurableSingletonClass α]
+/-- **Concentration of the full-word alignment score.** For two jointly i.i.d. words on a
+countable alphabet with measurable singletons, let $S_n$ be the maximum score over alignments
+of their first $n$ letters in order. Award $1$ for matching equal letters, subtract a finite
+$μ\ge0$ for matching unequal letters and a finite $δ\ge0$ for each unmatched letter.
+For every $ε>0$ and natural $n$,
+$P(|S_n-\mathbb E S_n|\ge εn)\le2\exp(-ε^2 n/(1+μ)^2)$.
+
+Source: derived here from the bounded-differences inequality. -/
+public lemma globalScore_deviation_le [Countable α] [MeasurableSingletonClass α]
     (P : Measure Ω) [IsProbabilityMeasure P] (Z : ℕ ⊕ ℕ → Ω → α)
     (hZ : IIDLetters P Z) (μ δ : ℝ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ)
     (ε : ℝ) (hε : 0 < ε) (n : ℕ) :
