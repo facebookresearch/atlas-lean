@@ -257,17 +257,8 @@ private lemma complete_circuitVerifier_of_eq_zero {a k m : ℕ}
   haveI : Nonempty (MState Unit) := inferInstance
   refine ⟨Unit, inferInstance, inferInstance,
     ⟨Classical.choice inferInstance, fun _ => CPTPMap.id⟩, ?_⟩
-  rw [acceptProb_circuitVerifier_zero (m := 0) (dP := Unit) hwf _]
-  have hbridge : tensorProd (bqpInitState x a) (zeroState 0) =
-      bqpInitState x a := by
-    funext s
-    have hs : s.val < 2 ^ (x.length + a) := s.isLt
-    have hmod : s.val % 2 ^ (x.length + a) = s.val := Nat.mod_eq_of_lt hs
-    have hdiv : s.val / 2 ^ (x.length + a) = 0 :=
-      Nat.div_eq_zero_iff.mpr (Or.inr hs)
-    simp only [tensorProd, zeroState, hmod, hdiv, ite_true, mul_one]
-    congr 1
-  rw [hbridge]
+  rw [acceptProb_circuitVerifier_zero (m := 0) (dP := Unit) hwf _,
+    tensorProd_zeroState_zero (bqpInitState x a)]
   exact h
 
 private lemma sound_circuitVerifier_of_eq_zero {a k m : ℕ}
@@ -281,18 +272,8 @@ private lemma sound_circuitVerifier_of_eq_zero {a k m : ℕ}
   subst hk
   subst hm
   intro dP _ _ P
-  have hacc := acceptProb_circuitVerifier_zero (m := 0) hwf P
-  rw [hacc]
-  have hbridge : tensorProd (bqpInitState x a) (zeroState 0) =
-      bqpInitState x a := by
-    funext s
-    have hs : s.val < 2 ^ (x.length + a) := s.isLt
-    have hmod : s.val % 2 ^ (x.length + a) = s.val := Nat.mod_eq_of_lt hs
-    have hdiv : s.val / 2 ^ (x.length + a) = 0 :=
-      Nat.div_eq_zero_iff.mpr (Or.inr hs)
-    simp only [tensorProd, zeroState, hmod, hdiv, ite_true, mul_one]
-    congr 1
-  rw [hbridge]
+  rw [acceptProb_circuitVerifier_zero (m := 0) hwf P,
+    tensorProd_zeroState_zero (bqpInitState x a)]
   exact h
 
 /-- BQP ⊆ QIP with zero messages: the verifier runs the BQP circuit as its first circuit and
