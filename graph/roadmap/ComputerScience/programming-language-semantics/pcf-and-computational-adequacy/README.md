@@ -104,9 +104,12 @@ Operational semantics over labelled transition systems, program behaviors and co
 - [Call by name evaluates $(\lambda x.\,0)\,\Omega$ to $0$](eval-discard-loop.md)
 - [Call by value reaches no value from $(\lambda x.\,0)\,\Omega$](not-cbv-steps-value-discard-loop.md)
 - [Call by value never stops on $(\lambda x.\,0)\,\Omega$](cbv-steps-discard-loop-step.md)
-- [Abramsky–Jagadeesan–Malacaria and Hyland–Ong theorem: game semantics full abstraction for PCF](game-semantics-full-abstraction-pcf.md)
 
 ## Related topics
 
 - [Scott-continuous maps and least fixed points](../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/README.md): the ω-complete partial orders, continuous function spaces and least fixed points that the denotational semantics uses.
 - [Models of the untyped lambda calculus](../models-of-the-untyped-lambda-calculus/README.md): Scott's graph model of the untyped calculus.
+
+## Fully abstract models
+
+- [Hyland–Ong and Abramsky–Jagadeesan–Malacaria theorem: fully abstract game semantics for PCF](game-semantics-full-abstraction-pcf.md)

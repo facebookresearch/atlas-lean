@@ -1,26 +1,37 @@
-# Abramsky–Jagadeesan–Malacaria and Hyland–Ong theorem: game semantics full abstraction for PCF
+# Hyland–Ong and Abramsky–Jagadeesan–Malacaria theorem: fully abstract game semantics for PCF
 
-In contrast to continuous Scott domains (which fail full abstraction for sequential PCF because of parallel-OR), game semantics with innocent, well-bracketed strategies provides the first syntax-independent, intensional fully abstract denotational model of PCF.
+Unlike the continuous Scott domain model of PCF (which fails full abstraction due to parallel-or; see `the-scott-model-of-pcf-is-not-fully-abstract.md`), the intrinsic observational quotient of Hyland–Ong arena game semantics yields an intensional, syntax-independent fully abstract model of sequential PCF.
 
-**Theorem (Abramsky, Jagadeesan, and Malacaria, 2000; Hyland and Ong, 2000).** Let $\mathcal{G}$ be the Cartesian closed category of arenas (or games) and innocent, well-bracketed strategies (quotiented by the intrinsic observational preorder $\lesssim$, equivalently by complete plays). Then the standard denotational interpretation $⟦ - ⟧ : \mathrm{PCF} \to \mathcal{G}/{\approx}$ is:
+**Theorem (Hyland and Ong, 2000).** Let $\mathcal{G}_{\mathrm{HO}}$ be the Cartesian closed category of Hyland–Ong arenas and innocent, well-bracketed strategies, and let $\mathcal{G}_{\mathrm{HO}} / {\approx}$ be its quotient by the intrinsic observational equivalence relation $\approx$ (identifying two strategies $\sigma, \tau : 1 \to A$ whenever they exhibit the same convergence behavior against all innocent, well-bracketed test strategies $A \to \Sigma$). Interpreting PCF types as arenas and PCF terms as equivalence classes of innocent, well-bracketed strategies in $\mathcal{G}_{\mathrm{HO}} / {\approx}$ yields a sound, adequate, and **fully abstract** denotational model of PCF:
 
-1. (**Sound and computationally adequate**) For every closed PCF term $M : \mathrm{nat}$ and numeral $n$, $M \Downarrow n$ if and only if $⟦ M ⟧ = ⟦ n ⟧$.
-2. (**Compact definability**) Every finite (compact) innocent well-bracketed strategy at any PCF type is the denotation of a closed PCF term.
-3. (**Fully abstract**) For any two PCF terms $M, N : \tau$ in context $\Gamma$, $M$ and $N$ are observationally equivalent in PCF ($M \simeq_{\mathrm{obs}} N$) if and only if $⟦ M ⟧ = ⟦ N ⟧$ in the extensional quotient $\mathcal{G}/{\approx}$.
+1. (**Finite definability**) Every compact (finite) innocent, well-bracketed strategy on a PCF type arena is the denotation of a closed PCF term.
+2. (**Full abstraction**) For all closed PCF terms $M, N : \tau$,
+
+$$
+M \simeq_{\mathrm{ctx}} N \quad \Longleftrightarrow \quad [⟦M⟧] = [⟦N⟧] \text{ in } \mathcal{G}_{\mathrm{HO}} / {\approx}.
+$$
+
+Independently, Abramsky, Jagadeesan, and Malacaria (2000) constructed a quotiented category of AJM games and history-free strategies providing the first syntax-independent description of the fully abstract model for PCF (proving compact definability for a simple extension of PCF and full abstraction for PCF itself).
 
 ## Depends on
 
-- [Computational adequacy for PCF](adequacy.md)
+- [PCF terms](tm.md)
+- [Big-step call-by-name evaluation of PCF](eval.md)
+- [Contextual equivalence in PCF](ctx-equiv.md)
 
 ## Proof depends on
 
-- [Computational adequacy for PCF](adequacy.md)
+None.
 
 ## Expansion
 
-Formalize Hyland–Ong arenas (moves, Player/Opponent polarity, initial/Question/Answer labels, enabling relation), justified sequences with pointers, Player views $\ulcorner s \urcorner$, legal plays satisfying visibility and well-bracketing, and innocent strategies (functions on P-views). Construct the CCC of arenas and innocent strategies under parallel-composition-plus-hiding, prove sound interpretation of PCF fixpoints via least upper bounds in the inclusion order, prove the Hyland–Ong / AJM Finite Definability Theorem by induction on the size of a compact innocent view-function (compiling view-trees into PCF case-trees), and deduce full abstraction of the intrinsic quotient.
+Add planned definition pages for Hyland–Ong arenas (moves partitioned into Player/Opponent and Question/Answer with an enabling relation), justified plays, P-views, innocent well-bracketed strategies, strategy composition via parallel interaction + hiding, and the intrinsic observational preorder $\lesssim$ and quotient $\mathcal{G}_{\mathrm{HO}} / {\approx}$. Prove: (1) $\mathcal{G}_{\mathrm{HO}}$ is a Cartesian closed category with a fixpoint operator; (2) soundness and computational adequacy of the PCF interpretation; (3) the Hyland–Ong Factorization / Finite Definability Theorem showing every finite innocent well-bracketed strategy is definable by a canonical PCF Böhm-tree / case-tree term; and (4) full abstraction of the intrinsic quotient $\mathcal{G}_{\mathrm{HO}} / {\approx}$ directly from soundness, adequacy, and finite definability.
+
+## Background
+
+- [The Scott model of PCF is not fully abstract](../domain-theoretic-models/the-scott-model-of-pcf-is-not-fully-abstract.md)
 
 ## Sources
 
+- J. M. E. Hyland and C.-H. L. Ong, "On full abstraction for PCF: I, II, and III", *Information and Computation* 163(2) (2000), 285–408, Parts I–III.
 - S. Abramsky, R. Jagadeesan, and P. Malacaria, "Full abstraction for PCF", *Information and Computation* 163(2) (2000), 409–470.
-- J. M. E. Hyland and C.-H. L. Ong, "On full abstraction for PCF: I, II, and III", *Information and Computation* 163(2) (2000), 285–408.
