@@ -8,6 +8,7 @@ Green’s identities relate the Laplacian inside a region to normal derivatives 
 - [Uniqueness up to a constant for the Neumann problem for Poisson's equation](neumann-uniqueness-up-to-a-constant.md)
 - [Free-space fundamental solution of the negative Laplacian](free-space-fundamental-solution.md)
 - [Gradient of the free-space fundamental solution](gradient-of-the-free-space-kernel.md)
+- [Exact iterates of the double-layer boundary operator on an ellipse](iterates-of-the-double-layer-operator-on-an-ellipse.md)
 - [Green's representation formula with the free-space kernel](representation-by-the-free-space-kernel.md)
 - [Testing the free-space fundamental solution against a Laplacian](fundamental-solution-tested-against-a-laplacian.md)
 - [Representation formula with a harmonic correction](representation-with-a-harmonic-correction.md)
