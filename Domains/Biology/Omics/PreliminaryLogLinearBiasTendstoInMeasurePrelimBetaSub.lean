@@ -23,8 +23,12 @@ import Mathlib.Basic.ENNReal.Real
 # Consistency of the preliminary coefficient estimators
 
 The number of samples $n$ grows while the taxa, the covariates and their coefficients stay fixed.
-Proves `tendstoInMeasure_prelimBeta_sub`: the preliminary estimator minus centered coefficients
-and common shift tends to zero in probability.
+Proves `tendstoInMeasure_prelimBeta_sub`. Let `μ` be a probability measure and, for each sample size
+`n`, let `X n` be a design matrix whose column `k₀` is all ones, with Gram matrix `(X n)ᵀ * X n`
+invertible for all large `n` and every diagonal entry of its inverse tending to `0`. Fix a taxon `j`
+whose errors `e n ω i j` are, for each `n`, independent across samples `i`, square-integrable and of
+mean zero, with variance at most `C`. Then the preliminary estimator minus the centered coefficients
+and the common shift tends to zero in probability.
 
 Source: H. Lin and S. D. Peddada, “Multigroup analysis of compositions of microbiomes with
 covariate adjustments and repeated measures”, *Nature Methods* 21 (2024), 83–91, Methods,
