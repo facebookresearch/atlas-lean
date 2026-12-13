@@ -13,6 +13,10 @@ Let $G$ and $H$ be groups with finite generating sets $S$ and $T$. A map $\phi:G
 
 - [Group](../../../../GroupTheory/group-basics/group.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Nathalie Aubrun and Nicolas Bitar, "Domino Snake Problems on Groups", in *Fundamentals of Computation Theory (FCT 2023)*, Lecture Notes in Computer Science 14292, Springer, 2023, pp. 46–59, doi:[10.1007/978-3-031-43587-4_4](https://doi.org/10.1007/978-3-031-43587-4_4); read in arXiv:2307.12655v1 ([arXiv](https://arxiv.org/abs/2307.12655v1)), whose numbering is used: Section 5 (Snake Embeddings), Definitions 7 and 8.

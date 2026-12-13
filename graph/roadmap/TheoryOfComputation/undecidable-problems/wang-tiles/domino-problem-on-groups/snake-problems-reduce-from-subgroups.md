@@ -7,8 +7,6 @@ The snake problems of a finitely generated subgroup reduce to those of the whole
 1. the infinite snake problem, the ouroboros problem and the snake reachability problem for $(H,T)$ many-one reduce to the respective problems for $(G,S\cup T)$;
 2. the infinite snake problem, the ouroboros problem and the snake reachability problem for $(G,S)$ many-one reduce to the respective problems for $(G,S\cup\{\bar w\})$, where $\bar w$ is the element of $G$ that $w$ represents.
 
-In both cases the reduction keeps the instance as it is: a tileset graph for $(H,T)$ is a tileset graph for $(G,S\cup T)$, and a tileset graph for $(G,S)$ is a tileset graph for $(G,S\cup\{\bar w\})$.
-
 ## Depends on
 
 - [Domino snake problems on finitely generated groups](domino-snake-problems-on-groups.md)
@@ -18,9 +16,9 @@ In both cases the reduction keeps the instance as it is: a tileset graph for $(H
 
 None.
 
-## Expansion
+## Proof outline
 
-A tileset graph for $(H,T)$ has edges labeled only by $T\cup T^{-1}$, so every snake, ouroboros or connecting snake it admits in $(G,S\cup T)$ moves along elements of $T\cup T^{-1}$ and, after a translation, lies in $H$; the same holds for a tileset graph for $(G,S)$ in $(G,S\cup\{\bar w\})$, whose edges never use the new generator.
+In both cases the reduction keeps the instance as it is: a tileset graph for $(H,T)$ is a tileset graph for $(G,S\cup T)$, and a tileset graph for $(G,S)$ is a tileset graph for $(G,S\cup\{\bar w\})$. A tileset graph for $(H,T)$ has edges labeled only by $T\cup T^{-1}$, so every snake, ouroboros or connecting snake it admits in $(G,S\cup T)$ moves along elements of $T\cup T^{-1}$ and, after a translation, lies in $H$; the same holds for a tileset graph for $(G,S)$ in $(G,S\cup\{\bar w\})$, whose edges never use the new generator.
 
 ## Sources
 

@@ -16,9 +16,15 @@ For every $d\ge2$ and every finite generating set of $\mathbb Z^d$, the infinite
 - [The infinite snake problem on ℤ² is undecidable](infinite-snake-problem-on-z2-is-undecidable.md)
 - [The ouroboros problem on ℤ² is undecidable](ouroboros-problem-on-z2-is-undecidable.md)
 
+## Proof outline
+
+As $S$ generates $\mathbb Z^d$ with $d\ge2$, it contains two generators $u$ and $v$ with $u\mathbb Z\cap v\mathbb Z=\{0\}$; the subgroup $H$ they generate is isomorphic to $\mathbb Z^2$, and there is a snake embedding of $\mathbb Z^2$ with its standard generators $\{a,b\}$ into $(H,\{u,v\})$. By the reduction along snake embeddings (Proposition 7), the problems for $(\mathbb Z^2,\{a,b\})$ reduce to those for $(H,\{u,v\})$, and since $\{u,v\}\subseteq S$, Lemma 1 reduces these in turn to the problems for $(\mathbb Z^d,S)$. The undecidability of both problems on $\mathbb Z^2$ with its standard generators (Theorem 1) carries over.
+
 ## Expansion
 
-As $S$ generates $\mathbb Z^d$ with $d\ge2$, it contains two generators $u$ and $v$ that are linearly independent (the source asks for $u\mathbb Z\cap v\mathbb Z=\{0\}$, which for nonzero $u,v$ is the same condition), and the subgroup $H$ they generate is isomorphic to $\mathbb Z^2$ by the map sending the standard generators $a,b$ to $u,v$. The transducer with one state that writes $u$ for $a$ and $v$ for $b$ is a snake embedding of $(\mathbb Z^2,\{a,b\})$ into $(H,\{u,v\})$: relabeling $a,b$ as $u,v$ carries the tileset graphs, the snakes and the ouroboroi of the first onto those of the second, so both problems for $(\mathbb Z^2,\{a,b\})$ reduce to those for $(H,\{u,v\})$. Since $\{u,v\}\subseteq S$, the problems for $(H,\{u,v\})$ reduce in turn to those for $(\mathbb Z^d,S)$, and the undecidability of both problems on $\mathbb Z^2$ with its standard generators carries over.
+This node states a precise result. A good expansion adds a page for each pending prerequisite below and links it under "Proof depends on".
+
+- The ouroboros case of Proposition 7 for the snake embedding of $(\mathbb Z^2,\{a,b\})$ into $(H,\{u,v\})$ used in the proof of Proposition 8, which needs a page.
 
 ## Sources
 
