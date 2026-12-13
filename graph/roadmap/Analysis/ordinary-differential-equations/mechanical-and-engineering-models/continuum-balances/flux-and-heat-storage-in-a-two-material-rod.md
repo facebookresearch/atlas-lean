@@ -25,7 +25,7 @@ where $|\cdot|$ denotes length and $\triangle$ is symmetric difference. At every
 ## Depends on
 
 - [Weak solution of a divergence-form elliptic equation](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-solution-on.md): the forcing is uniform, and the weak Dirichlet equation is $\int_0^L\rho^{-1}u'\varphi'\,dx=\int_0^L\varphi\,dx$. No derivative of the material coefficient or finite-interface assumption is made.
-- [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](../../../function-spaces/sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md): $u\in H^1_0(0,L)$ and tests may be taken in that same space. The two zero traces are the fixed boundary temperatures; the flux is obtained from the equation, not prescribed as a third boundary condition.
+- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/weak-h10.md): rescale the unit interval to $(0,L)$. An $H^1$ function has a representative equal to a constant plus the integral of its weak derivative, and it belongs to $H^1_0$ exactly when both endpoint values vanish. This applies to the temperature and tests, and the $H^1$ characterization applies to the flux once its distributional derivative is known. The boundary temperatures are prescribed, not the flux.
 
 ## Proof depends on
 
