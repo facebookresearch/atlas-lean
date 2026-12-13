@@ -11,6 +11,7 @@
 ## Is C0 Semigroup
 
 - [The Duhamel term is continuous](continuous-duhamel.md)
+- [Positive-density observations of a forced unitary evolution detect the generator range](generator-range-from-sampled-unitary-primitives.md)
 - [The Duhamel integrand is integrable](interval-integrable-duhamel-integrand.md)
 - [Difference estimate for Duhamel terms](norm-duhamel-sub-le.md)
 
