@@ -12,6 +12,7 @@
 
 - [The Duhamel term is continuous](continuous-duhamel.md)
 - [The Duhamel integrand is integrable](interval-integrable-duhamel-integrand.md)
+- [Long-time transport at a perfectly mixing junction](long-time-transport-at-a-perfectly-mixing-junction.md)
 - [Difference estimate for Duhamel terms](norm-duhamel-sub-le.md)
 
 ## Semilinear Flow
