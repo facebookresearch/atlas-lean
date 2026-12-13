@@ -32,7 +32,8 @@ def score {V I : Type*} [Fintype V] (w : V → ℝ) (a b : V → ℕ) (r : V →
   ∑ v, w v * ((if a v < b v then 1 else 0) + (∑ i ∈ S, if a v < r v i then 1 else 0))
 
 /-- **Withdrawal contributions add independently.** Fix two finalists and a collection of
-other candidates. For any retained subset $S$, the finalists' difference in weighted Borda
+other candidates. For finitely many weighted voters and any retained subset $S$, the finalists'
+difference in weighted Borda
 points equals their direct head-to-head margin plus a sum over $S$. Candidate $i$ contributes
 the weight ranking the first finalist above $i$ minus the weight ranking the second above it.
 Thus a withdrawal changes the pair's margin by its own contribution regardless of other
