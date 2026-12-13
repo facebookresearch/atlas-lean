@@ -7,8 +7,8 @@
 
 ## B.2. Divergence-form diffusion with variable diffusivity
 
-- [Product rule for the diffusion term](deriv-mul-deriv.md)
 - [Diffusivity and reaction from two traveling fronts](diffusivity-and-reaction-from-two-traveling-fronts.md)
+- [Product rule for the diffusion term](deriv-mul-deriv.md)
 - [The term `D' ∂ₓu` cannot be dropped](deriv-id-mul-deriv-sq.md)
 
 ## B.3. Several dimensions, conditional on the divergence theorem
