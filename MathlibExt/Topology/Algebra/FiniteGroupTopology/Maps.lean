@@ -28,8 +28,23 @@ lemma map_test (N : Normals G) (M : Normals H) (f : G → H) :
   simp only [continuous_iff_continuousAt,ContinuousAt,part_filter,tendsto_principal_principal]
   simp only [cell,mem_leftCoset_iff,SetLike.mem_coe]
 
-/-- **Continuity of a homomorphism between finite topological groups is a kernel inclusion.**
-A group homomorphism is continuous exactly when it sends the separation kernel of the source
+lemma kernel_le_comap (T : GroupTopology G) (S : GroupTopology H) (f : G →* H)
+    (hf : Continuous[T.1, S.1] f) : (kernel T).val ≤ (kernel S).val.comap f := by
+  let _ := T.1; let _ := S.1
+  intro x hx; apply (mem_kernel S _).mpr; simpa using ((mem_kernel T x).mp hx).map hf
+
+lemma label_hom_iff (T : GroupTopology G) (d : DiscreteLabels T) (S : GroupTopology H)
+    (f : G →* H) : Continuous[T.1, S.1] f ↔ (kernel T).val ≤ (kernel S).val.comap f := by
+  let _ := T.1; let _ := S.1; have := T.toIsTopologicalGroup; have := S.toIsTopologicalGroup
+  refine ⟨kernel_le_comap T S f,?_⟩
+  intro inc; apply continuous_of_tendsto_nhds_one f; rw [filter_of_labels T d,cell_one]
+  intro U hU; change ∀ x ∈ (kernel T).val, f x ∈ U
+  intro x hx; have hi := (mem_kernel S (f x)).mp (inc hx)
+  exact mem_of_mem_nhds (hi.nhds_eq.symm ▸ hU)
+
+/-- **Continuity of a homomorphism from a finite topological group is a kernel inclusion.**
+A homomorphism from a finite topological group to any topological group is continuous exactly
+when it sends the separation kernel of the source
 into that of the target. It is the actual homomorphism that is tested, not just an abstract
 isomorphism between their Hausdorff quotient groups.
 
@@ -37,12 +52,9 @@ Source: Derived here from the finite-group correspondence posed as an exercise i
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §27, Problem 27.18x, printed p. 149. -/
-theorem hom_iff [Finite G] [Finite H] (T : GroupTopology G) (S : GroupTopology H) (f : G →* H) :
-    Continuous[T.1,S.1] f ↔ (kernel T).val ≤ (kernel S).val.comap f := by
-  conv_lhs => rw [← recover T,← recover S,map_test]
-  constructor
-  · intro h x hx; simpa using h 1 x (by simpa using hx)
-  · intro h x y hx; simpa using (show f (x⁻¹*y) ∈ (kernel S).val from h hx)
+theorem hom_iff [Finite G] (T : GroupTopology G) (S : GroupTopology H) (f : G →* H) :
+    Continuous[T.1, S.1] f ↔ (kernel T).val ≤ (kernel S).val.comap f :=
+  label_hom_iff T (finite_labels T) S f
 
 lemma equiv_test [Finite G] [Finite H] (T : GroupTopology G) (S : GroupTopology H) (e : G ≃* H) :
     Continuous[T.1,S.1] e ∧ Continuous[S.1,T.1] e.symm ↔

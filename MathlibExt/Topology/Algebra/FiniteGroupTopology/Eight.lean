@@ -86,7 +86,7 @@ private lemma no_carrier :
     rw [← h]; exact ⟨(e.symm g)^2,(square_set _).mpr ⟨_,rfl⟩,by simp⟩
   exact (by decide : (Multiplicative.ofAdd (1 : ZMod 4))^2 ≠ 1) ((short_set _).mp mem)
 
-/-- **Two topologies on the same finite group can be homeomorphic but not group-isomorphic.**
+/-- **Two topologies on a group of order eight agree as spaces but not as topological groups.**
 On $C_4\times C_2$, the coset topologies from the subgroup of squares and the short cyclic factor
 both have four indistinguishability classes of size two. Their spaces are homeomorphic, but no
 group automorphism is a homeomorphism from the first topology to the second.

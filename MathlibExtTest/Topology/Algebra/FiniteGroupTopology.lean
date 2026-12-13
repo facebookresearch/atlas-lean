@@ -51,4 +51,13 @@ example : IsEmpty
     (@ContinuousMulEquiv _ (partition squareKernel).1 _ (partition shortKernel).1 _ _) :=
   eight_distinction.2
 
+example {A B : Type*} [Group A] [Group B] (T : GroupTopology A) (S : GroupTopology B)
+    (f : A →* B) (h : Continuous[T.1, S.1] f) : (kernel T).val ≤ (kernel S).val.comap f :=
+  kernel_le_comap T S f h
+example {A B : Type*} [Group A] [Group B] (T : GroupTopology A) (S : GroupTopology B)
+    (d : DiscreteLabels T) (f : A →* B) (h : (kernel T).val ≤ (kernel S).val.comap f) :
+    Continuous[T.1, S.1] f := (label_hom_iff T d S f).mpr h
+example {A : Type*} [Group A] [TopologicalSpace A] [IsTopologicalGroup A] (x : A) :
+    hausdorff_chart (QuotientGroup.mk x) = SeparationQuotient.mk x := hausdorff_read x
+
 end FiniteGroupTopologyTest

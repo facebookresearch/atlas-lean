@@ -44,13 +44,13 @@ theorem descends_iff (N : Normals G) (M : Normals H) (f : G → H) :
     exact QuotientGroup.eq.mp
       ((hu x).symm.trans ((congrArg u (QuotientGroup.eq.mpr hxy)).trans (hu y)))
 
-lemma hom_descend [Finite G] [Finite H] (T : GroupTopology G) (S : GroupTopology H) (f : G →* H)
+lemma hom_descend (T : GroupTopology G) (S : GroupTopology H) (f : G →* H)
     (hf : Continuous[T.1, S.1] f) :
     letI := (kernel T).property; letI := (kernel S).property
     ∃! u : (G ⧸ (kernel T).val) →* H ⧸ (kernel S).val,
       ∀ x, u (QuotientGroup.mk x) = QuotientGroup.mk (f x) := by
   let _ := (kernel T).property; let _ := (kernel S).property
-  refine ⟨QuotientGroup.map _ _ f ((hom_iff T S f).mp hf),fun _ => rfl,?_⟩
+  refine ⟨QuotientGroup.map _ _ f (kernel_le_comap T S f hf),fun _ => rfl,?_⟩
   intro v hv; ext x; exact hv x
 
 end Topology.FiniteGroupTopology

@@ -37,8 +37,8 @@ def partition (N : Normals G) : GroupTopology G := by
 abbrev cell (N : Subgroup G) (x : G) : Set G := x • (N : Set G)
 
 lemma cell_fiber (N : Subgroup G) (x : G) : cell N x =
-    (QuotientGroup.mk : G → G ⧸ N) ⁻¹' {QuotientGroup.mk x} := by
-  ext y; exact (mem_leftCoset_iff x).trans (QuotientGroup.eq.symm.trans eq_comm)
+    (QuotientGroup.mk : G → G ⧸ N) ⁻¹' {QuotientGroup.mk x} :=
+  (QuotientGroup.eq_class_eq_leftCoset N x).symm
 
 lemma cell_one (N : Subgroup G) : cell N 1 = (N : Set G) := by ext; simp [cell]
 
