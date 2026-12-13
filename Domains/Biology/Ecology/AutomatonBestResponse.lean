@@ -61,6 +61,11 @@ automaton's strategy is a Nash equilibrium exactly when its payoff against itsel
 * The Nash equilibria are those of the symmetric game of pure strategies with the normalized
   discounted payoff `payoff R S T P δ`, as in
   `Domains.Biology.Ecology.IndirectInvasionsRepeatedPrisonersDilemma`.
+* Clause 3 is, for this decision process, the repeated-game form of
+  `Cslib.Algorithms.Lean.MarkovDecision.HistoryPolicy.isGreatest_discountedValue`, which states
+  that the optimal value is the greatest value of the history-dependent policies of a finite
+  discounted decision process and that a greedy stationary policy attains it; the proof here
+  bounds the payoff of each pure strategy directly, along its play against the automaton.
 
 ## References
 
@@ -233,20 +238,6 @@ theorem stateAt_succ (t : ℕ) :
 
 end Play
 
-/- The stage payoffs are bounded. -/
-private theorem abs_payoffX_le (R S T P : ℝ) (o : Fin 4) :
-    |payoffX R S T P o| ≤ |R| + |S| + |T| + |P| := by
-  fin_cases o <;> simp [payoffX] <;>
-    linarith [abs_nonneg R, abs_nonneg S, abs_nonneg T, abs_nonneg P]
-
-/- For `0 ≤ δ < 1`, the discounted stage payoffs of a play are summable. -/
-private theorem summable_discounted {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (R S T P : ℝ)
-    (o : ℕ → Fin 4) : Summable fun t => δ ^ t * payoffX R S T P (o t) := by
-  refine Summable.of_norm_bounded
-    ((summable_geometric_of_lt_one hδ0 hδ1).mul_left (|R| + |S| + |T| + |P|)) fun t => ?_
-  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hδ0 t), mul_comm]
-  exact mul_le_mul_of_nonneg_right (abs_payoffX_le R S T P (o t)) (pow_nonneg hδ0 t)
-
 /-! ### The best responder -/
 
 section BestResponder
@@ -303,7 +294,9 @@ theorem payoff_automatonStrategy_le_and_eq (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (V 
   have hsum : ∀ τ : PureStrategy, Tendsto
       (fun n => ∑ t ∈ range n, δ ^ t * payoffX R S T P (play τ.1 (automatonStrategy A).1 t))
       atTop (𝓝 (∑' t, δ ^ t * payoffX R S T P (play τ.1 (automatonStrategy A).1 t))) :=
-    fun τ => (summable_discounted hδ0 hδ1 R S T P _).hasSum.tendsto_sum_nat
+    fun τ => (MathlibExt.DiscountedSum.summable_discounted hδ0 hδ1 fun t =>
+      abs_payoffX_le (R := R) (S := S) (T := T) (P := P)
+        (play τ.1 (automatonStrategy A).1 t)).hasSum.tendsto_sum_nat
   refine ⟨fun τ => ?_, fun f hf => ?_⟩
   · rw [payoff_eq hδ0 hδ1]
     refine mul_le_mul_of_nonneg_left ?_ (by linarith)
