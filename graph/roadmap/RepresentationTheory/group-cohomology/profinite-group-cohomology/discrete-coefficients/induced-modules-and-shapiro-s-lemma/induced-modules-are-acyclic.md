@@ -10,9 +10,9 @@ $$
 H^n(G, \operatorname{Ind}_G(A)) = 0 \quad \text{for all } n > 0,
 $$
 
-for the [cohomology](cohomology-with-discrete-coefficients.md) of $G$. If $G$ is finite, moreover
+for the [cohomology](../cohomology-with-discrete-coefficients.md) of $G$. If $G$ is finite, moreover
 $\hat H^n(G, \operatorname{Ind}_G(A)) = 0$ for all $n \in \mathbb{Z}$, for the
-[Tate cohomology](../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md) of $G$.
+[Tate cohomology](../../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md) of $G$.
 
 Neukirch–Schmidt–Wingberg deduce from this, with Proposition (1.3.6)(ii), that $\operatorname{Ind}_G(A)$ is
 [cohomologically trivial](induced-modules-are-cohomologically-trivial.md): $H^n(H, \operatorname{Ind}_G(A)) = 0$
@@ -20,14 +20,14 @@ for every closed subgroup $H$ and all $n > 0$.
 
 ## Depends on
 
-- [Cohomology of a profinite group with discrete coefficients](cohomology-with-discrete-coefficients.md), for
+- [Cohomology of a profinite group with discrete coefficients](../cohomology-with-discrete-coefficients.md), for
   $H^n(G, -)$
-- [Tate cohomology groups of a finite group](../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md),
+- [Tate cohomology groups of a finite group](../../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md),
   for $\hat H^n(G, -)$ when $G$ is finite
 
 ## Proof depends on
 
-- [Cohomology of a profinite group with discrete coefficients](cohomology-with-discrete-coefficients.md), for
+- [Cohomology of a profinite group with discrete coefficients](../cohomology-with-discrete-coefficients.md), for
   the isomorphism of the complex $X^\bullet(G, \operatorname{Ind}_G(A))^G$ with the standard resolution
   $X^\bullet(G, A)$, which is exact (Proposition (1.2.1))
 
