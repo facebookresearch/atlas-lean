@@ -33,12 +33,12 @@ This module formalizes the first-step recursion and the algebraic facts about it
 * `IsExtinctionSolution`: the recursion with its boundary condition.
 * `total_size_isRecursion`: `p i j = (d / r)^(i + j)` satisfies the recursion in the interior for
   all positive rates. It is the extinction probability of the total size, a linear birth–death
-  process, only for `r > d`; for `r ≤ d` that probability is `1`, and for `r < d` this function can
-  exceed `1`.
+  process, for `r ≥ d`, with a nontrivial bound only for `r > d`; for `r < d` that probability is
+  `1`, while this function can exceed `1`.
 * `lower_le_upper`, `upper_le_one`, `upper_boundary_left`, `upper_boundary_bottom`: for
   `0 < q ≤ 1`, the lower bound `q^(i+j)` is at most the upper bound `q^i + q^j − q^(i+j)`, which
   is at most `1` and equals `1` on the boundary. The upper bound comes from a coupling in the
-  source and is not an exact solution of the recursion.
+  source and is not in general an exact solution of the recursion.
 
 That the extinction probabilities are the minimal nonnegative solution, the threshold `r ≤ d` for
 almost-sure extinction, the lower and upper bounds as inequalities between extinction
@@ -54,21 +54,23 @@ are not stated here.
 
 namespace Domains.Biology.PopulationDynamics.DistylousExtinction
 
-/-- The probability `d i / ((r + d)(i + j))` that the next event of the embedded jump chain from
-state `(i, j)` is the death of a `{1,1}` plant.
+/-- The algebraic weight `d i / ((r + d)(i + j))`; for positive rates at a state with `i, j ≥ 1`,
+this is the next-event probability of a `{1,1}` death.
 
 Source: S. Billiard and V. C. Tran, "A general stochastic model for sporophytic
 self-incompatibility", J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984v1 §4.1,
 Proposition 4.1(i), Eq. (4.3) (the recursion for the extinction probabilities). -/
 noncomputable def deathWeightA (r d : ℝ) (i j : ℕ) : ℝ := d * i / ((r + d) * (i + j))
 
-/-- The probability `d j / ((r + d)(i + j))` that the next event is the death of a `{1,2}` plant.
+/-- The algebraic weight `d j / ((r + d)(i + j))`; for positive rates at a state with `i, j ≥ 1`,
+this is the next-event probability of a `{1,2}` death.
 
 Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984v1 §4.1,
 Proposition 4.1(i), Eq. (4.3) (the recursion for the extinction probabilities). -/
 noncomputable def deathWeightB (r d : ℝ) (i j : ℕ) : ℝ := d * j / ((r + d) * (i + j))
 
-/-- The probability `r / (2 (r + d))` that the next event is a birth producing a given genotype.
+/-- The algebraic weight `r / (2 (r + d))`; for positive rates while both genotypes are present,
+this is the next-event probability of a birth of one specified genotype.
 
 Source: S. Billiard and V. C. Tran, J. Math. Biol. 64 (2012) 163–210, arXiv:1010.2984v1 §4.1,
 Proposition 4.1(i), Eq. (4.3) (the recursion for the extinction probabilities). -/
