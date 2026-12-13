@@ -87,7 +87,6 @@
 - [Eventual fraction of a passenger beside a real number of other cells](fraction-kernel.md)
 - [Law of the eventual fraction of the `k`-th surviving passenger](kth-fraction-law.md)
 - [First-step equations for an expected number of passengers](is-first-step-solution.md)
-- [Expected numbers of clonal and subclonal passenger mutations](expected-clonal-subclonal-passengers.md)
 - [Parameters of the driver-accumulation Wright–Fisher model](params.md)
 - [Mean absolute fitness of the error classes](mean-absolute-fitness.md)
 - [Relative fitness of an error class](rel-fitness.md)
