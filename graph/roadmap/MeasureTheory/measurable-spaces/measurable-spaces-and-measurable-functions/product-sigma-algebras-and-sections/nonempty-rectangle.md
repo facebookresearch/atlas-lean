@@ -4,5 +4,6 @@ Let $(X,\mathcal S)$ and $(Y,\mathcal T)$ be measurable spaces. For $A\subseteq 
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §5A, 5.2, p. 117 (from measurable factors to the product), and Exercise 5A.1, p. 128 (converse for nonempty factors).
 - [Mathlib, `measurableSet_prod_of_nonempty`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/MeasurableSpace/Constructions.lean#L480-L486).
+- D. Penneys, [Ohio State Math 6211, *Products and Differentiation*](https://people.math.osu.edu/penneys.2/archive/6211/ProductsAndDifferentiation.pdf) (archived PDF of 10 December 2020), Definition 3.8.1, p. 67, and Proposition 3.9.3, p. 70: necessity follows by taking sections through a point of the rectangle.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

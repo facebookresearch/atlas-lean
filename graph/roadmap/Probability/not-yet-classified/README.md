@@ -114,6 +114,7 @@ Topics added since this subject's fields were last revised.
 - [Reimer Symmetric Box Compression](part-17/reimer-symmetric-box-compression/README.md)
 - [Reimer Weight Injection](part-17/reimer-weight-injection/README.md)
 - [Revealment Sum](part-17/revealment-sum/README.md)
+- [Reward Moment Recursion](part-17/reward-moment-recursion/README.md)
 - [Russo Formula](part-17/russo-formula/README.md)
 - [Russo Prefactor](part-17/russo-prefactor/README.md)
 - [Self Dual Dichotomy](part-17/self-dual-dichotomy/README.md)
