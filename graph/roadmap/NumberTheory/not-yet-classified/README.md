@@ -130,3 +130,4 @@ Topics added since this subject's fields were last revised.
 - [Irrational Of Int Linear Forms](irrational-of-tendsto-int-linear-forms.md)
 - [Descends](coeff-map-q-twist.md)
 - [Genus Neg56](genus-neg56/README.md)
+- [Local Global Pow](local-global-pow/README.md)
