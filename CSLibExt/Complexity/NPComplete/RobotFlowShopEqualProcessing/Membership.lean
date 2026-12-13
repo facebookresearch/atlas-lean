@@ -36,8 +36,10 @@ every task has length `0`. On a bit string that is not an instance, the jobs fie
 unterminated frame, which the FLOW-SHOP SCHEDULING decoder rejects.
 
 The jobs field repeats the payload of `p` twice for each job, so its length is not linear in the
-input's. A five-stack machine (`Interleave`) stores the framed payload of `p` once and copies it
-around each transport time; the other fields are finite-state scans (`StreamScan`).
+input's. A five-stack machine (`Interleave`) stores the framed payload of `p` once and writes a copy
+of it at every slot token of the rest of its input, copying the other tokens' bits; a finite-state
+scan puts a slot before and after each transport time. The other fields are finite-state scans
+(`StreamScan`).
 
 Hurink and Knust (2001), Section 2 (p. 201), note that `F2;R1|tⱼ|C_max` is the three-machine flow
 shop in which the second machine is the robot; membership in NP is derived here.
@@ -57,43 +59,41 @@ def readQ : List Bool → List Bool → List Bool × List Bool
   | [true], qs => (false :: qs, [])
   | true :: b :: r, qs => readQ r (b :: qs)
 
-/-- The output on the rest of the input: each frame `c` becomes `Q ++ c ++ Q ++ [false]`. The
-flag is true at the start of a frame. -/
-def loop (Q : List Bool) : Bool → List Bool → List Bool
-  | _, [] => []
-  | s, [true] => (if s then Q else []) ++ [false]
-  | s, true :: b :: r => (if s then Q else []) ++ b :: loop Q false r
-  | s, false :: r => (if s then Q else []) ++ Q ++ false :: loop Q true r
+-- The output on the rest of the input, read as tokens: `true, b` gives the bit `b`, and `false`
+-- gives `Q`.
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+@[expose, nolint docBlame] public def subst (Q : List Bool) : List Bool → List Bool
+  | [] => []
+  | [true] => [false]
+  | true :: b :: r => b :: subst Q r
+  | false :: r => Q ++ subst Q r
 
-/-- The interleaving map: the first frame's payload `Q` around each later frame. -/
-def core (z : List Bool) : List Bool := loop (readQ z []).1.reverse true (readQ z []).2
+-- The substitution map: the first frame's payload `Q` at each slot token of the rest.
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+@[nolint docBlame] public def core (z : List Bool) : List Bool :=
+  subst (readQ z []).1.reverse (readQ z []).2
 
-inductive Lab | rq | rq2 | item | cq1 | cq2 | body | body2 | cq3 | cq4 | endItem | fin | done
+inductive Lab | rq | rq2 | tok | lit | cq1 | cq2 | fin | done
   deriving DecidableEq
 
 instance : Fintype Lab := Fintype.ofList
-  [.rq, .rq2, .item, .cq1, .cq2, .body, .body2, .cq3, .cq4, .endItem, .fin, .done]
+  [.rq, .rq2, .tok, .lit, .cq1, .cq2, .fin, .done]
   (by intro l; cases l <;> simp)
 
 /-- Stacks: `0` input, `1` reversed output, `2` output, `3` the payload `Q` reversed, `4`
 scratch. -/
 def prog : Lab → TM2.Stmt (fun _ : Fin 5 => Bool) Lab Bool
   | .rq => .pop 0 (fun _ o => o.getD false)
-      (.branch id (.goto fun _ => .rq2) (.goto fun _ => .item))
+      (.branch id (.goto fun _ => .rq2) (.goto fun _ => .tok))
   | .rq2 => .pop 0 (fun _ o => o.getD false) (.push 3 id (.goto fun _ => .rq))
-  | .item => .peek 0 (fun _ o => o.isSome)
-      (.branch id (.goto fun _ => .cq1) (.goto fun _ => .fin))
-  | .cq1 => moveB 3 4 some id .cq1 .cq2
-  | .cq2 => splitB 4 3 1 some id id .cq2 .body
-  | .body => .peek 0 (fun _ o => o.isSome)
+  | .tok => .peek 0 (fun _ o => o.isSome)
       (.branch id
         (.pop 0 (fun _ o => o.getD false)
-          (.branch id (.goto fun _ => .body2) (.goto fun _ => .cq3)))
+          (.branch id (.goto fun _ => .lit) (.goto fun _ => .cq1)))
         (.goto fun _ => .fin))
-  | .body2 => .pop 0 (fun _ o => o.getD false) (.push 1 id (.goto fun _ => .body))
-  | .cq3 => moveB 3 4 some id .cq3 .cq4
-  | .cq4 => splitB 4 3 1 some id id .cq4 .endItem
-  | .endItem => .push 1 (fun _ => false) (.goto fun _ => .item)
+  | .lit => .pop 0 (fun _ o => o.getD false) (.push 1 id (.goto fun _ => .tok))
+  | .cq1 => moveB 3 4 some id .cq1 .cq2
+  | .cq2 => splitB 4 3 1 some id id .cq2 .tok
   | .fin => moveB 1 2 some id .fin .done
   | .done => .halt
 
@@ -114,7 +114,7 @@ theorem up3 (i a o q s l : List Bool) : update (st i a o q s) 3 l = st i a o l s
 
 theorem readQ_run (z qs a o : List Bool) (v : Bool) :
     ∃ v', RunLe prog (z.length + 2) ⟨some .rq, v, st z a o qs []⟩
-      ⟨some .item, v', st (readQ z qs).2 a o (readQ z qs).1 []⟩ := by
+      ⟨some .tok, v', st (readQ z qs).2 a o (readQ z qs).1 []⟩ := by
   induction z, qs using readQ.induct generalizing v with
   | case1 qs =>
     exact ⟨false, (Run.single (by simp [prog, TM2.stepAux, st, up0, readQ])).le (by simp)⟩
@@ -131,12 +131,6 @@ theorem readQ_run (z qs a o : List Bool) (v : Bool) :
     refine Run.head (by simp [TM2.step, prog, TM2.stepAux, st, up0]; rfl) ?_
     refine Run.head (by simp [TM2.step, prog, TM2.stepAux, st, up0, up3]; rfl) ?_
     simpa [readQ] using h
-
-theorem loop_true (Q : List Bool) : ∀ {r : List Bool}, r ≠ [] →
-    loop Q true r = Q ++ loop Q false r
-  | [true], _ => by simp [loop]
-  | true :: b :: r, _ => by simp [loop]
-  | false :: r, _ => by simp [loop]
 
 theorem copy_run {first second next : Lab}
     (h₁ : prog first = moveB 3 4 some id first second)
@@ -158,70 +152,34 @@ theorem copy_run {first second next : Lab}
     · simpa [st] using h4
   simpa [List.length_reverse, hS] using h
 
-/-- From the frame-body label, the machine reaches `fin` with the frame bodies' output. -/
-def BodyP (Q r : List Bool) : Prop := ∀ acc o v, ∃ v',
-  RunLe prog ((r.length + 1) * (4 * Q.length + 12)) ⟨some .body, v, st r acc o Q.reverse []⟩
-    ⟨some .fin, v', st [] ((loop Q false r).reverse ++ acc) o Q.reverse []⟩
-
-/-- From the frame-start label, the machine reaches `fin` with the frames' output. -/
-def ItemP (Q r : List Bool) : Prop := ∀ acc o v, ∃ v',
-  RunLe prog ((r.length + 1) * (4 * Q.length + 12) + (2 * Q.length + 3))
-    ⟨some .item, v, st r acc o Q.reverse []⟩
-    ⟨some .fin, v', st [] ((loop Q true r).reverse ++ acc) o Q.reverse []⟩
-
-theorem item_nil (Q : List Bool) : ItemP Q [] := fun acc o v =>
-  ⟨false, (Run.single (by simp [prog, TM2.stepAux, st, loop])).le (by nlinarith)⟩
-
-theorem item_of_body (Q r : List Bool) (hr : r ≠ []) (hb : BodyP Q r) : ItemP Q r := by
-  intro acc o v
-  obtain ⟨v', m, hm, h⟩ := hb (Q.reverse ++ acc) o false
-  refine ⟨v', 1 + (2 * Q.length + 2) + m, by nlinarith, ?_⟩
-  obtain ⟨c, r', rfl⟩ := List.exists_cons_of_ne_nil hr
-  have h₁ : Run prog 1 ⟨some .item, v, st (c :: r') acc o Q.reverse []⟩
-      ⟨some .cq1, true, st (c :: r') acc o Q.reverse []⟩ :=
-    Run.single (by simp [prog, TM2.stepAux, st])
-  have h₂ := copy_run (first := .cq1) (second := .cq2) (next := .body) rfl rfl Q (c :: r') acc o
-    true
-  refine (h₁.trans h₂).trans ?_
-  simpa [loop_true Q hr] using h
-
-theorem body_run (Q : List Bool) : ∀ r, BodyP Q r
-  | [] => fun acc o v =>
-    ⟨false, (Run.single (by simp [prog, TM2.stepAux, st, loop])).le (by nlinarith)⟩
-  | [true] => fun acc o v => by
+/-- From the token label, the machine reaches `fin` with the substitution's output. -/
+theorem subst_run (Q : List Bool) : ∀ (r acc o : List Bool) (v : Bool), ∃ v',
+    RunLe prog ((r.length + 1) * (2 * Q.length + 4)) ⟨some .tok, v, st r acc o Q.reverse []⟩
+      ⟨some .fin, v', st [] ((subst Q r).reverse ++ acc) o Q.reverse []⟩
+  | [], acc, o, v => ⟨false, (Run.single (by simp [prog, TM2.stepAux, st, subst])).le
+      (by nlinarith)⟩
+  | [true], acc, o, v => by
     refine ⟨false, ⟨3, by nlinarith, ?_⟩⟩
     refine Run.head (by simp [TM2.step, prog, TM2.stepAux, st, up0]; rfl) ?_
     refine Run.head (by simp [TM2.step, prog, TM2.stepAux, st, up0, up1]; rfl) ?_
-    exact Run.single (by simp [prog, TM2.stepAux, st, loop])
-  | true :: b :: r' => fun acc o v => by
-    obtain ⟨v', m, hm, h⟩ := body_run Q r' (b :: acc) o b
+    exact Run.single (by simp [prog, TM2.stepAux, st, subst])
+  | true :: b :: r, acc, o, v => by
+    obtain ⟨v', m, hm, h⟩ := subst_run Q r (b :: acc) o b
     refine ⟨v', m + 2, ?_, ?_⟩
     · simp only [List.length_cons]; nlinarith
     refine Run.head (by simp [TM2.step, prog, TM2.stepAux, st, up0]; rfl) ?_
     refine Run.head (by simp [TM2.step, prog, TM2.stepAux, st, up0, up1]; rfl) ?_
-    simpa [loop] using h
-  | false :: r' => fun acc o v => by
-    have hi : ItemP Q r' := match r' with
-      | [] => item_nil Q
-      | c :: r'' => item_of_body Q (c :: r'') (by simp) (body_run Q (c :: r''))
-    obtain ⟨v', m, hm, h⟩ := hi (false :: (Q.reverse ++ acc)) o false
-    refine ⟨v', 1 + (2 * Q.length + 2) + 1 + m, ?_, ?_⟩
+    simpa [subst] using h
+  | false :: r, acc, o, v => by
+    obtain ⟨v', m, hm, h⟩ := subst_run Q r (Q.reverse ++ acc) o false
+    refine ⟨v', 1 + (2 * Q.length + 2) + m, ?_, ?_⟩
     · simp only [List.length_cons]; nlinarith
-    have h₁ : Run prog 1 ⟨some .body, v, st (false :: r') acc o Q.reverse []⟩
-        ⟨some .cq3, false, st r' acc o Q.reverse []⟩ :=
+    have h₁ : Run prog 1 ⟨some .tok, v, st (false :: r) acc o Q.reverse []⟩
+        ⟨some .cq1, false, st r acc o Q.reverse []⟩ :=
       Run.single (by simp [prog, TM2.stepAux, st, up0])
-    have h₂ := copy_run (first := .cq3) (second := .cq4) (next := .endItem) rfl rfl Q r' acc o
-      false
-    have h₃ : Run prog 1 ⟨some .endItem, false, st r' (Q.reverse ++ acc) o Q.reverse []⟩
-        ⟨some .item, false, st r' (false :: (Q.reverse ++ acc)) o Q.reverse []⟩ :=
-      Run.single (by simp [prog, TM2.stepAux, st, up1])
-    refine ((h₁.trans h₂).trans h₃).trans ?_
-    simpa [loop] using h
-
-theorem item_run (Q r : List Bool) : ItemP Q r := by
-  rcases r with _ | ⟨c, r⟩
-  · exact item_nil Q
-  · exact item_of_body Q _ (by simp) (body_run Q _)
+    have h₂ := copy_run (first := .cq1) (second := .cq2) (next := .tok) rfl rfl Q r acc o false
+    refine (h₁.trans h₂).trans ?_
+    simpa [subst] using h
 
 theorem readQ_length : ∀ (z qs : List Bool),
     (readQ z qs).1.length ≤ qs.length + z.length ∧ (readQ z qs).2.length ≤ z.length
@@ -233,19 +191,20 @@ theorem readQ_length : ∀ (z qs : List Bool),
     simp only [readQ, List.length_cons] at this ⊢
     omega
 
-theorem loop_length (Q : List Bool) : ∀ (s : Bool) (r : List Bool),
-    (loop Q s r).length ≤ r.length * (2 * Q.length + 2)
-  | _, [] => by simp [loop]
-  | true, [true] => by simp [loop]; nlinarith
-  | false, [true] => by simp [loop]
-  | s, true :: b :: r => by
-    have := loop_length Q false r
-    cases s <;> simp [loop] <;> nlinarith
-  | s, false :: r => by
-    have := loop_length Q true r
-    cases s <;> simp [loop] <;> nlinarith
+theorem subst_length (Q : List Bool) : ∀ r : List Bool,
+    (subst Q r).length ≤ r.length * (Q.length + 1)
+  | [] => by simp [subst]
+  | [true] => by simp [subst]
+  | true :: b :: r => by
+    have := subst_length Q r
+    simp [subst]
+    nlinarith
+  | false :: r => by
+    have := subst_length Q r
+    simp [subst]
+    nlinarith
 
-/-- The interleaving machine as a component of the reduction host. -/
+/-- The substitution machine as a component of the reduction host. -/
 abbrev comp : Host.Comp where
   K := Fin 5
   Γ := fun _ => Bool
@@ -255,28 +214,33 @@ abbrev comp : Host.Comp where
   ks_nodup := by decide
   mem_ks := by decide
 
-theorem isPolyTime_core : IsPolyTime core := by
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem isPolyTime_core : IsPolyTime core := by
   apply Host.isPolyTime_reduction (c := comp) (cX := 0) (cO := 2) (gX := id) (start := .rq)
     (done := .done) (Equiv.refl Bool) core (Polynomial.C 100 * (Polynomial.X + 1) ^ 2) rfl
   intro x
+  have hcore : core x = subst (readQ x []).1.reverse (readQ x []).2 := by simp [core]
+  rw [hcore]
   have hi : update (fun _ : Fin 5 => ([] : List Bool)) 0 (x.map id) = st x [] [] [] [] := by
     funext k
     fin_cases k <;> simp [st]
   obtain ⟨v₁, h₁⟩ := readQ_run x [] [] [] false
-  obtain ⟨v₂, h₂⟩ := item_run (readQ x []).1.reverse (readQ x []).2 [] [] v₁
+  obtain ⟨v₂, h₂⟩ := subst_run (readQ x []).1.reverse (readQ x []).2 [] [] v₁
   rw [List.reverse_reverse] at h₂
   obtain ⟨v₃, S, h₃, _, ho, _⟩ := moveB_run (M := prog) (self := Lab.fin) (next := .done)
     (a := (1 : Fin 5)) (b := 2) (d := some) (g := id) rfl (by decide)
-    (core x).reverse (core x).reverse [] v₂
-    (st [] ((core x).reverse ++ []) [] (readQ x []).1 []) (by simp [st]) rfl rfl
+    (subst (readQ x []).1.reverse (readQ x []).2).reverse
+    (subst (readQ x []).1.reverse (readQ x []).2).reverse [] v₂
+    (st [] ((subst (readQ x []).1.reverse (readQ x []).2).reverse ++ []) [] (readQ x []).1 [])
+    (by simp [st]) rfl rfl
   refine ⟨v₃, S, ?_, ?_⟩
   · change RunLe prog _ ⟨_, _, update (fun _ : Fin 5 => ([] : List Bool)) 0 (x.map id)⟩ _
     rw [hi]
     refine ((h₁.trans h₂).trans (h₃.le le_rfl)).mono ?_
     have l1 := (readQ_length x []).1
     have l2 := (readQ_length x []).2
-    have l3 := loop_length (readQ x []).1.reverse true (readQ x []).2
-    simp only [List.length_nil, List.length_reverse, zero_add, core] at l1 l2 l3 ⊢
+    have l3 := subst_length (readQ x []).1.reverse (readQ x []).2
+    simp only [List.length_nil, List.length_reverse, zero_add] at l1 l2 l3 ⊢
     simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
       Polynomial.eval_X, Polynomial.eval_one]
     nlinarith
@@ -287,27 +251,16 @@ theorem readQ_delimit (Q r qs : List Bool) : readQ (delimit Q ++ r) qs = (Q.reve
   | nil => rfl
   | cons q Q ih => simp [delimit, readQ, ih]
 
-theorem loop_body_frame (Q c rest : List Bool) :
-    loop Q false (delimit c ++ rest) = c ++ Q ++ false :: loop Q true rest := by
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem subst_lit (Q c r : List Bool) :
+    subst Q ((c.flatMap fun b => [true, b]) ++ r) = c ++ subst Q r := by
   induction c with
-  | nil => simp [delimit, loop]
-  | cons b c ih => simp [delimit, loop, ih]
+  | nil => rfl
+  | cons b c ih => simp [subst, ih]
 
-theorem loop_frame (Q c rest : List Bool) :
-    loop Q true (delimit c ++ rest) = Q ++ c ++ Q ++ false :: loop Q true rest := by
-  rw [loop_true Q (by cases c <;> simp [delimit]), loop_body_frame]
-  simp
-
-theorem core_frames (Q : List Bool) (cs : List (List Bool)) :
-    core (delimit Q ++ (cs.map delimit).flatten) =
-      (cs.map fun c => Q ++ c ++ Q ++ [false]).flatten := by
-  have h : ∀ cs : List (List Bool), loop Q true (cs.map delimit).flatten =
-      (cs.map fun c => Q ++ c ++ Q ++ [false]).flatten := by
-    intro cs
-    induction cs with
-    | nil => simp [loop]
-    | cons c cs ih => simp [loop_frame, ih]
-  simp [core, readQ_delimit, h]
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem core_eq (Q r : List Bool) : core (delimit Q ++ r) = subst Q r := by
+  simp [core, readQ_delimit]
 
 end Interleave
 
@@ -316,10 +269,15 @@ open FlowShopScheduling (bitDecode_nat_eq bitDecode_pair_eq decodeNat_eq_zero_if
 open Cslib.Complexity.Karp.VetoManipulation (decode_frameList decode_prod_delimit)
 
 -- `delimit l` with each bit preceded by a marker, computed by a one-state scan.
-def qOf : List Bool → List Bool :=
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+@[nolint docBlame] public def qOf : List Bool → List Bool :=
   scan (fun (_ : Unit) b => ((), [true, true, true, b])) (fun _ => [true, false]) ()
 
-theorem qOf_eq (l : List Bool) : qOf l = (delimit l).flatMap fun b => [true, b] := by
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem polyQOf : IsPolyTime qOf := polyScan _ _ _
+
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem qOf_eq (l : List Bool) : qOf l = (delimit l).flatMap fun b => [true, b] := by
   induction l with
   | nil => rfl
   | cons b l ih =>
@@ -327,29 +285,49 @@ theorem qOf_eq (l : List Bool) : qOf l = (delimit l).flatMap fun b => [true, b] 
     rw [ih]
     simp [delimit]
 
--- Each frame `delimit B` of the input becomes the frame of `delimit B` with each bit preceded by a
--- marker.
+-- Each frame `delimit B` of the input becomes the tokens of `Q`, of `delimit B` with each bit
+-- preceded by a marker, of `Q` and of the bit `false`.
 def itemsOf : List Bool → List Bool :=
-  blocks [] (fun b => [true, true, true, true, true, true, true, b])
-    (fun _ => [true, true, true, false, false])
+  blocks [false] (fun b => [true, true, true, true, true, true, true, b])
+    (fun _ => [true, true, true, false, false, true, false])
 
-theorem itemsOf_frames (bs : List (List Bool)) :
-    itemsOf (bs.map delimit).flatten =
-      ((bs.map fun B => (delimit B).flatMap fun b => [true, b]).map delimit).flatten := by
+-- Seven markers before a bit: each bit of `B` preceded by three markers, then each bit of that
+-- preceded by a marker.
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem flatMap_seven (B : List Bool) :
+    (B.flatMap fun b => [true, true, true, true, true, true, true, b]) =
+      ((B.flatMap fun b => [true, true, true, b]).flatMap fun c => [true, c]) := by
+  induction B with
+  | nil => rfl
+  | cons b B ih => simp [ih]
+
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem flatMap_delimit (B : List Bool) :
+    ((delimit B).flatMap fun b => [true, b]) =
+      (B.flatMap fun b => [true, true, true, b]) ++ [true, false] := by
+  rw [DenseSAT.Converter.delimit_eq, List.flatMap_append, List.flatMap_assoc]
+  simp
+
+theorem subst_itemsOf_frame (Q B r : List Bool) :
+    Interleave.subst Q (itemsOf (delimit B ++ r)) =
+      Q ++ ((delimit B).flatMap fun b => [true, b]) ++ Q ++ false ::
+        Interleave.subst Q (itemsOf r) := by
+  have ht : ([true, true, true, false, false, true, false] ++ itemsOf r) =
+      ([true, false].flatMap fun c => [true, c]) ++
+        (false :: (([false].flatMap fun c => [true, c]) ++ itemsOf r)) := rfl
+  have hslot (t : List Bool) : Interleave.subst Q (false :: t) = Q ++ Interleave.subst Q t := rfl
+  rw [itemsOf, blocks_frame, ← itemsOf, flatMap_seven, List.append_assoc, List.append_assoc,
+    List.singleton_append, ht, hslot, Interleave.subst_lit, Interleave.subst_lit, hslot,
+    Interleave.subst_lit, flatMap_delimit]
+  simp
+
+theorem itemsOf_frames (Q : List Bool) (bs : List (List Bool)) :
+    Interleave.subst Q (itemsOf (bs.map delimit).flatten) =
+      (bs.map fun B => Q ++ ((delimit B).flatMap fun b => [true, b]) ++ Q ++ [false]).flatten := by
   induction bs with
-  | nil => simp [itemsOf]
+  | nil => simp [itemsOf, Interleave.subst]
   | cons B bs ih =>
-    rw [List.map_cons, List.flatten_cons, itemsOf, blocks_frame, ← itemsOf, ih]
-    simp only [List.map_cons, List.flatten_cons, List.nil_append]
-    have h : ∀ l : List Bool,
-        ((l.flatMap fun b => [true, b]).flatMap fun b => [true, b]).flatMap (fun b => [true, b]) =
-          l.flatMap fun b => [true, true, true, true, true, true, true, b] := by
-      intro l
-      induction l with
-      | nil => rfl
-      | cons b l ih => simp only [List.flatMap_cons] at ih ⊢; simp [ih]
-    rw [DenseSAT.Converter.delimit_eq ((delimit B).flatMap fun b => [true, b]),
-      DenseSAT.Converter.delimit_eq B, List.flatMap_append, List.flatMap_append, h]
+    rw [List.map_cons, List.flatten_cons, subst_itemsOf_frame, ih]
     simp
 
 /-- The bits after the first frame. -/
@@ -383,16 +361,19 @@ theorem polyValid : IsPolyTime valid :=
       polyUndelimitIsSome))
     (polyTs.comp polyUndelimitBlocksIsSome)
 
-theorem polyBoolList (g : Bool → List Bool) : IsPolyTime g := by
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem polyBoolList (g : Bool → List Bool) : IsPolyTime g := by
   have h : (scan (fun (_ : Unit) b => ((), g b)) (fun _ => []) ()) ∘ (fun b : Bool => [b]) = g := by
     funext b
     simp [scan]
   exact h ▸ isPolyTime_singleton.comp (polyScan _ _ _)
 
-/-- Whether a bit string is nonempty. -/
-def nonEmpty (l : List Bool) : Bool := !l.isEmpty
+-- Whether a bit string is nonempty.
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+@[expose, nolint docBlame] public def nonEmpty (l : List Bool) : Bool := !l.isEmpty
 
-theorem polyNonEmpty : IsPolyTime nonEmpty := by
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem polyNonEmpty : IsPolyTime nonEmpty := by
   have head : IsPolyTime (fun x : List Bool => x.headD false) :=
     isPolyTime_dup.comp (isPolyTime_heads fun a _ => a)
   have h : (fun l : List Bool => l.headD false) ∘
@@ -462,23 +443,26 @@ theorem robot_decode (B1 B3 : List Bool) (Bs : List (List Bool)) :
   rw [decode_prod_delimit, decode_prod_delimit, bitDecode_nat_eq, decode_listNat, bitDecode_nat_eq]
   rfl
 
-theorem flow_decode (B1 T : List Bool) (Bs : List (List Bool)) :
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem flow_decode (js : List (List Bool × List Bool × List Bool)) (T : List Bool) :
     bitDecode (α := FlowShopScheduling.FlowShopSchedulingInstance)
       (delimit (Computability.encodeNat 3) ++
-        (delimit ((Bs.map fun B => delimit B1 ++ delimit B ++ delimit B1).map delimit).flatten ++
-          T)) =
-      some (3, Bs.map (fun B => [Computability.decodeNat B1, Computability.decodeNat B,
-        Computability.decodeNat B1]), Computability.decodeNat T) := by
-  have hjob (B : List Bool) : bitDecode (α := List ℕ) (delimit B1 ++ delimit B ++ delimit B1) =
-      some [Computability.decodeNat B1, Computability.decodeNat B, Computability.decodeNat B1] := by
-    have h := decode_listNat [B1, B, B1]
+        (delimit ((js.map fun j => delimit j.1 ++ delimit j.2.1 ++ delimit j.2.2).map
+          delimit).flatten ++ T)) =
+      some (3, js.map (fun j => [Computability.decodeNat j.1, Computability.decodeNat j.2.1,
+        Computability.decodeNat j.2.2]), Computability.decodeNat T) := by
+  have hjob (j : List Bool × List Bool × List Bool) :
+      bitDecode (α := List ℕ) (delimit j.1 ++ delimit j.2.1 ++ delimit j.2.2) =
+        some [Computability.decodeNat j.1, Computability.decodeNat j.2.1,
+          Computability.decodeNat j.2.2] := by
+    have h := decode_listNat [j.1, j.2.1, j.2.2]
     simpa [List.append_assoc] using h
   have hjobs : bitDecode (α := List (List ℕ))
-      ((Bs.map fun B => delimit B1 ++ delimit B ++ delimit B1).map delimit).flatten =
-      some (Bs.map (fun B => [Computability.decodeNat B1, Computability.decodeNat B,
-        Computability.decodeNat B1])) := by
+      ((js.map fun j => delimit j.1 ++ delimit j.2.1 ++ delimit j.2.2).map delimit).flatten =
+      some (js.map (fun j => [Computability.decodeNat j.1, Computability.decodeNat j.2.1,
+        Computability.decodeNat j.2.2])) := by
     rw [decode_frameList, List.mapM_map]
-    exact mapM_some _ _ hjob Bs
+    exact mapM_some _ _ hjob js
   rw [decode_prod_delimit, decode_prod_delimit, bitDecode_nat_eq, hjobs, bitDecode_nat_eq,
     Computability.decode_encodeNat]
   rfl
@@ -486,7 +470,9 @@ theorem flow_decode (B1 T : List Bool) (Bs : List (List Bool)) :
 -- A sequence of complete frames is empty or ends with `false`, so a final `true` makes it fail to
 -- parse; the private `decode_append_true` of `Karp/EqualCardinalityPartition.lean` uses the same
 -- argument for decoding a `List ℕ`.
-theorem undelimitBlocks_append_true (y : List Bool) : undelimitBlocks (y ++ [true]) = none := by
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem undelimitBlocks_append_true (y : List Bool) :
+    undelimitBlocks (y ++ [true]) = none := by
   cases h : undelimitBlocks (y ++ [true]) with
   | none => rfl
   | some bs =>
@@ -516,7 +502,7 @@ theorem jobsRaw_framed (B1 B3 : List Bool) (Bs : List (List Bool)) :
     jobsRaw (framed B1 B3 Bs) =
       ((Bs.map fun B => delimit B1 ++ delimit B ++ delimit B1).map delimit).flatten := by
   obtain ⟨h1, -, h3, -⟩ := fields_framed B1 B3 Bs
-  rw [jobsRaw, pre, h1, h3, qOf_eq, itemsOf_frames, Interleave.core_frames]
+  rw [jobsRaw, pre, h1, h3, qOf_eq, Interleave.core_eq, itemsOf_frames]
   have he (B : List Bool) : delimit (delimit B1 ++ delimit B ++ delimit B1) =
       ((delimit B1).flatMap fun b => [true, b]) ++ ((delimit B).flatMap fun b => [true, b]) ++
         ((delimit B1).flatMap fun b => [true, b]) ++ [false] := by
@@ -529,7 +515,8 @@ theorem valid_framed (B1 B3 : List Bool) (Bs : List (List Bool)) :
   rw [valid, h2, h3]
   simp [framed, undelimitBlocks_flatten_delimit]
 
-theorem nonEmpty_frames (Bs : List (List Bool)) :
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem nonEmpty_frames (Bs : List (List Bool)) :
     nonEmpty (Bs.map delimit).flatten = false ↔ Bs = [] := by
   cases Bs with
   | nil => simp [nonEmpty]
@@ -576,7 +563,9 @@ theorem len_eq_zero {m D : ℕ} {jobs : List (List ℕ)} (h : ∀ job ∈ jobs, 
   | none => rfl
   | some l => exact h _ (List.getElem_mem j.isLt) l (List.mem_of_getElem? hq)
 
-theorem feasible_of_zero {m D : ℕ} {jobs : List (List ℕ)} (h : ∀ job ∈ jobs, ∀ l ∈ job, l = 0) :
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem feasible_of_zero {m D : ℕ} {jobs : List (List ℕ)}
+    (h : ∀ job ∈ jobs, ∀ l ∈ job, l = 0) :
     FlowShopScheduling.FlowShopSchedulingFeasible (m, jobs, D) := by
   refine ⟨fun _ _ => 0, ?_, ?_, ?_⟩
   · intro p j
@@ -586,16 +575,19 @@ theorem feasible_of_zero {m D : ℕ} {jobs : List (List ℕ)} (h : ∀ job ∈ j
   · intro p hp j
     simp [len_eq_zero h]
 
-theorem zero_of_feasible {p : ℕ} {ts : List ℕ}
-    (h : FlowShopScheduling.FlowShopSchedulingFeasible (3, ts.map (fun t => [p, t, p]), 0)) :
-    ∀ t ∈ ts, p = 0 ∧ t = 0 := by
+-- Public, without a page, for `RobotFlowShopConstantTransport.Membership`.
+public theorem zero_of_feasible {α : Type} (f : α → ℕ × ℕ × ℕ) {xs : List α}
+    (h : FlowShopScheduling.FlowShopSchedulingFeasible
+      (3, xs.map (fun x => [(f x).1, (f x).2.1, (f x).2.2]), 0)) :
+    ∀ x ∈ xs, (f x).1 = 0 ∧ (f x).2.1 = 0 ∧ (f x).2.2 = 0 := by
   obtain ⟨σ, hend, -, -⟩ := h
-  intro t ht
-  obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ht
-  have hj' : j < (ts.map (fun t => [p, t, p])).length := by simpa using hj
+  intro x hx
+  obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx
+  have hj' : j < (xs.map (fun x => [(f x).1, (f x).2.1, (f x).2.2])).length := by simpa using hj
   have h0 := hend 0 ⟨j, hj'⟩
   have h1 := hend 1 ⟨j, hj'⟩
-  simp [FlowShopScheduling.len, List.getElem?_eq_getElem hj] at h0 h1
+  have h2 := hend 2 ⟨j, hj'⟩
+  simp [FlowShopScheduling.len, List.getElem?_eq_getElem hj] at h0 h1 h2
   omega
 
 theorem wellFormed_iff (p D : ℕ) (ts : List ℕ) :
@@ -665,8 +657,8 @@ theorem reduce_correct (x : List Bool) :
     simp [robotFlowShopEqualProcessingDec, FlowShopScheduling.flowShopSchedulingDec, hr, hf]
   | true =>
     obtain ⟨B1, B3, Bs, rfl⟩ := framed_of_valid x hv
-    have hmap : Bs.map (fun B => [Computability.decodeNat B1, Computability.decodeNat B,
-        Computability.decodeNat B1]) =
+    have hmap : (Bs.map fun B => (B1, B, B1)).map (fun j => [Computability.decodeNat j.1,
+        Computability.decodeNat j.2.1, Computability.decodeNat j.2.2]) =
         (Bs.map Computability.decodeNat).map
           (fun t => [Computability.decodeNat B1, t, Computability.decodeNat B1]) := by
       simp [List.map_map, Function.comp_def]
@@ -678,8 +670,8 @@ theorem reduce_correct (x : List Bool) :
       simp [robotFlowShopEqualProcessingDec, framed, robot_decode, WellFormed,
         RobotFlowShopEqualProcessingFeasible, toFlowShop]
     have hF (T : List Bool) (hT : reduce (framed B1 B3 Bs) = delimit (Computability.encodeNat 3) ++
-        (delimit ((Bs.map fun B => delimit B1 ++ delimit B ++ delimit B1).map delimit).flatten ++
-          T)) :
+        (delimit (((Bs.map fun B => (B1, B, B1)).map fun j =>
+          delimit j.1 ++ delimit j.2.1 ++ delimit j.2.2).map delimit).flatten ++ T)) :
         FlowShopScheduling.flowShopSchedulingDec (reduce (framed B1 B3 Bs)) =
           decide (FlowShopScheduling.WellFormed (3, (Bs.map Computability.decodeNat).map
               (fun t => [Computability.decodeNat B1, t, Computability.decodeNat B1]),
@@ -704,7 +696,7 @@ theorem reduce_correct (x : List Bool) :
         subst h2
         simp only [List.mem_cons, List.not_mem_nil, or_false, or_self] at hl
         exact hl
-      rw [hF [true] (by simp [reduce, jobsRaw_framed, hv, hk, hz])]
+      rw [hF [true] (by simp [reduce, jobsRaw_framed, hv, hk, hz, Function.comp_def])]
       simp only [decide_eq_decide]
       constructor
       · intro _
@@ -712,18 +704,19 @@ theorem reduce_correct (x : List Bool) :
       · intro _
         exact feasible_of_zero hall
     | false =>
-      rw [hF B3 (by simp [reduce, jobsRaw_framed, hv, hk, hz])]
+      rw [hF B3 (by simp [reduce, jobsRaw_framed, hv, hk, hz, Function.comp_def])]
       simp only [decide_eq_decide, wellFormed_iff]
       rcases Nat.eq_zero_or_pos (Computability.decodeNat B3) with h0 | hpos
       · rw [h0]
         simp only [lt_self_iff_false, false_and, iff_false]
         intro hfeas
-        have hz' := zero_of_feasible hfeas
+        have hz' := zero_of_feasible
+          (fun t => (Computability.decodeNat B1, t, Computability.decodeNat B1)) hfeas
         have hB3 : B3 = [] := (decodeNat_eq_zero_iff B3).1 h0
         have : zeroFix (framed B1 B3 Bs) = true := by
           rw [zeroFix_framed]
           refine ⟨hB3, fun B hB => ?_⟩
-          obtain ⟨hp, ht⟩ := hz' (Computability.decodeNat B) (List.mem_map_of_mem hB)
+          obtain ⟨hp, ht, -⟩ := hz' (Computability.decodeNat B) (List.mem_map_of_mem hB)
           exact ⟨(decodeNat_eq_zero_iff B1).1 hp, (decodeNat_eq_zero_iff B).1 ht⟩
         rw [hz] at this
         exact Bool.false_ne_true this
