@@ -8,7 +8,7 @@ $$(B,+)\cong\prod_{i=1}^{m}\mathbb Z/p^{\alpha_i}\mathbb Z.$$
 
 If $m+2\le p$, then $o_+(x)=o_{\cdot}(x)$ for every $x\in B$. Under the same bound, if multiplication is commutative, there is a group isomorphism between $(B,+)$ and $(B,\cdot)$; the isomorphism need not be the identity map.
 
-In particular, if $|B|=p^n$ and $n+2\le p$, the two orders agree for every element. For a nontrivial brace in this case, $n=\sum_i\alpha_i\ge m$; in the trivial brace the sole element has order one for both laws.
+In particular, if $|B|=p^n$ and $n+2\le p$, the two orders agree for every element: when $|B|>1$ we have $n=\sum_{i=1}^m\alpha_i\ge m$, and when $|B|=1$ the unique element has order one under both laws.
 
 ## Depends on
 
