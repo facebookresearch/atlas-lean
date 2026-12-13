@@ -16,8 +16,7 @@ public import Mathlib.Tactic
 public noncomputable section
 open Function Set
 namespace GridComb
-abbrev Word :=
-  FreeGroup Bool
+local notation "Word" => FreeGroup Bool
 
 abbrev A : Word :=
   FreeGroup.of false
@@ -25,8 +24,7 @@ abbrev A : Word :=
 abbrev B : Word :=
   FreeGroup.of true
 
-abbrev Vertex :=
-  ℤ × ℤ
+local notation "Vertex" => (ℤ × ℤ)
 
 abbrev Letters :=
   { p : Vertex // p.1 ≠ 0 }

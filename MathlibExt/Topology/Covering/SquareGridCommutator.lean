@@ -20,6 +20,8 @@ public import Mathlib.Tactic
 public noncomputable section
 open Function Set Topology
 namespace GridComb
+local notation "Word" => FreeGroup Bool
+local notation "Vertex" => (ℤ × ℤ)
 local notation "I" => unitInterval
 local notation "T" => UnitAddCircle
 abbrev Rose :=
@@ -401,6 +403,9 @@ def roseWords : Word ≃* FundamentalGroup Rose hub :=
   MulEquiv.ofBijective marking
     ⟨by rw [← ontoMark]; exact wedge_inj.comp into_inj, marking_surj⟩
 
+lemma roseWords_of (i : Bool) : roseWords (FreeGroup.of i) =
+    (FundamentalGroup.fromPath (.mk (petal i)))⁻¹ := mark_of i
+
 def phase (x : ℝ) : T :=
   (x : T)
 
@@ -635,6 +640,10 @@ def chordLoop (p : Letters) : Path (node 0) (node 0) :=
   ((combPath p.val).trans (leg true p.val 1)).trans
     (combPath (advance true p.val 1)).symm
 
+lemma chordLoop_eq (p : Letters) : chordLoop p =
+    ((combPath p.val).trans (leg true p.val 1)).trans
+      (combPath (advance true p.val 1)).symm := by unfold chordLoop; rfl
+
 private def baseMap : C(Grid, Rose) :=
   ⟨projection, covering.continuous⟩
 
@@ -864,9 +873,10 @@ def deckGroup : Multiplicative Vertex ≃* deck projection := by
 Under the identification of the full deck group with $\mathbb Z^2$, the transformation indexed
 by $(p,q)$ sends every grid point $(x,y)$ to $(x+p,y+q)$.
 
-Source: Derived here for the free basis posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.A,
-Exercise 6, printed p. 86. -/
+Source: The grid and its translation action follow A. Hatcher, [*Algebraic
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
+Example 1.46, printed p. 77, restricted to the one-skeleton. The full deck-group identification
+is derived here for the basis posed as an exercise in §1.A, Exercise 6, printed p. 86. -/
 lemma translate (v : Vertex) (x : Grid) :
     (deckGroup (Multiplicative.ofAdd v) • x).val =
       ((v.1 : ℝ) + x.val.1, (v.2 : ℝ) + x.val.2) := by rfl
@@ -891,9 +901,10 @@ with $p\ne0$. Its generator for $(p,q)$ is the class of the loop that follows th
 $(p,q)$, traverses one positive vertical edge, and returns on the reversed comb path from
 $(p,q+1)$.
 
-Source: Derived here for the free basis posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.A,
-Exercise 6, printed p. 86. -/
+Source: The oriented tree-path, edge and return-path basis follows A. Hatcher, [*Algebraic
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition,
+Proposition 1A.2 and its preceding paragraph, printed pp. 84–85. The choice of comb and signed
+indexing are derived here for the basis posed as an exercise in §1.A, Exercise 6, printed p. 86. -/
 lemma grid_basis_at :
     ∃ e : FreeGroup Letters ≃* FundamentalGroup Grid (node 0),
       ∀ d : Letters,
@@ -908,9 +919,10 @@ its deck group. Its based fundamental-group image at every lattice vertex is the
 subgroup downstairs. Each point of the grid lies on a positive horizontal or vertical unit
 segment.
 
-Source: Derived here for the free basis posed as an exercise in A. Hatcher, [*Algebraic
-Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.A,
-Exercise 6, printed p. 86. -/
+Source: The plane grid follows the one-skeleton in A. Hatcher, [*Algebraic
+Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online edition, §1.3,
+Example 1.46, printed p. 77. The marked covering calculation is derived here for the basis posed
+as an exercise in §1.A, Exercise 6, printed p. 86. -/
 theorem grid_cover :
     IsQuotientCoveringMap projection (deck projection) ∧
       PathConnectedSpace Grid ∧

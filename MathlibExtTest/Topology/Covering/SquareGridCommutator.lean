@@ -13,6 +13,8 @@ import MathlibExt.Topology.Covering.SquareGridCommutator
 noncomputable section
 open Function Set Topology GridComb
 namespace GridCombTest
+local notation "Word" => FreeGroup Bool
+local notation "Vertex" => (ℤ × ℤ)
 
 example : periods.ker = commutator Word := periods_kernel
 example : shift A = (1, 0) ∧ shift B = (0, 1) := ⟨shift_a, shift_b⟩
@@ -53,5 +55,11 @@ example (p : Letters) : projected 0 (gridBasis (FreeGroup.of p)) = (roseWords (c
   rw [grid_letter, read_loop]
 example (p : Vertex) (t : unitInterval) :
     (combPath p t).val.1 = 0 ∨ ∃ n : ℤ, (combPath p t).val.2 = n := comb_path_in p t
+
+example (i : Bool) : roseWords (FreeGroup.of i) =
+    (FundamentalGroup.fromPath (.mk (petal i)))⁻¹ := roseWords_of i
+
+example (p : Letters) : chordLoop p = ((combPath p.val).trans (leg true p.val 1)).trans
+    (combPath (advance true p.val 1)).symm := chordLoop_eq p
 
 end GridCombTest
