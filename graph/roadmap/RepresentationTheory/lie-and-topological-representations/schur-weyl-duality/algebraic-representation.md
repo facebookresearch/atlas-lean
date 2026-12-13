@@ -10,4 +10,4 @@ Let $k$ be an algebraically closed field of characteristic zero and $V$ a finite
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.23, Definition 5.23.1, p. 133 (the terms rational and polynomial there refer to this same localized coordinate ring). (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.23, Definition 5.23.1, p. 133 (the terms rational and polynomial there refer to this same localized coordinate ring).
