@@ -12,3 +12,4 @@
 - [Leftmost-longest matching and the defining equations of replaceAll](leftmost-longest-matching-and-the-defining-equat/README.md)
 - [Bit-blasting word equations to the verified DPLL solver](bit-blasting-word-equations-to-the-verified-dpll/README.md)
 - [Length-directed Levi's lemma](levi-of-le.md)
+- [Open conjectures](open-conjectures/README.md)

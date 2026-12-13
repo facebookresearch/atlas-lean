@@ -14,3 +14,4 @@ Context-free grammars and derivations, normal forms, parsing algorithms, pushdow
 - [Context-free hypergrammars](context-free-hypergrammars/README.md)
 - [Edit distance to pushdown languages](edit-distance-to-pushdown-languages/README.md)
 - [Categorial grammars](categorial-grammars/README.md)
+- [Open conjectures](open-conjectures/README.md)
