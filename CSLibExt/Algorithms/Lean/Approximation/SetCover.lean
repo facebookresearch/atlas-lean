@@ -106,6 +106,26 @@ theorem card_sdiff_lt {U S : Finset α} (hS : (S ∩ U).card ≠ 0) : (U \ S).ca
   rw [Finset.inter_comm] at h
   omega
 
+/-- **Induction along the greedy recursion.** Let $F$ be a list of finite sets,
+$c = |F| + \sum_{S \in F} |S|$, $T_U$ the best set of $F$ for $U$, and $(C_U, t_U)$ the result and
+running time of greedy set cover of $U$ from $F$. If $P(U, [], c)$ holds when
+$T_U \cap U = \emptyset$, and $P(U \setminus T_U, C_{U \setminus T_U}, t_{U \setminus T_U})$
+implies $P(U, T_U :: C_{U \setminus T_U}, c + t_{U \setminus T_U})$ when
+$T_U \cap U \ne \emptyset$, then $P(U, C_U, t_U)$ holds for every finite set $U$. -/
+private theorem greedySetCover_induction (F : List (Finset α))
+    (P : Finset α → List (Finset α) → ℕ → Prop)
+    (stop : ∀ U, (bestSet F U ∩ U).card = 0 → P U [] (F.length + (F.map Finset.card).sum))
+    (step : ∀ U, (bestSet F U ∩ U).card ≠ 0 → let R := greedySetCover F (U \ bestSet F U)
+      P (U \ bestSet F U) R.ret R.time →
+      P U (bestSet F U :: R.ret) (F.length + (F.map Finset.card).sum + R.time))
+    (U : Finset α) : P U (greedySetCover F U).ret (greedySetCover F U).time := by
+  induction U using greedySetCover.induct F with
+  | case1 U ih =>
+    rw [greedySetCover]
+    by_cases hS : (bestSet F U ∩ U).card = 0
+    · simpa [hS] using stop U hS
+    · simpa [hS] using step U hS (ih hS)
+
 /-! ## The result is a cover from the family -/
 
 /-- **The greedy set cover draws its sets from the family.** For every list $F$ of finite sets and
@@ -113,15 +133,9 @@ every finite set $U$, every set in the list returned by the greedy set cover alg
 $U$ is a member of $F$. -/
 theorem greedySetCover_mem (F : List (Finset α)) (U : Finset α) :
     ∀ S ∈ (greedySetCover F U).ret, S ∈ F := by
-  induction h : U.card using Nat.strong_induction_on generalizing U with
-  | _ n ih =>
-    rw [greedySetCover]
-    by_cases hS : (bestSet F U ∩ U).card = 0
-    · simp [hS]
-    · simp only [hS, dite_false, ret_bind, ret_pure, List.mem_cons]
-      rintro T (rfl | hT)
-      · exact bestSet_mem hS
-      · exact ih _ (h ▸ card_sdiff_lt hS) _ rfl T hT
+  refine greedySetCover_induction F (fun _ C _ => ∀ S ∈ C, S ∈ F) (fun _ _ => by simp) ?_ U
+  intro U hS _ ih
+  exact List.forall_mem_cons.2 ⟨bestSet_mem hS, ih⟩
 
 /-- **Greedy set cover covers the target when the input family covers it.** Let $F$ be a list of
 finite sets and $U$ a finite set such that every element of $U$ lies in some set of $F$. Then every
@@ -129,21 +143,19 @@ element of $U$ lies in some set of the list returned by the greedy set cover alg
 $U$. -/
 theorem greedySetCover_covers (F : List (Finset α)) (U : Finset α)
     (hU : ∀ x ∈ U, ∃ S ∈ F, x ∈ S) : ∀ x ∈ U, ∃ S ∈ (greedySetCover F U).ret, x ∈ S := by
-  induction h : U.card using Nat.strong_induction_on generalizing U with
-  | _ n ih =>
-    intro x hx
-    rw [greedySetCover]
+  refine greedySetCover_induction F (fun U C _ => (∀ x ∈ U, ∃ S ∈ F, x ∈ S) →
+    ∀ x ∈ U, ∃ S ∈ C, x ∈ S) ?_ ?_ U hU
+  · intro U hS hU x hx
     obtain ⟨T, hT, hxT⟩ := hU x hx
     have hTpos : 0 < (T ∩ U).card := Finset.card_pos.2 ⟨x, Finset.mem_inter.2 ⟨hxT, hx⟩⟩
-    have hS : (bestSet F U ∩ U).card ≠ 0 := by
-      have := card_inter_le_bestSet (U := U) hT
-      omega
-    simp only [hS, dite_false, ret_bind, ret_pure, List.mem_cons, exists_eq_or_imp]
+    have := card_inter_le_bestSet (U := U) hT
+    omega
+  · intro U _ _ ih hU x hx
+    simp only [List.mem_cons, exists_eq_or_imp]
     by_cases hxS : x ∈ bestSet F U
     · exact Or.inl hxS
-    · refine Or.inr (ih _ (h ▸ card_sdiff_lt hS) (U \ bestSet F U) (fun y hy => ?_) rfl x
+    · exact Or.inr (ih (fun y hy => hU y (Finset.mem_sdiff.1 hy).1) x
         (Finset.mem_sdiff.2 ⟨hx, hxS⟩))
-      exact hU y (Finset.mem_sdiff.1 hy).1
 
 /-! ## Cost -/
 
@@ -152,15 +164,9 @@ sets and every finite set $U$, the list returned by the greedy set cover algorit
 has length at most $|U|$. -/
 theorem greedySetCover_length_le (F : List (Finset α)) (U : Finset α) :
     (greedySetCover F U).ret.length ≤ U.card := by
-  induction h : U.card using Nat.strong_induction_on generalizing U with
-  | _ n ih =>
-    rw [greedySetCover]
-    by_cases hS : (bestSet F U ∩ U).card = 0
-    · simp [hS]
-    · simp only [hS, dite_false, ret_bind, ret_pure, List.length_cons]
-      have hlt := card_sdiff_lt hS
-      have := ih _ (h ▸ hlt) _ rfl
-      omega
+  refine greedySetCover_induction F (fun U C _ => C.length ≤ U.card) (fun _ _ => by simp) ?_ U
+  intro U hS _ ih
+  exact ih.trans_lt (card_sdiff_lt hS)
 
 /-- **Running time of greedy set cover.** Let $F$ be a list of finite sets and $U$ a finite set.
 The running time of greedy set cover of $U$ from $F$ is at most
@@ -170,20 +176,15 @@ over the entries of $F$, counted with repetition.
 There are at most $|U| + 1$ searches for a best set, each costing $|F| + \sum_{S \in F} |S|$. -/
 theorem greedySetCover_time_le (F : List (Finset α)) (U : Finset α) :
     (greedySetCover F U).time ≤ (U.card + 1) * (F.length + (F.map Finset.card).sum) := by
-  induction h : U.card using Nat.strong_induction_on generalizing U with
-  | _ n ih =>
-    rw [greedySetCover]
-    by_cases hS : (bestSet F U ∩ U).card = 0
-    · simp only [hS, dite_true, time_bind, time_tick, time_pure, Nat.add_zero]
-      exact Nat.le_mul_of_pos_left _ (Nat.succ_pos n)
-    · simp only [hS, dite_false, time_bind, time_tick, time_pure, Nat.add_zero]
-      have hlt := card_sdiff_lt hS
-      have := ih _ (h ▸ hlt) _ rfl
-      have hmono : ((U \ bestSet F U).card + 1) * (F.length + (F.map Finset.card).sum) ≤
-          n * (F.length + (F.map Finset.card).sum) :=
-        Nat.mul_le_mul_right _ (by omega)
-      rw [Nat.add_mul, Nat.one_mul]
-      omega
+  refine greedySetCover_induction F
+    (fun U _ t => t ≤ (U.card + 1) * (F.length + (F.map Finset.card).sum))
+    (fun U _ => Nat.le_mul_of_pos_left _ (Nat.succ_pos U.card)) ?_ U
+  intro U hS _ ih
+  have hmono : ((U \ bestSet F U).card + 1) * (F.length + (F.map Finset.card).sum) ≤
+      U.card * (F.length + (F.map Finset.card).sum) :=
+    Nat.mul_le_mul_right _ (card_sdiff_lt hS)
+  rw [Nat.add_mul, Nat.one_mul]
+  omega
 
 /-! ## The harmonic bound -/
 
@@ -249,57 +250,51 @@ theorem greedySetCover_length_le_sum_harmonic (F : List (Finset α)) (U : Finset
     (hcov : ∀ x ∈ U, ∃ S ∈ Cstar, x ∈ S) :
     ((greedySetCover F U).ret.length : ℚ) ≤
       (Cstar.map fun S => harmonic (S ∩ U).card).sum := by
-  induction h : U.card using Nat.strong_induction_on generalizing U with
-  | _ n ih =>
-    rw [greedySetCover]
-    by_cases hS : (bestSet F U ∩ U).card = 0
-    · simp only [hS, dite_true, ret_bind, ret_pure, List.length_nil, Nat.cast_zero]
-      exact List.sum_nonneg fun q hq => by
-        obtain ⟨S, -, rfl⟩ := List.mem_map.1 hq
-        exact Finset.sum_nonneg fun _ _ => by positivity
-    · simp only [hS, dite_false, ret_bind, ret_pure, List.length_cons, Nat.cast_add,
-        Nat.cast_one]
-      set S₁ := bestSet F U
-      set k := (S₁ ∩ U).card
-      have hIH := ih _ (h ▸ card_sdiff_lt hS) (U \ S₁)
-        (fun x hx => hcov x (Finset.mem_sdiff.1 hx).1) rfl
-      -- every set of `C*` meets `U` in at most `k` elements
-      have hmax : ∀ S ∈ Cstar, (S ∩ U).card ≤ k := fun S hS' =>
-        card_inter_le_bestSet (hsub S hS')
-      -- splitting `S ∩ U` along `S₁`
-      have hsplit : ∀ S : Finset α,
-          (S ∩ (U \ S₁)).card + (S ∩ (S₁ ∩ U)).card = (S ∩ U).card := by
-        intro S
-        have := Finset.card_sdiff_add_card_inter (S ∩ U) S₁
-        rw [Finset.inter_sdiff_assoc] at this
-        convert this using 3
-        ext y
-        simp only [Finset.mem_inter]
-        tauto
-      have hdrop : ∀ S ∈ Cstar, harmonic (S ∩ (U \ S₁)).card +
-          ((S ∩ (S₁ ∩ U)).card : ℚ) * (1 / k) ≤ harmonic (S ∩ U).card := by
-        intro S hS'
-        have h1 := div_le_harmonic_sub (a := (S ∩ U).card) (d := (S ∩ (S₁ ∩ U)).card)
-          (k := k) (by have := hsplit S; omega) (hmax S hS')
-        have h2 : (S ∩ U).card - (S ∩ (S₁ ∩ U)).card = (S ∩ (U \ S₁)).card := by
-          have := hsplit S; omega
-        rw [h2] at h1
-        rw [mul_one_div]
-        linarith
-      have hcount : (k : ℚ) ≤ (Cstar.map fun S => ((S ∩ (S₁ ∩ U)).card : ℚ)).sum := by
-        have := card_le_sum_card_inter Cstar (S₁ ∩ U)
-          (fun x hx => hcov x (Finset.mem_inter.1 hx).2)
-        have := (Nat.cast_le (α := ℚ)).2 this
-        simpa [Nat.cast_list_sum, List.map_map, Function.comp_def] using this
-      have hkpos : (0 : ℚ) < k := by exact_mod_cast Nat.pos_of_ne_zero hS
-      have hone : (1 : ℚ) ≤
-          (Cstar.map fun S => ((S ∩ (S₁ ∩ U)).card : ℚ) * (1 / k)).sum := by
-        rw [List.sum_map_mul_right]
-        calc (1 : ℚ) = k * (1 / k) := by field_simp
-          _ ≤ _ := mul_le_mul_of_nonneg_right hcount (one_div_nonneg.2 hkpos.le)
-      have hsum := List.sum_le_sum hdrop
-      rw [List.sum_map_add] at hsum
+  refine greedySetCover_induction F (fun U C _ => (∀ x ∈ U, ∃ S ∈ Cstar, x ∈ S) →
+    (C.length : ℚ) ≤ (Cstar.map fun S => harmonic (S ∩ U).card).sum) ?_ ?_ U hcov
+  · intro U _ _
+    simp only [List.length_nil, Nat.cast_zero]
+    exact List.sum_nonneg fun q hq => by
+      obtain ⟨S, -, rfl⟩ := List.mem_map.1 hq
+      exact Finset.sum_nonneg fun _ _ => by positivity
+  · intro U hS _ ih hcov
+    simp only [List.length_cons, Nat.cast_add, Nat.cast_one]
+    set S₁ := bestSet F U
+    set k := (S₁ ∩ U).card
+    have hIH := ih (fun x hx => hcov x (Finset.mem_sdiff.1 hx).1)
+    -- every set of `C*` meets `U` in at most `k` elements
+    have hmax : ∀ S ∈ Cstar, (S ∩ U).card ≤ k := fun S hS' =>
+      card_inter_le_bestSet (hsub S hS')
+    -- splitting `S ∩ U` along `S₁`
+    have hsplit : ∀ S : Finset α,
+        (S ∩ (U \ S₁)).card + (S ∩ (S₁ ∩ U)).card = (S ∩ U).card := by
+      intro S
+      simpa only [Finset.inter_sdiff_assoc, Finset.inter_assoc, Finset.inter_comm U S₁] using
+        Finset.card_sdiff_add_card_inter (S ∩ U) S₁
+    have hdrop : ∀ S ∈ Cstar, harmonic (S ∩ (U \ S₁)).card +
+        ((S ∩ (S₁ ∩ U)).card : ℚ) * (1 / k) ≤ harmonic (S ∩ U).card := by
+      intro S hS'
+      have h1 := div_le_harmonic_sub (a := (S ∩ U).card) (d := (S ∩ (S₁ ∩ U)).card)
+        (k := k) (by have := hsplit S; omega) (hmax S hS')
+      have h2 : (S ∩ U).card - (S ∩ (S₁ ∩ U)).card = (S ∩ (U \ S₁)).card := by
+        have := hsplit S; omega
+      rw [h2] at h1
+      rw [mul_one_div]
       linarith
+    have hcount : (k : ℚ) ≤ (Cstar.map fun S => ((S ∩ (S₁ ∩ U)).card : ℚ)).sum := by
+      have := card_le_sum_card_inter Cstar (S₁ ∩ U)
+        (fun x hx => hcov x (Finset.mem_inter.1 hx).2)
+      have := (Nat.cast_le (α := ℚ)).2 this
+      simpa [Nat.cast_list_sum, List.map_map, Function.comp_def] using this
+    have hkpos : (0 : ℚ) < k := by exact_mod_cast Nat.pos_of_ne_zero hS
+    have hone : (1 : ℚ) ≤
+        (Cstar.map fun S => ((S ∩ (S₁ ∩ U)).card : ℚ) * (1 / k)).sum := by
+      rw [List.sum_map_mul_right]
+      calc (1 : ℚ) = k * (1 / k) := by field_simp
+        _ ≤ _ := mul_le_mul_of_nonneg_right hcount (one_div_nonneg.2 hkpos.le)
+    have hsum := List.sum_le_sum hdrop
+    rw [List.sum_map_add] at hsum
+    linarith
 
 /-- **Harmonic bound in the largest set size for greedy set cover.** Let $F$ be a list of finite
 sets each with at most $d$ elements, $U$ a finite set, and $H(n) = 1 + \frac12 + \dots + \frac1n$
@@ -313,10 +308,11 @@ theorem greedySetCover_approx (F : List (Finset α)) (U : Finset α) {d : ℕ}
     (hcov : ∀ x ∈ U, ∃ S ∈ Cstar, x ∈ S) :
     ((greedySetCover F U).ret.length : ℚ) ≤ Cstar.length * harmonic d := by
   refine (greedySetCover_length_le_sum_harmonic F U Cstar hsub hcov).trans ?_
-  have : ∀ S ∈ Cstar, harmonic (S ∩ U).card ≤ harmonic d := fun S hS =>
-    harmonic_le_harmonic ((Finset.card_le_card Finset.inter_subset_left).trans (hd S (hsub S hS)))
-  have := List.sum_le_sum this
-  simpa [List.sum_replicate, nsmul_eq_mul] using this
+  simpa only [List.length_map, nsmul_eq_mul] using List.sum_le_length_nsmul
+    (Cstar.map fun S => harmonic (S ∩ U).card) (harmonic d) fun _ hq => by
+      obtain ⟨S, hS, rfl⟩ := List.mem_map.1 hq
+      exact harmonic_le_harmonic
+        ((Finset.card_le_card Finset.inter_subset_left).trans (hd S (hsub S hS)))
 
 /-- **Harmonic bound in the universe size for greedy set cover.** Let $F$ be a list of finite
 sets, $U$ a finite set, and $H(n) = 1 + \frac12 + \dots + \frac1n$ the $n$-th harmonic number. For
@@ -330,10 +326,10 @@ theorem greedySetCover_approx_card (F : List (Finset α)) (U : Finset α)
     (hcov : ∀ x ∈ U, ∃ S ∈ Cstar, x ∈ S) :
     ((greedySetCover F U).ret.length : ℚ) ≤ Cstar.length * harmonic U.card := by
   refine (greedySetCover_length_le_sum_harmonic F U Cstar hsub hcov).trans ?_
-  have : ∀ S ∈ Cstar, harmonic (S ∩ U).card ≤ harmonic U.card := fun S _ =>
-    harmonic_le_harmonic (Finset.card_le_card Finset.inter_subset_right)
-  have := List.sum_le_sum this
-  simpa [List.sum_replicate, nsmul_eq_mul] using this
+  simpa only [List.length_map, nsmul_eq_mul] using List.sum_le_length_nsmul
+    (Cstar.map fun S => harmonic (S ∩ U).card) (harmonic U.card) fun _ hq => by
+      obtain ⟨S, -, rfl⟩ := List.mem_map.1 hq
+      exact harmonic_le_harmonic (Finset.card_le_card Finset.inter_subset_right)
 
 /-- **Greedy set cover is a logarithmic approximation.** Let $F$ be a list of finite sets and $U$
 a finite set. For every list $C^*$ of members of $F$ that together cover $U$, the list of sets

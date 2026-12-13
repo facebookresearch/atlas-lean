@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/LatticeOfGroupTopologiesModularKourovka14Problem4NilpotentGroupTopologyLatticeNotModularHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "12554892ec85680493638aeb4efffe45a77270529a9d7b6e33a3cd914b8183cd", "rationale": "Moved `nilpotentGroupTopologyLatticeNotModular` from WantedExt/GroupTheory/LatticeOfGroupTopologiesModularKourovka14Problem4Wanted.lean when `nilpotentGroupTopologyLatticeNotModular_holds` was proved, preserving their names, definitions and statements."}
-  ]
-}

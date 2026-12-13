@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/TotalDescentsParkingFunctions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3aeb2d9dcb7f62d2c15fe106cf2ea79ae3f67868935a704df9bf2f491391edf6", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "72e9f74cde8536ce5ac319f9f1e311d5089940cf6c012b030e35a106f428f08e"}
-  ]
-}

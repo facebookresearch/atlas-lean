@@ -52,7 +52,7 @@ reports, such as the second-price auction with a reserve, are not in this class.
 
 The two-uniform sequential calculation (the bound `25 / 64`, its maximizer and the comparison)
 is exercise 2.4 of Unit 2 of the course *Simple versus optimal mechanisms*
-(`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`); it is
+([course notes](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md)); it is
 not a result quoted from a paper. The reserve value `5 / 12` reuses `UniformTwoReserve`, and the
 reverse instance is the existing capped equal-revenue instance of `CappedEqualRevenue`.
 -/
@@ -143,7 +143,7 @@ at most `25 / 64`. Each buyer is offered its price at most once, stopping at the
 a value equal to its price buys. Prices above the support `[0, 1]` are allowed and never accepted.
  The two-uniform calculation is part
 of exercise 2.4 of Unit 2 of the course *Simple versus optimal mechanisms*
-(`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`); the Lean
+([course notes](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md)); the Lean
 statement covers both orders and every nonnegative price vector. -/
 theorem uniformTwo_sequentialPostedPriceRevenue_le (σ : Equiv.Perm (Fin 2)) {p : Fin 2 → ℝ}
     (hp : ∀ i, 0 ≤ p i) : sequentialPostedPriceRevenue νU σ p ≤ 25 / 64 := by
@@ -165,7 +165,7 @@ uniform on `[0, 1]` (the product of two copies of Lebesgue measure restricted to
 `5 / 8` to buyer `0` and then, if buyer `0` refuses, `1 / 2` to buyer `1` (index order; a value
 equal to the price buys) earns `5 / 8 · 3 / 8 + 5 / 8 · 1 / 2 · 1 / 2 = 25 / 64`. These offers are
 those of the worked solution to exercise 2.4 of Unit 2 of the course *Simple versus optimal
-mechanisms* (`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`).
+mechanisms* ([course notes](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md)).
 -/
 theorem uniformTwo_sequentialPostedPriceRevenue_offers :
     sequentialPostedPriceRevenue νU 1 ![5 / 8, 1 / 2] = 25 / 64 := by
@@ -177,7 +177,7 @@ theorem uniformTwo_sequentialPostedPriceRevenue_offers :
 offers buyer `0` first, a price vector `p ≥ 0` earns exactly `25 / 64` if and only if `p 0 = 5 / 8`
 and `p 1 = 1 / 2`. The maximizer is the one of the worked solution to exercise 2.4 of Unit 2 of the
 course *Simple versus optimal mechanisms*
-(`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`); uniqueness
+([course notes](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md)); uniqueness
 is proved here. -/
 theorem uniformTwo_sequentialPostedPriceRevenue_eq_iff {p : Fin 2 → ℝ} (hp : ∀ i, 0 ≤ p i) :
     sequentialPostedPriceRevenue νU 1 p = 25 / 64 ↔ p 0 = 5 / 8 ∧ p 1 = 1 / 2 := by
@@ -213,7 +213,7 @@ supremum of expected revenue over both fixed orders and all nonnegative price ve
 by offering `5 / 8` first and `1 / 2` only on refusal. Each buyer is offered its price at most
 once, stopping at the first acceptance; equality with the price is acceptance. The value `25 / 64`
 is the one computed in exercise 2.4 of Unit 2 of the course *Simple versus optimal
-mechanisms* (`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`).
+mechanisms* ([course notes](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md)).
 -/
 theorem uniformTwo_sequentialPostedPriceBenchmark :
     sequentialPostedPriceBenchmark νU = ENNReal.ofReal (25 / 64) := by
@@ -248,7 +248,7 @@ values uniform on `[0, 1]` (the product of two copies of Lebesgue measure restri
 the sequential posted-price benchmark `25 / 64` is strictly below the anonymous reserve benchmark
 `5 / 12`. This is the comparison asked for in exercise 2.4 of Unit 2 of the course *Simple versus
 optimal mechanisms*
-(`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`); the
+([course notes](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md)); the
 sequential value is the new calculation here and the reserve value comes from `UniformTwoReserve`.
 -/
 theorem uniformTwo_sequentialPostedPriceBenchmark_lt_anonymousReserveBenchmark :
@@ -265,7 +265,7 @@ capped equal-revenue buyer with cap `4` together with an independent buyer of va
 sequential posted-price benchmark is strictly larger: at least `7 / 4`, against an anonymous reserve
 benchmark of `1` (`cappedEqualRevenue_exact_benchmarks`). The two directions are the two parts of
 exercise 2.4 of Unit 2 of the course *Simple versus optimal mechanisms*
-(`docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md`). The second
+([course notes](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/simple-versus-optimal-mechanisms/unit-02-benchmarks-as-mechanisms.md)). The second
 direction is the existing capped equal-revenue instance of `CappedEqualRevenue` at cap `4`, not a
 new calculation; the first is the two-uniform calculation of this file. -/
 theorem sequentialPostedPriceBenchmark_anonymousReserveBenchmark_incomparable :

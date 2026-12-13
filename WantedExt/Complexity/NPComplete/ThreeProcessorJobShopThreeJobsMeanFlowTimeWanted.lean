@@ -24,16 +24,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobsWanted
-public import WantedExt.Complexity.NPComplete.TwoProcessorJobShopMeanFlowTimeWanted
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobsMeanFlowTimeDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobsMeanFlowTime
-
-open JobShopScheduling (JobShopSchedulingInstance)
 
 /-!
 # THREE-PROCESSOR JOB-SHOP MEAN FLOW TIME with three jobs (J3|n=3|ΣC_i) is NP-complete
@@ -68,17 +63,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-open Classical in
-/-- THREE-PROCESSOR JOB-SHOP MEAN FLOW TIME with three jobs, as a decision problem over
-bitstrings. -/
-noncomputable def threeProcessorJobShopThreeJobsMeanFlowTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := JobShopSchedulingInstance) x with
-  | some i => decide (ThreeProcessorJobShopThreeJobs.RestrictedWellFormed i ∧
-      TwoProcessorJobShopMeanFlowTime.TwoProcessorJobShopMeanFlowTimeFeasible i)
-  | none => false
 
 /-- **THREE-PROCESSOR JOB-SHOP MEAN FLOW TIME with three jobs (`J3|n=3|ΣC_i`) belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

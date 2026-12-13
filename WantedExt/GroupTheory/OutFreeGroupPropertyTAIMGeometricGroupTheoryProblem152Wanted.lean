@@ -17,8 +17,8 @@ Problem 3.1: does `Out(F_n)` have property (T) or (τ) if `n ≥ 4`? (`Out(F₃)
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.OnPropertyTWanted
-public import WantedExt.GroupTheory.OutFreeGroupShared
+public import MathlibExt.GroupTheory.OnPropertyT
+public import MathlibExt.GroupTheory.OutFreeGroupSharedDefs
 
 @[expose] public section
 
