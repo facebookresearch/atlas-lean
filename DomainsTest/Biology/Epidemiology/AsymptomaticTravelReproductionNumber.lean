@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.AsymptomaticTravelReproductionNumber
+import Domains.Biology.Epidemiology.AsymptomaticTravelReproductionNumber
 import Mathlib.Tactic.NormNum
 
 /-!
