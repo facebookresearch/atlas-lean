@@ -18,8 +18,8 @@ open Set Finset
 open scoped BigOperators
 
 /-- **Two representative frequencies identify the common scale of known activation odds.**
-Scale every label's odds by $t>0$. From an independently active set report a uniform
-member, discarding silence. For two named labels with base odds $a>b>0$, the ratio
+Scale the positive odds of each of finitely many labels by $t>0$. From an independently active set
+report a uniform member, discarding silence. For two named labels with base odds $a>b>0$, the ratio
 of their report frequencies falls strictly from $a/b$ to one. No empty-set mass,
 active count or named reports for the other labels are needed. The variable $S$ in
 the display ranges over subsets of the remaining labels.
