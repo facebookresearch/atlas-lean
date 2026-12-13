@@ -32,8 +32,6 @@ stability or SMILES syntactic validity is made here.
 
 namespace Domains.Chemistry.Cheminformatics.SelfiesChainGrammarWanted
 
-open ValenceMolecularGraph
-
 /-- Delete nonterminals to read the SMILES output of a sentential form. -/
 def erase {N : Type} (w : List (Symbol Char N)) : List Char :=
   w.filterMap (fun x => match x with
