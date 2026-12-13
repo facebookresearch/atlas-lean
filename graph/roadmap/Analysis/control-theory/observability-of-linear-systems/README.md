@@ -5,4 +5,5 @@
 
 - [Observer error convergence and observer pole assignment](observer-error-convergence-and-observer-pole-assignment.md)
 - [Observer-based stabilization: the separation principle](observer-based-stabilization-separation-principle.md)
+- [Recovering initial velocity from one displacement snapshot of an interval wave](velocity-recovery-from-one-interval-wave-snapshot.md)
 - [Vanishing forcing of a stable system, and finite cost under detectability](finite-cost-implies-state-convergence-under-detectability.md)
