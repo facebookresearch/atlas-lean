@@ -18,3 +18,4 @@ Deterministic, nondeterministic, two-way and ε-automata, transducers, regular e
 - [Two-dimensional automata](two-dimensional-automata/README.md)
 - [Forest algebras](forest-algebras/README.md)
 - [Polyregular functions](polyregular-functions/README.md)
+- [Open conjectures](open-conjectures/README.md)
