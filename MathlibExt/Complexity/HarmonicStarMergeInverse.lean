@@ -17,8 +17,8 @@ open Set Finset
 open scoped BigOperators
 
 /-- **A star of two-bin merge losses has a second mass fit except at one balance.**
-Write $x$ for the anchor mass and $y_i$ for positive leaf masses summing to $1-x$.
-The extra squared loss on pooling two means, divided by their squared difference,
+Write $x$ for the anchor mass and $y_i$ for the positive masses of a finite nonempty set of leaves,
+summing to $1-x$. The extra squared loss on pooling two means, divided by their squared difference,
 is $h_i=x y_i/(x+y_i)$. Only these star readings are supplied. There is exactly one
 other compatible mass vector unless $x^2=\sum_i y_i^2$, when the original is unique.
 Each admissible anchor forces all leaf masses; the two possible anchors are the
