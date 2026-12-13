@@ -15,13 +15,9 @@ $\mathbb{R}_{>0}$), viewed in $\mathbb{I}_K$. It contains the following statemen
    4.4 of Chapter V, which states this compactness, and Remark V.4.11, which gives this argument for the
    ray class groups). Openness then follows from the open mapping theorem for $\sigma$-compact locally
    compact groups.
-2. **The kernel.** The kernel of $\phi_K$ is the closure of $K^\times \prod_{v \mid \infty} K_v^{\times,0}$,
-   whose image in the idèle class group $C_K = \mathbb{I}_K / K^\times$ is the identity component of $C_K$
-   (Milne, Remark V.5.7(a), which states it without proof; Sutherland, Remark 28.5). The kernel contains
-   this closure because it is closed. By the [existence theorem](../existence-theorem/existence-of-class-fields.md),
-   the kernel is the intersection of the open subgroups of finite index of $\mathbb{I}_K$ that contain
-   $K^\times$; the remaining input is that this intersection is no larger than the closure above, a
-   statement about the topology of $C_K$.
+2. **The kernel.** This item is the page
+   [Kernel of the global Artin map of a number field](artin-map-on-the-maximal-abelian-extension-proof/kernel-of-the-global-artin-map.md);
+   its text is under Remarks.
 3. **Local behaviour at the finite places.** Let $v$ be a finite place of $K$, $q_v$ the order of its
    residue field, $w$ a place of $K^{\mathrm{ab}}$ above $v$, and $I_w \subseteq D_w$ the inertia and
    decomposition groups of $w$ in $\mathrm{Gal}(K^{\mathrm{ab}}/K)$; a Frobenius element of $w$ is an element of
@@ -33,15 +29,15 @@ $\mathbb{R}_{>0}$), viewed in $\mathbb{I}_K$. It contains the following statemen
    image and maps the units onto the inertia subgroup of $\mathrm{Gal}(K_v^{\mathrm{ab}}/K_v)$ (Sutherland,
    Theorem 27.9 and the diagram after it).
 
+The surjectivity in item 1 is the page
+[The global Artin map of a number field is surjective](artin-map-on-the-maximal-abelian-extension-proof/global-artin-map-is-surjective.md),
+and the local input of item 3, that the local Artin map maps the units onto the inertia subgroup, is the
+page [The local Artin map maps the units onto the inertia subgroup](artin-map-on-the-maximal-abelian-extension-proof/local-artin-map-maps-units-onto-inertia.md).
+
 The reciprocal map $a \mapsto \phi_K(a)^{-1}$ has the same properties, with every Frobenius element replaced
 by its inverse, a geometric Frobenius element; this is the normalization of the map $\mathrm{Art}_K$ on the
 page of [the local Artin map](../../../p-adic-numbers/local-class-field-theory.md), applied to the global
 map.
-
-A good expansion has a page for each numbered item. Item 1 needs a page for the compactness of the
-norm-one idèle class group, item 2 one for the identity component of $C_K$ as the intersection of its
-open subgroups of finite index, and item 3 one for the units and the inertia subgroup in local class field
-theory.
 
 ## Depends on
 
@@ -53,6 +49,15 @@ theory.
 - [Norm-one idele class group](../adeles-and-ideles/norm-one-idele-class-group.md), for the compact group whose image is that of $\phi_K$, in item 1
 - [Existence theorem of global class field theory](../existence-theorem/existence-of-class-fields.md), for the kernel in item 2
 - [Local class field theory: the local Artin map](../../../p-adic-numbers/local-class-field-theory.md), for item 3
+- [The global Artin map of a number field is surjective](artin-map-on-the-maximal-abelian-extension-proof/global-artin-map-is-surjective.md), for the surjectivity in item 1
+- [Kernel of the global Artin map of a number field](artin-map-on-the-maximal-abelian-extension-proof/kernel-of-the-global-artin-map.md), for item 2
+- [The local Artin map maps the units onto the inertia subgroup](artin-map-on-the-maximal-abelian-extension-proof/local-artin-map-maps-units-onto-inertia.md), for the units and the inertia subgroup in item 3
+
+## Expansion
+
+Item 1 still needs a source for the openness of $\phi_K$, and item 3 one for the passage from the local
+Artin maps to the decomposition group $D_w$ and the Frobenius elements of $w$ in
+$\mathrm{Gal}(K^{\mathrm{ab}}/K)$.
 
 ## Sources
 
@@ -78,3 +83,13 @@ theory.
   inverse of the Frobenius elements, as `GlobalTheory.Published.GlobalArtinReciprocity` (the structure
   `GlobalTheory.HeckeGal.IsGlobalArtin`), and proves it for the inverse of its arithmetic Artin map in
   `CompanionTheory.FamInh.isGlobalArtin_inv`.
+
+## Remarks
+
+2. **The kernel.** The kernel of $\phi_K$ is the closure of $K^\times \prod_{v \mid \infty} K_v^{\times,0}$,
+   whose image in the idèle class group $C_K = \mathbb{I}_K / K^\times$ is the identity component of $C_K$
+   (Milne, Remark V.5.7(a), which states it without proof; Sutherland, Remark 28.5). The kernel contains
+   this closure because it is closed. By the [existence theorem](../existence-theorem/existence-of-class-fields.md),
+   the kernel is the intersection of the open subgroups of finite index of $\mathbb{I}_K$ that contain
+   $K^\times$; the remaining input is that this intersection is no larger than the closure above, a
+   statement about the topology of $C_K$.

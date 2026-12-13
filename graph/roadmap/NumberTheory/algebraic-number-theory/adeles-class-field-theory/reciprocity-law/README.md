@@ -5,6 +5,7 @@ map on the whole Galois group of the maximal abelian extension, with the results
 cohomology of the multiplicative group that the proof uses and the fundamental class, following Milne's
 Sections V.5, VII.7, VII.8 and VIII.4.
 
+- [The global Artin map on the Galois group of the maximal abelian extension: steps](artin-map-on-the-maximal-abelian-extension-proof/README.md)
 - [Global Artin map](global-artin-map.md)
 - [Norm compatibility of the global Artin map](norm-compatibility.md)
 - [The global Artin map at unramified places](artin-map-at-unramified-places.md)

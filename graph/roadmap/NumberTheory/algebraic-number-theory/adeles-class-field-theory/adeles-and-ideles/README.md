@@ -48,3 +48,4 @@
 - [Norm-one idele class group](norm-one-idele-class-group.md)
 - [Principal ideles are trivial in the norm-one idele class group](norm-one-mk-principal-embedding.md)
 - [The principal ideles are discrete](principal-ideles-discrete.md)
+- [Compactness of the norm-one idèle class group](compactness-of-the-norm-one-idele-class-group.md)
