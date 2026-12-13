@@ -38,7 +38,8 @@ def infinity : RealProjectiveLine :=
     have := congrFun h 0
     simp at this)
 
-/-- For a subring `A` of `ℝ`, a matrix `m ∈ SL(2, A)` and a point `p` of the real projective
+/-- **Projective action of SL₂(A) on the real projective line.**
+For a subring `A` of `ℝ`, a matrix `m ∈ SL(2, A)` and a point `p` of the real projective
 line `ℙ(ℝ²)`, `projectiveMap A m p` is the image of `p` under `m` read in `SL(2, ℝ)` through the
 inclusion `A → ℝ`: its class in `PSL(2, ℝ)` acts on homogeneous coordinates by
 $[v] \mapsto [m v]$. -/
@@ -47,7 +48,8 @@ def projectiveMap (A : Subring ℝ) (m : Matrix.SpecialLinearGroup (Fin 2) A)
   (Matrix.SpecialLinearGroup.map A.subtype m :
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) ℝ) • p
 
-/-- The hyperbolic fixed points of `A`: the points `p` of the real projective line with
+/-- **Hyperbolic fixed points of PSL₂(A) on the real projective line.**
+The hyperbolic fixed points of `A`: the points `p` of the real projective line with
 `projectiveMap A m p = p` for some `m ∈ SL(2, A)` whose trace, read in `ℝ`, satisfies
 `2 < |m 0 0 + m 1 1|`. -/
 def hyperbolicFixedPoints (A : Subring ℝ) : Set RealProjectiveLine :=
@@ -58,7 +60,8 @@ def hyperbolicFixedPoints (A : Subring ℝ) : Set RealProjectiveLine :=
 `v`, `w : Fin 2 → ℝ`. -/
 def detPair (v w : Fin 2 → ℝ) : ℝ := v 0 * w 1 - v 1 * w 0
 
-/-- For points `x`, `y`, `z` of the real projective line `ℙ(ℝ²)` with chosen representatives
+/-- **Positive cyclic order on the real projective line.**
+For points `x`, `y`, `z` of the real projective line `ℙ(ℝ²)` with chosen representatives
 $\hat x$, $\hat y$, $\hat z \in \mathbb{R}^2 \setminus \{0\}$ (`x.rep`, `y.rep`, `z.rep`),
 `PositivelyOrdered x y z` holds when
 $0 < \det(\hat x, \hat y)\,\det(\hat y, \hat z)\,\det(\hat z, \hat x)$, where
@@ -76,7 +79,8 @@ the endpoints together with the points positively between them. -/
 def closedArc (a b : RealProjectiveLine) : Set RealProjectiveLine :=
   {x | x = a ∨ x = b ∨ PositivelyOrdered a x b}
 
-/-- For a subring `A` of `ℝ`, a homeomorphism `g` of the real projective line is projectively
+/-- **Projectively piecewise homeomorphisms of the real projective line.**
+For a subring `A` of `ℝ`, a homeomorphism `g` of the real projective line is projectively
 piecewise over `A` when either `g = projectiveMap A m` on the whole line for some `m ∈ SL(2, A)`,
 or there are `n` and points `a i ≠ b i` for `i < n`, all in `hyperbolicFixedPoints A`, such that
 the closed arcs `{x | x = a i ∨ x = b i ∨ PositivelyOrdered (a i) x (b i)}` cover the line, no
@@ -93,12 +97,14 @@ def ProjectivelyPiecewise (A : Subring ℝ)
     (∀ i, ∃ m : Matrix.SpecialLinearGroup (Fin 2) A,
       ∀ x ∈ closedArc (a i) (b i), g x = projectiveMap A m x)
 
-/-- For a finite set `B` of reals and reals `x`, `y`, `SameRealPiece B x y` holds when
+/-- **Points in the same piece of the real line cut at a finite set.**
+For a finite set `B` of reals and reals `x`, `y`, `SameRealPiece B x y` holds when
 `x < b ↔ y < b` for every `b ∈ B`. -/
 def SameRealPiece (B : Finset ℝ) (x y : ℝ) : Prop :=
   ∀ b ∈ B, (x < b ↔ y < b)
 
-/-- For a subring `A` of `ℝ`, a homeomorphism `h` of `ℝ` is real-piecewise over `A` when there is a
+/-- **Piecewise projective homeomorphisms of the real line.**
+For a subring `A` of `ℝ`, a homeomorphism `h` of `ℝ` is real-piecewise over `A` when there is a
 finite set `B` of reals such that `finitePoint b ∈ hyperbolicFixedPoints A` for every `b ∈ B`,
 where `finitePoint t` is the point $[t : 1]$ of the real projective line, and for every `x ∉ B`
 there is `m ∈ SL(2, A)` with `finitePoint (h y) = projectiveMap A m (finitePoint y)` for every
@@ -110,7 +116,8 @@ def RealPiecewise (A : Subring ℝ) (h : ℝ ≃ₜ ℝ) : Prop :=
       ∀ y, y ∉ B → SameRealPiece B x y →
         finitePoint (h y) = projectiveMap A m (finitePoint y)
 
-/-- For a subring `A` of `ℝ` and a homeomorphism `h` of `ℝ`, `CompatibleAtInfinity A h` holds when,
+/-- **Compatibility at infinity of a real-line homeomorphism.**
+For a subring `A` of `ℝ` and a homeomorphism `h` of `ℝ`, `CompatibleAtInfinity A h` holds when,
 if the point $[1 : 0]$ of the real projective line is not in `hyperbolicFixedPoints A`, there are
 `m ∈ SL(2, A)` and `R > 0` with `finitePoint (h t) = projectiveMap A m (finitePoint t)` for every
 real `t` with `R < |t|`, where `finitePoint t` is the point $[t : 1]$. It holds for every `h` when
@@ -120,27 +127,16 @@ def CompatibleAtInfinity (A : Subring ℝ) (h : ℝ ≃ₜ ℝ) : Prop :=
     ∃ (m : Matrix.SpecialLinearGroup (Fin 2) A) (R : ℝ), 0 < R ∧
       ∀ t, R < |t| → finitePoint (h t) = projectiveMap A m (finitePoint t)
 
-/-- `homeomorphToPerm` is the group homomorphism defined by
-`homeomorphToPerm g = g.toEquiv`; its underlying permutation satisfies
-`homeomorphToPerm g x = g x` for every `g` and `x`. -/
-def homeomorphToPerm :
-    (RealProjectiveLine ≃ₜ RealProjectiveLine) →* Equiv.Perm RealProjectiveLine where
-  toFun g := g.toEquiv
-  map_one' := rfl
-  map_mul' _ _ := rfl
-
-instance projectiveHomeomorphAction :
-    MulAction (RealProjectiveLine ≃ₜ RealProjectiveLine) RealProjectiveLine :=
-  MulAction.compHom RealProjectiveLine homeomorphToPerm
-
-/-- For a subgroup `G` of the homeomorphisms of the real projective line, `infinityStabilizer G`
+/-- **Stabilizer of infinity in a group of homeomorphisms.**
+For a subgroup `G` of the homeomorphisms of the real projective line, `infinityStabilizer G`
 is the subgroup of the elements `g ∈ G` with `g [1 : 0] = [1 : 0]`: the intersection of `G` with the
 stabilizer of the point $[1 : 0]$ for the action of homeomorphisms by evaluation. -/
 def infinityStabilizer (G : Subgroup (RealProjectiveLine ≃ₜ RealProjectiveLine)) :
     Subgroup (RealProjectiveLine ≃ₜ RealProjectiveLine) :=
   G ⊓ MulAction.stabilizer (RealProjectiveLine ≃ₜ RealProjectiveLine) infinity
 
-/-- For each subring `A` of `ℝ`, a subgroup `G A` of the homeomorphisms of the real projective line
+/-- **Monod's groups as a bundle.**
+For each subring `A` of `ℝ`, a subgroup `G A` of the homeomorphisms of the real projective line
 and a subgroup `H A` of the homeomorphisms of `ℝ`, such that:
 
 * `g ∈ G A` exactly when `g` preserves orientation (`PositivelyOrdered x y z` implies
