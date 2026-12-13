@@ -142763,6 +142763,7 @@
 "MathlibExt.Probability.pgf_one": "fa7adab63cefef25",
 "MathlibExt.Probability.pgf_zero": "946b1c3594cc39b1",
 "MathlibExt.Probability.poissonFamily": "d966d7a3d8624a1b",
+"MathlibExt.Probability.poisson_binomial_odds_roots": "7ade17e4799a0146",
 "MathlibExt.Probability.rpow_integral_le_pgf": "ca0cc9a95df97416",
 "MathlibExt.Probability.secondOrderTilt": "35673cd9d7606a95",
 "MathlibExt.Probability.setIntegral_Iio_id_lt_mul": "781553cf9c299688",
