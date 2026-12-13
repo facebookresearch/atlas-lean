@@ -68,7 +68,8 @@ theorem trade (s t : Nat) (f g : Nat → Nat → ℤ) :
         ((if j=t then 1 else 0)-(if j=t+1 then 1 else 0)) := invert s t f g
 
 /-- **One missing return clock has a sharp population price set by its far corner.**
-A state mass must be nonnegative and divisible by its cycle length. If two
+With positive base cycle lengths $p,q$, a state mass must be nonnegative and divisible by its
+cycle length. If two
 inventories agree at every other clock, the entire discrepancy is one signed
 four-cell trade. Its magnitude is a multiple of the largest of the four lengths.
 A distinct pair supported on these four cells, each with population at most $B$,
