@@ -10,8 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.Approximation.MaxNTimesCoverage
 public import MathlibExt.GameTheory.ApproximateCore
-import MathlibExt.GameTheory.ConvexGame
-import Mathlib.Tactic.Linarith
+import CSLibExt.Algorithms.Lean.Greedy.Submodularity
 
 /-!
 # Submodular cost-sharing games
@@ -29,14 +28,15 @@ cost, and a coalition is tight when it pays exactly its cost.
 * Shares are real numbers for all agents. Core-feasibility on a coalition `T` ignores the shares
   of agents outside `T`.
 * The lattice form of submodularity is the diminishing-returns form of `IsSubmodular` for the
-  cost of finite coalitions: one direction takes the coalitions `insert x S` and `T`, the other
-  goes through `CoopGame.isConvex_of_isSupermodularOn` for the negated game.
+  cost of finite coalitions, by the first part of
+  `isSubmodular_iff_union_inter_le_and_marginal_sum`.
 
 ## References
 
 * N. Immorlica, M. Mahdian and V. S. Mirrokni, *Limitations of cross-monotonic cost-sharing
-  schemes*, in the authors' full version posted on Immorlica's page (the version read), Section 2,
-  footnote 1 and Definition 2.3; published in ACM Transactions on Algorithms 4(2) (2008), 1–25.
+  schemes*, in the authors' full version posted on Immorlica's page (the version read), Section 1,
+  footnote 1, and Section 2, Definition 2.3; published in ACM Transactions on Algorithms 4(2)
+  (2008), 1–25 (not read).
 -/
 
 @[expose] public section
@@ -67,29 +67,10 @@ def IsTight (c : CoopGame Agent) (S : Finset Agent) (α : Agent → ℝ) : Prop 
 
 -- The lattice inequality for coalitions is the diminishing-returns form of submodularity of the
 -- cost of finite coalitions.
-theorem isSubmodularCost_iff_isSubmodular [Finite Agent] [DecidableEq Agent] (c : CoopGame Agent) :
-    IsSubmodularCost c ↔ IsSubmodular fun S : Finset Agent => c.charFun ↑S := by
-  constructor
-  · intro h S T x hST hx
-    have h' := h (insert x S) T
-    rw [Finset.insert_union, Finset.union_eq_right.mpr hST, Finset.insert_inter_of_notMem hx,
-      Finset.inter_eq_left.mpr hST] at h'
-    linarith
-  · intro h S T
-    have hconv : (-c).IsConvex := by
-      refine CoopGame.isConvex_of_isSupermodularOn ?_
-      intro P₁ P₂ e h₁₂ _ _ he
-      have hf₁ := Set.toFinite P₁
-      have hf₂ := Set.toFinite P₂
-      have key := h hf₁.toFinset hf₂.toFinset e (Set.Finite.toFinset_subset_toFinset.mpr h₁₂)
-        (by simpa using he)
-      simp only [Finset.coe_insert, Set.Finite.coe_toFinset] at key
-      change -c.charFun P₂ - -c.charFun (insert e P₂) ≤ -c.charFun P₁ - -c.charFun (insert e P₁)
-      linarith
-    have h' := hconv ↑S ↑T
-    change -c.charFun ↑S + -c.charFun ↑T ≤ -c.charFun (↑S ∪ ↑T) + -c.charFun (↑S ∩ ↑T) at h'
-    rw [Finset.coe_union, Finset.coe_inter]
-    linarith
+theorem isSubmodularCost_iff_isSubmodular [DecidableEq Agent] (c : CoopGame Agent) :
+    IsSubmodularCost c ↔ IsSubmodular fun S : Finset Agent => c.charFun ↑S :=
+  (Cslib.Algorithms.Lean.Submodularity.isSubmodular_iff_union_inter_le_and_marginal_sum
+    fun S : Finset Agent => c.charFun ↑S).1.symm
 
 -- The shares that are core-feasible on all agents and make the grand coalition tight are the
 -- allocations in the `1`-core.
@@ -131,8 +112,8 @@ refer to submodular cost functions, noting that these are also known as concave 
 
 Source: N. Immorlica, M. Mahdian and V. S. Mirrokni, "Limitations of cross-monotonic
 cost-sharing schemes", in the authors' full version posted on Immorlica's page (the version
-read), Section 2, footnote 1 (p. 2) and Definition 2.3 (p. 4); published in ACM Transactions on
-Algorithms 4(2) (2008), 1–25 (not read). -/
+read), Section 1, footnote 1 (p. 2), and Section 2, Definition 2.3 (p. 4); published in ACM
+Transactions on Algorithms 4(2) (2008), 1–25 (not read). -/
 def submodularCostSharingGame [Fintype Agent] [DecidableEq Agent] (c : CoopGame Agent) :
     {G : Prop × (Finset Agent → (Agent → ℝ) → Prop) × (Finset Agent → (Agent → ℝ) → Prop) //
       (G.1 ↔ ∀ S T : Finset Agent,
