@@ -15,6 +15,7 @@ public import Mathlib.Combinatorics.Enumerative.DyckWord
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesOneFineNumber
 public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesPath
 public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesPaddedPaths
 public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesRecurrence
@@ -26,6 +27,13 @@ public import MathlibExt.Combinatorics.Enumerative.KNaplesParkingInt
 public import MathlibExt.Combinatorics.FineNumber
 public import MathlibExt.Combinatorics.NoncrossingPartition.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Tree
+
+/-!
+# k-Naples parking functions (wanted)
+
+The remaining statements concern ascending parking counts and counts of descending preferences
+via dissections.
+-/
 
 namespace MetaMathlibExt
 
@@ -102,18 +110,6 @@ Article A44, Section 2, Remark 2. -/
 public theorem naplesParkInt_example_three :
     naplesParkInt 3 [] [1, 2, 2, 5, 7, 7, 7, 3] = [3, 4, 6, 7, 5, 0, 2, 1] := by
   decide
-
-
-/-- **Ascending $1$-Naples parking functions starting with $1$ and Fine numbers.** For every
-natural number $n$, the number $U_{n,1}$ of weakly increasing $1$-Naples parking functions of
-length $n$ whose first entry is $1$ equals the Fine number $F(n + 1)$, where the Fine numbers
-$1, 0, 1, 2, 6, 18, \dots$ are indexed so that $F(0) = 1$ and $F(1) = 0$ (OEIS A000957).
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Theorem 4. -/
-public theorem_wanted ascendingNaplesOneCount_one_eq_fineNumber (n : ℕ) :
-    (ascendingNaplesOneCount n 1 : ℚ) = fineNumber (n + 1)
 
 /-- **Counting ascending $1$-Naples parking functions.** For every natural number $n$, let
 $I_{n,1}$ be the number of weakly increasing $1$-Naples parking functions of length $n$. Then
