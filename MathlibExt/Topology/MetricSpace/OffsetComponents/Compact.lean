@@ -51,8 +51,7 @@ at most $t$. The space need not be finite; the assertion is not made at zero thr
 Source: Derived here for closed offsets in connection with O. Viro, O. Ivanov, N. Netsvetaev
 and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§14, Problem 14.17, printed p. 79. For finite labels the threshold criterion already follows
-from ATLAS `MathlibExt.Topology.TDA.slEquiv_iff_slDist_le`, also at zero. -/
+§14, Problem 14.17, printed p. 79. -/
 theorem weak_attainment [CompactSpace M] (ht : 0 < t) (a b : M) :
     SLEquiv dist t a b ↔ slDist dist a b ≤ t := by
   refine ⟨slDist_le_of_slEquiv ht.le, ?_⟩; intro h; by_contra miss

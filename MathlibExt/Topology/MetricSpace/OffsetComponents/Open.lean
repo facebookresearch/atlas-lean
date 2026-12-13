@@ -53,8 +53,9 @@ theorem open_component (hr : 0 < r) (a : S) :
   simpa only [all_balls, open_links hr, some_balls] using h
 
 /-- **Two marked centers in an open offset join strictly above half their linkage distance.**
-Two points in a center set can be joined by a path inside its positive-radius open offset if
-and only if the single-linkage distance computed on that set is strictly below twice the radius.
+Let $S$ be a subset of a real seminormed vector space, and let $r>0$. Two centers in $S$ can be
+joined by a path inside its open $r$-neighborhood exactly when their single-linkage distance
+within $S$ is strictly less than $2r$.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

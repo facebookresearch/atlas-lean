@@ -50,8 +50,8 @@ theorem zero_component {M : Type*} [MetricSpace M] [CompactSpace M] (a b : M) :
     (half_lt_self pos).trans_le (best (show (u, v) ∈ P ×ˢ Pᶜ from ⟨hu, hv⟩))) link).mp ha)
 
 /-- **Positive open neighborhoods of connected Euclidean sets are path-connected.**
-The open $r$-neighborhood of a connected set is path-connected for $r>0$, in particular in
-Euclidean space. The center set itself need not be path-connected.
+Let $S$ be a nonempty connected subset of a real seminormed vector space, and let $r>0$. The
+open $r$-neighborhood of $S$ is path-connected. The center set itself need not be path-connected.
 
 Source: The Euclidean statement is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev
 and V. Kharlamov,

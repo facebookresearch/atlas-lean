@@ -27,9 +27,10 @@ private lemma bridge {Z : Type*} [TopologicalSpace Z] {D : Set Z} {x y a b : Z}
   ⟨fun h => (xa.symm.trans h).trans yb, fun h => (xa.trans h).trans yb.symm⟩
 
 /-- **An ambient open-offset path is detected by two nearby centers and a strict threshold.**
-Two ambient points can be joined inside the positive open $r$-neighborhood of a center set
-exactly when each is within distance strictly less than $r$ of a center and the two chosen
-centers have single-linkage distance strictly less than $2r$ within the center set.
+Let $S$ be a subset of a real seminormed vector space, and let $r>0$. Two ambient points can
+be joined inside the open $r$-neighborhood of $S$ exactly when each is within distance strictly
+less than $r$ of a center in $S$ and the two chosen centers have single-linkage distance
+strictly less than $2r$ within $S$.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
@@ -48,9 +49,9 @@ theorem open_endpoints (hr : 0 < r) (x y : E) : JoinedIn (thickening r S) x y �
       ((open_join hr a b).mpr h)
 
 /-- **Compact closed offsets have an ambient endpoint test with weak thresholds.**
-Two points can be joined inside the closed $r$-neighborhood of a compact center set for $r>0$
-exactly when they are each at distance at most $r$ from centers whose single-linkage distance
-within the center set is at most $2r$.
+Let $S$ be a compact subset of a real seminormed vector space, and let $r>0$. Two ambient
+points can be joined inside the closed $r$-neighborhood of $S$ exactly when they are each at
+distance at most $r$ from centers in $S$ whose single-linkage distance within $S$ is at most $2r$.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

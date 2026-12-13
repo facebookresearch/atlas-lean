@@ -56,8 +56,9 @@ theorem closed_component (hS : IsCompact S) (hr : 0 < r) (a : S) :
   exact h (Or.inr ⟨isClosed_cthickening, isClosed_cthickening⟩)
 
 /-- **At positive radius the marked closed-offset path test includes equality.**
-For a compact center set, two of its centers are joined in its closed $r$-neighborhood,
-$r>0$, exactly when their single-linkage distance within that set is at most $2r$.
+Let $S$ be a compact subset of a real seminormed vector space, and let $r>0$. Two centers in
+$S$ are joined by a path inside its closed $r$-neighborhood exactly when their single-linkage
+distance within $S$ is at most $2r$.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
