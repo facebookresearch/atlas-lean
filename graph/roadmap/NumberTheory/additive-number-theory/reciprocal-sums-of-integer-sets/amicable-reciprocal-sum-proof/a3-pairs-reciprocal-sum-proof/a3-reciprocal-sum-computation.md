@@ -23,8 +23,10 @@ This node is still to be broken down. A good expansion states and links:
 - the computation of $\mu_k$ and of the terms for $299 \le k \le 5000$;
 - for $k > 5000$, the bound $\mu_k < 1.3 \log(1 + 4 \log k)$, Nguyen and Pomerance's (3.4), which they verify directly for
   $5000 < k \le 20\,000$ and derive beyond from estimates of Rosser and Schoenfeld (their reference [18], *Approximate
-  formulas for some functions of prime numbers*, Illinois J. Math. 6 (1962), 64–94, (3.11) and (3.30)); main has explicit
-  bounds for the $n$th prime and an explicit Mertens product bound for large $x$, but no page states (3.4);
+  formulas for some functions of prime numbers*, Illinois J. Math. 6 (1962), 64–94, (3.11) and (3.30)); main has
+  [explicit bounds for the $k$-th prime](../../../../zeta-l-functions/riemann-zeta/robin-s-inequality/nth-prime-bounds.md)
+  and [an explicit Mertens product bound](../../../../distribution-of-primes/prime-number-theorem/explicit-bounds-for-the-prime-counting-function/prod-one-sub-inv-prime-bounds.md)
+  for large $x$, but no page states (3.4);
 - the tail sum for $k > 5000$ with that bound.
 
 ## Sources
