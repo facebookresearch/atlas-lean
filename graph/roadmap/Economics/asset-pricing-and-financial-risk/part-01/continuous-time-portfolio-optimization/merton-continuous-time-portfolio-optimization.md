@@ -1,6 +1,6 @@
-# Merton Continuous-Time Portfolio and Consumption Rules
+# Merton optimal consumption and portfolio rules
 
-Work in the Merton market with interest rate $r$, drift vector $\mu$ and covariance matrix $\Sigma=\sigma\sigma^{\top}$, and write
+Work in the [Merton continuous-time market](merton-continuous-time-market.md) with interest rate $r$, drift vector $\mu$ and covariance matrix $\Sigma=\sigma\sigma^{\top}$, and write
 
 $$
 \theta^2=(\mu-r\mathbf{1})^{\top}\Sigma^{-1}(\mu-r\mathbf{1})
@@ -32,23 +32,29 @@ In particular, with a single risky asset of drift $\mu$ and volatility $\sigma$,
 
 ## Depends on
 
-- [Continuous-Time Portfolio and Forward-Rate Models](continuous-time-portfolio-and-forward-rate-model.md)
+- [Merton continuous-time market](merton-continuous-time-market.md)
 
 ## Proof depends on
 
-- [Continuous-Time Portfolio and Forward-Rate Models](continuous-time-portfolio-and-forward-rate-model.md)
+- [Multidimensional Itô formula and covariation](../../../../Probability/stochastic-calculus/it-s-formula/multidimensional-ito-formula-and-covariation.md)
 
 ## Expansion
 
-A proof must derive the Hamilton–Jacobi–Bellman equation
+The theorem is to be broken into the following child statements.
 
-$$
-\delta V(x)=\sup_{c\ge 0,\ \pi\in\mathbb{R}^n}\Bigl(U(c)+\bigl(rx+\pi^{\top}(\mu-r\mathbf{1})-c\bigr)V'(x)+\tfrac{1}{2}\pi^{\top}\Sigma\pi\,V''(x)\Bigr),
-$$
+- Hamilton–Jacobi–Bellman equation: for constant relative risk aversion on the infinite horizon, the stated $V$ solves
 
-check that the stated $V$ solves it with the pointwise maximizers $c=(V')^{-1/\gamma}$ and $\pi=-\Sigma^{-1}(\mu-r\mathbf{1})V'/V''$, and prove a verification theorem: for every admissible policy, Itô's formula applied to $e^{-\delta t}V(X_t)$ together with a localization and transversality argument, which uses $\nu>0$, shows that the policy's expected utility is at most $V(x)$, with equality for the stated feedback policy. For the finite-horizon case, a proof must solve the time-dependent equation with the bequest as terminal condition and identify the time-dependent consumption rate.
+    $$
+    \delta V(x)=\sup_{c\ge 0,\ \pi\in\mathbb{R}^d}\Bigl(U(c)+\bigl(rx+\pi^{\top}(\mu-r\mathbf{1})-c\bigr)V'(x)+\tfrac{1}{2}\pi^{\top}\Sigma\pi\,V''(x)\Bigr),
+    $$
+
+    with pointwise maximizers $c=(V')^{-1/\gamma}$ and $\pi=-\Sigma^{-1}(\mu-r\mathbf{1})V'/V''$.
+- Verification theorem on the infinite horizon: for every admissible policy, Itô's formula applied to $e^{-\delta t}V(X_t)$, a localization and a transversality argument that uses $\nu>0$ show that the expected utility is at most $V(x)$, with equality for the stated feedback policy.
+- Logarithmic utility: the value function for $\gamma=1$, with $\nu=\delta$.
+- Finite horizon: the time-dependent Hamilton–Jacobi–Bellman equation with the bequest as terminal condition, its solution, the constant optimal portfolio fractions and the deterministic time-dependent consumption rate.
+- Mutual-fund separation: the single-asset Merton ratio $(\mu-r)/(\gamma\sigma^2)$ and the common risky proportions $\Sigma^{-1}(\mu-r\mathbf{1})$.
 
 ## Sources
 
-- Robert C. Merton, "Lifetime Portfolio Selection under Uncertainty: The Continuous-Time Case", *The Review of Economics and Statistics* 51(3):247–257, 1969, [doi:10.2307/1926560](https://doi.org/10.2307/1926560).
+- Robert C. Merton, "Lifetime portfolio selection under uncertainty: the continuous-time case", *The Review of Economics and Statistics* 51(3):247–257, 1969, [doi:10.2307/1926560](https://doi.org/10.2307/1926560).
 - Robert C. Merton, "Optimum consumption and portfolio rules in a continuous-time model", *Journal of Economic Theory* 3(4):373–413, 1971, [doi:10.1016/0022-0531(71)90038-x](https://doi.org/10.1016/0022-0531(71)90038-x).

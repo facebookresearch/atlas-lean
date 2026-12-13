@@ -1,6 +1,6 @@
-# Kyle Insider Trading Linear Equilibrium
+# Linear equilibrium of the Kyle single-auction model
 
-Work in the single-auction Kyle model with liquidation value of mean $p_0$ and variance $\Sigma_0$ and noise trading of variance $\sigma_u^2$.
+Work in the single-auction [Kyle model](kyle-sequential-auction-model.md) with liquidation value of mean $p_0$ and variance $\Sigma_0$ and noise trading of variance $\sigma_u^2$.
 
 **Theorem (Kyle, 1985).** There is a unique linear equilibrium. In it the insider's order and the price are
 
@@ -12,11 +12,7 @@ The insider's unconditional expected profit is $\frac{1}{2}(\Sigma_0\sigma_u^2)^
 
 ## Depends on
 
-- [Kyle Sequential Auction Model](kyle-sequential-auction-model.md)
-
-## Proof depends on
-
-- [Kyle Sequential Auction Model](kyle-sequential-auction-model.md)
+- [Kyle sequential auction model](kyle-sequential-auction-model.md)
 
 ## Proof route
 
@@ -34,4 +30,4 @@ $$
 
 ## Sources
 
-- Albert S. Kyle, "Continuous Auctions and Insider Trading", *Econometrica* 53(6):1315–1335, 1985, [doi:10.2307/1913210](https://doi.org/10.2307/1913210).
+- Albert S. Kyle, "Continuous auctions and insider trading", *Econometrica* 53(6):1315–1335, 1985, [doi:10.2307/1913210](https://doi.org/10.2307/1913210), Section 2.

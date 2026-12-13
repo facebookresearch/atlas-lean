@@ -1,6 +1,6 @@
-# Diamond–Dybvig Bank Runs and Demand-Deposit Contracts
+# Diamond–Dybvig bank runs and demand-deposit contracts
 
-Work in the Diamond–Dybvig economy with technology return $R > 1$, type 1 probability $t$, discount factor $\rho\in(R^{-1},1]$, and a utility function $u$ with relative risk aversion greater than one.
+Work in the [Diamond–Dybvig economy](diamond-dybvig-banking-economy.md) with technology return $R > 1$, type 1 probability $t$, discount factor $\rho\in(R^{-1},1]$, and a utility function $u$ with relative risk aversion greater than one.
 
 **Theorem (Diamond and Dybvig, 1983).**
 
@@ -20,16 +20,19 @@ Work in the Diamond–Dybvig economy with technology return $R > 1$, type 1 prob
 
 ## Depends on
 
-- [Costly State Verification and Banking Models](costly-state-verification-and-banking-models.md)
-
-## Proof depends on
-
-- [Costly State Verification and Banking Models](costly-state-verification-and-banking-models.md)
+- [Diamond–Dybvig banking economy](diamond-dybvig-banking-economy.md)
 
 ## Expansion
 
-A proof must establish the four parts in turn. For the first, a proof must solve the planner's problem of maximizing $t\,u(c_1^1)+(1-t)\rho\,u(c_1^2+c_2^2)$ subject to the resource constraint, show that type 2 agents receive nothing at $T=1$ and type 1 agents nothing at $T=2$, derive the first-order condition, and use relative risk aversion greater than one to obtain $c_1^{1*} > 1$ and $c_2^{2*} < R$. For the second, it must compute the payoffs $V_1$ and $V_2$ at $f=t$ and at $f=1$ and check the equilibrium conditions, using $r_1 > 1$ for the run. For the third, it must show that with suspension at $\hat{f}=t$ the date-2 payoff of a waiting depositor is at least $r_1$ whatever the others do. For the fourth, it must prove the impossibility result, using that under sequential service the payment to a depositor withdrawing at $T=1$ can depend only on her place in line and not on the realized total $t$, whereas the optimal $c^{1*}(t)$ varies with $t$; and it must show that a tax $\tau(f)$, set after the realized withdrawals $f$ are known, restores the optimal payments in every state.
+The theorem is to be broken into the following child statements, one for each claim of parts 1 to 4.
+
+- Optimal allocation: the planner's problem of maximizing $t\,u(c_1^1)+(1-t)\rho\,u(c_1^2+c_2^2)$ subject to the resource constraint gives type 2 agents nothing at $T=1$ and type 1 agents nothing at $T=2$, the stated first-order condition, and, by relative risk aversion greater than one, $1\lt c_1^{1*}\lt c_2^{2*}\lt R$, with incentive compatibility and the improvement on autarky.
+- Good equilibrium: with $r_1=c_1^{1*}$, withdrawing by type is a Nash equilibrium, checked with $V_1$ and $V_2$ at $f=t$, and it attains the optimal allocation.
+- Run equilibrium: everyone withdrawing at $T=1$ is a Nash equilibrium because $r_1>1$, checked with $V_1$ and $V_2$ at $f=1$, and its ex ante expected utility is below autarky.
+- Suspension of convertibility: with $t$ known and suspension at $\hat{f}=t$, the date-2 payoff of a waiting depositor is at least $r_1$ whatever the others do, so waiting is dominant for type 2 depositors and the optimal allocation is the unique equilibrium.
+- Impossibility under sequential service: when $t$ is random with a nondegenerate distribution, the payment to a depositor withdrawing at $T=1$ can depend only on her place in line, not on the realized $t$, while $c^{1*}(t)$ varies with $t$; so no demand-deposit contract attains optimal risk sharing.
+- Deposit insurance: a tax $\tau(f)$ set after the realized withdrawals $f$ restores the optimal payments in every state and makes withdrawal by type dominant.
 
 ## Sources
 
-- Douglas W. Diamond and Philip H. Dybvig, "Bank Runs, Deposit Insurance, and Liquidity", *Journal of Political Economy* 91(3):401–419, 1983, [doi:10.1086/261155](https://doi.org/10.1086/261155).
+- Douglas W. Diamond and Philip H. Dybvig, "Bank runs, deposit insurance, and liquidity", *Journal of Political Economy* 91(3):401–419, 1983, [doi:10.1086/261155](https://doi.org/10.1086/261155).
