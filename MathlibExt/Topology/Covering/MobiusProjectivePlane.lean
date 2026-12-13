@@ -1101,6 +1101,11 @@ def orbitHomeomorph : Orbit ≃ₜ Space h :=
 lemma orbit_at (x : Total) : orbitHomeomorph h (orbitMap x) = projection h x :=
   forward_at ..
 
+-- The projection of the two spheres and annulus is a quotient covering for the cyclic action.
+theorem universal_cover : IsQuotientCoveringMap (projection h) Cyclic := by
+  rw [← show orbitHomeomorph h ∘ orbitMap = projection h from funext (orbit_at h)]
+  exact orbitCover.homeomorph_comp _
+
 /-- **The projective plane with a Möbius band attached has a four-sheeted universal cover.**
 
 Attach the boundary of a Möbius band by any homeomorphism to the projective line in the real
@@ -1111,9 +1116,8 @@ cyclic action of order four.
 Source: The covering computation for the space $Y$ is posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), the author’s online
 edition, §1.3, Exercise 21, printed p. 81. -/
-theorem universal_cover : IsQuotientCoveringMap (projection h) Cyclic := by
-  rw [← show orbitHomeomorph h ∘ orbitMap = projection h from funext (orbit_at h)]
-  exact orbitCover.homeomorph_comp _
+theorem universal : IsQuotientCoveringMap (projection h) Cyclic ∧ SimplyConnectedSpace Total :=
+  ⟨universal_cover h, inferInstance⟩
 
 lemma four_sheets (x : Space h) : Nat.card (projection h ⁻¹' { x }) = 4 := by
   obtain ⟨v, rfl⟩ := onto_proj h x
