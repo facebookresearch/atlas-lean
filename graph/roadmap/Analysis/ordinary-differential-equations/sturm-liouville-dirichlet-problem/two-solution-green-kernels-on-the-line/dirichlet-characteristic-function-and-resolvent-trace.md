@@ -1,0 +1,23 @@
+# Dirichlet resolvent trace from the logarithmic derivative of an endpoint value
+
+Fix $L>0$ and a real continuous potential $q$ on $[0,L]$. Let $A=-d^2/dx^2+q$ on complex $L^2(0,L)$ with domain $H^2(0,L)\cap H^1_0(0,L)$. Let $s(z,x)$ solve $-s''+qs=zs$ with $s(z,0)=0$, $s'(z,0)=1$, and put $D(z)=s(z,L)$. Here primes on solutions denote spatial derivatives, while $D'(z)$ differentiates **energy**. For every $z$ in the resolvent set of $A$, $D(z)\ne0$ and the resolvent is trace class, with
+
+$$
+ \operatorname{tr}(A-zI)^{-1}=\int_0^L G(z,x,x)\,dx=-\frac{D'(z)}{D(z)}.
+$$
+
+Here $G$ is the continuous Dirichlet Green kernel with respect to ordinary length. The logarithmic derivative needs no choice of a logarithm; its minus sign corresponds to $(A-zI)^{-1}$ rather than $(zI-A)^{-1}$.
+
+## Depends on
+
+- [Diagonal value of a two-solution Green kernel](kernel-self.md): by the diagonal of the kernel we mean the value of the continuous two-solution formula at $x=y$, not the restriction of an arbitrary almost-everywhere representative. Write $r(z,x)$ for the right solution with $r(z,L)=0$ and $r^\prime(z,L)=-1$. The Wronskian $rs^\prime-r^\prime s$ is constant in space and equals $D(z)$ at $L$. If $D(z)=0$, the nonzero solution $s$ satisfies both Dirichlet conditions, impossible for a resolvent point. The two-solution formula therefore gives $G(z,x,y)=s(z,\min(x,y))r(z,\max(x,y))/D(z)$, continuous on the closed square. Its first spatial derivative jumps by $-1$ at the diagonal, as required for the negative second derivative.
+
+## Proof depends on
+
+- [Spectral decomposition of the Dirichlet Green's operator](../../green-s-operator-of-the-dirichlet-laplacian-on-0/greens-operator-eigendecomposition.md): write $A_0$ for the free Dirichlet operator. By scaling the sine basis from the unit interval and complexifying, $A_0^{-1}$ is diagonal with positive entries $L^2/(n\pi)^2$, $n\ge1$. Their sum converges, so the free inverse is trace class. For $R=(A-zI)^{-1}$ the common domain of $A$ and $A_0$ gives $A_0R=I+(zI-q)R$, where $q$ denotes bounded multiplication. Consequently $R=A_0^{-1}[I+(zI-q)R]$ is trace class by the ideal property.
+- [The trace-class ideal and its basis-independent cyclic trace](../../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md): partition $[0,L]$ into $2^m$ intervals of equal length $h$. The normalized indicators form an orthonormal basis for the corresponding cell-constant space. The trace of the compression of $R$ to this space equals $\sum_C h^{-1}\int_C\int_C G(z,x,y)\,dy\,dx$. The spaces are nested and have dense union (approximate continuous functions uniformly, then use their density in $L^2$). Extend orthonormal bases successively along this nested sequence. In the resulting Hilbert basis the finite compression traces are partial sums of the absolutely convergent trace of $R$, so converge to it, even for nonreal $z$. On the other hand their difference from $\int G(z,x,x)\,dx$ is bounded in absolute value by $L\sup_{|x-y|\le h}|G(z,x,y)-G(z,x,x)|$, which tends to zero by uniform continuity. This proves the diagonal formula without assuming positivity of $R$.
+- [Duhamel's formula (variation of constants)](../../duhamel-variation-of-constants.md): to justify energy differentiation, write the Cauchy problem for $(s,s^\prime)$ as a first-order integral equation with matrix $\bigl(\begin{smallmatrix}0&1\\q(x)-z&0\end{smallmatrix}\bigr)$. Successive time-ordered integrals are polynomials in $z$ and on every compact energy disk their $j$th term is bounded uniformly in $x$ by $(CL)^j/j!$, where $C$ bounds the matrix norm there. The uniformly convergent sum solves the equation by substitution and uniqueness. It is entire in $z$; on smaller disks the differentiated series converges uniformly as well by Cauchy’s estimate. Differentiating the integral equation gives $v=\partial_zs$ with $(-d^2/dx^2+q-z)v=s$ and $v(0)=v^\prime(0)=0$. Multiply this equation by $r$ without conjugation and subtract $v$ times the equation for $r$. Integration gives $\int_0^L rs\,dx=[vr^\prime-rv^\prime]_0^L=-v(L)=-D^\prime(z)$. Division by the nonzero $D(z)$ gives the final identity.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=236), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §9.2, Lemma 9.7, (9.27)–(9.28), printed p. 224, for the two-solution Green formula. Trace-class membership for this regular Dirichlet problem, the compression argument for integrating the diagonal, and the endpoint logarithmic derivative identity are deductions here.
