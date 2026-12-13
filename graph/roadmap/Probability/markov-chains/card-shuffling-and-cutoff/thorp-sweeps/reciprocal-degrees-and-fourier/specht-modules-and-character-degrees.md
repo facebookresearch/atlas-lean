@@ -2,11 +2,13 @@
 
 Let $n\ge 1$. For each partition $\lambda\vdash n$, let $t$ be a bijective filling of its Young diagram by $1,\ldots,n$. The group $S_n$ acts by relabelling on the complex permutation space on row tabloids of shape $\lambda$. The polytabloid of $t$ is the sum of the column-stabilizer translates of its row tabloid, with each term weighted by the sign of its permutation. Let $S^\lambda$ be the span of the $S_n$-translates of that polytabloid.
 
-The modules $S^\lambda$ are irreducible, pairwise nonisomorphic, and exhaust the irreducible complex representations of $S_n$ up to isomorphism. Writing $\chi_\lambda$ for the character of $S^\lambda$, its degree is $\chi_\lambda(1)=\dim_{\mathbb C} S^\lambda$. Its degree equals the number of standard $\lambda$-tableaux, by [the standard polytabloid basis](standard-polytabloid-basis.md). The one-row and one-column shapes give the trivial and sign representations, respectively.
+The modules $S^\lambda$ are irreducible, pairwise nonisomorphic, and exhaust the irreducible complex representations of $S_n$ up to isomorphism. Writing $\chi_\lambda$ for the character of $S^\lambda$, its degree is $\chi_\lambda(1)=\dim_{\mathbb C} S^\lambda$. Its degree equals the number of standard $\lambda$-tableaux, by [the standard polytabloid basis](standard-polytabloid-basis.md). The same classification in the Young-symmetrizer model is [the classification of the irreducible representations of a symmetric group](../../../../../RepresentationTheory/finite-group-representations/representations-of-symmetric-groups/classification-of-irreducible-representations.md). The one-row and one-column shapes give the trivial and sign representations, respectively.
 
 ## Depends on
 
-- [Tabloid Specht modules and all-copy subgroups on occupied boards](../occupied-board-specht-model.md)
+- [Tabloid space](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/tabloid-space.md), for the permutation module
+- [Polytabloid](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/polytabloid.md), for $e(t)$
+- [Specht subrepresentation](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht-subrepresentation.md), for $S^\lambda$
 - [Character of a representation](../../../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)
 - [Standard Young tableaux](../../../../../Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/syt-count.md)
 
@@ -16,7 +18,6 @@ The modules $S^\lambda$ are irreducible, pairwise nonisomorphic, and exhaust the
 - [Dominance criterion for homomorphisms into permutation modules](dominance-criterion-for-specht-homomorphisms.md), for their pairwise non-isomorphism.
 - [The number of irreducible characters equals the number of conjugacy classes](../../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md) and [the conjugacy classes of a symmetric group are its cycle types](../../../../../NumberTheory/zeta-l-functions/multiple-zeta-values/q-analogues-of-multiple-zeta-values/part-01/exists-conj-classes-perm-equiv-partition.md), for the exhaustion.
 - [The standard polytabloid basis of a Specht module](standard-polytabloid-basis.md), for the degree.
-- [Classification of the irreducible representations of a symmetric group](../../../../../RepresentationTheory/finite-group-representations/representations-of-symmetric-groups/classification-of-irreducible-representations.md), the same classification in the Young-symmetrizer model.
 
 ## Sources
 

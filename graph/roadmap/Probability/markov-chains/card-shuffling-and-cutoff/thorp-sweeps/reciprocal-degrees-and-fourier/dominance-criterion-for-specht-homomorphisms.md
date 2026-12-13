@@ -15,4 +15,4 @@ The extension hypothesis is automatic over $\mathbb C$: the form is positive def
 
 ## Sources
 
-- M. Wildon, [*Representation theory of the symmetric group*](https://www.ma.rhul.ac.uk/~uvah099/Maths/Sym/SymGroup2014.pdf), lecture notes dated first term 2011/12 and revised October 2013, in the file `SymGroup2014.pdf` whose PDF was produced on 5 April 2018; read 12 December 2026: Theorem 4.3 with Lemma 4.2, and Corollary 4.4, whose proof splits $M^\lambda$ by Maschke's theorem.
+- M. Wildon, [*Representation theory of the symmetric group*](https://www.ma.rhul.ac.uk/~uvah099/Maths/Sym/SymGroup2014.pdf), lecture notes dated first term 2011/12 and revised October 2013, in the file `SymGroup2014.pdf` whose PDF was produced on 5 April 2018; read 12 December 2026: Theorem 4.3 with Lemma 4.2, and Corollary 4.4, whose proof splits $M^\lambda$ into $S^\lambda$ and a complement; the remark after Definition 3.1 (pp. 10–11), that the form is $S_n$-invariant and that the orthogonal space to a submodule is a submodule; and the proof of Corollary 3.5, that over $\mathbb C$ the Hermitian form gives $V\cap V^\perp=0$.
