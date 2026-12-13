@@ -1,6 +1,6 @@
 # The field or matrix alternatives for two idempotent generators
 
-Let $F$ be a field of any characteristic. Suppose $A$ is an associative $F$-algebra with bilinear multiplication. Simplicity here means $A^2\ne 0$ and the only two-sided ideals are $0$ and $A$. No identity is assumed. Let $a,b\in A$ satisfy $a^2=a$, $b^2=b$ and $a\ne b$. Assume their nonempty products span $A$ over $F$: generation does not supply an identity for free.
+Let $F$ be a field of any characteristic and let $A$ be a simple associative $F$-algebra, not assumed unital. Thus $A^2\ne 0$ and $A$ has no nonzero proper two-sided ideal. Take distinct elements $a,b\in A$ with $a^2=a$ and $b^2=b$, and assume the nonempty words in $a,b$ span $A$ over $F$.
 
 Put $\sigma=(a-b)^2$. To interpret constant polynomials before knowing whether $A$ has a unit, let $A^{(1)}=A$ if it does; otherwise use $F\oplus A$, with multiplication $(u,x)(v,y)=(uv,uy+vx+xy)$ and with $A$ embedded as the second summand. Write $F[\sigma]$ for the subalgebra of $A^{(1)}$ consisting of polynomial values at $\sigma$, including the constants.
 
@@ -18,7 +18,7 @@ Then $A$ has a multiplicative identity $1$, and $F[\sigma]$ is a field. Exactly 
 ## Proof depends on
 
 - Theorem 1.1(1)–(2) puts $\sigma$ in the center and spans $A$ over $F[\sigma]$ by $\sigma,a,b,ab$, giving the polynomial identity used in the simple case (p. 5).
-- For a simple ring with a polynomial identity, Lemma 2.6 supplies a multiplicative identity and then applies the structure theorem [A simple Artinian ring is a full matrix ring](../simple-artinian.md) (pp. 4–5).
+- Lemma 2.6 gives a unit for the simple ring with a polynomial identity and uses [A simple Artinian ring is a full matrix ring](../simple-artinian.md); in the noncommutative case the spanning bound from (2) and [The dimension of a central simple algebra is a square](../../dimension-of-a-central-simple-algebra-is-a-square.md) give $\dim_{Z(A)}A=4$ (pp. 4–6).
 - In the noncommutative case the proof of (7) makes $\sigma(1-\sigma)$ a unit, so the matrix units of Theorem 1.1(6) identify $A$ with the two-by-two matrix algebra over $F[\sigma]$ (pp. 5–6).
 
 ## Sources
