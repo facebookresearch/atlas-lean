@@ -27,8 +27,9 @@ example (p : Cube) :
     (radialHomeo (chamber p)).val =
       let q : Quaternion ℝ := ⟨1, (p 0).val, (p 1).val, (p 2).val⟩
       ‖q‖⁻¹ • q := chamber_quaternion p
-example (g : G) (v : S3) : (g • v).val = unitQ g * v.val := sphere_action g v
-example : IsQuotientCoveringMap projection G ∧ SimplyConnectedSpace S3 := universal
+example (g : QuaternionGroup 2) (v : S3) : (g • v).val = unitQ g * v.val := sphere_action g v
+example : IsQuotientCoveringMap projection (QuaternionGroup 2) ∧ SimplyConnectedSpace S3 :=
+  universal
 example (p : Space) : Nat.card (projection ⁻¹' {p}) = 8 := sheets p
 example (p : Space) : FundamentalGroup Space p ≃* QuaternionGroup 2 := fundamental p
 example : markGroup (FundamentalGroup.fromPath (.mk (edgeLoop 1))) = xa 2 := edge_labels.1

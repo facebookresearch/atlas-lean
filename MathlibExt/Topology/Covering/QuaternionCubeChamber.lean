@@ -18,8 +18,7 @@ public import Mathlib.Tactic
 public noncomputable section
 open Function Set Topology QuaternionGroup
 namespace QuaternionScrew
-abbrev G :=
-  QuaternionGroup 2
+local notation "G" => QuaternionGroup 2
 
 abbrev Vec :=
   Fin 4 → ℝ
