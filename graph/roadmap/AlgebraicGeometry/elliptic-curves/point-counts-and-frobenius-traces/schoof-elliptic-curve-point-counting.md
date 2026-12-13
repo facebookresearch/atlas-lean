@@ -20,7 +20,7 @@ bit operations (in particular, deterministic polynomial time in $\log q$).
 
 ## Expansion
 
-Formalize division polynomials $\psi_\ell(x) \in \mathbb{F}_q[x]$ whose roots are the $x$-coordinates of nontrivial $\ell$-torsion points $E(\overline{\mathbb{F}}_q)[\ell]$, and the characteristic equation of the $q$-power Frobenius endomorphism $\phi^2 - t \phi + q = 0$ on $E(\overline{\mathbb{F}}_q)[\ell]$. Using the Hasse bound $|t| \le 2\sqrt{q}$ (`hasse-bound.md`), choose primes $\ell \neq p$ up to $L = O(\log q)$ satisfying $\prod_{\ell \le L} \ell > 4\sqrt{q}$; letting $q_\ell = q \bmod \ell$, evaluate the group-law equation $(\phi^2 + q_\ell)(x, y) = t_\ell \phi(x, y)$ in the quotient ring $\mathbb{F}_q[x, y] / (\psi_\ell(x), y^2 - x^3 - Ax - B)$ over $0 \le t_\ell < \ell$ to determine $t \bmod \ell$ in polynomial time, and recover $t$ uniquely via the Chinese Remainder Theorem.
+Formalize division polynomials $\psi_\ell(x) \in \mathbb{F}_q[x]$ whose roots are the $x$-coordinates of nontrivial $\ell$-torsion points $E(\overline{\mathbb{F}}_q)[\ell]$, and the characteristic equation of the $q$-power Frobenius endomorphism $\phi^2 - t \phi + q = 0$ on $E(\overline{\mathbb{F}}_q)[\ell]$. Using the Hasse bound $|t| \le 2\sqrt{q}$ ([Hasse bound](../hasse-bound/hasse-bound.md)), choose primes $\ell \neq p$ up to $L = O(\log q)$ satisfying $\prod_{\ell \le L} \ell > 4\sqrt{q}$; letting $q_\ell = q \bmod \ell$, evaluate the group-law equation $(\phi^2 + q_\ell)(x, y) = t_\ell \phi(x, y)$ in the quotient ring $\mathbb{F}_q[x, y] / (\psi_\ell(x), y^2 - x^3 - Ax - B)$ over $0 \le t_\ell < \ell$ to determine $t \bmod \ell$ in polynomial time, and recover $t$ uniquely via the Chinese Remainder Theorem.
 
 ## Sources
 

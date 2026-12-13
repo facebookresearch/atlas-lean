@@ -23,7 +23,7 @@ $$
 
 ## Expansion
 
-Formalize low-stretch spanning trees and ultra-sparsifiers, spectral approximation (`spectral-approximation-of-graphs.md`), and preconditioned Chebyshev / conjugate-gradient iteration (`convergence-of-preconditioned-conjugate-gradients.md`). Build the Spielman–Teng recursive solver: (1) construct an ultra-sparsifier $H$ of $G$ (a low-stretch spanning tree augmented with $O(m / k)$ edges) satisfying $L_G \preceq L_H \preceq \tilde{O}(k) L_G$; (2) eliminate degree-1 and degree-2 vertices in $H$ via exact Schur complement reduction to shrink vertex and edge counts by a constant factor; and (3) solve $L_H$-preconditioned systems recursively inside preconditioned Chebyshev iteration to achieve total work $\tilde{O}(m \log(1/\varepsilon))$.
+Formalize low-stretch spanning trees and ultra-sparsifiers, spectral approximation ([Spectral approximation of graphs](spectral-approximation-of-graphs.md)), and preconditioned Chebyshev / conjugate-gradient iteration ([Convergence of preconditioned conjugate gradients](../../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/convergence-of-preconditioned-conjugate-gradients.md)). Build the Spielman–Teng recursive solver: (1) construct an ultra-sparsifier $H$ of $G$ (a low-stretch spanning tree augmented with $O(m / k)$ edges) satisfying $L_G \preceq L_H \preceq \tilde{O}(k) L_G$; (2) eliminate degree-1 and degree-2 vertices in $H$ via exact Schur complement reduction to shrink vertex and edge counts by a constant factor; and (3) solve $L_H$-preconditioned systems recursively inside preconditioned Chebyshev iteration to achieve total work $\tilde{O}(m \log(1/\varepsilon))$.
 
 ## Sources
 

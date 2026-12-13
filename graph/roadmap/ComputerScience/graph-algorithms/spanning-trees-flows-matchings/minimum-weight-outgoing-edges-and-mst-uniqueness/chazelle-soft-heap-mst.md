@@ -8,7 +8,7 @@ $$
 O\!\left(m \,\alpha(m, n)\right),
 $$
 
-where $\alpha(m, n) = \min\{k \ge 1 : A(k, \lfloor m/n \rfloor) \ge \log_2 n\}$ is the two-argument functional inverse of Ackermann's function (extending the one-argument $\alpha(n)$ in `inverse-ackermann-function.md`).
+where $\alpha(m, n) = \min\{k \ge 1 : A(k, \lfloor m/n \rfloor) \ge \log_2 n\}$ is the two-argument functional inverse of Ackermann's function (extending the one-argument inverse Ackermann function $\alpha(n)$).
 
 ## Depends on
 

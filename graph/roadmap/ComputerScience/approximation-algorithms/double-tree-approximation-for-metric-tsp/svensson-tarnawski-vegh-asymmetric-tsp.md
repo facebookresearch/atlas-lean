@@ -20,7 +20,7 @@ None.
 
 ## Expansion
 
-Add planned prerequisite pages for finite directed metrics and the asymmetric Held–Karp LP relaxation $\mathrm{LP}_{\mathrm{HK}}$ and its dual (note that `is-metric-cost.md` on `main` enforces symmetry and is not used here). Formalize the Svensson–Tarnawski–Végh pipeline: (1) uncrossing optimal dual solutions to obtain a laminar family $\mathcal{L}$ of tight cuts; (2) reducing general ATSP instances via recursive contraction of tight cuts to irreducible / vertebrate pairs $(G, \mathcal{L})$ where a designated backbone crosses every nontrivial cut; and (3) constructing a constant-factor subtour cover (Eulerian edge set) on vertebrate instances whose cost is bounded by $O(1)$ times the dual value.
+Add planned prerequisite pages for finite directed metrics and the asymmetric Held–Karp LP relaxation $\mathrm{LP}_{\mathrm{HK}}$ and its dual (distinct from symmetric metric costs). Formalize the Svensson–Tarnawski–Végh pipeline: (1) uncrossing optimal dual solutions to obtain a laminar family $\mathcal{L}$ of tight cuts; (2) reducing general ATSP instances via recursive contraction of tight cuts to irreducible / vertebrate pairs $(G, \mathcal{L})$ where a designated backbone crosses every nontrivial cut; and (3) constructing a constant-factor subtour cover (Eulerian edge set) on vertebrate instances whose cost is bounded by $O(1)$ times the dual value.
 
 ## Sources
 

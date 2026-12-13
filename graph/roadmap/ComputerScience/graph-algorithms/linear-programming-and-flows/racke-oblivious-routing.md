@@ -20,7 +20,7 @@ where $\mathrm{OPT}_{\mathrm{cong}}(G, D)$ is the minimum achievable congestion 
 
 ## Expansion
 
-Formalize oblivious routing schemes, relative edge congestion, and routing-tree convex combinations. Follow Räcke's 2008 multiplicative-weights + FRT proof: frame the optimal convex combination of routing trees as a two-player zero-sum game between a tree-embedding player and an edge-weight adversary; given any edge-length vector $\ell$, apply `frt-logarithmic-stretch-tree-embedding.md` to produce a routing tree $T$ with expected edge stretch $O(\log n)$ (so the dual edge-load bound holds on average); apply multiplicative weights update over $O(m \log m)$ iterations to extract a convex combination of trees achieving $O(\log n)$ congestion distortion for all demands simultaneously.
+Formalize oblivious routing schemes, relative edge congestion, and routing-tree convex combinations. Follow Räcke's 2008 multiplicative-weights + FRT proof: frame the optimal convex combination of routing trees as a two-player zero-sum game between a tree-embedding player and an edge-weight adversary; given any edge-length vector $\ell$, apply [Fakcharoenphol-Rao-Talwar O(log n) expected-stretch tree embeddings](../../randomized-algorithms/sketching-streaming-and-sublinear-algorithms/johnson-lindenstrauss-optimality-and-metric-embeddings/frt-logarithmic-stretch-tree-embedding.md) to produce a routing tree $T$ with expected edge stretch $O(\log n)$ (so the dual edge-load bound holds on average); apply multiplicative weights update over $O(m \log m)$ iterations to extract a convex combination of trees achieving $O(\log n)$ congestion distortion for all demands simultaneously.
 
 ## Sources
 
