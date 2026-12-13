@@ -29,12 +29,11 @@ def restrictLine (x y : σ → k) (p : MvPolynomial σ k) : Polynomial k :=
 
 lemma eval_restrict (x y : σ → k) (w : k) (p : MvPolynomial σ k) :
     (restrictLine x y p).eval w = MvPolynomial.aeval (lineMap x y w) p := by
-  let f (i : σ) := Polynomial.C (x i) + Polynomial.X * Polynomial.C (y i - x i)
-  have h : (Polynomial.aeval w).comp (MvPolynomial.aeval f) =
-      (MvPolynomial.aeval (lineMap x y w) : MvPolynomial σ k →ₐ[k] k) := by
-    ext i; simp [f, lineMap_apply_module', add_comm]
-  simpa only [AlgHom.comp_apply, Polynomial.coe_aeval_eq_eval, restrictLine, f] using
-    DFunLike.congr_fun h p
+  change Polynomial.aeval w (MvPolynomial.aeval _ p) = _
+  rw [MvPolynomial.comp_aeval_apply]
+  congr 1
+  ext i
+  simp [lineMap_apply_module', add_comm]
 
 /-- **A line from a point outside an algebraic set has only finitely many forbidden parameters.**
 Let $I$ be a polynomial ideal over a field and $x$ a coordinate tuple outside its common zero
