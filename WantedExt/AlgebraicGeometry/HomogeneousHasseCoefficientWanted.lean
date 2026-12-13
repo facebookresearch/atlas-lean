@@ -20,8 +20,7 @@ open CategoryTheory AlgebraicGeometry
 
 namespace WantedExt.AlgebraicGeometry.HomogeneousHasseCoefficient
 
-/-- The reduced closed zero scheme of `F` in the projective plane over `k`.
-For a smooth homogeneous equation this is its usual projective hypersurface. -/
+/-- The reduced closed zero scheme of `F` in the projective plane over `k`. -/
 def planeCurve (k : Type*) [Field k] (F : MvPolynomial (Fin 3) k) :
     Over (Spec (CommRingCat.of k)) :=
   letI := @MvPolynomial.gradedAlgebra
@@ -37,11 +36,7 @@ let `F(w,x,y)` be a nonzero homogeneous cubic over an algebraic closure of `ZMod
 The hypothesis `hSmooth` is the projective Jacobian criterion: at each nonzero zero of `F`,
 at least one partial derivative is nonzero. For any elliptic Weierstrass model `W` and any
 isomorphism `e` over the field from this cubic to the projective curve of `W`, the elliptic
-curve is supersingular if and only if the coefficient of `(wxy)^(p-1)` in `F^(p-1)` is zero.
-The chosen origin is the inverse image under `e` of the Weierstrass origin `[0:1:0]`.
-Quantifying over all such `W` and `e` covers every chosen origin; the criterion depends only
-on the vanishing of the coefficient, so that vanishing is intrinsic despite the dependence
-of the scalar on the equation and coordinates.
+curve `W` is supersingular if and only if the coefficient of `(wxy)^(p-1)` in `F^(p-1)` is zero.
 
 Sources: Keenan Monks, *On supersingular elliptic curves and hypergeometric functions*,
 Involve 5 (2012), Definition 2.1 and Lemma 2.2, pp. 102–103;
