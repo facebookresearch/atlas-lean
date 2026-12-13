@@ -1,6 +1,6 @@
 # Higher order MDS codes MDS(l)
 
-Let $F$ be a field, $\ell \ge 0$ an integer and $G \in F^{k \times n}$ a matrix (the generator matrix of a linear $[n, k]$ code $C$). For $A \subseteq [n]$ let $G_A \le F^k$ be the [span of the columns](column-span.md) of $G$ indexed by $A$. The matrix $G$ (and the code it generates) is *$\mathrm{MDS}(\ell)$* (higher order MDS of order $\ell$) if for all $A_1, \dots, A_\ell \subseteq [n]$,
+Let $F$ be a field, $\ell \ge 0$ an integer and $G \in F^{k \times n}$ a matrix (the generator matrix of a [linear](../linear-codes/linear-code.md) $[n, k]$ code $C$). For $A \subseteq [n]$ let $G_A \le F^k$ be the [span of the columns](column-span.md) of $G$ indexed by $A$. The matrix $G$ (and the code it generates) is *$\mathrm{MDS}(\ell)$* (higher order MDS of order $\ell$) if for all $A_1, \dots, A_\ell \subseteq [n]$,
 
 $$
 \dim\big(G_{A_1} \cap \cdots \cap G_{A_\ell}\big) = \dim\big(W_{A_1} \cap \cdots \cap W_{A_\ell}\big),
