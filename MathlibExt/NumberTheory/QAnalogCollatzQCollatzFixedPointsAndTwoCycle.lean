@@ -75,6 +75,18 @@ private theorem equation_to_branch (A B x y : PowerSeries (ZMod 2))
   apply X_mul_cancel
   exact (branch_odd A B x hA hB hx).trans h.symm
 
+/-- Over `𝔽₂[[q]]`, if `A + M` has nonzero constant coefficient, then `M * x = A * x + B`
+holds exactly when `x = B * (A + M)⁻¹`. -/
+private theorem char_two_solve (A B M x : PowerSeries (ZMod 2))
+    (hden : constantCoeff (A + M) ≠ 0) : M * x = A * x + B ↔ x = B * (A + M)⁻¹ := by
+  rw [show M * x = A * x + B ↔ (A + M) * x = B by
+    rw [add_mul, add_comm (A * x) (M * x), CharTwo.add_eq_iff_eq_add, add_comm B]]
+  constructor
+  · exact solve (A + M) B x hden
+  · intro hx
+    rw [mul_comm (A + M) x]
+    exact (PowerSeries.eq_mul_inv_iff_mul_eq hden).mp hx
+
 private theorem fixed (A B : PowerSeries (ZMod 2))
     (hA : constantCoeff A ≠ 0) (hB : constantCoeff B ≠ 0) (x : PowerSeries (ZMod 2)) :
     qCollatz A B x = x ↔ x = 0 ∨ x = B * (A + X)⁻¹ := by
@@ -94,18 +106,11 @@ private theorem fixed (A B : PowerSeries (ZMod 2))
     · right
       have ho := branch_odd A B x hA hB hx
       rw [h] at ho
-      apply solve (A + X) B x hden
-      rw [add_mul, ho, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
+      exact (char_two_solve A B X x hden).mp ho
   · rintro (rfl | rfl)
     · exact qCollatz_zero A B
     · have hu := odd_solution (A + X) B hden hB
-      apply equation_to_branch A B _ _ hA hB hu
-      have he : (A + X) * (B * (A + X)⁻¹) = B := by
-        rw [mul_left_comm, PowerSeries.mul_inv_cancel _ hden, mul_one]
-      rw [add_mul] at he
-      have hs : X * (B * (A + X)⁻¹) + A * (B * (A + X)⁻¹) = B := by
-        simpa only [add_comm] using he
-      exact (CharTwo.add_eq_iff_eq_add.mp hs).trans (add_comm _ _)
+      exact equation_to_branch A B _ _ hA hB hu ((char_two_solve A B X _ hden).mpr rfl)
 
 private theorem cycle_step (A B : PowerSeries (ZMod 2))
     (hA : constantCoeff A ≠ 0) (hB : constantCoeff B ≠ 0) :
@@ -116,12 +121,8 @@ private theorem cycle_step (A B : PowerSeries (ZMod 2))
   have hu := odd_solution (A + X ^ 2) B hden hB
   refine ⟨?_, qCollatz_X_mul A B _, ?_⟩
   · apply equation_to_branch A B _ _ hA hB hu
-    have he : (A + X ^ 2) * (B * (A + X ^ 2)⁻¹) = B := by
-      rw [mul_left_comm, PowerSeries.mul_inv_cancel _ hden, mul_one]
-    have hs : X * (X * (B * (A + X ^ 2)⁻¹)) +
-        A * (B * (A + X ^ 2)⁻¹) = B := by
-      simpa only [add_mul, pow_two, mul_assoc, add_comm] using he
-    exact (CharTwo.add_eq_iff_eq_add.mp hs).trans (add_comm _ _)
+    rw [← mul_assoc, ← pow_two]
+    exact (char_two_solve A B (X ^ 2) _ hden).mpr rfl
   · intro h
     apply hu
     have hc := congrArg constantCoeff h
@@ -145,18 +146,14 @@ private theorem two_cycle (A B : PowerSeries (ZMod 2))
           (by simpa using ex) (by simpa using ey)).symm).elim
       · have ey := branch_odd A B y hA hB hy0
         rw [hy, ← ex, ← mul_assoc, ← pow_two] at ey
-        have he : (A + X ^ 2) * y = B := by
-          rw [add_mul, ey, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
-        have hs := solve (A + X ^ 2) B y hden he
+        have hs := (char_two_solve A B (X ^ 2) y hden).mp ey
         exact Or.inr (ex.symm.trans (congrArg (X * ·) hs))
     · have ex : X * y = A * x + B := branch_odd A B x hA hB hx
       by_cases hy0 : constantCoeff y = 0
       · have ey := branch_even A B y hy0
         rw [hy] at ey
         rw [← ey, ← mul_assoc, ← pow_two] at ex
-        have he : (A + X ^ 2) * x = B := by
-          rw [add_mul, ex, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
-        exact Or.inl (solve (A + X ^ 2) B x hden he)
+        exact Or.inl ((char_two_solve A B (X ^ 2) x hden).mp ex)
       · have ey := branch_odd A B y hA hB hy0
         rw [hy] at ey
         exact (hnotfixed (same_branch A B x y hA ex ey).symm).elim
