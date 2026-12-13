@@ -16,6 +16,7 @@ Infinite-volume states of the Ising model and its phase transition: weak limits 
 - [Ground-state condensation for the dilute hard-sphere gas](dilute-hard-sphere-ground-state-condensation.md)
 - [Spontaneous magnetization of the quantum Heisenberg ferromagnet](low-temperature-heisenberg-ferromagnet.md)
 - [Continuum radial potentials](continuum-radial-potentials/README.md)
+- [Lebowitz–Penrose rigorous van der Waals–Maxwell Kac limit theorem](lebowitz-penrose-van-der-waals-maxwell-limit.md)
 - [Free Ising factor threshold on regular trees](free-ising-factor-threshold/README.md)
 - [Vertex](vertex.md)
 - [Root](root.md)
