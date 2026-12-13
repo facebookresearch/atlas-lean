@@ -70,6 +70,8 @@ def test_a_display_under_a_line_of_text_is_named() -> None:
         # A display written over two lines is quoted on one, as each warning is a line.
         ("The sum satisfies\n$$\\sum_{i=1}^n a_i\n= S$$\nfor every n.\n", "$$\\sum_{i=1}^n a_i = S$$", 2),
         ("Text $$$$ here.\n", "$$  $$", 1),
+        # The converter gives a tab as spaces.
+        ("The value\n$$f(x)\t= x$$\nholds.\n", "$$f(x) = x$$", 2),
     ],
 )
 def test_a_display_folded_anywhere_is_named(text: str, quoted: str, line: int) -> None:
@@ -173,9 +175,55 @@ def test_a_display_never_typeset_is_named_past_one_of_its_own_with_the_same_tex(
         "Text.\n\n$$\n\\begin{aligned}\na &= b\n\\end{aligned}\n$$\n\n"
         "The sum is\n$$\n\\begin{aligned}\nc &= d\n\\end{aligned}\n$$\nwith more.\n"
     )
+    # The converter gives a tab in the typeset one as spaces.
+    tab = "$$\nf(x)\t= x\n$$\n\nText\n$$\nf(x) = x\n$$\nmore.\n"
 
     assert _warnings(text) == (
         f"line 10: display formulas print as text: $$ \\begin{{aligned}} c &= d \\end{{aligne...; {_FOLDED_FIX}",
+    )
+    assert _warnings(tab) == (f"line 6: display formulas print as text: $$ f(x) = x $$; {_FOLDED_FIX}",)
+
+
+def test_a_display_in_a_box_is_named_past_one_typeset_in_a_box_before() -> None:
+    """A leaf's statement and notes are read as boxes of their own: a proof
+    restating its statement's display is named where the proof writes it."""
+
+    text = "# Lemma\n\nWe have\n\n$$x^2 \\geq 0.$$\n\n## Proof\n\nIndeed, $$x^2 \\geq 0.$$ so done.\n"
+    boxes = ["We have\n\n$$x^2 \\geq 0.$$\n", "## Proof\n\nIndeed, $$x^2 \\geq 0.$$ so done.\n"]
+
+    assert layout_warnings(text, boxes) == (f"line 9: display formulas print as text: $$x^2 \\geq 0.$$; {_FOLDED_FIX}",)
+
+
+def test_prose_about_dollars_leaves_each_display_after_it_named() -> None:
+    """An escaped $$ prints as a display's would, and is stepped over where
+    it is written, in the same box or one before; one not found there is
+    taken for no later display's."""
+
+    text = (
+        "To start an aligned display, type \\$\\$\\begin{aligned}\\$\\$.\n\nThe value $$x$$ is known.\n\n"
+        "We get\n$$\n\\begin{aligned}\na &= b\n\\end{aligned}\n$$\nas claimed.\n"
+    )
+    boxed = "Type \\$\\$x\\$\\$ for one.\n\nIndeed,\n$$\nx\n$$\nso.\n"
+    # The site prints "*  5*" as emphasis, which the search does not read.
+    unread = "Pay \\$$*  5* now.\n\nThe sum is\n$$*\n5\n$$\nhere.\n"
+
+    assert _warnings(text) == (
+        f"lines 3, 6: display formulas print as text: $$x$$, $$ \\begin{{aligned}} a &= b \\end{{aligne...; "
+        f"{_FOLDED_FIX}",
+    )
+    assert layout_warnings(boxed, ["Type \\$\\$x\\$\\$ for one.\n", "Indeed,\n$$\nx\n$$\nso.\n"]) == (
+        f"line 4: display formulas print as text: $$ x $$; {_FOLDED_FIX}",
+    )
+    assert _warnings(unread) == (f"line 4: display formulas print as text: $$ * 5 $$; {_FOLDED_FIX}",)
+
+
+def test_a_row_break_before_a_closing_dollar_pair_leaves_it_written() -> None:
+    """``\\\\`` is an escaped backslash, so the $$ after it closes the display."""
+
+    text = "We have\n$$\na = b \\\\\nc = d \\\\$$\nso.\n\nThen\n$$\ne = f\n$$\nok.\n"
+
+    assert _warnings(text) == (
+        f"lines 2, 8: display formulas print as text: $$ a = b \\ c = d \\ $$, $$ e = f $$; {_FOLDED_FIX}",
     )
 
 
@@ -186,13 +234,62 @@ def test_a_display_never_typeset_is_named_past_one_of_its_own_with_the_same_tex(
         ("Let:\n\n- $G$ be a group\n\nAssume:\n- $x > 0$\n- $y > 0$\n", "lines 6, 7"),
         # An autolink prints without its brackets.
         ("Text\n- <https://x.org> site\n", "line 2"),
+        # An earlier list's later item, or a nested one, with the same text is under no line of text.
+        (
+            "Hypotheses:\n\n- $f$ is continuous\n- $f$ is bounded\n\n"
+            "By assumption:\n- $f$ is bounded\n- $g$ is bounded\n",
+            "lines 7, 8",
+        ),
+        ("Hypotheses:\n\n1. $f$ is continuous\n   - $f$ is bounded\n\nBy assumption:\n- $f$ is bounded\n", "line 7"),
+        # A formula carried onto the next line of a quote.
+        (
+            "> [!note] Continuity\n> The map is continuous when:\n"
+            "> - $\\forall \\varepsilon > 0 \\implies\n>   d(x, y) < \\varepsilon$\n",
+            "line 3",
+        ),
     ],
 )
 def test_a_glued_list_is_named_where_it_is_not_at_an_earlier_list(text: str, lines: str) -> None:
-    """Each formula is matched by its TeX, so a glued list of formulas is not
-    found at the first list line above it."""
+    """Each formula is matched by its TeX, and a glued item only where a line
+    of text heads it, so a glued list is not found at a list line above it."""
 
     assert _warnings(text) == (f"{lines}: {_GLUED}",)
+
+
+@pytest.mark.parametrize(
+    ("text", "warning"),
+    [
+        ("x\n- " + ">" * 30 + "\n", f"line 2: {_GLUED}"),
+        ("x\n- " + "~" * 30 + "\n", f"line 2: {_GLUED}"),
+        (
+            "3. " + "\\>" * 30 + " b\n",
+            "line 1: numbered lists that start at 3 are numbered from 1 on the site; number each from 1",
+        ),
+        ("a $$ " + ">" * 30 + " b\n", f"line 1: display formulas print as text: $$ {'>' * 30} b $$; {_FOLDED_FIX}"),
+        ("- `" + "a" * 60 + "` returns the value.\n\nText\n- `foo` `bar` `baz` are aliases.\n", f"line 4: {_GLUED}"),
+        (
+            "".join(f"- `Nat.Prime.eq_one_or_self_of_dvd_{index:02d}` gives it.\n" for index in range(16))
+            + "\nThe cases:\n- `h₁` `h₂` `h₃` cover them.\n",
+            f"line 19: {_GLUED}",
+        ),
+        (
+            ("- `" + "x" * 100 + "`\n") * 200 + "\nText above\n- [`a`](u)[`b`](v)[`c`](w)`d` x\n",
+            f"line 203: {_GLUED}",
+        ),
+    ],
+)
+def test_a_line_of_markup_or_code_spans_is_named_in_time(text: str, warning: str) -> None:
+    """Markup and code each match only what the next character of the line
+    cannot: when two could take the same characters, a line of 30 > took a
+    minute, and each list line opening with a long code span took seconds."""
+
+    started = time.perf_counter()
+    warnings = _warnings(text)
+    elapsed = time.perf_counter() - started
+
+    assert warnings == (warning,)
+    # Measured at a few thousandths of a second; the bound leaves room for a loaded CI machine.
+    assert elapsed < 10, f"layout_warnings took {elapsed:.1f} s"
 
 
 def test_a_glued_item_of_many_formulas_is_named_in_time() -> None:
@@ -252,6 +349,7 @@ def test_a_list_glued_to_its_lead_in_line_and_one_not_starting_at_1_are_named() 
         "A line\n\\- a\n\\* b\n\\+ c\n1\\. d\n",
         "\\- a\nb\n\n- a\n",
         "A line\n\\- a\n\n- a\n",
+        "A line\n\\- a\n\n- b\n- a\n",
     ],
 )
 def test_a_list_the_site_prints_as_an_editor_shows_it_is_not_named(text: str) -> None:
@@ -260,7 +358,12 @@ def test_a_list_the_site_prints_as_an_editor_shows_it_is_not_named(text: str) ->
 
 @pytest.mark.parametrize(
     "text",
-    ["Text.\n\n0. > $a$ quoted\n", "Text.\n\n0. - an item\n", "Text.\n\n0. `x`\n   more\n"],
+    [
+        "Text.\n\n0. > $a$ quoted\n",
+        "Text.\n\n0. - an item\n",
+        "Text.\n\n0. `x`\n   more\n",
+        "> [!proof]\n>\n> 0. $\\forall x \\implies\n>    y$\n> 1. Then.\n",
+    ],
 )
 def test_a_list_not_starting_at_1_is_named_through_a_quote_list_or_code_its_item_opens_with(text: str) -> None:
     assert _warnings(text) == (

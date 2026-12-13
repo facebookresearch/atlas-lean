@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 import re
 import unicodedata
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from collections import Counter
 from functools import cached_property, lru_cache
 from html.parser import HTMLParser
@@ -249,11 +249,14 @@ _FORMULA, _CODE = "\x00", "\x01"
 #: A line CommonMark lets interrupt a paragraph to start a list, which the
 #: site's converter leaves in the paragraph: a bullet with content, or ``1.``.
 _GLUED_ITEM = re.compile(r" {0,3}([-*+]|1\.)[ \t]+(\S.*)")
-#: A ``$$`` as written, not escaped.
-_DOLLARS = r"(?<!\\)\$\$"
+#: A ``$$`` as written, not escaped: a backslash escapes it unless it is
+#: escaped itself, as the ``\\`` that ends a row of TeX.
+_DOLLARS = r"(?<!(?<!\\)\\)\$\$"
 _WRITTEN_DOLLARS = re.compile(_DOLLARS)
-#: An opening ``$$`` with nothing but spaces before the next.
-_EMPTY_DISPLAY = re.compile(rf"{_DOLLARS}(?=[\s>]*\$\$)")
+#: A ``$$`` the site prints: as written, or with either dollar escaped or both.
+_PRINTED_DOLLARS = r"(?<!(?<!\\)\\)(?:\\?\$){2}"
+#: An opening ``$$`` with nothing but spaces and code before the next.
+_EMPTY_DISPLAY = re.compile(rf"{_DOLLARS}(?=[\s>{_CODE}]*\$\$)")
 #: A ``$`` on either side of a formula, as the site prints a display folded
 #: into the text: an inline formula inside the display's ``$$``.
 _FOLD = re.compile(re.escape(f"${_FORMULA}$"))
@@ -276,10 +279,17 @@ def layout_warnings(text: str, pieces: Iterable[str]) -> tuple[str, ...]:
     folded: list[tuple[str, int | None]] = []
     glued: list[int] = []
     starts: list[tuple[str, int | None]] = []
+    # The TeX of the displays typeset in pieces with no display to find, which
+    # the search steps over once a later piece has one.
+    passed: list[str] = []
+    # Whether a $$ the page prints has not been found: an escaped one left
+    # behind could then be taken for a later display's, so none is.
+    lost = False
     for markdown in pieces:
         # Each finding needs one of these written in the piece: the rest is
-        # converted for nothing, as most of a large site is.
-        if "$$" not in markdown and not _LIST_LINE.search(markdown):
+        # converted for nothing, as most of a large site is. An escaped $$,
+        # \$\$ or $\$, is read too, so the search steps over it.
+        if "$$" not in markdown and "$\\$" not in markdown and not _LIST_LINE.search(markdown):
             continue
         reading = _Layout()
         reading.feed(_rendered_article(markdown)[0])
@@ -293,11 +303,17 @@ def layout_warnings(text: str, pieces: Iterable[str]) -> tuple[str, ...]:
         for match in _FOLD.finditer(reading.text):
             tex = reading.formulas[bisect_left(reading.places, match.start() + 1)]
             tex = tex.strip().removeprefix("\\(").removesuffix("\\)").strip()
-            written = re.escape(tex.splitlines()[0][:30] if tex else "")
+            written = r"\s+".join(map(re.escape, tex.splitlines()[0][:30].split())) if tex else ""
             pattern = re.compile(rf"{_DOLLARS}{written}[\s\S]*?\$\$")
             displays.append((match.start(), "$$" + " ".join(tex.split()) + "$$", pattern))
         displays.extend((match.start(), None, None) for match in re.finditer(re.escape("$$"), printed))
-        if displays:
+        if not displays:
+            passed.extend(tex for tex in reading.formulas if tex.startswith("\\["))
+        else:
+            for tex in passed:
+                if (pattern := _typeset(tex)) is not None and (match := lines.search("displays", pattern)):
+                    lines.take("displays", match)
+            passed.clear()
             displays.extend(
                 (at, None, pattern)
                 for at, tex in zip(reading.places, reading.formulas)
@@ -328,7 +344,12 @@ def layout_warnings(text: str, pieces: Iterable[str]) -> tuple[str, ...]:
             if len(written_marks) % 2:
                 match = lines.search("displays", _WRITTEN_DOLLARS)
             elif (after := reading.written(printed, at + 2, following[at], code=False)) is not None:
-                match = lines.search("displays", re.compile(rf"{_DOLLARS}[\s>]*{after}"))
+                dollars = _DOLLARS if lost else _PRINTED_DOLLARS
+                match = lines.search("displays", re.compile(rf"({dollars})[\s>{_CODE}]*{after}"))
+                if match and match[1] != "$$":
+                    # Escaped, as in prose about $$: printed, but not a display.
+                    lines.take("displays", match, end=match.end(1))
+                    continue
             elif following[at] < len(printed):
                 # Nothing printed before the next $$: an empty display.
                 match = lines.search("displays", _EMPTY_DISPLAY)
@@ -341,6 +362,8 @@ def layout_warnings(text: str, pieces: Iterable[str]) -> tuple[str, ...]:
                     match = None
             if match:
                 written_marks.append((at, lines.take("displays", match)))
+            else:
+                lost = True
         # The $$ written in the text, paired in order.
         pairs = list(zip(written_marks[::2], [*(at for at, _line in written_marks[1::2]), len(printed)]))
         for (opening, line), closing in pairs:
@@ -397,18 +420,29 @@ class _Lines:
         # Without a byte-order mark, as published_page reads it: one would hide the frontmatter.
         self._source = text.removeprefix("\ufeff")
         self._at: dict[str, int] = {}
+        #: The searches that found nothing from where they started, and would again.
+        self._missed: set[tuple[re.Pattern[str], int, bool]] = set()
 
     @cached_property
     def text(self) -> str:
-        """The lines searched, read only when a page has something to find;
-        the author's own NUL and \\x01 read as spaces, as :class:`_Layout` reads them."""
+        """The lines searched, read only when a page has something to find:
+        the author's own NUL and \\x01 read as spaces, as :class:`_Layout`
+        reads them, and a code span on one line as a :data:`_CODE` for each
+        of its characters, which no space in a pattern can take."""
 
         lines = content_lines(self._source)
         body = frontmatter_end(lines)
+        spaces = {ord(_FORMULA): " ", ord(_CODE): " "}
         return "\n".join(
-            "" if index < body else INLINE_CODE.sub(lambda code: " " * len(code[0]), line)
+            "" if index < body else _CODE_SPAN.sub(lambda code: _CODE * len(code[0]), line.translate(spaces))
             for index, line in enumerate(lines)
-        ).translate({ord(_FORMULA): " ", ord(_CODE): " "})
+        )
+
+    @cached_property
+    def _starts(self) -> list[int]:
+        """Where each line of :attr:`text` starts."""
+
+        return [0, *(newline.end() for newline in re.finditer("\n", self.text))]
 
     @cached_property
     def _written(self) -> list[str]:
@@ -416,23 +450,46 @@ class _Lines:
 
         return self._source.splitlines()
 
-    def search(self, kind: str, pattern: re.Pattern[str], *, under: bool = False) -> re.Match[str] | None:
-        """Where ``pattern`` next matches for ``kind``, on a line under a line
-        with text if ``under``, without moving the search on."""
+    @cached_property
+    def _headed(self) -> list[bool]:
+        """For each line, whether a line of text heads it, with nothing but
+        list items between: a paragraph the site prints a glued list in
+        starts with one, and a list does not."""
 
-        at = self._at.get(kind, 0)
+        headed: list[bool] = []
+        texted = False
+        for line in self._written:
+            headed.append(texted)
+            if not line.strip(" \t>"):
+                texted = False
+            elif not _LIST_LINE.match(line):
+                texted = True
+        return headed
+
+    def search(self, kind: str, pattern: re.Pattern[str], *, under: bool = False) -> re.Match[str] | None:
+        """Where ``pattern`` next matches for ``kind``, on a line a line of
+        text heads if ``under``, without moving the search on."""
+
+        at = start = self._at.get(kind, 0)
+        if (pattern, start, under) in self._missed:
+            return None
         while (match := pattern.search(self.text, at)) is not None:
-            number = self.text.count("\n", 0, match.start())
-            if not under or (number and self._written[number - 1].strip(" \t>")):
+            if not under or self._headed[self._number(match.start()) - 1]:
                 return match
             at = match.start() + 1
+        self._missed.add((pattern, start, under))
         return None
 
-    def take(self, kind: str, match: re.Match[str]) -> int:
-        """Move ``kind``'s search on past ``match``; the number of its line."""
+    def take(self, kind: str, match: re.Match[str], *, end: int | None = None) -> int:
+        """Move ``kind``'s search on past ``match``, or to ``end``; the number of its line."""
 
-        self._at[kind] = match.end()
-        return self.text.count("\n", 0, match.start()) + 1
+        self._at[kind] = match.end() if end is None else end
+        return self._number(match.start())
+
+    def _number(self, at: int) -> int:
+        """The number of the line of :attr:`text` that holds ``at``."""
+
+        return bisect_right(self._starts, at)
 
 
 def _named_lines(numbers: Iterable[int | None]) -> str:
@@ -443,25 +500,27 @@ def _named_lines(numbers: Iterable[int | None]) -> str:
     return f"{'line' if len(shown) == 1 else 'lines'} {', '.join(shown)}: " if shown else ""
 
 
-def _written(line: str, formulas: Iterator[str]) -> re.Pattern[str]:
-    """A pattern for how the printed ``line`` is written: with the emphasis,
-    link and escape markup the site drops around its characters, the TeX of
-    each formula, from ``formulas``, where :class:`_Layout` marks one, and,
-    for code, the blanks :class:`_Lines` leaves of a span on one line, or a
-    span over several as written. A formula matches only its own TeX, so a
-    search that fails does not grow with the formulas on the line."""
+def _written(line: str, formulas: Iterator[str]) -> str:
+    """A pattern, as text, for how the printed ``line`` is written: with the
+    emphasis, link and escape markup the site drops around its characters,
+    the TeX of each formula, from ``formulas``, where :class:`_Layout` marks
+    one, and code as :class:`_Lines` reads it. No two parts of the pattern
+    can take the same character, so a search that fails does not grow with
+    the formulas, code or markup on the line."""
 
-    pieces = [
-        r"\s+"
-        if character == " "
-        else _written_formula(next(formulas, ""))
-        if character == _FORMULA
-        else r"(?:[ \t]*|`+[^`]*`+)"
-        if character == _CODE
-        else re.escape(character)
-        for character in " ".join(line.split())[:30]
-    ]
-    return re.compile(_MARKUP + _MARKUP.join(pieces))
+    pattern = ""
+    for character in " ".join(line.split())[:30]:
+        if character == " ":
+            piece, first = r"\s+", ""
+        elif character == _FORMULA:
+            piece, first = _written_formula(next(formulas, "")), "\\"
+        elif character == _CODE:
+            piece, first = _WRITTEN_CODE, "`"
+        else:
+            piece, first = re.escape(character), character
+        # What comes before the line can end with a quote's marker.
+        pattern += _markup(first if pattern else first + ">") + piece
+    return pattern
 
 
 def _written_formula(tex: str) -> str:
@@ -470,7 +529,20 @@ def _written_formula(tex: str) -> str:
     display = tex.startswith("\\[")
     inner = tex.removeprefix("\\[" if display else "\\(").removesuffix("\\]" if display else "\\)")
     opening, closing = (r"(?:\$\$|\\\[)", r"(?:\$\$|\\\])") if display else (r"(?:\$|\\\()", r"(?:\$|\\\))")
-    return opening + r"\s*" + r"\s+".join(map(re.escape, inner.split())) + r"\s*" + closing
+    return opening + f"{_TEX_SPACE}?" + _TEX_SPACE.join(map(re.escape, inner.split())) + f"{_TEX_SPACE}?" + closing
+
+
+#: The space between two pieces of TeX as written, one line break at most,
+#: as a formula holds no blank line: in a quote, each line starts with the
+#: quote's markers, which the converter drops.
+_TEX_SPACE = r"(?:[^\S\n]+(?:\n(?:[^\S\n]|>)*)?|\n(?:[^\S\n]|>)*)"
+#: Code as :class:`_Lines` reads it: a span on one line as its :data:`_CODE`
+#: characters, all taken at once, one over several as written, and a block,
+#: on lines of its own, as nothing.
+_WRITTEN_CODE = rf"(?:{_CODE}++|`+[^`]*`+)?"
+#: A code span as the site's converter reads one, on one line: it opens at
+#: backticks not escaped and closes at as many with none around them.
+_CODE_SPAN = re.compile(r"(?<!\\)(`+)(.+?)(?<!`)\1(?!`)")
 
 
 def _typeset(tex: str) -> re.Pattern[str] | None:
@@ -483,16 +555,28 @@ def _typeset(tex: str) -> re.Pattern[str] | None:
     inner = tex.removeprefix("\\[").removesuffix("\\]").strip()
     if not inner:
         return None
-    first = re.escape(inner.splitlines()[0][:30])
+    # Its first line by the TeX in it: the converter turns a tab into spaces.
+    first = r"\s+".join(map(re.escape, inner.splitlines()[0][:30].split()))
     forms = [rf"{_DOLLARS}[\s>]*{first}[\s\S]*?\$\$", rf"\\\[[\s>]*{first}[\s\S]*?\\\]"]
     if environment := re.match(r"\\begin\{([^}\n]*)\}", inner):
         forms.append(first + r"[\s\S]*?\\end\{" + re.escape(environment[1]) + r"\}")
     return re.compile("|".join(forms))
 
 
-#: The markup around a character that the site prints without; an autolink's
-#: brackets included.
-_MARKUP = r"(?:\]\([^)\n]*\)|[\\*_`~\[\]<>])*"
+#: The characters of the markup the site prints without: emphasis, escapes,
+#: a link's brackets and an autolink's.
+_MARKUP = "\\*_`~[]<>"
+
+
+@lru_cache(maxsize=None)
+def _markup(excluded: str) -> str:
+    """A pattern for the markup written before a piece of a printed line,
+    a link's destination after its text included, with none of ``excluded``:
+    what the piece, or the pattern before it, can take."""
+
+    characters = "".join(character for character in _MARKUP if character not in excluded)
+    destination = r"\]\([^)\n]*\)|" if "]" in characters else ""
+    return f"(?:{destination}[{re.escape(characters)}])*"
 
 
 class _Layout(HTMLParser):
@@ -571,7 +655,7 @@ class _Layout(HTMLParser):
                     for offset, character in enumerate(line)
                     if character == _FORMULA
                 )
-                return _written(line, tex).pattern
+                return _written(line, tex)
             start = stop + 1
         return None
 
