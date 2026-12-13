@@ -12,13 +12,11 @@ After an initial burn-in assigning $m_0 \ge 1$ patients to each arm, for each su
 
 At $\gamma = 0$, $g_0(x, y) = y$ reduces to pure sequential estimation allocation; Hu and Zhang (2004) prove that larger $\gamma > 0$ tightens the asymptotic variance of $X_n$ around $\rho(\theta)$ under smoothness and strong consistency of $\hat{\theta}_n$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Neyman and Rosenberger optimal binary-trial allocations](neyman-and-rosenberger-optimal-allocation.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
