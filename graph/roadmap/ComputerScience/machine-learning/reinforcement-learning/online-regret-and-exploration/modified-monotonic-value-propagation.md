@@ -11,9 +11,8 @@ Modified Monotonic Value Propagation (MVP) is an optimistic model-based algorith
 **Episode $k = 1, \dots, K$.**
 
 1. The policy $\pi^k$ is greedy for the current estimates: $\pi^k_h(s) \in \arg\max_a Q_h(s, a)$.
-2. For $h = 1, \dots, H$: observe $s_h^k$, take $a_h^k = \pi^k_h(s_h^k)$, receive the reward $r_h^k$ and observe $s_{h+1}^k$. For $(s, a) = (s_h^k, a_h^k)$, add $1$ to the total visit count $N^{\mathrm{all}}_h(s, a)$, and add the transition to $s_{h+1}^k$, the reward $r_h^k$ and its square $(r_h^k)^2$ to the current batch of $(s, a, h)$.
-3. If after this step $N^{\mathrm{all}}_h(s, a)$ is a power of $2$, the batch of $(s, a, h)$ closes. With $N_h(s, a)$ the number of samples in the batch, set $\hat r_h(s, a)$ and $\hat\sigma_h(s, a)$ to the mean reward and the mean squared reward of the batch, and $\hat P_{s,a,h}(\tilde s)$ to the fraction of the batch's transitions that lead to $\tilde s$. Then empty the batch. Thus, when the count reaches $2^i$ with $i \ge 1$, the estimates use only the visits numbered $2^{i-1} + 1, \dots, 2^i$, and at the first visit they use that visit alone.
-4. If some batch closed during the episode, recompute the estimates after its $H$ steps: set $V_{H+1} \equiv 0$ and, for $h = H, H - 1, \dots, 1$ and every pair $(s, a)$, with $n = \max\{N_h(s, a), 1\}$ and $L = \log(1/\delta')$,
+2. For $h = 1, \dots, H$: observe $s_h^k$, take $a_h^k = \pi^k_h(s_h^k)$, receive the reward $r_h^k$ and observe $s_{h+1}^k$. For $(s, a) = (s_h^k, a_h^k)$, add $1$ to the total visit count $N^{\mathrm{all}}_h(s, a)$, and add the transition to $s_{h+1}^k$, the reward $r_h^k$ and its square $(r_h^k)^2$ to the current batch of $(s, a, h)$. Then, still within step $h$, if $N^{\mathrm{all}}_h(s, a)$ is now a power of $2$, the batch of $(s, a, h)$ closes. With $N_h(s, a)$ the number of samples in the batch, set $\hat r_h(s, a)$ and $\hat\sigma_h(s, a)$ to the mean reward and the mean squared reward of the batch, and $\hat P_{s,a,h}(\tilde s)$ to the fraction of the batch's transitions that lead to $\tilde s$. Then empty the batch. Thus, when the count reaches $2^i$ with $i \ge 1$, the estimates use only the visits numbered $2^{i-1} + 1, \dots, 2^i$, and at the first visit they use that visit alone.
+3. If some batch closed during the episode, recompute the estimates after its $H$ steps: set $V_{H+1} \equiv 0$ and, for $h = H, H - 1, \dots, 1$ and every pair $(s, a)$, with $n = \max\{N_h(s, a), 1\}$ and $L = \log(1/\delta')$,
 
     $$
     b_h(s, a) = c_1 \sqrt{\frac{\mathbb{V}(\hat P_{s,a,h}, V_{h+1})\, L}{n}} + c_2 \sqrt{\frac{\big(\hat\sigma_h(s, a) - \hat r_h(s, a)^2\big) L}{n}} + c_3 \frac{H L}{n},
@@ -23,16 +22,20 @@ Modified Monotonic Value Propagation (MVP) is an optimistic model-based algorith
     Q_h(s, a) = \min\big\{\hat r_h(s, a) + \langle \hat P_{s,a,h}, V_{h+1} \rangle + b_h(s, a),\ H\big\}, \qquad V_h(s) = \max_{a} Q_h(s, a).
     $$
 
-Before the first batch of $(s, a, h)$ closes, its estimates are not set by the algorithm. Following the source, $\hat P_{s,a,h}$ is then the uniform vector $\frac{1}{S}\mathbf{1}$ (the source's 0-th batch); this page also takes $\hat r_h(s, a) = \hat\sigma_h(s, a) = 0$ and $b_h(s, a)$ given by the bonus formula with $n = 1$, so that $b_h(s, a) \ge c_3 H \log(1/\delta') \ge H$ and $Q_h(s, a) = H = \min\{\hat r_h(s, a) + \langle \hat P_{s,a,h}, V_{h+1}\rangle + b_h(s, a),\ H\}$, consistent with the initialization. The source leaves $\hat r$, $\hat\sigma$ and $b$ unset there; the inequality $Q_h(s, a) \le \hat r_h(s, a) + \langle \hat P_{s,a,h}, V_{h+1}\rangle + b_h(s, a)$ used in the analysis needs some such convention before the first update.
+Before the first batch of $(s, a, h)$ closes, $\hat P_{s,a,h}$ is the uniform vector $\frac{1}{S}\mathbf{1}$ (the source's 0-th batch), $\hat r_h(s, a) = \hat\sigma_h(s, a) = 0$, and $b_h(s, a)$ is given by the bonus formula with $n = 1$, so that $b_h(s, a) \ge c_3 H \log(1/\delta') \ge H$ and $Q_h(s, a) = H = \min\{\hat r_h(s, a) + \langle \hat P_{s,a,h}, V_{h+1}\rangle + b_h(s, a),\ H\}$, consistent with the initialization.
 
 For the analysis, $\hat P^k_{s,a,h}$, $\hat r^k_h(s, a)$, $\hat\sigma^k_h(s, a)$, $b^k_h(s, a)$, $Q^k_h$ and $V^k_h$ denote these quantities before episode $k$. $N^k_h(s, a)$ denotes the size of the latest closed batch of $(s, a, h)$ before episode $k$, and $1$ if $(s, a, h)$ has not been visited.
 
-The doubling rule changes the estimates of each triple at most $1 + \log_2 K$ times, at visit counts $1, 2, 4, \dots, K$. The modification of the original Monotonic Value Propagation of Zhang, Ji and Du is that a batch closing at count $2^i$ uses only its latest $2^{i-1}$ samples, not all $2^i$.
+The doubling rule changes the estimates of each triple at most $1 + \log_2 K$ times, at visit counts $1, 2, 4, \dots, K$. The modification of the original Monotonic Value Propagation, which the source credits to Z. Zhang, X. Ji and S. S. Du, "Is reinforcement learning more difficult than bandits? A near-optimal algorithm escaping the curse of horizon", Conference on Learning Theory (2021), is that a batch closing at count $2^i$ uses only its latest $2^{i-1}$ samples, not all $2^i$ (Remark 1).
 
 ## Depends on
 
 - [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
 - [Online episodic learning and regret](online-episodic-learning-and-regret.md)
+
+## Proof depends on
+
+None.
 
 ## Background
 
@@ -40,4 +43,4 @@ The doubling rule changes the estimates of each triple at most $1 + \log_2 K$ ti
 
 ## Sources
 
-- Z. Zhang, Y. Chen, J. D. Lee and S. S. Du, "Settling the Sample Complexity of Online Reinforcement Learning", *Journal of the ACM* (2025), doi:10.1145/3733592, read in the accepted version arXiv:2307.13586v4, numbering of v4, numbering of v4: Section 2 with Assumption 1 (the environment), Section 3, Algorithm 1 with the bonus (19) and the update (20), and Remark 1 (the modification); the variance notation (13); the iterates listed at the start of Section 4, with the uniform 0-th batch $\hat P^{(0)}_{s,a,h}$; and the convention, stated before Section 2, that $K$ is a power of $2$. [arXiv](https://arxiv.org/abs/2307.13586v4)
+- Z. Zhang, Y. Chen, J. D. Lee and S. S. Du, "Settling the Sample Complexity of Online Reinforcement Learning", *Journal of the ACM* (2025), doi:10.1145/3733592, read in the accepted version arXiv:2307.13586v4, numbering of v4: Section 2 with Assumption 1 (the environment), Section 3, Algorithm 1 with the bonus (19) and the update (20), and Remark 1 (the modification); the variance notation (13); the iterates listed at the start of Section 4, with the uniform 0-th batch $\hat P^{(0)}_{s,a,h}$; and the convention, stated before Section 2, that $K$ is a power of $2$. [arXiv](https://arxiv.org/abs/2307.13586v4)

@@ -10,7 +10,7 @@ $$
 T_5 = \sum_{k,h} \mathbb{V}\big(\hat P^k_{s,a,h}, V^k_{h+1}\big), \qquad T_6 = \sum_{k,h} \mathbb{V}\big(P_{s,a,h}, V^k_{h+1}\big).
 $$
 
-Suppose that $K \ge BSAH$. Then with probability at least $1 - 15SAH^2K^2\delta'$,
+Suppose that $K \ge 2$ and $K \ge BSAH$. Then with probability at least $1 - 15SAH^2K^2\delta'$,
 
 $$
 T_2 \le 61\sqrt{2SAH(\log_2 K)\log(1/\delta')\, T_5} + 8\sqrt{SAH^3K(\log_2 K)\log(1/\delta')} + 151SAH^2(\log_2 K)\log(1/\delta'),
@@ -20,15 +20,13 @@ $$
 |T_3| \le \sqrt{8T_6\log(1/\delta')} + 3H\log(1/\delta'), \qquad |T_4| \le 6\sqrt{2SAH^3K(\log_2 K)\log(1/\delta')} + 55SAH^2(\log_2 K)\log(1/\delta').
 $$
 
-The source states these bounds as its Lemma 10 inside the proof of its Theorem 1, where $K \ge BSAH$ is in force (31); the hypothesis is stated here for that reason.
-
 ## Expansion
 
 This node states a precise result. A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
 
 - Proof prerequisite: Lemma 21 of the source, the reward-estimation bound: with probability at least $1 - 2SAHK\delta'$, $\sum_{k,h} |\hat r^k_h(s^k_h, a^k_h) - r_h(s^k_h, a^k_h)| \le 4\sqrt{2SAH^2(\log_2 K)\log(1/\delta')}\sqrt{\sum_{k,h} r_h(s^k_h, a^k_h)} + 52SAH^2(\log_2 K)\log(1/\delta')$ and $\sum_{k,h} \hat r^k_h(s^k_h, a^k_h) \le 2\sum_{k,h} r_h(s^k_h, a^k_h) + 60SAH^2(\log_2 K)\log(1/\delta')$.
 - Proof prerequisite: The empirical Bernstein inequality of Maurer and Pontil (2009), Theorem 4, which the source quotes as its Lemma 19, for i.i.d. $Z, Z_1, \dots, Z_n$ in $[0, 1]$ with $n \ge 2$. The variance terms agree: the source writes $\sqrt{2\hat V_n \log(2/\delta)/(n-1)}$ with the empirical variance $\hat V_n = \frac{1}{n}\sum_i (Z_i - \bar Z)^2$, and Theorem 4 writes $\sqrt{2V_n \ln(2/\delta)/n}$ with the unbiased sample variance $V_n = \frac{1}{n(n-1)}\sum_{i<j}(Z_i - Z_j)^2$, and $\hat V_n/(n-1) = V_n/n$. The difference is that Theorem 4 bounds $\mathbb{E}Z - \frac{1}{n}\sum_i Z_i$ from above, one-sided, while Lemma 19 bounds its absolute value at the same level $\delta$. A two-sided form follows by applying Theorem 4 to $Z$ and to $1 - Z$, with probability at least $1 - 2\delta$, or at level $\delta$ with $\ln(4/\delta)$ in place of $\ln(2/\delta)$; a page should state that form and check that it gives what the source's proof uses.
-- Proof prerequisite: Freedman's inequality in the form of Lemma 15 of the source, for a martingale $(M_n)$ with $M_0 = 0$ and increments bounded by $c$: $\Pr\big[|M_n| \ge 2\sqrt{2}\sqrt{\mathrm{Var}_n \log(1/\delta)} + 2\sqrt{\epsilon\log(1/\delta)} + 2c\log(1/\delta)\big] \le 2(\log_2(nc^2/\epsilon) + 1)\delta$, with $\mathrm{Var}_n$ the predictable quadratic variation; the source refers to Lemma 11 of Zhang, Zhou and Ji (2021) for its proof. As printed the right side is negative when $\epsilon > 2nc^2$, so a page should restrict $\epsilon$, for instance to $0 < \epsilon \le nc^2$. The graph's Freedman page is stated for processes with discrete steps, which covers the transition terms but not the reward terms, whose distributions on $[0, H]$ are arbitrary.
+- Proof prerequisite: Freedman's inequality in the form of Lemma 15 of the source, for a martingale $(M_n)$ with $M_0 = 0$ and increments bounded by $c$: $\Pr\big[|M_n| \ge 2\sqrt{2}\sqrt{\mathrm{Var}_n \log(1/\delta)} + 2\sqrt{\epsilon\log(1/\delta)} + 2c\log(1/\delta)\big] \le 2(\log_2(nc^2/\epsilon) + 1)\delta$, with $\mathrm{Var}_n$ the predictable quadratic variation; for its proof the source refers to Lemma 11 of Z. Zhang, Y. Zhou and X. Ji, "Model-free reinforcement learning: from clipped pseudo-regret to sample complexity", International Conference on Machine Learning (2021), 12653–12662, as listed in the source's references. As printed the right side is negative when $\epsilon > 2nc^2$, so a page should restrict $\epsilon$, for instance to $0 < \epsilon \le nc^2$. The graph's Freedman page is stated for processes with discrete steps, which covers the transition terms but not the reward terms, whose distributions on $[0, H]$ are arbitrary.
 
 ## Depends on
 

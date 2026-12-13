@@ -18,6 +18,10 @@ This node states a precise result. A good expansion adds a page for each pending
 - [Modified Monotonic Value Propagation](modified-monotonic-value-propagation.md)
 - [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Z. Zhang, Y. Chen, J. D. Lee and S. S. Du, "Settling the Sample Complexity of Online Reinforcement Learning", *Journal of the ACM* (2025), doi:10.1145/3733592, read in the accepted version arXiv:2307.13586v4, numbering of v4, Lemma 8 and its proof (Appendix C.1, with the claim (63)), the values (14) and (15), and Lemma 19 (Appendix A). [arXiv](https://arxiv.org/abs/2307.13586v4)
