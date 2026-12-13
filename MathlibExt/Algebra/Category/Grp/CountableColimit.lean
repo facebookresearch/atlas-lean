@@ -61,9 +61,9 @@ theorem countable_filteredColimit {J : Type u} [SmallCategory J] [IsFilteredOrEm
 For homomorphisms $A\to B\to D$ exact at $B$, if $A$ and $D$ are countable then so is
 $B$. Neither end map has to be injective or surjective.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.3, Exercise 19, p. 259, poses the countability problem for
-homology; this exact-sequence criterion used in the calculation is derived here. -/
+Source: Derived here for the countability problem posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
+§3.3, Exercise 19, p. 259. -/
 theorem countable_middle (S : ShortComplex AddCommGrpCat.{u}) (h : S.Exact)
     [Countable S.X₁] [Countable S.X₃] : Countable S.X₂ := by
   let g := S.g.hom
