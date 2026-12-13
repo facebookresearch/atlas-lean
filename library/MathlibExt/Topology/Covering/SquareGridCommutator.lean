@@ -30,11 +30,13 @@ abbrev Rose :=
   (CyclicWedgeCover.base (0 : T) : Set (T × T))
 
 /-- The point $(0,0)$ of `Rose`. -/
+@[expose]
 def hub : Rose :=
   ⟨(0, 0), .inl rfl⟩
 
 /-- The inclusions of the two coordinate circles into `Rose`: $x\mapsto(x,0)$ for `false` and
 $x\mapsto(0,x)$ for `true`. -/
+@[expose]
 def axis : Bool → C(T, Rose)
   | false =>
     ⟨CyclicWedgeCover.baseCircle 0, (continuous_id.prodMk continuous_const).subtype_mk _⟩
@@ -58,6 +60,7 @@ lemma petal_at (i : Bool) (t : I) : petal i t = axis i (t.val : T) :=
   congrArg (axis i) (turn_at t)
 
 /-- The class of `petal i` in the fundamental group of `Rose` at `hub`. -/
+@[expose]
 def positive (i : Bool) : FundamentalGroup Rose hub :=
   FundamentalGroup.fromPath (.mk (petal i))
 
