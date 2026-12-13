@@ -51,7 +51,9 @@ the plane.
 
 Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§22, Problem 22.5(1–5), printed p. 120. -/
+§22, Problem 22.5(1–5), printed p. 120, for the segment $I=[0,1]$, the disk $D^2$, the square
+$I^2$ and a union of several segments with a common endpoint. Arbitrary, possibly degenerate,
+segments and tips are derived here. -/
 theorem planar_models {ι : Type*} [Finite ι] [Nonempty ι] (a b : ℂ) (v : ι → ℂ) :
     Nonempty (planeQuot[segment ℝ a b] ≃ₜ ℂ) ∧
     Nonempty (planeQuot[closedBall (0 : ℂ) 1] ≃ₜ ℂ) ∧
