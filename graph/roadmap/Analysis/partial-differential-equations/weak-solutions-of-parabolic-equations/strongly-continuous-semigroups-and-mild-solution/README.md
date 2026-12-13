@@ -7,6 +7,7 @@
 - [Generator of an operator family at a vector](has-generator-at.md)
 - [Domain of the generator](generator-domain.md)
 - [The generator of an exponential semigroup](has-generator-at-exp.md)
+- [Generators from transition probabilities at a symmetric random time](generators-from-transition-probabilities-at-a-random-time.md)
 
 ## Is C0 Semigroup
 
