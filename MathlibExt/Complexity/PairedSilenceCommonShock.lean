@@ -16,9 +16,9 @@ namespace MathlibExt.Probability
 open Set
 
 /-- **Two exposure lengths separate shared arrivals from correlated detector outages.**
-For a unit exposure let $x,y$ be marginal silence probabilities and $z$ the simultaneous
+For a unit exposure let $x,y\in(0,1)$ be marginal silence probabilities and $z$ the simultaneous
 silence probability. Independent Poisson increments square each of these for a double
-exposure. Detector availabilities $a,b$ have joint probability $h$ and are independent
+exposure. Detector availabilities $a,b>0$ have joint probability $h>0$ and are independent
 of the arrivals, but they need not be independent of each other. Individual and joint
 hit readings at the two exposures identify $x,y,z,a,b,h$. This includes common-shock
 models where $xy\le z\le\min(x,y)$, without observing either detector on empty runs.
