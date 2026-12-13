@@ -1,11 +1,15 @@
 # Transfer of expansions at several dominant singularities
 
-Let $F$ be holomorphic on $|z|<\rho$, where $0<\rho<\infty$, and suppose that its singularities on $|z|=\rho$ are the distinct points $\xi_1,\ldots,\xi_q$, with $q\ge1$. Suppose $F$ is star-continuable through those points on the indented disc $U=\bigcap_{j=1}^q\xi_jD$ for one Delta domain $D$ at $1$.
-
-For each $j$, let $A_j$ be a finite complex linear combination of the models $M_{a,b}$. Take one common remainder model $M_{u,v}$. Write $\mathcal E$ for either $O$ or $o$, consistently at every singularity and in the conclusion. Assume
+Let $0<\rho<\infty$, let $q\ge1$, and let $F$ be star-continuable through $\xi_1,\ldots,\xi_q$ on
 
 $$
-F(z)-A_j(z/\xi_j)=\mathcal E\bigl(M_{u,v}(z/\xi_j)\bigr)
+U=\bigcap_{j=1}^q\xi_jD_{R,\theta}.
+$$
+
+For each $j$, let $A_j$ be a finite complex linear combination of the models $M_{a,b}$. Take one common remainder model $M_{u,v}$. Assume
+
+$$
+F(z)-A_j(z/\xi_j)=O\bigl(M_{u,v}(z/\xi_j)\bigr)
 \qquad(z\longrightarrow\xi_j,\ z\in U)
 $$
 
@@ -13,7 +17,7 @@ for every $j$. Then the ordinary Taylor coefficients at zero satisfy
 
 $$
 [z^n]F(z)=\sum_{j=1}^q\xi_j^{-n}[w^n]A_j(w)
-+\mathcal E\bigl(\rho^{-n}n^{\operatorname{Re}u-1}(\log n)^{\operatorname{Re}v}\bigr)
++O\bigl(\rho^{-n}n^{\operatorname{Re}u-1}(\log n)^{\operatorname{Re}v}\bigr)
 \qquad(n\longrightarrow\infty).
 $$
 
@@ -32,4 +36,4 @@ All errors are measured in modulus. Each factor $\xi_j^{-n}$ retains both phase 
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VI.5, Theorem VI.5 and the little-o variant immediately after it, pp. 398–399](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VI.5, Theorem VI.5 and its proof, pp. 398–399](https://ac.cs.princeton.edu/home/AC.pdf).
