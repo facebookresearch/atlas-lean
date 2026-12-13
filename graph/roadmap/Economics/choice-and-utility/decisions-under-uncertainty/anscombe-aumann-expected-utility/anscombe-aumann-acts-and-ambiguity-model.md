@@ -19,7 +19,6 @@ The Anscombe–Aumann framework models uncertainty by acts that map states of th
 ## Depends on
 
 - [Rational preference relation](../../preference-relations-and-choice/preference.md)
-- [Utility representation of a preference](../../ordinal-utility-representation/represents.md)
 
 ## Sources
 

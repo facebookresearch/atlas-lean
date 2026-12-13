@@ -24,6 +24,7 @@ In that case $C$ is unique and $U$ is unique up to a positive affine transformat
 
 ## Expansion
 
+- Bridging to Herstein–Milnor: on any convex set where Archimedean continuity and independence hold, derive mixture continuity and preservation of indifference under $\tfrac12$-mixing before applying the mixture-space theorem.
 - Restrict $\succsim$ to constant acts and apply the mixture-space theorem to obtain $U$; normalize so that $U(\Delta(X))$ contains $[-1, 1]$.
 - Define $I(U \circ f)$ as the utility of a constant act indifferent to $f$, and show that $I$ extends to a monotone, positively homogeneous, constant-additive, superadditive functional on $B_0(\Sigma)$.
 - For each $\varphi \in B_0(\Sigma)$ separate with the Hahn–Banach theorem to get a finitely additive $P$ with $\int \varphi\,dP = I(\varphi)$ and $\int \psi\,dP \ge I(\psi)$ for all $\psi$; take $C$ to be the weak\*-closed convex set of all such $P$ and prove uniqueness by separation.

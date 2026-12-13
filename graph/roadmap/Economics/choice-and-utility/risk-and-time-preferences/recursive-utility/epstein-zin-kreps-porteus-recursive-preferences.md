@@ -31,10 +31,12 @@ $$\alpha\,\delta_{(z,d)} + (1-\alpha)\,\delta_{(z,d')} \succsim_t \delta_{(z,\ \
 ## Proof depends on
 
 - [Herstein–Milnor mixture-space theorem](../../von-neumann-morgenstern-expected-utility-theorem/herstein-milnor-mixture-space-theorem.md)
+- [Banach's fixed-point theorem: existence](../../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point-is-fixed-pt.md)
+- [Banach's fixed-point theorem: uniqueness](../../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point-unique.md)
 
 ## Expansion
 
-- Part 1: apply the mixture-space theorem to each $\succsim_t$ on $D_t$ to get $U_t$, then use KP4 to show that $U_t(z, d)$ depends on $d$ only through $E_d[U_{t+1}]$, strictly increasingly, which defines $u_t$.
+- Part 1: derive mixture continuity and $\tfrac12$-independence on $D_t$ from KP1–KP3 (Archimedean continuity and strict independence), apply the mixture-space theorem to each $\succsim_t$ on $D_t$ to get $U_t$, then use KP4 to show that $U_t(z, d)$ depends on $d$ only through $E_d[U_{t+1}]$, strictly increasingly, which defines $u_t$.
 - Part 2: compare $\alpha u_t(z, a) + (1-\alpha) u_t(z, b)$ with $u_t(z, \alpha a + (1-\alpha) b)$, using that $I_{t+1}$ is convex because expectation is affine in the lottery.
 - Part 3: show that the right-hand side defines a monotone, subhomogeneous operator on continuous functions $D \to C$ that is a contraction for the Thompson metric, apply Banach's fixed point theorem, and show that every positive continuous fixed point takes values in $C$.
 

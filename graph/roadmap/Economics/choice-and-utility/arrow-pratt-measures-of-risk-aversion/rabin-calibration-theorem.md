@@ -1,8 +1,8 @@
 # Rabin's calibration theorem
 
-If an expected-utility maximizer with increasing, strictly concave utility of wealth turns down a small favorable 50-50 gamble at every wealth level, then the same person turns down 50-50 gambles with a moderate loss and very large gains.
+If an expected-utility maximizer with strictly increasing, concave utility of wealth turns down a small favorable 50-50 gamble at every wealth level, then the same person turns down 50-50 gambles with a moderate loss and very large gains.
 
-**Setting.** Wealth is a real number $w$, and the decision maker evaluates a gamble by the expected value of a twice differentiable utility of final wealth $u\colon \mathbb{R} \to \mathbb{R}$ with $u' \gt 0$ and $u'' \lt 0$. For $\ell, g \gt 0$, the *50-50 gamble lose $\ell$, gain $g$* at wealth $w$ yields final wealth $w - \ell$ or $w + g$ with probability $1/2$ each, and it is *rejected* at $w$ if $\tfrac12 u(w - \ell) + \tfrac12 u(w + g) \lt u(w)$.
+**Setting.** Wealth is a real number $w$, and the decision maker evaluates a gamble by the expected value of a strictly increasing, concave utility of final wealth $u\colon \mathbb{R} \to \mathbb{R}$. For $\ell, g \gt 0$, the *50-50 gamble lose $\ell$, gain $g$* at wealth $w$ yields final wealth $w - \ell$ or $w + g$ with probability $1/2$ each, and it is *rejected* at $w$ if $\tfrac12 u(w - \ell) + \tfrac12 u(w + g) \lt u(w)$.
 
 **Theorem (Rabin 2000, Appendix).** Let $0 \lt \ell \lt g \le 2\ell$, and suppose that the 50-50 gamble lose $\ell$, gain $g$ is rejected at every $w \in \mathbb{R}$. Let $k$ and $m$ be positive integers with
 

@@ -29,6 +29,7 @@ In that case $W^{+}$ and $W^{-}$ are unique and $v$ is unique up to multiplicati
 
 ## Proof depends on
 
+- [Additive representation on rank-ordered sets](wakker-additive-representation-rank-ordered-sets.md)
 - [Utility representation of a preference](../../ordinal-utility-representation/represents.md)
 
 ## Expansion

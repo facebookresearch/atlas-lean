@@ -21,6 +21,7 @@ In that case $P$ is unique and $U$ is unique up to a positive affine transformat
 
 ## Expansion
 
+- Bridging to Herstein–Milnor: on any convex set where Archimedean continuity and independence hold, derive mixture continuity and preservation of indifference under $\tfrac12$-mixing before applying the mixture-space theorem.
 - Apply the mixture-space theorem on the convex set $\mathcal{F}$ to get an affine $V\colon \mathcal{F} \to \mathbb{R}$ representing $\succsim$, and let $U$ be its restriction to constant acts.
 - Use monotonicity and independence to show $V(f) = I(U \circ f)$ for a monotone, additive, normalized functional $I$ on $\{U \circ f : f \in \mathcal{F}\}$.
 - Extend $I$ to a positive normalized linear functional on $B_0(\Sigma)$ and read off $P(A) = I(\mathbf{1}_A)$; uniqueness follows from uniqueness of affine representations.

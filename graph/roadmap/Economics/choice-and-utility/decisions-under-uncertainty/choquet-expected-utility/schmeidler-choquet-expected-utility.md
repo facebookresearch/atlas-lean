@@ -24,6 +24,7 @@ Requiring independence only among comonotonic acts is equivalent to ranking acts
 
 ## Expansion
 
+- Bridging to Herstein–Milnor: on any convex set where Archimedean continuity and independence hold, derive mixture continuity and preservation of indifference under $\tfrac12$-mixing before applying the mixture-space theorem.
 - Obtain $U$ from the mixture-space theorem on constant acts, and on the convex hull of each act and the constant acts, whose elements are pairwise comonotonic, apply the mixture-space theorem to get an affine representation agreeing with $U$ on constants.
 - Glue these representations into a functional $I$ on simple $\Sigma$-measurable functions that is monotone and additive on comonotonic pairs, and show that such a functional is the Choquet integral with respect to $\nu(A) = I(\mathbf{1}_A)$.
 - For part 2, extend $I$ by sup-norm continuity to bounded $\Sigma$-measurable functions, and show that uncertainty aversion is equivalent to quasiconcavity of the extended functional, which is equivalent to convexity of $\nu$.
