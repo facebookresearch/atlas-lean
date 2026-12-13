@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Topology.Quotient.DiskSymmetry.Models
 public import Mathlib.Analysis.InnerProductSpace.ProdL2
+import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 import Mathlib.Tactic
 
 /-!
@@ -17,7 +18,7 @@ import Mathlib.Tactic
 -/
 
 public noncomputable section
-open Set Metric Function Complex
+open Set Metric Function Complex Filter Bornology
 open scoped ComplexConjugate
 namespace Topology.DiskSymmetry
 variable {E : Type*} [NormedAddCommGroup E]
@@ -43,18 +44,32 @@ lemma inPlane_onto (f : ℂ → ℂ) (hf : Continuous f) (hn : ∀ z, ‖f z‖ 
   exact ⟨⟨WithLp.toLp 2 (y.val.fst, z), replace_mem y ((hn z).symm.trans (congrArg norm e))⟩,
     Subtype.ext ((WithLp.equiv 2 _).injective (Prod.ext rfl e))⟩
 
-private lemma squareSum_proper [NormedSpace ℝ E] [ProperSpace E] : ProperSpace V :=
-  (WithLp.prod_lipschitzWith_ofLp 2 E ℂ).properSpace
-    (WithLp.prodContinuousLinearEquiv 2 ℝ E ℂ).toHomeomorph.isProperMap
+private lemma plane_proper (f : ℂ → ℂ) (hc : Continuous f)
+    (hn : ∀ z, ‖f z‖ = ‖z‖) :
+    IsProperMap f := by
+  apply isProperMap_iff_tendsto_cocompact.mpr
+  refine ⟨hc, ?_⟩
+  rw [← cobounded_eq_cocompact, ← tendsto_norm_atTop_iff_cobounded]
+  simpa only [hn] using (tendsto_norm_cobounded_atTop (E := ℂ))
+private lemma properInPlane (f : ℂ → ℂ) (hc : Continuous f)
+    (hn : ∀ z, ‖f z‖ = ‖z‖) :
+    IsProperMap (inPlane (E := E) f hc hn) := by
+  have raw : IsProperMap (Prod.map (id : E → E) f) := isProperMap_id.prodMap (plane_proper f hc hn)
+  let e := WithLp.homeomorphProd 2 E ℂ; let v : B → V := Subtype.val
+  have inc : IsProperMap v := isClosed_closedBall.isProperMap_subtypeVal
+  apply isProperMap_of_comp_of_inj (inPlane f hc hn).continuous (g := v)
+    continuous_subtype_val _ Subtype.val_injective
+  exact (e.symm.isProperMap.comp (raw.comp e.isProperMap)).comp inc
 
 -- The quotient by the full orbit relation; no free-action hypothesis at the fixed axis.
-private def byKernel {X Y : Type*} [TopologicalSpace X] [CompactSpace X] [TopologicalSpace Y]
-    [T2Space Y] (r : X → X → Prop) (f : C(X, Y)) (ho : Surjective f)
+private def byKernel {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    (r : X → X → Prop) (f : C(X, Y)) (hf : IsProperMap f) (ho : Surjective f)
     (ker : ∀ x y, f x = f y ↔ r x y) : Quot r ≃ₜ Y :=
-  present r f ho (fun x y => (ker x y).mpr) (fun x y h => Quot.sound ((ker x y).mp h))
+  (Homeomorph.Quot.congrRight fun x y => (ker x y).symm).trans
+    (hf.isClosedMap.isQuotientMap f.continuous ho).homeomorph
 
 /-- **Cyclic rotations in one coordinate plane have a ball as orbit space.**
-In the closed unit ball of the square-sum of a proper real normed space $E$ and $\mathbb C$,
+In the square-sum closed unit ball of a normed additive commutative group $E$ and $\mathbb C$,
 keep the $E$ coordinate fixed and identify the complex coordinates under a rotation of order
 $n\ge1$. The quotient is homeomorphic to the same ball. The forward map preserves the transverse
 coordinate and the complex radius and multiplies the complex argument by $n$.
@@ -62,22 +77,21 @@ coordinate and the complex radius and multiplies the complex argument by $n$.
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §22, Problems 22.9 and 22.10, printed p. 121. The latter asks for a generalization. -/
-def cyclicBall [NormedSpace ℝ E] [ProperSpace E] {n : ℕ} (hn : n ≠ 0) {ζ : ℂ}
+def cyclicBall {n : ℕ} (hn : n ≠ 0) {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ n) :
     Quot (fun x y : B => x.val.fst = y.val.fst ∧ ∃ j < n, y.val.snd = ζ ^ j * x.val.snd) ≃ₜ B := by
-  have := squareSum_proper (E := E)
   let f := inPlane (E := E) (angular n) (continuous_angular n) (norm_angular n)
-  refine byKernel _ f (inPlane_onto _ _ _ (angular_onto hn)) ?_; intro x y
+  refine byKernel _ f (properInPlane ..) (inPlane_onto _ _ _ (angular_onto hn)) ?_; intro x y
   rw [← angular_fiber hn hζ]; constructor
   · intro e; have he := congrArg (fun p : B => WithLp.ofLp p.val) e
     change (x.val.fst, angular n x.val.snd) = (y.val.fst, angular n y.val.snd) at he
     exact (Prod.mk.inj he)
   · intro e; exact Subtype.ext ((WithLp.equiv 2 _).injective (Prod.ext e.1 e.2))
 
-lemma cyclic_read [NormedSpace ℝ E] [ProperSpace E] {n : ℕ} (hn : n ≠ 0) {ζ : ℂ}
+lemma cyclic_read {n : ℕ} (hn : n ≠ 0) {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ n) (x : B) : (cyclicBall hn hζ (Quot.mk _ x)).val =
       WithLp.toLp 2 (x.val.fst, angular n x.val.snd) := by
-  simp only [cyclicBall, byKernel, present_read]; rfl
+  rfl
 
 local notation "HB" => {p : B // 0 ≤ Complex.im (WithLp.snd (Subtype.val p))}
 
@@ -94,29 +108,33 @@ private lemma ontoHalf {n : ℕ} (hn : n ≠ 0) : Surjective (intoHalf (E := E) 
   exact Prod.ext rfl ((congrArg fold eq).trans (fold_fixed y.property))
 
 /-- **Allowing conjugation as well as finite rotation gives a transverse half-ball.**
-In the closed ball of the square-sum of a proper real normed space $E$ and $\mathbb C$, fix the
-$E$ coordinate. Identify the points with complex coordinates $z$, $\zeta^j z$ or
+In the square-sum closed unit ball of a normed additive commutative group $E$ and $\mathbb C$,
+fix the $E$ coordinate. Identify the points with complex coordinates $z$, $\zeta^j z$ or
 $\zeta^j\overline z$, for a primitive $n$th root and $n\ge1$. The orbit space is homeomorphic to
 the closed half-ball cut out by nonnegative imaginary coordinate.
 
 Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §22, Problems 22.9 and 22.10, printed p. 121. The latter asks for a generalization. -/
-def transverseHalf [NormedSpace ℝ E] [ProperSpace E] {n : ℕ} (hn : n ≠ 0) {ζ : ℂ}
+def transverseHalf {n : ℕ} (hn : n ≠ 0) {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ n) : Quot (fun x y : B => x.val.fst = y.val.fst ∧
       ((∃ j < n, y.val.snd = ζ ^ j * x.val.snd) ∨ (∃ j < n, y.val.snd = ζ ^ j * conj x.val.snd))) ≃ₜ
       HB := by
-  have := squareSum_proper (E := E)
-  refine byKernel _ (intoHalf n) (ontoHalf hn) ?_; intro x y; rw [← folded_fiber hn hζ]; constructor
+  have hp : IsProperMap (intoHalf (E := E) n) :=
+    isProperMap_of_comp_of_inj (intoHalf n).continuous continuous_subtype_val
+      (properInPlane (fold ∘ angular n) (fold_continuous.comp (continuous_angular n))
+        (fun z => (fold_norm _).trans (norm_angular n z))) Subtype.val_injective
+  refine byKernel _ (intoHalf n) hp (ontoHalf hn) ?_
+  intro x y; rw [← folded_fiber hn hζ]; constructor
   · intro eq; have h := congrArg (fun p : HB => WithLp.ofLp p.val.val) eq
     change (x.val.fst, fold (angular n x.val.snd)) = (y.val.fst, fold (angular n y.val.snd)) at h
     exact Prod.mk.inj h
   · intro h; exact Subtype.ext (Subtype.ext ((WithLp.equiv 2 _).injective (Prod.ext h.1 h.2)))
 
-lemma transverse_read [NormedSpace ℝ E] [ProperSpace E] {n : ℕ} (hn : n ≠ 0) {ζ : ℂ}
+lemma transverse_read {n : ℕ} (hn : n ≠ 0) {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ n) (x : B) : (transverseHalf hn hζ (Quot.mk _ x)).val.val =
     WithLp.toLp 2 (x.val.fst, fold (angular n x.val.snd)) := by
-  simp only [transverseHalf, byKernel, present_read]; rfl
+  rfl
 
 def transverseRound [NormedSpace ℝ E] : HB ≃ₜ B := by
   let l := Complex.imCLM.comp (WithLp.sndL 2 ℝ E ℂ)
