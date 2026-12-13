@@ -28,7 +28,7 @@ The gate completion is local. Defined here. -/
 def Fits {I : Type*} (S : Finset I) (g h : I → I) := Involutive h ∧ ∀ i ∈ S,h i=g i
 
 /-- **The untouched configurations carry exactly the free involution in a completed table.**
-Tested inputs must have distinct outputs, and every tested output that is itself a
+On a finite set, tested inputs must have distinct outputs, and every tested output that is itself a
 tested input must point back to its partner. These conditions suffice. Writing $U$
 for the complement of the tested inputs and their reported outputs, every involution
 on $U$ extends uniquely to the whole table. A compatible table is uniquely determined
