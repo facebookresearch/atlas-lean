@@ -16,6 +16,7 @@
 - [Quadratic form of the square of a symmetric operator as a weighted sum](second-moment-eq-weighted-sum.md)
 - [Quadratic form of the inverse as a weighted sum of reciprocal eigenvalues](inv-rayleigh-eq-weighted-sum-div.md)
 - [Operator variance as weighted squared deviation of eigenvalues](variance-eq-weighted-sum-sq.md)
+- [Positive operators from relative variance readings](positive-operators-from-relative-variance-readings.md)
 - [Bhatia–Davis inequality for symmetric operators](bhatia-davis-inequality.md)
 - [Popoviciu's inequality for symmetric operators](popoviciu-inequality.md)
 - [Kantorovich's inequality for symmetric operators](kantorovich-inequality.md)
