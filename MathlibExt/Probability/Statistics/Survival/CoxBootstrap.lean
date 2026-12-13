@@ -618,6 +618,21 @@ theorem tendstoInMeasure_bootMeanVec_sub {E : Type*} [NormedAddCommGroup E]
 
 variable {t : Fin k → ℝ} {c : Fin q → ℝ}
 
+/-- If, for all large `n`, `f n` and `g n` agree almost everywhere outside a set `bad n` whose
+measure tends to `0`, then `f n - g n → 0` in measure. -/
+private theorem tendstoInMeasure_sub_of_eq_off {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {f g : ℕ → Ω → ℝ} {bad : ℕ → Set Ω} (hbad : Tendsto (fun n => μ (bad n)) atTop (𝓝 0))
+    (hev : ∀ᶠ n in atTop, ∀ᵐ ω ∂μ, ω ∉ bad n → f n ω = g n ω) :
+    TendstoInMeasure μ (f - g) atTop 0 := by
+  refine tendstoInMeasure_iff_dist.2 fun δ hδ => ?_
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hbad
+    (Eventually.of_forall fun _ => zero_le) ?_
+  filter_upwards [hev] with n hn
+  refine measure_mono_ae ?_
+  filter_upwards [hn] with ω hω hmem
+  by_contra hout
+  exact hδ.not_ge (by simpa [hω hout] using hmem)
+
 /-- The core transfer: under a chart of the Cox root around the limit `θ` of the encoded sample
 means, convergence in distribution of the smooth bootstrap statistic `√n (g(x̄*ₙ) - g(x̄ₙ))` on the
 encoded bootstrap world gives the same limit for the bootstrap Cox estimator
@@ -694,23 +709,6 @@ private theorem tendstoInDistribution_coxMPLE_of_chart (ht : Function.Injective 
     rw [heq] at hd ⊢
     exact coxMPLE_eq_of_chart ht hc (ω n) hn (fun i hi => (hω i hi).1) (fun i hi => (hω i hi).2)
       hε hchart hd
-  have hdiff : TendstoInMeasure (world x)
-      ((fun (n : ℕ) ω => √(n : ℝ) * (coxMPLE (ω n) n - coxMPLE x n)) -
-        fun (n : ℕ) ω => √(n : ℝ) • (g (bootMeanVec n (Φ ω)) - g (sampleMeanVec xe n)))
-      atTop 0 := by
-    rw [tendstoInMeasure_iff_dist]
-    intro δ hδ
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hfar
-      (Eventually.of_forall fun _ => zero_le) ?_
-    filter_upwards [eventually_ge_atTop (max N 1)] with n hn
-    have hn0 : n ≠ 0 := by omega
-    refine measure_mono_ae ?_
-    filter_upwards [hboot n hn0] with ω hω hmem
-    by_contra hlt
-    push Not at hlt
-    simp only [Pi.sub_apply, Pi.zero_apply, hω hlt, hdata n hn, smul_eq_mul, sub_self,
-      dist_self] at hmem
-    linarith
   -- the bootstrap estimator is almost everywhere measurable: the resample is finite-valued
   have hmeasY : ∀ n : ℕ, AEMeasurable (fun ω => √(n : ℝ) * (coxMPLE (ω n) n - coxMPLE x n))
       (world x) := by
@@ -726,7 +724,11 @@ private theorem tendstoInDistribution_coxMPLE_of_chart (ht : Function.Injective 
       exact fun i _ => hω i i.isLt
     exact aemeasurable_comp_of_ae_mem_finite hV.aemeasurable hfin hmem
       fun v => √(n : ℝ) * (mple (coxArrays v) - coxMPLE x n)
-  exact tendstoInDistribution_of_tendstoInMeasure_sub _ W h1 hdiff hmeasY
+  refine tendstoInDistribution_of_tendstoInMeasure_sub _ W h1 ?_ hmeasY
+  refine tendstoInMeasure_sub_of_eq_off hfar ?_
+  filter_upwards [eventually_ge_atTop (max N 1)] with n hn
+  filter_upwards [hboot n (by omega)] with ω hω hin
+  rw [hω (not_le.1 hin), hdata n hn, smul_eq_mul]
 
 end Transfer
 
@@ -853,23 +855,6 @@ theorem coxMPLE_bootstrap_consistent (ht : Function.Injective t) (hc : Function.
     rw [hgθ] at hdelta
     have hfar := (tendstoInMeasure_iff_dist.1 (tendstoInMeasure_of_tendsto_ae
       (fun n => (hmeanm n).aestronglyMeasurable) hslln)) ε hε
-    have hdiff : TendstoInMeasure P
-        ((fun (n : ℕ) ω => √(n : ℝ) * (coxMPLE (fun i => X i ω) n - β₀)) -
-          fun (n : ℕ) ω => √(n : ℝ) • (g (sampleMeanVec (fun i => obsVec t c (X i ω)) n) - β₀))
-        atTop 0 := by
-      rw [tendstoInMeasure_iff_dist]
-      intro δ hδ
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hfar
-        (Eventually.of_forall fun _ => zero_le) ?_
-      filter_upwards [eventually_ge_atTop 1] with n hn
-      refine measure_mono_ae ?_
-      filter_upwards [hgridω, hcovω] with ω hgω hcω hmem'
-      by_contra hlt
-      push Not at hlt
-      simp only [Pi.sub_apply, Pi.zero_apply, coxMPLE_eq_of_chart ht hc (fun i => X i ω)
-        (by omega) (fun i _ => hgω i) (fun i _ => hcω i) hε hchart hlt, smul_eq_mul, sub_self,
-        dist_self] at hmem'
-      linarith
     have hmeasY : ∀ n : ℕ, AEMeasurable
         (fun ω => √(n : ℝ) * (coxMPLE (fun i => X i ω) n - β₀)) P := by
       intro n
@@ -888,7 +873,12 @@ theorem coxMPLE_bootstrap_consistent (ht : Function.Injective t) (hc : Function.
         filter_upwards [hgridω, hcovω] with ω hgω hcω
         simp [coxArrays, Set.mem_prod, Set.mem_pi, hgω, hcω]
       exact aemeasurable_comp_of_ae_mem_finite hV hfin hmemA fun D => √(n : ℝ) * (mple D - β₀)
-    exact tendstoInDistribution_of_tendstoInMeasure_sub _ _ hdelta hdiff hmeasY
+    refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ hdelta ?_ hmeasY
+    refine tendstoInMeasure_sub_of_eq_off hfar ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    filter_upwards [hgridω, hcovω] with ω hgω hcω hin
+    rw [coxMPLE_eq_of_chart ht hc (fun i => X i ω) (by omega) (fun i _ => hgω i)
+      (fun i _ => hcω i) hε hchart (not_le.1 hin), smul_eq_mul]
   · -- bootstrap law: almost-sure bootstrap CLT and delta method, then the transfer
     filter_upwards [ae_tendstoInDistribution_bootMeanVec (fun i ω => obsVec t c (X i ω)) hmem
         (fun _ _ hij => hindep'.indepFun hij) hident' hZ hZlaw,
