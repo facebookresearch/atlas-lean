@@ -29,10 +29,9 @@ Fix $y\in Y$. Suppose each point of $K$ over $y$ has a neighborhood on which $f$
 There are open neighborhoods $U$ of $K$ and $V$ of $y$ such that, for every $z\in V$, the
 number of points of $U$ over $z$ is at most the number of points of $K$ over $y$.
 
-Source: The injectivity case for a continuous map is posed as an exercise in O. Viro, O. Ivanov,
-N. Netsvetaev and V. Kharlamov,
+Source: Derived here, in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§17, Problem 17.28, p. 96. The bound based on the fiber at one target point is derived here. -/
+§17, Problem 17.28, p. 96, which poses the global injective case. -/
 theorem local_bound (hk : IsCompact K) (hf : ∀ x ∈ K, ContinuousAt f x) (y : Y)
     (hl : ∀ x ∈ K ∩ f ⁻¹' {y}, ∃ U, IsOpen U ∧ x ∈ U ∧ InjOn f U) :
     ∃ U V, IsOpen U ∧ K ⊆ U ∧ IsOpen V ∧ y ∈ V ∧
