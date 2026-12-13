@@ -19,8 +19,8 @@ Heys's product estimate for a cipher characteristic over its active S-box occurr
 (`differentialTransition_characteristic`): difference distribution table entries for
 `n ≥ 1` with count recovery, the boundary-sequence form of a characteristic with its
 adjacent-round criterion, and the independence-model product estimate: on a probability
-space, if inactive occurrences have zero input and output difference, the active
-transition events are measurable and mutually independent, and each has its table
+space, if zero input difference forces zero output difference, every event `E i` is
+measurable, the active transition events are mutually independent and each has its table
 probability, then their intersection has the product probability.
 
 Source: Howard M. Heys, *A Tutorial on Linear and Differential Cryptanalysis*,
