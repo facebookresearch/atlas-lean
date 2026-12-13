@@ -4,5 +4,5 @@ Let $\mu$ and $\nu$ be σ-finite measures on measurable spaces $X$ and $Y$, and 
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §5A, Exercise 10, p. 128.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 - [Mathlib, `MeasureTheory.Measure.prod_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Prod.lean#L615-L622).

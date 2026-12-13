@@ -41,5 +41,6 @@ and $0$.
 
 ## Sources
 
-- S. Axler, *Measure, Integration & Real Analysis*, results 5.28 and 5.32 (version read: the open-access PDF dated 12 June 2026).
+- Mathlib: [Fubini’s interchange of integrals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Prod.lean#L481-L483) and [Tonelli’s interchange of nonnegative integrals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Prod.lean#L1105-L1108).
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 - L. Sadun, [*Notes on Differential Forms*](https://arxiv.org/abs/1604.07862v1), chapter 2, §1, uses the product integral for the local step of [the Stokes roadmap, §5.3](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L1735-L1740).
