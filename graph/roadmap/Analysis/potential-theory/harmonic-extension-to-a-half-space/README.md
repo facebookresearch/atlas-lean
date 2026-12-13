@@ -6,3 +6,4 @@
 - [Open lower half-space](open-lower-half-space.md)
 - [Appending a third coordinate](point3.md)
 - [Decay of bounded harmonic extensions of Schwartz data in a half-space](exists-abs-le-inv-one-add-abs-of-harmoni.md)
+- [Resonant frequencies for Robin data on the upper half-plane](resonant-frequencies-for-harmonic-robin-data.md)
