@@ -66,12 +66,13 @@ private def oneCap [Nonempty X] :
 Glue $d+1$ cones on a nonempty space $X$ along their common base, leaving their apices distinct.
 Choose one cone as reference. For $n\ge0$ and any abelian coefficient group $R$, reduced homology
 of the union in degree $n+1$ is the direct sum of $d$ copies of $\widetilde H_n(X;R)$, one for
-each nonreference cone. The space is path-connected, so its reduced degree-zero group vanishes.
+each nonreference cone.
 For one cone the sum is empty; for two it recovers the suspension groups.
 
 Source: The finite-cone computation is posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§2.1, Exercise 20, p. 132; the two-cone suspension is the preceding clause of the exercise. -/
+§2.1, Exercise 20, p. 132, for integral homology. The version for abelian coefficients is derived
+here using the coefficient theory of §2.2, p. 153. -/
 def homology [Nonempty X] :
     reducedSingularHomology AddCommGrpCat.{0} R (n + 1) (TopCat.of (book X d)) ≅
       ∐ fun _ : Fin d => reducedSingularHomology AddCommGrpCat.{0} R n X := by
@@ -83,9 +84,16 @@ def homology [Nonempty X] :
     (relativeSingularHomologySigmaIso (fun _ : Fin d => Q) R (n + 1)).symm ≪≫
     Sigma.mapIso (fun _ : Fin d => oneCap X R n)
 
+def fromPage [Nonempty X] (i : Fin d) : reducedSingularHomology AddCommGrpCat.{0} R n X ⟶
+    reducedSingularHomology AddCommGrpCat.{0} R (n + 1) (TopCat.of (book X d)) :=
+  let H := relativeSingularHomologyFunctor AddCommGrpCat.{0} R (n + 1)
+  (oneCap X R n).inv ≫ H.map (capLeg X d i) ≫
+    H.map (excisionTopPairHom (TopCat.of (book X d)) (core X d) (caps X d)) ≫ (coreIso X d R n).inv
+
 /-- **Cap classes from the individual cones mark the direct-sum coordinates.**
 In a union of $d+1$ cones on a nonempty $X$ with all bases identified, distinguish one
-reference cone. A class of degree $n$ in the reduced homology of $X$ gives a class in degree
+reference cone. For $n\ge0$ and any abelian coefficient group $R$, a class in
+$\widetilde H_n(X;R)$ gives a class in degree
 $n+1$ of each nonreference cap relative to its equatorial collar: use the inverse of the
 cone boundary isomorphism and excision. Include that cap into the book relative to the
 reference cone and its collars, then use the inverse of the absolute-to-relative comparison.
@@ -95,12 +103,6 @@ zero in every other summand.
 Source: Derived here for the finite-cone computation posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
 §2.1, Exercise 20, p. 132. -/
-def fromPage [Nonempty X] (i : Fin d) : reducedSingularHomology AddCommGrpCat.{0} R n X ⟶
-    reducedSingularHomology AddCommGrpCat.{0} R (n + 1) (TopCat.of (book X d)) :=
-  let H := relativeSingularHomologyFunctor AddCommGrpCat.{0} R (n + 1)
-  (oneCap X R n).inv ≫ H.map (capLeg X d i) ≫
-    H.map (excisionTopPairHom (TopCat.of (book X d)) (core X d) (caps X d)) ≫ (coreIso X d R n).inv
-
 @[reassoc] lemma fromPage_homology [Nonempty X] (i : Fin d) :
     fromPage X d R n i ≫ (homology X d R n).hom =
       Sigma.ι (fun _ : Fin d => reducedSingularHomology AddCommGrpCat.{0} R n X) i := by
@@ -117,6 +119,14 @@ def fromPage [Nonempty X] (i : Fin d) : reducedSingularHomology AddCommGrpCat.{0
   rw [relativeSingularHomologySigmaIso_hom_ι_assoc (fun _ : Fin d => Q) R (n + 1) i]
   rw [← H.map_comp_assoc, capPairIso_ι]; rfl
 
+/-- **The book on a nonempty base has vanishing reduced zeroth homology.**
+Glue one or more cones on a nonempty space along their common base, leaving their apices
+distinct. The resulting space has trivial reduced zeroth homology with any abelian coefficient
+group, even when the base has more than one path component.
+
+Source: Derived here for the integral problem posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
+§2.1, Exercise 20, p. 132, with the general coefficient theory of §2.2, p. 153. -/
 lemma reduced_zero [Nonempty X] : IsZero (reducedSingularHomology AddCommGrpCat.{0} R 0
     (TopCat.of (book X d))) := by
   have : PathConnectedSpace (TopCat.of (book X d)) := pathConnected X d

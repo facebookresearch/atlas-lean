@@ -42,20 +42,20 @@ private def kernelFold :
               Category.comp_id, kernel.condition_assoc, zero_comp, sub_zero]
           inv_hom_id := by rw [← Category.assoc, kernel.lift_ι, left] }
 
-/-- **With empty base the only possible reduced homology is in degree zero.**
+/-- **Reduced degree-zero homology of the apices over an empty base.**
 When each of $d+1$ cones on the empty space consists of its own apex, their union is a
 discrete space with $d+1$ points. Its reduced zeroth homology with coefficients $R$ is
 $d$ copies of $R$: omit the reference coefficient from a tuple whose sum is zero.
-All its positive-degree homology groups vanish.
 
 Source: Derived here for the empty-base convention in the problem posed as an exercise in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's
-online edition, §2.1, Exercise 20, p. 132, using the degree-zero augmentation on pp. 109–110. -/
+online edition, §2.1, Exercise 20, p. 132, using the degree-zero augmentation on pp. 109–110
+and its general-coefficient version in §2.2, p. 153. -/
 def empty_zero [IsEmpty X] : reducedSingularHomology AddCommGrpCat.{0} R 0
     (TopCat.of (book X d)) ≅ ∐ fun _ : Fin d => R := by
   let Y := TopCat.of (Fin (d + 1))
   let e : ZerothHomotopy Y ≃ Option (Fin d) :=
-    (zerothHomotopyDiscreteEquiv (X := Fin (d + 1))).trans (Fintype.equivOfCardEq (by simp))
+    (zerothHomotopyDiscreteEquiv (X := Fin (d + 1))).trans (finSuccEquiv d)
   let reindex : (∐ fun _ : ZerothHomotopy Y => R) ≅ (∐ fun _ : Option (Fin d) => R) :=
     Limits.Sigma.whiskerEquiv e (fun _ => Iso.refl R)
   let fold := Sigma.desc fun _ : Option (Fin d) => 𝟙 R

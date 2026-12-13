@@ -27,8 +27,7 @@ lemma height_cont : Continuous (height X) :=
 lemma height_base (x : X) : height X (coneBase X x) = 0 := by
   simp [height, coneHeight_coneBase_apply]
 lemma height_apex : height X (conePoint X PUnit.unit) = 1 := by
-  unfold height; rw [show coneHeight X (conePoint X PUnit.unit) = 1 from
-    ConcreteCategory.congr_hom (conePoint_coneHeight X) PUnit.unit]; norm_num
+  unfold height; rw [coneHeight_conePoint_apply X]; norm_num
 lemma base_of_height_zero (z : cone X) (h : height X z = 0) : ∃ x, coneBase X x = z := by
   apply coneHeight_eq_zero_exists_base
   apply TopCat.I.homeomorph.injective; apply Subtype.ext; simpa [height] using h
@@ -129,7 +128,7 @@ def emptyBase [IsEmpty X] : Fin (d + 1) ≃ₜ book X d := by
   have hs : Surjective f := by
     intro p; obtain ⟨j, z, rfl⟩ := page_surj X d p; exact ⟨j, congrArg (page X d j)
       (cone_eq_conePoint_of_isEmpty X z).symm⟩
-  let labels : Fin (d + 1) ≃ Option (Fin d) := Fintype.equivOfCardEq (by simp)
+  let labels : Fin (d + 1) ≃ Option (Fin d) := finSuccEquiv d
   let e := labels.trans (Equiv.ofBijective f ⟨hi, hs⟩)
   refine ⟨e, continuous_of_discreteTopology, (continuous_iff_pages X d e.symm).mpr ?_⟩
   intro j; apply (continuous_const (y := e.symm (f j))).congr; intro z

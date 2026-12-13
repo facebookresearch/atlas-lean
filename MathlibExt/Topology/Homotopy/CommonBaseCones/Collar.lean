@@ -146,9 +146,7 @@ private def refMap : C(cone X, core X d) :=
 /-- **A reference cone and short collars of all the other cones form a contractible region.**
 Glue $d+1$ cones on a nonempty $X$ along their height-zero bases, with distinct height-one
 apices. Keep a reference cone in full and take the points of height less than $2/3$ in every
-other cone. This open region is contractible, even if $X$ is disconnected. Short collars
-shrink to the common base while the reference cone stays fixed; the reference cone then
-contracts to its apex.
+other cone. This open region is contractible, even if $X$ is disconnected.
 
 Source: Derived here for the finite-cone problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
