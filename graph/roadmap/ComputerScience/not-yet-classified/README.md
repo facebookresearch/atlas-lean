@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Cyclic Coordinates](cyclic-coordinates/README.md)
 - [Cyclic Tuple Coordinates](cyclic-tuple-coordinates/README.md)
@@ -8,7 +8,6 @@ Topics added since this subject's fields were last revised.
 - [Digits](digits/README.md)
 - [Div Pow2 Round Even](div-pow2-round-even/README.md)
 - [Eratosthenes Sieve](eratosthenes-sieve/README.md)
-- [Fixed Point FIRWord Refinement](fixed-point-firword-refinement/README.md)
 - [Float Interval](float-interval/README.md)
 - [Hopfield](hopfield/README.md)
 - [Succ Above](val-succ-above.md)
@@ -22,6 +21,7 @@ Topics added since this subject's fields were last revised.
 - [Bit Encoding Laws](bit-encoding-laws/README.md)
 - [Bit Stream](bit-stream/README.md)
 - [Calibrated Hallucination](calibrated-hallucination/README.md)
+- [Choosing Sequence Cost](choosing-sequence-cost/README.md)
 - [Float Model](float-model/README.md)
 - [Identification Soundness](identification-soundness/README.md)
 - [Iterated Log](iterated-log/README.md)
@@ -30,6 +30,7 @@ Topics added since this subject's fields were last revised.
 - [Optimality](optimality/README.md)
 - [PCOrientation](pcorientation/README.md)
 - [Periodic Mod](periodic-mod/README.md)
+- [Peterson Ring Election](peterson-ring-election/README.md)
 - [Probabilistic Program Runtime](probabilistic-program-runtime/README.md)
 - [Red Black Join](red-black-join/README.md)
 - [Robust Feasibility](robust-feasibility/README.md)

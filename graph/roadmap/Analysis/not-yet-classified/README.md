@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Idempotent Range](idempotent-range/README.md)
 - [Integer Coefficients](integer-coefficients/README.md)
@@ -343,3 +343,17 @@ Topics added since this subject's fields were last revised.
 - [Weighted Variance](sum-sum-mul-inner-le-sum-mul-inner-self.md)
 - [Graph Dirichlet Form Contraction](tsum-graph-energy-comp-le-of-lipschitz.md)
 - [Schur Test Operator Matrix](tsum-norm-tsum-apply-sq-le-of-schur-test.md)
+- [A strict Fourier bound at nonzero frequencies](norm-fourier-lt-of-pos.md)
+- [A unit-ball sequence in a Hilbert space has a subsequence with convergent inner products](exists-subseq-tendsto-inner.md)
+- [Truncated Hilbert Hormander](truncated-hilbert-hormander/README.md)
+- [Open mapping theorem for Fréchet spaces and its consequences](open-mapping-frechet.md)
+- [Implicit Solution](implicit-solution/README.md)
+- [Rational Cauchy Completeness](rational-cauchy-completeness/README.md)
+- [Implicit function theorem on open product neighbourhoods](exists-unique-implicit-graph.md)
+- [Finite Extremal Limits](finite-extremal-limits/README.md)
+- [Frechet Banach Product](frechet-banach-product/README.md)
+- [Poisson Concentration](poisson-concentration/README.md)
+- [Variation of the argument on a Jordan contour](winding-number-image-eq-zeros-sub-poles.md)
+- [Geometric Triangular Series](geometric-triangular-series/README.md)
+- [Iterated Coordinate Partials](iterated-coordinate-partials/README.md)
+- [Linear Implicit Graph](linear-implicit-graph/README.md)

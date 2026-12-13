@@ -73,13 +73,13 @@ abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin (2 * n))
 the index of the $i$-th $p$-coordinate among the coordinates $0, \dots, 2n - 1$ of
 $\mathbb{R}^{2n}$ is $i$ itself. -/
 def idxP {n : ℕ} (i : Fin n) : Fin (2 * n) :=
-  ⟨i.val, by have := i.isLt; omega⟩
+  ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.le_mul_of_pos_left n Nat.zero_lt_two)⟩
 
 /-- **Index of the $i$-th $q$-coordinate in $\mathbb{R}^{2n}$.** For $i \in \{0, \dots, n - 1\}$,
 the index of the $i$-th $q$-coordinate among the coordinates $0, \dots, 2n - 1$ of
 $\mathbb{R}^{2n}$ is $i + n$. -/
 def idxQ {n : ℕ} (i : Fin n) : Fin (2 * n) :=
-  ⟨i.val + n, by have := i.isLt; omega⟩
+  ⟨i.val + n, (Nat.two_mul n).symm ▸ Nat.add_lt_add_right i.isLt n⟩
 
 /-- **Darboux normal form.** Let $n$ be a natural number and let $e_0, \dots, e_{2n-1}$ be the
 standard basis of $\mathbb{R}^{2n}$. A continuous alternating 2-form $\omega$ on $\mathbb{R}^{2n}$

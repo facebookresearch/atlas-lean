@@ -4,7 +4,7 @@ Let $P$ be the complete (perfect when $n + 1$ is a power of two) BST on $[n]$ us
 
 ## Remarks
 
-The source's version (Demaine, Harmon, Iacono and Pătraşcu, FOCS 2004, Sec. 2 and 3.1): P is a perfect binary search tree on {1, ..., n}, with n one less than a power of two; each internal node has a preferred child, left or right, the child whose subtree contains the most recently accessed node of its subtree (the left child when that node is the node itself); a preferred path follows preferred children from the root until a leaf, and the pieces left after removing it are decomposed in the same way.
+The source's version (Demaine, Harmon, Iacono and Pătraşcu, FOCS 2004, Sec. 2 and 3.1): $P$ is a perfect binary search tree on $\{1, \dots, n\}$, with $n$ one less than a power of two; each internal node has a preferred child, left or right, the child whose subtree contains the most recently accessed node of its subtree (the left child when that node is the node itself); a preferred path follows preferred children from the root until a leaf, and the pieces left after removing it are decomposed in the same way.
 
 ## Sources
 

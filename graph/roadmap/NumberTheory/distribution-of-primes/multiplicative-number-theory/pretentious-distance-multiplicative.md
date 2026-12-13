@@ -1,29 +1,12 @@
 # Pretentious distance between $1$-bounded multiplicative functions
 
-The Granville–Soundararajan pretentious distance $\mathbb{D}(f, g; x) = \bigl(\sum_{p \le x} \frac{1 - \operatorname{Re}(f(p)\overline{g(p)})}{p}\bigr)^{1/2}$ quantifies how closely two $1$-bounded multiplicative functions align on primes up to $x$ and governs Halász's mean-value theorem.
-
-Let $f, g \colon \mathbb{N} \to \mathbb{C}$ be [multiplicative](../../arithmetic-functions/multiplicative-functions/completely-multiplicative-functions/is-multiplicative.md) and [$1$-bounded](../../arithmetic-functions/multiplicative-functions/multiplicative-functions-in-short-intervals/is-one-bounded.md) functions (so $|f(n)| \le 1$ and $|g(n)| \le 1$ for all $n \ge 1$). For every real $x \ge 2$, define the pretentious distance between $f$ and $g$ up to $x$ by
+Granville and Soundararajan give the distance for characters in (2.2) and for prime-indexed sequences in the closed unit disc at the start of Section 3. For arbitrary $f, g \colon \mathbb{N} \to \mathbb{C}$ and $X \in \mathbb{R}$, extend their formula by taking the half-power of a negative real number to be $0$:
 
 $$
-\mathbb{D}(f, g; x) := \left(\sum_{p \le x} \frac{1 - \operatorname{Re}\bigl(f(p)\overline{g(p)}\bigr)}{p}\right)^{1/2} \ge 0,
+\mathbb{D}(f, g; X) := \left(\sum_{p \le X} \frac{1 - \operatorname{Re}\bigl(f(p)\overline{g(p)}\bigr)}{p}\right)^{1/2},
 $$
 
-where the sum runs over primes $p \le x$ (each summand is nonnegative because $|f(p)\overline{g(p)}| \le 1$). For $T \ge 1$ and $x \ge 2$, define the Halász minimum parameter with respect to Archimedean characters $n \mapsto n^{it}$ by
-
-$$
-M(f; x, T) := \min_{|t| \le 2T} \mathbb{D}\bigl(f, n^{it}; x\bigr)^2 = \min_{|t| \le 2T} \sum_{p \le x} \frac{1 - \operatorname{Re}\bigl(f(p) p^{-it}\bigr)}{p}.
-$$
-
-One says that $f$ *pretends* to be $g$ if $\lim_{x \to \infty} \mathbb{D}(f, g; x) < \infty$.
-
-## Depends on
-
-- [1-bounded function](../../arithmetic-functions/multiplicative-functions/multiplicative-functions-in-short-intervals/is-one-bounded.md)
-- [Multiplicative arithmetic functions](../../arithmetic-functions/multiplicative-functions/completely-multiplicative-functions/is-multiplicative.md)
-
-## Proof depends on
-
-None.
+where the sum runs over primes $p \le X$.
 
 ## Sources
 
