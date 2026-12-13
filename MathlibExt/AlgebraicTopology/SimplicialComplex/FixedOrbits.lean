@@ -14,6 +14,8 @@ public import Mathlib.GroupTheory.Perm.Cycle.Basic
 public import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Data.Finsupp.Order
+import MathlibExt.Analysis.Convex.StdSimplex
+import MathlibExt.Combinatorics.Enumerative.TranspositionCycleCount
 
 /-! # Geometric fixed points as a simplicial complex of vertex orbits -/
 
@@ -95,9 +97,7 @@ private lemma card_pos (b : W) : 0 < (fiber q b).card := by
 
 open Classical in
 private lemma aggregate (w : StdSimplex ℝ V) (b : W) :
-    (w.map q).weights b = ∑ i ∈ fiber q b, w.weights i := by
-  rw [StdSimplex.weights_map, Finsupp.mapDomain_fintype, Finsupp.coe_finsetSum, Finset.sum_apply]
-  simp [fiber, Finset.sum_filter, Finsupp.single_apply]
+    (w.map q).weights b = ∑ i ∈ fiber q b, w.weights i := w.weights_map_apply q b
 
 private def distribute (w : StdSimplex ℝ W) : StdSimplex ℝ V := by
   classical
@@ -155,15 +155,10 @@ private lemma map_fixed (w : StdSimplex ℝ V) :
     rw [StdSimplex.weights_map, Finsupp.mapDomain_apply_of_injective p.injective, h]
 
 omit [Fintype V] in
-private lemma same_weight [Finite V] (w : StdSimplex ℝ V) (hw : w.map p = w)
-    {i j : V} (h : p.SameCycle i j) :
-    w.weights i = w.weights j := by
-  obtain ⟨k,rfl⟩ := h.exists_nat_pow_eq
-  clear h
-  have he := (map_fixed p w).mp hw
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ', Perm.mul_apply, he, ← ih]
+private lemma same_weight (w : StdSimplex ℝ V) (hw : w.map p = w) {i j : V} (h : p.SameCycle i j) :
+    w.weights i = w.weights j :=
+  (MetaMathlibExt.sameCycle_setoid_le_iff (s := Setoid.ker fun v => w.weights v)).mpr
+    (fun v => ((map_fixed p w).mp hw v).symm) h
 
 /-- **Orbit barycentres triangulate the whole fixed set of a simplicial vertex permutation.**
 In the standard realization of a finite simplicial complex, the fixed points of a vertex
@@ -223,7 +218,7 @@ lemma fixedRealization_symm_weight (hp : ∀ s : Finset V, s.map p.toEmbedding �
   have e : fiber q (q v) = Finset.univ.filter (p.SameCycle v) := by
     ext i; simp only [fiber, Finset.mem_filter, Finset.mem_univ, true_and]
     exact Quotient.eq.trans sameCycle_comm
-  exact (split_apply q Quotient.mk_surjective y.val v).trans (by rw [e])
+  exact (split_apply q Quotient.mk_surjective y.val v).trans (by rw [e]; congr! 6)
 
 /-- **A transitive vertex permutation fixes only the full simplex barycentre.**
 When a permutation has just one orbit on a nonempty finite vertex set, its affine action

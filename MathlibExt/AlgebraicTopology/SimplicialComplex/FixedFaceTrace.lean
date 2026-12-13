@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.SimplicialComplex.FixedOrbits
-public import MathlibExt.AlgebraicTopology.SimplicialComplex.OrbitSign
+public import Mathlib.GroupTheory.Perm.Sign
+import MathlibExt.Combinatorics.Enumerative.TranspositionCycleCount
 public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 import Mathlib.Topology.Connected.TotallyDisconnected
@@ -35,13 +36,10 @@ lemma mem_perm_invariantFace {s : Finset V} (h : s.map p.toEmbedding = s) (x : V
     _ ↔ _ := Finset.mem_map' p.toEmbedding
 
 omit [Fintype V] in
-private lemma sat [Finite V] {s : Finset V} (h : s.map p.toEmbedding = s) {i j : V}
-    (e : p.SameCycle i j) :
-    i ∈ s ↔ j ∈ s := by
-  obtain ⟨n,rfl⟩ := e.exists_nat_pow_eq; clear e
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ',Perm.mul_apply,mem_perm_invariantFace p h,← ih]
+private lemma sat {s : Finset V} (h : s.map p.toEmbedding = s) {i j : V} (e : p.SameCycle i j) :
+    i ∈ s ↔ j ∈ s :=
+  Iff.of_eq <| (MetaMathlibExt.sameCycle_setoid_le_iff (s := Setoid.ker fun v => v ∈ s)).mpr
+    (fun v => propext (mem_perm_invariantFace p h v).symm) e
 
 open Classical in
 private lemma expand_image (s : Finset V) (h : s.map p.toEmbedding = s) :
@@ -100,7 +98,8 @@ private lemma signed_fixed [DecidableEq V] (s : Finset V) (h : s.map p.toEmbeddi
   let c := (s.image (Quotient.mk (SameCycle.setoid p))).card
   have hc : 0 < c := Finset.card_pos.mpr (hs.image _)
   have hn := Finset.card_pos.mpr hs
-  rw [sign_eq_pow_card_add_orbits, cycles_in_face p s h, Fintype.card_coe]
+  rw [MetaMathlibExt.sign_eq_neg_one_pow_card_add_cycleQuotientCount,
+    MetaMathlibExt.cycleQuotientCount, cycles_in_face p s h, Fintype.card_coe]
   change (-1 : ℤ) ^ (s.card - 1) * ↑((-1 : ℤˣ) ^ (s.card + c)) = (-1 : ℤ) ^ (c - 1)
   rw [Units.val_pow_eq_pow_val]; change (-1 : ℤ) ^ _ * (-1) ^ _ = _; rw [← pow_add]
   rw [show s.card - 1 + (s.card + c) = 2 * s.card + (c - 1) by omega, pow_add, pow_mul]; simp
@@ -113,7 +112,7 @@ variable [LinearOrder V]
 /- Row and column indices are nonempty faces with k vertices. The basis of each oriented
 simplex uses its increasing vertex order. Reindexing the vertices can change orientation. -/
 open Classical in
-/-- **A vertex permutation acts with signs on oriented face chains.**
+/-- **The signed face matrix of a vertex permutation.**
 Index rows and columns by the faces with $k$ vertices. Order the vertices of each face
 increasingly. In the column of a face, its image face has entry the sign of the bijection
 on these ordered vertices. All other entries are zero; if the image is not a face the
@@ -142,12 +141,11 @@ lemma orientedFaceMatrix_self (k : ℕ) (s : {s : K.faces // s.val.card = k})
 
 open Classical in
 /-- **The alternating oriented face trace equals the Euler face count of the fixed locus.**
-For a vertex permutation of a finite simplicial complex that preserves faces, take its
-integer signed permutation matrix on the oriented faces of each dimension. The alternating
-sum of these matrix traces is the Euler characteristic of the orbit complex triangulating
-the fixed set. In particular a setwise-fixed simplex contributes its
-orientation sign, not automatically $+1$. This is a chain-trace formula; no identification
-with an alternating trace on homology is asserted.
+For any permutation of the labels of a finite complex, the alternating trace of the signed
+face matrices equals the alternating face count of the orbit complex. A face whose image is
+missing gives a zero column. When the permutation preserves faces, it acts on the realization,
+and this count is the Euler characteristic of its fixed locus. A setwise-fixed simplex
+contributes its orientation sign to its degree trace, not necessarily $+1$.
 
 Source: Derived here for the chain-level part of the problem posed as an exercise in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -218,14 +216,14 @@ end Discrete
 
 open Classical in
 /-- **Isolated simplicial fixed points are counted by the alternating oriented chain trace.**
-If the geometric fixed locus of a face-preserving vertex permutation is discrete, it is
-finite. The alternating trace on oriented face chains equals its number of points, even
-when none of those points is an original vertex.
+For a face-preserving vertex permutation of a finite complex, if the geometric fixed
+locus is discrete, it is finite. The alternating trace on oriented face chains equals its number
+of points, even when none of those points is an original vertex.
 
-Source: Posed as an exercise in A. Hatcher,
+Source: Derived here for the isolated-fixed-point conclusion posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§2.C, Exercise 4, printed p. 184, for the isolated-fixed-point conclusion. This is the
-chain-trace version; the bridge to the homological Lefschetz number is not claimed. -/
+§2.C, Exercise 4, printed p. 184. The exercise asks for the homological Lefschetz number;
+the equality here is for the alternating trace on oriented face chains. -/
 theorem trace_eq_card_of_discrete (hp : ∀ s : Finset V, s.map p.toEmbedding ∈ K ↔ s ∈ K)
     [DiscreteTopology (Function.fixedPoints (K.permutePoints p hp))] :
     Finite (Function.fixedPoints (K.permutePoints p hp)) ∧
