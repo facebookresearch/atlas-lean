@@ -7,5 +7,6 @@
 - [Heisenberg's uncertainty principle about an arbitrary center](heisenberg-uncertainty-shifted.md)
 - [Heisenberg's uncertainty principle about the mean position](heisenberg-uncertainty-centered.md)
 - [Heisenberg uncertainty principle](integral-sq-mul-norm-sq-mul-integral-sq.md)
+- [Sharp uncertainty bounds in each of the four Fourier eigenspaces](sharp-uncertainty-in-fourier-eigenspaces.md)
 - [Heisenberg uncertainty inequality with shifted moments](exists-const-sq-integral-sq-le-mul-shift.md)
 - [Weighted $L^2$ inequality for real Schwartz functions](integral-sq-le-two-mul-sqrt-integral-mul.md)

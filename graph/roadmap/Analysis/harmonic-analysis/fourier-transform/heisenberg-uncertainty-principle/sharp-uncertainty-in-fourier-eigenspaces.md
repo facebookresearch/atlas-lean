@@ -1,0 +1,32 @@
+# Sharp uncertainty bounds in each of the four Fourier eigenspaces
+
+Use the unitary angular-frequency Fourier transform on $L^2(\mathbb R;\mathbb C)$, with phase $e^{-ix\xi}$ and integral prefactor $(2\pi)^{-1/2}$. Let $h_0(x)=\pi^{-1/4}e^{-x^2/2}$ and $h_n=(x-d/dx)^n h_0/\sqrt{2^n n!}$ be the normalized Hermite functions. Fix $j\in\{0,1,2,3\}$ and a unit vector $f$ satisfying $\widehat f=(-i)^j f$. Write $a_n=\langle h_n,f\rangle$, with the inner product linear in the second variable. Its position second moment, possibly infinite, is exactly
+
+$$
+ \int_{\mathbb R}x^2|f(x)|^2\,dx=\sum_{k\ge0}(j+4k+\tfrac12)|a_{j+4k}|^2.
+$$
+
+If it is finite, position and frequency both have mean zero and the same variance $V$. The product of their standard deviations is therefore $V$, and
+
+$$
+ V\ \ge\ j+\tfrac12+4\big(1-|\langle h_j,f\rangle|^2\big).
+$$
+
+In particular the minimum uncertainty product in the four eigenspaces, in order $1,-i,-1,i$, is respectively $1/2,3/2,5/2,7/2$; in each case only the lowest allowed Hermite mode up to constant phase attains it. The coefficient $4$ in the stronger inequality is best possible for every $j$. Equality in that inequality holds exactly on the unit sphere of $\operatorname{span}\{h_j,h_{j+4}\}$.
+
+## Depends on
+
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the state is an $L^2$ class for Lebesgue measure; the position moment is the squared norm of $xf$ on the multiplication domain, and $+\infty$ outside it.
+- [Heisenberg's uncertainty principle about the mean position](heisenberg-uncertainty-centered.md): centering the normalized position density means subtracting $\int x|f(x)|^2dx$ before taking its second moment; use the same convention for frequency with $|\widehat f|^2$. The fixed Fourier eigenvalue will force both centers to vanish.
+- [Heisenberg's uncertainty principle in Fourier form](heisenberg-uncertainty-fourier.md): the angular transform is the ordinary $L^2$ isometry with frequency variable rescaled by $\xi=2\pi w$ and output multiplied by $(2\pi)^{-1/2}$. Thus its action on convergent Hermite expansions follows by continuity.
+
+## Proof depends on
+
+- [Orthonormality of harmonic oscillator eigenstates](../../../../Physics/quantum-mechanics/harmonic-oscillator-eigenstates/eigenstates-orthonormal-of-one-dim.md): the real functions $h_n$ are orthonormal. Put $A_\pm=(x\mp d/dx)/\sqrt2$. Then $A_-h_0=0$ and $[A_-,A_+]=I$ on polynomial–Gaussians by the product rule. Commuting $A_-$ past $A_+^n$ gives $A_-h_n=\sqrt n\,h_{n-1}$, while $A_+h_n=\sqrt{n+1}\,h_{n+1}$ by definition. In particular $xh_n=(\sqrt n\,h_{n-1}+\sqrt{n+1}\,h_{n+1})/\sqrt2$, omitting the first term at zero. Also $h_n$ has parity $(-1)^n$: multiplication by $x$ and differentiation both switch parity.
+- [Fourier transform of a Gaussian on a real inner product space](../../time-frequency-representations/gaussian-fourier-transform.md): the Gaussian identity in angular normalization gives $\widehat h_0=h_0$. On these rapidly decreasing functions integration by parts gives $\widehat{h^\prime}=i\xi\widehat h$, and differentiation of the integral gives $\widehat{xh}=i\partial_\xi\widehat h$. Thus Fourier transformation takes $A_+h$ to $-iA_+\widehat h$, and $\widehat h_n=(-i)^n h_n$.
+- [Approximate identities in L¹(ℝ)](../approximate-identities/tendsto-e-lp-norm-convolution-rescale-su.md): for completeness, the $h_n$ span all polynomials times $e^{-x^2/2}$ in the algebraic sense: applying $x-d/dx$ to $P(x)e^{-x^2/2}$ replaces $P$ by $2xP-P^\prime$, raising the degree with nonzero leading coefficient. If $g\in L^2$ is orthogonal to their span, $w=g e^{-x^2/2}$ has all moments zero, and $e^{s|x|}w\in L^1$ for all $s>0$ by Cauchy–Schwarz. The exponential series and dominated convergence give $\int w(x)e^{-ix\xi}dx=0$ for every real $\xi$. Its convolution with each mass-one Gaussian is zero by inserting the inverse Gaussian Fourier integral and using Fubini; those Gaussians form an approximate identity in $L^1$. Hence $w=0$ and $g=0$. The orthonormal family is a basis.
+- [Plancherel inner-product identity on $L^2$](../../time-frequency-representations/plancherel-inner-product-identity.md): expand $f$ in this basis. By continuity of the Fourier isometry, comparing its Fourier expansion with $(-i)^jf$ kills every coefficient except those with $n\equiv j\pmod4$. Therefore $f(-x)=(-1)^jf(x)$ in $L^2$. When its second moment is finite, its first absolute moment is finite by Cauchy–Schwarz; parity makes the mean zero, and $|\widehat f|^2=|f|^2$ gives the same in frequency. To compute the moment, first assume $xf\in L^2$. In the coefficient $\langle h_m,xf\rangle=\langle xh_m,f\rangle$, at most one of the indices $m-1,m+1$ can lie in the selected residue class. Thus there is no cross term in its squared modulus. Summing the coefficients by Parseval, each $|a_n|^2$ contributes $n/2$ from $m=n-1$ (absent for $n=0$) and $(n+1)/2$ from $m=n+1$. This proves the moment identity on the domain. Conversely, if the displayed series is finite, the same finite-sum calculation shows that the products by $x$ of the truncated Hermite expansions are Cauchy in $L^2$. On every bounded interval their limit must agree with $xf$ because multiplication by $x$ there is bounded and the unmultiplied sums converge to $f$. Exhaust the line to get $xf\in L^2$, proving the identity also in the extended sense. Finally $\sum_k|a_{j+4k}|^2=1$; subtracting $j+1/2$ from the moment leaves $4\sum_{k\ge1}k|a_{j+4k}|^2$. It bounds four times the squared mass off the first mode, with equality exactly when $k\ge2$ has no mass. Taking $f=h_{j+4}$ proves sharpness of four, and the pure $h_j$ line gives all minimizers of the product.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=225), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §8.3, (8.37)–(8.43), printed p. 213, and (8.48), printed p. 214, for the one-dimensional oscillator ladder and Fourier eigenvalues. Checking the minimum for the unchirped Gaussian is posed as an exercise in Problem 8.1, printed p. 209; density of the orthogonal polynomials for exponentially decaying weights is posed as an exercise in Problem 10.5, printed p. 265 (only the Gaussian case is used here). The four constrained sharp constants, exact moment identity on its natural domain and sharp overlap remainder are deductions here.
