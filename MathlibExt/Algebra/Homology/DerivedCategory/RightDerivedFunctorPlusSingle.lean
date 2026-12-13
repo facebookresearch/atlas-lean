@@ -17,6 +17,19 @@ commit ea58435651f8d008abd1b5ec5e534e75a56957bb.
 Licensed under the Apache License, Version 2.0.
 https://www.apache.org/licenses/LICENSE-2.0
 -/
+/-
+Portions of this file are adapted from:
+
+`StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective/Exactness.lean`
+(AxiomMath/Stacks, https://github.com/AxiomMath/Stacks,
+revision ea58435651f8d008abd1b5ec5e534e75a56957bb):
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The source file carries no individual author or copyright notice.
+Modification notice: the degree-zero exactness argument uses the common
+singleton-unit helper chain; the public interface preserves every integer
+singleton unit and every nonnegative ordinary right-derived comparison.
+-/
+
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
@@ -968,5 +981,17 @@ theorem rightDerivedFunctorPlusSingleUnit_comp_singleIso_zero_comp_self :
   exact F.rightDerivedZeroIsoSelf_inv_hom_id
 
 end LeftExact
+
+
+/-- The degree-zero singleton comparison carries the derived unit to the ordinary right-derived unit. -/
+theorem rightDerivedFunctorPlusSingleIso_zero_unit :
+    F.rightDerivedFunctorPlusSingleUnit 0 ≫
+        (F.rightDerivedFunctorPlusSingleIso 0).hom = F.toRightDerivedZero := by
+  exact F.rightDerivedFunctorPlusSingleUnit_comp_singleIso_zero
+
+/-- For a left exact functor, the degree-zero singleton comparison is the unit-normalized comparison. -/
+theorem rightDerivedFunctorPlusSingleIso_zero_eq [PreservesFiniteLimits F] :
+    F.rightDerivedFunctorPlusSingleIso 0 = F.rightDerivedFunctorPlusSingleZeroIso := by
+  exact F.rightDerivedFunctorPlusSingleIso_zero_eq_singleZeroIso
 
 end CategoryTheory.Functor

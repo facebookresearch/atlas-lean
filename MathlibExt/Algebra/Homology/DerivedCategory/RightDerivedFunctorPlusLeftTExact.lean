@@ -14,6 +14,17 @@ The lower-bound argument is adapted from the proof of
 `StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective/Leray.lean`, revision
 ea58435651f8d008abd1b5ec5e534e75a56957bb.
 -/
+/-
+Portions of this file are adapted from:
+
+`StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective/Leray.lean`
+(AxiomMath/Stacks, https://github.com/AxiomMath/Stacks,
+revision ea58435651f8d008abd1b5ec5e534e75a56957bb):
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The source files carry no individual author or copyright notice.
+Modification notice: retain the lower-bound argument through an injective model and its derived unit, using the stated independent category and localization universes.
+-/
+
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
