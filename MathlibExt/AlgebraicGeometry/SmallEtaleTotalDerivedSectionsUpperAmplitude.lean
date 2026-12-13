@@ -81,4 +81,24 @@ theorem totalRightDerived_isLE_of_vanishesAbove
     (RΓ.obj K).IsLE (b + (d : ℤ)) :=
   Γ.isLE_totalRightDerived_homotopy_of_isGrothendieckAbelian d hΓ K b hK
 
+/-- The generic canonical3/4 consequence specializes to actual total Γ
+on the full small étale site, with its ordinary coefficient bound explicit. -/
+theorem totalRightDerived_three_four_truncLE_shift_two
+    (d : ℕ) (hΓ : FunctorFamily.VanishesAbove Γ.rightDerived d)
+    (K : DerivedCategory Sh) (hd : d ≤ 3) :
+    IsZero ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 3).obj
+      (RΓ.obj ((DerivedCategory.TStructure.t.truncLE (-1)).obj (K⟦(2 : ℤ)⟧)))) ∧
+    IsZero ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 4).obj
+      (RΓ.obj ((DerivedCategory.TStructure.t.truncLE (-1)).obj (K⟦(2 : ℤ)⟧)))) :=
+  Γ.isZero_homology_three_and_four_totalRightDerived_truncLE_shift_two d hΓ K hd
+
+/-- With ordinary coefficient bound at most4, the same actual full-site
+Γ has zero H⁴ on τ≤−1(K[2]) for any unbounded derived K. -/
+theorem totalRightDerived_four_truncLE_shift_two
+    (d : ℕ) (hΓ : FunctorFamily.VanishesAbove Γ.rightDerived d)
+    (K : DerivedCategory Sh) (hd : d ≤ 4) :
+    IsZero ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 4).obj
+      (RΓ.obj ((DerivedCategory.TStructure.t.truncLE (-1)).obj (K⟦(2 : ℤ)⟧)))) :=
+  Γ.isZero_homology_four_totalRightDerived_truncLE_shift_two d hΓ K hd
+
 end AlgebraicGeometry.Scheme.SmallEtaleUpperAmplitude

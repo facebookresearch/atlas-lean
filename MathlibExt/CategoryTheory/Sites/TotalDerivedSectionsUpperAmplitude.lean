@@ -9,8 +9,8 @@ module
 
 public import MathlibExt.CategoryTheory.Sites.TotalDerivedSectionsCochainUnit
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.UpperAmplitude
+public import MathlibExt.CategoryTheory.Abelian.RightDerived.UpperAmplitudeGrothendieck
 public import Mathlib.CategoryTheory.EssentialImage
-public meta import Lean.Elab.Tactic.Omega
 
 /-!
 # Upper amplitude of actual unbounded derived sections
@@ -124,15 +124,8 @@ theorem totalDerivedSections_three_four_truncLE_shift_two
     IsZero ((DerivedCategory.homologyFunctor A 4).obj
       ((totalDerivedSections J A).obj
         ((DerivedCategory.TStructure.t.truncLE (-1)).obj (X⟦(2 : ℤ)⟧)))) := by
-  let K := (DerivedCategory.TStructure.t.truncLE (-1)).obj (X⟦(2 : ℤ)⟧)
-  have hK : K.IsLE (-1) := inferInstance
-  letI : ((totalDerivedSections J A).obj K).IsLE (-1 + (d : ℤ)) :=
-    totalDerivedSections_isLE_of_vanishesAbove J A d hΓ K (-1) hK
-  constructor
-  · exact DerivedCategory.isZero_of_isLE ((totalDerivedSections J A).obj K)
-      (-1 + (d : ℤ)) 3 (by omega)
-  · exact DerivedCategory.isZero_of_isLE ((totalDerivedSections J A).obj K)
-      (-1 + (d : ℤ)) 4 (by omega)
+  exact (globalSections J A).isZero_homology_three_and_four_totalRightDerived_truncLE_shift_two
+    d hΓ X hd
 
 /-- A coefficient bound d≤4 makes H⁴ of actual total derived sections of
 τ≤−1(X[2]) zero for any unbounded derived object X. Degree three is the
@@ -143,11 +136,7 @@ theorem totalDerivedSections_four_truncLE_shift_two
     IsZero ((DerivedCategory.homologyFunctor A 4).obj
       ((totalDerivedSections J A).obj
         ((DerivedCategory.TStructure.t.truncLE (-1)).obj (X⟦(2 : ℤ)⟧)))) := by
-  let K := (DerivedCategory.TStructure.t.truncLE (-1)).obj (X⟦(2 : ℤ)⟧)
-  have hK : K.IsLE (-1) := inferInstance
-  letI : ((totalDerivedSections J A).obj K).IsLE (-1 + (d : ℤ)) :=
-    totalDerivedSections_isLE_of_vanishesAbove J A d hΓ K (-1) hK
-  exact DerivedCategory.isZero_of_isLE ((totalDerivedSections J A).obj K)
-    (-1 + (d : ℤ)) 4 (by omega)
+  exact (globalSections J A).isZero_homology_four_totalRightDerived_truncLE_shift_two
+    d hΓ X hd
 
 end CategoryTheory.SmallSiteDerivedSections
