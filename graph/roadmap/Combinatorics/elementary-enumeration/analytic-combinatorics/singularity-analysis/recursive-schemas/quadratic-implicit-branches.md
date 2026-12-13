@@ -21,4 +21,4 @@ for a branch of the square root analytic off the ray and a fixed choice of $\gam
 
 The printed hypotheses do not exclude $z_0=0$; the printed expansion in $1-z/z_0$ requires $z_0\ne0$, the only case stated here.
 
-- Flajolet and Sedgewick, [authors' errata for the first edition](https://ac.cs.princeton.edu/errata/), the three entries for p. 469 (centre written $(z_0,w_0)$ in the proof, the square-root scale $\sqrt{1-z/r}$, and $w_0$ in place of $y_0$).
+- Flajolet and Sedgewick, [authors' errata for the first edition](https://ac.cs.princeton.edu/errata/), the three entries for p. 469.
