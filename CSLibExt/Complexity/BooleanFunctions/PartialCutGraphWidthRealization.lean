@@ -32,7 +32,8 @@ def Fits {I M : Type*} (E : I → I → Prop) (send : I → M) (out : M × (I ×
 
 open scoped Classical in
 /-- **Two promised rows per edge column realize graph coloring as exact cut-memory feasibility.**
-An encoder works exactly when adjacent vertices have different named states. Hence
+For a graph on finitely many vertices, an encoder works exactly when adjacent vertices have
+different named states. Hence
 all graph coloring obstructions occur, not just different residual rows of a total
 function. For each viable encoder every unobserved state-column cell is one free bit;
 the decoder count includes unused states and all the unconstrained nonedge columns.
