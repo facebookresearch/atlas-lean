@@ -106,7 +106,7 @@ theorem pool (T : Shape) (M : Nat) (b : Nat → List Bool → Nat) (o : Nat → 
 
 /-- **Leaf rank totals force all fork flip totals, and every path can be balanced at once.**
 Two batches on the same shape give identical observed rank sums precisely when
-their flip totals agree at every internal address. Replay those totals with one
+their flip totals agree at every internal address. Using $M\ge1$ runs, replay those totals with one
 common clock over all paths. Each fork is flipped in exactly its prescribed
 number of runs. The load in every run on a path of total $T$ is a floor or a
 ceiling of $T/M$. In particular the least possible worst load is attained on
