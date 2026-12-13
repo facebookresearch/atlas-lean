@@ -14,8 +14,9 @@ import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 /-!
 # Inverses of matrices with independently mixed rows
 
-Choose each row of a matrix from the convex hull of a finite list of rows. All such matrices
-are nonsingular exactly when the determinants of all pure selections have the same strict sign.
+Over a linearly ordered field, choose each row of a finite square matrix independently from the
+convex hull of a finite family of rows. All such matrices are nonsingular exactly when the
+determinants of the pure selections have the same strict sign.
 In that case the inverse of each mixture lies in the convex hull of the pure inverses, with
 the product weights reweighted by the pure determinants.
 -/
@@ -160,8 +161,9 @@ theorem regular_iff :
       simpa using h.ne'
 
 /-- **The inverse of a row mixture is a convex combination of the pure inverses.**
-Suppose every pure selection of one row from each list has determinant of the same strict sign.
-For any nonnegative row weights summing to one, the mixed matrix has an inverse in the convex
+Over a linearly ordered field, let each row of a finite square matrix range over a finite list.
+Suppose the pure determinants are all positive or all negative. For nonnegative weights summing
+to one in each row, the mixed matrix has an inverse in the convex
 hull of those pure inverses. More precisely the coefficient of a selection $v$ is its product
 weight times $\det A_v/\det M$, where $M$ is the mixed matrix.
 
