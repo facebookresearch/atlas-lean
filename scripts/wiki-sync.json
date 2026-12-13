@@ -135130,6 +135130,8 @@
 "MathlibExt.Probability.AbsoluteSpectralGap.weightedPairing_mulVec_self_le": "5b332f553fc1d0bb",
 "MathlibExt.Probability.AbsoluteSpectralGap.weightedPairing_self_nonneg": "e24fa9f329fb95fc",
 "MathlibExt.Probability.AdjPattern.card_adj_pattern": "d70b0f5447fc78c7",
+"MathlibExt.Probability.AlternatingEdgeWordStationaryGains.readout": "941e4d168b843fdc",
+"MathlibExt.Probability.AlternatingEdgeWordStationaryGains.recover": "38ff4aa51a7387a8",
 "MathlibExt.Probability.AngularSynchronizationPowerMethodAMR27Problem1001Wanted.IsScaledLeadingEigenvector": "b17b4bb46a6cb260",
 "MathlibExt.Probability.AngularSynchronizationPowerMethodAMR27Problem1001Wanted.PowerMethodSucceeds": "c1221c8fc0307644",
 "MathlibExt.Probability.AngularSynchronizationPowerMethodAMR27Problem1001Wanted.phaseProjection": "3a6ec223ce4b1b22",

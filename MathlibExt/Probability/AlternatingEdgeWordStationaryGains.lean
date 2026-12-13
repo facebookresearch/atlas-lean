@@ -61,11 +61,11 @@ private theorem constant {I : Type*} [Fintype I] (f F : I → I → ℝ) (t : I 
   intro i; exact (each i).symm.trans (each o)
 
 /-- **Two alternating words on nonloop edges identify a destination-masked stationary walk.**
-Both proposed flows have the given positive row and column masses and unit total.
-Every reference nonloop flow is positive and the gains are positive. On at least
-three vertices, equality of $ij$ and $ijij$ readings for distinct $i,j$ identifies
-both distributions, the full directed flow including holds, and all gains. With
-two vertices distinct normalized laws can agree at every alternating length.
+Both proposed flows have the given positive row and column masses and unit total. Every
+reference nonloop flow is positive and the gains are positive. On at least three vertices,
+finitely many in all, equality of $ij$ and $ijij$ readings for distinct $i,j$ identifies both
+distributions, the full directed flow including holds, and all gains. With two vertices distinct
+normalized laws can agree at every alternating length.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, walk transition probabilities, p. 36. Vadhan represents finite walk steps by transition
