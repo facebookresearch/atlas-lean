@@ -58,10 +58,10 @@ theorem cycleSequence_exact (hAR : (ShortComplex.mk a r ha).Exact) :
       τ₂ := 𝟙 _
       τ₃ := kernel.ι δ
       comm₁₂ := by
-        change a ≫ 𝟙 A₁ = 𝟙 A₀ ≫ a
+        change 𝟙 A₀ ≫ a = a ≫ 𝟙 A₁
         simp only [Category.comp_id, Category.id_comp]
       comm₂₃ := by
-        change cycleProjection r δ hr ≫ kernel.ι δ = 𝟙 A₁ ≫ r
+        change 𝟙 A₁ ≫ r = cycleProjection r δ hr ≫ kernel.ι δ
         rw [Category.id_comp, cycleProjection_ι] }
   letI : Epi φ.τ₁ := by change Epi (𝟙 A₀); infer_instance
   letI : IsIso φ.τ₂ := by change IsIso (𝟙 A₁); infer_instance
