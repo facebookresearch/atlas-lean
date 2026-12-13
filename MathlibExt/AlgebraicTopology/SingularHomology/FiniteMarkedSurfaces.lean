@@ -80,7 +80,7 @@ private def extra {A : Type} [Finite A] (b : A) :
   have card : Fintype.card {a : A // a ≠ b} = Nat.card A - 1 := by
     rw [Fintype.card_subtype_compl (fun a : A ↦ a = b), Nat.card_eq_fintype_card]
     simp
-  let e := Fintype.equivOfCardEq (card.trans (Fintype.card_fin _).symm)
+  let e := Fintype.equivFinOfCardEq card
   exact (Finsupp.linearEquivFunOnFinite ℤ ℤ _).toAddEquiv.trans (AddEquiv.arrowCongr e (.refl _))
 
 private lemma first {X : Type} [TopologicalSpace X] [T1Space X] [PathConnectedSpace X]

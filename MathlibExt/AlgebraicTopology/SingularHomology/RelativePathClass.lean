@@ -10,7 +10,8 @@ module
 public import MathlibExt.AlgebraicTopology.SingularHomology.RelativeBaseCases
 public import MathlibExt.AlgebraicTopology.SingularHomology.HomologyZero
 public import Mathlib.Topology.Path
-import Mathlib.Algebra.Homology.ShortComplex.Ab
+import Mathlib.Algebra.Category.Grp.Limits
+import MathlibExt.Topology.Category.TopCat.Subspace
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Tactic
 
@@ -60,23 +61,25 @@ private lemma interval_class : ∃! u : (R 1).obj (P ends), δ (P ends) u = pt
   have zz : (H 0).map Q.map z = 0 := by
     unfold z; rw [map_sub]; exact sub_eq_zero.mpr ((push_pt Q.map finish).trans
       ((pt_eq Q.fst _ _).trans (push_pt Q.map start).symm))
-  let seq := singularPairShortComplex_shortExact AddCommGrpCat Z Q
-  have ex : Function.Exact (δ Q) ((H 0).map Q.map) :=
-    (ShortComplex.ab_exact_iff_function_exact _).mp (seq.homology_exact₁ 1 0 rfl)
-  obtain ⟨u, hu⟩ := (ex z).mp zz
-  have mono : Mono (δ Q) :=
-    seq.mono_δ 1 0 rfl (isZero_singularHomologyℤ_of_contractible 1 one_ne_zero I)
-  exact ⟨u, hu, fun v hv ↦ (AddCommGrpCat.mono_iff_injective _).mp mono (hv.trans hu.symm)⟩
+  have : ContractibleSpace Q.fst := interval_contract
+  let f := (H 0).map Q.map
+  let e := relativeSingularHomologyKernelIsoOfContractibleAmbient AddCommGrpCat Z Q 0
+  let E := e ≪≫ AddCommGrpCat.kernelIsoKer f
+  have read (v) : (E.hom v).val = δ Q v :=
+    ConcreteCategory.congr_hom
+      (relativeSingularHomologyKernelIsoOfContractibleAmbient_hom_ι AddCommGrpCat Z Q 0) v
+  let w : f.hom.ker := ⟨z, zz⟩
+  have spec (v) : δ Q v = z ↔ E.hom v = w := by
+    rw [← read]; exact ⟨fun h ↦ Subtype.ext h, congrArg Subtype.val⟩
+  obtain ⟨u, hu, unique⟩ := (ConcreteCategory.bijective_of_isIso E.hom).existsUnique w
+  exact ⟨u, (spec u).mpr hu, fun v hv ↦ unique v ((spec v).mp hv)⟩
 
 private def pathPair {a b : A} (γ : Path a.val b.val) : P ends ⟶ P A := by
   let f := TopCat.ofHom γ.toContinuousMap
   have ok : MapsTo γ ends A := by
     rintro t (rfl | h); · rw [γ.source]; exact a.2
     obtain rfl : t = 1 := h; rw [γ.target]; exact b.2
-  let g : TopCat.of ends ⟶ TopCat.of A :=
-    TopCat.ofHom ⟨fun t ↦ ⟨γ t.val, ok t.2⟩,
-    (γ.continuous.comp continuous_subtype_val).subtype_mk _⟩
-  exact TopPair.ofHom f g (by ext; rfl)
+  exact TopPair.ofHom f (TopCat.subspaceMap f ok) (TopCat.subspaceMap_comp_subspaceIncl f ok)
 
 /-- **The relative first homology class of a path between two marked points.**
 Map the unit interval, relative to its two endpoints, into the space relative to its
