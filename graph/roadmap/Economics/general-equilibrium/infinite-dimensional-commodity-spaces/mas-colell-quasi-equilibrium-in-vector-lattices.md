@@ -16,7 +16,7 @@ $$
 
 ## Remarks
 
-The conclusion is a quasi-equilibrium rather than a competitive equilibrium: each consumer minimizes expenditure on the upper contour set of $x_i$, which yields preference maximization on the budget set only for consumers who have a cheaper point. Uniform properness takes the place of the interior-endowment hypothesis of [Bewley's equilibrium existence theorem in $L^\infty$](bewley-equilibrium-in-l-infinity.md), which cannot hold in lattices such as $L^p$ with $1 \le p < \infty$, whose positive cone has empty interior.
+The conclusion is a quasi-equilibrium rather than a competitive equilibrium: each consumer minimizes expenditure on the upper contour set of $x_i$, which yields preference maximization on the budget set only for consumers who have a cheaper point. Uniform properness takes the place of the interior-endowment hypothesis of [Bewley's equilibrium existence theorem in $L^\infty$](bewley-equilibrium-in-l-infinity.md), which cannot hold in infinite-dimensional lattices such as $L^p(\mu)$ with $1 \le p < \infty$ over an atomless measure $\mu$, whose positive cone has empty interior.
 
 ## Expansion
 

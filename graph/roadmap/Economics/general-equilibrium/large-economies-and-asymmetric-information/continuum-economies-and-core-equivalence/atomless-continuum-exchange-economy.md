@@ -26,11 +26,8 @@ and no $z \in B_t(p)$ satisfies $z \succ_t x(t)$. An allocation $x$ is *competit
 
 The model replaces the finite set of traders of a [pure exchange economy](../../first-welfare-theorem/exchange-economy.md) by an atomless measure space, so that only coalitions of positive measure can affect aggregate quantities. Aumann takes $T = [0, 1]$ with Lebesgue measure. The definition imposes no completeness, transitivity or convexity on the relations $\succ_t$; the theorems on this topic state the hypotheses they use.
 
-## Depends on
-
-- [Pure exchange economy](../../first-welfare-theorem/exchange-economy.md)
 
 ## Sources
 
 - Robert J. Aumann, "Markets with a Continuum of Traders", *Econometrica* 32(1/2):39–50, 1964, [doi:10.2307/1913732](https://doi.org/10.2307/1913732), Section 2: traders, assignments, allocations, the measurability assumption (2.4), coalitions, the core and competitive equilibrium.
-- Robert J. Aumann, "Existence of Competitive Equilibria in Markets with a Continuum of Traders", *Econometrica* 34(1):1–17, 1966, [doi:10.2307/1909854](https://doi.org/10.2307/1909854), Section 2: the same model, with preferences derived from a quasi-order.
+- Robert J. Aumann, "Existence of Competitive Equilibria in Markets with a Continuum of Traders", *Econometrica* 34(1):1–17, 1966, [doi:10.2307/1909854](https://doi.org/10.2307/1909854), Section 2: the same model, with each preference $\succ_t$ derived from a complete, reflexive and transitive preference relation $\succsim_t$ (which Aumann calls a preference order).

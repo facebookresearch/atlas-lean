@@ -37,7 +37,6 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Random reshuffling](random-reshuffling/README.md)
 - [Second-order condition for convexity](second-order-condition-for-convexity/README.md)
 - [Self-concordant functions and barriers](self-concordant-functions-and-barriers/README.md)
-- [Shapley–Folkman lemma](shapley-folkman-lemma/README.md)
 - [Soft-threshold block optimization](soft-threshold-block-optimization/README.md)
 - [Stampacchia's theorem](stampacchia-s-theorem/README.md)
 - [Strongly convex online gradient descent regret](strongly-convex-online-gradient-descent-regret/README.md)
@@ -49,6 +48,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Convex KKT conditions are sufficient](is-min-on-of-karush-kuhn-tucker-convex.md)
 - [Finite sums of convex functions are convex](convex-on-finset-sum.md)
 - [Carathéodory's convexity theorem](caratheodory-convexity-theorem.md)
+- [Shapley–Folkman lemma](shapley-folkman-lemma.md)
 - [Subdifferential calculus](subdifferential-calculus/README.md)
 
 - [Performance estimation and verifiable modeling](performance-estimation-and-verifiable-modeling/README.md)

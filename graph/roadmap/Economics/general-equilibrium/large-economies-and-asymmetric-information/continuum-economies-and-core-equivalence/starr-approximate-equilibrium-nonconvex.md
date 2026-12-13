@@ -24,12 +24,9 @@ Non-convex preferences can destroy the existence of competitive equilibrium, but
 2. *Finite representations.* For $i \in I$, Carathéodory's theorem writes $y_i$ as a convex combination of finitely many points of $D_i(p)$.
 3. *Variance bound.* For $i \in I$, let $X_i$ be a random point of $D_i(p)$ with mean $y_i$, taking the weights of that convex combination as probabilities, with $X_i$ independent across $i$. If $D_i(p)$ lies in a ball of radius $L$ centered at $c_i$, then $\mathbb{E}\lVert X_i - y_i \rVert^2 \le \mathbb{E}\lVert X_i - c_i \rVert^2 \le L^2$. By independence, $\mathbb{E}\lVert \sum_{i \in I} (X_i - y_i) \rVert^2 \le \min(\ell, m) L^2$, so some realization of the $X_i$ achieves the bound; for $i \notin I$ put $x_i = y_i \in D_i(p)$.
 
-## Depends on
-
-- [Shapley–Folkman lemma](../../../../Analysis/convex-analysis-and-variations/shapley-folkman-lemma/shapley-folkman-lemma.md)
-
 ## Proof depends on
 
+- [Shapley–Folkman lemma](../../../../Analysis/convex-analysis-and-variations/shapley-folkman-lemma.md)
 - [Carathéodory's convexity theorem](../../../../Analysis/convex-analysis-and-variations/caratheodory-convexity-theorem.md)
 
 ## Sources

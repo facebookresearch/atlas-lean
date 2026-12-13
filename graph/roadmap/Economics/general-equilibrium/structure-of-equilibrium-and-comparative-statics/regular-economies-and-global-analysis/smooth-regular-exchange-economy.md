@@ -37,9 +37,6 @@ which is $C^1$, homogeneous of degree zero, and satisfies Walras's law $p \cdot 
 
 A smooth exchange economy is a [pure exchange economy](../../first-welfare-theorem/exchange-economy.md) described by continuously differentiable demand functions and parametrized by the profile of initial endowments. Regularity asks that the Jacobian of aggregate excess demand be nonsingular at every equilibrium.
 
-## Depends on
-
-- [Pure exchange economy](../../first-welfare-theorem/exchange-economy.md)
 
 ## Sources
 

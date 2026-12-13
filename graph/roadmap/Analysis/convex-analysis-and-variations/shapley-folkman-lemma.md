@@ -20,7 +20,7 @@ The number of exceptional indices is bounded by the dimension $n$, independently
 
 ## Proof depends on
 
-- [Carathéodory's convexity theorem](../caratheodory-convexity-theorem.md)
+- [Carathéodory's convexity theorem](caratheodory-convexity-theorem.md)
 
 ## Sources
 

@@ -19,7 +19,7 @@ This is the Poincaré–Hopf index theorem for a compact convex set, whose Euler
 ## Expansion
 
 1. *Zeros.* The boundary condition rules out zeros on the boundary of $K$. By the inverse function theorem every zero is isolated, so the compact zero set is finite.
-2. *Degree.* With $G$ the interior of $K$, the Brouwer degree $\deg(f, G, 0)$ is defined because $f$ has no zeros on the boundary of $G$, and by its regular-value formula it equals $\sum \operatorname{sign} \det Df(x)$ over the zeros of $f$.
+2. *Degree.* With $G$ the interior of $K$, the Brouwer degree $\deg(f, G, 0)$ is defined because $f$ has no zeros on the boundary of $G$, and by its regular-value formula it equals $\sum \operatorname{sign} \det Df(x)$ over the zeros of $f$. No page states the Brouwer degree yet; a good expansion adds it as a planned page (Deimling, *Nonlinear Functional Analysis*, Chapter 1, Theorem 1.1 and Section 2).
 3. *Homotopy.* The maps $h_t(x) = (1 - t)(x - c) + t f(x)$ for $t \in [0, 1]$ satisfy $\langle h_t(x), x - c \rangle > 0$ on the boundary of $K$, so they have no zeros there. Homotopy invariance gives $\deg(f, G, 0) = \deg(x \mapsto x - c, G, 0) = 1$.
 
 ## Proof depends on
@@ -28,4 +28,4 @@ This is the Poincaré–Hopf index theorem for a compact convex set, whose Euler
 
 ## Sources
 
-- Klaus Deimling, *Nonlinear Functional Analysis*, Springer, 1985, Chapter 1, "Topological Degree in Finite Dimensions", §§1–3: uniqueness, construction and properties of the degree.
+- Klaus Deimling, *Nonlinear Functional Analysis*, Springer, 1985, Chapter 1, "Topological Degree in Finite Dimensions", Theorem 1.1 and §§2–3: existence, uniqueness, regular-value formula and homotopy invariance of the Brouwer degree.
