@@ -319,7 +319,7 @@ open DiscreteGModules.SmoothPart
 /-- For every topological group $G$, the category of discrete $G$-modules (`ContinuousGModule`:
 abelian groups with an action of $G$ that is continuous for the discrete topology) has enough
 injectives. -/
-instance source_enough_injectives (G : Type) [Group G]
+theorem source_enough_injectives (G : Type) [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] :
     EnoughInjectives (ContinuousGModule.{0, 0} G) where
   presentation M := by
@@ -334,5 +334,7 @@ instance source_enough_injectives (G : Type) [Group G]
     have : Mono f := mono_of_incl_map f hψ
     exact ⟨{ J := smoothDiscrete p.J
              f := f }⟩
+
+attribute [instance] source_enough_injectives
 
 end WantedExt.AlgebraicGeometry.BrauerInteroperabilityWanted
