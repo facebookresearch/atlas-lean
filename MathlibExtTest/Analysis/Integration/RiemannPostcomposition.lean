@@ -13,6 +13,8 @@ open BoxIntegral RiemannPostcomposition Set Filter MeasureTheory Metric
 open scoped Topology
 
 -- Jiří Lebl, Basic Analysis II, v6.3, §10.4, Exercise 10.4.7, p. 122, https://www.jirka.org/ra/.
+-- This is the tagged-box case with strictly positive side lengths. The book also allows a
+-- degenerate side, in which case every cell has zero volume and the two Darboux sums vanish.
 example {ι : Type*} [Fintype ι] (I : Box ι) {f : (ι → ℝ) → ℝ}
     (hf : Integrable I IntegrationParams.Riemann f BoxAdditiveMap.volume) :
     Integrable I IntegrationParams.Riemann (fun x => |f x|) BoxAdditiveMap.volume :=

@@ -79,9 +79,8 @@ theorem countable_witness [Nonempty ι] {g : ℝ → ℝ} {a : ℝ} (ha : ¬ Con
     let B := {x ∈ Box.Icc I | ¬ ContinuousWithinAt (g ∘ f) (Box.Icc I) x}
     have hB : volume B = 0 := volume_setOf_not_continuousWithinAt_eq_zero_of_integrable_riemann hc
     have ho : IsOpen (Box.Ioo I) := isOpen_set_pi finite_univ fun _ _ => isOpen_Ioo
-    have hne : (Box.Ioo I).Nonempty := by
-      choose z hz using fun i => exists_between (I.lower_lt_upper i)
-      exact ⟨z, fun i _ => hz i⟩
+    have hne : (Box.Ioo I).Nonempty :=
+      univ_pi_nonempty_iff.mpr fun i ↦ nonempty_Ioo.mpr (I.lower_lt_upper i)
     have hsub : ¬ Box.Ioo I ⊆ B ∪ range q := fun h =>
       (ho.measure_pos volume hne).ne' (measure_mono_null h (measure_union_null hB hnull))
     obtain ⟨x, hx, hn⟩ := Set.not_subset.mp hsub
