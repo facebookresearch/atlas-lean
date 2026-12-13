@@ -6,6 +6,14 @@ An assignment $a : \{0, \dots, n-1\} \to \{\mathrm{false}, \mathrm{true}\}$ sati
 
 For $k \in \mathbb N$, a formula is a *width-$k$ instance* when every clause has at most $k$ literals and no clause occurs twice in the list of clauses, two clauses being the same when they are equal as lists.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Anthropic, `formal-math` repository at commit `11b6c7e3c927df2658f513b6b68ea7f8929c62c5`, file `eth/MainResults.lean`: the definitions `Lit`, `CNF` and `IsKCNF` with their docstrings ([lines 58–69](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/eth/MainResults.lean#L58-L69)) and `Satisfiable` ([lines 79–80](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/eth/MainResults.lean#L79-L80)).

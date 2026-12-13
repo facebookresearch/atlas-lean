@@ -1,12 +1,16 @@
 # Bit output of a finite-stack machine within a step bound
 
-A *finite-stack machine with bit input and output* is a machine of Mathlib's kind `Turing.FinTM2` whose stack alphabets are all finite, together with a bijection between the alphabet of its designated input stack and the two bits $\{\mathrm{false}, \mathrm{true}\}$ and a bijection between the alphabet of its designated output stack and the two bits (Mathlib's `Turing.TM2ComputableAux Bool Bool`). Such a machine has finitely many stacks, finitely many labels, each carrying a statement, a main label, finitely many internal states and an initial internal state. One *step* from a configuration with a label runs the statement of that label to its end: along the branch it selects, it may push onto a stack a symbol that depends on the internal state, read the top of a stack, pop the top of a stack (popping an empty stack leaves it empty), update the internal state and branch on it, and it ends by jumping to a label or by halting. A configuration without a label is halted and has no step.
+A *finite-stack machine with bit input and output* is a machine as on [Finite-alphabet TM2 with binary input and output](../../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md), without its polynomial time bound: Mathlib's `Turing.FinTM2` with every stack alphabet finite and bijections between the input and output stack alphabets and the two bits (`Turing.TM2ComputableAux Bool Bool`).
 
 For words $x$ and $y$ over the bits and $t \in \mathbb N$, the machine *outputs $y$ on input $x$ within $t$ steps* when, started from the configuration with the main label, the initial internal state, $x$ on the input stack and every other stack empty, it reaches after some number $s \le t$ of steps the halted configuration whose internal state is the initial one, whose output stack holds exactly $y$ and whose other stacks are all empty. A word is placed on a stack by replacing each bit with its symbol under the bijection of that stack, the first bit on top. The input stack and the output stack may be the same stack. This is Mathlib's `Turing.TM2OutputsInTime`, applied to the words translated by the two bijections.
 
 ## Depends on
 
 - [Finite-alphabet TM2 with binary input and output](../../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
