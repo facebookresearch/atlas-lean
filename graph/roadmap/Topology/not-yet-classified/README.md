@@ -439,3 +439,8 @@ Topics added since this subject's fields were last revised.
 - [Weak Hausdorffness after collapsing a closed subspace](weak-hausdorff-space-of-collapse.md)
 - [Exterior Presentation](exterior-presentation/README.md)
 - [Scalar Invariants](scalar-invariants/README.md)
+- [A sphere admits a nowhere-zero continuous tangent field exactly in odd dimension](exists-nonvanishing-tangent-field-sphere.md)
+- [Compact Intersections](compact-intersections/README.md)
+- [Deck Normalizer](deck-normalizer/README.md)
+- [Integer Degree](integer-degree/README.md)
+- [Relative Homotopy Inverse](relative-homotopy-inverse/README.md)
