@@ -1,6 +1,6 @@
 # Prime avoidance
 
-Let $R$ be a commutative ring with identity, let $n \ge 1$, let $\mathfrak a \subseteq R$ be a subset with $x + y \in \mathfrak a$ and $xy \in \mathfrak a$ whenever $x, y \in \mathfrak a$, and let $\mathfrak p_1, \dots, \mathfrak p_n$ be ideals of $R$ such that $\mathfrak p_3, \dots, \mathfrak p_n$ are prime; no ideal is assumed prime when $n \le 2$. If $\mathfrak a \not\subseteq \mathfrak p_j$ for every $j$, then some $x \in \mathfrak a$ lies in none of $\mathfrak p_1, \dots, \mathfrak p_n$. Equivalently, if $\mathfrak a \subseteq \mathfrak p_1 \cup \dots \cup \mathfrak p_n$, then $\mathfrak a \subseteq \mathfrak p_i$ for some $i$.
+Let $R$ be a commutative ring with identity, let $n \ge 1$, let $\mathfrak a \subseteq R$ be a subset with $x + y \in \mathfrak a$ and $xy \in \mathfrak a$ whenever $x, y \in \mathfrak a$, and let $\mathfrak p_1, \dots, \mathfrak p_n$ be ideals of $R$ such that $\mathfrak p_3, \dots, \mathfrak p_n$ are prime; no ideal is assumed prime when $n \le 2$. If $\mathfrak a \not\subseteq \mathfrak p_j$ for every $j$, then some $x \in \mathfrak a$ lies in none of $\mathfrak p_1, \dots, \mathfrak p_n$. Moreover, if $\mathfrak a \subseteq \mathfrak p_1 \cup \dots \cup \mathfrak p_n$, then $\mathfrak a \subseteq \mathfrak p_i$ for some $i$.
 
 ## Remarks
 
