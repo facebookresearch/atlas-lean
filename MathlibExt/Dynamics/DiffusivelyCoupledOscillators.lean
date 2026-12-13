@@ -247,7 +247,8 @@ private theorem linearizedField_zero_sum {m N : ℕ} {ι : Type*} [DecidableEq �
 private theorem natCast_pos_of_two_le {N : ℕ} (hN : 2 ≤ N) : (0 : ℝ) < N := by
   exact_mod_cast (show 0 < N by omega)
 
-/-- Rank-one projector onto the constant vectors, as a matrix. -/
+/-- The averaging projector onto the constant vectors. It has rank one for `0 < N` and rank zero
+for `N = 0`. -/
 private noncomputable def constProj (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   (N : ℝ)⁻¹ • Matrix.vecMulVec 1 1
 
@@ -274,7 +275,7 @@ private theorem constProj_mulVec_one (N : ℕ) (hN : 2 ≤ N) :
   simp only [Pi.one_apply, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul, mul_one, div_self hN0, one_smul]
 
-/-- Variance identity: `N` times the squared deviation from the mean. -/
+/-- A division-free variance identity obtained by expanding the squares of `N * v i - ∑ j, v j`. -/
 private theorem variance_sum_eq {N : ℕ} (v : Fin N → ℝ) :
     (∑ i, ((N : ℝ) * v i - ∑ j, v j) ^ 2)
       = (N : ℝ) * ((N : ℝ) * (v ⬝ᵥ v) - (∑ i, v i) ^ 2) := by
