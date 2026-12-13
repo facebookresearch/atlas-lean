@@ -11,17 +11,22 @@ $n, n'$ is greater than $e^{300}$ and both $n$ and $n'$ lie in $\mathcal A_3$ is
 
 ## Proof depends on
 
-The estimates and computations are specified under Expansion.
+- [The cofactors of an amicable pair in $\mathcal A_3$ are squares or doubled squares](a3-pairs-reciprocal-sum-proof/a3-cofactors-square-or-doubled-square.md), for $m$ and $m'$ in the set $\mathcal S$ of squares and doubled squares
+- [The product of the cofactors of a large amicable pair](a3-pairs-reciprocal-sum-proof/a3-cofactor-product-bound.md), for the bound on $m m'$
+- [Counting pairs of squares and doubled squares with bounded product](a3-pairs-reciprocal-sum-proof/square-or-doubled-square-pair-count.md), for the number of pairs $m, m'$ with $m m' < x_k$
+- [The numerical sum for the amicable pairs in $\mathcal A_3$](a3-pairs-reciprocal-sum-proof/a3-reciprocal-sum-computation.md), for the sum over $k \ge 299$
 
 ## Expansion
 
-This node is still to be broken down. Nguyen and Pomerance write $n = pm$ and $n' = p'm'$ with $p, p'$
-the largest primes, to the first power. When $4 \nmid \sigma(n) = \sigma(n')$, both $m$ and $m'$ are
-squares or doubles of squares, and $m, m'$ determine $n, n'$ (Pomerance, their reference [17],
-step (v)). They bound $mm'$ by (3.8), count the pairs $m, m'$ of squares or doubled squares with
-$mm' < x_k$ by at most $(4 + 2 \log x_k)\sqrt{x_k}$, and sum
-$(4 + 2 \log x_k)\sqrt{x_k}/e^{k-1}$ over $k \ge 299$, a computation giving at most $0.349$. A good
-expansion states the cited step, the count and the computation.
+This node is still to be broken down. Two steps remain to be stated and linked:
+
+- that the cofactors $m, m'$ determine the pair $n, n'$, which Nguyen and Pomerance take from Pomerance, *On amicable
+  numbers*, in *Analytic number theory*, Springer, 2015, pp. 321–327 (their reference [17]), step (v);
+- the bound $m m' < x_k$ for $e^{k-1} < n < e^k$, from the bound on $m m'$ and the multiplier $n' < (\mu_k - 1)n$ of
+  Nguyen and Pomerance's §3.2, with $x_k$ as on the page on the numerical sum.
+
+With these, the number of pairs with $e^{k-1} < n < e^k$ is less than $(4 + 2 \log x_k)\sqrt{x_k}$, each contributes less
+than $1/e^{k-1}$, and the sum over $k \ge 299$ is the numerical sum.
 
 ## Sources
 
