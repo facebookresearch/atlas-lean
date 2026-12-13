@@ -16,13 +16,13 @@ The hypotheses that the plan and its multipliers converge, and that the tax boun
 
 - [Continuous-time Ramsey growth economy](continuous-time-ramsey-growth-economy.md)
 
-## Proof depends on
+## Informally uses
 
 - [Pontryagin maximum principle](../../../Analysis/convex-analysis-and-variations/pontryagin-maximum-principle/pontryagin-maximum-principle.md)
 
 ## Expansion
 
-1. **Primal formulation and multipliers.** The model page shows that a competitive equilibrium allocation satisfies the resource constraint, the implementability condition and the tax bound. On a tail where the bound is slack, the multiplier conditions of the model page are the necessary conditions of the infinite-horizon maximum principle in current-value form from the linked page, applied to the primal problem with the implementability condition adjoined by the constant $\Phi$ (and, in Judd's variant, the workers' condition adjoined by $\psi$). The theorem takes their existence as a hypothesis, so only the costate equation is needed below.
+1. **Primal formulation and multipliers.** The model page shows that a competitive equilibrium allocation satisfies the resource constraint, the implementability condition and the tax bound. Deriving the multiplier conditions on a tail where the bound is slack requires an infinite-horizon maximum principle with an integral implementability constraint (whose right-hand side also depends on the initial control), which the linked [Pontryagin maximum principle](../../../Analysis/convex-analysis-and-variations/pontryagin-maximum-principle/pontryagin-maximum-principle.md) does not state. Because this theorem assumes the existence of multipliers $(\Phi, \mu)$ (and $\psi$ in Judd's variant) directly as a hypothesis, the proof below uses only the costate equation and does not invoke the maximum principle.
 2. **Planner's steady state.** Along the tail $\dot \mu = (\rho - F_k(k, l)) \mu$. If $\mu$ converges to $\bar \mu \ne 0$ and $(k, l)$ to an interior limit $(\bar k, \bar l)$, then $\dot \mu$ converges to $(\rho - F_k(\bar k, \bar l)) \bar \mu$, and this limit must be zero for $\mu$ to converge, so $F_k(\bar k, \bar l) = \rho$.
 3. **Household's steady state.** The household's Euler equation reads $\bar r = \rho - \frac{d}{ds} \log U_c(c, l)$. With $(c, l)$ converging to an interior limit and $\dot c, \dot l \to 0$, the right side tends to $\rho$, so $(1 - \tau_k) F_k(k, l) \to \rho$. Together with $F_k(k, l) \to \rho > 0$ this gives $\tau_k \to 0$. In Judd's variant the capitalists' Euler equation $\bar r = \rho - \frac{d}{ds} \log u_K'(c_K)$ gives the same conclusion.
 
