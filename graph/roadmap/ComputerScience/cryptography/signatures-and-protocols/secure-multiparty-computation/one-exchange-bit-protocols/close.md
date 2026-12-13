@@ -1,11 +1,6 @@
 # Closeness of final-bit ensembles
 
-Two families $X(k, z)$ and $Y(k, z)$ of probability
-distributions on bits, indexed by the security parameter $k$ and the finite bit strings $z$, are
-close when the function
-$k \mapsto \sup_z |\Pr[X(k, z) = 1] - \Pr[Y(k, z) = 1]|$ is negligible. Only the final bits
-are compared.
-
-## Sources
-
-- Derived here, as the bit-output case of the indistinguishability of executions in R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slide 23.
+Let $X(k,z)$ and $Y(k,z)$ be distributions on bits, indexed by a natural security parameter $k$
+and a finite auxiliary bit string $z$. They are close if there is a negligible rational-valued
+function of $k$ bounding, for every $k$, the supremum over all $z$ of
+$|\Pr[X(k,z)=1]-\Pr[Y(k,z)=1]|$.

@@ -27,4 +27,4 @@ The environment chooses its input, its command to the intermediary and a table f
 
 ## Sources
 
-- R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slides 22–23 (polynomial time and emulation), of which this is the one-exchange case.
+- R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slides 22–23. Canetti bounds the machines' running time and chooses a simulator before the environment. The fixed exchange, finite-register programs and uniform bound on the final-bit laws are the model used here.

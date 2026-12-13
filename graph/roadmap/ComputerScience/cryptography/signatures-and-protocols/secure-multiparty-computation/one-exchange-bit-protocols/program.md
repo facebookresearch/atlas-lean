@@ -1,12 +1,9 @@
 # Uniform finite-register programs
 
-A program is a finite expression built from tables,
-each a function from one finite set to another; a fresh fair coin; sequential composition; a step
-that keeps its input beside its output; and iteration of a body $q(k)$ times, for a fixed
-polynomial $q$ with natural coefficients in the unary security parameter $k$. An open program may
-also scan the auxiliary bit string a bounded number of cells, and a closed program can be
-embedded in an open one. The same program serves at every security parameter.
-
-## Sources
-
-- Derived here.
+An open or closed program with given input and output types is built from the following
+instructions: a table between finite sets; a coin with no input and one bit of output; two
+programs run in sequence; a program that returns its input alongside its result; or a loop
+that repeats a program on one state type $q(k)$ times. Here $k$ is a natural security parameter
+and $q$ is a fixed polynomial with natural coefficients. An open program can also scan $q(k)$
+cells of an auxiliary bit string, updating a finite state with a bit or an end marker, or run a
+closed program. The syntax does not depend on $k$.

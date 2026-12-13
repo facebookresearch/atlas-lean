@@ -1,14 +1,11 @@
 # One-exchange execution law
 
-Take a protocol $\pi$, a closed program from pairs of bits to
-pairs of bits; an environment $E$, an open program that chooses its first activation; and an
-intermediary $A$, a closed program that maps a bit to a bit and a table on bits. At security
-parameter $k$ and auxiliary string $z$: $E$ gives an input bit $x$, a command bit $m$ and an
-output table $o$; $A$ maps $m$ to a backdoor bit $u$ and a return table $r$; $\pi$ maps $(x, u)$
-to a reply bit $y$ and a backdoor reply bit $v$; and the final bit is $o(y, r(v))$. Only $E$ reads
-$z$, the three programs use independent randomness, and no message carries an address or a
-sender. The execution law is the probability distribution of the final bit.
+At natural security parameter $k$ and finite auxiliary bit string $z$, sample an input bit $x$,
+a command bit $m$ and an observation table $o$ from the environment $E$ on $z$. Run the
+intermediary $A$ on $m$ to obtain a backdoor bit $u$ and a return table $r$. Run the protocol
+$\pi$ on $(x,u)$ to obtain a reply bit $y$ and a backdoor reply bit $v$. Both $A$ and $\pi$
+run at $k$ with empty auxiliary string. The execution law is the distribution of $o(y,r(v))$.
 
 ## Sources
 
-- Derived here, as the one-exchange case of the protocol execution of R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slides 17 and 20–21.
+- R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slides 17 and 20–21. The tutorial gives the binary output and the environment, adversary and protocol interfaces; the fixed exchange of bits and its two return tables are defined here.

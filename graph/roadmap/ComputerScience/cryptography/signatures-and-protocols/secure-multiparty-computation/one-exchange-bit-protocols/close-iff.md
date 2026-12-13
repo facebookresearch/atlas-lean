@@ -1,10 +1,10 @@
 # Uniform threshold criterion for bit ensembles
 
-For families $X(k, z)$ and $Y(k, z)$ of
-probability distributions on bits, let $a(k, z) = |\Pr[X(k, z) = 1] - \Pr[Y(k, z) = 1]|$. Then
-$X$ and $Y$ are close if and only if for each $c \in \mathbb N$ there is a $K \in \mathbb N$
-such that $a(k, z) \le 1/k^c$ for every $k \ge K$ and every finite bit string $z$. One $K$ serves
-all $z$. Here $1/0$ is read as $0$.
+For two families $X(k,z)$ and $Y(k,z)$ of bit distributions, let $k$ range over natural security
+parameters and $z$ over finite auxiliary bit strings. The families are close if and only if for
+every natural exponent $c$ there is a natural threshold $K$ such that, for all $k\ge K$ and
+all $z$, the absolute difference of their probabilities of $1$ is at most $1/k^c$. Division by
+zero has value zero.
 
 ## Sources
 

@@ -1,8 +1,8 @@
 # Two-way forwarding intermediary
 
-The dummy intermediary sends the environment's command
-bit unchanged to the backdoor and reports the backdoor reply bit unchanged.
+On command bit $m$ the dummy intermediary returns $m$ as the backdoor input and the identity
+function on bits as its return table: a backdoor reply bit is reported unchanged.
 
 ## Sources
 
-- Derived here, as the one-party case of the dummy adversary of R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slide 50.
+- R. Canetti, [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf), UC/EasyUC Summer School, Boston University (2025), slide 50, for the adversary that forwards in both directions. The one-exchange model has a single party and forwards bits without addresses.

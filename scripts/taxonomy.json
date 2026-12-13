@@ -5091,7 +5091,6 @@
   "CSLibExt/Crypto/Protocols/Garbling/AffineWireLabels": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
   "CSLibExt/Crypto/Protocols/LatticeFolding/StrongSamplingSet": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
   "CSLibExt/Crypto/Protocols/OfflineMemoryChecking": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Offline Memory Checking and Lasso"},
-  "CSLibExt/Crypto/Protocols/OneExchange": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
   "CSLibExt/Crypto/Protocols/PerfectSecrecy/FiniteUniformCharacterizations": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Shannon Perfect Secrecy"},
   "CSLibExt/Crypto/Protocols/PerfectSecrecy/GroupOneTimePad": {"to": "ComputerScience/cryptography/symmetric-key", "title": "One-time pad over a finite group"},
   "CSLibExt/Crypto/Protocols/PerfectSecrecy/ShannonCipherExamples": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Shannon Perfect Secrecy"},
