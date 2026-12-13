@@ -48,21 +48,21 @@ extinction-probability equation `u' = (β + γ) * (f u - u)` with `f = binaryPgf
 noncomputable def extinctionField (β γ u : ℝ) : ℝ :=
   (β + γ) * (binaryPgf β γ u - u)
 
-/-- The inward sign criterion for stability and local attraction of an equilibrium of
-`u' = g u` on `[0, 1]`: `q ∈ [0, 1]`, `g q = 0`, and for some `δ > 0`, `(u - q) * g u < 0` for
-every `u ∈ [0, 1]` with `u ≠ q` and `|u - q| < δ`, so the field points strictly toward `q` at
-nearby distinct domain points. Neighborhoods are relative to `[0, 1]`, including at its
-endpoints. -/
+/-- The relative inward sign condition at `q` for `u' = g u` on `[0, 1]`: `q ∈ [0, 1]`,
+`g q = 0`, and for some `δ > 0`, `(u - q) * g u < 0` for every `u ∈ [0, 1]` with `u ≠ q` and
+`|u - q| < δ`, so the field points strictly toward `q` at nearby distinct domain points.
+Neighborhoods are relative to `[0, 1]`, including at its endpoints. If `g` is locally
+Lipschitz near `q`, this condition makes `q` a stable, locally attracting equilibrium. -/
 def IsStableEquilibrium (g : ℝ → ℝ) (q : ℝ) : Prop :=
   q ∈ Icc (0 : ℝ) 1 ∧ g q = 0 ∧
     ∃ δ : ℝ, 0 < δ ∧ ∀ u ∈ Icc (0 : ℝ) 1, u ≠ q → |u - q| < δ →
       (u - q) * g u < 0
 
-/-- The outward sign criterion for an unstable, locally repelling equilibrium of
-`u' = g u` on `[0, 1]`: `q ∈ [0, 1]`, `g q = 0`, and for some `δ > 0`, `0 < (u - q) * g u` for
-every `u ∈ [0, 1]` with `u ≠ q` and `|u - q| < δ`, so the field points strictly away from `q`
-at nearby distinct domain points. Neighborhoods are relative to `[0, 1]`, including at its
-endpoints. -/
+/-- The relative outward sign condition at `q` for `u' = g u` on `[0, 1]`: `q ∈ [0, 1]`,
+`g q = 0`, and for some `δ > 0`, `0 < (u - q) * g u` for every `u ∈ [0, 1]` with `u ≠ q` and
+`|u - q| < δ`, so the field points strictly away from `q` at nearby distinct domain points.
+Neighborhoods are relative to `[0, 1]`, including at its endpoints. If `g` is locally
+Lipschitz near `q`, this condition makes `q` an unstable, locally repelling equilibrium. -/
 def IsUnstableEquilibrium (g : ℝ → ℝ) (q : ℝ) : Prop :=
   q ∈ Icc (0 : ℝ) 1 ∧ g q = 0 ∧
     ∃ δ : ℝ, 0 < δ ∧ ∀ u ∈ Icc (0 : ℝ) 1, u ≠ q → |u - q| < δ →
