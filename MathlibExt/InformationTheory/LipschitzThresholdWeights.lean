@@ -20,8 +20,9 @@ namespace InformationTheory
 open Finset
 
 /-- **Threshold weights for least worst-case squared error under bounded local bias.**
-Consider nonnegative weights summing to one. Observation $i$ may have mean offset at most
-$d_i$ in absolute value, and independent centered errors have common variance $v>0$.
+Consider nonnegative weights on finitely many observations summing to one. Observation $i$ may have
+mean offset at most $d_i$ in absolute value, and independent centered errors have common variance
+$v>0$.
 This includes pointwise averaging of a Lipschitz signal when $d_i$ is the Lipschitz constant
 times distance to the target. The worst squared bias is attained by taking all offsets at
 their upper bounds. If $t$ solves $\sum_i d_i(t-d_i)_+=v$, the unique optimal weights are
