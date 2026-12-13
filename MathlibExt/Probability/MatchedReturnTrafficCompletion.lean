@@ -37,12 +37,12 @@ traffic is derived here. -/
 noncomputable def bill (m n a b x : ℝ) := ((a-x)^2+x^2)/m+((b-x)^2+x^2)/n
 
 /-- **A clipped common price uniquely minimizes immediate returns at fixed traffic.**
-Give each disjoint pair positive endpoint masses and nonnegative residuals. For a common
-real price, clip the unconstrained quadratic minimizer to the interval from zero to the
-smaller residual. Among feasible allocations with the same total as this clipped table,
-its return bill is least. The excess dominates the sum of the squared traffic deviations
-weighted by twice the sum of reciprocal endpoint masses; equality of bills forces the
-entire allocation to agree, even if some intervals are singletons.
+Give each of finitely many disjoint pairs positive endpoint masses and nonnegative residuals.
+For a common real price, clip the unconstrained quadratic minimizer to the interval from zero to
+the smaller residual. Among feasible allocations with the same total as this clipped table, its
+return bill is least. The excess dominates the sum of the squared traffic deviations weighted by
+twice the sum of reciprocal endpoint masses; equality of bills forces the entire allocation to
+agree, even if some intervals are singletons.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walks, pp. 35–37; §4.5, Problem 4.4, return probabilities, p. 123. Vadhan asks
