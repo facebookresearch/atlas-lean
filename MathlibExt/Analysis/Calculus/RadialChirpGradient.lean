@@ -16,8 +16,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # The gradient of a radial chirp near its center
 
-Although the function is quadratically small at the center, its gradient attains every vector
-on each punctured ball about the center. The oscillation already occurs on individual rays.
+In a nontrivial real Hilbert space, the gradient attains every vector on each positive-radius
+punctured ball about zero, although the function is quadratically small there. The oscillation
+already occurs on individual rays.
 -/
 
 public section
