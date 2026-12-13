@@ -12,7 +12,7 @@ $$\sigma\bigl(j(\mathfrak{a})\bigr) = j(\mathfrak{b}).$$
 
 ## Expansion
 
-This node is still to be broken down. The notes' argument uses results of earlier lectures: the elliptic curves over $\mathbb{C}$ with endomorphism ring $\mathcal{O}$ are the tori $\mathbb{C}/\mathfrak{b}$ for proper $\mathcal{O}$-ideals $\mathfrak{b}$ (recalled in §20.3); a curve whose $j$-invariant is algebraic has a Weierstrass model over $\mathbb{Q}(j)$ (Theorem 13.12, cited there); applying $\sigma$ to the Weierstrass coefficients gives a curve $E^\sigma$ with $j(E^\sigma) = \sigma(j(E))$; and $\sigma$ induces a ring isomorphism $\mathrm{End}(E) \cong \mathrm{End}(E^\sigma)$. A good expansion states and links each of these.
+This node is still to be broken down. The notes' argument uses results of earlier lectures: the elliptic curves over $\mathbb{C}$ with endomorphism ring $\mathcal{O}$ are the tori $\mathbb{C}/\mathfrak{b}$ for proper $\mathcal{O}$-ideals $\mathfrak{b}$ (recalled in §20.3; on the lattice side, the [endomorphism ring of a period lattice](../../../../Analysis/special-functions/elliptic-functions/complex-multiplication-of-period-lattices/endomorphism-ring.md), which [homothetic lattices share](../../../quadratic-forms-sums-of-squares/binary-quaternary-forms/form-classes-and-proper-ideal-classes/endomorphism-ring-eq.md)); a curve whose $j$-invariant is algebraic has a Weierstrass model over $\mathbb{Q}(j)$ (Theorem 13.12, cited there); applying $\sigma$ to the Weierstrass coefficients gives a curve $E^\sigma$ with $j(E^\sigma) = \sigma(j(E))$; and $\sigma$ induces a ring isomorphism $\mathrm{End}(E) \cong \mathrm{End}(E^\sigma)$. A good expansion states and links each of these.
 
 ## Sources
 

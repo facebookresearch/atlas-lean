@@ -16,6 +16,9 @@ In Lean, `ModularCurve.ModularPolynomialData` packages an integer polynomial of 
 
 - [J Function](../../../not-yet-classified/level-nalgebra/j-function.md)
 - [Modular functions](../modular-functions/is-modular-function.md)
+- [Congruence subgroup $\Gamma_0(N)$](../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
+- [Right cosets of `Γ₀(N)` and `C_N`](gamma0-right-cosets-equiv.md)
+- [`C_p` for a prime `p`](../../../algebraic-number-theory/quadratic-fields/degree-of-a-singular-modulus/modular-polynomial-reps-prime.md), for the coset product at prime level
 
 ## Sources
 
