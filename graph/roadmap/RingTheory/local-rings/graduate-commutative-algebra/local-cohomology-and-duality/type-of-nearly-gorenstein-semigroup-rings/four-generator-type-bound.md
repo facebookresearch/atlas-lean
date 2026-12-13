@@ -1,4 +1,4 @@
-# A type bound and the possible pseudo-Frobenius sets in embedding dimension four
+# Type and pseudo-Frobenius numbers of four-generated nearly Gorenstein numerical semigroups
 
 Let $S$ be a numerical semigroup with minimal generators $n_1<n_2<n_3<n_4$. For a field $K$, put $R=K[S]=K[t^{n_1},t^{n_2},t^{n_3},t^{n_4}]$, with $t$ an indeterminate. Its homogeneous maximal ideal is $\mathfrak m=(t^{n_1},t^{n_2},t^{n_3},t^{n_4})$. Assume that $R$ is **nearly Gorenstein**: $\mathfrak m\subseteq\operatorname{tr}_R(\omega_R)$, where $\omega_R$ is its graded canonical module and the trace ideal is the sum of the images of all $R$-linear maps $\omega_R\to R$.
 
@@ -8,7 +8,7 @@ $$n_h+f_h-f\in S\qquad\text{for every }1\le h\le4\text{ and every }f\in\operator
 
 Such a vector exists by the nearly Gorenstein hypothesis. Almost symmetry of $S$ means that each gap $x\in\mathbb N\setminus S$ either has $F-x\in S$ or is pseudo-Frobenius.
 
-**Theorem (Moscariello–Strazzanti, 2.4).** Under these hypotheses, $t(S)\le3$. If $S$ is not almost symmetric, fix an NG-vector and let $i$ be the first index with $f_i\ne f_1$. Then $f_1=F$, and for some $\ell<i$ one has $f_i=F-n_i+n_\ell$. With $j,k$ labeling the other two indices, so that $\{i,j,k,\ell\}=\{1,2,3,4\}$, one of the following descriptions holds:
+**Theorem (Moscariello–Strazzanti, 2.4).** Under these hypotheses, $t(S)\le3$. If $S$ is not almost symmetric, fix an NG-vector and let $i$ be the first index with $f_i\ne f_1$. Then $f_1=F$, and for some $\ell<i$ one has $f_i=F-n_i+n_\ell$. There is an ordering $j,k$ of the remaining indices, with $\{i,j,k,\ell\}=\{1,2,3,4\}$, for which one of the following descriptions holds:
 
 $$\operatorname{PF}(S)=\{F,\ F-n_i+n_\ell\}$$
 
@@ -21,7 +21,7 @@ $$\operatorname{PF}(S)=\{F,\ F-n_i+n_\ell,\ \lambda n_k-n_j\}.$$
 - [Is Numerical Semigroup](../../../../../NumberTheory/not-yet-classified/basic/is-numerical-semigroup.md) means that $S$ is an additive submonoid of the nonnegative integers with finite complement. The four generators are minimal as a set; their number is the embedding dimension.
 - [Frobenius](../../../../../NumberTheory/not-yet-classified/basic/frobenius.md) gives the greatest gap $F$, and [Is Pseudo Frobenius](../../../../../NumberTheory/not-yet-classified/pseudo-frobenius/is-pseudo-frobenius.md) gives the addition test for a gap. To test a gap, it suffices to add each $n_h$, since these generate $S$.
 - [Almost Symmetric](../../../../../NumberTheory/not-yet-classified/pseudo-frobenius/almost-symmetric.md) gives the gap-reflection condition. In the authors' NG-vector formulation, $S$ is almost symmetric precisely when $(F,F,F,F)$ is an NG-vector; this explains why $i$ exists in the second part (§1, p. 3).
-- The [Canonical module of a Noetherian local ring](../canonical-module.md) describes the local notion at $\mathfrak m$. Here the trace condition is imposed on the positively graded semigroup ring itself; it does not assert that the trace ideal equals $\mathfrak m$.
+- The coefficient ring $K$ is a [Field](../../../../../Algebra/rings-and-fields/field.md). The [Canonical module of a Noetherian local ring](../canonical-module.md) describes the local notion at $\mathfrak m$. Here the trace condition is imposed on the positively graded semigroup ring itself; it does not assert that the trace ideal equals $\mathfrak m$.
 
 ## Proof depends on
 
