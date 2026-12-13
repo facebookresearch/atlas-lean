@@ -155,6 +155,13 @@ lemma exists_nonpos_depth_primitive_not_riemann_transport
       deriv (fun τ => u τ x - 2 * √(g * h τ x)) t +
           (u t x - √(g * h t x)) *
             deriv (fun y => u t y - 2 * √(g * h t y)) x ≠ 0 := by
+  have hVelocityTime : HasDerivAt (fun τ : ℝ => -g * (τ - t)) (-g) t := by
+    simpa using ((hasDerivAt_id t).sub_const t).const_mul (-g)
+  have hgd : g * (d + (x - x)) ≤ 0 := by
+    have hxx : d + (x - x) = d := by ring
+    rw [hxx]
+    exact mul_nonpos_of_nonneg_of_nonpos hg.le hd
+  have hsqrt : √(g * (d + (x - x))) = 0 := Real.sqrt_eq_zero_of_nonpos hgd
   refine ⟨fun τ y => d + (y - x), fun τ y => -g * (τ - t), 0, 1, -g, 0,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · show d + (x - x) = d
@@ -163,8 +170,7 @@ lemma exists_nonpos_depth_primitive_not_riemann_transport
     exact hasDerivAt_const t _
   · show HasDerivAt (fun y : ℝ => d + (y - x)) 1 x
     exact ((hasDerivAt_id x).sub_const x).const_add d
-  · show HasDerivAt (fun τ : ℝ => -g * (τ - t)) (-g) t
-    simpa using ((hasDerivAt_id t).sub_const t).const_mul (-g)
+  · exact hVelocityTime
   · show HasDerivAt (fun _ : ℝ => -g * (t - t)) 0 x
     exact hasDerivAt_const x _
   · show (0 : ℝ) + -g * (t - t) * 1 + (d + (x - x)) * 0 = 0 ∧
@@ -173,40 +179,16 @@ lemma exists_nonpos_depth_primitive_not_riemann_transport
   · show deriv (fun τ : ℝ => -g * (τ - t) + 2 * √(g * (d + (x - x)))) t +
         (-g * (t - t) + √(g * (d + (x - x)))) *
           deriv (fun y : ℝ => -g * (t - t) + 2 * √(g * (d + (y - x)))) x ≠ 0
-    have h1 : HasDerivAt (fun τ : ℝ => -g * (τ - t)) (-g) t := by
-      simpa using ((hasDerivAt_id t).sub_const t).const_mul (-g)
-    have h2 : HasDerivAt (fun _ : ℝ => 2 * √(g * (d + (x - x)))) 0 t :=
-      hasDerivAt_const t _
-    have hT : HasDerivAt (fun τ : ℝ => -g * (τ - t) + 2 * √(g * (d + (x - x)))) (-g) t := by
-      simpa using h1.fun_add h2
-    have hgd : g * (d + (x - x)) ≤ 0 := by
-      have hxx : d + (x - x) = d := by ring
-      rw [hxx]
-      exact mul_nonpos_of_nonneg_of_nonpos hg.le hd
-    have hsqrt : √(g * (d + (x - x))) = 0 := Real.sqrt_eq_zero_of_nonpos hgd
-    have hcoeff : -g * (t - t) + √(g * (d + (x - x))) = 0 := by
-      rw [hsqrt]
-      simp
-    rw [hT.deriv, hcoeff, zero_mul, add_zero]
-    exact neg_ne_zero.mpr hg.ne'
+    have hT : HasDerivAt (fun τ : ℝ => -g * (τ - t) + 2 * √(g * (d + (x - x)))) (-g) t :=
+      hVelocityTime.add_const (2 * √(g * (d + (x - x))))
+    rw [hT.deriv, hsqrt]
+    simpa using hg.ne'
   · show deriv (fun τ : ℝ => -g * (τ - t) - 2 * √(g * (d + (x - x)))) t +
         (-g * (t - t) - √(g * (d + (x - x)))) *
           deriv (fun y : ℝ => -g * (t - t) - 2 * √(g * (d + (y - x)))) x ≠ 0
-    have h1 : HasDerivAt (fun τ : ℝ => -g * (τ - t)) (-g) t := by
-      simpa using ((hasDerivAt_id t).sub_const t).const_mul (-g)
-    have h2 : HasDerivAt (fun _ : ℝ => 2 * √(g * (d + (x - x)))) 0 t :=
-      hasDerivAt_const t _
-    have hT : HasDerivAt (fun τ : ℝ => -g * (τ - t) - 2 * √(g * (d + (x - x)))) (-g) t := by
-      simpa using h1.fun_sub h2
-    have hgd : g * (d + (x - x)) ≤ 0 := by
-      have hxx : d + (x - x) = d := by ring
-      rw [hxx]
-      exact mul_nonpos_of_nonneg_of_nonpos hg.le hd
-    have hsqrt : √(g * (d + (x - x))) = 0 := Real.sqrt_eq_zero_of_nonpos hgd
-    have hcoeff : -g * (t - t) - √(g * (d + (x - x))) = 0 := by
-      rw [hsqrt]
-      simp
-    rw [hT.deriv, hcoeff, zero_mul, add_zero]
-    exact neg_ne_zero.mpr hg.ne'
+    have hT : HasDerivAt (fun τ : ℝ => -g * (τ - t) - 2 * √(g * (d + (x - x)))) (-g) t :=
+      hVelocityTime.sub_const (2 * √(g * (d + (x - x))))
+    rw [hT.deriv, hsqrt]
+    simpa using hg.ne'
 
 end EarthScience
