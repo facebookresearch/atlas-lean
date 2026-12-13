@@ -35,7 +35,8 @@ its consequences, following Jiří Lebl, *Basic Analysis II*, version 6.3, §§1
   criterion (Lebl, Theorem 10.4.3).
 * `BoxIntegral.integrable_riemann_mul`, `BoxIntegral.integrable_riemann_max`,
   `BoxIntegral.integrable_riemann_min`, `BoxIntegral.integrable_riemann_abs`: closure properties
-  (stated in Lebl, Corollary 10.4.4 (i)–(iii); the proofs are posed as exercises).
+  (stated for Darboux integrals on closed rectangles in Lebl, Corollary 10.4.4(i)–(iii); the
+  proofs are posed as exercises).
 * `isClosed_setOf_le_oscillationWithin`: the points of a closed set where the oscillation is at
   least `ε` form a closed set (generalizing Lebl, Proposition 10.4.2).
 * `BoxIntegral.exists_integrable_riemann_indicator_iff_volume_frontier_eq_zero`: a bounded set has
@@ -325,10 +326,10 @@ $\bar J$ contained in the closed ball of radius $\delta$ about $t_J$ for the max
 set of points $x\in\bar I$ at which the restriction of $f$ to $\bar I$ is not continuous has
 Lebesgue measure zero.
 
-Source: Lebl, Basic Analysis II, v6.3, Theorem 10.4.3 (p. 118), stated there for closed rectangles whose
-sides may be degenerate (Definition 10.1.1, p. 91), with Riemann integrability defined through
-Darboux sums and null sets defined through covers by countably many open rectangles; the box here
-has nondegenerate sides. -/
+Source: Lebl, Basic Analysis II, v6.3, Theorem 10.4.3 (p. 118), stated there for closed
+rectangles whose sides may be degenerate (Definition 10.1.1, p. 91), with Riemann integrability
+defined through Darboux sums and null sets defined through covers by countably many open
+rectangles; the box here has nondegenerate sides. -/
 theorem integrable_riemann_iff_volume_setOf_not_continuousWithinAt_eq_zero
     (hb : ∃ C, ∀ x ∈ Box.Icc I, |f x| ≤ C) :
     Integrable I IntegrationParams.Riemann f BoxAdditiveMap.volume ↔
@@ -376,9 +377,9 @@ $I$ into finitely many boxes $J$ and every choice of tags $t_J\in\bar J$ with $\
 the closed ball of radius $\delta$ about $t_J$ for the maximum norm. If
 $f,g:\mathbb{R}^\iota\to\mathbb{R}$ are Riemann integrable on $I$, then so is $x\mapsto f(x)\,g(x)$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Corollary 10.4.4(i), p. 121. Lebl states the
-closure property and leaves its proof as an exercise. His Darboux formulation is for closed
-rectangles, possibly degenerate (Definition 10.1.1, p. 91); the tagged-box form is proved here. -/
+Source: Jiří Lebl, *Basic Analysis II*, v6.3, Corollary 10.4.4(i), p. 121, states closure under
+products and leaves the proof as an exercise. The Darboux formulation allows degenerate closed
+rectangles (Definition 10.1.1, p. 91); the tagged-box form is proved here. -/
 theorem integrable_riemann_mul
     (hf : Integrable I IntegrationParams.Riemann f BoxAdditiveMap.volume)
     (hg : Integrable I IntegrationParams.Riemann g BoxAdditiveMap.volume) :
@@ -396,9 +397,9 @@ J$ contained in the closed ball of radius $\delta$ about $t_J$ for the maximum n
 $f,g:\mathbb{R}^\iota\to\mathbb{R}$ are Riemann integrable on $I$, then so is
 $x\mapsto\max\{f(x),g(x)\}$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Corollary 10.4.4(ii), p. 121. Lebl states the
-closure property and leaves its proof as an exercise. His Darboux formulation is for closed
-rectangles, possibly degenerate (Definition 10.1.1, p. 91); the tagged-box form is proved here. -/
+Source: Jiří Lebl, *Basic Analysis II*, v6.3, Corollary 10.4.4(ii), p. 121, states closure under
+pointwise maxima and leaves the proof as an exercise. The Darboux formulation allows degenerate
+closed rectangles (Definition 10.1.1, p. 91); the tagged-box form is proved here. -/
 theorem integrable_riemann_max
     (hf : Integrable I IntegrationParams.Riemann f BoxAdditiveMap.volume)
     (hg : Integrable I IntegrationParams.Riemann g BoxAdditiveMap.volume) :
@@ -416,9 +417,9 @@ J$ contained in the closed ball of radius $\delta$ about $t_J$ for the maximum n
 $f,g:\mathbb{R}^\iota\to\mathbb{R}$ are Riemann integrable on $I$, then so is
 $x\mapsto\min\{f(x),g(x)\}$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Corollary 10.4.4(ii), p. 121. Lebl states the
-closure property and leaves its proof as an exercise. His Darboux formulation is for closed
-rectangles, possibly degenerate (Definition 10.1.1, p. 91); the tagged-box form is proved here. -/
+Source: Jiří Lebl, *Basic Analysis II*, v6.3, Corollary 10.4.4(ii), p. 121, states closure under
+pointwise minima and leaves the proof as an exercise. The Darboux formulation allows degenerate
+closed rectangles (Definition 10.1.1, p. 91); the tagged-box form is proved here. -/
 theorem integrable_riemann_min
     (hf : Integrable I IntegrationParams.Riemann f BoxAdditiveMap.volume)
     (hg : Integrable I IntegrationParams.Riemann g BoxAdditiveMap.volume) :
@@ -435,9 +436,9 @@ partition $P$ of $I$ into finitely many boxes $J$ and every choice of tags $t_J\
 J$ contained in the closed ball of radius $\delta$ about $t_J$ for the maximum norm. If
 $f:\mathbb{R}^\iota\to\mathbb{R}$ is Riemann integrable on $I$, then so is $x\mapsto|f(x)|$.
 
-Source: Jiří Lebl, *Basic Analysis II*, v6.3, Corollary 10.4.4(iii), p. 121. Lebl states the
-closure property and leaves its proof as an exercise. His Darboux formulation is for closed
-rectangles, possibly degenerate (Definition 10.1.1, p. 91); the tagged-box form is proved here. -/
+Source: Jiří Lebl, *Basic Analysis II*, v6.3, Corollary 10.4.4(iii), p. 121, states closure under
+absolute value and leaves the proof as an exercise. The Darboux formulation allows degenerate
+closed rectangles (Definition 10.1.1, p. 91); the tagged-box form is proved here. -/
 theorem integrable_riemann_abs
     (hf : Integrable I IntegrationParams.Riemann f BoxAdditiveMap.volume) :
     Integrable I IntegrationParams.Riemann (fun x ↦ |f x|) BoxAdditiveMap.volume :=
@@ -498,9 +499,9 @@ finitely many boxes $J$ and every choice of tags $t_J\in\bar J$ with $\bar J$ co
 closed ball of radius $\delta$ about $t_J$ for the maximum norm, where $\operatorname{vol}$ is
 Lebesgue measure; (b) the boundary $\partial S$ has Lebesgue measure zero.
 
-Source: Lebl, Basic Analysis II, v6.3, Proposition 10.5.1 (p. 123), where (a) is the definition of a Jordan
-measurable set, with Darboux sums and with closed rectangles whose sides may be degenerate, and null
-sets are defined through covers by countably many open rectangles. -/
+Source: Lebl, Basic Analysis II, v6.3, Proposition 10.5.1 (p. 123), where (a) is the definition
+of a Jordan measurable set, with Darboux sums and with closed rectangles whose sides may be
+degenerate, and null sets are defined through covers by countably many open rectangles. -/
 theorem exists_integrable_riemann_indicator_iff_volume_frontier_eq_zero {S : Set (ι → ℝ)}
     (hS : Bornology.IsBounded S) :
     (∃ I : Box ι, S ⊆ Box.Icc I ∧
