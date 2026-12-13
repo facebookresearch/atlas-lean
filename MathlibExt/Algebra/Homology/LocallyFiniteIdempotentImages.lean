@@ -28,10 +28,10 @@ Orthogonality and this completeness equation force (e_j)_n = 0 for j > N(n).
 If C has countable coproducts, the image inclusions give
 ∐_j I_j ≅ K as complexes.
 
-Write ι_j : H_n(I_j) → ∐_ℓ H_n(I_ℓ) for the homology coproduct inclusions.
+Write κ_j : H_n(I_j) → ∐_ℓ H_n(I_ℓ) for the homology coproduct inclusions.
 The induced homology maps similarly give
 ∐_j H_n(I_j) ≅ H_n(K), with inverse
-∑_(j=0)^(N(n)) ι_j ∘ H_n(p_j).
+∑_(j=0)^(N(n)) κ_j ∘ H_n(p_j).
 Finite completeness and orthogonality derive the degreewise support bounds.
 The object, morphism and index universes of C and ι are independent.
 -/

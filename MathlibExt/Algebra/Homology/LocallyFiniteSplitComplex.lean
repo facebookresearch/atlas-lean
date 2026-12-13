@@ -25,9 +25,10 @@ Let $N:\iota\to\mathbb N$ be a cutoff function. Assume
 The cross and completeness equations force (p_j)_n = 0 for j > N(n).
 
 The coproduct map D : ∐_j F_j → K has restriction i_j.
-Write ι_(j,n) : (F_j)_n → ∐_ℓ (F_ℓ)_n for the degree-n coproduct inclusions.
+Write κ_(j,n) : (F_j)_n → (∐_ℓ F_ℓ)_n for the degree-n components of the
+complex coproduct inclusions, namely `(Sigma.ι F j).f n`.
 Its inverse in degree n is
-V_n = ∑_(j=0)^(N(n)) ι_(j,n) ∘ (p_j)_n.
+V_n = ∑_(j=0)^(N(n)) κ_(j,n) ∘ (p_j)_n.
 The completeness identity gives D_n V_n = id_(K_n), and the split,
 cross and support identities give V_n D_n = id.
 Thus D is a complex isomorphism. The support bound may vary with n,
@@ -82,10 +83,11 @@ $V_n=\sum_{j=0}^{N(n)}\kappa_{j,n}\circ(p_j)_n$. -/
 def splitComplexCoproductInverseAt (n : ι) : K.X n ⟶ (∐ F).X n :=
   ∑ j : Fin (N n + 1), (p j.val).f n ≫ (Sigma.ι F j.val).f n
 
-/-- For chain maps i_j : F_j → K in a preadditive category with
-countable coproducts, the component D_n of the induced coproduct
-map satisfies D_n ∘ ι_(j,n) = (i_j)_n for every j and n.
-The complexes may have any common shape. -/
+/-- For chain maps i_j : F_j → K between complexes of a common shape on an index type ι
+in a preadditive category with countable coproducts, let D : ∐_j F_j → K be their descent.
+For j ∈ ℕ and n ∈ ι, let κ_(j,n) : (F_j)_n → (∐_ℓ F_ℓ)_n denote
+`(Sigma.ι F j).f n`, the degree-n component of the jth coproduct inclusion.
+Then D_n ∘ κ_(j,n) = (i_j)_n. -/
 @[reassoc]
 theorem splitComplexCoproduct_leg (j : ℕ) (n : ι) :
     (Sigma.ι F j).f n ≫ (Sigma.desc i).f n = (i j).f n := by

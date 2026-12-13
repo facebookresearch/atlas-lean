@@ -14,11 +14,12 @@ public import Mathlib.Data.List.OfFn
 /-!
 # Erasing entries from lists defined by finite tuples
 
-Deleting position `i.val` from the list associated to a finite tuple is
-the list associated to `i.removeNth v`. For two positions encoded by
-`i,j : Fin (n + 1)` with `i ≤ j`, deleting original position `j.val + 1`
-and then position `i.val` agrees with removing `i` and then `j` from the
-successively shortened tuples. The entries may lie in any type.
+Let `α` be a type and `n : ℕ`. For `v : Fin (n + 1) → α` and
+`i : Fin (n + 1)`, deleting position `i.val` from `List.ofFn v` gives
+`List.ofFn (i.removeNth v)`. For `w : Fin (n + 2) → α` and
+`i,j : Fin (n + 1)` with `i ≤ j`, deleting positions `j.val + 1` and
+then `i.val` from `List.ofFn w` agrees with first removing `i.castSucc`
+from `w` and then `j` from the shortened tuple.
 -/
 
 @[expose] public section

@@ -28,7 +28,8 @@ namespace NonUnitalSubalgebra
 
 universe u v
 
-/-- Importing the ideal API preserves the ordinary algebra typeclass in this namespace. -/
+/-- For a commutative ring R and a ring A, an `Algebra R A` parameter elaborates inside
+namespace `NonUnitalSubalgebra`. -/
 example {R : Type u} [CommRing R] {A : Type v} [Ring A] [Algebra R A] : True := trivial
 
 end NonUnitalSubalgebra

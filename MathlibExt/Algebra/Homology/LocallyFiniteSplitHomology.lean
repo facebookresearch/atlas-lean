@@ -25,9 +25,9 @@ Fix a degree n and N ∈ ℕ with ∑_(j=0)^N (i_j)_n(p_j)_n = id_(K_n).
 Cross vanishing and this completeness equation force $H_n(p_j)=0$ for $j>N$.
 
 If the coproduct of the selected objects H_n(F_j) exists, write
-ι_j : H_n(F_j) → ∐_ℓ H_n(F_ℓ) for its coproduct inclusions.
+κ_j : H_n(F_j) → ∐_ℓ H_n(F_ℓ) for its coproduct inclusions.
 The homology maps give ∐_j H_n(F_j) ≅ H_n(K). The inverse is the finite sum
-∑_(j=0)^N ι_j ∘ H_n(p_j), and the forward map has components H_n(i_j).
+∑_(j=0)^N κ_j ∘ H_n(p_j), and the forward map has components H_n(i_j).
 The finite completeness equation is imposed only in the selected degree n;
 cross vanishing derives support there. Homology need not preserve coproducts,
 and all category and index universes remain independent.

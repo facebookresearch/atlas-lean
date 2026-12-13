@@ -103,8 +103,10 @@ instance tensorStructure : MonoidalCategoryStruct (Modules.{u, v} R) :=
   ModuleCat.UniverseTensor.tensorStructure.{u, v} (R := R)
 /-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
 $R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Balanced tensor over
-$R$, the lifted regular unit $R'$, and the native associator and unitors give the monoidal
-structure on $\mathcal M_R$. -/
+$R$, the lifted regular unit $R'$, and `TensorProduct.assoc` give the monoidal structure on
+$\mathcal M_R$. For $M\in\mathcal M_R$, the unitors combine `ULift.moduleEquiv` with
+`TensorProduct.lid` and `TensorProduct.rid`: for $a\in R'$ and $m\in M$, they send
+$a\otimes m$ and $m\otimes a$ to $\operatorname{down}(a)\cdot m$. -/
 instance monoidalCategory : MonoidalCategory (Modules.{u, v} R) :=
   ModuleCat.UniverseTensor.monoidalCategory.{u, v} (R := R)
 /-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,

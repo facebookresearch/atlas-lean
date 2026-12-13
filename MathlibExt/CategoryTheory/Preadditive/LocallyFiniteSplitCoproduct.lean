@@ -19,6 +19,7 @@ Let `C` be preadditive and suppose a family `F : ℕ → C` has a coproduct. Giv
 → X` and `p_j : X → F_j`, assume `i_j ≫ p_j = id`, distinct cross terms `i_j ≫ p_k` vanish,
 and a finite projector sum equal to the identity at a fixed cutoff `N`.
 
+Write `ι_j : F_j → ∐_ℓ F_ℓ` for the coproduct inclusions.
 If `∑_(j=0)^N p_j ≫ i_j = id_X`, the coproduct descent of the `i_j` is an isomorphism. Its
 inverse is the finite sum `∑_(j=0)^N p_j ≫ ι_j`. The cross and completeness equations force
 `p_j = 0` for `j>N`, so no separate support hypothesis is required for the isomorphism.
