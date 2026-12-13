@@ -29322,7 +29322,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.stochQBellman": "982b93512684c183",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.stochQValue": "c1be54cd318fbe5b",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.stochQValue_sub_stochQValue_eq": "3c87d74aed11d889",
-"Cslib.Algorithms.Lean.MarkovDecision.Simplex.stochQValue_unique_fixedPoint": "fecc986b7cd03ffc",
+"Cslib.Algorithms.Lean.MarkovDecision.Simplex.stochQValue_unique_fixedPoint": "a24a18923c5f2cd7",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.stochValue": "295541a04d359d82",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.stochValue_eq": "e91e3286f0e17095",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.stochValue_le_of_sum_prob_mul_advantage_nonneg": "52935b39b4b62969",

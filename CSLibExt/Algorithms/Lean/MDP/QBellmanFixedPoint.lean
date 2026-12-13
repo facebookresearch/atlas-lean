@@ -82,8 +82,9 @@ private theorem neumann {ι : Type*} [Fintype ι] [DecidableEq ι] {P : Matrix �
   simpa only [smul_pow] using hasSum_pow_of_spectralRadius_lt_one hρ
 
 /-- **The action value is the unique fixed point of the Q-function Bellman operator.**
-Let $S$ and $A$ be the finite state and action sets of a Markov decision process with real
-rewards $r(x,a)$ and nonnegative transition probabilities $P(y\mid x,a)$ summing to one over $y$.
+Let $S$ and $A$ be the finite state and action sets, either of which may be empty, of a Markov
+decision process with real rewards $r(x,a)$ and nonnegative transition probabilities
+$P(y\mid x,a)$ summing to one over $y$.
 Fix a discount $0\le\gamma<1$ and a stochastic policy $\pi$. Write $V^\pi$ for its state value and
 $Q^\pi(x,a)=r(x,a)+\gamma\sum_y P(y\mid x,a)V^\pi(y)$ for its action value.
 The state-action transition matrix has entries $P^\pi((x,a),(y,b))=P(y\mid x,a)\pi(b\mid y)$.
