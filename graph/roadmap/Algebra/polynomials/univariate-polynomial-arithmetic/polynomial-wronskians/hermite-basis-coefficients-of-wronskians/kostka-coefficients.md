@@ -7,7 +7,7 @@ d_i=\lambda_{r+1-i}+i-1\quad(1\le i\le r),\qquad
 \Delta=\prod_{1\le i<j\le r}(d_j-d_i).
 $$
 
-In Definition 1.1 the normalized Wronskian is $\mathrm{He}_\lambda(x)=\operatorname{Wr}(\mathrm{He}_{d_1},\ldots,\mathrm{He}_{d_r})(x)/\Delta$, with derivative orders from $0$ to $r-1$. Put $H(\lambda)=\bigl(\prod_{i=1}^r d_i!\bigr)/\Delta$. Empty products and the empty determinant are $1$.
+In Definition 1.1 the normalized Wronskian is $\mathrm{He}_\lambda(x)=\operatorname{Wr}(\mathrm{He}_{d_1},\ldots,\mathrm{He}_{d_r})(x)/\Delta$, with derivative orders from $0$ to $r-1$. Put $H(\lambda)=\bigl(\prod_{i=1}^r d_i!\bigr)/\Delta=n!/\chi^\lambda(1)$, where $\chi^\lambda(1)$ is the degree of the irreducible character of $S_n$ indexed by $\lambda$. Empty products and the empty determinant are $1$.
 
 For $0\le k\le\lfloor n/2\rfloor$, write $\mu^{(k)}=(2^k,1^{n-2k})$: this partition has $k$ parts equal to two and $n-2k$ parts equal to one. The Kostka number $K_{\lambda',\mu^{(k)}}$ counts fillings of the **conjugate diagram** $\lambda'$ with weight $\mu^{(k)}$. A label $j$ occurs $\mu^{(k)}_j$ times, entries weakly increase along rows, and they strictly increase down columns.
 
@@ -25,6 +25,7 @@ The Wronskian on the left uses $\lambda$; only the tableau shape in the coeffici
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md) gives the polynomial ring, here over the integers, containing the ordinary Hermite polynomials (`Polynomial.hermite`); [Wronskian of a finite family of polynomials](../polynomial-wronskian.md) gives their derivative determinant.
 - [Conjugate partition](../../../../../Combinatorics/integer-partitions/young-diagrams-statistics/compositions-conjugate-partitions-and-dominance/partition-conjugate.md) gives the shape $\lambda'$ by transposing rows and columns.
 - [Semistandard Young tableau of skew shape](../../../../../Combinatorics/symmetric-functions-q-analogues/symmetric-functions-and-skew-young-tableaux/skew-semistandard-young-tableau.md), with empty inner shape, gives the row and column conditions for the tableaux counted at the specified weight.
+- In the normalization $H(\lambda)$, the [Character of a representation](../../../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md) at the identity is its dimension; for $n>0$, [Dimension of $V_\lambda$ from the Frobenius character formula](../../../../../RepresentationTheory/finite-group-representations/representations-of-symmetric-groups/dimension-formula.md) gives the factorial and Vandermonde expression after reversing the shifted parts.
 
 ## Proof depends on
 
