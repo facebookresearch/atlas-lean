@@ -47,10 +47,11 @@ import Mathlib.Tactic.Linarith
 ## References
 
 * D. M. Mount, *CMSC 754: Computational Geometry*, lecture notes, University of Maryland,
-  Spring 2020, Lecture 11, p. 69 (the empty circle properties of edges and vertices), and
-  Lecture 35, pp. 209–210 (the vertical distance to the tangent plane, the lemma on the order of
-  the planes along a vertical ray and the theorem identifying the Voronoi diagram with the
-  projection of their upper envelope).
+  Spring 2020, Lecture 11, p. 69 (the empty circle properties of edges and vertices), Lecture 12,
+  p. 76 (the converse for edges, in the proof of the empty circle property of the Delaunay
+  triangulation), and Lecture 35, pp. 209–210 (the vertical distance to the tangent plane, the
+  lemma on the order of the planes along a vertical ray and the theorem identifying the Voronoi
+  diagram with the projection of their upper envelope).
 -/
 
 @[expose] public section
@@ -351,9 +352,12 @@ radius $\rho$ around $q$. Then:
   in its interior.
 
 Source: D. M. Mount, *CMSC 754: Computational Geometry*, lecture notes, University of Maryland,
-Spring 2020, Lecture 11, p. 69: the empty circle properties of the edges and vertices of the
-Voronoi diagram. The notes state the directions from the diagram to the circles; the converse
-directions are derived here. -/
+Spring 2020: Lecture 11, p. 69 (the empty circle properties of the edges and vertices of the
+Voronoi diagram), and Lecture 12, p. 76 (the proof of the empty circle property of the Delaunay
+triangulation, which gives the converse for edges: the centre of an empty circle through $p_i$ and
+$p_j$ lies on their Voronoi edge). The converse for vertices, the description of the sites on
+$C_P(q)$ for every $q$, and the identification of the open edges with the relative interiors of
+the closed edges are derived here. -/
 theorem voronoi_emptyCircle (q : Plane) :
     IsGreatest {ρ : ℝ | ∀ k, sites k ∉ Metric.ball q ρ} (emptyCircleRadius sites q) ∧
     (∀ k, sites k ∈ Metric.sphere q (emptyCircleRadius sites q) ↔
