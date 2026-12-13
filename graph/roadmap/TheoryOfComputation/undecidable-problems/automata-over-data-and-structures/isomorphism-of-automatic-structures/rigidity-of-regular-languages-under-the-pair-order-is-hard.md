@@ -1,6 +1,6 @@
 # Rigidity of a regular language under the pair order is Π⁰₁-hard
 
-For the fixed order on pairs of words, deciding whether a given regular language is rigid is as hard as the Π⁰₁ sets.
+For the fixed order on pairs of words, deciding whether a given regular language is rigid is $\Pi^0_1$-hard.
 
 **Theorem.** Order $\{0,1\}$ by $0 < 1$ and let $\le^2_{\mathrm{lex}}$ be the order of [lexicographic orders on words and on convolutions](lexicographic-orders-on-words-and-convolutions.md) on $\{0,1\}^+ \otimes \{0,1\}^+$. A regular language is given by a finite automaton accepting it, and hardness is with respect to many-one reducibility.
 
