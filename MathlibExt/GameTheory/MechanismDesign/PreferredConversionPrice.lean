@@ -19,7 +19,8 @@ namespace MathlibExt.GameTheory.PreferredConversionPrice
 open Finset
 
 /-- **Residual share price and conversion incentives.** An estate $V$ covers all fixed
-preferences $l_i$. There are $b>0$ ordinary units, and investor $i$ may relinquish its
+preferences $l_i$. There are finitely many investors and $b>0$ ordinary units, and investor $i$
+may relinquish its
 preference for $w_i>0$ further units. Given a simultaneous conversion profile, deduct
 unconverted preferences and divide the remaining cash by outstanding units $D$. An
 investor keeping its preference can compare it with a unilateral conversion: its own
