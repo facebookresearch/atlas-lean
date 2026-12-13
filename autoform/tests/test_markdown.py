@@ -1727,11 +1727,12 @@ def test_retarget_links_retargets_a_definition_the_site_strips_angle_brackets_fr
             "a.md",
             ((5, "a.md"),),
         ),
-        # On the opening tag's line too, where the loose reading finds no definition.
+        # On the opening tag's line too, where the loose reading finds no definition: the link is named on its own
+        # line.
         (
             'See [A][r].\n\n<details markdown="1"><summary>Sources</summary>[r]: a.md</details>\n',
             "a.md",
-            ((3, "a.md"),),
+            ((1, "a.md"),),
         ),
         ("See [A](`a.md`).\n", "a.md", ((1, "a.md"),)),
         ("See [A](b.md){: href=a.md}.\n", "a.md", ((1, "a.md"),)),
@@ -1770,6 +1771,17 @@ def test_retarget_links_reads_an_address_the_site_writes_from_a_code_span_or_an_
 
     assert [link.href for link in site_links(source)] == [address]
     assert (moved.text, moved.stale, moved.uncounted) == (source, ((1, address),), ())
+
+
+def test_retarget_links_reads_an_attribute_list_value_past_an_escaped_brace() -> None:
+    # The site reads `\}` as an escape before the attribute list reads the value, which runs on to the '}' that
+    # ends the list; asked as written or as read, the address is named.
+    source = "See [A](b.md){: href=a\\}b.md}.\n"
+
+    moved = retarget_links(source, lambda destination: "new.md" if destination in ("a}b.md", "a\\}b.md") else None)
+
+    assert [link.href for link in site_links(source)] == ["a}b.md"]
+    assert (moved.text, moved.stale, moved.uncounted) == (source, ((1, "a}b.md"),), ())
 
 
 @pytest.mark.parametrize("source", ["[^1]: chapter's lemma is used here.\n", "[^1]: chapter(2) has it.\n"])
@@ -1916,6 +1928,8 @@ def test_retarget_links_names_a_link_only_the_site_shows_stale_where_its_place_c
         # Through a definition the readers do not read, whose destination the site reads without both '<' before it:
         # the link is named on its own line.
         ("See [the lemma][l].\n\n- [l]: <<lemma(.md>\n", "lemma(.md", 1),
+        # Through an attribute list, on its own line too, though raw HTML below writes its address ahead of a tag.
+        ("See [A](b.md){: href=old.md}.\n\n<p>[r]: old.md</p>\n", "old.md", 1),
     ],
 )
 def test_retarget_links_names_a_link_the_graphs_readers_read_otherwise_stale(source: str, old: str, line: int) -> None:
