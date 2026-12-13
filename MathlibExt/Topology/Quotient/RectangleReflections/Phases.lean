@@ -26,7 +26,7 @@ def phase (a x : ℝ) := Circle.exp (Real.pi / a * x)
 lemma phase_open {a : ℝ} (ha : 0 < a) : IsOpenQuotientMap (phase a) := by
   let e := Homeomorph.mulLeft₀ (Real.pi/a) (div_ne_zero Real.pi_ne_zero ha.ne')
   have expOpen : IsOpenQuotientMap Circle.exp :=
-    ⟨fun z => ⟨_,Circle.exp_arg z⟩,Circle.exp.continuous,isLocalHomeomorph_circleExp.isOpenMap⟩
+    ⟨Circle.exp_surjective,Circle.exp.continuous,isLocalHomeomorph_circleExp.isOpenMap⟩
   exact expOpen.comp e.isOpenQuotientMap
 
 lemma phase_translate {a : ℝ} (ha : 0 < a) (x y : ℝ) :

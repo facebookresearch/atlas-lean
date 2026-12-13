@@ -59,8 +59,6 @@ private lemma corner_collision {p : T} (hp : p ∈ corners) {U : Set T} (hu : U 
     have t : Tendsto (fun q : T => q⁻¹) (𝓝 p) (𝓝 p⁻¹) := continuous_inv.continuousAt
     rwa [invp] at t
   have both := inter_mem hu (cont hu)
-  have : ConnectedSpace T := (torus_open zero_lt_one zero_lt_one).surjective.connectedSpace
-    (torus_open zero_lt_one zero_lt_one).continuous
   have : Nontrivial T := ⟨⟨(1,1),(-1,1),fun e => by
     have k := congrArg (fun w : T => w.1.val.re) e; norm_num at k⟩⟩
   have inf := infinite_of_mem_nhds p both

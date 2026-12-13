@@ -54,10 +54,8 @@ lemma same_real (z w : Circle) : z.val.re = w.val.re ↔ w = z ∨ w = z⁻¹ :=
   · rintro (rfl|rfl); exacts [rfl, by rw [Circle.coe_inv_eq_conj]; rfl]
 
 lemma self_inv (z : Circle) : z = z⁻¹ ↔ z.val.im = 0 := by
-  constructor
-  · intro h; have k := congrArg (fun w : Circle => w.val.im) h
-    simp only [Circle.coe_inv_eq_conj,conj_im] at k; linarith
-  · intro h; apply Subtype.ext; rw [Circle.coe_inv_eq_conj]; apply Complex.ext <;> simp [h]
+  rw [← Complex.conj_eq_iff_im, ← Circle.coe_inv_eq_conj, eq_comm]
+  exact Subtype.ext_iff
 
 /-- **Three real coordinates distinguish simultaneous conjugation orbits on the two-torus.**
 For unit complex numbers $z,w$, the triple $(\Re z,\Re w,\Im z\,\Im w)$ has the same value

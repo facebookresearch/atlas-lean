@@ -24,14 +24,10 @@ namespace Topology.RectangleReflections
 def corners : Set (Circle × Circle) := ({1,-1} : Set Circle) ×ˢ ({1,-1} : Set Circle)
 
 private lemma real_sign (z : Circle) : z.val.im = 0 ↔ z ∈ ({1,-1} : Set Circle) := by
-  constructor
-  · intro h; have sq := circle_sq z; rw [h] at sq
-    have s := sq_eq_sq_iff_eq_or_eq_neg.mp (show z.val.re^2 = (1:ℝ)^2 by linarith)
-    rcases s with a|a
-    · exact Or.inl (Subtype.ext (Complex.ext a h))
-    · exact Or.inr (Subtype.ext (Complex.ext a (by simpa using h)))
-  · rintro (rfl|h); · rfl
-    change z = -1 at h; simp [h]
+  rw [← self_inv, ← Circle.coe_inj, Circle.coe_inv, self_eq_inv₀]
+  have nz : (z : ℂ) ≠ 0 := Circle.coe_ne_zero z
+  change _ ↔ z = 1 ∨ z = -1
+  simp only [← Circle.coe_inj, Circle.coe_neg, Circle.coe_one]; tauto
 
 lemma corner_iff (p : Circle × Circle) : p ∈ corners ↔ p = (p.1⁻¹,p.2⁻¹) := by
   change _ ∧ _ ↔ _
@@ -95,7 +91,7 @@ lemma sheet_pair (u : board) : forgetFace ⁻¹' {u} = {face true u,face false u
   · rintro rfl; exact face_cases q
   · rintro (rfl|rfl) <;> rfl
 
-/-- **Forgetting orientation folds the whole pillowcase seam, not just its four corners.**
+/-- **The pillowcase fold has singleton boundary fibers and double interior fibers.**
 The natural map from the oriented orbit surface to the full reflection square has one point
 above every boundary point and two points above each interior point. Its two preimages are
 read directly from the positive and negative faces.
