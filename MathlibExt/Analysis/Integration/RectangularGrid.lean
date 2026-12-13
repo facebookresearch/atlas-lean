@@ -69,10 +69,11 @@ the lower and upper endpoints of $I$. The cells are precisely the Cartesian prod
 coordinate intervals $(a_i+j_i w_i,a_i+(j_i+1)w_i]$, where $w_i=(b_i-a_i)/m_i$ and $j$ runs
 over all index tuples with $0\le j_i<m_i$. Their closures cover the entire closed rectangle.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.1, partition
-construction following Definition 10.1.1, pp. 91–92, and posed as an exercise in §10.7, Exercise
-10.7.4, p. 138. The prescribed-count formula and the half-open grid with closed-face coverage are
-derived here for nondegenerate sides. -/
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.1, after
+Definition 10.1.1, pp. 91–92, describes the closed cells of a coordinate partition and their
+cover of the rectangle. Exercise 10.7.4 in §10.7, p. 138, asks for control of the side lengths.
+The equally spaced grid for prescribed counts, its cell count, and its formulation as a
+half-open partition whose closed cells cover the rectangle are derived here. -/
 theorem exists_partition_of_counts [Fintype ι] (I : Box ι) (m : ι → ℕ) (hm : ∀ i, 0 < m i) :
     ∃ π : Prepartition I, π.IsPartition ∧ (π.boxes : Set (Box ι)) = range (gridCell I m) ∧
       π.boxes.card = ∏ i, m i ∧

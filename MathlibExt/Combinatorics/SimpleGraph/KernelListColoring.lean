@@ -56,7 +56,9 @@ set $S$ admits a kernel in the digraph induced by $S$.
 Sources:
 - Ian Gossett, *A Note on Kernel-Perfect Orientations and DP-Colorings from Derangement
   Assignments*, [§2.1, Definition 3, p. 2](https://arxiv.org/pdf/2407.10007v1#page=2),
-  defines kernel-perfectness by the existence of a kernel on every induced subdigraph.
+  defines kernel-perfectness by the existence of a kernel on every induced subdigraph,
+  for finite loopless multidigraphs. The definition here uses the same condition without
+  assuming finiteness or excluding loops.
 - Jessica McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
   §1, p. 2, definitions before Lemma 1. -/
 @[expose] public def IsKernelPerfect : Prop := ∀ S : Set V, ∃ K, D.IsKernelOn S K

@@ -35,7 +35,7 @@ The length-three code over the field of three elements consists of all words wit
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.16(1), pp. 156–157 (diagnostic chosen here). -/
+version of August 26, 2025, §7.6, Exercise 7.16(1), p. 156 (diagnostic chosen here). -/
 def plane : LinearCode (ZMod 3) (Fin 3) := (LinearMap.proj (2 : Fin 3)).ker
 
 private lemma rank_plane : finrank (ZMod 3) plane = 2 := by
