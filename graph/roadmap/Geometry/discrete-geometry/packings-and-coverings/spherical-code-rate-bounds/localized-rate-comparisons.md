@@ -14,7 +14,7 @@ The bound these results are compared with is Kabatianskii and Levenshtein's of 1
 
 ## Proof depends on
 
-- [Strict decrease of spherical code hierarchy levels, as a statement](strict-decrease-of-spherical-code-hierarchy-levels-statement.md)
+- [Strict decrease of the localized spherical code level rates, as a statement](strict-decrease-of-localized-level-rates.md)
 
 ## Sources
 
