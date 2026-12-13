@@ -17,6 +17,7 @@ work over an algebraically closed field.
 
 ## Semisimplicity and matrix rings
 
+- [Multilinear images on two-by-two matrices](multilinear-images-on-two-by-two-matrices/README.md)
 - [Simplicity of a ring and its two-sided ideals](simple-ring.md)
 - [Semisimple modules and complements](../../modules/simple-and-semisimple-modules/complements.md)
 - [Decomposition of a semisimple module into simple modules](../../modules/simple-and-semisimple-modules/decomposition.md)
