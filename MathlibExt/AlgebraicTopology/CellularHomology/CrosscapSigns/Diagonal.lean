@@ -19,7 +19,7 @@ public section
 namespace CellularHomology.CrosscapSigns
 variable {J : Type} (v : J → ℤ) (a : J)
 
-abbrev diagonalRead : (J → ℤ) →+ (Away a → ℤ) × ZMod 2 := AddMonoidHom.mk'
+abbrev diagonalRead : (J → ℤ) →+ ({i // i ≠ a} → ℤ) × ZMod 2 := AddMonoidHom.mk'
   (fun x => (fun i => x i - x a * v i, (x a : ZMod 2))) (by
     intro x y; apply Prod.ext
     · ext i; change x i + y i - (x a + y a) * v i = (x i - x a * v i) + (y i - y a * v i); ring
@@ -34,15 +34,13 @@ lemma diagonal_onto (ha : v a = 1) : Function.Surjective (diagonalRead v a) := b
   · change x i - x a * v i = u i; rw [h]; simp [x, pad, i.property]
   · change (x a : ZMod 2) = _; rw [h]
 
-/-- **A primitive edge vector doubled imposes one parity relation.**
-Let an integral vector $v$ have coordinate one at $a$. The free difference coordinates
-$x_i-x_av_i$ for $i\ne a$ and the residue $x_a\bmod 2$ give a surjection whose kernel is
-exactly the multiples of $2v$.
+/-- **The kernel of the pivot difference and parity coordinates is the doubled diagonal.**
+For an integral vector $v$ with coordinate one at $a$, the coordinates $x_i-x_av_i$ for
+$i\ne a$ and $x_a\bmod 2$ vanish together exactly on the integer multiples of $2v$.
 
-Source: Posed as an exercise in Allen Hatcher,
+Source: Derived here for the polygon model of the problem posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.H, Exercise 2, printed p. 336, for the surface orientation coefficients. This auxiliary
-coordinate formula for nonorientation sign characters is derived here. -/
+§3.H, Exercise 2, printed p. 336, for the orientation-system groups. -/
 lemma diagonal_zero (ha : v a = 1) (x : J → ℤ) : diagonalRead v a x = 0 ↔
     ∃ t : ℤ, ∀ i, x i = (2*t) * v i := by
   constructor

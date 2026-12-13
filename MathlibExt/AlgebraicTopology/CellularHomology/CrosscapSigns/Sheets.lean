@@ -60,15 +60,15 @@ lemma squares_close (l : List (Fin g)) (s : Bool) : finish e (squares l) s = s :
     cases h : e i <;> simpa using ih
 
 /-- **The signed polygon coordinate is the difference of the two lifted edge counts.**
-Lift an edge word from either sheet of the graph in which a reversing crosscap interchanges
-the sheets and a preserving one fixes them. Its number of traversals of edge $i$ on the
-positive sheet minus its number on the negative sheet is its signed edge coordinate,
-multiplied by the sign of the starting sheet. The crosscap polygon lifts to a closed walk.
+Lift a word of forward edge traversals (generators without inverses) from either sheet. A
+reversing edge swaps the sheets, and a preserving edge fixes them. The positive-sheet count
+minus the negative-sheet count on edge $i$ is the signed coordinate times the starting sign.
+The attaching word, a product of squares, lifts to a closed walk.
 
-Source: Posed as an exercise in Allen Hatcher,
+Source: Derived here for the polygon model of the problem posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.H, Exercise 2, printed p. 336. The sheet count for arbitrary choices of reversing edges is
-derived here using the double-cover interpretation in Example 3H.3, printed pp. 329–330. -/
+§3.H, Exercise 2, printed p. 336, for the orientation-system groups. Example 3H.3, printed
+pp. 329–330, gives the double-cover interpretation as background. -/
 theorem signed_count (l : List (Fin g)) (s : Bool) (a : Fin g) :
     traversals e l s a false - traversals e l s a true = weight s * walk e l a := by
   induction l generalizing s with

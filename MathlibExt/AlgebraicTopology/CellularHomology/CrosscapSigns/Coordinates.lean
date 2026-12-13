@@ -20,19 +20,18 @@ public noncomputable section
 namespace CellularHomology.CrosscapSigns
 
 variable {J : Type} [DecidableEq J]
-abbrev Away (a : J) := {i : J // i ≠ a}
 
-abbrev drop (a : J) (x : J → ℤ) : Away a → ℤ := fun i => x i
-abbrev pad (a : J) (y : Away a → ℤ) (i : J) : ℤ := if h : i = a then 0 else y ⟨i, h⟩
+abbrev drop (a : J) (x : J → ℤ) : {i // i ≠ a} → ℤ := fun i => x i
+abbrev pad (a : J) (y : {i // i ≠ a} → ℤ) (i : J) : ℤ := if h : i = a then 0 else y ⟨i, h⟩
 
 variable {g : ℕ} (e : Fin g → Bool)
 
 abbrev Cycles := (lower e).ker
 
-lemma cycle_total (x : Edges g) : x ∈ Cycles e ↔ negTotal e x = 0 := by
+lemma cycle_total (x : Fin g → ℤ) : x ∈ Cycles e ↔ negTotal e x = 0 := by
   rw [LinearMap.mem_ker, lower_apply, mul_eq_zero]; simp
 
-lemma fill_cycle (a : Fin g) (ha : e a = true) (y : Away a → ℤ) :
+lemma fill_cycle (a : Fin g) (ha : e a = true) (y : {i // i ≠ a} → ℤ) :
     pad a y - negTotal e (pad a y) • edge a ∈ Cycles e := by
   rw [LinearMap.mem_ker, map_sub, map_zsmul, lower_edge, lower_apply]
   simp [sgn, unitSign, ha]; ring
@@ -42,16 +41,16 @@ private lemma concentrate (a : J) (x : J → ℤ) (h : ∀ i, i ≠ a → x i = 
   funext i; by_cases hi : i = a <;> simp [hi, h]
 
 /-- **A reversing crosscap determines its edge coordinate on every cycle.**
-For any integral sign character with a reversing edge $a$, deleting coordinate $a$ is an
+For a sign character of the polygon with a reversing edge $a$, deleting coordinate $a$ is an
 additive isomorphism from the cellular $1$-cycles to all integral vectors on the other edges.
 The deleted entry is minus the sum over the other reversing edges.
 
-Source: Posed as an exercise in Allen Hatcher,
+Source: Derived here for the polygon model of the problem posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.H, Exercise 2, printed p. 336, for the orientation system. The marked cycle coordinates
-for general sign characters are derived here. -/
-def cycleCoordinates (a : Fin g) (ha : e a = true) : Cycles e ≃+ (Away a → ℤ) := by
-  let f : Cycles e →+ (Away a → ℤ) := AddMonoidHom.mk' (fun x => drop a x.val) (fun _ _ => rfl)
+§3.H, Exercise 2, printed p. 336, for the orientation-system groups. -/
+def cycleCoordinates (a : Fin g) (ha : e a = true) : Cycles e ≃+ ({i // i ≠ a} → ℤ) := by
+  let f : Cycles e →+ ({i // i ≠ a} → ℤ) :=
+    AddMonoidHom.mk' (fun x => drop a x.val) (fun _ _ => rfl)
   apply AddEquiv.ofBijective f; constructor
   · apply (injective_iff_map_eq_zero f).mpr; intro x h
     have hx := concentrate a x.val (fun i hi => congrFun h ⟨i, hi⟩)

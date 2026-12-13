@@ -29,10 +29,10 @@ lemma difference_closed (a i : Fin g) : edge i - edge a ∈ Cycles (orientation 
 def differenceClass (a i : Fin g) := middleClass (orientation g)
   ⟨edge i - edge a, difference_closed a i⟩
 
-lemma difference_read (a : Fin g) (i : Away a) :
+lemma difference_read (a : Fin g) (i : {i // i ≠ a}) :
     orientedMiddle (orientation g) a (fun _ => rfl) (differenceClass a i) = Pi.single i 1 := by
   unfold differenceClass; rw [oriented_read]; funext l
-  change edge i.val l.val - edge a l.val = (Pi.single i 1 : Away a → ℤ) l
+  change edge i.val l.val - edge a l.val = (Pi.single i 1 : {i // i ≠ a} → ℤ) l
   by_cases h : l = i
   · subst l; simp [edge, i.property]
   · have hv : l.val ≠ i.val := fun h' => h (Subtype.ext h')
@@ -41,16 +41,16 @@ lemma difference_read (a : Fin g) (i : Away a) :
 private abbrev renumber {J T : Type} (f : J ≃ T) : (J → ℤ) ≃+ (T → ℤ) :=
   (LinearEquiv.piCongrLeft' ℤ (fun _ : J => ℤ) f).toAddEquiv
 
-/-- **Orientation-system homology of a closed nonorientable surface.**
-For a surface with $g+1$ crosscaps the integral orientation-system cellular homology is
-$\mathbb Z/2$ in degree zero, $\mathbb Z^g$ in degree one, $\mathbb Z$ in degree two and
-zero in higher degrees. With the marked polygon orientations, the vertex class represents
-one modulo two and the top cell represents the twisted fundamental class.
+/-- **Cellular homology of the crosscap polygon with orientation coefficients.**
+For the polygon with $g+1$ crosscaps and integral orientation coefficients, the cellular
+homology is $\mathbb Z/2$ in degree zero, $\mathbb Z^g$ in degree one, $\mathbb Z$ in degree two
+and zero in higher degrees.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.H, Exercise 2, printed p. 336; the polygon and orientation coefficients are given in
-Example 2.37, p. 141, and §3.H, pp. 329–330 and 336. The generator markings are derived here. -/
+§3.H, Exercise 2, printed p. 336, for homology with the orientation system. The cellular calculation
+is derived here. Example 2.37, p. 141, gives the polygon and its ordinary groups; Example 3H.3,
+pp. 329–330, and pp. 333 and 336 give background on local coefficients. -/
 theorem orientation_groups (g : ℕ) :
     let K := complex (orientation (g + 1))
     Nonempty (K.homology 0 ≃+ ZMod 2) ∧ Nonempty (K.homology 1 ≃+ (Fin g → ℤ)) ∧
@@ -64,8 +64,8 @@ theorem mixed_groups (e : Fin (g + 2) → Bool) (a b : Fin (g + 2)) (ha : e a = 
     Nonempty ((complex e).homology 1 ≃+ (Fin g → ℤ) × ZMod 2) ∧ IsZero ((complex e).homology 2) ∧
     ∀ d, IsZero ((complex e).homology (d + 3)) := by
   let c := other e a b ha hb
-  have hc : Fintype.card (Away c) = g := by
-    change Fintype.card {i : Away a // ¬i = c} = g
+  have hc : Fintype.card ({i // i ≠ c}) = g := by
+    change Fintype.card {i : {i // i ≠ a} // ¬i = c} = g
     rw [Fintype.card_subtype_compl, ← Fintype.card_congr (finSuccAboveEquiv a), Fintype.card_fin]
     simp
   exact ⟨⟨vertexParity e a ha⟩, ⟨(mixedMiddle e a b ha hb).trans

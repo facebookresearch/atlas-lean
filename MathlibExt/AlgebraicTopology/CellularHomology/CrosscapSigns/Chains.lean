@@ -22,16 +22,15 @@ import Mathlib.Tactic
 open CategoryTheory HomologicalComplex
 namespace CellularHomology.CrosscapSigns
 variable {g : ℕ} (e : Fin g → Bool)
-abbrev Edges (g : ℕ) := Fin g → ℤ
-abbrev edge (i : Fin g) : Edges g := Pi.single i 1
+abbrev edge (i : Fin g) : (Fin g → ℤ) := Pi.single i 1
 
-abbrev negTotal (x : Edges g) := ∑ i, if e i then x i else 0
+abbrev negTotal (x : Fin g → ℤ) := ∑ i, if e i then x i else 0
 
-def lower : Edges g →ₗ[ℤ] ℤ := ∑ i : Fin g, (sgn e i - 1) • LinearMap.proj i
+def lower : (Fin g → ℤ) →ₗ[ℤ] ℤ := ∑ i : Fin g, (sgn e i - 1) • LinearMap.proj i
 
-def upper : ℤ →ₗ[ℤ] Edges g := LinearMap.toSpanSingleton ℤ _ (walk e (polygon g))
+def upper : ℤ →ₗ[ℤ] (Fin g → ℤ) := LinearMap.toSpanSingleton ℤ _ (walk e (polygon g))
 
-lemma lower_apply (x : Edges g) : lower e x = -2 * negTotal e x := by
+lemma lower_apply (x : Fin g → ℤ) : lower e x = -2 * negTotal e x := by
   simp only [lower, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.proj_apply,
     zsmul_eq_mul, negTotal, Finset.mul_sum]
   apply Finset.sum_congr rfl; intro i _; cases h : e i <;> simp [sgn, unitSign, h]
@@ -49,7 +48,7 @@ private lemma boundary_boundary (z : ℤ) : lower e (upper e z) = 0 := by
 
 abbrev term (g : ℕ) : ℕ → ModuleCat.{0} ℤ
   | 0 | 2 => ModuleCat.of ℤ ℤ
-  | 1 => ModuleCat.of ℤ (Edges g)
+  | 1 => ModuleCat.of ℤ (Fin g → ℤ)
   | _ + 3 => ModuleCat.of ℤ PUnit
 
 abbrev differential : (n : ℕ) → term g (n+1) ⟶ term g n
@@ -70,10 +69,11 @@ The vertex, edge and polygon chain groups are $\mathbb Z$, $\mathbb Z^g$ and $\m
 The boundary of edge $i$ is $(\epsilon_i-1)$ times the vertex; the coordinate of the polygon
 boundary on edge $i$ is $1+\epsilon_i$. All higher terms vanish.
 
-Source: Posed as an exercise in Allen Hatcher,
+Source: Derived here for the polygon model of the problem posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.H, Exercise 2, printed p. 336, for the orientation system. The sign-character formulas
-are derived here from the polygon of Example 2.37 on p. 141 and local coefficients on p. 333. -/
+§3.H, Exercise 2, printed p. 336, for the orientation-system groups. Example 2.37, printed
+p. 141, gives the polygon and the ordinary calculation; p. 333 discusses cellular local
+coefficients in general. -/
 theorem boundaries (i : Fin g) : (complex e).d 1 0 (edge i) = sgn e i - 1 ∧
     (complex e).d 2 1 (1 : ℤ) i = 1 + sgn e i := by
   rw [d_succ e 0, d_succ e 1]

@@ -22,12 +22,12 @@ namespace CrosscapSignsTest
 
 -- Two reversing crosscaps (0, 2), two preserving crosscaps (1, 3).
 private abbrev e (i : Fin 4) : Bool := decide (i = 0 ∨ i = 2)
-private abbrev vector : Edges 4 := ![-3, 5, 3, 7]
+private abbrev vector : (Fin 4 → ℤ) := ![-3, 5, 3, 7]
 private lemma closed : vector ∈ Cycles e := (cycle_total e _).mpr (by decide)
 private abbrev cycle : Cycles e := ⟨vector, closed⟩
 private abbrev b := other e 0 1 (by decide) (by decide)
-private abbrev j₂ : Away b := ⟨⟨2, by decide⟩, by decide⟩
-private abbrev j₃ : Away b := ⟨⟨3, by decide⟩, by decide⟩
+private abbrev j₂ : {i // i ≠ b} := ⟨⟨2, by decide⟩, by decide⟩
+private abbrev j₃ : {i // i ≠ b} := ⟨⟨3, by decide⟩, by decide⟩
 
 example : character e (PresentedGroup.of 2) = -1 := character_generator ..
 example : character e (PresentedGroup.of 1) = 1 := character_generator ..
@@ -55,7 +55,7 @@ example : Nonempty ((complex (orientation 1)).homology 1 ≃+ (Fin 0 → ℤ)) :
   (orientation_groups 0).2.1
 example : ℤ ≃+ (complex (orientation 2)).homology 2 := fundamental _ (fun _ => rfl)
 example : orientedMiddle (orientation 2) 0 (fun _ => rfl) (differenceClass 0 1)
-    (⟨1, by decide⟩ : Away (0 : Fin 2)) = 1 := by
+    (⟨1, by decide⟩ : {i : Fin 2 // i ≠ 0}) = 1 := by
   rw [difference_read (0 : Fin 2) ⟨1, by decide⟩]; simp
 example : Nonempty ((complex (orientation 3)).homology 1 ≃+ (Fin 2 → ℤ)) :=
   (orientation_groups 2).2.1

@@ -67,15 +67,15 @@ lemma walk_squares (l : List (Fin g)) (a : Fin g) : walk e (squares l) a =
     · simp [hi]
 
 /-- **The signed incidence of the crosscap polygon on edge $i$ is $1+\epsilon_i$.**
-For the word $a_1^2\cdots a_g^2$, give the integral line transport $\epsilon_i=+1$ or $-1$
-across the $i$th edge. Starting on the positive sheet, the signed total over that edge in the
+For the forward attaching word $a_1^2\cdots a_g^2$, let $\epsilon_i=+1$ or $-1$ denote transport
+across edge $i$. Starting on the positive sheet, the signed total over that edge in the
 lifted attaching walk is $1+\epsilon_i$. In particular the orientation character gives zero
 on every edge of the polygon boundary.
 
-Source: Posed as an exercise in Allen Hatcher,
+Source: Derived here for the polygon model of the problem posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.H, Exercise 2, printed p. 336, for the orientation system; the polygon is Example 2.37,
-printed p. 141. The formula for every sign character is derived here. -/
+§3.H, Exercise 2, printed p. 336, for the orientation-system groups. Example 2.37, printed
+p. 141, gives the polygon, its ordinary boundary and its ordinary homology. -/
 theorem polygon_read (a : Fin g) : walk e (polygon g) a = 1 + sgn e a := by
   rw [walk_squares, List.count_finRange,
     Nat.cast_one, one_mul]

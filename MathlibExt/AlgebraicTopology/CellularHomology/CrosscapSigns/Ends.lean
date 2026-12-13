@@ -60,16 +60,13 @@ private lemma top_closed (h : ∀ i, e i = true) (z : ℤ) : (K).d 2 1 z = 0 := 
 def polygonClass (h : ∀ i, e i = true) : ℤ →ₗ[ℤ] (K).homology 2 :=
   (K).moduleCatHomologyClass (m := 1) (by simp) LinearMap.id (top_closed e h)
 
-/-- **The twisted polygon generates top homology exactly for the orientation character.**
+/-- **The oriented polygon generates top cellular homology when every crosscap reverses.**
 If every crosscap reverses its integral fibre, the signed polygon gives an isomorphism
-$\mathbb Z\cong H_2$ taking one to its fundamental cellular class. If at least one crosscap
-preserves the fibre, $H_2=0$. In degree zero the vertex generates $\mathbb Z/2$ if a crosscap
-reverses the fibre, and $\mathbb Z$ for the trivial character.
+$\mathbb Z\cong H_2$ taking one to its fundamental cellular class.
 
-Source: Posed as an exercise in Allen Hatcher,
+Source: Derived here for the polygon model of the problem posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.H, Exercise 2, printed p. 336, for the orientation system. The other characters and the
-marked endpoint descriptions are derived here. -/
+§3.H, Exercise 2, printed p. 336, for the orientation-system groups. -/
 def fundamental (h : ∀ i, e i = true) : ℤ ≃+ (K).homology 2 :=
   AddEquiv.ofBijective (polygonClass e h).toAddMonoidHom ⟨(injective_iff_map_eq_zero _).mpr (by
     intro z hz; change polygonClass e h z = 0 at hz
