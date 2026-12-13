@@ -11,6 +11,10 @@ Let $P$, $Q$ and $S$ be parameterized problems.
 - [FPT-reductions](fptreduces.md)
 - [Fixed-parameter tractable problems](fpt.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Cygan, F. V. Fomin, Ł. Kowalik, D. Lokshtanov, D. Marx, M. Pilipczuk, M. Pilipczuk and S. Saurabh, *Parameterized Algorithms*, Springer, 2015; the authors' free copy at <https://www.mimuw.edu.pl/~malcin/book/parameterized-algorithms.pdf>, Definition 13.1 and Theorem 13.2 (p. 424) and Theorem 13.3 (p. 426).

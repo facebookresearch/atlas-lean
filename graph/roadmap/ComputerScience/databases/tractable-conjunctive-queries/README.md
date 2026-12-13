@@ -11,7 +11,7 @@
 - [Recognizing generalized hypertreewidth at most k is NP-complete](recognizing-generalized-hypertreewidth-at-most-k-is-np-complete.md)
 - [Bounded arity makes treewidth and generalized hypertreewidth equivalent for Boolean queries](bounded-arity-treewidth-and-generalized-hypertreewidth.md)
 - [Minor maps](minor-maps.md)
-- [Minors are witnessed by minor maps](minors-are-witnessed-by-minor-maps.md)
+- [Connected minors have onto minor maps](minors-are-witnessed-by-minor-maps.md)
 - [Database encoding k-Clique along a grid minor of a query](clique-encoding-database-along-a-grid-minor.md)
 - [A core holds in the clique-encoding database exactly when the graph has a k-clique](clique-encoding-database-is-correct.md)
 - [Evaluation is W(1)-hard for classes of conjunctive queries whose cores have unbounded treewidth](cq-classes-whose-cores-have-unbounded-treewidth-are-w1-hard.md)

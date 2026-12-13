@@ -5,6 +5,7 @@
 - [Adjacency in the complete graph](clique-fin-graph-adj.md)
 - [One-step graph minor](minor-step.md)
 - [Graph minor relation](is-minor.md)
+- [Finite graph minors are exactly the graphs with branch-set models](finite-graph-minors-iff-branch-set-models.md)
 - [Reflexivity of the graph minor relation](refl.md)
 - [Transitivity of the graph minor relation](trans.md)
 - [A single minor step gives a minor](of-step.md)

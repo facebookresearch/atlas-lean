@@ -24,11 +24,15 @@ $\mathrm{W}[1]$-hard under FPT-reductions.
 
 - [A core holds in the clique-encoding database exactly when the graph has a k-clique](clique-encoding-database-is-correct.md)
 - [Database encoding k-Clique along a grid minor of a query](clique-encoding-database-along-a-grid-minor.md)
-- [Minors are witnessed by minor maps](minors-are-witnessed-by-minor-maps.md)
+- [Connected minors have onto minor maps](minors-are-witnessed-by-minor-maps.md)
 - [Grid theorem (Robertson–Seymour)](../../../GraphTheory/planar-graphs-and-minors/tree-width/exists-grid-minor-of-not-has-treewidth-a.md)
 - [Transitivity of the graph minor relation](../../../GraphTheory/planar-graphs-and-minors/graph-minors/trans.md)
 - [FPT-reductions compose, and FPT is closed under FPT-reductions](../../../TheoryOfComputation/complexity-classes/parameterized-complexity/fpt-reductions-compose-and-fpt-is-closed-under-them.md)
 - [Parameterized complexity: FPT and W(1)-completeness of Clique](../../../TheoryOfComputation/complexity-classes/parameterized-complexity/parameterized-clique-w1-complete.md)
+
+## Expansion
+
+- The clique encoding and its correctness for queries with constants (neither the book nor Grohe constructs it; needs a settling source).
 
 ## Sources
 
