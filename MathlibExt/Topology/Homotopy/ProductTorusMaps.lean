@@ -13,6 +13,7 @@ public import Mathlib.Topology.Instances.AddCircle.Real
 public import Mathlib.Algebra.BigOperators.Finsupp.Basic
 public import Mathlib.Topology.Algebra.Group.CompactOpen
 public import Mathlib.GroupTheory.QuotientGroup.Basic
+import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.Tactic
 
 /-! # Homotopy classes of maps between product tori
@@ -51,9 +52,7 @@ private def red : C(I → ℝ, UnitAddTorus I) :=
     (continuous_apply i)⟩
 
 private lemma red_q : IsQuotientMap (red (I := I)) := by
-  let h := AddCircle.isAddQuotientCoveringMap_coe (1 : ℝ)
-  have q : IsOpenQuotientMap ((↑) : ℝ → UnitAddCircle) :=
-    ⟨h.surjective, h.isCoveringMap.continuous, h.isCoveringMap.isOpenMap⟩
+  have q : IsOpenQuotientMap ((↑) : ℝ → UnitAddCircle) := QuotientAddGroup.isOpenQuotientMap_mk
   exact (IsOpenQuotientMap.piMap (fun _ : I ↦ q)).isQuotientMap
 
 private lemma red_zero : red (0 : I → ℝ) = 0 := rfl
@@ -128,31 +127,32 @@ private lemma finite_tail (f : C(UnitAddTorus I, UnitAddCircle)) :
   have hb : periods f z < 1 := by exact_mod_cast b
   omega
 
-private def lin {A : Type*} [AddCommGroup A] (m : I →₀ ℤ) (x : I → A) := m.sum fun i k ↦ k • x i
+private abbrev lin {A : Type*} [AddCommGroup A] (m : I →₀ ℤ) (x : I → A) :=
+  Finsupp.linearCombination ℤ x m
 
 private lemma lin_zero {A : Type*} [AddCommGroup A] (m : I →₀ ℤ) : lin m (0 : I → A) = 0 := by
-  simp [lin, Finsupp.sum]
+  exact Finsupp.linearCombination_zero_apply ℤ m
 
 private lemma lin_add {A : Type*} [AddCommGroup A] (m : I →₀ ℤ) (x y : I → A) :
     lin m (x + y) = lin m x + lin m y := by
-  simp [lin, Finsupp.sum, smul_add, Finset.sum_add_distrib]
+  exact DFunLike.congr_fun ((Finsupp.bilinearCombination ℤ ℤ).map_add x y) m
 
 private lemma lin_single {A : Type*} [AddCommGroup A] [DecidableEq I] (m : I →₀ ℤ) (i : I) (a : A) :
-    lin m (Pi.single i a) = m i • a := by
-  classical
-  change ∑ j ∈ m.support, m j • (Pi.single i a : I → A) j = _
-  rw [Finset.sum_eq_single i] <;> simp_all [Finsupp.mem_support_iff]
+    lin m (Pi.single i a) = m i • a :=
+  Finsupp.linearCombination_single_index I A ℤ a i m
 
 private lemma lin_cont {A : Type*} [TopologicalSpace A] [AddCommGroup A] [IsTopologicalAddGroup A]
-    (m : I →₀ ℤ) : Continuous (lin (A := A) m) := by unfold lin Finsupp.sum; fun_prop
+    (m : I →₀ ℤ) : Continuous (lin (A := A) m) := by
+  change Continuous (fun x : I → A ↦ ∑ i ∈ m.support, m i • x i); fun_prop
 
 private lemma lin_red (m : I →₀ ℤ) (x : I → ℝ) : (↑(lin m x) : UnitAddCircle) = lin m (red x) := by
-  unfold lin Finsupp.sum
+  unfold lin
+  rw [Finsupp.linearCombination_apply]
   change (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℝ))) (∑ i ∈ m.support, m i • x i) = _
   simp only [map_sum, map_zsmul]; rfl
 
 private lemma lin_inc (m : I →₀ ℤ) (z : I → ℤ) : lin m (inc z) = (lin m z : ℤ) := by
-  simp [lin, Finsupp.sum, inc, zsmul_eq_mul]
+  simp [lin, Finsupp.linearCombination_apply, Finsupp.sum, inc, zsmul_eq_mul]
 
 private lemma periods_rep (f : C(UnitAddTorus I, UnitAddCircle)) :
     ∃ m : I →₀ ℤ, ∀ z : I → ℤ, periods f z = lin m z := by
@@ -192,7 +192,7 @@ theorem character_add (m : I →₀ ℤ) (x y : UnitAddTorus I) :
 
 theorem single_char (i : I) (k : ℤ) (x : UnitAddTorus I) :
     character (Finsupp.single i k) x = k • x i :=
-  Finsupp.sum_single_index (h := fun j t ↦ t • x j) (zero_smul ℤ _)
+  Finsupp.linearCombination_single ℤ k i
 
 theorem character_single [DecidableEq I] (m : I →₀ ℤ) (i : I) (t : UnitAddCircle) :
     character m (Pi.single i t) = m i • t := lin_single ..
@@ -362,7 +362,7 @@ theorem coeff_winding (f : C(UnitAddTorus I, UnitAddCircle)) (i : I) :
     ((coeff f i : ℝ) * (0 : unitInterval).val + phase f (axis i 0) + c)) / 1
   simp [(axis i).source, (axis i).target]
 
-/-- **An additive map between a product torus and the circle is its winding character.**
+/-- **A continuous additive map from a product torus to the circle equals its winding character.**
 
 If a continuous map $f:T^I\to T$ preserves addition, then $f(x)=\sum_i m_i x_i$ for its finite
 winding vector $m$, as an equality of functions, not only up to homotopy. Its normalized real
@@ -418,12 +418,7 @@ theorem matrix_iff (f g : C(UnitAddTorus I, UnitAddTorus J)) :
     exact (ContinuousMap.Homotopic.refl (ev j)).comp h
   · intro h
     have component (j : J) := (homotopic_iff ((ev j).comp f) ((ev j).comp g)).mpr (congrFun h j)
-    let H (j : J) := (component j).some
-    exact ⟨{
-      toFun := fun z j ↦ H j z
-      continuous_toFun := continuous_pi fun j ↦ (H j).continuous
-      map_zero_left := fun x ↦ funext fun j ↦ (H j).map_zero_left x
-      map_one_left := fun x ↦ funext fun j ↦ (H j).map_one_left x }⟩
+    exact ContinuousMap.Homotopic.pi component
 
 abbrev classSetoid (I J : Type*) : Setoid C(UnitAddTorus I, UnitAddTorus J) :=
   ⟨_, ContinuousMap.Homotopic.equivalence⟩
@@ -448,12 +443,9 @@ def classes (I J : Type*) : Quotient (classSetoid I J) ≃ (J → I →₀ ℤ) 
 @[expose] def rowProduct (b : K → J →₀ ℤ) (a : J → I →₀ ℤ) (k : K) : I →₀ ℤ :=
   (b k).sum fun j v ↦ v • a j
 
-private def evalHom (x : UnitAddTorus I) : (I →₀ ℤ) →+ UnitAddCircle :=
-  Finsupp.liftAddHom fun i ↦ zmultiplesHom _ (x i)
-
 private lemma lin_product (b : J →₀ ℤ) (a : J → I →₀ ℤ) (x : UnitAddTorus I) :
-    character (b.sum fun j v ↦ v • a j) x = character b (model a x) := by
-  change evalHom x (b.sum fun j v ↦ v • a j) = _; rw [map_finsuppSum]; simp only [map_zsmul]; rfl
+    character (b.sum fun j v ↦ v • a j) x = character b (model a x) :=
+  Finsupp.apply_linearCombination ℤ (Finsupp.linearCombination ℤ x) a b
 
 private lemma hom_model (f : C(UnitAddTorus I, UnitAddTorus J)) : f.Homotopic (model (rows f)) :=
   (matrix_iff ..).mpr (rows_model _).symm
@@ -484,7 +476,7 @@ theorem rows_id (j : I) : rows (ContinuousMap.id (UnitAddTorus I)) j = Finsupp.s
 
 theorem character_add_coeff (m n : I →₀ ℤ) (x : UnitAddTorus I) :
     character (m + n) x = character m x + character n x :=
-  (evalHom x).map_add m n
+  (Finsupp.linearCombination ℤ x).map_add m n
 
 theorem add_coordinates (f g : C(UnitAddTorus I, UnitAddCircle)) :
     coeff (f + g) = coeff f + coeff g ∧ phase (f + g) = phase f + phase g := by
