@@ -25,9 +25,9 @@ namespace MathlibExt.Probability.StandbySampleWeightThreshold
 open Finset
 
 /-- **Variance when one named oracle estimate is replaced by a noisier standby.**
-Baseline estimates are independent and unbiased, with variance $v_i$. Substitution
-at $j$ adds variance $s_j^2$ there, preserving independence and expectation.
-Coefficients $w$ are selected before the adversely chosen substitution is known.
+Finitely many baseline estimates are independent and unbiased, with variance $v_i$. Substitution
+at $j$ adds variance $s_j^2$ there, preserving independence and expectation. Coefficients $w$
+are selected before the adversely chosen substitution is known.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23, p. 24. Vadhan asks for an accurate oracle average. The
