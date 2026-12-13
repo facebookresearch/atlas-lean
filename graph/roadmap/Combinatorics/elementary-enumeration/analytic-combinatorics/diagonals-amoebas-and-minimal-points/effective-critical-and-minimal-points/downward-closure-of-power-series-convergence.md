@@ -8,7 +8,7 @@ Let $n\ge 1$ and let $(b_k)_{k\in\mathbb Z^n}$ be complex coefficients with $b_k
 
 ## Proof depends on
 
-None.
+- [Shrinking a polyradius keeps the weighted ℓ¹ norm finite](../../../../../Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/mono.md)
 
 ## Sources
 

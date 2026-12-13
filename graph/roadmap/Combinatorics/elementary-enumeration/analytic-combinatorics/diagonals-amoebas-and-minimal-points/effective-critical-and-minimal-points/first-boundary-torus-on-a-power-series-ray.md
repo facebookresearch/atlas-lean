@@ -4,7 +4,7 @@ Let $A,Q\in\mathbb C[z_1,\ldots,z_n]$ be relatively prime, with $n\ge 1$ and $Q(
 
 $$T(t^*w)=\{z\in\mathbb C^n: |z_j|=t^*|w_j| \text{ for } 1\le j\le n\}$$
 
-contains a zero of $Q$. This torus is the [log-modulus fibre](../laurent-domains-and-minimal-points/log-modulus-fibre.md) $T_{\ell(w)+(\log t^*)\mathbf 1}$.
+contains a zero of $Q$. This torus is the [log-modulus fibre](../laurent-domains-and-minimal-points/log-modulus-fibre.md) $T_{\ell(w)+(\log t^*)\mathbf 1}$, where $\ell(z)=(\log|z_1|,\ldots,\log|z_n|)$ is the log-modulus map and $\mathbf 1=(1,\ldots,1)$.
 
 ## Depends on
 
@@ -15,6 +15,8 @@ contains a zero of $Q$. This torus is the [log-modulus fibre](../laurent-domains
 
 - [Downward closure of a power-series convergence domain](downward-closure-of-power-series-convergence.md)
 - [Convergence-boundary fibres meet the singular locus](../laurent-domains-and-minimal-points/boundary-fibres-meet-the-singular-locus.md)
+- [The Taylor series at the origin of an analytic function has a Cauchy bound](../../../../../Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/has-cauchy-bound-taylor-series.md)
+- [A Cauchy bound is a finite weighted ℓ¹ norm at some positive polyradius](../../../../../Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/has-cauchy-bound-iff-exists-has-l1-bound.md)
 
 ## Sources
 

@@ -4,7 +4,7 @@ Let $A,Q\in\mathbb C[z_1,\ldots,z_n]$ be relatively prime, with $n\ge 1$ and $Q(
 
 $$T(tw)=\{z\in\mathbb C^n: |z_j|=t|w_j| \text{ for } 1\le j\le n\}$$
 
-contains no zero of $Q$. Each such torus is the [log-modulus fibre](../laurent-domains-and-minimal-points/log-modulus-fibre.md) $T_{\ell(w)+(\log t)\mathbf 1}$. Allowing $t=0$ changes nothing: the torus of radii $0$ is the origin, where $Q$ does not vanish.
+contains no zero of $Q$. Each such torus is the [log-modulus fibre](../laurent-domains-and-minimal-points/log-modulus-fibre.md) $T_{\ell(w)+(\log t)\mathbf 1}$, where $\ell(z)=(\log|z_1|,\ldots,\log|z_n|)$ is the log-modulus map and $\mathbf 1=(1,\ldots,1)$.
 
 ## Depends on
 
