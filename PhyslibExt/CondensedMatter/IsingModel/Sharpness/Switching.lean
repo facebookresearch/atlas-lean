@@ -244,12 +244,8 @@ lemma sources_shift_bijOn (ends : ι → Sym2 V) (m P : Finset ι) (hP : P ⊆ m
     Set.BijOn (fun K => K ∆ P)
       {K | K ⊆ m ∧ sources ends K = A}
       {K | K ⊆ m ∧ sources ends K = A ∆ sources ends P} := by
-  have hsub : ∀ {K : Finset ι}, K ⊆ m → K ∆ P ⊆ m := by
-    intro K hK x hx
-    rw [Finset.mem_symmDiff] at hx
-    rcases hx with ⟨h, _⟩ | ⟨h, _⟩
-    · exact hK h
-    · exact hP h
+  have hsub : ∀ {K : Finset ι}, K ⊆ m → K ∆ P ⊆ m := fun hK =>
+    symmDiff_subset_union.trans (union_subset hK hP)
   refine ⟨?_, ?_, ?_⟩
   · rintro K ⟨hKm, hKA⟩
     refine ⟨hsub hKm, ?_⟩
@@ -263,20 +259,18 @@ lemma sources_shift_bijOn (ends : ι → Sym2 V) (m P : Finset ι) (hP : P ⊆ m
     · rw [sources_symmDiff, hLA, symmDiff_assoc, symmDiff_self, symmDiff_bot]
     · simp only; rw [symmDiff_symmDiff_cancel_right]
 
+/-- For distinct vertices `a ≠ b`, the pair `{a, b}` is the symmetric difference `{a} ∆ {b}`. -/
+private lemma pair_eq_symmDiff_singleton {a b : V} (h : a ≠ b) :
+    ({a, b} : Finset V) = {a} ∆ {b} := by
+  rw [(disjoint_singleton.2 h).symmDiff_eq_sup, insert_eq]
+
 lemma exists_conn_set (ends : ι → Sym2 V) (m : Finset ι)
     {u v : V} (hconn : connK ends m u v) (huv : u ≠ v) :
     ∃ P ⊆ m, sources ends P = {u, v} := by
   suffices h : ∀ w, connK ends m u w → ∃ P ⊆ m, sources ends P = ({u} : Finset V) ∆ {w} by
     obtain ⟨P, hPm, hP⟩ := h v hconn
     refine ⟨P, hPm, ?_⟩
-    rw [hP]
-    ext x
-    simp only [Finset.mem_symmDiff, Finset.mem_singleton, Finset.mem_insert]
-    constructor
-    · rintro (⟨h, _⟩ | ⟨h, _⟩) <;> tauto
-    · rintro (rfl | rfl)
-      · left; exact ⟨rfl, huv⟩
-      · right; exact ⟨rfl, fun h => huv h.symm⟩
+    rw [hP, pair_eq_symmDiff_singleton huv]
   intro w hconnw
   induction hconnw with
   | refl =>
@@ -287,11 +281,7 @@ lemma exists_conn_set (ends : ι → Sym2 V) (m : Finset ι)
     obtain ⟨P, hPm, hP⟩ := ih
     obtain ⟨i, hi, hb, hc, hbc⟩ := hstep
     refine ⟨P ∆ {i}, ?_, ?_⟩
-    · intro x hx
-      rw [Finset.mem_symmDiff] at hx
-      rcases hx with ⟨h, _⟩ | ⟨h, _⟩
-      · exact hPm h
-      · rw [Finset.mem_singleton] at h; subst h; exact hi
+    · exact symmDiff_subset_union.trans (union_subset hPm (singleton_subset_iff.2 hi))
     · rw [sources_symmDiff, hP]
       have hsi : sources ends {i} = {b, c} := by
         obtain ⟨⟨a, a'⟩, haa⟩ := (ends i).exists_rep
@@ -312,16 +302,7 @@ lemma exists_conn_set (ends : ι → Sym2 V) (m : Finset ι)
             · exact hx hb
             · exact hx hc
           simp only [show ¬ Odd 0 from by decide, false_iff]; tauto
-      rw [hsi]
-      have hbc'' : ({b, c} : Finset V) = {b} ∆ {c} := by
-        ext x
-        simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_symmDiff]
-        constructor
-        · rintro (rfl | rfl)
-          · left; exact ⟨rfl, fun h => hbc (by simpa using h)⟩
-          · right; exact ⟨rfl, fun h => hbc (by simpa using h.symm)⟩
-        · rintro (⟨h, _⟩ | ⟨h, _⟩) <;> tauto
-      rw [hbc'']
+      rw [hsi, pair_eq_symmDiff_singleton hbc]
       rw [symmDiff_assoc, ← symmDiff_assoc ({b} : Finset V), symmDiff_self, bot_symmDiff]
 
 open Classical in
