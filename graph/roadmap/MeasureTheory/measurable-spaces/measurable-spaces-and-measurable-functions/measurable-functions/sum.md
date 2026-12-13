@@ -5,4 +5,4 @@ Let $X$ and $Y$ be measurable spaces. Suppose addition is a binary operation on 
 ## Sources
 
 - [Mathlib, `Measurable.add`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Group/Arithmetic.lean#L117-L120).
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
