@@ -20,7 +20,7 @@ and in particular $\pi_T^N(f)\to\pi_T(f)$ in probability as $N\to\infty$. For $T
 
 ## Expansion
 
-A proof inducts on $t$, controlling separately the error of the mutation step (conditionally iid draws given the resampled particles), of the reweighting step (a ratio of two averages whose denominator is bounded below in probability because its mean is $Z_t/Z_{t-1}>0$ and the weights are bounded), and of multinomial resampling (conditionally iid draws from the weighted empirical measure). The page should make $c_T$ explicit and show that the event of zero total weight has probability at most $e^{-\kappa N}$ for some $\kappa>0$. The central limit theorem of the source, with the asymptotic variance in its Proposition 2, is a separate statement.
+A proof inducts on $t$, controlling separately the error of the mutation step (conditionally iid draws given the resampled particles), of the reweighting step (a ratio of two averages whose denominator is bounded below in probability because its mean is $Z_t/Z_{t-1}>0$ and the weights are bounded), and of multinomial resampling (conditionally iid draws from the weighted empirical measure). The page should make $c_T$ explicit and show that the event of zero total weight has probability at most $e^{-\kappa N}$ for some $\kappa>0$. The central limit theorem of the source, with the asymptotic variance in its Proposition 2, is a separate statement. The linked definition of the sampler is stated on finite sets; this page needs the sampler on general measurable spaces, with densities for the forward and backward kernels, as in the source's Sec. 3.1.
 
 ## Sources
 

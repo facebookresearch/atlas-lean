@@ -4,6 +4,14 @@ Let $x^1,\dots,x^N$ be points of a set $E$ (repetitions allowed), $N\ge1$, and l
 
 $$\mathbb E\Bigl[\frac1N\sum_{i=1}^N\varphi(\hat X^i)\Bigr]=\sum_{j=1}^NW^j\varphi(x^j).$$
 
+## Depends on
+
+- [Multinomial distribution](../../../../Probability/distributions/discrete/has-law-fin-histogram.md)
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - P. Del Moral, A. Doucet and A. Jasra, *Sequential Monte Carlo samplers*, J. R. Stat. Soc. B 68(3) (2006), 411–436, <https://doi.org/10.1111/j.1467-9868.2006.00553.x>; published version read from the authors' copy <https://www.stats.ox.ac.uk/~doucet/delmoral_doucet_jasra_sequentialmontecarlosamplersJRSSB.pdf>, Sec. 3.1: resampling copies particle $i$ $N_n^{(i)}$ times with $\sum_iN_n^{(i)}=N$ and expectation $NW_n^{(i)}$; sampling the $N$ new particles from the weighted distribution gives multinomially distributed $\{N_n^{(i)}\}$ with parameters $\{W_n^{(i)}\}$.
