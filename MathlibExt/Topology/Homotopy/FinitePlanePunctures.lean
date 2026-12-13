@@ -112,15 +112,11 @@ private def halfLeft (y : ℝ) : ℝ ≃ₜ Iio y :=
       change -y < x ↔ -x < y; constructor <;> intro h <;> linarith))
 
 private def halfChart (f : ℂ ≃ₜ ℝ × ℝ) (T : Set ℝ) (e : ℝ ≃ₜ T) :
-    ℂ ≃ₜ (fun z : ℂ ↦ (f z).1) ⁻¹' T := by
-  let g : T × ℝ ≃ₜ (fun z : ℂ ↦ (f z).1) ⁻¹' T :=
-    { toFun := fun z ↦ ⟨f.symm (z.1.val, z.2), by change (f (f.symm _)).1 ∈ T; simp⟩
-      invFun := fun z ↦ (⟨(f z.val).1, z.2⟩, (f z.val).2)
-      left_inv := fun z ↦ by apply Prod.ext <;> simp
-      right_inv := fun z ↦ Subtype.ext (f.symm_apply_apply z.val)
-      continuous_toFun := by fun_prop
-      continuous_invFun := by fun_prop }
-  exact (f.trans (e.prodCongr (.refl ℝ))).trans g
+    ℂ ≃ₜ (fun z : ℂ ↦ (f z).1) ⁻¹' T :=
+  (f.trans (e.prodCongr (.refl ℝ))).trans <|
+    (((Homeomorph.refl T).prodCongr (Homeomorph.Set.univ ℝ).symm).trans
+      (Homeomorph.Set.prod T univ).symm).trans <|
+      (f.symm.subtype fun z ↦ by change (z.1 ∈ T ∧ z.2 ∈ univ) ↔ (f (f.symm z)).1 ∈ T; simp)
 
 private def coord (p q : ℂ) (hne : p ≠ q) : ℂ ≃ₜ ℝ × ℝ :=
   (Homeomorph.subRight p).trans ((Homeomorph.mulRight₀ (q - p)⁻¹
@@ -245,7 +241,7 @@ The statement includes the empty set. The isomorphism is not a canonical choice 
 
 Source: Derived for the computation posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.2, Exercise 4, p. 53, using the two-open-set form of Theorem 1.20, pp. 43–44. -/
+edition, §1.2, Exercise 4, p. 53. -/
 public theorem fundamental_group (S : Finset ℂ) (x : ↥((S : Set ℂ)ᶜ)) :
     Nonempty (FundamentalGroup _ x ≃* FreeGroup (Fin S.card)) := plane_calc S.card S rfl x
 

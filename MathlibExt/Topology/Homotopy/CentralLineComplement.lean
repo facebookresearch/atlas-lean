@@ -70,9 +70,8 @@ public theorem mem_directions (L : Finset (ℙ ℝ E)) (v : sphere (0 : E) 1) :
   classical simp [directions, pair, antipodes]
 
 /-- **Each distinct central real line deletes two distinct directions.**
-The unit directions removed from the sphere are precisely the antipodal pairs on the
-unoriented lines. No direction can belong to two different lines, so the count is twice
-the number of lines, with no general-position hypothesis.
+The deleted unit directions are the disjoint antipodal pairs on the given lines. For $n$
+distinct lines there are exactly $2n$ deleted directions, without a general-position hypothesis.
 
 Source: Derived in solving the problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -133,10 +132,7 @@ private def chartPlane (dim : finrank ℝ E = 3)
     (p : sphere (0 : E) 1) : ℂ ≃ₜ ({p}ᶜ : Set (sphere (0 : E) 1)) := by
   have : Fact (finrank ℝ E = 2+1) := ⟨dim⟩
   let s := stereographic' 2 p
-  let flat : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] ℂ :=
-    (FiniteDimensional.nonempty_continuousLinearEquiv_of_finrank_eq
-      (by simp [Complex.finrank_real_complex])).some
-  exact flat.symm.toHomeomorph.trans (((Homeomorph.Set.univ _).symm.trans
+  exact Complex.orthonormalBasisOneI.repr.toHomeomorph.trans (((Homeomorph.Set.univ _).symm.trans
     (Homeomorph.setCongr (stereographic'_target p).symm)).trans
     (s.symm.toHomeomorphSourceTarget.trans (Homeomorph.setCongr (stereographic'_source p))))
 
