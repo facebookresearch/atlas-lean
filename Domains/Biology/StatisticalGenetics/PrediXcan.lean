@@ -16,6 +16,7 @@ public import Mathlib.Order.Filter.Extr
 import CSLibExt.MachineLearning.Regression.LeastSquares
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Topology.Order.Compact
+import MathlibExt.Probability.FiniteProbability
 import MathlibExt.Probability.Moments.CorrelationCauchySchwarz
 
 /-!
@@ -237,27 +238,6 @@ private theorem exists_isMinOn_elasticNet (N M : ℕ) (s : Finset (Fin N))
     exact tendsto_atTop_mono hlow
       ((tendsto_norm_cocompact_atTop).const_mul_atTop (mul_pos hpos hα))
 
-/- The single-marker least-squares objective with an intercept has a global minimizer. -/
-private theorem exists_isMinOn_marginal (N : ℕ) (y x : Fin N → ℝ) :
-    ∃ ab : ℝ × ℝ, IsMinOn (fun ab : ℝ × ℝ => ∑ i, (y i - ab.1 - ab.2 * x i) ^ 2)
-      Set.univ ab := by
-  let D : Matrix (Fin N) (Fin 2) ℝ := fun i j => if j = 0 then 1 else x i
-  obtain ⟨θ, hθ⟩ := Cslib.MachineLearning.LeastSquares.exists_rss_le D y
-  have key : ∀ a b : ℝ, Cslib.MachineLearning.LeastSquares.rss D y ![a, b] =
-      ∑ i, (y i - a - b * x i) ^ 2 := by
-    intro a b
-    rw [Cslib.MachineLearning.LeastSquares.rss_eq_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    simp [D, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    ring
-  refine ⟨(θ 0, θ 1), fun ab _ => ?_⟩
-  have h1 := hθ ![ab.1, ab.2]
-  have hθeq : θ = ![θ 0, θ 1] := by
-    ext j
-    fin_cases j <;> rfl
-  rw [hθeq, key, key] at h1
-  exact h1
-
 end Construction
 
 /-- PrediXcan genetically regulated expression association (Gamazon, Wheeler,
@@ -316,8 +296,6 @@ noncomputable def prediXcan (N M G F L W : ℕ)
       (by norm_num) (hPenalty (selected g))).choose
   let lassoWeights : Fin G → Fin L → Fin M → ℝ := fun g l =>
     (exists_isMinOn_elasticNet N M Finset.univ X (Y g) one_pos le_rfl (hPenalty l)).choose
-  let marginal : Fin G → Fin M → ℝ × ℝ := fun g k =>
-    (exists_isMinOn_marginal N (Y g) fun i => ((X i k).val : ℝ)).choose
   { foldWeights := foldWeights
     foldFits := fun g l f =>
       (exists_isMinOn_elasticNet N M (Finset.univ.filter fun i => fold i ≠ f) X (Y g)
@@ -333,11 +311,19 @@ noncomputable def prediXcan (N M G F L W : ℕ)
     lassoWeights := lassoWeights
     lassoFits := fun g l =>
       (exists_isMinOn_elasticNet N M Finset.univ X (Y g) one_pos le_rfl (hPenalty l)).choose_spec
-    marginalIntercepts := fun g k => (marginal g k).1
-    marginalEffects := fun g k => (marginal g k).2
-    marginalFits := fun g k =>
-      (exists_isMinOn_marginal N (Y g) fun i => ((X i k).val : ℝ)).choose_spec
-    marginalScores := fun g i => grex M (fun k => (marginal g k).2) (XGWAS i)
+    marginalIntercepts := fun g k =>
+      MathlibExt.Probability.FiniteProbability.olsIntercept (fun i => ((X i k).val : ℝ)) (Y g)
+    marginalEffects := fun g k =>
+      MathlibExt.Probability.FiniteProbability.olsSlope (fun i => ((X i k).val : ℝ)) (Y g)
+    marginalFits := fun g k ab _ => by
+      have h := MathlibExt.Probability.FiniteProbability.rssLine_ols_le
+        (fun i => ((X i k).val : ℝ)) (Y g) ab.1 ab.2
+      simp only [MathlibExt.Probability.FiniteProbability.rssLine, sub_add_eq_sub_sub] at h
+      exact h
+    marginalScores := fun g i => grex M
+      (fun k =>
+        MathlibExt.Probability.FiniteProbability.olsSlope (fun i => ((X i k).val : ℝ)) (Y g))
+      (XGWAS i)
     marginalScoring := fun _ _ => rfl
     imputed := fun g i => grex M (weights g) (XGWAS i)
     imputation := fun _ _ => rfl
