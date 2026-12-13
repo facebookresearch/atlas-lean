@@ -29,6 +29,16 @@ example (L : Cslib.Complexity.DecisionProblem) (hL : L ∈ Cslib.Complexity.NP) 
     (Cslib.Complexity.SatVerifier.Machine.cook_levin_SAT_np_complete.2 L hL)
     satDec_polyManyOneRed_envyFreeAllocation
 
+-- The instance the reduction builds from the PARTITION instance `[1, 1]`: giving one good to each
+-- player is envy-free.
+example : EnvyFreeAllocationFeasible ((2, [[1, 1], [1, 1]]) : EnvyFreeAllocationInstance) :=
+  ⟨fun g => ⟨g.1, g.2⟩, by unfold bundleUtility utility; decide⟩
+
+-- The instance it builds from the PARTITION instance `[1, 2]`, which has no equal split: whoever
+-- gets the good of value `1` envies the other player.
+example : ¬ EnvyFreeAllocationFeasible ((2, [[1, 2], [1, 2]]) : EnvyFreeAllocationInstance) := by
+  unfold EnvyFreeAllocationFeasible bundleUtility utility; decide
+
 #print axioms satDec_polyManyOneRed_envyFreeAllocation
 
 end

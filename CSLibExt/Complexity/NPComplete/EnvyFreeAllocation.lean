@@ -12,7 +12,9 @@ public import CSLibExt.Complexity.NPComplete.EnvyFreeAllocationDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Computability.Complexity.Basic
+import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.SatVerifierTM
 
@@ -50,6 +52,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.EnvyFreeAllocation
 open MetaMathlibExt MetaMathlibExt.ComplexityTheory BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open MetaMathlibExt.Complexity.NPComplete.Partition
+open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
 
 /-! ### Two players with the same utilities -/
 
@@ -169,70 +172,15 @@ private theorem feasible_iff_partitionFeasible (as : List ℕ) :
 
 /-! ### The bit-level map -/
 
--- The pair decoder: one frame for the first component, the rest for the second.
-private theorem bitDecode_prod_eq {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (s : List Bool) :
-    bitDecode (α := α × β) s = (undelimit s).bind fun pr =>
-      (bitDecode (α := α) pr.1).bind fun a => (bitDecode (α := β) pr.2).map fun b => (a, b) := by
-  change (match undelimit s with
-    | none => none
-    | some (block, rest) =>
-      match bitDecode (α := α) block, bitDecode (α := β) rest with
-      | some a, some b => some (a, b)
-      | _, _ => none) = _
-  rcases undelimit s with _ | ⟨block, rest⟩
-  · rfl
-  · simp only [Option.bind_some]
-    rcases bitDecode (α := α) block with _ | a <;> rcases bitDecode (α := β) rest with _ | b <;> rfl
-
--- Every numeral decodes to its number.
-private theorem bitDecode_nat_encodeNat (n : ℕ) : bitDecode (α := ℕ) (encodeNat n) = some n :=
-  bitDecode_bitEncode n
-
--- A complete frame followed by the rest of the input.
-private theorem eq_of_undelimit :
-    ∀ {x p r : List Bool}, undelimit x = some (p, r) → x = delimit p ++ r
-  | false :: rest, p, r, h => by
-    simp only [undelimit, Option.some.injEq, Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl⟩ := h
-    rfl
-  | true :: b :: input, p, r, h => by
-    simp only [undelimit, Option.map_eq_some_iff, Prod.exists, Prod.mk.injEq] at h
-    obtain ⟨q, r', hq, rfl, rfl⟩ := h
-    rw [eq_of_undelimit hq]
-    rfl
-  | [], _, _, h => nomatch h
-  | [true], _, _, h => nomatch h
-
 -- A bit string that the canonical list decoder reads as `a₀, …, a_{m-1}` consists of `m`
 -- complete frames.
 private theorem frames_of_bitDecode {x : List Bool} {as : List ℕ}
     (h : bitDecode (α := List ℕ) x = some as) :
     ∃ ps : List (List Bool), x = (ps.map delimit).flatten ∧ ps.length = as.length := by
-  have hblocks (fuel : ℕ) (y : List Bool) (qs : List (List Bool))
-      (hy : undelimitBlocksAux fuel y = some qs) : y = (qs.map delimit).flatten := by
-    induction fuel generalizing y qs with
-    | zero =>
-      cases y with
-      | nil =>
-        simp only [undelimitBlocksAux, Option.some.injEq] at hy
-        subst hy
-        rfl
-      | cons b y => simp [undelimitBlocksAux] at hy
-    | succ fuel ih =>
-      cases y with
-      | nil =>
-        simp only [undelimitBlocksAux, Option.some.injEq] at hy
-        subst hy
-        rfl
-      | cons b y =>
-        simp only [undelimitBlocksAux, Option.bind_eq_some_iff, Option.map_eq_some_iff] at hy
-        obtain ⟨⟨p, r⟩, hp, qs', hqs', rfl⟩ := hy
-        rw [eq_of_undelimit hp, ih r qs' hqs']
-        simp
   change (undelimitBlocks x).bind (·.mapM (bitDecode (α := ℕ))) = some as at h
   obtain ⟨ps, hps, has⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨ps, hblocks _ x ps hps, (List.mapM_eq_some_iff_forall₂.mp has).length_eq⟩
+  exact ⟨ps, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hps,
+    (List.mapM_eq_some_iff_forall₂.mp has).length_eq⟩
 
 -- The number of complete frames of `x`, framed: the target that `reduceToSubsetSum` writes
 -- for one number `1` per frame of `x`.
@@ -271,7 +219,7 @@ private theorem bitDecode_efMap_of_some {x : List Bool} {as : List ℕ}
     simp [h]
   rw [efMap, countFrame_of_bitDecode h, bitDecode_prod_eq, undelimit_delimit]
   simp only [Option.bind_some, hrows, Option.map_some]
-  rw [bitDecode_nat_encodeNat]
+  rw [← BinaryNatEncoding.bitEncode_nat, bitDecode_bitEncode]
   rfl
 
 private theorem bitDecode_efMap_of_none {x : List Bool}
