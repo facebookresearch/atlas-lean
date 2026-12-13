@@ -547,52 +547,13 @@ theorem HuffmanTree.encodedLength_eq_sum_codeLengths {α : Type u}
     (tree.weightedLeaves.map
         (fun x => x.2 * ((tree.code? x.1).map List.length).getD 0)).sum =
       tree.encodedLength := by
-  induction tree with
+  cases tree with
   | leaf symbol weight =>
       simp [HuffmanTree.weightedLeaves, HuffmanTree.code?, HuffmanTree.encodedLength]
-  | fork left right _ _ =>
-      have hsym : (HuffmanTree.fork left right).symbols =
-          left.symbols ++ right.symbols := by
-        simp [HuffmanTree.symbols, HuffmanTree.weightedLeaves]
-      rw [hsym] at hnd
-      obtain ⟨hleft, hright, hdisj⟩ := List.nodup_append.mp hnd
-      have hfork_left : (left.weightedLeaves.map
-            (fun x => x.2 * (((HuffmanTree.fork left right).code? x.1).map
-              List.length).getD 0)) =
-          left.weightedLeaves.map
-            (fun x => x.2 * ((left.pathCode? x.1).map List.length).getD 0 +
-              x.2) := by
-        apply List.map_congr_left
-        intro x hx
-        have hmem : x.1 ∈ left.symbols :=
-          List.mem_map.mpr ⟨x, hx, rfl⟩
-        obtain ⟨bits, hbits⟩ := Option.isSome_iff_exists.mp
-          (HuffmanTree.pathCode?_isSome_of_mem_symbols hmem)
-        simp [HuffmanTree.code?, hbits, Nat.mul_succ]
-      have hfork_right : (right.weightedLeaves.map
-            (fun x => x.2 * (((HuffmanTree.fork left right).code? x.1).map
-              List.length).getD 0)) =
-          right.weightedLeaves.map
-            (fun x => x.2 * ((right.pathCode? x.1).map List.length).getD 0 +
-              x.2) := by
-        apply List.map_congr_left
-        intro x hx
-        have hmem : x.1 ∈ right.symbols :=
-          List.mem_map.mpr ⟨x, hx, rfl⟩
-        have hnotmem : x.1 ∉ left.symbols :=
-          fun hxleft => hdisj x.1 hxleft x.1 hmem rfl
-        have hnone : left.pathCode? x.1 = none :=
-          HuffmanTree.pathCode?_eq_none_iff.mpr hnotmem
-        obtain ⟨bits, hbits⟩ := Option.isSome_iff_exists.mp
-          (HuffmanTree.pathCode?_isSome_of_mem_symbols hmem)
-        simp [HuffmanTree.code?, hnone, hbits, Nat.mul_succ]
-      simp only [HuffmanTree.weightedLeaves, List.map_append, List.sum_append,
-        hfork_left, hfork_right, sum_map_add_pair _ _ _,
-        left.weightedPathLength_eq_sum_pathLengths hleft,
-        right.weightedPathLength_eq_sum_pathLengths hright,
-        ← left.sum_snd_weightedLeaves, ← right.sum_snd_weightedLeaves,
-        HuffmanTree.encodedLength]
-      omega
+  | fork left right =>
+      -- On a fork, `code?` has the same defining equation as `pathCode?`.
+      rw [HuffmanTree.encodedLength_fork]
+      exact HuffmanTree.weightedPathLength_eq_sum_pathLengths hnd
 
 /-- **Huffman priority.** A Huffman priority is a pair $(w, s)$ of natural numbers: a weight $w$
 and a serial number $s$.
@@ -652,13 +613,15 @@ def extractTwoMin? (heap : MinHeap HuffmanPriority) : Option HuffmanTwoMin :=
       | none => none
       | some (second, rest) => some ⟨first, second, rest⟩
 
-/-- **Extracting two minima preserves the heap's elements.** If extracting two minima from a
-binary min-heap $h$ of Huffman priorities succeeds with first priority $p_1$, second priority
-$p_2$ and remaining heap $h'$, then the multiset of elements of $h$ equals the multiset of
-elements of $h'$ with $p_1$ and $p_2$ added, counted with multiplicity. -/
-theorem extractTwoMin_cons_elements {heap : MinHeap HuffmanPriority}
+/-- **Inverting a successful two-minimum extraction.** If extracting two minima from a binary
+min-heap $h$ of Huffman priorities succeeds with first priority $p_1$, second priority $p_2$ and
+remaining heap $h'$, then there is a heap $h_1$ such that extracting the minimum of $h$ gives
+$(p_1, h_1)$ and extracting the minimum of $h_1$ gives $(p_2, h')$. -/
+private theorem extractTwoMin?_eq_some {heap : MinHeap HuffmanPriority}
     {choice : HuffmanTwoMin} (h : extractTwoMin? heap = some choice) :
-    choice.first ::ₘ choice.second ::ₘ choice.rest.elements = heap.elements := by
+    ∃ afterFirst : MinHeap HuffmanPriority,
+      heap.extractMin = some (choice.first, afterFirst) ∧
+        afterFirst.extractMin = some (choice.second, choice.rest) := by
   cases hfirst : heap.extractMin with
   | none => simp [extractTwoMin?, hfirst] at h
   | some firstResult =>
@@ -671,11 +634,21 @@ theorem extractTwoMin_cons_elements {heap : MinHeap HuffmanPriority}
             exact Option.some.inj (by
               simpa [extractTwoMin?, hfirst, hsecond] using h)
           subst choice
-          change first ::ₘ second ::ₘ rest.elements = heap.elements
-          calc
-            first ::ₘ second ::ₘ rest.elements = first ::ₘ afterFirst.elements :=
-              congrArg (first ::ₘ ·) (afterFirst.extractMin_cons_elements hsecond)
-            _ = heap.elements := heap.extractMin_cons_elements hfirst
+          exact ⟨afterFirst, rfl, hsecond⟩
+
+/-- **Extracting two minima preserves the heap's elements.** If extracting two minima from a
+binary min-heap $h$ of Huffman priorities succeeds with first priority $p_1$, second priority
+$p_2$ and remaining heap $h'$, then the multiset of elements of $h$ equals the multiset of
+elements of $h'$ with $p_1$ and $p_2$ added, counted with multiplicity. -/
+theorem extractTwoMin_cons_elements {heap : MinHeap HuffmanPriority}
+    {choice : HuffmanTwoMin} (h : extractTwoMin? heap = some choice) :
+    choice.first ::ₘ choice.second ::ₘ choice.rest.elements = heap.elements := by
+  obtain ⟨afterFirst, hfirst, hsecond⟩ := extractTwoMin?_eq_some h
+  calc
+    choice.first ::ₘ choice.second ::ₘ choice.rest.elements =
+        choice.first ::ₘ afterFirst.elements :=
+      congrArg (choice.first ::ₘ ·) (afterFirst.extractMin_cons_elements hsecond)
+    _ = heap.elements := heap.extractMin_cons_elements hfirst
 
 /-- **Two-minimum extraction is greedy.** Order Huffman priorities lexicographically by weight and
 then serial number. If extracting two minima from a binary min-heap $h$ of Huffman priorities
@@ -686,24 +659,13 @@ theorem extractTwoMin_greedy {heap : MinHeap HuffmanPriority}
     {choice : HuffmanTwoMin} (h : extractTwoMin? heap = some choice) :
     (∀ item ∈ heap.elements, choice.first ≤ item) ∧
       (∀ item ∈ choice.second ::ₘ choice.rest.elements, choice.second ≤ item) := by
-  cases hfirst : heap.extractMin with
-  | none => simp [extractTwoMin?, hfirst] at h
-  | some firstResult =>
-      rcases firstResult with ⟨first, afterFirst⟩
-      cases hsecond : afterFirst.extractMin with
-      | none => simp [extractTwoMin?, hfirst, hsecond] at h
-      | some secondResult =>
-          rcases secondResult with ⟨second, rest⟩
-          have hchoice : HuffmanTwoMin.mk first second rest = choice := by
-            exact Option.some.inj (by
-              simpa [extractTwoMin?, hfirst, hsecond] using h)
-          subst choice
-          constructor
-          · intro item hitem
-            exact heap.extractMin_le hfirst hitem
-          · intro item hitem
-            apply afterFirst.extractMin_le hsecond
-            simpa [afterFirst.extractMin_cons_elements hsecond] using hitem
+  obtain ⟨afterFirst, hfirst, hsecond⟩ := extractTwoMin?_eq_some h
+  constructor
+  · intro item hitem
+    exact heap.extractMin_le hfirst hitem
+  · intro item hitem
+    apply afterFirst.extractMin_le hsecond
+    simpa [afterFirst.extractMin_cons_elements hsecond] using hitem
 
 /-- **Work forest of a table.** For a table $T$ whose cells each hold at most one work item, the
 work forest of $T$ is the list of the work items held in the cells of $T$, in increasing cell
@@ -764,16 +726,16 @@ private theorem filterMap_id_set_perm {β : Type u} {l : List (Option β)} {i : 
           | some z =>
               exact (List.Perm.swap x z _).symm.trans (List.Perm.cons z (ih h'))
 
-/-- **Removing a serial removes one work item from the forest.** Let $t$ be a table of optional
-Huffman work items, and call the list of work items present in a table its work forest. If
-removing serial number $s$ from $t$ succeeds and returns a tree $T$ and an updated table $t'$,
-then there is a work item $w$ with tree $T$ and serial number $s$ such that $w$ followed by the
-work forest of $t'$ is a permutation of the work forest of $t$. -/
-theorem takeSerial?_item {α : Type u} {serial : Nat}
+/-- **Inverting a successful serial removal.** Let $t$ be a table of optional Huffman work items.
+If removing serial number $s$ from $t$ succeeds and returns a tree $T$ and an updated table $t'$,
+then the entry of $t$ at index $s$ is a work item with serial number $s$ and tree $T$, and $t'$ is
+$t$ with the entry at index $s$ emptied. -/
+private theorem takeSerial?_eq_some {α : Type u} {serial : Nat}
     {table remaining : Array (Option (HuffmanWorkItem α))} {tree : HuffmanTree α}
     (h : takeSerial? serial table = some (tree, remaining)) :
-    ∃ item : HuffmanWorkItem α, item.tree = tree ∧ item.priority.serial = serial ∧
-      (item :: huffmanTableForest remaining).Perm (huffmanTableForest table) := by
+    ∃ item : HuffmanWorkItem α, table[serial]? = some (some item) ∧
+      item.priority.serial = serial ∧ item.tree = tree ∧
+        remaining = table.setIfInBounds serial none := by
   cases hcell : table[serial]? with
   | none => simp [takeSerial?, hcell] at h
   | some cell =>
@@ -784,12 +746,25 @@ theorem takeSerial?_item {α : Type u} {serial : Nat}
           split at h
           · simp only [Option.some.injEq, Prod.mk.injEq] at h
             obtain ⟨rfl, rfl⟩ := h
-            have hget : table.toList[serial]? = some (some item) := by
-              rw [Array.getElem?_toList, hcell]
-            refine ⟨item, rfl, ‹item.priority.serial = serial›, ?_⟩
-            simpa [huffmanTableForest, Array.toList_setIfInBounds] using
-              filterMap_id_set_perm hget
+            exact ⟨item, rfl, ‹item.priority.serial = serial›, rfl, rfl⟩
           · simp at h
+
+/-- **Removing a serial removes one work item from the forest.** Let $t$ be a table of optional
+Huffman work items, and call the list of work items present in a table its work forest. If
+removing serial number $s$ from $t$ succeeds and returns a tree $T$ and an updated table $t'$,
+then there is a work item $w$ with tree $T$ and serial number $s$ such that $w$ followed by the
+work forest of $t'$ is a permutation of the work forest of $t$. -/
+theorem takeSerial?_item {α : Type u} {serial : Nat}
+    {table remaining : Array (Option (HuffmanWorkItem α))} {tree : HuffmanTree α}
+    (h : takeSerial? serial table = some (tree, remaining)) :
+    ∃ item : HuffmanWorkItem α, item.tree = tree ∧ item.priority.serial = serial ∧
+      (item :: huffmanTableForest remaining).Perm (huffmanTableForest table) := by
+  obtain ⟨item, hcell, hserial, rfl, rfl⟩ := takeSerial?_eq_some h
+  have hget : table.toList[serial]? = some (some item) := by
+    rw [Array.getElem?_toList, hcell]
+  refine ⟨item, rfl, hserial, ?_⟩
+  simpa [huffmanTableForest, Array.toList_setIfInBounds] using
+    filterMap_id_set_perm hget
 
 /-- **Removing a serial preserves the table size.** Let $t$ be a table of optional Huffman work
 items. If removing serial number $s$ from $t$ succeeds and returns a tree together with an
@@ -798,18 +773,8 @@ theorem takeSerial?_size {α : Type u} {serial : Nat}
     {table remaining : Array (Option (HuffmanWorkItem α))} {tree : HuffmanTree α}
     (h : takeSerial? serial table = some (tree, remaining)) :
     remaining.size = table.size := by
-  cases hcell : table[serial]? with
-  | none => simp [takeSerial?, hcell] at h
-  | some cell =>
-      cases cell with
-      | none => simp [takeSerial?, hcell] at h
-      | some item =>
-          simp only [takeSerial?, hcell, Option.bind_some] at h
-          split at h
-          · simp only [Option.some.injEq, Prod.mk.injEq] at h
-            obtain ⟨-, rfl⟩ := h
-            exact Array.size_setIfInBounds
-          · simp at h
+  obtain ⟨-, -, -, -, rfl⟩ := takeSerial?_eq_some h
+  exact Array.size_setIfInBounds
 
 /-- **Removing a serial leaves the other table entries unchanged.** Let $t$ be a table of
 optional Huffman work items. If removing serial number $s$ from $t$ succeeds and returns a tree
@@ -820,19 +785,9 @@ theorem takeSerial?_getElem?_of_ne {α : Type u} {serial : Nat}
     (h : takeSerial? serial table = some (tree, remaining)) {j : Nat}
     (hj : j ≠ serial) :
     remaining[j]? = table[j]? := by
-  cases hcell : table[serial]? with
-  | none => simp [takeSerial?, hcell] at h
-  | some cell =>
-      cases cell with
-      | none => simp [takeSerial?, hcell] at h
-      | some item =>
-          simp only [takeSerial?, hcell, Option.bind_some] at h
-          split at h
-          · simp only [Option.some.injEq, Prod.mk.injEq] at h
-            obtain ⟨-, rfl⟩ := h
-            rw [Array.getElem?_setIfInBounds]
-            simp [show serial ≠ j from fun hh => hj hh.symm]
-          · simp at h
+  obtain ⟨-, -, -, -, rfl⟩ := takeSerial?_eq_some h
+  rw [Array.getElem?_setIfInBounds]
+  simp [show serial ≠ j from fun hh => hj hh.symm]
 
 /-- **A stored work item can be removed by its serial.** Let $t$ be a table of optional Huffman
 work items and let $w$ be a work item with serial number $s$. If the entry of $t$ at index $s$
