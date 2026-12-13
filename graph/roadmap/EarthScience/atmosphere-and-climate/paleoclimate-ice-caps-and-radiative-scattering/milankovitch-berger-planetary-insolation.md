@@ -38,7 +38,7 @@ where $h_0\in[0,\pi]$ is the sunset hour angle, given by $\cos h_0=-\tan\varphi\
     W_{\mathrm{s}}(\varphi)=\frac{S_0T_{\mathrm{yr}}}{2\pi^2\sqrt{1-e^2}}\int_0^{\pi}\Psi(\varphi,\lambda)\,d\lambda,
     $$
 
-is independent of $\varpi$. It equals the total that latitude $-\varphi$ receives during the astronomical winter half-year, because $\Psi(\varphi,\lambda+\pi)=\Psi(-\varphi,\lambda)$. Precession therefore redistributes insolation within the seasons, through the daily intensity and the season lengths, but not between the half-year totals.
+    is independent of $\varpi$. It equals the total that latitude $-\varphi$ receives during the astronomical winter half-year, because $\Psi(\varphi,\lambda+\pi)=\Psi(-\varphi,\lambda)$. Precession therefore redistributes insolation within the seasons, through the daily intensity and the season lengths, but not between the half-year totals.
 
 ## Depends on
 
