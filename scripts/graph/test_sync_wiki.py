@@ -4262,7 +4262,7 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual(list(roadmap.rglob("backlog.md")), [])
         self.assertEqual(sorted(path.name for path in (roadmap / "Algebra/not-yet-classified/rings").iterdir()),
                          ["README.md", "fields.md", "units.md"])
-        self.assertIn("- [Not yet classified](not-yet-classified/README.md)", (roadmap / "Algebra/README.md").read_text())
+        self.assertIn("- [Unsorted yet](not-yet-classified/README.md)", (roadmap / "Algebra/README.md").read_text())
         self.assertIn("- [Rings](rings/README.md)", (roadmap / "Algebra/not-yet-classified/README.md").read_text())
         # Only the new pages, the folder pages that list them, the links file and the baseline changed; no catalog.
         after = self.tree()
@@ -6145,6 +6145,64 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual((status, report["in_step"]), (1, False))
         self.assertTrue([error for error in report["errors"] if "carries `kind` or `status`" in error], report["errors"])
 
+
+
+    def place_cosets(self) -> None:
+        """A new module the changes add, placed in a topic of its own that names the folder cosets."""
+        self.write("MathlibExt/Algebra/Cosets.lean", "namespace Ext.Cosets\n\n/-- Cosets partition the group. -/\n"
+                   "theorem partition : True := trivial\n\nend Ext.Cosets\n")
+        taxonomy = json.loads(json.dumps(self.TAXONOMY))
+        taxonomy["placements"]["MathlibExt/Algebra/Cosets"] = {"to": "Algebra/groups", "title": "Cosets",
+                                                               "folder": "cosets"}
+        self.write("scripts/taxonomy.json", json.dumps(taxonomy))
+
+    def test_a_folder_the_changes_add_for_a_placement_is_a_difference_and_no_stop(self) -> None:
+        # The changes place a new module in a topic whose folder they make, with its folder page, tracked, as an editor
+        # makes one. The check's run on a copy of the base's wiki takes that folder from the working tree and records
+        # it as a difference, where it stopped on the folder the base has not; the tree is in step.
+        self.place_cosets()
+        self.write("graph/roadmap/Algebra/groups/README.md",
+                   "# Groups\n\nGroups.\n\n- [Group basics](group-basics/README.md)\n- [Cosets](cosets/README.md)\n")
+        self.write("graph/roadmap/Algebra/groups/cosets/README.md", "# Cosets\n")
+        links = self.root / "graph/links/Algebra.jsonl"
+        rows = [json.loads(line) for line in links.read_text().splitlines()]
+        rows.append({"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/cosets/README.md"}],
+                     "id": f"af_{99:024x}"})
+        links.write_text("".join(json.dumps(row) + "\n" for row in sorted(rows, key=sync.row_order)))
+        self.git("add", "graph/roadmap/Algebra/groups/cosets/README.md")
+        status, out, err, report = self.run_sync()
+        self.assertEqual(status, 0, err)
+        self.assertEqual(sorted(report["new"]), ["Ext.Cosets.partition"])
+        self.assertTrue((self.root / "graph/roadmap/Algebra/groups/cosets/partition.md").is_file())
+        self.git("add", "-A")
+        before = self.tree()
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "other"), out + err)
+        added = ("graph/roadmap/Algebra/groups/cosets/README.md: the changes add the folder Algebra/groups/cosets, "
+                 "which a placement names: the sync makes no folder")
+        self.assertIn(added, report["differences"])
+        self.assertIn(f"  {added}\n", out)
+        self.assertEqual(self.tree(), before)
+
+    def test_a_folder_a_placement_names_that_neither_tree_has_still_stops_the_check(self) -> None:
+        self.place_cosets()
+        with self.assertRaises(SystemExit) as stopped:
+            self.run_sync("--check")
+        self.assertIn("names the folder 'cosets', which is no folder right in Algebra/groups", str(stopped.exception))
+
+    def test_a_folder_with_no_folder_page_the_checkout_tracks_still_stops_the_check(self) -> None:
+        # The folder is there in the working tree, but with no folder page, or with one Git does not track: it is no
+        # folder an editor made, and the check stops on it as before.
+        self.place_cosets()
+        (self.root / "graph/roadmap/Algebra/groups/cosets").mkdir(parents=True)
+        for case in ("no folder page", "an untracked folder page"):
+            with self.subTest(case):
+                if case == "an untracked folder page":
+                    self.write("graph/roadmap/Algebra/groups/cosets/README.md", "# Cosets\n")
+                with self.assertRaises(SystemExit) as stopped:
+                    self.run_sync("--check")
+                self.assertIn("names the folder 'cosets', which is no folder right in Algebra/groups",
+                              str(stopped.exception))
 
 
 class ScopedRunAcrossTheMove(unittest.TestCase):

@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Balanced Base Change](balanced-base-change/README.md)
 - [Basic](basic/README.md)
@@ -108,3 +108,4 @@ Topics added since this subject's fields were last revised.
 - [Moment Preserving Sparse Weights](exists-nonneg-weights-eq-zero-moments-eq.md)
 - [Boolean Function Product Independent](linear-independent-bool-fun-mul.md)
 - [Tensor Contraction Symmetry](sum-symm-mul-antisymm-eq-zero-and-sum-bi.md)
+- [Column–row factorization](exists-eq-mul-of-rank.md)
