@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.RobotFlowShopEqualProcessingDefs
+import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.FlowShopScheduling.Hardness
 import CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Host
@@ -308,54 +310,46 @@ theorem core_frames (Q : List Bool) (cs : List (List Bool)) :
 
 end Interleave
 
-
 open StreamScan MetaMathlibExt.ComplexityTheory
+open FlowShopScheduling (bitDecode_nat_eq bitDecode_pair_eq decodeNat_eq_zero_iff)
 
-/-- Frame each bit with a marker. -/
-def dbl (l : List Bool) : List Bool := l.flatMap fun b => [true, b]
-
-theorem delimit_eq_dbl (l : List Bool) : delimit l = dbl l ++ [false] := by
-  induction l with
-  | nil => rfl
-  | cons b l ih => simp [delimit, dbl, ih]
-
-theorem dbl_append (a b : List Bool) : dbl (a ++ b) = dbl a ++ dbl b := List.flatMap_append
-
-/-- `dbl (delimit l)`, computed by a one-state scan. -/
+-- `delimit l` with each bit preceded by a marker, computed by a one-state scan.
 def qOf : List Bool → List Bool :=
   scan (fun (_ : Unit) b => ((), [true, true, true, b])) (fun _ => [true, false]) ()
 
-theorem qOf_eq (l : List Bool) : qOf l = dbl (delimit l) := by
+theorem qOf_eq (l : List Bool) : qOf l = (delimit l).flatMap fun b => [true, b] := by
   induction l with
   | nil => rfl
   | cons b l ih =>
     change [true, true, true, b] ++ qOf l = _
     rw [ih]
-    simp [delimit, dbl]
+    simp [delimit]
 
-/-- Each frame `delimit B` of the input becomes the frame `delimit (dbl (delimit B))`. -/
+-- Each frame `delimit B` of the input becomes the frame of `delimit B` with each bit preceded by a
+-- marker.
 def itemsOf : List Bool → List Bool :=
   blocks [] (fun b => [true, true, true, true, true, true, true, b])
     (fun _ => [true, true, true, false, false])
 
 theorem itemsOf_frames (bs : List (List Bool)) :
-    itemsOf (bs.map delimit).flatten = ((bs.map fun B => dbl (delimit B)).map delimit).flatten := by
+    itemsOf (bs.map delimit).flatten =
+      ((bs.map fun B => (delimit B).flatMap fun b => [true, b]).map delimit).flatten := by
   induction bs with
   | nil => simp [itemsOf]
   | cons B bs ih =>
     rw [List.map_cons, List.flatten_cons, itemsOf, blocks_frame, ← itemsOf, ih]
     simp only [List.map_cons, List.flatten_cons, List.nil_append]
-    have h : ∀ l : List Bool, dbl (dbl (dbl l)) =
-        l.flatMap fun b => [true, true, true, true, true, true, true, b] := by
+    have h : ∀ l : List Bool,
+        ((l.flatMap fun b => [true, b]).flatMap fun b => [true, b]).flatMap (fun b => [true, b]) =
+          l.flatMap fun b => [true, true, true, true, true, true, true, b] := by
       intro l
       induction l with
       | nil => rfl
-      | cons b l ih => simp [dbl] at ih ⊢; simp [ih]
-    rw [delimit_eq_dbl (dbl (delimit B)), delimit_eq_dbl B, dbl_append, dbl_append, h]
-    simp [dbl]
+      | cons b l ih => simp only [List.flatMap_cons] at ih ⊢; simp [ih]
+    rw [DenseSAT.Converter.delimit_eq ((delimit B).flatMap fun b => [true, b]),
+      DenseSAT.Converter.delimit_eq B, List.flatMap_append, List.flatMap_append, h]
+    simp
 
-/-- The payload of the first frame: the processing time `p`. -/
-def pField (x : List Bool) : List Bool := field true false x
 /-- The bits after the first frame. -/
 def restOf (x : List Bool) : List Bool := field false true x
 /-- The payload of the second frame: the transport times. -/
@@ -363,19 +357,18 @@ def tsField (x : List Bool) : List Bool := field true false (restOf x)
 /-- The bits after the second frame: the bound `K`. -/
 def kField (x : List Bool) : List Bool := field false true (restOf x)
 
-theorem polyP : IsPolyTime pField := polyField true false
 theorem polyTs : IsPolyTime tsField := (polyField false true).comp (polyField true false)
 theorem polyK : IsPolyTime kField := (polyField false true).comp (polyField false true)
 
-/-- The input of the interleaving machine: `dbl (delimit p)` framed, then the transformed
-frames of the transport times. -/
-def pre (x : List Bool) : List Bool := delimit (qOf (pField x)) ++ itemsOf (tsField x)
+/-- The input of the interleaving machine: the framed payload of `p` with each bit preceded by a
+marker, then the transformed frames of the transport times. -/
+def pre (x : List Bool) : List Bool := delimit (qOf (field true false x)) ++ itemsOf (tsField x)
 
 /-- The raw jobs field of the flow-shop instance. -/
 def jobsRaw (x : List Bool) : List Bool := Interleave.core (pre x)
 
 theorem polyJobs : IsPolyTime jobsRaw :=
-  (polyAppend (polyP.comp ((polyScan _ _ _).comp polyDelimit))
+  (polyAppend ((polyField true false).comp ((polyScan _ _ _).comp polyDelimit))
     (polyTs.comp (polyBlocks _ _ _))).comp Interleave.isPolyTime_core
 
 /-- The bound-free robot decoder succeeds. -/
@@ -393,15 +386,6 @@ theorem polyBoolList (g : Bool → List Bool) : IsPolyTime g := by
     funext b
     simp [scan]
   exact h ▸ isPolyTime_singleton.comp (polyScan _ _ _)
-
-theorem polyConst (c : List Bool) : IsPolyTime (fun _ : List Bool => c) := by
-  have h : scan (fun (_ : Unit) (_ : Bool) => ((), ([] : List Bool))) (fun _ => c) () =
-      fun _ => c := by
-    funext x
-    induction x with
-    | nil => rfl
-    | cons b x ih => simpa [scan] using ih
-  exact h ▸ polyScan _ _ _
 
 /-- Whether a bit string is nonempty. -/
 def nonEmpty (l : List Bool) : Bool := !l.isEmpty
@@ -431,14 +415,15 @@ theorem polyHasTrue : IsPolyTime hasTrue := by
 
 /-- The bound is `0` and every task has length `0`. -/
 def zeroFix (x : List Bool) : Bool :=
-  (!nonEmpty (kField x) && !hasTrue (tsField x)) && (!nonEmpty (tsField x) || !nonEmpty (pField x))
+  (!nonEmpty (kField x) && !hasTrue (tsField x)) &&
+    (!nonEmpty (tsField x) || !nonEmpty (field true false x))
 
 theorem polyZeroFix : IsPolyTime zeroFix :=
   IsPolyTime.combine (· && ·)
     (IsPolyTime.combine (fun a b => !a && !b) (polyK.comp polyNonEmpty)
       (polyTs.comp polyHasTrue))
     (IsPolyTime.combine (fun a b => !a || !b) (polyTs.comp polyNonEmpty)
-      (polyP.comp polyNonEmpty))
+      ((polyField true false).comp polyNonEmpty))
 
 /-- The map: processors `3`, the jobs `[p, tⱼ, p]` (a rejecting suffix on a malformed input),
 and the bound, raised to `1` when it is `0` and every task has length `0`. -/
@@ -453,18 +438,14 @@ theorem polyReduce : IsPolyTime reduce := by
       polyDelimit
   have h₂ : IsPolyTime fun x => if zeroFix x then [true] else [] :=
     polyZeroFix.comp (polyBoolList fun b => if b then [true] else [])
-  exact polyAppend (polyConst _) (polyAppend h₁ (polyAppend polyK h₂))
-
+  exact polyAppend (KeyTheorems.PHCollapse.polyConst _) (polyAppend h₁ (polyAppend polyK h₂))
 
 /-! ### Correctness on well-framed inputs -/
 
-theorem decode_nat (e : List Bool) :
-    bitDecode (α := ℕ) e = some (Computability.decodeNat e) := rfl
-
-theorem mapM_some {α β : Type} (f : α → Option β) (g : α → β) (h : ∀ a, f a = some (g a)) :
-    ∀ l : List α, l.mapM f = some (l.map g)
-  | [] => rfl
-  | a :: l => by simp [h, mapM_some f g h l]
+theorem mapM_some {α β : Type} (f : α → Option β) (g : α → β) (h : ∀ a, f a = some (g a))
+    (l : List α) : l.mapM f = some (l.map g) := by
+  rw [show f = fun a => pure (g a) from funext h]
+  exact List.mapM_pure
 
 theorem decode_list {β : Type} [BitstringEncoding β] (cs : List (List Bool)) :
     bitDecode (α := List β) (cs.map delimit).flatten = cs.mapM bitDecode := by
@@ -474,23 +455,14 @@ theorem decode_list {β : Type} [BitstringEncoding β] (cs : List (List Bool)) :
 
 theorem decode_listNat (Bs : List (List Bool)) :
     bitDecode (α := List ℕ) (Bs.map delimit).flatten = some (Bs.map Computability.decodeNat) := by
-  rw [decode_list]
-  exact mapM_some _ _ decode_nat Bs
-
-theorem decode_pair {β γ : Type} [BitstringEncoding β] [BitstringEncoding γ] (x : List Bool) :
-    bitDecode (α := β × γ) x =
-      match undelimit x with
-      | none => none
-      | some (block, rest) =>
-        match bitDecode block, bitDecode rest with
-        | some a, some b => some (a, b)
-        | _, _ => none := rfl
+  rw [decode_list_nat, undelimitBlocks_flatten_delimit]
+  rfl
 
 theorem decode_pair_delimit {β γ : Type} [BitstringEncoding β] [BitstringEncoding γ]
     (a r : List Bool) :
     bitDecode (α := β × γ) (delimit a ++ r) =
       (bitDecode (α := β) a).bind fun u => (bitDecode (α := γ) r).map fun w => (u, w) := by
-  rw [decode_pair, undelimit_delimit]
+  rw [bitDecode_pair_eq, undelimit_delimit]
   dsimp only
   cases bitDecode (α := β) a <;> cases bitDecode (α := γ) r <;> simp
 
@@ -499,7 +471,7 @@ theorem robot_decode (B1 B3 : List Bool) (Bs : List (List Bool)) :
       (delimit B1 ++ (delimit (Bs.map delimit).flatten ++ B3)) =
       some (Computability.decodeNat B1, Bs.map Computability.decodeNat,
         Computability.decodeNat B3) := by
-  rw [decode_pair_delimit, decode_pair_delimit, decode_nat, decode_listNat, decode_nat]
+  rw [decode_pair_delimit, decode_pair_delimit, bitDecode_nat_eq, decode_listNat, bitDecode_nat_eq]
   rfl
 
 theorem flow_decode (B1 T : List Bool) (Bs : List (List Bool)) :
@@ -519,30 +491,13 @@ theorem flow_decode (B1 T : List Bool) (Bs : List (List Bool)) :
         Computability.decodeNat B1])) := by
     rw [decode_list, List.mapM_map]
     exact mapM_some _ _ hjob Bs
-  rw [decode_pair_delimit, decode_pair_delimit, decode_nat, hjobs, decode_nat,
+  rw [decode_pair_delimit, decode_pair_delimit, bitDecode_nat_eq, hjobs, bitDecode_nat_eq,
     Computability.decode_encodeNat]
   rfl
 
-
-theorem decodeNat_eq_zero_iff (E : List Bool) : Computability.decodeNat E = 0 ↔ E = [] := by
-  constructor
-  · intro h
-    by_contra hne
-    have hdecode : Computability.decodeNum E = ↑(Computability.decodePosNum E) := by
-      unfold Computability.decodeNum
-      simp [hne]
-    have hne0 : (Computability.decodeNum E : ℕ) ≠ 0 := by
-      rw [hdecode]
-      have hq := PosNum.to_nat_pos (Computability.decodePosNum E)
-      have hcoe : (((Computability.decodePosNum E : PosNum) : Num) : ℕ) =
-          ((Computability.decodePosNum E : PosNum) : ℕ) := by simp
-      rw [hcoe]
-      exact ne_of_gt hq
-    simp only [Computability.decodeNat] at h
-    exact hne0 h
-  · rintro rfl
-    rfl
-
+-- A sequence of complete frames is empty or ends with `false`, so a final `true` makes it fail to
+-- parse; the private `decode_append_true` of `Karp/EqualCardinalityPartition.lean` uses the same
+-- argument for decoding a `List ℕ`.
 theorem undelimitBlocks_append_true (y : List Bool) : undelimitBlocks (y ++ [true]) = none := by
   cases h : undelimitBlocks (y ++ [true]) with
   | none => rfl
@@ -554,7 +509,7 @@ theorem undelimitBlocks_append_true (y : List Bool) : undelimitBlocks (y ++ [tru
       induction bs with
       | nil => simp
       | cons b bs ih =>
-        rw [List.map_cons, List.flatten_cons, List.getLast?_append, delimit_eq_dbl,
+        rw [List.map_cons, List.flatten_cons, List.getLast?_append, DenseSAT.Converter.delimit_eq,
           List.getLast?_append]
         cases hb : (bs.map delimit).flatten.getLast? <;> simp_all
     exact hlast bs (by rw [← he]; simp)
@@ -564,10 +519,10 @@ def framed (B1 B3 : List Bool) (Bs : List (List Bool)) : List Bool :=
   delimit B1 ++ (delimit (Bs.map delimit).flatten ++ B3)
 
 theorem fields_framed (B1 B3 : List Bool) (Bs : List (List Bool)) :
-    pField (framed B1 B3 Bs) = B1 ∧
+    field true false (framed B1 B3 Bs) = B1 ∧
       restOf (framed B1 B3 Bs) = delimit (Bs.map delimit).flatten ++ B3 ∧
       tsField (framed B1 B3 Bs) = (Bs.map delimit).flatten ∧ kField (framed B1 B3 Bs) = B3 := by
-  simp [framed, pField, restOf, tsField, kField, field_delimit]
+  simp [framed, restOf, tsField, kField, field_delimit]
 
 theorem jobsRaw_framed (B1 B3 : List Bool) (Bs : List (List Bool)) :
     jobsRaw (framed B1 B3 Bs) =
@@ -575,8 +530,9 @@ theorem jobsRaw_framed (B1 B3 : List Bool) (Bs : List (List Bool)) :
   obtain ⟨h1, -, h3, -⟩ := fields_framed B1 B3 Bs
   rw [jobsRaw, pre, h1, h3, qOf_eq, itemsOf_frames, Interleave.core_frames]
   have he (B : List Bool) : delimit (delimit B1 ++ delimit B ++ delimit B1) =
-      dbl (delimit B1) ++ dbl (delimit B) ++ dbl (delimit B1) ++ [false] := by
-    rw [delimit_eq_dbl, dbl_append, dbl_append]
+      ((delimit B1).flatMap fun b => [true, b]) ++ ((delimit B).flatMap fun b => [true, b]) ++
+        ((delimit B1).flatMap fun b => [true, b]) ++ [false] := by
+    rw [DenseSAT.Converter.delimit_eq, List.flatMap_append, List.flatMap_append]
   simp only [List.map_map, Function.comp_def, he]
 
 theorem valid_framed (B1 B3 : List Bool) (Bs : List (List Bool)) :
@@ -658,7 +614,6 @@ theorem wellFormed_iff (p D : ℕ) (ts : List ℕ) :
     FlowShopScheduling.WellFormed (3, ts.map (fun t => [p, t, p]), D) ↔ 0 < D := by
   simp [FlowShopScheduling.WellFormed]
 
-
 /-! ### Correctness on all bit strings -/
 
 theorem framed_of_valid (x : List Bool) (hv : valid x = true) :
@@ -677,7 +632,7 @@ theorem framed_of_valid (x : List Bool) (hv : valid x = true) :
 theorem robot_none_of_invalid (x : List Bool) (hv : valid x = false) :
     bitDecode (α := RobotFlowShopEqualProcessingInstance) x = none := by
   cases h1 : undelimit x with
-  | none => rw [decode_pair, h1]
+  | none => rw [bitDecode_pair_eq, h1]
   | some pr =>
     obtain ⟨B1, R1⟩ := pr
     have hx := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).1 h1
@@ -685,7 +640,7 @@ theorem robot_none_of_invalid (x : List Bool) (hv : valid x = false) :
     rw [hx, decode_pair_delimit]
     cases h2 : undelimit R1 with
     | none =>
-      have : bitDecode (α := List ℕ × ℕ) R1 = none := by rw [decode_pair, h2]
+      have : bitDecode (α := List ℕ × ℕ) R1 = none := by rw [bitDecode_pair_eq, h2]
       simp [this]
     | some pr2 =>
       obtain ⟨B2, B3⟩ := pr2
@@ -785,7 +740,6 @@ theorem reduce_correct (x : List Bool) :
         rw [hz] at this
         exact Bool.false_ne_true this
       · simp [hpos]
-
 
 /-- **F2;R1|p_ij=p;t_j|C_max belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
