@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Economics.Preference.Basic
 public import Mathlib.Basic.Countable.Defs
 public import Mathlib.Data.Fin.Basic
 public import Mathlib.Data.Set.Finite.Basic
@@ -24,6 +25,8 @@ public import Mathlib.Order.Interval.Set.Basic
 namespace WantedExt.Economics.EthicalPreferenceWanted
 
 open MeasureTheory
+open MathlibExt.Economics (Preference)
+open MathlibExt.Economics.Preference (Indiff StrictPref)
 open scoped ENNReal
 
 abbrev Stream (α : Type*) := ℕ → α
@@ -106,17 +109,6 @@ theorem countable_finPerm : Countable FinPerm :=
 
 def permAct {α : Type*} (s : FinPerm) (x : Stream α) : Stream α :=
   fun n => x (s.val n)
-
-structure Preference (α : Type*) where
-  R : α → α → Prop
-  complete : ∀ x y, R x y ∨ R y x
-  trans : ∀ {x y z}, R x y → R y z → R x z
-
-def StrictPref {α : Type*} (Q : Preference α) (x y : α) : Prop :=
-  Q.R x y ∧ ¬Q.R y x
-
-def Indiff {α : Type*} (Q : Preference α) (x y : α) : Prop :=
-  Q.R x y ∧ Q.R y x
 
 def DisplaysEquity {α : Type*} (Q : Preference (Stream α)) : Prop :=
   ∀ x y : Stream α, ∀ σ τ : FinPerm,
