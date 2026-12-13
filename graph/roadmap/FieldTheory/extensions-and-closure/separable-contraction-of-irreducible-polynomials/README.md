@@ -10,6 +10,10 @@
 - [Derivative test for an irreducible polynomial](inseparable-irreducible-and-zero-derivative.md)
 - [Separability of irreducibles in characteristic zero](irreducibles-in-characteristic-zero.md)
 
+## Products of polynomials
+
+- [When is a product of polynomials separable?](when-is-a-product-of-polynomials-separable/README.md)
+
 ## Perfect fields
 
 In characteristic zero every field is perfect. In characteristic $p>0$, perfection is equivalent to surjectivity of the Frobenius map $x\mapsto x^p$; the map is already injective on a field (K. Conrad, [*Perfect Fields*](https://kconrad.math.uconn.edu/blurbs/galoistheory/perfect.pdf), PDF of 11 August 2025, Theorem 2 and proof of Corollary 3, p. 1).
