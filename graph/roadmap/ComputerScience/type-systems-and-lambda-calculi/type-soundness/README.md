@@ -5,7 +5,7 @@
 - [The Curry–Howard correspondence for the conjunction–implication fragment](the-curryhoward-correspondence-for.md)
 - [Type safety of exceptions and continuations, and Griffin's correspondence](type-safety-of-exceptions-and-continuations-and.md)
 - [Type safety of let-polymorphism](type-safety-of-let-polymorphism.md)
-- [Safety and termination of the extended simply typed lambda calculus](safety-and-termination-of-the-extended-simply.md)
+- [Termination of the call-by-value extended simply typed lambda calculus](safety-and-termination-of-the-extended-simply.md)
 - [Typed states never reach a stuck state](not-stuck-of-refl-trans-gen.md)
 - [Typed states reach only final or reducible states](final-or-step-of-refl-trans-gen.md)
 - [Multi-step preservation with growing worlds](exists-ext-of-refl-trans-gen.md)
