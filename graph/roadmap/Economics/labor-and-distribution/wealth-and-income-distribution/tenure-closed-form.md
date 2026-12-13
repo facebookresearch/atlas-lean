@@ -1,5 +1,10 @@
-# Tenure Closed Form
+# Closed-form candidate for the tenure equation
 
-The closed-form candidate `τ(p) = (1/δ)[1 - (p/plo)^a ((1-p)/(1-plo))^(1-a)]`
-with `a = tenureExponent s δ`, where `plo` is the lower threshold belief `p̲` and the
-real powers are `Real.rpow` (so the formula is defined for every real `p`).
+For real $s$, $\delta$, $\underline p$
+and $p$, with $a$ the tenure exponent of $s$ and $\delta$,
+$\tau(p) = \frac{1}{\delta}\bigl[1 - (p/\underline p)^{a}\,((1-p)/(1-\underline p))^{1-a}\bigr]$,
+where $x^y$ is the real power.
+
+## Sources
+
+- G. Moscarini, "Job matching and the wage distribution", Econometrica 73(2):481–516, 2005, https://doi.org/10.1111/j.1468-0262.2005.00586.x, Section 4 and Lemma 1.

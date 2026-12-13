@@ -3,7 +3,7 @@
 
 Let $s, \delta > 0$, $\Sigma(p) = \tfrac12 s^2 p^2 (1 - p)^2$, $\underline p \in (0, 1)$, and $a = \tfrac12 - \sqrt{1/4 + 2\delta/s^2}$. The boundary value problem
 
-$$\Sigma(p)\, \tau''(p) - \delta\, \tau(p) = -1 \quad (\underline p < p < 1), \qquad \tau(\underline p) = 0, \qquad \tau \text{ bounded near } 1$$
+$$\Sigma(p)\, \tau''(p) - \delta\, \tau(p) = -1 \quad (\underline p < p < 1), \qquad \tau(\underline p) = 0, \qquad \tau \text{ bounded as } p \to 1 \text{ from below}$$
 
 is solved by
 

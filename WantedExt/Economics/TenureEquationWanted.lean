@@ -18,17 +18,32 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 namespace MathlibExt.Economics.TenureEquationWanted
 
-/-- The diffusion coefficient `Σ(p) = ½ s² p² (1 - p)²` of the tenure equation. -/
+/-- **Diffusion coefficient of the tenure equation.** For real $s$ and $p$,
+$\Sigma(p) = \tfrac12 s^2 p^2 (1 - p)^2$.
+
+Source: G. Moscarini, "Job matching and the wage distribution", Econometrica
+73(2):481–516, 2005, https://doi.org/10.1111/j.1468-0262.2005.00586.x, Section 4 and
+Lemma 1. -/
 noncomputable def tenureDiffusion (s p : ℝ) : ℝ :=
   1 / 2 * s ^ 2 * p ^ 2 * (1 - p) ^ 2
 
-/-- The exponent `a = ½ - √(1/4 + 2δ/s²)` in the closed-form solution. -/
+/-- **Exponent of the tenure closed form.** For real $s$ and $\delta$,
+$a = \tfrac12 - \sqrt{1/4 + 2\delta/s^2}$.
+
+Source: G. Moscarini, "Job matching and the wage distribution", Econometrica
+73(2):481–516, 2005, https://doi.org/10.1111/j.1468-0262.2005.00586.x, Section 4 and
+Lemma 1. -/
 noncomputable def tenureExponent (s δ : ℝ) : ℝ :=
   1 / 2 - Real.sqrt (1 / 4 + 2 * δ / s ^ 2)
 
-/-- The closed-form candidate `τ(p) = (1/δ)[1 - (p/plo)^a ((1-p)/(1-plo))^(1-a)]`
-with `a = tenureExponent s δ`, where `plo` is the lower threshold belief `p̲` and the
-real powers are `Real.rpow` (so the formula is defined for every real `p`). -/
+/-- **Closed-form candidate for the tenure equation.** For real $s$, $\delta$, $\underline p$
+and $p$, with $a$ the tenure exponent of $s$ and $\delta$,
+$\tau(p) = \frac{1}{\delta}\bigl[1 - (p/\underline p)^{a}\,((1-p)/(1-\underline p))^{1-a}\bigr]$,
+where $x^y$ is the real power.
+
+Source: G. Moscarini, "Job matching and the wage distribution", Econometrica
+73(2):481–516, 2005, https://doi.org/10.1111/j.1468-0262.2005.00586.x, Section 4 and
+Lemma 1. -/
 noncomputable def tenureClosedForm (s δ plo p : ℝ) : ℝ :=
   δ⁻¹ * (1 - (p / plo) ^ tenureExponent s δ *
     ((1 - p) / (1 - plo)) ^ (1 - tenureExponent s δ))
