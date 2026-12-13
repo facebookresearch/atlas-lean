@@ -32,7 +32,8 @@ pairwise victories. This weighted margin convention is defined here. -/
 def margin (w : I → ℝ) (S : Finset I) := 2 * (∑ i ∈ S, w i) - (∑ i, w i)
 
 /-- **Worst replacements in a fixed set of ballots.** Fix the ballots $E$ open to editing;
-outside $E$ the comparison must stay unchanged. The least resulting margin against a given
+outside $E$ the comparison must stay unchanged. For a finite electorate, the least resulting
+margin against a given
 opponent is the original margin minus twice the weight of original supporters in $E$. It is
 attained by ranking the opponent above the candidate on all edited ballots. For multiple
 opponents these choices are compatible: place the candidate last on those ballots.
@@ -55,7 +56,8 @@ theorem worst (w : I → ℝ) (hw : ∀ i, 0 ≤ w i) (S E : Finset I) :
     have le := sum_le_sum_of_subset_of_nonneg inc (fun i _ _ => hw i); unfold margin; linarith
 
 /-- **Certificate for every opponent and every permitted edit set.** For each opponent record
-its original set of voters supporting the candidate over it. If editable ballots must belong
+its original set of voters supporting the candidate over it. For a finite electorate, if editable
+ballots must belong
 to one of a given family of sets, strict pairwise victory survives all permitted replacements
 exactly when every original pairwise margin exceeds twice the editable supporting weight for
 that opponent. The test permits different edit costs through the choice of allowed sets.
