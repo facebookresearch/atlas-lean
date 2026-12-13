@@ -22,8 +22,9 @@ The order is fixed: only the language varies. The proof reduces the $\Pi^0_1$-co
 - [The order built from two polynomials has a regular presentation](regular-presentation-of-the-order-built-from-two-polynomials.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 
-The set of pairs of polynomials in $\mathbb{N}[\bar x]$ that never agree is $\Pi^0_1$-complete, which the source takes from its reference [25]; that is the set the reduction starts from.
+The set of pairs of polynomials in $\mathbb{N}[\bar x]$ that never agree is $\Pi^0_1$-complete, which the source takes from its reference [26], Matiyasevich's book on Hilbert's tenth problem; that is the set the reduction starts from.
 
 ## Sources
 
-- D. Kuske, "Isomorphisms of scattered automatic linear orders", [arXiv:1204.5653v1](https://arxiv.org/abs/1204.5653v1), the only version readable here and the one whose numbering is used; it appeared as *Theoretical Computer Science* 533:46–63, 2014, doi:[10.1016/j.tcs.2014.03.022](https://doi.org/10.1016/j.tcs.2014.03.022), whose text is paywalled and was not checked, so the published numbering may differ: Theorem 2 with its proof, and the $\Pi^0_1$-completeness of the set of pairs of polynomials that never agree, which it takes from its reference [25].
+- D. Kuske, "Isomorphisms of scattered automatic linear orders", in *Computer Science Logic (CSL 2012)*, LIPIcs vol. 16, pp. 455–469, Schloss Dagstuhl, 2012, doi:[10.4230/LIPIcs.CSL.2012.455](https://doi.org/10.4230/LIPIcs.CSL.2012.455); the refereed conference version, read in the open copy on DROPS, whose numbering is used. It also appeared as *Theoretical Computer Science* 533:46–63, 2014, doi:[10.1016/j.tcs.2014.03.022](https://doi.org/10.1016/j.tcs.2014.03.022), whose text is paywalled and was not checked: Theorem 5, and the $\Pi^0_1$-completeness of the set of pairs of polynomials that never agree, which it takes from its reference [26].
+- The same work, read in [arXiv:1204.5653v1](https://arxiv.org/abs/1204.5653v1), whose numbering differs: its Lemma 1 and Lemma 2 are the conference version's Lemma 3 and Lemma 4, its Theorem 2 and Corollary 1 are Theorem 5 and Corollary 6, its Theorem 1 is Corollary 2, and its references [21] and [25] are [22] and [26]: the proof of Theorem 2, which the conference version omits.

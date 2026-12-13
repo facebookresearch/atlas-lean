@@ -6,6 +6,8 @@ Two orders on words: the lexicographic one, and the order on convolutions of pai
 
 So $\le^2_{\mathrm{lex}}$ orders a pair by its first component and breaks ties by the second.
 
+Here $<_{\mathrm{lex}}$ is the strict part of $\le_{\mathrm{lex}}$, and $u \otimes v$ determines the pair $(u, v)$, since the padding symbol $\diamond$ is not a letter of $\Sigma$, so $\le^2_{\mathrm{lex}}$ is well defined.
+
 ## Depends on
 
 - [Automatic structure](automatic-structure.md)
@@ -17,4 +19,4 @@ None.
 
 ## Sources
 
-- D. Kuske, "Isomorphisms of scattered automatic linear orders", [arXiv:1204.5653v1](https://arxiv.org/abs/1204.5653v1), the only version readable here and the one whose numbering is used; it appeared as *Theoretical Computer Science* 533:46–63, 2014, doi:[10.1016/j.tcs.2014.03.022](https://doi.org/10.1016/j.tcs.2014.03.022), whose text is paywalled and was not checked, so the published numbering may differ: Section 2.2, where both orders are defined.
+- D. Kuske, "Isomorphisms of scattered automatic linear orders", in *Computer Science Logic (CSL 2012)*, LIPIcs vol. 16, pp. 455–469, Schloss Dagstuhl, 2012, doi:[10.4230/LIPIcs.CSL.2012.455](https://doi.org/10.4230/LIPIcs.CSL.2012.455); the refereed conference version, read in the open copy on DROPS, whose numbering is used. It also appeared as *Theoretical Computer Science* 533:46–63, 2014, doi:[10.1016/j.tcs.2014.03.022](https://doi.org/10.1016/j.tcs.2014.03.022), whose text is paywalled and was not checked: Section 2.2, where both orders are defined.
