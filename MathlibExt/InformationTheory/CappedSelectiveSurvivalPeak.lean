@@ -26,9 +26,10 @@ derived here.
 namespace MathlibExt.InformationTheory.CappedSelectiveSurvivalPeak
 open Finset
 
-/-- **Largest unnormalized surviving label mass.** The input puts mass $q_i$ at
-label $i$ and retains that label with probability $s_i$. Conditioning on survival
-divides the value below by $\sum_i s_iq_i$, which depends on the input law.
+/-- **Largest unnormalized surviving label mass.**
+On a nonempty finite label set, the input puts mass $q_i$ at label $i$ and retains that label
+with probability $s_i$. Conditioning on survival divides the value below by $\sum_i s_iq_i$,
+which depends on the input law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.2, Definition 6.9 and flat sources, p. 173. Vadhan bounds individual atom probabilities of a
@@ -37,13 +38,13 @@ noncomputable def peak {I : Type*} [Fintype I] [Nonempty I] (s q : I → ℝ) :=
   univ.sup' univ_nonempty (fun i ↦ s i*q i)
 
 /-- **One allocation simultaneously maximizes every coordinate in units of its own peak.**
-The input caps are nonnegative with total greater than one; survival rates are
-positive and at most one. There is a positive level $k$ such that allocating
-$\min(u_i,k/s_i)$ exhausts the unit budget. Its surviving masses divided by
-its peak dominate those of any admissible allocation divided by that allocation’s
-peak. Every strictly positively weighted sum of these coordinates has equality
-only for the displayed allocation. In particular it uniquely minimizes the peak
-after conditioning on survival, not just before that conditioning.
+There are finitely many labels. The input caps are nonnegative with total greater than one;
+survival rates are positive and at most one. There is a positive level $k$ such that allocating
+$\min(u_i,k/s_i)$ exhausts the unit budget. Its surviving masses divided by its peak dominate
+those of any admissible allocation divided by that allocation’s peak. Every strictly positively
+weighted sum of these coordinates has equality only for the displayed allocation. In particular
+it uniquely minimizes the peak after conditioning on survival, not just before that
+conditioning.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.2, Definition 6.9 and flat sources, p. 173. Vadhan uses an atom cap to model min-entropy.
