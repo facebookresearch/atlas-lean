@@ -3524,14 +3524,12 @@
           ],
           "subfields": [
             {
-              "slug": "coarse-geometry",
-              "title": "Coarse geometry",
-              "description": "Quasi-isometries and the large-scale geometry of metric spaces."
-            },
-            {
-              "slug": "finite-metric-weightings",
-              "title": "Weightings of finite metric spaces",
-              "description": "Weightings of finite metric spaces and the related notions of magnitude."
+              "slug": "nonpositive-curvature",
+              "title": "Nonpositive curvature",
+              "description": "Upper curvature comparison in CAT(0) spaces, almost geodesic completeness and applications of convexity along their segments.",
+              "msc": [
+                "53C23"
+              ]
             },
             {
               "slug": "hyperbolic-geometry",
@@ -3539,9 +3537,19 @@
               "description": "Models of hyperbolic space, their areas and volumes, and Mostow rigidity."
             },
             {
+              "slug": "coarse-geometry",
+              "title": "Coarse geometry",
+              "description": "Quasi-isometries and the large-scale geometry of metric spaces."
+            },
+            {
               "slug": "metric-embeddings",
               "title": "Metric embeddings and distortion",
               "description": "Maps that nearly preserve distances, such as bi-Lipschitz and low-distortion embeddings."
+            },
+            {
+              "slug": "finite-metric-weightings",
+              "title": "Weightings of finite metric spaces",
+              "description": "Weightings of finite metric spaces and the related notions of magnitude."
             }
           ]
         },
@@ -12326,6 +12334,10 @@
       "to": "ComputerScience/machine-learning/supervised-learning",
       "title": "Bayes classifier"
     },
+    "WantedExt/ComputerScience/ConjunctiveQueriesWithInequalitiesWanted": {
+      "to": "ComputerScience/databases",
+      "title": "Conjunctive queries"
+    },
     "WantedExt/ComputerScience/ConjunctiveQueryHomomorphismsWanted": {
       "to": "ComputerScience/databases",
       "title": "Conjunctive queries"
@@ -12569,8 +12581,9 @@
       "title": "Circumscribing polygons of disjoint segments"
     },
     "WantedExt/Geometry/CocompactCATZeroAlmostGeodesicallyCompleteAMR10Problem0218Wanted": {
-      "to": "Geometry/metric-geometry",
-      "title": "Noncompact proper cocompact CAT(0) spaces are almost geodesically complete"
+      "to": "Geometry/metric-geometry/nonpositive-curvature",
+      "title": "Almost geodesic completeness",
+      "folder": "almost-geodesic-completeness"
     },
     "WantedExt/Geometry/CohnElkiesSchemeForCirclePackingsWanted": {
       "to": "Geometry/discrete-geometry/packings-and-coverings",
@@ -81764,12 +81777,14 @@
       "title": "Ground-state energy of dilute Bose gases"
     },
     "MathlibExt/Geometry/CAT0": {
-      "to": "Geometry/metric-geometry",
-      "title": "CAT(0) spaces"
+      "to": "Geometry/metric-geometry/nonpositive-curvature",
+      "title": "Four-point comparison and CAT(0) spaces",
+      "folder": "cat-0-spaces"
     },
     "MathlibExt/Geometry/CATZeroSpaceSharedDefs": {
-      "to": "Geometry/metric-geometry",
-      "title": "CAT(0) spaces"
+      "to": "Geometry/metric-geometry/nonpositive-curvature",
+      "title": "Four-point comparison and CAT(0) spaces",
+      "folder": "cat-0-spaces"
     },
     "MathlibExt/Geometry/CocompactAsymptoticallyEquivalentMetrics": {
       "to": "Geometry/metric-geometry/coarse-geometry",
@@ -82993,7 +83008,7 @@
       "title": "Rectilinear Steiner trees"
     },
     "MathlibExt/Geometry/ScottishBook3": {
-      "to": "Geometry/metric-geometry",
+      "to": "Geometry/metric-geometry/metric-embeddings",
       "title": "Isometric self-embeddings of compact sets"
     },
     "MathlibExt/Geometry/RichDistances": {
@@ -84107,6 +84122,10 @@
     "MathlibExt/GroupTheory/LinearGroupVirtuallyResiduallyPKourovka2Problem46CharZeroLinearVirtuallyResiduallyPHolds": {
       "to": "GroupTheory/linear-groups/subgroups-of-linear-groups",
       "title": "Linear groups that are virtually residually p"
+    },
+    "MathlibExt/GroupTheory/LocallyNilpotentShared": {
+      "to": "GroupTheory/commutators-and-engel-conditions",
+      "title": "Locally nilpotent groups"
     },
     "MathlibExt/GroupTheory/MaschkeDecomposition": {
       "to": "RepresentationTheory/finite-group-representations",
@@ -104388,7 +104407,8 @@
     },
     "MathlibExt/Topology/MetricSpace/ClosedIsometricEmbedding": {
       "to": "Geometry/metric-geometry/metric-embeddings",
-      "title": "Doubling and bi-Lipschitz embeddings"
+      "title": "Normed targets and finite-dimensional obstructions",
+      "folder": "doubling-and-bi-lipschitz-embeddings"
     },
     "MathlibExt/Topology/MetricSpace/Dissimilarity": {
       "to": "ComputerScience/machine-learning/reinforcement-learning",
@@ -104408,11 +104428,13 @@
     },
     "MathlibExt/Topology/MetricSpace/GromovHyperbolic": {
       "to": "Geometry/metric-geometry/coarse-geometry",
-      "title": "Gromov-hyperbolic spaces"
+      "title": "Gromov hyperbolicity and thin triangles",
+      "folder": "gromov-hyperbolic-spaces"
     },
     "MathlibExt/Topology/MetricSpace/GromovHyperbolicTriangles": {
       "to": "Geometry/metric-geometry/coarse-geometry",
-      "title": "Gromov-hyperbolic spaces"
+      "title": "Gromov hyperbolicity and thin triangles",
+      "folder": "gromov-hyperbolic-spaces"
     },
     "MathlibExt/Topology/MetricSpace/HausdorffCodimension": {
       "to": "MeasureTheory/geometric-measure-theory",
@@ -104432,7 +104454,8 @@
     },
     "MathlibExt/Topology/MetricSpace/Lipschitz/L1Distortion": {
       "to": "Geometry/metric-geometry/metric-embeddings",
-      "title": "Doubling and bi-Lipschitz embeddings"
+      "title": "Normed targets and finite-dimensional obstructions",
+      "folder": "doubling-and-bi-lipschitz-embeddings"
     },
     "MathlibExt/Topology/MetricSpace/LipschitzParametrizable": {
       "to": "Geometry/discrete-geometry",
@@ -104464,11 +104487,13 @@
     },
     "MathlibExt/Topology/MetricSpace/PointedGromovHausdorff": {
       "to": "Geometry/metric-geometry",
-      "title": "Pointed Gromov–Hausdorff convergence"
+      "title": "Pointed Gromov–Hausdorff limits and convergence criteria",
+      "folder": "pointed-gromov-hausdorff-convergence"
     },
     "MathlibExt/Topology/MetricSpace/PointedGromovHausdorffBorel": {
       "to": "Geometry/metric-geometry",
-      "title": "Pointed Gromov–Hausdorff convergence"
+      "title": "Pointed Gromov–Hausdorff limits and convergence criteria",
+      "folder": "pointed-gromov-hausdorff-convergence"
     },
     "MathlibExt/Topology/MetricSpace/ProperOfGeodesic": {
       "to": "Geometry/metric-geometry",
@@ -110578,6 +110603,10 @@
     "WantedExt/Biology/EffectiveSampleSizeWanted": {
       "to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding",
       "title": "BOLT-LMM mixed-model association"
+    },
+    "WantedExt/Biology/EggerRegressionDilutionWanted": {
+      "to": "Biology/statistical-genetics",
+      "title": "Mendelian randomization"
     },
     "WantedExt/Biology/EigenRotationWanted": {
       "to": "Biology/quantitative-genetics",
@@ -118283,6 +118312,10 @@
       "to": "ComputerScience/cryptography/symmetric-key",
       "title": "Pseudorandom Function Constructions"
     },
+    "WantedExt/ComputerScience/PrimalDualSetCoverLPWanted": {
+      "to": "ComputerScience/approximation-algorithms",
+      "title": "Lp based approximation"
+    },
     "WantedExt/ComputerScience/PrimalDualSetCoverWanted": {
       "to": "ComputerScience/approximation-algorithms",
       "title": "Lp based approximation"
@@ -120106,10 +120139,6 @@
     "WantedExt/GroupTheory/LocallyFiniteSimpleAbsolutelySimpleKourovka11Problem108Wanted": {
       "to": "GroupTheory/periodic-and-locally-finite-groups",
       "title": "Locally finite simple groups"
-    },
-    "WantedExt/GroupTheory/LocallyNilpotentShared": {
-      "to": "GroupTheory/commutators-and-engel-conditions",
-      "title": "Locally nilpotent groups"
     },
     "WantedExt/GroupTheory/M23TensorSquareWanted": {
       "to": "GroupTheory/characters-of-finite-groups",
@@ -122628,6 +122657,10 @@
     "WantedExt/Physics/JosephsonPhaseEquationsWanted": {
       "to": "Physics/quantum-mechanics",
       "title": "Postulates of finite-dimensional quantum mechanics"
+    },
+    "WantedExt/Physics/KagomeTightBindingWanted": {
+      "to": "Physics/quantum-mechanics",
+      "title": "Electronic models in solids"
     },
     "WantedExt/Physics/KalmanLinearMMSEWanted": {
       "to": "Physics/classical-mechanics",
@@ -134794,7 +134827,8 @@
     },
     "MathlibExt/Geometry/ExpanderEuclideanDistortionLowerBound": {
       "to": "Geometry/metric-geometry/metric-embeddings",
-      "title": "Doubling and bi-Lipschitz embeddings"
+      "title": "Bourgain’s embedding theorem",
+      "folder": "bourgain-metric-embedding"
     },
     "MathlibExt/Geometry/FaceMoveDistance": {
       "to": "Geometry/discrete-geometry",
