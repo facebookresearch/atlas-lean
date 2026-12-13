@@ -90,7 +90,8 @@ theorem census {R : Type*} [Fintype R] [DecidableEq R] (A : R → Type*) [∀ r,
     simp [invol]
 
 /-- **Without a prescribed pairing, empty shallow sectors can force roots to be exchanged.**
-Suppose each shallow population fits its sector. A nonempty sector with no shallow
+With finitely many sectors, each of finite size, suppose each shallow population fits its sector.
+A nonempty sector with no shallow
 state must borrow a partner whose nonroots are all shallow and nonempty. Such donors
 cannot be shared. Enough donors suffice, and the minimum number of roots moved by
 any admissible pairing is twice the number of borrowing sectors. Here an admissible
