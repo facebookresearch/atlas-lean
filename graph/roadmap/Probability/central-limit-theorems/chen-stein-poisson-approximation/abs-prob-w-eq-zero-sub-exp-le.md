@@ -8,4 +8,4 @@ in the dependent Bernoulli setting under a probability measure (nonempty countab
 
 ## Sources
 
-- Arratia, Goldstein and Gordon (1989), Theorem 1.
+- Arratia, Goldstein and Gordon (1989), Theorem 1, second part (not read; unverified). Proof derived here.
