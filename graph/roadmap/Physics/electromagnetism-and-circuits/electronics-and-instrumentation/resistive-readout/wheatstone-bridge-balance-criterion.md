@@ -20,7 +20,7 @@ $$
 \frac{A}{B}=\frac{C}{D}.
 $$
 
-If $B$ is unknown and the other three arms are known, a null therefore identifies $B=AD/C$.
+If $B$ is unknown and the other three arms are known, a null identifies $B=AD/C$.
 
 ## Sources
 
