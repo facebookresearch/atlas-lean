@@ -160,7 +160,8 @@ def rightDerivedCochainPostcompositionIso :
       F.rightDerivedFunctorCochain ⋙ G.mapDerivedCategory :=
   NatIso.ofComponents
     (fun X => by
-      letI := isIso_postcomposition_app F G X
+      letI : IsIso ((rightDerivedCochainPostcomposition F G).app X) := by
+        exact isIso_postcomposition_app F G X
       exact asIso ((rightDerivedCochainPostcomposition F G).app X))
     (by intro X Y f; exact (rightDerivedCochainPostcomposition F G).naturality f)
 
