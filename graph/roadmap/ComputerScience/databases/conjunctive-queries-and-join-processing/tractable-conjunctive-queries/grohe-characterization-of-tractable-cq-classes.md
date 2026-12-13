@@ -34,8 +34,13 @@ queries in $\mathcal C$. The following are equivalent:
 - [Parameterized complexity: FPT and W(1)-completeness of Clique](../../../../TheoryOfComputation/complexity-classes/parameterized-complexity/parameterized-clique-w1-complete.md)
 - [FPT-reductions](../../../../TheoryOfComputation/complexity-classes/parameterized-complexity/fptreduces.md)
 
+## Related results
+
+- [Evaluation is $\mathrm{W}\lbrack 1\rbrack$-hard for classes of conjunctive queries whose cores have unbounded treewidth](cq-classes-whose-cores-have-unbounded-treewidth-are-w1-hard.md), the step from item 2 to item 3 as a theorem of its own, with the [clique-encoding database](clique-encoding-database-along-a-grid-minor.md) that it uses
+- [FPT is closed under FPT-reductions](../../../../TheoryOfComputation/complexity-classes/parameterized-complexity/fpt-is-closed-under-fpt-reductions.md)
+
 ## Sources
 
 - M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community>, Theorem 23.2 and the outline of its proof (pp. 193–198).
-- M. Grohe, "The complexity of homomorphism and constraint satisfaction problems seen from the other side", *Journal of the ACM* 54(1), Article 1, 2007, Theorem 1.1 and Corollary 6.3.
+- M. Grohe, "The complexity of homomorphism and constraint satisfaction problems seen from the other side", *Journal of the ACM* 54(1), Article 1, 2007, Theorem 1.1 and Corollary 6.3; Theorem 1 and Corollary 21 in the author's copy dated 8 September 2006, archived at <https://web.archive.org/web/20070621145327/http://www2.informatik.hu-berlin.de/~grohe/pub/gro07.pdf>.
 - The proof given with this page, from the linked pages, is derived here.
