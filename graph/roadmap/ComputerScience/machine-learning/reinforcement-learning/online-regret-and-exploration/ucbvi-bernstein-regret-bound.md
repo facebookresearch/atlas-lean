@@ -14,9 +14,13 @@ where the algorithm's bonus uses $L' = \ln(5SAT/\delta)$ as the algorithm displa
 
 - [Upper confidence bound value iteration (UCBVI)](upper-confidence-bound-value-iteration.md)
 - [Online episodic learning and regret](online-episodic-learning-and-regret.md)
+- [Stationary episodic Markov decision process](is-stationary.md)
 
 ## Proof depends on
 
+- [Optimal value of a tabular episodic MDP](optimal-value.md)
+- [Bellman equations and value bounds of a Markov policy in a tabular episodic MDP](value-bellman.md)
+- [Bellman optimality recursion and greedy optimal policies in a tabular episodic MDP](optimal-value-bellman.md)
 - [Law of total variance for episodic returns](law-of-total-variance-for-episodic-returns.md)
 - [Freedman's maximal inequality for adaptive supermartingales](../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/freedman-maximal-inequality.md)
 - [Azuma-Hoeffding inequality for adaptive processes with bounded conditional ranges](../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/azuma-hoeffding-bounded-conditional-ranges.md)

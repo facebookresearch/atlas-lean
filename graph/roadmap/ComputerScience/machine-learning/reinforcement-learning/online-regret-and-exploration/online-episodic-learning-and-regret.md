@@ -2,7 +2,7 @@
 
 In online episodic reinforcement learning a learner plays $K$ episodes of length $H$ in an unknown episodic MDP, choosing each episode's policy from the data of earlier episodes. Its regret is the sum over episodes of the gap between the optimal value and the value of the policy it played, both from that episode's initial state.
 
-Let $M$ be an [episodic MDP](episodic-mdp-with-stage-dependent-transitions.md) whose state set, action set and horizon $H$ are known to the learner and whose transition kernels are unknown. In episode $k = 1, \dots, K$:
+Let $M$ be an [episodic MDP](episodic-mdp-with-stage-dependent-transitions.md) with a finite set of states, a finite set of actions and a horizon $H \ge 1$, whose state set, action set and horizon are known to the learner and whose transition kernels are unknown. Its stages are numbered $1, \dots, H$ here: stage $h$ is the stage numbered $h - 1$ on the pages of the model and of its values. In episode $k = 1, \dots, K$:
 
 1. the learner chooses a policy $\pi_k$ as a function of everything observed in episodes $1, \dots, k-1$ and of internal randomization independent of $M$;
 2. an initial state $x_1^k$ is given, either chosen by an adversary as an arbitrary function of the earlier episodes (the adversarial-start protocol) or drawn from a fixed unknown distribution $\mu$ on $\mathcal{S}$, independently of the earlier episodes and of the learner's randomization (the stochastic-start protocol);

@@ -65,19 +65,20 @@ namespace Cslib.Algorithms.Lean.MarkovDecision
 open scoped InnerProductSpace ENNReal
 
 /-- **Episodic Markov decision process with stage-dependent transitions.** Let $\mathcal{S}$ be a
-countable set of states and $\mathcal{A}$ a finite set of actions, either of which may be empty,
-and let $H \in \mathbb{N}$ be a horizon, $H = 0$ included. An episodic Markov decision process
-$M(\mathcal{S}, \mathcal{A}, H, \{r_h\}, \{P_h\})$ with horizon $H$ and stage-dependent
-transitions consists, for each of its stages $h = 0, \dots, H - 1$, of a deterministic reward
-$r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ and of transition probabilities
-$P_h(\cdot \mid s, a)$, a probability mass function on $\mathcal{S}$ for each pair
+countable (finite or countably infinite) set of states and $\mathcal{A}$ a finite set of actions,
+either of which may be empty, and let $H \in \mathbb{N}$ be a horizon, $H = 0$ included. An episodic
+Markov decision process $M(\mathcal{S}, \mathcal{A}, H, \{r_h\}, \{P_h\})$ with horizon $H$ and
+stage-dependent transitions consists, for each of its stages $h = 0, \dots, H - 1$, of a
+deterministic reward $r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ and of transition
+probabilities $P_h(\cdot \mid s, a)$, a probability mass function on $\mathcal{S}$ for each pair
 $(s, a) \in \mathcal{S} \times \mathcal{A}$.
 
 Source: D. Zhou, Q. Gu and Cs. Szepesvári, *Nearly Minimax Optimal Reinforcement Learning for
 Linear Mixture Markov Decision Processes*, COLT 2021, PMLR 134:4532–4576; arXiv:2012.08507v2,
 Section 3 (p. 5), which calls it an inhomogeneous, episodic MDP and numbers its stages
-$h = 1, \dots, H$; C. Jin, Z. Allen-Zhu, S. Bubeck and M. I. Jordan, *Is Q-learning Provably
-Efficient?*, NeurIPS 2018, Section 2 (p. 4), which take finite sets of states and actions. -/
+$h = 1, \dots, H$ for a horizon $H \ge 1$; C. Jin, Z. Allen-Zhu, S. Bubeck and M. I. Jordan,
+*Is Q-learning Provably Efficient?*, NeurIPS 2018, Section 2 (p. 4), which take finite sets of
+states and actions and a horizon $H \ge 1$. -/
 structure CountableEpisodicMDP (S A : Type*) [Countable S] [Finite A] (H : ℕ) where
   /-- The reward `reward h s a` of action `a` in state `s` at stage `h`. -/
   reward : Fin H → S → A → ℝ

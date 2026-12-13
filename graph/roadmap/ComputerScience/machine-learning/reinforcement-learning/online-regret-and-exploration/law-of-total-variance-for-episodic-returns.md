@@ -2,7 +2,7 @@
 
 Along an episode played from a fixed initial state by a deterministic Markov policy, with deterministic rewards, the expected sum over stages of the one-step variances of the next-state value equals the variance of the episode's return. With rewards in $[0,1]$ it is therefore at most $H^2$, not the $H^3$ obtained by bounding each of the $H$ one-step variances by $H^2$.
 
-Let $M$ be an [episodic MDP](episodic-mdp-with-stage-dependent-transitions.md) with deterministic rewards $r_h \in [0, 1]$, let $\pi$ be a deterministic Markov policy, fix an initial state $x_1$ and let $x_1, x_2, \dots, x_{H+1}$ be the states of an episode played by $\pi$, so that $x_{h+1} \sim P_h(\cdot \mid x_h, \pi_h(x_h))$. For $V : \mathcal{S} \to \mathbb{R}$ write the next-state variance
+Let $M$ be an [episodic MDP](episodic-mdp-with-stage-dependent-transitions.md) with a finite set of states, a finite set of actions, a horizon $H \ge 1$ and deterministic rewards $r_h \in [0, 1]$, with its stages numbered $1, \dots, H$ (stage $h$ is the stage numbered $h - 1$ on the pages of the model and of its values), let $\pi$ be a deterministic Markov policy, fix an initial state $x_1$ and let $x_1, x_2, \dots, x_{H+1}$ be the states of an episode played by $\pi$, so that $x_{h+1} \sim P_h(\cdot \mid x_h, \pi_h(x_h))$. For $V : \mathcal{S} \to \mathbb{R}$ write the next-state variance
 
 $$
 [\mathbb{V}_h V](x, a) = \sum_{y} P_h(y \mid x, a)\, V(y)^2 - \big([P_h V](x, a)\big)^2 .
@@ -24,7 +24,7 @@ and both sides are at most $H^2$.
 
 ## Proof depends on
 
-None.
+- [Bellman equations and value bounds of a Markov policy in a tabular episodic MDP](value-bellman.md)
 
 ## Expansion
 
