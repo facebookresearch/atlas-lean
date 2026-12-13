@@ -12,8 +12,8 @@ public import MathlibExt.NumberTheory.ModularForms.PeterssonSlashMove
 /-!
 # Moving the representatives of `U_p` across the Petersson pairing on `S₂(Γ₀(N))`
 
-For a prime `p` (`p ∣ N` included), `j : ℕ` and cusp forms `f, g` of weight `2` on `Γ₀(N)`, on
-the fundamental set of the normal subgroup `H = ±Γ(p²N)`,
+For `N ≥ 1`, a prime `p` (`p ∣ N` included), `j : ℕ` and cusp forms `f, g` of weight `2` on
+`Γ₀(N)`, on the fundamental set of the normal subgroup `H = ±Γ(p²N)`,
 `∫_{D_H} ⟨f ∣ !![1, j; 0, p], g⟩ = ∫_{D_H} ⟨f, g ∣ diag(p, 1)⟩`
 (`CuspForm.setIntegral_petersson_heckeUpperMatrix`), the input to the adjoint of `U_p`.
 

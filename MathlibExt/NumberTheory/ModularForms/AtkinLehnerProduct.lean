@@ -13,7 +13,7 @@ public import MathlibExt.NumberTheory.ModularForms.FrickeCuspForm
 /-!
 # Products of Atkin–Lehner matrices on `Γ₀(N)`
 
-An Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N q` gives the matrix
+Let `N ≥ 1`. An Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N q` gives the matrix
 `W.mat = !![q a, b; q R, q]` with `N = q R` and `q a - R b = 1`. This file shows:
 
 * given data at `q₁` and `q₂` and also a datum `W` at `q₁ q₂`, the product of the matrices of the
