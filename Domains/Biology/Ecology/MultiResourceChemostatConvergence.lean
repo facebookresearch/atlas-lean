@@ -944,7 +944,8 @@ The compact trait space is represented by a subset `X` of a real normed vector s
 `ContDiffOn ℝ 2` on `X`. Forward solutions use derivatives within `[0, ∞)`, including at time zero.
 
 The proof uses neither the compactness of `X`, nor the smoothness of `d` and `η`, nor
-assumption (3.1), nor `1 ≤ n`; the statement keeps them as part of the model.
+assumption (3.1), nor that the collection of traits is nonempty; the statement keeps them as part
+of the model.
 
 Source: Nicolas Champagnat, Pierre-Emmanuel Jabin and Sylvie Méléard, "Adaptation in a stochastic
 multi-resources chemostat model", Journal de Mathématiques Pures et Appliquées 101(6) (2014),
