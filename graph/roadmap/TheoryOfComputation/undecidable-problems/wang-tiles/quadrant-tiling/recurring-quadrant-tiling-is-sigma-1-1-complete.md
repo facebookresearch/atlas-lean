@@ -12,6 +12,7 @@ The source states: "R5: Given $T$ and $d \in T$, can $T$ tile $G^+$ with $d$ occ
 
 ## Depends on
 
+- [The recurrent tiling problem](recurrent-tiling-problem.md)
 - [Wang tiles and valid tilings](../wang-tiles-and-valid-tilings.md)
 - [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../degrees-and-hierarchies/analytical-class-sigma-1-1.md)
 
