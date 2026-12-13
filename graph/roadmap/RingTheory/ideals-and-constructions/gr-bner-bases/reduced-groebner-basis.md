@@ -10,6 +10,10 @@ Let $k$ be a field, fix a [monomial order](monomial-order.md) on $k[x_1,\ldots,x
 - [Gröbner basis](is-groebner-basis.md)
 - [Monomial order](monomial-order.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - H. Sterk, *Algebra 3: algorithms in algebra*, lecture notes, 2003–2004, <https://sterk.win.tue.nl/algebra3/hoofd.pdf>, Definition 1.6.3, p. 9: a reduced Gröbner basis satisfies (i) $\operatorname{lc}(f)=1$ for all $f\in G$ and (ii') no nonzero term of $f$ lies in $(\operatorname{lt}(G-\{f\}))$ for all $f\in G$.
