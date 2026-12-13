@@ -30,7 +30,8 @@ def overlap {V : Type*} [Fintype V] [DecidableEq V] (P : Matrix V V ℚ) (t : Na
   ∑ k, (P^t) i k * (P^t) j k
 
 /-- **Even-time return and crossing entries determine whether two endpoint profiles agree.**
-At time $2t$ a symmetric kernel entry equals the overlap of the two time-$t$ rows. The
+On a finite vertex set, at time $2t$ a symmetric kernel entry equals the overlap of the two
+time-$t$ rows. The
 sum of the two diagonal entries less twice the crossing entry is a sum of squares, hence
 is nonnegative. Equality holds exactly when every endpoint receives identical mass from
 the two starts. This applies also at time zero and does not require a spectral gap.
