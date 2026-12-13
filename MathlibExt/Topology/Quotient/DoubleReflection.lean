@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Topology.Category.TopCat.PushoutOpenComplement
+public import MathlibExt.Topology.Category.TopCat.Subspace
+import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
 public import Mathlib.Topology.Separation.Hausdorff
 public import Mathlib.Topology.QuasiSeparated
 import Mathlib.Tactic
@@ -24,7 +26,7 @@ namespace DoubleReflection
 variable {X : Type*} [TopologicalSpace X]
 
 local notation "inc(" A ")" =>
-  TopCat.ofHom (ContinuousMap.mk (Subtype.val : ↥A → _) continuous_subtype_val)
+  TopCat.subspaceIncl (X := TopCat.of _) A
 local notation "Dbl(" A ")" => (pushout inc(A) inc(A) : TopCat)
 local notation "L(" A ")" => pushout.inl inc(A) inc(A)
 local notation "R(" A ")" => pushout.inr inc(A) inc(A)
@@ -44,20 +46,19 @@ private lemma cases_double (A : Set X) (z : Dbl(A)) :
     (∃ x : X, L(A) x = z) ∨ ∃ x : X, R(A) x = z :=
   Types.eq_or_eq_of_isPushout ((IsPushout.of_hasPushout inc(A) inc(A)).map (forget TopCat)) z
 
-private def fold (A : Set X) : Dbl(A) ⟶ TopCat.of X :=
-  pushout.desc (𝟙 _) (𝟙 _) rfl
+local notation "fold" => fun (A : Set X) ↦ pushout.codiagonal inc(A)
 
 private lemma fold_l (A : Set X) (x : X) : fold A (L(A) x) = x :=
-  ConcreteCategory.congr_hom (pushout.inl_desc (𝟙 _) (𝟙 _) (f := inc(A)) (g := inc(A)) rfl) x
+  ConcreteCategory.congr_hom (pushout.inl_codiagonal inc(A)) x
 
 private lemma fold_r (A : Set X) (x : X) : fold A (R(A) x) = x :=
-  ConcreteCategory.congr_hom (pushout.inr_desc (𝟙 _) (𝟙 _) (f := inc(A)) (g := inc(A)) rfl) x
+  ConcreteCategory.congr_hom (pushout.inr_codiagonal inc(A)) x
 
 private lemma left_inj (A : Set X) : Injective (L(A) : X → Dbl(A)) :=
-  LeftInverse.injective (g := fun z ↦ fold A z) (fold_l A)
+  (TopCat.mono_iff_injective _).mp inferInstance
 
 private lemma right_inj (A : Set X) : Injective (R(A) : X → Dbl(A)) :=
-  LeftInverse.injective (g := fun z ↦ fold A z) (fold_r A)
+  (TopCat.mono_iff_injective _).mp inferInstance
 
 private lemma open_iff (A : Set X) (U : Set Dbl(A)) :
     IsOpen U ↔ IsOpen (L(A) ⁻¹' U) ∧ IsOpen (R(A) ⁻¹' U) := by
@@ -217,9 +218,14 @@ theorem reflection [T2Space X] (A : Set X) :
   let := closed_t2 (A := closure A) isClosed_closure
   let m := TopCat.ofHom
     (⟨T2Quotient.mk, T2Quotient.continuous_mk _⟩ : C(Dbl(A), T2Quotient Dbl(A)))
-  let f := descend A L(closure A) R(closure A) (fun _ hx ↦ glue (subset_closure hx))
-  have fl (x : X) : f (L(A) x) = L(closure A) x := desc_l ..
-  have fr (x : X) : f (R(A) x) = R(closure A) x := desc_r ..
+  let inclusion := TopCat.subspaceInclOfSubset (X := TopCat.of X) (subset_closure (s := A))
+  have sq : inc(A) ≫ 𝟙 _ = inclusion ≫ inc(closure A) := by
+    rw [Category.comp_id, TopCat.subspaceInclOfSubset_comp]
+  let f := pushout.map inc(A) inc(A) inc(closure A) inc(closure A) (𝟙 _) (𝟙 _) inclusion sq sq
+  have fl (x : X) : f (L(A) x) = L(closure A) x := by
+    exact ConcreteCategory.congr_hom (show L(A) ≫ f = L(closure A) by simp [f]) x
+  have fr (x : X) : f (R(A) x) = R(closure A) x := by
+    exact ConcreteCategory.congr_hom (show R(A) ≫ f = R(closure A) by simp [f]) x
   have agree : EqOn (fun x ↦ (L(A) ≫ m) x) (fun x ↦ (R(A) ≫ m) x) A :=
     fun _ hx ↦ congrArg T2Quotient.mk (glue hx)
   let b := descend (closure A) (L(A) ≫ m) (R(A) ≫ m)

@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Topology.Quotient.DoubleReflection
 import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
 import Mathlib.Tactic
 
 open CategoryTheory CategoryTheory.Limits Set Topology DoubleReflection
@@ -17,7 +18,7 @@ open CategoryTheory CategoryTheory.Limits Set Topology DoubleReflection
 noncomputable section
 
 local notation "inc(" A ")" =>
-  TopCat.ofHom (ContinuousMap.mk (Subtype.val : ↥A → _) continuous_subtype_val)
+  TopCat.subspaceIncl (X := TopCat.of _) A
 local notation "Dbl(" A ")" => (pushout inc(A) inc(A) : TopCat)
 local notation "L(" A ")" => pushout.inl inc(A) inc(A)
 local notation "R(" A ")" => pushout.inr inc(A) inc(A)
@@ -39,22 +40,11 @@ example : let A := ({0}ᶜ : Set ℝ)
   obtain ⟨e, hl, hr⟩ := reflection ({0}ᶜ : Set ℝ)
   generalize hC : closure ({0}ᶜ : Set ℝ) = C at e hl hr
   have hall : C = univ := hC.symm.trans (closure_compl_singleton 0)
-  let f : Dbl(C) ⟶ TopCat.of ℝ := pushout.desc (𝟙 _) (𝟙 _) rfl
-  have fl (x : ℝ) : f (L(C) x) = x :=
-    ConcreteCategory.congr_hom (pushout.inl_desc (𝟙 _) (𝟙 _) (f := inc(C)) (g := inc(C)) rfl) x
-  have eq (x : ℝ) : L(C) x = R(C) x := (identifications C x x).1.mpr ⟨rfl, hall ▸ trivial⟩
-  let k : Dbl(C) ≃ₜ ℝ :=
-    { toFun := f, invFun := L(C), right_inv := fl
-      left_inv := by
-        intro z
-        rcases Types.eq_or_eq_of_isPushout ((IsPushout.of_hasPushout inc(C) inc(C)).map
-          (forget TopCat)) z with ⟨x, rfl⟩ | ⟨x, rfl⟩
-        · change L(C) (f (L(C) x)) = L(C) x; rw [fl]
-        · change L(C) (f (R(C) x)) = R(C) x; rw [← eq, fl]
-      continuous_toFun := f.hom.continuous, continuous_invFun := (L(C)).hom.continuous }
-  refine ⟨e.trans k, fun x ↦ ?_, fun x ↦ ?_⟩
-  · change f (e _) = x; rw [hl, fl]
-  · change f (e _) = x; rw [hr, ← eq, fl]
+  have : Epi inc(C) := (TopCat.epi_iff_surjective _).mpr fun x ↦ ⟨⟨x, hall ▸ trivial⟩, rfl⟩
+  let k := TopCat.homeoOfIso (asIso (pushout.codiagonal inc(C)))
+  exact ⟨e.trans k, fun x ↦ (congrArg k (hl x)).trans
+    (ConcreteCategory.congr_hom (pushout.inl_codiagonal inc(C)) x),
+    fun x ↦ (congrArg k (hr x)).trans (ConcreteCategory.congr_hom (pushout.inr_codiagonal inc(C)) x)⟩
 
 -- In contrast, gluing over (0,1) merges both endpoints in the reflection, but not a point at 2.
 example : let A := Ioo (0 : ℝ) 1
