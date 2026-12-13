@@ -22,8 +22,7 @@ import Mathlib.Tactic.NormNum
 * The bound `(3 + √5)/2` is attained there, and with unit weights the same profiles give `5/2`,
   which the unit-weight bound also allows.
 * In the tight instance with weights `φ, φ, 1, 1`, the profile in which only the first player uses
-  its arc is not a pure Nash equilibrium: the fourth player pays `2φ + 1` on its two-arc path and
-  would pay `1` on its arc.
+  its arc is not a pure Nash equilibrium.
 -/
 
 open Real MathlibExt.GameTheory.PotentialGame

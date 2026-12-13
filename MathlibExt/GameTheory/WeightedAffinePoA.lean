@@ -23,8 +23,9 @@ import Mathlib.Tactic.Positivity
 
 Every weighted atomic congestion game with nonnegative weights and nonnegative affine latencies
 is `(λ, μ)`-smooth with `λ = (5 + √5)/4` and `μ = (√5 - 1)/4`, so that `λ/(1 - μ) = φ² =
-(3 + √5)/2`, where `φ` is the golden ratio. Hence pure Nash equilibria, and in expectation mixed
-Nash equilibria and coarse correlated equilibria, cost at most `(3 + √5)/2` times any profile.
+(3 + √5)/2` (by `goldenRatio_sq`), where `φ` is the golden ratio. Hence pure Nash equilibria,
+and in expectation mixed Nash equilibria and coarse correlated equilibria, cost at most
+`(3 + √5)/2` times any profile.
 The weighted variant of the four-player example of Awerbuch, Azar and Epstein attains the bound.
 
 ## Main results
@@ -36,23 +37,24 @@ The weighted variant of the four-player example of Awerbuch, Azar and Epstein at
 ## Implementation notes
 
 * **Smoothness.** For a player `i` switching to `tᵢ`, the load of a resource of `tᵢ` is at most
-  its load at `s` plus `wᵢ`. Summing over the players using it at `t`, a resource with latency
-  `a x + b` contributes at most `a (z y + ∑ wᵢ²) + b z ≤ a (z y + z²) + b z`, where `y` and `z` are
-  its loads at `s` and `t`. The inequality `z (y + z) ≤ λ z² + μ y²` holds since
-  `λ z² - z y + μ y² - z² = (2c z - y)²/(4c)` with `c = λ - 1 = (1 + √5)/4` and `4 c μ = 1`.
+  its load at `s` plus `wᵢ` (`weightedLoad_update_le`). For a resource with latency `a x + b` and
+  loads `y` at `s` and `z` at `t`, the players using it at `t`, each paying at most
+  `wᵢ (a (y + wᵢ) + b)` there after its switch, pay at most `a (z y + z²) + b z` in total
+  (`sum_deviation_le`, which bounds `∑ wᵢ²` by `z²` with `Finset.sum_sq_le_sq_sum_of_nonneg`).
+  The inequality `z (y + z) ≤ λ z² + μ y²` for all reals (`mul_add_le_smooth`) and `1 ≤ λ`
+  (`one_le_smoothLambda`) finish the proof of `isSmooth_of_affine`.
 * **Mixed equilibria.** The product of the mixed strategies of a mixed Nash equilibrium is a
   coarse correlated equilibrium (`PriceOfAnarchy.mixedNashEquilibria_subset_correlatedEquilibria`
   and `correlatedEquilibria_subset_coarseCorrelatedEquilibria`).
 * **The tight instances** (`aaeGame`, with the weights `aaeWeight p` = `p, p, 1, 1`): the
   vertices `U`, `V`, `W`, the arcs `UV`, `UW`, `VW`, `WV` with latency `x` and `VU`, `WU` with
   latency `0`, and four players routing from `U` to `V`, from `U` to `W`, from `V` to `W` and from
-  `W` to `V`, each by its arc or its two-arc path. All one-arc routes cost `2p² + 2`, the least
-  over the `16` profiles for `p = φ` and for `p = 1`, and all two-arc routes form a pure Nash
-  equilibrium of cost `4p² + 4p + 2`, which is `φ² (2φ² + 2)` for `p = φ` and `10 = (5/2) · 4` for
-  `p = 1`.
-* **The parameters** `smoothLambda` and `smoothMu` are the values at `d = 1` and the golden ratio
-  of `PolynomialCongestionGame.smoothLambda` and `smoothMu`, the parameters of unweighted
-  polynomial congestion games; here they serve weighted games with real loads.
+  `W` to `V`, each by its arc or its two-arc path. For `p = φ` and for `p = 1`, all players on
+  their arcs is a profile of least social cost (`aaeSocialCost_direct_le_golden`,
+  `aaeSocialCost_direct_le_one`), all players on their two-arc paths is a pure Nash equilibrium
+  (`isPureNash_aaeTwoHop_golden`, `isPureNash_aaeTwoHop_one`), and its social cost is
+  `(3 + √5)/2`, respectively `5/2`, times the least one (`aaeSocialCost_twoHop_eq_golden`,
+  `aaeSocialCost_twoHop_eq_one`).
 * **Unit weights.** With unit weights the game is the unweighted congestion game with delays
   `a n + b` of `AffineCongestionGame`, whose pure Nash equilibria cost at most `5/2` times any
   profile, and whose coarse correlated equilibria do so in expectation (`AffineCongestionGamePoA`).
@@ -168,6 +170,31 @@ private theorem weightedLoad_update_le (s t : ∀ i, S i) (i : ι) (e : R) :
   linarith
 
 omit [DecidableEq ι] [∀ i, Fintype (S i)] [Finite R] in
+-- For a resource `e` with latency `a e * x + b e`, `a e ≥ 0`, and loads `y` at `s` and `z` at `t`:
+-- the players using `e` at `t`, each paying `wᵢ (a e (y + wᵢ) + b e)`, pay at most
+-- `a e (z y + z²) + b e z` in total, since `∑ wᵢ² ≤ z²` (`Finset.sum_sq_le_sq_sum_of_nonneg`).
+private theorem sum_deviation_le (s t : ∀ i, S i) (e : R) (hae : 0 ≤ a e) :
+    ∑ i, (if e ∈ G.uses i (t i) then
+        (w i : ℝ) * (a e * ((G.weightedLoad w s e : ℝ) + w i) + b e) else 0) ≤
+      a e * ((G.weightedLoad w t e : ℝ) * G.weightedLoad w s e + (G.weightedLoad w t e : ℝ) ^ 2) +
+        b e * G.weightedLoad w t e := by
+  have hLt := coe_weightedLoad G w t e
+  have hexp : ∑ i, (if e ∈ G.uses i (t i) then
+      (w i : ℝ) * (a e * ((G.weightedLoad w s e : ℝ) + w i) + b e) else 0) =
+        a e * ((G.weightedLoad w t e : ℝ) * G.weightedLoad w s e +
+          ∑ i, (if e ∈ G.uses i (t i) then (w i : ℝ) else 0) ^ 2) +
+          b e * G.weightedLoad w t e := by
+    rw [hLt, mul_add, sum_mul, mul_sum, mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
+    refine sum_congr rfl fun i _ => ?_
+    split_ifs <;> ring
+  have hsq := sum_sq_le_sq_sum_of_nonneg (s := univ)
+    (f := fun i => if e ∈ G.uses i (t i) then (w i : ℝ) else 0) fun i _ => by split_ifs <;> simp
+  rw [← hLt] at hsq
+  rw [hexp]
+  have := mul_le_mul_of_nonneg_left hsq hae
+  nlinarith
+
+omit [DecidableEq ι] [∀ i, Fintype (S i)] [Finite R] in
 -- The weighted social cost with affine latencies, as a sum over resources.
 private theorem weightedSocialCost_affine [Fintype R] (hlat : ∀ e x, latency e x = a e * x + b e)
     (s : ∀ i, S i) :
@@ -205,33 +232,20 @@ theorem isSmooth_of_affine (ha : ∀ e, 0 ≤ a e) (hb : ∀ e, 0 ≤ b e)
   have hres : ∀ e, ∑ i, (if e ∈ G.uses i (t i) then (w i : ℝ) * (a e * (L s e + w i) + b e)
       else 0) ≤ smoothLambda * (a e * L t e ^ 2 + b e * L t e) + smoothMu * (a e * L s e ^ 2) := by
     intro e
-    have hLt : L t e = ∑ i, if e ∈ G.uses i (t i) then (w i : ℝ) else 0 := coe_weightedLoad G w t e
-    have hexp : ∑ i, (if e ∈ G.uses i (t i) then (w i : ℝ) * (a e * (L s e + w i) + b e)
-        else 0) = a e * (L t e * L s e + ∑ i, (if e ∈ G.uses i (t i) then (w i : ℝ) else 0) ^ 2)
-          + b e * L t e := by
-      rw [hLt, mul_add, sum_mul, mul_sum, mul_sum, mul_sum, ← sum_add_distrib,
-        ← sum_add_distrib]
-      refine sum_congr rfl fun i _ => ?_
-      split_ifs <;> ring
-    have hsq := sum_sq_le_sq_sum_of_nonneg (s := univ)
-      (f := fun i => if e ∈ G.uses i (t i) then (w i : ℝ) else 0)
-      fun i _ => by split_ifs <;> simp
-    rw [← hLt] at hsq
+    have hdevsum : ∑ i, (if e ∈ G.uses i (t i) then (w i : ℝ) * (a e * (L s e + w i) + b e)
+        else 0) ≤ a e * (L t e * L s e + L t e ^ 2) + b e * L t e :=
+      sum_deviation_le G w s t e (ha e)
     have hsm := mul_add_le_smooth (L s e) (L t e)
     have hLt0 : 0 ≤ L t e := (G.weightedLoad w t e).2
-    have hLs0 : 0 ≤ L s e := (G.weightedLoad w s e).2
-    rw [hexp]
-    have h1 : a e * (L t e * L s e + ∑ i, (if e ∈ G.uses i (t i) then (w i : ℝ) else 0) ^ 2) ≤
-        a e * (L t e * (L s e + L t e)) := by
-      apply mul_le_mul_of_nonneg_left _ (ha e)
-      nlinarith
+    refine hdevsum.trans ?_
+    have h1 : a e * (L t e * L s e + L t e ^ 2) = a e * (L t e * (L s e + L t e)) := by ring
     have h2 : a e * (L t e * (L s e + L t e)) ≤
         a e * (smoothLambda * L t e ^ 2 + smoothMu * L s e ^ 2) :=
       mul_le_mul_of_nonneg_left hsm (ha e)
     have h3 : b e * L t e ≤ smoothLambda * (b e * L t e) := by
       have := one_le_smoothLambda
       nlinarith [mul_nonneg (hb e) hLt0]
-    nlinarith
+    linarith
   calc ∑ i, G.weightedCost w latency i (Function.update s i (t i))
       ≤ ∑ i, ∑ e, (if e ∈ G.uses i (t i) then (w i : ℝ) * (a e * (L s e + w i) + b e) else 0) :=
         sum_le_sum fun i _ => hdev i
@@ -516,7 +530,8 @@ with $a_e, b_e \ge 0$. Then
 1. the game is $(\lambda, \mu)$-smooth with $\lambda = (5 + \sqrt5)/4$ and $\mu = (\sqrt5 - 1)/4$:
    $\sum_i c_i(t_i, s_{-i}) \le \lambda\, C(t) + \mu\, C(s)$ for all profiles $s$ and $t$, where
    $c_i$ is player $i$'s cost; here $\mu < 1$ and
-   $\lambda / (1 - \mu) = (3 + \sqrt5)/2 = \varphi^2$, with $\varphi$ the golden ratio;
+   $\lambda / (1 - \mu) = (3 + \sqrt5)/2 = \varphi^2$ (by `goldenRatio_sq`), with $\varphi$ the
+   golden ratio;
 2. every pure Nash equilibrium $s$ has $C(s) \le \frac{3 + \sqrt5}{2}\, C(t)$ for every profile $t$;
 3. every mixed Nash equilibrium, with the profile drawn from the product of the players' mixed
    strategies, has expected social cost at most $\frac{3 + \sqrt5}{2}\, C(t)$ for every profile $t$;
