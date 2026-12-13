@@ -13,10 +13,24 @@ import Mathlib.Tactic
 
 open Finset
 
--- Count words with exactly one marked ticket, not a simplified power of a marginal.
-private def solo (k n w : ℕ) := ∑ mask∈range (2^k),
-  if (∑ j∈range k,if mask.testBit j then 1 else 0)=1 then
-    ∏ j∈range k,(if mask.testBit j then w else n-w) else 0
+-- Count the four possible positions of the marked draw by enumerating ticket masks.
+private def markedOnce (n w : ℕ) := ∑ mask ∈ range 16,
+  if (∑ j ∈ range 4, if mask.testBit j then 1 else 0) = 1 then
+    ∏ j ∈ range 4, (if mask.testBit j then w else n-w) else 0
 
-example : solo 3 7 1=solo 3 7 4 ∧ solo 4 7 1≠solo 4 7 4 ∧
-    solo 4 15 1=solo 4 15 8 ∧ solo 3 15 1≠solo 3 15 8 := by decide
+-- The two ends of the continuous branch straddle twice the fixed branch width.
+example : markedOnce 4641 1331 = markedOnce 4641 1000 ∧
+    markedOnce 671 216 = markedOnce 671 125 ∧ markedOnce 6187 2197 = markedOnce 6187 1000 ∧
+    (216-125)*4641 < 2*(1331-1000)*671 ∧ 2*(1331-1000)*6187 < (2197-1000)*4641 := by decide
+
+-- Use the narrowed theorem with the actual observation probabilities and a direct pair sum.
+private def singletonReading (p : Fin 4 → ℝ) (i : Fin 4) := 4 * p i * (1 - p i) ^ 3
+private def pairAgreement (p : Fin 4 → ℝ) := ∑ i, ∑ j, if i=j then p i*p j else 0
+
+example : ∃ p q : Fin 4 → ℝ, (∀ i, 0 < p i ∧ 0 < q i) ∧ (∑ i, p i) = 1 ∧ (∑ i, q i) = 1 ∧
+    (∀ i, singletonReading p i = singletonReading q i) ∧ pairAgreement p < pairAgreement q := by
+  obtain ⟨p,q,pos,sumP,sumQ,readings,gap⟩ :=
+    MathlibExt.Probability.singleton_panel_collision_reversal
+  refine ⟨p,q,pos,sumP,sumQ,?_,?_⟩
+  · intro i; simpa only [singletonReading,mul_assoc] using congrArg (4 * ·) (readings i)
+  · simpa [pairAgreement,pow_two] using gap
