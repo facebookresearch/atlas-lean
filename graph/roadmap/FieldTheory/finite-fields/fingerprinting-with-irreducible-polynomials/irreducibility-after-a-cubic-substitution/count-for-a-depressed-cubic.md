@@ -19,7 +19,7 @@ In the second term, $I(m,\varepsilon)$ is evaluated by the same polynomial formu
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../finite-field-existence.md) supplies the field of prime-power size $q$.
-- In the ring of [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) with coefficients in $\mathbb F_q$, monicity means leading coefficient one, and [Irreducible elements in a monoid](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md) gives the factorization condition on both $f$ and its composition.
+- In the ring of [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) with coefficients in $\mathbb F_q$, monicity means leading coefficient one, and [Irreducible elements in a monoid](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md) gives the factorization condition on both $f$ and its composition; [Composition of regular functions](../../../../Algebra/polynomials/polynomial-maps-between-affine-spaces/comp.md) specializes in one variable to the substitution $x\mapsto x^3-\tau x$.
 - The [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) supplies the divisor weights in $I$; the [Legendre symbol](../../../../NumberTheory/congruences/power-residues-reciprocity/legendre-symbol-and-euler-s-criterion/legendre-symbol.md) is taken with denominator $3$ and numerator $q$.
 
 ## Proof depends on
