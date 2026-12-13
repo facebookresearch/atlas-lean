@@ -20,7 +20,7 @@ namespace MathlibExt.Complexity.LocalTesting
 open Finset
 open scoped BigOperators
 
-/-- **Testing whether a word is constant.** In a nonempty binary word, let $d$ be the smaller
+/-- **Testing whether a word is constant.** In a nonempty finite binary word, let $d$ be the smaller
 of the fractions of zeros and ones. Sampling two positions independently with replacement
 and rejecting when their bits differ has rejection probability $2d(1-d)$, which is at least
 $d$. Thus the two-query test has perfect completeness and rejection rate one with respect to
