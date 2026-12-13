@@ -87,8 +87,7 @@ Nonnegativity, strictly positive consumption, the signs of the initial stocks, h
 nonnegativity and continuity, the concavity domains, the constant-returns scaling, twice
 differentiability with the stated derivative signs, the exact survival–density form with its
 time and integrability conditions, the integral dynamics with measurability, plan coherence
-and the no-tip branch are the standard reading of the source's terse statement. The page's
-prose definition of the social cost of carbon is not formalized here.
+and the no-tip branch are the standard reading of the source's terse statement.
 
 Source: F. van der Ploeg and A. de Zeeuw, "Climate tipping and economic growth: precautionary
 capital and the price of carbon", _Journal of the European Economic Association_
