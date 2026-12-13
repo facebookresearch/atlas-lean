@@ -19,7 +19,7 @@ as ideals of $T^{-1}R$. On the left the root is taken in the localized ring; on 
 - [Frobenius power of an ideal](bracket-power.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 - [Saturation of a submodule at a submonoid](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localized-at.md)
-- [Tensoring with a flat module preserves exactness](../../../modules/tensor-with-a-flat-module-preserves-exactness.md), for flat base change of the kernel of multiplication by a denominator modulo an ideal.
+- [Tensoring with a flat module preserves exactness](../../../modules/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md), for flat base change of the kernel of multiplication by a denominator modulo an ideal.
 
 ## Expansion
 
