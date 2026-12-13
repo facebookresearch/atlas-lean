@@ -25,7 +25,7 @@ Research-level analysis of reaction–diffusion systems. Global existence for ma
 
 ## Depends on
 
-- [Quasipositive reaction-diffusion systems preserve nonnegativity](quasipositive-reaction-diffusion-systems-preserve-nonnegativity.md)
+None.
 
 ## Proof depends on
 

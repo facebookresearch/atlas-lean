@@ -17,7 +17,7 @@ where, by symmetry, $x_1$ may be replaced by any chosen point; one chooses (meas
 
 ## Context
 
-Graduate and research mathematical physics. The contraction gives the classical Ruelle–Penrose lower bound $(e^{2\beta B+1}C(\beta))^{-1}$ on the radius of analyticity in the activity. For superstable, lower regular potentials Ruelle's bounds on the correlation functions of equilibrium states are on [Ruelle's superstability estimates for continuum correlation functions](ruelle-superstability-estimates.md).
+Graduate and research mathematical physics. The contraction gives the classical Ruelle–Penrose lower bound $(e^{2\beta B+1}C(\beta))^{-1}$ on the radius of analyticity in the activity, the same radius within which the Mayer series for the pressure converges ([Convergence of the Mayer cluster expansion for continuum gases](../../continuous-spin-and-continuum-models/mayer-cluster-and-widom-rowlinson/mayer-cluster-expansion-and-convergence.md)). For superstable, lower regular potentials Ruelle's bounds on the correlation functions of equilibrium states are on [Ruelle's superstability estimates for continuum correlation functions](ruelle-superstability-estimates.md).
 
 ## Depends on
 
@@ -26,7 +26,6 @@ Graduate and research mathematical physics. The contraction gives the classical 
 ## Proof depends on
 
 - [Ruelle stability, superstability, and temperedness of pair potentials](ruelle-stability-and-temperedness.md)
-- [Convergence of the Mayer cluster expansion for continuum gases](../../continuous-spin-and-continuum-models/mayer-cluster-and-widom-rowlinson/mayer-cluster-expansion-and-convergence.md)
 
 ## Expansion
 
