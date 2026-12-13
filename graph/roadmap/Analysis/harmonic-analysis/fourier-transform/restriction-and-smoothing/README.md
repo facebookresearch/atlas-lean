@@ -4,6 +4,7 @@
 - [Endpoint wave estimates](endpoint-wave-estimates/README.md)
 - [Euclidean half-wave local smoothing](euclidean-half-wave-local-smoothing.md)
 - [Spherical extension in the strict mixed-norm range](spherical-extension-strict-mixed-range.md)
+- [Local interval mass controls finite-window Fourier extension](finite-time-fourier-extension-from-local-mass.md)
 - [Stein's Bochner–Riesz radius square function in the strict range](stein-bochner-riesz-radius-square-function.md)
 - [Fourier eq integral](fourier-eq-integral.md)
 - [Fourier Inv eq integral](fourier-inv-eq-integral.md)
