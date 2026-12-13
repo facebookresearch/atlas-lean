@@ -18,4 +18,4 @@ Attach the determinant computations and the excluded subgraphs from Problem 6.1.
 
 ## Sources
 
-- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §6.1, Problem 6.1.3, Definition 6.1.4 and the classification displayed just after it, pp. 150–152.
+- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §6.1, Problem 6.1.3, Definition 6.1.4 and the classification displayed just after it, pp. 150–152. (not read; unverified)

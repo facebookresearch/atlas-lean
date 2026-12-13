@@ -8,4 +8,4 @@ Let $Q$ be a finite quiver with vertex set $I$, and fix an algebraically closed 
 
 ## Sources
 
-- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §2.8, Definition 2.8.4, p. 20 (order of multiplication); §2.1, p. 7 (finite quivers). For the default ground field, see §2.2, p. 8.
+- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §2.8, Definition 2.8.4, p. 20 (order of multiplication); §2.1, p. 7 (finite quivers). For the default ground field, see §2.2, p. 8. (not read; unverified)
