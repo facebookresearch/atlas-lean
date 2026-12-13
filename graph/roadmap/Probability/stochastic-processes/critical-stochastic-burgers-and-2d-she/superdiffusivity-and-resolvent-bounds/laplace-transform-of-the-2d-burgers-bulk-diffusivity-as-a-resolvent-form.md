@@ -13,10 +13,10 @@ This is Proposition 3.1 of De Gaspari and Haunschmid-Sibitz ([arXiv:2404.07728v2
 ## Depends on
 
 - [Parameters, operators and comparison operators of the 2D stochastic Burgers iteration](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md)
-- [Green–Kubo bulk diffusivity and Laplace-transform resolvent identity](bulk-diffusivity-and-green-kubo-resolvent-representation.md)
 
 ## Proof depends on
 
+- [Green–Kubo bulk diffusivity and Laplace-transform resolvent identity](bulk-diffusivity-and-green-kubo-resolvent-representation.md)
 - By the translation invariance of the stationary process, the spatial integral in (1.6) is $\mathbb E\bigl[\tilde{\mathcal N}^N[\eta^N(r)]\,\tilde{\mathcal N}^N[\eta^N(0)]\bigr]$, and by stationarity
 
     $$\int_0^{t/N^2}\!\!\int_0^s\mathbb E\bigl[\tilde{\mathcal N}^N[\eta^N(r)]\,\tilde{\mathcal N}^N[\eta^N(0)]\bigr]\,dr\,ds=\tfrac12\,\mathbb E\Bigl[\Bigl(\int_0^{t/N^2}\tilde{\mathcal N}^N[\eta^N(s)]\,ds\Bigr)^2\Bigr].$$
