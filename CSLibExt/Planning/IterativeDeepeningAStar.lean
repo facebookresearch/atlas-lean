@@ -11,8 +11,8 @@ module
 public import CSLibExt.Planning.IterativeDeepening
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Basic.NNReal.Basic
-public import Mathlib.Data.Set.Card
 public import Mathlib.Basic.ENNReal.Basic
+import Mathlib.Data.Set.Card
 
 /-!
 # Iterative-deepening A*
@@ -36,6 +36,8 @@ many passes.
   same for every `D` with `t < g + D` when step costs are at least one. `run` uses
   `D = ⌊t⌋₊ + 1` at the initial state, where `g = 0`.
 * `run n t` runs at most `n + 1` passes from threshold `t` and also returns the thresholds used.
+* Korf's Theorem 1 also asserts optimality in time and space over admissible best-first tree
+  searches; nothing here states those.
 
 ## References
 
@@ -480,7 +482,7 @@ first pass uses the threshold $h(s_0)$, and each later pass the least value that
 previous threshold. The thresholds strictly increase and are at most $C^*$, and after finitely
 many passes IDA\* returns a solution of cost $C^*$.
 
-Here `run n t` runs at most `n + 1` passes from threshold `t`, each a `bounded` depth-first
+Here `run n t` runs at most $n + 1$ passes from threshold $t$, each a `bounded` depth-first
 pass, and returns the solution found and the list of thresholds used. The problem is a
 `Problem`, the order of the actions at each state is a `FinEnum`, the heuristic takes values in
 `ℝ≥0`, admissibility compares it with `Problem.optimalCost`, and the optimal solution is given
@@ -488,11 +490,11 @@ with its cost.
 
 Source's version: Korf defines IDA\* with first threshold the heuristic estimate of the initial
 state and each next threshold the minimum of the values that exceeded the previous one (§3).
-His Theorem 1 assumes an admissible heuristic with constant relative error and asserts
-optimality in solution cost, time and space over admissible best-first tree searches; the
-solution-cost part of its proof uses only admissibility. Termination, which uses the finite
-branching and positive integer step costs assumed here, the bound of every threshold by $C^*$,
-and $h = 0$ at goals are derived here.
+His Theorem 1, for an admissible heuristic with constant relative error, gives optimality in
+solution cost. The solution-cost part of its proof uses only admissibility, and shows that the
+thresholds reach the optimal cost $C^*$ without exceeding it. Termination, which uses the
+finite branching and positive integer step costs assumed here, and $h = 0$ at goals are
+derived here.
 
 Source: R. E. Korf, *Iterative-Deepening-A\*: An Optimal Admissible Tree Search*, Proceedings
 of the Ninth International Joint Conference on Artificial Intelligence (IJCAI-85),
