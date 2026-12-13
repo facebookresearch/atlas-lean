@@ -76,8 +76,9 @@ integrable on $R\times S$ if and only if $f$ is tagged Riemann integrable on $R$
 the closed cells, and volume gives the cell weights. No boundedness assumption is needed.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.2, Exercise
-10.2.7, p. 107, asks for the forward lift from an interval to a rectangle and its integral.
-The converse and the finite coordinate blocks are derived here. -/
+10.2.7, p. 107: the forward direction here generalizes its integrability conclusion for
+nondegenerate rectangles. The reverse implication and the finite coordinate blocks are derived
+here. -/
 theorem lift_iff (R : Box ι) (S : Box κ) (f : (ι → ℝ) → ℝ) :
     BoxIntegral.Integrable (R.blockProd S) RI (fun z => f (z ∘ Sum.inl)) V ↔
       BoxIntegral.Integrable R RI f V := by
@@ -120,28 +121,6 @@ private theorem right_lift (R : Box ι) (S : Box κ) {g : (κ → ℝ) → ℝ}
     (continuous_pi fun i => continuous_apply (Sum.inr i)).continuousWithinAt
     (fun u hu => ((block_mem R S u).mp hu).2)
 
-private theorem agrees {R : Box ι} {f : (ι → ℝ) → ℝ} (hf : BoxIntegral.Integrable R RI f V) :
-    BoxIntegral.integral R RI f V = ∫ x in R, f x := by
-  let C := {x | ContinuousAt f x}
-  have hC : (R : Set _) ≤ᵐ[volume] C := by
-    have ho : Box.Ioo R =ᵐ[volume] Box.Icc R := Measure.univ_pi_Ioo_ae_eq_Icc
-    have hn := volume_setOf_not_continuousWithinAt_eq_zero_of_integrable_riemann hf
-    have hae : ∀ᵐ x ∂volume, x ∈ Box.Icc R → ContinuousWithinAt f (Box.Icc R) x := by
-      simpa only [ae_iff, Classical.not_imp] using hn
-    filter_upwards [ho, hae] with x hx hcont hR
-    have hcc := Box.coe_subset_Icc hR
-    have hin : x ∈ Box.Ioo R := hx.mpr hcc
-    have hopen : IsOpen (Box.Ioo R) := isOpen_set_pi finite_univ (fun _ _ => isOpen_Ioo)
-    exact (hcont hcc).continuousAt (mem_of_superset (hopen.mem_nhds hin) R.Ioo_subset_Icc)
-  obtain ⟨B, hb⟩ := exists_forall_abs_le_of_integrable_riemann hf
-  have hc : ContinuousOn f C := fun _ h => h.continuousWithinAt
-  have hmeas := (hc.aestronglyMeasurable (measurableSet_of_continuousAt f) (μ := volume))
-    |>.mono_measure (Measure.restrict_mono_ae hC)
-  have hi : IntegrableOn f R := (integrableOn_const (C := B) (R.measure_coe_lt_top volume).ne).mono'
-    hmeas ((ae_restrict_mem R.measurableSet_coe).mono fun x hx =>
-      (Real.norm_eq_abs _).trans_le (hb x (Box.coe_subset_Icc hx)))
-  exact (hf.hasIntegral.mono bot_le).unique (hi.hasBoxIntegral ⊥ rfl)
-
 /-- **Tagged Riemann integrals factor for a product in separate coordinate blocks.**
 Let $R$ and $S$ be boxes in finite real coordinate spaces, every side of positive length.
 If the real functions $f$ and $g$ have tagged Riemann integrals $a$ on $R$ and $b$ on $S$,
@@ -150,14 +129,18 @@ lie on the boundaries of their cells; the weights are Lebesgue volumes.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.2, Exercise
 10.2.5, p. 107, poses the product formula for continuous factors on two intervals. The result
-for Riemann integrable factors on nondegenerate boxes is derived here. -/
+for Riemann integrable factors on nondegenerate boxes is derived here. With the second factor
+constant one it also yields the width formula in Exercise 10.2.7 on the same page. -/
 theorem product {R : Box ι} {S : Box κ} {f : (ι → ℝ) → ℝ} {g : (κ → ℝ) → ℝ} {a b : ℝ}
     (hf : HasIntegral R RI f V a) (hg : HasIntegral S RI g V b) :
     HasIntegral (R.blockProd S) RI (fun z => f (z ∘ Sum.inl) * g (z ∘ Sum.inr)) V (a * b) := by
   have h := integrable_riemann_mul ((lift_iff R S f).mpr hf.integrable)
     (right_lift R S hg.integrable)
-  rw [← hf.integral_eq, ← hg.integral_eq, agrees hf.integrable, agrees hg.integrable]
-  convert h.hasIntegral using 1; rw [agrees h]
+  rw [← hf.integral_eq, ← hg.integral_eq,
+    (integrableOn_and_integral_eq_of_integrable_riemann hf.integrable).2,
+    (integrableOn_and_integral_eq_of_integrable_riemann hg.integrable).2]
+  convert h.hasIntegral using 1
+  rw [(integrableOn_and_integral_eq_of_integrable_riemann h).2]
   let e := MeasurableEquiv.sumPiEquivProdPi (fun _ : ι ⊕ κ => ℝ)
   have hpre : e ⁻¹' ((R : Set _) ×ˢ (S : Set _)) = (R.blockProd S : Set _) := by
     ext z; constructor

@@ -53,6 +53,14 @@ example {ι : Type} [Fintype ι] {R : Box ι} {f : (ι → ℝ) → ℝ} {A c d 
       (hasIntegral_const (I := lineBox hcd) (l := RI) (vol := V) (1 : ℝ))
   simpa only [mul_one, mul_comm A] using product hf h1
 
+-- From a tagged integral alone, the absolute value is Lebesgue integrable on the half-open box
+-- and the Lebesgue integral of the original function has the prescribed value.
+example {ι : Type} [Fintype ι] {R : Box ι} {f : (ι → ℝ) → ℝ} {A : ℝ}
+    (hf : HasIntegral R RI f V A) : IntegrableOn (fun x => |f x|) (R : Set (ι → ℝ)) volume ∧
+      (∫ x in R, f x) = A := by
+  obtain ⟨hi, he⟩ := integrableOn_and_integral_eq_of_integrable_riemann hf.integrable
+  exact ⟨hi.abs, he.symm.trans hf.integral_eq⟩
+
 -- A positive-width dummy block cannot rescue the unbounded reciprocal function on (0,1].
 private def unitBox : Box Unit := lineBox (show (0 : ℝ) < 1 from zero_lt_one)
 
