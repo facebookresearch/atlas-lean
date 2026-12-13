@@ -23,8 +23,8 @@ $\mathcal{L}$, and
 
 $$\log \int_{A(\mathbb{C})} \lVert s \rVert^2 \, d\nu_1 = -\frac{g}{2} \log 2.$$
 
-Autissier attributes this to L. Moret-Bailly, *Sur l'équation fonctionnelle de la fonction thêta de
-Riemann*, Compositio Math. 75 (1990), §3.
+Autissier refers to L. Moret-Bailly, *Sur l'équation fonctionnelle de la fonction thêta de Riemann*,
+Compositio Math. 75 (1990), §3, for this metric being a metric of the cube.
 
 ## Depends on
 
@@ -41,7 +41,7 @@ Riemann*, Compositio Math. 75 (1990), §3.
 
 ## Proof depends on
 
-- [The `L²` normalization of the norm of the theta function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-theta-norm-sq-mul-vec-add.md),
+- [The $L^2$ normalization of the norm of the theta function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-theta-norm-sq-mul-vec-add.md),
   for $\log \int \lVert s \rVert^2 \, d\nu_1 = -\frac{g}{2} \log 2$
 
 ## Sources
