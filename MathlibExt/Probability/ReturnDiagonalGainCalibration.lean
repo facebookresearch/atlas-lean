@@ -24,9 +24,10 @@ one-step and return-only inverse is derived here.
 namespace MathlibExt.Probability.ReturnDiagonalGainCalibration
 open Finset
 
-/-- **Path table at a positive lag.** Index zero is the one-step kernel; each
-successor inserts one intermediate state. Entrance and exit gains are applied
-after composition, never at the intermediate states.
+/-- **Path table at a positive lag.**
+On a finite state set, index zero is the one-step kernel; each successor inserts one
+intermediate state. Entrance and exit gains are applied after composition, never at the
+intermediate states.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, transition matrices, p. 36. Vadhan uses a stochastic transition matrix for a walk. This
@@ -42,12 +43,12 @@ private theorem constantRow {I : Type*} [Fintype I] (p : I → ℝ) (h : (∑ i,
   | succ n ih => simp only [path,ih,←sum_mul,h,one_mul]
 
 /-- **Masked one-step traffic plus two-step return diagonals calibrate endpoint gains.**
-Both fits have positive transition probabilities, stochastic rows and positive
-entrance and exit gains. The matrix of reciprocal-edge products of the measured
-one-step table has trivial kernel. Then only reciprocal global rescaling of the
-gains is invisible; the whole stochastic kernel is fixed. With constant rows,
-two different positive laws can instead generate identical masked tables at every
-positive lag, even if all destinations and not just returns are recorded.
+On a nonempty finite state set, both fits have positive transition probabilities, stochastic
+rows and positive entrance and exit gains. The matrix of reciprocal-edge products of the
+measured one-step table has trivial kernel. Then only reciprocal global rescaling of the gains
+is invisible; the whole stochastic kernel is fixed. With constant rows, two different positive
+laws can instead generate identical masked tables at every positive lag, even if all
+destinations and not just returns are recorded.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, transition matrices, p. 36. Vadhan evolves a distribution with its transition matrix. The

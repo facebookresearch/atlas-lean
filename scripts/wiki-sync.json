@@ -138557,6 +138557,8 @@
 "MathlibExt.Probability.Renewal.tsum_ladderLaw": "3d3b75a6c5986cbf",
 "MathlibExt.Probability.Renewal.tsum_lt_one_of_hasSum_exp_mul": "c585584fdd7fbeda",
 "MathlibExt.Probability.RenewalProcessesWanted.renewalProcess_specification": "9b987987e574711d",
+"MathlibExt.Probability.ReturnDiagonalGainCalibration.identify": "286432ee9ca31fa8",
+"MathlibExt.Probability.ReturnDiagonalGainCalibration.path": "69b40b0380787305",
 "MathlibExt.Probability.RiffleShuffle.card_sort_eq": "12b3076aa4d1b61a",
 "MathlibExt.Probability.RiffleShuffle.risingSequences": "3ae8356874d8029f",
 "MathlibExt.Probability.SKBrownianControlValueWanted.IsAdmissibleControl": "68d256bd734a54d1",
