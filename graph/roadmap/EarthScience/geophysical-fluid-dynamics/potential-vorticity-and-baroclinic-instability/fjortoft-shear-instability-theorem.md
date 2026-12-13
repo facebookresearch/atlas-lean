@@ -29,4 +29,4 @@ None.
 - R. Fjørtoft, *Application of integral theorems in deriving criteria of stability for laminar flows and for the baroclinic circular vortex*, Geofysiske Publikasjoner 17(6) (1950), 1–52, Section 3.
 - P. G. Drazin and W. H. Reid, *Hydrodynamic Stability*, 2nd ed., Cambridge University Press (2004), Section 22, pp. 132–134, [DOI:10.1017/cbo9780511616938](https://doi.org/10.1017/cbo9780511616938).
 - J. Pedlosky, *Geophysical Fluid Dynamics*, 2nd ed., Springer (1987), Section 7.4, [DOI:10.1007/978-1-4612-4650-3](https://doi.org/10.1007/978-1-4612-4650-3).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Section 9.2, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
+- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Chapter 9, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

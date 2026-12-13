@@ -22,7 +22,7 @@ Fix the sphere radius $a > 0$, equivalent depth $H > 0$, gravity $g > 0$, intege
     \nu(\varepsilon) = -\frac{s}{n(n+1)} + O(\varepsilon) \qquad (\varepsilon \to 0^+),
     $$
 
-matching the linear nondivergent [Rossby–Haurwitz spherical waves](../rossby-waves/rossby-haurwitz-spherical-waves.md) in the rigid-lid limit.
+    matching the linear nondivergent [Rossby–Haurwitz spherical waves](../rossby-waves/rossby-haurwitz-spherical-waves.md) in the rigid-lid limit.
 
 ## Depends on
 
