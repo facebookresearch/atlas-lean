@@ -14,8 +14,8 @@ Let $V$ be a finite-dimensional irreducible complex representation of a finite g
 
 ## Expansion
 
-Attach the comparison between a nonzero invariant bilinear form and an invariant positive definite Hermitian form in Ganev, §3, p. 5.
+Attach the comparison between a nondegenerate invariant bilinear form and an invariant positive definite Hermitian form in Ganev, §3, p. 5.
 
 ## Sources
 
-Source: I. Ganev, [*Real and Quaternionic Representations of Finite Groups*](https://ivganev.github.io/notes/files/RealQuatRepns.pdf), December 2011, §2, p. 3 (Hermitian convention), and §3, pp. 5–6 (construction from the two forms, sign of the scalar, and normalization).
+Source: I. Ganev, [*Real and Quaternionic Representations of Finite Groups*](https://ivganev.github.io/notes/files/RealQuatRepns.pdf), December 2011, §2, p. 3 (Hermitian convention), and §3, pp. 5–6 (construction from a nondegenerate bilinear form and a Hermitian form, sign of the scalar, and normalization).
