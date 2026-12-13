@@ -2,6 +2,12 @@
 
 This node is still to be broken down. Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang with residue field $k$, $W = W(k)$, $\mathcal{O}_K \subset B_{\mathrm{dR}}^+$ through [The algebraic closure of K inside B_dR^+](../ring-r-and-b-dr/bar-k-in-b-dr-plus.md), and $A_{\mathrm{cris}} \subset B_{\mathrm{dR}}^+$ as in [The ring A_cris and its embedding in B_dR^+](a-cris.md). The map $\mathcal{O}_K \otimes_W A_{\mathrm{cris}} \to B_{\mathrm{dR}}^+$, $\lambda \otimes x \mapsto \lambda x$, is injective.
 
+## Remarks
+
+See also on main: [`A_cris` inside `B_dR^+`](../../../fontaine-s-crystalline-period-ring/a-cris.md).
+
+See also on main: [The embedding `B_cris^+ → B_dR`](../../../fontaine-s-crystalline-and-semistable-period-rin/to-bde-rham.md).
+
 ## Depends on
 
 - [The ring A_cris and its embedding in B_dR^+](a-cris.md)
@@ -15,6 +21,8 @@ A good expansion states and links:
 - The analogue of Lemma 7.2 for $S_K = W_{\mathcal{O}_K}(R)[[\xi/p]] \subset B_{\mathrm{dR}}^+$: it is $p$-adically (equivalently $\pi_K$-adically) separated and complete.
 - Flatness of $\mathcal{O}_K$ over $W$, giving $\mathcal{O}_K \otimes_W A_{\mathrm{cris}}^0 \subset S_K$, and the identification of the completion $A_{\mathrm{cris},\mathcal{O}_K} = \varprojlim_n (\mathcal{O}_K \otimes_W A_{\mathrm{cris}}^0)/\pi_K^n$ with $\mathcal{O}_K \otimes_W A_{\mathrm{cris}}$, $\mathcal{O}_K$ being free of finite rank over $W$.
 - The resulting injection $A_{\mathrm{cris},\mathcal{O}_K} \subset S_K \subset B^+_{\mathrm{dR},K} = B_{\mathrm{dR}}^+$.
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked; main cites §§2.3.3 and 4.1.2 there for the injectivity of $A_{\mathrm{cris}}$ into $B_{\mathrm{dR}}^+$), of which no readable copy is written on main.
 
 ## Sources
 
