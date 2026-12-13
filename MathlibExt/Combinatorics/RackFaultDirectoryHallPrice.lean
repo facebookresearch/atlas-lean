@@ -46,12 +46,12 @@ private theorem worst {X : Type*} [DecidableEq X] (S : Finset X) :
   · rw [not_nonempty_iff_eq_empty.mp h]; exact ⟨∅,by simp⟩
 
 /-- **Worst rack failures reduce to rounded densities of original key subsets.**
-Choose at most one failed address in each bank, independently. For any set of keys
-count the union of its eligible addresses separately in each bank, then subtract
-one from each count, flooring at zero. A nonempty key set with zero survivors makes
-all capacities infeasible. Otherwise the largest of the subset size/survivor ratios
-rounded up gives the least uniform capacity, attained for every outage. Empty key
-sets and empty banks need no separate conventions beyond natural subtraction.
+All key and address sets are finite. Choose at most one failed address in each bank,
+independently. For any set of keys count the union of its eligible addresses separately in each
+bank, then subtract one from each count, flooring at zero. A nonempty key set with zero
+survivors makes all capacities infeasible. Otherwise the largest of the subset size/survivor
+ratios rounded up gives the least uniform capacity, attained for every outage. Empty key sets
+and empty banks need no separate conventions beyond natural subtraction.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static hash addressing, p. 67. Vadhan considers collision-free address allocation. The

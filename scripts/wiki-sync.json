@@ -114463,6 +114463,8 @@
 "MathlibExt.Combinatorics.PureWeightedSimplicialComplexWanted.uniformWeighting": "211a3c98f451cfbf",
 "MathlibExt.Combinatorics.PureWeightedSimplicialComplexWanted.uniformWeighting_isWeighting": "a4f751fe307e98e4",
 "MathlibExt.Combinatorics.QTSPPWanted.QTSPP.q_tspp": "7cb8312d4ac59486",
+"MathlibExt.Combinatorics.RackFaultDirectoryHallPrice.fits": "609fa91630e2fdd5",
+"MathlibExt.Combinatorics.RackFaultDirectoryHallPrice.price": "724932db9580b440",
 "MathlibExt.Combinatorics.Ramsey.ramsey_two_uniform": "ff2d73175e968174",
 "MathlibExt.Combinatorics.RamseyErdosLowerBound.Pair": "15cea8b551bb4b28",
 "MathlibExt.Combinatorics.RamseyErdosLowerBound.classicalRamsey_mono": "18d52944ce40cb0d",
