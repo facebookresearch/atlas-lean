@@ -1025,7 +1025,7 @@ private lemma contracting_delta : HomComplex.δ (-1) 0 contracting =
     · exact (contract_level_zero i h0 h1).eq_of_src _ _
 
 private def contraction : Homotopy (𝟙 W) (0 : W ⟶ W) :=
-  (HomComplex.equivHomotopy (𝟙 W) (0 : W ⟶ W)).symm
+  (HomComplex.Cochain.equivHomotopy (𝟙 W) (0 : W ⟶ W)).symm
     ⟨contracting, by simp only [contracting_delta, HomComplex.Cochain.ofHom_zero, add_zero]⟩
 
 private abbrev inputZero : HomComplex.Cochain I W 0 :=

@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.Algebra.Homology.TwistingConvolutionDefectHomology
+import MathlibExt.Algebra.Homology.TwistingConvolutionDefectHomologyComposition
+import MathlibExt.Algebra.Homology.TwistingConvolutionUnitHomology
+import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 import Mathlib.Algebra.Homology.SingleHomology
@@ -209,5 +211,127 @@ example : pair 6 (homComplexClass (scalar 1)) (homComplexClass (scalar 1)) =
   apply read_injective
   rw [map_add, post_scalar, pair_read, pair_read, post_read, class_defect, pair_read]
   norm_num
+
+
+/-!
+## Actual coefficient homology maps and a zero-divisor residue ring
+
+The integer cases use the existing integer-bilinear pairing and its actual
+native coefficient maps. The residue cases use the ring-linear unit chart
+over `ZMod 6` and the matching ring-linear native coefficient homology map.
+Its original defect class `2` is nonzero, whereas coefficient `3` kills it.
+These two scalar choices are kept in their actual Hom-complex homology types.
+-/
+
+private abbrev nativeMap (a : ℤ) := homComplexCoefficientHomologyMap (C := I) ℤ (coef a) 0
+private lemma nativeMap_read (a : ℤ) (f : HomComplex.Cocycle I I 0) :
+    read (nativeMap a (homComplexClass f)) = a * read (homComplexClass f) := by
+  rw [homComplexCoefficientHomologyMap_class]
+  exact post_read a f
+private lemma coefficient_two_three : coef 2 ≫ coef 3 = coef 6 := by
+  change unitCoefficientMap ℤ 2 ≫ unitCoefficientMap ℤ 3 = unitCoefficientMap ℤ 6
+  simpa only [show (2 : ℤ) * 3 = 6 by decide] using unitCoefficientMap_comp ℤ 2 3
+
+example : read (nativeMap 2 (homComplexClass (scalar 1))) = 2 := by
+  rw [nativeMap_read, read_scalar]; norm_num
+example : read (nativeMap 3 (nativeMap 2 (homComplexClass (scalar 1)))) = 6 := by
+  rw [homComplexCoefficientHomologyMap_class, nativeMap_read, post_read, read_scalar]
+  norm_num
+example : nativeMap 6 = nativeMap 2 ≫ nativeMap 3 := by
+  have h := homComplexCoefficientHomologyMap_comp ℤ (coef 2) (coef 3) 0
+  rw [coefficient_two_three] at h
+  exact h
+example : pair 6 (homComplexClass (scalar 1)) (homComplexClass (scalar 1)) =
+    pair 3 (nativeMap 2 (homComplexClass (scalar 1)))
+      (nativeMap 2 (homComplexClass (scalar 1))) +
+        nativeMap 3 (pair 2 (homComplexClass (scalar 1)) (homComplexClass (scalar 1))) := by
+  have h := coefficientConvolutionDefectHomology_comp (coef 2) (coef 3) 0 0
+    (homComplexClass (scalar 1)) (homComplexClass (scalar 1))
+  rw [coefficient_two_three] at h
+  exact h
+example : read (nativeMap 3
+    (pair 2 (homComplexClass (scalar 1)) (homComplexClass (scalar 1)))) = 6 := by
+  rw [← class_defect, nativeMap_read, class_defect, pair_read]
+  norm_num
+
+private abbrev R6 := ZMod 6
+private abbrev M6 := ModuleCat.{0} R6
+local instance instResidueTensor : ∀ (X Y : GradedObject ℤ M6), GradedObject.HasTensor X Y := by
+  intro X Y; dsimp only [GradedObject.HasTensor, GradedObject.HasMap]; intro i; infer_instance
+local instance instResidueEmptyLeft : ∀ (X : M6), PreservesColimit (Functor.empty.{0} M6)
+    ((curriedTensor M6).obj X) := by intros; infer_instance
+local instance instResidueEmptyRight : ∀ (X : M6), PreservesColimit (Functor.empty.{0} M6)
+    ((curriedTensor M6).flip.obj X) := by intros; infer_instance
+local instance instResidueThreeLeft : ∀ (X Y Z : GradedObject ℤ M6),
+    GradedObject.HasGoodTensor₁₂Tensor X Y Z := by intros; infer_instance
+local instance instResidueThreeRight : ∀ (X Y Z : GradedObject ℤ M6),
+    GradedObject.HasGoodTensorTensor₂₃ X Y Z := by intros; infer_instance
+local instance instResidueFour : ∀ (W X Y Z : GradedObject ℤ M6),
+    GradedObject.HasTensor₄ObjExt W X Y Z := by intros; infer_instance
+private abbrev I6 : CochainComplex M6 ℤ := 𝟙_ (CochainComplex M6 ℤ)
+local instance instResidueCoalgebra : ComonObj I6 := ComonObj.instTensorUnit (CochainComplex M6 ℤ)
+private abbrev K6 := linearHomComplex R6 I6 I6
+private abbrev chart6 := unitHomComplexHomologyIso R6
+private abbrev map6 (a : R6) :=
+  homComplexCoefficientHomologyMap (C := I6) R6 (unitCoefficientMap R6 a) 0
+private abbrev defectClass6 (a : R6) : K6.homology 0 :=
+  unitHomComplexClass R6 (coefficientConvolutionDefect (unitCoefficientMap R6 a)
+    (HomComplex.Cochain.ofHom (𝟙 I6)) (HomComplex.Cochain.ofHom (𝟙 I6)))
+private lemma defectClass6_read (a : R6) : chart6.hom (defectClass6 a) = a * a - a :=
+  unitCoefficientDefect_class R6 a
+
+private lemma coefficient_three_complex :
+    linearHomComplexCoefficientMap (C := I6) R6 (unitCoefficientMap R6 3) =
+      𝟙 K6 + 𝟙 K6 + 𝟙 K6 := by
+  apply HomologicalComplex.Hom.ext
+  funext i
+  apply ModuleCat.hom_ext; apply LinearMap.ext; intro z
+  change sourceTargetMap (𝟙 I6) (unitCoefficientMap R6 3) z = z + z + z
+  simp only [sourceTargetMap_apply, unitCoefficientMap,
+    show (3 : R6) = 1 + 1 + 1 by decide, add_smul, one_smul,
+    HomComplex.Cochain.ofHom_add, HomComplex.Cochain.comp_add,
+    HomComplex.Cochain.id_comp, HomComplex.Cochain.comp_id]
+private lemma coefficient_three_homology :
+    map6 3 = 𝟙 (K6.homology 0) + 𝟙 (K6.homology 0) + 𝟙 (K6.homology 0) := by
+  change HomologicalComplex.homologyMap
+    (linearHomComplexCoefficientMap (C := I6) R6 (unitCoefficientMap R6 3)) 0 = _
+  rw [coefficient_three_complex]
+  simp only [HomologicalComplex.homologyMap_add, HomologicalComplex.homologyMap_id]
+
+example : chart6.hom (defectClass6 2) = 2 := by
+  rw [defectClass6_read]; decide
+example : defectClass6 2 ≠ 0 := by
+  intro h
+  have hv := congrArg chart6.hom h
+  simp only [defectClass6_read, map_zero] at hv
+  exact (by decide : (2 : R6) * 2 - 2 ≠ 0) hv
+example : defectClass6 6 = 0 := by
+  apply chart6.toLinearEquiv.injective
+  simpa only [Iso.toLinearEquiv_apply, defectClass6_read, map_zero] using
+    (show (6 : R6) * 6 - 6 = 0 by decide)
+example : map6 3 (defectClass6 2) = 0 := by
+  apply chart6.toLinearEquiv.injective
+  change chart6.hom (map6 3 (defectClass6 2)) = chart6.hom 0
+  rw [coefficient_three_homology]
+  change chart6.hom (defectClass6 2 + defectClass6 2 + defectClass6 2) = chart6.hom 0
+  simp only [map_add, defectClass6_read, map_zero]
+  decide
+example : unitCoefficientMap R6 2 ≫ unitCoefficientMap R6 3 = 0 := by
+  rw [unitCoefficientMap_comp]
+  simp only [show (2 : R6) * 3 = 0 by decide, unitCoefficientMap, zero_smul]
+example : map6 6 = 0 := by
+  change HomologicalComplex.homologyMap
+    (linearHomComplexCoefficientMap (C := I6) R6 (unitCoefficientMap R6 6)) 0 = 0
+  have h : unitCoefficientMap R6 6 = 0 := by
+    simp only [unitCoefficientMap, show (6 : R6) = 0 by decide, zero_smul]
+  rw [h]
+  have hz : linearHomComplexCoefficientMap (C := I6) R6 (0 : I6 ⟶ I6) = 0 := by
+    apply HomologicalComplex.Hom.ext
+    funext i
+    apply ModuleCat.hom_ext; apply LinearMap.ext; intro z
+    change sourceTargetMap (𝟙 I6) (0 : I6 ⟶ I6) z = 0
+    simp only [sourceTargetMap_apply, HomComplex.Cochain.ofHom_zero,
+      HomComplex.Cochain.comp_zero]
+  rw [hz, HomologicalComplex.homologyMap_zero]
 
 end MathlibExtTest.TwistingConvolutionDefectUnitHomology
