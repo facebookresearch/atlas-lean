@@ -2,12 +2,12 @@
 
 For graph classes, unbounded clique order at one fixed minor depth is equivalent to unbounded clique order at one fixed topological minor depth.
 
-**Lemma.** Let $\mathcal C$ be any class of simple undirected graphs; its members need not be finite. The following are equivalent:
+**Lemma.** Let $\mathcal C$ be any class of finite simple undirected graphs. The following are equivalent:
 
 1. There is an integer $d\ge 0$ such that, for every $m\ge 1$, the clique $K_m$ is a depth-$d$ minor of some graph in $\mathcal C$.
 2. There is an integer $e\ge 0$ such that, for every $m\ge 1$, some graph in $\mathcal C$ has a topological depth-$e$ model of $K_m$, with every clique edge represented by a path of length at most $2e+1$.
 
-The bounds $d$ and $e$ are uniform in $m$ but need not be equal. In the finite-host convention of [shallow topological minors](../flip-width-containments/shallow-topological-density.md), condition 2 uses depth $2e$.
+The bounds $d$ and $e$ are uniform in $m$ but need not be equal.
 
 ## Depends on
 
