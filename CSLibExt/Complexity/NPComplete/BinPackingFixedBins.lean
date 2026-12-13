@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.EqualCardinalityPartition
+import CSLibExt.Computability.Complexity.Karp.VetoManipulationMembershipMap
 import CSLibExt.Computability.Complexity.Preimage
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -48,28 +49,6 @@ open EqualCardinalityPartition (Bits)
 
 /-! ### The reduction to BIN PACKING -/
 
--- A one-branch case split, with the empty string as the other branch: copy the rest of the input
--- after a leading `true`, and output nothing after a leading `false`.
-private def gateStep : Option Bool → Bool → Option Bool × Bits
-  | none, b => (some b, [])
-  | some true, b => (some true, [b])
-  | some false, _ => (some false, [])
-
-private def gate : Bits → Bits := scan gateStep (fun _ => []) none
-
-private theorem gate_cons (b : Bool) (y : Bits) : gate (b :: y) = if b then y else [] := by
-  have copy : ∀ y : Bits, scan gateStep (fun _ => []) (some true) y = y := by
-    intro y
-    induction y with
-    | nil => rfl
-    | cons c y ih => simp [scan, gateStep, ih]
-  have drop : ∀ y : Bits, scan gateStep (fun _ => []) (some false) y = [] := by
-    intro y
-    induction y with
-    | nil => rfl
-    | cons c y ih => simp [scan, gateStep, ih]
-  cases b <;> simp [gate, scan, gateStep, copy, drop]
-
 -- The input is a frame followed by a suffix, and every frame inside the first frame's payload,
 -- as well as the suffix, is nonempty. The suffix is tested as one more frame.
 private def accept (x : Bits) : Bool :=
@@ -80,7 +59,7 @@ private def accept (x : Bits) : Bool :=
 private def withBinsRaw (K : ℕ) (x : Bits) : Bits :=
   delimit (field true false x) ++ (delimit (field false true x) ++ encodeNat K)
 
-private def reduce (K : ℕ) (x : Bits) : Bits := gate ([accept x] ++ withBinsRaw K x)
+private def reduce (K : ℕ) (x : Bits) : Bits := if accept x then withBinsRaw K x else []
 
 private theorem poly_reduce (K : ℕ) : IsPolyTime (reduce K) := by
   have hpos : IsPolyTime EqualCardinalityPartition.positive :=
@@ -92,19 +71,14 @@ private theorem poly_reduce (K : ℕ) : IsPolyTime (reduce K) := by
     polyAppend ((polyField true false).comp polyDelimit)
       (polyAppend ((polyField false true).comp polyDelimit)
         (KeyTheorems.PHCollapse.polyConst (encodeNat K)))
-  exact (polyAppend (hacc.comp isPolyTime_singleton) hraw).comp (polyScan _ _ _)
-
-private theorem reduce_eq (K : ℕ) (x : Bits) :
-    reduce K x = if accept x then withBinsRaw K x else [] :=
-  gate_cons _ _
+  exact Karp.VetoManipulation.polyIte hacc hraw (KeyTheorems.PHCollapse.polyConst [])
 
 private theorem binPackingDec_nil : BinPacking.binPackingDec [] = false := rfl
 
 private theorem reduce_correct (K : ℕ) (x : Bits) :
     binPackingFixedBinsDec K x = BinPacking.binPackingDec (reduce K x) := by
   classical
-  rw [reduce_eq]
-  unfold binPackingFixedBinsDec
+  unfold reduce binPackingFixedBinsDec
   cases hx : undelimit x with
   | none =>
     have hacc : accept x = false := by simp [accept, hx]
