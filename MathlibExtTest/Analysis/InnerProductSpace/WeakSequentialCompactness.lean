@@ -14,7 +14,7 @@ import Mathlib.Analysis.InnerProductSpace.l2Space
 
 open Filter Topology
 
--- The unit vectors of `ℓ²` have a subsequence with convergent inner products against each vector.
+-- In real `ℓ²`, a subsequence of the unit vectors has convergent inner products with each vector.
 example : ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ z : lp (fun _ : ℕ ↦ ℝ) 2, ‖z‖ ≤ 1 ∧
     ∀ y, Tendsto (fun j ↦ inner ℝ (lp.single 2 (φ j) (1 : ℝ)) y) atTop (𝓝 (inner ℝ z y)) :=
   WeakSequentialCompactness.exists_subseq_tendsto_inner (𝕜 := ℝ)
