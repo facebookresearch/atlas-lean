@@ -38,13 +38,13 @@ def pins (K m n a b c d : ℝ) :=
   (2*K-(a-b-c+d),2*K-2*m-(a-b+c-d),2*K-2*n-(a+b-c-d),2*K-2*m-2*n-(a+b+c+d))
 
 /-- **One-sided pins leave exactly two families of matching-price shifts and one balance.**
-Compare weighted graphs on the same two banks, each vertex belonging to a matched
-pair. There are matching edges and arbitrary cross-bank weights but no others. Read
-the unpinned mean and the four conditional means per named pair of pairs. The last
-cross weight in every block is fixed. The other three change by the negative left
-shift, negative right shift, or their negative sum as specified below. The two sums
-of matching shifts obey one constraint depending on the bank sizes. No positivity
-is needed; for edge weights restrict both models to the desired nonnegative domain.
+Compare weighted graphs on the same two finite banks, each vertex belonging to a matched pair.
+There are matching edges and arbitrary cross-bank weights but no others. Read the unpinned mean
+and the four conditional means per named pair of pairs. The last cross weight in every block is
+fixed. The other three change by the negative left shift, negative right shift, or their
+negative sum as specified below. The two sums of matching shifts obey one constraint depending
+on the bank sizes. No positivity is needed; for edge weights restrict both models to the desired
+nonnegative domain.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37, p. 31. Vadhan uses cuts defined by separating the endpoints of edges.
