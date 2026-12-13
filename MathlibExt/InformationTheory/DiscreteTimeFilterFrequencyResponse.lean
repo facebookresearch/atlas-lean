@@ -66,12 +66,6 @@ private lemma memℓp_one_of_summable {f : ℤ → ℂ} (hf : Summable fun k => 
     Memℓp f 1 :=
   memℓp_gen (by simpa using hf)
 
--- The transform at a real frequency, from `discreteTimeFourierTransform_l1`.
-private lemma dtft_real (x : ℓ¹(ℤ, ℂ)) (ν : ℝ) :
-    dtft x (ν : UnitAddCircle) =
-      ∑' n : ℤ, x n * Complex.exp (-2 * π * Complex.I * (ν : ℂ) * n) :=
-  (discreteTimeFourierTransform_l1 x).2.2.1 ν
-
 end Helpers
 
 section OnePole
@@ -224,7 +218,7 @@ theorem onePoleFilter_frequencyResponse (a : ℝ) (ha : |a| < 1) :
       exact hasSum_zero
     have hall : HasSum F ((1 - a) * e * (1 - a * e)⁻¹ + 0) := hs2.of_nat_of_neg_add_one hs3
     rw [add_zero] at hall
-    rw [dtft_real, div_eq_mul_inv]
+    rw [(discreteTimeFourierTransform_l1 x).2.2.1, div_eq_mul_inv]
     exact hall.tsum_eq
   -- The squared magnitude.
   have hsq : ∀ θ : ℝ, ‖dtft x ((θ / (2 * π) : ℝ) : UnitAddCircle)‖ ^ 2 =
@@ -365,7 +359,7 @@ theorem complexExp_eigenfunctions_and_movingAverage :
       _ = Complex.exp (2 * π * Complex.I * ν * n) *
             ∑' k : ℤ, h k * Complex.exp (-2 * π * Complex.I * (ν : ℂ) * k) := tsum_mul_left
       _ = dtft h (ν : UnitAddCircle) * Complex.exp (2 * π * Complex.I * ν * n) := by
-          rw [dtft_real, mul_comm]
+          rw [(discreteTimeFourierTransform_l1 h).2.2.1, mul_comm]
   · -- Continuous time.
     have hnorm : ∀ τ : ℝ, ‖h τ * Complex.exp (2 * π * Complex.I * f * (t - τ))‖ = ‖h τ‖ :=
       fun τ => by
@@ -404,7 +398,8 @@ theorem complexExp_eigenfunctions_and_movingAverage :
     have hH : ∀ ν : ℝ, dtft x (ν : UnitAddCircle) =
         (1 : ℂ) / M * ∑ k ∈ Finset.range M, Complex.exp (-2 * π * Complex.I * ν * k) := by
       intro ν
-      rw [dtft_real, tsum_eq_sum (s := s) fun k hk => by rw [hxk, hs k hk, zero_mul],
+      rw [(discreteTimeFourierTransform_l1 x).2.2.1, tsum_eq_sum (s := s) fun k hk => by
+          rw [hxk, hs k hk, zero_mul],
         Finset.sum_map, Finset.mul_sum]
       refine Finset.sum_congr rfl fun k hk => ?_
       simp only [Function.Embedding.coeFn_mk]
