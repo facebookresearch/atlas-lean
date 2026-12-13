@@ -83,12 +83,8 @@ theorem uniformGrid_top {N k : ℕ} (hN : 1 ≤ N) (hk : N ≤ k) :
 /-- Uniform grid points are monotone in the numerator. -/
 theorem uniformGrid_monotone (N : ℕ) : Monotone (uniformGrid N) := by
   intro a b hab
-  have hdiv : ((a : ℝ) / (N : ℝ)) ≤ ((b : ℝ) / (N : ℝ)) := by
-    by_cases hN : (N : ℝ) = 0
-    · rw [hN, div_zero, div_zero]
-    · have hNc : (0 : ℝ) < (N : ℝ) :=
-        lt_of_le_of_ne' (Nat.cast_nonneg N) hN
-      exact (div_le_div_iff_of_pos_right hNc).mpr (Nat.cast_le.mpr hab)
+  have hdiv : ((a : ℝ) / (N : ℝ)) ≤ ((b : ℝ) / (N : ℝ)) :=
+    div_le_div_of_nonneg_right (Nat.cast_le.mpr hab) (Nat.cast_nonneg N)
   exact Set.monotone_projIcc (a := (0 : ℝ)) (b := 1) zero_le_one hdiv
 
 /-- Before saturation, a uniform grid point is the literal quotient `k / N`. -/
@@ -107,31 +103,21 @@ theorem uniformGrid_val_of_le {N k : ℕ} (hN : 1 ≤ N) (hk : k ≤ N) :
 theorem uniformGrid_gap (N k : ℕ) :
     ((uniformGrid N (k + 1) : unitInterval) : ℝ) -
         (uniformGrid N k : ℝ) ≤ 1 / (N : ℝ) := by
-  have hle : ((k : ℝ) / (N : ℝ)) ≤ (((k + 1 : ℕ) : ℝ) / (N : ℝ)) := by
-    by_cases hN : (N : ℝ) = 0
-    · rw [hN, div_zero, div_zero]
-    · have hNc : (0 : ℝ) < (N : ℝ) :=
-        lt_of_le_of_ne' (Nat.cast_nonneg N) hN
-      exact (div_le_div_iff_of_pos_right hNc).mpr (by exact_mod_cast Nat.le_succ k)
-  have hmono : Set.projIcc 0 1 zero_le_one ((k : ℝ) / (N : ℝ)) ≤
-      Set.projIcc 0 1 zero_le_one (((k + 1 : ℕ) : ℝ) / (N : ℝ)) :=
-    Set.monotone_projIcc (a := (0 : ℝ)) (b := 1) zero_le_one hle
-  have hrr : ((Set.projIcc 0 1 zero_le_one ((k : ℝ) / (N : ℝ)) :
-      unitInterval) : ℝ) ≤
-      ((Set.projIcc 0 1 zero_le_one (((k + 1 : ℕ) : ℝ) / (N : ℝ)) :
-        unitInterval) : ℝ) := by
-    exact_mod_cast hmono
+  have hrr : ((uniformGrid N k : unitInterval) : ℝ) ≤
+      ((uniformGrid N (k + 1) : unitInterval) : ℝ) := by
+    exact_mod_cast uniformGrid_monotone N (Nat.le_succ k)
   have hlip := Set.abs_projIcc_sub_projIcc (a := (0 : ℝ)) (b := 1)
     (h := zero_le_one) (c := (((k + 1 : ℕ) : ℝ) / (N : ℝ)))
     (d := ((k : ℝ) / (N : ℝ)))
-  rw [abs_of_nonneg (sub_nonneg.mpr hrr)] at hlip
+  rw [← uniformGrid_coe, ← uniformGrid_coe,
+    abs_of_nonneg (sub_nonneg.mpr hrr)] at hlip
   have hcd : (((k + 1 : ℕ) : ℝ) / (N : ℝ)) - (k : ℝ) / (N : ℝ) =
       1 / (N : ℝ) := by
     rw [Nat.cast_add, Nat.cast_one, add_div]
     ring
   rw [hcd] at hlip
   rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / (N : ℝ))] at hlip
-  simpa only [uniformGrid_coe] using hlip
+  exact hlip
 
 /-- A point between two adjacent uniform grid points is within `1 / N` of
 the left endpoint. -/
