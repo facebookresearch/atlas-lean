@@ -10,13 +10,13 @@ Let $X \subseteq A^{\mathbb{Z}^2}$ be invariant under $\sigma^{(m,0)}$ and $\sig
 - A *block map* $\chi : Y \to (X, m\mathbb{Z} \times n\mathbb{Z})$ is given by a finite set $N \subset \mathbb{Z}^2$ and a local rule $H : C^N \to A^R$, with $\sigma^{(mi, nj)}(\chi(y))|_R = H(\sigma^{(i,j)}(y)|_N)$ for all $y \in Y$ and $(i, j) \in \mathbb{Z}^2$; it maps $Y$ into $X$, and $\chi \circ \sigma^{(i,j)} = \sigma^{(mi, nj)} \circ \chi$.
 - $Y$ is a *split factor* of $(X, m\mathbb{Z} \times n\mathbb{Z})$ if there are a surjective block map $h : (X, m\mathbb{Z} \times n\mathbb{Z}) \to Y$ and a block map $\chi : Y \to (X, m\mathbb{Z} \times n\mathbb{Z})$ with $h(\chi(y)) = y$ for every $y \in Y$; such a $\chi$ is a *section* of $h$.
 
-**Theorem (Salo and Törmä).** There is an algorithm that, given a subshift of finite type $Y \subseteq C^{\mathbb{Z}^2}$, computes positive integers $m, n$ and an $m \times n$-periodic configuration $x \in \{0,1\}^{\mathbb{Z}^2}$ such that $Y$ is a split factor of $(g^{-1}(x), m\mathbb{Z} \times n\mathbb{Z})$, where
+**Theorem (Salo and Törmä).** There is an algorithm that, given a subshift of finite type $Y \subseteq C^{\mathbb{Z}^2}$, computes positive integers $m, n$, an $m \times n$-periodic configuration $x \in \{0,1\}^{\mathbb{Z}^2}$, and local rules for a surjective block map $h : (g^{-1}(x), m\mathbb{Z} \times n\mathbb{Z}) \to Y$ and for a section $\chi$ of $h$, so that $Y$ is a split factor of $(g^{-1}(x), m\mathbb{Z} \times n\mathbb{Z})$, where
 
 $$
 g^{-1}(x) = \{ z \in \{0,1\}^{\mathbb{Z}^2} : g(z) = x \}.
 $$
 
-The set $g^{-1}(x)$ is invariant under $\sigma^{(m,0)}$ and $\sigma^{(0,n)}$, since $g$ commutes with the shifts. The proof also computes local rules for the factor map $h$ and for a section $\chi$. When $Y$ is empty, so is $g^{-1}(x)$, since $h$ maps it into $Y$; so $x$ has a $g$-preimage exactly when $Y$ is nonempty.
+The set $g^{-1}(x)$ is invariant under $\sigma^{(m,0)}$ and $\sigma^{(0,n)}$.
 
 ## Depends on
 
@@ -30,7 +30,7 @@ None.
 
 ## Expansion
 
-The theorem is the source's effective semiweak universality of the Game of Life, applied to the block map from $Y$ onto the one-point subshift $\{0\}^{\mathbb{Z}^2}$. A semiweak simulation of a block map $\phi : Y \to D^{\mathbb{Z}^2}$ by $g$ consists of $m, n$, an injective substitution $\tau : D \to \{0,1\}^{m \times n}$ and a surjective partial block map $h$ from the $(m, n)$-blocking of $\{0,1\}^{\mathbb{Z}^2}$ onto $Y$, whose domain is the set of $z$ with $g(z) \in \tau(D^{\mathbb{Z}^2})$ and on which $\tau(\phi(h(z))) = g(z)$, together with a block-map section of $h$. For the map onto $\{0\}^{\mathbb{Z}^2}$, $x = \tau(0^{\mathbb{Z}^2})$ is $m \times n$-periodic, the domain of $h$ is exactly $g^{-1}(x)$, and the section shows that $Y$ is a split factor.
+The set $g^{-1}(x)$ is invariant under the translations by the period lattice because $g$ commutes with the shifts. The theorem is the source's effective semiweak universality of the Game of Life, applied to the block map from $Y$ onto the one-point subshift $\{0\}^{\mathbb{Z}^2}$. A semiweak simulation of a block map $\phi : Y \to D^{\mathbb{Z}^2}$ by $g$ consists of $m, n$, an injective substitution $\tau : D \to \{0,1\}^{m \times n}$ and a surjective partial block map $h$ from the $(m, n)$-blocking of $\{0,1\}^{\mathbb{Z}^2}$ onto $Y$, whose domain is the set of $z$ with $g(z) \in \tau(D^{\mathbb{Z}^2})$ and on which $\tau(\phi(h(z))) = g(z)$, together with a block-map section of $h$. For the map onto $\{0\}^{\mathbb{Z}^2}$, $x = \tau(0^{\mathbb{Z}^2})$ is $m \times n$-periodic, the domain of $h$ is exactly $g^{-1}(x)$, and the section shows that $Y$ is a split factor.
 
 A complete expansion adds pages for:
 
@@ -42,7 +42,11 @@ A complete expansion adds pages for:
 - the substitution of Theorem 1, a $450 \times 450$ Game of Life pattern for each gate tile such that a well-formed circuit's image has a $g$-preimage exactly when the circuit is satisfiable, built from the wires and gadgets of the sections "Wires" and "The basic gadgets" (a charger and splitter, signal shifting and inversion, a wire crossing, a universal logic gate and a constant charger);
 - the semiweak universality of the Game of Life (Theorem 4), whose section fills each gate's macrotile with one fixed preimage for each tuple of wire signals.
 
-The source found the gadgets by SAT-based computer searches and checked them with a SAT solver; it says that Theorem 1 holds assuming its verification script is correct. The node [Whether a periodic configuration has a preimage under the Game of Life is Π⁰₁-complete](whether-a-periodic-configuration-has-a-preimage.md) rests on the same theorem.
+The node [Whether a periodic configuration has a preimage under the Game of Life is Π⁰₁-complete](whether-a-periodic-configuration-has-a-preimage.md) rests on the same theorem.
+
+## Remarks
+
+The source's claims beyond the statement above. "Now $x$ has a $g$-preimage if and only if $Y$ is nonempty." (Section 8, proof of Theorem 8, p. 26.) Of the substitution of Theorem 1: "which is, again, valid assuming the verification script is correct." (Section 5, p. 18.)
 
 ## Sources
 

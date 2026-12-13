@@ -9,8 +9,6 @@ Let $g$ be the global map on $\{0,1\}^{\mathbb{Z}^2}$ of the Game of Life, the t
 1. Given a periodic configuration $x \in \{0,1\}^{\mathbb{Z}^2}$ that has a $g$-preimage, it is undecidable whether $x$ has a periodic $g$-preimage.
 2. Given a periodic configuration $x$, it is $\Sigma^0_1$-complete whether $x$ has a periodic $g$-preimage.
 
-The problem is in $\Sigma^0_1$ because a periodic preimage is a finite object that can be checked.
-
 ## Depends on
 
 - [Cellular automata on $\mathbb{Z}^d$](cellular-automata-on-z-d.md)
@@ -28,17 +26,18 @@ The problem is in $\Sigma^0_1$ because a periodic preimage is a finite object th
 
 ## Expansion
 
-Given a two-dimensional subshift of finite type $Y$, the [split-factor theorem](split-factors-of-game-of-life-preimages.md) computes an $m \times n$-periodic configuration $x$, a block map $h$ from the preimage set $g^{-1}(x)$, under translations by $m\mathbb{Z} \times n\mathbb{Z}$, onto $Y$, and a block-map section $\chi$ of $h$. If $Y$ is nonempty, $x$ has a $g$-preimage. A periodic point of $Y$ is sent by $\chi$ to a periodic preimage of $x$, and a periodic preimage of $x$ is sent by $h$ to a periodic point of $Y$; so $x$ has a periodic preimage exactly when $Y$ has a periodic point. Hence $Y \mapsto x$ reduces the question whether a nonempty subshift of finite type has a totally periodic point, which is [undecidable](periodic-domino-problem-is-undecidable.md), to the question of claim 1. For the lower bound of claim 2 the source uses that this question is $\Sigma^0_1$-hard, citing Theorem 5 of Jeandel's "The periodic domino problem revisited". The upper bound holds because the set of periodic configurations with a periodic preimage is recursively enumerable: search through the periodic configurations $y$ and check $g(y) = x$ on a common period block.
+Given a two-dimensional subshift of finite type $Y$, the [split-factor theorem](split-factors-of-game-of-life-preimages.md) computes an $m \times n$-periodic configuration $x$, a block map $h$ from the preimage set $g^{-1}(x)$, under translations by $m\mathbb{Z} \times n\mathbb{Z}$, onto $Y$, and a block-map section $\chi$ of $h$. If $Y$ is nonempty, $x$ has a $g$-preimage. A periodic point of $Y$ is sent by $\chi$ to a periodic preimage of $x$, and a periodic preimage of $x$ is sent by $h$ to a periodic point of $Y$; so $x$ has a periodic preimage exactly when $Y$ has a periodic point. Hence $Y \mapsto x$ reduces the question whether a nonempty subshift of finite type has a totally periodic point to the question of claim 1. For the lower bound of claim 2 the source uses that this question is $\Sigma^0_1$-hard, citing Theorem 5 of Jeandel's "The periodic domino problem revisited". The upper bound holds because the set of periodic configurations with a periodic preimage is recursively enumerable: search through the periodic configurations $y$ and check $g(y) = x$ on a common period block.
 
-Weak universality alone would not suffice: the section is what transports periodic points. The source notes that for an aperiodic subshift of finite type $X$, the block map $(x', y) \mapsto g(y)$ on $X \times \{0,1\}^{\mathbb{Z}^2}$ is weakly universal, but no configuration has a totally periodic preimage under it.
+Weak universality alone would not suffice: the section is what transports periodic points.
 
 This page becomes ready once:
 
-- The $\Sigma^0_1$-hardness of whether a nonempty two-dimensional subshift of finite type has a totally periodic point, with a source that settles it; for instance, the reduction of the [periodic domino page](periodic-domino-problem-is-undecidable.md) together with a settled statement that halting of a Turing machine on the empty input is complete for the recursively enumerable sets under many-one reductions (proof prerequisite; not yet stated)
+- The undecidability of whether a nonempty two-dimensional subshift of finite type has a totally periodic point, with a source that settles it (Salo and Törmä state it in the proof of Theorem 9, citing Jeandel's Theorem 5); for instance, the reduction of the [periodic domino page](periodic-domino-problem-is-undecidable.md) applied to the subshift of finite type of the tilings of $\tau_M$, with a settled statement that the totally periodic points of that subshift are the periodic tilings (proof prerequisite; not yet stated)
+- The $\Sigma^0_1$-hardness of the same question, with a source that settles it; for instance, that reduction together with a settled statement that halting of a Turing machine on the empty input is complete for the recursively enumerable sets under many-one reductions (proof prerequisite; not yet stated)
 
 ## Remarks
 
-The source's claims beyond the statement above. Theorem 2: "There exists a totally periodic configuration $x \in \{0,1\}^{\mathbb{Z}^2}$ with periods $6210 \times 37800$ that has a $g$-preimage, but no periodic preimage." The configuration encodes the aperiodic Jeandel–Rao tile set in Game of Life patterns.
+The source's claims beyond the statement above. Theorem 2: "There exists a totally periodic configuration $x \in \{0,1\}^{\mathbb{Z}^2}$ with periods $6210 \times 37800$ that has a $g$-preimage, but no periodic preimage." (Section 6, p. 20.) "We note that Theorem 9 does not follow directly from weak universality, since we cannot prove the existence of a totally periodic preimage without the section." (Section 8, after the proof of Theorem 9, p. 26.)
 
 ## Sources
 
