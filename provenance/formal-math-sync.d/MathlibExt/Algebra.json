@@ -1723,8 +1723,8 @@
       "backport": "pending",
       "disposition": "diverged",
       "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialCoefficientAlgebraComparison.lean",
-      "published_sha256": "08f3809914ea957e50dd500043985740058ca88bf0194e7bd2cd68fda90761ec",
-      "rationale": "Preserve all original polynomial coefficient comparison hypotheses, universes, balanced transport maps and proof bodies. Escape the scalar-type argument name R in four opposite-action factory calls so it is parsed as the named binder rather than the local restriction-functor notation. The independent-world ZMod6 client pins its original native lifted ground-module instance before the target scalar-tower declarations; all equations and nonzero constant-two control are retained. Native compilation is pending.",
+      "published_sha256": "f8efaf328d52d8a805710473230c4422f55934b60ca2ac1d5e1dd5362e4777f8",
+      "rationale": "Meta header and standalone mathematical documentation; use canonical commuting-opposite factories in the polynomial coefficient actions, preserving balanced tensor transport, endpoint cancellation, antisymmetric comparison homotopy and all variable/coefficient worlds. Remove the four redundant named ground-ring arguments shadowed by this module\u2019s local R restriction-functor notation. The declared commuting-action and scalar-tower result types infer the identical ground k factory argument; all existing instance names, mathematical signatures, maps, conditions, universes and other proof tokens remain unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "d3d97952f622e5581eb337fc83f751445d7498b3f8b0c7ac510b846a2f700d6c"
     },
@@ -1794,6 +1794,15 @@
     {
       "backport": "pending",
       "disposition": "diverged",
+      "path": "MathlibExt/Algebra/Homology/Hochschild/PolynomialProperShuffleAcyclicity.lean",
+      "published_sha256": "c866b3e80caf1dffd3941a8574ba6d5bca36fcf2c221b875d1de5351dab08e30",
+      "rationale": "Meta header and standalone mathematical documentation; preserve rational polynomial Eulerian representatives, the vanishing of proper-shuffle homology above degree one and the full polynomial cotangent quasi-isomorphism, with arbitrary generator sets and no coefficient-flatness premise. Replace the removed positiveNatEmbedding name with the already imported canonical ChainComplex.kernelTailEmbedding, backed by native embeddingDown'Add (1 : \u2115) 1. The restriction remains n \u21a6 n+1, and every declaration header, neighboring-degree equation, hypothesis, sign, generator/coefficient universe and proof limit is preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b2c2f18e7c71cc4e444de1f7131bd152c6efb11368bdef694e2710897e79fcd8"
+    },
+    {
+      "backport": "pending",
+      "disposition": "diverged",
       "path": "MathlibExt/Algebra/Homology/Hochschild/PositiveAlgebraCochainKernel.lean",
       "published_sha256": "4a84e195e625021487bf66ff7b1f399e65494da39331db3fabd52ed544f2e64a",
       "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Replace vague tensor/normalized Hochschild/ideal-cotangent descriptions with self-contained mathematical module/declaration docstrings and readable titles; preserve every noncomment Lean token, declaration, privacy, import, option and legal notice. This file provides quotient pullback as the kernel of relation restriction, including the degree-zero and degree-one cohomology comparisons. Wrap long source and mathematical documentation lines at 100 columns without changing nonwhitespace Lean tokens.",
@@ -1853,6 +1862,24 @@
       "rationale": "Meta header and standalone mathematical documentation of the zero-plus-first Eulerian section and proper quotient retraction; preserve the original Q-algebra hypothesis, both weights, chain maps and section identities.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "5591694806e6d3f11290adbf35de3047a97155178a60563460f72ac3ce6714ba"
+    },
+    {
+      "backport": "pending",
+      "disposition": "diverged",
+      "path": "MathlibExt/Algebra/Homology/Hochschild/ProperShufflePolynomialColumns.lean",
+      "published_sha256": "5d54476a7732121dd1dc0e06418ae14d5407cc066814cbdcbf3022a5c31eb46a",
+      "rationale": "Meta header and standalone mathematical documentation; preserve the simplicial proper-cotangent augmentation and its quasi-isomorphism from actual columnwise polynomial algebra presentations, with the original coefficient actions and universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "43c3156c81234941243109550cab26a90f83dc13bb55c3ba83943d8732127ef7"
+    },
+    {
+      "backport": "pending",
+      "disposition": "diverged",
+      "path": "MathlibExt/Algebra/Homology/Hochschild/ProperShufflePolynomialTotal.lean",
+      "published_sha256": "ca91b72b2c6588e9eee88c1bdfdd49d283c264b5eae2b642fd1b9841e880c8de",
+      "rationale": "Meta header and standalone mathematical documentation; preserve the signed direct-sum total comparison and its quasi-isomorphism earned from polynomial column presentations through the canonical first-quadrant total theorem, with no extra acyclicity certificate.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "9d340de684b2e4488430dc5faf4665c706fb99a9ef742f5651d5c2afe98e784f"
     },
     {
       "backport": "pending",
