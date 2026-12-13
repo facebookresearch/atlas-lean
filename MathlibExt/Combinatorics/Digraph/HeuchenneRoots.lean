@@ -24,8 +24,9 @@ open Digraph.SecondNeighborhood (outNeighborhood)
 universe u v w
 variable {E : Type u} (D : Digraph E) {W : Type v} {L : Type*}
 
-/-- **An indexed line-digraph root.** The edge labels are the input vertices. An arc of the
-input occurs exactly when the target of its first arc is the source of its second arc.
+/-- **An indexed line-digraph root.** The root arcs are indexed by the input vertices;
+`G.label` is unrestricted. An arc of the input occurs exactly when the target of its first arc
+is the source of its second arc.
 Auxiliary edge data on the root are ignored; distinct arc identities are retained.
 Parallel edges and loops in the root are allowed; a loop in the input detects a loop in the root.
 
@@ -485,10 +486,11 @@ public theorem order_bounds [Fintype E] [DecidableEq E] [DecidableRel D.Adj] [Fi
   · have le := Nat.card_le_card_of_surjective _ surj
     simpa only [Nat.card_sum, Nat.card_eq_fintype_card, Fintype.card_sum, two_mul] using le
 
-/-- **Reconstructing after relabeling the line digraph.** An adjacency-preserving bijection
-of the arc labels of two fundamental realizations lifts to exactly one vertex bijection
-respecting the tails and heads of the corresponding arcs. With fixed arc identities the
-fundamental root has no remaining vertex symmetry. Auxiliary edge data need not agree.
+/-- **Reconstructing after relabeling the line digraph.** A bijection of the arc identities
+of two fundamental realizations that preserves and reflects head-to-tail adjacency lifts to
+exactly one vertex bijection respecting the tails and heads of corresponding arcs. With fixed
+arc identities the fundamental root has no remaining vertex symmetry. Auxiliary edge data need
+not agree.
 
 Source: Harary and Norman, *Some properties of line digraphs*, as discussed by Bagga and Beineke, [§2, Theorem 2.1, p. 71](https://www.dmlett.com/archive/v6/DML21_v6_pp68-83.pdf#page=4), for reconstruction of the fundamental root. -/
 public theorem lift_relabel {F Z L' : Type*} {A : LabeledDigraph W E L}
