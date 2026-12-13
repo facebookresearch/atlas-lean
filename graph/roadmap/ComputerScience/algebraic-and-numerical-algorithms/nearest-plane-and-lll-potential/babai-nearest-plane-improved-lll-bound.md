@@ -14,8 +14,6 @@ $$
 \le 1.6\,2^{d/4}\|x-w\|.
 $$
 
-Galbraith's Theorem 18.1.7 prints strict inequalities. They are non-strict here because when $w\in L$ and $x=w$, Babai's output is $w$ and both sides vanish; the proof estimate and the exercise hint give the displayed non-strict form.
-
 ## Depends on
 
 - [Babai's nearest-plane algorithm](babai-nearest-plane-algorithm.md)
