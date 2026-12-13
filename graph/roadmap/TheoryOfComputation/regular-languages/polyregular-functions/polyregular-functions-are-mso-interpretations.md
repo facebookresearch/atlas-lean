@@ -1,6 +1,6 @@
 # Polyregular functions are exactly the string-to-string MSO interpretations
 
-Polyregular functions, the string functions computed by simple imperative programs with nested for-loops, are exactly the [string-to-string MSO interpretations](string-to-string-mso-interpretation.md); as a consequence these interpretations are closed under composition, although the obvious substitution argument fails for MSO.
+Polyregular functions, the string functions computed by simple imperative programs with nested for-loops, are exactly the [string-to-string MSO interpretations](ordered-string-interpretations.md); as a consequence these interpretations are closed under composition, although the obvious substitution argument fails for MSO.
 
 A *for-program* over input alphabet $\Sigma$ and output alphabet $\Gamma$ uses position variables, each introduced by a loop `for x in first..last` or `for x in last..first` that runs over all input positions in increasing or decreasing order; conditionals that combine position-order tests, letter tests and the values of Boolean variables; and instructions that append a letter of $\Gamma$ to the output. A Boolean variable starts false when declared and can be tested and assigned while it is in scope. In Figure 1b of Bojańczyk, Kiefer and Lhote, for example, an inner loop executes `P := not P`, and `if P and a(x)` tests the accumulated parity. A variable declared in a loop body is reinitialized on each iteration of that loop; an inner loop can update it without reinitializing it. Position variables cannot be assigned. A string function is *polyregular* if a for-program computes it, and *first-order polyregular* if such a program computes it using only updates of the form `P := true`.
 
@@ -15,11 +15,11 @@ A *for-program* over input alphabet $\Sigma$ and output alphabet $\Gamma$ uses p
 
 ## Depends on
 
-- [String-to-string MSO interpretation](string-to-string-mso-interpretation.md)
+- [String-to-string MSO interpretation](ordered-string-interpretations.md)
 
 ## Proof depends on
 
-- [String-to-string MSO interpretation](string-to-string-mso-interpretation.md)
+- [String-to-string MSO interpretation](ordered-string-interpretations.md)
 
 ## Expansion
 

@@ -2,7 +2,7 @@
 
 For polyregular functions the output size and the logical dimension are the same number: a function with output size $O(n^k)$ can always be written as an MSO interpretation of dimension $k$.
 
-The *growth rate* of a string function $f$ maps $n \in \{0, 1, \dots\}$ to the maximal length of $f(w)$ over inputs $w$ of length at most $n$. A [string-to-string MSO interpretation](string-to-string-mso-interpretation.md) of dimension $k$ (the largest dimension of its components) clearly has growth rate $O(n^k)$.
+The *growth rate* of a string function $f$ maps $n \in \{0, 1, \dots\}$ to the maximal length of $f(w)$ over inputs $w$ of length at most $n$. A [string-to-string MSO interpretation with components](mso-word-interpretations-with-components.md) of dimension $k$ (the largest dimension of its components) clearly has growth rate $O(n^k)$.
 
 **Theorem (Bojańczyk).** For every polyregular function $f$, given as a string-to-string MSO interpretation, one can compute $k \in \{0, 1, \dots\}$ such that $f$ is an MSO interpretation of dimension $k$ and the growth rate of $f$ is $\Theta(n^k)$.
 
@@ -12,12 +12,12 @@ The proof eliminates redundant variables from universe formulas. A quantifier-el
 
 ## Depends on
 
-- [String-to-string MSO interpretation](string-to-string-mso-interpretation.md)
+- [String-to-string MSO interpretation with components](mso-word-interpretations-with-components.md)
 
 ## Proof depends on
 
 - [Polyregular functions are exactly the string-to-string MSO interpretations](polyregular-functions-are-mso-interpretations.md)
-- [String-to-string MSO interpretation](string-to-string-mso-interpretation.md)
+- [String-to-string MSO interpretation with components](mso-word-interpretations-with-components.md)
 
 ## Expansion
 
