@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.ComputerScience.WcagContrastAndTargetSize
+import all MathlibExt.ComputerScience.WcagContrastAndTargetSize
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -204,8 +204,11 @@ private def incidentalText : TextContext := ⟨12, False, False, True, True, Fal
 private def logotypeText : TextContext := ⟨12, False, False, True, False, True⟩
 private def nonText : TextContext := ⟨12, False, False, False, False, False⟩
 
-private theorem smallText_gray_notAA (h : ¬ 4.5 ≤ contrastRatio 0.2 0.8) :
-    ¬ TextAA smallText 0.2 0.8 := by
+private theorem smallText_gray_notAA : ¬ TextAA smallText 0.2 0.8 := by
+  have h : ¬ 4.5 ≤ contrastRatio 0.2 0.8 := by
+    change ¬ MeetsRatio 0.2 0.8 4.5
+    rw [meets_of]
+    norm_num
   rw [textAA_of]
   simp only [small_notLarge]
   simpa [smallText] using h
@@ -218,8 +221,11 @@ private theorem incidentalText_AA :
   · rw [meets_of]
     norm_num
 
-private theorem smallText_gray_notAAA (h : ¬ 7 ≤ contrastRatio 0.2 0.8) :
-    ¬ TextAAA smallText 0.2 0.8 := by
+private theorem smallText_gray_notAAA : ¬ TextAAA smallText 0.2 0.8 := by
+  have h : ¬ 7 ≤ contrastRatio 0.2 0.8 := by
+    change ¬ MeetsRatio 0.2 0.8 7
+    rw [meets_of]
+    norm_num
   rw [textAAA_of]
   simp only [small_notLarge]
   simpa [smallText] using h
@@ -262,8 +268,11 @@ private theorem graphic_contrast :
 private def exemptUIContext : NonTextContext := ⟨True, True, False, True⟩
 private def exemptGraphicContext : NonTextContext := ⟨False, True, True, True⟩
 
-private theorem ui_low_contrast_fails (h : ¬ 3 ≤ contrastRatio 0.2 0.3) :
-    ¬ NonTextContrast uiContext 0.2 {0.3} := by
+private theorem ui_low_contrast_fails : ¬ NonTextContrast uiContext 0.2 {0.3} := by
+  have h : ¬ 3 ≤ contrastRatio 0.2 0.3 := by
+    change ¬ MeetsRatio 0.2 0.3 3
+    rw [meets_of]
+    norm_num
   rw [nontext_of]
   simpa [uiContext] using h
 
@@ -275,8 +284,11 @@ private theorem ui_low_contrast_exempt :
   · rw [meets_of]
     norm_num
 
-private theorem graphic_low_contrast_fails (h : ¬ 3 ≤ contrastRatio 0.2 0.3) :
-    ¬ NonTextContrast graphicContext 0.2 {0.3} := by
+private theorem graphic_low_contrast_fails : ¬ NonTextContrast graphicContext 0.2 {0.3} := by
+  have h : ¬ 3 ≤ contrastRatio 0.2 0.3 := by
+    change ¬ MeetsRatio 0.2 0.3 3
+    rw [meets_of]
+    norm_num
   rw [nontext_of]
   simpa [graphicContext] using h
 
