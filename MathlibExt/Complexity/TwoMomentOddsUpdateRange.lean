@@ -23,10 +23,10 @@ private theorem ratioEnvelope (A B b x : ℝ) (bottom : A + B * x ≠ 0) (knot :
 
 /-- **Two prior moments give the sharp pooled range of an odds update.**
 Multiply every prior's binary odds by $1+c$, where $c>0$. The mean prior probability
-$m$ and its second moment $s$ are given with $m^2<s<m$. Every possible average updated
-probability lies between the two displayed endpoints. Conversely every value in that
-closed interval is realized by a four-site population, allowing zero weights. Its
-endpoints use only the two-point laws on $\{0,s/m\}$ and $\{(m-s)/(1-m),1\}$.
+$m$ and its second moment $s$ are given with $m^2<s<m$. For every finite population, every possible
+average updated probability lies between the two displayed endpoints. Conversely every value in that
+closed interval is realized by a four-site population, allowing zero weights. Its endpoints use only
+the two-point laws on $\{0,s/m\}$ and $\{(m-s)/(1-m),1\}$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.24, p. 237, considers coordinate-specific Bernoulli biases.
