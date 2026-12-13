@@ -11,6 +11,10 @@ A polynomial whose coefficients all vanish has every element of $\overline K$ as
 
 - [Every field has an algebraic closure](../../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
 
+## Proof depends on
+
+- [A square matrix has determinant zero exactly when it kills a nonzero vector](determinant-zero-iff-nonzero-kernel-vector.md)
+
 ## Remarks
 
 The source's claims beyond the statement above. Flajolet and Sedgewick, Appendix B.1, printed p. 740: "Equating the resultant to 0 thus provides a necessary condition for the existence of common roots, but not always a sufficient one."

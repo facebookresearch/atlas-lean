@@ -16,6 +16,10 @@ $$E(P)=\{z\in\mathbb C:\ R_P(z)=0\}.$$
 
 - [Irreducible elements in a monoid](../../../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, first edition, Cambridge University Press, 2009, §VII.7.1, the definition (78) and the sentence after it, printed p. 495; Appendix B.1, "Resultants", the Sylvester determinant (1) and the sentence after it, printed p. 739. [Author PDF](https://ac.cs.princeton.edu/home/AC.pdf).

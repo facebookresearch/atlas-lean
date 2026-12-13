@@ -5,6 +5,7 @@ Algebraic branches of generating functions, local expansions, and coefficient ex
 - [Algebraic holomorphic germs](algebraic-holomorphic-germ.md)
 - [Sylvester resultant with prescribed degrees](sylvester-resultant-with-prescribed-degrees.md)
 - [Specialising the coefficients of a resultant](specialising-the-coefficients-of-a-resultant.md)
+- [A square matrix has determinant zero exactly when it kills a nonzero vector](determinant-zero-iff-nonzero-kernel-vector.md)
 - [Common roots and vanishing resultants](common-roots-and-vanishing-resultants.md)
 - [Multiple roots are the roots shared with the derivative](multiple-roots-and-the-derivative.md)
 - [Gauss's lemma over a GCD domain](irreducible-polynomials-over-the-fraction-field.md)
