@@ -84,63 +84,47 @@ lemma threeMeetBox_subset_pattern_canonical_trifurcations (n : ℕ) :
     omega n a b c ha hb hc hia hib hic hab hac hbc
   exact Set.mem_iUnion.mpr ⟨eta, Set.mem_iUnion.mpr ⟨hub, htrif⟩⟩
 
+/-- Let `mu` be a measure under which setting any finite pattern preserves null sets.
+If `threeMeetBox d n` has positive measure and is covered by the preimages of the sets
+`P hub` under the patterns on the bonds touching `B_n`, then some `P hub` has positive
+measure. -/
+private lemma exists_pos_of_threeMeetBox_subset_pattern
+    (mu : Measure (ConfigSpace (Sym2 (Site d))))
+    (hpattern : ∀ (I : Finset (Sym2 (Site d))) (eta : ConfigSpace ↥I),
+      mu.map (StatMech.FK.setPattern I eta) ≪ mu)
+    (n : ℕ) (P : Site d → Set (ConfigSpace (Sym2 (Site d))))
+    (hcover : threeMeetBox d n ⊆
+      ⋃ eta : ConfigSpace ↥(StatMech.Ising.bondFinsetTouch d n),
+        ⋃ hub : Site d, StatMech.FK.setPattern (StatMech.Ising.bondFinsetTouch d n) eta ⁻¹' P hub)
+    (hpos : 0 < mu (threeMeetBox d n)) :
+    ∃ hub : Site d, 0 < mu (P hub) := by
+  let I := StatMech.Ising.bondFinsetTouch d n
+  obtain ⟨eta, heta⟩ := exists_measure_pos_of_not_measure_iUnion_null
+    (ne_of_gt (lt_of_lt_of_le hpos (measure_mono hcover)))
+  obtain ⟨hub, hpre⟩ := exists_measure_pos_of_not_measure_iUnion_null (ne_of_gt heta)
+  refine ⟨hub, (hpattern I eta).pos_mono ?_⟩
+  exact lt_of_lt_of_le hpre
+    (Measure.le_map_apply (StatMech.FK.measurable_setPattern I eta).aemeasurable (P hub))
+
 lemma trifurcation_pos_of_threeMeetBox_patternAC
     (mu : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure mu]
     (hpattern : ∀ (I : Finset (Sym2 (Site d))) (eta : ConfigSpace ↥I),
       mu.map (StatMech.FK.setPattern I eta) ≪ mu)
     (n : ℕ) (hpos : 0 < mu (threeMeetBox d n)) :
-    ∃ hub : Site d, 0 < mu {omega | IsTrifurcation d omega hub} := by
-  classical
-  let I := StatMech.Ising.bondFinsetTouch d n
-  let B : ConfigSpace ↥I → Set (ConfigSpace (Sym2 (Site d))) := fun eta =>
-    ⋃ hub : Site d,
-      StatMech.FK.setPattern I eta ⁻¹' {omega | IsTrifurcation d omega hub}
-  have hcover : threeMeetBox d n ⊆ ⋃ eta, B eta := by
-    simpa only [I, B] using (threeMeetBox_subset_pattern_trifurcations (d := d) n)
-  obtain ⟨eta, heta⟩ := DisjointPaths.exists_pos_of_cover mu hcover hpos
-  have hself : (⋃ hub : Site d,
-      StatMech.FK.setPattern I eta ⁻¹' {omega | IsTrifurcation d omega hub}) ⊆
-      ⋃ hub : Site d,
-        StatMech.FK.setPattern I eta ⁻¹' {omega | IsTrifurcation d omega hub} :=
-    fun _ h => h
-  obtain ⟨hub, hpre⟩ := DisjointPaths.exists_pos_of_cover mu hself heta
-  refine ⟨hub, ?_⟩
-  by_contra hnot
-  rw [not_lt, nonpos_iff_eq_zero] at hnot
-  have hzero := hpattern I eta hnot
-  rw [Measure.map_apply (StatMech.FK.measurable_setPattern I eta)
-    (measurableSet_isTrifurcation hub)] at hzero
-  exact (ne_of_gt hpre) hzero
+    ∃ hub : Site d, 0 < mu {omega | IsTrifurcation d omega hub} :=
+  exists_pos_of_threeMeetBox_subset_pattern mu hpattern n
+    (fun hub => {omega | IsTrifurcation d omega hub})
+    (threeMeetBox_subset_pattern_trifurcations n) hpos
 
 lemma canonical_trifurcation_pos_of_threeMeetBox_patternAC
     (mu : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure mu]
     (hpattern : ∀ (I : Finset (Sym2 (Site d))) (eta : ConfigSpace ↥I),
       mu.map (StatMech.FK.setPattern I eta) ≪ mu)
     (n : ℕ) (hpos : 0 < mu (threeMeetBox d n)) :
-    ∃ hub : Site d, 0 < mu {omega | IsEncounterPoint d omega hub} := by
-  classical
-  let I := StatMech.Ising.bondFinsetTouch d n
-  let B : ConfigSpace ↥I → Set (ConfigSpace (Sym2 (Site d))) := fun eta ↦
-    ⋃ hub : Site d,
-      StatMech.FK.setPattern I eta ⁻¹' {omega | IsEncounterPoint d omega hub}
-  have hcover : threeMeetBox d n ⊆ ⋃ eta, B eta := by
-    simpa only [I, B] using
-      (threeMeetBox_subset_pattern_canonical_trifurcations (d := d) n)
-  obtain ⟨eta, heta⟩ := DisjointPaths.exists_pos_of_cover mu hcover hpos
-  have hself : (⋃ hub : Site d,
-      StatMech.FK.setPattern I eta ⁻¹'
-        {omega | IsEncounterPoint d omega hub}) ⊆
-      ⋃ hub : Site d,
-        StatMech.FK.setPattern I eta ⁻¹'
-          {omega | IsEncounterPoint d omega hub} := fun _ h ↦ h
-  obtain ⟨hub, hpre⟩ := DisjointPaths.exists_pos_of_cover mu hself heta
-  refine ⟨hub, ?_⟩
-  by_contra hnot
-  rw [not_lt, nonpos_iff_eq_zero] at hnot
-  have hzero := hpattern I eta hnot
-  rw [Measure.map_apply (StatMech.FK.measurable_setPattern I eta)
-    (measurableSet_isEncounterPoint hub)] at hzero
-  exact (ne_of_gt hpre) hzero
+    ∃ hub : Site d, 0 < mu {omega | IsEncounterPoint d omega hub} :=
+  exists_pos_of_threeMeetBox_subset_pattern mu hpattern n
+    (fun hub => {omega | IsEncounterPoint d omega hub})
+    (threeMeetBox_subset_pattern_canonical_trifurcations n) hpos
 
 lemma trifurcation_at_origin_pos_of_patternAC
     (mu : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure mu]
