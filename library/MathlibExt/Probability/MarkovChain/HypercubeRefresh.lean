@@ -45,7 +45,13 @@ otherwise, and the zero matrix when $n = 0$. -/
 noncomputable def transition (n : ℕ) : Matrix (Fin n → Bool) (Fin n → Bool) ℝ :=
   fun x y ↦ 𝔼 a : Fin n × Bool, if Function.update x a.1 a.2 = y then 1 else 0
 
-private theorem apply_row (x : Fin n → Bool) (f : (Fin n → Bool) → ℝ) :
+/-- **One-step expectation in the cube refresh walk.** The row average of $f$ equals
+the average after overwriting one uniformly chosen coordinate by a fair bit. Both sides
+are zero when there are no coordinates.
+
+Source: Levin and Peres, *Markov Chains and Mixing Times*, 2nd ed.,
+[§13.5, Example 13.32, p. 193](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=209). -/
+theorem apply_row (x : Fin n → Bool) (f : (Fin n → Bool) → ℝ) :
     ∑ y, transition n x y * f y = 𝔼 a : Fin n × Bool, f (Function.update x a.1 a.2) := by
   simp only [transition, Finset.expect_mul, ← Finset.expect_sum_comm, ite_mul, one_mul, zero_mul]
   simp
