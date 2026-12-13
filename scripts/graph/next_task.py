@@ -1107,11 +1107,19 @@ def review_candidates(login: str, token: str, count: int) -> list[dict]:
     return list(found.values())
 
 
+GIT = "/usr/bin/git"
+# git's whole environment: a fixed PATH, no system or user configuration, no replacement objects or grafts. Nothing
+# from the caller's environment reaches it.
+GIT_ENV = {"PATH": "/usr/bin:/bin", "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
+           "GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": "/dev/null"}
+
+
 def git(*args: str) -> subprocess.CompletedProcess | None:
     """git run in the checkout this script is in, its output captured; None when git cannot be run."""
     try:
-        return subprocess.run(["git", "-C", str(CHECKOUT), *args], capture_output=True, text=True, timeout=120,
-                              check=False)
+        return subprocess.run([GIT, "-c", "core.useReplaceRefs=false", "-C", str(CHECKOUT), *args],
+                              env=dict(GIT_ENV), stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                              timeout=120, check=False)
     except (OSError, subprocess.SubprocessError):
         return None
 
