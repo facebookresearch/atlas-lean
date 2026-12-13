@@ -19,7 +19,8 @@ namespace RingStop
 open Finset
 
 /-- **Arrival mass uses the possible non-wrapping suffixes of the scan before a given label.**
-The predecessor permutation follows the known ring backwards. The launch label is
+The ring has finitely many sites, at least one. The predecessor permutation follows the known ring
+backwards. The launch label is
 hidden, with known mass function $s$. At each visited site the scan fails its
 independent test with the indicated probability. Only the first success label or
 complete failure of the lap is observed. The summands start zero through $k-1$
