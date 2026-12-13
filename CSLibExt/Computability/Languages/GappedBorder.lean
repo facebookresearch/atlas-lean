@@ -21,8 +21,9 @@ uses up both ones. The first run then determines the border and the second deter
 any gap remains. Reversing the second copy changes the problem: one matching pair of endpoint
 letters already suffices when there is a letter between them.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercises 4(i) and 4(j),
-printed p. 23 (PDF p. 58), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3,
+Exercises 4(i) and 4(j), p. 23 of Lecture 3 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercises ask for classifications; the two-run restriction is used here in the proof.
 -/
 
@@ -33,8 +34,8 @@ namespace Language
 /-- **Repeated binary border with a gap.** The prefix `w` occurs again, in the same order, at
 the end. Both `w` and the intervening word `x` must contain at least one letter.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 4(i), p.
-23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3,
+Exercise 4(i), p. 23 of Lecture 3 (PDF p. 58),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The question specifies identical ends with a nonempty gap over two letters. This definition
 encodes that language. -/
@@ -45,8 +46,9 @@ def gappedBorder : Language Bool :=
 ends with disjoint copies must be `0ⁱ1`. Here `false` denotes zero, `true` denotes one, and
 either zero run or the intervening word may be empty.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 4(i),
-printed p. 23 (PDF p. 58), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3,
+Exercise 4(i), p. 23 of Lecture 3 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 This uniqueness statement is a lemma for the classification, not part of the exercise. -/
 theorem border_eq_of_two_marked_runs {i j : ℕ} {w x : List Bool} (hw : w ≠ [])
     (h : (List.replicate i false ++ [true]) ++ (List.replicate j false ++ [true]) = w ++ x ++ w) :
@@ -72,8 +74,9 @@ theorem border_eq_of_two_marked_runs {i j : ℕ} {w x : List Bool} (hw : w ≠ [
 `0ⁱ1 0ʲ1` admits two identical nonempty ends separated by a nonempty gap exactly when `i < j`.
 The criterion also covers runs of length zero.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 4(i),
-printed p. 23 (PDF p. 58), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3,
+Exercise 4(i), p. 23 of Lecture 3 (PDF p. 58),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise poses only the classification; this slice criterion, which supplies distinguishing
 suffixes for it, is derived here. -/
 theorem two_marked_runs_mem_gappedBorder_iff (i j : ℕ) :
@@ -98,8 +101,8 @@ theorem two_marked_runs_mem_gappedBorder_iff (i j : ℕ) :
 /-- **Separated equal borders are not regular.** No finite-state DFA recognizes exactly the
 binary words `w ++ x ++ w` with `w` and `x` both nonempty.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 4(i), p.
-23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3,
+Exercise 4(i), p. 23 of Lecture 3 (PDF p. 58),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks whether the binary language with repeated ends and a nonempty gap is regular.
 Nonregularity is proved here. -/
@@ -117,8 +120,8 @@ theorem not_isRegular_gappedBorder : ¬ gappedBorder.IsRegular := by
 /-- **Reversed binary border with a gap.** A word starts with a nonempty `w`, continues with
 a nonempty `x`, and finishes with the letters of `w` in reverse order.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 4(j), p.
-23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3,
+Exercise 4(j), p. 23 of Lecture 3 (PDF p. 58),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The question specifies reversed ends with a nonempty gap over two letters. This definition
 encodes that language. -/
@@ -129,8 +132,8 @@ def gappedReverseBorder : Language Bool :=
 nonempty reversed border and a nonempty gap exactly when it consists of a bit `b`, a nonempty
 interior and another `b`: its endpoints agree and its length is at least three.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 4(j), p.
-23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3,
+Exercise 4(j), p. 23 of Lecture 3 (PDF p. 58),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks for a regularity classification of the binary reversed-border language. The
 endpoint-and-length characterization is proved here. -/
@@ -146,8 +149,8 @@ theorem mem_gappedReverseBorder_iff {s : List Bool} :
 /-- **Separated reversed borders are regular.** Some finite-state DFA recognizes the binary
 words `w ++ x ++ w.reverse` with neither `w` nor `x` empty.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3, Exercise 4(j), p.
-23 (PDF p. 58),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 3,
+Exercise 4(j), p. 23 of Lecture 3 (PDF p. 58),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks whether this binary reversed-border language is regular. The regularity proof
 is given here. -/
