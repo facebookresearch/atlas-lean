@@ -148,6 +148,17 @@ private lemma prime_factor_pos {p : ℕ} (hp : p.Prime) :
   exact ⟨sub_pos.mpr ((div_lt_one hp0).2 (by linarith)),
     sub_pos.mpr ((div_lt_one (sq_pos_of_pos hp0)).2 (by nlinarith))⟩
 
+/-- If `0 ≤ u i ≤ 1 / 2` for every `i ∈ s`, then
+`exp (-∑ i ∈ s, u i - 2 * ∑ i ∈ s, u i ^ 2) ≤ ∏ i ∈ s, (1 - u i)`. -/
+private lemma exp_neg_le_prod_one_sub {ι : Type*} {s : Finset ι} {u : ι → ℝ}
+    (h0 : ∀ i ∈ s, 0 ≤ u i) (h1 : ∀ i ∈ s, u i ≤ 1 / 2) :
+    Real.exp (-(∑ i ∈ s, u i) - 2 * ∑ i ∈ s, u i ^ 2) ≤ ∏ i ∈ s, (1 - u i) := by
+  have hpos (i : ι) (hi : i ∈ s) : 0 < 1 - u i := by linarith [h1 i hi]
+  rw [← Real.exp_log (Finset.prod_pos hpos), Real.exp_le_exp,
+    Real.log_prod fun i hi => (hpos i hi).ne']
+  simpa only [Finset.sum_sub_distrib, Finset.sum_neg_distrib, Finset.mul_sum] using
+    Finset.sum_le_sum fun i hi => log_one_sub_lower (h0 i hi) (h1 i hi)
+
 /-- Any limit of the normalized first-power product over a reduced class is positive. -/
 private lemma class_first_limit_pos {q : ℕ} [NeZero q] {a : ZMod q} (ha : IsUnit a) {C : ℝ}
     (hC : Tendsto (fun x : ℝ => Real.log x ^ (1 / (q.totient : ℝ)) *
@@ -159,30 +170,22 @@ private lemma class_first_limit_pos {q : ℕ} [NeZero q] {a : ZMod q} (ha : IsUn
   refine (Real.exp_pos (-B - 2 * U)).trans_le (ge_of_tendsto hC ?_)
   filter_upwards [eventually_ge_atTop (2 : ℝ)] with x hx
   let s := (Finset.range (⌊x⌋₊ + 1)).filter (fun p : ℕ => p.Prime ∧ (p : ZMod q) = a)
-  have hprime (p : ℕ) (hp : p ∈ s) : p.Prime := (Finset.mem_filter.mp hp).2.1
+  have hhalf (p : ℕ) (hp : p ∈ s) : 1 / (p : ℝ) ≤ 1 / 2 :=
+    div_le_div_of_nonneg_left (by norm_num) (by norm_num)
+      (by exact_mod_cast (Finset.mem_filter.mp hp).2.1.two_le)
+  have hprod := exp_neg_le_prod_one_sub (s := s) (u := fun p => 1 / (p : ℝ))
+    (fun p _ => by positivity) hhalf
+  have hsum : ∑ p ∈ s, (1 / (p : ℝ)) ^ 2 ≤ U := by
+    simpa only [div_pow, one_pow] using
+      ((Real.summable_one_div_nat_pow (p := 2)).mpr one_lt_two).sum_le_tsum s
+        (fun n _ => by positivity)
   have hlog : 0 < Real.log x := Real.log_pos (by linarith)
-  have hw : 0 < Real.log x ^ (1 / (q.totient : ℝ)) := Real.rpow_pos_of_pos hlog _
-  have hpos : 0 < ∏ p ∈ s, (1 - 1 / (p : ℝ)) :=
-    Finset.prod_pos fun p hp => (prime_factor_pos (hprime p hp)).1
-  have hsum : ∑ p ∈ s, (1 : ℝ) / (p : ℝ) ^ 2 ≤ U :=
-    (Real.summable_one_div_nat_pow.mpr one_lt_two).sum_le_tsum s (fun n _ => by positivity)
-  have hlogs : ∑ p ∈ s, (-((1 : ℝ) / p) - 2 * (1 / (p : ℝ) ^ 2)) ≤
-      ∑ p ∈ s, Real.log (1 - 1 / (p : ℝ)) := by
-    apply Finset.sum_le_sum
-    intro p hp
-    have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (hprime p hp).two_le
-    have hp0 : (0 : ℝ) < p := by linarith
-    have h := log_one_sub_lower (u := 1 / (p : ℝ)) (by positivity)
-      (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hp2)
-    rwa [div_pow, one_pow] at h
-  simp only [Finset.sum_sub_distrib, Finset.sum_neg_distrib, ← Finset.mul_sum] at hlogs
-  change Real.exp (-B - 2 * U) ≤ _ * ∏ p ∈ s, (1 - 1 / (p : ℝ))
-  rw [← Real.exp_log (mul_pos hw hpos), Real.exp_le_exp, Real.log_mul hw.ne' hpos.ne',
-    Real.log_rpow hlog, Real.log_prod fun p hp => (prime_factor_pos (hprime p hp)).1.ne']
   have hrecip := hB x hx
   change ∑ p ∈ s, (1 : ℝ) / p ≤ _ at hrecip
-  linarith [show 1 / (q.totient : ℝ) * Real.log (Real.log x) =
-    Real.log (Real.log x) / (q.totient : ℝ) by ring]
+  rw [Real.rpow_def_of_pos hlog, mul_one_div]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left hprod (Real.exp_pos _).le)
+  rw [← Real.exp_add, Real.exp_le_exp]
+  linarith
 
 /-- Any limit of the second-power product over a class is positive, by summability of `1 / p^2`. -/
 private lemma class_second_limit_pos {q : ℕ} {a : ZMod q} {D : ℝ}
@@ -193,29 +196,18 @@ private lemma class_second_limit_pos {q : ℕ} {a : ZMod q} {D : ℝ}
   let U : ℝ := ∑' n : ℕ, (1 : ℝ) / (n : ℝ) ^ 2
   refine (Real.exp_pos (-2 * U)).trans_le (ge_of_tendsto hD (Eventually.of_forall fun x => ?_))
   let s := (Finset.range (⌊x⌋₊ + 1)).filter (fun p : ℕ => p.Prime ∧ (p : ZMod q) = a)
-  have hprime (p : ℕ) (hp : p ∈ s) : p.Prime := (Finset.mem_filter.mp hp).2.1
-  have hpos : 0 < ∏ p ∈ s, (1 - 1 / (p : ℝ) ^ 2) :=
-    Finset.prod_pos fun p hp => (prime_factor_pos (hprime p hp)).2
+  have hhalf (p : ℕ) (hp : p ∈ s) : 1 / (p : ℝ) ^ 2 ≤ 1 / 2 := by
+    have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (Finset.mem_filter.mp hp).2.1.two_le
+    exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by nlinarith)
+  have hprod := exp_neg_le_prod_one_sub (s := s) (u := fun p => 1 / (p : ℝ) ^ 2)
+    (fun p _ => by positivity) hhalf
+  have hsq : ∑ p ∈ s, (1 / (p : ℝ) ^ 2) ^ 2 ≤ (∑ p ∈ s, 1 / (p : ℝ) ^ 2) / 2 := by
+    rw [Finset.sum_div]
+    exact Finset.sum_le_sum fun p hp =>
+      by nlinarith [hhalf p hp, show 0 ≤ 1 / (p : ℝ) ^ 2 by positivity]
   have hsum : ∑ p ∈ s, (1 : ℝ) / (p : ℝ) ^ 2 ≤ U :=
     (Real.summable_one_div_nat_pow.mpr one_lt_two).sum_le_tsum s (fun n _ => by positivity)
-  have hlogs : ∑ p ∈ s, -2 * (1 / (p : ℝ) ^ 2) ≤
-      ∑ p ∈ s, Real.log (1 - 1 / (p : ℝ) ^ 2) := by
-    apply Finset.sum_le_sum
-    intro p hp
-    let u : ℝ := 1 / (p : ℝ) ^ 2
-    have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (hprime p hp).two_le
-    have hu : 0 ≤ u := by positivity
-    have hu' : u ≤ 1 / 2 := by
-      dsimp [u]
-      rw [div_le_div_iff₀ (show (0 : ℝ) < (p : ℝ) ^ 2 by nlinarith) (by norm_num)]
-      nlinarith
-    have := log_one_sub_lower hu hu'
-    change -2 * u ≤ Real.log (1 - u)
-    nlinarith [mul_nonneg hu (sub_nonneg.mpr hu')]
-  rw [← Finset.mul_sum] at hlogs
-  change Real.exp (-2 * U) ≤ ∏ p ∈ s, (1 - 1 / (p : ℝ) ^ 2)
-  rw [← Real.exp_log hpos, Real.exp_le_exp,
-    Real.log_prod fun p hp => (prime_factor_pos (hprime p hp)).2.ne']
+  refine (Real.exp_le_exp.mpr ?_).trans hprod
   linarith
 
 /-- The character of a residue class modulo `2 ^ m` is read modulo `4`. -/
