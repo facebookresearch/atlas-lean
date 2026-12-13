@@ -121,14 +121,8 @@ private theorem quotient_reduce {G : Type*} [Group G] [Finite G] (N : Subgroup G
   have hcard : Nat.Coprime (Nat.card (N.map (mk' M))) (N.map (mk' M)).index := by
     rw [index_map_eq N (mk'_surjective M) (by rw [ker_mk']; exact hMleN)]
     exact hN.coprime_dvd_left (card_map_dvd N (mk' M))
-  have hdisj : ∀ K : Subgroup G, N.IsComplement' K → K ⊓ M = ⊥ := by
-    intro K hK
-    have hNK : N ⊓ K = ⊥ := disjoint_iff.mp hK.disjoint
-    apply le_bot_iff.mp
-    calc K ⊓ M ≤ N ⊓ K := le_inf (le_trans inf_le_right hMleN) inf_le_left
-      _ = ⊥ := hNK
-  have h₁' := map_isComplement N M K₁ hMleN hN (hdisj K₁ h₁) h₁
-  have h₂' := map_isComplement N M K₂ hMleN hN (hdisj K₂ h₂) h₂
+  have h₁' := map_isComplement N M K₁ hMleN hN (h₁.disjoint.mono_left hMleN).symm.eq_bot h₁
+  have h₂' := map_isComplement N M K₂ hMleN hN (h₂.disjoint.mono_left hMleN).symm.eq_bot h₂
   have hcomm : IsMulCommutative (N.map (mk' M)) := isMulComm_map N
   obtain ⟨gb, hgbmem, hgbeq⟩ := abelian_conj (N.map (mk' M)) hcard _ _ h₁' h₂'
   obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.mp hgbmem
@@ -179,13 +173,11 @@ private theorem card_sup_of_disjoint {G : Type*} [Group G] [Finite G] (M K : Sub
 private theorem subgroupOf_isComplement {G : Type*} [Group G] [Finite G] (M K L : Subgroup G)
     [M.Normal] (hML : M ≤ L) (hdisj : M ⊓ K = ⊥) (hsup : M ⊔ K = L) :
     (M.subgroupOf L).IsComplement' (K.subgroupOf L) := by
-  have hcardM : Nat.card (M.subgroupOf L) = Nat.card M := by
-    have := card_map_of_injective (K := M.subgroupOf L) L.subtype_injective
-    rwa [map_subgroupOf_eq_of_le hML, eq_comm] at this
+  have hcardM : Nat.card (M.subgroupOf L) = Nat.card M :=
+    Nat.card_congr (subgroupOfEquivOfLe hML).toEquiv
   have hKL : K ≤ L := by rw [← hsup]; exact le_sup_right
-  have hcardK : Nat.card (K.subgroupOf L) = Nat.card K := by
-    have := card_map_of_injective (K := K.subgroupOf L) L.subtype_injective
-    rwa [map_subgroupOf_eq_of_le hKL, eq_comm] at this
+  have hcardK : Nat.card (K.subgroupOf L) = Nat.card K :=
+    Nat.card_congr (subgroupOfEquivOfLe hKL).toEquiv
   apply isComplement'_of_card_mul_and_disjoint
   · rw [hcardM, hcardK, ← card_sup_of_disjoint M K hdisj, hsup]
   · rw [disjoint_iff, eq_bot_iff]
@@ -240,14 +232,8 @@ private theorem szcc_aux : ∀ n : ℕ, ∀ {G : Type u} [Group G] [Finite G] (N
     set K₁' : Subgroup G := K₁.map (MulAut.conj n₀).toMonoidHom with hK₁'def
     have h₁' : N.IsComplement' K₁' := conj_preserves_complement N K₁ h₁ n₀
     set L : Subgroup G := K₁' ⊔ M with hLdef
-    have hdisjOf : ∀ K : Subgroup G, N.IsComplement' K → M ⊓ K = ⊥ := by
-      intro K hK
-      have hNK : N ⊓ K = ⊥ := disjoint_iff.mp hK.disjoint
-      apply le_bot_iff.mp
-      calc M ⊓ K ≤ N ⊓ K := le_inf (le_trans inf_le_left hMleN) inf_le_right
-        _ = ⊥ := hNK
-    have hdisj₁ : M ⊓ K₁' = ⊥ := hdisjOf K₁' h₁'
-    have hdisj₂ : M ⊓ K₂ = ⊥ := hdisjOf K₂ h₂
+    have hdisj₁ : M ⊓ K₁' = ⊥ := (h₁'.disjoint.mono_left hMleN).eq_bot
+    have hdisj₂ : M ⊓ K₂ = ⊥ := (h₂.disjoint.mono_left hMleN).eq_bot
     have hMleL : M ≤ L := le_sup_right
     have hK₁'leL : K₁' ≤ L := le_sup_left
     have hsup₁ : M ⊔ K₁' = L := by rw [sup_comm]
@@ -262,15 +248,12 @@ private theorem szcc_aux : ∀ n : ℕ, ∀ {G : Type u} [Group G] [Finite G] (N
       Group.isSolvable_of_isSolvable_injective
         (f := (subgroupOfEquivOfLe hMleL).toMonoidHom) (subgroupOfEquivOfLe hMleL).injective
     -- coprimality in ↥L
-    have hcardM : Nat.card (M.subgroupOf L) = Nat.card M := by
-      have := card_map_of_injective (K := M.subgroupOf L) L.subtype_injective
-      rwa [map_subgroupOf_eq_of_le hMleL, eq_comm] at this
+    have hcardM : Nat.card (M.subgroupOf L) = Nat.card M :=
+      Nat.card_congr (subgroupOfEquivOfLe hMleL).toEquiv
     have hindexM : (M.subgroupOf L).index = Nat.card (K₁'.subgroupOf L) := hc₁.symm.index_eq_card
     have hcardK₁' : Nat.card (K₁'.subgroupOf L) = Nat.card K₁ := by
-      have h1 : Nat.card (K₁'.subgroupOf L) = Nat.card K₁' := by
-        have := card_map_of_injective (K := K₁'.subgroupOf L) L.subtype_injective
-        rwa [map_subgroupOf_eq_of_le hK₁'leL, eq_comm] at this
-      rw [h1, hK₁'def, card_map_of_injective (MulAut.conj n₀).injective]
+      rw [Nat.card_congr (subgroupOfEquivOfLe hK₁'leL).toEquiv, hK₁'def,
+        card_map_of_injective (MulAut.conj n₀).injective]
     have hcop : Nat.Coprime (Nat.card (M.subgroupOf L)) (M.subgroupOf L).index := by
       rw [hcardM, hindexM, hcardK₁', ← h₁.symm.index_eq_card]
       exact hN.coprime_dvd_left (Subgroup.card_dvd_of_le hMleN)

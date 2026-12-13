@@ -66,14 +66,17 @@ private theorem disjoint_punctured {G : Type*} [Group G] [Finite G] {H K : Subgr
   obtain ⟨hne, hx⟩ := mem_punctured.mp hx
   exact hne (Subgroup.disjoint_def.mp h hx (mem_punctured.mp hy).2)
 
+omit [Finite G] [IsSimpleGroup G] in
+/-- A Sylow `p`-subgroup contained in another Sylow `p`-subgroup is equal to it. -/
+private theorem sylow_eq_of_le {p : ℕ} {P Q : Sylow p G} (h : (P : Subgroup G) ≤ Q) : P = Q :=
+  Sylow.ext (P.maximal_isPGroup.eq_of_le Q.isPGroup h)
+
 omit [IsSimpleGroup G] in
 private theorem five_sylows_disjoint (hG : Nat.card G = 60) {P Q : Sylow 5 G} (hne : P ≠ Q) :
     Disjoint (P : Subgroup G) (Q : Subgroup G) := by
   let K := (P : Subgroup G) ⊓ (Q : Subgroup G)
   have hKP : K ≤ (P : Subgroup G) := inf_le_left
-  have hKQ : K ≤ (Q : Subgroup G) := inf_le_right
-  have hlt : K < (P : Subgroup G) := lt_of_le_of_ne hKP fun he ↦ hne (Sylow.ext
-    (Subgroup.eq_of_le_of_card_ge (he ▸ hKQ) (by rw [card_five_sylow hG, card_five_sylow hG])))
+  have hlt : K < (P : Subgroup G) := inf_lt_left.mpr fun h ↦ hne (sylow_eq_of_le h)
   have hd := Subgroup.card_dvd_of_le hKP
   have hcard := Subgroup.card_lt_of_lt hlt
   rw [card_five_sylow hG] at hd hcard
@@ -160,10 +163,7 @@ private theorem normalizer_index_five (hG : Nat.card G = 60) {P Q : Sylow 2 G}
   have hKP : K ≤ (P : Subgroup G) := inf_le_left
   have hKQ : K ≤ (Q : Subgroup G) := inf_le_right
   have hP := card_two_sylow hG P
-  have hQ := card_two_sylow hG Q
-  have hPQ : ¬ (P : Subgroup G) ≤ (Q : Subgroup G) := fun h ↦
-    hne (Sylow.ext (Subgroup.eq_of_le_of_card_ge h (by omega)))
-  have hKlt := Subgroup.card_lt_of_lt (lt_of_le_of_ne hKP fun h ↦ hPQ (h ▸ hKQ))
+  have hKlt := Subgroup.card_lt_of_lt (inf_lt_left.mpr fun h ↦ hne (sylow_eq_of_le h) : K < P)
   have hd := Subgroup.card_dvd_of_le hKP
   have hKbot : K ≠ ⊥ := fun h ↦ hn (disjoint_iff.mpr h)
   have hK1 : Nat.card K ≠ 1 := fun h ↦ hKbot (Subgroup.card_eq_one.mp h)
@@ -173,7 +173,7 @@ private theorem normalizer_index_five (hG : Nat.card G = 60) {P Q : Sylow 2 G}
   have hPN : (P : Subgroup G) ≤ N := le_intersection_normalizer hKP (hcomm P)
   have hQN : (Q : Subgroup G) ≤ N := le_intersection_normalizer hKQ (hcomm Q)
   have hNlt := Subgroup.card_lt_of_lt (lt_of_le_of_ne hPN fun he ↦
-    hne (Sylow.ext (Subgroup.eq_of_le_of_card_ge (he ▸ hQN) (by omega)).symm))
+    hne (sylow_eq_of_le (he ▸ hQN)).symm)
   have hNtop : N ≠ ⊤ := by
     intro he
     have := Subgroup.normalizer_eq_top_iff.mp he
