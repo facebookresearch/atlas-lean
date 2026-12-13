@@ -36,12 +36,12 @@ def fits (P H : Matrix I I ℝ) (z : ℝ) := (∀ j,H j j=1) ∧
   ∀ i j,i≠j → H i j=z*(P*H) i j
 
 /-- **The only discounted first-hit ambiguity is a common change of holding clock.**
-Suppose the observed entries are at most one and fit a nonnegative stochastic reference
-at a discount strictly between zero and one. A second stochastic table at a second discount
-fits precisely when its discounted identity-minus-transition matrix agrees with
-the reference after normalization by one minus the discount. At a known discount this
-identifies the whole transition table. No irreducibility or invertibility of the original
-walk is needed; the observed hit table itself is invertible.
+On a finite state set, suppose the observed entries are at most one and fit a nonnegative
+stochastic reference at a discount strictly between zero and one. A second stochastic table at a
+second discount fits precisely when its discounted identity-minus-transition matrix agrees with
+the reference after normalization by one minus the discount. At a known discount this identifies
+the whole transition table. No irreducibility or invertibility of the original walk is needed;
+the observed hit table itself is invertible.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walks and hitting times, pp. 35–37. Vadhan describes finite transition tables and
