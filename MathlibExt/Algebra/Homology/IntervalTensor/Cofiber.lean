@@ -25,20 +25,14 @@ variable {R : Type u} [CommRing R] (C : ChainComplex (ModuleCat.{u} R) ℕ)
 
 private abbrev arrow := biprod.lift (𝟙 C) (-𝟙 C)
 
-private lemma arrow_inr : arrow C ≫ homotopyCofiber.inr (arrow C) =
-    cylinder.ι₀ C - cylinder.ι₁ C := by
-  have e : arrow C = biprod.inl - biprod.inr :=
-    biprod.hom_ext _ _ (by simp [arrow]) (by simp [arrow])
-  exact (congrArg (· ≫ homotopyCofiber.inr (arrow C)) e).trans (sub_comp ..)
-
-private def cofiberTrack : Homotopy (cylinder.ι₀ C) (cylinder.ι₁ C) :=
-  Homotopy.equivSubZero.symm ((Homotopy.ofEq (arrow_inr C).symm).trans
-    (homotopyCofiber.inrCompHomotopy (arrow C) (fun j => ⟨j + 1, rfl⟩)))
+private abbrev cofiberTrack := cylinder.homotopy₀₁ C (fun j => ⟨j + 1, rfl⟩)
 
 private lemma cofiberTrack_hom (i : ℕ) :
     (cofiberTrack C).hom i (i + 1) = cylinder.inlX C i (i + 1) rfl := by
-  simp [cofiberTrack, Homotopy.equivSubZero,
-    homotopyCofiber.inrCompHomotopy_hom (arrow C) _ i (i + 1) rfl]
+  simp [cofiberTrack, cylinder.homotopy₀₁, cylinder.πCompι₀Homotopy,
+    cylinder.πCompι₀Homotopy.nullHomotopy,
+    Homotopy.equivSubZero, Homotopy.nullHomotopy', cylinder.ι₁, Category.assoc, Homotopy.ofEq,
+    Homotopy.trans, Homotopy.nullHomotopy]
 
 private def forward : tensor R C ⟶ C.cylinder := assemble (cofiberTrack C).symm
 private def back : C.cylinder ⟶ tensor R C :=

@@ -38,10 +38,10 @@ def boundary : ∀ n, cells R (n + 1) ⟶ cells R n
 Over a commutative ring $R$, take two vertices in degree zero and one oriented edge in degree
 one. The boundary of the edge is the second vertex minus the first. All higher terms vanish.
 
-Source: Posed as an exercise in Allen Hatcher,
+Source: Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.B, Exercise 2, printed p. 280, for the integral interval. The coefficient ring is generalized
-here. -/
+§3.B, Exercise 2, printed p. 280, specifies the integral interval in the exercise posing the
+chain-map correspondence. The coefficient-ring version is derived here. -/
 abbrev interval : ChainComplex (ModuleCat.{u} R) ℕ :=
   ChainComplex.of (cells R) (boundary R) (fun n => by change (0 : _ ⟶ _) ≫ _ = 0; simp)
 

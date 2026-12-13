@@ -31,9 +31,10 @@ With boundary $v_1-v_0$, inserting the edge in the first tensor factor gives a d
 operator satisfying $dH+Hd=i_1-i_0$. It is a homotopy from the last inclusion to the first
 in the convention $f-g=dH+Hd$. Its component sends $c$ to $e\otimes c$ without a minus sign.
 
-Source: Posed as an exercise in Allen Hatcher,
+Source: The integral correspondence is posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.B, Exercise 2, printed p. 280. The stated orientation records the sign convention explicitly. -/
+§3.B, Exercise 2, printed p. 280. Taking the identity on the interval tensor gives the edge
+homotopy; the coefficient-ring version is derived here. -/
 @[no_expose] def track : Homotopy (endpoint C true) (endpoint C false) where
   hom := edgeAt C
   zero i j h := by
