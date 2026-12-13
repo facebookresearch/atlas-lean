@@ -44,6 +44,9 @@ question of Erdős Problem 673 in its fixed-threshold formulation.
 * Gérald Tenenbaum, *Introduction to Analytic and Probabilistic Number Theory*, Cambridge
   Studies in Advanced Mathematics **46**, Cambridge University Press (1995), p. 397,
   cited by Luca and Manape for the rough-number estimate.
+
+Source: T. F. Bloom, Erdős Problems, Problem #673, https://www.erdosproblems.com/673 (status
+PROVED). UnsolvedMath record UM-30006977 (`EP-673`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

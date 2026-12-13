@@ -53,21 +53,29 @@ theorem integrable_heatKernel_exp_abs {t : ℝ} (ht : 0 < t) (c : ℝ) :
   rw [he]
   ring
 
+/-- For continuous `f`, the product of the time-one Gaussian with `f (z - s * y)` is
+a.e. strongly measurable in `y`. -/
+private theorem aestronglyMeasurable_heatKernel_mul_affine {f : ℝ → ℝ} (hf : Continuous f)
+    (z s : ℝ) : AEStronglyMeasurable (fun y => heatKernel ℝ 1 y * f (z - s * y)) :=
+  ((heatKernel_contDiff 1).continuous.mul
+    (hf.comp (continuous_const.sub (continuous_const.mul continuous_id)))).aestronglyMeasurable
+
+/-- If `|a| ≤ A * exp (c * |y|)`, then the time-one Gaussian times `a` has norm at most
+`heatKernel ℝ 1 y * exp (c * |y|) * A`. -/
+private theorem norm_heatKernel_mul_le {a A c y : ℝ} (ha : |a| ≤ A * exp (c * |y|)) :
+    ‖heatKernel ℝ 1 y * a‖ ≤ heatKernel ℝ 1 y * exp (c * |y|) * A := by
+  rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (heatKernel_pos one_pos y)]
+  linarith [mul_le_mul_of_nonneg_left ha (heatKernel_pos one_pos y).le]
+
 /-- Affine rescaling preserves integrability against the time-one Gaussian. -/
 theorem integrable_heatKernel_mul_affine {f : ℝ → ℝ} (hf : Continuous f)
     (hg : HasExpGrowth f) (z s : ℝ) :
     Integrable (fun y => heatKernel ℝ 1 y * f (z - s * y)) := by
   obtain ⟨A, c, _, _, h⟩ := hg.affine_bound |z| |s|
   apply ((integrable_heatKernel_exp_abs one_pos c).mul_const A).mono'
-    (((heatKernel_contDiff 1).continuous.mul
-      (hf.comp (continuous_const.sub (continuous_const.mul continuous_id)))).aestronglyMeasurable)
+    (aestronglyMeasurable_heatKernel_mul_affine hf z s)
   filter_upwards with y
-  change ‖heatKernel ℝ 1 y * f (z - s * y)‖ ≤ _
-  rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (heatKernel_pos one_pos y)]
-  calc
-    _ ≤ heatKernel ℝ 1 y * (A * exp (c * |y|)) :=
-      mul_le_mul_of_nonneg_left (h z s y le_rfl le_rfl) (heatKernel_pos one_pos y).le
-    _ = _ := by ring
+  exact norm_heatKernel_mul_le (h z s y le_rfl le_rfl)
 
 /-- Positive-time convolution is integrable for exponentially growing measurable data. -/
 theorem integrable_heatKernel_mul_of_exp_growth {f : ℝ → ℝ}
@@ -126,19 +134,14 @@ theorem heatSolution_tendsto_zero_of_exp_growth {f : ℝ → ℝ} (hf : Continuo
       (fun y => (heatKernel ℝ 1 y * exp (c * |y|)) * A) ?_ ?_
       ((integrable_heatKernel_exp_abs one_pos c).mul_const A) ?_
     · filter_upwards with t
-      exact ((heatKernel_contDiff 1).continuous.mul
-        (hf.comp (continuous_const.sub (continuous_const.mul continuous_id)))).aestronglyMeasurable
+      exact aestronglyMeasurable_heatKernel_mul_affine hf x (sqrt t)
     · filter_upwards [Metric.ball_mem_nhds (0 : ℝ) (by norm_num : (0 : ℝ) < 1)] with t ht
       have ht' : |t| < 1 := by simpa only [Metric.mem_ball, Real.dist_eq, sub_zero] using ht
       have hs : |sqrt t| ≤ 1 := by
         rw [abs_of_nonneg (sqrt_nonneg _)]
         exact sqrt_le_one.mpr ((le_abs_self t).trans ht'.le)
       filter_upwards with y
-      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (heatKernel_pos one_pos y)]
-      calc
-        _ ≤ heatKernel ℝ 1 y * (A * exp (c * |y|)) :=
-          mul_le_mul_of_nonneg_left (h x (sqrt t) y le_rfl hs) (heatKernel_pos one_pos y).le
-        _ = _ := by ring
+      exact norm_heatKernel_mul_le (h x (sqrt t) y le_rfl hs)
     · filter_upwards with y
       have hc : ContinuousAt (fun t : ℝ => heatKernel ℝ 1 y * f (x - sqrt t * y)) 0 :=
         continuousAt_const.mul (hf.continuousAt.comp
@@ -156,10 +159,6 @@ private theorem hasDerivAt_rescaled_growth {f : ℝ → ℝ} (hf : ContDiff ℝ 
     HasDerivAt (fun z => ∫ y, heatKernel ℝ 1 y * f (z - sqrt t * y))
       (∫ y, heatKernel ℝ 1 y * deriv f (x - sqrt t * y)) x := by
   obtain ⟨A, c, _, _, h⟩ := hdg.affine_bound (|x| + 1) |sqrt t|
-  have hfc (z : ℝ) : Continuous (fun y => f (z - sqrt t * y)) :=
-    hf.continuous.comp (continuous_const.sub (continuous_const.mul continuous_id))
-  have hdc (z : ℝ) : Continuous (fun y => deriv f (z - sqrt t * y)) :=
-    hf.continuous_deriv_one.comp (continuous_const.sub (continuous_const.mul continuous_id))
   refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun z y => heatKernel ℝ 1 y * f (z - sqrt t * y))
     (F' := fun z y => heatKernel ℝ 1 y * deriv f (z - sqrt t * y))
@@ -168,19 +167,15 @@ private theorem hasDerivAt_rescaled_growth {f : ℝ → ℝ} (hf : ContDiff ℝ 
     (integrable_heatKernel_mul_affine hf.continuous hg x (sqrt t)) ?_ ?_
     ((integrable_heatKernel_exp_abs one_pos c).mul_const A) ?_).2
   · exact Eventually.of_forall (fun z =>
-      ((heatKernel_contDiff 1).continuous.mul (hfc z)).aestronglyMeasurable)
-  · exact ((heatKernel_contDiff 1).continuous.mul (hdc x)).aestronglyMeasurable
+      aestronglyMeasurable_heatKernel_mul_affine hf.continuous z (sqrt t))
+  · exact aestronglyMeasurable_heatKernel_mul_affine hf.continuous_deriv_one x (sqrt t)
   · filter_upwards with y z hz
     have hz' : |z - x| < 1 := by simpa only [Metric.mem_ball, Real.dist_eq] using hz
     have hzR : |z| ≤ |x| + 1 := by
       have hh := abs_add_le (z - x) x
       rw [sub_add_cancel] at hh
       linarith
-    rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (heatKernel_pos one_pos y)]
-    calc
-      _ ≤ heatKernel ℝ 1 y * (A * exp (c * |y|)) :=
-        mul_le_mul_of_nonneg_left (h z (sqrt t) y hzR le_rfl) (heatKernel_pos one_pos y).le
-      _ = _ := by ring
+    exact norm_heatKernel_mul_le (h z (sqrt t) y hzR le_rfl)
   · filter_upwards with y z _
     simpa using! (((hf.differentiable (by norm_num)) (z - sqrt t * y)).hasDerivAt.comp z
       ((hasDerivAt_id' z).sub_const (sqrt t * y))).const_mul (heatKernel ℝ 1 y)
