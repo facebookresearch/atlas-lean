@@ -13,6 +13,7 @@ and the exponential growth rate $\lim_{r\to\infty}\beta_{F,S}(r)^{1/r}$ equals $
 Statement prerequisites:
 
 - [Groups of exponential growth](../../branch-and-thompson-groups/amenability-and-growth-of-branch-groups/has-exponential-growth.md)
+- [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Growth function of a generating family](../../growth-of-groups/growth.md)
 - [Free group](../../../../GroupTheory/free-groups/free-group.md)
 
