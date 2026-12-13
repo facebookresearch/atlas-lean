@@ -18,10 +18,10 @@ import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects
 # Actual boundedness of the native Ind tensor total complex
 
 This module proves `actual_bounded_tensor_source`: the native signed total
-complex of two bounded Ind complexes is literally bounded, with the sum of
-the input bounds. The per-degree argument shows every total summand is a zero object
-in degrees n < a₁ + a₂ or n > b₁ + b₂, using additivity of the
-curried tensor in each variable.
+complex of two bounded Ind complexes is literally bounded. If the inputs vanish outside
+[a₁, b₁] and [a₂, b₂], the per-degree argument shows every total summand is a zero object
+in degrees n < a₁ + a₂ or n > b₁ + b₂, using additivity of the curried tensor in each
+variable.
 
 Source: D'Agnolo--Kashiwara, arXiv:1311.2374v2, Sections 2.2, 3.2--3.3 and 4.4;
 Kashiwara--Schapira, Ind-sheaves and Categories and Sheaves.
@@ -42,7 +42,8 @@ local instance sourceAbelianPreadditive (k : Type) [Field k] (X : TopCat.{0})
 
 attribute [local instance] tensorAbelianPreadditive
 
-/-- A zero Ind object stays zero after applying the curried tensor on the left. -/
+/-- A zero Ind object stays zero after applying the curried tensor on the left, under the
+standing `TensorCochainSource` assumption. -/
 private theorem tensorApp_isZero_of_left_isZero (k : Type) [Field k] (X : TopCat.{0})
     [CompactSheafSource k X]
     [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
@@ -53,7 +54,8 @@ private theorem tensorApp_isZero_of_left_isZero (k : Type) [Field k] (X : TopCat
   CategoryTheory.Limits.IsZero.obj
     (CategoryTheory.Functor.map_isZero (tensorCurried k X S D) hA) B
 
-/-- A zero Ind object stays zero after applying the curried tensor on the right. -/
+/-- A zero Ind object stays zero after applying the curried tensor on the right, under the
+standing `TensorCochainSource` assumption. -/
 private theorem tensorApp_isZero_of_right_isZero (k : Type) [Field k] (X : TopCat.{0})
     [CompactSheafSource k X]
     [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
