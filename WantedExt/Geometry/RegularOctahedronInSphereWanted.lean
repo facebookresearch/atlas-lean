@@ -23,9 +23,7 @@ open MathlibExt.Geometry.PlatonicClassificationWanted.Geometry.PlatonicClassific
 polytope `P` when both are vertices of `P`, they are distinct, the segment between them
 (the convex hull of `{x, y}`) is an exposed face of `P`, and that segment is one-dimensional.
 
-The dimension is counted affinely: `vectorSpan` spans differences, so by
-`affineSpan_convexHull` and `vectorSpan_pair` the span is `ℝ ∙ (x -ᵥ y)`, of rank one for
-`x ≠ y`. -/
+The dimension is counted affinely: `vectorSpan` spans differences. -/
 def IsEdge (P : ConvexPolytope 3) (x y : E 3) : Prop :=
   x ∈ P.vertices ∧ y ∈ P.vertices ∧ x ≠ y ∧
     P.IsFace (convexHull ℝ ({x, y} : Set (E 3))) ∧
@@ -38,8 +36,7 @@ the endpoints of three mutually perpendicular diameters of `S`: for some orthono
 the vertices are `c ± (D / 2) • u i`. Its edge length `a` satisfies `D ^ 2 = 2 * a ^ 2`.
 
 Regularity is flag-transitive `ConvexPolytope.IsRegular`; affine dimensions are
-`Module.finrank ℝ (vectorSpan ℝ ·)`, zero on singletons since `vectorSpan` spans differences
-(cf. `vectorSpan_singleton`).
+`Module.finrank ℝ (vectorSpan ℝ ·)`.
 
 Source: Euclid, _Elements_, Book XIII, Proposition 14
 (https://mathcs.clarku.edu/~djoyce/elements/bookXIII/propXIII14.html), construction and D. E.
