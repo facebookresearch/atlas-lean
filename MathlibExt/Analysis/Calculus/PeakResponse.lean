@@ -11,7 +11,7 @@ module
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Topology.Algebra.Group.Order
 
 /-!
 # First-order response of a compact maximum and the complex uniform norm
@@ -169,11 +169,6 @@ theorem norm_response_moving (f g : C(X, ℂ)) {d : ℝ}
   rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg (ht n).le,
     norm_sub_rev, mul_comm]
 
-private lemma neg_cross : Tendsto (fun t : ℝ ↦ -t) (𝓝[<] 0) (𝓝[>] 0) := by
-  have below : ∀ᶠ t : ℝ in 𝓝[<] 0, t < 0 := self_mem_nhdsWithin
-  refine tendsto_nhdsWithin_iff.mpr ⟨?_, below.mono fun _ ht ↦ neg_pos.mpr ht⟩
-  simpa only [neg_zero] using ((continuous_neg.tendsto (0:ℝ)).mono_left nhdsWithin_le_nhds)
-
 /-- **A two-sided uniform-norm derivative exists when all norming phases give the same slope.**
 For continuous complex functions $f,g$ on a nonempty compact space, the real function
 $t\mapsto\|f+tg\|_\infty$ has derivative $d$ at zero if and only if
@@ -195,11 +190,12 @@ theorem norm_deriv_iff (f g : C(X, ℂ)) (d : ℝ) :
     constructor
     · intro h
       have rev : Tendsto (fun t : ℝ ↦ -t) (𝓝[>] 0) (𝓝[<] 0) := by
-        have above : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
-        refine tendsto_nhdsWithin_iff.mpr ⟨?_, above.mono fun _ ht ↦ neg_neg_of_pos ht⟩
-        simpa only [neg_zero] using ((continuous_neg.tendsto (0:ℝ)).mono_left nhdsWithin_le_nhds)
+        simpa only [neg_zero] using (tendsto_neg_nhdsGT (a := (0 : ℝ)))
       exact (h.neg.comp rev).congr fun t ↦ by simpa using (opposite g (-t)).symm
-    · intro h; have H := h.neg.comp neg_cross
+    · intro h
+      have rev : Tendsto (fun t : ℝ ↦ -t) (𝓝[<] 0) (𝓝[>] 0) := by
+        simpa only [neg_zero] using (tendsto_neg_nhdsLT (a := (0 : ℝ)))
+      have H := h.neg.comp rev
       simpa only [Function.comp_def, opposite, neg_neg] using H
   rw [sides, flip, norm_right_iff, norm_right_iff]
   constructor
