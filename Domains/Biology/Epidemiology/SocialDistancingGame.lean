@@ -43,8 +43,8 @@ payoff from `t` on: the cost of distancing while susceptible, and `V_I` at infec
 * `infectionHazard`, `escapeProb`, `susceptiblePayoffRate`: the hazard, the escape from infection
   `P(t) = exp (-∫₀ᵗ hazard)` and the payoff rate `-κ + hazard · V_I` of the susceptible state.
 * `infectedValue`, `susceptibleValue`: the values `V_I` and `V_S`.
-* `IsAdmissibleInvestment`, `IsBestInvestment`: the investments with finite expected cost, and the
-  best responses to a given prevalence.
+* `IsAdmissibleInvestment`, `IsBestInvestment`: the investments with finite expected cost, for a
+  nonnegative hazard, and the best responses to a given prevalence.
 * `valueAtStake`, `distancingLoss`: `Δ(t) = b (I(t) / N) (V_S(t) - V_I)` and the instantaneous
   expected loss `k + β(k) Δ`.
 * `IsDistancingEpidemic`, `IsDistancingNash`, `IsSubgamePerfectDistancing`: the epidemic under a
@@ -75,16 +75,18 @@ payoff from `t` on: the cost of distancing while susceptible, and `V_I` at infec
   hazard vanishes after `t_f`.
 * **Admissible investments** are measurable and nonnegative on `[0, ∞)`, with
   `∫₀^∞ P(t) κ(t) dt < ∞`. For a nonnegative hazard, `P(t)` is the probability of being still
-  susceptible at `t`, so this is the expected cost of distancing; `∫₀^∞ P(t) hazard(t) dt ≤ 1`, so
-  the expected payoff `V_S(0)` is finite. Only values at times `t ≥ 0` enter the definitions.
+  susceptible at `t`, so this is the expected cost of distancing; `∫₀^∞ P(t) hazard(t) dt ≤ 1` (by
+  `ProbabilityTheory.integral_mul_exp_neg_integral` on every `[0, T]`), so the expected payoff
+  `V_S(0)` is finite. Only values at times `t ≥ 0` enter the definitions.
 * **The loss.** `distancingLoss β Δ` is defined for every real `Δ`, and the minimizers are
   characterized without a sign condition on `Δ`; with `V_S ≥ V_I` and `I ≥ 0`, as on the page,
   `Δ ≥ 0`. The relative risk is asked to be nonnegative, as in the reference; `β ≤ 1` on
   `[0, ∞)` follows from `β(0) = 1` and monotonicity.
-* **Proof of the pointwise best response.** Replacing `κ` by `k` on `[t₀, t₀ + ε)` changes `V_S(0)`
-  by `P(t₀)` times the change of `V_S(t₀)`. At Lebesgue points of the contact rate `b I / N`, of
-  the hazard and of the payoff density, this change divided by `ε` tends to
-  `P(t₀) (κ(t₀) + β(κ(t₀)) Δ(t₀) - k - β(k) Δ(t₀))`, which is `≤ 0` when `κ` is a best response.
+* **Proof of the pointwise best response** (`IsBestInvestment.ae_isMinOn_distancingLoss`).
+  Replacing `κ` by `k` on `[t₀, t₀ + ε)` changes `V_S(0)` by `P(t₀)` times the change of `V_S(t₀)`.
+  At Lebesgue points of the contact rate `b I / N`, of the hazard and of the payoff density, this
+  change divided by `ε` tends to `P(t₀) (κ(t₀) + β(κ(t₀)) Δ(t₀) - k - β(k) Δ(t₀))`, which is `≤ 0`
+  when `κ` is a best response.
 * **Units.** The reference works with time in disease generations `γ t`, costs in units of `c_I`
   and populations scaled by `β / γ`, and writes the transmission as `σ(c̄) β X Y` for the numbers
   `X` and `Y` of susceptible and infected people; here `b = β N`.
@@ -152,7 +154,7 @@ distancing in response to an epidemic", PLoS Computational Biology 6 (2010), e10
 Social Distancing Game", which is stated there as the prevalence of the epidemic under the
 population strategy, through which the values of an individual depend on that strategy. -/
 structure IsPrevalenceCourse (I : ℝ → ℝ) : Prop where
-  /-- The prevalence is nonnegative. -/
+  /-- The prevalence is nonnegative on $[0, \infty)$. -/
   nonneg : ∀ t, 0 ≤ t → 0 ≤ I t
   /-- The prevalence is integrable on bounded intervals. -/
   integrableOn : ∀ T, IntegrableOn I (Ioc 0 T)
@@ -234,9 +236,10 @@ distancing. -/
 structure IsAdmissibleInvestment : Prop where
   /-- The investment is measurable on $(0, \infty)$, up to a null set. -/
   aemeasurable : AEMeasurable κ (volume.restrict (Ioi 0))
-  /-- The investment is nonnegative. -/
+  /-- The investment is nonnegative on $[0, \infty)$. -/
   nonneg : ∀ t, 0 ≤ t → 0 ≤ κ t
-  /-- The expected cost of distancing is finite. -/
+  /-- The expected cost of distancing is finite, for a nonnegative hazard:
+  $t \mapsto P(t) \kappa(t)$ is integrable on $(0, \infty)$. -/
   integrableOn : IntegrableOn (fun t => P.escapeProb β I κ t * κ t) (Ioi 0)
 
 /-- **Best response.** For parameters $P$, a relative risk $\beta$ and a prevalence $I$, an
@@ -750,8 +753,9 @@ let $\beta$ be a relative risk (`IsRelativeRisk`) and $I$ an epidemic course
 (`IsPrevalenceCourse`), and let $\kappa$ be a best response to $I$ (`IsBestInvestment`). Then at
 almost every time $t > 0$, $\kappa(t)$ minimizes the instantaneous expected loss
 $k \mapsto k + \beta(k) \Delta(t)$ (`distancingLoss`) over $k \ge 0$, where
-$\Delta(t) = b (I(t) / N) (V_S(t) - V_I)$ (`valueAtStake`) and $V_S$ is the value of the
-susceptible state under $\kappa$ (`susceptibleValue`).
+$\Delta(t) = b (I(t) / N) (V_S(t) - V_I)$ (`valueAtStake`), $V_S$ is the value of the
+susceptible state under $\kappa$ (`susceptibleValue`) and $V_I$ is the value of the infected state
+(`infectedValue`).
 
 Source's version: if $c^*$ is a subgame perfect equilibrium, then $c^*(V_S, I)$ maximizes
 $-(1 + V_S) \sigma(c) I - c$ over $c \ge 0$ when the population strategy is $\bar c = c^*$
@@ -1248,8 +1252,8 @@ structure IsDistancingEpidemic (P : DistancingGameParams) (β : ℝ → ℝ) (κ
   /-- Removed individuals accumulate at rate $g I$. -/
   hasDerivAt_removed : ∀ t, 0 ≤ t → HasDerivAt R (P.removal * I t) t
 
-/-- **A constant investment gives the Kermack–McKendrick system.** For parameters $P$, a relative
-risk $\beta$ and a constant population investment $k$, $(S, I, R)$ is the epidemic under $k$
+/-- **A constant investment gives the Kermack–McKendrick system.** For parameters $P$, a function
+$\beta$ and a constant population investment $k$, $(S, I, R)$ is the epidemic under $k$
 (`IsDistancingEpidemic`) exactly when it solves the Kermack–McKendrick SIR system with
 transmission rate $b \beta(k)$, removal rate $g$ and population size $N$ (`SIR.IsSolution`).
 
@@ -1297,8 +1301,9 @@ let $\beta$ be a relative risk (`IsRelativeRisk`), and let the feedback strategy
 be a Nash equilibrium along $(S, I, R)$ (`IsDistancingNash`) whose prevalence $I$ is an epidemic
 course (`IsPrevalenceCourse`). Then at almost every time $t > 0$, $\kappa^\star(S(t), I(t))$
 minimizes $k \mapsto k + \beta(k) \Delta(t)$ (`distancingLoss`) over $k \ge 0$, where
-$\Delta(t) = b (I(t) / N) (V_S(t) - V_I)$ (`valueAtStake`) for the investment
-$t \mapsto \kappa^\star(S(t), I(t))$.
+$\Delta(t) = b (I(t) / N) (V_S(t) - V_I)$ (`valueAtStake`), with $V_S$ the value of the
+susceptible state (`susceptibleValue`) for the investment $t \mapsto \kappa^\star(S(t), I(t))$ and
+$V_I$ the value of the infected state (`infectedValue`).
 
 Source's version: if $c^*$ is a subgame perfect equilibrium, then $c^*(V_S, I)$ maximizes
 $-(1 + V_S) \sigma(c) I - c$ over $c \ge 0$ when the population strategy is $\bar c = c^*$

@@ -80,8 +80,8 @@ example : IsMinOn (distancingLoss sourceRisk 0) (Ici 0) 0 :=
   (isMinOn_distancingLoss_iff isRelativeRisk_sourceRisk hasDerivWithinAt_sourceRisk 0
     le_rfl).2 (Or.inl ⟨rfl, by norm_num⟩)
 
-/-- At the threshold `Δ = 1/10`, where `-σ'(0) Δ = 1`, the best investment is still `0`, and it is
-the only one. -/
+/-- At the threshold `Δ = 1/10`, where `-σ'(0) Δ = 1`, every minimizer is `0`: the best investment
+is still `0`. -/
 example (k : ℝ) (hk : 0 ≤ k) (hmin : IsMinOn (distancingLoss sourceRisk (1 / 10)) (Ici 0) k) :
     k = 0 :=
   (eq_zero_iff_of_isMinOn_distancingLoss isRelativeRisk_sourceRisk strictConvexOn_sourceRisk
