@@ -2,13 +2,6 @@
 
 Let $A$ be a unique factorization domain with field of fractions $F$, and regard $A[X]$ as a subring of $F[X]$. Every $f \in F[X]$ can be written as $f = c \cdot f_1$ with $c \in F$ and $f_1 \in A[X]$ a primitive polynomial. The constant $c$ is determined by $f$ up to multiplication by a unit of $A$: if also $f = c' \cdot f_1'$ with $c' \in F$ and $f_1' \in A[X]$ primitive, then $c' = uc$ for some unit $u$ of $A$. Moreover $f$ lies in $A[X]$ if and only if $c$ lies in $A$.
 
-## Depends on
-
-- [Primitive polynomial](primitive-polynomial.md)
-- [Field](../../../Algebra/rings-and-fields/field.md)
-- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-- [Subring containing the identity](../../../Algebra/rings-and-fields/subring-with-identity.md)
-
 ## Remarks
 
 - Mathlib states a decomposition of this kind for polynomials with coefficients in the ring itself, over a commutative ring $R$ with a normalized gcd structure: every $p \in R[X]$ is the constant polynomial with value the content of $p$, the gcd of its coefficients, times the primitive part of $p$ ([Polynomial.eq_C_content_mul_primPart](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Content.lean#L228 "Polynomial.eq_C_content_mul_primPart")), and the primitive part is primitive ([Polynomial.isPrimitive_primPart](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Content.lean#L236 "Polynomial.isPrimitive_primPart")).
