@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Convex.Gauge
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
+import MathlibExt.Topology.TDA.PersistenceModule
 
 /-!
 # A sharp Hausdorff bound for Minkowski functionals
@@ -111,29 +112,11 @@ theorem sharp_intervals {r d : ℝ} (hr : 0 < r) (hd : 0 ≤ d) :
     hausdorffDist S T = d ∧ |gauge S 1 - gauge T 1| = d / (r * (r + d)) := by
   intro S T
   have hrd : 0 < r + d := by positivity
-  have memS (x : ℝ) : x ∈ S ↔ -r ≤ x ∧ x ≤ r := by simp [S, Real.closedBall_eq_Icc]
-  have memT (x : ℝ) : x ∈ T ↔ -(r+d) ≤ x ∧ x ≤ r+d := by simp [T, Real.closedBall_eq_Icc]
   constructor
-  · apply le_antisymm
-    · refine hausdorffDist_le_of_mem_dist hd (fun x hx => ⟨x, closedBall_subset_closedBall
-        (by linarith : r ≤ r + d) hx, (dist_self x).le.trans hd⟩) ?_
-      intro x hx; obtain ⟨hl, hu⟩ := (memT x).mp hx
-      rcases lt_or_ge x (-r) with h | h
-      · exact ⟨-r, (memS _).mpr ⟨le_rfl, by linarith⟩, by rw [Real.dist_eq, abs_le]; constructor <;>
-          linarith⟩
-      by_cases hh : x ≤ r
-      · exact ⟨x, (memS _).mpr ⟨h, hh⟩, by simpa using hd⟩
-      · exact ⟨r, (memS _).mpr ⟨by linarith, le_rfl⟩, by rw [Real.dist_eq, abs_le]; constructor <;>
-          linarith⟩
-    · have hS : S.Nonempty := ⟨0, mem_closedBall_self hr.le⟩
-      have hT : r + d ∈ T := (memT _).mpr ⟨by linarith, le_rfl⟩
-      have h := infDist_le_hausdorffDist_of_mem hT (hausdorffEDist_ne_top_of_nonempty_of_bounded
-        ⟨_, hT⟩ hS isBounded_closedBall isBounded_closedBall)
-      rw [hausdorffDist_comm] at h
-      refine le_trans ((le_infDist (x := r + d) hS).mpr ?_) h
-      intro y hy
-      rw [Real.dist_eq]
-      exact le_trans (by linarith [((memS y).mp hy).2]) (le_abs_self (r + d - y))
+  · change hausdorffDist (closedBall (0 : ℝ) r) (closedBall 0 (r + d)) = d
+    simp only [hausdorffDist, Real.closedBall_eq_Icc, zero_sub, zero_add]
+    rw [MathlibExt.Topology.TDA.hausdorffEDist_Icc_Icc (by linarith) (by linarith)]
+    simp [show r - (r + d) = -d by ring, abs_of_nonneg hd, ENNReal.toReal_ofReal hd]
   · change |gauge (closedBall _ r) 1 - gauge (closedBall _ (r + d)) 1| = _
     rw [gauge_closedBall hr.le, gauge_closedBall hrd.le, norm_one,
       abs_of_nonneg (sub_nonneg.mpr (one_div_le_one_div_of_le hr (by linarith)))]
