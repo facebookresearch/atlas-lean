@@ -51,9 +51,10 @@ theorem eraseIdx_ofFn {n : ℕ} (v : Fin (n + 1) → α) (i : Fin (n + 1)) :
         (by change i.val ≤ j; exact Nat.le_of_not_lt hj)]
       rfl
 
-/-- For `v : Fin (n + 2) → α` and `i,j : Fin (n + 1)` with `i ≤ j`, delete
-original position `j.val + 1` and then position `i.val`. The resulting list
-is `List.ofFn (j.removeNth (i.castSucc.removeNth v))`; the latter removes `i`
+/-- Let `n : ℕ` and `α` be any type. For `v : Fin (n + 2) → α` and
+`i,j : Fin (n + 1)` with `i ≤ j`, delete original position `j.val + 1` and
+then position `i.val`. The resulting list is
+`List.ofFn (j.removeNth (i.castSucc.removeNth v))`; the latter removes `i`
 first and then the shifted higher position `j` from the shortened tuple. -/
 theorem eraseIdx_eraseIdx_ofFn {n : ℕ} (v : Fin (n + 2) → α)
     (i j : Fin (n + 1)) (hij : i ≤ j) :

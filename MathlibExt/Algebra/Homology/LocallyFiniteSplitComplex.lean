@@ -24,7 +24,8 @@ Let $N:\iota\to\mathbb N$ be a cutoff function. Assume
 ∑_(j=0)^(N(n)) (i_j)_n ∘ (p_j)_n = id_(K_n) in every degree $n\in\iota$.
 The cross and completeness equations force (p_j)_n = 0 for j > N(n).
 
-The coproduct map D : ⨁_j F_j → K has restriction i_j.
+The coproduct map D : ∐_j F_j → K has restriction i_j.
+Write ι_(j,n) : (F_j)_n → ∐_ℓ (F_ℓ)_n for the degree-n coproduct inclusions.
 Its inverse in degree n is
 V_n = ∑_(j=0)^(N(n)) ι_(j,n) ∘ (p_j)_n.
 The completeness identity gives D_n V_n = id_(K_n), and the split,

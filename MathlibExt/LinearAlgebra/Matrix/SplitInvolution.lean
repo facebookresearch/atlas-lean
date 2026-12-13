@@ -18,7 +18,7 @@ public import Mathlib.Algebra.Group.Units.Defs
 
 Let A be an arbitrary ring and U:N×M, V:M×N be matrices on finite index sets with UV=I_N. Then
 VU is idempotent, U(I_M−VU)=0 and (I_M−VU)V=0. The block matrix W=[[0,U],[V,I_M−VU]] therefore
-satisfies W²=I_{N⊕M} and defines a matrix unit whose inverse is W itself.
+satisfies W²=I_{N⊕M} and defines a unit of the square matrix ring whose inverse is W itself.
 
 For families u,v:J → A with ∑ⱼuⱼvⱼ=1, take U to be the singleton row u and V the singleton
 column v. Conjugating the scalar singleton corner x by W gives a matrix supported on J×J with
@@ -66,7 +66,8 @@ theorem splitPair_left_zero (h : U * V = 1) : (1 - V * U) * V = 0 := by
   rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_assoc, h, Matrix.mul_one, sub_self]
 
 /-- Let A be an arbitrary ring, M,N finite index sets, U an N×M matrix and V an M×N matrix over A.
-If UV=I_N, then VU+(I_M−VU)²=I_M. This is the lower-right block identity in W². -/
+If UV=I_N, then VU+(I_M−VU)²=I_M. This is the lower-right block identity in W² for
+W=[[0,U],[V,I_M−VU]], as computed by `Matrix.fromBlocks_multiply`. -/
 theorem splitPair_complement (h : U * V = 1) :
     V * U + (1 - V * U) * (1 - V * U) = 1 := by
   have hp := splitPair_idempotent U V h

@@ -11,11 +11,11 @@ public import MathlibExt.Data.List.EraseIdxOfFn
 public import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
-# Ordered deletion of finite integer tuples
+# Deletion positions in finite integer tuples
 
 These boundary cases delete the unique entry, either end of a two-entry
-tuple, and each ordered pair of positions in a three-entry tuple. The
-remaining integer distinguishes the deletion order.
+tuple, and each pair of distinct original positions in a three-entry tuple.
+The remaining integer identifies the two deleted positions.
 -/
 
 set_option autoImplicit false

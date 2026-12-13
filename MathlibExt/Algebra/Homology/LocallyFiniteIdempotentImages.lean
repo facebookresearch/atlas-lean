@@ -26,11 +26,11 @@ Let $N:\iota\to\mathbb N$ be a cutoff function. Suppose
 ∑_(j=0)^(N(n)) (e_j)_n = id_(K_n) in every degree $n\in\iota$.
 Orthogonality and this completeness equation force (e_j)_n = 0 for j > N(n).
 If C has countable coproducts, the image inclusions give
-⨁_j I_j ≅ K as complexes. In degree n the inverse is the finite sum
-∑_(j=0)^(N(n)) ι_(j,n) ∘ (p_j)_n.
+∐_j I_j ≅ K as complexes.
 
+Write ι_j : H_n(I_j) → ∐_ℓ H_n(I_ℓ) for the homology coproduct inclusions.
 The induced homology maps similarly give
-⨁_j H_n(I_j) ≅ H_n(K), with inverse
+∐_j H_n(I_j) ≅ H_n(K), with inverse
 ∑_(j=0)^(N(n)) ι_j ∘ H_n(p_j).
 Finite completeness and orthogonality derive the degreewise support bounds.
 The object, morphism and index universes of C and ι are independent.

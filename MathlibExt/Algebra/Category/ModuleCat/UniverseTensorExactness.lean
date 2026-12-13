@@ -24,7 +24,8 @@ For a ground-scalar module `M`, the functor `M ⊗[R] -` is naturally isomorphic
 scalar restriction, followed by tensoring with the lifted module over `ULift.{v} R`, followed
 by scalar restriction back to `R`. Transporting the tensor–Hom adjunction along this
 comparison makes the ground-scalar tensor category monoidal closed. In particular each left
-tensor functor is a left adjoint and preserves colimits.
+tensor functor is a left adjoint and preserves colimits, by
+`CategoryTheory.Adjunction.leftAdjoint_preservesColimits`.
 -/
 
 @[expose] public section

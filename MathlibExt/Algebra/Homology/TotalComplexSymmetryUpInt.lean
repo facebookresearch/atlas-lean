@@ -13,10 +13,10 @@ public import Mathlib.Algebra.Homology.TotalComplexSymmetry
 /-!
 # Involutivity of the integer cochain total-complex symmetry
 
-For integer cochain degrees, the total-complex interchange sign is
-`(-1)^(p*q)`. Commutativity of integer multiplication makes exchanging the
-two degrees twice preserve the sign. The instance makes the corresponding
-tensor-complex involution available outside individual clients.
+For integer cochain degrees `p,q : ℤ`, the total-complex interchange sign is
+`σ(p,q) = (-1)^(p*q)`. Commutativity of integer multiplication gives
+`σ(q,p) = σ(p,q)`. The instance makes the corresponding tensor-complex
+involution available outside individual clients.
 -/
 
 @[expose] public section
