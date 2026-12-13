@@ -8,6 +8,7 @@ The pages here define the regular Sturm–Liouville operator with separated boun
 - [Boundary Wronskian of a separated Sturm–Liouville problem](boundary-wronskian.md)
 - [Eigenvalues as zeros of the boundary Wronskian](zeros-of-the-boundary-wronskian.md)
 - [Green kernel of the regular Sturm–Liouville resolvent](green-kernel-resolvent.md)
+- [Interval coefficients from interior Green columns](interval-coefficients-from-interior-green-columns.md)
 - [Compactness of the regular Sturm–Liouville resolvent](compactness-of-the-resolvent.md)
 - [Spectral theorem for regular Sturm–Liouville problems](eigenfunction-basis.md)
 - [Quadratic form and form domain of a regular Sturm–Liouville operator](quadratic-form-and-form-domain.md)
