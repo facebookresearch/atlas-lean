@@ -23,6 +23,7 @@ The data are feasible exactly when $H\succeq0$ and $K\succeq0$. Among **finitely
 
 ## Depends on
 
+- [Stieltjes transform of a probability measure](../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md): the prescribed values are samples of this transform, using the kernel $(x-z)^{-1}$ and a probability supported on $[a,b]$.
 - [Moments of a measure on the unit cube](../hausdorff-moment-problem/moment-of.md): the auxiliary moments here are ordinary scalar polynomial moments on $[a,b]$, the interval version of cube moments. The auxiliary measure is not required to have mass one. The normalization of the original probability is encoded instead by $\ell(Q)=1$.
 - [Finite Hankel matrix](../../../../LinearAlgebra/special-matrices/hankel-matrices/hankel-fin.md): $H$ has size $n+1$, using moments through order $2n$. For a real polynomial $q$ of degree at most $n$, the associated quadratic form on its coefficient vector is $\ell(q^2)$. The smaller matrix tests $\ell((x-a)(b-x)q^2)$ for degrees at most $n-1$.
 
@@ -38,4 +39,4 @@ If both matrices are positive definite, take the finite representative just cons
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=119), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.1, (3.42)–(3.43), printed p. 107, for the Borel transform convention and its imaginary part. The finite-data reduction, both matrix tests, the contraction completion, minimum atomic support size and uniqueness criterion are deductions here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=119), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.1, (3.42)–(3.43), printed p. 107, for the Borel transform convention and its imaginary part. Proving Cauchy–Schwarz for a nonnegative sesquilinear form is posed as an exercise in Problem 0.24, (0.56), printed p. 26; the null-space quotient here uses its real polynomial case. The finite-data reduction, both matrix tests, the contraction completion, minimum atomic support size and uniqueness criterion are deductions here.
