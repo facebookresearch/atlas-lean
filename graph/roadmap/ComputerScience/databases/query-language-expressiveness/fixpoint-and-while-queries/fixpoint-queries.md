@@ -1,12 +1,16 @@
 # The fixpoint queries: inflationary while, fixpoint logic and Datalog with negation are equivalent
 
-The languages $\mathrm{while}^+$, $\mathrm{CALC}{+}\mu^+$ and $\mathrm{datalog}^\neg$ under the inflationary semantics are equivalent: every query expressible in one of them is expressible in each of the others. The class of queries expressible in these languages is called the *fixpoint queries*.
+The languages $\mathrm{while}^+$, $\mathrm{CALC}{+}\mu^+$ and $\mathrm{datalog}^\neg$ under the inflationary semantics are equivalent: every query expressible in one of them is expressible in each of the others. In particular, the fixpoint queries are the queries expressible in any of them.
 
 ## Depends on
 
 - [While programs with destructive and cumulative assignment](while-programs.md)
 - [Partial and inflationary fixpoint logic](partial-and-inflationary-fixpoint-logic.md)
 - [Inflationary and noninflationary Datalog with negation](inflationary-and-noninflationary-datalog-with-negation.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 

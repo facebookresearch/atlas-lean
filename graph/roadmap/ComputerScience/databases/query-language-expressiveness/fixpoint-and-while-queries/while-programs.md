@@ -10,7 +10,7 @@ Relational variables that are not in $\mathbf R$ are initialized to the empty re
 - In the *noninflationary* language $\mathrm{while}$, an assignment $R := E$ is destructive: the value of $R$ becomes the result of evaluating $E$ on the current values of the variables.
 - In the *inflationary* language $\mathrm{while}^+$, an assignment, written $R \mathrel{+}= E$, is cumulative: it adds the result of $E$ to the old value of $R$, so that no tuple is ever removed from a relation.
 
-The *image* $P(I)$ of a program $P$ on an instance $I$ over $\mathbf R$ is the value finally assigned to the output variable if $P$ terminates on $I$; otherwise $P(I)$ is undefined.
+The *image* $P(I)$ of a program $P$ on an instance $I$ over $\mathbf R$ is the value finally assigned to the output variable if $P$ terminates on $I$; otherwise $P(I)$ is undefined. The queries expressible by while programs are the *while queries*.
 
 ## Depends on
 
@@ -18,4 +18,4 @@ The *image* $P(I)$ of a program $P$ on an instance $I$ over $\mathbf R$ is the v
 
 ## Sources
 
-- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995, page numbers of the authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, Section 14.1, pp. 344–346.
+- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995, page numbers of the authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, the introduction to Chapter 14, p. 342 (the noninflationary languages define "the while queries"); Section 14.1, pp. 344–346; Section 14.4, p. 367 ("The set of queries expressible in while, $\mathrm{CALC}{+}\mu$, and $\mathrm{datalog}^{\neg\neg}$ is called the while queries").

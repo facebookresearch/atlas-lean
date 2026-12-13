@@ -11,11 +11,11 @@ Let $K$ be a complexity class, $\mathcal L$ a logic and $C$ a class of finite st
 1. for every $\mathcal L$-sentence $\Phi$, testing whether $\mathfrak A \models \Phi$ for $\mathfrak A \in C$ is in $K$, and
 2. for every property $P$ of structures from $C$ that can be tested with complexity $K$, there is an $\mathcal L$-sentence $\Phi_P$ such that $\mathfrak A \models \Phi_P$ if and only if $\mathfrak A$ has $P$, for every $\mathfrak A \in C$.
 
-$\mathcal L{+}{<} = K$ states that $\mathcal L$ captures $K$ on the class of ordered finite structures.
+$\mathcal L{+}{<} = K$ states that $\mathcal L$ captures $K$ on the class of ordered finite structures. The page [Is there a logic capturing PTIME?](../../../../TheoryOfComputation/descriptive-complexity/is-there-a-logic-capturing-ptime.md) uses a notion of capturing with an additional effectiveness condition.
 
 ## Depends on
 
-- [Logics on finite structures as query languages](../../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
+- [First-order logic on finite structures](../../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/first-order-logic-on-finite-structures.md)
 
 ## Sources
 

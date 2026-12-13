@@ -8,6 +8,10 @@ PFP captures PSPACE on the class of ordered finite structures: $\mathrm{PFP}{+}{
 - [Logics capturing a complexity class](logics-capturing-a-complexity-class.md)
 - [Polynomial space on multi-tape machines](../../../../TheoryOfComputation/complexity-classes/time-and-space-classes-on-multi-tape-machines/pspace.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - PFP formulas are evaluated in polynomial space: for a $k$-ary partial fixed point on a structure of size $n$, the stages are computed one after another for at most $2^{n^k}$ steps, checking whether a fixed point is reached.

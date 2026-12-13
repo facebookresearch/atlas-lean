@@ -1,14 +1,18 @@
-# Fixpoint expresses QPTIME and while expresses QPSPACE on ordered databases
+# Fixpoint expresses the total qptime queries and while the total qpspace queries on ordered databases
 
-1. On ordered databases, the fixpoint queries are exactly the queries in $\mathrm{qptime}$.
-2. On ordered databases, the while queries are exactly the queries in $\mathrm{qpspace}$.
+1. On ordered databases, the fixpoint queries, which are total, are exactly the total queries in $\mathrm{qptime}$.
+2. On ordered databases, the total while queries are exactly the total queries in $\mathrm{qpspace}$.
 
 ## Depends on
 
-- [The fixpoint queries: inflationary while, fixpoint logic and Datalog with negation are equivalent](fixpoint-queries.md)
-- [The while queries: while, partial fixpoint logic and noninflationary Datalog are equivalent](while-queries.md)
+- [Partial and inflationary fixpoint logic](partial-and-inflationary-fixpoint-logic.md)
+- [While programs with destructive and cumulative assignment](while-programs.md)
 - [Queries and query complexity classes](queries-and-query-complexity-classes.md)
 - [Ordered databases](ordered-databases.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 

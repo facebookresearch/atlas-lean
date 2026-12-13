@@ -12,14 +12,15 @@ Fixpoint and while queries and the complexity classes they capture, in two frame
 - [Queries and query complexity classes](queries-and-query-complexity-classes.md)
 - [Ordered databases](ordered-databases.md)
 - [The fixpoint queries are complete in PTIME and the while queries in PSPACE](data-complexity-of-fixpoint-and-while-queries.md)
-- [Fixpoint expresses QPTIME and while expresses QPSPACE on ordered databases](fixpoint-and-while-on-ordered-databases.md)
-- [While equals fixpoint if and only if PTIME equals PSPACE](while-equals-fixpoint-iff-ptime-equals-pspace.md)
+- [Fixpoint expresses the total qptime queries and while the total qpspace queries on ordered databases](fixpoint-and-while-on-ordered-databases.md)
+- [Every total while query is a fixpoint query if and only if PTIME equals PSPACE](while-equals-fixpoint-iff-ptime-equals-pspace.md)
 - [Stratified Datalog with negation is strictly weaker than the fixpoint queries](stratified-datalog-is-weaker-than-fixpoint.md)
-- [Stratified and well-founded Datalog with negation express QPTIME on ordered databases](stratified-and-well-founded-datalog-on-ordered-databases.md)
+- [Stratified and well-founded Datalog with negation express the total qptime queries on ordered databases](stratified-and-well-founded-datalog-on-ordered-databases.md)
 
 ### Finite-structure framework
 
 - [Least, inflationary and partial fixed point logics](least-inflationary-and-partial-fixed-point-logics.md)
+- [Least, inflationary and partial fixed points of a monotone operator coincide](fixed-points-of-a-monotone-operator-coincide.md)
 - [Logics capturing a complexity class](logics-capturing-a-complexity-class.md)
 - [Inflationary and least fixed point logics are equivalent](inflationary-and-least-fixed-point-logics-are-equivalent.md)
 - [LFP and IFP capture PTIME on ordered structures](least-fixed-point-logic-captures-ptime-on-ordered-structures.md)

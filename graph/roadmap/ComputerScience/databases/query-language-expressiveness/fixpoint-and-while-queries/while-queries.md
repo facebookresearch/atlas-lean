@@ -1,12 +1,16 @@
 # The while queries: while, partial fixpoint logic and noninflationary Datalog are equivalent
 
-The languages $\mathrm{while}$, $\mathrm{CALC}{+}\mu$ and $\mathrm{datalog}^{\neg\neg}$, under their noninflationary semantics, are equivalent: every query expressible in one of them is expressible in each of the others. The class of queries expressible in these languages is called the *while queries*.
+The languages $\mathrm{while}$, $\mathrm{CALC}{+}\mu$ and $\mathrm{datalog}^{\neg\neg}$, under their noninflationary semantics, are equivalent: every query expressible in one of them is expressible in each of the others. In particular, the while queries are the queries expressible in any of them.
 
 ## Depends on
 
 - [While programs with destructive and cumulative assignment](while-programs.md)
 - [Partial and inflationary fixpoint logic](partial-and-inflationary-fixpoint-logic.md)
 - [Inflationary and noninflationary Datalog with negation](inflationary-and-noninflationary-datalog-with-negation.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 

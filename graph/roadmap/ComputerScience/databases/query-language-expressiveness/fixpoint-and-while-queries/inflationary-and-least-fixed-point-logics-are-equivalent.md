@@ -6,9 +6,13 @@ On finite structures, IFP and LFP have the same expressive power: every LFP form
 
 - [Least, inflationary and partial fixed point logics](least-inflationary-and-partial-fixed-point-logics.md)
 
+## Proof depends on
+
+- [Least, inflationary and partial fixed points of a monotone operator coincide](fixed-points-of-a-monotone-operator-coincide.md)
+
 ## Expansion
 
-- The source derives this from the stage comparison theorem, Theorem 10.11 (p. 189): the stage comparison relations of an LFP formula are LFP-definable. It also uses simultaneous fixed points, Theorem 10.10 (p. 188). An IFP formula $[\mathrm{ifp}_{R,\vec x}\,\varphi](\vec t)$ for an inductive operator is equivalent to $\varphi$ with $R$ replaced by the stages preceding that of $\vec t$.
+- The source derives this from the stage comparison theorem, Theorem 10.11 (p. 189): the stage comparison relations of an LFP formula are LFP-definable. It also uses simultaneous fixed points, Theorem 10.10 (p. 188). Using the stage comparison relation of the inflationary induction, which is LFP-definable by Theorem 10.11, a tuple is in $\mathrm{ifp}(F_\varphi)$ if and only if $\varphi$ holds of it with $R$ interpreted as the set of tuples of strictly smaller stage. The translation of LFP into IFP uses that the least and inflationary fixed points of a monotone operator coincide.
 
 ## Sources
 

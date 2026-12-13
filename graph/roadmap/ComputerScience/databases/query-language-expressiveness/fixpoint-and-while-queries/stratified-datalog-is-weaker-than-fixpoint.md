@@ -5,11 +5,15 @@ Every query expressible by a stratified $\mathrm{datalog}^\neg$ program is a fix
 ## Depends on
 
 - [Stratified Datalog with negation](../../datalog/stratified-datalog-with-negation.md)
-- [The fixpoint queries: inflationary while, fixpoint logic and Datalog with negation are equivalent](fixpoint-queries.md)
+- [Partial and inflationary fixpoint logic](partial-and-inflationary-fixpoint-logic.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
-- The strict inclusion is shown with game trees: the fixpoint query $\mathrm{winning}$, on game graphs, is not equivalent to any stratified program, because distinguishing the source's game trees $G_{i,k}$ and $G'_{i,k}$ for large $i$ and $k$ needs more negations than a fixed stratified program applies (Section 15.4, pp. 397–400).
+- The strict inclusion is shown with game trees: the fixpoint query $\mathrm{winning}$, on game graphs, is not equivalent to any stratified program, because distinguishing the source's game trees $G_{i,k}$ and $G'_{i,k}$ for large $i$ and $k$ needs more negations than a fixed stratified program applies (Section 15.4, pp. 397–400). A good expansion adds pages for Lemma 15.4.1, stated in the source without proof (p. 400), and for the inclusion of stratified $\mathrm{datalog}^\neg$ in the fixpoint queries, Exercise 15.28 (p. 398).
 
 ## Sources
 

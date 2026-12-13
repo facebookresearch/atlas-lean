@@ -1,6 +1,6 @@
 # Ordered databases
 
-A database is *ordered* if it includes a designated binary relation $\mathrm{succ}$ that provides a successor relation on the constants occurring in the database. A query on an ordered database is a query whose input database schema contains $\mathrm{succ}$ and that ranges only over the ordered instances of its input schema. Instances of such a query are encoded with respect to the enumeration of constants given by $\mathrm{succ}$.
+A database is *ordered* if it includes a designated binary relation $\mathrm{succ}$ that provides a successor relation on the constants occurring in the database. A query on an ordered database is a query whose input database schema contains $\mathrm{succ}$ and that ranges only over the ordered instances of its input schema. Such a query is *total* if it is defined on every ordered instance of its input schema. Instances of such a query are encoded with respect to the enumeration of constants given by $\mathrm{succ}$.
 
 An ordered database *with min and max* also includes unary relations $\mathrm{min}$ and $\mathrm{max}$ containing the smallest and the largest constant.
 
