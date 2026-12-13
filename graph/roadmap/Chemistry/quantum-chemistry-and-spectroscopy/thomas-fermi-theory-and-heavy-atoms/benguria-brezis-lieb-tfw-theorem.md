@@ -16,7 +16,7 @@ Theorem. There is $\lambda_c=\lambda_c(A,q,Z_k,R_k)$ with $Z < \lambda_c < \inft
 
 ## Context
 
-Graduate/research. The gradient correction repairs the unphysical features of Thomas–Fermi theory (infinite density at the nuclei, no negative ions) while keeping a convex variational problem in the density.
+Graduate/research. The gradient correction repairs the unphysical features of Thomas–Fermi theory (infinite density at the nuclei, no negative ions) while keeping a convex variational problem in the density. The abstract of Benguria, Brezis and Lieb states the existence and uniqueness of solutions of the Thomas–Fermi–von Weizsäcker equation and that they minimize the energy functional. The finiteness $\lambda_c < \infty$ is due to Benguria and Lieb, whose abstract states that the maximal number of electrons that can be bound in this theory exceeds the nuclear charge of an atom by at most one and the total nuclear charge of a molecule by at most the number of its atoms, so that $\lambda_c\le Z+K$ for $K$ nuclei; Solovej describes this as the solution of the ionization conjecture in the Thomas–Fermi–von Weizsäcker model (p. 511).
 
 ## Depends on
 
@@ -32,4 +32,6 @@ Convexity: $\rho\mapsto\int|\nabla\sqrt\rho|^2$ is convex, $\int\rho^{5/3}$ is s
 
 ## Sources
 
-- Rafael Benguria, Haim Brezis and Elliott H. Lieb, *The Thomas-Fermi-von Weizsäcker theory of atoms and molecules*, Communications in Mathematical Physics 79 (1981), no. 2, 167–180. <https://doi.org/10.1007/bf01942059>
+- Rafael Benguria, Haim Brezis and Elliott H. Lieb, *The Thomas-Fermi-von Weizsäcker theory of atoms and molecules*, Communications in Mathematical Physics 79 (1981), no. 2, 167–180; abstract. <https://doi.org/10.1007/bf01942059>
+- R. Benguria and E. H. Lieb, *The most negative ion in the Thomas-Fermi-von Weizsacker theory of atoms and molecules*, Journal of Physics B: Atomic and Molecular Physics 18 (1985), no. 6, 1045–1059; abstract. <https://doi.org/10.1088/0022-3700/18/6/006>
+- Jan Philip Solovej, *The ionization conjecture in Hartree–Fock theory*, Annals of Mathematics 158 (2003), no. 2, 509–576, §1, p. 511 and reference [3]; numbers from arXiv:math-ph/0012026v3. <https://doi.org/10.4007/annals.2003.158.509>

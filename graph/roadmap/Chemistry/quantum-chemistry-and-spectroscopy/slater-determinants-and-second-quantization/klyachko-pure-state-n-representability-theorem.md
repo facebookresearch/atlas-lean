@@ -12,11 +12,11 @@ Theorem.
 2. A Hermitian $\gamma$ on $\mathfrak h$ is the 1-RDM of a pure $N$-fermion state if and only if $\lambda^\downarrow(\gamma)\in\Sigma_{N,d}$.
 3. (Borland–Dennis case.) For $N=3$, $d=6$, a decreasing $\lambda$ with $\sum_i\lambda_i=3$ lies in $\Sigma_{3,6}$ if and only if
 
-$$\lambda_1+\lambda_6=\lambda_2+\lambda_5=\lambda_3+\lambda_4=1\quad\text{and}\quad\lambda_4\le\lambda_5+\lambda_6.$$
+    $$\lambda_1+\lambda_6=\lambda_2+\lambda_5=\lambda_3+\lambda_4=1\quad\text{and}\quad\lambda_4\le\lambda_5+\lambda_6.$$
 
 ## Context
 
-Research. Part 1 is an instance of the convexity of moment polytopes for the action of $U(d)$ on the projective space of $\bigwedge^N\mathbb C^d$; Altunbulak and Klyachko described the inequalities and computed them explicitly for $d\le10$. Mixed states give the larger Coleman polytope $0\le\lambda_i\le1$. Physically, near-saturation ("pinning") of these constraints is studied in natural-orbital analyses of correlated wavefunctions.
+Research. Part 1 is an instance of the convexity of moment polytopes for the action of $U(d)$ on the projective space of $\bigwedge^N\mathbb C^d$: Altunbulak and Klyachko describe all constraints by linear inequalities (their Theorem 2, built on the Berenstein–Sjamaar criterion recast as their Theorem 1) and call the resulting convex set of pure-state occupation numbers the pure moment polytope (§3.2.2). They report a complete list of the inequalities for $d\le10$, with a rigorous justification only for $d\le8$ (§1). The equalities and the inequality of part 3 were found by Borland and Dennis; Altunbulak and Klyachko obtain them from their Grassmann inequalities, which give all constraints for $N=3$ and $d\le7$ and reduce to the Borland–Dennis conditions for $d=6$ (§1, Eqs. (1) and (4)). Mixed states give the larger Coleman polytope $0\le\lambda_i\le1$ ([Coleman's theorem](coleman-ensemble-n-representability-theorem.md)). Schilling, Gross and Christandl computed the natural occupation numbers of ground states of interacting fermions in a harmonic potential and found them almost, but not exactly, on the boundary of the polytope ("quasi-pinned").
 
 ## Depends on
 
@@ -32,4 +32,6 @@ Part 2 follows from unitary covariance: $\gamma_{U^{\otimes N}\Psi}=U\gamma_\Psi
 
 ## Sources
 
-- Murat Altunbulak and Alexander Klyachko, *The Pauli Principle Revisited*, Communications in Mathematical Physics 282 (2008), no. 2, 287–322. <https://doi.org/10.1007/s00220-008-0552-z>
+- Murat Altunbulak and Alexander Klyachko, *The Pauli Principle Revisited*, Communications in Mathematical Physics 282 (2008), no. 2, 287–322, §1 (Eqs. (1)–(4) and the summary of §6), §2, Theorem 1, §3, Theorem 2, and §3.2.2; numbers from arXiv:0802.0918v1. <https://doi.org/10.1007/s00220-008-0552-z>
+- R. E. Borland and K. Dennis, *The conditions on the one-matrix for three-body fermion wavefunctions with one-rank equal to six*, Journal of Physics B: Atomic and Molecular Physics 5 (1972), no. 1, 7–15. <https://doi.org/10.1088/0022-3700/5/1/009>
+- Christian Schilling, David Gross and Matthias Christandl, *Pinning of Fermionic Occupation Numbers*, Physical Review Letters 110 (2013), no. 4, 040404; abstract. <https://doi.org/10.1103/physrevlett.110.040404>

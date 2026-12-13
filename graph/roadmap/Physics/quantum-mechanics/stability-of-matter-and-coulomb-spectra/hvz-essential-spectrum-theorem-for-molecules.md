@@ -6,7 +6,7 @@ Units and model. Use Hartree atomic units $\hbar=m_e=e=1$ with electron kinetic 
 
 $$H_M=\sum_{i=1}^M\Big(-\tfrac12\Delta_i-\sum_{k=1}^K\frac{Z_k}{|x_i-R_k|}\Big)+\sum_{1\le i < j\le M}\frac1{|x_i-x_j|}+U,\qquad U=\sum_{1\le k < l\le K}\frac{Z_kZ_l}{|R_k-R_l|},$$
 
-self-adjoint on $H^2\cap L^2_{\mathrm{as}}((\mathbb R^3\times\{1,\dots,q\})^M)$. Put $E_M=\inf\operatorname{spec}H_M$ for $M\ge1$ and $E_0=U$.
+self-adjoint on $H^2\cap L^2_{\mathrm{as}}((\mathbb R^3\times\{1,\dots,q\})^M)$. Put $E_M=\inf\operatorname{spec}H_M$ for $M\ge1$ and $E_0=U$. This operator generalizes the linked clamped-nuclei electronic Hamiltonian, stated there for integer charges and two spin states, to real charges $Z_k>0$ and $q$ spin states, with the nuclear repulsion $U$ added as that page allows.
 
 Theorem. For every $N\ge1$,
 
@@ -16,11 +16,11 @@ Moreover $E_N\le E_{N-1}$. The spectrum of $H_N$ below $E_{N-1}$ consists of iso
 
 ## Context
 
-Graduate. The theorem is due to Hunziker, van Winter and Zhislin. For general $N$-body systems the threshold is the minimum over all nontrivial cluster decompositions of the sum of the cluster ground state energies; for clamped nuclei this minimum is attained by detaching one free electron. The nuclear repulsion $U$ only shifts the spectrum.
+Graduate. The theorem is due to Hunziker, van Winter and Zhislin. For general $N$-body systems the threshold is the minimum over all nontrivial cluster decompositions of the sum of the cluster ground state energies; for clamped nuclei this minimum is attained by detaching one free electron. The nuclear repulsion $U$ only shifts the spectrum. Teschl proves the theorem for an atom on $L^2(\mathbb R^{3N})$ without symmetry restrictions, attributes it to Zhislin, van Winter and Hunziker, and notes that the same proof applies with additional nuclei at fixed positions (Teschl, §11.2, pp. 242–245).
 
 ## Depends on
 
-- [Clamped-nuclei electronic Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
+- [Clamped-nuclei electronic Hamiltonian](../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
 
 ## Proof depends on
 
@@ -33,4 +33,4 @@ Inclusion $[E_{N-1},\infty)\subset\sigma_{\mathrm{ess}}$: antisymmetrize product
 ## Sources
 
 - Walter Hunziker, *On the spectra of Schrödinger multiparticle Hamiltonians*, Helvetica Physica Acta 39 (1966), 451–462.
-- P. D. Hislop and I. M. Sigal, *Introduction to Spectral Theory*, Applied Mathematical Sciences, Springer, 1996. <https://doi.org/10.1007/978-1-4612-0741-2>
+- Gerald Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, Graduate Studies in Mathematics 99, American Mathematical Society, 2009, Chapter 11, §11.2, Theorem 11.2 (HVZ, p. 242) and its proof with Lemma 11.3 (IMS localization formula, pp. 242–245). <https://doi.org/10.1090/gsm/099>

@@ -16,17 +16,17 @@ is the Fock operator, and $\varepsilon_1,\dots,\varepsilon_N < 0$.
 
 ## Context
 
-Graduate/research. The theorem justifies the Hartree–Fock approximation mathematically for neutral and positively charged systems; for $q=2$ with spin-independent orbitals one obtains restricted variants by the same method. That the occupied orbitals are exactly the $N$ lowest eigenfunctions of $F_\gamma$ is the separate no-unfilled-shells theorem.
+Graduate/research. The theorem justifies the Hartree–Fock approximation mathematically for neutral and positively charged systems; the abstract of Lieb and Simon states existence for neutral atoms and molecules and positive ions and radicals, and exponential falloff of the solutions. That the occupied orbitals are exactly the $N$ lowest eigenfunctions of $F_\gamma$ is the separate [no-unfilled-shells theorem](no-unfilled-shells-in-hartree-fock.md). For atoms with two spin states, Solovej restates the existence theorem as his Theorem 3.4 and the self-consistency of minimizers as his Theorem 3.11. How many electrons beyond $Z+1$ a Hartree–Fock atom can bind is settled up to a constant by [Solovej's theorem](solovej-asymptotic-neutrality-of-hartree-fock-atoms.md).
 
 ## Depends on
 
-- [Energy of a Slater determinant](../hartree-fock-theory/hartree-fock-energy-of-a-determinant.md)
-- [Hartree–Fock equations](../hartree-fock-theory/hartree-fock-equations.md)
+- [Energy of a Slater determinant](hartree-fock-energy-of-a-determinant.md)
+- [Hartree–Fock equations](hartree-fock-equations.md)
 
 ## Proof depends on
 
 - [Lieb's variational principle for Hartree–Fock theory](lieb-variational-principle-for-hartree-fock.md)
-- [Fock operator](../hartree-fock-theory/fock-operator.md)
+- [Fock operator](fock-operator.md)
 
 ## Expansion
 
@@ -35,3 +35,4 @@ By Lieb's variational principle, $E^{\mathrm{HF}}(N)$ equals the infimum of the 
 ## Sources
 
 - Elliott H. Lieb and Barry Simon, *The Hartree-Fock theory for Coulomb systems*, Communications in Mathematical Physics 53 (1977), no. 3, 185–194. <https://doi.org/10.1007/bf01609845>
+- Jan Philip Solovej, *The ionization conjecture in Hartree–Fock theory*, Annals of Mathematics 158 (2003), no. 2, 509–576, §3, Theorem 3.4 (existence of Hartree–Fock minimizers for $N < Z+1$) and Theorem 3.11 (properties of minimizers); numbers from arXiv:math-ph/0012026v3. <https://doi.org/10.4007/annals.2003.158.509>

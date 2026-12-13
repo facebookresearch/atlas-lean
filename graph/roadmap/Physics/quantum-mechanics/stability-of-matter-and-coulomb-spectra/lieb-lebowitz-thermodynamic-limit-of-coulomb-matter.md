@@ -20,7 +20,7 @@ Graduate/research. Ruelle's general theory of the thermodynamic limit needs temp
 
 ## Depends on
 
-- [Molecular Coulomb Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/molecular-coulomb-hamiltonian.md)
+- [Molecular Coulomb Hamiltonian](../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-hamiltonian-and-born-oppenheimer/molecular-coulomb-hamiltonian.md)
 
 ## Proof depends on
 
@@ -33,4 +33,4 @@ Stability of matter gives $E(\Lambda,n)\ge-C(N+n)$, so $E/|\Lambda|$ is bounded 
 ## Sources
 
 - Elliott H. Lieb and Joel L. Lebowitz, *The constitution of matter: Existence of thermodynamics for systems composed of electrons and nuclei*, Advances in Mathematics 9 (1972), no. 3, 316–398. <https://doi.org/10.1016/0001-8708(72)90023-0>
-- Elliott H. Lieb and Robert Seiringer, *The Stability of Matter in Quantum Mechanics*, Cambridge University Press, 2009. <https://doi.org/10.1017/cbo9780511819681>
+- Elliott H. Lieb and Robert Seiringer, *The Stability of Matter in Quantum Mechanics*, Cambridge University Press, 2009, Chapter 14 (The Thermodynamic Limit for Coulomb Systems, pp. 247–275). <https://doi.org/10.1017/cbo9780511819681>

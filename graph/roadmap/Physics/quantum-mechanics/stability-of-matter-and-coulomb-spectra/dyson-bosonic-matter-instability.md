@@ -34,4 +34,4 @@ Upper bound: place the particles in a box of side $L$ chosen as a power of $N$, 
 
 - Freeman J. Dyson, *Ground-State Energy of a Finite System of Charged Particles*, Journal of Mathematical Physics 8 (1967), no. 8, 1538–1545. <https://doi.org/10.1063/1.1705389>
 - Joseph G. Conlon, Elliott H. Lieb and Horng-Tzer Yau, *The $N^{7/5}$ law for charged bosons*, Communications in Mathematical Physics 116 (1988), no. 3, 417–448. <https://doi.org/10.1007/bf01229202>
-- Elliott H. Lieb and Robert Seiringer, *The Stability of Matter in Quantum Mechanics*, Cambridge University Press, 2009. <https://doi.org/10.1017/cbo9780511819681>
+- Douglas Lundholm, *Methods of modern mathematical physics: Uncertainty and exclusion principles in quantum mechanics*, lecture notes, arXiv:1805.03063v1 (8 May 2018), §7, Theorem 7.9, which states the $K^{7/5}$ law for $K$ mobile charged bosons of unit charge and mass, with the minimum over the split into positive and negative charges. <https://arxiv.org/abs/1805.03063v1>

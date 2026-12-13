@@ -28,4 +28,5 @@ Nonrelativistic quantum mechanics: states, observables and the Born rule in fini
 - [Eventual lower bound for the spherical Laughlin charge gap, as a statement](spherical-laughlin-eventual-charge-gap-lower-bound.md)
 - [Electronic models in solids](electronic-models-in-solids/README.md)
 - [Finite fermionic Fock space](finite-fermionic-fock-space/README.md)
+- [Stability of matter and Coulomb spectra](stability-of-matter-and-coulomb-spectra/README.md)
 - [Undecidable problems in quantum physics](undecidable-problems-in-quantum-physics/README.md)

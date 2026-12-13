@@ -2,7 +2,7 @@
 
 As the nuclear charges grow with fixed ratios and the nuclear distances shrink on the Thomas–Fermi scale $Z^{-1/3}$, the quantum ground state energy of atoms and molecules is asymptotic to the Thomas–Fermi energy, which is of order $Z^{7/3}$.
 
-Units and model. Use Hartree atomic units $\hbar=m_e=e=1$ (kinetic energy $-\frac12\Delta$) and $q\ge1$ spin states, with Thomas–Fermi constant $\gamma_q=\frac3{10}(6\pi^2/q)^{2/3}$ and the Thomas–Fermi functional $\mathcal E^{\mathrm{TF}}$ (nuclear repulsion included) of Teller's no-binding theorem. For $\lambda > 0$ let $E^{\mathrm{TF}}(\lambda;Z_k,R_k)=\inf\{\mathcal E^{\mathrm{TF}}(\rho):\rho\ge0,\ \int\rho\le\lambda\}$. Let $E^{\mathrm Q}_N(Z_k,R_k)$ be the infimum of the spectrum of the clamped-nuclei Hamiltonian of $N$ electrons, with nuclear repulsion, on $L^2_{\mathrm{as}}((\mathbb R^3\times\{1,\dots,q\})^N)$.
+Units and model. Use Hartree atomic units $\hbar=m_e=e=1$ (kinetic energy $-\frac12\Delta$) and $q\ge1$ spin states, with Thomas–Fermi constant $\gamma_q=\frac3{10}(6\pi^2/q)^{2/3}$ and the Thomas–Fermi functional $\mathcal E^{\mathrm{TF}}$ (nuclear repulsion included) of Teller's no-binding theorem. For $\lambda > 0$ let $E^{\mathrm{TF}}(\lambda;Z_k,R_k)=\inf\{\mathcal E^{\mathrm{TF}}(\rho):\rho\ge0,\ \int\rho\le\lambda\}$. Let $E^{\mathrm Q}_N(Z_k,R_k)$ be the infimum of the spectrum of the clamped-nuclei Hamiltonian of $N$ electrons, with nuclear repulsion, on $L^2_{\mathrm{as}}((\mathbb R^3\times\{1,\dots,q\})^N)$. This operator generalizes the linked clamped-nuclei electronic Hamiltonian, stated there for integer charges and two spin states, to real charges $Z_k>0$ and $q$ spin states, with the nuclear repulsion added as that page allows.
 
 Theorem. Fix $K\ge1$, $z_1,\dots,z_K > 0$, distinct $r_1,\dots,r_K\in\mathbb R^3$ and $\lambda > 0$. For $Z > 0$ put $Z_k=z_kZ$ and $R_k=Z^{-1/3}r_k$, and let $N(Z)$ be positive integers with $N(Z)/Z\to\lambda$. Then $E^{\mathrm{TF}}(\lambda Z;z_kZ,Z^{-1/3}r_k)=Z^{7/3}E^{\mathrm{TF}}(\lambda;z_k,r_k)$ and
 
@@ -22,7 +22,7 @@ Graduate/research. Thomas–Fermi theory is thus exact to leading order for heav
 ## Proof depends on
 
 - [Lieb–Oxford inequality](../density-functional-theory/lieb-oxford-inequality.md)
-- [Lieb's variational principle for Hartree–Fock theory](lieb-variational-principle-for-hartree-fock.md)
+- [Lieb's variational principle for Hartree–Fock theory](../hartree-fock-theory/lieb-variational-principle-for-hartree-fock.md)
 
 ## Expansion
 
@@ -31,3 +31,5 @@ Scaling: $\rho\mapsto Z^2\rho(Z^{1/3}\cdot)$ maps the functional with parameters
 ## Sources
 
 - Elliott H. Lieb and Barry Simon, *The Thomas-Fermi theory of atoms, molecules and solids*, Advances in Mathematics 23 (1977), no. 1, 22–116. <https://doi.org/10.1016/0001-8708(77)90108-6>
+- Elliott H. Lieb, *Thomas-Fermi and related theories of atoms and molecules*, Reviews of Modern Physics 53 (1981), no. 4, 603–641; the abstract states that Thomas–Fermi theory agrees asymptotically with nonrelativistic quantum theory as the nuclear charge tends to infinity. <https://doi.org/10.1103/revmodphys.53.603>
+- Jan Philip Solovej, *The ionization conjecture in Hartree–Fock theory*, Annals of Mathematics 158 (2003), no. 2, 509–576, §1, Remark 1.3 and Eq. (9) (the value $0.7687$ of the neutral Thomas–Fermi atomic energy coefficient for $q=2$); numbers from arXiv:math-ph/0012026v3. <https://doi.org/10.4007/annals.2003.158.509>

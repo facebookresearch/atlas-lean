@@ -6,17 +6,17 @@ Units and model. Use Hartree atomic units $\hbar=m_e=e=1$, so each electron has 
 
 $$H_N=\sum_{i=1}^N\Big(-\tfrac12\Delta_i-\sum_{k=1}^K\frac{Z_k}{|x_i-R_k|}\Big)+\sum_{1\le i < j\le N}\frac1{|x_i-x_j|}$$
 
-with $Z_k > 0$ and distinct $R_k$, self-adjoint on $H^2$, acting on $L^2((\mathbb R^3\times\{1,\dots,q\})^N)$ or its antisymmetric subspace. Let $H_N\psi=E\psi$ with $\psi\ne0$ in the domain. Then every spin component of $\psi$ is (after modification on a null set) Lipschitz continuous on $\mathbb R^{3N}$; fix one spin component and still call it $\psi$.
+with $Z_k > 0$ and distinct $R_k$, self-adjoint on $H^2$, acting on $L^2((\mathbb R^3\times\{1,\dots,q\})^N)$ or its antisymmetric subspace. This operator generalizes the linked clamped-nuclei electronic Hamiltonian, stated there for integer charges and two spin states, to real charges $Z_k>0$ and $q$ spin states; adding the constant nuclear repulsion would change neither the eigenfunctions nor the statement. Let $H_N\psi=E\psi$ with $\psi\ne0$ in the domain. Then every spin component of $\psi$ is (after modification on a null set) Lipschitz continuous on $\mathbb R^{3N}$; fix one spin component and still call it $\psi$.
 
 Theorem.
 
 1. (Electron–nucleus.) Fix a nucleus $A$ and points $x_2,\dots,x_N$ such that $x_2,\dots,x_N$ are pairwise distinct and distinct from $R_A$ and from all other $R_k$. Define $\bar\psi(r)=\frac1{4\pi}\int_{S^2}\psi(R_A+r\omega,x_2,\dots,x_N)\,d\omega$. Then $\bar\psi$ is differentiable from the right at $r=0$ and
 
-$$\bar\psi'(0^+)=-Z_A\,\psi(R_A,x_2,\dots,x_N).$$
+    $$\bar\psi'(0^+)=-Z_A\,\psi(R_A,x_2,\dots,x_N).$$
 
 2. (Electron–electron.) Fix $X\in\mathbb R^3$ and $x_3,\dots,x_N$ such that $X,x_3,\dots,x_N$ are pairwise distinct and distinct from all $R_k$. Define $\tilde\psi(r)=\frac1{4\pi}\int_{S^2}\psi(X+\frac r2\omega,X-\frac r2\omega,x_3,\dots,x_N)\,d\omega$. Then
 
-$$\tilde\psi'(0^+)=\tfrac12\,\psi(X,X,x_3,\dots,x_N).$$
+    $$\tilde\psi'(0^+)=\tfrac12\,\psi(X,X,x_3,\dots,x_N).$$
 
 The same statements hold for any other electron or electron pair, by relabelling.
 
@@ -26,7 +26,7 @@ Graduate. The cusps explain why Gaussian basis sets converge slowly near nuclei 
 
 ## Depends on
 
-- [Clamped-nuclei electronic Hamiltonian](../molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
+- [Clamped-nuclei electronic Hamiltonian](../../../Chemistry/quantum-chemistry-and-spectroscopy/molecular-hamiltonian-and-born-oppenheimer/clamped-nuclei-electronic-hamiltonian.md)
 
 ## Proof depends on
 

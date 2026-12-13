@@ -16,15 +16,15 @@ with $H_N$ acting on $L^2_{\mathrm{as}}((\mathbb R^3\times\{1,\dots,q\})^N)$.
 
 ## Context
 
-Graduate/research. Replacing the nonconvex constraint "$\gamma$ is a projection" by the convex constraint $0\le\gamma\le1$ makes compactness and existence arguments for Hartree–Fock tractable. The essential input is that the pair interaction $1/|x-y|$ is pointwise positive. A related structural result is the [no-unfilled-shells theorem](../hartree-fock-theory/no-unfilled-shells-in-hartree-fock.md) for Hartree–Fock minimizers.
+Graduate/research. Replacing the nonconvex constraint "$\gamma$ is a projection" by the convex constraint $0\le\gamma\le1$ makes compactness and existence arguments for Hartree–Fock tractable. The essential input is that the pair interaction $1/|x-y|$ is pointwise positive. A related structural result is the [no-unfilled-shells theorem](no-unfilled-shells-in-hartree-fock.md) for Hartree–Fock minimizers.
 
 ## Depends on
 
-- [Energy of a Slater determinant](../hartree-fock-theory/hartree-fock-energy-of-a-determinant.md)
+- [Energy of a Slater determinant](hartree-fock-energy-of-a-determinant.md)
 
 ## Proof depends on
 
-- [Energy of a Slater determinant](../hartree-fock-theory/hartree-fock-energy-of-a-determinant.md)
+- [Energy of a Slater determinant](hartree-fock-energy-of-a-determinant.md)
 
 ## Expansion
 
@@ -37,3 +37,5 @@ because $1/|x-y|\ge0$; the range of $t$ keeping $\lambda_a+t,\lambda_b-t\in[0,1]
 ## Sources
 
 - Elliott H. Lieb, *Variational Principle for Many-Fermion Systems*, Physical Review Letters 46 (1981), no. 7, 457–459. <https://doi.org/10.1103/physrevlett.46.457>
+- Volker Bach, *Error bound for the Hartree-Fock energy of atoms and molecules*, Communications in Mathematical Physics 147 (1992), no. 3, 527–548, which Solovej cites for a simple proof. <https://doi.org/10.1007/bf02097241>
+- Jan Philip Solovej, *The ionization conjecture in Hartree–Fock theory*, Annals of Mathematics 158 (2003), no. 2, 509–576, §3, Theorem 3.10 (Lieb's variational principle, stated for atoms with two spin states, including attainment); numbers from arXiv:math-ph/0012026v3. <https://doi.org/10.4007/annals.2003.158.509>

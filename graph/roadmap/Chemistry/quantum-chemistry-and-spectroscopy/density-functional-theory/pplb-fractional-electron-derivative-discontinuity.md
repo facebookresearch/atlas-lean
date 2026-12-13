@@ -6,20 +6,20 @@ Units and model. Use Hartree atomic units $\hbar=m_e=e=1$ (kinetic energy $-\fra
 
 $$\mathcal E(M)=\inf\Big\{\operatorname{Tr}(H\Gamma):\Gamma=\bigoplus_n\Gamma_n,\ \Gamma_n\ge0,\ \sum_n\operatorname{tr}\Gamma_n=1,\ \sum_nn\operatorname{tr}\Gamma_n=M\Big\},$$
 
-over density matrices commuting with the number operator and of finite energy.
+over density matrices commuting with the number operator and of finite energy. The operators $H_n$ generalize the linked clamped-nuclei electronic Hamiltonian, stated there for integer charges and two spin states, to real charges $Z_k>0$ and $q$ spin states, with the nuclear repulsion added as that page allows.
 
 Theorem.
 
 1. $\mathcal E(M)=\inf\{\sum_np_nE_n:p_n\ge0,\ \sum_np_n=1,\ \sum_nnp_n=M\}$, the lower convex envelope of $n\mapsto E_n$ evaluated at $M$. In particular $\mathcal E$ is convex and nonincreasing.
 2. Let $N\ge1$ and suppose $\mathcal E(n)=E_n$ for $n\in\{N-1,N,N+1\}$ (this holds for every $n$ when $n\mapsto E_n$ is convex). Then for $\omega\in[0,1]$
 
-$$\mathcal E(N-1+\omega)=(1-\omega)E_{N-1}+\omega E_N,\qquad\mathcal E(N+\omega)=(1-\omega)E_N+\omega E_{N+1},$$
+    $$\mathcal E(N-1+\omega)=(1-\omega)E_{N-1}+\omega E_N,\qquad\mathcal E(N+\omega)=(1-\omega)E_N+\omega E_{N+1},$$
 
-so the one-sided derivatives at $N$ are $\mathcal E'(N^-)=E_N-E_{N-1}=-I_N$ and $\mathcal E'(N^+)=E_{N+1}-E_N=-A_N$, with ionization energy $I_N$ and electron affinity $A_N$. The jump $\mathcal E'(N^+)-\mathcal E'(N^-)=I_N-A_N\ge0$ is the fundamental gap.
+    so the one-sided derivatives at $N$ are $\mathcal E'(N^-)=E_N-E_{N-1}=-I_N$ and $\mathcal E'(N^+)=E_{N+1}-E_N=-A_N$, with ionization energy $I_N$ and electron affinity $A_N$. The jump $\mathcal E'(N^+)-\mathcal E'(N^-)=I_N-A_N\ge0$ is the fundamental gap.
 
 ## Context
 
-Graduate/research. Perdew, Parr, Levy and Balduz derived this for ensemble density-functional theory: the exact chemical potential jumps at integer electron numbers, and since the Kohn–Sham potential varies continuously, part of the fundamental gap must come from a discontinuity of the exchange–correlation potential. Convexity of $n\mapsto E_n$ is assumed here.
+Graduate/research. Perdew, Parr, Levy and Balduz derived this for ensemble density-functional theory: the exact chemical potential jumps at integer electron numbers, and since the Kohn–Sham potential varies continuously, part of the fundamental gap must come from a discontinuity of the exchange–correlation potential. Convexity of $n\mapsto E_n$ is assumed here. The abstract of Perdew, Parr, Levy and Balduz states that the curve of lowest average energy versus electron number is a series of straight line segments with slope discontinuities at integers, and that as the electron number increases through an integer $M$ the chemical potential jumps from $E_M-E_{M-1}$ to $E_{M+1}-E_M$; [Janak's theorem](janak-theorem-in-kohn-sham-dft.md) relates these slopes to Kohn–Sham orbital energies.
 
 ## Depends on
 
@@ -35,4 +35,4 @@ Part 1: for any admissible $\Gamma$ put $p_n=\operatorname{tr}\Gamma_n$; then $\
 
 ## Sources
 
-- John P. Perdew, Robert G. Parr, Mel Levy and Jose L. Balduz, *Density-Functional Theory for Fractional Particle Number: Derivative Discontinuities of the Energy*, Physical Review Letters 49 (1982), no. 23, 1691–1694. <https://doi.org/10.1103/physrevlett.49.1691>
+- John P. Perdew, Robert G. Parr, Mel Levy and Jose L. Balduz, *Density-Functional Theory for Fractional Particle Number: Derivative Discontinuities of the Energy*, Physical Review Letters 49 (1982), no. 23, 1691–1694; abstract. <https://doi.org/10.1103/physrevlett.49.1691>
