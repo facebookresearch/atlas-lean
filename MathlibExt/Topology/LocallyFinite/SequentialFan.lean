@@ -28,11 +28,10 @@ Adjoin one tip to the pairs $(i,k)$ of natural numbers. Every pair is isolated. 
 the tip is open exactly when, for every row $i$, it contains $(i,k)$ for all sufficiently large
 $k$. The cutoff may depend on the row.
 
-Source: The role of compact subsets in testing a locally finite family is addressed in O. Viro,
-O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: Defined here as a comparison space for the compact-set implication posed as an
+exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology: Problem Textbook*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§19x, Problem 19.8x, p. 103. The fan is a comparison space here, not the subject of that
-exercise. -/
+§19x, Problem 19.8x, p. 103. The fan does not appear in that exercise. -/
 @[expose, instance_reducible]
 def fanTopology : TopologicalSpace (Option (ℕ × ℕ)) :=
   nhdsAdjoint none (⨆ i, map (fun k : ℕ ↦ some (i, k)) atTop)
