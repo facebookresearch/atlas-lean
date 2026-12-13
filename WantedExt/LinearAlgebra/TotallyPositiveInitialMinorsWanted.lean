@@ -21,8 +21,7 @@ public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciLogConcave
 
 Statement-only targets from Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui,
 *Total Positivity of Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal
-of Integer Sequences 29 (2026), Article 26.2.5: its results on Toeplitz matrices of generalized
-hyper-Fibonacci numbers. The Gasca–Peña criterion it quotes,
+of Integer Sequences 29 (2026), Article 26.2.5. The Gasca–Peña criterion,
 `MetaMathlibExt.hasPositiveMinors_iff_initial_minors_pos`, is proved in
 `MathlibExt.LinearAlgebra.Matrix.TotallyPositiveInitialMinors`, which this module re-exports.
 

@@ -16,11 +16,16 @@ import Mathlib.MeasureTheory.Group.LIntegral
 /-!
 # Young's inequality for convolutions
 
-Let $\frac1p+\frac1q=1+\frac1r$ with $p,q,r\ge1$ finite. For fixed $x$ write
+Let $G$ be an abelian group with measurable addition and negation. Let $\mu$ be an s-finite
+measure on $G$ invariant under translations and negation. Take a.e.-measurable functions
+$F,H:G\to[0,\infty]$ and finite real $p,q,r\ge1$ with $\frac1p+\frac1q=1+\frac1r$.
+For fixed $x$ write
 $F(y)H(x-y)=\bigl(F(y)^pH(x-y)^q\bigr)^{1/r}\,F(y)^{p(1/p-1/r)}\,H(x-y)^{q(1/q-1/r)}$ and apply
 Hölder's inequality with the three weights $1/r$, $1/p-1/r$, $1/q-1/r$, which are nonnegative
 and sum to $1$. Raising to the power $r$, integrating in $x$ and using Tonelli's theorem with the
 invariance of the measure gives $\|F*H\|_r\le\|F\|_p\|H\|_q$.
+For a.e. strongly measurable real functions $f,g$, applying the nonnegative estimate to $|f|$
+and $|g|$ gives the real-valued inequality.
 -/
 
 public section
@@ -155,8 +160,9 @@ theorem lintegral_convolution_rpow_le {F H : G → ℝ≥0∞} (hF : AEMeasurabl
 reflection-invariant measure on an abelian group with measurable addition and negation, and
 let $p,q,r\ge1$ be real with
 $\frac1p+\frac1q=1+\frac1r$. For a.e. strongly measurable real functions $f,g$,
-$\|f*g\|_{L^r}\le\|f\|_{L^p}\,\|g\|_{L^q}$, where $(f*g)(x)=\int f(y)g(x-y)\,d\mu(y)$
-and its value is set to zero if this integral does not exist.
+$\|f*g\|_{L^r}\le\|f\|_{L^p}\,\|g\|_{L^q}$, where $(f*g)(x)$ is the Bochner integral
+$\int f(y)g(x-y)\,d\mu(y)$. At a point $x$ where $y\mapsto f(y)g(x-y)$ is not integrable with
+respect to $\mu$, the convolution is taken to be zero.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
 23.4, p. 343. -/
