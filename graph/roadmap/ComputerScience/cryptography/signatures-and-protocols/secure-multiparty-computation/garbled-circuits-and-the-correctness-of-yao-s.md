@@ -8,7 +8,7 @@ $$
 \operatorname{Enc}_{k_u^a,k_v^b}(L_w^{f(a,b)})
 $$
 
-at address $(a\oplus r_u,b\oplus r_v)$, for all four pairs $(a,b)$. The public circuit consists of these four-row tables and the original wiring, not the clear gate functions; the label pairs are those of the input wires, and the decoding information is the bit $r_w$ of each designated output wire $w$. The evaluator decrypts, gate by gate, the row addressed by the pointers of the two active input labels, under their keys, and decodes a designated output wire $w$ by adding $r_w$ to the pointer of its active label modulo $2$.
+at address $(a\oplus r_u,b\oplus r_v)$, for all four pairs $(a,b)$. The public circuit consists of these four-row tables and the original wiring, not the clear gate functions; the label pairs are those of the input wires, and the decoding information is the bit $r_w$ of each designated output wire $w$. At each gate, the evaluator uses the pointer bits of the two active input labels to select a row and their keys to decrypt it. It returns the active labels of the designated output wires. For each such wire $w$, the decoder adds $r_w$ modulo $2$ to the pointer bit $p_w$ of its active label, giving the clear output bit $p_w\oplus r_w$.
 
 ## Sources
 
