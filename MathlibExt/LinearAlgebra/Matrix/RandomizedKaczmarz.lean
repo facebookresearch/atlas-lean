@@ -504,8 +504,8 @@ SIAM Journal on Matrix Analysis and Applications 34 (2013), 773–793,
 [DOI](https://doi.org/10.1137/120889897), read in
 [arXiv:1205.5770v3](https://arxiv.org/pdf/1205.5770v3), §3, (2), p. 3, and §3.2, Algorithm 2
 and Theorem 4, (3), p. 6. They give the squared-row-norm sampling rule and mean-square bound
-for a consistent real system initialized in the row space, which is the whole space when the
-columns are independent. The complex case, the formulation for arbitrary independent draws
+for a consistent real system initialized in the row space.
+The complex case, arbitrary starting points, the formulation for arbitrary independent draws
 with the stated marginals, the almost-sure zero-row exclusion, the condition-number comparison,
 the one-column conclusion and the stated sharpness examples are proved here.
 See also T. Strohmer and R. Vershynin, *A randomized Kaczmarz algorithm with exponential
