@@ -8,20 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Domains.Biology.StatisticalGenetics.MendelianRandomization
-public import Mathlib.Probability.IdentDistrib
-public import MathlibExt.Probability.Statistics.CochranQ
 public import Domains.Biology.StatisticalGenetics.EggerRegressionDilution
 
-@[expose] public section
+/-!
+# Regression dilution of MR-Egger and the `I²_GX` statistic (re-export)
 
-namespace WantedExt.Biology.StatisticalGenetics.EggerRegressionDilutionWanted
-
-open MeasureTheory ProbabilityTheory Filter
-open scoped Topology NNReal
-open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization
-  (eggerSlope eggerIntercept ivwWeight weightedMean weightedCov)
-open MathlibExt.Probability.Statistics.MetaAnalysis (cochranQ)
-
-end WantedExt.Biology.StatisticalGenetics.EggerRegressionDilutionWanted
+This module re-exports `Domains.Biology.StatisticalGenetics.EggerRegressionDilution`, which
+states and proves `tendsto_eggerSlope_i2GX` together with the definitions its statement uses,
+under their names in `WantedExt.Biology.StatisticalGenetics.EggerRegressionDilutionWanted`.
+-/
