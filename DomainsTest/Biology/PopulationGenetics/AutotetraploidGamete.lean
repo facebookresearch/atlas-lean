@@ -15,8 +15,10 @@ import Domains.Biology.PopulationGenetics.AutotetraploidGamete
 Instances of `WantedExt.Biology.AutotetraploidGameteWanted.parentalOrigin_markov`
 at two intervals with unit distances: homolog rows, the Markov identity and the
 initial law under bivalent and quadrivalent formations, the formation prior, the
-zygote product law, and parent tagging under selfing and for distinct parents,
-with the recombination limits; the Markov identity at the second interval with
+zygote product law, parent tagging under selfing and for distinct parents, the
+strict increase of both recombination fractions between distances 0 and 1, their
+values at distance 0, and `uniformDisagreement 1 = 1/2` and
+`uniformDisagreement 3 = 3/4`; the Markov identity at the second interval with
 distances varying by interval; plus direct checks of `origins` under each
 formation and the initial weights.
 -/
