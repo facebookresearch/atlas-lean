@@ -26,4 +26,4 @@ A good expansion gives a page for the exponential moment bound for half of the l
 
 ## Sources
 
-- A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, "FLAMBE: Structural Complexity and Representation Learning of Low Rank MDPs", Advances in Neural Information Processing Systems 33 (NeurIPS 2020), numbers from arXiv:2006.10814v2, <https://arxiv.org/abs/2006.10814v2>, Theorem 21, for a maximum-likelihood guarantee of this kind (not read; unverified). The form given here and its proof are derived here.
+- A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, "FLAMBE: Structural Complexity and Representation Learning of Low Rank MDPs", Advances in Neural Information Processing Systems 33 (NeurIPS 2020), numbers from arXiv:2006.10814v2, <https://arxiv.org/abs/2006.10814v2>, Appendix E, Theorem 21 with its proof, Lemmas 24 and 25 and Remark 23, for the total-variation bound. The form given here and its proof are derived here.

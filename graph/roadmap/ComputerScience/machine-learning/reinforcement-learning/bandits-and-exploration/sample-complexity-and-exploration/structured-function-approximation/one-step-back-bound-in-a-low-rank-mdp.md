@@ -30,4 +30,4 @@ A good expansion writes the left side as a linear function of $\phi^\star_{h-1}$
 
 ## Sources
 
-- A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, "FLAMBE: Structural Complexity and Representation Learning of Low Rank MDPs", Advances in Neural Information Processing Systems 33 (NeurIPS 2020), numbers from arXiv:2006.10814v2, <https://arxiv.org/abs/2006.10814v2>, Lemma 6, for the use of such a step in the simulation lemma (not read; unverified). The form given here and its proof are derived here.
+- A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, "FLAMBE: Structural Complexity and Representation Learning of Low Rank MDPs", Advances in Neural Information Processing Systems 33 (NeurIPS 2020), numbers from arXiv:2006.10814v2, <https://arxiv.org/abs/2006.10814v2>, Appendix B, Lemma 6 and its proof, for the use of such a step in the simulation lemma. The form given here and its proof are derived here.

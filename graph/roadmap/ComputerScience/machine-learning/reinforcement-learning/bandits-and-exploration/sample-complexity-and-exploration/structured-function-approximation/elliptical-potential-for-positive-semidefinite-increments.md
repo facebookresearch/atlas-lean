@@ -22,4 +22,4 @@ A good expansion compares one term of the sum with the logarithm of the determin
 
 ## Sources
 
-- A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, "FLAMBE: Structural Complexity and Representation Learning of Low Rank MDPs", Advances in Neural Information Processing Systems 33 (NeurIPS 2020), numbers from arXiv:2006.10814v2, <https://arxiv.org/abs/2006.10814v2>, Lemma 26, there with $\log(1+T/d)$ (not read; unverified). The form given here and its proof are derived here.
+- A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, "FLAMBE: Structural Complexity and Representation Learning of Low Rank MDPs", Advances in Neural Information Processing Systems 33 (NeurIPS 2020), numbers from arXiv:2006.10814v2, <https://arxiv.org/abs/2006.10814v2>, Appendix F, Lemma 26 and its proof, there with $\log(1+T/d)$, which agrees with the bound here for $\lambda=1$. The form given here and its proof are derived here.
