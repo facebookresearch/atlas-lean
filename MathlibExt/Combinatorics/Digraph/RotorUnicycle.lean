@@ -251,8 +251,10 @@ private lemma trace_eq_reverse (n : ℕ) : trace o s n = (back o s n).reverse :=
     change trace o s n ++ [arc o s n] = (back o s n).reverse ++ [arc o s n]
     rw [ih]
 
-/-- **The first round uses every directed edge exactly once.** The recorded edge word is
-a permutation of the finite set of all edge identities. This includes loops and parallel
+/-- **The first round of a balanced unicycle uses every directed edge exactly once.**
+Suppose the initial state is a unicycle and indegree equals outdegree at every vertex.
+Its first $|E|$ traversals form a permutation of the edge identities.
+This includes loops and parallel
 edges and counts no tour up to a change of starting point.
 
 Source: Holroyd et al., [§4, Lemma 4.9, pp. 25–26](https://arxiv.org/pdf/0801.3306v4#page=25). -/
@@ -261,9 +263,9 @@ public theorem euler_tour [DecidableEq E] (bal : Balanced G) (uni : Unicycle s) 
   simp only [trace_eq_reverse, List.nodup_reverse, List.toFinset_reverse]
   exact ⟨nodup o s bal uni le_rfl, entire o s bal uni⟩
 
-/-- **One full turn at each vertex.** During the Euler round the chip is emitted from each
-vertex exactly as often as that vertex has outgoing edge identities, irrespective of its
-initial rotor position.
+/-- **One full turn at each vertex.** From a unicycle on a finite degree-balanced graph,
+the first $|E|$ steps use each outgoing edge of each vertex once. Thus the number of
+departures from each vertex equals its outdegree, including loops and parallel edges.
 
 Source: Holroyd et al., [§4, Lemma 4.9, pp. 25–26](https://arxiv.org/pdf/0801.3306v4#page=25). -/
 public theorem one_turn (bal : Balanced G) (uni : Unicycle s) (v : V) :
@@ -288,8 +290,9 @@ private lemma restore (bal : Balanced G) {k : ℕ} (nd : (back o s k).Nodup)
     have cycle : o.next.IsCycleOn (fiber G.src v : Set E) := by simpa [fiber] using o.cycle v
     exact cycle.pow_card_apply (mem_filter.mpr ⟨mem_univ _, s.valid v⟩)
 
-/-- **Full-state return after the Euler round.** After $|E|$ rotor-router steps both the
-chip and every rotor are back at their initial values. The assertion is about the entire state,
+/-- **Full-state return after the Euler round.** From a unicycle on a finite graph with
+equal indegree and outdegree at every vertex, $|E|$ steps restore the chip and all rotors.
+The assertion is about the entire state,
 not merely the first time the chip revisits its starting vertex.
 
 Source: Holroyd et al., [§4, Lemma 4.9, pp. 25–26](https://arxiv.org/pdf/0801.3306v4#page=25). -/
@@ -312,8 +315,9 @@ private lemma mem_back (t : ℕ) (e : E) : e ∈ back o s t ↔ ∃ i < t, arc o
       · exact Or.inr ⟨i, lt, h⟩
       · exact Or.inl h.symm
 
-/-- **Exact period of an Eulerian unicycle.** The least positive return time of the *full*
-rotor state is the number of directed edges. An earlier return would repeat its next edge
+/-- **Exact period of a balanced unicycle.** On a finite graph with equal indegree and
+outdegree at every vertex, the least positive return time of the full unicycle state
+is the number of directed edges. An earlier return would repeat its next edge
 before the Euler round was complete, even if the chip alone had already returned.
 
 Source: Holroyd et al., [§4, Lemma 4.9, pp. 25–26](https://arxiv.org/pdf/0801.3306v4#page=25); minimality follows from the edge traversal assertion. -/
@@ -327,17 +331,18 @@ public theorem exact_period (bal : Balanced G) (uni : Unicycle s) :
   apply h; apply (mem_back ..).mpr; refine ⟨0, tp, ?_⟩
   unfold arc; simp [atTime, iterate_minimalPeriod]
 
-/-- **Return-time divisibility.** Among all nonnegative times, the full state agrees with
-the initial state exactly at the multiples of the number of edges. Time zero is included.
+/-- **Return-time divisibility for a balanced unicycle.** With fixed rotor orders and
+equal indegree and outdegree at every vertex, a unicycle returns to its full initial
+state exactly at the multiples of the edge count. This includes time zero.
 
 Source: Holroyd et al., [§4, Lemma 4.9, pp. 25–26](https://arxiv.org/pdf/0801.3306v4#page=25), by repetition and minimality of the Euler round. -/
 public theorem returns_iff (bal : Balanced G) (uni : Unicycle s) (t : ℕ) :
     atTime o s t = s ↔ Fintype.card E ∣ t := by
   rw [← exact_period o s bal uni]; exact isPeriodicPt_iff_minimalPeriod_dvd
 
-/-- **Bijection between phases and directed edges.** The absolute time in the first Euler
-round indexes its traversed edge. Thus every individual edge, rather than just every ordered
-pair of vertices, has a unique phase, even when the label values coincide.
+/-- **Bijection between phases and directed edges.** From a unicycle on a finite graph
+with equal indegree and outdegree at every vertex, each of the first $|E|$ times indexes
+a different edge. Each edge has exactly one phase, even when edge labels coincide.
 
 Source: Holroyd et al., [§4, Lemma 4.9, pp. 25–26](https://arxiv.org/pdf/0801.3306v4#page=25). -/
 public theorem phases (bal : Balanced G) (uni : Unicycle s) :
@@ -349,8 +354,10 @@ public theorem phases (bal : Balanced G) (uni : Unicycle s) :
     List.mem_toFinset.mp ((entire o s bal uni).symm ▸ mem_univ e)
   obtain ⟨i, hi, h⟩ := (mem_back ..).mp mem; exact ⟨⟨i, hi⟩, h⟩
 
-/-- **Equality of edges at arbitrary times.** Two steps use the same edge identity exactly
-when their times agree modulo the period. This can distinguish returns to a vertex from
+/-- **Equality of edges at arbitrary times in a balanced unicycle.** With equal indegree
+and outdegree at every vertex, two steps from a unicycle use the same edge exactly when
+their times agree modulo the edge count.
+This can distinguish returns to a vertex from
 returns to a particular edge leaving that vertex.
 
 Source: Holroyd et al., [§4, Lemma 4.9](https://arxiv.org/pdf/0801.3306v4#page=25), by periodicity and the distinct phases of directed edges. -/
@@ -620,9 +627,10 @@ private lemma next_block (bal : Balanced G) (uni : Unicycle s) (k : ℕ) :
     rw [Nat.add_succ, trace_succ, ih, trace_succ, List.append_assoc,
       ← (arc_eq_iff o s bal uni (Fintype.card E + k) k).mpr (by simp [Nat.ModEq])]
 
-/-- **Exact edge traffic over complete rounds plus a remainder.** In a window starting
-at the initial time, each edge occurs once per whole round and once more precisely if its
-phase occurs in the remaining prefix. The prefix length may be zero.
+/-- **Exact edge traffic over complete rounds plus a remainder.** For a unicycle on a
+finite graph with equal indegree and outdegree at every vertex, count traversals from
+time zero. Each edge occurs once per $|E|$-step round and once more exactly when its
+phase lies in the remaining prefix, which may be empty.
 
 Source: Holroyd et al., [§4, Lemma 4.9](https://arxiv.org/pdf/0801.3306v4#page=25), iterated; the formula records each edge rather than aggregated traffic. -/
 public theorem traffic [DecidableEq E] (bal : Balanced G) (uni : Unicycle s) (rounds r : ℕ)
