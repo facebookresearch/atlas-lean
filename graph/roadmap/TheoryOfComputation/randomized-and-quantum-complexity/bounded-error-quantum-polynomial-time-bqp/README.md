@@ -3,6 +3,7 @@
 - [BQP is contained in PP](bqp-subset-pp.md)
 - [Aaronson's theorem: quantum polynomial time with postselection equals PP ($\mathsf{PostBQP} = \mathsf{PP}$)](aaronson-postbqp-equals-pp.md)
 - [Aaronson–Arkhipov theorem: hardness of classically sampling linear-optical BosonSampling distributions](aaronson-arkhipov-boson-sampling.md)
+- [Bravyi–Gosset–König theorem: unconditional separation between constant-depth quantum and classical circuits](bravyi-gosset-konig-shallow-quantum-advantage.md)
 - [BQP is contained in PSPACE](bqp-subset-pspace.md)
 - [Signed numerator of an encoded rational](rat-num.md)
 - [Cofactor of an entry](entry-cofactor.md)

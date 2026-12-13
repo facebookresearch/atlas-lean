@@ -17,18 +17,17 @@ In particular, for relational search classes, $\mathrm{2D\text{-}HLF}_n \in \mat
 
 ## Depends on
 
-- [Depth of a flat Boolean circuit](../../../complexity-classes/time-and-space-complexity-classes/circuit-depth.md)
-- [The class NC^k](../../../complexity-classes/time-and-space-complexity-classes/nck.md)
-- [Stabilizer groups and stabilizer states](../stabilizer-groups-and-stabilizer-states.md)
-- [The Clifford group on $n$ qubits](../clifford-group-on-n-qubits.md)
+- [Depth of a flat Boolean circuit](../../complexity-classes/time-and-space-complexity-classes/circuit-depth.md)
+- [The class NC^k](../../complexity-classes/time-and-space-complexity-classes/nck.md)
+- [The Clifford group on $n$ qubits](clifford-group-on-n-qubits.md)
 
 ## Proof depends on
 
-None.
+- [Stabilizer groups and stabilizer states](stabilizer-groups-and-stabilizer-states.md)
 
 ## Expansion
 
-Add a planned definition page for $\mathrm{2D\text{-}HLF}_n$ and relation classes $\mathsf{FQNC}^0, \mathsf{FNC}^0$. Prove: (1) preparing a 2D graph/cluster state in constant depth (`stabilizer-groups-and-stabilizer-states.md`, `clifford-group-on-n-qubits.md`) and applying $U_q |x\rangle = i^{q(x)} |x\rangle$ via constant-depth local $CZ$ and $S$ gates followed by Hadamard and $Z$-basis measurements outputs a valid solution $z$ with certainty (Fourier weight on $z$ is nonzero iff $z$ solves $\mathrm{2D\text{-}HLF}_n$); (2) for any classical circuit of depth $d$ and fan-in $K$, every output bit depends on a lightcone of at most $K^d$ input bits; if $K^d$ is sufficiently small ($d = o(\log n / \log K)$), use a combinatorial packing argument on the 2D grid to embed a generalized GHZ (cycle) nonlocal game on a 2D graph state across separated lightcones whose classical winning probability is at most $3/4$ (and hence overall circuit success probability is at most $7/8$, Bravyi, Gosset, and König, 2018, Section 4).
+Add a planned definition page for $\mathrm{2D\text{-}HLF}_n$ and relation classes $\mathsf{FQNC}^0, \mathsf{FNC}^0$. Prove: (1) preparing a 2D graph/cluster state in constant depth ([stabilizer states](stabilizer-groups-and-stabilizer-states.md) and [the Clifford group](clifford-group-on-n-qubits.md)) and applying $U_q |x\rangle = i^{q(x)} |x\rangle$ via constant-depth local $CZ$ and $S$ gates followed by Hadamard and $Z$-basis measurements outputs a valid solution $z$ with certainty (Fourier weight on $z$ is nonzero iff $z$ solves $\mathrm{2D\text{-}HLF}_n$); (2) for any classical circuit of depth $d$ and fan-in $K$, every output bit depends on a lightcone of at most $K^d$ input bits; if $K^d$ is sufficiently small ($d = o(\log n / \log K)$), use a combinatorial packing argument on the 2D grid to embed a generalized GHZ (cycle) nonlocal game on a 2D graph state across separated lightcones whose classical winning probability is at most $3/4$ (and hence overall circuit success probability is at most $7/8$, Bravyi, Gosset, and König, 2018, Section 4).
 
 ## Sources
 

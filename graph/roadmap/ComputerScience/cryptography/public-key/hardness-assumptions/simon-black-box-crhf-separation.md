@@ -21,7 +21,7 @@ None.
 
 ## Expansion
 
-Formalize fully black-box cryptographic reductions (`black-box-constructions-and-oracle-separations.md`) and Simon's fiber-weighted collision-finding oracle $\mathcal{C}$ (sampling $x$ uniformly, evaluating $y = C^f(x)$, and returning $(x, x')$ with $x' \leftarrow (C^f)^{-1}(y)$ uniformly). Prove the core query-complexity lemma: any adversary making $q = \mathrm{poly}(n)$ queries to $(f, \mathcal{C})$ succeeds in inverting $f_n(z)$ on a random $z \in \{0, 1\}^n$ with probability at most $\mathrm{poly}(q) / 2^n$ (showing via a lazy-sampling simulation argument that answers from $\mathcal{C}$ on circuits independent of $z$ reveal at most negligible information about $f_n^{-1}(z)$, because a random preimage in $(C^f)^{-1}(C^f(x))$ almost never hits $f_n^{-1}(z)$ unless the circuit already queried $f_n^{-1}(z)$).
+Formalize fully black-box cryptographic reductions ([black-box constructions and oracle separations](black-box-constructions-and-oracle-separations.md)) and Simon's fiber-weighted collision-finding oracle $\mathcal{C}$ (sampling $x$ uniformly, evaluating $y = C^f(x)$, and returning $(x, x')$ with $x' \leftarrow (C^f)^{-1}(y)$ uniformly). Prove the core query-complexity lemma: any adversary making $q = \mathrm{poly}(n)$ queries to $(f, \mathcal{C})$ succeeds in inverting $f_n(z)$ on a random $z \in \{0, 1\}^n$ with probability at most $\mathrm{poly}(q) / 2^n$ (showing via a lazy-sampling simulation argument that answers from $\mathcal{C}$ on circuits independent of $z$ reveal at most negligible information about $f_n^{-1}(z)$, because a random preimage in $(C^f)^{-1}(C^f(x))$ almost never hits $f_n^{-1}(z)$ unless the circuit already queried $f_n^{-1}(z)$).
 
 ## Sources
 
