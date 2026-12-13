@@ -182489,6 +182489,7 @@
 "ProbabilityTheory.factorial_eq_stirlingSeq_mul": "b504853c395d76bd",
 "ProbabilityTheory.fano_negBinomial": "51618d0d69a01728",
 "ProbabilityTheory.fano_poisson": "b1065dfe01406582",
+"ProbabilityTheory.finiteBirthDeathQueueRateMatrices": "c96a1fceffe6e471",
 "ProbabilityTheory.finiteBirthDeathWeight": "b987c4e0662a7653",
 "ProbabilityTheory.finiteSourceRateMatrix": "747d0f4d0ef18619",
 "ProbabilityTheory.finite_birth_death_stationary_law": "854d74b6ebaf4f55",
