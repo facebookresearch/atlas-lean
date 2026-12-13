@@ -36,14 +36,6 @@ $$
 \alpha_t = \frac{P_t - \Pi_t}{2(\nu + \varrho)} + \frac{\nu}{\nu + \varrho} h_t R^i_t, \qquad \beta_t = \frac{P_t - \Pi_t}{2(\nu + \varrho)} - \frac{\varrho}{\nu + \varrho} h_t R^i_t.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. Kollenberg and L. Taschini, "Emissions trading systems with cap adjustments", *Journal of Environmental Economics and Management* 80:20–36, 2016, <https://doi.org/10.1016/j.jeem.2016.09.003>; author's accepted manuscript on the LSE repository: Appendix A (cost function, state dynamics, equations (7)–(10), Lemma 1 and Theorem 2 with the feedback strategies).
