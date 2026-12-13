@@ -25,9 +25,9 @@ import MathlibExt.LinearAlgebra.Matrix.JordanNormalForm
 
 A nontrivial Jordan block means a block of size at least two. The obstruction at an eigenvalue
 is the number of nontrivial chains at that eigenvalue. For the upper bound, put nontrivial
-blocks in groups with distinct eigenvalues in each group. Each such group is cyclic, so pole
-placement gives it a simple split spectrum at a cost of at most one rank. Size-one blocks can
-be left unchanged.
+blocks in groups with distinct eigenvalues in each group. Each such group is cyclic. Over an
+infinite field $K$, pole placement gives it a simple split spectrum by a perturbation of rank
+at most one. Size-one blocks can be left unchanged.
 -/
 
 open Module LinearMap
@@ -483,8 +483,9 @@ variable {K V : Type*} [Field K] [Infinite K] [AddCommGroup V] [Module K V]
 
 /-- **Rank distance to diagonalizability in a Jordan basis over an infinite field.**
 Let $A$ act on a finite-dimensional space over an infinite field $K$, with a Jordan basis over
-$K$. The least rank of $A-D$ among all operators $D$ diagonalizable over $K$ equals the largest,
-over eigenvalues of $A$, of the number of Jordan blocks of size at least two at that eigenvalue.
+$K$. The least rank of $A-D$ among all operators $D$ diagonalizable over $K$ is the maximum,
+over the eigenvalues $a_i$ of the given Jordan chains, of the number of Jordan blocks of size
+at least two at that eigenvalue.
 Each block is counted once regardless of its length, and the maximum for an empty family is zero.
 
 Source: L. Glebsky and L. M. Rivera, *On low rank perturbations of complex matrices and some
@@ -492,8 +493,8 @@ discrete metric spaces*, Electron. J. Linear Algebra 18 (2009), 302–316,
 [DOI](https://doi.org/10.13001/1081-3810.1315),
 [Theorem 2.3, pp. 304–305](https://journals.uwyo.edu/index.php/ela/article/download/631/631#page=3),
 recall the rank-one interlacing theorem over any field, citing R. C. Thompson (1980), which
-was not read. The distance formula for a split operator over an infinite field and its
-attainment are derived here, not stated in that theorem. -/
+was not read. The distance formula for an operator with a Jordan basis over an infinite field
+and its attainment are derived here, not stated in that theorem. -/
 public theorem isLeast_rank_sub_diagonalizable_of_jordanBasis (A : End K V) {m : ℕ}
     (d : Fin m → ℕ) (a : Fin m → K) (b : Basis (Σ i, Fin (d i + 1)) K V)
     (h0 : ∀ i, A (b ⟨i, 0⟩) = a i • b ⟨i, 0⟩)
