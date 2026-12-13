@@ -11,3 +11,4 @@
 - [PWM primitive bound](pwm-primitive-bound/README.md)
 - [Averaging of pulse-width modulated systems](averaging-of-pulse-width-modulated-systems/README.md)
 - [Responses of an undamped oscillator from rest](undamped-oscillator-response/README.md)
+- [Recovering a potential well from period and mean position](recovering-a-potential-well-from-period-and-mean-position.md)
