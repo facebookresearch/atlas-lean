@@ -6,4 +6,5 @@
 - [The mixed differential ignores the order of the indices](mixed-differential-eq-of-perm.md)
 - [Mixed differential along a concatenated list](mixed-differential-append.md)
 - [Partial derivatives commute with the mixed differential](pderiv-mixed-differential.md)
+- [The higher-Hessian test](higher-hessian-lefschetz-test/README.md)
 - [A plane curve singular at a point lies in the square of the ideal of the point](mem-span-x-sub-c-sq-of-eval-eq-zero-of-e.md)
