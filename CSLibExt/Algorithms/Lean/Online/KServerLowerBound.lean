@@ -328,6 +328,24 @@ theorem matchDist_update_uniform (C : Fin k → UniformFin (k + 1)) (i : Fin k)
       rw [hone] at hcount
       omega
 
+/-- If `after` is a permutation of `r :: L` and every page of `L` is occupied in
+`C` by some server other than `i`, then there exists a configuration with a server
+at `r` and a server on every page of `after`, at matching distance at most 1 from
+`C` on the `(k+1)`-point uniform metric. -/
+private theorem exists_update_of_perm_cons {C : Fin k → UniformFin (k + 1)} {i : Fin k}
+    {r : UniformFin (k + 1)} {L after : List (UniformFin (k + 1))}
+    (hperm : after.Perm (r :: L)) (hL : ∀ x ∈ L, ∃ j, j ≠ i ∧ C j = x) :
+    ∃ C' : Fin k → UniformFin (k + 1),
+      (∃ i', C' i' = r) ∧ matchDist C C' ≤ 1 ∧ ∀ x ∈ after, ∃ j, C' j = x := by
+  refine ⟨Function.update C i r, ⟨i, by simp⟩, ?_, ?_⟩
+  · rw [matchDist_update_uniform, UniformFin.dist_eq]
+    split_ifs <;> simp
+  · intro x hx
+    rcases List.mem_cons.mp (hperm.mem_iff.mp hx) with rfl | hxL
+    · exact ⟨i, by simp⟩
+    · obtain ⟨j, hne, hj⟩ := hL x hxL
+      exact ⟨j, by simp [Function.update, hne, hj]⟩
+
 /-- For `k ≥ 1`, a legal cache transition with capacity `k` on the `k + 1` pages,
 from a duplicate-free cache `before` whose pages all hold a server of the
 configuration `C`, is mirrored by a configuration `C'` with a server at the
@@ -356,6 +374,10 @@ theorem exists_step_of_Tr [NeZero k] {before after : List (UniformFin (k + 1))}
     · intro x hx
       exact hC x (hperm.mem_iff.mp hx)
   | miss r ev =>
+    suffices h : ∃ C' : Fin k → UniformFin (k + 1),
+        (∃ i, C' i = r) ∧ matchDist C C' ≤ 1 ∧ ∀ x ∈ after, ∃ i, C' i = x by
+      obtain ⟨C', hr, hcost, hcov⟩ := h
+      exact ⟨r, C', hr, by simpa [OfflineCaching.CacheEvent.isMiss] using hcost, hcov, rfl⟩
     cases ev with
     | none =>
       change r ∉ before ∧ ((k = 0 ∧ before = [] ∧ after = []) ∨
@@ -369,25 +391,11 @@ theorem exists_step_of_Tr [NeZero k] {before after : List (UniformFin (k + 1))}
         obtain ⟨hlt', hperm⟩ := hlt
         by_cases hspare : ∃ i, C i ∉ before
         · obtain ⟨i, hi⟩ := hspare
-          refine ⟨r, Function.update C i r, ⟨i, by simp [Function.update]⟩,
-            ?_, ?_, rfl⟩
-          · rw [matchDist_update_uniform, UniformFin.dist_eq]
-            simp only [OfflineCaching.CacheEvent.isMiss, ↓reduceIte]
-            split_ifs with h <;> simp
-          · intro x hx
-            have hx' : x ∈ r :: before := hperm.mem_iff.mp hx
-            simp only [List.mem_cons] at hx'
-            cases hx' with
-            | inl hx'' =>
-              subst hx''
-              exact ⟨i, by simp [Function.update]⟩
-            | inr hx'' =>
-              obtain ⟨j, hj⟩ := hC x hx''
-              have hne : j ≠ i := by
-                intro h
-                subst h
-                exact hi (hj.symm ▸ hx'')
-              exact ⟨j, by simp [Function.update, hne, hj]⟩
+          refine exists_update_of_perm_cons (i := i) hperm fun x hx => ?_
+          obtain ⟨j, hj⟩ := hC x hx
+          refine ⟨j, ?_, hj⟩
+          rintro rfl
+          exact hi (hj.symm ▸ hx)
         · have hball : ∀ i, C i ∈ before := by
             intro i
             by_contra hi'
@@ -402,53 +410,23 @@ theorem exists_step_of_Tr [NeZero k] {before after : List (UniformFin (k + 1))}
             fun i _ => List.mem_toFinset.mpr (hball i)
           obtain ⟨i, _, j, _, hne, heq⟩ :=
             Finset.exists_ne_map_eq_of_card_lt_of_maps_to hltcard hmaps
-          refine ⟨r, Function.update C i r, ⟨i, by simp [Function.update]⟩,
-            ?_, ?_, rfl⟩
-          · rw [matchDist_update_uniform, UniformFin.dist_eq]
-            simp only [OfflineCaching.CacheEvent.isMiss, ↓reduceIte]
-            split_ifs with h <;> simp
-          · intro x hx
-            have hx' : x ∈ r :: before := hperm.mem_iff.mp hx
-            simp only [List.mem_cons] at hx'
-            cases hx' with
-            | inl hx'' =>
-              subst hx''
-              exact ⟨i, by simp [Function.update]⟩
-            | inr hx'' =>
-              obtain ⟨j₀, hj₀⟩ := hC x hx''
-              by_cases hji : j₀ = i
-              · rw [hji] at hj₀
-                refine ⟨j, ?_⟩
-                simp only [Function.update, Ne.symm hne]
-                rw [← heq]
-                exact hj₀
-              · exact ⟨j₀, by simp [Function.update, hji, hj₀]⟩
+          refine exists_update_of_perm_cons (i := i) hperm fun x hx => ?_
+          obtain ⟨j₀, hj₀⟩ := hC x hx
+          by_cases hji : j₀ = i
+          · rw [hji, heq] at hj₀
+            exact ⟨j, Ne.symm hne, hj₀⟩
+          · exact ⟨j₀, hji, hj₀⟩
     | some v =>
       change 0 < k ∧ r ∉ before ∧ before.length = k ∧ v ∈ before ∧
         after.Perm (r :: before.erase v) at hTr
       obtain ⟨-, hrmem, -, hvmem, hperm⟩ := hTr
       obtain ⟨i, hi⟩ := hC v hvmem
-      refine ⟨r, Function.update C i r, ⟨i, by simp [Function.update]⟩,
-        ?_, ?_, rfl⟩
-      · rw [matchDist_update_uniform, UniformFin.dist_eq]
-        simp only [OfflineCaching.CacheEvent.isMiss, ↓reduceIte]
-        split_ifs with h <;> simp
-      · intro x hx
-        have hx' : x ∈ r :: before.erase v := hperm.mem_iff.mp hx
-        simp only [List.mem_cons] at hx'
-        cases hx' with
-        | inl hx'' =>
-          subst hx''
-          exact ⟨i, by simp [Function.update]⟩
-        | inr hx'' =>
-          obtain ⟨j, hj⟩ := hC x (List.mem_of_mem_erase hx'')
-          by_cases hji : j = i
-          · subst hji
-            have hxv : x ≠ v :=
-              ((List.Nodup.mem_erase_iff hNodup).mp hx'').1
-            have hcontra : x = v := hj.symm.trans hi
-            exact absurd hcontra hxv
-          · exact ⟨j, by simp [Function.update, hji, hj]⟩
+      refine exists_update_of_perm_cons (i := i) hperm fun x hx => ?_
+      obtain ⟨j, hj⟩ := hC x (List.mem_of_mem_erase hx)
+      refine ⟨j, ?_, hj⟩
+      rintro rfl
+      have hxv : x ≠ v := ((List.Nodup.mem_erase_iff hNodup).mp hx).1
+      exact hxv (hj.symm.trans hi)
 
 private theorem exists_trace_of_MTr_aux [NeZero k] :
     ∀ (events : List (OfflineCaching.CacheEvent (UniformFin (k + 1))))
