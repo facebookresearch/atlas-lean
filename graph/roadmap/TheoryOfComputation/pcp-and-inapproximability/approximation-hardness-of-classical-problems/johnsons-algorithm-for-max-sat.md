@@ -8,7 +8,7 @@ For every encoded instance whose variable indices are all below $|u|$:
 
 - the output is Johnson's assignment, of length $|u|$ and at most the input length;
 - if every clause has at least $k$ distinct signed literals, the output satisfies at least $(1 - 2^{-k})$ times the number of clauses, and at least $(1 - 2^{-k})$ times the number of clauses satisfied by any assignment;
-- if every clause has at most three literals, the MAX-3SAT objective of any assignment no longer than the input equals its number of satisfied clauses;
+- if every clause has at most three literals, then for every assignment $a$ no longer than the input, the MAX-3SAT objective of $a$ equals the number of clauses satisfied when variable $i$ takes the value $a_i$, read as false when $i$ is at least the length of $a$;
 - if every clause has exactly three distinct literals, the MAX-3SAT value of the output is at least $7/8$ times the number of clauses, and at least $7/8$ times the value of any assignment no longer than the input.
 
 ## Expansion
