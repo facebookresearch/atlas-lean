@@ -13,7 +13,7 @@ public import Domains.Biology.Ecology.IndirectInvasionsRepeatedPrisonersDilemma
 public import Mathlib.Computability.DFA
 
 /-!
-# Best responses to a finite automaton in the repeated prisoner's dilemma
+# Automaton strategies and best responses
 
 A finite automaton over the actions `C` and `D` (a `DFA Bool Q`, with `true` for `C`) implements
 a pure strategy of the repeated prisoner's dilemma (`automatonStrategy`): it reads the actions of
