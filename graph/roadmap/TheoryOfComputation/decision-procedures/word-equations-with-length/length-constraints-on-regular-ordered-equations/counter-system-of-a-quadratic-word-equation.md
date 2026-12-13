@@ -13,8 +13,6 @@ Let $A$ be a finite alphabet of constants and $E$ a quadratic word equation $L =
   - (P3) If $\alpha \in V$ and $\beta \in A$, then $E'$ is $\alpha\, w_1[\beta\alpha/\alpha] = w_2[\beta\alpha/\alpha]$.
   - (P4) If $\alpha$ and $\beta$ are distinct variables, guess which is a prefix of the other. If $\alpha \preceq \beta$, then $E'$ is $w_1[\alpha\beta/\beta] = \beta\, w_2[\alpha\beta/\beta]$; if $\beta \preceq \alpha$, then $E'$ is $\alpha\, w_1[\beta\alpha/\alpha] = w_2[\beta\alpha/\alpha]$.
 
-Each step keeps the equation quadratic, and the set of equations reachable from $E$ is finite, of size at most exponential in $|E| = |LR|$.
-
 The **counter system of $E$** is the [counter system](counter-systems-with-presburger-transitions.md) $\mathcal C(E) = (V, Q, \Delta)$. It has one counter for each variable of $E$, standing for the length of that variable, and the control states $Q = \{E' : E \Rightarrow^* E'\}$. For each step $E_1 \Rightarrow E_2$ with $E_1, E_2 \in Q$ there is a transition $(E_1, \Phi, E_2)$, whose formula $\Phi$ is
 
 - $(y = 0) \wedge \mathrm{ID}$ if the step erases the leading variable $y$;
@@ -22,7 +20,9 @@ The **counter system of $E$** is the [counter system](counter-systems-with-presb
 - $\mathrm{DEC}_\beta$ for a step (P2), and $\mathrm{DEC}_\alpha$ for a step (P3);
 - $\mathrm{SUB}_{\beta,\alpha}$ for a step (P4) with $\alpha \preceq \beta$, and $\mathrm{SUB}_{\alpha,\beta}$ for a step (P4) with $\beta \preceq \alpha$.
 
-For example (Figure 3 of the source), for the equation $xy = yz$ the step (P4) with $x \preceq y$ gives $xy = yz$ again, a loop with formula $\mathrm{SUB}_{y,x}$, and erasing $x$ gives $y = yz$ with formula $(x = 0) \wedge \mathrm{ID}$.
+## Remarks
+
+The source's claims beyond the statement above. Lin and Majumdar (arXiv:2007.15478v6, Section 4): “The set Q is finite (at most exponential in |E|) as per our discussion in the previous section.”
 
 ## Depends on
 
@@ -35,4 +35,4 @@ None.
 
 ## Sources
 
-- Anthony W. Lin and Rupak Majumdar, "Quadratic Word Equations with Length Constraints, Counter Systems, and Presburger Arithmetic with Divisibility", *Logical Methods in Computer Science* 17(4:4), 2021, <https://doi.org/10.46298/lmcs-17(4:4)2021>; numbers from the accepted version arXiv:2007.15478v6: Section 3.1 (Levi's method, rules (P1)–(P4), finiteness of the reachable equations) and Section 4 (the counter system $\mathcal C(E)$, transitions (r1) and (r2), and Figure 3 for $xy = yz$).
+- Anthony W. Lin and Rupak Majumdar, "Quadratic Word Equations with Length Constraints, Counter Systems, and Presburger Arithmetic with Divisibility", *Logical Methods in Computer Science* 17(4:4), 2021, <https://doi.org/10.46298/lmcs-17(4:4)2021>; numbers from the accepted version arXiv:2007.15478v6: Section 3.1 (Levi's method, rules (P1)–(P4), finiteness of the reachable equations) and Section 4 (the counter system $\mathcal C(E)$ and transitions (r1) and (r2)).

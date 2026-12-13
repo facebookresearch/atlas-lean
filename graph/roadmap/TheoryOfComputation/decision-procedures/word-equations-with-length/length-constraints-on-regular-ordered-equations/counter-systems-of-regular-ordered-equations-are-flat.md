@@ -17,7 +17,7 @@ Let $E$ be a regular-ordered word equation $L = R$, let $|E| = |LR|$, and let $\
 
 - [Levi's method preserves regular-orderedness](levi-method-preserves-regular-orderedness.md)
 
-## Expansion
+## Proof outline
 
 By the previous lemma every control state is regular-ordered. On a simple cycle every step keeps the length of the equation, so each step is a substitution step (P2)–(P4); erasing and cancelling shorten the equation. Suppose the first step replaces a variable $y$ leading the right side by $\alpha y$. Then $y$ also occurs on the left side, and every later step of the cycle again absorbs the leading symbol of the left side into $y$, as $\mathrm{SUB}_{y,x}$ for a variable $x$ or $\mathrm{DEC}_y$ for a constant. A step of the other kind would produce an equation of the form $x \cdots y \cdots = y \cdots x \cdots$, which is not regular-ordered. So the cycle is 1-variable-reducing. Its equations keep the right side and rotate the left side, $L_i = \mathrm{cyc}^i(u)\, y\, v$, so the cycle has length at most $\max(|L|, |R|) - 1$, and every transition leaving it shortens the equation. Hence each control state lies on at most one simple cycle. In the acyclic graph of strongly connected components each edge shortens the equation, so paths there have at most $|E|$ edges. Combining this with the bound on cycles bounds every simple path quadratically.
 

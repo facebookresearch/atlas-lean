@@ -17,7 +17,7 @@ Three transition formulas recur. For a counter $y$ and a counter $z \ne y$:
 
 ## Depends on
 
-None.
+- [Quantifier elimination for Presburger arithmetic](../../../../Logic/first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md)
 
 ## Proof depends on
 

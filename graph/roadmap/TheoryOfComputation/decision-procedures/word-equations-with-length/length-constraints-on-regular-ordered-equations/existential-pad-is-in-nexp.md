@@ -17,9 +17,9 @@ The source's claims beyond the statement above. Lechner, Ouaknine and Worrell (L
 
 None.
 
-## Expansion
+## Proof outline
 
-Decidability is due to Lipshitz and, independently, Bel'tyukov (Lechner, Ouaknine and Worrell, Section I). Lechner, Ouaknine and Worrell work over the integers. If an existential formula $\varphi(x_1, \dots, x_n)$ of their language has an integer solution, it has one in which each entry has bit length at most $|\varphi|^{\mathrm{poly}(n)}$ (their Theorem 14), and the decision problem is in NEXPTIME (their Corollary 15). Lin and Majumdar state the NEXP bound for variables ranging over $\mathbb N$ (abstract and Section 1), citing Lechner, Ouaknine and Worrell.
+Lechner, Ouaknine and Worrell's Theorem 14 shows that a satisfiable existential formula has a solution in which each entry has bit length at most $|\varphi|^{\mathrm{poly}(n)}$. Guessing and checking such a solution gives the NEXPTIME upper bound of their Corollary 15.
 
 ## Sources
 

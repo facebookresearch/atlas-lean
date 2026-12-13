@@ -14,11 +14,9 @@ There is a polynomial-time algorithm that, given a [1-variable-reducing cycle](f
 
 None.
 
-## Expansion
+## Proof outline
 
 Let $y$ be the counter that the cycle lowers, and list the cycle as $q_0 = p, q_1, \dots, q_{n-1}$ with $q = q_i$. A run from $p$ to $q$ consists of some number of full traversals from $p$ back to $p$ followed by the simple path $q_0 \to \cdots \to q_i$. The reachability relation is therefore $\exists \bar z\, \bigl(\varphi_{p,p}(\bar x, \bar z) \wedge \psi(\bar z, \bar x')\bigr)$, where $\psi$ composes the $i$ transition formulas of that path, each with its own guard. One traversal leaves every counter other than $y$ unchanged and lowers $y$ by $M = a_0 + \sum_{z \ne y} a_z z$. Here $a_0$ is the number of $\mathrm{DEC}_y$ transitions in the cycle and $a_z$ the number of $\mathrm{SUB}_{y,z}$ transitions.
-
-The source notes that the lemma is a special case of the acceleration of flat parametric counter automata by Bozga, Iosif and Lakhnech, with the counters other than $y$ as parameters.
 
 ## Sources
 

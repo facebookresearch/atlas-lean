@@ -26,15 +26,13 @@ The question is whether $(p, \mathbf v) \to^*_{\mathcal C} (q, \mathbf w)$ for s
 - [Accelerating a 1-variable-reducing cycle](accelerating-a-one-variable-reducing-cycle.md)
 - [Existential Presburger arithmetic with divisibility is in NEXP](existential-pad-is-in-nexp.md)
 
-## Expansion
+## Proof outline
 
-The source's proof follows a run through the strongly connected components of the control structure. The run enters the $i$-th component it uses at $v_i$ and leaves it at $v'_i$, with $v_0 = p$ and $v'_k = q$, and passes from one component to the next by a transition $e_i = (v'_{i-1}, \theta_i, v_i)$. The algorithm guesses this path and builds the formulas $\varphi_{v_i, v'_i}$ that accelerate the cycles. It then asks the oracle whether
+The proof follows a run through the strongly connected components of the control structure. The run enters the $i$-th component at $v_i$, leaves it at $v'_i$, has $v_0 = p$ and $v'_k = q$, and passes from one component to the next by a transition $e_i = (v'_{i-1}, \theta_i, v_i)$. The algorithm guesses this path and builds the formulas $\varphi_{v_i, v'_i}$ that accelerate the cycles. It asks the oracle whether
 
 $$\bigwedge_{i=0}^{k} \varphi_{v_i, v'_i}(\bar x_i, \bar x'_i) \;\wedge\; \bigwedge_{i=1}^{k} \theta_i(\bar x'_{i-1}, \bar x_i) \;\wedge\; \psi(\bar x_0, \bar x'_k)$$
 
-is satisfiable, the vectors of variables $\bar x_i, \bar x'_i$ being existentially quantified. In the source's notation the transition $e_i$ is written $(v'_i, \theta_i, v_i)$ and the last conjunct $\psi(\bar x_1, \bar x'_k)$; along the guessed path, $e_i$ leads from $v'_{i-1}$ to $v_i$, and the initial counter values are $\bar x_0$. The source deduces statement 2 from the NEXP upper bound for existential PAD.
-
-The source states the theorem for transitions given by arbitrary Presburger formulas. Its proof conjoins the transition formulas into a query to the oracle for existential formulas, so the transitions are taken existential here. The counter systems of word equations have quantifier-free transitions.
+is satisfiable, with the vectors $\bar x_i, \bar x'_i$ existentially quantified. The polynomial-size guessed path and query give statement 1, and the NEXP upper bound for existential PAD gives statement 2.
 
 ## Sources
 

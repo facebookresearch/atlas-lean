@@ -7,11 +7,9 @@ The input is a single regular-ordered word equation $L = R$ over an alphabet of 
 1. This problem is in [$\mathrm{NP}^O$](../../../complexity-classes/time-and-space-complexity-classes/npwith-oracle.md): a nondeterministic polynomial-time algorithm with oracle $O$ decides it.
 2. The problem is in [NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md).
 
-Lin and Majumdar call this class regular-oriented. Both statements are about a single equation.
-
 ## Remarks
 
-The source's claims beyond the statement above. Lin and Majumdar (arXiv:2007.15478v6, Remark 5.7): “Note that the same example in Remark 5.3 shows that the reduction from a system of word equations — where each equation is regular-oriented — to a single word equation does not preserve regular-orientedness.” After Proposition 5.11: “This shows that Presburger with divisibility is crucial for this fragment. We leave as an open problem whether the same lower bound holds even when regular constraints are not imposed.” The open status of word equations with length constraints in general is quoted on [Word equations with length and regular constraints](../length-and-regular-constraints.md).
+The source's claims beyond the statement above. Lin and Majumdar (arXiv:2007.15478v6, Remark 5.7): “Note that the same example in Remark 5.3 shows that the reduction from a system of word equations — where each equation is regular-oriented — to a single word equation does not preserve regular-orientedness.” After Proposition 5.11: “This shows that Presburger with divisibility is crucial for this fragment. We leave as an open problem whether the same lower bound holds even when regular constraints are not imposed.”
 
 ## Depends on
 
@@ -30,11 +28,9 @@ The source's claims beyond the statement above. Lin and Majumdar (arXiv:2007.154
 - [Reachability in flat counter systems with 1-variable-reducing cycles](flat-counter-system-reachability-with-pad-oracle.md)
 - [Existential Presburger arithmetic with divisibility is in NEXP](existential-pad-is-in-nexp.md)
 
-## Expansion
+## Proof outline
 
-The source's proof guesses one skeleton of the counter system $\mathcal C(E)$ of $E = (L = R)$ from $E$ to $\varepsilon = \varepsilon$: a path through the strongly connected components of its control structure, with each component expanded. The counter system may have exponentially many control states, but it is flat with 1-variable-reducing simple cycles of linear length and simple paths of quadratic length (Lemma 5.6), so the skeleton has polynomial size. The reachability theorem for flat counter systems, applied to the skeleton with $\theta$ as the condition on the initial counter values, then gives statement 1. The source states the NEXP bound in Theorem 5.4.
-
-*Scope.* Section 2 of the source allows arbitrary Presburger length constraints. The reachability theorem that the proof applies takes an existential condition, so the statements are given for existential constraints.
+The proof guesses one skeleton of the counter system $\mathcal C(E)$ of $E = (L = R)$ from $E$ to $\varepsilon = \varepsilon$: a path through the strongly connected components of its control structure, with each component expanded. The counter system may have exponentially many control states, but it is flat with 1-variable-reducing simple cycles of linear length and simple paths of quadratic length (Lemma 5.6), so the skeleton has polynomial size. The reachability theorem for flat counter systems, applied to the skeleton with $\theta$ as the condition on the initial counter values, gives statement 1. The existential PAD upper bound then gives statement 2.
 
 ## Sources
 

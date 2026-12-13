@@ -22,10 +22,10 @@ That is, $\mathbf v$ is the length vector of a solution of $E$ if and only if so
 
 - [Length-directed Levi's lemma](../../string-constraints-and-word-equations/levi-of-le.md)
 
-## Expansion
+## Proof outline
 
-The source derives the theorem from its Proposition 3.3, that Levi's method generates all solutions, which it states follows from the correctness proof of Levi's method for quadratic equations. Proposition 3.3 is stated for the rewriting annotated with an assignment $\sigma$ of words to the variables, each step updating $\sigma$ according to the operation it applies: the annotated equation $E[\sigma]$ rewrites to $\varepsilon = \varepsilon$ with the empty assignment exactly when $\sigma$ is a solution of $E$. The source also shows that $\mathcal C(E)$ terminates from every configuration (its Lemma 4.2).
+By Proposition 3.3, Levi's method generates all solutions of the equation. In that proposition the rewriting is annotated with an assignment $\sigma$ of words to the variables, and each step updates $\sigma$ according to the operation it applies: the annotated equation $E[\sigma]$ rewrites to $\varepsilon = \varepsilon$ with the empty assignment exactly when $\sigma$ is a solution of $E$.
 
 ## Sources
 
-- Anthony W. Lin and Rupak Majumdar, "Quadratic Word Equations with Length Constraints, Counter Systems, and Presburger Arithmetic with Divisibility", *Logical Methods in Computer Science* 17(4:4), 2021, <https://doi.org/10.46298/lmcs-17(4:4)2021>; numbers from the accepted version arXiv:2007.15478v6: Section 3.3 with Proposition 3.3 (Levi's method generates all solutions), Section 3.4 (length abstraction) and Section 4 with Theorem 4.1 and Lemma 4.2.
+- Anthony W. Lin and Rupak Majumdar, "Quadratic Word Equations with Length Constraints, Counter Systems, and Presburger Arithmetic with Divisibility", *Logical Methods in Computer Science* 17(4:4), 2021, <https://doi.org/10.46298/lmcs-17(4:4)2021>; numbers from the accepted version arXiv:2007.15478v6: Section 3.3 with Proposition 3.3 (Levi's method generates all solutions), Section 3.4 (length abstraction) and Section 4 with Theorem 4.1.

@@ -2,13 +2,13 @@
 
 Presburger arithmetic with divisibility (PAD) extends linear arithmetic over the natural numbers by a divisibility predicate between linear terms. Its existential formulas are the queries used to accelerate cycles of counter systems.
 
-Terms are linear polynomials $f(\bar x) = c_0 + c_1 x_1 + \dots + c_n x_n$ with integer coefficients $c_i \in \mathbb Z$, written in binary, in variables $x_1, \dots, x_n$ that range over $\mathbb N$; a term takes integer values. The atomic formulas of PAD are $f \le g$, $f = g$ and $f \mid g$ for terms $f$ and $g$, where $f \mid g$ holds when $g = cf$ for some integer $c$. In particular $0 \mid g$ holds exactly when $g = 0$.
+Terms are linear polynomials $f(\bar x) = c_0 + c_1 x_1 + \dots + c_n x_n$ with integer coefficients $c_i \in \mathbb Z$, written in binary, in variables $x_1, \dots, x_n$ that range over $\mathbb N$; a term takes integer values. The atomic formulas of PAD are $f \le g$, $f = g$ and $f \mid g$ for terms $f$ and $g$, where $f \mid g$ holds when $g = cf$ for some integer $c$.
 
 An *existential PAD formula* is a formula $\exists y_1 \cdots \exists y_l\, \varphi(\bar x, \bar y)$ in which $\varphi$ is a Boolean combination of atomic formulas, negations included. It is *satisfiable* when it is true for some values in $\mathbb N$ of its free variables $\bar x$. Its size is the length of its encoding, with all coefficients written in binary. An *existential Presburger formula* is an existential PAD formula without the predicate $\mid$.
 
 ## Depends on
 
-None.
+- [Quantifier elimination for Presburger arithmetic](../../../../Logic/first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md)
 
 ## Proof depends on
 
