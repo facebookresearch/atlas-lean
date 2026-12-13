@@ -34,3 +34,17 @@ example (r : L.Relations 2) :
 example : IsFluted true 2
     (.equal (.var (.inr (0 : Fin 2))) (.var (.inr (1 : Fin 2))) : L.BoundedFormula Empty 2) :=
   .equality (by decide) (by decide)
+
+-- Every binary relation on a singleton domain is transitive, so a tautology
+-- has a finite model even when the chosen relation is designated transitive.
+example (r : L.Relations 2) (s : L.Structure Unit) :
+    FlutedSatisfiable.{u, v, 0} false 0 {r} true (.imp .falsum .falsum : L.Sentence) := by
+  refine ⟨.imp (.falsum (by decide)) (.falsum (by decide)),
+    Unit, s, inferInstance, fun _ => inferInstance, ?_, ?_⟩
+  · intro q _ x y z hxy _
+    cases x
+    cases y
+    cases z
+    exact hxy
+  · change False → False
+    exact id
