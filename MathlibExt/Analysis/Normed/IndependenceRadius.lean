@@ -15,8 +15,8 @@ public import Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 A finite real vector family can be made dependent by moving each member by at most $r$
 exactly when a linear combination of norm at most $r$ has coefficient absolute sum one.
-The least such radius is attained. In particular, this distance is positive exactly when
-deleting any one member strictly decreases the span.
+For a nonempty family the least such radius is attained, and is positive exactly when every
+single deletion strictly decreases the span. An empty family cannot be made dependent.
 -/
 
 public section
@@ -28,23 +28,18 @@ namespace IndependenceRadius
 variable {ι : Type*}
 
 /-- **Deleting a member strictly decreases the span exactly for independent families.**
-Let $(v_i)_{i\in I}$ be a family in a left vector space over a division ring. The family is
-linearly independent if and only if, for every $i\in I$, the span of the members with index
-other than $i$ is properly contained in the span of the full family.
+In a left vector space over a division ring, a family $(v_i)_{i\in I}$ is independent precisely
+when omitting any index $i$ leaves a proper subspace of the original span.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.1, Exercise
 8.1.3, p. 18, poses this criterion for a finite family. The arbitrary-index version follows
-from the criterion for a vector not to belong to the span of the others. -/
+from Mathlib’s `linearIndependent_iff_notMem_span`. -/
 theorem deletion_iff {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V] (v : ι → V) :
     LinearIndependent K v ↔ ∀ i, span K (v '' (univ \ {i})) < span K (range v) := by
   rw [linearIndependent_iff_notMem_span]; apply forall_congr'; intro i
-  have hle : span K (v '' (univ \ {i})) ≤ span K (range v) := span_mono (image_subset_range ..)
-  constructor
-  · intro h; exact lt_of_le_of_ne hle (fun he => h (he ▸ subset_span (mem_range_self i)))
-  · intro h hi; apply h.not_ge; apply span_le.mpr; rintro _ ⟨j, rfl⟩
-    by_cases hj : j = i
-    · simpa [hj] using hi
-    · exact subset_span ⟨j, ⟨trivial, hj⟩, rfl⟩
+  rw [show univ \ {i} = ({i} : Set ι)ᶜ by ext; simp, ← insert_image_compl_eq_range v i,
+    span_insert, right_lt_sup,
+    span_singleton_le_iff_mem]
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fintype ι]
 

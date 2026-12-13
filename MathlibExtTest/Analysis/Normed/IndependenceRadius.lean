@@ -12,7 +12,8 @@ import MathlibExt.Analysis.Normed.IndependenceRadius
 open Set Submodule IndependenceRadius
 
 -- Jiří Lebl, Basic Analysis II, v6.3, §8.1, Exercise 8.1.3, p. 18, https://www.jirka.org/ra/.
--- Deleting the kth indexed vector means retaining exactly the vectors indexed by j ≠ k.
+-- `deletion_iff` applies Mathlib’s `linearIndependent_iff_notMem_span`; here the remaining
+-- indices are precisely those different from k.
 example {V : Type*} [AddCommGroup V] [Module ℝ V] {n : ℕ} (v : Fin n → V) :
     LinearIndependent ℝ v ↔ ∀ k, span ℝ (v '' {j | j ≠ k}) < span ℝ (range v) := by
   have h (k : Fin n) : univ \ {k} = {j | j ≠ k} := by ext; simp
