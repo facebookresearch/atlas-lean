@@ -15,6 +15,8 @@ public import Mathlib.Probability.ProbabilityMassFunction.Integrals
 public import Mathlib.Probability.ProbabilityMassFunction.Monad
 
 import MathlibExt.Analysis.Calculus.IntervalMinimizer
+import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
+import Mathlib.Data.Set.Finite.List
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -55,8 +57,11 @@ uses the initial point masses and the backward equation; it does not use the sem
    `G` and within `A e^{3λt} (1 + |x|)² / (K + 1)` of it, so `∑_y f(y) P(t, x, y) = G(t, x)`.
    No derivative is interchanged with an infinite sum.
 3. **The two formulas** solve the backward equation. The generator acts explicitly on `r^{|x|}`
-   and on the position-weighted counts `∑_i 1{x_i = σ} r^i`, and `η' = (1 - η)(μ - λη)`,
-   `ψ' = -ψ (ν + μ + λ (1 - η))` and `φ = (1 - γη) - ψ / (1 - η)` close the computation.
+   and on the position-weighted counts `∑_i 1{x_i = σ} r^i`. The function `η` is Kendall's
+   extinction probability of the linear birth–death process with rates `λ` and `μ`
+   (`MathlibExt.Probability.LinearBirthDeath.extinctionProb`), so `η' = (1 - η)(μ - λη)`;
+   with `ψ' = -ψ (ν + μ + λ (1 - η))` and `φ = (1 - γη) - ψ / (1 - η)` this closes the
+   computation.
 4. **Identifiability.** `β > 0` inverts the length formula; `η` is strictly increasing, so the
    Vandermonde matrix is invertible, and `ψ > 0` makes `Ψ` invertible.
 
@@ -438,19 +443,10 @@ variable {ν lam μ : ℝ} {π : Fin 4 → ℝ}
 
 /-- The lists of length less than `R`, as a finite set. -/
 private noncomputable def shortLists (R : ℕ) : Finset (List (Fin 4)) :=
-  (Finset.range R).biUnion fun k => (Finset.univ : Finset (Fin k → Fin 4)).image List.ofFn
+  (List.finite_length_lt (Fin 4) R).toFinset
 
 private theorem mem_shortLists {R : ℕ} {x : List (Fin 4)} : x ∈ shortLists R ↔ x.length < R := by
-  constructor
-  · intro hx
-    simp only [shortLists, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image,
-      Finset.mem_univ, true_and] at hx
-    obtain ⟨k, hk, v, rfl⟩ := hx
-    simpa using hk
-  · intro hx
-    simp only [shortLists, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image,
-      Finset.mem_univ, true_and]
-    exact ⟨x.length, hx, x.get, List.ofFn_get x⟩
+  simp [shortLists]
 
 /-- **Comparison principle for the backward equation.** A subsolution of the backward equation
 on `[0, T]` with linear growth in the length and nonpositive initial values stays
@@ -600,6 +596,9 @@ end Comparison
 
 section Time
 
+open MathlibExt.Probability.LinearBirthDeath (extinctionProb extinctionProb_nonneg
+  one_sub_extinctionProb_pos one_sub_extinctionProb_of_ne hasDerivAt_extinctionProb)
+
 variable {ν lam μ : ℝ}
 
 private theorem gamma_pos (hlam : 0 < lam) (hlamμ : lam < μ) : 0 < gamma lam μ :=
@@ -609,61 +608,49 @@ private theorem gamma_lt_one (hlam : 0 < lam) (hlamμ : lam < μ) : gamma lam μ
   rw [gamma, div_lt_one (hlam.trans hlamμ)]
   exact hlamμ
 
-private theorem exp_le_one_of_nonneg (hlamμ : lam < μ) {t : ℝ} (ht : 0 ≤ t) :
-    Real.exp ((lam - μ) * t) ≤ 1 :=
-  Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) ht)
-
-private theorem one_sub_gamma_mul_exp_pos (hlam : 0 < lam) (hlamμ : lam < μ) {t : ℝ}
-    (ht : 0 ≤ t) : 0 < 1 - gamma lam μ * Real.exp ((lam - μ) * t) := by
-  have h1 := exp_le_one_of_nonneg hlamμ ht
-  have h2 := gamma_lt_one hlam hlamμ
-  have h3 := gamma_pos hlam hlamμ
-  have h4 := Real.exp_pos ((lam - μ) * t)
-  nlinarith
+/-- `η` is Kendall's extinction probability of the linear birth–death process with birth rate `λ`
+and death rate `μ`. -/
+private theorem eta_eq_extinctionProb (hlam : 0 < lam) (hlamμ : lam < μ) (t : ℝ) :
+    eta lam μ t = extinctionProb lam μ t := by
+  have hμ : μ ≠ 0 := (hlam.trans hlamμ).ne'
+  have hne : lam ≠ μ := hlamμ.ne
+  simp only [eta, gamma, extinctionProb, hne, ↓reduceIte]
+  rw [show (1 - lam / μ * Real.exp ((lam - μ) * t)) = (μ - lam * Real.exp ((lam - μ) * t)) / μ by
+    field_simp, div_div_eq_mul_div, ← neg_div_neg_eq]
+  congr 1 <;> ring
 
 private theorem eta_nonneg (hlam : 0 < lam) (hlamμ : lam < μ) {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ eta lam μ t :=
-  div_nonneg (by linarith [exp_le_one_of_nonneg hlamμ ht])
-    (one_sub_gamma_mul_exp_pos hlam hlamμ ht).le
-
-/-- `1 - η(t) = (1 - γ) e^{(λ - μ) t} / (1 - γ e^{(λ - μ) t})`. -/
-private theorem one_sub_eta (hlam : 0 < lam) (hlamμ : lam < μ) {t : ℝ} (ht : 0 ≤ t) :
-    1 - eta lam μ t = (1 - gamma lam μ) * Real.exp ((lam - μ) * t) /
-      (1 - gamma lam μ * Real.exp ((lam - μ) * t)) := by
-  have := (one_sub_gamma_mul_exp_pos hlam hlamμ ht).ne'
-  rw [eta, eq_div_iff this, sub_mul, div_mul_cancel₀ _ this]
-  ring
+  eta_eq_extinctionProb hlam hlamμ t ▸ extinctionProb_nonneg hlam.le (hlam.trans hlamμ).le ht
 
 private theorem one_sub_eta_pos (hlam : 0 < lam) (hlamμ : lam < μ) {t : ℝ} (ht : 0 ≤ t) :
-    0 < 1 - eta lam μ t := by
-  rw [one_sub_eta hlam hlamμ ht]
-  exact div_pos (mul_pos (by linarith [gamma_lt_one hlam hlamμ]) (Real.exp_pos _))
-    (one_sub_gamma_mul_exp_pos hlam hlamμ ht)
+    0 < 1 - eta lam μ t :=
+  eta_eq_extinctionProb hlam hlamμ t ▸ one_sub_extinctionProb_pos hlam.le (hlam.trans hlamμ).le ht
 
 private theorem eta_lt_one (hlam : 0 < lam) (hlamμ : lam < μ) {t : ℝ} (ht : 0 ≤ t) :
     eta lam μ t < 1 := by
   linarith [one_sub_eta_pos hlam hlamμ ht]
 
-/-- A lower bound for `1 - η(t)` uniform on `[0, T]`. -/
+/-- A lower bound for `1 - η(t)` uniform on `[0, T]`, from Kendall's formula
+`1 - η(t) = (λ - μ) E / (λ E - μ)` with `E = e^{(λ - μ) t}`. -/
 private theorem one_sub_eta_ge (hlam : 0 < lam) (hlamμ : lam < μ) {t T : ℝ} (ht : 0 ≤ t)
     (htT : t ≤ T) :
     (1 - gamma lam μ) * Real.exp ((lam - μ) * T) ≤ 1 - eta lam μ t := by
-  rw [one_sub_eta hlam hlamμ ht, le_div_iff₀ (one_sub_gamma_mul_exp_pos hlam hlamμ ht)]
-  have h1 : Real.exp ((lam - μ) * T) ≤ Real.exp ((lam - μ) * t) :=
-    Real.exp_le_exp.mpr (by nlinarith)
-  have h2 := gamma_pos hlam hlamμ
-  have h3 := gamma_lt_one hlam hlamμ
-  have h4 := Real.exp_pos ((lam - μ) * t)
-  have h5 := Real.exp_pos ((lam - μ) * T)
-  have h6 : 0 < (1 - gamma lam μ) * Real.exp ((lam - μ) * T) := mul_pos (by linarith) h5
-  have h7 : (1 - gamma lam μ) * Real.exp ((lam - μ) * T) *
-      (1 - gamma lam μ * Real.exp ((lam - μ) * t)) ≤
-      (1 - gamma lam μ) * Real.exp ((lam - μ) * T) :=
-    mul_le_of_le_one_right h6.le (by nlinarith [mul_pos h2 h4])
-  have h8 : (1 - gamma lam μ) * Real.exp ((lam - μ) * T) ≤
-      (1 - gamma lam μ) * Real.exp ((lam - μ) * t) :=
-    mul_le_mul_of_nonneg_left h1 (by linarith)
-  linarith
+  have hμ : 0 < μ := hlam.trans hlamμ
+  rw [eta_eq_extinctionProb hlam hlamμ, one_sub_extinctionProb_of_ne hlam.le ht hlamμ.ne]
+  set E := Real.exp ((lam - μ) * t) with hE
+  have hE0 : 0 < E := Real.exp_pos _
+  have hE1 : E ≤ 1 := Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) ht)
+  have hET : Real.exp ((lam - μ) * T) ≤ E := Real.exp_le_exp.mpr (by nlinarith)
+  have hden : lam * E - μ < 0 := by nlinarith
+  have hk : 0 < 1 - gamma lam μ := by linarith [gamma_lt_one hlam hlamμ]
+  have hkμ : (1 - gamma lam μ) * (E * μ) = (μ - lam) * E := by
+    simp only [gamma]
+    field_simp
+  have h1 : Real.exp ((lam - μ) * T) * (μ - lam * E) ≤ E * μ :=
+    mul_le_mul hET (by nlinarith) (by nlinarith) hE0.le
+  rw [le_div_iff_of_neg hden]
+  nlinarith [mul_le_mul_of_nonneg_left h1 hk.le]
 
 private theorem one_sub_gamma_mul_eta_pos (hlam : 0 < lam) (hlamμ : lam < μ) {t : ℝ}
     (ht : 0 ≤ t) : 0 < 1 - gamma lam μ * eta lam μ t := by
@@ -679,29 +666,9 @@ private theorem gamma_mul (hlam : 0 < lam) (hlamμ : lam < μ) : gamma lam μ * 
 /-- `η' = (1 - η)(μ - λ η)`, the Riccati equation behind the first-nucleotide formula. -/
 private theorem hasDerivAt_eta (hlam : 0 < lam) (hlamμ : lam < μ) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (eta lam μ) ((1 - eta lam μ t) * (μ - lam * eta lam μ t)) t := by
-  have hμ : 0 < μ := hlam.trans hlamμ
-  set E := Real.exp ((lam - μ) * t) with hE
-  have hden : 0 < 1 - gamma lam μ * E := one_sub_gamma_mul_exp_pos hlam hlamμ ht
-  have hEd : HasDerivAt (fun s => Real.exp ((lam - μ) * s)) ((lam - μ) * E) t := by
-    have h := ((hasDerivAt_id t).const_mul (lam - μ)).exp
-    exact h.congr_deriv (by simp only [id, mul_one, hE]; ring)
-  have h1 : HasDerivAt (fun s => 1 - Real.exp ((lam - μ) * s)) (-((lam - μ) * E)) t := by
-    simpa using hEd.const_sub 1
-  have h2 : HasDerivAt (fun s => 1 - gamma lam μ * Real.exp ((lam - μ) * s))
-      (-(gamma lam μ * ((lam - μ) * E))) t := by
-    simpa using (hEd.const_mul (gamma lam μ)).const_sub 1
-  have h := HasDerivAt.div h1 h2 hden.ne'
-  refine h.congr_deriv ?_
-  have hne : 0 < μ - lam * E := by
-    have h' := mul_pos hμ hden
-    rw [mul_sub, mul_one, gamma, ← mul_assoc, mul_div_cancel₀ _ hμ.ne'] at h'
-    linarith
-  simp only [eta, gamma] at *
-  rw [← hE]
-  have hne' : μ - lam * E ≠ 0 := hne.ne'
-  have hμ' : μ ≠ 0 := hμ.ne'
-  field_simp
-  ring
+  have e : eta lam μ = extinctionProb lam μ := funext (eta_eq_extinctionProb hlam hlamμ)
+  rw [e]
+  exact (hasDerivAt_extinctionProb hlam.le (hlam.trans hlamμ).le ht).congr_deriv (by ring)
 
 /-- `ψ' = -ψ (ν + μ + λ (1 - η))`. -/
 private theorem hasDerivAt_psi (hlam : 0 < lam) (hlamμ : lam < μ) {t : ℝ} (ht : 0 ≤ t) :
