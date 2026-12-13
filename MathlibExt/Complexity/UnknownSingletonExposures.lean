@@ -49,9 +49,9 @@ private theorem threeLogSites (h v d k x y z : ℝ) (ph : 0 < h) (px : 0 < x) (x
 /-- **Two singleton-label histograms identify both unknown exposure times.**
 At exposure $s$, a label with abundance $p_i$ has Poisson mean $sp_i$. Among singleton
 counts, label weights are therefore proportional to $p_i e^{-sp_i}$. Absolute counts
-and singleton frequencies are not reported. For a positive unit-sum profile with at
-least three distinct abundances, two ordered positive exposures give enough information
-to recover the profile and both times. No relative exposure multiplier is supplied.
+and singleton frequencies are not reported. For a positive unit-sum profile on finitely many labels
+with at least three distinct abundances, two ordered positive exposures give enough information to
+recover the profile and both times. No relative exposure multiplier is supplied.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.23(b), pp. 37–38, asks about equal labels in two independent
