@@ -2,7 +2,9 @@
 
 - [Ambainis adversary bound](ambainis-adversary-bound.md)
 - [Generalized adversary lower bound](generalized-adversary-lower-bound.md)
+- [Reichardt's theorem: tight characterization of quantum query complexity via span programs and the negative-weight adversary](reichardt-span-program-adversary.md)
 - [Polynomial method for quantum query complexity](polynomial-method-for-quantum-query-complexity.md)
+- [Aaronson–Shi theorem: $\Omega(n^{1/3})$ quantum query lower bound for Collision and $\Omega(n^{2/3})$ for Element Distinctness](aaronson-shi-collision-lower-bound.md)
 - [Query lower bounds from polynomial degree: parity and symmetric functions](remaining-clauses-of-degree-consequences-parity-and-symmetri.md)
 - [State after `t` queries](query-state.md)
 - [Query algorithm](query-algorithm.md)
@@ -53,5 +55,3 @@
 - [Upper bound from uncontrolled phase queries](query-complexity-le-of-uncontrolled-phas.md)
 - [Lower bound from controlled phase queries](le-query-complexity-of-controlled-phase.md)
 - [Upper bound for value queries](value-query-complexity-le.md)
-- [Reichardt's theorem: tight characterization of quantum query complexity via span programs and the negative-weight adversary](reichardt-span-program-adversary.md)
-- [Aaronson–Shi theorem: Ω(n^{1/3}) quantum query lower bound for Collision and Ω(n^{2/3}) for Element Distinctness](aaronson-shi-collision-lower-bound.md)

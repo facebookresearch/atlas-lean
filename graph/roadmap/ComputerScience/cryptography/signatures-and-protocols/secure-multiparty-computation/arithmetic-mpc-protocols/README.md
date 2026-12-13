@@ -10,3 +10,4 @@
 - [Soundness of the SPDZ batch MAC check](spdz-maccheck-soundness.md)
 - [Robust Shamir reconstruction against malicious parties via Reed–Solomon decoding](bgw-malicious-reed-solomon-reconstruction.md)
 - [Perfect active security of the BGW protocol for t < n/3](bgw-malicious-security-theorem.md)
+- [Rabin–Ben-Or theorem: statistically secure multiparty computation with honest majority ($t < n/2$)](rabin-ben-or-honest-majority-mpc.md)

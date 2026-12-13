@@ -9,15 +9,17 @@ Approximating the Shortest Vector Problem (SVP) in Euclidean lattices within any
 
 ## Depends on
 
-- [Approximate lattice problems GapSVP and SIVP](../../isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/gapsvp-and-sivp.md)
+- [Approximate lattice problems GapSVP and SIVP](../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/gapsvp-and-sivp.md)
+- [The class RP](../../complexity-classes/time-and-space-complexity-classes/rp.md)
+- [Binary promise reductions for lattice and decoding problems](promise-reductions-for-lattices-and-linear-codes.md)
 
 ## Proof depends on
 
-- [Approximate lattice problems GapSVP and SIVP](../../isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/gapsvp-and-sivp.md)
+- [CLOSEST VECTOR PROBLEM is NP-complete](../../np-completeness/number-and-packing-problems/closest-vector-problem/closest-vector-np-complete.md)
 
 ## Expansion
 
-Formalize the Closest Vector Problem with Preprocessing / Locally Dense Lattices (Ajtai 1998, Micciancio 2001) and tensor products of lattices. Build the Khot / Haviv–Regev reduction pipeline: (1) construct randomized locally dense lattices $(L, t)$ where the shifted lattice $L - t$ contains exponentially many short vectors near a sphere while $L$ has no unusually short vectors (using BCH error-correcting codes and prime-number sieving); (2) reduce hard Gap-CVP instances (with small approximation factor) to Gap-SVP with factor $> 1 + \delta$ using a locally dense lattice gadget; and (3) amplify the approximation factor from $1 + \delta$ to any constant (and to $2^{(\log n)^{1 - \varepsilon}}$ in quasipolynomial time) via augmented tensor powers of lattices.
+Formalize locally dense lattices (Ajtai, 1998; Micciancio, 2001) and augmented tensor products of lattices. Build the Khot / Haviv–Regev reduction pipeline from `closest-vector-np-complete.md` / Gap-CVP hardness: (1) construct randomized locally dense lattices $(L, t)$ where the shifted lattice $L - t$ contains exponentially many short vectors near a sphere while $L$ has no unusually short vectors (using BCH error-correcting codes and prime-number sieving); (2) reduce hard Gap-CVP instances (with small approximation factor) to $\mathrm{GapSVP}$ with factor $> 1 + \delta$ using a locally dense lattice gadget; and (3) amplify the approximation factor from $1 + \delta$ to any constant (and to $2^{(\log n)^{1 - \varepsilon}}$ in quasipolynomial time) via augmented tensor powers of lattices.
 
 ## Sources
 

@@ -12,3 +12,4 @@
 - [Yamakawa-Zhandry: unconditional NP search separation relative to a random oracle](np-search-separation-relative-to-a-random-oracle.md)
 - [Functions that are classically one-way but quantumly invertible relative to a random oracle](classically-one-way-quantumly-invertible-functions.md)
 - [Publicly verifiable non-interactive proofs of quantumness relative to a random oracle](publicly-verifiable-non-interactive-proofs-of-quantumness.md)
+- [Bravyi–Gosset–König theorem: unconditional separation between constant-depth quantum and classical circuits](bravyi-gosset-konig-shallow-quantum-advantage.md)

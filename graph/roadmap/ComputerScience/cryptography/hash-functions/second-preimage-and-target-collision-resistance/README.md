@@ -9,4 +9,3 @@
 - [Uniform-target collision advantage](coll-advantage-uniform-target-eq.md)
 - [Collision resistance implies second-preimage resistance](of-collision-resistant.md)
 - [Second-preimage success is negligible for a polynomial-time finder](negligible.md)
-- [Simon's theorem: no black-box construction of collision-resistant hash functions from one-way permutations](simon-black-box-crhf-separation.md)

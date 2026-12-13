@@ -1,4 +1,4 @@
-# Aaronson's theorem: quantum polynomial time with postselection equals PP (PostBQP = PP)
+# Aaronson's theorem: quantum polynomial time with postselection equals PP ($\mathsf{PostBQP} = \mathsf{PP}$)
 
 Endowing polynomial-time quantum computation with the ability to postselect on arbitrary nonzero-probability measurement outcomes characterizes the classical counting class $\mathsf{PP}$ exactly, yielding an elementary quantum proof that $\mathsf{PP}$ is closed under intersection.
 
@@ -23,11 +23,12 @@ In particular, since $\mathsf{PostBQP}$ is closed under union, intersection, and
 
 ## Proof depends on
 
-- [BQP is contained in PP](bqp-subset-pp.md)
+- [Path-sum expansion of quantum circuit amplitudes](path-sum-expansion-of-quantum-circuit-amplitudes.md)
+- [Acceptance probabilities of Gaussian-rational circuits as GapP ratios](remaining-clauses-of-path-sum-expansion-of-circuit-amplitude.md)
 
 ## Expansion
 
-Formalize $\mathsf{PostBQP}$ over a universal exact rational/algebraic gate set (such as Hadamard + Toffoli, where all circuit amplitudes are dyadic rationals). Prove both inclusions: (1) (**$\mathsf{PostBQP} \subseteq \mathsf{PP}$**) Express the unnormalized probabilities $\Pr[O = 1 \land P = 1]$ and $\Pr[O = 0 \land P = 1]$ as integer sums of Feynman path-integral pairs $\sum_{p, q} \alpha_p \alpha_q \in \mathbb{Z}$ (GapP functions), so checking $3\Pr[O=1 \land P=1] > 2\Pr[P=1]$ reduces to comparing two $\mathsf{GapP}$ functions, which lies in $\mathsf{PP}$; (2) (**$\mathsf{PP} \subseteq \mathsf{PostBQP}$**) Given a Boolean function $f : \{0, 1\}^n \to \{0, 1\}$ with $s = |f^{-1}(1)|$, prepare the superposition $\frac{1}{\sqrt{2^n}} \sum_x |x\rangle |f(x)\rangle$, apply $H^{\otimes n}$ and postselect on $|0^n\rangle$ to obtain the single-qubit state proportional to $(2^n - s)|0\rangle + s|1\rangle$, and postselect on a rotated basis parameterized by exponentially spaced weights $\alpha |0\rangle + \beta |1\rangle$ to test whether $s > 2^{n-1}$ with bounded error.
+Formalize $\mathsf{PostBQP}$ over the universal Hadamard + Toffoli gate set (all circuit amplitudes are dyadic rationals). Prove both inclusions: (1) (**$\mathsf{PostBQP} \subseteq \mathsf{PP}$**) Express the unnormalized probabilities $\Pr[O = 1 \land P = 1]$ and $\Pr[P = 1]$ as integer Feynman path-integral sums (`path-sum-expansion-of-quantum-circuit-amplitudes.md` and `remaining-clauses-of-path-sum-expansion-of-circuit-amplitude.md`, i.e. $\mathsf{GapP}$ functions), so the sign test $2\Pr[O = 1 \land P = 1] - \Pr[P = 1] > 0$ (which cleanly separates $\Pr[O=1 \mid P=1] \ge 2/3$ from $\le 1/3$, including equality at $2/3$) decides $L$ in $\mathsf{PP}$; (2) (**$\mathsf{PP} \subseteq \mathsf{PostBQP}$**) Given $f : \{0, 1\}^n \to \{0, 1\}$ with $s = |f^{-1}(1)|$, prepare $\frac{1}{\sqrt{2^n}} \sum_x |x\rangle |f(x)\rangle$, apply $H^{\otimes n}$ and postselect on $|0^n\rangle$ to obtain the single-qubit state proportional to $(2^n - s)|0\rangle + s|1\rangle$, and postselect on a rotated basis parameterized by exponentially spaced weights $\alpha |0\rangle + \beta |1\rangle$ to test whether $s > 2^{n-1}$ with bounded error.
 
 ## Sources
 

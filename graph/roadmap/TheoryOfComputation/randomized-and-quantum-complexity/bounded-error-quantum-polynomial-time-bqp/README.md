@@ -1,6 +1,8 @@
 # Bounded-error quantum polynomial time (BQP)
 
 - [BQP is contained in PP](bqp-subset-pp.md)
+- [Aaronson's theorem: quantum polynomial time with postselection equals PP ($\mathsf{PostBQP} = \mathsf{PP}$)](aaronson-postbqp-equals-pp.md)
+- [Aaronson–Arkhipov theorem: hardness of classically sampling linear-optical BosonSampling distributions](aaronson-arkhipov-boson-sampling.md)
 - [BQP is contained in PSPACE](bqp-subset-pspace.md)
 - [Signed numerator of an encoded rational](rat-num.md)
 - [Cofactor of an entry](entry-cofactor.md)
@@ -110,8 +112,6 @@
 - [List-recoverable code](is-list-recoverable.md)
 - [Natural agreement threshold](is-list-recoverable-iff-ceil.md)
 - [Zero-error list recovery](is-list-recoverable-zero-iff.md)
-- [Aaronson's theorem: quantum polynomial time with postselection equals PP (PostBQP = PP)](aaronson-postbqp-equals-pp.md)
-- [Aaronson–Arkhipov theorem: hardness of classically sampling linear-optical BosonSampling distributions](aaronson-arkhipov-boson-sampling.md)
 
 ## Related topics
 
