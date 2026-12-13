@@ -38,12 +38,7 @@ history `V`, in nats. Set `κfull = condDistrib U (fun a ↦ (V a, W a)) μ` and
 the divergence direction is KL(full ‖ restricted), using the natural logarithm.
 
 This is a total real-valued definition: an infinite divergence becomes zero under
-`ENNReal.toReal`, and a non-integrable real integrand makes the integral zero.
-It identifies with conditional mutual information `I(U; W | V)` when `κrest` and
-`κfull` are genuine conditional laws of `U` given `V` and `(V, W)`, respectively,
-and the divergence is finite almost everywhere and its real value is integrable
-with respect to the joint history law. The conditional-law interpretation requires
-the appropriate a.e. measurability hypotheses. -/
+`ENNReal.toReal`, and a non-integrable real integrand makes the integral zero. -/
 noncomputable def differentialTransferEntropy {Ω β γ : Type*} [MeasurableSpace Ω]
     [MeasurableSpace β] [MeasurableSpace γ] {m : ℕ} (μ : Measure Ω)
     [IsProbabilityMeasure μ] (U : Ω → Fin m → ℝ) (V : Ω → β) (W : Ω → γ) : ℝ :=
@@ -64,8 +59,7 @@ noncomputable def pastConditionalCovariance {Ω β : Type*} [MeasurableSpace Ω]
 /-- The prediction-error covariance matrix `Cov_μ(U - A V)`: its `(i, j)` entry is
 `Cov_μ(U_i - ∑ a, A_{ia} V_a, U_j - ∑ a, A_{ja} V_a)`, with each coordinate
 evaluated at the same sample. Thus the linear predictor is `A V` and its error is
-`U - A V`. For square-integrable vectors under a probability measure, adding an
-affine intercept `b` gives error `U - (b + A V)` with the same covariance matrix. -/
+`U - A V`. -/
 noncomputable def predictionErrorCovariance {Ω ι : Type*} [MeasurableSpace Ω]
     [Fintype ι] {m : ℕ} (μ : Measure Ω) (U : Ω → Fin m → ℝ) (V : Ω → ι → ℝ)
     (A : Matrix (Fin m) ι ℝ) : Matrix (Fin m) (Fin m) ℝ :=
@@ -74,12 +68,7 @@ noncomputable def predictionErrorCovariance {Ω ι : Type*} [MeasurableSpace Ω]
 
 /-- The infimum of generalized prediction-error variance:
 `sInf (Set.range (fun A : Matrix (Fin m) ι ℝ ↦ det Cov_μ(U - A V)))`,
-where `Cov_μ(U - A V) = predictionErrorCovariance μ U V A`.
-For square-integrable vectors under a probability measure, this equals the infimum
-over affine predictors `b + A V`, since covariance ignores the intercept.
-
-Remark (not proved here): for such finite-dimensional vectors, least squares attains
-this infimum, including when the history distribution is singular. -/
+where `Cov_μ(U - A V) = predictionErrorCovariance μ U V A`. -/
 noncomputable def minimumLinearPredictionDet {Ω ι : Type*} [MeasurableSpace Ω]
     [Fintype ι] {m : ℕ} (μ : Measure Ω) (U : Ω → Fin m → ℝ)
     (V : Ω → ι → ℝ) : ℝ :=
@@ -112,7 +101,7 @@ is equality of all finite-dimensional laws under every integer time shift. A.e. 
 is included in `IsGaussianProcess` and `IdentDistrib`. The histories contain precisely
 the observations at `t - 1, …, t - k` and `t - 1, …, t - ℓ`, respectively; either
 history may be empty. The Granger statistic is defined by infima of prediction-error
-covariance determinants, which also allow affine intercepts since covariance ignores them.
+covariance determinants.
 The asserted identity uses the conditional-KL definition of differential transfer entropy
 with direction full ‖ restricted.
 
