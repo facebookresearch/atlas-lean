@@ -5067,6 +5067,7 @@
   "CSLibExt/ComputerScience/MarkovLogicNetwork": {"to": "ComputerScience/machine-learning/markov-properties-and-structure-learning", "title": "Statistical relational learning and lifted inference", "folder": "statistical-relational-learning-and-lifted-inference"},
   "CSLibExt/ComputerScience/MatroidSecretary": {"to": "ComputerScience/online-algorithms", "title": "Matroid Secretary Problems"},
   "CSLibExt/ComputerScience/PopekGoldberg": {"to": "ComputerScience/computer-systems", "title": "Os resource management"},
+  "CSLibExt/ComputerScience/ResetEnableRegister": {"to": "ComputerScience/computer-systems", "title": "Clocked digital datapaths", "folder": "digital-computer-design"},
   "CSLibExt/ComputerScience/ScalesAndExpressiveness": {"to": "ComputerScience/computer-systems", "title": "Human computer interaction"},
   "CSLibExt/ControlTheory/DiscreteTimeSystem": {"to": "Analysis/control-theory", "title": "Discrete-time systems and safety"},
   "CSLibExt/ControlTheory/HumanInTheLoop": {"to": "Analysis/control-theory", "title": "Human-in-the-loop control"},
