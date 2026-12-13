@@ -28,7 +28,8 @@ def span {I : Type*} (x : I → ℤ) (a b c : I) :=
   max (x a) (max (x b) (x c))-min (x a) (min (x b) (x c))
 
 /-- **Five named addresses suffice to remove every ambiguity except translation and reflection.**
-Every unordered triple of different names is read; pair distances, sorted order,
+There are finitely many names. Every unordered triple of different names is read; pair distances,
+sorted order,
 and endpoint identities are unsupplied. Four distinct addresses do not suffice in
 general. The observation equivalence allows coincident addresses as well, although
 the four-address counterexample does not need any coincident entries.
