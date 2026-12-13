@@ -1,6 +1,6 @@
 # Whitney conditions as constancy of polar multiplicities
 
-Let $X$ be a reduced complex analytic space of pure dimension $d$, with nonsingular part $X^\circ$, let $Y$ be an analytic subspace of $X$ of pure dimension $t$, and let $0$ be a nonsingular point of $Y$. The pair $(X^\circ,Y)$ satisfies Whitney's conditions (a) and (b) at $0$ if and only if the map $y\mapsto M_{X,y}$ from $Y$ to $\mathbb N^d$ is constant on a neighbourhood of $0$ in $Y$.
+Let $X$ be a reduced complex analytic space of pure dimension $d$, with nonsingular part $X^\circ$, let $Y$ be a closed analytic subspace of $X$ of pure dimension $t$, and let $0$ be a nonsingular point of $Y$. The pair $(X^\circ,Y)$ satisfies Whitney's conditions (a) and (b) at $0$ if and only if the map $y\mapsto M_{X,y}$ from $Y$ to $\mathbb N^d$ is constant on a neighbourhood of $0$ in $Y$.
 
 ## Depends on
 

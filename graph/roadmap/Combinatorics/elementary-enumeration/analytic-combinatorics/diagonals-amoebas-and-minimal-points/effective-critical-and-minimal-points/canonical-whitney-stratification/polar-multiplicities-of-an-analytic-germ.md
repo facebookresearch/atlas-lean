@@ -10,7 +10,7 @@ At a nonsingular point of $X$ it is $(1,0,\dots,0)$.
 
 ## Depends on
 
-- [Hilbert Samuel Multiplicity](../../../../../../Algebra/not-yet-classified/lech-multiplicity-conjecture-for-flat-local-exte/hilbert-samuel-multiplicity.md)
+- [Hilbert–Samuel multiplicity](../../../../../../RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-samuel-multiplicity.md)
 - [General polar multiplicities do not depend on the projection](polar-multiplicities-do-not-depend-on-choices.md)
 
 ## Proof depends on

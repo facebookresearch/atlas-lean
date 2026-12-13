@@ -10,6 +10,7 @@ Let $X$ be a reduced, locally equidimensional complex analytic space with canoni
 ## Proof depends on
 
 - [Polar multiplicities are locally constant off a nowhere dense set](polar-multiplicities-are-generically-constant.md)
+- [Polar-multiplicity jump loci in the canonical filtration are closed analytic](polar-multiplicity-jump-loci-in-the-canonical-filtration-are-closed-analytic.md)
 - [Whitney conditions as constancy of polar multiplicities](whitney-conditions-and-polar-multiplicities.md)
 
 ## Expansion
