@@ -15,7 +15,8 @@ namespace InformationTheory
 open Set MeasureTheory
 
 /-- **The exact price interval for delaying a backup until the short job would finish.**
-A primary request lasts $a$ or $b>a$, with short-job probability $p$. A single independent
+A primary request lasts $a$ or $b$, where $0<a<b$, and is short (lasts $a$) with probability $p$,
+where $0<p<1$. A single independent
 backup lasts a uniform time on $[0,B]$, $B\ge b$, and incurs fee $h$ only if launched while
 the primary is outstanding. Minimize expected completion time plus fees. It suffices to
 compare launching immediately, launching at $a$ if still needed, and never launching.
