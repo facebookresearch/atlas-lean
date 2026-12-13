@@ -144938,7 +144938,7 @@
 "Matrix.PosSemidef.trace_mul_eq_one_iff": "f8ce57a7789aabcc",
 "Matrix.PosSemidef.trace_mul_nonneg_re": "8b29d4777351fb70",
 "Matrix.ProjectiveSpecialLinearGroup.mul_self_eq_univ_of_trace": "168d01b9a2427c46",
-"Matrix.RandomizedKaczmarz.randomized_kaczmarz_converges_in_expectation": "681c10cb4a4fa6af",
+"Matrix.RandomizedKaczmarz.randomized_kaczmarz_converges_in_expectation": "587ff993ab1964c4",
 "Matrix.RankManifold.dim_add_codim": "b5efeffcf5ba8991",
 "Matrix.RankManifold.eventually_rank_le_iff_rank_eq": "09009e37f90e99e1",
 "Matrix.RankManifold.exists_localGraph": "8dd59838bda119ee",
