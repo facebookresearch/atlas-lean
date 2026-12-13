@@ -1,6 +1,6 @@
 # Boosting a weak-learning oracle gives PAC learnability
 
-Let $X$ be a domain, $\mathcal{H}$ a class of functions $X \to \{\pm 1\}$, and $B$ a base class of functions $X \to \{\pm 1\}$ of finite VC dimension $d$, the largest size of a finite set $C \subseteq X$ on which the restrictions of the members of $B$ give all $2^{|C|}$ labelings. Fix $\gamma \in (0, 1/2)$, and suppose that for every $\delta_0 \in (0, 1)$ there is a [$\gamma$-weak-learning oracle for $\mathcal{H}$ over $B$](weak-learning-oracle-over-a-base-class.md) with failure probability $\delta_0$.
+Let $X$ be a domain, $\mathcal{H}$ a class of functions $X \to \{\pm 1\}$, and $B$ a base class of functions $X \to \{\pm 1\}$ of finite VC dimension $d \ge 3$, the largest size of a finite set $C \subseteq X$ on which the restrictions of the members of $B$ give all $2^{|C|}$ labelings. Fix $\gamma \in (0, 1/2)$, and suppose that for every $\delta_0 \in (0, 1)$ there is a [$\gamma$-weak-learning oracle for $\mathcal{H}$ over $B$](weak-learning-oracle-over-a-base-class.md) with failure probability $\delta_0$.
 
 For $\varepsilon, \delta \in (0, 1)$ let $T = \lceil \ln(2/\varepsilon) / (2\gamma^2) \rceil$, and run AdaBoost for $T$ rounds on a training set $S$ of $m$ examples, calling in each round an oracle with failure probability $\delta_0 = \delta / (2T)$. Its output is
 
@@ -8,10 +8,10 @@ $$
 h_S(x) = \operatorname{sign}\Bigl(\sum_{t=1}^{T} w_t h_t(x)\Bigr), \qquad w_t = \tfrac{1}{2} \ln\bigl(1/\varepsilon_t - 1\bigr),
 $$
 
-where $h_t \in B$ is the oracle's hypothesis and $\varepsilon_t$ its weighted error in round $t$. If some round's hypothesis has weighted error $\varepsilon_t = 0$, the weight $w_t$ is not defined; AdaBoost then stops at the first such round and outputs $h_S = h_t$, which has training error $0$. Either way the output lies in the class $L(B, T)$ of the functions $x \mapsto \operatorname{sign}(\sum_{t=1}^{T} w_t h_t(x))$ with $w \in \mathbb{R}^T$ and $h_1, \dots, h_T \in B$; for the early stop, take the weight $1$ on $h_t$ and $0$ on the other voters.
+where $h_t \in B$ is the oracle's hypothesis and $\varepsilon_t$ its weighted error in round $t$. If some round's hypothesis has weighted error $\varepsilon_t = 0$, the weight $w_t$ is not defined; AdaBoost then stops at the first such round and outputs $h_S = h_t$. Write $L(B, T)$ for the class of the functions $x \mapsto \operatorname{sign}(\sum_{t=1}^{T} w_t h_t(x))$ with $w \in \mathbb{R}^T$ and $h_1, \dots, h_T \in B$.
 
 1. For every training set $S$ labeled by $\mathcal{H}$, with probability at least $1 - T\delta_0 = 1 - \delta/2$ over the oracle's randomness every round's hypothesis has weighted error at most $1/2 - \gamma$, and then the training error of $h_S$ is at most $e^{-2\gamma^2 T} \le \varepsilon/2$.
-2. With the measurability needed for uniform convergence over $L(B, T)$, there is a sample size $m(\varepsilon, \delta)$, bounded by a polynomial in $1/\gamma$, $d$, $1/\varepsilon$ and $\log(1/\delta)$, with the following property. For every $m \ge m(\varepsilon, \delta)$, every distribution $\mathcal{D}$ on $X$ and every labeling function $f : X \to \{\pm 1\}$ such that some $h \in \mathcal{H}$ has $\Pr_{x \sim \mathcal{D}}[h(x) \ne f(x)] = 0$: if $S$ consists of $m$ i.i.d. examples $(x_i, f(x_i))$ with $x_i \sim \mathcal{D}$, then with probability at least $1 - \delta$ over the sample and the oracle's randomness, $\Pr_{x \sim \mathcal{D}}[h_S(x) \ne f(x)] \le \varepsilon$.
+2. If the class $L(B, T)$ satisfies the measurability hypothesis of [VC classes have uniform convergence](vc-and-natarajan-classes/vc-classes-have-uniform-convergence.md), there is a sample size $m(\varepsilon, \delta)$, bounded by a polynomial in $1/\gamma$, $d$, $1/\varepsilon$ and $\log(1/\delta)$, with the following property. For every $m \ge m(\varepsilon, \delta)$, every distribution $\mathcal{D}$ on $X$ and every labeling function $f : X \to \{\pm 1\}$ such that some $h \in \mathcal{H}$ has $\Pr_{x \sim \mathcal{D}}[h(x) \ne f(x)] = 0$: if $S$ consists of $m$ i.i.d. examples $(x_i, f(x_i))$ with $x_i \sim \mathcal{D}$, then with probability at least $1 - \delta$ over the sample and the oracle's randomness, $\Pr_{x \sim \mathcal{D}}[h_S(x) \ne f(x)] \le \varepsilon$.
 
 In particular $\mathcal{H}$ is PAC learnable in the realizable setting by the randomized learner above, with a sample complexity polynomial in $1/\gamma$, $d$, $1/\varepsilon$ and $\log(1/\delta)$.
 
@@ -22,6 +22,7 @@ In particular $\mathcal{H}$ is PAC learnable in the realizable setting by the ra
 - [AdaBoost's combined score](../online-learning-and-boosting/adaboost/score.md)
 - [Weighted Vote Class](../pac-learning/sample-complexity-and-combinatorial-dimensions/weighted-vote-class.md)
 - [The realizable distribution family](../pac-learning/occam-bound-for-consistent-learners/realizable-family.md)
+- [VC classes have uniform convergence](vc-and-natarajan-classes/vc-classes-have-uniform-convergence.md)
 
 ## Proof depends on
 
@@ -31,7 +32,7 @@ In particular $\mathcal{H}$ is PAC learnable in the realizable setting by the ra
 
 ## Proof outline
 
-By the union bound, the probability that the oracle fails in some round is at most $T\delta_0 = \delta/2$; when it never fails, the training-error bound gives $L_S(h_S) \le e^{-2\gamma^2 T} \le \varepsilon/2$, by the choice of $T$. The VC dimension of $L(B, T)$ is at most $T(d + 1)(3 \log(T(d+1)) + 2)$ when $T, d \ge 3$. Since $L(B, T) \subseteq L(B, \max(T, 3))$, by giving the extra voters weight $0$, one may take $T \ge 3$; for $d < 3$, the counting in the proof of that bound, with Sauer's bound $(m + 1)^d$ on the number of labelings of $m$ points by $B$, gives a bound of the same order. So by uniform convergence, for $m$ of order $(T d \log(T d) + \log(1/\delta)) / \varepsilon^2$, with probability at least $1 - \delta/2$ every member of $L(B, T)$ has true error within $\varepsilon/2$ of its training error. Since $T$ is of order $\log(1/\varepsilon)/\gamma^2$, this sample size is polynomial in $1/\gamma$, $d$, $1/\varepsilon$ and $\log(1/\delta)$, and a final union bound gives error at most $\varepsilon$ with probability at least $1 - \delta$.
+If AdaBoost stops early at round $t$, its output $h_t$ has training error $0$, because AdaBoost's weights on the examples stay positive, and it lies in $L(B, T)$, with weight $1$ on $h_t$ and $0$ on the other voters; otherwise $h_S$ lies in $L(B, T)$ by definition. By the union bound, the probability that the oracle fails in some round is at most $T\delta_0 = \delta/2$; when it never fails, the training-error bound gives $L_S(h_S) \le e^{-2\gamma^2 T} \le \varepsilon/2$, by the choice of $T$. The VC dimension of $L(B, T)$ is at most $T(d + 1)(3 \log(T(d+1)) + 2)$ when $T, d \ge 3$. Since $L(B, T) \subseteq L(B, \max(T, 3))$, by giving the extra voters weight $0$, one may take $T \ge 3$. So by uniform convergence, for $m$ of order $(T d \log(T d) + \log(1/\delta)) / \varepsilon^2$, with probability at least $1 - \delta/2$ every member of $L(B, T)$ has true error within $\varepsilon/2$ of its training error. Since $T$ is of order $\log(1/\varepsilon)/\gamma^2$, this sample size is polynomial in $1/\gamma$, $d$, $1/\varepsilon$ and $\log(1/\delta)$, and a final union bound gives error at most $\varepsilon$ with probability at least $1 - \delta$.
 
 ## Background
 

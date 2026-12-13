@@ -14,7 +14,17 @@ $$
 L_D(\mathrm{WL}(D, S)) \le \tfrac{1}{2} - \gamma.
 $$
 
-This is the weak learner that AdaBoost calls in each round, on the current probability vector over the training set. With $\delta_0 = 0$ it never fails: for instance, empirical risk minimization of $L_D$ over $B$, a deterministic procedure, is such an oracle when, for every training set labeled by $\mathcal{H}$ and every probability vector $D$ on it, some member of $B$ has weighted error at most $1/2 - \gamma$.
+## Remarks
+
+The source's claims beyond the statement above. "One possible approach is to take a “simple” hypothesis class, denoted $B$, and to apply ERM with respect to $B$ as the weak learning algorithm. For this to work, we need that $B$ will satisfy two requirements: • $\mathrm{ERM}_B$ is efficiently implementable. • For every sample that is labeled by some hypothesis from $\mathcal{H}$, any $\mathrm{ERM}_B$ hypothesis will have an error of at most $1/2 - \gamma$." (Section 10.1, p. 132).
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
 
 ## Background
 
