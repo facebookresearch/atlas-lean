@@ -34,7 +34,8 @@ private theorem remaining {K : Type*} [Fintype K] (z : K → ℚ) k
       rwa [sum_eq_single k (fun j _ ne => rest j ne) (fun m => (m (mem_univ k)).elim)] at sum
 
 /-- **Winner frequencies determine all matchup margins but leave a four-cell interior ambiguity.**
-With known finalist masses, all entries outside one selected row and one selected
+For finitely many left and right entrants with known finalist masses, all entries outside one
+selected row and one selected
 column, together with the report, specify the missing cross uniquely. Conversely an
 interior table can be perturbed on any two distinct rows and columns with no change
 to the report or any other matchup. Singleton sides leave no ambiguity. For positive
