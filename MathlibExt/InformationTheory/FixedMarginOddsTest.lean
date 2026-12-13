@@ -24,8 +24,9 @@ open Finset
 Two independent binomial counts have group sizes $n,m$ and success odds $u\theta,u$ with
 $u>0$. Conditional on $k$ successes in total, the first count has masses proportional to
 $\binom ni\binom m{k-i}\theta^i$; the common nuisance odds disappear. At a fixed threshold,
-reject for larger counts and randomize at equality. No randomized test of at most its null
-size has greater power for any $\theta\ge1$. Size is compared without the common null
+reject for larger counts and randomize at equality with a probability $\gamma\in[0,1]$. No
+randomized test of at most its null size has greater power for any $\theta\ge1$. Size is compared
+without the common null
 normalizer. The support is assumed nonempty and the alternative normalizer positive.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
