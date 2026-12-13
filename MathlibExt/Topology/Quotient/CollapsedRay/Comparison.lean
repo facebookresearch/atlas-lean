@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Topology.Quotient.CollapsedRay.Obstruction
 import MathlibExt.Analysis.Complex.DiskToUpperHalfPlaneCayley
+import Mathlib.Analysis.Complex.UnitDisc.Basic
+import Mathlib.Analysis.Complex.Isometry
 import Mathlib.Tactic
 
 /-!
@@ -29,9 +31,7 @@ private lemma bij : BijOn phi (ball (0 : ℂ) 1) {z | 0 < z.im} :=
   MathlibExt.Analysis.Complex.DiskToUpperHalfPlaneCayleyWanted.bijOn_cayley_ball_upperHalfPlane
     _ rfl
 
-private lemma dne (z : D) : 1 + z.val ≠ 0 := by
-  intro h; have he : z.val = -1 := by linear_combination h
-  have v := mem_ball_zero_iff.mp z.property; simp [he] at v
+private lemma dne (z : D) : 1 + z.val ≠ 0 := UnitDisc.one_add_coe_ne_zero z
 private lemma hne (w : H) : I + w.val ≠ 0 := by
   intro h; have e := congrArg Complex.im h; simp at e; linarith [w.property]
 private lemma left_read (z : D) : psi (phi z) = z := by
@@ -62,13 +62,10 @@ private def flip : H ≃ₜ H where
     apply Continuous.subtype_mk; simp only [Complex.mk_eq_add_mul_I]
     fun_prop (disch := exact fun w : H => w.property.ne')
 
-private def rotate : D ≃ₜ D where
-  toFun z := ⟨-I*z, by simpa [mem_ball_zero_iff,norm_mul] using (mem_ball_zero_iff.mp z.property)⟩
-  invFun z := ⟨I*z, by simpa [mem_ball_zero_iff,norm_mul] using (mem_ball_zero_iff.mp z.property)⟩
-  left_inv z := by apply Subtype.ext; change I * (-I*z.val) = z.val; rw [← mul_assoc]; simp
-  right_inv z := by apply Subtype.ext; change -I * (I*z.val) = z.val; rw [← mul_assoc]; simp
-  continuous_toFun := by fun_prop
-  continuous_invFun := by fun_prop
+private def rotate : D ≃ₜ D :=
+  (rotation (⟨-I, by simp [Submonoid.unitSphere]⟩ : Circle)).toHomeomorph.subtype (fun z ↦ by
+    change z ∈ ball (0 : ℂ) 1 ↔ -I * z ∈ ball 0 1
+    simp)
 
 def interior_chart : H ≃ₜ D := flip.trans (cayley.symm.trans rotate)
 

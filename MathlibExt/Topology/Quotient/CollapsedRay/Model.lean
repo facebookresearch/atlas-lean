@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Topology.Homeomorph.Quotient
 public import Mathlib.Topology.ContinuousMap.Basic
+import Mathlib.Analysis.Complex.Order
 import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Tactic
 
@@ -45,14 +46,12 @@ def foot (x : ℝ) : half := ⟨(x : ℂ), by simp [half]⟩
 @[expose]
 def tip := point (foot 0)
 
-lemma ray_iff (p : half) : p.val ^ 2 ∈ ray ↔ p ∈ axis := by
-  change ((p.val ^ 2).im = 0 ∧ 0 ≤ (p.val ^ 2).re) ↔ p.val.im = 0
-  rw [pow_two, mul_re, mul_im]; constructor
-  · rintro ⟨h,k⟩; by_contra d
-    have re : p.val.re = 0 := by
-      apply (mul_eq_zero.mp (show p.val.re * p.val.im = 0 by linarith)).resolve_right d
-    rw [re] at k; nlinarith [sq_pos_of_ne_zero d]
-  · intro h; rw [h]; simp [mul_self_nonneg]
+open scoped ComplexOrder in
+private lemma mem_ray_iff {z : ℂ} : z ∈ ray ↔ 0 ≤ z := by
+  rw [Complex.nonneg_iff]; change z.im = 0 ∧ 0 ≤ z.re ↔ _; tauto
+
+lemma ray_iff (p : half) : p.val ^ 2 ∈ ray ↔ p ∈ axis :=
+  mem_ray_iff.trans Complex.sq_nonneg_iff
 
 lemma square_quotient : IsQuotientMap (fun p : half => p.val ^ 2) := by
   have closed : IsClosed half := isClosed_le continuous_const continuous_im

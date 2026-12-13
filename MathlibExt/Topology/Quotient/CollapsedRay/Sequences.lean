@@ -40,7 +40,7 @@ private lemma not_escape (p : ℕ → half) (inside : ∀ n, 0 < (p n).val.im)
   obtain ⟨n,bad⟩ := (h.eventually_mem ((point_closed _ cl).isOpen_compl.mem_nhds avoid)).exists
   exact bad ⟨p n, mem_range_self _, rfl⟩
 
-/-- **A sequence of interior lifts tends to the collapsed boundary exactly in a bounded strip.**
+/-- **Interior lifts converge to the tip iff heights vanish and real parts are bounded.**
 For points $x_n+iy_n$ with $y_n>0$, their classes in the ray quotient under the half-plane
 model converge to the tip exactly when $y_n\to0$ and the real numbers $|x_n|$ are bounded.
 The horizontal coordinates need not converge. Actual boundary representatives are excluded.
