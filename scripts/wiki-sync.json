@@ -125779,6 +125779,8 @@
 "MathlibExt.GameTheory.UnilateralPath.neg_pathIntegral_eq_sum_cost_of_payoff_eq_neg_cost": "0bcdb88cf2175782",
 "MathlibExt.GameTheory.UnilateralPath.pathIntegral": "164aad21de629052",
 "MathlibExt.GameTheory.UnilateralPath.pathIntegral_eq_sum": "dc4c3db2fbf3a620",
+"MathlibExt.GameTheory.UnitDemandCapExposure.exposure": "55bd491c61200ec5",
+"MathlibExt.GameTheory.UnitDemandCapExposure.net": "61b5454d5c628f9f",
 "MathlibExt.GameTheory.WeakDominanceStep": "b383eb537272bf3a",
 "MathlibExt.GameTheory.WeightedNetworkCongestion.exists_not_isPureNash": "aca15a620edeae63",
 "MathlibExt.GameTheory.WeightedVoting.existsUnique_isPivotal_weightedGame": "eb27fac7e7e42a1b",

@@ -20,7 +20,8 @@ namespace MathlibExt.GameTheory.UnitDemandCapExposure
 open Finset
 
 /-- **Profit on independent threshold bids for goods that are perfect substitutes.**
-The buyer values any nonempty bundle at one, irrespective of its size. At price $p_i$
+There are finitely many goods. The buyer values any nonempty bundle at one, irrespective of its
+size. At price $p_i$
 it must take and pay for item $i$ whenever $p_i≤b_i$. An equality is a purchase. Bid
 caps are committed simultaneously; it is not possible to cancel later wins after the
 first. The informed comparator may instead take one chosen good or buy nothing.
