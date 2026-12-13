@@ -44,6 +44,7 @@ prime of a module is the annihilator of an element of that module (Stacks, Tag 0
 
 - [Associated primes of modules](../associated-primes-of-modules/README.md)
 - [Minimal primes over the annihilator of a finitely generated module over a Noetherian ring are associated primes](../associated-primes-of-modules/minimal-primes-associated.md)
+- [Odd cycles and embedded primes](odd-cycles-and-embedded-primes/README.md)
 
 ## Sources
 
