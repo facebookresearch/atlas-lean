@@ -212,6 +212,13 @@ private theorem exists_sq_of_res_eq_one {w : ℤ_[2]} (hw : PadicInt.toZModPow 3
   obtain ⟨s, hs⟩ := PadicInt.isSquare_of_toZModPow_three_eq_one hw
   exact ⟨s, by rw [hs]; push_cast; ring⟩
 
+/-- If $A + B k^2 \equiv 1 \pmod 8$ for $A, B, k \in \mathbb{Z}_2$, then $z^2 - A x^2 - B y^2$
+has a nontrivial zero over $\mathbb{Q}_2$. -/
+private theorem iso_of_res_eq_one {A B k : ℤ_[2]} (h : PadicInt.toZModPow 3 (A + B * k ^ 2) = 1) :
+    Iso (A : ℚ_[2]) (B : ℚ_[2]) := by
+  obtain ⟨s, hs⟩ := exists_sq_of_res_eq_one h
+  exact ⟨s, 1, k, fun h' => one_ne_zero h'.2.1, by rw [← hs]; push_cast; ring⟩
+
 /-- The case $(u, v)_2$. -/
 private theorem iso_units_iff {u v : ℤ_[2]} (hu : OddRes (PadicInt.toZModPow 3 u))
     (hv : OddRes (PadicInt.toZModPow 3 v)) :
@@ -224,7 +231,7 @@ private theorem iso_units_iff {u v : ℤ_[2]} (hu : OddRes (PadicInt.toZModPow 3
     intro r s hr hs
     unfold OddRes at hr hs
     rcases hr with rfl | rfl | rfl | rfl <;> rcases hs with rfl | rfl | rfl | rfl <;> decide
-  have five : ∀ r s : ZMod 8, r = 5 → OddRes s → r + 4 * s = 1 := by
+  have five : ∀ r s : ZMod 8, r = 5 → OddRes s → r + s * 2 ^ 2 = 1 := by
     intro r s hr hs
     unfold OddRes at hs
     subst hr
@@ -234,15 +241,10 @@ private theorem iso_units_iff {u v : ℤ_[2]} (hu : OddRes (PadicInt.toZModPow 3
       (PadicInt.toZModPow 3 u = 1 ∨ PadicInt.toZModPow 3 u = 5) → Iso (u : ℚ_[2]) (v : ℚ_[2]) := by
     intro u v hv h
     rcases h with h | h
-    · obtain ⟨s, hs⟩ := exists_sq_of_res_eq_one h
-      exact ⟨s, 1, 0, fun h' => one_ne_zero h'.2.1, by rw [hs]; ring⟩
-    · have hw : PadicInt.toZModPow 3 (u + 4 * v) = 1 := by
-        rw [map_add, map_mul, map_ofNat]
-        exact five _ _ h hv
-      obtain ⟨s, hs⟩ := exists_sq_of_res_eq_one hw
-      refine ⟨s, 1, 2, fun h' => one_ne_zero h'.2.1, ?_⟩
-      rw [← hs, PadicInt.coe_add, PadicInt.coe_mul, coe_four]
-      ring
+    · exact iso_of_res_eq_one (k := 0) (by simpa using h)
+    · refine iso_of_res_eq_one (k := 2) ?_
+      rw [map_add, map_mul, map_pow, map_ofNat]
+      exact five _ _ h hv
   constructor
   · intro h
     obtain ⟨z, x, y, hz, h1⟩ := exists_res_zero h
@@ -264,23 +266,18 @@ private theorem iso_two_mul_iff {u v : ℤ_[2]} (hu : OddRes (PadicInt.toZModPow
     intro r s hr hs
     unfold OddRes at hr hs
     rcases hr with rfl | rfl | rfl | rfl <;> rcases hs with rfl | rfl | rfl | rfl <;> decide
+  have h2u : (((2 * u : ℤ_[2])) : ℚ_[2]) = 2 * (u : ℚ_[2]) := by
+    rw [PadicInt.coe_mul, coe_two]
+  rw [← h2u]
   constructor
   · intro h
-    have h' : Iso (((2 * u : ℤ_[2])) : ℚ_[2]) (v : ℚ_[2]) := by
-      rw [PadicInt.coe_mul, coe_two]
-      exact h
-    obtain ⟨z, x, y, hz, h1⟩ := exists_res_zero h'
+    obtain ⟨z, x, y, hz, h1⟩ := exists_res_zero h
     rw [map_mul, map_ofNat] at hz
     exact fin _ _ hu hv z x y hz h1
   · rintro (h | h)
-    · obtain ⟨s, hs⟩ := exists_sq_of_res_eq_one h
-      exact ⟨s, 0, 1, fun h' => one_ne_zero h'.2.2, by rw [hs]; ring⟩
-    · have hw : PadicInt.toZModPow 3 (2 * u + v) = 1 := by
-        rw [map_add, map_mul, map_ofNat, h]
-        ring
-      obtain ⟨s, hs⟩ := exists_sq_of_res_eq_one hw
-      refine ⟨s, 1, 1, fun h' => one_ne_zero h'.2.1, ?_⟩
-      rw [← hs, PadicInt.coe_add, PadicInt.coe_mul, coe_two]
+    · exact iso_comm.1 (iso_of_res_eq_one (k := 0) (by simpa using h))
+    · refine iso_of_res_eq_one (k := 1) ?_
+      rw [one_pow, mul_one, map_add, map_mul, map_ofNat, h]
       ring
 
 /-- The case $(2u, 2v)_2$, through $(2u, 2v)_2 = (2u, -uv)_2$. -/
@@ -390,23 +387,11 @@ theorem eq_formula_two (a b : ℚ_[2]ˣ) (α β : ℤ) (u v : ℤ_[2]ˣ)
         β.natAbs * ((ru.val ^ 2 - 1) / 8)) := by
     rw [ha, hb, iso_reduce, even_add_mul_iff, natAbs_mod_two, natAbs_mod_two]
     rcases Int.emod_two_eq α with hα | hα <;> rcases Int.emod_two_eq β with hβ | hβ <;>
-      simp only [hα, hβ, zpow_zero, zpow_one, one_mul, Int.natAbs_zero, Int.natAbs_one]
-    · rw [iso_units_iff hu hv]
-      rw [← hru, ← hrv]
-      clear_value ru rv
-      unfold OddRes at hu hv
-      rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;> decide
-    · rw [iso_comm, iso_two_mul_iff hv hu]
-      rw [← hru, ← hrv]
-      clear_value ru rv
-      unfold OddRes at hu hv
-      rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;> decide
-    · rw [iso_two_mul_iff hu hv]
-      rw [← hru, ← hrv]
-      clear_value ru rv
-      unfold OddRes at hu hv
-      rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;> decide
-    · rw [iso_two_mul_two_mul_iff hu hv]
+      simp only [hα, hβ, zpow_zero, zpow_one, one_mul, Int.natAbs_zero, Int.natAbs_one] <;>
+      [rw [iso_units_iff hu hv]; rw [iso_comm, iso_two_mul_iff hv hu]; rw [iso_two_mul_iff hu hv];
+        rw [iso_two_mul_two_mul_iff hu hv]]
+    -- In each of the four cases, compare the residue condition with the parity of the exponent.
+    all_goals
       rw [← hru, ← hrv]
       clear_value ru rv
       unfold OddRes at hu hv

@@ -18,6 +18,23 @@ open scoped Topology
 
 namespace MetaMathlibExt
 
+/-- Recurrence for the triangular numbers $T(m) = m(m+1)/2$, written with integer division and
+`Int.toNat`: for every natural number $m$, $T(m+1) = T(m) + (m+1)$. -/
+private lemma toNat_triangle_succ (m : ℕ) :
+    (((m : ℤ) + 1) * (((m : ℤ) + 1) + 1) / 2).toNat =
+      (((m : ℤ) * ((m : ℤ) + 1) / 2).toNat) + (m + 1) := by
+  have h := Nat.triangle_succ (m + 1)
+  rw [Nat.add_sub_cancel, Nat.add_sub_cancel, Nat.mul_comm (m + 1 + 1) (m + 1),
+    Nat.mul_comm (m + 1) m] at h
+  have h1 : ((m : ℤ) + 1) * (((m : ℤ) + 1) + 1) / 2 =
+      (((m + 1) * (m + 1 + 1) / 2 : ℕ) : ℤ) := by
+    push_cast [Int.natCast_div]
+    rfl
+  have h2 : (m : ℤ) * ((m : ℤ) + 1) / 2 = ((m * (m + 1) / 2 : ℕ) : ℤ) := by
+    push_cast [Int.natCast_div]
+    rfl
+  rw [h1, h2, Int.toNat_natCast, Int.toNat_natCast, h]
+
 /-- **Absolute convergence of Ramanujan's general theta series.** For all complex numbers $a$
 and $b$ with $|ab| < 1$, the series $\sum_{n \in \mathbb{Z}} |a^{n(n+1)/2} b^{n(n-1)/2}|$ of
 the absolute values of the terms of Ramanujan's general theta function converges.
@@ -37,26 +54,6 @@ theorem ramanujanTheta_summable (a b : ℂ) (h : ‖a * b‖ < 1) :
     have hcast : ∀ n : ℕ, ((n + 1 : ℕ) : ℤ) = (n : ℤ) + 1 := by
       intro n
       omega
-    have hE1 : ∀ n : ℕ, (((n : ℤ) + 1) * (((n : ℤ) + 1) + 1) / 2).toNat =
-        (((n : ℤ) * ((n : ℤ) + 1) / 2).toNat) + (n + 1) := by
-      intro n
-      have hring : ((n : ℤ) + 1) * (((n : ℤ) + 1) + 1) =
-          (n : ℤ) * ((n : ℤ) + 1) + 2 * ((n : ℤ) + 1) := by
-        ring
-      have hdiv : ((n : ℤ) + 1) * (((n : ℤ) + 1) + 1) / 2 =
-          (n : ℤ) * ((n : ℤ) + 1) / 2 + ((n : ℤ) + 1) := by
-        rw [hring]
-        exact Int.add_mul_ediv_left _ _ (by norm_num)
-      have hprod : 0 ≤ (n : ℤ) * ((n : ℤ) + 1) := by
-        positivity
-      have hqnn : 0 ≤ (n : ℤ) * ((n : ℤ) + 1) / 2 :=
-        Int.ediv_nonneg hprod (by norm_num)
-      have hn1 : 0 ≤ ((n : ℤ) + 1) := by
-        omega
-      have htn : (((n : ℤ) + 1)).toNat = n + 1 := by
-        rw [← hcast n]
-        simp
-      rw [hdiv, Int.toNat_add hqnn hn1, htn]
     have hE2 : ∀ n : ℕ, (((n : ℤ) + 1) * (((n : ℤ) + 1) - 1) / 2).toNat =
         (((n : ℤ) * ((n : ℤ) - 1) / 2).toNat) + n := by
       intro n
@@ -66,32 +63,14 @@ theorem ramanujanTheta_summable (a b : ℂ) (h : ‖a * b‖ < 1) :
       · obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
         have hc : (((k + 1 : ℕ)) : ℤ) = (k : ℤ) + 1 := by
           omega
-        rw [hc]
-        have hring : (((k : ℤ) + 1) + 1) * ((((k : ℤ) + 1) + 1) - 1) =
-            ((k : ℤ) + 1) * (((k : ℤ) + 1) - 1) + 2 * ((k : ℤ) + 1) := by
-          ring
-        have hdiv : (((k : ℤ) + 1) + 1) * ((((k : ℤ) + 1) + 1) - 1) / 2 =
-            ((k : ℤ) + 1) * (((k : ℤ) + 1) - 1) / 2 + ((k : ℤ) + 1) := by
-          rw [hring]
-          exact Int.add_mul_ediv_left _ _ (by norm_num)
-        have hsub : (((k : ℤ) + 1) - 1) = (k : ℤ) := by
-          omega
-        have hprod : 0 ≤ ((k : ℤ) + 1) * (((k : ℤ) + 1) - 1) := by
-          rw [hsub]
-          positivity
-        have hqnn : 0 ≤ ((k : ℤ) + 1) * (((k : ℤ) + 1) - 1) / 2 :=
-          Int.ediv_nonneg hprod (by norm_num)
-        have hA1 : 0 ≤ ((k : ℤ) + 1) := by
-          omega
-        have htn : (((k : ℤ) + 1)).toNat = k + 1 := by
-          rw [← hc]
-          simp
-        rw [hdiv, Int.toNat_add hqnn hA1, htn]
+        rw [hc, add_sub_cancel_right ((k : ℤ) + 1) 1, add_sub_cancel_right (k : ℤ) 1,
+          mul_comm ((k : ℤ) + 1 + 1) ((k : ℤ) + 1), mul_comm ((k : ℤ) + 1) (k : ℤ)]
+        exact toNat_triangle_succ k
     have hrec : ∀ n : ℕ, ‖ramanujanThetaTerm x y ((n : ℤ) + 1)‖ =
         ‖ramanujanThetaTerm x y (n : ℤ)‖ *
         (‖x‖ ^ (n + 1) * ‖y‖ ^ n) := by
       intro n
-      rw [← hcast n, hterm (n + 1), hterm n, hcast n, hE1 n, hE2 n,
+      rw [← hcast n, hterm (n + 1), hterm n, hcast n, toNat_triangle_succ n, hE2 n,
         pow_add, pow_add]
       ring
     have hq : ‖x‖ * ‖y‖ < 1 := by
