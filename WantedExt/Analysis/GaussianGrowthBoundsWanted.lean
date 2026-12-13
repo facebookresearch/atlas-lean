@@ -60,8 +60,14 @@ public structure GaussianGrowthSpec (n : ℕ) where
       ∃ M a : ℝ, 0 ≤ M ∧ 0 ≤ a ∧ ∀ t ∈ I, ∀ x : E n,
         u t x ≤ M * Real.exp (a * ‖x‖ ^ 2)
 
-/-- Gaussian spatial growth, uniform absolute growth and one-sided uniform upper growth,
-specified by `GaussianGrowthSpec` in every finite dimension.
+/-- In every finite dimension $n$, the three Gaussian growth notions on $\mathbb R^n$, where
+$\|x\|$ is the Euclidean norm. A function $h : \mathbb R^n \to \mathbb R$ has at most Gaussian
+growth when there are constants $M, a \ge 0$ with $|h(x)| \le M \exp(a \|x\|^2)$ for every $x$.
+A field $u(t, x)$ has Gaussian growth uniform on a set $I$ of times, any $I \subseteq \mathbb R$,
+when there are constants $M, a \ge 0$ with $|u(t, x)| \le M \exp(a \|x\|^2)$ for every $t \in I$
+and every $x$. It has a one-sided Gaussian upper bound on $I$ when there are constants
+$M, a \ge 0$ with $u(t, x) \le M \exp(a \|x\|^2)$ for every $t \in I$ and every $x$; no bound
+on $-u$ is required.
 
 Source: Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego
 lecture notes, June 9, 2003, §45.1, hypothesis of Proposition 45.4, p. 952, and §45.3,
