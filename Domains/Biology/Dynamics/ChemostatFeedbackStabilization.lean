@@ -23,6 +23,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.MaximalSolution
 import MathlibExt.Topology.Order.IntermediateValue
 
@@ -749,23 +750,16 @@ end Trap
 
 /-! ### The substrate converges to its target -/
 
-/-- A function whose right derivative stays above $c > 0$ on $[T, \infty)$ is not bounded
-above there. -/
-private theorem false_of_deriv_ge {f f' : ℝ → ℝ} {T c B : ℝ} (hc : 0 < c)
-    (hcont : ContinuousOn f (Ici T)) (hd : ∀ t, T ≤ t → HasDerivWithinAt f (f' t) (Ici t) t)
+/-- A function whose right derivative stays above $c > 0$ on $[T, \infty)$, $T \ge 0$, is not
+bounded above there. -/
+private theorem false_of_deriv_ge {f f' : ℝ → ℝ} {T c B : ℝ} (hT : 0 ≤ T) (hc : 0 < c)
+    (hd : ∀ t, 0 ≤ t → HasDerivWithinAt f (f' t) (Ici 0) t)
     (hge : ∀ t, T ≤ t → c ≤ f' t) (hB : ∀ t, T ≤ t → f t ≤ B) : False := by
   set t₁ := T + (|B - f T| + 1) / c with ht₁def
   have ht₁ : T ≤ t₁ := le_add_of_nonneg_right (by positivity)
-  have hlin : ∀ s, HasDerivAt (fun s => -(f T + c * (s - T))) (-c) s := fun s => by
-    have h := ((((hasDerivAt_id' s).sub_const T).const_mul c).const_add (f T)).fun_neg
-    convert h using 1
-    ring
-  have key := image_le_of_deriv_right_le_deriv_boundary (f := fun s => -f s)
-    (f' := fun s => -f' s) (B := fun s => -(f T + c * (s - T))) (B' := fun _ => -c)
-    (hcont.mono Icc_subset_Ici_self).neg (fun s hs => (hd s hs.1).neg) (by simp)
-    (fun s _ => (hlin s).continuousAt.continuousWithinAt) (fun s _ => (hlin s).hasDerivWithinAt)
-    (fun s hs => by linarith [hge s hs.1]) ⟨ht₁, le_rfl⟩
-  have key' : -f t₁ ≤ -(f T + c * (t₁ - T)) := key
+  have key := MathlibExt.Analysis.ODE.BarrierDissipation.le_sub_of_deriv_le (f := fun s => -f s)
+    (w := fun s => -f' s) (c := c) hT ht₁ (fun s hs => (hd s hs).neg)
+    (fun s hs => by linarith [hge s hs.1])
   have h2 : c * (t₁ - T) = |B - f T| + 1 := by
     simp only [ht₁def, add_sub_cancel_left]
     field_simp
@@ -874,10 +868,7 @@ private theorem Hyp.tendsto_substrate (H : Hyp μ p₀ b Sin Dstar Xstar Sstar �
               (Sin - x t 1) * extra μ b Sstar δ α (x t 1))) (Ici 0) t := fun t ht =>
         (hdlog t ht).add ((hdS t ht).const_mul lam)
       refine false_of_deriv_ge (T := T) (c := (p₀ * μ L - b) / 2)
-        (B := Real.log W + lam * L) (by linarith)
-        (fun t ht => (hd t (hT0.trans ht)).continuousWithinAt.mono (Ici_subset_Ici.2 hT0))
-        (fun t ht => (hd t (hT0.trans ht)).mono (Ici_subset_Ici.2 (hT0.trans ht))) (fun t ht => ?_)
-        (fun t ht => ?_)
+        (B := Real.log W + lam * L) hT0 (by linarith) hd (fun t ht => ?_) (fun t ht => ?_)
       · have ht0 : 0 ≤ t := hT0.trans ht
         obtain ⟨hX, hS, hSin⟩ := hΩ t ht0
         have hSLt := hle_L t ht0
@@ -928,8 +919,7 @@ private theorem Hyp.tendsto_substrate (H : Hyp μ p₀ b Sin Dstar Xstar Sstar �
       set T := max T₀ 0
       have hT0 : 0 ≤ T := le_max_right _ _
       refine false_of_deriv_ge (T := T) (c := (Sin - Sstar) * (extra μ b Sstar δ α L / 2))
-        (B := Sstar) (by have := H.hSstarSin; positivity) (hSc.mono (Ici_subset_Ici.2 hT0))
-        (fun t ht => hdS' 0 le_rfl t (hT0.trans ht)) (fun t ht => ?_)
+        (B := Sstar) hT0 (by have := H.hSstarSin; positivity) hdS (fun t ht => ?_)
         (fun t ht => hle t (hT0.trans ht))
       have ht0 : 0 ≤ t := hT0.trans ht
       obtain ⟨hX, hS, hSin⟩ := hΩ t ht0
@@ -999,10 +989,7 @@ private theorem Hyp.tendsto_substrate (H : Hyp μ p₀ b Sin Dstar Xstar Sstar �
             (Sin - x t 1) * extra μ b Sstar δ α (x t 1))) (Ici 0) t := fun t ht =>
       (hdlog t ht).sub ((hdS t ht).const_mul lam)
     refine false_of_deriv_ge (T := T) (c := (p₀ * μ L - b) / 2)
-      (B := Real.log W - lam * L) (by linarith)
-      (fun t ht => (hd t (hT0.trans ht)).continuousWithinAt.mono (Ici_subset_Ici.2 hT0))
-      (fun t ht => (hd t (hT0.trans ht)).mono (Ici_subset_Ici.2 (hT0.trans ht))) (fun t ht => ?_)
-      (fun t ht => ?_)
+      (B := Real.log W - lam * L) hT0 (by linarith) hd (fun t ht => ?_) (fun t ht => ?_)
     · have ht0 : 0 ≤ t := hT0.trans ht
       obtain ⟨hX, hS, hSin⟩ := hΩ t ht0
       have hLS := hge_L t ht0
