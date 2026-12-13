@@ -2,8 +2,6 @@
 
 Under Cullen's convexity stability principle, the three-dimensional semigeostrophic equations are equivalent to a transport equation in geostrophic coordinates coupled to an optimal-transport (Monge–Ampère) problem, and this dual problem has global-in-time weak solutions.
 
-## Statement
-
 Let $\Omega\subset\mathbb{R}^3$ be a bounded open set, scaled so that $f=1$. Consider the incompressible Boussinesq semigeostrophic equations in $\Omega$, with velocity $\mathbf{u}$, geopotential $\phi$, $\nabla\cdot\mathbf{u}=0$, and $\mathbf{u}\cdot\mathbf{n}=0$ on $\partial\Omega$. Introduce the generalized potential and the geostrophic coordinates
 
 $$
@@ -44,7 +42,7 @@ This page is not ready because the statement packages several large components t
 ## Depends on
 
 - [Hoskins–Bretherton semigeostrophic frontogenesis](hoskins-bretherton-semigeostrophic-frontogenesis.md)
-- [Geostrophic velocity](../../geophysical-fluid-dynamics/geostrophic-balance/geostrophic-velocity.md)
+- [Off the equator, geostrophic balance determines the velocity](../../geophysical-fluid-dynamics/geostrophic-balance/geostrophic-velocity.md)
 
 ## Proof depends on
 
@@ -52,6 +50,6 @@ This page is not ready because the statement packages several large components t
 
 ## Sources
 
-- M. J. P. Cullen and R. J. Purser, An extended Lagrangian theory of semi-geostrophic frontogenesis, *Journal of the Atmospheric Sciences* 41 (1984).
-- J.-D. Benamou and Y. Brenier, Weak existence for the semigeostrophic equations formulated as a coupled Monge–Ampère/transport problem, *SIAM Journal on Applied Mathematics* 58 (1998).
-- M. J. P. Cullen, *A Mathematical Theory of Large-Scale Atmosphere/Ocean Flow*, Imperial College Press, 2006.
+- M. J. P. Cullen and R. J. Purser, An extended Lagrangian theory of semi-geostrophic frontogenesis, *Journal of the Atmospheric Sciences* 41 (1984), pp. 1477-1497, [DOI:10.1175/1520-0469(1984)041<1477:aeltos>2.0.co;2](https://doi.org/10.1175/1520-0469(1984)041<1477:aeltos>2.0.co;2).
+- J.-D. Benamou and Y. Brenier, Weak existence for the semigeostrophic equations formulated as a coupled Monge–Ampère/transport problem, *SIAM Journal on Applied Mathematics* 58 (1998), pp. 1450-1461, [DOI:10.1137/s0036139995294111](https://doi.org/10.1137/s0036139995294111).
+- M. J. P. Cullen, *A Mathematical Theory of Large-Scale Atmosphere/Ocean Flow*, Imperial College Press, 2006, [DOI:10.1142/p375](https://doi.org/10.1142/p375).

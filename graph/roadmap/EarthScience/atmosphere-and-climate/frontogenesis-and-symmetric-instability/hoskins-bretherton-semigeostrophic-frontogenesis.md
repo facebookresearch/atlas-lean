@@ -2,8 +2,6 @@
 
 In the two-dimensional semigeostrophic model of a front under confluent horizontal strain, the problem becomes linear in geostrophic coordinates, and a surface discontinuity in buoyancy and along-front wind forms after a finite time.
 
-## Statement
-
 Work on an $f$-plane with constant Coriolis parameter $f>0$, in a Boussinesq fluid between rigid horizontal lids $z=0$ and $z=H$. The flow is a uniform confluent deformation with strain rate $\alpha>0$ plus a disturbance that does not depend on the along-front coordinate $y$. Let $\phi(x,z,t)$ be the disturbance geopotential. The along-front geostrophic wind and the buoyancy are
 
 $$
@@ -52,17 +50,17 @@ satisfies $J\to1$ as $|X|\to\infty$ and is harmonic in the stretched variables $
 
 ## Depends on
 
-- [Geostrophic velocity](../../geophysical-fluid-dynamics/geostrophic-balance/geostrophic-velocity.md)
-- [Thermal wind of a hydrostatic fluid](../../geophysical-fluid-dynamics/thermal-wind-balance/thermal-wind-of-hydrostatic.md)
-- [Ertel potential vorticity conservation](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/ertel-potential-vorticity-conservation.md)
+- [Off the equator, geostrophic balance determines the velocity](../../geophysical-fluid-dynamics/geostrophic-balance/geostrophic-velocity.md)
+- [Thermal wind from hydrostatic and geostrophic balance](../../geophysical-fluid-dynamics/thermal-wind-balance/thermal-wind-of-hydrostatic.md)
+- [Ertel's potential vorticity theorem](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/ertel-potential-vorticity-conservation.md)
 
 ## Proof depends on
 
-- [Thermal wind of a hydrostatic fluid](../../geophysical-fluid-dynamics/thermal-wind-balance/thermal-wind-of-hydrostatic.md)
-- [Ertel potential vorticity conservation](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/ertel-potential-vorticity-conservation.md)
+- [Thermal wind from hydrostatic and geostrophic balance](../../geophysical-fluid-dynamics/thermal-wind-balance/thermal-wind-of-hydrostatic.md)
+- [Ertel's potential vorticity theorem](../../geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/ertel-potential-vorticity-conservation.md)
 
 ## Sources
 
-- B. J. Hoskins and F. P. Bretherton, Atmospheric frontogenesis models: mathematical formulation and solution, *Journal of the Atmospheric Sciences* 29 (1972).
-- M. J. P. Cullen, *A Mathematical Theory of Large-Scale Atmosphere/Ocean Flow*, Imperial College Press, 2006.
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017.
+- B. J. Hoskins and F. P. Bretherton, Atmospheric frontogenesis models: mathematical formulation and solution, *Journal of the Atmospheric Sciences* 29 (1972), pp. 11-37, [DOI:10.1175/1520-0469(1972)029<0011:afmmfa>2.0.co;2](https://doi.org/10.1175/1520-0469(1972)029<0011:afmmfa>2.0.co;2).
+- M. J. P. Cullen, *A Mathematical Theory of Large-Scale Atmosphere/Ocean Flow*, Imperial College Press, 2006, [DOI:10.1142/p375](https://doi.org/10.1142/p375).
+- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

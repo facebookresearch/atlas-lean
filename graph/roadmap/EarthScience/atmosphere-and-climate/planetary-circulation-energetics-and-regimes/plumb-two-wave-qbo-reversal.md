@@ -2,8 +2,6 @@
 
 In the Holton–Lindzen–Plumb model, two damped internal gravity waves with opposite phase speeds force the stratospheric mean flow. Strong enough wave forcing destabilizes the resting state, and its finite-amplitude evolution gives the periodically descending wind reversals of the quasi-biennial oscillation.
 
-## Statement
-
 Let $\bar u(z,t)$ be the zonal-mean wind on $0<z<D$, with constant density $\rho_0$, diffusivity $\nu>0$, and boundary conditions $\bar u(0,t)=\bar u(D,t)=0$. Two waves of zonal wavenumber $k>0$ and phase speeds $\pm c$, $c>0$, enter at $z=0$ with momentum fluxes $\pm F_0$, $F_0>0$. They are damped at rate $\alpha>0$ in a stratification of buoyancy frequency $N$, so that
 
 $$
@@ -46,6 +44,6 @@ None.
 
 ## Sources
 
-- J. R. Holton and R. S. Lindzen, An updated theory for the quasi-biennial cycle of the tropical stratosphere, *Journal of the Atmospheric Sciences* 29 (1972).
-- R. A. Plumb, The interaction of two internal waves with the mean flow: implications for the theory of the quasi-biennial oscillation, *Journal of the Atmospheric Sciences* 34 (1977).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017.
+- J. R. Holton and R. S. Lindzen, An updated theory for the quasi-biennial cycle of the tropical stratosphere, *Journal of the Atmospheric Sciences* 29 (1972), pp. 1076-1080, [DOI:10.1175/1520-0469(1972)029<1076:autftq>2.0.co;2](https://doi.org/10.1175/1520-0469(1972)029<1076:autftq>2.0.co;2).
+- R. A. Plumb, The interaction of two internal waves with the mean flow: implications for the theory of the quasi-biennial oscillation, *Journal of the Atmospheric Sciences* 34 (1977), pp. 1847-1858, [DOI:10.1175/1520-0469(1977)034<1847:tiotiw>2.0.co;2](https://doi.org/10.1175/1520-0469(1977)034<1847:tiotiw>2.0.co;2).
+- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

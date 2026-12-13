@@ -2,8 +2,6 @@
 
 In a steady axisymmetric viscous flow on a rotating planet, absolute angular momentum obeys an elliptic equation with no zeroth-order term, so it cannot have a strict interior maximum. Equatorial superrotation therefore requires non-axisymmetric eddy momentum transport.
 
-## Statement
-
 Consider a Boussinesq fluid with constant kinematic viscosity $\nu>0$ on a planet rotating with angular velocity $\Omega$ about the $z$-axis. Use cylindrical coordinates $(s,\lambda,z)$, where $s>0$ is the distance from the axis. Let the zonal velocity relative to the planet be $u$. The absolute angular momentum per unit mass is
 
 $$
@@ -32,13 +30,13 @@ so the axisymmetric circulation cannot superrotate there.
 
 ## Depends on
 
-- [Axisymmetric angular momentum and thermal wind](../hadley-circulation/axisymmetric-angular-momentum-thermal-wind.md)
+- [Angular-momentum-conserving potential-temperature profile of a Hadley cell](../hadley-circulation/axisymmetric-angular-momentum-thermal-wind.md)
 
 ## Proof depends on
 
-- [Axisymmetric angular momentum and thermal wind](../hadley-circulation/axisymmetric-angular-momentum-thermal-wind.md)
+- [Angular-momentum-conserving potential-temperature profile of a Hadley cell](../hadley-circulation/axisymmetric-angular-momentum-thermal-wind.md)
 
 ## Sources
 
 - R. Hide, Dynamics of the atmospheres of the major planets with an appendix on the viscous boundary layer at the rigid bounding surface of an electrically-conducting rotating fluid in the presence of a magnetic field, *Journal of the Atmospheric Sciences* 26 (1969).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017.
+- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

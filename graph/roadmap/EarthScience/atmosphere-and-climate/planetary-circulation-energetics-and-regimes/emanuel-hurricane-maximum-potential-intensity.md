@@ -2,8 +2,6 @@
 
 In Emanuel's steady, balanced, slantwise-neutral tropical-cyclone model, the maximum gradient wind is fixed by the ratio of surface exchange coefficients, a Carnot efficiency, and the air–sea enthalpy disequilibrium.
 
-## Statement
-
 Consider a steady axisymmetric vortex on an $f$-plane over an ocean with sea-surface temperature $T_s$. Use radius $r$, azimuthal gradient wind $v$, absolute angular momentum $M=rv+\tfrac12fr^2$, moist entropy $s$, and specific moist enthalpy $k=c_pT+L_vq_v$. Let $s_0^*$ and $k_0^*$ be the saturation values at temperature $T_s$ and the surface pressure. Assume:
 
 1. (Free troposphere.) Above a boundary layer, the flow is inviscid, hydrostatic and in gradient-wind balance. It conserves $M$ and the saturation moist entropy $s^*$ along streamlines, and it is slantwise neutral: $s^*$ is constant on each surface of constant $M$. Each such surface rises from the boundary-layer top, at radius $r_b$ and temperature $T_b$, to an outflow at temperature $T_o$, where $M/r^2$ is negligible compared with its eyewall value. Integrating the thermal wind along these surfaces gives
@@ -34,17 +32,17 @@ $$
 
 ## Depends on
 
-- [Moist static energy conservation](../moist-atmospheric-thermodynamics/moist-static-energy-conservation.md)
-- [Axisymmetric angular momentum and thermal wind](../hadley-circulation/axisymmetric-angular-momentum-thermal-wind.md)
-- [Thermal wind of a hydrostatic fluid](../../geophysical-fluid-dynamics/thermal-wind-balance/thermal-wind-of-hydrostatic.md)
+- [Moist static energy conservation along hydrostatic adiabatic ascent](../moist-atmospheric-thermodynamics/moist-static-energy-conservation.md)
+- [Angular-momentum-conserving potential-temperature profile of a Hadley cell](../hadley-circulation/axisymmetric-angular-momentum-thermal-wind.md)
+- [Thermal wind from hydrostatic and geostrophic balance](../../geophysical-fluid-dynamics/thermal-wind-balance/thermal-wind-of-hydrostatic.md)
 
 ## Proof depends on
 
-- [Axisymmetric angular momentum and thermal wind](../hadley-circulation/axisymmetric-angular-momentum-thermal-wind.md)
-- [Moist static energy conservation](../moist-atmospheric-thermodynamics/moist-static-energy-conservation.md)
+- [Angular-momentum-conserving potential-temperature profile of a Hadley cell](../hadley-circulation/axisymmetric-angular-momentum-thermal-wind.md)
+- [Moist static energy conservation along hydrostatic adiabatic ascent](../moist-atmospheric-thermodynamics/moist-static-energy-conservation.md)
 
 ## Sources
 
-- K. A. Emanuel, An air–sea interaction theory for tropical cyclones. Part I: Steady-state maintenance, *Journal of the Atmospheric Sciences* 43 (1986).
+- K. A. Emanuel, An air–sea interaction theory for tropical cyclones. Part I: Steady-state maintenance, *Journal of the Atmospheric Sciences* 43 (1986), pp. 585-605, [DOI:10.1175/1520-0469(1986)043<0585:aasitf>2.0.co;2](https://doi.org/10.1175/1520-0469(1986)043<0585:aasitf>2.0.co;2).
 - M. Bister and K. A. Emanuel, Dissipative heating and hurricane intensity, *Meteorology and Atmospheric Physics* 65 (1998).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017.
+- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
