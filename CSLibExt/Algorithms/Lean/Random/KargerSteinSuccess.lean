@@ -141,12 +141,11 @@ private theorem tsum_drawEdge_mul (l : List (V × V)) (h : 0 < l.length) (F : V 
   simp [nsmul_eq_mul]
 
 omit [DecidableEq V] in
-/-- Summing a constant over the entries of a list that satisfy `p`. -/
+/-- Summing a constant over the entries of a list that satisfy `p`, by Mathlib's
+`List.sum_map_ite`. -/
 private theorem sum_map_ite (l : List (V × V)) (p : V × V → Bool) (a : ℝ≥0∞) :
     (l.map fun e => if p e then a else 0).sum = (l.filter p).length * a := by
-  induction l with
-  | nil => simp
-  | cons x l ih => by_cases h : p x <;> simp [h, ih, add_mul, add_comm]
+  simp [List.sum_map_ite, List.map_const', List.sum_replicate, nsmul_eq_mul]
 
 omit [DecidableEq V] in
 /-- A drawn edge lies in the edge list. -/
