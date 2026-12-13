@@ -3097,6 +3097,10 @@ def holding(fixture: Fixture) -> dict[str, str]:
     fixture.write("MathlibExt/Algebra/LooseOne.lean", module(["loose_one_a", "loose_one_b", "loose_one_c"]))
     fixture.write("MathlibExt/Algebra/LooseTwo.lean", module(["loose_two"]))
     fixture.write("MathlibExt/Algebra/LooseThree.lean", module(["loose_three"]))
+    # The site's configuration, whose Markdown extensions the sync renders a folder page's edit with (verify_edit), and
+    # the site hook, which the cards' check asks where an emptied folder's old address leads.
+    for path in ("website/mkdocs.yml", "website/hooks/card_pages.py"):
+        fixture.write(path, (ROOT / path).read_text(encoding="utf-8"))
     fixture.write("graph/roadmap/Algebra/README.md", "# Algebra\n\nOperations.\n\n- [Polynomials](polynomials/README.md)\n"
                   "- [Groups](groups/README.md)\n- [Unsorted yet](not-yet-classified/README.md)\n")
     pages = {
@@ -3194,12 +3198,104 @@ class Place(unittest.TestCase):
         self.assertIn(f"    held pages it moves (held_ok): {held}\n", result.stdout)
         self.refused(PLACED[:1], "--held", held=["af_not-an-id"])
 
-    def test_a_dry_run_or_an_apply_is_not_yet_offered(self) -> None:
-        for flags in (("--dry-run",), ()):
-            result = self.place(PLACED, *flags)
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-            self.assertIn("place plans only for now (--plan-only)", result.stderr)
-            self.assertEqual(self.fixture.status(), "")
+    def test_a_dry_run_runs_the_moves_and_writes_nothing(self) -> None:
+        result = self.place(PLACED, "--dry-run")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("autoform move: 2 moves", result.stdout)
+        self.assertIn("dry run: nothing written in the checkout", result.stdout)
+        self.assertEqual(self.fixture.status(), "")
+
+    def files(self, fixture: Fixture) -> dict[str, str]:
+        """Every file of the wiki and the taxonomy, by path from the repository's root."""
+        found = {path.relative_to(fixture.root).as_posix(): path.read_text(encoding="utf-8")
+                 for path in sorted((fixture.root / "graph").rglob("*")) if path.is_file()}
+        found["scripts/taxonomy.json"] = fixture.read("scripts/taxonomy.json")
+        return found
+
+    def test_an_apply_moves_the_topics_lists_them_and_places_their_modules(self) -> None:
+        fixture = self.fixture
+        result = self.place(PLACED)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        roadmap = fixture.root / "graph" / "roadmap"
+        self.assertTrue((roadmap / "Algebra/groups/loose-one/loose-one-a.md").is_file())
+        self.assertTrue((roadmap / "Algebra/polynomials/loose-two.md").is_file())
+        # The part both topics left is gone, page, folder and row.
+        self.assertFalse((roadmap / HOLDING / "part-02").exists())
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/groups/loose-one/README.md"),
+                         "# Loose ones\n\n- [Loose one a](loose-one-a.md)\n- [Loose one b](loose-one-b.md)\n")
+        self.assertEqual(fixture.read(f"graph/roadmap/{HOLDING}/README.md"),
+                         "# Unsorted yet\n\nTopics listed here until an editor places them.\n\n"
+                         "- [Loose three](loose-three.md)\n")
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/groups/README.md"),
+                         PAGES["Algebra/groups/README.md"] + "- [Loose ones](loose-one/README.md)\n")
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/polynomials/README.md"),
+                         PAGES["Algebra/polynomials/README.md"] + "- [Loose two](loose-two.md)\n")
+        uris = {row["id"]: row["subject"][0]["uri"] for row in fixture.rows()}
+        for page, new in ((f"{HOLDING}/part-02/loose-one/README.md", "Algebra/groups/loose-one/README.md"),
+                          (f"{HOLDING}/part-02/loose-one/loose-one-a.md", "Algebra/groups/loose-one/loose-one-a.md"),
+                          (f"{HOLDING}/part-02/loose-two.md", "Algebra/polynomials/loose-two.md")):
+            self.assertEqual(uris[self.ids[page]], f"../roadmap/{new}")
+        self.assertNotIn(self.ids[f"{HOLDING}/part-02/README.md"], uris)
+        self.assertEqual(len(fixture.fragment()), 4)
+        placements = json.loads(fixture.read("scripts/taxonomy.json"))["placements"]
+        self.assertEqual(placements["MathlibExt/Algebra/LooseOne"],
+                         {"to": "Algebra/groups", "title": "Loose ones", "folder": "loose-one"})
+        self.assertEqual(placements["MathlibExt/Algebra/LooseTwo"], {"to": "Algebra/polynomials", "title": "Loose two"})
+        self.assertIn(f"rows of the removed folder pages, removed: {self.ids[f'{HOLDING}/part-02/README.md']}",
+                      result.stdout)
+        check = fixture.cards_check()
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        # The moves, the pages and the rows are those of a whole-vault apply.
+        other = Fixture(self)
+        holding(other)
+        plan = other.root.parent / f"{other.root.name}-plan.jsonl"
+        plan.write_text("".join(json.dumps(line) + "\n" for line in PLACED))
+        self.addCleanup(plan.unlink, True)
+        whole = other.tool("place", HOLDING, "--plan", str(plan), "--whole-vault")
+        self.assertEqual(whole.returncode, 0, whole.stdout + whole.stderr)
+        self.assertEqual(self.files(other), self.files(fixture))
+        self.assertEqual(other.fragment(), fixture.fragment())
+
+    def test_an_apply_that_empties_the_folder_removes_it_and_its_item(self) -> None:
+        fixture = self.fixture
+        lines = [*PLACED, {"topic": f"{HOLDING}/loose-three.md", "to": "Algebra/polynomials", "title": "Loose three"}]
+        result = self.place(lines)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse((fixture.root / "graph" / "roadmap" / HOLDING).exists())
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/README.md"), PAGES["Algebra/README.md"])
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/polynomials/README.md"),
+                         PAGES["Algebra/polynomials/README.md"]
+                         + "- [Loose two](loose-two.md)\n- [Loose three](loose-three.md)\n")
+        ids = {row["id"] for row in fixture.rows()}
+        self.assertFalse({self.ids[f"{HOLDING}/README.md"], self.ids[f"{HOLDING}/part-02/README.md"]} & ids)
+        check = fixture.cards_check()
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_topic_goes_into_the_last_part_of_a_split_field(self) -> None:
+        fixture = self.fixture
+        finite = "Algebra/groups/finite-groups"
+        for page, text in ((f"{finite}/part-01/README.md", "# Part 1 of 2\n\n- [Near](near.md)\n"),
+                           (f"{finite}/part-01/near.md", "# Near\n\nPlanned.\n"),
+                           (f"{finite}/part-02/README.md", "# Part 2 of 2\n\n- [Nearer](nearer.md)\n"),
+                           (f"{finite}/part-02/nearer.md", "# Nearer\n\nPlanned.\n")):
+            fixture.add_page(page, text)
+        fixture.write(f"graph/roadmap/{finite}/README.md", "# Finite groups\n\nFinite groups.\n\n- [Far](far.md)\n\n"
+                      "## [Part 1 of 2](part-01/README.md)\n\n- [Near](part-01/near.md)\n\n"
+                      "## [Part 2 of 2](part-02/README.md)\n\n- [Nearer](part-02/nearer.md)\n")
+        fixture.base = fixture.commit("a split subfield")
+        line = {"topic": f"{HOLDING}/part-02/loose-one", "to": finite, "title": "Loose ones"}
+        self.refused([line], f"{finite} is split into parts, and a topic in a part takes its title's slug")
+        result = self.place([{**line, "title": "Loose one"}])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(fixture.read(f"graph/roadmap/{finite}/part-02/README.md"),
+                         "# Part 2 of 2\n\n- [Nearer](nearer.md)\n- [Loose one](loose-one/README.md)\n")
+        self.assertEqual(fixture.read(f"graph/roadmap/{finite}/README.md"),
+                         "# Finite groups\n\nFinite groups.\n\n- [Far](far.md)\n\n"
+                         "## [Part 1 of 2](part-01/README.md)\n\n- [Near](part-01/near.md)\n\n"
+                         "## [Part 2 of 2](part-02/README.md)\n\n- [Nearer](part-02/nearer.md)\n"
+                         "- [Loose one](part-02/loose-one/README.md)\n")
+        placements = json.loads(fixture.read("scripts/taxonomy.json"))["placements"]
+        self.assertEqual(placements["MathlibExt/Algebra/LooseOne"], {"to": finite, "title": "Loose one"})
 
     def test_what_a_plan_line_cannot_say_is_refused(self) -> None:
         line = PLACED[0]
@@ -3224,6 +3320,9 @@ class Place(unittest.TestCase):
         self.refused([{**line, "title": "Big topic"}], "a topic titled 'Big topic' is placed in Algebra/groups already")
         self.refused([line, {**PLACED[1], "to": "Algebra/groups", "title": "Loose ones"}],
                      "line 1 places a topic of the same title in Algebra/groups")
+        self.refused([{**line, "title": "Groups"}], "'Groups' is the title of Algebra/groups itself")
+        # A folder name that another topic of the field would be numbered to (generate_wiki.topic_folders).
+        self.refused([{**line, "folder": "big-topic-2"}], "the placements would not hold")
 
     def test_a_module_a_placement_could_not_place_as_planned_is_refused(self) -> None:
         # A page of LooseOne right in the folder stays when only its topic folder goes, and the taxonomy places PolyA.

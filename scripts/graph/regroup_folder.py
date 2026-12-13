@@ -74,9 +74,13 @@ The modes choose the entries and G:
   the taxonomy (a move to another subject moves rows to another links file); a destination that exists or that the
   ledger records as left; two lines with one topic, destination, or title in one `to`, or a title a placement of `to`
   has already, which the generator would merge; a module the taxonomy places already, of no library of this project,
-  whose pages go to two places or stay in FOLDER; and a line that moves a held page without `"held_ok": true`. For
-  now place only plans (--plan-only): it prints, for each line, the pages and folders it moves, the placements it
-  adds, the held pages it moves and the size of the folder it goes into, warned about past 24 entries.
+  whose pages go to two places or stay in FOLDER; and a line that moves a held page without `"held_ok": true`. With
+  the plan, it prints, for each line, the pages and folders it moves, the placements it adds, the held pages it moves
+  and the size of the folder it goes into, warned about past 24 entries. Its moves run as the other modes' do, in one
+  narrowed copy for all of them; then each topic folder's page takes its title, each page that listed a topic loses
+  its item (and a section that this empties its heading), each emptied part and an emptied FOLDER go with their rows
+  (FOLDER's item on its subject's page too), and each topic is listed on the page of the folder it went into, as the
+  sync lists a new page (sync_wiki.add_to_listing), the copy of a part's list following (sync_wiki.with_part_lists).
 
 --dry-run writes nothing in the checkout: it prints the new folders, each move and the ledger rows, and runs every
 `autoform move` in a scratch copy, so that a move Autoform refuses shows; --plan-only prints the plan alone. Both run
@@ -240,6 +244,11 @@ class Plan:
     emptied: list[str] = field(default_factory=list)
     #: For place: the report of what each plan line does, printed with the plan.
     report: list[str] = field(default_factory=list)
+    #: For place: the folder pages it edits or removes outside what the moves carry, below the roadmap, with their bytes
+    #: as the plan read them, which the scratch copy must hold too.
+    page_bytes: dict[str, bytes] = field(default_factory=dict)
+    #: For place: the article ids of the rows of the folder pages it removes.
+    drop_rows: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -919,7 +928,8 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
     if not (under(folder_path) / "README.md").is_file():
         raise Refused(f"{folder_path}: no folder page (README.md) there")
     subject = folder_path.split("/")[0]
-    fields = {f"{subject}/{path}" for path, _ in wiki.taxonomy_folders(taxonomy["subjects"][subject]["fields"])}
+    fields = {f"{subject}/{path}": spec["title"]
+              for path, spec in wiki.taxonomy_folders(taxonomy["subjects"][subject]["fields"])}
     lines = plan_lines(options.plan)
     held = held_ids(options.held)
     rows = folder_rows(folder_path)
@@ -962,6 +972,9 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
         if not (under(to) / "README.md").is_file():
             raise Refused(f"{where}: {to} has no folder page (README.md)")
         title = entry["title"].strip()
+        if wiki.same_title(title, fields[to]):
+            raise Refused(f"{where}: {title!r} is the title of {to} itself, whose topic of that title has its pages on "
+                          "the field's own page; choose another title")
         if (to, title) in existing_titles:
             raise Refused(f"{where}: a topic titled {title!r} is placed in {to} already, which the generator would "
                           "merge this one with; choose another title, or move the pages into that topic by hand")
@@ -976,6 +989,9 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
                           "and digits joined by hyphens, not a part's name)")
         part = last_part(to)
         at = f"{to}/{part}" if part else to
+        if part and is_folder and new_name != wiki.slugify(title):
+            raise Refused(f"{where}: {to} is split into parts, and a topic in a part takes its title's slug (a placement "
+                          f"names only a folder right in its field); give it the folder {wiki.slugify(title)!r}")
         for candidate in (f"{at}/{new_name}", f"{at}/{new_name}.md"):
             if os.path.lexists(under(candidate)):
                 raise Refused(f"{where}: {candidate} exists already")
@@ -1041,6 +1057,12 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
         new_places[key] = place
         placing.places[key] = place
         owner[key] = placing.number
+    # The placements as the generator and the sync read them (generate_wiki.topic_folders): a folder name another topic
+    # of the field has or would be numbered to, say, refuses the plan.
+    try:
+        wiki.topic_folders({**placements, **new_places}, taxonomy["subjects"])
+    except SystemExit as error:
+        raise Refused(f"the placements would not hold: {error}") from None
 
     # Folders the moves empty: a part all of whose entries move, and FOLDER when nothing is left in it.
     moving_entries: dict[str, set[str]] = {}
@@ -1082,6 +1104,24 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
     if folder_path in emptied:
         report.append(f"  {folder_path}: its item on {subject}/README.md goes too")
 
+    # The folder pages the apply edits besides what the moves carry, read now: the pages that list the topics, those of
+    # the folders they go into (and, for a part, of the folder it splits), and the subject's when FOLDER goes.
+    pages = {f"{folder_path}/README.md"} | {f"{PurePosixPath(placing.topic).parent.as_posix()}/README.md"
+                                            for placing in placings}
+    for placing in placings:
+        pages |= {f"{placing.at}/README.md", f"{placing.to}/README.md"}
+    if folder_path in emptied:
+        pages.add(f"{subject}/README.md")
+    page_bytes = {relative: under(relative).read_bytes() for relative in sorted(pages)}
+    drop_rows = []
+    for folder_ in emptied:
+        row = rows.get(f"{folder_}/README.md")
+        if row is not None:
+            article_id = row[1].get("id")
+            if not (isinstance(article_id, str) and sync.ARTICLE_ID.fullmatch(article_id)):
+                raise Refused(f"{folder_}/README.md: its row has no article id; give it one (sync_wiki.py ids) first")
+            drop_rows.append(article_id)
+
     taxonomy_base = taxonomy_text = None
     if new_places:
         taxonomy_base = (wiki.ROOT / "scripts" / "taxonomy.json").read_text(encoding="utf-8")
@@ -1089,7 +1129,146 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
     plan_ = Plan("place", folder_path, options.base_sha, [], moves, ledger, {}, [], moved, taxonomy_text, notes, None,
                  taxonomy_base)
     plan_.placings, plan_.emptied, plan_.report = placings, emptied, report
+    plan_.page_bytes, plan_.drop_rows = page_bytes, drop_rows
     return plan_
+
+
+def resolved(page: str, href: str) -> str | None:
+    """The path below the roadmap a link on the page *page* leads to, or None for one to elsewhere or unclear."""
+    split = urlsplit(href)
+    if split.scheme or split.netloc or split.query or split.fragment or not split.path:
+        return None
+    target = os.path.normpath(os.path.join(PurePosixPath(page).parent.as_posix(), unquote(split.path)))
+    return None if target.startswith("..") or os.path.isabs(target) else PurePosixPath(target).as_posix()
+
+
+def without_items(text: str, page: str, targets: set[str]) -> str:
+    """*text*, the folder page *page* below the roadmap, without each list item of one line that links one of
+    *targets* (paths below the roadmap) first, and without each heading whose section that empties
+    (without_emptied_headings), runs of blank lines made one."""
+    _, body = sync.split_frontmatter(text)
+    head = text[: len(text) - len(body)]
+    lines = body.split("\n")
+    kept = [row for row in lines
+            if not ((match := sync.simple_item(row, code=True)) and resolved(page, match.group(2)) in targets)]
+    if len(kept) == len(lines):
+        return text
+    edited = "\n".join(without_emptied_headings(lines, kept))
+    return head + re.sub(r"\n{3,}", "\n\n", edited).strip("\n") + "\n"
+
+
+def with_title(text: str, title: str) -> str:
+    """*text*, a folder page, with *title* in its first heading of level 1."""
+    _, body = sync.split_frontmatter(text)
+    head = text[: len(text) - len(body)]
+    lines = body.split("\n")
+    number = next((number for number, row in enumerate(lines) if re.match(r"# ", row)), None)
+    if number is None:
+        raise Refused(f"a topic's folder page has no heading of level 1 to give the title {title!r}")
+    lines[number] = f"# {title}"
+    return head + "\n".join(lines)
+
+
+def listed_with(text: str, line: str) -> tuple[str, str]:
+    """*text*, a folder page, with the item *line* added as the sync adds a new page's (sync_wiki.add_to_listing,
+    after its own list's last item), and how: "" or "appended" (not a simple page: at its end), or "unlisted"."""
+    with tempfile.TemporaryDirectory(prefix="regroup-list-") as folder:
+        readme = Path(folder) / "README.md"
+        readme.write_bytes(text.encode("utf-8"))
+        how = sync.add_to_listing(readme, line)
+        return readme.read_bytes().decode("utf-8"), how
+
+
+def drop(path: Path, journal: Journal | None, base: bytes | None) -> None:
+    """Remove *path*: through the journal in the checkout, only if it still holds *base*; directly in the scratch copy."""
+    if journal is not None:
+        journal.remove(path, base=base)
+    else:
+        path.unlink()
+
+
+def write_place_pages(vault: Path, plan_: Plan, journal: Journal | None = None) -> list[str]:
+    """After place's moves, in *vault*: each topic folder's page titled as its line says; each page that listed a topic
+    without its item, and without the headings of the sections that empties; each emptied folder's page removed, the
+    deepest first, and, when FOLDER goes, its item on its subject's page; each topic listed on the page of the folder
+    it went into, after that page's own list's last item (sync_wiki.add_to_listing), and, for a part, the copy of the
+    part's list on the page of the folder it splits refreshed (sync_wiki.with_part_lists). The notes for an editor."""
+    roadmap = vault / "roadmap"
+    notes: list[str] = []
+
+    def current(relative: str) -> bytes:
+        return (roadmap / relative).read_bytes()
+
+    def edit(relative: str, change) -> None:
+        data = current(relative)
+        text = data.decode("utf-8")
+        edited = change(text)
+        if edited != text:
+            put(roadmap / relative, edited.encode("utf-8"), journal, data)
+
+    for placing in plan_.placings:
+        if placing.folder:
+            edit(placing.new, lambda text, title=placing.title: with_title(text, title))
+    gone = {f"{folder}/README.md" for folder in plan_.emptied}
+    targets = {placing.new for placing in plan_.placings} | gone
+    sources = {f"{plan_.folder}/README.md"} | {f"{PurePosixPath(placing.topic).parent.as_posix()}/README.md"
+                                               for placing in plan_.placings}
+    for relative in sorted(sources - gone):
+        edit(relative, lambda text, page=relative: without_items(text, page, targets))
+    for folder in sorted(plan_.emptied, key=lambda path: (-path.count("/"), path)):
+        relative = f"{folder}/README.md"
+        drop(roadmap / relative, journal, current(relative))
+        if folder == plan_.folder:
+            subject_page = f"{folder.split('/')[0]}/README.md"
+            edit(subject_page, lambda text: without_items(text, subject_page, {relative}))
+    for at in dict.fromkeys(placing.at for placing in plan_.placings):
+        relative = f"{at}/README.md"
+
+        def listed(text: str, at: str = at, relative: str = relative) -> str:
+            for placing in [placing for placing in plan_.placings if placing.at == at]:
+                label = placing.title if placing.folder else (heading_of(roadmap / placing.new) or placing.name)
+                href = f"{placing.name}/README.md" if placing.folder else f"{placing.name}.md"
+                text, how = listed_with(text, f"- [{wiki.link_text(label)}]({href})")
+                if how == "unlisted":
+                    raise Refused(f"{relative}: the sync could not list {href} there (sync_wiki.add_to_listing); list "
+                                  "it by hand, or make the page simple")
+                if how == "appended":
+                    notes.append(f"{relative}: not a simple folder page, so {href}'s item is at its end, for an editor "
+                                 "to place")
+            return text
+
+        edit(relative, listed)
+        to = next(placing.to for placing in plan_.placings if placing.at == at)
+        if at != to:
+            part = f"{PurePosixPath(at).name}/README.md"
+
+            def refreshed(text: str, to: str = to, part: str = part) -> str:
+                text, unrefreshed, dropped = sync.with_part_lists(roadmap / to / "README.md", text, only={part})
+                notes.extend(f"{to}/README.md: the copy of {folder}'s list is left for an editor" for folder in unrefreshed)
+                notes.extend(f"{to}/README.md: a line of a copy was dropped: {row}" for row in dropped)
+                return text
+
+            edit(f"{to}/README.md", refreshed)
+    return notes
+
+
+def drop_rows(plan_: Plan, journal: Journal) -> list[str]:
+    """Remove the rows of the folder pages place removed, each found by its id, from the checkout's links files; the
+    ids removed."""
+    wanted = set(plan_.drop_rows)
+    removed: list[str] = []
+    if not wanted:
+        return removed
+    for path in sorted(sync.LINKS.glob("*.jsonl")):
+        base = path.read_bytes()
+        records, ends = sync.records(base.decode("utf-8"))
+        kept = [(line, end) for line, end in zip(records, ends) if not (line.strip() and row_id(line) in wanted)]
+        if len(kept) != len(records):
+            removed += [row_id(line) for line in records if line.strip() and row_id(line) in wanted]
+            journal.write(path, "".join(line + end for line, end in kept).encode("utf-8"), base=base)
+    if missing := sorted(wanted - set(removed)):
+        raise RuntimeError(f"the rows of the removed folder pages were not found: {', '.join(missing)}")
+    return removed
 
 
 def all_groups(group: Group):
@@ -1550,6 +1729,9 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
 
     take("roadmap/README.md")
     take_tree(f"roadmap/{plan_.folder}")
+    # The folder pages place edits besides FOLDER's (those of the folders its topics go into, say).
+    for relative in plan_.page_bytes:
+        take(f"roadmap/{relative}")
     for name in ("atlas.json",):
         take(name)
     take_tree("sources")
@@ -1696,9 +1878,10 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
     results = []
     blueprint = wiki.VAULT
     # The folder's page is edited after the moves by line numbers read when the plan was made (edited_body): each move
-    # must read it as the plan did, as the run's own moves left it, or the run stops.
-    readme = (blueprint / "roadmap" / plan_.folder / "README.md").resolve()
-    expected = plan_.source.page
+    # must read it as the plan did, as the run's own moves left it, or the run stops. Place edits pages by what they
+    # link, from what the moves left of them, and has no such page.
+    readme = (blueprint / "roadmap" / plan_.folder / "README.md").resolve() if plan_.source is not None else None
+    expected = plan_.source.page if plan_.source is not None else None
     for number, (old, new) in enumerate(plan_.moves, 1):
         try:
             planned = plan_move(blueprint, str(blueprint / "roadmap" / old), str(blueprint / "roadmap" / new),
@@ -1706,7 +1889,8 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
         except (MoveError, GraphValidationError) as error:
             raise Refused(f"autoform move {old} {new} refused: {'; '.join(error.issues)}") from None
         for path in planned.changes:
-            if path.resolve() == readme and planned.expected.get(path) != hashlib.sha256(expected).hexdigest():
+            if readme is not None and path.resolve() == readme and planned.expected.get(path) != hashlib.sha256(
+                    expected).hexdigest():
                 raise Changed(readme)
         absorbing = set()
         for path, data in planned.changes.items():
@@ -2673,14 +2857,12 @@ def main(argv: list[str]) -> int:
     log(f"ledger: the rows go to {where} (new beside {options.base})")
     if options.plan_only:
         return 0
-    if options.mode == "place":
-        print("error: place plans only for now (--plan-only); its moves and writes come with the next change "
-              "(nothing written)", file=sys.stderr)
-        return 2
     scratch_root = Path(tempfile.mkdtemp(prefix="regroup-"))
     journal = Journal()
     journal.copies = {Path(new).resolve(): Path(old).resolve() for old, new in planned_map[0].items()}
     writing = False
+    #: For place, the notes its page edits leave for an editor.
+    notes: list[str] = []
     # SIGTERM and SIGHUP (a closed terminal, `timeout`) stop the run as Ctrl-C does, so that an apply stopped part way
     # is rolled back; the handlers there before are put back when the run ends. One ignored when the run starts (SIGHUP
     # under nohup, say) stays ignored. kill -9 and a crash are not caught.
@@ -2696,21 +2878,32 @@ def main(argv: list[str]) -> int:
             placeholders(wiki.VAULT, plan_, journal)
             log("autoform move, on the checkout, in this process (autoform_cli.move.plan_move and apply_move):")
             results = run_moves_journaled(plan_, options, log, journal)
-            write_pages(wiki.VAULT, plan_, plan_.source, journal)
+            if plan_.mode == "place":
+                notes = write_place_pages(wiki.VAULT, plan_, journal)
+            else:
+                write_pages(wiki.VAULT, plan_, plan_.source, journal)
             fixed = fix_subjects(wiki.VAULT, plan_, journal)
         else:
             repo = claim_board() if not options.claim_repo else None
             log("building the narrowed copy of the vault")
             scratch = build_scratch(plan_, scratch_root)
-            if scratch.snapshot.get(f"roadmap/{plan_.folder}/README.md") != plan_.source.page:
+            if plan_.source is not None and scratch.snapshot.get(f"roadmap/{plan_.folder}/README.md") != plan_.source.page:
                 # The folder's page is edited by line numbers read when the plan was made.
                 raise Changed(wiki.VAULT / "roadmap" / plan_.folder / "README.md")
+            for relative, data in plan_.page_bytes.items():
+                # Place's pages: as the plan read them, so that what it reported is what it edits.
+                if scratch.snapshot.get(f"roadmap/{relative}") != data:
+                    raise Changed(wiki.VAULT / "roadmap" / relative)
             log(f"  {len(scratch.snapshot)} files, {len(scratch.stubs)} stand-in pages, "
                 f"{sum(len(rows) for rows in scratch.rows.values())} rows")
             placeholders(scratch.vault, plan_)
             log("autoform move, in the copy" + (f", claims read from {repo}:" if repo or options.claim_repo else ":"))
             results = run_moves(plan_, scratch.root, options, log, repo)
-            write_pages(scratch.vault, plan_, plan_.source)
+            if plan_.mode == "place":
+                with sync.relocated(vault=scratch.vault):
+                    notes = write_place_pages(scratch.vault, plan_)
+            else:
+                write_pages(scratch.vault, plan_, plan_.source)
             with sync.relocated(vault=scratch.vault):
                 fixed = fix_subjects(scratch.vault, plan_)
             written, removed = changes_of(scratch)
@@ -2725,6 +2918,8 @@ def main(argv: list[str]) -> int:
         for warning in warnings:
             log(f"  warning: {warning}")
         log(f"subjects autoform move left and this rewrote: {len(fixed)}" + (f" ({', '.join(fixed[:5])}...)" if fixed else ""))
+        for note in notes:
+            log(f"note: {note}")
         if options.dry_run:
             log("dry run: nothing written in the checkout")
             return 0
@@ -2734,6 +2929,9 @@ def main(argv: list[str]) -> int:
         rows = insert_new_rows(plan_, journal)
         for row in rows:
             log(f"row: {json.dumps(row, ensure_ascii=False)}")
+        if plan_.drop_rows:
+            gone = drop_rows(plan_, journal)
+            log(f"rows of the removed folder pages, removed: {', '.join(gone)}")
         if problems := moved_rows_problems(plan_):
             raise RuntimeError("rows left behind: " + "; ".join(problems[:10]))
         log(f"rows: the {len(plan_.moved)} moved pages' rows name their new paths, ids kept")
