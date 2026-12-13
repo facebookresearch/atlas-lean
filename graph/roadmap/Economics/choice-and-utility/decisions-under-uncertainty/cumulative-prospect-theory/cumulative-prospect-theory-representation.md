@@ -15,24 +15,21 @@ The axioms on a relation $\succsim$ on $\mathbb{R}^S$ are:
 - *continuity*: for every $f$ the sets $\{g : g \succsim f\}$ and $\{g : f \succsim g\}$ are closed in $\mathbb{R}^S$;
 - *sign-comonotonic tradeoff consistency*: for all states $i, j$, all $\alpha, \beta, \gamma, \delta \in \mathbb{R}$ and all acts $f, g, f', g'$, if $\alpha_i f \precsim \beta_i g$, $\gamma_i f \succsim \delta_i g$ and $\alpha_j f' \succsim \beta_j g'$, then $\gamma_j f' \succsim \delta_j g'$, provided that the four acts $\alpha_i f, \beta_i g, \gamma_i f, \delta_i g$ lie in one sign-comonotonic set and the four acts $\alpha_j f', \beta_j g', \gamma_j f', \delta_j g'$ lie in one sign-comonotonic set.
 
-**Theorem (Tversky–Kahneman 1992; Wakker–Tversky 1993).** For a relation $\succsim$ on $\mathbb{R}^S$ the following are equivalent:
+**Theorem (Wakker–Tversky 1993).** For a relation $\succsim$ on $\mathbb{R}^S$ the following are equivalent:
 
 1. $\succsim$ satisfies weak order, strong monotonicity, continuity and sign-comonotonic tradeoff consistency;
 2. there exist a continuous strictly increasing $v\colon \mathbb{R} \to \mathbb{R}$ with $v(0) = 0$ and strictly monotone capacities $W^{+}, W^{-}$ on $2^S$ such that $f \succsim g \iff \mathrm{CPT}(f) \ge \mathrm{CPT}(g)$ for all $f, g \in \mathbb{R}^S$.
 
 In that case $W^{+}$ and $W^{-}$ are unique and $v$ is unique up to multiplication by a positive constant.
 
-Tversky and Kahneman introduced this representation, for risk with probability weighting functions and for uncertainty with capacities; the axiomatization above is due to Wakker and Tversky.
-
 ## Depends on
 
-- [Capacities and the Choquet integral](choquet-capacity-and-integral.md)
-- [Rational preference relation](../preference-relations-and-choice/preference.md)
+- [Capacities and the Choquet integral](../choquet-expected-utility/choquet-capacity-and-integral.md)
+- [Rational preference relation](../../preference-relations-and-choice/preference.md)
 
 ## Proof depends on
 
-- [Capacities and the Choquet integral](choquet-capacity-and-integral.md)
-- [Utility representation of a preference](../ordinal-utility-representation/represents.md)
+- [Utility representation of a preference](../../ordinal-utility-representation/represents.md)
 
 ## Expansion
 
@@ -41,9 +38,13 @@ Tversky and Kahneman introduced this representation, for risk with probability w
 - Sufficiency across sets: use tradeoff consistency across sign-comonotonic sets to make every $V_s$ a positive multiple $\pi_s v$ of one function $v$ with $v(0) = 0$.
 - Glue the sets: show that the decision weights on overlapping sign-comonotonic sets come from capacities $W^{+}$ on gain ranks and $W^{-}$ on loss ranks, and derive uniqueness.
 
+## Remarks
+
+The source's claims beyond the statement above. Tversky and Kahneman (1992, p. 299) write that their "Section 1.1 introduces the (two-part) cumulative functional" and that "An axiomatic analysis of cumulative prospect theory is presented in the appendix." Wakker and Tversky (1993, Section 8.1, p. 160) write, after Observation 8.1: "Thus in Theorem 2.c of Tversky and Kahneman (1992), the condition of double matching can be omitted."
+
 ## Sources
 
-- Amos Tversky and Daniel Kahneman, "Advances in prospect theory: Cumulative representation of uncertainty", *Journal of Risk and Uncertainty* 5(4):297–323, 1992, [doi:10.1007/bf00122574](https://doi.org/10.1007/bf00122574).
-- Peter Wakker and Amos Tversky, "An axiomatization of cumulative prospect theory", *Journal of Risk and Uncertainty* 7(2):147–175, 1993, [doi:10.1007/bf01065812](https://doi.org/10.1007/bf01065812).
-- Gerard Debreu, "Topological methods in cardinal utility theory", in *Mathematical Methods in the Social Sciences* (1960), reprinted in *Mathematical Economics: Twenty Papers of Gerard Debreu*, Cambridge University Press, pp. 120–132, [doi:10.1017/ccol052123736x.010](https://doi.org/10.1017/ccol052123736x.010).
-- Peter P. Wakker, *Additive Representations of Preferences*, Theory and Decision Library, Springer, 1989, [doi:10.1007/978-94-015-7815-8_4](https://doi.org/10.1007/978-94-015-7815-8_4).
+- Peter Wakker and Amos Tversky, "An axiomatization of cumulative prospect theory", *Journal of Risk and Uncertainty* 7(2):147–175, 1993, [doi:10.1007/bf01065812](https://doi.org/10.1007/bf01065812), Theorem 6.3 (p. 159) with Observation 8.1 (p. 160), which drops gain-loss consistency when $n \ge 3$ and strong monotonicity holds.
+- Amos Tversky and Daniel Kahneman, "Advances in prospect theory: Cumulative representation of uncertainty", *Journal of Risk and Uncertainty* 5(4):297–323, 1992, [doi:10.1007/bf00122574](https://doi.org/10.1007/bf00122574), Section 1.1 (the cumulative functional) and the Appendix (axiomatic analysis).
+- Gerard Debreu, "Topological methods in cardinal utility theory", in *Mathematical Methods in the Social Sciences* (1960), reprinted in *Mathematical Economics: Twenty Papers of Gerard Debreu*, Cambridge University Press, pp. 120–132, [doi:10.1017/ccol052123736x.010](https://doi.org/10.1017/ccol052123736x.010), Theorem 3 (additive representation with at least three essential components).
+- Peter P. Wakker, *Additive Representations of Preferences*, Theory and Decision Library, Springer, 1989, [doi:10.1007/978-94-015-7815-8](https://doi.org/10.1007/978-94-015-7815-8), Theorem III.6.6 (additive representation on rank-ordered sets, as used in Wakker and Tversky 1993, Appendix A2).

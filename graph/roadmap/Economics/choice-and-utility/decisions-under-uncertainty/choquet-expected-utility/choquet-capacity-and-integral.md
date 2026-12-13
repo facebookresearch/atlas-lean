@@ -14,8 +14,6 @@ where both integrals on the right are Riemann integrals of monotone functions of
 
 **Definition (comonotonic functions).** Two functions $\varphi, \psi\colon S \to \mathbb{R}$ are *comonotonic* if $(\varphi(s) - \varphi(t))(\psi(s) - \psi(t)) \ge 0$ for all $s, t \in S$.
 
-When $\nu$ is additive, the Choquet integral is the ordinary integral. In general it is monotone, positively homogeneous, translation invariant ($\int (\varphi + c)\,d\nu = \int \varphi\,d\nu + c$ for constants $c$), and additive on comonotonic pairs.
-
 ## Sources
 
-- David Schmeidler, "Subjective Probability and Expected Utility without Additivity", *Econometrica* 57(3):571–587, 1989, [doi:10.2307/1911053](https://doi.org/10.2307/1911053).
+- David Schmeidler, "Subjective Probability and Expected Utility without Additivity", *Econometrica* 57(3):571–587, 1989, [doi:10.2307/1911053](https://doi.org/10.2307/1911053), Section 3, p. 578 (nonadditive probability and its integral for finite step functions), pp. 580–581 (the Choquet integral of bounded $\Sigma$-measurable functions), and Proposition, condition (ix) and (x), p. 583 (convexity and the core); Section 2, p. 575 (comonotonicity).

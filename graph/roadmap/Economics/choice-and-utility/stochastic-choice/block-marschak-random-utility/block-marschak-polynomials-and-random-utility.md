@@ -14,13 +14,7 @@ $$p(x, A) = \pi\big(\{{\succ} \in L : x \succ y \text{ for all } y \in A \setmin
 
 $$q(x, A) = \sum_{B \in \mathcal{M},\ A \subseteq B} (-1)^{\lvert B \setminus A \rvert}\, p(x, B).$$
 
-If $p$ is a random utility rule with distribution $\pi$, Möbius inversion on the lattice of supersets of $A$ gives that $q(x, A)$ equals the $\pi$-probability that the set of alternatives ranked above $x$ is exactly $X \setminus A$.
-
-## Depends on
-
-- [Rational preference relation](../preference-relations-and-choice/preference.md)
-
 ## Sources
 
-- H. D. Block and J. Marschak, "Random orderings and stochastic theories of responses", in I. Olkin et al. (eds.), *Contributions to Probability and Statistics*, Stanford University Press, 1960, pp. 97–132.
-- Jean-Claude Falmagne, "A representation theorem for finite random scale systems", *Journal of Mathematical Psychology* 18(1):52–72, 1978, [doi:10.1016/0022-2496(78)90048-2](https://doi.org/10.1016/0022-2496(78)90048-2).
+- H. D. Block and J. Marschak, "Random orderings and stochastic theories of responses", in I. Olkin et al. (eds.), *Contributions to Probability and Statistics*, Stanford University Press, 1960, pp. 97–132 (random orderings and the polynomials $q(x, A)$).
+- Jean-Claude Falmagne, "A representation theorem for finite random scale systems", *Journal of Mathematical Psychology* 18(1):52–72, 1978, [doi:10.1016/0022-2496(78)90048-2](https://doi.org/10.1016/0022-2496(78)90048-2) (random scale systems on a finite set and the polynomials $q(x, A)$).

@@ -23,25 +23,22 @@ $$\alpha\,\delta_{(z,d)} + (1-\alpha)\,\delta_{(z,d')} \succsim_t \delta_{(z,\ \
 
     and $U$ takes values in $C$.
 
-In part 3, $1/(1-\rho)$ is the elasticity of intertemporal substitution and $1-\alpha$ the relative risk aversion, which the recursion separates. The natural logarithmic limits are as follows: as $\rho \to 0$ the recursion becomes $\log U(c, m) = (1-\beta) \log c + \frac{\beta}{\alpha} \log \int_D U^{\alpha}\,dm$, and as $\alpha \to 0$ the certainty equivalent $\bigl(\int_D U^{\alpha}\,dm\bigr)^{1/\alpha}$ becomes $\exp \int_D \log U\,dm$.
-
 ## Depends on
 
 - [Temporal lotteries and the recursive utility model](temporal-lotteries-and-recursive-utility-model.md)
-- [Rational preference relation](../preference-relations-and-choice/preference.md)
+- [Rational preference relation](../../preference-relations-and-choice/preference.md)
 
 ## Proof depends on
 
-- [Temporal lotteries and the recursive utility model](temporal-lotteries-and-recursive-utility-model.md)
-- [Expected-utility theorem with closed mixture contours for a bundled preference](../von-neumann-morgenstern-expected-utility-theorem/exists-is-expected-utility-representatio-2-2.md)
+- [Herstein–Milnor mixture-space theorem](../../von-neumann-morgenstern-expected-utility-theorem/herstein-milnor-mixture-space-theorem.md)
 
 ## Expansion
 
-- Part 1: apply the mixture-space expected utility theorem to each $\succsim_t$ on $D_t$ to get $U_t$, then use KP4 to show that $U_t(z, d)$ depends on $d$ only through $E_d[U_{t+1}]$, strictly increasingly, which defines $u_t$.
+- Part 1: apply the mixture-space theorem to each $\succsim_t$ on $D_t$ to get $U_t$, then use KP4 to show that $U_t(z, d)$ depends on $d$ only through $E_d[U_{t+1}]$, strictly increasingly, which defines $u_t$.
 - Part 2: compare $\alpha u_t(z, a) + (1-\alpha) u_t(z, b)$ with $u_t(z, \alpha a + (1-\alpha) b)$, using that $I_{t+1}$ is convex because expectation is affine in the lottery.
 - Part 3: show that the right-hand side defines a monotone, subhomogeneous operator on continuous functions $D \to C$ that is a contraction for the Thompson metric, apply Banach's fixed point theorem, and show that every positive continuous fixed point takes values in $C$.
 
 ## Sources
 
-- David M. Kreps and Evan L. Porteus, "Temporal Resolution of Uncertainty and Dynamic Choice Theory", *Econometrica* 46(1):185–200, 1978, [doi:10.2307/1913656](https://doi.org/10.2307/1913656).
-- Larry G. Epstein and Stanley E. Zin, "Substitution, Risk Aversion, and the Temporal Behavior of Consumption and Asset Returns: A Theoretical Framework", *Econometrica* 57(4):937–969, 1989, [doi:10.2307/1913778](https://doi.org/10.2307/1913778).
+- David M. Kreps and Evan L. Porteus, "Temporal Resolution of Uncertainty and Dynamic Choice Theory", *Econometrica* 46(1):185–200, 1978, [doi:10.2307/1913656](https://doi.org/10.2307/1913656), Section 3 (temporal consistency and the recursive representation), Section 4 (the equivalent formulation on temporal lotteries) and Section 5 (preference for early or late resolution of uncertainty).
+- Larry G. Epstein and Stanley E. Zin, "Substitution, Risk Aversion, and the Temporal Behavior of Consumption and Asset Returns: A Theoretical Framework", *Econometrica* 57(4):937–969, 1989, [doi:10.2307/1913778](https://doi.org/10.2307/1913778), Section 3 and the appendices (recursive utility functions and their existence).

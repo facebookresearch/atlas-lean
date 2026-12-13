@@ -14,18 +14,10 @@ Continuity, sensitivity, limited noncomplementarity and stationarity force a uti
 
 $$U(x) = V\big(u(x_1), U(\sigma x)\big).$$
 
-Koopmans also derives from these postulates that impatience prevails for at least some programs.
+## Proof sketch
 
-**Proof sketch.** Fix a program $y^0$ and set $u(a) = U(a, y^0)$, which is continuous by K1 and nonconstant by K2 and K3. By the first half of K3, $u(a) \ge u(a')$ if and only if $U(a, y) \ge U(a', y)$ for every program $y$. By K4 and the second half of K3, for every $a \in X$ we have $U(a, y) \ge U(a, y')$ if and only if $U(y) \ge U(y')$. Hence $U(a, y)$ depends only on the pair $(u(a), U(y))$, which defines $V$ on $u(X) \times U(X^{\mathbb{N}})$, and the two equivalences make $V$ strictly increasing in each argument. Since $X$ and $X^{\mathbb{N}}$ are path connected, $u(X)$ and $U(X^{\mathbb{N}})$ are intervals, and each section of $V$ maps an interval onto an interval (the image of the connected set $\{a\} \times X^{\mathbb{N}}$ or $X \times \{y\}$ under $U$). A strictly increasing function from an interval onto an interval is continuous, so $V$ is separately continuous, and a function on a product of intervals that is monotone and continuous in each variable separately is jointly continuous.
-
-## Depends on
-
-- [Utility representation of a preference](../ordinal-utility-representation/represents.md)
-
-## Proof depends on
-
-- [Utility representation of a preference](../ordinal-utility-representation/represents.md)
+Fix a program $y^0$ and set $u(a) = U(a, y^0)$, which is continuous by K1 and nonconstant by K2 and K3. By the first half of K3, $u(a) \ge u(a')$ if and only if $U(a, y) \ge U(a', y)$ for every program $y$. By K4 and the second half of K3, for every $a \in X$ we have $U(a, y) \ge U(a, y')$ if and only if $U(y) \ge U(y')$. Hence $U(a, y)$ depends only on the pair $(u(a), U(y))$, which defines $V$ on $u(X) \times U(X^{\mathbb{N}})$, and the two equivalences make $V$ strictly increasing in each argument. Since $X$ and $X^{\mathbb{N}}$ are path connected, $u(X)$ and $U(X^{\mathbb{N}})$ are intervals, and each section of $V$ maps an interval onto an interval (the image of the connected set $\{a\} \times X^{\mathbb{N}}$ or $X \times \{y\}$ under $U$). A strictly increasing function from an interval onto an interval is continuous, so $V$ is separately continuous, and a function on a product of intervals that is monotone and continuous in each variable separately is jointly continuous.
 
 ## Sources
 
-- Tjalling C. Koopmans, "Stationary Ordinal Utility and Impatience", *Econometrica* 28(2):287–309, 1960, [doi:10.2307/1907722](https://doi.org/10.2307/1907722).
+- Tjalling C. Koopmans, "Stationary Ordinal Utility and Impatience", *Econometrica* 28(2):287–309, 1960, [doi:10.2307/1907722](https://doi.org/10.2307/1907722), pp. 287–309 (the five postulates on a utility function for programs and the recursive form they imply).

@@ -18,10 +18,11 @@ The Anscombe–Aumann framework models uncertainty by acts that map states of th
 
 ## Depends on
 
-- [Rational preference relation](../preference-relations-and-choice/preference.md)
-- [Utility representation of a preference](../ordinal-utility-representation/represents.md)
+- [Rational preference relation](../../preference-relations-and-choice/preference.md)
+- [Utility representation of a preference](../../ordinal-utility-representation/represents.md)
 
 ## Sources
 
-- F. J. Anscombe and R. J. Aumann, "A Definition of Subjective Probability", *The Annals of Mathematical Statistics* 34(1):199–205, 1963, [doi:10.1214/aoms/1177704255](https://doi.org/10.1214/aoms/1177704255).
-- Itzhak Gilboa and David Schmeidler, "Maxmin expected utility with non-unique prior", *Journal of Mathematical Economics* 18(2):141–153, 1989, [doi:10.1016/0304-4068(89)90018-9](https://doi.org/10.1016/0304-4068(89)90018-9).
+- David Schmeidler, "Subjective Probability and Expected Utility without Additivity", *Econometrica* 57(3):571–587, 1989, [doi:10.2307/1911053](https://doi.org/10.2307/1911053), Section 2, pp. 574–577 (lotteries with finite support, the act space $L_0$ on an algebra, weak order, continuity, monotonicity, nondegeneracy, and affine utility on lotteries).
+- Itzhak Gilboa and David Schmeidler, "Maxmin expected utility with non-unique prior", *Journal of Mathematical Economics* 18(2):141–153, 1989, [doi:10.1016/0304-4068(89)90018-9](https://doi.org/10.1016/0304-4068(89)90018-9), Section 2, pp. 144–145 (axioms A.1–A.6, including uncertainty aversion, and compactness of the finitely additive probabilities in the weak\* topology).
+- F. J. Anscombe and R. J. Aumann, "A Definition of Subjective Probability", *The Annals of Mathematical Statistics* 34(1):199–205, 1963, [doi:10.1214/aoms/1177704255](https://doi.org/10.1214/aoms/1177704255), pp. 199–202 (horse lotteries paying off in roulette lotteries).

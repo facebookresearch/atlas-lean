@@ -12,13 +12,13 @@ An element of $D_t$ is a *temporal lottery* from period $t$ on: it draws a curre
 
 $$p \succsim_t q \iff E_p[U_t] \ge E_q[U_t], \qquad U_t(z, d) = u_t\big(z, E_d[U_{t+1}]\big) \quad (t \lt T).$$
 
-**Setting (infinite horizon).** Let $C = [\underline{c}, \overline{c}]$ with $0 \lt \underline{c} \le \overline{c}$ be the set of consumption levels. For a compact metric space $Y$ let $\mathcal{M}(Y)$ be the space of Borel probability measures on $Y$ with the topology of weak convergence; it is again a compact metric space. Following Epstein and Zin (1989, §3), a *space of infinite-horizon temporal lotteries* is a compact metric space $D$ together with a homeomorphism $\psi\colon D \to C \times \mathcal{M}(D)$. Through $\psi$, an element of $D$ is a pair $(c, m)$ of a deterministic current consumption $c \in C$ and a continuation lottery $m \in \mathcal{M}(D)$, which is resolved in the next period and selects the temporal lottery faced from then on. Uncertainty about consumption in a given period is thus represented by the continuation lottery of the preceding period.
+**Setting (infinite horizon).** Let $C = [\underline{c}, \overline{c}]$ with $0 \lt \underline{c} \le \overline{c}$ be the set of consumption levels. For a compact metric space $Y$ let $\mathcal{M}(Y)$ be the space of Borel probability measures on $Y$ with the topology of weak convergence; it is again a compact metric space. A *space of infinite-horizon temporal lotteries* is a compact metric space $D$ together with a homeomorphism $\psi\colon D \to C \times \mathcal{M}(D)$. Through $\psi$, an element of $D$ is a pair $(c, m)$ of a deterministic current consumption $c \in C$ and a continuation lottery $m \in \mathcal{M}(D)$, which is resolved in the next period and selects the temporal lottery faced from then on.
 
 ## Depends on
 
-- [Rational preference relation](../preference-relations-and-choice/preference.md)
+- [Rational preference relation](../../preference-relations-and-choice/preference.md)
 
 ## Sources
 
-- David M. Kreps and Evan L. Porteus, "Temporal Resolution of Uncertainty and Dynamic Choice Theory", *Econometrica* 46(1):185–200, 1978, [doi:10.2307/1913656](https://doi.org/10.2307/1913656).
-- Larry G. Epstein and Stanley E. Zin, "Substitution, Risk Aversion, and the Temporal Behavior of Consumption and Asset Returns: A Theoretical Framework", *Econometrica* 57(4):937–969, 1989, [doi:10.2307/1913778](https://doi.org/10.2307/1913778).
+- David M. Kreps and Evan L. Porteus, "Temporal Resolution of Uncertainty and Dynamic Choice Theory", *Econometrica* 46(1):185–200, 1978, [doi:10.2307/1913656](https://doi.org/10.2307/1913656), Sections 3–4 (temporal lotteries and the recursive representation).
+- Larry G. Epstein and Stanley E. Zin, "Substitution, Risk Aversion, and the Temporal Behavior of Consumption and Asset Returns: A Theoretical Framework", *Econometrica* 57(4):937–969, 1989, [doi:10.2307/1913778](https://doi.org/10.2307/1913778), Section 2 and Appendix 1 (the space of infinite-horizon temporal lotteries) and Section 3 (recursive utility functions).

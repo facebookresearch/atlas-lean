@@ -14,21 +14,20 @@ In that case $C$ is unique and $U$ is unique up to a positive affine transformat
 
 ## Depends on
 
-- [Anscombe–Aumann acts and the ambiguity model](anscombe-aumann-acts-and-ambiguity-model.md)
-- [Rational preference relation](../preference-relations-and-choice/preference.md)
+- [Anscombe–Aumann acts and the ambiguity model](../anscombe-aumann-expected-utility/anscombe-aumann-acts-and-ambiguity-model.md)
+- [Rational preference relation](../../preference-relations-and-choice/preference.md)
 
 ## Proof depends on
 
-- [Anscombe–Aumann acts and the ambiguity model](anscombe-aumann-acts-and-ambiguity-model.md)
-- [Expected-utility theorem with closed mixture contours for a bundled preference](../von-neumann-morgenstern-expected-utility-theorem/exists-is-expected-utility-representatio-2-2.md)
-- [Hahn–Banach extension of a linear functional dominated by a sublinear functional](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-real-sublinear.md)
+- [Herstein–Milnor mixture-space theorem](../../von-neumann-morgenstern-expected-utility-theorem/herstein-milnor-mixture-space-theorem.md)
+- [Hahn–Banach extension of a linear functional dominated by a sublinear functional](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-real-sublinear.md)
 
 ## Expansion
 
-- Restrict $\succsim$ to constant acts and apply the von Neumann–Morgenstern theorem to obtain $U$; normalize so that $U(\Delta(X))$ contains $[-1, 1]$.
+- Restrict $\succsim$ to constant acts and apply the mixture-space theorem to obtain $U$; normalize so that $U(\Delta(X))$ contains $[-1, 1]$.
 - Define $I(U \circ f)$ as the utility of a constant act indifferent to $f$, and show that $I$ extends to a monotone, positively homogeneous, constant-additive, superadditive functional on $B_0(\Sigma)$.
 - For each $\varphi \in B_0(\Sigma)$ separate with the Hahn–Banach theorem to get a finitely additive $P$ with $\int \varphi\,dP = I(\varphi)$ and $\int \psi\,dP \ge I(\psi)$ for all $\psi$; take $C$ to be the weak\*-closed convex set of all such $P$ and prove uniqueness by separation.
 
 ## Sources
 
-- Itzhak Gilboa and David Schmeidler, "Maxmin expected utility with non-unique prior", *Journal of Mathematical Economics* 18(2):141–153, 1989, [doi:10.1016/0304-4068(89)90018-9](https://doi.org/10.1016/0304-4068(89)90018-9).
+- Itzhak Gilboa and David Schmeidler, "Maxmin expected utility with non-unique prior", *Journal of Mathematical Economics* 18(2):141–153, 1989, [doi:10.1016/0304-4068(89)90018-9](https://doi.org/10.1016/0304-4068(89)90018-9), Section 2, axioms A.1–A.6, p. 144, and Theorem 1, p. 145; proof in Section 3.

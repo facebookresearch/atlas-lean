@@ -18,10 +18,10 @@ Equivalently, the function $f \mapsto \int u \circ f\,d\mu$ represents $\succsim
 
 ## Depends on
 
-- [Rational preference relation](../preference-relations-and-choice/preference.md)
-- [Utility representation of a preference](../ordinal-utility-representation/represents.md)
+- [Rational preference relation](../../preference-relations-and-choice/preference.md)
+- [Utility representation of a preference](../../ordinal-utility-representation/represents.md)
 
 ## Sources
 
-- Leonard J. Savage, *The Foundations of Statistics*, Wiley, 1954 (2nd rev. ed., Dover, 1972).
-- Peter C. Fishburn, "Subjective expected utility: A review of normative theories", *Theory and Decision* 13:139–199, 1981, [doi:10.1007/bf00134215](https://doi.org/10.1007/bf00134215).
+- Leonard J. Savage, *The Foundations of Statistics*, Wiley, 1954; 2nd rev. ed., Dover, 1972, Chapters 1–5.
+- Peter C. Fishburn, *Utility Theory for Decision Making*, Wiley, 1970, Chapter 14, §14.1 (Savage's theory, including boundedness of utility).
