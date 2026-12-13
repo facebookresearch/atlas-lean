@@ -2,7 +2,7 @@
 
 A subset $\Gamma \subseteq X \times Y$ is $c$-cyclically monotone if no permutation of targets reduces the sum of transport costs.
 
-Let $X$ and $Y$ be nonempty types and let $c : X \times Y \to \mathbb{R}$ be a cost function. A subset $\Gamma \subseteq X \times Y$ is $c$-**cyclically monotone** if for every integer $N \ge 1$, every $N$-tuple of pairs $(x_1, y_1), \dots, (x_N, y_N) \in \Gamma$, and every permutation $\sigma$ of $\{1, \dots, N\}$,
+Let $X$ and $Y$ be nonempty sets and let $c : X \times Y \to \mathbb{R}$ be a cost function. A subset $\Gamma \subseteq X \times Y$ is $c$-**cyclically monotone** if for every integer $N \ge 1$, every $N$-tuple of pairs $(x_1, y_1), \dots, (x_N, y_N) \in \Gamma$, and every permutation $\sigma$ of $\{1, \dots, N\}$,
 
 $$
 \sum_{i=1}^N c(x_i, y_i) \le \sum_{i=1}^N c\bigl(x_i, y_{\sigma(i)}\bigr).
