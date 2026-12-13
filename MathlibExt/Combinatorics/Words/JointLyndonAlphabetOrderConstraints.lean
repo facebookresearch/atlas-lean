@@ -30,7 +30,8 @@ def mismatch {I : Type*} [DecidableEq I] : List I → List I → Option (I × I)
 
 /-- **First mismatches determine all common alphabet orders for strict rotation minima.**
 A rotation identical to its word, or an empty candidate, precludes a strict minimum.
-Otherwise retain the directed comparison from each first mismatch. A natural ranking
+Otherwise retain the directed comparison from each first mismatch. Over a finite alphabet, a
+natural ranking
 with distinct values works precisely when it orders all these pairs. Such a ranking
 exists if and only if every nonempty remaining set of labels has one with no incoming
 comparison from that set. Isolated and unused symbols are included in the ranking.
