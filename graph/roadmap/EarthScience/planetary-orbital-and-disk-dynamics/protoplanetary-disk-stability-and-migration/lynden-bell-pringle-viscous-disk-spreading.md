@@ -26,7 +26,7 @@ is an exact solution for $t\ge0$, and along it:
     R_t(t)=R_1\left(\frac{T}{2(2-\gamma)}\right)^{1/(2-\gamma)}
     $$
 
-increases without bound. Thus as $t\to\infty$ almost all the mass is accreted by the central body while the angular momentum is carried to arbitrarily large radii by a vanishing fraction of the mass.
+    increases without bound. Thus as $t\to\infty$ almost all the mass is accreted by the central body while the angular momentum is carried to arbitrarily large radii by a vanishing fraction of the mass.
 
 ## Depends on
 
