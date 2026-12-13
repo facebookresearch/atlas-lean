@@ -28,7 +28,8 @@ def cost {I : Type*} [Fintype I] (c : I → ℚ) (r : I → Nat) (j : I) :=
   ∑ i,if r i≤r j then c i else 0
 
 /-- **A cost-proportional random start on a fixed cycle attains the worst-target search bound.**
-Any distribution of strict orders has a target costing at least half the total cost
+With positive key costs, any distribution of strict orders has a target costing at least half the
+total cost
 plus half the sum of squared costs divided by the total. For the attaining strategy,
 number keys in cyclic order and give each possible first key its own cost share of
 the starting mass. Then every hidden key has exactly the minimax mean cost.
