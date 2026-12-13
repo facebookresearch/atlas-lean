@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/QuaternaryQuadraticFormsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bbebc8acffc9608fcc93a2594df767bed04c25ddb5015d335c3f51d5e3b435f4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #986). Also: Move the proved `phi_sq_mul_phi_sq_ten_eisenstein` to MathlibExt/NumberTheory/ModularForms/JacobiTheta/PhiSqMulPhiSqTenEisenstein.lean and re-export it here. Also: Move the proved `phi_sq_two_mul_phi_sq_five_eisenstein` to MathlibExt/NumberTheory/QuaternaryQuadraticFormsPhiSqTwoMulPhiSqFiveEisenstein.lean and re-export it here.", "upstream_commit": "0b6382e425b6f346a429790908b01a0d09d96b95", "upstream_sha256": "d969e15b3fd58fc65f80460ff004bd0d4aa5eb6d75796697d8798a5c6aa26a4e"}
-  ]
-}

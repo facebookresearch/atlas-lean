@@ -186,8 +186,9 @@ universal Laurent coordinate with its power of that weight. -/
 noncomputable def actual_integer_character (chi : Character Gm) : IntegerCharacter chi :=
   ⟨(exists_weight chi).choose, (exists_weight chi).choose_spec⟩
 
-/-- Distinct integer exponents give distinct powers of the universal coordinate:
-equality of the two powers as global sections implies equality of their exponents. -/
+/-- Distinct integer exponents give distinct powers of the coordinate unit `gmUnit` (the unit `T` of
+`G_m = Spec ℂ[T, T⁻¹]`): equality of the two powers as global sections of `G_m` implies equality of
+their exponents. -/
 theorem gmUnit_zpow_injective :
     Function.Injective (fun n : ℤ => ((gmUnit ^ n : Γ(Gm.left, ⊤)ˣ) : Γ(Gm.left, ⊤))) := by
   intro m n h

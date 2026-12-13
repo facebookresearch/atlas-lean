@@ -279,7 +279,7 @@ open CategoryTheory
 /-- Three-valued search outcome for `LiftObj`/`LiftHom`/`LiftHom₂` queries:
 a candidate was found, synthesis found no candidate, or the elapsed-heartbeat
 classifier reported budget exhaustion. None is a mathematical refutation. -/
-inductive LiftVerdict
+private inductive LiftVerdict
   /-- The lift was synthesised (instance search succeeded). -/
   | yes
   /-- Current synthesis found no candidate. This does not prove semantic nonexistence. -/
@@ -289,7 +289,7 @@ inductive LiftVerdict
   deriving Inhabited
 
 /-- `yes` / `no` / `UNKNOWN(budget)`. -/
-meta def LiftVerdict.str : LiftVerdict → String
+private meta def LiftVerdict.str : LiftVerdict → String
   | .yes => "yes"
   | .no => "no"
   | .budget => "UNKNOWN(budget)"
@@ -297,11 +297,11 @@ meta def LiftVerdict.str : LiftVerdict → String
 noncomputable section
 
 /-- Did this query fail because it ran out of budget rather than because it found nothing? -/
-meta def classifyFailure (budget h0 h1 : Nat) : LiftVerdict :=
+private meta def classifyFailure (budget h0 h1 : Nat) : LiftVerdict :=
   if budget != 0 && h1 - h0 ≥ budget * 1000 then .budget else .no
 
 /-- Run a lifting query and classify it three ways. -/
-meta def liftVerdict (act : TacticM Unit) : TacticM LiftVerdict := do
+private meta def liftVerdict (act : TacticM Unit) : TacticM LiftVerdict := do
   let budget := functorCoherence.searchHeartbeats.get (← getOptions)
   let h0 ← IO.getNumHeartbeats
   let ok ← tryCatch (do act; pure true) (fun _ => pure false)
@@ -309,7 +309,7 @@ meta def liftVerdict (act : TacticM Unit) : TacticM LiftVerdict := do
   return classifyFailure budget h0 (← IO.getNumHeartbeats)
 
 /-- Elaborate `<ident> <x>` (one of `liftO`/`liftH`/`lift₂`) and classify the outcome. -/
-meta def probeLift (fn : Name) (x : Expr) : TacticM LiftVerdict :=
+private meta def probeLift (fn : Name) (x : Expr) : TacticM LiftVerdict :=
   liftVerdict do
     Term.withoutErrToSorry do
       let s ← Term.exprToSyntax x

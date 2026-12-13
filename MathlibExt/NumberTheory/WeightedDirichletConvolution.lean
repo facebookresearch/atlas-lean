@@ -57,28 +57,34 @@ private theorem sum_moebius_coprime (n d : ℕ) (hn : n ≠ 0) :
   by_cases hg : n.gcd d = 1 <;> simp [Nat.Coprime, hg, ArithmeticFunction.one_apply_ne]
 
 open scoped Classical in
+private theorem mul_divisorPart_apply (f v : ArithmeticFunction ℂ) (n d : ℕ) :
+    (f * divisorPart v d) n =
+      ∑ m ∈ n.divisors with m ∣ d, (μ m : ℂ) * v m * f (n / m) := by
+  rw [ArithmeticFunction.mul_apply,
+    Nat.sum_divisorsAntidiagonal' (fun a b ↦ f a * divisorPart v d b), sum_filter]
+  refine sum_congr rfl fun m _ ↦ ?_
+  change f (n / m) * (if m ∣ d then (μ m : ℂ) * v m else 0) =
+    if m ∣ d then (μ m : ℂ) * v m * f (n / m) else 0
+  by_cases hmd : m ∣ d <;> simp [hmd, mul_comm]
+
+open scoped Classical in
 private theorem mul_divisorPart {v : ArithmeticFunction ℂ}
     (hv : v.IsCompletelyMultiplicative) (d : ℕ) : v * divisorPart v d = coprimePart v d := by
   ext n
   by_cases hn : n = 0
   · subst n
     simp
-  rw [ArithmeticFunction.mul_apply,
-    Nat.sum_divisorsAntidiagonal' (fun a b ↦ v a * divisorPart v d b)]
-  change ∑ m ∈ n.divisors, v (n / m) * (if m ∣ d then (μ m : ℂ) * v m else 0) =
-    if n.Coprime d then v n else 0
+  rw [mul_divisorPart_apply]
+  change _ = if n.Coprime d then v n else 0
   calc
     _ = v n * ∑ m ∈ n.divisors with m ∣ d, (μ m : ℂ) := by
-      rw [mul_sum, sum_filter]
+      rw [mul_sum]
       refine sum_congr rfl fun m hm ↦ ?_
-      by_cases hmd : m ∣ d
-      · simp only [hmd, ite_true]
-        have hvm : v n = v (n / m) * v m := by
-          simpa only [Nat.div_mul_cancel (Nat.dvd_of_mem_divisors hm)] using
-            hv.map_mul (n / m) m
-        rw [hvm]
-        ac_rfl
-      · simp [hmd]
+      have hvm : v n = v (n / m) * v m := by
+        simpa only [Nat.div_mul_cancel (Nat.dvd_of_mem_divisors (mem_filter.mp hm).1)] using
+          hv.map_mul (n / m) m
+      rw [hvm]
+      ac_rfl
     _ = _ := by
       rw [sum_moebius_coprime n d hn]
       by_cases hc : n.Coprime d <;> simp [hc]
@@ -216,17 +222,6 @@ private theorem sum_multiples (f : ℕ → ℂ) (N m : ℕ) (hm : 0 < m) :
     refine ⟨j, mem_Icc.mpr ⟨Nat.pos_of_mul_pos_left hpos, ?_⟩, rfl⟩
     exact (Nat.le_div_iff_mul_le hm).mpr (Nat.mul_comm _ _ ▸ hle)
   · exact fun _ _ ↦ rfl
-
-open scoped Classical in
-private theorem mul_divisorPart_apply (f v : ArithmeticFunction ℂ) (n d : ℕ) :
-    (f * divisorPart v d) n =
-      ∑ m ∈ n.divisors with m ∣ d, (μ m : ℂ) * v m * f (n / m) := by
-  rw [ArithmeticFunction.mul_apply,
-    Nat.sum_divisorsAntidiagonal' (fun a b ↦ f a * divisorPart v d b), sum_filter]
-  refine sum_congr rfl fun m _ ↦ ?_
-  change f (n / m) * (if m ∣ d then (μ m : ℂ) * v m else 0) =
-    if m ∣ d then (μ m : ℂ) * v m * f (n / m) else 0
-  by_cases hmd : m ∣ d <;> simp [hmd, mul_comm]
 
 open scoped Classical in
 private theorem sum_mul_divisorPart (f v : ArithmeticFunction ℂ) (N d : ℕ) (hd : d ≠ 0) :

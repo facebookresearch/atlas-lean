@@ -1,0 +1,31 @@
+# Fixed-parameter algorithm for the tree-child hybridization number of many trees
+
+Let $n\ge 1$, $X=\{0,\dots,n-1\}$, and let $\mathcal T=(T_1,\dots,T_t)$, $t\ge 1$, be rooted binary phylogenetic trees on $X$, each given by a planar drawing (an order of the two children of every internal node). A *network* $N$ on $X$ is a finite directed acyclic graph with no repeated arc and a root from which every node can be reached, whose $n$ taxa label $n$ distinct nodes: for $n=1$ it is a single node carrying the taxon; for $n\ge 2$ the root carries no taxon and has in-degree $0$ and out-degree $2$, each labelled node has in-degree $1$ and out-degree $0$, and every other node has in-degree $1$ and out-degree $2$, or in-degree at least $2$ and out-degree $1$. $N$ is *tree-child* if every node of non-zero out-degree has a child of in-degree $1$. Its reticulation number is $h(N)=\sum_v\max(0,\deg^-(v)-1)$. $N$ *displays* a tree $T$ if the nodes of $T$ can be mapped to nodes of $N$, each leaf to the node carrying its taxon, and each edge $uv$ of $T$ to a directed path of $N$ with at least one arc from the image of $u$ to the image of $v$, so that the paths of distinct edges share no arc. The **tree-child hybridization number** $h_{tc}(\mathcal T)$ is the minimum of $h(N)$ over all tree-child networks $N$ on $X$ that display every $T_i$; $h_{tc}(\mathcal T)\le k$ means that some such network has $h(N)\le k$.
+
+**Cherry picking sequences.** $\{x,y\}$ is a *cherry* of a tree if $x\ne y$ and the leaves $x$ and $y$ are siblings; it is a cherry of a collection of trees if it is a cherry of some tree in it, and a *trivial cherry* of the collection if, in addition, it is a cherry of every tree in it that contains both $x$ and $y$. Applying a pair $(x,y)$ removes $x$ and suppresses the parent of $y$ in each tree where $\{x,y\}$ is a cherry, and leaves the other trees unchanged; $\mathcal T/P$ is the collection obtained from $\mathcal T$ by applying the pairs of a list $P$ in order. A sequence $S=\langle(x_1,y_1),\dots,(x_r,y_r),(x_{r+1},-)\rangle$ of taxa with $x_j\ne y_j$ is a *tree-child cherry picking sequence* for $\mathcal T$ if applying $(x_1,y_1),\dots,(x_r,y_r)$ in order reduces every tree to the single leaf $x_{r+1}$, and $y_j\ne x_i$ for all $i<j$. Its weight is $w(S)=|S|-|X|=r+1-n$. A taxon is *forbidden* after a list of pairs if it is the first entry of one of them.
+
+**Theorem.** Consider a random-access machine whose accumulator and registers hold natural numbers, with the instructions load, store, add, subtract (truncated at $0$), jump, jump if zero and halt, and immediate, direct and indirect operands; each executed instruction counts as one step. There are a program and a constant $C>0$ such that, for every $n\ge 1$, every $t\ge 1$ trees on $X$ and every integer $k$, the program, started with the words $n$, $t$, $1$ if $k<0$ and $0$ otherwise, $|k|$, followed by the preorder code of each tree (a leaf $x$ is coded $0,x$; a node is coded $1$ followed by the codes of its left and right subtrees) in registers $0,1,\dots$, halts within
+
+$$C\big(1+(8k^+)^{k^+}\,nt\lfloor\log_2 t\rfloor+nt\lfloor\log_2(nt)\rfloor\big)$$
+
+steps, where $k^+=\max(k,0)$ and $0^0=1$, with accumulator $1$ if $h_{tc}(\mathcal T)\le k$ and $0$ otherwise. When the accumulator is $1$, register $0$ holds the number $m$ of words that follow in registers $1,\dots,m$, and these words give a tree-child cherry picking sequence $S$ for $\mathcal T$ with $w(S)\le k$ and a tree-child network $N$ on $X$ that displays every $T_i$ with $h(N)\le k$, in this order: $r$, $x_{r+1}$, then $x_1,y_1,\dots,x_r,y_r$; the number of nodes of $N$ (numbered from $0$), its root and its number of arcs, then the tail and head of each arc; then $n$, then the nodes carrying the taxa $0,\dots,n-1$.
+
+The key structural facts are, for every list $P$ of pairs and every integer $k$:
+
+1. (Safe reduction) If some tree-child cherry picking sequence for $\mathcal T$ begins with $P$, $\{x,y\}$ is a trivial cherry of $\mathcal T/P$ and $y$ is not forbidden after $P$, then some tree-child cherry picking sequence for $\mathcal T$ begins with $P$ followed by $(x,y)$ and has weight at most that of every tree-child cherry picking sequence for $\mathcal T$ that begins with $P$ (Proposition 8 and Section 3.1).
+2. (Kernel for branching) If some tree-child cherry picking sequence for $\mathcal T$ that begins with $P$ has weight at most $k$, and $\mathcal T/P$ has no trivial cherries, then $\mathcal T/P$ has at most $4k$ distinct cherries (Proposition 9).
+
+## Expansion
+
+The algorithm applies trivial-cherry reductions until none remain. It then branches on every ordered pair $(x,y)$ from the at most $4k$ cherries, giving at most $8k$ children. Each branching step on a non-trivial cherry increases the weight, so the search tree has depth at most $k$ and at most $(8k)^k$ leaves. Each node of the search tree costs $O(nt\log t)$ with suitable cherry bookkeeping. Unlike earlier exact methods, which handled only two trees or bounded $t$, the parameter here is the reticulation number alone; the number of trees enters polynomially. With pruning of dominated pairs and parallel search, instances with up to 100 input trees can be solved on a desktop machine.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+- Theorem 1 (Linz and Semple), where $s_{\text{tc}}(\mathcal T)$ is "the minimum weight of all tree-child sequences for $\mathcal{T}$" (Section 2.3): "Let $X$ be a set of taxa, and $\mathcal{T} = \{T_1, T_2, \dots, T_t\}$ a collection of phylogenetic $X$-trees. Then $s_{\text{tc}}(\mathcal{T}) = h_{\text{tc}}(\mathcal{T})$."
+- Proposition 2 (Linz and Semple): "There exists a linear-time algorithm that, given a set $\mathcal{T}$ of $X$-trees and a tree-child cherry picking sequence $S$ for $\mathcal{T}$, computes a tree-child network $N$ displaying $\mathcal{T}$ with $h(N) \le w(S)$."
+
+## Sources
+
+- Leo van Iersel, Remie Janssen, Mark Jones, Yukihiro Murakami and Norbert Zeh, "A Practical Fixed-Parameter Algorithm for Constructing Tree-Child Networks from Multiple Binary Trees", arXiv:1907.08474 (2019), Section 2 (cherry picking sequences), Theorem 1 and Proposition 2 (after Linz–Semple), Theorem 3 and Corollary 4 (stated without a machine model), Propositions 8–9 and 14, <https://doi.org/10.48550/arXiv.1907.08474>.
