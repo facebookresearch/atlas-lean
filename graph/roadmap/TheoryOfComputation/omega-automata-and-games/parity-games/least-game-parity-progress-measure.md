@@ -15,20 +15,22 @@ where $w$ ranges over the successors of $v$.
 3. The positions $v$ with $\rho^*(v) \ne \top$ are exactly Even's [winning region](winning-region.md).
 4. Choosing at every position $v$ of Even with $\rho^*(v) \ne \top$ a successor along which $\rho^*$ progresses defines a positional strategy for Even that wins from every position of her winning region.
 
-The maps from positions to $M_G$ form a finite complete lattice under $\sqsubseteq$, so part 2 follows from part 1 by the Knaster–Tarski theorem. In part 3, a [small game parity progress measure](small-game-parity-progress-measures.md) that is $\top$ exactly outside the winning region lies above $\rho^*$, so the winning region is contained in the positions where $\rho^*$ is not $\top$; conversely, the strategy of part 4 wins from those positions by [the progress-measure strategy theorem](progress-measures-give-winning-strategies-in.md).
-
-These are Jurdziński's progress measures with the order of priorities reversed: replacing each priority $p$ by $D - p$ for an even $D \ge d - 1$ turns the least-priority condition of the source into the largest-priority condition used here.
-
 ## Depends on
 
 - [Parity game](parity-game.md)
 - [Winning region of a parity game](winning-region.md)
+- [Positional strategy in a parity game](positional-strategy.md)
+- [Winning strategy from a position](wins-from.md)
 
 ## Proof depends on
 
 - [Small game parity progress measures witness the winning region](small-game-parity-progress-measures.md)
 - [Progress measures give winning strategies in parity games](progress-measures-give-winning-strategies-in.md)
 - [Reversing priorities exchanges the min-parity and max-parity conditions](../parity-condition-on-infinite-sequences/reversing-priorities-exchanges-min-parity-and.md)
+
+## Proof outline
+
+The maps from positions to $M_G$ form a finite complete lattice under $\sqsubseteq$, so part 2 follows from part 1 by the Knaster–Tarski theorem. In part 3, a [small game parity progress measure](small-game-parity-progress-measures.md) that is $\top$ exactly outside the winning region lies above $\rho^*$, so the winning region is contained in the positions where $\rho^*$ is not $\top$; conversely, the strategy of part 4 wins from those positions by [the progress-measure strategy theorem](progress-measures-give-winning-strategies-in.md).
 
 ## Sources
 

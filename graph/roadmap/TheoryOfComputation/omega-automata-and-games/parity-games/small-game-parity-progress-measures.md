@@ -4,10 +4,6 @@ Let $G$ be a finite [parity game](parity-game.md) with priorities in $\{0, \dots
 
 **Theorem.** $G$ has a game parity progress measure $\rho$ such that the positions $v$ with $\rho(v) \ne \top$ are exactly Even's [winning region](winning-region.md).
 
-The measure is *small* because its values lie in $M_G$, whose odd components are bounded by the numbers $n_i$ of positions of each odd priority. The proof takes a single positional strategy $\sigma$ of Even that wins from every position of her winning region $W$ and keeps its plays inside $W$. In the graph on $W$ that keeps only the moves of $\sigma$ at Even's positions, the largest priority on every cycle is even; such a graph has a *parity progress measure*, a map to the tuples of $M_G$ that progresses along every edge, built by induction on the number of positions, and giving the value $\top$ outside $W$ makes it a game parity progress measure.
-
-These are Jurdziński's progress measures with the order of priorities reversed: replacing each priority $p$ by $D - p$ for an even $D \ge d - 1$ turns the least-priority condition of the source into the largest-priority condition used here.
-
 ## Depends on
 
 - [Parity game](parity-game.md)
@@ -17,6 +13,10 @@ These are Jurdziński's progress measures with the order of priorities reversed:
 
 - [Uniform positional winning strategies on winning regions](uniform-positional-winning-strategies-on.md)
 - [Reversing priorities exchanges the min-parity and max-parity conditions](../parity-condition-on-infinite-sequences/reversing-priorities-exchanges-min-parity-and.md)
+
+## Proof outline
+
+The measure is *small* because its values lie in $M_G$, whose odd components are bounded by the numbers $n_i$ of positions of each odd priority. The proof takes a single positional strategy $\sigma$ of Even that wins from every position of her winning region $W$ and keeps its plays inside $W$. In the graph on $W$ that keeps only the moves of $\sigma$ at Even's positions, the largest priority on every cycle is even; such a graph has a *parity progress measure*, a map to the tuples of $M_G$ that progresses along every edge, built by induction on the number of positions, and giving the value $\top$ outside $W$ makes it a game parity progress measure.
 
 ## Sources
 
