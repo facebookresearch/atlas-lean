@@ -20,5 +20,5 @@ For a morphism $f:V\to W$, keep its components away from $i$. The component at $
 
 ## Sources
 
-- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §6.6, Definitions 6.6.1–6.6.2, p. 168, and Definition 6.6.4, p. 169.
+- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §6.6, Definitions 6.6.1–6.6.2, p. 168, and Definition 6.6.4, p. 169. (not read; unverified)
 - H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §3.3(2), p. 9; the base field is arbitrary (§1, p. 1).

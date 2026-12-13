@@ -10,4 +10,4 @@ Let $Q$ be a finite quiver with vertex set $I$ and arrow set $H$, where the arro
 ## Sources
 
 - H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §1.2, p. 2, and §1.3, pp. 2–3 (isomorphisms); the base field is arbitrary (§1, p. 1).
-- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §2.8, Definitions 2.8.3 and 2.8.10, pp. 19 and 21.
+- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §2.8, Definitions 2.8.3 and 2.8.10, pp. 19 and 21. (not read; unverified)

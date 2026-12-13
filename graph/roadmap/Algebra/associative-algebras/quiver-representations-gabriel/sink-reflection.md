@@ -18,5 +18,5 @@ For a morphism $f:V\to W$, the components away from $i$ are unchanged. At $i$, t
 
 ## Sources
 
-- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §6.6, Definitions 6.6.1–6.6.3, pp. 168–169; compare the coordinate projection in the same definition in arXiv:0901.0827v5, §5.6, Definition 5.26, p. 90.
+- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §6.6, Definitions 6.6.1–6.6.3, pp. 168–169; compare the coordinate projection in the same definition in arXiv:0901.0827v5, §5.6, Definition 5.26, p. 90. (not read; unverified)
 - H. Krause, [*Representations of quivers via reflection functors*](https://arxiv.org/pdf/0804.1428v2), Bielefeld course notes, arXiv:0804.1428v2, §3.3(1), p. 9; the base field is arbitrary (§1, p. 1).

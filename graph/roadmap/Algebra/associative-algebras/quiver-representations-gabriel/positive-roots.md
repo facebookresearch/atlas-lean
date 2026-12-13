@@ -8,4 +8,4 @@ Let $\Gamma$ be a simply laced Dynkin diagram with vertex set $I$ and adjacency 
 
 ## Sources
 
-- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §6.4, Definitions 6.4.1 and 6.4.3 and the sentence following 6.4.3, p. 164; Definitions 6.4.5 and 6.4.7, pp. 165–166.
+- P. Etingof et al., *Introduction to Representation Theory*, Student Mathematical Library 59, authors’ book copy, §6.4, Definitions 6.4.1 and 6.4.3 and the sentence following 6.4.3, p. 164; Definitions 6.4.5 and 6.4.7, pp. 165–166. (not read; unverified)
