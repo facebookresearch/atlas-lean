@@ -18,7 +18,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 namespace WantedExt.GroupTheory.SymmetricGroupSemidirectProductWanted
 
 /-- **The symmetric group is the semidirect product of the alternating group and a
-transposition.** Let $n \ge 2$, let $S_n$ be the symmetric group on $\{1, \dots, n\}$ and
+transposition.** Let $n \ge 2$, let $S_n$ be the symmetric group on $\{0, \dots, n-1\}$ and
 $A_n$ its alternating subgroup, and let $\tau \in S_n$ be a transposition. Then $A_n$ is
 normal in $S_n$, $A_n \{1, \tau\} = S_n$ and $A_n \cap \{1, \tau\} = \{1\}$, and the map
 $(\sigma, t) \mapsto \sigma t$ is an isomorphism

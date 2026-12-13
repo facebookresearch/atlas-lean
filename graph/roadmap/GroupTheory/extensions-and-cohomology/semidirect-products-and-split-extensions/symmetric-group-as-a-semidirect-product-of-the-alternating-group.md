@@ -1,6 +1,6 @@
 # The symmetric group is a semidirect product of the alternating group and a transposition
 
-Let $n \ge 2$, let $S_n$ be the symmetric group on $\{1, \dots, n\}$ and $A_n$ its alternating subgroup, and let $\tau \in S_n$ be a transposition, a permutation that interchanges two elements and fixes all the others. Then $A_n$ is normal in $S_n$, $A_n \{1, \tau\} = S_n$ and $A_n \cap \{1, \tau\} = \{1\}$, so that $S_n$ is the semidirect product of its subgroups $A_n$ and $\{1, \tau\}$: the map $(\sigma, t) \mapsto \sigma t$ is an isomorphism
+Let $n \ge 2$, let $S_n$ be the symmetric group on $\{0, \dots, n-1\}$ and $A_n$ its alternating subgroup, and let $\tau \in S_n$ be a transposition, a permutation that interchanges two elements and fixes all the others. Then $A_n$ is normal in $S_n$, $A_n \{1, \tau\} = S_n$ and $A_n \cap \{1, \tau\} = \{1\}$. Moreover, $S_n$ is the semidirect product of its subgroups $A_n$ and $\{1, \tau\}$: the map $(\sigma, t) \mapsto \sigma t$ is an isomorphism
 
 $$
 A_n \rtimes_\varphi \{1, \tau\} \to S_n,
