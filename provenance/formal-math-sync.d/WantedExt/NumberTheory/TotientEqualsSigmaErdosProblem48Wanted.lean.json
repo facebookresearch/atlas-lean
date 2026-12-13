@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/TotientEqualsSigmaErdosProblem48Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "946128687fef4d7c0a75ef989c473621cd76f6c0d0ff71c3a4ad6f7f63345ce6", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4f38bea65d916b975ef2ab3966c7558580aa74dd99627809bf6c4589979fcd1c"}
-  ]
-}

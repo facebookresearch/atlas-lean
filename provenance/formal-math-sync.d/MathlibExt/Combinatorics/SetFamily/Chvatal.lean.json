@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SetFamily/Chvatal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "893c13bf6fb9e40e7fb5e0420aa8a6ee613e5f94c1c1e6f92e65d56496e69fbc", "rationale": "Moved from WantedExt/Combinatorics/ChvatalHereditaryIntersectingWanted.lean when Chvátal’s conjecture was proved. The declarations retain their names and statements. ATLAS-side docstring edit not in formal-math: the docstring of conjecture_holds has a neutral title, gives the status in its sources’ words and adds a dated line that this library proves its Lean statement."}
-  ]
-}

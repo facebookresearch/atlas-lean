@@ -108,15 +108,15 @@ structure ScalarPresburgerPresentation where
     (sentenceToReal α (affineToReal α) s).Realize ℝ ↔ s ∈ alphaTheory α
 
 /--
-Presburger arithmetic with scalar multiplications: for every real `α`, an `α`-PA sentence
-has a finite alternating prefix of blocks of integer variables and a Boolean matrix of affine
-inequalities whose coefficients and constant terms lie in `ℤ[α] = Algebra.adjoin ℤ {α}`.
-`AlphaSentence` and `SubfieldSentence` reuse this syntax; the latter replaces the coefficient
-ring by any `K : Subfield ℝ`. `fourBlockSentence C k p` specifies the shape
-`∃ᵏ∀ᵏ∃ᵏ∀ᵏ`. The theories contain precisely the true sentences, so their decision problems
-ask whether an input sentence belongs to these sets. For `α`-PA, the real translation uses
-addition and iterates of scalar multiplication, with every quantified block guarded by the
-integer predicate.
+**True theories and real translations of $\alpha$-PA and $K$-PA sentences.** Presburger arithmetic
+with scalar multiplications: for every real `α`, an `α`-PA sentence has a finite alternating prefix
+of blocks of integer variables and a Boolean matrix of affine inequalities whose coefficients and
+constant terms lie in `ℤ[α] = Algebra.adjoin ℤ {α}`. `AlphaSentence` and `SubfieldSentence` reuse
+this syntax; the latter replaces the coefficient ring by any `K : Subfield ℝ`.
+`fourBlockSentence C k p` specifies the shape `∃ᵏ∀ᵏ∃ᵏ∀ᵏ`. The theories contain precisely the true
+sentences, so their decision problems ask whether an input sentence belongs to these sets. For
+`α`-PA, the real translation uses addition and iterates of scalar multiplication, with every
+quantified block guarded by the integer predicate.
 
 The rational case is ordinary Presburger arithmetic after clearing positive denominators;
 its decidability is background to this definition, not a requested decision algorithm here.

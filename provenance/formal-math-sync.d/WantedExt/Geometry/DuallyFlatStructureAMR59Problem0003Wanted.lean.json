@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/DuallyFlatStructureAMR59Problem0003Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6c182d83460d8c3d5ae7f9a20b38c217cf742a8e8951c3e2f769e7f6d3cb97db", "rationale": "ATLAS-side docstring edit not in formal-math: the shiftedConnection docstring says that the shifts s = -1 and s = 1 are torsion-free and dual with respect to g only where g is a smooth Riemannian metric and T a smooth totally symmetric cubic tensor; the definition accepts any matrix field and array. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f01537d9b56cd3feae95858bc0085126131daf61576bfe83896aaf6d5549fc5a"}
-  ]
-}

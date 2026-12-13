@@ -60,16 +60,10 @@ private theorem nonempty_and_subsingleton_of_isField_pi {ι : Type*}
   · intro i j
     by_contra hij
     letI := h.toField
-    have hx : (Pi.single i (1 : K i) : ∀ k, K k) ≠ 0 := by
-      intro h0
-      have := congr_fun h0 i
-      rw [Pi.single_eq_same, Pi.zero_apply] at this
-      exact one_ne_zero this
-    have hy : (Pi.single j (1 : K j) : ∀ k, K k) ≠ 0 := by
-      intro h0
-      have := congr_fun h0 j
-      rw [Pi.single_eq_same, Pi.zero_apply] at this
-      exact one_ne_zero this
+    have hx : (Pi.single i (1 : K i) : ∀ k, K k) ≠ 0 :=
+      Pi.single_ne_zero_iff.mpr one_ne_zero
+    have hy : (Pi.single j (1 : K j) : ∀ k, K k) ≠ 0 :=
+      Pi.single_ne_zero_iff.mpr one_ne_zero
     have hprod : (Pi.single i (1 : K i) : ∀ k, K k) *
         Pi.single j (1 : K j) = 0 := by
       funext k

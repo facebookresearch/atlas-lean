@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/FieldTheory/HermiteDickson.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cb02e636864af18aeb763c794629c7848d59ab6b0ab6461be57bdcc738875df4", "rationale": "Record the ATLAS-side changes already merged in 5a030cc0faeb0949db37b2d51cc38cb02d2bec7d (MathlibExt: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a51f04dff605f499b6832277999a3d230a2697c369ea02bf12e0ba424a70305f"}
-  ]
-}
