@@ -477,17 +477,8 @@ private lemma vdw_coeff_one_bound_of_roots_nonpos {k : ℕ} {f : Polynomial ℝ}
       apply continuous_finsetSum _ fun i _ => ?_
       apply continuous_finsetProd _ fun j _ => ?_
       exact continuous_const.add continuous_id
-    have hlim : Filter.Tendsto
-        (fun δ : ℝ => f.leadingCoeff * ∑ i, ∏ j ∈ Finset.univ.erase i, (s j + δ))
-        (nhdsWithin 0 (Set.Ioi 0))
-        (nhds (f.leadingCoeff * ∑ i, ∏ j ∈ Finset.univ.erase i, (s j + 0))) :=
-      (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
-    have hev : ∀ᶠ δ in nhdsWithin (0 : ℝ) (Set.Ioi 0),
-        ((k : ℝ) / ((k : ℝ) + 1)) ^ k * b
-          ≤ f.leadingCoeff * ∑ i, ∏ j ∈ Finset.univ.erase i, (s j + δ) := by
-      filter_upwards [self_mem_nhdsWithin] with δ hδ
-      exact hN1 δ hδ
-    have hle := ge_of_tendsto hlim hev
+    have hle := ge_of_tendsto (hcont.continuousWithinAt (s := Set.Ioi 0) (x := (0 : ℝ))).tendsto
+      (eventually_mem_nhdsWithin.mono hN1)
     simp only [add_zero] at hle
     have hcoeff : f.coeff 1
         = f.leadingCoeff * ∑ i, ∏ j ∈ Finset.univ.erase i, s j := by
@@ -645,19 +636,15 @@ private lemma vdw_hstable_slice_roots_nonpos_real {k d : ℕ}
           ((((‖t‖ : ℝ) : ℂ) + starRingEnd ℂ t) * t)
         (fun i => (((‖t‖ : ℝ) : ℂ) + starRingEnd ℂ t)
           * algebraMap ℝ ℂ (x i)) i).re := by
-    intro i
-    refine Fin.cases ?_ ?_ i
-    · simp only [Fin.cons_zero]
-      exact hlamt_re
-    · intro j
-      simp only [Fin.cons_succ]
-      have hcoe : algebraMap ℝ ℂ (x j) = ((x j : ℝ) : ℂ) := by simp
-      have hre2 : (((((‖t‖ : ℝ) : ℂ) + starRingEnd ℂ t)) * ((x j : ℝ) : ℂ)).re
-          = ((((‖t‖ : ℝ) : ℂ) + starRingEnd ℂ t)).re * x j := by
-        rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
-          sub_zero]
-      rw [hcoe, hre2]
-      exact mul_pos hlam_re (hx j)
+    refine Fin.forall_iff_succ.2 ⟨hlamt_re, fun j => ?_⟩
+    simp only [Fin.cons_succ]
+    have hcoe : algebraMap ℝ ℂ (x j) = ((x j : ℝ) : ℂ) := by simp
+    have hre2 : (((((‖t‖ : ℝ) : ℂ) + starRingEnd ℂ t)) * ((x j : ℝ) : ℂ)).re
+        = ((((‖t‖ : ℝ) : ℂ) + starRingEnd ℂ t)).re * x j := by
+      rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
+        sub_zero]
+    rw [hcoe, hre2]
+    exact mul_pos hlam_re (hx j)
   have hval : MvPolynomial.aeval
         (Fin.cons ((((‖t‖ : ℝ) : ℂ) + starRingEnd ℂ t) * t)
           (fun i => (((‖t‖ : ℝ) : ℂ) + starRingEnd ℂ t)
@@ -694,14 +681,8 @@ private lemma vdw_capacity_step {k : ℕ} {q : MvPolynomial (Fin (k + 1)) ℝ}
       (Polynomial.map (MvPolynomial.eval y)
         (MvPolynomial.finSuccEquiv ℝ k q)).eval t := by
     intro t ht
-    have hpos_cons : ∀ i, 0 < Fin.cons (α := fun _ => ℝ) t y i := by
-      intro i
-      refine Fin.cases ?_ ?_ i
-      · simp only [Fin.cons_zero]
-        exact ht
-      · intro j
-        simp only [Fin.cons_succ]
-        exact hy j
+    have hpos_cons : ∀ i, 0 < Fin.cons (α := fun _ => ℝ) t y i :=
+      Fin.forall_iff_succ.2 ⟨ht, hy⟩
     have hcap_t := hcap (Fin.cons (α := fun _ => ℝ) t y) hpos_cons
     rw [MvPolynomial.eval_eq_eval_mv_eval'] at hcap_t
     have hpe : (∏ i, Fin.cons (α := fun _ => ℝ) t y i) = t * ∏ i, y i := by
@@ -840,14 +821,8 @@ private lemma vdw_hstable_D {k : ℕ} {q : MvPolynomial (Fin (k + 1)) ℝ}
     intro r hr
     by_contra hcon
     push Not at hcon
-    have hpos_r : ∀ i, 0 < (Fin.cons (α := fun _ => ℂ) r (Fin.tail z) i).re := by
-      intro i
-      refine Fin.cases ?_ ?_ i
-      · simp only [Fin.cons_zero]
-        exact hcon
-      · intro j
-        simp only [Fin.cons_succ]
-        exact hw j
+    have hpos_r : ∀ i, 0 < (Fin.cons (α := fun _ => ℂ) r (Fin.tail z) i).re :=
+      Fin.forall_iff_succ.2 ⟨hcon, hw⟩
     have hr_eval : (Polynomial.map (MvPolynomial.aeval (Fin.tail z)).toRingHom
           (MvPolynomial.finSuccEquiv ℝ k q)).eval r = 0 := by
       have h1 : Polynomial.aeval r _ = 0 :=
@@ -1020,15 +995,8 @@ private lemma vdw_hstable_coeff_zero {k : ℕ} {D : MvPolynomial (Fin (k + 1)) �
     intro lam hlam
     have hlam' : ∀ i, 0 < ((1 + lam * (z' i - 1) : ℂ)).re := hlam
     have hpos : ∀ i, 0 < (Fin.cons (α := fun _ => ℂ) (((ep : ℝ)) : ℂ)
-        (fun i => 1 + lam * (z' i - 1)) i).re := by
-      intro i
-      refine Fin.cases ?_ ?_ i
-      · simp only [Fin.cons_zero]
-        rw [Complex.ofReal_re]
-        exact hep
-      · intro j
-        simp only [Fin.cons_succ]
-        exact hlam' j
+        (fun i => 1 + lam * (z' i - 1)) i).re :=
+      Fin.forall_iff_succ.2 ⟨hep, hlam'⟩
     exact hH _ hpos
   have h0U : (0 : ℂ) ∈ U := by
     change ∀ i, 0 < ((1 + (0 : ℂ) * (z' i - 1) : ℂ)).re
@@ -1480,12 +1448,6 @@ public theorem van_der_waerden_permanent {n : ℕ} (hn : 0 < n)
     apply Continuous.add
     · exact Continuous.mul (continuous_const.sub continuous_id) continuous_const
     · exact Continuous.mul continuous_id continuous_const
-  have hlim : Filter.Tendsto (fun ε : ℝ => (((1 - ε) • A + ε • vdw_J n).permanent))
-      (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds A.permanent) := by
-    have h0 : (((1 - (0 : ℝ)) • A + (0 : ℝ) • vdw_J n).permanent) = A.permanent := by
-      simp
-    rw [← h0]
-    exact (hcont.tendsto _).mono_left nhdsWithin_le_nhds
   have hev : ∀ᶠ ε in nhdsWithin (0 : ℝ) (Set.Ioi 0),
       ((n.factorial : ℝ) / (n : ℝ) ^ n)
         ≤ (((1 - ε) • A + ε • vdw_J n).permanent) := by
@@ -1514,6 +1476,6 @@ public theorem van_der_waerden_permanent {n : ℕ} (hn : 0 < n)
       have h2 : (0 : ℝ) < ε * (n : ℝ)⁻¹ := mul_pos hε0 hnPos
       linarith
     exact vdw_permanent_ge_of_pos hn hmem' hpos
-  exact ge_of_tendsto hlim hev
+  simpa using ge_of_tendsto (hcont.continuousWithinAt (s := Set.Ioi 0) (x := (0 : ℝ))).tendsto hev
 
 end MathlibExt.LinearAlgebra.Matrix.VanDerWaerdenWanted
