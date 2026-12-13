@@ -10,9 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.FlowShopScheduling.Hardness
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.BinPacking
+import CSLibExt.Computability.Complexity.Karp.EqualCardinalityPartition
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -43,7 +43,8 @@ framed, then `m`: the encoding of the BIN PACKING instance with the lengths as i
 capacity `D` and `m` bins. When the input is not a well-formed instance (a frame is missing, or
 a length, `m` or `D` is `0`, that is, its payload is empty), the map appends `true` to the
 payload of the frame of the lengths, and a payload that ends in `true` does not decode. The map
-is built from the finite-state scans of `StreamScan`.
+is built from the finite-state scans of `StreamScan` and the payload test `positive` of
+`EqualCardinalityPartition`.
 
 Source: derived here, for MULTIPROCESSOR SCHEDULING, problem [SS8] of M. R. Garey and
 D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*,
@@ -319,121 +320,51 @@ private theorem feasible_iff_binPackingFeasible (ls : List ℕ) {m : ℕ} (D : �
 open MetaMathlibExt MetaMathlibExt.ComplexityTheory BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
+open EqualCardinalityPartition (positive positive_frames decodeNat_pos_iff decode_append_true)
 
--- The fields of an encoded instance: the payload of the frame of the lengths, the rest, the
--- payload of the frame of `m`, and the bits of `D`.
-private def lsOf (x : List Bool) : List Bool := field true false x
-
+-- The fields of an encoded instance, besides the payloads `field true false x` of the frame of
+-- the lengths and `field true false (restOf x)` of the frame of `m`: the rest after the frame of
+-- the lengths, and the bits of `D`.
 private def restOf (x : List Bool) : List Bool := field false true x
-
-private def mOf (x : List Bool) : List Bool := field true false (restOf x)
 
 private def dOf (x : List Bool) : List Bool := field false true (restOf x)
 
--- Whether the input begins with two complete frames.
-private def twoFrames (x : List Bool) : Bool :=
-  (undelimit x).isSome && (undelimit (restOf x)).isSome
-
--- `true` at the end when the input has a bit.
-private def flagNonempty : List Bool → List Bool :=
-  scan (fun (_ : Bool) _ => (true, [])) (fun seen => if seen then [true] else []) false
-
--- `true` at the end when the input has no bit.
-private def flagEmpty : List Bool → List Bool :=
-  scan (fun (_ : Bool) _ => (true, [])) (fun seen => if seen then [] else [true]) false
+-- Whether the input is a well-formed instance: it begins with two complete frames, and every
+-- frame of the payload of the lengths, as well as the payloads of `m` and `D`, is nonempty
+-- (the last two tested as two more frames).
+private def accept (x : List Bool) : Bool :=
+  ((undelimit x).isSome && (undelimit (restOf x)).isSome) &&
+    positive (field true false x ++ (delimit (field true false (restOf x)) ++ delimit (dOf x)))
 
 -- `true` for every `false` bit.
 private def flagFalse : List Bool → List Bool :=
   scan (fun (_ : Unit) b => ((), if b then [] else [true])) (fun _ => []) ()
 
--- Marks for what keeps the input from being a well-formed instance: a missing frame, a
--- length frame with an empty payload (the public `blocks` scan marks such frames), and an
--- empty payload for `m` or `D`.
-private def badMarks (x : List Bool) : List Bool :=
-  flagFalse [twoFrames x] ++
-    (blocks [] (fun _ => []) (fun last => if last.isNone then [true] else []) (lsOf x) ++
-      (flagEmpty (mOf x) ++ flagEmpty (dOf x)))
-
 -- The BIN PACKING instance with the lengths as item sizes, capacity `D` and `m` bins. When the
 -- input is not a well-formed instance, the payload of the lengths frame ends in `true`, so it
 -- does not decode.
 private def toBinPacking (x : List Bool) : List Bool :=
-  delimit (lsOf x ++ flagNonempty (badMarks x)) ++ (delimit (dOf x) ++ mOf x)
+  delimit (field true false x ++ flagFalse [accept x]) ++
+    (delimit (dOf x) ++ field true false (restOf x))
 
 private theorem isPolyTime_toBinPacking : IsPolyTime toBinPacking := by
-  have hm : IsPolyTime mOf := (polyField false true).comp (polyField true false)
+  have hm : IsPolyTime fun x => field true false (restOf x) :=
+    (polyField false true).comp (polyField true false)
   have hd : IsPolyTime dOf := (polyField false true).comp (polyField false true)
-  have htwo : IsPolyTime twoFrames :=
-    IsPolyTime.combine (· && ·) polyUndelimitIsSome
-      ((polyField false true).comp polyUndelimitIsSome)
-  have hbad : IsPolyTime badMarks :=
-    polyAppend ((htwo.comp isPolyTime_singleton).comp (polyScan _ _ _))
-      (polyAppend ((polyField true false).comp (polyBlocks _ _ _))
-        (polyAppend (hm.comp (polyScan _ _ _)) (hd.comp (polyScan _ _ _))))
-  exact polyAppend ((polyAppend (polyField true false) (hbad.comp (polyScan _ _ _))).comp
-    polyDelimit) (polyAppend (hd.comp polyDelimit) hm)
+  have hpos : IsPolyTime positive :=
+    (polyBlocks _ _ _).comp (isPolyTime_dup.comp (isPolyTime_heads fun b _ => !b))
+  have hacc : IsPolyTime accept :=
+    IsPolyTime.combine Bool.and
+      (IsPolyTime.combine Bool.and polyUndelimitIsSome
+        ((polyField false true).comp polyUndelimitIsSome))
+      ((polyAppend (polyField true false)
+        (polyAppend (hm.comp polyDelimit) (hd.comp polyDelimit))).comp hpos)
+  exact polyAppend ((polyAppend (polyField true false)
+    ((hacc.comp isPolyTime_singleton).comp (polyScan _ _ _))).comp polyDelimit)
+    (polyAppend (hd.comp polyDelimit) hm)
 
-private theorem scan_seen (fin : Bool → List Bool) :
-    ∀ l : List Bool, scan (fun (_ : Bool) _ => (true, [])) fin true l = fin true
-  | [] => rfl
-  | _ :: l => by simpa [scan] using scan_seen fin l
-
-private theorem flagNonempty_eq (l : List Bool) :
-    flagNonempty l = if l = [] then [] else [true] := by
-  cases l with
-  | nil => rfl
-  | cons b l =>
-    rw [ite_eq_right (List.cons_ne_nil b l)]
-    exact scan_seen _ l
-
-private theorem flagEmpty_eq (l : List Bool) : flagEmpty l = if l = [] then [true] else [] := by
-  cases l with
-  | nil => rfl
-  | cons b l =>
-    rw [ite_eq_right (List.cons_ne_nil b l)]
-    exact scan_seen _ l
-
-private theorem marks_eq_nil_iff (ps : List (List Bool)) :
-    blocks [] (fun _ => []) (fun last => if last.isNone then [true] else [])
-        (ps.map delimit).flatten = [] ↔ ∀ p ∈ ps, p ≠ [] := by
-  induction ps with
-  | nil => simp
-  | cons p ps ih =>
-    rw [List.map_cons, List.flatten_cons, blocks_frame]
-    cases p <;> simp_all
-
--- A frame list is empty or ends with `false`, so a payload ending in `true` is not one.
-private theorem bitDecode_append_true (y : List Bool) :
-    bitDecode (α := List ℕ) (y ++ [true]) = none := by
-  have hend : ∀ qs : List (List Bool),
-      (qs.map delimit).flatten = [] ∨ ∃ z, (qs.map delimit).flatten = z ++ [false] := by
-    have hdel : ∀ p : List Bool, ∃ w, delimit p = w ++ [false] := by
-      intro p
-      induction p with
-      | nil => exact ⟨[], rfl⟩
-      | cons b p ih =>
-        obtain ⟨w, hw⟩ := ih
-        exact ⟨true :: b :: w, by simp [delimit, hw]⟩
-    intro qs
-    induction qs with
-    | nil => exact Or.inl rfl
-    | cons q qs ih =>
-      obtain ⟨w, hw⟩ := hdel q
-      refine Or.inr ?_
-      rcases ih with h | ⟨z, hz⟩
-      · exact ⟨w, by simp [hw, h]⟩
-      · exact ⟨delimit q ++ z, by simp [hz]⟩
-  change (undelimitBlocks (y ++ [true])).bind (·.mapM (bitDecode (α := ℕ))) = none
-  cases h : undelimitBlocks (y ++ [true]) with
-  | none => rfl
-  | some qs =>
-    exfalso
-    have hq := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound h
-    rcases hend qs with h0 | ⟨z, hz⟩
-    · rw [h0] at hq
-      simp at hq
-    · rw [hz] at hq
-      simpa using (List.append_inj' hq rfl).2
+private theorem flagFalse_singleton (b : Bool) : flagFalse [b] = if b then [] else [true] := by
+  cases b <;> rfl
 
 -- A decoded list of numbers is the list of the numbers of its frames.
 private theorem eq_frames_of_bitDecode {A : List Bool} {ls : List ℕ}
@@ -442,15 +373,7 @@ private theorem eq_frames_of_bitDecode {A : List Bool} {ls : List ℕ}
   change (undelimitBlocks A).bind (·.mapM (bitDecode (α := ℕ))) = some ls at h
   obtain ⟨ps, hps, has⟩ := Option.bind_eq_some_iff.mp h
   refine ⟨ps, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hps, ?_⟩
-  have hmap : ∀ qs : List (List Bool),
-      qs.mapM (bitDecode (α := ℕ)) = some (qs.map decodeNat) := by
-    intro qs
-    induction qs with
-    | nil => rfl
-    | cons q qs ih =>
-      simp only [List.mapM_cons, ih, List.map_cons]
-      rfl
-  rw [hmap] at has
+  rw [Cslib.Complexity.PolynomialEncoding.mapM_decode_nat] at has
   exact (Option.some.inj has).symm
 
 -- The decoder of instances `(lengths, a, b)`, on three frames.
@@ -476,64 +399,51 @@ private theorem eq_triple_of_bitDecode {x : List Bool} {i : List ℕ × ℕ × �
   rw [(Cslib.CookLevin.undelimit_eq_some_iff _ _ _).1 hu]
   exact congrArg (delimit A ++ ·) ((Cslib.CookLevin.undelimit_eq_some_iff _ _ _).1 hu')
 
-private theorem fields_triple (A B C : List Bool) :
-    lsOf (delimit A ++ (delimit B ++ C)) = A ∧ mOf (delimit A ++ (delimit B ++ C)) = B ∧
-      dOf (delimit A ++ (delimit B ++ C)) = C ∧ twoFrames (delimit A ++ (delimit B ++ C)) := by
-  simp [lsOf, mOf, dOf, restOf, twoFrames, field_delimit]
+private theorem restOf_triple (A B C : List Bool) :
+    restOf (delimit A ++ (delimit B ++ C)) = delimit B ++ C := by
+  simp [restOf, field_delimit]
 
-private theorem lengths_pos_iff (ps : List (List Bool)) :
-    (∀ l ∈ ps.map decodeNat, 0 < l) ↔ ∀ p ∈ ps, p ≠ [] := by
-  simp only [List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂,
-    Nat.pos_iff_ne_zero, ne_eq, FlowShopScheduling.decodeNat_eq_zero_iff]
+private theorem fields_triple (A B C : List Bool) :
+    field true false (delimit A ++ (delimit B ++ C)) = A ∧
+      field true false (restOf (delimit A ++ (delimit B ++ C))) = B ∧
+      dOf (delimit A ++ (delimit B ++ C)) = C := by
+  simp [dOf, restOf, field_delimit]
+
+-- On three frames whose first payload is a sequence of frames, `accept` tests that every
+-- payload is nonempty.
+private theorem accept_triple (ps : List (List Bool)) (B C : List Bool) :
+    accept (delimit (ps.map delimit).flatten ++ (delimit B ++ C)) = true ↔
+      (∀ p ∈ ps, p ≠ []) ∧ B ≠ [] ∧ C ≠ [] := by
+  have hcat : (ps.map delimit).flatten ++ (delimit B ++ delimit C) =
+      EqualCardinalityPartition.frames (ps ++ [B, C]) := by
+    simp [EqualCardinalityPartition.frames]
+  obtain ⟨hA, hB, hC⟩ := fields_triple (ps.map delimit).flatten B C
+  rw [accept, hA, hB, hC, restOf_triple, undelimit_delimit, undelimit_delimit, hcat]
+  simp only [Option.isSome_some, Bool.true_and, positive_frames, List.mem_append, List.mem_cons,
+    List.not_mem_nil, or_false]
+  constructor
+  · intro h
+    exact ⟨fun p hp => h p (Or.inl hp), h B (Or.inr (Or.inl rfl)), h C (Or.inr (Or.inr rfl))⟩
+  · rintro ⟨hps, hB, hC⟩ p (hp | rfl | rfl)
+    exacts [hps p hp, hB, hC]
+
+-- The well-formed instances are those whose payloads are all nonempty.
+private theorem wellFormed_iff (ps : List (List Bool)) (B C : List Bool) :
+    WellFormed (ps.map decodeNat, decodeNat B, decodeNat C) ↔
+      (∀ p ∈ ps, p ≠ []) ∧ B ≠ [] ∧ C ≠ [] := by
+  simp only [WellFormed, List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂,
+    decodeNat_pos_iff]
 
 private theorem multiprocessorSchedulingDec_eq (x : List Bool) :
     multiprocessorSchedulingDec x = BinPacking.binPackingDec (toBinPacking x) := by
   classical
-  -- a poisoned lengths frame does not decode
-  have hpois : badMarks x ≠ [] → BinPacking.binPackingDec (toBinPacking x) = false := by
-    intro hne
-    rw [toBinPacking, flagNonempty_eq, ite_eq_right hne]
-    simp [BinPacking.binPackingDec, bitDecode_triple, bitDecode_append_true]
-  by_cases hbad : badMarks x = []
-  · simp only [badMarks, List.append_eq_nil_iff, flagEmpty_eq] at hbad
-    obtain ⟨htwo, hmarks, hm, hd⟩ := hbad
-    have htwo' : twoFrames x = true := by
-      cases h : twoFrames x
-      · rw [h] at htwo
-        exact absurd htwo (by decide)
-      · rfl
-    simp only [twoFrames, Bool.and_eq_true, Option.isSome_iff_exists] at htwo'
-    obtain ⟨⟨⟨A, R⟩, hu⟩, ⟨⟨B, C⟩, hu'⟩⟩ := htwo'
-    have hx : x = delimit A ++ R := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).1 hu
-    have hR : restOf x = R := by simp [restOf, hx, field_delimit]
-    rw [hR] at hu'
-    have hR' : R = delimit B ++ C := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).1 hu'
-    subst hx hR'
-    obtain ⟨hA, hB, hC, -⟩ := fields_triple A B C
-    rw [hA] at hmarks
-    rw [hB] at hm
-    rw [hC] at hd
-    have hB0 : B ≠ [] := fun h => by simp [h] at hm
-    have hC0 : C ≠ [] := fun h => by simp [h] at hd
-    have hflag : flagNonempty (badMarks (delimit A ++ (delimit B ++ C))) = [] := by
-      rw [flagNonempty_eq, ite_eq_left]
-      simp only [badMarks, fields_triple, flagEmpty_eq, ite_eq_right hB0, ite_eq_right hC0, hmarks]
-      rfl
-    delta multiprocessorSchedulingDec
-    rw [toBinPacking, hflag, List.append_nil, hA, hB, hC]
-    simp only [BinPacking.binPackingDec, bitDecode_triple]
-    cases hdec : bitDecode (α := List ℕ) A with
-    | none => rfl
-    | some ls =>
-      obtain ⟨ps, rfl, rfl⟩ := eq_frames_of_bitDecode hdec
-      have hwf : WellFormed (ps.map decodeNat, decodeNat B, decodeNat C) := by
-        refine ⟨(lengths_pos_iff ps).2 ((marks_eq_nil_iff ps).1 hmarks), ?_, ?_⟩
-        · exact Nat.pos_of_ne_zero fun h => hB0 ((FlowShopScheduling.decodeNat_eq_zero_iff B).1 h)
-        · exact Nat.pos_of_ne_zero fun h => hC0 ((FlowShopScheduling.decodeNat_eq_zero_iff C).1 h)
-      simp only [Option.map_some]
-      rw [Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq, and_iff_right hwf]
-      exact feasible_iff_binPackingFeasible _ _ hwf.2.1
-  · rw [hpois hbad]
+  cases hacc : accept x with
+  | false =>
+    -- the poisoned lengths frame does not decode, and the input is not a well-formed instance
+    have hrhs : BinPacking.binPackingDec (toBinPacking x) = false := by
+      rw [toBinPacking, hacc, flagFalse_singleton]
+      simp [BinPacking.binPackingDec, bitDecode_triple, decode_append_true]
+    rw [hrhs]
     delta multiprocessorSchedulingDec
     cases hdec : bitDecode (α := MultiprocessorSchedulingInstance) x with
     | none => rfl
@@ -543,17 +453,36 @@ private theorem multiprocessorSchedulingDec_eq (x : List Bool) :
       obtain ⟨ls, hls, rfl⟩ := Option.map_eq_some_iff.mp hdec
       obtain ⟨ps, rfl, rfl⟩ := eq_frames_of_bitDecode hls
       rw [decide_eq_false_iff_not]
-      rintro ⟨⟨hpos, hm, hd⟩, -⟩
-      apply hbad
-      obtain ⟨hA, hB, hC, htwo⟩ := fields_triple ((ps.map delimit).flatten) B C
-      simp only [badMarks, hA, hB, hC, htwo, flagEmpty_eq]
-      rw [(marks_eq_nil_iff ps).2 ((lengths_pos_iff ps).1 hpos)]
-      have hB0 : B ≠ [] := fun h =>
-        absurd ((FlowShopScheduling.decodeNat_eq_zero_iff B).2 h) (Nat.pos_iff_ne_zero.mp hm)
-      have hC0 : C ≠ [] := fun h =>
-        absurd ((FlowShopScheduling.decodeNat_eq_zero_iff C).2 h) (Nat.pos_iff_ne_zero.mp hd)
-      simp [hB0, hC0]
-      rfl
+      rintro ⟨hwf, -⟩
+      rw [(accept_triple ps B C).2 ((wellFormed_iff ps B C).1 hwf)] at hacc
+      exact absurd hacc (by decide)
+  | true =>
+    have h1 : (undelimit x).isSome = true := by
+      simp only [accept, Bool.and_eq_true] at hacc
+      exact hacc.1.1
+    have h2 : (undelimit (restOf x)).isSome = true := by
+      simp only [accept, Bool.and_eq_true] at hacc
+      exact hacc.1.2
+    obtain ⟨⟨A, R⟩, hu⟩ := Option.isSome_iff_exists.mp h1
+    have hx : x = delimit A ++ R := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).1 hu
+    have hR : restOf x = R := by simp [restOf, hx, field_delimit]
+    rw [hR] at h2
+    obtain ⟨⟨B, C⟩, hu'⟩ := Option.isSome_iff_exists.mp h2
+    have hR' : R = delimit B ++ C := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).1 hu'
+    subst hx hR'
+    obtain ⟨hA, hB, hC⟩ := fields_triple A B C
+    rw [toBinPacking, hacc, flagFalse_singleton, hA, hB, hC]
+    simp only [↓reduceIte, List.append_nil]
+    delta multiprocessorSchedulingDec
+    simp only [BinPacking.binPackingDec, bitDecode_triple]
+    cases hdec : bitDecode (α := List ℕ) A with
+    | none => rfl
+    | some ls =>
+      obtain ⟨ps, rfl, rfl⟩ := eq_frames_of_bitDecode hdec
+      have hwf := (wellFormed_iff ps B C).2 ((accept_triple ps B C).1 hacc)
+      simp only [Option.map_some]
+      rw [Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq, and_iff_right hwf]
+      exact feasible_iff_binPackingFeasible _ _ hwf.2.1
 
 /-- **MULTIPROCESSOR SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
