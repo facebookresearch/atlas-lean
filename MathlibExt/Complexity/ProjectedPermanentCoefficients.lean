@@ -31,7 +31,8 @@ noncomputable def table {I : Type*} (live mark : I → I → Bool) : Matrix I I 
   fun i j => if live i j then X^(mark i j).toNat else 0
 
 /-- **The coefficient counts surviving matchings of the specified marked size.**
-Select one row in each column according to a permutation. Its term vanishes if any selected
+In a finite square table, select one row in each column according to a permutation. Its term
+vanishes if any selected
 position was deleted. Otherwise its exponent is exactly the number of marked positions
 selected, even when the same variable occurred many times. Matchings of equal exponent
 are counted separately in the coefficient, including the empty matching in dimension zero.
