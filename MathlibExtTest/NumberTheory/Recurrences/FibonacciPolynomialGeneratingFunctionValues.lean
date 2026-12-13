@@ -99,7 +99,7 @@ example :
       (1 - (4 : RatFunc ℚ) * RatFunc.X * (-RatFunc.X) -
         (2 : RatFunc ℚ) * (-RatFunc.X) ^ 2) = ι P := by
   apply (lucasPolyGenFun_mem_intPoly_iff (a := 4) (b := 2)
-    (by decide) (by decide) (by decide) (-RatFunc.X)).2
+    (by decide) (by decide) (-RatFunc.X)).2
   refine Or.inl ⟨0, Or.inr (Or.inr ?_)⟩
   have h4 : (ι (C ((4 : ℕ) : ℤ) * X) : RatFunc ℚ) = 4 * RatFunc.X := by
     rw [Nat.cast_ofNat, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_X, eq_intCast,
@@ -122,7 +122,7 @@ example :
         (1 : RatFunc ℚ) = -ι (𝔽[4, 2] (i + 1)) / ((2 : RatFunc ℚ) * ι (𝔽[4, 2] i))) := by
   intro h
   obtain ⟨P, hP⟩ := (lucasPolyGenFun_mem_intPoly_iff (a := 4) (b := 2)
-    (by decide) (by decide) (by decide) 1).2 h
+    (by decide) (by decide) 1).2 h
   have hden : 1 - ((4 : ℕ) : RatFunc ℚ) * RatFunc.X * 1 - ((2 : ℕ) : RatFunc ℚ) * 1 ^ 2 =
       -(4 * RatFunc.X + 1) := by ring
   rw [hden] at hP

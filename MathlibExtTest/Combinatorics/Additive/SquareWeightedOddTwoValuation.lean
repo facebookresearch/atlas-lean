@@ -87,4 +87,4 @@ example : weightedDavenport (zmodWeightReps (squareSet 8)) (ZMod 8) = 2 ∧
   have h : (8 : ℕ).factorization 2 = 3 := by
     rw [show 8 = 2 ^ 3 by decide, Nat.Prime.factorization_pow Nat.prime_two]
     simp
-  exact (squareSet_constants_odd_twoValuation 8 (by decide) ⟨4, rfl⟩ (h ▸ ⟨1, rfl⟩)).2
+  exact (squareSet_constants_odd_twoValuation 8 ⟨4, rfl⟩ (h ▸ ⟨1, rfl⟩)).2

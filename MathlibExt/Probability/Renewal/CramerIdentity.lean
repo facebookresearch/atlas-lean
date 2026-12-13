@@ -345,20 +345,40 @@ theorem hasSum_ladderLaw_mul_exp_of_integral_neg {P : Measure Ω} [IsProbability
   simp
 
 /-- **Ladder-height limit from the Cramér root** (Cramér–Lundberg / Karlin–Dembo). For i.i.d.
-integer scores `X` that are not almost surely `0`, if `θ > 0` solves `𝔼 e^{θ X} = 1`, the
-ladder support is aperiodic and the tilted ladder mean `μ = ∑ j g j e^{θ j}` is finite, then
+integer scores `X`, if `θ > 0` solves `𝔼 e^{θ X} = 1`, the ladder support is aperiodic and the
+weighted ladder sum `μ = ∑ j, j * g j * e^{θ j}` is finite, then
 `e^{θ k} P(M > k) → (1 - P(M > 0)) / ((e^θ - 1) μ)`. This is
 `tendsto_exp_mul_maxTail_scoreWalk` with its Cramér hypothesis discharged by
 `hasSum_ladderLaw_mul_exp`. -/
 theorem tendsto_exp_mul_maxTail_scoreWalk_of_mgf {P : Measure Ω} [IsProbabilityMeasure P]
     {X : ℕ → Ω → ℤ} (hmeas : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
     (hid : ∀ i, IdentDistrib (X i) (X 0) P P) {θ μ : ℝ} (hθ : 0 < θ)
-    (hmgf : mgf (fun ω => (X 0 ω : ℝ)) P θ = 1) (hX : ¬ ∀ᵐ ω ∂P, X 0 ω = 0)
+    (hmgf : mgf (fun ω => (X 0 ω : ℝ)) P θ = 1)
     (haper : Nat.setGcd {k | 0 < ladderLaw P X k} = 1)
     (hmean : HasSum (fun k : ℕ => (k : ℝ) * (ladderLaw P X k * Real.exp (θ * k))) μ) :
     Tendsto (fun k : ℕ => Real.exp (θ * k) * maxTail P X k) atTop
-      (𝓝 ((1 - maxTail P X 0) / ((Real.exp θ - 1) * μ))) :=
-  tendsto_exp_mul_maxTail_scoreWalk hmeas hind hid hθ
+      (𝓝 ((1 - maxTail P X 0) / ((Real.exp θ - 1) * μ))) := by
+  have hX : ¬ ∀ᵐ ω ∂P, X 0 ω = 0 := by
+    intro hzero
+    have hall : ∀ᵐ ω ∂P, ∀ i, X i ω = 0 := ae_all_iff.2 fun i => by
+      have hi := (hid i).symm.ae_mem_snd (t := ({0} : Set ℤ))
+        MeasurableSet.of_discrete (by simpa only [Set.mem_singleton_iff] using hzero)
+      simpa only [Set.mem_singleton_iff] using hi
+    have hmass (k : ℕ) : ladderLaw P X k = 0 := by
+      have hnull (n : ℕ) : P (ladderEvent X n k) = 0 := by
+        refine measure_mono_null (t := {ω | ¬ ∀ i, X i ω = 0}) ?_ (ae_iff.1 hall)
+        intro ω hω hωzero
+        obtain ⟨hpos, -, -⟩ := hω
+        simp [scoreWalk, hωzero] at hpos
+      rw [ladderLaw, measure_iUnion_null hnull, ENNReal.toReal_zero]
+    have hsupport : {k | 0 < ladderLaw P X k} = ∅ := by
+      ext k
+      simp [hmass k]
+    have hgcd : Nat.setGcd (∅ : Set ℕ) = 0 :=
+      Nat.setGcd_eq_zero_iff.mpr (Set.empty_subset _)
+    rw [hsupport] at haper
+    exact zero_ne_one (hgcd.symm.trans haper)
+  exact tendsto_exp_mul_maxTail_scoreWalk hmeas hind hid hθ
     (hasSum_ladderLaw_mul_exp hmeas hind hid hθ hmgf hX) haper hmean
 
 end MathlibExt.Probability.Renewal

@@ -31,8 +31,9 @@ the consecutive constant for the nonzero squares equal $2$.
 
 namespace MetaMathlibExt
 
-/-- **Square-weighted constants of numbers with odd $2$-adic valuation.** Let $n$ be a positive
-even natural number whose $2$-adic valuation $v_2(n)$ is odd, and let $S(n)$ be the set of
+/-- **Square-weighted constants of numbers with odd $2$-adic valuation.** Let $n$ be an even
+natural number for which the exponent of $2$ in its prime factorization is odd, taking that
+exponent to be $0$ at $n=0$. Thus $n>0$. Let $S(n)$ be the set of
 nonzero squares in $\mathbb{Z}_n$. Then the $S(n)$-weighted Davenport constant of
 $\mathbb{Z}_n$, with weights the representatives in $\{0, \dots, n - 1\}$ of the elements of
 $S(n)$, equals $2$. Moreover, some positive length $k$ forces every sequence of length $k$ in
@@ -41,12 +42,17 @@ least such length, the consecutive constant $C_{S(n)}$, equals $2$.
 
 Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
 Sequences 27 (2024), Article 24.6.6, Corollary 24. -/
-public theorem squareSet_constants_odd_twoValuation (n : ℕ) (hn : 0 < n)
+public theorem squareSet_constants_odd_twoValuation (n : ℕ)
     (hnEven : Even n) (hvalOdd : Odd (n.factorization 2)) :
     (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
       weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 2 ∧
       weightedConsecutiveConstant n (squareSet n) = 2 := by
   classical
+  have hn : 0 < n := by
+    apply Nat.pos_of_ne_zero
+    intro h
+    exact Nat.not_odd_zero
+      (by simpa only [h, Nat.factorization_zero, Finsupp.zero_apply] using hvalOdd)
   let : NeZero n := ⟨hn.ne'⟩
   have hn₂ : 2 ≤ n := by obtain ⟨k, hk⟩ := hnEven; omega
   obtain ⟨j, hj⟩ : ∃ j : ℕ, n.factorization 2 = 2 * j + 1 := hvalOdd

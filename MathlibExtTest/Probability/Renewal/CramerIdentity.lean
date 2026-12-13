@@ -154,6 +154,19 @@ example : ladderLaw walkP (fun i ω => ω i) 1 = 1 / 2 ∧
   refine ⟨hg1, ?_⟩
   rw [← tsum_ladderLaw h1 h2 h3, tsum_eq_single 1 hzero, hg1]
 
+/-! ### Tail limit API -/
+
+-- The ladder span replaces a separate nondegeneracy argument at this call site.
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → ℤ} (hmeas : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
+    (hid : ∀ i, IdentDistrib (X i) (X 0) P P) {θ μ : ℝ} (hθ : 0 < θ)
+    (hmgf : mgf (fun ω => (X 0 ω : ℝ)) P θ = 1)
+    (haper : Nat.setGcd {k | 0 < ladderLaw P X k} = 1)
+    (hmean : HasSum (fun k : ℕ => (k : ℝ) * (ladderLaw P X k * Real.exp (θ * k))) μ) :
+    Tendsto (fun k : ℕ => Real.exp (θ * k) * maxTail P X k) atTop
+      (𝓝 ((1 - maxTail P X 0) / ((Real.exp θ - 1) * μ))) :=
+  tendsto_exp_mul_maxTail_scoreWalk_of_mgf hmeas hind hid hθ hmgf haper hmean
+
 /-! ### Boundary cases -/
 
 /-- Boundary (`θ = 0`): every law has `𝔼 e^{0 · X} = 1`, but the identity fails at `θ = 0`

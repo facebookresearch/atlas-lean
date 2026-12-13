@@ -390,7 +390,7 @@ private theorem approximation_bound (α : LaurentSeries (ZMod 2))
       intro hpow
       have h := lasjaunias_partialQuotient_bound
         (0 : Polynomial (ZMod 2)) Polynomial.X Polynomial.X 1
-        (by simp) Polynomial.X_ne_zero α hα hfix' n P Q hPQ hQ hconv
+        Polynomial.X_ne_zero α hα hfix' n P Q hPQ hQ hconv
         (by simpa [polyToLaurentInv_zero, div_zero, zero_div, sub_zero, hao] using hfrac)
         (by simpa [R, S, g, CharTwo.sub_eq_add, CharTwo.neg_eq] using hpow)
       simpa [hb, hd, R, S, g, CharTwo.sub_eq_add, CharTwo.neg_eq, ← pow_two] using h

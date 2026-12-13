@@ -580,8 +580,9 @@ private theorem mobius_order_second_aux [Fintype K] (A B C D : Polynomial K)
   ring
 
 /-- **Degree identities at convergents of a Möbius–Frobenius fixed point.** Let $K$ be a finite
-field with $q$ elements, let $A, B, C, D \in K[x]$ with $\Delta = AD - BC \ne 0$ and $C \ne 0$,
+field with $q$ elements, let $A, B, C, D \in K[x]$ with $C \ne 0$,
 and let $\alpha \in K((x^{-1}))$ be irrational with $\alpha = (A \alpha^q + B) / (C \alpha^q + D)$.
+The fixed-point equation and irrationality force $\Delta = AD - BC \ne 0$.
 Let $b_0, b_1, \dots$ be the partial quotients of $\alpha$ and $P_n / Q_n$ its convergents, where
 $P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$, $P_{n+1} = b_{n+1} P_n + P_{n-1}$ and
 $Q_{n+1} = b_{n+1} Q_n + Q_{n-1}$. For a Laurent series $y = \sum_m c_m x^{-m}$ let $v(y)$ be its
@@ -598,7 +599,7 @@ Source: Tuangrat Chaichana, Natthaphong Chitmung, and Vichian Laohakosol, *Certa
 Formal Laurent Series with Bounded Partial Quotients*, INTEGERS 26 (2026), Article A57,
 Lemma 7, (3.7) and (3.8) (`integers-2026-A57-lem-7`). -/
 public theorem laurentMobius_order_identities [Fintype K] (A B C D : Polynomial K)
-    (hΔ : A * D - B * C ≠ 0) (hC : C ≠ 0) (α : LaurentSeries K) (hα : LaurentIsIrrational α)
+    (hC : C ≠ 0) (α : LaurentSeries K) (hα : LaurentIsIrrational α)
     (hfix : α = (polyToLaurentInv A * α ^ Fintype.card K + polyToLaurentInv B) /
       (polyToLaurentInv C * α ^ Fintype.card K + polyToLaurentInv D))
     (n : ℕ) (P Q : Polynomial K) (hPQ : IsCoprime P Q) (hQ : Q ≠ 0)
@@ -618,6 +619,21 @@ public theorem laurentMobius_order_identities [Fintype K] (A B C D : Polynomial 
             (A * D - B * C).natDegree -
             Fintype.card K * (laurentPartialQuotient α (n + 1)).order)
     := by
+  have hΔ : A * D - B * C ≠ 0 := by
+    intro hzero
+    have hden := laurentMobius_den_ne_zero A B C D α hα hfix
+    let e : Polynomial K →ₐ[K] LaurentSeries K := Polynomial.aeval (laurentInvVar K)
+    let q := Fintype.card K
+    change α = (e A * α ^ q + e B) / (e C * α ^ q + e D) at hfix
+    change e C * α ^ q + e D ≠ 0 at hden
+    have hcross := (eq_div_iff hden).mp hfix
+    have hdet : (e A - e C * α) * (e C * α ^ q + e D) = e (A * D - B * C) := by
+      simp only [map_sub, map_mul]
+      linear_combination -e C * hcross
+    rw [hzero, map_zero] at hdet
+    apply hα A C hC
+    change e C * α = e A
+    exact (sub_eq_zero.mp ((mul_eq_zero_iff_right hden).mp hdet)).symm
   constructor
   · intro hclose
     exact mobius_order_first_aux A B C D hΔ hC α hα hfix n P Q hPQ hQ hconv hclose

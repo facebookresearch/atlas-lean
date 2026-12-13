@@ -365,7 +365,6 @@ theorem hasLaplace_matrixExp (A : Matrix n n ℂ) {M α : ℝ}
   let F (t : ℝ) := NormedSpace.exp (t • A)
   have hF : Continuous F := continuous_matrixExp_smul A
   let M' := max M (‖A‖ * M)
-  have hM' : 0 ≤ M' := (nonneg_of_norm_le_exp_on_nonneg hA).trans (le_max_left _ _)
   have hbounds (t : ℝ) (ht : 0 ≤ t) :
       ‖F t‖ ≤ M' * Real.exp (α * t) ∧ ‖A * F t‖ ≤ M' * Real.exp (α * t) := by
     refine ⟨(hA t ht).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_nonneg _)), ?_⟩
@@ -376,7 +375,7 @@ theorem hasLaplace_matrixExp (A : Matrix n n ℂ) {M α : ℝ}
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_nonneg _)
   have hder (t : ℝ) : HasDerivAt F (A * F t) t := hasDerivAt_exp_smul_const' A t
   obtain ⟨hc, _, hid⟩ := laplace_deriv_of_norm_le_exp F (fun t ↦ A * F t)
-    (fun t _ ↦ (hder t).hasDerivWithinAt) (continuous_const.mul hF).continuousOn hM' hbounds hs
+    (fun t _ ↦ (hder t).hasDerivWithinAt) (continuous_const.mul hF).continuousOn hbounds hs
   have hm : laplace (fun t ↦ A * F t) s = A * laplace F s :=
     (hasLaplace_map (ContinuousLinearMap.mul ℂ (Matrix n n ℂ) A)
       (show HasLaplace F s (laplace F s) from ⟨hc, rfl⟩)).2

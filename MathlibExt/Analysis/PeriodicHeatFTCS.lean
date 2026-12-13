@@ -122,10 +122,11 @@ private lemma update_mulVec (N : ℕ) [NeZero N] (r : ℝ) (v : ZMod N → ℂ)
 
 /-- The forward-time central-space scheme for `u_t = u_xx` on the `2π`-periodic
 circle: with `N ≥ 2`, spatial spacing `Δx = 2π / N`, a positive time step `Δt`
-and mesh ratio `r = Δt / Δx² > 0`, arbitrary complex initial grid values admit
+and mesh ratio `r = Δt / Δx²`, arbitrary complex initial grid values admit
 an evolution satisfying both three-point stencil formulas and the update
-`uⁿ⁺¹ = Sᵣ uⁿ`. Here `Sᵣ = I + r D₂` is real symmetric and circulant, and `D₂`
-acts by the periodic second difference. Grid positions are taken modulo `2π`.
+`uⁿ⁺¹ = Sᵣ uⁿ`. The mesh ratio is positive since `Δt > 0` and `Δx > 0`.
+Here `Sᵣ = I + r D₂` is real symmetric and circulant, and `D₂` acts by the
+periodic second difference. Grid positions are taken modulo `2π`.
 The supremum norm of a grid vector is the maximum of its component magnitudes.
 
 Sources: R. J. LeVeque, *Finite Difference Methods for Ordinary and Partial
@@ -134,7 +135,7 @@ https://doi.org/10.1137/1.9780898717839; J. C. Strikwerda, *Finite Difference
 Schemes and Partial Differential Equations*, 2nd ed., SIAM, 2004, §6.3,
 pp. 139–142, https://doi.org/10.1137/1.9780898717938. -/
 public theorem periodic_heat_ftcs (N : ℕ) (hN : 2 ≤ N)
-    (Δt r : ℝ) (hΔt : 0 < Δt) (hr : 0 < r)
+    (Δt r : ℝ) (hΔt : 0 < Δt)
     (hRatio : r = Δt / spatialStep N ^ 2) (u₀ : ZMod N → ℂ) :
     letI : NeZero N := ⟨Nat.ne_of_gt (lt_of_lt_of_le (by decide : 0 < 2) hN)⟩
     (∀ k : ℤ, gridPoint N (k : ZMod N) =
@@ -155,10 +156,13 @@ public theorem periodic_heat_ftcs (N : ℕ) (hN : 2 ≤ N)
           (1 - 2 * (r : ℂ)) * u n j + (r : ℂ) * u n (j + 1)) ∧
       (∀ n : ℕ, u (n + 1) =
         (updateMatrix N r).map (fun a : ℝ => (a : ℂ)) *ᵥ u n) := by
-  have _hΔt := hΔt
-  have _hr := hr
-  have _hRatio := hRatio
-  let : NeZero N := ⟨Nat.ne_of_gt (lt_of_lt_of_le (by decide : 0 < 2) hN)⟩
+  have hNpos : 0 < N := lt_of_lt_of_le (by decide : 0 < 2) hN
+  have _hr : 0 < r := by
+    have hx : 0 < spatialStep N :=
+      div_pos (mul_pos two_pos Real.pi_pos) (Nat.cast_pos.mpr hNpos)
+    rw [hRatio]
+    exact div_pos hΔt (sq_pos_of_pos hx)
+  let : NeZero N := ⟨Nat.ne_of_gt hNpos⟩
   refine ⟨gridPoint_intCast N, secondDifference_mulVec N, update_isSymm N r,
     update_circulant N r, ?_, ?_⟩
   · intro v

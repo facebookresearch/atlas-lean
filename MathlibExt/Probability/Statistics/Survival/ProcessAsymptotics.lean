@@ -379,6 +379,62 @@ theorem hasLaw_timeChangedBrownian {τ : ℝ} {B : ℝ≥0 → Ω' → ℝ} (hB 
     HasLaw (fun ω' => Z ω' t) (gaussianReal 0 (σsq t)) P' :=
   (hB.hasLaw_eval (σsq t)).congr (by filter_upwards [hZB] with ω h using h t)
 
+/-- Dense evaluations determine the Borel σ-algebra of these continuous paths, so AE measurability
+of the evaluations suffices on the original measure. -/
+private theorem aemeasurable_continuousPath_of_eval {τ : ℝ} {μ : Measure Ω'}
+    {Z : Ω' → C(Set.Icc (0 : ℝ) τ, ℝ)}
+    (h : ∀ t : Set.Icc (0 : ℝ) τ, AEMeasurable (fun ω' => Z ω' t) μ) :
+    AEMeasurable Z μ := by
+  classical
+  let T := Set.Icc (0 : ℝ) τ
+  obtain ⟨s, hsc, hsd⟩ := TopologicalSpace.exists_countable_dense T
+  let _ : Countable s := hsc
+  let e (f : C(T, ℝ)) (t : s) : ℝ := f (t : T)
+  -- Write out the pullback rather than introducing a class-valued local that instance search
+  -- could select in place of the original Borel measurable space.
+  have hEval (t : T) : @Measurable C(T, ℝ) ℝ (MeasurableSpace.comap e MeasurableSpace.pi)
+      Real.measurableSpace (fun f => f t) := by
+    let _ : NeBot (𝓝[s] t) := mem_closure_iff_nhdsWithin_neBot.1 (hsd t)
+    let F (x : T) (f : C(T, ℝ)) : ℝ := if hx : x ∈ s then e f ⟨x, hx⟩ else 0
+    refine @measurable_of_tendsto_metrizable' C(T, ℝ) ℝ
+      (MeasurableSpace.comap e MeasurableSpace.pi) inferInstance inferInstance
+      Real.measurableSpace inferInstance T F (fun f => f t) (𝓝[s] t)
+      inferInstance inferInstance (fun x => ?_) ?_
+    · by_cases hx : x ∈ s
+      · simpa only [F, dite_eq_left hx, Function.comp_def] using
+          (measurable_pi_apply (X := fun _ : s => ℝ) ⟨x, hx⟩).comp
+            (comap_measurable (m := MeasurableSpace.pi) e)
+      · simp only [F, dite_eq_right hx]
+        exact measurable_const (mα := Real.measurableSpace)
+          (mβ := MeasurableSpace.comap e MeasurableSpace.pi)
+    · have hlim : Tendsto (fun x : T => fun f : C(T, ℝ) => f x) (𝓝[s] t)
+          (𝓝 fun f : C(T, ℝ) => f t) := by
+        rw [tendsto_pi_nhds]
+        exact fun f => (f.continuous.tendsto t).mono_left nhdsWithin_le_nhds
+      refine hlim.congr' ?_
+      filter_upwards [self_mem_nhdsWithin (a := t) (s := s)] with x hx
+      simp only [F, dite_eq_left hx, e]
+  have hm : (ContinuousMap.measurableSpace : MeasurableSpace C(T, ℝ)) =
+      MeasurableSpace.comap e MeasurableSpace.pi := by
+    apply le_antisymm
+    · rw [ContinuousMap.measurableSpace_eq_iSup_comap_eval (X := T) (Y := ℝ)]
+      exact iSup_le fun t => (hEval t).comap_le
+    · have he_meas : @Measurable C(T, ℝ) (s → ℝ) ContinuousMap.measurableSpace
+          MeasurableSpace.pi e := by
+        apply Measurable.of_eval
+        intro t
+        exact ContinuousMap.measurable_eval (Y := ℝ) (t : T)
+      exact he_meas.comap_le
+  have he : Function.Injective e := by
+    intro f g hfg
+    ext t
+    exact closure_minimal (t := {x | f x = g x}) (fun x hx => congrFun hfg ⟨x, hx⟩)
+      (isClosed_eq f.continuous g.continuous) (hsd t)
+  have hZ : @AEMeasurable Ω' C(T, ℝ) (MeasurableSpace.comap e MeasurableSpace.pi) _ Z μ :=
+    (aemeasurable_comap_iff (mγ := MeasurableSpace.pi) (g := e) (f := Z) he).2 <|
+      AEMeasurable.of_eval (f := e ∘ Z) fun t => h (t : T)
+  exact Eq.mpr (congrArg (fun m => @AEMeasurable Ω' C(T, ℝ) m _ Z μ) hm) hZ
+
 /-- **Nelson–Aalen limit in `D([0, τ])`, Skorokhod J1 topology, conditional on the martingale
 CLT.** This is not a Nelson–Aalen functional CLT: the martingale-CLT conclusions are hypotheses.
 
@@ -395,7 +451,8 @@ Hypotheses (the counting-process / martingale-CLT setup, taken explicitly):
   Nelson–Aalen martingale path `√n (Y⁻¹ • M)` (`naMartingalePath`), in the form consumed by
   `tendstoInDistribution_skorokhod_of_tight_of_fdd`: continuous companions `V n` with tight laws
   and finite-dimensional convergence to `Z`, uniformly close to the martingale path;
-* `hV`, `hZ`: each `V n` and the limit `Z` are almost everywhere measurable.
+* `hV`: each `V n` is almost everywhere measurable. The limit `Z` is almost everywhere measurable
+  by its continuity and the singleton cases of `hfdd`.
 
 Conclusion: the error path converges in distribution to `Z` in `D([0, τ])` with the J1 topology.
 
@@ -409,7 +466,7 @@ theorem tendstoInDistribution_naErrorPath {τ : ℝ} (hτ : 0 < τ) (K : ℕ →
     (hN : ∀ n k, Measurable (N n k)) (hY : ∀ n k, Measurable (Y n k))
     (hsupp : Tendsto (fun n => P.real {ω | ∃ i < K n, Y n (i + 1) ω = 0}) atTop (𝓝 0))
     (V : ℕ → Ω → C(Set.Icc (0 : ℝ) τ, ℝ)) (Z : Ω' → C(Set.Icc (0 : ℝ) τ, ℝ))
-    (hV : ∀ n, AEMeasurable (V n) P) (hZ : AEMeasurable Z P')
+    (hV : ∀ n, AEMeasurable (V n) P)
     (htight : IsTightMeasureSet (Set.range fun n => P.map (V n)))
     (hfdd : ∀ I : Finset (Set.Icc (0 : ℝ) τ),
       TendstoInDistribution (fun n ω => I.restrict (fun t => V n ω t)) atTop
@@ -419,6 +476,12 @@ theorem tendstoInDistribution_naErrorPath {τ : ℝ} (hτ : 0 < τ) (K : ℕ →
       ∀ n, ∀ ω ∉ A n, ∀ t, |naMartingalePath τ (K n) n (N n) (Y n) (α n) ω t - V n ω t| ≤ ε) :
     TendstoInDistribution (fun n => naErrorPath τ (K n) n (N n) (Y n) (α n)) atTop
       (fun ω' => SkorokhodSpace.ofContinuous (Z ω')) (fun _ => P) P' := by
+  classical
+  have hZ : AEMeasurable Z P' := by
+    apply aemeasurable_continuousPath_of_eval
+    intro t
+    simpa only [Finset.restrict] using
+      (hfdd {t}).aemeasurable_limit.eval (⟨t, Finset.mem_singleton_self t⟩ : ({t} : Finset _))
   have hM := tendstoInDistribution_skorokhod_of_tight_of_fdd hτ
     (fun n => naMartingalePath τ (K n) n (N n) (Y n) (α n)) V Z
     (fun n => (measurable_naMartingalePath τ (K n) n (α n) (hN n) (hY n)).aemeasurable)
@@ -438,8 +501,9 @@ theorem tendstoInDistribution_naErrorPath {τ : ℝ} (hτ : 0 < τ) (K : ℕ →
     exact bot_le
 
 /-- **Nelson–Aalen J1 limit with an explicit Gaussian-martingale limit (conditional).** Under the
-hypotheses of `tendstoInDistribution_naErrorPath` (which include the martingale-CLT inputs), if
-the limit `Z` is a continuous version of the time-changed Brownian motion `t ↦ B (σ² t)` (`hZB`,
+hypotheses of `tendstoInDistribution_naErrorPath` (which include the martingale-CLT inputs and
+imply AE measurability of `Z`), if the limit `Z` is a continuous version of the time-changed
+Brownian motion `t ↦ B (σ² t)` (`hZB`,
 `σ²` non-decreasing; the Nelson–Aalen identification `σ²(t) = ∫_0^t dΛ / y` is not proved here
 and enters only through `hfdd` and `hZB`), then
 * `√n (Â_n - (α_n - α_n(0))) → Z` in distribution in `D([0, τ])` with the J1 topology
@@ -451,7 +515,7 @@ theorem tendstoInDistribution_naErrorPath_timeChangedBrownian {τ : ℝ} (hτ : 
     (hN : ∀ n k, Measurable (N n k)) (hY : ∀ n k, Measurable (Y n k))
     (hsupp : Tendsto (fun n => P.real {ω | ∃ i < K n, Y n (i + 1) ω = 0}) atTop (𝓝 0))
     (V : ℕ → Ω → C(Set.Icc (0 : ℝ) τ, ℝ)) (Z : Ω' → C(Set.Icc (0 : ℝ) τ, ℝ))
-    (hV : ∀ n, AEMeasurable (V n) P) (hZ : AEMeasurable Z P')
+    (hV : ∀ n, AEMeasurable (V n) P)
     (htight : IsTightMeasureSet (Set.range fun n => P.map (V n)))
     (hfdd : ∀ I : Finset (Set.Icc (0 : ℝ) τ),
       TendstoInDistribution (fun n ω => I.restrict (fun t => V n ω t)) atTop
@@ -465,7 +529,7 @@ theorem tendstoInDistribution_naErrorPath_timeChangedBrownian {τ : ℝ} (hτ : 
         (fun ω' => SkorokhodSpace.ofContinuous (Z ω')) (fun _ => P) P' ∧
       (∀ s t, cov[fun ω' => Z ω' s, fun ω' => Z ω' t; P'] = σsq (min s t)) ∧
       ∀ t, HasLaw (fun ω' => Z ω' t) (gaussianReal 0 (σsq t)) P' :=
-  ⟨tendstoInDistribution_naErrorPath hτ K N Y α hN hY hsupp V Z hV hZ htight hfdd hjump,
+  ⟨tendstoInDistribution_naErrorPath hτ K N Y α hN hY hsupp V Z hV htight hfdd hjump,
     covariance_timeChangedBrownian hB.toIsPreBrownianReal hσ hZB,
     hasLaw_timeChangedBrownian hB.toIsPreBrownianReal hZB⟩
 

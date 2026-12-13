@@ -240,8 +240,9 @@ section LaurentContinuedFraction
 variable {K : Type*} [Field K]
 
 /-- **Lasjaunias's bound on the next partial quotient.** Let $\mathbb{F}_q$ be a finite field, let
-$A, B, C, D \in \mathbb{F}_q[x]$ with $\Delta = AD - BC \ne 0$ and $C \ne 0$, and let
+$A, B, C, D \in \mathbb{F}_q[x]$ with $C \ne 0$, and let
 $\alpha \in \mathbb{F}_q((x^{-1}))$ be irrational with $\alpha = (A\alpha^q + B)/(C\alpha^q + D)$.
+The fixed-point equation and irrationality force $\Delta = AD - BC \ne 0$.
 Write $|y| = |x|^{\deg y}$ for the absolute value on $\mathbb{F}_q((x^{-1}))$, where $\deg y$ is
 the largest exponent of $x$ occurring in $y \ne 0$, and write $P_n/Q_n$ for the convergents and
 $b_n$ for the partial quotients of $\alpha$. Let $n \ge 0$, let $P, Q \in \mathbb{F}_q[x]$ be
@@ -257,7 +258,7 @@ Formal Laurent Series with Bounded Partial Quotients*, INTEGERS 26 (2026), Artic
 Lemma 5 (quoting Lasjaunias, Lemma 1) (`integers-2026-A57-lem-5`). -/
 public theorem lasjaunias_partialQuotient_bound [Fintype K] [DecidableEq K]
     (A B C D : Polynomial K)
-    (hΔ : A * D - B * C ≠ 0) (hC : C ≠ 0) (α : LaurentSeries K) (hα : LaurentIsIrrational α)
+    (hC : C ≠ 0) (α : LaurentSeries K) (hα : LaurentIsIrrational α)
     (hfix : α = (polyToLaurentInv A * α ^ Fintype.card K + polyToLaurentInv B) /
       (polyToLaurentInv C * α ^ Fintype.card K + polyToLaurentInv D))
     (n : ℕ) (P Q : Polynomial K) (hPQ : IsCoprime P Q) (hQ : Q ≠ 0)
@@ -307,7 +308,7 @@ public theorem lasjaunias_partialQuotient_bound [Fintype K] [DecidableEq K]
     rw [mul_sub, ← mul_assoc, ← map_mul, hgs, ← map_mul, hgr]
   have hdeg : S.natDegree = g.natDegree + s.natDegree := by
     rw [← hgs, Polynomial.natDegree_mul hg hs]
-  have hord := (laurentMobius_order_identities A B C D hΔ hC α hα hfix
+  have hord := (laurentMobius_order_identities A B C D hC α hα hfix
     n P Q hPQ hQ hconv).1 hclose
   change (e S * α ^ Fintype.card K - e R).order =
     (S.natDegree : ℤ) - (A * D - B * C).natDegree -

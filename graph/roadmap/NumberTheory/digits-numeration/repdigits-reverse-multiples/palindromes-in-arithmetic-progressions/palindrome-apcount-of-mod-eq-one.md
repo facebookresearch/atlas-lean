@@ -1,10 +1,11 @@
 # Palindromes in residue classes modulo a divisor of the base minus one
 
 Let $b \ge 2$,
-$m \ge 1$ and $q \ge 1$ be natural numbers with $b \equiv 1 \pmod q$, and let $r$ be a natural
-number with $r < q$. Write $m = (a_k a_{k-1} \cdots a_0)_b$ in base $b$. Write $A_b(m, q, r)$ for
-the number of base-$b$ palindromes $n$ with $1 \le n \le m$ and $n \equiv r \pmod q$, $C_b(m)$
-for the palindromic half copy of $m$, $[P]$ for $1$ if $P$ holds and $0$ otherwise, and
+$m \ge 1$ and $q$ be natural numbers with $b \equiv 1 \pmod q$, and let $r$ be a natural
+number with $r < q$ (so $q \ge 1$). Write $m = (a_k a_{k-1} \cdots a_0)_b$ in base $b$. Write
+$A_b(m, q, r)$ for the number of base-$b$ palindromes $n$ with $1 \le n \le m$
+and $n \equiv r \pmod q$, $C_b(m)$ for the palindromic half copy of $m$,
+$[P]$ for $1$ if $P$ holds and $0$ otherwise, and
 $t \bmod d$ for the least nonnegative residue of an integer $t$ modulo a positive integer $d$.
 For $j \ge 0$ define integers $s_j$ and $r_j$ as follows. If $q$ is even and $2j \ne k$, let
 $s_j = a_{k-j} \bmod (q/2)$ and

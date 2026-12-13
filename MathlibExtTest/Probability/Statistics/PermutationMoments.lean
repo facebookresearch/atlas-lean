@@ -75,7 +75,7 @@ example : let P := uniformOn (Set.univ : Set (Equiv.Perm (Fin 4)))
   have neg : cross (fun i => -x i) (fun i => -x i) = cross x x := by simp [cross]
   have py : 0 < cross y y := by
     norm_num [cross, y, Fintype.expect_eq_sum_div_card, Fin.sum_univ_succ]
-  rw [(correlation_beta (by decide) x (fun i => -x i) y hx hn hy pos (neg ▸ pos) py).2.2,
+  rw [(correlation_beta x (fun i => -x i) y hx hn hy pos (neg ▸ pos) py).2.2,
     neg, Real.mul_self_sqrt pos.le]
   norm_num [cross, x, Fintype.expect_eq_sum_div_card, Fin.sum_univ_succ]
 

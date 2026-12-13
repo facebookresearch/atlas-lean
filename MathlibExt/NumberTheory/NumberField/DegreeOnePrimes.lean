@@ -37,18 +37,24 @@ namespace MetaMathlibExt.DegreeOnePrimes
 
 local notation "GQ" => AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ
 
-/-- Let `K` be a field over `ℚ` with `τ : K →ₐ[ℚ] ℚ̄`, `p` a prime, `𝔭` a maximal ideal of `ℤ̄` (the
-integral closure of `ℤ` in `ℚ̄`) with `𝔭 ∩ ℤ = pℤ`, and `σ` an arithmetic Frobenius element at `𝔭`
-with `σ (τ x) = τ x` for every `x ∈ K`. Then there is a surjective ring homomorphism
-`𝓞 K → ℤ/pℤ`. -/
+/-- Let `K` be a field over `ℚ` with `τ : K →ₐ[ℚ] ℚ̄`, and let `𝔭` be a maximal ideal of `ℤ̄`
+(the integral closure of `ℤ` in `ℚ̄`) with `𝔭 ∩ ℤ = pℤ` for `p : ℕ`. This forces `p` to be prime.
+If `σ` is an arithmetic Frobenius element at `𝔭` with `σ (τ x) = τ x` for every `x ∈ K`,
+then there is a surjective ring homomorphism `𝓞 K → ℤ/pℤ`. -/
 theorem exists_surjective_of_frob {K : Type*} [Field K] [Algebra ℚ K]
-    (τ : K →ₐ[ℚ] AlgebraicClosure ℚ) {p : ℕ} (hp : p.Prime)
+    (τ : K →ₐ[ℚ] AlgebraicClosure ℚ) {p : ℕ}
     (𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ))) (h𝔭 : 𝔭.IsMaximal)
     (hp𝔭 : 𝔭.under ℤ = Ideal.span {(p : ℤ)}) (σ : GQ) (hσ : IsArithFrobAt ℤ σ 𝔭)
     (hfix : ∀ x : K, σ (τ x) = τ x) : ∃ r : 𝓞 K →+* ZMod p, Function.Surjective r := by
   classical
-  have : Fact p.Prime := ⟨hp⟩
   have := h𝔭
+  have hp : p.Prime := by
+    have hmax : (Ideal.span {(p : ℤ)}).IsMaximal := hp𝔭 ▸ Ideal.IsMaximal.under ℤ 𝔭
+    have hp0 : (p : ℤ) ≠ 0 := fun h0 ↦ by
+      rw [h0, Ideal.span_singleton_eq_bot.2 rfl] at hmax
+      exact Ring.ne_bot_of_isMaximal_of_not_isField hmax Int.not_isField rfl
+    exact Nat.prime_iff_prime_int.2 ((Ideal.span_singleton_prime hp0).1 hmax.isPrime)
+  have : Fact p.Prime := ⟨hp⟩
   let : Field (integralClosure ℤ (AlgebraicClosure ℚ) ⧸ 𝔭) := Ideal.Quotient.field 𝔭
   let g : 𝓞 K →+* integralClosure ℤ (AlgebraicClosure ℚ) :=
     { toFun := fun x ↦ ⟨τ (x : K), x.2.map (τ.restrictScalars ℤ)⟩
@@ -142,7 +148,7 @@ theorem infinite_primes_surjective (hCheb : ChebotarevDensity) (K : Type*) [Fiel
     have hσN : σ ∈ N := by
       rw [Set.mem_singleton_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hφ
       exact hφ
-    refine ⟨hp, exists_surjective_of_frob τ hp 𝔭 h𝔭 hp𝔭 σ hσ fun x ↦ ?_⟩
+    refine ⟨hp, exists_surjective_of_frob τ 𝔭 h𝔭 hp𝔭 σ hσ fun x ↦ ?_⟩
     exact hσN ⟨τ x, IntermediateField.le_normalClosure E ⟨x, rfl⟩⟩
   -- a finite set of primes has density zero
   by_contra hD

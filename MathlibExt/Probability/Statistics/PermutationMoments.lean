@@ -519,18 +519,35 @@ theorem covariance_beta (hn : 2 ≤ n) (x z y : Fin n → ℝ) (hz : ∑ i, z i 
       cross y y * cross x z / (n - 1 : ℝ) := by
   rw [covariance_uniform, expect_beta_mul hn x z y hz hy, expect_beta x y hy, zero_mul, sub_zero]
 
-/-- For `2 ≤ n`, suppose the fixed rows `x, z` and the permuted row `y` each sum to zero and
-have strictly positive second moments `cross x x`, `cross z z`, and `cross y y`, respectively.
-Under a common uniform permutation, `beta x y` and `beta z y` both have positive variance and their
-Pearson correlation is `cross x z / (√(cross x x) * √(cross z z))`, the signed sample correlation
-of the fixed rows. No correlation is asserted in a zero-variance case. -/
-theorem correlation_beta (hn : 2 ≤ n) (x z y : Fin n → ℝ) (hx : ∑ i, x i = 0)
+/-- Suppose the fixed rows `x, z` and the permuted row `y` each sum to zero and have strictly
+positive second moments `cross x x`, `cross z z`, and `cross y y`, respectively. These hypotheses
+force `2 ≤ n`. Under a common uniform permutation, `beta x y` and `beta z y` both have positive
+variance and their Pearson correlation is `cross x z / (√(cross x x) * √(cross z z))`, the signed
+sample correlation of the fixed rows. No correlation is asserted in a zero-variance case. -/
+theorem correlation_beta (x z y : Fin n → ℝ) (hx : ∑ i, x i = 0)
     (hz : ∑ i, z i = 0) (hy : ∑ i, y i = 0)
     (px : 0 < cross x x) (pz : 0 < cross z z) (py : 0 < cross y y) :
     let P := uniformOn (Set.univ : Set (Equiv.Perm (Fin n)))
     0 < cov[beta x y, beta x y; P] ∧ 0 < cov[beta z y, beta z y; P] ∧
     cov[beta x y, beta z y; P] / (√cov[beta x y, beta x y; P] * √cov[beta z y, beta z y; P]) =
       cross x z / (√(cross x x) * √(cross z z)) := by
+  have hn : 2 ≤ n := by
+    by_contra! h
+    have hsmall : n = 0 ∨ n = 1 := by omega
+    have hzero : ∀ i, x i = 0 := by
+      rcases hsmall with rfl | rfl
+      · exact fun i => Fin.elim0 i
+      · have hi (i : Fin 1) : i = 0 := by
+          apply Fin.ext
+          change i.val = 0
+          have := i.isLt
+          omega
+        have huniv : (univ : Finset (Fin 1)) = {0} := by
+          ext i
+          simp [hi i]
+        have hx0 : x 0 = 0 := by simpa only [huniv, sum_singleton] using hx
+        exact fun i => (congrArg x (hi i)).trans hx0
+    simpa [cross, hzero] using px
   dsimp only
   rw [covariance_beta hn x x y hx hy, covariance_beta hn z z y hz hy,
     covariance_beta hn x z y hz hy]

@@ -1234,8 +1234,9 @@ public theorem fibonacciPolyGenFun_mem_intPoly_iff {a b : ℕ} (ha : 0 < a) (hb 
       rw [href, fibPolyGenFun_reflect ha hb hq']
       exact forward_ratio (j + 1)
 
-/-- **Integer-polynomial values of the Lucas polynomial generating function.** Let $a$ and $b$ be
-positive integers with $b \mid a$, let $F_i(x), L_i(x) \in \mathbb{Z}[x]$ be the polynomials with
+/-- **Integer-polynomial values of the Lucas polynomial generating function.** Let $a, b \in
+\mathbb{N}$ with $0 < a$ and $b \mid a$ (so $0 < b$). Let $F_i(x), L_i(x) \in \mathbb{Z}[x]$ be the
+polynomials with
 $F_0 = 0$, $F_1 = 1$, $L_0 = 2$, $L_1 = ax$ and $G_{i+2} = ax\,G_{i+1} + b\,G_i$ for $G = F, L$
 and all $i \ge 0$, and let $l(x, t) = (2 - axt) / (1 - axt - bt^2)$. For a rational function
 $q(x) \in \mathbb{Q}(x)$, the rational function $l(x, q(x))$ is a polynomial with integer
@@ -1246,14 +1247,15 @@ some $i \ge 1$.
 Source: Yuji Tsuno, *Polynomial Values with Integer Coefficients for the Generating Functions of
 Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024), Article tsuno05142024, Theorem 1.3
 (`fq-2024-tsuno05142024-thm-1.3`). -/
-public theorem lucasPolyGenFun_mem_intPoly_iff {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
-    (hba : b ∣ a) (q : RatFunc ℚ) :
+public theorem lucasPolyGenFun_mem_intPoly_iff {a b : ℕ} (ha : 0 < a) (hba : b ∣ a)
+    (q : RatFunc ℚ) :
     (∃ P : ℤ[X], (2 - (a : RatFunc ℚ) * RatFunc.X * q) /
         (1 - (a : RatFunc ℚ) * RatFunc.X * q - (b : RatFunc ℚ) * q ^ 2) = ι P) ↔
       (∃ i : ℕ, q = ι (𝔽[a, b] i) / ι (𝔽[a, b] (i + 1)) ∨
           q = ι (𝕃[a, b] i) / ι (𝕃[a, b] (i + 1)) ∨
           q = -ι (𝕃[a, b] (i + 1)) / ((b : RatFunc ℚ) * ι (𝕃[a, b] i))) ∨
         ∃ i : ℕ, 0 < i ∧ q = -ι (𝔽[a, b] (i + 1)) / ((b : RatFunc ℚ) * ι (𝔽[a, b] i)) := by
+  have hb : 0 < b := Nat.pos_of_dvd_of_pos hba ha
   have hb' : (b : RatFunc ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hb.ne'
   constructor
   · rintro ⟨P, hP⟩

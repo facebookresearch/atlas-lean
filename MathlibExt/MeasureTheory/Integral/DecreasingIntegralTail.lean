@@ -50,15 +50,42 @@ theorem tendsto_mul_of_antitone_integral {f : ℝ → ℝ} (hf : AntitoneOn f (I
     dsimp [P]
     linarith
 
-/-- **A nonnegative decreasing integrand tends to zero if its improper integral converges.**
-If $f$ is nonnegative and nonincreasing on $[0,\infty)$ and the partial integrals
-$\int_0^b f(x)\,dx$ tend to a finite real limit, then $f(t)\to 0$ as $t\to\infty$.
+/-- **A decreasing integrand tends to zero if its improper integral converges.**
+If $f$ is nonincreasing on $[0,\infty)$ and the partial integrals $\int_0^b f(x)\,dx$ tend to a
+finite real limit, then $f(t)\to 0$ as $t\to\infty$. Nonnegativity on $[0,\infty)$, assumed
+in the source, follows here from the retained hypotheses.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5,
 Exercise 5.5.9(a), p. 225. -/
 theorem tendsto_zero_of_antitone_integral {f : ℝ → ℝ} (hf : AntitoneOn f (Ici 0))
-    (h0 : ∀ t ∈ Ici 0, 0 ≤ f t) {L : ℝ} (hI : Tendsto (fun b => ∫ x in 0..b, f x) atTop (𝓝 L)) :
+    {L : ℝ} (hI : Tendsto (fun b => ∫ x in 0..b, f x) atTop (𝓝 L)) :
     Tendsto f atTop (𝓝 0) := by
+  have h0 (T : ℝ) (hT : T ∈ Ici 0) : 0 ≤ f T := by
+    by_contra hnonneg
+    have hneg : f T < 0 := lt_of_not_ge hnonneg
+    have hT0 : 0 ≤ T := hT
+    let P (b : ℝ) := ∫ x in 0..b, f x
+    have hi {a b : ℝ} (ha : 0 ≤ a) (hb : a ≤ b) : IntervalIntegrable f volume a b :=
+      (hf.mono (uIcc_of_le hb ▸ fun _ hx => ha.trans hx.1)).intervalIntegrable
+    -- Choose a later endpoint where the linear upper bound is at most L - 1.
+    let B := T + (P T - L + 1) / (-f T)
+    have hlarge : ∀ᶠ t : ℝ in atTop, max T B ≤ t := eventually_ge_atTop _
+    have hlower : ∀ᶠ t : ℝ in atTop, L - 1 < P t :=
+      hI.eventually (lt_mem_nhds (by linarith))
+    obtain ⟨t, ht, hlow⟩ := (hlarge.and hlower).exists
+    have hTt : T ≤ t := (le_max_left T B).trans ht
+    have hBt : B ≤ t := (le_max_right T B).trans ht
+    have hgap : (P T - L + 1) / (-f T) ≤ t - T := by
+      dsimp only [B] at hBt
+      linarith only [hBt]
+    have hmul := (div_le_iff₀ (neg_pos.mpr hneg)).mp hgap
+    rw [mul_neg] at hmul
+    have hbound := integral_mono_on (μ := volume) hTt (hi hT0 hTt)
+      (intervalIntegrable_const (c := f T)) (fun x hx => hf hT (hT0.trans hx.1) hx.1)
+    rw [integral_const, smul_eq_mul] at hbound
+    have hsplit : P T + (∫ x in T..t, f x) = P t :=
+      integral_add_adjacent_intervals (hi le_rfl hT0) (hi hT0 hTt)
+    linarith only [hmul, hbound, hsplit, hlow]
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
     (tendsto_mul_of_antitone_integral hf h0 hI)
   · filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht using h0 t ht

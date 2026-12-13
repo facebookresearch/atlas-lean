@@ -23,7 +23,7 @@ example : Tendsto (fun t : ℝ => t * exp (-t)) atTop (𝓝 0) := by
 example : ¬ ∃ L : ℝ, Tendsto (fun b : ℝ => ∫ _ in 0..b, (1 : ℝ)) atTop (𝓝 L) := by
   rintro ⟨L, hL⟩
   have h := tendsto_zero_of_antitone_integral (f := fun _ => 1)
-    (fun _ _ _ _ _ => le_rfl) (fun _ _ => zero_le_one) hL
+    (fun _ _ _ _ _ => le_rfl) hL
   exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds h)
 
 -- The counterexample rules out every finite limit, not just zero.

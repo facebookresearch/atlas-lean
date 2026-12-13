@@ -17,7 +17,7 @@ open scoped MatrixGroups Modular
 example (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] (h : (-1 : SL(2, ℤ)) ∈ Γ) (φ : ℍ → ℂ)
     (hφ : ∀ δ ∈ Γ, ∀ τ, φ (δ • τ) = φ τ) (hint : IntegrableOn φ (gammaFundamentalSet Γ)) :
     ∫ τ in gammaFundamentalSet Γ, φ τ = ∫ τ in gammaFundamentalSet Γ, φ τ := by
-  have := setIntegral_gammaFundamentalSet_of_le le_rfl h h hφ hint
+  have := setIntegral_gammaFundamentalSet_of_le le_rfl h hφ hint
   rw [Subgroup.relIndex_self, one_smul] at this
 
 /-- Conjugation by the identity preserves the index. -/

@@ -23,7 +23,7 @@ whether some mixture lowers both means.
 * `exists_mixture_nonneg_of_twoPoint`: if no two-point mixture is bad, one combination
   `θ f + (1 - θ) g` with `θ ∈ [0, 1]` is nonnegative on `s`.
 * `integral_nonneg_of_twoPoint`: if no two-point mixture is bad, then every probability measure
-  `ν` carried by `s` with `f` and `g` integrable and `∫ f dν < 0` has `∫ g dν ≥ 0`.
+  `ν` carried by `s` with `g` integrable and `∫ f dν < 0` has `∫ g dν ≥ 0`.
 
 ## Implementation notes
 
@@ -131,19 +131,21 @@ theorem exists_mixture_nonneg_of_twoPoint
     push Not at hne
     exact ⟨0, ⟨le_rfl, zero_le_one⟩, fun x hx => by simpa using hne x hx⟩
 
-/-- **Two-point mixtures decide whether a mixture lowers two means.** Let `f g : α → ℝ` and
-`s : Set α`, and suppose that for all `x y ∈ s` and `ρ ∈ [0, 1]`, `ρ f x + (1 - ρ) f y < 0`
-implies `0 ≤ ρ g x + (1 - ρ) g y`. Then for every probability measure `ν` with `ν`-almost every
-point in `s` and with `f` and `g` integrable, `∫ f dν < 0` implies `0 ≤ ∫ g dν`.
+/-- **Two-point mixtures decide whether a mixture lowers two means.** Let `α` be a measurable space,
+`f g : α → ℝ`, and `s : Set α`. Suppose that for all `x y ∈ s` and `ρ ∈ [0, 1]`,
+`ρ f x + (1 - ρ) f y < 0` implies `0 ≤ ρ g x + (1 - ρ) g y`. Then for every probability measure
+`ν` with `ν`-almost every point in `s` and with `g` integrable, `∫ f dν < 0` implies `0 ≤ ∫ g dν`.
+The strictly negative Bochner integral already implies that `f` is integrable with respect to `ν`.
 
 Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, arXiv:2009.00146, Proposition 3 (proof
-in Appendix C), for continuous `f` and `g` on a compact interval. Not stated in the cited
-source: general measurable spaces, sets and integrable `f` and `g`. -/
+in Appendix C), for continuous `f` and `g` on a compact interval. The general measurable space,
+set, and integrability formulation is local. -/
 theorem integral_nonneg_of_twoPoint [MeasurableSpace α] {ν : Measure α} [IsProbabilityMeasure ν]
     (h : ∀ x ∈ s, ∀ y ∈ s, ∀ ρ ∈ Icc (0 : ℝ) 1,
       ρ * f x + (1 - ρ) * f y < 0 → 0 ≤ ρ * g x + (1 - ρ) * g y)
-    (hν : ∀ᵐ x ∂ν, x ∈ s) (hf : Integrable f ν) (hg : Integrable g ν)
+    (hν : ∀ᵐ x ∂ν, x ∈ s) (hg : Integrable g ν)
     (hneg : ∫ x, f x ∂ν < 0) : 0 ≤ ∫ x, g x ∂ν := by
+  have hf : Integrable f ν := Integrable.of_integral_ne_zero hneg.ne
   obtain ⟨θ, ⟨hθ0, hθ1⟩, hθ⟩ := exists_mixture_nonneg_of_twoPoint h
   have hint : 0 ≤ ∫ x, (θ * f x + (1 - θ) * g x) ∂ν :=
     integral_nonneg_of_ae (by filter_upwards [hν] with x hx using hθ x hx)

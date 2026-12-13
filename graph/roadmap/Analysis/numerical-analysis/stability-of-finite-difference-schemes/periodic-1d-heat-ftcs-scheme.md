@@ -5,8 +5,10 @@ The forward-time central-space (FTCS) method discretizes the periodic one-dimens
 Let $N \ge 2$ be an integer, set the uniform spatial step $\Delta x = 2\pi / N$ and grid points $x_j = j \Delta x$ for $j \in \mathbb{Z} / N\mathbb{Z}$ (identifying $x_{j+N} \equiv x_j$ on the $2\pi$-periodic torus), and let $\Delta t > 0$ be the time step with mesh ratio
 
 $$
-r = \frac{\Delta t}{\Delta x^2} > 0.
+r = \frac{\Delta t}{\Delta x^2}.
 $$
+
+Since $N \ge 2$ gives $\Delta x > 0$ and $\Delta t > 0$, the mesh ratio is positive.
 
 Given periodic initial grid values $u^0 = (u_0^0, \dots, u_{N-1}^0) \in \mathbb{C}^N$, the FTCS scheme defines $u^n \in \mathbb{C}^N$ for $n \ge 0$ recursively by
 

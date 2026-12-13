@@ -738,9 +738,6 @@ theorem isGNE_iff_twoPoint (hμ : M.IsActionDistribution μ) {C : ℝ}
     refine Or.inr ⟨hV, fun j ν hν hK => ?_⟩
     have := hν.1
     obtain ⟨f, hfc, hf⟩ := varianceChange_eq hμ j
-    have hgK : Integrable (fun u => M.costChange μ j (Measure.dirac u)) ν := by
-      simp only [costChange, integral_dirac]
-      exact integrable_of_continuous' hν.2 ((M.continuous_cost μ j).sub continuous_const)
     have hgL : Integrable (fun u => M.varianceChange μ j (Measure.dirac u)) ν := by
       have hae : (fun u => M.varianceChange μ j (Measure.dirac u)) =ᵐ[ν]
           fun u => f u - (∫ u, f u ∂μ j) / M.n j := by
@@ -749,7 +746,7 @@ theorem isGNE_iff_twoPoint (hμ : M.IsActionDistribution μ) {C : ℝ}
       exact (integrable_of_continuous' hν.2 (hfc.sub continuous_const)).congr hae.symm
     rw [varianceChange_eq_integral hμ j hν]
     rw [costChange_eq_integral j hν] at hK
-    exact integral_nonneg_of_twoPoint (h j) (ae_mem_Icc hν.2) hgK hgL hK
+    exact integral_nonneg_of_twoPoint (h j) (ae_mem_Icc hν.2) hgL hK
 
 
 /-- **Nash equilibria of two-type social distancing games with a cost-variance constraint.** In the
