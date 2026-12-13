@@ -13,6 +13,7 @@
 - [Spherical area of a plane set](spherical-area.md)
 - [Minimal spherical area of the image of a univalent function](minimal-spherical-area-of-univalent-imag.md)
 - [Hayman–Lingham 6.78: the answer $2\pi$, attained only by the identity, as a statement](minimal-spherical-area-of-univalent-imag-2.md)
+- [Conformal maps from sector image areas](conformal-maps-from-sector-image-areas.md)
 - [Convex univalent functions](is-convex-univalent.md)
 - [Hadamard product of power series](hadamard-product.md)
 - [Pólya–Schoenberg conjecture](hadamard-product-of-convex-is-convex.md)
