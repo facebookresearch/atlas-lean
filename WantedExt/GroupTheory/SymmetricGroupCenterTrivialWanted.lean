@@ -14,7 +14,7 @@ public import Mathlib.GroupTheory.Subgroup.Center
 namespace WantedExt.GroupTheory.SymmetricGroupCenterTrivialWanted
 
 /-- **The center of the symmetric group of degree at least three is trivial.** For every
-natural number $n \ge 3$, the center of the symmetric group $S_n$ of $\{1, \dots, n\}$
+natural number $n \ge 3$, the center of the symmetric group $S_n$ of $\{0, \dots, n - 1\}$
 is the trivial subgroup: the identity is the only permutation that commutes with every
 permutation.
 
