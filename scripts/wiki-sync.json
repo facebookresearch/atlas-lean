@@ -87901,6 +87901,7 @@
 "InformationTheory.pairwise_error_le": "4dd3dfb743e45527",
 "InformationTheory.pearson_statistic_separation": "5e37927e709def85",
 "InformationTheory.pinsker_pmf": "728414568be5e25d",
+"InformationTheory.poissonized_sample_affinity": "7f017d67a1dd8a3d",
 "InformationTheory.prodJoint": "d6792da68ec9fcb7",
 "InformationTheory.prodJoint_apply": "53667bab9a361f60",
 "InformationTheory.quantizedConditionalEntropy": "d3ba57d1187e01aa",
