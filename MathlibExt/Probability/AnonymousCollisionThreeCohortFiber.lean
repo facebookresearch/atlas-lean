@@ -39,12 +39,12 @@ def fits {I : Type*} (h u t p q : I → ℝ) (c k : ℝ) :=
   ∀ i,p i*q i=c*h i ∧ p i+q i=2*(c*h i+(1-c)*u i) ∧ p i*q i*(p i+q i)=k*t i
 
 /-- **Three normalized cohorts locate the missing collision rate and all coordinate swaps.**
-Suppose the match histogram is positive and differs somewhere from the mismatch
-endpoint histogram. Relative triple-versus-pair frequencies and source totals
-fix the summed marginals, hence the missing stratum normalizers. The only choices
-left are coordinate swaps preserving each source total: on a chosen swap set the
-two original masses must sum equally. At coincident histograms the displayed
-binary family has the same three readings for different collision probabilities.
+On a finite label set, suppose the match histogram is positive and differs somewhere from the
+mismatch endpoint histogram. Relative triple-versus-pair frequencies and source totals fix the
+summed marginals, hence the missing stratum normalizers. The only choices left are coordinate
+swaps preserving each source total: on a chosen swap set the two original masses must sum
+equally. At coincident histograms the displayed binary family has the same three readings for
+different collision probabilities.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.2, collision probability, p. 180. Vadhan relates collisions to squared mass for independent
