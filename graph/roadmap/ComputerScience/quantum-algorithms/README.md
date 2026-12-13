@@ -12,7 +12,7 @@ Algorithms for quantum computers and their analysis: Fourier sampling with the D
 - [Shor's reduction of factoring to order finding](shor-s-reduction-of-factoring-to-order-finding/README.md)
 
 - [Quantum query lower bounds](quantum-query-lower-bounds/README.md)
-- [Quantum phase estimation](quantum-phase-estimation.md)
+- [Quantum phase estimation](quantum-phase-estimation/README.md)
 - [Finite model of the variational quantum eigensolver](model.md)
 - [Prepared state of the variational quantum eigensolver](prepared.md)
 - [Exact energy at circuit parameters](energy.md)

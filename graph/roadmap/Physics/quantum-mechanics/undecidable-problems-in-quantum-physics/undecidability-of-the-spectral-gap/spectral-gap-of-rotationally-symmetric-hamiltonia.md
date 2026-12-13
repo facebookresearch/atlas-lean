@@ -30,7 +30,7 @@ The interactions need not be invariant under reflections: the construction is ch
 ## Proof depends on
 
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [Quantum phase estimation](../../../../ComputerScience/quantum-algorithms/quantum-phase-estimation.md)
+- [Exact readout of a binary eigenphase](../../../../ComputerScience/quantum-algorithms/quantum-phase-estimation/exact-readout.md)
 
 ## Expansion
 

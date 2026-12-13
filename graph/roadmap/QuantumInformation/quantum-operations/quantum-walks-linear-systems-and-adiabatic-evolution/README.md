@@ -9,6 +9,10 @@ Szegedy quantum walks and discriminant spectral mapping, quantum walk search spe
 - [Quantum $\varepsilon$-error hitting time is the square root of the classical one](quantum-hitting-time-is-the-square-root-of-the-classical-hitting-time.md)
 - [Magniez–Nayak–Roland–Santha quantum walk search](mnrs-quantum-walk-search.md)
 - [Harrow–Hassidim–Lloyd (HHL) quantum linear systems algorithm](hhl-quantum-linear-systems-algorithm.md)
+- [Tail bound for sine-weighted phase estimation](sine-weighted-phase-estimation-tail.md)
+- [Cubic lower bound for sine](sine-cubic-lower-bound.md): the lower estimate used in the HHL tail bound
+- [Linear upper bound for sine](sine-linear-upper-bound.md): the upper estimate used in the same bound
+- [HHL inversion error after postselection on the well-conditioned flag](hhl-postselected-state-error.md)
 - [No relativizing quantum linear systems algorithm beats linear condition-number scaling](condition-number-lower-bound-for-quantum-linear-systems.md)
 - [The quantum linear systems problem is BQP-complete](quantum-linear-systems-problem-is-bqp-complete.md)
 - [Quantum adiabatic evolution and instantaneous spectral gap](quantum-adiabatic-evolution-and-instantaneous-spectral-gap.md)
