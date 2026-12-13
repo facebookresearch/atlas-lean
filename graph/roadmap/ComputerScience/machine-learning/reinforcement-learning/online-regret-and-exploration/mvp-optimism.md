@@ -11,7 +11,7 @@ $$
 This node states a precise result. A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
 
 - Proof prerequisite: the monotonicity (63) of the source: for a probability vector $p$ on the states, an integer $n \ge 1$ and vectors $v$ with $0 \le v \le H$ entrywise, $f(p, v, n) = \langle p, v\rangle + \max\{\frac{20}{3}\sqrt{\mathbb{V}(p, v)\log(1/\delta')/n},\ \frac{400}{9} H\log(1/\delta')/n\}$ is non-decreasing in each entry of $v$.
-- Proof prerequisite: The empirical Bernstein inequality of Maurer and Pontil (2009), Theorem 4, which the source quotes as its Lemma 19, for i.i.d. $Z, Z_1, \dots, Z_n$ in $[0, 1]$ with $n \ge 2$. The variance terms agree: the source writes $\sqrt{2\hat V_n \log(2/\delta)/(n-1)}$ with the empirical variance $\hat V_n = \frac{1}{n}\sum_i (Z_i - \bar Z)^2$, and Theorem 4 writes $\sqrt{2V_n \ln(2/\delta)/n}$ with the unbiased sample variance $V_n = \frac{1}{n(n-1)}\sum_{i<j}(Z_i - Z_j)^2$, and $\hat V_n/(n-1) = V_n/n$. The difference is that Theorem 4 bounds $\mathbb{E}Z - \frac{1}{n}\sum_i Z_i$ from above, one-sided, while Lemma 19 bounds its absolute value at the same level $\delta$. A two-sided form follows by applying Theorem 4 to $Z$ and to $1 - Z$, with probability at least $1 - 2\delta$, or at level $\delta$ with $\ln(4/\delta)$ in place of $\ln(2/\delta)$; a page should state that form and check that it gives what the source's proof uses.
+- Proof prerequisite: the empirical Bernstein inequality of Maurer and Pontil (2009), Theorem 4, for i.i.d. $Z, Z_1, \dots, Z_n$ in $[0, 1]$ with $n \ge 2$, in the two-sided form that the source quotes as its Lemma 19.
 
 ## Depends on
 

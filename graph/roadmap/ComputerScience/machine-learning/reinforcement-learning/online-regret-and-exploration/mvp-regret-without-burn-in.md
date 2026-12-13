@@ -10,8 +10,6 @@ $$
 \mathrm{Regret}(K) \le C \min\Big\{\sqrt{SAH^3K \log^5\frac{SAHK}{\delta}},\ HK\Big\}.
 $$
 
-These values agree with those of the MDP whose deterministic reward is the mean reward $r_h(s, a) = \mathbb{E}[r_h'] \in [0, H]$; the linked model page normalizes rewards per step to $[0, 1]$ instead, which the total-reward assumption includes as a special case.
-
 ## Depends on
 
 - [Modified Monotonic Value Propagation](modified-monotonic-value-propagation.md)
@@ -37,7 +35,7 @@ If $K \le BSAH$ with $B = 4000 (\log_2 K)^3 \log(3SAH) \log(1/\delta')$ and $\de
 
 ## Remarks
 
-The source's claims beyond the statement above. The source states Theorem 1 "for any $K \ge 1$", and notes that "without loss of generality, we assume throughout that $K$ is a power of 2 to streamline presentation" (Section 1, notation). It states that the bound translates into a sample complexity of $\tilde O(SAH^3/\varepsilon^2)$ episodes, "or equivalently, $\tilde O(SAH^4/\varepsilon^2)$ sample transitions", and that "this result holds true for the entire $\varepsilon$ range (i.e., any $\varepsilon \in (0, H]$)" (after Theorem 1).
+The source's claims beyond the statement above. The source states Theorem 1 "for any $K \ge 1$", and notes that "without loss of generality, we assume throughout that $K$ is a power of 2 to streamline presentation" (Section 1, notation). It states that "the proposed algorithm is able to return an $\varepsilon$-suboptimal policy with high probability using at most $\tilde O(SAH^3/\varepsilon^2)$ episodes" ((9)), "or equivalently, $\tilde O(SAH^4/\varepsilon^2)$ sample transitions as each episode has length $H$", and that "this result holds true for the entire $\varepsilon$ range (i.e., any $\varepsilon \in (0, H]$)" (after Theorem 1).
 
 ## Sources
 
