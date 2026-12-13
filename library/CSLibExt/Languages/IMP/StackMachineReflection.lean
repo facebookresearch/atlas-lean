@@ -123,6 +123,50 @@ private theorem fetch_after {before after : List Instr} {op : Instr} {pc : Nat}
   exact fetch_segment (before := before) (seg := [op]) (after := after) (i := 0)
     (Nat.zero_lt_succ 0)
 
+/-- Suppose every `r`-step is a `prog`-step and `prog` has a step from `x` to `y`. Then an
+`n`-step `r`-run from `x` to `z` either has `z = x`, or reaches `z` from `y` in fewer than
+`n` steps. -/
+private theorem step_or_stop {prog : List Instr} {r : Config → Config → Prop}
+    (hsub : ∀ ⦃x y⦄, r x y → Step prog x y) {x y z : Config} {n : Nat}
+    (hs : Step prog x y) (h : RelatesInSteps r x z n) :
+    (∃ k < n, RelatesInSteps r y z k) ∨ z = x := by
+  by_cases hstop : x = z
+  · exact Or.inr hstop.symm
+  · exact Or.inl (consume_step hsub hs hstop h)
+
+/-- Suppose every `r`-step is a `prog`-step and `prog` contains the guard code `compileB b`,
+followed by `jumpIfZero L`, starting at `pc`. Then an `n`-step `r`-run from
+`(pc, stack, s)` to `z` either passes the guard and reaches `z` from
+`(cond (b.eval s) (pc + blen b + 1) L, stack, s)` in fewer than `n` steps, or `z` has
+program counter below `pc + blen b + 1` and a machine successor in `prog`. -/
+private theorem guard_cases {b : BExp} {prog : List Instr} {r : Config → Config → Prop}
+    (hsub : ∀ ⦃x y⦄, r x y → Step prog x y) {n pc L : Nat} {before rest : List Instr}
+    {stack : List Nat} {s : State} {z : Config} (hlen : before.length = pc)
+    (hprog : prog = before ++ compileB b ++ ([Instr.jumpIfZero L] ++ rest))
+    (h : RelatesInSteps r (pc, stack, s) z n) :
+    (∃ j < n, RelatesInSteps r (cond (b.eval s) (pc + blen b + 1) L, stack, s) z j) ∨
+    (z.1 < pc + blen b + 1 ∧ ∃ w, Step prog z w) := by
+  have hf : Steps (before ++ compileB b) (pc, stack, s)
+      (pc + blen b, cond (b.eval s) 1 0 :: stack, s) := by
+    simpa [hlen] using
+      (compileB_runs (b := b) (before := before) (after := []) (stack := stack) (s := s))
+  rcases cancel_prefix_or_step hsub hprog hf h with ⟨k, hk, hr⟩ | ⟨hlt, hs⟩
+  · have hfetch : prog[pc + blen b]? = some (.jumpIfZero L) := by
+      rw [hprog, ← List.append_assoc]
+      exact fetch_after (by simp [List.length_append, compileB_length, hlen])
+    have hs : Step prog (pc + blen b, cond (b.eval s) 1 0 :: stack, s)
+        (cond (b.eval s) (pc + blen b + 1) L, stack, s) := by
+      cases hb : b.eval s
+      · simpa [hb] using (Step.jumpIfZeroZero (stack := stack) (s := s) hfetch)
+      · simpa [hb] using (Step.jumpIfZeroSucc (n := 0) (stack := stack) (s := s) hfetch)
+    rcases step_or_stop hsub hs hr with ⟨j, hj, hr'⟩ | rfl
+    · exact Or.inl ⟨j, by omega, hr'⟩
+    · exact Or.inr ⟨by dsimp; omega, (cond (b.eval s) (pc + blen b + 1) L, stack, s), hs⟩
+  · right
+    refine ⟨?_, hs⟩
+    simp only [List.length_append, compileB_length, hlen] at hlt
+    omega
+
 private theorem run_cases (c : Cmd) {prog : List Instr}
     {r : Config → Config → Prop} (hsub : ∀ ⦃x y⦄, r x y → Step prog x y)
     {n pc : Nat} {before after : List Instr} {stack : List Nat} {s : State} {z : Config}
@@ -170,33 +214,11 @@ private theorem run_cases (c : Cmd) {prog : List Instr}
         simp [preE, elsePC, List.length_append, compile_length, hlenT, Nat.add_assoc]
       have hcode : prog = preE ++ compile e elsePC ++ after := by
         simpa [preE, preT, thenPC, elsePC, endPC, compile, List.append_assoc] using hprog
-      have hguard : prog = (before ++ compileB b) ++
-          ([Instr.jumpIfZero elsePC] ++ compile t thenPC ++ [Instr.jump endPC] ++
-            compile e elsePC ++ after) := by
-        simpa [preE, preT, List.append_assoc] using hcode
-      have hf : Steps (before ++ compileB b) (pc, stack, s)
-          (pc + blen b, cond (b.eval s) 1 0 :: stack, s) := by
-        simpa [hlen] using
-          (compileB_runs (b := b) (before := before) (after := []) (stack := stack) (s := s))
-      rcases cancel_prefix_or_step hsub hguard hf h with ⟨k, hk, hr⟩ | ⟨hlt, hs⟩
-      · have hfetch : prog[pc + blen b]? = some (.jumpIfZero elsePC) := by
-          rw [hguard]
-          simpa [List.append_assoc] using
-            (fetch_after (before := before ++ compileB b)
-              (after := compile t thenPC ++ [Instr.jump endPC] ++ compile e elsePC ++ after)
-              (op := .jumpIfZero elsePC) (by simp [List.length_append, compileB_length, hlen]))
-        have hs : Step prog (pc + blen b, cond (b.eval s) 1 0 :: stack, s)
-            (cond (b.eval s) thenPC elsePC, stack, s) := by
-          cases hb : b.eval s
-          · simpa [hb] using (Step.jumpIfZeroZero (stack := stack) (s := s) hfetch)
-          · simpa [hb, thenPC] using
-              (Step.jumpIfZeroSucc (n := 0) (stack := stack) (s := s) hfetch)
-        by_cases hstop : (pc + blen b, cond (b.eval s) 1 0 :: stack, s) = z
-        · right
-          rw [← hstop]
-          exact ⟨by dsimp; simp only [codeLength]; omega, _, hs⟩
-        obtain ⟨j, hj, hr'⟩ := consume_step hsub hs hstop hr
-        cases hb : b.eval s with
+      rcases guard_cases hsub hlen
+          (rest := compile t thenPC ++ [Instr.jump endPC] ++ compile e elsePC ++ after)
+          (by simpa [preE, preT, List.append_assoc] using hcode) h with
+        ⟨j, hj, hr'⟩ | ⟨hlt, hs⟩
+      · cases hb : b.eval s with
         | false =>
             rw [hb] at hr'
             rcases ihE hlenE hcode hr' with ⟨fin, l, hl, hbig, hout⟩ | ⟨hlt, hs⟩
@@ -217,23 +239,17 @@ private theorem run_cases (c : Cmd) {prog : List Instr}
                   (fetch_after (before := preT ++ compile t thenPC)
                     (after := compile e elsePC ++ after) (op := .jump endPC)
                     (by simp [List.length_append, compile_length, hlenT]))
-              by_cases hstop : (thenPC + codeLength t, stack, fin) = z
-              · right
-                rw [← hstop]
-                exact ⟨by dsimp [thenPC]; simp only [codeLength]; omega, _, hjump⟩
-              obtain ⟨m, hm, hfinal⟩ := consume_step hsub hjump hstop hout
-              exact Or.inl ⟨fin, m, by omega, .iteTrue hb hbig, by
-                simpa [endPC, elsePC, thenPC, codeLength, Nat.add_assoc] using hfinal⟩
+              rcases step_or_stop hsub hjump hout with ⟨m, hm, hfinal⟩ | rfl
+              · exact Or.inl ⟨fin, m, by omega, .iteTrue hb hbig, by
+                  simpa [endPC, elsePC, thenPC, codeLength, Nat.add_assoc] using hfinal⟩
+              · exact Or.inr ⟨by dsimp [thenPC]; simp only [codeLength]; omega,
+                  (endPC, stack, fin), hjump⟩
             · right
               refine ⟨?_, hs⟩
               dsimp [thenPC] at hlt
               simp only [codeLength]
               omega
-      · right
-        refine ⟨?_, hs⟩
-        simp only [List.length_append, compileB_length, hlen] at hlt
-        simp only [codeLength]
-        omega
+      · exact Or.inr ⟨by simp only [codeLength]; omega, hs⟩
   | «while» b body ihBody =>
       induction n using Nat.strong_induction_on generalizing pc before after stack s with
       | ind n ihLoop =>
@@ -244,32 +260,11 @@ private theorem run_cases (c : Cmd) {prog : List Instr}
             simp [preBody, bodyPC, List.length_append, compileB_length, hlen, Nat.add_assoc]
           have hcode : prog = preBody ++ compile body bodyPC ++ [Instr.jump pc] ++ after := by
             simpa [preBody, bodyPC, endPC, compile, List.append_assoc] using hprog
-          have hguard : prog = (before ++ compileB b) ++
-              ([Instr.jumpIfZero endPC] ++ compile body bodyPC ++ [Instr.jump pc] ++ after) := by
-            simpa [preBody, List.append_assoc] using hcode
-          have hf : Steps (before ++ compileB b) (pc, stack, s)
-              (pc + blen b, cond (b.eval s) 1 0 :: stack, s) := by
-            simpa [hlen] using
-              (compileB_runs (b := b) (before := before) (after := []) (stack := stack) (s := s))
-          rcases cancel_prefix_or_step hsub hguard hf h with ⟨k, hk, hr⟩ | ⟨hlt, hs⟩
-          · have hfetch : prog[pc + blen b]? = some (.jumpIfZero endPC) := by
-              rw [hguard]
-              simpa [List.append_assoc] using
-                (fetch_after (before := before ++ compileB b)
-                  (after := compile body bodyPC ++ [Instr.jump pc] ++ after)
-                  (op := .jumpIfZero endPC) (by simp [List.length_append, compileB_length, hlen]))
-            have hs : Step prog (pc + blen b, cond (b.eval s) 1 0 :: stack, s)
-                (cond (b.eval s) bodyPC endPC, stack, s) := by
-              cases hb : b.eval s
-              · simpa [hb] using (Step.jumpIfZeroZero (stack := stack) (s := s) hfetch)
-              · simpa [hb, bodyPC] using
-                  (Step.jumpIfZeroSucc (n := 0) (stack := stack) (s := s) hfetch)
-            by_cases hstop : (pc + blen b, cond (b.eval s) 1 0 :: stack, s) = z
-            · right
-              rw [← hstop]
-              exact ⟨by dsimp; simp only [codeLength]; omega, _, hs⟩
-            obtain ⟨j, hj, hr'⟩ := consume_step hsub hs hstop hr
-            cases hb : b.eval s with
+          rcases guard_cases hsub hlen
+              (rest := compile body bodyPC ++ [Instr.jump pc] ++ after)
+              (by simpa [preBody, List.append_assoc] using hcode) h with
+            ⟨j, hj, hr'⟩ | ⟨hlt, hs⟩
+          · cases hb : b.eval s with
             | false =>
                 rw [hb] at hr'
                 exact Or.inl ⟨s, j, by omega, .whileFalse hb, by
@@ -284,25 +279,19 @@ private theorem run_cases (c : Cmd) {prog : List Instr}
                     apply Step.jump
                     rw [hcode]
                     exact fetch_after (by simp [List.length_append, compile_length, hlenBody])
-                  by_cases hstop : (bodyPC + codeLength body, stack, mid) = z
-                  · right
-                    rw [← hstop]
-                    exact ⟨by dsimp [bodyPC]; simp only [codeLength]; omega, _, hjump⟩
-                  obtain ⟨m, hm, hrest⟩ := consume_step hsub hjump hstop hout
-                  rcases ihLoop m (by omega) hlen hprog hrest with
-                    ⟨fin, q, hq, hloop, hfinal⟩ | hprogress
-                  · exact Or.inl ⟨fin, q, by omega, .whileTrue hb hbig hloop, hfinal⟩
-                  · exact Or.inr hprogress
+                  rcases step_or_stop hsub hjump hout with ⟨m, hm, hrest⟩ | rfl
+                  · rcases ihLoop m (by omega) hlen hprog hrest with
+                      ⟨fin, q, hq, hloop, hfinal⟩ | hprogress
+                    · exact Or.inl ⟨fin, q, by omega, .whileTrue hb hbig hloop, hfinal⟩
+                    · exact Or.inr hprogress
+                  · exact Or.inr ⟨by dsimp [bodyPC]; simp only [codeLength]; omega,
+                      (pc, stack, mid), hjump⟩
                 · right
                   refine ⟨?_, hs⟩
                   dsimp [bodyPC] at hlt
                   simp only [codeLength]
                   omega
-          · right
-            refine ⟨?_, hs⟩
-            simp only [List.length_append, compileB_length, hlen] at hlt
-            simp only [codeLength]
-            omega
+          · exact Or.inr ⟨by simp only [codeLength]; omega, hs⟩
 
 private theorem reflect_cont (c : Cmd) {prog : List Instr}
     {r : Config → Config → Prop} (hsub : ∀ ⦃x y⦄, r x y → Step prog x y)
