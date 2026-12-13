@@ -24,14 +24,6 @@ $$
 
 where $w_1 = w_0 - \eta \nabla \hat{L}_n(w_0)$ is the exact result of one gradient descent step of step size $\eta$ from $w_0 = 0$ on the empirical in-context squared-error objective $\hat{L}_n(w) = \frac{1}{2n}\sum_{i=1}^n (w^\top x_i - y_i)^2$. Using the sign convention $W_P W_V = \operatorname{diag}(0, -\eta)$ updates every training label entry to the residual $y_j - \langle w_1, x_j \rangle$, so stacking $T$ identical layers with this sign and reading out $-\tilde{E}_{d+1, n+1}$ implements $T$ exact steps of gradient descent (or preconditioned GD when $I_d$ is replaced by a symmetric matrix $\Gamma$, as in Ahn et al., Section 4, Lemma 1).
 
-## Depends on
-
-- [In-context learning prompt encoding and population risk](in-context-learning-prompt-and-risk.md)
-
-## Proof depends on
-
-- [In-context learning prompt encoding and population risk](in-context-learning-prompt-and-risk.md)
-
 ## Sources
 
 - J. von Oswald, E. Niklasson, E. Randazzo, J. Sacramento, A. Mordvintsev, A. Zhmoginov, and M. Vladymyrov, *Transformers learn in-context by gradient descent*, Proceedings of the 40th International Conference on Machine Learning (ICML 2023), PMLR 202, 35151–35174, Proposition 1. <https://proceedings.mlr.press/v202/von-oswald23a.html>
