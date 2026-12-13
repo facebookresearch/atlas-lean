@@ -16,6 +16,7 @@
 - [Kernel ridge regression](kernel-ridge-risk-kernel-ridge-fit-le.md)
 - [Kernel ridge fit is the unique minimizer](eq-kernel-ridge-fit-of-le.md)
 - [Projection onto Riesz representers with Pythagorean residual](exists-mem-span-norm-sq-add.md)
+- [Minimum bending energy for a clamped profile with prescribed interior height and slope](minimum-bending-energy-for-clamped-interpolation.md)
 - [Projection onto Riesz representers does not increase the norm](exists-mem-span-values-eq-norm-le.md)
 - [Representer theorem](mem-span-of-is-min-on.md)
 
