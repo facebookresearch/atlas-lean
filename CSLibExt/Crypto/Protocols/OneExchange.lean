@@ -77,6 +77,8 @@ a coin returns a fair bit. Sequencing samples the first output and runs the seco
 keeping the input pairs $a$ with the sampled output. A loop with count polynomial $q$ starts
 at $a$ and runs its body $q(k)$ times, sampling at each step. A scan with count polynomial $q$
 returns the state after $q(k)$ updates from $a$ along $z$, using end markers after the last bit.
+Sequential stages and loop iterations use the same auxiliary string.
+Every scan starts at its first cell, even after an earlier scan.
 An embedded closed program runs on $a$ with empty auxiliary string. -/
 noncomputable def Program.eval {v α β} (k : ℕ) (z : List Bool) : Program v α β → α → PMF β
   | @Program.table _ _ _ _ _ f, a => PMF.pure (f a)
@@ -152,8 +154,8 @@ theorem close_iff {X Y : ℕ → List Bool → PMF Bool} : Close X Y ↔
 A one-exchange protocol $\pi$ emulates a one-exchange protocol $\phi$ if for each intermediary
 $A$ there is one simulator $S$ such that the following holds for every environment $E$: the
 final-bit law of $\pi$ with $E,A$ is close to that of $\phi$ with $E,S$. For each $E$, closeness
-bounds the difference in probabilities of $1$ by a negligible function of the security parameter,
-uniformly over the common auxiliary input.
+bounds the absolute difference in probabilities of $1$ by a negligible function of the security
+parameter, uniformly over the common auxiliary input.
 
 Source: R. Canetti,
 [*Universally Composable Security: A Tutorial*](https://www.bu.edu/riscs/files/2025/08/Canetti.pdf),
