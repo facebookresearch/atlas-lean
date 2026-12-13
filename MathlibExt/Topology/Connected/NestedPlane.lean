@@ -14,6 +14,8 @@ public import Mathlib.Topology.Connected.PathConnected
 import Mathlib.Topology.Separation.Regular
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Analysis.Normed.Group.Constructions
+import Mathlib.Analysis.Normed.Module.RCLike.Real
+import MathlibExt.Analysis.Normed.Module.Connected
 import MathlibExt.Topology.Connected.Frontier
 import Mathlib.Tactic
 
@@ -79,9 +81,10 @@ Let $A$ be the intersection of a decreasing sequence of nonempty closed connecte
 a proper metric space (closed balls are compact). If the component of some point of $A$ is
 bounded, then $A$ is connected. The stages need not be bounded.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: The plane question is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
+V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§12, Problem 12.20, p. 69. The problem concerns the plane and does not give this obstruction. -/
+§12, Problem 12.20, p. 69. The obstruction for proper metric spaces is derived here. -/
 theorem connected_of_bounded_component {X : Type*} [MetricSpace X] [ProperSpace X]
     {F : ℕ → Set X} (anti : Antitone F) (closed : ∀ n, IsClosed (F n))
     (conn : ∀ n, IsConnected (F n)) {x : X} (hx : x ∈ ⋂ n, F n)
@@ -99,24 +102,11 @@ theorem connected_of_bounded_component {X : Type*} [MetricSpace X] [ProperSpace 
 
 private def exterior (r : ℝ) : Set (ℝ × ℝ) := (ball 0 r)ᶜ
 
--- The product metric has square balls; the four closed half-planes meet around the square.
 private lemma exterior_connected (r : ℝ) : IsConnected (exterior r) := by
-  let L : Set (ℝ × ℝ) := Iic (-r) ×ˢ univ
-  let T : Set (ℝ × ℝ) := univ ×ˢ Ici r
-  let R : Set (ℝ × ℝ) := Ici r ×ˢ univ
-  let B : Set (ℝ × ℝ) := univ ×ˢ Iic (-r)
-  have e : exterior r = ((L ∪ T) ∪ R) ∪ B := by
-    ext ⟨x, y⟩; change ¬ dist (x, y) 0 < r ↔ _
-    rw [dist_zero_right, Prod.norm_def]; simp only [Real.norm_eq_abs, not_lt, le_max_iff]
-    change r ≤ |x| ∨ r ≤ |y| ↔ ((x ≤ -r ∧ True ∨ True ∧ r ≤ y) ∨ r ≤ x ∧ True) ∨ True ∧ y ≤ -r
-    simp [le_abs]; grind
-  rw [e]
-  have lt : IsConnected (L ∪ T) := (isConnected_Iic.prod isConnected_univ).union
-    ⟨(-r, r), ⟨le_rfl, trivial⟩, ⟨trivial, le_rfl⟩⟩ (isConnected_univ.prod isConnected_Ici)
-  have ltr : IsConnected ((L ∪ T) ∪ R) := lt.union
-    ⟨(r, r), Or.inr ⟨trivial, le_rfl⟩, ⟨le_rfl, trivial⟩⟩ (isConnected_Ici.prod isConnected_univ)
-  exact ltr.union ⟨(r, -r), Or.inr ⟨le_rfl, trivial⟩, ⟨trivial, le_rfl⟩⟩
-    (isConnected_univ.prod isConnected_Iic)
+  have h : 1 < Module.rank ℝ (ℝ × ℝ) := by
+    apply Module.one_lt_rank_of_one_lt_finrank; norm_num [Module.finrank_prod]
+  simpa only [exterior, closure_compl, interior_closedBall'] using
+    (isConnected_compl_closedBall h (0 : ℝ × ℝ) r).closure
 
 private lemma attach_exterior {A : Set (ℝ × ℝ)}
     (hu : ∀ x ∈ A, ¬ IsBounded (connectedComponentIn A x))
@@ -142,9 +132,10 @@ nonempty closed connected sets if and only if $A$ is connected or every connecte
 of $A$ is unbounded. In particular, the empty set is allowed by the unbounded-component
 alternative. Connected sets here are required to be nonempty.
 
-Source: Derived here in connection with O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: The plane question is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
+V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§12, Problem 12.20, p. 69, which asks about connectedness rather than representability. -/
+§12, Problem 12.20, p. 69. The characterization of representability is derived here. -/
 theorem representable_iff {A : Set (ℝ × ℝ)} (closed : IsClosed A) :
     (∃ F : ℕ → Set (ℝ × ℝ), Antitone F ∧ (∀ n, IsClosed (F n) ∧ IsConnected (F n)) ∧
       (⋂ n, F n) = A) ↔ IsConnected A ∨ ∀ x ∈ A, ¬ IsBounded (connectedComponentIn A x) := by
@@ -167,7 +158,8 @@ theorem representable_iff {A : Set (ℝ × ℝ)} (closed : IsClosed A) :
 At stage $n\ge0$, take the lines $y=-1$ and $y=1$ in the real plane together with the closed
 half-strip $[n,\infty)\times[-1,1]$.
 
-Source: Derived here for the question in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: The plane question is posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and
+V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §12, Problem 12.20, p. 69. The nearby drawing shows a ladder with two rails and discrete
 rungs; the filled half-strip stages are the construction used here. -/
