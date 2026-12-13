@@ -16,7 +16,7 @@ For $T = 1$, $D_1$ is the set of stable matchings.
 
 Statement prerequisites:
 
-None: the model uses only finite sets, finite sequences of maps and real-valued utilities.
+None beyond the definitions on this page.
 
 ## Sources
 
