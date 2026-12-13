@@ -84,10 +84,7 @@ and put $d=(a-i)^{-1}$ and $c_n=\operatorname{Im}(d(-d)^n)$. For complex $z$ and
 ordinary partial sums of $\sum_{n\ge0} c_n z^n$ tend to $L$ if and only if
 $|z|<\sqrt{1+a^2}$ and $L=1/(1+(a+z)^2)$.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.3,
-Exercise 11.3.2, p. 161, asks for a power series at each real center and the radius at zero.
-The exact complex convergence disk at every real center, including boundary divergence, is
-proved here. -/
+Source: proved here. -/
 theorem tendsto_reciprocal_quadratic_partial_iff (a : ℝ) (z L : ℂ) :
     let d := ((a : ℂ) - I)⁻¹
     Tendsto (fun N : ℕ => ∑ n ∈ range N, ((d * (-d) ^ n).im : ℂ) * z ^ n) atTop (𝓝 L) ↔
