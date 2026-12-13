@@ -8,7 +8,7 @@ None.
 
 ## Proof depends on
 
-None.
+- [The complement of the zero set is dense](../../../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/subset-closure-set-of-ne-zero.md)
 
 ## Sources
 
