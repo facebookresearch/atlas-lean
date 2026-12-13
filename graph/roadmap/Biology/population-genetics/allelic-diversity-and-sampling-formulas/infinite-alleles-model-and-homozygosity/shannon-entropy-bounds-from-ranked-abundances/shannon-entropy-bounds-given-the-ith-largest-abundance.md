@@ -16,7 +16,8 @@ $$H_{\min}(x) = h\bigl(1 - (i - 1) \cdot x\bigr) + (i - 1) \cdot h(x),$$
 
 where for $i = n$ the term $(n - i) \cdot h\bigl((1 - i \cdot x)/(n - i)\bigr)$ is $0$, as its
 factor $n - i$ is $0$ (Lean also reads $(1 - i \cdot x)/0$ as $0$); for $i = n$ the first case
-meets $[0, 1/i]$ only at $x = 1/n$.
+meets $[0, 1/i]$ only at $x = 1/n$. At that endpoint the vector is uniform and
+$H_{\max}(1/n,n) = \log n$.
 
 1. Every ranked frequency vector $p$ of length $n$ with $p_{i-1} = x$ satisfies $0 \le x \le 1/i$
    and $H_{\min}(x) \le H(p) \le H_{\max}(x, n)$.
@@ -42,4 +43,4 @@ smallest entropy of a ranked frequency vector of length $n$ whose $i$-th largest
 
 ## Sources
 
-- M. L. Morrison and N. A. Rosenberg, "Mathematical bounds on Shannon entropy given the abundance of the ith most abundant taxon", *Journal of Mathematical Biology* 87 (2023), article 76, <https://doi.org/10.1007/s00285-023-01997-3> (PMC10603011; Theorems 3 and 4, Equations (4) and (5), proofs in Appendix A).
+- M. L. Morrison and N. A. Rosenberg, "Mathematical bounds on Shannon entropy given the abundance of the ith most abundant taxon", *Journal of Mathematical Biology* 87 (2023), article 76, <https://doi.org/10.1007/s00285-023-01997-3> (PMC10603011; Theorems 3 and 4, Equations (4) and (5), proofs in Appendix A; Proposition B.4 for the common endpoint and the discussion of Figure 2 for the $i=2$ example).
