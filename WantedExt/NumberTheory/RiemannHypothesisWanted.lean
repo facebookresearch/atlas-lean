@@ -14,6 +14,7 @@ module
 public import Mathlib.NumberTheory.LSeries.Dirichlet
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import MathlibExt.NumberTheory.LSeries.GeneralizedRiemannHypothesis
 public import Batteries.Util.ProofWanted
 
 @[expose] public section
@@ -24,28 +25,11 @@ namespace MathlibExt.NumberTheory.RiemannHypothesisWanted
 /-! The Riemann Hypothesis (all non-trivial zeros of $\zeta$ have real part $1/2$) and its
 generalization to Dirichlet $L$-functions, ported from FormalConjectures
 `Millennium/RiemannHypothesis.lean`. Mathlib's `RiemannHypothesis` remains the canonical RH target
-and is not redefined here. `trivialZeros` is inlined (absent from Mathlib). The extended RH for
+and is not redefined here. `trivialZeros` (absent from Mathlib) and the statement
+`generalized_riemann_hypothesis` are defined in
+`MathlibExt.NumberTheory.LSeries.GeneralizedRiemannHypothesis`. The extended RH for
 Dedekind zeta functions is intentionally omitted: Mathlib's `NumberField.dedekindZeta` is the naive
 Dirichlet series, making the naive statement provably false. -/
-
-open Classical in
-/-- Let $\chi$ be a Dirichlet character; `trivialZeros` is the set of trivial
-zeros of its Dirichlet $L$-function, always non-positive integers. Inlined
-from FormalConjectures (absent from Mathlib). -/
-noncomputable def trivialZeros {q : ℕ} (χ : DirichletCharacter ℂ q) : Set ℤ :=
-  if q = 1 then {-2 * (n + 1) | (n : ℕ) } else
-    if χ.Odd then { -2 * n - 1 | (n : ℕ) } else
-      { - 2 * n | (n : ℕ) }
-
-/-- The **Generalized Riemann Hypothesis**: all non-trivial zeros of the
-Dirichlet $L$-function of a primitive Dirichlet character have real part
-$\frac{1}{2}$. -/
-@[nolint defsWithUnderscore] -- Preserve the existing registered target name.
-def generalized_riemann_hypothesis : Prop :=
-  ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
-    (_hχ : χ.IsPrimitive) (s : ℂ) (_hs : χ.LFunction s = 0)
-    (_hs_nontrivial : s ∉ Int.cast '' trivialZeros χ),
-    s.re = 1 / 2
 
 /--
 **The Generalized Riemann Hypothesis for Dirichlet L-functions, as a statement.**

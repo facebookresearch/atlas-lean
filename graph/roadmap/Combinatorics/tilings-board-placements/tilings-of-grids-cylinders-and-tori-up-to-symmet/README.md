@@ -65,6 +65,7 @@
 - [Half-turn fixed points on the rectangular torus, both sides even](rectangular-torus-r2-even-even.md)
 - [Half-turn fixed points on the rectangular torus, both sides odd](rectangular-torus-r2-odd-odd.md)
 - [Sum over reflected torus shifts in coordinates](torus-shift-sum-cell-f-eq-sum-card.md)
+- [Fixed tilings for a single reflected torus shift](torus-reflection-shift-card.md)
 - [Half-turn fixed points on the rectangular torus, $n$ even and $m$ odd](rectangular-torus-r2-even-odd.md)
 - [Half-turn fixed points on the rectangular torus, $n$ odd and $m$ even](rectangular-torus-r2-odd-even.md)
 - [Torus fixed-tiling sum for the reflection $f$, $n$ even](rectangular-torus-f-even.md)
