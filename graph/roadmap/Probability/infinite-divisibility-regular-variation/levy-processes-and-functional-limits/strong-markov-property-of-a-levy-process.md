@@ -8,7 +8,7 @@ $$
 \mathcal F_\tau=\{A:A\cap\{\tau\le t\}\in\mathcal F_t\ \text{ for all }t\ge0\}
 $$
 
-be the stopping field it induces. Then the post-$\tau$ process $Y=(X_{\tau+t}-X_\tau)_{t\ge0}$ is a Lévy process, it is independent of $\mathcal F_\tau$, and it has the same finite-dimensional distributions as $X$.
+be the stopping field it induces. Then the post-$\tau$ process $Y=(X_{\tau+t}-X_\tau)_{t\ge0}$ is independent of $\mathcal F_\tau$ and has the same finite-dimensional distributions as $X$; having càdlàg paths with $Y_0=0$ and those distributions, it is itself a Lévy process.
 
 For the natural filtration the conclusion holds with the larger field
 
@@ -32,5 +32,5 @@ in place of $\mathcal F_\tau$.
 
 ## Sources
 
-- S. P. Lalley, [*Lévy processes, stable processes, and subordinators*](http://www.stat.uchicago.edu/~lalley/Courses/385/Old/LevyProcesses.pdf), course notes for Statistics 385, University of Chicago, read 13 December 2026. Section 3: Definition 3.1 (admissible filtration, and the remark that it admits events of independent processes), Definition 3.2 (the stopping field $\mathcal F_\tau$) and Theorem 1 (Strong Markov Property I), which is the statement above for an admissible filtration.
+- S. P. Lalley, [*Lévy processes, stable processes, and subordinators*](http://www.stat.uchicago.edu/~lalley/Courses/385/Old/LevyProcesses.pdf), course notes for Statistics 385, University of Chicago, dated 12 April 2007, PDF produced 5 April 2011, read 13 December 2026. Section 3: Definition 3.1 (admissible filtration, and the remark that it admits events of independent processes), Definition 3.2 (the stopping field $\mathcal F_\tau$) and Theorem 1 (Strong Markov Property I), which gives the independence of $\mathcal F_\tau$ and the equality of finite-dimensional distributions for an admissible filtration; the Lévy property of $Y$ follows from those distributions and its paths.
 - R. L. Schilling, [*An Introduction to Lévy and Feller Processes*](https://arxiv.org/pdf/1603.00251v2), course notes of 2016, read 13 December 2026. Theorem 4.12, the strong Markov property for the natural filtration, whose part a) gives independence of $\mathcal F^X_{\tau+}$ and part b) the equality of finite-dimensional distributions.

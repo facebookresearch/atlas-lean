@@ -10,7 +10,7 @@ $$
 \mathcal F_\tau=\{A:A\cap\{\tau\le t\}\in\mathcal F_t\ \text{ for all }t\ge0\}
 $$
 
-for the stopping field it induces. Then $Y=(X_{t+\tau}-X_\tau)_{t\ge0}$ is again a Lévy process, it is independent of $\mathcal F_\tau$, and it has the same finite-dimensional distributions as $X$: the input begins afresh at $\tau$, with the same classes, rates and service laws. For the natural filtration the independence holds against the larger field
+for the stopping field it induces. Then $Y=(X_{t+\tau}-X_\tau)_{t\ge0}$ is independent of $\mathcal F_\tau$ and has the same finite-dimensional distributions as $X$, so it is again a Lévy process: the input begins afresh at $\tau$, with the same classes, rates and service laws. For the natural filtration the independence holds against the larger field
 
 $$
 \mathcal F^X_{\tau+}=\{A\in\mathcal F^X_\infty:A\cap\{\tau<t\}\in\mathcal F^X_t\ \text{ for all }t>0\},
@@ -35,4 +35,4 @@ which contains $\mathcal F^X_\tau$.
 ## Sources
 
 - R. L. Schilling, [*An Introduction to Lévy and Feller Processes*](https://arxiv.org/pdf/1603.00251v2), course notes of 2016, read 13 December 2026; published in *From Lévy-Type Processes to Parabolic SPDEs*, Birkhäuser (2017), ISBN 978-3-319-34119-4, whose text was not checked here. Theorem 3.4, that a compound Poisson process is a Lévy process; Lemma 7.2, that a sum of independent Lévy processes is a Lévy process.
-- S. P. Lalley, [*Lévy processes, stable processes, and subordinators*](http://www.stat.uchicago.edu/~lalley/Courses/385/Old/LevyProcesses.pdf), course notes for Statistics 385, University of Chicago, read 13 December 2026. Section 3, Definition 3.1 and Theorem 1, the strong Markov property for an admissible filtration.
+- S. P. Lalley, [*Lévy processes, stable processes, and subordinators*](http://www.stat.uchicago.edu/~lalley/Courses/385/Old/LevyProcesses.pdf), course notes for Statistics 385, University of Chicago, dated 12 April 2007, PDF produced 5 April 2011, read 13 December 2026. Section 3, Definition 3.1 and Theorem 1, which give the independence of $\mathcal F_\tau$ and the equality of finite-dimensional distributions for an admissible filtration.
