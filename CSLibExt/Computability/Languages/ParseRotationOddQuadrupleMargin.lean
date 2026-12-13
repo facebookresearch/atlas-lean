@@ -76,7 +76,7 @@ private theorem repair {I : Type*} [DecidableEq I] (f : Finset I → ZMod 2) (Q 
   rw [z,add_zero] at total; exact bad total
 
 /-- **The minimum nonzero number of altered rotation reports is three below the boundary count.**
-For any split-charge discrepancy with a nonempty rotation signature, all but
+For a finite name set and any split-charge discrepancy with a nonempty rotation signature, all but
 three of the boundary names are needed in the support count. At the lower bound
 the changed quadruples are *exactly* the extensions of one fixed triple. Every
 such pattern is realized by changing the charge on that triple alone. This
