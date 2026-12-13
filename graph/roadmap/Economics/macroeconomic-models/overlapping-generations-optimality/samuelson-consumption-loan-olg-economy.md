@@ -1,10 +1,6 @@
-# Samuelson Consumption-Loan Economy
+# Samuelson consumption-loan economy
 
-This page fixes the pure exchange overlapping generations economy of Samuelson (1958), in its two-period form.
-
-## Model
-
-Time is discrete, $t = 1, 2, \dots$. Generation $t \ge 1$ is born at date $t$, lives at dates $t$ and $t + 1$, and has $N_t = N_1 (1 + n)^{t-1}$ members, where $n > -1$ is the population growth rate. At date $1$ there are also $N_0 = N_1 / (1 + n)$ initial old, who live at date $1$ only. There is one perishable good. Every member of generation $t \ge 1$ receives endowment $e_1 > 0$ when young and $e_2 \ge 0$ when old, and has utility $u(c_1^t, c_2^t)$ of consumption when young and old, where $u$ is continuously differentiable, strictly increasing and strictly quasi-concave. Each initial old member receives $e_2$ and cares only about date-$1$ consumption $c_2^0$.
+The Samuelson consumption-loan economy is the pure exchange overlapping generations economy of Samuelson (1958), in its two-period form. Time is discrete, $t = 1, 2, \dots$. Generation $t \ge 1$ is born at date $t$, lives at dates $t$ and $t + 1$, and has $N_t = N_1 (1 + n)^{t-1}$ members, where $n > -1$ is the population growth rate. At date $1$ there are also $N_0 = N_1 / (1 + n)$ initial old, who live at date $1$ only. There is one perishable good. Every member of generation $t \ge 1$ receives endowment $e_1 > 0$ when young and $e_2 \ge 0$ when old, and has utility $u(c_1^t, c_2^t)$ of consumption when young and old, where $u$ is continuously differentiable, strictly increasing and strictly quasi-concave. Each initial old member receives $e_2$ and cares only about date-$1$ consumption $c_2^0$.
 
 - **Feasibility.** An allocation is feasible when, at every date $t \ge 1$,
 

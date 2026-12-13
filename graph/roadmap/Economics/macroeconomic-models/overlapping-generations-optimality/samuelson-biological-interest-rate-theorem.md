@@ -1,10 +1,6 @@
-# Samuelson's Biological Interest Rate Theorem
+# Samuelson's biological interest rate theorem
 
-Samuelson (1958) showed that in an economy of overlapping generations, the stationary allocation that is best for every generation carries an interest rate equal to the rate of population growth, the "biological" interest rate. When the market left to itself settles on a lower interest rate, a social contrivance such as fiat money moves the economy to that allocation and makes every generation, including the first old, better off.
-
-## Statement
-
-Work in the [Samuelson Consumption-Loan Economy](samuelson-consumption-loan-olg-economy.md) with population growth rate $n$ and endowment $e = (e_1, e_2)$ with $e_1, e_2 > 0$, and assume the marginal utilities are positive, $u_1, u_2 > 0$. Stationary feasibility includes date $1$: the initial old consume the same $c_2$ as every later old generation, so the date-$1$ feasibility condition reduces to the stationary one.
+Work in the [Samuelson consumption-loan economy](samuelson-consumption-loan-olg-economy.md) with population growth rate $n$ and endowment $e = (e_1, e_2)$ with $e_1, e_2 > 0$, and assume the marginal utilities are positive, $u_1, u_2 > 0$. Stationary feasibility includes date $1$: the initial old consume the same $c_2$ as every later old generation, so the date-$1$ feasibility condition reduces to the stationary one.
 
 1. **Golden rule.** A stationary feasible allocation $c^* = (c_1^*, c_2^*)$ with $c^* \gg 0$ maximizes $u$ among stationary feasible allocations if and only if the feasibility constraint binds and
 
@@ -22,9 +18,11 @@ Work in the [Samuelson Consumption-Loan Economy](samuelson-consumption-loan-olg-
 
     form a monetary equilibrium in which money earns real return $P_t / P_{t+1} = 1 + n$, every generation $t \ge 1$ consumes $c^*$ and the initial old consume $c_2^*$. This equilibrium is a Pareto improvement on autarky: the initial old and every later generation are strictly better off.
 
+Samuelson (1958) thus showed that the stationary allocation best for every generation carries the "biological" interest rate, and that when the market left to itself settles on a lower interest rate, fiat money moves the economy to that allocation.
+
 ## Depends on
 
-- [Samuelson Consumption-Loan Economy](samuelson-consumption-loan-olg-economy.md)
+- [Samuelson consumption-loan economy](samuelson-consumption-loan-olg-economy.md)
 
 ## Proof depends on
 

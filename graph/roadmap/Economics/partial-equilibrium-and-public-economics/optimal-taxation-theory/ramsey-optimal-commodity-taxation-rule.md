@@ -1,16 +1,12 @@
-# Ramsey's Optimal Commodity Taxation Rule
+# Ramsey's optimal commodity taxation rule
 
-Ramsey (1927) found how a government that must raise a fixed revenue from per-unit taxes on goods should set the rates so as to minimize the loss to consumers. When demands are independent and goods are produced at constant cost, the optimal proportional tax on each good is inversely proportional to its price elasticity of demand: goods whose demand responds little to price should bear the highest rates, because taxing them causes the least distortion.
-
-## Statement
-
-Specialize the commodity-tax economy of [Models of Optimal Taxation in General Equilibrium](optimal-taxation-general-equilibrium-models.md) to one representative consumer with quasi-linear, additively separable utility
+Specialize the linear-technology case of the [commodity-tax economy](commodity-tax-economy.md) to one representative consumer with quasi-linear, additively separable utility
 
 $$
 U(x_0, x_1, \dots, x_m) = x_0 + \sum_{i=1}^{m} u_i(x_i),
 $$
 
-where $x_0$ is the untaxed numeraire and each $u_i$ is twice continuously differentiable with $u_i'' < 0$, and to fixed producer prices $p_i > 0$. At consumer price $q_i = p_i + t_i$ the demand for good $i$ is $x_i(q_i)$, defined by $u_i'(x_i(q_i)) = q_i$, and the consumer's surplus is
+where $x_0$ is leisure, the untaxed numeraire, and each $u_i$ is twice continuously differentiable with $u_i'' < 0$, and to fixed producer prices $p_i > 0$. At consumer price $q_i = p_i + t_i$ the demand for good $i$ is $x_i(q_i)$, defined by $u_i'(x_i(q_i)) = q_i$, and the consumer's surplus is
 
 $$
 S(q) = \sum_{i=1}^{m} \Big( u_i\big(x_i(q_i)\big) - q_i \, x_i(q_i) \Big).
@@ -22,20 +18,19 @@ $$
 \frac{t_i^*}{p_i + t_i^*} = \frac{\theta}{\varepsilon_i} \quad \text{for } i = 1, \dots, m.
 $$
 
-This is the constant-cost case of Ramsey's rule for independent demands and supplies, in which the optimal tax on each good is proportional to the sum of the reciprocals of its demand and supply elasticities.
+While leisure stays positive, the consumer's indirect utility is its time endowment plus $S(q)$, so $t^*$ solves the Ramsey problem of the economy. This is the constant-cost case of the rule of Ramsey (1927) for independent demands and supplies, in which the optimal tax on each good is proportional to the sum of the reciprocals of its demand and supply elasticities: goods whose demand responds little to price bear the highest rates.
 
 ## Depends on
 
-- [Models of Optimal Taxation in General Equilibrium](optimal-taxation-general-equilibrium-models.md)
-- [Deadweight Loss of a Tax](../deadweight-loss-of-a-tax/deadweight-loss.md)
+- [Commodity-tax economy](commodity-tax-economy.md)
 
 ## Proof depends on
 
 - [Karush–Kuhn–Tucker Conditions](../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
 
-## Expansion
+## Proof sketch
 
-**Proof sketch.** Differentiating $S$ and using $u_i'(x_i(q_i)) = q_i$ gives $\partial S / \partial q_i = -x_i$, and the revenue $R(q) = \sum_j t_j x_j(q_j)$ has $\partial R / \partial q_i = x_i + t_i x_i'$. Since $q = p + t$, derivatives in $t$ and in $q$ agree. If $\nabla R(q^*) = 0$, then $t_i^* x_i' = -x_i$ for every $i$ and the claim holds with $\theta = 1$. Otherwise the single constraint is qualified, and the Karush–Kuhn–Tucker conditions give $\lambda \ge 0$ with $\lambda (R(q^*) - \bar R) = 0$ and
+Differentiating $S$ and using $u_i'(x_i(q_i)) = q_i$ gives $\partial S / \partial q_i = -x_i$, and the revenue $R(q) = \sum_j t_j x_j(q_j)$ has $\partial R / \partial q_i = x_i + t_i x_i'$. Since $q = p + t$, derivatives in $t$ and in $q$ agree. If $\nabla R(q^*) = 0$, then $t_i^* x_i' = -x_i$ for every $i$ and the claim holds with $\theta = 1$. Otherwise the single constraint is qualified, and the Karush–Kuhn–Tucker conditions give $\lambda \ge 0$ with $\lambda (R(q^*) - \bar R) = 0$ and
 
 $$
 -x_i + \lambda \left(x_i + t_i^* x_i'\right) = 0 \quad \text{for every } i.

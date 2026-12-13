@@ -1,10 +1,6 @@
-# Weitzman's Prices versus Quantities Theorem
+# Weitzman's prices versus quantities theorem
 
-Weitzman (1974) compared the two ways a regulator can control an activity whose costs and benefits are uncertain: fixing the quantity or fixing a price and letting firms choose the quantity. In the quadratic model, the expected advantage of the price instrument depends only on the curvatures of the benefit and cost functions, the variance of the cost shock and its covariance with the benefit shock. With uncorrelated shocks, prices are better exactly when marginal cost is steeper than marginal benefit.
-
-## Statement
-
-In the quadratic model of [Regulation under Cost and Benefit Uncertainty](regulation-under-cost-and-benefit-uncertainty.md), with curvatures $b_2, c_2 > 0$, cost-shock variance $\sigma^2 = \mathbb{E}[\alpha^2]$ and $b_1 = c_1$:
+In the quadratic model of [regulation under cost and benefit uncertainty](regulation-under-cost-and-benefit-uncertainty.md), with curvatures $b_2, c_2 > 0$, cost-shock variance $\sigma^2 = \mathbb{E}[\alpha^2]$ and $b_1 = c_1$:
 
 1. The optimal quantity instrument is $q = \hat q$, and the optimal price instrument is $p = c_1$.
 2. The comparative advantage of prices over quantities is
@@ -15,19 +11,15 @@ In the quadratic model of [Regulation under Cost and Benefit Uncertainty](regula
 
 3. In particular, if $\mathbb{E}[\alpha \beta] = 0$ and $\sigma^2 > 0$, the price instrument yields strictly higher expected net benefit than the quantity instrument if and only if $c_2 > b_2$, and the two are equally good when $c_2 = b_2$.
 
-In terms of the benefit and cost functions, the curvatures are $b_2 = -B''$ and $c_2 = C''$, where primes denote derivatives with respect to $q$.
+In terms of the benefit and cost functions, the curvatures are $b_2 = -B''$ and $c_2 = C''$, where primes denote derivatives with respect to $q$. With uncorrelated shocks, prices are better exactly when marginal cost is steeper than marginal benefit, as Weitzman (1974) showed.
 
 ## Depends on
 
-- [Regulation under Cost and Benefit Uncertainty](regulation-under-cost-and-benefit-uncertainty.md)
+- [Regulation under cost and benefit uncertainty](regulation-under-cost-and-benefit-uncertainty.md)
 
-## Proof depends on
+## Proof sketch
 
-- [Regulation under Cost and Benefit Uncertainty](regulation-under-cost-and-benefit-uncertainty.md)
-
-## Expansion
-
-**Proof sketch.** Write $d = q - \hat q$. Since $b_1 = c_1$, the realized net benefit at quantity $q$ is
+Write $d = q - \hat q$. Since $b_1 = c_1$, the realized net benefit at quantity $q$ is
 
 $$
 B(q, \theta) - C(q, \eta) = (b_0 - a_0) + (\beta - \alpha) d - \frac{b_2 + c_2}{2} d^2.

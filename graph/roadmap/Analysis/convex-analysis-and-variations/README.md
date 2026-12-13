@@ -30,6 +30,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Newton's method for minimization](newton-s-method-for-minimization/README.md)
 - [Nonnegative least squares](nonnegative-least-squares/README.md)
 - [Convex hulls of finite sets](convex-hulls-of-finite-sets/README.md)
+- [Pontryagin maximum principle](pontryagin-maximum-principle/README.md)
 - [Polar sets](polar-sets/README.md)
 - [Quadratic clustering with pairwise fusion](quadratic-clustering-with-pairwise-fusion/README.md)
 - [Rational LP gap checker](rational-lp-gap-checker/README.md)
