@@ -7,4 +7,5 @@ differentials and Gröbner bases.
 
 - [Reading route: graduate commutative algebra](advanced-commutative-algebra-reading-route.md)
 - [Filtrations and Hilbert functions](filtrations-and-hilbert-functions/README.md)
+- [Uniform multiplicity–colength bounds](uniform-multiplicity-colength-bounds/README.md)
 - [Local cohomology and duality](local-cohomology-and-duality/README.md)
