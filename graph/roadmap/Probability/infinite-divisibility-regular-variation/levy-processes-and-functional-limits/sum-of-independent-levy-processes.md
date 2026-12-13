@@ -1,0 +1,22 @@
+# A sum of independent Lévy processes is a Lévy process
+
+Let $X^1=(X^1_t)_{t\ge0}$ and $X^2=(X^2_t)_{t\ge0}$ be $\mathbb R^d$-valued Lévy processes with characteristic exponents $\psi_1$ and $\psi_2$. If $X^1$ and $X^2$ are independent, then $X=X^1+X^2$ is a Lévy process with characteristic exponent
+
+$$
+\psi=\psi_1+\psi_2 .
+$$
+
+By induction the same holds for a finite family of mutually independent Lévy processes.
+
+## Depends on
+
+- [Lévy process and characteristic exponent](levy-process-definition.md)
+- [Independence of σ-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+
+## Proof depends on
+
+- [Independence of σ-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md), for the factorization of $\mathbb E[e^{i\xi\cdot(X_t-X_s)}\mathbf 1_F]$ over $F=F_1\cap F_2$ with $F_k$ in the natural filtration of $X^k$, which gives the increments of the sum their independence and their law.
+
+## Sources
+
+- R. L. Schilling, [*An Introduction to Lévy and Feller Processes*](https://arxiv.org/pdf/1603.00251v2), course notes of 2016, read 13 December 2026. Lemma 7.2, which states exactly the above for two independent Lévy processes.
