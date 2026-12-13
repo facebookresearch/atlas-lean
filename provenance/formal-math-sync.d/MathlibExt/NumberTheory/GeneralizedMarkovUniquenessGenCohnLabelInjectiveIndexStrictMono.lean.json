@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/GeneralizedMarkovUniquenessGenCohnLabelInjectiveIndexStrictMono.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "edf35e6bcf31568bf9e50d1d5b8d34710f2f574720432ccf68eddc0560fc180c", "rationale": "Moved `IsGenCohnLabel` from WantedExt/NumberTheory/GeneralizedMarkovUniquenessWanted.lean when `genCohnLabel_injective_index_strictMono` was proved, preserving their names, definitions and statements."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/SquarefreeBinarySeriesIrrationalErdosProblem259Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3009ff3bcaf12663ce13323f30fd6838f32831029724dea1849841949c4d9287", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e129d841614e5f1f004753d3926fd3f7acb98534f4fedaeeb9fe9ab72ccf7a0a"}
-  ]
-}

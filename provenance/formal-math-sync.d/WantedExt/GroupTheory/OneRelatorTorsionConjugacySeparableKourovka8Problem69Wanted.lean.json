@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/OneRelatorTorsionConjugacySeparableKourovka8Problem69Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f7b52b7fbb081f74ad6d5a94eec5273a7b9a8e8020405b832628ddf65ab6e68d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7f9f140cda88cdba275eda73cc2c788baff5caac88dc3d9324b2c89e084f0707"}
-  ]
-}

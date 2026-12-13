@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Homology/HomologicalComplex/SplitDegreeCoherence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ef8f38f748eee0386b7deb08a05db818f801e53a9f447a591d5cdf438318dab6", "rationale": "Retains the boundary, homology and outgoing coordinate projector equations and independent category/index universes; the functorial homology-coordinate projector identity now requires only homology of the mapped complex at the selected degree, and proof-local propositional dictionaries use ordinary lets. Reuse Main SplitDegree canonical cyclesRetraction_homologyπ_homologyInclusionComponent and cokernel_π_outgoingCokernelSection_eq_dNext in every degree and shift proof call, retaining all public equations and hypotheses.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "39d54c3f1ebb709539622b31063a97941525548a9fc28dde35b76573997048bd"}
-  ]
-}

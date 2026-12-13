@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/LaurentSeriesBoundedPartialQuotients.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4e02c41d03174842ead43b06b010c46632d57859b1f773856ed56fdce9a249d8", "rationale": "Moved from WantedExt/NumberTheory/LaurentSeriesBoundedPartialQuotientsWanted.lean when the difference identities were proved, preserving the names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/LaurentSeriesBoundedPartialQuotientsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Split the proof of `laurentMobius_sub_identities` into public lemmas for the two denominators and the two identities, each assuming only its own nonvanishing condition, and keep the conjunction as a wrapper. Also: Add public polynomial embedding laws, including order, nonvanishing, and injectivity, and the convergent base cases and recurrence used in the close-approximation proof."}
-  ]
-}
