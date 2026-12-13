@@ -7,6 +7,7 @@ Yao's two-party model: deterministic protocols as trees, the rectangle lemma, fo
 - [Randomized and DAG-like Lifting](randomized-and-dag-like-lifting/README.md)
 - [Streaming, Sketching, and Sublinear Complexity](streaming-sketching-and-sublinear-complexity/README.md)
 - [Asymmetric Communication and Static Data-Structure Lower Bounds](asymmetric-communication-and-static-data-structures/README.md)
+- [Open conjectures](open-conjectures/README.md)
 - [Rank of fooling-set matrices over prime fields](fooling-set-rank/README.md)
 - [Multiparty number-on-forehead communication](multiparty-number-on-forehead-communication/README.md)
 - [One-way messages and information complexity](one-way-messages-and-information-complexity/README.md)

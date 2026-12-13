@@ -20,4 +20,5 @@ An [arithmetic circuit](arithmetic-circuits/README.md) can represent a polynomia
 - [Shifted Partial Derivative Lower Bounds](shifted-partial-derivative-lower-bounds/README.md)
 - [Exact algebraic complexity](exact-algebraic-complexity/README.md)
 - [Rational identity testing](rational-identity-testing/README.md)
+- [Open conjectures](open-conjectures/README.md)
 - [Arithmetic cost of the Walsh butterfly transform](walsh-butterfly-cost/README.md)

@@ -9,3 +9,4 @@ and [universal levels](../time-and-space-complexity-classes/pi-k.md), followed b
 - [The polynomial hierarchy is contained in PSPACE](ph-subset-pspace.md)
 - [Collapse of the polynomial hierarchy to a level](collapse-of-the-polynomial-hierarchy-to-a-level.md)
 - [The first level of the polynomial hierarchy is NP, and each level lies in the next universal level](sigma-one-is-np-and-alternation-levels.md)
+- [Open conjectures](open-conjectures/README.md)
