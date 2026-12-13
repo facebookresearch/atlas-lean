@@ -371,20 +371,22 @@ private theorem rcat_tsum_mul_tsum (f g : ℕ → ℝ) (x : ℝ)
   simp only [rcat_antidiagonal_pow] at h
   exact h
 
+/-- If `|c| ≤ C` and `|t| ≤ 1/4`, then `‖c * t ^ k‖ ≤ C * (1/4) ^ k` for every `k`. -/
+private theorem rcat_norm_mul_pow_le (c C t : ℝ) (k : ℕ) (hc : |c| ≤ C)
+    (ht : |t| ≤ 1 / 4) : ‖c * t ^ k‖ ≤ C * (1 / 4 : ℝ) ^ k := by
+  apply norm_mul_le_of_le
+  · simpa only [Real.norm_eq_abs] using hc
+  · rw [norm_pow, Real.norm_eq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg t) ht k
+
 private theorem rcat_hasSum_catalan (a : ℝ) (ha : |a| ≤ 1 / 4) :
     HasSum (fun k : ℕ => (catalan k : ℝ) * a ^ k)
       (2 / (1 + Real.sqrt (1 - 4 * a))) := by
   have hsum : Summable (fun k : ℕ => (catalan k : ℝ) * a ^ k) := by
     apply Summable.of_norm_bounded rcat_summable_catalan_quarter.1
     intro k
-    have hcat : (0 : ℝ) ≤ (catalan k : ℝ) := Nat.cast_nonneg _
-    have ha4 : |a| ^ k ≤ (1 / 4 : ℝ) ^ k :=
-      pow_le_pow_left₀ (abs_nonneg _) ha k
-    calc ‖(catalan k : ℝ) * a ^ k‖ = (catalan k : ℝ) * |a| ^ k := by
-          rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_pow,
-            abs_of_nonneg hcat]
-      _ ≤ (catalan k : ℝ) * (1 / 4 : ℝ) ^ k :=
-          mul_le_mul_of_nonneg_left ha4 hcat
+    exact rcat_norm_mul_pow_le (catalan k) (catalan k) a k
+      (abs_of_nonneg (Nat.cast_nonneg _)).le ha
   have hagree : ∀ t : ℝ, t ∈ Set.Ioo (-1 / 4 : ℝ) (1 / 4) →
       (∑' k : ℕ, (catalan k : ℝ) * t ^ k)
         = 2 / (1 + Real.sqrt (1 - 4 * t)) := by
@@ -428,18 +430,12 @@ private theorem rcat_hasSum_catalan (a : ℝ) (ha : |a| ≤ 1 / 4) :
       exact (continuous_const.mul (continuous_id.pow k)).continuousOn
     apply continuousOn_tsum hf rcat_summable_catalan_quarter.1
     intro k t ht
-    have hcat : (0 : ℝ) ≤ (catalan k : ℝ) := Nat.cast_nonneg _
     have ht4 : |t| ≤ 1 / 4 := by
       have hm := Set.mem_Icc.mp ht
       rw [abs_le]
       constructor <;> linarith [hm.1, hm.2]
-    have ha4 : |t| ^ k ≤ (1 / 4 : ℝ) ^ k :=
-      pow_le_pow_left₀ (abs_nonneg _) ht4 k
-    calc ‖(catalan k : ℝ) * t ^ k‖ = (catalan k : ℝ) * |t| ^ k := by
-          rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_pow,
-            abs_of_nonneg hcat]
-      _ ≤ (catalan k : ℝ) * (1 / 4 : ℝ) ^ k :=
-          mul_le_mul_of_nonneg_left ha4 hcat
+    exact rcat_norm_mul_pow_le (catalan k) (catalan k) t k
+      (abs_of_nonneg (Nat.cast_nonneg _)).le ht4
   have hcont_C : ContinuousOn
       (fun t : ℝ => 2 / (1 + Real.sqrt (1 - 4 * t)))
       (Set.Icc (-1 / 4 : ℝ) (1 / 4)) := by
@@ -473,6 +469,11 @@ private theorem rcat_hasSum_catalan (a : ℝ) (ha : |a| ≤ 1 / 4) :
   rw [← hval]
   exact hsum.hasSum
 
+/-- For natural numbers `M` and `k`, the product `rcatProd M k` is nonnegative. -/
+private theorem rcatProd_nat_nonneg (M k : ℕ) : 0 ≤ rcatProd (M : ℝ) k := by
+  simp only [rcatProd]
+  positivity
+
 private theorem rcat_cpsCoeff_nat_nonneg (M k : ℕ) : 0 ≤ rcatCoeff (M : ℝ) k := by
   by_cases hk : k = 0
   · subst hk
@@ -480,13 +481,7 @@ private theorem rcat_cpsCoeff_nat_nonneg (M k : ℕ) : 0 ≤ rcatCoeff (M : ℝ)
     exact zero_le_one
   · rw [rcatCoeff_eq_of_ne_zero hk]
     apply div_nonneg _ (Nat.cast_nonneg _)
-    apply mul_nonneg (Nat.cast_nonneg _)
-    simp only [rcatProd]
-    apply Finset.prod_nonneg
-    intro j _
-    have h1 : (0 : ℝ) ≤ (M : ℝ) := Nat.cast_nonneg _
-    have h2 : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg _
-    linarith
+    exact mul_nonneg (Nat.cast_nonneg _) (rcatProd_nat_nonneg M k)
 
 private theorem rcat_summable_nat_quarter (M : ℕ) :
     Summable (fun k : ℕ => rcatCoeff (M : ℝ) k * (1 / 4 : ℝ) ^ k) := by
@@ -559,14 +554,8 @@ private theorem rcat_prod_div_le_coeff (M : ℕ) (hM : 1 ≤ M) (k : ℕ) :
     rw [rcatProd_zero, rcatCoeff_zero_eq, Nat.factorial_zero, Nat.cast_one,
       div_one]
   · rw [rcatCoeff_eq_of_ne_zero hk]
-    have hPnonneg : (0 : ℝ) ≤ rcatProd (M : ℝ) k / (Nat.factorial k : ℝ) := by
-      apply div_nonneg _ (Nat.cast_nonneg _)
-      simp only [rcatProd]
-      apply Finset.prod_nonneg
-      intro j _
-      have h1 : (0 : ℝ) ≤ (M : ℝ) := Nat.cast_nonneg _
-      have h2 : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg _
-      linarith
+    have hPnonneg : (0 : ℝ) ≤ rcatProd (M : ℝ) k / (Nat.factorial k : ℝ) :=
+      div_nonneg (rcatProd_nat_nonneg M k) (Nat.cast_nonneg _)
     have hM1 : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM
     calc rcatProd (M : ℝ) k / (Nat.factorial k : ℝ)
         = 1 * (rcatProd (M : ℝ) k / (Nat.factorial k : ℝ)) := (one_mul _).symm
@@ -581,17 +570,8 @@ private theorem rcat_summable_norm_coeff (n a : ℝ) (ha : |a| ≤ 1 / 4) :
   apply Summable.of_nonneg_of_le (fun k => norm_nonneg _) _
     (rcat_summable_nat_quarter M)
   intro k
-  have h1 : ‖rcatCoeff n k * a ^ k‖ = |rcatCoeff n k| * |a| ^ k := by
-    rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_pow]
-  rw [h1]
-  have h2 : |rcatCoeff n k| ≤ rcatCoeff (M : ℝ) k := rcat_abs_coeff_le n M hMn k
-  have h3 : |a| ^ k ≤ (1 / 4 : ℝ) ^ k := pow_le_pow_left₀ (abs_nonneg _) ha k
-  have h4 : (0 : ℝ) ≤ |a| ^ k := pow_nonneg (abs_nonneg _) _
-  have h5 : (0 : ℝ) ≤ rcatCoeff (M : ℝ) k := rcat_cpsCoeff_nat_nonneg M k
-  calc |rcatCoeff n k| * |a| ^ k ≤ rcatCoeff (M : ℝ) k * |a| ^ k :=
-        mul_le_mul_of_nonneg_right h2 h4
-    _ ≤ rcatCoeff (M : ℝ) k * (1 / 4 : ℝ) ^ k :=
-        mul_le_mul_of_nonneg_left h3 h5
+  exact rcat_norm_mul_pow_le (rcatCoeff n k) (rcatCoeff (M : ℝ) k) a k
+    (rcat_abs_coeff_le n M hMn k) ha
 
 private theorem rcatF_mul (n m a : ℝ) (ha : |a| ≤ 1 / 4) :
     rcatF n a * rcatF m a = rcatF (n + m) a := by
@@ -688,20 +668,8 @@ private theorem rcat_continuous_F (a : ℝ) (ha : |a| ≤ 1 / 4) :
         ring
       rw [hcast, abs_le]
       constructor <;> linarith [hm.1, hm.2]
-    have h1 : ‖rcatCoeff t k * a ^ k‖ = |rcatCoeff t k| * |a| ^ k := by
-      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_pow]
-    rw [h1]
-    have h2 : |rcatCoeff t k| ≤ rcatCoeff ((⌈|n0|⌉₊ + 1 : ℕ) : ℝ) k :=
-      rcat_abs_coeff_le t _ htM k
-    have h3 : |a| ^ k ≤ (1 / 4 : ℝ) ^ k := pow_le_pow_left₀ (abs_nonneg _) ha k
-    have h4 : (0 : ℝ) ≤ |a| ^ k := pow_nonneg (abs_nonneg _) _
-    have h5 : (0 : ℝ) ≤ rcatCoeff ((⌈|n0|⌉₊ + 1 : ℕ) : ℝ) k :=
-      rcat_cpsCoeff_nat_nonneg _ k
-    calc |rcatCoeff t k| * |a| ^ k
-        ≤ rcatCoeff ((⌈|n0|⌉₊ + 1 : ℕ) : ℝ) k * |a| ^ k :=
-          mul_le_mul_of_nonneg_right h2 h4
-      _ ≤ rcatCoeff ((⌈|n0|⌉₊ + 1 : ℕ) : ℝ) k * (1 / 4 : ℝ) ^ k :=
-          mul_le_mul_of_nonneg_left h3 h5
+    exact rcat_norm_mul_pow_le (rcatCoeff t k) (rcatCoeff ((⌈|n0|⌉₊ + 1 : ℕ) : ℝ) k) a k
+      (rcat_abs_coeff_le t _ htM k) ha
   exact hcont.continuousAt hnhds
 
 private theorem rcat_eq_rpow_of_continuous_of_map_add (G : ℝ → ℝ)
@@ -777,32 +745,14 @@ theorem ramanujan_part1_ch3_entry14_cor1_catalanpowerseries
             (Nat.factorial k : ℝ) := by
         simp only [hterm_eq k, hk2, ite_false]
       rw [e]
-      have hP := rcat_abs_prod_le n M hMn k
-      have ha4 : |a| ^ k ≤ (1 / 4 : ℝ) ^ k :=
-        pow_le_pow_left₀ (abs_nonneg _) ha k
-      have hfk : (0 : ℝ) < (Nat.factorial k : ℝ) :=
-        Nat.cast_pos.mpr (Nat.factorial_pos k)
-      have hPMnn : (0 : ℝ) ≤ rcatProd (M : ℝ) k := by
-        simp only [rcatProd]
-        apply Finset.prod_nonneg
-        intro j _
-        have h1 : (0 : ℝ) ≤ (M : ℝ) := Nat.cast_nonneg _
-        have h2 : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg _
-        linarith
-      have eP : (∏ j ∈ Finset.Ico (k + 1) (2 * k), (n + (j : ℝ)))
-          = rcatProd n k := rfl
-      have h1 : ‖(∏ j ∈ Finset.Ico (k + 1) (2 * k), (n + (j : ℝ))) * a ^ k /
-            (Nat.factorial k : ℝ)‖
-          = |rcatProd n k| * |a| ^ k / (Nat.factorial k : ℝ) := by
-        rw [eP, Real.norm_eq_abs, abs_div, abs_mul, abs_pow, abs_of_pos hfk]
-      rw [h1]
-      calc |rcatProd n k| * |a| ^ k / (Nat.factorial k : ℝ)
-          ≤ rcatProd (M : ℝ) k * |a| ^ k / (Nat.factorial k : ℝ) := by
-            apply div_le_div_of_nonneg_right _ (le_of_lt hfk)
-            exact mul_le_mul_of_nonneg_right hP (pow_nonneg (abs_nonneg _) _)
-        _ ≤ rcatProd (M : ℝ) k * (1 / 4 : ℝ) ^ k / (Nat.factorial k : ℝ) := by
-            apply div_le_div_of_nonneg_right _ (le_of_lt hfk)
-            exact mul_le_mul_of_nonneg_left ha4 hPMnn
+      have hnum : ‖rcatProd n k * a ^ k‖ ≤ rcatProd (M : ℝ) k * (1 / 4 : ℝ) ^ k :=
+        rcat_norm_mul_pow_le (rcatProd n k) (rcatProd (M : ℝ) k) a k
+          (rcat_abs_prod_le n M hMn k) ha
+      calc ‖rcatProd n k * a ^ k / (Nat.factorial k : ℝ)‖
+          = ‖rcatProd n k * a ^ k‖ / (Nat.factorial k : ℝ) := by
+            rw [norm_div, Real.norm_natCast]
+        _ ≤ rcatProd (M : ℝ) k * (1 / 4 : ℝ) ^ k / (Nat.factorial k : ℝ) :=
+            div_le_div_of_nonneg_right hnum (Nat.cast_nonneg _)
         _ = rcatProd (M : ℝ) k / (Nat.factorial k : ℝ) * (1 / 4 : ℝ) ^ k := by
             ring
         _ ≤ rcatCoeff (M : ℝ) k * (1 / 4 : ℝ) ^ k :=
