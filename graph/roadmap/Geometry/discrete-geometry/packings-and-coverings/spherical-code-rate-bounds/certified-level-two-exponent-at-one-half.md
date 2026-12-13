@@ -1,31 +1,38 @@
 # A certified level-two exponent at one half, as a statement
 
-This is the statement that an explicit pair of interlacing arrays at level $2$ certifies an exponent below $0.396605$ at the kissing cutoff. Precisely: let $(a,b)$ be the arrays with
+This is the statement that an explicit pair of arrays at level $2$ interlaces and certifies an exponent below $0.396605$ at the kissing cutoff $s=\tfrac12$. Precisely: let
 
 $$
 a=(0.090531,\ 0.000565957168637484,\ 0.00000249433171106134),\qquad
-b=(0.00693131464159807,\ 0.0000438056170666568),
+b=(0.00693131464159807,\ 0.0000438056170666568)
 $$
 
-interlacing at level $r=2$ in the sense of the [interlaced variational objectives](interlaced-spherical-code-objectives.md), with $\Gamma(a,b)$ the cutoff of the pair and $\Phi(a,b)$ its objective, indexed as on that page. Then
+be arrays of lengths $3$ and $2$, indexed from $0$. Then $(a,b)$ is [strictly interlacing](../interlacing-and-spherical-code-objectives/interlacing.md) at level $r=2$, that is,
+
+$$
+a_0>b_0>a_1>b_1>a_2\ge0 ,
+$$
+
+and, with $\Gamma(a,b)$ the [spectral objective](../interlacing-and-spherical-code-objectives/gamma.md) and $\Phi(a,b)$ the [entropy objective](../interlacing-and-spherical-code-objectives/phi.md) of the pair,
 
 $$
 \tfrac12<2\Gamma(a,b)\qquad\text{and}\qquad\Phi(a,b)<0.396605<0.39661 .
 $$
 
-Both inequalities are strict and the decimals are exact.
+In the chain $a_0>b_0>a_1>b_1>a_2$ every comparison is strict, and $a_2\ge0$ is weak. Both bounds on $\Gamma$ and $\Phi$ are strict, and every decimal is exact.
 
-It has been claimed in OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`), in `MetricCodes.lean`, namespace `MetricCodes.Spherical.HigherHierarchy.Numerics`: the arrays are `kissingAmbient` and `kissingStabilizer`, their interlacing is `kissing_interlacing`, the cutoff inequality is `kissing_spectral_certificate`, in the form $0.00000212<2\Gamma(a,b)-\tfrac12$, and the objective inequality is `kissing_entropy_certificate`, in the form $\Phi(a,b)<0.396605$. The proof of `eventually_kissingNumber_lt_published` in that file uses the three of them. The chapter states a rounded form of the consequence: Remark 1.7 of OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 2, says that hierarchy level $2$ gives $\tau_n\le2^{(0.39661+o(1))n}$ (p. 33; version of 6 August 2026), which does not by itself give the strict inequality above. The source is a preprint; no published version is listed.
+Each of the three facts (the interlacing, the bound on $\Gamma$, the bound on $\Phi$) is a claimed statement of OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`); the bound on $\Gamma$ is stated there in the form $0.00000212<2\Gamma(a,b)-\tfrac12$. The consequence for the kissing number is [the eventual kissing number bound](kissing-number-bound-at-exponent-0-39661.md).
 
 ## Depends on
 
-- [Interlaced variational objectives for spherical codes](interlaced-spherical-code-objectives.md), for the arrays $(a,b)$ at a level, their cutoff $\Gamma$ and their objective $\Phi$.
+- [Strict interlacing](../interlacing-and-spherical-code-objectives/interlacing.md)
+- [Spectral objective](../interlacing-and-spherical-code-objectives/gamma.md)
+- [Entropy objective](../interlacing-and-spherical-code-objectives/phi.md)
 
 ## Expansion
 
-Break down the two certificates: the numerical values of $\Gamma(a,b)$ and $\Phi(a,b)$ at these arrays are bounded by interval arithmetic over the entries, so the page needs the enclosures of the sums and the exponentials that enter the objective, and the comparison of each enclosure with the stated decimal.
+Break the statement into three certificates, each a possible child page. The interlacing is a chain of comparisons between the decimals. The bound on $\Gamma$ needs the exact rational Lagrange weights of the pair and rational lower bounds for the square roots $\sqrt{a_\ell(1+a_\ell)}$ at the three entries of $a$, and the comparison of the resulting sum with $\tfrac12$. The bound on $\Phi$ needs rational enclosures of $\log2$, of $\log(1+u)$ and of $\log$ of a power-of-two multiple of $u$ (from which $\log u$ follows) for every entry $u$ of $a$ and $b$, and the comparison of the resulting bound on $\Phi$ with $0.396605$.
 
 ## Sources
 
-- [Claimed statements: `kissingAmbient`, `kissingStabilizer`, `kissing_interlacing`, `kissing_spectral_certificate` and `kissing_entropy_certificate`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean), in the namespace `MetricCodes.Spherical.HigherHierarchy.Numerics`.
-- OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 2 (version of 6 August 2026; a preprint): Remark 1.7, p. 33, for the rounded exponent.
+- Claimed statements in OpenAI's `openai/ten-proofs`, revision `94bc0feb`, file `MetricCodes.lean`, namespace `MetricCodes.Spherical.HigherHierarchy.Numerics`: [the arrays `kissingAmbient` and `kissingStabilizer`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean#L25372-L25376), [`kissing_interlacing`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean#L25396-L25402), [`kissing_spectral_certificate`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean#L25420-L25431) and [`kissing_entropy_certificate`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean#L25476-L25574).
