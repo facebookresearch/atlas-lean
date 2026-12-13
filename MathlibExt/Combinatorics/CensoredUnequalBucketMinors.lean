@@ -37,12 +37,12 @@ noncomputable def cell {I : Type*} (p q : I → ℝ) (z : ℝ) (i j : I) :=
   (p i*q j+q i*p j)/(2*z)
 
 /-- **Off-diagonal minors recover the discarded mass, but three sites need not suffice.**
-Each site's anchors specify two rows and two columns away from it, with disjoint row
-and column sets and a nonzero observable minor. For normalized independent address
-laws with positive retention, the indicated ratios recover every diagonal collision
-mass divided by retention. Their sum gives the missing normalization. With just
-three sites, two strictly positive models have the same conditional off-diagonal
-entries yet different retention. This statement does not identify the separate laws.
+Each site's anchors specify two rows and two columns away from it, with disjoint row and column
+sets and a nonzero observable minor. For normalized independent address laws on finitely many
+sites with positive retention, the indicated ratios recover every diagonal collision mass
+divided by retention. Their sum gives the missing normalization. With just three sites, two
+strictly positive models have the same conditional off-diagonal entries yet different retention.
+This statement does not identify the separate laws.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static hash collisions, p. 67. Vadhan uses collisions in static lookup. The
