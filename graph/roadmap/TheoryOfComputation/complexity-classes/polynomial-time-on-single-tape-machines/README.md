@@ -38,3 +38,5 @@
 - [Polynomial-time many-one reducibility](polytime-many-one.md)
 - [EXPTIME-completeness](exptimecomplete.md)
 - [Halted configurations are fixed by a step](step-of-halted.md)
+- [Reading a Turing machine step in a three-cell window](reading-a-turing-machine-step-in-a-three-cell-wi/README.md)
+- [One tape for finitely many tracks with a common head](one-tape-for-finitely-many-tracks-with-a-common/README.md)
