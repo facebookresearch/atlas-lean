@@ -1,6 +1,6 @@
 # Testing the coefficient ideal by reduction modulo maximal ideals
 
-Let $R$ be a commutative ring with identity and $f\in R[X_1,\ldots,X_r]$. For a maximal ideal $\mathfrak m$ of $R$, denote by $\overline f_{\mathfrak m}$ the polynomial over $R/\mathfrak m$ obtained by reducing each coefficient. The coefficients of $f$ generate $R$ if and only if $\overline f_{\mathfrak m}$ is not the zero polynomial for every maximal ideal $\mathfrak m$.
+Let $R$ be a commutative ring with identity and $f\in R[X_1,\ldots,X_r]$. For a maximal ideal $\mathfrak m$ of $R$, denote by $\overline f_{\mathfrak m}$ the polynomial over $R/\mathfrak m$ obtained by reducing each coefficient. The coefficients of $f$ generate $R$ if and only if, for every maximal ideal $\mathfrak m$ of $R$, the polynomial $\overline f_{\mathfrak m}$ is nonzero.
 
 ## Depends on
 
@@ -9,16 +9,12 @@ Let $R$ be a commutative ring with identity and $f\in R[X_1,\ldots,X_r]$. For a 
 - [Primitive polynomials in the unit-ideal sense](coefficients-generating-the-unit-ideal.md)
 - [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/maximal-ideal-field.md)
+- [Maximal ideal of a commutative ring](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 
 ## Proof depends on
 
 - [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
-- [Zorn's lemma](../../../../Order/ordered-sets/zorns-lemma.md)
-
-## Expansion
-
-The residue test uses containment of each proper ideal in a maximal ideal (Altman–Kleiman, Theorem (2.30), p. 10).
+- [Every proper ideal of a commutative ring lies in a maximal ideal](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md)
 
 ## Sources
 
