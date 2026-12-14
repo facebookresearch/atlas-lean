@@ -29,4 +29,4 @@ None.
 
 ## Sources
 
-- J. Berstel and L. Boasson, "Formal properties of XML grammars and languages", *Acta Informatica* 38(9) (2002), pp. 649–671, doi:10.1007/s00236-002-0085-4; read as arXiv:cs/0011011v1, <https://arxiv.org/abs/cs/0011011v1>: Section 3, Lemma 3.3 and Corollary 3.4, pp. 6–7, and Section 2, p. 4 (all grammars reduced), Section 4, Lemma 4.1, p. 10, and Theorem 4.4 and its proof, pp. 10–12, in the numbering of that version.
+- J. Berstel and L. Boasson, "Formal properties of XML grammars and languages", *Acta Informatica* 38(9) (2002), pp. 649–671, doi:10.1007/s00236-002-0085-4; read as arXiv:cs/0011011v1, <https://arxiv.org/abs/cs/0011011v1>: Section 3, Lemma 3.3 and Corollary 3.4, pp. 6–7, and Section 2, p. 4 (all grammars reduced), Section 4, Lemma 4.1, p. 10, and Theorem 4.4 and its proof, pp. 11–12, in the numbering of that version.

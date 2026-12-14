@@ -24,7 +24,7 @@ The source states: "Corollary 5.4 Given a context-free subset of the Dyck set, i
 
 ## Expansion
 
-The source's proof reuses the language $\hat L$ built from an instance of the Post correspondence problem in the proof that being an XML-language is undecidable: "With the notation of the proof of Proposition 5.3, the surface $S_c(\hat L)$ of the language $\hat L$ is the language L, and L is regular iff the associated PCP has no solution." (p. 15). Its surfaces at the tags other than $c$ are $\{\varepsilon\}$ or empty, and so regular. The step "L is regular iff the associated PCP has no solution" is the regularity criterion named in the expansion of [Whether a context-free language is an XML-language is undecidable](being-an-xml-language-is-undecidable.md); a good expansion links the page for that criterion here.
+The source's proof reuses the language $\hat L$ built from an instance of the Post correspondence problem in the proof that being an XML-language is undecidable: "With the notation of the proof of Proposition 5.3, the surface $S_c(\hat L)$ of the language $\hat L$ is the language L, and L is regular iff the associated PCP has no solution." (p. 15). Every tag of $A = \{a_1, \dots, a_n, a, b, c\}$ occurs in $\hat L$, and its surfaces at the tags other than $c$ are $\{\varepsilon\}$, and so regular. The step "L is regular iff the associated PCP has no solution" is the regularity criterion named in the expansion of [Whether a context-free language is an XML-language is undecidable](being-an-xml-language-is-undecidable.md); a good expansion links the page for that criterion here.
 
 ## Sources
 

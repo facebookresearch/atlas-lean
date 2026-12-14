@@ -4,7 +4,7 @@ Let $A$ be a finite set of *opening tags* and $\bar A = \{\bar a : a \in A\}$ a 
 
 ## Remarks
 
-The source defines: "A document x is well-formed if the word x is a correctly parenthesized word, that is if x is in the set of Dyck primes over A ∪ Ā. Observe that the word is a prime, so it is not a product of two well parenthesized words. Also, it is not the empty word." (Section 2, pp. 3–4), and "We denote by $D_a$ the language of Dyck primes starting with the letter a. [...] We set $D_A = \cup_{a \in A} D_a$." (Section 3, pp. 5–6).
+The source defines: "A document x is well-formed if the word x is a correctly parenthesized word, that is if x is in the set of Dyck primes over A ∪ Ā. Observe that the word is a prime, so it is not a product of two well parenthesized words. Also, it is not the empty word." (Section 2, pp. 3–4), and "We denote by $D_a$ the language of Dyck primes starting with the letter a. [...] We set $D_A = \cup_{a \in A} D_a$." (Section 3, p. 5).
 
 ## Depends on
 
