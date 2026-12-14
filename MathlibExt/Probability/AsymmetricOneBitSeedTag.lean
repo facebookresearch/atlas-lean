@@ -39,7 +39,8 @@ noncomputable def separation {I : Type*} [Fintype I] (d l h : I → ℝ) (b : I 
   let x := ∑ i,d i*(if b i then h i else l i)
   |x|+|(∑ i,d i)-x|
 
-/-- **The sharp noisy-tag advantage is determined by signed offset and available response span.**
+/-- **The sharp noisy-tag advantage is the larger of the absolute hidden-output discrepancy and
+the absolute signed offset plus the available response span.**
 Fix two binary-output experiments with the same finite seed marginal. At each seed suppose
 the high response is at least the low response, with identical readout in both experiments.
 Laws and read probabilities enter only through their signed discrepancies and the two
