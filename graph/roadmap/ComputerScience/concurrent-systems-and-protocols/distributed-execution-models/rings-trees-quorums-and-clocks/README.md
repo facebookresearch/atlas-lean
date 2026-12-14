@@ -14,4 +14,4 @@
 - [Reachable](reachable.md)
 - [Scheduled Execution](scheduled-execution.md)
 - [Invariants and progress of the Gallager–Humblet–Spira distributed MST protocol](invariants-and-progress-of-the-gallager-humblet-spira-distributed-mst-protocol.md)
-- [Message complexity of Chang–Roberts and Peterson ring election](message-complexity-of-chang-roberts-and-peterson-ring-election.md)
+- [Message complexity of Chang–Roberts ring election](message-complexity-of-chang-roberts-and-peterson-ring-election.md)
