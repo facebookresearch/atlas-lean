@@ -88,7 +88,7 @@ nonzero parts) is the Catalan number $C_n$.
 
 Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
 Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Corollary 45, p. 18 (`jis-2024-24.6.7-cor-45`). -/
+Corollary 45, p. 18 (`jis-2024-24.6.7-cor-45`) (stated there for positive $n$). -/
 public theorem card_stirling_displacement_nonzero_parts (n : ℕ) :
     Nat.card {w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧
       (Finset.univ.filter fun i => stirlingDisplacement w i ≠ 0).card = n} = catalan n := by

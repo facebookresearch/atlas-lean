@@ -73,8 +73,8 @@ If $C$ is a real symmetric conference matrix of order $n\ge 2$, the spectral con
 $C+I$ is $(\sqrt{n-1}+1)/(\sqrt{n-1}-1)$. At order two this extended quotient is infinite.
 
 Source: B. Alexeev, J. Jasper and D. G. Mixon, *Asymptotically optimal approximate Hadamard
-matrices*, preprint [arXiv:2511.14653v2](https://arxiv.org/pdf/2511.14653v2), §4, Lemma 10 and
-its proof, pp. 6–7. The order-two value follows here from the formula and the singular-matrix
+matrices*, preprint [arXiv:2511.14653v1](https://arxiv.org/pdf/2511.14653v1), §4, Lemma 10 and
+its proof, p. 6. The order-two value follows here from the formula and the singular-matrix
 convention in §1, p. 1; it is not a separate assertion of the lemma. -/
 theorem IsSymmetricConference.conditionNumber_add_one {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
     (hC : IsSymmetricConference C) :
