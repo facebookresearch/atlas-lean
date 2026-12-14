@@ -14,6 +14,5 @@ The gamma, digamma and trigamma functions: series and integral representations, 
 - [Shifting the Gamma function by a natural number](gamma-add-nat-eq.md)
 - [Recurrence of the gamma function](gamma-function-recurrence.md)
 - [Euler's limit for the gamma function](gamma-gauss-product-limit.md)
-- [The Stirling sequence tends to the square root of pi](stirling-sequence-limit-sqrt-pi.md)
 - [The beta integral in terms of the gamma function](gamma-beta-relation.md)
 - [The complex gamma function has no zeros away from its poles](gamma-function-no-zeros.md)

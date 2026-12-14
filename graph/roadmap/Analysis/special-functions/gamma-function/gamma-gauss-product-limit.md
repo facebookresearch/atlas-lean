@@ -1,16 +1,15 @@
 # Euler's limit for the gamma function
 
-Let $\Gamma$ be the gamma function on $\mathbb{C}$, taken to be $0$ at its poles $0,-1,-2,\dots$. For a complex number $s$ and a natural number $n$ put
+Let $\Gamma$ be the complex gamma function, with $\Gamma(s)=0$ at its poles $s=0,-1,-2,\dots$. For every $s\in\mathbb C$,
 
-$$G_n(s)=\frac{n^{s}\,n!}{\prod_{j=0}^{n}(s+j)},$$
+$$\Gamma(s)=\lim_{n\to\infty}\frac{n^{s}\,n!}{s(s+1)\cdots(s+n)},$$
 
-with $n^{s}$ the principal complex power, so $0^{s}=0$ unless $s=0$, and with the quotient read as $0$ whenever the product in the denominator vanishes. Then for **every** complex $s$, including the poles,
+the limit taken along the natural numbers, where $n^{s}=\exp(s\log n)$ with the real logarithm for $n\ge1$, and a quotient whose denominator vanishes is read as $0$. At a pole $s=-m$, both sides are then $0$: every term with $n\ge m$ is $0$.
 
-$$G_n(s)\longrightarrow\Gamma(s)\qquad(n\to\infty).$$
+## Remarks
 
-At $s=-m$ with $m$ a natural number the factor $s+m$ makes the denominator vanish for every $n\ge m$, so $G_n(s)$ is eventually $0$ there, which is also the value of $\Gamma$ at that pole; the statement therefore needs no hypothesis on $s$.
+DLMF 5.8.1 states the limit away from the poles.
 
 ## Sources
 
-- F. W. J. Olver et al. (eds.), *NIST Digital Library of Mathematical Functions*, Version 1.2.8 of 2026-09-15,
-  <https://dlmf.nist.gov/5.8>, equation 5.8.1, Euler's limit for $\Gamma$, there stated for $s$ away from the poles.
+- Mathlib, [`Complex.GammaSeq_tendsto_Gamma`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean#L335 "Complex.GammaSeq_tendsto_Gamma").
