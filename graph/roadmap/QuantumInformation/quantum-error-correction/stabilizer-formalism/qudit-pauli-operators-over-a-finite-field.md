@@ -14,7 +14,13 @@ The source's claims beyond the statement above. Ketkar, Klappenecker, Kumar and 
 
 ## Depends on
 
-- [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
+- [Qudit shift matrix](qudit-shift-matrix.md)
+- [Qudit clock matrix](qudit-clock-matrix.md)
+- [Unphased tensor-product Pauli matrix](qudit-tensor-pauli-matrix.md)
+
+## Related topics
+
+- [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md) and the [binary matrix comparison](pauli-group-to-matrix-eq-qudit-pauli.md). The latter uses all fourth-root phases, whereas the error group above uses the specified $p$-th root phases.
 
 ## Sources
 

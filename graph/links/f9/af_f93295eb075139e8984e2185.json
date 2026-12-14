@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/qudit-tensor-pauli-matrix.md"}], "id": "af_f93295eb075139e8984e2185", "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.QuditPauli.quditPauli"}}]}
