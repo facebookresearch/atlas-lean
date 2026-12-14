@@ -25,7 +25,6 @@ The source's claims beyond the statement above. "Therefore, bounded twin-width i
 - [Preservation of the runner's red-ball invariant](twin-width-runner-red-ball-invariant.md)
 - [Flip-width bound in terms of the shatter function](twin-width-flip-width-shatter-bound.md)
 - [Power-set bound for the shatter function](graph-shatter-function-powerset-bound.md)
-- [Flip-width of bounded twin-width classes](bounded-twin-width-class-flip-width.md)
 
 ## Expansion
 

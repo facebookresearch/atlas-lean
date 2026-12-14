@@ -29,7 +29,6 @@ An uncontraction sequence controls each finite radius, not a single width at inf
 - [Size of the flipper partition](twin-width-flipper-partition-size.md)
 - [Preservation of the runner's red-ball invariant](twin-width-runner-red-ball-invariant.md)
 - [Flip-width bound in terms of the shatter function](twin-width-flip-width-shatter-bound.md)
-- [Flip-width of bounded twin-width classes](bounded-twin-width-class-flip-width.md)
 - [Bounded twin-width implies bounded flip-width](bounded-twin-width-implies-bounded-flip-width.md)
 - [The converse for ordered graphs](ordered-graph-characterization.md)
 
