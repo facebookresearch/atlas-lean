@@ -5,7 +5,7 @@ If $\mathcal{A}$ and $\mathcal{B}$ are two properties of [groups](../../group-ba
 ## Depends on
 
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
-- [Quotient group](../../group-basics/quotient-group.md)
+- [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
 - [Group](../../group-basics/group.md)
 - [Residually finite groups](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
 
