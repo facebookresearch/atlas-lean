@@ -101,7 +101,8 @@ theorem exists_boundary_mod_filtration
     rw [filtrationLayerMap_mkQ]
     have hdz : d.restrict (hd (p + 1)) zF = 0 := by
       apply Subtype.ext
-      simpa only [coe_restrict_apply] using hz
+      change d z = 0
+      exact hz
     rw [hdz]
     rfl
   have hrange : qz ∈ LinearMap.range (e.filtrationLayerMap P F he p) := by

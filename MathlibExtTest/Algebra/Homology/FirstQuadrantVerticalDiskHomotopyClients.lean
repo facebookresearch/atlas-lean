@@ -102,7 +102,7 @@ private def diskContraction : Homotopy (𝟙 F) (0 : F ⟶ F) where
               exact HomologicalComplex.isZero_zero
             exact hz.eq_of_src _ _
 
-private abbrev K := F.flip
+private abbrev K := HomologicalComplex₂.flip F
 private abbrev f : K ⟶ K := 𝟙 K
 private abbrev g : K ⟶ K := 0
 

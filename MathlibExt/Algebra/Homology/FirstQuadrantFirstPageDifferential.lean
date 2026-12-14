@@ -268,7 +268,8 @@ private theorem horizontalFirstPageCoherentMappingConeToDirectColumn_eq_desc
             (horizontalFirstPageCoherentCokernelIso K p).hom
         rw [Category.id_comp]
         exact (horizontalFirstPageCoherentCokernelIso_π_hom K p).symm }
-  simpa [φ, T, horizontalFirstPageCoherentMappingConeToDirectColumn] using
+  simpa [φ, T, horizontalFirstPageCoherentMappingConeToDirectColumn,
+    CochainComplex.mappingCone.map_id, Category.id_comp] using
     (CochainComplex.mappingCone.descShortComplex_naturality φ).symm
 
 /-- The quasi-isomorphism from a coherent window cone to its direct column.
@@ -675,6 +676,7 @@ theorem horizontalFirstPageCoherentVerticalHomologyIso_eq_canonical (p q : ℕ) 
         horizontalFirstPageCoherentMap, horizontalFirstPageFiltrationMap,
         horizontalFirstPageCoherentLowerIndex, Category.assoc]
   | succ p =>
+      have hLower : (p : ℤ) + 1 - 1 = (p : ℤ) := by omega
       simp [horizontalFirstPageCoherentVerticalHomologyIso,
         horizontalFirstPageCoherentDirectColumnIso,
         horizontalFirstPageVerticalHomologyIso,
@@ -688,7 +690,7 @@ theorem horizontalFirstPageCoherentVerticalHomologyIso_eq_canonical (p q : ℕ) 
         horizontalFirstPageCoherentMap, horizontalFirstPageFiltrationMap,
         horizontalFirstPageCoherentLowerIndex,
         horizontalFirstPageLowerIndex, horizontalFirstPageUpperIndex,
-        Nat.cast_add, Nat.cast_one, add_sub_cancel_right, Category.assoc]
+        Nat.cast_add, Nat.cast_one, add_sub_cancel_right, hLower, Category.assoc]
 
 /-- The adjacent connecting formula in vertical-homology coordinates.
 
