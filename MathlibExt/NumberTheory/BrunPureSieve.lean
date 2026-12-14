@@ -122,9 +122,11 @@ private lemma blocks {ι : Type*} [DecidableEq ι] (I : Finset ι) (S : ι → F
   change (∏ i ∈ I, y i) - _ ≤ ∏ i ∈ I, x i; linarith
 
 /-- **Brun–Hooley block sieve with first omitted layer.** For a finite weighted sample, group
-the sieving moduli into blocks and choose an even cutoff in each block. The product of the
-truncated sums gives an upper bound for the sifted weight. Subtracting, for each block, its
-first omitted layer times the other blocks' truncated sums gives a lower bound.
+the sieving moduli into blocks and choose an even cutoff in each block. At each sample point, the
+product of the block truncations bounds its avoidance indicator from above. Subtracting the sum,
+over blocks, of the first omitted layer size times the product of the other block truncations bounds
+that indicator from below. Multiplying these pointwise bounds by the sample weights and summing
+gives the upper and lower bounds for the total sifted weight.
 
 Source: P. Pollack, [*Not Always Buried Deep*](https://www.pollack-math.net/NABDofficial.pdf),
 Chapter 6, §5, Lemma 6.20 and (6.49)–(6.51), pp. 191–192. Nonnegative integral weights and
