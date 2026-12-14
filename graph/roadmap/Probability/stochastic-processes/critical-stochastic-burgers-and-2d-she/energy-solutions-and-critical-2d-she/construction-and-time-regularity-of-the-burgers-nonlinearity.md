@@ -29,12 +29,11 @@ defines the distributional quadratic drift of the stochastic Burgers equation.
 
 ## Depends on
 
-- [Controlled processes and energy-solution notions for stochastic Burgers and KPZ](controlled-processes-and-energy-solution-notions.md)
+- [Controlled-process classes for stochastic Burgers and KPZ](controlled-process-classes-for-burgers-and-kpz.md)
 
 ## Proof depends on
 
-- [Stationary energy solutions of the 1D stochastic Burgers equation](stationary-1d-stochastic-burgers-and-energy-solutions.md)
-- [Itô trick and Kipnis–Varadhan $H_{-1}$ bound for stationary processes](ito-trick-and-generator-resolvent-equation.md)
+- [Itô trick and Kipnis–Varadhan inequality for controlled processes](ito-trick-and-kipnis-varadhan-for-controlled-processes.md)
 
 ## Sources
 

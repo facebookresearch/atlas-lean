@@ -55,16 +55,16 @@ in the distributional sense.
 
 ## Depends on
 
-- [Controlled processes and energy-solution notions for stochastic Burgers and KPZ](controlled-processes-and-energy-solution-notions.md)
+- [Strong stationary and energy solutions of stochastic Burgers and KPZ](strong-stationary-and-energy-solutions-of-stochastic-burgers-and-kpz.md)
 - [Construction and time regularity of the stationary Burgers nonlinearity](construction-and-time-regularity-of-the-burgers-nonlinearity.md)
 - [Cole–Hopf solution of the 1D Kardar–Parisi–Zhang (KPZ) equation](../../stochastic-heat-equation-and-kpz/cole-hopf-solution-of-the-kpz-equation.md)
 
 ## Proof depends on
 
 - [Construction and time regularity of the stationary Burgers nonlinearity](construction-and-time-regularity-of-the-burgers-nonlinearity.md)
-- [Itô trick and Kipnis–Varadhan $H_{-1}$ bound for stationary processes](ito-trick-and-generator-resolvent-equation.md)
+- [Itô trick and Kipnis–Varadhan inequality for controlled processes](ito-trick-and-kipnis-varadhan-for-controlled-processes.md)
 - [Cole–Hopf solution of the 1D Kardar–Parisi–Zhang (KPZ) equation](../../stochastic-heat-equation-and-kpz/cole-hopf-solution-of-the-kpz-equation.md)
 
 ## Sources
 
-- M. Gubinelli and N. Perkowski, *Energy solutions of KPZ are unique*, J. Amer. Math. Soc. 31 (2018), 427–471, Section 4.1 and Lemmas 4.1–4.3, [AMS](https://doi.org/10.1090/jams/889).
+- M. Gubinelli and N. Perkowski, *Energy solutions of KPZ are unique*, J. Amer. Math. Soc. 31 (2018), 427–471, Section 4.1 (proof of Theorem 2.4) and Lemmas 4.1–4.3, proved in Section 4.2, [AMS](https://doi.org/10.1090/jams/889).

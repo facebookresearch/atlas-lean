@@ -24,11 +24,15 @@ dZ_t = \Delta Z_t\,dt + \sqrt{2}\lambda Z_t\,dW_t,
 \qquad Z_0 = e^{\lambda\chi}.
 $$
 
-Consequently, any two almost-stationary energy solutions whose initial field has law $\operatorname{law}(\chi)$ have the same law. The deterministic drift shows that the energy solution is not itself the Cole–Hopf height $\lambda^{-1}\log Z$, although the two heights have the same spatial derivative.
+Consequently, any two almost-stationary energy solutions whose initial field has law $\operatorname{law}(\chi)$ have the same law.
+
+## Remarks
+
+The source's claims beyond the statement above. “It is maybe somewhat surprising that the energy solution $h$ to the KPZ equation is not equal to the Cole-Hopf solution $\tilde{h} := \lambda^{-1} \log Z$ but instead we have to add the drift $t \lambda^3/12$ to $\tilde {h}$ to obtain $h$.” (Gubinelli–Perkowski 2018, Remark 2.11).
 
 ## Depends on
 
-- [Controlled processes and energy-solution notions for stochastic Burgers and KPZ](controlled-processes-and-energy-solution-notions.md)
+- [Strong stationary and energy solutions of stochastic Burgers and KPZ](strong-stationary-and-energy-solutions-of-stochastic-burgers-and-kpz.md)
 - [Uniqueness in law of stationary energy solutions to the stochastic Burgers equation](uniqueness-in-law-of-stationary-burgers-energy-solutions.md)
 - [Cole–Hopf solution of the 1D Kardar–Parisi–Zhang (KPZ) equation](../../stochastic-heat-equation-and-kpz/cole-hopf-solution-of-the-kpz-equation.md)
 
