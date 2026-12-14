@@ -14,7 +14,7 @@ None.
 
 ## Expansion
 
-A good expansion adds, from a settled source, a page showing that a point of $\{H=0\}$ where these two tangent spaces span $\mathbb C^n$ is not minimal, and links it under `## Proof depends on`.
+- A good expansion has, from a source that settles it, a page stating that if the real tangent spaces at $w$ of $\{H=0\}$ and of $T_{\ell(w)}$ span $\mathbb C^n$, then $\ell$ maps every neighbourhood of $w$ in $\{H=0\}$ onto a neighbourhood of $\ell(w)$, and links it with [Nonremovable singularities of a reduced rational function](singular-locus-of-reduced-rational-function.md) under `## Proof depends on`.
 
 ## Sources
 
