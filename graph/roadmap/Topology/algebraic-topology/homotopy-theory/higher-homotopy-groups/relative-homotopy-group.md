@@ -13,10 +13,6 @@ For $n \ge 2$ the group operation is defined as follows. Write $I^n = [0,1]^n$ a
 
 Both formulas give $x_0$ where $s_1 = 1/2$ and on all of $J^{n-1}$, so $h$ is well defined.
 
-## Expansion
-
-A good expansion of this node links each notion it is built from: homotopies of continuous maps.
-
 ## Depends on
 
 - [Closed unit ball of $\mathbb{R}^n$](../../../../Analysis/function-spaces/radial-sobolev-embedding/closed-unit-ball.md)
@@ -25,6 +21,11 @@ A good expansion of this node links each notion it is built from: homotopies of 
 - [Topological space](../../../topological-spaces/topological-space.md)
 - [Quotient map](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-map-topological.md)
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
+- [Homotopy of continuous maps](../homotopy.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
