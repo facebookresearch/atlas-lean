@@ -5,7 +5,7 @@ Liang and Rakhlin's model for kernel interpolation in high dimension. Observe $n
 - **(A.1) High dimensionality.** There are universal constants $c, C \in (0, \infty)$ with $c \le d/n \le C$, and $\|\Sigma_d\|_{\mathrm{op}} \le 1$.
 - **(A.2) $(8 + m)$-moments.** The vectors $z_i := \Sigma_d^{-1/2} x_i \in \mathbb{R}^d$, $i = 1, \dots, n$, are i.i.d., and their entries $z_i(k)$, $1 \le k \le d$, are i.i.d. with $\mathbb{E} z_i(k) = 0$, $\operatorname{Var}(z_i(k)) = 1$ and $|z_i(k)| \le C d^{2/(8+m)}$ for some $m > 0$.
 - **(A.3) Noise.** There is $\sigma > 0$ with $\mathbb{E}[(f_*(x) - y)^2 \mid x] \le \sigma^2$ for all $x \in \Omega$.
-- **(A.4) Nonlinear inner-product kernel.** $K(x, x) \le M$ for all $x \in \Omega$, and $K(x, x') = h(\langle x, x' \rangle / d)$ for a nonlinear function $h \colon \mathbb{R} \to \mathbb{R}$ that is infinitely differentiable on $\mathbb{R}$.
+- **(A.4) Nonlinear inner-product kernel.** $K(x, x) \le M$ for all $x \in \Omega$, and $K(x, x') = h(\langle x, x' \rangle / d)$ for a nonlinear function $h \colon \mathbb{R} \to \mathbb{R}$ that is infinitely differentiable on $\mathbb{R}$ (the source asks smoothness near $0$; this page assumes more).
 
 The **curvature constants** of $h$ are
 
@@ -31,5 +31,5 @@ None.
 
 ## Sources
 
-- T. Liang and A. Rakhlin, *Just interpolate: Kernel "Ridgeless" regression can generalize*, The Annals of Statistics 48(3) (2020), 1329–1347, <https://doi.org/10.1214/19-AOS1849>, Section 2.1 (the data and the regression function) and Section 3, assumptions (A.1)–(A.4) and Eqs. (3.1) and (3.3); Section 5.2, Eqs. (5.5)–(5.6) (the linearized kernel).
-- N. El Karoui, *The spectrum of kernel random matrices*, The Annals of Statistics 38(1) (2010), 1–50, <https://doi.org/10.1214/08-AOS648>, Theorem 2.1, hypothesis (f) (smoothness of the kernel function near $0$ and near the limit of $\operatorname{trace}(\Sigma_p)/p$) and the coefficient $f(0) + f''(0) \operatorname{trace}(\Sigma_p^2)/(2p^2)$ of $\mathbf{1}\mathbf{1}'$).
+- T. Liang and A. Rakhlin, *Just interpolate: Kernel "Ridgeless" regression can generalize*, The Annals of Statistics 48(3) (2020), 1329–1347, <https://doi.org/10.1214/19-AOS1849>, Section 2.1 (the data and the regression function) and Section 3, assumptions (A.1)–(A.4), Eq. (3.1), and Eq. (3.3) for $\beta$ and $\gamma$; Section 5.2, Eqs. (5.5)–(5.6) (the linearized kernel).
+- N. El Karoui, *The spectrum of kernel random matrices*, The Annals of Statistics 38(1) (2010), 1–50, <https://doi.org/10.1214/08-AOS648>, Theorem 2.1, hypothesis (f) (smoothness of the kernel function near $0$ and near the limit of $\operatorname{trace}(\Sigma_p)/p$) and the coefficient $f(0) + f''(0) \operatorname{trace}(\Sigma_p^2)/(2p^2)$ of $\mathbf{1}\mathbf{1}'$), for $\alpha$.

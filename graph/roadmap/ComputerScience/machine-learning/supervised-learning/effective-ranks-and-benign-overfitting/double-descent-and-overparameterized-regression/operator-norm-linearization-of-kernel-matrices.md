@@ -26,5 +26,5 @@ $$
 ## Sources
 
 - T. Liang and A. Rakhlin, *Just interpolate: Kernel "Ridgeless" regression can generalize*, The Annals of Statistics 48(3) (2020), 1329–1347, <https://doi.org/10.1214/19-AOS1849>, Section 5.2, p. 1338: Eqs. (3.3) and (5.5) and the bound of Proposition A.2, restated in the proof of Theorem 2.
-- T. Liang and A. Rakhlin, Supplement to *Just interpolate: Kernel "Ridgeless" regression can generalize*, The Annals of Statistics 48(3) (2020), <https://doi.org/10.1214/19-AOS1849SUPP>; read in the authors' version, arXiv:1808.00387v2 (2019), numbering and page numbers of that version: Appendix A, Proposition A.2 and its proof, p. 23.
+- T. Liang and A. Rakhlin, Supplement to *Just interpolate: Kernel "Ridgeless" regression can generalize*, The Annals of Statistics 48(3) (2020), <https://doi.org/10.1214/19-AOS1849SUPP>, Appendix A, Proposition A.2, p. 2, and its proof, pp. 2–3.
 - N. El Karoui, *The spectrum of kernel random matrices*, The Annals of Statistics 38(1) (2010), 1–50, <https://doi.org/10.1214/08-AOS648>, Theorem 2.1 and its proof (the decomposition into $E_1$, $E_2$, $E_3$).

@@ -2,7 +2,7 @@
 
 In high dimension $d \asymp n$, minimum-RKHS-norm interpolation with a smooth inner-product kernel $h$ with $h(0) = h''(0) = 0$ admits a data-dependent upper bound on its expected squared prediction error, with an implicit ridge $\gamma / \beta$ coming from the curvature of the kernel.
 
-Assume (A.1)–(A.4) of the [high-dimensional inner-product kernel model](high-dimensional-inner-product-kernel-model.md), with curvature constants $\beta$ and $\gamma$, and assume $\beta > 0$ and $\gamma > 0$. Assume in addition that $h(0) = 0$ and $h''(0) = 0$, so that the curvature constant $\alpha$ vanishes. Let $\hat{f}$ be the [minimum-RKHS-norm interpolator](minimum-norm-kernel-interpolator.md) of the data. Let $\lambda_j(A)$ denote the eigenvalues of a symmetric matrix $A$, in decreasing order. Define
+Assume (A.1)–(A.4) of the [high-dimensional inner-product kernel model](high-dimensional-inner-product-kernel-model.md), with curvature constants $\beta$ and $\gamma$, and assume $\beta > 0$, $\gamma > 0$ and $\|f_*\|_{\mathcal{H}} \le 1$. Assume in addition that $h(0) = 0$ and $h''(0) = 0$, so that the curvature constant $\alpha$ vanishes. Let $\hat{f}$ be the [minimum-RKHS-norm interpolator](minimum-norm-kernel-interpolator.md) of the data. Let $\lambda_j(A)$ denote the eigenvalues of a symmetric matrix $A$, in decreasing order. Define
 
 $$
 \phi_{n,d}(X, f_*) := \frac{8 \sigma^2 \|\Sigma_d\|_{\mathrm{op}}}{d} \sum_{j=1}^{n} \frac{\lambda_j\bigl(\frac{X X^\top}{d}\bigr)}{\Bigl[\frac{\gamma}{\beta} + \lambda_j\bigl(\frac{X X^\top}{d}\bigr)\Bigr]^2} + \|f_*\|_{\mathcal{H}}^2 \inf_{0 \le k \le n} \left\{ \frac{1}{n} \sum_{j > k} \lambda_j\bigl(K(X, X)\bigr) + 2M \sqrt{\frac{k}{n}} \right\}
