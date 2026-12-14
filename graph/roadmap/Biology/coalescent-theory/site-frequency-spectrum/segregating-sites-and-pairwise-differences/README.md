@@ -27,4 +27,4 @@
 - [Tajima's variance identity](variance-tajima-numerator.md)
 - [Pair coalescence time against the total branch length](integral-pair-time-mul-total-length.md)
 
-- [Fu's $F_s$ statistic](fu-s-fs-statistic.md)
+- [Fu's $F_s$ statistic](fu-s-fs.md)
