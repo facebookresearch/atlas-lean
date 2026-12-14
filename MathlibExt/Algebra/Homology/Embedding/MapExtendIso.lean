@@ -55,8 +55,8 @@ outside the image of the embedding. -/
 lemma mapExtendRestriction_hasLift :
     e.HasLift (F.mapExtendRestrictionIso K e).hom := by
   intro j hj i' hi'
-  exact (((F.mapHomologicalComplex c').obj (K.extend e)).
-    isZero_X_of_isStrictlySupported e i' (hj.notMem hi')).eq_of_src _ _
+  exact (HomologicalComplex.isZero_X_of_isStrictlySupported
+    ((F.mapHomologicalComplex c').obj (K.extend e)) e i' (hj.notMem hi')).eq_of_src _ _
 
 /-- The canonical comparison between mapping an extended complex and
 extending its mapped complex. -/
@@ -75,10 +75,10 @@ noncomputable def mapExtendIso :
       infer_instance
     · have h' : ∀ i, e.f i ≠ i' := fun i hi ↦ h ⟨i, hi⟩
       exact isIso_of_source_target_iso_zero (φ.f i')
-        (((F.mapHomologicalComplex c').obj (K.extend e)).
-          isZero_X_of_isStrictlySupported e i' h').isoZero
+        (HomologicalComplex.isZero_X_of_isStrictlySupported
+          ((F.mapHomologicalComplex c').obj (K.extend e)) e i' h').isoZero
         (((F.mapHomologicalComplex c).obj K).isZero_extend_X e i' h').isoZero
-  letI : IsIso φ := HomologicalComplex.isIso_of_components φ
+  letI : IsIso φ := HomologicalComplex.Hom.isIso_of_components φ
   exact asIso φ
 
 /-- At a supported index, the extension comparison has the actual

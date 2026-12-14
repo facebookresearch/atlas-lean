@@ -40,12 +40,14 @@ private def evalKernelIsKernel :
 private def kernelPointLift {X : C} (g : X ⟶ K.cycles i)
     (hg : g ≫ cyclesMap f i = 0) : X ⟶ (kernel f).X i :=
   (KernelFork.IsLimit.lift' (evalKernelIsKernel f i) (g ≫ K.iCycles i) (by
+    change (g ≫ K.iCycles i) ≫ f.f i = 0
     rw [Category.assoc, ← cyclesMap_i f i, ← Category.assoc, hg, zero_comp])).1
 
 private theorem kernelPointLift_ι {X : C} (g : X ⟶ K.cycles i)
     (hg : g ≫ cyclesMap f i = 0) :
     kernelPointLift f i g hg ≫ (kernel.ι f).f i = g ≫ K.iCycles i :=
   (KernelFork.IsLimit.lift' (evalKernelIsKernel f i) (g ≫ K.iCycles i) (by
+    change (g ≫ K.iCycles i) ≫ f.f i = 0
     rw [Category.assoc, ← cyclesMap_i f i, ← Category.assoc, hg, zero_comp])).2
 
 private theorem kernelPointLift_d {X : C} (g : X ⟶ K.cycles i)
@@ -74,7 +76,7 @@ private theorem kernelCyclesLift_comp {X : C} (g : X ⟶ K.cycles i)
 
 /-- The cycles of the actual kernel are the kernel of the actual cycles map. -/
 def cyclesKernelIsKernel :
-    IsLimit (KernelFork.ofι (cyclesMap (kernel.ι f) i) (by
+    IsLimit (KernelFork.ofι (f := cyclesMap f i) (cyclesMap (kernel.ι f) i) (by
       rw [← cyclesMap_comp, kernel.condition, cyclesMap_zero])) := by
   refine KernelFork.IsLimit.ofι _ _
     (fun g hg => kernelCyclesLift f i g hg)
@@ -115,7 +117,7 @@ theorem cyclesKernelIso_hom_ι :
   letI := cyclesFunctor_preservesKernel f i
   change (PreservesKernel.iso (cyclesFunctor C c i) f).hom ≫
       kernel.ι (cyclesMap f i) = cyclesMap (kernel.ι f) i
-  simpa only [PreservesKernel.iso_hom] using
+  simpa only [PreservesKernel.iso_hom, cyclesFunctor] using
     kernelComparison_comp_ι f (cyclesFunctor C c i)
 
 end HomologicalComplex
