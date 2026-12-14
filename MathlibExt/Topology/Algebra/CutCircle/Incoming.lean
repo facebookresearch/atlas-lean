@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Topology.Algebra.CutCircle.Representatives
 public import Mathlib.Topology.Algebra.OpenSubgroup
+import Mathlib.Topology.LocallyConstant.Basic
 import Mathlib.Tactic
 
 /-!
@@ -61,8 +62,8 @@ theorem incoming (f : G →+ UnitAddCircle) :
     (Continuous[_, cut] f ↔ IsOpen (f.ker : Set G)) ∧
       (ContinuousAt (fun x => coord (f x)) 0 ↔ IsOpen (f.ker : Set G)) := by
   have enough (h : IsOpen (f.ker : Set G)) : Continuous[_, cut] f := by
-    let := cut; apply continuous_iff_continuousAt.mpr; intro x
-    exact continuousAt_const.congr_of_eventuallyEq (locally_fixed f h x)
+    let := cut
+    exact ((IsLocallyConstant.iff_eventually_eq _).mpr (locally_fixed f h)).continuous
   have atZero (h : Continuous[_, cut] f) : ContinuousAt (fun x => coord (f x)) 0 :=
     (@Continuous.comp _ _ _ _ cut _ f coord coord_cont h).continuousAt
   exact ⟨⟨fun h => kernel_at_zero f (atZero h), enough⟩,

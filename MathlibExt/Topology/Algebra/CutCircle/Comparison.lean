@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Topology.Algebra.CutCircle.Incoming
 public import MathlibExt.Topology.Algebra.CutCircle.Operations
+import Mathlib.Topology.LocallyConstant.Basic
 import Mathlib.Tactic
 
 /-!
@@ -32,7 +33,7 @@ lemma cut_bounds : (⊥ : TopologicalSpace UnitAddCircle) < cut ∧
 /-- **A connected topological group has no nonzero continuous additive map into the cut circle.**
 Use the ordinary half-open topology for the circle target. An additive homomorphism from a
 preconnected topological additive group is continuous into that target exactly when it is
-zero. This does not assert the same for the usual compact circle target.
+zero.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
@@ -41,10 +42,9 @@ the group topology. The result here is derived. -/
 theorem connected_incoming {G : Type*} [AddGroup G] [TopologicalSpace G] [IsTopologicalAddGroup G]
     [PreconnectedSpace G] (f : G →+ UnitAddCircle) : Continuous[_, cut] f ↔ f = 0 := by
   constructor
-  · intro c; have op := (incoming f).1.mp c
-    have cl : IsClopen (f.ker : Set G) := ⟨f.ker.isClosed_of_isOpen op, op⟩
-    have all := cl.eq_univ ⟨0, f.ker.zero_mem⟩
-    apply AddMonoidHom.ext; intro x; change x ∈ (f.ker : Set G); rw [all]; trivial
+  · intro c
+    have lc := (IsLocallyConstant.iff_eventually_eq _).mpr (locally_fixed f ((incoming f).1.mp c))
+    exact AddMonoidHom.ext fun x => (IsLocallyConstant.iff_is_const.mp lc x 0).trans f.map_zero
   · rintro rfl; let := cut; exact continuous_const
 
 end Topology.CutCircle

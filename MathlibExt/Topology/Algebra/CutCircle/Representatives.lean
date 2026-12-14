@@ -62,10 +62,7 @@ def window : letI := cut; UnitAddCircle ≃ₜ W := by
   let := cut
   let e := (AddCircle.equivIco (1 : ℝ) 0).trans
     (Homeomorph.setCongr (show Ico (0 : ℝ) (0 + 1) = W by rw [zero_add])).toEquiv
-  refine { e with continuous_toFun := ?_, continuous_invFun := ?_ }
-  · exact (show Continuous[cut, _] coord from continuous_induced_dom).subtype_mk _
-  · apply continuous_induced_rng.mpr
-    change Continuous (fun x : W => coord (uncut x)); simp_rw [coord_uncut]; fun_prop
+  exact e.toHomeomorphOfIsInducing (IsInducing.subtypeVal.of_comp_iff.mp ⟨rfl⟩)
 
 lemma window_read (z : UnitAddCircle) : (window z).val = coord z := by rfl
 lemma window_back (x : W) : (letI := cut; window.symm x) = uncut x := by rfl

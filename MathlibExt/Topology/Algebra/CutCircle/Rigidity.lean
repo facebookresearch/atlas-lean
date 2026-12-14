@@ -24,16 +24,14 @@ local notation "W" => Ico (0 : ℝ) 1
 variable (f : UnitAddCircle →+ UnitAddCircle)
 
 lemma half_options : value f (1 / 2) = 0 ∨ value f (1 / 2) = 1 / 2 := by
-  let a := value f (1 / 2)
-  have h : turn (a + a) = turn 0 := calc
-    _ = f (turn (1 / 2)) + f (turn (1 / 2)) := congrArg₂ (·+·) (turn_value f _) (turn_value f _)
-    _ = f (turn (1 / 2 + 1 / 2)) := (map_add ..).symm
-    _ = 0 := by norm_num [turn, AddCircle.coe_period]
-  obtain ⟨k, hk⟩ := turn_eq.mp h; have ha : a ∈ W := value_mem ..
-  have k0 : 0 ≤ k := by exact_mod_cast (show 0 ≤ (k: ℝ) by linarith [ha.1])
-  have k2 : k < 2 := by exact_mod_cast (show (k: ℝ) < 2 by linarith [ha.2])
-  change a = 0 ∨ a = 1 / 2
-  interval_cases k <;> norm_num at hk <;> first | left; linarith | right; linarith
+  have h : (2 : ℕ) • f (turn (1 / 2)) = 0 := by
+    rw [← map_nsmul]; change f ((2 : ℕ) • ((1 / 2 : ℝ) : UnitAddCircle)) = 0
+    rw [← AddCircle.coe_nsmul, nsmul_eq_mul]; norm_num [AddCircle.coe_period]
+  obtain ⟨m, hm, e⟩ := (AddCircle.nsmul_eq_zero_iff (p := (1 : ℝ)) (by norm_num : 0 < 2)).mp h
+  change coord (f (turn (1 / 2))) = 0 ∨ coord (f (turn (1 / 2))) = 1 / 2
+  rw [← e]; interval_cases m
+  · left; norm_num [read_zero]
+  · right; convert read_inside (x := 1 / 2) (by norm_num) using 1; norm_num
 
 private lemma mesh (h : Continuous[cut, cut] f) (m n : ℕ) (lt : m < n) :
     value f (m / n) = (2 * value f (1 / 2)) * (m / n) := by
