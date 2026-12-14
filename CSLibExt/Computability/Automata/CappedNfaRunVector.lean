@@ -109,8 +109,8 @@ noncomputable def expand {A Q : Type*} [Fintype Q] (M : NFA A Q)
     (fun q => (q,p::s))))
 
 /-- **The exact vector counts the endpoints in the explicit run list for every input word.**
-In particular, beginning with one entry per chosen initial state counts complete state
-histories, rather than just distinct terminal states. No epsilon transitions are used.
+The vector entry at $q$ counts the entries of the run list that end at $q$, with multiplicity.
+No epsilon transitions are used.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 NFA runs, pp. 1–3, and §4.5, subset construction, pp. 5–6,
