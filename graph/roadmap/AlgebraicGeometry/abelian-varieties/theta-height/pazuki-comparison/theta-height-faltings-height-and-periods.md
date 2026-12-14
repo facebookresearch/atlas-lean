@@ -80,4 +80,4 @@ c(g)$.
   <https://doi.org/10.24033/bsmf.2623>: Theorem 1.1, p. 21; its proof in §5.2.1, p. 42, which gives
   $M(r, g)$ in the form $\frac{g}{4} \log(4\pi) + g \log r + \frac{1}{2} \log c(g)$ and $m(r, g) =
   \frac{g}{4} \log(4\pi) - \frac{g}{2} r^{2g} \log r$; Definition 2.1, p. 26, for his stable
-  Faltings height with Deligne's metric; the numbering agrees with arXiv:0907.1458v2.
+  Faltings height with Deligne's metric; the numbering agrees with arXiv:0907.1458v2. (not read; unverified)
