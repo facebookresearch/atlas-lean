@@ -14,6 +14,7 @@ import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Order.SupIndep
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -127,7 +128,7 @@ for every finite set $A \subseteq S$ and every $s \in A$, where a quotient by $0
 Source: [F. Gul, P. Natenzon and W. Pesendorfer, *Random choice as behavioral optimization*
 (§2, the equation of a Luce rule and the definition of a Luce value representing a
 rule)][gul2014random], stated there for random choice rules and positive values $v$; for other
-$\rho$ and $v$ the definition is derived here. -/
+$\rho$ and $v$ the definition is extended here. -/
 def LuceRepresents (v : S → ℝ) (ρ : Finset S → Finset S → ℝ) : Prop :=
   ∀ (A : Finset S) (s : S), s ∈ A → ρ {s} A = v s / ∑ t ∈ A, v t
 
@@ -644,12 +645,7 @@ private theorem disjoint_biUnion_of {T : ℕ → Finset S} {N : ℕ}
     (hdisj : ((Finset.range N : Finset ℕ) : Set ℕ).PairwiseDisjoint T) {J K : Finset ℕ}
     (hJ : J ⊆ Finset.range N) (hK : K ⊆ Finset.range N) (hJK : Disjoint J K) :
     Disjoint (J.biUnion T) (K.biUnion T) := by
-  rw [Finset.disjoint_biUnion_left]
-  intro i hi
-  rw [Finset.disjoint_biUnion_right]
-  intro j hj
-  exact hdisj (Finset.mem_coe.2 (hJ hi)) (Finset.mem_coe.2 (hK hj))
-    (by rintro rfl; exact Finset.disjoint_left.1 hJK hi hj)
+  simpa only [Finset.sup_eq_biUnion] using hdisj.supIndep.disjoint_sup_sup hJ hK hJK
 
 /-- The two-set formula for values with a common denominator. -/
 private theorem q_eq_of_value_nat (h : Hyps ρ) {A₀ A B : Finset S} (hA₀ : A₀.Nonempty)

@@ -16,6 +16,15 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
+/-!
+# Tests for the Luce rule characterization
+
+The Luce rule of positive values is a random choice rule that its values represent. Values that
+are proportional represent the same rule, and values that are not do not. The Luce rule of the
+positive reals, each valued by itself, is rich, so the hypotheses of the characterization hold
+together.
+-/
+
 @[expose] public section
 
 open Domains.Economics.StochasticChoice
@@ -89,7 +98,7 @@ theorem exists_pair_sum (F : Finset Pos) {t : ℝ} (ht : 0 < t) :
     · exact hbF.1 _ hsF rfl
     · exact hbF.2 _ hsF (by simp)
   · rw [Finset.sum_pair (by intro h; have := congrArg Subtype.val h; dsimp at this; linarith)]
-    show b + (t - b) = t
+    change b + (t - b) = t
     ring
 
 theorem isRich_luceRule : IsRich (luceRule fun s : Pos => s.1) := by
