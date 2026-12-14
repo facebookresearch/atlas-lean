@@ -19,7 +19,14 @@ and `Cslib.LTS.OmegaExecution` requires each step to take a successor for its cu
 This module uses these same systems for trajectories from a supplied initial state,
 optional observations and autonomous updates. No structure is required on the carrier types.
 
-Background: S. M. LaValle, *Planning Algorithms*, §1.5.
+The functional and set-valued presentations use distinct CSLib types, and observations
+are separate from the transition data. `discreteTimeSystem_spec` characterizes their
+trajectories and observations together without introducing another system type.
+
+## References
+
+- [S. M. LaValle, *Planning Algorithms* (§1.5 background, §2.1, §10.1 and
+  §11.1.1)][lavalle2006planning].
 -/
 
 public section
