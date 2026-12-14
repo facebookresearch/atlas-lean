@@ -26,8 +26,9 @@ open Module
 
 /-- **Recognition of a Schmidt decomposition.** Let $T:E\to F$ be a linear map between
 finite-dimensional real or complex inner product spaces. Suppose that for every $v$ one has
-$Tv=\sum_i s_i\langle e_i,v\rangle f_i$, where both families $(e_i)$ and $(f_i)$ are
-orthonormal, each $s_i$ is positive, and the inner product is linear in the second argument.
+$Tv=\sum_i s_i\langle e_i,v\rangle f_i$, where $i$ ranges over a finite index set, both families
+$(e_i)$ and $(f_i)$ are orthonormal, each $s_i$ is positive, and the inner product is linear in
+the second argument.
 Then $e_i$ is an eigenvector of $T^*T$ for $s_i^2$. Every positive real number occurs equally
 often among the $s_i$ and among the singular values of $T$.
 

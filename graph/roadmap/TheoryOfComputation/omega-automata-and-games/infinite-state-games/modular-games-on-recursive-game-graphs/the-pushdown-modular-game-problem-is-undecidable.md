@@ -4,7 +4,7 @@ No algorithm decides whether player 0 has a winning modular strategy in a modula
 condition is given by a deterministic pushdown automaton.
 
 **Theorem.** The pushdown modular game problem for [recursive game graphs](modular-games-on-recursive-game-graphs.md) is undecidable,
-already when the winning condition is given by a deterministic pushdown automaton (Theorem 1 of the source). The proof reduces emptiness of the intersection of two deterministic [context-free languages](../../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md): player 1 challenges player 0 to produce a word, and player 0 has a winning modular strategy exactly when the intersection is nonempty.
+already when the winning condition is given by a deterministic pushdown automaton (Theorem 1 of the source). The proof reduces emptiness of the intersection of two deterministic [context-free languages](../../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md): player 1 challenges player 0 to produce a word, and player 0 has a winning modular strategy exactly when the intersection is nonempty.
 
 The undecidability comes from the stack of the specification automaton, which is not synchronized with the call-return structure of
 the game graph. For winning conditions given by visibly pushdown automata, whose stack follows the calls and returns, the modular game
@@ -13,8 +13,8 @@ problem is decidable, and [EXPTIME](../../../complexity-classes/time-and-space-c
 ## Depends on
 
 - [Modular games on recursive game graphs](modular-games-on-recursive-game-graphs.md)
-- [Pushdown automaton](../../../context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md)
-- [Visibly pushdown automata and visibly pushdown languages](../../../context-free-languages/visibly-pushdown-languages/visibly-pushdown-automata.md)
+- [Pushdown automaton](../../../automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/pda.md)
+- [Visibly pushdown automata and visibly pushdown languages](../../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/visibly-pushdown-languages/visibly-pushdown-automata.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
