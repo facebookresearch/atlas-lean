@@ -29,11 +29,11 @@ With $\alpha = 2$, $F = S(p) + 2$ and $G = 2$, the system
 $u_t = u_{xx} - u + u^2 v$, $v_t = D v_{xx} + 2 + S(p) v - (S(p) + 2) u v$ is Turing unstable at
 $(1, 1)$ for every parameter $p$ of the region $\Omega = \{p : S(p) > 0\}$, once
 $D > \sup_{p \in \Omega} \bigl(\sqrt{S(p)} + \sqrt{S(p) + 2}\bigr)^2$ and the domain is long
-enough (`MathlibExt.Biology.Dynamics.BespokeTuring.bespokeKinetics_turingUnstable`).
+enough (`Domains.Biology.Dynamics.BespokeTuring.bespokeKinetics_turingUnstable`).
 
 ## Main results
 
-* `MathlibExt.Biology.Dynamics.BespokeTuring.bespokeKinetics_turingUnstable`: the steady state
+* `Domains.Biology.Dynamics.BespokeTuring.bespokeKinetics_turingUnstable`: the steady state
   and the Jacobian of the kinetics, the system for `α = 2`, and Turing instability on the
   prescribed region.
 
@@ -60,7 +60,7 @@ enough (`MathlibExt.Biology.Dynamics.BespokeTuring.bespokeKinetics_turingUnstabl
 
 @[expose] public section
 
-namespace MathlibExt.Biology.Dynamics.BespokeTuring
+namespace Domains.Biology.Dynamics.BespokeTuring
 
 open Matrix MathlibExt.Biology.Dynamics.TuringPatterns WantedExt.Biology.NondimensionalTuringWanted
 
@@ -356,4 +356,4 @@ theorem bespokeKinetics_turingUnstable {n : ℕ} (α F G : ℝ) (_hα : 2 ≤ α
         exact h3.2 ⟨hmlo, hmhi⟩
       · exact ⟨1, one_pos, fun L _ p hp => absurd ⟨p, hp⟩ hΩ⟩
 
-end MathlibExt.Biology.Dynamics.BespokeTuring
+end Domains.Biology.Dynamics.BespokeTuring

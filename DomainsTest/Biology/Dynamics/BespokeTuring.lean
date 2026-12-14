@@ -24,7 +24,7 @@ Source: T. E. Woolley, A. L. Krause and E. A. Gaffney, *Bespoke Turing systems*,
 
 namespace DomainsTest.Biology.Dynamics.BespokeTuring
 
-open Matrix MathlibExt.Biology.Dynamics.TuringPatterns MathlibExt.Biology.Dynamics.BespokeTuring
+open Matrix MathlibExt.Biology.Dynamics.TuringPatterns Domains.Biology.Dynamics.BespokeTuring
 
 -- For `α = 3` the kinetics `f = 1 - 2 u + u³ v` and `g = G + (F - G) v - F u v` vanish at `(1, 1)`.
 example (F G : ℝ) : bespokeF 3 1 1 = 0 ∧ bespokeG F G 1 1 = 0 :=
