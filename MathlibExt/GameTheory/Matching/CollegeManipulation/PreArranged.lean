@@ -81,8 +81,7 @@ variable [Fintype S] [DecidableEq S] [DecidableEq C]
 -- assigns `c` in the market without `s`, where `c` has one position fewer.
 @[nolint docBlame]
 noncomputable def preArrangedSet (M : ResponsiveMarket S C)
-    (φ' : (s : S) → (q : C → ℕ) → MPrefsSingle {t // t ≠ s} C → WPrefsSingle {t // t ≠ s} C →
-      Assignment {t // t ≠ s} C q) (c : C) (s : S) : Finset S :=
+    (φ' : (s : S) → Mechanism {t // t ≠ s} C) (c : C) (s : S) : Finset S :=
   insert s ((roster (φ' s (Function.update M.quota c (M.quota c - 1))
     (fun t => M.studentPrefs t.1) (fun c' => listWithout (M.collegePrefs c') s)).assign c).map
       (Function.Embedding.subtype _))
@@ -121,9 +120,8 @@ two-sided matching markets"* (Section A.1)][kojima2009incentivesappendix]; [T. S
 pre-arranged matches be avoided in two-sided matching markets?* (Section 3; not
 read)][sonmez1999prearranged]. -/
 noncomputable def preArrangement (M : ResponsiveMarket S C)
-    (φ : (q : C → ℕ) → MPrefsSingle S C → WPrefsSingle S C → Assignment S C q)
-    (φ' : (s : S) → (q : C → ℕ) → MPrefsSingle {t // t ≠ s} C → WPrefsSingle {t // t ≠ s} C →
-      Assignment {t // t ≠ s} C q) :
+    (φ : Mechanism S C)
+    (φ' : (s : S) → Mechanism {t // t ≠ s} C) :
     PreArrangementNotions S C M.quota where
   preArrangedSet := M.preArrangedSet φ'
   preArrangedSet_of_quota_eq_one c s h := by
