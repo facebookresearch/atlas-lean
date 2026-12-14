@@ -32,7 +32,8 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCokernels C]
   {I : Type w} {X Y : I → C} [HasCoproduct X]
   (f : ∀ i, X i ⟶ Y i) (g : ∀ i, Y i ⟶ X i)
 
-private def componentRetractEndomorphism : (∐ X) ⟶ ∐ X :=
+/-- The endomorphism of the original coproduct induced by the component retract composites. -/
+def componentRetractEndomorphism : (∐ X) ⟶ ∐ X :=
   Sigma.desc (fun i => f i ≫ g i ≫ Sigma.ι X i)
 
 /-- The new family has the cokernel of `1 - e` as its actual coproduct. -/

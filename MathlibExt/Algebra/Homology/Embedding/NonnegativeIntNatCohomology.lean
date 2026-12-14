@@ -59,7 +59,8 @@ theorem nonnegativeIntNatHomologyIso_inclusion (q : ℕ) :
         (K.nonnegativeIntNatHomologyIso q).hom =
       ((K.restriction ComplexShape.embeddingUpNat).extendHomologyIso
         ComplexShape.embeddingUpNat rfl).hom := by
-  simpa only [nonnegativeIntNatHomologyIso, Iso.trans_hom, Iso.symm_hom, asIso_hom] using
+  rw [nonnegativeIntNatHomologyIso, Iso.trans_hom, Iso.symm_hom]
+  simpa only [asIso_hom] using
     (asIso (homologyMap (K.ιStupidTrunc ComplexShape.embeddingUpNat) (q : ℤ))).hom_inv_id_assoc
       (((K.restriction ComplexShape.embeddingUpNat).extendHomologyIso
         ComplexShape.embeddingUpNat rfl).hom)
