@@ -21,7 +21,7 @@ Moreover:
 
 - É. Cartan, *Leçons sur la théorie des spineurs*, Hermann, Paris, 1938 (English transl. *The Theory of Spinors*, Dover, 1981).
 - J. Dieudonné, *Sur les groupes classiques*, Hermann, Paris, 1948.
-- T. Y. Lam, *Introduction to Quadratic Forms over Fields*, Graduate Studies in Mathematics 67, AMS, 2005.
-- W. Scharlau, *Quadratic and Hermitian Forms*, Grundlehren der mathematischen Wissenschaften 270, Springer, 1985.
+- T. Y. Lam, *Introduction to Quadratic Forms over Fields*, Graduate Studies in Mathematics 67, AMS, 2005 (not read; unverified).
+- W. Scharlau, *Quadratic and Hermitian Forms*, Grundlehren der mathematischen Wissenschaften 270, Springer, 1985 (not read; unverified).
 
 The reflection bound, determinant parity, even-length characterization and sharpness at the negative identity are proved in the linked declaration.
