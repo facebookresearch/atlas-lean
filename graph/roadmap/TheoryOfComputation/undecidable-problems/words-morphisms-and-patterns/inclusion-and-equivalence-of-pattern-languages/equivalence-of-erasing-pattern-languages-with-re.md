@@ -3,7 +3,7 @@
 No algorithm decides whether two patterns with regular constraints on their variables generate the same erasing pattern language, over any
 alphabet with at least two letters, even for patterns without letters.
 
-**Theorem (Nowotka and Wiedenhöft).** For every alphabet $\Sigma$ with $|\Sigma| \ge 2$, it is undecidable, given [patterns with regular constraints](pattern-languages-with-regular-constraints.md)
+**Theorem (Nowotka and Wiedenhöft).** For every alphabet $\Sigma$ with $|\Sigma| \ge 2$, it is undecidable, given [patterns with regular constraints](constrained-pattern.md)
 $(\alpha, r_\alpha)$ and $(\beta, r_\beta)$ over $\Sigma$, whether $L_E(\alpha, r_\alpha) = L_E(\beta, r_\beta)$. This remains undecidable when $\alpha$ and $\beta$ are terminal-free.
 
 For erasing pattern languages without constraints, decidability of equivalence is a long-standing open problem; for non-erasing pattern languages without
@@ -11,7 +11,9 @@ constraints equivalence is trivially decidable (Angluin).
 
 ## Depends on
 
-- [Pattern languages with regular constraints](pattern-languages-with-regular-constraints.md)
+- [Constrained Pattern](constrained-pattern.md)
+- [Erasing Constrained Language](erasing-constrained-language.md)
+- [Terminal Free Constrained Pattern](terminal-free-constrained-pattern.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

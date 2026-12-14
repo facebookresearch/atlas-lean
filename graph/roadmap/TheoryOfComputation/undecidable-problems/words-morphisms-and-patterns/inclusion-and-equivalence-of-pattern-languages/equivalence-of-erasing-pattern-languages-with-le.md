@@ -3,7 +3,7 @@
 No algorithm decides whether two patterns whose variables are subject to linear constraints on their substitution lengths generate the same
 erasing pattern language, even for patterns without letters and constraints without disjunctions.
 
-Use [pattern languages](pattern-languages-with-regular-constraints.md) over a finite alphabet $\Sigma$. A *length constraint* is a disjunction of systems of linear Diophantine inequalities over variables; a *pattern with length
+Use [pattern languages](erasing-language.md) over a finite alphabet $\Sigma$. A *length constraint* is a disjunction of systems of linear Diophantine inequalities over variables; a *pattern with length
 constraints* is a pair $(\alpha, \ell_\alpha)$ of a pattern and a length constraint on variables of $\alpha$. A substitution $h$ is *$\ell_\alpha$-valid* if the lengths $|h(x)|$ satisfy $\ell_\alpha$, and the erasing and non-erasing languages
 $L_E(\alpha, \ell_\alpha)$ and $L_{NE}(\alpha, \ell_\alpha)$ collect the words $h(\alpha)$ over $\ell_\alpha$-valid substitutions $h$, non-erasing ones for $L_{NE}$. Patterns may carry regular and length constraints together.
 
@@ -20,7 +20,12 @@ case undecidable. Membership stays NP-complete with length constraints.
 
 ## Depends on
 
-- [Pattern languages with regular constraints](pattern-languages-with-regular-constraints.md)
+- [Pattern](pattern.md)
+- [Subst Word](subst-word.md)
+- [Erasing Language](erasing-language.md)
+- [Non Erasing Language](non-erasing-language.md)
+- [Constrained Pattern](constrained-pattern.md)
+- [Non Erasing Constrained Language](non-erasing-constrained-language.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

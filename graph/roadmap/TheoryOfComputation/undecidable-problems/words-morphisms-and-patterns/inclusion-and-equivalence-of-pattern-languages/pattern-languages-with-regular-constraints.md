@@ -1,37 +1,15 @@
 # Pattern languages with regular constraints
 
-A pattern is a word over letters and variables; its erasing language collects the words obtained by substituting arbitrary words, possibly
-empty, for the variables, and with regular constraints each variable may only be replaced by words of a given regular language.
+A pattern is a word over letters and variables; its erasing language collects the words obtained by substituting arbitrary words, possibly empty, for the variables, and with regular constraints each variable may only be replaced by words of a given regular language. The notions are defined on their own pages, over an arbitrary type of letters (the source's alphabet is finite and nonempty) and with variables numbered by natural numbers:
 
-Let $\Sigma$ be a finite alphabet and $X$ a countable set of variables disjoint from $\Sigma$. A *pattern* is a nonempty finite word over $\Sigma \cup X$; $\mathrm{var}(p)$ is
-the set of variables occurring in $p$. A *substitution* is a morphism $h : (\Sigma \cup X)^* \to \Sigma^*$ with $h(a) = a$ for every letter $a \in \Sigma$. The *erasing
-pattern language* and the *non-erasing pattern language* of $p$ are
+- a [pattern](pattern.md), a nonempty word over letters and variables;
+- [applying a substitution](subst-word.md) to a pattern word, keeping letters and replacing each variable by its image;
+- the [erasing pattern language](erasing-language.md) $L_E(p)$ and the [non-erasing pattern language](non-erasing-language.md) $L_{NE}(p)$, the latter requiring every variable of $p$ to receive a nonempty word;
+- a [pattern with regular constraints](constrained-pattern.md), each constraint given by a finite automaton, and the [constraint language](constraint-lang.md) of a variable, all words when the variable is unconstrained;
+- the [erasing](erasing-constrained-language.md) and [non-erasing](non-erasing-constrained-language.md) pattern languages with regular constraints, $L_E(p, r_p)$ and $L_{NE}(p, r_p)$, over $r_p$-valid substitutions;
+- a [terminal-free pattern with regular constraints](terminal-free-constrained-pattern.md), whose word contains no letters.
 
-$$
-L_E(p) = \{ h(p) : h \text{ a substitution} \}, \qquad L_{NE}(p) = \{ h(p) : h \text{ a substitution with } h(x) \ne \varepsilon \text{ for all } x \in \mathrm{var}(p) \}.
-$$
-
-A *pattern with regular constraints* is a pair $(p, r_p)$ where $r_p$ assigns to each variable $x \in \mathrm{var}(p)$ a regular language $r_p(x) \subseteq \Sigma^*$. A substitution $h$
-is *$r_p$-valid* if $h(x) \in r_p(x)$ for every $x \in \mathrm{var}(p)$, and
-
-$$
-L_E(p, r_p) = \{ h(p) : h \text{ an } r_p\text{-valid substitution} \}
-$$
-
-is the *erasing pattern language with regular constraints*; the non-erasing version $L_{NE}(p, r_p)$ also requires $h(x) \ne \varepsilon$. As an input, each constraint $r_p(x)$ is given by a finite automaton. A pattern is *terminal-free* if it
-contains no letters. Without constraints, take $r_p(x) = \Sigma^*$ for every variable.
-
-Inclusion of pattern languages, $L_E(\alpha) \subseteq L_E(\beta)$ or $L_{NE}(\alpha) \subseteq L_{NE}(\beta)$, is undecidable for every alphabet with at least two letters (Jiang
-et al. for unbounded alphabets; Freydenberger and Reidenbach, and later work, for fixed alphabets), and so is inclusion with
-regular constraints.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+[Inclusion of pattern languages is undecidable](pattern-language-inclusion-undecidable.md) for every finite alphabet with at least two letters, for erasing and non-erasing languages alike, and so is inclusion with regular constraints, in general and for terminal-free patterns.
 
 ## Sources
 
