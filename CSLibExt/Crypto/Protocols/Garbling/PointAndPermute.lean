@@ -24,7 +24,7 @@ selected row. Gates are numbered from `0` in the circuit's topological order.
 ## References
 
 * [M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*
-  (§5, Garble1 and the dual-key cipher from a PRF)][bellare2012foundations]
+  (§5, Garble1 and the dual-key cipher from a PRF)][bellare2012foundations-ccs]
 * [D. Evans, V. Kolesnikov and M. Rosulek, *A Pragmatic Introduction to Secure Multi-Party
   Computation* (§3.1.1)][evans2018pragmatic]
 -/
@@ -150,7 +150,7 @@ label and its colour. The decoding information is the permute bits of the output
 decoded output bit is the colour of the output label exclusive-or the permute bit.
 
 Source: [M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*
-(§5, Fig. 5, p. 791, and the dual-key cipher from a PRF, p. 792)][bellare2012foundations]:
+(§5, Fig. 5, p. 791, and the dual-key cipher from a PRF, p. 792)][bellare2012foundations-ccs]:
 Garble1 with the dual-key cipher `E^T_{A,B}(P) = F_{A[1:k−1]}(T) ⊕ F_{B[1:k−1]}(T) ⊕ P` and the
 tweak `T = g ‖ a ‖ b` has these rows, a token being a label followed by its colour; there gate `g`
 is numbered by its output wire, the output wires' permute bits are `0` and the decoding
