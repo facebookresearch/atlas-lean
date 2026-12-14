@@ -7,7 +7,7 @@
 1. The triples $(z^T_h,z^D_h,H_h)$ are independent across $h$ and have the same distribution. The components of a triple need not be independent.
 2. The law of $z^T_g$ conditioned on $H_g=0$ equals the unconditional law of $z^D_g$, and the latter has a continuous distribution function. The equality of laws in Lean entails that $H_g=0$ has positive probability.
 
-For the p-value counting **all** decoy scores at most the target score, including the decoy at index $g$ and counting ties,
+For the [p-value](../../../../../Probability/nonparametric-survival/distribution-freeness-of-ranks/empirical-pvalue.md) counting **all** decoy scores at most the target score, including the decoy at index $g$ and counting ties,
 
 $$p_g=\frac{1+\#\{h\in\{1,\ldots,q\}:z^D_h\le z^T_g\}}{q+1},$$
 
