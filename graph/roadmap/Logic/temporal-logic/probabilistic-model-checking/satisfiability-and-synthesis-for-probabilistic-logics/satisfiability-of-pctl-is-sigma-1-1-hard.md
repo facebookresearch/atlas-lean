@@ -13,12 +13,12 @@ PCTL does not have the small model property: some satisfiable formulas have no f
 - [PCTL](../pctl.md)
 - [Discrete-time Markov chains](../discrete-time-markov-chains.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
-- [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 
 ## Proof depends on
 
-- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/computability/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 
 ## Expansion
 

@@ -18,7 +18,7 @@ The local results also hold over undirected graphs. In contrast, satisfiability 
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-- [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../TheoryOfComputation/computability/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Expansion
 

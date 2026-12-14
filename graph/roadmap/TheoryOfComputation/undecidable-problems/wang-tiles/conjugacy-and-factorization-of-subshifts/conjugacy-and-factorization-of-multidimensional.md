@@ -12,13 +12,13 @@ Already for fixed simple targets factorization is hard: whether a given SFT fact
 ## Depends on
 
 - [Subshifts of finite type, sofic and effective subshifts](../aperiodic-domino-problem/subshifts-and-the-aperiodic-domino-problem.md)
-- [Arithmetical class $\Sigma_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
-- [Arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [Arithmetical class $\Sigma_n$](../../../computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [Arithmetical class $\Pi_n$](../../../computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 
 ## Proof depends on
 
 - [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md)
-- [The cofiniteness index set is Σ⁰₃-complete](../../../degrees-and-hierarchies/arithmetical-hierarchy/cofiniteness-index-set-is-sigma03-complete.md)
+- [The cofiniteness index set is Σ⁰₃-complete](../../../computability/degrees-and-hierarchies/arithmetical-hierarchy/cofiniteness-index-set-is-sigma03-complete.md)
 
 ## Expansion
 

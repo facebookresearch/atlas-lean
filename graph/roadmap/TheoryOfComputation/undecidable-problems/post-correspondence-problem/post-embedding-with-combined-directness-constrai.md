@@ -27,12 +27,12 @@ source proves decidable through Higman's lemma and a length function theorem.
 - [Deterministic context-free language](../../automata-and-formal-languages/context-free-grammars-and-parsing/deterministic-context-free-languages/is-deterministic-context-free.md)
 - [Parikh image of a language](../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/parikh-image.md)
 - [Semilinear set of vectors](../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md)
-- [The arithmetical class $\Sigma_n$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The arithmetical class $\Sigma_n$](../../computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Every recognizable predicate many-one reduces to the halting set](../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
+- [Every recognizable predicate many-one reduces to the halting set](../../computability/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
 - [The Post correspondence problem is undecidable](exists-not-tm2-decidable-pcp.md)
 
 ## Expansion

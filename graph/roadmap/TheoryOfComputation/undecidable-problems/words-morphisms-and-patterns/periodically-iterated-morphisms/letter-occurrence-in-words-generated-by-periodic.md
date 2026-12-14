@@ -19,12 +19,12 @@ Harju) and morphic words, whose monadic second-order theory is decidable (Carton
 
 - [Periodically iterated morphisms (PD0L systems)](periodically-iterated-morphisms-pd0l-systems.md)
 - [First-order logic of order over infinite words](../../../../Logic/temporal-logic/temporal-specification/first-order-logic-of-order-over-infinite-words.md)
-- [The arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [The arithmetical class $\Pi_n$](../../../computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Every recognizable predicate many-one reduces to the halting set](../../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
+- [Every recognizable predicate many-one reduces to the halting set](../../../computability/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
 
 ## Expansion
 

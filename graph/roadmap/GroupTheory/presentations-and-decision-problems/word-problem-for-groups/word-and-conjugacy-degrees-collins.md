@@ -13,8 +13,8 @@ Conventions: the word problem of any finitely presented group is Turing reducibl
 - [Solvable word problem](word-problem-solvable.md)
 - [Solvable conjugacy problem for a quotient of a free group](../decision-problems-in-free-abelianized-extensions/conjugacy-problem-solvable.md)
 - [Group](../../group-basics/group.md)
-- [Turing degree of a predicate](../../../TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md)
-- [Turing reducibility of predicates](../../../TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-reducible-pred.md)
+- [Turing degree of a predicate](../../../TheoryOfComputation/computability/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md)
+- [Turing reducibility of predicates](../../../TheoryOfComputation/computability/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-reducible-pred.md)
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on

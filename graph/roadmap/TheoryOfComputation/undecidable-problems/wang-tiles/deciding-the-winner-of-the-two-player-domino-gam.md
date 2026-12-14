@@ -20,12 +20,12 @@ In contrast, whether $A$ can win within a given number $T$ of moves is decidable
 ## Depends on
 
 - [Wang tiles and valid tilings](wang-tiles-and-valid-tilings.md)
-- [The arithmetical class $\Sigma_n$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The arithmetical class $\Sigma_n$](../../computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Every recognizable predicate many-one reduces to the halting set](../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
+- [Every recognizable predicate many-one reduces to the halting set](../../computability/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
 - [The tiling problem is undecidable](the-tiling-problem-is-undecidable.md)
 
 ## Expansion

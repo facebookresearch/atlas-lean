@@ -13,7 +13,7 @@ Coverability is decidable for Petri nets with reset arcs, but adding a single in
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../../../../TheoryOfComputation/computability/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Expansion
 

@@ -9,7 +9,7 @@ No computability assumption on $X$ is needed for hardness. When the forbidden pa
 ## Depends on
 
 - [The domino problem on a rhombus subshift](domino-problem-on-a-rhombus-subshift.md)
-- [The arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [The arithmetical class $\Pi_n$](../../../computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

@@ -17,7 +17,7 @@ The source shows undecidability already for formulas of a simple form containing
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../computability/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [The Post correspondence problem is undecidable](../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 
 ## Expansion

@@ -11,7 +11,7 @@ This library's maintainers checked the cited formal development independently on
 ## Depends on
 
 - The simple graph and encoded three-slot CNF models above.
-- [Finite-alphabet TM2 with binary input and output](../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
+- [Finite-alphabet TM2 with binary input and output](../computability/turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 
 ## Expansion
 

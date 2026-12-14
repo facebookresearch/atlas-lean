@@ -21,7 +21,7 @@ Hence the full TCTL-emptiness problem is undecidable for bounded PTAs with only 
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../computability/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Expansion
 

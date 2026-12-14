@@ -19,7 +19,7 @@ taking for $\mathcal{A}_1$ an automaton that accepts every timed word.
 
 ## Proof depends on
 
-- [Recurring computations of two-counter machines are Σ¹₁-hard](../../equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Recurring computations of two-counter machines are Σ¹₁-hard](../../computability/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 
 ## Sources
 

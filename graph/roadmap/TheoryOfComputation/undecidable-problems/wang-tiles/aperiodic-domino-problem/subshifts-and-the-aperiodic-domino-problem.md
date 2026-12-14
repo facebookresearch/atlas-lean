@@ -32,8 +32,8 @@ Callard and Hellouin de Menibus, Definition 1, item 2: "A configuration $x \in \
 
 ## Related topics
 
-- [Subshifts over monoids and groups](../../../equivalence-of-models/cellular-automata/group-foundations/subshifts-on-groups.md)
-- [Every subshift is determined by its forbidden patterns](../../../equivalence-of-models/cellular-automata/group-foundations/subshifts-and-forbidden-patterns.md)
+- [Subshifts over monoids and groups](../../../computability/equivalence-of-models/cellular-automata/group-foundations/subshifts-on-groups.md)
+- [Every subshift is determined by its forbidden patterns](../../../computability/equivalence-of-models/cellular-automata/group-foundations/subshifts-and-forbidden-patterns.md)
 - [Subshifts of finite type on a finitely generated group](../../../../Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/subshifts-of-finite-type-on-groups.md)
 - [Sofic subshifts on a finitely generated group](../../../../Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/sofic-subshifts-on-groups.md)
 
