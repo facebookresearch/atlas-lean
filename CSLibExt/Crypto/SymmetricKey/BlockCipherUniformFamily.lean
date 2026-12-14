@@ -82,7 +82,7 @@ def PPTForward (b : ℕ → ℕ) (coins : Polynomial ℕ)
               (fun query => List.ofFn (O (fun i => query.getD i.val false)))
               (bitEncode (List.replicate n true, List.ofFn r)) (rounds.eval n) []
 
-/-- **Uniform block-cipher families and their PRP refinement.** The definition gives the
+/-- **Uniform block-cipher families and their PRP refinement.** The missing data are the
 block-cipher and PRP predicates on keyed permutation families, characterized by the two
 equivalences below. A block cipher has polynomial-time computable key and block lengths and
 one deterministic polynomial-time algorithm each for encryption and decryption. Keys range over
@@ -90,7 +90,7 @@ all `κ n`-bit strings, and each key acts as a permutation of all `b n`-bit stri
 the inverse permutation, so `D(k, E(k, x)) = x` for every parameter, key and block.
 
 A family is a PRP precisely when it is a uniform block cipher and, for every polynomial coin
-bound, `PRPSecure` holds for `PPTForward` distinguishers. This uses
+bound, `PRPSecure` holds for `PPTForward` distinguishers. This uses the existing
 `Cslib.Crypto.PRP.prpAdvantage`: the absolute difference of acceptance probabilities with a
 uniform key and with a uniformly sampled permutation, with independent uniform coins. The
 distinguishers are uniform, randomized, adaptive and have only forward-query access.
