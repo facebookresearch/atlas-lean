@@ -25,4 +25,4 @@ Let $A = U_T O_x U_{T-1} \cdots U_1 O_x U_0$ be a $T$-query algorithm from a fix
 ## Sources
 
 - R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, §12.1: the progress measure, Claim 1 and Claim 2 (the latter proved there in Exercise 3) and Theorem 2 (due to Høyer, Lee and Špalek). <https://arxiv.org/pdf/1907.09415v6>
-- P. Høyer, T. Lee and R. Špalek, "Negative weights make adversaries stronger", *Proceedings of the 39th Annual ACM Symposium on Theory of Computing (STOC 2007)*, arXiv:quant-ph/0611054.
+- P. Høyer, T. Lee and R. Špalek, "Negative weights make adversaries stronger", *Proceedings of the 39th Annual ACM Symposium on Theory of Computing (STOC 2007)*, pp. 526–535, arXiv:quant-ph/0611054v2, Theorem 2 (the generalized adversary bound for Boolean output).
