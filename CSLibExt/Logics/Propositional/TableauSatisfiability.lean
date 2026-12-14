@@ -21,6 +21,8 @@ branch of a finite tableau for it is satisfiable
 * `Cslib.Logic.PL.Tableau.satisfiable_iff_exists_branch_satisfiable`: for a finite tableau `T` of
   `propositionalTableau` for a set `Γ`, some valuation satisfies `Γ` if and only if some valuation
   satisfies the formulas on some branch of `T`.
+* `Cslib.Logic.PL.Tableau.tableau_soundness`: a set with a closed finite tableau is
+  unsatisfiable, and a formula with a tableau proof is valid.
 
 ## Implementation notes
 
@@ -508,5 +510,38 @@ theorem satisfiable_iff_exists_branch_satisfiable {Γ : Set (Formula Atom)} {T :
     exact ⟨{q | q <+: p}, .inl ⟨p, hp, rfl⟩, v, hsat⟩
   · rintro ⟨path, hpath, v, hv⟩
     exact ⟨v, fun F hF => hv F ((propositionalTableau Atom).branch_has_input hT hpath hF)⟩
+
+/-- **Soundness of propositional tableaux.** For the propositional semantic tableau
+`propositionalTableau`:
+* if `T` is a finite tableau for a set `Γ` of formulas (`Calculus.IsTableau`, which lists `Γ`
+  without repetitions, so `Γ` is finite) and `T` is closed (`Tree.Closed`: every branch contains
+  `⊥`, or a formula together with its syntactic negation), then `Γ` is unsatisfiable: no valuation
+  `v : Atom → Bool` makes every formula of `Γ` evaluate to `true` under `Formula.evalBool`;
+* in particular, if `T` is a tableau proof of a formula `F` (`Calculus.IsProof`: a closed finite
+  tableau for `{¬F}`), then `F` is valid: it evaluates to `true` under every valuation.
+
+Source: derived here from `satisfiable_iff_exists_branch_satisfiable` (U. Waldmann, *Automated
+Reasoning I*, lecture notes, Max Planck Institute for Informatics, winter term 2019/2020,
+https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf, Section 3.18, Theorem 3.51, p. 97). -/
+theorem tableau_soundness :
+    (∀ {Γ : Set (Formula Atom)} {T : Tree Atom}, (propositionalTableau Atom).IsTableau Γ T →
+      T.Closed → ¬ ∃ v : Atom → Bool, ∀ F ∈ Γ, F.evalBool v = true) ∧
+    ∀ {F : Formula Atom} {T : Tree Atom}, (propositionalTableau Atom).IsProof F T →
+      ∀ v : Atom → Bool, F.evalBool v = true := by
+  have hunsat : ∀ {Γ : Set (Formula Atom)} {T : Tree Atom},
+      (propositionalTableau Atom).IsTableau Γ T → T.Closed →
+        ¬ ∃ v : Atom → Bool, ∀ F ∈ Γ, F.evalBool v = true := by
+    intro Γ T hT hc hsat
+    obtain ⟨path, hpath, v, hv⟩ := (satisfiable_iff_exists_branch_satisfiable hT).1 hsat
+    rcases hc path hpath with hbot | ⟨F, hF, hnF⟩
+    · exact absurd (hv _ hbot) (by simp)
+    · have hpos := hv F hF
+      have hneg := hv _ hnF
+      simp [hpos] at hneg
+  refine ⟨hunsat, fun {F} {T} hP v => ?_⟩
+  by_contra hF
+  exact hunsat hP.1 hP.2 ⟨v, fun G hG => by
+    rw [Set.mem_singleton_iff.mp hG]
+    simpa using hF⟩
 
 end Cslib.Logic.PL.Tableau

@@ -139,4 +139,21 @@ example : (¬ ∃ v : ℕ → Bool, ∀ F, andTableau.HasOn {q | q <+: [false, f
 
 #print axioms satisfiable_iff_exists_branch_satisfiable
 
+/-- A satisfiable set, here `{p₀}` for an atom `p₀`, has no closed finite tableau. -/
+example : ¬ ∃ T : Tree ℕ,
+    (propositionalTableau ℕ).IsTableau {Formula.atom 0} T ∧ T.Closed := fun ⟨_, hT, hc⟩ =>
+  tableau_soundness.1 hT hc ⟨fun _ => true, by simp⟩
+
+/-- A tableau proof of `p₀ ∨ ¬p₀` would make it true under every valuation, as it is. -/
+example (T : Tree ℕ)
+    (hT : (propositionalTableau ℕ).IsProof ((Formula.atom 0).or (Formula.atom 0).neg) T)
+    (v : ℕ → Bool) : ((Formula.atom 0).or (Formula.atom 0).neg).evalBool v = true :=
+  tableau_soundness.2 hT v
+
+/-- An atom has no tableau proof: it is false under the valuation that is `false` everywhere. -/
+example : ¬ ∃ T : Tree ℕ, (propositionalTableau ℕ).IsProof (Formula.atom 0) T :=
+  fun ⟨_, hT⟩ => by simpa using tableau_soundness.2 hT (fun _ => false)
+
+#print axioms tableau_soundness
+
 end CSLibExtTest.Logics.Propositional.TableauSatisfiabilityTests
