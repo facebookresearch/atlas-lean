@@ -1,15 +1,21 @@
 # Grid norms and grid regularity of Boolean matrices (Kelley–Lovett–Meka)
 
-For a function $A:X\times Y\to\mathbb{R}_{\ge 0}$ on finite sets and integers $k,\ell\ge 1$, the **$(k,\ell)$-grid norm** is
+The [grid average](grid-average.md) samples rows and columns uniformly with replacement and
+averages the product of the entries in the resulting grid. The [grid norm](grid-norm.md)
+takes a root of that average. For a Boolean matrix, the quantity is compared with the
+[fraction of entries equal to one](density.md). The [grid norm bounds that density from
+below](grid-norm-ge-density.md); [grid regularity](is-grid-regular.md) puts a matching
+upper bound up to a chosen multiplicative tolerance. This comparison is used as a measure
+of pseudorandomness, not as a requirement that all rectangles have the same density.
 
-$$
-\|A\|_{U(k,\ell)}=\Bigl(\mathbb{E}_{x_1,\dots,x_k\in X}\ \mathbb{E}_{y_1,\dots,y_\ell\in Y}\ \prod_{i=1}^{k}\prod_{j=1}^{\ell}A(x_i,y_j)\Bigr)^{1/(k\ell)}.
-$$
-
-For a Boolean matrix (bipartite graph) $A$ of density $\delta=\mathbb{E}[A]$ one always has $\|A\|_{U(k,\ell)}\ge\delta$, with near-equality for random-like matrices. A matrix is **grid-regular** (with parameters $k,\ell,\varepsilon$) if $\|A\|_{U(k,\ell)}\le(1+\varepsilon)\delta$, i.e. it has no dense "combinatorial rectangle" structure detectable by $k\times\ell$ grids. This weak pseudorandomness notion, introduced by Kelley, Lovett and Meka in communication complexity and related to the spreadness notions behind the Kelley–Meka bound for 3-term progressions, has the key property that, under further conditions, the product of two grid-regular matrices is close to uniform ([Regular matrices have uniform products (Kelley–Lovett–Meka)](grid-regular-product-uniform.md)).
+[Regular matrices have uniform products](grid-regular-product-uniform.md) gives the
+quantitative product estimate, with its nonzero, moment-order, and row lower-bound
+hypotheses. The [grid-regularity decomposition](afklm-grid-regularity-decomposition.md)
+uses the notion for Boolean matrix multiplication. The connection with the spreadness
+method in the [Kelley–Meka bound for three-term progressions](../../../Combinatorics/additive-combinatorics/progressions-dense-sets/bounds-for-roth-numbers/roth-number-log-power-decay-holds.md)
+is discussed in Kelley–Lovett–Meka, §4.2.
 
 ## Sources
 
-- Zander Kelley, Shachar Lovett and Raghu Meka, "Explicit separations between randomized and deterministic Number-on-Forehead communication", ECCC TR23-124 (2023), arXiv:2308.12451.
-- Amir Abboud, Nick Fischer, Zander Kelley, Shachar Lovett and Raghu Meka, "New Graph Decompositions and Combinatorial Boolean Matrix Multiplication Algorithms", STOC (2024), arXiv:2311.09095.
-- Zander Kelley and Raghu Meka, "Strong Bounds for 3-Progressions", FOCS (2023), arXiv:2302.05537.
+- Z. Kelley, S. Lovett and R. Meka, [Explicit separations between randomized and deterministic Number-on-Forehead communication](https://arxiv.org/abs/2308.12451v2), ECCC TR23-124, §§4.1–4.2, Definition 4.1, Claim 4.2, and Lemma 4.8.
+- A. Abboud, N. Fischer, Z. Kelley, S. Lovett and R. Meka, [New Graph Decompositions and Combinatorial Boolean Matrix Multiplication Algorithms](https://arxiv.org/abs/2311.09095v2), STOC 2024, §§2.3–2.4 and Theorem 3.1.
