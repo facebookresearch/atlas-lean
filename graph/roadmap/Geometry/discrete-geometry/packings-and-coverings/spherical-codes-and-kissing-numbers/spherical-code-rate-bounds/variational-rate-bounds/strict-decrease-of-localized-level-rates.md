@@ -16,7 +16,8 @@ This is the other half of the first conjunct of `strict_hierarchy` in the formal
 ## Proof depends on
 
 - [Strict decrease of the spherical code level rates, as a statement](strict-decrease-of-level-rates.md)
-- The source's proof of Corollary 7.6 argues that $\kappa_r$ is lower semicontinuous on $(0,1)$ and that $0\le\kappa_r(t)\le\kappa_0(t)\to0$ as $t\downarrow0$, so that the infimum in (12) over $[0,s]$ is attained, and not at $t=0$; at the minimizing $t\in(0,s]$ the unlocalized strict decrease applies. The cited Lean proof takes the semicontinuity on the closed interval directly: `levelRate_lowerSemicontinuousOn_of_compactifiedCertificateClosure` concludes `LowerSemicontinuousOn (levelRate r) (Set.Icc 0 s)`, and `localizedEnvelope_levelRate_succ_lt_of_lowerSemicontinuous` takes that together with strict decrease on `Set.Ioc 0 s`.
+- The source's proof of Corollary 7.6 gives two steps. First, $\kappa_r$ is lower semicontinuous on $(0,1)$, and at zero $0\le\kappa_r(t)\le\kappa_0(t)\to0$, so the infimum in (12) is attained on $[0,s]$. Second, it is not attained at zero, because as $t\downarrow0$ the rate vanishes faster than the cap term falls: $\kappa_r(t)\le\kappa_0(t)=O(t^2\log(1/t))$ while $\tfrac12\log_2(1-t)=-\tfrac{t}{2\log2}+O(t^2)$. Evaluating the unlocalized strict decrease at the positive minimizing threshold $t\in(0,s]$ gives the statement.
+- The cited formal proof takes the same two steps. It has lower semicontinuity of $L_r$ on the closed interval $[0,s]$ (`levelRate_lowerSemicontinuousOn_of_compactifiedCertificateClosure`), and excludes $t=0$ from $L_r(0)=0$ together with $L_r(t)\le L_0(t)\le H(t^2)$ for small $t>0$, where $H(u)=(1+u)\log_2(1+u)-u\log_2u$, playing $H(t^2)$ against the cap term's linear decrease (`exists_positive_localized_minimizer_of_lsc_and_smallEntropy`). It then applies strict decrease on $(0,s]$ (`localizedEnvelope_levelRate_succ_lt_of_lowerSemicontinuous`).
 
 ## Expansion
 
