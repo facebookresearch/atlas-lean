@@ -14,4 +14,6 @@ Combines [Hochschild calculus and Calabi–Yau structures](../hochschild-calculu
 - [Abbondandolo–Schwarz isomorphism between wrapped Floer and loop-space homology](abbondandolo-schwarz-isomorphism-for-cotangent-fibers.md)
 - [Abouzaid's $A_\infty$-equivalence $CW^*_b(T^*_q Q) \simeq C_{-*}(\Omega_q Q)$](abouzaid-a-infinity-equivalence-for-cotangent-fibers.md)
 - [Cotangent-fiber split-generation of the wrapped Fukaya category $\mathcal W(T^*Q)$](abouzaid-cotangent-fiber-generation-of-wrapped-fukaya-category.md)
+- [Abouzaid’s fundamental-group isomorphism — Theorem 1.1](abouzaid-fundamental-group-isomorphism.md)
+- [Equivalence with the zero section and cohomology isomorphism — Lemma C.1](abouzaid-zero-section-equivalence-and-cohomology-isomorphism.md)
 - [Homotopy equivalence of exact nearby Lagrangians in cotangent bundles](nearby-lagrangian-homotopy-equivalence-application.md)
