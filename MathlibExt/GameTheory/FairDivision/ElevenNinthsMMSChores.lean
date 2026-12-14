@@ -1345,11 +1345,12 @@ section ChoreMaximinShare
 
 variable {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq γ] [DecidableEq ι] [Nonempty ι]
 
-/-- **Chores maximin share.** Let agent $i$ have a cost $c_i(g)$ for each chore $g$ of a finite
-set, and the sum of its chores' costs for a bundle. Her maximin share is
-$\mu_i = \min_A \max_j c_i(A_j)$, the least, over all allocations $A$ of the chores to the agents,
-of the largest cost to her of a bundle $A_j$ (empty bundles allowed): the least cost she can
-guarantee by choosing the allocation. The costs here are real numbers of any sign.
+/-- **Chores maximin share.** Let finitely many agents, at least one, share a finite set of
+chores; agent $i$ has a cost $c_i(g)$ for each chore $g$, and $c_i(S) = \sum_{g \in S} c_i(g)$ for
+a bundle $S$. Her maximin share is $\mu_i = \min_A \max_j c_i(A_j)$, the least, over all
+allocations $A$ of the chores to the agents, of the largest cost to her of a bundle $A_j$ (empty
+bundles allowed): the least cost she can guarantee by choosing the allocation. The costs here are
+real numbers of any sign.
 
 Source: X. Huang and P. Lu, *An algorithmic framework for approximating maximin share allocation
 of chores*, EC '21, 630–631, Section 2 (numbering of arXiv:1907.04505v4, the version read), where
@@ -1361,8 +1362,12 @@ noncomputable def choreMaximinShare (c : ι → γ → ℝ) (i : ι) : ℝ :=
       (Finset.image_nonempty.mpr Finset.univ_nonempty))).min'
     (Finset.image_nonempty.mpr Finset.univ_nonempty)
 
-/-- **An allocation bounds the chores maximin share.** An allocation all of whose bundles cost
-agent `i` at most `t` shows that her chores maximin share is at most `t`. -/
+/-- **An allocation bounds the chores maximin share.** Let finitely many agents, at least one,
+share a finite set of chores, with costs $c_i(g)$ of any sign and $c_i(S) = \sum_{g \in S} c_i(g)$.
+If an allocation $A$ of the chores to the agents has $c_i(A_j) \le t$ for every agent $j$, then the
+chores maximin share $\mu_i$ of agent $i$ is at most $t$.
+
+Source: derived here. -/
 theorem choreMaximinShare_le_of_forall_le (c : ι → γ → ℝ) (i : ι) (A : γ → ι) {t : ℝ}
     (h : ∀ j, bundleValue c i (bundle A j) ≤ t) : choreMaximinShare c i ≤ t := by
   unfold choreMaximinShare
@@ -1372,8 +1377,12 @@ theorem choreMaximinShare_le_of_forall_le (c : ι → γ → ℝ) (i : ι) (A : 
   obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hy
   exact h j
 
-/-- **The chores maximin share is attained.** Some allocation gives agent `i` at most her chores
-maximin share in every bundle. -/
+/-- **The chores maximin share is attained.** Let finitely many agents, at least one, share a
+finite set of chores, with costs $c_i(g)$ of any sign and $c_i(S) = \sum_{g \in S} c_i(g)$. Then
+some allocation $A$ of the chores to the agents has $c_i(A_j) \le \mu_i$ for every agent $j$,
+where $\mu_i$ is the chores maximin share of agent $i$.
+
+Source: derived here. -/
 theorem exists_forall_le_choreMaximinShare (c : ι → γ → ℝ) (i : ι) :
     ∃ A : γ → ι, ∀ j, bundleValue c i (bundle A j) ≤ choreMaximinShare c i := by
   have : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
@@ -1388,8 +1397,13 @@ theorem exists_forall_le_choreMaximinShare (c : ι → γ → ℝ) (i : ι) :
   apply Finset.le_max'
   exact Finset.mem_image_of_mem _ (Finset.mem_univ j)
 
-/-- **The chores maximin share is minus the maximin share of the negated costs.** The chores
-maximin share for costs `c` is minus the maximin share for the values `-c`. -/
+/-- **The chores maximin share is minus the maximin share of the negated costs.** Let finitely
+many agents, at least one, share a finite set of chores, with costs $c_i(g)$ of any sign. Then the
+chores maximin share of agent $i$ equals $-\max_A \min_j \sum_{g \in A_j} (-c_i(g))$, minus her
+maximin share for the values $-c_i(g)$, where $A$ runs over all allocations of the chores to the
+agents.
+
+Source: derived here. -/
 theorem choreMaximinShare_eq_neg_maximinShare (c : ι → γ → ℝ) (i : ι) :
     choreMaximinShare c i = -maximinShare (fun j g => -c j g) i := by
   have hneg : ∀ (A : γ → ι) j, bundleValue (fun j g => -c j g) i (bundle A j) =
@@ -1406,17 +1420,12 @@ theorem choreMaximinShare_eq_neg_maximinShare (c : ι → γ → ℝ) (i : ι) :
     rw [hneg] at hj
     linarith [hA j]
 
-/-- **Eleven-ninths maximin share allocations of chores.** For nonnegative costs `c`, some
-allocation gives every agent a bundle costing her at most `11/9` times her chores maximin share.
-
-Source's version: Huang and Lu's Theorem 1, for additive costs on chores. They reduce to instances
-in which all agents rank the chores alike (their Lemma 1, proved in Appendix A with Algorithm 4
-and Lemma 9). On those they run Algorithm 1 with thresholds `11/9` times the maximin shares
-(Lemma 2) and show that it allocates every chore. Chores costing the last agent at most `2/9` of
-her maximin share are handled by Lemma 3. Lemma 4 handles the larger ones by keeping them in good
-bundles, rearranged by swaps and moves (Claims 1 and 2, Appendix B). Here the reduction to
-ordered instances is applied to the values `-c`. Derived here: in the cases of Claim 1 the
-rearrangement is replaced by a comparison of sets of chores by counting and a splitting lemma.
+/-- **Eleven-ninths maximin share allocations of chores.** Let finitely many agents, at least one,
+share a finite set of chores, and let agent $i$ have a cost $c_i(g) \ge 0$ for each chore $g$, with
+$c_i(S) = \sum_{g \in S} c_i(g)$ for a bundle $S$. Let $\mu_i = \min_A \max_j c_i(A_j)$ be the
+chores maximin share of agent $i$, the least over all allocations $A$ of the chores to the agents
+(empty bundles allowed). Then some allocation $A$ has $c_i(A_i) \le \tfrac{11}{9}\,\mu_i$ for
+every agent $i$.
 
 Source: X. Huang and P. Lu, *An algorithmic framework for approximating maximin share allocation
 of chores*, EC '21, 630–631, Theorem 1 with Lemmas 1–4, Algorithms 1 and 4, Lemma 9 and Claims 1
