@@ -231,7 +231,8 @@ def EquilibriumPath.IsRationed (P : E.EquilibriumPath m a) : Prop :=
   ∃ b < 1, ∀ᶠ c in 𝓝[>] (0 : ℝ), P.N c ≤ b
 
 /-- The rationing unemployment of an equilibrium path: the limit of unemployment $1 - N(c)$ as
-the recruiting cost $c$ tends to $0$.
+the recruiting cost $c$ tends to $0$, when this limit exists; otherwise the definition gives an
+unspecified real number.
 
 Source: introduced here, for the rationing unemployment of P. Michaillat, "Do Matching Frictions
 Explain Unemployment? Not in Bad Times", *American Economic Review* 102(4) (2012), 1721–1750, read
@@ -241,7 +242,8 @@ noncomputable def EquilibriumPath.rationingUnemployment (P : E.EquilibriumPath m
   limUnder (𝓝[>] (0 : ℝ)) fun c => 1 - P.N c
 
 /-- The frictional unemployment of an equilibrium path at recruiting cost $c$: unemployment
-$1 - N(c)$ minus rationing unemployment.
+$1 - N(c)$ minus rationing unemployment, which is an unspecified real number when unemployment
+has no limit as $c \to 0$.
 
 Source: P. Michaillat, "Do Matching Frictions Explain Unemployment? Not in Bad Times", *American
 Economic Review* 102(4) (2012), 1721–1750, read as posted on the author's site: Section III.A,
