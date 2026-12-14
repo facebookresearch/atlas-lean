@@ -24,10 +24,24 @@ induced-chain theorem is wanted here.
 @[expose] public section
 
 open MeasureTheory Set
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 namespace Cslib.Probabilistic.MarkovDecisionProcessWanted
 
+/-- **Reward structures.** A reward structure for a Markov decision process `M` with states `S`
+and actions `A` is a pair `r = (r_state, r_action)` of a state reward function
+`r_state : S → ℝ≥0` and an action reward function `r_action : S × A → ℝ≥0`, both with values in
+the nonnegative reals. Action rewards are also called transition, impulse or state-action
+rewards.
+
+Source: V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, *Automated verification techniques
+for probabilistic systems*, SFM 2011, LNCS 6659, §3, Definition 5.
+https://www.prismmodelchecker.org/papers/sfm11.pdf -/
+structure RewardStructure {S A AP : Type*} [Fintype S] [Fintype A] (M : MDP S A AP) where
+  /-- The state reward function `r_state : S → ℝ≥0`. -/
+  state : S → ℝ≥0
+  /-- The action reward function `r_action : S × A → ℝ≥0`. -/
+  action : S × A → ℝ≥0
 
 /--
 A labelled finite MDP and an admissible randomized adversary induce a labelled DTMC on the

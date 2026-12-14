@@ -6,8 +6,8 @@ Give the $i$th image plane its own triple $p_i=(x_i,y_i,z_i)$ of homogeneous coo
 
 Sources:
 
-- As stated in S. Agarwal, T. Duff, M. Lieblich and R. R. Thomas, [*An Atlas for the Pinhole Camera*, §2.1, Definition 2.1, p. 9, and §4, eq. (4.1) and the following paragraph, p. 19](https://arxiv.org/pdf/2206.13468v1#page=19).
-- S. Agarwal, A. Pryhuber and R. R. Thomas, *Ideals of the Multiview Variety*, §1, Definitions 1.1–1.2, p. 1, *IEEE Transactions on Pattern Analysis and Machine Intelligence* 43 (2021), 1279–1292.
+- As stated in S. Agarwal, T. Duff, M. Lieblich and R. R. Thomas, *An Atlas for the Pinhole Camera*, arXiv:2206.13468v2, §1, p. 1, §2.1, Definition 2.1, p. 8, and §4, eq. (4.1), p. 18, and the following paragraph, p. 19; published in *Foundations of Computational Mathematics* 24 (2024), 227–277.
+- S. Agarwal, A. Pryhuber and R. R. Thomas, *Ideals of the Multiview Variety*, arXiv:1812.09470v2, §1, Definitions 1.1–1.2, p. 1; published in *IEEE Transactions on Pattern Analysis and Machine Intelligence* 43 (2021), 1279–1292.
 
 ## Depends on
 
