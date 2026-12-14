@@ -258,6 +258,16 @@ def _publication(
         )
         return rewritten, dropped
 
+    def prints(source: Path, page: Path, *, whole: bool) -> str | None:
+        """What the site prints of a page, whose layout warnings a worker can
+        find: the page whole, or a leaf's boxes. None for a chapter's page,
+        whose stretches only this loop finds, and for the landing page, which
+        gets none."""
+
+        if (source.parent == blueprint and source.name == "README.md") or (whole and page in chapters):
+            return None
+        return _page_pool.PAGE if whole else _page_pool.BOXES
+
     def published(text: str, source: Path, page: Path, *, whole: bool = True) -> tuple[str, tuple[str, ...]]:
         """The page ``text`` is published as, or the part of ``page`` it is
         unless ``whole``, and what keeps it from being published as written.
@@ -267,12 +277,13 @@ def _publication(
 
         # Both branches call _read_page from this frame, where the reader
         # measures the recursion headroom its workers match.
-        prepared = reader.take(text, source, page) if reader is not None else None
+        prepared = reader.take(text, source, page, prints(source, page, whole=whole)) if reader is not None else None
+        laid_out = None
         if prepared is None:
             rewritten, dropped = rewrite(text, source, page)
             page_text, found, notation = _read_page(rewritten)
         else:
-            rewritten, dropped, read = prepared
+            rewritten, dropped, read, laid_out = prepared
             page_text, found, notation = read if read is not None else _read_page(rewritten)
         group = chapters.get(page) if whole else None
         if group is not None:
@@ -296,13 +307,16 @@ def _publication(
         landing = source.parent == blueprint and source.name == "README.md"
         if not found and not landing:
             # What the site prints: a chapter's stretches, a leaf's boxes, any
-            # other page whole. The landing page prints only the README's title and lead.
-            if group is not None:
-                printed = stretches
-            else:
-                pieces = [markdown for _part, markdown in published_markdown(page_text)]
-                printed = pieces[:1] if whole else pieces[1:]
-            warnings.extend(f"{label}: {issue}" for issue in layout_warnings(text, printed))
+            # other page whole. The landing page prints only the README's title
+            # and lead. A worker has found the layout of most node pages already.
+            if laid_out is None:
+                if group is not None:
+                    printed = stretches
+                else:
+                    pieces = [markdown for _part, markdown in published_markdown(page_text)]
+                    printed = pieces[:1] if whole else pieces[1:]
+                laid_out = layout_warnings(text, printed)
+            warnings.extend(f"{label}: {issue}" for issue in laid_out)
         warnings.extend(
             f"{label}: shows {target!r}, which the site links in the repository rather than copying, so it keeps "
             "only the image's text"
@@ -343,16 +357,30 @@ def _publication(
         for node_id, node in graph.nodes.items()
         if node.path in snapshot
     ]
+    leaves = {
+        node_id
+        for node_id, node, _captured in pages
+        if (node.formalizable or node.catalog is not None) and node_id not in containers
+    }
     reader = _page_pool.reader(
-        ((captured.decode("utf-8"), node.path, targets[node_id][0]) for node_id, node, captured in pages),
+        (
+            (
+                captured.decode("utf-8"),
+                node.path,
+                targets[node_id][0],
+                prints(node.path, targets[node_id][0], whole=node_id not in leaves),
+            )
+            for node_id, node, captured in pages
+        ),
         rewrite,
         articles=len(pages),
         read=publishable_article,
+        lay_out=layout_warnings,
     )
     coded: list[str] = []
     try:
         for node_id, node, captured in pages:
-            leaf = (node.formalizable or node.catalog is not None) and node_id not in containers
+            leaf = node_id in leaves
             text, found = published(captured.decode("utf-8"), node.path, targets[node_id][0], whole=not leaf)
             if found:
                 unavailable_source_ids.add(node_id)
