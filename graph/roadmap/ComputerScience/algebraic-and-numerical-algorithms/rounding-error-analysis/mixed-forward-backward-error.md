@@ -9,12 +9,13 @@ $$
 $$
 
 that is, $\hat y$ is almost the right answer for almost the right data. With $\Delta y = 0$ the condition is the backward
-one, $\hat y = f(x + \Delta x)$ with $\lVert \Delta x \rVert \le \delta \lVert x \rVert$. Lim calls an algorithm numerically stable, or
-mixed forward–backward stable, when its computed values satisfy this condition for every input "for some 'small'
-$\delta$ and $\varepsilon$", without quantifying "small".
+one, $\hat y = f(x + \Delta x)$ with $\lVert \Delta x \rVert \le \delta \lVert x \rVert$.
+
+## Remarks
+
+The source's claims beyond the statement above. Lim writes: "an algorithm is said to be *numerically stable* if for any $x \in X$, the computed $\widehat{y}$ satisfies $\widehat{y} + \Delta y = f(x + \Delta x)$, $|\Delta x| \le \delta |x|$, $|\Delta y| \le \epsilon |y|$ (5.1) for some 'small' $\delta$ and $\epsilon$" and "see Figure 2 for a pictorial depiction of numerical stability (= mixed forward-backward stability)" (Lecture 14, Section 5, p. 6).
 
 ## Sources
 
 - L.-H. Lim, STAT 309: Mathematical Computations I, Fall 2018, Lecture 14, Section 5 (backward stability and numerical
-  stability), eq. (5.1), pp. 5–6, after N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., SIAM,
-  2002. <http://www.stat.uchicago.edu/~lekheng/courses/309f18/notes/lect14.pdf>
+  stability), eq. (5.1), pp. 5–6. <http://www.stat.uchicago.edu/~lekheng/courses/309f18/notes/lect14.pdf>

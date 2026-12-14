@@ -13,7 +13,7 @@ Take $d = \Delta x$ in the hypothesis.
 
 ## Depends on
 
-- [Forward error, backward error and conditioning interface](forward-error-backward-error-and-conditioning.md)
+- [Forward error, backward error and conditioning](forward-error-backward-error-and-conditioning.md)
 
 ## Related topics
 
