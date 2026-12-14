@@ -21,11 +21,15 @@ universe u
 
 namespace WantedExt.GroupTheory.WorstCaseCayleyDiameterWanted
 
+/-- A finite subset `S : Finset G` is a symmetric generating set of `G` (without `1`) if it is
+the generating set of a `k`-regular undirected simple Cayley graph on `G` for some `k : ℕ`. -/
 def IsSymmGen (G : Type u) [Group G] [DecidableEq G] (S : Finset G) : Prop :=
   ∃ (k : ℕ)
     (Γ : MathlibExt.GraphTheory.AMR11Problem33Wanted.AMR11Q33.RegularCayleyGraph G k),
     Γ.gen = S
 
+/-- A natural number `ℓ` is the Cayley diameter of `(G, S)` if every `g : G` has word distance at
+most `ℓ` from `1` with respect to `S`, and every smaller `m < ℓ` is strictly exceeded by some `g`. -/
 def IsCayleyDiam (G : Type u) [Group G] (S : Finset G) (ℓ : ℕ) : Prop :=
   (∀ g : G,
     MathlibExt.GroupTheory.AmenableHilbertCompressionOWR3477Problem016Wanted.wordDist S 1 g ≤
