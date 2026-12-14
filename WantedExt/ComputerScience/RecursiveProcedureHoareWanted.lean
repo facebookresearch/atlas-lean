@@ -19,9 +19,9 @@ namespace Cslib.RecursiveHoare
 
 universe u v
 
-/-- **Hoare logic for one recursive procedure is sound and relatively complete.** For commands
-with one parameterless procedure whose body is `body`, and the calculus `Derivable` with
-Nipkow's consequence rule, which handles adaptation to auxiliary values:
+/-- **Hoare logic for one recursive procedure is sound, and complete for semantic assertions.**
+For commands with one parameterless procedure whose body is `body`, and the calculus
+`Derivable` with Nipkow's consequence rule, which handles adaptation to auxiliary values:
 
 * every triple derivable in the empty context is valid, for every type `Aux` of auxiliary
   values (soundness);
@@ -34,9 +34,9 @@ sets of successor states, so the result holds for unbounded nondeterminism.
 
 Source: T. Nipkow, "Hoare logics for recursive procedures and unbounded nondeterminism",
 Computer Science Logic (CSL 2002), LNCS 2471, Springer, 2002, pp. 103–119, Section 3: the
-soundness theorem and the completeness theorem, proved through the most general triple and
-the MGT-lemma; read in the author's copy, https://www21.in.tum.de/~nipkow/pubs/csl02.pdf,
-pp. 5–7. -/
+soundness theorem, proved by induction on the call depth, and the completeness theorem,
+proved through the most general triple and the MGT-lemma; read in the author's copy,
+https://www21.in.tum.de/~nipkow/pubs/csl02.pdf, pp. 5–7. -/
 theorem_wanted derivable_sound_and_complete {State : Type u} (body : Cmd State) :
     (∀ {Aux : Type v} (P Q : Assertion Aux State) (c : Cmd State),
       Derivable body ∅ ⟨P, c, Q⟩ → Valid body ⟨P, c, Q⟩) ∧
