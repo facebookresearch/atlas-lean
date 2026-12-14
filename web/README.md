@@ -20,13 +20,17 @@ router).
 The site is maintained in one place and built two ways. `ATLAS_BUILD` picks the build:
 
 - `public`, the default of this tree: GitHub Pages at https://facebookresearch.github.io/atlas-lean/, with redirects for
-  the old site's addresses (`static-public/`, `src/redirects.js`).
+  the old site's addresses (`plugins/redirects`, `src/redirects.js`). Its navbar has two tabs, Wiki and Graph; it has
+  no footer; its home page is the picture alone (the logo, the name and the motto), with Explore and Contribute buttons.
 - `internal`: a preview build kept by the maintainers.
 
-`ATLAS_SECTIONS_OFF` lists the sections a build leaves out. The public build leaves out `research` by default:
-`ATLAS_SECTIONS_OFF= npm run build` builds every section. Without Research there is no Research menu, no
-`/open-problems`, `/publications` or paper pages, no links to them, and no Goals or Papers tab in the search, and the
-build leaves out the data only those pages read (`plugins/omit`).
+`ATLAS_SECTIONS_OFF` lists the sections a build leaves out (`SECTIONS` in `docusaurus.config.js`): `research`
+(`/open-problems`, `/publications` and the paper pages), `contribute` (`/contribute`), `about` (`/about`) and `build`
+(`/build`, Use ATLAS). The public build leaves them all out by default: `ATLAS_SECTIONS_OFF= npm run build` builds every
+section, `ATLAS_SECTIONS_OFF=research` all but Research. A section left out has no pages, navbar entries or search tabs;
+a link to it goes to the section's page elsewhere if it has one (Contribute: CONTRIBUTING.md on GitHub) and otherwise
+disappears (`src/sections.js`), and the build leaves out the data only its pages read (`plugins/omit`). The wiki, the
+Graph page and the search page are in every build.
 
 ## Data
 
@@ -75,7 +79,8 @@ build's addresses.
 The old public site's addresses still lead somewhere: `roadmap/<path>.html` and `roadmap/<path>/index.html` open
 `/wiki/<path>` (looked up in the map's moved lists first), `dependencies/map/index.html#…` and `coverage/` open the
 Graph page with the same hash, `mathlib/<module>.html` opens Mathlib's documentation of the module, and `sources/…`
-opens the file on GitHub. `static-public/` holds plain redirect pages for the entry points; `src/redirects.js` maps
+opens the file on GitHub; `mathlib/index.html` opens Use ATLAS, or Mathlib's documentation in a build without it.
+`plugins/redirects` writes plain redirect pages for the entry points; `src/redirects.js` maps
 the rest from the 404 page, and the home page sends the map's old `#part=` and `#result=` addresses on.
 
 ## Code
