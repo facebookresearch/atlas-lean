@@ -16,12 +16,12 @@ exists and defines a pseudometric on geodesic germs at $p$. Identifying zero-ang
 
 - [Alexandrov space of curvature bounded below](alexandrov-space-curvature-bounded-below.md)
 - [Toponogov–Burago–Gromov–Perelman globalization theorem](toponogov-globalization-for-alexandrov-spaces.md)
-- [Pointed Gromov–Hausdorff convergence](../../../pointed-gromov-hausdorff-convergence/pointed-ghconverges.md)
+- [Pointed Gromov–Hausdorff convergence](../../pointed-gromov-hausdorff-convergence/pointed-ghconverges.md)
 
 ## Proof depends on
 
 - [Toponogov–Burago–Gromov–Perelman globalization theorem](toponogov-globalization-for-alexandrov-spaces.md)
-- [Gromov's pointed precompactness theorem](../../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/gromov-pointed-precompactness-theorem.md)
+- [Gromov's pointed precompactness theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/gromov-pointed-precompactness-theorem.md)
 
 ## Expansion
 
