@@ -54,7 +54,7 @@ private def positiveLiftFamily (n : ℤ)
   · have hcast : (r.toNat : ℤ) = r := Int.toNat_of_nonneg hr
     have hq : q = n - (r.toNat : ℤ) := by omega
     have he : (P.X q).X r = (P.X (n - (r.toNat : ℤ))).X (r.toNat : ℤ) :=
-      congrArg (fun i : ℤ × ℤ => (P.X i.1).X i.2) (Prod.ext hq hcast.symm)
+      congrArg₂ (fun q r : ℤ => (P.X q).X r) hq hcast.symm
     exact eqToHom he ≫ (s.π.app (Discrete.mk r.toNat)).op
   · exact 0
 
@@ -67,8 +67,10 @@ private theorem positiveLiftFamily_nat (n : ℤ)
 
 private def positiveProductLift (n : ℤ)
     (s : Fan (fun p : ℕ => Opposite.unop ((P.X (n - (p : ℤ))).X (p : ℤ)))) :
-    s.pt ⟶ (P.oppositeTotalComplex).X n :=
-  (P.totalDesc (P.positiveLiftFamily n s)).unop
+    s.pt ⟶ (P.oppositeTotalComplex).X n := by
+  change s.pt ⟶ Opposite.unop ((P.total (.down ℤ)).X n)
+  exact (P.totalDesc (c₁₂ := .down ℤ) (i₁₂ := n) (A := Opposite.op s.pt)
+    (fun q r h => P.positiveLiftFamily n s q r (by change q + r = n at h; exact h))).unop
 
 private theorem positiveProductLift_fac (n : ℤ)
     (s : Fan (fun p : ℕ => Opposite.unop ((P.X (n - (p : ℤ))).X (p : ℤ))))
@@ -76,10 +78,8 @@ private theorem positiveProductLift_fac (n : ℤ)
     P.positiveProductLift n s ≫
         P.oppositeTotalProjection (n - (p : ℤ)) (p : ℤ) n (by omega) =
       s.π.app (Discrete.mk p) := by
-  change (P.totalDesc (P.positiveLiftFamily n s)).unop ≫
-    (P.ιTotal (.down ℤ) (n - (p : ℤ)) (p : ℤ) n (by omega)).unop = _
-  rw [← unop_comp, ι_totalDesc, positiveLiftFamily_nat]
-  rfl
+  dsimp only [positiveProductLift, oppositeTotalProjection]
+  rw [← CategoryTheory.unop_comp, ι_totalDesc, positiveLiftFamily_nat]
 
 /-- The positive product cone is proved for the SAME chosen native
 total; no product identification is supplied as a premise. -/
@@ -103,9 +103,8 @@ def oppositeTotalPositiveFanIsLimit
         have hf' : f ≫ P.oppositeTotalProjection (n - (p : ℤ)) (p : ℤ) n (by omega) =
             s.π.app (Discrete.mk p) := hf (Discrete.mk p)
         have he := hf'.trans (P.positiveProductLift_fac n s p).symm
-        simpa only [oppositeTotalProjection, op_comp, Quiver.Hom.op_unop] using
-            congrArg (fun g : s.pt ⟶ Opposite.unop
-              ((P.X (n - (p : ℤ))).X (p : ℤ)) => g.op) he
+        apply Quiver.Hom.unop_inj
+        simpa only [CategoryTheory.unop_comp, Quiver.Hom.unop_op, oppositeTotalProjection] using he
       · exact (hz q r (by omega)).eq_of_src _ _
     exact congrArg (fun g : (P.total (.down ℤ)).X n ⟶ Opposite.op s.pt => g.unop) hop
 
@@ -123,14 +122,20 @@ theorem oppositeTotal_d_projection (q r n : ℤ) (h : q + r = n + 1) :
           (P.oppositeTotalProjection q (r - 1) n (by omega) ≫ ((P.X q).d r (r - 1)).unop) := by
   have h₁ : (ComplexShape.down ℤ).Rel q (q - 1) := by change q - 1 + 1 = q; omega
   have h₂ : (ComplexShape.down ℤ).Rel r (r - 1) := by change r - 1 + 1 = r; omega
+  have hπ₁ : ComplexShape.π (.down ℤ) (.down ℤ) (.down ℤ) (q - 1, r) = n := by
+    change (q - 1) + r = n
+    omega
+  have hπ₂ : ComplexShape.π (.down ℤ) (.down ℤ) (.down ℤ) (q, r - 1) = n := by
+    change q + (r - 1) = n
+    omega
   have hc : P.ιTotal (.down ℤ) q r (n + 1) h ≫ (P.total (.down ℤ)).d (n + 1) n =
-      ((P.d q (q - 1)).f r ≫ P.ιTotal (.down ℤ) (q - 1) r n (by omega)) +
+      ((P.d q (q - 1)).f r ≫ P.ιTotal (.down ℤ) (q - 1) r n hπ₁) +
         (ComplexShape.down ℤ).ε q •
-          ((P.X q).d r (r - 1) ≫ P.ιTotal (.down ℤ) q (r - 1) n (by omega)) := by
+          ((P.X q).d r (r - 1) ≫ P.ιTotal (.down ℤ) q (r - 1) n hπ₂) := by
     change P.ιTotal (.down ℤ) q r (n + 1) h ≫
       (P.D₁ (.down ℤ) (n + 1) n + P.D₂ (.down ℤ) (n + 1) n) = _
     rw [Preadditive.comp_add, ι_D₁, ι_D₂,
-      P.d₁_eq (.down ℤ) h₁ r n (by omega), P.d₂_eq (.down ℤ) q h₂ n (by omega)]
+      P.d₁_eq (.down ℤ) h₁ r n hπ₁, P.d₂_eq (.down ℤ) q h₂ n hπ₂]
     change (1 : ℤˣ) • _ + (ComplexShape.down ℤ).ε q • _ = _
     rw [one_smul]
   have hu := congrArg
