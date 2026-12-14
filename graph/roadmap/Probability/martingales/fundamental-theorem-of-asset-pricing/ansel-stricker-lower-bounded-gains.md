@@ -1,16 +1,16 @@
 # Lower-bounded gains from a local martingale (Ansel–Stricker)
 
-Let $S$ be a càdlàg $\mathbb R^d$-valued local martingale on a finite time interval $[0,T]$ on a filtered probability space satisfying the usual conditions. Let $H$ be a predictable $S$-integrable process, and let $G=H\mathbin{\boldsymbol\cdot}S$ be its vector stochastic integral, with $G_0=0$. If there is a deterministic constant $a\ge 0$ such that, almost surely, $G_t\ge-a$ for every $t\in[0,T]$, then $G$ is a local martingale. Consequently $G$ is a supermartingale: $G+a$ is a nonnegative local martingale.
+Let $S$ be a càdlàg $\mathbb R^d$-valued local martingale on a finite time interval $[0,T]$ on a filtered probability space satisfying the usual conditions. Let $H$ be a predictable $S$-integrable process, and let $G=H\cdot S$ be its vector stochastic integral, with $G_0=0$. If there is a deterministic constant $a\ge 0$ such that, almost surely, $G_t\ge-a$ for every $t\in[0,T]$, then $G$ is a local martingale. Consequently $G$ is a supermartingale: $G+a$ is a nonnegative local martingale.
 
 ## Proof
 
-For $n\ge1$, truncate the integrand by $H^n=H\mathbf 1_{\{\lVert H\rVert\le n\}}$. After a common localization, each $M^n=H^n\mathbin{\boldsymbol\cdot}S$ is a martingale, and $S$-integrability gives uniform convergence in probability of $M^n$ to $G$. At every stopping time $\tau$,
+For $n\ge1$, truncate the integrand by $H^n=H\mathbf 1_{\{\lVert H\rVert\le n\}}$. After a common localization, each $M^n=H^n\cdot S$ is a martingale, and $S$-integrability gives uniform convergence in probability of $M^n$ to $G$. At every stopping time $\tau$,
 
 $$
-\Delta M^n_\tau=\Delta G_\tau\,\mathbf 1_{\{\lVert H\rVert_\tau\le n\}},
+\Delta M^n_\tau=\Delta G_\tau\,\mathbf 1_{\{\lVert H_\tau\rVert\le n\}},
 $$
 
-so both jump parts of $M^n$ are bounded by the corresponding jump parts of $G$. The deterministic lower bound supplies the local integrable lower bounds. The local-martingale limit criterion therefore shows that $G$ is a local martingale; its lower bound then gives the supermartingale conclusion.
+so both jump parts of $M^n$ are bounded by the corresponding jump parts of $G$. The deterministic lower bound supplies the local integrable lower bounds. The local-martingale limit criterion therefore shows that $G$ is a local martingale; the basic consequence for nonnegative local martingales on the linked localization page gives the supermartingale conclusion.
 
 ## Depends on
 
@@ -23,7 +23,7 @@ so both jump parts of $M^n$ are bounded by the corresponding jump parts of $G$. 
 
 ## Expansion
 
-State and link predictable integrands, $S$-integrability for vector semimartingales, and the vector stochastic integral $H\mathbin{\boldsymbol\cdot}S$. For the proof, link that bounded predictable integrands of a local martingale give local martingales; that countably many local martingales admit the common localization used here; that the truncations $H^n\mathbin{\boldsymbol\cdot}S$ converge uniformly in probability to $H\mathbin{\boldsymbol\cdot}S$ for an $S$-integrable $H$; the jump identity $\Delta(H\mathbin{\boldsymbol\cdot}S)=H\,\Delta S$; and that a nonnegative local martingale is a supermartingale.
+State and link predictable integrands, $S$-integrability for vector semimartingales, and the vector stochastic integral $H\cdot S$. For the proof, link that bounded predictable integrands of a local martingale give local martingales; that countably many local martingales admit the common localization used here; that the truncations $H^n\cdot S$ converge uniformly in probability to $H\cdot S$ for an $S$-integrable $H$; and the jump identity $\Delta(H\cdot S)=H\,\Delta S$.
 
 ## Sources
 
