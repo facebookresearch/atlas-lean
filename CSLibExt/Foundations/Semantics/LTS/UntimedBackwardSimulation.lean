@@ -59,13 +59,6 @@ section
 variable {A : UntimedAutomaton State Action} {B : UntimedAutomaton State' Action}
   {b : State → State' → Prop}
 
--- Moves compose.
-private theorem move_append' {s t w : State'} {β γ : List Action} (h₁ : B.Move s β t)
-    (h₂ : B.Move t γ w) : B.Move s (β ++ γ) w := by
-  obtain ⟨l₁, rfl, m₁⟩ := B.move_iff_exists_mTr.1 h₁
-  obtain ⟨l₂, rfl, m₂⟩ := B.move_iff_exists_mTr.1 h₂
-  exact B.move_iff_exists_mTr.2 ⟨l₁ ++ l₂, List.reduceOption_append l₁ l₂, LTS.MTr.comp _ m₁ m₂⟩
-
 -- Lynch and Vaandrager, Lemma 3.15, for finite fragments: for a fragment of `A` from `s` to `t`
 -- and a state `u` related to `t`, some state related to `s` has a move of `B` to `u` along the
 -- fragment's visible word.
@@ -82,7 +75,10 @@ private theorem exists_move_of_mTr_back
     have hred : (a :: μs).reduceOption = a.toList ++ μs.reduceOption := by
       cases a <;> simp [List.reduceOption_cons_of_some, List.reduceOption_cons_of_none]
     rw [hred]
-    exact move_append' hm₁ hm₂
+    -- Moves compose: `Move` is CSLib's saturated multistep relation along `β.map some`.
+    have h := LTS.SMTr.comp hm₁ hm₂
+    rw [← List.map_append] at h
+    exact h
 
 -- Finite-trace inclusion under a backward simulation.
 private theorem finiteTraces_le (htotal : ∀ s, ∃ u, b s u)
@@ -198,7 +194,10 @@ section
 variable {A : UntimedAutomaton State Action} {B : UntimedAutomaton State' Action}
   {b : State → State' → Prop}
 
--- Infinite-trace inclusion under an image-finite backward simulation.
+-- Infinite-trace inclusion under an image-finite backward simulation. The cutting of the execution
+-- of `A` and the concatenation of the moves of `B` are adapted (largely verbatim) from the private
+-- `omegaTrace_mem` of #52900 (forward simulations, under review); the choice of the path of `B` by
+-- Kőnig's lemma and Lemma 3.15 are new here.
 private theorem omegaTrace_mem (htotal : ∀ s, ∃ u, b s u)
     (hstart : ∀ s ∈ A.start, ∀ u, b s u → u ∈ B.start)
     (hstep : ∀ s' a s, A.Tr s' a s → ∀ u, b s u → ∃ u', b s' u' ∧ B.Move u' a.toList u)
@@ -266,6 +265,8 @@ private theorem omegaTrace_mem (htotal : ∀ s, ∃ u, b s u)
     have : (L k)[m k]? = some (some (β k)) := by rw [hmn k]; simp
     rw [List.getElem?_eq_getElem h] at this
     exact Option.some_inj.1 this
+  -- Adapted (largely verbatim) from the private `eq_of_getElem_ne_none` of #52900, which is under
+  -- review: in a fragment of `B` the only external action is at position `m k`.
   have hother {k r : ℕ} (hr : r < (L k).length) (hne : (L k)[r] ≠ none) : r = m k := by
     by_contra hrm
     apply hne
@@ -300,15 +301,15 @@ private theorem omegaTrace_mem (htotal : ∀ s, ∃ u, b s u)
 
 end
 
-/-- **Backward simulations are sound for trace inclusion** (Lynch and Vaandrager, Theorem 3.17).
-Let $A$ and $B$ be untimed automata with the same external actions: each has a set of states, a
-nonempty set of start states, and steps $s' \xrightarrow{a} s$ labelled by an external action or
-by the internal action. A move $u' \overset{\gamma}{\Longrightarrow}_B u$ is a finite sequence of
-steps of $B$ from $u'$ to $u$ whose external actions, in order, form the word $\gamma$. A finite
-trace of an automaton is the word of external actions of a finite sequence of steps from a start
-state, and an infinite trace is the sequence of external actions of an infinite sequence of steps
-from a start state that has infinitely many of them. Let $b$ be a backward simulation from $A$ to
-$B$: a relation between the states of $A$ and the states of $B$ such that
+/-- **Backward simulations are sound for trace inclusion.** Let $A$ and $B$ be untimed automata
+with the same external actions: each has a set of states, a nonempty set of start states, and
+steps $s' \xrightarrow{a} s$ labelled by an external action or by the internal action. A move
+$u' \overset{\gamma}{\Longrightarrow}_B u$ is a finite sequence of steps of $B$ from $u'$ to $u$
+whose external actions, in order, form the word $\gamma$. A finite trace of an automaton is the
+word of external actions of a finite sequence of steps from a start state, and an infinite trace is
+the sequence of external actions of an infinite sequence of steps from a start state that has
+infinitely many of them. Let $b$ be a backward simulation from $A$ to $B$: a relation between the
+states of $A$ and the states of $B$ such that
 
 * $b$ is total: every state $s$ of $A$ has a nonempty image $b[s]$;
 * for every start state $s$ of $A$, every state of $b[s]$ is a start state of $B$;
@@ -322,9 +323,9 @@ Then
 2. if $b$ is image-finite, that is, every $b[s]$ is finite, then every finite or infinite trace of
    $A$ is a trace of $B$: $A \le_T B$.
 
-So $A \le_B B$ implies $A \le_{\ast T} B$, and $A \le_{iB} B$ implies $A \le_T B$, where
-$A \le_B B$ means that there is a backward simulation from $A$ to $B$ and $A \le_{iB} B$ that
-there is an image-finite one.
+Writing $A \le_B B$ when there is a backward simulation from $A$ to $B$ and $A \le_{iB} B$ when
+there is an image-finite one, these say that $A \le_B B$ implies $A \le_{\ast T} B$ and
+$A \le_{iB} B$ implies $A \le_T B$.
 
 Source: [N. Lynch and F. Vaandrager, *Forward and backward simulations, Part I: Untimed systems*
 (§3.3, the definition of backward simulations, Lemma 3.15 and Theorem 3.17,
