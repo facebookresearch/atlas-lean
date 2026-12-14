@@ -1,9 +1,13 @@
-# Abouzaid’s fundamental-group isomorphism — Theorem 1.1
+# Abouzaid's fundamental-group isomorphism
 
-Let $N$ be a closed manifold, and let $Q \subset T^*N$ be a closed exact Lagrangian whose Maslov class vanishes. The inclusion $Q \hookrightarrow T^*N$ induces an isomorphism on fundamental groups.
+Let $N$ be a [closed manifold](../../../../../../Topology/manifolds-geometric-topology/closed-topological-manifold.md), and let $Q \subset T^*N$ be a closed exact [Lagrangian submanifold](../linear-and-local-symplectic-geometry/lagrangian-submanifold.md) of the cotangent bundle with its [canonical symplectic structure](../linear-and-local-symplectic-geometry/canonical-symplectic-structure-on-cotangent-bundle.md) whose [Maslov class](../linear-and-local-symplectic-geometry/lagrangian-grassmannian-and-maslov-index.md) vanishes. The inclusion $Q \hookrightarrow T^*N$ induces an isomorphism on fundamental groups.
 
 ## Depends on
 
+- [Closed manifold, not required to be connected](../../../../../../Topology/manifolds-geometric-topology/closed-topological-manifold.md)
+- [Lagrangian submanifolds and graphs of symplectomorphisms](../linear-and-local-symplectic-geometry/lagrangian-submanifold.md)
+- [Canonical symplectic structure on a cotangent bundle](../linear-and-local-symplectic-geometry/canonical-symplectic-structure-on-cotangent-bundle.md)
+- [Lagrangian Grassmannian and the Maslov index](../linear-and-local-symplectic-geometry/lagrangian-grassmannian-and-maslov-index.md)
 - [Exact, graded, and Spin Lagrangian branes](../exact-and-wrapped-fukaya-categories/exact-graded-and-spin-lagrangian-branes.md)
 - [Lagrangian and exact Lagrangian graphs of one-forms](../linear-and-local-symplectic-geometry/exact-lagrangian-graphs-in-cotangent-bundles.md)
 
@@ -13,7 +17,9 @@ Let $N$ be a closed manifold, and let $Q \subset T^*N$ be a closed exact Lagrang
 
 ## Expansion
 
-Expand the proof of Theorem 1.1 in Sections 2–6 of arXiv copy 1005.0358. The proof and every prerequisite without a proved graph page remain open.
+Open steps:
+
+- The proof of Theorem 1.1 in Sections 2–6 of arXiv copy 1005.0358.
 
 ## Sources
 

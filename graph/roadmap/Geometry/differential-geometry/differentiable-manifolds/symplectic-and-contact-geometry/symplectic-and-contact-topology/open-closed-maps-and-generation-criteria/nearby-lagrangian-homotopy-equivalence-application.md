@@ -8,19 +8,23 @@ Then the restriction of the cotangent bundle projection $\pi|_L : L \to Q$ is a 
 
 ## Depends on
 
+- [Closed manifold, not required to be connected](../../../../../../Topology/manifolds-geometric-topology/closed-topological-manifold.md)
 - [Cotangent-fiber split-generation of the wrapped Fukaya category $\mathcal W(T^*Q)$](abouzaid-cotangent-fiber-generation-of-wrapped-fukaya-category.md)
 - [Exact, graded, and Spin Lagrangian branes](../exact-and-wrapped-fukaya-categories/exact-graded-and-spin-lagrangian-branes.md)
 - [Lagrangian and exact Lagrangian graphs of one-forms](../linear-and-local-symplectic-geometry/exact-lagrangian-graphs-in-cotangent-bundles.md)
-- [Weak homotopy equivalence](../../../../../../Topology/algebraic-topology/homotopy-theory/higher-homotopy-groups/weak-homotopy-equivalence.md)
+- [Lagrangian submanifolds and graphs of symplectomorphisms](../linear-and-local-symplectic-geometry/lagrangian-submanifold.md)
+- [Canonical symplectic structure on a cotangent bundle](../linear-and-local-symplectic-geometry/canonical-symplectic-structure-on-cotangent-bundle.md)
+- [Lagrangian Grassmannian and the Maslov index](../linear-and-local-symplectic-geometry/lagrangian-grassmannian-and-maslov-index.md)
 
 ## Proof depends on
 
-- [Abouzaid’s fundamental-group isomorphism — Theorem 1.1](abouzaid-fundamental-group-isomorphism.md)
-- [Equivalence with the zero section and cohomology isomorphism — Lemma C.1](abouzaid-zero-section-equivalence-and-cohomology-isomorphism.md)
+- [Abouzaid's fundamental-group isomorphism](abouzaid-fundamental-group-isomorphism.md)
+- [Equivalence with the zero section and cohomology isomorphism](abouzaid-zero-section-equivalence-and-cohomology-isomorphism.md)
 - [Cotangent-fiber split-generation of the wrapped Fukaya category $\mathcal W(T^*Q)$](abouzaid-cotangent-fiber-generation-of-wrapped-fukaya-category.md)
 - [Exact, graded, and Spin Lagrangian branes](../exact-and-wrapped-fukaya-categories/exact-graded-and-spin-lagrangian-branes.md)
 - [Hurewicz theorem for $(n-1)$-connected spaces, $n \ge 2$](../../../../../../Topology/algebraic-topology/homology-cohomology/hurewicz-theorem/hurewicz-theorem.md)
 - [Weak homotopy equivalence](../../../../../../Topology/algebraic-topology/homotopy-theory/higher-homotopy-groups/weak-homotopy-equivalence.md)
+- [Homotopy group $\pi_n(X, x_0)$, $n \ge 1$](../../../../../../Topology/algebraic-topology/homotopy-theory/higher-homotopy-groups/homotopy-group.md)
 - [The orientation cover $\widetilde M \to M$ of a manifold](../../../../../../Topology/algebraic-topology/orientation-duality/orientation-cover/orientation-double-cover.md)
 - [The orientation cover $\widetilde M \to M$ of a manifold is a two-sheeted covering space](../../../../../../Topology/algebraic-topology/orientation-duality/orientation-cover/orientation-double-cover-is-covering.md)
 - [The orientation cover of a manifold is an orientable manifold](../../../../../../Topology/algebraic-topology/orientation-duality/orientation-cover/orientation-double-cover-orientable.md)
@@ -32,20 +36,20 @@ Then the restriction of the cotangent bundle projection $\pi|_L : L \to Q$ is a 
 
 Follow the Corollary immediately after Theorem 1.1 in Section 1 of arXiv copy 1005.0358. In this page's notation, $Q$ is the base and $L$ is the Lagrangian; apply the adjacent source results with their base $N$ equal to $Q$ and their Lagrangian $Q$ equal to $L$.
 
-- **Fundamental groups:** use [Theorem 1.1](abouzaid-fundamental-group-isomorphism.md) for the isomorphism induced by the inclusion $L \hookrightarrow T^*Q$.
-- **Oriented bases:** use [Lemma C.1](abouzaid-zero-section-equivalence-and-cohomology-isomorphism.md) for its zero-section equivalence and cohomology conclusion, followed by the Whitehead and Hurewicz steps named in the Corollary's proof.
+- **Fundamental groups:** use [Abouzaid's fundamental-group isomorphism](abouzaid-fundamental-group-isomorphism.md) (Theorem 1.1) for the isomorphism induced by the inclusion $L \hookrightarrow T^*Q$.
+- **Oriented bases:** use [Equivalence with the zero section and cohomology isomorphism](abouzaid-zero-section-equivalence-and-cohomology-isomorphism.md) (Lemma C.1) for its zero-section equivalence and cohomology conclusion, followed by the Whitehead and Hurewicz steps named in the Corollary's proof.
 - **Removing the relatively spin assumption:** expand the argument in Appendix C's final paragraph, first obtaining the $\mathbb F_2$-cohomology isomorphism for $\pi|_L : L \to Q$ and then using compatibility with Steenrod squares and the Wu formula to obtain $(\pi|_L)^*w_2(Q) = w_2(L)$.
 - **Nonorientable bases:** pass to the orientation cover $\widetilde Q \to Q$ and let $\widetilde L$ be the inverse image of $L$ in $T^*\widetilde Q$. Apply the oriented-base case to $\widetilde L \hookrightarrow T^*\widetilde Q$. Expand the source's connectedness and surjectivity step for the cover, the displayed fundamental-group exact sequences and their comparison diagram, and the use of invariance of higher homotopy groups under covering. Complete the Whitehead step described in the Corollary's proof.
 
-The following steps remain open:
+Open steps:
 
 - Theorem 1.1's proof in Sections 2–6 and its prerequisites.
 - Lemma C.1's complete Appendix C proof, including its finite covering argument and the passage from cotangent-fiber split-generation to a rank-one local system.
-- Whitehead's theorem, for which there is no listed graph page, and the precise applicability of Whitehead and Hurewicz in the Corollary's oriented-base argument.
-- Invariance of higher homotopy groups under passage to a cover, for which there is no listed graph page.
+- Whitehead's theorem, and the precise applicability of Whitehead and Hurewicz in the Corollary's oriented-base argument.
+- Invariance of higher homotopy groups under passage to a cover.
 - The connectedness and surjectivity step, the fundamental-group exact sequences for the covers, and the comparison of those sequences.
 - The cited Wu formula (Milnor–Stasheff, Lemma 11.13) and compatibility with Steenrod squares used to remove the relatively spin assumption.
-- The relation between the source's conclusion for the inclusion and this page's conclusion for the bundle projection, and every other prerequisite without a proved graph page.
+- The relation between the source's conclusion for the inclusion and this page's conclusion for the bundle projection.
 
 Locators (numbering of arXiv copy 1005.0358): Section 1, Theorem 1.1, the following Corollary and its proof; Appendix C, Lemma C.1, its opening paragraph and proof setting, and its final paragraph.
 
