@@ -9,8 +9,6 @@ $$
 
 where $1$ is the unit section of $\mathcal O_B$.
 
-## Depends on
-
 ## Expansion
 
 - Define the formal metrics on a line bundle over $B$ induced by formal $O_{K_v}$-models (Gubler).

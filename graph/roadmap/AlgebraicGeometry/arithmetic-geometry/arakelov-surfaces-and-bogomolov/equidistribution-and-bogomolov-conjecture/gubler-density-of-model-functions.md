@@ -1,11 +1,6 @@
 # Uniform density of model functions
 
-**Theorem.** Let $K$ be a number field, let $v$ be a non-archimedean place of $K$, and let $K_v$ be its completion. Let $B$ be a Hausdorff, compact, strictly $K_v$-analytic Berkovich space. The vector space of [model functions](model-functions.md) on $B$ is uniformly dense in the ring $C^0(B,\mathbb R)$ of real-valued continuous functions on $B$: for every $g\in C^0(B,\mathbb R)$ and every $\eta>0$, there is a model function $f$ such that
-
-$$
-|g(b)-f(b)|<\eta
-\qquad\text{for every }b\in B.
-$$
+**Theorem.** Let $K$ be a number field, let $v$ be a non-archimedean place of $K$, and let $K_v$ be its completion. Let $B$ be a Hausdorff, compact, strictly $K_v$-analytic Berkovich space. The vector space of [model functions](model-functions.md) on $B$ is uniformly dense in the ring $C^0(B,\mathbb R)$ of real-valued continuous functions on $B$.
 
 ## Depends on
 

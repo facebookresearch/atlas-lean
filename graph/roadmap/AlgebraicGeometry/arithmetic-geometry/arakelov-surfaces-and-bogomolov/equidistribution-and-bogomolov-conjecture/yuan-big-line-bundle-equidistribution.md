@@ -12,7 +12,6 @@ $$
 
 Proof inputs:
 
-- The adelic Minkowski theorem used to obtain nonzero small sections.
 - The comparison of the geometric and algebraic forms of equidistribution by the Stone–Weierstrass theorem, using the algebraic form over every finite extension of $K$.
 
 ## Depends on
@@ -25,7 +24,6 @@ Proof inputs:
 
 - [Yuan's inequality for arithmetic volumes](../../../arakelov-geometry/arithmetic-volumes/yuan-inequality.md)
 - [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
-
 - [Adelic-volume bound for an archimedean twist](archimedean-twisted-adelic-volume-bound.md)
 - [Model functions on a compact strictly analytic Berkovich space](model-functions.md)
 - [Uniform density of model functions](gubler-density-of-model-functions.md)

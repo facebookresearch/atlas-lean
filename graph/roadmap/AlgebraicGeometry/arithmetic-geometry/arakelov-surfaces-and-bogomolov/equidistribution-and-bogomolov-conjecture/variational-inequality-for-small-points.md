@@ -1,6 +1,6 @@
 # Variational inequality for generic small points
 
-**Theorem.** Let $K$ be a number field and let $X$ be a projective variety over $K$ of dimension $n-1$, where $n\ge1$. Let $\overline L$ be an integrable semipositive adelically metrized line bundle with ample underlying line bundle $L$, and set $D=\deg_L(X)>0$. Let $(x_m)_{m\ge1}$ be a [generic sequence of small algebraic points](generic-sequence-of-small-points.md) with respect to $\overline L$. For $\overline M=\overline L$ or a twist of it, use the normalized height
+**Theorem.** Let $K$ be a number field and let $X$ be a projective variety over $K$ of dimension $n-1$, where $n\ge1$. Let $\overline L$ be an integrable semipositive adelically metrized line bundle with [ample](../../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/is-ample-line.md) underlying [line bundle](../../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/line-bundle.md) $L$, and set $D=\deg_L(X)>0$. Let $(x_m)_{m\ge1}$ be a [generic sequence of small algebraic points](generic-sequence-of-small-points.md) with respect to $\overline L$. For $\overline M=\overline L$ or a twist of it, use the normalized height
 
 $$
 h_{\overline M}(X)=\frac{c_1(\overline M)^n}{nD},
@@ -16,7 +16,7 @@ $$
 \mu_{v,x}=\frac{1}{\deg(x)}\sum_{z\in O(x)}\delta_z
 $$
 
-on $A_v$, where $\delta_z$ is the Dirac measure at the image of $z$ in $A_v$ under the fixed embedding. Let $c_1(\overline L)_v^{n-1}$ be the canonical measure on $A_v$, of total mass $D$.
+on $A_v$, where $\delta_z$ is the Dirac measure at the image of $z$ in $A_v$ under the fixed embedding. Let $c_1(\overline L)_v^{n-1}$ be the canonical measure on $A_v$.
 
 For an archimedean $v$ take $\epsilon>0$ real; for a non-archimedean $v$ take $\epsilon>0$ rational. Let $\overline L(\epsilon f)$ be the twist with metric $\|s\|'_v=\|s\|_v e^{-\epsilon f}$ and unchanged metrics at the other places. Then
 
@@ -25,7 +25,7 @@ $$
 \ge h_{\overline L(\epsilon f)}(X)+O(\epsilon^2).
 $$
 
-Here $O(\epsilon^2)$ is an error bounded in absolute value by $C\epsilon^2$ as $\epsilon\to0^+$, through positive rational values in the non-archimedean case, for a constant $C$ independent of $\epsilon$. Moreover,
+Moreover,
 
 $$
 \lim_{m\to\infty}\int_{A_v}f\,d\mu_{v,x_m}
@@ -37,6 +37,8 @@ $$
 - [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
 - [Berkovich analytification of a scheme of locally finite type](../../../nonarchimedean-geometry/berkovich-spaces/berkovich-analytification-of-schemes.md)
 - [Model functions on a compact strictly analytic Berkovich space](model-functions.md)
+- [Line Bundle](../../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/line-bundle.md)
+- [Is Ample Line](../../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/is-ample-line.md)
 
 ## Proof depends on
 
@@ -51,7 +53,6 @@ $$
 ## Expansion
 
 - Define the continuity and coherence conditions for adelic metrics invoked in the setting.
-
 - State and prove the adelic Minkowski theorem cited in the small-section argument.
 - State the twisted-height and intersection formulas used by the variational argument.
 - State the ample decomposition and the extension of the adelic-volume bound to a model-function twist at a non-archimedean place.

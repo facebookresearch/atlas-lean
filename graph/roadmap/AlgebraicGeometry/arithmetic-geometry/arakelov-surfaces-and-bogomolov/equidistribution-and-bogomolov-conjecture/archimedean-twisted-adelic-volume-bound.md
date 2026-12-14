@@ -1,6 +1,6 @@
 # Adelic-volume bound for an archimedean twist
 
-**Lemma.** Let $K$ be a number field, let $X$ be a projective variety over $K$ of dimension $n-1$, where $n \ge 1$, and let $\overline L$ be a semipositive adelically metrized line bundle on $X$ with ample underlying line bundle $L$. Let $v$ be an archimedean place of $K$, and let $X_v(\mathbb C)$ be the complex analytic space associated to $X_{\mathbb C_v}$, where $\mathbb C_v=\mathbb C$ is the completion of an algebraic closure of $K_v$. Let $f:X_v(\mathbb C)\to\mathbb R$ be smooth, meaning that it extends to a smooth function on a projective manifold containing $X_v(\mathbb C)$. For $\epsilon>0$, let $\overline L(\epsilon f)$ have underlying line bundle $L$, metric $\|s\|'_v=\|s\|_v e^{-\epsilon f}$ at $v$, and the original metric at every other place. Writing $\chi$ for adelic volume and $c_1(\overline L(\epsilon f))^n$ for the arithmetic intersection number, one has
+**Lemma.** Let $K$ be a number field, let $X$ be a projective variety over $K$ of dimension $n-1$, where $n \ge 1$, and let $\overline L$ be a semipositive adelically metrized line bundle on $X$ with [ample](../../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/is-ample-line.md) underlying [line bundle](../../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/line-bundle.md) $L$. Let $v$ be an archimedean place of $K$, and let $X_v(\mathbb C)$ be the complex analytic space associated to $X_{\mathbb C_v}$, where $\mathbb C_v=\mathbb C$ is the completion of an algebraic closure of $K_v$. Let $f:X_v(\mathbb C)\to\mathbb R$ be smooth, meaning that it extends to a smooth function on a projective manifold containing $X_v(\mathbb C)$. For $\epsilon>0$, let $\overline L(\epsilon f)$ have underlying line bundle $L$, metric $\|s\|'_v=\|s\|_v e^{-\epsilon f}$ at $v$, and the original metric at every other place. Writing $\chi$ for adelic volume and $c_1(\overline L(\epsilon f))^n$ for the arithmetic intersection number, one has
 
 $$
 \chi\bigl(N\overline L(\epsilon f)\bigr)
@@ -9,9 +9,12 @@ $$
 \qquad (N\to\infty,\ N\in\mathbb Z_{>0}).
 $$
 
-The $O(\epsilon^2)$ term is independent of $N$ and is bounded in absolute value by $C\epsilon^2$ as $\epsilon\to0^+$ for a constant $C$ independent of $N$ and $\epsilon$. For each fixed $\epsilon$, the $o(N^n)$ term divided by $N^n$ tends to zero.
+The error term $O(\epsilon^2)$ is independent of $N$.
 
 ## Depends on
+
+- [Line Bundle](../../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/line-bundle.md)
+- [Is Ample Line](../../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/is-ample-line.md)
 
 ## Proof depends on
 
@@ -22,7 +25,6 @@ The $O(\epsilon^2)$ term is independent of $N$ and is bounded in absolute value 
 ## Expansion
 
 - Define the continuity and coherence conditions for adelic metrics invoked in the setting.
-
 - Define Zhang's adelic volume $\chi$ for adelically metrized line bundles and its basic properties.
 - State the integral-model decomposition and the passage to uniform limits used in the proof.
 
