@@ -1,16 +1,18 @@
 # Bias from truncating or discarding negative heritability estimates
 
-Suppose a heritability estimate is approximately normal around a true value $\psi_0\ge0$,
+Let $\psi_0\ge0$ and $\sigma_0>0$, and let $\hat\psi=\psi_0+\sigma_0X$ with $X\sim N(0,1)$. Write $a=\psi_0/\sigma_0$, $\Phi$ for the standard normal distribution function and $\varphi$ for its density.
 
-$$\hat\psi\approx\psi_0+\sigma_0X,\qquad X\sim N(0,1),$$
+**Truncation at zero.** The bias $b_T=\mathbb E[\max(\hat\psi,0)]-\psi_0$ of replacing negative estimates by $0$ is
 
-with $\sigma_0>0$ the asymptotic standard deviation. Write $\Phi$ for the standard normal distribution function.
+$$b_T=-\psi_0\,\Phi(-a)+\sigma_0\,\varphi(a).$$
 
-**Truncation at zero.** Replacing negative estimates by $0$, i.e. using $\max(\hat\psi,0)$, has bias
+For $\psi_0>0$, $0<b_T\le\dfrac{\sigma_0^3}{\sqrt{2\pi}\,\psi_0^2}\,e^{-\psi_0^2/(2\sigma_0^2)}$. For $\psi_0=0$, $b_T=\sigma_0/\sqrt{2\pi}$.
 
-$$\mathbb E[\max(\psi_0+\sigma_0X,0)]-\psi_0=-\psi_0\,\Phi\!\left(-\frac{\psi_0}{\sigma_0}\right)+\frac{\sigma_0}{\sqrt{2\pi}}\,e^{-\psi_0^2/2\sigma_0^2}.$$
+**Discarding negative estimates.** The selection probability is $\mathbb P\{\hat\psi\ge0\}=\Phi(a)$, and the bias $b_D=\mathbb E[\hat\psi\mid\hat\psi\ge0]-\psi_0$ of averaging only the nonnegative estimates is
 
-For $\psi_0>0$ it is positive and at most $\dfrac{\sigma_0^3}{\sqrt{2\pi}\,\psi_0^2}\,e^{-\psi_0^2/(2\sigma_0^2)}$.
+$$b_D=\frac{\sigma_0\,\varphi(a)}{\Phi(a)}=\frac{b_T+\psi_0\,\Phi(-a)}{\Phi(a)}.$$
+
+For $\psi_0=0$, $b_D=2\sigma_0/\sqrt{2\pi}=2b_T$. For $\psi_0>0$, $b_T/\Phi(a)<b_D$.
 
 ## Remarks
 
