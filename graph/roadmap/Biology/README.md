@@ -66,7 +66,7 @@ compatibility class.
 
 ## Unclassified
 
-- [Not yet classified](not-yet-classified/README.md)
+- [Unsorted yet](not-yet-classified/README.md)
 
 ## Field reading routes
 

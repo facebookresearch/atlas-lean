@@ -170,28 +170,24 @@ omit [DecidableEq P] in
 theorem inv_initial : Inv (initial : State P) :=
   ⟨fun h => by simp [initial] at h, fun p h => by simp [initial] at h⟩
 
+/-- **Writing a non-committed participant state preserves the invariant while the coordinator
+has not committed.** If a global state $s$ satisfies the two-phase commit invariant, the
+coordinator of $s$ has not committed, and $x$ is a participant state other than committed, then
+the state obtained from $s$ by giving a participant $p$ the state $x$ satisfies the invariant. -/
+private theorem inv_setPart_of_coord_ne_committed {s : State P} {p : P} {x : PartState}
+    (hs : Inv s) (hc : s.coord ≠ .committed) (hx : x ≠ .committed) : Inv (s.setPart p x) := by
+  refine ⟨fun h => absurd h hc, ?_⟩
+  change ∀ q, Function.update s.part p x q = .committed → s.coord = .committed
+  rw [Function.forall_update_iff s.part (fun _ y => y = .committed → s.coord = .committed)]
+  exact ⟨fun h => absurd h hx, fun q _ hq => hs.part_committed q hq⟩
+
 theorem inv_step {s t : State P} {a : Action P} (hs : Inv s) (h : Step s a t) : Inv t := by
   cases h with
-  | voteYes p hp =>
-      refine ⟨fun hc q => ?_, fun q hq => ?_⟩
-      · have := hs.coord_committed hc p
-        rw [hp] at this
-        simp at this
-      · by_cases hqp : q = p
-        · subst hqp
-          simp [State.setPart] at hq
-        · simp only [State.setPart, Function.update_of_ne hqp] at hq
-          exact hs.part_committed q hq
-  | voteNo p hp =>
-      refine ⟨fun hc q => ?_, fun q hq => ?_⟩
-      · have := hs.coord_committed hc p
-        rw [hp] at this
-        simp at this
-      · by_cases hqp : q = p
-        · subst hqp
-          simp [State.setPart] at hq
-        · simp only [State.setPart, Function.update_of_ne hqp] at hq
-          exact hs.part_committed q hq
+  | voteYes p hp | voteNo p hp =>
+      refine inv_setPart_of_coord_ne_committed hs (fun hc => ?_) (by decide)
+      have := hs.coord_committed hc p
+      rw [hp] at this
+      simp at this
   | decideCommit hc hall =>
       exact ⟨fun _ q => Or.inl (hall q), fun _ _ => rfl⟩
   | decideAbort hc =>
@@ -207,14 +203,7 @@ theorem inv_step {s t : State P} {a : Action P} (hs : Inv s) (h : Step s a t) : 
       · simp only [State.setPart, Function.update_of_ne hqp]
         exact hs.coord_committed hc q
   | learnAbort p hc hp =>
-      refine ⟨fun h => by simp [State.setPart, hc] at h, fun q hq => ?_⟩
-      by_cases hqp : q = p
-      · subst hqp
-        simp [State.setPart] at hq
-      · simp only [State.setPart, Function.update_of_ne hqp] at hq
-        have := hs.part_committed q hq
-        rw [hc] at this
-        simp at this
+      exact inv_setPart_of_coord_ne_committed hs (by simp [hc]) (by decide)
 
 /-- **Multistep transitions preserve the two-phase commit invariant.** If a state $s$ of the
 two-phase commit protocol satisfies the inductive invariant and a state $t$ is reached from $s$

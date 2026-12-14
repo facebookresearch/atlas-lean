@@ -52,7 +52,9 @@ reduction theorem for curves and Raynaud's description of the Néron model of a 
   (statement: an abelian variety acquires semistable reduction after a finite extension).
 - A. Grothendieck, "Modèles de Néron et monodromie", Exposé IX in *Groupes de monodromie en géométrie
   algébrique* (SGA 7 I), Lecture Notes in Mathematics 288, Springer, 1972, 313–523.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>) uses the case of finite extensions of $\mathbb{Q}_p$, phrased with a
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses the case of finite extensions of $\mathbb{Q}_p$, phrased with a
   semi-abelian group scheme over the integral closure of $\mathbb{Z}_p$ in a finite extension whose
   generic fibre is the given abelian variety, as `GlobalTheory.Published.SemistableReductionSt`.

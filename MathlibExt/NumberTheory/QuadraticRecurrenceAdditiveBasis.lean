@@ -32,6 +32,10 @@ its complementary phase converges to a nonzero point of the unit circle.
   `plby/lean-proofs`, `src/latest/ErdosProblems/Erdos1147.lean`, lines 297–507, at commit
   `8822f7ddef30fadbd92e1c6ab4ed897af356af5e`.
   <https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos1147.lean#L297-L507>
+
+Source: T. F. Bloom, Erdős Problems, Problem #1147, https://www.erdosproblems.com/1147 (status
+DISPROVED (LEAN)). UnsolvedMath record UM-30007188 (`EP-1147`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.QuadraticRecurrenceAdditiveBasisErdosProblem1147Wanted

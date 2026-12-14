@@ -69,6 +69,7 @@ See [potential outcomes and the local average treatment effect](../../../Probabi
 - [Focused instrument selection in Mendelian randomization](focused-instrument-selection-in-mendelian-randomization/README.md)
 - [Mendelian randomization causal networks](mendelian-randomization-causal-networks/README.md)
 - [Nonparametric bounds in two-sample Mendelian randomization](nonparametric-bounds-in-two-sample-mendelian-randomization/README.md)
+- [MR-Egger regression dilution](mr-egger-regression-dilution/README.md)
 - [Reverse two-stage least squares](reverse-two-stage-least-squares/README.md)
 - [Selection bias in two-sample Mendelian randomization](selection-bias-in-two-sample-mendelian-randomization/README.md)
 - [Time-varying Mendelian randomization](time-varying-mendelian-randomization/README.md)
@@ -138,10 +139,14 @@ See [potential outcomes and the local average treatment effect](../../../Probabi
 - [Measurement-error sensitivity of the Steiger direction](measurement-error-sensitivity-of-the-steiger-direction.md)
 - [MR Steiger test of causal direction](mr-steiger-test-of-causal-direction.md)
 - [Multivariable Mendelian randomization: summary-data likelihood and direct effects](multivariable-mr-summary-data-likelihood-and-direct-effects.md)
-- [Regression dilution of MR-Egger and the $I^2_{GX}$ statistic](regression-dilution-of-mr-egger-and-the-i2-gx-statistic.md)
 - [Sample-overlap bias in two-sample Mendelian randomization](sample-overlap-bias-in-two-sample-mendelian-randomization.md)
 - [SIMEX correction of the MR-Egger slope](simex-correction-of-mr-egger.md)
 - [Summarized-data allele score estimator](summarized-data-allele-score-estimator.md)
+- [The instrumental-variable estimate of an allele score from per-variant associations](covariance-div-covariance-score.md)
+- [Exactness of the summarized-data estimate under proportional variances](covariance-div-covariance-score-eq-allel.md)
+- [Leading-order variance of the summarized-data allele score estimate](variance-allele-score-estimate.md)
+- [With weights $\hat\beta_{Xk}$, the estimate is the inverse-variance weighted estimate](allele-score-estimate-self.md)
+- [Equal weights and proportional precisions give a ratio of two meta-analyses](allele-score-estimate-one-of-inv-sq-eq.md)
 
 ## Fast covariance inversion for the group-wise eQTL latent model
 
