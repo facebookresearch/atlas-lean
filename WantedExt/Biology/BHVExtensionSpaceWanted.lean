@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Ring.Defs
 public import Mathlib.Basic.Real.Basic
@@ -45,9 +46,14 @@ equation, so its weight is free; these are the pendant edges of the removed leav
 ## What is stated here, and what is not
 
 The graph page carries the source's Results 1 to 6. This module states Result 2
-(`inConnectionSpace_iff_reduces_onto`) and Result 3 (`extensionSpace_eq_preimage`). Results 1,
-4, 5 and 6 are not stated; the pull request description says why. The page is therefore left
-for an editor rather than linked to one declaration.
+(`inConnectionSpace_iff_reduces_onto`), Result 3 (`extensionSpace_eq_preimage`), the gluing
+identity of Result 4 (`extensionSpace_glues_on_shared_face`) and the topology count of
+Result 5 (`card_connectionSpace_topologies`).
+
+Result 1, the rest of Result 4, the time bounds of Result 5 and Result 6 are not stated: they
+need a topology on the grafting space, a dimension notion, a machine model and the BHV metric
+at a variable leaf set, none of which exists here. The page therefore carries more than this
+module states, and is left for an editor rather than linked to one declaration.
 
 **A defect in the source, and an open page problem.** Section 3.3.2 asserts that each column
 of the projection matrix has a unique nonzero entry, and the note after Definition 3.9 that
@@ -190,5 +196,50 @@ theorem_wanted extensionSpace_eq_preimage
     (∃ Q : Finset (Finset V), (∀ P ∈ Q, ∀ P' ∈ Q, Compatible P P') ∧
         (∀ P, 0 < x P → P ∈ Q) ∧ InConnectionSpace L Q w ∧ ExtensionEquation L Q x w) ↔
       ∀ a ∈ L, ∀ b ∈ L, splitDist x a b = splitDist w a b
+
+/-- The set of weightings in the extension space of `T` supported on the orthant `Q`.
+
+Source: [G. Grindstaff and M. Owen, *Representations of partial leaf sets in phylogenetic tree
+space* (§3, Definition 3.9; numbering of arXiv:1807.04235v1)][grindstaff2019representations]. -/
+def extensionSpaceOn (L : Finset V) (Q : Finset (Finset V)) (w : Finset V → ℝ) :
+    Set (Finset V → ℝ) :=
+  {x | IsTreeWeighting x ∧ (∀ P, 0 < x P → P ∈ Q) ∧ ExtensionEquation L Q x w}
+
+/-- **The gluing identity of Result 4, the source's Proposition 3.10.** For two orthants of
+the connection space, the extension space of their shared face is the intersection of either
+one's extension space with the other orthant.
+
+The connectivity and dimension clauses of Result 4 are not stated here.
+
+Source: [G. Grindstaff and M. Owen, *Representations of partial leaf sets in phylogenetic tree
+space* (§3, Proposition 3.10, the identity for a shared face; numbering of
+arXiv:1807.04235v1)][grindstaff2019representations]. -/
+theorem_wanted extensionSpace_glues_on_shared_face
+    (L : Finset V) (r : V) (Q₁ Q₂ : Finset (Finset V)) (w : Finset V → ℝ)
+    (hw : IsTreeWeighting w) (hr : IsRootedOn L r w)
+    (h₁ : InConnectionSpace L Q₁ w) (h₂ : InConnectionSpace L Q₂ w) :
+    extensionSpaceOn L (Q₁ ∩ Q₂) w
+      = extensionSpaceOn L Q₁ w ∩ {x | ∀ P, 0 < x P → P ∈ Q₂}
+      ∧ extensionSpaceOn L (Q₁ ∩ Q₂) w
+      = {x | ∀ P, 0 < x P → P ∈ Q₁} ∩ extensionSpaceOn L Q₂ w
+
+/-- **The topology count of Result 5.** The connection space of a binary tree on `n` leaves
+inside the tree space on `n + l` leaves has `(2 (n + l) - 5)‼ / (2 n - 5)‼` topologies, the
+ratio of the unrooted binary tree counts of
+`MathlibExt.Biology.Phylogenetics.UnrootedTreeCount.nat_card_unrootedBinaryTree_of_two_le`.
+
+The two running-time bounds of Result 5 are not stated here; they need a machine model.
+
+Source: [G. Grindstaff and M. Owen, *Representations of partial leaf sets in phylogenetic tree
+space* (§3, Proposition 3.8 and Proposition 3.13; numbering of
+arXiv:1807.04235v1)][grindstaff2019representations]. -/
+theorem_wanted card_connectionSpace_topologies
+    (n l : ℕ) (hn : 3 ≤ n) (L : Finset (Fin (n + l))) (hL : L.card = n)
+    (topologies : Finset (Finset (Finset (Fin (n + l)))))
+    (htop : ∀ Q, Q ∈ topologies ↔
+      ((∀ P ∈ Q, ∀ P' ∈ Q, Compatible P P') ∧ ∃ w : Finset (Fin (n + l)) → ℝ,
+        IsTreeWeighting w ∧ InConnectionSpace L Q w)) :
+    topologies.card * Nat.doubleFactorial (2 * n - 5)
+      = Nat.doubleFactorial (2 * (n + l) - 5)
 
 end WantedExt.Biology.BHVExtensionSpaceWanted
