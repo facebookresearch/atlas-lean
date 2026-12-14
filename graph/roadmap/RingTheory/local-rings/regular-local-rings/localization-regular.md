@@ -9,15 +9,11 @@ By [Serre's criterion](../../syzygies-and-resolutions/projective-and-global-dime
 Projective resolutions localize, so $R_{\mathfrak p}$ has finite global dimension as well, and
 Serre's criterion again makes it regular.
 
-## Expansion
-
-A good expansion of this node links, under Depends on, prime ideals and localization of a ring at a prime ideal, and, under Proof depends on, that localization does not increase projective dimension or global dimension, alongside Serre's criterion. Those proof steps use exactness of localization (Stacks Project, Section 10.9, Proposition 10.9.12, tag 00CS), that a localized projective module is projective (Stacks Project, Section 10.94, Lemma 10.94.1, tag 05A3, item 4), and the identification, for a projective $R$-module $P$, of $S^{-1}P$ with $P \otimes_R S^{-1}R$.
-
 ## Depends on
 
 - [Regular local ring](regular-local-ring.md)
 - [Prime ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
-- [Localization at a prime ideal](localization-at-prime.md)
+- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 
 ## Proof depends on
 
