@@ -14,12 +14,14 @@ and $\mathrm{fbs}(f) = \max_{x \in \{0,1\}^n} \mathrm{fbs}(f, x)$ (with $\mathrm
 
 ## Depends on
 
-- [Decision-tree depth and degree of a Boolean function](../decision-tree-depth-and-degree-of-a-boolean.md)
+- [Decision-tree depth of a Boolean function](../decision-tree-depth-and-degree-of-a-boolean.md)
+- [Sensitivity, block sensitivity, and certificates](../sensitivity-and-certificates.md)
 - [Certificate complexity, degree and decision-tree depth](../certificate-complexity-degree-and-decision-tree.md)
 
 ## Proof depends on
 
-- [Decision-tree depth and degree of a Boolean function](../decision-tree-depth-and-degree-of-a-boolean.md)
+- [Decision-tree depth of a Boolean function](../decision-tree-depth-and-degree-of-a-boolean.md)
+- [Sensitivity, block sensitivity, and certificates](../sensitivity-and-certificates.md)
 - [Certificate complexity, degree and decision-tree depth](../certificate-complexity-degree-and-decision-tree.md)
 
 ## Sources
