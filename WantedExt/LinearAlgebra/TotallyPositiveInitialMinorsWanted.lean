@@ -21,43 +21,27 @@ public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciLogConcave
 
 Statement-only targets from Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui,
 *Total Positivity of Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal
-of Integer Sequences 29 (2026), Article 26.2.5: its results on Toeplitz matrices of generalized
-hyper-Fibonacci numbers. The Gasca–Peña criterion it quotes,
+of Integer Sequences 29 (2026), Article 26.2.5. The Gasca–Peña criterion,
 `MetaMathlibExt.hasPositiveMinors_iff_initial_minors_pos`, is proved in
 `MathlibExt.LinearAlgebra.Matrix.TotallyPositiveInitialMinors`, which this module re-exports.
 
-A real `n × n` matrix is totally positive (`Matrix.HasPositiveMinors`) when every minor (rows
-`r 0 < ⋯ < r (k-1)`, columns `c 0 < ⋯ < c (k-1)`) is positive.
+A real $n \times n$ matrix is totally positive (`Matrix.HasPositiveMinors`) when every minor with
+increasing row indices $r_0 < \cdots < r_{k-1}$ and column indices $c_0 < \cdots < c_{k-1}$
+is positive.
 
-`W_{p,n}` is `generalizedPFibonacci p a b n` and `W_{p,n}^{(r)}` is
-`generalizedHyperFibonacci p a b r n`; the hyper `p`-Fibonacci and hyper `p`-Lucas numbers are
-the cases `(a, b) = (0, 1)` and `(2, p)` (bridges to `lucasU` and `lucasV`). The `m × m` Toeplitz
-matrix `T_{m,n}^{(r)}` has entry `W_{p,n+i-j}^{(r)}` in row `i`, column `j` (`0 ≤ i, j < m`); all
-statements about it are for large `n`, where every index is nonnegative, so natural subtraction
-is harmless. `TP_k` (every minor of order at most `k` positive) is written out with the same
-strictly increasing row and column maps as `Matrix.HasPositiveMinors`. The paper's standing
-hypotheses are `p ≥ 1`, `a ≥ 0`, `b > 0`.
+Write $W_{p,n}$ for `generalizedPFibonacci p a b n` and $W_{p,n}^{(r)}$ for
+`generalizedHyperFibonacci p a b r n`. The hyper $p$-Fibonacci and hyper $p$-Lucas numbers are
+the cases $(a,b)=(0,1)$ and $(a,b)=(2,p)$ (bridges to `lucasU` and `lucasV`). The $m \times m$
+Toeplitz matrix $T_{m,n}^{(r)}$ has entry $W_{p,n+i-j}^{(r)}$ in row $i$, column $j$, for
+$0 \le i,j < m$. The statements concern large $n$, when all indices are nonnegative. The
+condition $\mathrm{TP}_k$ means that every minor of order at most $k$ is positive; it uses the
+same strictly increasing row and column maps as `Matrix.HasPositiveMinors`. The paper's standing
+hypotheses are $p \ge 1$, $a \ge 0$ and $b > 0$.
 -/
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Eventual positivity of lower-order hyper-Fibonacci Toeplitz determinants.** Let $p, a, b$ be
-integers with $p \ge 1$, $a \ge 0$ and $b > 0$, and let $W^{(r)}_{p,n}$ denote the generalized
-hyper-Fibonacci numbers. For natural numbers $r$, $m$ and $n$ write $T^{(r)}_{m,n}$ for the
-$m \times m$ Toeplitz matrix with entry $W^{(r)}_{p,n+i-j}$ in row $i$ and column $j$
-($0 \le i, j < m$). If $r \ge 1$ and $1 \le m \le r + 1$, then there is a natural number $N$ such
-that $\det T^{(r)}_{m,n} > 0$ for every $n \ge N$.
-
-Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of
-Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer
-Sequences 29 (2026), Article 26.2.5, Corollary 9 (`jis-2026-26.2.5-cor-9`). -/
-public theorem_wanted generalizedHyperFibonacci_toeplitz_det_eventually_pos_of_le (p a b : ℤ)
-    (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (r m : ℕ) (hr : 1 ≤ r) (hm : 1 ≤ m)
-    (hmr : m ≤ r + 1) :
-    ∃ N : ℕ, ∀ n ≥ N, 0 < (Matrix.of fun i j : Fin m =>
-      generalizedHyperFibonacci p a b r (n + i - j)).det
 
 /-- **Eventual total positivity of hyper-Fibonacci Toeplitz matrices.** Let $p, a, b$ be integers
 with $p \ge 1$, $a \ge 0$ and $b > 0$, put $\Delta = a^2 + pab - b^2$, let $W^{(r)}_{p,n}$
@@ -70,7 +54,8 @@ minors for every $n \ge N$.
 
 Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of
 Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer
-Sequences 29 (2026), Article 26.2.5, Theorem 12 (`jis-2026-26.2.5-thm-12`). -/
+Sequences 29 (2026), Article 26.2.5, Theorem 12 (`jis-2026-26.2.5-thm-12`).
+(not read; unverified) -/
 public theorem_wanted generalizedHyperFibonacci_toeplitz_hasPositiveMinors (p a b : ℤ)
     (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (r : ℕ) (hr : 1 ≤ r) :
     (0 < a ^ 2 + p * a * b - b ^ 2 → ∃ N : ℕ, ∀ n ≥ N,
@@ -92,7 +77,8 @@ of $T_n$ of order at most $r + 1$ is positive.
 
 Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of
 Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer
-Sequences 29 (2026), Article 26.2.5, Corollary 13 (`jis-2026-26.2.5-cor-13`). -/
+Sequences 29 (2026), Article 26.2.5, Corollary 13 (`jis-2026-26.2.5-cor-13`).
+(not read; unverified) -/
 public theorem_wanted generalizedHyperFibonacci_toeplitz_positiveMinors_le (p a b : ℤ)
     (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (r : ℕ) (hr : 1 ≤ r) :
     ∃ N : ℕ, ∀ n ≥ N, ∀ k ≤ r + 1, ∀ (rows cols : Fin k → Fin (r + 2)),
@@ -111,7 +97,8 @@ column $j$ is $\mathrm{TP}_{r+1}$: each of its minors of order at most $r + 1$ i
 
 Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of
 Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer
-Sequences 29 (2026), Article 26.2.5, Corollary 14 (`jis-2026-26.2.5-cor-14`). -/
+Sequences 29 (2026), Article 26.2.5, Corollary 14 (`jis-2026-26.2.5-cor-14`).
+(not read; unverified) -/
 public theorem_wanted hyperPFibonacci_toeplitz_hasPositiveMinors (p : ℤ) (hp : 1 ≤ p) (r : ℕ)
     (hr : 1 ≤ r) :
     (∃ N : ℕ, ∀ n ≥ N, Matrix.HasPositiveMinors (Matrix.of fun i j : Fin (r + 2) =>
@@ -132,7 +119,8 @@ column $j$ is $\mathrm{TP}_{r+1}$: each of its minors of order at most $r + 1$ i
 
 Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of
 Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer
-Sequences 29 (2026), Article 26.2.5, Corollary 15 (`jis-2026-26.2.5-cor-15`). -/
+Sequences 29 (2026), Article 26.2.5, Corollary 15 (`jis-2026-26.2.5-cor-15`).
+(not read; unverified) -/
 public theorem_wanted hyperPLucas_toeplitz_hasPositiveMinors (p : ℤ) (hp : 1 ≤ p) (r : ℕ)
     (hr : 1 ≤ r) :
     (∃ N : ℕ, ∀ n ≥ N, Matrix.HasPositiveMinors (Matrix.of fun i j : Fin (r + 2) =>

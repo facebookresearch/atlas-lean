@@ -13,9 +13,11 @@ public import CSLibExt.Coding.Hadamard
 /-!
 # Self-orthogonality of two binary codes
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.32(1)–(2), p. 50.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.32(1)–(2), p. 50. The exercise asks for
+self-orthogonality of even-length repetition and of the Hadamard code. Here repetition is
+characterized in both directions and the Hadamard claim is corrected at orders one and two.
 -/
 
 public section
@@ -78,10 +80,12 @@ private lemma hadamard_gram_zero {m : ℕ} (hm : 3 ≤ m) :
 /-- **Self-orthogonality of the homogeneous Hadamard code.** Every two codewords have zero
 binary inner product precisely for orders $m=0$ or $m\ge3$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.32(2), p. 50, for self-orthogonality in the
-nondegenerate range $m\ge3$. The exact range is established here. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §2.7, Exercise 2.32(2), p. 50. The exercise asks for Hadamard
+self-orthogonality without restricting the positive order. Here the homogeneous code fails the
+test at orders one and two; it passes at every order at least three and also at order zero,
+where the code is zero. -/
 theorem hadamard_le_dual_iff (m : ℕ) :
     Hadamard.code m ≤ (Hadamard.code m).dual ↔ m = 0 ∨ 3 ≤ m := by
   rw [Hadamard.code, dual_ofGenerator, ofGenerator_le_ofParityCheck_iff]
