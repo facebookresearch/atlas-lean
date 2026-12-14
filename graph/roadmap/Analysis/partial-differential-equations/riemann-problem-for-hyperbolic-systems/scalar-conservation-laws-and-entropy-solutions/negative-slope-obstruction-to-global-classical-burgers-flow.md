@@ -1,6 +1,6 @@
 # Decreasing initial velocities obstruct global classical Burgers flow
 
-For the inviscid Burgers equation $u_t+u\,u_x=0$ on the line with smooth initial velocity $g$, if $g$ is not nondecreasing, the solution cannot remain classical for all positive time. No assertion about the solution after breakdown is made.
+Let $g\in C^1(\mathbb R)$ be not nondecreasing. There is no $u\in C^1([0,\infty)\times\mathbb R)$ satisfying $u_t+u\,u_x=0$ on $(0,\infty)\times\mathbb R$ and $u(0,\cdot)=g$.
 
 ## Depends on
 
@@ -12,6 +12,7 @@ For the inviscid Burgers equation $u_t+u\,u_x=0$ on the line with smooth initial
 
 ## Proof depends on
 
+- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [Initial-label map for the inviscid Burgers equation](initial-label-map-for-inviscid-burgers.md): the straight characteristic through each initial position.
 - [Reconstruction along classical Burgers characteristics](reconstruction-along-classical-burgers-characteristics.md)
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): decreasing values give a negative derivative somewhere. At such a label $a$, $1+t g'(a)$ vanishes at a positive time. Differentiating the characteristic identity in the label would then give $0=g'(a)$ for a classical solution.
