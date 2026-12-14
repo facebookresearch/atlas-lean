@@ -25,8 +25,8 @@ $$
 
 ## Expansion
 
-- Formulate the residue-polynomial prerequisite for a holomorphically varying pole, not just a fixed univariate pole (Lemma 9.18, p. 271).
-- Supply the saddle estimate with a remainder uniform over the compact family of charts for an amplitude polynomial in the last index (Theorem 9.5, p. 264; integral (9.16), p. 272).
+- Formulate the residue-polynomial prerequisite for a holomorphically varying pole, not just a fixed univariate pole (Lemma 9.18, p. 271 of the linked authors’ PDF).
+- Supply the saddle estimate with a remainder uniform over the compact family of charts for an amplitude polynomial in the last index (Theorem 9.5, p. 264; integral (9.16), p. 272, both in the linked authors’ PDF).
 
 ## Depends on
 
@@ -45,4 +45,4 @@ $$
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, [*Analytic Combinatorics in Several Variables*](https://acsvproject.com/PemantleWilsonMelczer23.pdf), expanded second edition, Cambridge University Press, 2024. Chapter 9, Theorem 9.5, single strictly minimal point in (9.4) and the following coefficient formula, p. 264; Remark 9.6, p. 265. Point and direction conventions: Definition 6.34, p. 171, and pp. 261–262, Definition 9.2; Hessian: Lemma 8.22, (8.7)–(8.8), p. 256. Proof prerequisites: the local chart on p. 269, Theorem 9.17, Lemma 9.18 (residue derivative and highest power only), and (9.16), pp. 270–272.
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, [*Analytic Combinatorics in Several Variables*](https://acsvproject.com/PemantleWilsonMelczer23.pdf), expanded second edition, Cambridge University Press, 2024. Page numbers follow the linked authors’ PDF. Chapter 9. Theorem 9.5, single strictly minimal point in (9.4) and the following coefficient formula, p. 264; Remark 9.6, p. 265. Point and direction conventions: Definition 6.34, p. 171, and pp. 261–262, Definition 9.2; Hessian: Lemma 8.22, (8.7)–(8.8), p. 256. Proof prerequisites: the local chart on p. 269, Theorem 9.17, Lemma 9.18 (residue derivative and highest power only), and (9.16), pp. 270–272.
