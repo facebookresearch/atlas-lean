@@ -1,17 +1,29 @@
-"""Regressions for the published site's page chrome: website/hooks/trim_pages.py and website/theme/partials/nav.html."""
+"""Regressions for the published site's page chrome: website/hooks/trim_pages.py and website/theme/partials/nav.html.
+
+Also website/hooks/linear_lists.py, which lets Markdown 3.10.3 read the nav in linear time.
+"""
 
 from __future__ import annotations
 
 import importlib.util
+import itertools
 import logging
 import posixpath
+import random
 import tempfile
+import time
 import types
 import unittest
+import unittest.mock
 from html.parser import HTMLParser
 from pathlib import Path
 
+import markdown
+import markdown.blockprocessors
+
 ROOT = Path(__file__).resolve().parents[2]
+# Markdown's own method, read before a site build in this process can install the hook's.
+MARKDOWN_GET_ITEMS = markdown.blockprocessors.OListProcessor.get_items
 
 
 def load_hook(name: str) -> types.ModuleType:
@@ -24,6 +36,7 @@ def load_hook(name: str) -> types.ModuleType:
 
 
 trim_pages = load_hook("trim_pages")
+linear_lists = load_hook("linear_lists")
 
 
 class CompactTests(unittest.TestCase):
@@ -163,6 +176,98 @@ class MovedPageNoticeTests(unittest.TestCase):
 
     def test_the_title_is_escaped(self) -> None:
         self.assertIn("<title>A &amp; B - ATLAS</title>", self.post(self.NOTICE, title="A & B"))
+
+
+# Lines a list block can hold: markers of both kinds at the top (up to 3 spaces), nested ones (4 to 7) and deeper
+# ones, an empty item, continuation text, and lines that only look like markers.
+LIST_LINES = (
+    "- a", "* b", "+ c", "1. d", "07. e", "- ", "2. ", "   - f", "   3. g",
+    "    - h", "    4. i", "       * j", "        - k", "        5. l",
+    "text", "  text", "    text", "", "   ", "-x", "1.x", "1) m", "\t- n",
+)
+
+
+class LinearListTests(unittest.TestCase):
+    """website/hooks/linear_lists.py gives the pinned Markdown 3.10.3 the way 3.11.4 splits a list into its items."""
+
+    def setUp(self) -> None:
+        self.assertEqual(MARKDOWN_GET_ITEMS.__module__, "markdown.blockprocessors")
+        # A site build earlier in this process installs the hook's method: start each test from Markdown's own.
+        processor = markdown.blockprocessors.OListProcessor
+        self.addCleanup(setattr, processor, "get_items", processor.__dict__["get_items"])
+        processor.get_items = MARKDOWN_GET_ITEMS
+
+    @staticmethod
+    def split(method, processor, block: str):
+        """The items, or the exception raised, and the start number the split leaves on the processor."""
+
+        processor.STARTSWITH = "unset"
+        try:
+            items = method(processor, block)
+        except Exception as error:  # noqa: BLE001  both methods must fail alike
+            items = type(error)
+        return items, processor.STARTSWITH
+
+    def test_the_hook_installs_its_method_on_the_pinned_markdown_only(self) -> None:
+        self.assertEqual(
+            markdown.__version__, linear_lists.MARKDOWN_VERSION,
+            "Markdown moved off 3.10.3: on 3.11.4 or later, which split lists in linear time, remove the hook",
+        )
+        linear_lists.on_config(None)
+        self.assertIs(markdown.blockprocessors.OListProcessor.get_items, linear_lists.get_items)
+        self.assertIs(markdown.blockprocessors.UListProcessor.get_items, linear_lists.get_items)
+        markdown.blockprocessors.OListProcessor.get_items = MARKDOWN_GET_ITEMS
+        with unittest.mock.patch.object(markdown, "__version__", "3.11.4"):
+            linear_lists.on_config(None)
+        self.assertIs(markdown.blockprocessors.OListProcessor.get_items, MARKDOWN_GET_ITEMS)
+
+    def test_every_block_splits_into_the_same_items_and_start(self) -> None:
+        shuffled = random.Random(20261214)
+        blocks = ["\n".join(lines) for size in (1, 2, 3) for lines in itertools.product(LIST_LINES, repeat=size)]
+        blocks += ["\n".join(shuffled.choices(LIST_LINES, k=shuffled.randint(4, 40))) for _ in range(3000)]
+        processors = markdown.Markdown().parser.blockprocessors
+        for name in ("olist", "ulist"):
+            processor = processors[name]
+            for block in blocks:
+                self.assertEqual(
+                    self.split(linear_lists.get_items, processor, block),
+                    self.split(MARKDOWN_GET_ITEMS, processor, block),
+                    f"{name}: {block!r}",
+                )
+
+    def test_documents_and_a_nav_convert_to_the_same_html(self) -> None:
+        shuffled = random.Random(1214)
+        documents = [
+            "".join(line + shuffled.choice(("\n", "\n", "\n\n")) for line in shuffled.choices(LIST_LINES, k=60))
+            for _ in range(300)
+        ]
+        # A nav shaped like the one `autoform render` writes: one entry holding five levels of folders.
+        nav = ["- [Home](README.md)", "- Mathematics"]
+        for path in itertools.product(range(3), range(4), range(3), range(4), range(3)):
+            for depth in range(1, len(path) + 1):
+                if all(index == 0 for index in path[depth:]):
+                    folder = "/".join(map(str, path[:depth]))
+                    nav.append(f"{'    ' * depth}- [Folder {folder}](roadmap/{folder}/README.md)")
+        documents.append("\n".join(nav) + "\n")
+        for document in documents:
+            expected = markdown.markdown(document)
+            markdown.blockprocessors.OListProcessor.get_items = linear_lists.get_items
+            actual = markdown.markdown(document)
+            markdown.blockprocessors.OListProcessor.get_items = MARKDOWN_GET_ITEMS
+            self.assertEqual(actual, expected, document)
+
+    def test_an_item_of_many_lines_splits_in_linear_time(self) -> None:
+        # Like the nav's Mathematics entry. Markdown 3.10.3's own method copies the item at every line: on a laptop
+        # it takes 43 seconds on this block, and the hook's 0.04.
+        block = "- [Mathematics](README.md)\n" + "\n".join(
+            f"{'    ' * (2 + n % 5)}- [Page {n}](roadmap/part-{n % 97}/page-{n}.md)" for n in range(100_000)
+        )
+        linear_lists.on_config(None)
+        processor = markdown.Markdown().parser.blockprocessors["ulist"]
+        start = time.perf_counter()
+        items = processor.get_items(block)
+        self.assertLess(time.perf_counter() - start, 2)
+        self.assertEqual(items, [block.removeprefix("- ")])
 
 
 class NavigationParser(HTMLParser):

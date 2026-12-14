@@ -125,6 +125,11 @@ JavaScript.
   page and keeps every address the card move ledger retired leading to its page
   ([Reading](../graph/cards.md#reading)).
 
+`website/hooks/linear_lists.py` changes no page. It gives the pinned Markdown
+3.10.3 the linear way 3.11.4 splits a list into its items; without it,
+mkdocs-literate-nav takes hours to read the nav. Remove it once the pin moves to
+3.11.4 or later.
+
 ## GitHub Actions and publication
 
 `Blueprint Pages` (`blueprint-pages.yml`) builds the website from `main` at
