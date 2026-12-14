@@ -2,7 +2,7 @@
 
 Fix a class of tiles and a class of regions. Its *tileability problems* choose a finite tileset once and take a region as input. Such a class is *linearly reducible* to another when every fixed tileset $\mathcal T$ in the first class has a fixed tileset $\mathcal T'$ in the second and a linear-time map $f$ on input regions such that $\Gamma$ is $\mathcal T$-tileable if and only if $f(\Gamma)$ is $\mathcal T'$-tileable. The correspondence $\mathcal T\mapsto\mathcal T'$ need not be efficient or bijective. Two classes are *linearly equivalent* when each reduces to the other.
 
-**Claim (Yang).** For finite regions, tileability by polyominoes, by generalized Wang tiles and by Wang squares is pairwise linearly equivalent. For cofinite regions, the same three classes are pairwise linearly equivalent.
+**Claim (Yang).** For finite regions, tileability by tiles in Yang's sense (finite regions with simply connected shape), by generalized Wang tiles and by Wang squares is pairwise linearly equivalent. For cofinite regions, the same three classes are pairwise linearly equivalent.
 
 The source proposes regarding an uncolored tile as a generalized Wang tile with a monochromatic boundary, splitting a generalized Wang tile into unit Wang squares by giving its internal edges fresh colors, and replacing colored Wang-square sides by matching binary-coded rectilinear dents and bumps on larger polyominoes.
 
