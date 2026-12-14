@@ -20,12 +20,6 @@ $$
 
 There are no negative eigenvalues: no $\lambda<0$ admits a solution $x$, not identically zero.
 
-## Proof depends on
-
-- Lebl §4.1, Example 4.1.4, case $\lambda>0$.
-- Lebl §4.1, Example 4.1.4, case $\lambda=0$.
-- Lebl §4.1, Example 4.1.4, case $\lambda<0$.
-
 ## Sources
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §4.1, Example 4.1.4, eigenvalues $k^2$ for integers $k\geq1$ with eigenfunctions $\cos(kt)$, eigenvalue $0$ with eigenfunction $1$, and no negative eigenvalues.

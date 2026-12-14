@@ -12,7 +12,7 @@ $$
 \lambda_n=\frac{n^2\pi^2}{L^2}\qquad\text{for integers }n\geq0,
 $$
 
-where the corresponding [Neumann wavenumber](../../../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md) is $n\pi/L$ and eigenfunctions are the [sealed-end cosine mode](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/cos-mode.md) $\cos(n\pi x/L)$, including the constant eigenfunction. In particular, for $n=0$, $\lambda_0=0$ with eigenfunction $X_0=1$.
+where the corresponding [Neumann wavenumber](../../../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md) is $n\pi/L$ and eigenfunctions are the [sealed-end cosine mode](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/cos-mode.md) $\cos(n\pi x/L)$.
 
 ## Depends on
 
