@@ -23,13 +23,13 @@ t_1t_2,\quad t_2
 \right).
 $$
 
-The system satisfies [Condition 3.1](../reaction-network-structure/disguised-toric-locus/toric-steady-states/condition31.md) with this partition and the kernel basis
+The partition and the kernel basis
 
 $$
 \lbrace b^1,\dots,b^n\rbrace\cup\lbrace e_{n+1},e_{2n+2}\rbrace
 $$
 
-of $\ker\Sigma_n$. It also satisfies [Condition 3.4](../reaction-network-structure/disguised-toric-locus/toric-steady-states/condition34.md) and [Condition 3.6](../reaction-network-structure/disguised-toric-locus/toric-steady-states/condition36.md). An explicit positive steady state is
+of $\ker\Sigma_n$ satisfy the [block-supported kernel-basis condition](../reaction-network-structure/disguised-toric-locus/toric-steady-states/condition31.md). The nonzero entries of each basis vector [have the same sign](../reaction-network-structure/disguised-toric-locus/toric-steady-states/condition34.md), and the [logarithmic binomial system of the blocks has a real solution](../reaction-network-structure/disguised-toric-locus/toric-steady-states/condition36.md). An explicit positive steady state is
 
 $$
 \tilde{x}=\left(
