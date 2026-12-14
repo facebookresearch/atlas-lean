@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.AlgebraicGeometry.Normalization
+public import MathlibExt.AlgebraicGeometry.GeometricChow
 public import MathlibExt.AlgebraicGeometry.MarkedCurveStabilization
 
 /-!
@@ -101,6 +102,12 @@ component `Z` of its underlying space, the generic point of `Z`. -/
 def componentGenericPoint {X : Scheme.{u}} (Z : irreducibleComponents X) : X :=
   Z.2.prop.genericPoint
 
+/-- `componentGenericPoint` agrees with `GeometricChow.componentPoint`. -/
+theorem componentGenericPoint_eq_componentPoint {X : Scheme.{u}}
+    (Z : irreducibleComponents X) :
+    componentGenericPoint Z =
+      _root_.MathlibExt.AlgebraicGeometry.GeometricChow.componentPoint X Z := rfl
+
 /-- **Normalized components.** For a scheme `C` over a field `k` and an irreducible
 component `Z` of `C` with generic point `η`, the normalized component `C_Z` is the relative
 normalization of `C` in `Spec κ(η)`, the integral closure of `𝒪_C` in the residue field `κ(η)`.
@@ -121,7 +128,8 @@ def componentNormalizationMap (C : Over (Spec (.of k)))
 
 /-- **Genus of a component.** For a scheme `C` over a field `k` and an irreducible
 component `Z` of `C`, the genus `g_Z = h¹(C_Z, 𝒪_{C_Z})` of the normalized component
-`C_Z = componentNormalization C Z`, a `k`-scheme through `C`. -/
+`C_Z = componentNormalization C Z`, a `k`-scheme through `C`: the `Module.finrank` over `k` of
+`H¹(C_Z, 𝒪_{C_Z})`, which is `0` if `H¹` is infinite-dimensional. -/
 def componentGenus (C : Over (Spec (.of k)))
     (Z : irreducibleComponents C.left) : ℕ :=
   Module.finrank k (cohomology (componentNormalizationMap C Z ≫ C.hom)
@@ -130,8 +138,9 @@ def componentGenus (C : Over (Spec (.of k)))
 /-- **Number of special points of a component.** For a scheme `C` over a field `k`,
 morphisms `p₁, …, pₙ : Spec k ⟶ C` and an irreducible component `Z` of `C`, the number `n_Z` of
 closed points of the normalized component `C_Z` that map to a marking `p_i` or to a node of `C`
-(`nodes`). Each point of `C_Z` over a node is counted, so a node at which `Z` meets itself
-contributes two. It is `Set.ncard`, which is `0` for an infinite set. -/
+(`nodes`). Each closed point of `C_Z` over a node or a marking is counted once. For a prestable
+curve over an algebraically closed field, a node at which `Z` meets itself contributes two
+distinct points of `C_Z`. It is `Set.ncard`, which is `0` for an infinite set. -/
 def specialPointCount (C : Over (Spec (.of k))) {n : ℕ}
     (p : Fin n → (Spec (.of k) ⟶ C.left)) (Z : irreducibleComponents C.left) : ℕ :=
   {y : componentNormalization C Z | IsClosed ({y} : Set (componentNormalization C Z)) ∧
