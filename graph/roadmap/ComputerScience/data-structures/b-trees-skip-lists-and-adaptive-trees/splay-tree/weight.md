@@ -1,9 +1,8 @@
 # Weight of a binary tree
 
-For a real weight function $w$ on keys, the weight $W(t)$ of a binary tree $t$ is the sum, over
-the nodes of $t$, of $w(k)$ for the key $k$ of the node; for $w = 1$ it is the number of nodes. With
-positive weights, the weight of the subtree rooted at a node $x$ is Sleator and Tarjan's size
-$s(x)$.
+For a real weight function $w$ on keys, the weight $W(t)$ of a binary tree $t$ is the sum, over the
+nodes of $t$, of $w(k)$ for the key $k$ of the node. With positive weights, the weight of the
+subtree rooted at a node $x$ is Sleator and Tarjan's size $s(x)$.
 
 ## Sources
 

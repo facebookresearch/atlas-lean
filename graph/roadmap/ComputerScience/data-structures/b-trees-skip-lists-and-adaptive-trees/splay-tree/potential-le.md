@@ -1,9 +1,7 @@
 # Upper bound on the splay-tree potential
 
-A binary tree with $n$ nodes has [potential](potential.md) at most $n \log_2 n$ (which is $0$ for
-$n = 0$): each of its $n$ subtrees has at most $n$ nodes. Together with the [nonnegativity of the
-potential](potential-nonneg.md), it bounds the net potential drop over any sequence of splays by
-$n \log_2 n$.
+A binary tree with $n$ nodes has potential at most $n \log_2 n$ (which is $0$ for $n = 0$): each of
+its $n$ subtrees has at most $n$ nodes.
 
 ## Sources
 

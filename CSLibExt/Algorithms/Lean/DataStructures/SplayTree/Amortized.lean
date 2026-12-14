@@ -94,9 +94,9 @@ noncomputable def potential : BinaryTree α → ℝ
       potential l + potential r + Real.logb 2 ((BinaryTree.node k l r).numNodes : ℝ)
 
 /-- **Number of rotations performed by splaying.**
-Over a linear order, the number of rotations performed by the [splay operation](splay.md) at a key
-$x$ on a binary tree is defined recursively. It is $0$ for the empty tree. For a node with key $k$,
-left subtree $l$ and right subtree $r$:
+Over a linear order, the number of rotations performed by the splay operation at a key $x$ on a
+binary tree is defined recursively. It is $0$ for the empty tree. For a node with key $k$, left
+subtree $l$ and right subtree $r$:
 
 - if $x = k$, it is $0$;
 - if $x < k$: it is $0$ if $l$ is empty; otherwise, with $l$ having key $k'$ and subtrees $l'$
@@ -158,8 +158,7 @@ in $r$ otherwise.
 
 So the focus is the subtree rooted at the last node visited by the binary-search descent for $x$:
 the node holding $x$ if the descent finds it, and otherwise the node at which the descent would
-leave the tree through an empty child. This is the node that the [splay operation](splay.md)
-brings to the root, and $|\mathrm{focus}(x, t)|$ is the size $s(x)$ in the access lemma. -/
+leave the tree through an empty child. -/
 def focus [LinearOrder α] (x : α) : BinaryTree α → BinaryTree α
   | .nil => .nil
   | .node k l r =>
@@ -187,10 +186,9 @@ private theorem lg_mono {m n : ℕ} (hm : 1 ≤ m) (h : m ≤ n) :
 end Arithmetic
 
 /-- **Weight of a binary tree.**
-For a real weight function $w$ on keys, the weight $W(t)$ of a binary tree $t$ is the sum, over
-the nodes of $t$, of $w(k)$ for the key $k$ of the node; for $w = 1$ it is the number of nodes. With
-positive weights, the weight of the subtree rooted at a node $x$ is Sleator and Tarjan's size
-$s(x)$.
+For a real weight function $w$ on keys, the weight $W(t)$ of a binary tree $t$ is the sum, over the
+nodes of $t$, of $w(k)$ for the key $k$ of the node. With positive weights, the weight of the
+subtree rooted at a node $x$ is Sleator and Tarjan's size $s(x)$.
 
 Source: D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985)
 652–686, §2 (item weights and node sizes). -/
@@ -203,10 +201,9 @@ For real item weights $w$, the potential of a binary tree $t$ is
 
 $$\Phi_w(t) = \sum_{x \in t} \log_2 W(t_x),$$
 
-the sum over the nodes $x$ of the rank $r(x) = \log_2 s(x)$, where $s(x) = W(t_x)$ is the
-[weight](weight.md) of the subtree rooted at $x$. Here $\log_2 y$ stands for $\log_2 |y|$ when
-$y \ne 0$, and $\log_2 0 = 0$; for positive weights every subtree weight is positive and these
-conventions are not needed. With unit weights it is the [splay-tree potential](potential.md).
+the sum over the nodes $x$ of the rank $r(x) = \log_2 s(x)$, where $s(x) = W(t_x)$ is the weight of
+the subtree rooted at $x$. Here $\log_2 y$ stands for $\log_2 |y|$ when $y \ne 0$, and $\log_2 0 =
+0$; for positive weights every subtree weight is positive and these conventions are not needed.
 
 Source: D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985)
 652–686, §2 (sizes, ranks and potential). -/
@@ -241,10 +238,9 @@ theorem weight_eq_sum_inorder (w : α → ℝ) : ∀ t : BinaryTree α,
       ring
 
 /-- **Splaying preserves the weight of a tree.**
-For every weight function $w$, key $x$ and binary tree $t$, the [splayed tree](splay.md) $S_x(t)$
-has the same [weight](weight.md) as $t$: $W(S_x(t)) = W(t)$. Splaying preserves the inorder
-sequence of keys, and the weight is the sum of $w$ over that sequence. In the amortized analysis
-this keeps the total weight $W$ fixed along a sequence of splays. -/
+For every weight function $w$, key $x$ and binary tree $t$, the splayed tree $S_x(t)$ has the same
+weight as $t$: $W(S_x(t)) = W(t)$. Splaying preserves the inorder sequence of keys, and the weight
+is the sum of $w$ over that sequence. -/
 theorem weight_splay [LinearOrder α] (w : α → ℝ) (x : α) (t : BinaryTree α) :
     weight w (splay x t) = weight w t := by
   rw [weight_eq_sum_inorder, weight_eq_sum_inorder, inorder_splay]
@@ -720,9 +716,7 @@ theorem access_lemma_weighted [LinearOrder α] {w : α → ℝ} (hw : ∀ a, 0 <
   access_aux hw x t.numNodes t le_rfl
 
 /-- **Unit weights give the number of nodes.**
-With every weight equal to one, the [weight](weight.md) of a binary tree is its number of nodes:
-$W(t) = |t|$. So with unit weights the size $s(x)$ of a node is the number of nodes of its
-subtree, as in the unit-weight statements of this topic. -/
+With every weight equal to one, the weight of a binary tree is its number of nodes: $W(t) = |t|$. -/
 theorem weight_one : ∀ t : BinaryTree α, weight (fun _ => (1 : ℝ)) t = t.numNodes
   | .nil => by simp [weight]
   | .node k l r => by
@@ -765,8 +759,8 @@ theorem amortized_cost_le [LinearOrder α] (x : α) (t : BinaryTree α) :
   linarith
 
 /-- **The splay-tree potential is nonnegative.**
-For every binary tree $t$, $\Phi(t) \ge 0$: each term of the [potential](potential.md) is
-$\log_2$ of a subtree size, which is at least one. -/
+For every binary tree $t$, $\Phi(t) \ge 0$: each term of the potential is $\log_2$ of a subtree
+size, which is at least one. -/
 theorem potential_nonneg : ∀ t : BinaryTree α, 0 ≤ potential t
   | .nil => le_rfl
   | .node k l r => by
@@ -777,10 +771,8 @@ theorem potential_nonneg : ∀ t : BinaryTree α, 0 ≤ potential t
       linarith
 
 /-- **Upper bound on the splay-tree potential.**
-A binary tree with $n$ nodes has [potential](potential.md) at most $n \log_2 n$ (which is $0$ for
-$n = 0$): each of its $n$ subtrees has at most $n$ nodes. Together with the [nonnegativity of the
-potential](potential-nonneg.md), it bounds the net potential drop over any sequence of splays by
-$n \log_2 n$.
+A binary tree with $n$ nodes has potential at most $n \log_2 n$ (which is $0$ for $n = 0$): each of
+its $n$ subtrees has at most $n$ nodes.
 
 Source: D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985)
 652–686, §2, the remark before Theorem 1 (net decrease in potential at most $\sum_i \log_2(W/w(i))$,
@@ -1271,10 +1263,8 @@ private theorem mem_node_iff {x k : α} {l r : BinaryTree α} :
   Iff.rfl
 
 /-- **In a search tree the search for a present key ends at its node.**
-If $t$ is a binary search tree containing the key $x$, the [subtree at the end of the search
-path](focus.md) $\mathrm{focus}(x, t)$ is rooted at a node holding $x$. So in the [access
-lemma](access-lemma-weighted.md) the size $W(\mathrm{focus}(x, t))$ is the size $s(x)$ of the node
-holding $x$, which is at least $w(x)$. -/
+If $t$ is a binary search tree containing the key $x$, the subtree at the end of the search path
+$\mathrm{focus}(x, t)$ is rooted at a node holding $x$. -/
 theorem focus_eq_node_of_mem {x : α} :
     ∀ {t : BinaryTree α}, BinarySearchTree.Ordered t → x ∈ t → ∃ l r, focus x t = .node x l r
   | .nil, _, hx => False.elim hx
