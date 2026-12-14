@@ -10,4 +10,4 @@ at empty odd bins. Probability tables and finite histograms may be padded with z
 
 ## Sources
 
-- R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition, Definition 8.1, p. 207, fixes a positive finite reference law. The exact compatibility and recovery conditions for opposite rounding of odd bins is proved here.
+- R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition, Definition 8.1, p. 207, fixes a positive finite reference law. The exact compatibility and recovery conditions for opposite rounding of odd bins are proved here.
