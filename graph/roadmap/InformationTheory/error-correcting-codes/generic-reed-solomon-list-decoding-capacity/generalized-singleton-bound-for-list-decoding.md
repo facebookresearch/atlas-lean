@@ -1,7 +1,7 @@
 # Generalized Singleton bound for list decoding (Shangguan-Tamo)
 
 Let $C \subseteq \Sigma^n$ with $|\Sigma| = q$, let $L \ge 1$ be an integer, and suppose $C$ is $(\rho, L)$-list decodable, i.e. every Hamming ball of radius $\rho n$ contains at most $L$ codewords. Put $e = \lfloor \rho n \rfloor$ and $a = \lfloor (L+1)e/L \rfloor$, and assume the nontrivial regime $a \le n$. Then
-Assume a nonempty alphabet, an integer radius $e \ge 0$, and $\rho \ge 0$ for the rate bound.
+if $\Sigma$ is nonempty and $e \ge 0$,
 
 $$
 |C| \le L\, q^{\,n - a} .
