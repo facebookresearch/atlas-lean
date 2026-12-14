@@ -20,6 +20,7 @@ Work in the setting of [regularized M-estimation in the proportional regime](reg
 ## Proof depends on
 
 - [Scalarization of the auxiliary optimization of a regularized M-estimator](m-estimator-auxiliary-scalarization.md): convexity and concavity of $\mathcal{R}_n$
+- [L² weak law of large numbers](../../../Probability/laws-of-large-numbers/l2-weak-law-of-large-numbers/l2-weak-law.md): $\|h\|_2^2/n \to 1$ in probability
 
 ## Proof sketch
 
