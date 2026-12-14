@@ -302,11 +302,10 @@ context $[Q, Q, R]$; it has type $Q$. -/
 def everybodyTm : Tm LexCtx QTy := Tm.var Var.zero
 
 /-- **Lexical term of someone.**
-Over the base types $e$ (entities) and $t$ (truth values), write $P = e \to t$,
-$Q = (e \to t) \to t$ and $R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types
-$t$, $Q$, $Q$, $R$, $P$ and $P$. The lexical term of someone is the variable in slot $1$ of the
-context $[Q, Q, R]$; it has type $Q$, the same type as the term of everybody, but it is a different
-variable. -/
+Over the base types $e$ (entities) and $t$ (truth values), write $P = e \to t$, $Q = (e \to t) \to
+t$ and $R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types $t$, $Q$, $Q$,
+$R$, $P$ and $P$. The lexical term of someone is the variable in slot $1$ of the context $[Q, Q,
+R]$; it has type $Q$. -/
 def someoneTm : Tm LexCtx QTy := Tm.var (Var.succ Var.zero)
 
 /-- **Lexical term of admires.**
@@ -323,8 +322,7 @@ Every valid derivation tree of the seven-rule fragment is compiled, by structura
 tree, to a simply typed term in the lexical context whose type is the semantic type of the tree's
 root category, using exactly the seven semantic actions of the fragment: the three lexical leaves
 ("everybody" as a subject, "someone" as an object, "admires" as a transitive verb) and the four
-combination rules. An invalid tree has no validity proof, so no term is assigned to it, and the
-result does not depend on which validity proof is used. -/
+combination rules. An invalid tree has no validity proof, so no term is assigned to it. -/
 def compile : (tr : PDerivTree Cat Token) → IsValidTree Token g tr →
     Tm LexCtx (catTy tr.rootOf)
   | .leaf A a, h => by
@@ -570,8 +568,7 @@ theorem compile_leaf_admires
 /-- **The surface-scope parse.**
 The surface parse of "everybody admires someone" in the seven-rule fragment is the derivation tree
 that combines the transitive verb "admires" with the object "someone" into a verb phrase VP, and
-then combines the subject "everybody" with that verb phrase into a sentence S. Its meaning is
-$\mathrm{everybody}(\lambda x.\ \mathrm{someone}(\lambda y.\ \mathrm{admires}\ x\ y))$. -/
+then combines the subject "everybody" with that verb phrase into a sentence S. -/
 def surfaceTree : PDerivTree Cat Token :=
   PDerivTree.node catS catSubj catVP
     (PDerivTree.leaf catSubj everybodyTok)
@@ -581,9 +578,8 @@ def surfaceTree : PDerivTree Cat Token :=
 /-- **The inverse-scope parse.**
 The inverse parse of "everybody admires someone" in the seven-rule fragment is the derivation tree
 that combines the subject "everybody" with the transitive verb "admires" into a sentence missing its
-object (SP), and then combines that with the object "someone" into a sentence S. Its meaning is
-$\mathrm{someone}(\lambda y.\ \mathrm{everybody}(\lambda x.\ \mathrm{admires}\ x\ y))$. This
-bracketing is a deliberately artificial scope alternative, not a claim about English syntax. -/
+object (SP), and then combines that with the object "someone" into a sentence S. This bracketing is
+a deliberately artificial scope alternative, not a claim about English syntax. -/
 def inverseTree : PDerivTree Cat Token :=
   PDerivTree.node catS catSP catObj
     (PDerivTree.node catSP catSubj catTV

@@ -7,5 +7,4 @@ $$\mathrm{first}_1(a w') = a, \qquad \mathrm{first}_1(\varepsilon) = \text{end o
 
 ## Sources
 
-- A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and Tools*, 2nd ed., Chapter 4.
 - Aho, Lam, Sethi, and Ullman, Compilers: Principles, Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On the translation of languages from left to right", Information and Control 8 (1965), 607-639.

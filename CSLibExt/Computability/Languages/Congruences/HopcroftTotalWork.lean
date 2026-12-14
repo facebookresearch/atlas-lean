@@ -31,14 +31,13 @@ loop with fuel $|\Sigma|(n + 1)$ from the initial partition and the initial wait
 
 $$C\,|\Sigma|\,(n + 1)\,(\lfloor \log_2 (n + 1) \rfloor + 1).$$
 
-The constant $C$ is absolute: it depends neither on $M$ nor on $\Sigma$. The predecessor-work bound
-for the complete Hopcroft run gives this statement with $C = 2$.
+The constant $C$ is absolute: it depends neither on $M$ nor on $\Sigma$.
 
-Sources:
-- J. E. Hopcroft, "An $n \log n$ algorithm for minimizing states in a finite automaton", in *Theory
-  of Machines and Computations*, Academic Press, 1971, 189–196.
-- J. Berstel, L. Boasson, O. Carton and I. Fagnot, "Minimization of automata", 2010, arXiv:1010.5318
-  (the counting argument). -/
+The algorithm is from J. E. Hopcroft, *An n log n algorithm for minimizing states in a
+finite automaton*, in *Theory of Machines and Computations*, Academic Press, 1971,
+pp. 189–196. For the smaller-half counting argument see J. Berstel, L. Boasson,
+O. Carton and I. Fagnot, *Minimization of automata*, 2010, arXiv:1010.5318,
+Section 5.3, Proposition 5.3. -/
 public theorem hopcroft_total_work :
   ∃ C : ℕ, ∀ (α σ : Type) [Fintype α] [FinEnum α] [Fintype σ] [DecidableEq σ]
     (M : DFA α σ) [DecidablePred (· ∈ M.accept)],
