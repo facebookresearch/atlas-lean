@@ -13,7 +13,7 @@ Let $M$ be an $n$-manifold (a Hausdorff space in which every point has an open n
 
 - [An R-orientation is a continuous section of $M_R \to M$ with generator values](orientation-is-section.md)
 - [Local homology of a topological $n$-manifold $M$ at a point: $H_n(M, M - \{x\}; R)$ is a free $R$-module of rank one for every $x \in M$ and every commutative ring $R$ with identity](manifold-local-homology-rank-one.md)
-- [For a pair of spaces $(X, A)$, an abelian group $G$ and every $n$, $0 \to H_n(X, A) \otimes G \to H_n(X, A; G) \to \mathrm{Tor}(H_{n-1}(X, A), G) \to 0$ is a natural split short exact sequence](universal-coefficient-homology-pairs.md)
+- [Universal coefficient theorem for homology of pairs](universal-coefficient-homology-pairs.md)
 
 ## Sources
 

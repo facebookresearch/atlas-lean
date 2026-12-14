@@ -1,6 +1,6 @@
-# For a pair of spaces $(X, A)$, an abelian group $G$ and every $n$, $0 \to H_n(X, A) \otimes G \to H_n(X, A; G) \to \mathrm{Tor}(H_{n-1}(X, A), G) \to 0$ is a natural split short exact sequence
+# Universal coefficient theorem for homology of pairs
 
-Let $(X, A)$ be a pair of spaces, let $G$ be an [abelian group](../../../GroupTheory/group-basics/abelian-group.md), and let $n$ be an integer. Let $H_n(X, A)$ denote integral homology, $H_n(X, A; G)$ homology with coefficients in $G$, $\otimes$ the tensor product of abelian groups, and $\mathrm{Tor}(H, G)$ the Tor group functorially associated to abelian groups $H$ and $G$. Then
+Let $(X, A)$ be a pair of spaces, let $G$ be an [abelian group](../../../GroupTheory/group-basics/abelian-group.md), and let $n$ be an integer. Let $H_n(X, A)$ denote integral [relative singular homology](../homology-cohomology/singular-homology/relative-homology.md), $H_n(X, A; G)$ [relative singular homology with coefficients](../homology-cohomology/singular-homology/relative-homology-with-coefficients.md) in $G$, $\otimes$ the tensor product of abelian groups, and $\mathrm{Tor}(H, G)$ the Tor group functorially associated to abelian groups $H$ and $G$. Then
 
 $$0 \to H_n(X, A) \otimes G \to H_n(X, A; G) \to \mathrm{Tor}(H_{n-1}(X, A), G) \to 0$$
 
@@ -9,6 +9,8 @@ is a split short exact sequence for every $n$, natural with respect to maps $(X,
 ## Depends on
 
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
+- [Relative singular homology of a pair of spaces](../homology-cohomology/singular-homology/relative-homology.md)
+- [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](../homology-cohomology/singular-homology/relative-homology-with-coefficients.md)
 
 ## Expansion
 
