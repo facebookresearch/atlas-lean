@@ -104,9 +104,7 @@ In that framework an automaton $M$ is minimal for $L$ when it recognizes $L$ and
 where $Q$ is the set of states of $M$, $N_L$ is the set of Nerode classes of $L$, and $|S|$ denotes
 the number of elements of a set $S$ as a natural number, taken to be $0$ when $S$ is infinite. This
 cardinality-based predicate asks only for equal counts; it does not provide a bijection between
-states and Nerode classes. Because of the convention for infinite sets, it also holds for an
-automaton with infinitely many states that recognizes a language with infinitely many Nerode
-classes.
+states and Nerode classes.
 
 Let $M$ be a deterministic automaton with finitely many states that, viewed in the general
 framework, is minimal for the language $L(M)$ it accepts. Then there is exactly one bijection $e$

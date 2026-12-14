@@ -180,8 +180,7 @@ theorem minimizedDFA_stateSeparated (M : DFA Symbol State) :
 
 /-- **The Nerode automaton is state-separated.**
 For every language $L$, the Nerode automaton of $L$ is state-separated: distinct states accept
-distinct languages. It is the residual automaton of $L$ with its states renamed
-(`Cslib.Automata.DA.FinAcc.reindex_nerodeCongruenceDA`). -/
+distinct languages. -/
 theorem nerodeCongruenceDA_stateSeparated {Alpha : Type} (l : Language Alpha) :
     StateSeparated (Cslib.Automata.DA.FinAcc.toDFA l.NerodeCongruenceDA) := by
   have h := toDFA_stateSeparated l
@@ -208,9 +207,8 @@ theorem nerodeCongruenceDA_accepts {Alpha : Type} (l : Language Alpha) :
 /-- **Transporting the isomorphism along an equality of languages.**
 For languages $L_1 = L_2$, a deterministic automaton $M$ and a monoid isomorphism from the syntactic
 monoid of $L_1$ to the transition monoid of $M$, the transported isomorphism is the corresponding
-isomorphism from the syntactic monoid of $L_2$ to the transition monoid of $M$. It sends the
-syntactic class of a word to the same transition as the original. No finiteness of the states is
-assumed. -/
+isomorphism from the syntactic monoid of $L_2$ to the transition monoid of $M$. No finiteness of the
+states is assumed. -/
 noncomputable def syntacticMonoidEquivTransport {Symbol : Type u}
     {L₁ L₂ : Language Symbol} {M : DFA Symbol State} (h : L₁ = L₂)
     (e : SyntacticMonoid L₁ ≃* TransitionMonoid M) : SyntacticMonoid L₂ ≃* TransitionMonoid M :=

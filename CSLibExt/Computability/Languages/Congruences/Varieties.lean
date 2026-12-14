@@ -117,7 +117,9 @@ aperiodic.
 
 Source: S. Eilenberg, *Automata, Languages, and Machines*, Vol. B, Academic Press, 1976, Chapter V,
 Example 3.3 (for finite monoids: the aperiodic monoids form a variety, closed under quotients); the
-statement here also applies to infinite monoids. -/
+statement here also applies to infinite monoids.
+
+Source: Pin, "Mathematical Foundations of Automata Theory", Proposition IV.3.4. -/
 theorem IsAperiodic.of_surjective {M N : Type*} [Monoid M] [Monoid N]
     (hM : IsAperiodic M) (f : M →* N) (hf : Function.Surjective f) : IsAperiodic N := by
   intro y
@@ -261,7 +263,10 @@ finite union and concatenation, is regular.
 
 Source: M. Sipser, *Introduction to the Theory of Computation*, 3rd ed., Theorems 1.25 and 1.26
 (closure of the regular languages under union and concatenation) and Exercise 1.14(a) (closure under
-complement); regularity of the star-free languages follows by induction on their construction. -/
+complement); regularity of the star-free languages follows by induction on their construction.
+
+Source: Sipser, "Introduction to the Theory of Computation", 3rd ed.,
+Theorem 1.19. -/
 theorem IsStarFree.isRegular {L : Language Symbol} (h : IsStarFree L) : L.IsRegular := by
   induction h with
   | empty => exact IsRegular.zero
