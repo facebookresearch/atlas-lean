@@ -32,9 +32,12 @@ between a fresh encryption of the circuit's output and the evaluation.
 * One negligible bound serves every key pair, admitted circuit and input ciphertext at each
   parameter, so the circuit may vary with the parameter. This is the convention of
   `Cslib.Crypto.Homomorphic.Correct`.
-* Gentry also requires correctness for the class. It is a separate condition, in either of the
-  readings `Cslib.Crypto.Homomorphic.Correct` and `Cslib.Crypto.Homomorphic.FixedCircuitCorrect`,
-  and is not part of this definition.
+* Gentry also requires correctness for the class. It is not a clause of this definition, but it
+  follows from it with the same bound in the reading `Cslib.Crypto.Homomorphic.Correct`, and so in
+  `Cslib.Crypto.Homomorphic.FixedCircuitCorrect`: fresh ciphertexts always decrypt correctly
+  (`Scheme.fresh_correct`), so the ciphertexts that decrypt wrongly have probability zero under a
+  fresh encryption, and at most the total variation distance under the evaluation. The tests check
+  this.
 * The distributions are compared under the discrete σ-algebra on ciphertexts, for which the total
   variation distance of two probability mass functions is their statistical distance.
 
@@ -53,24 +56,35 @@ open Cslib.Circuits Cslib.Crypto.Framework Cslib.Crypto.Homomorphic
 
 variable {σ : Signature} {A : ℕ → Spaces σ}
 
-/-- **Statistical circuit privacy of homomorphic evaluation.** For each security parameter $n$,
-let `E n` be a public-key encryption scheme `(E n).pke` with a randomized homomorphic evaluator
-`(E n).evaluate`, and let `allowed n t` be the circuits with $t$ inputs and one output admitted
-at $n$. Then `E` is *circuit private* for `allowed` when there is a negligible $\varepsilon$ such
-that, for every $n$, every key pair $(pk,sk)$ in the support of `(E n).pke.gen`, every $t$, every
-circuit $C$ in `allowed n t`, every messages $\pi_1,\dots,\pi_t$ and every ciphertexts
-$\psi_1,\dots,\psi_t$ with each $\psi_i$ in the support of the encryption of $\pi_i$ under $pk$,
-the total variation distance between the encryption of $C(\pi_1,\dots,\pi_t)$ under $pk$ and the
-evaluation of $C$ on $(\psi_1,\dots,\psi_t)$ under $pk$ is at most $\varepsilon(n)$.
+/-- **Statistical circuit privacy of homomorphic evaluation.** Fix a signature of gates. For each
+security parameter $n \in \mathbb N$, fix sets of messages, secret keys and ciphertexts and an
+interpretation of each gate as an operation on messages, and let $E_n$ be a homomorphic encryption
+scheme over them: a public-key encryption scheme, with a set of public keys, a key generation
+that is a probability distribution on key pairs $(pk,sk)$, a randomized encryption and a
+decryption that returns a message or rejects, in which every fresh encryption of a message
+decrypts to that message; together with a randomized evaluator that sends a public key $pk$, a
+circuit $C$ with $t$ inputs and one output and ciphertexts $\psi_1,\dots,\psi_t$ to a probability
+distribution $\mathrm{Eval}_n(pk,C,\psi_1,\dots,\psi_t)$ on ciphertexts. For each $t$, let
+$\mathcal C_{n,t}$ be a set of circuits with $t$ inputs and one output, those admitted at $n$.
+Then $E$ is *circuit private* for $\mathcal C$ when there is a function
+$\varepsilon : \mathbb N \to \mathbb R$ such that, for every natural number $k$,
+$\varepsilon(n) \le n^{-k}$ for all large $n$, and such that, for every $n$, every key pair
+$(pk,sk)$ that key generation of $E_n$ can output, every $t$, every circuit
+$C \in \mathcal C_{n,t}$, all messages $\pi_1,\dots,\pi_t$ and all ciphertexts
+$\psi_1,\dots,\psi_t$ with each $\psi_i$ a possible encryption of $\pi_i$ under $pk$, the total
+variation distance between the encryption of $C(\pi_1,\dots,\pi_t)$ under $pk$ and
+$\mathrm{Eval}_n(pk,C,\psi_1,\dots,\psi_t)$ is at most $\varepsilon(n)$. Here
+$C(\pi_1,\dots,\pi_t)$ is the message at the output of $C$ when its inputs carry
+$\pi_1,\dots,\pi_t$ and each gate applies its operation on messages.
 
 The key pair, the circuit and the input ciphertexts are fixed; the distributions are over the coins
-of encryption and evaluation only. One negligible bound serves every key pair, admitted circuit and
-input ciphertext at each $n$. The total variation distance is taken over all sets of ciphertexts,
-so it is the statistical distance. Correctness of evaluation, which Gentry also requires, is not
-part of this definition.
+of encryption and evaluation only. One bound $\varepsilon$ serves every key pair, admitted circuit
+and input ciphertext at each $n$. The total variation distance of two distributions $P$ and $Q$
+on ciphertexts is $\sup_B |P(B) - Q(B)|$ over all sets $B$ of ciphertexts, their statistical
+distance.
 
 Source: [C. Gentry, *A Fully Homomorphic Encryption Scheme* (Definition 2.1.6,
-p. 29)][gentry2009thesis]. -/
+p. 29)][gentry2009thesis], stated there together with correctness of evaluation. -/
 def CircuitPrivate (E : (n : ℕ) → Scheme (A n)) (allowed : ℕ → (t : ℕ) → Set (Circuit σ t 1)) :
     Prop :=
   ∃ ε : ℕ → ℝ, NegligibleAdv ε ∧ ∀ n, ∀ kp ∈ (E n).pke.gen.support, ∀ t, ∀ c ∈ allowed n t,

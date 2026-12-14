@@ -20,7 +20,9 @@ import Mathlib.Tactic.NormNum
 Messages are bits, and a fresh ciphertext of `m` is `(m, b)` for a uniform bit `b`; decryption
 returns the first coordinate. Two evaluators compute the circuit on the first coordinates:
 * the one that tags the result with a fresh uniform bit is circuit private for all circuits;
-* the one that tags it with `false` is correct but not circuit private.
+* the one that tags it with `false` is not circuit private.
+
+Circuit privacy also implies main's uniform correctness with the same bound.
 -/
 
 namespace CSLibExtTest.Crypto.PPML.CircuitPrivacy
@@ -74,9 +76,9 @@ theorem circuitPrivate_rerandomized :
   simp only [scheme, h]
   exact (totalVariationDist_self).le
 
-/-- Tagging the result with `false` leaves evaluation correct but not circuit private: on the
-identity circuit, a fresh encryption takes the tag `true` with probability `1/2` and the
-evaluation never does, so the total variation distance is at least `1/2` at every parameter. -/
+/-- Tagging the result with `false` is not circuit private: on the identity circuit, a fresh
+encryption takes the tag `true` with probability `1/2` and the evaluation never does, so the
+total variation distance is at least `1/2` at every parameter. -/
 theorem not_circuitPrivate_constantTag :
     ¬ CircuitPrivate (A := fun _ => bits)
       (fun _ => scheme fun _ c x =>
@@ -112,5 +114,42 @@ theorem not_circuitPrivate_constantTag :
   have h3 : (3 : ℝ) ≤ (max N 3 : ℕ) := by exact_mod_cast le_max_right N 3
   rw [pow_one, le_div_iff₀ (by linarith)] at this
   linarith
+
+/-- Statistical circuit privacy implies uniform correctness with the same bound. Fresh
+encryptions always decrypt correctly, so the ciphertexts that decrypt to a wrong message have
+probability zero under a fresh encryption, and at most the total variation distance under the
+evaluation. -/
+theorem correct_of_circuitPrivate {σ : Signature} {A : ℕ → Spaces σ}
+    (E : (n : ℕ) → Scheme (A n)) (allowed : ℕ → (t : ℕ) → Set (Circuit σ t 1))
+    (h : CircuitPrivate E allowed) : Correct E allowed := by
+  obtain ⟨ε, hε, h⟩ := h
+  refine ⟨ε, hε, fun n t c hc => ?_⟩
+  unfold EvaluationErrorAtMost
+  intro kp hkp m x hx
+  have hd := h n kp hkp t c hc m x hx
+  let _ : MeasurableSpace (A n).Ciphertext := ⊤
+  set B : Set (A n).Ciphertext :=
+    {y | (E n).pke.dec kp.2 y ≠ some (c.eval (A n).gates m 0)} with hBdef
+  have hB := MathlibExt.InformationTheory.MeasurePinsker.abs_sub_le_totalVariationDist
+    (μ := ((E n).pke.enc kp.1 (c.eval (A n).gates m 0)).toMeasure)
+    (ν := ((E n).evaluate kp.1 c x).toMeasure) (B := B) MeasurableSpace.measurableSet_top
+  have h0 : ((E n).pke.enc kp.1 (c.eval (A n).gates m 0)).toMeasure.real B = 0 := by
+    rw [measureReal_def,
+      PMF.toMeasure_apply_eq_toOuterMeasure_apply _ MeasurableSpace.measurableSet_top]
+    have : ((E n).pke.enc kp.1 (c.eval (A n).gates m 0)).toOuterMeasure B = 0 := by
+      rw [PMF.toOuterMeasure_apply_eq_zero_iff, Set.disjoint_left]
+      intro y hy hyB
+      exact hyB ((E n).fresh_correct kp hkp _ y hy)
+    simp [this]
+  have key : ((E n).evaluate kp.1 c x).toMeasure.real B ≤ ε n := by
+    rw [h0, zero_sub, abs_neg] at hB
+    exact (le_abs_self _).trans (hB.trans hd)
+  refine le_trans (le_of_eq ?_) key
+  rw [winProb, measureReal_def,
+    PMF.toMeasure_apply_eq_toOuterMeasure_apply _ MeasurableSpace.measurableSet_top,
+    ← PMF.toOuterMeasure_apply_singleton, PMF.toOuterMeasure_map_apply]
+  congr 2
+  ext y
+  simp [hBdef]
 
 end CSLibExtTest.Crypto.PPML.CircuitPrivacy

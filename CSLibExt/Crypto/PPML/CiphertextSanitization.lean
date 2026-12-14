@@ -56,27 +56,33 @@ open Cslib.Crypto.Framework MathlibExt.Probability.TotalVariationDistance
 
 variable {M PK SK C : ℕ → Type*}
 
-/-- **Ciphertext sanitization.** For each security parameter $n$, let `S n` be a public-key
-encryption scheme, with key generation `(S n).gen` and decryption `(S n).dec`, which may reject,
-and let `sanitize n pk` be a randomized map on ciphertexts for each public key `pk`. Then
-`sanitize` is a *sanitization algorithm* for `S` when it is
+/-- **Ciphertext sanitization.** For each security parameter $n \in \mathbb N$, let $S_n$ be a
+public-key encryption scheme with sets of messages, public keys, secret keys and ciphertexts that
+may depend on $n$: a key generation $\mathrm{Gen}_n$, which is a probability distribution on key
+pairs $(pk,sk)$; a randomized encryption, which sends a public key and a message to a probability
+distribution on ciphertexts; and a decryption $\mathrm{Dec}_n(sk,c)$, which returns a message or
+rejects the ciphertext $c$. For each public key $pk$ and each ciphertext $c$, let
+$\mathrm{San}_n(pk,c)$ be a probability distribution on ciphertexts. Then $\mathrm{San}$ is a
+*sanitization algorithm* for $S$ when it is
 
-* *message-preserving*: there is a negligible $\nu$ such that, for every $n$, with probability at
-  least $1-\nu(n)$ over the key pair $(pk,sk)$ drawn from `(S n).gen`, every ciphertext $c$ that
-  decrypts under $sk$ to a message $m$ is sent by `sanitize n pk` only to ciphertexts that decrypt
-  under $sk$ to $m$; and
+* *message-preserving*: there is a function $\nu : \mathbb N \to \mathbb R$ such that, for every
+  natural number $k$, $\nu(n) \le n^{-k}$ for all large $n$, and such that, for every $n$, with
+  probability at least $1-\nu(n)$ over the key pair $(pk,sk)$ drawn from $\mathrm{Gen}_n$, every
+  ciphertext $c$ with $\mathrm{Dec}_n(sk,c) = m$ for a message $m$ is sent by
+  $\mathrm{San}_n(pk,\cdot)$ only to ciphertexts $c'$ with $\mathrm{Dec}_n(sk,c') = m$; and
 * *statistically sanitizing*: for every $n$, with probability at least $1-2^{-n}$ over the key
-  pair $(pk,sk)$ drawn from `(S n).gen`, any two ciphertexts $c$ and $c'$ that decrypt under $sk$
-  to the same message are sent by `sanitize n pk` to distributions at total variation distance at
-  most $2^{-n}$, for that fixed key pair.
+  pair $(pk,sk)$ drawn from $\mathrm{Gen}_n$, any two ciphertexts $c$ and $c'$ that decrypt under
+  $sk$ to the same message have $\mathrm{San}_n(pk,c)$ and $\mathrm{San}_n(pk,c')$ at total
+  variation distance at most $2^{-n}$, for that fixed key pair.
 
-The total variation distance is taken over all sets of ciphertexts, so it is the statistical
-distance. The bound $2^{-n}$ is concrete, for each key pair and each $n$; it is not an asymptotic
-indistinguishability. Ciphertexts that decrypt to no message are unconstrained, and running time
-is not modeled.
+The total variation distance of two distributions $P$ and $Q$ on ciphertexts is
+$\sup_B |P(B) - Q(B)|$ over all sets $B$ of ciphertexts, their statistical distance. The bound
+$2^{-n}$ is concrete, for each key pair and each $n$; it is not an asymptotic
+indistinguishability. Ciphertexts that decrypt to no message are unconstrained.
 
 Source: [L. Ducas and D. Stehlé, *Sanitization of FHE Ciphertexts* (§3,
-Definition 3.1)][ducas2016sanitization]. -/
+Definition 3.1)][ducas2016sanitization], stated there for polynomial-time sanitizers and for
+schemes in which every ciphertext decrypts to a message. -/
 def IsSanitizer (S : (n : ℕ) → PKEScheme (M n) (PK n) (SK n) (C n))
     (sanitize : (n : ℕ) → PK n → C n → PMF (C n)) : Prop :=
   (∃ ν : ℕ → ℝ, NegligibleAdv ν ∧ ∀ n, 1 - ν n ≤ ((S n).gen.toOuterMeasure
