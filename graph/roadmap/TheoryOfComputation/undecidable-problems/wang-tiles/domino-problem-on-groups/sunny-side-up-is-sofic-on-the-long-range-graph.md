@@ -4,7 +4,7 @@ A tileset on the long range graph has exactly the colorings marking the origin, 
 of its tilings.
 
 Let $\Gamma$ be the [long range graph](long-range-graph.md), and let the
-[sunny-side-up and soficity](domino-problem-on-schreier-graphs.md) be as defined there.
+[sunny-side-up and soficity](sunny-side-up-and-soficity.md) be as defined there.
 
 **Proposition (Bartholdi).** The sunny-side-up $S_0$ at the origin is sofic on $\Gamma$: there are a tileset
 $\Theta$ on $\Gamma$ and a map $\pi$ from its colors to $\{0, 1\}$ whose projections $\pi \circ \tau$ of the tilings

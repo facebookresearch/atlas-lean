@@ -34,9 +34,12 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statements above. It proves that the pattern formulation of the domino problem is
-equivalent to the one by tilesets (Lemma 2.1), and notes that $X_\Theta$ is a closed subspace of $B^X$ for the
-product topology, invariant under the automorphism group of the graph.
+The source's claims beyond the statement above, quoted from Section 2 of arXiv:2011.02735v1.
+
+"Lemma 2.1. The pattern formulation of the domino problem is equivalent to the original one."
+
+Of the space of tilings: "It is a closed subspace of $B^V$ for the product topology. It is also invariant under
+the automorphism group of $\Gamma$, so is a 'Aut$(\Gamma)$-flow of finite type'." 
 
 ## Sources
 
