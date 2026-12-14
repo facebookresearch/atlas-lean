@@ -7,9 +7,10 @@ Fix $m\in\mathbb R$ and a small $\varepsilon>0$; this $\varepsilon$ is the regul
 For a mollification scale $\delta>0$, let $Z_\delta$ solve
 
 $$
-(\partial_t-\Delta)Z_\delta=\xi_\delta,
-\qquad Z_\delta(0)=0.
+(\partial_t-\Delta)Z_\delta=\xi_\delta.
 $$
+
+Assume that $Z_\delta(0)$ is independent of the future noise, has zero spatial mean, and has the centered stationary Gaussian law of the massless heat equation in every nonzero Fourier mode.
 
 Let $C_\delta^{(i)}:=c_i^\delta$ be the same two renormalization constants denoted $c_i^\delta$ on the local well-posedness page. Define
 
@@ -85,7 +86,7 @@ $$
 (\partial_t-\Delta)w=G(v,w)+cv,
 $$
 
-with prescribed $(v_0,w_0)$. These are Mourrat and Weber's equations (1.22)–(1.23), using the commutator (1.14). Their Theorem 2.1 gives a unique maximal solution on $[0,T^*)$ for a maximal time $T^*\in(0,1]$. The source verifies on the regularized system that changing $c$ changes $v$ and $w$ but not their sum, and hence does not change $X=Z-Y+v+w$.
+with prescribed $(v_0,w_0)$. These are Mourrat and Weber's equations (1.22)–(1.23), using the commutator (1.14). Their Theorem 2.1 gives a unique maximal solution on $[0,T^*)$ for a maximal time $T^*\in(0,1]$.
 
 **Theorem (Mourrat–Weber global existence and a priori bound, Theorem 1.1).** Let $p\ge24$ and let $\varepsilon>0$ be sufficiently small. There is a constant $c_0<\infty$ depending only on $p$, and there are constants $C,q<\infty$ depending on $p$, $\varepsilon$, and the fixed mass $m$, such that the following holds. If $c=c_0K^{30p}$, $v_0=0$, and $w_0\in B^{-3/5}_{\infty,\infty}$, then the system has a unique solution on $[0,1]$ in Mourrat and Weber's time-weighted paracontrolled solution class. For every $0<t\le1$,
 
