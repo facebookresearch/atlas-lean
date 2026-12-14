@@ -1,23 +1,20 @@
 # The variance coefficient for supercritical component counts is positive
 
-Let $h(z)=\sum_{j\ge0}h_jz^j$ have nonnegative real coefficients, positive radius of convergence, $h(0)=0$, and aperiodic support. Take $a>0$ inside its disk of convergence and $R>0$ with $h(a)=R$. Define
+Let $q(t)=\sum_{j\ge1}q_jt^j$ be the probability generating function of a random variable supported by $\mathbb Z_{\ge1}$, analytic at $1$ and nondegenerate, $v(q)>0$. Let $\rho(u)$ be the analytic solution near $u=1$ of $q(\rho(u))=1/u$ with $\rho(1)=1$, and set $B(u)=1/\rho(u)$. With $\mu=m(q)$ and $\sigma^2=v(q)$,
 
-$$q(t)=\frac{h(at)}{R}.$$
+$$B(u)=1+\frac{u-1}{\mu}+\frac{q''(1)+2\mu-2\mu^2}{2\mu^3}(u-1)^2+O\bigl((u-1)^3\bigr),$$
 
-Then $q$ is the nondegenerate probability generating function of a positive integer-valued random variable. Let $b(u)$ be the analytic solution near $u=1$ of $u h(b(u))=R$ with $b(1)=a$, and set $B(u)=a/b(u)$. If $\mu=m(q)$ and $\sigma^2=v(q)$, then
-
-$$m(B)=\frac1\mu,\qquad v(B)=\frac{\sigma^2}{\mu^3}>0.$$
+so that $m(B)=1/\mu$ and $v(B)=\sigma^2/\mu^3>0$.
 
 ## Depends on
 
-- [Span and period of a coefficient support](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/support-span.md)
 - [Probability generating function](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf.md)
 - [Logarithmic mean and variance coefficients](analytic-mean-and-variance.md)
 
 ## Proof depends on
 
-- [The pole of a supercritical composition moves analytically](supercritical-composition-moving-pole.md)
+None.
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IV.6.1, Definition IV.5, p. 266; §IX.6, Proposition IX.7 and its component-count formula, pp. 652–653; Example IX.11 and its dual probability-generating-function calculation, p. 655](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.6, Example IX.11, p. 655: the dual BGF $1/(1-ug(z))$, the expansion of $1/\rho(u)$, and $V(X_n)\sim n\sigma^2/\mu^3$, which checks the variability condition](https://ac.cs.princeton.edu/home/AC.pdf).

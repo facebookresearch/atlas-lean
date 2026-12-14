@@ -27,4 +27,4 @@ for some $K>1$ as $n\to\infty$.
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.6, Proposition IX.6 and proof, Eq. (34) and the uniform coefficient estimate, pp. 650–652; §IV.7.1, Lemma IV.2, p. 275; §IV.6.1, Lemma IV.1 and its equality case, pp. 266–267](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.6, the proof of Proposition IX.6, pp. 651–652, which proves each clause, including Eq. (34) and the uniform coefficient estimate; §IV.7.1, Lemma IV.2, p. 275; §IV.6.1, Lemma IV.1 and its equality case, pp. 266–267](https://ac.cs.princeton.edu/home/AC.pdf).
