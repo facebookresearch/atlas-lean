@@ -20,6 +20,6 @@ Separate the bound in generic position and the step that extends it to configura
 
 ## Sources
 
-- [Comparator statement: `OAI.PlanarHalving.power_bounds`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HalvingLines.lean#L45-L53)
+- [Claimed statement: `OAI.PlanarHalving.power_bounds`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HalvingLines.lean#L45-L53)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/183.md)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/HalvingLines/Main.lean)
