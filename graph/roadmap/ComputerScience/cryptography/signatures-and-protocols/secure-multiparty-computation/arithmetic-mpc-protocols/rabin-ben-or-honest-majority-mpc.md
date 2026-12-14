@@ -6,7 +6,7 @@ Assuming pairwise private channels and a broadcast channel, unconditional (infor
 
 ## Depends on
 
-The definition of statistical active multiparty computation security with guaranteed output delivery is a statement prerequisite still to be supplied, as listed below.
+None: the statement defines statistical active security with guaranteed output delivery inline.
 
 ## Proof depends on
 

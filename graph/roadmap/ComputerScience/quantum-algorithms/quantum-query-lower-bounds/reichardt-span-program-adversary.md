@@ -2,7 +2,7 @@
 
 The general (negative-weight) adversary bound—and equivalently the minimum witness size of a span program—characterizes the bounded-error quantum query complexity of every total or partial Boolean function up to a universal constant factor.
 
-**Theorem (Reichardt, 2009/2011; Lee, Mittal, Reichardt, Špalek, and Szegedy, 2011).** Let $f : D \to \{0, 1\}$ be a total or partial Boolean function on a nonempty domain $D \subseteq \{0, 1\}^n$. Let $Q_{1/3}(f)$ denote its bounded-error quantum query complexity, and let $\mathrm{Adv}^{\pm}(f)$ denote its general (negative-weight) adversary bound , defined to be $0$ if $f$ is constant on $D$, and otherwise
+**Theorem (Reichardt, 2009/2011; Lee, Mittal, Reichardt, Špalek, and Szegedy, 2011).** Let $f : D \to \{0, 1\}$ be a total or partial Boolean function on a nonempty domain $D \subseteq \{0, 1\}^n$. Let $Q_{1/3}(f)$ denote its bounded-error quantum query complexity, and let $\mathrm{Adv}^{\pm}(f)$ denote its general (negative-weight) adversary bound, defined to be $0$ if $f$ is constant on $D$, and otherwise
 
 $$
 \mathrm{Adv}^{\pm}(f) = \max_{\Gamma} \frac{\|\Gamma\|}{\max_{i \in [n]} \|\Gamma \circ \Delta_i\|},
@@ -30,7 +30,7 @@ up to universal multiplicative constants independent of $n$ and $f$.
 
 ## Expansion
 
-Add a planned definition page for span programs and optimal witness size $\mathrm{wsize}(f)$. Combine: (1) the lower bound $Q_\varepsilon(f) = \Omega(\mathrm{Adv}^{\pm}(f))$ ; (2) strong SDP duality equating $\mathrm{Adv}^{\pm}(f)$ with $\mathrm{wsize}(f)$ for canonical span programs; and (3) Reichardt's phase-estimation quantum walk ([quantum phase estimation](../quantum-phase-estimation.md), [Szegedy spectral mapping](../../../QuantumInformation/quantum-operations/quantum-walks-linear-systems-and-adiabatic-evolution/szegedy-spectral-mapping-theorem.md), [amplitude amplification](../amplitude-amplification.md)) on the bipartite reflection graph of an optimal span program evaluating $f$ with bounded error in $O(\mathrm{wsize}(f))$ quantum queries via the effective spectral gap lemma.
+Add a planned definition page for span programs and optimal witness size $\mathrm{wsize}(f)$. Combine: (1) the lower bound $Q_\varepsilon(f) = \Omega(\mathrm{Adv}^{\pm}(f))$; (2) strong SDP duality equating $\mathrm{Adv}^{\pm}(f)$ with $\mathrm{wsize}(f)$ for canonical span programs; and (3) Reichardt's phase-estimation quantum walk ([quantum phase estimation](../quantum-phase-estimation.md), [Szegedy spectral mapping](../../../QuantumInformation/quantum-operations/quantum-walks-linear-systems-and-adiabatic-evolution/szegedy-spectral-mapping-theorem.md), [amplitude amplification](../amplitude-amplification.md)) on the bipartite reflection graph of an optimal span program evaluating $f$ with bounded error in $O(\mathrm{wsize}(f))$ quantum queries via the effective spectral gap lemma.
 
 ## Sources
 
