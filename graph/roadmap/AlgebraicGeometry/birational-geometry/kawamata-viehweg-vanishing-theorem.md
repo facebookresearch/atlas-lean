@@ -94,7 +94,9 @@ singularities, which is shown with desingularizations of them.
   (page numbers of the electronic version): Corollary 5.12 c) and d), pp. 48–49, with its proof, pp.
   51–52 (induction on $\dim X$); Claim 5.13 and its proof, pp. 49–51; Properties 5.4 d), p. 44;
   Lemma 5.8 a), p. 47; Theorem 5.1, pp. 42–43.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses this result in a specialised form, the case $D = 0$ of a nef and big line bundle over an
   algebraically closed field, as `GlobalTheory.Published.KawamataViehweg`.

@@ -1,4 +1,4 @@
-# $n - 2$ passes of $SC_{(123)}$ sort every permutation, and $n - 3$ do not
+# $n - 2$ passes of $SC_{[123]}$ sort every permutation, and $n - 3$ do not
 
 Let $n \ge 3$
 and let $SC_{[123]}^k$ be the $k$-fold iterate of the cyclic avoidance machine $SC_{[123]}$.

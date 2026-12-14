@@ -58,10 +58,7 @@ open scoped Pointwise
 /-- **Orbit-finite deterministic automata for $\mathrm{NRA} \cap \mathrm{coNRA}$ over
 $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** If a data language $L$ over `vecF2Structure` and its
 complement are both NRA-recognizable (`IsNRARecognizable`), then $L$ is accepted by an orbit-finite
-deterministic nominal automaton (`OrbitFiniteDA VecF2Aut VecF2 S Q`). Klin, Lasota and Toruńczyk
-(FoSSaCS 2021, §9) conjecture $\mathrm{NRA} \cap \mathrm{coNRA} = \mathrm{DRA}$ for all oligomorphic
-$\omega$-stable atoms; this theorem concerns orbit-finite deterministic automata, not deterministic
-register automata. -/
+deterministic nominal automaton (`OrbitFiniteDA VecF2Aut VecF2 S Q`). -/
 theorem exists_orbitFiniteDA_of_nra_and_coNra_vecF2.{u} {S : Type u}
     {L : Language (S × VecF2)}
     (hL : IsNRARecognizable vecF2Structure L)
@@ -1439,10 +1436,7 @@ theorem IsLinearTermDRARecognizable.compl {S : Type*} [Finite S] {L : Language (
 $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** For a finite label set $S$, a data language $L$ over
 `vecF2Structure` is recognized by a deterministic `LinearTermRA` if and only if $L$ and its
 complement are both recognized by `LinearTermRA`s with a positive number of registers and finitely
-many control states. Klin, Lasota and Toruńczyk (FoSSaCS 2021, §9) conjecture
-$\mathrm{NRA} \cap \mathrm{coNRA} = \mathrm{DRA}$ for all oligomorphic $\omega$-stable atoms; a
-`LinearTermRA` may store $r_j + x$ in a register, whereas a `RegisterAutomaton` stores only input
-letters. -/
+many control states. -/
 theorem linearTermDRA_iff_linearTermNra_and_coNra_vecF2 {S : Type*} [Finite S]
     {L : Language (S × VecF2)} :
     IsLinearTermDRARecognizable L ↔
