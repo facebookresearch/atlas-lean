@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Bucket mass identification from collision-free prefixes
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2–3.5.3, random address functions and collisions, pp. 64–67. Vadhan studies hash addresses and collisions. The first-repeat survival inversion is proved here for independent categorical addresses. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.2–3.5.3, random address functions and collisions, pp. 64–67. Vadhan studies hash addresses and collisions.
+The first-repeat survival inversion is proved here: for one weight function used at every draw
+(as for independent addresses with a common categorical law), the collision-free sums through
+the alphabet size determine the multiset of weights, and conversely; the formal statement allows
+arbitrary real weights. -/
 
 open MathlibExt.Combinatorics.BirthdaySurvivalMassInventory
 namespace BirthdaySurvivalMassInventoryTest
