@@ -14,7 +14,7 @@ $$
 \mathcal{X}_i\cong M_i\times_M\mathcal{X}
 $$
 
-over $\mathcal{X}$ and $M_i$ for every $i$. The morphism $f$ is separated, quasi-compact, and a universal homeomorphism.
+over $\mathcal{X}$ and $M_i$ for every $i$. The morphism $f$ is separated, quasi-compact, and a universal homeomorphism, meaning that for every morphism of algebraic stacks $\mathcal{Z} \to M$, the base-changed map $|\mathcal{Z} \times_M \mathcal{X}| \to |\mathcal{Z}|$ on underlying topological spaces is a homeomorphism.
 
 For an algebraically closed field $k$, let $C_k$ be the set of isomorphism classes of objects of $\mathcal{X}(k)=\operatorname{Mor}(\operatorname{Spec}k,\mathcal{X})$. Each $f_i$ induces a bijection from the set of isomorphism classes of $\mathcal{X}_i(k)$ to $M_i(k)$, and this remains true after any algebraic-space base change of $f_i$. The maps $M_i(k)\to C_k$ induced by $g_i$ give an identification
 
@@ -50,8 +50,9 @@ $$
 
 ## Expansion
 
-Establish the externally cited base-change and geometric-point lemmas and the étale-equivalence-relation criterion. Complete the verifications of base-change compatibility and commutativity in the construction of $f$, the cartesian-square argument, and the agreement and uniqueness of local categorical factorizations. Establish descent of separatedness, quasi-compactness, and the universal-homeomorphism property. These steps are required in addition to the local moduli and covering results; the geometric-point assertions above record the local bijections and overlap identification used in the source's proof.
+Establish the externally cited base-change and geometric-point lemmas and the étale-equivalence-relation criterion. Complete the verifications of base-change compatibility and commutativity in the construction of $f$, the cartesian-square argument, and the agreement and uniqueness of local categorical factorizations. Establish descent of separatedness, quasi-compactness, and the universal-homeomorphism property. These steps complete the argument beyond the local moduli and covering results; the geometric-point assertions above record the local bijections and overlap identification used in the source's proof.
 
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Section 106.13, Theorem and its proof ([Tag 0DUT](https://stacks.math.columbia.edu/tag/0DUT)).
+- The Stacks Project (commit `a04446e57ec1`), Morphisms of Stacks, definition of a universal homeomorphism ([Tag 0CI7](https://stacks.math.columbia.edu/tag/0CI7)).

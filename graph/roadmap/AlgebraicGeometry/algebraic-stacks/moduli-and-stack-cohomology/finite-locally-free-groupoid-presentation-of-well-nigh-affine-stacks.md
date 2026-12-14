@@ -5,7 +5,7 @@
 1. $\mathcal{X}$ is [well-nigh affine](well-nigh-affine-algebraic-stacks.md).
 2. There exists a groupoid scheme $(U,R,s,t,c)$, with affine schemes $U$ and $R$, source and target maps $s,t \colon R \to U$ finite locally free, and composition $c$, such that $\mathcal{X}$ is the associated quotient stack $[U/R]$.
 
-If these conditions hold, $\mathcal{X}$ is quasi-compact, quasi-Deligne–Mumford, and separated.
+If these conditions hold, $\mathcal{X}$ is quasi-compact, quasi-Deligne–Mumford, and separated. Here quasi-Deligne–Mumford means that the absolute diagonal of $\mathcal{X}$ over $\operatorname{Spec}\mathbb Z$ is locally quasi-finite.
 
 ## Depends on
 
@@ -22,3 +22,4 @@ Establish both directions of the groupoid characterization and the quasi-compact
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Section 106.13, Lemma ([Tag 0DUM](https://stacks.math.columbia.edu/tag/0DUM)).
+- The Stacks Project (commit `a04446e57ec1`), Morphisms of Stacks, definitions of a quasi-DM morphism (diagonal locally quasi-finite) and a quasi-DM stack (quasi-DM over $\operatorname{Spec}\mathbb Z$).
