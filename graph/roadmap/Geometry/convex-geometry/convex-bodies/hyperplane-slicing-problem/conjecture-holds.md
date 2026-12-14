@@ -12,4 +12,4 @@ This is Bourgain's slicing problem, recorded as a proposition in
 
 ## Sources
 
-- B. Klartag and J. Lehec, Affirmative resolution of Bourgain's slicing problem using Guan's bound, Geom. Funct. Anal. 35 (2025), no. 4, 1147–1168, <https://doi.org/10.1007/s00039-025-00718-w> (Theorem 1.1, building on Guan's bound).
+- B. Klartag and J. Lehec, Affirmative resolution of Bourgain's slicing problem using Guan's bound, Geom. Funct. Anal. (2025), <https://doi.org/10.1007/s00039-025-00718-w> (Theorem 1.1, building on Guan's bound, and Theorem 1.2), read in arXiv:2412.15044. Their published reference list records Guan's paper as "Guan, Q.: A note on Bourgain’s slicing problem. arXiv:2412.09075. Preprint".

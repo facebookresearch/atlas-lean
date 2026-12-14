@@ -44,3 +44,11 @@ example (p : I) : IsSmall p {({()} : Set Unit)} ↔ (p : ℝ) ≤ 2⁻¹ := by
     refine ⟨{({()} : Set Unit)}, ?_, ?_⟩
     · simp
     · simpa using hp
+
+-- With no samples the empirical average is zero.
+example {Ω 𝕋 : Type*} (Y : Fin 0 → Ω → 𝕋) (f : 𝕋 → NNReal) (ω : Ω) : Z 0 Y f ω = 0 := by
+  simp [Z]
+
+-- Two samples of the constant function 3 average to 3.
+example {Ω 𝕋 : Type*} (Y : Fin 2 → Ω → 𝕋) (ω : Ω) : Z 2 Y (fun _ ↦ 3) ω = 3 := by
+  simp [Z]
