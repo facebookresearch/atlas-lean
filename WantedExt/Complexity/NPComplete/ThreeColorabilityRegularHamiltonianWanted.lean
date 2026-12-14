@@ -26,12 +26,9 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, classes
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilityRegularHamiltonianDefs
 
 @[expose] public section
 
@@ -72,35 +69,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open Classical in
-/-- Well-formedness of an instance for a fixed `k`: a well-formed GRAPH K-COLORABILITY instance
-(a simple edge list on `Fin n`) with `K = 3` whose graph is `k`-regular and Hamiltonian. -/
-def WellFormed (k : ℕ) (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ i.2.2 = 3 ∧ (Graph i).IsRegularOfDegree k ∧
-    (Graph i).IsHamiltonian
+/-- **3-COLORABILITY on `k`-regular Hamiltonian graphs belongs to NP for every fixed `k ≥ 4`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityRegularHamiltonian_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
+    threeColorabilityRegularHamiltonianDec k ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- 3-COLORABILITY on `k`-regular Hamiltonian graphs as a decision problem over bitstrings. -/
-noncomputable def threeColorabilityRegularHamiltonianDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed k i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
+/-- **SAT reduces to 3-COLORABILITY on `k`-regular Hamiltonian graphs for every fixed `k ≥ 4`.**
+The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **3-COLORABILITY on `k`-regular Hamiltonian graphs is NP-complete for every fixed
-`k ≥ 4`.** Source: Fleischner and Sabidussi (2003) (`k = 4`); Cavallaro (2019), Theorem 4.10;
-Garey and Johnson (1979), [GT4] (parent problem). -/
-public theorem_wanted threeColorabilityRegularHamiltonian_npComplete (k : ℕ) (_hk : 4 ≤ k) :
-    threeColorabilityRegularHamiltonianDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (threeColorabilityRegularHamiltonianDec k)
+For the underlying NP-hardness result: Fleischner and Sabidussi (2003) (`k = 4`); Cavallaro
+(2019), Theorem 4.10; Garey and Johnson (1979), [GT4] (parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityRegularHamiltonian (k : ℕ)
+    (_hk : 4 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (threeColorabilityRegularHamiltonianDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityRegularHamiltonian

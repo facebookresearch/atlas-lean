@@ -85,7 +85,7 @@ private def m (n : ℕ) :
 
 private lemma m_tmul (n : ℕ) (φ ψ : Coeff (SimplexCategory.mk n)) :
     (m n).hom (φ ⊗ₜ[ℤ] ψ) = φ * ψ :=
-  TensorProduct.lift.tmul (pointProduct n) φ ψ
+  TensorProduct.lift.tmul (f' := pointProduct n) φ ψ
 
 private lemma pair_coface (n : ℕ) (i : Fin (n + 2)) :
     (A.δ i ⊗ₘ A.δ i) ≫ m (n + 1) = m n ≫ A.δ i := by
@@ -98,7 +98,7 @@ private lemma pair_coface (n : ℕ) (i : Fin (n + 2)) :
       (congrArg (m (n + 1)).hom (ModuleCat.MonoidalCategory.tensorHom_tmul (A.δ i) (A.δ i) φ ψ))
   have hr : (m n ≫ A.δ i) (φ ⊗ₜ[ℤ] ψ) = (A.δ i).hom ((m n).hom (φ ⊗ₜ[ℤ] ψ)) :=
     ModuleCat.comp_apply (m n) (A.δ i) (φ ⊗ₜ[ℤ] ψ)
-  simp only [m_tmul] at hl hr
+  simp only at hl hr
   have hp : (A.δ i).hom φ * (A.δ i).hom ψ = (A.δ i).hom (φ * ψ) := rfl
   exact hl.trans (hp.trans hr.symm)
 
@@ -111,8 +111,7 @@ private lemma product_assoc (n : ℕ) :
   apply ModuleCat.hom_ext
   apply TensorProduct.ext_threefold
   intro φ ψ χ
-  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
-    ModuleCat.MonoidalCategory.associator_hom_apply, ModuleCat.id_apply, m_tmul]
+  simp only
   exact mul_assoc φ ψ χ
 
 private lemma aw_apply (p q n : ℕ) (h : p + q = n)
@@ -149,9 +148,15 @@ private def exchanged : A.obj (SimplexCategory.mk 1) ⊗ A.obj (SimplexCategory.
 private lemma exchanged_apply : (exchanged.hom (φ ⊗ₜ[ℤ] ψ)) coloring₃ = (15 : ℤ) := by
   have ht : exchanged (φ ⊗ₜ[ℤ] ψ) =
       (m 2).hom ((A.map (backInclusion 1 1 2 (by decide))).hom φ ⊗ₜ[ℤ]
-        (A.map (frontInclusion 1 1 2 (by decide))).hom ψ) :=
-    (ModuleCat.comp_apply _ (m 2) (φ ⊗ₜ[ℤ] ψ)).trans
-      (congrArg (m 2).hom (ModuleCat.MonoidalCategory.tensorHom_tmul _ _ φ ψ))
+        (A.map (frontInclusion 1 1 2 (by decide))).hom ψ) := by
+    change ((A.map (backInclusion 1 1 2 (by decide)) ⊗ₘ
+      A.map (frontInclusion 1 1 2 (by decide))) ≫ m 2) (φ ⊗ₜ[ℤ] ψ) = _
+    exact (ModuleCat.comp_apply
+      (A.map (backInclusion 1 1 2 (by decide)) ⊗ₘ
+        A.map (frontInclusion 1 1 2 (by decide))) (m 2) (φ ⊗ₜ[ℤ] ψ)).trans
+      (congrArg (m 2).hom (ModuleCat.MonoidalCategory.tensorHom_tmul
+        (A.map (backInclusion 1 1 2 (by decide)))
+        (A.map (frontInclusion 1 1 2 (by decide))) φ ψ))
   have hv := congrArg (fun f : Coeff (SimplexCategory.mk 2) => f coloring₃)
     (ht.trans (m_tmul 2 _ _))
   exact hv.trans (by decide)
@@ -160,7 +165,7 @@ private abbrev leftCup :
     (A.obj (SimplexCategory.mk 1) ⊗ A.obj (SimplexCategory.mk 1)) ⊗
       A.obj (SimplexCategory.mk 1) ⟶ A.obj (SimplexCategory.mk 3) :=
   (awPair A A A m 1 1 2 rfl ⊗ₘ 𝟙 (A.obj (SimplexCategory.mk 1))) ≫
-    awPair A A A m 2 1 3 (by decide) ≫ (𝟙 A).app (SimplexCategory.mk 3)
+    awPair A A A m 2 1 3 (by decide) ≫ 𝟙 (A.obj (SimplexCategory.mk 3))
 
 private abbrev rightCup :
     (A.obj (SimplexCategory.mk 1) ⊗ A.obj (SimplexCategory.mk 1)) ⊗
@@ -170,17 +175,42 @@ private abbrev rightCup :
     (𝟙 (A.obj (SimplexCategory.mk 1)) ⊗ₘ awPair A A A m 1 1 2 rfl) ≫
     awPair A A A m 1 2 3 (by decide)
 
-private lemma cup_assoc : leftCup = rightCup :=
-  awPair_assoc A A A A A A A m m m m pair_coface pair_coface
+private lemma cup_assoc : leftCup = rightCup := by
+  have h := awPair_assoc A A A A A A A m m m m pair_coface pair_coface
     (𝟙 A) product_assoc 1 1 1 3 (by decide)
+  simpa only [leftCup, rightCup, NatTrans.id_app] using h
 
 private lemma leftCup_value :
     (leftCup.hom ((φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ)) coloring₄ = (238 : ℤ) := by
-  have ht : leftCup ((φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ) =
+  have ht : leftCup.hom ((φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ) =
       (awPair A A A m 2 1 3 (by decide)).hom
         ((awPair A A A m 1 1 2 rfl).hom (φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ) := by
-    simp only [leftCup, ModuleCat.comp_apply,
-      ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply]
+    let ab : A.obj (SimplexCategory.mk 1) ⊗ A.obj (SimplexCategory.mk 1) ⟶
+        A.obj (SimplexCategory.mk 2) := awPair A A A m 1 1 2 rfl
+    let step : A.obj (SimplexCategory.mk 2) ⊗ A.obj (SimplexCategory.mk 1) ⟶
+        A.obj (SimplexCategory.mk 3) := awPair A A A m 2 1 3 (by decide)
+    let t : (A.obj (SimplexCategory.mk 1) ⊗ A.obj (SimplexCategory.mk 1)) ⊗
+        A.obj (SimplexCategory.mk 1) ⟶
+        A.obj (SimplexCategory.mk 2) ⊗ A.obj (SimplexCategory.mk 1) :=
+      ab ⊗ₘ 𝟙 (A.obj (SimplexCategory.mk 1))
+    let z : (Coeff (SimplexCategory.mk 1) ⊗[ℤ] Coeff (SimplexCategory.mk 1)) ⊗[ℤ]
+        Coeff (SimplexCategory.mk 1) := (φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ
+    have hcomp : leftCup.hom z =
+        (step ≫ 𝟙 (A.obj (SimplexCategory.mk 3))).hom (t.hom z) := by
+      change (t ≫ (step ≫ 𝟙 (A.obj (SimplexCategory.mk 3)))).hom z = _
+      exact congrArg
+        (fun f : ((Coeff (SimplexCategory.mk 1) ⊗[ℤ] Coeff (SimplexCategory.mk 1)) ⊗[ℤ]
+          Coeff (SimplexCategory.mk 1)) →ₗ[ℤ] Coeff (SimplexCategory.mk 3) => f z)
+        (ModuleCat.hom_comp t (step ≫ 𝟙 (A.obj (SimplexCategory.mk 3))))
+    have hid : (step ≫ 𝟙 (A.obj (SimplexCategory.mk 3))).hom (t.hom z) =
+        step.hom (t.hom z) := by
+      rw [ModuleCat.hom_comp, ModuleCat.hom_id, LinearMap.comp_apply, LinearMap.id_apply]
+    have htensor : t.hom z = ab.hom (φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ := by
+      change (ab ⊗ₘ 𝟙 (A.obj (SimplexCategory.mk 1))).hom
+        ((φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ) = _
+      rw [ModuleCat.hom_tensorHom, TensorProduct.map_tmul,
+        ModuleCat.hom_id, LinearMap.id_apply]
+    exact hcomp.trans (hid.trans (congrArg step.hom htensor))
   calc
     (leftCup.hom ((φ ⊗ₜ[ℤ] ψ) ⊗ₜ[ℤ] χ)) coloring₄ =
         ((awPair A A A m 2 1 3 (by decide)).hom

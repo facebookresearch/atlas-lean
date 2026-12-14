@@ -19,10 +19,9 @@ batching problem", RAIRO Operations Research 35(1) (2001), 107-115, doi:10.1051/
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.SerialBatchingWeightedCompletionDefs
 
 @[expose] public section
 
@@ -50,71 +49,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`; numbers are in binary encoding.
 Undecodable bitstrings, and bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the setup time `s`, the jobs as pairs `(p_j, w_j)` of
-processing time and weight, and the bound `K`. -/
-abbrev SerialBatchingWeightedCompletionInstance := ℕ × List (ℕ × ℕ) × ℕ
+/-- **SERIAL-BATCHING TOTAL WEIGHTED COMPLETION TIME belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted serialBatchingWeightedCompletion_mem_NP :
+    serialBatchingWeightedCompletionDec ∈ Cslib.Complexity.NP
 
-/-- The number of jobs. -/
-abbrev numJobs (i : SerialBatchingWeightedCompletionInstance) : ℕ := i.2.1.length
+/-- **SAT reduces to SERIAL-BATCHING TOTAL WEIGHTED COMPLETION TIME.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- The processing time of job `j`. -/
-def proc (i : SerialBatchingWeightedCompletionInstance) (j : Fin (numJobs i)) : ℕ :=
-  (i.2.1.get j).1
-
-/-- The completion time of batch `k` when job `j` is in batch `b j` and batch `k` starts its setup
-at `S k`: setup, then the jobs of the batch one after another. -/
-def batchCompletion (i : SerialBatchingWeightedCompletionInstance)
-    (b : Fin (numJobs i) → ℕ) (S : ℕ → ℕ) (k : ℕ) : ℕ :=
-  S k + i.1 + ∑ j ∈ Finset.univ.filter (fun j => b j = k), proc i j
-
-/-- The batches are processed one after another in the order of their indices: a batch starts
-its setup only after every nonempty batch with a smaller index has completed. -/
-def IsBatchSchedule (i : SerialBatchingWeightedCompletionInstance)
-    (b : Fin (numJobs i) → ℕ) (S : ℕ → ℕ) : Prop :=
-  ∀ j j', b j < b j' → batchCompletion i b S (b j) ≤ S (b j')
-
-/-- The completion time of job `j`: the completion time of its batch. -/
-def completion (i : SerialBatchingWeightedCompletionInstance)
-    (b : Fin (numJobs i) → ℕ) (S : ℕ → ℕ) (j : Fin (numJobs i)) : ℕ :=
-  batchCompletion i b S (b j)
-
-/-- The weight of job `j`. -/
-def weight (i : SerialBatchingWeightedCompletionInstance) (j : Fin (numJobs i)) : ℕ :=
-  (i.2.1.get j).2
-
-/-- Well-formedness of an instance: the setup time `s` is positive. -/
-def WellFormed (i : SerialBatchingWeightedCompletionInstance) : Prop :=
-  0 < i.1
-
-/-- Some serial-batching schedule has total weighted completion time at most `K`. -/
-def SerialBatchingWeightedCompletionFeasible
-    (i : SerialBatchingWeightedCompletionInstance) : Prop :=
-  ∃ (b : Fin (numJobs i) → ℕ) (S : ℕ → ℕ), IsBatchSchedule i b S ∧
-    ∑ j, weight i j * completion i b S j ≤ i.2.2
-
-open Classical in
-/-- SERIAL-BATCHING TOTAL WEIGHTED COMPLETION TIME as a decision problem over
-bitstrings. -/
-noncomputable def serialBatchingWeightedCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SerialBatchingWeightedCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ SerialBatchingWeightedCompletionFeasible i)
-  | none => false
-
-/-- **SERIAL-BATCHING TOTAL WEIGHTED COMPLETION TIME is NP-complete.**
-Source: Albers and Brucker (1993), as recorded by Baptiste and Jouglet (2001), Table 1. -/
-public theorem_wanted serialBatchingWeightedCompletion_npComplete :
-    serialBatchingWeightedCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L serialBatchingWeightedCompletionDec
+For the underlying NP-hardness result: Albers and Brucker (1993), as recorded by Baptiste and
+Jouglet (2001), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_serialBatchingWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec serialBatchingWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.SerialBatchingWeightedCompletion

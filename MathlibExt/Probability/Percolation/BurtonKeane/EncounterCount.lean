@@ -21,8 +21,10 @@ A spanning forest connecting boundary sites has degree at least three at each en
 Its leaves bound the number of such points, so translation invariance gives encounter probability
 zero by the boundary-to-volume ratio.
 
-The spanning-forest proof is adapted from the `CanonForestCount`, `DecoupledForestCount`, and
-`CanonTrifProb` modules in the archived ATLAS statistical mechanics development.
+The spanning-forest proof is adapted from `Code/Percolation/CanonForestCount.lean`,
+`Code/Percolation/DecoupledForestCount.lean` and `Code/Percolation/CanonTrifProb.lean` in the ATLAS
+statistical mechanics development `Atlas/StatisticalMechanics`, archived at revision
+`b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d`.
 -/
 
 namespace MathlibExt.Probability.Percolation.BurtonKeaneWanted
@@ -87,23 +89,27 @@ open Set SimpleGraph Finset MeasureTheory Filter Topology
 open scoped BigOperators ENNReal NNReal
 variable {d : ℕ}
 
+/-- Sites adjacent in the hypercubic lattice differ by at most one in each coordinate. -/
+private theorem adj_coord_natAbs_le_one {x y : Site d} (hadj : (hypercubicLattice d).Adj x y)
+    (i : Fin d) : (x i - y i).natAbs ≤ 1 := by
+  rw [hypercubicLattice_adj] at hadj
+  have hle : (x i - y i).natAbs ≤ ∑ j, (x j - y j).natAbs :=
+    Finset.single_le_sum (f := fun j => (x j - y j).natAbs)
+      (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
+  omega
+
 theorem mem_boundary_of_exit (n : ℕ) (hn : 1 ≤ n) (z z' : Site d) (hz : z ∈ box d n)
     (hz' : z' ∉ box d n) (hadj : (hypercubicLattice d).Adj z z') :
     z ∈ vertexBoundary d n := by
   rw [mem_box] at hz; rw [mem_box] at hz'; push Not at hz'
   obtain ⟨i, hi⟩ := hz'
-  rw [hypercubicLattice_adj] at hadj
   have hipos : 1 ≤ (z i - z' i).natAbs := by
     rcases Nat.eq_zero_or_pos (z i - z' i).natAbs with h0 | hpos
     · exfalso; rw [Int.natAbs_eq_zero, sub_eq_zero] at h0
       have := hz i; rw [h0] at this; omega
     · exact hpos
   have hterm : (z i - z' i).natAbs = 1 := by
-    by_contra hne
-    have hge2 : 2 ≤ (z i - z' i).natAbs := by omega
-    have hle : (z i - z' i).natAbs ≤ ∑ j, (z j - z' j).natAbs :=
-      Finset.single_le_sum (f := fun j => (z j - z' j).natAbs)
-        (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
+    have := adj_coord_natAbs_le_one hadj i
     omega
   have hzin : (z i).natAbs = n := by have h1 := hz i; omega
   refine ⟨fun j => hz j, ?_⟩
@@ -287,6 +293,17 @@ theorem walk_avoid_transfer {x u v : Site d} {ω : ConfigSpace (Sym2 (Site d))}
     exact (Adj.reachable
       (edge_transfer x a b ω hab (Ne.symm hax) (Ne.symm hbx))).trans (ih hw')
 
+/-- If `f` maps a graph `G` into the open subgraph and sends no vertex in the support of a walk
+`w` from `a` to `b` to `x`, then `f a` and `f b` stay connected after deleting the site `x`. -/
+private theorem connected_removeSite_of_hom {W : Type*} {G : SimpleGraph W}
+    {ω : ConfigSpace (Sym2 (Site d))} (f : G →g openSubgraph d ω) {x : Site d} {a b : W}
+    (w : G.Walk a b) (hw : ∀ u ∈ w.support, f u ≠ x) :
+    Connected d (removeSite x ω) (f a) (f b) := by
+  refine walk_avoid_transfer (w.map f) ?_
+  rw [Walk.support_map, List.mem_map]
+  rintro ⟨u, hu, hux⟩
+  exact hw u hu hux
+
 theorem connected_removeSite_of_G_induce {W : Type*} {ω : ConfigSpace (Sym2 (Site d))}
     {G : SimpleGraph W} (π : W → Site d)
     (hπ : ∀ u v, G.Adj u v → (openSubgraph d ω).Adj (π u) (π v))
@@ -295,17 +312,10 @@ theorem connected_removeSite_of_G_induce {W : Type*} {ω : ConfigSpace (Sym2 (Si
     (h : (G.induce ({p}ᶜ : Set W)).Reachable ⟨wi, by simpa using hwi⟩ ⟨wj, by simpa using hwj⟩) :
     Connected d (removeSite (π p) ω) (π wi) (π wj) := by
   obtain ⟨w⟩ := h
-  set f : (G.induce ({p}ᶜ : Set W)) →g (openSubgraph d ω) :=
+  let f : (G.induce ({p}ᶜ : Set W)) →g (openSubgraph d ω) :=
     { toFun := fun u => π u.1
-      map_rel' := fun {a b} hab => hπ a.1 b.1 hab } with hf
-  set w' := w.map f with hw'
-  have hsupp : (π p) ∉ w'.support := by
-    intro hx
-    rw [hw', Walk.support_map, List.mem_map] at hx
-    obtain ⟨⟨c, hc⟩, _, hcx⟩ := hx
-    rw [Set.mem_compl_iff, Set.mem_singleton_iff] at hc
-    exact hc (hπinj (by simpa [hf] using hcx))
-  exact walk_avoid_transfer w' hsupp
+      map_rel' := fun {a b} hab => hπ a.1 b.1 hab }
+  exact connected_removeSite_of_hom f w fun u _ hup => u.2 (hπinj hup)
 
 end
 
@@ -580,17 +590,9 @@ theorem walk_avoid_connected (ω : ConfigSpace (Sym2 (Site d))) (T : SimpleGraph
     (hπ : ∀ u v, T.Adj u v → (openSubgraph d ω).Adj u v)
     {x a b : Site d} (w : T.Walk a b) (hwx : x ∉ w.support) :
     Connected d (removeSite x ω) a b := by
-  classical
-  set f : T →g (openSubgraph d ω) :=
-    { toFun := id, map_rel' := fun {p q} hpq => hπ p q hpq } with hf
-  set ww := w.map f with hww
-  have hsupp : x ∉ ww.support := by
-    intro hx
-    rw [hww, SimpleGraph.Walk.support_map, List.mem_map] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    simp only [hf] at hyx; subst hyx
-    exact hwx hy
-  exact walk_avoid_transfer ww hsupp
+  let f : T →g (openSubgraph d ω) :=
+    { toFun := id, map_rel' := fun {p q} hpq => hπ p q hpq }
+  exact connected_removeSite_of_hom f w fun u hu hux => hwx (hux ▸ hu)
 
 theorem armWalks_disjoint (ω : ConfigSpace (Sym2 (Site d))) (T : SimpleGraph (Site d))
     (hπ : ∀ u v, T.Adj u v → (openSubgraph d ω).Adj u v)
@@ -664,14 +666,9 @@ theorem walk_avoids_x {x a b : Site d} {ω : ConfigSpace (Sym2 (Site d))} (hax :
 
 theorem neighbour_in_box_succ {x c : Site d} {n : ℕ} (hx : x ∈ box d n)
     (hadj : (hypercubicLattice d).Adj x c) : c ∈ box d (n + 1) := by
-  rw [hypercubicLattice_adj] at hadj
   rw [mem_box] at hx ⊢
   intro i
-  have hcoord : (x i - c i).natAbs ≤ 1 := by
-    have hle : (x i - c i).natAbs ≤ ∑ j, (x j - c j).natAbs :=
-      Finset.single_le_sum (f := fun j => (x j - c j).natAbs)
-        (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
-    omega
+  have hcoord := adj_coord_natAbs_le_one hadj i
   have := hx i
   omega
 

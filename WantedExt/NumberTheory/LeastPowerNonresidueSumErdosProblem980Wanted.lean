@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.LeastPowerNonresidueSumErdosProblem980Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #980, https://www.erdosproblems.com/980 (status
-PROVED). UnsolvedMath record UM-30007107 (`EP-980`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007107 (`EP-980`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `n_k(p)` is the least positive integer that is not a `k`-th power in `ZMod p`. A `k`-th power
 non-residue modulo `p` exists only when `gcd(k, p - 1) > 1`; as in Elliott's theorem as Martin and
@@ -41,7 +41,7 @@ imported).
 open Asymptotics Filter
 
 /-- `n_k(p)`: the least positive integer that is not a `k`-th power modulo `p` (`0` if every
-residue is a `k`-th power, which does not happen for `p ≡ 1 (mod k)`, `k ≥ 2`). -/
+residue is a `k`-th power). -/
 noncomputable def leastPowerNonresidue (k p : ℕ) : ℕ :=
   sInf {m : ℕ | 0 < m ∧ ∀ x : ZMod p, x ^ k ≠ (m : ZMod p)}
 

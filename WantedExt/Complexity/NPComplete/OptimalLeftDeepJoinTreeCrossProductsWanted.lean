@@ -21,13 +21,9 @@ ASI: NP-hard", credited to Cluet and Moerkotte).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Order.Field.Rat
-public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Logic.Equiv.Defs
+public import CSLibExt.Complexity.NPComplete.OptimalLeftDeepJoinTreeCrossProductsDefs
 
 @[expose] public section
 
@@ -65,79 +61,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the cardinalities `|Rᵢ|`, the selectivities as entries `(i, j, p, q)` meaning
-`f_{i,j} = p / q`, and the bound `K`. -/
-abbrev OptimalLeftDeepJoinTreeCrossProductsInstance :=
-  List ℕ × List (ℕ × ℕ × ℕ × ℕ) × ℕ
+/-- **OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRODUCTS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted optimalLeftDeepJoinTreeCrossProducts_mem_NP :
+    optimalLeftDeepJoinTreeCrossProductsDec ∈ Cslib.Complexity.NP
 
-/-- The relations of the instance, `Fin n` for `n` listed cardinalities. -/
-abbrev Relation (i : OptimalLeftDeepJoinTreeCrossProductsInstance) : Type := Fin i.1.length
+/-- **SAT reduces to OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRODUCTS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- The cardinality `|Rₐ|` of relation `a`. -/
-def cardinality (i : OptimalLeftDeepJoinTreeCrossProductsInstance) (a : Relation i) : ℕ :=
-  i.1.get a
-
-/-- Well-formedness of an instance: there is at least one relation, every cardinality is
-positive, every selectivity entry `(i, j, p, q)` has `i < j < n` and `0 < p ≤ q`, and no pair
-`(i, j)` is listed twice. -/
-def WellFormed (i : OptimalLeftDeepJoinTreeCrossProductsInstance) : Prop :=
-  i.1 ≠ [] ∧ (∀ c ∈ i.1, 0 < c) ∧
-    (∀ e ∈ i.2.1, e.1 < e.2.1 ∧ e.2.1 < i.1.length ∧ 0 < e.2.2.1 ∧ e.2.2.1 ≤ e.2.2.2) ∧
-    (i.2.1.map fun e => (e.1, e.2.1)).Nodup
-
-/-- The selectivity `f_{a,b}`: `p / q`, computed in the rationals (so `0` when `q = 0`), for the
-first entry `(i, j, p, q)` with `i = min a b` and `j = max a b`, and `1` when there is no such
-entry (no join predicate, a cross product). An entry with `i > j` is never read, and one with
-`i = j` only for `f_{i,i}`; without such an entry, as under `WellFormed`, `f_{a,a} = 1`. -/
-def selectivity (i : OptimalLeftDeepJoinTreeCrossProductsInstance) (a b : Relation i) : ℚ :=
-  match i.2.1.find? (fun e => decide (e.1 = min (a : ℕ) b ∧ e.2.1 = max (a : ℕ) b)) with
-  | some e => (e.2.2.1 : ℚ) / e.2.2.2
-  | none => 1
-
-/-- The output cardinality `|s₁, …, s_{k+1}|` of joining the relations at positions `0, …, k`
-of the order `π`: `∏_{a ≤ k} |R_{π a}| · ∏_{a < b ≤ k} f_{π a, π b}`. -/
-def prefixCardinality (i : OptimalLeftDeepJoinTreeCrossProductsInstance)
-    (π : Equiv.Perm (Relation i)) (k : Relation i) : ℚ :=
-  (∏ a ∈ Finset.univ.filter (· ≤ k), (cardinality i (π a) : ℚ)) *
-    ∏ ab ∈ Finset.univ.filter (fun ab : Relation i × Relation i => ab.1 < ab.2 ∧ ab.2 ≤ k),
-      selectivity i (π ab.1) (π ab.2)
-
-/-- The cost `C_out` of the left-deep tree joining the relations in the order `π`: the sum of
-the output cardinalities of its joins, `∑_{k ≥ 1} |s₁, …, s_{k+1}|`. It reads no diagonal
-selectivity `f_{c,c}`: `prefixCardinality` takes `f_{π a, π b}` only at positions `a < b`,
-and the permutation `π` sends distinct positions to distinct relations. -/
-def cOut (i : OptimalLeftDeepJoinTreeCrossProductsInstance) (π : Equiv.Perm (Relation i)) :
-    ℚ :=
-  ∑ k ∈ Finset.univ.filter (fun k : Relation i => 0 < (k : ℕ)), prefixCardinality i π k
-
-/-- Some left-deep tree (an order `π` of the relations, cross products allowed) has
-`C_out ≤ K`. -/
-def OptimalLeftDeepJoinTreeCrossProductsFeasible
-    (i : OptimalLeftDeepJoinTreeCrossProductsInstance) : Prop :=
-  ∃ π : Equiv.Perm (Relation i), cOut i π ≤ i.2.2
-
-open Classical in
-/-- OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRODUCTS as a decision problem over bitstrings. -/
-noncomputable def optimalLeftDeepJoinTreeCrossProductsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := OptimalLeftDeepJoinTreeCrossProductsInstance) x with
-  | some i => decide (WellFormed i ∧ OptimalLeftDeepJoinTreeCrossProductsFeasible i)
-  | none => false
-
-/-- **OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRODUCTS is NP-complete.** Source: Cluet and
-Moerkotte (1995); Moerkotte, *Building Query Compilers*, Sections 3.1 and 3.1.6. -/
-public theorem_wanted optimalLeftDeepJoinTreeCrossProducts_npComplete :
-    optimalLeftDeepJoinTreeCrossProductsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L optimalLeftDeepJoinTreeCrossProductsDec
+For the underlying NP-hardness result: Cluet and Moerkotte (1995); Moerkotte, *Building Query
+Compilers*, Sections 3.1 and 3.1.6. -/
+public theorem_wanted satDec_polyManyOneRed_optimalLeftDeepJoinTreeCrossProducts :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec optimalLeftDeepJoinTreeCrossProductsDec
 
 end MetaMathlibExt.Complexity.NPComplete.OptimalLeftDeepJoinTreeCrossProducts

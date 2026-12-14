@@ -164,7 +164,8 @@ symmetric, and floats in equilibrium in every orientation at the level $\operato
 
 Source: D. Ryabogin, `A negative answer to Ulam's Problem 19 from the Scottish Book`, Annals of Math, 195 (3) 2022. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2022-195-3-Ulam.lean Via leanprover/lean-eval@38361be, problem `annals_ulam`.
 -/
-public theorem_wanted theorem_1 (hd : 3 ≤ d) : letI : NeZero d := ⟨by omega⟩
+public theorem_wanted theorem_1 (hd : 3 ≤ d) :
+    letI : NeZero d := ⟨Nat.pos_iff_ne_zero.mp (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 2) hd)⟩
     ∃ K : BodyOfRevolution d, IsStrictlyConvexBody K.body ∧ ¬ IsCentrallySymmetric K.body ∧
       FloatsInEquilibriumInEveryOrientationAtLevel K.body (volume.real K.body / 2)
 

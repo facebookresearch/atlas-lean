@@ -10,13 +10,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Homology.Monoidal
-public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
 
 /-!
 # Summand formulas for unitors of complexes
 
 Let C be preadditive and monoidal with a zero object and bilinear tensor product, and let c be a
-complex shape with tensor signs on an additive commutative monoid. The tensor unit complex
+complex shape with tensor signs on an additive monoid. The tensor unit complex
 is concentrated in degree zero. The left unitor restricts on the (0,i) summand to the left
 unitor of C when right tensoring preserves the zero object. The right unitor restricts on the
 (i,0) summand to the right unitor of C without an additional zero-object preservation
@@ -38,7 +37,7 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [Preadditive C]
   [HasZeroObject C]
   [(curriedTensor C).Additive]
   [∀ Z : C, ((curriedTensor C).obj Z).Additive]
-  {I : Type w} [AddCommMonoid I] [DecidableEq I]
+  {I : Type w} [AddMonoid I] [DecidableEq I]
   {c : ComplexShape I} [c.TensorSigns]
 
 section Left
@@ -46,7 +45,7 @@ section Left
 variable [∀ X₂, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).flip.obj X₂)]
 
 /-- Let C be preadditive and monoidal with a zero object and tensor product additive in both
-variables. Let c have tensor signs on a decidable additive commutative monoid I, and assume
+variables. Let c have tensor signs on a decidable additive monoid I, and assume
 right tensoring by each object preserves the zero object. For a complex K and i∈I, its left
 unitor on the (0,i) summand is the degree-zero unit identification tensored with Kᵢ, followed
 by the coefficient-category left unitor 𝟙 ⊗ Kᵢ → Kᵢ. -/
@@ -74,7 +73,7 @@ end Left
 section Right
 
 /-- Let C be preadditive and monoidal with a zero object and tensor product additive in both
-variables, and let c have tensor signs on a decidable additive commutative monoid I. For a
+variables, and let c have tensor signs on a decidable additive monoid I. For a
 complex K and i∈I, its right unitor on the (i,0) summand is Kᵢ tensored with the degree-zero
 unit identification, followed by the coefficient-category right unitor Kᵢ ⊗ 𝟙 → Kᵢ. -/
 @[reassoc]

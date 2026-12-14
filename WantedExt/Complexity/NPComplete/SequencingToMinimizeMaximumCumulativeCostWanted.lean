@@ -22,12 +22,9 @@ doi:10.1287/opre.26.1.141.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Card
-public import Mathlib.Order.Defs.Unbundled
+public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCostDefs
 
 @[expose] public section
 
@@ -59,60 +56,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the costs `c(0), …, c(n - 1)` as pairs `(p, q)` standing for `p - q`, the pairs
-`(t, t')` with `t < t'`, and the bound `K` as a pair `(p, q)` standing for `p - q`. -/
-abbrev SequencingToMinimizeMaximumCumulativeCostInstance :=
-  List (ℕ × ℕ) × List (ℕ × ℕ) × (ℕ × ℕ)
+/-- **SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted sequencingToMinimizeMaximumCumulativeCost_mem_NP :
+    sequencingToMinimizeMaximumCumulativeCostDec ∈ Cslib.Complexity.NP
 
-/-- The tasks of the instance, `Fin n` for `n` listed costs. -/
-abbrev Task (i : SequencingToMinimizeMaximumCumulativeCostInstance) : Type := Fin i.1.length
+/-- **SAT reduces to SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- The cost `c(t) ∈ ℤ` of task `t`. -/
-def cost (i : SequencingToMinimizeMaximumCumulativeCostInstance) (t : Task i) : ℤ :=
-  ((i.1.get t).1 : ℤ) - ((i.1.get t).2 : ℤ)
-
-/-- The bound `K ∈ ℤ`. -/
-def bound (i : SequencingToMinimizeMaximumCumulativeCostInstance) : ℤ :=
-  (i.2.2.1 : ℤ) - (i.2.2.2 : ℤ)
-
-/-- The precedence relation: `t < t'` when the pair `(t, t')` is listed. -/
-def Prec (i : SequencingToMinimizeMaximumCumulativeCostInstance) (t t' : Task i) : Prop :=
-  ((t : ℕ), (t' : ℕ)) ∈ i.2.1
-
-/-- Well-formedness of an instance: every listed pair names two tasks, and the listed pairs form
-a strict partial order. -/
-def WellFormed (i : SequencingToMinimizeMaximumCumulativeCostInstance) : Prop :=
-  (∀ p ∈ i.2.1, p.1 < i.1.length ∧ p.2 < i.1.length) ∧ IsStrictOrder (Task i) (Prec i)
-
-/-- Some order `σ` of the tasks obeys the precedence constraints, and for every task `t` the
-costs of the tasks `t'` with `σ(t') ≤ σ(t)` sum to at most `K`. -/
-def SequencingToMinimizeMaximumCumulativeCostFeasible
-    (i : SequencingToMinimizeMaximumCumulativeCostInstance) : Prop :=
-  ∃ σ : Task i → ℕ, Function.Injective σ ∧ (∀ t t', Prec i t t' → σ t < σ t') ∧
-    ∀ t, ((Finset.univ.filter fun t' => σ t' ≤ σ t).sum fun t' => cost i t') ≤ bound i
-
-open Classical in
-/-- SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST as a decision problem over bitstrings. -/
-noncomputable def sequencingToMinimizeMaximumCumulativeCostDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SequencingToMinimizeMaximumCumulativeCostInstance) x with
-  | some i => decide (WellFormed i ∧ SequencingToMinimizeMaximumCumulativeCostFeasible i)
-  | none => false
-
-/-- **SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST is NP-complete.** Source: Garey and
-Johnson (1979), [SS7] (Abdel-Wahab 1976); Abdel-Wahab and Kameda (1978). -/
-public theorem_wanted sequencingToMinimizeMaximumCumulativeCost_npComplete :
-    sequencingToMinimizeMaximumCumulativeCostDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L sequencingToMinimizeMaximumCumulativeCostDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS7] (Abdel-Wahab 1976);
+Abdel-Wahab and Kameda (1978). -/
+public theorem_wanted satDec_polyManyOneRed_sequencingToMinimizeMaximumCumulativeCost :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec sequencingToMinimizeMaximumCumulativeCostDec
 
 end MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCost

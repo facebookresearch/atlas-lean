@@ -195,20 +195,19 @@ theorem infoContent_eq_klDiv [MeasurableSpace α] [MeasurableSingletonClass α] 
       (InformationTheory.klDiv P.toMeasure Q.toMeasure).toReal / log 2 := by
   rw [InformationTheory.toReal_klDiv_toMeasure hPQ, infoContent]
 
+/-- **Gibbs' inequality**: `0 ≤ ∑ i, P i * log (P i / Q i)` for a distribution `P` and a positive
+distribution `Q`. -/
+private lemma sum_mul_log_div_nonneg {ι : Type*} [Fintype ι] {P Q : ι → ℝ} (hP : IsDist P)
+    (hQ : IsDist Q) (hQ0 : ∀ i, 0 < Q i) : 0 ≤ ∑ i, P i * log (P i / Q i) := by
+  have h := sum_mul_log_sum_div_sum_le_sum_mul_log_div univ P Q (fun i _ => hP.1 i)
+    (fun i _ => hQ0 i)
+  rwa [hP.2, hQ.2, div_one, log_one, mul_zero] at h
+
 /-- **Information content is nonnegative** (Gibbs' inequality) for a column distribution and a
 positive background distribution. -/
 theorem infoContent_nonneg {p q : α → ℝ} (hp : IsDist p) (hq : IsDist q)
-    (hq0 : ∀ b, 0 < q b) : 0 ≤ infoContent p q := by
-  refine div_nonneg ?_ (log_pos one_lt_two).le
-  have h := sum_mul_log_sub_le (p := q) (q := p) hq0 hp
-  rw [hq.2, log_one] at h
-  have hterm : ∀ b, p b * log (p b / q b) = -(p b * (log (q b) - log (p b))) := by
-    intro b
-    rcases (hp.1 b).eq_or_lt with h0 | hpos
-    · rw [← h0]; simp
-    · rw [log_div hpos.ne' (hq0 b).ne']; ring
-  simp only [hterm, sum_neg_distrib]
-  linarith
+    (hq0 : ∀ b, 0 < q b) : 0 ≤ infoContent p q :=
+  div_nonneg (sum_mul_log_div_nonneg hp hq hq0) (log_pos one_lt_two).le
 
 /-- **Information content against the uniform background** (Schneider et al. 1986):
 `log₂ |α| - H(p)`, the maximal entropy minus the column entropy. -/
@@ -292,7 +291,7 @@ from the point mass at `0` (Staden 1989; Touzet and Varré 2007). -/
 noncomputable def scoreDist (q : α → ℝ) (M : Fin w → α → ℤ) : ℤ →₀ ℝ :=
   (List.ofFn M).foldl (scoreStep q) (Finsupp.single 0 1)
 
-private lemma scoreStep_apply (q : α → ℝ) (d : ℤ →₀ ℝ) (c : α → ℤ) (x : ℤ) :
+theorem scoreStep_apply (q : α → ℝ) (d : ℤ →₀ ℝ) (c : α → ℤ) (x : ℤ) :
     scoreStep q d c x = ∑ b, q b * d (x - c b) := by
   simp only [scoreStep, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
   refine sum_congr rfl fun b _ => ?_
@@ -531,18 +530,21 @@ noncomputable def motifModel (q : α → ℝ) (prior : Z → ℝ) (start : Z →
     PosPWM w α → (Fin (n + w) → α) → Z → ℝ :=
   fun θ => motifJoint q prior start θ.1
 
+omit [Fintype α] [DecidableEq α] in
+/-- The window likelihood ratio of a positive site model and background is positive. -/
+private lemma windowRatio_pos {q : α → ℝ} (hq : ∀ b, 0 < q b) {θ : Fin w → α → ℝ}
+    (hθ : ∀ i b, 0 < θ i b) (x : Fin (n + w) → α) (o : Option (Fin (n + 1))) :
+    0 < windowRatio q θ x o := by
+  cases o with
+  | none => simp [windowRatio]
+  | some j => exact div_pos (prod_pos fun i _ => hθ _ _) (prod_pos fun i _ => hq _)
+
 omit [Fintype Z] [DecidableEq α] in
 /-- The motif model is positive for a positive background and a positive prior. -/
 theorem motifModel_pos {q : α → ℝ} (hq : ∀ b, 0 < q b) {prior : Z → ℝ} (hprior : ∀ z, 0 < prior z)
     (start : Z → Option (Fin (n + 1))) (θ : PosPWM w α) (x : Fin (n + w) → α) (z : Z) :
-    0 < motifModel q prior start θ x z := by
-  have hθ := θ.2.1
-  have hwr : 0 < windowRatio q θ.1 x (start z) := by
-    cases start z with
-    | none => simp [windowRatio]
-    | some j =>
-      exact div_pos (prod_pos fun i _ => hθ _ _) (prod_pos fun i _ => hq _)
-  exact mul_pos (mul_pos (hprior z) (prod_pos fun k _ => hq _)) hwr
+    0 < motifModel q prior start θ x z :=
+  mul_pos (mul_pos (hprior z) (prod_pos fun _ _ => hq _)) (windowRatio_pos hq θ.2.1 x (start z))
 
 omit [DecidableEq α] in
 /-- **The E-step in closed form**: the posterior of the occurrence `z` is proportional to its
@@ -636,10 +638,7 @@ private lemma log_motifModel {q : α → ℝ} (hq : ∀ b, 0 < q b) {prior : Z �
       logRest q prior start x z + ∑ i, ∑ b, occInd start x z i b * log (θ.1 i b) := by
   have hbg : ∀ {m : ℕ} (y : Fin m → α), 0 < bgLik q y := fun y => prod_pos fun k _ => hq _
   have hθ := θ.2.1
-  have hwr : 0 < windowRatio q θ.1 x (start z) := by
-    cases start z with
-    | none => simp [windowRatio]
-    | some j => exact div_pos (prod_pos fun i _ => hθ _ _) (hbg _)
+  have hwr := windowRatio_pos hq hθ x (start z)
   simp only [motifModel, motifJoint, logRest, occInd]
   rw [log_mul (mul_pos (hprior z) (hbg x)).ne' hwr.ne', log_mul (hprior z).ne' (hbg x).ne']
   revert hwr
@@ -726,22 +725,20 @@ private lemma pairMGF_chord {p : α → ℝ} (hp0 : ∀ a, 0 < p a) {s : α → 
     simp only [pairMGF, mul_sum, ← sum_add_distrib]
     refine sum_congr rfl fun a _ => sum_congr rfl fun b _ => ?_
     ring
+  -- each `t * l * s a b` is the convex combination of `0 * s a b` and `l * s a b`
+  have hConvexCombination :
+      ∀ a b, t * l * s a b = (1 - t) • (0 * s a b) + t • (l * s a b) := fun a b => by
+    simp only [smul_eq_mul]
+    ring
   have hterm : ∀ a b, exp (t * l * s a b) ≤ (1 - t) * exp (0 * s a b) + t * exp (l * s a b) :=
     fun a b => by
-      have := convexOn_exp.2 (Set.mem_univ 0) (Set.mem_univ (l * s a b))
-        (sub_pos.2 ht1).le ht0.le (by ring)
-      simp only [smul_eq_mul, mul_zero, zero_add] at this
-      rw [zero_mul]
-      calc exp (t * l * s a b) = exp (t * (l * s a b)) := by ring_nf
-        _ ≤ _ := this
+      rw [hConvexCombination]
+      exact convexOn_exp.2 (Set.mem_univ _) (Set.mem_univ _) (sub_pos.2 ht1).le ht0.le (by ring)
   have hstrict : exp (t * l * s a₀ b₀) <
       (1 - t) * exp (0 * s a₀ b₀) + t * exp (l * s a₀ b₀) := by
-    have := strictConvexOn_exp.2 (Set.mem_univ 0) (Set.mem_univ (l * s a₀ b₀))
-      (mul_ne_zero hl hs).symm (sub_pos.2 ht1) ht0 (by ring)
-    simp only [smul_eq_mul, mul_zero, zero_add] at this
-    rw [zero_mul]
-    calc exp (t * l * s a₀ b₀) = exp (t * (l * s a₀ b₀)) := by ring_nf
-      _ < _ := this
+    rw [hConvexCombination]
+    exact strictConvexOn_exp.2 (Set.mem_univ _) (Set.mem_univ _)
+      (by rw [zero_mul]; exact (mul_ne_zero hl hs).symm) (sub_pos.2 ht1) ht0 (by ring)
   rw [hrhs, pairMGF]
   have hpp : ∀ a b, 0 < p a * p b := fun a b => mul_pos (hp0 a) (hp0 b)
   refine sum_lt_sum (fun a _ => sum_le_sum fun b _ =>
@@ -845,7 +842,6 @@ theorem relEntropy_eq_and_nonneg {p : α → ℝ} {s : α → α → ℝ} (hp : 
         ∑ ab, targetFreq p s lam ab * log (targetFreq p s lam ab / (p ab.1 * p ab.2)) ∧
       0 ≤ lam * ∑ ab, targetFreq p s lam ab * s ab.1 ab.2 := by
   have hpp : ∀ ab : α × α, 0 < p ab.1 * p ab.2 := fun ab => mul_pos (hp0 _) (hp0 _)
-  have hq : ∀ ab, 0 < targetFreq p s lam ab := fun ab => mul_pos (hpp ab) (exp_pos _)
   have hterm : ∀ ab : α × α, targetFreq p s lam ab *
       log (targetFreq p s lam ab / (p ab.1 * p ab.2)) =
         lam * (targetFreq p s lam ab * s ab.1 ab.2) := by
@@ -862,15 +858,7 @@ theorem relEntropy_eq_and_nonneg {p : α → ℝ} {s : α → α → ℝ} (hp : 
   have hsum : ∑ ab : α × α, p ab.1 * p ab.2 = 1 := by
     rw [Fintype.sum_prod_type]
     simp only [← mul_sum, ← sum_mul, hp.2, one_mul]
-  have h := sum_mul_log_sub_le hpp (isDist_targetFreq hp0 hlam)
-  rw [hsum, log_one] at h
-  have hterm' : ∀ ab, targetFreq p s lam ab * log (targetFreq p s lam ab / (p ab.1 * p ab.2)) =
-      -(targetFreq p s lam ab * (log (p ab.1 * p ab.2) - log (targetFreq p s lam ab))) := by
-    intro ab
-    rw [log_div (hq ab).ne' (hpp ab).ne']
-    ring
-  simp only [hterm', sum_neg_distrib]
-  linarith
+  exact sum_mul_log_div_nonneg (isDist_targetFreq hp0 hlam) ⟨fun ab => (hpp ab).le, hsum⟩ hpp
 
 /-- **The target score is positive**: at the Karlin–Altschul root `λ > 0`, the expected score
 `∑ q_{ab} s_{ab}` under the target frequencies is positive. -/

@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1022.lean` (google-deepmind/formal-conjectures, commit
+d84b4526a3216805f21a76456e93d47badb13a00):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Erdős Problem 1022
 -/
 module
@@ -19,30 +29,24 @@ public import Mathlib.Order.Bounds.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Basic
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.SetFamily.SparsePropertyB
 
 @[expose] public section
 
 namespace MathlibExt.GraphTheory.ErdosProblem1022Wanted
 
 /-! Source record `FC-ErdosProblem1022`, ported from FormalConjectures
-`ErdosProblems/1022.lean` (`def SparseImpliesPropertyB`,
-`theorem erdos_1022`, `lt_two`, `lovasz`) and checked against
+`ErdosProblems/1022.lean` (`theorem erdos_1022` and `lt_two`) and checked against
 erdosproblems.com/1022. The `answer` wrappers are dropped (`False`
 elaborated to a negation). Property B is MathlibExt's
 `Finset.HasPropertyB`. Status: resolved false (Wood [Wo13b]; formalized in Lean). The
 historical positive claim (some diverging sparsity constant forces
 property B) is preserved as the registered target `mainPositive`
 (disproved); its negation is the unregistered companion `disprovedMain`.
-The `c < 2` limitation and the pairs optimum `c = 1` are separate
-established targets. -/
+The `c < 2` limitation is a separate established target. The definition
+`SparseImpliesPropertyB` and the proved pairs optimum `pairsOptimumOne_holds` are
+in `MathlibExt.Combinatorics.SetFamily.SparsePropertyB` and re-exported here. -/
 
-/-- `SparseImpliesPropertyB t c` asserts that every finite family `F` of
-finite sets, all of size at least `t`, such that for every nonempty finite
-set `X` there are `< c * |X|` many `A \in F` with `A \subseteq X`, has property B. -/
-def SparseImpliesPropertyB (t : ℕ) (c : ℝ) : Prop :=
-  ∀ F : Finset (Finset ℕ), (∀ A ∈ F, t ≤ A.card) →
-    (∀ X : Finset ℕ, X.Nonempty → ((F.filter (· ⊆ X)).card : ℝ) < c * (X.card : ℝ)) →
-    F.HasPropertyB
 
 /-- The historical positive claim: some diverging sparsity constant forces
 property B (disproved). -/
@@ -57,10 +61,6 @@ def disprovedMain : Prop := ¬ mainPositive
 def constantBelowTwo : Prop :=
   ∀ (t : ℕ) (c : ℝ), SparseImpliesPropertyB t c → c < 2
 
-/-- For pairs, `c = 1` is the greatest working sparsity constant
-(established). -/
-def pairsOptimumOne : Prop :=
-  IsGreatest {c : ℝ | SparseImpliesPropertyB 2 c} 1
 
 /--
 Resolved false: Answered negatively per erdosproblems.com/1022: 'This is false, and c_t < 2 for
@@ -93,20 +93,5 @@ https://www.erdosproblems.com/1022. Moved from `OpenConjectures/GraphTheory/Erdo
 -/
 public theorem_wanted constantBelowTwo_holds : constantBelowTwo
 
-/--
-Resolved false: Answered negatively per erdosproblems.com/1022: 'This is false, and c_t < 2 for
-all t': Wood [Wo13b] constructs, for any r ≥ 2, a triangle-free 2-degenerate r-uniform
-hypergraph with chromatic number 3. The registered mainPositive is refuted; the companion
-targets constantBelowTwo (c_t < 2 for every t) and pairsOptimumOne (c_2 = 1, which Erdős reports
-in [Er71] was proved by Lovász) hold. This target holds: The page records c_2=1, Erdős's
-conjecture which he reports in [Er71] was proved by Lovász; this is the target, stated in
-formal-conjectures as erdos_1022.variants.lovasz, IsGreatest {c | SparseImpliesPropertyB 2 c} 1
-(category research solved). Source: Wood [Wo13b] (triangle-free 2-degenerate r-uniform
-hypergraphs with chromatic number 3; formalized in Lean), per erdosproblems.com/1022,
-https://www.erdosproblems.com/1022; Lovasz (c_2 = 1, reported by Erdos in [Er71]), per
-erdosproblems.com/1022, https://www.erdosproblems.com/1022. Moved from
-`OpenConjectures/GraphTheory/ErdosProblem1022`.
--/
-public theorem_wanted pairsOptimumOne_holds : pairsOptimumOne
 
 end MathlibExt.GraphTheory.ErdosProblem1022Wanted

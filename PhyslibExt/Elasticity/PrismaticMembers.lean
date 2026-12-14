@@ -1171,8 +1171,9 @@ lemma fixedTractionDisplacement_const (k L P q x : ℝ) :
 
 /-! ## I. Boundary example: two free ends -/
 
-/-- Free-free problem on `[0, L]`: end force `P₀` at `x = 0`, where the outward normal is `-x` so
-the end force is `-(k * u' 0)`, and end force `P₁ = k * u' L` at `x = L`. -/
+/-- Free-free problem on `[0, L]`: `u` is `C²` on `[0, L]` and satisfies `-k u'' = f` there,
+with derivatives taken within `[0, L]`; the end force is `P₀` at `x = 0`, where the outward normal
+is `-x` so the end force is `-(k * u' 0)`, and `P₁ = k * u' L` at `x = L`. -/
 def IsFreeFreeSolution (k L P₀ P₁ : ℝ) (f u : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 u (Set.Icc 0 L) ∧
     (∀ x ∈ Set.Icc (0 : ℝ) L, -(k * iteratedDerivWithin 2 u (Set.Icc 0 L) x) = f x) ∧

@@ -26,6 +26,8 @@ J. Comput. System Sci. 58 (1999) 137–147, proof of Theorem 2.2).
 
 - `FourWiseIndependent`: every subfamily of at most four signs is mutually independent.
 - `sketch_eq_sum_count_mul`: the one-pass sketch equals `∑ᵢ mᵢ εᵢ`.
+- `integral_weightedSum_mul`: the expected product of two finite weighted sums using the same
+  pairwise-independent signs equals the weights' dot product on the common indices.
 - `integral_sq_weightedSum`, `variance_sq_weightedSum`: unbiasedness and the exact variance for
   arbitrary real weights `mᵢ`.
 - `integral_sketch_sq`, `variance_sketch_sq`, `variance_sketch_sq_le`: the same statements for
@@ -197,6 +199,47 @@ private theorem integral_corr [IsProbabilityMeasure μ] [DecidableEq ι]
   exact integral_mul_four hmeas hmean hind hij (Ne.symm hki) (Ne.symm hli) (Ne.symm hkj)
     (Ne.symm hlj) hkl
 
+private theorem integrable_pair [IsProbabilityMeasure μ] (hmeas : ∀ i, Measurable (ε i))
+    (hsign : ∀ i ω, ε i ω = 1 ∨ ε i ω = -1) (i j : ι) (c : ℝ) :
+    Integrable (fun ω => c * (ε i ω * ε j ω)) μ :=
+  integrable_of_bound (measurable_const.mul ((hmeas i).mul (hmeas j))) |c| fun ω => by
+    simp [abs_mul, abs_eq_one hsign]
+
+open Classical in
+/-- **Mean of a shared-sign sketch product.** Two finite weighted sums with real weights
+using the same measurable, mean-zero, pairwise-independent `±1` signs have expected product equal
+to the dot product on their common indices. Equal-index sign products are one; unequal-index
+sign products have mean zero. No finiteness of the entire index type is needed.
+
+See N. Alon, P. B. Gibbons, Y. Matias, and M. Szegedy, *Tracking Join and Self-Join Sizes in
+Limited Storage*, J. Comput. System Sci. 64 (2002), §4.3, Lemma 4.4(1), whose expectation
+calculation uses only pairwise independence. The equal-weight-vector case is the expectation
+calculation in the proof of Theorem 2.2 of Alon, Matias, and Szegedy (1999). -/
+theorem integral_weightedSum_mul [IsProbabilityMeasure μ] (s t : Finset ι) (f g : ι → ℝ)
+    (hmeas : ∀ i, Measurable (ε i)) (hsign : ∀ i ω, ε i ω = 1 ∨ ε i ω = -1)
+    (hmean : ∀ i, μ[ε i] = 0) (hind : Pairwise fun i j => IndepFun (ε i) (ε j) μ) :
+    ∫ ω, (∑ i ∈ s, f i * ε i ω) * (∑ j ∈ t, g j * ε j ω) ∂μ =
+      ∑ k ∈ s.filter (· ∈ t), f k * g k := by
+  classical
+  have hpair (i j : ι) : (∫ ω, ε i ω * ε j ω ∂μ) = if i = j then 1 else 0 := by
+    by_cases hij : i = j
+    · subst j
+      simp [← pow_two, sq_eq_one hsign]
+    · rw [(hind hij).integral_fun_mul_eq_mul_integral
+        (hmeas i).aestronglyMeasurable (hmeas j).aestronglyMeasurable]
+      simp [hij, hmean]
+  have hexpand (ω : Ω) : (∑ i ∈ s, f i * ε i ω) * (∑ j ∈ t, g j * ε j ω) =
+      ∑ i ∈ s, ∑ j ∈ t, (f i * g j) * (ε i ω * ε j ω) := by
+    rw [Finset.sum_mul_sum]
+    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => mul_mul_mul_comm ..
+  have hterm (i j : ι) := integrable_pair (μ := μ) hmeas hsign i j (f i * g j)
+  simp_rw [hexpand]
+  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hterm i j,
+    Finset.sum_filter]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [integral_finsetSum _ fun j _ => hterm i j]
+  simp_rw [integral_const_mul, hpair, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq]
+
 variable [Fintype ι] [DecidableEq ι]
 
 /-- The off-diagonal part `W = ∑_{i ≠ j} mᵢ mⱼ εᵢ εⱼ` of `Z²`. -/
@@ -233,45 +276,6 @@ private theorem integrable_corr [IsProbabilityMeasure μ] (hmeas : ∀ i, Measur
     Integrable (fun ω => c * (ε i ω * ε j ω * (ε k ω * ε l ω))) μ :=
   integrable_of_bound (measurable_const.mul (((hmeas i).mul (hmeas j)).mul
     ((hmeas k).mul (hmeas l)))) |c| fun ω => by simp [abs_mul, abs_eq_one hsign]
-
-omit [Fintype ι] [DecidableEq ι] in
-private theorem integrable_pair [IsProbabilityMeasure μ] (hmeas : ∀ i, Measurable (ε i))
-    (hsign : ∀ i ω, ε i ω = 1 ∨ ε i ω = -1) (i j : ι) (c : ℝ) :
-    Integrable (fun ω => c * (ε i ω * ε j ω)) μ :=
-  integrable_of_bound (measurable_const.mul ((hmeas i).mul (hmeas j))) |c| fun ω => by
-    simp [abs_mul, abs_eq_one hsign]
-
-omit [Fintype ι] in
-private theorem integrable_offDiag_term [IsProbabilityMeasure μ]
-    (hmeas : ∀ i, Measurable (ε i)) (hsign : ∀ i ω, ε i ω = 1 ∨ ε i ω = -1) (m : ι → ℝ)
-    (i j : ι) :
-    Integrable (fun ω => if i ≠ j then m i * m j * (ε i ω * ε j ω) else 0) μ := by
-  by_cases hij : i ≠ j
-  · simpa only [hij, ne_eq, not_false_eq_true, ite_true] using
-      integrable_pair hmeas hsign i j (m i * m j)
-  · simpa only [hij, ite_false] using integrable_const (μ := μ) (0 : ℝ)
-
-private theorem integrable_offDiag [IsProbabilityMeasure μ] (hmeas : ∀ i, Measurable (ε i))
-    (hsign : ∀ i ω, ε i ω = 1 ∨ ε i ω = -1) (m : ι → ℝ) : Integrable (offDiag ε m) μ := by
-  have : offDiag ε m = fun ω => ∑ i, ∑ j,
-      (if i ≠ j then m i * m j * (ε i ω * ε j ω) else 0) := rfl
-  rw [this]
-  exact integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
-    integrable_offDiag_term hmeas hsign m i j
-
-private theorem integral_offDiag [IsProbabilityMeasure μ] (hmeas : ∀ i, Measurable (ε i))
-    (hsign : ∀ i ω, ε i ω = 1 ∨ ε i ω = -1) (hmean : ∀ i, μ[ε i] = 0)
-    (hind : FourWiseIndependent ε μ) (m : ι → ℝ) : ∫ ω, offDiag ε m ω ∂μ = 0 := by
-  unfold offDiag
-  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
-    integrable_offDiag_term hmeas hsign m i j]
-  refine Finset.sum_eq_zero fun i _ => ?_
-  rw [integral_finsetSum _ fun j _ => integrable_offDiag_term hmeas hsign m i j]
-  refine Finset.sum_eq_zero fun j _ => ?_
-  by_cases hij : i ≠ j
-  · simp only [hij, ne_eq, not_false_eq_true, ite_true]
-    rw [integral_const_mul, integral_mul_two hmeas hmean hind hij, mul_zero]
-  · simp only [hij, ite_false, integral_zero]
 
 private theorem integral_offDiag_sq [IsProbabilityMeasure μ] (hmeas : ∀ i, Measurable (ε i))
     (hsign : ∀ i ω, ε i ω = 1 ∨ ε i ω = -1) (hmean : ∀ i, μ[ε i] = 0)
@@ -366,11 +370,12 @@ theorem integral_sq_weightedSum [IsProbabilityMeasure μ] (hmeas : ∀ i, Measur
     (hind : FourWiseIndependent ε μ) (m : ι → ℝ) :
     ∫ ω, (∑ i, m i * ε i ω) ^ 2 ∂μ = ∑ i, m i ^ 2 := by
   classical
-  simp_rw [sq_eq_add_offDiag hsign m]
-  have hW : Integrable (offDiag ε m) μ := integrable_offDiag hmeas hsign m
-  rw [integral_add (integrable_const _) hW, integral_const, integral_offDiag hmeas hsign hmean
-    hind m]
-  simp
+  have hpairwise : Pairwise fun i j => IndepFun (ε i) (ε j) μ := by
+    intro i j hij
+    have h := hind {i, j} (Finset.card_le_two.trans (by decide : 2 ≤ 4))
+    exact h.indepFun (i := ⟨i, by simp⟩) (j := ⟨j, by simp⟩)
+      (fun hh => hij (congrArg Subtype.val hh))
+  simpa [pow_two] using integral_weightedSum_mul univ univ m m hmeas hsign hmean hpairwise
 
 /-- **Variance of the AMS estimator.** Under the hypotheses of `integral_sq_weightedSum`, the
 estimator `X = (∑ᵢ mᵢ εᵢ)²` has variance `Var X = 2 ∑_{i ≠ j} mᵢ² mⱼ²`, that is,

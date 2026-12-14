@@ -23,7 +23,7 @@ sets from `LatentProjection`, and proves the factorization together with the pre
 Q-factor from the observed law along a topological order (in division-free
 form for every `v`, and as a product of conditional ratios when `P(v) > 0`).
 The factorization and prefix identities need no semi-Markovian hypothesis;
-they subsume TP02's statements under its p. 568 hypothesis, recorded here
+they subsume TP02's statements under its p. 569 hypothesis, recorded here
 as `BayesNet.NoObservedAncestorOfLatent`.
 
 ## References
@@ -49,7 +49,10 @@ namespace Cslib.MachineLearning.GraphicalModels
 
 variable {α : Type*} {n : ℕ}
 
-/-- An observed assignment extended to all nodes; latent coordinates are arbitrary. -/
+/-- **Extending an observed assignment to all nodes.** For a nonempty value set $\alpha$ and a set
+$L$ of latent nodes among $n$ nodes, an assignment of values to the observed nodes is extended to
+all $n$ nodes by giving every latent node the same fixed, arbitrarily chosen value of $\alpha$, the
+value `Classical.arbitrary α`. -/
 noncomputable def extendObs [Nonempty α] (L : Finset (Fin n)) (v : {i : Fin n // i ∉ L} → α) :
     Fin n → α :=
   fun i => if h : i ∈ L then Classical.arbitrary α else v ⟨i, h⟩
@@ -76,7 +79,11 @@ the observed nodes of `Y` take their values in `v` after the intervention `do(X 
 observed nodes of `X`, all other nodes, latent or observed, summed out (`x` and `y` are the values
 of `v` on `X` and `Y`). The intervention is the surgery `BayesNet.mutilateSet`, which replaces the
 table of each node of `X` by the point mass at its value in `v`: the submodel `M_x` of Shpitser
-and Pearl (AAAI 2006, pp. 1220–1221). -/
+and Pearl (AAAI 2006, pp. 1220–1221).
+
+Source: I. Shpitser and J. Pearl, "Identification of joint interventional distributions in
+recursive semi-Markovian causal models", AAAI 2006, pp. 1219–1226,
+https://cdn.aaai.org/AAAI/2006/AAAI06-191.pdf, pp. 1220–1221. -/
 noncomputable def BayesNet.doMarginal (b : BayesNet α n) (L : Finset (Fin n))
     (X Y : Finset {i : Fin n // i ∉ L}) (v : {i : Fin n // i ∉ L} → α) : ℝ :=
   MetaMathlibExt.FiniteWeight.marginal
@@ -90,14 +97,18 @@ open Finset MetaMathlibExt.FiniteWeight
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {n : ℕ}
   (b : BayesNet α n) (L : Finset (Fin n))
 
-/-- No latent node is a descendant of an observed node. This is TP02's
-hypothesis verbatim (AAAI-02, p. 568, right column): "Assuming that no U
-variable is a descendant of any V variable (called a semi-Markovian
-model)". The companion technical report TR (R-290-L, p. 6) uses
-"semi-Markovian" for a different, stronger normal form: "each unobserved
-variable is a root node with exactly two observed children". The
-descriptive name here keeps the two source conventions apart; no theorem
-below takes this predicate as a hypothesis. -/
+/-- **No Observed Ancestor Of Latent.** For a Bayesian network with latent node set $L$, no latent
+node is a descendant of an observed node: for every $u \in L$ and every $w \notin L$, $u$ is not a
+descendant of $w$.
+
+Source: J. Tian and J. Pearl, "A general identification condition for causal effects", AAAI 2002,
+https://cdn.aaai.org/AAAI/2002/AAAI02-085.pdf, p. 569: "Assuming that no $U$ variable is a
+descendant of any $V$ variable (called a semi-Markovian model)" (hyphen at a line break restored).
+
+Source: J. Tian and J. Pearl, "On the identification of causal effects", technical report R-290-L,
+http://ftp.cs.ucla.edu/pub/stat_ser/R290-L.pdf, Section 2: "If, in a Markovian model with unobserved
+variables, each unobserved variable is a root node with exactly two observed children, then the
+corresponding model is called a semi-Markovian model." The technical report is unrefereed. -/
 def NoObservedAncestorOfLatent : Prop := ∀ u ∈ L, ∀ w ∉ L, ¬ b.IsDescendant w u
 
 /-- The Q-factor as a truncated product (TP02 (26), TR (55)), summed over the latent
@@ -288,11 +299,17 @@ theorem qFactor_pos {v : {i : Fin n // i ∉ L} → α} (hv : 0 < b.observedLaw 
   exact lt_of_lt_of_le hy0posS hle
 
 open scoped Classical in
-/-- The latents that reach `H` along a latent path. -/
+/-- **Latents reaching a set of observed nodes.** For a Bayesian network with latent node set $L$
+and a set $H$ of observed nodes, the latents reaching $H$ are the latent nodes $l \in L$ from which
+some node of $H$ is reached by a latent path (`LatentPath`), a directed path of length at least one
+whose internal vertices are all latent. -/
 noncomputable def latentsInto (H : Finset {i : Fin n // i ∉ L}) : Finset (Fin n) :=
   L.filter fun l => ∃ u ∈ H, b.LatentPath L l (u : Fin n)
 
-/-- Summing the factors over the assignments that agree with `x` off `B` is 1. -/
+/-- **Summed conditional factors over a set equal one.** For a Bayesian network on `n` nodes with
+values in a finite nonempty type, a set `B` of nodes and an assignment `x` of values to all nodes,
+summing `∏ j ∈ B, P_j(y j | parents of j in y)` (the conditional probability tables of the nodes of
+`B`) over the assignments `y` that agree with `x` at every node outside `B` gives `1`. -/
 theorem sum_prod_cpt_filter_eq_one (B : Finset (Fin n)) (x : Fin n → α) :
     ∑ y with ∀ j ∉ B, y j = x j, ∏ j ∈ B, (b.cpt j (b.paVal j y)).weights (y j) = 1 := by
   classical
@@ -331,7 +348,11 @@ theorem sum_prod_cpt_filter_eq_one (B : Finset (Fin n)) (x : Fin n → α) :
       _ = 1 := (b.mutilateSet Bᶜ x).sum_joint
 
 omit [Fintype α] [DecidableEq α] [Nonempty α] in
-/-- The factor product over `B` depends only on `B` and the parents of `B`. -/
+/-- **The factor product over a set depends only on the set and its parents.** For a Bayesian
+network on the nodes $0, \dots, n-1$ and a finite set $B$ of nodes, the product
+$\prod_{j \in B} P\big(y_j \mid y_{\mathrm{pa}(j)}\big)$ of the conditional probability tables of
+the nodes of $B$, as a function of a full assignment $y$, depends only on the values of $y$ at the
+nodes of $B$ and at the parents of the nodes of $B$. -/
 theorem dependsOn_prod_cpt (B : Finset (Fin n)) :
     DependsOn (fun y : Fin n → α => ∏ j ∈ B, (b.cpt j (b.paVal j y)).weights (y j))
       (↑B ∪ {u : Fin n | ∃ j ∈ B, ∃ p : b.pa j, Fin.castLE j.2.le p = u}) := by
@@ -345,7 +366,10 @@ theorem dependsOn_prod_cpt (B : Finset (Fin n)) :
   rw [hpa, hj]
 
 omit [Fintype α] [DecidableEq α] [Nonempty α] in
-/-- Latent parents of `latentsInto H` and `H` stay in `latentsInto H`. -/
+/-- **Latent parents of the reaching latents stay among them.** For a Bayesian network with latent
+node set $L$ and a set $H$ of observed nodes, if a latent node $l \in L$ has a directed edge
+$l \to j$ into a node $j$ that lies in $H$ or among the latents reaching $H$ (`latentsInto`), then
+$l$ is itself among the latents reaching $H$. -/
 theorem mem_latentsInto_of_edge_mem (H : Finset {i : Fin n // i ∉ L}) (l j : Fin n)
     (hj : j ∈ b.latentsInto L H ∪ H.map (Function.Embedding.subtype _)) (hl : l ∈ L)
     (h : b.Edge l j) : l ∈ b.latentsInto L H := by
@@ -358,7 +382,10 @@ theorem mem_latentsInto_of_edge_mem (H : Finset {i : Fin n // i ∉ L}) (l j : F
     exact ⟨a, haH, b.latentPath_of_edge_direct L _ _ h⟩
 
 omit [Fintype α] [DecidableEq α] [Nonempty α] in
-/-- With no bidirected edge across the split, the two latent sets are disjoint. -/
+/-- **Latents reaching the two sides of a split are disjoint.** For a Bayesian network with latent
+node set $L$, let $T \subseteq H$ be sets of observed nodes such that no bidirected edge of the
+latent projection joins a node of $T$ to a node of $H \setminus T$. Then the latents reaching $T$
+and the latents reaching $H \setminus T$ (`latentsInto`) are disjoint sets. -/
 theorem disjoint_latentsInto_sdiff (H T : Finset {i : Fin n // i ∉ L}) (_hTH : T ⊆ H)
     (hsep : ∀ u ∈ T, ∀ w ∈ H \ T, ¬ (b.latentProjection L).bidir.Adj u w) :
     Disjoint (b.latentsInto L T) (b.latentsInto L (H \ T)) := by
@@ -405,8 +432,12 @@ theorem latentParent_mem_latentsInto (H : Finset {i : Fin n // i ∉ L}) (j u : 
     exact hp
   exact b.mem_latentsInto_of_edge_mem L H u j hj huL ⟨hlt, hmem⟩
 
-/-- Truncated-product form over the latents that reach `H`: only the
-`latentsInto H` coordinates are summed; every other coordinate is fixed at `extendObs L v`. -/
+/-- **Q-factor as a truncated product over the reaching latents.** For a Bayesian network whose
+nodes take values in a finite nonempty set, with latent node set $L$, a set $H$ of observed nodes
+and an observed assignment $v$, $Q[H](v) = \sum_{y} \prod_{j \in \mathrm{latentsInto}(H) \cup H}
+P\big(y_j \mid y_{\mathrm{pa}(j)}\big)$, the sum over the full assignments $y$ that agree with the
+extension of $v$ (`extendObs`) at every node outside the latents reaching $H$ (`latentsInto`): only
+the coordinates of the latents reaching $H$ are summed. -/
 theorem qFactor_eq_sum_prod_latentsInto (H : Finset {i : Fin n // i ∉ L})
 (v : {i : Fin n // i ∉ L} → α) :
 b.qFactor L H v = ∑ y with ∀ j ∉ b.latentsInto L H, y j = extendObs L v j,
@@ -574,7 +605,16 @@ b.qFactor L H v = ∑ y with ∀ j ∉ b.latentsInto L H, y j = extendObs L v j,
           ∏ j ∈ b.latentsInto L H ∪ H.map (Function.Embedding.subtype _),
             (b.cpt j (b.paVal j y)).weights (y j) := rfl
 
-/-- G0, TR Lemma 4(i) for a split with no bidirected edge across it. -/
+/-- **Q-factor of a split with no bidirected edge across it.** Let $b$ be a Bayesian network on $n$
+nodes with values in a finite nonempty set and $L$ a set of latent nodes, and for a set $S$ of
+observed nodes let $Q[S](v)$ be the Q-factor of $S$ at the observed values $v$. If $T \subseteq H$
+are sets of observed nodes and no bidirected edge of the latent projection joins a node of $T$ to a
+node of $H \setminus T$, then $Q[H](v) = Q[T](v)\, Q[H \setminus T](v)$. The split follows from the
+decomposition of a Q-factor over the c-components of a set, `qFactor_eq_prod_cComponentsIn`.
+
+Source: J. Tian and J. Pearl, "On the identification of causal effects", technical report R-290-L,
+http://ftp.cs.ucla.edu/pub/stat_ser/R290-L.pdf, Lemma 4(i), Eq. (70). The technical report is
+unrefereed. -/
 theorem qFactor_eq_mul_of_not_adj {H T : Finset {i : Fin n // i ∉ L}} (hTH : T ⊆ H)
     (hsep : ∀ u ∈ T, ∀ w ∈ H \ T, ¬ (b.latentProjection L).bidir.Adj u w)
     (v : {i : Fin n // i ∉ L} → α) :
@@ -1278,7 +1318,12 @@ theorem marginal_qFactor_of_ancestral {H A : Finset {i : Fin n // i ∉ L}} (hAH
             (b.cpt j (b.paVal j w)).weights (w j)) := hZtoW
     _ = b.qFactor L A v := hT0A.symm
 
-/-- Prefix induction for L4: the claim with `H` replaced by its `σ`-prefix below `m`. -/
+/-- **Q-factor as a product of conditional Q-factors, inductive step.** For a set `H` of observed
+nodes, any ordering `σ` of the observed nodes and a bound `m`: if `T` is contained in the nodes of
+`H` ranked below `m` and no bidirected edge of the latent projection joins `T` to the other such
+nodes, then `Q[T](v) * ∏ i ∈ T, Q[H_{<i}](v) = ∏ i ∈ T, Q[{i} ∪ H_{<i}](v)`, where `H_{<i}` is the
+set of nodes of `H` ranked below `i` by `σ`. This is the prefix form of
+`qFactor_mul_prod_qFactor_pred`. -/
 theorem qFactor_mul_prod_qFactor_pred_aux {H : Finset {i : Fin n // i ∉ L}}
     (σ : {i : Fin n // i ∉ L} ≃ Fin (Fintype.card {i : Fin n // i ∉ L}))
     (v : {i : Fin n // i ∉ L} → α) (m : ℕ) (T : Finset {i : Fin n // i ∉ L})
@@ -1406,7 +1451,16 @@ theorem qFactor_mul_prod_qFactor_pred_aux {H : Finset {i : Fin n // i ∉ L}}
         exact hsep u huT w hw'
       exact IH T hsub hsep0
 
-/-- L4, TR Lemma 4(ii) (71) without division; any order, no topological hypothesis. -/
+/-- **Q-factor as a product of conditional Q-factors.** Let $b$ be a Bayesian network on $n$ nodes
+with values in a finite nonempty set, and $L$ a set of latent nodes. Let $Q[S](v)$ be the
+probability of the values $v$ on a set $S$ of observed nodes after intervening on the observed nodes
+outside $S$, with the latent nodes not intervened. If $T \subseteq H$ and no bidirected edge of the
+latent projection joins $T$ to $H \setminus T$, then for every ordering $\sigma$ of the observed
+nodes, $Q[T](v) \prod_{i \in T} Q[H_{<i}](v) = \prod_{i \in T} Q[\{i\} \cup H_{<i}](v)$, where
+$H_{<i}$ is the set of nodes of $H$ ranked below $i$ by $\sigma$. This is Lemma 2, equation (21), of
+J. Tian and J. Pearl, On the testable implications of causal models with hidden variables (UAI
+2002), and Lemma 4(ii), equation (71), of their technical report R-290-L, without division; no
+topological hypothesis on $\sigma$ is needed. -/
 theorem qFactor_mul_prod_qFactor_pred {H T : Finset {i : Fin n // i ∉ L}} (hTH : T ⊆ H)
     (hsep : ∀ u ∈ T, ∀ w ∈ H \ T, ¬ (b.latentProjection L).bidir.Adj u w)
     (σ : {i : Fin n // i ∉ L} ≃ Fin (Fintype.card {i : Fin n // i ∉ L}))
@@ -1428,9 +1482,14 @@ theorem qFactor_mul_prod_qFactor_pred {H T : Finset {i : Fin n // i ∉ L}} (hTH
     exact hsep
   exact b.qFactor_mul_prod_qFactor_pred_aux L σ v _ T hsub hsep'
 
-/-- The factorization of the observed law over c-components (TP02 (27)-(28), TR (35),
-(56)), for every `v` with no positivity hypothesis. No semi-Markovian
-hypothesis is needed, so this subsumes TP02's semi-Markovian statement. -/
+/-- **The observed law factorizes over the c-components.** For a Bayesian network whose nodes take
+values in a finite nonempty set, with latent node set $L$, and for every observed assignment $v$ (no
+positivity hypothesis), $P(v) = \prod_{S} Q[S](v)$, the product over the c-components $S$ of the
+latent projection, where $P$ is the observed law (`observedLaw`) and $Q[S](v)$ the Q-factor
+(`qFactor`) of $S$ at $v$.
+
+Source: J. Tian and J. Pearl, "A general identification condition for causal effects", AAAI 2002,
+eqs. (27)–(28). -/
 theorem observedLaw_eq_prod_qFactor (v : {i : Fin n // i ∉ L} → α) :
     b.observedLaw L v = ∏ S ∈ (b.latentProjection L).cComponents, b.qFactor L S v := by
   classical
@@ -1473,7 +1532,8 @@ theorem observedLaw_eq_prod_qFactor (v : {i : Fin n // i ∉ L} → α) :
   have huniv := congrFun (b.qFactor_univ L) v
   exact huniv.symm.trans hG0
 
-/-- No bidirected edge runs from a c-component to its complement. -/
+/-- In the latent projection `b.latentProjection L`, no bidirected edge runs from a c-component to
+its complement. -/
 theorem cComponent_no_adj_compl {S : Finset {i : Fin n // i ∉ L}}
     (hS : S ∈ (b.latentProjection L).cComponents) :
     ∀ u ∈ S, ∀ w ∈ univ \ S, ¬ (b.latentProjection L).bidir.Adj u w := by
@@ -1545,9 +1605,16 @@ theorem marginal_insert_pred_eq_qFactor
   rw [hset, b.qFactor_univ L] at h
   exact h
 
-/-- T2, TP02 Lemma 1(i) without division; `σ` any topological order of the projection.
-No semi-Markovian hypothesis is needed, so this subsumes the source's
-semi-Markovian statement. -/
+/-- **C-component factor as a product of conditional marginals.** Let a Bayesian network over a
+finite nonempty alphabet with latent nodes $L$ have observed law $P$, and let $\sigma$ be any
+topological order of its latent projection. For a c-component $S$ of the projection and observed
+values $v$, write $v^{<i}$ for the values of the observed nodes before $i$ in $\sigma$. Then
+
+$$Q[S](v)\prod_{i \in S} P(v^{<i}) = \prod_{i \in S} P(v_i, v^{<i}),$$
+
+where $Q[S](v)$ is the probability of $v_S$ under the intervention setting the other observed nodes
+to $v$. No semi-Markovian assumption is needed. This is the division-free form of Lemma 1(i) of J.
+Tian and J. Pearl, "A general identification condition for causal effects", AAAI 2002. -/
 theorem qFactor_mul_prod_marginal_pred
     (σ : {i : Fin n // i ∉ L} ≃ Fin (Fintype.card {i : Fin n // i ∉ L}))
     (hσ : ∀ ⦃u w⦄, (b.latentProjection L).dir u w → σ u < σ w)
@@ -1568,8 +1635,15 @@ theorem qFactor_mul_prod_marginal_pred
   rw [e1, e2]
   exact hL4
 
-/-- The prefix identity in ratio form, TP02 eq. (29). No semi-Markovian
-hypothesis is needed, so this subsumes the source's semi-Markovian statement. -/
+/-- **C-component factor as a product of conditionals.** Let a Bayesian network over a finite
+nonempty alphabet have latent nodes $L$, let $\sigma$ be an ordering of the observed nodes
+compatible with the directed edges of the latent projection, let $S$ be a c-component of the
+projection, and let $v$ be an observed configuration with $P(v) > 0$. Then $Q[S](v) = \prod_{i \in
+S} \dfrac{P(v_{\{u : \sigma(u) \le \sigma(i)\}})}{P(v_{\{u : \sigma(u) < \sigma(i)\}})}$, where
+$P(v_A)$ is the observed marginal on $A$. The statement carries no semi-Markovian hypothesis.
+
+Source: J. Tian and J. Pearl, "A general identification condition for causal effects", AAAI 2002,
+eq. (29). -/
 theorem qFactor_eq_prod_cond
     (σ : {i : Fin n // i ∉ L} ≃ Fin (Fintype.card {i : Fin n // i ∉ L}))
     (hσ : ∀ ⦃u w⦄, (b.latentProjection L).dir u w → σ u < σ w)

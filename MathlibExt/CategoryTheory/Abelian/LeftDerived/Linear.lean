@@ -102,7 +102,7 @@ theorem leftDerived_smul (r : R) (α : F ⟶ G) (n : ℕ) :
   simp only [Linear.comp_smul, Linear.smul_comp]
 
 /-- Derivation in a fixed degree is a scalar-linear map on Hom groups of natural
-transformations between additive functors into an `R`-linear abelian category. The source
+transformations between additive functors into an `R`-linear abelian category. The abelian source
 category needs projective resolutions and no scalar structure. -/
 def leftDerivedHomLinearMap (n : ℕ) :
     (F ⟶ G) →ₗ[R] (F.leftDerived n ⟶ G.leftDerived n) where

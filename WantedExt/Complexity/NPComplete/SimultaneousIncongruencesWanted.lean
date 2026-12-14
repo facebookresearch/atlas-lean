@@ -20,6 +20,7 @@ Computing (STOC 1973), 1-9, doi:10.1145/800125.804029.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -43,11 +44,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the list of pairs `(aᵢ, bᵢ)`. -/
@@ -71,12 +70,20 @@ noncomputable def simultaneousIncongruencesDec :
   | some i => decide (WellFormed i ∧ SimultaneousIncongruencesFeasible i)
   | none => false
 
-/-- **SIMULTANEOUS INCONGRUENCES is NP-complete.** Source: Garey and Johnson (1979), [AN2];
-Stockmeyer and Meyer (1973). -/
-public theorem_wanted simultaneousIncongruences_npComplete :
-    simultaneousIncongruencesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simultaneousIncongruencesDec
+/-- **SIMULTANEOUS INCONGRUENCES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted simultaneousIncongruences_mem_NP :
+    simultaneousIncongruencesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMULTANEOUS INCONGRUENCES.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+Underlying noncongruence hardness: Bach and Shallit, *Algorithmic Number Theory*, vol. 1, Theorem
+5.5.7, as stated in Défossez, Haase, Mansutti and Pérez, *Integer Programming with GCD Constraints*
+(2024), §1, after Theorem 1.1; compare the residue construction in the proof of Stockmeyer and Meyer
+(1973), Theorem 6.1. -/
+public theorem_wanted satDec_polyManyOneRed_simultaneousIncongruences :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simultaneousIncongruencesDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimultaneousIncongruences

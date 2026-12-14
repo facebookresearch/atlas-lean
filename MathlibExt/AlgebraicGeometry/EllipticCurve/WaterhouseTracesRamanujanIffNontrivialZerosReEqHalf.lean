@@ -65,36 +65,29 @@ private lemma norm_cpow_natCast (q : ℕ) (hq : 2 ≤ q) (w : ℂ) :
   rw [← Complex.ofReal_natCast]
   exact Complex.norm_cpow_eq_rpow_re_of_pos hqpos w
 
-private lemma re_eq_half_of_normSq (q : ℕ) (hq : 2 ≤ q) (s u : ℂ)
-    (hu : u = (q : ℂ) ^ (-s)) (hsq : ‖u‖ ^ 2 = 1 / (q : ℝ)) : s.re = 1 / 2 := by
+/-- For a natural number `q ≥ 2` and `s : ℂ`, the squared norm of `q ^ (-s)` equals `1 / q`
+if and only if `s.re = 1 / 2`. -/
+private lemma normSq_cpow_neg_eq_iff (q : ℕ) (hq : 2 ≤ q) (s : ℂ) :
+    ‖(q : ℂ) ^ (-s)‖ ^ 2 = 1 / (q : ℝ) ↔ s.re = 1 / 2 := by
   have hqpos : (0 : ℝ) < (q : ℝ) := natCast_pos_of_two_le hq
-  have hqne1 : (q : ℝ) ≠ 1 := natCast_ne_one_of_two_le hq
-  have hnorm : ‖u‖ = (q : ℝ) ^ (-s.re) := by
-    rw [hu, norm_cpow_natCast q hq, Complex.neg_re]
-  rw [hnorm] at hsq
-  have h2 : ((q : ℝ) ^ (-s.re)) ^ 2 = (q : ℝ) ^ (-s.re * 2) := by
-    rw [pow_two, ← Real.rpow_add hqpos]
+  have hnorm : ‖(q : ℂ) ^ (-s)‖ ^ 2 = (q : ℝ) ^ (-s.re * 2) := by
+    rw [norm_cpow_natCast q hq, Complex.neg_re, pow_two, ← Real.rpow_add hqpos]
     congr 1
     ring
-  rw [h2] at hsq
-  have h3 : (1 : ℝ) / (q : ℝ) = (q : ℝ) ^ (-1 : ℝ) := by
+  have hinv : (1 : ℝ) / (q : ℝ) = (q : ℝ) ^ (-1 : ℝ) := by
     rw [Real.rpow_neg (le_of_lt hqpos), Real.rpow_one, one_div]
-  rw [h3] at hsq
-  have hinj := (Real.rpow_right_inj hqpos hqne1).mp hsq
-  linarith
+  rw [hnorm, hinv, Real.rpow_right_inj hqpos (natCast_ne_one_of_two_le hq)]
+  constructor <;> intro h <;> linarith
+
+private lemma re_eq_half_of_normSq (q : ℕ) (hq : 2 ≤ q) (s u : ℂ)
+    (hu : u = (q : ℂ) ^ (-s)) (hsq : ‖u‖ ^ 2 = 1 / (q : ℝ)) : s.re = 1 / 2 := by
+  rw [hu] at hsq
+  exact (normSq_cpow_neg_eq_iff q hq s).mp hsq
 
 private lemma normSq_eq_of_re_eq_half (q : ℕ) (hq : 2 ≤ q) (s u : ℂ)
     (hu : u = (q : ℂ) ^ (-s)) (hs : s.re = 1 / 2) : ‖u‖ ^ 2 = 1 / (q : ℝ) := by
-  have hqpos : (0 : ℝ) < (q : ℝ) := natCast_pos_of_two_le hq
-  have hnorm : ‖u‖ = (q : ℝ) ^ (-s.re) := by
-    rw [hu, norm_cpow_natCast q hq, Complex.neg_re]
-  rw [hs] at hnorm
-  rw [hnorm]
-  have h2 : ((q : ℝ) ^ (-((1 : ℝ) / 2))) ^ 2 = (q : ℝ) ^ (-1 : ℝ) := by
-    rw [pow_two, ← Real.rpow_add hqpos]
-    congr 1
-    ring
-  rw [h2, Real.rpow_neg (le_of_lt hqpos), Real.rpow_one, one_div]
+  rw [hu]
+  exact (normSq_cpow_neg_eq_iff q hq s).mpr hs
 
 private lemma re_eq_half_of_mul_normSq (q : ℕ) (hq : 2 ≤ q) (s u : ℂ)
     (hu : u = (q : ℂ) ^ (-s)) (hsq : (q : ℝ) * ‖u‖ ^ 2 = 1) : s.re = 1 / 2 := by

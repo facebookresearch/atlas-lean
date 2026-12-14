@@ -25,16 +25,13 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class `j_nop`, entry
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShopWanted
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorUnitJobShopDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorUnitJobShop
-
-open MetaMathlibExt.Complexity.NPComplete.JobShopScheduling
 
 /-!
 # THREE-PROCESSOR UNIT-TIME JOB-SHOP SCHEDULING (J3|p_ij=1|Cmax) is NP-complete
@@ -58,36 +55,25 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance of the restriction: the instance is a well-formed
-THREE-PROCESSOR JOB-SHOP SCHEDULING instance with equal task lengths (a well-formed JOB-SHOP
-SCHEDULING instance with `m = 3` whose tasks all have one length), and every task has length
-`1`. -/
-def RestrictedWellFormed (i : JobShopSchedulingInstance) : Prop :=
-  ThreeProcessorEqualLengthJobShop.RestrictedWellFormed i ∧ ∀ job ∈ i.2.1, ∀ t ∈ job, t.1 = 1
+/-- **JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors when every task has length `1`
+(`J3|p_ij=1|C_max`).** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted threeProcessorUnitJobShop_mem_NP :
+    threeProcessorUnitJobShopDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- THREE-PROCESSOR UNIT-TIME JOB-SHOP SCHEDULING, as a decision problem over bitstrings. -/
-noncomputable def threeProcessorUnitJobShopDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := JobShopSchedulingInstance) x with
-  | some i => decide (RestrictedWellFormed i ∧ JobShopSchedulingFeasible i)
-  | none => false
+/-- **SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when every task has length `1`
+(`J3|p_ij=1|C_max`).** The reduction is polynomial-time and preserves the decision on every bit
+string.
 
-/-- **JOB-SHOP SCHEDULING remains NP-complete with `m = 3` processors when every task has
-length `1` (`J3|p_ij=1|C_max`).** Source: Lenstra and Rinnooy Kan (1979); Garey and Johnson
-(1979), [SS18], comment; Brucker and Knust's classification. -/
-public theorem_wanted threeProcessorUnitJobShop_npComplete :
-    threeProcessorUnitJobShopDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeProcessorUnitJobShopDec
+For the underlying NP-hardness result: Lenstra and Rinnooy Kan (1979); Garey and Johnson (1979),
+[SS18], comment; Brucker and Knust's classification. -/
+public theorem_wanted satDec_polyManyOneRed_threeProcessorUnitJobShop :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorUnitJobShopDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorUnitJobShop

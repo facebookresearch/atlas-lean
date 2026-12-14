@@ -40,19 +40,6 @@ open scoped ENNReal
 
 namespace Cslib.Crypto.Privacy
 
-private theorem histogramAdj_add_count {U : Type*} [Fintype U] [DecidableEq U]
-    (x : U → ℕ) (u : U) :
-    histogramAdj (fun v ↦ x v + if u = v then 1 else 0) x ∧
-      histogramAdj x (fun v ↦ x v + if u = v then 1 else 0) := by
-  have hdist : ∑ v : U, |((x v + if u = v then 1 else 0 : ℕ) : ℤ) - x v| = 1 := by
-    rw [Finset.sum_eq_single u]
-    · simp
-    · intro v _ hv
-      simp [Ne.symm hv]
-    · simp
-  refine ⟨hdist.le, ?_⟩
-  simpa only [histogramAdj, abs_sub_comm] using hdist.le
-
 /-- **Add/remove differential privacy implies replace-one differential privacy.** Let `U` be a
 finite record type with decidable equality, `n` any natural number, `ε : ℝ` nonnegative, and
 `δ : ℝ≥0∞`. For a database `S : Fin n → U`, its histogram `h(S)` counts the occurrences of each
@@ -81,10 +68,11 @@ theorem DifferentiallyPrivate.add_remove_to_replace_one {U Ω : Type*} [Fintype 
   -- Count only the remaining rows, so the intermediate histogram needs no subtraction.
   let z₁ (u : U) : ℕ := ∑ j ∈ Finset.univ.erase i, if S j = u then 1 else 0
   have hist_eq (R : Fin n → U) (hR : ∀ j, j ≠ i → S j = R j) :
-      hist R = fun u ↦ z₁ u + (if R i = u then 1 else 0) := by
+      hist R = z₁ + Pi.single (R i) 1 := by
     funext u
-    change (List.ofFn R).count u = _
-    rw [List.count_ofFn, Finset.card_eq_sum_ones, Finset.sum_filter]
+    change (List.ofFn R).count u = z₁ u + (Pi.single (R i) 1 : U → ℕ) u
+    simp only [List.count_ofFn, Finset.card_eq_sum_ones, Finset.sum_filter, Pi.single_apply,
+      (eq_comm : u = R i ↔ R i = u)]
     calc
       (∑ j : Fin n, if R j = u then 1 else 0) =
           (∑ j ∈ Finset.univ.erase i, if R j = u then 1 else 0) +
@@ -102,10 +90,31 @@ theorem DifferentiallyPrivate.add_remove_to_replace_one {U Ω : Type*} [Fintype 
     rcases hj' with rfl | rfl
     · change histogramAdj (hist S) z₁
       rw [hist_eq S fun _ _ ↦ rfl]
-      exact (histogramAdj_add_count z₁ (S i)).1
+      exact histogramAdj_iff_eq_or_add_single.mpr (Or.inr ⟨S i, Or.inl rfl⟩)
     · change histogramAdj z₁ (hist T)
       rw [hist_eq T hi]
-      exact (histogramAdj_add_count z₁ (T i)).2
+      exact histogramAdj_iff_eq_or_add_single.mpr (Or.inr ⟨T i, Or.inr rfl⟩)
   simpa [z, hist, Finset.sum_range_succ] using h.group_sum (k := 2) hz hA
+
+/-- **Add/remove differential privacy implies replace-one differential privacy.** For a finite
+record universe `U` and any number `n` of rows, the histogram of `S : Fin n → U` counts each
+record in `List.ofFn S`; decidable equality is used to compute these counts. If a mechanism
+with values in probability measures is `(ε, δ)`-differentially private for `histogramAdj`, with
+`ε ≥ 0` and `δ : ℝ≥0∞`, its composition with this histogram is
+`(2 * ε, (1 + exp ε) * δ)`-differentially private for `hammingAdj`. Histogram adjacency uses
+absolute integer count differences; row adjacency allows at most one differing row, including
+equal and empty databases. Both privacy bounds quantify over every measurable output event.
+
+Source: T. Steinke, *Composition of Differential Privacy & Privacy Amplification by Subsampling*,
+Section 3.6.2 of *Differential Privacy in Artificial Intelligence: From Theory to Practice*
+(2025), or arXiv:2210.00597v4, Section 6.2. The exact error budget is the two-step instance of
+`DifferentiallyPrivate.group_sum`. -/
+theorem differentiallyPrivate_histogram_to_hamming {U Ω : Type*}
+    [Fintype U] [DecidableEq U] [MeasurableSpace Ω] {n : ℕ}
+    {M : (U → ℕ) → Measure Ω} [∀ x, IsProbabilityMeasure (M x)] {ε : ℝ} {δ : ℝ≥0∞}
+    (hε : 0 ≤ ε) (h : DifferentiallyPrivate histogramAdj M ε δ) :
+    DifferentiallyPrivate hammingAdj (fun S : Fin n → U ↦ M (fun u ↦ (List.ofFn S).count u))
+      (2 * ε) ((1 + ENNReal.ofReal (Real.exp ε)) * δ) :=
+  DifferentiallyPrivate.add_remove_to_replace_one h hε
 
 end Cslib.Crypto.Privacy

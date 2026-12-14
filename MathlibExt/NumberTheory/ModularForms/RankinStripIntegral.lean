@@ -196,7 +196,7 @@ private theorem summable_sq_of_summable_nonneg {u : ℕ → ℝ} (hu0 : ∀ n, 0
     rw [sq]; exact mul_le_mul_of_nonneg_right (hu.le_tsum n fun m _ => hu0 m) (hu0 n)
 
 /-- Fix a real height $y$ at which $\sum_n |a_n| e^{-2\pi n y}$ converges, and let
-$f = $ `qSeries a`. Then, the case $g = f$ of Parseval's identity,
+$f$ be `qSeries a`. Then, the case $g = f$ of Parseval's identity,
 $$\int_0^1 |f(x + iy)|^2\, dx = \sum_n |a_n|^2 e^{-4\pi n y}.$$ -/
 theorem integral_norm_sq_qSeries (a : ℕ → ℂ) {y : ℝ}
     (ha : Summable fun n : ℕ => ‖a n‖ * Real.exp (-(2 * π * n * y))) :

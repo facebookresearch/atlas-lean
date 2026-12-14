@@ -131,7 +131,7 @@ private theorem polynomial_mem_convexHull (p : Polynomial ℝ) :
     ← sub_eq_add_neg, add_sub_cancel_right] using h
 
 /--
-**Mazur's Problem 65 has a negative answer.** The symmetric hull claim of Scottish Book
+**Negation of Mazur's Problem 65, as a statement.** The symmetric hull claim of Scottish Book
 Problem 65 is false: there are a real Banach space $E$ and a convex set $W \subseteq E$ with
 $0 \in W$ whose closure has empty interior, such that the closure of the convex hull of
 $W \cup (-W)$ has nonempty interior.

@@ -1,0 +1,15 @@
+# When removing water increases the solids fraction
+
+A dryer can concentrate solids without making any. Compare the mass of solids per kilogram of product before and after the step; the mass of solids itself belongs in a separate account.
+
+**Theorem (water-only removal).** Let $S,W\ge 0$ be the initial dry-solids and water masses in the batch. Suppose the only material to cross its boundary is $E$ units of water leaving, where $0\le E\le W$; neither component is produced or consumed. The final component masses are $S$ and $W-E$. Assume the retained mass $S+W-E$ is positive, so the initial mass $S+W$ is positive too. The final wet-basis solids fraction exceeds its initial value **if and only if** $S>0$ and $E>0$.
+
+## Background
+
+For the component accounting behind the choice of final masses, see [Finite-window material balance](../process-material-balances/finite-window-work-in-process-balance.md).
+
+## Sources
+
+- D. Seth, [Introduction to Material and Energy Balance](https://ebooks.inflibnet.ac.in/ftp02/chapter/introduction-to-material-and-energy-balance/), §§3.2 and 3.4–3.5.2: evaporated water and retained product close the total balance; dry solids are the unchanged component. §3.6, Problem 1 applies this balance to milk solids.
+- OpenStax, [Elementary Algebra 2e, §2.7](https://openstax.org/books/elementary-algebra-2e/pages/2-7-solve-linear-inequalities), “Solve Inequalities using the Division and Multiplication Properties of Inequality.” The strict comparison above is the positive-denominator comparison applied to the component balance, not an empirical claim about every dryer.
+- FAO, [Grain Storage Techniques, chapter 5](https://www.fao.org/4/t1838e/t1838e0u.htm), “Drying Mechanisms,” especially Figure 5.1 and the discussion of empirical drying curves.

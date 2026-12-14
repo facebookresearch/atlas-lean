@@ -21,11 +21,9 @@ least three is NP-complete, citing Garey and Johnson).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.Digraph.Basic
-public import Mathlib.Logic.Equiv.Defs
+public import CSLibExt.Complexity.NPComplete.PartitionIntoHamiltonianSubgraphsDefs
 
 @[expose] public section
 
@@ -49,49 +47,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`) and the arc list; a pair `(u, v)` is the
-arc `u → v`. -/
-abbrev PartitionIntoHamiltonianSubgraphsInstance := ℕ × List (ℕ × ℕ)
+/-- **PARTITION INTO HAMILTONIAN SUBGRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoHamiltonianSubgraphs_mem_NP :
+    partitionIntoHamiltonianSubgraphsDec ∈ Cslib.Complexity.NP
 
-/-- The directed graph of the instance, with an arc `u → v` for each pair `(u, v)` of the arc
-list. -/
-def Graph (i : PartitionIntoHamiltonianSubgraphsInstance) : Digraph (Fin i.1) where
-  Adj u v := ((u : ℕ), (v : ℕ)) ∈ i.2
+/-- **SAT reduces to PARTITION INTO HAMILTONIAN SUBGRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: no repeated arcs, endpoints in range, and no loops.
-Opposite arcs `u → v` and `v → u` may both occur. -/
-def WellFormed (i : PartitionIntoHamiltonianSubgraphsInstance) : Prop :=
-  i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2
-
-/-- The vertices split into blocks of at least three vertices, each inducing a subgraph with a
-directed Hamiltonian circuit: there is a permutation `σ` of the vertices with an arc from every
-vertex `v` to `σ v` and with no cycles of length one or two. -/
-def PartitionIntoHamiltonianSubgraphsFeasible
-    (i : PartitionIntoHamiltonianSubgraphsInstance) : Prop :=
-  ∃ σ : Equiv.Perm (Fin i.1), ∀ v, (Graph i).Adj v (σ v) ∧ σ v ≠ v ∧ σ (σ v) ≠ v
-
-open Classical in
-/-- PARTITION INTO HAMILTONIAN SUBGRAPHS as a decision problem over bitstrings. -/
-noncomputable def partitionIntoHamiltonianSubgraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PartitionIntoHamiltonianSubgraphsInstance) x with
-  | some i => decide (WellFormed i ∧ PartitionIntoHamiltonianSubgraphsFeasible i)
-  | none => false
-
-/-- **PARTITION INTO HAMILTONIAN SUBGRAPHS is NP-complete.** Source: Garey and Johnson (1979),
-[GT13] (Valiant, unpublished); Manthey (2008). -/
-public theorem_wanted partitionIntoHamiltonianSubgraphs_npComplete :
-    partitionIntoHamiltonianSubgraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoHamiltonianSubgraphsDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT13] (Valiant, unpublished);
+Manthey (2008). -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoHamiltonianSubgraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoHamiltonianSubgraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoHamiltonianSubgraphs
