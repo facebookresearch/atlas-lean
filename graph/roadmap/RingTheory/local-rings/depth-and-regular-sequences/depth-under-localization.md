@@ -1,19 +1,15 @@
 # Depth under localization
 
-Let $R$ be a local Noetherian ring, $M$ a finite $R$-module, and $\mathfrak p \subset R$ a
+Let $R$ be a [local](../local-rings-and-residue-fields/local-ring.md) [Noetherian](../../noetherian-and-artinian-rings/noetherian-ring.md) ring, $M$ a [finite](../../modules/finitely-generated-module.md) $R$-module, and $\mathfrak p \subset R$ a
 [prime ideal](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md).
 Write $R_{\mathfrak p}$ and $M_{\mathfrak p}$ for the
 [localizations](../../../Algebra/modules/module-localization.md) at
-$S = R \setminus \mathfrak p$. Then
+$S = R \setminus \mathfrak p$. Then their [depths](local-depth.md) satisfy
 
 $$
 \operatorname{depth}(M_{\mathfrak p}) + \dim(R/\mathfrak p)
 \geq \operatorname{depth}(M).
 $$
-
-Here depth is taken over $R_{\mathfrak p}$ for $M_{\mathfrak p}$ and over $R$ for $M$,
-and $\dim(R/\mathfrak p)$ is the Krull dimension of the quotient ring.
-If $M_{\mathfrak p} = 0$, then $\operatorname{depth}(M_{\mathfrak p}) = \infty$.
 
 ## Expansion
 
@@ -23,8 +19,7 @@ at associated primes (lemma-depth-dim-associated-primes), prime avoidance
 characterization of zero divisors through associated primes
 (lemma-ass-zero-divisors). Match the hypotheses and conclusions of
 lemma-depth-drops-by-one to the linked depth-drop pages, including its use
-after localization. The induction on depth also requires a stated justification.
-These proof dependencies remain open.
+after localization. Justify the induction on depth.
 
 ## Depends on
 

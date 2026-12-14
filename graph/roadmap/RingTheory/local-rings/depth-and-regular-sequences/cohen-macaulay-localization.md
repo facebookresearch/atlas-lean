@@ -8,14 +8,11 @@ nonzero).
 
 ## Expansion
 
-The statement dependencies link prime ideals and module localization. Ring
-localization is the case $M = R$ with $S = R \setminus \mathfrak p$.
-
 Establish the maximal-prime-chain reduction and induction, and the extension
 of chains in the support of a localized module, used in the proof of Stacks
 Lemma 10.103.11. Resolve the proof dependencies of the linked depth estimate
 and depth-at-most-dimension result. Stacks Lemma 10.104.5 uses the module
-localization result as its special case. These proof dependencies remain open.
+localization result as its special case.
 
 ## Depends on
 
