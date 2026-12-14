@@ -9,7 +9,7 @@ When the abelianization of a hyperbolic group is finite the problem is decidable
 ## Depends on
 
 - [Diophantine problem with abelian predicates](diophantine-problem-with-abelian-predicates.md)
-- [Word-hyperbolic groups](../../geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
+- [Word-hyperbolic groups](../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
 - [Group](../../group-basics/group.md)
 - [Commutator subgroup of a group](../../commutators-and-engel-conditions/commutator-subgroup.md)
 - [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
