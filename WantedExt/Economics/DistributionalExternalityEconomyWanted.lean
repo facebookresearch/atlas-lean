@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
@@ -31,16 +32,10 @@ Source: M. Noguchi and W. R. Zame, "Competitive markets with externalities", The
 Economics 1 (2006), 143–166, Section 3, p. 147. -/
 abbrev Commodity (L M : ℕ) : Type := Fin L ⊕ Fin M → ℝ
 
-/-- The value `p · x = ∑ i, p i * x i` of a bundle `x` at prices `p`.
-
-Source: M. Noguchi and W. R. Zame, "Competitive markets with externalities", Theoretical
-Economics 1 (2006), 143–166, Section 3, p. 149. -/
-def value {L M : ℕ} (p x : Commodity L M) : ℝ := ∑ i, p i * x i
-
 /-- The size `|x| = ∑ i, |x i|` of a bundle `x`.
 
 Source: M. Noguchi and W. R. Zame, "Competitive markets with externalities", Theoretical
-Economics 1 (2006), 143–166, Section 3, p. 148. -/
+Economics 1 (2006), 143–166, Section 3, p. 148, and Appendix, (5), p. 161. -/
 def size {L M : ℕ} (x : Commodity L M) : ℝ := ∑ i, |x i|
 
 /-- The simplex `Δ = {p : ∑ i, p i = 1, p ≥ 0}` of normalized positive prices.
@@ -229,8 +224,8 @@ def Economy.IsEquilibrium (E : Economy τ L M) (p y : Commodity L M)
   p ∈ priceSimplex L M ∧ y ∈ E.production ∧
     μ.map (fun a => (a.1, a.2.1, a.2.2.1)) = E.agents ∧
     (∀ᵐ a ∂(μ : Measure (T × Preference τ L M × Bundle L M × Bundle L M)),
-      value p a.2.2.2 ≤ value p a.2.2.1) ∧
-    IsGreatest (value p '' E.production) (value p y) ∧
+      p ⬝ᵥ (a.2.2.2 : Commodity L M) ≤ p ⬝ᵥ (a.2.2.1 : Commodity L M)) ∧
+    IsGreatest ((p ⬝ᵥ ·) '' E.production) (p ⬝ᵥ y) ∧
     (Integrable (fun a => (a.2.2.2 : Commodity L M))
         (μ : Measure (T × Preference τ L M × Bundle L M × Bundle L M)) ∧
       ∫ a, (a.2.2.2 : Commodity L M)
@@ -239,7 +234,7 @@ def Economy.IsEquilibrium (E : Economy τ L M) (p y : Commodity L M)
           ∂(E.agents : Measure (T × Preference τ L M × Bundle L M))) ∧
     ∃ h : consumptionMarginal μ ∈ integrableDistributions τ L M,
       ∀ᵐ a ∂(μ : Measure (T × Preference τ L M × Bundle L M × Bundle L M)),
-        ¬ ∃ x' : Bundle L M, value p x' ≤ value p a.2.2.1 ∧
+        ¬ ∃ x' : Bundle L M, p ⬝ᵥ (x' : Commodity L M) ≤ p ⬝ᵥ (a.2.2.1 : Commodity L M) ∧
           a.2.1.rel (x', ⟨consumptionMarginal μ, h⟩) (a.2.2.2, ⟨consumptionMarginal μ, h⟩)
 
 /-- The economy admits an individualistic representation: `λ = (id_T, φ)_* τ` for a measurable
