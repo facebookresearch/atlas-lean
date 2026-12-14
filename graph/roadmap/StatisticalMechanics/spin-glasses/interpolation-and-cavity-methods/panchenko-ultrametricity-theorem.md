@@ -37,7 +37,7 @@ Prerequisites still to attach: the reduction of this array form to the [random-m
 
 ## Sources
 
-- D. Panchenko, "The Parisi ultrametricity conjecture", *Annals of Mathematics* 177 (2013), 383–393, Section 1, Theorem 1, and Section 3, proof of Theorem 1, [doi:10.4007/annals.2013.177.1.8](https://doi.org/10.4007/annals.2013.177.1.8).
+- D. Panchenko, "The Parisi ultrametricity conjecture", *Annals of Mathematics* 177 (2013), 383–393, Theorem 1, [doi:10.4007/annals.2013.177.1.8](https://doi.org/10.4007/annals.2013.177.1.8).
 - Open author's copy: D. Panchenko, "The Parisi ultrametricity conjecture", [arXiv:1112.1003v2](https://arxiv.org/abs/1112.1003v2), Section 1, Theorem 1, and Section 3, proof of Theorem 1.
 - D. Panchenko, "The Parisi formula for mixed $p$-spin models", *Annals of Probability* 42 (2014), 946–966, [doi:10.1214/12-AOP800](https://doi.org/10.1214/12-AOP800).
 - D. Panchenko, *The Sherrington–Kirkpatrick Model*, Springer, 2013, Chapter 2, Theorem 2.14, [doi:10.1007/978-1-4614-6289-7](https://doi.org/10.1007/978-1-4614-6289-7).
