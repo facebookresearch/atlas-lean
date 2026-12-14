@@ -1,20 +1,17 @@
-# Ordinary marked series of multisets
+# Exp–log form of the marked multiset product
 
-Let $H\in R[[t]]$, with $R=\mathbb Q[u_1,\ldots,u_d]$, be the ordinary marked series of a class with no size-zero objects. Give a finite multiset the sum of the sizes and marks of its members with their multiplicities. Its ordinary marked series, including the empty multiset, is
+Fix a finite number $d\ge1$ of marks. Let $(X,w)$ be a combinatorial class with no size-zero objects and marks $\xi:X\to\mathbb N^d$. Write $R=\mathbb Q[u_1,\ldots,u_d]$, $W_x=t^{w(x)}\boldsymbol u^{\xi(x)}$, and let $H=\sum_{x\in X}W_x\in R[[t]]$ be the ordinary marked series of $X$. Then the coefficientwise weighted multiset product satisfies
 
-$$\exp\!\left(\sum_{r\ge1}\frac{H_r}{r}\right).$$
+$$\prod_{x\in X}(1-W_x)^{-1}=\exp\!\left(\sum_{r\ge1}\frac{H_r}{r}\right).$$
 
-Here $H_r$ uses the simultaneous size-and-mark power notation of the ordinary marked series. The exponential is formal in $R[[t]]$.
-
-## Expansion
-
-Separate the degree cutoff and formal exp–log conversion of the weighted multiset product, following Flajolet–Sedgewick, Theorem I.1, Eq. (25), pp. 29–30, and its marked extension in Theorem III.1, pp. 165–166.
+Here $H_r$ uses the simultaneous size-and-mark power notation of the ordinary marked series. Both the product and the sum are formal in $R[[t]]$: at each degree only finitely many objects and integers $r$ contribute. Consequently, the ordinary marked series of finite multisets of members of $X$, including the empty multiset and with sizes and marks added with multiplicity, is the series on the right.
 
 ## Depends on
 
 - [Inheritance of a parameter under unlabelled constructions](inherited-parameter.md)
 - [Ordinary generating function of a marked class](ordinary-marked-series.md)
 - [Multiset construction for unlabelled classes](../ordinary-symbolic-method/multiset-construction.md)
+- [Degree cutoff for marked multiset products](marked-multisets-degree-cutoff.md)
 - [Exponential of a power series with zero constant coefficient](../../../../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/exp-of-constant-coeff-zero.md)
 
 ## Proof depends on
@@ -25,5 +22,5 @@ Separate the degree cutoff and formal exp–log conversion of the weighted multi
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Theorem III.1, pp. 165–166](https://ac.cs.princeton.edu/home/AC.pdf); see also [Theorem I.1 (size hypothesis on p. 27), Eqs. (24)–(25), pp. 29–30, and Appendix A.5, pp. 730–731](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Theorem I.1, Eq. (25) and its exp–log derivation, pp. 29–30; marked extension in Theorem III.1 and its proof, pp. 165–166; formal exp–log identities in Appendix A.5, pp. 730–731](https://ac.cs.princeton.edu/home/AC.pdf).
 - Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`PowerSeries.coeff_log`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/Log.lean#L48-L61) and [`PowerSeries.subst_exp_log`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/Log.lean#L134-L144).
