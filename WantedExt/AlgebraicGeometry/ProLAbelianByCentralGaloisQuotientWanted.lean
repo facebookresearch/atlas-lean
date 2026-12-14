@@ -19,14 +19,14 @@ public import Mathlib.Topology.LocallyConstant.Basic
 For a field $F$ and a natural number $\ell$, the maximal pro-$\ell$ quotient $\mathcal G_F$ of
 the absolute Galois group, its topological abelianization $\mathcal G_F^a$, the quotient
 $\mathcal G_F^c$ by the closure of $[\mathcal G_F, \overline{[\mathcal G_F, \mathcal G_F]}]$, and
-the image $\Delta_F$ of the closed commutator subgroup in $\mathcal G_F^c$. The wanted statements
-are the central extension $1 \to \Delta_F \to \mathcal G_F^c \to \mathcal G_F^a \to 1$, the
-commutator pairing on $\mathcal G_F^a$, and Kummer duality for $\mathcal G_F^a$.
+the image $\Delta_F$ of the closed commutator subgroup in $\mathcal G_F^c$. The wanted statement
+is Kummer duality for $\mathcal G_F^a$.
 
 ## References
 
 * [F. Bogomolov and Y. Tschinkel, *Introduction to birational anabelian
   geometry*][bogomolov2012introduction]
+* [J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*][neukirch2020cohomology]
 -/
 
 @[expose] public section
@@ -43,8 +43,9 @@ variable (G : Type*) [Group G] [TopologicalSpace G]
 number $\ell$, the intersection of the open normal subgroups of $G$ whose index is a power of
 $\ell$.
 
-Source: [F. Bogomolov and Y. Tschinkel, *Introduction to birational anabelian geometry*
-(Introduction, the maximal pro-$\ell$ quotient, p. 19)][bogomolov2012introduction]. -/
+Source: [J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*
+(§III.5, Definition 3.5.3 and Proposition 3.5.4, p. 190)][neukirch2020cohomology], for the full
+class of finite $\ell$-groups. -/
 def proKernel (ℓ : ℕ) : Subgroup G :=
   ⨅ N : {N : OpenNormalSubgroup G // ∃ k : ℕ, N.toSubgroup.index = ℓ ^ k}, N.1.toSubgroup
 
@@ -53,10 +54,13 @@ instance (ℓ : ℕ) : (proKernel G ℓ).Normal :=
 
 /-- **Maximal pro-$\ell$ quotient.** For a topological group $G$ and a natural number $\ell$,
 the quotient of $G$ by the intersection of its open normal subgroups of index a power of $\ell$
-(`proKernel`), with the quotient topology.
+(`proKernel`), with the quotient topology. Neukirch, Schmidt and Wingberg define the maximal
+pro-$\ell$ factor group of a profinite group as the projective limit of the quotients $G/U$ over
+these subgroups $U$; the definition here takes the quotient of $G$ by their intersection.
 
-Source: [F. Bogomolov and Y. Tschinkel, *Introduction to birational anabelian geometry*
-(Introduction, the maximal pro-$\ell$ quotient, p. 19)][bogomolov2012introduction]. -/
+Source: [J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*
+(§III.5, Definition 3.5.3, p. 190)][neukirch2020cohomology], for the full class of finite
+$\ell$-groups. -/
 abbrev MaxProQuotient (ℓ : ℕ) : Type _ := G ⧸ proKernel G ℓ
 
 end Groups
@@ -139,49 +143,6 @@ abbrev galoisCentralKernel : Subgroup (galoisAbelianByCentral F ℓ) :=
 
 end Fields
 
-/-- **$\mathcal G_F^c$ is a central extension of $\mathcal G_F^a$ by $\Delta_F$.** Let $F$ be a
-field and $\ell$ a prime with $\ell \ne 0$ in $F$. Then $\Delta_F$ (`galoisCentralKernel`) lies
-in the center of $\mathcal G_F^c$, and there is a continuous surjective homomorphism
-$\mathcal G_F^c \to \mathcal G_F^a$ with kernel $\Delta_F$ that sends the class of each element
-of $\mathcal G_F$ in $\mathcal G_F^c$ to its class in $\mathcal G_F^a$.
-
-Source: [F. Bogomolov and Y. Tschinkel, *Introduction to birational anabelian geometry*
-(Introduction, the exact sequence $1 \to Z \to G^c \to G^a \to 1$ and the canonical central
-extension $\mathcal G^c_K \to \mathcal G^a_K$, pp. 21–22)][bogomolov2012introduction]. -/
-public theorem_wanted galoisAbelianByCentral_isCentralExtension (F : Type*) [Field F] {ℓ : ℕ}
-    (hℓ : ℓ.Prime) (hchar : (ℓ : F) ≠ 0) :
-    galoisCentralKernel F ℓ ≤ Subgroup.center (galoisAbelianByCentral F ℓ) ∧
-      ∃ π : galoisAbelianByCentral F ℓ →* galoisAbelian F ℓ, Continuous π ∧
-        Function.Surjective π ∧ π.ker = galoisCentralKernel F ℓ ∧
-        ∀ x : galoisProL F ℓ,
-          π (QuotientGroup.mk x : galoisAbelianByCentral F ℓ) =
-            (QuotientGroup.mk x : galoisAbelian F ℓ)
-
-/-- **The commutator pairing on $\mathcal G_F^a$.** Let $F$ be a field and $\ell$ a prime with
-$\ell \ne 0$ in $F$. There is a map $b : \mathcal G_F^a \times \mathcal G_F^a \to \mathcal G_F^c$
-such that, for all $x, y \in \mathcal G_F$, $b$ sends the pair of classes of $x$ and $y$ in
-$\mathcal G_F^a$ to the class of the commutator $[x, y] = xyx^{-1}y^{-1}$ in $\mathcal G_F^c$;
-its values lie in $\Delta_F$; it is continuous; $b(a, a) = 1$ for every $a$; and it is
-multiplicative in each argument.
-
-Source: [F. Bogomolov and Y. Tschinkel, *Introduction to birational anabelian geometry*
-(Introduction, the map $(\gamma_1, \gamma_2) \mapsto [\tilde\gamma_1, \tilde\gamma_2]$ for finite
-$\ell$-groups, p. 21; §6, proof of Proposition 18, the continuous homomorphism
-$\wedge^2(\mathcal G^a_K) \to Z_K$, p. 42)][bogomolov2012introduction]. The source states
-continuity for function fields $K$ of varieties over algebraically closed fields; it does not
-prove it for every field. -/
-public theorem_wanted exists_commutatorPairing (F : Type*) [Field F] {ℓ : ℕ} (hℓ : ℓ.Prime)
-    (hchar : (ℓ : F) ≠ 0) :
-    ∃ b : galoisAbelian F ℓ → galoisAbelian F ℓ → galoisAbelianByCentral F ℓ,
-      (∀ x y : galoisProL F ℓ,
-        b (QuotientGroup.mk x) (QuotientGroup.mk y) =
-          (QuotientGroup.mk ⁅x, y⁆ : galoisAbelianByCentral F ℓ)) ∧
-      (∀ a c, b a c ∈ galoisCentralKernel F ℓ) ∧
-      Continuous (fun p : galoisAbelian F ℓ × galoisAbelian F ℓ => b p.1 p.2) ∧
-      (∀ a, b a a = 1) ∧
-      (∀ a a' c, b (a * a') c = b a c * b a' c) ∧
-      ∀ a c c', b a (c * c') = b a c * b a c'
-
 /-- **Kummer duality for $\mathcal G_F^a$.** Let $F$ be a field and $\ell$ a prime with
 $\ell \ne 0$ in $F$, and suppose that $F$ contains a primitive $\ell^n$-th root of unity for
 every $n$ (`HasEnoughRootsOfUnity`). Then for every $n$ there is a pairing $P$ of $F^\times$ and
@@ -198,7 +159,9 @@ $\mathcal G_F^a$ with values in the $\ell^n$-th roots of unity of $F$ such that:
   some $a$.
 
 Source: [F. Bogomolov and Y. Tschinkel, *Introduction to birational anabelian geometry*
-(§3, Theorem 10 and the explicit pairing after it, p. 32)][bogomolov2012introduction]. -/
+(§3, Theorem 10 and the explicit pairing after it, p. 32)][bogomolov2012introduction]. The
+source states Kummer duality in this mod $\ell^n$ form; the page's form
+$\mathcal G^a \cong \operatorname{Hom}(F^\times, \mathbb Z_\ell(1))$ is not stated here. -/
 public theorem_wanted kummer_duality (F : Type*) [Field F] {ℓ : ℕ} (hℓ : ℓ.Prime)
     (hchar : (ℓ : F) ≠ 0) (hμ : ∀ n : ℕ, HasEnoughRootsOfUnity F (ℓ ^ n)) (n : ℕ) :
     ∃ P : Fˣ → galoisAbelian F ℓ → rootsOfUnity (ℓ ^ n) F,
