@@ -16,6 +16,6 @@ Bridge the two oriented arcs per adjacency to a single unoriented edge drawing a
 
 ## Sources
 
-- [Comparator statement: `OAI.PlanarL1.planar_graph_metrics_embed_L1`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PlanarL1.lean#L46-L48)
+- [Claimed statement: `OAI.PlanarL1.planar_graph_metrics_embed_L1`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PlanarL1.lean#L46-L48)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/089.md)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/PlanarL1/Embedding.lean)
