@@ -221,7 +221,8 @@ means of the fitnesses and of trait $j'$.
 
 Source: R. Ergon, "Dynamical BLUP modeling of reaction norm evolution, accommodating changing
 environments, overlapping generations, and multivariate data", Ecology and Evolution 13(7) (2023),
-e10194, Section 2.6: the model (14) without plasticity and Theorem 4. -/
+e10194, Section 2.6: the model (14) without plasticity and Theorem 4, stated there with a diagonal
+matrix of non-additive variances. Any positive definite matrix $E$ is derived here. -/
 theorem update_eq_breeder {w : ι → ℝ} (hw : 𝔼 i, w i = 1) {G E : Matrix τ τ ℝ} (hG : G.PosDef)
     (hE : E.PosDef) (y : ι → τ → ℝ) (b : τ → ℝ) (x : ι → τ → ℝ)
     (hmme : IsMMESolution (Matrix.of fun (ji : τ × ι) (j : τ) => if ji.1 = j then (1 : ℝ) else 0)
