@@ -21699,6 +21699,8 @@
 "ClassFunction.induced_top_of_conj_invariant": "522017a975addec9",
 "ClassGroup.exists_isUnit_coeIdeal_sup_eq_top": "01a695697e7a832e",
 "ClassGroup.map_mk": "228c943f8e3e7a32",
+"CliffordAlgebra.Faraday.electromagneticBivector": "8abb2520f165aa52",
+"CliffordAlgebra.Faraday.electromagneticBivector_spec": "e315505123f59be2",
 "CliffordAlgebra.GeometricProduct.inner_outer_decomposition": "aed63f7b11c7a265",
 "CliffordAlgebra.equivExterior_prod_of_pairwise_orthogonal": "8cf647eb519fbd66",
 "CliffordAlgebra.euclideanThree_even_quaternion": "99fafed92587551a",
