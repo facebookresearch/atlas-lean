@@ -17,7 +17,7 @@ so far. It starts in $\mathsf{Idle}$ and moves as follows:
 Then for every payload $p \in \{0, 1\}^l$, leading zeros included, the token sequence $\mathsf{Start}$, $\mathsf{Bit}(p_0), \dots,
 \mathsf{Bit}(p_{l-1})$, $\mathsf{Bit}(q_0), \dots, \mathsf{Bit}(q_{r-1})$, $\mathsf{End}$, where $q_0 \dots q_{r-1}$ are the
 CRC check bits of $p$, makes the parser output exactly $\mathsf{accept}(p)$, starting from and returning to $\mathsf{Idle}$.
-The body has $l + r$ bits and its polynomial is the CRC encoding of $p$, which $g$ divides, so the register ends at $0$.
+The body has $l + r$ bits and its polynomial is the CRC encoding of $p$, which $g$ divides, so the register ends at $0$. Just before $\mathsf{End}$, the parser is in $\mathsf{In}(l + r, 0, w)$, where $w = p_0 \dots p_{l-1} q_0 \dots q_{r-1}$ is the whole body, and has output nothing.
 
 ## Expansion
 
@@ -29,3 +29,5 @@ Statement prerequisites:
 
 - A. S. Tanenbaum and D. J. Wetherall, *Computer Networks*, 5th edition, Pearson, 2011, Chapter 3 (framing and cyclic redundancy checks).
 - W. W. Peterson and D. T. Brown, "Cyclic codes for error detection", *Proceedings of the IRE* 49(1):228–235, 1961.
+- L. L. Peterson and B. S. Davie, *Computer Networks: A Systems Approach*, version 6.2-dev, §2.4.2 "Cyclic Redundancy Check", https://book.systemsapproach.org/direct/error.html: the polynomial encoding of a message with its check bits and the receiver's zero-remainder check.
+- The frame format and the parser are this library's own definitions; no source states them in this form.
