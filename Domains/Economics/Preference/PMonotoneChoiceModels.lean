@@ -59,6 +59,7 @@ open MathlibExt.Order MeasureTheory ProbabilityTheory
 
 universe u
 
+/-! ### Winning probabilities of independent and identically distributed noise -/
 
 section RandomUtility
 
@@ -191,6 +192,7 @@ private theorem sum_winProb_eq_one [Fintype ι] [Nonempty ι] (ε : ι → Ω �
   exact (prob_compl_eq_zero_iff hU).mp hc
 
 end RandomUtility
+
 /-! ### Random utility on a menu -/
 
 section RandomUtilityMenus
@@ -238,6 +240,7 @@ private theorem win_le [IsProbabilityMeasure pr] (u : X → ℝ) (ε : Finset X 
       (fun i j => hid A i i.2 j j.2) (fun i : A => u i) (x := ⟨x, hx⟩) (y := ⟨y, hy⟩) hxy)
 
 end RandomUtilityMenus
+
 /-! ### Collections of observations from menu and choice probabilities -/
 
 section Choice
@@ -380,6 +383,7 @@ private theorem rank_pair [DecidableEq X] {P : StrictTotalOrder X} {x y : X} (hx
   omega
 
 end Rank
+
 /-! ### Tremble models -/
 
 section Trembles
@@ -501,6 +505,7 @@ private theorem proper_lt_pair [DecidableEq X] (hμ : ∀ A, 0 ≤ μ A ∧ μ A
   linarith
 
 end Trembles
+
 /-! ### The models are P-monotone -/
 
 section Main
@@ -514,8 +519,8 @@ is preferred to $y$, and let $r$ be a probability distribution on the menus $A \
 gives probability $0$ to every menu with fewer than two elements. For a menu $A$ and $a \in A$, let
 $k_A(a)$ be the number of $z \in A$ with $z \mathrel{P} a$. In each model below, a probability
 $\rho_A(a)$ of choosing $a$ from $A$ is given, and the numbers $f(A, a) = r(A)\,\rho_A(a)$, for
-menus $A$ and $a \in A$, form a collection of observations: frequencies $f(A, a) \ge 0$ of facing
-$A$ and choosing $a$, with total $1$.
+menus $A$ and $a \in A$, and $f(A, a) = 0$ for $a \notin A$, form a collection of observations:
+frequencies $f(A, a) \ge 0$ of facing $A$ and choosing $a$, with total $1$.
 
 * *Random utility.* Let $u : X \to \mathbb R$ satisfy $u(x) > u(y)$ whenever $x \mathrel{P} y$,
   and for each menu $A$ let $(\varepsilon_A(x))_{x \in A}$ be independent and identically
