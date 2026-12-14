@@ -51,8 +51,7 @@ is assumed by the definition; if they have no eventual real upper bound (for exa
 $a_n=2^{n^2}$), the real `limsup` falls back to $0$ rather than $+\infty$.
 
 Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (updated August 6,
-2026), a preprint, Chapter 2, Section 1 (p. 28), where the rate $R_{\rm sph}(s)$ of spherical
-codes is this limsup for the largest code sizes $A(n,s)$.
+2026), an unrefereed preprint.
 https://cdn.openai.com/pdf/ten-proofs-oai.pdf
 
 Source: Claimed statement: `MetricCodes.Spherical.HigherHierarchy.sphericalCodeRate`, in OpenAI's
