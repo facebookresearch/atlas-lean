@@ -9,8 +9,6 @@ $$
 
 Here the entries are coordinates in the tensor product of the standard bases. The quantifier includes $n=0$, and zero local vectors are allowed. Undecidability means that no algorithm terminates on every such input and correctly decides this condition.
 
-This is the theorem of De las Cuevas, Cubitt, Cirac, Wolf and Pérez-García quoted as Theorem 52 by De las Cuevas, Klingler and Netzer.
-
 ## Depends on
 
 - [Cyclic tensor family from local integer vectors](cyclic-tensor-family.md)
