@@ -7,7 +7,7 @@ The construction is by induction on $n$: given a common refinement $C'$ of $F_1,
 ## Depends on
 
 - [Refinement of hinged figures](refinement-of-hinged-figures.md)
-- [Tree-like hinged figures, their equivalence and their boundary](tree-like-and-chain-like-hinged-figures.md)
+- [Tree-like and realizable hinged figures, their equivalence and their boundary](tree-like-and-realizable-hinged-figures.md)
 
 ## Proof depends on
 

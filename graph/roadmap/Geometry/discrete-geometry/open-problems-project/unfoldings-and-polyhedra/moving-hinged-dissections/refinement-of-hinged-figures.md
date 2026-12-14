@@ -8,7 +8,7 @@ For a hinged figure $A$, write $T(A)$ for the space obtained from the disjoint u
 - **Property 3.** The cyclic order at each hinge is preserved: for a hinge $h$ of $A$ on pieces $P_1,\dots,P_p$ whose image $f(h)$ lies on pieces $Q_1,\dots,Q_q$ of $B$, only a cyclically consecutive block of the $P_i$ maps into each $Q_k$, in counterclockwise order around $f(h)$, and the blocks concatenate in order to the whole cyclic list.
 - **Property 4.** No two hinges of $A$ cross topologically in $B$: for hinges $h,h'$ with $f(h)=f(h')$ and pieces $P,Q$ on $h$ and $P',Q'$ on $h'$, the induced cyclic order around the common image is neither $f(P),f(P'),f(Q),f(Q')$ nor $f(P),f(Q'),f(Q),f(P')$.
 
-The definition asks nothing of [realizability](tree-like-and-chain-like-hinged-figures.md), so it applies to figures with no planar configuration at all. When $B$ is a single polygon, a refinement of $B$ is called a **hinged dissection** of that polygon.
+The definition asks nothing of [realizability](tree-like-and-realizable-hinged-figures.md), so it applies to figures with no planar configuration at all. When $B$ is a single polygon, a refinement of $B$ is called a **hinged dissection** of that polygon.
 
 ## Depends on
 

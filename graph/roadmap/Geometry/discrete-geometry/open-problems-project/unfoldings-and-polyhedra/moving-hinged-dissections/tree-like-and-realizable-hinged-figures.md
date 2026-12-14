@@ -1,4 +1,4 @@
-# Tree-like hinged figures, their equivalence and their boundary
+# Tree-like and realizable hinged figures, their equivalence and their boundary
 
 A hinged figure is **tree-like** when its [incidence graph](../pieces-and-hinges-of-a-hinged-figure.md) is a tree; that page also defines the chain-like case, where the graph is a path. A figure is **realizable** when it has at least one planar configuration; the definition of a hinged figure asks for no such thing, and unrealizable figures are used as intermediate steps.
 

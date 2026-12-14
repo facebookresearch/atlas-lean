@@ -5,7 +5,7 @@ For any two tree-like hinged figures $A$ and $B$ with the same set of $k$ pieces
 ## Depends on
 
 - [Rooted subtrees and rooted subtree movements](rooted-subtrees-and-subtree-movements.md)
-- [Tree-like hinged figures, their equivalence and their boundary](tree-like-and-chain-like-hinged-figures.md)
+- [Tree-like and realizable hinged figures, their equivalence and their boundary](tree-like-and-realizable-hinged-figures.md)
 
 ## Remarks
 

@@ -1,6 +1,6 @@
 # The configuration induced by a refinement
 
-Let $f:A\prec B$ be a refining map and let $g$ be a planar configuration of $B$, regarded as the induced map $T(B)\to\mathbb R^2$ that places each piece of $B$; this is well defined because the vertices in each hinge go to one point. Then $g\circ f$ is a planar configuration of $A$, the configuration induced by $f$. So a refinement of a [realizable](tree-like-and-chain-like-hinged-figures.md) figure can take on every configuration of it.
+Let $f:A\prec B$ be a refining map and let $g$ be a planar configuration of $B$, regarded as the induced map $T(B)\to\mathbb R^2$ that places each piece of $B$; this is well defined because the vertices in each hinge go to one point. Then $g\circ f$ is a planar configuration of $A$, the configuration induced by $f$. So a refinement of a [realizable](tree-like-and-realizable-hinged-figures.md) figure can take on every configuration of it.
 
 ## Depends on
 

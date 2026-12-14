@@ -11,7 +11,7 @@ Taking a refinement $G$ of $F$ rather than $F$ itself is what lets the statement
 
 ## Expansion
 
-The source's proof of this lemma occupies all of §3.4 and builds its own machinery, none of which the graph carries: the free regions of §3.4.1, with the triangles $\Delta_\alpha(\ell)$ and circular sectors $\sphericalangle_\beta(P,r)$ reserved along edges and at vertices, and the lemma that a simple counterclockwise polygon admits such an angle and radius; the chains of §3.4.2; and the construction of §3.4.3. A good expansion states those in turn and then this lemma.
+The source's proof of this lemma occupies all of §3.4 and builds its own machinery: the free regions of §3.4.1, small isosceles triangles along the edges and circular sectors at the vertices of each piece, with Lemma 8, that a simple counterclockwise polygon admits an angle and a radius making them pairwise disjoint except at the vertices; the chains of §3.4.2; and the construction of §3.4.3. A good expansion states those in turn and then this lemma.
 
 ## Sources
 

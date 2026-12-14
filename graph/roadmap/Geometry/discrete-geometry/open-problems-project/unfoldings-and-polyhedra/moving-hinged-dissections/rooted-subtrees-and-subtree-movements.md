@@ -7,7 +7,7 @@ For another boundary point $s'\in\partial S$, the **rooted subtree movement** of
 ## Depends on
 
 - [Pieces and hinges of a hinged figure](../pieces-and-hinges-of-a-hinged-figure.md)
-- [Tree-like hinged figures, their equivalence and their boundary](tree-like-and-chain-like-hinged-figures.md)
+- [Tree-like and realizable hinged figures, their equivalence and their boundary](tree-like-and-realizable-hinged-figures.md)
 
 ## Sources
 
