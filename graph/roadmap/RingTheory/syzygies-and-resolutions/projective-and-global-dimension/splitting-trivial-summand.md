@@ -1,0 +1,27 @@
+# Splitting off a trivial summand
+
+Let $R$ be a ring. Let
+
+$$
+\cdots \xrightarrow{\varphi_{i+1}} R^{n_i} \xrightarrow{\varphi_i} R^{n_{i-1}} \xrightarrow{\varphi_{i-1}} \cdots
+$$
+
+be a complex of finite free $R$-modules, where each $n_j$ is a nonnegative integer (with $R^0 = 0$)
+and each $\varphi_j$ is an $R$-linear map. If, for some $i$, some matrix coefficient of the map
+$\varphi_i$ is invertible in $R$, then the displayed complex is isomorphic, as a complex, to the
+direct sum of the complex
+
+$$
+\cdots \to R^{n_{i+2}} \xrightarrow{\varphi_{i+2}} R^{n_{i+1}} \to R^{n_i - 1} \to R^{n_{i-1} - 1} \to R^{n_{i-2}} \xrightarrow{\varphi_{i-2}} R^{n_{i-3}} \to \cdots
+$$
+
+and the complex $\cdots \to 0 \to R \to R \to 0 \to \cdots$ in which the map $R \to R$ is the
+identity map.
+
+## Expansion
+
+Open item: the proof of Stacks Lemma 10.102.2.
+
+## Sources
+
+- The Stacks Project, version a04446e (28 July 2026), Section 10.102, Lemma 10.102.2.
