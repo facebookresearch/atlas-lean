@@ -9,7 +9,7 @@ Consequently norm continuity at even one time is equivalent to boundedness of th
 
 ## Depends on
 
-- [Infinitesimal generator of a one-parameter unitary group](generator-of-a-one-parameter-unitary-group.md): the Hamiltonian convention is $Ax=i\lim_{h\to0}(U(h)x-x)/h$ on its domain; continuity of each orbit is not uniform over the unit ball.
+- [Infinitesimal generator of a one-parameter unitary group](generator-of-a-one-parameter-unitary-group.md): the Hamiltonian convention is $Ax=i\lim_{h\to0}(U(h)x-x)/h$ on its domain; continuity of each orbit need not be uniform over the unit ball (it is uniform exactly when the generator is bounded).
 - [Essential range](../../../integral-and-multiplication/multiplication-operators-on-l/essential-range.md): every neighborhood of a value in the essential range has a preimage of positive measure.
 
 ## Proof depends on
