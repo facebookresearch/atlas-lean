@@ -21,4 +21,10 @@ example (z : homotopyPullback m m) :
       (transport (circleTrack (-1)) (Homotopy.refl (m).hom) z) := by
   intro h; have w := (joined_iff _ _).mp h; rw [translate, translate] at w; omega
 
+example (k : ℤ) : ((circleTrack k).evalAt PUnit.unit).toContinuousMap =
+    (AddCircle.zsmulLoop 1 0 k).toContinuousMap := circleTrack_eval ..
+
+example (z : homotopyPullback m m) : winding z =
+    AddCircle.windingNumber (FundamentalGroup.fromPath (.mk (pointPaths _ 0 0 z))) := winding_eq z
+
 end

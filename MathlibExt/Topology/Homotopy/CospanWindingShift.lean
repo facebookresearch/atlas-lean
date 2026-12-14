@@ -26,11 +26,8 @@ private def loop (k : ℤ) : Path (0 : UnitAddCircle) 0 :=
 
 private def wind (p : Path (0 : UnitAddCircle) 0) : ℤ := AddCircle.windingNumber (.of (.mk p))
 
-private lemma wind_loop (k : ℤ) : wind (loop k) = k := by
-  have h :=
-    AddCircle.windingNumber_eq_div (loop k) (⟨fun t ↦ k •
-    ((t : ℝ) * 1) + 0, by fun_prop⟩ : C(unitInterval, ℝ)) rfl
-  change (wind (loop k) : ℝ) = _ at h; simpa using h
+private lemma wind_loop (k : ℤ) : wind (loop k) = k :=
+  AddCircle.windingNumber_zsmulLoop 0 k
 
 private lemma wind_trans (p q : Path (0 : UnitAddCircle) 0) : wind
     (p.trans q) = wind q + wind p := by
@@ -80,6 +77,13 @@ private lemma joined_path {Z : Type*} [TopologicalSpace Z] {x y : Z}
 public def circleTrack (k : ℤ) : (mark).hom.Homotopy (mark).hom := (loop k).toHomotopyConst
 
 public def winding (z : F) : ℤ := wind (pointPaths B 0 0 z)
+
+public theorem circleTrack_eval (k : ℤ) (x : PUnit) :
+    ((circleTrack k).evalAt x).toContinuousMap = (AddCircle.zsmulLoop 1 0 k).toContinuousMap := by
+  rfl
+
+public theorem winding_eq (z : F) : winding z =
+    AddCircle.windingNumber (FundamentalGroup.fromPath (.mk (pointPaths B 0 0 z))) := by rfl
 
 public theorem winding_onto : Surjective winding :=
   fun k ↦ ⟨(pointPaths B 0 0).symm (loop k), by simp [winding, wind_loop]⟩

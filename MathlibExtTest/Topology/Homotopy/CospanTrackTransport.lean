@@ -23,4 +23,8 @@ example {A B : TopCat} {f g : A ⟶ B} (h : f.hom.Homotopy g.hom) :
   obtain ⟨F, G, _, _, ⟨H⟩, _⟩ := mapping_path h
   exact ⟨F, G, fun z ↦ ⟨H.toHomotopy.evalAt z, fun s ↦ H.prop s z⟩⟩
 
+example {X Y B : TopCat} (f : X ⟶ B) (g : Y ⟶ B) (z : homotopyPullback f g)
+    (t : unitInterval) : stored f g z t = homotopyPullbackPath f g z (TopCat.I.homeomorph.symm t) :=
+  stored_apply ..
+
 end

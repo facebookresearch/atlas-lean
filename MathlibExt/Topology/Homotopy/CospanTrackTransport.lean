@@ -45,6 +45,9 @@ public def stored (z : homotopyPullback f g) : Path (f (L f g z)) (g (R f g z)) 
   source' := (lower_zero _).trans (ConcreteCategory.congr_hom (homotopyPullbackPath_evalZero f g) z)
   target' := (lower_one _).trans (ConcreteCategory.congr_hom (homotopyPullbackPath_evalOne f g) z)
 
+public theorem stored_apply (z : homotopyPullback f g) (t : unitInterval) :
+    stored f g z t = homotopyPullbackPath f g z (TopCat.I.homeomorph.symm t) := by rfl
+
 private lemma cstored : Continuous (fun z ↦ (stored f g z).toContinuousMap) :=
   (continuous_precomp _).comp (P f g).hom.continuous
 
