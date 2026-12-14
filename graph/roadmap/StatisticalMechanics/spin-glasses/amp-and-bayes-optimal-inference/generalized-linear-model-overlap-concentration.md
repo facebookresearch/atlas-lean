@@ -18,7 +18,7 @@ $$
 \le \frac{C}{n^{1/8}}.
 $$
 
-In particular, after averaging over the vanishing two-dimensional perturbation, the overlap concentrates around its quenched Gibbs mean uniformly along the interpolation in integrated mean square.
+In particular, the overlap concentrates around its quenched Gibbs mean in mean square after averaging over both the vanishing two-dimensional perturbation and interpolation time.
 
 ## Depends on
 
