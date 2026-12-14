@@ -1,3 +1,11 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
 -- Author: @toskua
 module
 
@@ -278,7 +286,8 @@ theorem skeletalStepClassToPage_cast (r r' : ℤ) (h : r = r') (hr : 1 ≤ r) (p
   simp only [CategoryTheory.SpectralSequence.pageXIsoOfEq, eqToIso_refl,
     Iso.refl_hom, Category.comp_id]
 
-/-- With first-page support in row zero, the single-row successor preserves the interval class map. -/
+/-- With first-page support in row zero, the single-row successor preserves the interval class
+map. -/
 @[reassoc]
 theorem skeletalStepClassToPage_singleRowSuccessor
     (hrow : ∀ p q : ℤ, q ≠ 0 → IsZero (((Y.skeletalSpectralSequence).page 1).X (p, q)))
@@ -339,7 +348,8 @@ theorem skeletalStepClassToPageCycles_homology (r : ℤ) (hr : 1 ≤ r) (p q : �
   simp only [Iso.inv_hom_id_assoc]
   exact Y.skeletalStepClassToPage_successor_π r hr p q
 
-/-- Iterating single-row successors preserves the class map when the first page is supported in row zero. -/
+/-- Iterating single-row successors preserves the class map when the first page is supported in
+row zero. -/
 @[reassoc]
 theorem skeletalStepClassToPage_singleRowNat
     (hrow : ∀ p q : ℤ, q ≠ 0 → IsZero (((Y.skeletalSpectralSequence).page 1).X (p, q)))
@@ -358,7 +368,8 @@ theorem skeletalStepClassToPage_singleRowNat
     exact Y.skeletalStepClassToPage_cast (((k : ℤ) + 2) + 1)
       (((k + 1 : ℕ) : ℤ) + 2) (by omega) (by omega) p q
 
-/-- The single-row comparison from page two preserves the class map under first-page support in row zero. -/
+/-- The single-row comparison from page two preserves the class map under first-page support in
+row zero. -/
 @[reassoc]
 theorem skeletalStepClassToPage_singleRowPage
     (hrow : ∀ p q : ℤ, q ≠ 0 → IsZero (((Y.skeletalSpectralSequence).page 1).X (p, q)))
@@ -568,7 +579,8 @@ private theorem cohomologyDegreeTransportMap (k n : ℤ) (h : k = n)
   subst n
   simp only [eqToIso_refl, Iso.refl_inv, Iso.refl_hom, Category.id_comp, Category.comp_id]
 
-/-- The row-zero class map followed by the interval coordinate equals restriction to the middle interval. -/
+/-- The row-zero class map followed by the interval coordinate equals restriction to the middle
+interval. -/
 @[reassoc]
 theorem skeletalStepClassToZeroRowCycles_i_cut (n : ℤ) :
     Y.skeletalStepClassToZeroRowCycles n ≫
@@ -584,7 +596,8 @@ theorem skeletalStepClassToZeroRowCycles_i_cut (n : ℤ) :
   dsimp only [stableIntervalStep, stableIntervalLeftMiddle]
   exact cohomologyDegreeTransportMap Y (n + 0) n (add_zero n) _ _ _
 
-/-- The row-zero cycle inclusion equals interval restriction followed by the inverse coordinate map. -/
+/-- The row-zero cycle inclusion equals interval restriction followed by the inverse coordinate
+map. -/
 @[reassoc]
 theorem skeletalStepClassToZeroRowCycles_i (n : ℤ) :
     Y.skeletalStepClassToZeroRowCycles n ≫ ((Y.skeletalSpectralSequence).firstPageRow 0).iCycles n =

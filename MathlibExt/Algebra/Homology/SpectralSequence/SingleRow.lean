@@ -1,3 +1,11 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
 -- Author: @toskua
 module
 
@@ -86,7 +94,8 @@ def singleRowPageIsoNat
         S.pageXIsoOfEq pq (((k : ℤ) + 2) + 1) (((k + 1 : ℕ) : ℤ) + 2)
           (by omega) (by omega)
 
-/-- The actual second page identifies canonically with every later page under the ordinary row axiom. -/
+/-- The actual second page identifies canonically with every later page under the ordinary row
+axiom. -/
 def singleRowPageIso
     (hrow : ∀ p q : ℤ, q ≠ 0 → IsZero ((S.page 1).X (p, q)))
     (r : ℤ) (hr : 2 ≤ r) (pq : ℤ × ℤ) :
