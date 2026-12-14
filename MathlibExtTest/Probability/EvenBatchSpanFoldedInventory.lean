@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Mean spans of even-sized batches on an ordered grid
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, independent samples, pp. 24–25. Vadhan uses independent finite sampling. The folded cumulative inventory and finite even-size inverse are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](
+https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.3.1, independent samples, pp. 24–25. Vadhan uses independent
+finite sampling. The imported module proves the inverse. This test evaluates a two-draw span. -/
 
 open MathlibExt.Probability.EvenBatchSpanFoldedInventory
 namespace EvenBatchSpanFoldedInventoryTest

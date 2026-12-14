@@ -16,9 +16,9 @@ import Mathlib.Tactic.Linarith
 /-!
 # Sets that capture the ranges of periodic functions
 
-A periodic function factors through the circle of residues modulo its period. Sampling every
-residue therefore captures every value. Sampling a dense set of residues captures every value
-up to closure, provided the function is continuous. Distance to a single residue detects the
+For a period $P>0$, a set captures the range of every continuous $P$-periodic function exactly
+when its residues modulo $P$ fill the circle $\mathbb R/P\mathbb Z$, and captures it up to
+closure exactly when those residues are dense. Distance to a single residue detects the
 necessity of each condition.
 -/
 
