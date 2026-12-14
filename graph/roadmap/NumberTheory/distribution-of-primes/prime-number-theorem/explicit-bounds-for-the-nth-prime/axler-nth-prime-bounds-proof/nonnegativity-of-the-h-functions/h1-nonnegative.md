@@ -36,4 +36,4 @@ details.
 
 ## Sources
 
-- Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Proposition `prop701` with its proof, lines 1115–1128, with $H_1$ and $B_1$ from lines 733–746 and 908–913 of https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.
+- Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Proposition `prop701` with its proof, lines 1115–1128, with $H_1$ and $B_1$ from lines 733–746 and 908–913 of the published LaTeX source on the journal's site, https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.

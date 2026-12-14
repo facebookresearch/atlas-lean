@@ -22,4 +22,4 @@ All terminology is defined in the statement.
 
 ## Sources
 
-- Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Proposition `prop711` with its proof, lines 1251–1259, with $H_8$ and $B_8$ from lines 744–753 and 908–913 of https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.
+- Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Proposition `prop711` with its proof, lines 1251–1259, with $H_8$ and $B_8$ from lines 744–753 and 908–913 of the published LaTeX source on the journal's site, https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.
