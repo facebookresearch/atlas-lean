@@ -63,28 +63,33 @@ private lemma lkJump_zero (t : ℝ) : lkJump t 0 = 0 := by
 private lemma lkJump_zero_time (x : ℝ) : lkJump 0 x = 0 := by
   simp [lkJump]
 
+/-- For `|x| ≤ 1`, the second-order Taylor remainder of `exp (i t x)` satisfies
+`‖exp (i t x) - 1 - i t x‖ ≤ t ^ 2 * exp |t| * x ^ 2`. -/
+private lemma lk_norm_expRemainder_le (t : ℝ) {x : ℝ} (hx : |x| ≤ 1) :
+    ‖Complex.exp (Complex.I * (t : ℂ) * (x : ℂ)) - 1 - Complex.I * (t : ℂ) * (x : ℂ)‖ ≤
+      t ^ 2 * Real.exp |t| * x ^ 2 := by
+  let z : ℂ := Complex.I * (t : ℂ) * (x : ℂ)
+  have hrem : ‖Complex.exp z - 1 - z‖ ≤ ‖z‖ ^ 2 * Real.exp ‖z‖ := by
+    have h := Complex.norm_exp_sub_sum_le_norm_mul_exp z 2
+    norm_num [Finset.sum_range_succ] at h
+    simpa [sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using h
+  calc
+    ‖Complex.exp z - 1 - z‖ ≤ ‖z‖ ^ 2 * Real.exp ‖z‖ := hrem
+    _ ≤ (|t| * |x|) ^ 2 * Real.exp |t| := by
+      simp only [z, Complex.norm_mul, Complex.norm_I, Complex.norm_real, one_mul,
+        Real.norm_eq_abs]
+      gcongr
+      exact mul_le_of_le_one_right (abs_nonneg t) hx
+    _ = t ^ 2 * Real.exp |t| * x ^ 2 := by
+      rw [mul_pow, sq_abs, sq_abs]
+      ring
+
 private lemma lk_norm_jump_le (t x : ℝ) :
     ‖lkJump t x‖ ≤ max 2 (t ^ 2 * Real.exp |t|) * min 1 (x ^ 2) := by
   by_cases hx : |x| ≤ 1
   · rw [lkJump_of_abs_le t hx, min_eq_right ((sq_le_one_iff_abs_le_one x).mpr hx)]
-    let z : ℂ := Complex.I * (t : ℂ) * (x : ℂ)
-    have hrem : ‖Complex.exp z - 1 - z‖ ≤ ‖z‖ ^ 2 * Real.exp ‖z‖ := by
-      have h := Complex.norm_exp_sub_sum_le_norm_mul_exp z 2
-      norm_num [Finset.sum_range_succ] at h
-      simpa [sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using h
-    rw [show Complex.I * (t : ℂ) * (x : ℂ) = z from rfl]
-    calc
-      ‖Complex.exp z - 1 - z‖ ≤ ‖z‖ ^ 2 * Real.exp ‖z‖ := hrem
-      _ ≤ (|t| * |x|) ^ 2 * Real.exp |t| := by
-        simp only [z, Complex.norm_mul, Complex.norm_I, Complex.norm_real, one_mul,
-          Real.norm_eq_abs]
-        gcongr
-        exact mul_le_of_le_one_right (abs_nonneg t) hx
-      _ = t ^ 2 * Real.exp |t| * x ^ 2 := by
-        rw [mul_pow, sq_abs, sq_abs]
-        ring
-      _ ≤ max 2 (t ^ 2 * Real.exp |t|) * x ^ 2 :=
-        mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg x)
+    exact (lk_norm_expRemainder_le t hx).trans
+      (mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg x))
   · have hx' : 1 < |x| := lt_of_not_ge hx
     rw [lkJump_of_one_lt_abs t hx', min_eq_left ((one_le_sq_iff_one_le_abs x).mpr hx'.le),
       mul_one]
@@ -379,11 +384,11 @@ private lemma lk_integrable_exp_mul_I (ρ : Measure ℝ) [IsFiniteMeasure ρ] (t
       ring]
     rw [Complex.norm_exp_ofReal_mul_I]
 
-private lemma lk_charFun_compoundPoisson (ρ : Measure ℝ) [IsFiniteMeasure ρ] (t : ℝ) :
-    charFun (lkCompoundPoisson ρ) t =
-      Complex.exp (∫ x, Complex.exp (Complex.I * (t : ℂ) * (x : ℂ)) - 1 ∂ρ) := by
-  rw [lk_charFun_compoundPoisson_aux]
-  congr 1
+/-- For a finite measure `ρ` on `ℝ`, `∫ (exp (i t x) - 1) dρ(x) = φ_ρ(t) - ρ(ℝ)`, where `φ_ρ`
+is the characteristic function of `ρ`. -/
+private lemma lk_integral_exp_sub_one (ρ : Measure ℝ) [IsFiniteMeasure ρ] (t : ℝ) :
+    ∫ x, Complex.exp (Complex.I * (t : ℂ) * (x : ℂ)) - 1 ∂ρ =
+      charFun ρ t - (ρ.real Set.univ : ℂ) := by
   have h_fun :
       (fun x : ℝ ↦ Complex.exp ((t : ℂ) * (x : ℂ) * Complex.I)) =
         fun x : ℝ ↦ Complex.exp (Complex.I * (t : ℂ) * (x : ℂ)) := by
@@ -394,6 +399,11 @@ private lemma lk_charFun_compoundPoisson (ρ : Measure ℝ) [IsFiniteMeasure ρ]
   rw [integral_sub (lk_integrable_exp_mul_I ρ t) (integrable_const 1)]
   rw [integral_const]
   simp [Complex.real_smul]
+
+private lemma lk_charFun_compoundPoisson (ρ : Measure ℝ) [IsFiniteMeasure ρ] (t : ℝ) :
+    charFun (lkCompoundPoisson ρ) t =
+      Complex.exp (∫ x, Complex.exp (Complex.I * (t : ℂ) * (x : ℂ)) - 1 ∂ρ) := by
+  rw [lk_charFun_compoundPoisson_aux, lk_integral_exp_sub_one]
 
 private noncomputable def lkCompensation (ν : Measure ℝ) (k : ℕ) : ℝ :=
   ∫ x, Set.indicator {y : ℝ | |y| ≤ 1} id x ∂lkTruncate ν k
@@ -684,12 +694,8 @@ private lemma lk_re_charFun_eq_integral_cos (ρ : Measure ℝ) [IsFiniteMeasure 
   rw [charFun_apply_real]
   have h_exp : Integrable
       (fun x : ℝ ↦ Complex.exp ((t : ℂ) * (x : ℂ) * Complex.I)) ρ := by
-    apply Integrable.of_bound (by fun_prop) 1
-    exact ae_of_all ρ fun x ↦ by
-      rw [show (t : ℂ) * (x : ℂ) * Complex.I = ((t * x : ℝ) : ℂ) * Complex.I by
-        push_cast
-        ring]
-      rw [Complex.norm_exp_ofReal_mul_I]
+    convert lk_integrable_exp_mul_I ρ t using 3
+    ring
   calc
     (∫ x, Complex.exp ((t : ℂ) * (x : ℂ) * Complex.I) ∂ρ).re =
         ∫ x, (Complex.exp ((t : ℂ) * (x : ℂ) * Complex.I)).re ∂ρ := by
@@ -1494,29 +1500,9 @@ private lemma lk_norm_secondSlope_le_of_abs_le_one (t : ℝ) {x : ℝ} (hx : |x|
     nlinarith [sq_nonneg t]
   have hxC : (x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hx0
   rw [lk_secondSlope_of_ne t hxC]
-  rw [norm_div, Complex.norm_pow, Complex.norm_real, Real.norm_eq_abs]
-  have hrem := Complex.norm_exp_sub_sum_le_norm_mul_exp
-    (Complex.I * (t : ℂ) * (x : ℂ)) 2
-  norm_num [Finset.sum_range_succ] at hrem
-  change ‖Complex.exp (Complex.I * ↑t * ↑x) - 1 - Complex.I * ↑t * ↑x‖ /
-    |x| ^ 2 ≤ t ^ 2 * Real.exp |t|
-  have hxabs : 0 < |x| := abs_pos.mpr hx0
-  have hrem' : ‖Complex.exp (Complex.I * ↑t * ↑x) - 1 - Complex.I * ↑t * ↑x‖ ≤
-      (|t| * |x|) ^ 2 * Real.exp (|t| * |x|) := by
-    calc
-      _ = ‖Complex.exp (Complex.I * ↑t * ↑x) - (1 + Complex.I * ↑t * ↑x)‖ := by
-        congr 1
-        ring
-      _ ≤ _ := hrem
-  calc
-    ‖Complex.exp (Complex.I * ↑t * ↑x) - 1 - Complex.I * ↑t * ↑x‖ / |x| ^ 2 ≤
-        ((|t| * |x|) ^ 2 * Real.exp (|t| * |x|)) / |x| ^ 2 := by gcongr
-    _ = t ^ 2 * Real.exp (|t| * |x|) := by
-      rw [mul_pow, sq_abs]
-      field_simp
-    _ ≤ t ^ 2 * Real.exp |t| := by
-      gcongr
-      exact mul_le_of_le_one_right (abs_nonneg t) hx
+  rw [norm_div, Complex.norm_pow, Complex.norm_real, Real.norm_eq_abs,
+    div_le_iff₀ (pow_pos (abs_pos.mpr hx0) 2), sq_abs]
+  exact lk_norm_expRemainder_le t hx
 
 private lemma lk_norm_canonicalIntegrand_le (t x : ℝ) :
     ‖lkCanonicalIntegrand t x‖ ≤
@@ -1717,14 +1703,7 @@ private lemma lk_scaled_charFun_eq_drift_add_canonical (rho : Measure ℝ)
         ∫ x, lkCanonicalIntegrand t x ∂(lkCanonicalMeasure rho hprob n : Measure ℝ) := by
   have hchar : charFun rho t - 1 =
       ∫ x, Complex.exp (Complex.I * (t : ℂ) * (x : ℂ)) - 1 ∂rho := by
-    rw [charFun_apply_real]
-    rw [show (fun x : ℝ ↦ Complex.exp ((t : ℂ) * (x : ℂ) * Complex.I)) =
-        fun x : ℝ ↦ Complex.exp (Complex.I * (t : ℂ) * (x : ℂ)) by
-      funext x
-      congr 1
-      ring]
-    rw [integral_sub (lk_integrable_exp_mul_I rho t) (integrable_const 1), integral_const]
-    simp
+    simp [lk_integral_exp_sub_one]
   have hsplit : (∫ x, Complex.exp (Complex.I * (t : ℂ) * (x : ℂ)) - 1 ∂rho) =
       Complex.I * (t : ℂ) * (∫ x, lkSmoothTruncation x ∂rho : ℝ) +
         ∫ x, lkSmoothJump t x ∂rho := by
