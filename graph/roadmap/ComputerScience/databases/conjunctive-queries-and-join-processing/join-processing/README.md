@@ -8,6 +8,7 @@
 - [Query hypergraph and fractional vertex covering number](query-hypergraph-and-fractional-vertex-covering-number.md)
 - [Cost conventions for full join algorithms](full-join-cost-conventions.md)
 - [Running time of Generic-Join in a fixed attribute order](indexed-generic-join-time.md)
+- [Generic-Join runs within the AGM bound](generic-join-runs-within-the-agm-bound.md)
 - [Running time of the NPRR join algorithm](nprr-join-time.md)
 - [Running time of Leapfrog Triejoin](leapfrog-triejoin-time.md)
 - [Hypertree decompositions: polynomial evaluation of bounded-width CQs](hypertree-decompositions-polynomial-evaluation-of-bounded-wi.md)
