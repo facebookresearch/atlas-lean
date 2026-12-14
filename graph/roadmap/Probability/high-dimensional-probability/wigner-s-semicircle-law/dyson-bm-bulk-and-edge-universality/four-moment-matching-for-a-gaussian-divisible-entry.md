@@ -1,6 +1,6 @@
 # Four-moment matching for a Gaussian-divisible entry
 
-Any admissible pair of third and fourth moments is attained, up to an error $C\gamma$ in the fourth moment, by a random variable with a Gaussian component of size $\gamma$: this is what lets a comparison argument reach a given Wigner ensemble from one that has already been run along the Ornstein–Uhlenbeck flow.
+Any admissible pair of third and fourth moments is attained, up to an error $C\gamma$ in the fourth moment, by a real random variable with a Gaussian component of size $\gamma$.
 
 Let $\xi^{\mathrm{G}}$ be a standard real Gaussian variable, and recall that a real random variable $\xi$ has **subexponential decay** when $\mathbb{P}(|\xi| > x) \le C \exp(-x^{c})$ for some $C, c > 0$ and all $x > 0$. Write $m_j(\xi) = \mathbb{E}[\xi^j]$.
 
@@ -18,14 +18,17 @@ $$
 
 has $m_1(\xi') = 0$, $m_2(\xi') = 1$, $m_3(\xi') = m_3$ and $|m_4(\xi') - m_4| \le C\gamma$, with $C$ depending only on $C_2$.
 
-The condition $m_4 - m_3^2 - 1 \ge 0$ is exactly what a mean-zero, variance-one variable must satisfy, by the Cauchy–Schwarz inequality applied to $\xi$ and $\xi^2 - 1$; so the lemma says that every admissible target is reached. The first three moments are matched exactly and the fourth only to $O(\gamma)$, which is the asymmetry the comparison theorems are written to tolerate. Applied entry by entry, it produces, for a given generalized Wigner matrix $\hat H$ with variance profile $\hat s_{ij}$ and a time $t$, an initial generalized Wigner matrix $H_0$ whose Ornstein–Uhlenbeck evolution $H_t = e^{-t/2}H_0 + (1 - e^{-t})^{1/2}U$ matches the first three moments of $\hat H$ exactly and its fourth moments to within $N^{-c}$. The Gaussian fraction is read off after normalizing each entry to unit variance: with $U$ of variance $N^{-1}$ per off-diagonal entry, the entry $(i,j)$ carries $\gamma_{ij} = (1 - e^{-t})/(N\hat s_{ij})$, and $H_0$ has the profile $s^0_{ij} = e^{t}(\hat s_{ij} - (1 - e^{-t})/N)$, which is again doubly stochastic and, for small $t$, again within the bounds a generalized Wigner matrix asks of it.
+The condition $m_4 - m_3^2 - 1 \ge 0$ is exactly what a mean-zero, variance-one variable must satisfy, by the Cauchy–Schwarz inequality applied to $\xi$ and $\xi^2 - 1$; so the lemma says that every admissible target is reached. The first three moments are matched exactly and the fourth only to $O(\gamma)$, which is the asymmetry the comparison theorems are written to tolerate.
 
 ## Depends on
 
-- [Gaussian-divisible Wigner matrices and matrix Ornstein–Uhlenbeck flow](gaussian-divisible-matrix-and-ou-flow.md)
-- [Generalized Wigner matrices and stochastic domination](../local-laws-and-rigidity/generalized-wigner-matrix-and-stochastic-domination.md)
+None.
+
+## Proof depends on
+
+None.
 
 ## Sources
 
-- L. Erdős, H.-T. Yau and J. Yin, *Universality for generalized Wigner matrices with Bernoulli distribution*, J. Comb. 2 (2011), no. 1, 15–81, [DOI](https://doi.org/10.4310/JOC.2011.v2.n1.a2), Section 3, Lemma 3.4.
-- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6), Section 5, the proof of Theorem 1.2, where the lemma is used to choose the initial condition of the flow.
+- L. Erdős, H.-T. Yau and J. Yin, *Universality for generalized Wigner matrices with Bernoulli distribution*, J. Comb. 2 (2011), no. 1, 15–81, [DOI](https://doi.org/10.4310/JOC.2011.v2.n1.a2); read in the preprint [arXiv:1003.3813v7](https://arxiv.org/abs/1003.3813), whose numbering the locator uses: Section 3, Lemma 3.4.
+- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); read in the preprint [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301), whose numbering the locators below use: Section 5, the proof of Theorem 1.2, where the lemma is used to choose the initial condition of the flow.

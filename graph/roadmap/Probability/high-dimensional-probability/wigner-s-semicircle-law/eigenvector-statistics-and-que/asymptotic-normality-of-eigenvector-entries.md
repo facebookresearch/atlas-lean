@@ -4,7 +4,7 @@ Taking the fixed direction to be a coordinate vector, the entries $\sqrt{N}\,u_k
 
 Let $(H_N)_{N \ge 2}$ be a sequence of generalized Wigner matrices of symmetry class $\beta \in \{1, 2\}$, with eigenvalues $\lambda_1 \le \dots \le \lambda_N$, an orthonormal eigenbasis $(\mathbf{u}_1, \dots, \mathbf{u}_N)$, and $\mathbb{T}_N = \llbracket 1, N^{1/4} \rrbracket \cup \llbracket N^{1-\delta}, N - N^{1-\delta}\rrbracket \cup \llbracket N - N^{1/4}, N\rrbracket$ for the $\delta$ given by [Asymptotic normality of eigenvector projections for generalized Wigner matrices](asymptotic-normality-of-eigenvector-projections.md). Eigenvectors are defined only up to a phase, so let $\omega$ be independent of $H_N$ and uniform on $\{0, \pi\}$ for $\beta = 1$, uniform on $(0, 2\pi)$ for $\beta = 2$; write $u_k(\alpha)$ for the $\alpha$-th entry of $\mathbf{u}_k$, and let $\mathscr{N}_j, \mathscr{N}^{(1)}_j, \mathscr{N}^{(2)}_j$ be independent standard real Gaussians.
 
-**Corollary (Bourgade–Yau, Corollary 1.3).** Fix $\ell \in \mathbb{N}$, and assume the level repulsion estimate on $\mathbb{T}_N$ under which the projection theorem is stated. For every polynomial $P$ in $\ell$ variables there is an $\varepsilon = \varepsilon(P) > 0$ such that, for all large enough $N$,
+**Corollary (Bourgade–Yau, Corollary 1.3).** Fix $\ell \in \mathbb{N}$. For every polynomial $P$ in $\ell$ variables there is an $\varepsilon = \varepsilon(P) > 0$ such that, for all large enough $N$,
 
 $$
 \sup_{J \subset \llbracket 1, N \rrbracket,\, |J| = \ell,\, k \in \mathbb{T}_N} \Bigl|\mathbb{E}\Bigl[P\bigl(\sqrt{N}\,(e^{\mathrm{i}\omega} u_k(\alpha))_{\alpha \in J}\bigr)\Bigr] - \mathbb{E}\Bigl[P\bigl((\mathscr{N}_j)_{j=1}^{\ell}\bigr)\Bigr]\Bigr| \le N^{-\varepsilon}
@@ -24,7 +24,6 @@ The phase is what makes the statement well posed, not a technical device: withou
 
 - [Asymptotic normality of eigenvector projections for generalized Wigner matrices](asymptotic-normality-of-eigenvector-projections.md)
 - [Generalized Wigner matrices and stochastic domination](../local-laws-and-rigidity/generalized-wigner-matrix-and-stochastic-domination.md)
-- [The multivariate Gaussian density](../../../distributions/continuous/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-eq-with-density.md)
 
 ## Proof depends on
 
@@ -32,4 +31,4 @@ The phase is what makes the statement well posed, not a technical device: withou
 
 ## Sources
 
-- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6), Section 1, Corollary 1.3, with its proof in Section 5.
+- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); read in the preprint [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301), whose numbering the locators below use: Section 1, Corollary 1.3, with its proof in Section 5.
