@@ -18,6 +18,7 @@ P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -59,11 +60,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP` (`stringFolding_mem_NP`) and a polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_stringFolding`. `Cslib.Complexity.NPHard.of_polyManyOneRed`, applied to
+`Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
+`Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
 /-- An instance: the string `s` (symbols as natural numbers) and the bound `K`. -/
@@ -100,12 +102,18 @@ noncomputable def stringFoldingDec (d : ℕ) :
   | some i => decide (WellFormed i ∧ StringFoldingFeasible d i)
   | none => false
 
-/-- **STRING FOLDING (cubic lattice) is NP-complete.** Source: Paterson and Przytycka (1996);
-Crescenzi and Kann, MAXIMUM STRING FOLDING. -/
-public theorem_wanted stringFolding_npComplete :
-    stringFoldingDec 3 ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (stringFoldingDec 3)
+/-- **STRING FOLDING (cubic lattice) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted stringFolding_mem_NP :
+    stringFoldingDec 3 ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STRING FOLDING (cubic lattice).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Paterson and Przytycka (1996); Crescenzi and Kann, MAXIMUM
+STRING FOLDING. -/
+public theorem_wanted satDec_polyManyOneRed_stringFolding :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (stringFoldingDec 3)
 
 end MetaMathlibExt.Complexity.NPComplete.StringFolding

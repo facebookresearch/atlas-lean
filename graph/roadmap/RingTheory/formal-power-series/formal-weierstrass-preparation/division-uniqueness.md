@@ -13,5 +13,5 @@ also covers $d=0$. Only separation, not completeness, is assumed.
 
 ## Sources
 
-- Marcel Mohyla, [*The Iwasawa Algebra*](https://math.uni.lu/~wiese/teaching/Iwasawa-files/IwasawaAlgebra.pdf), seminar notes of May 14, 2008, Theorem 4.2, p. 1, and its uniqueness argument on p. 2, for complete $p$-adic integer coefficients; it does not assert uniqueness for every separated local ring.
+- Marcel Mohyla, [*The Iwasawa Algebra*](https://math.uni.lu/~wiese/teaching/Iwasawa-files/IwasawaAlgebra.pdf), seminar notes of May 14, 2008, Theorem 4.2, p. 1, and the uniqueness argument at the end of its proof, p. 2, for $A=\mathbb Z_p$. The separated-local-ring result is the Mathlib theorem below.
 - Pinned formal statement: [PowerSeries.IsWeierstrassDivision.elim](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean#L576 "PowerSeries.IsWeierstrassDivision.elim").
