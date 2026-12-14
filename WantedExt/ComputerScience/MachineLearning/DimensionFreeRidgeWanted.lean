@@ -106,8 +106,9 @@ noncomputable def effectiveBias (n : ℕ) (Sig : Matrix (Fin d) (Fin d) ℝ) (β
     (1 - trace (Sig ^ 2 * ((Sig + lamStar • 1)⁻¹) ^ 2) / n)
 
 /-- **Ordered eigenvalues of a covariance.** For a symmetric matrix `Σ` on `ℝ^d`, `σ_l` for
-`1 ≤ l ≤ d` is its `l`-th largest eigenvalue, so `σ_1 ≥ σ_2 ≥ ⋯ ≥ σ_d`; `σ_l = 0` for `l = 0` and
-for `l > d`, the convention for an operator of rank at most `d`.
+`1 ≤ l ≤ d` is its `l`-th largest eigenvalue, so `σ_1 ≥ σ_2 ≥ ⋯ ≥ σ_d`; `σ_l = 0` for `l > d`,
+the convention for an operator of rank at most `d` (the value at `l = 0` is also set to `0` and is
+not used by the source).
 
 Source: [C. Cheng and A. Montanari, *Dimension free ridge regression* (§2, Assumption 1, the
 eigenvalues in non-increasing order)][cheng2025dimension]. -/
@@ -138,7 +139,7 @@ noncomputable def kappa (lam lamStar : ℝ) : ℝ :=
 
 Source: [C. Cheng and A. Montanari, *Dimension free ridge regression* (§3.1, Equation
 (26))][cheng2025dimension]. -/
-noncomputable def resolvent (S : Matrix (Fin d) (Fin d) ℝ) (ζ μ : ℝ)
+noncomputable def modifiedResolvent (S : Matrix (Fin d) (Fin d) ℝ) (ζ μ : ℝ)
     (Q : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   trace (S * Q * S * (ζ • 1 + μ • (S * S))⁻¹)
 
@@ -149,7 +150,7 @@ noncomputable def resolvent (S : Matrix (Fin d) (Fin d) ℝ) (ζ μ : ℝ)
 Source: [C. Cheng and A. Montanari, *Dimension free ridge regression* (§3.1, Equation
 (27))][cheng2025dimension]. -/
 noncomputable def rho (S : Matrix (Fin d) (Fin d) ℝ) (θ : Fin d → ℝ) (lamStar : ℝ) : ℝ :=
-  resolvent S lamStar 1 ((θ ⬝ᵥ θ)⁻¹ • vecMulVec θ θ) / resolvent S lamStar 1 1
+  modifiedResolvent S lamStar 1 ((θ ⬝ᵥ θ)⁻¹ • vecMulVec θ θ) / modifiedResolvent S lamStar 1 1
 
 /-- **Assumption 1 of Cheng and Montanari.** Let `z` have law `μ_z` on `ℝ^d` (with the Euclidean
 norm), let `S` be symmetric positive semidefinite with `S S = Σ`, and let the features be
@@ -204,7 +205,9 @@ depend on: `η` of `C_x`, `C` of `C_x` and `D`, the threshold `N₀` of `k` and 
 constant `C_p` of `k`, and the approximation constants `C_V`, `C_B` of `k`, `C_x` and `D`. None of
 them depends on `d`, `n`, `Σ`, `β`, `τ` or `λ`. The source's hypothesis
 `n^{-2D+1} = O(√(κ³ log² n / (n max{1, λ})))` is read with a constant `A`, and `N₀`, `C_p`,
-`C_V`, `C_B` may also depend on `A`; the source leaves this dependence implicit. The samples are
+`C_V`, `C_B` may also depend on `A`; the source leaves this dependence implicit. The source's
+`σ_{⌊ηn⌋}` is indexed from 1; the statement assumes `η n ≥ 1`, which the source's threshold
+`n = Ω_{k,D}(1)` does not ensure because `η` depends on `C_x`. The samples are
 `xᵢ = Σ^{1/2} zᵢ` with `zᵢ` independent of law `μ_z`; the noise enters only through `τ`. The
 statement is for every finite `d`; the source also covers `d = ∞`.
 
@@ -218,7 +221,8 @@ public theorem_wanted ridge_variance_bias_approximation :
       ∀ (d n : ℕ) (μz : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure μz]
         (S Sig : Matrix (Fin d) (Fin d) ℝ) (hSig : Sig.IsHermitian) (θ β : Fin d → ℝ)
         (dSig τ lam lamStar : ℝ),
-      N₀ k D A ≤ n → S.PosSemidef → S * S = Sig → Assumption1 Cx n μz S Sig hSig θ β dSig →
+      N₀ k D A ≤ n → 1 ≤ η Cx * n → S.PosSemidef → S * S = Sig →
+      Assumption1 Cx n μz S Sig hSig θ β dSig →
       0 < lam → IsEffectiveRegularization n Sig lam lamStar →
       chi n (covEigenvalue hSig) (η Cx) dSig lam ^ 3 * Real.log n ^ 2 ≤
         C Cx D * n * kappa lam lamStar ^ (9 / 2 : ℝ) →
