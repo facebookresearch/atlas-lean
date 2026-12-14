@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import re
+import sys
 import unicodedata
 from bisect import bisect_left, bisect_right
 from collections import Counter
@@ -155,8 +156,11 @@ def publishable_article(text: str) -> tuple[str, tuple[str, ...], tuple[str, ...
     attributes: list[tuple[str, str]] = []
     defining: dict[str, None] = {}
     page_fence = False
+    _READ_HTML.clear()
+    left = _frames_left()
     for piece, (source, markdown) in enumerate(published_markdown(visible)):
         rendered, passed, assigned, unclosed, defined = _rendered_article(markdown)
+        _READ_HTML[markdown, left] = rendered
         reading = _RenderedText()
         reading.feed(rendered)
         reading.close()
@@ -285,6 +289,7 @@ def layout_warnings(text: str, pieces: Iterable[str]) -> tuple[str, ...]:
     # Whether a $$ the page prints has not been found: an escaped one left
     # behind could then be taken for a later display's, so none is.
     lost = False
+    left = _frames_left()
     for markdown in pieces:
         # Each finding needs one of these written in the piece: the rest is
         # converted for nothing, as most of a large site is. An escaped $$,
@@ -292,7 +297,10 @@ def layout_warnings(text: str, pieces: Iterable[str]) -> tuple[str, ...]:
         if "$$" not in markdown and "$\\$" not in markdown and not _LIST_LINE.search(markdown):
             continue
         reading = _Layout()
-        reading.feed(_rendered_article(markdown)[0])
+        # A page's read has just converted the pieces it prints, and with as
+        # many frames left, converting one again gives the same HTML.
+        rendered = _READ_HTML.get((markdown, left))
+        reading.feed(_rendered_article(markdown)[0] if rendered is None else rendered)
         reading.close()
         printed = _FOLD.sub("   ", reading.text)
         # The displays the page prints, in order, each with how it is written:
@@ -820,6 +828,26 @@ def _attribute_places(text: str, written: str) -> list[tuple[str, str]]:
         if places:
             return places
     return [("", "{" + written.strip()[:78] + "}")]
+
+
+#: The HTML :func:`publishable_article` converted each piece of the page it
+#: read last to, by the piece and the frames :func:`_frames_left` it had, for
+#: :func:`layout_warnings`, which reads the same pieces next.
+_READ_HTML: dict[tuple[str, int], str] = {}
+
+
+def _frames_left() -> int:
+    """How many more frames the caller's callees can stack before
+    RecursionError: the recursion limit less the caller's depth. The site's
+    converter swallows some RecursionErrors, so a text nested near the limit
+    converts differently with a frame less, and alike with as many."""
+
+    depth = 0
+    frame = sys._getframe(1)
+    while frame is not None:
+        depth += 1
+        frame = frame.f_back
+    return sys.getrecursionlimit() - depth
 
 
 def _rendered_article(

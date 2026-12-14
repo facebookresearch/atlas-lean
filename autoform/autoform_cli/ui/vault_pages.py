@@ -275,8 +275,8 @@ def _publication(
         its lines, so each stretch between is read too, as it sits there. Its
         notation goes straight to the warnings."""
 
-        # Both branches call _read_page from this frame, where the reader
-        # measures the recursion headroom its workers match.
+        # Both branches call _read_page from this frame, and _lay_out after,
+        # where the reader measures the recursion headroom its workers match.
         prepared = reader.take(text, source, page, prints(source, page, whole=whole)) if reader is not None else None
         laid_out = None
         if prepared is None:
@@ -315,7 +315,7 @@ def _publication(
                 else:
                     pieces = [markdown for _part, markdown in published_markdown(page_text)]
                     printed = pieces[:1] if whole else pieces[1:]
-                laid_out = layout_warnings(text, printed)
+                laid_out = _lay_out(text, printed)
             warnings.extend(f"{label}: {issue}" for issue in laid_out)
         warnings.extend(
             f"{label}: shows {target!r}, which the site links in the repository rather than copying, so it keeps "
@@ -558,6 +558,15 @@ def _read_page(text: str) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
     except RecursionError:
         finding = "the page nests lists deeper than the site's Markdown converter can read; flatten it"
         return published_page(text), (finding,), ()
+
+
+def _lay_out(text: str, printed: list[str]) -> tuple[str, ...]:
+    """:func:`~autoform_cli.ui.publishable.layout_warnings` of the page
+    ``text`` for the pieces the site ``printed`` of it, from a frame as deep
+    as :func:`_read_page`'s, so the pieces a page's read has just converted are
+    laid out from its HTML."""
+
+    return layout_warnings(text, printed)
 
 
 def _left_out(

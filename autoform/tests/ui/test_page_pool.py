@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 import autoform_cli.ui._page_pool as page_pool
+import autoform_cli.ui.publishable as publishable
 import autoform_cli.ui.vault_pages as vault_pages_module
 from autoform_cli.__main__ import main
 from autoform_cli.graph import load_graph
@@ -230,9 +231,11 @@ def test_publishable_article_reads_each_page_alike_in_any_order(tmp_path: Path) 
 
 
 def _laid_out(text: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """The layout warnings of ``text`` printed whole, and of its boxes."""
+    """The layout warnings of ``text`` printed whole, and of its boxes,
+    converted again rather than read from the HTML its read converted."""
 
     pieces = [markdown for _part, markdown in published_markdown(publishable_article(text)[0])]
+    publishable._READ_HTML.clear()
     return layout_warnings(text, pieces[:1]), layout_warnings(text, pieces[1:])
 
 
@@ -611,6 +614,36 @@ def test_the_pool_warns_in_the_loops_order_whichever_worker_finishes_first(
     assert executors[0].finished != sorted(executors[0].finished)
 
 
+def test_check_lays_out_each_page_from_the_html_its_read_converted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, in_process
+) -> None:
+    """In the loop and in the workers alike, layout_warnings converts none of
+    a page's pieces again, since its read has just converted each with as
+    many frames left, but a chapter's stretches: its read converts each as a
+    page of its own, less the blank lines that keep its lines in place. Here
+    that is the roadmap's list of chapters."""
+
+    blueprint = _vault(tmp_path, extra=_LAID_OUT, drafts=False)
+    graph = load_graph(blueprint)
+    real = publishable._rendered_article
+    again: list[str] = []
+
+    def recorded(piece: str):
+        if sys._getframe(1).f_code.co_name == "layout_warnings":
+            again.append(piece.lstrip("\n"))
+        return real(piece)
+
+    monkeypatch.setattr(publishable, "_rendered_article", recorded)
+    chapters = "## Chapters\n\n" + "".join(f"- [Chapter {c}](chapter-{c}/README.md)\n" for c in range(2))
+    serial = publication_issues(graph, blueprint)
+    assert all(any(kind in issue for issue in serial) for kind in _LAYOUTS)
+    assert again == [chapters]
+    again.clear()
+    with page_pool.allowed():
+        assert publication_issues(graph, blueprint) == serial
+    assert in_process[0].submitted and again == [chapters]
+
+
 @pytest.mark.parametrize("case", ["start", "broken", "unread", "drift"])
 def test_whatever_stops_the_pool_the_loop_reads_the_rest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shallow, pooled, case: str
@@ -777,8 +810,9 @@ def test_a_chunk_reads_each_page_with_the_target_headroom(shallower) -> None:
         except RecursionError:
             expected.append(None)
     assert expected[0] is not None and expected[-1] is None
+    jobs = [(text, None) for text in ladder]
     for extra in (0, 3, 11):
-        assert _at_depth(extra, page_pool._read_chunk, target, ladder) == expected, extra
+        assert _at_depth(extra, page_pool._read_and_lay_out, target, jobs) == [(read, None) for read in expected], extra
 
 
 def _measured() -> int:
@@ -793,29 +827,32 @@ def _read_or_none(text: str):
         return None
 
 
+def _lay_out_or_none(text: str, page_text: str, prints: str):
+    # As _lay_out calls layout_warnings from its own frame, but None for warnings that raised.
+    pieces = [markdown for _part, markdown in published_markdown(page_text)]
+    try:
+        return layout_warnings(text, pieces[1:] if prints == page_pool.BOXES else pieces[:1])
+    except RecursionError:
+        return None
+
+
 def _as_published(text: str, prints: str):
     """What render's published does with a node page, from one frame: the
     headroom the reader measures in a callee, the read in a callee, and the
-    layout warnings from this frame; None for warnings of a page whose read
+    layout warnings in a callee; None for warnings of a page whose read
     raised or found it shown as typed, and for warnings that raised."""
 
     target = _measured()
     read = _read_or_none(text)
     if read is None or read[1]:
         return target, read, None
-    pieces = [markdown for _part, markdown in published_markdown(read[0])]
-    try:
-        laid_out = layout_warnings(text, pieces[1:] if prints == page_pool.BOXES else pieces[:1])
-    except RecursionError:
-        laid_out = None
-    return target, read, laid_out
+    return target, read, _lay_out_or_none(text, read[0], prints)
 
 
 def test_a_chunk_lays_out_each_page_with_the_headroom_the_loop_does(shallower) -> None:
-    """The loop finds a page's layout warnings from the frame it takes the
-    page in, one above the frame it reads the page from. Called deeper than
-    that, a chunk finds the same warnings, for pages around the recursion
-    limit too."""
+    """The loop finds a page's layout warnings from a frame as deep as the
+    one it reads the page from. Called deeper than that, a chunk finds the
+    same warnings, for pages around the recursion limit too."""
 
     deepest = _limit_for(120)
     leaf = "---\ndeclaration: theorem\n---\n\n# Leaf\n\n{}\n"
@@ -839,6 +876,57 @@ def test_a_chunk_lays_out_each_page_with_the_headroom_the_loop_does(shallower) -
             assert _at_depth(extra, page_pool._read_and_lay_out, target, jobs) == [
                 (read, laid) for _target, read, laid in expected
             ], (prints, extra)
+
+
+def _fresh(piece: str) -> tuple[int, str | None]:
+    """The frames left here, and the HTML of converting ``piece`` from here,
+    as publishable_article converts each piece from its own frame; None when
+    that raises."""
+
+    left = publishable._frames_left()
+    try:
+        return left, publishable._rendered_article(piece)[0]
+    except RecursionError:
+        return left, None
+
+
+def test_a_page_is_laid_out_from_its_reads_html_only_with_as_many_frames_left(
+    shallower, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """layout_warnings reads each piece from the HTML publishable_article last
+    converted it to when it has as many frames left, and that HTML is what
+    converting the piece afresh there gives, for pages around the recursion
+    limit too. With a frame more or less, it converts the piece again."""
+
+    deepest = _limit_for(120)
+    leaf = "---\ndeclaration: theorem\n---\n\n# Leaf\n\n{}\n"
+    stored = 0
+    for body in (*_LAYOUTS.values(), *(_nested(deepest + step) for step in range(-3, 3))):
+        _read_or_none(leaf.format(body))
+        for (piece, left), html in dict(publishable._READ_HTML).items():
+            # _at_depth's callee is as deep as _read_or_none's publishable_article.
+            assert _at_depth(0, _fresh, piece) == (left, html), body[:40]
+            stored += 1
+    assert stored
+
+    real = publishable._rendered_article
+    converted: list[str] = []
+
+    def counted(piece: str):
+        converted.append(piece)
+        return real(piece)
+
+    monkeypatch.setattr(publishable, "_rendered_article", counted)
+    for body in _LAYOUTS.values():
+        text = leaf.format(body)
+        pieces = [markdown for _part, markdown in published_markdown(_at_depth(1, publishable_article, text)[0])]
+        converted.clear()
+        warnings = _at_depth(1, layout_warnings, text, pieces)
+        assert warnings and not converted, body
+        for extra in (0, 2):
+            assert _at_depth(extra, layout_warnings, text, pieces) == warnings
+            assert converted, (body, extra)
+            converted.clear()
 
 
 def test_pages_at_the_recursion_limit_read_alike_from_any_depth(shallower, in_process) -> None:

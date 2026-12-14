@@ -181,9 +181,8 @@ class Reader:
             return None
         if not self._started:
             self._started = True
-            # Measured here: the loop calls this and _read_page from the same frame,
-            # and _read_page calls publishable_article. The loop calls
-            # layout_warnings from that frame itself, with one frame more.
+            # Measured here: the loop calls this, _read_page and _lay_out from
+            # the same frame, which call publishable_article and layout_warnings.
             self._target = headroom()
             if self._target < MIN_HEADROOM:
                 self.close()
@@ -336,63 +335,47 @@ def _calibrate(target: int) -> bool:
     return target - 1 == headroom()
 
 
-def _read_chunk(target: int, texts: list[str]) -> list[Read | None]:
-    """:data:`_READ` of each of ``texts``, called with ``target`` headroom, or
-    None for each text it raised on, which the loop then reads itself."""
-
-    limit = sys.getrecursionlimit()
-    try:
-        if not _calibrate(target):
-            return [None] * len(texts)
-        results: list[Read | None] = []
-        for text in texts:  # not a comprehension: before Python 3.12 that is a frame of its own
-            try:
-                results.append(_READ(text))
-            except Exception:
-                results.append(None)
-        return results
-    finally:
-        sys.setrecursionlimit(limit)
-
-
 def _read_and_lay_out(
     target: int, jobs: list[tuple[str, tuple[str, str] | None]]
 ) -> list[tuple[Read | None, Layout | None]]:
     """For each of ``jobs``, a page's rewritten text and, unless the loop
     finds its layout itself, the page as written and what the site prints of
-    it: :func:`_read_chunk`'s read of the text, and :data:`_LAY_OUT`'s
-    warnings for a page the read found nothing to show as typed in. None
-    stands for each the worker did not work out or raised on, which the loop
-    then works out itself.
+    it: :data:`_READ` of the text, and :data:`_LAY_OUT`'s warnings for a page
+    the read found nothing to show as typed in. None stands for each the
+    worker did not work out or raised on, which the loop then works out
+    itself.
 
-    The loop finds a page's layout warnings from the frame it takes the page
-    in, one above the frame it reads the page from, so they are found here
-    with one frame more headroom than the read."""
+    Both are called with ``target`` headroom, as the loop calls them, one page
+    after the other, so a page is laid out from the HTML its read has just
+    converted it to."""
 
-    reads = _read_chunk(target, [rewritten for rewritten, _layout in jobs])
-    laid_out: list[Layout | None] = [None] * len(jobs)
-    wanted = [
-        (index, *layout, read[0])
-        for index, ((_rewritten, layout), read) in enumerate(zip(jobs, reads, strict=True))
-        if layout is not None and read is not None and not read[1]
-    ]
+    results: list[tuple[Read | None, Layout | None]] = []
     limit = sys.getrecursionlimit()
     try:
-        if wanted and _calibrate(target + 1):
-            # Not a comprehension: before Python 3.12 that is a frame of its own.
-            for index, text, prints, page_text in wanted:
-                pieces = [markdown for _part, markdown in published_markdown(page_text)]
+        if not _calibrate(target):
+            return [(None, None)] * len(jobs)
+        for rewritten, layout in jobs:  # not a comprehension: before Python 3.12 that is a frame of its own
+            try:
+                read = _READ(rewritten)
+            except Exception:
+                results.append((None, None))
+                continue
+            laid_out = None
+            if layout is not None and not read[1]:
+                text, prints = layout
+                pieces = [markdown for _part, markdown in published_markdown(read[0])]
                 try:
-                    laid_out[index] = _LAY_OUT(text, pieces[1:] if prints == BOXES else pieces[:1])
+                    laid_out = _LAY_OUT(text, pieces[1:] if prints == BOXES else pieces[:1])
                 except Exception:
                     pass
+            results.append((read, laid_out))
+        return results
     finally:
         sys.setrecursionlimit(limit)
-    return list(zip(reads, laid_out, strict=True))
 
 
 def _calibrated_headroom(target: int) -> int:
-    """The headroom :func:`_read_chunk` gives what it calls, for tests."""
+    """The headroom :func:`_read_and_lay_out` gives what it calls, for tests."""
 
     limit = sys.getrecursionlimit()
     try:
