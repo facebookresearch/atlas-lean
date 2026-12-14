@@ -52,8 +52,8 @@ The axioms of Tag 07XJ, formal objects and effectiveness, and the outstanding de
 - [Smooth neighborhood of a field-valued object](smooth-neighborhood-of-a-field-valued-object.md)
 - [Smooth atlas from field-valued neighborhoods](smooth-atlas-from-field-valued-neighborhoods.md)
 - [Representable diagonal from the double diagonal](representable-diagonal-from-double-diagonal.md)
-- Artin's axioms, The Stacks Project (commit `a04446e57ec1`), Section [Tag 07XJ](https://stacks.math.columbia.edu/tag/07XJ).
-- The étale-stack criterion for algebraicity from a smooth surjective atlas, The Stacks Project (commit `a04446e57ec1`), Criteria for Representability, Lemma [Tag 076V](https://stacks.math.columbia.edu/tag/076V).
+- Artin's axioms, The Stacks Project (commit `a04446e57ec1`), Section Tag 07XJ.
+- The étale-stack criterion for algebraicity from a smooth surjective atlas, The Stacks Project (commit `a04446e57ec1`), Criteria for Representability, Lemma Tag 076V.
 
 ## Sources
 

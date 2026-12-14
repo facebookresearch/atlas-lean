@@ -25,15 +25,15 @@ Then $\Delta$ is representable by algebraic spaces.
 ## Proof depends on
 
 - [Artin's representability criterion for algebraic spaces](../algebraic-spaces/artin-representability-criterion-for-algebraic-spaces.md)
-- Checking representability using affine schemes locally of finite presentation, Criteria for Representability, Lemma [Tag 07WH](https://stacks.math.columbia.edu/tag/07WH).
-- The isomorphism category as a 2-fiber product, Stacks, Lemma [Tag 04SI](https://stacks.math.columbia.edu/tag/04SI).
-- Representability from a second diagonal, Criteria for Representability, Lemma [Tag 07WG](https://stacks.math.columbia.edu/tag/07WG).
-- Stacks in setoids and their étale sheaf property, Stacks, Lemmas [Tag 0432](https://stacks.math.columbia.edu/tag/0432) and [Tag 05UI](https://stacks.math.columbia.edu/tag/05UI).
-- Limit preservation for fiber products, Lemma [Tag 07XM](https://stacks.math.columbia.edu/tag/07XM).
-- The Rim–Schlessinger condition for algebraic stacks and fiber products, Lemmas [Tag 07WQ](https://stacks.math.columbia.edu/tag/07WQ) and [Tag 07WR](https://stacks.math.columbia.edu/tag/07WR).
-- Finite-dimensional deformation spaces for fiber products, Lemmas [Tag 07X1](https://stacks.math.columbia.edu/tag/07X1) and [Tag 07X2](https://stacks.math.columbia.edu/tag/07X2).
-- Effectiveness and its behavior under fiber products, Lemmas [Tag 07X8](https://stacks.math.columbia.edu/tag/07X8) and [Tag 07X9](https://stacks.math.columbia.edu/tag/07X9).
-- Openness of versality for the diagonal, the diagonal portion of axiom [5], [Tag 07XJ](https://stacks.math.columbia.edu/tag/07XJ).
+- Checking representability using affine schemes locally of finite presentation, Criteria for Representability, Lemma Tag 07WH.
+- The isomorphism category as a 2-fiber product, Stacks, Lemma Tag 04SI.
+- Representability from a second diagonal, Criteria for Representability, Lemma Tag 07WG.
+- Stacks in setoids and their étale sheaf property, Stacks, Lemmas Tag 0432 and Tag 05UI.
+- Limit preservation for fiber products, Lemma Tag 07XM.
+- The Rim–Schlessinger condition for algebraic stacks and fiber products, Lemmas Tag 07WQ and Tag 07WR.
+- Finite-dimensional deformation spaces for fiber products, Lemmas Tag 07X1 and Tag 07X2.
+- Effectiveness and its behavior under fiber products, Lemmas Tag 07X8 and Tag 07X9.
+- Openness of versality for the diagonal, the diagonal portion of axiom [5], Tag 07XJ.
 
 ## Expansion
 

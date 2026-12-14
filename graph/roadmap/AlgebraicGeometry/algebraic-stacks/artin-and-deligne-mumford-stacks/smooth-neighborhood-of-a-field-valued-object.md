@@ -26,10 +26,10 @@ is smooth and $x|_{u_0} \cong x_0$.
 
 - [Versality at finite-type points implies condition 07XS](versality-implies-condition-07xs.md)
 - [Condition 07XS implies smoothness](condition-07xs-implies-smoothness.md)
-- Deformation categories and their consequences, Lemma [Tag 07WU](https://stacks.math.columbia.edu/tag/07WU) and Remark [Tag 07WV](https://stacks.math.columbia.edu/tag/07WV).
-- Existence of versal formal objects, Formal Deformation Theory, Lemma [Tag 06IW](https://stacks.math.columbia.edu/tag/06IW).
-- Approximation of a versal formal object, Lemma [Tag 07XH](https://stacks.math.columbia.edu/tag/07XH).
-- Limit preservation for algebraic spaces, Lemma [Tag 07XN](https://stacks.math.columbia.edu/tag/07XN), used in the smoothness criterion.
+- Deformation categories and their consequences, Lemma Tag 07WU and Remark Tag 07WV.
+- Existence of versal formal objects, Formal Deformation Theory, Lemma Tag 06IW.
+- Approximation of a versal formal object, Lemma Tag 07XH.
+- Limit preservation for algebraic spaces, Lemma Tag 07XN, used in the smoothness criterion.
 
 ## Expansion
 

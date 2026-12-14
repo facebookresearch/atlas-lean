@@ -24,8 +24,8 @@ is smooth.
 
 ## Proof depends on
 
-- Finite-type points and the finite residue-field extension in Morphisms, Section [Tag 01T9](https://stacks.math.columbia.edu/tag/01T9).
-- Versality under change of field, Lemma [Tag 07XG](https://stacks.math.columbia.edu/tag/07XG).
+- Finite-type points and the finite residue-field extension in Morphisms, Section Tag 01T9.
+- Versality under change of field, Lemma Tag 07XG.
 
 ## Expansion
 

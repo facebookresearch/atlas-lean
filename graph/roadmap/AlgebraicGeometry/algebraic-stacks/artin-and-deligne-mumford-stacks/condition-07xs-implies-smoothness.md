@@ -24,12 +24,12 @@ is smooth.
 ## Proof depends on
 
 - [Formal or representable smoothness implies condition 07XS](smoothness-implies-condition-07xs.md)
-- Lifting along Artinian rings at a point, More on Morphisms, Lemma [Tag 02HX](https://stacks.math.columbia.edu/tag/02HX).
-- Relative representable properties, Algebraic Stacks, Definition [Tag 03YK](https://stacks.math.columbia.edu/tag/03YK).
-- Checking a property using affine schemes locally of finite presentation, Criteria for Representability, Lemma [Tag 07WI](https://stacks.math.columbia.edu/tag/07WI).
-- Limit preservation for algebraic spaces, Lemma [Tag 07XN](https://stacks.math.columbia.edu/tag/07XN), and for fiber products, Lemma [Tag 07XM](https://stacks.math.columbia.edu/tag/07XM).
-- Base change and composition for condition 07XS, Lemmas [Tag 07XV](https://stacks.math.columbia.edu/tag/07XV) and [Tag 07XU](https://stacks.math.columbia.edu/tag/07XU).
-- Enough finite-type points, Morphisms, Lemma [Tag 02J4](https://stacks.math.columbia.edu/tag/02J4).
+- Lifting along Artinian rings at a point, More on Morphisms, Lemma Tag 02HX.
+- Relative representable properties, Algebraic Stacks, Definition Tag 03YK.
+- Checking a property using affine schemes locally of finite presentation, Criteria for Representability, Lemma Tag 07WI.
+- Limit preservation for algebraic spaces, Lemma Tag 07XN, and for fiber products, Lemma Tag 07XM.
+- Base change and composition for condition 07XS, Lemmas Tag 07XV and Tag 07XU.
+- Enough finite-type points, Morphisms, Lemma Tag 02J4.
 
 ## Expansion
 

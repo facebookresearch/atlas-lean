@@ -33,9 +33,9 @@ is smooth and surjective.
 ## Proof depends on
 
 - [Smooth neighborhood of a field-valued object](smooth-neighborhood-of-a-field-valued-object.md)
-- The size bound in axiom [-1], [Tag 07XJ](https://stacks.math.columbia.edu/tag/07XJ), and Sets, Lemma [Tag 000R](https://stacks.math.columbia.edu/tag/000R).
-- Checking surjectivity using affine schemes locally of finite presentation, Criteria for Representability, Lemma [Tag 07WI](https://stacks.math.columbia.edu/tag/07WI).
-- Enough finite-type points, Morphisms, Lemma [Tag 02J4](https://stacks.math.columbia.edu/tag/02J4).
+- The size bound in axiom [-1], Tag 07XJ, and Sets, Lemma Tag 000R.
+- Checking surjectivity using affine schemes locally of finite presentation, Criteria for Representability, Lemma Tag 07WI.
+- Enough finite-type points, Morphisms, Lemma Tag 02J4.
 
 ## Expansion
 

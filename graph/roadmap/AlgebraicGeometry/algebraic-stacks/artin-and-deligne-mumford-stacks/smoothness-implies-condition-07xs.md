@@ -18,7 +18,7 @@ is smooth.
 
 ## Proof depends on
 
-- Formal smoothness on deformation categories, Lemma [Tag 07WK](https://stacks.math.columbia.edu/tag/07WK).
+- Formal smoothness on deformation categories, Lemma Tag 07WK.
 
 ## Expansion
 
