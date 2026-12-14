@@ -202,11 +202,13 @@ computability or efficiency condition is imposed on its dependence on `n`.
 The advice states here are pure state vectors; the source's advice states `ρ_n` may be mixed.
 
 Source: Dakshita Khurana and Kabir Tomer, "Commitments from Quantum One-Wayness", STOC 2024,
-arXiv:2310.11526v4, Section 3 (p. 12): a quantum polynomial-sized adversary is a family of
+arXiv:2310.11526v4, Section 3.1 (p. 12): a quantum polynomial-sized adversary is a family of
 polynomial-size quantum circuits `{C_n}` with a family of states `{ρ_n}` such that `C_n` obtains
 ancilla registers set to `ρ_n`. -/
 structure QuantumAdviceAdversary extends NonuniformAdversary where
+  /-- The number of advice qubits, a polynomial in the security parameter. -/
   adviceQubits : Polynomial ℕ
+  /-- The advice state for each security parameter. -/
   adviceState : (n : ℕ) → Fin (2 ^ adviceQubits.eval n) → ℂ
   adviceState_norm : ∀ n, sqNorm (adviceState n) = 1
   adviceQubits_le : ∀ (n : ℕ) (s : List Bool), adviceQubits.eval n ≤
@@ -214,7 +216,10 @@ structure QuantumAdviceAdversary extends NonuniformAdversary where
 
 /-- Initial state of a quantum-advice adversary on the framed input `x` for `(1^n, s)`: the
 basis state of `x`, followed by the advice state for `n` on the first `adviceQubits(n)` ancillas
-and `0` on the remaining ancillas. -/
+and `0` on the remaining ancillas.
+
+Source: Khurana and Tomer, arXiv:2310.11526v4, Section 3.1 (p. 12), where `C_n` obtains ancilla
+registers set to `ρ_n`; the placement of the advice register is a presentation choice made here. -/
 noncomputable def QuantumAdviceAdversary.initState (A : QuantumAdviceAdversary) (n : ℕ)
     (s : List Bool) : Fin (2 ^ A.procedure.qubits (A.input n s)) → ℂ :=
   tensorProd (basisState (A.input n s))
@@ -226,7 +231,9 @@ noncomputable def QuantumAdviceAdversary.initState (A : QuantumAdviceAdversary) 
         rw [Nat.add_sub_cancel' h]) t))
 
 /-- Born weight of a computational-basis outcome of a quantum-advice adversary run on the framed
-input for `(1^n, s)`. -/
+input for `(1^n, s)`.
+
+Source: derived here, as `QuantumProcedure.outcomeProb`. -/
 noncomputable def QuantumAdviceAdversary.outcomeProb (A : QuantumAdviceAdversary) (n : ℕ)
     (s : List Bool) (y : Fin (2 ^ A.procedure.qubits (A.input n s))) : ℝ :=
   Complex.normSq (applyCircuit (A.procedure.qubits (A.input n s))
@@ -237,7 +244,9 @@ private theorem sqNorm_comp_cast {a b : ℕ} (h : 2 ^ a = 2 ^ b) (ψ : Fin (2 ^ 
   unfold sqNorm
   exact Fintype.sum_equiv (finCongr h) _ _ (fun _ => rfl)
 
-/-- The initial state of a quantum-advice adversary is a unit vector. -/
+/-- The initial state of a quantum-advice adversary is a unit vector.
+
+Source: derived here. -/
 theorem QuantumAdviceAdversary.sqNorm_initState (A : QuantumAdviceAdversary) (n : ℕ)
     (s : List Bool) : sqNorm (A.initState n s) = 1 := by
   unfold initState
@@ -245,8 +254,18 @@ theorem QuantumAdviceAdversary.sqNorm_initState (A : QuantumAdviceAdversary) (n 
   rw [sqNorm_basisState, one_mul, sqNorm_comp_cast, sqNorm_tensorProd, A.adviceState_norm,
     sqNorm_zeroState, one_mul]
 
-/-- The outcome weights of a quantum-advice adversary sum to one; they are squared moduli, so
-they form a probability distribution on the outcomes. -/
+/-- Each outcome of a quantum-advice adversary has nonnegative probability.
+
+Source: derived here. -/
+theorem QuantumAdviceAdversary.outcomeProb_nonneg (A : QuantumAdviceAdversary) (n : ℕ)
+    (s : List Bool) (y : Fin (2 ^ A.procedure.qubits (A.input n s))) :
+    0 ≤ A.outcomeProb n s y :=
+  Complex.normSq_nonneg _
+
+/-- The outcome weights of a quantum-advice adversary sum to one; with
+`QuantumAdviceAdversary.outcomeProb_nonneg` they form a probability distribution on the outcomes.
+
+Source: derived here. -/
 theorem QuantumAdviceAdversary.sum_outcomeProb (A : QuantumAdviceAdversary) (n : ℕ)
     (s : List Bool) :
     ∑ y : Fin (2 ^ A.procedure.qubits (A.input n s)), A.outcomeProb n s y = 1 := by
@@ -256,7 +275,9 @@ theorem QuantumAdviceAdversary.sum_outcomeProb (A : QuantumAdviceAdversary) (n :
   exact h
 
 /-- Probability that the classical output of a quantum-advice adversary on `(1^n, s)` satisfies a
-Boolean predicate. -/
+Boolean predicate.
+
+Source: derived here, as `QuantumProcedure.eventProb`. -/
 noncomputable def QuantumAdviceAdversary.eventProb (A : QuantumAdviceAdversary) (n : ℕ)
     (s : List Bool) (event : List Bool → Bool) : ℝ :=
   ∑ y : Fin (2 ^ A.procedure.qubits (A.input n s)),
@@ -264,7 +285,10 @@ noncomputable def QuantumAdviceAdversary.eventProb (A : QuantumAdviceAdversary) 
 
 /-- Success probability of a quantum-advice adversary, with independent sampler and adversary
 measurements: the adversary receives the puzzle with `1^n`, its classical advice and its advice
-state, and any accepted key counts as success. -/
+state, and any accepted key counts as success.
+
+Source: Khurana and Tomer, arXiv:2310.11526v4, Definition 3.2 (security), the probability
+`Pr[Ver(A(s), s) = ⊤]` over `(k, s) ← Samp(1^n)`. -/
 noncomputable def quantumAdviceSuccess
     (S : QuantumProcedure (List Bool × List Bool))
     (V : List Bool → List Bool → Bool) (A : QuantumAdviceAdversary) (n : ℕ) : ℝ :=
@@ -277,8 +301,8 @@ sampler/verifier pairs: the verifier `V` (on puzzle and key) is computable, a qu
 polynomial-time sampler on `1^n` produces classical puzzle/key pairs, honest verification fails
 with negligible probability, and every non-uniform polynomial-size quantum adversary family with
 quantum advice states (`QuantumAdviceAdversary`) produces an accepted key from the puzzle with
-negligible probability. This records the definition without asserting existence of one-way
-puzzles.
+negligible probability. The advice states are pure state vectors; the source's advice states may
+be mixed. This records the definition without asserting existence of one-way puzzles.
 
 It differs from `oneWayPuzzle` in two ways, both following the source: the adversaries also
 receive quantum advice states, and the verifier is required to be computable (the source's
@@ -287,7 +311,7 @@ Boolean function. It implies `oneWayPuzzle` (`oneWayPuzzle_of_oneWayPuzzleQuantu
 circuit model, probabilities and negligibility are those of `oneWayPuzzle`.
 
 Source: Dakshita Khurana and Kabir Tomer, "Commitments from Quantum One-Wayness", STOC 2024,
-arXiv:2310.11526v4, Definition 3.2 and Section 3 (p. 12). -/
+arXiv:2310.11526v4, Definition 3.2 (pp. 13–14) and Section 3.1 (p. 12). -/
 def oneWayPuzzleQuantumAdvice (S : QuantumProcedure (List Bool × List Bool))
     (V : List Bool → List Bool → Bool) : Prop :=
   Computable₂ V ∧
