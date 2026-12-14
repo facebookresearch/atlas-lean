@@ -1,16 +1,16 @@
 # Variance of an ancestry fraction as a double covariance integral
 
-In the [stationary Poisson-relabeling model of local ancestry](poisson-switch-markov-model-of-local-ancestry-al.md) with recombination-exposure parameter $T>0$ per Morgan and ancestry proportion $0\le\alpha\le1$, fix a chromosome length $L>0$ Morgans. Let $I_x$ be the ancestry indicator at position $x$ (label $1$ is ancestry $A$), and let $X=L^{-1}\int_0^L I_x\thinspacedx$ be the chromosome ancestry fraction. Then
+In the [stationary Poisson-relabeling model of local ancestry](poisson-switch-markov-model-of-local-ancestry-al.md) with recombination-exposure parameter $T>0$ per Morgan and ancestry proportion $0\le\alpha\le1$, fix a chromosome length $L>0$ Morgans. Let $I_x$ be the ancestry indicator at position $x$ (label $1$ is ancestry $A$), and let $X=L^{-1}\int_0^L I_x\,dx$ be the chromosome ancestry fraction. Then
 
 $$\mathbb E[X]=\alpha$$
 
 and
 
-$$\operatorname{Var}(X)=L^{-2}\int_0^L\int_0^L\operatorname{Cov}(I_x,I_y)\thinspacedx\thinspacedy=\alpha(1-\alpha)L^{-2}\int_0^L\int_0^L e^{-T|x-y|}\thinspacedx\thinspacedy.$$
+$$\operatorname{Var}(X)=L^{-2}\int_0^L\int_0^L\operatorname{Cov}(I_x,I_y)\,dx\,dy=\alpha(1-\alpha)L^{-2}\int_0^L\int_0^L e^{-T|x-y|}\,dx\,dy.$$
 
 Equivalently,
 
-$$\operatorname{Var}(X)=2\alpha(1-\alpha)L^{-2}\int_0^L (L-d)e^{-Td}\thinspacedd.$$
+$$\operatorname{Var}(X)=2\alpha(1-\alpha)L^{-2}\int_0^L (L-d)e^{-Td}\,dd.$$
 
 For $\alpha=0$ or $\alpha=1$, the covariance is zero for all $x,y$ and the variance is zero.
 

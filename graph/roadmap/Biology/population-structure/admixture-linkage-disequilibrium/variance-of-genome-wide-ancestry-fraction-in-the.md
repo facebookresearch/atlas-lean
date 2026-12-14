@@ -2,7 +2,7 @@
 
 In the stationary [Poisson-relabeling model](poisson-switch-markov-model-of-local-ancestry-al.md),
 let $T>0$, $0\le\alpha\le1$ and $L>0$ Morgans. The chromosome ancestry
-fraction $X=L^{-1}\int_0^L I_x\thinspacedx$ has
+fraction $X=L^{-1}\int_0^L I_x\,dx$ has
 
 $$\mathbb E X=\alpha,\qquad
  \operatorname{Var}X=\alpha(1-\alpha)
@@ -24,7 +24,7 @@ idealization, not total variance across pedigrees or genomes.
 
 ## Expansion
 
-Prove the double-integral covariance representation in [Variance of an ancestry fraction as a double covariance integral](variance-of-ancestry-fraction-as-double-covariance-integral.md). Establish the closed-form evaluation, the bounds in $(0,1)$, and the small- and large-exposure limits in [Evaluation and asymptotics of the exponential covariance integral](exponential-covariance-integral-evaluation-and-asymptotics.md). Distinguish genealogical variance, assortment variance, drift effects and correlations between chromosomes from this fixed-$\alpha$ variance. Distinguish the exposure convention from a calendar-generation count.
+Prove the [double-integral covariance representation](variance-of-ancestry-fraction-as-double-covariance-integral.md). Establish the [closed-form evaluation, bounds in $(0,1)$, and small- and large-exposure limits](exponential-covariance-integral-evaluation-and-asymptotics.md). Distinguish genealogical variance, assortment variance, drift effects and correlations between chromosomes from this fixed-$\alpha$ variance. Distinguish the exposure convention from a calendar-generation count.
 
 ## Sources
 

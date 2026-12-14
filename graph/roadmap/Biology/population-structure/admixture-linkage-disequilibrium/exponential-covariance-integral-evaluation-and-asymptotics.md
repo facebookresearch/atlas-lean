@@ -2,9 +2,9 @@
 
 Fix $T>0$ and $L>0$. Define $\phi(u)=2(u-1+e^{-u})/u^2$ for $u>0$. Then
 
-$$L^{-2}\int_0^L\int_0^L e^{-T|x-y|}\thinspacedx\thinspacedy=\frac{2(TL-1+e^{-TL})}{(TL)^2}=\phi(TL).$$
+$$L^{-2}\int_0^L\int_0^L e^{-T|x-y|}\,dx\,dy=\frac{2(TL-1+e^{-TL})}{(TL)^2}=\phi(TL).$$
 
-Moreover, for every $u>0$, $0<\phi(u)<1$, $\lim_{u\to0^+}\phi(u)=1$ and $\lim_{u\to\infty}u\thinspace\phi(u)=2$.
+Moreover, for every $u>0$, $0<\phi(u)<1$, $\lim_{u\to0^+}\phi(u)=1$ and $\lim_{u\to\infty}u\,\phi(u)=2$.
 
 ## Proof depends on
 
