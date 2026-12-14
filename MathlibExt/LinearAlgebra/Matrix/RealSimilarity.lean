@@ -34,8 +34,10 @@ open Polynomial
 /-- **Real descent of similarity.** Two real square matrices that are similar after
 extending scalars to `ℂ` are already similar over `ℝ`.
 
-Source: J. Labute, *The real Jordan canonical form and the rational canonical form*,
-MATH 251, Corollary 1. -/
+Source: J. Labute, *The real Jordan canonical form and the rational canonical form*, MATH 251,
+[Corollary 1, p. 2](https://math.mcgill.ca/labute/courses/251.04/jordan3.pdf#page=2), for
+descent of similarity from complex to real matrices. The determinant-pencil proof is derived
+here. -/
 public theorem real_similarity_of_complex_similarity {n : ℕ}
     (A B : Matrix (Fin n) (Fin n) ℝ)
     (h : ∃ P : (Matrix (Fin n) (Fin n) ℂ)ˣ,
