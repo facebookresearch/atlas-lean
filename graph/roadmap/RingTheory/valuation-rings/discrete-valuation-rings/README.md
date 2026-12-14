@@ -1,6 +1,6 @@
 # Valuation rings and discrete valuations
 
-In Altman–Kleiman’s additive convention (§23.1), a normalized discrete valuation of a field
+In Altman–Kleiman’s additive convention (§23.1), a discrete valuation of a field
 $K$ is a surjective homomorphism $v:K^\times\to\mathbb Z$ satisfying
 $v(a+b)\geq\min\{v(a),v(b)\}$ when $a,b,a+b$ are nonzero. Set $v(0)=+\infty$.
 The elements of nonnegative value form the valuation ring; those of positive value form
