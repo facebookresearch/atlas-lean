@@ -119,9 +119,9 @@ private lemma recover (K : Compacts L) {x : L} : x ∈ K ↔ ∀ i, π(i) x ∈ 
 A compact subset of a directed inverse limit of Hausdorff spaces is contained in another
 compact subset precisely when inclusion holds on all their coordinate images.
 
-Source: Order readout of the compact Vietoris comparison in D. Hofmann, R. Neves and P. Nora,
-[*Limits in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2), Theorem 3.39,
-p. 17. -/
+Source: Order readout derived here from the compact Vietoris comparison of Zenor, as reported
+by D. Hofmann, R. Neves and P. Nora, [*Limits in categories of Vietoris coalgebras*](https://arxiv.org/pdf/1612.03318v2),
+Theorem 3.39, p. 17. -/
 theorem shadow_order (K H : Compacts L) : K ≤ H ↔ ∀ i, (shadows f K).val i ≤ (shadows f H).val i :=
   ⟨fun h _ ↦ image_mono h,fun h _ hx ↦ (recover f H).mpr fun i ↦ h i ((recover f K).mp hx i)⟩
 
