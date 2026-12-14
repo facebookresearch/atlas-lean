@@ -70,6 +70,7 @@ namespace WantedExt.Biology.ComputationalBiology.RNASecondaryStructureAsymptotic
 
 open Filter Topology Asymptotics
 open Cslib.Bioinformatics.RNA.PartitionFunction
+open MathlibExt.Analysis.Asymptotics.SquareRootCoefficientTransfer
 open Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics (S total unpaired)
 
 /-- **Components.** The number of base pairs of `P` enclosed by no other pair of `P`, the exterior
@@ -455,6 +456,9 @@ private theorem discriminantFactor_eq_one_sub_mul_quotientFactor (m : ℕ) :
 private noncomputable def analyticFactor (m : ℕ) : Polynomial ℝ :=
   geometricPolynomial m * quotientFactor m
 
+private noncomputable def discriminantPolynomial (m : ℕ) : Polynomial ℝ :=
+  geometricPolynomial m * discriminantFactor m
+
 private theorem geometricPolynomial_root_norm (m : ℕ) {z : ℂ}
     (hz : ((geometricPolynomial m).map (algebraMap ℝ ℂ)).eval z = 0) : ‖z‖ = 1 := by
   have h := congrArg (fun p : Polynomial ℝ =>
@@ -528,9 +532,9 @@ private theorem exists_analyticFactor_zero_free_radius (m : ℕ) :
     exact hz0
 
 private theorem discriminantPolynomial_factorization (m : ℕ) :
-    geometricPolynomial m * discriminantFactor m =
+    discriminantPolynomial m =
       (1 - Polynomial.C (alpha m)⁻¹ * Polynomial.X) * analyticFactor m := by
-  rw [discriminantFactor_eq_one_sub_mul_quotientFactor, analyticFactor]
+  rw [discriminantPolynomial, discriminantFactor_eq_one_sub_mul_quotientFactor, analyticFactor]
   ring
 
 private theorem eval_quotientFactor_alpha (m : ℕ) :
@@ -611,16 +615,166 @@ private theorem target_constant_eq (m : ℕ) :
   field_simp
   ring
 
+private theorem discriminantPolynomial_eval_zero (m : ℕ) :
+    (discriminantPolynomial m).eval 0 = 1 := by
+  simp [discriminantPolynomial, eval_geometricPolynomial, eval_discriminantFactor]
+
+private theorem sqrt_discriminantPolynomial_factorization (m : ℕ) :
+    polynomialSqrtSeries (discriminantPolynomial m) =
+      polynomialSqrtSeries (analyticFactor m) * sqrtOneSubSeries (alpha m) := by
+  have hD0 := discriminantPolynomial_eval_zero m
+  have hG0 := analyticFactor_eval_zero m
+  have hsquare :
+      (polynomialSqrtSeries (analyticFactor m) * sqrtOneSubSeries (alpha m)) ^ 2 =
+        (discriminantPolynomial m : PowerSeries ℝ) := by
+    rw [mul_pow, polynomialSqrtSeries_sq _ hG0, sqrtOneSubSeries_sq]
+    have hfac := congrArg (fun p : Polynomial ℝ => (p : PowerSeries ℝ))
+      (discriminantPolynomial_factorization m)
+    simpa [mul_comm] using hfac.symm
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp
+      ((polynomialSqrtSeries_sq (discriminantPolynomial m) hD0).trans hsquare.symm) with h | h
+  · exact h
+  · exfalso
+    have hc := congrArg PowerSeries.constantCoeff h
+    simp [polynomialSqrtSeries_constantCoeff _ hD0,
+      polynomialSqrtSeries_constantCoeff _ hG0, sqrtOneSubSeries] at hc
+
+private theorem waterman_radicand_sq (m : ℕ) :
+    ((geometricPolynomial m : PowerSeries ℝ) - 2 * PowerSeries.X -
+        2 * PowerSeries.X ^ 2 * watermanSeries m) ^ 2 =
+      (discriminantPolynomial m : PowerSeries ℝ) := by
+  have hquad := watermanSeries_quadratic m
+  have hP : (discriminantFactor m : PowerSeries ℝ) =
+      (geometricPolynomial m : PowerSeries ℝ) - 4 * PowerSeries.X := by
+    simp [discriminantFactor, geometricPolynomial]
+  rw [discriminantPolynomial, Polynomial.coe_mul, hP]
+  linear_combination 4 * PowerSeries.X ^ 2 * hquad
+
+private theorem waterman_radicand_eq_sqrt (m : ℕ) :
+    (geometricPolynomial m : PowerSeries ℝ) - 2 * PowerSeries.X -
+        2 * PowerSeries.X ^ 2 * watermanSeries m =
+      polynomialSqrtSeries (discriminantPolynomial m) := by
+  have hD0 := discriminantPolynomial_eval_zero m
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp
+      ((waterman_radicand_sq m).trans
+        (polynomialSqrtSeries_sq (discriminantPolynomial m) hD0).symm) with h | h
+  · exact h
+  · exfalso
+    have hc := congrArg PowerSeries.constantCoeff h
+    simp [polynomialSqrtSeries_constantCoeff _ hD0, geometricPolynomial,
+      watermanSeries] at hc
+
+private theorem S_eq_neg_half_coeff_sqrt (m n : ℕ) (hn : m ≤ n) :
+    S m n = -1 / 2 * PowerSeries.coeff (n + 2)
+      (polynomialSqrtSeries (discriminantPolynomial m)) := by
+  have h := congrArg (PowerSeries.coeff (n + 2)) (waterman_radicand_eq_sqrt m)
+  have hdeg : (geometricPolynomial m).coeff (n + 2) = 0 := by
+    apply Polynomial.coeff_eq_zero_of_natDegree_lt
+    have hdegA : (geometricPolynomial m).natDegree ≤ m + 1 := by
+      apply Polynomial.natDegree_sum_le
+      intro k hk
+      simp only [Finset.mem_range] at hk
+      exact (Polynomial.natDegree_X_pow_le k).trans (by omega)
+    omega
+  simp only [map_sub, map_mul, map_ofNat, PowerSeries.coeff_ofNat_mul,
+    Polynomial.coeff_coe, hdeg, PowerSeries.coeff_X, show n + 2 ≠ 1 by omega,
+    ↓reduceIte, mul_zero, sub_zero, PowerSeries.coeff_X_pow_mul',
+    show 2 ≤ n + 2 by omega, ↓reduceIte, Nat.add_sub_cancel, watermanSeries,
+    PowerSeries.coeff_mk] at h
+  linarith
+
 /-- **Asymptotic number of secondary structures** (Hofacker, Schuster and Stadler 1998,
 Corollaries 4.11 and 4.12 with equations (30)–(31), `l = 1`): for every minimum hairpin size
 `m`, with `α` the smallest positive root of `∑_{k=0}^{m+1} x^k - 4x = 0` and `β = 1 / α`,
 `S_n ~ √(α F_x(α, β) / (2π F_yy(α, β))) · n^{-3/2} · α^{-n}` as `n → ∞`.
 
 Source: Hofacker, Schuster and Stadler (1998), Corollaries 4.11 and 4.12. -/
-public theorem_wanted S_isEquivalent (m : ℕ) :
+public theorem S_isEquivalent (m : ℕ) :
     (fun n : ℕ => S m n) ~[atTop] fun n : ℕ =>
       Real.sqrt (alpha m * Fx m (alpha m) (alpha m)⁻¹ / (2 * Real.pi * Fyy (alpha m))) *
-        (n : ℝ) ^ (-(3 / 2 : ℝ)) * (alpha m)⁻¹ ^ n
+        (n : ℝ) ^ (-(3 / 2 : ℝ)) * (alpha m)⁻¹ ^ n := by
+  obtain ⟨hα13, hαhalf, hαroot⟩ := alpha_spec m
+  have hαpos : 0 < alpha m := by linarith
+  obtain ⟨R, hαR, hRzero⟩ := exists_analyticFactor_zero_free_radius m
+  have hG0 := analyticFactor_eval_zero m
+  let a : ℕ → ℝ := fun n =>
+    PowerSeries.coeff n (polynomialSqrtSeries (analyticFactor m))
+  have hrad : ENNReal.ofReal (alpha m) <
+      (FormalMultilinearSeries.ofScalars ℝ a).radius := by
+    exact polynomialSqrtSeries_radius_gt_of_zero_free
+      (analyticFactor m) (alpha m) R hαpos.le hαR hG0 hRzero
+  have hGzeroReal : ∀ x : ℝ, 0 ≤ x → x ≤ alpha m → (analyticFactor m).eval x ≠ 0 := by
+    intro x hx hxα
+    intro hx0
+    exact hRzero (x : ℂ) (by
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hx]
+      exact hxα.trans_lt hαR) (by exact_mod_cast hx0)
+  have hsum : FormalMultilinearSeries.ofScalarsSum (E := ℝ) a (alpha m) =
+      Real.sqrt ((analyticFactor m).eval (alpha m)) :=
+    polynomialSqrtSeries_sum_eq_sqrt_of_zero_free
+      (analyticFactor m) (alpha m) hαpos.le hG0 hrad hGzeroReal
+  have hsumnz : FormalMultilinearSeries.ofScalarsSum (E := ℝ) a (alpha m) ≠ 0 := by
+    rw [hsum]
+    exact (Real.sqrt_pos.2 (eval_analyticFactor_alpha_pos m)).ne'
+  have hb := bender_sqrtOneSub_coefficient_asymptotic a (alpha m) hαpos hrad hsumnz
+  have hmk : PowerSeries.mk a = polynomialSqrtSeries (analyticFactor m) := by
+    ext n
+    simp [a]
+  have hprod : PowerSeries.mk a * sqrtOneSubSeries (alpha m) =
+      polynomialSqrtSeries (discriminantPolynomial m) := by
+    rw [hmk, ← sqrt_discriminantPolynomial_factorization]
+  have hD : (fun n : ℕ => PowerSeries.coeff n
+      (polynomialSqrtSeries (discriminantPolynomial m))) ~[atTop]
+      fun n : ℕ => Real.sqrt ((analyticFactor m).eval (alpha m)) *
+        (-(1 / (2 * Real.sqrt Real.pi)) *
+          (n : ℝ) ^ (-(3 / 2 : ℝ)) * (alpha m)⁻¹ ^ n) := by
+    rw [← hsum]
+    exact hb.congr_left (Eventually.of_forall fun n => by rw [hprod])
+  have hDshift := hD.comp_tendsto (tendsto_add_atTop_nat 2)
+  have hnshift : (fun n : ℕ => ((n : ℝ) + 2)) ~[atTop] fun n : ℕ => (n : ℝ) :=
+    IsEquivalent.refl.add_const_of_norm_tendsto_atTop
+      (tendsto_norm_atTop_atTop.comp tendsto_natCast_atTop_atTop)
+  have hnrpow := hnshift.rpow (r := (-(3 / 2 : ℝ))) fun n => Nat.cast_nonneg n
+  have hgeom : (fun n : ℕ => (alpha m)⁻¹ ^ (n + 2)) =
+      fun n : ℕ => (alpha m)⁻¹ ^ 2 * (alpha m)⁻¹ ^ n := by
+    funext n
+    rw [pow_add]
+  have hconst : (fun _n : ℕ => Real.sqrt ((analyticFactor m).eval (alpha m)) *
+      (-(1 / (2 * Real.sqrt Real.pi)))) ~[atTop]
+      (fun _n : ℕ => Real.sqrt ((analyticFactor m).eval (alpha m)) *
+      (-(1 / (2 * Real.sqrt Real.pi)))) := IsEquivalent.refl
+  have hgeomRefl : (fun n : ℕ => (alpha m)⁻¹ ^ n) ~[atTop]
+      (fun n : ℕ => (alpha m)⁻¹ ^ n) := IsEquivalent.refl
+  have hshiftMain :
+      (fun n : ℕ => Real.sqrt ((analyticFactor m).eval (alpha m)) *
+        (-(1 / (2 * Real.sqrt Real.pi)) *
+          ((n + 2 : ℕ) : ℝ) ^ (-(3 / 2 : ℝ)) * (alpha m)⁻¹ ^ (n + 2))) ~[atTop]
+      (fun n : ℕ => Real.sqrt ((analyticFactor m).eval (alpha m)) /
+          (2 * Real.sqrt Real.pi) * (alpha m)⁻¹ ^ 2 *
+          (n : ℝ) ^ (-(3 / 2 : ℝ)) * (alpha m)⁻¹ ^ n) := by
+    have h := (hconst.mul hnrpow).mul hgeomRefl
+    refine h.congr' (Eventually.of_forall fun n => ?_) (Eventually.of_forall fun n => ?_)
+    · rw [Nat.cast_add, Nat.cast_ofNat, hgeom]
+      ring
+    · ring
+  have hcoeffShift :
+      (fun n : ℕ => PowerSeries.coeff (n + 2)
+        (polynomialSqrtSeries (discriminantPolynomial m))) ~[atTop]
+      (fun n : ℕ => Real.sqrt ((analyticFactor m).eval (alpha m)) /
+          (2 * Real.sqrt Real.pi) * (alpha m)⁻¹ ^ 2 *
+          (n : ℝ) ^ (-(3 / 2 : ℝ)) * (alpha m)⁻¹ ^ n) :=
+    hDshift.trans hshiftMain
+  have hscale : (fun _n : ℕ => (-1 / 2 : ℝ)) ~[atTop]
+      (fun _n : ℕ => (-1 / 2 : ℝ)) := IsEquivalent.refl
+  have hS := hscale.mul hcoeffShift
+  refine hS.congr' ?_ ?_
+  · filter_upwards [eventually_ge_atTop m] with n hn
+    rw [S_eq_neg_half_coeff_sqrt m n hn]
+  · filter_upwards with n
+    rw [target_constant_eq]
+    have hα0 : alpha m ≠ 0 := hαpos.ne'
+    field_simp
+    ring
 
 /-- **Average number of components** (Hofacker, Schuster and Stadler 1998, Theorem 4.14): for every
 minimum hairpin size `m`, `I_n / S_n → 2/α - 3`.
