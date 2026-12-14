@@ -14,17 +14,6 @@ $\widehat A/\mathfrak m \widehat A$ is the residue field, and for a flat local h
 $A \to B$ of Noetherian local rings $B$ is Gorenstein exactly when $A$ and $B/\mathfrak m_A B$
 are; so $A$ is Gorenstein.
 
-## Expansion
-
-The proof of [Gorensteinness modulo a nonzerodivisor](gorenstein-modulo-nonzerodivisor.md)
-uses Stacks, `lemma-divide-by-nonzerodivisor`, `lemma-gorenstein-ext`,
-`lemma-right-adjoint`, and `lemma-compute-for-effective-Cartier-algebraic`.
-The proof of [Gorensteinness along a flat local homomorphism](gorenstein-flat-local-homomorphism.md)
-uses finite injective dimension of local Gorenstein rings and faithful flatness,
-together with Stacks, `lemma-gorenstein-ext`, `lemma-right-adjoint`,
-`lemma-normalized-finite`, and `lemma-apply-CM`, and More on Algebra,
-`lemma-pseudo-coherence-and-base-change-ext`.
-
 ## Depends on
 
 - [Complete intersection local ring](complete-intersection-local-ring.md)
