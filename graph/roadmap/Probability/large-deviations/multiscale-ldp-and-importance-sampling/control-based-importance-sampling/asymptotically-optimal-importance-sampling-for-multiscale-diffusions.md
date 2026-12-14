@@ -25,16 +25,15 @@ and is **asymptotically optimal** (decay rate $2\rho_1$) whenever $\bar{U}(0, x_
 
 ## Proof depends on
 
+- [Measure-change identity for the multiscale second moment](measure-change-identity-for-multiscale-second-moment.md)
+- [Subsolution comparison for the multiscale variational limit](subsolution-comparison-for-multiscale-variational-limit.md)
 - [Performance guarantee and asymptotic optimality of subsolution importance sampling](asymptotic-optimality-of-subsolution-importance-sampling.md)
 - [Dupuis–Spiliopoulos large deviation principle for multiscale diffusions](../multiscale-and-interacting-particle-ldp/dupuis-spiliopoulos-multiscale-ldp.md)
 
 ## Expansion
 
-Decompose the Dupuis–Spiliopoulos–Wang Regime 1 multiscale importance sampling theorem into four sub-steps:
-1. **Multiscale second-moment variational representation:** write $-\varepsilon \log \bar{\mathbb{E}}^\varepsilon[(\hat{\theta}^\varepsilon)^2]$ via the Boué–Dupuis representation as a controlled multiscale stochastic game with fast-scale occupation measures (Section 2.3 and Section 4).
-2. **Failure of naive homogenized tilting without corrector:** show that applying the macroscopic control $-\Phi(x)^\top \nabla_x \bar{U}(t, x)$ ($\Phi\Phi^\top = \bar{a}$) directly to the prelimit multiscale SDE loses asymptotic optimality (Section 3.2).
-3. **Regime 1 cell-corrected feedback control and tightness:** apply Itô's formula with the periodic cell corrector $\chi(x, y)$ to cancel the $O(\varepsilon/\delta)$ drift terms and establish tightness of controlled occupation measures (Section 4).
-4. **Performance lower bound $\bar{U}(0, x_0) + \rho_1$:** pass to the viable-pair limit to prove Theorem 4.1 and deduce asymptotic optimality when $\bar{U}(0, x_0) = \rho_1$ (Section 4).
+1. Prove the limiting variational lower bound for $Q^\varepsilon(t, x; \bar{u})$ that the source states without details for the cell-corrected control, deferring to Dupuis and Spiliopoulos (tightness and the relaxed-control limit in Regime 1, with the time-dependent drift and the extra running term).
+2. Prove the regular-set version of the performance bound, for terminal costs equal to $0$ on a regular set and $+\infty$ off it.
 
 ## Sources
 
