@@ -18,9 +18,10 @@ splitting field of $X^n - 1$ over $F$. Then:
 
 ## Depends on
 
+- [Characteristic of a field](../../extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Every polynomial over a field has a splitting field](../../extensions-and-closure/splitting-field-existence.md), for the splitting field $E$
-- [Cyclotomic polynomial](cyclotomic-polynomial.md), for primitive $n$-th roots of unity
+- [Modified cyclotomic polynomial over an integral domain](cyclotomic-polynomial.md), for primitive $n$-th roots of unity
 - [Order of an element of a group](../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)
 - [Four equivalent characterizations of finite Galois extensions](../galois-extension-characterization.md), for Galois extensions and $\mathrm{Gal}(E/F)$
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md), for $(\mathbb{Z}/n\mathbb{Z})^\times$

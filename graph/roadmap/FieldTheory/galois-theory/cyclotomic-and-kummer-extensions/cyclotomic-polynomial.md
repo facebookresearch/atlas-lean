@@ -1,4 +1,4 @@
-# Cyclotomic polynomial
+# Modified cyclotomic polynomial over an integral domain
 
 Let $R$ be an integral domain and $n$ a natural number. A *primitive $n$-th root of unity* in $R$ is an element $\zeta \in R$ with $\zeta^n = 1$ such that every natural number $j$ with $\zeta^j = 1$ is a multiple of $n$; for $n \ge 1$ this says that $\zeta$ has multiplicative order exactly $n$. The *modified $n$-th cyclotomic polynomial over $R$* is
 
