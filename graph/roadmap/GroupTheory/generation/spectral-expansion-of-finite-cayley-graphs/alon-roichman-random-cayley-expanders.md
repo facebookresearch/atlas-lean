@@ -21,7 +21,7 @@ $$\mathbb{E}\bigl[\lambda(X(G, S))\bigr] \le 1 - \delta.$$
 
 ## Expansion
 
-- Resolve [Identity probability for a random free word](alon-roichman-free-word-identity-bound.md), the Fact whose proof Alon–Roichman cites as [BS] or [Lu], Section 4.5. This remains an open dependency of Lemma 1 and the moment bound.
+- Resolve [Identity probability for a random free word](alon-roichman-free-word-identity-bound.md), the Fact whose proof Alon–Roichman cites as [BS] or [Lu], Section 4.5.
 - Resolve the first-occurrence exposure estimate and the group-assignment sampling convention in the linked probability bounds.
 - Identify the relationship between the statement's independent uniform generators and symmetric multigraph and the source's set of random elements and unordered-edge Cayley graph of degree $|S\cup S^{-1}|\le 2|S|$. Specify the multigraph's loop and multiplicity conventions. The source passages do not establish an identification of these models.
 - Supply the rounding and finite-order argument needed for $k=\lceil c(\delta)\log_2 n\rceil$ and every $n\ge 2$. Section 2.1 omits floor and ceiling signs when not crucial and concludes with an asymptotic moment choice. Preserve Theorem 1's strict inequality in any statement of the source's result; the displayed inequality above retains this page's multigraph formulation.
