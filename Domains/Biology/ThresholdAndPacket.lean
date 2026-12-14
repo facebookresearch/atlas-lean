@@ -7,13 +7,18 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.MeasureTheory.Measure.Sum
 public import Mathlib.Topology.DiscreteSubset
+
+/-! # Insulin secretion in the threshold-and-packet model
+
+The insulin secretion of a population of secretory units, given as two sums of Dirac masses:
+one at each firing time of each unit, weighted by the positive part of the packet the unit held,
+and one weighted by its negative part. -/
 
 @[expose] public section
 
@@ -40,7 +45,7 @@ Source: A. De Gaetano, C. Gaz, P. Palumbo and S. Panunzi, "A Unifying Organ Mode
 Insulin Secretion", PLOS ONE 10(11) (2015), e0142344,
 https://doi.org/10.1371/journal.pone.0142344, Materials and Methods, "Modelling the pancreas",
 Eqs. (1)–(4), the impulse notation, Eq. (3) for potentiation and Remark 1 for the basal packet. -/
-def_wanted threshold_and_packet_secretion (N : ℕ)
+noncomputable def threshold_and_packet_secretion (N : ℕ)
     (restingThreshold refractoryThreshold recoveryRate refillRate decayRate
       potentiationRate halfMaxGlycemia exponent basalPacket : Fin N → ℝ)
     (h_refractory : ∀ n, restingThreshold n < refractoryThreshold n)
@@ -82,6 +87,16 @@ def_wanted threshold_and_packet_secretion (N : ℕ)
         (ISR.1 s = ∑' n : Fin N, ∑' t : {t : ℝ // 0 ≤ t ∧ B n t ≤ G t},
           s.indicator (fun t : ℝ => ENNReal.ofReal (J n t)) (t : ℝ)) ∧
         (ISR.2 s = ∑' n : Fin N, ∑' t : {t : ℝ // 0 ≤ t ∧ B n t ≤ G t},
-          s.indicator (fun t : ℝ => ENNReal.ofReal (-J n t)) (t : ℝ)) }
+          s.indicator (fun t : ℝ => ENNReal.ofReal (-J n t)) (t : ℝ)) } :=
+  ⟨(Measure.sum fun n : Fin N => Measure.sum fun t : {t : ℝ // 0 ≤ t ∧ B n t ≤ G t} =>
+      ENNReal.ofReal (J n t) • Measure.dirac (t : ℝ),
+    Measure.sum fun n : Fin N => Measure.sum fun t : {t : ℝ // 0 ≤ t ∧ B n t ≤ G t} =>
+      ENNReal.ofReal (-J n t) • Measure.dirac (t : ℝ)),
+    fun s hs => by
+      simp only [Measure.sum_apply _ hs, smul_apply, Measure.dirac_apply' _ hs,
+        smul_eq_mul]
+      refine ⟨?_, ?_⟩ <;>
+      · refine tsum_congr fun n => tsum_congr fun t => ?_
+        by_cases ht : (t : ℝ) ∈ s <;> simp [ht]⟩
 
 end WantedExt.Biology.ThresholdAndPacketWanted
