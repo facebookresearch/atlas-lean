@@ -6,10 +6,6 @@ Let $R$ be a commutative ring with identity and $M$ a closed (compact, without b
 
 Apply Poincaré duality for noncompact manifolds to $M$. Since $M$ is compact, $M$ itself is the largest member of the directed set of compact subsets. So $H^k_c(M; R) = H^k(M, \emptyset; R) = H^k(M; R)$, and the class $\mu_M$ is the fundamental class $[M]$. Hence the duality map there is exactly $\alpha \mapsto [M] \frown \alpha$, which is therefore an isomorphism.
 
-## Expansion
-
-A good expansion of this node links each prerequisite of its statement and proof: Singular cohomology with compact supports H^k\_c(X; G); Poincaré duality for manifolds that are not necessarily compact; Singular homology H\_n(X; G) with coefficients in an abelian group G.
-
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
@@ -18,6 +14,12 @@ A good expansion of this node links each prerequisite of its statement and proof
 - [Fundamental class of a closed R-oriented manifold](fundamental-class.md)
 - [R-orientation of a topological manifold](homological-orientation.md)
 - [Singular cohomology with coefficients in an abelian group](../homology-cohomology/singular-cohomology-coefficients.md)
+- [Singular homology functor](../homology-cohomology/singular-homology-functor.md)
+
+## Proof depends on
+
+- [Singular cohomology with compact supports H^k_c(X; G): the direct limit of the groups H^k(X, X − K; G) over compact subsets K](../homology-cohomology/part-01/cohomology-compact-supports.md)
+- [Poincaré duality for noncompact manifolds: H^k_c(M; R) ≅ H_{n−k}(M; R) for an R-oriented n-manifold M](poincare-duality-noncompact.md)
 
 ## Sources
 
