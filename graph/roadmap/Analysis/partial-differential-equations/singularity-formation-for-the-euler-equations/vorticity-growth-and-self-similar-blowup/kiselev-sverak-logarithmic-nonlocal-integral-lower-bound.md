@@ -7,7 +7,7 @@ $$
 \omega_0(x)=1\quad(x\in D^+,\ x_1\ge\delta).
 $$
 
-The initial data vanish on the vertical axis by odd symmetry. Write
+Write
 
 $$
 Q(x_1,x_2)=D^+\cap\{y:y_1\ge x_1,\ y_2\ge x_2\},\qquad
@@ -29,7 +29,7 @@ Here $r$ and $\phi$ are polar coordinates about the origin; $\delta$ is chosen s
 ## Depends on
 
 - [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
-- [Kiselev–Šverák near-boundary velocity Key Lemma](kiselev-sverak-near-boundary-velocity-key-lemma.md)
+- [Near-boundary velocity asymptotics for odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
 - [Vorticity](../vorticity.md)
 - [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 
