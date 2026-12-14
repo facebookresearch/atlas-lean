@@ -22,4 +22,4 @@ Then one can choose $p\in\widehat K_U$ and an open polydisc $D$ centered at $0$ 
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=100), v4.5 (December 9, 2026), §2.6, Theorem 2.6.3, first paragraph of the proof of (i) ⇒ (ii) and Figure 2.17, printed p. 100. The relative hull is Definition 2.6.1, p. 98. Lebl allows a unitary choice of coordinates before taking the polydisc.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=100), v4.5 (December 9, 2026), §2.6, Theorem 2.6.3, first paragraph of the proof of (i) ⇒ (ii) and Figure 2.17, printed p. 100. The relative hull is Definition 2.6.1, p. 98. Lebl allows a unitary rotation before choosing the polydisc; the fixed-coordinate choice is justified by the argument on this page, not asserted in the cited passage.
