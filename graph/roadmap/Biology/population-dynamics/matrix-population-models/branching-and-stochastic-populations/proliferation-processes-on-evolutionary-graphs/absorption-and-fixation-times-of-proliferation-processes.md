@@ -13,10 +13,6 @@ $$\rho^\beta(r,p)=\frac{\tau_1^M(r)}{\tau_1^\beta(r,p)},\qquad P^\beta(r,p)=\fra
 - cycle $C_N$ with $N\ge3$: $\lim_{r\to\infty}\rho^B(r,p_c)=\lim_{r\to\infty}P^B(r,p_c)=\dfrac{2N(N-1)}{(N+1)(N-2)}$;
 - star with $N\ge3$ vertices: $\lim_{r\to\infty}\rho^B(r,p_c)=\dfrac{N}{3N-2}\,(N-1)\sum_{i=1}^{N-1}H_i$.
 
-## Remarks
-
-The source's claims beyond the statement above. The source states Theorem 2.1 (quoted from the authors' earlier paper) and Propositions 3.1–3.5 with no lower bound on $N$; its update rule chooses a neighbour of the chosen vertex, which needs $N\ge2$; its computation for the cycle (§3.3) moves from one mutant to three, and its computation for the star (§3.5) treats the state with one mutant leaf and a mutant centre as transient, which both need $N\ge3$. Its Theorem 2.3 reads: "For any graph $G$, for any fitness value $r>0$, and for any vertex $v\in V$, we have that $T^\beta_{\{v\}}(r,p')\ge T^\beta_{\{v\}}(r,p)$ if $0<p'\le p$." Its Theorem 2.4 reads: "For any graph $G$ and for any fitness value $r>0$, there exists a proliferation parameter $p_t^\beta=p_t^\beta(r)$ such that $P^\beta(r,p)\le1$ if $p\le p_t^\beta$ and $P^\beta(r,p)\ge1$ if $p\ge p_t^\beta$." As printed, both statements are claimed for every graph and every fitness value $r>0$, for which they do not hold; the statement above includes neither.
-
 ## Sources
 
-- F. Alcalde Cuesta, G. Guerberoff, Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", *Royal Society Open Science* 13(11) (2026), 260131, §2 (the model, Theorems 2.1–2.4 and Proposition 2.1), §3 (Propositions 3.1–3.5) and §§5–6 (the proofs of Theorems 2.3 and 2.4), <https://doi.org/10.1098/rsos.260131> (preprint arXiv:2601.09737).
+- F. Alcalde Cuesta, G. Guerberoff, Á. Lozano Rojo, "Absorption and fixation times for evolutionary processes on graphs", *Royal Society Open Science* 13(11) (2026), 260131, Theorems 2.1-2.4, Proposition 2.1, Propositions 3.1-3.5, <https://doi.org/10.1098/rsos.260131> (preprint arXiv:2601.09737).
