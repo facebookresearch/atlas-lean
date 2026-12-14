@@ -35,4 +35,3 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Moment recursions in a variable environment](variable-environment-moment-recursions.md)
 - [Gaussian Network Stretching Free Energy Wanted](gaussian-network-stretching-free-energy.md)
 - [Immunoglobulin Gene Rearrangement Wanted](card-combinations.md)
-- [Surface Erosion Drug Release Wanted](surface-erosion-drug-release-model.md)
