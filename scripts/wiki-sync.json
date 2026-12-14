@@ -178403,7 +178403,7 @@
 "OpenControlVolume.open_first_law": "5b279481324f5d54",
 "OpenCubeCoverCount.exists_small_cover": "1c24b951a81f7434",
 "OpenCubeCoverCount.least_count": "ce975eb26ef8e1da",
-"OpenCubeCoverCount.tendsto_optimal_volume": "340ec53cd7f1f373",
+"OpenCubeCoverCount.tendsto_optimal_volume": "ec648e06079cfb3e",
 "OpenPartialHomeomorph.tendsto_nhdsNE": "118158dbcf129940",
 "OpenProblem1469.HasIntersectionMultiplicity": "30e636d7aaca8426",
 "OpenProblem1469.IsMaximalPrimary": "b1f05d63d061dca1",
