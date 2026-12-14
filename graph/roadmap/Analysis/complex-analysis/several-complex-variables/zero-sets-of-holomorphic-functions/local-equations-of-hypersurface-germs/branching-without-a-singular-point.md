@@ -9,7 +9,7 @@ In coordinates $(z,w)\in\mathbb C^2$ the hypersurface $w^2-z=0$ has no singular 
 
 ## Proof depends on
 
-- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md): for fixed $z\ne0$, a complex square root $a$ gives the two distinct roots $a,-a$ of $w^2-z$, hence all of them; over zero there is just the double root $w=0$. In the other coordinate direction the entire set is the holomorphic graph $z=w^2$.
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
 
 ## Sources
 
