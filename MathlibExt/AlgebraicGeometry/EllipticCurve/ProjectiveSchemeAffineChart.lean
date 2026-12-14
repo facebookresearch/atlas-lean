@@ -30,9 +30,8 @@ The degree `0` part `S_(Z)` of `S_W[1 / Z]` is the affine coordinate ring
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter I, §4, p. 34: a projective plane curve is the
-  union of its affine pieces `C₀ ∪ C₁ ∪ C₂` "in the usual way".
+* [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34)][milne2021elliptic]: a projective plane
+  curve is the union of its affine pieces `C₀ ∪ C₁ ∪ C₂`, in the standard way.
 * B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
   <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, (2.1), p. 2.
 -/
@@ -297,9 +296,8 @@ a commutative ring `R`, with `S_W = R[X, Y, Z] / (F)`. The degree `0` part `S_(Z
 homogeneous of degree `n`, goes to `p(x, y, 1)`, and the inverse sends `x` to `X / Z` and `y` to
 `Y / Z`.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter I, §4, p. 34 (the affine pieces of a projective
-plane curve). -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34)][milne2021elliptic] (the affine
+pieces of a projective plane curve). -/
 noncomputable def awayZRingEquiv : W.AwayZ ≃+* W.toAffine.CoordinateRing :=
   RingEquiv.ofRingHom W.awayZToAffine W.affineToAwayZ W.awayZToAffine_comp_affineToAwayZ
     W.affineToAwayZ_comp_awayZToAffine

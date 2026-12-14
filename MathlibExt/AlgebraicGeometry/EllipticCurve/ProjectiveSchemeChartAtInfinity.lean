@@ -38,8 +38,8 @@ chart, and gives a section of the structure morphism `Proj S_W → Spec R`.
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter I, §4, p. 34, and Example 4.20, p. 38.
+* [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34, and Example 4.20,
+  p. 38)][milne2021elliptic].
 * B. Conrad, *Minimal models for elliptic curves*, notes, 2015,
   <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, (2.1) and Definition 2.1, p. 2.
 -/
@@ -338,9 +338,9 @@ This is the identification of the chart `Y ≠ 0` of the projective curve with `
 `z = X / Y` and `w = Z / Y`. The source states this over a field with `Δ_W ≠ 0`; neither
 hypothesis is used.
 
-Source: J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter I, §4, p. 34 (a projective plane curve is the
-union of its standard affine charts); B. Conrad, *Minimal models for elliptic curves*, 2015,
+Source: [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34)][milne2021elliptic] (a projective
+plane curve is the union of its standard affine charts); B. Conrad, *Minimal models for
+elliptic curves*, 2015,
 <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, (2.1), p. 2. -/
 noncomputable def awayYRingEquiv :
     Away W.projectiveGrading (W.projectiveCoordinate 1) ≃+* W.CoordinateRingAtInfinity :=
@@ -388,10 +388,9 @@ homogeneous coordinate ring: the isomorphism `Spec B_W ≅ Spec (S_W[1 / Y])₀`
 open immersion (`isOpenImmersion_chartAtInfinity`) with image `D₊(Y)`
 (`opensRange_chartAtInfinity`), over `Spec R` (`chartAtInfinity_projectiveSchemeToSpec`).
 
-Source: J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter I, §4, p. 34; B. Conrad, *Minimal models for
-elliptic curves*, 2015, <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, (2.1),
-p. 2. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34)][milne2021elliptic]; B. Conrad,
+*Minimal models for elliptic curves*, 2015,
+<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, (2.1), p. 2. -/
 noncomputable def chartAtInfinity :
     Spec (CommRingCat.of W.CoordinateRingAtInfinity) ⟶ W.ProjectiveScheme :=
   Spec.map W.awayYRingEquiv.toCommRingCatIso.hom ≫
@@ -434,9 +433,8 @@ over a commutative ring `R`. This is the morphism `Spec R → Proj S_W` given by
 `z = w = 0` (`evalAtInfinity`) followed by `chartAtInfinity W`: the point `O = (0 : 1 : 0)`. It
 is a section of the structure morphism (`zeroSection_projectiveSchemeToSpec`).
 
-Source: J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Example 4.20, p. 38 (the point at infinity
-`(0 : 1 : 0)`); B. Conrad, *Minimal models for elliptic curves*, 2015,
+Source: [J. S. Milne, *Elliptic Curves* (Example 4.20, p. 38)][milne2021elliptic] (the point at
+infinity `(0 : 1 : 0)`); B. Conrad, *Minimal models for elliptic curves*, 2015,
 <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, Definition 2.1, p. 2 (the
 identity section corresponding to `[0, 1, 0]`). -/
 noncomputable def zeroSection : Spec (CommRingCat.of R) ⟶ W.ProjectiveScheme :=
