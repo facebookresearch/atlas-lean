@@ -2,7 +2,7 @@
 
 The fixed-vertex flip graph of a point set in general position in space has the tetrahedralizations that use every point as its nodes, and joins two of them when a 2-to-3 or 3-to-2 flip on five of the points turns one into the other.
 
-**Definition.** Let $A\subset\mathbb R^3$ be a finite set in [general position](../../../../part-01/convex-and-general-position-of-point-sets/is-general-position.md), no four of its points coplanar, whose convex hull is three-dimensional. For a [circuit](five-point-circuits-for-tetrahedral-flips.md) $C\subseteq A$ of five points, a minimal affinely dependent subset, let $C=C_+\sqcup C_-$ be its Radon partition, the only partition of $C$ into two parts whose convex hulls intersect, and let
+**Definition.** Let $A\subset\mathbb R^3$ be a finite set in [general position](../../../../part-01/convex-and-general-position-of-point-sets/is-general-position.md), no four of its points coplanar, whose convex hull is three-dimensional. For a circuit $C\subseteq A$ of five points, a minimal affinely dependent subset, let $C=C_+\sqcup C_-$ be its Radon partition, the only partition of $C$ into two parts whose convex hulls intersect, and let
 
 $$
 \mathcal T_\pm(C)=\{C\setminus\{p\}:p\in C_\pm\}

@@ -6,7 +6,7 @@ $$
 \mathcal T_\pm(C)=\{C\setminus\{p\}:p\in C_\pm\}.
 $$
 
-When the sides of the partition have sizes $2$ and $3$, and all the cells of $\mathcal T_\epsilon(C)$ belong to $T$ for a sign $\epsilon\in\{+,-\}$, they can be replaced in $T$ by those of $\mathcal T_{-\epsilon}(C)$. This is a geometric 2-to-3 or 3-to-2 flip that retains every site of $A$. A partition of sizes $1$ and $4$ instead gives a vertex insertion or deletion and does not give a fixed-vertex move.
+When the sides of the partition have sizes $2$ and $3$, and all the cells of $\mathcal T_\epsilon(C)$ belong to $T$ for a sign $\epsilon\in\{+,-\}$, then $\bigl(T\setminus\mathcal T_\epsilon(C)\bigr)\cup\mathcal T_{-\epsilon}(C)$ is again a tetrahedralization of $A$ using every point. This is a geometric 2-to-3 or 3-to-2 flip that retains every site of $A$. A partition of sizes $1$ and $4$ instead gives a vertex insertion or deletion and does not give a fixed-vertex move.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ When the sides of the partition have sizes $2$ and $3$, and all the cells of $\m
 ## Sources
 
 - L. Pournin and T. M. Liebling, [*Constrained paths in the flip-graph of regular triangulations*](https://doi.org/10.1016/j.comgeo.2006.07.001), *Computational Geometry* 37(2) (2007), 134–140, §2, Figure 1(d), Theorem 3 and Definition 4.
-- F. Santos, *Geometric bistellar flips: the setting, the context and a construction*, Proceedings of the International Congress of Mathematicians, Madrid 2006, Vol. III; [author version](https://arxiv.org/abs/math/0601746v1), §1.2, signed circuits and the local replacement rule.
+- F. Santos, “Geometric bistellar flips: the setting, the context and a construction”, *Proceedings of the International Congress of Mathematicians, Madrid 2006*, Vol. III, European Mathematical Society (2007), 931–962, doi:[10.4171/022-3/46](https://doi.org/10.4171/022-3/46); [author version](https://arxiv.org/abs/math/0601746v1), §1.2, signed circuits and the local replacement rule.

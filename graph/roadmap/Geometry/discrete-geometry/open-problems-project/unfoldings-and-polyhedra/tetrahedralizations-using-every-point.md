@@ -9,7 +9,7 @@ A tetrahedralization of a finite point set in space divides its convex hull into
 - the tetrahedra cover the hull: $\bigcup_{\sigma\in T}\operatorname{conv}(\sigma)=\operatorname{conv}(A)$;
 - every point of $A$ belongs to some cell of $T$, that is, is a vertex of one of the tetrahedra.
 
-Without the last condition, $T$ is a triangulation of $A$ in the sense of Santos (Definition 1.1, with $d=3$, where an affinely spanning and affinely independent subset has exactly four points). Such a triangulation may leave points of $A$ unused, although it always uses the vertices of $\operatorname{conv}(A)$. Triangulations that use every point are also called *fine*; Kaibel and Ziegler use this name for planar point sets.
+Without the last condition, $T$ is a triangulation of $A$ in the sense of Santos (Definition 1.1, with $d=3$, where an affinely spanning and affinely independent subset has exactly four points). Such a triangulation may leave points of $A$ unused, although it always uses the vertices of $\operatorname{conv}(A)$. Kaibel and Ziegler call a triangulation of a planar point set whose vertex set is the whole set *fine*.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ None.
 ## Sources
 
 - F. Santos, “Geometric bistellar flips: the setting, the context and a construction”, *Proceedings of the International Congress of Mathematicians, Madrid 2006*, Vol. III, European Mathematical Society (2007), 931–962, doi:[10.4171/022-3/46](https://doi.org/10.4171/022-3/46); [author version](https://arxiv.org/abs/math/0601746v1), §1.1, Definition 1.1 and the remark after it.
-- V. Kaibel and G. M. Ziegler, “Counting lattice triangulations”, in *Surveys in Combinatorics 2003* (C. D. Wensley, ed.), Cambridge University Press (2003); [arXiv:math/0211268](https://arxiv.org/abs/math/0211268), §2: fine triangulations of a planar point set, whose vertex set is the whole set.
+- V. Kaibel and G. M. Ziegler, “Counting lattice triangulations”, in *Surveys in Combinatorics 2003* (C. D. Wensley, ed.), Cambridge University Press (2003), 277–308, doi:[10.1017/CBO9781107359970.009](https://doi.org/10.1017/CBO9781107359970.009); [arXiv:math/0211268v2](https://arxiv.org/abs/math/0211268v2), §2: fine triangulations of a planar point set, whose vertex set is the whole set.
