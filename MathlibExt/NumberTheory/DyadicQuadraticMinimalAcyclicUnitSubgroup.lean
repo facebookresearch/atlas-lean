@@ -675,8 +675,9 @@ degree. The normalized logarithm is specified by congruences for successive powe
 without choosing signs.
 
 Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
-v4.03, Chapter III, constructions in the proofs of Lemmas 2.3–2.4, p. 104. The example,
-exact depth, three subgroups and minimum index are derived here. -/
+v4.03, Chapter III, constructions in the proofs of Lemmas 2.3–2.4, p. 104. The example, the
+classification of the three subgroups for every $r\ge 2$, and the minimum index of an acyclic
+subgroup at each such depth are derived here. -/
 public theorem dyadic_quadratic_minimal_acyclic_unit_subgroup (r : ℕ) (hr : 2 ≤ r) :
     let _deepUnitRationalPrime : Fact (Nat.Prime 2) := ⟨by decide⟩
     let B := QuadraticAlgebra ℤ_[2] 2 0
