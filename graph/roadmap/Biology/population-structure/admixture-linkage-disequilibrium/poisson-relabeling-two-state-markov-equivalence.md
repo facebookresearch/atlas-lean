@@ -27,6 +27,10 @@ and stationary marginal $\mathrm{Bernoulli}(\alpha)$.
 - Poisson thinning and exponential waiting times
 - Two-state stationary balance equations
 
+## Expansion
+
+Prove that removing self-transitions from the rate-$T$ Poisson candidate relabeling process preserves ancestry trajectories. Apply Poisson thinning with independent $\mathrm{Bernoulli}(\alpha)$ labels to obtain transition rates $\alpha T$ ($0\to 1$) and $(1-\alpha)T$ ($1\to 0$). Verify stationary balance for the $\mathrm{Bernoulli}(\alpha)$ marginal.
+
 ## Sources
 
 - S. Gravel, *Population genetics models of local ancestry*, Genetics 191 (2012), 607–619, <https://doi.org/10.1534/genetics.112.139808>, <https://arxiv.org/abs/1202.4811>, Model 2 and Figure 3(a), pp. 10–11 of arXiv v2.

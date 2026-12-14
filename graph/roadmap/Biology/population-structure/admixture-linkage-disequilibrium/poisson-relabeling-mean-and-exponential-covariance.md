@@ -37,6 +37,10 @@ $$
 - Independence of labels on distinct candidate intervals
 - Total expectation and the identity $\operatorname{Cov}(I_x,I_y)=\mathbb E[I_xI_y]-\mathbb E[I_x]\mathbb E[I_y]$
 
+## Expansion
+
+Compute the probability $e^{-T|x-y|}$ of zero candidate relabeling points between $x$ and $y$. Deduce $\mathbb E[I_x]=\alpha$ from stationarity. Compute $\mathbb E[I_xI_y]$ by conditioning on whether a candidate point falls between $x$ and $y$ to obtain $\operatorname{Cov}(I_x,I_y)=\alpha(1-\alpha)e^{-T|x-y|}$, and deduce the conditional probability for $\alpha>0$.
+
 ## Sources
 
 - S. Gravel, *Population genetics models of local ancestry*, Genetics 191 (2012), 607–619, <https://doi.org/10.1534/genetics.112.139808>, <https://arxiv.org/abs/1202.4811>, Appendix 3, equation (x2x2) and the following two-state Markov conditional-probability formula.

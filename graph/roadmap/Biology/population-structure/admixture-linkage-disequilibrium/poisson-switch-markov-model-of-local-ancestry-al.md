@@ -22,36 +22,11 @@ the ancestry process is constant almost surely.
 
 - [Discrete-generation pulse ancestry covariance](allele-cov-ancestry-pulse.md)
 
-## Proof depends on
-
-- [Equivalence of Poisson relabeling and a two-state spatial Markov chain](poisson-relabeling-two-state-markov-equivalence.md)
-- [Stationary mean and exponential covariance in the Poisson-relabeling model](poisson-relabeling-mean-and-exponential-covariance.md)
-
 ## Expansion
 
-Prove the [equivalence with a two-state spatial Markov chain](poisson-relabeling-two-state-markov-equivalence.md)
-by retaining only candidate relabeling points whose new label differs
-from the current label. Obtain rates $\alpha T$ and $(1-\alpha)T$ without
-changing the ancestry trajectories.
+Prove the [Markov-chain rate equivalence](poisson-relabeling-two-state-markov-equivalence.md) and the [stationary mean and exponential covariance](poisson-relabeling-mean-and-exponential-covariance.md).
 
-Establish the [stationary mean and exponential covariance](poisson-relabeling-mean-and-exponential-covariance.md)
-using the no-candidate probability $e^{-T|x-y|}$ and the independent
-Bernoulli interval labels:
-
-$$\mathbb E I_x=\alpha,\qquad
- \operatorname{Cov}(I_x,I_y)=\alpha(1-\alpha)e^{-T|x-y|}.$$
-
-Distinguish this explicit spatial idealization from the
-[discrete-generation pulse ancestry covariance](allele-cov-ancestry-pulse.md).
-In the discrete random-mating recursion the covariance after an integer
-$n\ge0$ generations is $\alpha(1-\alpha)(1-r)^n$ for recombination
-fraction $r$. Relate that expression to the spatial exponential only
-after specifying a recombination map and a time convention; the spatial
-model is not an exact consequence of finite Wright–Fisher evolution.
-
-Preserve Gravel's somatic-sampling convention: the candidate-point
-exposure is $t-1$ for a pulse $t$ generations ago, so here $T=t-1$, not
-automatically $t$. Treat $T$ as exposure and retain that offset.
+Distinguish this spatial idealization from the [discrete-generation pulse ancestry covariance](allele-cov-ancestry-pulse.md) $\alpha(1-\alpha)(1-r)^n$, which requires a recombination map and time convention to relate to the spatial exponential, and retain Gravel's somatic-sampling convention $T=t-1$ for a pulse $t$ generations ago.
 
 ## Sources
 
