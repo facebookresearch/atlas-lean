@@ -20,6 +20,7 @@ reversal-bounded counter).
 ## Proof depends on
 
 - [Empty-word membership for nondeterministic checking stack automata with two counters is undecidable](empty-word-membership-for-nondeterministic-checking-stack-automata-with-two-counters.md)
+- [Emptiness is undecidable for letter-bounded two-way deterministic two-counter machines](emptiness-for-two-way-deterministic-two-counter-machines-over-letter-bounded-languages.md)
 
 ## Expansion
 
