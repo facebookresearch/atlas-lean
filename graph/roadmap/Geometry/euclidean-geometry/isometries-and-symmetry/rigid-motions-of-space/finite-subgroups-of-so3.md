@@ -8,9 +8,9 @@ Let $\mathrm{SO}(3)$ be the group of real $3 \times 3$ orthogonal matrices of de
 - The octahedral group $O$, of order $24$: the rotations preserving a fixed regular octahedron centered at the origin.
 - The icosahedral group $I$, of order $60$: the rotations preserving a fixed regular icosahedron centered at the origin.
 
-Every finite subgroup of $\mathrm{SO}(3)$ is conjugate in $\mathrm{SO}(3)$ to exactly one of $C_n$ ($n \ge 1$), $D_n$ ($n \ge 2$), $T$, $O$ and $I$. As abstract groups $T$, $O$ and $I$ are isomorphic to the alternating group $A_4$, the symmetric group $S_4$ and the alternating group $A_5$, and $D_2$ is the Klein four-group.
+Every finite subgroup of $\mathrm{SO}(3)$ is conjugate in $\mathrm{SO}(3)$ to one of $C_n$ ($n \ge 1$), $D_n$ ($n \ge 2$), $T$, $O$ and $I$. As abstract groups $T$, $O$ and $I$ are isomorphic to the alternating group $A_4$, the symmetric group $S_4$ and the alternating group $A_5$, and $D_2$ is $C_2 \times C_2$.
 
-Each element $g \ne I$ of a finite group $G$ of rotations fixes exactly two unit vectors, its poles; counting the orbits of $G$ on the set of poles by the orbit–stabilizer theorem gives $2(1 - 1/\lvert G \rvert) = \sum_i (1 - 1/n_i)$ over the orbits, whose solutions give the five types.
+Each non-identity element $g$ of a finite group $G$ of rotations fixes exactly two unit vectors, its poles; counting the orbits of $G$ on the set of poles by the orbit–stabilizer theorem gives $2(1 - 1/\lvert G \rvert) = \sum_i (1 - 1/n_i)$, where the sum runs over the orbits of $G$ on its poles and $n_i$ is the order of the stabilizer of any pole in the $i$-th orbit; the solutions of this equation give the five types.
 
 ## Depends on
 
@@ -20,10 +20,12 @@ The groups $C_n$, $D_n$, $T$, $O$ and $I$ are defined in the statement.
 
 ## Proof depends on
 
-- [Rodrigues' formula and exponential coordinates of rotations](../../../../Physics/classical-mechanics/robot-kinematics/rodrigues-formula-and-exponential-coordinates-of-rotations.md): each element $g \ne I$ is a rotation about an axis.
+- [Rodrigues' formula and exponential coordinates of rotations](../../../../Physics/classical-mechanics/robot-kinematics/rodrigues-formula-and-exponential-coordinates-of-rotations.md): each non-identity element $g$ is a rotation about an axis.
 
 ## Sources
 
 - M. Mulase, [*Math 149 course text*, Ninth Week](http://www.math.ucdavis.edu/~mulase/texfiles/text149ab/149Text/week9.tex), University of California, Davis: the finite rotation groups, their orders, their descriptions as symmetries of regular polyhedra, and the isomorphism types $A_4$, $S_4$ and $A_5$.
-- B. P. Zimmermann, [*On finite groups acting on spheres and finite subgroups of orthogonal groups*](https://arxiv.org/abs/1108.2602v1), survey, 2011, §2, pp. 3–4: up to conjugation, exactly the cyclic, dihedral, tetrahedral, octahedral and icosahedral groups. The regular polyhedra chosen above may be placed in any orientation; only the conjugacy classes enter the classification.
+- M. Olive, [*Effective computation of $\mathrm{SO}(3)$ and $\mathrm{O}(3)$ linear representation symmetry classes*](https://msp.org/memocs/2019/7-3/memocs-v7-n3-p01-s.pdf), *Mathematics and Mechanics of Complex Systems* 7 (2019), no. 3, §2, p. 205, and §3, p. 207, for the finite entries in the classification of closed subgroups up to conjugacy in $\mathrm{SO}(3)$.
+- B. P. Zimmermann, *On finite groups acting on spheres and finite subgroups of orthogonal groups*, arXiv:1108.2602v1, §2, pp. 3–4.
+- A. Aizenbud and I. Entova-Aizenbud, [*McKay trees*](https://alco.centre-mersenne.org/item/10.5802/alco.270.pdf), Notation 2.3, p. 517, and Example 3.1, p. 522, for the rotation subgroup $D_2$ as $C_2\times C_2$.
 - W. McGovern, [*Finite subgroups of $\mathrm{SO}_3(\mathbb{R})$ and the Sylow theorems*](https://sites.math.washington.edu/~mcgovern/504%20pdf%202024/504.9-30.pdf), Math 504 lecture slides, University of Washington, September 30, 2024: the pole-counting proof and the resulting five types.

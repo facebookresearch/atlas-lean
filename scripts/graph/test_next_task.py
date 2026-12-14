@@ -29,14 +29,22 @@ import next_task  # noqa: E402
 REPO = "facebookresearch/atlas-lean"
 # The committed priorities, which only the test of their names reads: the others run with a missing file instead.
 COMMITTED = next_task.PRIORITIES
+LOCAL_GH_TOKEN = next_task.gh_token
+# The task lists read without --tasks, which the Snapshot tests run; the others read the site's copies, stubbed.
+DEFAULT_SOURCES = next_task.default_sources
 
 
 def setUpModule() -> None:
     folder = tempfile.TemporaryDirectory()
     unittest.addModuleCleanup(folder.cleanup)
-    patch = mock.patch.object(next_task, "PRIORITIES", Path(folder.name) / "priorities.json")
-    patch.start()
-    unittest.addModuleCleanup(patch.stop)
+    for patch in (mock.patch.object(next_task, "PRIORITIES", Path(folder.name) / "priorities.json"),
+                  mock.patch.object(next_task, "gh_token", return_value=None),
+                  mock.patch.object(next_task, "default_sources",
+                                    return_value=(next_task.TASKS, next_task.GRAPH_TASKS, None))):
+        patch.start()
+        unittest.addModuleCleanup(patch.stop)
+
+
 OPEN = f"{next_task.API}/repos/{REPO}/pulls?state=open&per_page=100&page="
 # GitHub's search of the pull requests merged into main.
 SEARCH = f"{next_task.API}/search/issues?"
@@ -113,7 +121,8 @@ class Site:
     *headers* maps a URL to the headers of its answer, by their names in lower case."""
 
     def __init__(self, tasks: dict | None = None, open_pages=(OPEN_PULLS,), merged: dict | None = None, unindexed=(),
-                 moves: dict | None = None) -> None:
+                 moves: dict | None = None, *, permission: str = "READ", scopes: str = "repo",
+                 review_nodes: tuple | list = (), review_pages: tuple | None = None) -> None:
         served = tasks or TASKS
         self.pages = {next_task.TASKS: json.dumps(served).encode(), next_task.GRAPH_TASKS: json.dumps({
             "schema": next_task.GRAPH_SCHEMA, "commit": served.get("commit"),
@@ -132,6 +141,26 @@ class Site:
         self.listings: list[str | None] = []
         self.open_listings: list[str | None] = []
         self.headers: dict[str, dict[str, str]] = {}
+        self.access = permission
+        self.scopes = scopes
+        self.review_pages = review_pages if review_pages is not None else (review_nodes,)
+        self.review_reads: list[dict] = []
+
+    def permission(self, sent: dict, received: dict | None) -> bytes:
+        assert sent["variables"] == {"owner": "facebookresearch", "name": "atlas-lean"}
+        self.review_reads.append(sent)
+        if received is not None and self.scopes is not None:
+            received["x-oauth-scopes"] = self.scopes
+        return json.dumps({"data": {"viewer": {"login": "test-reviewer"}, "repository": {
+            "nameWithOwner": REPO, "viewerPermission": self.access}}}).encode()
+
+    def review_search(self, sent: dict) -> bytes:
+        self.review_reads.append(sent)
+        cursor = sent["variables"]["after"]
+        at = int(cursor) if cursor is not None else 0
+        return json.dumps({"data": {"search": {"nodes": self.review_pages[at], "pageInfo": {
+            "hasNextPage": at + 1 < len(self.review_pages), "endCursor": str(at + 1),
+        }}}}).encode()
 
     @classmethod
     def pull_page(cls, rows: list[dict], more: bool, cursor: str | None) -> bytes:
@@ -155,6 +184,10 @@ class Site:
             received.update(self.headers.get(url, {}))
         if url == next_task.GRAPHQL:
             sent = json.loads(data)
+            if "viewerPermission" in sent["query"]:
+                return self.permission(sent, received)
+            if "search(query:" in sent["query"]:
+                return self.review_search(sent)
             if "pullRequests(states: [OPEN]" in sent["query"]:
                 return self.open_listing(sent)
             return self.listing(sent) if "pullRequests(states: [MERGED]" in sent["query"] else self.graphql_answer(sent)
@@ -251,9 +284,9 @@ class Picking(unittest.TestCase):
         self.assertEqual((result["ready"], result["taken"], result["free"]), (8, 4, 4))
         self.assertEqual(result["commit"], "c" * 40)
         self.assertNotIn("autoform_ref", result)  # the task list names no AutoformBot commit: autoform/ is in the tree
-        # Read open PRs, the recent merged tail, the merge search, and then the matching merged PR.
+        # Verify the authenticated reviewer, then read authoring inventories and PRs when not eligible.
         read = [(SEARCH if url.startswith(SEARCH) else url, token) for url, token in site.read]
-        self.assertEqual(read, [(next_task.TASKS, None), (next_task.GRAPH_TASKS, None),
+        self.assertEqual(read, [(next_task.GRAPHQL, "secret"), (next_task.TASKS, None), (next_task.GRAPH_TASKS, None),
                                 (next_task.GRAPHQL, "secret"), (next_task.GRAPHQL, "secret"),
                                 (SEARCH, "secret"), (next_task.GRAPHQL, "secret")])
         self.assertEqual(site.media, [None])
@@ -416,14 +449,14 @@ class Picking(unittest.TestCase):
         class ClosingSite(Site):
             opened = first + [claim]
 
-            def __call__(self, url, token=None, media=None, data=None):
+            def __call__(self, url, token=None, media=None, data=None, received=None):
                 if url.startswith(OPEN):
                     # REST uses offsets into the remaining open PRs.
                     page = int(url.removeprefix(OPEN))
                     rows = self.opened[(page - 1) * 100:page * 100]
                     self.close_earlier_pull()
                     return json.dumps(rows).encode()
-                return super().__call__(url, token, media, data)
+                return super().__call__(url, token, media, data, received)
 
             def close_earlier_pull(self):
                 self.opened = [row for row in self.opened if row["number"] != 100]
@@ -1001,14 +1034,14 @@ class Requests(unittest.TestCase):
     def test_the_token_goes_to_the_github_api_only(self) -> None:
         sent = self.requests({"GH_TOKEN": "secret"})
         self.assertEqual([request.full_url.partition("?")[0] + "?" for request in sent],
-                         [next_task.TASKS + "?", next_task.GRAPH_TASKS + "?", next_task.GRAPHQL + "?",
-                          next_task.GRAPHQL + "?", SEARCH])
-        for request in sent[:2]:
+                         [next_task.GRAPHQL + "?", next_task.TASKS + "?", next_task.GRAPH_TASKS + "?",
+                          next_task.GRAPHQL + "?", next_task.GRAPHQL + "?", SEARCH])
+        for request in sent[1:3]:
             self.assertIsNone(request.get_header("Authorization"))
-        for request in sent[2:]:
+        for request in [sent[0], *sent[3:]]:
             self.assertEqual(request.get_header("Authorization"), "Bearer secret")
-        self.assertEqual([request.get_header("Accept") for request in sent[2:]], ["application/vnd.github+json"] * 3)
-        self.assertEqual(self.requests({"GITHUB_TOKEN": "other"})[2].get_header("Authorization"), "Bearer other")
+            self.assertEqual(request.get_header("Accept"), "application/vnd.github+json")
+        self.assertEqual(self.requests({"GITHUB_TOKEN": "other"})[0].get_header("Authorization"), "Bearer other")
 
     def test_merged_pull_requests_are_asked_of_graphql_with_the_token(self) -> None:
         sent = []
@@ -1089,6 +1122,32 @@ class Requests(unittest.TestCase):
         self.assertIn("takes up to 55 more requests, and GitHub's unauthenticated limit has 54 left: set GH_TOKEN or "
                       "GITHUB_TOKEN to a GitHub token (or run `gh auth login` and pass GH_TOKEN=$(gh auth token))",
                       err.getvalue())
+
+    def test_only_transient_server_responses_allow_review_discovery_to_fall_back(self) -> None:
+        for status, headers, expected in (
+            (500, {}, next_task.TemporaryFailure),
+            (502, {}, next_task.TemporaryFailure),
+            (503, {}, next_task.TemporaryFailure),
+            (504, {}, next_task.TemporaryFailure),
+            (401, {}, next_task.Failure),
+            (403, {}, next_task.Failure),
+            (403, {"X-RateLimit-Remaining": "0"}, next_task.Failure),
+            (429, {}, next_task.Failure),
+            (503, {"Retry-After": "10"}, next_task.Failure),
+        ):
+            with self.subTest(status=status, headers=headers):
+                error = urllib.error.HTTPError(next_task.GRAPHQL, status, "fixture", headers, None)
+                with mock.patch.object(next_task.OPENER, "open", side_effect=error), \
+                        self.assertRaises(expected) as raised:
+                    next_task.request(next_task.GRAPHQL, "secret")
+                self.assertIs(type(raised.exception), expected)
+
+    def test_connection_errors_are_not_classed_as_transient_server_responses(self) -> None:
+        for error in (urllib.error.URLError("proxy refused the connection"), TimeoutError(), ConnectionResetError()):
+            with self.subTest(error=error), mock.patch.object(next_task.OPENER, "open", side_effect=error), \
+                    self.assertRaises(next_task.Failure) as raised:
+                next_task.request(next_task.GRAPHQL, "secret")
+            self.assertIs(type(raised.exception), next_task.Failure)
 
     def test_a_redirect_away_from_the_api_drops_the_token(self) -> None:
         handler = next_task.SameOriginRedirects()
@@ -1216,7 +1275,8 @@ class Graph(unittest.TestCase):
         tasks = {key: value for key, value in TASKS.items() if key != "commit_date"}
         site = graph_site(tasks=tasks)
         self.assertEqual(run(site, "--graph", env=TOKEN)[:2], (1, ""))
-        self.assertEqual([url for url, _ in site.read], [next_task.TASKS, next_task.GRAPH_TASKS])
+        self.assertEqual([url for url, _ in site.read], [next_task.GRAPHQL, next_task.TASKS, next_task.GRAPH_TASKS])
+        self.assertEqual(site.open_listings, [])
 
     def test_a_malformed_graph_list_stops_the_script(self) -> None:
         cases = [({}, "is not a list of nodes to expand"), (dict(GRAPH, schema="other"), "is not a list of nodes"),
@@ -2035,6 +2095,215 @@ class Allocation(unittest.TestCase):
             self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
 
 
+def review_pr(number: int, **changes) -> dict:
+    """A ready, apparently unclaimed PR in the review search, not a claimed assignment."""
+    return {"number": number, "title": f"PR {number}", "state": "OPEN", "isDraft": False,
+            "viewerDidAuthor": False, "headRefOid": "a" * 40, "baseRefName": "main", "author": {"login": "someone-else"},
+            "repository": {"nameWithOwner": REPO}, "mergeQueueEntry": None, "reviewDecision": "REVIEW_REQUIRED",
+            "reviews": {"totalCount": 0}, "comments": {"pageInfo": {"hasNextPage": False}, "nodes": []},
+            **changes}
+
+
+class ReviewFirst(unittest.TestCase):
+    def test_default_dispatches_review_before_reading_authoring_inventories(self) -> None:
+        for args in ((), ("--type", "all"), ("--graph",)):
+            site = Site(permission="WRITE", review_nodes=[review_pr(12), review_pr(11)])
+            site.pages[next_task.TASKS] = b"not an inventory"
+            code, out, err = run(site, "--json", "-n", "1", *args, env=TOKEN)
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(json.loads(out), {
+                "allocation": {"next_type": "review", "reason": "review_first"},
+                "viewer_login": "test-reviewer",
+                "next": [{"phase": "review", "number": 12, "head": "a" * 40, "title": "PR 12",
+                          "url": f"https://github.com/{REPO}/pull/12"}],
+            })
+            self.assertEqual(site.read, [(next_task.GRAPHQL, "secret")] * 2)
+            search = site.review_reads[1]["variables"]
+            self.assertIn(f"repo:{REPO} is:pr is:open base:main draft:false review:none -author:test-reviewer",
+                          search["query"])
+            self.assertIn("baseRefName", site.review_reads[1]["query"])
+            self.assertLessEqual(search["first"], 50)
+            for request in site.review_reads:
+                self.assertTrue(request["query"].startswith("query("))
+
+    def test_agent_holding_a_review_authors_until_it_releases_its_slot(self) -> None:
+        # Agents using the same credential are independent: holding a review is local to the caller.
+        site = Site(permission="MAINTAIN", review_nodes=[review_pr(12)])
+        def pick(*args):
+            code, out, err = run(site, "--json", *args, env=TOKEN)
+            self.assertEqual((code, err), (0, ""))
+            return json.loads(out)
+        self.assertEqual(pick()["allocation"]["next_type"], "review")
+        reads = len(site.review_reads)
+        active = pick("--active-review", "12")
+        self.assertEqual(active["allocation"]["next_type"], "formalization")
+        self.assertTrue(all(row["phase"] in ("statement", "proof") for row in active["next"]))
+        self.assertEqual(pick("--type", "author")["allocation"], active["allocation"])
+        self.assertEqual(len(site.review_reads), reads)
+        self.assertEqual(pick()["allocation"]["next_type"], "review")
+
+    def test_review_requires_upstream_write_and_an_observed_write_scope(self) -> None:
+        candidates = [review_pr(12)]
+        for permission, scopes in (("READ", "repo"), ("TRIAGE", "repo"), (None, "repo"),
+                                   ("WRITE", None), ("MAINTAIN", "read:org, repo:status"), ("ADMIN", "")):
+            with self.subTest(permission=permission, scopes=scopes):
+                site = Site(permission=permission, scopes=scopes, review_nodes=candidates)
+                code, out, err = run(site, "--json", env=TOKEN)
+                self.assertEqual((code, err), (0, ""))
+                self.assertEqual(json.loads(out)["allocation"]["next_type"], "formalization")
+                self.assertEqual(len(site.review_reads), 1)
+        site = Site(permission="ADMIN", scopes="read:org, public_repo", review_nodes=candidates)
+        self.assertEqual(json.loads(run(site, "--json", env=TOKEN)[1])["next"][0]["phase"], "review")
+
+    def test_drops_own_draft_closed_queued_reviewed_and_incomplete_prs(self) -> None:
+        comments = {"pageInfo": {"hasNextPage": False}, "nodes": [{"author": {"login": "other-reviewer"}}]}
+        partial = {"pageInfo": {"hasNextPage": True}, "nodes": []}
+        site = Site(permission="WRITE", review_nodes=[
+            {}, None, review_pr(1, author={"login": "TEST-REVIEWER"}), review_pr(2, viewerDidAuthor=True),
+            review_pr(3, isDraft=True), review_pr(4, state="CLOSED"), review_pr(5, mergeQueueEntry={"id": "q"}),
+            review_pr(6, reviews={"totalCount": 1}), review_pr(7, comments=comments),
+            review_pr(8, comments=partial), review_pr(9, repository={"nameWithOwner": "someone/fork"}),
+            review_pr(10, headRefOid="invalid"), review_pr(12), review_pr(12), review_pr(13),
+        ])
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([row["number"] for row in json.loads(out)["next"]], [12, 13])
+
+    def test_stacked_or_missing_bases_cannot_be_offered_by_search(self) -> None:
+        missing_base = review_pr(2)
+        del missing_base["baseRefName"]
+        site = Site(permission="WRITE", review_nodes=[review_pr(1, baseRefName="topic/parent"), missing_base,
+                                                     review_pr(3)])
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([row["number"] for row in json.loads(out)["next"]], [3])
+
+    def test_no_review_candidates_preserves_the_authoring_result(self) -> None:
+        site = Site(permission="WRITE", review_nodes=[review_pr(12, isDraft=True)])
+        self.assertEqual(run(site, "--json", env=TOKEN), run(Site(), "--json", env=TOKEN))
+        self.assertEqual(len(site.review_reads), 2)
+
+    def test_review_search_reaches_the_next_page_and_is_bounded(self) -> None:
+        claimed = [review_pr(2, reviews={"totalCount": 1})]
+        site = Site(permission="WRITE", review_pages=(claimed, [review_pr(5)], [review_pr(7)], [review_pr(8)]))
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([row["number"] for row in json.loads(out)["next"]], [5, 7])
+        searches = [read["variables"] for read in site.review_reads[1:]]
+        self.assertEqual([read["after"] for read in searches], [None, "1", "2"])
+        self.assertTrue(all("sort:created-asc" in read["query"] for read in searches))
+
+    def test_transient_review_errors_fall_back_but_access_and_quota_errors_stop(self) -> None:
+        def review_error(exc, at_search):
+            class FailingSite(Site):
+                def permission(self, sent, received):
+                    if not at_search:
+                        raise exc
+                    return super().permission(sent, received)
+
+                def review_search(self, sent):
+                    raise exc
+
+            site = FailingSite(permission="WRITE")
+            return site, run(site, "--json", env=TOKEN)
+
+        for at_search in (False, True):
+            _, result = review_error(next_task.TemporaryFailure("HTTP 502"), at_search)
+            self.assertEqual(result, run(Site(), "--json", env=TOKEN))
+            for message in ("HTTP 403", "HTTP 429"):
+                site, (code, out, err) = review_error(next_task.Failure(message), at_search)
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn(message, err)
+                self.assertNotIn((next_task.TASKS, None), site.read)
+
+    def test_reported_graphql_quota_error_does_not_start_authoring_queries(self) -> None:
+        class LimitedSite(Site):
+            def review_search(self, sent):
+                return b'{"data":null,"errors":[{"type":"RATE_LIMITED"}]}'
+
+        site = LimitedSite(permission="WRITE")
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("API limit", err)
+        self.assertEqual(site.read, [(next_task.GRAPHQL, "secret")] * 2)
+
+    def test_review_text_escapes_titles_and_explains_the_next_pick(self) -> None:
+        site = Site(permission="WRITE", review_nodes=[review_pr(12, title="a\x1b[31m\nb")])
+        code, out, err = run(site, env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn(r"PR #12: a\x1b[31m\nb", out)
+        self.assertIn("atlas-review-pr", out)
+        self.assertIn("--active-review PR", out)
+        self.assertNotIn("open a draft pull request", out)
+
+    def test_explicit_work_and_other_repositories_do_not_look_for_reviews(self) -> None:
+        for kind in ("statement", "proof", "formalization", "graph", "author"):
+            site = Site(permission="WRITE", review_nodes=[review_pr(12)])
+            self.assertEqual(run(site, "--type", kind, env=TOKEN)[0], 0)
+            self.assertEqual(site.review_reads, [])
+        site = Site(permission="WRITE", review_nodes=[review_pr(12)])
+        with mock.patch.object(next_task, "pull_requests", return_value=[]):
+            self.assertEqual(run(site, "--repo", "someone/fork", env=TOKEN)[0], 0)
+        self.assertEqual(site.review_reads, [])
+
+    def test_partial_permission_answer_cannot_authorize_a_review(self) -> None:
+        class PartialSite(Site):
+            def permission(self, sent, received):
+                data = json.loads(super().permission(sent, received))
+                return json.dumps({**data, "errors": [{"message": "incomplete permission check"}]}).encode()
+
+        site = PartialSite(permission="ADMIN", review_nodes=[review_pr(12)])
+        code, out, err = run(site, "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(json.loads(out)["allocation"]["next_type"], "formalization")
+        self.assertEqual(len(site.review_reads), 1)
+
+    def test_existing_login_is_looked_up_locally_for_github_com_only(self) -> None:
+        with mock.patch.object(next_task.subprocess, "run", return_value=mock.Mock(stdout="local_token\n")) as run_gh:
+            self.assertEqual(LOCAL_GH_TOKEN(), "local_token")
+            self.assertEqual(run_gh.call_args.args[0], ["gh", "auth", "token", "--hostname", "github.com"])
+            self.assertTrue(run_gh.call_args.kwargs["check"])
+        with mock.patch.object(next_task.subprocess, "run", side_effect=FileNotFoundError):
+            self.assertIsNone(LOCAL_GH_TOKEN())
+
+    def test_token_precedence_does_not_consult_gh_when_an_environment_token_is_set(self) -> None:
+        with mock.patch.object(next_task, "gh_token") as gh:
+            for env, token in (({"GH_TOKEN": "first", "GITHUB_TOKEN": "second"}, "first"),
+                               ({"GITHUB_TOKEN": "second"}, "second")):
+                with mock.patch.dict(os.environ, env, clear=True):
+                    self.assertEqual(next_task.github_token(True), token)
+            gh.assert_not_called()
+
+    def test_main_uses_the_existing_gh_login_only_with_explicit_opt_in(self) -> None:
+        for more, expects_review in (([], True), (["--type", "proof"], False), (["--active-review", "12"], False)):
+            with self.subTest(args=more):
+                for flag in ([], ["--use-gh-login"]):
+                    site = Site(permission="WRITE", review_nodes=[review_pr(12)])
+                    out, err = io.StringIO(), io.StringIO()
+                    # Override the module-wide stub to exercise main and the real token helper.
+                    child = mock.Mock(stdout="local_token\n")
+                    with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(next_task, "request", site), \
+                            mock.patch.object(next_task, "gh_token", LOCAL_GH_TOKEN), \
+                            mock.patch.object(next_task.subprocess, "run", return_value=child) as gh, \
+                            redirect_stdout(out), redirect_stderr(err):
+                        self.assertEqual(next_task.main(["--json", *flag, *more]), 0 if flag else 1, err.getvalue())
+                    if not flag:
+                        gh.assert_not_called()
+                        self.assertEqual(out.getvalue(), "")
+                        self.assertIn("GitHub token", err.getvalue())
+                        self.assertFalse(any(url.startswith(next_task.API) for url, _ in site.read))
+                        continue
+                    gh.assert_called_once()
+                    self.assertEqual(gh.call_args.args[0], ["gh", "auth", "token", "--hostname", "github.com"])
+                    self.assertEqual(err.getvalue(), "")
+                    self.assertTrue(all(token == "local_token" for url, token in site.read if url.startswith(next_task.API)))
+                    result = json.loads(out.getvalue())
+                    self.assertEqual(result["next"][0]["phase"] == "review", expects_review)
+                    if expects_review:
+                        self.assertEqual(result["viewer_login"], "test-reviewer")
+                    self.assertNotIn("local_token", out.getvalue())
+
+
 class WorkerProfile(unittest.TestCase):
     """AutoformBot's worker loop (.agents/worker/work.toml) is assigned proofs only, so it must not take the default
     allocation, whose next can hold graph rows the worker cannot map."""
@@ -2065,6 +2334,233 @@ class WorkerProfile(unittest.TestCase):
         self.assertEqual(result["taken_by"], [{"node_id": items[1]["node_id"], "pull_requests": [1300]}])
         self.assertEqual(result["selection"]["type"], "proof")
         self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
+
+
+# A work snapshot's header, and the trees it records, which a stubbed git gives HEAD unless a test changes one.
+TREES = {"graph": "1" * 40, "autoform": "2" * 40, **{part: f"{index:040x}" for index, part in
+                                                     enumerate(next_task.LEAN_PARTS, 3)}}
+HEADER = {"schema": next_task.SNAPSHOT_SCHEMA, "commit": TASKS["commit"], "commit_date": TASKS["commit_date"],
+          "built_at": "2026-11-20T12:30:00Z", "graph_tree": TREES["graph"], "autoform_tree": TREES["autoform"],
+          "lean_tree": {part: TREES[part] for part in next_task.LEAN_PARTS}, "source_revision": "f" * 64,
+          "open_statements": False}
+HEAD = "d" * 40
+
+
+def write_snapshot(folder: Path, items: list[dict] = ITEMS, nodes: list[dict] | None = None, **header) -> Path:
+    """work/tasks.jsonl and work/graph-tasks.jsonl in *folder*, as a cut commits them; the task snapshot's path."""
+    tasks = folder / "tasks.jsonl"
+    common = {**HEADER, **header}
+    tasks.write_text("\n".join(json.dumps(record) for record in
+                               [{**common, "kind": "tasks", "autoform_schema": next_task.SCHEMA}, *items]) + "\n")
+    graph = [{"node_id": "Algebra/groups/sylow", "title": "Sylow", "article_id": "af_" + "a" * 24,
+              "article_path": "graph/roadmap/Algebra/groups/sylow.md"},
+             {"node_id": "Algebra/t10", "title": "Ten", "article_id": "af_" + "b" * 24,
+              "article_path": "graph/roadmap/Algebra/t10.md"}] if nodes is None else nodes
+    (folder / "graph-tasks.jsonl").write_text("\n".join(json.dumps(record) for record in [
+        {**common, "kind": "graph-tasks", "autoform_schema": next_task.NODES_SCHEMA}, *graph]) + "\n")
+    return tasks
+
+
+def fake_git(trees: dict | None = None, ancestor: bool = True, behind: int = 3):
+    """git as next_task runs it, on a checkout whose HEAD is HEAD and holds *trees*."""
+    held = {**TREES, **(trees or {})}
+    paths = {next_task.VAULT: held["graph"], "autoform": held["autoform"],
+             **{part: held[part] for part in next_task.LEAN_PARTS}}
+
+    def run(*args: str):
+        if args[:1] == ("merge-base",):
+            return mock.Mock(returncode=0 if ancestor else 1, stdout="")
+        if args[:1] == ("rev-list",):
+            return mock.Mock(returncode=0, stdout=f"{behind}\n")
+        if args[:3] == ("rev-parse", "--verify", "-q"):
+            return mock.Mock(returncode=0, stdout=HEAD + "\n")
+        if args[:3] == ("rev-parse", "-q", "--verify") and args[3].startswith("HEAD:"):
+            value = paths.get(args[3].removeprefix("HEAD:"))
+            return mock.Mock(returncode=0 if value else 128, stdout=(value or "") + "\n")
+        raise AssertionError(args)
+    return run
+
+
+class Snapshot(unittest.TestCase):
+    """The work snapshot committed in the checkout is read by default, with no network for the task lists."""
+
+    def run_snapshot(self, site: Site, folder: Path, *args: str, git=None, now: str = "2026-11-21T00:00:00+00:00"):
+        with mock.patch.object(next_task, "default_sources", DEFAULT_SOURCES), \
+                mock.patch.object(next_task, "SNAPSHOT_TASKS", folder / "tasks.jsonl"), \
+                mock.patch.object(next_task, "SNAPSHOT_GRAPH", folder / "graph-tasks.jsonl"), \
+                mock.patch.object(next_task, "git", git or fake_git()), \
+                mock.patch.object(next_task, "utc_now", return_value=datetime.fromisoformat(now)):
+            return run(site, *args, env=TOKEN)
+
+    def test_the_committed_snapshot_is_read_without_the_site(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            path = write_snapshot(folder)
+            site = Site()
+            code, out, err = self.run_snapshot(site, folder, "--json", "-n", "10", "--type", "all")
+        self.assertEqual((code, err), (0, ""))
+        self.assertFalse({next_task.TASKS, next_task.GRAPH_TASKS} & {url for url, _ in site.read})
+        result = json.loads(out)
+        self.assertEqual(result["tasks"], str(path))
+        self.assertEqual((result["commit"], result["commit_date"]), (TASKS["commit"], TASKS["commit_date"]))
+        self.assertEqual(result["snapshot"], {
+            "graph_tasks": str(folder / "graph-tasks.jsonl"), "built_at": HEADER["built_at"], "commit": TASKS["commit"],
+            "head": HEAD, "ancestor": True, "behind": 3, "changed": []})
+        # The same tasks are taken as from tasks.json, and a node carries its article id.
+        self.assertEqual(sorted(row["node_id"] for row in result["taken_by"]),
+                         ["Algebra/t3", "Algebra/t5", "Algebra/t6", "Algebra/t8"])
+        self.assertEqual(result["graph"]["to_expand"], 2)
+
+    def test_a_changed_tree_gives_one_note_with_the_commits_between(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            write_snapshot(folder)
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--type", "proof",
+                                               git=fake_git({"graph": "9" * 40, "Domains": "8" * 40}, behind=12))
+        self.assertEqual(code, 0)
+        self.assertEqual(err.splitlines(), [
+            "note: the work snapshot comes from cccccccccccc, 12 commits before HEAD; since then graph, Domains "
+            "changed. Pull requests merged since its commit are skipped as usual."])
+        self.assertEqual(json.loads(out)["snapshot"]["changed"], ["graph", "Domains"])
+
+    def test_strict_refuses_a_list_off_heads_history_or_a_day_old(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            write_snapshot(folder)
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--strict", "--type", "proof")
+            self.assertEqual((code, err), (0, ""))
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--strict", "--type", "proof",
+                                               git=fake_git(ancestor=False))
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn("--strict: the task list's commit cccccccccccc is not an ancestor of this checkout's HEAD",
+                          err)
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--strict", "--type", "proof",
+                                               now="2026-11-22T00:00:00+00:00")
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn("more than 24 hours ago", err)
+            # Without --strict, the same lists are read, with a note for the commit off HEAD's history.
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--type", "proof", git=fake_git(
+                {"graph": "9" * 40}, ancestor=False))
+            self.assertEqual(code, 0)
+            self.assertIn("not an ancestor of HEAD", err)
+
+    def test_a_checkout_without_a_snapshot_reads_the_sites_copies_with_a_note(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            site = Site()
+            code, out, err = self.run_snapshot(site, Path(name), "--json", "--type", "proof")
+        self.assertEqual(code, 0)
+        self.assertIn("note: this checkout has no work snapshot", err)
+        self.assertIn(next_task.TASKS, [url for url, _ in site.read])
+        self.assertNotIn("snapshot", json.loads(out))
+
+    def test_a_linked_snapshot_is_not_followed(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            outside, folder = Path(name) / "outside", Path(name) / "work"
+            outside.mkdir()
+            folder.mkdir()
+            write_snapshot(outside)
+            for linked in ("tasks.jsonl", "graph-tasks.jsonl"):
+                for each in ("tasks.jsonl", "graph-tasks.jsonl"):
+                    (folder / each).unlink(missing_ok=True)
+                    if each == linked:
+                        (folder / each).symlink_to(outside / each)
+                    else:
+                        (folder / each).write_bytes((outside / each).read_bytes())
+                site = Site()
+                code, out, err = self.run_snapshot(site, folder, "--json", "--type", "proof")
+                self.assertEqual(code, 0, linked)
+                self.assertIn(f"note: the work snapshot's {linked} is a symbolic link or in one", err)
+                self.assertIn(next_task.TASKS, [url for url, _ in site.read])
+                self.assertNotIn("snapshot", json.loads(out))
+            # A linked folder is not followed either.
+            linked_folder = Path(name) / "linked"
+            linked_folder.symlink_to(outside, target_is_directory=True)
+            site = Site()
+            code, out, err = self.run_snapshot(site, linked_folder, "--json", "--type", "proof")
+            self.assertEqual(code, 0)
+            self.assertIn("is a symbolic link or in one", err)
+            self.assertIn(next_task.TASKS, [url for url, _ in site.read])
+
+    def test_given_lists_override_the_snapshot_and_a_task_snapshot_brings_its_graph(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            other = folder / "other"
+            other.mkdir()
+            given = write_snapshot(other, nodes=[{"node_id": "Algebra/t10", "title": "Ten"}])
+            site = Site()
+            code, out, err = self.run_snapshot(site, folder, "--json", "--type", "graph", "--tasks", str(given))
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(json.loads(out)["snapshot"]["graph_tasks"], str(other / "graph-tasks.jsonl"))
+            self.assertEqual(json.loads(out)["graph"]["to_expand"], 1)
+            # --graph-tasks names the graph list, here the site's JSON copy, which the stub serves.
+            local = folder / "tasks.json"
+            local.write_text(json.dumps(TASKS))
+            site = graph_site()
+            code, out, err = self.run_snapshot(site, folder, "--json", "--type", "graph", "--tasks", str(local),
+                                               "--graph-tasks", next_task.GRAPH_TASKS)
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(json.loads(out)["graph"]["to_expand"], len(GRAPH["nodes"]))
+
+    def test_a_malformed_snapshot_stops_the_picker(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            path = write_snapshot(folder)
+            path.write_text(path.read_text() + "{not json\n")
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--type", "proof")
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn(f"{path}: line {len(ITEMS) + 2} is not one JSON record", err)
+            write_snapshot(folder)
+            (folder / "graph-tasks.jsonl").write_text(json.dumps({**HEADER, "kind": "tasks",
+                                                                  "autoform_schema": next_task.SCHEMA}) + "\n")
+            code, out, err = self.run_snapshot(Site(), folder, "--json", "--type", "graph")
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn("is a work snapshot, but not of the graph-tasks list", err)
+
+
+class HeldNodes(unittest.TestCase):
+    """A hold list names its pages by article id: a node to expand that one names is taken, as a task would be."""
+
+    def test_a_pull_request_naming_a_nodes_article_id_takes_it(self) -> None:
+        nodes = [dict(node("Algebra/held"), article_id="af_" + "e" * 24), dict(node("Algebra/free"),
+                                                                              article_id="af_" + "f" * 24)]
+        hold = pull(10721, "Hold", "Held pages:\n- Algebra (#123): af_" + "E" * 24 + "\n")
+        site = graph_site(dict(GRAPH, nodes=nodes), open_pages=([hold],))
+        code, out, err = run(site, "--json", "--type", "graph", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        graph = json.loads(out)["graph"]
+        self.assertEqual(graph["taken_by"], [{"node_id": "Algebra/held", "pull_requests": [10721]}])
+        self.assertEqual([item["node_id"] for item in graph["next"]], ["Algebra/free"])
+        self.assertEqual(graph["next"][0]["article_id"], "af_" + "f" * 24)
+        # An id that is no article id (one digit more) takes nothing.
+        self.assertEqual(next_task.graph_taken(nodes, [pull(1, body="af_" + "f" * 24 + "0")]), {})
+
+
+class Git(unittest.TestCase):
+    """git runs from a fixed path with a fixed environment, whatever the caller's environment holds."""
+
+    def test_git_runs_from_a_fixed_path_with_a_clean_environment(self) -> None:
+        done = mock.Mock(returncode=0, stdout="abc\n")
+        caller = {"PATH": "/tmp/elsewhere", "HOME": "/tmp/home", "GIT_DIR": "/tmp/other", "GIT_CONFIG_PARAMETERS":
+                  "'core.pager=x'", "GH_TOKEN": "secret"}
+        with mock.patch.dict(os.environ, caller, clear=True), \
+                mock.patch.object(next_task.subprocess, "run", return_value=done) as run_git:
+            self.assertEqual(next_task.git_value("rev-parse", "HEAD"), "abc")
+        argv, kwargs = run_git.call_args.args[0], run_git.call_args.kwargs
+        self.assertEqual(argv, ["/usr/bin/git", "-c", "core.useReplaceRefs=false", "-C", str(next_task.CHECKOUT),
+                                "rev-parse", "HEAD"])
+        self.assertEqual(kwargs["env"], {"PATH": "/usr/bin:/bin", "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1",
+                                         "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_NO_REPLACE_OBJECTS": "1",
+                                         "GIT_GRAFT_FILE": "/dev/null"})
+        self.assertFalse(kwargs.get("shell", False))
+        self.assertEqual(kwargs["timeout"], 120)
+        self.assertIs(kwargs["stdin"], next_task.subprocess.DEVNULL)
+
+    def test_git_that_cannot_run_or_times_out_gives_none(self) -> None:
+        for error in (FileNotFoundError(), next_task.subprocess.TimeoutExpired(["/usr/bin/git"], 120)):
+            with self.subTest(error=type(error).__name__), mock.patch.object(next_task.subprocess, "run",
+                                                                              side_effect=error):
+                self.assertIsNone(next_task.git("status"))
+                self.assertIsNone(next_task.git_value("rev-parse", "HEAD"))
 
 
 if __name__ == "__main__":

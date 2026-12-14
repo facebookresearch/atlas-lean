@@ -30,6 +30,15 @@ uses `autoform-work/v2`: the frontier and every item carry `open_statements`,
 and every item carries `assumes`, the open statements its proof rests on (empty
 under the strict policy), and `revision`.
 
+## Work nodes
+
+`work nodes` lists the pages still to break down, in node-id order: each page
+that is no container and whose derived state is `not_ready` (its annotation
+marks it not ready and nothing states or proves it), as the site's search index
+marks them. JSON uses `autoform-work-nodes/v1`: the graph `source_revision` and
+`items`, each with `node_id`, `article_id`, `title` and `article_path`. It reads
+the roadmap and its annotations only, so it needs no Lean build or rendered site.
+
 ## Work assumptions
 
 `work assumptions` prints the policy, an `open:` line per open statement with
