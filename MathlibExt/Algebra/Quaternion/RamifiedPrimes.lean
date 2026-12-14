@@ -132,11 +132,10 @@ This follows from `QuaternionAlgebra.nonempty_algEquiv_matrix_iff_hilbertSymbol_
 $\mathbb{Q}_p$ and `padicHilbertSymbol.eq_one_or_neg_one`.
 
 Source: [J. S. Milne, *Class Field Theory* (Chapter IV, Exercise 5.7(b), p. 144)][milne-cft-v4-03]
-(splitting
-of a quaternion algebra over a field of characteristic not two exactly when its norm form has a
-nontrivial zero), with the definition of $\Delta_{a,b}$ in B. Poonen, "Characterizing integers among
-rational numbers with a universal-existential formula", Amer. J. Math. 131 (2009), 675–682, §2,
-p. 2 of the author's version with the corrections of April 15, 2019. -/
+(splitting of a quaternion algebra over a field of characteristic not two exactly when its norm
+form has a nontrivial zero), with the definition of $\Delta_{a,b}$ in B. Poonen, "Characterizing
+integers among rational numbers with a universal-existential formula", Amer. J. Math. 131 (2009),
+675–682, §2, p. 2 of the author's version with the corrections of April 15, 2019. -/
 theorem mem_quaternionRamifiedPrimes_iff (a b : ℚˣ) (p : Nat.Primes) :
     p ∈ quaternionRamifiedPrimes a b ↔
       (haveI : Fact (p : ℕ).Prime := ⟨p.prop⟩
