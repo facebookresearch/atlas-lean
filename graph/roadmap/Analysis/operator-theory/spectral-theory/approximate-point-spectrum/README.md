@@ -7,5 +7,6 @@
 - [Approximate eigenvalues lie in the spectrum](mem-spectrum-of-is-approximate-eigenvalu.md)
 - [Spectrum of a normal operator equals its approximate point spectrum](mem-spectrum-iff-is-approximate-eigenval.md)
 - [Weyl's criterion for self-adjoint operators](mem-spectrum-iff-is-approximate-eigenval-2.md)
+- [A bounded non-square-integrable solution on one tail detects essential spectrum](a-bounded-solution-on-one-tail-gives-essential-spectrum.md)
 - [Eigenvalues are approximate eigenvalues](is-approximate-eigenvalue-of-has-eigenva.md)
 - [Normal operator with trivial kernel has dense range](dense-range-of-is-star-normal-of-ker-eq.md)

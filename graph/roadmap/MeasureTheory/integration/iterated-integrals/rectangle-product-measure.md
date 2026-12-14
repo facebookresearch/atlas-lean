@@ -4,5 +4,6 @@ Let $\mu$ be a measure on a measurable space $X$, and let $\nu$ be an s-finite m
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §5A, Example 5.26, p. 127, for measurable factors and σ-finite measures; Mathlib states the unrestricted-set formula.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
+- [Mathlib, `MeasureTheory.Measure.prod_apply`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Prod.lean#L229-L232) gives the vertical-section formula for measurable sets.
 - [Mathlib, `MeasureTheory.Measure.prod_prod`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Prod.lean#L234-L238).
