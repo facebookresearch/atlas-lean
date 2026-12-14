@@ -11,15 +11,13 @@ The theorem uses no extra set-theoretic assumption. The earlier result under $V=
 
 ## Proof depends on
 
+- [Minsky machine runs are definable in MSO+U on infinite words](minsky-machine-runs-definable-in-mso-u.md)
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
-## Expansion
+## Proof sketch
 
-Start with a two-counter machine with designated initial and final states. The question is whether there exists a **finite** accepting run starting from the initial state with both counters zero; rather than assuming a bound on the counters or the run length, the reduction encodes them in a word.
-
-Lemma 3.2 effectively produces a formula defining a language over $\{1,2,3,4\}$. Its words have infinitely many occurrences of $1$. In the tree sequence encoded by such a word the depth-3 degrees tend to infinity, and all but finitely many depth-1 nodes have a common degree $d$. For each $1\le i\le d$, all but finitely many depth-2 nodes that are $i$th children have a common degree $n_i$. Consecutive pairs in $n_1-1,\ldots,n_d-1$ encode the two counters in successive configurations of an accepting run. Subtracting one matters: a depth-2 node cannot have degree zero. Lemmas 2.1–2.2 and 3.1 let the logic compare the relevant degrees through boundedness, without adding arithmetic to the signature.
-
-The language is nonempty if and only if the machine has an accepting run. Thus a decision procedure for the theory would decide the machine problem.
+The formula of the second page is satisfiable if and only if the machine has an accepting run, and its satisfiability on infinite words over $\{1, 2, 3, 4\}$ is the truth in $(\mathbb N, \le)$ of the sentence that quantifies existentially over sets coding the labels and then states the formula; so a decision procedure for the theory would decide whether a two-counter machine has an accepting run.
 
 ## Sources
 
