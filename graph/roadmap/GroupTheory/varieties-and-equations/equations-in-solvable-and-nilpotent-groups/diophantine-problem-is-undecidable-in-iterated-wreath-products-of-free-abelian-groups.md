@@ -12,6 +12,8 @@ For groups $A$ and $B$, let $B \wr A$ be the restricted wreath product $\big(\bi
 
 The case $m = n = 1$ of clause 1 is the undecidability of [systems of equations in $\mathbb{Z} \wr \mathbb{Z}$](systems-of-equations-undecidable-z-wr-z.md), first proved by Myasnikov and Romanovskii (stated as the undecidability of the universal theory with constants) and also by Dong, with a different argument. The source recalls that the full first-order theory of a finitely generated solvable group is decidable exactly when the group is virtually abelian (Ershov, Romanovskii, Noskov); the Diophantine problem concerns only finite systems of equations with constants.
 
+Clause 1 is [its own page](diophantine-problem-in-z-m-wr-z-n-is-undecidable.md) and clause 3 is on [the page on wreath products with abelian or finite base](diophantine-problem-in-wreath-products-with-abelian-or-finite-base.md); clause 2 follows from them by induction on $k$, since $\mathrm{IWP}_R(A_k, \dots, A_1) = A_k \wr \mathrm{IWP}_R(A_{k-1}, \dots, A_1)$ with $A_k$ abelian (proof of Theorem 4.3).
+
 ## Depends on
 
 - [Group](../../group-basics/group.md)
@@ -21,11 +23,8 @@ The case $m = n = 1$ of clause 1 is the undecidability of [systems of equations 
 
 ## Proof depends on
 
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-
-## Expansion
-
-For $G = \mathbb{Z}^m \wr \mathbb{Z}^n$ the source shows that several subgroups are definable by equations and that, for every polynomial $f$ with integer coefficients, the solutions of $f = 0$ in integers can be expressed by a finite system of equations in $G$ (Theorem 4.1); thus the ring $\mathbb{Z}$ is interpretable in $G$ by Diophantine formulas with coefficients (Corollary 3), and the Diophantine problem in $\mathbb{Z}$, undecidable by the Davis–Putnam–Robinson–Matiyasevich theorem, reduces to that of $G$. Clause 3 holds because the normal closure $N$ of $K$ in $K \wr H$ is the centralizer of a nontrivial element of $K$ when $K$ is abelian, hence definable by equations, so $H \cong (K \wr H)/N$ is interpretable by equations; clause 2 then follows from clause 1 by induction on $k$. The reduction from e-interpretability to the Diophantine problem is a lemma of Garreta, Miasnikov and Ovchinnikov quoted by the source; a complete expansion links it.
+- [The Diophantine problem in Z^m wr Z^n is undecidable](diophantine-problem-in-z-m-wr-z-n-is-undecidable.md)
+- [The Diophantine problem passes to wreath products with abelian or finite base](diophantine-problem-in-wreath-products-with-abelian-or-finite-base.md)
 
 ## Sources
 
