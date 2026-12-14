@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Domains.Economics.Consumer.DemandUniqueness
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Normed.Module.Basic
 
@@ -16,11 +17,11 @@ public import Mathlib.Analysis.Normed.Module.Basic
 Acemoglu and Azar's static model of endogenous production networks. Each of `n` industries
 chooses a set of suppliers `S`, which determines the productivity `A i S` of the technology it
 uses, and produces from labor and the goods of its suppliers. Industries bear ad valorem
-distortions `μ i`, of which a fraction `λ i` of the revenue is rebated to a representative
-household that supplies one unit of labor. With the wage as numeraire, prices equal distorted unit
-costs, each industry chooses the supplier set of least unit cost, and an equilibrium also requires
-household utility maximization, cost minimization and market clearing. The supplier sets of an
-equilibrium form the equilibrium production network.
+distortions `μ i`, of which a fraction `λ i` (`rebate i`) of the revenue is rebated to a
+representative household that supplies one unit of labor. With the wage as numeraire, prices equal
+distorted unit costs, each industry chooses the supplier set of least unit cost, and an equilibrium
+also requires household utility maximization, cost minimization and market clearing. The supplier
+sets of an equilibrium form the equilibrium production network.
 
 ## Main definitions
 
@@ -47,7 +48,7 @@ technology productivity `a`, labor `L` and intermediate inputs `X` (`X j` of the
 `j`) produces `F i S a L X`; the technology that uses the inputs in `S` has productivity `A i S`.
 The representative household has utility `u` over consumption vectors. Industry `i` bears a
 distortion `μ i ≥ 0`, an ad valorem wedge on its marginal cost, and a fraction `rebate i ∈ [0, 1]`
-of the revenue it generates is rebated to the household.
+of the revenue its distortion generates is rebated to the household.
 
 Source: [D. Acemoglu and P. D. Azar, *Endogenous Production Networks*
 (§2.1)][acemoglu2020endogenous]. -/
@@ -78,7 +79,8 @@ def IsInputBundle (S : Finset (Fin n)) (L : ℝ) (X : Fin n → ℝ) : Prop :=
   0 ≤ L ∧ (∀ j, 0 ≤ X j) ∧ ∀ j ∉ S, X j = 0
 
 /-- An input bundle for the supplier set `S` is positive when it has positive labor and a positive
-input from every industry in `S`.
+input from every industry in `S`. The source writes `X_i > 0`; it is read here as a positive input
+from every supplier.
 
 Source: [D. Acemoglu and P. D. Azar, *Endogenous Production Networks*
 (§2.1, Assumption 1)][acemoglu2020endogenous]. -/
@@ -89,21 +91,20 @@ def IsPositiveBundle (S : Finset (Fin n)) (L : ℝ) (X : Fin n → ℝ) : Prop :
 supplier set `S`, the technology `F i S` does not depend on the inputs of industries outside `S`;
 for each productivity it is strictly quasi-concave in the input bundle, on positive bundles; it has
 constant returns to scale in the input bundle; it is increasing in productivity, labor and inputs
-together and continuous in them; and it is strictly increasing in productivity at positive bundles.
-Labor is essential, `F i S a 0 X = 0`, and the productivity of using no inputs, `A i ∅`, is
-positive in every coordinate. The source states strict quasi-concavity without a domain; on input
-bundles without labor, where labor essentiality makes the technology vanish, it cannot hold, so it
-is required here on positive bundles.
+together and continuous in them; and it is strictly increasing in productivity at positive bundles,
+productivities being ordered coordinatewise, with `a < a'` when `a ≤ a'` and `a ≠ a'`. Labor is
+essential, `F i S a 0 X = 0`, and the productivity of using no inputs, `A i ∅`, is positive in the
+source's vector order: nonnegative, with a positive coordinate. The source states strict
+quasi-concavity without a domain; on input bundles without labor, where labor essentiality makes
+the technology vanish, it cannot hold, so it is required here on positive bundles.
 
 Source: [D. Acemoglu and P. D. Azar, *Endogenous Production Networks*
 (§2.1, Assumption 1)][acemoglu2020endogenous]. -/
 def Assumption1 (E : Economy n ℓ) : Prop :=
   ∀ i S,
     (∀ a L X X', (∀ j ∈ S, X j = X' j) → E.F i S a L X = E.F i S a L X') ∧
-    (∀ a L X L' X', IsPositiveBundle S L X → IsPositiveBundle S L' X' → (L, X) ≠ (L', X') →
-      ∀ t ∈ Set.Ioo (0 : ℝ) 1,
-        min (E.F i S a L X) (E.F i S a L' X') <
-          E.F i S a (t * L + (1 - t) * L') (t • X + (1 - t) • X')) ∧
+    (∀ a, MathlibExt.Economics.Consumer.StrictQuasiconcaveOn
+      {p : ℝ × (Fin n → ℝ) | IsPositiveBundle S p.1 p.2} fun p => E.F i S a p.1 p.2) ∧
     (∀ a L X, IsInputBundle S L X → ∀ t : ℝ, 0 < t →
       E.F i S a (t * L) (t • X) = t * E.F i S a L X) ∧
     (∀ a a' L L' X X', IsInputBundle S L X → IsInputBundle S L' X' → a ≤ a' → L ≤ L' → X ≤ X' →
@@ -112,21 +113,14 @@ def Assumption1 (E : Economy n ℓ) : Prop :=
       {p | IsInputBundle S p.2.1 p.2.2} ∧
     (∀ a a' L X, IsPositiveBundle S L X → a < a' → E.F i S a L X < E.F i S a' L X) ∧
     (∀ a X, E.F i S a 0 X = 0) ∧
-    ∀ k, 0 < E.A i ∅ k
-
-/-- The consumption vector `C` maximizes the utility `u` over nonnegative consumption vectors that
-cost at most `I` at the prices `P`, and is itself such a vector.
-
-Source: [D. Acemoglu and P. D. Azar, *Endogenous Production Networks*
-(§2.1, (1)–(2))][acemoglu2020endogenous]. -/
-def IsDemand (u : (Fin n → ℝ) → ℝ) (P : Fin n → ℝ) (I : ℝ) (C : Fin n → ℝ) : Prop :=
-  (∀ i, 0 ≤ C i) ∧ ∑ i, P i * C i ≤ I ∧
-    ∀ C' : Fin n → ℝ, (∀ i, 0 ≤ C' i) → ∑ i, P i * C' i ≤ I → u C' ≤ u C
+    0 < E.A i ∅
 
 /-- Assumption 2 of the source on the utility `u` of an economy: `u` is continuous on the
 nonnegative consumption vectors, differentiable at the positive ones, increasing and strictly
 quasi-concave on the nonnegative ones, and all goods are normal: at positive prices, a utility
-maximizing consumption vector at a larger income is at least as large in every good.
+maximizing nonnegative consumption vector within a larger budget is at least as large in every
+good. The source states differentiability without a domain; it is required here at positive
+vectors.
 
 Source: [D. Acemoglu and P. D. Azar, *Endogenous Production Networks*
 (§2.1, Assumption 2)][acemoglu2020endogenous]. -/
@@ -134,15 +128,15 @@ def Assumption2 (E : Economy n ℓ) : Prop :=
   ContinuousOn E.u {C | ∀ i, 0 ≤ C i} ∧
     DifferentiableOn ℝ E.u {C | ∀ i, 0 < C i} ∧
     (∀ C C' : Fin n → ℝ, (∀ i, 0 ≤ C i) → C ≤ C' → E.u C ≤ E.u C') ∧
-    (∀ C C' : Fin n → ℝ, (∀ i, 0 ≤ C i) → (∀ i, 0 ≤ C' i) → C ≠ C' → ∀ t ∈ Set.Ioo (0 : ℝ) 1,
-      min (E.u C) (E.u C') < E.u (t • C + (1 - t) • C')) ∧
+    MathlibExt.Economics.Consumer.StrictQuasiconcaveOn {C | ∀ i, 0 ≤ C i} E.u ∧
     ∀ (P : Fin n → ℝ) (I I' : ℝ) (C C' : Fin n → ℝ), (∀ i, 0 < P i) → I ≤ I' →
-      IsDemand E.u P I C → IsDemand E.u P I' C' → C ≤ C'
+      MathlibExt.Economics.Consumer.IsMarshallianDemand E.u {C | ∀ i, 0 ≤ C i} P I C →
+      MathlibExt.Economics.Consumer.IsMarshallianDemand E.u {C | ∀ i, 0 ≤ C i} P I' C' → C ≤ C'
 
 /-- The unit cost `K i S a P` of industry `i` with supplier set `S`, productivity `a` and prices
-`P` (the wage being `1`): the least cost `L + ∑ j ∈ S, P j * X j` of an input bundle for `S` that
-produces one unit of output with the technology `F i S a`. It is `0` when no bundle produces one
-unit.
+`P` (the wage being `1`): the infimum of the costs `L + ∑ j ∈ S, P j * X j` of the input bundles
+for `S` that produce one unit of output with the technology `F i S a`; by convention `0` when no
+bundle produces one unit or the costs are unbounded below.
 
 Source: [D. Acemoglu and P. D. Azar, *Endogenous Production Networks*
 (§2.2, (3))][acemoglu2020endogenous]. -/
@@ -156,10 +150,13 @@ intermediate inputs `X` (`X i j` of good `j` used by industry `i`) and outputs `
 
 1. (contestability) the price of each industry is its distortion factor `1 + μ i` times its unit
    cost with its chosen suppliers and their productivity;
-2. (consumer maximization) `C` maximizes utility subject to the budget `1 + ∑ i, Λ i`, where
+2. (consumer maximization) `C` maximizes utility over nonnegative consumption vectors subject to
+   the budget `1 + ∑ i, Λ i`, where
    `Λ i = rebate i * (μ i / (1 + μ i)) * P i * Y i` is the rebated revenue from distortions;
 3. (cost minimization) each `(L i, X i)` is an input bundle for `S i` of least cost among those
-   producing `Y i`, and `S i` minimizes the unit cost over all supplier sets;
+   producing `Y i`, and `S i` minimizes the unit cost over all supplier sets (Definition 1 says a
+   solution to the one-unit problem (3); following the page, it is read here scaled to output
+   `Y i`);
 4. (market clearing) `C i + ∑ j, X j i = (1 - (1 - rebate i) * (μ i / (1 + μ i))) * Y i` for each
    good, `Y i = F i (S i) (A i (S i)) (L i) (X i)`, and labor sums to `1`.
 
@@ -171,7 +168,8 @@ structure IsEquilibrium (E : Economy n ℓ) (P : Fin n → ℝ) (S : Fin n → F
     (C L : Fin n → ℝ) (X : Fin n → Fin n → ℝ) (Y : Fin n → ℝ) : Prop where
   price_pos : ∀ i, 0 < P i
   contestability : ∀ i, P i = (1 + E.μ i) * E.unitCost i (S i) (E.A i (S i)) P
-  consumer : IsDemand E.u P (1 + ∑ i, E.rebate i * (E.μ i / (1 + E.μ i)) * P i * Y i) C
+  consumer : MathlibExt.Economics.Consumer.IsMarshallianDemand E.u {C | ∀ i, 0 ≤ C i} P
+    (1 + ∑ i, E.rebate i * (E.μ i / (1 + E.μ i)) * P i * Y i) C
   inputBundle : ∀ i, IsInputBundle (S i) (L i) (X i)
   costMin : ∀ i L' X', IsInputBundle (S i) L' X' → E.F i (S i) (E.A i (S i)) L' X' = Y i →
     L i + ∑ j ∈ S i, P j * X i j ≤ L' + ∑ j ∈ S i, P j * X' j
