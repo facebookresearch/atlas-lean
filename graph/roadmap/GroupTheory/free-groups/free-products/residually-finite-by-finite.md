@@ -1,6 +1,6 @@
 # (Residually finite)-by-finite groups are residually finite
 
-If $\mathcal{A}$ and $\mathcal{B}$ are two properties of groups, then a group $G$ is $\mathcal{A}$-by-$\mathcal{B}$ if it admits a normal subgroup $N$ satisfying $\mathcal{A}$ such that the quotient group $G/N$ satisfies $\mathcal{B}$ (Introduction). A group is therefore (residually finite)-by-finite when it has a normal residually finite subgroup $N$ with $G/N$ finite. Let $G$ be such a group. Then $G$ is residually finite: for every $g \ne 1$ there is a homomorphism from $G$ to a finite group whose value at $g$ is not the identity. The hypotheses allow the degenerate cases $N = G$ and $N = \{1\}$.
+If $\mathcal{A}$ and $\mathcal{B}$ are two properties of groups, then a group $G$ is $\mathcal{A}$-by-$\mathcal{B}$ if it admits a normal subgroup $N$ satisfying $\mathcal{A}$ such that the quotient group $G/N$ satisfies $\mathcal{B}$ (Introduction). A group is therefore (residually finite)-by-finite when it has a normal [residually finite](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md) subgroup $N$ with $G/N$ finite. Let $G$ be such a group. Then $G$ is residually finite: for every $g \ne 1$ there is a homomorphism from $G$ to a finite group whose value at $g$ is not the identity. The hypotheses allow the degenerate cases $N = G$ and $N = \{1\}$.
 
 ## Depends on
 
