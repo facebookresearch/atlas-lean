@@ -9,7 +9,7 @@ $$
 
 ## Depends on
 
-- [Complex distributions on an open set](complex-distributions-on-an-open-set.md)
+- [Complex Distribution](../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/complex-distribution.md): take $E=\mathbb R^n$. Sequential continuity on tests means convergence to zero on tests supported in one compact $K\Subset U$ whose derivatives of every order converge uniformly to zero.
 - [Formal transpose of a differential operator with smooth coefficients](formal-transpose-of-a-smooth-coefficient-differential-operator.md)
 - [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the smoothness and compact-support conditions on the real and imaginary parts of a complex test function.
 
@@ -19,4 +19,4 @@ Attach the extension by duality when the transpose acts sequentially continuousl
 
 ## Sources
 
-- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=37), December 1, 2026, Chapter 3, opening duality formula and its application to smooth-coefficient operators, p. 37; §7.3, Remark 7.17 and (7.24), p. 85 (extension when the transpose preserves tests); §9.1.1, Definition 9.1 and (9.1)–(9.3), p. 97 (mapping properties and transpose).
+- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=37), December 1, 2026, §§2.1–2.2.1, pp. 27–30 (complex tests and sequential continuity); Chapter 3, opening duality formula and its application to smooth-coefficient operators, p. 37; §7.3, Remark 7.17 and (7.24), p. 85 (extension when the transpose preserves tests); §9.1.1, Definition 9.1 and (9.1)–(9.3), p. 97 (mapping properties and transpose).

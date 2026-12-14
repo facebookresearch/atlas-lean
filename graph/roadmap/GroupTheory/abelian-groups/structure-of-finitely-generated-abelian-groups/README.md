@@ -1,5 +1,6 @@
 # Structure of finitely generated abelian groups
 
+- [Element orders and cyclic factors in finite products](element-orders-and-cyclic-factors/README.md)
 - [Uniqueness of elementary divisors](elementary-divisors-unique.md)
 - [Torsion subgroup of a finitely generated abelian group is finitely generated](fg-torsion.md)
 - [Torsion subgroup of a finitely generated abelian group is finite](finite-torsion-of-fg.md)
