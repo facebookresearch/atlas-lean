@@ -28,7 +28,7 @@ None.
 
 ## Related topics
 
-- [Jacobi and Gauss–Seidel iteration matrices](../stationary-iterative-methods/jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Jacobi iteration](../stationary-iterative-methods/jacobi-and-gauss-seidel-iteration-matrices.md)
 
 ## Sources
 

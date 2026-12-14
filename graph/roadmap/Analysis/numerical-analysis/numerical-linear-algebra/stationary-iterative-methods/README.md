@@ -12,7 +12,8 @@ A splitting $A = M - N$ turns $Ax = b$ into the fixed-point iteration $x_{k+1} =
 
 ## Jacobi and Gauss–Seidel
 
-- [Jacobi and Gauss–Seidel iterations](jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Jacobi iteration](jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Gauss–Seidel iteration](gauss-seidel-iteration.md)
 - [Gauss–Seidel converges for strictly diagonally dominant matrices](gauss-seidel-converges-for-strictly-diagonally-dominant-matrices.md)
 - [Irreducible matrix](irreducible-matrix.md)
 - [Eigenvalues on the boundary of the Gershgorin region](taussky-boundary-theorem.md)

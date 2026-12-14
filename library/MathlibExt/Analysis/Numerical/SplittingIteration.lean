@@ -116,6 +116,13 @@ lemma isUnit_det_jacobiPreconditioner (hA : ∀ i, A i i ≠ 0) :
   rw [isUnit_iff_ne_zero, det_diagonal]
   exact Finset.prod_ne_zero_iff.mpr fun i _ ↦ hA i
 
+/-- **Jacobi iteration.** The step for `A x = b` is `splittingStep D (D - A) b x`,
+where `D = diagonal A.diag`. Thus it sends `x` to `(D⁻¹ * (D - A)).mulVec x + (D⁻¹).mulVec b`.
+There is no nonsingularity hypothesis: Mathlib's matrix inverse is zero for singular `D`,
+so the step is then the zero vector, not a componentwise Jacobi sweep.
+
+Source: [Y. Saad, *Iterative Methods for Sparse Linear Systems*
+(2nd ed., §4.1, (4.4)–(4.5), pp. 106–107; §4.1.2, (4.21)–(4.24), p. 113)][saad2003iterative]. -/
 noncomputable def jacobiStep (A : Matrix ι ι 𝕜) (b x : ι → 𝕜) : ι → 𝕜 :=
   splittingStep (diagonal A.diag) (diagonal A.diag - A) b x
 
@@ -159,6 +166,14 @@ lemma isUnit_det_gaussSeidelPreconditioner (hA : ∀ i, A i i ≠ 0) :
     IsUnit A.gaussSeidelPreconditioner.det :=
   isUnit_det_diagonal_add_strictLowerPart A hA
 
+/-- **Gauss–Seidel iteration.** The step for `A x = b` is `splittingStep M (M - A) b x`,
+where `M = diagonal A.diag + A.strictLowerPart = D - E` in the convention `A = D - E - F`.
+The strict lower part retains `A i j` when `j < i`, so the step depends on the order on `ι`.
+There is no nonsingularity hypothesis: Mathlib's matrix inverse is zero for singular `M`,
+so the step is then the zero vector, not a componentwise Gauss–Seidel sweep.
+
+Source: [Y. Saad, *Iterative Methods for Sparse Linear Systems*
+(2nd ed., §4.1, (4.6)–(4.8), p. 107; §4.1.2, (4.21)–(4.23), (4.25), p. 113)][saad2003iterative]. -/
 noncomputable def gaussSeidelStep (A : Matrix ι ι 𝕜) (b x : ι → 𝕜) : ι → 𝕜 :=
   splittingStep A.gaussSeidelPreconditioner (A.gaussSeidelPreconditioner - A) b x
 

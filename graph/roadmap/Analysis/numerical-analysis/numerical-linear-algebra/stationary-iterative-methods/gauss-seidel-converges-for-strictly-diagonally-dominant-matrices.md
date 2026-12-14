@@ -1,6 +1,6 @@
 # Gauss–Seidel converges for strictly diagonally dominant matrices
 
-Let $A$ be an $n \times n$ real or complex matrix that is strictly row diagonally dominant, $|a_{ii}| > \sum_{j \ne i} |a_{ij}|$ for every $i$. Then the [Jacobi and Gauss–Seidel iteration matrices](jacobi-and-gauss-seidel-iteration-matrices.md) satisfy
+Let $A$ be an $n \times n$ real or complex matrix that is strictly row diagonally dominant, $|a_{ii}| > \sum_{j \ne i} |a_{ij}|$ for every $i$. Then the [Jacobi](jacobi-and-gauss-seidel-iteration-matrices.md) and [Gauss–Seidel](gauss-seidel-iteration.md) iteration matrices satisfy
 
 $$\|G_{GS}\|_\infty \le \|G_J\|_\infty < 1,$$
 
@@ -10,7 +10,8 @@ Here $\|G_J\|_\infty = \max_i \sum_{j \ne i} |a_{ij}|/|a_{ii}|$; the convergence
 
 ## Depends on
 
-- [Jacobi and Gauss–Seidel iterations](jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Jacobi iteration](jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Gauss–Seidel iteration](gauss-seidel-iteration.md)
 
 ## Proof depends on
 
