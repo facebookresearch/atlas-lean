@@ -1,12 +1,12 @@
 # Quasi-finite algebras over Henselian local rings
 
-Let $R$ be a commutative Henselian local ring with maximal ideal $\mathfrak m$ and residue field $k=R/\mathfrak m$. For every quasi-finite $R$-algebra $S$, including $S=0$, there exist $R$-algebras $A$ and $B$ and an $R$-algebra isomorphism
+Let $R$ be a commutative [Henselian local ring](henselian-local-ring.md) with maximal ideal $\mathfrak m$ and [residue field](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) $k=R/\mathfrak m$. For every quasi-finite $R$-algebra $S$ there exist $R$-algebras $A$ and $B$ and an $R$-algebra isomorphism
 
 $$
 S\cong A\times B
 $$
 
-such that $A$ is finite over $R$ and $B\otimes_R k=0$, where $0$ denotes the zero ring. Either factor is allowed to be the zero ring.
+such that $A$ is [finite](../../modules/finitely-generated-module.md) over $R$ and $B\otimes_R k=0$.
 
 ## Depends on
 

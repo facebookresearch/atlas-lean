@@ -1,6 +1,6 @@
 # Finite flat modules over local rings are finite free
 
-Let $R$ be a commutative local ring and let $M$ be a finitely generated flat $R$-module. Then there is an integer $r\geq0$ and an $R$-module isomorphism $M\cong R^r$. The statement includes $M=0$ and permits $r=0$.
+Let $R$ be a commutative [local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md) and let $M$ be a [finitely generated](../../modules/finitely-generated-module.md) flat $R$-module. Then there is an integer $r\geq0$ and an $R$-module isomorphism $M\cong R^r$.
 
 ## Depends on
 
