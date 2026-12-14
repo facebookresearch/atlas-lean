@@ -19,14 +19,14 @@ Here harmonic means that $u$ is $C^2$ and $\Delta u=0$ on the punctured space.
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
-- [Real power of a real number](../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Real logarithm](../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Proof depends on
 
+- [Product rule for the diffusion term](../../ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/deriv-mul-deriv.md): take $D(r)=r^{n-1}$ and $v=F$ in the one-variable product rule.
+- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md): a vanishing derivative makes $r^{n-1}F'(r)$ constant on positive radii.
 - [Euclidean Laplacian in terms of the radial profile](laplacian-in-terms-of-the-radial-profile.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): the derivative of the logarithm on the positive real axis.
 - [Integral affine reciprocal](../../real-functions/integration/definite-integrals-of-elementary-functions/integral-affine-reciprocal.md): integration of $1/r$ on positive radii.
 - [Derivatives and integrals of power laws](../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md)
 
