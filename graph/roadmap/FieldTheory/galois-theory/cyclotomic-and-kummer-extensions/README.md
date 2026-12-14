@@ -10,7 +10,7 @@ The classification of abelian extensions of exponent dividing $n$ is
 [Gauss–Wantzel theorem on constructible polygons](../gauss-wantzel-theorem-on-constructible-polygons/README.md), and the arithmetic of
 cyclotomic fields under [Cyclotomic fields](../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/README.md).
 
-- [Cyclotomic polynomial](cyclotomic-polynomial.md)
+- [Modified cyclotomic polynomial over an integral domain](cyclotomic-polynomial.md)
 - [Monic factors of a monic integer polynomial have integer coefficients](monic-factors-of-monic-integer-polynomials.md)
 - [$X^n - 1$ is the product of the cyclotomic polynomials $\Phi_d$ over the divisors $d$ of $n$](x-pow-sub-one-eq-prod-cyclotomic.md)
 - [The cyclotomic polynomial $\Phi_n$ is monic of degree $\varphi(n)$ with integer coefficients](cyclotomic-polynomial-monic-integer-coefficients.md)
