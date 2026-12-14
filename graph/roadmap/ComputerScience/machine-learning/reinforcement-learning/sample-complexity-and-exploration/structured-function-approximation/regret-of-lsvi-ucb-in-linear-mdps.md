@@ -26,9 +26,11 @@ The theorem is printed (Jin et al., Theorem 3.1) under the total-mass normalizat
 
 - [Linear MDP](linear-mdp.md)
 - [LSVI-UCB](lsvi-ucb.md)
+- [Running time and memory of LSVI-UCB](../run-t-spec.md)
 
 ## Proof depends on
 
+- [Ridge estimates and optimistic values in the sweep of LSVI-UCB](../sweep-spec.md)
 - [Action values are linear in a linear MDP](action-values-are-linear-in-a-linear-mdp.md)
 - [Uniform self-normalized bound over a value-function class](uniform-self-normalized-bound-over-a-value-class.md)
 - [Elliptical potential lemma](../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
