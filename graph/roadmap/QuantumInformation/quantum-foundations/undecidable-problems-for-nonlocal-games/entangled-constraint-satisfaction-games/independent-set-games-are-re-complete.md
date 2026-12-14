@@ -1,29 +1,39 @@
 # Independent set games with entangled players are RE-complete
 
-There are a constant $s < 1$ and a number $t$ of questions such that deciding whether a succinctly presented $t$-independent set game has quantum value 1 or less than $s$ is RE-complete, although its classical counterpart is decidable in polynomial time.
+For a succinctly presented family $C=\{\mathcal G_n\}_n$ of nonlocal games with nonempty finite answer sets and a constant $0<s<1$, the $(1,s)$-gap$^*$ problem asks, given a game $\mathcal G_n\in C$ (presented by its index $n$), whether
 
-**Independent set games.** For a finite simple graph $X$ with vertex set $\mathcal V(X)$ and a positive integer $t$, the *$t$-independent set game* for $X$ has question set $[t]$ for both players, answer set $\mathcal V(X)$, and predicate $V(i, j; u, v) = 1$ iff $u = v$ when $i = j$, and $u, v$ are distinct non-adjacent vertices when $i \neq j$. Its question distribution is either uniform on $[t] \times [t]$ or the diagonally weighted distribution $\pi_d(i, j) = \frac{1}{2t}\delta_{i,j} + \frac{1}{2t^2}$. The players try to convince the referee that $X$ has an independent set of size $t$. For a family $C$ of games and $0 < s \leq 1$, the *$(1, s)$-gap$^*$ problem* for $C$ asks, given a game $\mathcal G \in C$, whether its [entangled (quantum) value](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md) satisfies $\omega^*(\mathcal G) = 1$ or $\omega^*(\mathcal G) < s$, under the promise that one holds. A family of games is *succinctly presented* if Turing machines running in time polynomial in the family parameter sample the questions and evaluate the predicate.
+$$
+\omega^*(\mathcal G_n)=1
+\qquad\text{or}\qquad
+\omega^*(\mathcal G_n)<s,
+$$
 
-**Theorem (Mančinska, Spaas, Spirig and Vernooij).** There exist a constant $0 < s < 1$, a positive integer $t$, and a succinctly presented family $C$ of $t$-independent set games such that the $(1, s)$-gap$^*$ problem for $C$ is RE-complete (Corollary B of arXiv:2505.05253v2).
+under the promise that one of these conditions holds. The quantum value $\omega^*(\mathcal G)$ is the supremum of winning probabilities over finite-dimensional entangled strategies. The class $\mathrm{RE}$ consists of the recursively enumerable languages. A family $C=\{\mathcal G_n\}_n$ is succinctly presented when the question and answer sizes of $\mathcal G_n$ grow polynomially in $n$ and Turing machines running in time polynomial in $n$, on input $n$, sample a question pair according to the distribution of $\mathcal G_n$ and, on input $n$ and a question and answer pair, evaluate the acceptance predicate of $\mathcal G_n$.
 
-According to the source, an exponential-time reduction then shows that for this $s$ the $(1, s)$-gap$^*$ problem is undecidable for explicitly given $t$-independent set games, whereas for each fixed $t$ the classical question whether $X$ has an independent set of size $t$ is decidable in polynomial time.
+There exist a constant $0<s<1$, a positive integer $t$, and a succinctly presented family $C=\{\mathcal G_n\}_n$ of $t$-independent set games such that the $(1,s)$-gap$^*$ problem for $C$ is $\mathrm{RE}$-complete.
+
+Here a $t$-independent set game has question set $[t]=\{1,\ldots,t\}$ and graph vertices as answers, with predicate and question distributions as defined in [Independent set games](independent-set-games.md). The parameter $t=0$ is excluded. The equality $\omega^*(\mathcal G)=1$ is an assertion about a supremum and does not assert the existence of a perfect strategy.
 
 ## Depends on
 
+- [Two-prover one-round game and its value](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 - [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Independent set games](independent-set-games.md)
 - [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
+- [Gap preservation for independent set games](gap-preservation-for-independent-set-games.md)
+- [Constant-question synchronous games are RE-complete](constant-question-synchronous-games-are-re-complete.md)
 - [The halting problem reduces to the entangled value gap problem](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/halting-problem-reduces-to-entangled-value-gap.md)
 - [MIP* is contained in RE](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/mip-star-is-contained-in-re.md)
+- The source's check that the construction of Theorem A is a reduction between gap problems in the sense of its Definition 2.15 (Section 5), from which Corollary B follows.
 
 ## Expansion
 
-The main step (Theorem A of the source) is a gap-preserving reduction: for a synchronous game $\mathcal G$ with uniform question distribution and $t$ questions, take the $t$-independent set game of its game graph $X(\mathcal G)$, whose vertices are question–answer pairs $(q, a)$, adjacent when the predicate rejects the pair of answers. If $\omega^*(\mathcal G) = 1$ then the new game has value 1, and if $\omega^*(\mathcal G) < 1 - \varepsilon$ then its value is less than $1 - O(\varepsilon^8 / t^4)$. The soundness rests on a new stability theorem for approximate projection-valued measurements in tracial von Neumann algebras. Applied to the RE-complete family of synchronous games with constant question size and uniform question distribution of Natarajan and Zhang, this gives the corollary; membership in RE follows from $\mathrm{MIP}^* \subseteq \mathrm{RE}$. A good expansion links the theorem of Natarajan and Zhang and the stability theorem.
+1. State and source, as its own page, the source's check in Section 5 that the construction of Theorem A is a reduction between gap problems in the sense of its Definition 2.15, from which Corollary B follows.
 
 ## Sources
 
-- L. Mančinska, P. Spaas, T. Spirig and M. Vernooij, "Gap-preserving reductions and RE-completeness of independent set games", in *2025 IEEE 66th Annual Symposium on Foundations of Computer Science (FOCS 2025)*, IEEE, 2025, pp. 1074–1090, doi:10.1109/FOCS63196.2025.00056; read as arXiv:2505.05253v2, <https://arxiv.org/abs/2505.05253v2>: Section 1 (Theorem A, Corollary B and the discussion after them), the preliminaries on nonlocal games and complexity theory (the definitions of independent set games, of the game graph, of the gapped promise problem and of succinctly presented families) and the section on the approximate regime (the proof of Corollary B).
+- L. Mančinska, P. Spaas, T. Spirig and M. Vernooij, "Gap-preserving reductions and RE-completeness of independent set games", in *2025 IEEE 66th Annual Symposium on Foundations of Computer Science (FOCS 2025)*, IEEE, 2025, pp. 1074–1090, doi:10.1109/FOCS63196.2025.00056; full version arXiv:2505.05253v2, <https://arxiv.org/abs/2505.05253v2>: Section 1, Corollary B and the later statement that its family is succinctly presented; Section 2.2 (quantum value); Definition 2.8 (the gapped promise problem); Definition 2.10 and Remark 2.11 (succinctly presented families); Section 5 and Definition 2.15 (the proof of Corollary B).
