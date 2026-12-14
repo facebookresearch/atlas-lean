@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
-public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Ring.Defs
 public import Mathlib.Basic.Real.Basic
@@ -46,13 +45,14 @@ equation, so its weight is free; these are the pendant edges of the removed leav
 ## What is stated here, and what is not
 
 The graph page carries the source's Results 1 to 6. This module states Result 2
-(`inConnectionSpace_iff_reduces_onto`), Result 3 (`extensionSpace_eq_preimage`), the gluing
-identity of Result 4 (`extensionSpace_glues_on_shared_face`) and the topology count of
-Result 5 (`card_connectionSpace_topologies`).
+(`inConnectionSpace_iff_reduces_onto`), Result 3 (`extensionSpace_eq_preimage`) and the
+gluing identity of Result 4 (`extensionSpace_glues_on_shared_face`).
 
-Result 1, the rest of Result 4, the time bounds of Result 5 and Result 6 are not stated: they
-need a topology on the grafting space, a dimension notion, a machine model and the BHV metric
-at a variable leaf set, none of which exists here. The page therefore carries more than this
+Result 1, the rest of Result 4 and Result 6 are not stated: they need a topology on the
+grafting space, a dimension notion and the BHV metric at a variable leaf set, none of which
+exists here. Result 5's topology count is the display on p. 16 citing Ren et al.,
+arXiv:1708.02626, Theorem 2.1, and main carries it on its own page
+(`af_f12f3b9a`); its time bounds need a machine model. The page therefore carries more than this
 module states, and is left for an editor rather than linked to one declaration.
 
 **A defect in the source, and an open page problem.** Section 3.3.2 asserts that each column
@@ -123,6 +123,16 @@ arXiv:1807.04235v1)][grindstaff2019representations]; the convention is main's. -
 def IsRootedOn (L : Finset V) (r : V) (w : Finset V → ℝ) : Prop :=
   r ∈ L ∧ ∀ P, 0 < w P → P ⊆ L ∧ r ∉ P ∧ P.Nonempty
 
+/-- The tree on `L` is *binary*: every split of `L` compatible with all of its splits is
+already one of them, so no edge can be resolved further. The source assumes this throughout
+its Section 3 ("we will assume that T is binary", p. 8), and its Lemma 3.7 needs it.
+
+Source: [G. Grindstaff and M. Owen, *Representations of partial leaf sets in phylogenetic tree
+space* (§3, the standing assumption that the target tree is binary, p. 8; numbering of
+arXiv:1807.04235v1)][grindstaff2019representations]. -/
+def IsBinaryOn (L : Finset V) (r : V) (w : Finset V → ℝ) : Prop :=
+  ∀ S ⊆ L, r ∉ S → S.Nonempty → (∀ S', 0 < w S' → Compatible S S') → 0 < w S
+
 /-- A split is *proper for* `L` when both of its sides meet `L`; otherwise its projection onto
 `L` has an empty side and the source discards it.
 
@@ -168,15 +178,20 @@ def InConnectionSpace (L : Finset V) (Q : Finset (Finset V)) (w : Finset V → �
   (∀ P', 0 < w P' → ∃ P ∈ Q, ReducesToSplit L P P') ∧
     ∀ P ∈ Q, ProperFor L P → ∃ P', 0 < w P' ∧ ReducesToSplit L P P'
 
-/-- **Result 2 of the page, the source's Lemma 3.7 and Proposition 3.6.** An orthant carries a
-tree reducing to the target exactly when its splits reduce onto the target's splits.
+/-- **Result 2 of the page, the source's Lemma 3.7 and Proposition 3.6.** For a **binary**
+target tree, an orthant carries a tree reducing to the target exactly when its splits reduce
+onto the target's splits.
+
+The binary hypothesis is the source's standing assumption, not an addition: without it the
+equivalence fails, because an unresolved edge of the target lets an orthant carry a reducing
+tree while some of its splits reduce onto no positively weighted split.
 
 Source: [G. Grindstaff and M. Owen, *Representations of partial leaf sets in phylogenetic tree
 space* (§3, Lemma 3.7 with Proposition 3.6; numbering of
 arXiv:1807.04235v1)][grindstaff2019representations]. -/
 theorem_wanted inConnectionSpace_iff_reduces_onto
     (L : Finset V) (r : V) (Q : Finset (Finset V)) (w : Finset V → ℝ)
-    (hw : IsTreeWeighting w) (hr : IsRootedOn L r w)
+    (hw : IsTreeWeighting w) (hr : IsRootedOn L r w) (hbin : IsBinaryOn L r w)
     (hQ : ∀ P ∈ Q, ∀ P' ∈ Q, Compatible P P') :
     (∃ x : Finset V → ℝ, IsTreeWeighting x ∧ (∀ P, 0 < x P → P ∈ Q) ∧
         ∀ a ∈ L, ∀ b ∈ L, splitDist x a b = splitDist w a b) ↔
@@ -209,37 +224,17 @@ def extensionSpaceOn (L : Finset V) (Q : Finset (Finset V)) (w : Finset V → �
 the connection space, the extension space of their shared face is the intersection of either
 one's extension space with the other orthant.
 
-The connectivity and dimension clauses of Result 4 are not stated here.
+The connectivity and dimension clauses of Result 4 are not stated here. This identity needs
+no hypothesis on `w` or on the orthants: it holds by unfolding the three extension spaces.
 
 Source: [G. Grindstaff and M. Owen, *Representations of partial leaf sets in phylogenetic tree
 space* (§3, Proposition 3.10, the identity for a shared face; numbering of
 arXiv:1807.04235v1)][grindstaff2019representations]. -/
 theorem_wanted extensionSpace_glues_on_shared_face
-    (L : Finset V) (r : V) (Q₁ Q₂ : Finset (Finset V)) (w : Finset V → ℝ)
-    (hw : IsTreeWeighting w) (hr : IsRootedOn L r w)
-    (h₁ : InConnectionSpace L Q₁ w) (h₂ : InConnectionSpace L Q₂ w) :
+    (L : Finset V) (Q₁ Q₂ : Finset (Finset V)) (w : Finset V → ℝ) :
     extensionSpaceOn L (Q₁ ∩ Q₂) w
       = extensionSpaceOn L Q₁ w ∩ {x | ∀ P, 0 < x P → P ∈ Q₂}
       ∧ extensionSpaceOn L (Q₁ ∩ Q₂) w
       = {x | ∀ P, 0 < x P → P ∈ Q₁} ∩ extensionSpaceOn L Q₂ w
-
-/-- **The topology count of Result 5.** The connection space of a binary tree on `n` leaves
-inside the tree space on `n + l` leaves has `(2 (n + l) - 5)‼ / (2 n - 5)‼` topologies, the
-ratio of the unrooted binary tree counts of
-`MathlibExt.Biology.Phylogenetics.UnrootedTreeCount.nat_card_unrootedBinaryTree_of_two_le`.
-
-The two running-time bounds of Result 5 are not stated here; they need a machine model.
-
-Source: [G. Grindstaff and M. Owen, *Representations of partial leaf sets in phylogenetic tree
-space* (§3, Proposition 3.8 and Proposition 3.13; numbering of
-arXiv:1807.04235v1)][grindstaff2019representations]. -/
-theorem_wanted card_connectionSpace_topologies
-    (n l : ℕ) (hn : 3 ≤ n) (L : Finset (Fin (n + l))) (hL : L.card = n)
-    (topologies : Finset (Finset (Finset (Fin (n + l)))))
-    (htop : ∀ Q, Q ∈ topologies ↔
-      ((∀ P ∈ Q, ∀ P' ∈ Q, Compatible P P') ∧ ∃ w : Finset (Fin (n + l)) → ℝ,
-        IsTreeWeighting w ∧ InConnectionSpace L Q w)) :
-    topologies.card * Nat.doubleFactorial (2 * n - 5)
-      = Nat.doubleFactorial (2 * (n + l) - 5)
 
 end WantedExt.Biology.BHVExtensionSpaceWanted
