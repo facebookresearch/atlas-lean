@@ -22,23 +22,17 @@ the original ballot ranks the original winner higher and the new ballot ranks th
 higher. With finitely many voters these conditions are equivalent to Maskin monotonicity: the
 winner stays the same whenever every voter preserves all of its comparisons against alternatives
 that voter originally ranked below it. No restriction on the range of the rule is required.
+This restates `isStrategyProof_iff_monotone`, with the finite-voter equivalence stated between
+single-voter and Maskin monotonicity.
 
 Source: A. R. Karlin and Y. Peres,
 [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of
-December 13, 2016, §13.8, Definition 13.8.1 and Lemma 13.8.2, for winner preservation
-in a special case; the full equivalences are proved here. -/
+December 13, 2016, §13.8, Definition 13.8.1 and Lemma 13.8.2 (not read; unverified), for winner
+preservation in a special case; the full equivalences are proved here. -/
 theorem strategyProof_iff_monotonicity {Alt Voter : Type*} (F : SocialChoiceFunction Alt Voter) :
     (IsStrategyProof F ↔ IsSingleVoterMonotone F) ∧
-      (Finite Voter → (IsSingleVoterMonotone F ↔ IsMaskinMonotone F)) := by
-  have one : IsStrategyProof F ↔ IsSingleVoterMonotone F := by
-    constructor
-    · intro hs p q i hd hne
-      exact ⟨((p i).total hne).resolve_right (hs p i q hd),
-        ((q i).total hne.symm).resolve_right (hs q i p fun j hj => (hd j hj).symm)⟩
-    · intro hm p i q hd hgain
-      have hne : F p ≠ F q := fun e => (p i).irrefl _ (e ▸ hgain)
-      exact (p i).irrefl _ ((p i).trans hgain (hm p q i hd hne).1)
-  refine ⟨one, fun hfin => ?_⟩
-  exact ⟨fun h => (one.mpr h).isMaskinMonotone, fun h => one.mp h.isStrategyProof⟩
+      (Finite Voter → (IsSingleVoterMonotone F ↔ IsMaskinMonotone F)) :=
+  ⟨(isStrategyProof_iff_monotone F).1, fun h =>
+    (isStrategyProof_iff_monotone F).1.symm.trans ((isStrategyProof_iff_monotone F).2 h)⟩
 
 end MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted
