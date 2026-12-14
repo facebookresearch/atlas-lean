@@ -26,10 +26,6 @@ $$\Big|\frac{E_0'}{E_0}\Big|^2 + \frac{n_2\cos\theta_t}{n_1\cos\theta_i}\Big|\fr
 
 - [Maxwell's equations in a homogeneous linear medium](../../waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)
 
-## Remarks
-
-The case where every frequency and wavevector component is real is formalized separately, as `WantedExt.Physics.snellFresnelPerpendicular`.
-
 ## Expansion
 
 Add pages, each with its source (Feynman, Leighton and Sands, Volume II, Sections 33-3 and 33-4), for: the matching of frequencies and tangential wave numbers from continuity at the boundary for all $y$ and $t$ (Eqs. (33.38)–(33.41)); the solution of the two continuity conditions for the amplitudes; and the energy balance of the reflected and transmitted intensities.

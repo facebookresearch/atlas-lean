@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.ElementaryModesWanted
+public import Domains.Biology.Dynamics.ElementaryModes
 public import Mathlib.Analysis.Convex.Extreme
 
 /-! # Elementary flux modes under enzyme-pool constraints -/

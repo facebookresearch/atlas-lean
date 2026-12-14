@@ -62,6 +62,21 @@ private theorem total_count (n k : ℕ) :
   have h := (mem_filter.mp hσ).2
   exact mem_range.mpr (Nat.lt_succ_of_le ((Nat.le_add_left _ _).trans_eq h))
 
+/-- **Stirling numbers from fixed-point counts.** For natural numbers $n$, $k$ and $j$, let
+$a(n, k, j)$ be the number of permutations of an $n$-element set with exactly $k$ cycles (fixed
+points counted as cycles of length one) and exactly $j$ fixed points. Then for all natural
+numbers $n$ and $k$,
+$$\sum_{j=0}^{k} a(n, k, j) = c(n, k),$$
+where $c(n, k)$ is the unsigned Stirling number of the first kind.
+
+The paper assumes $n \ge k \ge 1$; the identity is stated for all $n$ and $k$.
+
+Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
+INTEGERS 24 (2024), Article A54, Proposition 3 (iv) (`integers-2024-A54-prop-3`). -/
+public theorem sum_kPermFixedPointCount (n k : ℕ) :
+    ∑ j ∈ Finset.range (k + 1), kPermFixedPointCount n k j = Nat.stirlingFirst n k :=
+  total_count n k
+
 -- Weight a permutation by a function of its fixed-point count, then mark one fixed point.
 private theorem sum_marked (n k : ℕ) (w : ℕ → ℕ) :
     ∑ j ∈ range (k + 2), w j * j * kPermFixedPointCount (n + 1) (k + 1) j =

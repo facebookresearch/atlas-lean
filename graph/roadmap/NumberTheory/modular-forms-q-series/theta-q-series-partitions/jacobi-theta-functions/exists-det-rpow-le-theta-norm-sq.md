@@ -1,11 +1,13 @@
 # A lower bound for the norm of the theta function at an $r$-torsion point
 
-Let `τ ∈ 𝔖_g` and
-let `r > 0` be even. There are `a, b ∈ ℤ^g`, with all entries in `[0, r)`, such that
-`‖θ‖²(τ, e) ≥ det(Im τ)^{1/2}` at `e = (1/r)(τa + b)`. This is
-`max_{e ∈ Z_r(τ)} ‖θ‖²(τ, e) ≥ (det Im τ)^{1/2}`, with `Z_r(τ) = (1/r)(ℤ^g + τℤ^g) / (ℤ^g + τℤ^g)`,
-whose classes the points `(1/r)(τa + b)` with the entries of `a, b` in `[0, r)` represent: it
-follows from `Siegel.exists_forall_halfChar_le_thetaNorm_sq` and `Siegel.one_le_halfCharMax`.
+Let
+$\tau \in \mathfrak S_g$ and let $r > 0$ be even. There are $a, b \in \mathbb Z^g$, with all entries
+in $[0, r)$, such that $\|\theta\|^2(\tau, e) \ge \det(\operatorname{Im} \tau)^{1/2}$ at
+$e = (1/r)(\tau a + b)$. This is
+$\max_{e \in Z_r(\tau)} \|\theta\|^2(\tau, e) \ge (\det \operatorname{Im} \tau)^{1/2}$, with
+$Z_r(\tau) = (1/r)(\mathbb Z^g + \tau\mathbb Z^g) / (\mathbb Z^g + \tau\mathbb Z^g)$, whose classes
+the points $(1/r)(\tau a + b)$ with the entries of $a, b$ in $[0, r)$ represent: it follows from
+`Siegel.exists_forall_halfChar_le_thetaNorm_sq` and `Siegel.one_le_halfCharMax`.
 
 ## Sources
 
