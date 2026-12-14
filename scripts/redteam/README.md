@@ -1,0 +1,27 @@
+# Tau Ceti red-team sweep for ATLAS
+
+This is the full eight-category audit-and-repair loop. The [round instructions](upstream/commands/redteam.md) and [checklist, A1 and A2 prompts](upstream/skills/mathlib-quality/references/tauceti-redteam.md) are unchanged from [`CBirkbeck/mathlib-quality` at `19f70887b0fdd0a7035aae793a08251fbafd8abd`](https://github.com/CBirkbeck/mathlib-quality/tree/19f70887b0fdd0a7035aae793a08251fbafd8abd) ([MIT licence](upstream/LICENSE)). The [ATLAS skill](../../.agents/skills/atlas-redteam/SKILL.md) defines the deployment differences: ATLAS source roots, local or private claims and evidence, and ordinary ATLAS repair PRs rather than Tau Ceti's review site. The bundled `review_site.py` is an upstream companion, not an ATLAS entry point. No CI schedule, Control Board change or inference runs automatically.
+
+## Run one round
+
+1. Use a dedicated ATLAS audit checkout whose `origin` points to the canonical repository. Keep the reviewed integration available in a separate tools checkout if the audit will switch refs. Set up Python 3, Git, `gh` read access for live queue and PR state, Lean and Lean LSP at ATLAS's dependency pins, and access to the configured model. Use a warm pinned build or the scoped `lake --no-cache build <module>` fallback when a cache download stalls; do not bypass an access denial.
+2. To inspect the queue without claims or GitHub reads, run `python3 scripts/redteam/upstream/scripts/redteam.py --repo /path/to/audit next --offline --json` from the tools checkout. This is not a live selection or an audit. In a live round, `next` skips active leases, not expired ones. Acquisition still checks the exact ref atomically. By default linked worktrees share claims through the checkout's Git common directory. Across independent clones, use the same explicit **private** `--remote` for `next`, `claim acquire`, `renew` and `release`.
+3. In the agent session, invoke `/atlas-redteam --only hunt --under MathlibExt/` and give it the exact audit checkout. `--under` selects files, not audit categories. Astra at `max` is the default. To use the model exercised in the ATLAS pilot, add `--model gpt-6.2-sol`; both passes use the selected model and no fallback is attempted. A full round follows upstream's maintenance → ship → hunt order. Invoke it again for another round; nothing schedules itself.
+
+The evidence ledger defaults to `~/.atlas-redteam`. To share it across hosts, use dedicated clones on the same branch of an authorised private Git repository. Set `REDTEAM_LEDGER` to your clone and `REDTEAM_LEDGER_ENDPOINT` to its exact effective `origin` URL (fetch and push must match). Updates only fast-forward that branch; a concurrent or failed push leaves local evidence intact and stops the round so you can reconcile it, rather than replaying a stale transition. Never make the evidence or lease repository public. `next --offline` still reads a configured Git ledger; use a local-only ledger for a network-free queue check. Back up local-only evidence before releasing the node.
+
+## Recover or ship a finding
+
+Set `RT` to the absolute path to `upstream/scripts/redteam.py` in the tools checkout. Run these examples from the target checkout (use `--ref` to pin a different trusted commit):
+
+```sh
+python3 "$RT" checkpoint save @partial-audit.json
+python3 "$RT" checkpoint load MathlibExt/path/Module.lean
+python3 "$RT" audit @complete-audit.json
+```
+
+A checkpoint is the same `file` / `matrix` shape as an audit, but missing cells are allowed. Save cumulative evidence and findings before interruption. A successor first claims the file, then loads the latest checkpoint for the **same commit**. A checkpoint never counts as coverage and never clears the queue. `audit` still requires the original full matrix.
+
+Shipping follows [ATLAS contribution and review rules](../../docs/contributing/working.md). Re-probe on current `main`, group one repair topic, and check the changed modules, callers and affected graph pages. Then, only with authorisation to publish, open an ordinary ATLAS repair PR with the upstream `redteam:v1` marker in its body. The `owner` is the output of `whoami`; list exactly the confirmed finding IDs fixed by that PR. From the exact repair head, run `python3 "$RT" track-pr <number> <finding-id> ...`. It checks the authenticating `gh` author, marker, finding ownership and exact head and records `pr-open` privately; it cannot open, approve or merge a PR. After a push, recheck the evidence and track the newly verified head. `sync` records a merge or a matching `Squashes #… at …` entry on refreshed `origin/main` only for the registered head. An unexplained closure or untracked head stays unresolved until checked. The audit does not bypass [independent review or maintainer batch landing](../../docs/infra/merging.md).
+
+Run the offline regression suite with `python3 -m unittest discover -s scripts/redteam -v`.
