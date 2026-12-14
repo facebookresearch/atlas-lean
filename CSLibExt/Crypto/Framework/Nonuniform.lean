@@ -21,7 +21,8 @@ experiment sends it, and its behaviour is the law of its output word
 (`adviceBehaviour`). A security game scores such a behaviour at each parameter, and it is
 nonuniformly secure when every adversary with advice has negligible advantage
 (`NonuniformlySecure`); uniform security (`UniformlySecure`) scores the machines that read no
-advice. Nonuniform security implies uniform security
+advice; both are `Cslib.Crypto.Framework.AsymptoticallySecure` for the class of adversaries
+concerned. Nonuniform security implies uniform security
 (`UniformlySecure.of_nonuniformlySecure`), since the empty advice is bounded by a polynomial.
 
 The machine is a `Cslib.Turing.RandomTapeTM` that `Cslib.Turing.RandomTapeTM.IsPPT` makes
@@ -30,9 +31,9 @@ polynomial-time, and "negligible" is `Cslib.Crypto.Framework.NegligibleAdv`.
 ## References
 
 * O. Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge University
-  Press, 2001, Section 1.3.3 and Definition 3.2.3.
+  Press, 2001.
 * S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University
-  Press, 2009, Section 6.1 and Definition 9.10.
+  Press, 2009, Chapter 6, "Turing machines that take advice".
 -/
 
 @[expose] public section
@@ -46,8 +47,9 @@ namespace Cslib.Crypto.Framework
 `(1ⁿ, a, x)`: the security parameter in unary, the advice and the experiment's word.
 
 Source: O. Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
-University Press, 2001, Section 1.3.3; S. Arora and B. Barak, *Computational Complexity: A
-Modern Approach*, Cambridge University Press, 2009, Section 6.1. -/
+University Press, 2001; S. Arora and B. Barak, *Computational Complexity: A Modern
+Approach*, Cambridge University Press, 2009, Chapter 6, "Turing machines that take
+advice". -/
 def adviceInput (n : ℕ) (a x : List Bool) : List Bool :=
   bitEncode (List.replicate n true, a, x)
 
@@ -56,8 +58,9 @@ word the experiment provides to the law of the machine's output word, the machin
 security parameter in unary and the advice string for that parameter.
 
 Source: O. Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
-University Press, 2001, Section 1.3.3; S. Arora and B. Barak, *Computational Complexity: A
-Modern Approach*, Cambridge University Press, 2009, Section 6.1. -/
+University Press, 2001; S. Arora and B. Barak, *Computational Complexity: A Modern
+Approach*, Cambridge University Press, 2009, Chapter 6, "Turing machines that take
+advice". -/
 noncomputable def adviceBehaviour {k s : ℕ} {P : RandomTapeTM k s} (hP : P.IsPPT)
     (α : ℕ → List Bool) (n : ℕ) : List Bool → PMF (List Bool) :=
   fun x => P.outputLaw hP (adviceInput n (α n) x)
@@ -67,8 +70,9 @@ parameter, is that of an adversary with advice when some probabilistic polynomia
 and some advice sequence whose lengths are bounded by a polynomial produce it.
 
 Source: O. Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
-University Press, 2001, Section 1.3.3; S. Arora and B. Barak, *Computational Complexity: A
-Modern Approach*, Cambridge University Press, 2009, Section 6.1. -/
+University Press, 2001; S. Arora and B. Barak, *Computational Complexity: A Modern
+Approach*, Cambridge University Press, 2009, Chapter 6, "Turing machines that take
+advice". -/
 def HasAdviceAdversary (B : ℕ → List Bool → PMF (List Bool)) : Prop :=
   ∃ (k s : ℕ) (P : RandomTapeTM k s) (hP : P.IsPPT) (p : Polynomial ℕ) (α : ℕ → List Bool),
     (∀ n, (α n).length ≤ p.eval n) ∧ B = adviceBehaviour hP α
@@ -78,38 +82,33 @@ security parameter: a probabilistic polynomial-time machine reading only the par
 and the experiment's word.
 
 Source: O. Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
-University Press, 2001, Section 1.3.3; S. Arora and B. Barak, *Computational Complexity: A
-Modern Approach*, Cambridge University Press, 2009, Section 6.1. -/
+University Press, 2001; S. Arora and B. Barak, *Computational Complexity: A Modern
+Approach*, Cambridge University Press, 2009, Chapter 6, "Turing machines that take
+advice". -/
 def HasUniformAdversary (B : ℕ → List Bool → PMF (List Bool)) : Prop :=
   ∃ (k s : ℕ) (P : RandomTapeTM k s) (hP : P.IsPPT), B = adviceBehaviour hP fun _ => []
 
 /-- **Nonuniform security of a security game.** The game scores a behaviour at each security
 parameter, and it is nonuniformly secure when the advantage of every adversary with advice is
-negligible.
-
-Source claims: the sources state that nonuniform security is equivalent to security against
-families of polynomial-size circuits, and that uniform security does not imply it: by
-diagonalization there are strings of each length that every fixed probabilistic
-polynomial-time machine outputs with probability below `2 ^ (-n / 2)` for all large `n`, so the
-game of outputting such a string is uniformly secure while the adversary that carries it as
-advice always wins. Neither claim is stated here.
+negligible: `AsymptoticallySecure` for the adversaries with advice.
 
 Source: O. Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
-University Press, 2001, Section 1.3.3 and Definition 3.2.3; S. Arora and B. Barak,
-*Computational Complexity: A Modern Approach*, Cambridge University Press, 2009, Section 6.1
-and Definition 9.10. -/
+University Press, 2001; S. Arora and B. Barak, *Computational Complexity: A Modern
+Approach*, Cambridge University Press, 2009, Chapter 6, "Turing machines that take
+advice". -/
 def NonuniformlySecure (game : ℕ → (List Bool → PMF (List Bool)) → ℝ) : Prop :=
-  ∀ B, HasAdviceAdversary B → NegligibleAdv fun n => game n (B n)
+  AsymptoticallySecure game HasAdviceAdversary
 
 /-- **Uniform security of a security game.** The advantage of every probabilistic
-polynomial-time adversary that reads no advice is negligible.
+polynomial-time adversary that reads no advice is negligible: `AsymptoticallySecure` for the
+adversaries without advice.
 
 Source: O. Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
-University Press, 2001, Section 1.3.3 and Definition 3.2.3; S. Arora and B. Barak,
-*Computational Complexity: A Modern Approach*, Cambridge University Press, 2009, Section 6.1
-and Definition 9.10. -/
+University Press, 2001; S. Arora and B. Barak, *Computational Complexity: A Modern
+Approach*, Cambridge University Press, 2009, Chapter 6, "Turing machines that take
+advice". -/
 def UniformlySecure (game : ℕ → (List Bool → PMF (List Bool)) → ℝ) : Prop :=
-  ∀ B, HasUniformAdversary B → NegligibleAdv fun n => game n (B n)
+  AsymptoticallySecure game HasUniformAdversary
 
 /-- **An adversary without advice is one with advice.** The empty advice at every security
 parameter has length bounded by the zero polynomial.
@@ -125,8 +124,9 @@ adversary with advice, so a game secure against every adversary with advice is s
 every adversary without.
 
 Source: O. Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
-University Press, 2001, Section 1.3.3; S. Arora and B. Barak, *Computational Complexity: A
-Modern Approach*, Cambridge University Press, 2009, Section 6.1. -/
+University Press, 2001; S. Arora and B. Barak, *Computational Complexity: A Modern
+Approach*, Cambridge University Press, 2009, Chapter 6, "Turing machines that take
+advice". -/
 theorem UniformlySecure.of_nonuniformlySecure
     {game : ℕ → (List Bool → PMF (List Bool)) → ℝ} (h : NonuniformlySecure game) :
     UniformlySecure game :=
