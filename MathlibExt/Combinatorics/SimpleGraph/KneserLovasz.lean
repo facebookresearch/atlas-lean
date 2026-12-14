@@ -396,7 +396,7 @@ private theorem knTight_missing {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
   exact ⟨j, by omega, hjeq⟩
 
 private theorem knTight_no_level {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
-    (L : Finset (Bool × Fin n) → Bool × Fin n) (_h : knTight σ L) {j : ℕ}
+    {j : ℕ}
     (hj : σ.image Finset.card = (Finset.range ((knTop σ).card + 1)).erase j)
     {x : Finset (Bool × Fin n)} (hx : x ∈ σ) : x.card ≠ j := by
   classical
@@ -407,7 +407,7 @@ private theorem knTight_no_level {n : ℕ} (σ : Finset (Finset (Bool × Fin n))
   exact (Finset.mem_erase.mp hmem).1 hcx
 
 private theorem knTight_has_level {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
-    (L : Finset (Bool × Fin n) → Bool × Fin n) (_h : knTight σ L) {j : ℕ}
+    {j : ℕ}
     (hj : σ.image Finset.card = (Finset.range ((knTop σ).card + 1)).erase j)
     {m : ℕ} (hm : m ≤ (knTop σ).card) (hmj : m ≠ j) : ∃ x ∈ σ, x.card = m := by
   classical
@@ -425,9 +425,9 @@ private theorem knTight_empty_iff {n : ℕ} (σ : Finset (Finset (Bool × Fin n)
   constructor
   · intro hmem heq
     subst heq
-    exact knTight_no_level σ L h hj hmem Finset.card_empty
+    exact knTight_no_level σ hj hmem Finset.card_empty
   · intro hne
-    obtain ⟨x, hx, hxj⟩ := knTight_has_level σ L h hj (Nat.zero_le _) (Ne.symm hne)
+    obtain ⟨x, hx, hxj⟩ := knTight_has_level σ hj (Nat.zero_le _) (Ne.symm hne)
     have hx0 : x = ∅ := Finset.card_eq_zero.mp hxj
     rwa [hx0] at hx
 
@@ -766,7 +766,7 @@ private theorem knTight_out_card_eq {n : ℕ} (σ : Finset (Finset (Bool × Fin 
     exact Finset.subset_union_left.trans hunion
   have hle : v.card ≤ (knTop σ).card := Finset.card_le_card hsub
   by_contra hne
-  obtain ⟨x, hx, hxc⟩ := knTight_has_level σ L h hj hle hne
+  obtain ⟨x, hx, hxc⟩ := knTight_has_level σ hj hle hne
   obtain ⟨_, _, hisch⟩ := hchainI
   have hxv : x ∈ insert v σ := Finset.mem_insert_of_mem hx
   have hvv : v ∈ insert v σ := Finset.mem_insert_self v σ
@@ -811,7 +811,7 @@ private theorem knTight_out_zero {n : ℕ} (σ : Finset (Finset (Bool × Fin n))
     · intro x _
       exact Or.inr (Finset.empty_subset x)
     · intro hcon
-      have hne := knTight_no_level σ L h hj hcon
+      have hne := knTight_no_level σ hj hcon
       rw [hj0] at hne
       exact hne Finset.card_empty
 
@@ -829,9 +829,9 @@ private theorem knTight_out_two {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
   have hkj : (knTop σ).card ≠ j := (Finset.mem_erase.mp htop_hit).1
   have hjlt : j + 1 ≤ (knTop σ).card := by omega
   obtain ⟨a, ha_mem, ha_card⟩ :=
-    knTight_has_level (m := j - 1) σ L h hj (by omega) (by omega)
+    knTight_has_level (m := j - 1) σ hj (by omega) (by omega)
   obtain ⟨b, hb_mem, hb_card⟩ :=
-    knTight_has_level (m := j + 1) σ L h hj hjlt (by omega)
+    knTight_has_level (m := j + 1) σ hj hjlt (by omega)
   have hab : a ⊆ b := by
     rcases hisch a ha_mem b hb_mem with hsub | hsub
     · exact hsub
@@ -870,7 +870,7 @@ private theorem knTight_out_two {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
         hvb.trans (knMem_subset_top σ hb_mem)
       have hcomp : ∀ x ∈ σ, x ⊆ v ∨ v ⊆ x := by
         intro x hx
-        have hxj : x.card ≠ j := knTight_no_level σ L h hj hx
+        have hxj : x.card ≠ j := knTight_no_level σ hj hx
         have hxa := hisch x hx a ha_mem
         have hxb := hisch x hx b hb_mem
         by_cases hlt : x.card < v.card
@@ -895,7 +895,7 @@ private theorem knTight_out_two {n : ℕ} (σ : Finset (Finset (Bool × Fin n)))
           · exact hvb.trans hsub
       have hvn : v ∉ σ := by
         intro hcon
-        exact knTight_no_level σ L h hj hcon hvj
+        exact knTight_no_level σ hj hcon hvj
       exact knTight_out_mem σ L h hsub_top hcomp hvn
   rw [hOut_eq]
   exact knBetween_card hab (by omega)
