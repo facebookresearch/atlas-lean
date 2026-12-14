@@ -9,17 +9,22 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Crypto.PublicKey.Assumptions.SXDH
+import CSLibExt.Logics.Propositional.CookReckhowProperties
+import MathlibExt.Computability.BinaryNatEncoding
 
 /-!
 # Tests for the symmetric external Diffie–Hellman assumption
 
-The constant family of the bilinear-group toy model at `q = 7`, which has prime order. Against
-classes that admit no distinguisher family the assumption holds, which is why a class meant to
-model efficient computation must admit some; against a class that admits the constant family of
-DDH-relation distinguishers it fails, in each source group and hence as a whole, because that
-family has one positive advantage at every security parameter and a positive constant is not
-negligible. Monotonicity in the admissible classes and an axiom audit of the definitions and of
-the refutation witnesses close the file.
+The constant family of the bilinear-group toy model at `q = 7`, which has prime order, with the
+bitstring encoding that reads a toy group element as the natural number of its exponent.
+
+* The class of polynomial-time distinguisher families is nonempty: the constant-`false` family
+  is one (`isPPT₁_constFalse`, `isPPT₂_constFalse`), so the assumption is not vacuous for want
+  of distinguishers.
+* The DDH-relation distinguisher refutes hardness in each source group for every class that
+  admits it, since its advantage is one positive constant at every security parameter and a
+  positive constant is not negligible.
+* Monotonicity in the admissible class, and an axiom audit of the definitions and witnesses.
 
 The toy model and the DDH-relation distinguishers are rebuilt here rather than taken from
 `CSLibExtTest.Crypto.Framework.BilinearGroupTests`, whose versions are private to that module.
@@ -27,9 +32,10 @@ The toy model and the DDH-relation distinguishers are rebuilt here rather than t
 
 namespace Cslib.Crypto.SXDH
 
-open Cslib.Crypto.Framework
+open Cslib.Crypto.Framework MetaMathlibExt MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.ComplexityTheory
 
-/-! ### The toy family and a distinguisher that beats it -/
+/-! ### The toy family -/
 
 /-- The toy bilinear group at `q = 7`. -/
 def toy7 : BilinearGroupData := BilinearGroupData.toyModel 7 (by decide)
@@ -41,6 +47,46 @@ def toy7Family : ℕ → BilinearGroupData := fun _ => toy7
 theorem toy7Family_prime (n : ℕ) : ((toy7Family n).q).Prime := by
   show Nat.Prime 7
   decide
+
+/-- The bitstring encoding of a toy group element: the encoding of the natural number of its
+exponent, decoded back through `ZMod 7`. -/
+instance toy7Encoding : BitstringEncoding (Multiplicative (ZMod 7)) where
+  toEncoding :=
+    { encode := fun x => bitEncode (x.toAdd.val)
+      decode := fun l =>
+        (Computability.encodingNatBool.decode l).map fun n =>
+          Multiplicative.ofAdd (n : ZMod 7)
+      decode_encode := fun x => by
+        have hdec : Computability.encodingNatBool.decode (bitEncode x.toAdd.val) =
+            some x.toAdd.val := Computability.encodingNatBool.decode_encode _
+        rw [hdec]
+        simp [ZMod.natCast_val, ZMod.cast_id] }
+
+instance : ∀ n, BitstringEncoding (toy7Family n).G1 := fun _ => toy7Encoding
+instance : ∀ n, BitstringEncoding (toy7Family n).G2 := fun _ => toy7Encoding
+instance : ∀ n, BitstringEncoding (toy7Family n).GT := fun _ => toy7Encoding
+
+/-! ### The polynomial-time class is nonempty -/
+
+/-- The constant family of `G₁` distinguishers that always answer `false`. -/
+noncomputable def constFalse₁ : (n : ℕ) → Distinguisher₁ toy7Family n :=
+  fun _ _ _ _ => PMF.pure false
+
+/-- The constant family of `G₂` distinguishers that always answer `false`. -/
+noncomputable def constFalse₂ : (n : ℕ) → Distinguisher₂ toy7Family n :=
+  fun _ _ _ _ => PMF.pure false
+
+/-- The constant-`false` family is polynomial-time, so the `G₁` class is nonempty. -/
+theorem isPPT₁_constFalse : IsPPT₁ toy7Family constFalse₁ := by
+  refine ⟨fun _ => false, 0, Cslib.Complexity.isPolyTime_const false, fun n x y z => ?_⟩
+  exact (PMF.map_const _ _).symm
+
+/-- The constant-`false` family is polynomial-time, so the `G₂` class is nonempty. -/
+theorem isPPT₂_constFalse : IsPPT₂ toy7Family constFalse₂ := by
+  refine ⟨fun _ => false, 0, Cslib.Complexity.isPolyTime_const false, fun n x y z => ?_⟩
+  exact (PMF.map_const _ _).symm
+
+/-! ### A distinguisher that beats the toy family -/
 
 /-- A DDH-relation distinguisher in `G₁`: it answers `true` exactly when the exponents of its
 three inputs satisfy `a * b = c`. -/
@@ -168,18 +214,13 @@ theorem ddh2Advantage_pos : 0 < toy7.ddh2Advantage ddh2Test := by
     abs_of_pos (by linarith : (0 : ℝ) < 1 - winProb (toy7.ddh2RandomGame ddh2Test))]
   linarith
 
-/-! ### The assumption against three classes of distinguishers -/
+/-! ### Refutation of hardness for the toy family -/
 
 /-- The constant family of `G₁` DDH-relation distinguishers. -/
 noncomputable def ddh1TestFamily : (n : ℕ) → Distinguisher₁ toy7Family n := fun _ => ddh1Test
 
 /-- The constant family of `G₂` DDH-relation distinguishers. -/
 noncomputable def ddh2TestFamily : (n : ℕ) → Distinguisher₂ toy7Family n := fun _ => ddh2Test
-
-/-- The assumption holds for classes that admit no family: with no distinguisher to beat, a
-prime-order family satisfies it, so a class must admit distinguishers to say anything. -/
-example : IsSXDH toy7Family (fun _ => False) (fun _ => False) :=
-  isSXDH_of_forall_not_admissible toy7Family_prime (fun _ h => h) (fun _ h => h)
 
 /-- The `G₁` advantage of the constant DDH-relation family is one positive constant. -/
 theorem ddh1TestFamily_advantage (n : ℕ) :
@@ -207,33 +248,32 @@ example : ¬ DDH₁Hard toy7Family fun D => D = ddh1TestFamily :=
 example : ¬ DDH₂Hard toy7Family fun D => D = ddh2TestFamily :=
   DDH₂Hard.not_of_not_negligible rfl not_negligibleAdv_ddh2TestFamily
 
-/-- The assumption itself fails against a class admitting the `G₁` DDH-relation family. -/
-example : ¬ IsSXDH toy7Family (fun D => D = ddh1TestFamily) (fun _ => False) := fun h =>
-  not_negligibleAdv_ddh1TestFamily (h.negligibleAdv_ddh1 rfl)
-
-/-- The assumption itself fails against a class admitting the `G₂` DDH-relation family. -/
-example : ¬ IsSXDH toy7Family (fun _ => False) (fun D => D = ddh2TestFamily) := fun h =>
-  not_negligibleAdv_ddh2TestFamily (h.negligibleAdv_ddh2 rfl)
-
 /-- Monotonicity: hardness against a class carries to every smaller class. -/
 example (Adm Adm' : ((n : ℕ) → Distinguisher₁ toy7Family n) → Prop)
     (h : DDH₁Hard toy7Family Adm) (hsub : ∀ D, Adm' D → Adm D) : DDH₁Hard toy7Family Adm' :=
   h.mono hsub
 
-/-- Monotonicity of the assumption in both classes. -/
-example (Adm₁ Adm₁' : ((n : ℕ) → Distinguisher₁ toy7Family n) → Prop)
-    (Adm₂ Adm₂' : ((n : ℕ) → Distinguisher₂ toy7Family n) → Prop)
-    (h : IsSXDH toy7Family Adm₁ Adm₂) (h₁ : ∀ D, Adm₁' D → Adm₁ D)
-    (h₂ : ∀ D, Adm₂' D → Adm₂ D) : IsSXDH toy7Family Adm₁' Adm₂' :=
-  h.mono h₁ h₂
+/-- Monotonicity in the second source group. -/
+example (Adm Adm' : ((n : ℕ) → Distinguisher₂ toy7Family n) → Prop)
+    (h : DDH₂Hard toy7Family Adm) (hsub : ∀ D, Adm' D → Adm D) : DDH₂Hard toy7Family Adm' :=
+  h.mono hsub
+
+/-- An SXDH family has admissible pairings. -/
+example (h : IsSXDH toy7Family) :
+    Cslib.Crypto.Framework.IsAdmissiblePairing (fun n => (toy7Family n).q)
+      (fun n => (toy7Family n).pairingHom) :=
+  h.isAdmissiblePairing
 
 /-! ### Axiom audit -/
 
 #print axioms IsSXDH
+#print axioms IsPPT₁
+#print axioms IsPPT₂
 #print axioms DDH₁Hard
 #print axioms DDH₂Hard
-#print axioms isSXDH_of_forall_not_admissible
-#print axioms IsSXDH.mono
+#print axioms IsSXDH.isAdmissiblePairing
+#print axioms isPPT₁_constFalse
+#print axioms isPPT₂_constFalse
 #print axioms not_negligibleAdv_ddh1TestFamily
 #print axioms not_negligibleAdv_ddh2TestFamily
 
