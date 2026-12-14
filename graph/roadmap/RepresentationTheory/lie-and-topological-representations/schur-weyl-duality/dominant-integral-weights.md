@@ -22,5 +22,7 @@ The index $\mu$ is called its **highest weight**.
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.23, between Definition 5.23.1 and Theorem 5.23.2, p. 133.
-- R. Dipper and S. Doty, [*The rational Schur algebra*](https://arxiv.org/pdf/math/0511663v2), §6.3, p. 20: composition of determinant twists; equation (6.3.1) and the sentence after it for the shift of highest weights.
+- Additional reference: P. Etingof et al., *Introduction to Representation Theory*, §5.23, between Definition 5.23.1 and Theorem 5.23.2, p. 133 (locator unverified).
+- R. Dipper and S. Doty, [*The rational Schur algebra*](https://arxiv.org/pdf/math/0511663v2), §2.1, p. 5, and §6.3, p. 20: composition of determinant twists over an infinite field in rank at least two, and the highest-weight shift in the paragraph containing (6.3.1).
+- R.-O. Buchweitz, G. J. Leuschke and M. Van den Bergh, [*On the derived category of Grassmannians in arbitrary characteristic*](https://arxiv.org/pdf/1006.1633v5), §2, pp. 4–5, the paragraph before Lemma 2.2 and its equation (2.5): the Schur module of partition $\lambda$ is the induced module of highest weight $\lambda$.
+- J. S. Milne, [*Algebraic Groups*](https://www.jmilne.org/math/Books/iAG2017.pdf), Theorem 22.2 and §22.3, pp. 463–464 (indexing simple representations by highest weight); Example 22.32, pp. 471–472 (dominant integer tuples for $\mathrm{GL}_N$ and the shift by an integral determinant power).
