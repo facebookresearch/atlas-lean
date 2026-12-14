@@ -14,5 +14,5 @@ where the dot is the scalar action of $\mathbb Q$ on $A$.
 
 ## Sources
 
-- The Stacks Project, *Divided Power Algebra*, [Lemma 23.2.2 (Tag 07GM)](https://stacks.math.columbia.edu/tag/07GM), revision 58aa52616ac4dd2abbe09658e4f090f126371076, proof of (3), where the formula is given for elements of the ideal in a rational algebra; the index-zero normalization is in Definition 23.2.1. The formal statement uses the rational scalar action on a commutative semiring.
+- The Stacks Project, *Divided Power Algebra*, [Lemma 23.2.2 (Tag 07GM)](https://stacks.math.columbia.edu/tag/07GM), revision 58aa52616ac4dd2abbe09658e4f090f126371076, part (1), which gives $n!\gamma_n(x)=x^n$ for $n\ge1$, with $n!$ invertible over $\mathbb Q$; the index-zero normalization is in Definition 23.2.1. The formal statement uses the rational scalar action on a commutative semiring.
 - Mathlib: [DividedPowers.RatAlgebra.dpow_eq_inv_fact_smul](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/DividedPowers/RatAlgebra.lean#L290 "DividedPowers.RatAlgebra.dpow_eq_inv_fact_smul").
