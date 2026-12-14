@@ -11,5 +11,4 @@ Counting labelled surjections by their fibres, permutations by cycle type, and i
 - [Permutation series with the first $d$ cycle lengths marked](permutation-series-with-finitely-many-cycle-marks.md)
 - [Permutations as labelled sets of cycles](permutation-as-labelled-set-of-cycles.md)
 - [Cycles of atoms marked by their length](cycle-class-marked-by-length-egf.md)
-- [Number of permutations with a prescribed cycle type](permutation-cycle-type-count.md)
 - [Generating function of idempotent endofunctions](idempotent-endofunction-egf.md)

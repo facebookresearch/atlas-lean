@@ -22,5 +22,6 @@ Cycles of length greater than $d$ carry no mark. The exponent has zero constant 
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.4, Example III.9 and Eq. (29), p. 175 (cycles of one length marked)](https://ac.cs.princeton.edu/home/AC.pdf).
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.6, Eq. (39) and the remark after it, p. 187 (restricting all but finitely many $u_j$ to $1$)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.4, Theorem III.2, p. 175 (the set rule for exponential marked series)](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.4, Example III.9 and Eq. (29), p. 175 (cycles of one length marked)](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.6, Eq. (39) and the remark after it, p. 187 (restricting all but finitely many $u_j$ to $1$), and Note III.22, p. 187 (the display of its limit)](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.

@@ -19,5 +19,5 @@ $$\sum_{j=1}^{d}u_j\frac{z^j}{j}+\sum_{j>d}\frac{z^j}{j}.$$
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§II.2.1, cycle construction, p. 103 (a cycle of $j$ atoms is counted up to rotation)](https://ac.cs.princeton.edu/home/AC.pdf).
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.4, Theorem III.2 (union rule) and Example III.9, Eq. (29), p. 175](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§II.2.1, cycle construction, p. 103 (a cycle of $j$ atoms is counted up to rotation)](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.4, Theorem III.2 (union rule) and Example III.9, Eq. (29), p. 175](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.

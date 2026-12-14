@@ -22,5 +22,5 @@ Consequently, for $d\ge1$, give a cycle of length $j$ the parameter $e_j\in\math
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§II.4.1, Fig. II.7 and Eq. (36), p. 120 (a permutation as a set of cycles)](https://ac.cs.princeton.edu/home/AC.pdf).
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.4, Example III.9, p. 175 (permutations as $\mathrm{SET}(\mathrm{CYC}(\mathcal Z))$ with marked cycle lengths)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§II.4.1, Fig. II.7 and Eq. (36), p. 120 (a permutation as a set of cycles)](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.4, Example III.9, p. 175 (permutations as $\mathrm{SET}(\mathrm{CYC}(\mathcal Z))$ with marked cycle lengths)](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.
