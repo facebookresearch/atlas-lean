@@ -1,6 +1,6 @@
 # Inconsistency of fully partitioned maximum likelihood under the multispecies coalescent
 
-In the MSC+CFN model, gene trees are drawn independently from the multispecies coalescent on a rooted species tree with topology, branch lengths and branch-specific rates, and each locus evolves $L$ binary sites down its gene tree under the Cavender–Farris–Neyman (CFN) two-state symmetric substitution model. *Fully partitioned maximum likelihood* estimates a single tree topology $T$ from $m$ loci by maximizing
+In the MSC+CFN model, gene trees are drawn independently from the multispecies coalescent on a rooted [species tree](../../../../coalescent-theory/multispecies-coalescent/species-tree.md) with topology, branch lengths and branch-specific rates, and each locus evolves $L$ binary sites down its gene tree under the Cavender–Farris–Neyman (CFN) two-state symmetric substitution model. *Fully partitioned maximum likelihood* estimates a single tree topology $T$ from $m$ loci by maximizing
 
 $$
 \ell^*(T, \Lambda_1, \dots, \Lambda_m) = \sum_{j=1}^m \sum_{i=1}^L \log \mathcal{L}(T, \Lambda_j, \chi_{ij}) ,
