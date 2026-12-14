@@ -2,7 +2,7 @@
 
 Let $F(z,u)=\sum_{n,k\ge0}f_{n,k}z^nu^k$ be analytic at $(0,0)$ with $f_{n,k}\ge0$. Let $\rho,r,\epsilon,A,B,\alpha,C$ and $Q$ satisfy the hypotheses of the [uniform coefficient estimate under a variable singular exponent](variable-exponent-uniform-coefficients.md), with $\alpha(1)\in\mathbb R\setminus\{0,-1,-2,\ldots\}$, and suppose that for all sufficiently large $n$ the rows $f_n(u)=\sum_{k\ge0}f_{n,k}u^k$ converge on a common neighbourhood of $u=1$ and there equal the Taylor coefficients $[z^n]\bigl(A(z,u)+B(z,u)(1-z/\rho)^{-\alpha(u)}Q(z)^{-\alpha(u)}\bigr)$. Assume the variability condition $\alpha'(1)+\alpha''(1)>0$.
 
-**Theorem (Flajolet–Sedgewick, Theorem IX.11).** The row sum $f_n(1)$ is positive for all large $n$. Let $X_n$ have [probability generating function](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf.md) $f_n(u)/f_n(1)$. Its mean $\mu_n$ and variance $\sigma_n^2$ satisfy
+**Theorem (Flajolet–Sedgewick, Theorem IX.11).** For all large $n$, let $X_n$ have [probability generating function](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf.md) $f_n(u)/f_n(1)$. Its mean $\mu_n$ and variance $\sigma_n^2$ satisfy
 
 $$
 \mu_n\sim\alpha'(1)\log n,\qquad \sigma_n^2\sim\bigl(\alpha'(1)+\alpha''(1)\bigr)\log n\qquad(n\longrightarrow\infty),
@@ -24,7 +24,7 @@ and $\mathbb P\bigl((X_n-\mu_n)/\sigma_n\le x\bigr)=\Phi(x)+O\bigl((\log n)^{-1/
 
 ## Proof outline
 
-By the uniform coefficient estimate, $f_n(u)/f_n(1)$ is a quasi-power $A(u)B(u)^{\log n}(1+O(n^{-1/2}))$ with $B(u)=e^{\alpha(u)-\alpha(1)}$, uniformly near $u=1$, "thus, the Quasi-powers Theorem applies and the law is Gaussian in the limit" (proof of Theorem IX.11).
+By (57) and the non-negativity of the coefficients, $f_n(1)>0$ for all large $n$, so this probability generating function is defined. By the uniform coefficient estimate, $f_n(u)/f_n(1)$ is a quasi-power $A(u)B(u)^{\log n}(1+O(n^{-1/2}))$ with $B(u)=e^{\alpha(u)-\alpha(1)}$, uniformly near $u=1$, "thus, the Quasi-powers Theorem applies and the law is Gaussian in the limit" (proof of Theorem IX.11).
 
 ## Sources
 
