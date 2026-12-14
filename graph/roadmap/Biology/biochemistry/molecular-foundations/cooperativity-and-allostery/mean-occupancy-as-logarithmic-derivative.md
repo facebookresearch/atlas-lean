@@ -12,14 +12,6 @@ $$
 
 Moreover, $x\,P'(x)/P(x)$ is defined on all of $[0, \infty)$ and equals $\langle i \rangle(0) = 0$ at $x = 0$ (whereas the derivative with respect to $\ln x$ is defined only for $x > 0$).
 
-## Depends on
-
-- [Adair binding polynomial and fractional saturation](adair-binding-polynomial.md)
-
-## Proof depends on
-
-- [Adair binding polynomial and fractional saturation](adair-binding-polynomial.md)
-
 ## Proof sketch
 
 With $\beta_0, \dots, \beta_N$ fixed, $P(x) = \sum_{i=0}^N \beta_i x^i \ge 1 > 0$ is a smooth polynomial on $[0, \infty)$, and termwise differentiation gives $x\,P'(x) = \sum_{i=0}^N i\,\beta_i x^i$. Dividing by $P(x)$ yields $x\,P'(x)/P(x) = \sum_{i=0}^N i\,p_i(x) = \langle i \rangle(x)$ for all $x \ge 0$, with value $0$ at $x = 0$. For $x > 0$, writing $u = \ln x$ (so $x = e^u$) and applying the chain rule gives $d\ln P(e^u)/du = e^u P'(e^u)/P(e^u) = x\,P'(x)/P(x)$, and dividing by $N$ gives the formula for $Y(x)$.
