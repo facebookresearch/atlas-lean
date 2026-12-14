@@ -1,34 +1,18 @@
 # Contrast ratio, relative luminance and target size in WCAG 2.2
 
-WCAG 2.2 specifies contrast ratios for legibility and minimum pointer-target sizes in CSS pixels.
+The linked Lean specification is a wanted statement about individual WCAG 2.2 criteria, not a test of full conformance.
 
-**Relative luminance (definition).** For an sRGB colour with 8-bit channels, set $c_s = c_{8}/255$ for $c \in \{R, G, B\}$ and linearize: $c = c_s/12.92$ if $c_s \le 0.04045$, else $c = \big((c_s + 0.055)/1.055\big)^{2.4}$. Then $L = 0.2126R + 0.7152G + 0.0722B$. (Before May 2021 the threshold read 0.03928; the guideline notes the change has no practical effect.)
+**Relative luminance.** For each of the red, green and blue channel codes $c_8\in\{0,\ldots,255\}$, set $c_s=c_8/255$. The [linearized value](linear-channel.md) is $c_s/12.92$ if $c_s\le0.04045$, and $((c_s+0.055)/1.055)^{2.4}$ otherwise. The historical threshold $0.03928$ and the current threshold $0.04045$ select the same branch for all 256 codes. If $R,G,B$ are the linearized channels, [relative luminance](relative-luminance.md) is $0.2126R+0.7152G+0.0722B$ and lies in $[0,1]$.
 
-**Contrast ratio (definition).** Given foreground and background relative luminances $u,v$, take $L_1=\max(u,v)$ and $L_2=\min(u,v)$. Then $\mathrm{CR}=(L_1+0.05)/(L_2+0.05)$. This orders by luminance, not by the foreground/background role. A pair meets a required ratio of $r$:1 when $\mathrm{CR}\ge r$, compared before rounding for display.
+**Contrast ratio.** For real inputs $u,v$, the Lean [ratio](contrast-ratio.md) is $(\max(u,v)+0.05)/(\min(u,v)+0.05)$, with value zero if the denominator is zero. For luminances $u,v\in[0,1]$ this belongs to $[1,21]$. The [ratio test](meets-ratio.md) at $r$:1 holds exactly when this ratio is at least $r$, without rounding.
 
-Relative luminance ranges from 0 to 1; the contrast ratio ranges from 1:1 to 21:1 (WCAG glossary).
+**Text contrast.** For text and images of text, excluding incidental content and logotypes, [SC 1.4.3 (AA)](text-aa.md) requires at least $3$:1 for large-scale text and $4.5$:1 otherwise; [SC 1.4.6 (AAA)](text-aaa.md) requires $4.5$:1 and $7$:1 respectively. [Large-scale text](large-scale.md) means at least 18 points, at least 14 points in bold, or an equivalent large size for a Chinese, Japanese or Korean font under the criterion's definition.
 
-**WCAG 2.2 thresholds.** For text and images of text within scope, SC 1.4.3 (AA) calls for a contrast ratio of at least 4.5:1, or 3:1 for large-scale text (at least 18 point, or 14 point bold, or the equivalent size for Chinese, Japanese or Korean fonts). SC 1.4.6 (AAA) raises these to 7:1 and 4.5:1 respectively. Both exclude incidental text and logotypes. SC 1.4.11 sets a minimum of 3:1 against adjacent colors for visual information needed to identify interface components and their states, or to understand graphics, subject to its exceptions.
+**Non-text contrast.** [SC 1.4.11](non-text-contrast.md) tests the contrast against every adjacent colour in the supplied set. Required interface or state information outside its own exception needs at least $3$:1 against each colour. Required graphical information outside its own exception independently needs the same contrast.
 
-SC 2.5.8 (AA) sets the minimum pointer target at 24 × 24 CSS pixels, with spacing, equivalent-control, inline, user-agent-control and essential exceptions. SC 2.5.5 (AAA) uses 44 × 44 CSS pixels, with its own equivalent-control, inline, user-agent-control and essential exceptions. The reference CSS pixel subtends about 0.0213°, so 24 reference pixels subtend about 0.51°.
+**Pointer targets.** For a target of nonnegative width and height in CSS pixels, [SC 2.5.8 (AA)](target-aa.md) requires both dimensions to be at least 24, unless the spacing, equivalent-control, inline, user-agent-control or essential exception applies. [SC 2.5.5 (AAA)](target-aaa.md) requires both dimensions to be at least 44, unless its equivalent-control, inline, user-agent-control or essential exception applies; it has no spacing exception. Each exception flag stands for the full facts specified by that criterion. With the [nominal reference-pixel angle](reference-pixel-angle-estimate.md) of $0.0213$ degrees, the angle calculation is the strict inequality $0.505<24\cdot0.0213<0.515$ in degrees. It does not bound measurement error or give the physical angle of an arbitrary display pixel.
 
-**Example.** Grey #767676 on white has $\mathrm{CR} \approx 4.54$ and passes the 4.5:1 normal-text threshold; #777777 has $\approx 4.48$ and falls short of it. A conformance threshold is a sharp cut through a continuous quantity: it is not a claim that legibility changes abruptly at 4.5.
-
-**Boundary.** These thresholds are the conformance requirements of the cited WCAG version. They do not predict an individual reader’s acuity.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-The following checks are algebraic consequences of the definitions. Since $L_2+0.05>0$, the unrounded pass test can equivalently be written $L_1+0.05\ge r(L_2+0.05)$. In the 8-bit channel formula $10/255\le0.04045<11/255$: codes 0 through 10 take the linear branch and 11 through 255 take the power branch.
-
-Both linearization branches are increasing, with an upward step of about $2.3\times10^{-9}$ at the threshold. Each luminance coefficient is positive and the three sum to one. Thus black alone has luminance 0 and white alone has luminance 1. Their pair gives $1.05/0.05=21$ and no other pair reaches 21. A ratio of 1 occurs exactly when the two luminances agree, even for different hues.
+The criteria do not model an individual reader's acuity or predict a discontinuous change in legibility at a contrast threshold.
 
 ## Sources
 
