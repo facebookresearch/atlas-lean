@@ -5,3 +5,4 @@
 - [Divisibility by a polynomial denominator](polynomial-denominator-dvd-iff.md)
 - [Denominator after natural scaling](polynomial-denominator-nat-cast-mul.md)
 - [Denominator one characterizes integer polynomials](polynomial-denominator-eq-one-iff.md)
+- [Denominators on bounded-degree algebras](denominators-on-bounded-degree-algebras/README.md)
