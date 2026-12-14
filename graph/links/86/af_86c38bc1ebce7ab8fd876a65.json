@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/network-contagion-and-influence/cascade-order-independence.md"}], "id": "af_86c38bc1ebce7ab8fd876a65", "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphInfluenceModels.CascadeModel.IsOrderIndependent"}}]}

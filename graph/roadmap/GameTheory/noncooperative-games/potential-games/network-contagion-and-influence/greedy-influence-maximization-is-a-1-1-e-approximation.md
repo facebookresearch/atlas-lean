@@ -8,7 +8,8 @@ This is the Nemhauser–Wolsey–Fisher guarantee: each greedy step closes at le
 
 ## Depends on
 
-- [General threshold, linear threshold and cascade models of influence](general-threshold-linear-threshold-and-cascade-models-of-influence.md)
+- [Influence in a threshold process](threshold-influence.md)
+- [Influence in a cascade process](cascade-influence.md)
 - [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Proof depends on
