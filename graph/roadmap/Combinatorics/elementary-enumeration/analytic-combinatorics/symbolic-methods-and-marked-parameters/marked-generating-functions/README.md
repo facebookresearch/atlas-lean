@@ -16,7 +16,7 @@ Counting by size and by additional statistics, with probability laws and factori
 - [Ordinary marked series of sequences](marked-sequences.md)
 - [Weighted Euler product for finite subsets](marked-finite-subset-euler-product.md)
 - [Ordinary marked series of finite subsets](marked-finite-subsets.md)
-- [Degree cutoff for marked multiset products](marked-multisets-degree-cutoff.md)
+- [Degree cutoff for the marked multiset series](marked-multisets-degree-cutoff.md)
 - [Weighted Euler product for multisets](marked-multiset-euler-product.md)
 - [Exp–log form of the marked multiset product](marked-multisets-exp-log.md)
 - [Ordinary marked series of cycles](marked-cycles.md)

@@ -4,7 +4,7 @@ Let $(X,w)$ be a combinatorial class with no size-zero objects and marks $\xi:X\
 
 $$A=\prod_{x\in X}(1-W_x)^{-1}.$$
 
-The product is understood coefficientwise through the [degree cutoff for marked multiset products](marked-multisets-degree-cutoff.md). The inverse in each factor is the unit inverse in $R[[t]]$.
+For each $n$, only the finite set of objects with $w(x)\le n$ is needed in the product through degree $n$. The inverse in each factor is the unit inverse in $R[[t]]$.
 
 ## Depends on
 
@@ -14,7 +14,8 @@ The product is understood coefficientwise through the [degree cutoff for marked 
 
 ## Proof depends on
 
-- [Degree cutoff for marked multiset products](marked-multisets-degree-cutoff.md)
+- [Degree cutoff for the marked multiset series](marked-multisets-degree-cutoff.md)
+- [Ordinary marked series of sequences](marked-sequences.md)
 - [Ordinary marked series of a Cartesian product](marked-cartesian-product.md)
 
 ## Sources
