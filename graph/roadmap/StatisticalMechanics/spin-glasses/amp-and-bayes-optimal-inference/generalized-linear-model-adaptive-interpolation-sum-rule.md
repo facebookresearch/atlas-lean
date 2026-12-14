@@ -1,13 +1,13 @@
 # Fundamental adaptive-interpolation sum rule for generalized linear models
 
-Use the coupled generalized-linear-model interpolation under its bounded-prior, smooth-bounded-output and i.i.d.-Gaussian-design hypotheses. Let the paths $(q_\varepsilon,r_\varepsilon)$ be regular and suppose that they satisfy the adaptive condition
+Use the regular coupled generalized-linear-model interpolation with $s_n=\frac12n^{-1/16}$ and $B_n=[s_n,2s_n]^2$. Let $Q_n$ and $\langle\cdot\rangle_{n,t,\varepsilon}$ be its signal–replica overlap and Gibbs expectation. Suppose the paths satisfy
 
 $$
 q_\varepsilon(t)=\mathbb E\langle Q_n\rangle_{n,t,\varepsilon}
 \qquad (t\in[0,1],\ \varepsilon\in B_n).
 $$
 
-**Theorem (Barbier–Krzakala–Macris–Miolane–Zdeborová, 2019, SI Proposition 5).** If $m/n\to\alpha$, then
+**Theorem (Barbier–Krzakala–Macris–Miolane–Zdeborová, 2019, SI Proposition 5).** If $m_n/n\to\alpha$, then
 
 $$
 \begin{aligned}
@@ -19,16 +19,17 @@ f_n={}&\frac1{s_n^2}\int_{B_n}\Bigg[
 \end{aligned}
 $$
 
-where $o_n(1)\to0$ uniformly over the admissible interpolation paths. The identity expresses the original free entropy as the perturbation average of the two scalar free entropies and the bilinear correction appearing in the replica-symmetric potential.
+where $o_n(1)\to0$ uniformly over the admissible interpolation paths.
 
 ## Depends on
 
-- [Replica-symmetric potential of a high-dimensional generalized linear model](generalized-linear-model-replica-symmetric-potential.md)
-- [Coupled adaptive-interpolation endpoints for generalized linear models](generalized-linear-model-adaptive-interpolation-endpoints.md)
+- [Replica-symmetric potential and state-evolution fixed points of a generalized linear model](generalized-linear-model-replica-symmetric-potential.md)
+- [Regular coupled adaptive interpolation for generalized linear models](generalized-linear-model-regular-adaptive-interpolation.md)
 
 ## Proof depends on
 
-- [Overlap concentration along generalized-linear-model adaptive interpolation](generalized-linear-model-overlap-concentration.md): the adaptive condition replaces the overlap by its concentrated mean and removes the integrated remainder
+- [Coupled adaptive-interpolation endpoints for generalized linear models](generalized-linear-model-adaptive-interpolation-endpoints.md): the original and scalar-channel endpoint values
+- [Overlap concentration along generalized-linear-model adaptive interpolation](generalized-linear-model-overlap-concentration.md): the adaptive condition removes the integrated overlap remainder
 - [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md): Gaussian integration by parts is closed in terms of signal–replica overlaps
 
 ## Sources
