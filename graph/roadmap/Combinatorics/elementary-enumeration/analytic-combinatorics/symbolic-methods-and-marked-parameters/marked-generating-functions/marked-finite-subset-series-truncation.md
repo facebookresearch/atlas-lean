@@ -8,6 +8,7 @@ Here $O(t^{m+1})$ denotes a series whose coefficients through degree $m$ vanish.
 
 ## Depends on
 
+- [Inheritance of a parameter under unlabelled constructions](inherited-parameter.md)
 - [Ordinary generating function of a marked class](ordinary-marked-series.md)
 - [Finite-subset construction for unlabelled classes](../ordinary-symbolic-method/powerset-construction.md)
 
