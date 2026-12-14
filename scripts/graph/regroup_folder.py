@@ -795,6 +795,9 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
 
 #: The keys a line of a place plan may have; the first three are required.
 PLACE_KEYS = ("topic", "to", "title", "folder", "reason", "held_ok")
+#: What a plan's title may not hold: the characters Markdown or HTML would read in the heading and the list item it
+#: becomes (written there as given, with_title), those graph_batch.parse_place refuses in a `Place:` title included.
+TITLE_UNSAFE = frozenset("<>[]{}|`\\@#*_")
 
 
 def plan_lines(path: str) -> list[tuple[int, dict]]:
@@ -825,6 +828,9 @@ def plan_lines(path: str) -> list[tuple[int, dict]]:
             raise Refused(f"--plan {path}:{number}: 'held_ok' must be true or false")
         if "\n" in entry["title"] or "\r" in entry["title"] or len(entry["title"]) > 200:
             raise Refused(f"--plan {path}:{number}: the title must be one line of at most 200 characters")
+        if not entry["title"].isprintable() or TITLE_UNSAFE & set(entry["title"]) or "://" in entry["title"]:
+            raise Refused(f"--plan {path}:{number}: the title must be printable, free of addresses and of the "
+                          f"characters Markdown or HTML would read in its heading, {''.join(sorted(TITLE_UNSAFE))}")
         found.append((number, entry))
     if not found:
         raise Refused(f"--plan {path}: no line to place")
