@@ -17,10 +17,13 @@ Let $A$ be a densely defined operator on a separable complex Hilbert space $\mat
 
 - [Kernel of the adjoint of a densely defined operator](kernel-of-the-adjoint.md)
 - [Inner product on a finite ℓ² product of inner product spaces](../../hilbert-spaces/hilbert-direct-sum-finite.md)
+- [Rotated-graph identity for the adjoint, and unitary preservation of orthogonal complements](rotated-graph-identity-for-the-adjoint.md)
+- [Graph of the inverse as the coordinate swap of the graph](graph-of-the-inverse-as-coordinate-swap.md)
+- [Graph-norm criterion for closedness, and the closure as the smallest closed extension](graph-norm-and-smallest-closed-extension.md)
 
 ## Expansion
 
-Attach the rotated-graph identity for the adjoint and the coordinate-swap identity for an inverse used in Teschl, §2.2, proof of Lemma 2.4(iii).
+Prove that a dense subspace of a Hilbert space has trivial orthogonal complement, that a unitary map preserves closures, and that $A^{-1}$ is closable when $A$ is closable and $\overline A$ is injective, as used in Teschl, §2.2, proof of Lemma 2.4(iii).
 
 ## Sources
 
