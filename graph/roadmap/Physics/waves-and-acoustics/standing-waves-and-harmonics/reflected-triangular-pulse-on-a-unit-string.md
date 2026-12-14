@@ -20,8 +20,7 @@ At position $0.1$ and time $0.6$ the two arguments are $-0.5$ and $0.7$. The ref
 
 ## Expansion
 
-Attach the use of the reflected d’Alembert profile for the continuous piecewise linear initial displacement and zero initial velocity in Lebl, §4.8.2, Example 4.8.1, p. 254, with the limitation at corners noted in §4.8.4, p. 256.
-The reflected profile (4.17) with zero initial velocity for the continuous piecewise linear initial displacement of Example 4.8.1, Lebl §4.8.2, p. 254, where the source's check assumes differentiability. The corners of this example, Lebl §4.8.4, p. 256, noting nondifferentiability on the lines $x=\pm t+0.5$ and closeness to the solution for smoothed data without proof for the nonsmooth data.
+Justify the reflected profile (4.17) with zero initial velocity for the continuous piecewise linear initial displacement of Example 4.8.1, Lebl §4.8.2, p. 254; the source's check assumes $F$ differentiable. Treat the corners of this example on the lines $x=\pm t+0.5$, Lebl §4.8.4, p. 256, where the source compares with smoothed data without a proof for the nonsmooth data.
 
 ## Related topics
 
