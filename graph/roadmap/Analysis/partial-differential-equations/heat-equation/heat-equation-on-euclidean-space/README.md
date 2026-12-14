@@ -2,6 +2,7 @@
 
 The pages here give heat convolution for data of Gaussian growth, the Duhamel formula for the forced heat equation, the representation on a bounded cylinder, the whole-space maximum principle and uniqueness under a Gaussian growth bound, and Tychonoff’s nonuniqueness example.
 
+- [Ellipsoids and diffusion tensors from late retained heat](ellipsoids-and-diffusion-tensors-from-late-retained-heat.md)
 - [Gaussian bounds on spatial growth](gaussian-bounds-on-spatial-growth.md)
 - [Short-time heat convolution for data of Gaussian growth](short-time-heat-convolution-for-gaussian-growth-data.md)
 - [Initial trace of heat convolution for data of Gaussian growth](initial-trace-for-gaussian-growth-data.md)
