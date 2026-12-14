@@ -26,11 +26,18 @@ merged. Each removal restarts every build behind it. The checks, in order:
 
 1. State: the pull request is open, targets main, is not a draft, is not queued already, and GitHub
    has found it mergeable.
-2. Reviews: someone other than its author approved the exact head, and no reviewer's latest review
-   requests changes. A `[bot]` login is shared by every workflow that posts as it, so its approval
-   counts for nothing: it neither approves nor clears a change request, while each of its change
-   requests blocks until it is dismissed. Whether the approver may approve is for whoever queues to
-   check (docs/infra/merging.md, Who may approve).
+2. Reviews: an approval counts when it is at the exact head and its author has write access to the
+   repository and is a code owner of every changed path that main's CODEOWNERS covers, as GitHub
+   counts code owners; for a pull request that changes no covered path, an approval by someone with
+   write access counts; nothing else (docs/infra/merging.md, Who may approve). Write access is, in
+   order: the collaborator permission GitHub reports (write, maintain or admin; read, triage or none
+   does not count, and ends there); when GitHub refuses to say (403 or 404), a login that main's
+   CODEOWNERS lists as an owner; otherwise an owner, member or collaborator of the repository by the
+   review's author_association. No reviewer's latest review may request changes. The pull
+   request's author never approves it, and (EXCLUDE_COMMIT_WRITERS, REQUIRE_ATTRIBUTED_COMMITS) nor
+   does anyone who wrote one of its commits. A `[bot]` login is shared by every workflow that posts
+   as it, so its approval counts for nothing: it neither approves nor clears a change request, while
+   each of its change requests blocks until it is dismissed.
 3. Required checks: every check that main's rules require passed on the head, in its latest run,
    reported by the app the rules name. Advisory checks are never waited for; a failed one is a
    warning.
@@ -132,6 +139,7 @@ and main's rules for 10 minutes, which --enqueue reads again.
 from __future__ import annotations
 
 import argparse
+import base64
 import collections
 import contextlib
 import datetime as dt
@@ -162,10 +170,42 @@ CI_WORKFLOW = ".github/workflows/ci.yml"
 # so this job's checkout of the same merge commit says which main CI merged the head into.
 SCOPE_JOB = "decide which checks to run"
 ACTIONS_APP_ID = 15368  # GitHub Actions
-# Who may approve a pull request, beyond the association and authorship that preflight checks (summarize_reviews).
+# Who may approve a pull request: the rule that summarize_reviews applies, mechanically.
 APPROVAL_RULES = "docs/infra/merging.md, Who may approve"
-# The author_association of an owner, member or collaborator of the repository: only their approvals count.
+# Where GitHub reads a branch's code owners, in the order it looks (the first that exists is used), read from main as
+# the queue was read against it.
+CODEOWNERS_FILES = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")
+# Write access to the repository: only approvals by someone with it count, a code owner's included (GitHub counts a code
+# owner's review only with write access). First, as GET /repos/{repo}/collaborators/{login}/permission reports it (its
+# role_name, or the base permission of a custom role), whose answer, when GitHub gives one, decides. That read needs
+# push access: under a token without it GitHub refuses with a 403 saying so, and then (or on a plain 404) an owner
+# listed in main's CODEOWNERS has write access (GitHub honours only CODEOWNERS entries with write access), and
+# otherwise an owner, member or collaborator by the review's author_association (a private member of the organization
+# shows as CONTRIBUTOR there). No other answer opens that fallback: a rate limit's 403, primary or secondary (sent with
+# x-ratelimit-remaining: 0 or naming the limit), or any other error, fails the check.
+WRITE_PERMISSIONS = ("admin", "maintain", "write")
 APPROVER_ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR")
+# The client's Failure for a permission read GitHub refused: its request line and the status GitHub answered, 403 or
+# 404, at the start of the text, then GitHub's message, so that a body quoting a status (in a 5xx, say) never passes
+# for one. A 403 counts as a refusal only when its message is GitHub's push-access refusal, and neither a 403 nor a 404
+# whose message names a rate limit does.
+PERMISSION_REFUSED_STATUS = re.compile(r"GET \S+: HTTP (40[34])(?:\s+(.*)|$)", re.S)
+PUSH_ACCESS_REFUSAL = re.compile(r"must have push access", re.I)
+RATE_LIMITED = re.compile(r"rate limit", re.I)
+# Why GitHub may refuse to say a login's permission, named where an approval is set aside for it.
+PERMISSION_REFUSED = ("the token preflight runs with may lack push access, which GitHub requires to read collaborator "
+                      "permissions")
+# The client's Failure when a file is absent at a ref in GitHub's contents API: a 404 whose message is "Not Found", and
+# nothing else (a missing ref, say, answers "No commit found for the ref ...").
+FILE_ABSENT = re.compile(r"GET \S+: HTTP 404 Not Found$")
+LISTED_FILES = 3000  # the most files GitHub lists for a pull request (/pulls/N/files)
+# The author and committer exclusion, a separable rule (docs/infra/merging.md, Who may approve): an approver who
+# authored, committed or co-authored one of the pull request's commits does not count (commit_writers).
+EXCLUDE_COMMIT_WRITERS = True
+# Its companion, separable too: when preflight cannot name every commit's writers (an author or committer that is no
+# GitHub account, a co-author line in another form, or as many commits as GitHub lists), the approval needs a hand
+# check that its approvers wrote none of them.
+REQUIRE_ATTRIBUTED_COMMITS = True
 LISTED_COMMITS = 250  # the most commits GitHub lists for a pull request (/pulls/N/commits)
 # A line of a commit message that names a co-author: one that starts, after any blank space, with "co-authored-by" in
 # any case, however it goes on (a Co-authored-by trailer, well formed or not).
@@ -572,17 +612,147 @@ def commit_writers(commits: list[dict]) -> dict:
             "listed_none": not commits}
 
 
+def codeowners_rules(text: str) -> list[tuple[re.Pattern, tuple[str, ...]]]:
+    """The lines of a CODEOWNERS file, in order, each as (the paths it matches, its owners), owners as written without
+    their `@` (a login, an organization's team `org/team`, or an email address). The patterns are GitHub's, which
+    follow .gitignore's: a pattern with a slash before its end is anchored at the root, one without matches at any
+    depth; a trailing slash names a directory and everything in it; `*` and `?` stay within one path segment, `**`
+    crosses them; a pattern whose last segment has no wildcard also matches everything below it (`/apps/github`), and
+    one whose last segment has a `*` does not (`docs/*` matches docs/a.md, not docs/b/c.md). A line with a pattern and
+    no owners leaves its paths without one. GitHub supports neither `!` nor `[...]`, and preflight refuses the file
+    rather than guess (Failure), as it does a line it cannot read."""
+    rules = []
+    for number, line in enumerate(text.splitlines(), 1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        fields = stripped.split()
+        pattern, owners = fields[0], []
+        for field in fields[1:]:
+            if field.startswith("#"):
+                break
+            owners.append(field)
+        if pattern.startswith("\\#"):
+            pattern = pattern[1:]
+        if pattern.startswith("!") or any(c in pattern for c in "[]\\") or "***" in pattern:
+            raise Failure(f"CODEOWNERS line {number} uses a pattern preflight does not read: {pattern}")
+        if any(not re.fullmatch(r"@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:/[A-Za-z0-9._-]+)?|[^@\s]+@[^@\s]+", o)
+               for o in owners):
+            raise Failure(f"CODEOWNERS line {number} names an owner preflight does not read")
+        directory = pattern.endswith("/")
+        body = pattern.strip("/")
+        anchored = pattern.startswith("/") or "/" in body
+        last = body.rsplit("/", 1)[-1]
+        regex = ""
+        for index, segment in enumerate(body.split("/")):
+            if segment == "**":
+                regex += "(?:.*/)?" if index < len(body.split("/")) - 1 else ".*"
+                continue
+            part = "".join("[^/]*" if c == "*" else "[^/]" if c == "?" else re.escape(c) for c in segment)
+            regex += part + ("/" if index < len(body.split("/")) - 1 else "")
+        if directory:
+            regex += "/.*"
+        elif last != "**" and "*" not in last and "?" not in last:
+            regex += "(?:/.*)?"
+        rules.append((re.compile(("" if anchored else "(?:.*/)?") + regex), tuple(o[1:] if o.startswith("@") else o
+                                                                                    for o in owners)))
+    return rules
+
+
+def path_owners(rules: list[tuple[re.Pattern, tuple[str, ...]]], path: str) -> tuple[str, ...] | None:
+    """The owners of `path`: those of the last line that matches it, as on GitHub; None when no line matches."""
+    found = None
+    for pattern, owners in rules:
+        if pattern.fullmatch(path):
+            found = owners
+    return found
+
+
+def code_owners(gh: "GitHub", number: int, main: str, changed: int | None) -> dict:
+    """The code owners of each path the pull request changes, as main's CODEOWNERS names them (the first of
+    CODEOWNERS_FILES that main has): none for a path that no line covers or whose line names no one. With `file` the
+    CODEOWNERS file read (None if main has none), `unowned` the paths without code owners, and `listed_in_part`
+    whether GitHub listed fewer files than the pull request changes (`changed`), or as many as it lists, so that some
+    paths may be missing."""
+    text, found = None, None
+    for name in CODEOWNERS_FILES:
+        try:
+            answer = gh.get(f"/repos/{gh.repo}/contents/{name}?ref={main}")
+        except Failure as error:
+            if FILE_ABSENT.match(str(error)):  # that candidate is absent at main; any other 404 fails the check
+                continue
+            raise
+        if not isinstance(answer, dict) or answer.get("type") != "file" or answer.get("encoding") != "base64":
+            raise Failure(f"GitHub's answer for {name} at {short(main)} is not a file's base64 content")
+        text, found = base64.b64decode(answer.get("content") or "").decode("utf-8"), name
+        break
+    rules = codeowners_rules(text) if text is not None else []
+    listed = gh.paged(f"/repos/{gh.repo}/pulls/{number}/files", max_pages=LISTED_FILES // 100)
+    paths = sorted({p for f in listed for p in (f.get("filename"), f.get("previous_filename")) if p})
+    owners, unowned = {}, []
+    # The logins CODEOWNERS lists as owners anywhere (teams and email addresses aside): write access when GitHub will
+    # not say (repository_permissions).
+    logins = sorted({o for _, who in rules for o in who if "/" not in o and "@" not in o}, key=str.casefold)
+    for path in paths:
+        named = path_owners(rules, path)
+        if not named:
+            unowned.append(path)
+        owners[path] = list(named or ())
+    return {"file": found, "owners": owners, "unowned": unowned, "owner_logins": logins,
+            "listed_in_part": len(listed) >= LISTED_FILES or (changed is not None and len(listed) < changed)}
+
+
+def repository_permissions(gh: "GitHub", logins) -> dict[str, str | None]:
+    """Each login's permission on the repository, each read once: its role (admin, maintain, write, triage, read, or a
+    custom role's name), or, for a custom role, its base permission when that is write or admin; None when GitHub
+    refuses to say (a 403 with its push-access refusal, as under a token without push access, or a plain 404), so that
+    summarize_reviews falls back to CODEOWNERS and the association. A rate limit's 403, primary or secondary, any
+    other 403, any other error, and an answer without a permission fail the check (Failure). A login that is no GitHub
+    login is never asked and left out, so that its approval is set aside. In GitHub Actions the job's GITHUB_TOKEN
+    (metadata read) is expected to read it: to be confirmed when CI runs again (test_repository_permissions)."""
+    found: dict[str, str | None] = {}
+    for login in sorted(set(logins), key=str.casefold):
+        if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?", login):
+            continue  # never asked: absent, so that summarize_reviews sets its approval aside (not read)
+        try:
+            answer = gh.get(f"/repos/{gh.repo}/collaborators/{login}/permission")
+        except Failure as error:
+            refused = PERMISSION_REFUSED_STATUS.match(str(error))  # the status GitHub answered, never a body's text
+            said = (refused.group(2) or "") if refused else ""
+            if refused and not RATE_LIMITED.search(said) \
+                    and (refused.group(1) == "404" or PUSH_ACCESS_REFUSAL.search(said)):
+                found[login] = None
+                continue
+            raise
+        role = answer.get("role_name") if isinstance(answer, dict) else None
+        base = answer.get("permission") if isinstance(answer, dict) else None
+        if not role and not base:
+            raise Failure(f"GitHub's answer about {login}'s permission on the repository names none")
+        found[login] = role if role in WRITE_PERMISSIONS else base if base in ("admin", "write") else role or base
+    return found
+
+
 def summarize_reviews(reviews: list[dict], head: str | None = None, author: str | None = None,
-                      writers: list[str] | tuple = ()) -> dict:
+                      writers: list[str] | tuple = (), owners: dict | None = None,
+                      permissions: dict | None = None, listed: list[str] | tuple = ()) -> dict:
     """The change requests that stand, and the approvals of `head` that count.
 
     A person's latest review stands: their later approval or dismissal replaces their change request, a
     comment does not. A `[bot]` login's reviews speak for no one in particular (see is_bot): its approvals
     count for nothing, neither as an approval nor against a change request, and each of its change
     requests stands until it is dismissed. An approval counts when it is its reviewer's latest review, of
-    `head`, by an owner, member or collaborator of the repository (APPROVER_ASSOCIATIONS) other than `author`
-    who wrote none of its commits (`writers`, as commit_writers gives them); the other approvals of `head` by a
-    person other than `author` are set aside, each saying why."""
+    `head`, by someone other than `author` with write access to the repository who is a code owner of every changed
+    path that CODEOWNERS covers (`owners`, path to its code owners, as code_owners gives them: none for a path it does
+    not cover): a code owner with write access, as GitHub counts code owners. When no changed path is covered, write
+    access alone suffices. Write access, in order: the login's permission (`permissions`, as repository_permissions
+    reads it), which decides when GitHub gave it (one of WRITE_PERMISSIONS, or not); when GitHub refused to say
+    (None), a login CODEOWNERS lists as an owner (`listed`); otherwise an owner, member or collaborator by the
+    review's association (APPROVER_ASSOCIATIONS). A login whose permission was never asked, or that none of these
+    gives write access, is set aside. And, with
+    EXCLUDE_COMMIT_WRITERS, who wrote none of its commits (`writers`, as commit_writers gives them). The other
+    approvals of `head` by a person other than `author` are set aside, each saying why. `covered` counts the changed
+    paths with code owners, and `owners_of_all` names those who own every one of them. Without `owners` (unread), or
+    with no changed path, no approval counts."""
     latest_by_user, bot_requests = {}, []
     for review in sorted(reviews, key=lambda r: (r.get("submitted_at") or "", r.get("id") or 0)):
         login = (review.get("user") or {}).get("login") or ""
@@ -598,20 +768,40 @@ def summarize_reviews(reviews: list[dict], head: str | None = None, author: str 
             bot_requests.append(entry)
     people = latest_by_user.values()
     wrote = {login.casefold() for login in writers}
+    covered = {path: who for path, who in (owners or {}).items() if who}  # paths a CODEOWNERS line names owners for
+    every = set.intersection(*({o.casefold() for o in who} for who in covered.values())) if covered else set()
+    owners_of_all = sorted({o for who in covered.values() for o in who if o.casefold() in every}, key=str.casefold)
+    perms = {login.casefold(): value for login, value in (permissions or {}).items()}
+    owners_listed = {login.casefold() for login in listed}
     approvals, set_aside = [], []
     for e in people:
         if e["state"] != "APPROVED" or not head or e["commit"] != head or not e["login"] \
                 or e["login"].casefold() == (author or "").casefold():
             continue
-        if e["association"] not in APPROVER_ASSOCIATIONS:
-            set_aside.append(dict(e, why=f"{e['login']} is not an owner, member or collaborator "
-                                        f"({e['association'] or 'not said'})"))
-        elif e["login"].casefold() in wrote:
+        if EXCLUDE_COMMIT_WRITERS and e["login"].casefold() in wrote:  # F2, separable
             set_aside.append(dict(e, why=f"{e['login']} wrote one of its commits"))
+        elif not owners:
+            set_aside.append(dict(e, why="the changed paths' code owners were not read" if owners is None
+                                  else "it lists no changed path"))
+        elif e["login"].casefold() not in perms:  # write access, for every approval
+            set_aside.append(dict(e, why=f"{e['login']}'s permission on the repository was not read"))
+        elif perms[e["login"].casefold()] is not None and perms[e["login"].casefold()] not in WRITE_PERMISSIONS:
+            set_aside.append(dict(e, why=f"{e['login']} has no write access to the repository "
+                                        f"({perms[e['login'].casefold()]})"))  # GitHub said: no fallback
+        elif perms[e["login"].casefold()] is None and e["login"].casefold() not in owners_listed \
+                and e["association"] not in APPROVER_ASSOCIATIONS:
+            set_aside.append(dict(e, why=f"{e['login']}'s permission on the repository could not be read "
+                                        f"({PERMISSION_REFUSED}), and CODEOWNERS does not list {e['login']}, who is "
+                                        f"not an owner, member or collaborator ({e['association'] or 'not said'})"))
+        elif covered and e["login"].casefold() not in every:
+            set_aside.append(dict(e, why=f"{e['login']} is not a code owner of every changed path that CODEOWNERS "
+                                        "covers"))
         else:
-            approvals.append(e)
+            value = perms[e["login"].casefold()]
+            approvals.append(dict(e, write="permission" if value is not None else
+                                  "codeowners" if e["login"].casefold() in owners_listed else "association"))
     return {"change_requests": [e for e in people if e["state"] == "CHANGES_REQUESTED"] + bot_requests,
-            "approvals": approvals, "set_aside": set_aside}
+            "approvals": approvals, "set_aside": set_aside, "covered": len(covered), "owners_of_all": owners_of_all}
 
 
 DETAILS_URL = re.compile(r"/actions/runs/(\d+)/job/(\d+)")
@@ -3232,7 +3422,16 @@ def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
     if wanted("reviews"):
         reviews = gh.paged(f"/repos/{gh.repo}/pulls/{number}/reviews")
         written = commit_writers(gh.paged(f"/repos/{gh.repo}/pulls/{number}/commits"))
-        facts["reviews"] = summarize_reviews(reviews, head, facts.get("author"), written["writers"]) | written
+        owned = code_owners(gh, number, queue["main"], facts.get("changed_files"))
+        approvers = {(r.get("user") or {}).get("login") or "" for r in reviews
+                     if r.get("state") == "APPROVED" and r.get("commit_id") == head}
+        permissions = repository_permissions(gh, [login for login in approvers if login and not is_bot(login)
+                                                  and login.casefold() != (facts.get("author") or "").casefold()])
+        facts["reviews"] = summarize_reviews(reviews, head, facts.get("author"), written["writers"],
+                                             owned["owners"], permissions, owned["owner_logins"]) | written | {
+            "code_owners": owned["owners"], "codeowners_file": owned["file"], "unowned": owned["unowned"],
+            "files_listed_in_part": owned["listed_in_part"], "permissions": permissions,
+            "codeowner_logins": owned["owner_logins"]}
     if only is not None and not only - {"reviews"}:  # `--only reviews`: no clone, nothing more to read
         return facts
     supplied = wanted("checks", "freshness", "workflows", "heavy-rebuild")  # what main's rules and workflows feed
@@ -3635,14 +3834,27 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("reviews", False, "changes requested by " + ", ".join(
             f"{r['login']} (on {short(r['commit'])})" for r in reviews["change_requests"]),
             "address the requested changes, then ask the reviewer to review again")
+    elif reviews.get("files_listed_in_part"):
+        check("reviews", False, f"GitHub lists only the first {LISTED_FILES} of its changed files, so preflight cannot "
+              "tell every changed path's code owners", "split the pull request, or check its approvals by hand",
+              hand_check=f"that a code owner with write access of every changed path that CODEOWNERS covers (or, if "
+              f"it covers none, someone with write access) approved {short(head)} ({APPROVAL_RULES})")
     elif not reviews.get("approvals"):
         aside = "".join(f"; {a['why']}" for a in reviews.get("set_aside") or [])
-        check("reviews", False, "no approval of the exact head by an owner, member or collaborator, other than its "
-              f"author and the writers of its commits{aside}",
-              f"ask someone who may approve ({APPROVAL_RULES}) to review {short(head)}",
-              hand_check=f"that someone who may approve approved {short(head)} (preflight counts no [bot] login's "
-              f"approval, and who may approve is the queuer's to check: {APPROVAL_RULES})")
-    elif reviews.get("unattributed") or reviews.get("listed_in_part") or reviews.get("listed_none"):
+        wrote = " and the writers of its commits" if EXCLUDE_COMMIT_WRITERS else ""
+        who = reviews.get("owners_of_all") or []
+        if reviews.get("covered"):
+            check("reviews", False, "no approval of the exact head by a code owner with write access of every "
+                  f"changed path that CODEOWNERS covers, other than its author{wrote}{aside}",
+                  f"ask {' or '.join(who)} to review {short(head)}" if who else
+                  "no one owns every changed path that CODEOWNERS covers: split the pull request so that one code "
+                  "owner owns each part")
+        else:
+            check("reviews", False, "no approval of the exact head by someone with write access to the repository "
+                  f"(no changed path has a code owner), other than its author{wrote}{aside}",
+                  f"ask someone with write access ({APPROVAL_RULES}) to review {short(head)}")
+    elif REQUIRE_ATTRIBUTED_COMMITS and (  # F3, separable
+            reviews.get("unattributed") or reviews.get("listed_in_part") or reviews.get("listed_none")):
         approvers = ", ".join(sorted({a["login"] for a in reviews["approvals"]}))
         unknown = ", ".join([short(sha) for sha in reviews.get("unattributed") or []] + (
             [f"the commits after the first {LISTED_COMMITS}, which GitHub does not list"]
@@ -3653,9 +3865,12 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
               hand_check=f"that {approvers}, who approved {short(head)}, wrote none of {unknown}")
     else:
         approvers = ", ".join(sorted({a["login"] for a in reviews["approvals"]}))
+        wrote = " and none of them wrote its commits" if EXCLUDE_COMMIT_WRITERS else ""
+        whose = ("each has write access and is a code owner of every changed path that CODEOWNERS covers"
+                 if reviews.get("covered") else
+                 "no changed path has a code owner, and each has write access to the repository")
         check("reviews", True, f"{approvers} approved {short(head)}, and no reviewer's latest review requests "
-              f"changes; each is an owner, member or collaborator and wrote none of its commits, and whether they may "
-              f"approve is the queuer's to check ({APPROVAL_RULES})")
+              f"changes; {whose}{wrote} ({APPROVAL_RULES})")
 
     # 3. Required checks
     required = (facts.get("checks") or {}).get("required") or []
@@ -3974,8 +4189,11 @@ def enqueue(gh: GitHub, result: dict) -> dict:
     if not why:
         pr = gh.get(f"/repos/{gh.repo}/pulls/{facts['pr']}")
         # Its head is checked below to be READY's, so its commits, and who wrote them, are those READY read.
+        # Main and the head are checked to be READY's, so the changed paths and their code owners are those READY read.
         reviews = summarize_reviews(gh.paged(f"/repos/{gh.repo}/pulls/{facts['pr']}/reviews"), facts["head"],
-                                    facts.get("author"), facts["reviews"].get("writers") or ())
+                                    facts.get("author"), facts["reviews"].get("writers") or (),
+                                    facts["reviews"].get("code_owners"), facts["reviews"].get("permissions"),
+                                    facts["reviews"].get("codeowner_logins") or ())
         counted = {a["id"] for a in facts["reviews"]["approvals"]}  # what READY found: approvals, no change request
         if pr["head"]["sha"] != facts["head"] or pr.get("state") != "open" or pr.get("draft") \
                 or (pr.get("base") or {}).get("ref") != facts["base"]:

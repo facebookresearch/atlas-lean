@@ -15,4 +15,4 @@ whose successive quotients $M_{i-1}/M_i$, $1 \le i \le m$, are simple modules. T
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, Worldwide Center of Mathematics, open copy under the CC BY-NC-SA 3.0 license at <https://web.mit.edu/18.705/www/13Ed.pdf>, Corollary (19.6), p. 113; composition series and length are defined in (19.1), p. 112, Noetherian modules in (16.13), p. 98. Throughout the book every ring is commutative with identity, (1.1), p. 1.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, Worldwide Center of Mathematics, open copy under the CC BY-NC-SA 3.0 license at <https://web.mit.edu/18.705/www/13Ed.pdf>, Corollary (19.6), p. 113; composition series and length are defined in (19.1), p. 112, Noetherian modules in (16.13), p. 98. The rings here are commutative with identity; see (1.1), p. 1.
