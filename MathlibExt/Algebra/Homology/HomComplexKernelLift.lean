@@ -28,7 +28,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex
 
-namespace HomComplex.Cochain
+namespace CochainComplex.HomComplex.Cochain
 
 universe u v
 
@@ -82,4 +82,4 @@ theorem liftKernel_unique (ε : A ⟶ B) (f : Cochain P A n)
   apply comp_ofHom_kernel_injective ε
   exact hg.trans (liftKernel_comp_ι ε f hf).symm
 
-end HomComplex.Cochain
+end CochainComplex.HomComplex.Cochain

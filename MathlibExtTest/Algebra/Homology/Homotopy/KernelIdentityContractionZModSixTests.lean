@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Algebra.Homology.Homotopy.KernelMap
 public import MathlibExt.Algebra.Homology.Homotopy.KernelMapFunctor
+public import MathlibExt.Algebra.Homology.HomComplexKernelLift
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
@@ -36,6 +37,7 @@ the constructed homotopy components; no homology class is asserted nonzero.
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+open CochainComplex
 open scoped ZeroObject
 
 namespace MathlibExtTest.KernelIdentityContractionZModSix
@@ -396,5 +398,99 @@ example : mappedRestricted.hom 1 0 ≠ 0 := by
   have v := transported_homotopy
   rw [h, comp_zero] at v
   exact transportedClass_zero_ne_zero v.symm
+
+/-!
+## The original contraction through the canonical homogeneous kernel lift
+
+Precompose the original degree-minus-one contraction cochain with the native kernel
+inclusion. Multiplication by two annihilates it. The all-degree lift retains its original
+inclusion, equals the existing restricted homotopy cochain, and preserves the same raw three.
+-/
+
+private abbrev liftInput : HomComplex.Cochain Q K (-1) :=
+  (HomComplex.Cochain.ofHom inclusion).comp
+    (HomComplex.Cochain.ofHomotopy contraction) (zero_add (-1))
+
+private lemma liftInput_annihilated :
+    liftInput.comp (HomComplex.Cochain.ofHom a) (add_zero (-1)) = 0 := by
+  apply HomComplex.Cochain.ext
+  intro i j hij
+  simp only [liftInput, HomComplex.Cochain.comp_zero_cochain_v,
+    HomComplex.Cochain.zero_cochain_comp_v, HomComplex.Cochain.ofHom_v,
+    HomComplex.Cochain.ofHomotopy, HomComplex.Cochain.mk_v, HomComplex.Cochain.zero_v]
+  simpa only [Category.assoc] using original_annihilation i j
+
+private abbrev liftedCochain : HomComplex.Cochain Q Q (-1) :=
+  HomComplex.Cochain.liftKernel a liftInput liftInput_annihilated
+
+private lemma liftedCochain_ι :
+    liftedCochain.comp (HomComplex.Cochain.ofHom inclusion) (add_zero (-1)) = liftInput :=
+  HomComplex.Cochain.liftKernel_comp_ι a liftInput liftInput_annihilated
+
+private lemma restrictedCochain_ι :
+    (HomComplex.Cochain.ofHomotopy restricted).comp
+      (HomComplex.Cochain.ofHom inclusion) (add_zero (-1)) = liftInput := by
+  apply HomComplex.Cochain.ext
+  intro i j hij
+  simp only [liftInput, HomComplex.Cochain.comp_zero_cochain_v,
+    HomComplex.Cochain.zero_cochain_comp_v, HomComplex.Cochain.ofHom_v,
+    HomComplex.Cochain.ofHomotopy, HomComplex.Cochain.mk_v]
+  dsimp only [restricted, Homotopy.kernelMapHomotopyOfCompatible]
+  exact Homotopy.kernelMapHomotopy_ι a a _ _ contraction _ i j
+
+private lemma liftedCochain_eq_restricted :
+    liftedCochain = HomComplex.Cochain.ofHomotopy restricted :=
+  (HomComplex.Cochain.liftKernel_unique a liftInput liftInput_annihilated
+    (HomComplex.Cochain.ofHomotopy restricted) restrictedCochain_ι).symm
+
+private lemma liftedCochain_delta : HomComplex.δ (-1) 0 liftedCochain =
+    HomComplex.Cochain.ofHom (𝟙 Q) := by
+  apply HomComplex.Cochain.comp_ofHom_kernel_injective a
+  rw [← HomComplex.δ_comp_ofHom, liftedCochain_ι, HomComplex.δ_ofHom_comp,
+    HomComplex.δ_ofHomotopy]
+  simp only [HomComplex.Cochain.ofHom_zero, sub_zero,
+    HomComplex.Cochain.comp_id, HomComplex.Cochain.id_comp]
+
+private lemma liftedCochain_class :
+    originalKernelClass 1 ≫ liftedCochain.v 1 0 (by decide) = originalKernelClass 0 := by
+  rw [liftedCochain_eq_restricted]
+  change originalKernelClass 1 ≫ restricted.hom 1 0 = originalKernelClass 0
+  exact original_homotopy
+
+private lemma liftInput_read :
+    (originalKernelClass 1 ≫ liftInput.v 1 0 (by decide)).hom (1 : R) = 3 := by
+  have hm : originalKernelClass 1 ≫ liftInput.v 1 0 (by decide) =
+      (3 : R) • 𝟙 (K.X 0) := by
+    simp only [liftInput, HomComplex.Cochain.zero_cochain_comp_v,
+      HomComplex.Cochain.ofHom_v, HomComplex.Cochain.ofHomotopy, HomComplex.Cochain.mk_v]
+    rw [← Category.assoc, originalKernelClass_inclusion, contraction_component, Category.comp_id]
+  have hv := congrArg (fun f : K.X 1 ⟶ K.X 0 => f.hom (1 : R)) hm
+  simpa only [ModuleCat.hom_smul, LinearMap.smul_apply, LinearMap.id_apply,
+    smul_eq_mul, mul_one] using hv
+
+private lemma liftedCochain_read :
+    (originalKernelClass 1 ≫ liftedCochain.v 1 0 (by decide) ≫ inclusion.f 0).hom
+      (1 : R) = 3 := by
+  have hm : originalKernelClass 1 ≫ liftedCochain.v 1 0 (by decide) ≫ inclusion.f 0 =
+      (3 : R) • 𝟙 (K.X 0) := by
+    rw [← Category.assoc, liftedCochain_class, originalKernelClass_inclusion]
+  have hv := congrArg (fun f : K.X 1 ⟶ K.X 0 => f.hom (1 : R)) hm
+  simpa only [ModuleCat.hom_smul, LinearMap.smul_apply, LinearMap.id_apply,
+    smul_eq_mul, mul_one] using hv
+
+example : liftedCochain.comp (HomComplex.Cochain.ofHom inclusion) (add_zero (-1)) =
+    liftInput := liftedCochain_ι
+example : liftedCochain = HomComplex.Cochain.ofHomotopy restricted := liftedCochain_eq_restricted
+example : HomComplex.δ (-1) 0 liftedCochain = HomComplex.Cochain.ofHom (𝟙 Q) :=
+  liftedCochain_delta
+example : (originalKernelClass 1 ≫ liftInput.v 1 0 (by decide)).hom (1 : R) = 3 :=
+  liftInput_read
+example : (originalKernelClass 1 ≫ liftedCochain.v 1 0 (by decide) ≫ inclusion.f 0).hom
+    (1 : R) = 3 := liftedCochain_read
+example : liftedCochain.v 1 0 (by decide) ≠ 0 := by
+  intro h
+  have hv := liftedCochain_read
+  rw [h, zero_comp, comp_zero] at hv
+  norm_num at hv
 
 end MathlibExtTest.KernelIdentityContractionZModSix
