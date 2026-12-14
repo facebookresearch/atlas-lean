@@ -28,7 +28,7 @@ open MeasureTheory
 namespace Cslib.MachineLearning.MultiaccuracyBoost
 
 /-- **Multiaccuracy Boost stops within `16 ℓ_D(f₀)/α²` updates.** Let `D` be a probability measure
-on `X × Bool`, `C` a class of measurable tests with values in `[-1, 1]`, and `0 < α ≤ 4`. Let
+on `X × Bool`, `C` a class of measurable tests with values in `[-1, 1]`, and `α > 0`. Let
 `f₀ : X → (0, 1)` be a measurable predictor whose cross-entropy loss is integrable. Then every run
 of Multiaccuracy Boost with `α/4`-accurate statistical queries, step `η = α/4` and update
 threshold `3α/4` that makes `T` updates has `T ≤ 16 ℓ_D(f₀)/α²`: each update lowers the expected
@@ -38,7 +38,9 @@ The source states Theorem 2 informally (an auditor that agnostically learns `C` 
 `d(C)`, `η = O(α)`, `T = O(ℓ_D(f₀)/α²)` rounds and `Õ(T (d(C) + log(1/δ))/α²)` samples with
 probability `1 - δ`); this is the statistical-query form its proof reduces to (Appendix B, Lemma
 6), with `η = α/4`, threshold `3α/4` and the `16 ℓ_D(f₀)/α²` bound from the decrease `α²/16` per
-update. The sample complexity and the randomness of fresh samples are not stated.
+update. The sample complexity and the randomness of fresh samples are not stated. Integrability
+of the loss is assumed so that `ℓ_D(f₀)` is finite; the source's bound says nothing when it is
+infinite.
 
 Source: [M. P. Kim, A. Ghorbani and J. Zou, *Multiaccuracy: Black-Box Post-Processing for
 Fairness in Classification* (§3.1, Theorem 2; Appendix B.2, Lemma 6 and its
@@ -46,7 +48,7 @@ proof)][kim2018multiaccuracy]. -/
 public theorem_wanted BoostRun.length_le {X : Type*} [MeasurableSpace X]
     (D : Measure (X × Bool)) [IsProbabilityMeasure D] {C : Set (X → ℝ)}
     (hC : ∀ c ∈ C, Measurable c ∧ ∀ x, c x ∈ Set.Icc (-1 : ℝ) 1) {α : ℝ} (hα : 0 < α)
-    (hα4 : α ≤ 4) {f₀ : X → ℝ} (hf₀m : Measurable f₀) (hf₀ : ∀ x, f₀ x ∈ Set.Ioo (0 : ℝ) 1)
+    {f₀ : X → ℝ} (hf₀m : Measurable f₀) (hf₀ : ∀ x, f₀ x ∈ Set.Ioo (0 : ℝ) 1)
     (hint : Integrable (fun z : X × Bool => -((z.2.toNat : ℝ) * Real.log (f₀ z.1) +
       (1 - (z.2.toNat : ℝ)) * Real.log (1 - f₀ z.1))) D)
     {T : ℕ} (R : BoostRun D C α f₀ T) :
@@ -62,7 +64,7 @@ predictions rounded as in `roundPrediction`.
 
 The proof in the source uses only that the output passes the audits of `-χ_S` on `X₁` and of
 `χ_S` on `X₀`; here these follow from the stopping condition and the `α/4`-accuracy of the
-estimates.
+estimates. `β > 0` follows from `α > 0`, `γ > 0` and `α ≤ βγ`; it is kept as the source states it.
 
 Source: [M. P. Kim, A. Ghorbani and J. Zou, *Multiaccuracy: Black-Box Post-Processing for
 Fairness in Classification* (§3.1, Theorem 3, and Appendix A, its restatement and
@@ -70,7 +72,7 @@ proof)][kim2018multiaccuracy]. -/
 public theorem_wanted BoostRun.classificationError_le {X : Type*} [MeasurableSpace X]
     (D : Measure (X × Bool)) [IsProbabilityMeasure D] {C : Set (X → ℝ)}
     (hC : ∀ c ∈ C, Measurable c ∧ ∀ x, c x ∈ Set.Icc (-1 : ℝ) 1) {α β γ : ℝ} (hα : 0 < α)
-    (hβ : 0 < β) (hγ : 0 < γ) (hαβγ : α ≤ β * γ) {f₀ : X → ℝ} (hf₀m : Measurable f₀)
+    (_hβ : 0 < β) (hγ : 0 < γ) (hαβγ : α ≤ β * γ) {f₀ : X → ℝ} (hf₀m : Measurable f₀)
     (hf₀ : ∀ x, f₀ x ∈ Set.Icc (0 : ℝ) 1) {S : Set X} (hS : MeasurableSet S)
     (hSγ : γ ≤ (D {z | z.1 ∈ S}).toReal) (hχ : S.indicator 1 ∈ C) (hχneg : -S.indicator 1 ∈ C)
     {T : ℕ} (R : BoostRun D C α f₀ T) (hR : R.Stopped) :

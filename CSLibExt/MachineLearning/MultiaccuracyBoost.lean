@@ -26,7 +26,9 @@ multiaccurate predictor and that one-sided multiaccuracy for `C ∪ (-C)` is mai
 `multiaccuracyPredicate` for `C`.
 
 Labels `y : Bool` are read as `0` and `1` through `Bool.toNat`, as in
-`Cslib.MachineLearning.multiaccuracyPredicate`.
+`Cslib.MachineLearning.multiaccuracyPredicate`. The source's deterministic labels `y : X → {0, 1}`
+are taken here as a joint law `D` on `X × Bool`; the source's arguments go through for random
+labels.
 
 ## References
 
@@ -45,7 +47,8 @@ variable {X : Type*} [MeasurableSpace X]
 /-- **One-sided multiaccuracy.** Let `D` be a distribution on `X × Bool`, `C` a class of functions
 `X → ℝ`, `α` a real number and `p : X → ℝ` a predictor. The predictor is `(C, α)`-multiaccurate
 in the one-sided sense if `E_{(x,y)∼D}[c(x) (p(x) - y)] ≤ α` for every `c ∈ C`. Main's
-`multiaccuracyPredicate` is the two-sided notion `|E[c(x) (y - p(x))]| ≤ α`.
+`multiaccuracyPredicate` is the two-sided notion `|E[c(x) (y - p(x))]| ≤ α`. As there, Lean's
+integral is `0` for a non-integrable integrand.
 
 Source: [M. P. Kim, A. Ghorbani and J. Zou, *Multiaccuracy: Black-Box Post-Processing for
 Fairness in Classification* (§2.1, Definition (Multiaccuracy), equation (1))][kim2018multiaccuracy],
@@ -56,7 +59,8 @@ def IsOneSidedMultiaccurate (D : Measure (X × Bool)) (C : Set (X → ℝ)) (α 
 
 /-- **Expected cross-entropy loss.** For a distribution `D` on `X × Bool` and a predictor
 `p : X → ℝ`, `ℓ_D(p) = E_{(x,y)∼D}[-y log p(x) - (1 - y) log (1 - p(x))]`, with Mathlib's
-`Real.log`.
+`Real.log`. Lean's integral is `0` for a non-integrable integrand, as in main's
+`multiaccuracyPredicate`.
 
 Source: [M. P. Kim, A. Ghorbani and J. Zou, *Multiaccuracy: Black-Box Post-Processing for
 Fairness in Classification* (§2, notation)][kim2018multiaccuracy]. -/
