@@ -44,7 +44,8 @@ public instance instMembershipBinaryTree_cSLibExt {α : Type u} :
     Membership α (BinaryTree α) :=
   ⟨fun tree x => Mem x tree⟩
 
-/-- Nothing is a member of the empty tree. -/
+/-- **Mem nil.**
+Nothing is a member of the empty binary tree. -/
 @[simp] theorem mem_nil {α : Type u} {x : α} :
     x ∈ (BinaryTree.nil : BinaryTree α) ↔ False :=
   Iff.rfl

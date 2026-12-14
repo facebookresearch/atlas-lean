@@ -24,6 +24,11 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 
+# No level holds more parts than GROUP_LIMIT: a wider part's children are nested in generated groups, so no level is a
+# field of tiles. The limit, and the navigations by which a folder lends its parts to the part above it, are
+# autoform_cli.map_levels', which audit reads too.
+from ..map_levels import FLATTENED as _FLATTENED
+from ..map_levels import GROUP_LIMIT
 from . import site_index
 
 SCHEMA = "autoform-project-map/v1"
@@ -34,13 +39,9 @@ TOP_EXPORTS = 8
 TOP_LINKS = 8
 # A part whose subtree holds at most this many results ships them in its own file.
 LEAF_RESULTS = 400
-# No level holds more parts than this: a wider part's children are nested in generated groups, so no level is a field
-# of tiles.
-GROUP_LIMIT = 30
 # Parts share 256 files by the first byte of their id's hash, so the files a site gets are known before the map is
 # built, and render can guard each one.
 SHARDS = 256
-_FLATTENED = frozenset({"collection", "transparent"})
 _REGION = "region:"
 _ROOT = "~roadmap"
 
