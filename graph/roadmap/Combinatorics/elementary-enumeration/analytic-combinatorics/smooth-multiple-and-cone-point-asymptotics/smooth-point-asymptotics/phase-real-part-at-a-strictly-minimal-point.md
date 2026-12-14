@@ -15,7 +15,7 @@ Let $F=P/Q$ be a ratio of coprime polynomials in $d\ge2$ variables with $Q$ squa
 
 ## Expansion
 
-The source asserts the strict minimum in one clause, "by our conditions on $g$". A good expansion adds, from a settled source, a page relating strict minimality of $w$ to the modulus of the zero sheet $g$ over the torus of radii $(|w_j|)_{j<d}$, and links it under `## Proof depends on`.
+A good expansion adds, from a settled source, a page relating strict minimality of $w$ to the modulus of the zero sheet $g$ over the torus of radii $(|w_j|)_{j<d}$, and links it under `## Proof depends on`.
 
 ## Sources
 
