@@ -6,7 +6,7 @@ Let $P \subset \mathbb{R}^3$ be a finite set of points and write $d$ for the Euc
 
 $$V_p = \{x \in \mathbb{R}^3 : d(x, p) \le d(x, q) \text{ for all } q \in P\}.$$
 
-The *Voronoi diagram* $\operatorname{Vor} P$ of $P$ is the collection of the Voronoi cells and their faces, where a *face* of $V_p$ is $V_p$ itself or a nonempty intersection $V_p \cap H$ with a plane $H$ such that $V_p$ lies in one of the two closed half-spaces bounded by $H$. The *vertices*, *edges* and two-dimensional *faces* of $\operatorname{Vor} P$ are its faces of dimension $0$, $1$ and $2$.
+The *Voronoi diagram* $\operatorname{Vor} P$ of $P$ is the collection of all such Voronoi cells and their faces. Its *vertices*, *edges* and two-dimensional *faces* are its faces of dimension $0$, $1$ and $2$.
 
 **Delaunay triangulation.** A *$k$-simplex* is the convex hull of $k + 1$ affinely independent points. The *Delaunay triangulation* $\operatorname{Del} P$ consists of the simplices $\operatorname{conv}\{p_0, \dots, p_k\}$ with vertices $p_0, \dots, p_k \in P$ such that $V_{p_0} \cap \dots \cap V_{p_k} \ne \emptyset$.
 
