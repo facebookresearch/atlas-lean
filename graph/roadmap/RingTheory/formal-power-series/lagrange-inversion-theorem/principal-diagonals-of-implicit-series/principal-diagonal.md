@@ -29,7 +29,6 @@ Follow the factorization and diagonal extraction in Proposition 3, keeping the p
 ## Related results
 
 - [Elementary diagonal representation at a separated algebraic branch](../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/formal-diagonals/multivariate-elementary-diagonal-formula.md), for the complex algebraic setting with a polynomial equation.
-- [A division-free coefficient formula for a substituted implicit series](https://github.com/facebookresearch/atlas-lean/blob/35046a4d34b65aad8a3ae2888b40f270a8973336/graph/roadmap/RingTheory/formal-power-series/lagrange-inversion-theorem/finite-coefficient-formulas-for-implicit-formal/coefficient-extraction-without-division.md), for Sokal’s coefficient sum rather than this diagonal representation.
 
 ## Sources
 
