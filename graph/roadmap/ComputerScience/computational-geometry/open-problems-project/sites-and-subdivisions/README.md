@@ -1,8 +1,8 @@
 # Sites, arrangements and subdivisions
 
 - TOPP 2: [Changes of a moving Voronoi diagram](changes-of-a-moving-voronoi-diagram.md)
-- [Euclidean Voronoi diagram of lines in space](voronoi-diagram-of-lines-in-space.md) (TOPP 3)
-- [Euclidean Voronoi diagram of segments in space](voronoi-diagram-of-segments-in-space.md) (TOPP 3)
+- [Euclidean Voronoi diagram of lines in space](voronoi-diagram-of-lines-in-space.md)
+- [Euclidean Voronoi diagram of segments in space](voronoi-diagram-of-segments-in-space.md)
 - [Complexity of the Voronoi diagram of lines in space](complexity-of-the-voronoi-diagram-of-lines-in-space.md) (TOPP 3)
 - [Complexity of the Voronoi diagram of segments in space](complexity-of-the-voronoi-diagram-of-segments-in-space.md) (TOPP 3)
 - TOPP 4: [Union complexity of fat solids](union-complexity-of-fat-solids.md)
