@@ -22,7 +22,7 @@ on the closed arc opposite $a_\beta$, $f_\beta=0$ and $f_{\tau\beta}+f_{\tau^2\b
 
 ## Expansion
 
-- Add pages, each with its source, for the steps of the proof that no page states: the triangle form of Morera's theorem (vanishing integrals over triangular contours give local primitives), applied to $h_1+\tau h_\tau+\tau^2h_{\tau^2}$ and $h_1+h_\tau+h_{\tau^2}$, with the maximum principle to obtain $h_1+h_\tau+h_{\tau^2}\equiv1$; the argument principle for a function continuous on the closure of a Jordan domain, which identifies the first combination as the conformal equivalence onto the triangle, by approximation with interior curves; the Arzelà–Ascoli theorem for subsequential uniform limits; and, as a page of its own, Beffara's uniqueness lemma for the limit triple.
+- Add pages, each with its source, for the steps of the proof that no page states: the triangle form of Morera's theorem (vanishing integrals over triangular contours give local primitives), applied to $f_1+\tau f_\tau+\tau^2f_{\tau^2}$ and $f_1+f_\tau+f_{\tau^2}$, with the maximum principle to obtain $f_1+f_\tau+f_{\tau^2}\equiv1$; the argument principle for a function continuous on the closure of a Jordan domain, which identifies the first combination as the conformal equivalence onto the triangle, by approximation with interior curves; the Arzelà–Ascoli theorem for subsequential uniform limits; and, as a page of its own, Beffara's uniqueness lemma for the limit triple.
 
 ## Sources
 
