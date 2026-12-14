@@ -13,5 +13,7 @@ Laurent expansions of multivariate rational functions, their domains of converge
 - [Minimal points of a Laurent expansion](minimal-point-of-a-laurent-expansion.md)
 - [Logarithmic segment test for minimality](log-segment-test-for-minimality.md)
 - [Multivariate Vivanti–Pringsheim theorem](multivariate-vivanti-pringsheim.md)
-- [Strict minimality from lattice generation](strict-minimality-from-lattice-generation.md)
+- [Combinatorial minimality test for power series](combinatorial-minimality-test.md)
+- [A positive root of 1 − J is the only root on its log-modulus fibre](positive-root-alone-on-its-fibre.md)
+- [Strict minimality from lattice generation](strict-minimality-for-aperiodic-denominators.md)
 - [Logarithmic gradient at a minimal point](log-gradient-at-a-minimal-point.md)
