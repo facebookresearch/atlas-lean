@@ -10,11 +10,10 @@ All terminology is defined in the statement.
 
 ## Remarks
 
-Axler defines $\Phi$ on $x \ge 1$ and states the bound for $x \ge 0.179$, where the logarithm in
-$\Phi$ is not defined; the statement above is the bound on the domain of $\Phi$. His proof
-reduces it to the nonnegativity of $e^{2x} - 3x e^x + 7e^x - 7x + 18.7$, which he shows for
-$x \ge 0.179$ from the sign of its second derivative.
+The source states this for $x \ge 0.179$; $\Phi$ is defined for $x \ge 1$, and this page states
+the lemma on that range. Axler's proof reduces the bound to the nonnegativity of
+$e^{2x} - 3x e^x + 7e^x - 7x + 18.7$, which he shows from the sign of its second derivative.
 
 ## Sources
 
-- Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Definition of $\Phi$ (lines 1132–1137) and Lemma `lem702` with its proof, lines 1141–1149 of https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.
+- Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Definition of $\Phi$ (lines 1132–1137) and Lemma `lem702` with its proof, lines 1141–1149 of the published LaTeX source on the journal's site, https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.

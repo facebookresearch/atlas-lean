@@ -28,4 +28,4 @@ nonnegativity of that lower bound, he states without details.
 
 ## Sources
 
-- Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Proposition `prop705` with its proof, lines 1170–1184, with $H_2$ and $B_2$ from lines 744–747 and 908–913 of https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.
+- Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Proposition `prop705` with its proof, lines 1170–1184, with $H_2$ and $B_2$ from lines 744–747 and 908–913 of the published LaTeX source on the journal's site, https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.

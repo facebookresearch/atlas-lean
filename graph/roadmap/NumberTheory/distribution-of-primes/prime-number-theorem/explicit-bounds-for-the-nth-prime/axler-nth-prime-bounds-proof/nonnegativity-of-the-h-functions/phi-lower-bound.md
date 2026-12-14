@@ -15,4 +15,4 @@ holds for $x \ge 1.246$.
 
 ## Sources
 
-- Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Definition of $\Phi$ (lines 1132–1137) and Lemma `lem703` with its proof, lines 1151–1158 of https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.
+- Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Definition of $\Phi$ (lines 1132–1137) and Lemma `lem703` with its proof, lines 1151–1158 of the published LaTeX source on the journal's site, https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.
