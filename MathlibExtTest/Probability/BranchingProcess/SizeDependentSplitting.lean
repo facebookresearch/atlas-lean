@@ -24,6 +24,9 @@ Every definition is evaluated directly on concrete arrays.
 * `linearLimit` is `3` when all of three individuals split with `v = 1` (with every variable
   `0`, and with every variable `1` on the boundary `1 ≤ 1`) or none splits with `v = 0`, and
   `0`, not `3`, when none splits with `v = 1/3`.
+* `linearLimit_pos_and_atomless` applies to the coordinate array: for `v = 1/2` the limit is
+  almost surely positive and atomless, for `v = 1` it is almost surely positive, and for `v = 1`
+  its law is the point mass at `3`, so the atomless part needs `v < 1`.
 -/
 
 @[expose] public section
@@ -241,5 +244,34 @@ theorem linearLimit_none_split_ne :
     linearLimit (1 / 3) (fun _ _ (_ : Unit) => (1 : ℝ)) 3 () ≠ 3 := by
   rw [linearLimit_none_split]
   norm_num
+
+/-- For `v = 1/2` the limit from three individuals of the coordinate array is almost surely
+positive and its law has no atoms. -/
+theorem linearLimit_coordinates_half :
+    (∀ᵐ ω ∂(Measure.infinitePi fun _ : ℕ × ℕ => unif),
+        0 < linearLimit (1 / 2) (fun n j (ω : ℕ × ℕ → ℝ) => ω (n, j)) 3 ω) ∧
+      ∀ x : ℝ, (Measure.infinitePi fun _ : ℕ × ℕ => unif)
+        {ω | linearLimit (1 / 2) (fun n j (ω : ℕ × ℕ → ℝ) => ω (n, j)) 3 ω = x} = 0 := by
+  obtain ⟨hpos, hatoms⟩ :=
+    WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.linearLimit_pos_and_atomless
+      isUniformArray_coordinates (v := 1 / 2) (z₀ := 3) (by norm_num) (by norm_num) (by norm_num)
+  exact ⟨hpos, hatoms (by norm_num)⟩
+
+/-- For `v = 1` the limit is still almost surely positive. -/
+theorem linearLimit_coordinates_one_pos :
+    ∀ᵐ ω ∂(Measure.infinitePi fun _ : ℕ × ℕ => unif),
+      0 < linearLimit 1 (fun n j (ω : ℕ × ℕ → ℝ) => ω (n, j)) 3 ω :=
+  (WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.linearLimit_pos_and_atomless
+    isUniformArray_coordinates (v := 1) (z₀ := 3) (by norm_num) le_rfl (by norm_num)).1
+
+/-- For `v = 1` the law of the limit is the point mass at `3`, so the hypothesis `v < 1` of the
+atomless part cannot be dropped. -/
+theorem linearLimit_coordinates_one_atom :
+    (Measure.infinitePi fun _ : ℕ × ℕ => unif)
+      {ω | linearLimit 1 (fun n j (ω : ℕ × ℕ → ℝ) => ω (n, j)) 3 ω = 3} = 1 := by
+  have h := linearLimit_ae_eq_of_one isUniformArray_coordinates 3
+  rw [measure_congr (ae_eq_univ.mpr ?_), measure_univ]
+  rw [ae_iff] at h
+  simpa [Set.compl_ofPred] using h
 
 end MathlibExtTest.Probability.BranchingProcess.SizeDependentSplitting
