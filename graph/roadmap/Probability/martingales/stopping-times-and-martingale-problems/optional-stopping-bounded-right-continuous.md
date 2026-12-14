@@ -8,6 +8,8 @@ Then $M_\sigma$ and $M_\tau$ are integrable, and
 
 $$M_\sigma=\mathbb E\bigl[M_\tau\bigm|\mathcal F_\sigma\bigr]\quad\text{almost surely}.$$
 
+Only right-continuity of the paths is assumed, and no condition is put on the filtration; when every path is continuous, [Optional stopping theorem in continuous time](../optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md) states the same identity. The bound $\tau\le a$ takes the place of uniform integrability: the martingale $(M_{t\wedge a})_{t\ge0}$ is closed by $M_a$.
+
 ## Depends on
 
 - [Filtrations and stopping times](filtrations-and-stopping-times.md)
@@ -19,10 +21,11 @@ $$M_\sigma=\mathbb E\bigl[M_\tau\bigm|\mathcal F_\sigma\bigr]\quad\text{almost s
 - [Equivalent conditions for uniform integrability of a martingale](../martingale-convergence-theorems/uniform-integrable-tfae-2.md)
 - [Backwards martingales are uniformly integrable](../backwards-martingales-and-l-vy-s-downward-theore/uniform-integrable.md)
 - [Uniform integrability](../uniform-integrability/uniform-integrability.md)
+- [Convergence in probability via subsequential a.s. convergence](../../convergence-of-measures/convergence-in-probability/convergence-in-probability-iff-subsequen.md)
+- [Convergence in measure in the textbook ε-formulation](../../convergence-of-measures/convergence-in-probability/tendsto-in-measure-iff-tendsto-measure-a.md)
+- [Fatou's lemma](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
 - [Uniform integrability equivalences](../../../MeasureTheory/integration/scheff-s-lemma/uniform-integrable-tfae-of-tendsto-in-me.md)
 
 ## Sources
 
 - A. Etheridge, *Continuous martingales and stochastic calculus*, lecture notes, University of Oxford, version dated March 11, 2018, <https://www.stats.ox.ac.uk/~etheridg/ctsmartingales.pdf>, Corollary 5.21 and its proof, with Theorem 5.20 and its proof, Definitions 4.1, 4.4, 4.6 and 5.1, and the standing assumption at the start of Section 5.
-- J.-F. Le Gall, *Brownian Motion, Martingales, and Stochastic Calculus*, Graduate Texts in Mathematics 274, Springer, 2016, Chapter 3.
-- I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Springer, 1991, Chapter 1, Section 3.
