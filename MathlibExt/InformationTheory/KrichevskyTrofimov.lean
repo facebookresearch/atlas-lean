@@ -11,6 +11,7 @@ public import MathlibExt.Probability.Distributions.DirichletMultinomialMarginal
 public import MathlibExt.Probability.IIDRepeatProbability
 public import MathlibExt.Probability.ProbabilityMassFunction.Expectation
 public import MathlibExt.InformationTheory.FiniteEntropy
+public import MathlibExt.Probability.Statistics.Sequential.KrichevskyTrofimov
 import MathlibExt.InformationTheory.InformationMeasures
 import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.Asymptotics.Defs
@@ -22,8 +23,9 @@ Throughout, `log` is natural. The two half-parameter rising factorials contribut
 only bounded errors; the `log n / 2` term comes from the normalizing factorial.
 
 Reference: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author
-edition of 16 August 2024, §13.5, pp. 253–254: the KT assignment, add-half rule and worst
-expected rounded redundancy. The uniform one-nat countwise estimate is proved here.
+edition of 16 August 2024, §13.5, pp. 253–254 (not read; unverified): the KT assignment,
+add-half rule and worst expected rounded redundancy. The uniform one-nat countwise estimate is
+proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
 -/
 
@@ -94,8 +96,8 @@ private lemma halfRemainder_mem (m : ℕ) :
 /-- **Pointwise KT regret in nats.** Uniformly in the counts (including zero counts), the
 negative log likelihood minus the fitted Bernoulli negative log likelihood differs from
 `log n / 2` by at most one nat.
-The uniform one-nat estimate is proved here; Polyanskiy–Wu, §13.7, p. 260, gives the asymptotic
-maximum regret. -/
+The uniform one-nat estimate is proved here; Polyanskiy–Wu, §13.7, p. 260
+(not read; unverified), gives the asymptotic maximum regret. -/
 private theorem abs_kt_countwise_regret_sub_half_log_le_one (a b : ℕ) (hn : 0 < a + b) :
     let n : ℝ := (a + b : ℕ)
     |-log (dirichletMarginal (fun _ : Bool ↦ 1 / 2) (fun x ↦ if x then a else b)) -
@@ -214,12 +216,29 @@ open Finset Real ProbabilityTheory Filter
 /-- **Krichevsky–Trofimov binary assignment.** For a binary word with symbol counts $t_0,t_1$,
 its KT probability is the Bernoulli mixture with both Dirichlet parameters equal to $1/2$:
 $Q(x^n)=(1/2)_{t_0}(1/2)_{t_1}/n!$, where $(a)_j$ is the rising factorial.
+It equals `MathlibExt.Probability.Statistics.ktMass` at the counts of `true` and `false`
+(`ktProbability_eq_ktMass`).
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §13.5, (13.26)–(13.27). -/
+version of August 16, 2024, §13.5, (13.26)–(13.27) (not read; unverified). -/
 noncomputable def ktProbability {n : ℕ} (x : Fin n → Bool) : ℝ :=
   dirichletMarginal (fun _ : Bool ↦ 1 / 2) (fun b ↦ #{i | x i = b})
+
+theorem ktProbability_eq_ktMass {n : ℕ} (x : Fin n → Bool) :
+    ktProbability x =
+      MathlibExt.Probability.Statistics.ktMass #{i | x i = true} #{i | x i = false} := by
+  have hasc (m : ℕ) :
+      (ascPochhammer ℝ m).eval (1 / 2 : ℝ) = ∏ i ∈ range m, ((i : ℝ) + 1 / 2) := by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [ascPochhammer_succ_eval, ih, prod_range_succ]
+      ring
+  unfold ktProbability MathlibExt.Probability.Statistics.ktMass
+  rw [dirichletMarginal_eq_prod_ascPochhammer (fun _ ↦ by norm_num)]
+  simp only [Fintype.sum_bool, Fintype.prod_bool, hasc,
+    show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, ascPochhammer_eval_one]
 
 private theorem counts_add {n} (x : Fin n → Bool) :
     #{i | x i = true} + #{i | x i = false} = n := by
@@ -231,7 +250,7 @@ $t_b$ counts the earlier copies of $b$.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §13.5, (13.28)–(13.29). -/
+version of August 16, 2024, §13.5, (13.28)–(13.29) (not read; unverified). -/
 theorem ktProbability_snoc {n : ℕ} (x : Fin n → Bool) (b : Bool) :
     ktProbability (Fin.snoc x b) = ktProbability x * ((#{i | x i = b} + 1 / 2 : ℝ) / (n + 1)) := by
   have hcount (a : Bool) : #{i : Fin (n + 1) | (Fin.snoc x b : Fin (n + 1) → Bool) i = a} =
@@ -264,7 +283,7 @@ $\lceil-\log_2 Q(x^n)\rceil$ bits.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §13.5, following (13.29). -/
+version of August 16, 2024, §13.5, following (13.29) (not read; unverified). -/
 noncomputable def ktLength {n : ℕ} (x : Fin n → Bool) : ℕ := ⌈-log (ktProbability x) / log 2⌉₊
 
 private theorem kt_length_bounds {n : ℕ} (hn : 0 < n) (x : Fin n → Bool) :
@@ -302,7 +321,7 @@ $\tfrac12\log_2 n+O(1)$ as $n\to\infty$.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §13.5, p. 254 following (13.29). -/
+version of August 16, 2024, §13.5, p. 254 following (13.29) (not read; unverified). -/
 theorem kt_redundancy_sub_half_log_isBigO :
     (fun n : ℕ ↦ (⨆ p : PMF Bool, (p.iidTuple n).expect (fun x ↦ (ktLength x : ℝ)) -
       n * shannonEntropy p) - logb 2 n / 2) =O[atTop] (fun _ ↦ (1 : ℝ)) := by
