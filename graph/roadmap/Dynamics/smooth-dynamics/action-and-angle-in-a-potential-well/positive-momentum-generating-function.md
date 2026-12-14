@@ -33,7 +33,7 @@ where $t$ is the travel time to $q$ on this branch and $T(E)$ is the period.
 
 ## Expansion
 
-Attach the moving-turning-point derivative in (8.72) and the time-of-flight quadrature (6.47) used in (8.73), §8.4, p. 244.
+Attach the moving-turning-point derivative in (8.73) and the time-of-flight quadrature (6.47) used in (8.73), §8.4, p. 244.
 
 ## Sources
 

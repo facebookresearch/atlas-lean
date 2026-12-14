@@ -1,6 +1,6 @@
 # Action of a periodic oscillation
 
-Consider a unit-mass particle with position $q$, momentum $p=\dot q$, and Hamiltonian $H(p,q)=p^2/2+U(q)$, where the force $-U'$ is continuously differentiable. Suppose a local minimum of $U$ is surrounded by a family of nonconstant periodic orbits, with one orbit $\gamma_E$ for each energy $E$ in the family. The action variable $I$ is the function of energy defined by
+Consider a unit-mass particle with position $q$, momentum $p=\dot q$, and Hamiltonian $H(p,q)=p^2/2+U(q)$, where the force $-U'$ is continuously differentiable. Suppose a local minimum of $U$ is surrounded by a family of nonconstant periodic orbits, with one orbit $\gamma_E$ for each energy $E$ in an open interval $J$. The action variable $I$ is the function of energy defined by
 
 $$
 I(E)=\frac{1}{2\pi}\oint_{\gamma_E} p\,dq,

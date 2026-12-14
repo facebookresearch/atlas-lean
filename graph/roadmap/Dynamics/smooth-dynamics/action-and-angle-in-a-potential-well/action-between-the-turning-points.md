@@ -17,6 +17,7 @@ $$
 
 ## Proof depends on
 
+- [Change of variables in the Lebesgue integral on the line](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md): substitute position for time separately on each monotone arc.
 - [Action of a periodic oscillation](action-of-a-periodic-oscillation.md)
 - [Conservation of the energy function of a time-independent Lagrangian](../../../Physics/classical-mechanics/particles-and-oscillations/noether-symmetries-and-conservation/energy-function-conservation.md)
 
