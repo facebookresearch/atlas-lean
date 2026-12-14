@@ -8,7 +8,7 @@ Moreover, for every $u>0$, $0<\phi(u)<1$, $\lim_{u\to0^+}\phi(u)=1$ and $\lim_{u
 
 ## Proof depends on
 
-Elementary single- and double-integral calculus and real limits give the closed form, the bounds and the limits.
+- Elementary integral calculus and real limits.
 
 ## Expansion
 
