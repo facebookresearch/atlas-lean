@@ -34,8 +34,11 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 /-- The native comparison on an actual zero-differential chain complex. -/
 def zeroDifferentialHomologyIso (K : ChainComplex C ℤ)
     (hd : ∀ i j : ℤ, K.d i j = 0) (p : ℤ) : K.homology p ≅ K.X p :=
-  (K.isoHomologyπ (p + 1) p rfl (hd _ _)).symm ≪≫
-    K.iCyclesIso p (p - 1) rfl (hd _ _)
+  (K.isoHomologyπ (p + 1) p
+    ((ComplexShape.down ℤ).prev_eq' (by rfl)) (hd _ _)).symm ≪≫
+    K.iCyclesIso p (p - 1)
+      ((ComplexShape.down ℤ).next_eq'
+        (show p - 1 + 1 = p from sub_add_cancel p 1)) (hd _ _)
 
 /-- The chart retains the actual cycle inclusion and class projection. -/
 @[reassoc]
@@ -53,10 +56,12 @@ theorem zeroDifferentialHomologyIso_naturality {K L : ChainComplex C ℤ}
     (a : K ⟶ L) (p : ℤ) :
     HomologicalComplex.homologyMap a p ≫ (zeroDifferentialHomologyIso L hdL p).hom =
       (zeroDifferentialHomologyIso K hdK p).hom ≫ a.f p := by
-  letI : IsIso (K.homologyπ p) := K.isIso_homologyπ (p + 1) p rfl (hdK _ _)
+  letI : IsIso (K.homologyπ p) :=
+    K.isIso_homologyπ (p + 1) p
+      ((ComplexShape.down ℤ).prev_eq' (by rfl)) (hdK _ _)
   apply (cancel_epi (K.homologyπ p)).1
   rw [← Category.assoc, homologyπ_naturality, Category.assoc,
-    zeroDifferentialHomologyIso_projection, ← cyclesMap_i,
+    zeroDifferentialHomologyIso_projection, cyclesMap_i,
     ← zeroDifferentialHomologyIso_projection, Category.assoc]
 
 end HomologicalComplex

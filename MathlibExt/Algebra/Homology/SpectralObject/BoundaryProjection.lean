@@ -40,7 +40,9 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 the first arrow. -/
 def boundaryTargetProjection {a b j : I} (u : a ⟶ b) (f : b ⟶ j) :
     mk₁ (u ≫ f) ⟶ mk₁ f :=
-  homMk₁ u (𝟙 _) (by rw [Category.comp_id])
+  homMk₁ u (𝟙 _) (by
+    change (u ≫ f) ≫ 𝟙 j = u ≫ f
+    exact Category.comp_id _)
 
 /-- Projecting the boundary along its actual first-arrow factorization
 retains the source interval and the native connecting-map sign. -/

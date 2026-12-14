@@ -61,7 +61,8 @@ def initialCycleLeftPullbackIso :
   let hs := X.cokernelSequenceCyclesE_exact f g h n₀ n₁ n₂ hn₁ hn₂
   have hq : X.δToCycles f g h n₀ n₁ hn₁ ≫ cokernel.π κ = 0 := by
     rw [← hb, Category.assoc, cokernel.condition, comp_zero]
-  let t := hs.desc (cokernel.π κ) hq
+  let t : X.E f g h n₀ n₁ n₂ hn₁ hn₂ ⟶ cokernel κ :=
+    hs.desc (cokernel.π κ) hq
   have ht : πold ≫ t = cokernel.π κ := hs.g_desc _ _
   have hμ : μ ≫ t = 0 := by
     apply (cancel_epi πnew).1

@@ -70,8 +70,10 @@ instance gradedKernelInclusion_mono : Mono (gradedKernelInclusion K Z π closed)
   intro A f hf
   apply Hom.ext
   funext i
+  change f.f i = 0
   apply (cancel_mono (kernel.ι (π i))).1
-  simpa only [comp_f, zero_f, gradedKernelInclusion, zero_comp] using
+  rw [zero_comp]
+  simpa only [comp_f, zero_f, gradedKernelInclusion] using
     congrArg (fun g => g.f i) hf
 
 /--
@@ -116,6 +118,11 @@ def gradedKernelComplexMap : gradedKernelComplex K Z π closed ⟶
   f i := kernel.lift (ρ i) (kernel.ι (π i) ≫ f.f i) (hf i)
   comm' i j _ := by
     apply (cancel_mono (kernel.ι (ρ j))).1
+    change
+      (kernel.lift (ρ i) (kernel.ι (π i) ≫ f.f i) (hf i) ≫
+        (gradedKernelComplex L W ρ closed').d i j) ≫ kernel.ι (ρ j) =
+      ((gradedKernelComplex K Z π closed).d i j ≫
+        kernel.lift (ρ j) (kernel.ι (π j) ≫ f.f j) (hf j)) ≫ kernel.ι (ρ j)
     simp only [Category.assoc, gradedKernelComplex_d_ι, gradedKernelComplex_d_ι_assoc,
       kernel.lift_ι, kernel.lift_ι_assoc, f.comm]
 
@@ -126,6 +133,8 @@ theorem gradedKernelComplexMap_inclusion :
       gradedKernelInclusion K Z π closed ≫ f := by
   apply Hom.ext
   funext i
+  change kernel.lift (ρ i) (kernel.ι (π i) ≫ f.f i) (hf i) ≫ kernel.ι (ρ i) =
+    kernel.ι (π i) ≫ f.f i
   exact kernel.lift_ι _ _ _
 
 /--

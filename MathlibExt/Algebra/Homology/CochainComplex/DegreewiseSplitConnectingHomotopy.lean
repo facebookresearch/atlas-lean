@@ -48,6 +48,7 @@ private theorem section_difference (n : ℤ) :
     (σ n).s - (τ n).s = ((σ n).s ≫ (τ n).r) ≫ S.f.f n := by
   have hr : (τ n).r ≫ S.f.f n = 𝟙 _ - S.g.f n ≫ (τ n).s := (τ n).r_f
   have hs : (σ n).s ≫ S.g.f n = 𝟙 _ := (σ n).s_g
+  dsimp [ShortComplex.map, HomologicalComplex.eval] at hr hs ⊢
   rw [Category.assoc, hr, Preadditive.comp_sub, Category.comp_id,
     ← Category.assoc, hs, Category.id_comp]
 
@@ -56,6 +57,7 @@ private theorem retraction_difference (n : ℤ) :
   letI : Mono (S.f.f n) := (σ n).mono_f
   have hrσ : (σ n).r ≫ S.f.f n = 𝟙 _ - S.g.f n ≫ (σ n).s := (σ n).r_f
   have hrτ : (τ n).r ≫ S.f.f n = 𝟙 _ - S.g.f n ≫ (τ n).s := (τ n).r_f
+  dsimp [ShortComplex.map, HomologicalComplex.eval] at hrσ hrτ ⊢
   apply (cancel_mono (S.f.f n)).1
   rw [Preadditive.sub_comp, hrσ, hrτ, Preadditive.neg_comp, Category.assoc,
     ← section_difference S σ τ n, Preadditive.comp_sub]
@@ -66,8 +68,11 @@ in each consecutive degree. -/
 theorem connecting_difference_component (n : ℤ) :
     (σ n).s ≫ S.X₂.d n (n + 1) ≫ (σ (n + 1)).r -
         (τ n).s ≫ S.X₂.d n (n + 1) ≫ (τ (n + 1)).r =
-      ((σ n).s ≫ (τ n).r) ≫ S.X₁.d n (n + 1) -
-        S.X₃.d n (n + 1) ≫ ((σ (n + 1)).s ≫ (τ (n + 1)).r) := by
+      (((σ n).s ≫ (τ n).r) ≫ S.X₁.d n (n + 1) :
+        S.X₃.X n ⟶ S.X₁.X (n + 1)) -
+      (S.X₃.d n (n + 1) ≫ ((σ (n + 1)).s ≫ (τ (n + 1)).r) :
+        S.X₃.X n ⟶ S.X₁.X (n + 1)) := by
+  dsimp [ShortComplex.map, HomologicalComplex.eval] at σ τ ⊢
   have hr :
       (σ (n + 1)).r =
         (τ (n + 1)).r -
