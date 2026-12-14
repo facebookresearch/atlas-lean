@@ -15,14 +15,11 @@ does not allow infinitely many nonzero homogeneous terms.
 ## Proof depends on
 
 - [The finite projective space computation](projective-space-cohomology.md)
+- [Restriction isomorphisms from infinite to finite complex projective space](infinite-to-finite-projective-space-cohomology.md)
 
 ## Expansion
 
-Prove that restriction to a sufficiently large finite skeleton is an
-isomorphism in each fixed degree using cellular cochains. Then compare
-products in a skeleton large enough for the degrees of both factors
-and their product. This gives the graded polynomial ring with the
-stated restrictions.
+Prove that the restriction isomorphisms are compatible with cup products, by comparing products in a skeleton large enough for the degrees of both factors and their product, which gives the graded polynomial ring with the stated restrictions (Hatcher, §3.2, proof of Theorem 3.19).
 
 ## Sources
 
