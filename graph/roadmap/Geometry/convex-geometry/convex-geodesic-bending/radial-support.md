@@ -14,7 +14,7 @@ Let $c:[0,\ell]\to\partial K$ be a unit-speed geodesic on the smooth boundary of
 - [Convex bodies](../convex-bodies/hyperplane-slicing-problem/is-convex-body.md)
 - [Curvature of a space curve](../../differential-geometry/curves-and-surfaces/plane-and-space-curves/f-ry-milnor-theorem/curvature.md)
 - [Boundary distance realised along a whole segment](../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-segment.md) (needed only for the shortest-arc bound)
-- [Local geodesics at fixed speed](../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-on-with-speed.md) (for the boundary length metric)
+- [Local geodesics at fixed speed](../../metric-geometry/geodesics-in-metric-spaces/local-and-closed-geodesics/is-geodesic-on-with-speed.md) (for the boundary length metric)
 
 ## Proof depends on
 
