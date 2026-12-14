@@ -4,6 +4,7 @@ Let $S/F$ be a splitting field of a monic separable quartic $f$. Number its root
 
 ## Depends on
 
+- [Fixed subfield of a monoid action](../../galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Every polynomial over a field has a splitting field](../../../extensions-and-closure/splitting-field-existence.md)
@@ -16,19 +17,15 @@ Let $S/F$ be a splitting field of a monic separable quartic $f$. Number its root
 
 ## Proof depends on
 
+- [The Galois group acts faithfully on the roots](../../galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md)
+- [The order-reversing Galois correspondence](../../galois-correspondence-and-fixed-fields/finite-galois-correspondence.md)
+- [Normal subgroups and Galois fixed fields](../../galois-correspondence-and-fixed-fields/normal-subgroups-and-galois-fixed-fields.md)
 - [The cubic resolvent from the three pairings of four roots](pairing-resolvent.md)
 - [A group action is a homomorphism to the symmetric group](../../../../GroupTheory/permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
 
 ## Expansion
 
-The remaining permutation-group prerequisite is that the kernel of the action on the three pairings of four letters is the subgroup of double transpositions together with the identity (Milne, p. 50, discussion before Lemma 4.8). The proof also uses the Galois correspondence for finite Galois extensions and its normal-subgroup part (Milne, proof of Lemma 4.8, p. 50).
-
-## Related results
-
-- [Fixed subfield of a monoid action](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
-- [The Galois group acts faithfully on the roots](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md)
-- [The order-reversing Galois correspondence](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md)
-- [Normal subgroups and Galois fixed fields](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/normal-subgroups-and-galois-fixed-fields.md)
+The remaining permutation-group prerequisite is that the kernel of the action on the three pairings of four letters is the subgroup of double transpositions together with the identity (Milne, p. 50, discussion before Lemma 4.8).
 
 ## Sources
 
