@@ -632,6 +632,240 @@ theorem exists_good_pair (h4 : 4 ≤ (leaves P 𝒰).card) :
   · have := sep_trans hW (h𝒰 hV''𝒰) (h𝒰 hV𝒰) (h𝒰 hD1.2.1) (h𝒰 hA.1) e hVD1
     exact hV''p (mem_pathSet.mpr ⟨h𝒰 hV''𝒰, Or.inr (Or.inr (sep_symm this))⟩)
 
+omit hW h𝒰 in
+/-- Deleting a leaf that is not a superhurdle creates no new leaf. -/
+theorem leaves_erase_of_not_super {X : α} (hX : IsLeaf P 𝒰 X) (hns : ¬ IsSuper P 𝒰 X) :
+    leaves P (𝒰.erase X) = (leaves P 𝒰).erase X := by
+  ext V
+  rw [mem_leaves, Finset.mem_erase, mem_leaves]
+  constructor
+  · intro hV
+    have hVX : V ≠ X := (Finset.mem_erase.mp hV.1).1
+    refine ⟨hVX, ?_⟩
+    by_contra hnl
+    exact hns ⟨hX, V, (Finset.mem_erase.mp hV.1).2, hnl, hV⟩
+  · rintro ⟨hVX, hV⟩
+    exact hV.mono (Finset.erase_subset _ _) (Finset.mem_erase.mpr ⟨hVX, hV.1⟩)
+
+omit hW h𝒰 in
+theorem one_le_tau_of_card_one {U : α} (h : 𝒰 = {U}) : 1 ≤ tau P 𝒰 := by
+  have hl : IsLeaf P 𝒰 U := by
+    refine ⟨by rw [h]; simp, fun ⟨V, hV, W, hW', hVU, _, _⟩ => ?_⟩
+    rw [h, Finset.mem_singleton] at hV
+    exact hVU hV
+  have : U ∈ leaves P 𝒰 := mem_leaves.mpr hl
+  have := Finset.card_pos.mpr ⟨U, this⟩
+  have := tau_ge_card (P := P) 𝒰
+  omega
+
+/-- **Existence of a good move.** A nonempty family has a move that lowers `tau` by its cost. -/
+theorem exists_move (hne : 𝒰.Nonempty) :
+    (∃ X ∈ 𝒰, tau P (𝒰.erase X) + 1 ≤ tau P 𝒰) ∨
+      (∃ A ∈ 𝒰, ∃ B ∈ 𝒰, tau P (𝒰 \ pathSet P 𝒲 A B) + 2 ≤ tau P 𝒰) := by
+  by_cases h1 : 𝒰.card = 1
+  · obtain ⟨U, hU⟩ := Finset.card_eq_one.mp h1
+    left
+    refine ⟨U, by rw [hU]; simp, ?_⟩
+    have h1' := one_le_tau_of_card_one (P := P) hU
+    rw [hU] at h1' ⊢
+    rw [Finset.erase_singleton, tau_empty]
+    omega
+  have h2 : 2 ≤ 𝒰.card := by
+    have := Finset.card_pos.mpr hne
+    omega
+  obtain ⟨A, B, hA, hB, hAB⟩ := two_leaves hW h𝒰 h2
+  have hAΛ := mem_leaves.mpr hA
+  have hBΛ := mem_leaves.mpr hB
+  have hh : 2 ≤ (leaves P 𝒰).card := by
+    have : ({A, B} : Finset α) ⊆ leaves P 𝒰 := by
+      intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | hx
+      · exact hAΛ
+      · rw [Finset.mem_singleton.mp hx]; exact hBΛ
+    have := Finset.card_le_card this
+    rw [Finset.card_pair hAB] at this
+    exact this
+  have hpair := card_leaves_pair h𝒰 hA hB hAB
+  have hNle := card_new_leaves_le hW h𝒰 hA hB
+  have hAmem : A ∈ 𝒰 \ pathSet P 𝒲 A B → False := fun h =>
+    (Finset.mem_sdiff.mp h).2 (mem_pathSet.mpr ⟨h𝒰 hA.1, Or.inl rfl⟩)
+  have hchain : ∀ X ∈ pathSet P 𝒲 A B, ∀ Y ∈ pathSet P 𝒲 A B, ∀ Z ∈ pathSet P 𝒲 A B,
+      X ≠ Y → X ≠ Z → Y ≠ Z → Sep P X Y Z ∨ Sep P Y X Z ∨ Sep P Z X Y :=
+    fun X hX Y hY Z hZ => path_triple hW (h𝒰 hA.1) (h𝒰 hB.1) hX hY hZ
+  have hinter : (leaves P 𝒰 ∩ pathSet P 𝒲 A B).card = 2 := by
+    rw [leaves_inter_path h𝒰 hA hB hAB, Finset.card_pair hAB]
+  by_cases hF : IsFort P 𝒰
+  · right
+    refine ⟨A, hA.1, B, hB.1, ?_⟩
+    rw [fort_tau hF]
+    by_cases hN0 : (leaves P (𝒰 \ pathSet P 𝒲 A B) \ leaves P 𝒰).card = 0
+    · have hN : leaves P (𝒰 \ pathSet P 𝒲 A B) \ leaves P 𝒰 = ∅ := Finset.card_eq_zero.mp hN0
+      have hEq : leaves P (𝒰 \ pathSet P 𝒲 A B) = leaves P 𝒰 \ pathSet P 𝒲 A B := by
+        ext x
+        constructor
+        · intro hx
+          by_cases hxl : x ∈ leaves P 𝒰
+          · rw [← leaves_inter_leaves (𝒲 := 𝒲) (A := A) (B := B)]
+            exact Finset.mem_inter.mpr ⟨hx, hxl⟩
+          · exact absurd (Finset.mem_sdiff.mpr ⟨hx, hxl⟩) (by rw [hN]; simp)
+        · intro hx
+          rw [← leaves_inter_leaves (𝒲 := 𝒲) (A := A) (B := B)] at hx
+          exact (Finset.mem_inter.mp hx).1
+      have hF' := fort_sdiff hF hchain hinter hEq
+      rw [fort_tau hF']
+      omega
+    · have hN1 : (leaves P (𝒰 \ pathSet P 𝒲 A B) \ leaves P 𝒰).card = 1 := by omega
+      have hodd := hF.1
+      rw [Nat.odd_iff] at hodd
+      have hF' : ¬ IsFort P (𝒰 \ pathSet P 𝒲 A B) := by
+        rintro ⟨h, -⟩
+        rw [Nat.odd_iff] at h
+        omega
+      rw [not_fort_tau hF']
+      omega
+  · by_cases hodd : Odd (leaves P 𝒰).card
+    · left
+      have : ∃ X, IsLeaf P 𝒰 X ∧ ¬ IsSuper P 𝒰 X := by
+        by_contra hc
+        push Not at hc
+        exact hF ⟨hodd, hc⟩
+      obtain ⟨X, hX, hXs⟩ := this
+      refine ⟨X, hX.1, ?_⟩
+      have hl := leaves_erase_of_not_super hX hXs
+      have hXΛ := mem_leaves.mpr hX
+      have hF' : ¬ IsFort P (𝒰.erase X) := by
+        rintro ⟨h, -⟩
+        rw [hl, Finset.card_erase_of_mem hXΛ] at h
+        rw [Nat.odd_iff] at h hodd
+        omega
+      rw [not_fort_tau hF', not_fort_tau hF, hl, Finset.card_erase_of_mem hXΛ]
+      omega
+    · right
+      rw [Nat.not_odd_iff_even] at hodd
+      -- an even number of leaves: find two leaves whose path creates no new leaf
+      obtain ⟨A', B', hA', hB', hAB', hN⟩ : ∃ A B, IsLeaf P 𝒰 A ∧ IsLeaf P 𝒰 B ∧ A ≠ B ∧
+          leaves P (𝒰 \ pathSet P 𝒲 A B) \ leaves P 𝒰 = ∅ := by
+        by_cases h4 : 4 ≤ (leaves P 𝒰).card
+        · exact exists_good_pair hW h𝒰 h4
+        · have hc2 : (leaves P 𝒰).card = 2 := by
+            obtain ⟨k, hk⟩ := hodd
+            omega
+          refine ⟨A, B, hA, hB, hAB, ?_⟩
+          rw [diff_path_empty hW h𝒰 hA hB hAB hc2]
+          simp [leaves_empty]
+      have hpair' := card_leaves_pair h𝒰 hA' hB' hAB'
+      rw [hN, Finset.card_empty] at hpair'
+      refine ⟨A', hA'.1, B', hB'.1, ?_⟩
+      have hF' : ¬ IsFort P (𝒰 \ pathSet P 𝒲 A' B') := by
+        rintro ⟨h, -⟩
+        rw [Nat.odd_iff] at h
+        obtain ⟨k, hk⟩ := hodd
+        omega
+      rw [not_fort_tau hF', not_fort_tau hF]
+      omega
+
 end Upper
+
+section Final
+
+variable [DecidableEq α] (hW : NCFam P 𝒲)
+include hW
+
+/-- **Upper bound.** Every subfamily of `𝒲` can be cleared at cost `tau`. -/
+theorem exists_clr_aux : ∀ (n : ℕ) (𝒰 : Finset α), 𝒰.card = n → 𝒰 ⊆ 𝒲 →
+    ∃ k, Clr P 𝒲 𝒰 k ∧ k ≤ tau P 𝒰 := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro 𝒰 hc h𝒰
+    by_cases hemp : 𝒰 = ∅
+    · subst hemp
+      exact ⟨0, Clr.nil, by rw [tau_empty]⟩
+    have hne : 𝒰.Nonempty := Finset.nonempty_iff_ne_empty.mpr hemp
+    rcases exists_move hW h𝒰 hne with ⟨X, hX, hlt⟩ | ⟨A, hA, B, hB, hlt⟩
+    · have hcard : (𝒰.erase X).card < n := by
+        rw [Finset.card_erase_of_mem hX, ← hc]
+        exact Nat.sub_lt (Finset.card_pos.mpr hne) one_pos
+      obtain ⟨k, hk, hkt⟩ := ih _ hcard (𝒰.erase X) rfl
+        (fun x hx => h𝒰 (Finset.mem_of_mem_erase hx))
+      exact ⟨k + 1, Clr.single X (h𝒰 hX) hk, by omega⟩
+    · have hcard : (𝒰 \ pathSet P 𝒲 A B).card < n := by
+        rw [← hc]
+        apply Finset.card_lt_card
+        refine Finset.ssubset_iff_subset_ne.mpr ⟨Finset.sdiff_subset, fun e => ?_⟩
+        have : A ∈ 𝒰 \ pathSet P 𝒲 A B := by rw [e]; exact hA
+        exact (Finset.mem_sdiff.mp this).2 (mem_pathSet.mpr ⟨h𝒰 hA, Or.inl rfl⟩)
+      obtain ⟨k, hk, hkt⟩ := ih _ hcard (𝒰 \ pathSet P 𝒲 A B) rfl
+        (fun x hx => h𝒰 (Finset.mem_sdiff.mp hx).1)
+      exact ⟨k + 2, Clr.pair A B (h𝒰 hA) (h𝒰 hB) hk, by omega⟩
+
+theorem exists_clr {𝒰 : Finset α} (h𝒰 : 𝒰 ⊆ 𝒲) : ∃ k, Clr P 𝒲 𝒰 k ∧ k ≤ tau P 𝒰 :=
+  exists_clr_aux hW _ 𝒰 rfl h𝒰
+
+/-- `tau` is monotone: it is the least clearing cost. -/
+theorem tau_mono {𝒰 𝒰₁ : Finset α} (h𝒰 : 𝒰 ⊆ 𝒲) (h1 : 𝒰₁ ⊆ 𝒰) : tau P 𝒰₁ ≤ tau P 𝒰 := by
+  obtain ⟨k, hk, hkt⟩ := exists_clr hW h𝒰
+  obtain ⟨k', hk', hc⟩ := hk.mono h1
+  have := tau_le_of_clr hW hc (h1.trans h𝒰)
+  omega
+
+/-- Clearing a family from a subfamily by erasing one more block. -/
+theorem tau_le_of_erase {𝒰 𝒰₀ : Finset α} (h𝒰 : 𝒰 ⊆ 𝒲) (h0 : 𝒰₀ ⊆ 𝒲) {X : α} (hX : X ∈ 𝒲)
+    (h : 𝒰.erase X ⊆ 𝒰₀) : tau P 𝒰 ≤ tau P 𝒰₀ + 1 := by
+  obtain ⟨k, hk, hkt⟩ := exists_clr hW h0
+  obtain ⟨k', hk', hc⟩ := hk.mono h
+  have := tau_le_of_clr hW (Clr.single X hX hc) h𝒰
+  omega
+
+/-- Clearing a family from a subfamily by deleting the path between two blocks. -/
+theorem tau_le_of_pair {𝒰 𝒰₀ : Finset α} (h𝒰 : 𝒰 ⊆ 𝒲) (h0 : 𝒰₀ ⊆ 𝒲) {A B : α} (hA : A ∈ 𝒲)
+    (hB : B ∈ 𝒲) (h : 𝒰 \ pathSet P 𝒲 A B ⊆ 𝒰₀) : tau P 𝒰 ≤ tau P 𝒰₀ + 2 := by
+  obtain ⟨k, hk, hkt⟩ := exists_clr hW h0
+  obtain ⟨k', hk', hc⟩ := hk.mono h
+  have := tau_le_of_clr hW (Clr.pair A B hA hB hc) h𝒰
+  omega
+
+end Final
+
+section Congr
+
+variable {P' : α → Finset ℕ} {𝒰 : Finset α}
+  (h : ∀ U ∈ 𝒰, ∀ V ∈ 𝒰, ∀ W ∈ 𝒰, Sep P U V W ↔ Sep P' U V W)
+
+include h
+
+theorem isLeaf_congr {𝒱 : Finset α} (hsub : 𝒱 ⊆ 𝒰) (U : α) :
+    IsLeaf P 𝒱 U ↔ IsLeaf P' 𝒱 U := by
+  unfold IsLeaf
+  constructor
+  · rintro ⟨hU, hn⟩
+    exact ⟨hU, fun ⟨V, hV, W, hW, h1, h2, h3⟩ =>
+      hn ⟨V, hV, W, hW, h1, h2, (h U (hsub hU) V (hsub hV) W (hsub hW)).mpr h3⟩⟩
+  · rintro ⟨hU, hn⟩
+    exact ⟨hU, fun ⟨V, hV, W, hW, h1, h2, h3⟩ =>
+      hn ⟨V, hV, W, hW, h1, h2, (h U (hsub hU) V (hsub hV) W (hsub hW)).mp h3⟩⟩
+
+variable [DecidableEq α] in
+theorem isSuper_congr (U : α) : IsSuper P 𝒰 U ↔ IsSuper P' 𝒰 U := by
+  unfold IsSuper
+  have hs : 𝒰.erase U ⊆ 𝒰 := Finset.erase_subset _ _
+  simp only [isLeaf_congr h (le_refl 𝒰), isLeaf_congr h hs]
+
+theorem leaves_congr : leaves P 𝒰 = leaves P' 𝒰 := by
+  ext U
+  rw [mem_leaves, mem_leaves, isLeaf_congr h (le_refl 𝒰)]
+
+variable [DecidableEq α] in
+/-- `tau` depends only on the separation relation among the members. -/
+theorem tau_congr : tau P 𝒰 = tau P' 𝒰 := by
+  have hl := leaves_congr h
+  have hF : IsFort P 𝒰 ↔ IsFort P' 𝒰 := by
+    unfold IsFort
+    simp only [hl, isLeaf_congr h (le_refl 𝒰), isSuper_congr h]
+  by_cases h1 : IsFort P 𝒰
+  · rw [fort_tau h1, fort_tau (hF.mp h1), hl]
+  · rw [not_fort_tau h1, not_fort_tau (fun h2 => h1 (hF.mpr h2)), hl]
+
+end Congr
 
 end Cslib.Bioinformatics.Rearrangement.HannenhalliPevzner
