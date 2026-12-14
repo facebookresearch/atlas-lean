@@ -11,8 +11,14 @@ Then the [fundamental group](../../../../Topology/algebraic-topology/homotopy-th
 
 ## Proof depends on
 
+- [The fundamental group of the circle is infinite cyclic](../../../../Topology/algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
 - [Seifert van Kampen fundamental Groupoid universal Property](../../../../Topology/not-yet-classified/van-kampen/seifert-van-kampen-fundamental-groupoid.md)
+
+## Expansion
+
+- Prove the group form of the van Kampen theorem (Hatcher, Theorem 1.20) used here: for a cover of a space by path-connected open sets through the basepoint whose pairwise and triple intersections are path-connected, the fundamental group is the free product of their fundamental groups modulo the relations from the pairwise intersections.
+- Prove that the free product of a family of infinite cyclic groups is a free group with basis their generators.
 
 ## Sources
 
-Source: A. Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.2, Example 1.21, pp. 43–44.
+- A. Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.2, Example 1.21, pp. 43–44.
