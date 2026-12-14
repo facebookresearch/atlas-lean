@@ -16,7 +16,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 The capacity is monotone, the empty set is polar and `𝕃` contains `C_b(Ω)`; the zero process is
 elementary; and the point mass at the zero path is a martingale measure, so that `{δ₀}` satisfies
-`H(μ)` for every volatility bound measure `μ`.
+`H(μ)` for every volatility bound measure `μ`, and the capacity of `1` for `{δ₀}` is `1`.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -58,6 +58,31 @@ example : IsElementaryProcess T 0 :=
 
 /-- The zero path. -/
 private def zeroPath : PathSpace T := ⟨0, rfl⟩
+
+/-- For the single martingale measure `δ₀`, the capacity of the constant `1` is `1`, as the
+source's `c(1) = 1`. -/
+example : pathCapacity {Measure.dirac (zeroPath (T := T))} (fun _ ↦ 1) = 1 := by
+  have habs : (1 : EReal).abs = 1 := by
+    rw [show (1 : EReal) = ((1 : ℝ) : EReal) from rfl, EReal.abs_def]
+    simp
+  apply le_antisymm
+  · refine iInf₂_le_of_le (fun _ ↦ 1) lowerSemicontinuous_const <|
+      iInf_le_of_le (fun ω ↦ habs.le) ?_
+    refine iSup₂_le fun φ hφ ↦ iSup₂_le fun P hP ↦ ?_
+    rw [Set.mem_singleton_iff] at hP
+    subst hP
+    refine (eLpNorm_le_of_ae_bound (C := 1) φ.continuous.aestronglyMeasurable
+      (Filter.Eventually.of_forall fun ω ↦ ?_)).trans ?_
+    · rw [Real.norm_eq_abs, abs_of_nonneg (hφ ω).1]
+      exact ENNReal.ofReal_le_one.mp (hφ ω).2
+    · simp
+  · refine le_iInf₂ fun f _ ↦ le_iInf fun hfg ↦ ?_
+    refine le_iSup₂_of_le (BoundedContinuousFunction.const _ 1)
+      (fun ω ↦ ⟨by simp, by simpa [habs] using hfg ω⟩) ?_
+    refine le_iSup₂_of_le (Measure.dirac zeroPath) rfl (le_of_eq ?_)
+    rw [show ((BoundedContinuousFunction.const (PathSpace T) (1 : ℝ) : PathSpace T → ℝ)) =
+      fun _ ↦ 1 from rfl, eLpNorm_const _ (by norm_num) (NeZero.ne _)]
+    simp
 
 private theorem pathCoord_ae_zero (t : ℝ≥0) :
     pathCoord T t =ᵐ[Measure.dirac (zeroPath (T := T))] 0 := by
