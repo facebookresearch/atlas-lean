@@ -9,6 +9,8 @@ A **well-behaved $\Omega$-lens** from $C$ to $A$ (for $C, A \subseteq V$), writt
 3. for every $c \in V$, if $l{\nearrow} c$ is defined then $l{\nearrow} c \ne \Omega$;
 4. for every $a \in V$ and $c \in V_\Omega$, if $l{\searrow}(a, c)$ is defined then $l{\searrow}(a, c) \ne \Omega$.
 
+In 1 and 2 the equation says that the left-hand side is defined and equal to $\Omega$. For $a \in V$, if the putback $l{\searrow}(a, \Omega)$ is defined, it creates a concrete view from the abstract view $a$ when no old concrete view is available.
+
 Write $l \in C \overset{\Omega}{\Leftrightarrow} A$ when $l$ is additionally total on $C_\Omega$ and $A_\Omega \times C_\Omega$ (that is, $l \in C_\Omega \Leftrightarrow A_\Omega$).
 
 Given two lenses $l$ and $k$ on $V_\Omega$, their **sequential composition** $l; k$ on $V_\Omega$ is defined by

@@ -11,7 +11,7 @@ Well-behavedness of the composite needs only well-behavedness of the parts; the 
 
 ## Remarks
 
-The source's claims beyond the statement above. Not every useful lens is very well behaved: Foster et al. note (Section 4, p. 12) that their map, flatten, merge, and conditional combinators need not satisfy PutPut, and give explicit counterexamples for map (Section 5, p. 22) and flatten (Section 9).
+The source's claims beyond the statement above. Not every useful lens is very well behaved: Foster et al. note (Section 4, p. 12) that their map, flatten, merge, and conditional combinators need not satisfy PutPut, and give explicit counterexamples for map (Section 5, p. 22) and flatten (Section 9, p. 48). They also state, without proof, that all their other combinators are very well behaved whenever their lens arguments are (Section 4, p. 12).
 
 ## Depends on
 
@@ -26,4 +26,4 @@ The source's claims beyond the statement above. Not every useful lens is very we
 
 ## Sources
 
-- [J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", *ACM Transactions on Programming Languages and Systems* 29(3), Article 17, 2007, authors' final version](https://www.cis.upenn.edu/~bcpierce/papers/lenses-toplas-final.pdf): Section 3, "Dealing with Creation" and Lemma 3.20, p. 11; Section 4, "Composition", Lemmas 4.3 and 4.4, pp. 12–13; Section 5, p. 22 (PutPut counterexample for map). Journal edition: <https://doi.org/10.1145/1232420.1232424>.
+- [J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", *ACM Transactions on Programming Languages and Systems* 29(3), Article 17, 2007, authors' final version](https://www.cis.upenn.edu/~bcpierce/papers/lenses-toplas-final.pdf): Section 3, "Dealing with Creation" and Lemma 3.20, p. 11; Section 4, "Composition", Lemmas 4.3 and 4.4, pp. 12–13; Section 5, p. 22, and Section 9, p. 48 (PutPut counterexamples for map and flatten). Journal edition: <https://doi.org/10.1145/1232420.1232424>.
