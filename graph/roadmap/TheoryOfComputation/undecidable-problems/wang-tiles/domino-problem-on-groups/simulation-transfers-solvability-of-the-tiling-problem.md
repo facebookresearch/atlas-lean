@@ -6,6 +6,8 @@ Use the notions of [simulations of labelled graphs](simulations-of-labelled-grap
 
 Equivalently, if $\mathcal G$ simulates a weakly étale graph whose tiling problem is unsolvable, then the tiling problem for $\mathcal G$ is unsolvable.
 
+The source leaves the finiteness of $\mathcal A$ implicit. Its proof needs it: for an infinite $\mathcal A$ the instance $\mathcal F^{\mathcal S}$ that the proof builds can be infinite.
+
 ## Depends on
 
 - [Simulations of labelled graphs](simulations-of-labelled-graphs.md)
