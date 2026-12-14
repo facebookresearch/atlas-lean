@@ -13,8 +13,8 @@ public import Domains.Economics.PersistentInequality
 @[expose] public section
 
 /-! Tests for `Domains.Economics.PersistentInequality`: a steady state of an economy with a single
-profession whose technology turns each worker into `a` units of the good and one untrained
-successor, and dominated and undominated professions at given prices. -/
+profession whose technology turns each worker into `a` units of the good and one successor, and
+may also dispose of the good, and dominated and undominated professions at given prices. -/
 
 namespace DomainsTest.Economics.PersistentInequality
 
@@ -28,11 +28,11 @@ abbrev Pt : Set (EuclideanSpace ℝ (Fin 0)) := Set.univ
 noncomputable def unitPop : FiniteMeasure Pt := ⟨Measure.dirac ⟨0, trivial⟩, inferInstance⟩
 
 /-- An economy with a single profession whose technology turns `m` workers into `m * a` units of
-the good and `m` successors. -/
+the good and `m` successors, and may dispose of `n` units of the good. -/
 noncomputable def oneProfession (u : ℝ → ℝ) (δ a : ℝ) : Economy (d := 0) Pt where
   u := u
   δ := δ
-  T := {z | ∃ m : ℝ≥0, z = (m • unitPop, (m : ℝ) * a, m • unitPop)}
+  T := {z | ∃ m n : ℝ≥0, z = (m • unitPop, (m : ℝ) * a - n, m • unitPop)}
 
 lemma integral_smul_unitPop (m : ℝ≥0) (f : Pt → ℝ) :
     ∫ h, f h ∂((m • unitPop : FiniteMeasure Pt) : Measure Pt) = (m : ℝ) * f ⟨0, trivial⟩ := by
@@ -41,29 +41,30 @@ lemma integral_smul_unitPop (m : ℝ≥0) (f : Pt → ℝ) :
   rw [integral_dirac, NNReal.smul_def, smul_eq_mul]
 
 /-- With wage `a + x₀` and training cost `x₀`, the single-profession economy has the steady state
-in which everyone works in the single profession and consumes `a`. -/
-example (u : ℝ → ℝ) (δ a x₀ : ℝ) :
+in which everyone works in the single profession and consumes `a ≥ 0`; disposing of the good would
+lower profit. -/
+example (u : ℝ → ℝ) (δ a x₀ : ℝ) (ha : 0 ≤ a) :
     (oneProfession u δ a).IsSteadyState unitPop a (fun _ => a + x₀) (fun _ => x₀) where
   initial := rfl
   measurable _ := ⟨measurable_const, measurable_const⟩
   bounded := ⟨|a + x₀| + |x₀|, fun _ _ =>
     ⟨le_add_of_nonneg_right (abs_nonneg _), le_add_of_nonneg_left (abs_nonneg _)⟩⟩
   firms _ := by
-    refine ⟨⟨1, by simp⟩, ?_⟩
-    rintro z ⟨m, rfl⟩
+    refine ⟨⟨1, 0, by simp⟩, ?_⟩
+    rintro z ⟨m, n, rfl⟩
     have h1 : unitPop = (1 : ℝ≥0) • unitPop := (one_smul _ _).symm
     simp only [profit]
     rw [integral_smul_unitPop, integral_smul_unitPop, h1, integral_smul_unitPop,
       integral_smul_unitPop]
     simp
     ring_nf
-    rfl
+    linarith [NNReal.coe_nonneg n]
   dynasties := by
-    refine ⟨fun _ _ => ⟨0, trivial⟩, fun _ _ => a, fun i => ⟨⟨rfl, fun _ => by ring⟩, ?_⟩,
+    refine ⟨fun _ _ => ⟨0, trivial⟩, fun _ _ => a, fun i => ⟨⟨rfl, fun _ => ⟨ha, by ring⟩⟩, ?_⟩,
       fun _ => ⟨integrable_const _, by simp⟩, ?_⟩
     · rintro h' c' ⟨-, hc'⟩
       have : c' = fun _ => a := funext fun s => by
-        have := hc' s
+        have := (hc' s).2
         linarith
       subst this
       exact le_rfl
@@ -77,5 +78,16 @@ example (u : ℝ → ℝ) (δ a x₀ : ℝ) :
           rwa [Subsingleton.elim p ⟨0, trivial⟩] at hp)
         subst hB'
         simp
+
+/-- A profession with the same training cost as another and a lower wage is dominated. -/
+example : IsDominated (H := (Set.univ : Set (EuclideanSpace ℝ (Fin 1))))
+    (fun p => (p : EuclideanSpace ℝ (Fin 1)) 0) (fun _ => 0) ⟨0, trivial⟩ :=
+  ⟨⟨EuclideanSpace.single 0 1, trivial⟩, le_rfl, by simp, Or.inr (by simp)⟩
+
+/-- The single profession is never dominated. -/
+example (w x : Pt → ℝ) : ¬ IsDominated w x ⟨0, trivial⟩ := by
+  rintro ⟨g, -, -, hlt⟩
+  obtain rfl : g = ⟨0, trivial⟩ := Subsingleton.elim _ _
+  exact hlt.elim (lt_irrefl _) (lt_irrefl _)
 
 end DomainsTest.Economics.PersistentInequality

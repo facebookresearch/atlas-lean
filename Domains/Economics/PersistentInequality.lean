@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.DiracProba
+public import MathlibExt.Analysis.SpecificLimits.DiscountedSum
 
 /-!
 # Steady states of an economy where parents finance their children's training
@@ -71,7 +72,8 @@ namespace Economy
 variable {H : Set (EuclideanSpace ℝ (Fin d))}
 
 /-- The assumptions of the source on an economy: the set of professions `H` is compact; the
-utility `u` is increasing, smooth and strictly concave; the discount factor lies in `(0, 1)`; the
+utility `u` is increasing, smooth and strictly concave on the nonnegative consumption levels; the
+discount factor lies in `(0, 1)`; the
 technology `T` is a convex cone (closed under addition and under multiplication by nonnegative
 scalars), closed for the product of the topology of weak convergence of finite measures and the
 usual topology of the real line; and at least one profession `h₀` requires no training: any
@@ -82,7 +84,8 @@ every `m ≥ 0`.
 Source: [D. Mookherjee and D. Ray, *Persistent Inequality*
 (§2.1–2.2)][mookherjee2003persistent]. -/
 def Assumptions (E : Economy H) : Prop :=
-  IsCompact H ∧ Monotone E.u ∧ ContDiff ℝ ∞ E.u ∧ StrictConcaveOn ℝ Set.univ E.u ∧
+  IsCompact H ∧ MonotoneOn E.u (Set.Ici 0) ∧ ContDiffOn ℝ ∞ E.u (Set.Ici 0) ∧
+    StrictConcaveOn ℝ (Set.Ici 0) E.u ∧
     E.δ ∈ Set.Ioo (0 : ℝ) 1 ∧
     (∀ z ∈ E.T, ∀ z' ∈ E.T, z + z' ∈ E.T) ∧
     (∀ z ∈ E.T, ∀ r : ℝ≥0, (r • z.1, (r : ℝ) * z.2.1, r • z.2.2) ∈ E.T) ∧
@@ -91,7 +94,8 @@ def Assumptions (E : Economy H) : Prop :=
 
 /-- The profit `c + x λ' - w λ` of a technology triple `z = (λ, c, λ')` at wages `w` and training
 costs `x`, the good being the numeraire: the net output, plus the training revenue `∫ x dλ'`,
-minus the wage bill `∫ w dλ`.
+minus the wage bill `∫ w dλ`. The integrals are Bochner integrals, `0` for a non-integrable
+function; at the bounded measurable prices of an equilibrium they are the usual ones.
 
 Source: [D. Mookherjee and D. Ray, *Persistent Inequality*
 (§2.3, (2))][mookherjee2003persistent]. -/
@@ -109,23 +113,29 @@ def IsProfitMaximizing (E : Economy H) (w x : H → ℝ)
 
 /-- A plan of professions `h` and consumption `c` of a dynasty whose initial profession is `h₀`,
 at the wage and training-cost sequences `w` and `x`, is feasible when it starts at `h₀` and at
-every date the wage of the current profession pays for consumption and for the training of the
-next generation: `w s (h s) = c s + x s (h (s + 1))`. There is no borrowing.
+every date consumption is nonnegative and the wage of the current profession pays for consumption
+and for the training of the next generation: `w s (h s) = c s + x s (h (s + 1))`. There is no
+borrowing: training is paid for out of the current wage. The source leaves the nonnegativity of
+consumption implicit and uses it in its proof of Proposition 1.
 
 Source: [D. Mookherjee and D. Ray, *Persistent Inequality*
 (§2.3, (4)–(5))][mookherjee2003persistent]. -/
 def IsFeasiblePlan (w x : ℕ → H → ℝ) (h₀ : H) (h : ℕ → H) (c : ℕ → ℝ) : Prop :=
-  h 0 = h₀ ∧ ∀ s, w s (h s) = c s + x s (h (s + 1))
+  h 0 = h₀ ∧ ∀ s, 0 ≤ c s ∧ w s (h s) = c s + x s (h (s + 1))
 
 /-- A feasible plan of professions `h` and consumption `c` of a dynasty with initial profession
-`h₀` is optimal when no feasible plan has a larger discounted utility `∑ s, δ ^ s * u (c s)`.
+`h₀` is optimal when no feasible plan has a larger discounted utility `∑ s, δ ^ s * u (c s)`. The
+discounted utility is the real infinite sum, `0` when the series does not converge; the comparison
+is meant where the series converge, as every feasible plan's does at the bounded prices of an
+equilibrium.
 
 Source: [D. Mookherjee and D. Ray, *Persistent Inequality*
 (§2.3, (3)–(5))][mookherjee2003persistent]. -/
 def IsOptimalPlan (E : Economy H) (w x : ℕ → H → ℝ) (h₀ : H) (h : ℕ → H) (c : ℕ → ℝ) : Prop :=
   IsFeasiblePlan w x h₀ h c ∧
     ∀ h' c', IsFeasiblePlan w x h₀ h' c' →
-      ∑' s, E.δ ^ s * E.u (c' s) ≤ ∑' s, E.δ ^ s * E.u (c s)
+      MathlibExt.DiscountedSum.discountedValue E.δ (fun s => E.u (c' s)) ≤
+        MathlibExt.DiscountedSum.discountedValue E.δ (fun s => E.u (c s))
 
 /-- An equilibrium from the initial population distribution `pop₀`: population distributions `pop`,
 aggregate consumption `c`, wages `w` and training costs `x` at every date such that `pop 0 = pop₀`,
@@ -171,12 +181,12 @@ def AreDistinct {H : Set (EuclideanSpace ℝ (Fin d))} (x : H → ℝ) (h h' : H
   x h ≠ x h'
 
 /-- A profession `h` is dominated at the wages `w` and training costs `x` (those of a steady
-state) when some profession `g` distinct from `h` has `x g ≤ x h` and `w g ≥ w h`, with at least
-one of these inequalities strict.
+state) when some profession `g` has `x g ≤ x h` and `w g ≥ w h`, with at least one of these
+inequalities strict.
 
 Source: [D. Mookherjee and D. Ray, *Persistent Inequality*
 (Appendix, proof of Proposition 1)][mookherjee2003persistent]. -/
 def IsDominated {H : Set (EuclideanSpace ℝ (Fin d))} (w x : H → ℝ) (h : H) : Prop :=
-  ∃ g, AreDistinct x g h ∧ x g ≤ x h ∧ w h ≤ w g ∧ (x g < x h ∨ w h < w g)
+  ∃ g, x g ≤ x h ∧ w h ≤ w g ∧ (x g < x h ∨ w h < w g)
 
 end Domains.Economics.PersistentInequality
