@@ -1,6 +1,6 @@
 # Localization does not increase projective dimension or global dimension
 
-Let $R$ be a ring. Let $M$ be an $R$-module. Let $S \subset R$ be a multiplicative subset. Let $n$ be an integer. Let $S^{-1}R$ be the localization of $R$ with respect to $S$ and $S^{-1}M$ the localization of $M$ with respect to $S$ (see [localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)).
+Let $R$ be a ring. Let $M$ be an $R$-module. Let $S \subset R$ be a multiplicative subset. Let $n$ be an integer. Let $S^{-1}R$ be the [localization](../../../Algebra/modules/module-localization.md) of $R$ with respect to $S$ and $S^{-1}M$ the localization of $M$ with respect to $S$.
 
 1. If $M$ has [projective dimension](../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension.md) $\leq n$, then $S^{-1}M$ has projective dimension $\leq n$ over $S^{-1}R$.
 2. If $R$ has finite [global dimension](../../syzygies-and-resolutions/projective-and-global-dimension/global-dimension.md) $\leq n$, then $S^{-1}R$ has finite global dimension $\leq n$.
