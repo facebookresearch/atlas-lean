@@ -104,7 +104,7 @@ the moduli application, which is the concern of 3 and of the pages it uses.
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0,
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states 1 and 2 as `GlobalTheory.Published.GoodChernWeil`, the conjunction of `GoodChernNumbers`
   (the integral of $R$ for a good metric equals $\langle \mathrm{cr}(R) \cdot \mathrm{fp} \rangle_Y$
   on a flag refinement $Y \to \bar X$ as in 2) and `FlagPushForward` (the implication of 2, with
