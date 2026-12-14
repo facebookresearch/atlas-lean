@@ -53,7 +53,7 @@ Bochner integrals, which are `0` for a function that is not integrable. When `μ
 open MeasureTheory ProbabilityTheory MathlibExt.Probability.BSDE
 open scoped NNReal ENNReal
 
-namespace MathlibExt.Probability.Finance.QuadraticCostEquilibrium
+namespace Domains.Economics.Finance.QuadraticCostEquilibrium
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -145,7 +145,9 @@ position and maximises the frictionless objective with the agent's risk aversion
 volatility among all admissible position processes.
 
 Source: [M. Herdegen, J. Muhle-Karbe and D. Possamaï, *Equilibrium asset pricing with transaction
-costs* (§2.3, (2.3), p. 4)][herdegen2021equilibrium]. -/
+costs* (§2.3, (2.3), p. 4)][herdegen2021equilibrium]. The source poses (2.3) under `μ = σ κ` with
+`κ ∈ H²`, which both equilibria require; then the integrand is integrable for every admissible
+strategy. -/
 def IsFrictionlessOptimal {P : Measure Ω} {F : Filtration ℝ≥0 mΩ} (E : TwoAgentEconomy P F)
     (μ σ : ℝ≥0 → Ω → ℝ) (n : Fin 2) (φ : ℝ≥0 → Ω → ℝ) : Prop :=
   IsFrictionlessAdmissible P F E.T σ (E.x n) φ ∧
@@ -157,7 +159,7 @@ def IsFrictionlessOptimal {P : Measure Ω} {F : Filtration ℝ≥0 mΩ} (E : Two
 position `φ_t = x + ∫_0^t φ̇_u du`.
 
 Source: [M. Herdegen, J. Muhle-Karbe and D. Possamaï, *Equilibrium asset pricing with transaction
-costs* (§2.4, p. 4)][herdegen2021equilibrium]. -/
+costs* (§2.4, p. 5)][herdegen2021equilibrium]. -/
 noncomputable def positionOfRate (x : ℝ) (φdot : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   x + ∫ u in (0 : ℝ)..t, φdot u.toNNReal ω
 
@@ -167,7 +169,7 @@ initial position `x` and a trading rate `φ̇` with position `φ = x + ∫_0^· 
 `J_λ(φ̇) = E[∫_0^T (μ_t φ_t - (γ/2) (σ_t φ_t + β_t)² - (λ/2) φ̇_t²) dt]`.
 
 Source: [M. Herdegen, J. Muhle-Karbe and D. Possamaï, *Equilibrium asset pricing with transaction
-costs* (§2.4, (2.4), p. 4)][herdegen2021equilibrium]. -/
+costs* (§2.4, (2.4), p. 5)][herdegen2021equilibrium]. -/
 noncomputable def costObjective (P : Measure Ω) (T : ℝ≥0) (μ σ β : ℝ≥0 → Ω → ℝ) (γ costParam x : ℝ)
     (φdot : ℝ≥0 → Ω → ℝ) : ℝ :=
   ∫ ω, (∫ t in (0 : ℝ)..T, (μ t.toNNReal ω * positionOfRate x φdot t.toNNReal ω -
@@ -178,7 +180,7 @@ noncomputable def costObjective (P : Measure Ω) (T : ℝ≥0) (μ σ β : ℝ�
 volatility `σ` if `φ̇ ∈ H²` and its position `φ = x + ∫_0^· φ̇_u du` satisfies `σ φ ∈ H²`.
 
 Source: [M. Herdegen, J. Muhle-Karbe and D. Possamaï, *Equilibrium asset pricing with transaction
-costs* (§2.4, p. 4)][herdegen2021equilibrium]. -/
+costs* (§2.4, p. 5)][herdegen2021equilibrium]. -/
 def IsCostAdmissible (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (T : ℝ≥0) (σ : ℝ≥0 → Ω → ℝ) (x : ℝ)
     (φdot : ℝ≥0 → Ω → ℝ) : Prop :=
   IsHTwo P F T φdot ∧ IsHTwo P F T (fun t ω ↦ σ t ω * positionOfRate x φdot t ω)
@@ -190,7 +192,9 @@ with the agent's risk aversion, endowment volatility and initial position, among
 trading rates.
 
 Source: [M. Herdegen, J. Muhle-Karbe and D. Possamaï, *Equilibrium asset pricing with transaction
-costs* (§2.4, (2.4), p. 4)][herdegen2021equilibrium]. -/
+costs* (§2.4, (2.4), p. 5)][herdegen2021equilibrium]. The source poses (2.4) under `μ = σ κ` with
+`κ ∈ H²`, which both equilibria require; then the integrand is integrable for every admissible
+trading rate. -/
 def IsCostOptimal {P : Measure Ω} {F : Filtration ℝ≥0 mΩ} (E : TwoAgentEconomy P F)
     (costParam : ℝ) (μ σ : ℝ≥0 → Ω → ℝ) (n : Fin 2) (φdot : ℝ≥0 → Ω → ℝ) : Prop :=
   IsCostAdmissible P F E.T σ (E.x n) φdot ∧
@@ -245,4 +249,4 @@ def IsRadnerEquilibriumWithCosts (P : Measure Ω) [IsProbabilityMeasure P]
       ∀ t ≤ E.T, ∀ ω,
         positionOfRate (E.x 0) (φdot 0) t ω + positionOfRate (E.x 1) (φdot 1) t ω = E.supply
 
-end MathlibExt.Probability.Finance.QuadraticCostEquilibrium
+end Domains.Economics.Finance.QuadraticCostEquilibrium

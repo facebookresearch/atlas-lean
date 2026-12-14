@@ -21,7 +21,7 @@ equal risk aversions `2` give `γ̄ = 1`.
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-namespace MathlibExt.Probability.Finance.QuadraticCostEquilibrium
+namespace Domains.Economics.Finance.QuadraticCostEquilibrium
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -43,4 +43,4 @@ example {P : Measure Ω} {F : Filtration ℝ≥0 mΩ} (E : TwoAgentEconomy P F) 
   simp only [harmonicRiskAversion, h₀, h₁]
   norm_num
 
-end MathlibExt.Probability.Finance.QuadraticCostEquilibrium
+end Domains.Economics.Finance.QuadraticCostEquilibrium
