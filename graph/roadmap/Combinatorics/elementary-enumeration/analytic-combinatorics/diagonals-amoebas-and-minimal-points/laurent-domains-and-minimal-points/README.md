@@ -12,6 +12,7 @@ Laurent expansions of multivariate rational functions, their domains of converge
 - [Convergence-boundary fibres meet the singular locus](boundary-fibres-meet-the-singular-locus.md)
 - [Minimal points of a Laurent expansion](minimal-point-of-a-laurent-expansion.md)
 - [Logarithmic segment test for minimality](log-segment-test-for-minimality.md)
+- [Positive boundary points are singular for combinatorial power series](positive-boundary-singularity-for-combinatorial-power-series.md)
 - [Multivariate Vivanti–Pringsheim theorem](multivariate-vivanti-pringsheim.md)
 - [Strict minimality from lattice generation](strict-minimality-from-lattice-generation.md)
 - [Logarithmic gradient at a minimal point](log-gradient-at-a-minimal-point.md)
