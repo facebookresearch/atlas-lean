@@ -1,4 +1,4 @@
-# Euler charge of a spherical great-circle arrangement
+# Euler charge identity for a spherical great-circle arrangement
 
 Let $A$ and $B$ be finite disjoint sets of red and blue great circles on a unit sphere, with $|A|\ge3$ and $|B|\ge2$. Suppose the ordinary vertices of $A\cup B$ (points on exactly two circles) are precisely the pairwise red intersections, and the circles have positive weights summing to $1$ at each vertex of $A\cup B$. In the arrangement of $B$, for $k\ge 2$ let $f_k$ be the number of faces with $k$ edges and $t_k$ the number of vertices through which exactly $k$ blue circles pass. Then
 
@@ -29,11 +29,6 @@ $$
 by [Euler's formula for graphs drawn on the sphere](euler-formula-for-spherical-multigraphs.md),
 applied to the arrangement's vertices and edges, which form a connected crossing-free drawing
 once there are at least two blue circles.
-
-## Remarks
-
-Compare [Melchior's charge identity](melchior-charge-identity-for-projective-lines.md) for
-projective arrangements.
 
 ## Sources
 
