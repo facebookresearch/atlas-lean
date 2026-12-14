@@ -268,11 +268,6 @@ private theorem blockSize_bounds {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε0 : 0 <
   rw [hX]
   constructor <;> linarith
 
--- The hypotheses `hB` and `hrew` belong to the wanted statement and are kept, but the
--- construction does not use them: the Hedge weights are positive for every rate and every
--- loss. For this reason the unused-variables linter is off and `unusedArguments` is silenced
--- here.
-set_option linter.unusedVariables false in
 /-- **Multi-scale multiplicative weights** (Peng–Rubinstein, STOC 2024,
 arXiv:2310.19647, Algorithm 2): for `n ≥ 2` actions, a target `ε ∈ (0, 1]`, a
 reward width `B > 0` and daily rewards in `[0, B]` over the horizon
@@ -282,11 +277,11 @@ weights updated by `Hedge.update` once per completed meta-day, at the tuned
 rate `√(log n / H) / (H^{k-1} B)`, on the meta-day aggregated losses — and the
 learner plays the uniform mixture of the threads' distributions. The block size
 satisfies `4 (log n / ε²) ≤ H ≤ 66 (log n / ε²)`, i.e. `H = Θ(log n / ε²)`
-with constants independent of `n` and `ε`. -/
-@[nolint unusedArguments]
+with constants independent of `n` and `ε`. The construction does not use the hypotheses that
+`B > 0` and that the daily rewards lie in `[0, B]`; the statement keeps them from the page. -/
 noncomputable def multiscalePlay {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1)
-    {B : ℝ} (hB : 0 < B) (reward : Fin (horizon n ε) → (Fin n → ℝ))
-    (hrew : ∀ t a, 0 ≤ reward t a ∧ reward t a ≤ B) :
+    {B : ℝ} (_hB : 0 < B) (reward : Fin (horizon n ε) → (Fin n → ℝ))
+    (_hrew : ∀ t a, 0 ≤ reward t a ∧ reward t a ≤ B) :
     { data : (Fin (numThreads ε) → Fin (horizon n ε) → (Fin n → ℝ)) ×
         (Fin (horizon n ε) → (Fin n → ℝ)) //
       let threadPlay := data.1
