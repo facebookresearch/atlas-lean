@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 This module treats centered interval averages and an indefinite integral with lower endpoint at
 negative infinity.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 
 public section
@@ -43,7 +43,7 @@ private lemma average_closedBall_eq_interval {x t : ℝ} (ht : 0 < t) (g : ℝ �
 $f$ on $\mathbb R$, at almost every $x$ the integral of $|f(y)-f(x)|$ from $x-t$ to $x+t$,
  divided by $2t$, tends to zero as $t$ tends to zero through positive values.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem ae_tendsto_interval_mean_abs_sub (hf : Integrable f) :
     ∀ᵐ x, Tendsto (fun t : ℝ ↦ (2 * t)⁻¹ * ∫ y in x - t..x + t, |f y - f x|) (𝓝[>] 0) (𝓝 0) := by
   have h := IsUnifLocDoublingMeasure.ae_tendsto_average_norm_sub volume hf.locallyIntegrable 1
@@ -59,7 +59,7 @@ theorem ae_tendsto_interval_mean_abs_sub (hf : Integrable f) :
 Lebesgue integrable, then at almost every $x$ the integral of $f$ from $x-t$ to $x+t$, divided
 by $2t$, tends to $f(x)$ as $t$ decreases to zero.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem ae_tendsto_interval_mean (hf : Integrable f) :
     ∀ᵐ x, Tendsto (fun t : ℝ ↦ (2 * t)⁻¹ * ∫ y in x - t..x + t, f y) (𝓝[>] 0) (𝓝 (f x)) := by
   have h := IsUnifLocDoublingMeasure.ae_tendsto_average volume hf.locallyIntegrable 1
@@ -81,7 +81,7 @@ private lemma hasDerivAt_integral_Iic_of_interval {x : ℝ} (hf : Integrable f)
 $f:\mathbb R\to\mathbb R$ is Lebesgue integrable and continuous at $x$, then
 $b\mapsto\int_{-\infty}^b f$ has derivative $f(x)$ at $x$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem hasDerivAt_integral_Iic_of_continuousAt {x : ℝ} (hf : Integrable f)
     (hx : ContinuousAt f x) : HasDerivAt (fun b ↦ ∫ y in Iic b, f y) (f x) x :=
   hasDerivAt_integral_Iic_of_interval hf (intervalIntegral.integral_hasDerivAt_right
@@ -91,7 +91,7 @@ theorem hasDerivAt_integral_Iic_of_continuousAt {x : ℝ} (hf : Integrable f)
 $f:\mathbb R\to\mathbb R$, the function $b\mapsto\int_{-\infty}^b f$ has derivative $f(x)$
 at almost every $x$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem ae_hasDerivAt_integral_Iic (hf : Integrable f) :
     ∀ᵐ x, HasDerivAt (fun b ↦ ∫ y in Iic b, f y) (f x) x :=
   (_root_.LocallyIntegrable.ae_hasDerivAt_integral hf.locallyIntegrable).mono
@@ -101,7 +101,7 @@ theorem ae_hasDerivAt_integral_Iic (hf : Integrable f) :
 subset $E$ of $[0,1]$ for which $E\cap[0,b]$ has Lebesgue measure $b/2$ for every
 $b\in[0,1]$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem not_exists_measure_inter_Icc_eq_half :
     ¬ ∃ E : Set ℝ, E ⊆ Icc 0 1 ∧ NullMeasurableSet E volume ∧
       ∀ b ∈ Icc 0 1, volume.real (E ∩ Icc 0 b) = b / 2 := by

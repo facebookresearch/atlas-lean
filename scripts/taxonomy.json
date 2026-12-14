@@ -4,9 +4,10 @@
   "Foundations & Logic": ["Logic", "SetTheory", "Order", "CategoryTheory"],
   "Algebra & Number Theory": ["Algebra", "GroupTheory", "RingTheory", "FieldTheory", "LinearAlgebra", "RepresentationTheory", "NumberTheory", "AlgebraicGeometry"],
   "Geometry & Topology": ["Geometry", "Topology"],
-  "Analysis & Probability": ["Analysis", "MeasureTheory", "Probability", "Dynamics"],
+  "Analysis & Probability": ["Analysis", "MeasureTheory", "Probability", "Dynamics", "StatisticalMechanics"],
   "Discrete Mathematics & Computer Science": ["Combinatorics", "GraphTheory", "TheoryOfComputation", "ComputerScience"],
-  "Applied Mathematics": ["InformationTheory", "QuantumInformation", "GameTheory", "Economics", "Biology", "StatisticalMechanics", "Physics", "Chemistry", "EarthScience"]
+  "Applied Mathematics": ["InformationTheory", "QuantumInformation", "GameTheory"],
+  "Science & Engineering": ["Physics", "Chemistry", "EarthScience", "Biology", "Economics"]
  },
  "subjects": {
   "Algebra": {
@@ -979,7 +980,9 @@
     {"slug": "renormalization-group-and-mean-field", "title": "Renormalization group, scaling, and mean-field theory", "description": "Complete worked solution of the Curie–Weiss mean-field ferromagnet (including finite-volume spin-flip symmetry and real-analyticity), Landau–Ginzburg theory, Ginzburg criterion, critical-exponent scaling and hyperscaling identities, Kadanoff block-spin renormalization, hierarchical RG fixed points, and the Wilson–Fisher epsilon-expansion.", "msc": ["82B27", "82B28", "82B20"], "subfields": []},
     {"slug": "ensembles-and-thermodynamic-limit", "title": "Ensembles, thermodynamic limit, and Gibbs specifications", "description": "Microcanonical, canonical, and grand-canonical ensembles in the thermodynamic limit, Legendre–Fenchel equivalence of ensembles, Ruelle's existence of thermodynamic pressure for stable tempered interactions, general DLR Gibbs specifications, Dobrushin uniqueness, and Pirogov–Sinai contour theory.", "msc": ["82B05", "82B20", "82B26", "60F10"], "subfields": []},
     {"slug": "continuous-spin-and-continuum-models", "title": "Continuous-symmetry lattice models and continuum gases", "description": "Classical O(N) spin models on lattices, the Mermin–Wagner theorem in dimensions d <= 2, McBryan–Spencer algebraic decay in d = 2, Fröhlich–Simon–Spencer infrared bounds in d >= 3, the 2D XY model and Berezinskii–Kosterlitz–Thouless vortex unbinding, Mayer cluster and virial expansions, and the Widom–Rowlinson phase transition.", "msc": ["82B20", "82B21", "82B26"], "subfields": []},
-    {"slug": "disordered-elastic-systems-and-rfim", "title": "Disordered elastic systems, depinning, and the random-field Ising model", "description": "Finite-dimensional disordered systems where elastic stiffness or ferromagnetic exchange competes with quenched spatial randomness: random-bond and random-field elastic manifolds, statistical tilt symmetry, Larkin length, Imry–Ma domain energy arguments, directed polymers in random environments (weak vs strong disorder, Comets–Shiga–Yoshida localization, 1+1D KPZ scaling), overdamped depinning, Middleton no-passing, the Brownian Force Model avalanche distribution, one-loop functional RG cusp singularity, and the random-field Ising model (Aizenman–Wehr uniqueness in d <= 2 versus Imbrie and Bricmont–Kupiainen / Ding–Zhuang phase transitions in d >= 3).", "msc": ["82B44", "82D30", "60K37", "82C44"], "subfields": []}
+    {"slug": "disordered-elastic-systems-and-rfim", "title": "Disordered elastic systems, depinning, and the random-field Ising model", "description": "Finite-dimensional disordered systems where elastic stiffness or ferromagnetic exchange competes with quenched spatial randomness: random-bond and random-field elastic manifolds, statistical tilt symmetry, Larkin length, Imry–Ma domain energy arguments, directed polymers in random environments (weak vs strong disorder, Comets–Shiga–Yoshida localization, 1+1D KPZ scaling), overdamped depinning, Middleton no-passing, the Brownian Force Model avalanche distribution, one-loop functional RG cusp singularity, and the random-field Ising model (Aizenman–Wehr uniqueness in d <= 2 versus Imbrie and Bricmont–Kupiainen / Ding–Zhuang phase transitions in d >= 3).", "msc": ["82B44", "82D30", "60K37", "82C44"], "subfields": []},
+    {"slug": "quantum-statistical-mechanics", "title": "Quantum statistical mechanics", "description": "Bose–Einstein and Fermi–Dirac ideal gases, three-dimensional Bose–Einstein condensation, Sommerfeld low-temperature asymptotics, Pauli exclusion and Dyson–Lenard stability of matter, KMS equilibrium states on C*-algebras, and quantum reflection positivity for Heisenberg and Hubbard lattice models.", "msc": ["82B10", "82B20", "81V70", "46L60"], "subfields": []},
+    {"slug": "kinetic-theory-and-hydrodynamic-limits", "title": "Kinetic theory and hydrodynamic limits", "description": "Elastic collision invariants, spatially inhomogeneous and linearized Boltzmann equations, Chapman–Enskog expansion to compressible Euler and Navier–Stokes equations, hard-sphere BBGKY hierarchy, Boltzmann–Grad scaling, Lanford's theorem, and hydrodynamic limits.", "msc": ["82C40", "76P05", "35Q20"], "subfields": []}
    ]
   },
   "TheoryOfComputation": {
@@ -5064,6 +5067,7 @@
   "CSLibExt/ComputerScience/MarkovLogicNetwork": {"to": "ComputerScience/machine-learning/markov-properties-and-structure-learning", "title": "Statistical relational learning and lifted inference", "folder": "statistical-relational-learning-and-lifted-inference"},
   "CSLibExt/ComputerScience/MatroidSecretary": {"to": "ComputerScience/online-algorithms", "title": "Matroid Secretary Problems"},
   "CSLibExt/ComputerScience/PopekGoldberg": {"to": "ComputerScience/computer-systems", "title": "Os resource management"},
+  "CSLibExt/ComputerScience/ResetEnableRegister": {"to": "ComputerScience/computer-systems", "title": "Clocked digital datapaths", "folder": "digital-computer-design"},
   "CSLibExt/ComputerScience/ScalesAndExpressiveness": {"to": "ComputerScience/computer-systems", "title": "Human computer interaction"},
   "CSLibExt/ControlTheory/DiscreteTimeSystem": {"to": "Analysis/control-theory", "title": "Discrete-time systems and safety"},
   "CSLibExt/ControlTheory/HumanInTheLoop": {"to": "Analysis/control-theory", "title": "Human-in-the-loop control"},
@@ -26451,6 +26455,7 @@
   "WantedExt/Biology/HaplotypeAssemblyCoverageWanted": {"to": "Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs", "title": "Safe walks in metagenomic assembly"},
   "WantedExt/Biology/HeartPeriodVagalToneWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/HenleCentralCoreWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Renal clearance and countercurrent multiplication", "folder": "renal-clearance-and-countercurrent-multiplication"},
+  "WantedExt/Biology/HeritabilityBiasWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/HeterogeneousSIRSelfSimilarWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/HeterogeneousSISMediaEndemicWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/HeterogeneousSISMediaWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
@@ -28708,6 +28713,7 @@
   "WantedExt/ComputerScience/FiniteUnrestrictedCoincidenceWanted": {"to": "ComputerScience/databases", "title": "Dependency reasoning"},
   "WantedExt/ComputerScience/FramePreservingUpdatesWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "WantedExt/ComputerScience/FunctionalEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Chosen-ciphertext security"},
+  "WantedExt/ComputerScience/FundamentalLemmaGamePlayingWanted": {"to": "ComputerScience/cryptography/security-games", "title": "Identical-until-bad oracle handlers"},
   "WantedExt/ComputerScience/GallagerHumbletSpiraWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "WantedExt/ComputerScience/GaussianModLatticeWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/GenerationInTheLimitWanted": {"to": "ComputerScience/machine-learning", "title": "Language Generation in the Limit"},

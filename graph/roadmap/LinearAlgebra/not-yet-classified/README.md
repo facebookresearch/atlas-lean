@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Balanced Base Change](balanced-base-change/README.md)
 - [Basic](basic/README.md)
@@ -15,9 +15,11 @@ Topics added since this subject's fields were last revised.
 - [Derivation Pure](derivation-pure/README.md)
 - [Det Derivative](det-derivative/README.md)
 - [Direct Limit](direct-limit/README.md)
+- [Evaluation Maps](evaluation-maps/README.md)
 - [Exterior Power Semilinear](exterior-power-semilinear/README.md)
 - [Finite Support](finite-support/README.md)
 - [Finite Trace Determination](finite-trace-determination/README.md)
+- [Fixed Idempotent Commutator](fixed-idempotent-commutator/README.md)
 - [Fooling Set Rank](fooling-set-rank/README.md)
 - [Head Antisymmetrization](head-antisymmetrization/README.md)
 - [Ideal Hom](ideal-hom/README.md)
@@ -33,6 +35,7 @@ Topics added since this subject's fields were last revised.
 - [Ring](ring/README.md)
 - [Row Stochastic Contraction](row-stochastic-contraction/README.md)
 - [Shuffle Cut Descents](shuffle-cut-descents/README.md)
+- [Simultaneous Triangularization](simultaneous-triangularization/README.md)
 - [Tensor Newton](tensor-newton/README.md)
 - [Unitary Between](unitary-between/README.md)
 - [Zero Extension](zero-extension/README.md)
