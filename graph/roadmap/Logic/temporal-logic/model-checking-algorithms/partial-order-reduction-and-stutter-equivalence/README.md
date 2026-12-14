@@ -14,7 +14,6 @@
 - [Cond A2](cond-a2.md)
 - [Cond A3](cond-a3.md)
 - [Cond A4](cond-a4.md)
-- [Ample Conditions](ample-conditions.md)
 - [Cond A1 outgoing Labels](cond-a1-outgoing-labels.md)
 - [Cond A2 outgoing Labels](cond-a2-outgoing-labels.md)
 - [Cond A3 outgoing Labels](cond-a3-outgoing-labels.md)
