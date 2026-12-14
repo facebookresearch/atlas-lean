@@ -9,6 +9,7 @@ fields in [Étale algebras and the trace form](../tale-algebras-and-the-trace-fo
 - [Smooth algebra](smooth-algebra.md)
 - [Spectrum of a ring](spectrum-of-a-ring.md)
 - [Krull dimension at a point](krull-dimension-at-a-point.md)
+- [Standard smooth algebra](standard-smooth-algebra.md)
 - [Differentials of a standard smooth algebra](differentials-of-a-standard-smooth-algebra.md)
 - [Relative global complete intersection](relative-global-complete-intersection.md)
 - [Jacobian criterion for smoothness over a field](jacobian-criterion-over-a-field.md)
