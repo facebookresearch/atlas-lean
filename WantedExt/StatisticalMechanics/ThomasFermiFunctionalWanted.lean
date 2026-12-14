@@ -65,7 +65,7 @@ namespace ThomasFermiData
 
 variable {K : ℕ}
 
-/-- **Thomas–Fermi energy functional.** For a density `ρ`, the energy
+/-- **Thomas–Fermi energy functional.** For a density `ρ`, meant for `ρ ∈ 𝓘`, the energy
 `γ ∫ ρ^{5/3} - ∑ⱼ Zⱼ ∫ ρ(x) / |x - Rⱼ| dx + D(ρ, ρ) + ∑_{j < k} Zⱼ Z_k / |Rⱼ - R_k|`: a local
 kinetic term, the attraction of the nuclei, the direct Coulomb self-energy, and the repulsion
 between nuclei. Lieb and Simon's functional `ℰ(ρ; V)` of Eq. (7a), with the internuclear
@@ -86,7 +86,8 @@ densities, with no constraint on `∫ ρ`. It is Real's `⨅`, which is the infi
 of the functional on `𝓘` are bounded below.
 
 Source: E. H. Lieb and B. Simon, "The Thomas–Fermi theory of atoms, molecules and solids",
-Advances in Mathematics 23 (1977), 22–116, Section II.1, p. 36, and Section V, p. 83. -/
+Advances in Mathematics 23 (1977), 22–116, Section II.1, p. 36, Theorem II.3 (the infimum over
+`𝓘`), p. 37, and Section V, p. 83. -/
 noncomputable def groundStateEnergy (S : ThomasFermiData K) : ℝ :=
   ⨅ ρ : admissibleDensities, S.functional ρ
 
@@ -94,13 +95,12 @@ end ThomasFermiData
 
 /-- For an admissible density `ρ`, the integrand of the direct Coulomb self-energy is integrable
 on `ℝ³ × ℝ³`, the self-energy `D(ρ, ρ)` is nonnegative, and the nuclear attraction
-`∫ ρ(x) / |x - R| dx` of every point `R` is finite, so every term of the Thomas–Fermi functional
-is finite.
+`∫ ρ(x) / |x - R| dx` of every point `R` is finite.
 
 Source: E. H. Lieb and B. Simon, "The Thomas–Fermi theory of atoms, molecules and solids",
 Advances in Mathematics 23 (1977), 22–116, Section II.1, Theorem II.2(a) and its proof,
-Eqs. (14a)–(14c), pp. 36–37, and Section II.2, the proof of Theorem II.6 (positive definiteness
-of `|x|⁻¹`), p. 39. -/
+Eqs. (14a)–(14c), pp. 36–37, and the proof of Theorem II.2(c), (d) (`∫ (ρ * |x|⁻¹) ρ ≥ 0` for
+`ρ ∈ 𝓘`), p. 37. -/
 theorem_wanted thomasFermi_terms_finite (ρ : Space → ℝ) (hρ : ρ ∈ admissibleDensities) :
     Integrable (fun p : Space × Space => ρ p.1 * ρ p.2 / dist p.1 p.2) ∧
       0 ≤ coulombSelfEnergy ρ ∧ ∀ R : Space, Integrable (fun x => ρ x / dist x R)
