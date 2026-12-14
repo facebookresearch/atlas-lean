@@ -30,7 +30,7 @@ the input and the witness; random strings are counted as in `Cslib.Complexity.Cl
 * [R. Kleinberg, O. Korten, D. Mitropolsky and C. Papadimitriou, *Total Functions in the
   Polynomial Hierarchy* (Section 1, p. 44:3, and Theorem 7, p. 44:9)][kleinberg2021total]
 * [S. Ghentiyala, Z. Li and N. Stephens-Davidowitz, *Range avoidance, Arthur-Merlin, and TFNP*
-  (Section 1, p. 3)][ghentiyala2025range]
+  (Section 1.1, p. 4)][ghentiyala2025range]
 -/
 
 @[expose] public section
@@ -51,16 +51,18 @@ when `|y| ≤ q(|x|)`, appending `(y, O(y))` to `h` (otherwise skipping the rema
 outputs `final(·, h)`. Every output `some y` is a solution, `R x y`; and when `x` has a solution,
 at least half of the `2^{p(|x|)}` random strings give an output `some y`.
 
-The source's algorithm repeats its trials until it succeeds, a zero-error algorithm with
-expected polynomial running time; stopping after polynomially many steps and answering `⊥` turns
-it into this form with failure probability at most `1/2`, by Markov's inequality. The class is
-the reading of "functional ZPP" here.
+Both sources' algorithms are zero-error. Kleinberg, Korten, Mitropolsky and Papadimitriou make
+`⌈n/α⌉` independent trials and fail with probability below `e^{-n}`, which is this form.
+Ghentiyala, Li and Stephens-Davidowitz repeat trials until one succeeds, in expected polynomial
+time; stopping after polynomially many steps and answering `⊥` turns that into this form with
+failure probability at most `1/2`, by Markov's inequality. The class is the reading of
+"functional ZPP" here.
 
 Source: [R. Kleinberg, O. Korten, D. Mitropolsky and C. Papadimitriou, *Total Functions in the
 Polynomial Hierarchy* (Section 1, p. 44:3, "functional ZPP (Monte Carlo algorithms) with a
 satisfiability oracle", and Theorem 7, p. 44:9, "FZPP denotes functional ZPP")][kleinberg2021total];
 [S. Ghentiyala, Z. Li and N. Stephens-Davidowitz, *Range avoidance, Arthur-Merlin, and TFNP*
-(Section 1, p. 3, "a zero-error randomized algorithm with access to an NP
+(Section 1.1, p. 4, "a zero-error randomized algorithm with access to an NP
 oracle")][ghentiyala2025range]; the class is the reading of functional ZPP here. -/
 def FZPPWithOracle (O : List Bool → Bool) : Set SearchRel :=
   {R | ∃ p q : Polynomial ℕ,
@@ -86,7 +88,7 @@ an oracle in `NP` and a satisfiability oracle give the same class.
 Source: [R. Kleinberg, O. Korten, D. Mitropolsky and C. Papadimitriou, *Total Functions in the
 Polynomial Hierarchy* (Section 1, p. 44:3, and Theorem 7, p. 44:9)][kleinberg2021total];
 [S. Ghentiyala, Z. Li and N. Stephens-Davidowitz, *Range avoidance, Arthur-Merlin, and TFNP*
-(Section 1, p. 3, "with access to an NP oracle")][ghentiyala2025range]. -/
+(Section 1.1, p. 4, "with access to an NP oracle")][ghentiyala2025range]. -/
 def FZPPWithNPOracle : Set SearchRel :=
   {R | ∃ O ∈ NP, R ∈ FZPPWithOracle O}
 

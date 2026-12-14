@@ -60,8 +60,8 @@ time, it is in `NP`, with `x` as the witness.
 Source: [R. Kleinberg, O. Korten, D. Mitropolsky and C. Papadimitriou, *Total Functions in the
 Polynomial Hierarchy* (proof of Theorem 7, p. 44:9: the algorithm queries an NP oracle whether
 some input x has C(x) = y_i)][kleinberg2021total]; [S. Ghentiyala, Z. Li and
-N. Stephens-Davidowitz, *Range avoidance, Arthur-Merlin, and TFNP* (footnote 2, p. 3: "use the NP
-oracle to check if it is in the image of the circuit")][ghentiyala2025range]. -/
+N. Stephens-Davidowitz, *Range avoidance, Arthur-Merlin, and TFNP* (Section 1.1, footnote 2, p. 4:
+"use the NP oracle to check if it is in the image of the circuit")][ghentiyala2025range]. -/
 noncomputable def avoidImage (ι : Interpretation σ Bool) [BitstringEncoding (AvoidInstance σ)] :
     DecisionProblem := by
   classical
@@ -83,14 +83,14 @@ solution with probability at least `1/2` (`random_guess_avoids`), and every outp
 solution.
 
 Both hypotheses hold for the standard encodings of circuits, where a circuit lists its gates and
-its output wires and is evaluated gate by gate in polynomial time; main's definition of Avoid
-leaves the encoding as a parameter, without an efficiency assumption, so the statement asks for
-them.
+its output wires and is evaluated gate by gate in polynomial time; no such encoding is formalized
+here, so they are not certified for a concrete encoding. Main's definition of Avoid leaves the
+encoding as a parameter, without an efficiency assumption, so the statement asks for them.
 
 Source: [R. Kleinberg, O. Korten, D. Mitropolsky and C. Papadimitriou, *Total Functions in the
 Polynomial Hierarchy* (Theorem 7 and its proof, p. 44:9, for α-Empty)][kleinberg2021total];
 [S. Ghentiyala, Z. Li and N. Stephens-Davidowitz, *Range avoidance, Arthur-Merlin, and TFNP*
-(Section 1, p. 3, and footnote 2)][ghentiyala2025range]; the efficiency hypotheses on the encoding
+(Section 1.1, p. 4, and footnote 2)][ghentiyala2025range]; the efficiency hypotheses on the encoding
 are the reading here. -/
 public theorem_wanted avoid_mem_FZPPWithNPOracle (ι : Interpretation σ Bool)
     [BitstringEncoding (AvoidInstance σ)]

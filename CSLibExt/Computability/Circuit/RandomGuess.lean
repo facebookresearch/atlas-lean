@@ -27,7 +27,7 @@ range avoidance instance `C`, with probability `1 - |Im(C)| / 2ᵐ ≥ 1/2`.
 * [R. Kleinberg, O. Korten, D. Mitropolsky and C. Papadimitriou, *Total Functions in the
   Polynomial Hierarchy* (Theorem 7 and its proof, p. 44:9)][kleinberg2021total]
 * [S. Ghentiyala, Z. Li and N. Stephens-Davidowitz, *Range avoidance, Arthur-Merlin, and TFNP*
-  (Section 1, p. 3)][ghentiyala2025range]
+  (Section 1, p. 1)][ghentiyala2025range]
 -/
 
 @[expose] public section
@@ -48,7 +48,7 @@ number `2ᵐ - |Im(C)|`, and at least half of all `m`-bit strings are among them
 Source: [R. Kleinberg, O. Korten, D. Mitropolsky and C. Papadimitriou, *Total Functions in the
 Polynomial Hierarchy* (proof of Theorem 7, p. 44:9: a random element lies in the range with
 probability at most M / N)][kleinberg2021total]; [S. Ghentiyala, Z. Li and N. Stephens-Davidowitz,
-*Range avoidance, Arthur-Merlin, and TFNP* (Section 1, p. 3: a random element is a solution with
+*Range avoidance, Arthur-Merlin, and TFNP* (Section 1, p. 1: a random element is a solution with
 probability 1 − |Im(C)|/2^{n+1} ≥ 1/2)][ghentiyala2025range]. -/
 theorem random_guess_avoids (C : Circuit σ n m) (h : n < m) :
     {y : Fin m → Bool | ∀ x, C.eval ι x ≠ y}.ncard = 2 ^ m - (Set.range (C.eval ι)).ncard ∧
