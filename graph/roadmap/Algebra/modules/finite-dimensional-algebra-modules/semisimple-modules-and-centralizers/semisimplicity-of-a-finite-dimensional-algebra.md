@@ -18,4 +18,4 @@ $$
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.5, Definition 3.5.7 and Proposition 3.5.8, conditions (1) and (2), p. 51.
+Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.5, Definition 3.5.7 and Proposition 3.5.8, conditions (1) and (2), p. 51. (not read; unverified)
