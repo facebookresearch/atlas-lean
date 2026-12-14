@@ -10,7 +10,8 @@ used for discrete modules, and their properties, which are the same as for discr
 This node is still to be broken down. A good expansion states and links:
 
 - the maps induced by compatible pairs on continuous cochains, and inflation and restriction as their cases, as in
-  [Inflation, restriction and conjugation](inflation-restriction-and-conjugation.md);
+  [Inflation, restriction and conjugation](inflation-restriction-and-conjugation.md), with the continuous case stated in
+  [Inflation, restriction and conjugation](../../../../not-yet-classified/inflation-restriction-conjugation.md);
 - corestriction for an open subgroup by the cochain formula of
   [The cochain formula for corestriction](cochain-formula-for-corestriction.md), with
   $\operatorname{cor} \circ \operatorname{res} = (G : U)$;
@@ -21,6 +22,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [Continuous cohomology](../../continuous-cochain-cohomology/continuous-cohomology.md), for $H^n_{\mathrm{cts}}$
+- [Inflation, restriction and conjugation](../../../../not-yet-classified/inflation-restriction-conjugation.md)
 
 ## Sources
 
