@@ -6,7 +6,7 @@ $$
 v = (x\varphi)^{-1}\, u\, x .
 $$
 
-Words are finite sequences of the letters $s_i^{\pm1}$, and a word stands for the ordered product of its letters in $G$.
+[Words](../../word-problem-for-groups/word.md) are finite sequences of the letters $s_i^{\pm1}$, and a word stands for the ordered product of its letters in $G$.
 
 - The **twisted conjugacy problem** $\mathrm{TCP}(G)$ is *solvable* if there is one computable Boolean function $d$ which, given words $a_1, \dots, a_n$ and words $u, v$, returns true exactly when $u \sim_\varphi v$, whenever $a_1, \dots, a_n$ represent the images $s_1\varphi, \dots, s_n\varphi$ of the generators under an automorphism $\varphi$. The function must halt on every input, including words that represent no automorphism.
 - For a fixed automorphism $\varphi$, the problem $\mathrm{TCP}_\varphi(G)$ is *solvable* if the set of pairs of words $(u, v)$ with $u \sim_\varphi v$ is computable.
