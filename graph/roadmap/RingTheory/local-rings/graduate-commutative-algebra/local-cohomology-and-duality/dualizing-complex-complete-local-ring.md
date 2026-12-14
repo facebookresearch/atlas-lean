@@ -1,6 +1,6 @@
 # Existence of a dualizing complex on a complete Noetherian local ring
 
-Let $A$ be a Noetherian complete local ring. Then $A$ has a dualizing complex.
+Let $A$ be a [Noetherian](../../../noetherian-and-artinian-rings/noetherian-ring.md) complete [local ring](../../local-rings-and-residue-fields/local-ring.md). Then $A$ has a [dualizing complex](dualizing-complex.md).
 
 ## Remarks
 
@@ -20,7 +20,7 @@ The source's claims beyond the statement above. "fields" (Section 47.22, Lemma 4
 
 ## Expansion
 
-This page is not_ready. The source's proof cites Lemma regular-gorenstein (regular local rings have a dualizing complex), Algebra Theorem cohen-structure-theorem (complete Noetherian local rings are quotients of regular local rings), and Proposition dualizing-essentially-finite-type with Lemma completion-henselization-dualizing (for part (5)). None of these have pages.
+Prove that a regular local ring has a dualizing complex (Lemma regular-gorenstein) and that a complete Noetherian local ring is a quotient of a regular local ring (Algebra, Theorem cohen-structure-theorem), and pass to the quotient.
 
 ## Sources
 

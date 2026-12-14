@@ -1,6 +1,6 @@
 # Bound on cohomological dimension by number of generators
 
-Let $I \subset A$ be a finitely generated ideal of a ring $A$. Set $Y = V(I) \subset X = \operatorname{Spec}(A)$. Let $d \geq -1$ be an integer. The cohomological dimension $\text{cd}(A, I)$ is the smallest integer $d \geq -1$ such that $H^i_Y(A) = 0$ for $i > d$, equivalently $H^i_Y(M) = 0$ for $i > d$ for every $A$-module $M$, equivalently: if $d = -1$ then $Y = \emptyset$; if $d = 0$ then $Y$ is open and closed in $X$; if $d > 0$ then $H^i(X \setminus Y, \mathcal{F}) = 0$ for $i \geq d$ for every quasi-coherent $\mathcal{O}_{X \setminus Y}$-module $\mathcal{F}$.
+Let $I \subset A$ be a finitely generated ideal of a ring $A$. Set $Y = V(I) \subset X = \operatorname{Spec}(A)$. The cohomological dimension $\text{cd}(A, I)$ is the smallest integer $d \geq -1$ such that $H^i_Y(A) = 0$ for all $i > d$.
 
 Let $r \geq 0$ be an integer. If there exist $f_1, \ldots, f_r \in A$ such that $V(f_1, \ldots, f_r) = V(I)$, then $\text{cd}(A, I) \leq r$.
 
@@ -20,7 +20,7 @@ The source's claims beyond the statement above. "$\text{cd}(A, I)$ is at most eq
 
 ## Expansion
 
-This page is not_ready. The source proves Lemma 51.4.3(2) from part (1) and the independence of $R\Gamma_Z$ from the choice of finitely generated ideal with $V(I) = Z$. Part (1) uses the explicit description of $R\Gamma_Y$ in Dualizing Complexes, Lemma local-cohomology-adjoint. The independence uses Dualizing Complexes, Section local-cohomology with More on Algebra, Lemma local-cohomology-closed, or Lemma local-cohomology-is-local-cohomology. None of these have pages.
+Prove Lemma 51.4.3(2) from part (1) and the independence of $R\Gamma_Z$ from the choice of finitely generated ideal with $V(I) = Z$: part (1) from the explicit description of $R\Gamma_Y$ in Dualizing Complexes, Lemma local-cohomology-adjoint, and the independence from Dualizing Complexes, Section local-cohomology with More on Algebra, Lemma local-cohomology-closed, or Lemma local-cohomology-is-local-cohomology.
 
 ## Sources
 

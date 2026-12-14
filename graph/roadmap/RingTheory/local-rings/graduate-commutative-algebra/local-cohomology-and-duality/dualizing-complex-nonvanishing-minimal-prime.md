@@ -1,6 +1,6 @@
 # Nonvanishing of a normalized dualizing complex at a minimal prime
 
-Let $(A, \mathfrak m, \kappa)$ be a Noetherian local ring with normalized dualizing complex $\omega_A^\bullet$. Let $\mathfrak p$ be a minimal prime of $A$ and let $e$ be an integer with $\dim(A/\mathfrak p) = e$. For every integer $i$, $H^i(\omega_A^\bullet)_\mathfrak p$ is nonzero if and only if $i = -e$.
+Let $(A, \mathfrak m, \kappa)$ be a [Noetherian](../../../noetherian-and-artinian-rings/noetherian-ring.md) [local ring](../../local-rings-and-residue-fields/local-ring.md) with [normalized dualizing complex](dualizing-complex.md) $\omega_A^\bullet$. Let $\mathfrak p$ be a minimal prime of $A$ and let $e$ be an integer with $\dim(A/\mathfrak p) = e$. For every integer $i$, $H^i(\omega_A^\bullet)_\mathfrak p$ is nonzero if and only if $i = -e$.
 
 ## Depends on
 
@@ -18,7 +18,7 @@ Let $(A, \mathfrak m, \kappa)$ be a Noetherian local ring with normalized dualiz
 
 ## Expansion
 
-This page is not_ready. The source's proof cites More on Algebra, Lemma base-change-RHom, Lemma normalized-quotient, Lemma sitting-in-degrees parts (1) and (2), and Lemma dualizing-localize. None of these have pages.
+Prove the lemma from More on Algebra, Lemma base-change-RHom, Lemma normalized-quotient, Lemma sitting-in-degrees parts (1) and (2), and Lemma dualizing-localize.
 
 ## Sources
 

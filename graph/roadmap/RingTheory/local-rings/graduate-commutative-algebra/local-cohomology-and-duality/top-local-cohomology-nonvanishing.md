@@ -19,7 +19,7 @@ $H^{-d}(\omega^\bullet)$, which is nonzero.
 
 ## Expansion
 
-Depends on links Noetherian rings and local rings. Proof depends on links the bound on cohomological dimension (Stacks Lemma 51.4.3(2)), invariance under faithfully flat base change (Stacks Lemma 51.4.5), existence of a dualizing complex on a complete Noetherian local ring (Stacks Lemma 47.22.4(2)), and nonvanishing at a minimal prime (Stacks Lemma 47.16.11). Those four pages are not_ready with further Stacks citations in their Expansions. The node is not_ready: the source proves nonvanishing via a normalized dualizing complex while Lemma 47.22.4 states a dualizing complex; it uses a minimal prime $\mathfrak p$ with $\dim(A/\mathfrak p) = d$ and the implication from $H^{-d}(\omega_A^\bullet)_\mathfrak p \ne 0$ to $H^{-d}(\omega_A^\bullet) \ne 0$, neither stated in the passages.
+Prove that a dualizing complex of $R$ can be shifted to a normalized one, that $R$ has a minimal prime $\mathfrak p$ with $\dim(R/\mathfrak p)=d$, and that $H^{-d}(\omega_R^\bullet)_\mathfrak p\neq0$ implies $H^{-d}(\omega_R^\bullet)\neq0$.
 
 ## Depends on
 
