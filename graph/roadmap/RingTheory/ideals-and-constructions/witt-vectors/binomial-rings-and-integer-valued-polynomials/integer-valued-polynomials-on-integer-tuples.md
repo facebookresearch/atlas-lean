@@ -9,13 +9,12 @@ For a set $S$, write $\operatorname{Int}(\mathbb Z^S)$ for the subring of $\math
 
 ## Expansion
 
-The construction needs evaluation of multivariate polynomials at arbitrary integer assignments (Horel, §1, paragraph before Notation 1.4, p. 3 of arXiv:2211.02349v1). A local statement page for the polynomial ring on an arbitrary set of variables is also needed.
+The construction needs evaluation of multivariate polynomials at arbitrary integer assignments (Horel, §1, paragraph before Notation 1.4, p. 4 of the author’s copy). A local statement page for the polynomial ring on an arbitrary set of variables is also needed.
 
 ## Related results
 
-- [Multivariate polynomials over a commutative semiring](https://github.com/facebookresearch/atlas-lean/blob/af8911a76d44985706269e61c88ed8acae3cb2b1/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 - [The triangular-number function is not LIP on the integers](../../locally-integer-polynomial-functions/triangular-not-mem-lip-subring-univ.md)
 
 ## Sources
 
-- G. Horel, [*Binomial rings and homotopy theory*](https://arxiv.org/pdf/2211.02349v1), arXiv:2211.02349v1, §1, p. 3, paragraph preceding Notation 1.4.
+- G. Horel, [*Binomial rings and homotopy theory*](https://geoffroy.horel.org/binomial.pdf), *J. Reine Angew. Math.* **813** (2024), 283–305, DOI `10.1515/crelle-2024-0039`, §1, paragraph before Notation 1.4, p. 4 of the author’s copy, for the integer-valued polynomial ring on an arbitrary set of variables.

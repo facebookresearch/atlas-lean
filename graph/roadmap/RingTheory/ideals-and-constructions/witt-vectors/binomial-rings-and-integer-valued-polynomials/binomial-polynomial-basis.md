@@ -26,5 +26,4 @@ The missing input is the integral expansion in the falling-factorial polynomials
 
 ## Sources
 
-- Q. R. Xantcha, [*Binomial Rings: Axiomatisation, Transfer and Classification*](https://arxiv.org/pdf/1104.1931v4), arXiv:1104.1931v4, §3, p. 9, the unique binomial-polynomial expression, in one variable.
-- G. Horel, [*Binomial rings and homotopy theory*](https://arxiv.org/pdf/2211.02349v1), arXiv:2211.02349v1, proof of Proposition 2.1, p. 4, for the direct sum of integral binomial-basis elements.
+- G. Horel, [*Binomial rings and homotopy theory*](https://geoffroy.horel.org/binomial.pdf), *J. Reine Angew. Math.* **813** (2024), 283–305, DOI `10.1515/crelle-2024-0039`, §2, proof of Proposition 2.2, p. 4 of the author’s copy (the integral direct-sum basis, credited there to Elliott, Lemma 2.2).

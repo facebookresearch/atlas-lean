@@ -26,4 +26,4 @@ The proof needs Dwork’s ghost-image criterion for the shifted sequence on the 
 
 ## Sources
 
-- L. Hesselholt, [*The big de Rham-Witt complex*](https://arxiv.org/pdf/1006.3125v1), arXiv:1006.3125v1, §1, the set $S/n$ on p. 6 and Lemma 1.4 with proof on p. 7.
+- L. Hesselholt, *The big de Rham–Witt complex*, *Acta Math.* **214** (2015), 135–207, DOI `10.1007/s11511-015-0124-y`, §1, the definition of $S/n$ before Lemma 1.3 and Lemma 1.4; [arXiv:1006.3125v3](https://arxiv.org/pdf/1006.3125v3), pp. 7–8, for the index shift and natural Frobenius map.

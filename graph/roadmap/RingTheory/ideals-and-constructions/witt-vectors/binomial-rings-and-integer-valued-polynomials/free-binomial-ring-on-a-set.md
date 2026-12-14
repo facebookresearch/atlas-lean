@@ -12,6 +12,7 @@ For any set $S$, $\operatorname{Int}(\mathbb Z^S)$ with generators the coordinat
 
 ## Proof depends on
 
+- [Vandermonde’s identity for commuting binomial arguments](vandermonde-for-commuting-elements.md), the addition law for the binomial operations in the reduction to binomial polynomials.
 - [Integer-valued rational polynomials in a set of variables](integer-valued-polynomials-on-integer-tuples.md)
 - [Binomial polynomials form an integral basis in one variable](binomial-polynomial-basis.md)
 - [Unital homomorphisms preserve binomial coefficients](homomorphisms-preserve-binomial-operations.md)
@@ -20,11 +21,9 @@ For any set $S$, $\operatorname{Int}(\mathbb Z^S)$ with generators the coordinat
 
 The construction uses products of the one-variable binomial polynomials in finitely many coordinates and reduction of nested binomial operations to that form (Xantcha, Theorem 3 and §3, pp. 9–10).
 
-## Related results
-
-- [Multivariate polynomials over a commutative semiring](https://github.com/facebookresearch/atlas-lean/blob/af8911a76d44985706269e61c88ed8acae3cb2b1/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
-
 ## Sources
 
+- G. Horel, [*Binomial rings and homotopy theory*](https://geoffroy.horel.org/binomial.pdf), *J. Reine Angew. Math.* **813** (2024), 283–305, DOI `10.1515/crelle-2024-0039`, §1, pp. 3–4 of the author’s copy: the left adjoint to the forgetful functor on p. 3 applied to the polynomial ring on $S$ gives the ring of numerical polynomials immediately before Notation 1.4. The adjunction makes maps out of this ring correspond to choices of the images of the variables.
+
 - Q. R. Xantcha, [*Binomial Rings: Axiomatisation, Transfer and Classification*](https://arxiv.org/pdf/1104.1931v4), arXiv:1104.1931v4, §3, description by binomial polynomials on p. 9 and Theorem 4 on p. 10.
-- Q. Xantcha, [*Polynomiality*](https://www2.math.su.se/reports/2009/2/2009-2.pdf), Stockholm University licentiate thesis, Research Reports in Mathematics 2009:2, Chapter 1, §5, p. 17, and §8, Definition 3 and Theorem 7, pp. 18–19, for the universal property and the integer-valued polynomial model in an arbitrary set of variables.
+- Q. Xantcha, [*Polynomiality*](https://www2.math.su.se/reports/2009/2/2009-2.pdf), Stockholm University licentiate thesis, Research Reports in Mathematics 2009:2, Chapter 1, §5, p. 17, and §8, Definition 3 and Theorem 7, pp. 18–19, for the embedding in rational algebras (§5) and the universal property and integer-valued polynomial model (§8).
