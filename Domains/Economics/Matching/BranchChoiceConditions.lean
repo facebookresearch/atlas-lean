@@ -82,4 +82,27 @@ from `Y ∪ {z}`. -/
 def SatisfiesIRC (C : BranchChoiceFn X branch b) : Prop :=
   ∀ z ∈ X, ∀ Y ⊆ X, z ∉ C.choose (insert z Y) → C.choose Y = C.choose (insert z Y)
 
+/-- **Substitutability implies unilateral substitutability.** Unilateral substitutability asks
+for the implication of substitutability only for those `z` and `Y` whose agent condition
+`agent z ∉ agentsIn agent Y` holds, so every substitutable branch choice function is
+unilaterally substitutable.
+
+Source: Kominers and Sönmez, Section 2.2.1, which introduces Definition 2 as a condition weaker
+than Definition 1, crediting Hatfield and Kojima (2010). -/
+theorem isUnilaterallySubstitutable_of_isSubstitutable [DecidableEq Agent]
+    (agent : Contract → Agent) {C : BranchChoiceFn X branch b} (hC : IsSubstitutable C) :
+    IsUnilaterallySubstitutable agent C :=
+  fun z hz z' hz' Y hY _ => hC z hz z' hz' Y hY
+
+/-- **Unilateral substitutability implies bilateral substitutability.** Bilateral
+substitutability asks for the implication only when the agents of both `z` and `z'` are unnamed
+in `Y`, which is more than unilateral substitutability asks, so every unilaterally substitutable
+branch choice function is bilaterally substitutable.
+
+The source states Definitions 2 and 3; this implication between them is derived here. -/
+theorem isBilaterallySubstitutable_of_isUnilaterallySubstitutable [DecidableEq Agent]
+    {agent : Contract → Agent} {C : BranchChoiceFn X branch b}
+    (hC : IsUnilaterallySubstitutable agent C) : IsBilaterallySubstitutable agent C :=
+  fun z hz z' hz' Y hY hzY _ => hC z hz z' hz' Y hY hzY
+
 end Domains.Economics.Matching.BranchChoiceConditions
