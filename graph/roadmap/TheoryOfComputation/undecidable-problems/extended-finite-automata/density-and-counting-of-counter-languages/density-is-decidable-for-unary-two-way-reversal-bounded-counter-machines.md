@@ -1,7 +1,7 @@
 # Density is decidable for unary two-way machines with reversal-bounded counters
 
 Let $2\mathrm{NCM}$ be the automata with the two-way head of [the deterministic
-two-way automaton](../../../regular-languages/automata-and-expressions/two-way-finite-automata/two-way-dfa.md), with end-markers on both sides of the input added and a
+two-way automaton](../../../automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/two-way-dfa.md), with end-markers on both sides of the input added and a
 transition relation, as in [reversal-bounded counter machines](reversal-bounded-counter-machines.md), accepting when they
 enter an accepting state, and with, for some $k$, $k$ reversal-bounded counters: counters over the
 natural numbers that each transition increments, decrements or leaves alone and whose zero test
@@ -24,7 +24,7 @@ infinite, so with the finite automaton above (determinized) density reduces to
 
 - [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
-- [Deterministic two-way automaton](../../../regular-languages/automata-and-expressions/two-way-finite-automata/two-way-dfa.md)
+- [Deterministic two-way automaton](../../../automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/two-way-dfa.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

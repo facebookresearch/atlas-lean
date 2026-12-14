@@ -1,6 +1,6 @@
 # Universality and finiteness are undecidable for unary two-way automata with one counter
 
-Let $2\mathrm{DFA}$ be the two-way deterministic finite automata, a two-way automaton as in [the deterministic two-way automaton](../../../regular-languages/automata-and-expressions/two-way-finite-automata/two-way-dfa.md), with end-markers on both sides of the input added; it accepts when it enters an accepting state; a *two-way deterministic automaton with one unrestricted counter* adds one counter over the natural numbers that each transition increments, decrements or leaves alone and whose zero test the transition may read, with no bound on the number of reversals, as in [reversal-bounded counter machines](reversal-bounded-counter-machines.md) but with a two-way input head and no reversal bound. A language $L \subseteq \Sigma^*$ is *dense* if every word of $\Sigma^*$ is an infix of some word of $L$, as in [prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md).
+Let $2\mathrm{DFA}$ be the two-way deterministic finite automata, a two-way automaton as in [the deterministic two-way automaton](../../../automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/two-way-dfa.md), with end-markers on both sides of the input added; it accepts when it enters an accepting state; a *two-way deterministic automaton with one unrestricted counter* adds one counter over the natural numbers that each transition increments, decrements or leaves alone and whose zero test the transition may read, with no bound on the number of reversals, as in [reversal-bounded counter machines](reversal-bounded-counter-machines.md) but with a two-way input head and no reversal bound. A language $L \subseteq \Sigma^*$ is *dense* if every word of $\Sigma^*$ is an infix of some word of $L$, as in [prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md).
 
 **Theorem (Ibarra and McQuillan).** It is undecidable, given a two-way deterministic finite
 automaton $M$ with one unrestricted counter over a one-letter input alphabet $\{a\}$, whether
@@ -16,7 +16,7 @@ it halts.
 ## Depends on
 
 - [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
-- [Deterministic two-way automaton](../../../regular-languages/automata-and-expressions/two-way-finite-automata/two-way-dfa.md)
+- [Deterministic two-way automaton](../../../automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/two-way-dfa.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

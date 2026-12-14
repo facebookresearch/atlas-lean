@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Cyclic Coordinates](cyclic-coordinates/README.md)
 - [Cyclic Tuple Coordinates](cyclic-tuple-coordinates/README.md)
@@ -10,17 +10,16 @@ Topics added since this subject's fields were last revised.
 - [Eratosthenes Sieve](eratosthenes-sieve/README.md)
 - [Float Interval](float-interval/README.md)
 - [Hopfield](hopfield/README.md)
-- [Succ Above](val-succ-above.md)
 - [Adjacent Inversion](adjacent-inversion/README.md)
 - [Agnostic Finite Class](agnostic-finite-class/README.md)
 - [Async Iteration](async-iteration/README.md)
-- [Avl Join](avl-join/README.md)
 - [Backwards Analysis Entropy](backwards-analysis-entropy/README.md)
 - [Basic](basic/README.md)
 - [Bayes Ball](bayes-ball/README.md)
 - [Bit Encoding Laws](bit-encoding-laws/README.md)
 - [Bit Stream](bit-stream/README.md)
 - [Calibrated Hallucination](calibrated-hallucination/README.md)
+- [Choosing Sequence Cost](choosing-sequence-cost/README.md)
 - [Float Model](float-model/README.md)
 - [Identification Soundness](identification-soundness/README.md)
 - [Iterated Log](iterated-log/README.md)
@@ -29,18 +28,13 @@ Topics added since this subject's fields were last revised.
 - [Optimality](optimality/README.md)
 - [PCOrientation](pcorientation/README.md)
 - [Periodic Mod](periodic-mod/README.md)
+- [Peterson Ring Election](peterson-ring-election/README.md)
 - [Probabilistic Program Runtime](probabilistic-program-runtime/README.md)
-- [Red Black Join](red-black-join/README.md)
 - [Robust Feasibility](robust-feasibility/README.md)
 - [Scaled Iterate](scaled-iterate/README.md)
 - [Simulation Lemma Q](simulation-lemma-q/README.md)
-- [Strongly Joinable](strongly-joinable/README.md)
-- [Strongly Joinable AVL](strongly-joinable-avl/README.md)
-- [Strongly Joinable RBT](strongly-joinable-rbt/README.md)
 - [Term List Collection](term-list-collection/README.md)
 - [Test Collection](test-collection/README.md)
-- [To Chunks Uniform](to-chunks-uniform/README.md)
-- [Two Three Join](two-three-join/README.md)
 - [Unsplittable Flow Conversion](unsplittable-flow-conversion/README.md)
 - [Vertical Decomposition Walls](vertical-decomposition-walls/README.md)
 - [Vertical Query Reduction](vertical-query-reduction/README.md)
@@ -56,3 +50,4 @@ Topics added since this subject's fields were last revised.
 - [Central Binom Wallis Bounds](two-mul-sixteen-pow-lt-central-binom-sq.md)
 - [Bitwise](xor-two-pow-sub-one.md)
 - [Density Liminf](lower-density-eq-liminf-icc.md)
+- [List scheduling with rounded processing times](list-schedule-ticks-le.md)

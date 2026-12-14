@@ -16,7 +16,7 @@ Fix an integer $k\ge 2$ and a set of allowed term values $S\supseteq\mathbb N_0$
 
 ## Remarks
 
-Krenn and Shallit's proof (§4.2, Theorem L), paraphrased: let $h(m)$ be the value of an integer polynomial $p$ on the counts of digits $1,\ldots,t$ in the expansion of $m$ in a power of base $k$. Take the partial sums
+Krenn and Shallit's proof (§4.2, Theorem L), paraphrased (not read; unverified): let $h(m)$ be the value of an integer polynomial $p$ on the counts of digits $1,\ldots,t$ in the expansion of $m$ in a power of base $k$. Take the partial sums
 
 $$
 f(n)=\sum_{0\le m<n}h(m)^2.
@@ -26,4 +26,4 @@ The claim is that a value repeats exactly when $p$ has a zero in $\mathbb N_0^t$
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §4.2, Theorem L and its claim (partial sums), and §1.3.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §4.2, Theorem L and its claim (partial sums), and §1.3. (not read; unverified)
