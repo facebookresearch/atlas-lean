@@ -1,0 +1,24 @@
+# A lower estimate for the cyclic order sum
+
+Let $n>1$ be an integer, let $q$ and $p$ be its least and largest prime divisors, respectively, and let $C_n$ be the cyclic group of order $n$. Then
+
+$$
+\psi(C_n)\geq\frac{q}{p+1}n^2.
+$$
+
+## Depends on
+
+- [Sum of element orders](sum-of-element-orders.md)
+
+## Proof depends on
+
+- Herzog–Longobardi–Maj, proof of Lemma 2.9(2), as cited in Tărnăuceanu, Lemma 1.4(3).
+
+## Expansion
+
+Resolve the proof of Herzog–Longobardi–Maj, Lemma 2.9(2), cited by the source for this estimate. Tărnăuceanu, Lemma 1.4(3), gives the inequality by that citation rather than a proof.
+
+## Sources
+
+- M. Tărnăuceanu, *A criterion for nilpotency of a finite group by the sum of element orders*, *Communications in Algebra* 49 (2021), no. 4, 1571–1577, [doi:10.1080/00927872.2020.1840575](https://doi.org/10.1080/00927872.2020.1840575), Lemma 1.4(3).
+- Open copy: [arXiv:1903.09744v1](https://arxiv.org/abs/1903.09744v1), Section 1, Lemma 1.4(3).

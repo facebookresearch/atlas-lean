@@ -16,12 +16,19 @@ Two normalizations serve different purposes: $\rho(G)=\psi(G)/\psi(C_{|G|})$ com
 - [Equality exactly for coprime orders](direct-product-equality.md)
 - [Normal quotient inequality](normal-quotient-bound.md)
 - [Normal cyclic Sylow subgroup inequality](normal-cyclic-sylow-bound.md)
+- [Cyclic lower estimate](cyclic-lower-estimate.md)
+- [Odd cyclic prime-power order-to-order-sum bound](odd-cyclic-prime-power-ratio.md)
 
 ## Extremal results
 
 - [Cyclic groups uniquely maximize the order sum](cyclic-maximality.md)
 - [Sharp noncyclic bound: seven elevenths](noncyclic-seven-elevenths.md)
 - [Sharp bound using the least prime divisor](least-prime-noncyclic-bound.md)
+
+## Nilpotency reductions
+
+- [Normal cyclic Sylow subgroup above the threshold](large-ratio-normal-cyclic-sylow.md)
+- [Nilpotent groups above the threshold](nilpotent-large-ratio-classification.md)
 
 ## Structural criteria
 
@@ -51,3 +58,8 @@ The strict thresholds distinguish $C_2\times C_2$, $Q_8$, $S_3$, $A_4$ and $A_5$
 
 - [Square normalized sum of element orders pos](square-normalized-sum-of-element-orders-2.md)
 - [Square normalized sum of element orders eq one of subsingleton](square-normalized-sum-of-element-orders-3.md)
+
+## Sources
+
+- M. Tărnăuceanu, *A criterion for nilpotency of a finite group by the sum of element orders*, *Communications in Algebra* 49 (2021), no. 4, 1571–1577, [doi:10.1080/00927872.2020.1840575](https://doi.org/10.1080/00927872.2020.1840575), Theorem 1.1 and Lemmas 1.4(3), 1.4(5), 2.1–2.3.
+- Open copy: [arXiv:1903.09744v1](https://arxiv.org/abs/1903.09744v1), Sections 1–2, Theorem 1.1 and Lemmas 1.4(3), 1.4(5), 2.1–2.3.
