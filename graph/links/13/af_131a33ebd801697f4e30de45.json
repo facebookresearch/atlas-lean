@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/pomset-automata/context-free-pomset-grammar-languages.md"}], "id": "af_131a33ebd801697f4e30de45", "object": [{"location": {"declaration": "Cslib.Pomset.Grammar.language"}}]}

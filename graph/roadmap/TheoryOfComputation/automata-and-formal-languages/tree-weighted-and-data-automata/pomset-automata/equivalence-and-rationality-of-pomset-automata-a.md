@@ -1,6 +1,6 @@
 # Equivalence and rationality of pomset automata are undecidable
 
-In both problems the input includes a finite [pomset automaton](pomset-automata-and-series-parallel-rational-lan.md)
+In both problems the input includes a finite [pomset automaton](pomset-automaton-data.md)
 $A$ over a finite alphabet. There is no well-nestedness requirement. Write $L_A(q)$ for the language of pomsets
 accepted at state $q$.
 
@@ -11,7 +11,9 @@ accepted at state $q$.
 
 ## Depends on
 
-- [Pomset automata and series-parallel rational languages](pomset-automata-and-series-parallel-rational-lan.md)
+- [Pomset automaton data](pomset-automaton-data.md)
+- [Language accepted at a state of a pomset automaton](pomset-automata-and-series-parallel-rational-lan.md)
+- [Series-parallel rational languages](series-parallel-rational-languages.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
