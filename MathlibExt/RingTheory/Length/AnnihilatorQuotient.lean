@@ -91,6 +91,16 @@ theorem quotient_annihilator_length_ne_top
     exact ENat.natCast_ne_top _
   exact ne_top_of_le_ne_top hprod hle
 
+/-- If `R ⧸ I` has finite length as an `R`-module, then `R ⧸ I` is an Artinian
+ring. -/
+private theorem isArtinianRing_quotient_of_length_ne_top (I : Ideal R)
+    (h : Module.length R (R ⧸ I) ≠ ⊤) : IsArtinianRing (R ⧸ I) := by
+  have hfiniteLength : IsFiniteLength R (R ⧸ I) :=
+    Module.length_ne_top_iff.mp h
+  have hArtinian : IsArtinian R (R ⧸ I) :=
+    (isFiniteLength_iff_isNoetherian_isArtinian.mp hfiniteLength).2
+  exact isArtinian_of_tower R hArtinian
+
 /-- Every prime in the support of a finite-length finite module is maximal. -/
 theorem isMaximal_of_mem_support_of_length_ne_top
     [Module.Finite R M] (hM : Module.length R M ≠ ⊤)
@@ -101,13 +111,7 @@ theorem isMaximal_of_mem_support_of_length_ne_top
     Module.mem_support_iff_of_finite.mp hp
   have hquot : Module.length R (R ⧸ I) ≠ ⊤ :=
     quotient_annihilator_length_ne_top R M hM
-  have hfiniteLength : IsFiniteLength R (R ⧸ I) :=
-    Module.length_ne_top_iff.mp hquot
-  have hArtinian : IsArtinian R (R ⧸ I) :=
-    (isFiniteLength_iff_isNoetherian_isArtinian.mp hfiniteLength).2
-  let : IsArtinian R (R ⧸ I) := hArtinian
-  let : IsArtinianRing (R ⧸ I) :=
-    isArtinian_of_tower R hArtinian
+  have := isArtinianRing_quotient_of_length_ne_top R I hquot
   let q : Ideal (R ⧸ I) := p.asIdeal.map (Ideal.Quotient.mk I)
   let : q.IsPrime := Ideal.map_isPrime_of_surjective
     Ideal.Quotient.mk_surjective (by simpa only [Ideal.mk_ker] using hIp)
@@ -120,6 +124,21 @@ theorem isMaximal_of_mem_support_of_length_ne_top
   exact Ideal.comap_isMaximal_of_surjective
     (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
 
+/-- A finite module annihilated by an ideal `I` has finite length if `R ⧸ I` is
+an Artinian ring. -/
+private theorem length_ne_top_of_isArtinianRing_quotient
+    [Module.Finite R M] (I : Ideal R) (hI : I ≤ Module.annihilator R M)
+    [IsArtinianRing (R ⧸ I)] :
+    Module.length R M ≠ ⊤ := by
+  have htor : Module.IsTorsionBySet R M I :=
+    (Module.isTorsionBySet_iff_subset_annihilator R M).mpr hI
+  let : Module (R ⧸ I) M := htor.module
+  let : Module.Finite (R ⧸ I) M :=
+    Module.Finite.of_restrictScalars_finite R (R ⧸ I) M
+  rw [Module.length_eq_of_surjective
+    (R := R ⧸ I) (M := M) Ideal.Quotient.mk_surjective]
+  exact Module.length_ne_top
+
 /-- A finite module over a Noetherian ring has finite length when every
 prime in its support is maximal. -/
 theorem length_ne_top_of_forall_isMaximal_mem_support
@@ -129,15 +148,9 @@ theorem length_ne_top_of_forall_isMaximal_mem_support
     Module.length R M ≠ ⊤ := by
   let I := Module.annihilator R M
   let Q := R ⧸ I
-  let htor : Module.IsTorsionBySet R M I := by
-    simpa only [I] using Module.isTorsionBySet_annihilator R M
-  let : Module Q M := htor.module
-  let : IsScalarTower R Q M := htor.isScalarTower
   let : IsNoetherianRing Q := by
     dsimp only [Q]
     infer_instance
-  let : Module.Finite Q M :=
-    Module.Finite.of_restrictScalars_finite R Q M
   have hdim : Ring.KrullDimLE 0 Q := Ring.KrullDimLE.mk₀ fun q hq => by
     let _ : q.IsPrime := hq
     let p : PrimeSpectrum R :=
@@ -157,9 +170,7 @@ theorem length_ne_top_of_forall_isMaximal_mem_support
   let : Ring.KrullDimLE 0 Q := hdim
   let : IsArtinianRing Q :=
     IsNoetherianRing.isArtinianRing_of_krullDimLE_zero
-  rw [Module.length_eq_of_surjective
-    (R := Q) (M := M) Ideal.Quotient.mk_surjective]
-  exact Module.length_ne_top
+  exact length_ne_top_of_isArtinianRing_quotient R M I le_rfl
 
 /-- A finite module annihilated by `I` has finite length if `R/I` has finite
 length as an `R`-module. -/
@@ -168,21 +179,7 @@ theorem length_ne_top_of_finite_of_ideal_le_annihilator
     (hI : I ≤ Module.annihilator R M)
     (hquot : Module.length R (R ⧸ I) ≠ ⊤) :
     Module.length R M ≠ ⊤ := by
-  have htor : Module.IsTorsionBySet R M I :=
-    (Module.isTorsionBySet_iff_subset_annihilator R M).mpr hI
-  let : Module (R ⧸ I) M := htor.module
-  have hfiniteLengthQuotient : IsFiniteLength R (R ⧸ I) :=
-    Module.length_ne_top_iff.mp hquot
-  have hArtinianQuotient : IsArtinian R (R ⧸ I) :=
-    (isFiniteLength_iff_isNoetherian_isArtinian.mp
-      hfiniteLengthQuotient).2
-  let : IsArtinian R (R ⧸ I) := hArtinianQuotient
-  let : IsArtinianRing (R ⧸ I) :=
-    isArtinian_of_tower R hArtinianQuotient
-  let : Module.Finite (R ⧸ I) M :=
-    Module.Finite.of_restrictScalars_finite R (R ⧸ I) M
-  rw [Module.length_eq_of_surjective
-    (R := R ⧸ I) (M := M) Ideal.Quotient.mk_surjective]
-  exact Module.length_ne_top
+  have := isArtinianRing_quotient_of_length_ne_top R I hquot
+  exact length_ne_top_of_isArtinianRing_quotient R M I hI
 
 end Module

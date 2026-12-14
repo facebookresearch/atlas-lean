@@ -77,10 +77,10 @@ three Boolean predicates, each seeing only a pair of strings. Its discrepancy is
 mean of the sign times the indicator that all predicates hold. The fourth power of this
 discrepancy is at most $(3/4)^n$.
 
-Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 5, Lemma 5.7, pp. 66–67.
-This is the three-party specialization, retaining the finite product in the proof. -/
+The stated discrepancy bound is proved here.
+
+Source: A. Rao and A. Yehudayoff, *Communication Complexity*, author draft,
+Chapter 5, Lemma 5.7, pp. 66–67. -/
 theorem three_party_gip_discrepancy {n : ℕ} (A B C : BoolCube n → BoolCube n → Bool) :
     let phase := fun (x y z : BoolCube n) => ∏ i, if x i && y i && z i then (-1:ℝ) else 1
     let corr := 𝔼 x, 𝔼 y, 𝔼 z, if A x y && B x z && C y z then phase x y z else 0
