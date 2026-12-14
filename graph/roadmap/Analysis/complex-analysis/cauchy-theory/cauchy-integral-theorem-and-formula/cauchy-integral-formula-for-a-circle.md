@@ -23,7 +23,7 @@ where the circle $C[w, R] = \{z : |z - w| = R\}$ is run through once countercloc
 
 ## Expansion
 
-Attach invariance of the integral under homotopy of paths, the integral of $1/(z - w)$ over a circle about $w$, and continuity at a point of complex differentiability (Lebl, Corollary 4.5.7, p. 112; Example 3.1.4, p. 54; §2.1.1, pp. 26–27).
+Attach invariance of the integral under homotopy of closed paths, the integral of $1/z$ over a circle about $0$, translated here to $1/(z - w)$ over a circle about $w$, and continuity at a point of complex differentiability, derived here from the pointwise linear approximation (Lebl, Corollary 4.5.7, p. 112; Example 3.1.4, p. 54; §2.1.1, pp. 26–27).
 
 ## Sources
 
