@@ -27,10 +27,10 @@ with first solving the low-level model and then applying the assignment map.
 
 ## References
 
-* [S. Beckers and J. Y. Halpern, *Abstracting Causal Models* (Definitions 3.12–3.14 and
-  3.17)][beckers2019abstracting].
+* [S. Beckers and J. Y. Halpern, *Abstracting Causal Models* (Definitions 3.7, 3.12–3.14
+  and 3.17)][beckers2019abstracting].
 * [A. Geiger et al., *Causal Abstraction: A Theoretical Foundation for Mechanistic
-  Interpretability* (Definitions 25, 31 and 33)][geiger2025causal].
+  Interpretability* (Definitions 25, 31 and 33, Remark 32 and (4)–(5))][geiger2025causal].
 -/
 
 @[expose] public section
@@ -52,9 +52,16 @@ outside `W` are ignored. Its extending assignments are `{x | ∀ i ∈ W, x i = 
 extending assignments gives exactly the high-level extending assignments. The conclusion requires
 the solution maps to commute for every low-level intervention on which `ω_τ` is defined.
 
-Source: [S. Beckers and J. Y. Halpern, *Abstracting Causal Models* (Definitions 3.12–3.14 and
-3.17)][beckers2019abstracting]; [A. Geiger et al., *Causal Abstraction: A Theoretical Foundation
-for Mechanistic Interpretability* (Definitions 25, 31 and 33)][geiger2025causal]. -/
+This structure is the total-map, hard-intervention, pointwise specialization for the finite acyclic
+`SCM` API. Beckers–Halpern require total component maps. Geiger et al. Definitions 25 and 31 allow
+partial surjective component maps, general interventionals and an order-preserving intervention map;
+this structure does not represent those more general features. Instead, it compares deterministic
+`SCM.solve` assignments for each exogenous setting and each aligned pair of hard interventions.
+
+Source: [S. Beckers and J. Y. Halpern, *Abstracting Causal Models* (Definitions 3.7, 3.12–3.14
+and 3.17)][beckers2019abstracting]; [A. Geiger et al., *Causal Abstraction: A Theoretical Foundation
+for Mechanistic Interpretability* (Definitions 25, 31 and 33, Remark 32 and
+(4)–(5))][geiger2025causal]. -/
 structure ExactConstructiveAbstraction
     {αL βL αH βH : Type*} {nL nH : ℕ}
     (low : SCM αL βL nL) (high : SCM αH βH nH) where
