@@ -3,7 +3,7 @@
 Stanley's algebraic theory of D-finite formal power series and P-recursive sequences: equivalence between D-finiteness and P-recursiveness, effective closure under addition, Cauchy and Hadamard products, algebraic substitution, and affine subsequences, initial-value zero-testing, Lipshitz's diagonal theorem, and Birkhoff–Trjitzinsky formal asymptotic transfer.
 
 - [D-finite formal power series](d-finite-formal-power-series.md)
-- [P-recursive sequence over a field of characteristic zero](p-recursive-sequence-over-field.md)
+- [P-recursive sequence over a field](p-recursive-sequence-over-field.md)
 - [Stanley's equivalence between D-finite power series and P-recursive sequences](stanley-dfinite-precursive-equivalence.md)
 - [Effective closure of D-finite series under sum, product, derivative, and integral](dfinite-closure-sum-cauchy-derivative.md)
 - [Every algebraic formal power series is D-finite](algebraic-series-are-dfinite.md)
