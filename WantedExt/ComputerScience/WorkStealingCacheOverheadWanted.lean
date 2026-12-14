@@ -61,9 +61,7 @@ public theorem_wanted workStealing_misses_le {β : Type} (K : Cache β) (C P : �
 /-- **The least-recently-used cache of `C ≥ 1` blocks is stable.** Running one access sequence
 from two cache states gives miss counts that differ by at most `C`. This is the source's Lemma 2
 for its first example of a simple replacement policy, and it is what makes
-`workStealing_misses_le` apply to least-recently-used caches. At `C = 0` it fails, since
-`Cache.IsStable` compares arbitrary states: an access to a block hits from a state holding it
-and misses from the empty state.
+`workStealing_misses_le` apply to least-recently-used caches.
 
 Source: Umut A. Acar, Guy E. Blelloch and Robert D. Blumofe, "The Data Locality of Work
 Stealing", *Theory of Computing Systems* 35(3):321-347, 2002,

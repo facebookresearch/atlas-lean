@@ -274,7 +274,7 @@ capacity is exceeded.
 Source: Umut A. Acar, Guy E. Blelloch and Robert D. Blumofe, *The Data Locality of Work
 Stealing*, Theory of Computing Systems 35(3):321–347, 2002, §3 (least-recently used replacement
 as an example of a simple policy), https://doi.org/10.1007/s00224-002-1057-3. -/
-def Cache.lru (β : Type) [DecidableEq β] (C : ℕ) : Cache β where
+def Cache.lru (β : Type u) [DecidableEq β] (C : ℕ) : Cache β where
   State := List β
   start := []
   step := Cslib.Algorithms.Lean.Online.Paging.lruStep C
@@ -283,7 +283,7 @@ def Cache.lru (β : Type) [DecidableEq β] (C : ℕ) : Cache β where
 /-- **The misses of `Cache.lru` are the misses of the repository's LRU paging policy.**
 
 Source: derived here. -/
-theorem Cache.misses_lru {β : Type} [DecidableEq β] (C : ℕ) (s : List β) (as : List β) :
+theorem Cache.misses_lru {β : Type u} [DecidableEq β] (C : ℕ) (s : List β) (as : List β) :
     (Cache.lru β C).misses s as = Cslib.Algorithms.Lean.Online.Paging.lruMisses C s as := by
   induction as generalizing s with
   | nil => rfl
