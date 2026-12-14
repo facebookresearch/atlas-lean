@@ -24,6 +24,7 @@ phenomenon](../seed-mutation-and-the-laurent-phenomenon/README.md).
 - [Exchange relation of the rank-two recurrence](rank-two-seq-mul-add-two.md)
 - [Positivity of the rank-two recurrence](rank-two-seq-pos.md)
 - [Exchange matrix of $\mathcal{A}(b, c)$](rank-two-matrix.md)
+- [Quantum greedy bases](quantum-greedy-bases/README.md)
 - [The exchange matrix of $\mathcal{A}(b, c)$ is skew-symmetrizable](is-skew-symmetrizable-rank-two-matrix.md)
 - [Seed mutation in rank two is the rank-two recurrence](mutate-seq-rank-two-matrix.md)
 - [Cluster variables of type $A_2$](rank-two-seq-one-one-laurent.md)
