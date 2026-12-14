@@ -8,12 +8,26 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Interval.Set.Basic
 public import Domains.Biology.Physiology.BloodOxygenContent
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
-/-! # Oxygen content of blood -/
+/-! # Oxygen content of blood and Hüfner's constant
+
+The total oxygen content of blood is the sum of hemoglobin-bound oxygen and plasma-dissolved
+oxygen:
+$$C_{\mathrm{O}_2} = K \cdot \mathrm{Hb} \cdot S + \alpha \cdot P,$$
+where $\mathrm{Hb} \ge 0$ is hemoglobin concentration ($\mathrm{g/dL}$), $S \in [0, 1]$ is
+oxygen saturation, $P \ge 0$ is oxygen partial pressure ($\mathrm{mmHg}$), $K > 0$ is
+Hüfner's oxygen-binding capacity, and $\alpha > 0$ is the plasma solubility coefficient.
+
+This module establishes the affine dependence in $\mathrm{Hb}$, injectivity in $\mathrm{Hb}$
+whenever $S > 0$, and the standard arterial evaluation at $K = 1.39$, $\mathrm{Hb} = 15$,
+$S = 1$, $\alpha = 0.00314$, $P = 100$ giving $20.85 + 0.314\ \mathrm{mL/dL}$.
+-/
 
 @[expose] public section
 
@@ -21,6 +35,7 @@ namespace WantedExt.Biology.BloodOxygenContentWanted
 
 open Set
 
+set_option linter.unusedVariables false in
 /-- The oxygen content of blood is the sum of the oxygen bound to hemoglobin and the oxygen
 dissolved in plasma: for hemoglobin concentration `Hb ≥ 0` (g/dL), oxygen saturation
 `S ∈ [0, 1]` and oxygen partial pressure `P ≥ 0` (mmHg), with oxygen-binding capacity `K > 0`
@@ -46,7 +61,7 @@ with Henry's law for oxygen in blood in "Oxygen Dissolves in Blood" and partial 
 "Oxygen in the Atmosphere"; J. G. Betts
 et al., Anatomy and Physiology 2e, OpenStax, 2022, Section 22.4, Gas Exchange,
 https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange. -/
-public theorem_wanted blood_oxygen_content
+public theorem blood_oxygen_content
     {K Hb S α P : ℝ} (hK : 0 < K) (hα : 0 < α)
     (hHb : 0 ≤ Hb) (hS : S ∈ Icc (0 : ℝ) 1) (hP : 0 ≤ P) :
     bloodOxygenContent K Hb S α P = K * Hb * S + α * P ∧
@@ -54,6 +69,14 @@ public theorem_wanted blood_oxygen_content
     (0 < S → ∀ h₁ h₂ : ℝ, 0 ≤ h₁ → 0 ≤ h₂ →
       bloodOxygenContent K h₁ S α P = bloodOxygenContent K h₂ S α P → h₁ = h₂) ∧
     bloodOxygenContent 1.39 15 1 0.00314 100 = 20.85 + 0.314 ∧
-    ((1.39 : ℝ) * 15 * 1 = 20.85 ∧ (0.00314 : ℝ) * 100 = 0.314)
+    ((1.39 : ℝ) * 15 * 1 = 20.85 ∧ (0.00314 : ℝ) * 100 = 0.314) := by
+  refine ⟨rfl, fun h _ => ?_, fun hSpos h₁ h₂ _ _ heq => ?_, ?_, ⟨by norm_num, by norm_num⟩⟩
+  · simp only [bloodOxygenContent]
+    ring
+  · simp only [bloodOxygenContent] at heq
+    have hKS : K * S ≠ 0 := (mul_pos hK hSpos).ne'
+    exact mul_left_cancel₀ hKS (by linarith)
+  · simp only [bloodOxygenContent]
+    norm_num
 
 end WantedExt.Biology.BloodOxygenContentWanted
