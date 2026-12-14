@@ -1,6 +1,6 @@
 # Diagonal AdaGrad on a box: per-coordinate adaptive regret
 
-Let $I$ be a finite index set and $B = \prod_{i \in I}[l_i, r_i] \subseteq \mathbb{R}^I$ a box with $r_i - l_i \le D$ for all $i$, where $D > 0$, and let $\varepsilon \ge 0$. Consider the [online convex optimization protocol](online-convex-optimization-and-projected-ogd.md) with losses $f_t : \mathbb{R}^I \to \mathbb{R}$, $t = 0, 1, 2, \dots$, and maps $g_t : \mathbb{R}^I \to \mathbb{R}^I$ that are subgradients on $B$: $f_t(x) + \sum_i g_t(x)_i(y_i - x_i) \le f_t(y)$ for all $x, y \in B$. Diagonal AdaGrad starts at a point $x_0 \in B$ and updates each coordinate separately,
+Let $I$ be a finite index set and $B = \prod_{i \in I}[l_i, r_i] \subseteq \mathbb{R}^I$ a box with $r_i - l_i \le D$ for all $i$, where $D > 0$, and let $\varepsilon \ge 0$. Consider the [online convex optimization protocol](online-convex-optimization-and-projected-ogd.md) with losses $f_t : \mathbb{R}^I \to \mathbb{R}$, $t = 0, 1, 2, \dots$, and maps $g_t : \mathbb{R}^I \to \mathbb{R}^I$ that are subgradients on $B$: $f_t(x) + \sum_i g_t(x)_i(y_i - x_i) \le f_t(y)$ for all $x, y \in B$. [Diagonal AdaGrad](../anytime-online-gradient-descent/diagonal-ada-grad-iter.md) starts at a point $x_0 \in B$ and updates each coordinate separately,
 
 $$
 x_{t+1,i} = \mathrm{clamp}_{[l_i, r_i]}\Big(x_{t,i} - \gamma\, \frac{g_t(x_t)_i}{\sqrt{\varepsilon + \sum_{s \le t} g_s(x_s)_i^2}}\Big),
