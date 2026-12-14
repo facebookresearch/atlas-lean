@@ -13,7 +13,7 @@ Without equality the Gödel class $[\exists^*\forall^2\exists^*, \mathrm{all}, (
 
 ## Proof depends on
 
-- [The prefix class ∀∃∀ with one binary relation is undecidable](the-prefix-class-forall-exists-forall-is.md)
+- [The Kahr–Moore–Wang class is a conservative reduction class](kahr-class/kahr-moore-wang-class-is-a-conservative-reduction-class.md)
 
 ## Expansion
 

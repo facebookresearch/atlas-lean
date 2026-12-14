@@ -16,7 +16,7 @@ The source proves that the entailment problem for positive Horn sentences is dec
 
 ## Proof depends on
 
-- [The prefix class ∀∃∀ with one binary relation is undecidable](../undecidable-prefix-classes/the-prefix-class-forall-exists-forall-is.md)
+- [The class of ∀∃∀ sentences over monadic relations and one binary relation is undecidable](../undecidable-prefix-classes/kahr-class/kahr-class-is-undecidable.md)
 
 ## Expansion
 
