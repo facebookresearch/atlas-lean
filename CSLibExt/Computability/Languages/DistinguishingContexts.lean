@@ -62,8 +62,8 @@ belongs to $L$, then $L$ is not regular. The prefix or the suffix is permitted t
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 5(b), p. 24,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks for nonregularity with two infinite binary languages and an ordered
-accepted/rejected witness. This proof allows any alphabet, drops infinitude of the tested
-language, and permits either orientation. -/
+accepted/rejected witness. The theorem here allows any alphabet and either orientation of a
+witness. Only the distinguishing family must be infinite. -/
 theorem not_isRegular_of_distinguishing_contexts {L : Language α} {F : Set (List α)}
     (hF : F.Infinite) (h : ∀ x ∈ F, ∀ y ∈ F, x ≠ y → ∃ u v : List α,
       ¬ (u ++ x ++ v ∈ L ↔ u ++ y ++ v ∈ L)) : ¬ L.IsRegular := by
