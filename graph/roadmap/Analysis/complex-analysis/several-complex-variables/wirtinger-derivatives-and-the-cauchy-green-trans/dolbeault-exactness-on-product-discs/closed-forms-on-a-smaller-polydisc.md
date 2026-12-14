@@ -10,9 +10,9 @@ Let $0<s_j<r_j<\infty$ for every coordinate, and let $\eta$ be a smooth $(p,q)$-
 
 ## Proof depends on
 
-- [A bounded-domain area integral solves the scalar barred equation in the interior](area-primitive-on-a-bounded-open-set.md): split off the last barred differential as $\eta=d\bar z_k\wedge\tau+\theta$, and solve for the coefficients of $\tau$ in coordinate $k$ on a disc of intermediate radius.
-- [Bar Deriv Along comm](../bar-deriv-along-comm.md): after subtracting the barred derivative of the form assembled from these primitives, the residual is still closed and uses only the earlier barred differentials. Iterate down to zero barred factors.
-- [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): for a passive coordinate and fixed evaluation point in the integration disc, differentiate the smooth density, not the singular kernel. On a compact parameter neighborhood its derivatives are bounded and the planar reciprocal is integrable.
+- [A bounded-domain area integral solves the scalar barred equation in the interior](area-primitive-on-a-bounded-open-set.md)
+- [Bar Deriv Along comm](../bar-deriv-along-comm.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 
 ## Expansion
 
