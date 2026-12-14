@@ -120,13 +120,6 @@ private theorem move_of_tr {s t : State} {a : Option Action} (h : A.Tr s a t) :
     A.Move s a.toList t :=
   A.move_iff_exists_mTr.2 ⟨[a], List.reduceOption_singleton a, LTS.MTr.single _ h⟩
 
--- Moves compose.
-private theorem move_append {s t w : State} {β γ : List Action} (h₁ : A.Move s β t)
-    (h₂ : A.Move t γ w) : A.Move s (β ++ γ) w := by
-  obtain ⟨l₁, rfl, m₁⟩ := A.move_iff_exists_mTr.1 h₁
-  obtain ⟨l₂, rfl, m₂⟩ := A.move_iff_exists_mTr.1 h₂
-  exact A.move_iff_exists_mTr.2 ⟨l₁ ++ l₂, List.reduceOption_append l₁ l₂, LTS.MTr.comp _ m₁ m₂⟩
-
 -- Lynch and Vaandrager, Lemma 3.8, for finite fragments: a fragment of `A` that starts at a state
 -- related to `u` is matched by a move of `B` from `u` along its visible word, ending in a state
 -- related to the end of the fragment.
@@ -142,7 +135,7 @@ private theorem exists_move_of_mTr {f : State → State' → Prop} (hf : A.IsFor
     have hred : (a :: μs).reduceOption = a.toList ++ μs.reduceOption := by
       cases a <;> simp [List.reduceOption_cons_of_some, List.reduceOption_cons_of_none]
     rw [hred]
-    exact move_append hm₁ hm₂
+    simpa only [Move, List.map_append] using LTS.SMTr.comp hm₁ hm₂
 
 -- Finite-trace inclusion under a forward simulation.
 private theorem finiteTraces_le {f : State → State' → Prop} (hf : A.IsForwardSimulation B f) :
