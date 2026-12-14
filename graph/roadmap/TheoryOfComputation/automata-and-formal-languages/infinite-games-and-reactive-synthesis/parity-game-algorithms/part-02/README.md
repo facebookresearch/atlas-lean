@@ -1,0 +1,13 @@
+# Parity game algorithms (part 2 of 2)
+
+- [Polynomial-time solvability of parity games](polynomial-time-solvability-of-parity-games.md)
+- [Zielonka's recursive parity game solver](zielonka-solve.md)
+- [Correctness of Zielonka's recursive solver](zielonka-solver-wanted.md)
+- [Checking an i-sequence by interval maxima](is-isequence-iff-interval-sup.md)
+- [Characterization of the record threshold](record-top-eq-iff.md)
+- [Recognizing the initial record](eq-initial-iff.md)
+- [Computing the updated entries from the eligible indices](update-entry-of-eligible.md)
+- [When an update declares a win](declared-win-update-iff.md)
+- [Satisfies Parity From iff all Reachable Closed Walks Even](satisfies-parity-from-iff-all-reachable.md)
+- [Accepts iff](accepts-iff.md)
+- [Progress measures are the pre-fixed points of the progress operator](is-tree-progress-measure-iff-le-and-mono.md)

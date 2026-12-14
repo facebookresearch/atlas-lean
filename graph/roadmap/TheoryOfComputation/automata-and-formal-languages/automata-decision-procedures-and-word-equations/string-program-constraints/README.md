@@ -1,0 +1,42 @@
+# String program constraints
+
+Decidability and complexity of satisfiability for string constraints from loop-free string-manipulating programs, combining concatenation, transducers, replaceAll, regex-dependent functions, length and string-number constraints under straight-line, acyclic and chain-free restrictions, together with negated containment, separability and scattered-subword constraints.
+
+## [Part 1 of 2](part-01/README.md)
+
+- [String constraints with concatenation and transducers](part-01/string-constraints-with-concatenation-and-transducers.md)
+- [Diagonal transducer constraints are undecidable](part-01/diagonal-transducer-constraints-are-undecidable.md)
+- [One concatenation with erasing transducers is undecidable](part-01/one-concatenation-with-erasing-transducers-is-undecidable.md)
+- [Acyclic transducer constraints are PSPACE-complete](part-01/acyclic-transducer-constraints-are-pspace-complete.md)
+- [Straight-line string constraints](part-01/straight-line-string-constraints.md)
+- [Straight-line transducer constraints are EXPSPACE-complete](part-01/straight-line-transducer-constraints-are-expspace-complete.md)
+- [Straight-line constraints with length and character constraints](part-01/straight-line-constraints-with-length-and-character-constraints.md)
+- [Leftmost-longest replaceAll](part-01/leftmost-longest-replaceall.md)
+- [Straight-line replaceAll constraints](part-01/straight-line-replaceall-constraints.md)
+- [replaceAll with variable patterns is undecidable](part-01/replaceall-with-variable-patterns-is-undecidable.md)
+- [Straight-line replaceAll with regular patterns is in EXPSPACE](part-01/straight-line-replaceall-with-regular-patterns-is-in-expspace.md)
+- [PSPACE fragments of straight-line replaceAll](part-01/pspace-fragments-of-straight-line-replaceall.md)
+- [replaceAll with length constraints is undecidable](part-01/replaceall-with-length-constraints-is-undecidable.md)
+- [Backward propagation decides path feasibility](part-01/backward-propagation-decides-path-feasibility.md)
+- [Two-way transducers keep path feasibility decidable](part-01/two-way-transducers-keep-path-feasibility-decidable.md)
+- [EXPSPACE fragments with replaceAll, reverse and transducers](part-01/expspace-fragments-with-replaceall-reverse-and-transducers.md)
+- [Prioritized streaming string transducers](part-01/prioritized-streaming-string-transducers.md)
+
+## [Part 2 of 2](part-02/README.md)
+
+- [Pre-images of regular languages under prioritized streaming string transducers](part-02/pre-images-under-prioritized-streaming-string-transducers.md)
+- [Chain-free string constraints](part-02/chain-free-string-constraints.md)
+- [Chain-free string constraints are decidable](part-02/chain-free-string-constraints-are-decidable.md)
+- [Negated string containment is decidable](part-02/negated-string-containment-is-decidable.md)
+- [Separability of straight-line string constraints](part-02/separability-of-straight-line-string-constraints.md)
+- [Acyclic subword constraints with transducers](part-02/acyclic-subword-constraints-with-transducers.md)
+- [Regular, length and string-to-number constraints over binary strings](part-02/regular-length-and-string-to-number-constraints.md)
+- [Enabled front](part-02/enabled-front.md)
+- [Budget advance lt](part-02/budget-advance-lt.md)
+- [Enabled nodup](part-02/enabled-nodup.md)
+- [Length le](part-02/length-le.md)
+- [Mem accepting Runs iff](part-02/mem-accepting-runs-iff.md)
+- [Not higher self](part-02/not-higher-self.md)
+- [Accepting Runs pairwise](part-02/accepting-runs-pairwise.md)
+- [Mem runs iff](part-02/mem-runs-iff.md)
+- [Eval eq none iff](part-02/eval-eq-none-iff.md)

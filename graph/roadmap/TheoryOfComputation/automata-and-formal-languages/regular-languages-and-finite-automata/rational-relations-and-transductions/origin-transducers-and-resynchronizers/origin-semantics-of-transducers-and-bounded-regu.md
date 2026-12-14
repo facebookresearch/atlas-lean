@@ -29,7 +29,7 @@ restriction, the resynchronizer relating all graphs with the same input and outp
 
 - [Rational relations and transducers](../part-01/rational-relations-and-transducers.md)
 - [Two-way transducers and MSO-definable string transductions](../part-01/two-way-transducers-and-mso-transductions.md)
-- [Monadic second-order logic over words](../../../../omega-automata-and-games/logic-and-tree-automata/monadic-second-order-logic-over-words.md)
+- [Monadic second-order logic over words](../../../omega-automata-and-timed-models/logic-and-tree-automata/part-01/monadic-second-order-logic-over-words.md)
 
 ## Proof depends on
 

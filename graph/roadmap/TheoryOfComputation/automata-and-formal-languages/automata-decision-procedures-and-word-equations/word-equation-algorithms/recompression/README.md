@@ -1,0 +1,41 @@
+# Recompression
+
+Recompression for word equations and its extension to context unification, with the soundness and completeness of the method.
+
+## [Part 1 of 2](part-01/README.md)
+
+- [Occurrence](part-01/occurrence.md)
+- [State](part-01/state.md)
+- [View](part-01/view.md)
+- [Pair Scan](part-01/pair-scan.md)
+- [Block Keys](part-01/block-keys.md)
+- [Phase](part-01/phase.md)
+- [Procedure](part-01/procedure.md)
+- [Recompression algorithm for word equations](part-01/recompression.md)
+- [Word Occurs At](part-01/word-occurs-at.md)
+- [Pairwise Disjoint Occurrences](part-01/pairwise-disjoint-occurrences.md)
+- [Eq Pack](part-01/eq-pack.md)
+- [Recomp Step](part-01/recomp-step.md)
+- [Recomp Run](part-01/recomp-run.md)
+- [Recompression operations are sound](part-01/recompression-operations-are-sound.md)
+- [Soundness and completeness of recompression](part-01/recompression-is-sound-and-complete.md)
+- [Ground terms](part-01/gterm.md)
+
+## [Part 2 of 2](part-02/README.md)
+
+- [Terms with holes](part-02/hole-term.md)
+- [Terms](part-02/term.md)
+- [Number of holes](part-02/hole-count.md)
+- [Ground contexts](part-02/ground-context.md)
+- [Empty context](part-02/empty-context.md)
+- [Composition of terms with holes](part-02/plug.md)
+- [Filling the holes with a ground term](part-02/plug-term.md)
+- [Size of a ground term](part-02/term-size.md)
+- [Context equations](part-02/equation.md)
+- [Substitutions](part-02/subst.md)
+- [Applying a substitution](part-02/apply-subst.md)
+- [Solutions of a context equation](part-02/is-solution.md)
+- [Nonempty solutions](part-02/is-nonempty.md)
+- [Size-minimal solutions](part-02/is-size-minimal.md)
+- [Context unification](part-02/context-unification.md)
+- [Context unification is in PSPACE](part-02/context-unification-is-in-pspace.md)

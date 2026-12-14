@@ -1,0 +1,41 @@
+# Word equations with length and regular constraints
+
+Restricted classes of word equations, their extensions by length, regular and counting constraints, and the exact complexity and decidability boundaries between them.
+
+## [Part 1 of 2](part-01/README.md)
+
+- [Word equations with length and regular constraints](part-01/length-and-regular-constraints.md)
+- [Quadratic, regular and regular-ordered word equations](part-01/restricted-classes-of-word-equations.md)
+- [Commuting words are powers of a common word](part-01/commuting-words-are-powers-of-a-common-word.md)
+- [Nielsen transformations of quadratic word equations](part-01/nielsen-transformations.md)
+- [Nielsen transformations decide quadratic word equations](part-01/nielsen-transformations-solve-quadratic-equations.md)
+- [Minimal solutions of regular-ordered equations are short](part-01/regular-ordered-minimal-solutions-are-short.md)
+- [Regular-ordered word equations are NP-complete](part-01/regular-ordered-equations-are-np-complete.md)
+- [Nielsen graphs of regular equations have polynomial diameter](part-01/nielsen-graphs-of-regular-equations-diameter.md)
+- [Regular word equations are NP-complete](part-01/regular-word-equations-are-np-complete.md)
+- [k-ordered quadratic word equations are NP-complete](part-01/k-ordered-quadratic-equations-are-np-complete.md)
+- [Quadratic equations with boundedly many variables are in P](part-01/quadratic-equations-with-few-variables-in-p.md)
+- [Non-cross equations with one repeated variable are in P](part-01/non-cross-one-repeated-variable-in-p.md)
+- [One-variable word equations in near-linear time](part-01/one-variable-equations-in-near-linear-time.md)
+- [One-variable equations have at most three or infinitely many solutions](part-01/one-variable-solution-sets-at-most-three.md)
+- [Quadratic equations with infinitely many solutions have unbounded exponent](part-01/quadratic-infinite-solutions-unbounded-exponent.md)
+- [Regular-ordered equations with regular constraints are PSPACE-complete](part-01/regular-ordered-with-regular-constraints-pspace.md)
+
+## [Part 2 of 2](part-02/README.md)
+
+- [A quadratic equation whose length set is not Presburger-definable](part-02/quadratic-length-abstraction-not-presburger.md)
+- [Regular-ordered equations with length constraints are decidable](part-02/regular-ordered-with-length-is-decidable.md)
+- [One-terminal word equations with length constraints are NP-complete](part-02/one-terminal-equations-with-length-np.md)
+- [Negation reduces length constraints to one-terminal equations](part-02/negation-reduces-length-to-one-terminal.md)
+- [Letter-counting constraints make word equations undecidable](part-02/letter-counting-constraints-undecidable.md)
+- [Word equations with counting inequations are decidable](part-02/counting-inequations-are-decidable.md)
+- [Word equations with visibly pushdown constraints are undecidable](part-02/visibly-pushdown-constraints-undecidable.md)
+- [Expressiveness of word equations with length and regular constraints](part-02/expressiveness-hierarchy-of-string-logics.md)
+- [Satisfiable ordinary](part-02/satisfiable-ordinary.md)
+- [Satisfiable regular](part-02/satisfiable-regular.md)
+- [Satisfiable length](part-02/satisfiable-length.md)
+- [Mem side Variables](part-02/mem-side-variables.md)
+- [Is Quadratic iff count](part-02/is-quadratic-iff-count.md)
+- [Is Quadratic](part-02/is-quadratic-2.md)
+- [Is Regular Ordered iff no inversion](part-02/is-regular-ordered-iff-no-inversion.md)
+- [Is Strictly Regular Ordered iff](part-02/is-strictly-regular-ordered-iff.md)

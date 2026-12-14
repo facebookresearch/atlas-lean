@@ -12,7 +12,7 @@ The ordered model matters. With the successor relation instead of the order, MSO
 
 ## Depends on
 
-- [Monadic second-order logic over words](../../../omega-automata-and-games/logic-and-tree-automata/monadic-second-order-logic-over-words.md)
+- [Monadic second-order logic over words](../../omega-automata-and-timed-models/logic-and-tree-automata/part-01/monadic-second-order-logic-over-words.md)
 - [Two-way transducers and MSO-definable string transductions](../../regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/two-way-transducers-and-mso-transductions.md)
 
 ## Proof depends on
