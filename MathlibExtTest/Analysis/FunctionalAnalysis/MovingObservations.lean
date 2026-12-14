@@ -10,6 +10,8 @@ module
 
 import MathlibExt.Analysis.FunctionalAnalysis.MovingObservations
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Topology.ContinuousMap.Compact
+import Mathlib.Topology.UrysohnsLemma
 
 open Set Filter Function Metric MathlibExt.MovingObservations
 open scoped Topology
@@ -75,6 +77,29 @@ example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (v : ℕ → E) (
   refine ⟨{left}, fun n _ ↦ v n, M, (norm_nonneg _).trans (bd 0), ?_⟩
   filter_upwards [eventually_ge_atTop N] with n hn
   exact ⟨fun _ ↦ bd n, fun f ↦ by simpa using tail n hn f⟩
+
+-- For the identity observation on an infinite compact metric space, pointwise-null inputs
+-- need not be norm-null: one finite set of evaluations cannot determine a continuous function.
+example {X : Type*} [MetricSpace X] [CompactSpace X] [Infinite X] :
+    ¬ ∀ f : ℕ → C(X, ℝ), (∀ x, Tendsto (fun n ↦ f n x) atTop (𝓝 0)) →
+      Tendsto f atTop (𝓝 0) := by
+  classical
+  intro h
+  let T (_ : ℕ) : C(X, ℝ) →ₗ[ℝ] C(X, ℝ) := LinearMap.id
+  have good := fun (f : ℕ → C(X, ℝ)) (hf : ∀ x, Tendsto (fun n ↦ f n x) atTop (𝓝 0)) ↦
+    (show Tendsto (fun n ↦ T n (f n)) atTop (𝓝 0) from h f hf)
+  obtain ⟨s, v, M, _, tail⟩ := (pointwise_test_iff (X := X) (E := C(X, ℝ)) T).mp good
+  obtain ⟨n, _, row⟩ := tail.exists
+  obtain ⟨x, hx⟩ := s.exists_notMem
+  obtain ⟨g, gz, go, _⟩ := exists_continuous_zero_one_of_isClosed s.finite_toSet.isClosed
+    (isClosed_singleton (x := x)) (disjoint_singleton_right.mpr hx)
+  have z (i : s) : g i = 0 := gz i.property
+  have eq := row g
+  change g = ∑ i : s, g i • v n i at eq
+  simp only [z, zero_smul, Finset.sum_const_zero] at eq
+  have one := go (mem_singleton x)
+  rw [eq] at one
+  exact zero_ne_one one
 
 private def obs (n : ℕ) : C(I, ℝ) →ₗ[ℝ] ℝ := (ContinuousMap.evalCLM ℝ (z n)).toLinearMap
 private lemma no_formula : ¬ HasFiniteSampling obs := by

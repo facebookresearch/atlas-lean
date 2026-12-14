@@ -181,7 +181,7 @@ theorem pointwise_test_iff [CompactSpace X] (T : ℕ → C(X, ℝ) →ₗ[ℝ] E
     · simpa using tendsto_finsetSum Finset.univ
         (fun (i : s) _ ↦ (hf i).abs.mul_const M)
 
-/-- **A weighted moving sample detects pointwise convergence only on finitely many active sites.**
+/-- **When weighted moving evaluations preserve pointwise-null sequences.**
 On a compact metric space let $x_n$ be sampling sites and $w_n$ real weights. The values
 $w_n f_n(x_n)$ tend to zero for every pointwise-null sequence of continuous real functions
 exactly when the weights are bounded on a tail and, there, all sites with a nonzero weight
