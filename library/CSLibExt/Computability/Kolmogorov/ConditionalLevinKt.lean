@@ -8,10 +8,31 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Kolmogorov.Basic
 public import Mathlib.Computability.TuringMachine.Computable
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+
+/-!
+# Conditional Levin–Kolmogorov complexity and the gap problem GapMcKtP
+
+A timed universal machine `TimedUniversalMachine` is a finite binary multi-stack Turing machine
+`BinaryMachine` with two simulation guarantees: every partial recursive code compiles to it with
+constant additive program-length overhead, and every finite binary multi-stack machine compiles
+to it with near-linear time overhead. `Kt U` gives the conditional Levin–Kolmogorov complexity
+`Kt(x | z)` of such a machine, the least cost `|p| + ⌈log₂ t⌉` of a program `p` that outputs `x`
+on auxiliary input `z` within a positive budget of `t` steps, together with the YES and NO sets
+of the gap promise problem `GapMcKtP` for any strictly separated thresholds.
+
+A program outputting `x` exists for every `x` and `z`: the code of the constant function with
+value `x` compiles to one (`exists_outputsWithin`). So the set of costs is a nonempty set of
+natural numbers, and its infimum is attained and is a lower bound for every cost.
+
+## References
+
+* Yanyi Liu and Rafael Pass, "Characterizing Derandomization Through Hardness of
+  Levin-Kolmogorov Complexity", *CCC 2022*, ECCC TR22-084,
+  <https://eccc.weizmann.ac.il/report/2022/084/>, Definitions 2.1–2.2.
+-/
 
 @[expose] public section
 
@@ -59,6 +80,16 @@ structure KtData where
   complexity : List Bool → List Bool → ℕ
   GapMcKtP : GapThresholds → Set (List Bool × List Bool) × Set (List Bool × List Bool)
 
+-- Every timed universal machine outputs every binary string `x` on every auxiliary input `z`
+-- within some positive budget, from some program: by `TimedUniversalMachine.universal`, the code
+-- of the constant function with value `x` compiles to such a program.
+private theorem exists_outputsWithin (U : TimedUniversalMachine) (x z : List Bool) :
+    ∃ p : List Bool, ∃ t : ℕ, 0 < t ∧ U.machine.outputsWithin p z x t := by
+  obtain ⟨compile, -, -, h⟩ := U.universal (Nat.Partrec.Code.const (Encodable.encode x))
+  obtain ⟨t, ht, hout⟩ := (h [] z x).1 (by
+    simp [Kolmogorov.run, Nat.Partrec.Code.eval_const, Encodable.encodek])
+  exact ⟨compile [], t, ht, hout⟩
+
 /-- **Conditional Levin–Kolmogorov complexity and its gap promise problem.** Fix a
 `TimedUniversalMachine U`. Its underlying machine is a finite multi-stack Turing machine:
 all stack alphabets, labels, and internal states are finite, and its input and output alphabets
@@ -101,7 +132,7 @@ Levin-Kolmogorov Complexity", *CCC 2022*, ECCC TR22-084,
 with polynomial simulation overhead. The paired-input multi-stack model, clean halt and near-linear
 simulation bound are assumptions here, not guarantees of the paper. The admissible length set
 restricts the paper’s promise. -/
-def_wanted Kt (U : TimedUniversalMachine) :
+noncomputable def Kt (U : TimedUniversalMachine) :
     { d : KtData //
       (∀ x z : List Bool,
         (∃ p : List Bool, ∃ t : ℕ, 0 < t ∧ U.machine.outputsWithin p z x t ∧
@@ -114,6 +145,22 @@ def_wanted Kt (U : TimedUniversalMachine) :
             (d.complexity x z : ℝ) ≤ T.yes x.length) ∧
         ((x, z) ∈ (d.GapMcKtP T).2 ↔
           x.length = z.length ∧ x.length ∈ T.lengths ∧
-            T.no x.length ≤ (d.complexity x z : ℝ))) }
+            T.no x.length ≤ (d.complexity x z : ℝ))) } :=
+  let cost : List Bool → List Bool → Set ℕ := fun x z =>
+    {c | ∃ p : List Bool, ∃ t : ℕ, 0 < t ∧ U.machine.outputsWithin p z x t ∧
+      c = p.length + Nat.clog 2 t}
+  ⟨{ complexity := fun x z => sInf (cost x z)
+     GapMcKtP := fun T =>
+       ({q | q.1.length = q.2.length ∧ q.1.length ∈ T.lengths ∧
+            ((sInf (cost q.1 q.2) : ℕ) : ℝ) ≤ T.yes q.1.length},
+        {q | q.1.length = q.2.length ∧ q.1.length ∈ T.lengths ∧
+            T.no q.1.length ≤ ((sInf (cost q.1 q.2) : ℕ) : ℝ)}) },
+   ⟨fun x z => by
+      have hne : (cost x z).Nonempty := by
+        obtain ⟨p, t, ht, hout⟩ := exists_outputsWithin U x z
+        exact ⟨_, p, t, ht, hout, rfl⟩
+      obtain ⟨p, t, ht, hout, hc⟩ := Nat.sInf_mem hne
+      exact ⟨⟨p, t, ht, hout, hc⟩, fun p t ht hout => Nat.sInf_le ⟨p, t, ht, hout, rfl⟩⟩,
+    fun _ _ _ => ⟨Iff.rfl, Iff.rfl⟩⟩⟩
 
 end Cslib.GapMcKtPWanted
