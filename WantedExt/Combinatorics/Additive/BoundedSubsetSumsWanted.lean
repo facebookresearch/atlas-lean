@@ -186,18 +186,20 @@ public theorem_wanted boundedSubsequenceSums_inverse_of_pos {k : ℕ} (hk : 2 �
     (b : Fin k → ℤ) (hb : StrictMono b) (hbpos : ∀ i, 0 < b i) (t : Fin k → ℕ)
     (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα : 1 ≤ α) (hα2 : α + 2 ≤ h)
     (hβ : β + 2 ≤ h) (hαβ : α + β + 1 ≤ h) :
-    (∀ hk2 : k = 2, t ⟨0, by omega⟩ = 1 →
+    (∀ hk2 : k = 2, t ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hk⟩ = 1 →
       ((boundedSubsequenceSums α β (repetitionSequence b t)).card : ℤ) =
         yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β)) ∧
-    (∀ hk2 : k = 2, 2 ≤ t ⟨0, by omega⟩ →
+    (∀ hk2 : k = 2, 2 ≤ t ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hk⟩ →
       (((boundedSubsequenceSums α β (repetitionSequence b t)).card : ℤ) =
           yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β) ↔
         ∃ e : ℤ, 0 < e ∧ Finset.univ.image b = e • Finset.Icc 1 (2 : ℤ))) ∧
-    (∀ hk3 : k = 3, t ⟨0, by omega⟩ = 1 → t ⟨1, by omega⟩ = 1 →
+    (∀ hk3 : k = 3, t ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hk⟩ = 1 →
+      t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two hk⟩ = 1 →
       (((boundedSubsequenceSums α β (repetitionSequence b t)).card : ℤ) =
           yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β) ↔
         ∃ x y : ℤ, 0 < x ∧ x < y ∧ Finset.univ.image b = {x, y, x + y})) ∧
-    (∀ hk3 : k = 3, 2 ≤ t ⟨0, by omega⟩ ∨ 2 ≤ t ⟨1, by omega⟩ →
+    (∀ hk3 : k = 3, 2 ≤ t ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hk⟩ ∨
+      2 ≤ t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two hk⟩ →
       (((boundedSubsequenceSums α β (repetitionSequence b t)).card : ℤ) =
           yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β) ↔
         ∃ e : ℤ, 0 < e ∧ Finset.univ.image b = e • Finset.Icc 1 (3 : ℤ))) ∧
@@ -229,23 +231,25 @@ public theorem_wanted boundedSubsequenceSums_inverse_of_nonneg_zero {m : ℕ} (h
     (b : Fin m → ℤ) (hb : StrictMono b) (hbpos : ∀ i, 0 < b i) (t : Fin (m + 1) → ℕ)
     (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα : 1 ≤ α) (hα2 : α + 2 ≤ h)
     (hβ : β + 2 ≤ h) (hαβ : α + β + 1 ≤ h) :
-    (m = 2 → t ⟨1, by omega⟩ = 1 →
+    (m = 2 → t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ = 1 →
       ((boundedSubsequenceSums α β
           (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
         yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β)) ∧
-    (m = 2 → 2 ≤ t ⟨1, by omega⟩ →
+    (m = 2 → 2 ≤ t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ →
       (((boundedSubsequenceSums α β
           (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
           yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ↔
         ∃ e : ℤ, 0 < e ∧
           Finset.univ.image (Fin.cons 0 b : Fin (m + 1) → ℤ) = e • Finset.Icc 0 (2 : ℤ))) ∧
-    (m = 3 → t ⟨1, by omega⟩ = 1 → t ⟨2, by omega⟩ = 1 →
+    (m = 3 → t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ = 1 →
+      t ⟨2, Nat.lt_succ_of_le hm⟩ = 1 →
       (((boundedSubsequenceSums α β
           (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
           yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ↔
         ∃ x y : ℤ, 0 < x ∧ x < y ∧
           Finset.univ.image (Fin.cons 0 b : Fin (m + 1) → ℤ) = {0, x, y, x + y})) ∧
-    (m = 3 → 2 ≤ t ⟨1, by omega⟩ ∨ 2 ≤ t ⟨2, by omega⟩ →
+    (m = 3 → 2 ≤ t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ ∨
+      2 ≤ t ⟨2, Nat.lt_succ_of_le hm⟩ →
       (((boundedSubsequenceSums α β
           (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
           yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ↔
@@ -284,12 +288,15 @@ public theorem_wanted boundedSubsequenceSums_inverse_mixedSign {n p : ℕ} (hn :
     (htn : ∀ i, 0 < tn i) (htp : ∀ j, 0 < tp j) (h : ℕ) (hh : h = ∑ i, tn i + ∑ j, tp j)
     (hh3 : 3 ≤ h) (α β : ℕ) (hα : 1 ≤ α) (hα2 : α + 2 ≤ h) (hβ : β + 2 ≤ h)
     (hαβ : α + β + 1 ≤ h) :
-    (n + p = 3 → α + β + 1 = h → tp ⟨0, by omega⟩ = 1 →
+    (n + p = 3 → α + β + 1 = h →
+      tp ⟨0, Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le Nat.zero_lt_one hn) hnp⟩ = 1 →
       (((boundedSubsequenceSums α β
           (repetitionSequence c tn + repetitionSequence d tp)).card : ℤ) =
           yangChenBound (Fin.append tn (Fin.cons (h - α - β) tp)) (h - β) ↔
         ∃ x y : ℤ, 0 < x ∧ x < y ∧ Finset.univ.image c ∪ Finset.univ.image d = {x - y, x, y})) ∧
-    (¬ (n + p = 3 ∧ α + β + 1 = h ∧ tp ⟨0, by omega⟩ = 1) → ¬ (n + p = 2 ∧ α + β + 1 = h) →
+    (¬ (n + p = 3 ∧ α + β + 1 = h ∧
+        tp ⟨0, Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le Nat.zero_lt_one hn) hnp⟩ = 1) →
+      ¬ (n + p = 2 ∧ α + β + 1 = h) →
       (((boundedSubsequenceSums α β
           (repetitionSequence c tn + repetitionSequence d tp)).card : ℤ) =
           yangChenBound (Fin.append tn (Fin.cons (h - α - β) tp)) (h - β) ↔
@@ -342,13 +349,15 @@ public theorem_wanted boundedSubsequenceSums_inverse_mixedSign_zero {n p : ℕ} 
           yangChenBound (Fin.append tn (Fin.cons (h - α - β + tz) tp)) (h - β) ↔
         ∃ e : ℤ, 0 < e ∧
           insert 0 (Finset.univ.image c ∪ Finset.univ.image d) = e • Finset.Icc (-1 : ℤ) 1)) ∧
-    (n + p + 1 = 4 → α + β = h → tz = 1 → tp ⟨0, by omega⟩ = 1 →
+    (n + p + 1 = 4 → α + β = h → tz = 1 →
+      tp ⟨0, Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le Nat.zero_lt_one hn) hnp⟩ = 1 →
       (((boundedSubsequenceSums α β (repetitionSequence c tn + Multiset.replicate tz 0 +
           repetitionSequence d tp)).card : ℤ) =
           yangChenBound (Fin.append tn (Fin.cons (h - α - β + tz) tp)) (h - β) ↔
         ∃ x y : ℤ, 0 < x ∧ x < y ∧
           insert 0 (Finset.univ.image c ∪ Finset.univ.image d) = {x - y, 0, x, y})) ∧
-    (n + p + 1 = 4 → α + β = h → 2 ≤ tz ∨ 2 ≤ tp ⟨0, by omega⟩ →
+    (n + p + 1 = 4 → α + β = h →
+      2 ≤ tz ∨ 2 ≤ tp ⟨0, Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le Nat.zero_lt_one hn) hnp⟩ →
       (((boundedSubsequenceSums α β (repetitionSequence c tn + Multiset.replicate tz 0 +
           repetitionSequence d tp)).card : ℤ) =
           yangChenBound (Fin.append tn (Fin.cons (h - α - β + tz) tp)) (h - β) ↔

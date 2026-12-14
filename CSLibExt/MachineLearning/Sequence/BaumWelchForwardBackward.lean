@@ -101,23 +101,13 @@ theorem sum_pathProb_ite_pair : ∀ (k t : ℕ) (s s' u : S),
           if z ⟨t, by omega⟩ = s ∧ z ⟨t + 1, by omega⟩ = s' then pathProb h x (t + 1 + k) z *
             h.trans (z (Fin.last (t + 1 + k))) u * h.emit u (x (t + 1 + k + 1)) else 0 := by
         intro z
-        by_cases hz : z ⟨t, by omega⟩ = s ∧ z ⟨t + 1, by omega⟩ = s'
-        · simp [hz]
-        · have hv : ∀ v, ¬ (z ⟨t, by omega⟩ = s ∧ z ⟨t + 1, by omega⟩ = s' ∧ v = u) :=
-            fun v hv => hz ⟨hv.1, hv.2.1⟩
-          simp only [hv, hz, ↓reduceIte, Finset.sum_const_zero]
+        simp [ite_and]
       rw [Finset.sum_congr rfl fun z _ => lhs z, bridge, ← mul_assoc, Finset.mul_sum,
         Finset.sum_mul]
       simp only [← mul_assoc, ← sum_pathProb_ite_pair k t s s', Finset.sum_mul]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun z _ => ?_
-      by_cases hz : z ⟨t, by omega⟩ = s ∧ z ⟨t + 1, by omega⟩ = s'
-      · simp only [hz, true_and, ite_mul, zero_mul, ↓reduceIte]
-        rw [Finset.sum_ite_eq]
-        simp
-      · have hu : ∀ u', ¬ (z ⟨t, by omega⟩ = s ∧ z ⟨t + 1, by omega⟩ = s' ∧
-            z (Fin.last (t + 1 + k)) = u') := fun u' hu => hz ⟨hu.1, hu.2.1⟩
-        simp only [hz, hu, ↓reduceIte, zero_mul, Finset.sum_const_zero]
+      simp [ite_and, ite_mul]
 
 /-- **Pairwise state marginal of a hidden Markov model.** For a hidden Markov model with finite
 state set $S$, an observation sequence $x$, times $t, k \in \mathbb{N}$ and states $s, s'$, the
@@ -142,13 +132,7 @@ theorem pairMarg_eq (t k : ℕ) (s s' : S) :
     ← Finset.sum_congr rfl fun u _ => sum_pathProb_ite_pair h x k t s s' u, Finset.sum_comm,
     pairMarg]
   refine Finset.sum_congr rfl fun z _ => ?_
-  by_cases hz : z ⟨t, by omega⟩ = s ∧ z ⟨t + 1, by omega⟩ = s'
-  · simp only [hz, true_and, ↓reduceIte]
-    rw [Finset.sum_ite_eq]
-    simp
-  · have hu : ∀ u', ¬ (z ⟨t, by omega⟩ = s ∧ z ⟨t + 1, by omega⟩ = s' ∧
-        z (Fin.last (t + 1 + k)) = u') := fun u' hu => hz ⟨hu.1, hu.2.1⟩
-    simp only [hz, hu, ↓reduceIte, Finset.sum_const_zero]
+  simp [ite_and]
 
 theorem sum_ite_eq_stateMarg {T : ℕ} (t k : ℕ) (hT : t + k = T) (s : S) (ht : t < T + 1) :
     ∑ z : Fin (T + 1) → S, (if z ⟨t, ht⟩ = s then pathProb h x T z else 0) =
