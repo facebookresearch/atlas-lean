@@ -1,5 +1,11 @@
 # Finiteness of rings of invariants
 
+## A nonlinear additive group action
+
+- [Six separating invariants in five variables](six-separating-invariants-in-five-variables.md)
+
+## Linear actions
+
 - [Linear change of variables by an invertible matrix](linear-subst.md)
 - [Invariant polynomial of a matrix group](is-invariant.md)
 - [Linear algebraic subgroup of GL_n(C)](is-algebraic.md)
