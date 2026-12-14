@@ -35,7 +35,7 @@ B) \to Y \setminus B$ is unramified.
 
 ## Expansion
 
-Proof inputs without a page:
+Proof inputs:
 
 - State and prove that the finite morphism $f$ in the statement is nonconstant
   and dominant and that it induces a finite extension $k(X)/k(Y)$
