@@ -4,7 +4,7 @@ Let $n\ge2$ and choose a smooth $g:\mathbb R\to\mathbb R$ that vanishes on $[-1,
 
 $$M=\{(z,w):\operatorname{Im}w=g(\|z\|^2+(\operatorname{Re}w)^2)\}.$$
 
-At $p=(0,1)$ the fixed-neighborhood conclusion fails. For $0<s<1$ put $q_s=(0,s)$. Near $q_s$ the complex hyperplane $w=s$ lies in $M$, but its slice in $M$ is only $w=s$, $\|z\|^2\le 1-s^2$. As $s\uparrow1$ the diameters of these slices tend to zero. No one neighborhood of $p$ works for all the corresponding germs as in the real-analytic theorem.
+Let $p=(0,1)$. For $0<s<1$ put $q_s=(0,s)$. Near $q_s$ the complex hyperplane $w=s$ lies in $M$, but its slice in $M$ is only $w=s$, $\|z\|^2\le 1-s^2$, and this slice does not extend to a larger complex subvariety inside $M$. As $s\uparrow1$ the diameters of these slices tend to zero. Hence no open neighborhood $U$ of $p$ has the following property: for every $q\in M\cap U$ and every complex analytic subvariety germ $(X,q)$ contained in $(M,q)$, there is a complex analytic subvariety $Y$ of $U$ with $Y\subseteq M$ and $(X,q)\subseteq(Y,q)$. Here a complex analytic subvariety of $U$ is, near every point of $U$, a common zero set of holomorphic functions, and germ containment means containment after shrinking representatives around the base point.
 
 ## Depends on
 
