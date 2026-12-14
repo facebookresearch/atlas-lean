@@ -91,9 +91,9 @@ If $(X,d)$ is a one-point metric space, the zero real algebra in $C(X,\mathbb R)
 function $x\mapsto d(p,x)$ for each $p\in X$, but the constant function one does not belong to
 its uniform closure.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
-Exercise 11.7.11 (posed as an exercise), p. 190, requires at least two points; the singleton
-example is derived here. -/
+Source: derived here. Lebl's exercise requires at least two points: Jiří Lebl,
+[*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.11
+(posed as an exercise), p. 190. -/
 theorem singleton_distance_algebra_obstruction {X : Type*} [MetricSpace X] [Unique X] :
     (∀ p : X, distanceFrom p ∈ (⊥ : NonUnitalSubalgebra ℝ C(X, ℝ))) ∧
       (1 : C(X, ℝ)) ∉ closure ((⊥ : NonUnitalSubalgebra ℝ C(X, ℝ)) : Set C(X, ℝ)) := by
