@@ -1912,7 +1912,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "path": "MathlibExt/Algebra/Homology/Hochschild/SymmetricNormalizationAlgebra.lean",
-      "published_sha256": "c45dc38e5248e57b15cec2c7d8721b630174b22eeab3c5c4057317b1d4497e57",
+      "published_sha256": "a3973e7bff98d98e0769d11fe0a6760c8d0f99e505b88d6ed08360ddcce2f3c1",
       "rationale": "Consolidate general positive quotient comparisons and proper-shuffle normalization APIs: canonical smart/strict/image quotient maps, integral chain/cotangent naturality, scalar-restriction comparison, and the ground homotopy equivalence transported from the one earned algebra-linear equivalence. Reuse canonical HH0 and homotopy acyclicity providers; retain original maps, signs, hypotheses, coefficient universes and contractions. This file provides algebra-linear normalization, its coefficient naturality and the complete Hom-cochain homotopy comparison. Replace the actual local opposite-module, commuting-action and scalar-tower wrapper references with the existing Module.CommutingOpposite interfaces, preserving the represented actions and all coefficient/ring carrier universes. Wrap long source and mathematical documentation lines at 100 columns without changing nonwhitespace Lean tokens.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "770cdaf35e63ecfb3502f5d06d1d3b192b7acfa5261332333f36e048b4c4c554"
