@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.PenultsOfTak
-import all MathlibExt.GameTheory.PenultsOfTak.LargestPenult
 import all MathlibExt.GameTheory.PenultsOfTakImpartialTakNotFirstPlayerWinsOfEven
 import Mathlib.Data.Finset.Card
 import Mathlib.Order.Interval.Finset.Nat
@@ -30,7 +29,7 @@ penult with `n^2 - 2*n - k - l + 6` tokens. These boards realize every count fro
   INTEGERS 25 (2025), Article G1, pp. 1–18, Proposition 6 and Figure 7.
 * The path arguments reuse `Walk`, `walk_mem`, `walk_reverse` and `adjacent_symm` from
   `MathlibExt.GameTheory.PenultsOfTakImpartialTakNotFirstPlayerWinsOfEven`, and
-  `road_of_full_row` from `MathlibExt.GameTheory.PenultsOfTak.LargestPenult`.
+  `takHasRoad_of_full_row` from `MathlibExt.GameTheory.PenultsOfTak`.
 -/
 
 namespace MetaMathlibExt
@@ -48,7 +47,7 @@ private theorem road_of_full_col {n : ℕ} {S : Finset (Cell n)} (c : Fin n)
   have hT (p) (hp : p ∈ T) : p.swap ∈ S := by
     obtain ⟨q, hq, rfl⟩ := Finset.mem_map.mp hp
     exact hq
-  obtain ⟨a, ha, b, w, ends⟩ := impartialTak_isGreatest_penult_card.road_of_full_row
+  obtain ⟨a, ha, b, w, ends⟩ := takHasRoad_of_full_row
     (S := T) c fun r => Finset.mem_map.mpr ⟨(r, c), h r, rfl⟩
   exact ⟨a.swap, hT _ ha, b.swap, swap_walk hT w, ends.symm⟩
 
@@ -58,7 +57,7 @@ private theorem penult_of_replies {n : ℕ} (hn : 0 < n) {S : Finset (Cell n)}
     placementPenult takHasRoad S := by
   let z : Fin n := ⟨0, hn⟩
   have not_full (p : Cell n) (h : insert p S = Finset.univ) : False :=
-    safe p <| impartialTak_isGreatest_penult_card.road_of_full_row z
+    safe p <| takHasRoad_of_full_row z
       fun c => h ▸ Finset.mem_univ (z, c)
   refine ⟨?_, fun p hp => ⟨?_, ?_⟩⟩
   · rintro (⟨a, ha, b, w, ends⟩ | h)
@@ -90,6 +89,13 @@ private theorem sealed_edge {n : ℕ} {S : Finset (Cell n)} {p a b : Cell n}
       · exact (hp (Or.inr ⟨x, ih, hxy.1⟩)).elim
       · exact closed x y ih hy hxy.1
   exact region_off b (reach w) ho
+
+/-- If `σ` maps `T` into `T'`, then it maps `insert p T` into `insert (σ p) T'`. -/
+private theorem map_mem_insert {n : ℕ} {σ : Cell n → Cell n} {T T' : Finset (Cell n)}
+    {p : Cell n} (hT : ∀ x ∈ T, σ x ∈ T') : ∀ x ∈ insert p T, σ x ∈ insert (σ p) T' := by
+  have h : Set.MapsTo σ (T : Set (Cell n)) (T' : Set (Cell n)) := fun x hx => hT x hx
+  intro x hx
+  exact Finset.mem_insert_coe.mpr (Set.MapsTo.insert h p (Finset.mem_insert_coe.mp hx))
 
 section Diamond
 
@@ -204,11 +210,7 @@ private theorem diamond_no_vertical {n k l : ℕ} (hn : 4 ≤ n) (hk : 3 ≤ k) 
 private theorem diamond_no_road {n k l : ℕ} (hn : 4 ≤ n) (hk : 3 ≤ k) (hl : 3 ≤ l)
     (p : Cell n) : ¬ takHasRoad (insert p (diamond n k l)) := by
   rintro ⟨a, ha, b, w, ⟨hle, hri⟩ | ⟨hto, hbo⟩⟩
-  · have hswap (x) (hx : x ∈ insert p (diamond n k l)) :
-        x.swap ∈ insert p.swap (diamond n l k) := by
-      rcases Finset.mem_insert.mp hx with rfl | hx
-      · exact Finset.mem_insert_self ..
-      · exact Finset.mem_insert_of_mem (diamond_swap hx)
+  · have hswap := map_mem_insert (σ := Prod.swap) (p := p) fun _ => diamond_swap (k := k) (l := l)
     exact diamond_no_vertical hn hl hk (hswap _ ha) (swap_walk hswap w) hle hri
   · exact diamond_no_vertical hn hk hl ha w hto hbo
 
@@ -250,7 +252,7 @@ private theorem diamond_penult {n k l : ℕ} (hn : 4 ≤ n) (hk : 3 ≤ k) (hl :
   rintro ⟨r, c⟩ hp
   by_cases hr : 0 < r.val ∧ r.val + 1 < n
   · obtain ⟨q, hq, hfull⟩ := diamond_row_reply hk hl hr.1 hr.2 hp
-    exact ⟨q, hq, impartialTak_isGreatest_penult_card.road_of_full_row r hfull⟩
+    exact ⟨q, hq, takHasRoad_of_full_row r hfull⟩
   · have hc : 0 < c.val ∧ c.val + 1 < n := by
       have hrl := r.isLt
       have hcl := c.isLt
@@ -259,17 +261,8 @@ private theorem diamond_penult {n k l : ℕ} (hn : 4 ≤ n) (hk : 3 ≤ k) (hl :
     have hp' : (c, r) ∉ diamond n l k := fun h => hp (diamond_swap h)
     obtain ⟨q, hq, hfull⟩ := diamond_row_reply hl hk hc.1 hc.2 hp'
     refine ⟨q.swap, ?_, road_of_full_col c fun j => ?_⟩
-    · intro h
-      apply hq
-      rcases Finset.mem_insert.mp h with he | he
-      · exact Finset.mem_insert.mpr (Or.inl (by simpa using congrArg Prod.swap he))
-      · exact Finset.mem_insert_of_mem (diamond_swap he)
-    · rcases Finset.mem_insert.mp (hfull j) with he | hj
-      · exact Finset.mem_insert.mpr (Or.inl (congrArg Prod.swap he))
-      · rcases Finset.mem_insert.mp hj with he | hj
-        · exact Finset.mem_insert_of_mem (Finset.mem_insert.mpr (Or.inl
-            (congrArg Prod.swap he)))
-        · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (diamond_swap hj))
+    · exact fun h => hq (map_mem_insert (σ := Prod.swap) (fun _ => diamond_swap) _ h)
+    · exact map_mem_insert (σ := Prod.swap) (map_mem_insert fun _ => diamond_swap) _ (hfull j)
 
 open Classical in
 private theorem neHole_card {n k : ℕ} (hn : 4 ≤ n) (hkn : k < n) :
@@ -468,11 +461,7 @@ private theorem snake_no_vertical {n : ℕ} {three : Bool} (hn : 4 ≤ n) {p a b
 private theorem snake_no_road {n : ℕ} (hn : 4 ≤ n) (three : Bool) (p : Cell n) :
     ¬ takHasRoad (insert p (snake n three)) := by
   rintro ⟨a, ha, b, w, ⟨hle, hri⟩ | ⟨hto, hbo⟩⟩
-  · have hmem (x) (hx : x ∈ insert p (snake n three)) :
-        antiDiag x ∈ insert (antiDiag p) (snake n three) := by
-      rcases Finset.mem_insert.mp hx with rfl | hx
-      · exact Finset.mem_insert_self ..
-      · exact Finset.mem_insert_of_mem (snake_reflect hx)
+  · have hmem := map_mem_insert (σ := antiDiag) (p := p) fun _ => snake_reflect (three := three)
     have w' : Walk (insert (antiDiag p) (snake n three)) (antiDiag a) (antiDiag b) := by
       apply w.lift antiDiag
       rintro x y ⟨hxy, hy⟩
@@ -588,7 +577,7 @@ private theorem snake_penult {n : ℕ} (hn : 4 ≤ n) (three : Bool) :
       simp only [mem_snake, snakeBlock, snakeTip, snakeOuter, d]
       omega
     refine ⟨(r, d), by simp [hdc, hd],
-      impartialTak_isGreatest_penult_card.road_of_full_row r fun j => ?_⟩
+      takHasRoad_of_full_row r fun j => ?_⟩
     by_cases hj : j.val + 2 < n
     · exact Finset.mem_insert_of_mem
         (Finset.mem_insert_of_mem (mem_snake.mpr (Or.inl ⟨by change 2 ≤ r.val; omega, hj⟩)))

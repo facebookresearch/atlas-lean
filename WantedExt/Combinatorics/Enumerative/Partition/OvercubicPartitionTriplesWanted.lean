@@ -10,6 +10,9 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriples
+public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesTwoModFourArgs
+public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesFourMulArgs
 
 /-!
 # Congruences for overcubic partition triples
@@ -47,19 +50,6 @@ public theorem_wanted f1_sq_two_dissection :
     𝔣 1 ^ 2 * 𝔣 4 ^ 2 * 𝔣 8 * 𝔣 16 ^ 2 =
       𝔣 2 * 𝔣 8 ^ 6 - 2 * X * 𝔣 2 * 𝔣 4 ^ 2 * 𝔣 16 ^ 4
 
-/-- **The 2-dissection of $1/f_1^2$.** For $k \ge 1$ let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$, an integer power series in $q$. Then
-$$f_2^5 f_8 f_{16}^2 = f_1^2 f_8^6 + 2 q f_1^2 f_4^2 f_{16}^4.$$
-Dividing by $f_1^2 f_2^5 f_8 f_{16}^2$ gives
-$\frac{1}{f_1^2} = \frac{f_8^5}{f_2^5 f_{16}^2} + 2q \frac{f_4^2 f_{16}^2}{f_2^5 f_8}$.
-
-Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
-Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Lemma 1, eq. (40)
-(`integers-2024-A80-lem-1`). -/
-public theorem_wanted one_div_f1_sq_two_dissection :
-    𝔣 2 ^ 5 * 𝔣 8 * 𝔣 16 ^ 2 =
-      𝔣 1 ^ 2 * 𝔣 8 ^ 6 + 2 * X * 𝔣 1 ^ 2 * 𝔣 4 ^ 2 * 𝔣 16 ^ 4
-
 /-- **The 3-dissection of $f_1^3$.** For $k \ge 1$ let $f_k = \prod_{m \ge 1} (1 - q^{km})$, an
 integer power series in $q$. Then
 $$
@@ -92,47 +82,6 @@ public theorem_wanted overcubicTripleCount_congruences_odd_args (n α : ℕ) :
       overcubicTripleCount (72 * n + 57) ≡ 0 [ZMOD 8] ∧
       overcubicTripleCount (8 * 9 ^ (α + 2) * n + 33 * 9 ^ (α + 1)) ≡ 0 [ZMOD 8]
 
-/-- **Congruences for overcubic partition triples at arguments congruent to 2 modulo 4.** Let
-$\mathrm{bt}(n)$ be the number of overcubic partition triples of $n$. For all natural numbers $n$
-and $\alpha$, both $\mathrm{bt}(16n+14)$ and $\mathrm{bt}(16n+10)$ are divisible by $16$; each of
-$\mathrm{bt}(144n+66)$, $\mathrm{bt}(144n+114)$, $\mathrm{bt}(1296n+594)$, $\mathrm{bt}(1296n+1026)$
-and $\mathrm{bt}(16 \cdot 9^{\alpha+3} n + 66 \cdot 9^{\alpha+2})$ is divisible by $8$; and
-$\mathrm{bt}(432n+306) \equiv \mathrm{bt}(48n+34) \pmod 8$.
-
-The paper's congruence (16), $\mathrm{bt}(432n+18) \equiv \mathrm{bt}(48n+2) \pmod 8$, is omitted:
-it fails at $n = 0$.
-
-Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
-Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Theorem 4,
-eqs. (9)-(15) and (17) (`integers-2024-A80-thm-4`). -/
-public theorem_wanted overcubicTripleCount_congruences_two_mod_four_args (n α : ℕ) :
-    overcubicTripleCount (16 * n + 14) ≡ 0 [ZMOD 16] ∧
-      overcubicTripleCount (16 * n + 10) ≡ 0 [ZMOD 16] ∧
-      overcubicTripleCount (144 * n + 66) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (144 * n + 114) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (1296 * n + 594) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (1296 * n + 1026) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (16 * 9 ^ (α + 3) * n + 66 * 9 ^ (α + 2)) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (432 * n + 306) ≡ overcubicTripleCount (48 * n + 34) [ZMOD 8]
-
-/-- **Congruences for overcubic partition triples at multiples of 4.** Let $\mathrm{bt}(n)$ be the
-number of overcubic partition triples of $n$. For all natural numbers $n$ and $\alpha$, both
-$\mathrm{bt}(32n+28)$ and $\mathrm{bt}(32n+20)$ are divisible by $16$, and each of
-$\mathrm{bt}(64n+56)$, $\mathrm{bt}(576n+408)$, $\mathrm{bt}(5184n+216)$, $\mathrm{bt}(5184n+3672)$
-and $\mathrm{bt}(64 \cdot 81^{\alpha+2} n + 216 \cdot 81^{\alpha+1})$ is divisible by $8$.
-
-Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
-Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Theorem 5,
-eqs. (18)-(24) (`integers-2024-A80-thm-5`). -/
-public theorem_wanted overcubicTripleCount_congruences_four_mul_args (n α : ℕ) :
-    overcubicTripleCount (32 * n + 28) ≡ 0 [ZMOD 16] ∧
-      overcubicTripleCount (32 * n + 20) ≡ 0 [ZMOD 16] ∧
-      overcubicTripleCount (64 * n + 56) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (576 * n + 408) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (5184 * n + 216) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (5184 * n + 3672) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (64 * 81 ^ (α + 2) * n + 216 * 81 ^ (α + 1)) ≡ 0 [ZMOD 8]
-
 /-- **Overcubic partition triples of $576n+24$ modulo 8.** Let $\mathrm{bt}(n)$ be the number of
 overcubic partition triples of $n$, and let $f_1 = \prod_{m \ge 1} (1 - q^m)$. For every natural
 number $n$, $\mathrm{bt}(576n+24) \equiv 4 c_n \pmod 8$, where $c_n$ is the coefficient of $q^n$
@@ -159,21 +108,6 @@ public theorem_wanted overcubicTripleCount_congruences_eight_mod_sixteen_args (n
       overcubicTripleCount (576 * n + 264) ≡ 0 [ZMOD 8] ∧
       overcubicTripleCount (576 * n + 456) ≡ 0 [ZMOD 8] ∧
       overcubicTripleCount (64 * 9 ^ (α + 2) * n + 264 * 9 ^ (α + 1)) ≡ 0 [ZMOD 8]
-
-/-- **Overcubic partition triples of $192n+8$ modulo $4$.** For $k \ge 1$ let
-$f_k = \prod_{j \ge 1} (1 - q^{kj})$, and let $\mathrm{bt}(m)$ be the number of overcubic
-partition triples of $m$, the coefficient of $q^m$ in $f_4^3 / (f_1^6 f_2^3)$. For every natural
-number $n$, $\mathrm{bt}(192n+8) \equiv 2 c_n \pmod 4$, where $c_n$ is the coefficient of $q^n$
-in $f_1$; equivalently, $\sum_{n \ge 0} \mathrm{bt}(192n+8) q^n \equiv 2 f_1 \pmod 4$
-coefficientwise.
-
-This is the case $\alpha = 0$ of the paper's statement.
-
-Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
-Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Theorem 9,
-eq. (31), case `α = 0` (`integers-2024-A80-thm-9`). -/
-public theorem_wanted overcubicTripleCount_oneHundredNinetyTwo_mul_add_eight (n : ℕ) :
-    overcubicTripleCount (192 * n + 8) ≡ 2 * coeff n (𝔣 1) [ZMOD 4]
 
 end
 

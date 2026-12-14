@@ -94,15 +94,7 @@ theorem sessionReading_dual (a : Logic.CLL.Proposition Atom) :
       simp only [Logic.CLL.Proposition.dual, sessionReading,
         ihB, Option.map_map]
       rfl
-  | oplus a b ihA ihB =>
-      simp only [Logic.CLL.Proposition.dual, sessionReading,
-        ihA, ihB]
-      cases hA : sessionReading a <;>
-        cases hB : sessionReading b <;>
-        simp only [Option.map_none, Option.map_some,
-          SessionTypes.BranchingType.dual,
-          SessionTypes.BranchingType.Branches.dual]
-  | «with» a b ihA ihB =>
+  | oplus a b ihA ihB | «with» a b ihA ihB =>
       simp only [Logic.CLL.Proposition.dual, sessionReading,
         ihA, ihB]
       cases hA : sessionReading a <;>
@@ -113,37 +105,44 @@ theorem sessionReading_dual (a : Logic.CLL.Proposition Atom) :
   | bang _ _ => rfl
   | quest _ _ => rfl
 
-/-- Every proposition in the image of the session reading is a
-well-formed branching type. -/
+/-- The two-entry branch list with label `.left` on `x` followed by label `.right`
+on `y` is well formed whenever `x` and `y` are well formed. -/
+private theorem twoBranches_wellFormed {S : Type}
+    {x y : SessionTypes.BranchingType S TwoLabel}
+    (hx : x.WellFormed) (hy : y.WellFormed) :
+    (SessionTypes.BranchingType.Branches.cons .left x
+      (.cons .right y .nil)).WellFormed := by
+  constructor
+  · simp only [SessionTypes.BranchingType.Branches.labels,
+      SessionTypes.BranchingType.Branches.entries, List.map,
+      List.mem_cons, List.not_mem_nil, reduceCtorEq, or_false,
+      not_false_eq_true]
+  · exact hx
+  · constructor
+    · simp only [SessionTypes.BranchingType.Branches.labels,
+        SessionTypes.BranchingType.Branches.entries, List.map,
+        List.not_mem_nil, not_false_eq_true]
+    · exact hy
+    · constructor
+
+/-- Every branching type in the image of the session reading is well formed. -/
 theorem sessionReading_wellFormed {a : Logic.CLL.Proposition Atom}
     {t : SessionTypes.BranchingType (Logic.CLL.Proposition Atom) TwoLabel}
     (h : sessionReading a = some t) : t.WellFormed := by
   induction a generalizing t with
-  | atom _ =>
+  | atom _ | atomDual _ | bang _ _ | quest _ _ =>
       simp only [sessionReading] at h
       cases h
-  | atomDual _ =>
-      simp only [sessionReading] at h
-      cases h
-  | one =>
+  | one | bot =>
       simp only [sessionReading] at h
       cases h
       constructor
-  | zero =>
+  | zero | top =>
       simp only [sessionReading] at h
       cases h
       constructor
       constructor
-  | top =>
-      simp only [sessionReading] at h
-      cases h
-      constructor
-      constructor
-  | bot =>
-      simp only [sessionReading] at h
-      cases h
-      constructor
-  | tensor _ b _ ihB =>
+  | tensor _ b _ ihB | parr _ b _ ihB =>
       simp only [sessionReading] at h
       cases hB : sessionReading b with
       | none =>
@@ -154,18 +153,7 @@ theorem sessionReading_wellFormed {a : Logic.CLL.Proposition Atom}
           cases h
           constructor
           exact ihB hB
-  | parr _ b _ ihB =>
-      simp only [sessionReading] at h
-      cases hB : sessionReading b with
-      | none =>
-          simp only [hB] at h
-          cases h
-      | some _y =>
-          simp only [hB] at h
-          cases h
-          constructor
-          exact ihB hB
-  | oplus a b ihA ihB =>
+  | oplus a b ihA ihB | «with» a b ihA ihB =>
       simp only [sessionReading] at h
       cases hA : sessionReading a with
       | none =>
@@ -180,50 +168,6 @@ theorem sessionReading_wellFormed {a : Logic.CLL.Proposition Atom}
               simp only [hA, hB] at h
               cases h
               constructor
-              constructor
-              · simp only [SessionTypes.BranchingType.Branches.labels,
-                  SessionTypes.BranchingType.Branches.entries, List.map,
-                  List.mem_cons, List.not_mem_nil, reduceCtorEq, or_false,
-                  not_false_eq_true]
-              · exact ihA hA
-              · constructor
-                · simp only [SessionTypes.BranchingType.Branches.labels,
-                    SessionTypes.BranchingType.Branches.entries, List.map,
-                    List.not_mem_nil, not_false_eq_true]
-                · exact ihB hB
-                · constructor
-  | «with» a b ihA ihB =>
-      simp only [sessionReading] at h
-      cases hA : sessionReading a with
-      | none =>
-          simp only [hA] at h
-          cases h
-      | some _x =>
-          cases hB : sessionReading b with
-          | none =>
-              simp only [hA, hB] at h
-              cases h
-          | some _y =>
-              simp only [hA, hB] at h
-              cases h
-              constructor
-              constructor
-              · simp only [SessionTypes.BranchingType.Branches.labels,
-                  SessionTypes.BranchingType.Branches.entries, List.map,
-                  List.mem_cons, List.not_mem_nil, reduceCtorEq, or_false,
-                  not_false_eq_true]
-              · exact ihA hA
-              · constructor
-                · simp only [SessionTypes.BranchingType.Branches.labels,
-                    SessionTypes.BranchingType.Branches.entries, List.map,
-                    List.not_mem_nil, not_false_eq_true]
-                · exact ihB hB
-                · constructor
-  | bang _ _ =>
-      simp only [sessionReading] at h
-      cases h
-  | quest _ _ =>
-      simp only [sessionReading] at h
-      cases h
+              exact twoBranches_wellFormed (ihA hA) (ihB hB)
 
 end Cslib.ClassicalProcesses

@@ -1,9 +1,0 @@
-# Monroe multiwinner elections
-
-- [Instances of MONROE MULTIWINNER (approval misrepresentation)](monroe-approval-instance.md)
-- [Well-formed MONROE MULTIWINNER (approval misrepresentation) instances](well-formed.md)
-- [Assigned](assigned.md)
-- [Misrepresentation](misrepresentation.md)
-- [Feasible MONROE MULTIWINNER (approval misrepresentation) instances](monroe-approval-feasible.md)
-- [The decision problem MONROE MULTIWINNER (approval misrepresentation)](monroe-approval-dec.md)
-- [MONROE MULTIWINNER (approval misrepresentation) is NP-complete](monroe-approval-np-complete.md)

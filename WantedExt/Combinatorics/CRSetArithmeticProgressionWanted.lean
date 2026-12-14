@@ -11,7 +11,9 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.Data.PNat.Basic
 public import MathlibExt.Combinatorics.CRSetArithmeticProgression
+public import MathlibExt.Combinatorics.EssentialCRSet
 public import MathlibExt.Combinatorics.EssentialSetSequence
+public import MathlibExt.Combinatorics.JSetArithmeticProgression
 public import MathlibExt.Combinatorics.RamseyFamily
 public import MathlibExt.Combinatorics.RamseyFamilyIdempotent
 public import MathlibExt.Combinatorics.RamseyFamilyDecreasingSequenceIdempotent
@@ -32,7 +34,7 @@ Ultrafilters are multiplied with Mathlib's `Ultrafilter.semigroup`, for which
 and `q ↦ q * p` is continuous (`Ultrafilter.continuous_mul_left`), so `βS` is the
 paper's compact right topological semigroup.
 
-`MetaMathlibExt.IsPiecewiseSyndetic` (WantedExt/Combinatorics/PiecewiseSyndeticWanted.lean)
+`MetaMathlibExt.IsPiecewiseSyndetic` (MathlibExt/Combinatorics/PiecewiseSyndetic.lean)
 is specific to `ℕ^t` with its cube geometry; Theorem 1 here needs `ℤ` and `ℤ × ℤ`,
 so the general semigroup notion of the paper is defined separately.
 -/
@@ -64,27 +66,6 @@ Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEG
 25 (2025), Article A4, Section 1 (definition of piecewise syndetic sets). -/
 def IsAddPiecewiseSyndetic (A : Set S) : Prop :=
   ∃ F : Finset S, IsAddThick (⋃ t ∈ F, {s : S | t + s ∈ A})
-
-/-- **J-sets in commutative semigroups.** Let $S$ be a commutative semigroup and let
-$\mathbb{N} = \{0, 1, 2, \dots\}$. A set $A \subseteq S$ is a $J$-set when for every finite set
-$F$ of sequences $f \colon \mathbb{N} \to S$ there are $a \in S$ and a nonempty finite set
-$H \subseteq \mathbb{N}$ such that $a + \sum_{n \in H} f(n) \in A$ for every $f \in F$.
-
-Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
-25 (2025), Article A4, Definition 1. -/
-def IsJSet (A : Set S) : Prop :=
-  ∀ F : Finset (ℕ → S), ∃ a : S, ∃ H : List ℕ, H.Nodup ∧ H ≠ [] ∧
-    ∀ f ∈ F, (H.map f).foldl (· + ·) a ∈ A
-
-/-- **Essential CR-set.** Let $(S, +)$ be a commutative semigroup, and add ultrafilters on $S$ by
-the rule that $E \in p + q$ if and only if $\{x \in S : \{y \in S : x + y \in E\} \in q\} \in p$.
-A subset $A$ of $S$ is an essential CR-set when there is an ultrafilter $p$ on $S$ with
-$p + p = p$, all of whose members are CR-sets, such that $A \in p$.
-
-Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
-25 (2025), Article A4, Section 2 (definition of essential CR-sets before Theorem 7). -/
-def IsEssentialCRSet (A : Set S) : Prop :=
-  ∃ p : Ultrafilter S, p + p = p ∧ (∀ B ∈ p, IsCRSet B) ∧ A ∈ p
 
 /-- **The whole commutative semigroup is thick.** If $S$ is a nonempty commutative semigroup,
 then $S$ itself is a thick subset of $S$.
@@ -165,48 +146,6 @@ public theorem_wanted IsAddPiecewiseSyndetic.arithmeticProgressions_int {S : Set
     (hS : IsAddPiecewiseSyndetic S) (k : ℕ) :
     IsAddPiecewiseSyndetic {p : ℤ × ℤ | ∀ i ≤ k, p.1 + i * p.2 ∈ S}
 
-/-- **Debnath–Goswami theorem on progressions in J-sets.** Let $\mathbb{N}^+$ denote the
-positive integers under addition. If $S \subseteq \mathbb{N}^+$ is a $J$-set, then for every
-natural number $k$ the set of pairs $(a, d) \in \mathbb{N}^+ \times \mathbb{N}^+$ such that
-$a + i d \in S$ for all $i = 0, 1, \dots, k$ is a $J$-set in $\mathbb{N}^+ \times \mathbb{N}^+$.
-
-The paper writes $\mathbb{N}$ for the positive integers and takes $k \ge 1$; the case $k = 0$ is
-included.
-
-Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
-25 (2025), Article A4, Theorem 2 (`integers-2025-A4-thm-2`). -/
-public theorem_wanted IsJSet.arithmeticProgressions_pnat {S : Set ℕ+} (hS : IsJSet S) (k : ℕ) :
-    IsJSet {p : ℕ+ × ℕ+ | ∀ i ≤ k, (· + p.2)^[i] p.1 ∈ S}
-
-/-- **Essential CR-sets via decreasing sequences.** Let $S$ be a countable commutative semigroup
-and let $A \subseteq S$. Then $A$ is an essential CR-set if and only if there is a decreasing
-sequence $C_0 \supseteq C_1 \supseteq C_2 \supseteq \cdots$ of CR-sets contained in $A$ such that
-for every $n$ and every $x \in C_n$ there is an $m$ with $C_m \subseteq -x + C_n$, where
-$-x + C_n = \{y \in S : x + y \in C_n\}$.
-
-The sequence is indexed from $0$ rather than $1$.
-
-Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
-25 (2025), Article A4, Theorem 7 (`integers-2025-A4-thm-7`). -/
-public theorem_wanted isEssentialCRSet_iff_exists_decreasing_sequence {S : Type*}
-    [AddCommSemigroup S] [Countable S] (A : Set S) :
-    IsEssentialCRSet A ↔ ∃ C : ℕ → Set S, Antitone C ∧ (∀ n, C n ⊆ A) ∧
-      (∀ n, ∀ x ∈ C n, ∃ m, C m ⊆ {y : S | x + y ∈ C n}) ∧ ∀ n, IsCRSet (C n)
-
-/-- **Arithmetic progressions in essential CR-sets of the positive integers.** Let $\mathbb{N}^+$
-denote the positive integers under addition. If $A \subseteq \mathbb{N}^+$ is an essential CR-set
-and $l$ is a natural number, then the set of pairs $(a, b) \in \mathbb{N}^+ \times \mathbb{N}^+$
-such that $a + i b \in A$ for all $i = 0, 1, \dots, l$ is an essential CR-set in
-$\mathbb{N}^+ \times \mathbb{N}^+$.
-
-The paper writes $\mathbb{N}$ for the positive integers and takes $l \ge 1$; the case $l = 0$ is
-included.
-
-Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
-25 (2025), Article A4, Theorem 9 (`integers-2025-A4-thm-9`). -/
-public theorem_wanted IsEssentialCRSet.arithmeticProgressions_pnat {A : Set ℕ+}
-    (hA : IsEssentialCRSet A) (l : ℕ) :
-    IsEssentialCRSet {p : ℕ+ × ℕ+ | ∀ i ≤ l, (· + p.2)^[i] p.1 ∈ A}
 
 end
 

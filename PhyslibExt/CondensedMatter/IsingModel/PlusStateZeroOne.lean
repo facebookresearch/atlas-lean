@@ -120,13 +120,13 @@ def IsDLRExtremePoint (β h : ℝ) (μ : Measure (ConfigSpace (Site d))) : Prop 
 
 lemma atip2_plusState_isDLRExtremePoint (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h) :
     IsDLRExtremePoint β h (plusState d β h : Measure (ConfigSpace (Site d))) := by
-  intro ν₁ ν₂ _ _ h₁ h₂ a b ha hb hab hat hbt hconv
-  exact gec_plusState_no_proper_split β h hβ hh h₁ h₂ ha hb hab hat hbt hconv
+  intro ν₁ ν₂ _ _ h₁ h₂ a b ha hb hab _ _ hconv
+  exact gec_plusState_no_proper_split β h hβ hh h₁ h₂ ha hb hab hconv
 
 lemma atip2_minusState_isDLRExtremePoint (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h) :
     IsDLRExtremePoint β h (minusState d β h : Measure (ConfigSpace (Site d))) := by
-  intro ν₁ ν₂ _ _ h₁ h₂ a b ha hb hab hat hbt hconv
-  exact gec_minusState_no_proper_split β h hβ hh h₁ h₂ ha hb hab hat hbt hconv
+  intro ν₁ ν₂ _ _ h₁ h₂ a b ha hb hab _ _ hconv
+  exact gec_minusState_no_proper_split β h hβ hh h₁ h₂ ha hb hab hconv
 
 lemma atip2_plusState_isErgodic_extremePoint (β h : ℝ) (hd : 1 ≤ d) (hβ : 0 ≤ β) (hh : 0 ≤ h)
     (hti : IsTranslationInvariant (G := Multiplicative (Site d))

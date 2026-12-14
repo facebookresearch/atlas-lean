@@ -21,10 +21,12 @@ boards", Operations Research Letters 12 (1992), 301-305, doi:10.1016/0167-6377(9
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.CutCoverCutCoverMemNP
 
 @[expose] public section
 
@@ -56,32 +58,20 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). `cutCover_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.CutCoverCutCoverMemNP`, and `CutCoverFeasible` and `cutCoverDec`
+are defined there.
 -/
 
-/-- Some collection of at most `K` vertex subsets `V₀, ..., Vₘ₋₁` cuts every edge: for each edge
-`uv`, some `Vⱼ` contains exactly one of `u` and `v`. -/
-def CutCoverFeasible (i : GraphColoringInstance) : Prop :=
-  ∃ m ≤ i.2.2, ∃ V : Fin m → Finset (Fin i.1), ∀ u v, (Graph i).Adj u v →
-    ∃ j, (u ∈ V j ∧ v ∉ V j) ∨ (u ∉ V j ∧ v ∈ V j)
+/-- **SAT reduces to CUT COVER.** The reduction is polynomial-time and preserves the decision on
+every bit string.
 
-open Classical in
-/-- CUT COVER as a decision problem over bitstrings. -/
-noncomputable def cutCoverDec : MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ CutCoverFeasible i)
-  | none => false
-
-/-- **CUT COVER is NP-complete.** Source: Motwani and Naor (1994), Theorem 2.1; Crescenzi and
-Kann, MINIMUM CUT COVER. -/
-public theorem_wanted cutCover_npComplete :
-    cutCoverDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cutCoverDec
+For the underlying NP-hardness result: Motwani and Naor (1994), Theorem 2.1; Crescenzi and Kann,
+MINIMUM CUT COVER. -/
+public theorem_wanted satDec_polyManyOneRed_cutCover :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cutCoverDec
 
 end MetaMathlibExt.Complexity.NPComplete.CutCover

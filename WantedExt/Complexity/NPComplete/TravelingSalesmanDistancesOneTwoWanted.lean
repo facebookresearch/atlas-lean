@@ -20,10 +20,9 @@ two", Mathematics of Operations Research 18 (1993), 1-11, doi:10.1287/moor.18.1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TspWanted
+public import CSLibExt.Complexity.NPComplete.TravelingSalesmanDistancesOneTwoDefs
 
 @[expose] public section
 
@@ -54,37 +53,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed TRAVELING SALESMAN instance (`0 < m`, a
-symmetric `m × m` distance matrix with zero diagonal) in which the distance between any two
-distinct cities is `1` or `2`, and `0 < B`. -/
-def WellFormed (i : Tsp.TspInstance) : Prop :=
-  Tsp.WellFormed i ∧
-    (∀ a < i.1, ∀ b < i.1, a ≠ b →
-      (i.2.1.getD a []).getD b 0 = 1 ∨ (i.2.1.getD a []).getD b 0 = 2) ∧
-    0 < i.2.2
+/-- **TRAVELING SALESMAN belongs to NP with distances 1 and 2.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted travelingSalesmanDistancesOneTwo_mem_NP :
+    travelingSalesmanDistancesOneTwoDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- TRAVELING SALESMAN with distances 1 and 2 as a decision problem over bitstrings. -/
-noncomputable def travelingSalesmanDistancesOneTwoDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := Tsp.TspInstance) x with
-  | some i => decide (WellFormed i ∧ Tsp.TspFeasible i)
-  | none => false
+/-- **SAT reduces to TRAVELING SALESMAN with distances 1 and 2.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-/-- **TRAVELING SALESMAN is NP-complete with distances 1 and 2.** Source: Garey and Johnson
-(1979), [ND22], comment. -/
-public theorem_wanted travelingSalesmanDistancesOneTwo_npComplete :
-    travelingSalesmanDistancesOneTwoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L travelingSalesmanDistancesOneTwoDec
+For the decision hardness, see Bhattacharyya, *A note on complexity of traveling tournament problem*
+(2009), §2, the Hamiltonian-cycle reduction immediately after the (1,2)-TSP definition. Garey and
+Johnson (1979), [ND22], comment, is a historical reference. -/
+public theorem_wanted satDec_polyManyOneRed_travelingSalesmanDistancesOneTwo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec travelingSalesmanDistancesOneTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.TravelingSalesmanDistancesOneTwo

@@ -21,8 +21,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Complexity.NPComplete.TantrixRotationPuzzleDefs
 
 @[expose] public section
 
@@ -59,67 +59,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the placed tiles, each a position `(a, b)` and a color sequence (six colors,
-read clockwise). -/
-abbrev TantrixRotationPuzzleInstance := List ((ℕ × ℕ) × List ℕ)
+/-- **TANTRIX ROTATION PUZZLE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted tantrixRotationPuzzle_mem_NP :
+    tantrixRotationPuzzleDec ∈ Cslib.Complexity.NP
 
-/-- The color sequence of one of the 56 Tantrix tiles: six colors among `0, 1, 2, 3`, each
-color that occurs occurs on exactly two edges (so there are three lines of distinct colors),
-and the three lines are not all straight. -/
-def IsTantrixTile (s : List ℕ) : Prop :=
-  s.length = 6 ∧ (∀ c ∈ s, c < 4 ∧ s.count c = 2) ∧
-    ¬ (s.getD 0 0 = s.getD 3 0 ∧ s.getD 1 0 = s.getD 4 0 ∧ s.getD 2 0 = s.getD 5 0)
+/-- **SAT reduces to TANTRIX ROTATION PUZZLE.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- The neighbor faced by edge `e` (`0` is the top edge, then clockwise) is at this offset. -/
-def edgeDir : ℕ → ℤ × ℤ
-  | 0 => (1, 1)
-  | 1 => (1, 0)
-  | 2 => (0, -1)
-  | 3 => (-1, -1)
-  | 4 => (-1, 0)
-  | _ => (0, 1)
-
-/-- The color at edge `e` of a tile with color sequence `s` after rotating it by `r` steps. -/
-def colorAt (s : List ℕ) (r e : ℕ) : ℕ :=
-  s.getD ((e + r) % 6) 0
-
-/-- Well-formedness of an instance: no two tiles share a position, and every tile is a Tantrix
-tile. -/
-def WellFormed (i : TantrixRotationPuzzleInstance) : Prop :=
-  (i.map Prod.fst).Nodup ∧ ∀ t ∈ i, IsTantrixTile t.2
-
-/-- A solution: a rotation `rot j` of every tile `j` such that whenever tile `k` is the
-neighbor of tile `j` across edge `e` of tile `j`, the colors at that edge of `j` and at the
-opposite edge `e + 3` of `k` agree. -/
-def TantrixRotationPuzzleFeasible (i : TantrixRotationPuzzleInstance) : Prop :=
-  ∃ rot : ℕ → ℕ, ∀ j < i.length, ∀ k < i.length, ∀ e < 6,
-    ((i.getD k ((0, 0), [])).1.1 : ℤ) = (i.getD j ((0, 0), [])).1.1 + (edgeDir e).1 →
-    ((i.getD k ((0, 0), [])).1.2 : ℤ) = (i.getD j ((0, 0), [])).1.2 + (edgeDir e).2 →
-    colorAt (i.getD j ((0, 0), [])).2 (rot j) e =
-      colorAt (i.getD k ((0, 0), [])).2 (rot k) ((e + 3) % 6)
-
-open Classical in
-/-- TANTRIX ROTATION PUZZLE as a decision problem over bitstrings. -/
-noncomputable def tantrixRotationPuzzleDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TantrixRotationPuzzleInstance) x with
-  | some i => decide (WellFormed i ∧ TantrixRotationPuzzleFeasible i)
-  | none => false
-
-/-- **TANTRIX ROTATION PUZZLE is NP-complete.** Source: Holzer and Holzer (2004); definitions
-as recalled by Baumeister and Rothe (2009). -/
-public theorem_wanted tantrixRotationPuzzle_npComplete :
-    tantrixRotationPuzzleDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L tantrixRotationPuzzleDec
+For the underlying NP-hardness result: Holzer and Holzer (2004); definitions as recalled by
+Baumeister and Rothe (2009). -/
+public theorem_wanted satDec_polyManyOneRed_tantrixRotationPuzzle :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec tantrixRotationPuzzleDec
 
 end MetaMathlibExt.Complexity.NPComplete.TantrixRotationPuzzle

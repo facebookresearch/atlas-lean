@@ -49,6 +49,33 @@ private theorem weights_eq_zero {l α n : ℕ} (w : Fin l → ℕ) (hw : ∀ i, 
   exact (Fintype.sum_eq_zero_iff_of_nonneg (fun i => Nat.zero_le (w i))).mp
     (Nat.eq_zero_of_dvd_of_lt hz hsum)
 
+/-- Let `G` be an additive commutative monoid, let `L` and `β` be natural numbers, and let
+`e : Fin L → G`. If every `w : Fin L → ℕ` with `w i ≤ β` for all `i` and
+`∑ i, w i • e i = 0` is identically zero, then `List.ofFn e` is `{1, …, β}`-weighted
+zero-sum free. -/
+private theorem isWeightedZeroSumFree_ofFn {G : Type*} [AddCommMonoid G] {L β : ℕ}
+    (e : Fin L → G)
+    (h : ∀ w : Fin L → ℕ, (∀ i, w i ≤ β) → ∑ i, w i • e i = 0 → ∀ i, w i = 0) :
+    IsWeightedZeroSumFree (Finset.Icc 1 β) (List.ofFn e) := by
+  unfold IsWeightedZeroSumFree
+  simp only [List.get_ofFn]
+  -- Index the list by `Fin L`.
+  generalize_proofs hlen
+  generalize (List.ofFn e).length = L' at hlen ⊢
+  subst L'
+  intro I hI a ha hsum
+  -- Extend the selected weights by zero, so that the sum runs over all positions.
+  let w (i : Fin L) : ℕ := if i ∈ I then a i else 0
+  have hw (i) : w i ≤ β := by
+    by_cases hi : i ∈ I
+    · simpa [w, hi] using (Finset.mem_Icc.mp (ha i hi)).2
+    · simp [w, hi]
+  have hz : ∑ i, w i • e i = 0 := by
+    simpa [w, ite_smul, Finset.sum_ite_mem_eq] using hsum
+  obtain ⟨i, hi⟩ := hI
+  exact (Nat.one_le_iff_ne_zero.mp (Finset.mem_Icc.mp (ha i hi)).1)
+    (by simpa [w, hi] using h w hw hz i)
+
 end exists_weightedZeroSumFree_zmod_prod
 
 /-- **Long weighted zero-sum free sequences in groups of rank two.** Let $m, n \ge 2$ be natural
@@ -87,35 +114,19 @@ public theorem exists_weightedZeroSumFree_zmod_prod (m n k : ℕ) (hm : 2 ≤ m)
     exact (gc_mul_ceilDiv hα).lt_iff_lt.mp (by dsimp [q]; omega)
   let e : Fin (p + q) → ZMod n × ZMod (k * n) :=
     Fin.append (fun _ : Fin p => (1, 0)) (fun _ : Fin q => (0, 1))
-  refine ⟨List.ofFn e, ?_, ?_⟩
+  refine ⟨List.ofFn e, ?_,
+    exists_weightedZeroSumFree_zmod_prod.isWeightedZeroSumFree_ofFn e fun w hw hz => ?_⟩
   · rw [List.length_ofFn]
     change p + q = m + (k * n) ⌈/⌉ α - 2
     dsimp [p, q]
     omega
-  unfold IsWeightedZeroSumFree
-  simp only [List.get_ofFn]
-  -- Index the list by the sum of the two block lengths.
-  generalize_proofs hlen
-  generalize (List.ofFn e).length = L at hlen ⊢
-  subst L
-  intro I hI a ha hsum
-  -- Extend the selected weights by zero so that the full sum splits at the block boundary.
-  let w (i : Fin (p + q)) := if i ∈ I then a i else 0
-  have hw (i) : w i ≤ α := by
-    by_cases hi : i ∈ I
-    · simpa [w, hi] using (Finset.mem_Icc.mp (ha i hi)).2
-    · simp [w, hi]
-  have hz : ∑ i, w i • e i = 0 := by
-    simpa [w, ite_smul, Finset.sum_ite_mem_eq] using hsum
+  -- The full sum splits at the block boundary.
   rw [Fin.sum_univ_add] at hz
-  have hw0 : ∀ i, w i = 0 := Fin.addCases
+  exact Fin.addCases
     (exists_weightedZeroSumFree_zmod_prod.weights_eq_zero _ (fun i => hw (i.castAdd q)) hleft
       (by simpa [e, Prod.fst_sum, nsmul_eq_mul] using congrArg Prod.fst hz))
     (exists_weightedZeroSumFree_zmod_prod.weights_eq_zero _ (fun i => hw (i.natAdd p)) hright
       (by simpa [e, Prod.snd_sum, nsmul_eq_mul] using congrArg Prod.snd hz))
-  obtain ⟨i, hi⟩ := hI
-  exact (Nat.one_le_iff_ne_zero.mp (Finset.mem_Icc.mp (ha i hi)).1)
-    (by simpa [w, hi] using hw0 i)
 
 namespace exists_weightedZeroSumFree_pi_zmod_prime_pow
 
@@ -140,21 +151,8 @@ public theorem exists_weightedZeroSumFree_pi_zmod {r : ℕ} (n : Fin r → ℕ) 
   -- Position `k` carries the generator of the coordinate whose block contains `k`.
   let f : Fin (∑ i, q i) → (i : Fin r) → ZMod (n i) := fun k j =>
     if (σ.symm k).1 = j then 1 else 0
-  refine ⟨List.ofFn f, List.length_ofFn, ?_⟩
-  unfold IsWeightedZeroSumFree
-  simp only [List.get_ofFn]
-  generalize_proofs hlen
-  generalize (List.ofFn f).length = L at hlen ⊢
-  subst L
-  intro I hI a ha hsum
-  -- Extend the selected weights by zero, so that the sum runs over all positions.
-  let w (k : Fin (∑ i, q i)) : ℕ := if k ∈ I then a k else 0
-  have hw (k) : w k ≤ β := by
-    by_cases hk : k ∈ I
-    · simpa [w, hk] using (Finset.mem_Icc.mp (ha k hk)).2
-    · simp [w, hk]
-  have hz : ∑ k, w k • f k = 0 := by
-    simpa [w, ite_smul, Finset.sum_ite_mem_eq] using hsum
+  refine ⟨List.ofFn f, List.length_ofFn,
+    exists_weightedZeroSumFree_zmod_prod.isWeightedZeroSumFree_ofFn f fun w hw hz => ?_⟩
   -- In the coordinate `j`, only the block of `j` contributes.
   have hcoord (j : Fin r) : ∑ t : Fin (q j), (w (σ ⟨j, t⟩) : ZMod (n j)) = 0 := by
     have h := congrFun hz j
@@ -171,9 +169,7 @@ public theorem exists_weightedZeroSumFree_pi_zmod {r : ℕ} (n : Fin r → ℕ) 
       exact (gc_mul_ceilDiv hβ).lt_iff_lt.mp (by change n j ⌈/⌉ β - 1 < n j ⌈/⌉ β; omega)
     exact exists_weightedZeroSumFree_zmod_prod.weights_eq_zero _ (fun t => hw _) hlt
       (hcoord j) t
-  obtain ⟨k, hk⟩ := hI
-  have h0 : w k = 0 := by simpa using hblock (σ.symm k).1 (σ.symm k).2
-  exact (Nat.one_le_iff_ne_zero.mp (Finset.mem_Icc.mp (ha k hk)).1) (by simpa [w, hk] using h0)
+  exact fun k => by simpa using hblock (σ.symm k).1 (σ.symm k).2
 
 end exists_weightedZeroSumFree_pi_zmod_prime_pow
 

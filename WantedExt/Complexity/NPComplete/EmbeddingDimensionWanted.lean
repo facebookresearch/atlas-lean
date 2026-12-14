@@ -20,11 +20,9 @@ Science, University of Western Ontario, London, Ontario (1979), as cited by the 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import WantedExt.Complexity.NPComplete.NesetrilRodlDimensionWanted
+public import CSLibExt.Complexity.NPComplete.EmbeddingDimensionDefs
 
 @[expose] public section
 
@@ -42,14 +40,15 @@ QUESTION: does `G` have embedding dimension `K` or less, i.e., is there a one-to
 
 The column reads the question as asking whether `G` is an induced subgraph of the graph on
 `{0, 1, 2}^K` that joins two distinct tuples whose component-wise differences are all at most
-`1` (`Host K` below). The question is therefore the existence of a Mathlib graph embedding
+`1` (`Host K`, in `CSLibExt.Complexity.NPComplete.EmbeddingDimensionDefs`). The question is
+therefore the existence of a Mathlib graph embedding
 `Graph i ↪g Host K` (`SimpleGraph.Embedding`: an injective map with `Host K` adjacency of the
 images equivalent to adjacency in `G`). The equivalence is read for distinct `u` and `v`, where
 both sides are false for `u = v`: the clause read literally for `u = v` too would make every graph
 with a vertex a no-instance, since `f(u)` agrees with itself while `{u, u}` is not an edge.
 
 The instance has the shape of NESETRIL-RODL DIMENSION
-(`WantedExt.Complexity.NPComplete.NesetrilRodlDimensionWanted`), whose instance type and
+(`CSLibExt.Complexity.NPComplete.NesetrilRodlDimensionDefs`), whose instance type and
 `Graph` are reused (the column calls the similarity of the two problems only superficial): the
 number of vertices `n = |V|` in unary, as the length of a list `[true, ..., true]`, a simple edge
 list on `Fin n`, and `K`. A graph is given with its vertex set; a binary `n` would make the
@@ -65,46 +64,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`).
 -/
 
-/-- Well-formedness of an instance: `n` is written in unary as `[true, ..., true]`, the edge
-list describes a simple graph on `0, ..., n - 1`, and `K` is positive. -/
-def WellFormed (i : NesetrilRodlDimensionInstance) : Prop :=
-  (∀ b ∈ i.1, b = true) ∧
-    (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1.length ∧ e.2 < i.1.length ∧ e.1 ≠ e.2 ∧
-      (e.2, e.1) ∉ i.2.1) ∧
-    0 < i.2.2
+/-- **EMBEDDING DIMENSION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted embeddingDimension_mem_NP :
+    embeddingDimensionDec ∈ Cslib.Complexity.NP
 
-/-- The graph on `{0, 1, 2}^K` (functions `Fin K → Fin 3`) joining two distinct tuples whose
-components differ by at most `1` everywhere. -/
-def Host (K : ℕ) : SimpleGraph (Fin K → Fin 3) :=
-  SimpleGraph.fromRel fun f g => ∀ k, (f k : ℕ) ≤ g k + 1 ∧ (g k : ℕ) ≤ f k + 1
+/-- **VERTEX COVER reduces to EMBEDDING DIMENSION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- `G` embeds into `Host K` as an induced subgraph: some one-to-one `f : V → {0, 1, 2}^K` has
-`{u, v} ∈ E` iff `f(u)` and `f(v)` are adjacent in `Host K`. -/
-def EmbeddingDimensionFeasible (i : NesetrilRodlDimensionInstance) : Prop :=
-  Nonempty (Graph i ↪g Host i.2.2)
-
-open Classical in
-/-- EMBEDDING DIMENSION as a decision problem over bitstrings. -/
-noncomputable def embeddingDimensionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := NesetrilRodlDimensionInstance) x with
-  | some i => decide (WellFormed i ∧ EmbeddingDimensionFeasible i)
-  | none => false
-
-/-- **EMBEDDING DIMENSION is NP-complete.** Source: Johnson, NP-completeness column (1982),
-problem [4]; Dewdney (1979). -/
-public theorem_wanted embeddingDimension_npComplete :
-    embeddingDimensionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L embeddingDimensionDec
+For the underlying NP-hardness result: Johnson, NP-completeness column (1982), problem [4];
+Dewdney (1979). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_embeddingDimension :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec embeddingDimensionDec
 
 end MetaMathlibExt.Complexity.NPComplete.EmbeddingDimension

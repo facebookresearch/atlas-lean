@@ -544,6 +544,15 @@ private theorem norm_log_div_one_sub_le {t : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1) 
     calc (-log t) / (1 - t) ≤ ((1 - t) / t) / (1 - t) := by gcongr
       _ = 1 / t := by field_simp
 
+/-- A measurable real function whose norm is bounded by a constant `M` on `[[a, b]]` is
+interval integrable on `[a, b]` with respect to Lebesgue measure. -/
+private theorem intervalIntegrable_of_norm_le {f : ℝ → ℝ} {a b M : ℝ} (hf : Measurable f)
+    (hbound : ∀ t ∈ Set.uIcc a b, ‖f t‖ ≤ M) :
+    IntervalIntegrable f MeasureTheory.volume a b :=
+  intervalIntegrable_const.mono_fun' hf.aestronglyMeasurable
+    ((MeasureTheory.ae_restrict_iff' measurableSet_uIoc).mpr
+      (Filter.Eventually.of_forall fun t ht => hbound t (Set.uIoc_subset_uIcc ht)))
+
 private theorem intervalIntegrable_log_div_one_sub {a b : ℝ} (ha : 0 < a) (ha1 : a ≤ 1)
     (hb : 0 < b) (hb1 : b ≤ 1) :
     IntervalIntegrable (fun t => log t / (1 - t)) MeasureTheory.volume a b := by
@@ -554,24 +563,8 @@ private theorem intervalIntegrable_log_div_one_sub {a b : ℝ} (ha : 0 < a) (ha1
       (one_div_le_one_div_of_le (lt_min ha hb) ht.1)
   have hmeas : Measurable (fun t => log t / (1 - t)) :=
     Real.measurable_log.div (measurable_const.sub measurable_id)
-  have key : ∀ s : Set ℝ, MeasurableSet s → s ⊆ Set.Icc (min a b) 1 →
-      MeasureTheory.volume s < ⊤ →
-      MeasureTheory.IntegrableOn (fun t => log t / (1 - t)) s MeasureTheory.volume := by
-    intro s hsmeas hs hsfin
-    refine MeasureTheory.IntegrableOn.of_bound hsfin hmeas.aestronglyMeasurable
-      (1 / min a b) ?_
-    rw [MeasureTheory.ae_restrict_iff' hsmeas]
-    exact Filter.Eventually.of_forall fun t ht => hbound t (hs ht)
-  refine ⟨key (Set.Ioc a b) measurableSet_Ioc ?_ ?_,
-    key (Set.Ioc b a) measurableSet_Ioc ?_ ?_⟩
-  · intro t ht
-    exact ⟨(min_le_left a b).trans ht.1.le, ht.2.trans hb1⟩
-  · rw [Real.volume_Ioc]
-    exact ENNReal.ofReal_lt_top
-  · intro t ht
-    exact ⟨(min_le_right a b).trans ht.1.le, ht.2.trans ha1⟩
-  · rw [Real.volume_Ioc]
-    exact ENNReal.ofReal_lt_top
+  exact intervalIntegrable_of_norm_le hmeas fun t ht =>
+    hbound t (Set.Icc_subset_Icc_right (max_le ha1 hb1) ht)
 
 /-- Patterson's `dilog` vanishes at `1`, since `Real.li2PowerSeries 0 = 0`. -/
 theorem pattersonDilog_one : pattersonDilog 1 = 0 := by
@@ -1236,25 +1229,20 @@ private theorem intervalIntegrable_aux1_div_mul {y : ℝ} (hy : y ∈ Ioo (0 : �
       (fun x => (2 / y ^ 2) * (pattersonAux1 x / (x * (1 - x)))) :=
     (measurable_pattersonAux1.div
       (measurable_id.mul (measurable_const.sub measurable_id))).const_mul _
-  have key : ∀ s : Set ℝ, MeasurableSet s → s ⊆ Set.Icc (0 : ℝ) y →
-      MeasureTheory.volume s < ⊤ → MeasureTheory.IntegrableOn
-        (fun x => (2 / y ^ 2) * (pattersonAux1 x / (x * (1 - x))))
-        s MeasureTheory.volume := by
-    intro s hsmeas hs hsfin
-    refine MeasureTheory.IntegrableOn.of_bound hsfin hmeas.aestronglyMeasurable
-      ((2 / y ^ 2) * (y / (1 - y) ^ 2)) ?_
-    rw [MeasureTheory.ae_restrict_iff' hsmeas]
-    exact Filter.Eventually.of_forall fun t ht => hbound t (hs ht)
-  refine ⟨key (Set.Ioc 0 y) measurableSet_Ioc ?_ ?_,
-    key (Set.Ioc y 0) measurableSet_Ioc ?_ ?_⟩
-  · intro t ht
-    exact ⟨ht.1.le, ht.2⟩
-  · rw [Real.volume_Ioc]
-    exact ENNReal.ofReal_lt_top
-  · intro t ht
-    exact absurd (ht.1.trans_le ht.2) (not_lt.mpr hy.1.le)
-  · rw [Real.volume_Ioc]
-    exact ENNReal.ofReal_lt_top
+  exact intervalIntegrable_of_norm_le hmeas fun t ht =>
+    hbound t (Set.uIcc_of_le hy0' ▸ ht)
+
+/-- Splitting `∫ a..c` at `b`: if `f` agrees with `g₁` on the open interval between `a`
+and `b` and with `g₂` on the open interval between `b` and `c`, where `g₁` is interval
+integrable on `[a, b]` and `g₂` on `[b, c]`, then `∫ a..c f = ∫ a..b g₁ + ∫ b..c g₂`. -/
+private theorem integral_eq_add_of_eqOn_uIoo {f g₁ g₂ : ℝ → ℝ} {a b c : ℝ}
+    (h₁ : Set.EqOn f g₁ (Set.uIoo a b)) (h₂ : Set.EqOn f g₂ (Set.uIoo b c))
+    (hg₁ : IntervalIntegrable g₁ MeasureTheory.volume a b)
+    (hg₂ : IntervalIntegrable g₂ MeasureTheory.volume b c) :
+    (∫ x in a..c, f x) = (∫ x in a..b, g₁ x) + ∫ x in b..c, g₂ x := by
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hg₁.congr_uIoo h₁.symm)
+    (hg₂.congr_uIoo h₂.symm), intervalIntegral.integral_congr_uIoo h₁,
+    intervalIntegral.integral_congr_uIoo h₂]
 
 /-- **Patterson's Theorem 5(2), analytic content.** For `y ∈ (0, 1)`,
 `y (1 - y) ∫₀¹ G_C(x, y) / (x (1 - x)) dx + a₁(y) = y`. Integrating Patterson's
@@ -1295,13 +1283,6 @@ theorem killedGreen_weighted_integral_add_pattersonAux1 {y : ℝ}
     change killedGreen z y / (z * (1 - z)) =
       (2 / y ^ 2) * (pattersonAux1 z / (z * (1 - z)))
     rw [killedGreen_eq_aux_left hz.2.le hz.1.ne' hy.1.ne', mul_div_assoc]
-  have hbelow : (∫ x in (0 : ℝ)..y, killedGreen x y / (x * (1 - x))) =
-      (2 / y ^ 2) * ((y - 2) * log (1 - y) / y) - (2 / y ^ 2) * 2 := by
-    rw [intervalIntegral.integral_congr_uIoo hEqBelow]
-    exact hbelowF
-  have hintBelow : IntervalIntegrable (fun x => killedGreen x y / (x * (1 - x)))
-      MeasureTheory.volume 0 y :=
-    hint1.congr_uIoo hEqBelow.symm
   have hGcont : ContinuousOn (fun x => (2 * pattersonAux1 y / ((1 - y) * y)) / x ^ 2)
       (Set.uIcc y 1) := by
     rw [Set.uIcc_of_le hy.2.le]
@@ -1330,19 +1311,7 @@ theorem killedGreen_weighted_integral_add_pattersonAux1 {y : ℝ}
     change ((2 * pattersonAux1 y / ((1 - y) * y)) * ((1 - z) / z)) / (z * (1 - z)) =
       (2 * pattersonAux1 y / ((1 - y) * y)) / z ^ 2
     field_simp
-  have habove : (∫ x in y..(1 : ℝ), killedGreen x y / (x * (1 - x))) =
-      (-((2 * pattersonAux1 y / ((1 - y) * y)) / 1)) -
-        (-((2 * pattersonAux1 y / ((1 - y) * y)) / y)) := by
-    rw [intervalIntegral.integral_congr_uIoo hEqAbove]
-    exact haboveG
-  have hintAbove : IntervalIntegrable (fun x => killedGreen x y / (x * (1 - x)))
-      MeasureTheory.volume y 1 :=
-    hintG.congr_uIoo hEqAbove.symm
-  have htotal : (∫ x in (0 : ℝ)..1, killedGreen x y / (x * (1 - x))) =
-      (∫ x in (0 : ℝ)..y, killedGreen x y / (x * (1 - x))) +
-        (∫ x in y..(1 : ℝ), killedGreen x y / (x * (1 - x))) :=
-    (intervalIntegral.integral_add_adjacent_intervals hintBelow hintAbove).symm
-  rw [htotal, hbelow, habove]
+  rw [integral_eq_add_of_eqOn_uIoo hEqBelow hEqAbove hint1 hintG, hbelowF, haboveG]
   simp only [pattersonAux1]
   field_simp
   ring
@@ -1436,24 +1405,8 @@ private theorem intervalIntegrable_aux1_div_self_mul {y : ℝ}
       exact step1.trans step2
   have hmeas : Measurable (fun x => (2 / y ^ 2) * (pattersonAux1 x / x)) :=
     (measurable_pattersonAux1.div measurable_id).const_mul _
-  have key : ∀ s : Set ℝ, MeasurableSet s → s ⊆ Set.Icc (0 : ℝ) y →
-      MeasureTheory.volume s < ⊤ → MeasureTheory.IntegrableOn
-        (fun x => (2 / y ^ 2) * (pattersonAux1 x / x)) s MeasureTheory.volume := by
-    intro s hsmeas hs hsfin
-    refine MeasureTheory.IntegrableOn.of_bound hsfin hmeas.aestronglyMeasurable
-      ((2 / y ^ 2) * (y / (1 - y))) ?_
-    rw [MeasureTheory.ae_restrict_iff' hsmeas]
-    exact Filter.Eventually.of_forall fun t ht => hbound t (hs ht)
-  refine ⟨key (Set.Ioc 0 y) measurableSet_Ioc ?_ ?_,
-    key (Set.Ioc y 0) measurableSet_Ioc ?_ ?_⟩
-  · intro t ht
-    exact ⟨ht.1.le, ht.2⟩
-  · rw [Real.volume_Ioc]
-    exact ENNReal.ofReal_lt_top
-  · intro t ht
-    exact absurd (ht.1.trans_le ht.2) (not_lt.mpr hy.1.le)
-  · rw [Real.volume_Ioc]
-    exact ENNReal.ofReal_lt_top
+  exact intervalIntegrable_of_norm_le hmeas fun t ht =>
+    hbound t (Set.uIcc_of_le hy0' ▸ ht)
 
 /-- **Patterson's Equation 16 derived from Theorem 4**: for `y ∈ (0, 1)`,
 `M₁(y) = y ∫₀¹ G_C(x, y) / x dx`. The integral representation is Patterson's
@@ -1493,14 +1446,6 @@ theorem meanMrcaNew_eq_integral {y : ℝ} (hy : y ∈ Set.Ioo (0 : ℝ) 1) :
     intro z hz
     change killedGreen z y / z = (2 / y ^ 2) * (pattersonAux1 z / z)
     rw [killedGreen_eq_aux_left hz.2.le hz.1.ne' hy.1.ne', mul_div_assoc]
-  have hbelow : (∫ x in (0 : ℝ)..y, killedGreen x y / x) =
-      (2 / y ^ 2) * (-y - 2 * ((1 - y) * log (1 - y) / y) +
-        2 * pattersonDilog (1 - y)) - (2 / y ^ 2) * 2 := by
-    rw [intervalIntegral.integral_congr_uIoo hEqBelow]
-    exact hbelowF
-  have hintBelow : IntervalIntegrable (fun x => killedGreen x y / x)
-      MeasureTheory.volume 0 y :=
-    hint1.congr_uIoo hEqBelow.symm
   have hGcont : ContinuousOn
       (fun x => (2 * pattersonAux1 y / ((1 - y) * y)) * (1 - x) / x ^ 2)
       (Set.uIcc y 1) := by
@@ -1543,25 +1488,11 @@ theorem meanMrcaNew_eq_integral {y : ℝ} (hy : y ∈ Set.Ioo (0 : ℝ) 1) :
     change ((2 * pattersonAux1 y / ((1 - y) * y)) * ((1 - z) / z)) / z =
       (2 * pattersonAux1 y / ((1 - y) * y)) * (1 - z) / z ^ 2
     field_simp
-  have habove : (∫ x in y..(1 : ℝ), killedGreen x y / x) =
-      (-((2 * pattersonAux1 y / ((1 - y) * y)) / 1) -
-          (2 * pattersonAux1 y / ((1 - y) * y)) * log 1) -
-        (-((2 * pattersonAux1 y / ((1 - y) * y)) / y) -
-          (2 * pattersonAux1 y / ((1 - y) * y)) * log y) := by
-    rw [intervalIntegral.integral_congr_uIoo hEqAbove]
-    exact haboveG
-  have hintAbove : IntervalIntegrable (fun x => killedGreen x y / x)
-      MeasureTheory.volume y 1 :=
-    hintG.congr_uIoo hEqAbove.symm
-  have htotal : (∫ x in (0 : ℝ)..1, killedGreen x y / x) =
-      (∫ x in (0 : ℝ)..y, killedGreen x y / x) +
-        (∫ x in y..(1 : ℝ), killedGreen x y / x) :=
-    (intervalIntegral.integral_add_adjacent_intervals hintBelow hintAbove).symm
   have hd : pattersonDilog (1 - y) =
       π ^ 2 / 6 - pattersonDilog y - log y * log (1 - y) := by
     have hrefl := pattersonDilog_reflection hy
     linarith [hrefl]
-  rw [htotal, hbelow, habove, hd]
+  rw [integral_eq_add_of_eqOn_uIoo hEqBelow hEqAbove hint1 hintG, hbelowF, haboveG, hd]
   unfold meanMrcaNew
   simp only [pattersonAux1, log_one, mul_zero, sub_zero, div_one]
   field_simp

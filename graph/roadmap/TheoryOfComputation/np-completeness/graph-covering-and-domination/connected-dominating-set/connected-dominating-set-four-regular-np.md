@@ -1,0 +1,24 @@
+# CONNECTED DOMINATING SET on 4-regular graphs is NP-complete
+
+The CONNECTED DOMINATING SET on 4-regular graphs decision problem belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
+
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [CONNECTED DOMINATING SET on 4-regular graphs belongs to NP](connected-dominating-set-four-regular-me.md), and [SAT reduces to CONNECTED DOMINATING SET on 4-regular graphs](sat-dec-poly-many-one-red-connected-domi-2.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [CONNECTED DOMINATING SET on 4-regular graphs as a decision problem](connected-dominating-set-four-regular-de.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [CONNECTED DOMINATING SET on 4-regular graphs belongs to NP](connected-dominating-set-four-regular-me.md)
+- [SAT reduces to CONNECTED DOMINATING SET on 4-regular graphs](sat-dec-poly-many-one-red-connected-domi-2.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
+## Sources
+
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT2] DOMINATING SET, p. 190, comment ("Variation in which the subgraph induced by V' is required to be connected is also NP-complete", credited there to [Garey and Johnson, unpublished]).
+- D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 5(1) (1984), 147-160, doi:10.1016/0196-6774(84)90045-2, Section 3 (records that the unpublished 1978 result of Garey and Johnson covers CONNECTED DOMINATING SET on "4-regular (not necessarily planar) graphs"; the original proof was not available).

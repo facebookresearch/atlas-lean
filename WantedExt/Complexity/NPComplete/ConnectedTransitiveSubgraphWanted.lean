@@ -19,14 +19,9 @@ doi:10.1145/800133.804355 (Theorem 15 and the closing remark of Section 4).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.Digraph.Basic
-public import Mathlib.Combinatorics.Digraph.Orientation
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Data.Set.Card
-public import WantedExt.Complexity.NPComplete.TransitiveSubgraphWanted
+public import CSLibExt.Complexity.NPComplete.ConnectedTransitiveSubgraphDefs
 
 @[expose] public section
 
@@ -64,36 +59,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some subdigraph `H ≤ G` on the same vertices has at least `K` arcs, a transitive arc
-relation, and a connected underlying undirected graph. -/
-def ConnectedTransitiveSubgraphFeasible (i : TransitiveSubgraph.TransitiveSubgraphInstance) :
-    Prop :=
-  ∃ H : Digraph (Fin i.1), H ≤ TransitiveSubgraph.Graph i ∧
-    i.2.2 ≤ {a : Fin i.1 × Fin i.1 | H.Adj a.1 a.2}.ncard ∧ IsTrans (Fin i.1) H.Adj ∧
-      H.toSimpleGraphInclusive.Connected
+/-- **CONNECTED TRANSITIVE SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted connectedTransitiveSubgraph_mem_NP :
+    connectedTransitiveSubgraphDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- CONNECTED TRANSITIVE SUBGRAPH as a decision problem over bitstrings. -/
-noncomputable def connectedTransitiveSubgraphDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TransitiveSubgraph.TransitiveSubgraphInstance) x with
-  | some i => decide (TransitiveSubgraph.WellFormed i ∧ ConnectedTransitiveSubgraphFeasible i)
-  | none => false
+/-- **SAT reduces to CONNECTED TRANSITIVE SUBGRAPH.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- **CONNECTED TRANSITIVE SUBGRAPH is NP-complete.** Source: Garey and Johnson (1979), [GT29],
-comment; Yannakakis (1978), Theorem 15 and the end of Section 4. -/
-public theorem_wanted connectedTransitiveSubgraph_npComplete :
-    connectedTransitiveSubgraphDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L connectedTransitiveSubgraphDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT29], comment; Yannakakis
+(1978), Theorem 15 and the end of Section 4. -/
+public theorem_wanted satDec_polyManyOneRed_connectedTransitiveSubgraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec connectedTransitiveSubgraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedTransitiveSubgraph

@@ -17,13 +17,9 @@ doi:10.37236/1779 (Definition 2.1; Theorem 7.2).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import CSLibExt.Complexity.NPComplete.StarThreeColorabilityPlanarBipartiteDefs
 
 @[expose] public section
 
@@ -59,53 +55,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`) and edge list. -/
-abbrev StarThreeColorabilityPlanarBipartiteInstance := ℕ × List (ℕ × ℕ)
+/-- **STAR 3-COLORABILITY OF PLANAR BIPARTITE GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted starThreeColorabilityPlanarBipartite_mem_NP :
+    starThreeColorabilityPlanarBipartiteDec ∈ Cslib.Complexity.NP
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : StarThreeColorabilityPlanarBipartiteInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
+/-- **SAT reduces to STAR 3-COLORABILITY OF PLANAR BIPARTITE GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- A proper coloring `C` is a star coloring: no path `w ~ x ~ y ~ z` on four distinct vertices
-is 2-colored, i.e. has `C w = C y` and `C x = C z`. -/
-def IsStarColoring {V α : Type*} {G : SimpleGraph V} (C : G.Coloring α) : Prop :=
-  ∀ ⦃w x y z : V⦄, G.Adj w x → G.Adj x y → G.Adj y z → w ≠ y → w ≠ z → x ≠ z →
-    ¬ (C w = C y ∧ C x = C z)
-
-/-- Well-formedness of an instance: the edge list describes a simple graph (no duplicate edges in
-either orientation, no self-loops, endpoints in range), and the graph is bipartite and
-planar. -/
-def WellFormed (i : StarThreeColorabilityPlanarBipartiteInstance) : Prop :=
-  (i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧
-    (Graph i).IsBipartite ∧ (Graph i).IsPlanar
-
-/-- The graph has a star coloring with at most 3 colors. -/
-def StarThreeColorabilityPlanarBipartiteFeasible
-    (i : StarThreeColorabilityPlanarBipartiteInstance) : Prop :=
-  ∃ C : (Graph i).Coloring (Fin 3), IsStarColoring C
-
-open Classical in
-/-- STAR 3-COLORABILITY OF PLANAR BIPARTITE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def starThreeColorabilityPlanarBipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := StarThreeColorabilityPlanarBipartiteInstance) x with
-  | some i => decide (WellFormed i ∧ StarThreeColorabilityPlanarBipartiteFeasible i)
-  | none => false
-
-/-- **STAR 3-COLORABILITY OF PLANAR BIPARTITE GRAPHS is NP-complete.** Source: Albertson,
-Chappell, Kierstead, Kündgen and Ramamurthi (2004), Theorem 7.2. -/
-public theorem_wanted starThreeColorabilityPlanarBipartite_npComplete :
-    starThreeColorabilityPlanarBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L starThreeColorabilityPlanarBipartiteDec
+For the underlying NP-hardness result: Albertson, Chappell, Kierstead, Kündgen and Ramamurthi
+(2004), Theorem 7.2. -/
+public theorem_wanted satDec_polyManyOneRed_starThreeColorabilityPlanarBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec starThreeColorabilityPlanarBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.StarThreeColorabilityPlanarBipartite
