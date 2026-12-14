@@ -12,7 +12,7 @@ chain of primes of $R$ has length $\dim R$.
 
 ## Expansion
 
-A good expansion of this node links, under Proof depends on, the results cited in the proofs of Lemmas 10.104.3 and 10.104.4 that have no page of their own (The Stacks Project, Section 10.104 (Cohen-Macaulay rings)): the lemma of which Lemma 10.104.3 is a special case; the lemma from which Lemma 10.104.4 follows immediately and the alternative lemma of which it is a special case.
+- Prove that every maximal chain of primes of a Noetherian local ring with a maximal Cohen–Macaulay module has length $\dim R$ (The Stacks Project, Tag 0AAE).
 
 ## Depends on
 
