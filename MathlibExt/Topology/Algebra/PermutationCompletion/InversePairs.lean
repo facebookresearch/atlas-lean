@@ -44,8 +44,8 @@ lemma inverse_pairs_closed : IsClosed (range record) := by
 /-- **Agreement of permutations and their inverses gives a complete metric.**
 Take the maximum of the forward first-disagreement distance of two permutations of the
 naturals and the corresponding distance of their inverses. This metric is complete. The
-paired observation map is an isometry onto the closed set of mutually inverse pairs in the
-product of two copies of Baire space.
+paired observation map into the product of two copies of Baire space is an isometry with
+closed range.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

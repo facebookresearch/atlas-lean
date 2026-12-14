@@ -54,8 +54,7 @@ theorem successor_limit :
 
 /-- **Inversion is continuous but not uniformly continuous for the forward permutation metric.**
 In the metric that reads forward values, inversion of permutations is continuous at every
-permutation. There is no uniform continuity across all permutations: the forward-Cauchy
-initial cycles have inverses that are not forward Cauchy.
+permutation. Inversion is not uniformly continuous.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

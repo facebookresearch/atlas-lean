@@ -35,10 +35,10 @@ lemma both_comap : uniformOf bilateral = (uniformOf forward) ⊓
   change _ = _ ⊓ UniformSpace.comap _ (UniformSpace.comap feed _)
   rw [← UniformSpace.comap_comap]; rfl
 
-/-- **The complete permutation metric combines the left and right group uniformities.**
+/-- **The two-sided permutation metric combines the left and right group uniformities.**
 A basic two-sided test requires agreement of forward values and inverse values, each on a
 finite set. Its uniformity is the common refinement of the left and right group uniformities.
-It has the same topology as the left uniformity, but the two uniformities are not equal.
+It is not equal to the forward uniformity.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

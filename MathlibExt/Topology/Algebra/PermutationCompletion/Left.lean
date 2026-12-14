@@ -38,10 +38,9 @@ lemma left_dist (r p q : P) : dist (r*p) (r*q) = dist p q := by
   apply le_antisymm (left_bound ..); simpa using left_bound r⁻¹ (r*p) (r*q)
 
 /-- **The forward prefix metric realizes the left group uniformity on permutations.**
-Composing both permutations on the left by the same permutation preserves their first
-disagreement distance. Its entourages are exactly the left group entourages for the
-pointwise topology, testing whether the relative permutation fixes a sufficiently long
-initial segment.
+The uniformity induced from Baire space by the underlying functions is exactly the left group
+uniformity for the pointwise topology. Its entourages test whether the relative permutation
+fixes a sufficiently long initial segment.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

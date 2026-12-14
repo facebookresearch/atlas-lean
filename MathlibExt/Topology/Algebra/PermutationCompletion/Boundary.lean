@@ -31,8 +31,8 @@ lemma hit_coordinate {s : ℕ → P} {f : B} (lim : Tendsto (fun n => feed (s n)
 
 /-- **An inverse coordinate escapes exactly when its output is missing from the forward limit.**
 Suppose a sequence of permutations of the naturals converges pointwise, as functions, to $f$.
-For every $i$ the inverse image of $f(i)$ is eventually $i$. For an output $y$, its inverse
-images tend to infinity exactly when $y$ is outside the range of $f$.
+For an output $y$, its inverse images tend to infinity exactly when $y$ is outside the range
+of $f$.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

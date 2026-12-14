@@ -45,10 +45,9 @@ lemma to_succ : Tendsto (fun n => feed (cycle n)) atTop (𝓝 Nat.succ) := by
   apply tendsto_pi_nhds.mpr; intro i; apply tendsto_const_nhds.congr'
   filter_upwards [eventually_gt_atTop i] with n hn; exact (cycle_inside n i hn).symm
 
-/-- **Finite initial cycles converge forward to successor, while their inverse values escape.**
-The cycle $(0,1,\ldots,n)$ fixes larger naturals. Its forward values converge coordinatewise
-to successor and the cycles are Cauchy for the forward metric. The inverse takes zero to
-$n$, so the sequence of inverses is not forward Cauchy.
+/-- **Finite initial cycles are forward Cauchy, while their inverse values escape.**
+The cycles $(0,1,\ldots,n)$ form a Cauchy sequence for the forward metric. The inverse of the
+$n$th cycle takes zero to $n$, and the sequence of inverses is not forward Cauchy.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
