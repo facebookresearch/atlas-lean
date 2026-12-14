@@ -20,7 +20,7 @@ $$
 
 ## Proof depends on
 
-- Herzog–Longobardi–Maj, Lemmas 2.4 and 2.5, as cited in Lemma 1.8 of Baniasad Azad and Khosravi.
+- Herzog–Longobardi–Maj, Lemmas 2.4 and 2.5.
 
 ## Expansion
 

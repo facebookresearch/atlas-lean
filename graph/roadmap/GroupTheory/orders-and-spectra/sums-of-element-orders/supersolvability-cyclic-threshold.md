@@ -35,7 +35,7 @@ Organize the induction on $|\pi(G)|$ in Section 2.1, where $\pi(G)$ is the set o
 
 In Case (I), record the transfer of the strict comparison bound to the [quotient](../../group-basics/quotient-group.md) by a normal cyclic [Sylow subgroup](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md) using the normal cyclic Sylow bound and coprime direct-product equality. Supply the cyclic-normal-subgroup closure step with a supersoluble quotient used after induction.
 
-In Case (II), record the exclusion of a largest prime $p\geq11$ using Lemmas 1.8 and 1.5, followed by the five printed small-prime cases using the cyclic index, cyclic core, normal quotient and cyclic prime-power bounds. The proofs cited by Lemmas 1.5, 1.7 and 1.8 remain open on their respective pages. Resolve Lemma 1.7's missing nonzero and sign hypotheses on $r,s$ before using its general formulation.
+In Case (II), record the exclusion of a largest prime $p\geq11$ using Lemmas 1.8 and 1.5, followed by the five printed small-prime cases using the cyclic index, cyclic core, normal quotient and cyclic prime-power bounds.
 
 Supply the small-quotient and characteristic-subgroup steps used in Cases 1 and 2:
 
