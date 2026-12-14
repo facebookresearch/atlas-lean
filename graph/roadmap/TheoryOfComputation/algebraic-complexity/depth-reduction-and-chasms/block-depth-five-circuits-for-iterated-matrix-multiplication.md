@@ -1,10 +1,15 @@
 # Block depth-five circuits for iterated matrix multiplication
 
-For every commutative semiring $K$, in particular every field, and every $n \ge 2$, there is a [depth-five circuit](depth-five-circuits-for-iterated-matrix-multiplication.md) over $K$ that computes $\mathrm{IMM}_n$ and has size at most $B(n) = 2n^3 + r n^2 + r n^{t+1} + n^{r-1} + 1$, where $t = \lceil \sqrt n \rceil$ and $r = \lceil n/t \rceil$.
+For every commutative semiring $K$, in particular every field, and every $n \ge 2$, there is a [homogeneous depth-five circuit](homogeneous-depth-five-circuits.md) over $K$ that computes [$\mathrm{IMM}_n$](iterated-matrix-multiplication-polynomial.md) and has size at most $B(n) = 2n^3 + r n^2 + r n^{t+1} + n^{r-1} + 1$, where $t = \lceil \sqrt n \rceil$ and $r = \lceil n/t \rceil$.
 
 ## Depends on
 
-- [Depth-five circuits for iterated matrix multiplication](depth-five-circuits-for-iterated-matrix-multiplication.md)
+- [Iterated matrix multiplication polynomial](iterated-matrix-multiplication-polynomial.md)
+- [Homogeneous depth-five circuits](homogeneous-depth-five-circuits.md)
+
+## Proof sketch
+
+Build the circuit by blocks of at most $t$ matrices, and account for leaves, partial entry sums and final products separately. Split $M_0 M_1 \cdots M_{n-1}$ into $r$ consecutive blocks of at most $t$ matrices each. The $n^3$ variables are the leaves, and each is the single input, with weight $1$, of its own bottom gate of degree $1$, which gives the term $2n^3$. Each entry of a block product is a sum, over index paths through the block, of monomials in single variables: the lower gates are these monomials, at most $n^2 \cdot n^{t-1}$ for each block and so at most $r n^{t+1}$ in all, and the middle gates are the $r n^2$ block entries. The upper gates are the $n^{r-1}$ products of block entries along the choices of indices at the block boundaries, from row $0$ to column $0$, and the output gate sums them, which gives the final $1$.
 
 ## Sources
 
