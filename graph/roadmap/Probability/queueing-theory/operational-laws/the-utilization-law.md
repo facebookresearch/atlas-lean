@@ -5,6 +5,11 @@ For a resource observed over an interval with $C > 0$ completions, the [operatio
 ## Depends on
 
 - [Operational quantities of an observation interval](operational-quantities-of-an-observation-interval.md)
+- [System throughput of an observation interval](system-throughput.md)
+- [Resource throughput of an observation interval](resource-throughput.md)
+- [Resource utilization of an observation interval](resource-utilization.md)
+- [Service requirement per resource completion](service-requirement.md)
+- [Service demand at a resource](service-demand.md)
 
 ## Sources
 
