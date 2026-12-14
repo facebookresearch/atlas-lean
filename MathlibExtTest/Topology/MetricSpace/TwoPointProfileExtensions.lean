@@ -59,6 +59,16 @@ example : 0 ∈ twoPointExtensionDistances (fun _ : Unit ↦ (1:ℝ)) (fun _ ↦
   rw [(twoPointExtensionDistances_eq_Icc h h).1,exists_metric_twoPoint_extension_iff h h]
   norm_num
 
+-- A positive uniform lower bound precludes rigidity, not existence: every admissible second
+-- profile has at least one realization, but not all second profiles have a unique separation.
+example {X : Type*} [PseudoMetricSpace X] [Nonempty X] {p : X → ℝ} (hp : IsExtensionProfile p)
+    {c : ℝ} (hc : 0 < c) (hl : ∀ x, c ≤ p x) :
+    (∀ q, IsExtensionProfile q → (twoPointExtensionDistances p q).Nonempty) ∧
+      ¬ (∀ q, IsExtensionProfile q → (twoPointExtensionDistances p q).Subsingleton) := by
+  refine ⟨fun q hq ↦ (twoPointExtensionDistances_eq_Icc hp hq).2, fun h ↦ ?_⟩
+  have zero := (unique_extension_distances_iff hp).mp h
+  exact hc.not_ge (zero ▸ le_ciInf hl)
+
 private abbrev Ray := Set.Ioi (0 : ℝ)
 private def missing (x : Ray) : ℝ := x.val
 private lemma missing_profile : IsExtensionProfile missing := by

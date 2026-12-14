@@ -18,8 +18,8 @@ import Mathlib.Tactic.Linarith
 
 When two new points have prescribed distances to every old point, only one distance is
 missing. Triangles through the old points bound it on both sides. The resulting interval
-is always nonempty for individually admissible profiles on a nonempty base, even if it
-is unbounded. In a pseudometric extension the labels stay distinct, but a new label may
+is nonempty and bounded whenever the base is nonempty and both profiles are admissible, even
+when the base space is unbounded. In a pseudometric extension the labels stay distinct, but one may
 have distance zero to an old label or to the other new label.
 -/
 
@@ -145,9 +145,9 @@ private lemma profile_bdd {p : X → ℝ} (hp : IsExtensionProfile p) : BddBelow
   ⟨0, fun _ ⟨x, hx⟩ ↦ hx ▸ nonneg hp x⟩
 
 /-- **An admissible profile forces every new distance exactly when its infimum is zero.**
-Over a nonempty pseudometric space, fix an admissible profile $p$. Every other admissible
-profile $q$ has only one possible distance to $p$ if and only if $\inf_x p(x)=0$. If the
-infimum is positive, taking $q=p$ already exhibits the failure of uniqueness.
+Over a nonempty pseudometric space, fix an admissible profile $p$. Exactly one separation is
+possible for each admissible second profile $q$, including $q=p$, if and only if
+$\inf_x p(x)=0$. If the infimum is positive, the pair $p,p$ already allows different separations.
 
 Source: proved here. -/
 theorem unique_extension_distances_iff [Nonempty X] {p : X → ℝ} (hp : IsExtensionProfile p) :
