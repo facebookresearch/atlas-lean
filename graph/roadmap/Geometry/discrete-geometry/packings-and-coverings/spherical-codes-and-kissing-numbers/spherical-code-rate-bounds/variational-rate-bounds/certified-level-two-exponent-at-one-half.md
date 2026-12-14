@@ -31,7 +31,7 @@ Each of the three facts (the interlacing, the bound on $\Gamma$, the bound on $\
 
 ## Expansion
 
-Break the statement into three certificates, each a possible child page. The interlacing is a chain of comparisons between the decimals. The bound on $\Gamma$ needs the exact rational Lagrange weights of the pair and rational lower bounds for the square roots $\sqrt{a_\ell(1+a_\ell)}$ at the three entries of $a$, and the comparison of the resulting sum with $\tfrac12$. The bound on $\Phi$ needs rational enclosures of $\log2$, of $\log(1+u)$ and of $\log$ of a power-of-two multiple of $u$ (from which $\log u$ follows) for every entry $u$ of $a$ and $b$, and the comparison of the resulting bound on $\Phi$ with $0.396605$.
+Break the statement into three certificates, each a possible child page. The interlacing is a chain of comparisons between the decimals. The bound on $\Gamma$ needs the exact rational Lagrange weights of the pair and rational lower bounds for the square roots $\sqrt{a_\ell(1+a_\ell)}$ at the three entries of $a$, and the comparison of twice the resulting sum with $\tfrac12$ (equivalently, of the sum with $\tfrac14$). The bound on $\Phi$ needs rational enclosures of $\log2$, of $\log(1+u)$ and of $\log$ of a power-of-two multiple of $u$ (from which $\log u$ follows) for every entry $u$ of $a$ and $b$, and the comparison of the resulting bound on $\Phi$ with $0.396605$.
 
 ## Sources
 
