@@ -13,12 +13,6 @@
 - [Quadratic towers for constructions from a conjugation-stable field](quadratic-towers-from-a-complex-base.md)
 - [Real constructions from the unit segment by positive square-root adjunctions](positive-square-root-towers.md)
 
-## Galois tests and obstructions
-
-- [The splitting-field test for complex constructibility](splitting-field-test.md)
-- [A quartic Galois-group obstruction to constructibility](quartic-galois-obstruction.md)
-- [Complex numbers of power-of-two degree do not form a field](power-of-two-degrees-do-not-form-a-field.md)
-
 ## Classical impossibility results
 
 - [Doubling the cube is impossible](../../../Geometry/euclidean-geometry/foundations-and-constructions/impossible-constructions/doubling-the-cube-is-impossible.md)

@@ -1,6 +1,6 @@
 # The field of points constructible from prescribed initial data
 
-Identify the Euclidean plane with $\mathbb C$ using its standard origin and unit point. Let $S\subseteq\mathbb C$ be a set of prescribed points. In the least straightedge-and-compass constructible collection containing $S$, the set of points is the smallest subfield of $\mathbb C$ containing $S$ and closed under complex conjugation and complex square roots. The initial set need not itself be a field.
+Identify the Euclidean plane with $\mathbb C$ using its standard origin and unit point. Let $S\subseteq\mathbb C$ be a set of prescribed points. Mark $0$ and $1$ as well as the points of $S$. The set of points obtainable by finitely many straightedge-and-compass steps from $S\cup\{0,1\}$ is the smallest subfield of $\mathbb C$ containing $S$ and closed under complex conjugation and complex square roots. The prescribed set need not itself be a field. Lipman refers to construction axioms given in class rather than listing them in the cited notes.
 
 ## Depends on
 
