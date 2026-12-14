@@ -12,6 +12,7 @@ Let $m\ge 1$ and $N\ge 1$. Let $c(t)=(c_1(t),\ldots,c_N(t))$ be a real-analytic 
 ## Proof depends on
 
 - [Quantifier elimination preserves truth](../../../../../Logic/model-theory/quantifier-elimination-for-real-closed-fields/holds-qe.md) and [Quantifier elimination yields quantifier-free formulas](../../../../../Logic/model-theory/quantifier-elimination-for-real-closed-fields/is-qf-qe.md), Tarski's theorem, for the first-order definable sets of configurations of a given type.
+- [Is Semialgebraic](../../../../../AlgebraicGeometry/not-yet-classified/semialgebraic-sets/is-semialgebraic.md), the definition of a semialgebraic set.
 - [Sign-condition normal form](../../../../../AlgebraicGeometry/not-yet-classified/semialgebraic-sets/exists-eq-set-of-sign-eval.md), for the description of a semialgebraic set by the signs of finitely many polynomials.
 - [Analytic functions with accumulating zeros vanish](../../../../../Analysis/calculus-in-normed-spaces/analytic-functions-with-accumulating-zeros-vanish.md), the identity principle on the real line.
 
