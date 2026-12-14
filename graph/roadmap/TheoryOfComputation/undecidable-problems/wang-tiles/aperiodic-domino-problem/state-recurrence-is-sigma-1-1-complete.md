@@ -17,6 +17,8 @@ None.
 
 A good expansion links pages for what Harel's proof of this completeness rests on, which the graph does not state: the normal form for $\Sigma^1_1$ sets, that a set is $\Sigma^1_1$ exactly when it many-one reduces to the question whether a given recursive tree has an infinite path (Kleene); and Harel's transformation from such trees to machines, which carries an infinite path to a run visiting $q_0$ infinitely often and back. Membership of State Recurrence in $\Sigma^1_1$ is the easy direction, by quantifying over the run.
 
+Harel states the case $q_0 = q_{\mathrm{start}}$, a run that enters the initial state infinitely often; the form stated here lets $q_0$ be any state. The two reduce to each other: hardness for the general form follows from the start-state case by taking $q_0 = q_{\mathrm{start}}$, and membership is the same quantification over runs either way. Callard and Hellouin de Menibus quote the general form.
+
 ## Sources
 
 - D. Harel, "Effective transformations on infinite trees, with applications to high undecidability, dominoes, and fairness", *Journal of the ACM* 33(1):224–248, 1986, doi:[10.1145/4904.4993](https://doi.org/10.1145/4904.4993): Corollary 6.2.

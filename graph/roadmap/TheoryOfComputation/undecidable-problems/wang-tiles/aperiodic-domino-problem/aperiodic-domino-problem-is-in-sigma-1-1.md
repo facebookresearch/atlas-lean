@@ -2,7 +2,11 @@
 
 Asking whether a subshift given by forbidden patterns has an aperiodic configuration is an analytical question of the simplest kind: it asks for a configuration, and what it asks of that configuration is arithmetical.
 
-**Proposition.** Let $d \ge 1$. The [aperiodic domino problem](aperiodic-domino-problem.md) for $\mathbb{Z}^d$ subshifts is in [$\Sigma^1_1$](../../../degrees-and-hierarchies/analytical-class-sigma-1-1.md). This holds for each of its input types, [subshifts of finite type, sofic and effective subshifts](subshifts-and-the-aperiodic-domino-problem.md) alike: existence of an aperiodic configuration is a quantifier over $2^{\mathbb{N}}$, under a computable encoding of $\Sigma^{\mathbb{Z}^d}$, followed by the conditions that no forbidden pattern appears in the configuration and that every nonzero vector of $\mathbb{Z}^d$ fails to be a period, both of which are $\Pi^0_2$ with the configuration as an oracle.
+**Proposition.** Let $d \ge 1$. The [aperiodic domino problem](aperiodic-domino-problem.md) for $\mathbb{Z}^d$ subshifts is in [$\Sigma^1_1$](../../../degrees-and-hierarchies/analytical-class-sigma-1-1.md). This holds for each of its input types, [subshifts of finite type, sofic and effective subshifts](subshifts-and-the-aperiodic-domino-problem.md) alike.
+
+## Proof sketch
+
+The input is an effective family $\mathcal{F}$ of forbidden patterns, and the question is whether $X_{\mathcal{F}}$ has an aperiodic configuration: $\exists x \in \Sigma^{\mathbb{Z}^d}$ with $x \in X_{\mathcal{F}}$ and $x$ aperiodic. Under a computable encoding of $\Sigma^{\mathbb{Z}^d}$ by $2^{\mathbb{N}}$ the existential quantifier is the second-order one of $\Sigma^1_1$, and what follows it is arithmetical with $x$ as an oracle: $x \in X_{\mathcal{F}}$ says that no pattern of $\mathcal{F}$ occurs anywhere in $x$, which is $\Pi^0_1$ relative to $x$ for an enumerated $\mathcal{F}$, and aperiodicity says that every nonzero vector of $\mathbb{Z}^d$ fails to be a period, which is $\Pi^0_2$ relative to $x$. The input type does not enter the argument.
 
 ## Depends on
 
