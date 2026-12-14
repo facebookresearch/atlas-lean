@@ -20,7 +20,7 @@ Going down starts with a prime upstairs; it lifts smaller primes downstairs *bel
 
 ## Related results
 
-- [Going down for integral extensions of a normal domain](https://github.com/facebookresearch/atlas-lean/blob/a128260e9f1199514a1ca5128e81b18d946569ab/graph/roadmap/RingTheory/integral-extensions/krull-cohen-seidenberg-theory/going-down-normal-domain.md)
+- [Going down for integral extensions of a normal domain](../krull-cohen-seidenberg-theory/going-down-normal-domain.md)
 - [Prime chains lift along injective integral maps](../../local-rings/krull-dimension/exists-lt-series-of-integral-of-injectiv.md)
 
 ## Sources
