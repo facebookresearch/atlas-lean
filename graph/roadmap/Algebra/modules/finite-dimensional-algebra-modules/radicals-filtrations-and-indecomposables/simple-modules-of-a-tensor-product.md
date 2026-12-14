@@ -13,10 +13,8 @@ Let $A$ and $B$ be unital associative algebras over an algebraically closed fiel
 - [Burnside's theorem on matrix algebras](../../../associative-algebras/burnside-matrix.md)
 - [The radical quotient acts as all endomorphisms of the simple modules](radical-quotient-and-simple-modules.md)
 - [The radical of a finite-dimensional algebra is its largest nilpotent ideal](largest-nilpotent-ideal.md)
+- [The radical of a tensor product of finite-dimensional algebras](radical-of-a-tensor-product.md)
 
-## Expansion
-
-Proof prerequisite to attach: the formula for the radical of a tensor product of two finite-dimensional algebras over the algebraically closed ground field (§3.10, proof of Theorem 3.10.2, pp. 59–60).
 
 ## Sources
 
