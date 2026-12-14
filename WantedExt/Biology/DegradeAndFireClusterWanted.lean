@@ -135,19 +135,21 @@ def IsFixedState (R β ν τ : ℝ) {K : ℕ} {n : Fin K → ℕ} (p : (Pop n �
   (returnMap R β ν τ p).1 = p.1 ∧ Set.EqOn (returnMap R β ν τ p).2 p.2 (Set.Icc (-τ) 0)
 
 /-- **Fernandez–Tanzi, Definition 4.1(i).** The fixed point `q` is exponentially stable inside
-its partially synchronized subspace: there are `ε₀ > 0` and `γ ∈ (0, 1)` such that, for every
+its partially synchronized subspace: there are `ε₀, C > 0` and `γ ∈ (0, 1)` such that, for every
 `ε ∈ (0, ε₀)`, every admissible state `p` of the subspace (the members of each cluster share one
-value) in the same section (`0` wherever `q` is `0`) that lies within `ε` of `q` is mapped by one
-return within `γ * ε` of `q`.
+value) in the same section (`0` wherever `q` is `0`) that lies within `ε` of `q` has admissible
+return iterates, the `m`-th within `C * γ ^ m * ε` of `q`.
 
 Source: B. Fernandez and M. Tanzi, Journal of Mathematical Biology 90 (2025), 27,
-Definition 4.1(i), https://doi.org/10.1007/s00285-024-02169-7. -/
+Definition 4.1(i), which asks a single return to contract by `γ`,
+https://doi.org/10.1007/s00285-024-02169-7. -/
 def IsExpStableInSubspace (R β ν τ : ℝ) {K : ℕ} {n : Fin K → ℕ}
     (q : (Pop n → ℝ) × (ℝ → ℝ)) : Prop :=
-  ∃ ε₀ > (0 : ℝ), ∃ γ ∈ Set.Ioo (0 : ℝ) 1, ∀ ε ∈ Set.Ioo (0 : ℝ) ε₀,
+  ∃ ε₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∃ γ ∈ Set.Ioo (0 : ℝ) 1, ∀ ε ∈ Set.Ioo (0 : ℝ) ε₀,
     ∀ p ∈ admissible R β ν τ n, (∀ i j : Pop n, i.1 = j.1 → p.1 i = p.1 j) →
       (∀ i, q.1 i = 0 → p.1 i = 0) → Within τ ε p q →
-        Within τ (γ * ε) (returnMap R β ν τ p) q
+        ∀ m : ℕ, (returnMap R β ν τ)^[m] p ∈ admissible R β ν τ n ∧
+          Within τ (C * γ ^ m * ε) ((returnMap R β ν τ)^[m] p) q
 
 /-- `p` smears at most cluster `k`: the members of every other cluster share one value, and some
 member of cluster `k` is at `0`, so that the section is taken at the first firing in cluster `k`.
