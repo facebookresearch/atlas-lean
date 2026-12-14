@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Star.StarAlgHom
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import MathlibExt.Analysis.Numerical.DissipativeSystem
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -25,17 +26,17 @@ import MathlibExt.Analysis.InnerProductSpace.CompactSpectral
 Two solutions are contractive when their distance does not increase on the time
 half-line. To estimate the distance between solutions of a linear system, one can
 instead estimate the derivative of the squared distance after removing an exponential
-factor.
+factor. Solutions of a dissipative system are contractive, since the squared distance
+does not increase.
 
 ## References
 
-* Endre Süli, *Numerical Solution of Ordinary Differential Equations*, lecture notes,
-  Mathematical Institute, University of Oxford, 2 March 2022, §5, inequality (91) and
-  Definition 14, p. 59. The printed left-hand side is `‖u(x₂) − v(x₁)‖`; the
-  intended distance, used here, is `‖u(x₂) − v(x₂)‖`. The spectral estimate (91) in the
+* [E. Süli, *Numerical Solution of Ordinary Differential Equations* (§5, inequality (91)
+  and Definition 14, p. 59; the computation leading to (92), p. 59; Definition 15,
+  p. 60)][suli2022nsodes]. The printed left-hand side of Definition 14 is `‖u(x₂) − v(x₁)‖`;
+  the intended distance, used here, is `‖u(x₂) − v(x₂)‖`. The spectral estimate (91) in the
   Euclidean norm needs more than negative eigenvalue real parts; here it is proved for
   normal matrices.
-  <https://people.maths.ox.ac.uk/suli/nsodes.pdf>
 -/
 
 @[expose] public section
@@ -218,5 +219,31 @@ theorem areContractive_of_isStarNormal {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ
   intro t₁ h₁ t₂ _ h₁₂
   simpa only [mul_zero, Real.exp_zero, one_mul] using
     norm_sub_le_exp_of_isStarNormal hA hARe hu hv h₁ h₁₂
+
+/-- **Solutions of a dissipative system are contractive.** Let
+$f : \mathbb{R} \times \mathbb{R}^m \to \mathbb{R}^m$ be the vector field of the system
+$y' = f(x, y)$, dissipative on $[x_0, \infty)$: $\langle f(x, u) - f(x, v), u - v \rangle \le 0$
+for every $x \ge x_0$ and all $u, v \in \mathbb{R}^m$, with the Euclidean inner product. Let
+$u$ and $v$ be solutions of $y' = f(x, y)$ on $[x_0, \infty)$: at every $x \ge x_0$ they have
+derivatives $f(x, u(x))$ and $f(x, v(x))$ within $[x_0, \infty)$. Then $u$ and $v$ are
+contractive on $[x_0, \infty)$ in the Euclidean norm: $\|u(x_2) - v(x_2)\| \le
+\|u(x_1) - v(x_1)\|$ whenever $x_0 \le x_1 \le x_2$.
+
+Source: [E. Süli, *Numerical Solution of Ordinary Differential Equations* (§5, the
+computation leading to (92), p. 59, and the conclusion after Definition 15,
+p. 60)][suli2022nsodes]. -/
+theorem areContractive_of_isDissipativeSystem {m : ℕ} {x₀ : ℝ}
+    {f : ℝ → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m)}
+    {u v : ℝ → EuclideanSpace ℝ (Fin m)} (hf : IsDissipativeSystem x₀ f)
+    (hu : ∀ x ∈ Ici x₀, HasDerivWithinAt u (f x (u x)) (Ici x₀) x)
+    (hv : ∀ x ∈ Ici x₀, HasDerivWithinAt v (f x (v x)) (Ici x₀) x) :
+    AreContractive x₀ u v := by
+  intro x₁ h₁ x₂ _ h₁₂
+  have h := norm_le_exp_of_inner_le (w := u - v) (F := fun x ↦ f x (u x) - f x (v x)) (β := 0)
+    (fun x hx ↦ (hu x hx).sub (hv x hx))
+    (fun x hx ↦ by
+      rw [zero_mul, real_inner_comm]
+      exact hf x hx (u x) (v x)) h₁ h₁₂
+  simpa only [mul_zero, Real.exp_zero, one_mul, Pi.sub_apply] using h
 
 end MathlibExt.Analysis.Numerical
