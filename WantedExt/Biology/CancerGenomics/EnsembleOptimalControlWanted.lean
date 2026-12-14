@@ -22,7 +22,6 @@ The theorems of Scagliotti, Scagliotti, Locati and Sottotetti on the averaged en
 `Domains.Biology.CancerGenomics.EnsembleOptimalControl`, for a continuous family of admissible
 parameters over a compact metrizable space `Θ` and a nonnegative `C²` penalty `ℓ`:
 
-* `exists_isMinOn_ensembleCost`: `𝒥` has a minimiser over the admissible doses (Theorem 2.2).
 * `tendsto_ensembleCost_of_tendsto`: if `μₖ → μ` weakly-∗, the optimal values of the costs for
   `μₖ` converge to the optimal value for `μ`, and every weak `L²` limit point of their minimisers
   minimises the cost for `μ` (Theorem 2.2).
@@ -33,6 +32,8 @@ parameters over a compact metrizable space `Θ` and a nonnegative `C²` penalty 
   `v ∈ [0, D_max]` for almost every `t`, where `ψ` is the switching function, so it vanishes
   where `ψ > 0` and equals `D_max` where `ψ < 0` (Remark 4).
 
+The existence of a minimiser (Theorem 2.2, first part) is proved as
+`exists_isMinOn_ensembleCost` in `Domains.Biology.CancerGenomics.EnsembleOptimalControlExistence`.
 The invariance of the state set, the projected gradient step of Proposition 2.8 and the reduction
 of the bang-bang structure to the gradient formula are proved in the `Domains` module.
 
@@ -51,23 +52,6 @@ open Domains.Biology.CancerGenomics.EnsembleOptimalControl
 @[expose] public section
 
 namespace WantedExt.Biology.CancerGenomics.EnsembleOptimalControlWanted
-
-/-- **Existence of an ensemble-optimal dose** (Scagliotti et al., Theorem 2.2, first part). Let
-`Θ` be a compact metrizable space with its Borel σ-algebra and `μ` a probability measure on `Θ`.
-Let `P : Θ → Params n` be a continuous family (`IsContinuousFamily`) of parameter vectors that are
-admissible (`Params.IsAdmissible`) for bounds `K_min ≤ K ≤ K_max` with `K_min > 0`. Let
-`D_max > 0`, `T > 0`, and let `ℓ` be a nonnegative `C²` penalty. Then the averaged ensemble cost
-`𝒥` (`ensembleCost`) has a minimiser on the admissible doses `𝒰` (`admissibleDoses`).
-
-Source: A. Scagliotti, F. Scagliotti, L. D. Locati and F. Sottotetti, "Ensemble optimal control
-for managing drug resistance in cancer therapies", arXiv:2503.08927v3, Theorem 2.2. -/
-theorem_wanted exists_isMinOn_ensembleCost {n : ℕ} {Θ : Type*} [TopologicalSpace Θ]
-    [CompactSpace Θ] [TopologicalSpace.MetrizableSpace Θ] [MeasurableSpace Θ] [BorelSpace Θ]
-    {P : Θ → Params n} (hP : IsContinuousFamily P) {Kmin Kmax : ℝ} (hKmin : 0 < Kmin)
-    (hadm : ∀ θ, (P θ).IsAdmissible Kmin Kmax) {Dmax T : ℝ} (hDmax : 0 < Dmax) (hT : 0 < T)
-    {ℓ : ℝ → ℝ} (hℓ : ContDiff ℝ 2 ℓ) (hℓ0 : ∀ x, 0 ≤ ℓ x) (μ : ProbabilityMeasure Θ) :
-    ∃ D ∈ admissibleDoses T Dmax,
-      IsMinOn (ensembleCost (μ : Measure Θ) P Dmax T ℓ) (admissibleDoses T Dmax) D
 
 /-- **Γ-convergence of ensemble costs** (Scagliotti et al., Theorem 2.2, second part). Let `Θ`
 be a compact metrizable space with its Borel σ-algebra, and let `P : Θ → Params n` be a
