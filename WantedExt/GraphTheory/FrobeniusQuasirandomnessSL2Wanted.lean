@@ -95,12 +95,13 @@ Source: J. Bourgain and A. Gamburd, *Uniform expansion bounds for Cayley graphs 
 Ann. of Math. 167(2):625–642, 2008, Section 2: the order of the group is on p. 630, the degree
 bound is their (6) on p. 628, for irreducible representations and attributed to Frobenius, the
 trace identity is their (7) on p. 629, and their (12)–(13) on p. 630 combine the two for the
-adjacency matrix of a Cayley graph and its largest nontrivial eigenvalue. Extending the degree
-bound from irreducible representations to all nontrivial ones, and stating the combination for
-every eigenvalue on a mean-zero function with `|G| ‖μ^{*k}‖₂² - 1` on the right, is derived
-here. W. T. Gowers, *Quasirandom groups*, Combin. Probab. Comput. 17(3):363–387, 2008, states
-the degree bound as Theorem 3.1 for `PSL₂(q)` and draws the quasirandomness consequences in
-Section 4, https://doi.org/10.4007/annals.2008.167.625. -/
+adjacency matrix of a Cayley graph and its largest nontrivial eigenvalue,
+https://doi.org/10.4007/annals.2008.167.625. Extending the degree bound from irreducible
+representations to all nontrivial ones, and stating the combination for every eigenvalue on a
+mean-zero function with `|G| ‖μ^{*k}‖₂² - 1` on the right, is derived here. W. T. Gowers,
+*Quasirandom groups*, Combin. Probab. Comput. 17(3):363–387, 2008, states the degree bound as
+Theorem 3.1 for `PSL₂(q)` and draws the quasirandomness consequences in Section 4,
+https://doi.org/10.1017/S0963548307008826. -/
 public theorem_wanted frobeniusDegreeBound_and_traceCriterion
     (p : ℕ) [Fact p.Prime] (hodd : Odd p) :
     Fintype.card SL(2, ZMod p) = p * (p ^ 2 - 1) ∧
