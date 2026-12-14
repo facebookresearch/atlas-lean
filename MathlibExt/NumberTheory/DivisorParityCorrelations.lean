@@ -39,7 +39,8 @@ second-moment bound along sixteenth powers and interpolation give cancellation a
 
 ## References
 
-* O. Klurman, A. P. Mangerel and J. Teräväinen, [*On Elliott's conjecture and applications*](https://arxiv.org/abs/2304.05344),
+* O. Klurman, A. P. Mangerel and J. Teräväinen, *On Elliott's conjecture and applications*,
+  arXiv:2304.05344,
   §2.1, Theorem 2.1, preprint p. 5 (a stronger result for prescribed sparse sets of primes).
 * UnsolvedMath Contributors, record UM-20000676, ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
@@ -382,13 +383,13 @@ $\frac1x \sum_{n \le x} (-1)^{\omega_P(n + h_1)} \cdots (-1)^{\omega_P(n + h_k)}
 where $\omega_P(n)$ is the number of primes of $P$ dividing $n$ (arXiv:2304.05344v2, Theorem 2.1,
 p. 5); they note that this settles the problem in a strong form (§2.1).
 
-Source: AimPL: Sarnak's conjecture, Problem 7.2, http://aimpl.org/sarnakconjecture/7/
+Source: AimPL: Sarnak's conjecture, Problem 7.2
 (remark: settled by the preprint arXiv:2304.05344 for suitable sets of primes); resolution: O.
 Klurman, A. P. Mangerel and J. Teräväinen, On Elliott's conjecture and applications, Proc. London
 Math. Soc. 133 (2026), arXiv:2304.05344, Theorem 2.1: for f(n) = (-1)^{ω_P(n)}, P a set of primes of
 relative density 0 in the primes with Σ_{p∈P} 1/p = ∞, and a_i h_j ≠ a_j h_i for i ≠ j, (1/x)
 Σ_{n≤x} f(a_1 n + h_1) ⋯ f(a_k n + h_k) → 0; Section 2.1 presents it as settling de la Rue's AIM
-Problem 7.2, and the AimPL remark cites the preprint, https://doi.org/10.1112/plms.70205.
+Problem 7.2, and the AimPL remark cites the preprint, DOI 10.1112/plms.70205.
 -/
 public theorem existsCoprimeSetWithVanishingCorrelations_holds :
     existsCoprimeSetWithVanishingCorrelations := by
