@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Convex.Function
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.LogLikelihoodRatio
 public import Mathlib.MeasureTheory.Measure.Prod
+public import MathlibExt.Probability.TotalVariationDistance
 
 /-!
 # Experiments and information cost functions
@@ -31,7 +32,7 @@ log-likelihood-ratio information costs.
 * `Experiment.BlackwellEquiv`: Blackwell equivalence, through the distributions of posteriors under
   the uniform prior.
 * `Experiment.prod`, `Experiment.dilute`: the product `μ ⊗ ν` and the dilution `α · μ`.
-* `Experiment.dist`: the pseudometric `d_N`.
+* `Experiment.dN`: the pseudometric `d_N`.
 * `SatisfiesAxioms`: Axioms 1–4 for a cost `C`.
 * `HasLLRRepresentation`: the representation `C μ = ∑ βᵢⱼ D_KL (μᵢ ‖ μⱼ)`.
 
@@ -110,8 +111,21 @@ Marginal Costs* (Section 2)][pomatto2023cost]. -/
 def llrLaw (μ : Experiment.{u} Θ) (i : Θ) : Measure (Θ → Θ → ℝ) :=
   (μ.law i).map fun s j k => μ.llr j k s
 
+instance (μ : Experiment.{u} Θ) (i : Θ) : IsProbabilityMeasure (μ.llrLaw i) := by
+  have hm : Measurable fun s j k => μ.llr j k s := by
+    rw [measurable_pi_iff]
+    intro j
+    rw [measurable_pi_iff]
+    intro k
+    exact measurable_llr _ _
+  exact (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).2 inferInstance
+
 /-- **Distribution of the signal under the uniform prior.** The average of the state
-distributions. -/
+distributions.
+
+Source: [L. Pomatto, P. Strack and O. Tamuz, *The Cost of Information: The Case of Constant
+Marginal Costs* (Section 2.1)][pomatto2023cost], which takes the uniform prior; the formula is
+derived here. -/
 def marginal [Fintype Θ] (μ : Experiment.{u} Θ) : Measure μ.S :=
   (Fintype.card Θ : ℝ≥0∞)⁻¹ • ∑ i, μ.law i
 
@@ -147,8 +161,9 @@ namespace Experiment
 `∫ f dπ_μ ≥ ∫ f dπ_ν` for every convex function `f` on the simplex of beliefs, where `π_μ` and
 `π_ν` are the distributions of posteriors under the uniform prior.
 
-A convex function on the simplex is bounded and continuous on its relative interior, which carries
-all of both distributions of posteriors, so these Bochner integrals are the usual ones.
+Derived here, not proved: a convex function on the simplex is bounded and continuous on its
+relative interior, which carries all of both distributions of posteriors, so these Bochner
+integrals are the usual ones.
 
 Source: [L. Pomatto, P. Strack and O. Tamuz, *The Cost of Information: The Case of Constant
 Marginal Costs* (Section 2.1)][pomatto2023cost]. -/
@@ -200,30 +215,20 @@ def dilute (α : ℝ) (hα : α ∈ Set.Icc (0 : ℝ) 1) (μ : Experiment.{u} Θ
     refine ⟨h1.imp id fun h => ?_, h2⟩
     exact (μ.absolutelyContinuous i j).map measurable_inl h
 
-end Experiment
-
-/-- **Total-variation distance.** `sup_A |P A - Q A|` over the measurable sets `A`, for two
-probability measures `P` and `Q`.
-
-Source: [L. Pomatto, P. Strack and O. Tamuz, *The Cost of Information: The Case of Constant
-Marginal Costs* (Section 2.1, footnote 11)][pomatto2023cost]. -/
-def tvDist {E : Type*} [MeasurableSpace E] (P Q : Measure E) : ℝ :=
-  ⨆ A : {A : Set E // MeasurableSet A}, |(P A.1).toReal - (Q A.1).toReal|
-
-namespace Experiment
-
 /-- **The pseudometric `d_N`.** For `N : ℕ`,
 
 `d_N μ ν = max_i d_tv (μ̄ᵢ, ν̄ᵢ) + max_i max_{α ∈ {0, …, N}^Θ} |Mᵢ^μ(α) - Mᵢ^ν(α)|`,
 
 where `μ̄ᵢ` is the law of the vector of log-likelihood ratios under the state `i`, `d_tv` is the
-total-variation distance and `Mᵢ^μ(α)` is the `α`-moment of the log-likelihood ratios. The maxima
-over the finite sets of states and of exponents are suprema in `ℝ`.
+total-variation distance `sup_A |μ̄ᵢ(A) - ν̄ᵢ(A)|` over the measurable sets `A`, here
+`totalVariationDist`, and `Mᵢ^μ(α)` is the `α`-moment of the log-likelihood ratios. The maxima over
+the finite sets of states and of exponents are suprema in `ℝ`.
 
 Source: [L. Pomatto, P. Strack and O. Tamuz, *The Cost of Information: The Case of Constant
-Marginal Costs* (Section 2.1)][pomatto2023cost]. -/
+Marginal Costs* (Section 2.1, including footnote 11)][pomatto2023cost]. -/
 def dN [Fintype Θ] [DecidableEq Θ] (N : ℕ) (μ ν : Experiment.{u} Θ) : ℝ :=
-  (⨆ i, tvDist (μ.llrLaw i) (ν.llrLaw i)) +
+  (⨆ i, MathlibExt.Probability.TotalVariationDistance.totalVariationDist
+      (μ.llrLaw i) (ν.llrLaw i)) +
     ⨆ i, ⨆ α : Θ → Fin (N + 1), |μ.moment i (fun k => α k) - ν.moment i (fun k => α k)|
 
 end Experiment
@@ -266,9 +271,9 @@ def UniformlyContinuousDN [Fintype Θ] [DecidableEq Θ] (N : ℕ) (C : Experimen
 /-- **Axioms 1–4.** The cost `C` is Blackwell invariant, additive, linear in dilutions and, for
 some `N ≥ 1`, uniformly continuous for `d_N`.
 
-The class `𝓔` is closed under products and dilutions, since the log-likelihood ratios of a product
-are the sums of those of the factors and those of a dilution are the original ones, so the axioms
-only involve the values of `C` on `𝓔`.
+Derived here, not proved: the class `𝓔` is closed under products and dilutions, since the
+log-likelihood ratios of a product are the sums of those of the factors and those of a dilution are
+the original ones, so the axioms only involve the values of `C` on `𝓔`.
 
 Source: [L. Pomatto, P. Strack and O. Tamuz, *The Cost of Information: The Case of Constant
 Marginal Costs* (Section 2.1)][pomatto2023cost]. -/

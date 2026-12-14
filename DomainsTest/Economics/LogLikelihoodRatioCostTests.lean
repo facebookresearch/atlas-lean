@@ -103,14 +103,10 @@ theorem dilute_law_old {Θ : Type*} (μ : Experiment Θ) (α : ℝ) (hα : α �
     Measure.dirac_apply' _ hs.inl_image, Set.preimage_image_eq _ Sum.inl_injective]
   simp
 
-/-- The total-variation distance of a measure from itself is zero. -/
-theorem tvDist_self {E : Type*} [MeasurableSpace E] (P : Measure E) : tvDist P P = 0 := by
-  simp [tvDist]
-
 /-- An experiment is at distance zero from itself. -/
 theorem dN_self {Θ : Type*} [Fintype Θ] [DecidableEq Θ] (N : ℕ) (μ : Experiment Θ) :
     Experiment.dN N μ μ = 0 := by
-  simp [Experiment.dN, tvDist_self]
+  simp [Experiment.dN, MathlibExt.Probability.TotalVariationDistance.totalVariationDist_self]
 
 /-- Blackwell equivalence is reflexive. -/
 theorem blackwellEquiv_refl {Θ : Type*} [Fintype Θ] (μ : Experiment Θ) : μ.BlackwellEquiv μ :=
