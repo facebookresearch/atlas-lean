@@ -9,7 +9,7 @@ Prerequisite still to attach: a Mathlib-credited page for the identity principle
 
 ## Proof depends on
 
-- [Coefficient growth from the radius of disc continuation](coeff-growth-disc-continuation.md)
+- [Coefficient growth from the radius of disc continuation](exponential-growth-formula-disc.md)
 - [Pringsheim's theorem for nonnegative Taylor coefficients](pringsheim.md)
 
 ## Sources
