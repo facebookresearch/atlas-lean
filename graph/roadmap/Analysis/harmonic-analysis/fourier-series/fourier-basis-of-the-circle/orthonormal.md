@@ -7,4 +7,3 @@ $$\int_G\overline{e_j(x)}\,e_k(x)\,dm(x)=\begin{cases}1& j=k,\\0& j\ne k.\end{ca
 ## Sources
 
 - The mathlib Community, [`orthonormal_fourier`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/AddCircle.lean#L270), for the stated formulation.
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.

@@ -5,4 +5,3 @@ For $T>0$, give the circle $G=\mathbb R/T\mathbb Z$ its translation-invariant pr
 ## Sources
 
 - The mathlib Community, [`fourierBasis`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/AddCircle.lean#L409), for the stated formulation.
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
