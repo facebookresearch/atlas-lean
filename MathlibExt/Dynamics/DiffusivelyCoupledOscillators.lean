@@ -113,7 +113,8 @@ private theorem sync_static {m N : ℕ} {ι : Type*} [DecidableEq ι] [Fintype �
   rw [← Finset.sum_smul, laplacian_row_sum_eq_zero end₁ end₂ w i, zero_smul, smul_zero,
     sub_zero]
 
-/-- Synchronized curves solve the coupled system iff the profile solves the single field. -/
+/-- For at least two oscillators (`2 ≤ N`), synchronized curves solve the coupled system iff the
+profile solves the single-oscillator field. -/
 private theorem sync_dynamic {m N : ℕ} {ι : Type*} [DecidableEq ι] [Fintype ι]
     (hN : 2 ≤ N)
     (end₁ end₂ : ι → Fin N) (w : ι → ℝ) (σ : ℝ)
@@ -126,7 +127,8 @@ private theorem sync_dynamic {m N : ℕ} {ι : Type*} [DecidableEq ι] [Fintype 
   rw [sync_static end₁ end₂ w σ f H (s t), hasDerivWithinAt_pi]
   exact ⟨fun h => h ⟨0, by omega⟩, fun h _ => h⟩
 
-/-- The derivative of the coupled field at a synchronous state is the linearized field. -/
+/-- For smooth `f` and `H`, the derivative of the coupled field at a synchronous state is the
+linearized field. -/
 private theorem fderiv_coupledField_sync {m N : ℕ} {ι : Type*} [DecidableEq ι] [Fintype ι]
     (end₁ end₂ : ι → Fin N) (w : ι → ℝ) (σ : ℝ)
     (f H : (Fin m → ℝ) → (Fin m → ℝ))
@@ -447,8 +449,9 @@ private theorem proj_comm_of_eigenvector {m N : ℕ} {ι : Type*} [DecidableEq �
   rw [hsplit, hdouble2, ← hDf_a]
 
 open scoped RealInnerProductSpace in
-/-- The Laplacian has a complete orthonormal eigenbasis containing the normalized constants,
-along which projection commutes with the linearized and modal fields. -/
+/-- For `2 ≤ N` and nonnegative weights, the Laplacian has an orthonormal eigenbasis containing
+`N^{-1/2} 1` with eigenvalue zero, whose other vectors have coordinate sum zero, whose eigenvalues
+are all nonnegative, and along which projection commutes with the linearized and modal fields. -/
 private theorem eigenbasis_exists {m N : ℕ} {ι : Type*} [DecidableEq ι] [Fintype ι]
     (hN : 2 ≤ N) (end₁ end₂ : ι → Fin N) (w : ι → ℝ) (hw : 0 ≤ w) (σ : ℝ)
     (f H : (Fin m → ℝ) → (Fin m → ℝ)) :
