@@ -12,11 +12,7 @@ is finite. Equivalently, the essential minimum $\mu^{\mathrm{ess}}_{\hat{h}}(C)$
 
 ## Expansion
 
-Ullmo's proof derives a contradiction from assuming $\mu^{\mathrm{ess}}_{\hat{h}}(C) = 0$ by comparing equidistribution limits on $C^g$ and $J_C$ via the sum morphism (Ullmo 1998, §3 and §4). A complete expansion requires:
-
-- constructing from a generic sequence of small points on $C$ a generic sequence of small points on $C^g$ mapping onto $J_C$ under the sum morphism $\phi \colon C^g \to J_C$, $(x_1, \dots, x_g) \mapsto \sum_{i=1}^g j_{D_0}(x_i)$ (Ullmo 1998, §3, Proposition 3.1);
-- applying Szpiro–Ullmo–Zhang equidistribution simultaneously to $C^g$ (with the product measure $\mu_C^{\otimes g}$) and to $J_C$ (with its normalized Haar measure $\mu_{J_C}$);
-- proving that $\phi^*(\mu_{J_C})$ does not coincide with $\mu_C^{\otimes g}$ when $g \ge 2$ by comparing the ramification locus of $\phi$ with the strictly positive Arakelov form $\mu_C$ (Ullmo 1998, §4, Lemme 4.4 and the proof of Théorème 1.1; Zhang 1998 later introduced the difference map $Y^m \to A^{m-1}$ for general subvarieties of abelian varieties).
+The remaining proof inputs are the reduction to the prescribed degree-one class and height normalization of Ullmo, §2, Zhang's Corollary 5.7 cited in §3 for the initial small-point sequence, the cited height-comparison and fibre results and admissible-metric approximation named in the new pages, and the Haar equidistribution and conditional change-of-variables comparison of §4, Lemmas 4.2–4.4.
 
 ## Depends on
 
@@ -30,6 +26,10 @@ Ullmo's proof derives a contradiction from assuming $\mu^{\mathrm{ess}}_{\hat{h}
 - [Szpiro–Ullmo–Zhang arithmetic equidistribution theorem](szpiro-ullmo-zhang-equidistribution.md)
 - [Arakelov $(1,1)$-form and Arakelov–Green function](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md)
 - [Zhang's theorem on successive minima](../neron-tate-heights-and-faltings-theory/zhang-theorem-on-successive-minima.md)
+- [Generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md)
+- [Equidistribution of small points on a Cartesian power of a curve](ullmo-equidistribution-on-cartesian-power.md)
+- [The sum map fails the pullback Haar measure identity](ullmo-sum-map-pullback-measure-inequality.md)
+- Ullmo, §4, Lemmas 4.2–4.4: Haar equidistribution of the sums, equality of integrals under the hypothetical small-point sequence, and the conditional pullback identity with the factor $g!$.
 
 ## Sources
 
