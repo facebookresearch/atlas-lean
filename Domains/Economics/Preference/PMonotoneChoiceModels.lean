@@ -538,8 +538,9 @@ frequencies $f(A, a) \ge 0$ of facing $A$ and choosing $a$, with total $1$.
   $\rho_A(a) = (1 - \mu_A)\,\mu_A^{k_A(a)}$ if $k_A(a) < |A| - 1$ and
   $\rho_A(a) = \mu_A^{|A| - 1}$ otherwise, with $0^0 = 1$. Then $f$ is $P$-monotone.
 
-Source claims: the source states $P$-monotonicity also for random utility models, and the same
-for choice-control models.
+Source claims: Proposition 1 states that "$f_{\mathrm{RUM}}$, $f_{\mathrm{TM}}$, and
+$f_{\mathrm{CCM}}$ satisfy $P$-monotonicity" (p. 1290), where these are the collections generated
+by random utility models, tremble models and choice-control models.
 
 Source: [J. Apesteguia and M. A. Ballester, *A Measure of Rationality and Welfare* (Section IV,
 pp. 1288–1291, Proposition 1)][apesteguia2015measure], stated there for positive utilities and
