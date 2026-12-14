@@ -71,8 +71,10 @@ theory.
 - The mathlib Community, *mathlib4* at revision 56a005855ea17e0b0958f73ec801ae140b0a1679, for the open
   mapping theorem used in item 1: `MonoidHom.isOpenMap_of_sigmaCompact`,
   https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Topology/Algebra/Group/OpenMapping.lean#L114-L117.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>) states items 1 to 3 for the reciprocal map, with the
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, states items 1 to 3 for the reciprocal map, with the
   inverse of the Frobenius elements, as `GlobalTheory.Published.GlobalArtinReciprocity` (the structure
   `GlobalTheory.HeckeGal.IsGlobalArtin`), and proves it for the inverse of its arithmetic Artin map in
   `CompanionTheory.FamInh.isGlobalArtin_inv`.

@@ -1,0 +1,13 @@
+# Register automata on data words (part-02) (part 14 of 14)
+
+- [Exact closed form of `splitSupportBound`](split-support-bound-eq-sum.md)
+- [Nested Reg Exponent](nested-reg-exponent.md)
+- [Nested Width Exponent](nested-width-exponent.md)
+- [Nested State Exponent](nested-state-exponent.md)
+- [Nested Reg Exponent eq](nested-reg-exponent-eq.md)
+- [Nested Width Exponent eq](nested-width-exponent-eq.md)
+- [Nested State Exponent eq](nested-state-exponent-eq.md)
+- [Singly exponential register bound for nested-equality determinization](nested-det-register-bound-le-singly-exp.md)
+- [Singly exponential per-word width bound for universal URAs over nested equality atoms](nested-universal-bound-num-le-singly-exp.md)
+- [Doubly exponential control-state bound for nested-equality determinization](nested-det-state-bound-le-doubly-exp.md)
+- [Determinization over nested equality atoms with singly exponential registers and doubly exponential states](exists-singly-exp-dra-nested-eq.md)

@@ -63,8 +63,13 @@ check_migrated_subjects() {
   done
 }
 
+check_wanted_modules() {
+  PYTHONDONTWRITEBYTECODE=1 python3 scripts/checks/check_wanted_modules.py
+}
+
 status=0
 check_migrated_subjects || status=1
+check_wanted_modules || status=1
 check_build_surface || status=1
 check_declared_libraries || status=1
 check_no_symlinks || status=1
