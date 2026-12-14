@@ -1,6 +1,6 @@
 # The utilization law
 
-For a resource observed over an interval with $C > 0$ completions, the [operational quantities](operational-quantities-of-an-observation-interval.md) satisfy $U = XS$: the utilization of a resource is the product of its throughput and its average service requirement, since $B/T = (C/T)(B/C)$. For a resource $k$ of a larger system, with system throughput $X$ and service demand $D_k$, likewise $U_k = X_k S_k = X D_k$. For example, a disk serving $40$ requests per second, each requiring $0.0225$ seconds of service, has utilization $0.9$.
+For a resource observed over an interval with $C > 0$ completions, the [operational quantities](operational-quantities-of-an-observation-interval.md) satisfy $U = XS$: the utilization of a resource is the product of its throughput and its average service requirement, since $B/T = (C/T)(B/C)$. For a resource $k$ of a larger system, likewise $U_k = X_k S_k$ when its completion count $C_k$ is positive, and $U_k = X D_k$ when the system completion count $C$ is positive, where $X$ is the system throughput and $D_k$ the service demand. For example, a disk serving $40$ requests per second, each requiring $0.0225$ seconds of service, has utilization $0.9$.
 
 ## Depends on
 
