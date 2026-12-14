@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Computability.Encoding
 public import Mathlib.Data.Num.Lemmas
+public import CSLibExt.Computability.Complexity.Karp.SubsetSumDigits
 public import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import Mathlib.Tactic.Ring
 
@@ -25,18 +26,7 @@ strips the high zero bits, giving Mathlib's `encodeNat` of the value.
 namespace Cslib.Complexity.PolynomialEncoding.Fueled
 
 export MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
-
-/-- The empty list has value `0`.
-
-Source: derived here. -/
-@[simp] theorem bitsVal_nil : bitsVal [] = 0 := rfl
-
-/-- The first bit is the least significant: the value of `b :: l` is `b + 2 * value l`.
-
-Source: derived here. -/
-@[simp] theorem bitsVal_cons (b : Bool) (l : List Bool) :
-    bitsVal (b :: l) = b.toNat + 2 * bitsVal l := by
-  cases b <;> simp [bitsVal, add_comm]
+export Cslib.Complexity.Karp.EmitSS (bitsVal_nil bitsVal_cons)
 
 /-- A canonical numeral: empty or ending in a set bit.
 
