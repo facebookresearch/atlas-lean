@@ -25,7 +25,9 @@ critical speed.
 Source: R. Zhang and S. Liu, "Wave propagation for a discrete diffusive vaccination epidemic model
 with bilinear incidence", *Journal of Applied Analysis & Computation* 13(2) (2023), 715–733,
 https://doi.org/10.11948/20220040. Preprint: arXiv:2203.08369v1, Sections 2–5, especially Lemma 2.1,
-Section 3, Lemmas 4.1–4.3, and Theorem 5.1, https://doi.org/10.48550/arXiv.2203.08369.
+Section 3, Lemmas 4.1–4.3, and Theorem 5.1, https://doi.org/10.48550/arXiv.2203.08369. The statement
+below follows the arXiv version's unit motilities for susceptible and vaccinated individuals; the
+published version generalizes these and the infective motility to three positive coefficients.
 -/
 
 @[expose] public section
@@ -76,7 +78,7 @@ noncomputable def Params.diseaseFreeV (P : Params) : ℝ :=
   P.Λ * P.α / ((P.α + P.μ) * (P.γ₁ + P.μ))
 
 /-- The basic reproduction number `R₀ = (β₁ S₀ + β₂ V₀) / (γ + μ)`, equation (2.2) of
-Zhang and Liu. -/
+Zhang and Liu's arXiv v1 preprint. -/
 noncomputable def Params.reproductionNumber (P : Params) : ℝ :=
   (P.β₁ * P.diseaseFreeS + P.β₂ * P.diseaseFreeV) / (P.γ + P.μ)
 
@@ -85,29 +87,30 @@ def latticeLaplacian (f : ℝ → ℝ) (ξ : ℝ) : ℝ := f (ξ + 1) - 2 * f ξ
 
 /-- The characteristic function
 `Δ(r,c) = d(e^r + e⁻ʳ - 2) - cr + β₁S₀ + β₂V₀ - (γ + μ)` from equation (2.9) of
-Zhang and Liu. -/
+Zhang and Liu's arXiv v1 preprint. -/
 noncomputable def Params.characteristic (P : Params) (r c : ℝ) : ℝ :=
   P.d * (Real.exp r + Real.exp (-r) - 2) - c * r +
     P.β₁ * P.diseaseFreeS + P.β₂ * P.diseaseFreeV - (P.γ + P.μ)
 
 /-- A positive endemic equilibrium of the spatially homogeneous SVIR system (2.1), satisfying
-equations (2.3) of Zhang and Liu. -/
+equations (2.3) of Zhang and Liu's arXiv v1 preprint. -/
 def Params.IsEndemicEquilibrium (P : Params) (E : State) : Prop :=
   0 < E.S ∧ 0 < E.V ∧ 0 < E.I ∧
     P.Λ - P.β₁ * E.S * E.I - (P.α + P.μ) * E.S = 0 ∧
     P.α * E.S - P.β₂ * E.V * E.I - (P.γ₁ + P.μ) * E.V = 0 ∧
     P.β₁ * E.S * E.I + P.β₂ * E.V * E.I - (P.γ + P.μ) * E.I = 0
 
-/-- A traveling-wave profile with positive speed `c` for the lattice SVIR system (1.3).
-At every profile coordinate `ξ`, the functions `S'`, `V'`, and `I'` are the derivatives of `S`,
-`V`, and `I`, and the profiles satisfy (2.4):
+/-- A traveling-wave profile with positive speed `c` for the lattice SVIR system (1.3) in
+Zhang and Liu's arXiv v1 preprint. At every profile coordinate `ξ`, the functions `S'`, `V'`,
+and `I'` are the derivatives of `S`, `V`, and `I`, and the profiles satisfy (2.4) there:
 `c S' = L S + Λ - β₁ S I - (α + μ) S`,
 `c V' = L V + α S - β₂ V I - (γ₁ + μ) V`, and
 `c I' = d L I + β₁ S I + β₂ V I - (γ + μ) I`, where
 `L f(ξ) = f(ξ + 1) - 2 f(ξ) + f(ξ - 1)`.
-Everywhere `0 < S < S₀`, `0 < V < V₀`, and `0 < I`. As `ξ → -∞`, `(S, V, I)` tends to
-`(S₀, V₀, 0)`; as `ξ → +∞`, it tends to the endemic equilibrium `E = (S∗, V∗, I∗)`.
-The infectious profile is bounded above, and for some `ε > 0`, eventually `ε ≤ I`. -/
+Everywhere `S` and `V` are positive and strictly below the disease-free values `S₀` and `V₀`,
+and `I` is positive. As `ξ → -∞`, `(S, V, I)` tends to `(S₀, V₀, 0)`; as `ξ → +∞`, it
+tends to the state `E = (S∗, V∗, I∗)`. The infectious profile is bounded above, and for some
+`ε > 0`, eventually `ε ≤ I`. -/
 def Params.IsTravelingWave (P : Params) (c : ℝ) (E : State)
     (S V I S' V' I' : ℝ → ℝ) : Prop :=
   0 < c ∧
@@ -128,16 +131,18 @@ def Params.IsTravelingWave (P : Params) (c : ℝ) (E : State)
   ∃ ε : ℝ, 0 < ε ∧ ∀ᶠ ξ in atTop, ε ≤ I ξ
 
 /-- **Traveling waves of the lattice SVIR model with bilinear incidence.** For positive biological
-parameters with `R₀ > 1`, there is a critical speed `c∗ > 0` characterized by a positive double
-root `r∗` of the characteristic function. For every `c > c∗`, the lattice system has a traveling
+parameters with basic reproduction number `R₀ > 1`, there is a critical speed `c∗ > 0`
+characterized by a positive double root `r∗` of the characteristic function. For every
+`c > c∗`, the lattice system has a traveling
 wave from the disease-free equilibrium to a positive endemic equilibrium. Its susceptible and
 vaccinated profiles are positive and stay strictly below their disease-free values; its infectious
 profile is positive, bounded, and uniformly persistent at `+∞`.
 
 Source: R. Zhang and S. Liu, "Wave propagation for a discrete diffusive vaccination epidemic model
-with bilinear incidence", *Journal of Applied Analysis & Computation* 13(2) (2023), 715–733,
-https://doi.org/10.11948/20220040; arXiv:2203.08369v1, Lemma 2.1, Section 3,
-Lemmas 4.1–4.3, and Theorem 5.1, https://doi.org/10.48550/arXiv.2203.08369. -/
+with bilinear incidence", arXiv:2203.08369v1, Lemma 2.1, Section 3, Lemmas 4.1–4.3 and Theorem 5.1,
+https://doi.org/10.48550/arXiv.2203.08369. Published in *Journal of Applied Analysis & Computation*
+13(2) (2023), 715–733, https://doi.org/10.11948/20220040; the published result's three positive
+motility coefficients specialize here to `d₁ = d₂ = 1` and `d₃ = d`. -/
 public theorem_wanted exists_travelingWave (P : Params) (hP : P.Admissible)
     (hR₀ : 1 < P.reproductionNumber) :
     ∃ cStar rStar : ℝ, 0 < cStar ∧ 0 < rStar ∧
