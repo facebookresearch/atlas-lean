@@ -8,25 +8,23 @@ $$
 \forall x_1\cdots x_n,\quad p(x_1,\ldots,x_n)\leftrightarrow E_1\vee\cdots\vee E_m.
 $$
 
-A predicate with no defining clause is completed by $\forall\vec x,\neg p(\vec x)$. Clark's completion $\operatorname{comp}(P)$ consists of these completed definitions together with Clark's equality theory.
+A predicate with no defining clause is completed by $\forall\vec x,\neg p(\vec x)$. Clark's completion $\operatorname{comp}(P)$ consists of these completed definitions together with Clark's equality theory. Here that equality theory is the theory of syntactic identity in the Herbrand term algebra: two ground terms are equal exactly when they are the same term.
 
 **Theorem.** $M$ is a model of $\operatorname{comp}(P)$ if and only if there is a stable extension $E$ of $\mathrm{AF}_{\mathrm{ff}}(P)$ such that
 
 $$
-M\cup\neg C_M=\{k:(K,k)\in E\text{ for some }K\}.
+M\cup\neg C_M=\{\ell:(K,\ell)\in E\text{ for some }K\}.
 $$
 
 ## Depends on
 
 - [Logic programs as argumentation under negation as finite failure](arguments-from-logic-programs-under-finite-failure.md)
 - [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
-- [Clark completion of a normal program](../../../Logic/propositional-logic/logic-programs/clark-completion-of-a-normal-program.md)
 
 ## Proof depends on
 
 - [Logic programs as argumentation under negation as finite failure](arguments-from-logic-programs-under-finite-failure.md)
 - [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
-- [Clark completion of a normal program](../../../Logic/propositional-logic/logic-programs/clark-completion-of-a-normal-program.md)
 
 ## Proof outline
 
@@ -34,4 +32,4 @@ Given a completion model $M$, take the arguments whose conclusions and bodies ar
 
 ## Sources
 
-- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.2, Theorem 55 and its proof, pp. 345–346, and Appendix C, pp. 354–355 (Clark's completion).
+- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.2, Theorem 55 and its proof, pp. 345–346, and Appendix C, pp. 354–355 (the first-order Clark completion, including Clark's equality theory).

@@ -5,7 +5,7 @@ Under negation as finite failure, each ground clause itself supplies an argument
 Let $P$ be a finite first-order normal logic program. For a ground clause $C\in G_P$, write $\mathrm{head}(C)$ for its head and $\mathrm{body}(C)$ for its finite set of body literals. Define
 
 $$
-\mathrm{AR}_{\mathrm{ff}}
+\mathrm{AR}_{\mathrm{ff}}(P)
  = \{(\mathrm{body}(C),\mathrm{head}(C)):C\in G_P\}
    \cup \{(\{\neg k\},\neg k):k\text{ is a ground atom}\}.
 $$

@@ -5,7 +5,7 @@ The well-founded semantics of a finite first-order normal logic program agrees w
 **Theorem.** Let $P$ be a finite first-order normal logic program, let $\mathrm{WFM}_P$ be its well-founded model, and let $\mathrm{GE}$ be the grounded extension of $\mathrm{AF}_{\mathrm{pif}}(P)$. Then
 
 $$
-\mathrm{WFM}_P=\{h:(K,h)\in\mathrm{GE}\text{ for some support }K\}.
+\mathrm{WFM}_P=\{\ell:(K,\ell)\in\mathrm{GE}\text{ for some }K\}.
 $$
 
 ## Depends on

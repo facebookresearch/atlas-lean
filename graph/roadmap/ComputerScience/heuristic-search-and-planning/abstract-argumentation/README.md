@@ -10,6 +10,7 @@ Abstract argumentation frameworks and their preferred, stable and grounded exten
 - [Unfounded sets and the well-founded model of a logic program](unfounded-sets-and-the-well-founded-model.md)
 - [The well-founded model corresponds to the grounded extension](well-founded-model-corresponds-to-grounded-extension.md)
 - [Definite logic programs represent partial recursive functions](definite-logic-programs-represent-partial-recursive-functions.md)
+- [A definite logic program can have an undecidable argument set](argument-set-of-a-definite-logic-program-can-be-undecidable.md)
 - [Argumentation semantics of logic programs are incomputable in general](argumentation-semantics-of-logic-programs-are-incomputable.md)
 - [Logic programs as argumentation under negation as finite failure](arguments-from-logic-programs-under-finite-failure.md)
 - [Models of Clark's completion correspond to stable extensions under finite failure](clark-completion-models-correspond-to-stable-extensions.md)

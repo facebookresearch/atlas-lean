@@ -7,13 +7,13 @@ A normal logic program generates arguments whose assumptions are the negative li
 **Argumentation framework.** Write $h^*$ for the complementary literal of a ground literal $h$. The argumentation framework for negation as possibly infinite failure is
 
 $$
-\mathrm{AF}_{\mathrm{pif}}(P)=(\mathrm{AR}_{\mathrm{pif}},\mathit{attacks}),
+\mathrm{AF}_{\mathrm{pif}}(P)=(\mathrm{AR}_{\mathrm{pif}}(P),\mathit{attacks}),
 $$
 
 where
 
 $$
-\mathrm{AR}_{\mathrm{pif}}
+\mathrm{AR}_{\mathrm{pif}}(P)
  = \{(K,k):K\text{ supports }k\}
    \cup \{(\{\neg k\},\neg k):k\text{ is a ground atom}\},
 $$
@@ -23,7 +23,6 @@ and $(K,h)$ attacks $(K',h')$ exactly when $h^*\in K'$. The argument $(\{\neg k\
 ## Depends on
 
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
-- [Answer sets of normal programs with function symbols](../../databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/answer-sets-of-normal-programs.md)
 
 ## Proof depends on
 
