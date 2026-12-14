@@ -13,7 +13,6 @@ $$
 ## Depends on
 
 - [Total curvature by inscribed polygonal lines](polygonal-total-curvature.md)
-- [Total curvature of a smooth periodic space curve](../../differential-geometry/curves-and-surfaces/plane-and-space-curves/f-ry-milnor-theorem/total-curvature.md)
 - [Length of a continuously differentiable curve](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 - [Real three-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
 

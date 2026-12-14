@@ -1,6 +1,6 @@
 # Total curvature by inscribed polygonal lines
 
-Let $\ell\geq 0$ and let $\gamma:[0,\ell]\to\mathbb R^3$ be a curve. Its **total curvature**, denoted $\operatorname{TotCurv}\gamma$, is the supremum of the sums of exterior angles of polygonal lines inscribed in $\gamma$. The vertices of an inscribed polygonal line are sampled in parameter order; its exterior angles measure changes between consecutive nonzero forward edges.
+Let $\ell\geq 0$ and let $\gamma:[0,\ell]\to\mathbb R^3$ be a curve. Its **total curvature**, denoted $\operatorname{TotCurv}\gamma$, is the supremum of the sums of exterior angles of polygonal lines inscribed in $\gamma$.
 
 ## Depends on
 

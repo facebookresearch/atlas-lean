@@ -13,7 +13,6 @@ $$
 ## Depends on
 
 - [Convex surfaces in Euclidean three-space](convex-surface.md)
-- [Convex bodies: the compact case](../convex-bodies/hyperplane-slicing-problem/is-convex-body.md)
 - [Total curvature by inscribed polygonal lines](polygonal-total-curvature.md)
 - [Induced length distance](../../metric-geometry/geodesics-in-metric-spaces/induced-length-metric-and-length-spaces/induced-length-edist.md)
 - [A distance-realising segment in a metric space](../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-segment.md)
