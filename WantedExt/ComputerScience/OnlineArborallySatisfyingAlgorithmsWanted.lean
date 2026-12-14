@@ -17,16 +17,15 @@ public import Mathlib.Data.Finset.Image
 public import Mathlib.Data.Finset.Range
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Fin
+public import WantedExt.ComputerScience.IndependentRectangleBoundWanted
 
 @[expose] public section
 
 set_option autoImplicit false
 
-namespace WantedExt.ComputerScience.OnlineArborallySatisfyingAlgorithmsWanted
+open Cslib.Algorithms.Lean.BinarySearchTree.AccessModel (pointSetReal)
 
-noncomputable def pointSetReal {n : ℕ} (requests : List (Fin n)) : Finset (ℝ × ℝ) :=
-  Finset.univ.image fun i : Fin requests.length =>
-    (((requests[i].val : ℝ) + 1, (i.val : ℝ) + 1))
+namespace WantedExt.ComputerScience.OnlineArborallySatisfyingAlgorithmsWanted
 
 noncomputable def addedUpTo {n : ℕ} (next : List (Fin n) → Finset (ℝ × ℝ))
     (requests : List (Fin n)) (t : ℕ) : Finset (ℝ × ℝ) :=
