@@ -1,6 +1,6 @@
 # Forgetful morphism from Quot to coherent sheaves
 
-**Definition.** Let $S$ be a scheme, let $f \colon X \to B$ be a finitely presented separated morphism of algebraic spaces over $S$, and let $\mathcal F$ be a quasi-coherent $\mathcal O_X$-module. Let $\mathit{Quot}_{\mathcal F/X/B}$ be the associated [Stack In Groupoids](../../not-yet-classified/fppf-stacks/stack-in-groupoids.md) over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$ for [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md), and let $\mathcal C oh_{X/B}$ be the stack of coherent sheaves relative to $X \to B$.
+**Definition.** Let $S$ be a scheme, let $f \colon X \to B$ be a finitely presented separated morphism of algebraic spaces over $S$, and let $\mathcal F$ be a quasi-coherent $\mathcal O_X$-module. Let $\mathit{Quot}_{\mathcal F/X/B}$ be the associated [stack in groupoids](../../not-yet-classified/fppf-stacks/stack-in-groupoids.md) over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$ for the [fppf topology](../../grothendieck-topologies/fppf-topology-on-schemes.md), and let $\mathcal C oh_{X/B}$ be the stack of coherent sheaves relative to $X \to B$.
 
 Define the forgetful $1$-morphism of stacks in groupoids on $(\mathrm{Sch}/S)_{\mathrm{fppf}}$
 

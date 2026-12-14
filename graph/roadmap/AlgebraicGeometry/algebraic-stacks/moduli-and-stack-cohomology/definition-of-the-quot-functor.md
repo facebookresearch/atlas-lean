@@ -1,6 +1,6 @@
 # Definition of the Quot functor
 
-**Definition.** Let $S$ be a scheme, let $f \colon X \to B$ be a finitely presented morphism of [Algebraic space as an fppf sheaf with étale presentation](../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md)s over $S$, and let $\mathcal F$ be a quasi-coherent $\mathcal O_X$-module. For a scheme $T$ with a morphism $h \colon T \to B$, put $X_T = X \times_{B,h} T$ and let $\mathcal F_T$ be the pullback of $\mathcal F$ to $X_T$.
+**Definition.** Let $S$ be a scheme, let $f \colon X \to B$ be a finitely presented morphism of [algebraic spaces](../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md) over $S$, and let $\mathcal F$ be a quasi-coherent $\mathcal O_X$-module. For a scheme $T$ with a morphism $h \colon T \to B$, put $X_T = X \times_{B,h} T$ and let $\mathcal F_T$ be the pullback of $\mathcal F$ to $X_T$.
 
 The functor
 
@@ -8,7 +8,7 @@ $$
 \mathrm{Quot}_{\mathcal F/X/B} \colon (\mathrm{Sch}/B)^{\mathrm{op}} \longrightarrow \mathrm{Set}
 $$
 
-assigns to $T$ the set of quotients $\mathcal F_T \twoheadrightarrow \mathcal Q$ (identified when they have the same kernel, as in Situation Tag 082O), where $\mathcal Q$ is a quasi-coherent $\mathcal O_{X_T}$-module of [Finite presentation of a module](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md), flat over $T$, with scheme-theoretic support proper over $T$. Pullback of quotients defines the maps of this functor.
+assigns to $T$ the set of quotients $\mathcal F_T \twoheadrightarrow \mathcal Q$ (two quotients are identified when they have the same kernel), where $\mathcal Q$ is a quasi-coherent $\mathcal O_{X_T}$-module [of finite presentation](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md), flat over $T$, with scheme-theoretic support proper over $T$. Pullback of quotients defines the maps of this functor.
 
 Viewed as a functor on $(\mathrm{Sch}/S)^{\mathrm{op}}$, its elements over $T$ are pairs $(h,\mathcal Q)$ consisting of a morphism $h \colon T \to B$ and such a quotient $\mathcal F_T \twoheadrightarrow \mathcal Q$ on $X \times_{B,h} T$, endowed with the morphism to $B$ sending $(h,\mathcal Q)$ to $h$.
 

@@ -6,9 +6,9 @@ $$
 \Phi \colon \mathit{Quot}_{\mathcal F/X/B} \longrightarrow \mathcal C oh_{X/B}
 $$
 
-of [Stack In Groupoids](../../not-yet-classified/fppf-stacks/stack-in-groupoids.md) is representable by algebraic spaces.
+of [stacks in groupoids](../../not-yet-classified/fppf-stacks/stack-in-groupoids.md) is representable by algebraic spaces.
 
-More precisely, fix an $S$-scheme $T$ and an object $(h,\mathcal G)$ of $\mathcal C oh_{X/B}(T)$, with $h \colon T \to B$ and $\mathcal G$ a quasi-coherent $\mathcal O_{X_T}$-module of [Finite presentation of a module](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md) on $X_T = X \times_{B,h} T$, flat over $T$, with scheme-theoretic support proper over $T$. Write $\mathcal F_T$ for the pullback of $\mathcal F$. The [Two-fiber products of stacks in groupoids](../fibered-categories-and-stacks/two-fiber-products-of-stacks-in-groupoids.md) $\mathcal Z$ of $\Phi$ over $(h,\mathcal G)$ is representable by an open subspace of the algebraic space $\mathit{Hom}(\mathcal F_T,\mathcal G)$ representing the functor $T' \mapsto \operatorname{Hom}_{\mathcal O_{X_{T'}}}(\mathcal F_{T'},\mathcal G_{T'})$ on $\mathrm{Sch}/T$, namely the open subfunctor of surjections $\mathcal F_{T'} \twoheadrightarrow \mathcal G_{T'}$.
+More precisely, fix an $S$-scheme $T$ and an object $(h,\mathcal G)$ of $\mathcal C oh_{X/B}(T)$, with $h \colon T \to B$ and $\mathcal G$ a quasi-coherent $\mathcal O_{X_T}$-module [of finite presentation](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md) on $X_T = X \times_{B,h} T$, flat over $T$, with scheme-theoretic support proper over $T$. Write $\mathcal F_T$ for the pullback of $\mathcal F$. The [2-fibre product](../fibered-categories-and-stacks/two-fiber-products-of-stacks-in-groupoids.md) $\mathcal Z$ of $\Phi$ over $(h,\mathcal G)$ is representable by an open subspace of the algebraic space $\mathit{Hom}(\mathcal F_T,\mathcal G)$ representing the functor $T' \mapsto \operatorname{Hom}_{\mathcal O_{X_{T'}}}(\mathcal F_{T'},\mathcal G_{T'})$ on $\mathrm{Sch}/T$, namely the open subfunctor of surjections $\mathcal F_{T'} \twoheadrightarrow \mathcal G_{T'}$.
 
 ## Depends on
 

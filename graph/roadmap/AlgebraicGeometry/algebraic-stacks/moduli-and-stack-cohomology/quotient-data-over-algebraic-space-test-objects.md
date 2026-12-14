@@ -1,6 +1,6 @@
 # Quotient data over algebraic-space test objects
 
-**Lemma.** Let $S$ be a scheme, let $f \colon X \to B$ be a finitely presented morphism of algebraic spaces over $S$, and let $\mathcal F$ be a quasi-coherent $\mathcal O_X$-module. Regard $\mathrm{Quot}_{\mathcal F/X/B}$ as a sheaf for [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md) on $\mathrm{Sch}/S$. For any algebraic space $T$ over $S$,
+**Lemma.** Let $S$ be a scheme, let $f \colon X \to B$ be a finitely presented morphism of algebraic spaces over $S$, and let $\mathcal F$ be a quasi-coherent $\mathcal O_X$-module. Regard $\mathrm{Quot}_{\mathcal F/X/B}$ as a sheaf for the [fppf topology](../../grothendieck-topologies/fppf-topology-on-schemes.md) on $\mathrm{Sch}/S$. For any algebraic space $T$ over $S$,
 
 $$
 \operatorname{Mor}_{\operatorname{Sh}((\mathrm{Sch}/S)_{\mathrm{fppf}})}
@@ -11,7 +11,7 @@ $$
 \right\},
 $$
 
-where $h \colon T \to B$ is a morphism over $S$, $X_T = X \times_{B,h} T$, $\mathcal F_T$ is the pullback of $\mathcal F$, and $\mathcal F_T \twoheadrightarrow \mathcal Q$ is a quotient (identified by kernel) with $\mathcal Q$ a quasi-coherent $\mathcal O_{X_T}$-module of [Finite presentation of a module](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md), flat over $T$, with scheme-theoretic support proper over $T$.
+where $h \colon T \to B$ is a morphism over $S$, $X_T = X \times_{B,h} T$, $\mathcal F_T$ is the pullback of $\mathcal F$, and $\mathcal F_T \twoheadrightarrow \mathcal Q$ is a quotient (identified by kernel) with $\mathcal Q$ a quasi-coherent $\mathcal O_{X_T}$-module [of finite presentation](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md), flat over $T$, with scheme-theoretic support proper over $T$.
 
 ## Depends on
 
