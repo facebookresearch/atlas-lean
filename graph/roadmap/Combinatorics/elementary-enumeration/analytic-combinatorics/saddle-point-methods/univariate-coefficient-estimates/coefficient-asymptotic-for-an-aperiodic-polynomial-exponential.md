@@ -11,7 +11,7 @@ $$[z^n]e^{P(z)}\sim\frac{e^{P(r_n)}}{r_n^n\sqrt{2\pi\lambda_n}}\qquad(n\to\infty
 
 ## Proof depends on
 
-- [Large multiples of a set gcd lie in its generated additive submonoid](large-multiples-of-a-set-gcd-are-generated.md)
+- [Large multiples of a set gcd lie in its generated additive submonoid](../../../../../NumberTheory/numerical-semigroups/large-multiples-of-a-set-gcd-are-generated.md)
 - [Admissibility of a polynomial exponential with eventually positive coefficients](eventual-positivity-and-admissibility.md)
 - [Coefficient asymptotic for an admissible entire function](entire-hayman-coefficient-estimate.md)
 
