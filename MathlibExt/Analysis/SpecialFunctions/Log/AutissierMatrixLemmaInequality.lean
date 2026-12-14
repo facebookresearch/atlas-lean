@@ -54,9 +54,9 @@ $\frac{6 \times 16^2}{(1 - \varepsilon)\pi} \bigl(136 + 68 \log \frac{2\pi^2}{\v
 is bounded by `GaudronRemond.eightPeriods_constant_le_exp`; the terms $(1 - \varepsilon)\pi$
 and $\log(2 \pi^2 / \varepsilon)$ appear here in the same form.
 
-Source: P. Autissier, *Un lemme matriciel effectif*, read in the version arXiv:1104.5644
-(version 1), <https://arxiv.org/abs/1104.5644v1>: the constant $\kappa$ and Théorème 1.1, p. 1;
-Corollaire 1.4 and its proof, p. 2 ("il suffit d'écrire $\ln u_\sigma \le u_\sigma - 1$"). -/
+Source: [P. Autissier, *Un lemme matriciel effectif* (the constant $\kappa$ and Théorème 1.1,
+p. 1; Corollaire 1.4 and its proof, p. 2, which uses
+$\ln u_\sigma \le u_\sigma - 1$)][autissier2011lemme]. -/
 theorem matrixLemma_inequality (g : ℕ) (hg : 1 ≤ g) {ε ρ : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1)
     (hρ : 0 < ρ) :
     (1 - ε) * π / (6 * ρ ^ 2) - (g : ℝ) / 2 * log (2 * π ^ 2 / ε) ≤
