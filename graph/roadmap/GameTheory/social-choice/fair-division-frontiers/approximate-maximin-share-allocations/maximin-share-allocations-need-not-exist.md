@@ -1,6 +1,6 @@
 # Maximin share allocations need not exist
 
-Let agent $i$ value each set $S$ of goods additively, at $v_i(S) = \sum_{g \in S} v_i(g)$, and let $\mu_i$ be her [maximin share](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/maximin-share.md): the maximum, over all allocations of the goods to the agents, of the smallest value $v_i(S)$ of a bundle $S$ of the allocation. In [Feige, Sapir and Tauber's instance of three agents and nine goods](../nine-goods-valuation.md):
+Let agent $i$ [value](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/value.md) each set $S$ of goods additively, at $v_i(S) = \sum_{g \in S} v_i(g)$, and let $\mu_i$ be her [maximin share](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/maximin-share.md): the maximum, over all allocations of the goods to the agents, of the smallest value $v_i(S)$ of a bundle $S$ of the allocation. In [Feige, Sapir and Tauber's instance of three agents and nine goods](../nine-goods-valuation.md):
 
 1. every value is nonnegative;
 2. every agent's maximin share is $40$;
