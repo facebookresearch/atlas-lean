@@ -9,7 +9,27 @@ with $IM \ne M$. Then the following three integers are equal:
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; Ext groups of modules. It also links, under Proof depends on, the results its proof uses that have no page of their own: invariance of $I$-depth under replacing $I$ by $I^n$ (Stacks Lemma 10.68.9); prime avoidance (Stacks Lemma 10.15.2); finiteness of $\operatorname{Ext}^i_R(R/I, M)$ for finitely generated $M$ (Stacks Lemmas 10.71.8 and 10.71.9).
+Prove $\operatorname{depth}_I(M)=\operatorname{depth}_{I^n}(M)$ for every
+integer $n \geq 1$ under the hypotheses above.
+[Powers of regular sequences](powers-of-regular-sequences.md) states the
+equivalence for powers of the elements of a regular sequence; the equality
+of these ideal-depths requires a separate argument.
+
+Establish the finiteness of ideal-depth and the choice of a nonzerodivisor
+$f \in I$ with
+$\operatorname{depth}_I(M/fM)=\operatorname{depth}_I(M)-1$
+when $\operatorname{depth}_I(M)>0$, as used in the induction in Lemma 47.11.1.
+Establish the long exact sequence of Ext groups used there.
+
+Prove the vanishing of $\operatorname{Ext}^i_R(N,M)$ for
+$i<\operatorname{depth}_I(M)$ when $N$ is a finite $R$-module annihilated by a
+power of $I$, as asserted in Lemma 47.11.1. Establish the colimit description
+of local cohomology and the injectivity of the map used in that proof:
+
+$$
+\operatorname{Ext}^{\operatorname{depth}_I(M)}_R(R/I,M)
+\longrightarrow H^{\operatorname{depth}_I(M)}_I(M).
+$$
 
 ## Depends on
 
@@ -17,11 +37,22 @@ A good expansion of this node links, under Depends on, each notion its statement
 - [Local cohomology of a module](local-cohomology.md)
 - [Depth of a module with respect to an ideal](../../depth-and-regular-sequences/ideal-depth.md)
 - [Regular sequence on a module](../../regular-sequence.md)
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Ext groups of modules](ext-groups-of-modules.md)
 
 ## Proof depends on
 
 - [Depth is the length of a maximal regular sequence](../../depth-and-regular-sequences/depth-via-regular-sequences.md)
 - [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../../../noetherian-and-artinian-rings/associated-primes-of-modules/zero-divisors-associated-primes.md)
+- [Powers of regular sequences](powers-of-regular-sequences.md)
+- [Prime avoidance](../../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md)
+- [Annihilation of Ext groups](annihilation-of-ext-groups.md)
+- [Finiteness of Ext groups](finiteness-of-ext-groups.md)
+- Finiteness of ideal-depth and reduction by a nonzerodivisor, used in Section 47.11, proof of Lemma 47.11.1.
+- Long exact sequences of Ext groups, used in Section 47.11, proof of Lemma 47.11.1.
+- Vanishing of Ext below ideal-depth for finite modules annihilated by a power of the ideal, asserted in Lemma 47.11.1.
+- The colimit description of local cohomology, cited in Section 47.11, proof of Lemma 47.11.1.
+- Injectivity of the map from Ext to local cohomology in the depth degree, used in Section 47.11, proof of Lemma 47.11.1.
 
 ## Sources
 
