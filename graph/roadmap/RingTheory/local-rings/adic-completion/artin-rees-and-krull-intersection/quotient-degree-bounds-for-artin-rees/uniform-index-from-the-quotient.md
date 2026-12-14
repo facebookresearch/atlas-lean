@@ -1,6 +1,6 @@
 # An Artin–Rees bound for ideals whose quotient images have regular principal reductions
 
-Suppose the commutative unital ring $A$ is Noetherian and contains $\mathbb Q$. Fix an ideal $\mathfrak a$ in $A$ and set $B=A/\mathfrak a$. Form the total quotient ring of $B$ by inverting its nonzerodivisors. Write $\overline B$ for the elements of this ring integral over $B$. For $u\in\overline B$ let $\operatorname{id}_B(u)$ be the least degree of a monic polynomial in $B[X]$ annihilating $u$. Assume the **integral degree of the quotient** is finite:
+Suppose the commutative unital ring $A$ is Noetherian and contains $\mathbb Q$. Fix an ideal $\mathfrak a$ in $A$ and set $B=A/\mathfrak a$. Form the total quotient ring of $B$ by inverting its nonzerodivisors. Write $\overline B$ for the elements of this ring integral over $B$. For $u\in\overline B$ let $\operatorname{id}_B(u)$ be the least integer $m\ge1$ such that $u$ satisfies a monic equation of degree $m$ over $B$. Assume the **integral degree of the quotient** is finite:
 
 $$d=\sup_{u\in\overline B}\operatorname{id}_B(u)<\infty.$$
 
