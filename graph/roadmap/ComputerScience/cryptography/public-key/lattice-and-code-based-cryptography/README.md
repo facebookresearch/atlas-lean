@@ -29,7 +29,6 @@ Post-quantum public-key encryption: lattice problems and Gaussians, trapdoors, R
 - [Canonical polynomial after decompression](mod-by-monic-hom-decompress-polynomial.md)
 - [ML-KEM compression of negacyclic coefficient vectors](compress-polynomial-eq-comp-coeff-equiv.md)
 - [ML-KEM decompression to negacyclic coefficient vectors](coeff-equiv-decompress-polynomial.md)
-- [The negacyclic ring](negacyclic-ring.md)
 - [Coefficient vectors in the negacyclic ring](mk-sum-monomial-eq-iff.md)
 - [Product formula in the negacyclic ring](coeff-equiv-mul.md)
 - [Rotation matrices of the negacyclic ring](coeff-equiv-mul-eq-rot-mul-vec.md)

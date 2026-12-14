@@ -1,6 +1,6 @@
 # Module-LWE is LWE over the negacyclic ring
 
-For every distinguisher, its decision Module-LWE advantage for secret law $\chi_s$ and error law $\chi_e$ over $R_q = \mathbb{Z}_q[X]/(X^n+1)$ equals its decision-LWE advantage over the finite commutative ring $R_q$ (matrices and vectors with entries in $R_q$) for the same laws. Moreover the coefficient flattening of a Module-LWE sample $(\mathbf{A}, \mathbf{A}\mathbf{s}+\mathbf{e})$ is the structured LWE sample $(\mathrm{rot}(\mathbf{A}), \mathrm{rot}(\mathbf{A})\,\mathrm{flat}(\mathbf{s}) + \mathrm{flat}(\mathbf{e}))$ over $\mathbb{Z}_q$.
+For every distinguisher, its decision Module-LWE advantage for secret law $\chi_s$ and error law $\chi_e$ over $R_q = \mathbb{Z}_q[X]/(X^n+1)$ equals its decision-LWE advantage over the finite commutative ring $R_q$ (matrices and vectors with entries in $R_q$) for the same laws. Moreover the [coefficient flattening](../flat-mul-vec.md) of a Module-LWE sample $(\mathbf{A}, \mathbf{A}\mathbf{s}+\mathbf{e})$ is the structured LWE sample $(\mathrm{rot}(\mathbf{A}), \mathrm{rot}(\mathbf{A})\,\mathrm{flat}(\mathbf{s}) + \mathrm{flat}(\mathbf{e}))$ over $\mathbb{Z}_q$.
 
 ## Proof sketch
 
@@ -14,6 +14,7 @@ Both games are the same probabilistic experiment once $R_q$ is viewed as a ring 
 ## Proof depends on
 
 - [The negacyclic ring $\mathbb{Z}_q[X]/(X^n+1)$](negacyclic-ring.md)
+- [Module matrices over the negacyclic ring](../flat-mul-vec.md), for $\mathrm{flat}(\mathbf{A}\mathbf{z}) = \mathrm{rot}(\mathbf{A})\,\mathrm{flat}(\mathbf{z})$
 
 ## Sources
 
