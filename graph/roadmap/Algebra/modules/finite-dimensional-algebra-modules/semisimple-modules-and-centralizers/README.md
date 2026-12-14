@@ -26,4 +26,5 @@ A semisimple module separates into its simple types. The endomorphisms preservin
 ## Split algebras and characters
 
 - [The sum-of-squares criterion for semisimplicity](semisimplicity-of-a-finite-dimensional-algebra.md)
+- [The span of commutators in a full matrix algebra is the trace-zero subspace](commutator-span-of-a-full-matrix-algebra.md)
 - [Simple characters form a basis of the dual of the commutator quotient](characters-on-the-commutator-quotient.md)
