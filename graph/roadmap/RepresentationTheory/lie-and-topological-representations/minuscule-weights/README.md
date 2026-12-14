@@ -15,6 +15,11 @@ The coroot pairing defines minuscule weights. The pages below give tests for dom
 - [Weights and multiplicities of a minuscule representation](orbit-character.md)
 - [Square-zero action of root vectors detects minuscule representations](root-sl2-test.md)
 - [Tensoring with a minuscule representation](tensor-rule.md)
+- [The defining representation of $\mathrm{GL}_n(\mathbb C)$](defining-representation.md)
+- [The defining representation is algebraic](defining-representation-polynomial.md)
+- [Positive exterior powers of the defining representation](exterior-powers.md)
+- [Vanishing of exterior powers above the dimension](exterior-power-vanishing.md)
+- [Vertical strips of partitions](vertical-strip.md)
 - [Adding boxes in distinct rows for an exterior-power tensor product](exterior-power-example.md)
 
 ## Cosets and simple types
