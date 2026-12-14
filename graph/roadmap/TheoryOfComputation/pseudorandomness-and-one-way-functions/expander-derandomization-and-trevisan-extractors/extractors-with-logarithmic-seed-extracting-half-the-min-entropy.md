@@ -1,10 +1,10 @@
 # Extractors with logarithmic seed extracting half the min-entropy
 
-For all positive integers $n, k$ and every $\varepsilon > 0$, there is an explicit [$(k, \varepsilon)$ extractor](seeded-extractors-condensers-and-unbalanced-expanders.md) $\mathrm{Ext} \colon \{0,1\}^n \times \{0,1\}^d \to \{0,1\}^m$ with $d = O(\log n + \log(1/\varepsilon))$ and $m \ge k/2$.
+There is an [explicit](seeded-extractors.md) family of functions $\mathrm{Ext}_{n,k,\varepsilon} \colon \{0,1\}^n \times \{0,1\}^d \to \{0,1\}^m$, one for all positive integers $n, k$ and every $\varepsilon > 0$, such that each $\mathrm{Ext}_{n,k,\varepsilon}$ is a [$(k, \varepsilon)$ extractor](seeded-extractors.md) with $d = O(\log n + \log(1/\varepsilon))$ and $m \ge k/2$.
 
 ## Depends on
 
-- [Seeded extractors, lossless condensers and unbalanced vertex expanders](seeded-extractors-condensers-and-unbalanced-expanders.md)
+- [Seeded extractors](seeded-extractors.md)
 
 ## Proof depends on
 
@@ -18,7 +18,7 @@ For all positive integers $n, k$ and every $\varepsilon > 0$, there is an explic
 The proof is a recursion on the min-entropy: condense the source to min-entropy rate close to $1$, split it into a block source, extract from the blocks with a recursively constructed extractor and a base extractor whose seed is a constant factor shorter than its output, and lengthen the output by repeated extraction. A good expansion adds and links pages for its two remaining ingredients:
 
 - a source of min-entropy rate close to $1$ split into blocks is close to a block source (Guruswami, Umans and Vadhan, Lemma 4.15 and Corollary 4.16; Vadhan's survey, Lemma 6.31);
-- for every constant $t > 0$ there are explicit $(k, \varepsilon)$ extractors with $m = \lceil k/2 \rceil$ and $d \le k/t + O(\log(n/\varepsilon))$, built from the lossless condenser, the leftover hash lemma and extraction from block sources with many blocks (Guruswami, Umans and Vadhan, Lemmas 4.11 and 4.14; Vadhan's survey, Lemmas 6.28 and 6.37).
+- for every constant $t > 0$ there is an explicit family of $(k, \varepsilon)$ extractors with $m = \lceil k/2 \rceil$ and $d \le k/t + O(\log(n/\varepsilon))$, built from the lossless condenser, the leftover hash lemma and extraction from block sources with many blocks (Guruswami, Umans and Vadhan, Lemmas 4.11 and 4.14; Vadhan's survey, Lemmas 6.28 and 6.37).
 
 ## Sources
 

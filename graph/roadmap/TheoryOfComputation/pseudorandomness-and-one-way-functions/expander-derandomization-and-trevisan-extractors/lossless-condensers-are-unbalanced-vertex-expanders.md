@@ -1,10 +1,11 @@
 # Lossless condensers are unbalanced vertex expanders
 
-Let $n, d, m \in \mathbb{N}$, let $k$ be such that $K = 2^k$ is an integer, and let $\varepsilon > 0$. A function $\mathrm{Con} \colon \{0,1\}^n \times \{0,1\}^d \to \{0,1\}^m$ is a [$k \to_\varepsilon k + d$ lossless condenser](seeded-extractors-condensers-and-unbalanced-expanders.md) if and only if the corresponding bipartite multigraph, with $2^n$ left vertices, $2^m$ right vertices and left degree $D = 2^d$, is an $(=K, (1 - \varepsilon) D)$ vertex expander.
+Let $n, d, m \in \mathbb{N}$, let $k$ be such that $K = 2^k$ is an integer, and let $\varepsilon > 0$. A function $\mathrm{Con} \colon \{0,1\}^n \times \{0,1\}^d \to \{0,1\}^m$ is a [$k \to_\varepsilon k + d$ lossless condenser](lossless-condensers.md) if and only if the corresponding bipartite multigraph, with $2^n$ left vertices, $2^m$ right vertices and left degree $D = 2^d$, is an [$(=K, (1 - \varepsilon) D)$ vertex expander](unbalanced-vertex-expanders.md).
 
 ## Depends on
 
-- [Seeded extractors, lossless condensers and unbalanced vertex expanders](seeded-extractors-condensers-and-unbalanced-expanders.md)
+- [Condensers and lossless condensers](lossless-condensers.md)
+- [Bipartite multigraphs from neighbor functions and unbalanced vertex expanders](unbalanced-vertex-expanders.md)
 
 ## Proof depends on
 

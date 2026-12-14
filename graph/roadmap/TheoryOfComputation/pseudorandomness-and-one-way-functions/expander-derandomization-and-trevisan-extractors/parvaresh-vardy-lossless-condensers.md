@@ -1,16 +1,17 @@
 # Lossless condensers from Parvaresh–Vardy expanders
 
-For every constant $\alpha \in (0, 1)$, every $n \in \mathbb{N}$, every $k \le n$ and every $\varepsilon > 0$, there is an explicit [$k \to_\varepsilon k + d$ lossless condenser](seeded-extractors-condensers-and-unbalanced-expanders.md) $\mathrm{Con} \colon \{0,1\}^n \times \{0,1\}^d \to \{0,1\}^m$ with $d = (1 + 1/\alpha) \cdot (\log n + \log k + \log(1/\varepsilon)) + O(1)$ and $m \le 2d + (1 + \alpha) k$.
+For every constant $\alpha \in (0, 1)$ there is an [explicit](seeded-extractors.md) family of functions $\mathrm{Con}_{n,k,\varepsilon} \colon \{0,1\}^n \times \{0,1\}^d \to \{0,1\}^m$, one for every $n \in \mathbb{N}$, every $k \le n$ and every $\varepsilon > 0$, such that each $\mathrm{Con}_{n,k,\varepsilon}$ is a [$k \to_\varepsilon k + d$ lossless condenser](lossless-condensers.md) with $d = (1 + 1/\alpha) \cdot (\log n + \log k + \log(1/\varepsilon)) + O(1)$ and $m \le 2d + (1 + \alpha) k$.
 
 ## Depends on
 
-- [Seeded extractors, lossless condensers and unbalanced vertex expanders](seeded-extractors-condensers-and-unbalanced-expanders.md)
+- [Seeded extractors](seeded-extractors.md)
+- [Condensers and lossless condensers](lossless-condensers.md)
 
 ## Proof depends on
 
 - [Lossless condensers are unbalanced vertex expanders](lossless-condensers-are-unbalanced-vertex-expanders.md)
 - [Unbalanced expanders from Parvaresh–Vardy codes](parvaresh-vardy-unbalanced-expanders.md)
-- [Deterministic construction of irreducible polynomials over finite fields](deterministic-construction-of-irreducible-polynomials.md)
+- [Deterministic construction of irreducible polynomials over finite fields](../../../FieldTheory/finite-fields/deterministic-construction-of-irreducible-polynomials.md)
 
 ## Sources
 

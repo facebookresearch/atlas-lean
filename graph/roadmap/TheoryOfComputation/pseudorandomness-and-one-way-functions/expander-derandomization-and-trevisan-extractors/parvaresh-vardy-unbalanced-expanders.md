@@ -6,11 +6,11 @@ $$
 \Gamma(f, y) = \bigl(y, f_0(y), f_1(y), \dots, f_{m-1}(y)\bigr).
 $$
 
-**Theorem (Guruswami, Umans and Vadhan).** The Parvaresh–Vardy graph is a [$(K_{\max}, A)$ vertex expander](seeded-extractors-condensers-and-unbalanced-expanders.md) for $K_{\max} = h^m$ and $A = q - (n - 1)(h - 1)m$.
+**Theorem (Guruswami, Umans and Vadhan).** The Parvaresh–Vardy graph is a [$(K_{\max}, A)$ vertex expander](unbalanced-vertex-expanders.md) for $K_{\max} = h^m$ and $A = q - (n - 1)(h - 1)m$.
 
 ## Depends on
 
-- [Seeded extractors, lossless condensers and unbalanced vertex expanders](seeded-extractors-condensers-and-unbalanced-expanders.md)
+- [Bipartite multigraphs from neighbor functions and unbalanced vertex expanders](unbalanced-vertex-expanders.md)
 
 ## Proof depends on
 

@@ -2,11 +2,11 @@
 
 Explicit lossless unbalanced bipartite expanders constructed from Parvaresh–Vardy codes yield explicit seeded extractors with seed length $O(\log n + \log(1/\varepsilon))$ that extract any constant fraction of the min-entropy.
 
-**Theorem (Guruswami, Umans and Vadhan).** For every constant $\alpha > 0$, all positive integers $n, k$ and every $\varepsilon > 0$, there is an explicit [$(k, \varepsilon)$ extractor](seeded-extractors-condensers-and-unbalanced-expanders.md) $\mathrm{Ext} \colon \{0,1\}^n \times \{0,1\}^d \to \{0,1\}^m$ with $d = O(\log n + \log(1/\varepsilon))$ and $m \ge (1 - \alpha) k$.
+**Theorem (Guruswami, Umans and Vadhan).** For every constant $\alpha > 0$ there is an [explicit](seeded-extractors.md) family of functions $\mathrm{Ext}_{n,k,\varepsilon} \colon \{0,1\}^n \times \{0,1\}^d \to \{0,1\}^m$, one for all positive integers $n, k$ and every $\varepsilon > 0$, such that each $\mathrm{Ext}_{n,k,\varepsilon}$ is a [$(k, \varepsilon)$ extractor](seeded-extractors.md) with $d = O(\log n + \log(1/\varepsilon))$ and $m \ge (1 - \alpha) k$.
 
 ## Depends on
 
-- [Seeded extractors, lossless condensers and unbalanced vertex expanders](seeded-extractors-condensers-and-unbalanced-expanders.md)
+- [Seeded extractors](seeded-extractors.md)
 
 ## Proof depends on
 
