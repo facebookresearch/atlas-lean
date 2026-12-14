@@ -102,11 +102,11 @@ theorem time_timedMaxChild_of_none (a : Vector α size) (i : Fin size)
   rw [time_timedMaxChild, ite_eq_right (by omega)]
 
 /-- **Heapify Down.**
-For an array $a$ and a position $i$, sift-down for a max-heap selects the [larger
-child](timed-max-child.md) $j$ of $i$; if there is none it stops. Otherwise it charges one
-comparison and, when $a[i] < a[j]$, charges one swap, swaps $a[i]$ and $a[j]$ and continues from
-$j$; when $a[i] \ge a[j]$ it stops. The cost is a pair counting comparator calls and executed swaps,
-including the comparisons made by child selection. -/
+For an array $a$ and a position $i$, sift-down for a max-heap selects the larger child $j$ of $i$;
+if there is none it stops. Otherwise it charges one comparison and, when $a[i] < a[j]$, charges one
+swap, swaps $a[i]$ and $a[j]$ and continues from $j$; when $a[i] \ge a[j]$ it stops. The cost is a
+pair counting comparator calls and executed swaps, including the comparisons made by child
+selection. -/
 def heapifyDown (a : Vector α size) (i : Fin size) :
     TimeM (Nat × Nat) (Vector α size) :=
   let selected := timedMaxChild a i
@@ -148,8 +148,7 @@ canonical maximum-child selector (so $i$ has at least one child). If $a_i$ compa
 the counted sift-down at $i$ swaps $a_i$ and $a_j$ and continues at $j$: its result is that of the
 counted sift-down of the swapped vector at $j$, and its cost, as a pair (comparisons, swaps), is the
 selector's cost, plus $(1, 1)$ for the parent comparison and the swap, plus the cost of the
-recursive sift-down. The selector's cost is $(1, 0)$ when $i$ has a right child and $(0, 0)$ when it
-has only a left child, so a node with one child is charged no sibling comparison. -/
+recursive sift-down. -/
 theorem heapifyDown_eq_of_lt_child (a : Vector α size) (i j : Fin size)
     (hchild : Batteries.BinaryHeap.maxChild a i = some j)
     (hlt : (compare a[i] a[j]).isLT) :
@@ -176,8 +175,7 @@ theorem heapifyDown_eq_of_lt_child (a : Vector α size) (i j : Fin size)
 Let $a$ be a vector of size $n$, $i < n$ an index, and $j$ the child of $i$ selected by the
 canonical maximum-child selector. If $a_i$ does not compare less than $a_j$, the counted sift-down
 at $i$ returns $a$ unchanged at cost (comparisons, swaps) equal to the selector's cost plus $(1,
-0)$: the parent comparison and no swap. The selector's cost is $(1, 0)$ when $i$ has a right child
-and $(0, 0)$ otherwise. -/
+0)$: the parent comparison and no swap. -/
 theorem heapifyDown_eq_of_not_lt_child (a : Vector α size) (i j : Fin size)
     (hchild : Batteries.BinaryHeap.maxChild a i = some j)
     (hlt : ¬(compare a[i] a[j]).isLT) :
@@ -223,8 +221,7 @@ private theorem log2_maxChild_add_one (a : Vector α size) (i j : Fin size)
 /-- **Heapify Down time le.**
 For a vector of size $n$ and an index $i < n$, the counted sift-down at $i$ makes comparisons plus
 swaps at most $3(\lfloor \log_2 n \rfloor - \lfloor \log_2 (i + 1) \rfloor)$. The bound uses the
-deepest level of the whole vector, not the height of the subtree at $i$: for $n = 4$ and $i = 2$ the
-difference is $1$, although that node is a leaf. -/
+deepest level of the whole vector, not the height of the subtree at $i$. -/
 theorem heapifyDown_time_le (a : Vector α size) (i : Fin size) :
     (heapifyDown a i).time.1 + (heapifyDown a i).time.2 ≤
       3 * (Nat.log2 size - Nat.log2 (i.val + 1)) := by
@@ -271,9 +268,8 @@ private theorem ret_mkHeap_loop (n : Nat) (a : Vector α size) (h : n ≤ size) 
     simp only [mkHeap.loop, ret_bind, ret_heapifyDown, ih, Batteries.BinaryHeap.mkHeap.loop]
 
 /-- **Counted bottom-up heap construction returns the standard heap.**
-Forgetting the comparison and swap counters, the counted bottom-up construction returns
-exactly the vector produced by the standard bottom-up heap construction, so every
-correctness property of the standard construction applies to it. -/
+Forgetting the comparison and swap counters, the counted bottom-up construction returns exactly the
+vector produced by the standard bottom-up heap construction. -/
 @[simp]
 theorem ret_mkHeap (a : Vector α size) :
     (mkHeap a).ret = Batteries.BinaryHeap.mkHeap a := by
