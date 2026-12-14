@@ -5,5 +5,5 @@ Let $A$ be a commutative ring that is either the zero ring or a unique factoriza
 ## Sources
 
 - J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03 (March 23, 2020), §4, Theorem 4.9, p. 17: the coefficient ring is a unique factorization domain as defined on p. 15, not the zero ring.
-- The Stacks Project Authors, [Tag 0BC1](https://stacks.math.columbia.edu/tag/0BC1), Lemma 10.120.10, first sentence ([pinned source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L29578-L29580)): the unique factorization domain case.
+- The Stacks Project Authors, [Tag 0BC1](https://stacks.math.columbia.edu/tag/0BC1), Lemma 10.120.10, first sentence (pinned source: algebra.tex, revision 58aa52616ac4dd2abbe09658e4f090f126371076, lines 29578–29580): the unique factorization domain case.
 - Pinned formal statement: [Polynomial.uniqueFactorizationMonoid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/UniqueFactorization.lean#L90 "Polynomial.uniqueFactorizationMonoid").
