@@ -12,6 +12,8 @@ public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import MathlibExt.Analysis.SpecialFunctions.GeneralizedHypergeometric
+public import MathlibExt.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 /-!
 # Critical connectivity for survival of a secondary infection on a sparse network
@@ -52,12 +54,47 @@ namespace Domains.Biology.Epidemiology.SecondaryInfectionThreshold
 
 /-- **Hypergeometric function** `₀F₁(a; z) = ∑_k z^k / (k! (a)_k)`, for `a > 0`: Mathlib's
 regularized hypergeometric function `₀F̃₁(a; z) = ∑_k z^k / (k! Γ(a + k))` multiplied by `Γ(a)`.
+For `a > 0` it is the real part of
+`MetaMathlibExt.GeneralizedHypergeometric.generalizedHypergeometricValue 0 {a} z`
+(`hyp0F1_eq_re_generalizedHypergeometricValue`).
 
 Source: [S. Moore, P. Mörters and T. Rogers, *A re-entrant phase transition in the survival of
 secondary infections on networks* (Theorem 1, after Eq. (1), and Lemma 2, after Eq.
 (9))][moore2018reentrant]. -/
 noncomputable def hyp0F1 (a z : ℝ) : ℝ :=
   (Complex.Gamma a * Complex.regularizedHGFun 0 {(a : ℂ)} z).re
+
+open MetaMathlibExt.GeneralizedHypergeometric in
+/-- `hyp0F1 a z` is main's generalized hypergeometric value `₀F₁(; a; z)` for `a > 0`.
+
+Source: derived here. -/
+theorem hyp0F1_eq_re_generalizedHypergeometricValue {a : ℝ} (ha : 0 < a) (z : ℝ) :
+    hyp0F1 a z = (generalizedHypergeometricValue 0 {(a : ℂ)} z).re := by
+  unfold hyp0F1
+  congr 1
+  have hs := Complex.hasSum_regularizedHGFun_of_card_le (a := 0) (b := {(a : ℂ)}) (by simp)
+    (z : ℂ)
+  rw [generalizedHypergeometricValue, ← (hs.mul_left (Complex.Gamma a)).tsum_eq]
+  congr 1
+  ext n
+  have hz : ∀ k : ℕ, (a : ℂ) ≠ -k := by
+    intro k h
+    have := congrArg Complex.re h
+    simp at this
+    have : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    linarith
+  have hΓ : Complex.Gamma a ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (by simpa using ha)
+  have hp := Complex.Gamma_add_nat_div_Gamma_eq (n := n) (a : ℂ) hz
+  have hΓn : Complex.Gamma ((a : ℂ) + n) ≠ 0 := by
+    apply Complex.Gamma_ne_zero_of_re_pos
+    simp only [Complex.add_re, Complex.ofReal_re, Complex.natCast_re]
+    positivity
+  have hfac : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
+  simp only [Complex.regularizedHGFunCoeff, generalizedHypergeometricCoefficient,
+    Multiset.map_zero, Multiset.prod_zero, Multiset.map_singleton, Multiset.prod_singleton,
+    mul_one]
+  rw [← hp]
+  field_simp
 
 /-- **Production kernel.** `μ(t' | t)` is the expected density of type-`t'` offspring of a
 type-`t` host, on a network of mean degree `c`:
