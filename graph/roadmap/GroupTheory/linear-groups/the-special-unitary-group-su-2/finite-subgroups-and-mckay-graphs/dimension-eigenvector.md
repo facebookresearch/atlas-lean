@@ -16,5 +16,6 @@ Let $G\ne\{1\}$ be a finite subgroup of $\mathrm{SU}(2)$, and let $V=\mathbb C^2
 
 ## Sources
 
-- G. Benkart, [*Poincaré Series for Tensor Invariants and the McKay Correspondence*](https://arxiv.org/pdf/1407.3997v2), arXiv:1407.3997v2, §1, pp. 1–2, the dimension eigenvector following (1.1), and items (iii)–(iv) after (1.3), p. 5.
+- G. Benkart, *Poincaré Series for Tensor Invariants and the McKay Correspondence*, arXiv:1407.3997v2, §1, (1.1) and following paragraph, pp. 1–2; items (iii)–(iv) after (1.3), p. 5.
 - A. Aizenbud and I. Entova-Aizenbud, [*McKay trees*](https://alco.centre-mersenne.org/item/10.5802/alco.270.pdf), Algebraic Combinatorics 6 (2023), §2.3, Corollary 2.14, p. 520.
+- B. Kostant, [*The McKay correspondence, the Coxeter element and representation theory*](https://www.numdam.org/item/AST_1985__S131__209_0.pdf), *Astérisque*, hors série (1985), Theorem 2.5, p. 217, for the affine Cartan matrix, and Corollary 2.8, (2.8.1), p. 218, for the identification of the vertex labels with irreducible dimensions.
