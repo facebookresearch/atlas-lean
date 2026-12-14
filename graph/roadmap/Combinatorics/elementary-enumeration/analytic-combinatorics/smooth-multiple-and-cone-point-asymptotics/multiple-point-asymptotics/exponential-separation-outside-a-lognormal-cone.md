@@ -17,7 +17,7 @@ $$|a_r|\le C\,|p^{-r}|e^{-c\|r\|_1}\qquad(r\ne0,\ r/\|r\|_1\in U).$$
 
 ## Proof depends on
 
-- [Laurent coefficient integral on a log-modulus fibre](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficient-integral-on-a-fibre.md)
+- [Laurent coefficients from a log-modulus fibre](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md)
 
 ## Sources
 
