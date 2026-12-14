@@ -21,6 +21,8 @@ Every definition is evaluated directly on concrete arrays.
   separate `≤` from `<`, the current row from row `0`, and `p (Z n)` from `p z₀`.
 * `IsUniformArray` holds for the coordinates of a product of uniform laws, fails for a constant
   array (wrong law) and fails for an array repeating one uniform coordinate (no independence).
+* The branching property `laplace_linearLimit_pow` gives the Laplace transform `1` from no
+  individuals and, for `v = 1`, agrees with the point masses `W(1) = 1` and `W(3) = 3`.
 * `linearLimit` is `3` when all of three individuals split with `v = 1` (with every variable
   `0`, and with every variable `1` on the boundary `1 ≤ 1`) or none splits with `v = 0`, and
   `0`, not `3`, when none splits with `v = 1/3`.
@@ -112,6 +114,29 @@ theorem isUniformArray_coordinates :
   measurable _ _ := measurable_pi_apply _
   indep := iIndepFun_infinitePi (X := fun _ x => x) fun _ => measurable_id
   map_eq n j := Measure.infinitePi_map_eval _ (n, j)
+
+/-- From no individuals the limit is `0`, so the branching property gives the Laplace
+transform `1`. -/
+theorem laplace_coordinates_zero (s : ℝ) (hs : 0 ≤ s) :
+    ∫ ω, Real.exp (-s * linearLimit (1 / 2) (fun n j (ω : ℕ × ℕ → ℝ) => ω (n, j)) 0 ω)
+      ∂(Measure.infinitePi fun _ : ℕ × ℕ => unif) = 1 := by
+  rw [WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.laplace_linearLimit_pow
+    isUniformArray_coordinates (by norm_num) (by norm_num) 0 s hs, pow_zero]
+
+/-- For `v = 1` the limit from `3` individuals is `3` almost surely, and the branching property
+gives `(∫ exp (-s W(1))) ^ 3 = exp (-3 s)`, as the point mass of `W(1)` at `1` also gives. -/
+theorem laplace_coordinates_one (s : ℝ) (hs : 0 ≤ s) :
+    (∫ ω, Real.exp (-s * linearLimit 1 (fun n j (ω : ℕ × ℕ → ℝ) => ω (n, j)) 1 ω)
+      ∂(Measure.infinitePi fun _ : ℕ × ℕ => unif)) ^ 3 = Real.exp (-s * 3) := by
+  rw [← WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.laplace_linearLimit_pow
+    isUniformArray_coordinates (by norm_num) le_rfl 3 s hs]
+  have h : (fun ω => Real.exp (-s * linearLimit 1 (fun n j (ω : ℕ × ℕ → ℝ) => ω (n, j)) 3 ω))
+      =ᵐ[Measure.infinitePi fun _ : ℕ × ℕ => unif] fun _ => Real.exp (-s * 3) := by
+    filter_upwards [linearLimit_ae_eq_of_one isUniformArray_coordinates 3] with ω hω
+    rw [hω]
+    norm_num
+  rw [integral_congr_ae h]
+  simp
 
 private lemma unif_Iic_half : unif (Iic (1 / 2)) = ENNReal.ofReal (1 / 2) := by
   rw [unif, Measure.restrict_apply measurableSet_Iic]
