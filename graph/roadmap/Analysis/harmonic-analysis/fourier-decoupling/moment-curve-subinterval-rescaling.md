@@ -24,7 +24,7 @@ The sum is over the partition of $I$ into intervals of length $\delta$; assume $
 
 ## Expansion
 
-State the cited rescaling result and its proof inputs on separate pages. Specify the source's interval-sum convention when an equal-length partition does not exist. The cited proof is required for readiness.
+State the cited rescaling result and its proof inputs. Specify the source's interval-sum convention when an equal-length partition does not exist.
 
 ## Sources
 

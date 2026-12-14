@@ -23,7 +23,7 @@ A_p(ub_\alpha,B^n,ub_\alpha)^{\gamma_\alpha},
 \qquad \varepsilon>0.
 $$
 
-The implicit constant depends only on $\varepsilon$, $K$, $W$, $n$ and $p$; in particular it is independent of $g$ and $\delta$.
+The implicit constant depends only on $\varepsilon$, $K$, $W$, $n$ and $p$.
 
 ## Depends on
 
@@ -45,7 +45,7 @@ The implicit constant depends only on $\varepsilon$, $K$, $W$, $n$ and $p$; in p
 
 ## Expansion
 
-State Theorems 6.5 and 6.6 and the remaining iteration steps on separate pages, including every cited proof input. Specify the range of $p$, the interval conventions for every scale in this inequality, and the ball-cover conventions in $A_p$. This theorem assumes lower-dimensional decoupling and does not contain the critical-exponent closure of Section 9, Theorem 9.1.
+State Theorems 6.5 and 6.6 and the remaining iteration steps, including every cited proof input. Specify the range of $p$, the interval conventions for every scale in this inequality, and the ball-cover conventions in $A_p$. This theorem assumes lower-dimensional decoupling and does not contain the critical-exponent closure of Section 9, Theorem 9.1.
 
 ## Sources
 

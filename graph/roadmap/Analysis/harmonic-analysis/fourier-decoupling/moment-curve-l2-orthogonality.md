@@ -30,7 +30,7 @@ Empty collections are allowed, with an empty sum equal to zero. The symbol $\les
 
 ## Expansion
 
-State the weighted-to-local comparison, cutoff input, and Fourier-support orthogonality result on separate pages. The comparison lemma invoked in the proof has no statement here.
+State the weighted-to-local comparison, cutoff input, and Fourier-support orthogonality result.
 
 ## Sources
 

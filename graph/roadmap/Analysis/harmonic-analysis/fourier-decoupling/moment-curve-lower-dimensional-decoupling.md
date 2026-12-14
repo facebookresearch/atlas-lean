@@ -27,7 +27,7 @@ The sum is over an equal-length partition of $I$, requiring $\sigma R^{1/(k-1)}$
 
 ## Expansion
 
-State the cited mollification input and the lower-dimensional transfer result on separate pages. Specify the interval convention at incompatible scales and the scale comparison needed for the general-radius reduction: the lemma displays $V_{p,k-1}(\sigma)$, whereas the displayed estimate in its $k=n=3$ proof uses $V_{p,2}(R^{-1/2})$.
+State the cited mollification input and the lower-dimensional transfer result. Specify the interval convention at incompatible scales and the scale comparison needed for the general-radius reduction: the lemma displays $V_{p,k-1}(\sigma)$, whereas the displayed estimate in its $k=n=3$ proof uses $V_{p,2}(R^{-1/2})$.
 
 ## Sources
 
