@@ -15,6 +15,7 @@ The modification has a law $Q_\nu$ on $D([0,\infty),E)$, the space of paths whos
 
 - [Identity operator kernel is pointwise Dirac](markov-kernel-of-positive-operator-id-ap.md).
 - [Operator composition corresponds to kernel composition](markov-kernel-of-positive-operator-comp.md).
+- [Markov kernels are determined by integrals of continuous functions](kernel-ext-of-forall-integral-continuous.md).
 - [Dynkin's π–λ theorem](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md).
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md).
 - [One-sided limits on rational times for a compact Feller process](one-sided-limits-on-rational-times-for-a-feller-process.md).
@@ -24,7 +25,7 @@ The modification has a law $Q_\nu$ on $D([0,\infty),E)$, the space of paths whos
 
 ## Proof
 
-The identity and composition rules give $K_0(x,\cdot)=\delta_x$ and $K_{s+t}=K_s K_t$. For each $f\in C(E)$, strong continuity in the supremum norm and continuity of $T_tf$ give joint continuity of $(t,x)\mapsto T_tf(x)$. If $F$ is nonempty and closed, the continuous functions $y\mapsto\max(1-n d(y,F),0)$ decrease to $\mathbf 1_F$. Bounded convergence gives joint Borel measurability of $(t,x)\mapsto K_t(x,F)$; the empty set is immediate. The Borel sets for which this holds form a Dynkin system, so the result extends from closed sets to all Borel sets. The path-measure construction now applies with the fixed initial law $\nu$.
+By uniqueness of the representing kernel, each $K_t$ is the kernel of $T_t$, so the identity and composition rules, and later the small-time tail bound, apply to it. They give $K_0(x,\cdot)=\delta_x$ and $K_{s+t}=K_s K_t$. For each $f\in C(E)$, strong continuity in the supremum norm and continuity of $T_tf$ give joint continuity of $(t,x)\mapsto T_tf(x)$. If $F$ is nonempty and closed, the continuous functions $y\mapsto\max(1-n d(y,F),0)$ decrease to $\mathbf 1_F$. Bounded convergence gives joint Borel measurability of $(t,x)\mapsto K_t(x,F)$; the empty set is immediate. The Borel sets for which this holds form a Dynkin system, so the result extends from closed sets to all Borel sets. The path-measure construction now applies with the fixed initial law $\nu$.
 
 Use the full-probability event on which the rational coordinates have all the stated one-sided limits. On that event, let $Y_t$ be the rational right limit at $t$; off the event, let $Y_t=X_0$ for all $t$.
 
