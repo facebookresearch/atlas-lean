@@ -12,6 +12,10 @@ $$
 [z^n]H(z)^k=\frac{\sigma^k\rho^{-n}}{n}\left(S_\lambda\!\left(\frac{c}{\sigma}x_{n,k}\right)+o(1)\right).
 $$
 
+## Expansion
+
+- A good expansion has a page for the identity $\frac{1}{2\pi i}\int_{\mathcal H}\exp(t-yt^\lambda)\,dt=S_\lambda(y)$ for $y>0$, between the integral over the Hankel path of [Hankel-contour approximation for coefficients of semi-large powers](hankel-approximation-for-semi-large-powers.md) and the [coefficient profile](fractional-singularity-coefficient-profiles.md), from a source that settles it; the theorem then follows from that lemma.
+
 ## Depends on
 
 - [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
