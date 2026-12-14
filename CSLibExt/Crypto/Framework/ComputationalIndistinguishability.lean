@@ -42,7 +42,8 @@ and negligibility is `NegligibleAdv`, which reuses `Cslib.Complexity.Classes.Neg
 * Oded Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge University
   Press, 2001, Definition 3.2.2 (computational indistinguishability of ensembles).
 * Dan Boneh and Victor Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
-  §3.11 and §2.2 (distinguishing advantage and negligible functions).
+  §3.11, Definition 3.4, and §3.11.1 (computational indistinguishability of ensembles), and
+  §2.3.1, Definition 2.5 (negligible functions).
 -/
 
 @[expose] public section
@@ -53,8 +54,7 @@ open Cslib.Turing
 
 /-- **The word a distinguisher reads.** The security parameter `n` in unary, as `n` ones
 terminated by a zero, followed by the sample `w`. The terminating zero makes the encoding
-unambiguous (`distinguisherInput_inj`), so a machine can read both parts, and the `n` leading
-symbols let its running time be polynomial in the security parameter even for short samples.
+unambiguous (`distinguisherInput_inj`), so a machine can read both parts.
 
 Source: derived here, for the input `(1^n, w)` of Oded Goldreich, *Foundations of Cryptography,
 Volume 1: Basic Tools*, Cambridge University Press, 2001, Definition 3.2.2. -/
@@ -107,43 +107,43 @@ efficiently samplable.
 
 Source: Oded Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
 University Press, 2001, Definition 3.2.2; Dan Boneh and Victor Shoup, *A Graduate Course in
-Applied Cryptography*, version 0.6, 2023, §3.11. -/
+Applied Cryptography*, version 0.6, 2023, §3.11, Definition 3.4, and §3.11.1. -/
 def ComputationallyIndistinguishable (X Y : ℕ → PMF (List Bool)) : Prop :=
   ∀ (k s : ℕ) (M : RandomTapeTM k s) (h : M.IsPPT), NegligibleAdv (distinguisherGap M h X Y)
 
 @[inherit_doc] scoped infix:50 " ≈c " => ComputationallyIndistinguishable
 
-/-- **Reflexivity.** Every ensemble is computationally indistinguishable from itself: each
-machine has advantage zero between an ensemble and itself.
+/-- **Reflexivity.** Every distribution ensemble is computationally indistinguishable from
+itself.
 
-Source: Oded Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
-University Press, 2001, Definition 3.2.2. -/
+Source: derived here, from the definition in Oded Goldreich, *Foundations of Cryptography,
+Volume 1: Basic Tools*, Cambridge University Press, 2001, Definition 3.2.2. -/
 @[refl]
 theorem ComputationallyIndistinguishable.refl (X : ℕ → PMF (List Bool)) : X ≈c X :=
   fun _ _ _ _ => negligibleAdv_zero.mono fun _ => le_of_eq (by simp [distinguisherGap, advantage])
 
-/-- **Symmetry.** The relation is symmetric, since the distinguishing advantage is.
+/-- **Symmetry.** If an ensemble `X` is computationally indistinguishable from an ensemble `Y`,
+then `Y` is computationally indistinguishable from `X`.
 
-Source: Oded Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
-University Press, 2001, Definition 3.2.2. -/
+Source: derived here, from the definition in Oded Goldreich, *Foundations of Cryptography,
+Volume 1: Basic Tools*, Cambridge University Press, 2001, Definition 3.2.2. -/
 theorem ComputationallyIndistinguishable.symm {X Y : ℕ → PMF (List Bool)} (hXY : X ≈c Y) :
     Y ≈c X :=
   fun k s M h => (hXY k s M h).mono fun _ => le_of_eq (advantage_comm _ _)
 
-/-- **Transitivity.** The relation is transitive: by the triangle inequality for advantages, a
-machine's advantage between `X` and `Z` is at most the sum of its advantages between `X` and `Y`
-and between `Y` and `Z`, and a sum of two negligible advantages is negligible.
+/-- **Transitivity.** If `X` is computationally indistinguishable from `Y` and `Y` from `Z`,
+then `X` is computationally indistinguishable from `Z`.
 
-Source: Oded Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
-University Press, 2001, Definition 3.2.2 and the triangle inequality of its §3.2. -/
+Source: derived here, from the definition in Oded Goldreich, *Foundations of Cryptography,
+Volume 1: Basic Tools*, Cambridge University Press, 2001, Definition 3.2.2. -/
 theorem ComputationallyIndistinguishable.trans {X Y Z : ℕ → PMF (List Bool)} (hXY : X ≈c Y)
     (hYZ : Y ≈c Z) : X ≈c Z :=
   fun k s M h => ((hXY k s M h).add (hYZ k s M h)).mono fun _ => advantage_triangle _ _ _
 
 /-- **Computational indistinguishability is an equivalence relation.**
 
-Source: Oded Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
-University Press, 2001, Definition 3.2.2. -/
+Source: derived here, from the definition in Oded Goldreich, *Foundations of Cryptography,
+Volume 1: Basic Tools*, Cambridge University Press, 2001, Definition 3.2.2. -/
 theorem ComputationallyIndistinguishable.equivalence :
     Equivalence ComputationallyIndistinguishable :=
   ⟨ComputationallyIndistinguishable.refl, ComputationallyIndistinguishable.symm,
@@ -154,8 +154,8 @@ computationally indistinguishable from the next, then the first is computational
 indistinguishable from the last. The chain's length is fixed, not a function of the security
 parameter.
 
-Source: Oded Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Cambridge
-University Press, 2001, §3.2 (the triangle inequality along a fixed number of hybrids). -/
+Source: derived here, from the definition in Oded Goldreich, *Foundations of Cryptography,
+Volume 1: Basic Tools*, Cambridge University Press, 2001, Definition 3.2.2. -/
 theorem ComputationallyIndistinguishable.chain {F : ℕ → ℕ → PMF (List Bool)} {m : ℕ}
     (h : ∀ i < m, F i ≈c F (i + 1)) : F 0 ≈c F m := by
   induction m with

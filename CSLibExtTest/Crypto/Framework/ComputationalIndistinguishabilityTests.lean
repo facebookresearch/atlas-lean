@@ -98,4 +98,146 @@ example (X Y : ℕ → PMF (List Bool)) (n : ℕ) :
     distinguisherGap (single fun _ ↦ some true) (single_ppt _) X Y n = 0 := by
   simp [distinguisherGap, distinguisherBit, outputLaw_const, advantage]
 
+-- Scan right over the input while the scanned symbol is `1`; at the first other cell move on,
+-- then emit the symbol scanned there and halt. On `1^n 0 w` it emits the first bit of `w`.
+private def scan : RandomTapeTM 0 2 where
+  start := 0
+  transition q a _ := ⟨1, fun _ ↦ (none, 0), if q = 0 then none else a,
+    if q = 0 then (if a = some true then some 0 else some 1) else none⟩
+  readOnly _ _ _ := rfl
+
+private theorem scan_step_none {x : List Bool} (c : Cfg 1 Bool (Fin 2) x) (h : c.state = none) :
+    MultiTapeTM.stepWith scan.transition c = c := by
+  simp [MultiTapeTM.stepWith, h]
+
+private theorem scan_invariant (x : List Bool) (r : ℤ → Bool) (j : ℕ) :
+    let c := (MultiTapeTM.stepWith scan.transition)^[j] (loadTape r (.init scan.start x))
+    c.state = none ∨ c.state = some 1 ∨ (c.state = some 0 ∧ c.inputPos.val = j + 1) := by
+  induction j with
+  | zero => simp [loadTape, scan]
+  | succ j ih =>
+    simp only [Function.iterate_succ_apply'] at ih ⊢
+    set c := (MultiTapeTM.stepWith scan.transition)^[j] (loadTape r (.init scan.start x))
+    rcases ih with h | h | ⟨h, hp⟩
+    · left; rw [scan_step_none c h]; exact h
+    · left; simp [MultiTapeTM.stepWith, h, scan, Action.apply]
+    · by_cases ha : c.inputSymbol = some true
+      · right; right
+        have hne : c.inputPos.val ≠ x.length + 1 := by
+          intro hb
+          rw [inputSymbol_eq_none_of_boundary (Or.inr hb)] at ha
+          exact absurd ha (by simp)
+        simp only [MultiTapeTM.stepWith, h, scan, Action.apply, ha]
+        refine ⟨by simp, ?_⟩
+        rw [show (1 : SignType) = .pos from rfl, moveInputPos_pos_of_ne_right _ hne]
+        simp [hp]
+      · right; left
+        simp [MultiTapeTM.stepWith, h, scan, Action.apply, ha]
+
+private theorem scan_time : scan.RunsInTime (fun n ↦ n + 2) := by
+  intro x r
+  rw [run_eq_iterate]
+  show ((MultiTapeTM.stepWith scan.transition)^[x.length + 1 + 1]
+    (loadTape r (.init scan.start x))).state = none
+  have h1 := scan_invariant x r (x.length + 1)
+  simp only at h1
+  rw [Function.iterate_succ_apply']
+  set c := (MultiTapeTM.stepWith scan.transition)^[x.length + 1] (loadTape r (.init scan.start x))
+  rcases h1 with h | h | ⟨_, hp⟩
+  · rw [scan_step_none _ h]; exact h
+  · simp only [MultiTapeTM.stepWith, h]
+    simp [scan, Action.apply]
+  · have := c.inputPos.isLt
+    omega
+
+private theorem scan_ppt : scan.IsPPT :=
+  ⟨Polynomial.X + 2, by simpa [RunsInTime] using scan_time⟩
+
+private theorem scan_prefix (n : ℕ) (b : Bool) (r : ℤ → Bool) (j : ℕ) (hj : j ≤ n) :
+    let c := (MultiTapeTM.stepWith scan.transition)^[j]
+      (loadTape r (.init scan.start (distinguisherInput n [b])))
+    c.state = some 0 ∧ c.inputPos.val = j + 1 ∧ c.output = [] := by
+  induction j with
+  | zero => simp [loadTape, scan]
+  | succ j ih =>
+    simp only [Function.iterate_succ_apply'] at ih ⊢
+    set c := (MultiTapeTM.stepWith scan.transition)^[j]
+      (loadTape r (.init scan.start (distinguisherInput n [b])))
+    obtain ⟨h, hp, ho⟩ := ih (by omega)
+    have ha : c.inputSymbol = some true := by
+      rw [inputSymbolInner j (by omega) (by simp [distinguisherInput]; omega)]
+      simp [distinguisherInput, List.getElem_append_left, (by omega : j < n)]
+    have hne : c.inputPos.val ≠ (distinguisherInput n [b]).length + 1 := by
+      simp [distinguisherInput]; omega
+    simp only [MultiTapeTM.stepWith, h, scan, Action.apply, ha]
+    refine ⟨by simp, ?_, by simp [ho]⟩
+    rw [show (1 : SignType) = .pos from rfl, moveInputPos_pos_of_ne_right _ hne]
+    simp [hp]
+
+private theorem scan_run (n : ℕ) (b : Bool) (r : ℤ → Bool) :
+    (scan.run (distinguisherInput n [b]) r (n + 2)).Halted ∧
+      (scan.run (distinguisherInput n [b]) r (n + 2)).output = [b] := by
+  rw [run_eq_iterate, Function.iterate_succ_apply', Function.iterate_succ_apply']
+  obtain ⟨h, hp, ho⟩ := scan_prefix n b r n le_rfl
+  set c := (MultiTapeTM.stepWith scan.transition)^[n]
+    (loadTape r (.init scan.start (distinguisherInput n [b])))
+  have ha : c.inputSymbol = some false := by
+    rw [inputSymbolInner n (by omega) (by simp [distinguisherInput])]
+    simp [distinguisherInput]
+  have hne : c.inputPos.val ≠ (distinguisherInput n [b]).length + 1 := by
+    simp [distinguisherInput]; omega
+  set c1 := MultiTapeTM.stepWith scan.transition c with hc1
+  have h1 : c1.state = some 1 ∧ c1.inputPos.val = n + 2 ∧ c1.output = [] := by
+    simp only [hc1, MultiTapeTM.stepWith, h, scan, Action.apply, ha]
+    refine ⟨by simp, ?_, by simp [ho]⟩
+    rw [show (1 : SignType) = .pos from rfl, moveInputPos_pos_of_ne_right _ hne]
+    simp [hp]
+  have ha1 : c1.inputSymbol = some b := by
+    rw [inputSymbolInner (n + 1) (by omega) (by simp [distinguisherInput])]
+    simp [distinguisherInput]
+  simp only [MultiTapeTM.stepWith, h1.1]
+  simp [scan, Action.apply, ha1, h1.2.2]
+
+private theorem scan_outputLaw (n : ℕ) (b : Bool) :
+    scan.outputLaw scan_ppt (distinguisherInput n [b]) = PMF.pure [b] := by
+  have hout : ∀ r, (scan.run (distinguisherInput n [b]) r
+      ((distinguisherInput n [b]).length + 2)).output = [b] := by
+    intro r
+    rw [show scan.run (distinguisherInput n [b]) r ((distinguisherInput n [b]).length + 2) =
+      scan.run (distinguisherInput n [b]) r (n + 2) from
+        _root_.Turing.MultiTapeTM.runFrom_eq_of_halt _ _ (by simp [distinguisherInput])
+          (scan_run n b r).1]
+    exact (scan_run n b r).2
+  refine PMF.ext fun y ↦ ?_
+  rw [outputLaw_apply _ _ scan_time]
+  by_cases hy : y = [b]
+  · subst hy
+    simp [hout]
+  · have hset : {r : ℤ → Bool | (scan.run (distinguisherInput n [b]) r
+        ((distinguisherInput n [b]).length + 2)).output = y} = ∅ := by
+      ext r
+      simp [hout, Ne.symm hy]
+    rw [hset, measure_empty]
+    simp [PMF.pure_apply, hy]
+
+-- On every security parameter the scanning machine answers `1` on the sample `[true]` and `0` on
+-- the sample `[false]`.
+example (n : ℕ) : distinguisherBit scan scan_ppt n (PMF.pure [true]) = PMF.pure true := by
+  simp [distinguisherBit, scan_outputLaw, PMF.pure_map]
+
+example (n : ℕ) : distinguisherBit scan scan_ppt n (PMF.pure [false]) = PMF.pure false := by
+  simp [distinguisherBit, scan_outputLaw, PMF.pure_map]
+
+-- A machine that skips the unary prefix separates the point masses at `[true]` and `[false]`
+-- with gap `1` at every security parameter, so these ensembles are not computationally
+-- indistinguishable.
+example : ¬ ComputationallyIndistinguishable (fun _ ↦ PMF.pure [true])
+    (fun _ ↦ PMF.pure [false]) := by
+  intro h
+  have hgap : distinguisherGap scan scan_ppt (fun _ ↦ PMF.pure [true])
+      (fun _ ↦ PMF.pure [false]) = fun _ ↦ 1 := by
+    funext n
+    simp [distinguisherGap, distinguisherBit, scan_outputLaw, advantage, winProb]
+  exact not_negligibleAdv_const one_pos (hgap ▸ h 0 2 scan scan_ppt)
+
 end CSLibExtTest.ComputationalIndistinguishability
