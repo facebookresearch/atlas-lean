@@ -8,6 +8,7 @@ Matrices over rings and their algebra: matrix multiplication, transposes and con
 - [Rank increments from uniform matrix chains](rank-increments-from-uniform-matrix-chains/README.md)
 - [Rank of block matrices and the fixed-rank locus](rank-of-block-matrices-and-the-fixed-rank-locus/README.md)
 - [Evaluating a matrix of polynomials at a matrix](matrix-polynomial-eval.md)
+- [A determinant vanishes exactly when the rows are linearly dependent](determinant-zero-iff-rows-are-dependent.md)
 - [Co-norm of a square real matrix](conorm.md)
 - [The dot product in the sup norm](abs-dot-product-le-card-mul-norm-mul-nor.md)
 - [The shift or pencil gives a larger-rank blow-up](exists-wong-shift-rank-increment.md)
