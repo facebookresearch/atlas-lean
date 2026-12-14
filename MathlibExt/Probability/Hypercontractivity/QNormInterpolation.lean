@@ -55,14 +55,16 @@ private lemma qnorm_two_sqrt_abs (g : (Fin n → Bool) → ℝ) :
   funext ω
   rw [← Real.sqrt_eq_rpow, Real.sq_sqrt (abs_nonneg _)]
 
-/-- `‖g‖₁ ≤ ‖g‖₂` for the uniform norms on `{-1, 1}ⁿ`. -/
+/-- **The $L^1$ norm is at most the $L^2$ norm on the Boolean cube.** For every function
+$g : \{-1, 1\}^n \to \mathbb R$, $\|g\|_1 \le \|g\|_2$, for the norms under the uniform measure. -/
 theorem bnt_qnorm_one_le_two (g : (Fin n → Bool) → ℝ) : bnt_qnorm 1 g ≤ bnt_qnorm 2 g := by
   have h := vtp_uexp_inner_le (fun ω => |g ω|) (fun _ : Fin n → Bool => (1 : ℝ))
   rw [qnorm_two_abs, vtp_qnorm2_eq_sqrt (fun _ => (1 : ℝ)), vtp_qnormPow2_eq_uexp_sq] at h
   simpa only [mul_one, one_pow, uexp_one, Real.sqrt_one, ← qnorm_one_eq] using h
 
-/-- **Interpolation between `L¹` and `L²`.** `‖g‖_{3/2}² ≤ ‖g‖₁^{2/3} ‖g‖₂^{4/3}` for the uniform
-norms on `{-1, 1}ⁿ`. -/
+/-- **Interpolation between the $L^1$ and $L^2$ norms on the Boolean cube.** For every function
+$g : \{-1, 1\}^n \to \mathbb R$, $\|g\|_{3/2}^2 \le \|g\|_1^{2/3}\,\|g\|_2^{4/3}$, for the norms
+under the uniform measure. -/
 theorem bnt_qnorm_three_halves_sq_le (g : (Fin n → Bool) → ℝ) :
     bnt_qnorm (3 / 2) g ^ 2 ≤ bnt_qnorm 1 g ^ ((2 : ℝ) / 3) * bnt_qnorm 2 g ^ ((4 : ℝ) / 3) := by
   have hP : bnt_qnormPow (3 / 2) g = bnt_uexp (fun ω => |g ω| ^ (1 / 2 : ℝ) * |g ω|) := by

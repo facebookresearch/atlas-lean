@@ -55,8 +55,8 @@ private theorem log_nonneg_and_rpow_le {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b
     congr 1
     ring
 
-/-- **Single-function form of Talagrand's bound.** For `g : {-1, 1}ⁿ → ℝ`,
-`∑_{S ≠ ∅} ĝ(S)² / |S| ≤ 5 ‖g‖₂² / (1 + log (‖g‖₂ / ‖g‖₁))`, with the uniform norms. -/
+-- **Single-function form of Talagrand's bound.** For `g : {-1, 1}ⁿ → ℝ`,
+-- `∑_{S ≠ ∅} ĝ(S)² / |S| ≤ 5 ‖g‖₂² / (1 + log (‖g‖₂ / ‖g‖₁))`, with the uniform norms.
 theorem sum_sq_div_card_le (g : BoolCube n → ℝ) :
     ∑ S with S.Nonempty, boolFourierCoeff n g S ^ 2 / (S.card : ℝ) ≤
       5 * (bnt_qnorm 2 g ^ 2 / (1 + Real.log (bnt_qnorm 2 g / bnt_qnorm 1 g))) := by
