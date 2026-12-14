@@ -455,3 +455,41 @@ def test_labels_appear_only_where_they_fit() -> None:
     assert(Math.abs(capped.z - between) < EPS && whole(midway, capped), JSON.stringify(capped));
     assert.deepEqual(L.focusCamera(packed.boxes.r1, many, DESKTOP, [bottomRight]), fit);
     """)
+
+
+def test_an_old_address_resolves_through_moved_then_its_group_then_its_nearest_known_part() -> None:
+    _run(r"""
+    const moved = {folders: {'A/old': 'A/new', 'B': 'C/b'}, pages: {'A/old/p': 'A/elsewhere/q', 'D/x': 'D/y'}};
+    // A page's own entry comes first; otherwise it goes with the nearest folder above it that moved.
+    assert.strictEqual(L.movedId(moved, 'A/old/p', true), 'A/elsewhere/q');
+    assert.strictEqual(L.movedId(moved, 'A/old/r', true), 'A/new/r');
+    assert.strictEqual(L.movedId(moved, 'A/old/sub/r', true), 'A/new/sub/r');
+    assert.strictEqual(L.movedId(moved, 'B/s/t', true), 'C/b/s/t');
+    // A folder's own entry, then the folders above it; pages never rename a folder.
+    assert.strictEqual(L.movedId(moved, 'A/old', false), 'A/new');
+    assert.strictEqual(L.movedId(moved, 'A/old/sub', false), 'A/new/sub');
+    assert.strictEqual(L.movedId(moved, 'D/x', false), null);
+    // Nothing names it, nothing moved, or "moved" is not the map's: null.
+    assert.strictEqual(L.movedId(moved, 'E/z', true), null);
+    assert.strictEqual(L.movedId(undefined, 'A/old/p', true), null);
+    assert.strictEqual(L.movedId({folders: ['A/old']}, 'A/old/p', true), null);
+    assert.strictEqual(L.movedId({pages: {'A/old/p': 7}}, 'A/old/p', true), null);
+    // A part: known as it is, then where it went, then the part that held a made-up group, then the nearest known part.
+    const known = new Set(['A', 'A/new', 'A/new/sub', 'C', 'C/b']), isKnown = id => known.has(id);
+    assert.strictEqual(L.livePart(moved, 'A/new', isKnown), 'A/new');
+    assert.strictEqual(L.livePart(moved, 'A/old/sub', isKnown), 'A/new/sub');
+    assert.strictEqual(L.livePart(moved, 'A/old/gone', isKnown), 'A/new');
+    assert.strictEqual(L.livePart(moved, 'A/new/~3', isKnown), 'A/new');
+    assert.strictEqual(L.livePart(moved, 'A/~12', isKnown), 'A');
+    assert.strictEqual(L.livePart(moved, 'B/~2', isKnown), 'C/b');
+    assert.strictEqual(L.livePart(null, 'A/lost/deeper', isKnown), 'A');
+    assert.strictEqual(L.livePart(moved, 'Nowhere/at/all', isKnown), null);
+    // A folder moves by whole path segments: a sibling whose name only starts like it does not move with it.
+    assert.strictEqual(L.movedId(moved, 'A/oldish/p', true), null);
+    assert.strictEqual(L.livePart(moved, 'A/oldish', isKnown), 'A');
+    // Names an Object has of its own, such as __proto__ or constructor, count only as an entry of "moved" itself.
+    assert.strictEqual(L.movedId({folders: {}, pages: {}}, '__proto__', true), null);
+    assert.strictEqual(L.movedId({folders: {}, pages: {}}, 'constructor', false), null);
+    assert.strictEqual(L.movedId({folders: {}}, 'constructor/toString', true), null);
+    assert.strictEqual(L.movedId(JSON.parse('{"pages": {"__proto__": "A/new"}}'), '__proto__', true), 'A/new');
+    """)

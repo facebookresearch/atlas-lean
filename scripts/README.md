@@ -122,7 +122,8 @@ refused, 3 when there is no conflict and 4 when a check failed; see `scripts/lan
 
 For the pull-request pipeline health report (where pull requests wait, why throughput moved, the merge queue, review
 and queueing capacity, the ready tasks' runway and CI), see [`pipeline_health.md`](metrics/pipeline_health.md):
-`pipeline_health.py`, with `pipeline_health_html.py`, reads GitHub and the published task lists, or replays a saved
+`pipeline_health.py`, with `pipeline_health_html.py`, reads GitHub and the checkout's task snapshot (`work/`; a
+published copy of the task lists only with `--site`), or replays a saved
 snapshot offline; its tests need no network.
 
 For the regular quality review, which scores a sample of public statements on faithfulness, tactics, Mathlib
@@ -134,6 +135,12 @@ Sonnet runs when comparing scores over time. For the reproducible, opt-in Tau Ce
 Atlas libraries (`scripts/metrics/llm_metrics.py tau-ceti prepare|judge|report`, with `quality_symbols.lean`), see
 [`QUALITY_EVAL.md`](metrics/QUALITY_EVAL.md). Their deterministic tests run in preflight; repository CI never calls a
 judge.
+
+For the landmark benchmark readiness metric, which rates how far the stack is from formalizing the 89 theorems of the
+control board's landmark benchmark with Claude Code judges and a separate review of every moved rating
+(`scripts/metrics/llm_metrics.py readiness prepare|judge|review|report`), see
+[`readiness/README.md`](metrics/readiness/README.md). Its deterministic tests run in preflight; repository CI never
+calls a judge.
 
 ## `bump/`: Lean and Mathlib bumps
 

@@ -11,7 +11,7 @@ $$
 ## Depends on
 
 - [Log-space many-one reductions](../time-and-space-complexity-classes/log-space-red.md)
-- [Context-free languages](../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
+- [Context-free languages](../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 
 ## Proof depends on
 
