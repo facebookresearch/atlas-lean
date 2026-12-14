@@ -1,4 +1,4 @@
-# The exponential of a bounded operator is a one-parameter uniformly continuous group
+# For a bounded linear operator $A$ on a Banach space, the family $(e^{tA})_{t\in\mathbb{R}}$ is a one-parameter uniformly continuous group
 
 Let $X$ be a Banach space over $\mathbb{R}$ or $\mathbb{C}$, that is, a normed space that is complete for the metric $d(x, y) = \|x - y\|$, and let $\mathcal{B}(X)$ be the Banach space of bounded linear operators $X \to X$ with the operator norm. For $B \in \mathcal{B}(X)$, the exponential
 
