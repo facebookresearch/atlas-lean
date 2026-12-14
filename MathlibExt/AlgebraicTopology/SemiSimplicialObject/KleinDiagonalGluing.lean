@@ -21,11 +21,17 @@ local notation "skip" j:arg => Fin.succAboveOrderEmb j
 
 def oppositeSide : Fin 3 → Fin 3 := ![1, 2, 0]
 
+lemma oppositeSide_eq : oppositeSide = ![1, 2, 0] := by
+  funext j; fin_cases j <;> decide
+
 inductive Seam (k : ℕ) : (Triangle × Emb k) → (Triangle × Emb k) → Prop
   | glue (j : Fin 3) (f : Fin (k + 1) ↪o Fin 2) :
     Seam k (.upper, f.trans (skip j)) (.lower, f.trans (skip (oppositeSide j)))
 
 def raw {k : ℕ} (t : Triangle) (e : Emb k) : Quot (Seam k) := Quot.mk _ (t, e)
+
+lemma raw_eq {k : ℕ} (t : Triangle) (e : Emb k) : raw t e = Quot.mk (Seam k) (t, e) := by
+  unfold raw; rfl
 
 lemma seam {k : ℕ} (j : Fin 3) (f : Fin (k + 1) ↪o Fin 2) :
     raw .upper (f.trans (skip j)) = raw .lower (f.trans (skip (oppositeSide j))) :=
@@ -120,6 +126,9 @@ def gluingEquiv (k : ℕ) : Quot (Seam k) ≃ Cell k where
   invFun := representative
   left_inv q := Quot.inductionOn q (fun ⟨t, e⟩ ↦ rep_raw t e)
   right_inv := fold_rep
+
+lemma gluing_raw {k : ℕ} (t : Triangle) (e : Emb k) :
+    gluingEquiv k (raw t e) = restrict e t := fold_raw t e
 
 lemma gluing_face {k l : ℕ} (t : Triangle) (e : Emb l) (f : Fin (k + 1) ↪o Fin (l + 1)) :
     gluingEquiv k (raw t (f.trans e)) = restrict f (gluingEquiv l (raw t e)) :=

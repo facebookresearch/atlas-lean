@@ -20,6 +20,22 @@ open CategoryTheory CategoryTheory.Limits AlgebraicTopology KleinDiagonal
 example (j : Fin 3) (f : Fin 1 ↪o Fin 2) :
     raw .upper (f.trans (Fin.succAboveOrderEmb j)) =
       raw .lower (f.trans (Fin.succAboveOrderEmb (oppositeSide j))) := seam j f
+local notation "skip" j:arg => Fin.succAboveOrderEmb (j : Fin 3)
+
+example (f : Fin 2 ↪o Fin 2) : raw .upper (f.trans (skip 0)) = raw .lower (f.trans (skip 1)) := by
+  have h : oppositeSide 0 = 1 := by rw [oppositeSide_eq]; decide
+  simpa only [h] using seam 0 f
+example (f : Fin 2 ↪o Fin 2) : raw .upper (f.trans (skip 1)) = raw .lower (f.trans (skip 2)) := by
+  have h : oppositeSide 1 = 2 := by rw [oppositeSide_eq]; decide
+  simpa only [h] using seam 1 f
+example (f : Fin 2 ↪o Fin 2) : raw .upper (f.trans (skip 2)) = raw .lower (f.trans (skip 0)) := by
+  have h : oppositeSide 2 = 0 := by rw [oppositeSide_eq]; decide
+  simpa only [h] using seam 2 f
+example (t : Triangle) (j : Fin 3) : gluingEquiv 1 (Quot.mk (Seam 1) (t, skip j)) = sides t j := by
+  rw [← raw_eq, gluing_raw]; exact triangle_face t j
+example (t : Triangle) : gluingEquiv 2 (raw t (.refl _)) = t :=
+  (gluing_raw ..).trans (restrict_id (k := 2) t)
+
 example (k : ℕ) : Quot (Seam k) ≃ Cell k := gluingEquiv k
 example (e : Fin 2 ↪o Fin 3) (t : Triangle) (f : Fin 1 ↪o Fin 2) :
     gluingEquiv 0 (raw t (f.trans e)) = restrict f (gluingEquiv 1 (raw t e)) :=
