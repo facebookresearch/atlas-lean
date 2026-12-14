@@ -15,7 +15,7 @@ Whether an automaton is unambiguous, finitely ambiguous or polynomially ambiguou
 
 ## Proof depends on
 
-- [The infinite Post correspondence problem is undecidable for instances of size 9](../../../../undecidable-problems/post-correspondence-problem/the-infinite-post-correspondence-problem-is-unde.md)
+- [The infinite Post correspondence problem is undecidable for instances of size 9](../../../../undecidable-problems/post-correspondence-problem/infinite-pcp-undecidable-for-instances-of-size-9.md)
 
 ## Expansion
 

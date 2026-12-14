@@ -11,7 +11,7 @@ every finite prefix $u$ of $\omega$.
 The restriction to non-ultimately periodic solutions matters: the instances of the reduction always have trivial
 ultimately periodic infinite solutions, so the same instances say nothing about the plain infinite Post correspondence
 problem, which needs three more domain letters in the
-[size-9 result](the-infinite-post-correspondence-problem-is-unde.md).
+[size-9 result](infinite-pcp-undecidable-for-instances-of-size-9.md).
 
 ## Depends on
 
