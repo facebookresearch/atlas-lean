@@ -20,7 +20,7 @@ Neary and Woods proved that deterministic bi-tag systems simulate arbitrary dete
 
 ## Depends on
 
-- [Tag systems and cyclic tag systems](../../../equivalence-of-models/tag-systems/tag-systems-and-cyclic-tag-systems.md)
+- [Tag systems](../../../equivalence-of-models/tag-systems/tag-systems-and-cyclic-tag-systems.md)
 - [Woods–Neary polynomial-time simulation of Turing machines by 2-tag systems](woods-neary-polynomial-time-two-tag-simulation.md)
 
 ## Proof depends on
