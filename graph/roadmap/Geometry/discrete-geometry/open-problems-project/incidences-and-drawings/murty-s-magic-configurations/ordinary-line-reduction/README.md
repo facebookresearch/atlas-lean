@@ -6,8 +6,6 @@ An ordinary line of a planar point set is a line through exactly two of its poin
 - [The residence and neighbours of a point](kelly-moser-residence-and-neighbours.md)
 - [Near-pencils of projective lines](kelly-moser-near-pencil.md)
 - [A sole neighbour is the only connecting line avoiding the point](kelly-moser-one-neighbour-only-avoiding-line.md)
-- [A sole connecting line avoiding a point holds the other points](kelly-moser-one-avoiding-line-holds-the-other-points.md)
-- [All but one point on a line give a near-pencil](kelly-moser-collinear-points-near-pencil.md)
 - [One neighbour forces a near-pencil](kelly-moser-one-neighbour.md)
 - [Two neighbours force a near-pencil](kelly-moser-two-neighbours.md)
 - [At least three neighbours outside a near-pencil](kelly-moser-three-neighbours.md)
