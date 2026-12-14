@@ -60,8 +60,9 @@ Dyck words over $k$ bracket pairs are the smallest set of words over this alphab
 - if $w$ is a Dyck word and $i < k$, then $(i, \mathrm{open})\, w\, (i, \mathrm{close})$ is a Dyck
 word.
 
-Source: N. Chomsky and M. P. Schützenberger, "The algebraic theory of context-free languages", in
-*Computer Programming and Formal Systems*, North-Holland, 1963, 118-161. -/
+Source: Chomsky and Schützenberger, "The algebraic theory of
+context-free languages", in Computer Programming and Formal Systems,
+North-Holland, 1963, 118-161. -/
 public inductive IsDyckWord {k : ℕ} : List (Fin k × Bool) → Prop
   | nil : IsDyckWord []
   | append {w₁ w₂ : List (Fin k × Bool)} (h₁ : IsDyckWord w₁)
