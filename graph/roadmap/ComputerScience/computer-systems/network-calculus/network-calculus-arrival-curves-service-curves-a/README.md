@@ -13,7 +13,6 @@
 - [Token Bucket](token-bucket.md)
 - [Rate Latency](rate-latency.md)
 - [Backlog le vdev](backlog-le-vdev.md)
-- [Delay le hdev](delay-le-hdev.md)
 - [Min Plus Conv le](min-plus-conv-le.md)
 - [Exists lt of min Plus Conv lt](exists-lt-of-min-plus-conv-lt.md)
 - [Min Plus Conv mono left](min-plus-conv-mono-left.md)
