@@ -22,6 +22,7 @@ Structure of abelian groups: finite and finitely generated abelian groups (invar
 - [Pi z mod dual product](nonempty-add-equiv-pi-zmod-of-prod-add-m.md)
 - [Torsion by square](nonempty-zmod-prod-add-equiv-torsion-by.md)
 - [Cyclic subgroups z mod square](cyclic-subgroups-z-mod-square/README.md)
+- [Homomorphism of direct limits induced by a map of directed systems of abelian groups](direct-limit-induced-homomorphism.md)
 
 ## In Mathlib
 
