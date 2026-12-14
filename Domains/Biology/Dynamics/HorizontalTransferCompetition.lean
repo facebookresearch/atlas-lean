@@ -133,11 +133,16 @@ section
 
 variable {r : 𝒳 → ℝ} {C τ : 𝒳 → 𝒳 → ℝ} {β μ : ℝ} {x y : 𝒳}
 
-/-- **The Dulac function 1/(uv) has negative divergence.** Let $\mathcal X$ be a type of traits,
-$x, y \in \mathcal X$, $r$, $C$, $\tau$, $\beta$, $\mu$ as in `field`, with
-$C(x,x), C(y,y) > 0$, and let $u, v > 0$ with $\beta + \mu (u + v) \ne 0$. Write $P$ and $Q$ for
-the two components of the field at $(n^x, n^y)$. Then the derivative of $s \mapsto P(s, v)/(s v)$
-at $u$ plus the derivative of $t \mapsto Q(u, t)/(u t)$ at $v$ equals
+/-- **The Dulac function 1/(uv) has negative divergence.** Let $\mathcal X$ be a set of traits,
+$x, y \in \mathcal X$, $r : \mathcal X \to \mathbb R$ the growth rates,
+$C, \tau : \mathcal X \times \mathcal X \to \mathbb R$ the competition kernel and the transfer
+rates, $\beta, \mu \in \mathbb R$ and $\alpha(x,y) = \tau(x,y) - \tau(y,x)$. Let $P$ and $Q$ be
+the components of the field of the two-trait competition system with horizontal transfer:
+$P(n^x, n^y) = \bigl(r(x) - C(x,x) n^x - C(x,y) n^y + \alpha(x,y) n^y / (\beta + \mu (n^x + n^y))
+\bigr) n^x$ and $Q(n^x, n^y) = \bigl(r(y) - C(y,x) n^x - C(y,y) n^y - \alpha(x,y) n^x /
+(\beta + \mu (n^x + n^y))\bigr) n^y$, a quotient by $0$ being read as $0$. Assume
+$C(x,x), C(y,y) > 0$, and let $u, v > 0$ with $\beta + \mu (u + v) \ne 0$. Then the derivative of
+$s \mapsto P(s, v)/(s v)$ at $u$ plus the derivative of $t \mapsto Q(u, t)/(u t)$ at $v$ equals
 $-(C(x,x) u + C(y,y) v)/(u v)$, and this value is negative.
 
 Source: S. Billiard, P. Collet, R. Ferrière, S. Méléard and V. C. Tran, *Stochastic dynamics for
@@ -296,9 +301,15 @@ private theorem vec_eq_zero_iff {z : Fin 2 → ℝ} : z = 0 ↔ z 0 = 0 ∧ z 1 
   · rintro ⟨h0, h1⟩; funext i; fin_cases i <;> simp [h0, h1]
 
 /-- **Boundary equilibria and the partial derivatives of the field there.** Let $\mathcal X$ be a
-type of traits, $x, y \in \mathcal X$, $r$, $C$, $\tau$, $\beta$, $\mu$ as in `field`, with
-$r(x), r(y), C(x,x), C(y,y) > 0$, $\beta, \mu \ge 0$ and $\beta + \mu > 0$, and let
-$\alpha(a,b) = \tau(a,b) - \tau(b,a)$ for $a, b \in \{x, y\}$. Let
+set of traits, $x, y \in \mathcal X$, $r : \mathcal X \to \mathbb R$ the growth rates,
+$C, \tau : \mathcal X \times \mathcal X \to \mathbb R$ the competition kernel and the transfer
+rates, $\beta, \mu \in \mathbb R$ and $\alpha(a,b) = \tau(a,b) - \tau(b,a)$ for
+$a, b \in \{x, y\}$. Let $P$ and $Q$ be the components of the field of the two-trait competition
+system with horizontal transfer: $P(n^x, n^y) = \bigl(r(x) - C(x,x) n^x - C(x,y) n^y +
+\alpha(x,y) n^y / (\beta + \mu (n^x + n^y))\bigr) n^x$ and $Q(n^x, n^y) = \bigl(r(y) -
+C(y,x) n^x - C(y,y) n^y - \alpha(x,y) n^x / (\beta + \mu (n^x + n^y))\bigr) n^y$, a quotient by
+$0$ being read as $0$. Assume $r(x), r(y), C(x,x), C(y,y) > 0$, $\beta, \mu \ge 0$ and
+$\beta + \mu > 0$. Let
 $\bar n^x = r(x)/C(x,x)$, $\bar n^y = r(y)/C(y,y)$, and let
 $S(y;x) = r(y) - C(y,x) r(x)/C(x,x) + \alpha(y,x) r(x)/(\beta C(x,x) + \mu r(x))$ be the invasion
 fitness, with $S(x;y)$ the same expression with $x$ and $y$ exchanged. Then:
@@ -673,11 +684,17 @@ private theorem injOn_pt (hrx : 0 < r x) (hry : 0 < r y) (hCxx : 0 < C x x)
     ring
   rw [← key p hp, ← key p' hp', h]
 
-/-- **At most three interior equilibria, or infinitely many.** Let $\mathcal X$ be a type of
-traits, $x, y \in \mathcal X$, $r$, $C$, $\tau$, $\beta$, $\mu$ as in `field`, with
+/-- **At most three interior equilibria, or infinitely many.** Let $\mathcal X$ be a set of
+traits, $x, y \in \mathcal X$, $r : \mathcal X \to \mathbb R$ the growth rates,
+$C, \tau : \mathcal X \times \mathcal X \to \mathbb R$ the competition kernel and the transfer
+rates, $\beta, \mu \in \mathbb R$ and $\alpha(x,y) = \tau(x,y) - \tau(y,x)$. Let $P$ and $Q$ be
+the components of the field of the two-trait competition system with horizontal transfer:
+$P(n^x, n^y) = \bigl(r(x) - C(x,x) n^x - C(x,y) n^y + \alpha(x,y) n^y / (\beta + \mu (n^x + n^y))
+\bigr) n^x$ and $Q(n^x, n^y) = \bigl(r(y) - C(y,x) n^x - C(y,y) n^y - \alpha(x,y) n^x /
+(\beta + \mu (n^x + n^y))\bigr) n^y$, a quotient by $0$ being read as $0$. Assume
 $r(x), r(y) > 0$, $C(a, b) > 0$ for $a, b \in \{x, y\}$, $\beta, \mu \ge 0$ and
-$\beta + \mu > 0$, and let $E$ be the set of equilibria $(n^x, n^y)$ of the field with
-$n^x, n^y > 0$. Then:
+$\beta + \mu > 0$, and let $E$ be the set of points $(n^x, n^y)$ with $n^x, n^y > 0$ at which
+$P$ and $Q$ both vanish. Then:
 
 * if $\beta > 0$ and $\mu > 0$ (Beddington–DeAngelis transfer), $E$ has at most $3$ elements or
   is infinite;
@@ -687,8 +704,7 @@ $n^x, n^y > 0$. Then:
 Source: S. Billiard, P. Collet, R. Ferrière, S. Méléard and V. C. Tran, *Stochastic dynamics for
 adaptation and evolution of microorganisms*, European Congress of Mathematics (2018) 525–550,
 Proposition 4.4 of arXiv:1610.00983v2, there with the alternative of a line of fixed points for
-each form of transfer; for frequency-dependent transfer the set of interior equilibria can be
-infinite without lying on a line. -/
+each form of transfer. -/
 theorem interior_equilibria (hrx : 0 < r x) (hry : 0 < r y) (hCxx : 0 < C x x)
     (hCxy : 0 < C x y) (hCyx : 0 < C y x) (hCyy : 0 < C y y) (hβ : 0 ≤ β) (hμ : 0 ≤ μ)
     (hβμ : 0 < β + μ) :
