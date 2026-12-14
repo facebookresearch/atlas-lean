@@ -6,11 +6,11 @@ $$f(y)=\frac{1}{2\pi}\int_{-\infty}^{\infty}e^{-ity}\varphi(t)\,dt.$$
 
 ## Depends on
 
-- [Characteristic function of a random variable](../characteristic-functions-of-finite-measures/characteristic-function/characteristic-function-random-variable.md)
+- [Characteristic function of a random variable](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/characteristic-function-random-variable.md)
 
 ## Proof depends on
 
-- [Inversion formula for characteristic functions](../characteristic-functions-of-finite-measures/inversion-formula/levy-inversion-formula.md)
+- [Inversion formula for characteristic functions](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/inversion-formula/levy-inversion-formula.md)
 
 ## Proof outline
 

@@ -6,13 +6,13 @@ $$K_1(x)-K_2(x)=\frac{1}{2\pi}\int_{-\infty}^{\infty}-e^{-itx}\,\frac{\kappa_1(t
 
 ## Depends on
 
-- [Characteristic function of a random variable](../characteristic-functions-of-finite-measures/characteristic-function/characteristic-function-random-variable.md)
+- [Characteristic function of a random variable](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/characteristic-function-random-variable.md)
 
 ## Proof depends on
 
 - [A probability measure with integrable characteristic function has a bounded continuous density](integrable-characteristic-function-density.md)
-- [First-order Taylor bound for the characteristic function](../taylor-bounds-for-characteristic-functions/norm-char-fun-sub-one-le.md)
-- [Riemann–Lebesgue lemma on $\mathbb R^n$](../../../Analysis/function-spaces/fourier-sobolev-spaces/riemann-lebesgue-on-euclidean-space.md)
+- [First-order Taylor bound for the characteristic function](../../../../../Probability/characteristic-functions/taylor-bounds-for-characteristic-functions/norm-char-fun-sub-one-le.md)
+- [Riemann–Lebesgue lemma on $\mathbb R^n$](../../../../../Analysis/function-spaces/fourier-sobolev-spaces/riemann-lebesgue-on-euclidean-space.md)
 
 ## Proof outline
 

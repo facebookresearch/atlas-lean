@@ -8,7 +8,7 @@ is a probability density on $\mathbb R$, and the distribution with this density 
 
 ## Depends on
 
-- [Characteristic function of a random variable](../characteristic-functions-of-finite-measures/characteristic-function/characteristic-function-random-variable.md)
+- [Characteristic function of a random variable](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/characteristic-function-random-variable.md)
 
 ## Proof depends on
 

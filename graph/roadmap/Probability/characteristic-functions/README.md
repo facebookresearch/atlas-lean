@@ -11,5 +11,4 @@ Characteristic functions, probability generating functions and positive-definite
 - [Characteristic function of a sum of independent random variables](independence-and-characteristic-functions/README.md)
 - [Characteristic functions of finite measures](characteristic-functions-of-finite-measures/README.md)
 - [Gil-Pelaez inversion formula](gil-pelaez-inversion-formula/README.md)
-- [Bounding distribution functions by characteristic functions](esseen-smoothing-inequality/README.md)
 - [Characteristic function of a weighted chi-square mixture](characteristic-function-of-a-weighted-chi-square/README.md)

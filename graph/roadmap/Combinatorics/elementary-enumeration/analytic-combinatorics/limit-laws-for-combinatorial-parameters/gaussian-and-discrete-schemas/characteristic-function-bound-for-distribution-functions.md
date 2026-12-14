@@ -12,7 +12,7 @@ The norms are suprema over the real line. The integral excludes the single point
 
 ## Depends on
 
-- [Characteristic function of a random variable](../characteristic-functions-of-finite-measures/characteristic-function/characteristic-function-random-variable.md)
+- [Characteristic function of a random variable](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/characteristic-function-random-variable.md)
 
 ## Proof depends on
 
