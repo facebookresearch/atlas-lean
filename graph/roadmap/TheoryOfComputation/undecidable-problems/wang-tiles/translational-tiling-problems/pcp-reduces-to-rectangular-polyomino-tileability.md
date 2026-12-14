@@ -13,11 +13,11 @@ The source proposes applying a geometric Wang-to-polyomino encoding to the white
 
 - [Generalized Wang tiles](generalized-wang-tiles.md)
 - [The Post correspondence problem reduces to white-bordered generalized Wang tilings](pcp-reduces-to-white-bordered-generalized-wang-tilings.md)
-- [Tileability by polyominoes and Wang tiles is linearly equivalent](tileability-by-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
+- [Tileability by tiles in Yang's sense and Wang tiles is linearly equivalent](tileability-by-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
 
 ## Expansion
 
-A complete proof must first supply a correct white-bordered generalized-Wang reduction, including its handling of empty words; the printed border-frame failure is recorded in [issue #52860](https://github.com/facebookresearch/atlas-lean/issues/52860). It must then specify the straight-boundary geometric encoding and prove that every rectangular polyomino tiling decodes to a nonempty white-bordered generalized Wang tiling, rather than to a frame with no encoded PCP sequence.
+A complete proof must first supply a correct white-bordered generalized-Wang reduction, including its handling of empty words; the printed border-frame failure is recorded in [issue #52860](https://github.com/facebookresearch/atlas-lean/issues/52860). It must then give an explicit computable straight-boundary encoding of the computed generalized Wang tileset and prove that every rectangular polyomino tiling decodes to a nonempty white-bordered generalized Wang tiling, rather than to a frame with no encoded PCP sequence.
 
 ## Sources
 

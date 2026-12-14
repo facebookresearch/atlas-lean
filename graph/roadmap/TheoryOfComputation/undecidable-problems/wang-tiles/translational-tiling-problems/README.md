@@ -20,7 +20,7 @@ Tiling a region by translated copies of finitely many tiles is undecidable alrea
 - [Tiling the plane with translates of 7 polyominoes is undecidable](tiling-the-plane-with-7-polyominoes-is-undecidable.md)
 - [Translational tiling of four-dimensional space with three tiles is undecidable](translational-tiling-of-four-dimensional-space-w.md)
 - [Translational tiling of three-dimensional space with six polycubes is undecidable](tiling-z3-with-6-polycubes-is-undecidable.md)
-- [Tileability by polyominoes and Wang tiles is linearly equivalent](tileability-by-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
+- [Tileability by tiles in Yang's sense and Wang tiles is linearly equivalent](tileability-by-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
 - [The Post correspondence problem reduces to white-bordered generalized Wang tilings](pcp-reduces-to-white-bordered-generalized-wang-tilings.md)
 - [The Post correspondence problem reduces to rectangular polyomino tileability](pcp-reduces-to-rectangular-polyomino-tileability.md)
 - [Eleven polyominoes simulate Wang tilings](eleven-polyominoes-simulate-wang-tilings.md)

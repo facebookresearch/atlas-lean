@@ -15,7 +15,7 @@ None.
 
 ## Expansion
 
-As printed in the cited manuscript, the four corner tiles match on the interior colors $T$, $L$, $R$ and $B$ while leaving a white exterior, so they close around an empty interior as a white-bordered $2\times2$ rectangle; the side tiles extend such empty frames. [Issue #52860](https://github.com/facebookresearch/atlas-lean/issues/52860) records the derivation and the source versions checked. A complete construction must replace or constrain the border tiles so that every white-bordered rectangle contains a nonempty interior encoding a nonempty index sequence. It must also handle instances containing empty words, either by first reducing to [instances with nonempty words](../../post-correspondence-problem/nonempty-words.md) or by an explicit preprocessing step. The converse must then decode every permitted rectangle to a genuine PCP solution.
+[Issue #52860](https://github.com/facebookresearch/atlas-lean/issues/52860) records a gap in the printed border tiles, which admit white-bordered frames with an empty interior, and the source versions checked. A complete construction must replace or constrain the border tiles so that every white-bordered rectangle contains a nonempty interior encoding a nonempty index sequence. It must also handle instances containing empty words, either by first reducing to [instances with nonempty words](../../post-correspondence-problem/nonempty-words.md) or by an explicit preprocessing step. The converse must then decode every permitted rectangle to a genuine PCP solution.
 
 ## Sources
 
