@@ -9,7 +9,7 @@ Every hinged figure with simple oriented polygonal pieces has an open-chain refi
 
 ## Proof depends on
 
-- [Refining a hinged figure into an open chain of obtuse triangles](hinged-figure-chain-refinement.md), with the acute vertices of each triangle as the base endpoints.
+- [Refining a hinged figure into an open chain of obtuse triangles](chain-refinement-into-obtuse-triangles.md), with the acute vertices of each triangle as the base endpoints.
 - The strictly slender straightening theorem for open chains (Abbott et al., §4.1, Theorem 11). A strictly slender adornment has its boundary's inward normal rays, apart from the rays at the base endpoints, meeting the relative interior of its base segment. A triangle whose angle opposite the base is strictly obtuse has this property.
 
 Use Theorem 12 to obtain the open chain. Each triangle is a strictly slender adornment along the segment between its acute vertices. Theorem 11 then allows even a self-touching legal configuration to straighten; the strict simplicity assumption of Theorem 10 is not needed in this open-chain case. Straighten the first configuration and reverse the straightening of the second, passing through a common straight placement. All hinges stay fixed as identifications of piece vertices during these motions. The refining map, not the straightening theorem, supplies the configurations corresponding to placements of the original figure.
