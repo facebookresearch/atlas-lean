@@ -4,7 +4,7 @@ One pushdown is enough to check every block of a word of the witness language in
 
 **Lemma.** Let $\Sigma_1$ and $L'$ be as in [the pushdown witness language for infix-density](the-pushdown-witness-language.md). Then $L'$ is accepted by a [deterministic pushdown automaton](../../../automata-and-formal-languages/context-free-grammars-and-parsing/deterministic-context-free-languages/is-deterministic.md).
 
-The source's automaton pushes every letter of $r_m \cdots r_1$ as it reads it, so that at the marker $\triangleright$ the pushdown holds $\%^{p_m} e^{q_m} \cdots \%^{p_1} e^{q_1}$ from the bottom up. For $j = 1, \ldots, m$ in turn it then reads $u_{j-1}$, popping one $e$ for each letter, which checks $q_j = |u_{j-1}|$, while a finite-state check confirms that $u_{j-1}$ has no infix in $T$; it pops $\%^{p_j}$ one letter at a time and then uses the pushdown as the counter of [locating a faulty step with one counter](locating-an-error-with-one-counter.md) to check that $y_j$ lies in $L_{na}(p_j)$. It finds the end of $y_j$ without choosing: the final state $q_f$ occurs in a word of $T$ only in its last configuration, so $y_j$ ends at the end of the first configuration after its start whose state is $q_f$. Finally it checks that $u_m$ has no infix in $T$.
+The source's automaton pushes every letter of $r_m \cdots r_1$ as it reads it, so that at the marker $\triangleright$ the pushdown holds $\%^{p_m} e^{q_m} \cdots \%^{p_1} e^{q_1}$ from the bottom up. For $j = 1, \ldots, m$ in turn it reads $u_{j-1}$, popping one $e$ for each letter, which checks $q_j = |u_{j-1}|$, while a finite-state check confirms that $u_{j-1}$ has no infix in $T$. It then reads $y_j$, popping one $\%$ for each letter as the down phase of the counter of [locating a faulty step with one counter](locating-an-error-with-one-counter.md), so that the $\%$ letters of $r_j$ run out at the $p_j$-th letter of $y_j$; from there it checks that $y_j$ lies in $L_{na}(p_j)$ as that machine does, using the pushdown as its counter. At the end it checks that $u_m$ has no infix in $T$. The construction does not say where the $\%$ letters of $r_j$ end when $u_j$ is empty, nor where $y_j$ ends; the `## Expansion` section below says what a good expansion settles.
 
 ## Depends on
 
@@ -13,12 +13,12 @@ The source's automaton pushes every letter of $r_m \cdots r_1$ as it reads it, s
 
 ## Proof depends on
 
-- [Computation histories of a fixed Turing machine](computation-histories-of-a-fixed-machine.md)
+- [The history language is regular](regularity-of-the-history-language.md)
 - [Locating a faulty step with one counter](locating-an-error-with-one-counter.md)
 
 ## Expansion
 
-The source's automaton pops $\%^{p_j}$ one symbol at a time until zero. When $u_j$ is empty, $q_{j+1} = 0$ and $r_{j+1} r_j = \%^{p_{j+1} + p_j} e^{q_j}$, so neither the input nor the pushdown shows where the block of $j$ ends, and a word $y y'$ with $y, y' \in T$ forces that case. A good expansion settles the claim for this language, or replaces $L'$ by a witness language whose automaton a source or a Lean proof settles, and checks [infixes of the pushdown witness language](infixes-of-the-pushdown-witness.md) against it.
+Two steps of the construction are not determined. When $u_j$ is empty, $q_{j+1} = 0$ and $r_{j+1} r_j$ reads $\%^{p_{j+1} + p_j} e^{q_j}$, so neither the input nor the pushdown shows where the $\%$ letters of $r_j$ end, and a word of $T$ followed at once by another forces that case. Nor does anything mark where $y_j$ ends: a word of $T$ can be a proper prefix of another, since the configurations between the first and the last are arbitrary. A good expansion settles the claim for this language, or replaces $L'$ by a witness language whose automaton a source or a Lean proof settles, and checks [infixes of the pushdown witness language](infixes-of-the-pushdown-witness.md) against it. The first of the two is recorded in [issue 43563](https://github.com/facebookresearch/atlas-lean/issues/43563) of this repository.
 
 ## Sources
 

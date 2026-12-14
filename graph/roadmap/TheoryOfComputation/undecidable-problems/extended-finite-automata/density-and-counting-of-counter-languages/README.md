@@ -5,6 +5,8 @@ Whether the prefixes, suffixes or infixes of a language exhaust all words, wheth
 - [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
 - [Computation histories of a fixed Turing machine](computation-histories-of-a-fixed-machine.md)
+- [The history language is regular](regularity-of-the-history-language.md)
+- [A faulty step shows in a window of five letters](faulty-steps-are-locally-visible.md)
 - [Faulty histories and halting](faulty-histories-and-halting.md)
 - [Locating a faulty step with one counter](locating-an-error-with-one-counter.md)
 - [Tape Acceptor](tape-acceptor.md)

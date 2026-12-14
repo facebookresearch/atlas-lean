@@ -19,7 +19,7 @@ Such a machine reads the block $\%^p$ and adds $p$ to its counter, then decremen
 
 ## Proof depends on
 
-None.
+- [The history language is regular](regularity-of-the-history-language.md)
 
 ## Sources
 
