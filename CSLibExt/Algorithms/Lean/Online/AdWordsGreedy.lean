@@ -138,28 +138,28 @@ private theorem revenue_run_truncated_append_singleton_sub_nonneg
 
 /-- **Greedy is 1/2-competitive for AdWords.** Let `I` be an AdWords instance with budgets
 $B_j > 0$ and bids $0 \le b_{tj} \le B_j$, the queries arriving in index order
-(`List.ofFn I.bid`), and let `A` be a policy run in the truncated-spend model, where a query
+(`List.ofFn I.bid`), and let `policy` be run on them in the truncated-spend model, where a query
 assigned to bidder $j$ pays $\min(b_{tj}, r_j)$, with $r_j$ the remaining budget of $j$. Suppose
-`A` is greedy: on every prefix of the input, the revenue it collects on the next query is at least
-$\min(b_{tj}, r_j)$ for every bidder $j$, that is, it proposes a bidder maximizing this effective
-payment, or no bidder when every effective payment is zero. Then for all pairwise disjoint sets
-$A_j$ of queries, its revenue is at least $\frac12 \sum_j \min(B_j, \sum_{t \in A_j} b_{tj})$,
-half the revenue of the offline assignment of the queries in $A_j$ to bidder $j$ in the same
-model. No small-bid assumption is needed.
+`policy` is greedy: on every prefix of the input, the revenue it collects on the next query is at
+least $\min(b_{tj}, r_j)$ for every bidder $j$, that is, it proposes a bidder maximizing this
+effective payment, or no bidder when every effective payment is zero. Then for all pairwise
+disjoint sets $A_j$ of queries (`A j`), its revenue is at least
+$\frac12 \sum_j \min(B_j, \sum_{t \in A_j} b_{tj})$, half the revenue of the offline assignment of
+the queries in $A_j$ to bidder $j$ in the same model. No small-bid assumption is needed.
 
 The cap $b_{tj} \le B_j$ is not used: the bound holds for all nonnegative bids.
 
 Source: [A. Mehta, *Online Matching and Ad Allocation* (§5.2, Algorithm 8 and Theorem 5.1, with
 its proof)][mehta2013online]. -/
 theorem greedy_half_competitive (I : Instance q b) (_hcap : ∀ t j, I.bid t j ≤ I.budget j)
-    (A : List (Fin b → ℝ) → Option (Fin b))
-    (hA : ∀ rows row rest, rows ++ row :: rest = List.ofFn I.bid → ∀ j,
-      min (row j) ((run .truncated A I.budget rows).remaining j) ≤
-        (run .truncated A I.budget (rows ++ [row])).revenue -
-          (run .truncated A I.budget rows).revenue)
-    (S : Fin b → Finset (Fin q)) (hS : Pairwise (Function.onFun Disjoint S)) :
-    (∑ j, min (I.budget j) (∑ t ∈ S j, I.bid t j)) / 2 ≤
-      (run .truncated A I.budget (List.ofFn I.bid)).revenue := by
+    (policy : List (Fin b → ℝ) → Option (Fin b))
+    (hpolicy : ∀ rows row rest, rows ++ row :: rest = List.ofFn I.bid → ∀ j,
+      min (row j) ((run .truncated policy I.budget rows).remaining j) ≤
+        (run .truncated policy I.budget (rows ++ [row])).revenue -
+          (run .truncated policy I.budget rows).revenue)
+    (A : Fin b → Finset (Fin q)) (hA : Pairwise (Function.onFun Disjoint A)) :
+    (∑ j, min (I.budget j) (∑ t ∈ A j, I.bid t j)) / 2 ≤
+      (run .truncated policy I.budget (List.ofFn I.bid)).revenue := by
   classical
   have hB : ∀ j, 0 ≤ I.budget j := fun j => (I.budget_pos j).le
   have hσ : ∀ r ∈ List.ofFn I.bid, ∀ j, 0 ≤ r j := by
@@ -183,28 +183,28 @@ theorem greedy_half_competitive (I : Instance q b) (_hcap : ∀ t j, I.bid t j �
   have hfull : (List.ofFn I.bid).take q = List.ofFn I.bid :=
     List.take_of_length_le (by simp)
   -- the ledger before query `k`, and Greedy's payment on query `t`
-  let pre : ℕ → Ledger b := fun k => run .truncated A I.budget ((List.ofFn I.bid).take k)
+  let pre : ℕ → Ledger b := fun k => run .truncated policy I.budget ((List.ofFn I.bid).take k)
   let g : Fin q → ℝ := fun t => (pre ((t : ℕ) + 1)).revenue - (pre t).revenue
   have hspec : ∀ k, (∀ j, 0 ≤ (pre k).remaining j ∧ (pre k).remaining j ≤ I.budget j) ∧
       (pre k).revenue = ∑ j, (I.budget j - (pre k).remaining j) :=
-    fun k => run_truncated_spec A I.budget hB _ (htake k)
+    fun k => run_truncated_spec policy I.budget hB _ (htake k)
   have hgreedy : ∀ t : Fin q, ∀ j, min (I.bid t j) ((pre t).remaining j) ≤ g t := by
     intro t j
-    have h := hA _ _ _ (hsplit t) j
+    have h := hpolicy _ _ _ (hsplit t) j
     rw [hsnoc t] at h
     exact h
   have hg : ∀ t : Fin q, 0 ≤ g t := by
     intro t
-    have h := revenue_run_truncated_append_singleton_sub_nonneg A I.budget
+    have h := revenue_run_truncated_append_singleton_sub_nonneg policy I.budget
       ((List.ofFn I.bid).take t) (I.bid t) (fun j => ((hspec t).1 j).1) (I.bid_nonneg t)
     rw [hsnoc t] at h
     exact h
   have hfinal : ∀ t : Fin q, ∀ j, (pre q).remaining j ≤ (pre t).remaining j := by
     intro t j
-    have h := remaining_run_truncated_append_le A I.budget hB ((List.ofFn I.bid).take t)
+    have h := remaining_run_truncated_append_le policy I.budget hB ((List.ofFn I.bid).take t)
       ((List.ofFn I.bid).drop t) (by rw [List.take_append_drop]; exact hσ) j
     rw [List.take_append_drop] at h
-    change (run .truncated A I.budget ((List.ofFn I.bid).take q)).remaining j ≤ _
+    change (run .truncated policy I.budget ((List.ofFn I.bid).take q)).remaining j ≤ _
     rw [hfull]
     exact h
   -- Greedy's revenue is the sum of its payments
@@ -214,34 +214,34 @@ theorem greedy_half_competitive (I : Instance q b) (_hcap : ∀ t j, I.bid t j �
     rw [h2] at h
     rw [h]
     simp [pre, run_nil]
-  -- the offline revenue of bidder `j` is charged to its spend and to Greedy's payments on `S j`
-  have hcharge : ∀ j, min (I.budget j) (∑ t ∈ S j, I.bid t j) ≤
-      (I.budget j - (pre q).remaining j) + ∑ t ∈ S j, g t := by
+  -- the offline revenue of bidder `j` is charged to its spend and to Greedy's payments on `A j`
+  have hcharge : ∀ j, min (I.budget j) (∑ t ∈ A j, I.bid t j) ≤
+      (I.budget j - (pre q).remaining j) + ∑ t ∈ A j, g t := by
     intro j
     have hspend : 0 ≤ I.budget j - (pre q).remaining j := sub_nonneg.mpr ((hspec q).1 j).2
-    by_cases h : ∃ t ∈ S j, (pre t).remaining j < I.bid t j
+    by_cases h : ∃ t ∈ A j, (pre t).remaining j < I.bid t j
     · obtain ⟨t, ht, hlt⟩ := h
       have h1 : (pre t).remaining j ≤ g t := by
         have := hgreedy t j
         rwa [min_eq_right hlt.le] at this
       have h2 := hfinal t j
-      have h3 : g t ≤ ∑ t' ∈ S j, g t' := Finset.single_le_sum (fun t' _ => hg t') ht
-      calc min (I.budget j) (∑ t ∈ S j, I.bid t j) ≤ I.budget j := min_le_left _ _
+      have h3 : g t ≤ ∑ t' ∈ A j, g t' := Finset.single_le_sum (fun t' _ => hg t') ht
+      calc min (I.budget j) (∑ t ∈ A j, I.bid t j) ≤ I.budget j := min_le_left _ _
         _ ≤ _ := by linarith
     · simp only [not_exists, not_and, not_lt] at h
-      have hle : ∑ t ∈ S j, I.bid t j ≤ ∑ t ∈ S j, g t := Finset.sum_le_sum fun t ht => by
+      have hle : ∑ t ∈ A j, I.bid t j ≤ ∑ t ∈ A j, g t := Finset.sum_le_sum fun t ht => by
         have := hgreedy t j
         rwa [min_eq_left (h t ht)] at this
-      calc min (I.budget j) (∑ t ∈ S j, I.bid t j) ≤ ∑ t ∈ S j, I.bid t j := min_le_right _ _
+      calc min (I.budget j) (∑ t ∈ A j, I.bid t j) ≤ ∑ t ∈ A j, I.bid t j := min_le_right _ _
         _ ≤ _ := by linarith
-  -- the payments on the disjoint sets `S j` add up to at most Greedy's total payment
-  have hdisj : ∑ j, ∑ t ∈ S j, g t ≤ ∑ t, g t := by
-    rw [← Finset.sum_biUnion fun i _ j _ hij => hS hij]
+  -- the payments on the disjoint sets `A j` add up to at most Greedy's total payment
+  have hdisj : ∑ j, ∑ t ∈ A j, g t ≤ ∑ t, g t := by
+    rw [← Finset.sum_biUnion fun i _ j _ hij => hA hij]
     exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun t _ _ => hg t
   have hsum := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) => hcharge j
   rw [Finset.sum_add_distrib, ← (hspec q).2] at hsum
-  have hrev : (pre q).revenue = (run .truncated A I.budget (List.ofFn I.bid)).revenue := by
-    change (run .truncated A I.budget ((List.ofFn I.bid).take q)).revenue = _
+  have hrev : (pre q).revenue = (run .truncated policy I.budget (List.ofFn I.bid)).revenue := by
+    change (run .truncated policy I.budget ((List.ofFn I.bid).take q)).revenue = _
     rw [hfull]
   linarith
 
