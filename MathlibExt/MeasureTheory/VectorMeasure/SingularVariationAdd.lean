@@ -32,7 +32,7 @@ different normed abelian groups. They are mutually singular if and only if $|v|$
 are mutually singular. For vector measures, a measurable separator is a set on which every
 measurable subset has zero $v$-mass and whose complement has that property for $w$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem VectorMeasure.mutuallySingular_iff_variations (v : VectorMeasure X V)
     (w : VectorMeasure X W) : v ⟂ᵥ w ↔ v.variation ⟂ₘ w.variation := by
   constructor
@@ -49,7 +49,7 @@ $v$ and $w$ are mutually singular; their total variations are mutually singular;
 the real signed part and the imaginary signed part of $v$ are mutually singular to $w$.
 Mutual singularity means that the two measures are carried by disjoint measurable sets.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem ComplexMeasure.mutuallySingular_variations_parts_tfae (v w : ComplexMeasure X) :
     List.TFAE [v ⟂ᵥ w, v.variation ⟂ₘ w.variation, v.re ⟂ᵥ w ∧ v.im ⟂ᵥ w] := by
   tfae_have 1 ↔ 2 := v.mutuallySingular_iff_variations w
@@ -64,7 +64,7 @@ If two measures $v,w$ on one measurable space take values in the same normed abe
 and are mutually singular, their sum satisfies $|v+w|=|v|+|w|$ as positive measures.
 No bound on the total mass of either variation is assumed.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem VectorMeasure.variation_add_of_mutuallySingular {v w : VectorMeasure X V} (h : v ⟂ᵥ w) :
     (v + w).variation = v.variation + w.variation := by
   obtain ⟨s, hs, hv, hw⟩ := (v.mutuallySingular_iff_variations w).mp h
@@ -89,7 +89,7 @@ Suppose $v,w$ are mutually singular complex measures on a measurable space $X$. 
 $|v+w|=|v|+|w|$ as positive measures and $\|v+w\|=\|v\|+\|w\|$, where the norm of a
 complex measure $c$ is the finite real number $|c|(X)$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem ComplexMeasure.variation_and_norm_add_of_mutuallySingular {v w : ComplexMeasure X}
     (h : v ⟂ᵥ w) : (v + w).variation = v.variation + w.variation ∧
       (v + w).variation.real univ = v.variation.real univ + w.variation.real univ := by
