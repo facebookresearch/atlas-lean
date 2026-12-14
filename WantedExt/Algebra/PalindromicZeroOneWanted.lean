@@ -6,7 +6,22 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+public import MathlibExt.Algebra.Polynomial.ReciprocalEvenOddDecomposition
+public import MathlibExt.Algebra.Polynomial.ReciprocalZeroOneEvenOdd
+public import MathlibExt.Algebra.Polynomial.ReciprocalZeroOneFirstOddExponent
+public import MathlibExt.Algebra.Polynomial.ZeroOneFourthComposition
+public import MathlibExt.Algebra.Polynomial.ZeroOneSquareComposition
+public import MathlibExt.Algebra.PalindromicZeroOneIrreducibleCompPowTwoPow
+public import MathlibExt.Algebra.PalindromicZeroOneNotIrreducibleCompPowIff
+
+/-!
 # Palindromic non-cyclotomic `0,1`-polynomials
 
 Statements from Pradipto Banerjee and Amit Kundu, "On
@@ -32,19 +47,6 @@ equivalents in Theorem 1.2. The theorem
 `not_irreducible_comp_pow_iff` is proved in
 `MathlibExt.Algebra.PalindromicZeroOneNotIrreducibleCompPowIff`.
 -/
-module
-
-public import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.Polynomial.Basic
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.NumberTheory.Cyclotomic.Basic
-public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
-public import MathlibExt.Algebra.Polynomial.ReciprocalEvenOddDecomposition
-public import MathlibExt.Algebra.Polynomial.ReciprocalZeroOneEvenOdd
-public import MathlibExt.Algebra.Polynomial.ReciprocalZeroOneFirstOddExponent
-public import MathlibExt.Algebra.Polynomial.ZeroOneFourthComposition
-public import MathlibExt.Algebra.Polynomial.ZeroOneSquareComposition
-public import MathlibExt.Algebra.PalindromicZeroOneNotIrreducibleCompPowIff
 
 set_option autoImplicit false
 
@@ -53,20 +55,6 @@ set_option autoImplicit false
 open Polynomial
 
 namespace MathlibExt.Algebra.PalindromicZeroOneWanted
-
-/-- **Irreducibility under repeated squaring of the variable.** Let $f \in \mathbb{Z}[x]$ be
-an irreducible, reciprocal, non-cyclotomic $0,1$-polynomial with fewer than $15$ nonzero
-coefficients. Then $f(x^{2^n})$ is irreducible in $\mathbb{Z}[x]$ for every natural
-number $n$.
-
-Source: Pradipto Banerjee and Amit Kundu, "On an
-Irreducibility Question Concerning Palindromic
-Non-cyclotomic 0,1-Polynomials", Theorem 1.1. -/
-theorem_wanted irreducible_comp_pow_two_pow_of_card_lt (f : ℤ[X])
-    (h01 : IsZeroOnePoly f) (hirr : Irreducible f)
-    (hrec : IsReciprocalPoly f) (hnc : IsNoncyclotomic f)
-    (hcard : f.support.card < 15) (n : ℕ) :
-    Irreducible (f.comp (X ^ (2 ^ n)))
 
 /-- **Lemma 4**: in the setting of Section 3, let
 `f(x^2) = g(x) g(-x)` with
