@@ -8,14 +8,6 @@ $$
 \bar{\mu} \in \arg\min_{\nu \in \mathcal{P}_2(\mathbb{R}^d)} \sum_{i=1}^m \lambda_i\, W_2^2(\nu, \mu_i).
 $$
 
-## Depends on
-
-- [Wasserstein distance of order $p$](../wasserstein-distances/wasserstein-distance/wasserstein.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Agueh and G. Carlier, [*Barycenters in the Wasserstein space*](https://doi.org/10.1137/100805741), SIAM J. Math. Anal. 43(2) (2011), 904–924: Section 3.
