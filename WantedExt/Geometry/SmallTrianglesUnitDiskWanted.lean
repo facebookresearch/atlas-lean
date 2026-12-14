@@ -52,10 +52,6 @@ def conjecture : Prop :=
         a ≠ b ∧ a ≠ c ∧ b ≠ c ∧
           triangleArea a b c ≤ Real.rpow (n : ℝ) (-2 + ε)
 
-/-- `p` lies in the closed unit square `[0, 1]²`. -/
-def InUnitSquare (p : Point) : Prop :=
-  ∀ i, 0 ≤ coord p i ∧ coord p i ≤ 1
-
 /-- **The almost-quadratic Heilbronn conjecture.** For every `ε > 0`, there is a
 real constant `Cε` such that, for every `n ≥ 3` and every `n`-point subset of the
 closed unit square, three pairwise distinct points span a triangle of area at most
@@ -65,7 +61,8 @@ Source: [D. Zakharov, *Small triangles* (§§1, 3, 6)][zakharov2026small].
 -/
 def almostQuadraticHeilbronnConjecture : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ Cε : ℝ, ∀ n : ℕ, 3 ≤ n →
-    ∀ P : Finset Point, P.card = n → (∀ p ∈ P, InUnitSquare p) →
+    ∀ P : Finset Point, P.card = n →
+      (∀ p ∈ P, ∀ i, 0 ≤ coord p i ∧ coord p i ≤ 1) →
       ∃ a ∈ P, ∃ b ∈ P, ∃ c ∈ P,
         a ≠ b ∧ a ≠ c ∧ b ≠ c ∧
           triangleArea a b c ≤ Cε * Real.rpow (n : ℝ) (-2 + ε)
