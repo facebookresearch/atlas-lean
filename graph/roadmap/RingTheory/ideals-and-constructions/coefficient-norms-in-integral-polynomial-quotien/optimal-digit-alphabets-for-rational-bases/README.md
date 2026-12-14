@@ -1,5 +1,5 @@
 # Optimal digit alphabets for rational bases
 
-For a rational base of absolute value greater than one, Akiyama, Thuswaldner and Zaïmi determine the least number of digits needed to represent every integer polynomial evaluated at the base. Even when complex digits are allowed in the minimization, an alphabet of integers containing zero attains the minimum.
+For each rational $\alpha$ with $|\alpha|>1$, minimize $|S|$ over finite $S\subseteq\mathbb C$ for which the set of finite digit sums $S[\alpha]$ equals $\mathbb Z[\alpha]$. Akiyama, Thuswaldner and Zaïmi compute this minimum and attain it with an integer alphabet containing zero.
 
 - [Minimum alphabet size for polynomial values at an expanding rational base](minimum-alphabet-size.md)
