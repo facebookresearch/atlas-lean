@@ -15,7 +15,6 @@ Point–line duality on the sphere turns a planar point set into an arrangement 
 - [Euler's formula for connected plane multigraphs](euler-formula-for-plane-multigraphs.md)
 - [Euler's formula for graphs drawn on the sphere](euler-formula-for-spherical-multigraphs.md)
 - [Face-side count for a spherical drawing](face-side-count-for-spherical-drawings.md)
-- [Incidence counts in a spherical great-circle arrangement](incidence-counts-in-great-circle-arrangements.md)
 - [Euler charge identity for a spherical great-circle arrangement](euler-charge-identity-for-great-circle-arrangements.md)
 - [Quadrangle criterion for the dual of the failed Fano configuration](failed-fano-quadrangle-criterion.md)
 - [Four blue circles give the dual of the failed Fano configuration](failed-fano-four-blue-circles.md)

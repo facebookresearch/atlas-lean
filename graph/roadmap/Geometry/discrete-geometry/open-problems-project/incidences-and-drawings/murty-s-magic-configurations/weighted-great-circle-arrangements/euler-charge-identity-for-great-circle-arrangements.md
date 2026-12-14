@@ -13,22 +13,19 @@ This is the total charge when a face of size $k$ and a vertex incident to $k$ ci
 ## Proof depends on
 
 - [Euler's formula for graphs drawn on the sphere](euler-formula-for-spherical-multigraphs.md)
-- [Incidence counts in a spherical great-circle arrangement](incidence-counts-in-great-circle-arrangements.md)
+- [Face-side count for a spherical drawing](face-side-count-for-spherical-drawings.md)
 
 ## Proof sketch
 
-If every blue circle passes through one antipodal pair of points, the arrangement of $n\ge2$ blue circles has two vertices, each on all $n$ circles, $2n$ edges and $2n$ digons, so the charge is $-2n + 2(n-3) = -6$. Otherwise the blue circles form a spherical great-circle arrangement not of that kind, so the
-[incidence counts in a spherical great-circle arrangement](incidence-counts-in-great-circle-arrangements.md)
-apply to it: with $v$, $e$ and $f$ its numbers of vertices, edges and faces,
-$\sum_k t_k = v$, $\sum_k k\,t_k = e$, $\sum_k f_k = f$ and $\sum_k k\,f_k = 2e$. Hence
+If every blue circle passes through one antipodal pair of points, the arrangement of $n\ge2$ blue circles has two vertices, each on all $n$ circles, $2n$ edges and $2n$ digons, so the charge is $-2n + 2(n-3) = -6$. Otherwise let $v$, $e$ and $f$ be the numbers of vertices, edges and faces of the arrangement of $B$. Sorting the vertices by multiplicity and the faces by size gives $\sum_k t_k = v$ and $\sum_k f_k = f$. A vertex through which $k$ circles pass is an endpoint of $2k$ edges, since each of the $k$ circles leaves it in two directions and consecutive vertices along a circle bound an edge; every edge has two endpoints, so $\sum_k 2k\,t_k = 2e$, that is, $\sum_k k\,t_k = e$.
+
+The vertices and edges form a connected simple graph drawn crossing-free. It is connected because any two circles meet. It has no loops because each circle carries at least two vertices. Two edges with the same endpoints join an antipodal pair, since two distinct great circles meet only in antipodal points and the vertices on each circle come in antipodal pairs; so no two edges share both endpoints, because a circle that misses an antipodal vertex pair crosses each semicircle between them. Each edge has different faces on its two sides, because its circle separates them, so each face of size $k$ has $k$ edge sides and the [face-side count for a spherical drawing](face-side-count-for-spherical-drawings.md) gives $\sum_k k\,f_k = 2e$. Hence
 
 $$
 \sum_{k\ge2}(k-3)f_k+\sum_{k\ge2}(k-3)t_k = (2e - 3f) + (e - 3v) = -3\,(v - e + f) = -6 ,
 $$
 
-by [Euler's formula for graphs drawn on the sphere](euler-formula-for-spherical-multigraphs.md),
-applied to the arrangement's vertices and edges, which form a connected crossing-free drawing
-once there are at least two blue circles.
+by [Euler's formula for graphs drawn on the sphere](euler-formula-for-spherical-multigraphs.md), applied to this connected crossing-free drawing.
 
 ## Sources
 
