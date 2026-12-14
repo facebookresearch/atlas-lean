@@ -1,7 +1,7 @@
 # Michel's lower bound for complementing Büchi automata
 
 For every $n \ge 1$ there is an $\omega$-language $L_n$ over the alphabet $\{1, \dots, n, \#\}$ that is recognized by a nondeterministic
-[Büchi automaton](../emptiness-of-b-chi-automata/mem-language-iff.md) with exactly $n + 2$ states, while every finite nondeterministic Büchi automaton recognizing its complement
+[Büchi automaton](../emptiness-of-b-chi-automata/mem-language-iff.md) with exactly $n + 2$ [states](state.md), while every finite nondeterministic Büchi automaton recognizing its complement
 $\{1, \dots, n, \#\}^\omega \setminus L_n$ has at least $n!$ states (Michel).
 
 ## Sources
