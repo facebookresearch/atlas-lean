@@ -10,14 +10,12 @@ Let $f\in F[X]$ be monic and irreducible over a field $F$. Suppose $(E,a)$ and $
 
 ## Proof depends on
 
+- [A simple algebraic extension is the polynomial ring modulo the minimal polynomial](../algebraic-extensions-and-degree/simple-algebraic-extension-as-quotient.md)
+- [The minimal polynomial divides every polynomial vanishing at the element](minimal-polynomial-divides-annihilators.md): since the monic irreducible $f$ vanishes at the chosen root, its monic minimal polynomial is $f$.
 - [A stem field with its chosen root](stem-field-with-chosen-root.md)
 - [The residue class of the variable is a root](residue-class-is-a-root.md)
 - [Powers of the generator form a basis of a simple algebraic extension](power-basis-of-a-simple-algebraic-extension.md)
 - [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
-
-## Expansion
-
-The proof uses the identification of a stem field with the polynomial quotient by its defining polynomial (Milne, Chapter 1, p. 18).
 
 ## Remarks
 
