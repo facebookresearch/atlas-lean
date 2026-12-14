@@ -13,7 +13,7 @@ The inequality is in the extended real numbers, with $\log 0=-\infty$.
 
 ## Proof depends on
 
-- [Laurent coefficients from a log-modulus fibre](laurent-coefficients-on-a-fibre.md)
+- [Laurent coefficient integral on a log-modulus fibre](laurent-coefficient-integral-on-a-fibre.md)
 
 ## Sources
 
