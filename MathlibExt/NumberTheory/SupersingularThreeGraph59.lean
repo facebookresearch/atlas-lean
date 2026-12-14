@@ -493,7 +493,9 @@ private lemma hasseList (v : K) : v ∈
     exact (by decide +kernel : ∀ i : Fin 6, let j := algebraMap F L (js i); calc59 (A j) (B
         j) 0 ≠ 0) i
   · rintro ⟨u, w⟩; exact (ck u).1 w
-/-- The symmetric integral level-three equation in two elliptic invariants. -/
+/-- The classical modular polynomial $\Phi_3(x, y)$ of level three, entered here by its explicit
+integer coefficients (numerical data). This file does not prove that it is the polynomial `Φ` of a
+`ModularCurve.ModularPolynomialData 3`. -/
 @[expose] public def modularFiber {R : Type*} [CommRing R] (x y : R) : R :=
   x ^ 4 + y ^ 4 - x ^ 3 * y ^ 3 + 2232 * x ^ 2 * y ^ 2 * (x + y) -
     1069956 * x * y * (x ^ 2 + y ^ 2) + 36864000 * (x ^ 3 + y ^ 3) +
@@ -566,7 +568,11 @@ open ThreeGraph59 Polynomial
 All six geometric supersingular invariants are rational: $0,15,17,28,47,48$.
 In that order, the multiplicities of the roots $j'$ of $\Phi_3(j,Y)$ at the six invariants are, for
 each $j$, $(1,0,0,0,0,3)$, $(0,1,1,2,0,0)$, $(0,2,0,0,2,0)$, $(0,2,0,0,1,1)$, $(0,0,1,1,0,2)$, and
-$(1,0,0,1,2,0)$. Every outgoing degree is four, but the incoming degrees are $2,5,2,4,5,6$. The
+$(1,0,0,1,2,0)$. Here $\Phi_3$ is `MetaMathlibExt.ThreeGraph59.modularFiber`, entered by its
+classical integer coefficients and not linked in this file to
+`ModularCurve.ModularPolynomialData 3`. The graph's edges are counted by these root multiplicities,
+and no isogeny is constructed here. Every outgoing degree is four, but the incoming degrees are
+$2,5,2,4,5,6$. The
 weights $3,1,2,1,1,1$ balance opposite edges.
 
 Source: derived from the example posed as an exercise in Andrew Sutherland,
