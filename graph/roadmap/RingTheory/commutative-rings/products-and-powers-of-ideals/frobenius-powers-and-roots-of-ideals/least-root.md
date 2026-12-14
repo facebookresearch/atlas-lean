@@ -15,7 +15,7 @@ Let $R$ be a regular $F$-finite commutative ring of prime characteristic $p$, an
 
 ## Expansion
 
-1. Let $\mathcal C$ be the family of all [ideals](../../ideal.md) $J$ of $R$ such that $I\subseteq J^{[q]}$. Show that $\mathcal C$ is nonempty by taking the unit ideal $R$ and verifying that its [Frobenius power](bracket-power.md) satisfies $R^{[q]}=R$.
+1. Let $\mathcal C$ be the family of all ideals $J$ of $R$ such that $I\subseteq J^{[q]}$. Show that $\mathcal C$ is nonempty by taking the unit ideal $R$ and verifying that its Frobenius power satisfies $R^{[q]}=R$.
 
 2. Set $K=\bigcap_{J\in\mathcal C}J$. Apply [preservation of arbitrary intersections by Frobenius powers](intersections.md) to show that $I\subseteq\bigcap_{J\in\mathcal C}J^{[q]}=K^{[q]}$, and hence that $K\in\mathcal C$.
 
