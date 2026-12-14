@@ -32,8 +32,9 @@ spaces (G. Carlsson, *Topology and data*, Bull. AMS 46 (2009), Def. 2.9; W. Craw
   matchings of persistence diagrams (Chazal–de Silva–Glisse–Oudot, §4.2) read on the intervals.
 
 The decomposition and stability theorems that use these definitions are recorded in
-`WantedExt.Topology.PersistenceModuleWanted`; uniqueness of the barcode is proved in
-`MathlibExt.Topology.TDA.PersistenceBarcodeUnique`.
+`WantedExt.Topology.PersistenceModuleWanted`, except the decomposition of tame modules over `ℕ`,
+proved in `MathlibExt.Topology.TDA.PersistenceNatDecomposition`; uniqueness of the barcode is
+proved in `MathlibExt.Topology.TDA.PersistenceBarcodeUnique`.
 -/
 
 @[expose] public section
