@@ -62,12 +62,12 @@ private theorem recov {V : Type*} [Fintype V] (M : V → Finset L) (S : Finset L
   change (∑ T ∈ S.ssubsets,hist M T)+hist M S=(∑ T ∈ S.powerset,hist M T) at split
   have h := total M S; rw [← split] at h; omega
 
-/-- **The full coverage oracle determines every signature count.** With finite
-labeled left vertices and a known number of right vertices, the mass of a signature
-is the total right count minus coverage of its complement and minus multiplicities of
-all its proper subsets. Two incidence tables on equally large right sides have identical
-answers to every labeled query exactly when all right signature multiplicities agree.
-Without the right side size, adding isolated vertices would leave all coverage values unchanged.
+/-- **The full coverage oracle determines every signature count.** With finite labeled left
+vertices and a known number of right vertices, the mass of a signature is the total right count
+minus the coverage of its complement minus the sum of the multiplicities of all its proper
+subsets, with truncated subtraction of natural numbers. Two incidence tables on equally large
+right sides have identical answers to every labeled query exactly when all right signature
+multiplicities agree.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1.1, Definition 4.3, p. 82; §4.5, Problem 4.10(1), p. 126. Vadhan defines expansion using
