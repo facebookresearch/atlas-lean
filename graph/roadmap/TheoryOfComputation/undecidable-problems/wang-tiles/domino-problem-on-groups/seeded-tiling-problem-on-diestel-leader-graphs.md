@@ -9,15 +9,16 @@ With the trivial labelling the seeded tiling problem of $\mathrm{DL}(p, q)$ is d
 ## Depends on
 
 - [Simulations of labelled graphs](simulations-of-labelled-graphs.md)
+- [The tiling problem of a labelled graph](tiling-problem-of-a-labelled-graph.md)
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Simulation transfers solvability of the tiling problem](simulation-transfers-solvability-of-the-tiling-problem.md)
-- [The sea-level simulation of the quadrant on the lamplighter group](sea-level-simulation-of-the-quadrant-on-the-lamplighter-group.md)
 
 ## Expansion
 
-A complete expansion writes a definition page for the labelled graph $\mathrm{DL}(p, q)$ of Section 7 (vertices described by sequences with a marker, as for the lamplighter group, and the edge labels the theorem uses), states the seeded tiling problem for it, and links the adaptation of the sea-level construction of Section 6 to $\mathrm{DL}(p, q)$, which with the theorem that simulation transfers solvability of the tiling problem gives Theorem 7.1.
+A complete expansion writes a definition page for the labelled graph $\mathrm{DL}(p, q)$ of Section 7 (vertices described by sequences with a marker, as for the lamplighter group, and the edge labels the theorem uses), states the seeded tiling problem for it, and links the adaptation to $\mathrm{DL}(p, q)$ of the [sea-level construction](sea-level-simulation-of-the-quadrant-on-the-lamplighter-group.md) of Section 6, which with the theorem that simulation transfers solvability of the tiling problem gives Theorem 7.1.
 
 ## Sources
 
