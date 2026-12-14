@@ -12,7 +12,7 @@ Let $N$ be a positive integer. All transition and fixation probabilities below a
 
 3. In the Moran process with positive frequency-dependent fitnesses $f_i$ of mutants and $g_i$ of residents in state $i$, $1 \le i \le N - 1$ (one birth proportional to fitness, then one uniform death), the probabilities of raising and lowering the number of mutants are $\alpha_i = \frac{i f_i}{i f_i + (N - i) g_i} \cdot \frac{N - i}{N}$ and $\beta_i = \frac{(N - i) g_i}{i f_i + (N - i) g_i} \cdot \frac iN$, with $\alpha_0 = \beta_0 = \alpha_N = \beta_N = 0$. For $1\le i<N$ these probabilities satisfy $\alpha_i>0$, $\beta_i>0$, $\alpha_i+\beta_i\le1$ and $\gamma_i=g_i/f_i$. Thus a single mutant reaches fixation with probability $1/\bigl(1+\sum_{k=1}^{N-1}\prod_{i=1}^{k}(g_i/f_i)\bigr)$.
 
-4. For constant relative fitness $f_i = r$, $g_i = 1$ with $r > 0$, these are the transition probabilities of the Moran process with mutant fitness $r$, and a single mutant reaches fixation with the [Moran fixation probability](moran-fixation.md) from one mutant: $\rho = (1 - 1/r)/(1 - r^{-N})$ for $r \ne 1$, and $\rho = 1/N$ for $r = 1$.
+4. For constant relative fitness $f_i = r$, $g_i = 1$ with $r > 0$, these are the [transition probabilities](../../../Probability/markov-chains/birth-death-processes/prob.md) of the Moran process with mutant fitness $r$, and a single mutant reaches fixation with the [Moran fixation probability](moran-fixation.md) from one mutant: $\rho = (1 - 1/r)/(1 - r^{-N})$ for $r \ne 1$, and $\rho = 1/N$ for $r = 1$.
 
 ## Sources
 
