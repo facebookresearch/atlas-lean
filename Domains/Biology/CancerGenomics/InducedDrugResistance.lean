@@ -227,7 +227,7 @@ private theorem field_lipschitz (p : Params) {K U v a b a' b' : ℝ}
 
 /-! ### Carathéodory–Picard existence -/
 
-private theorem picard_ii {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+private theorem picard_ii {E : Type*} [NormedAddCommGroup E]
     (f : ℝ → E → E) (t₀ : ℝ) (x₀ : E)
     (hmeas : ∀ y : ℝ → E, Continuous y → AEStronglyMeasurable (fun s => f s (y s)))
     (hlip : ∀ R : ℝ, ∃ L : NNReal, ∀ s, |s - t₀| ≤ R → LipschitzWith L (f s))
