@@ -31,7 +31,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Unrooted Cherry Distribution](unrooted-cherry-distribution/README.md)
 - [Vertex Side State Automaton](vertex-side-state-automaton/README.md)
 - [Worm Like Chain](worm-like-chain/README.md)
-- [Finite-horizon moment recursions for reproductive output](finite-horizon-moment-recursions.md)
 - [Moment recursions in a variable environment](variable-environment-moment-recursions.md)
 - [Gaussian Network Stretching Free Energy Wanted](gaussian-network-stretching-free-energy.md)
 - [Immunoglobulin Gene Rearrangement Wanted](card-combinations.md)
