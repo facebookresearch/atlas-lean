@@ -23,7 +23,6 @@ is formally smooth.
 
 - Characterization of separable field extensions (Stacks, Tag 0322), for $n = 1$.
 - Lifting formal smoothness for a flat ring map across a square-zero ideal in the base (Stacks, Tag 031L).
-- Induction on $n$ (Stacks, Tag 0329, proof).
 
 ## Expansion
 
@@ -31,8 +30,6 @@ is formally smooth.
 - State and prove the characterization of separable field extensions used for $n = 1$ (Stacks, Tag 0322).
 - State and prove lifting formal smoothness for a flat ring map across a square-zero ideal in the base (Stacks, Tag 031L).
 - Establish the flatness hypothesis in the application of Stacks, Tag 031L, in the proof of Stacks, Tag 0329.
-- Carry out the induction on $n$ using Stacks, Tag 031L, for the map $\mathbf{Z}/p^{n+1}\mathbf{Z} \to \Lambda/p^{n+1}\Lambda$
-  and the ideal $I = (p^n) \subset \mathbf{Z}/p^{n+1}\mathbf{Z}$ (Stacks, Tag 0329, proof).
 
 ## Sources
 
