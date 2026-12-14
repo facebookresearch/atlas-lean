@@ -53,7 +53,8 @@ def IsNormalized (F : Matrix (Fin T) (Fin r) ℝ) (Λ : Matrix (Fin N) (Fin r) �
   (1 / (T : ℝ)) • (Fᵀ * F) = 1 ∧ Matrix.IsDiag (Λᵀ * Λ)
 
 /-- **The annihilator of the factors.** For a `T × r` matrix `F`, the `T × T` matrix
-`M_F = I_T - F F'/T`.
+`M_F = I_T - F F'/T`. For `F'F/T = I_r` this is the source's `M_F = I_T - F(F'F)⁻¹F'`; for other
+`F` the two differ.
 
 Source: [J. Bai, *Panel data models with interactive fixed effects* (§3.2, p. 1236)][bai2009panel],
 where `M_F = I_T - F(F'F)⁻¹F' = I_T - FF'/T` for `F'F/T = I_r`. -/
@@ -117,8 +118,8 @@ def IsLeastSquaresEstimate (Y : Fin N → Fin T → ℝ) (X : Fin N → Fin T �
 /-- **The identification matrix `D(F)`.** For `T × p` regressor matrices `X_i` of `N` units, an
 `N × r` loading matrix `Λ` with rows `λ_i` and a `T × r` matrix `F`, the `p × p` matrix
 `D(F) = (NT)⁻¹ ∑_i X_i' M_F X_i - T⁻¹ [N⁻² ∑_i ∑_k X_i' M_F X_k a_ik]` with
-`a_ik = λ_i' (Λ'Λ/N)⁻¹ λ_k` and `M_F = I_T - F F'/T`. The inverse is the matrix inverse, `0`
-for a singular `Λ'Λ`.
+`a_ik = λ_i' (Λ'Λ/N)⁻¹ λ_k` and `M_F = I_T - F F'/T`, so it is the source's `D(F)` for
+`F'F/T = I_r`. The inverse is the matrix inverse, `0` for a singular `Λ'Λ`.
 
 Source: [J. Bai, *Panel data models with interactive fixed effects* (§4, p. 1240)][bai2009panel]. -/
 noncomputable def identificationMatrix (X : Fin N → Matrix (Fin T) (Fin p) ℝ)
@@ -163,12 +164,17 @@ The outcomes follow the interactive-effects model when, for all `i`, `t` and out
   (iii) for all `t, s` and `N`, `E|N^{-1/2} ∑_{i<N} [ε_is ε_it - E(ε_is ε_it)]|⁴ ≤ M`;
   (iv) for all `N` and `T`, `T⁻² N⁻¹ ∑_{t,s,u,v<T} ∑_{i,j<N} |cov(ε_it ε_is, ε_ju ε_jv)| ≤ M`
   and `T⁻¹ N⁻² ∑_{t,s<T} ∑_{i,j,k,l<N} |cov(ε_it ε_jt, ε_ks ε_ls)| ≤ M`.
-* **D** `ε_it` is independent of `X_js`, of `λ_j` and of `F_s` for all `i, t, j, s`.
+* **D** the errors `(ε_it)` are independent of the regressors, loadings and factors
+  `(X_js, λ_j, F_s)` taken together, as two families of random variables.
 
 The source states Assumption A as `inf_{F'F/T = I} D(F) > 0` and explains it as `D(F)` being
 positive definite in the limit as `N, T → ∞`; the uniform bound `c`, holding with probability
-tending to one, is the reading here. It indexes the panel from `1`; the arrays here are indexed
-from `0`, and a panel of size `(N, T)` is their first `N` units and `T` periods.
+tending to one, is the reading here. It states Assumption D as "`ε_it` is independent of `X_js`,
+`λ_j`, and `F_s` for all `i, t, j`, and `s`"; its variance formula
+`var((NT)^{-1/2} ∑_i Z_i' ε_i) = (NT)⁻¹ ∑_{i,j,t,s} σ_ijts E(Z_it Z_js')` (§5, p. 1245) needs the
+errors independent of the other variables jointly, which is the reading here. It indexes the
+panel from `1`; the arrays here are indexed from `0`, and a panel of size `(N, T)` is their first
+`N` units and `T` periods.
 
 Source: [J. Bai, *Panel data models with interactive fixed effects* (§1, (1), p. 1229; §3.1,
 (5), p. 1234; §4, Assumptions A–D, pp. 1241–1243)][bai2009panel]. -/
@@ -222,6 +228,7 @@ def IsInteractiveEffectsPanel {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
             ∑ l ∈ Finset.range N,
               |covariance (fun ω => ε i t ω * ε j t ω) (fun ω => ε k s ω * ε l s ω) P| ≤ M) ∧
     -- Assumption D
-    ∀ i t j s, IndepFun (ε i t) (X j s) P ∧ IndepFun (ε i t) (L j) P ∧ IndepFun (ε i t) (F s) P
+    IndepFun (fun ω (it : ℕ × ℕ) => ε it.1 it.2 ω)
+      (fun ω => ((fun js : ℕ × ℕ => X js.1 js.2 ω), (fun j => L j ω), fun s => F s ω)) P
 
 end Domains.Economics.InteractiveFixedEffects

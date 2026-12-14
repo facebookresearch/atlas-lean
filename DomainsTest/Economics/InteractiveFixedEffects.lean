@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Economics.InteractiveFixedEffects
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Data.Fin.VecNotation
 /-! Tests for panel data models with interactive fixed effects. -/
 
@@ -74,12 +75,76 @@ example : IsInteractiveEffectsPanel (Measure.dirac ()) 0 (Fin.elim0 : Fin 0 → 
       fun _ => by simp, ⟨0, ?_, fun j => Fin.elim0 j⟩⟩,
     ⟨fun _ _ => by simp, ⟨0, 0, fun _ _ _ _ => by simp, fun N T => by simp⟩, ⟨0, by simp⟩,
       fun _ _ _ => by simp, fun N T => by simp⟩,
-    fun _ _ _ _ => ⟨indepFun_const_left _ _, indepFun_const_left _ _,
-      indepFun_const_left _ _⟩⟩
+    indepFun_const_left _ _⟩
   · simp only [show ∀ M : Matrix (Fin 0) (Fin 0) ℝ, M.PosSemidef from fun M => by
       rw [Subsingleton.elim M 0]; exact Matrix.PosSemidef.zero]
     simp
   · exact ⟨by simp [Matrix.IsHermitian], fun x hx => absurd (Subsingleton.elim x 0) hx⟩
   · exact ⟨by simp [Matrix.IsHermitian], fun x hx => absurd (Subsingleton.elim x 0) hx⟩
+
+-- Time-invariant regressors violate Assumption A: for `X_i = ι_T x_i'` the constant factor
+-- `ι_T` has `ι_T'ι_T/T = 1` and `D(ι_T) = 0`.
+example {p N T : ℕ} (hT : 0 < T) (x : Fin N → Fin p → ℝ) (Λ : Matrix (Fin N) (Fin 1) ℝ) :
+    identificationMatrix (fun i => Matrix.of fun (_ : Fin T) k => x i k) Λ
+      (Matrix.of fun (_ : Fin T) (_ : Fin 1) => (1 : ℝ)) = 0 := by
+  set ι : Matrix (Fin T) (Fin 1) ℝ := Matrix.of fun _ _ => 1 with hιdef
+  have hT' : (T : ℝ) ≠ 0 := by exact_mod_cast hT.ne'
+  have hι : (1 / (T : ℝ)) • (ιᵀ * ι) = 1 := by
+    ext j k
+    fin_cases j; fin_cases k
+    simp [hιdef, Matrix.mul_apply, hT']
+  have hM : annihilator ι * ι = 0 := by
+    rw [annihilator, Matrix.sub_mul, Matrix.one_mul, Matrix.smul_mul, Matrix.mul_assoc,
+      ← Matrix.mul_smul, hι, Matrix.mul_one, sub_self]
+  have hX : ∀ i, (Matrix.of fun (_ : Fin T) k => x i k) =
+      ι * Matrix.of fun (_ : Fin 1) k => x i k := by
+    intro i
+    ext t k
+    simp [hιdef, Matrix.mul_apply]
+  have h0 : ∀ i k, (Matrix.of fun (_ : Fin T) k' => x i k')ᵀ * annihilator ι *
+      (Matrix.of fun (_ : Fin T) k' => x k k') = 0 := by
+    intro i k
+    rw [hX k, Matrix.mul_assoc, ← Matrix.mul_assoc (annihilator ι), hM, Matrix.zero_mul,
+      Matrix.mul_zero]
+  simp only [identificationMatrix, h0, smul_zero, Finset.sum_const_zero, sub_self]
+
+-- The averages `T⁻¹ ∑_{t < T} 1` of a constant factor converge to `1`.
+private lemma tendstoInMeasure_average_one :
+    TendstoInMeasure (Measure.dirac ())
+      (fun (T : ℕ) (_ : Unit) => (1 / (T : ℝ)) * ∑ _t ∈ Finset.range T, (1 : ℝ) * 1) atTop
+      (fun _ => 1) := by
+  intro δ hδ
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with T hT
+  have hT' : (T : ℝ) ≠ 0 := by exact_mod_cast (show T ≠ 0 by omega)
+  rw [eq_comm]
+  convert measure_empty (μ := Measure.dirac ()) using 2
+  ext x
+  simp [hT', hδ.ne']
+
+-- A model with one factor is consistent with the assumptions: the constant factor `F_t = 1`,
+-- the constant loadings `λ_i = 1`, no regressors and zero errors give the outcomes `Y = 1`,
+-- with `Σ_F = Σ_Λ = 1` and `M = 1`.
+example : IsInteractiveEffectsPanel (Measure.dirac ()) 1 (Fin.elim0 : Fin 0 → ℝ)
+    (fun _ _ _ => Fin.elim0) (fun _ _ => ![1]) (fun _ _ => ![1])
+    (fun _ _ _ => 0) (fun _ _ _ => 1) := by
+  have hlim : ∀ j k : Fin 1, TendstoInMeasure (Measure.dirac ())
+      (fun (T : ℕ) (ω : Unit) => (1 / (T : ℝ)) * ∑ t ∈ Finset.range T,
+        (fun (_ : ℕ) (_ : Unit) => ![(1 : ℝ)]) t ω j * (fun (_ : ℕ) (_ : Unit) => ![(1 : ℝ)]) t ω k)
+      atTop (fun _ => (1 : Matrix (Fin 1) (Fin 1) ℝ) j k) := by
+    intro j k
+    fin_cases j; fin_cases k
+    simpa using tendstoInMeasure_average_one
+  refine ⟨inferInstance, fun _ _ => measurable_const, fun _ => measurable_const,
+    fun _ => measurable_const, fun _ _ => measurable_const, fun _ _ _ => by simp,
+    ⟨fun _ _ => by simp, 1, one_pos, ?_⟩,
+    ⟨fun _ => by simp, ⟨1, Matrix.PosDef.one, hlim⟩, fun _ => by simp,
+      ⟨1, Matrix.PosDef.one, hlim⟩⟩,
+    ⟨fun _ _ => by simp, ⟨0, 0, fun _ _ _ _ => by simp, fun N T => by simp⟩, ⟨0, by simp⟩,
+      fun _ _ _ => by simp, fun N T => by simp⟩,
+    indepFun_const_left _ _⟩
+  simp only [show ∀ M : Matrix (Fin 0) (Fin 0) ℝ, M.PosSemidef from fun M => by
+    rw [Subsingleton.elim M 0]; exact Matrix.PosSemidef.zero]
+  simp
 
 end Domains.Economics.InteractiveFixedEffects.Tests
