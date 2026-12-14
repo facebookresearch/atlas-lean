@@ -1,6 +1,6 @@
 # Isometric extension of the theta structure to a Moret-Bailly model
 
-Let $A$ be an [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over
+Let $A$ be an [abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over
 $\overline{\mathbb{Q}}$, $L$ a [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md)
 ample line bundle on $A$ defining a principal [polarization](../../polarization.md), and $r > 0$
 an even integer. Let $K$ be a number field, $(\pi \colon \mathcal{A} \to \operatorname{Spec}
@@ -24,11 +24,10 @@ $\Gamma$ of representatives of $A_{r^2} / A_r$, as for the
    \overline{\mathcal{L}}^{\otimes r^2}$, where $(\pi_* \overline{\mathcal{L}})^{\Gamma}$ is the
    orthogonal direct sum of $r^{2g}$ copies of $\pi_* \overline{\mathcal{L}}$.
 
-Pazuki states the construction of the theta embedding over a field over which the points of order
-dividing $r^2$ are rational; a good choice need not be defined over such a field (see the theta
-embedding page), and $K$ is taken large enough for one to be, which the
-[existence of Moret-Bailly models](../moret-bailly-models/existence-of-moret-bailly-models.md)
-over any finite extension allows.
+Pazuki states the construction of the theta embedding over a field of characteristic zero over
+which the points of order dividing $r^2$ are rational; over such a field the $i_x$ may be chosen
+to form a good choice, as for the
+[existence of good choices](../theta-embeddings/existence-of-good-choices.md).
 
 Pazuki proves item 1 for $j$ as in
 [the cubist isometries on a Moret-Bailly model](cubist-extension-of-the-level-r-isomorphisms.md)
@@ -38,25 +37,19 @@ item 2 as in [the maps φₓ and φ extend isometrically](orthogonal-components-
 
 ## Depends on
 
-- [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md), for the
-  model and $\pi_* \overline{\mathcal{L}}$
+- [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md)
 - [Isomorphisms of a symmetric line bundle under multiplication by r and translation by r-torsion points](../theta-embeddings/multiplication-by-r-and-r-torsion-translations.md)
 - [Good choice of isomorphisms](../theta-embeddings/good-choice-of-isomorphisms.md)
 - [Maps from the sections of L to the sections of $L^{\otimes r^2}$ defined by a good choice](../theta-embeddings/maps-defined-by-a-good-choice.md)
-- [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
-  symmetric line bundles
-- [Polarization](../../polarization.md), for principal polarizations
+- [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md)
+- [Polarization](../../polarization.md)
 
 ## Proof depends on
 
-- [The cubist isometries on a Moret-Bailly model](cubist-extension-of-the-level-r-isomorphisms.md),
-  for the isometric extension of $j$
-- [A good choice of isomorphisms extends isometrically](good-choices-extend-isometrically.md), for
-  the isometric extensions of the $i_x$
-- [The maps φₓ and φ extend isometrically](orthogonal-components-of-the-theta-embedding.md), for
-  item 2
-- [Existence of Moret-Bailly models](../moret-bailly-models/existence-of-moret-bailly-models.md), for
-  a model over a field over which a good choice is defined
+- [The cubist isometries on a Moret-Bailly model](cubist-extension-of-the-level-r-isomorphisms.md)
+- [A good choice of isomorphisms extends isometrically](good-choices-extend-isometrically.md)
+- [The maps φₓ and φ extend isometrically](orthogonal-components-of-the-theta-embedding.md)
+- [Existence of Moret-Bailly models](../moret-bailly-models/existence-of-moret-bailly-models.md)
 
 ## Sources
 
@@ -64,4 +57,4 @@ item 2 as in [the maps φₓ and φ extend isometrically](orthogonal-components-
   <https://doi.org/10.24033/bsmf.2623>: §5.1 and Proposition 5.1, p. 38, with its proof, pp. 38–39;
   §2.3.1–§2.3.2, pp. 27–28 (the isomorphisms $j$, $i_x$ and the maps $\varphi_x$, $\varphi$); the
   numbering agrees with arXiv:0907.1458v2, <https://arxiv.org/pdf/0907.1458v2>, where §5.1,
-  Proposition 5.1 and its proof are on pp. 16–17.
+  Proposition 5.1 and its proof are on pp. 16–17. (not read; unverified)

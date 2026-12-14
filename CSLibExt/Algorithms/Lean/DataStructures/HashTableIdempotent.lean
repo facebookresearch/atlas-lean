@@ -134,24 +134,14 @@ public theorem agree_serve {κ : Type u} {ρ : Type v} [DecidableEq κ]
     (k : κ) (r : ρ)
     (hmem : HashTable.lookup k (serve handler key t).2 = some r) :
     r = handler k := by
-  cases hlook : HashTable.lookup key t with
-  | some stored =>
-      rw [serve_of_lookup_eq_some handler key t hlook] at hmem
-      exact agree k r hmem
-  | none =>
-      rw [serve_of_lookup_eq_none handler key t hlook] at hmem
-      have hdec : k = key ∨ k ≠ key := Decidable.em (k = key)
-      cases hdec with
-      | inl heq =>
-          subst heq
-          rw [HashTable.lookup_insert] at hmem
-          cases hmem
-          rfl
-      | inr hne =>
-          have hsame :=
-            HashTable.lookup_insert_of_ne key k (handler key) t hne
-          rw [hsame] at hmem
-          exact agree k r hmem
+  by_cases hk : k = key
+  · subst hk
+    have hself := lookup_serve_self handler k t
+    rw [hmem] at hself
+    rw [Option.some.inj hself]
+    exact fst_serve_of_agree handler k t agree
+  · rw [lookup_serve_of_ne handler key k t hk] at hmem
+    exact agree k r hmem
 
 /-- Lookup-level exclusion witness with no concurrency semantics: from one
 snapshot with a lookup miss, every evaluation of the miss branch answers the

@@ -26,7 +26,8 @@ namespace Cslib.Language
 /-- **Grammar with regular-expression rules.** A start nonterminal and one regular expression
 per nonterminal, over the alphabet of both terminals and nonterminals.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Exercise 4, pp. 19–20,
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5 (Spring 2018),
+Exercise 4, pp. 19–20 (PDF pp. 100–101),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 structure ExtendedContextFreeGrammar (T : Type*) (N : Type) where
   /-- The nonterminal from which generation starts. -/
@@ -41,20 +42,23 @@ variable {T : Type*} {N : Type} (G : ExtendedContextFreeGrammar T N)
 /-- **One rewriting step.** One step replaces an occurrence of `A` in any context by a word
 matching its expression.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Exercise 4, pp. 19–20,
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5 (Spring 2018),
+Exercise 4, pp. 19–20 (PDF pp. 100–101),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 def Produces (u v : List (Symbol T N)) : Prop :=
   ∃ (A : N) (w : List (Symbol T N)), w ∈ (G.rhs A).matches' ∧ (ContextFreeRule.mk A w).Rewrites u v
 
 /-- **Derivability.** The second form follows from the first by finitely many steps, possibly none.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Exercise 4, pp. 19–20,
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5 (Spring 2018),
+Exercise 4, pp. 19–20 (PDF pp. 100–101),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 abbrev Derives := Relation.ReflTransGen G.Produces
 
 /-- **Generated language.** The terminal words derivable from the start nonterminal.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 5, Exercise 4, pp. 19–20,
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5 (Spring 2018),
+Exercise 4, pp. 19–20 (PDF pp. 100–101),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 def language : Language T :=
   {w | G.Derives [.nonterminal G.initial] (w.map Symbol.terminal)}
@@ -206,11 +210,12 @@ end
 ordinary context-free grammar and an embedding of the original nonterminals preserve the start
 symbol and preserve and reflect all derivations between original sentential forms.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 4, pp.
-19–20 (PDF pp. 100–101),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5 (Spring 2018),
+Exercise 4, pp. 19–20 (PDF pp. 100–101),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The exercise asks whether regular expressions on right-hand sides can be eliminated without
-changing the terminal language. The embedding and equivalence of derivations between original
+The exercise asks for a proof that regular expressions on right-hand sides can be eliminated
+without changing the terminal language.
+The embedding and equivalence of derivations between original
 sentential forms for finitely many nonterminals are proved here. -/
 theorem exists_cfg : ∃ (g : ContextFreeGrammar T) (f : N ↪ g.NT), g.initial = f G.initial ∧
     ∀ u v, G.Derives u v ↔ g.Derives (u.map (mapSymbol f)) (v.map (mapSymbol f)) := by
@@ -226,8 +231,8 @@ theorem exists_cfg : ∃ (g : ContextFreeGrammar T) (f : N ↪ g.NT), g.initial 
 /-- **Regular right-hand sides stay context-free.** With finitely many nonterminals, a grammar
 with one regular-expression right-hand side per nonterminal generates a context-free language.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5, Exercise 4, pp.
-19–20 (PDF pp. 100–101),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5 (Spring 2018),
+Exercise 4, pp. 19–20 (PDF pp. 100–101),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks for a proof that regular-expression productions do not enlarge the class of
 terminal languages. The finite-nonterminal conversion and this context-freeness result are
