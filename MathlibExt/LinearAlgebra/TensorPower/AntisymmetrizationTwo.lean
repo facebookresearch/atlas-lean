@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.LinearAlgebra.TensorPower.Antisymmetrization
+public import Mathlib.LinearAlgebra.ExteriorPower.Pairing
 public import MathlibExt.GroupTheory.Perm.OrderedDeletion
 
 /-!
@@ -35,7 +36,7 @@ variable (k : Type u) [CommRing k] (V : Type v) [AddCommGroup V] [Module k V]
 For a commutative ring k, a k-module V and x,y ∈ V, A₂(x ∧ y) = x ⊗ y - y ⊗ x in V⊗2. The
 coefficient of the transposed word is -1. -/
 theorem exteriorAntisymmetrization_two (x y : V) :
-    exteriorAntisymmetrization k V 2 (exteriorPower.ιMulti k 2 (Fin.cons x (fun _ : Fin 1 => y))) =
+    exteriorPower.toTensorPower k V 2 (exteriorPower.ιMulti k 2 (Fin.cons x (fun _ : Fin 1 => y))) =
       PiTensorProduct.tprod k (Fin.cons x (fun _ : Fin 1 => y)) -
         PiTensorProduct.tprod k (Fin.cons y (fun _ : Fin 1 => x)) := by
   classical
@@ -62,7 +63,7 @@ theorem exteriorAntisymmetrization_two (x y : V) :
       subst j
       rw [Function.comp_apply, Equiv.Perm.orderedFirst_succ]
       rfl
-  rw [exteriorAntisymmetrization_ιMulti, Equiv.Perm.sum_orderedFirst 1]
+  rw [exteriorPower.toTensorPower_apply_ιMulti, Equiv.Perm.sum_orderedFirst 1]
   simp only [Fintype.sum_unique, hdefault, Units.smul_def]
   change (∑ i : Fin 2, (Equiv.Perm.sign (Equiv.Perm.orderedFirst i 1) : ℤ) •
       PiTensorProduct.tprod k (a ∘ Equiv.Perm.orderedFirst i 1)) =
