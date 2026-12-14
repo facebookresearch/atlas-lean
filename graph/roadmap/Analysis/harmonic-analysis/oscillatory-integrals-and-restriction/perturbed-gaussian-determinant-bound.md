@@ -12,7 +12,7 @@ $$
 \prod_{j=1}^n\|\mu_j\|^{p_j}.
 $$
 
-The integral uses Lebesgue measure. The hypotheses include zero measures and empty $\Omega_j$ with zero measures. The weights remain strictly positive, and zero $M_j$ are allowed only when all the stated matrix hypotheses hold.
+The integral uses Lebesgue measure. The weights remain strictly positive.
 
 ## Depends on
 
@@ -25,7 +25,7 @@ The integral uses Lebesgue measure. The hypotheses include zero measures and emp
 
 ## Expansion
 
-State the proof steps establishing the determinant factor and the total-mass bound in the Section 4 corollary. Resolve the proof dependencies of approximate monotonicity and audit the corollary's proof for additional citations.
+State the proof steps establishing the determinant factor and the total-mass bound in the Section 4 corollary.
 
 ## Sources
 
