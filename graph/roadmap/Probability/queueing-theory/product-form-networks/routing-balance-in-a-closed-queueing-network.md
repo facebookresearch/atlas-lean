@@ -9,7 +9,7 @@ $$
 Then:
 
 1. $\Lambda$ solves the closed traffic equations if and only if $\Lambda P=\Lambda$;
-2. if $\Lambda$ is a strictly positive solution, then $\Lambda/\sum_j\Lambda_j$ is a [stationary](../../markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md) probability distribution of $P$;
+2. if $\Lambda$ is a strictly positive solution, then $\Lambda/\sum_j\Lambda_j$ is a [stationary](../../markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md) [probability distribution](../../markov-chains/kolmogorov-s-criterion-for-reversibility/distribution.md) of $P$;
 3. if $P$ is [irreducible](../../markov-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md), there is a strictly positive solution, and any two strictly positive solutions $\Lambda$, $\Lambda'$ satisfy $\Lambda'=c\Lambda$ for some $c>0$.
 
 No aperiodicity is assumed.
