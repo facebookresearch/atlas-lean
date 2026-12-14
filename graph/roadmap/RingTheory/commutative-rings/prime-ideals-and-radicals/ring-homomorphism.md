@@ -1,0 +1,11 @@
+# Ring homomorphism of commutative rings with identity
+
+Let $R$ and $R'$ be [commutative rings with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md). A ring homomorphism, or simply a ring map, $\varphi \colon R \to R'$ is a map preserving sums, products and $1$: $\varphi(x + y) = \varphi(x) + \varphi(y)$ and $\varphi(xy) = \varphi(x)\varphi(y)$ for all $x, y \in R$, and $\varphi(1) = 1$.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+
+## Sources
+
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, https://web.mit.edu/18.705/www/13Ed.pdf, (1.1), p. 1.
