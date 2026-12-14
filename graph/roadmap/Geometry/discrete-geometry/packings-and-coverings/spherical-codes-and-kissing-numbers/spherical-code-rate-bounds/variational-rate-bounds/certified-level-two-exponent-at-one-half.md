@@ -21,6 +21,8 @@ $$
 
 In the chain $a_0>b_0>a_1>b_1>a_2$ every comparison is strict, and $a_2\ge0$ is weak. Both bounds on $\Gamma$ and $\Phi$ are strict, and every decimal is exact.
 
+These are the hypotheses $s<2\Gamma(a,b)$ and $\Phi(a,b)<B$ of [the eventual spherical code bound from a feasible interlacing](eventual-code-bound-from-a-feasible-interlacing.md) at the cutoff $s=\tfrac12$ of [kissing configurations](../kissing-configurations/is-spherical-code-half-iff.md), for every $B>0.396605$.
+
 Each of the three facts (the interlacing, the bound on $\Gamma$, the bound on $\Phi$) is a claimed statement of OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`); the bound on $\Gamma$ is stated there in the form $0.00000212<2\Gamma(a,b)-\tfrac12$. The consequence for the kissing number is [the eventual kissing number bound](../kissing-configurations/kissing-number-bound-at-exponent-0-39661.md).
 
 ## Depends on
