@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.NumberTheory.Real.Irrational
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
 public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
+public import MathlibExt.NumberTheory.MallowsRepresentationMallowsLevelEqPhiPsiIterate
 
 /-!
 # The Mallows representation of the irrational numbers (wanted statements)
@@ -26,6 +27,11 @@ or Mallows tree is encoded by its path from the root (a list of letters) or by t
 `(a, b)` of adjacent fractions in which its label is inserted. Sequences indexed by
 `i ≥ 1` in the paper are indexed by `i ≥ 0` here (paper index `i` is Lean index `i - 1`).
 The irrational numbers of `(0, 1)` form the set `{α | α ∈ Set.Ioo 0 1 ∧ Irrational α}`.
+
+The mediant, Mallows' insertion and refinement, the levels `mallowsLevel` and the maps
+`sternBrocotPhi` and `sternBrocotPsi` are defined in
+`MathlibExt.NumberTheory.MallowsRepresentationMallowsLevelEqPhiPsiIterate`, which proves
+`mallowsLevel_eq_phi_psi_iterate`.
 -/
 
 namespace MetaMathlibExt
@@ -90,15 +96,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 theorem natPairToReal_one_two : natPairToReal (1, 2) = 1 / 2 := by
   norm_num [natPairToReal]
 
-/-- **Mediant of a gap.** For a gap bounded by two fractions $n_1/m_1$ and $n_2/m_2$, each encoded
-as the pair (numerator, denominator) of natural numbers, the mediant is the fraction
-$(n_1 + n_2)/(m_1 + m_2)$, encoded as the pair $(n_1 + n_2, m_1 + m_2)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Definition 1 (mediant construction). -/
-def gapMediant (I : (ℕ × ℕ) × (ℕ × ℕ)) : ℕ × ℕ :=
-  (I.1.1 + I.2.1, I.1.2 + I.2.2)
-
 /-- **The mediant of $0/1$ and $1/1$.** With fractions encoded as pairs (numerator, denominator)
 of natural numbers, the mediant of the gap bounded by $0/1$ and $1/1$ is $1/2$, that is, the
 pair $(1, 2)$.
@@ -106,19 +103,6 @@ pair $(1, 2)$.
 Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
 (2025), Article A78, Definition 1. -/
 theorem gapMediant_root : gapMediant ((0, 1), (1, 1)) = (1, 2) := rfl
-
-/-- **Mallows' insertion rule.** Let $n_1/m_1$ and $n_2/m_2$ be fractions, given as pairs of
-natural numbers (numerator, denominator). Mallows' insertion rule inserts between them the
-ordered pair of fractions
-$\langle (n_1 + n_2)/(m_1 + m_2),\ (n_1 + 2n_2)/(m_1 + 2m_2) \rangle$ if $n_1$ is even, and
-$\langle (2n_1 + n_2)/(2m_1 + m_2),\ (n_1 + n_2)/(m_1 + m_2) \rangle$ if $n_1$ is odd.
-The rule is applied to adjacent fractions $n_1/m_1 < n_2/m_2$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 2.3 (definition of `MT_{i+1}`). -/
-def mallowsInsert (a b : ℕ × ℕ) : (ℕ × ℕ) × (ℕ × ℕ) :=
-  if a.1 % 2 = 0 then ((a.1 + b.1, a.2 + b.2), (a.1 + 2 * b.1, a.2 + 2 * b.2))
-  else ((2 * a.1 + b.1, 2 * a.2 + b.2), (a.1 + b.1, a.2 + b.2))
 
 /-- **Mallows insertion between $0/1$ and $1/1$.** Mallows' insertion rule inserts the pair
 $\langle 1/2, 2/3 \rangle$ between the fractions $0/1$ and $1/1$, so the first level of the
@@ -137,49 +121,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 (2025), Article A78, Section 1. -/
 theorem mallowsInsert_half_twoThirds : mallowsInsert (1, 2) (2, 3) = ((4, 7), (3, 5)) := by
   decide
-
-/-- **One refinement step of the Mallows tree.** Let $a_1, a_2, \ldots, a_k$ be a finite list of
-fractions, each fraction $n/m$ recorded as the pair $(n, m)$ of natural numbers. Its refinement is
-the list obtained by keeping every entry and inserting, between each two consecutive entries
-$a_t$ and $a_{t+1}$, the two fractions that Mallows' insertion rule places between them, in the
-order the rule gives them. A list with fewer than two entries is its own refinement.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 2.3. -/
-def mallowsRefine : List (ℕ × ℕ) → List (ℕ × ℕ)
-  | a :: b :: rest =>
-      a :: (mallowsInsert a b).1 :: (mallowsInsert a b).2 :: mallowsRefine (b :: rest)
-  | l => l
-
-/-- **Fractions inserted by one Mallows step.** Fractions $n/m$ are written as pairs $(n, m)$ of
-natural numbers. For a list of fractions $a_0, a_1, \dots, a_k$, this is the list obtained by
-taking, for $j = 0, 1, \dots, k - 1$ in turn, the two fractions $p_j, q_j$ (in this order) that
-Mallows' insertion rule inserts between $a_j$ and $a_{j+1}$, that is, the list
-$p_0, q_0, p_1, q_1, \dots, p_{k-1}, q_{k-1}$. It is empty when the list has fewer than two
-entries.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 2.3. -/
-def mallowsInserted : List (ℕ × ℕ) → List (ℕ × ℕ)
-  | a :: b :: rest => (mallowsInsert a b).1 :: (mallowsInsert a b).2 :: mallowsInserted (b :: rest)
-  | _ => []
-
-/-- **Mallows levels.** Fractions $n/m$ are written as pairs $(n, m)$ of natural numbers. Start
-from the list $\langle 0/1, 1/1\rangle$ and refine it repeatedly, each refinement step inserting
-between every two adjacent entries the pair of fractions given by Mallows' insertion rule. For a
-natural number $i$, `mallowsLevel i` is the list of the fractions inserted at step $i + 1$: the
-fractions that Mallows' rule inserts between adjacent entries of the list obtained after $i$
-steps, taken from left to right, two for each adjacent pair.
-
-The index is zero-based: in the paper's numbering, where $MT_j$ is the list of fractions
-inserted at step $j \ge 1$, `mallowsLevel i` is $MT_{i+1}$; for example
-`mallowsLevel 0` is $MT_1 = \langle 1/2, 2/3\rangle$. After $k$ steps the list has $3^k + 1$
-entries, so `mallowsLevel i` has $2 \cdot 3^i$ entries.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 2.3. -/
-def mallowsLevel (i : ℕ) : List (ℕ × ℕ) :=
-  mallowsInserted (mallowsRefine^[i] [(0, 1), (1, 1)])
 
 /-- **The second Mallows level.** The ordered list of fractions inserted at the second step of
 Mallows' construction is $MT_2 = \langle 1/3, 2/5, 4/7, 3/5, 3/4, 4/5\rangle$.
@@ -391,37 +332,6 @@ theorem sternBrocotRep_zero_of_lt {α : ℝ} (h : α < 1 / 2) : sternBrocotRep �
     rw [gapMediant_root, natPairToReal_one_two]; exact h
   simp only [sternBrocotRep, sternBrocotInterval, sternBrocotChoose]
   exact ite_eq_left_of_eq_true _ _ (eq_true h')
-
-/-- **The map $\varphi_{SBT}$.** Let $a = n_1/m_1$ and $b = n_2/m_2$ be fractions, given by
-numerator and denominator, and consider the Stern–Brocot vertex with gap $(a, b)$: its label is
-the mediant $f = a \oplus b = (n_1 + n_2)/(m_1 + m_2)$, and its left and right children have
-labels $l = a \oplus f$ and $r = f \oplus b$. Then $\varphi_{SBT}$ of this vertex is the pair
-$\langle l, f \rangle$ if the numerator of $l$ is even, and $\langle f, r \rangle$ otherwise.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 2.3 (definition of `φ_SBT`). -/
-def sternBrocotPhi (I : (ℕ × ℕ) × (ℕ × ℕ)) : List (ℕ × ℕ) :=
-  if (gapMediant (I.1, gapMediant I)).1 % 2 = 0 then
-    [gapMediant (I.1, gapMediant I), gapMediant I]
-  else [gapMediant I, gapMediant (gapMediant I, I.2)]
-
-/-- **The map $\psi_{SBT}$.** Encode a Stern–Brocot vertex by its gap $(a, b)$ of fractions: its
-label is the mediant $a \oplus b$ (numerators added, denominators added), and its left and right
-children are the vertices with gaps $(a, a \oplus b)$ and $(a \oplus b, b)$. Let $v_L$ and $v_R$
-be the left and right children of a vertex $v$. If the label of $v_L$ has odd numerator, then
-$\psi_{SBT}(v)$ is the list consisting of $v_L$ followed by the left and right children of
-$v_R$; otherwise it is the list consisting of the left and right children of $v_L$ followed by
-$v_R$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 2.3 (definition of `ψ_SBT`). -/
-def sternBrocotPsi (I : (ℕ × ℕ) × (ℕ × ℕ)) : List ((ℕ × ℕ) × (ℕ × ℕ)) :=
-  if (gapMediant (I.1, gapMediant I)).1 % 2 = 1 then
-    [(I.1, gapMediant I), (gapMediant I, gapMediant (gapMediant I, I.2)),
-      (gapMediant (gapMediant I, I.2), I.2)]
-  else
-    [(I.1, gapMediant (I.1, gapMediant I)), (gapMediant (I.1, gapMediant I), gapMediant I),
-      (gapMediant I, I.2)]
 
 /-- **The maps $\varphi_{SBT}$ and $\psi_{SBT}$ at the root.** At the root $1/2$ of the
 Stern–Brocot tree (the vertex with gap $(0/1, 1/1)$), $\varphi_{SBT}(1/2) = \langle 1/2, 2/3
@@ -690,26 +600,6 @@ public theorem_wanted mallowsTree_label_unique_order :
     ∀ (u v₁ v₂ : List MallowsLetter) (b c : MallowsLetter), v₁.length = v₂.length →
       (b, c) ∈ [(.L, .M), (.L, .R), (.M, .R)] →
       natPairToReal (mallowsLabel (u ++ b :: v₁)).2 < natPairToReal (mallowsLabel (u ++ c :: v₂)).1
-
-/-- **Mallows levels from the Stern–Brocot maps.** Encode each vertex of the Stern–Brocot tree
-(left subtree, root $1/2$) by its gap, so that the root is the gap $(0/1, 1/1)$, and extend
-$\psi_{\mathrm{SBT}}$ and $\varphi_{\mathrm{SBT}}$ to lists of vertices by applying them to each
-entry and concatenating the results in order. Then for every natural number $i$ the ordered list
-$MT_{i+1}$ of fractions inserted at step $i + 1$ of Mallows' construction (the zero-based
-`mallowsLevel i`) is
-$MT_{i+1} = \varphi_{\mathrm{SBT}}(\psi_{\mathrm{SBT}}^{\,i}(\langle 1/2\rangle))$, where
-$\psi_{\mathrm{SBT}}^{\,i}$ is the $i$-fold iterate and $\langle 1/2\rangle$ is the list whose
-only entry is the root. Equivalently, in the paper's one-based numbering, for every $j \ge 1$,
-$MT_j = \varphi_{\mathrm{SBT}}(\psi_{\mathrm{SBT}}^{\,j-1}(\langle 1/2\rangle))$.
-
-The paper quotes this identity from Hida, J. Comb. 14 (2023).
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Theorem 1 (`integers-2025-A78-thm-1`). -/
-public theorem_wanted mallowsLevel_eq_phi_psi_iterate (i : ℕ) :
-    mallowsLevel i =
-      ((fun l : List ((ℕ × ℕ) × (ℕ × ℕ)) => l.flatMap sternBrocotPsi)^[i]
-        [((0, 1), (1, 1))]).flatMap sternBrocotPhi
 
 /-- **Characterization of Mallows representations.** A sequence over $\{L, M, R\}$ is the Mallows
 representation $M(\alpha)$ of some irrational $\alpha \in (0, 1)$ if and only if it is neither
