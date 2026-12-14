@@ -299,7 +299,7 @@ private theorem gapArc_mem_toggle {n : ℕ} {k : ℕ} (hk : k + 1 < n) {Q : ArcS
 /-- Toggling the gap arc of a noncrossing arc set containing a relevant arc never leaves
 the gap arc present. -/
 private theorem gapArc_not_mem_toggle {n : ℕ} {k : ℕ} (hk : k + 1 < n) {Q : ArcSet n}
-    (_hQ : IsNoncrossingArcSet Q) {a : Fin n × Fin n} (ha : a ∈ Q) (hra : IsRelevant k a) :
+    {a : Fin n × Fin n} (ha : a ∈ Q) (hra : IsRelevant k a) :
     gapArc k hk ∉ toggle (gapArc k hk) Q := by
   intro hmem
   by_cases h1 : gapArc k hk ∈ Q
@@ -613,7 +613,7 @@ private theorem step_gapArc_not_mem_of_relevant {n : ℕ} {k : ℕ} (hk : k + 1 
   have ha1 : a ∈ L1.foldl (fun Q c => toggle c Q) Q :=
     (foldl_toggle_mem_of_ne (fun c hc => hL1 c hc a hra)).mpr ha
   have hnot : gapArc k hk ∉ toggle (gapArc k hk) (L1.foldl (fun Q c => toggle c Q) Q) :=
-    gapArc_not_mem_toggle hk hQ1nc ha1 hra
+    gapArc_not_mem_toggle hk ha1 hra
   rw [toggleComposite_eq hk hsplit]
   exact fun hmem => hnot ((foldl_toggle_mem_of_ne hL2).mp hmem)
 
@@ -693,7 +693,7 @@ private theorem cycle_sum_eq_of_step {ψ : ℕ → ℕ} {L : ℕ}
 /-- The gap statistic is `1`-mesic along an orbit of the toggle composite: its values
 over a period sum to the period length. -/
 private theorem psi_orbit_sum {n : ℕ} {k : ℕ} (hk : k + 1 < n) {P : ArcSet n}
-    (hP : IsNoncrossingArcSet P) {L : ℕ} (_hL : 1 ≤ L)
+    (hP : IsNoncrossingArcSet P) {L : ℕ}
     (hper : (toggleComposite n)^[L] P = P) :
     ∑ t ∈ Finset.range L, psi k ((toggleComposite n)^[t] P) = L := by
   have hnc : ∀ t, IsNoncrossingArcSet ((toggleComposite n)^[t] P) := by
@@ -834,7 +834,7 @@ theorem noncrossingToggleBlockHomomesy_holds : noncrossingToggleBlockHomomesy :=
       ∑ t ∈ Finset.range L, psi k ((toggleComposite n)^[t] P) = L := by
     intro k hk
     rw [Finset.mem_range] at hk
-    exact psi_orbit_sum (by omega : k + 1 < n) hP hL hper
+    exact psi_orbit_sum (by omega : k + 1 < n) hP hper
   have htotal : 2 * (∑ t ∈ Finset.range L, (((toggleComposite n)^[t] P).card)) =
       L * (n - 1) := by
     calc 2 * (∑ t ∈ Finset.range L, (((toggleComposite n)^[t] P).card))
