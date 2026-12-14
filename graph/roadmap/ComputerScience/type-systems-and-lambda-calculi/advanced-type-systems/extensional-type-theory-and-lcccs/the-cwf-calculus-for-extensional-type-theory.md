@@ -26,8 +26,6 @@ The annotations determine the domain and codomain of a substitution, the context
 
 Following the source's notation, $\mathcal T^{\mathrm I,\Pi}$ is the extension of $\mathcal T$ by the rules for identity types and $\Pi$-types only.
 
-**Term model and category of contexts.** The term model of each of these calculi has as contexts the derivable $\Gamma \vdash$ modulo derivable $\Gamma = \Gamma' \vdash$, as substitutions from $\Gamma$ to $\Delta$ the derivable $\Gamma \vdash \gamma : \Delta$ modulo derivable $\Gamma \vdash \gamma = \gamma' : \Delta$, as types over $\Gamma$ the derivable $\Gamma \vdash A$ modulo derivable $\Gamma \vdash A = A'$, and as terms of type $A$ the derivable $\Gamma \vdash a : A$ modulo derivable $\Gamma \vdash a = a' : A$, with the operations induced by the syntax. Its *category of contexts* has these contexts as objects and these substitutions as arrows, composed by $\circ$ with identities $\mathrm{id}_\Gamma$.
-
 ## Depends on
 
 None.
@@ -38,4 +36,4 @@ None.
 
 ## Sources
 
-- Simon Castellan, Pierre Clairambault and Peter Dybjer, *Undecidability of Equality in the Free Locally Cartesian Closed Category (Extended version)*, Logical Methods in Computer Science 13(4:22), 2017, https://doi.org/10.23638/LMCS-13(4:22)2017, read in the journal's typeset version (arXiv:1504.03995v3): §3.1 (the lifting $\gamma^+$, p. 6), §3.2.1–3.2.2 (raw syntax and the inference rules of $\mathcal T$, pp. 7–8), Definition 3.6 (the term model, p. 9), §4.3 (the grammar and rules for $\mathrm I$, $\mathrm N_1$, $\Sigma$ and $\Pi$, pp. 19–20) and §5 (the notation $\mathcal T^{\mathrm I,\Pi}$, p. 29).
+- Simon Castellan, Pierre Clairambault and Peter Dybjer, *Undecidability of Equality in the Free Locally Cartesian Closed Category (Extended version)*, Logical Methods in Computer Science 13(4:22), 2017, https://doi.org/10.23638/LMCS-13(4:22)2017, read in the journal's typeset version (arXiv:1504.03995v3): §3.1 (the lifting $\gamma^+$, p. 6), §3.2.1–3.2.2 (raw syntax and the inference rules of $\mathcal T$, pp. 7–8), §4.3 (the grammar and rules for $\mathrm I$, $\mathrm N_1$, $\Sigma$ and $\Pi$, pp. 19–20) and §5 (the notation $\mathcal T^{\mathrm I,\Pi}$, p. 29).
