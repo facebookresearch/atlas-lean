@@ -2,7 +2,7 @@
 
 Post's correspondence problem for a group $\Gamma$ takes a finite alphabet $\Sigma$ and two homomorphisms $g, h$ from the free group on $\Sigma$ to $\Gamma$, and asks whether there is no solution, an element $x$ with $g(x) = h(x) \ne 1$, equivalently whether the quotient of the equalizer of $g$ and $h$ by $\ker g \cap \ker h$ is trivial.
 
-Fix a class $\mathfrak{X}$ of groups, a [group](../../../group-basics/group.md) $\Gamma$ in $\mathfrak{X}$ and $n \ge 0$, and let $\Sigma = \{1, \dots, n\}$ with free group $F(\Sigma)$. An instance over $\Gamma$ consists of
+Fix a class $\mathfrak{X}$ of groups, a [group](../../../group-basics/group.md) $\Gamma$ in $\mathfrak{X}$ and $n \ge 0$, and let $\Sigma = \{1, \dots, n\}$ with free group $F(\Sigma)$. [An instance](presented-instance.md) over $\Gamma$ consists of
 
 - a surjective homomorphism $\pi$ from the free group on finitely many generators onto $\Gamma$ whose identity words (the words that $\pi$ sends to $1$) form a recursively enumerable set, so that $\pi$ is a [recursive presentation](../../../orderable-groups/word-problem-for-orderable-groups/is-recursively-presented.md) of $\Gamma$ (the instance carries the map, not a set of relators: two presentations with the same map give the same instances);
 - for each letter of $\Sigma$, two signed words in those generators.
