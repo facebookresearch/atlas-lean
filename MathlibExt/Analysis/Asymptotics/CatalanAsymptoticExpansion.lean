@@ -657,6 +657,26 @@ private lemma catalanExp_catalan_pos (n : ℕ) : (0 : ℝ) < catalan n := by
     simp only [hzero, mul_zero, lt_self_iff_false] at hpos
   exact_mod_cast Nat.pos_of_ne_zero hne
 
+/-- The standard first-order Catalan asymptotic in normalized limit form:
+`Cₙ · n · √(πn) / 4ⁿ → 1`.
+
+This is the leading term of the complete Stirling expansion proved below. It is exposed separately
+for coefficient-transfer arguments that only need the leading term. -/
+public theorem tendsto_catalan_mul_nat_sqrt_div_four_pow :
+    Filter.Tendsto
+      (fun n : ℕ =>
+        (catalan n : ℝ) * ((n : ℝ) * Real.sqrt (Real.pi * n)) / (4 : ℝ) ^ n)
+      Filter.atTop (nhds 1) := by
+  have h := catalanExp_first_log_tendsto_zero.exp
+  rw [Real.exp_zero] at h
+  refine h.congr' ?_
+  filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+  rw [Real.exp_log]
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
+  have hcat := catalanExp_catalan_pos n
+  have hsqrt : 0 < Real.sqrt (Real.pi * n) := Real.sqrt_pos.2 (mul_pos Real.pi_pos hnpos)
+  positivity
+
 private lemma catalanExp_catalan_succ_ratio (n : ℕ) :
     (catalan (n + 1) : ℝ) / catalan n =
       2 * (2 * (n : ℝ) + 1) / ((n : ℝ) + 2) := by
