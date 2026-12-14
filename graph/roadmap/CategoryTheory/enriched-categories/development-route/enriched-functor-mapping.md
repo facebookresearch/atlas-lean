@@ -6,7 +6,7 @@ Let V be a complete symmetric monoidal closed category, A a small V-category and
 
 - [Category](../../categories-and-functors/category.md)
 - [Functor](../../categories-and-functors/functor.md)
-- [Natural transformation](../../categories-and-functors/natural-transformation.md)
+- [Natural transformation](../../categories-and-functors/natural-transformations-and-natural-isomorphisms/natural-transformation.md)
 
 ## Expansion
 

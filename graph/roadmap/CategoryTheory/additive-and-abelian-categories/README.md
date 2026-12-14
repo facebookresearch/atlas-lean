@@ -12,3 +12,10 @@ Categories enriched in abelian groups and modules: preadditive, additive and lin
 - [Triangular normalization scalars](triangular-normalization-scalars/README.md)
 
 - [Additive and abelian categories: a curriculum guide](curriculum/README.md)
+- [Grothendieck abelian categories](grothendieck-abelian-categories/README.md)
+- [Enough injectives in Grothendieck categories](enough-injectives-in-grothendieck-categories/README.md)
+- [Adjunction Linear](linear-left-adjoint.md)
+- [Quillen exact categories](quillen-exact-categories/README.md)
+- [Linear categories](linear-categories/README.md)
+- [Biproducts and addition of morphisms](biproducts-and-addition-of-morphisms/README.md)
+- [Kernels and cokernels of idempotents](kernels-and-cokernels-of-idempotents/README.md)

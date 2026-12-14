@@ -12,3 +12,5 @@
 - [Neg hom target](neg-hom-target.md)
 - [Neg one pow zsmul hom source](neg-one-pow-zsmul-hom-source.md)
 - [Neg one pow zsmul hom target](neg-one-pow-zsmul-hom-target.md)
+- [Killed By](killed-by/README.md)
+- [Functor Killed By](is-killed-by-functor-of-components.md)
