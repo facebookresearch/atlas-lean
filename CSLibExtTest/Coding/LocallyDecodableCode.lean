@@ -38,7 +38,8 @@ example : (locallyDecodableCode (Γ := ZMod 2) 2 (2 ^ 2) 2 (by positivity) 1 0 (
     (Equiv.refl (ZMod 2)) rfl rfl rfl rfl
 
 -- A decoder that outputs the bit `0` without reading anything makes no queries and reads
--- no position, so it is query bounded for every `q` and smooth for every `c ≥ 0`.
+-- no position: it is query bounded for every `q` and meets the read bound of a smooth decoder
+-- for every `c ≥ 0`.
 private noncomputable def silentDecoder (k n : ℕ) : OracleDecoder (ZMod 2) k n :=
   fun _ => PMF.pure (.output 0)
 
@@ -52,9 +53,26 @@ example (k n : ℕ) (i : Fin k) (w : Fin n → ZMod 2) (j : Fin n) :
     expectedReads (silentDecoder k n) i w j = 0 := by
   simp [expectedReads, silentDecoder, PMF.pure_apply, OracleQueryTree.run]
 
--- On the message `x` and coordinate `i`, the silent decoder succeeds exactly when `x i = 0`.
+-- The silent decoder outputs the bit `0` with probability `1` on every oracle word.
 example (k n : ℕ) (i : Fin k) (w : Fin n → ZMod 2) :
     decodingProbability (silentDecoder k n) i w 0 = 1 := by
   simp [decodingProbability, silentDecoder, OracleQueryTree.run]
+
+-- The docstring's own instance: the Hadamard code with `C x j = Hadamard.encode x
+-- (hadamardPositionsEquiv k j)` is a `(2, δ, 1/2 - 2δ)`-LDC for every `δ ∈ [0, 1]`.
+example (k : ℕ) (δ : ℝ) (hδ : δ ∈ Set.Icc 0 1) :
+    (locallyDecodableCode (Γ := ZMod 2) k (2 ^ k) 2 (by positivity) δ 0 (1 / 2 - 2 * δ) hδ
+      le_rfl (by linarith [hδ.1])
+      (fun x j => Hadamard.encode x (hadamardPositionsEquiv k j))).1.locallyDecodable :=
+  (locallyDecodableCode (Γ := ZMod 2) k (2 ^ k) 2 (by positivity) δ 0 (1 / 2 - 2 * δ) hδ
+      le_rfl (by linarith [hδ.1]) _).2.2.2.2 (Equiv.refl _) rfl rfl rfl rfl
+
+-- Repeated reads are counted: a tree that reads position `j` twice reads it twice in
+-- expectation.
+example (k n : ℕ) (i : Fin k) (w : Fin n → ZMod 2) (j : Fin n) :
+    expectedReads
+      (fun _ => PMF.pure (OracleQueryTree.query j fun _ => .query j fun b => .output b))
+      i w j = 2 := by
+  simp [expectedReads, PMF.pure_apply, OracleQueryTree.run]
 
 end Cslib.CodingTheory.LocallyDecodableCodeTests

@@ -18,9 +18,10 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 A randomized oracle decoder for a code `C : (Fin k → ZMod 2) → (Fin n → Γ)` assigns to each
 message coordinate `i` a probability mass function on terminating adaptive query trees, which
 read positions of an oracle word in `Fin n → Γ` and output a bit. `locallyDecodableCode` gives
-the predicates "local decoder", "locally decodable code" and "smooth decoder" of Katz and
-Trevisan, with their defining conditions, and the fact that the Hadamard code is a
-`(2, δ, 1/2 - 2δ)`-locally decodable code for every `δ ∈ [0, 1]`.
+the predicates "local decoder" and "locally decodable code" of Katz and Trevisan (Definition 1),
+a "smooth decoder" predicate that bounds the expected number of reads of each position on every
+oracle word (their Definition 2 bounds the probability that a position is read), and the fact
+that the Hadamard code is a `(2, δ, 1/2 - 2δ)`-locally decodable code for every `δ ∈ [0, 1]`.
 
 ## Main definitions
 
@@ -176,8 +177,8 @@ private theorem hadamard_exists_localDecoder {Γ : Type*} [DecidableEq Γ]
     rw [le_div_iff₀ hpos]
     linarith
 
--- The hypotheses `hn`, `hδ`, `hc` and `hε` are part of the statement's interface; the
--- predicates and the Hadamard instance do not use them.
+-- The fixed statement takes `[Fintype Γ]`, `[Nonempty Γ]`, `hn`, `hδ` and `hc`, which neither the
+-- predicates nor the Hadamard instance uses.
 set_option linter.unusedVariables false in
 /-- **Locally decodable codes and smooth decoders.** Let `Γ` be a nonempty finite alphabet,
 `k` a natural number, `n > 0`, `q` a natural number, `0 ≤ δ ≤ 1`, `ε ≤ 1/2`, and `c ≥ 0`.
