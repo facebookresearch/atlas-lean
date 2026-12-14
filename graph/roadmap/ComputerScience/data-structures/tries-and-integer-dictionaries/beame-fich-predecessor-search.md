@@ -11,7 +11,7 @@ In particular, at the threshold word length $w = 2^{\Theta(\sqrt{\log n \cdot \l
 
 ## Depends on
 
-- [Static cell-probe structure with space $S$ and query time $t$](../cell-sampling-and-range-counting-lower-bounds/static-cell-probe-structure.md)
+- [Static cell-probe structure with space $S$ and query time $t$](../amortized-persistent-and-concurrent-structures/cell-sampling-and-range-counting-lower-bounds/static-cell-probe-structure.md)
 - [Static predecessor problem on word keys](fusion-trees/static-predecessor-problem.md)
 
 ## Proof depends on
