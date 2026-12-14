@@ -87,12 +87,14 @@ end
 
 public section
 
+namespace WantedExt.Biology.TwoLocusWrightFisherWanted
+
+section Helpers
+
 open MeasureTheory ProbabilityTheory Finset Preorder
 open MathlibExt.Biology.PopulationGenetics.Linkage
 open MathlibExt.Biology.PopulationGenetics.Selection
 open scoped BigOperators ENNReal
-
-namespace WantedExt.Biology.TwoLocusWrightFisherWanted
 
 /-! ### The recursions -/
 
@@ -241,7 +243,7 @@ private instance (n : ℕ) : IsMarkovKernel (historyKernel q n) := by
   unfold historyKernel
   infer_instance
 
--- The chain started at `c₀`: the Ionescu-Tulcea trajectory law of the history kernels.
+-- The chain started at `c₀`: the Ionescu–Tulcea trajectory law of the history kernels.
 private noncomputable def chain (c₀ : Census N) : Measure (ℕ → Census N) :=
   Kernel.traj (X := fun _ => Census N) (historyKernel q) 0 (fun _ => c₀)
 
@@ -369,6 +371,13 @@ private lemma chain_history_succ (c₀ : Census N) (n : ℕ) (h : Fin (n + 1) �
   rw [hyn, hyn1, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
 
 end Chain
+
+end Helpers
+
+open MeasureTheory ProbabilityTheory
+open MathlibExt.Biology.PopulationGenetics.Linkage
+open MathlibExt.Biology.PopulationGenetics.Selection
+open scoped BigOperators
 
 /-- **Two-locus haploid Wright–Fisher chain with multiplicative selection.**
 The probability law on census sequences starting at `c₀`, together with its defining
