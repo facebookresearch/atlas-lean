@@ -12,10 +12,7 @@ For a finite $p$-group $P$ and a field $k$ of characteristic $p$, where $p$ is p
 ## Proof depends on
 
 - [The radical of a finite p-group algebra is the augmentation ideal](radical-of-a-p-group-algebra.md)
-
-## Expansion
-
-Prerequisite still to attach: the Jacobson radical of a finite-dimensional algebra over a field is nilpotent (Webb, Proposition 6.3.2(3c)).
+- [The Jacobson radical of a finite-dimensional algebra over a field is nilpotent](jacobson-radical-of-a-finite-dimensional-algebra-is-nilpotent.md)
 
 ## Sources
 
