@@ -1,16 +1,18 @@
 # Reduction to ordered instances for maximin share approximation
 
-Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with $v_i(g) \ge 0$. An instance is ordered if there is an enumeration $g_1, \dots, g_m$ of $M$ with $v_i(g_1) \ge v_i(g_2) \ge \dots \ge v_i(g_m)$ for every agent $i$. For every instance $I$ there is an ordered instance $I'$ on $m$ goods in which each agent's multiset of values is the same; maximin shares coincide, and any $\alpha$-MMS allocation of $I'$ can be converted in polynomial time into an $\alpha$-MMS allocation of $I$.
+Throughout, $N$ is a nonempty finite set of agents and $M$ a finite set of $m$ indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with real values $v_i(g)$, of any sign. An allocation gives every good to one agent, and agent $i$'s [maximin share](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/maximin-share.md) $\mu_i$ is the maximum, over all allocations, of the smallest value $v_i(S)$ of a bundle $S$ of the allocation. Let $v'$ be the [ordered instance](../../../not-yet-classified/part-02/ordered-instance-reduction/ordered-valuation.md), on goods $g_1, \dots, g_m$, in which $v'_i(g_k)$ is the $k$-th largest of agent $i$'s values. Then:
 
-## Proof sketch
+1. every agent's values in the ordered instance do not increase, $v'_i(g_1) \ge v'_i(g_2) \ge \dots \ge v'_i(g_m)$, and they are her values in some order: $v'_i(g_k) = v_i(\sigma_i(k))$ for a bijection $\sigma_i$ from $\{1, \dots, m\}$ onto $M$;
+2. every agent's maximin share is the same in both instances;
+3. for every allocation $A'$ of the ordered instance, its [choosing-sequence allocation](../../../not-yet-classified/part-02/ordered-instance-reduction/choosing-allocation.md) $A$ of $M$, which has $m$ rounds, each of which lets one agent take a most valuable remaining good, gives every agent at least her value in $A'$: $v'_i(A'_i) \le v_i(A_i)$;
+4. hence, for every real $\alpha$ and every allocation $A'$ of the ordered instance that gives every agent $i$ at least $\alpha \mu_i$, its choosing-sequence allocation also gives every agent $i$ at least $\alpha \mu_i$; for nonnegative values and $0 < \alpha \le 1$, this says that the choosing-sequence allocation of an [$\alpha$-MMS allocation](alpha-maximin-share-allocation.md) of the ordered instance is an $\alpha$-MMS allocation of the instance.
 
-Define $I'$ by giving agent $i$ value $v_i'(g_k)$ equal to the $k$-th largest of her original values. Since the multiset of values is unchanged, so are maximin shares. Given an allocation of $I'$, let agents pick, in the order $g_1, g_2, \dots$ of the items they received in $I'$, their most valuable remaining original good; each agent obtains at step $k$ a good worth at least $v_i'(g_k)$, so values do not decrease.
+## Related topics
 
-## Depends on
-
-- [Alpha-maximin share allocation](alpha-maximin-share-allocation.md)
+- [Cost of the choosing sequence](../../../../ComputerScience/not-yet-classified/choosing-sequence-cost/choosing-sequence-ret-time.md): counting one unit for each comparison of the values of two goods to an agent, the program that runs the choosing sequence of an allocation of the ordered instance returns its choosing-sequence allocation at cost $m(m - 1)/2$, so the conversion is polynomial in $m$.
 
 ## Sources
 
-- S. Bouveret, M. Lemaître, "Characterizing conflicts in fair division of indivisible goods using a scale of criteria", Autonomous Agents and Multi-Agent Systems 30 (2016).
-- J. Garg, S. Taki, "An Improved Approximation Algorithm for Maximin Shares", EC 2020; Artificial Intelligence 300 (2021), arXiv:1903.00029.
+- S. Bouveret, M. Lemaître, "Characterizing conflicts in fair division of indivisible goods using a scale of criteria", Autonomous Agents and Multi-Agent Systems 30(2) (2016), 259–290, Section 6.1.3, Proposition 14 and its proof, and Example 9; locators follow the authors' manuscript. The weights there are in $\mathbb{R}_+$ (Section 3), and the proof of Proposition 14 shows, by a picking protocol that makes every agent at least as well off, that if the ordered instance has an allocation giving every agent her maximin share, then so does the instance.
+- J. Garg, S. Taki, "An Improved Approximation Algorithm for Maximin Shares", EC 2020; Artificial Intelligence 300 (2021), 103547, arXiv:1903.00029, Section 2.1.1, Lemma 3, which states the reduction for $\alpha$-maximin-share allocations with $\alpha \in (0, 1)$; locators follow arXiv:1903.00029v2.
+- U. Feige, A. Sapir and L. Tauber, "A tight negative example for MMS fair allocations", Web and Internet Economics (WINE 2021), Lecture Notes in Computer Science, Springer, 2022, 355–372, Section 1.3, Proposition 8 and its proof, which states item 3 for nonnegative additive valuations; locators follow arXiv:2104.04977v2. Items 1, 2 and 3 for real values of any sign, and item 4 for every real $\alpha$, are derived here.
