@@ -2,7 +2,7 @@
 
 - [Connectivity is not first-order definable on finite graphs](connectivity-is-not-first-order-definable-on-finite-graphs.md)
 - [Satisfiability of relational calculus queries is undecidable](satisfiability-of-relational-calculus-queries-is-undecidable.md)
-- [Query languages versus complexity classes (fixpoint and while queries)](query-languages-versus-complexity-classes.md)
+- [Fixpoint and while queries](fixpoint-and-while-queries/README.md)
 - [Active-domain asymptotic probability and zero-one law](active-domain-asymptotic-probability-and-zero-one-law.md)
 - [While and inflationary while query languages](while-and-inflationary-while-queries.md)
 - [Partial and inflationary fixpoint logic](partial-and-inflationary-fixpoint-logic.md)

@@ -14,6 +14,11 @@ The definitions have pages of their own:
 
 First compare the definitions of the three pages above with those of the two cited books.
 
+## Related topics
+
+- [Least, inflationary and partial fixed point logics](../../../../ComputerScience/databases/query-language-expressiveness/fixpoint-and-while-queries/least-inflationary-and-partial-fixed-point-logics.md)
+- [Logics capturing a complexity class](../../../../ComputerScience/databases/query-language-expressiveness/fixpoint-and-while-queries/logics-capturing-a-complexity-class.md)
+
 ## Sources
 
 - L. Libkin, *Elements of Finite Model Theory*, Springer, 2004
