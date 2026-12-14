@@ -14,12 +14,12 @@ In particular, if $\tilde G$ is the whole group and $\omega_{i,t}$ does not depe
 
 ## Depends on
 
-- [Group estimate of the group-relative advantage](../group-advantage.md)
+- [Mean of a finite population](../../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/pop-mean.md)
 - [GRPO clipped surrogate objective](grpo-clipped-surrogate-objective.md)
 
 ## Proof depends on
 
-None.
+- [Deviations from the sample mean sum to zero](../../../../../Probability/moments/finite-probability-moments-least-squares-and-mod/sum-sub-sample-mean.md)
 
 ## Expansion
 

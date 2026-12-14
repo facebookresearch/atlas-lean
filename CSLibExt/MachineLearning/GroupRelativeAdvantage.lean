@@ -109,9 +109,10 @@ A_\alpha(x, y) = \frac{r(x, y) - \mu_{\alpha,r}(x)}{\sigma_{\alpha,r,\varepsilon
   \sigma_{\alpha,r,\varepsilon}(x) = \sqrt{\sigma_{\alpha,r}(x)^2 + \varepsilon},
 $$
 
-where $\sigma_{\alpha,r}(x)^2$ is the variance of $r(x, \cdot)$ under $\alpha_x$: the Lebesgue
-integral of $(r(x, y') - \mu_{\alpha,r}(x))^2$ against $\alpha_x$, as a real number, so $0$ when
-that integral is infinite. The integral $\mu_{\alpha,r}(x)$ is the Bochner integral, $0$ when
+where $\sigma_{\alpha,r}(x)^2$ is the variance of $r(x, \cdot)$ under $\alpha_x$: the lower
+Lebesgue integral of $(r(x, y') - \mu_{\alpha,r}(x))^2$ against $\alpha_x$, which is defined for
+every function, measurable or not, converted to a real number, so $0$ when that integral is
+infinite. The integral $\mu_{\alpha,r}(x)$ is the Bochner integral, $0$ when
 $r(x, \cdot)$ is not integrable against $\alpha_x$; $\sqrt{t} = 0$ for $t < 0$, and $t / 0 = 0$.
 
 In Lean the family is `α : X → Measure Y`, the reward `r : X → Y → ℝ`, the variance is Mathlib's

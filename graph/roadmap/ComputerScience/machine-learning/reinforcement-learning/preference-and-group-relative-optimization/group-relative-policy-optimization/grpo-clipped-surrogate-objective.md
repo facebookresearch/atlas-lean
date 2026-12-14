@@ -27,7 +27,7 @@ where $\rho_{i,t}(\theta) = \pi_\theta(o_{i,t} \mid q, o_{i,<t})/\pi_{\theta_{\m
 
 ## Proof depends on
 
-None.
+- [Group-relative advantage estimates sum to zero](../sum-group-advantage.md)
 
 ## Expansion
 
