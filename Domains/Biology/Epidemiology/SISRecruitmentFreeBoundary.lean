@@ -38,8 +38,9 @@ disease-induced death (Peng, Wang, Zhang and Zhou 2023, Section 2). -/
 noncomputable def riskFunction (β γ η : ℝ → ℝ) : ℝ → ℝ :=
   fun x => (γ x + η x) / β x
 
-/-- The highest-risk set `Θ_h = {x ∈ [0, L] : h x = hmin}`, where the risk
-function attains its minimum. -/
+/-- The set `{x ∈ [0, L] : h x = hmin}` of the points of `[0, L]` where the risk function
+`h = (γ + η) / β` takes the value `hmin`; when `hmin` is the minimum of `h` on `[0, L]`, it is
+the highest-risk set `Θ_h`. -/
 def highRiskSet (β γ η : ℝ → ℝ) (L hmin : ℝ) : Set ℝ :=
   {x ∈ Set.Icc (0 : ℝ) L | riskFunction β γ η x = hmin}
 
@@ -62,7 +63,7 @@ def IsEndemicEquilibrium (L dS dI Λ : ℝ) (β γ η S I : ℝ → ℝ) : Prop 
       -dI * deriv (deriv I) x = β x * S x * I x - (γ x + η x) * I x) ∧
     ∀ x ∈ Set.Icc (0 : ℝ) L, 0 < S x ∧ 0 < I x
 
-/-- Weak solution of the free-boundary problem: `Ŝ` has a weak derivative `DŜ`
+/-- Weak solution of the free-boundary problem: `Ŝ` has a weak derivative `DŜ ∈ L²(0, L)`
 and `dS ∫ DŜ Dζ = ∫ (Λ - Ŝ) ζ - ∫ η ζ dμ` for every continuous
 `ζ ∈ W^{1,2}(0, L)` with weak derivative `Dζ`, where the last integral is over
 `[0, L]` against `μ`. The test functions are the continuous representatives of
