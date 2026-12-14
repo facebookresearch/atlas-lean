@@ -168,20 +168,20 @@ from pathlib import Path
 from types import SimpleNamespace
 
 if __package__:
-    from ..website import check_blueprint_site as site_check
     from . import generate_wiki as wiki
     from . import graph_folder
     from ..landing import merged_list as listing
+    from . import page_markup
     from . import sync_wiki as sync
 else:
-    # The site's check and the list of merges live in scripts/website/ and scripts/landing/.
-    for _folder in ("website", "landing"):
+    # The list of merges lives in scripts/landing/.
+    for _folder in ("landing",):
         if str(Path(__file__).resolve().parents[1] / _folder) not in sys.path:
             sys.path.append(str(Path(__file__).resolve().parents[1] / _folder))
-    import check_blueprint_site as site_check
     import generate_wiki as wiki
     import graph_folder
     import merged_list as listing
+    import page_markup
     import sync_wiki as sync
 
 TAXONOMY_PATH = "scripts/taxonomy.json"
@@ -3582,7 +3582,7 @@ def page_title(text: str) -> str | None:
 def math_findings(text: str) -> tuple[list[str], list[str]]:
     """What the site shows of math on the page whose Markdown is *text*: the page as Autoform publishes it
     (sync_wiki.published), rendered with the site's Markdown (sync_wiki.renderer) and read as the site's own check reads
-    the built page (check_blueprint_site's PageParser), outside code and math: for each run of text that holds a math
+    the built page (page_markup's PageParser), outside code and math: for each run of text that holds a math
     delimiter that does not pair, as that check finds it (unpaired_delimiters), which fails the site's build, and for
     each other that holds a math span that opens or closes on a space (SPACED_MATH, or SPACED_OPEN when the `$` that
     would close it opens the math that follows), which the site shows as typed, the start of that run, as the check
@@ -3594,7 +3594,7 @@ def math_findings(text: str) -> tuple[list[str], list[str]]:
         title = page_title(text)
         if title is None or "$" not in title or (shown := sync.published(f"# {title}\n")) is None:
             return [], []
-    parser = site_check.PageParser()
+    parser = page_markup.PageParser()
     parser.feed(sync.renderer().reset().convert(shown))
     parser.close()
     unpaired = parser.unpaired_delimiters()
@@ -3606,9 +3606,9 @@ def math_findings(text: str) -> tuple[list[str], list[str]]:
         else:
             runs.append(item)
     spaced = [shown for at, run in enumerate(runs) if isinstance(run, str)
-              and (SPACED_MATH.search(plain := site_check.ESCAPED.sub(site_check.LITERAL_DOLLAR, run))
+              and (SPACED_MATH.search(plain := page_markup.ESCAPED.sub(page_markup.LITERAL_DOLLAR, run))
                    or at + 1 < len(runs) and runs[at + 1] is None and SPACED_OPEN.search(plain))
-              and (shown := " ".join(run.replace(site_check.LITERAL_DOLLAR, "$").split())[:120]) not in unpaired]
+              and (shown := " ".join(run.replace(page_markup.LITERAL_DOLLAR, "$").split())[:120]) not in unpaired]
     return unpaired, spaced
 
 

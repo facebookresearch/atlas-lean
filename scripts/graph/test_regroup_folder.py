@@ -3097,10 +3097,10 @@ def holding(fixture: Fixture) -> dict[str, str]:
     fixture.write("MathlibExt/Algebra/LooseOne.lean", module(["loose_one_a", "loose_one_b", "loose_one_c"]))
     fixture.write("MathlibExt/Algebra/LooseTwo.lean", module(["loose_two"]))
     fixture.write("MathlibExt/Algebra/LooseThree.lean", module(["loose_three"]))
-    # The site's configuration, whose Markdown extensions the sync renders a folder page's edit with (verify_edit), and
-    # the site hook, which the cards' check asks where an emptied folder's old address leads.
-    for path in ("website/mkdocs.yml", "website/hooks/card_pages.py"):
-        fixture.write(path, (ROOT / path).read_text(encoding="utf-8"))
+    # The graph's copy of the site's Markdown extensions, which the sync renders a folder page's edit with
+    # (verify_edit); where an emptied folder's old address leads, the cards' check asks autoform_cli.moved.
+    fixture.write("scripts/graph/site_markdown.yml",
+                  (ROOT / "scripts" / "graph" / "site_markdown.yml").read_text(encoding="utf-8"))
     fixture.write("graph/roadmap/Algebra/README.md", "# Algebra\n\nOperations.\n\n- [Polynomials](polynomials/README.md)\n"
                   "- [Groups](groups/README.md)\n- [Unsorted yet](not-yet-classified/README.md)\n")
     pages = {
