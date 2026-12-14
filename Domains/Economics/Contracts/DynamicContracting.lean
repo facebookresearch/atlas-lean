@@ -95,7 +95,8 @@ function of the type, action, signal and decision histories.
 The fields after the data are the regularity assumptions. The type intervals are
 nondegenerate (`lo_lt_hi`); the action sets are open, order-connected and nonempty
 (`act_isOpen`, `act_ordConnected`, `act_nonempty`); each `G t` is continuously differentiable
-in the period's own type on the type interval (`G_contDiffOn`), has `density t` as its
+in the period's own type on the type interval (`G_contDiffOn`) and in all of its arguments
+jointly on that interval times the history domain (`G_contDiffOn_hist`), has `density t` as its
 derivative there (`hasDerivWithinAt_G`) with that density positive (`density_pos`), and runs
 from `0` at `lo t` to `1` at `hi t` (`G_lo`, `G_hi`); each summary statistic is continuously
 differentiable on the type interval times the action set (`f_contDiffOn`) and the gross payoff
@@ -105,9 +106,10 @@ distribution function (`sigLaw_nullSingleton`), carried by the signal set (`sigL
 that `s t` has a law depending on `(θ t, a t)` only through `f t (θ t) (a t)`.
 
 Continuity and strict monotonicity of `G t` in the type are consequences, not fields:
-`G_continuousOn` and `G_strictMonoOn`. Where the source asks for continuous differentiability
-of `G t` in its history arguments too, this structure asks only for the period's own type, the
-variable the orthogonalization moves in.
+`G_continuousOn` and `G_strictMonoOn`. `G_contDiffOn_hist` carries the source's continuous
+differentiability of `G t` in all of its arguments jointly, on the type interval times the
+histories of earlier types, actions and decisions; `G_contDiffOn`, in the period's own type
+alone, is what the round trips below use.
 
 Source: [P. Eső and B. Szentes, *Dynamic Contracting: An Irrelevance Theorem*
 (§2, Environment, p. 113)][eso2017dynamic]. -/
@@ -146,10 +148,19 @@ structure Environment (T n : ℕ) where
   /-- Each action set is nonempty. -/
   act_nonempty : ∀ t, (act t).Nonempty
   /-- Each `G t` is continuously differentiable in the period's own type, on the type
-  interval. The source also asks for continuous differentiability in the history arguments,
-  which nothing here uses and which this structure does not require. -/
+  interval, for every history. -/
   G_contDiffOn : ∀ t h₁ h₂ h₃,
     ContDiffOn ℝ 1 (fun θ => G t θ h₁ h₂ h₃) (Icc (lo t) (hi t))
+  /-- Each `G t` is continuously differentiable in all of its arguments jointly, on the type
+  interval times the histories of earlier types, actions and decisions. -/
+  G_contDiffOn_hist : ∀ t : Fin (T + 1), ContDiffOn ℝ 1
+    (fun p : ℝ × (Fin t.val → ℝ) × (Fin t.val → ℝ) × (Fin t.val → Fin n → ℝ) =>
+      G t p.1 p.2.1 p.2.2.1 p.2.2.2)
+    (Icc (lo t) (hi t) ×ˢ
+      ((univ.pi fun i : Fin t.val =>
+          Icc (lo (Fin.castLE t.isLt.le i)) (hi (Fin.castLE t.isLt.le i))) ×ˢ
+        ((univ.pi fun i : Fin t.val => act (Fin.castLE t.isLt.le i)) ×ˢ
+          (univ.pi fun i : Fin t.val => dec (Fin.castLE t.isLt.le i)))))
   /-- `density t` is the derivative of `G t` in the period's own type, on the type interval. -/
   hasDerivWithinAt_G : ∀ t θ h₁ h₂ h₃, θ ∈ Icc (lo t) (hi t) →
     HasDerivWithinAt (fun θ' => G t θ' h₁ h₂ h₃) (density t θ h₁ h₂ h₃)
@@ -255,7 +266,7 @@ noncomputable def Environment.typeOf (env : Environment T n) (t : Fin (T + 1)) (
     (θpast : Fin t.val → ℝ) (apast : Fin t.val → ℝ) (xpast : Fin t.val → Fin n → ℝ) : ℝ :=
   if h : ∃ θ ∈ env.types t, env.orth t θ θpast apast xpast = e then h.choose else env.lo t
 
-/-- `ψ t` lands in the type interval.
+/-- The recovered type lands in the type interval.
 
 Source: derived here. -/
 theorem Environment.typeOf_mem (env : Environment T n) (t : Fin (T + 1)) (e : ℝ)
@@ -267,7 +278,7 @@ theorem Environment.typeOf_mem (env : Environment T n) (t : Fin (T + 1)) (e : �
     exact h.choose_spec.1
   · exact left_mem_Icc.mpr (le_of_lt (env.lo_lt_hi t))
 
-/-- `ψ t` inverts the orthogonalization on `[0, 1]`.
+/-- The recovered type inverts the orthogonalization on `[0, 1]`.
 
 Source: derived here. -/
 theorem Environment.orth_typeOf (env : Environment T n) (t : Fin (T + 1)) {e : ℝ}
@@ -282,8 +293,8 @@ theorem Environment.orth_typeOf (env : Environment T n) (t : Fin (T + 1)) {e : �
   · rename_i h
     exact absurd hex h
 
-/-- The orthogonalization inverts `ψ t` on the type interval: strict monotonicity makes the
-type with a given orthogonalized value unique.
+/-- The orthogonalization inverts the recovery on the type interval: strict monotonicity,
+which the positive density gives, makes the type with a given orthogonalized value unique.
 
 Source: derived here. -/
 theorem Environment.typeOf_orth (env : Environment T n) (t : Fin (T + 1)) {θ : ℝ}
@@ -343,8 +354,9 @@ orthogonalized types `e` and of the signals of those periods.
 
 Everything is determined by `e` and the signals: the report and the action of period `t` are
 what the strategy prescribes, the decision is what the mechanism prescribes, and the type is
-`ψ t` applied to `e t` and to the earlier types, actions and decisions — the composition the
-source describes when it writes `θ t = ψ t (ε^t, a^{t-1}, x^{t-1})`.
+`typeOf t` applied to `e t` and to the earlier types, actions and decisions — the composition
+the source describes when it writes `θ t = ψ t (ε^t, a^{t-1}, x^{t-1})`, where its `ψ t` takes
+the orthogonalized types alone and this recursion supplies the earlier types.
 
 Source: [P. Eső and B. Szentes, *Dynamic Contracting: An Irrelevance Theorem*
 (§2, Orthogonalization of information and Revelation principle, pp. 114–115)][eso2017dynamic]. -/

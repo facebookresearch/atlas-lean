@@ -62,6 +62,7 @@ noncomputable def pageEnv (T n : ℕ)
   act_ordConnected := fun _ => ordConnected_univ
   act_nonempty := fun _ => univ_nonempty
   G_contDiffOn := fun _ _ _ _ => contDiffOn_id
+  G_contDiffOn_hist := fun _ => contDiff_fst.contDiffOn
   hasDerivWithinAt_G := fun _ θ _ _ _ _ => (hasDerivAt_id θ).hasDerivWithinAt
   density_pos := fun _ _ _ _ _ _ => one_pos
   G_lo := fun _ _ _ _ => rfl
@@ -247,12 +248,24 @@ theorem expectedPayoff_unitFee (e₀ : ℝ) (strat : AgentStrategy 0) :
   rw [h1, h0]
   norm_num
 
-/-- **The initial type enters the integrand as period `0`'s type.** Swapping `Fin.cons e₀ e'`
-for a rule that puts the initial type last would break this. -/
-example (env : Environment 0 1) (mech : DirectMechanism 0 1) (strat : AgentStrategy 0)
-    (e₀ : ℝ) (e' : Fin 0 → ℝ) (s : Fin 1 → ℝ) :
-    env.typePath mech strat (Fin.cons e₀ e') s (Fin.last 0) =
+/-- **The initial type is period `0`'s, not the last period's.** At two periods
+`Fin.cons e₀ e'` and `Fin.snoc e' e₀` differ, and the expected payoff uses the first: its
+integrand computes period `0`'s type from `e₀`. -/
+example (env : Environment 1 1) (mech : DirectMechanism 1 1) (strat : AgentStrategy 1)
+    (e₀ : ℝ) (e' : Fin 1 → ℝ) (s : Fin 2 → ℝ) :
+    env.typePath mech strat (Fin.cons e₀ e') s 0 =
       env.typeOf 0 e₀ Fin.elim0 Fin.elim0 Fin.elim0 := rfl
+
+/-- And the expected payoff is the integral of exactly that integrand, against the later
+types and the signals, so the ordering above is the one it uses. -/
+example (env : Environment 1 1) (mech : DirectMechanism 1 1) (strat : AgentStrategy 1)
+    (e₀ : ℝ) :
+    env.expectedPayoff mech strat e₀ =
+      ∫ e', (∫ s, (env.grossPayoff (env.typePath mech strat (Fin.cons e₀ e') s)
+            (env.actionPath mech strat (Fin.cons e₀ e') s) s
+            (env.decisionPath mech strat (Fin.cons e₀ e') s) -
+          mech.payment (env.reportPath mech strat (Fin.cons e₀ e') s) s)
+        ∂(env.signalLaw mech strat (Fin.cons e₀ e') 2)) ∂(orthLawTail 1) := rfl
 
 /-- With a zero gross payoff and no payment, every strategy earns `0`. -/
 theorem expectedPayoff_constEnv (e₀ : ℝ) (strat : AgentStrategy 0) :
