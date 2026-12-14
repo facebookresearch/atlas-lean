@@ -176,4 +176,80 @@ theorem hover_isAdmissible : IsAdmissibleTrajectory data r v m T := by
   · show v data.tf = data.vf
     simp [v, data]
 
+/-! # A straight-line descent onto the target
+
+The vehicle moves from `(1, 0, 1)` to the target at the origin at constant velocity `(-1, 0, -1)`
+under the same hovering thrust, inside a glide-slope cone of half-angle `π/6`, so the glide
+slope and the final position constrain it at every `t < 1`. -/
+
+/-- The problem data of the descent example: as `data`, with glide-slope half-angle `π/6`,
+speed bound `2` and the descent's boundary conditions. -/
+noncomputable def descentData : ProblemData where
+  g := ![-1, 0, 0]
+  tf := 1
+  α := 1
+  ρ1 := 1 / 2
+  ρ2 := 2
+  nhat := ![1, 0, 0]
+  θmax := Real.pi / 2
+  γgs := Real.pi / 6
+  vmax := 2
+  mdry := 1 / 2
+  m0 := 2
+  r0 := ![1, 0, 1]
+  v0 := ![-1, 0, -1]
+  rf := 0
+  vf := ![-1, 0, -1]
+
+/-- The descending position `r(t) = (1 - t, 0, 1 - t)`. -/
+noncomputable def rDescent (t : ℝ) : Fin 3 → ℝ := ![1 - t, 0, 1 - t]
+
+/-- The constant descent velocity `(-1, 0, -1)`. -/
+noncomputable def vDescent (_ : ℝ) : Fin 3 → ℝ := ![-1, 0, -1]
+
+theorem descent_isAdmissible :
+    IsAdmissibleTrajectory descentData rDescent vDescent m T := by
+  have haeq : (fun s => descentData.g + (m s)⁻¹ • T s) = fun _ : ℝ => (0 : Fin 3 → ℝ) :=
+    funext fun s => accel_eq_zero s
+  have hveq : vDescent = fun _ : ℝ => (![-1, 0, -1] : Fin 3 → ℝ) := rfl
+  have hH := hover_isAdmissible
+  refine ⟨⟨?_, ?_, hover_isSolution.integrable_thrustNorm, ?_, ?_, fun t _ => m_eq t⟩,
+    hH.thrust_lower, hH.thrust_upper, hH.pointing, ?_, ?_, hH.dryMassFloor, ?_, rfl⟩
+  · rw [hveq]; exact intervalIntegrable_const
+  · rw [haeq]; exact intervalIntegrable_const
+  · intro t _
+    show rDescent t = ![1, 0, 1] + ∫ s in (0:ℝ)..t, vDescent s
+    rw [hveq, intervalIntegral.integral_const]
+    ext i
+    fin_cases i <;> simp [rDescent] <;> ring
+  · intro t _
+    show vDescent t = ![-1, 0, -1] + ∫ s in (0:ℝ)..t, (descentData.g + (m s)⁻¹ • T s)
+    rw [haeq]
+    simp [vDescent]
+  · intro t ht
+    have h1 : 0 ≤ 1 - t := by
+      have h := ht.2
+      change t ≤ (1 : ℝ) at h
+      linarith
+    show Real.sqrt ((rDescent t - 0) 1 ^ 2 + (rDescent t - 0) 2 ^ 2) ≤
+      (rDescent t - 0) 0 / Real.tan (Real.pi / 6)
+    have h3 : (1 : ℝ) ≤ √3 := by
+      rw [show (1 : ℝ) = √1 by simp]
+      exact Real.sqrt_le_sqrt (by norm_num)
+    simp only [sub_zero, rDescent, Real.tan_pi_div_six]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
+      Matrix.tail_cons]
+    rw [zero_pow two_ne_zero, zero_add, Real.sqrt_sq h1, div_div_eq_mul_div, div_one]
+    nlinarith
+  · intro t _
+    show Real.sqrt (vDescent t ⬝ᵥ vDescent t) ≤ 2
+    have h : vDescent t ⬝ᵥ vDescent t = 2 := by
+      simp [vDescent, dotProduct, Fin.sum_univ_three]
+      norm_num
+    rw [h, Real.sqrt_le_left (by norm_num)]
+    norm_num
+  · show rDescent 1 = 0
+    ext i
+    fin_cases i <;> simp [rDescent]
+
 end PhyslibExtTest.Mechanics.PoweredDescentGuidanceTest

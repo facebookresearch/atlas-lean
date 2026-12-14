@@ -14,6 +14,8 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # The nonconvex minimum-fuel powered descent guidance problem
 
+## i. Overview
+
 A powered descent vehicle (or a rendezvous terminal burn) in a uniform gravitational field
 `g ∈ ℝ³` over a fixed horizon `[0, tf]`: position `r`, velocity `v` and mass `m > 0`, with net
 thrust `T` and constant mass-depletion rate `α > 0`. The **nonconvex minimum-fuel powered descent
@@ -22,14 +24,23 @@ consumption `m₀ - m(tf)`) subject to the variable-mass translational dynamics,
 lower-and-upper-bounded thrust annulus and thrust-pointing cone, glide-slope, speed and dry-mass
 state constraints, and fixed boundary conditions.
 
-This page is the nonconvex problem itself (`IsOptimalSolution`), on top of which later pages
-build the Açıkmeşe–Ploen lossless convexification. All norms here are the Euclidean norm on `ℝ³`,
-written `Real.sqrt (x ⬝ᵥ x)` since the default norm on `Fin 3 → ℝ` is the sup norm, not the
-Euclidean one. A trajectory's data (gravity, horizon, thrust limits, pointing and glide-slope
-angles, speed and mass limits, boundary conditions) are bundled in `ProblemData`; `IsValidData`
-collects the page's standing sign and range conditions on that data.
+All norms here are the Euclidean norm on `ℝ³`, written `Real.sqrt (x ⬝ᵥ x)` since the default
+norm on `Fin 3 → ℝ` is the sup norm, not the Euclidean one. A trajectory's data (gravity, horizon,
+thrust limits, pointing and glide-slope angles, speed and mass limits, boundary conditions) are
+bundled in `ProblemData`; `IsValidData` collects the page's standing sign and range conditions on
+that data.
 
-## Main definitions
+Two sources together state the problem.
+[Blackmore, Açıkmeşe and Scharf][blackmore2010minimumlandingerror] restate it as their own
+"Problem 1 (nonconvex minimum-fuel guidance problem)", with the dynamics,
+thrust annulus, glide-slope cone, dry-mass floor and initial conditions as their eqs. (2)-(6),
+(8)-(9); their Problem 1 optimizes over the final time `tf` as well as the thrust history, and
+ends at rest (`v(tf) = 0`), so the fixed horizon and the general final velocity `vf` here are
+introduced rather than taken from either source.
+[Carson, Açıkmeşe and Blackmore][carson2011losslessconvexification] add the thrust-pointing cone
+and the maximum-speed constraint to the same problem.
+
+## ii. Key results
 
 * `ProblemData`: the fifteen constants of the problem (gravity, horizon, mass-depletion rate,
   thrust bounds, pointing direction and half-angle, glide-slope half-angle, speed and dry-mass
@@ -44,14 +55,21 @@ collects the page's standing sign and range conditions on that data.
 * `IsOptimalSolution`: an admissible trajectory, for valid data, whose final mass is at least
   that of every other admissible trajectory for the same data.
 
-## References
+## iii. Table of contents
 
-B. Açıkmeşe and S. R. Ploen, *Convex programming approach to powered descent guidance for Mars
-landing*, Journal of Guidance, Control, and Dynamics 30(5) (2007), 1353–1366,
-<https://doi.org/10.2514/1.27553>, Section II (Problem formulation).
-L. Blackmore, B. Açıkmeşe, and D. P. Scharf, *Minimum-landing-error powered-descent guidance for
-Mars landing using convex optimization*, Journal of Guidance, Control, and Dynamics 33(4) (2010),
-1161–1171, <https://doi.org/10.2514/1.47202>, Section II.
+- `ProblemData`, `IsValidData`
+- `IsSolution`
+- `IsAdmissibleTrajectory`
+- `IsOptimalSolution`
+
+## iv. References
+
+[Blackmore, Açıkmeşe and Scharf, *Minimum-Landing-Error Powered-Descent Guidance for Mars Landing
+Using Convex Optimization* (Journal of Guidance, Control, and Dynamics 33(4), 2010, §II, Problem
+1)][blackmore2010minimumlandingerror].
+[Carson, Açıkmeşe and Blackmore, *Lossless Convexification of Powered-Descent Guidance with
+Non-Convex Thrust Bound and Pointing Constraints* (2011 American Control Conference,
+§II)][carson2011losslessconvexification].
 -/
 
 @[expose] public section
@@ -61,29 +79,40 @@ open scoped Matrix
 
 namespace PhyslibExt.Mechanics.PoweredDescentGuidance
 
-/-- **Problem data.** `g` is the uniform gravity field; `tf` the fixed horizon; `α` the constant
-mass-depletion rate; `ρ1 ≤ ρ2` the lower and upper thrust-magnitude bounds; `nhat` the unit pointing
-direction and `θmax` the thrust-pointing half-angle; `γgs` the glide-slope half-angle; `vmax` the
-maximum speed; `mdry` the dry-mass floor and `m0` the initial mass; `r0, v0` the initial position
-and velocity and `rf, vf` the final position and velocity.
+/-- **Problem data.** The problem's fifteen constants, bundled for convenience.
 
-Source: introduced here to bundle the problem's fifteen constants; none of its fields are
-separately named on the page. -/
+Source: introduced here; each constant is named on the page, but not bundled into one named
+structure. -/
 structure ProblemData where
+  /-- The uniform gravitational field. -/
   g : Fin 3 → ℝ
+  /-- The fixed horizon: `tf > 0`. -/
   tf : ℝ
+  /-- The constant mass-depletion rate: `α > 0`. -/
   α : ℝ
+  /-- The lower thrust-magnitude bound: `0 < ρ1 ≤ ρ2`. -/
   ρ1 : ℝ
+  /-- The upper thrust-magnitude bound. -/
   ρ2 : ℝ
+  /-- The unit thrust-pointing direction. -/
   nhat : Fin 3 → ℝ
+  /-- The thrust-pointing half-angle: `θmax ∈ (0, π]`. -/
   θmax : ℝ
+  /-- The glide-slope half-angle: `γgs ∈ (0, π/2)`. -/
   γgs : ℝ
+  /-- The maximum speed: `vmax > 0`. -/
   vmax : ℝ
+  /-- The dry-mass floor: `0 < mdry ≤ m0`. -/
   mdry : ℝ
+  /-- The initial mass. -/
   m0 : ℝ
+  /-- The initial position. -/
   r0 : Fin 3 → ℝ
+  /-- The initial velocity. -/
   v0 : Fin 3 → ℝ
+  /-- The final position. -/
   rf : Fin 3 → ℝ
+  /-- The final velocity. -/
   vf : Fin 3 → ℝ
 
 /-- **Valid problem data.** The horizon is positive, the mass-depletion rate is positive, the
@@ -91,8 +120,10 @@ thrust bounds are positive and ordered, the pointing direction is a unit vector,
 thrust-pointing half-angle lies in `(0, π]`, the glide-slope half-angle lies in `(0, π/2)`, the
 speed bound is positive, and the dry-mass floor is positive and at most the initial mass.
 
-Source: the page's "`t_f > 0`", "`α > 0`", "`0 < ρ1 ≤ ρ2`", "`nhat ∈ S²`, `θmax ∈ (0, π]`",
-"`γgs ∈ (0, π/2)`", "`vmax > 0`" and "`0 < mdry ≤ m0`". -/
+Source: [Blackmore, Açıkmeşe and Scharf (§II, "0 < ρ1 ≤ ρ2", eq. (3), and "mtf ≥ mdry > 0", eq.
+(5))][blackmore2010minimumlandingerror] and [Carson, Açıkmeşe and Blackmore (§II, "n̂ ∈ S²,
+θmax ∈ (0, π]" and "γgs ∈ (0, π/2)")][carson2011losslessconvexification], with `tf > 0` and
+`α > 0` from the problem's own setup. -/
 def IsValidData (data : ProblemData) : Prop :=
   0 < data.tf ∧ 0 < data.α ∧ 0 < data.ρ1 ∧ data.ρ1 ≤ data.ρ2 ∧
     data.nhat ⬝ᵥ data.nhat = 1 ∧ 0 < data.θmax ∧ data.θmax ≤ Real.pi ∧
@@ -102,14 +133,12 @@ def IsValidData (data : ProblemData) : Prop :=
 /-- **Variable-mass translational dynamics, as a Carathéodory integral equation.** `(r, v, m)`
 solves `ṙ = v`, `v̇ = g + T/m`, `ṁ = -α ‖T‖₂` on `[0, tf]` from `(r0, v0, m0)` under thrust `T`:
 the three right-hand sides are integrable on `[0, tf]`, and position, velocity and mass equal
-their initial value plus the integral of their rate, for every `t ∈ [0, tf]`. This is the
-standard integral form of "a.e. on `[0, tf]`": it is equivalent to the differential form at every
-point where the integrand is continuous, and remains meaningful when the thrust (and so the
-right-hand sides) is only measurable.
+their initial value plus the integral of their rate, for every `t ∈ [0, tf]`.
 
-Source: Açıkmeşe and Ploen, Section II, "`ṙ(t) = v(t)`, `v̇(t) = g + T(t)/m(t)`,
-`ṁ(t) = -α ‖T(t)‖₂`" (item 1 of the problem formulation), introducing the equivalent integral
-form here. -/
+Source: [Blackmore, Açıkmeşe and Scharf (§II, Problem 1, eq. (2) for the dynamics and eq. (6) for
+the initial conditions)][blackmore2010minimumlandingerror], restated here as the equivalent
+integral equation so that the thrust (and so the right-hand sides) need only be measurable,
+matching the page's "a.e. on `[0, tf]`". -/
 structure IsSolution (data : ProblemData) (r v : ℝ → Fin 3 → ℝ) (m : ℝ → ℝ)
     (T : ℝ → Fin 3 → ℝ) : Prop where
   integrable_v : IntervalIntegrable v volume 0 data.tf
@@ -126,13 +155,17 @@ structure IsSolution (data : ProblemData) (r v : ℝ → Fin 3 → ℝ) (m : ℝ
 annulus `[ρ1, ρ2]`; the thrust-pointing cone `nhat ⬝ T ≥ ‖T‖₂ cos θmax` holds; the glide-slope cone
 `‖E (r - rf)‖₂ ≤ cᵀ (r - rf)` holds, with the vertical axis `e₁` (coordinate `0`), horizontal
 projection `E` onto coordinates `1, 2`, and slope vector `c = e₁ / tan γgs`; the speed is at most
-`vmax`; and the mass is at least `mdry`. The boundary conditions `r(0) = r0`, `v(0) = v0`,
-`m(0) = m0` follow from `IsSolution`'s integral equations at `t = 0`; the final conditions
-`r(tf) = rf` and `v(tf) = vf` are separate hypotheses.
+`vmax`; and the mass is at least `mdry`. `IsAdmissibleTrajectory` takes the final conditions
+`r(tf) = rf` and `v(tf) = vf` as explicit hypotheses; for `0 ≤ tf` the initial conditions
+`r(0) = r0`, `v(0) = v0`, `m(0) = m0` then follow from `IsSolution`'s integral equations at
+`t = 0`, but nothing here assumes `0 ≤ tf`.
 
-Source: Açıkmeşe and Ploen, Section II, items 2–3 of the problem formulation (the thrust annulus,
-pointing cone, glide-slope cone, speed and dry-mass constraints) and the boundary conditions
-`r(0) = r0, v(0) = v0, m(0) = m0, r(tf) = rf, v(tf) = vf`. -/
+Source: [Blackmore, Açıkmeşe and Scharf (§II, Problem 1, eq. (3) for the thrust annulus, eq. (4)
+and (8)-(9) for the glide-slope cone, eq. (5) for the dry-mass floor, and eq. (6) for the initial
+conditions)][blackmore2010minimumlandingerror] and [Carson, Açıkmeşe and Blackmore (§II, the
+thrust-pointing cone and the maximum-speed
+constraint)][carson2011losslessconvexification]; the final conditions `r(tf) = rf`, `v(tf) = vf`
+generalize both sources' fixed target and rest-at-arrival (`v(tf) = 0`). -/
 structure IsAdmissibleTrajectory (data : ProblemData) (r v : ℝ → Fin 3 → ℝ) (m : ℝ → ℝ)
     (T : ℝ → Fin 3 → ℝ) : Prop where
   isSolution : IsSolution data r v m T
@@ -153,8 +186,8 @@ solution for valid data: it is admissible, and no admissible trajectory for the 
 a strictly greater final mass. Maximizing `m(tf)` is equivalent to minimizing the propellant
 consumption `m0 - m(tf)`, since `m0` is fixed by the data.
 
-Source: Açıkmeşe and Ploen, Section II, "maximize `m(tf)`" subject to the problem's constraints
-(the introductory statement of the problem). -/
+Source: [Blackmore, Açıkmeşe and Scharf (§II, Problem 1, "maximize
+`m(tf)`")][blackmore2010minimumlandingerror]. -/
 def IsOptimalSolution (data : ProblemData) (r v : ℝ → Fin 3 → ℝ) (m : ℝ → ℝ)
     (T : ℝ → Fin 3 → ℝ) : Prop :=
   IsValidData data ∧ IsAdmissibleTrajectory data r v m T ∧
