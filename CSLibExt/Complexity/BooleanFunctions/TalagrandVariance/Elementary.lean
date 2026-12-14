@@ -34,8 +34,8 @@ Powers `2^{L/2}` are written `exp (L * log 2 / 2)`.
 
 namespace Cslib.TalagrandVariance
 
-/-- **Level-weight split.** For `k ≥ 1` and `L ≥ 0`,
-`1 / k ≤ 2 / (1 + L) + √2 · 2^{L/2} · (1/2)^k`, with `2^{L/2} = exp (L log 2 / 2)`. -/
+-- **Level-weight split.** For `k ≥ 1` and `L ≥ 0`,
+-- `1 / k ≤ 2 / (1 + L) + √2 · 2^{L/2} · (1/2)^k`, with `2^{L/2} = exp (L log 2 / 2)`.
 theorem one_div_le_two_div_add_mul_half_pow {k : ℕ} (hk : 1 ≤ k) {L : ℝ} (hL : 0 ≤ L) :
     (1 : ℝ) / k ≤
       2 / (1 + L) + Real.sqrt 2 * Real.exp (L * Real.log 2 / 2) * (1 / 2 : ℝ) ^ k := by
@@ -63,8 +63,8 @@ theorem one_div_le_two_div_add_mul_half_pow {k : ℕ} (hk : 1 ≤ k) {L : ℝ} (
     have h2 : (1 : ℝ) / k ≤ 1 := (div_le_one hk0).mpr (by exact_mod_cast hk)
     linarith
 
-/-- **Cost bound.** For `L ≥ 0`, `√2 · 2^{L/2} · e^{-2L/3} ≤ 3 / (1 + L)`, with
-`2^{L/2} = exp (L log 2 / 2)`. -/
+-- **Cost bound.** For `L ≥ 0`, `√2 · 2^{L/2} · e^{-2L/3} ≤ 3 / (1 + L)`, with
+-- `2^{L/2} = exp (L log 2 / 2)`.
 theorem sqrt_two_mul_exp_le {L : ℝ} (hL : 0 ≤ L) :
     Real.sqrt 2 * Real.exp (L * Real.log 2 / 2) * Real.exp (-(2 * L / 3)) ≤ 3 / (1 + L) := by
   obtain ⟨c, hc⟩ : ∃ c : ℝ, c = 2 / 3 - Real.log 2 / 2 := ⟨_, rfl⟩

@@ -53,8 +53,8 @@ open scoped BigOperators
 
 variable {n : ℕ}
 
-/-- The discrete derivative and the coordinate Laplacian agree up to sign:
-`|Dᵢf(x)| = |(f x - f x^{⊕i}) / 2|`. -/
+-- The discrete derivative and the coordinate Laplacian agree up to sign:
+-- `|Dᵢf(x)| = |(f x - f x^{⊕i}) / 2|`.
 theorem abs_discreteDeriv (f : BoolCube n → ℝ) (i : Fin n) (x : BoolCube n) :
     |discreteDeriv f i x| = |(f x - f (flipCoord x i)) / 2| := by
   unfold discreteDeriv flipCoord
@@ -64,14 +64,14 @@ theorem abs_discreteDeriv (f : BoolCube n → ℝ) (i : Fin n) (x : BoolCube n) 
   · rw [show Function.update x i true = x by rw [← hx, Function.update_eq_self],
       Bool.not_true]
 
-/-- The discrete derivative has the uniform `L^p` norms of the coordinate Laplacian. -/
+-- The discrete derivative has the uniform `L^p` norms of the coordinate Laplacian.
 theorem bnt_qnorm_discreteDeriv (p : ℝ) (f : BoolCube n → ℝ) (i : Fin n) :
     bnt_qnorm p (discreteDeriv f i) = bnt_qnorm p (fun x => (f x - f (flipCoord x i)) / 2) := by
   unfold bnt_qnorm bnt_qnormPow bnt_uexp
   simp_rw [abs_discreteDeriv]
 
-/-- **Coordinate split of the variance.** `Var[f] = ∑ᵢ ∑_{S ≠ ∅} (Lᵢf)^(S)² / |S|`, where
-`Lᵢf(x) = (f x - f x^{⊕i}) / 2`. -/
+-- **Coordinate split of the variance.** `Var[f] = ∑ᵢ ∑_{S ≠ ∅} (Lᵢf)^(S)² / |S|`, where
+-- `Lᵢf(x) = (f x - f x^{⊕i}) / 2`.
 theorem boolVariance_eq_sum_coord (f : BoolCube n → ℝ) :
     boolVariance f = ∑ i, ∑ S with S.Nonempty,
       boolFourierCoeff n (fun x => (f x - f (flipCoord x i)) / 2) S ^ 2 / (S.card : ℝ) := by
