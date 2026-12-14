@@ -26,6 +26,7 @@ Here $\operatorname{Irr}(H)$ denotes the irreducible complex characters of $H$, 
 
 ## Proof depends on
 
+- [Stabilizers of points in one orbit are conjugate](../../group-actions/stabilizers-in-one-orbit-are-conjugate.md)
 - [Normal subgroups disjoint from a Frobenius complement](normal-subgroups-disjoint-from-complement.md)
 - [The kernel of a homomorphism from a group is a normal subgroup](../../../group-basics/homomorphisms-and-isomorphism-theorems/kernel-is-normal.md)
 - [Column orthogonality at the identity](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/regular-character-vanishes.md)

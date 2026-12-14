@@ -10,6 +10,7 @@ Let $G$ be a finite Frobenius permutation group and $H$ a point stabilizer. Writ
 
 ## Proof depends on
 
+- [Stabilizers of points in one orbit are conjugate](../../group-actions/stabilizers-in-one-orbit-are-conjugate.md)
 - [The conjugate-intersection criterion for a Frobenius action](coset-action-criterion.md)
 - [A Frobenius complement is self-normalizing](complement-normalizer.md)
 - [The conjugates of a subgroup correspond to the cosets of its normalizer](../../../conjugacy-classes/conjugation-and-the-class-equation/number-of-conjugates-of-a-subgroup.md)

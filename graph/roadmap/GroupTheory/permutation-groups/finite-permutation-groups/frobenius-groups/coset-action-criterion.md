@@ -17,6 +17,7 @@ In a Frobenius action one may take $H$ to be any point stabilizer. Conversely, f
 
 ## Proof depends on
 
+- [Stabilizers of points in one orbit are conjugate](../../group-actions/stabilizers-in-one-orbit-are-conjugate.md)
 - [An orbit is in bijection with the cosets of the stabilizer](../../group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
 - [The kernel of the action on cosets is the normal core](../../group-actions/kernel-of-action-on-cosets-is-normal-core.md)
 

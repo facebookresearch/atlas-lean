@@ -9,6 +9,7 @@ Let $K$ be the kernel of a finite Frobenius group $G$. For every $x\in K$ other 
 
 ## Proof depends on
 
+- [Stabilizers of points in one orbit are conjugate](../../group-actions/stabilizers-in-one-orbit-are-conjugate.md)
 - [Frobenius's theorem on the Frobenius kernel](../frobenius-kernel-is-normal.md)
 - [Frobenius group with given kernel and complement](../../../periodic-and-locally-finite-groups/periodic-frobenius-groups/is-frobenius-group.md)
 - [The conjugate-intersection criterion for a Frobenius action](coset-action-criterion.md)

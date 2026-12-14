@@ -1,14 +1,14 @@
 # The complement order divides the kernel order minus one
 
-If $G$ is a finite Frobenius group with kernel $K$ and complement $H$, then $|H|$ divides $|K|-1$.
+If $K$ and $H$ are subgroups of a finite group $G$ such that $G$ is a Frobenius group with kernel $K$ and complement $H$, then $|H|$ divides $|K|-1$.
 
 ## Depends on
 
 - [Frobenius group with given kernel and complement](../../../periodic-and-locally-finite-groups/periodic-frobenius-groups/is-frobenius-group.md)
-- [Frobenius permutation action](frobenius-permutation-action.md)
 
 ## Proof depends on
 
+- [Frobenius permutation action](frobenius-permutation-action.md)
 - [Frobenius's theorem on the Frobenius kernel](../frobenius-kernel-is-normal.md)
 - [Centralizers of nonidentity elements of the Frobenius kernel](centralizers-in-the-kernel.md)
 - [The orbits of a group action partition the set acted on](../../group-actions/orbits-partition.md)
