@@ -34,8 +34,8 @@ namespace Metric
 variable {X : Type*} [MetricSpace X]
 
 /-- **A contracting sequence approaching a missing boundary point.**
-If $z$ lies in the closure of $s$ but not in $s$, fix $0<K<1$ and $D>0$. There is an
-injective sequence in $s$ converging to $z$, with every pair of terms less than $D$ apart.
+In a metric space, let $z$ lie in the closure of a set $s$ but not in $s$. For any $0<K<1$ and
+$D>0$, there is an injective sequence in $s$ tending to $z$, with every pair less than $D$ apart.
 Moving both indices one step forward multiplies their distance by at most $K$.
 
 Source: proved here. -/
