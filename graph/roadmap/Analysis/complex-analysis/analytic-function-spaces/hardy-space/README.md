@@ -10,6 +10,7 @@
 - [Hardy-space point evaluation as a Taylor series](hardy-eval-eq-tsum.md)
 - [Absolute convergence of Taylor series in the Hardy space](summable-hardy-eval-terms.md)
 - [Point evaluation as a bounded functional on the Hardy space](hardy-eval-clm.md)
+- [Minimax recovery of a bounded holomorphic value from noisy boundary data](minimax-recovery-of-a-hardy-value-from-boundary-data.md)
 - [Reproducing property of the Szegő kernel](hardy-eval-clm-apply.md)
 - [Norm of Hardy-space point evaluation](norm-hardy-eval-clm.md)
 - [Pointwise bound for Hardy-space functions](norm-hardy-eval-le.md)

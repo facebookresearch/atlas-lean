@@ -13,6 +13,6 @@ the statement does not prescribe a normalization by units.
 
 ## Sources
 
-- Andreas Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), 2013/14 course notes, PDF of April 2, 2026, Example 1.4(a), p. 10: the sum of two nonzero ideals in a principal ideal domain, not arbitrary pairs in a Bézout domain.
-- Thomas W. Judson, *Abstract Algebra: Theory and Applications*, [Integral Domains, Exercise 12(a)](https://github.com/twjudson/aata/blob/a2ee960cb1dd024b791bb745289beab69316e22f/src/domains.xml#L1532-L1547): the divisibility convention and uniqueness up to associates for nonzero inputs in a PID, not the general ideal equality.
+- Andreas Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), 2013/14 course notes, Example 1.4(a), p. 10: the sum of two nonzero ideals in a principal ideal domain, not arbitrary pairs in a Bézout domain.
+- Thomas W. Judson, *Abstract Algebra: Theory and Applications*, [Integral Domains, Exercise 12(a)](https://github.com/twjudson/aata/blob/a2ee960cb1dd024b791bb745289beab69316e22f/src/domains.xml#L1532-L1547): the exercise defines gcd by divisibility and asks for existence and uniqueness up to associates for two nonzero elements in a PID; it does not state the ideal equality.
 - Pinned formal statement: [span_gcd](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PrincipalIdealDomain.lean#L465 "span_gcd").
