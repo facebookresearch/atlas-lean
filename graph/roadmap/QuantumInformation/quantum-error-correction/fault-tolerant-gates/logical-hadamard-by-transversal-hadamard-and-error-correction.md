@@ -4,12 +4,12 @@ Let $G$ be an $m\times n$ binary triorthogonal matrix with exactly one odd-weigh
 the one-encoded-qubit stabilizer code and encoded basis states of
 [Transversal CCZ on a triorthogonal code with one encoded qubit](transversal-ccz-on-a-triorthogonal-code-with-one-encoded-qubit.md).
 Use its notation $\mathcal{G}_0$, $G^\perp$, $X(v)$ and $Z(v)$.
-Let $H=\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ be the Hadamard gate, and set
+Let $H=\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ be the [Hadamard gate](../clifford-group/hadamard-at.md), and set
 $|\overline{+}\rangle=\frac{1}{\sqrt{2}}(|\overline0\rangle+|\overline1\rangle)$.
 The inclusion $\mathcal{G}_0\subseteq G^\perp$ holds. Transversal $H^{\otimes n}$ exchanges the logical Pauli
 operators $X(f_\star)$ and $Z(f_\star)$ and swaps the $X(v)$ and $Z(v)$ stabilizers for $v\in\mathcal{G}_0$.
-The $Z(w)$ stabilizers for $w\in G^\perp\setminus\mathcal{G}_0$ are restored by the following Steane
-$X$ error-correction procedure: apply transversal controlled-NOT (CNOT) from the data block to an encoded
+The $Z(w)$ stabilizers for $w\in G^\perp\setminus\mathcal{G}_0$ are restored by the following [Steane
+$X$ error-correction](../fault-tolerance-and-threshold/steane-error-correction.md) procedure: apply transversal [controlled-NOT (CNOT)](../../quantum-operations/finite-unitary-quantum-circuits/cnot.md) from the data block to an encoded
 $|\overline{+}\rangle$ ancilla block, measure the ancilla qubits in the $Z$ basis, and apply the resulting
 Pauli $X$ corrections to the data to restore the stabilizer group. Transversal Hadamard followed by this procedure
 implements logical Hadamard fault-tolerantly.
@@ -31,6 +31,9 @@ of $\mathcal{G}_0$, with the $Z$ stabilizers of $G^\perp\setminus\mathcal{G}_0$ 
 - [Transversal CNOT and CSS codes](transversal-cnot-and-css-codes.md)
 - [Distance of a CSS code](../css-codes/distance-of-a-css-code.md)
 - [Fault-tolerant error-correction gadget](../fault-tolerance-and-threshold/fault-tolerant-error-correction-gadget.md)
+- [Hadamard gate on qubit `j`](../clifford-group/hadamard-at.md)
+- [Steane error correction](../fault-tolerance-and-threshold/steane-error-correction.md)
+- [Cnot](../../quantum-operations/finite-unitary-quantum-circuits/cnot.md)
 
 ## Proof depends on
 
@@ -44,9 +47,9 @@ of $\mathcal{G}_0$, with the $Z$ stabilizers of $G^\perp\setminus\mathcal{G}_0$ 
 
 ## Expansion
 
-Supply proof-result coverage for Steane's cited encoded-ancilla error-correction and fault-tolerant measurement
-constructions, including the ancilla preparation used by the procedure. Supply the source's logical-operator,
-stabilizer-restoration and distance-comparison steps as proof-result pages, together with the construction dependencies
+Prove Steane's cited encoded-ancilla error-correction and fault-tolerant measurement
+constructions, including the ancilla preparation used by the procedure. Prove the source's logical-operator,
+stabilizer-restoration and distance-comparison steps, together with the construction dependencies
 of the linked single-encoded-qubit code.
 
 ## Sources

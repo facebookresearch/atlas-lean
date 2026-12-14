@@ -15,13 +15,10 @@ cannot approximate $\operatorname{diag}(1, i) \otimes I$. The scheme escapes the
 
 ## Expansion
 
-The neighboring pages state the single-encoded-qubit transversal CCZ result and the logical Hadamard construction
-with stabilizer restoration and fault tolerance. Their unresolved proof dependencies remain part of this expansion.
-
-- Supply proof-result coverage for the triorthogonal-code construction and logical Pauli identification attributed to Bravyi and Haah in “Stabilizer codes based on triorthogonal matrices”.
-- Supply the subsystem-code construction, gauge group and gauge fixing relating the $[[15,7,3]]$ Hamming code with six gauge qubits to the $[[15,1,3]]$ code; the source cites Knill for the latter construction. Account for the original statement's shortened Reed–Muller description.
-- Supply proof-result coverage for the fault-tolerant stabilizer and gauge-operator measurements and error-correction constructions cited to Steane and Shor in the introduction and “Toffoli construction”, including the dependencies of the neighboring Hadamard page.
-- Supply the computational universality of $H$ and CCZ cited to Shi and Aharonov in the introduction, including the real-amplitude simulation with one extra qubit used in the statement. The universal-gate-set definition does not prove this result.
+- Prove the triorthogonal-code construction and logical Pauli identification attributed to Bravyi and Haah in “Stabilizer codes based on triorthogonal matrices”.
+- Supply the subsystem-code construction, gauge group and gauge fixing relating the $[[15,7,3]]$ Hamming code with six gauge qubits to the $[[15,1,3]]$ code. Account for the original statement's shortened Reed–Muller description.
+- Prove the fault-tolerant stabilizer and gauge-operator measurements and error-correction constructions cited to Steane and Shor in the introduction and “Toffoli construction”, including the dependencies of the neighboring Hadamard page.
+- Supply the computational universality of $H$ and CCZ cited to Shi and Aharonov in the introduction, including the real-amplitude simulation with one extra qubit used in the statement.
 - Establish the statement's failure of density in the original register's unitary group, including the inability to approximate $\operatorname{diag}(1,i)\otimes I$ up to global phase. This claim has no source in the cited passages and is distinct from computational universality.
 - Account for the gauge-fixing construction and the hypotheses of the Eastin–Knill theorem used by the final sentence.
 
@@ -48,8 +45,8 @@ with stabilizer restoration and fault tolerance. Their unresolved proof dependen
 - [The Eastin–Knill theorem](eastin-knill-theorem.md)
 - Paetznick and Reichardt, introduction and “Stabilizer codes based on triorthogonal matrices”: the Hamming-code gauge-qubit example and the cited $[[15,1,3]]$ code construction.
 - Paetznick and Reichardt, introduction and “Toffoli construction”: the fault-tolerant stabilizer and gauge-operator measurements cited to Steane and Shor.
-- Paetznick and Reichardt, introduction: the computational universality of $H$ and CCZ cited to Shi and Aharonov; the real-amplitude simulation requires proof-result coverage.
-- The non-density and global-phase approximation obstruction in the statement require a source and proof-result page.
+- Paetznick and Reichardt, introduction: the computational universality of $H$ and CCZ cited to Shi and Aharonov, and the real-amplitude simulation.
+- The non-density and global-phase approximation obstruction in the statement.
 
 ## Related topics
 
