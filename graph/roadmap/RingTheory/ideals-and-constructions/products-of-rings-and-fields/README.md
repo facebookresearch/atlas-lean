@@ -11,3 +11,8 @@
 - [A surjective image of a finite product of fields is isomorphic to a subproduct](exists-alg-equiv.md)
 - [Uniqueness of a finite product of fields up to permutation](exists-index-equiv-alg-equiv.md)
 - [Product decompositions and idempotents](ring-product-iff-nontrivial-idempotent.md)
+
+## Idempotents and products
+
+- [Idempotents and decompositions](idempotents-and-decompositions/README.md)
+- [Prime left ideals of a product](ideals-and-spectra-of-products/README.md)
