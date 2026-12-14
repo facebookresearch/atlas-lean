@@ -17,21 +17,29 @@ code state has it in all (their Theorem 1); every two-dimensional subspace of tw
 
 ## Expansion
 
-The minimality proof uses two results that need their own pages: Grassl, Beth and Pellizzari's Theorem 1, that a code
-correcting one erasure in which one code state has a one-qubit tensor factor has it in every code state, so the code can be
-shortened by that qubit; and their Lemma 1, that every two-dimensional subspace of two qubits contains a product state
-(the determinant of $A + tB$ for $2 \times 2$ coefficient matrices $A, B$ has a root, or $B$ is singular). This page becomes
-ready once both are linked under Proof depends on.
+Proof steps:
+
+- the verification that the displayed four-qubit code corrects one erasure (Grassl, Beth and Pellizzari, Section III.B);
+- the three-qubit impossibility result (Section III.C, journal Theorem 3, arXiv Theorem 5);
+- the step that shortening a common one-qubit factor preserves erasure correction;
+- the cases of length zero and one in the lower bound.
 
 ## Depends on
 
 - [Distance of a quantum code (lower bound)](../distance-of-a-quantum-code/has-distance-at-least.md)
 - [A code of distance $d$ corrects $d - 1$ erasures](../distance-of-a-quantum-code/distance-d-code-corrects-d-minus-1-erasures.md)
+- [Correctable errors on a quantum code](../knill-laflamme-conditions/is-correctable.md)
+- [The quantum Singleton bound](../distance-of-a-quantum-code/quantum-singleton-bound.md)
 
 ## Proof depends on
 
 - [Necessity of the Knill–Laflamme conditions](../knill-laflamme-conditions/knill-laflamme-of-is-correctable.md)
 - [A code of distance $d$ corrects $d - 1$ erasures](../distance-of-a-quantum-code/distance-d-code-corrects-d-minus-1-erasures.md)
+- [A one-qubit factor is common to all code states](one-qubit-factor-is-common-to-all-code-states.md)
+- [A two-qubit subspace has a product state in a basis](two-qubit-subspace-has-a-product-state-in-a-basis.md)
+- [No two-qubit code corrects one erasure](no-two-qubit-code-corrects-one-erasure.md)
+- Grassl, Beth and Pellizzari, Section III.B: the four-qubit code and detection of a bit flip in both bases.
+- Grassl, Beth and Pellizzari, Section III.C, journal Theorem 3 (arXiv Theorem 5): the three-qubit impossibility result and reduction to two qubits.
 
 ## Background
 

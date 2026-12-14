@@ -10,6 +10,9 @@ violations for qubit codes of distance below $127$. For erasures, four qubits ar
 - [The quantum Gilbert–Varshamov bound](quantum-gilbert-varshamov-bound.md)
 - [Good CSS codes exist](good-css-codes-exist.md)
 - [Degenerate codes and the quantum Hamming bound](degenerate-codes-and-the-quantum-hamming-bound.md)
+- [A one-qubit factor is common to all code states](one-qubit-factor-is-common-to-all-code-states.md)
+- [A two-qubit subspace has a product state in a basis](two-qubit-subspace-has-a-product-state-in-a-basis.md)
+- [No two-qubit code corrects one erasure](no-two-qubit-code-corrects-one-erasure.md)
 - [Four qubits are needed to correct one erasure](four-qubits-are-needed-to-correct-one-erasure.md)
 - [The quantum MacWilliams identity](quantum-macwilliams-identity.md)
 - [The greedy Gilbert–Varshamov lemma for code families](greedy-gilbert-varshamov-lemma-for-code-families.md)
@@ -25,6 +28,8 @@ violations for qubit codes of distance below $127$. For erasures, four qubits ar
 - D. Gottesman, *Stabilizer codes and quantum error correction*, PhD thesis, California Institute of Technology (1997), arXiv:quant-ph/9705052, Chapter 7.
 - J. Preskill, *Lecture Notes for Physics 229: Quantum Information and Computation*, Chapter 7 "Quantum Error Correction" (Caltech, 1998; https://www.preskill.caltech.edu/ph229/notes/chap7.pdf), Sections 7.8 and 7.14.
 - D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Section 2.2.
+
+- M. Grassl, Th. Beth and T. Pellizzari, *Codes for the quantum erasure channel*, Phys. Rev. A 56 (1997), 33–38, doi:10.1103/PhysRevA.56.33, arXiv:quant-ph/9610042; Section III.C, journal Theorem 1, Lemma 1 and Theorem 2 (Theorem 1, Lemma 3 and Theorem 4 in the arXiv version).
 
 - [Shor Laflamme A](shor-laflamme-a.md)
 
