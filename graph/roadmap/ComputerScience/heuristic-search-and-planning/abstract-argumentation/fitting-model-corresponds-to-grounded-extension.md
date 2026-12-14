@@ -31,7 +31,7 @@ $$
 
 ## Proof outline
 
-Let $F$ be the characteristic function of $\mathrm{AF}_{\mathrm{ff}}(P)$. Dung's Theorem 56 identifies the least fixed point of $F_P$ with the set of conclusions of arguments in the least fixed point of $F$. The latter fixed point is the grounded extension, so their conclusion sets give the displayed equality. This argument compares only the least fixed points; it does not identify their ordinal approximants stage by stage.
+Let $F$ be the characteristic function of $\mathrm{AF}_{\mathrm{ff}}(P)$ and $J_\alpha$ the set of conclusions of the arguments in $F^\alpha(\emptyset)$, with unions at limit stages. An argument $(K,k)$ is acceptable with respect to a set $S$ of arguments exactly when every positive atom of $K$ is a conclusion of $S$ and, for every $\neg c\in K$, every ground clause with head $c$ has its body false in the conclusions of $S$; so $J_{\alpha+1}$ depends only on $J_\alpha$. Both $J_\alpha$ and $F_P^\alpha(\emptyset)$ increase with $\alpha$, and a body false in a set stays false in every larger set. Transfinite induction then gives $F_P^\alpha(\emptyset)\subseteq J_\alpha\subseteq F_P^{2\cdot\alpha}(\emptyset)$: each application of $F$ adds at least what one application of $F_P$ adds and at most what two add. Taking unions, the conclusions of the least fixed point of $F$, which is the grounded extension, are exactly the least fixed point $\mathrm{FM}_P$ of $F_P$.
 
 ## Sources
 

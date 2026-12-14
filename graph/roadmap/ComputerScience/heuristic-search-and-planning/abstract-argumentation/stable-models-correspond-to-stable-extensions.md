@@ -28,4 +28,4 @@ For a stable model $M$, let $E$ consist of all arguments $(K,\ell)$ in $\mathrm{
 
 ## Sources
 
-- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.1: the Gelfond–Lifschitz definition of stable models and Theorem 49 with its proof (p. 344); §2.1, Lemma 14 (characterization of stable extensions).
+- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.1: the Gelfond–Lifschitz definition of stable models and Theorem 49 with its proof (p. 344); §2.1, Lemma 14 (p. 328; characterization of stable extensions).

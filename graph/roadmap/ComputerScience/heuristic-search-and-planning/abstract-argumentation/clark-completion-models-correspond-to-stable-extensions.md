@@ -32,4 +32,4 @@ Given a completion model $M$, take the arguments whose conclusions and bodies ar
 
 ## Sources
 
-- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.2, Theorem 55 and its proof, pp. 345–346, and Appendix C, pp. 354–355 (the first-order Clark completion, including Clark's equality theory).
+- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.2, Theorem 55 and its proof, pp. 345–346, and Appendix C, pp. 354–355 (the first-order Clark completion, taken from Lloyd [37]; Clark's equality theory is named, not stated).
