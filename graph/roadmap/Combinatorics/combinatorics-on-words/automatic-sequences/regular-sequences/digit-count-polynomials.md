@@ -20,4 +20,4 @@ is $K$-regular over $\mathbb Z$. A finite representation can be computed from th
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §1.2 and Remark 1.1; the latter cites Allouche and Shallit, “The ring of $k$-regular sequences”, Theorem 6.1, for a single digit count.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §1.2 and Remark 1.1; the latter cites Allouche and Shallit, “The ring of $k$-regular sequences”, Theorem 6.1, for a single digit count.
