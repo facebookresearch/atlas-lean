@@ -26,6 +26,7 @@ $$
 
 ## Expansion
 
+- State the construction between successive default times in the proof of Proposition 3.3, summarized under Proof depends on, as a separate result.
 - Resolve the proof prerequisites of [Existence and moment bounds for a single-name default intensity](existence-and-moment-bounds-for-a-single-name-default-intensity.md) and [Uniqueness of a single-name default intensity](uniqueness-of-a-single-name-default-intensity.md).
 
 ## Sources

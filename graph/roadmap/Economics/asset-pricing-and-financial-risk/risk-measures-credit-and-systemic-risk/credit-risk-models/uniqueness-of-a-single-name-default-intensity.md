@@ -32,4 +32,4 @@ Here $a\vee b=\max\{a,b\}$.
 
 ## Sources
 
-- K. Giesecke, K. Spiliopoulos and R. B. Sowers, “Default clustering in large portfolios: typical events”, *The Annals of Applied Probability* 23(1) (2013), 348–385, <https://doi.org/10.1214/12-AAP845>; the publisher's electronic reprint: <https://arxiv.org/abs/1104.1773v3>: Section 2 (the systematic factor (2.4)), Section 3 (equation (3.1) and Lemma 3.2), and Section 10 (the uniqueness argument).
+- K. Giesecke, K. Spiliopoulos and R. B. Sowers, “Default clustering in large portfolios: typical events”, *The Annals of Applied Probability* 23(1) (2013), 348–385, <https://doi.org/10.1214/12-AAP845>; the publisher's electronic reprint: <https://arxiv.org/abs/1104.1773v3>: Section 2 (the independence of the Brownian motion driving the systematic factor from the idiosyncratic Brownian motions, and the systematic factor (2.4)), Section 3 (equation (3.1) and Lemma 3.2), and Section 10 (the uniqueness argument).
