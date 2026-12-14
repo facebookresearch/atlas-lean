@@ -1,6 +1,6 @@
 # Pure states are the rank-one density operators
 
-Let $\mathcal{X}$ be a finite-dimensional complex Euclidean space. For every unit vector $u \in \mathcal{X}$, the operator $uu^*$ is a density operator of rank one, and every density operator on $\mathcal{X}$ of rank one equals $uu^*$ for some unit vector $u$. For unit vectors $u, v \in \mathcal{X}$, $uu^* = vv^*$ if and only if $v = \alpha u$ for some $\alpha \in \mathbb{C}$ with $\lvert \alpha \rvert = 1$.
+Let $\mathcal{X}$ be a finite-dimensional complex Euclidean space. For every unit vector $u \in \mathcal{X}$, the operator $uu^* = |u\rangle\langle u|$ is a density operator of rank one, and every density operator on $\mathcal{X}$ of rank one equals $uu^*$ for some unit vector $u$. For unit vectors $u, v \in \mathcal{X}$, $uu^* = vv^*$ if and only if $v = \alpha u$ for some $\alpha \in \mathbb{C}$ with $\lvert \alpha \rvert = 1$.
 
 ## Depends on
 

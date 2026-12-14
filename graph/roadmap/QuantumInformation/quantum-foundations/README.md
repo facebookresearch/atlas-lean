@@ -11,6 +11,7 @@ Quantum foundations studies what quantum mechanics rules out and allows at the l
 - [Schmidt decomposition](schmidt-decomposition.md)
 - [Quantum teleportation](quantum-teleportation.md)
 - [Unitary evolution and elementary gates](unitary-evolution-and-elementary-gates.md)
+- [Unitary channels act on pure states as the unitary on vectors](unitary-channels-act-on-pure-states-as-the-unitary-on-vectors.md)
 - [Partial measurement and the principle of deferred measurement](partial-measurement-and-the-principle-of-deferred-measuremen.md)
 - [General no-cloning with environment and no-broadcasting](general-no-cloning-with-environment-and-no-broadcasting.md)
 - [No-signalling for local operations](no-signalling-for-local-operations.md)

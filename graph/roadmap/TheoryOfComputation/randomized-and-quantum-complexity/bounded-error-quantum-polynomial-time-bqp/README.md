@@ -41,8 +41,6 @@
 - [Reversible simulation of classical circuits](reversible-simulation-of-classical-circuits.md)
 - [Stabilizer measurement rule](stabilizer-measurement-rule.md)
 - [Pure states are the rank-one density operators](pure-states-are-rank-one-density-operators.md)
-- [Born rule and unitary evolution for pure states](born-rule-and-unitary-evolution-of-pure-states.md)
-- [Encoded circuit vectors as density operators](encoded-circuit-vectors-as-density-operators.md)
 - [Polynomial-time languages are in BQP with error zero](polynomial-time-languages-are-in-bqp-with-error-zero.md)
 - [Gaussian-rational gates of the exact Toffoli decomposition](gaussian-rational-gates-of-the-exact-toffoli-decomposition.md)
 - [Verifiable Quantum Advantage from Random Oracles](unstructured-verifiable-quantum-advantage/README.md)
