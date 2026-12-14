@@ -39,7 +39,7 @@ private def scan {A : Type*} (mul : A → A → A) (one base : A) : List Bool �
     let sq := mul p.1 p.1
     if b then (mul sq base, p.2 + 2) else (sq, p.2 + 1)
 
-/-- **Counted binary modular power.** For a polynomial modulus $f$ over a field, process the
+/-- **Counted binary modular power.** For a monic polynomial modulus $f$ over a field, process the
 bits of $e$ by squaring the current residue and, for a set bit, multiplying by the residue of
 $X$. Both products are immediately reduced using monic division. The result is a pair: the
 polynomial residue and the number of modular multiplications performed.
@@ -90,9 +90,10 @@ exponents, zero entries and cancellation. -/
 noncomputable def denote (terms : List (ℕ × F)) : F[X] :=
   (terms.map fun t ↦ t.2 • (X ^ t.1 : F[X])).sum
 
-/-- **Sparse reduction.** For modulus $f$ over a field and a list of exponent-coefficient pairs,
-combine the binary modular powers by coefficient scaling and polynomial addition. The second
-component sums the modular-multiplication counts; the unreduced sparse polynomial is not built.
+/-- **Sparse reduction.** For a monic polynomial modulus $f$ over a field and a list of
+exponent-coefficient pairs, combine the binary modular powers by coefficient scaling and
+polynomial addition. The second component sums the modular-multiplication counts, without first
+constructing `denote terms`.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
