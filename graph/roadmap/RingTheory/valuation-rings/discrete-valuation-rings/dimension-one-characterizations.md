@@ -16,6 +16,6 @@ equivalent:
 
 - Dan Abramovich, [*Discrete valuation rings and Dedekind domains*](https://www.math.brown.edu/dabramov/MA/s1617/252/MA252Ch9.pdf), MA 252, March 11, 2017, slide 5, theorem, with proof on slides 6–7.
 
-Abramovich takes a Noetherian local domain of dimension one. The formal equivalence instead assumes that the domain is not a field; its integral-closedness condition includes uniqueness of the nonzero prime.
+Under the dimension-one hypothesis, slide 5 gives conditions 1, 5, 6 and 7, and condition 4 in the form that $A$ is integrally closed. The pinned Mathlib theorem assumes instead that $A$ is not a field, includes uniqueness of the nonzero prime in condition 4, and supplies the valuation-ring and Dedekind-domain conditions (2 and 3).
 
 - Pinned formal statement: [IsDiscreteValuationRing.TFAE](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/DiscreteValuationRing/TFAE.lean#L208 "IsDiscreteValuationRing.TFAE").
