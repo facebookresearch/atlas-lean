@@ -84,34 +84,36 @@ structure IsRandomChoiceRule (ρ : Finset S → Finset S → ℝ) : Prop where
   add : ∀ B C A : Finset S, A.Nonempty → Disjoint B C → ρ (B ∪ C) A = ρ B A + ρ C A
   self : ∀ A : Finset S, A.Nonempty → ρ A A = 1
 
-/-- **Independence of a random choice rule.** A random choice rule $\rho$ on the finite menus of
-a set $S$ satisfies independence if for all finite sets $A, B \subseteq S$ and nonempty finite
-sets $C, D \subseteq S$ with $(A \cup B) \cap (C \cup D) = \emptyset$, the inequality
-$\rho(A, A \cup C) \ge \rho(B, B \cup C)$ implies $\rho(A, A \cup D) \ge \rho(B, B \cup D)$. -/
+/-- **Independence of a random choice rule.** A real function $\rho$ of pairs of finite subsets
+of a set $S$, such as a random choice rule, satisfies independence if for all finite sets
+$A, B \subseteq S$ and nonempty finite sets $C, D \subseteq S$ with
+$(A \cup B) \cap (C \cup D) = \emptyset$, the inequality $\rho(A, A \cup C) \ge \rho(B, B \cup C)$
+implies $\rho(A, A \cup D) \ge \rho(B, B \cup D)$. -/
 def SatisfiesIndependence (ρ : Finset S → Finset S → ℝ) : Prop :=
   ∀ A B C D : Finset S, C.Nonempty → D.Nonempty → Disjoint (A ∪ B) (C ∪ D) →
     ρ B (B ∪ C) ≤ ρ A (A ∪ C) → ρ B (B ∪ D) ≤ ρ A (A ∪ D)
 
-/-- **Rich random choice rules.** A random choice rule $\rho$ on the finite menus of a set $S$ is
-rich if for every nonempty finite set $A \subseteq S$, every finite set $C \subseteq S$ and every
-$\delta \in (0, 1)$ there is a finite set $B \subseteq S$ disjoint from $C$ with
-$\rho(A, A \cup B) = \delta$. -/
+/-- **Rich random choice rules.** A real function $\rho$ of pairs of finite subsets of a set $S$,
+such as a random choice rule, is rich if for every nonempty finite set $A \subseteq S$, every
+finite set $C \subseteq S$ and every $\delta \in (0, 1)$ there is a finite set $B \subseteq S$
+disjoint from $C$ with $\rho(A, A \cup B) = \delta$. -/
 def IsRich (ρ : Finset S → Finset S → ℝ) : Prop :=
   ∀ A C : Finset S, A.Nonempty → ∀ δ : ℝ, 0 < δ → δ < 1 →
     ∃ B : Finset S, Disjoint B C ∧ ρ A (A ∪ B) = δ
 
 omit [DecidableEq S] in
 /-- **Values representing a random choice rule.** A function $v : S \to \mathbb{R}$ represents a
-random choice rule $\rho$ on the finite menus of $S$ if
+real function $\rho$ of pairs of finite subsets of $S$, such as a random choice rule, if
 $\rho(\{s\}, A) = v(s) / \sum_{t \in A} v(t)$ for every finite set $A \subseteq S$ and every
 $s \in A$. -/
 def LuceRepresents (v : S → ℝ) (ρ : Finset S → Finset S → ℝ) : Prop :=
   ∀ (A : Finset S) (s : S), s ∈ A → ρ {s} A = v s / ∑ t ∈ A, v t
 
 omit [DecidableEq S] in
-/-- **Luce rules.** A random choice rule $\rho$ on the finite menus of a set $S$ is a Luce rule if
-some function $v : S \to (0, \infty)$ represents it: $\rho(\{s\}, A) = v(s) / \sum_{t \in A} v(t)$
-for every finite set $A \subseteq S$ and every $s \in A$. -/
+/-- **Luce rules.** A real function $\rho$ of pairs of finite subsets of a set $S$, such as a
+random choice rule, is a Luce rule if some function $v : S \to (0, \infty)$ represents it:
+$\rho(\{s\}, A) = v(s) / \sum_{t \in A} v(t)$ for every finite set $A \subseteq S$ and every
+$s \in A$. -/
 def IsLuceRule (ρ : Finset S → Finset S → ℝ) : Prop :=
   ∃ v : S → ℝ, (∀ s, 0 < v s) ∧ LuceRepresents v ρ
 
@@ -889,9 +891,10 @@ end Proof
 
 /-- **Under richness, independence characterizes the Luce rule.** Let $S$ be a set of options.
 A rich random choice rule $\rho$ on the finite menus of $S$ satisfies independence if and only if
-it is a Luce rule. Moreover, if a function $v : S \to (0, \infty)$ represents a random choice
-rule $\rho$, then a function $\hat v : S \to (0, \infty)$ represents $\rho$ if and only if
-$\hat v = \alpha v$ for some $\alpha > 0$.
+it is a Luce rule. Moreover, if a function $v : S \to (0, \infty)$ represents a real function
+$\rho$ of pairs of finite subsets of $S$, such as a random choice rule, then a function
+$\hat v : S \to (0, \infty)$ represents $\rho$ if and only if $\hat v = \alpha v$ for some
+$\alpha > 0$.
 
 Source: [F. Gul, P. Natenzon and W. Pesendorfer, *Random choice as behavioral optimization*
 (§2, Theorem 1 and the remark after it)][gul2014random], for the finite subsets of $S$. -/
