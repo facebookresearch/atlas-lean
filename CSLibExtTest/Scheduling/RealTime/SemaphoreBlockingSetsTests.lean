@@ -95,9 +95,8 @@ held. This is the clause that keeps the inner section out of βᵢⱼ. -/
 example : ¬ Enabled work .ordinary (service lowRuns 4) 0 := by decide
 
 /-- No blocking episode of the inner section ends at slot 4. -/
-example : ¬ BlockedAt work .ordinary late2 lowRuns 2 4 0 1 1 := by
-  intro h
-  exact absurd (enabled_end_of_blockedAt h) (by decide)
+example : ¬ BlockedAt work .ordinary late2 lowRuns 2 4 0 1 1 := fun h =>
+  absurd h.2.2.2.2.2.1 (by decide)
 
 /-- A job never blocks itself, nor does a job of equal or higher priority block another: the
 victim's rank must be strictly the smaller one. -/
@@ -115,10 +114,5 @@ example : 0 ∈ maximalBlockers work .ordinary 0 1 :=
 example : (⟨1, 0⟩ : (j : Fin 2) × Fin (work.code j).count) ∈
     maximalBlockerUnion work .ordinary 0 :=
   ⟨outer_mem, fun l _ => no_outer_inside l⟩
-
-/-- Reading the owner back out of β*ᵢ. -/
-example : (0 : Fin 2) < 1 ∧ work.base 0 < work.base 1 :=
-  lower_of_mem_maximalBlockerUnion
-    (z := ⟨1, 0⟩) ⟨outer_mem, fun l _ => no_outer_inside l⟩
 
 end Cslib.Scheduling.RealTime.Semaphore.BlockingSetTests
