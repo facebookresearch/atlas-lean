@@ -26,12 +26,18 @@ completeness.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: local rings; power series rings. It also links, under Proof depends on, the results its proof uses that have no page of their own: formal smoothness of a field of characteristic $0$ over $\mathbb Q$ (Stacks Proposition 10.158.9); formal smoothness of $\Lambda/p^n\Lambda$ over $\mathbb Z/p^n\mathbb Z$ for a Cohen ring $\Lambda$ (Stacks Lemma 10.160.7).
+Define the ring of formal power series in finitely many variables $x_1, \ldots, x_n$ over a commutative ring $\Lambda$.
 
 ## Depends on
 
 - [Cohen ring](cohen-ring.md)
 - [Adically complete modules](adically-complete-module.md)
+- [Local ring](../local-rings-and-residue-fields/local-ring.md)
+
+## Proof depends on
+
+- [Formal smoothness of field extensions in characteristic zero](formally-smooth-field-extensions-in-characteristic-zero.md)
+- [Formal smoothness of quotients of a Cohen ring](formally-smooth-cohen-ring-quotients.md)
 
 ## Sources
 
