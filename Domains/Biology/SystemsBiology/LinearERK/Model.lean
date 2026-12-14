@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Biophysics.CompartmentKinetics.Absorption.Model
+public import Domains.Biology.Epidemiology.SIS
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Tactic.FieldSimp
@@ -62,9 +63,15 @@ at zero gap is the linear branch, not the totalized quotient by zero.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, §4.4 and Appendix A.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/).
 
-This rewrites the distinct-rate solution in integrating-factor coordinates. -/
+This rewrites the distinct-rate solution in integrating-factor coordinates.
+
+This is `MathlibExt.Biology.Epidemiology.SIS.growthIntegral` (also
+`MathlibExt.Probability.FellerBranchingDiffusion.growth`); see `kernel_eq_growthIntegral`. -/
 noncomputable def kernel (gap t : ℝ) : ℝ :=
   if gap = 0 then t else (Real.exp (gap * t) - 1) / gap
+
+theorem kernel_eq_growthIntegral (gap t : ℝ) :
+    kernel gap t = MathlibExt.Biology.Epidemiology.SIS.growthIntegral gap t := rfl
 
 /-- The known zero initial condition of the singly modified compartment appears
 as a zero of the kernel for every rate gap.
