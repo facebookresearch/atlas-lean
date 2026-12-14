@@ -5,6 +5,7 @@ The Gaussian Duhamel integral describes the mild contribution of a forcing term 
 Reference: Stanford Math 220B, [Heat Equation, §2.7.2](https://web.stanford.edu/class/math220b/handouts/heateqn.pdf). The results here use explicit Gaussian domination to extend the compact-support setting.
 
 - [Heat Duhamel](heat-duhamel.md)
+- [A moving point heater from its final spatial measure](a-moving-point-heater-from-its-final-spatial-measure.md)
 - [Heat Duhamel zero time](heat-duhamel-zero-time.md)
 - [Heat Duhamel time only](heat-duhamel-time-only.md)
 - [Heat Duhamel const](heat-duhamel-const.md)
