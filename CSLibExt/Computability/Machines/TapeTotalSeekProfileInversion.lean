@@ -28,9 +28,10 @@ def bill (n : Nat) (m : Nat → Nat) (x : Nat) : Int :=
   ∑ a ∈ range (n+1),(m a : Int)*|(x : Int)-a|
 
 /-- **A discrete slope gives the prefix population once the total demand is known.**
-The reconstructed prefix excludes its upper endpoint. Endpoint bills give the total;
-interior slopes give twice a prefix count minus that total. Integer division is used
-also for untrusted traces, whose reconstructions must then pass the forward test.
+The reconstructed prefix excludes its upper endpoint. On a tape with a positive endpoint,
+endpoint bills give the total; interior slopes give twice a prefix count minus that total.
+Integer division is used also for untrusted traces, whose reconstructions must then pass the
+forward test.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, tape addresses and head movement, p. 3,
