@@ -1,6 +1,6 @@
 # Quasi-finite algebras over Henselian local rings
 
-Let $R$ be a commutative [Henselian local ring](henselian-local-ring.md) with maximal ideal $\mathfrak m$ and [residue field](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) $k=R/\mathfrak m$. For every quasi-finite $R$-algebra $S$ there exist $R$-algebras $A$ and $B$ and an $R$-algebra isomorphism
+Let $R$ be a commutative [Henselian local ring](henselian-local-ring.md) with [maximal ideal](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) $\mathfrak m$ and [residue field](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) $k=R/\mathfrak m$. For every quasi-finite $R$-algebra $S$ there exist $R$-algebras $A$ and $B$ and an $R$-algebra isomorphism
 
 $$
 S\cong A\times B
@@ -14,6 +14,7 @@ such that $A$ is [finite](../../modules/finitely-generated-module.md) over $R$ a
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [The finite algebra criterion for a Henselian local ring](finite-algebra-criterion.md)
