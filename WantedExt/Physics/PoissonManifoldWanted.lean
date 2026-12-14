@@ -98,7 +98,7 @@ def IsHamiltonianVectorField (h : C^∞⟮I, M; ℝ⟯) (X : (x : M) → Tangent
 
 Source: J. E. Marsden and T. S. Ratiu, *Introduction to Mechanics and Symmetry*, 2nd ed.,
 Springer, 1999, Section 10.2, p. 335; A. Weinstein, "The local structure of Poisson manifolds",
-Journal of Differential Geometry 18 (1983), 523–557, Section 1, p. 528. -/
+Journal of Differential Geometry 18 (1983), 523–557, Section 1, p. 529. -/
 def IsCasimir (C : C^∞⟮I, M; ℝ⟯) : Prop :=
   ∀ f : C^∞⟮I, M; ℝ⟯, P.bracket C f = 0
 
@@ -160,7 +160,7 @@ Hamiltonian vector field is zero.
 
 Source: J. E. Marsden and T. S. Ratiu, *Introduction to Mechanics and Symmetry*, 2nd ed.,
 Springer, 1999, Section 10.2, p. 335; A. Weinstein, "The local structure of Poisson manifolds",
-Journal of Differential Geometry 18 (1983), 523–557, Section 1, p. 528. -/
+Journal of Differential Geometry 18 (1983), 523–557, Section 1, p. 529. -/
 theorem_wanted isCasimir_iff_isHamiltonianVectorField_zero (P : PoissonStructure I M)
     (C : C^∞⟮I, M; ℝ⟯) :
     P.IsCasimir C ↔ P.IsHamiltonianVectorField C 0
@@ -188,7 +188,7 @@ Jacobi identity holds exactly when the Schouten bracket `[B, B]` vanishes.
 
 Source: A. Weinstein, "The local structure of Poisson manifolds", Journal of Differential
 Geometry 18 (1983), 523–557, Section 1, p. 527; J. E. Marsden and T. S. Ratiu, *Introduction to
-Mechanics and Symmetry*, 2nd ed., Springer, 1999, Section 10.6, pp. 353–357. -/
+Mechanics and Symmetry*, 2nd ed., Springer, 1999, Section 10.6, Theorem 10.6.2, pp. 357–358. -/
 theorem_wanted jacobi_iff_schoutenBracket_eq_zero
     (br : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯)
     (hskew : ∀ f g, br f g = -br g f)
