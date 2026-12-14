@@ -35,11 +35,11 @@ count perfect matchings is the target statement
   new vertex adjacent exactly to the external nodes (`withApex`).
 
 Source: B. Young, “The Converse of the Real Orthogonal Holant Theorem”, TheoretiCS 5 (2026),
-Article 15, https://doi.org/10.46298/theoretics.26.15, §2; H. Guo and P. Lu, “On the Complexity
-of Holant Problems”, in *The Constraint Satisfaction Problem: Complexity and Approximability*,
-Dagstuhl Follow-Ups 7 (2017), pp. 159–177, §2, pp. 160–162; J.-Y. Cai and P. Lu, “Holographic
-algorithms: from art to science”, Journal of Computer and System Sciences 77(1):41–61 (2011),
-https://doi.org/10.1016/j.jcss.2010.06.005, §2, p. 43.
+Article 15, https://doi.org/10.46298/theoretics.26.15, §2.1, pp. 5–6; H. Guo and P. Lu, “On the
+Complexity of Holant Problems”, in *The Constraint Satisfaction Problem: Complexity and
+Approximability*, Dagstuhl Follow-Ups 7 (2017), pp. 159–177, §2, pp. 161–162; J.-Y. Cai and
+P. Lu, “Holographic algorithms: from art to science”, Journal of Computer and System Sciences
+77(1):41–61 (2011), https://doi.org/10.1016/j.jcss.2010.06.005, §2, p. 43.
 -/
 
 @[expose] public section
@@ -52,7 +52,7 @@ Boolean variables; a `Signature` packs the arity with the function.
 
 Source: H. Guo and P. Lu, “On the Complexity of Holant Problems”, in *The Constraint
 Satisfaction Problem: Complexity and Approximability*, Dagstuhl Follow-Ups 7 (2017),
-pp. 159–177, §2, pp. 160–161 (functions on the Boolean domain with values in `ℂ`). -/
+pp. 159–177, §2, p. 161 (functions on the Boolean domain with values in `ℂ`). -/
 abbrev Signature : Type :=
   Σ n : ℕ, (Fin n → Bool) → ℂ
 
@@ -63,8 +63,8 @@ ordering `incident v` of its incident edges, and a signature `signature v` of ar
 is, it occurs exactly twice among the incidences of all vertices.
 
 Source: B. Young, “The Converse of the Real Orthogonal Holant Theorem”, TheoretiCS 5 (2026),
-Article 15, https://doi.org/10.46298/theoretics.26.15, §2 (a signature grid over a multigraph,
-with an ordering of the edges incident to each vertex). -/
+Article 15, https://doi.org/10.46298/theoretics.26.15, §2.1, pp. 5–6 (a signature grid over a
+multigraph, with an ordering of the edges incident to each vertex). -/
 structure SignatureGrid (V E : Type*) where
   /-- The degree of each vertex. -/
   deg : V → ℕ
@@ -83,7 +83,7 @@ variable {V E : Type*}
 The signature at every vertex belongs to `𝓕`.
 
 Source: B. Young, “The Converse of the Real Orthogonal Holant Theorem”, TheoretiCS 5 (2026),
-Article 15, https://doi.org/10.46298/theoretics.26.15, §2 (an `F`-grid). -/
+Article 15, https://doi.org/10.46298/theoretics.26.15, §2.1, pp. 5–6 (an `F`-grid). -/
 def IsOver (Ω : SignatureGrid V E) (𝓕 : Set Signature) : Prop :=
   ∀ v, (⟨Ω.deg v, Ω.signature v⟩ : Signature) ∈ 𝓕
 
@@ -92,8 +92,8 @@ def IsOver (Ω : SignatureGrid V E) (𝓕 : Set Signature) : Prop :=
 edges incident to `v` in their order.
 
 Source: B. Young, “The Converse of the Real Orthogonal Holant Theorem”, TheoretiCS 5 (2026),
-Article 15, https://doi.org/10.46298/theoretics.26.15, §2, (1); H. Guo and P. Lu, “On the
-Complexity of Holant Problems”, Dagstuhl Follow-Ups 7 (2017), pp. 159–177, §2, (1), p. 160. -/
+Article 15, https://doi.org/10.46298/theoretics.26.15, §2.1, pp. 5–6, (1); H. Guo and P. Lu, “On the
+Complexity of Holant Problems”, Dagstuhl Follow-Ups 7 (2017), pp. 159–177, §2, (1), p. 161. -/
 noncomputable def holant [Fintype V] [Fintype E] [DecidableEq E] (Ω : SignatureGrid V E) : ℂ :=
   ∑ σ : E → Bool, ∏ v, Ω.signature v fun i => σ (Ω.incident v i)
 
@@ -103,7 +103,7 @@ A signature grid on the vertices `U ⊕ W` is a bipartite grid for `𝓕 | 𝓖`
 `U` and one in `W`.
 
 Source: B. Young, “The Converse of the Real Orthogonal Holant Theorem”, TheoretiCS 5 (2026),
-Article 15, https://doi.org/10.46298/theoretics.26.15, §2 (the problem `Holant(F | F′)`);
+Article 15, https://doi.org/10.46298/theoretics.26.15, §2.1, pp. 5–6 (the problem `Holant(F | F′)`);
 H. Guo and P. Lu, “On the Complexity of Holant Problems”, Dagstuhl Follow-Ups 7 (2017),
 pp. 159–177, §2, p. 162. -/
 def IsBipartiteOver {U W : Type*} (Ω : SignatureGrid (U ⊕ W) E) (𝓕 𝓖 : Set Signature) :
@@ -116,7 +116,7 @@ def IsBipartiteOver {U W : Type*} (Ω : SignatureGrid (U ⊕ W) E) (𝓕 𝓖 : 
 A set `M` of edges such that every vertex has exactly one incidence on an edge of `M`.
 
 Source: B. Young, “The Converse of the Real Orthogonal Holant Theorem”, TheoretiCS 5 (2026),
-Article 15, https://doi.org/10.46298/theoretics.26.15, §2 (the perfect matchings in the
+Article 15, https://doi.org/10.46298/theoretics.26.15, §2.1, pp. 5–6 (the perfect matchings in the
 multigraph underlying a signature grid). -/
 def IsPerfectMatching (Ω : SignatureGrid V E) (M : Set E) : Prop :=
   ∀ v, ∃! i : Fin (Ω.deg v), Ω.incident v i ∈ M
@@ -127,7 +127,7 @@ end SignatureGrid
 The signature of arity `n` that is `1` on inputs of Hamming weight `1` and `0` otherwise.
 
 Source: B. Young, “The Converse of the Real Orthogonal Holant Theorem”, TheoretiCS 5 (2026),
-Article 15, https://doi.org/10.46298/theoretics.26.15, §2; H. Guo and P. Lu, “On the
+Article 15, https://doi.org/10.46298/theoretics.26.15, §2.1, pp. 5–6; H. Guo and P. Lu, “On the
 Complexity of Holant Problems”, Dagstuhl Follow-Ups 7 (2017), pp. 159–177, §2, p. 161
 (`ExactOne_k`). -/
 def exactOne (n : ℕ) : (Fin n → Bool) → ℂ :=
@@ -147,7 +147,8 @@ vertices of `X`.
 
 Source: J.-Y. Cai and P. Lu, “Holographic algorithms: from art to science”, Journal of Computer
 and System Sciences 77(1):41–61 (2011), https://doi.org/10.1016/j.jcss.2010.06.005, §2, p. 43
-(external nodes on the external face of a planar graph), which this construction expresses. -/
+(external nodes on the external face of a planar graph); expressing that condition by this
+construction is this module's. -/
 def withApex {V : Type*} (G : SimpleGraph V) (X : Set V) : SimpleGraph (Option V) :=
   SimpleGraph.fromRel fun a b =>
     match a, b with
@@ -160,11 +161,17 @@ A planar matchgate with `k` external nodes is a simple graph `graph` on `V` with
 weights `weight` and an injective list `external` of `k` external nodes lying on the outer face,
 stated as planarity of `withApex graph (Set.range external)`.
 
+Expressing the outer-face condition as planarity of `withApex` is this module's: for a finite
+graph, the external nodes lie on the outer face of some plane embedding exactly when the apex
+extension is planar (straight-line planarity by Fáry's theorem), a standard fact the source does
+not state. Cai and Lu also order the external nodes counterclockwise on the external face; that
+order is not encoded.
+
 Source: J.-Y. Cai and P. Lu, “Holographic algorithms: from art to science”, Journal of Computer
 and System Sciences 77(1):41–61 (2011), https://doi.org/10.1016/j.jcss.2010.06.005, §2, p. 43
 (a matchgate `(G, X)` on a weighted planar graph, with the external nodes on the external
 face). -/
-structure PlanarMatchgate (V : Type*) (k : ℕ) where
+structure PlanarMatchgate (V : Type*) [Finite V] (k : ℕ) where
   /-- The underlying graph. -/
   graph : SimpleGraph V
   /-- The edge weights. -/
@@ -178,7 +185,7 @@ structure PlanarMatchgate (V : Type*) (k : ℕ) where
 
 namespace PlanarMatchgate
 
-variable {V : Type*} {k : ℕ}
+variable {V : Type*} [Finite V] {k : ℕ}
 
 /-- **Weighted sum of perfect matchings.**
 `PerfMatch(G − Z)`: the sum, over the perfect matchings `M` of the graph with the vertices of
