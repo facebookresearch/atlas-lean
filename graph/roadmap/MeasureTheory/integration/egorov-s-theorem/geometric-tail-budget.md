@@ -4,5 +4,5 @@ Let $\mu$ be a measure on $X$. Suppose $S$ is measurable for its completion and 
 
 ## Sources
 
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 - [Mathlib, `MeasureTheory.Egorov.exists_notConvergentSeq_lt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/Egorov.lean#L96-L100).

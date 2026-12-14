@@ -4,5 +4,5 @@ In a measure space $(X,\mathcal S,\mu)$, take $S\in\mathcal S$ with $\mu(S)<\inf
 
 ## Sources
 
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 - [Mathlib, `MeasureTheory.tendstoUniformlyOn_of_ae_tendsto_of_measurable_edist`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/Egorov.lean#L201-L205).
