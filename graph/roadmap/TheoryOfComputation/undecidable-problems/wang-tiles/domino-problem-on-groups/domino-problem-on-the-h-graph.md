@@ -10,9 +10,11 @@ $p$ and every generator $a$. This is the unseeded problem, with no color prescri
 
 ## Proof sketch
 
-A tileset with a unique tiling, imposed without marking a root, decorates the graph with clusters joined by real
-and by imaginary edges; identifying the pairs of incoming double arrows at every 3-cluster makes the quotient a
-tiling of the hyperbolic horoball by triangles and squares, and the domino problem is undecidable there. The route
+A tileset with a unique tiling, imposed without marking a root, decorates the graph: its colors group the
+vertices into finite blocks, which the source calls clusters, and mark each edge of the tiling either as one of
+the quotient graph's own edges or as an edge internal to a block, the source's real and imaginary edges. Gluing
+each block's two marked in-edges to one another turns the quotient into a tiling of the hyperbolic horoball by
+triangles and squares, where the domino problem is undecidable. The route
 through the [seeded simulation of the horoball](h-graph-simulates-the-hyperbolic-horoball.md) is not the one taken,
 since the sunny-side-up on this graph is not sofic.
 
@@ -24,7 +26,8 @@ since the sunny-side-up on this graph is not sofic.
 
 ## Proof depends on
 
-- [The domino problem of the hyperbolic plane is undecidable](../tilings-of-the-hyperbolic-plane/the-domino-problem-of-the-hyperbolic-plane-is-un.md)
+None. The undecidability the proof needs is the one on the horoball tiling, which no page states yet; it is an
+Expansion item below.
 
 ## Expansion
 
@@ -34,10 +37,12 @@ This page becomes ready once:
   quasi-isometric to the tiling of the hyperbolic horoball by right-angled pentagons, from Section 5.2 of the
   source, after Lemma 5.4 (proof prerequisite; not yet stated).
 - Undecidability of the domino problem on the horoball tiling by triangles and squares, or by pentagons, which the
-  source invokes as classical and credits to Kari and to Margenstern. The page linked above as a proof
-  prerequisite states undecidability for the heptagonal tiling $\{7, 3\}$ of the whole plane; the source's own
-  remark that a triangle and a neighbouring square make a pentagon relates its two forms to each other, not to
-  that page's (proof prerequisite and source check; not yet stated).
+  source invokes as classical and credits to Kari and to Margenstern. The nearest page on the graph,
+  [the domino problem of the hyperbolic plane](../tilings-of-the-hyperbolic-plane/the-domino-problem-of-the-hyperbolic-plane-is-un.md),
+  states undecidability for the heptagonal tiling $\{7, 3\}$ of the whole plane, which is why it is not a proof
+  prerequisite here: the source's own remark that a triangle and a neighbouring square make a pentagon relates its
+  two forms to each other, not to that page's, and the horoball is not the whole plane (proof prerequisite and
+  source check; not yet stated).
 - The equivalence of the tileset and the pattern formulations of the domino problem (Lemma 2.1 of the source),
   which the cluster construction uses, as a page of its own rather than a sentence on the definition page
   ([the domino problem on Schreier graphs](domino-problem-on-schreier-graphs.md)) (proof prerequisite; not yet

@@ -19,15 +19,7 @@ the map $f \mapsto \tau(f \cdot x)$ differs from $\pi$. The *pattern formulation
 set of forbidden patterns as its instance.
 
 **Seeded problems.** For a rooted Schreier graph $(X, x_0)$, an instance of the *seeded domino problem* is a tileset
-$\Theta$ together with a color $b_0 \in B$, and the question is whether some tiling $\tau$ has $\tau(x_0) = b_0$. A
-solvable seeded instance gives a solvable unseeded one, and the unseeded problem reduces to the seeded one by trying
-every color at $x_0$.
-
-**The sunny-side-up.** For a vertex $v$, the *sunny-side-up* $S_v \subseteq \{0, 1\}^X$ consists of the colorings
-with a single $1$, at a vertex in the orbit of $v$ under the automorphism group of the graph, together with the
-all-$0$ coloring when that orbit is infinite. It is *sofic* when there are a tileset $\Theta$ and a map
-$\pi : B \to \{0, 1\}$ with $S_v = \pi \circ X_\Theta$, that is, when projecting the tilings of $\Theta$ through
-$\pi$ gives exactly $S_v$.
+$\Theta$ together with a color $b_0 \in B$, and the question is whether some tiling $\tau$ has $\tau(x_0) = b_0$.
 
 ## Depends on
 
@@ -48,4 +40,4 @@ product topology, invariant under the automorphism group of the graph.
 
 ## Sources
 
-- L. Bartholdi, "Monadic second-order logic and the domino problem on self-similar graphs", *Groups, Geometry, and Dynamics* 16(4):1423–1459, 2022, doi:[10.4171/GGD/689](https://doi.org/10.4171/GGD/689); read in [arXiv:2011.02735v1](https://arxiv.org/abs/2011.02735v1): Section 2 (tilesets, tilings, the space $X_\Theta$, patterns and Lemma 2.1) and Section 2.1 (seeded domino problems, the sunny-side-up and soficity).
+- L. Bartholdi, "Monadic second-order logic and the domino problem on self-similar graphs", *Groups, Geometry, and Dynamics* 16(4):1423–1459, 2022, doi:[10.4171/GGD/689](https://doi.org/10.4171/GGD/689); read in [arXiv:2011.02735v1](https://arxiv.org/abs/2011.02735v1): Section 2 (tilesets, tilings, the space $X_\Theta$, patterns and Lemma 2.1) and Section 2.1 (seeded domino problems).

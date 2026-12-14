@@ -8,12 +8,14 @@ Let $\Gamma$ be the [long range graph](long-range-graph.md), and let the
 
 **Proposition (Bartholdi).** The sunny-side-up $S_0$ at the origin is sofic on $\Gamma$: there are a tileset
 $\Theta$ on $\Gamma$ and a map $\pi$ from its colors to $\{0, 1\}$ whose projections $\pi \circ \tau$ of the tilings
-$\tau$ of $\Theta$ are exactly the colorings of $\mathbb{Z}$ with a single $1$, placed at the origin. The origin is
+$\tau$ of $\Theta$ are all equal to the indicator of $\{0\}$, the one coloring of $\mathbb{Z}$ with a
+single $1$, placed at the origin, and $\Theta$ has a tiling. The origin is
 singled out because it is the only vertex of $\Gamma$ with a $u$-labelled loop, so its automorphism orbit is the one
 point $\{0\}$ and the all-$0$ coloring does not belong to $S_0$.
 
 ## Depends on
 
+- [The sunny-side-up and sofic subshifts on a Schreier graph](sunny-side-up-and-soficity.md)
 - [The long range graph](long-range-graph.md)
 - [The domino problem on Schreier graphs](domino-problem-on-schreier-graphs.md)
 

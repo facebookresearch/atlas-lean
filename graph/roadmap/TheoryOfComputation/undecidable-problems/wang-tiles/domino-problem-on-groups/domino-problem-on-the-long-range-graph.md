@@ -23,10 +23,20 @@ origin.
 
 ## Proof depends on
 
-- [The domino problem is undecidable on the octant](domino-problem-on-the-octant.md)
 - [A seeded tiling of the long range graph simulates an octant](long-range-graph-simulates-an-octant.md)
 - [The sunny-side-up is sofic on the long range graph](sunny-side-up-is-sofic-on-the-long-range-graph.md)
 - [A sofic sunny-side-up makes the seeded and unseeded domino problems equivalent](seeded-and-unseeded-domino-problems.md)
+
+## Expansion
+
+This page becomes ready once:
+
+- Undecidability of the domino problem on the octant is stated. The source invokes it as classical, citing Hao
+  Wang, "Proving Theorems by Pattern Recognition – II", *Bell System Technical Journal* 40(1):1–41, 1961, the
+  paper that posed the domino problem; undecidability there is later work, and no source for the octant statement
+  was read here, so no page states it (proof prerequisite and source check; not yet stated). The graph's nearest
+  settled page is [quadrant tiling is undecidable](../quadrant-tiling/quadrant-tiling-is-undecidable.md), for
+  $\mathbb{N} \times \mathbb{N}$ rather than the octant.
 
 ## Sources
 

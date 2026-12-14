@@ -1,7 +1,7 @@
 # The domino problem of a substitution with an isthmus is undecidable
 
-For a black-and-white substitution whose black boxes form two disjoint strips in one direction and one in another,
-no algorithm decides the domino problem it defines on the plane.
+For a black-and-white substitution of a box of $\mathbb{Z}^d$ whose black boxes carry one flexible line in one
+direction and at least two disjoint ones in another, no algorithm decides the domino problem it defines.
 
 **Substitutive colorings.** Fix a coloring $s$ of a box $\{0, \dots, k_1 - 1\} \times \cdots \times
 \{0, \dots, k_d - 1\}$ of $\mathbb{Z}^d$ in black and white. Let $\lambda_0$ be a single black box at the origin
@@ -23,34 +23,52 @@ coloring.
 entries $k_1, \dots, k_d$, and let $\Phi$ be the transducer with alphabet $S$ and stateset $\{-1, 0, 1\}^d$ where
 $\Phi(a, v) = (v', a')$ whenever $v + a = v' + M a'$ with $v' \in S$ and $a'$ a state, and is undefined otherwise.
 Write $W$ for the set of directions corresponding to the recurrent states of $\Phi$. A *flexible line in direction
-$t$* is a sequence $x_0, x_1, \dots, x_n = x_0 + k_t e_t$ in $S$ with $x_j - x_{j-1} \in W$ for every $j$, where
-$e_t$ is the $t$-th unit vector. The substitution $s$ has *bounded connectivity* if there is at most one flexible
-line in each direction, and has an *isthmus* if there is one flexible line in one direction and at least two
-disjoint flexible lines in another.
+$t$* is a sequence $x_0, x_1, \dots, x_n$ with $x_j - x_{j-1} \in W$ for every $j$, whose points lie in $S$ and
+whose last point is $x_n = x_0 + k_t e_t$, where $e_t$ is the $t$-th unit vector; since $S$ lies in the box, that
+last point is read in the periodic extension $S + M\mathbb{Z}^d$, as the copy of $x_0$ in the neighbouring box.
+Two flexible lines are *disjoint* when they share no point. The substitution $s$ has an *isthmus* if there is one
+flexible line in one direction and at least two disjoint flexible lines in another.
 
 **Theorem (Bartholdi).** Let the set $S$ of black boxes of $s$ be connected, in the adjacency used for the flexible
 lines above. If $s$ contains an isthmus, then the $s$-domino problem is undecidable. The connectedness hypothesis
 is the one the source supplies as Barbieri and Sablik's tacit assumption, and it is what carries the $s$-domino
-problem to the Schreier graphs the proof works with. This answers the case left open by Barbieri and Sablik, who
-settled the grid case. The source disputes their claim that bounded connectivity as they define it gives
-decidability, calling the definition "a bit too wide for this to hold" and exhibiting a substitution that meets it
-and simulates the hyperbolic grid; what it records as holding is that a bounded transducer $\Phi$ gives a decidable
-problem.
+problem to the Schreier graphs the proof works with.
 
-The proof uses that the colorings of a substitution with an isthmus contain, densely, a possibly deformed copy of
-the substitution whose graph is the [Barbieri–Sablik $H$-graph](barbieri-sablik-h-graph.md), which local rules
-single out as a quasi-isometrically embedded subgraph, so that
+## Proof sketch
+
+The colorings of a substitution with an isthmus contain, densely, a possibly deformed copy of the substitution
+whose graph is the [Barbieri–Sablik $H$-graph](barbieri-sablik-h-graph.md), which local rules single out as a
+quasi-isometrically embedded subgraph, so that
 [undecidability on that graph](domino-problem-on-the-h-graph.md) transfers.
 
 ## Depends on
 
-- [The domino problem on Schreier graphs](domino-problem-on-schreier-graphs.md)
-- [The Barbieri–Sablik H-graph](barbieri-sablik-h-graph.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
+- [The domino problem on Schreier graphs](domino-problem-on-schreier-graphs.md)
 - [The domino problem is undecidable on the Barbieri–Sablik H-graph](domino-problem-on-the-h-graph.md)
+
+## Remarks
+
+The source's claims beyond the statement above, quoted from Section 6.3 of arXiv:2011.02735v1.
+
+On the flexible lines: "They define then flexible lines in direction $t$ as sequences
+$x_0, x_1, \dots, x_n = x_0 + (0, \dots, k_t, \dots, 0)$ in $S$ with $x_j - x_{j-1} \in W$ for all
+$j = 1, \dots, n$; and say $s$ has bounded connectivity if there is at most one flexible line in each direction,
+while $s$ has an isthmus if there is one flexible line in one direction, and at least two disjoint flexible lines
+in another."
+
+On the case this settles and on bounded connectivity: "They claim that if substitution $s$ has bounded
+connectivity then the $s$-domino problem is decidable; and that this follows from an adaptation of their main
+theorem. Their definition of bounded connectivity seems a bit too wide for this to hold; for example, the
+substitution [figure] may also simulate the hyperbolic grid, yet follows their definition of 'bounded
+connectivity'. What is true, and follows from their Theorem 1 and from Theorem A, is that if the transducer
+$\Phi$ is bounded then the associated domino problem is decidable."
+
+On the tacit hypothesis: "Firstly, even if this is not explicit, they assume that the collection $S$ of black
+squares in $s$ is connected."
 
 ## Expansion
 
@@ -60,6 +78,14 @@ This page becomes ready once:
   states of the transducer $\Phi$, and defines recurrence for self-similar groups rather than for states of $\Phi$;
   the definition of Barbieri and Sablik, in the next-to-last section of "The domino problem for self-similar
   structures" (not read here), settles it (source check; not yet stated).
+- Where the points of a flexible line lie is settled. The source prints the whole sequence as lying "in $S$",
+  which its last point $x_0 + k_t e_t$ cannot do, since $S$ lies in the box $\{0, \dots, k_1 - 1\} \times \cdots$;
+  this page reads that point in the periodic extension $S + M\mathbb{Z}^d$. Barbieri and Sablik's own definition,
+  not read here, settles which points the sequence may use (source check; not yet stated).
+- Proposition 6.1 of the source, which carries the $s$-domino problem to the domino problem on Schreier graphs
+  and which the proof uses (proof prerequisite; not yet stated).
+- The local rules that single out a quasi-isometrically embedded copy of the $H$-graph inside the colorings of a
+  substitution with an isthmus, which the proof uses (proof prerequisite; not yet stated).
 
 ## Sources
 
