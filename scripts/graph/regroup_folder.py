@@ -75,6 +75,12 @@ The modes choose the entries and G:
   to that subject's (graph/links/<Subject>.jsonl), each found by its id and taken out whole, and placed among the
   other file's rows as the sync places a row (sync_wiki.inserted), with its bytes and id kept; the plan reports each
   such line, its two subjects and its held pages.
+  FOLDER may also be a field or a subfield, for topics placed there already (a subfield of FOLDER is no topic, and is
+  refused): a module the taxonomy places in FOLDER keeps its placement, which goes with its topic, given the line's
+  `to` and title (and the topic's folder name when it is not the title's slug), and so does every placement of FOLDER
+  of the same title, which the generator lists as the same topic; a placement whose modules' pages do not all go with
+  one line, a module the taxonomy places elsewhere, and a placement of the same title whose pages stay are refused. A
+  field or subfield is never removed, emptied or not.
   It refuses a topic outside FOLDER or its parts, or a part; a `to` that is no field or subfield of FOLDER's subject in
   the taxonomy, or, on a line that says `"across": true`, of another subject's (a move to another subject moves rows to
   another links file, so the line must say so); a destination that exists or that the
@@ -286,6 +292,8 @@ class Placing:
     folders: int = 0
     #: For a line that says `"across": true`: the subject it goes to, whose links file takes the rows of what it moves.
     across: str | None = None
+    #: Out of a field or subfield: the placements of the folder that go with it, by key, as they will read.
+    repointed: dict[str, dict] = field(default_factory=dict)
 
     @property
     def page(self) -> str:
@@ -974,8 +982,9 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
     """The plan of `place`: see the module's docstring."""
     taxonomy = wiki.load_taxonomy()
     kind = level(folder_path, taxonomy)
-    if kind != "unplaced":
-        raise Refused(f"{folder_path}: a {kind}; place moves topics out of a subject's {wiki.UNPLACED['slug']} folder")
+    if kind not in ("unplaced", "field", "subfield"):
+        raise Refused(f"{folder_path}: a {kind}; place moves topics out of a subject's {wiki.UNPLACED['slug']} folder, "
+                      "or out of a field or subfield")
     if not (under(folder_path) / "README.md").is_file():
         raise Refused(f"{folder_path}: no folder page (README.md) there")
     subject = folder_path.split("/")[0]
@@ -1007,6 +1016,8 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
         name = PurePosixPath(topic).name
         if sync.PART.fullmatch(name):
             raise Refused(f"{where}: a part of the folder, which place never moves whole; name its topics")
+        if kind != "unplaced" and level(topic, taxonomy) == "subfield":
+            raise Refused(f"{where}: a subfield of {folder_path} in scripts/taxonomy.json, which place does not move")
         if (under(topic) / "README.md").is_file() and not under(topic).is_symlink():
             is_folder = True
         elif topic.endswith(".md") and under(topic).is_file() and not under(topic).is_symlink():
@@ -1086,14 +1097,32 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
         if placing.held and not placing.held_ok:
             raise Refused(f"--plan line {placing.number}: it moves held pages ({', '.join(placing.held)}); a line that "
                           'moves a held page says "held_ok": true')
+    if relocate:
+        # What relocate_rows takes to another subject's links file, checked now as it checks it at apply, so that the
+        # plan and a dry run refuse what the apply would: each row once, written as the sync writes a row.
+        lines_by_id: dict[str, list[str]] = {}
+        for line in sync.records((sync.LINKS / f"{subject}.jsonl").read_text(encoding="utf-8"))[0]:
+            if line.strip() and (article_id := row_id(line)) is not None:
+                lines_by_id.setdefault(article_id, []).append(line)
+        for article_id, _, new in relocate:
+            found = lines_by_id.get(article_id, [])
+            if len(found) != 1:
+                raise Refused(f"graph/links/{subject}.jsonl: {len(found)} rows have the id {article_id}, which a line "
+                              f"moves to graph/links/{new}.jsonl; it must have one")
+            if json.dumps(json.loads(found[0]), ensure_ascii=False) != found[0]:
+                raise Refused(f"graph/links/{subject}.jsonl: the row {article_id} is not written as the sync writes a "
+                              f"row, so moving it to graph/links/{new}.jsonl would change its bytes; have the sync "
+                              "write it first")
 
     # Each credited module gets the topic's placement; one with a page that stays in FOLDER, or that two lines move, or
-    # that the taxonomy places already, is refused: a placement places every page of its modules.
+    # that the taxonomy places elsewhere, is refused: a placement places every page of its modules. Out of a field or
+    # subfield, a module the taxonomy places in FOLDER keeps its placement, which goes with the topic (repoint).
     by_module: dict[tuple[str, ...], list[str]] = {}
     for page, module in modules.items():
         by_module.setdefault(module, []).append(page)
     new_places: dict[str, dict] = {}
     owner: dict[str, int] = {}
+    repoint: dict[str, set[int]] = {}
     for module, pages_ in sorted(by_module.items()):
         moving = {topic_of[page].number for page in pages_ if page in topic_of}
         if not moving:
@@ -1103,14 +1132,18 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
         if module[0] not in wiki.LIBRARIES:
             raise Refused(f"--plan line {lines_}: {key}: a module of no library of this project (a Mathlib-credited "
                           "page, say), which a placement does not place; place it by hand")
-        if found := wiki.placement(module, placements):
+        found = wiki.placement(module, placements)
+        if found and (kind == "unplaced" or found[1].get("to") != folder_path):
             raise Refused(f"--plan line {lines_}: {key}: placed already by {found[0]} ({found[1].get('to')}); its pages "
-                          "in the not-yet-classified folder are a taxonomy disagreement for an editor")
+                          f"in {folder_path} are a taxonomy disagreement for an editor")
         if len(moving) > 1:
             raise Refused(f"--plan lines {lines_}: {key}: its pages go to two places, but a placement places all of them")
         if staying := sorted(page for page in pages_ if page not in topic_of):
             raise Refused(f"--plan line {lines_}: {key}: its pages {', '.join(staying[:5])} stay in {folder_path}, but a "
                           "placement places all of them; place their topics too")
+        if found:
+            repoint.setdefault(found[0], set()).update(moving)
+            continue
         placing = next(p for p in placings if p.number in moving)
         place = {"to": placing.to, "title": placing.title}
         if placing.folder and placing.name != wiki.slugify(placing.title):
@@ -1118,10 +1151,41 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
         new_places[key] = place
         placing.places[key] = place
         owner[key] = placing.number
+    # A placement that goes with a topic goes whole: every module it places must go with that one line, and so must the
+    # other placements of FOLDER of the same title, which the generator lists as the same topic (generate_wiki.
+    # topic_folders). Each is given the line's field and title, and the topic's folder name when it is not the title's.
+    changed: dict[str, dict] = {}
+    for key, numbers in sorted(repoint.items()):
+        if len(numbers) > 1:
+            raise Refused(f"--plan lines {', '.join(map(str, sorted(numbers)))}: {key}: a placement whose modules' pages "
+                          "go to two places, but a placement places all of them")
+        placing = next(p for p in placings if p.number in numbers)
+        carried = {modules[page] for page, owner_ in topic_of.items() if owner_ is placing and page in modules}
+        for module in by_module:
+            if (found := wiki.placement(module, placements)) and found[0] == key and module not in carried:
+                raise Refused(f"--plan line {placing.number}: {key}: it places {'/'.join(module)} too, whose pages stay in "
+                              f"{folder_path} or go elsewhere; place them with the same line")
+        title = placements[key].get("title")
+        same = sorted(other for other, entry in placements.items()
+                      if isinstance(entry, dict) and entry.get("to") == folder_path and entry.get("title") == title)
+        for other in same:
+            if other in repoint and repoint[other] != numbers:
+                raise Refused(f"--plan line {placing.number}: {other} has the title {title!r} in {folder_path} too, but "
+                              "goes with another line; the generator lists them as one topic")
+            if other not in repoint and any((found := wiki.placement(module, placements)) and found[0] == other
+                                            for module in by_module):
+                raise Refused(f"--plan line {placing.number}: {other} has the title {title!r} in {folder_path} too, and "
+                              "places pages that stay there; the generator lists them as one topic: move them too")
+            entry = {**placements[other], "to": placing.to, "title": placing.title}
+            entry.pop("folder", None)
+            if placing.folder and placing.name != wiki.slugify(placing.title):
+                entry["folder"] = placing.name
+            changed[other] = entry
+            placing.repointed[other] = entry
     # The placements as the generator and the sync read them (generate_wiki.topic_folders): a folder name another topic
     # of the field has or would be numbered to, say, refuses the plan.
     try:
-        wiki.topic_folders({**placements, **new_places}, taxonomy["subjects"])
+        wiki.topic_folders({**placements, **new_places, **changed}, taxonomy["subjects"])
     except SystemExit as error:
         raise Refused(f"the placements would not hold: {error}") from None
 
@@ -1140,7 +1204,8 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
                 del remaining[name]
         elif name in moving_entries.get(folder_path, set()):
             del remaining[name]
-    if not remaining:
+    # A field or subfield stays, emptied or not: it is the taxonomy's.
+    if not remaining and kind == "unplaced":
         emptied.append(folder_path)
     for folder_ in emptied:
         if f"{folder_}/README.md" not in rows:
@@ -1158,7 +1223,10 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
                           f"graph/links/{subject}.jsonl to graph/links/{placing.across}.jsonl, ids kept")
         for key, place in sorted(placing.places.items()):
             report.append(f"  taxonomy: + {json.dumps(key, ensure_ascii=False)}: {json.dumps(place, ensure_ascii=False)}")
-        if not placing.places:
+        for key, place in sorted(placing.repointed.items()):
+            report.append(f"  taxonomy: ~ {json.dumps(key, ensure_ascii=False)}: {json.dumps(place, ensure_ascii=False)}"
+                          f" (was {json.dumps(placements[key], ensure_ascii=False)})")
+        if not placing.places and not placing.repointed:
             report.append("  taxonomy: nothing (no page of it credits a declaration of this project)")
         if placing.held:
             report.append(f"  held pages it moves (held_ok): {', '.join(placing.held)}")
@@ -1189,9 +1257,11 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
             drop_rows.append(article_id)
 
     taxonomy_base = taxonomy_text = None
-    if new_places:
+    if new_places or changed:
         taxonomy_base = (wiki.ROOT / "scripts" / "taxonomy.json").read_text(encoding="utf-8")
-        taxonomy_text = with_new_placements(taxonomy_base, new_places)
+        taxonomy_text = with_new_placements(taxonomy_base, new_places) if new_places else taxonomy_base
+        if changed:
+            taxonomy_text = with_places(taxonomy_text, changed)
     plan_ = Plan("place", folder_path, options.base_sha, [], moves, ledger, {}, [], moved, taxonomy_text, notes, None,
                  taxonomy_base)
     plan_.placings, plan_.emptied, plan_.report = placings, emptied, report
