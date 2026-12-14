@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
@@ -21,7 +20,7 @@ public import Mathlib.Topology.Bases
 
 set_option autoImplicit false
 
-namespace WantedExt.Economics.DistributionalExternalityEconomyWanted
+namespace Domains.Economics.DistributionalExternalityEconomy
 
 open MeasureTheory
 
@@ -68,6 +67,18 @@ def IsProductionCone {L M : ℕ} (Y : Set (Commodity L M)) : Prop :=
   IsClosed Y ∧ Convex ℝ Y ∧ (∀ y ∈ Y, ∀ c : ℝ, 0 < c → c • y ∈ Y) ∧
     {y | y ∈ Y ∧ -y ∈ Y} = {0} ∧ (∀ x : Commodity L M, x ≤ 0 → x ∈ Y) ∧
     {y | y ∈ Y ∧ 0 ≤ y} = {0}
+
+/-- The topology of closed convergence on subsets of a space `Y`, given by its subbasis: the sets
+`{F | F ∩ K = ∅}` for compact `K ⊆ Y` and `{F | F ∩ U ≠ ∅}` for open `U ⊆ Y`. On the closed
+subsets of a locally compact space this is the usual topology of closed convergence.
+
+Source: M. Noguchi and W. R. Zame, "Competitive markets with externalities", Theoretical
+Economics 1 (2006), 143–166, Section 3, pp. 148–149 (closed convergence in a locally compact
+space). -/
+def closedConvergenceTopology (Y : Type*) [TopologicalSpace Y] : TopologicalSpace (Set Y) :=
+  TopologicalSpace.generateFrom
+    ({S | ∃ K : Set Y, IsCompact K ∧ S = {F | Disjoint F K}} ∪
+      {S | ∃ U : Set Y, IsOpen U ∧ S = {F | (F ∩ U).Nonempty}})
 
 variable {T : Type*} [MetricSpace T] [CompleteSpace T] [TopologicalSpace.SeparableSpace T]
   [MeasurableSpace T] [BorelSpace T]
@@ -142,13 +153,20 @@ structure Preference (τ : ProbabilityMeasure T) (L M : ℕ) where
 /-- The topology on `𝒫` of closed convergence of not-better-than sets restricted to compact sets
 of distributions: `ρ_α → ρ` exactly when, for each compact `K ⊆ 𝒟(τ)`, the sets
 `B(ρ_α)ᶜ ∩ (X × K × X × K)` converge to `B(ρ)ᶜ ∩ (X × K × X × K)` in the topology of closed
-convergence of closed subsets of the locally compact space `X × K × X × K`. Here
-`B(ρ) = {(x, σ, x', σ') : (x, σ) ρ (x', σ')}` is the better-than set of `ρ`.
+convergence of subsets of `X × K × X × K`. Here `B(ρ) = {(x, σ, x', σ') : (x, σ) ρ (x', σ')}`
+is the better-than set of `ρ`. It is the coarsest topology for which each map
+`ρ ↦ B(ρ)ᶜ ∩ (X × K × X × K)` is continuous.
 
 Source: M. Noguchi and W. R. Zame, "Competitive markets with externalities", Theoretical
 Economics 1 (2006), 143–166, Section 3, pp. 148–149. -/
-public def_wanted preferenceTopology (τ : ProbabilityMeasure T) (L M : ℕ) :
-    TopologicalSpace (Preference τ L M)
+noncomputable instance instTopologicalSpacePreference (τ : ProbabilityMeasure T) (L M : ℕ) :
+    TopologicalSpace (Preference τ L M) :=
+  ⨅ K : {K : Set (Distribution τ L M) // IsCompact K},
+    TopologicalSpace.induced
+      (fun ρ : Preference τ L M =>
+        {q : Bundle L M × ↥K.1 × Bundle L M × ↥K.1 |
+          ¬ ρ.rel (q.1, q.2.1.1) (q.2.2.1, q.2.2.2.1)})
+      (closedConvergenceTopology (Bundle L M × ↥K.1 × Bundle L M × ↥K.1))
 
 /-- The Borel σ-algebra of the topology of closed convergence on `𝒫`.
 
@@ -156,7 +174,7 @@ Source: M. Noguchi and W. R. Zame, "Competitive markets with externalities", The
 Economics 1 (2006), 143–166, Section 3, p. 149. -/
 noncomputable instance instMeasurableSpacePreference (τ : ProbabilityMeasure T) (L M : ℕ) :
     MeasurableSpace (Preference τ L M) :=
-  @borel (Preference τ L M) (preferenceTopology τ L M)
+  borel (Preference τ L M)
 
 /-- **Distributional economy with consumption externalities** `⟨T, τ, Y, λ⟩`, with `L ≥ 1`
 divisible and `M` indivisible goods, observable population characteristics `(T, τ)` (a complete
@@ -257,6 +275,6 @@ def Economy.EquilibriumHasIndividualisticRepresentation (E : Economy τ L M)
     Measurable f ∧ E.agents = τ.map (fun t => (t, φ t)) ∧
     μ = τ.map (fun t => (t, (φ t).1, (φ t).2, f t))
 
-end WantedExt.Economics.DistributionalExternalityEconomyWanted
+end Domains.Economics.DistributionalExternalityEconomy
 
 end
