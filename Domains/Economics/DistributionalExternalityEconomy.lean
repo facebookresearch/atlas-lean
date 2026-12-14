@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Topology.Bases
+public import MathlibExt.Topology.Sets.ClosedConvergence
 
 @[expose] public section
 
@@ -67,18 +68,6 @@ def IsProductionCone {L M : ℕ} (Y : Set (Commodity L M)) : Prop :=
   IsClosed Y ∧ Convex ℝ Y ∧ (∀ y ∈ Y, ∀ c : ℝ, 0 < c → c • y ∈ Y) ∧
     {y | y ∈ Y ∧ -y ∈ Y} = {0} ∧ (∀ x : Commodity L M, x ≤ 0 → x ∈ Y) ∧
     {y | y ∈ Y ∧ 0 ≤ y} = {0}
-
-/-- The topology of closed convergence on subsets of a space `Y`, given by its subbasis: the sets
-`{F | F ∩ K = ∅}` for compact `K ⊆ Y` and `{F | F ∩ U ≠ ∅}` for open `U ⊆ Y`. On the closed
-subsets of a locally compact space this is the usual topology of closed convergence.
-
-Source: M. Noguchi and W. R. Zame, "Competitive markets with externalities", Theoretical
-Economics 1 (2006), 143–166, Section 3, pp. 148–149 (closed convergence in a locally compact
-space). -/
-def closedConvergenceTopology (Y : Type*) [TopologicalSpace Y] : TopologicalSpace (Set Y) :=
-  TopologicalSpace.generateFrom
-    ({S | ∃ K : Set Y, IsCompact K ∧ S = {F | Disjoint F K}} ∪
-      {S | ∃ U : Set Y, IsOpen U ∧ S = {F | (F ∩ U).Nonempty}})
 
 variable {T : Type*} [MetricSpace T] [CompleteSpace T] [TopologicalSpace.SeparableSpace T]
   [MeasurableSpace T] [BorelSpace T]
@@ -166,7 +155,7 @@ noncomputable instance instTopologicalSpacePreference (τ : ProbabilityMeasure T
       (fun ρ : Preference τ L M =>
         {q : Bundle L M × ↥K.1 × Bundle L M × ↥K.1 |
           ¬ ρ.rel (q.1, q.2.1.1) (q.2.2.1, q.2.2.2.1)})
-      (closedConvergenceTopology (Bundle L M × ↥K.1 × Bundle L M × ↥K.1))
+      (MathlibExt.Topology.closedConvergenceTopology (Bundle L M × ↥K.1 × Bundle L M × ↥K.1))
 
 /-- The Borel σ-algebra of the topology of closed convergence on `𝒫`.
 
