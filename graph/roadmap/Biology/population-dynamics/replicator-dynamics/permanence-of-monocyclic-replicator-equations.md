@@ -4,7 +4,7 @@ Let $A$ be a real $n \times n$ matrix and consider the replicator equation $\dot
 
 ## Remarks
 
-The source's claims beyond the statement above. Before Theorem 6, of monocyclic matrices: "this implies the existence of a heteroclinic cycle along the edges $1 \to 2 \to \cdots \to n \to 1$ which is attracting within $\operatorname{bd} S_n$. The necessary and sufficient conditions for permanence contained in the previous two theorems coincide." The two theorems are the [necessary conditions](necessary-conditions-for-permanence-of-the-replicator-equation.md) and the [average Lyapunov criterion](average-lyapunov-criterion-for-permanence-of-the-replicator-equation.md).
+The source's claims beyond the statement above. Before Theorem 6, of monocyclic matrices: "this implies the existence of a heteroclinic cycle along the edges $1 \to 2 \to \cdots \to n \to 1$ which is attracting within $\operatorname{bd} S_n$. The necessary and sufficient conditions for permanence contained in the previous two theorems coincide." The two theorems are Theorem 4, whose sign condition is on the [sign conditions page](sign-conditions-at-the-interior-rest-point-of-a-permanent-replicator-equation.md), and the [average Lyapunov criterion](average-lyapunov-criterion-for-permanence-of-the-replicator-equation.md).
 
 ## Depends on
 
@@ -13,7 +13,7 @@ The source's claims beyond the statement above. Before Theorem 6, of monocyclic 
 
 ## Proof depends on
 
-- [Necessary conditions for permanence of the replicator equation](necessary-conditions-for-permanence-of-the-replicator-equation.md)
+- [Sign conditions at the interior rest point of a permanent replicator equation](sign-conditions-at-the-interior-rest-point-of-a-permanent-replicator-equation.md)
 - [Average Lyapunov criterion for permanence of the replicator equation](average-lyapunov-criterion-for-permanence-of-the-replicator-equation.md)
 
 ## Sources

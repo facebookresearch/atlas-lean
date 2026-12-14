@@ -25,7 +25,7 @@
 - [No interior equilibrium means no interior limit points](lotka-volterra-replicator-systems-with-no-interior-equilibrium-have-no.md)
 - [Time averages of interior orbits converge to the interior equilibrium](time-averages-of-interior-lotka-volterra-replicator-orbits-converge-to.md)
 - [Permanence of the replicator equation](permanence-of-the-replicator-equation.md)
-- [Necessary conditions for permanence of the replicator equation](necessary-conditions-for-permanence-of-the-replicator-equation.md)
+- [Sign conditions at the interior rest point of a permanent replicator equation](sign-conditions-at-the-interior-rest-point-of-a-permanent-replicator-equation.md)
 - [Average Lyapunov criterion for permanence of the replicator equation](average-lyapunov-criterion-for-permanence-of-the-replicator-equation.md)
 - [Permanence of monocyclic replicator equations](permanence-of-monocyclic-replicator-equations.md)
 - [Rock–paper–scissors replicator dynamics and the sign of det A](rock-paper-scissors-replicator-trichotomy-by-the-sign-of-det-a-zeeman.md)
