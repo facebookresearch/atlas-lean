@@ -1,6 +1,6 @@
 # Contracting local inverse at an interval repellor
 
-Let $p$ be a hyperbolic repellor for the interval map $f$. One can choose a closed interval neighborhood $W$ of $p$ and a number $\alpha>1$ such that $|f'(x)|\ge\alpha$ on $W$. The restriction $f|_W$ has an inverse $g:f(W)\to W$, with $W\subseteq f(W)$, and $g$ is a contraction. In particular its restriction to $W$ takes values in $W$.
+Let $p$ be a hyperbolic repellor for the interval map $f$. One can choose a closed interval neighborhood $W$ of $p$ and a number $\alpha>1$ such that $|f'(x)|\ge\alpha$ on $W$ and $W\subseteq f(W)$. The restriction $f|_W$ then has a contracting inverse $g:f(W)\to W$. In particular its restriction to $W$ takes values in $W$.
 
 ## Depends on
 
@@ -15,4 +15,4 @@ Let $p$ be a hyperbolic repellor for the interval map $f$. One can choose a clos
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=324), AMS Graduate Studies in Mathematics 140, §11.7, p. 313, local expansion and inverse-branch construction immediately before Theorem 11.24.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=324), AMS Graduate Studies in Mathematics 140, author's preliminary version, §11.7, p. 313, local expansion and inverse-branch construction immediately before Theorem 11.24.

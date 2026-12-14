@@ -11,4 +11,4 @@ Let $p$ be a hyperbolic repellor of $f:I\to I$. Take a closed interval neighborh
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=324), AMS Graduate Studies in Mathematics 140, §11.7, p. 313, homoclinic point, chosen inverse orbit, nondegeneracy and snap-back repellor in the paragraph before Theorem 11.24.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=324), AMS Graduate Studies in Mathematics 140, author's preliminary version, §11.7, p. 313, homoclinic point, chosen inverse orbit, nondegeneracy and snap-back repellor in the paragraph before Theorem 11.24.
