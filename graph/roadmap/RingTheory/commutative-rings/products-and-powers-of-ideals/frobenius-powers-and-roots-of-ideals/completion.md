@@ -23,7 +23,7 @@ as ideals of $\widehat R$. Both products with $\widehat R$ denote extension of a
 - [Kaplansky's theorem on projective modules over local rings](../../../modules/kaplansky-projective-local-free.md), for the passage from projectivity to freeness in the local case.
 - [A regular $F$-finite local ring is free over its $q$th powers](local-frobenius-free.md)
 - [A basis over $q$th powers persists under completion](completion-basis.md)
-- Regularity and $F$-finiteness of the completed ring, stated in Example 2.1 (arXiv p. 3); a separate result page is required.
+- Regularity and $F$-finiteness of the completed ring, stated in Example 2.1 (arXiv p. 3).
 
 ## Expansion
 

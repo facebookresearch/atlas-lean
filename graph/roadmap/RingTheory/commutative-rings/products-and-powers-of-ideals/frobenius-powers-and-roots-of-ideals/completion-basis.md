@@ -14,8 +14,8 @@ Let $(R,\mathfrak m)$ be a regular $F$-finite commutative local ring of prime ch
 
 ## Proof depends on
 
-- The commutation of Frobenius extension of scalars with the inverse limit defining completion, stated for finite Frobenius in Example 2.1 (arXiv p. 3); a proof-dependency page is required.
-- The inverse-limit identifications and Frobenius base-extension assertion in Example 2.1 (arXiv p. 3); proof-dependency pages are required.
+- The commutation of Frobenius extension of scalars with the inverse limit defining completion, stated for finite Frobenius in Example 2.1 (arXiv p. 3).
+- The inverse-limit identifications and Frobenius base-extension assertion in Example 2.1 (arXiv p. 3).
 
 ## Expansion
 
