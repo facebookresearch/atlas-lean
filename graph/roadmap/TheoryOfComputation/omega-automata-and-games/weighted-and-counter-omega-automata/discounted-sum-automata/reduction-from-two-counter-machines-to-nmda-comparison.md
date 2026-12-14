@@ -1,0 +1,20 @@
+# Reduction from 0-halting two-counter machines to comparison of discounted-sum automata
+
+A *two-counter machine* $M$ is a sequence $(l_1, \dots, l_n)$ of commands, each of the form $\mathrm{inc}(c)$, $\mathrm{dec}(c)$, $\mathrm{goto}\ l_k$, $\mathrm{if}\ c = 0\ \mathrm{goto}\ l_k\ \mathrm{else}\ \mathrm{goto}\ l_{k'}$ or $\mathrm{halt}$, for counters $c \in \{x, y\}$ and $1 \le k, k' \le n$. So that no counter is decremented at $0$, every $\mathrm{dec}(c)$ command $l_j$ is preceded by the command $l_{j-1} = \mathrm{if}\ c = 0\ \mathrm{goto}\ l_{j-1}\ \mathrm{else}\ \mathrm{goto}\ l_j$, and no other goto command leads to $l_j$. A *run* of $M$ is a sequence $\psi_1, \dots, \psi_m$ of triples (command, value of $x$, value of $y$) with $\psi_1 = (l_1, 0, 0)$, in which, if $\psi_{i-1}$ is at command $l_j$: $\mathrm{inc}(c)$ and $\mathrm{dec}(c)$ add $1$ and $-1$ to $c$ and move to $l_{j+1}$; $\mathrm{goto}\ l_k$ moves to $l_k$; $\mathrm{if}\ c = 0\ \mathrm{goto}\ l_k\ \mathrm{else}\ \mathrm{goto}\ l_{k'}$ moves to $l_k$ if $c = 0$ and to $l_{k'}$ otherwise, the counters being unchanged in the last two cases; and the run stops at a $\mathrm{halt}$ command. $M$ *0-halts* if its run reaches a $\mathrm{halt}$ command with both counters equal to $0$.
+
+**Lemma (Boker and Hefetz).** Given a two-counter machine $M$ with $n$ commands, one can compute an integral deterministic [discounted-sum automaton with multiple discount factors](discounted-sum-automata-with-multiple-discount.md) (DMDA) $\mathcal A$ and an integral nondeterministic one (NMDA) $\mathcal B$ over the alphabet $\Sigma = \Sigma_{\mathrm{incdec}} \cup \Sigma_{\mathrm{goto}} \cup \{\mathrm{halt}\}$ of $5n + 5$ letters, standing for the elements of a command trace of $M$, where $\Sigma_{\mathrm{incdec}} = \{\mathrm{inc}(x), \mathrm{dec}(x), \mathrm{inc}(y), \mathrm{dec}(y)\}$ and $\Sigma_{\mathrm{goto}}$ consists of the letters $\mathrm{goto}\ l_k$, $(\mathrm{goto}\ l_k, c = 0)$ and $(\mathrm{goto}\ l_{k'}, c > 0)$ for $1 \le k, k' \le n$ and $c \in \{x, y\}$, such that:
+
+1. on finite words, $M$ 0-halts if and only if $\mathcal B(w) \ge \mathcal A(w)$ for some $w \in \Sigma^+$, if and only if $\mathcal B(w) > \mathcal A(w)$ for some $w \in \Sigma^+$;
+2. on infinite words, read by the same automata, if $M$ 0-halts then $\mathcal B(w) > \mathcal A(w)$ for some $w \in \Sigma^\omega$, and otherwise $\mathcal B(w) \le \mathcal A(w)$ for all $w \in \Sigma^\omega$.
+
+## Depends on
+
+- [Discounted-sum automata with multiple discount factors](discounted-sum-automata-with-multiple-discount.md)
+
+## Remarks
+
+The source's claims beyond the statement above. The source says that $\mathcal A$ "is an integral DMDA consisting of two states, as depicted in Fig. 3" (Section 3.1), and: "Since the values of both A and B on an input word w only relate to the prefix u = prefhalt(w) of w until the first halt command, we still have that B(w) > A(w) if u correctly describes a halting run of the two-counter machine M and that B(w) < A(w) if u is finite and does not correctly describe a halting run of M. Yet, for infinite words there is also the possibility that the word w does not contain the halt command. In this case, the value of both A and the command checker of B will converge to 1, getting A(w) = B(w)." (proof of Theorem 2).
+
+## Sources
+
+- Udi Boker and Guy Hefetz, "On the Comparison of Discounted-Sum Automata with Multiple Discount Factors", in *Foundations of Software Science and Computation Structures (FoSSaCS 2023)*, Lecture Notes in Computer Science 13992, Springer, 2023, pp. 371–391, doi:[10.1007/978-3-031-30829-1_18](https://doi.org/10.1007/978-3-031-30829-1_18); numbering of arXiv:2301.04086v2 ([arXiv](https://arxiv.org/abs/2301.04086v2)): Section 2 (two-counter machines, runs and 0-halting), Section 3.1 (the alphabet and the construction of $\mathcal A$ and $\mathcal B$), Lemma 2 (item 1), and the proof of Theorem 2 (item 2: "The automata A and B in the reduction given in Section 3.1 can operate as is on infinite words, ignoring the Halt-Checker gadget of B which is only relevant to finite words.").

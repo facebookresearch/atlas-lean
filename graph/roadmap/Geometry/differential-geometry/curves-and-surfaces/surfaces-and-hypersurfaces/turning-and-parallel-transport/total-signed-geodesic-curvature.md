@@ -12,7 +12,7 @@ The last incoming tangent is compared with the first outgoing tangent, even when
 
 - [Orientation and positive quarter-turn of the tangent plane](../orientation-of-an-embedded-surface.md)
 - [Signed geodesic curvature on each arc](signed-geodesic-curvature.md)
-- [Oriented angle from incoming to outgoing tangent](../../../../euclidean-geometry/angles/euclidean-affine-spaces/oriented-angle-of-vectors.md)
+- [Oriented angle from incoming to outgoing tangent](../../../../euclidean-geometry/angles/euclidean-affine-spaces/oriented-angles/oriented-angle-of-vectors.md)
 - [Principal real representative of an angle](../../../../euclidean-geometry/angles/euclidean-affine-spaces/principal-real-angle.md)
 
 ## Sources
