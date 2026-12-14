@@ -44,8 +44,8 @@ private theorem extract (D : I → I → ℝ) (sym : ∀ i j, D i j = D j i) i j
 
 /-- **Binary cuts see pair weights; suppressing a third vertex isolates each triple.**
 Use a finite vertex set and symmetric common-triple weights, with zero mass on repeated
-vertices. Every unmodified cut is determined by the pair table. Conversely singleton and
-two-vertex cuts determine that entire table. For a third distinct vertex, subtracting
+vertices. Every unmodified cut is determined by the pair table. Conversely, two such pair
+tables whose cuts agree on every vertex set are equal. For a third distinct vertex, subtracting
 the pair weight after its deletion from the original gives the mass of the exact triple.
 Two families of triples on six vertices have equal pair weights but differ on a named triple.
 
