@@ -39,7 +39,7 @@ A good expansion also writes out these steps of its own proof:
 
 ## Proof depends on
 
-- [Archimedean Gelfand–Kazhdan criterion](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/archimedean-gelfand-kazhdan-criterion.md), for the uniqueness: if $\sigma$ fixes these eigendistributions, then $\dim \mathrm{Hom}_N(\pi, \psi) \cdot \dim \mathrm{Hom}_N(\tilde\pi, \psi^{-1}) \le 1$ (Sun–Zhu, Theorem 2.3 (a); Cogdell, Lecture 4, §2, Remark (i))
+- [Gelfand–Kazhdan criterion for real reductive groups](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/gelfand-kazhdan-criterion-for-real-reductive-groups.md), for the uniqueness: if $\sigma$ fixes these eigendistributions, then $\dim \mathrm{Hom}_N(\pi, \psi) \cdot \dim \mathrm{Hom}_N(\tilde\pi, \psi^{-1}) \le 1$ (Sun–Zhu, Theorem 2.3 (a); Cogdell, Lecture 4, §2, Remark (i))
 - [Characters, principal series and the Langlands classification for real reductive groups](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/principal-series-of-real-reductive-groups.md), for the distribution characters of admissible representations of finite length, invariant under conjugation, in the proof that $\tilde\pi \cong \pi \circ \theta$
 
 ## Sources
