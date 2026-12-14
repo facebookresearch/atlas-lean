@@ -13,14 +13,20 @@ public import Domains.Economics.IntertemporalChoice.QuasiStationaryDiscounting
 
 @[expose] public section
 
-namespace QuasiStationaryDiscounting
+namespace MathlibExt.Economics.IntertemporalChoice
 
 /-- **Quasi-stationary discounted utility.** On a connected separable consumption space, take a
 preference on streams containing all ultimately constant streams, with all prefixes used by the
 axioms also in the domain. If the preference satisfies Axioms 1–7, it is represented by
-`u (x 0) + ∑' n : ℕ, δ ^ (n + 1) * v (x (n + 1))` with nonconstant continuous `u` and `v`,
-`0 < δ < 1`, and a summable real tail on every admissible stream. This states sufficiency only;
-the printed converse cannot deduce constant equivalence from the discounted representation alone.
+`u (x 0) + lim_N ∑_{n < N} δ ^ (n + 1) * v (x (n + 1))`,
+where the discounted tail denotes the limit of its partial sums in `ℝ` (not necessarily an
+absolutely convergent series), `u` and `v` are nonconstant and continuous, and `0 < δ < 1`.
+This states sufficiency only.
+
+Derived here: conversely, such a representation satisfies Axioms 1–7 when every stream in the
+domain has a constant equivalent and some `c, c'` have `u(c) > u(c')` and `v(c) > v(c')`.
+The two conditions are not automatic: the test exhibits failure of constant equivalence;
+opposite rankings by the two utilities prevent sensitivity even with constant equivalents.
 
 Source: [Montiel Olea and Strzalecki,
 *Axiomatization and measurement of quasi-hyperbolic discounting*
@@ -30,4 +36,4 @@ theorem_wanted exists_represents_of_axioms {C : Type*} [TopologicalSpace C] [Con
     [TopologicalSpace.SeparableSpace C] (D : StreamDomain C) (R : D.streams → D.streams → Prop)
     (h : SatisfiesAxioms D R) : ∃ u v δ, Represents D R u v δ
 
-end QuasiStationaryDiscounting
+end MathlibExt.Economics.IntertemporalChoice

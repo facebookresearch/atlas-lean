@@ -13,9 +13,18 @@ import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.NormNum
 
-namespace QuasiStationaryDiscounting
+namespace MathlibExt.Economics.IntertemporalChoice
 
-open MathlibExt.DiscountedSum
+open MathlibExt.DiscountedSum Filter
+open scoped Topology
+
+private lemma summable_tail_converges_and_value {B : Type*} (u v : B → ℝ) (δ : ℝ)
+    (x : ℕ → B) (h : Summable fun n : ℕ => δ ^ n * v (x (n + 1))) :
+    TailConverges v δ x ∧
+      streamValue u v δ x = u (x 0) + δ * discountedValue δ (fun n => v (x (n + 1))) := by
+  have hlim : Tendsto (truncatedValue δ fun n => v (x (n + 1))) atTop
+      (𝓝 (discountedValue δ fun n => v (x (n + 1)))) := h.hasSum.tendsto_sum_nat
+  exact ⟨⟨_, hlim⟩, by rw [streamValue, hlim.limUnder_eq]⟩
 
 private abbrev C := Set.Icc (0 : ℝ) 1
 
@@ -39,21 +48,28 @@ private lemma ranks_represented : Represents allStreams ranks u v (1 / 2) := by
   · norm_num [u, zero, one]
   · norm_num [v, zero, one]
   · intro x
+    refine (summable_tail_converges_and_value u v (1 / 2) x.val ?_).1
     apply summable_discounted (by norm_num) (by norm_num) (M := 1)
     intro n
     exact (abs_of_nonneg (x.val (n + 1)).property.1).trans_le (x.val (n + 1)).property.2
 
 private lemma constant_value (c : C) : streamValue u v (1 / 2) (allStreams.constant c) = 0 := by
-  change -c.val + (1 / 2 : ℝ) * (∑' n : ℕ, (1 / 2 : ℝ) ^ n * c.val) = 0
   have hgeo : HasSum (fun n : ℕ => (1 / 2 : ℝ) ^ n) 2 := by
     convert hasSum_geometric_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num) using 1
     norm_num
+  rw [(summable_tail_converges_and_value u v (1 / 2) (allStreams.constant c).val
+    (hgeo.mul_right c.val).summable).2]
+  change -c.val + (1 / 2 : ℝ) * (∑' n : ℕ, (1 / 2 : ℝ) ^ n * c.val) = 0
   rw [(hgeo.mul_right c.val).tsum_eq]
   ring
 
 private def firstOnly : allStreams.streams := allStreams.prepend one (allStreams.constant zero)
 
 private lemma firstOnly_value : streamValue u v (1 / 2) firstOnly = -1 := by
+  have hs : Summable fun n : ℕ => (1 / 2 : ℝ) ^ n * v (firstOnly.val (n + 1)) := by
+    change Summable (fun n : ℕ => (1 / 2 : ℝ) ^ n * 0)
+    simp
+  rw [(summable_tail_converges_and_value u v (1 / 2) firstOnly.val hs).2]
   change -(1 : ℝ) + (1 / 2 : ℝ) * (∑' n : ℕ, (1 / 2 : ℝ) ^ n * 0) = -1
   simp
 
@@ -67,4 +83,4 @@ example : IsConnected (Set.Icc (0 : ℝ) 1) ∧ TopologicalSpace.SeparableSpace 
   rw [constant_value, firstOnly_value] at hc
   norm_num at hc
 
-end QuasiStationaryDiscounting
+end MathlibExt.Economics.IntertemporalChoice

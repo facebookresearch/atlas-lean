@@ -16,11 +16,11 @@ public import Mathlib.Topology.Bases
 /-!
 # Quasi-stationary preferences over consumption streams
 
-A domain of infinite streams contains every eventually constant stream. It is also closed
-under adding a period, so the axioms can compare the prefixed streams they mention. Finite
+A domain of infinite streams contains every eventually constant stream. Prefix closure is the
+reading here so that all comparisons of prefixed streams in the axioms are defined. Finite
 continuity uses the product topology on finitely many coordinates, not continuity on all
 streams. The representation has a separate immediate utility and a geometrically discounted
-continuation; its tail must have a finite real sum on the stated domain.
+continuation whose partial sums converge to a finite real limit on the stated domain.
 
 ## References
 
@@ -30,9 +30,10 @@ continuation; its tail must have a finite real sum on the stated domain.
 
 @[expose] public section
 
-namespace QuasiStationaryDiscounting
+namespace MathlibExt.Economics.IntertemporalChoice
 
-open MathlibExt.Economics MathlibExt.DiscountedSum
+open MathlibExt.DiscountedSum Filter
+open scoped Topology
 
 /-- Keep dates `0` through `T` from `x`, and use constant consumption `c` after date `T`.
 
@@ -43,8 +44,8 @@ def truncate {C : Type*} (x : ℕ → C) (T : ℕ) (c : C) : ℕ → C :=
   fun t => if t ≤ T then x t else c
 
 /-- The domain of all comparisons in the axioms. It contains every ultimately constant stream
-and is closed under adding an arbitrary initial consumption level so the prefixed comparisons
-are defined. No common bound on streams or on their consumption levels is imposed.
+and, on the reading here, is closed under adding an arbitrary initial consumption level so the
+prefixed comparisons are defined. No common bound on streams or consumption levels is imposed.
 
 Source: [Montiel Olea and Strzalecki,
 *Axiomatization and measurement of quasi-hyperbolic discounting*
@@ -54,7 +55,7 @@ structure StreamDomain (C : Type*) where
   streams : Set (ℕ → C)
   /-- All ultimately constant streams are admissible. -/
   truncate_mem : ∀ x T c, truncate x T c ∈ streams
-  /-- Axioms 2–4 compare admissible streams after prefixing finitely many levels. -/
+  /-- Prefix closure makes the comparisons in Axioms 2–4 meaningful on the reading here. -/
   prepend_mem : ∀ a x, x ∈ streams → (fun t => Nat.casesOn t a x) ∈ streams
 
 namespace StreamDomain
@@ -166,19 +167,28 @@ structure SatisfiesAxioms [TopologicalSpace C] (D : StreamDomain C)
     (PreferenceRelation.StrictPref R (D.constant c) x →
       ∃ τ, ∀ T ≥ τ, PreferenceRelation.StrictPref R (D.constant c) (D.withTail x T c))
 
+/-- The discounted tail has partial sums converging in `ℝ`. This permits conditionally
+convergent series, which `Summable` over `ℝ` would exclude.
+
+Source: [Montiel Olea and Strzalecki,
+*Axiomatization and measurement of quasi-hyperbolic discounting*
+(Appendix I, proof of Theorem 1, step 7, advance-access p. 31)][montielolea2014quasihyperbolic]. -/
+def TailConverges (v : C → ℝ) (δ : ℝ) (x : ℕ → C) : Prop :=
+  ∃ L, Tendsto (truncatedValue δ fun n => v (x (n + 1))) atTop (𝓝 L)
+
 /-- The value of a stream with immediate utility `u` and tail utility `v`, with weights
 `δ ^ (n + 1)` on date `n + 1`. Use `Represents` when interpreting it as a preference value:
-that predicate requires the series to be summable, whereas `discountedValue` uses Lean's `tsum`.
+that predicate ensures the limit of the discounted partial sums exists.
 
 Source: [Montiel Olea and Strzalecki,
 *Axiomatization and measurement of quasi-hyperbolic discounting*
 (§II.B, Eq. (4), advance-access p. 7)][montielolea2014quasihyperbolic]. -/
 noncomputable def streamValue (u v : C → ℝ) (δ : ℝ) (x : ℕ → C) : ℝ :=
-  u (x 0) + δ * discountedValue δ (fun n => v (x (n + 1)))
+  u (x 0) + δ * limUnder atTop (truncatedValue δ fun n => v (x (n + 1)))
 
 /-- The geometric-tail representation by the specified functions: both are continuous and
-nonconstant, the discount is strictly between zero and one, each tail converges in `ℝ`, and
-the values represent the entire weak preference on its domain.
+nonconstant, the discount is strictly between zero and one, the partial sums converge in `ℝ`
+(Appendix I, Step 7, p. 31), and the values represent the entire weak preference on its domain.
 
 Source: [Montiel Olea and Strzalecki,
 *Axiomatization and measurement of quasi-hyperbolic discounting*
@@ -188,7 +198,7 @@ def Represents [TopologicalSpace C] (D : StreamDomain C) (R : D.streams → D.st
     (u v : C → ℝ) (δ : ℝ) : Prop :=
   Continuous u ∧ Continuous v ∧ (∃ a b, u a ≠ u b) ∧ (∃ a b, v a ≠ v b) ∧
     0 < δ ∧ δ < 1 ∧
-    (∀ x : D.streams, Summable fun n : ℕ => δ ^ n * v (x.val (n + 1))) ∧
+    (∀ x : D.streams, TailConverges v δ x.val) ∧
     ∀ x y : D.streams, R x y ↔ streamValue u v δ y ≤ streamValue u v δ x
 
-end QuasiStationaryDiscounting
+end MathlibExt.Economics.IntertemporalChoice
