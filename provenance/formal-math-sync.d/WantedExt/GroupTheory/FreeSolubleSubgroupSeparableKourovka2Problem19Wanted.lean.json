@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FreeSolubleSubgroupSeparableKourovka2Problem19Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6fcaec8180febc7f60d49dc30757035a73e8052d97404039a25c2fd8a3af8cda", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f254677460f6febc6b1d99c342e7deb912529cf3c0073983643200920760d1d1"}
-  ]
-}

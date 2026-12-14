@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/PrimePowerElementNotConjugateKourovka7Problem16Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "407ac53ed4786b778c6b0892ae31b57a7e501aecd5c19950c9a75397b81feec6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e69fa17d0183801bb36b82e0b8e1cbea2e39a512c129896244e9b197b3e478e7"}
-  ]
-}

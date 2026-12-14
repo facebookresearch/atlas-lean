@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MetabelianizationDecisionProblemsKourovka12Problem98Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b6bb69764114bb9f55d7c8ee86b93ccd1d4b2c0298739e6f0cdbb8e4d874ddee", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Move `IsRecursivelyEnumerable`, `WordProblemSolvable`, `ConjugacyProblemSolvable`, `wordProblemIffMetabelianization` and `wordProblemIffMetabelianization_holds` to MathlibExt/GroupTheory/MetabelianizationDecisionProblemsKourovka12Problem98.lean and re-export them here. Prove the word-problem equivalence for the free abelianized extension. Restore the statements of parts (b) and (c) and document where the shared definitions and part (a) live. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "8ea6affb6b18d6578092723edc40ed6d27466c4ca404c19ff3a09ab7432685e6"}
-  ]
-}

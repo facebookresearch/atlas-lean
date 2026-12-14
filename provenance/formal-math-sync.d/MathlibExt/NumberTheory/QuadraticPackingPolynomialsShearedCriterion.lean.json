@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/QuadraticPackingPolynomialsShearedCriterion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5a4fd99387e8fa580cf49f63c661ac32232675fcb674c3e5384dc5e86c25dea7", "rationale": "Moved from WantedExt/NumberTheory/QuadraticPackingPolynomialsWanted.lean when the wanted statement was proved; same names and statements. Also: Prove and move `quadraticPackingPolynomial_constant_term` here, preserving its statement and docstring. Also: Move and prove `quadraticPackingPolynomial_necessary_form` here, preserving its statement and docstring. Also: Prove the first-height formula for the k-th staircase using the residue equation, and expose the existing height computation lemma. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

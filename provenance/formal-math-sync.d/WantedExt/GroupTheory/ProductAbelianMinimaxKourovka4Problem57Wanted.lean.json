@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ProductAbelianMinimaxKourovka4Problem57Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b8b2ecd9565faee3537d3cd95ed02fadd13821d6103e3449579e7e21f50c3922", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6d1f47aee850e7d1f212734ba853507ccad517ed290a774407d03be19f1bbc48"}
-  ]
-}

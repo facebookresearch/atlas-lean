@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Distributed/VectorClock.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b29289fe94e283a87ad726427d899852e75f7336fd4c2f95457ece20e0ba2b24", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b5badfffa5915a5994c04c22c8dfc61e7f54848efb2f6a9abd0753e9d6110c00"}
-  ]
-}

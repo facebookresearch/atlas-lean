@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Presentable/DiagramCompactnessCardinal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8610e1ff966d95fffc3ec7e9d2d879fda27dfa6ad88ddf2b1e1491a034ab5ad9", "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D ≌ S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. endpoint_rank only used the index category, so it takes the small category `S` itself. The SmallIndex import is replaced by the Mathlib modules it re-exported. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "5ccdedccc50ccb5f1774f879922f9d794ec62e3e80da463cecea4a201e9fb38b"}
-  ]
-}

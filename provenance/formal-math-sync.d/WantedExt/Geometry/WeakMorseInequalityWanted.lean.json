@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/WeakMorseInequalityWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "921396c744c3e77b1f16a9dbedfb0b8646734a38c473372ac4c56e4152367a74", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993). Also: Import the definitions of WantedExt/Geometry/MorseTheoryShared.lean from MathlibExt/Geometry/MorseTheorySharedDefs.lean.", "upstream_commit": "45bd666548d71d073bce5c6c649f98011ade5da6", "upstream_sha256": "07734ca16e0a4be96ad97758ce292aaa71f1fea201486e2d07e4b9d8caf1639c"}
-  ]
-}

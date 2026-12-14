@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Complexity/Karp/MultipleKnapsack.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "adbfe7cc209b04e798fcb81a39bc9f19a73b8d4c97ea70af0749fecb3c89f3fc", "rationale": "Moved from WantedExt/Complexity/NPComplete/MultipleKnapsackWanted.lean (retired row) when its theorem_wanted multipleKnapsack_npComplete was proved: same declaration names and statements for MultipleKnapsackInstance, MultipleKnapsackFeasible and multipleKnapsackDec (MultipleKnapsack.lean) and multipleKnapsack_npComplete (MultipleKnapsackComplete.lean), with the proof. Also: As the review on #8805 asked, the module docstring and the docstring of multipleKnapsackDec state that the decoder also accepts correctly framed bitstrings whose natural-number fields are not canonical, the docstrings of loopCheck and mkCheck state that missing certificate bits count as false and that the bits after the last mask are ignored, and the proof of multipleKnapsackDec_iff_check reuses decoded_middle_list_length_le. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

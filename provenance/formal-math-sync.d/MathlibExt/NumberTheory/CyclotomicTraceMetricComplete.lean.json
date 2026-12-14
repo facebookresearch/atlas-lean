@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/CyclotomicTraceMetricComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "62dbd59c2e32d0e235685a209c0017d375d2bc239b7fa52bbf061054f90f4bfc", "rationale": "Proves all 5 theorem_wanted statements from retired WantedExt/NumberTheory/CyclotomicTraceMetricWanted.lean"}
-  ]
-}

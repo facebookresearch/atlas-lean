@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Series/SilvermanToeplitz.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2b17134289579b39d4e5f7489d31cbcef941334a52f502f89edff47e45454cfa", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "14cb0be13cfdb0fc940ab87271692c1b479b75b3d0d251b29ab2ad590b212fb3"}
-  ]
-}

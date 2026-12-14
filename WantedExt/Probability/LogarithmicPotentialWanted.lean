@@ -12,21 +12,12 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+public import MathlibExt.Probability.LogarithmicPotential
 
 open MeasureTheory
 open scoped ENNReal
 
 namespace WantedExt.Probability.LogarithmicPotential
-
-/-- The logarithmic potential `Uμ(z) = -∫ log |z - w| dμ(w)`, as an extended integral.
-For `ℓ(w) = log |z - w|`, this is `∫ ℓ⁻ - ∫ ℓ⁺`, with `log 0 = -∞`.
-This is defined for every measure `μ`: when both `∫ ℓ⁻` and `∫ ℓ⁺` are infinite,
-the value is `-∞` (`⊥`) by the `EReal` subtraction convention `⊤ - ⊤ = ⊥`
-(`EReal.sub_top`). See `logarithmicPotential_locallyIntegrable` for probability measures
-with finite logarithmic moment. -/
-public noncomputable def logarithmicPotential (μ : Measure ℂ) (z : ℂ) : EReal :=
-  let ℓ : ℂ → EReal := fun w => ENNReal.log (ENNReal.ofReal ‖z - w‖)
-  ((∫⁻ w, (-ℓ w).toENNReal ∂μ) : EReal) - ((∫⁻ w, (ℓ w).toENNReal ∂μ) : EReal)
 
 /-- **Local integrability of the logarithmic potential.** A probability measure on the
 complex plane with finite logarithmic moment `∫ log (1 + |w|) dμ(w) < ∞` has logarithmic potential
@@ -39,9 +30,10 @@ The potential is finite Lebesgue-almost everywhere; its real representative is l
 integrable. This finiteness clause retains the extended-valued meaning when using `EReal.toReal`.
 
 Sources: T. Tao, *Topics in Random Matrix Theory*, Graduate Studies in Mathematics 132,
-American Mathematical Society (2012), Chapter 2, §2.8, Lemma 2.8.1,
+American Mathematical Society (2012),
 https://doi.org/10.1090/gsm/132; C. Bordenave and D. Chafaï, *Around the circular law*,
-Probab. Surv. 9 (2012), 1–89, §4.1, https://doi.org/10.1214/11-PS183. -/
+Probab. Surv. 9 (2012), 1–89, §4.1, pp. 18–19, (4.1) and the paragraph between (4.2) and (4.3),
+https://doi.org/10.1214/11-PS183. -/
 public theorem_wanted logarithmicPotential_locallyIntegrable (μ : Measure ℂ)
     [IsProbabilityMeasure μ]
     (hlog : (∫⁻ w, ENNReal.ofReal (Real.log (1 + ‖w‖)) ∂μ) < ⊤) :

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/ExteriorAlgebra/CoalgebraGrading.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c08a6228f3e0c82ab5cc224401160d58f1a7925db785014365b6a870ab7b4399", "rationale": "Import the general grading of the exterior coproduct with Atlas legal headers and mathematical documentation. Reuse the canonical ExteriorAlgebra.one_mem_exteriorPower law from ExteriorPowerSemilinear for the degree-zero unit, and use native DirectSum.decompose_of_mem_same directly in the homogeneous tensor reconstruction proof instead of private duplicate lemmas. Preserve every public grading, projection and reconstruction statement, signed insertion and coproduct map, all commutative-ring/module hypotheses, degrees and independent universes; retain all other proof bodies and original source history.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "64bbfa8c9720f4bb32e58b5fb35bfde92cba77b1ec443c8a99ac256158dd22e3"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/MachineLearning/Hedge.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "60727393a4d562009b97918c9c75446f27c4e36cc6c270f0995843ace39b1724", "rationale": "ATLAS-side edit not in formal-math: lemmas or proof changes, and docstring fixes, from the Lean behind the ATLAS wiki (#4302). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #989). Also: the docstring of regret_le_two_sqrt points to regret_le_sqrt_half in CSLibExt.MachineLearning.HedgeTuning instead of saying the sharper bound is not formalized (#19233). Also: adds algLoss_le_half_sq, the second-order bound with coefficient η/2, for its ATLAS wiki page (#19577).", "upstream_sha256": "3e0979ce236e887788d5f3131a294e95568565e4a34497416af89cbc52bb14c0"}
-  ]
-}

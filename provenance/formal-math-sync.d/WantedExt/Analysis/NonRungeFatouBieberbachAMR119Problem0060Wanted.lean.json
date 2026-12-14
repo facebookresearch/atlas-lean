@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/NonRungeFatouBieberbachAMR119Problem0060Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1725f82b18b5ff4d6640bfde7c4b12f505a7a58c400acb6ff0bba15a8ca73981", "rationale": "ATLAS-side docstring edit not in formal-math: the docstrings cite the problem by the list's own number, Problem 10.1.1 of the Several Complex Variables Problem List, instead of Problem 63; the resolution docstring names the two ambient spaces of Wold's construction (Runge in C* x C but not in C^2; the union of two totally real discs is holomorphically convex in C* x C, while its polynomial hull in C^2 contains the origin) and says that the hull criterion applies because a Fatou-Bieberbach domain is Stein (C^2 minus the origin is Runge, yet does not contain the polynomial hull of the unit sphere). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "70ba7264e9d77615648ba9aaa5594ce2e1c0bd06e73953506bcb2aa473b5de33"}
-  ]
-}

@@ -20,7 +20,10 @@ Source: University of Minnesota Duluth, Great Lakes Worm Watch, "Sampling Trees,
 (diameter scale, half-diameter radius, circle area and conversion to square meters),
 https://wormwatch.d.umn.edu/research/research-methods/sampling-trees. -/
 public noncomputable def stem_basal_area (d : ℝ) : ℝ :=
-  Real.pi * (d / 200) ^ 2
+  -- The real `200` is written as a cast of the natural number `200`: a real numeral `200`
+  -- elaborates through `instOfNatAtLeastTwo`, whose proof argument Lean abstracts into a private
+  -- auxiliary lemma of this definition, and its name changes whenever the definition moves.
+  Real.pi * (d / ((200 : ℕ) : ℝ)) ^ 2
 
 /-- Circular basal area from a diameter tape: for a stem with recorded over-bark
 diameter `d > 0` in centimeters at breast height, the circular basal area in square

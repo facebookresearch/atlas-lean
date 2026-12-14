@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/RemainderSet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9af052e6f893a7221b7f3c757946dd3f13158b3cc0e1a1b1938f84e29eb0b7e7", "rationale": "Moved the remainder set, the remainder count and the unbounded-drops statement from WantedExt/NumberTheory/RemainderSetBoundsWanted.lean when the statement was proved; same names and statements. Also: Prove the bounds on consecutive differences using the characterization of lost remainders and the squared growth of their odd candidate primes. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/CircularCompositionGeneratingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d67f9664334f2e9320501521f8f1443f25d2a50fa73f369b9333cbfc7f56f40b", "rationale": "Prove and move the Formal-Math-derived circular generating-function statement and move its unchanged part series, preserving the original public API and citation. Also: Move the proved compositionCountMod_two_generatingFunctions here from the wanted module, preserving its name, statement and cited docstring. Its proof shares the local linear and circular series coefficient lemmas. Also: Prove the linear formula of Theorem 3 by matching the tuple count to the existing residue-class series. Also: Keep the coefficient equation public without creating a separate graph page."}
-  ]
-}
