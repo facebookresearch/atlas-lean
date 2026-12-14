@@ -1465,7 +1465,7 @@ private theorem plr_pair_from_finBasis
 
 /-- Assembly of N1--N8 on the range of `iM`. -/
 private theorem plr_assemble
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     {M : Type*} [NormedAddCommGroup M] [NormedSpace 𝕜 M]
     [FiniteDimensional 𝕜 M]
     {N : Type*} [NormedAddCommGroup N] [NormedSpace 𝕜 N]
