@@ -17,10 +17,6 @@ the homozygotes. In particular:
 - with fitnesses $1$, $1 - hs$, $1 - s$, $\bar w(F) = \bar w(0) - F\,pq\,s(1 - 2h)$, so for $s > 0$
   inbreeding lowers mean fitness iff $h < 1/2$.
 
-## Depends on
-
-- [Genotype frequencies of an inbred individual](genotype-frequencies-under-inbreeding.md)
-
 ## Sources
 
 - J. Felsenstein, *Theoretical Evolutionary Genetics* (GENOME 562 course text, University of Washington, version of December 2019), <https://felsenst.github.io/pgbook/pgbook.pdf>, Section V.14 "The Effects of Inbreeding", equation (V-48), p. 244.
