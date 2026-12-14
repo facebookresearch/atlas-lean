@@ -10,10 +10,16 @@ In particular $D(R) = E$ and $D(E) = R$.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings. It also links, under Proof depends on, the results its proof uses that have no page of their own: the characterization of modules with the ascending and the descending chain condition by presentations by $R$ and by $E$ (Stacks Lemma 47.7.7).
+Provide the proofs of the endomorphism description for the injective hull and
+the characterizations in [Stacks Lemma 47.7.7](modules-with-chain-conditions.md), including the
+omitted ascending-chain argument and the results cited in its proof. Provide
+the exactness of $\operatorname{Hom}_R(-, E)$ for injective $E$, used in the proof
+of Stacks Proposition 47.7.8 (Section 47.7).
 
 ## Depends on
 
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../../local-rings-and-residue-fields/local-ring.md)
 - [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Injective hull of a module](injective-hull.md)
 - [Adically complete modules](../../adic-completion/adically-complete-module.md)
@@ -22,6 +28,8 @@ A good expansion of this node links, under Depends on, each notion its statement
 ## Proof depends on
 
 - [Endomorphisms of the injective hull of the residue field](matlis-endomorphism-ring.md)
+- [Characterizations of modules with chain conditions](modules-with-chain-conditions.md)
+- Exactness of $\operatorname{Hom}_R(-, E)$ for injective $E$ (Stacks, Section 47.7, proof of Proposition 47.7.8).
 
 ## Sources
 

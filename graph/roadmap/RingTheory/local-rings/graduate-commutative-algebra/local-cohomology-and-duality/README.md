@@ -13,6 +13,7 @@ $\operatorname{Ext}$ into the dualizing complex.
 - [Top local cohomology of a Noetherian local ring is nonzero](top-local-cohomology-nonvanishing.md)
 - [Injective hull of a module](injective-hull.md)
 - [Endomorphisms of the injective hull of the residue field](matlis-endomorphism-ring.md)
+- [Characterizations of modules with chain conditions](modules-with-chain-conditions.md)
 - [Matlis duality](matlis-duality.md)
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
 - [Local duality theorem](matlis-and-local-duality.md)
