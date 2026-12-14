@@ -32,3 +32,14 @@ theorem mapping_quasicategory (X Y : SSet.{u}) [SSet.Quasicategory Y] :
   exact inferInstanceAs (SSet.Quasicategory ((ihom X).obj Y))
 
 end MathlibExt.AlgebraicTopology.NativeQuasicategoryFunctors
+
+namespace WantedExt.AlgebraicTopology.StableInfinitySourcesWanted
+
+universe u
+
+/-- Full native functor objects into a quasicategory remain quasicategories. -/
+theorem native_functor_category_quasi (X Y : SSet.{u}) [SSet.Quasicategory Y] :
+    SSet.Quasicategory (MathlibExt.AlgebraicGeometry.SimplicialDerivedModels.mapping X Y) :=
+  MathlibExt.AlgebraicTopology.NativeQuasicategoryFunctors.mapping_quasicategory X Y
+
+end WantedExt.AlgebraicTopology.StableInfinitySourcesWanted
