@@ -1,11 +1,10 @@
 # Gaussian and discrete schemas
 
-Criteria for convergence of discrete laws, Gaussian approximation from marked series, and local estimates for individual lattice probabilities.
+Criteria for convergence of discrete laws, Gaussian approximation from marked series, and local estimates for individual lattice probabilities. The continuity theorem for moment generating functions, which extends the criterion for probability generating functions to continuous limit laws, is [Weak convergence from moment generating functions](../../../../../Probability/characteristic-functions/moment-generating-function-continuity/weak-convergence-from-mgf-convergence.md).
 
 - [Convergence of laws on the nonnegative integers](discrete-law-convergence.md)
 - [Convergence from probability generating functions](pgf-continuity.md)
 - [Generating-function bounds for discrete distribution functions](pgf-distribution-function-bounds.md)
-- [Weak convergence from moment generating functions](laplace-transform-continuity.md)
 - [A characteristic-function bound for distribution functions](characteristic-function-smoothing.md)
 - [Logarithmic mean and variance coefficients](analytic-mean-and-variance.md)
 - [Mean and variance under a quasi-power approximation](quasi-power-moments.md)
