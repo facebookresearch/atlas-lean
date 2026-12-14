@@ -40,7 +40,7 @@ Each term is the volume of the cone from $c_i$ over the piece, counted with the 
 
 ## Proof depends on
 
-- [Integral representation of the mixed volume V_1(K,L)](../../../../convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/mixed-volumes-and-aleksandrov-fenchel/volume-from-the-support-function-and-surface-area-measure.md), applied to $K-c_i$.
+- [Integral representation of the mixed volume $V_1(K,L)$](../../../../convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/mixed-volumes-and-aleksandrov-fenchel/volume-from-the-support-function-and-surface-area-measure.md), applied to $K-c_i$.
 - [Faces of a power cell](faces-of-a-power-cell.md), for the part of the boundary lying in two hyperplanes, which has dimension at most $m-2$.
 
 ## Proof sketch
