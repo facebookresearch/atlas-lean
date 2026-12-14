@@ -10,7 +10,7 @@ $$
 [X^k]\,(fg) = N^{-1} \sum_{j=0}^{N-1} \omega^{-jk}\, f(\omega^j)\, g(\omega^j).
 $$
 
-Since $fg$ has degree at most $2n - 2 < N$, this determines $fg$. In terms of coefficient vectors padded with zeros to length $N$: the coefficient vector of $fg$ is $\mathrm{DFT}_\omega^{-1}\bigl(\mathrm{DFT}_\omega(f) \cdot \mathrm{DFT}_\omega(g)\bigr)$, where $\cdot$ is the entrywise product and $\mathrm{DFT}_\omega(f)_j = f(\omega^j)$.
+Since $fg$ has degree at most $2n - 2 < N$, this determines $fg$. In terms of coefficient vectors padded with zeros to length $N$: the coefficient vector of $fg$ is $\mathrm{DFT}_\omega^{-1}\bigl(\mathrm{DFT}_\omega(f) \cdot \mathrm{DFT}_\omega(g)\bigr)$, where $\cdot$ is the entrywise product, $\mathrm{DFT}_\omega(f)_j = f(\omega^j)$, and $\mathrm{DFT}_\omega^{-1}(y)_k = N^{-1}\sum_{j<N} \omega^{-jk} y_j$ is the inverse transform of the [inversion page](dft-inversion-at-a-primitive-root-of-unity.md).
 
 ## Depends on
 
@@ -18,7 +18,7 @@ Since $fg$ has degree at most $2n - 2 < N$, this determines $fg$. In terms of co
 
 ## Proof depends on
 
-- [Inverting the discrete Fourier transform at a primitive root of unity in a field](dft-inversion-at-a-primitive-root-of-unity.md)
+None.
 
 ## Proof outline
 

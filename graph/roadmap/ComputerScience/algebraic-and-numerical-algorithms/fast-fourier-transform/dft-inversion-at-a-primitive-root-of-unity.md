@@ -28,7 +28,7 @@ None.
 
 ## Proof outline
 
-For $j \ne k$ in $\{0, \dots, N - 1\}$, the element $\omega^{j-k}$ is an $N$-th root of unity different from $1$, so $\sum_{l<N} \omega^{(j-k)l} = 0$; for $j = k$ the sum is $N$. So the matrix $(\omega^{-jl})_{j,l}$ times the matrix $(\omega^{jl})_{j,l}$ is $N$ times the identity. Over $\mathbb{C}$ with $\omega = e^{2\pi i/N}$, where $\omega^{-1} = \overline{\omega}$, this is Erickson's Lemma A.1, and the Lean-proved [product of the Fourier matrix and its inverse](../../../LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/fourier-matrix-mul-inv.md) states it.
+For $j \ne k$ in $\{0, \dots, N - 1\}$, the element $\omega^{j-k}$ is an $N$-th root of unity different from $1$, so $\sum_{l<N} \omega^{(j-k)l} = 0$; for $j = k$ the sum is $N$. So the matrix $(\omega^{-jl})_{j,l}$ times the matrix $(\omega^{jl})_{j,l}$ is $N$ times the identity. Over $\mathbb{C}$ with $\omega = e^{2\pi i/N}$, where $\omega^{-1} = \overline{\omega}$, this is Erickson's Lemma A.1; [Fourier matrix times its inverse is the identity](../../../LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/fourier-matrix-mul-inv.md) states the case $\omega = e^{2\pi i/N}$ over $\mathbb{C}$, with the two factors in the other order and the factor $1/N$ in the second.
 
 ## Sources
 

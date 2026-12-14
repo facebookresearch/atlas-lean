@@ -95,12 +95,12 @@
 
 ## Polynomial multiplication by evaluation and interpolation
 
-A polynomial of degree less than $d$ over a field is determined by its values at any $d$ distinct points. So two polynomials of degree less than $n$ can be multiplied by evaluating both at $2n - 1$ distinct points, multiplying the values and interpolating. At the powers of a primitive $N$-th root of unity, with $N$ a power of two at least $2n$, evaluation and interpolation are the discrete Fourier transform and its inverse, which the fast Fourier transform computes with $O(N \log N)$ field operations.
+A polynomial of degree less than $d$ over a field is determined by its values at any $d$ distinct points. So two polynomials of degree less than $n$ can be multiplied by evaluating both at $2n - 1$ distinct points, multiplying the values and interpolating. At the powers of a primitive $N$-th root of unity, with $N$ a power of two at least $2n$, evaluation and interpolation are the discrete Fourier transform and its inverse, which the fast Fourier transform computes with $O(N \log N)$ field operations. T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, *Introduction to Algorithms*, 4th ed., MIT Press, 2022, Chapter 30 "Polynomials and the FFT", treats the method in this form.
 
 - [Inverting the discrete Fourier transform at a primitive root of unity in a field](dft-inversion-at-a-primitive-root-of-unity.md)
 - [The coefficients of a product are the inverse DFT of the product of the DFTs](polynomial-product-from-dfts-over-a-field.md)
-- [The radix-two FFT computes the DFT over a field with O(N log N) field operations](fft-circuit-for-the-dft-over-a-field.md)
-- [Polynomial multiplication in O(n log n) field operations by evaluation and interpolation at roots of unity](fft-polynomial-multiplication-over-a-field.md)
+- [The radix-two FFT computes the DFT over a field with $O(N \log N)$ field operations](fft-circuit-for-the-dft-over-a-field.md)
+- [Polynomial multiplication in $O(n \log n)$ field operations by evaluation and interpolation at roots of unity](fft-polynomial-multiplication-over-a-field.md)
 
 ## Planned results
 
