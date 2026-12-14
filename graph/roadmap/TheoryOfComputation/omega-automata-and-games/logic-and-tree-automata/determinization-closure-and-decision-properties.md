@@ -10,7 +10,7 @@ Let $\mathcal{F}$ be a ranked alphabet.
 ## Depends on
 
 - [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
-- [Language generated from a nonterminal](../../context-free-languages/grammars-and-pushdown-automata/context-free-grammars/language-from.md)
+- [Language generated from a nonterminal](../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/language-from.md)
 
 ## Sources
 

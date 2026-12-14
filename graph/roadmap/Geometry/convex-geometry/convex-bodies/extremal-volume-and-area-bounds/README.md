@@ -13,3 +13,4 @@ Euclidean volume inequalities, volume products and projections, and planar isope
 - [Isodiametric inequality for a distance bound](volume-le-of-dist-le.md)
 - [Isodiametric inequality](isodiametric-inequality.md)
 - [Isodiametric inequality in an inner product space](isodiametric-inequality-2.md)
+- [John's ellipsoid, Blaschke–Santaló, and Dvoretzky's theorem](john-dvoretzky-and-santalo/README.md)
