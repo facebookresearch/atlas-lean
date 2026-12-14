@@ -64,4 +64,24 @@ public theorem_wanted totalMass_hasDerivAt_zero
           DI * surfaceLaplacian R (I t) x) t) :
     ∀ t ∈ T, HasDerivAt (totalMass R G A I) 0 t
 
+/-- **Nondimensionalisation of the bulk-surface Cdc42 model.** Let the parameters be positive and
+`s = √(k₃ / k₋₂)`. Rescale time by `τ = D_A t / R²` and position by `y = x / R`, and set
+`u(τ, y) = s A(R² τ / D_A, R y)`, `v(τ, y) = s I(R² τ / D_A, R y)` and
+`V(τ, y) = R s G(R² τ / D_A, R y)`. Then `G`, `A` and `I` solve the bulk-surface model on the time
+set `T` if and only if `V`, `u` and `v` solve the dimensionless model, with the parameters
+`Parameters.toDimensionless`, on the time set `{τ | R² τ / D_A ∈ T}`.
+
+The source's Table 1 prints the cytosolic state as `V = (G / R) s` and `c₁` without the factor
+`1 / R` of `Parameters.toDimensionless`; this statement uses `V = G R s` and that `c₁`.
+
+Source: [J. Borgqvist et al., *Cell polarisation in a bulk-surface model can be driven by both
+classic and non-classic Turing instability* (Results, (3)–(4) and Table 1)][borgqvist2021cell]. -/
+public theorem_wanted isSolution_iff_isDimensionlessSolution (p : Parameters) (hp : p.Positive)
+    (T : Set ℝ) (G A I : ℝ → Space → ℝ) :
+    IsSolution p T G A I ↔
+      IsDimensionlessSolution p.toDimensionless ((fun τ => p.R ^ 2 * τ / p.DA) ⁻¹' T)
+        (fun τ y => p.R * Real.sqrt (p.k₃ / p.km₂) * G (p.R ^ 2 * τ / p.DA) (p.R • y))
+        (fun τ y => Real.sqrt (p.k₃ / p.km₂) * A (p.R ^ 2 * τ / p.DA) (p.R • y))
+        (fun τ y => Real.sqrt (p.k₃ / p.km₂) * I (p.R ^ 2 * τ / p.DA) (p.R • y))
+
 end WantedExt.Biology.Cdc42BulkSurfaceWanted
