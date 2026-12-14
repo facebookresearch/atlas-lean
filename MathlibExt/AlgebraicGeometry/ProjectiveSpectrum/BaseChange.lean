@@ -27,7 +27,7 @@ Spec S ──────────────→ Spec R
 the basic opens `D₊(sᵢ)` of a family of homogeneous elements of positive degree cover `Proj 𝒜`, and
 that for each `i` the square of rings `R → S`, `R → A_(sᵢ)`, `A_(sᵢ) → B_(φ sᵢ)`, `S → B_(φ sᵢ)` is
 a pushout (that is, `S ⊗[R] A_(sᵢ) ≅ B_(φ sᵢ)`). This is the argument of the Stacks Project,
-Lemma 27.11.6: "look at what happens over the standard opens `D₊(f)`".
+Lemma 27.11.6 (Tag 01N2), which checks the statement over the standard opens `D₊(f)`.
 
 ## Main results
 
@@ -41,8 +41,8 @@ Lemma 27.11.6: "look at what happens over the standard opens `D₊(f)`".
 
 ## References
 
-* Stacks Project, Tag 01N2 (Lemma 27.11.6), <https://stacks.math.columbia.edu/tag/01N2>.
-* Stacks Project, Tag 01MY (Lemma 27.11.1), <https://stacks.math.columbia.edu/tag/01MY>.
+* [The Stacks project authors, *The Stacks Project* (Tag 01N2)][stacks-project].
+* [The Stacks project authors, *The Stacks Project* (Tag 01MY)][stacks-project].
 -/
 
 @[expose] public section
@@ -182,7 +182,7 @@ Spec S ──────────────→ Spec R
 ```
 is a pullback square of schemes.
 
-Source: Stacks Project, Tag 01N2 (Lemma 27.11.6), <https://stacks.math.columbia.edu/tag/01N2>,
+Source: [The Stacks project authors, *The Stacks Project* (Tag 01N2)][stacks-project],
 whose proof is this local check over the standard opens. The source assumes
 `B = R' ⊗_R A`; here that hypothesis is replaced by the chartwise pushout condition (which it
 implies), required only on a covering family of charts. -/

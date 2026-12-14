@@ -19,10 +19,10 @@ topological groups from Mathlib's profinite topology on `Aut F`
 (`Mathlib.CategoryTheory.Galois.Topology`) to the topology `fibreAutomorphismTopology` induced by
 the action on the fibres, and it does not change the action on any fibre.
 
-Source: The Stacks Project, Section 58.3 ([Tag 0BMQ](https://stacks.math.columbia.edu/tag/0BMQ)),
-the topology on `Aut(F)` induced from the product of the discrete groups `Aut(F(X))`, Lemma 58.3.1
-([Tag 0BMR](https://stacks.math.columbia.edu/tag/0BMR)), and Definition 58.6.1
-([Tag 0BNC](https://stacks.math.columbia.edu/tag/0BNC)).
+Source: [The Stacks project authors, *The Stacks Project* (Tag 0BMQ)][stacks-project], the
+topology on `Aut(F)` induced from the product of the discrete groups `Aut(F(X))`,
+[The Stacks project authors, *The Stacks Project* (Tag 0BMR)][stacks-project], and
+[The Stacks project authors, *The Stacks Project* (Tag 0BNC)][stacks-project].
 -/
 
 @[expose] public noncomputable section

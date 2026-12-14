@@ -89,8 +89,8 @@ hypothesis.
 
 ## References
 
-* The Stacks Project, Lemma 10.78.3, [Tag 0FWG](https://stacks.math.columbia.edu/tag/0FWG).
-* The Stacks Project, Lemma 10.78.2, [Tag 00NX](https://stacks.math.columbia.edu/tag/00NX).
+* [The Stacks project authors, *The Stacks Project* (Tag 0FWG)][stacks-project].
+* [The Stacks project authors, *The Stacks Project* (Tag 00NX)][stacks-project].
 * R. Hartshorne, *Algebraic Geometry*, Graduate Texts in Mathematics 52, Springer, 1977,
   Chapter II, Exercise 5.8(c).
 -/

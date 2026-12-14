@@ -37,9 +37,10 @@ identification `Spec.fiberToSpecResidueFieldIso` of the fibre with `Spec (κ(p) 
 
 ## References
 
-* [Stacks Project, Tag 01V9](https://stacks.math.columbia.edu/tag/01V9), (2) ⇒ (1): smoothness at
-  a point from flatness and smoothness of the fibre.
-* [Stacks Project, Tag 00TF](https://stacks.math.columbia.edu/tag/00TF): the ring-level form.
+* [The Stacks project authors, *The Stacks Project* (Tag 01V9)][stacks-project], (2) ⇒ (1):
+  smoothness at a point from flatness and smoothness of the fibre.
+* [The Stacks project authors, *The Stacks Project* (Tag 00TF)][stacks-project]: the ring-level
+  form.
 -/
 
 @[expose] public section
@@ -86,7 +87,8 @@ variable (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
 map of finite presentation and `x` a point of `Spec S`. If the fibre of `Spec S ⟶ Spec R` over the
 image of `x` is smooth at `x`, then `Spec S ⟶ Spec R` is smooth at `x`.
 
-Source: Stacks Project, Tag 01V9, (2) ⇒ (1), for affine schemes and a flat ring map. -/
+Source: [The Stacks project authors, *The Stacks Project* (Tag 01V9)][stacks-project],
+(2) ⇒ (1), for affine schemes and a flat ring map. -/
 theorem Spec.mem_smoothLocus_of_mem_smoothLocus_fiber [Module.Flat R S]
     [Algebra.FinitePresentation R S] (x : Spec (CommRingCat.of S))
     (h : (Spec.map (CommRingCat.ofHom (algebraMap R S))).asFiber x ∈
