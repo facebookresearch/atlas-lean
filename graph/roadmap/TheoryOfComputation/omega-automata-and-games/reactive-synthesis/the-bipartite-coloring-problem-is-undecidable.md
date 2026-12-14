@@ -8,11 +8,11 @@ Following Gimbert, write $[n] = \{0, \dots, n - 1\}$ and fix a finite set $C$ of
 
 A *coloring constraint* $(C_i, C_f, S, UT, LT)$ consists of sets $C_i, C_f \subseteq C$ of allowed initial and final colors and sets $S, UT, LT \subseteq C^2$ of forbidden squares, upper-triangles and lower-triangles. A coloring satisfies the constraint if its initial color lies in $C_i$, its final color lies in $C_f$, and none of its squares lies in $S$, none of its upper-triangles in $UT$ and none of its lower-triangles in $LT$. The *bipartite coloring problem* asks, given $C$ and a coloring constraint, whether some finite bipartite $C$-coloring satisfies the constraint.
 
-**Theorem (Gimbert).** The bipartite coloring problem is undecidable.
+**Theorem (Gimbert).** The bipartite coloring problem is undecidable: no multi-stack Turing machine decides, given a finite set $C \subseteq \mathbb{N}$ of colors and a coloring constraint, coded together as a natural number by a primitive recursive coding, whether some finite bipartite $C$-coloring satisfies the constraint.
 
 ## Remarks
 
-The source's claims beyond the statement above. Its Theorem 2.4 reads: "There is an effective reduction from the Post Correspondence Problem to the bipartite coloring problem." The source adds: "Remark that the reduction generates coloring constraints which allow only solutions f : [n] × [m] → C such that n = m (if any)." (Section 2).
+The source's claims beyond the statement above. Its Theorem 2.4 reads: "There is an effective reduction from the Post Correspondence Problem to the bipartite coloring problem." The source adds: "Remark that the reduction generates coloring constraints which allow only solutions $f \colon [n] \times [m] \to C$ such that $n = m$ (if any)" (Section 2).
 
 ## Depends on
 
