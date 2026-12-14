@@ -71,6 +71,7 @@ theorem isInductiveRegion_of_segments {S : Set State}
 theorem IsInductiveRegion.mem_of_reachable {S : Set State}
     (hS : H.IsInductiveRegion S) {t : State} (ht : H.Reachable t) : t ∈ S := by
   obtain ⟨s, hs, path⟩ := (H.reachable_iff_timedPath t).mp ht
+  clear ht
   induction path with
   | refl => exact hS.initial_subset hs
   | tail _ step ih =>
