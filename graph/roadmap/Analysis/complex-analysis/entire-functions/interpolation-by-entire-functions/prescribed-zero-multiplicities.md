@@ -18,7 +18,7 @@ Let $(c_k)$ be a finite or infinite sequence of distinct points of $\mathbb C$ w
 
 ## Expansion
 
-Attach the elementary factors and their simple-zero and deviation estimates (Definition 8.2.1 and Lemma 8.2.3, p. 200), and the compact-uniform product criterion and zero test (§8.1, pp. 198–199, culminating in Corollary 8.1.9), applied after separating the finitely many factors at each prescribed point to obtain its exact order.
+Attach the elementary factors and their simple-zero and deviation estimates (Definition 8.2.1 and Lemma 8.2.3, p. 200), and the compact-uniform product criterion and zero test (§8.1, pp. 198–199, culminating in Corollary 8.1.9), applied to the nonzero prescribed points, each repeated according to its order. Multiply the product by $z^m$, where $m$ is the order prescribed at zero, or $m=0$ if zero is not prescribed (Theorem 8.2.4, p. 201).
 
 ## Sources
 
@@ -26,4 +26,4 @@ Attach the elementary factors and their simple-zero and deviation estimates (Def
 
 ## Related topics
 
-- [Weierstrass theorem on prescribed simple zeros](../weierstrass-factorization.md): the case $m(a)=1$ at every prescribed point.
+- [Weierstrass theorem on prescribed simple zeros](../weierstrass-factorization.md): the case $m_k=1$ for every $k$.
