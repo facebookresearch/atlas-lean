@@ -81,8 +81,9 @@ There is a total recursive bound $g$ with the same eventual complexity class as 
 a partial function has a program with defined cost at most $g(n)$ for all sufficiently large
 $n$ if and only if it has one with defined cost at most $r(g(n))$ for all sufficiently large $n$.
 
-Source: A. Borodin, *Computational Complexity and the Existence of Complexity Gaps*,
-Cornell Technical Report 69-41, Chapter 3, §2, Corollary 3.8, p. 33 (class equality). -/
+Source: A. Borodin, *Computational Complexity and the Existence of Complexity Gaps*, Cornell
+Technical Report 69-41. The equality of the two classes for the eventual bounds in this
+formalization is proved here. -/
 theorem blum_gap :
   ∀ (Φ : Cslib.Decidability.BlumMeasure) (r : ℕ → ℕ), Computable r →
     (∀ n, n ≤ r n) →
