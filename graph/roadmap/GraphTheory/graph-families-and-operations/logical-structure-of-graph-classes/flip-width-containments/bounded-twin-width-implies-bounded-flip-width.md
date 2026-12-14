@@ -15,9 +15,22 @@ The source's claims beyond the statement above. "Therefore, bounded twin-width i
 - [Twin-width via red graphs](twin-width.md)
 - [Flip-width](../flip-width.md)
 
+## Proof depends on
+
+- [Shatter function of a graph](graph-shatter-function.md)
+- [Red balls across one split](twin-width-red-balls-across-split.md)
+- [Neighborhood types around red balls](twin-width-neighborhood-types.md)
+- [Size of the flipper partition](twin-width-flipper-partition-size.md)
+- [Partition flips of a graph](../flip-width-partition-flips.md)
+- [Preservation of the runner's red-ball invariant](twin-width-runner-red-ball-invariant.md)
+- [Flip-width bound in terms of the shatter function](twin-width-flip-width-shatter-bound.md)
+- [Power-set bound for the shatter function](graph-shatter-function-powerset-bound.md)
+- [Flip-width of bounded twin-width classes](bounded-twin-width-class-flip-width.md)
+
 ## Expansion
 
-Prove the red-ball invariant across one split (Appendix G.1, Claims G.1–G.3). Bound the number of parts needed to clear homogeneous pairs around the runner by counting neighborhood traces. The class conclusion needs only a bound depending on $r,d$, not the sharp shatter-function estimate.
+1. Reconcile the statement's empty-graph quantifier with the nonempty-graph definition of [twin-width](twin-width.md).
+2. Justify the original small-parameter formulation at $r=0$ and $d\le 1$, including the meaning of $d^{O(r)}$ there.
 
 ## Sources
 
