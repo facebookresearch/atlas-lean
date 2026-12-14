@@ -4,6 +4,8 @@ This node is still to be broken down. It covers the cup products on the cohomolo
 [Tate cohomology](tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md) of a finite group that Tate's theorem uses. Let $G$ be a group and $M, N$
 $G$-modules, with $G$ acting diagonally on $M \otimes N$.
 
+## Remarks
+
 - **Cup products.** There are unique bi-additive pairings $H^r(G, M) \times H^s(G, N) \to H^{r+s}(G, M \otimes N)$ for $r, s \ge 0$,
   natural in $M$ and $N$, given in degree $0$ by $M^G \otimes N^G \to (M \otimes N)^G$, $m \otimes n \mapsto m \otimes n$, and compatible
   with connecting homomorphisms in the following sense. If $0 \to M' \to M \to M'' \to 0$ is exact and stays exact after
@@ -25,9 +27,14 @@ $G$-modules, with $G$ acting diagonally on $M \otimes N$.
 
 ## Expansion
 
-A good expansion has definition pages for the cup products on cohomology and on Tate cohomology and statement pages for
-their properties, each citing the sources below with locators; Milne refers to Weiss for the extension to Tate
-cohomology.
+The existence and uniqueness of the cup products on ordinary cohomology is stated in
+[Cup products on group cohomology are characterized by their axioms](cup-products-in-group-cohomology/cup-products-on-group-cohomology.md).
+A good expansion still has statement pages for their properties, associativity, graded commutativity and the
+compatibilities with restriction, corestriction and inflation (Milne, Proposition 1.39, whose proof is a sketch:
+the formulas are checked in degree $0$ and extended by dimension shifting; for corestriction Milne refers to
+Atiyah and Wall 1967, Proposition 9, and for inflation to Weiss 1969, 4-3-9), and definition and statement pages
+for the cup products on Tate cohomology and their properties, each citing the sources below with locators;
+Milne refers to Weiss for the extension to Tate cohomology and prints no proofs for it.
 
 ## Depends on
 
@@ -36,6 +43,9 @@ cohomology.
 ## Proof depends on
 
 Its proof is that of the sources below, as the Expansion describes.
+
+- [The coinduced embedding splits over the integers](cup-products-in-group-cohomology/coinduced-embedding-splits-over-the-integers.md), for the dimension shifting
+- [Cup products on group cohomology are characterized by their axioms](cup-products-in-group-cohomology/cup-products-on-group-cohomology.md), for the cup products on ordinary cohomology
 
 ## Sources
 
