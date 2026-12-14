@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Map Bijective](bijective-of-abelianization-map.md)
 - [Perfect Homomorphism](eq-one-of-mem-perfect-subgroup.md)
@@ -48,6 +48,7 @@ Topics added since this subject's fields were last revised.
 - [Periodic Centralizer Local Finiteness](periodic-centralizer-local-finiteness/README.md)
 - [PPrimary Modules Finite PGroup](pprimary-modules-finite-pgroup/README.md)
 - [Reconstruction](reconstruction/README.md)
+- [Rose Separation](rose-separation/README.md)
 - [Simple Modules Pro PGroup](simple-modules-pro-pgroup/README.md)
 - [Sum](sum/README.md)
 - [Thompson Group FAmenable](thompson-group-famenable/README.md)
