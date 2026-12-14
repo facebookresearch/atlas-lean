@@ -1,20 +1,10 @@
 # Any block-affine polynomials are realized as expected pure-strategy costs
 
-Let $I$ be a finite player set with finite strategy sets $S_i$. For every player $i$ and $a \in S_i$ let $g_{i,a}$ be a real polynomial in the variables $(x_{j,b})$ that is affine in each block $(x_{j,b})_{b \in S_j}$ and does not involve player $i$'s block. Define a game by $c_i(s) = g_{i, s_i}(e_s)$, where $e_s$ is the vertex with $x_{j,b} = 1$ if $b = s_j$ and $0$ otherwise. Then for every (possibly signed) weight vector $x$ whose blocks each sum to $1$, the expected cost of the pure strategy $a$ for player $i$ equals $g_{i,a}(x)$. Consequently the totally mixed Nash equilibria of this game are exactly the positive solutions of $g_{i,a}(x) = g_{i,b}(x)$ with block sums $1$.
+Let $I$ be a finite player set with finite nonempty strategy sets $S_i$, and take a real variable $x_{j,b}$ for each player $j$ and strategy $b \in S_j$. For every player $i$ and $a \in S_i$ let $g_{i,a}$ be a real polynomial in the variables $(x_{j,b})$ that is affine in each block $(x_{j,b})_{b \in S_j}$, that is, each of its monomials has total degree at most $1$ in the variables of each player $j$, and does not involve player $i$'s block. Define a game by $c_i(s) = g_{i, s_i}(e_s)$ at pure profiles $s$, where $e_s$ is the vertex with $x_{j,b} = 1$ if $b = s_j$ and $0$ otherwise. Then:
 
-## Proof sketch
-
-A polynomial affine in each block is determined by its values at the vertices of the product of simplices, and both sides are multi-affine functions that agree at every vertex, hence everywhere on the affine hull.
-
-## Depends on
-
-- [Expected-cost and deviation-cost polynomials of a finite game](expected-cost-and-deviation-cost-polynomials-of-a-finite-game.md)
-- [Totally mixed Nash equilibrium](totally-mixed-nash-equilibrium.md)
-
-## Proof depends on
-
-- [Totally mixed Nash equilibria are the positive profiles with equal pure-strategy costs](totally-mixed-nash-equilibria-are-the-positive-profiles-with-equal-pure-strategy.md)
+1. for every vector $x$ of real weights, possibly negative, whose blocks each sum to $1$, the [deviation-cost polynomial](expected-cost-and-deviation-cost-polynomials-of-a-finite-game.md) $\sum_{s : s_i = a} c_i(s) \prod_{j \ne i} x_{j, s_j}$ for player $i$ and pure strategy $a$ equals $g_{i,a}(x)$. When the weights are nonnegative, this is the expected cost of playing $a$ against the other players' independent mixed strategies;
+2. a vector $x$ is the profile of weights of a [totally mixed Nash equilibrium](totally-mixed-nash-equilibrium.md) of this game exactly when $x_{i,a} > 0$ for all $i$ and $a$, $\sum_a x_{i,a} = 1$ for every $i$, and $g_{i,a}(x) = g_{i,b}(x)$ for every player $i$ and all strategies $a, b \in S_i$.
 
 ## Sources
 
-- Ruchira S. Datta, "Universality of Nash Equilibria", Mathematics of Operations Research, 2003.
+- Ruchira S. Datta, "Universality of Nash Equilibria", Mathematics of Operations Research 28(3) (2003), 424–432; numbering of arXiv:math/0301001, §3, Lemma 4 and its proof. The lemma is stated for payoffs rather than costs and prescribes the coefficients of the differences between the payoffs of a player's pure strategies, written in the weights of all but the first pure strategy of each player, with each player's payoff set to $0$ at her first pure strategy. Prescribing each pure strategy's expected cost by its values at the vertices, and the proof by multilinear interpolation, are derived here.

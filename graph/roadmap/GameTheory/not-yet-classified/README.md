@@ -34,5 +34,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Strong Nash equilibria are Pareto optimal pure Nash equilibria](part-02/is-pure-nash-and-pareto-optimal.md)
 - [The best Nash equilibrium need not minimize the potential](part-02/best-nash-not-potential-minimizer.md)
 - [Valid reductions for the maximin share](part-02/maximin-share-le-restricted-maximin-shar.md)
-- [Block-affine polynomials are realized as expected pure-strategy costs](part-02/eval-cost-polynomial-some-eq-of-block-af.md)
 - [Borda independence with preference strengths](part-02/borda-comparison-of-rank-gaps-eq.md)
