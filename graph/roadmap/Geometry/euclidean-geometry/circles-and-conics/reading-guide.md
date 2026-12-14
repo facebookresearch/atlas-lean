@@ -13,7 +13,7 @@ A study progression through the circle and conic geometry of the olympiad and cl
 
 ## 2. Radical axes and coaxal circles
 
-The [radical axis theorem](radical-axes-and-coaxal-circles/radical-axis-theorem.md), then the [radical center theorem](radical-axes-and-coaxal-circles/radical-center-theorem.md), the [coaxal circles criterion](radical-axes-and-coaxal-circles/coaxal-circles-criterion.md) and the [circle of Apollonius](radical-axes-and-coaxal-circles/circle-of-apollonius.md). [Monge's theorem](monge-s-theorem/README.md) and [Casey's theorem](casey-s-theorem/README.md) belong here too.
+The [radical axis theorem](../spheres/radical-axes-and-coaxal-circles/radical-axis-theorem.md), then the [radical center theorem](../spheres/radical-axes-and-coaxal-circles/radical-center-theorem.md), the [coaxal circles criterion](../spheres/radical-axes-and-coaxal-circles/coaxal-circles-criterion.md) and the [circle of Apollonius](../spheres/radical-axes-and-coaxal-circles/circle-of-apollonius.md). [Monge's theorem](monge-s-theorem/README.md) and [Casey's theorem](casey-s-theorem/README.md) belong here too.
 
 ## 3. Homothety and spiral similarity
 
@@ -21,11 +21,11 @@ The [radical axis theorem](radical-axes-and-coaxal-circles/radical-axis-theorem.
 
 ## 4. Inversion
 
-The [image of a circle under inversion](inversion-and-circle-chains/inversion-image-of-circle.md), [inverting two disjoint circles into concentric circles](inversion-and-circle-chains/inversion-to-concentric-circles.md), [Steiner's porism](inversion-and-circle-chains/steiner-porism.md) and [Clifford's first circle theorem](inversion-and-circle-chains/clifford-first-circle-theorem.md); the [Descartes circle theorem](descartes-circle-theorem.md) and the [Apollonian packings](apollonian-circle-packings/README.md) continue the theme.
+The [image of a circle under inversion](../inversion/inversion-and-circle-chains/inversion-image-of-circle.md), [inverting two disjoint circles into concentric circles](../inversion/inversion-and-circle-chains/inversion-to-concentric-circles.md), [Steiner's porism](../inversion/inversion-and-circle-chains/steiner-porism.md) and [Clifford's first circle theorem](../inversion/inversion-and-circle-chains/clifford-first-circle-theorem.md); the [Descartes circle theorem](descartes-and-apollonian-packings/descartes-circle-theorem.md) and the [Apollonian packings](descartes-and-apollonian-packings/apollonian-circle-packings/README.md) continue the theme.
 
 ## 5. Chords, hexagons and closure
 
-The [butterfly theorem](butterfly-theorem.md), [Pascal's theorem](pascal-s-and-pappus-s-hexagon-theorems/pascal-theorem.md) and its dual [Brianchon's theorem](conics/brianchon-theorem-circle.md), and [Poncelet's porism](poncelet-porism-circles.md).
+The [butterfly theorem](../spheres/butterfly-theorem.md), [Pascal's theorem](pascal-s-and-pappus-s-hexagon-theorems/pascal-theorem.md) and its dual [Brianchon's theorem](conics/brianchon-theorem-circle.md), and [Poncelet's porism](poncelet-porism-circles.md).
 
 ## 6. Conics
 

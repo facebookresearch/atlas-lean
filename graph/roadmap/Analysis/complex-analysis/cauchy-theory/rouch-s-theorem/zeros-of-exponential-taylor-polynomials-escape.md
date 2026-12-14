@@ -16,13 +16,14 @@ where $0!=1$ and $k!=1\cdot2\cdots k$ for $k\ge1$. For every real radius $R\ge0$
 
 ## Proof depends on
 
+- [Hurwitz’s theorem on zeros in a disc](../normal-families/hurwitz-zero-count.md)
 - [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the analytic limit has the indicated Taylor coefficients.
 - [A continuous function attains its minimum on a nonempty compact set](../../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md): applied to the modulus of the limit on a circle.
 - [Rouché's theorem on a disc](rouche-closed-ball.md): the comparison underlying Cain’s zero-count argument for uniformly converging functions.
 
 ## Expansion
 
-Attach the convergence of the exponential truncations uniformly on bounded sets, the nonvanishing of their limit, and the resulting Hurwitz zero-count step invoked in §11.2, pp. 11.4–11.5.
+Attach uniform convergence of the exponential Taylor polynomials on bounded sets and nonvanishing of the complex exponential.
 
 ## Sources
 

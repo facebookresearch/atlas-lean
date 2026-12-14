@@ -15,7 +15,7 @@ Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices
 ## Proof depends on
 
 - [Faces of a parity embedding have even size](even-faces.md).
-- [Short facial walks in a parity-embedded thrackle](../short-facial-walks-in-parity-embedded-thrackles.md).
+- [Short facial walks in a parity-embedded thrackle](../short-facial-walks-are-cycles.md).
 
 ## Expansion
 
