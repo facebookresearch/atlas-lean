@@ -338,12 +338,10 @@ If the initial buffer contents $x^0(j)$ of every node $j$ lie in $X^0$, then
 $\lim_{t \to \infty} x^t_i(j) = x^*_i$ for every coordinate $i$ and node $j$, where $x^t(j)$ is
 the vector of all buffer contents of node $j$ at time $t$.
 
-The source states the theorem with no hypothesis on the timing of the intervals beyond its
-Assumption A; the hypothesis that every buffer has only finitely many updates in every bounded
-time interval is added here.
-
-Source: [D. P. Bertsekas, *Distributed asynchronous computation of fixed points* (§3, Assumption B,
-(10)–(16), and the Proposition)][bertsekas1983distributed]. -/
+Source: derived here, for the Proposition of [D. P. Bertsekas, *Distributed asynchronous
+computation of fixed points* (§3, Assumption B, (10)–(16), and the
+Proposition)][bertsekas1983distributed], which is stated there with no hypothesis on the timing of
+the intervals beyond Assumption A. -/
 theorem asynchronous_convergence (I : Type*) (n : ℕ) (owner : I → Fin n)
     (X : Set (I → EReal)) (f : X → X) (Xs : ℕ → Set (I → EReal)) (hXs : ∀ k, Xs k ⊆ X)
     (xStar : X) (hfixed : f xStar = xStar)
