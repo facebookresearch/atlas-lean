@@ -31,6 +31,7 @@ The source's claims beyond the statement above.
 - [Atkin–Lehner theory of weight-two newforms](../newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign-proof/atkin-lehner-theory-of-weight-two-newforms.md), for $f$ being a normalized eigenform of weight $2$ on $\Gamma_0(N)$ (its claim 1)
 - [Is Normalized Eigenform iff hecke T](../normalized-hecke-eigenforms-of-weight-two-on-n/is-normalized-eigenform-iff-hecke-t.md), for the eigenvalue equations $T_p f = a_p f$ ($p \nmid N$) and $U_p f = a_p f$ ($p \mid N$) of a normalized eigenform
 - [Hecke T eq smul iff](../normalized-hecke-eigenforms-of-weight-two-on-n/hecke-t-eq-smul-iff.md) and [Hecke U eq smul iff](../normalized-hecke-eigenforms-of-weight-two-on-n/hecke-u-eq-smul-iff.md), for those equations on $q$-coefficients
+- [The Hecke relations of a primitive form give multiplicativity and the local factors](../../../algebraic-number-theory/galois-representations/hecke-relations-of-primitive-forms/hecke-relations-multiplicative.md), with $k = 2$ and $\varepsilon = 1$, for clause 1 and the local factors, hence clauses 2 and 3 and the formal Euler product
 
 ## Sources
 
