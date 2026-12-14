@@ -1,10 +1,7 @@
 # Blocked clauses
 
-Let $F$ be a CNF formula. A clause $C$ is *blocked* by a literal $p \in C$ with respect to $F$ if every resolvent of $C$ upon $p$ with a clause of $F$ containing $\bar p$ is a tautology. A blocked clause is a [RAT](../proof-certificates/rup-and-rat-clauses.md) on its blocking literal, since unit propagation on the negation of a tautology reaches a conflict at once.
-
-## Depends on
-
-- [RUP and RAT clauses](../proof-certificates/rup-and-rat-clauses.md)
+Let $F$ be a CNF formula, a set of clauses. A clause $C$ is *blocked* by a literal $p \in C$ with respect to $F$ if every
+resolvent of $C$ upon $p$ with a clause of $F$ containing $\bar p$ is a tautology.
 
 ## Sources
 
