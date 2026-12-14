@@ -1,10 +1,12 @@
 # Heat kernel on the circle
 
-On the unit circle, use the angle $-\pi\leq\theta<\pi$ and integrate over a period with measure $d\theta/(2\pi)$. For diffusivity one and time $t>0$, the periodic heat kernel is
+On the unit circle, use an angle $\theta\in\mathbb R$ modulo $2\pi$ and integrate over a period with measure $d\theta/(2\pi)$. For diffusivity one and time $t>0$, the periodic heat kernel is
 
 $$
 H_t(\theta)=\sum_{j\in\mathbb Z}e^{-tj^2}e^{ij\theta}.
 $$
+
+The series is $2\pi$-periodic in $\theta$.
 
 ## Depends on
 
