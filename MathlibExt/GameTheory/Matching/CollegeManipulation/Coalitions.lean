@@ -36,9 +36,10 @@ source's `((P'_K, P_{-K}), (q'_K, q_{-K}))`.
 
 ## References
 
-* F. Kojima and P. A. Pathak, *Incentives and stability in large two-sided matching markets*,
-  American Economic Review 99(3) (2009), 608–627, Section I.B, Definition 1, and online Appendix,
-  Section A.7 and Appendix B.5, Lemma 11.
+* [F. Kojima and P. A. Pathak, *Incentives and stability in large two-sided matching markets*
+  (Section I.B, Definition 1)][kojima2009incentives]
+* [F. Kojima and P. A. Pathak, *Online appendix to "Incentives and stability in large two-sided
+  matching markets"* (Section A.7; Appendix B.5, Lemma 11)][kojima2009incentivesappendix]
 -/
 
 @[expose] public section
@@ -87,10 +88,10 @@ stable mechanism and joint reports of any quotas; here the mechanism is any mech
 reported quotas are those of their Definition 1 for one college, from `1` to `q_c`. Their dropping
 strategies of a coalition are those of their Lemma 11.
 
-Source: F. Kojima and P. A. Pathak, "Incentives and stability in large two-sided matching
-markets", American Economic Review 99(3) (2009), 608–627 (read in the published article posted by
-MIT Economics, and its online appendix on the American Economic Association site), Section I.B,
-Definition 1; online Appendix, Section A.7, and Appendix B.5, Lemma 11. -/
+Source: [F. Kojima and P. A. Pathak, *Incentives and stability in large two-sided matching
+markets* (Section I.B, Definition 1)][kojima2009incentives]; [F. Kojima and P. A. Pathak,
+*Online appendix to "Incentives and stability in large two-sided matching markets"* (Section A.7;
+Appendix B.5, Lemma 11)][kojima2009incentivesappendix]. -/
 def coalition (M : ResponsiveMarket S C)
     (φ : (q : C → ℕ) → MPrefsSingle S C → WPrefsSingle S C → Assignment S C q) (K : Finset C) :
     CoalitionNotions S C where
