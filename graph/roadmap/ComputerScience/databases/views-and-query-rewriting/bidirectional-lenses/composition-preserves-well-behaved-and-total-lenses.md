@@ -10,21 +10,9 @@ $C \overset{\Omega}{\rightleftharpoons} A$ and $C \overset{\Omega}{\Leftrightarr
 **Theorem.** For all $A, B, C \subseteq V$:
 
 - if $l \in C \overset{\Omega}{\rightleftharpoons} B$ and $k \in B \overset{\Omega}{\rightleftharpoons} A$, then
-  $l;k \in C \overset{\Omega}{\rightleftharpoons} A$;
+  $l;k \in C \overset{\Omega}{\rightleftharpoons} A$, and in particular $l;k \in C \rightleftharpoons A$;
 - if $l \in C \overset{\Omega}{\Leftrightarrow} B$ and $k \in B \overset{\Omega}{\Leftrightarrow} A$, then
-  $l;k \in C \overset{\Omega}{\Leftrightarrow} A$.
-
-Since every lens in $C \overset{\Omega}{\rightleftharpoons} A$ is also in $C \rightleftharpoons A$, and every lens in
-$C \overset{\Omega}{\Leftrightarrow} A$ is in $C \Leftrightarrow A$, the composite is well behaved (respectively total)
-in the ordinary sense. Well-behavedness of the composite needs only well-behavedness of the parts; totality needs
-totality of both.
-
-## Remarks
-
-The source's claims beyond the statement above. "Indeed, nearly all of the lenses we define are very well behaved (if
-their lens arguments are), the only exceptions being map, flatten, merge, and conditionals" (Section 4, p. 12 of the authors' final version).
-"Another point to note about map is that it does not obey the PutPut law." (Section 5, p. 22 there). "One final point about
-flatten is that it does not obey PutPut." (Section 9, p. 48 there).
+  $l;k \in C \overset{\Omega}{\Leftrightarrow} A$, and in particular $l;k \in C \Leftrightarrow A$.
 
 ## Depends on
 

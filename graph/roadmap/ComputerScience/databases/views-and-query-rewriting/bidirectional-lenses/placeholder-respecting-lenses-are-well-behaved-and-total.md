@@ -1,5 +1,7 @@
 # Lenses respecting the missing-view placeholder are well behaved and total on the views
 
+Results proved for lenses that respect the placeholder transfer to ordinary lenses: forgetting $\Omega$ loses neither the round-trip laws nor totality on the actual views.
+
 For every lens $l$ over $V_\Omega$ and all sets of views $C, A \subseteq V$:
 
 1. if $l \in C \overset{\Omega}{\rightleftharpoons} A$, then $l \in C \rightleftharpoons A$;
