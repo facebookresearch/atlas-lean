@@ -54,7 +54,7 @@ levels is the set of qualities of the varieties.
 Source: P. Fajgelbaum, G. M. Grossman and E. Helpman, “Income distribution, product quality,
 and international trade”, Journal of Political Economy 119(4):721–765 (2011),
 https://doi.org/10.1086/662628, Section II, p. 727 (the finite set `Q` of quality levels). -/
-def qualityLevels (quality : J → ℝ) : Finset ℝ :=
+noncomputable def qualityLevels (quality : J → ℝ) : Finset ℝ :=
   Finset.univ.image quality
 
 /-- **Varieties of a quality.**
@@ -64,7 +64,7 @@ Source: P. Fajgelbaum, G. M. Grossman and E. Helpman, “Income distribution, pr
 and international trade”, Journal of Political Economy 119(4):721–765 (2011),
 https://doi.org/10.1086/662628, Section II.A, p. 727 (the set `J_q` of varieties with
 quality `q`). -/
-def varietiesOf (quality : J → ℝ) (q : ℝ) : Finset J :=
+noncomputable def varietiesOf (quality : J → ℝ) (q : ℝ) : Finset J :=
   Finset.univ.filter fun j ↦ quality j = q
 
 /-- **Utility.**
