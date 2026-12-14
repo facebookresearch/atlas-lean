@@ -1,0 +1,24 @@
+# QLC is Σ⁰₁-complete with two variables, one binary letter and unary letters
+
+Let $\mathcal{L}$ be the language of [superintuitionistic predicate logics](superintuitionistic-predicate-logics.md). Then [$\mathbf{QLC}$](predicate-logic-qlc.md), the logic of linear Kripke frames, is $\Sigma^0_1$-complete in $\mathcal{L}_2$.
+
+The page assumes that the language with two individual variables, a single binary predicate letter and infinitely many unary predicate letters is the set $\mathcal{L}_2$ of formulas of $\mathcal{L}$ whose individual variables, free or bound, are among two distinct variables $x$ and $y$ and whose predicate letters are among one binary letter and countably many unary letters $P_0, P_1, \dots$, all fixed. It assumes that the formulas of $\mathcal{L}_2$ are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula of $\mathcal{L}_2$ and, if it does, the formula. A set $X$ of formulas is *$\Sigma^0_1$-complete in $\mathcal{L}_2$* when the set of codes of the formulas in $X \cap \mathcal{L}_2$ is [m-complete for the recursively enumerable sets](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-complete.md): it is recursively enumerable, and every recursively enumerable set of natural numbers many-one reduces to it.
+
+## Remarks
+
+The source states: "**Theorem 6.1.** *Logic $\mathbf{QLC}$ is $\Sigma^0_1$-complete in the language with two individual variables, a single binary predicate letter, and infinitely many unary predicate letters.*" (p. 12), with the proof "Immediately follows from Lemmas 5.1 and 5.2." (p. 12). The source does not define $\Sigma^0_1$-completeness and fixes neither the letters of the language nor a coding of its formulas; the page adds the language $\mathcal{L}_2$, the coding and the reading of completeness above.
+
+## Depends on
+
+- [Superintuitionistic predicate logics](superintuitionistic-predicate-logics.md)
+- [The superintuitionistic predicate logic QLC of linear Kripke frames](predicate-logic-qlc.md)
+- [m-complete for the recursively enumerable sets](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-complete.md)
+
+## Proof depends on
+
+- [Superintuitionistic predicate logics between QLC and the logic of ⟨ℕ, ≤⟩ with constant domain ℕ are Σ⁰₁-hard with two variables, one binary letter and unary letters](logics-between-qlc-and-omega-are-sigma-1-hard.md)
+- [The superintuitionistic predicate logic QLC of linear Kripke frames](predicate-logic-qlc.md)
+
+## Sources
+
+- M. Rybakov, "Superintuitionistic predicate logics of linear Kripke frames: undecidability with two individual variables", *Annals of Pure and Applied Logic* 177(10), 2026, article 103811, [doi:10.1016/j.apal.2026.103811](https://doi.org/10.1016/j.apal.2026.103811); read as [arXiv:2505.00531v2](https://arxiv.org/abs/2505.00531v2), the latest arXiv version, titled there "Superintuitionistic predicate logics of linear frames: undecidability with two individual variables", since the published version could not be opened; page and theorem numbers are those of arXiv:2505.00531v2: Section 5, pp. 7–12 (Lemmas 5.1 and 5.2), and Section 6, Theorem 6.1 and its proof, p. 12.
