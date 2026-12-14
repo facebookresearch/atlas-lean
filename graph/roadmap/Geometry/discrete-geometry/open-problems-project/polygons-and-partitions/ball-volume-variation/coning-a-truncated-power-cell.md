@@ -6,7 +6,13 @@ $$
 K=C_i^{\pm}\cap B(c_i,\rho)
 $$
 
-be the truncated cell, and suppose it has nonempty interior, so that it is a convex body; a farthest-point cell can be lower-dimensional, and then there is nothing to compute. Let $\Sigma=C_i^{\pm}\cap S(c_i,\rho)$ be its spherical part, and write $\operatorname{vol}_{m-1}$ for the $(m-1)$-dimensional Hausdorff measure.
+be the truncated cell, and suppose it has nonempty interior, so that it is a convex body. The set $K$ can have empty interior, since the cell may be lower-dimensional or may miss the ball, because $c_i$ need not lie in its own cell; there is then nothing to compute. Let $\Sigma=C_i^{\pm}\cap S(c_i,\rho)$ be its spherical part. Write $\operatorname{vol}_{m-1}$ for the $(m-1)$-dimensional Hausdorff measure normalized to agree with Lebesgue measure on affine subspaces of dimension $m-1$,
+
+$$
+\operatorname{vol}_{m-1}=\frac{\omega_{m-1}}{2^{m-1}}\,\mu_H^{m-1},
+$$
+
+where $\mu_H^{m-1}$ is the [Hausdorff measure](../../../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md), defined by the covers with $c(t)=(\operatorname{diam}t)^{m-1}$ and without a normalizing factor, and $\omega_k$ is the volume of the unit ball of $\mathbb R^k$; on the unit sphere of $\mathbb R^3$ it is the surface area, $4\pi$.
 
 The cell lies in a closed half-space of each equal-power hyperplane $H_{ij}$, $j\neq i$. Different labels $j$ can give the same hyperplane; let $\mathcal H_i$ be the set of the *distinct* hyperplanes among the $H_{ij}$. All labels $j$ with the same $H_{ij}=H$ give the same half-space of $H$, since otherwise the cell would lie in $H$ and $K$ would have empty interior. For $H\in\mathcal H_i$ let $n_H$ be the unit normal of $H$ pointing out of this half-space, and for $x\in H$ let
 
@@ -29,7 +35,8 @@ Each term is the volume of the cone from $c_i$ over the piece, counted with the 
 - [Truncated walls of power cells](truncated-walls-of-power-cells.md).
 - [Nearest-point power cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md), including the equal-power hyperplane.
 - [Farthest-point power cell](farthest-point-power-cell.md).
-- [Euclidean volume](../../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md), for $\operatorname{vol}_m$ and the volumes in the hyperplanes $H$.
+- [Euclidean volume](../../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md), for $\operatorname{vol}_m$.
+- [Hausdorff measure](../../../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md), for $\operatorname{vol}_{m-1}$ on the walls and the spherical piece.
 
 ## Proof depends on
 
@@ -43,4 +50,4 @@ The boundary of $K$ is the union of $\Sigma$ and the pieces $K\cap H$, $H\in\mat
 ## Sources
 
 - K. Bezdek and R. Connelly, [*Pushing disks apart—the Kneser–Poulsen conjecture in the plane*](https://pi.math.cornell.edu/~connelly/pdf/10.1515_crll.2002.101.pdf), *J. reine angew. Math.* 553 (2002), 221–236, journal version in the copy hosted by Connelly, §6, p. 229: "The volume of the truncated Voronoi cells $C_i(r_i(s))$ and $C^i(r_i(s))$ are obtained from the volume of the spherical ball of radius $r_i(s)$ by removing or adding the volumes of the regions obtained by coning over the walls $W_{ij}(p_i(t),r_i(s))$ or $W^{ij}(p_i(t),r_i(s))$ from the point $p_i(t)$."; and §3, p. 226, property (iv), the direction of the outward normal at a wall.
-- R. J. Gardner, [*The Brunn–Minkowski inequality*](https://doi.org/10.1090/S0273-0979-02-00941-2), *Bull. Amer. Math. Soc.* 39 (2002), 355–405, §6, p. 366, equations (18) and (19), for the formula the identity is read off, as stated on the page linked under Proof depends on.
+- R. J. Gardner, [*The Brunn–Minkowski inequality*](https://doi.org/10.1090/S0273-0979-02-00941-2), *Bull. Amer. Math. Soc.* 39 (2002), 355–405, §6, p. 366, equations (18) and (19), for the formula the identity is read off, as stated on the page linked under Proof depends on; and §2, p. 358, for the normalization: "Lebesgue $k$-dimensional measure $V_k$ in $\mathbb R^n$, $k=1,\ldots,n$, can be identified with $k$-dimensional Hausdorff measure in $\mathbb R^n$." The constant $\omega_{m-1}/2^{m-1}$ is the standard one for that identification, as is checked by hand for $m-1=1$ and $m-1=2$ (the isodiametric inequality); it is not taken from a source read here.
