@@ -1,18 +1,18 @@
 # Equilibrium social distancing as a pointwise best response
 
-**Setting.** Let $b \ge 0$ be the baseline transmission rate, $g$ the removal rate, $N > 0$ the population size, $c_I$ the cost of a day of illness and $V_R$ the value of the removed state. The [relative risk](../../../../not-yet-classified/social-distancing-game/is-relative-risk.md) $\beta$ of a daily investment $\kappa$ in distancing satisfies, on $[0, \infty)$, $\beta(0) = 1$ and $\beta \ge 0$, and is antitone and, by diminishing returns, convex. Let the prevalence $I(t)$ be nonnegative on $[0, \infty)$ and integrable on every interval $(0, T]$.
+**Setting.** Let the [parameters](../../../../not-yet-classified/social-distancing-game/distancing-game-params.md) be: $b \ge 0$ the baseline transmission rate, $g$ the removal rate, $N > 0$ the population size, $c_I$ the cost of a day of illness and $V_R$ the value of the removed state. The [relative risk](../../../../not-yet-classified/social-distancing-game/is-relative-risk.md) $\beta$ of a daily investment $\kappa$ in distancing satisfies, on $[0, \infty)$, $\beta(0) = 1$ and $\beta \ge 0$, and is antitone and, by diminishing returns, convex. Let the prevalence $I(t)$ be [an epidemic course](../../../../not-yet-classified/social-distancing-game/is-prevalence-course.md): nonnegative on $[0, \infty)$ and integrable on every interval $(0, T]$.
 
-One susceptible individual using the investment $\kappa(t)$ is infected at hazard $b\, \beta(\kappa(t))\, I(t)/N$. Distancing costs $\kappa$ per day, and the value of the infected state is $V_I = V_R - c_I/g$ (with $c_I/0$ read as $0$). The value of the susceptible state at time $t$ is
+One susceptible individual using the investment $\kappa(t)$ is infected at [hazard](../../../../not-yet-classified/social-distancing-game/infection-hazard.md) $b\, \beta(\kappa(t))\, I(t)/N$. Distancing costs $\kappa$ per day, and the [value of the infected state](../../../../not-yet-classified/social-distancing-game/infected-value.md) is $V_I = V_R - c_I/g$ (with $c_I/0$ read as $0$). The [value of the susceptible state](../../../../not-yet-classified/social-distancing-game/susceptible-value.md) at time $t$ is
 
 $$V_S(t) = \int_t^\infty \exp\Big(-\int_t^s b\, \beta(\kappa(r))\, \frac{I(r)}{N}\, dr\Big) \Big(-\kappa(s) + b\, \beta(\kappa(s))\, \frac{I(s)}{N}\, V_I\Big)\, ds.$$
 
-An investment is *admissible* if it is almost everywhere measurable on $(0, \infty)$, nonnegative on $[0, \infty)$, and its expected cost is finite: $t \mapsto E(t)\, \kappa(t)$ is integrable on $(0, \infty)$, where $E(t) = \exp(-\int_0^t b\, \beta(\kappa(s))\, I(s)/N\, ds)$ is the probability of escaping infection up to time $t$. A *best response* to $I$ is an admissible investment whose value $V_S(0)$ is at least that of every admissible investment.
+An investment is [*admissible*](../../../../not-yet-classified/social-distancing-game/is-admissible-investment.md) if it is almost everywhere measurable on $(0, \infty)$, nonnegative on $[0, \infty)$, and its expected cost is finite: $t \mapsto E(t)\, \kappa(t)$ is integrable on $(0, \infty)$, where $E(t) = \exp(-\int_0^t b\, \beta(\kappa(s))\, I(s)/N\, ds)$ is the [probability of escaping infection](../../../../not-yet-classified/social-distancing-game/escape-prob.md) up to time $t$. A [*best response*](../../../../not-yet-classified/social-distancing-game/is-best-investment.md) to $I$ is an admissible investment whose value $V_S(0)$ is at least that of every admissible investment.
 
-**Proposition (pointwise best response, necessary condition).** If $\kappa$ is a best response to $I$, then at almost every time $t > 0$, $\kappa(t)$ minimizes the instantaneous expected loss
+**Proposition (pointwise best response, necessary condition).** If $\kappa$ is a best response to $I$, then at almost every time $t > 0$, $\kappa(t)$ minimizes the [instantaneous expected loss](../../../../not-yet-classified/social-distancing-game/distancing-loss.md)
 
 $$k + \beta(k)\, \Delta(t), \qquad \Delta(t) = b\, \frac{I(t)}{N}\, \big(V_S(t) - V_I\big),$$
 
-over $k \ge 0$ (the maximum principle, Eq. (13) of the source).
+over $k \ge 0$, where $\Delta(t)$ is the [value at stake](../../../../not-yet-classified/social-distancing-game/value-at-stake.md) (the maximum principle, Eq. (13) of the source).
 
 ## Related topics
 
