@@ -6,7 +6,7 @@ Let $\delta\in(0,1/4)$, let $t=N^{-1/4+\delta}$, let $H_t$ solve that flow from 
 
 $$\sup_{I\subset[\![1,N]\!],\,|I|=m,\,|\mathbf q|=1}\bigl|\mathbb E\,P\bigl((N\langle\mathbf q,\mathbf u_k(t)\rangle^2)_{k\in I}\bigr)-\mathbb E\,P\bigl((\mathscr N_j^2)_{j=1}^m\bigr)\bigr|\le CN^{\varepsilon-2\delta},$$
 
-with $C$ depending only on $P$, $\varepsilon$, $\delta$ and the constants of the ensemble, and not on $t$.
+the $\mathscr N_j$ being independent standard Gaussians, where $C$ depends on $P$, $\varepsilon$ and $\delta$ but not on $\mathbf q$.
 
 the $\mathscr N_j$ being independent standard Gaussians.
 
