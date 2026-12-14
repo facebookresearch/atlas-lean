@@ -9,7 +9,7 @@ with $a$ an affine variable, and specialize at $y=m$ only after saturation. Incl
 ## Depends on
 
 - [Finite critical value at infinity in a fixed direction](finite-critical-value-at-infinity.md)
-- [An absence certificate for boundary critical points of a smooth hypersurface](smooth-boundary-critical-ideal.md)
+- [A smooth critical point at infinity gives a nontrivial boundary zero](a-smooth-critical-point-at-infinity-gives-a-nontrivial-boundary-zero.md)
 
 ## Proof depends on
 
