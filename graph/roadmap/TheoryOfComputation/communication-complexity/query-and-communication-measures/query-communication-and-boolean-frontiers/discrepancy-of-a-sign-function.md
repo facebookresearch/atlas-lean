@@ -12,7 +12,7 @@ the maximum over rectangles $R$, and the *discrepancy* of $f$ is $\mathrm{disc}(
 
 ## Related topics
 
-- [Uniform Discrepancy](../uniform-discrepancy.md): the case of the uniform distribution.
+- [Uniform Discrepancy](../uniform-discrepancy.md): the absolute signed mass of one set of pairs under uniform inputs, for a single set rather than the maximum over rectangles.
 
 ## Sources
 
