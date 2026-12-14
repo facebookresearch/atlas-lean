@@ -7,9 +7,10 @@ Let $P$ be a finite set of points in $\mathbb{RP}^2$, not all on a single projec
 - [The residence and neighbours of a point](kelly-moser-residence-and-neighbours.md)
 - [Near-pencils of projective lines](kelly-moser-near-pencil.md)
 
-## Expansion
+## Proof depends on
 
-Link the arrangement fact used in Theorem 2.2: two neighbours imply that the connecting lines avoiding $p$ form a pencil, meaning that they all pass through one point $q$.
+- [Two boundary lines force a pencil](kelly-moser-two-boundary-lines-pencil.md): if $p$ has two neighbours, the connecting lines avoiding $p$ all pass through a common point $q$.
+- [A pencil of connecting lines avoiding a point forces a near-pencil](kelly-moser-pencil-avoiding-point-near-pencil.md).
 
 ## Sources
 
