@@ -4,7 +4,7 @@ Let $\mathrm{AF}$ be an [argumentation framework](abstract-argumentation-framewo
 
 ## Proof
 
-Let $E$ be a preferred extension. It is admissible, so $E \subseteq F_{\mathrm{AF}}(E)$. The set $F_{\mathrm{AF}}(E)$ is conflict-free, and by monotonicity $F_{\mathrm{AF}}(E) \subseteq F_{\mathrm{AF}}(F_{\mathrm{AF}}(E))$, so it is admissible; by maximality of $E$, $E = F_{\mathrm{AF}}(E)$, that is, $E$ is complete. In the Nixon diamond no argument is acceptable with respect to $\emptyset$, since each is attacked by an argument that $\emptyset$ does not attack, so $\emptyset$ is complete; but $\{A\}$ is admissible, so $\emptyset$ is not preferred.
+Let $E$ be a preferred extension. It is admissible, so $E \subseteq F_{\mathrm{AF}}(E)$. The set $F_{\mathrm{AF}}(E)$ is conflict-free: if $A, A' \in F_{\mathrm{AF}}(E)$ and $A$ attacks $A'$, then some $B \in E$ attacks $A$, so some $B' \in E$ attacks $B$, contradicting that $E$ is conflict-free. By monotonicity $F_{\mathrm{AF}}(E) \subseteq F_{\mathrm{AF}}(F_{\mathrm{AF}}(E))$, so it is admissible; by maximality of $E$, $E = F_{\mathrm{AF}}(E)$, that is, $E$ is complete. In the Nixon diamond no argument is acceptable with respect to $\emptyset$, since each is attacked by an argument that $\emptyset$ does not attack, so $\emptyset$ is complete; but $\{A\}$ is admissible, so $\emptyset$ is not preferred.
 
 ## Depends on
 

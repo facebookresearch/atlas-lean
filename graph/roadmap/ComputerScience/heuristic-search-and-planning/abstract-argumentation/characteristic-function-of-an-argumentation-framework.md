@@ -7,7 +7,7 @@ Let $\mathrm{AF}=(\mathrm{AR},\mathit{attacks})$ be an [argumentation framework]
 
 ## Proof
 
-If $S$ is conflict-free, then so is $F_{\mathrm{AF}}(S)$: if $A, A' \in F_{\mathrm{AF}}(S)$ and $A$ attacks $A'$, then some $B \in S$ attacks $A$, so some $B' \in S$ attacks $B$, contradicting that $S$ is conflict-free. Part 1 follows, since $S$ is admissible exactly when it is conflict-free and each member is acceptable with respect to $S$. For part 2, an argument acceptable with respect to $S$ is acceptable with respect to every superset of $S$. The set of subsets of $\mathrm{AR}$ is a complete lattice, so the least fixed point of a monotone map on it exists.
+Part 1 follows, since $S$ is admissible exactly when it is conflict-free and each member is acceptable with respect to $S$. For part 2, an argument acceptable with respect to $S$ is acceptable with respect to every superset of $S$. The set of subsets of $\mathrm{AR}$ is a complete lattice, so the least fixed point of a monotone map on it exists.
 
 ## Depends on
 

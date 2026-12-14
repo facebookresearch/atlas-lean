@@ -1,4 +1,4 @@
-# The characteristic function of a finitary argumentation framework is continuous
+# The characteristic function of a finitary argumentation framework is $\omega$-continuous
 
 Let $\mathrm{AF}$ be a *finitary* [argumentation framework](abstract-argumentation-framework.md), that is, one in which each argument is attacked by only finitely many arguments. Then its [characteristic function](characteristic-function-of-an-argumentation-framework.md) $F_{\mathrm{AF}}$ is $\omega$-continuous: for every increasing sequence $S_0 \subseteq S_1 \subseteq \cdots$ of sets of arguments, $F_{\mathrm{AF}}\bigl(\bigcup_n S_n\bigr) = \bigcup_n F_{\mathrm{AF}}(S_n)$.
 
@@ -8,7 +8,7 @@ Monotonicity gives the inclusion $\supseteq$. If $A \in F_{\mathrm{AF}}(S)$ for 
 
 ## Remarks
 
-The source's claims beyond the statement above. On the hypothesis: "In general, FAF is not continuous, but if the argumentation framework is finitary then it is." (Section 2.2, before Definition 27.) "An example of a non-finitary argumentation framework is given in Appendix A." (Section 2.2, after Lemma 28.)
+The source's claims beyond the statement above. On the hypothesis: "In general, FAF is not continuous, but if the argumentation framework is finitary then it is." (Section 2.2, before Definition 27.)
 
 ## Depends on
 
