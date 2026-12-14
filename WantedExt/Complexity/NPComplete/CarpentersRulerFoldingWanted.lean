@@ -25,6 +25,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.CarpentersRulerFoldingDefs
+public import CSLibExt.Complexity.NPComplete.CarpentersRulerFoldingPartitionDecPolyManyOneRedCarpentersRulerFolding
 
 @[expose] public section
 
@@ -61,14 +62,5 @@ from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
 certificate checkable in polynomial time. -/
 public theorem_wanted carpentersRulerFolding_mem_NP :
     carpentersRulerFoldingDec ∈ Cslib.Complexity.NP
-
-/-- **PARTITION reduces to CARPENTER'S RULER FOLDING.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Hopcroft, Joseph and Whitesides (1985); Călinescu and
-Dumitrescu (2005). -/
-public theorem_wanted partitionDec_polyManyOneRed_carpentersRulerFolding :
-    Cslib.Complexity.PolyManyOneRed
-      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec carpentersRulerFoldingDec
 
 end MetaMathlibExt.Complexity.NPComplete.CarpentersRulerFolding
