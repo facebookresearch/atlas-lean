@@ -1,10 +1,10 @@
 # Hardness of a pseudorandom generator
 
-For integers $k, \ell \ge 1$, a function $G : \{0,1\}^k \to \{0,1\}^\ell$, a *generator* stretching seeds of length $k$ to strings of length $\ell$, has *hardness* $H(G)$ the least $s$ for which some Boolean circuit $C$ on $\ell$ inputs of size at most $s$ satisfies
+For integers $\ell > k \ge 1$, a function $G : \{0,1\}^k \to \{0,1\}^\ell$, a *generator* stretching seeds of length $k$ to strings of length $\ell$, has *hardness* $H(G)$ the least $s$ for which some De Morgan circuit $C$ on $\ell$ inputs of size at most $s$ satisfies
 
 $$\Bigl|\Pr_{x \in \{0,1\}^k}[C(G(x)) = 1] - \Pr_{y \in \{0,1\}^\ell}[C(y) = 1]\Bigr| \ge \frac{1}{s},$$
 
-with $x$ and $y$ uniform: no circuit of size $s < H(G)$ has advantage $1/s$ or more. A family $G_k : \{0,1\}^k \to \{0,1\}^{2k}$ is *strong* if $H(G_k) > 2^{k^{\Omega(1)}}$.
+with $x$ and $y$ uniform: no circuit of size $s < H(G)$ has advantage $1/s$ or more. Since $\ell > k$, $H(G)$ is always defined: the circuit deciding membership in the image of $G$ has advantage at least $1 - 2^{k - \ell} \ge 1/2$. A family $G_k : \{0,1\}^k \to \{0,1\}^{2k}$ is *strong* if there is $\delta > 0$ with $H(G_k) > 2^{k^\delta}$ for all sufficiently large $k$.
 
 ## Depends on
 

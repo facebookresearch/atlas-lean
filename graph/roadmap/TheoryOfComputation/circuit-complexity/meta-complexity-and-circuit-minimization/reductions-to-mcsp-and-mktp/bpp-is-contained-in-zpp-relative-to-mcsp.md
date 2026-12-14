@@ -22,6 +22,12 @@ The source's claims beyond the statement above. Kabanets and Cai write: "We shou
 - [Pseudorandom generator built from a given hard truth table](pseudorandom-generator-from-a-hard-truth-table.md)
 - [P is contained in P/poly](../../../complexity-classes/time-and-space-complexity-classes/p-is-contained-in-p-poly.md)
 
+## Expansion
+
+Known unstated prerequisites needed before this node is ready for formalization:
+
+- A definition of ZPP relative to an oracle (zero-error probabilistic polynomial-time oracle machines, or $\mathrm{RP}^O \cap \mathrm{coRP}^O$): no page defines it, and [Polynomial time with an oracle](../../../complexity-classes/time-and-space-complexity-classes/pwith-oracle.md) gives only the deterministic query model.
+
 ## Sources
 
-- Valentine Kabanets, Jin-Yi Cai, "Circuit Minimization Problem", *Proceedings of the 32nd Annual ACM Symposium on Theory of Computing (STOC)*, 2000, https://doi.org/10.1145/335305.335314; read in the full version dated 15 November 1999, ECCC TR99-045, <https://eccc.weizmann.ac.il/report/1999/045/>, whose numbering the locators follow: Section 2.5, Theorem 12 and its proof, which guesses a truth table on $O(\log n)$ variables of circuit complexity $n^{\Omega(1)}$, rejects easy ones with the MCSP oracle and applies Theorem 5, and Corollary 13.
+- Valentine Kabanets, Jin-Yi Cai, "Circuit Minimization Problem", *Proceedings of the 32nd Annual ACM Symposium on Theory of Computing (STOC)*, 2000, https://doi.org/10.1145/335305.335314; read in the full version dated 15 November 1999, ECCC TR99-045, <https://eccc.weizmann.ac.il/report/1999/045/>, whose numbering the locators follow: Section 2.5, Theorem 12 and Corollary 13.
