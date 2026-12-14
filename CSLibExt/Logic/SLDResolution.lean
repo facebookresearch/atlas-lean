@@ -153,4 +153,27 @@ def computedInstance {L : FirstOrder.Language.{u, v}} (Q₀ : Query L) (d : List
     Query L :=
   Q₀.map fun a ↦ a.subst (composedSubstitution d)
 
+/-- **The computed answer substitution.** The composition restricted exactly to variables of the
+initial query. -/
+def computedAnswer {L : FirstOrder.Language.{u, v}} (Q₀ : Query L) (d : List (Step L)) :
+    (↑(queryVars Q₀)) → L.Term ℕ :=
+  fun x ↦ composedSubstitution d x.val
+
+/-- **Selection rules.** A selection rule chooses, for every SLD derivation of `Q₀` from `P` whose
+last query is nonempty, a position in that last query; it may depend on the whole derivation. -/
+abbrev SelectionRule {L : FirstOrder.Language.{u, v}} (P : Set (Clause L)) (Q₀ : Query L) :=
+  ∀ (d : List (Step L)), Derivation P Q₀ d →
+    terminal Q₀ d ≠ [] → Fin (terminal Q₀ d).length
+
+/-- Every step selects the occurrence prescribed by the rule on the preceding derivation.
+
+Source: H. Strass (based on M. Thielscher's slides), *SLD Resolution*, Lecture 3 of
+*Foundations of Logic Programming*, TU Dresden, 2026, selection rules and derivations via a
+selection rule, slide 31, https://iccl.inf.tu-dresden.de/w/images/b/b2/FLP2026-03.pdf. -/
+def Via {L : FirstOrder.Language.{u, v}} (P : Set (Clause L)) (Q₀ : Query L)
+    (R : SelectionRule P Q₀) (d : List (Step L)) : Prop :=
+  ∀ (i : Fin d.length) (hp : Derivation P Q₀ (d.take i.val))
+    (hne : terminal Q₀ (d.take i.val) ≠ []),
+    (R (d.take i.val) hp hne).val = d[i].selected.val
+
 end Cslib.LogicProgramming.SLD

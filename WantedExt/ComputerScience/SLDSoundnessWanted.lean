@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Languages.LogicProgramming.LeastHerbrandModel
+public import CSLibExt.Logic.SLDSemantics
 public import WantedExt.ComputerScience.SLDResolutionWanted
 public import Mathlib.ModelTheory.Semantics
 public import Mathlib.ModelTheory.Syntax
@@ -26,17 +26,6 @@ program, and every ground atom with an SLD refutation lies in the least Herbrand
 namespace Cslib.LogicProgramming.SLD
 
 universe u v w
-
-def atomFormula {L : FirstOrder.Language.{u, v}} (a : Atom L) : L.Formula ℕ :=
-  a.predicate.formula a.args
-
-def clauseFormula {L : FirstOrder.Language.{u, v}} (c : Clause L) : L.Formula ℕ :=
-  (c.2.map atomFormula).foldr FirstOrder.Language.BoundedFormula.imp (atomFormula c.1)
-
-def groundInstances {L : FirstOrder.Language.{u, v}} (P : Set (Clause L)) :
-    Set (DefiniteClause (Atom L)) :=
-  {c | ∃ cl ∈ P, ∃ σ : Substitution L, (∀ x, (σ x).varFinset = ∅) ∧
-    c.head = cl.1.subst σ ∧ c.body = cl.2.map fun a ↦ a.subst σ}
 
 /-- **Soundness of SLD resolution.** If a definite program `P` has an SLD refutation of the goal
 `← Q₀` with computed instance `Q₀θ`, then every atom of `Q₀θ` is a logical consequence of `P`:
