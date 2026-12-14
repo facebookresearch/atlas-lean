@@ -1,4 +1,4 @@
-# Infinite Hilbert90 Cohomology
+# Hilbert's Theorem 90 in continuous cohomology
 
 - [Units Cont Representation](units-cont-representation.md)
 - [Units Top Rep](units-top-rep.md)

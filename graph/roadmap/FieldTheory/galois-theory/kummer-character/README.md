@@ -1,4 +1,4 @@
-# Kummer Character
+# Kummer characters of intermediate fields
 
 - [Kummer root](kummer-root.md)
 - [The Kummer root is a `p`-th root](kummer-root-pow.md)
