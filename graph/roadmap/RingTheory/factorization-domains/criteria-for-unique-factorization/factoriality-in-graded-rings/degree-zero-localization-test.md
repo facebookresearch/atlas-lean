@@ -6,7 +6,7 @@ A **$K$-prime** is a homogeneous nonunit $p\ne0$ such that, whenever $g,h$ are h
 
 Suppose $R=A[f_1,\ldots,f_m]$ with each algebra generator $f_i$ a $K$-prime. Let $S$ consist of products of the $f_i$, allowing repetitions and the empty product. In the localization, a nonzero homogeneous fraction $r/s$ has degree $\deg(r)-\deg(s)$. Thus $(S^{-1}R)_0$ consists of fractions admitting a numerator of the same degree as the denominator, together with zero.
 
-**Bechtold, Theorem 1.1.** The zero component $(S^{-1}R)_0$ is a unique factorization domain exactly when $R$ is factorially $K$-graded. The two factorization tests take place in different rings: ordinary factorization is required only in the degree-zero subring *after* localization, and $K$-primality in $R$ tests only homogeneous products.
+**Bechtold, Theorem 1.1.** Factoriality with respect to the $K$-grading of $R$ is equivalent to the ordinary UFD property of $(S^{-1}R)_0$. The two factorization tests take place in different rings: ordinary factorization is required only in the degree-zero subring *after* localization, and $K$-primality in $R$ tests only homogeneous products.
 
 ## Depends on
 
