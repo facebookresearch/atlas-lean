@@ -73,47 +73,76 @@ namespace Domains.Economics.StochasticChoice
 
 variable {S : Type*} [DecidableEq S]
 
-/-- **Random choice rules.** On a set $S$ of options, a random choice rule assigns to every
-nonempty finite menu $A \subseteq S$ and every finite set $B \subseteq S$ a number
-$\rho(B, A) \in [0, 1]$, the probability of choosing an option of $B$ from $A$, additive in $B$
-over disjoint sets and with $\rho(A, A) = 1$. Here `ρ B A` is defined for all finite sets, and
-only its values at nonempty menus `A` are constrained. -/
+/-- **Random choice rules.** Let $S$ be a set of options with decidable equality, and let $\rho$
+assign a real number $\rho(B, A)$ to every pair of finite sets $B, A \subseteq S$. Then $\rho$ is a
+random choice rule if for every nonempty finite set $A \subseteq S$:
+$0 \le \rho(B, A) \le 1$ for every finite set $B \subseteq S$;
+$\rho(B \cup C, A) = \rho(B, A) + \rho(C, A)$ for all disjoint finite sets $B, C \subseteq S$; and
+$\rho(A, A) = 1$. The number $\rho(B, A)$ is read as the probability of choosing an option of $B$
+from the menu $A$. Nothing is required of the values $\rho(B, \emptyset)$.
+
+Source: [F. Gul, P. Natenzon and W. Pesendorfer, *Random choice as behavioral optimization*
+(§2, the definition of a random choice rule and (rcr))][gul2014random], stated there for any
+proper collection of sets, with $\rho$ defined only at nonempty menus $A$; here for the finite
+subsets of $S$. -/
 structure IsRandomChoiceRule (ρ : Finset S → Finset S → ℝ) : Prop where
   nonneg : ∀ B A : Finset S, A.Nonempty → 0 ≤ ρ B A
   le_one : ∀ B A : Finset S, A.Nonempty → ρ B A ≤ 1
   add : ∀ B C A : Finset S, A.Nonempty → Disjoint B C → ρ (B ∪ C) A = ρ B A + ρ C A
   self : ∀ A : Finset S, A.Nonempty → ρ A A = 1
 
-/-- **Independence of a random choice rule.** A real function $\rho$ of pairs of finite subsets
-of a set $S$, such as a random choice rule, satisfies independence if for all finite sets
-$A, B \subseteq S$ and nonempty finite sets $C, D \subseteq S$ with
+/-- **Independence of a random choice rule.** Let $S$ be a set of options with decidable
+equality, and let $\rho$ assign a real number $\rho(B, A)$ to every pair of finite sets
+$B, A \subseteq S$. Then $\rho$ satisfies independence if for all finite sets $A, B \subseteq S$,
+possibly empty, and all nonempty finite sets $C, D \subseteq S$ with
 $(A \cup B) \cap (C \cup D) = \emptyset$, the inequality $\rho(A, A \cup C) \ge \rho(B, B \cup C)$
-implies $\rho(A, A \cup D) \ge \rho(B, B \cup D)$. -/
+implies $\rho(A, A \cup D) \ge \rho(B, B \cup D)$.
+
+Source: [F. Gul, P. Natenzon and W. Pesendorfer, *Random choice as behavioral optimization*
+(§2, Independence)][gul2014random], stated there for random choice rules on any proper
+collection of sets; here for the finite subsets of $S$ and every such $\rho$. -/
 def SatisfiesIndependence (ρ : Finset S → Finset S → ℝ) : Prop :=
   ∀ A B C D : Finset S, C.Nonempty → D.Nonempty → Disjoint (A ∪ B) (C ∪ D) →
     ρ B (B ∪ C) ≤ ρ A (A ∪ C) → ρ B (B ∪ D) ≤ ρ A (A ∪ D)
 
-/-- **Rich random choice rules.** A real function $\rho$ of pairs of finite subsets of a set $S$,
-such as a random choice rule, is rich if for every nonempty finite set $A \subseteq S$, every
-finite set $C \subseteq S$ and every $\delta \in (0, 1)$ there is a finite set $B \subseteq S$
-disjoint from $C$ with $\rho(A, A \cup B) = \delta$. -/
+/-- **Rich random choice rules.** Let $S$ be a set of options with decidable equality, and let
+$\rho$ assign a real number $\rho(B, A)$ to every pair of finite sets $B, A \subseteq S$. Then
+$\rho$ is rich if for every nonempty finite set $A \subseteq S$, every finite set $C \subseteq S$
+and every real number $\delta$ with $0 < \delta < 1$, there is a finite set $B \subseteq S$ with
+$B \cap C = \emptyset$ and $\rho(A, A \cup B) = \delta$; the set $B$ may meet $A$.
+
+Source: [F. Gul, P. Natenzon and W. Pesendorfer, *Random choice as behavioral optimization*
+(§2, Richness)][gul2014random], stated there for random choice rules on any proper
+collection of sets; here for the finite subsets of $S$ and every such $\rho$. -/
 def IsRich (ρ : Finset S → Finset S → ℝ) : Prop :=
   ∀ A C : Finset S, A.Nonempty → ∀ δ : ℝ, 0 < δ → δ < 1 →
     ∃ B : Finset S, Disjoint B C ∧ ρ A (A ∪ B) = δ
 
 omit [DecidableEq S] in
-/-- **Values representing a random choice rule.** A function $v : S \to \mathbb{R}$ represents a
-real function $\rho$ of pairs of finite subsets of $S$, such as a random choice rule, if
-$\rho(\{s\}, A) = v(s) / \sum_{t \in A} v(t)$ for every finite set $A \subseteq S$ and every
-$s \in A$. -/
+/-- **Values representing a random choice rule.** Let $S$ be a set of options, let $\rho$ assign
+a real number $\rho(B, A)$ to every pair of finite sets $B, A \subseteq S$, and let
+$v : S \to \mathbb{R}$. Then $v$ represents $\rho$ if $\rho(\{s\}, A) = v(s) / \sum_{t \in A} v(t)$
+for every finite set $A \subseteq S$ and every $s \in A$, where a quotient by $0$ is $0$.
+
+Source: [F. Gul, P. Natenzon and W. Pesendorfer, *Random choice as behavioral optimization*
+(§2, the equation of a Luce rule and the definition of a Luce value representing a
+rule)][gul2014random], stated there for random choice rules and positive values $v$; for other
+$\rho$ and $v$ the definition is derived here. -/
 def LuceRepresents (v : S → ℝ) (ρ : Finset S → Finset S → ℝ) : Prop :=
   ∀ (A : Finset S) (s : S), s ∈ A → ρ {s} A = v s / ∑ t ∈ A, v t
 
 omit [DecidableEq S] in
-/-- **Luce rules.** A real function $\rho$ of pairs of finite subsets of a set $S$, such as a
-random choice rule, is a Luce rule if some function $v : S \to (0, \infty)$ represents it:
+/-- **Luce rules.** Let $S$ be a set of options, and let $\rho$ assign a real number
+$\rho(B, A)$ to every pair of finite sets $B, A \subseteq S$. Then $\rho$ is a Luce rule if there
+is a function $v : S \to \mathbb{R}$ with $v(s) > 0$ for every $s \in S$ such that
 $\rho(\{s\}, A) = v(s) / \sum_{t \in A} v(t)$ for every finite set $A \subseteq S$ and every
-$s \in A$. -/
+$s \in A$. If $S$ is empty, every such $\rho$ is a Luce rule.
+
+Source: [F. Gul, P. Natenzon and W. Pesendorfer, *Random choice as behavioral optimization*
+(§2, Luce values and Luce rules)][gul2014random], stated there for random choice rules on
+any proper collection of sets, with a positive, countably additive Luce value, which on finite
+sets is the sum of its values $v(s)$ on single options; here for the finite subsets of $S$ and
+every such $\rho$. -/
 def IsLuceRule (ρ : Finset S → Finset S → ℝ) : Prop :=
   ∃ v : S → ℝ, (∀ s, 0 < v s) ∧ LuceRepresents v ρ
 
@@ -889,15 +918,30 @@ private theorem isLuceRule_of_hyps (h : Hyps ρ) : IsLuceRule ρ := by
 
 end Proof
 
-/-- **Under richness, independence characterizes the Luce rule.** Let $S$ be a set of options.
-A rich random choice rule $\rho$ on the finite menus of $S$ satisfies independence if and only if
-it is a Luce rule. Moreover, if a function $v : S \to (0, \infty)$ represents a real function
-$\rho$ of pairs of finite subsets of $S$, such as a random choice rule, then a function
-$\hat v : S \to (0, \infty)$ represents $\rho$ if and only if $\hat v = \alpha v$ for some
-$\alpha > 0$.
+/-- **Under richness, independence characterizes the Luce rule.** Let $S$ be a set of options
+with decidable equality, and let $\rho$ assign a real number $\rho(B, A)$ to every pair of finite
+sets $B, A \subseteq S$. Suppose that $\rho$ is a random choice rule: for every nonempty finite set
+$A \subseteq S$, $0 \le \rho(B, A) \le 1$ for every finite set $B \subseteq S$,
+$\rho(B \cup C, A) = \rho(B, A) + \rho(C, A)$ for all disjoint finite sets $B, C \subseteq S$, and
+$\rho(A, A) = 1$. Suppose also that $\rho$ is rich: for every nonempty finite set $A \subseteq S$,
+every finite set $C \subseteq S$ and every real number $\delta$ with $0 < \delta < 1$, there is a
+finite set $B \subseteq S$ with $B \cap C = \emptyset$ and $\rho(A, A \cup B) = \delta$. Then
+$\rho$ satisfies independence, that is, for all finite sets $A, B \subseteq S$ and all nonempty
+finite sets $C, D \subseteq S$ with $(A \cup B) \cap (C \cup D) = \emptyset$ the inequality
+$\rho(A, A \cup C) \ge \rho(B, B \cup C)$ implies $\rho(A, A \cup D) \ge \rho(B, B \cup D)$, if and
+only if $\rho$ is a Luce rule, that is, there is a function $v : S \to \mathbb{R}$ with $v(s) > 0$
+for every $s \in S$ and $\rho(\{s\}, A) = v(s) / \sum_{t \in A} v(t)$ for every finite set
+$A \subseteq S$ and every $s \in A$.
+
+Moreover, let $\rho$ assign a real number to every pair of finite subsets of $S$, whether or not
+it is a random choice rule, and let $v, \hat v : S \to \mathbb{R}$ take positive values. If $v$
+represents $\rho$, that is, $\rho(\{s\}, A) = v(s) / \sum_{t \in A} v(t)$ for every finite set
+$A \subseteq S$ and every $s \in A$, then $\hat v$ represents $\rho$ if and only if
+$\hat v = \alpha v$ for some real number $\alpha > 0$.
 
 Source: [F. Gul, P. Natenzon and W. Pesendorfer, *Random choice as behavioral optimization*
-(§2, Theorem 1 and the remark after it)][gul2014random], for the finite subsets of $S$. -/
+(§2, Theorem 1 and the remark after it)][gul2014random], stated there for random choice
+rules on any proper collection of sets; here for the finite subsets of $S$. -/
 theorem satisfiesIndependence_iff_isLuceRule :
     (∀ ρ : Finset S → Finset S → ℝ, IsRandomChoiceRule ρ → IsRich ρ →
       (SatisfiesIndependence ρ ↔ IsLuceRule ρ)) ∧
