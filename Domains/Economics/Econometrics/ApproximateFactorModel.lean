@@ -137,14 +137,6 @@ theorem dataMatrix_eq (lam : Fin N → EuclideanSpace ℝ (Fin r))
 
 /-! ### The principal components estimator -/
 
-/-- `X Xᵀ` is Hermitian, which is what the eigenvector frame of its leading eigenvalues needs.
-
-Source: derived here. -/
-theorem isHermitian_mul_transpose_self (X : Matrix (Fin T) (Fin N) ℝ) :
-    (X * Xᵀ).IsHermitian := by
-  simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
-    Matrix.isHermitian_mul_conjTranspose_self X
-
 /-- The estimated factors `F̃`: `√T` times orthonormal eigenvectors of `X Xᵀ` for its `r`
 largest eigenvalues, as the `T × r` matrix whose `j`-th column is `√T • v j`. The eigenvectors
 are `Matrix.IsHermitian.leadingFrame`, which orders them by nonincreasing eigenvalue with
@@ -158,7 +150,7 @@ Source: [J. Bai, *Inferential Theory for Factor Models of Large Dimensions* (§2
 defining the principal components estimator)][bai2003inferential]. -/
 noncomputable def pcFactors (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) :
     Matrix (Fin T) (Fin r) ℝ :=
-  Real.sqrt (T : ℝ) • (isHermitian_mul_transpose_self X).leadingFrame hrT
+  Real.sqrt (T : ℝ) • (Matrix.isHermitian_mul_conjTranspose_self X).leadingFrame hrT
 
 /-- The estimated loadings `Λ̃`, the `N × r` matrix with `Λ̃ᵀ = F̃ᵀ X / T`.
 
@@ -181,11 +173,12 @@ decreasing order.
 
 Source: [J. Bai, *Inferential Theory for Factor Models of Large Dimensions* (§2, the paragraph
 defining the principal components estimator)][bai2003inferential]. -/
-noncomputable def eigenvalueMatrix (N : ℕ) (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) :
+noncomputable def eigenvalueMatrix (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) :
     Matrix (Fin r) (Fin r) ℝ :=
   Matrix.diagonal fun j => ((N : ℝ) * (T : ℝ))⁻¹ *
     LinearMap.IsSymmetric.eigenvalues
-      (Matrix.isSymmetric_toEuclideanLin_iff.mpr (isHermitian_mul_transpose_self X))
+      (Matrix.isSymmetric_toEuclideanLin_iff.mpr
+        (Matrix.isHermitian_mul_conjTranspose_self X))
       finrank_euclideanSpace_fin (Fin.castLE hrT j)
 
 /-- The estimated factors are normalized as the source's least-squares problem requires:
@@ -202,15 +195,24 @@ theorem pcFactors_transpose_mul_self (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r �
 `V_NT` carries: `X Xᵀ F̃ = F̃ (N T • V_NT)`.
 
 Source: derived here. -/
-theorem mul_pcFactors (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T)
-    (hNT : (N : ℝ) * (T : ℝ) ≠ 0) :
+theorem mul_pcFactors (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) :
     X * Xᵀ * pcFactors X hrT =
-      pcFactors X hrT * (((N : ℝ) * (T : ℝ)) • eigenvalueMatrix N X hrT) := by
-  rw [pcFactors, Matrix.mul_smul, Matrix.IsHermitian.mul_leadingFrame, Matrix.smul_mul,
-    eigenvalueMatrix, ← Matrix.diagonal_smul]
-  congr 3
-  funext j
-  rw [Pi.smul_apply, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hNT, one_mul]
+      pcFactors X hrT * (((N : ℝ) * (T : ℝ)) • eigenvalueMatrix X hrT) := by
+  by_cases hNT : (N : ℝ) * (T : ℝ) = 0
+  · rcases mul_eq_zero.mp hNT with hN | hT
+    · have hN0 : N = 0 := by exact_mod_cast hN
+      subst hN0
+      have hX : X * Xᵀ = 0 := by ext i j; simp [Matrix.mul_apply]
+      rw [hX, hNT, zero_smul, Matrix.zero_mul, Matrix.mul_zero]
+    · have hT0 : T = 0 := by exact_mod_cast hT
+      subst hT0
+      exact Subsingleton.elim _ _
+  · have hXh : X * Xᵀ = X * Xᴴ := by rw [Matrix.conjTranspose_eq_transpose_of_trivial]
+    rw [hXh, pcFactors, Matrix.mul_smul, Matrix.IsHermitian.mul_leadingFrame, Matrix.smul_mul,
+      eigenvalueMatrix, ← Matrix.diagonal_smul]
+    congr 3
+    funext j
+    rw [Pi.smul_apply, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hNT, one_mul]
 
 /-! ### A path of sample sizes -/
 

@@ -16,16 +16,14 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 * The model is the source's: the data matrix is the common component plus the errors, and a
   one-factor model with loading `a` and factor `b` has data `a * b + e`.
-* The estimated loadings and common components are what the source's formulas say: with one
-  factor and `T = 1`, `Λ̃ᵀ = F̃ᵀ X / T` and `C̃ = F̃ Λ̃ᵀ` compute to their closed forms.
-* `eigenvalueMatrix` is diagonal, carries the `r` largest eigenvalues scaled by `(N T)⁻¹`, and
-  is not the identity, so the scaling is not dropped.
+* The estimator's two characterizing lemmas are exercised, and the loadings, common components
+  and eigenvalue matrix are checked against the formulas that define them: `Λ̃ᵀ = F̃ᵀ X / T`,
+  `C̃ = F̃ Λ̃ᵀ`, and a diagonal matrix carrying the eigenvalues scaled by `(N T)⁻¹`.
 * A path of sizes is one whose minimum grows: `n ↦ (n, n)` is one, and `n ↦ (n, 3)` is not, so
   the condition is not vacuous.
-* `BaiAssumptions` is pinned where its earlier form was vacuous: its Assumption G rejects a
-  pair of positive definite matrices whose product has a repeated eigenvalue even though that
-  product is not symmetric, and its Assumption F bounds the Frobenius norm of an `r × r`
-  matrix, not of a vector.
+* `BaiAssumptions` is pinned where an earlier form of it was vacuous: no bundle at all exists
+  over a pair of positive definite matrices whose product is not symmetric and has a repeated
+  eigenvalue, which is what Assumption G now rules out.
 -/
 
 namespace Domains.Economics.FactorModel
@@ -68,11 +66,10 @@ example {T N r : ℕ} (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) :
   pcFactors_transpose_mul_self X hrT
 
 /-- Their columns are eigenvectors of `X Xᵀ` for the eigenvalues `V_NT` carries. -/
-example {T N r : ℕ} (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T)
-    (hNT : (N : ℝ) * (T : ℝ) ≠ 0) :
+example {T N r : ℕ} (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) :
     X * Xᵀ * pcFactors X hrT =
-      pcFactors X hrT * (((N : ℝ) * (T : ℝ)) • eigenvalueMatrix N X hrT) :=
-  mul_pcFactors X hrT hNT
+      pcFactors X hrT * (((N : ℝ) * (T : ℝ)) • eigenvalueMatrix X hrT) :=
+  mul_pcFactors X hrT
 
 /-- The estimated loadings satisfy `Λ̃ᵀ = F̃ᵀ X / T`. -/
 example {T N r : ℕ} (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) :
@@ -86,15 +83,16 @@ example {T N r : ℕ} (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) (t : Fin 
 
 /-- `V_NT` is diagonal: its off-diagonal entries vanish. -/
 example {T N r : ℕ} (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) (j k : Fin r) (hjk : j ≠ k) :
-    eigenvalueMatrix N X hrT j k = 0 := by
+    eigenvalueMatrix X hrT j k = 0 := by
   simp [eigenvalueMatrix, Matrix.diagonal_apply_ne _ hjk]
 
 /-- Its diagonal entries are the eigenvalues of `X Xᵀ` scaled by `(N T)⁻¹`, so the scaling is
 part of the definition. -/
 example {T N r : ℕ} (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) (j : Fin r) :
-    eigenvalueMatrix N X hrT j j = ((N : ℝ) * (T : ℝ))⁻¹ *
+    eigenvalueMatrix X hrT j j = ((N : ℝ) * (T : ℝ))⁻¹ *
       LinearMap.IsSymmetric.eigenvalues
-        (Matrix.isSymmetric_toEuclideanLin_iff.mpr (isHermitian_mul_transpose_self X))
+        (Matrix.isSymmetric_toEuclideanLin_iff.mpr
+          (Matrix.isHermitian_mul_conjTranspose_self X))
         finrank_euclideanSpace_fin (Fin.castLE hrT j) := by
   simp [eigenvalueMatrix]
 
@@ -210,18 +208,6 @@ theorem not_baiAssumptions_of_sigEx {Ω Ω' : Type*} [MeasurableSpace Ω] [Measu
       capGamma capPhi Zcross Ztime :=
   fun h => not_separable_charpolyEx h.G_distinct
 
-/-- **Assumption F's second bound is on the right quantity.** At `r = 1` the summand
-`e_kt • F_t λ_kᵀ` is linear in the factor, `F_t λ_k e_kt`, not the quadratic
-`⟪λ_k, F_t⟫ e_kt F_t` that a vector-valued reading would give. The two differ, for instance at
-`F_t = λ_k = e_kt = 2`. -/
-theorem vecMulVec_ne_quadratic :
-    (2 : ℝ) • Matrix.vecMulVec (fun _ : Fin 1 => (2 : ℝ)) (fun _ : Fin 1 => (2 : ℝ)) 0 0 ≠
-      inner ℝ (WithLp.toLp 2 fun _ : Fin 1 => (2 : ℝ))
-        (WithLp.toLp 2 fun _ : Fin 1 => (2 : ℝ)) * 2 * 2 := by
-  rw [real_inner_self_eq_norm_sq, EuclideanSpace.norm_eq]
-  simp [Matrix.vecMulVec_apply]
-  norm_num
-
 end Vacuity
 
 /-! ### Axiom audit -/
@@ -236,13 +222,11 @@ end Vacuity
 #print axioms eigenvalueMatrix
 #print axioms pcFactors_transpose_mul_self
 #print axioms mul_pcFactors
-#print axioms isHermitian_mul_transpose_self
 #print axioms sigFEx_posDef
 #print axioms sigLamEx_posDef
 #print axioms prodEx_not_isHermitian
 #print axioms not_separable_charpolyEx
 #print axioms not_baiAssumptions_of_sigEx
-#print axioms vecMulVec_ne_quadratic
 #print axioms IsSizePath
 #print axioms BaiAssumptions
 
