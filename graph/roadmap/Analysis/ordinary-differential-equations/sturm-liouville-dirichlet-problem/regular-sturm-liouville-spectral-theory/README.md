@@ -5,6 +5,7 @@ The pages here define the regular Sturm–Liouville operator with separated boun
 - [Regular Sturm–Liouville equation](regular-equation.md)
 - [Regular Sturm–Liouville operator with separated boundary conditions](separated-boundary-operator.md)
 - [Entire dependence of the principal matrix on the spectral parameter](entire-principal-matrix.md)
+- [Annular conductivity tensors from two temperature modes](annular-conductivity-tensors-from-two-temperature-modes.md)
 - [Boundary Wronskian of a separated Sturm–Liouville problem](boundary-wronskian.md)
 - [Eigenvalues as zeros of the boundary Wronskian](zeros-of-the-boundary-wronskian.md)
 - [Green kernel of the regular Sturm–Liouville resolvent](green-kernel-resolvent.md)
