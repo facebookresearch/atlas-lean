@@ -50,9 +50,19 @@ SCOPED_IF = re.compile(r"\$\{\{ !cancelled\(\) && \(github\.event_name != 'pull_
 # one of these never lets one merge group's run cancel another's.
 PER_MERGE_GROUP = ("github.ref", "github.sha", "github.run_id",
                    "github.event.merge_group.head_ref", "github.event.merge_group.head_sha")
-# The runner of ci.yml's required jobs: the standard runner, for merge groups
-# as for pull requests, pushes and manual runs.
+# The runner of ci.yml's required jobs for a merge group, as for a pull
+# request: the standard runner. A job's `runs-on` may be an expression that
+# picks another runner for other events (main's pushes build on a larger one);
+# for a merge group it must resolve to this one.
 MERGE_GROUP_RUNNER = "ubuntu-24.04"
+# A `runs-on` expression, in the part of GitHub's expression syntax ci.yml
+# uses: string literals, `github.*` values, `==`, `!=`, `!`, `&&`, `||` and
+# parentheses. Anything else is not read, and fails the test.
+EXPRESSION = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
+TOKEN = re.compile(r"\s*(?:'((?:[^']|'')*)'|(github\.[a-z_]+(?:\.[a-z_]+)*)|(==|!=|&&|\|\||!|\(|\)))")
+# The context of a merge group's run: GitHub names its ref after the queue.
+MERGE_GROUP = {"github.event_name": "merge_group",
+               "github.ref": "refs/heads/gh-readonly-queue/main/pr-1-" + "0" * 40}
 
 
 def block(lines: list[str], key: str, indent: int) -> list[str] | None:
@@ -86,6 +96,87 @@ def value(lines: list[str], key: str, indent: int) -> str:
     return ""
 
 
+def evaluate(expression: str, context: dict[str, str]) -> object:
+    """`expression` evaluated as GitHub does: `&&` and `||` return one of their
+    operands, and `==` and `!=` compare strings ignoring case."""
+    tokens, rest = [], expression
+    while rest.strip():
+        match = TOKEN.match(rest)
+        if not match:
+            raise ValueError(f"unsupported expression: {expression}")
+        literal, name, operator = match.groups()
+        if literal is not None:
+            tokens.append(("value", literal.replace("''", "'")))
+        elif name is not None:
+            if name not in context:
+                raise ValueError(f"unknown context value {name} in: {expression}")
+            tokens.append(("value", context[name]))
+        else:
+            tokens.append(("op", operator))
+        rest = rest[match.end():]
+    position = 0
+
+    def peek() -> tuple[str, object] | None:
+        return tokens[position] if position < len(tokens) else None
+
+    def take(op: str) -> bool:
+        nonlocal position
+        if peek() == ("op", op):
+            position += 1
+            return True
+        return False
+
+    def primary() -> object:
+        nonlocal position
+        if take("("):
+            result = either()
+            if not take(")"):
+                raise ValueError(f"unbalanced parentheses in: {expression}")
+            return result
+        if take("!"):
+            return not primary()
+        token = peek()
+        if token is None or token[0] != "value":
+            raise ValueError(f"unsupported expression: {expression}")
+        position += 1
+        return token[1]
+
+    def comparison() -> object:
+        left = primary()
+        for op in ("==", "!="):
+            if take(op):
+                right = primary()
+                same = str(left).lower() == str(right).lower()
+                return same if op == "==" else not same
+        return left
+
+    def both() -> object:
+        result = comparison()
+        while take("&&"):
+            right = comparison()
+            result = right if result else result
+        return result
+
+    def either() -> object:
+        result = both()
+        while take("||"):
+            right = both()
+            result = result if result else right
+        return result
+
+    result = either()
+    if position != len(tokens):
+        raise ValueError(f"unsupported expression: {expression}")
+    return result
+
+
+def runner(text: str, context: dict[str, str]) -> str:
+    """The runner a `runs-on` value names in `context`: a label as it stands, an
+    expression evaluated."""
+    match = EXPRESSION.fullmatch(text)
+    return str(evaluate(match.group(1), context)) if match else text
+
+
 def workflow(name: str) -> list[str]:
     text = (WORKFLOWS / name).read_text(encoding="utf-8")
     return [line for line in text.splitlines() if not line.lstrip().startswith("#")]
@@ -115,7 +206,23 @@ class MergeQueueChecks(unittest.TestCase):
         for job in ("preflight", "graph", "build"):
             with self.subTest(job=job):
                 self.assertIn(check_name(job, ci[job]), REQUIRED)
-                self.assertEqual(value(ci[job], "runs-on", 4), MERGE_GROUP_RUNNER)
+                self.assertEqual(runner(value(ci[job], "runs-on", 4), MERGE_GROUP), MERGE_GROUP_RUNNER)
+
+    def test_a_runs_on_expression_is_read_for_a_merge_group(self):
+        push = {**MERGE_GROUP, "github.event_name": "push", "github.ref": "refs/heads/main"}
+        larger = ("${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') "
+                  "&& github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}")
+        self.assertEqual(runner(larger, MERGE_GROUP), MERGE_GROUP_RUNNER)
+        self.assertEqual(runner(larger, push), "16-core-ubuntu")
+        self.assertEqual(runner(MERGE_GROUP_RUNNER, MERGE_GROUP), MERGE_GROUP_RUNNER)
+        # A mistyped label on the merge group's side is caught ...
+        mistyped = "${{ github.event_name != 'merge_group' && 'ubuntu-24.04' || 'ubuntu-2404' }}"
+        self.assertNotEqual(runner(mistyped, MERGE_GROUP), MERGE_GROUP_RUNNER)
+        # ... and an expression the test cannot read fails it.
+        for unread in ("${{ fromJSON(vars.RUNNER) }}", "${{ github.event_name == }}",
+                       "${{ (github.ref }}"):
+            with self.subTest(expression=unread), self.assertRaises(ValueError):
+                runner(unread, MERGE_GROUP)
 
     def test_the_graph_job_runs_the_graph_check(self):
         # On the graph's folder of the commit checked out, graph/ or blueprint/ (scripts/graph/graph_folder.py).
