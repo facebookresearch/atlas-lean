@@ -14,6 +14,7 @@ module
 
 public import MathlibExt.Algebra.Homology.TensorSignsDownInt
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import Mathlib.CategoryTheory.Linear.Basic
 
 /-!
 # Untwisting the original vertical integer sign
