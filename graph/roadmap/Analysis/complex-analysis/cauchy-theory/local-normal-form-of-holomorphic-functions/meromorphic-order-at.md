@@ -5,11 +5,12 @@ Let $\mathbb{K}$ be a nontrivially normed field, $E$ a normed space over $\mathb
 $x$ is an element of $\mathbb{Z} \cup \{\infty\}$, defined as follows.
 
 - If $f$ is meromorphic at $x$, that is, $z \mapsto (z - x)^N f(z)$ is analytic at $x$ for some
-  natural number $N$, fix such an $N$. Let $a \in \mathbb{N} \cup \{\infty\}$ be the order of
-  vanishing at $x$ of the analytic function $h(z) = (z - x)^N f(z)$: $a = \infty$ if $h$ vanishes on
-  a neighbourhood of $x$, and otherwise $a$ is the natural number, which is unique, such that
-  $h(z) = (z - x)^a k(z)$ near $x$ for a function $k$ analytic at $x$ with $k(x) \ne 0$. Then
-  $\operatorname{ord}_x f = a - N$, where $\infty - N = \infty$.
+  natural number $N$, fix such an $N$; the value defined below does not depend on that choice.
+  Let $a \in \mathbb{N} \cup \{\infty\}$ be the order of vanishing at $x$ of the analytic function
+  $h(z) = (z - x)^N f(z)$: $a = \infty$ if $h$ vanishes on a neighbourhood of $x$, and otherwise
+  $a$ is the natural number, which is unique, such that $h(z) = (z - x)^a k(z)$ near $x$ for a
+  function $k$ analytic at $x$ with $k(x) \ne 0$. Then $\operatorname{ord}_x f = a - N$, where
+  $\infty - N = \infty$.
 - If $f$ is not meromorphic at $x$, then $\operatorname{ord}_x f = 0$ by convention.
 
 ## Sources
