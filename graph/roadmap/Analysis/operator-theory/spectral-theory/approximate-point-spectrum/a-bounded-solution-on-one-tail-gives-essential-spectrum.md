@@ -1,6 +1,6 @@
-# A bounded non-square-integrable solution on one tail detects essential spectrum
+# A non-square-integrable solution with bounded $u$ and $u'$ on one tail detects essential spectrum
 
-Let $q\in L^\infty(\mathbb R;\mathbb R)$. The operator $A=-d^2/dx^2+q$ on complex $L^2(\mathbb R)$ with domain $H^2(\mathbb R)$ is self-adjoint. Suppose $z\in\mathbb C$ and $-u''+qu=zu$ almost everywhere for a solution with $u,u'$ locally absolutely continuous. On one tail, either $(a,\infty)$ or $(-\infty,a)$, suppose that both $u$ and $u'$ are bounded but $\int |u|^2=\infty$ there. Then $z\in\sigma_{\rm ess}(A)$, where the essential spectrum omits isolated eigenvalues of finite multiplicity. No square integrability of the solution is required on the other tail.
+Let $q\in L^\infty(\mathbb R;\mathbb R)$. The operator $A=-d^2/dx^2+q$ on complex $L^2(\mathbb R)$ with domain $H^2(\mathbb R)$ is self-adjoint. Suppose $z\in\mathbb C$ and $-u''+qu=zu$ almost everywhere for a solution with $u,u'$ locally absolutely continuous. On one tail, either $(a,\infty)$ or $(-\infty,a)$, suppose that both $u$ and $u'$ are bounded but $\int |u|^2=\infty$ there. Then $z\in\sigma_{\rm ess}(A)$, where the essential spectrum is the spectrum with its isolated eigenvalues of finite multiplicity removed. No square integrability of the solution is required on the other tail.
 
 ## Depends on
 
@@ -19,4 +19,4 @@ Let $q\in L^\infty(\mathbb R;\mathbb R)$. The operator $A=-d^2/dx^2+q$ on comple
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=185), AMS Graduate Studies in Mathematics 157 (2014), §6.4. Self-adjointness for a bounded real potential and the one-tail criterion for membership in the essential spectrum are posed as an exercise in Problem 6.16, pp. 173–174; the hint calls for disjointly supported cutoffs. The essential spectrum and the singular Weyl criterion are given in (6.29)–(6.30) and Lemma 6.17, pp. 170–171. The proof above supplies the cutoff estimates and the needed direction of the criterion.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=185), AMS Graduate Studies in Mathematics 157 (2014), §6.4; for the solution-class convention, see §9.1, (9.1) and Theorem 9.1, pp. 217–218. Self-adjointness for a bounded real potential and the one-tail criterion for membership in the essential spectrum are posed as an exercise in Problem 6.16, pp. 173–174; the hint calls for disjointly supported cutoffs. The essential spectrum and the singular Weyl criterion are given in (6.29)–(6.30) and Lemma 6.17, pp. 170–171. The proof above supplies the cutoff estimates and the needed direction of the criterion.
