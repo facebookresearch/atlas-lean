@@ -142,13 +142,13 @@ noncomputable def meanDate (p : Lottery w b T) : ℝ :=
 /-- **Risk seeking over time lotteries (RSTL).** For every prize `x` and every time lottery `p`
 with prize `x` whose mean date `t̄` is a date, `δ_(x,t̄) ≾ p`.
 
-The source states RSTL for every time lottery, with `δ_(x,t̄)` the sure lottery at the mean date;
-that lottery is defined only when `t̄ ∈ T`, which can fail in discrete time, so the condition is
-asked for those time lotteries.
+The sure lottery `δ_(x,t̄)` is defined only when `t̄ ∈ T`, which can fail in discrete time; the
+source makes the same restriction: "For RSTL to apply, it must be that `∑_t p(x, t) t ∈ T`"
+(Appendix C.1, Step 1).
 
 Source: [P. DeJarnette, D. Dillenberger, D. Gottlieb and P. Ortoleva, *Time lotteries and
-stochastic impatience* (Section 2, pp. 4–5 of the accepted version, Definition
-1)][dejarnette2020time]; the restriction to `t̄ ∈ T` is the reading here. -/
+stochastic impatience* (Section 2, pp. 4–5 of the accepted version, Definition 1, and Appendix
+C.1, Step 1, p. 23)][dejarnette2020time]. -/
 def RiskSeekingOverTimeLotteries (R : Lottery w b T → Lottery w b T → Prop) : Prop :=
   ∀ (x : Set.Icc w b) (p : Lottery w b T), IsTimeLottery x p →
     ∀ h : meanDate p ∈ T, R p (sure x ⟨meanDate p, h⟩)
