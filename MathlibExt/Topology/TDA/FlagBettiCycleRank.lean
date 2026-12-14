@@ -276,7 +276,8 @@ private lemma row_basis {I J : Type*} [Finite I] [Fintype J] (B : Matrix I J ℚ
   rw [B.rank_eq_finrank_span_row, he, Set.image_eq_range, finrank_span_eq_card hb,
     ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
 
-/-- **A triangle-free spanning subgraph preserves or increases the first flag Betti number.**
+/-- **Every finite simple graph has a triangle-free spanning subgraph with no smaller first flag
+Betti number.**
 Every finite simple graph $G$ has a triangle-free subgraph $H$ on the same vertex set whose
 first rational flag Betti number is at least that of $G$. The number of edges removed can be
 taken to equal the rational rank of the matrix of triangle boundaries of $G$.
