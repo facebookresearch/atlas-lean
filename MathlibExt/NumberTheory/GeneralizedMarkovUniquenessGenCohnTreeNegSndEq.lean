@@ -22,11 +22,12 @@ For a middle Farey fraction strictly between zero and one, the upper-left entry 
 middle Cohn matrix at parameter $\ell=-k$ is a characteristic number. Its upper-right entry
 is the middle generalized Markov number $b$, and its trace fixes the lower-right entry as
 $(3+3k)b-u-k$. A joint tree invariant tracks the Farey interval and the Cohn endpoint bounds.
+Since a characteristic number is positive, the upper-left entry is positive (Lemma 4.4).
 
 ## References
 
 * Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-  Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 4.5.
+  Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemmas 4.4 and 4.5.
 -/
 
 namespace MetaMathlibExt
@@ -154,5 +155,19 @@ public theorem genCohnTree_neg_snd_eq (k : ℕ) (w : List Bool)
       exact_mod_cast hhalf
     · simpa only [hu] using hdiv
     · linarith
+
+/-- **Positive corner entry of the generalized Cohn tree for $\ell = -k$.** Let $k$ be a natural
+number and $w$ a path, and suppose that the middle fraction $n/d$ of the vertex of the Farey
+tree at $w$ satisfies $0 < n < d$. Then the $(1,1)$-entry of the middle matrix of the vertex of
+the $k$-generalized Cohn tree $\mathrm{GCT}(k, -k)$ at $w$ is positive.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 4.4. -/
+public theorem genCohnTree_neg_snd_entry_pos (k : ℕ) (w : List Bool)
+    (ht : 0 < (fareyTree w).2.1.1) (ht1 : (fareyTree w).2.1.1 < (fareyTree w).2.1.2) :
+    0 < (genCohnTree k (-k) w).2.1 0 0 := by
+  obtain ⟨u, hu, h00, -, -⟩ := genCohnTree_neg_snd_eq k w ht ht1
+  rw [h00]
+  exact_mod_cast hu.1
 
 end MetaMathlibExt

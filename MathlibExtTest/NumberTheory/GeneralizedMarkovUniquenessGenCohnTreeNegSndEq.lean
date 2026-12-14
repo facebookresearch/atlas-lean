@@ -14,12 +14,13 @@ import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnTreeNegSndEq
 # Tests for the negative-parameter Cohn matrix shape
 
 The characteristic numbers are recovered from the theorem on a classical left continuation
-and a positive-parameter right continuation, both with middle Farey fraction in $(0,1)$.
+and a positive-parameter right continuation, both with middle Farey fraction in $(0,1)$. A
+further example applies the positivity of the upper-left entry for $k = 2$.
 
 ## References
 
 * Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-  Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 4.5.
+  Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemmas 4.4 and 4.5.
 -/
 
 namespace MathlibExtTest.NumberTheory.GeneralizedMarkovUniquenessGenCohnTreeNegSndEq
@@ -43,5 +44,10 @@ example : IsGenMarkovCharNumber 13 217 3 67 := by
   subst u
   have ht : genMarkovTree 1 [false, true] = (13, 217, 3) := by decide
   simpa only [ht] using hc
+
+example : 0 < (genCohnTree 2 (-2) [false, true, false]).2.1 0 0 :=
+  genCohnTree_neg_snd_entry_pos 2 [false, true, false] (by decide) (by decide)
+
+#print axioms genCohnTree_neg_snd_entry_pos
 
 end MathlibExtTest.NumberTheory.GeneralizedMarkovUniquenessGenCohnTreeNegSndEq
