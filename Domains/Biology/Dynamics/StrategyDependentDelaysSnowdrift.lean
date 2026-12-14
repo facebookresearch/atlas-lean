@@ -30,7 +30,7 @@ of Snowdrift type, `a < c` and `d < b`, whose undelayed mixed equilibrium is
      `τ_C < τ_D`;
   2. for `τ_C > τ_D`, `F(1) > 0` exactly when `a < 1` and `u > u*`, where
      `u = (a / c)^{τ_C / (τ_C - τ_D)} ∈ (0, 1)` and `u* = a τ_C / W₀(a τ_C e^{τ_C})` with `W₀` the
-     principal branch of the Lambert function, so `F(1) < 0` when `a ≥ 1`; and `F` has a zero in
+     principal branch of the Lambert function, and `F(1) < 0` when `a ≥ 1`; and `F` has a zero in
      `(0, 1)` whenever `F(0)` and `F(1)` have opposite signs;
   3. if moreover `a < d < c`, `d < a < b`, `a = b` or `c = d`, then `F` is strictly decreasing on
      `[0, 1]` when `τ_C > τ_D` and strictly increasing when `τ_C < τ_D`, so there is at most one
@@ -217,17 +217,21 @@ dynamics has frequency $\bar x$ at every time $t \ge 0$. Then $0 < x^* < 1$, and
 
 Source: [J. Miękisz and M. Bodnar, *Evolution of populations with strategy-dependent time delays*
 (Appendix, §1: Proposition A.2, Theorem A.3 (A)(i) and its proof, Corollary A.4 (A)(i), Corollary
-A.5, Theorem A.6, Corollary A.7)][miekisz2021delays]. Proposition A.2 is stated there for a
-stationary frequency $\bar x \in (0, 1)$, with $\lambda(\bar x)$ its leading eigenvalue; item 1 is
-derived here for every $\bar x \in (0, 1)$. Theorem A.3 states item 2 with $c$ compared to a
-threshold, and its proof reduces $F(1)$ to $\tau_C^{-1} \log u + 1 - a / u$ with root $u^*$; the
-proof's last sentence writes $a > 1$ where the statement has $a < 1$. Corollary A.4 states
-$F(1) < 0$ for $a \ge 1$; Corollary A.5 states the zero for $F(0) < 0 < F(1)$ and for
-$F(1) < 0 < F(0)$. Theorem A.6 states that $F$ is monotonic, decreasing for $\tau_C > \tau_D$ and
-increasing for $\tau_C < \tau_D$, when $a < d < c$ or $d < a < b$, and Corollary A.7 that $F$ is
-monotonic with at most one zero in $[0, 1]$ when $a = b$ or $c = d$. The bounds on $x^*$ and $u$,
-the strict monotonicity, its direction when $a = b$ or $c = d$, and the count of stationary
-frequencies are derived here. -/
+A.5, Theorem A.6, Corollary A.7, Remark A.8)][miekisz2021delays]. Proposition A.2 is stated there
+for a stationary frequency $\bar x \in (0, 1)$, with $\lambda(\bar x)$ its leading eigenvalue;
+item 1 is derived here for every $\bar x \in (0, 1)$. Theorem A.3 states the sign of $F(1)$ by
+comparing $c$ with the threshold $c^*(a)$ of (A.3), which is stated there with the factor
+$a^{-\tau_D / \tau_C}$; its proof reduces $F(1)$ to $\tau_C^{-1} \log u + 1 - a / u$ with root
+$u^*$, which gives item 2, and the sentence of the proof that concludes point (i) writes $a > 1$
+where the statement has $a < 1$. Corollary A.4 states $F(1) < 0$ for $a \ge 1$ or $c > c^*(a)$,
+with the same threshold, and item 2 takes its case $a \ge 1$. Corollary A.5 states the zero for
+$F(0) < 0 < F(1)$ and for $F(1) < 0 < F(0)$. Theorem A.6 states that $F$ is
+monotonic, decreasing for $\tau_C > \tau_D$ and increasing for $\tau_C < \tau_D$, when $a < d < c$
+or $d < a < b$, and Remark A.8 that Theorems A.3 and A.6 then describe completely the existence
+of the unique interior stationary state; Corollary A.7 states that $F$ is monotonic with at most
+one zero in $[0, 1]$ when $a = b$ or $c = d$. The bounds on $x^*$ and $u$, the strict
+monotonicity, its direction when $a = b$ or $c = d$, and the count of stationary frequencies when
+$a = b$ or $c = d$ are derived here. -/
 theorem snowdrift_stationaryFrequency (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hac : a < c) (hdb : d < b) (hτC : 0 ≤ τC) (hτD : 0 ≤ τD) (hτ : τC ≠ τD) :
     (0 < (b - d) / (b - d + c - a) ∧ (b - d) / (b - d + c - a) < 1) ∧
