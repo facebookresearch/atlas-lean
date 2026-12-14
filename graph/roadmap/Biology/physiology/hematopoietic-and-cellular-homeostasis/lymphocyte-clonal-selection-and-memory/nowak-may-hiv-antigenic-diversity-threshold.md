@@ -1,6 +1,6 @@
 # Nowak–May HIV antigenic diversity threshold
 
-This node covers the antigenic diversity threshold model of M. A. Nowak and R. M. May (1991; *Virus Dynamics*, Chapter 12) and Nowak et al. (1991), proposed to explain the collapse of immune control during chronic HIV infection. Consider $n$ antigenically distinct viral strains with densities $v_1, \dots, v_n$ sharing a common replication rate $r > 0$, each stimulating its own strain-specific immune response $x_i$, together with a cross-reactive response $z$, while the total viral load impairs *every* immune response:
+This node covers the antigenic diversity threshold model of M. A. Nowak and R. M. May (1991; *Virus Dynamics*, 2000, Chapter 12) and Nowak et al. (1991), proposed to explain the collapse of immune control during chronic HIV infection. Consider $n$ antigenically distinct viral strains with densities $v_1, \dots, v_n$ sharing a common replication rate $r > 0$, each stimulating its own strain-specific immune response $x_i$, together with a cross-reactive response $z$, while the total viral load impairs *every* immune response:
 
 $$
 \dot{v}_i = v_i\,(r - p x_i - s z), \qquad \dot{x}_i = k v_i - u v\, x_i, \qquad \dot{z} = k' v - u v\, z,
@@ -8,7 +8,7 @@ $$
 
 where $v = \sum_{i=1}^n v_i$ is the total viral load, $p, s$ are the killing rates and $k, k'$ the stimulation rates of the specific and cross-reactive responses, and $u$ is the rate of immune impairment.
 
-In the equal-rate model, when $u r > s k'$, there is an antigenic diversity threshold
+When $u r > s k'$, there is an antigenic diversity threshold
 
 $$
 n_c = \frac{p k}{u r - s k'}
