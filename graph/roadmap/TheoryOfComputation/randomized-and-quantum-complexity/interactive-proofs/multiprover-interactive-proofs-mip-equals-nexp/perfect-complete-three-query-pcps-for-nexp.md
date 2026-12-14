@@ -1,27 +1,31 @@
-# Perfect-complete three-query PCPs for $\mathrm{NEXP}$
+# Perfect-complete three-query PCP games for $\mathrm{NEXP}$
 
-There is a constant $0<s<1$ such that every language $L\in\mathrm{NEXP}$ has a polynomial-time nonadaptive three-query PCP verifier over the binary alphabet $\{0,1\}$ with perfect completeness and soundness at most $s$.
+There is a constant $0<s<1$ such that for every language $L\in\mathrm{NEXP}$ and input $x$ of length $n$, a polynomial-time verifier succinctly specifies a nonadaptive three-query PCP game
 
-On an input $x$ of length $n$, the verifier uses $\mathrm{poly}(n)$ random bits to choose three positions of a binary proof of length at most $2^{\mathrm{poly}(n)}$. Each position is written in $\mathrm{poly}(n)$ bits, and the verifier decides in polynomial time from $x$, its random string and the three proof bits it reads. The query positions do not depend on the bits read. Explicitly:
+$$
+G_x=(Q_x,\{0,1\},R_x,\pi_x)
+$$
 
-- if $x\in L$, some proof string is accepted with probability $1$;
-- if $x\notin L$, every proof string is accepted with probability at most $s$.
+with $Q_x\le 2^{\mathrm{poly}(n)}$. A question in $[Q_x]$ has a $\mathrm{poly}(n)$-bit representation; the verifier samples a triple from $\pi_x$ and evaluates $R_x$ in polynomial time. Moreover,
 
-Thus this uses the standard probabilistically checkable-proof model, with its usual completeness and soundness thresholds replaced by $1$ and $s$. The verifier accepts at most three of the eight possible answer triples at each random choice, so the system has free-bit complexity $\log_2 3$.
+- if $x\in L$, then $w(G_x)=1$;
+- if $x\notin L$, then $w(G_x)\le s$.
+
+For each question triple, $R_x$ accepts at most three of the eight possible binary answer triples, so the system has free-bit complexity $\log_2 3$.
 
 ## Expansion
 
-Make the local scaling argument in the proof of Ito–Kobayashi–Matsumoto Theorem 9(i) explicit: scale the constant-gap result for $1$-in-$3$ SAT to its succinct $\mathrm{NEXP}$ version, and record the resulting verifier's randomness and query bounds.
+Turn the succinct 1-IN-3 instances into nonadaptive three-query PCP games in Ito–Kobayashi–Matsumoto's model. Record polynomial-time sampling and predicate evaluation, ensure that each sampled clause has three distinct variables, and make the monotone 1-IN-3 predicate fixed by the query triple.
 
 ## Depends on
 
-- [One-round oracularization of a three-query PCP](one-round-oracularization-of-three-query-pcp.md)
-- [Probabilistically checkable proofs](../../../complexity-classes/time-and-space-complexity-classes/pcp.md)
+- [Nonadaptive three-query PCP game and its value](nonadaptive-three-query-pcp-game.md)
 - [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
 
 ## Proof depends on
 
-- [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
+- [Succinct gap 1-IN-3 3SAT is $\mathrm{NEXP}$-hard](succinct-gap-one-in-three-3sat-is-nexp-hard.md)
+- [$\mathrm{NEXP}$-completeness of Oracle 3-SAT](oracle-3sat-nexp-completeness.md)
 
 ## Sources
 

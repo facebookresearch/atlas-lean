@@ -1,6 +1,6 @@
 # Feige–Lovász theorem: $\mathrm{MIP}(2,1)=\mathrm{NEXP}$
 
-For every constant $c\ge1$ and every language $L\in\mathrm{NEXP}$, there is a classical two-prover one-round interactive proof system with perfect completeness and soundness at most $2^{-n^c}$ on inputs of length $n$. Conversely, every language with a classical two-prover one-round interactive proof is in $\mathrm{NEXP}$. Therefore
+For every constant $k\ge1$ and every language $L\in\mathrm{NEXP}$, there is a system in $\mathrm{MIP}(2,1)$ with perfect completeness and soundness at most $2^{-n^k}$ on inputs of length $n$. Conversely, every language in $\mathrm{MIP}(2,1)$ is in $\mathrm{NEXP}$. Therefore
 
 $$
 \mathrm{MIP}(2,1)=\mathrm{NEXP}.
@@ -8,24 +8,23 @@ $$
 
 ## Proof sketch
 
-Start with the perfect-complete, constant-soundness two-prover one-round system obtained from three-query PCP oracularization. Write its soundness as $1-\delta$, where $\delta>0$ is a constant. Its answer sets have constant size, so the Raz–Holenstein parallel repetition bound gives
+For an input $x$, let $G'_x$ be the perfect-complete, constant-soundness two-prover one-round game obtained from three-query PCP oracularization. There is a constant $\delta>0$ such that $\operatorname{val}(G'_x)\le1-\delta$. Its answer sets are $A=\{0,1\}^3$ and $B=\{0,1\}$, so $\log_2(|A||B|)=4$. The Raz–Holenstein parallel repetition bound gives
 
 $$
-\operatorname{val}(G^t)\le
-\left(1-\frac{\delta^3}{6000}\right)^{t/\log_2(|A||B|)}.
+\operatorname{val}\bigl((G'_x)^t\bigr)\le
+\left(1-\frac{\delta^3}{6000}\right)^{t/4}.
 $$
 
-For fixed $c$, choosing $t=O(n^c)$ with a sufficiently large constant makes this at most $2^{-n^c}$. Parallel repetition preserves perfect completeness, and the repeated questions and answers still have polynomial length. The reverse inclusion follows from $\mathrm{MIP}\subseteq\mathrm{NEXP}$ by guessing the exponential-size prover strategy tables and evaluating the verifier on every random string.
+For fixed $k$, choosing $t=\Theta(n^k)$ with a sufficiently large constant makes this at most $2^{-n^k}$. Parallel repetition preserves perfect completeness, and the repeated questions and answers still have polynomial length. The reverse inclusion uses the strategy-table argument from $\mathrm{MIP}\subseteq\mathrm{NEXP}$: guess the exponential-size prover strategy tables and evaluate the verifier on every random string. That enumeration uses only the inverse-polynomial completeness–soundness gap, not the particular constants $2/3$ and $1/3$.
 
 ## Depends on
 
-- [Two-prover one-round game and its value](../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
+- [The class $\mathrm{MIP}(2,1)$](mip-two-one-class.md)
 - [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
-- [Fortnow–Rompel–Sipser oracle characterization of $\mathrm{MIP}$](mip-equals-oracle-proof-systems.md)
 
 ## Proof depends on
 
-- [Soundness of three-query PCP oracularization](soundness-of-three-query-pcp-oracularization.md)
+- [$\mathrm{NEXP}$ has perfect-complete constant-soundness two-prover one-round proofs](nexp-has-perfect-complete-constant-soundness-two-prover-one-round-proofs.md)
 - [Parallel repetition of a two-prover game](../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-of-a-game.md)
 - [Parallel repetition theorem (Raz, Holenstein)](../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-theorem.md)
 - [Upper bound $\mathrm{MIP}\subseteq\mathrm{NEXP}$](mip-contained-in-nexp.md)
