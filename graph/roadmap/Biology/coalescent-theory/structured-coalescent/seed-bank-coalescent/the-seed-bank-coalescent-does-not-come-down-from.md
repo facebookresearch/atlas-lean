@@ -18,6 +18,7 @@ come down from infinity. The condition $t > 0$ is needed for the dormant count, 
 ## Proof depends on
 
 - [Coloured seed-bank coalescent coupling](coloured-seed-bank-coalescent-coupling.md)
+- [Coupling inequalities and monotonicity of the coloured seed-bank coalescent](coloured-seed-bank-coalescent-dominance.md)
 - [Infinitely many deactivations occur before any positive time](infinitely-many-deactivations-before-any-positive-time.md)
 - [Independent dormant-block survival and all-time infinity of the seed bank](dormant-block-survival-and-all-time-infinity.md)
 

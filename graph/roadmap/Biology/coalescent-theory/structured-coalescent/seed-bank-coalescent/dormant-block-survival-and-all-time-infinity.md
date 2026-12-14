@@ -23,6 +23,7 @@ $$
 
 ## Proof depends on
 
+- [Coupling inequalities and monotonicity of the coloured seed-bank coalescent](coloured-seed-bank-coalescent-dominance.md)
 - [Infinitely many deactivations occur before any positive time](infinitely-many-deactivations-before-any-positive-time.md)
 - Independent exponential dormant holding times of rate $cK$.
 - Binomial lower-tail convergence with fixed positive success probability.
@@ -31,44 +32,8 @@ $$
 
 ## Expansion
 
-1. Establish that infinitely many distinct white blocks enter the seed bank before each fixed
-   $t>0$. Select any finite $n$ of these deactivation events using the white active-count path and
-   its jump types. Realize their dormant holding times as independent rate-$cK$ exponentials,
-   independent of that descent; its transition rates do not depend on the dormant count.
-
-2. Write $r_i<t$ for their entry times and $E_i$ for their holding times. Prove, conditionally on
-   the entry times, that their survival indicators are independent and satisfy
-   $$
-   \mathbb P(E_i>t-r_i\mid r_1,\ldots,r_n)=e^{-cK(t-r_i)}\geq e^{-cKt}.
-   $$
-   Use the absence of dormant mergers and the removal of white labels at reactivation to obtain
-   $$
-   \underline M_t\geq\sum_{i=1}^n\mathbf1_{\{E_i>t-r_i\}}.
-   $$
-
-3. Set $p_t=e^{-cKt}>0$ and establish, for every nonnegative integer $\kappa$ and $n>\kappa$,
-   $$
-   \mathbb P(\underline M_t\leq\kappa)
-   \leq
-   \mathbb P\!\left(\operatorname{Binomial}(n,p_t)\leq\kappa\right)
-   =
-   \sum_{i=0}^{\kappa}\binom ni p_t^i(1-p_t)^{n-i}
-   \longrightarrow0.
-   $$
-   Deduce fixed-time infinity of $\underline M_t$ and then of $M_t$ by the coupling inequality.
-
-4. Intersect the fixed-time white-total infinity events over positive rational times.
-   For any $t>0$, choose a rational $q>t$ and use the nonincreasing white total to prove
-   $$
-   \underline N_t+\underline M_t
-   \geq\underline N_q+\underline M_q=\infty.
-   $$
-
-5. Intersect the positive rational-time finiteness events for $\underline N_t$.
-   For any $t>0$, choose a rational $0<q<t$ and use the nonincreasing white active count to prove
-   $\underline N_t\leq\underline N_q<\infty$. Combine this with simultaneous white-total infinity
-   to obtain $\underline M_t=\infty$ for every $t>0$, and transfer the conclusion to $M_t$ using
-   $M_t\geq\underline M_t$ simultaneously in time.
+1. Realize the rate-$cK$ exponential dormant holding times of white blocks entering before $t$ as independent of each other and of the active-count descent, and prove conditional independence of their survival indicators given their entry times.
+2. Complete the binomial lower-bound step at the reactivation rate $cK$ (survival probability $e^{-cKt}$, replacing the source's $e^{-ct}$ misprint).
 
 ## Sources
 
