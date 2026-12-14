@@ -16,7 +16,7 @@ That is, the set belongs to $\Pi^0_2$ and for each $A\subseteq\mathbb N$ in $\Pi
 
 - [Finite-horizon tests for almost-sure quantum termination](quantum-ast-finite-horizon-test.md)
 - [Universal classical halting reduces to quantum almost-sure termination](universal-halting-to-quantum-ast.md)
-- [TOT is Π⁰₂-complete and FIN is Σ⁰₂-complete](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/totality-and-finiteness-index-sets-are-complete.md)
+- [TOT is Π⁰₂-complete and FIN is Σ⁰₂-complete](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/tot-is-pi02-complete-and-fin-is-sigma02-complete.md)
 - [Every partial recursive function is URM-computable](../../../../TheoryOfComputation/equivalence-of-models/partrec-to-urm.md)
 - [The pairing function is computable](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/computable-pair.md)
 - [The first projection of the pairing function is computable](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/computable-unpair-fst.md)
