@@ -25,12 +25,12 @@ $$
 
 ## Depends on
 
-- [Replica-symmetric potential of a high-dimensional generalized linear model](generalized-linear-model-replica-symmetric-potential.md)
+- [Replica-symmetric potential and state-evolution fixed points of a generalized linear model](generalized-linear-model-replica-symmetric-potential.md)
 - [Replica-symmetric free-entropy formula for high-dimensional generalized linear models](generalized-linear-model-replica-symmetric-free-entropy.md)
 
 ## Proof depends on
 
-- [Replica-symmetric free-entropy formula for high-dimensional generalized linear models](generalized-linear-model-replica-symmetric-free-entropy.md): the identity $n^{-1}I(X^*;Y\mid\Phi)=-f_n+\alpha\Psi_{P_{\mathrm{out}}}(\rho;\rho)+o_n(1)$
+None.
 
 ## Sources
 

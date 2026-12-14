@@ -19,11 +19,9 @@ This error remains informative for channels that cannot distinguish $X^*$ from $
 ## Depends on
 
 - [Posterior-overlap limit for high-dimensional generalized linear models](generalized-linear-model-posterior-overlap-limit.md)
-- [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md)
 
 ## Proof depends on
 
-- [Posterior-overlap limit for high-dimensional generalized linear models](generalized-linear-model-posterior-overlap-limit.md): convergence of the squared posterior overlap to $q^*(\alpha)^2$
 - [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md): the posterior second moment of $X^*(X^*)^\top$ is expressed through two posterior replicas
 
 ## Sources
