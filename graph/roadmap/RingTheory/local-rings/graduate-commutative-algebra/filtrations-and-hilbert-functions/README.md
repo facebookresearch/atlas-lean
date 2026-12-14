@@ -23,12 +23,12 @@ $I$-adic filtrations behind them, stable filtrations and the Rees algebra are us
 - [Finite generation of the homogeneous pieces](finite-graded-pieces.md)
 - [Poincaré series for an additive function on graded pieces](poincare-series-of-a-graded-module.md)
 - [Hilbert–Serre rationality for a graded module](hilbert-serre-rationality.md)
-- [Eventual polynomial for coefficients with denominator a power of one minus the variable](eventual-coefficients-of-a-hilbert-series.md)
 - [Numerical polynomial with values in an abelian group](group-valued-numerical-polynomial.md)
 - [Recognizing a numerical polynomial by its first differences](numerical-polynomial-first-difference.md)
 
 ## Comparing local Hilbert functions
 
+- [A maximal-ideal power kills a finite-length module](finite-length-annihilation.md)
 - [From radical containment to containment of a power](power-containment-from-radical-containment.md)
 - [Comparing Hilbert–Samuel functions for two ideals of definition](compare-ideals-of-definition.md)
 - [Hilbert–Samuel bounds for a submodule of finite colength](hilbert-samuel-comparison-finite-colength.md)
