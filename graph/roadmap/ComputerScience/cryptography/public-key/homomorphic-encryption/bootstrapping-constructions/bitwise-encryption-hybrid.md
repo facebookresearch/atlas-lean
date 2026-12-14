@@ -1,6 +1,6 @@
 # Bit-by-bit encryption of words is IND-CPA secure
 
-For each security parameter $n$, let $\mathcal{E}_n$ be a public-key encryption scheme for single bits whose encryption draws an explicit coin, independent of the key and the message, and encrypt a word $x \in \{0,1\}^{\ell(n)}$ by encrypting each bit independently under the same public key. Advantages are $|\Pr[\text{win}] - 1/2|$.
+For each security parameter $n$, let $\mathcal{E}_n$ be a [public-key encryption scheme](../../../security-games/generic-security-games/pkescheme.md) for single bits whose encryption draws an explicit coin, independent of the key and the message, and encrypt a word $x \in \{0,1\}^{\ell(n)}$ by encrypting each bit independently under the same public key. Advantages are $|\Pr[\text{win}] - 1/2|$.
 
 1. *(Reduction.)* For every $n$ and every adversary $\mathcal{A}$ that sees the public key, chooses two words of length $\ell(n)$ and guesses which one is encrypted, there is a bit adversary $\mathcal{B}$ with
 
