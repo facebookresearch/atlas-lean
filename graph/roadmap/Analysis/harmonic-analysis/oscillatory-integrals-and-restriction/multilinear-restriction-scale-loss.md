@@ -28,7 +28,7 @@ None: this page introduces the notation of the source, Section 2, opening paragr
 
 ## Expansion
 
-Record on the linked setup page the source's Section 1 convention that each $U_j$ is a compact neighbourhood of the origin in $\mathbb R^{d-1}$ and $\Sigma_j$ a smooth parametrisation on it.
+State the source's Section 1 convention that each $U_j$ is a compact neighbourhood of the origin in $\mathbb R^{d-1}$ and $\Sigma_j$ a smooth parametrisation on it.
 
 ## Sources
 

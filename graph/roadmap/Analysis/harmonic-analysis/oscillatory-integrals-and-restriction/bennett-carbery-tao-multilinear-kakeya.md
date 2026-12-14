@@ -32,7 +32,7 @@ Here $B(0,1)$ is the Euclidean unit ball and both norms use Lebesgue measure. At
 
 ## Expansion
 
-Quantify the direction neighborhoods on the scale-loss definition page. State the Section 4 specialization and the steps proving both conclusions of Theorem 1.15, including the endpoint loss. Resolve the open Gaussian-mixture proof dependencies. Section 2 also identifies the local endpoint conclusion with the global $K^*$ formulation; state the steps supporting that identification before using it in restriction bootstrapping.
+Quantify the direction neighborhoods. State the Section 4 specialization and the steps proving both conclusions of Theorem 1.15, including the endpoint loss. Section 2 also identifies the local endpoint conclusion with the global $K^*$ formulation; state the steps supporting that identification before using it in restriction bootstrapping.
 
 ## Sources
 
