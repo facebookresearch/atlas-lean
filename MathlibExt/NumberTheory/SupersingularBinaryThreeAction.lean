@@ -231,8 +231,9 @@ private lemma full (ρ : S K →* G) (inj : Function.Injective ρ) :
       (n := Fin 2) (R := k))).toEquiv,cardH,cardSpecial])
 
 /-- **Three-torsion realizes the 24 pointed changes of the binary cubic as a special linear group.**
-For the smooth curve $y^2+y=x^3$ in characteristic two, the changes act on its actual
-three-torsion. We use inverse variable changes, since coordinate transport is a right action.
+For the smooth curve $y^2+y=x^3$ over an algebraically closed field of characteristic two,
+the changes act on its actual three-torsion. We use inverse variable changes, since coordinate
+transport is a right action.
 
 Source: J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/EC2.pdf), second
 edition, IV, Remark 7.14(b), p. 140. The coordinate parameters, fixed-field equations and
