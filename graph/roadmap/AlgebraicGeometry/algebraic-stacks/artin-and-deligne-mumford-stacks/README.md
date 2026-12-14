@@ -16,7 +16,6 @@ Core geometry of algebraic stacks: representable diagonals, 2-fiber products, sm
 - [Strong Rim–Schlessinger condition for algebraic stacks](rim-schlessinger-condition-for-algebraic-stacks.md)
 - [Formal objects of a category fibered in groupoids](formal-objects-of-a-category-fibered-in-groupoids.md)
 - [Limit-preserving categories fibered in groupoids](limit-preserving-categories-fibered-in-groupoids.md)
-- [Morphisms formally smooth on objects](morphisms-formally-smooth-on-objects.md)
 - [Artin's criterion for algebraicity of stacks](artins-criterion-for-algebraicity-of-stacks.md)
 - [Classifying stack Bμₙ: algebraicity, and a non-étale point in characteristic p](classifying-stack-b-mu-n.md)
 
