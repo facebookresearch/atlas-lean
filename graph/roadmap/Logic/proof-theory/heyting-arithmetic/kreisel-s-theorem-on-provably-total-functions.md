@@ -17,7 +17,8 @@ $\mathrm{HA} \vdash \exists y\, t_f(\underline{n}, y) = 0$ for each numeral $n$ 
 
 ## Proof depends on
 
-- [Basic properties of Heyting arithmetic](basic-properties-of-heyting-arithmetic.md)
+- [Decidability of equality in Heyting arithmetic](basic-properties/decidable-equality-in-heyting-arithmetic.md)
+- [Markov's rule for closed formulas in Heyting arithmetic](basic-properties/markov-s-rule-for-closed-formulas-in-heyting-arithmetic.md)
 - [Gödel–Gentzen negative translation](../goedel-gentzen-negative-translation.md)
 
 ## Expansion
