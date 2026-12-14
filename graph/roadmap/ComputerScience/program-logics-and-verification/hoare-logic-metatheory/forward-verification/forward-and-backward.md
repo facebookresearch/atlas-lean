@@ -10,14 +10,16 @@ $$
 
 In particular $\mathrm{SP}_c(P)$ is itself a valid postcondition, and entails every other valid postcondition for $P$ and $c$. This concerns final states, not the intermediate configurations of a diverging run. It makes no termination claim.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Final-state strongest postcondition](final-image.md)
 - [Relational denotation of IMP commands](../../../programming-language-semantics/denotational-semantics-of-imp/denote.md)
 - [Validity of a Hoare triple](../../hoare-logic/valid.md)
 - [Weakest liberal precondition](../../hoare-logic/wlp.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Agreement of the denotational and big-step semantics of IMP](../../../programming-language-semantics/denotational-semantics-of-imp/iff-big-step.md): a pair belongs to $R_c$ exactly when it is related by a big-step execution of $c$. Using this equivalence, all three conditions say that every such pair with initial store in $P$ has final store in $Q$. Taking $Q$ to be the image itself gives validity of the strongest postcondition.
 
