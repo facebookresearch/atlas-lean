@@ -15,15 +15,12 @@ $$
 ## Proof depends on
 
 - [The radical quotient acts as all endomorphisms of the simple modules](../radicals-filtrations-and-indecomposables/radical-quotient-and-simple-modules.md)
+- [Canonical decomposition of a finite-dimensional semisimple module](canonical-decomposition-of-a-semisimple-module.md)
 
 ## Related results
 
 - [The double centralizer on a faithful semisimple module](double-centralizer-on-a-faithful-semisimple-module.md)
 - [The centralizer of a semisimple action is a product of simple algebras](centralizer-of-a-semisimple-action.md)
-
-## Expansion
-
-Proof prerequisite to attach: the canonical decomposition of a finite-dimensional semisimple representation into simple modules tensored with their multiplicity spaces (§3.1, Remark 3.1.3, p. 43; used in the proof of Theorem 5.18.1, p. 122).
 
 ## Sources
 
