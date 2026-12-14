@@ -3734,7 +3734,7 @@
 "BoundedContinuousFunction.vanishingIdeal_carrier": "634158abe3cc5d18",
 "BoxIntegral.hasIntegral_riemann_indicator_of_null_frontier": "9301528a64cb7198",
 "BoxIntegral.hasIntegral_riemann_indicator_one_volume": "816165f23953f343",
-"BoxIntegral.integral_riemann_indicator_eq_of_null_frontier": "52bf4803959003df",
+"BoxIntegral.integral_riemann_indicator_eq_of_null_frontier": "d17a5ed5d545a376",
 "BoxOverlayChain": "55bfe4a09958a737",
 "BoxOverlayChain.toCycle": "a992a0051b1f5e1f",
 "BrauerInduction.exists_trace_eq_sum_zsmul_induced": "8e703a70f720b0ef",
