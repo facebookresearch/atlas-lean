@@ -1,18 +1,14 @@
 # Totally mixed Nash equilibria are the positive profiles with equal pure-strategy costs
 
-Let $G$ be a finite game as above and let $C_i(x; a)$ denote the expected cost to player $i$ of the pure strategy $a \in S_i$ when the other players play the mixed profile $x_{-i}$. A vector $x = (x_i(a))_{i, a}$ is a totally mixed Nash equilibrium of $G$ if and only if
+Let $G$ be a finite game with player set $I$, finite nonempty pure strategy sets $S_i$ and real costs $c_i$. For a player $i$ and a pure strategy $a \in S_i$, let $C_i(x; a)$ be the [deviation-cost polynomial](expected-cost-and-deviation-cost-polynomials-of-a-finite-game.md)
 
-1. $x_i(a) > 0$ for all $i$ and $a \in S_i$,
-2. $\sum_{a \in S_i} x_i(a) = 1$ for every $i$, and
-3. for every player $i$ and all $a, b \in S_i$, $C_i(x; a) = C_i(x; b)$.
+$$C_i(x; a) = \sum_{s \,:\, s_i = a} c_i(s) \prod_{j \ne i} x_{j, s_j},$$
 
-## Depends on
+the expected cost to $i$ of playing $a$ when every other player $j$ plays the weights $x_j$. A vector $x = (x_i(a))_{i, a}$ of real numbers is the profile of weights of a [totally mixed Nash equilibrium](totally-mixed-nash-equilibrium.md) of $G$ if and only if
 
-- [Totally mixed Nash equilibrium](totally-mixed-nash-equilibrium.md)
-
-## Proof depends on
-
-- [Support characterization of mixed best responses](../support-characterization-of-mixed-best-responses.md)
+1. $x_i(a) > 0$ for every player $i$ and every $a \in S_i$,
+2. $\sum_{a \in S_i} x_i(a) = 1$ for every player $i$, and
+3. $C_i(x; a) = C_i(x; b)$ for every player $i$ and all $a, b \in S_i$.
 
 ## Sources
 
