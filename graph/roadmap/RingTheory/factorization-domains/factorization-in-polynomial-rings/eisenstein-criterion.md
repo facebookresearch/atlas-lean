@@ -1,21 +1,12 @@
 # Eisenstein's criterion over a unique factorization domain
 
-Let $R$ be a unique factorization domain with field of fractions $F$, let $m$ be a positive integer, and let
+Let $R$ be a unique factorization domain with [field](../../../Algebra/rings-and-fields/field.md) of fractions $F$, let $m$ be a positive integer, and let
 
 $$
 f = a_m X^m + a_{m-1} X^{m-1} + \dots + a_0, \qquad a_0, \dots, a_m \in R.
 $$
 
-Suppose that there is an irreducible element $p$ of $R$ such that $p$ does not divide $a_m$, $p$ divides each of $a_{m-1}, \dots, a_0$, and $p^2$ does not divide $a_0$. Then $f$ is irreducible in $F[X]$: it is nonconstant and is not a product of two polynomials of $F[X]$ of lower degree.
-
-## Depends on
-
-- [Field](../../../Algebra/rings-and-fields/field.md)
-- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Proof depends on
-
-- [Gauss's lemma: a factorization over the field of fractions gives one over the ring](gauss-lemma-factorization.md)
+Suppose that there is an irreducible element $p$ of $R$ such that $p$ does not divide $a_m$, $p$ divides each of $a_{m-1}, \dots, a_0$, and $p^2$ does not divide $a_0$. Then $f$ is irreducible in the [polynomial ring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) $F[X]$: it is nonconstant and is not a product of two polynomials of $F[X]$ of lower degree.
 
 ## Remarks
 
