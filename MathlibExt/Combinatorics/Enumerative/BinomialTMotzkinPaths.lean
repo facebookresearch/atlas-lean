@@ -39,55 +39,41 @@ private theorem binomialTMotzkinCount_zero (t : ℕ) (h : ℤ) :
   unfold binomialTMotzkinCount
   by_cases hh : h = 0
   · subst hh; simp
-  · have : IsEmpty {p : Fin 0 → binomialTMotzkinStep t //
-        (∀ m : Fin (0 + 1),
-          0 ≤ ∑ i : Fin 0, if i.1 < m.1 then binomialTMotzkinHeight t (p i) else 0) ∧
-        ∑ i : Fin 0, binomialTMotzkinHeight t (p i) = h} :=
-      ⟨fun ⟨p, _, htot⟩ => by simp at htot; exact hh htot.symm⟩
-    rw [Fintype.card_eq_zero]
-    simp [hh]
+  · simp [hh, eq_comm]
 
 private theorem binomialTMotzkinCount_of_neg (t n : ℕ) (h : ℤ) (hh : h < 0) :
     binomialTMotzkinCount t n h = 0 := by
   unfold binomialTMotzkinCount
-  have : IsEmpty {p : Fin n → binomialTMotzkinStep t //
-      (∀ m : Fin (n + 1),
-        0 ≤ ∑ i : Fin n, if i.1 < m.1 then binomialTMotzkinHeight t (p i) else 0) ∧
-        ∑ i : Fin n, binomialTMotzkinHeight t (p i) = h} := by
-    constructor
-    rintro ⟨p, hpref, htot⟩
-    have hlast := hpref (Fin.last n)
-    have heq : (∑ i : Fin n, if i.1 < (Fin.last n).1 then binomialTMotzkinHeight t (p i) else 0)
-        = ∑ i : Fin n, binomialTMotzkinHeight t (p i) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      have hi : i.1 < (Fin.last n).1 := by
-        rw [Fin.val_last]; exact i.isLt
-      rw [ite_eq_left hi]
-    rw [heq, htot] at hlast
-    omega
-  rw [Fintype.card_eq_zero]
+  rw [Fintype.card_eq_zero_iff]
+  constructor
+  rintro ⟨p, hpref, htot⟩
+  have hlast := hpref (Fin.last n)
+  have heq : (∑ i : Fin n, if i.1 < (Fin.last n).1 then binomialTMotzkinHeight t (p i) else 0)
+      = ∑ i : Fin n, binomialTMotzkinHeight t (p i) := by
+    apply Finset.sum_congr rfl
+    intro i _
+    have hi : i.1 < (Fin.last n).1 := by
+      rw [Fin.val_last]; exact i.isLt
+    rw [ite_eq_left hi]
+  rw [heq, htot] at hlast
+  omega
 
 private theorem binomialTMotzkinCount_of_gt (t n : ℕ) (h : ℤ) (hh : (n : ℤ) < h) :
     binomialTMotzkinCount t n h = 0 := by
   unfold binomialTMotzkinCount
-  have : IsEmpty {p : Fin n → binomialTMotzkinStep t //
-      (∀ m : Fin (n + 1),
-        0 ≤ ∑ i : Fin n, if i.1 < m.1 then binomialTMotzkinHeight t (p i) else 0) ∧
-        ∑ i : Fin n, binomialTMotzkinHeight t (p i) = h} := by
-    constructor
-    rintro ⟨p, _, htot⟩
-    have hle : ∑ i : Fin n, binomialTMotzkinHeight t (p i) ≤ (n : ℤ) := by
-      calc ∑ i : Fin n, binomialTMotzkinHeight t (p i)
-          ≤ Finset.card (Finset.univ : Finset (Fin n)) • (1 : ℤ) := by
-            apply Finset.sum_le_card_nsmul
-            intro i _
-            change (1 : ℤ) - ((p i).1 : ℤ) ≤ 1
-            have hnn : (0 : ℤ) ≤ (((p i).1 : ℤ)) := by positivity
-            omega
-        _ = (n : ℤ) := by simp
-    omega
-  rw [Fintype.card_eq_zero]
+  rw [Fintype.card_eq_zero_iff]
+  constructor
+  rintro ⟨p, _, htot⟩
+  have hle : ∑ i : Fin n, binomialTMotzkinHeight t (p i) ≤ (n : ℤ) := by
+    calc ∑ i : Fin n, binomialTMotzkinHeight t (p i)
+        ≤ Finset.card (Finset.univ : Finset (Fin n)) • (1 : ℤ) := by
+          apply Finset.sum_le_card_nsmul
+          intro i _
+          change (1 : ℤ) - ((p i).1 : ℤ) ≤ 1
+          have hnn : (0 : ℤ) ≤ (((p i).1 : ℤ)) := by positivity
+          omega
+      _ = (n : ℤ) := by simp
+  omega
 
 private theorem snoc_total (t n : ℕ) (q : Fin n → binomialTMotzkinStep t)
     (s : binomialTMotzkinStep t) :
