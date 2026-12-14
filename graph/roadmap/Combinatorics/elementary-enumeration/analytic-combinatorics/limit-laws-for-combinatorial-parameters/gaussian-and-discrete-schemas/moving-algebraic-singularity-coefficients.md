@@ -1,6 +1,6 @@
 # Uniform extraction at a moving algebraic singularity
 
-Let $A,B,C$ be holomorphic on $|z|\le r$, $|u-1|<\epsilon$, for some $r,\epsilon>0$, and fix $\alpha\in\mathbb C$ with $\alpha\notin\mathbb Z_{\le0}$. At $u=1$ suppose that $C(\cdot,1)$ has exactly one zero in $|z|\le r$, simple and at a point $0<\rho<r$, that $B(\rho,1)\ne0$ and that $C_z(\rho,1)C_u(\rho,1)\ne0$. Let $\rho(u)$ be the analytic function near $u=1$ with $C(\rho(u),u)=0$ and $\rho(1)=\rho$. For some $0<r_0\le r$, let $F(z,u)=A(z,u)+B(z,u)C(z,u)^{-\alpha}$ for $|z|<r_0$ and $u$ near $1$, using a single analytic branch of the power.
+Let $A,B,C$ be holomorphic on $|z|\le r$, $|u-1|<\epsilon$, for some $r,\epsilon>0$, and fix $\alpha\in\mathbb C$ with $\alpha\notin\mathbb Z_{\le0}$. At $u=1$ suppose that $C(\cdot,1)$ has exactly one zero in $|z|\le r$, simple and at a point $0<\rho<r$, that $B(\rho,1)\ne0$ and that $C_z(\rho,1)C_u(\rho,1)\ne0$. Let $\rho(u)$ be the analytic function near $u=1$ with $C(\rho(u),u)=0$ and $\rho(1)=\rho$. For some $0<r_0\le r$, let $F(z,u)=A(z,u)+B(z,u)C(z,u)^{-\alpha}$ for $|z|<r_0$ and $u$ near $1$, using a single analytic branch of the power. Assume moreover that $F$ is bivariate analytic at $(0,0)$ with non-negative coefficients.
 
 Near $z=1$ and $u=1$, the normalised function $\Psi(z,u)=B(z\rho(u),u)\,C(z\rho(u),u)^{-\alpha}$ has a convergent expansion
 
