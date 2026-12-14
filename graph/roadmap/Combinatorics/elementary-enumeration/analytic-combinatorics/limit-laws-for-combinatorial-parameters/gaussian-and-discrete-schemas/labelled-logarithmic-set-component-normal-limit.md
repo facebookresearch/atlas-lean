@@ -27,6 +27,7 @@ uniformly for $x\in\mathbb R$.
 - [Probability generating function at a fixed size](../../symbolic-methods-and-marked-parameters/marked-generating-functions/size-conditioned-pgf.md)
 - [Uniform coefficient transfer with logarithmic multipliers](uniform-logarithmic-multiplier-transfer.md)
 - [Normal convergence from a varying singular exponent](varying-exponent-normal-limit.md)
+- [Quantitative normal convergence for quasi-powers](quasi-power-normal-limit.md)
 
 ## Sources
 

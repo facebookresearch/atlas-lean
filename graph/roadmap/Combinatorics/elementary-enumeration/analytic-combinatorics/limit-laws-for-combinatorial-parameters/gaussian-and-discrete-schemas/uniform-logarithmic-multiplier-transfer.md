@@ -12,6 +12,10 @@ using the principal logarithm and its induced power. There is a constant $C$, de
 
 $$\left|[z^n]f_u(z)\right|\le C K_0 n^{b-1}(\log n)^\beta.$$
 
+## Expansion
+
+- A settling source for this bound, with the factor $n^{b-1}(\log n)^\beta$ when $\operatorname{Re}a(u)\le b$, for every real $b$.
+
 ## Depends on
 
 - [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
