@@ -31,14 +31,13 @@ point process of intensity `1`, whose consecutive spacings are i.i.d. with densi
 * `IsLocallyFiniteCounting μ`: the measure `μ` on `ℝ` is a locally finite counting measure.
 * `vagueTopology`: the vague topology on measures on `ℝ`, induced by the integrals of the
   compactly supported continuous functions.
-* `ConvergesInDistributionVague`: convergence in distribution of random counting measures for
-  the vague topology.
+* `ConvergesInDistributionVague`: a bounded-continuous-test criterion for weak convergence of the
+  laws of random locally finite counting measures.
 * `IsUnitPoissonProcess`: a homogeneous Poisson point process on `ℝ` of intensity `1`.
 * `unfoldedProcess`: the locally unfolded eigenvalue point process `∑_k δ_{N ρ(E)(X_k - E)}`.
-* `countFrom η a`: the counting process `t ↦ η((a, a + t])` of the points to the right of `a`,
-  whose interarrival times (`ProbabilityTheory.PoissonProcess.interarrival`) are the distances
-  between consecutive points; the spacing law is Mathlib's `expMeasure 1`, with density
-  `gammaPDFReal 1 1`.
+* `countFrom η a`: the counting process `t ↦ η((a, a + t])` of the points to the right of `a`.
+  For the unit Poisson process and fixed `a`, the first waiting time starts at `a`; the subsequent
+  interarrivals are gaps between consecutive points to its right.
 -/
 
 @[expose] public section
@@ -70,11 +69,10 @@ University Press (2010), Chapter 8, whose locators are not checked here. -/
 noncomputable def vagueTopology : TopologicalSpace (Measure ℝ) :=
   TopologicalSpace.induced (fun μ (f : ℝ →C_c ℝ) => ∫ x, f x ∂μ) inferInstance
 
-/-- **Convergence in distribution for the vague topology.** Random measures `ξ N` on a
-probability space `(Ω, P)` converge in distribution to a random measure `η` on `(Ω', P')` when,
-for every bounded real function `F` on measures that is continuous on the locally finite counting
-measures for the vague topology, `𝔼 F(ξ N) → 𝔼 F(η)`: the laws of the `ξ N` converge weakly to
-the law of `η` in the vague topology on locally finite counting measures.
+/-- **Convergence in distribution for the vague topology.** This tests convergence of integrals
+against every bounded real function on measures whose restriction to locally finite counting
+measures is vaguely continuous. For random locally finite counting measures on probability spaces,
+this is the bounded-continuous-test criterion for weak convergence of their laws.
 
 Source: introduced here, for the weak convergence of point processes that the page states; the
 page cites M. L. Mehta, *Random Matrices*, 3rd ed., Academic Press (2004), Chapter 16, and
@@ -120,10 +118,9 @@ noncomputable def unfoldedProcess {Ω : Type*} (ρ : ℝ → ℝ) (E : ℝ) (X :
 
 /-- **Counting process to the right of a reference point.** For random measures `η` on `ℝ` and a
 real `a`, the counting process `t ↦ η((a, a + t])`, `t ≥ 0`, read as a natural number (`0` where the
-count is infinite). For a locally finite counting measure its hitting times are the distances from
-`a` to the points to its right, in increasing order, so its interarrival times
-(`ProbabilityTheory.PoissonProcess.interarrival`) after the first are the spacings between
-consecutive points to the right of `a`.
+count is infinite). For a locally finite counting measure, if a kth point exists strictly to the
+right of `a` (`k ≥ 1`, counting multiplicity), its distance from `a` is the kth hitting time. If the
+next point also exists, `interarrival k` is the gap between them.
 
 Source: introduced here, for the arrival times `T_n` of a point process on the half-line of
 G. Last and M. Penrose, *Lectures on the Poisson Process*, IMS Textbooks, Cambridge University
@@ -158,15 +155,13 @@ $\Xi_N^{(E)} := \sum_{k=1}^N \delta_{N \rho(E)(X_k - E)}$ (`unfoldedProcess`).
    $\int_0^\infty p_{\mathrm{Poi}}(s)\, ds = 1$, $\int_0^\infty s\, p_{\mathrm{Poi}}(s)\, ds = 1$,
    and $p_{\mathrm{Poi}}(0) = 1 > 0$.
 
-Thus, unlike the quadratic repulsion $p_{\mathrm{GUE}}(s) \sim (32/\pi^2) s^2$ induced by
-off-diagonal matrix coupling, independent eigenvalues exhibit level clustering with maximum density
-at zero spacing.
+The limiting Poisson gap density is maximal at zero, so there is no level repulsion in this model.
 
 The reference point $a$ makes the statement about consecutive spacings precise: the spacing that
 contains $a$ is not among them, as its length is the sum of the two independent
-$\operatorname{Exp}(1)$ distances from $a$ to the nearest points on either side. The density
-$\rho$ is measurable, as a probability density, and the entries are indexed from $1$; `X 0` is
-not used.
+$\operatorname{Exp}(1)$ distances from $a$ to the nearest points on either side. The unfolded sum
+uses `X 1` through `X N`; the independence and common-law hypotheses are imposed on the whole family
+`X`, including `X 0`.
 
 Source: M. L. Mehta, *Random Matrices*, 3rd ed., Pure and Applied Mathematics 142, Academic Press
 (2004), Chapter 1, Section 1.5 and Chapter 16; P. J. Forrester, *Log-Gases and Random Matrices*,
