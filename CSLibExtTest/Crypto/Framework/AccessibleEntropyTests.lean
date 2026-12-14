@@ -14,8 +14,8 @@ import CSLibExt.Crypto.Framework.AccessibleEntropy
 # Tests for collision finders and accessible average max-entropy
 
 Copying the input is a collision finder for every family, and the fibers themselves witness
-that the accessible average max-entropy is at most the real entropy: the definition is
-satisfiable for every function family on nonempty finite domains.
+that the accessible average max-entropy is at most the real entropy: for an efficient encoding
+the definition is satisfiable for every function family on nonempty finite domains.
 -/
 
 namespace Cslib.Crypto.Framework.AccessibleEntropyTests
@@ -27,14 +27,15 @@ example {D β : ℕ → Type*} (F : ∀ n, D n → β n) (enc : ∀ n, D n ↪ L
     (q : Polynomial ℕ) : IsCollisionFinder F enc q fun p => p.2.1 :=
   fun _ x _ => ⟨x, rfl, rfl⟩
 
-/-- The accessible average max-entropy is at most the real entropy: every collision finder
-lands in the fiber of its input, so the fibers serve as the sets, with `ε = 0`. -/
+/-- For an efficient encoding, the accessible average max-entropy is at most the real entropy:
+every collision finder lands in the fiber of its input, so the fibers serve as the sets, with
+`ε = 0`. -/
 example {D β : ℕ → Type*} [∀ n, Fintype (D n)] [∀ n, Nonempty (D n)] (F : ∀ n, D n → β n)
-    (enc : ∀ n, D n ↪ List Bool) :
+    (enc : ∀ n, D n ↪ List Bool) (henc : IsEfficientEncoding enc) :
     HasAccessibleAverageMaxEntropyAtMost F enc fun n =>
       (∑ x, realSampleEntropy (F n) x) / Fintype.card (D n) := by
   classical
-  intro q A _ hA
+  refine ⟨henc, fun q A _ hA => ?_⟩
   refine ⟨fun n x => Finset.univ.filter fun y => F n y = F n x, fun n x => by simp,
     fun _ => 0, fun c => ⟨0, fun n _ => by positivity⟩, Filter.Eventually.of_forall fun n => ?_⟩
   refine ⟨le_of_eq ?_, ?_⟩
