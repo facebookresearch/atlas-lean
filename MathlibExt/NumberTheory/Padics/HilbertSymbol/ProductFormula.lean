@@ -420,11 +420,27 @@ private theorem pf_coe_mk0 (ℓ : ℕ) (h0 : (ℓ : ℚ) ≠ 0) :
 private theorem pf_coe_neg_one : ((-1 : ℚˣ) : ℚ) = ((-1 : ℤ) : ℚ) := by
   simp
 
+/-- A prime $p$ dividing a prime $\ell$ in $\mathbb{Z}$ is equal to $\ell$. -/
+private theorem pf_eq_of_dvd_prime {p : Nat.Primes} {ℓ : ℕ} (hℓ : ℓ.Prime) (h : (p : ℤ) ∣ ℓ) :
+    p = prm ℓ hℓ :=
+  Subtype.ext ((Nat.prime_dvd_prime_iff_eq p.prop hℓ).1 (Int.natCast_dvd_natCast.1 h))
+
+/-- The product formula for nonzero rationals $a = m$ and $b = n$ with $m, n$ integers holds as
+soon as a finite set `T` of primes contains $2$ and every odd prime dividing $m$ or $n$, and the
+product of the local symbols over `T`, times the real symbol, is $1$. -/
+private theorem PF.of_int_finset {a b : ℚˣ} (m n : ℤ) (ha : (a : ℚ) = m) (hb : (b : ℚ) = n)
+    (T : Finset Nat.Primes) (h2 : two ∈ T)
+    (hT : ∀ p : Nat.Primes, (p : ℕ) ≠ 2 → ((p : ℤ) ∣ m ∨ (p : ℤ) ∣ n) → p ∈ T)
+    (hprod : symInf a b * ∏ p ∈ T, symAt p a b = 1) : PF a b := by
+  refine PF.of_finset T (fun p hp => ?_) hprod
+  have hp2 : (p : ℕ) ≠ 2 := pf_ne_two fun h => hp (h ▸ h2)
+  have : Fact (p : ℕ).Prime := ⟨p.prop⟩
+  exact pf_units_of_ne_two hp2 a b m n ha hb (fun hm => hp (hT p hp2 (Or.inl hm)))
+    (fun hn => hp (hT p hp2 (Or.inr hn)))
+
 private theorem pf_pair_neg_one_neg_one : PF (-1) (-1) := by
-  refine PF.of_finset {two} (fun p hp => ?_) ?_
-  · have : Fact (p : ℕ).Prime := ⟨p.prop⟩
-    exact pf_units_of_ne_two (pf_ne_two (Finset.notMem_singleton.1 hp)) _ _ _ _ pf_coe_neg_one
-      pf_coe_neg_one (pf_not_dvd_neg_one p.prop) (pf_not_dvd_neg_one p.prop)
+  refine PF.of_int_finset (-1) (-1) pf_coe_neg_one pf_coe_neg_one {two} (by simp) ?_ ?_
+  · rintro p - (h | h) <;> exact absurd h (pf_not_dvd_neg_one p.prop)
   · have e2 : symAt two (-1) (-1) = (-1) ^ ((7 - 1) / 2 * ((7 - 1) / 2)) := by
       have h := pf_units_two _ _ _ _ pf_coe_neg_one pf_coe_neg_one (by decide) (by decide)
       rw [pf_zmod8_neg_one] at h
@@ -436,11 +452,10 @@ private theorem pf_pair_neg_one_neg_one : PF (-1) (-1) := by
 private theorem pf_pair_neg_one_two (h0 : ((2 : ℕ) : ℚ) ≠ 0) :
     PF (-1) (Units.mk0 ((2 : ℕ) : ℚ) h0) := by
   have hb := pf_coe_mk0 2 h0
-  refine PF.of_finset {two} (fun p hp => ?_) ?_
-  · have hp2 := pf_ne_two (Finset.notMem_singleton.1 hp)
-    have : Fact (p : ℕ).Prime := ⟨p.prop⟩
-    exact pf_units_of_ne_two hp2 _ _ _ _ pf_coe_neg_one hb (pf_not_dvd_neg_one p.prop)
-      (pf_not_dvd_prime p.prop Nat.prime_two hp2)
+  refine PF.of_int_finset (-1) 2 pf_coe_neg_one hb {two} (by simp) ?_ ?_
+  · rintro p hp2 (h | h)
+    · exact absurd h (pf_not_dvd_neg_one p.prop)
+    · exact absurd h (pf_not_dvd_prime p.prop Nat.prime_two hp2)
   · have e2 : symAt two (-1) (Units.mk0 ((2 : ℕ) : ℚ) h0) = (-1) ^ ((7 ^ 2 - 1) / 8) := by
       have h := pf_unit_two_two (-1) (Units.mk0 ((2 : ℕ) : ℚ) h0) _ pf_coe_neg_one (by decide)
         (by simp)
@@ -452,11 +467,8 @@ private theorem pf_pair_neg_one_two (h0 : ((2 : ℕ) : ℚ) ≠ 0) :
 private theorem pf_pair_two_two (h0 : ((2 : ℕ) : ℚ) ≠ 0) :
     PF (Units.mk0 ((2 : ℕ) : ℚ) h0) (Units.mk0 ((2 : ℕ) : ℚ) h0) := by
   have hb := pf_coe_mk0 2 h0
-  refine PF.of_finset {two} (fun p hp => ?_) ?_
-  · have hp2 := pf_ne_two (Finset.notMem_singleton.1 hp)
-    have : Fact (p : ℕ).Prime := ⟨p.prop⟩
-    exact pf_units_of_ne_two hp2 _ _ _ _ hb hb (pf_not_dvd_prime p.prop Nat.prime_two hp2)
-      (pf_not_dvd_prime p.prop Nat.prime_two hp2)
+  refine PF.of_int_finset 2 2 hb hb {two} (by simp) ?_ ?_
+  · rintro p hp2 (h | h) <;> exact absurd h (pf_not_dvd_prime p.prop Nat.prime_two hp2)
   · have e2 : symAt two (Units.mk0 ((2 : ℕ) : ℚ) h0) (Units.mk0 ((2 : ℕ) : ℚ) h0) = 1 :=
       pf_two_two _ _ (by simp) (by simp)
     rw [Finset.prod_singleton, e2, symInf_int _ _ _ _ hb hb, ite_eq_right (by omega)]
@@ -467,15 +479,10 @@ private theorem pf_pair_neg_one_odd (ℓ : ℕ) (hℓ : ℓ.Prime) (h2 : ℓ ≠
   have hb := pf_coe_mk0 ℓ h0
   have hodd : ℓ % 2 = 1 := hℓ.eq_two_or_odd.resolve_left h2
   have hL : two ≠ prm ℓ hℓ := fun h => h2 (congrArg Subtype.val h).symm
-  refine PF.of_finset {two, prm ℓ hℓ} (fun p hp => ?_) ?_
-  · have hp2 : (p : ℕ) ≠ 2 := fun h => hp (by
-      rw [show p = two from Subtype.ext h]; exact Finset.mem_insert_self _ _)
-    have hpL : (p : ℕ) ≠ ℓ := fun h => hp (by
-      rw [show p = prm ℓ hℓ from Subtype.ext h]
-      exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _))
-    have : Fact (p : ℕ).Prime := ⟨p.prop⟩
-    exact pf_units_of_ne_two hp2 _ _ _ _ pf_coe_neg_one hb
-      (pf_not_dvd_neg_one p.prop) (pf_not_dvd_prime p.prop hℓ hpL)
+  refine PF.of_int_finset (-1) ℓ pf_coe_neg_one hb {two, prm ℓ hℓ} (by simp) ?_ ?_
+  · rintro p - (h | h)
+    · exact absurd h (pf_not_dvd_neg_one p.prop)
+    · simp [pf_eq_of_dvd_prime hℓ h]
   · have e2 : symAt two (-1) (Units.mk0 (ℓ : ℚ) h0) =
         (-1) ^ ((7 - 1) / 2 * ((ℓ % 8 - 1) / 2)) := by
       have h := pf_units_two _ _ _ _ pf_coe_neg_one hb (by decide) (by omega)
@@ -497,15 +504,10 @@ private theorem pf_pair_two_odd (q : ℕ) (hq : q.Prime) (h2 : q ≠ 2) (h0 : ((
   have hb := pf_coe_mk0 q h0'
   have hodd : q % 2 = 1 := hq.eq_two_or_odd.resolve_left h2
   have hQ : two ≠ prm q hq := fun h => h2 (congrArg Subtype.val h).symm
-  refine PF.of_finset {two, prm q hq} (fun p hp => ?_) ?_
-  · have hp2 : (p : ℕ) ≠ 2 := fun h => hp (by
-      rw [show p = two from Subtype.ext h]; exact Finset.mem_insert_self _ _)
-    have hpQ : (p : ℕ) ≠ q := fun h => hp (by
-      rw [show p = prm q hq from Subtype.ext h]
-      exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _))
-    have : Fact (p : ℕ).Prime := ⟨p.prop⟩
-    exact pf_units_of_ne_two hp2 _ _ _ _ ha hb (pf_not_dvd_prime p.prop Nat.prime_two hp2)
-      (pf_not_dvd_prime p.prop hq hpQ)
+  refine PF.of_int_finset 2 q ha hb {two, prm q hq} (by simp) ?_ ?_
+  · rintro p hp2 (h | h)
+    · exact absurd h (pf_not_dvd_prime p.prop Nat.prime_two hp2)
+    · simp [pf_eq_of_dvd_prime hq h]
   · have e2 : symAt two (Units.mk0 ((2 : ℕ) : ℚ) h0) (Units.mk0 (q : ℚ) h0') =
         (-1) ^ (((q % 8) ^ 2 - 1) / 8) := by
       rw [symAt_comm]
@@ -533,15 +535,8 @@ private theorem pf_pair_odd_self (ℓ : ℕ) (hℓ : ℓ.Prime) (h2 : ℓ ≠ 2)
   have hb := pf_coe_mk0 ℓ h0'
   have hodd : ℓ % 2 = 1 := hℓ.eq_two_or_odd.resolve_left h2
   have hL : two ≠ prm ℓ hℓ := fun h => h2 (congrArg Subtype.val h).symm
-  refine PF.of_finset {two, prm ℓ hℓ} (fun p hp => ?_) ?_
-  · have hp2 : (p : ℕ) ≠ 2 := fun h => hp (by
-      rw [show p = two from Subtype.ext h]; exact Finset.mem_insert_self _ _)
-    have hpL : (p : ℕ) ≠ ℓ := fun h => hp (by
-      rw [show p = prm ℓ hℓ from Subtype.ext h]
-      exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _))
-    have : Fact (p : ℕ).Prime := ⟨p.prop⟩
-    exact pf_units_of_ne_two hp2 _ _ _ _ ha hb (pf_not_dvd_prime p.prop hℓ hpL)
-      (pf_not_dvd_prime p.prop hℓ hpL)
+  refine PF.of_int_finset ℓ ℓ ha hb {two, prm ℓ hℓ} (by simp) ?_ ?_
+  · rintro p - (h | h) <;> simp [pf_eq_of_dvd_prime hℓ h]
   · have e2 : symAt two (Units.mk0 (ℓ : ℚ) h0) (Units.mk0 (ℓ : ℚ) h0') =
         (-1) ^ ((ℓ % 8 - 1) / 2 * ((ℓ % 8 - 1) / 2)) := by
       have h := pf_units_two _ _ _ _ ha hb (by omega) (by omega)
@@ -565,18 +560,10 @@ private theorem pf_pair_odd_odd (ℓ q : ℕ) (hℓ : ℓ.Prime) (hq : q.Prime) 
   have h2LQ : two ∉ ({prm ℓ hℓ, prm q hq} : Finset Nat.Primes) := by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨fun h => hℓ2 (congrArg Subtype.val h).symm, fun h => hq2 (congrArg Subtype.val h).symm⟩
-  refine PF.of_finset {two, prm ℓ hℓ, prm q hq} (fun p hp => ?_) ?_
-  · have hp2 : (p : ℕ) ≠ 2 := fun h => hp (by
-      rw [show p = two from Subtype.ext h]; exact Finset.mem_insert_self _ _)
-    have hpL : (p : ℕ) ≠ ℓ := fun h => hp (by
-      rw [show p = prm ℓ hℓ from Subtype.ext h]
-      exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))
-    have hpQ : (p : ℕ) ≠ q := fun h => hp (by
-      rw [show p = prm q hq from Subtype.ext h]
-      exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)))
-    have : Fact (p : ℕ).Prime := ⟨p.prop⟩
-    exact pf_units_of_ne_two hp2 _ _ _ _ ha hb (pf_not_dvd_prime p.prop hℓ hpL)
-      (pf_not_dvd_prime p.prop hq hpQ)
+  refine PF.of_int_finset ℓ q ha hb {two, prm ℓ hℓ, prm q hq} (by simp) ?_ ?_
+  · rintro p - (h | h)
+    · simp [pf_eq_of_dvd_prime hℓ h]
+    · simp [pf_eq_of_dvd_prime hq h]
   · have e2 : symAt two (Units.mk0 (ℓ : ℚ) h0) (Units.mk0 (q : ℚ) h0') =
         (-1) ^ ((ℓ % 8 - 1) / 2 * ((q % 8 - 1) / 2)) := by
       have h := pf_units_two _ _ _ _ ha hb (by omega) (by omega)
