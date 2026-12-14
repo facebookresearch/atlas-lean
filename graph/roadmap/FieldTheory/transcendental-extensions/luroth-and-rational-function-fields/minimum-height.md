@@ -26,8 +26,9 @@ generator.
 
 ## Expansion
 
-Bergman’s exercises (4)–(8) use normalization without changing the height or the generated subfield, additivity of height for monic polynomial factors from (3), and irreducibility of the normalized relation polynomial over the intermediate field. The source identifies that polynomial as the minimal polynomial over both fields.
+Bergman’s exercises (4)–(8) use normalization without changing the height or the generated subfield, additivity of height for monic polynomial factors from (3), and irreducibility of the normalized relation polynomial over the intermediate field. Exercise (8) asks the reader to identify that polynomial as the minimal polynomial over both fields.
 
 ## Sources
 
-- George M. Bergman, [*Lüroth’s Theorem, and some related results, developed as a series of exercises*](https://math.berkeley.edu/~gbergman/grad.hndts/Luroth.pdf), Math 250A, PDF of September 24, 2025, definition of height following exercise (1), p. 1, exercises (4)–(8), and Lüroth’s theorem in (9), p. 2.
+- George M. Bergman, [*Lüroth’s Theorem, and some related results, developed as a series of exercises*](https://math.berkeley.edu/~gbergman/grad.hndts/Luroth.pdf), Math 250A, p. 1, definition of height immediately after exercise (1) and exercises (3)–(8); p. 2, exercise (9) states the result for every minimizer, including the degree equality, and asks the reader to deduce it.
+- J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Theorem 9.19, p. 117 (proof on pp. 119–120), and Lemma 9.24, p. 118, give a proof of the existence of a generator and of the degree formula for a nonconstant rational function, respectively.

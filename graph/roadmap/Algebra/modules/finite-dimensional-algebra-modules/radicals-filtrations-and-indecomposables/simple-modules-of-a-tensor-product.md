@@ -20,4 +20,4 @@ Proof prerequisite to attach: the formula for the radical of a tensor product of
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.10, Theorem 3.10.2, pp. 59–60; §2.11, Definition 2.11.1, p. 31 (tensor products of vector spaces), and p. 32 (the action of a tensor product of linear maps on a pure tensor).
+Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.10, Theorem 3.10.2, pp. 59–60; §2.11, Definition 2.11.1, p. 31 (tensor products of vector spaces), and p. 32 (the action of a tensor product of linear maps on a pure tensor). (not read; unverified)

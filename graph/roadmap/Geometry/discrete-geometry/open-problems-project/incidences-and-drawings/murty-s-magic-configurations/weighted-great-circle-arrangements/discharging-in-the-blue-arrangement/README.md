@@ -1,7 +1,8 @@
 # Discharging in the blue arrangement
 
 - [Charges in the blue arrangement through Step 3](blue-arrangement-charge-transfers.md)
-- [Good two-diagonal blue quadrangles have at least two good corners](good-two-quadrangles-have-two-good-vertices.md)
+- [Three half-weight corner sums force the fourth side-weight sum](three-half-weight-corners.md)
+- [A good blue quadrangle with two red diagonals has at least two good corners](good-blue-quadrangles-have-two-good-corners.md)
 - [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangles-at-most-one-bad-quadrangle.md)
 - [Nonnegative charge on blue faces with at least five edges after Step 3](nonnegative-charge-on-blue-faces-after-step-three.md)
 - [Edges of a blue face with no red diagonal at either end](eligible-edges-of-a-blue-face.md)
