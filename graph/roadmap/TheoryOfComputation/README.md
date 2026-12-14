@@ -45,6 +45,7 @@ algorithms.
 - [Decision procedures for automata, grammars and strings](decision-procedures/README.md)
 - [Automata and formal languages](automata-and-formal-languages/README.md)
 - [Automata on infinite words and infinite games](omega-automata-and-games/README.md)
+- [Computational complexity](computational-complexity/README.md)
 - [Complexity classes](complexity-classes/README.md)
 - [Hierarchy theorems and proof barriers](hierarchy-theorems-and-barriers/README.md)
 - [Randomized, interactive and quantum complexity](randomized-and-quantum-complexity/README.md)
