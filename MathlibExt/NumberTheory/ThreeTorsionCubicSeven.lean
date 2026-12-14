@@ -81,10 +81,9 @@ public theorem three_torsion_coordinates_seven {K : Type*} [Field K] [DecidableE
 /-- **The full three-torsion field of the curve over the field of seven elements.**
 Let $K/\mathbb F_7$ be finite of degree $n$. There are three roots in $K$ of the remaining
 three-torsion abscissa equation $x^3-x^2+3x+2=0$ for $y^2=x^3+x+3$ if $3\mid n$, and none
-otherwise. None of these roots is $1$ or $-1$. Thus each supplies two distinct ordinates,
-and the smallest field of definition of all nine three-torsion points has $7^3$ elements.
+otherwise. None of these roots is $1$ or $-1$.
 
-Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 23](https://math.mit.edu/classes/18.783/2025/LectureNotes23.pdf), Fall 2025, Definition 23.32, p. 17, for the full torsion field. The explicit degree and the count over each finite extension are derived here. -/
+Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 23](https://math.mit.edu/classes/18.783/2025/LectureNotes23.pdf), Fall 2025, Definition 23.32, p. 17, for the full torsion field. The count over each finite extension is derived here. -/
 public theorem three_torsion_field_F7_cubic (K : Type*) [Field K] [Finite K] [Algebra (ZMod 7) K] :
     Nat.card {x : K // x ^ 3 - x ^ 2 + 3 * x + 2 = 0} =
         (if 3 ∣ Module.finrank (ZMod 7) K then 3 else 0) ∧
