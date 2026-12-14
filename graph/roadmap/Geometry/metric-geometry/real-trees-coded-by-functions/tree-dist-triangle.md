@@ -7,5 +7,5 @@ the union of the intervals between $s$ and $t$ and between $t$ and $u$.
 
 ## Informally uses
 
-- [Ultrametric inequality for the minimum](min-tree-min-le.md): the smaller of $m_g(s, t)$ and
+- [Ultrametric inequality for the minimum](minima-on-intervals/min-tree-min-le.md): the smaller of $m_g(s, t)$ and
   $m_g(t, u)$ is at most $m_g(s, u)$.

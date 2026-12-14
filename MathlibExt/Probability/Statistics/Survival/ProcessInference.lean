@@ -127,6 +127,16 @@ private theorem gaussianReal_abs_eq_null {v : NNReal} (hv : v ≠ 0) (c : ℝ) :
   · exact Or.inl (by linarith)
   · exact Or.inr (by simp only [Set.mem_singleton_iff]; linarith)
 
+omit [IsProbabilityMeasure P'] in
+/-- A random variable with a nondegenerate centered Gaussian law hits `{|x| = c}` with
+probability zero. -/
+private theorem hasLaw_abs_eq_null {Y : Ω' → ℝ} {v : NNReal} (hY : HasLaw Y (gaussianReal 0 v) P')
+    (hv : v ≠ 0) (c : ℝ) : P' {ω | |Y ω| = c} = 0 := by
+  have h := gaussianReal_abs_eq_null hv c
+  rw [← hY.map_eq, Measure.map_apply_of_aemeasurable hY.aemeasurable
+    (measurableSet_eq_fun (by fun_prop) (by fun_prop))] at h
+  exact h
+
 /-- Standardizing a centered Gaussian of variance `v ≠ 0`: the mass of `{|x| ≤ z √v}` equals
 the standard-normal mass of `[-z, z]`. -/
 theorem gaussianReal_real_abs_le_mul_sqrt {v : NNReal} (hv : v ≠ 0) (z : ℝ) :
@@ -144,6 +154,16 @@ theorem gaussianReal_real_abs_le_mul_sqrt {v : NNReal} (hv : v ≠ 0) (z : ℝ) 
     rw [le_div_iff₀ hs, div_le_iff₀ hs, abs_le, neg_mul]
   rw [hpre, ← map_measureReal_apply (by fun_prop) measurableSet_Icc, hmap]
 
+omit [IsProbabilityMeasure P'] in
+/-- If `Y` has the centered Gaussian law of variance `v ≠ 0`, the probability of
+`{|Y| ≤ z √v}` equals the standard-normal mass of `[-z, z]`. -/
+private theorem hasLaw_real_abs_le_mul_sqrt {Y : Ω' → ℝ} {v : NNReal}
+    (hY : HasLaw Y (gaussianReal 0 v) P') (hv : v ≠ 0) (z : ℝ) :
+    P'.real {ω | |Y ω| ≤ z * √(v : ℝ)} = (gaussianReal 0 1).real (Set.Icc (-z) z) := by
+  rw [← gaussianReal_real_abs_le_mul_sqrt hv z]
+  exact hY.measureReal_eq (p := fun x ↦ |x| ≤ z * √(v : ℝ))
+    (measurableSet_le (by fun_prop) (by fun_prop))
+
 /-- **Studentized Slutsky–portmanteau limit.** If `X n` converges in distribution to a
 centered Gaussian of variance `v ≠ 0` and `S n` converges in probability to `√v`, then
 `P (|X n| ≤ z * S n)` tends to the standard-normal mass of `[-z, z]`. -/
@@ -160,19 +180,10 @@ theorem tendsto_measureReal_abs_le_mul {X S : ℕ → Ω → ℝ} {Z : Ω' → �
     refine measure_mono_null (frontier_studRegion_subset z) ?_
     rw [Measure.map_apply_of_aemeasurable (hZ.aemeasurable.prodMk aemeasurable_const)
       (measurableSet_eq_fun (by fun_prop) (by fun_prop))]
-    have h := gaussianReal_abs_eq_null hv (z * √(v : ℝ))
-    rw [← hZ.map_eq, Measure.map_apply_of_aemeasurable hZ.aemeasurable
-      (measurableSet_eq_fun (by fun_prop) (by fun_prop))] at h
-    exact h
-  have hport := tendsto_measureReal_preimage_of_tendstoInDistribution hpair
+    exact hasLaw_abs_eq_null hZ hv (z * √(v : ℝ))
+  rw [← hasLaw_real_abs_le_mul_sqrt hZ hv z]
+  exact tendsto_measureReal_preimage_of_tendstoInDistribution hpair
     (measurableSet_studRegion z) hnull
-  have hlimval : P'.real ((fun ω ↦ (Z ω, √(v : ℝ))) ⁻¹' studRegion z) =
-      (gaussianReal 0 1).real (Set.Icc (-z) z) := by
-    rw [← gaussianReal_real_abs_le_mul_sqrt hv z]
-    exact hZ.measureReal_eq (p := fun x ↦ |x| ≤ z * √(v : ℝ))
-      (measurableSet_le (by fun_prop) (by fun_prop))
-  rw [hlimval] at hport
-  exact hport
 
 /-- **Pointwise asymptotic coverage of a studentized Wald interval.** Suppose the centered and
 `√n`-scaled estimator `√n (est n - β)` converges in distribution to a centered Gaussian of variance
@@ -309,16 +320,6 @@ private theorem frontier_bandRegion_subset (ι : Type*) [Finite ι] (z : ℝ) :
   obtain ⟨j, hj⟩ := hnot
   exact Set.mem_iUnion.2 ⟨j, le_antisymm (hcl j) hj⟩
 
-omit [IsProbabilityMeasure P'] in
-/-- A random variable with a nondegenerate centered Gaussian law hits `{|x| = c}` with
-probability zero. -/
-private theorem hasLaw_abs_eq_null {Y : Ω' → ℝ} {v : NNReal} (hY : HasLaw Y (gaussianReal 0 v) P')
-    (hv : v ≠ 0) (c : ℝ) : P' {ω | |Y ω| = c} = 0 := by
-  have h := gaussianReal_abs_eq_null hv c
-  rw [← hY.map_eq, Measure.map_apply_of_aemeasurable hY.aemeasurable
-    (measurableSet_eq_fun (by fun_prop) (by fun_prop))] at h
-  exact h
-
 /-- **Simultaneous asymptotic coverage of a grid band.** Take as hypothesis the finite-grid marginal
 of the process-level limit, `(√n (est n j - A j))_j ⟶ Z` in distribution, where each coordinate
 `Z j` is a nondegenerate centered Gaussian with variance `v j`, together with consistent
@@ -357,9 +358,7 @@ theorem gridBand_limit_le_pointwise {ι : Type*} {Z : Ω' → ι → ℝ} {v : �
     (hv : ∀ j, v j ≠ 0) (hZ : ∀ j, HasLaw (fun ω ↦ Z ω j) (gaussianReal 0 (v j)) P')
     (z : ℝ) (j : ι) :
     P'.real {ω | ∀ j, |Z ω j| ≤ z * √(v j : ℝ)} ≤ (gaussianReal 0 1).real (Set.Icc (-z) z) := by
-  rw [← gaussianReal_real_abs_le_mul_sqrt (hv j) z,
-    ← (hZ j).measureReal_eq (p := fun x ↦ |x| ≤ z * √(v j : ℝ))
-      (measurableSet_le (by fun_prop) (by fun_prop))]
+  rw [← hasLaw_real_abs_le_mul_sqrt (hZ j) (hv j) z]
   exact measureReal_mono (fun ω hω ↦ hω j) (measure_ne_top _ _)
 
 /-- **Bonferroni lower bound for the simultaneous limit.** On a grid of `card ι` points, the
@@ -374,9 +373,7 @@ theorem one_sub_card_mul_le_gridBand_limit {ι : Type*} [Fintype ι] {Z : Ω' �
       (measurableSet_le (by fun_prop) (by fun_prop) : MeasurableSet {x : ℝ | |x| ≤ z * √(v j : ℝ)})
   have hfail : ∀ j, P'.real {ω | |Z ω j| ≤ z * √(v j : ℝ)}ᶜ =
       1 - (gaussianReal 0 1).real (Set.Icc (-z) z) := fun j ↦ by
-    rw [probReal_compl_eq_one_sub₀ (hmeas j), ← gaussianReal_real_abs_le_mul_sqrt (hv j) z,
-      ← (hZ j).measureReal_eq (p := fun x ↦ |x| ≤ z * √(v j : ℝ))
-        (measurableSet_le (by fun_prop) (by fun_prop))]
+    rw [probReal_compl_eq_one_sub₀ (hmeas j), hasLaw_real_abs_le_mul_sqrt (hZ j) (hv j) z]
   have hjoint : {ω | ∀ j, |Z ω j| ≤ z * √(v j : ℝ)} = ⋂ j, {ω | |Z ω j| ≤ z * √(v j : ℝ)} :=
     Set.ofPred_forall _
   have hcompl : {ω | ∀ j, |Z ω j| ≤ z * √(v j : ℝ)}ᶜ =

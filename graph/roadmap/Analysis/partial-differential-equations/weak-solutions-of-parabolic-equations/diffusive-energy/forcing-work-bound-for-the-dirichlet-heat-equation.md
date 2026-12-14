@@ -35,8 +35,8 @@ $$
 
 ## Expansion
 
-Attach the scalar inequality $ab\le a^2/(4\varepsilon)+\varepsilon b^2$ for nonnegative $a,b$ and $\varepsilon>0$ used in Hunter’s estimate immediately after (6.3), p. 178.
+Attach the scalar inequality $ab\le a^2/(4\varepsilon)+\varepsilon b^2$ for nonnegative $a,b$ and $\varepsilon>0$ used in Hunter’s estimate immediately after (6.3), p. 178. (not read; unverified)
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=184), UC Davis, revised June 18, 2014, §6.1, Dirichlet problem (6.2), p. 177; the three-line estimate of the forcing integral between (6.3) and (6.4), p. 178.
+- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=184), UC Davis, revised June 18, 2014, §6.1, Dirichlet problem (6.2), p. 177; the three-line estimate of the forcing integral between (6.3) and (6.4), p. 178. (not read; unverified)

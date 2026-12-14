@@ -17,7 +17,7 @@
 
 ## Proof depends on
 
-- [The language $a^n b^n c^n$ is not context-free](../../../../TheoryOfComputation/context-free-languages/closure-and-pumping/non-closure-of-context-free-languages/anbncn-lang-not-is-context-free.md)
+- [The language $a^n b^n c^n$ is not context-free](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/non-closure-of-context-free-languages/anbncn-lang-not-is-context-free.md)
 
 ## Sources
 
