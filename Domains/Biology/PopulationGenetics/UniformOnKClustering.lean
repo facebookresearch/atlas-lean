@@ -12,7 +12,7 @@ public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.Order.Partition.Finpartition
 public import MathlibExt.Probability.Distributions.Dirichlet
 
-import Mathlib.Probability.Independence.Integration
+import MathlibExt.MeasureTheory.Measure.PiWithDensity
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Fintype.CardEmbedding
 
@@ -364,19 +364,6 @@ theorem siteIntegral_eq_multiBeta {m : ℕ} (α : Fin (m + 1) → ℝ)
   simpa only [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     smul_apply, measure_univ, smul_eq_mul, mul_one] using h
 
-private theorem lintegral_pi_product (ι : Type*) [Fintype ι] (X : ι → Type*)
-    [∀ i, MeasurableSpace (X i)] (μ : (i : ι) → Measure (X i))
-    [∀ i, IsProbabilityMeasure (μ i)] (f : (i : ι) → X i → ℝ≥0∞)
-    (hf : ∀ i, Measurable (f i)) :
-    (∫⁻ θ, ∏ i, f i (θ i) ∂Measure.pi μ) = ∏ i, ∫⁻ t, f i t ∂μ i := by
-  classical
-  rw [lintegral_prod_eq_prod_lintegral_of_indepFun (μ := Measure.pi μ) Finset.univ
-    (fun i (θ : (i : ι) → X i) ↦ f i (θ i))
-    (iIndepFun_pi (μ := μ) (X := f) (fun i ↦ (hf i).aemeasurable))
-    (fun i ↦ (hf i).comp (measurable_pi_apply i))]
-  refine Finset.prod_congr rfl fun i _ ↦ ?_
-  exact (measurePreserving_eval μ i).lintegral_comp (hf i)
-
 private theorem gamma_factor (d : ℕ) (α : Fin (d + 1) → ℝ)
     (hα : ∀ a, 0 < α a) (v : Fin (d + 1) → ℕ) :
     multiBeta (fun a ↦ α a + v a) / multiBeta α =
@@ -407,14 +394,13 @@ private theorem marginalLikelihood_eq {n L : ℕ} {r : Fin L → ℕ}
         ∂Measure.pi fun j ↦ dirichletMeasure (α j)) =
         ∏ j, ENNReal.ofReal (multiBeta (fun a ↦ α j a + variantCount x c.val j a) /
           multiBeta (α j)) := by
-    rw [lintegral_pi_product (Fin L) (fun j ↦ Fin (r j + 1) → ℝ)
-      (fun j ↦ dirichletMeasure (α j))
-      (fun j θ ↦ ∏ a, ENNReal.ofReal (θ a) ^ variantCount x c.val j a)
+    rw [lintegral_fintype_prod_eq_prod (μ := fun j ↦ dirichletMeasure (α j))
+      (g := fun j θ ↦ ∏ a, ENNReal.ofReal (θ a) ^ variantCount x c.val j a)
       (fun j ↦ measurable_prod_ofReal_pow _)]
     simp_rw [siteIntegral_eq_multiBeta _ _ (hα _)]
-  rw [lintegral_pi_product S.parts (fun _ ↦ (j : Fin L) → (Fin (r j + 1) → ℝ))
-    (fun _ ↦ Measure.pi fun j ↦ dirichletMeasure (α j))
-    (fun c θ ↦ ∏ j, ∏ a, ENNReal.ofReal (θ j a) ^ variantCount x c.val j a)
+  rw [lintegral_fintype_prod_eq_prod
+    (μ := fun _ : S.parts ↦ Measure.pi fun j ↦ dirichletMeasure (α j))
+    (g := fun c θ ↦ ∏ j, ∏ a, ENNReal.ofReal (θ j a) ^ variantCount x c.val j a)
     (fun c ↦ Finset.measurable_prod _ fun j _ ↦
       (measurable_prod_ofReal_pow _).comp (measurable_pi_apply j))]
   simp_rw [hsites]
