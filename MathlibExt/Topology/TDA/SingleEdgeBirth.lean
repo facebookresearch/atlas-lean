@@ -22,7 +22,7 @@ distance of a finite metric cloud with distinct distances on unordered pairs.
 
 ## References
 
-* J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
+* See also J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
   *Entropy* 24 (2022), 896, Proposition 4, p. 9.
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
   author’s online edition, §2.1, printed pp. 104–106, for the simplicial chain groups and boundary.
@@ -136,7 +136,8 @@ Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/
 author’s online edition, §2.1, printed pp. 104–106, for the simplicial chain groups and boundary.
 The rational single-edge criterion is proved here.
 
-Source: J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
+Source: proved here.
+See also J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
 *Entropy* 24 (2022), 896, Proposition 4, p. 9. -/
 public theorem oneBirthMultiplicity_single_edge {J K : Finset (Finset ℕ)}
     (hJ : IsSimplicialComplex J) (e : facesOfCard J 2)
@@ -195,7 +196,8 @@ less than $r$ from both $a$ and $b$.
 Source: The strict-to-closed Rips stage bound is derived here from the rational
 single-edge criterion and the definition of a flag complex.
 
-Source: J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
+Source: proved here.
+See also J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
 *Entropy* 24 (2022), 896, Proposition 4, p. 9. -/
 public theorem oneBirthMultiplicity_rips_single_distance
     (hd : Set.InjOn (fun e : Fin n × Fin n ↦ dist (p e.1) (p e.2)) {e | e.1 < e.2})
@@ -258,7 +260,8 @@ point is strictly closer to both endpoints than they are to each other.
 Source: The count is derived here by summing the single-edge stage bounds. It is a
 bound in terms of the actual pairs, not a sharp formula in the number of vertices.
 
-Source: J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
+Source: proved here.
+See also J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
 *Entropy* 24 (2022), 896, Proposition 4, p. 9. -/
 public theorem ripsOnePairCount_le_card_no_shorter_triangle
     (hd : Set.InjOn (fun e : Fin n × Fin n ↦ dist (p e.1) (p e.2)) {e | e.1 < e.2}) :

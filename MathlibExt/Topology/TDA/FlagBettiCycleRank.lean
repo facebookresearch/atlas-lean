@@ -26,7 +26,7 @@ Betti number `flagPairBound n`.
 
 ## References
 
-* J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
+* See also J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
   *Entropy* 24 (2022), 896, Proposition 3, p. 9.
 * A. Hatcher, *Algebraic Topology*, the author's online edition
   (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §2.1, pp. 104–106
@@ -250,7 +250,8 @@ Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/
 author’s online edition, §2.1, printed pp. 104–106, for the simplicial chain groups and boundary.
 The specialization to the balanced bipartite graph and the equality above are proved here.
 
-Source: J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
+Source: proved here.
+See also J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
 *Entropy* 24 (2022), 896, Proposition 3, p. 9. -/
 public theorem flagBettiOne_balancedFlagGraph (n : ℕ) (hn : 0 < n) :
     flagBettiOne (balancedFlagGraph n) = flagPairBound n := by
