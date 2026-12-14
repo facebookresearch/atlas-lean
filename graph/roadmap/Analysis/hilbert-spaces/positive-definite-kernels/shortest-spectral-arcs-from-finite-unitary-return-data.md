@@ -2,11 +2,11 @@
 
 Fix $n\ge1$ and a time step $T>0$. The exact complex data are $c_0=1,c_1,\ldots,c_n$, where $c_j=\langle v,e^{-ijTA}v\rangle$ for a unit vector $v$ and an unknown self-adjoint generator $A$; inner products are linear in the second variable. Neither a band center nor a dimension is prescribed. What is the **least ordinary width** of an interval containing the spectral law of the state in some realization? This does not bound the spectrum invisible to the state.
 
-Use the unit-circle phase $z=e^{-iTE}$ for energy $E$, so $c_j=\int z^j\,d\mu$. Set $c_{-j}=\bar c_j$ and $T_k=(c_{j-i})_{0\le i,j\le k}$. Reject $T_n\not\succeq0$. For $T_n\succ0$, form the $n\times n$ matrices
+Use the unit-circle phase $z=e^{-iTE}$ for energy $E$, so $c_j=\int z^j\,d\mu$. Set $c_{-j}=\bar c_j$ and $T_k=(c_{j-i})_{0\le i,j\le k}$. Reject $T_n\not\succeq0$. For all remaining data define the $n\times n$ matrices
 
-$$ B=T_{n-1},\qquad D=(c_{j-i+1})_{0\le i,j<n},\qquad S=B^{-1/2}DB^{-1/2}.$$
+$$ B=T_{n-1},\qquad D=(c_{j-i+1})_{0\le i,j<n}. $$
 
-For $|u|=1$, the shortest closed arc **centered at $u$** supporting a compatible probability has half-angle
+If $T_n\succ0$, also set $S=B^{-1/2}DB^{-1/2}$. For $|u|=1$, the shortest closed arc **centered at $u$** supporting a compatible probability has half-angle
 
 $$\alpha(u)=\arccos\lambda(u),\qquad \lambda(u)=\lambda_{\min}\big(\operatorname{Re}(\bar u S)\big),\qquad \operatorname{Re}M=(M+M^*)/2.$$
 
@@ -14,7 +14,7 @@ Put $\lambda_*=\max_{|u|=1}\lambda(u)$. The answer in energy units is $2\arccos(
 
 ## Depends on
 
-- [Scalar spectral measure of a vector](../../operator-theory/spectral-theory/spectral-theorem-for-bounded-self-adjoint-operat/exists-spectral-measure.md): spectral integration pushes the state law forward to a probability on the circle. Conversely a circle law supported on an arc of length $l<2\pi$ can be lifted along that arc to real energies in an interval of width $l/T$. Multiplication by energy in the resulting $L^2$ space, with constant unit vector, is a realization. An energy interval of width $W<2\pi/T$ wraps to an arc of length $TW$, so no shorter energy band can evade the arc constraint by assigning different periods to different atoms. Widths at least $2\pi/T$ do not improve a proper-arc realization. This concerns the minimum across realizations, not the width of an unknown original generator.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): for the possibly unbounded generator let $\rho_v(J)=\langle v,P_A(J)v\rangle$. The pushforward of $\rho_v$ under $E\mapsto e^{-iTE}$ has moments $c_j=\int e^{-ijTE}\,d\rho_v(E)$ by bounded Borel calculus. Conversely a circle law supported on an arc of length $l<2\pi$ can be lifted along that arc to real energies in an interval of width $l/T$. Multiplication by energy in the resulting $L^2$ space, with constant unit vector, is a realization. An energy interval of width $W<2\pi/T$ wraps to an arc of length $TW$, so no shorter energy band can evade the arc constraint by assigning different periods to different atoms. Widths at least $2\pi/T$ do not improve a proper-arc realization. This concerns the minimum across realizations, not the width of an unknown original generator.
 
 ## Proof depends on
 
