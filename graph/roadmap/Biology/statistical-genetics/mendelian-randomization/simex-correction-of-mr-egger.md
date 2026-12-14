@@ -1,6 +1,6 @@
 # SIMEX correction of the MR-Egger slope
 
-In the two-sample summary-data model of [MR-Egger regression dilution](regression-dilution-of-mr-egger-and-the-i2-gx-statistic.md), the MR-Egger slope $\hat\beta_{1E}$ is attenuated by roughly $I^2_{GX}$ when the SNP–exposure estimates $\hat\gamma_j$ carry error variances $\sigma_{Xj}^2$.
+In the two-sample summary-data model of [MR-Egger regression dilution](mr-egger-regression-dilution/regression-dilution-of-mr-egger-and-the-i2-gx-statistic.md), the MR-Egger slope $\hat\beta_{1E}$ is attenuated by roughly $I^2_{GX}$ when the SNP–exposure estimates $\hat\gamma_j$ carry error variances $\sigma_{Xj}^2$.
 
 **Simulation extrapolation (SIMEX).** For a grid of $\lambda \ge 0$:
 
@@ -13,7 +13,7 @@ The naive correction $\hat\beta_{1E}/I^2_{GX}$ is not recommended. The estimate 
 
 ## Depends on
 
-- [Regression dilution of MR-Egger and the $I^2_{GX}$ statistic](regression-dilution-of-mr-egger-and-the-i2-gx-statistic.md)
+- [Regression dilution of MR-Egger and the $I^2_{GX}$ statistic](mr-egger-regression-dilution/regression-dilution-of-mr-egger-and-the-i2-gx-statistic.md)
 
 ## Expansion
 
