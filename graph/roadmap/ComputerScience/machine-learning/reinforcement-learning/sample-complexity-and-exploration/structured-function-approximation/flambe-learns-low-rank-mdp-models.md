@@ -25,6 +25,9 @@ trajectories and runs in polynomial time with polynomially many calls to MLE and
 ## Depends on
 
 - [Low-rank MDP](low-rank-mdp.md)
+- [Realizability of a low-rank MDP by finite classes of embeddings](../is-low-rank-realizable.md)
+- [Uniformly accurate model of an episodic MDP](../is-uniformly-accurate-model.md)
+- [Accurate low-rank models make Bellman backups approximately linear](../lintegral-backup-error-le.md)
 - [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on

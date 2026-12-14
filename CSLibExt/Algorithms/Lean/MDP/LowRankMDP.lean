@@ -158,22 +158,46 @@ def AdmitsLowRankDecomposition (T : S × A → Measure S) (d : ℕ) : Prop :=
 
 /-- **Low-rank Markov decision process.** Consider an episodic Markov decision process with a
 measurable state space $S$, a measurable action space $A$ and stages $h = 0, \dots, H - 1$, given
-by transition kernels $T_h$ from $S \times A$ to $S$, measurable maps
-$(x, a) \mapsto T_h(\cdot \mid x, a)$ into the measures on $S$ for the product σ-algebra on
-$S \times A$, which may depend on the stage. The process is a *low-rank MDP of dimension* $d$ if
-every $T_h$ admits a low-rank decomposition with dimension $d$ (`AdmitsLowRankDecomposition`,
-`isLowRankMDP_iff`): every $T_h(\cdot \mid x, a)$ is a probability measure, and there are
-embeddings $\phi^\star_h : S \times A \to \mathbb{R}^d$ and $\mu^\star_h$, $d$ signed measures on
-$S$, that form a low-rank decomposition of $T_h$ (`IsLowRankDecomposition`):
+by transition kernels $T_h$ from $S \times A$ to $S$: measurable maps
+$(x, a) \mapsto T_h(\cdot \mid x, a)$ into the measures on $S$, for the product σ-algebra on
+$S \times A$, which may depend on the stage. The process is a *low-rank MDP of dimension* $d$ if,
+for every stage $h$, every $T_h(\cdot \mid x, a)$ is a probability measure and there are embeddings
+$\phi^\star_h : S \times A \to \mathbb{R}^d$ and $\mu^\star_h = (\mu^{\star (1)}_h, \dots,
+\mu^{\star (d)}_h)$, a vector of $d$ signed measures on $S$, such that
 $T_h(B \mid x, a) = \sum_{i=1}^d \phi^\star_h(x, a)_i \, \mu^{\star (i)}_h(B)$ for all $(x, a)$ and
 every measurable $B \subseteq S$, $\lVert \phi^\star_h(x, a) \rVert_2 \le 1$ for all $(x, a)$, and
-$\lVert \int_S g \, d\mu^\star_h \rVert_2 \le \sqrt d$ for every measurable $g : S \to [0, 1]$. The
-embeddings are only asserted to exist, stage by stage. The starting state and the action at time
-$0$ play no part in the definition; the source takes $A$ finite, which the definition does not use.
+$\lVert \int_S g \, d\mu^\star_h \rVert_2 \le \sqrt d$ for every measurable $g : S \to [0, 1]$,
+where $\int_S g \, d\mu^\star_h$ is the vector of the integrals of $g$ against the $d$ signed
+measures. The embeddings are only asserted to exist, stage by stage. The starting state and the
+action at time $0$ play no part in the definition.
+
+In Lean the kernels are `T : Fin H → Kernel (S × A) S`, $\mathbb{R}^d$ is
+`EuclideanSpace ℝ (Fin d)`, the decomposition of a stage is `IsLowRankDecomposition` with the
+integrated normalization `IntegratedNormalization`, and the definition asks
+`AdmitsLowRankDecomposition` at every stage (`isLowRankMDP_iff`).
+
+Source claims: Agarwal and coauthors write: "We consider an episodic Markov decision process
+$\mathcal{M}$ with episode length $H \in \mathbb{N}$, state space $\mathcal{X}$, and a finite action
+space $\mathcal{A} = \{1, \ldots, K\}$." and "We assume the starting state is fixed and that there
+is only one available action at time 0." (Section 2, p. 2). Their definition is for densities: "An
+operator $T : \mathcal{X} \times \mathcal{A} \to \Delta(\mathcal{X})$ admits a low rank
+decomposition with dimension $d \in \mathbb{N}$ if there exists two embedding functions
+$\phi^\star : \mathcal{X} \times \mathcal{A} \to \mathbb{R}^d$ and
+$\mu^\star : \mathcal{X} \to \mathbb{R}^d$ such that
+$\forall x, x' \in \mathcal{X}, a \in \mathcal{A} : T(x' \mid x, a) = \langle \phi^\star(x, a),
+\mu^\star(x') \rangle$. For normalization, we assume that $\lVert \phi^\star(x, a) \rVert_2 \le 1$
+for all $x, a$ and for any function $g : \mathcal{X} \to [0, 1]$,
+$\lVert \int \mu^\star(x) g(x) dx \rVert_2 \le \sqrt{d}$. An MDP $\mathcal{M}$ is a low rank MDP if
+for each $h \in [H]$, $T_h$ admits a low rank decomposition with dimension $d$." (Definition 1,
+p. 3), and "Note that the condition on $\mu^\star$ ensures that the Bellman backup operator is
+well-behaved." (Section 2, p. 3).
 
 Source: A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, *FLAMBE: Structural Complexity and
 Representation Learning of Low Rank MDPs*, arXiv:2006.10814v2, Section 2 (the episodic setting with
-the non-stationary transition operators $T_h$) and Definition 1. -/
+the non-stationary transition operators $T_h$) and Definition 1. The source takes a finite action
+set and writes the factorization for densities with respect to a measure $dx$ that it does not
+name; here $A$ is any measurable space, the second embedding is a vector of signed measures, and
+the transition kernels are measurable. -/
 def IsLowRankMDP [MeasurableSpace A] {H : ℕ} (T : Fin H → Kernel (S × A) S) (d : ℕ) : Prop :=
   ∀ h, (∀ xa, IsProbabilityMeasure (T h xa)) ∧
     ∃ (φ : S × A → EuclideanSpace ℝ (Fin d)) (μ : Fin d → SignedMeasure S),
