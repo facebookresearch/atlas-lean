@@ -6,4 +6,4 @@ $$(F\odot G)(\boldsymbol z)=\sum_{\boldsymbol r\in\mathbb N^d}a_{\boldsymbol r}\
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, §2.4.1, the definition opening Example 2.31, printed p. 63. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, §2.4.1, the definition opening Example 2.31, p. 63 of the authors’ manuscript of the second edition. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
