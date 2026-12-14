@@ -29,7 +29,7 @@ open Set Metric Filter Topology
 
 namespace Real
 
-/-- **Clock distance to the nearest sampled time.**
+/-- **Distance from a clock value to the sampled clock values.**
 For a real clock $t$ and checkpoint indices $f(k)$, take the infimum of the distances from
 $t_n$ to all the sampled values $t_{f(k)}$.
 
