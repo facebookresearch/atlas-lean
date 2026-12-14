@@ -23,7 +23,9 @@ Its own declarations are those its Lean adds, documents, makes public or
 undeprecates. The scoped run writes pages, rows and digests for those only,
 updates the digests of declarations whose docstring it edits, drops those of
 declarations it removes, and lists the pages whose declaration's docstring the
-pull request edits or removes, to check. It leaves `graph/atlas.json` and
+pull request edits or removes, and the pages of rows taken from a docstring that
+it re-points, adds, newly marks so, or moves with an edit, whose text is not
+what the docstring gives, to check. It leaves `graph/atlas.json` and
 `graph/coverage/README.md` to the full run.
 
 The sync writes nothing when it finds an error, and names it. For a link to a
@@ -61,8 +63,9 @@ alone, and reports it for an editor to place. It never puts a new page in a card
 
 A folder page takes its sibling folders' navigation.
 
-Changing AutoformBot needs a reviewed `.github/autoform-ref` update and passing
-tests.
+Changing AutoformBot is a reviewed change to `autoform/` whose tests pass: the
+required check `repository integrity` runs them on the pull requests that
+change it.
 
 ### Held declarations
 
@@ -318,9 +321,11 @@ commit, never squashed or rebased.
 ### Merged-PR lists
 
 `make` and `verify` find the merged pull requests from the
-`Merge pull request #N from …` merges on `main`'s first-parent history. The
-maintainers' batches merge pull requests within a merge of integrated trees
-([The push](../infra/merging.md#the-push)): for a range with a maintainers'
+`Merge pull request #N from …` merges on `main`'s first-parent history.
+Until 10 December 2026 the maintainers' batches merged pull requests within a
+merge of integrated trees (`Merge tree N into main`); since then each merge
+is a commit of its own on that history
+([The push](../infra/merging.md#the-push)). For a range with a maintainers'
 batch, or with a squash, give both commands `--merged merged.json`, written
 from git by:
 

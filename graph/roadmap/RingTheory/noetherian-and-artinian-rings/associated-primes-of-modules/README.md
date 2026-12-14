@@ -5,3 +5,16 @@
 - [Prime filtration of a finitely generated module over a Noetherian commutative ring](prime-filtration-existence.md)
 - [Minimal primes over the annihilator of a finitely generated module over a Noetherian ring are associated primes](minimal-primes-associated.md)
 - [A finitely generated module over a Noetherian ring has only finitely many associated primes](associated-primes-finite.md)
+
+## Element annihilators and module maps
+
+- [Testing an associated prime by embedding a cyclic quotient](cyclic-submodule-test.md)
+- [Associated primes under an injective linear map](associated-primes-under-an-injection.md)
+- [Associated primes of the middle term of an exact sequence](associated-primes-in-an-exact-sequence.md)
+- [Associated primes of a binary product of semimodules](associated-primes-of-a-binary-product.md)
+
+## Localization
+
+- [Associated primes extend under localization](associated-primes-extend-under-localization.md)
+- [Contracting a localized associated prime with finitely generated contraction](associated-primes-contract-under-finite-generation.md)
+- [Associated primes after localization over a Noetherian ring](associated-primes-localization-noetherian.md)
