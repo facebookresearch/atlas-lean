@@ -45,18 +45,19 @@ limit in uniform-on-bounded-interval probability. The term at `N = 0` is immater
 
 Source: [Fromion, Robert and Zaherddine, *A Stochastic Analysis of Particle Systems with
 Pairing* (arXiv v1, §3.1, Proposition 5 and its proof, pp. 10–11)][fromion2023pairing].
-Use (5), (16), (18)–(20) for the assumptions and the signs of the integral identity (23)
-for the drift, not the reversed signs printed in (25). -/
+The source does not prove the limit in this form: Proposition 5 prints the drift (25) with
+the opposite sign of its integral identity (23), which the drift here follows, and its proof
+omits the identification of the limit (p. 11). The assumptions are (5), (16) and (18)–(20). -/
 theorem_wanted overloaded_limit (C : ℕ → ι → ℕ) (A : ℕ → ℕ) (pairRate η : ι → ℝ≥0)
     (c f₀ : ι → ℝ) (r : ℝ) (z₀ : ℕ) (initial : ∀ N, State (C N) (A N))
     (htotal : ∀ N, ∑ j, C N j = N)
-    (hc : ∀ j, 0 < c j ∧ c j < 1) (hcsum : ∑ j, c j = 1)
+    (hc : ∀ j, 0 < c j ∧ c j < 1) (_hcsum : ∑ j, c j = 1)
     (hr : r ∈ Set.Ioo 0 1) (hp : ∀ j, 0 < pairRate j) (hη : ∀ j, 0 < η j)
     (hC : ∀ j, Tendsto (fun N => (C N j : ℝ) / N) atTop (𝓝 (c j)))
     (hA : Tendsto (fun N => (A N : ℝ) / N) atTop (𝓝 r))
     (hz : ∀ᶠ N in atTop, freeAgents (initial N) = z₀)
     (hinit : ∀ j, Tendsto (fun N => ((initial N).val j : ℝ) / N) atTop (𝓝 (f₀ j)))
-    (hfsum : ∑ j, f₀ j = 1 - r) :
+    (_hfsum : ∑ j, f₀ j = 1 - r) :
     ∃ f : ℝ → ι → ℝ, f 0 = f₀ ∧
       (∀ t ≥ 0, HasDerivWithinAt f (overloadedDrift c pairRate η (f t)) (Set.Ici 0) t) ∧
       (∀ t ≥ 0, (∀ j, f t j ∈ Set.Icc 0 (c j)) ∧ ∑ j, f t j = 1 - r) ∧
@@ -74,7 +75,8 @@ pairing and splitting rates, and an agent fraction `r ∈ (0,1)`, there is one p
 and `∑ j, f j = 1 - r`.
 
 Source: [Fromion, Robert and Zaherddine, *A Stochastic Analysis of Particle Systems with
-Pairing* (arXiv v1, Definition 1, Eq. (6), and Corollary 6)][fromion2023pairing]. -/
+Pairing* (arXiv v1, §2, Definition 1, p. 6, and Eq. (6), p. 7; §3.1, Corollary 6,
+p. 11)][fromion2023pairing]. -/
 theorem_wanted overloaded_equilibrium (c : ι → ℝ) (pairRate η : ι → ℝ≥0) (r : ℝ)
     (hc : ∀ j, 0 < c j) (hcsum : ∑ j, c j = 1) (hr : r ∈ Set.Ioo 0 1)
     (hp : ∀ j, 0 < pairRate j) (hη : ∀ j, 0 < η j) :
@@ -87,23 +89,23 @@ theorem_wanted overloaded_equilibrium (c : ι → ℝ) (pairRate η : ι → ℝ
 
 /-- **Critical first-order limit.** The agent count exactly equals the total particle
 count `N`. The type fractions converge to positive `c j < 1` with sum one, and the pairing
-and splitting rates are positive. If the initial free counts divided by `√N` converge to
-`f₀`, then at time `t / √N` the free counts divided by `√N` converge to the nonnegative
-trajectory from `f₀` with drift `c j * η j - pairRate j * f j * ∑ k, |f k|`. The derivative
-at zero is from the right. On each finite interval the outer probability of any coordinate
+and splitting rates are positive. The type-fraction sum is retained from the source; it
+also follows by taking the limit in the sum of the normalized type counts. If the initial
+free counts divided by `√N` converge to `f₀`, then at time `t / √N` the free counts divided
+by `√N` converge to the nonnegative trajectory from `f₀` with drift
+`c j * η j - pairRate j * f j * ∑ k, |f k|`. The derivative at zero is from the right. On each finite interval the outer probability of any coordinate
 error greater than `ε > 0` tends to zero. Its nonnegative equilibrium has coordinates
 `c j * ρ j / √(∑ k, c k * ρ k)`, where `ρ j = η j / pairRate j`. Terms at `N = 0` are
 immaterial to the limits.
 
 Source: [Fromion, Robert and Zaherddine, *A Stochastic Analysis of Particle Systems with
 Pairing* (arXiv v1, §3.2, Theorem 9, Eqs. (28)–(30), pp. 13–14)][fromion2023pairing].
-The source does not prove the critical fluctuation limit under the stated assumptions of
-Theorem 10: its Eq. (35) contains a type-count forcing term whose vanishing is not implied
-by convergence of the type fractions. This statement concerns only the first-order limit. -/
+The source does not prove the critical fluctuation limit of its Theorem 10 under that
+theorem's assumptions; this statement concerns only the first-order limit. -/
 theorem_wanted critical_limit (C : ℕ → ι → ℕ) (pairRate η : ι → ℝ≥0)
     (c f₀ : ι → ℝ) (initial : ∀ N, State (C N) N)
     (htotal : ∀ N, ∑ j, C N j = N)
-    (hc : ∀ j, 0 < c j ∧ c j < 1) (hcsum : ∑ j, c j = 1)
+    (hc : ∀ j, 0 < c j ∧ c j < 1) (_hcsum : ∑ j, c j = 1)
     (hp : ∀ j, 0 < pairRate j) (hη : ∀ j, 0 < η j)
     (hC : ∀ j, Tendsto (fun N => (C N j : ℝ) / N) atTop (𝓝 (c j)))
     (hinit : ∀ j, Tendsto (fun N => ((initial N).val j : ℝ) / Real.sqrt N) atTop (𝓝 (f₀ j))) :
