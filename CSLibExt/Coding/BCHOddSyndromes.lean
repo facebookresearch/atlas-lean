@@ -175,8 +175,9 @@ at most $ms+1$.
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §5.4, Exercise 5.11(4), p. 105, asks for even distance $d$ by a
-global parity condition on a BCH code. Here the same distance and codimension estimates, with
-$d=2s+2$, are proved directly for moment checks at arbitrary distinct nonzero labels. -/
+global parity condition on a BCH code. Here the corresponding estimates (distance at least
+$2s+2$, codimension at most $ms+1$, the source’s bounds at $n=2^m-1$) are proved directly for
+moment checks at arbitrary distinct nonzero labels. -/
 theorem even_parameters [FiniteDimensional B E] (a : Fin n → Eˣ) (ha : Function.Injective a)
     (s : ℕ) :
     let C := oddCode a (2 * s + 1) ⊓ (∑ i : Fin n, LinearMap.proj (R := B) (φ := fun _ ↦ B) i).ker

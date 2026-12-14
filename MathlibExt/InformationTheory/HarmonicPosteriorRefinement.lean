@@ -23,9 +23,10 @@ constant act. It vanishes precisely when all normalized reciprocal rows coincide
 unnormalized values differ.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercises VI.6, pp. 661–662, and VI.9, p. 664 (Bayesian distribution
-estimation and reverse-chi-square loss, respectively).
-Proved here: the harmonic acts, refinement gain and exact no-gain criterion.
+of August 16, 2024, Exercise VI.6(e), p. 662, poses the reverse-chi-square Bayes-act
+formula (VI.9); Exercise VI.9, p. 664, treats estimation under that loss. The finite-table
+act identity, its refinement gain and the equality criterion for positive signal masses
+are proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem harmonic_posterior_refinement {S I : Type*} [Fintype S] [Fintype I] [Nonempty I]
     (p : S → ℝ) (a : S → I → ℝ) (hp : ∀ s, 0 < p s) (ha : ∀ s i, 0 < a s i)
