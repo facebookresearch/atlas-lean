@@ -1,13 +1,10 @@
 # Little-o transfer in a Delta domain
 
-Let $F$ be holomorphic on a Delta domain $D$ at $1$, and fix real $a,b$. For $w\in D$ near $1$, put $r=|1-w|$. If
+Let $F$ be holomorphic on a Delta domain $D$ at $1$, and fix real $a,b$. Suppose that
 
-$$
- \frac{|F(w)|}{r^{-a}(\log(1/r))^b}\longrightarrow 0
- \qquad(w\longrightarrow 1,\ w\in D),
-$$
+$$F(w)=o\Bigl((1-w)^{-a}\Bigl(\log\frac{1}{1-w}\Bigr)^{b}\Bigr)\qquad(w\longrightarrow 1,\ w\in D),$$
 
-then $[w^n]F(w)=o(n^{a-1}(\log n)^b)$ as $n\to\infty$, for ordinary Taylor coefficients at $0$. The limit condition is over the whole dented neighbourhood, with no restriction on the real exponents $a,b$.
+with principal branches. Then $[w^n]F(w)=o(n^{a-1}(\log n)^b)$ as $n\to\infty$, for ordinary Taylor coefficients at $0$.
 
 ## Depends on
 
@@ -24,7 +21,7 @@ then $[w^n]F(w)=o(n^{a-1}(\log n)^b)$ as $n\to\infty$, for ordinary Taylor coeff
 
 ## Proof outline
 
-This follows Flajolet and Odlyzko's proof of their Corollary 1, which their Corollary 4 extends to logarithmic factors. Fix $\epsilon>0$ and choose $\delta(\epsilon)>0$ with $|F(w)|<\epsilon\,r^{-a}(\log(1/r))^b$ for $w\in D$ and $r=|1-w|<\delta(\epsilon)$; the hypothesis also gives a constant $K$ with $|F(w)|\le K r^{-a}(\log(1/r))^b$ near $1$ in $D$. Apply Cauchy's coefficient formula on a contour inside $D$ made of the small circle $|w-1|=1/n$ outside an angle $\phi$ between the angle of $D$ and $\pi/2$, the two segments $\arg(w-1)=\pm\phi$ and the outer circle $|w|=1+\eta$, with $\eta$ small. For large $n$, the small circle and the parts of the segments with $|w-1|\le(\log n)^2/n$ lie in the region where $|F|$ is below $\epsilon$ times the weight, so the local contour bound makes their contribution $\epsilon\,O(n^{a-1}(\log n)^b)$. On the rest of the segments, $|F|$ is at most $K$ times the weight, and after the change of variable $w=1+e^{\pm i\phi}t/n$ the kernel tail from $t=(\log n)^2$ is below $n^{-2}$; with a logarithmic factor, the logarithm on that part is bounded by a power of $n$, as in Flajolet and Odlyzko's proof of their Theorem 2. The outer circle contributes $O((1+\eta)^{-n})$. Letting $\epsilon\to0$ gives the claim.
+Since $a$ and $b$ are real, the comparison function has modulus $r^{-a}|\log(1/(1-w))|^{b}$ with $r=|1-w|$, and $|\log(1/(1-w))|/\log(1/r)\to1$ in $D$ because the imaginary part stays below $\pi$; so the hypothesis gives, for each $\epsilon>0$, $|F(w)|<\epsilon\,r^{-a}(\log(1/r))^b$ near $1$ in $D$, the form the local contour bound uses. The rest follows Flajolet and Odlyzko's proof of their Corollary 1, which their Corollary 4 extends to logarithmic factors. Fix $\epsilon>0$ and choose $\delta(\epsilon)>0$ with $|F(w)|<\epsilon\,r^{-a}(\log(1/r))^b$ for $w\in D$ and $r=|1-w|<\delta(\epsilon)$; the hypothesis also gives a constant $K$ with $|F(w)|\le K r^{-a}(\log(1/r))^b$ near $1$ in $D$. Apply Cauchy's coefficient formula on a contour inside $D$ made of the small circle $|w-1|=1/n$ outside an angle $\phi$ between the angle of $D$ and $\pi/2$, the two segments $\arg(w-1)=\pm\phi$ and the outer circle $|w|=1+\eta$, with $\eta$ small. For large $n$, the small circle and the parts of the segments with $|w-1|\le(\log n)^2/n$ lie in the region where $|F|$ is below $\epsilon$ times the weight, so the local contour bound makes their contribution $\epsilon\,O(n^{a-1}(\log n)^b)$. On the rest of the segments, $|F|$ is at most $K$ times the weight, and after the change of variable $w=1+e^{\pm i\phi}t/n$ the kernel tail from $t=(\log n)^2$ is below $n^{-2}$; with a logarithmic factor, the logarithm on that part is bounded by a power of $n$, as in Flajolet and Odlyzko's proof of their Theorem 2. The outer circle contributes $O((1+\eta)^{-n})$. Letting $\epsilon\to0$ gives the claim.
 
 ## Sources
 
