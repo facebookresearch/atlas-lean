@@ -33,7 +33,7 @@ that converge weakly and lie below the target law in the convex order.
 @[expose] public section
 
 open MeasureTheory Filter Topology
-open scoped ENNReal
+open scoped ENNReal BoundedContinuousFunction
 open MathlibExt.Analysis.OptimalTransportWanted.Analysis (Couplings)
 
 namespace WantedExt.Probability.MartingaleTransportPlans
