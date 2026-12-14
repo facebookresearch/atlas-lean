@@ -2,7 +2,7 @@
 
 In the constant-$\Delta C_p$ two-state unfolding model, the native-baseline excess heat capacity is $C_p(T) = \Delta H^\circ(T)\,d\Theta_U/dT + \Theta_U(T)\Delta C_p$; when $\Delta C_p = 0$, its integral over $[T_1, T_2]$ equals $\Delta H^\circ(\Theta_U(T_2) - \Theta_U(T_1))$.
 
-**Setting.** Work in the constant-$\Delta C_p$ specialization of the [two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md) with gas constant $R > 0$, unfolding enthalpy $\Delta H^\circ(T)$ and stability curve from the [protein stability curve with constant heat-capacity change](protein-stability-curve.md), unfolded fraction $\Theta_U(T) = K_{NU}(T)/(1 + K_{NU}(T))$, and native-baseline excess heat capacity $C_p(T) = \frac{d}{dT}(\Theta_U(T)\Delta H^\circ(T))$ for $T > 0$.
+**Setting.** Work in the constant-$\Delta C_p$ specialization of the [two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md) with gas constant $R > 0$, unfolding enthalpy $\Delta H^\circ(T)$ and stability curve from the [protein stability curve with constant heat-capacity change](protein-stability-curve.md): for a melting temperature $T_m > 0$ with unfolding enthalpy $\Delta H_0$ at $T_m$, $\Delta H^\circ(T) = \Delta H_0 + \Delta C_p(T - T_m)$ and $\Delta G^\circ(T) = \Delta H_0(1 - T/T_m) + \Delta C_p(T - T_m - T\ln(T/T_m))$, with $K_{NU}(T) = \exp(-\Delta G^\circ(T)/(R T))$; unfolded fraction $\Theta_U(T) = K_{NU}(T)/(1 + K_{NU}(T))$, and native-baseline excess heat capacity $C_p(T) = \frac{d}{dT}(\Theta_U(T)\Delta H^\circ(T))$ for $T > 0$.
 
 **Theorem.**
 
@@ -18,7 +18,7 @@ In the constant-$\Delta C_p$ two-state unfolding model, the native-baseline exce
     \int_{T_1}^{T_2} C_p(T)\,dT = \Theta_U(T_2)\,\Delta H^\circ(T_2) - \Theta_U(T_1)\,\Delta H^\circ(T_1).
     $$
 
-2. *Zero-$\Delta C_p$ specialization.* When $\Delta C_p = 0$ (constant $\Delta H^\circ, \Delta S^\circ$) and a positive melting temperature $T_m = \Delta H^\circ/\Delta S^\circ > 0$ exists,
+2. *Zero-$\Delta C_p$ specialization.* When $\Delta C_p = 0$ (constant $\Delta H^\circ, \Delta S^\circ$, the setting of [two-state unfolding equilibrium and the van 't Hoff slope at the melting temperature](two-state-unfolding-and-the-van-t-hoff-slope.md)) and a positive melting temperature $T_m = \Delta H^\circ/\Delta S^\circ > 0$ exists,
 
     $$
     C_p(T) = \frac{(\Delta H^\circ)^2}{R T^2}\,\Theta_U(T)\big(1 - \Theta_U(T)\big) \qquad (T > 0),
@@ -29,18 +29,6 @@ In the constant-$\Delta C_p$ two-state unfolding model, the native-baseline exce
     $$
     \int_{T_1}^{T_2} C_p(T)\,dT = \Delta H^\circ\big(\Theta_U(T_2) - \Theta_U(T_1)\big).
     $$
-
-## Depends on
-
-- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
-- [Two-state unfolding equilibrium and the van 't Hoff slope at the melting temperature](two-state-unfolding-and-the-van-t-hoff-slope.md)
-- [Protein stability curve with constant heat-capacity change](protein-stability-curve.md)
-
-## Proof depends on
-
-- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
-- [Two-state unfolding equilibrium and the van 't Hoff slope at the melting temperature](two-state-unfolding-and-the-van-t-hoff-slope.md)
-- [Protein stability curve with constant heat-capacity change](protein-stability-curve.md)
 
 ## Proof sketch
 
