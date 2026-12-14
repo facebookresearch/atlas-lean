@@ -10,10 +10,9 @@ Division by a nonzero polynomial over a field determines a unique quotient and r
 - [Uniqueness of quotient and remainder for a monic divisor](monic-division-uniqueness.md)
 - [Remainder at a linear divisor](linear-divisor-remainder.md)
 - [The factor theorem for a linear polynomial](factor-theorem.md)
-- [The derivative gcd test for repeated roots](gcd-test-for-repeated-roots.md)
 - [Lagrange interpolation over a field](lagrange-interpolation-over-a-field.md)
 
-Two related root results are [A polynomial over an integral domain has at most as many roots as its degree](../../zeros-of-polynomials/card-roots-le-degree.md) and [Double root criterion in divisibility form](../../zeros-of-polynomials/taylor-expansion-and-double-roots/sq-dvd-iff-eval-and-derivative-eval-eq-z.md). For finite multiplicative subgroups, see [A finite subgroup of the units of an integral domain is cyclic](../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md).
+For repeated roots, see [Coprimality test for polynomial separability](../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/separability-and-the-formal-derivative.md). Two other root results are [A polynomial over an integral domain has at most as many roots as its degree](../../zeros-of-polynomials/card-roots-le-degree.md) and [Double root criterion in divisibility form](../../zeros-of-polynomials/taylor-expansion-and-double-roots/sq-dvd-iff-eval-and-derivative-eval-eq-z.md). For finite multiplicative subgroups, see [A finite subgroup of the units of an integral domain is cyclic](../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md).
 
 ## Further arithmetic
 
