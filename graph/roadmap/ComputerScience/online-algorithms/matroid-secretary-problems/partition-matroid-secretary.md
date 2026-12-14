@@ -12,7 +12,7 @@ Within a block the elements arrive in a uniformly random relative order. Well-be
 
 ## Proof depends on
 
-- [Non-asymptotic 1/e bounds for the secretary problem](../prophet-and-secretary-stopping-rules/secretary-nonasymptotic-bounds.md)
+- [The optimal threshold wins with probability at least `1/e`](../prophet-and-secretary-stopping-rules/exp-neg-one-le-win-prob-optimal-threshol.md)
 
 ## Sources
 
