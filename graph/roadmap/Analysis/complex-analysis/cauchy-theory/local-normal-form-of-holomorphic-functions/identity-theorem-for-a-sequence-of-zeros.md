@@ -16,6 +16,7 @@ Let $f:U\to\mathbb C$ be holomorphic on an open connected set $U\subseteq\mathbb
 ## Sources
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, Theorem 8.2.2, pp. 126–127.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=207), v4.5, Appendix B, Theorem B.7, p. 207, states the identity theorem for the zeros of a holomorphic function on a plane domain.
 - Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf), May 14, 2020, §7, Theorem 16 and proof, pp. 24–25 (zeros converging to a limit point in the region).
 
 ## Related topics
