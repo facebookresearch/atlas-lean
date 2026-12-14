@@ -25,7 +25,8 @@ field.
 Sources: S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*, Bull.
 Amer. Math. Soc. 43 (2006), 439–561, Theorem 4.15 (Tanner); C. Lee, J. Lee and S. Oum,
 *Rank-width of random graphs*, J. Graph Theory 70 (2012), 339–347 (arXiv:1001.0461), for cut rank
-and the use of rank lower bounds on expanding cuts.
+and the idea of bounding cut rank on expanding cuts. The sources do not prove the cut-rank bounds
+themselves.
 -/
 
 @[expose] public section
@@ -49,11 +50,16 @@ that of `G`, so that `G` is `d`-regular with `d = |L| ≥ 1` (no loops or parall
 The degree is taken positive: for `d = 0` the normalized walk is the zero map, `walkLambda` is `0`,
 and items 1 and 2 fail for `0 < s < n`.
 
+The sources do not prove items 2 and 3. Item 2 follows from item 1, since the exterior neighbours
+of `S` are covered by the neighbourhoods of the vertices indexing a row basis of the cut matrix,
+each with `d` vertices. Item 3 follows by evaluating item 2 at `d = 7` and `μ = 7/10` for
+`n/3 ≤ |S| ≤ n/2`, using `cutrank(S) = cutrank(V ∖ S)` for the other half.
+
 Sources: S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*, Bull.
 Amer. Math. Soc. 43 (2006), 439–561, Section 4.6.1, Theorem 4.15 (Tanner, with `α` the normalized
-second eigenvalue in absolute value); C. Lee, J. Lee and S. Oum, *Rank-width of random graphs*,
-J. Graph Theory 70 (2012), 339–347 (arXiv:1001.0461), Section 2 (cut rank, there over `𝔽₂`) and
-the rank bound of Lemma 4.3. -/
+second eigenvalue in absolute value), which is item 1; C. Lee, J. Lee and S. Oum, *Rank-width of
+random graphs*, J. Graph Theory 70 (2012), 339–347 (arXiv:1001.0461), Section 2 (cut rank, there
+over `𝔽₂`), and Lemma 4.3 with Theorem 4.4 for the idea of bounding cut rank on expanding cuts. -/
 theorem_wanted spectralExpansion_cutRank {V L : Type*} [Fintype V] [DecidableEq V] [Fintype L]
     [Nonempty L] (G : SimpleGraph V) [DecidableRel G.Adj] (R : RotationMap V L)
     (hR : R.adjMatrix = G.adjMatrix ℝ) (𝕂 : Type*) [Field 𝕂] :
