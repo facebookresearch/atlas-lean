@@ -22,11 +22,11 @@
 
 ## Expansion
 
-The Proof of Theorem 1 uses the inclusion $H(A') \le H(A)$ for the countable dense subring $A' \le A$, and countability of $H(A')$. These facts require stated results supporting the reduction.
+The Proof of Theorem 1 uses the inclusion $H(A') \le H(A)$ for the countable dense subring $A' \le A$, and countability of $H(A')$. State both as results.
 
-The cited results required for the orbit-relation argument are Carrière–Ghys [22, Théorème 3] on the non-amenability of the multiplication orbit relation of a countable dense subgroup of $\mathrm{PSL}_2(\mathbb{R})$; preservation of amenability under extensions, cited as Zimmer [2.4] and Adams–Elliott–Giordano [Corollary C]; the equivalence between Zimmer amenability of an almost-everywhere free countable-group action and amenability of its orbit relation, with Zimmer [20, 4.3] and Adams–Elliott–Giordano [Theorem A] cited in the preceding paragraph; and amenability of the orbit relation of a measurable action of a countable amenable group, cited there as Schmidt [1.6(1)]. These cited results require proof-result pages.
+State the cited results of the orbit-relation argument: Carrière–Ghys [22, Théorème 3] on the non-amenability of the multiplication orbit relation of a countable dense subgroup of $\mathrm{PSL}_2(\mathbb{R})$; preservation of amenability under extensions, cited as Zimmer [2.4] and Adams–Elliott–Giordano [Corollary C]; the equivalence between Zimmer amenability of an almost-everywhere free countable-group action and amenability of its orbit relation, with Zimmer [20, 4.3] and Adams–Elliott–Giordano [Theorem A] cited in the preceding paragraph; and amenability of the orbit relation of a measurable action of a countable amenable group, cited there as Schmidt [1.6(1)].
 
-The proof also uses that a non-trivial projective transformation has at most two fixed points, and that removing the null point $\infty$ does not change the relevant measure-amenability conclusion. It cites Kechris–Miller [9.3] for preservation under restriction and observes that $\{\infty\}$ is a null set. These steps require stated results. Proposition 9 supplies the orbit comparison on the complement of $\infty$.
+State the results, used in the proof, that a non-trivial projective transformation has at most two fixed points, and that removing the null point $\infty$ does not change the relevant measure-amenability conclusion. It cites Kechris–Miller [9.3] for preservation under restriction and observes that $\{\infty\}$ is a null set. Proposition 9 supplies the orbit comparison on the complement of $\infty$.
 
 ## Sources
 

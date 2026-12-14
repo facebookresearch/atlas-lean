@@ -29,7 +29,7 @@ Equivalently, two points of $\mathbb{P}^1(\mathbb{R}) \setminus \{\infty\}$ are 
 
 ## Expansion
 
-Open, in the hyperbolic cut-and-paste construction of the proof of Proposition 9, with its notation: that as $|r|\to\infty$ the fixed points $\xi_\pm$ converge to $\{\infty, g\infty\}$, with $x_+\to a$ as $r\to+\infty$ and $x_-\to a$ as $r\to-\infty$ (a direct computation); that changing the sign of $r$ moves $\{\xi_\pm\}$ to the other component of $\mathbb{P}^1(\mathbb{R})\setminus\{\infty, g\infty\}$; and the elementary dynamical claims the construction uses.
+Prove, in the hyperbolic cut-and-paste construction of the proof of Proposition 9 and with its notation, that as $|r|\to\infty$ the fixed points $\xi_\pm$ converge to $\{\infty, g\infty\}$, with $x_+\to a$ as $r\to+\infty$ and $x_-\to a$ as $r\to-\infty$ (a direct computation); that changing the sign of $r$ moves $\{\xi_\pm\}$ to the other component of $\mathbb{P}^1(\mathbb{R})\setminus\{\infty, g\infty\}$; and the elementary dynamical claims the construction uses.
 
 ## Sources
 

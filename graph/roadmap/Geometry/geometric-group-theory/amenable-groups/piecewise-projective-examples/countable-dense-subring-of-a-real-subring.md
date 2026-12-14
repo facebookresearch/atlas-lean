@@ -12,7 +12,7 @@ None.
 
 ## Expansion
 
-Needed: a proof that every subring $A \le \mathbb{R}$ with $A \neq \mathbb{Z}$ contains a countable dense subring.
+Prove that every subring $A \le \mathbb{R}$ with $A \neq \mathbb{Z}$ contains a countable dense subring.
 
 ## Sources
 

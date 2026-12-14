@@ -13,7 +13,7 @@
 
 ## Expansion
 
-Needed: a proof that density of the real subring $A$ implies density of $\mathrm{PSL}_2(A)$ in $\mathrm{PSL}_2(\mathbb{R})$.
+Prove that density of the real subring $A$ implies density of $\mathrm{PSL}_2(A)$ in $\mathrm{PSL}_2(\mathbb{R})$.
 
 ## Sources
 

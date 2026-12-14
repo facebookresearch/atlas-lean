@@ -26,7 +26,7 @@ Every subgroup of $H$ is also bi-orderable.
 
 ## Expansion
 
-Open: proofs that the set $H_+$ of positive elements is a conjugacy-invariant sub-semigroup with $H\setminus\{e\} = H_+ \sqcup H_+^{-1}$, that every non-identity element of $H$ has a first non-trivial germ, which uses that it has finitely many breakpoints; that a projective transformation fixing a point with first derivative $1$ and second derivative $0$ there is the identity, so every non-trivial germ is positive or negative; and that a conjugacy-invariant positive cone with this partition defines a bi-invariant total order.
+Prove that the set $H_+$ of positive elements is a conjugacy-invariant sub-semigroup with $H\setminus\{e\} = H_+ \sqcup H_+^{-1}$, that every non-identity element of $H$ has a first non-trivial germ, which uses that it has finitely many breakpoints; that a projective transformation fixing a point with first derivative $1$ and second derivative $0$ there is the identity, so every non-trivial germ is positive or negative; and that a conjugacy-invariant positive cone with this partition defines a bi-invariant total order.
 
 ## Sources
 

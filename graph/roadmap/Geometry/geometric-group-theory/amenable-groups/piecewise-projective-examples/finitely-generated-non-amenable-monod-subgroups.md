@@ -17,7 +17,7 @@
 
 ## Expansion
 
-The directed-union argument requires the result that a directed union of amenable groups is amenable. The union is over all finitely generated subgroups of $H(A)$; no countability hypothesis on $A$ or $H(A)$ appears in Corollary 3. The non-amenability prerequisite is recorded separately in Theorem 1.
+State the result that a directed union of amenable groups is amenable, which the directed-union argument uses. The union is over all finitely generated subgroups of $H(A)$; no countability hypothesis on $A$ or $H(A)$ appears in Corollary 3.
 
 ## Sources
 
