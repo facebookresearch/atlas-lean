@@ -1,6 +1,17 @@
 # Weihrauch reducibility
 
-- [Represented spaces, problems and realizers](represented-spaces-and-realizers.md)
+- [Realizers of multivalued problems](represented-spaces-and-realizers.md)
+- [Representation of a set](representation-of-a-set.md)
+- [Represented space](represented-space.md)
+- [Solving a multivalued problem](solving-a-multivalued-problem.md)
+- [Composition of multivalued problems](composition-of-multivalued-problems.md)
+- [Product of multivalued problems](product-of-multivalued-problems.md)
+- [Product of representations](product-representation.md)
+- [Computable and continuous problems](computable-and-continuous-problems.md)
+- [Equivalent representations](equivalent-representations.md)
+- [Computable metric space](computable-metric-space.md)
+- [Cauchy representation](cauchy-representation.md)
+- [Representation of continuous functions](representation-of-continuous-functions.md)
 - [Weihrauch reducibility](weihrauch-reducibility-of-problems.md)
 - [Closed choice and interval choice](closed-choice-and-interval-choice.md)
 - [The intermediate value theorem is strongly Weihrauch equivalent to interval choice](intermediate-value-theorem-is-equivalent-to-interval-choice.md)

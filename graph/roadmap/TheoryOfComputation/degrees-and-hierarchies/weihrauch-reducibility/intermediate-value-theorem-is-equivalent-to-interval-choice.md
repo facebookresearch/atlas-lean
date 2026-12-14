@@ -2,7 +2,7 @@
 
 The intermediate value theorem has exactly the uniform computational content of choosing a point from a closed interval given by negative information.
 
-**The problem.** Let $\mathcal C[0,1]$ be the represented space of continuous functions $[0,1] \to \mathbb R$ and $[0,1]$ carry its Cauchy representation, both as in [represented spaces and realizers](represented-spaces-and-realizers.md). The [intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md) yields the problem
+**The problem.** Let $\mathcal C[0,1]$ be the represented space of continuous functions $[0,1] \to \mathbb R$ and $[0,1]$ carry its Cauchy representation, as described in [Representation of continuous functions](representation-of-continuous-functions.md) and [Cauchy representation](cauchy-representation.md), respectively. The [intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md) yields the problem
 
 $$
 \mathrm{IVT} :\subseteq \mathcal C[0,1] \rightrightarrows [0,1], \qquad \mathrm{IVT}(f) = \{ x \in [0,1] : f(x) = 0 \},
@@ -27,14 +27,18 @@ with $\operatorname{dom}(\mathrm{IVT}) = \{ f \in \mathcal C[0,1] : f(0) \cdot f
 
 ## Depends on
 
-- [Represented spaces, problems and realizers](represented-spaces-and-realizers.md)
+- [Representation of continuous functions](representation-of-continuous-functions.md)
+- [Cauchy representation](cauchy-representation.md)
+- [Solving a multivalued problem](solving-a-multivalued-problem.md)
 - [Closed choice and interval choice](closed-choice-and-interval-choice.md)
 - [Weihrauch reducibility](weihrauch-reducibility-of-problems.md)
 - [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 
 ## Proof depends on
 
-- [Represented spaces, problems and realizers](represented-spaces-and-realizers.md)
+- [Realizers of multivalued problems](represented-spaces-and-realizers.md)
+- [Cauchy representation](cauchy-representation.md)
+- [Computable and continuous problems](computable-and-continuous-problems.md)
 - [Closed choice and interval choice](closed-choice-and-interval-choice.md)
 - [Weihrauch reducibility](weihrauch-reducibility-of-problems.md)
 - [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
