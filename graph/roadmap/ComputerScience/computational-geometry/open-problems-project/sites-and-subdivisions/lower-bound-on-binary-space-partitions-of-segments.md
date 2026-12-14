@@ -1,10 +1,14 @@
-# Disjoint planar segments can require binary space partitions of size n log n / log log n
+# Disjoint planar segments can require binary space partitions of size Ω(n log n / log log n)
 
-For $n \ge 1$, let $b(n)$ be the least $m$ such that every set of $n$ pairwise disjoint line segments in the plane admits a [binary space partition](binary-space-partition-of-disjoint-planar-segments.md) of size at most $m$. Then $b(n) = \Omega(n \log n / \log\log n)$ (Tóth): there are sets of $n$ disjoint segments for which every BSP has size $\Omega(n \log n / \log\log n)$. Together with the [matching upper bound](binary-space-partitions-of-size-n-log-n-over-log-log-n.md), $b(n) = \Theta(n \log n / \log\log n)$.
+For $n \ge 1$, let $b(n)$ be the least $m$ such that every set of $n$ pairwise disjoint line segments in the plane admits a [binary space partition](binary-space-partition-of-disjoint-planar-segments.md) of size at most $m$. Then, for $n \ge 3$, where $n \log n / \log\log n$ is defined and positive, $b(n) = \Omega(n \log n / \log\log n)$ (Tóth): there are sets of $n$ disjoint segments for which every BSP has size $\Omega(n \log n / \log\log n)$.
 
 ## Depends on
 
 - [Binary space partition of disjoint planar segments](binary-space-partition-of-disjoint-planar-segments.md)
+
+## Related topics
+
+- [Disjoint planar segments admit a binary space partition of size O(n log n / log log n)](binary-space-partitions-of-size-n-log-n-over-log-log-n.md): the matching upper bound.
 
 ## Remarks
 

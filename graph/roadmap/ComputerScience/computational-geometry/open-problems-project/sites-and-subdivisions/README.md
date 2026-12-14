@@ -10,7 +10,7 @@
 - TOPP 13: [Point location in three-dimensional subdivisions](point-location-in-three-dimensional-subdivisions.md)
 - [Binary space partition of disjoint planar segments](binary-space-partition-of-disjoint-planar-segments.md) (TOPP 14)
 - [Disjoint planar segments admit a binary space partition of size O(n log n / log log n)](binary-space-partitions-of-size-n-log-n-over-log-log-n.md) (TOPP 14)
-- [Disjoint planar segments can require binary space partitions of size n log n / log log n](lower-bound-on-binary-space-partitions-of-segments.md) (TOPP 14)
+- [Disjoint planar segments can require binary space partitions of size Ω(n log n / log log n)](lower-bound-on-binary-space-partitions-of-segments.md) (TOPP 14)
 - [Binary space partitions of disjoint planar segments with optimal size and logarithmic height](optimal-size-binary-space-partitions-of-logarithmic-height.md) (TOPP 14)
 - TOPP 15: [Output-sensitive hulls in higher dimensions](output-sensitive-hulls-in-higher-dimensions.md)
 - TOPP 19: [Vertical decomposition in dimension five and above](vertical-decomposition-in-dimension-five-and-above.md)
