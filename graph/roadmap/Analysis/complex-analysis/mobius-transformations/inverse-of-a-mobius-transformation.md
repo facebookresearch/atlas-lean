@@ -10,4 +10,5 @@ $$f^{-1}(z) = \frac{dz - b}{-cz + a}.$$
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.1, Proposition 3.1.2, pp. 38–39, for the punctured-plane bijection and inverse formula when $c\ne0$. The nonzero determinant is the Möbius hypothesis of Definition 3.1.1 used in the proof; the inverse-formula check is posed as an exercise in §3.6, Exercise 3.6.1, p. 53.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.1, Definition 3.1.1 and Proposition 3.1.2, pp. 38–39; §3.6, Exercise 3.6.1, p. 53.
+- Juan Carlos Ponce Campuzano, [*Complex Analysis: A Visual and Interactive Introduction*](https://complex-analysis.com/content/linear_fractional_transformations.html#section1), 2024 edition, ch. 6, “Linear Fractional Transformations,” the piecewise display for $c\ne0$ and the inverse display immediately following it. They identify the omitted pair $-d/c,a/c$ and give the inverse with both numerator and denominator negated relative to the formula above.
