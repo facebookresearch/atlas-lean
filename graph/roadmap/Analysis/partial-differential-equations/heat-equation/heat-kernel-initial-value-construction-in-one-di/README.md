@@ -1,5 +1,6 @@
 # Heat-kernel initial-value construction in one dimension
 
+- [Sensor spacing for recovering a point heat source history](sensor-spacing-for-recovering-a-point-heat-source-history.md)
 - [The heat solution at positive times](heat-solution-of-pos.md)
 - [The heat solution at nonpositive times](heat-solution-of-nonpos.md)
 - [Heat evolution at time zero](heat-solution-zero.md)
