@@ -67,9 +67,6 @@ $$\mathrm{FIRST}(\alpha) = \{\, a \in T : \alpha \Rightarrow^* a u \text{ for so
 
 It is defined through derivations, not as the result of a fixpoint computation.
 
-Source: A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and
-Tools*, 2nd ed., Chapter 4.
-
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing). -/
 public def firstSet (g : ContextFreeGrammar T) (α : List (Symbol T g.NT)) :
@@ -83,9 +80,6 @@ $\alpha$ derives the terminal word $w \in T^*$.
 
 A sentential form $\alpha$ is nullable when it derives the empty word: $\alpha \Rightarrow^*
 \varepsilon$.
-
-Source: A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and
-Tools*, 2nd ed., Chapter 4.
 
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing). -/
@@ -108,9 +102,6 @@ $$\mathrm{FOLLOW}(A) = \{\, a \in T : S \Rightarrow^* u\, A\, a\, v \text{ for s
 It is defined through derivations, not as the result of a fixpoint computation. The end of input is
 not a member.
 
-Source: A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and
-Tools*, 2nd ed., Chapter 4.
-
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing). -/
 public def followSet (g : ContextFreeGrammar T) (A : g.NT) : Set T :=
@@ -131,9 +122,6 @@ The grammar $g$ is LL(1) when for every nonterminal $A$ and every two distinct p
 2. if $\alpha$ is nullable, then $\mathrm{FIRST}(\beta) \cap \mathrm{FOLLOW}(A) = \emptyset$, and if
 $\beta$ is nullable, then $\mathrm{FIRST}(\alpha) \cap \mathrm{FOLLOW}(A) = \emptyset$;
 3. $\alpha$ and $\beta$ are not both nullable.
-
-Source: A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and
-Tools*, 2nd ed., Chapter 4.
 
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing);
@@ -166,9 +154,6 @@ table entry $M[A, \cdot]$ is defined as follows. Call a production $A \to \alpha
 If some production of $A$ is admissible, the entry is one admissible production, chosen arbitrarily;
 otherwise the entry is empty. The entry is a mathematical choice, not the output of a
 table-construction algorithm.
-
-Source: A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and
-Tools*, 2nd ed., Chapter 4.
 
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing). -/
@@ -207,12 +192,6 @@ $\mathrm{false}$ otherwise;
 - $\mathrm{parse}(k+1, A \gamma, w) = \mathrm{parse}(k, \alpha \gamma, w)$ if the table entry for
 $A$ and the first letter of $w$ (the end of input if $w = \varepsilon$) is the production $A \to
 \alpha$, and $\mathrm{false}$ if that entry is empty.
-
-So the parser accepts exactly when the stack and the input become empty together within the step
-budget.
-
-Source: A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and
-Tools*, 2nd ed., Chapter 4.
 
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing). -/

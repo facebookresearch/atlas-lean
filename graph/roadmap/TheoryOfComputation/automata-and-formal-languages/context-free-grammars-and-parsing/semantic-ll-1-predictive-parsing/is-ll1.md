@@ -15,5 +15,4 @@ $\beta$ is nullable, then $\mathrm{FIRST}(\alpha) \cap \mathrm{FOLLOW}(A) = \emp
 
 ## Sources
 
-- A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and Tools*, 2nd ed., Chapter 4.
 - Aho, Lam, Sethi, and Ullman, Compilers: Principles, Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing); Hopcroft, Motwani, and Ullman, Introduction to Automata Theory, Languages, and Computation, 3rd ed., Chapter 5.

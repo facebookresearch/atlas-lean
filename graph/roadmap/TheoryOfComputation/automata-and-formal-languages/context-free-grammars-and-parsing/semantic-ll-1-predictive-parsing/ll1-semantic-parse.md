@@ -25,10 +25,6 @@ $\mathrm{false}$ otherwise;
 $A$ and the first letter of $w$ (the end of input if $w = \varepsilon$) is the production $A \to
 \alpha$, and $\mathrm{false}$ if that entry is empty.
 
-So the parser accepts exactly when the stack and the input become empty together within the step
-budget.
-
 ## Sources
 
-- A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and Tools*, 2nd ed., Chapter 4.
 - Aho, Lam, Sethi, and Ullman, Compilers: Principles, Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing).

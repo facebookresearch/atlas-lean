@@ -6,4 +6,4 @@ concatenation. A generalized regular expression may use complement as well as un
 and Kleene star; its generalized star height is the largest nesting depth of stars, and a language
 has generalized star height at most $n$ when some generalized regular expression of star height at
 most $n$ denotes it. If $\alpha$ is infinite, then the language containing only the empty word is
-not locally star-free, although it has generalized star height $0$.
+not locally star-free.
