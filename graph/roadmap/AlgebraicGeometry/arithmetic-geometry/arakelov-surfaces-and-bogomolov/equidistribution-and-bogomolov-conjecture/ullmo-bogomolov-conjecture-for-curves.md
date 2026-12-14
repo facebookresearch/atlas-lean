@@ -12,7 +12,7 @@ is finite. Equivalently, the essential minimum $\mu^{\mathrm{ess}}_{\hat{h}}(C)$
 
 ## Expansion
 
-Proof inputs: the reduction to the prescribed degree-one class and height normalization of Ullmo, §2, Zhang's Corollary 5.7 cited in §3 for the initial small-point sequence, the cited height-comparison and fibre results and admissible-metric approximation named in the new pages, and the Haar equidistribution and conditional change-of-variables comparison of §4, Lemmas 4.2–4.4.
+Proof inputs: the reduction to the prescribed degree-one class and height normalization of Ullmo, §2, Zhang's Corollary 5.7 cited in §3 for the initial small-point sequence, and the Haar equidistribution and conditional change-of-variables comparison of §4, Lemmas 4.2–4.4.
 
 ## Depends on
 
