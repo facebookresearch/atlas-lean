@@ -1,6 +1,6 @@
 # Nonemptiness of one-way universal two-register automata is undecidable
 
-No algorithm decides whether a given [one-way universal register automaton](one-way-universal-register-automata.md) with two registers accepts some data word.
+No algorithm decides whether a given [one-way universal register automaton](one-way-universal-register-automata.md) with two registers accepts some finite data word.
 
 **Theorem (Demri and Lazić).** Over finite data words, nonemptiness for one-way universal register automata with two registers is $\Sigma^0_1$-hard, and over infinite data words it is $\Sigma^1_1$-hard. Hardness is under [many-one reductions](../../computability/halting-problem-and-rice-s-theorem/many-one-complete.md) in both cases: every recursively enumerable set many-one reduces to the first problem, and every $\Sigma^1_1$ problem to the second. In particular the problem over finite data words is undecidable: there is no algorithm that, given a one-way universal two-register automaton $\mathcal{A}$ over a finite alphabet, decides whether $L^{<\omega}(\mathcal{A}) \ne \emptyset$.
 
@@ -26,8 +26,6 @@ The source's claims beyond the statement above. In them $1\mathrm{ARA}_1$ and $1
 > Theorem 5.2. Satisfiability for $\mathrm{LTL}^{\downarrow}_1(\mathsf{X}, \mathsf{F})$ and nonemptiness for $1\mathrm{URA}_1$ are not primitive recursive over finite data words, and $\Pi^0_1$-hard over infinite data words.
 
 > Theorem 2.9. (a) For Minsky CA, nonemptiness is $\Sigma^0_1$-complete over finite words, and $\Sigma^1_1$-complete over infinite words.
-
-The proof of Theorem 5.4 reduces from the problem of Theorem 2.9(a), and the two-register automata it builds from a Minsky counter automaton are "computable in logarithmic space" (proof of Theorem 5.4).
 
 ## Sources
 
