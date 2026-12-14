@@ -28,7 +28,6 @@ Proof steps:
 - Expand approximation and algebraization of effective versal formal objects over G-rings, Lemma Tag 07XH.
 - Prove the existence of smooth neighborhoods of field-valued objects (Tag 07XY).
 - Prove that versality at finite-type points gives smoothness on predeformation categories.
-- Expand the proof prerequisites listed in Formal or representable smoothness gives smoothness on predeformation categories and Smoothness on predeformation categories implies smoothness.
 - Expand the coproduct size bound, Sets, Lemma Tag 000R; the affine finite-presentation reduction, Criteria for Representability, Lemma Tag 07WI; and enough finite-type points, Morphisms, Lemma Tag 02J4.
 - Prove the existence of a smooth surjective atlas from smooth neighborhoods of field-valued objects.
 - Expand the étale-stack criterion for algebraicity from a smooth surjective atlas, Criteria for Representability, Lemma Tag 076V, using axiom [0].

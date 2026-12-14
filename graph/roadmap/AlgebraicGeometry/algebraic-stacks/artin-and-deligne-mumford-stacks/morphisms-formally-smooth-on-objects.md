@@ -24,11 +24,6 @@ The triple $(x',\beta,\gamma')$ is called a **solution** to these data.
 
 - [Characterization of categories fibered in groupoids](../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
 
-## Expansion
-
-Proof steps:
-
-
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Chapter *Criteria for Representability*, Section “Formally smooth on objects”, [Tag 06CX](https://stacks.math.columbia.edu/tag/06CX).
