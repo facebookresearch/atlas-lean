@@ -6,7 +6,7 @@ $$
 \sup_{\mathcal P}\sum_{B\in\mathcal P}\|P(B)\|=\#\sigma(A),
 $$
 
-where the supremum ranges over finite Borel partitions of the real line and the right side is $+\infty$ for infinite spectrum. In the infinite case there are disjoint Borel intervals for which the difference between the projection of their union and **every** finite partial sum has norm one. Moreover any projection-valued probability measure $Q$ on the same space supported on a finite set satisfies $\sup_{B\text{ Borel}}\|P(B)-Q(B)\|=1$.
+where the supremum ranges over finite Borel partitions of the real line and the right side is $+\infty$ for infinite spectrum. In the infinite case there are disjoint Borel intervals for which the difference between the projection of their union and **every** finite partial sum has norm one. Moreover, when $\sigma(A)$ is infinite, any projection-valued probability measure $Q$ on the same space supported on a finite set satisfies $\sup_{B\text{ Borel}}\|P(B)-Q(B)\|=1$.
 
 ## Depends on
 
