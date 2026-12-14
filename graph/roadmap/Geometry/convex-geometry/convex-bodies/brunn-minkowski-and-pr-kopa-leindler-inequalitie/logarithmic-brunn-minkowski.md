@@ -6,7 +6,7 @@ The case $n = 2$ is a theorem of Böröczky, Lutwak, Yang and Zhang.
 
 ## Depends on
 
-- [Convex body](../../../discrete-geometry/packings-and-coverings/hadwiger-covering-and-illumination-problem/is-convex-body.md)
+- [Convex body](../../../discrete-geometry/packings-and-coverings/coverings-of-bodies-and-spaces/hadwiger-covering-and-illumination-problem/is-convex-body.md)
 - Support functions and logarithmic Wulff half-space interpolation.
 
 ## Related topics
