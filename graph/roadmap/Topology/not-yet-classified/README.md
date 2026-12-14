@@ -456,3 +456,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Disk Attachment Neighborhood](disk-attachment-neighborhood/README.md)
 - [Hyperplane Homology](hyperplane-homology/README.md)
 - [Relative](relative/README.md)
+- [Upper bound for the first Betti number of a flag complex on a fixed number of vertices](flag-betti-one-le-flag-pair-bound.md)
+- [Flag Betti Cycle Rank](flag-betti-cycle-rank/README.md)
+- [Single Edge Birth](single-edge-birth/README.md)

@@ -21,6 +21,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Entropy Alphabet Gap](part-02/entropy-alphabet-gap/README.md)
 - [Generalized Reed Solomon](part-02/generalized-reed-solomon/README.md)
 - [Group Testing](part-02/group-testing/README.md)
+- [Han](part-02/han/README.md)
 - [Neighboring Width Noisy Ring Audit](part-02/neighboring-width-noisy-ring-audit/README.md)
 - [Ones Complement Sum](part-02/ones-complement-sum/README.md)
 - [Overlapping Rival Error Swaps](part-02/overlapping-rival-error-swaps/README.md)
@@ -65,3 +66,5 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Classifying lifetimes by later exposure creates a spurious survival gap with a unique peak](part-02/future-exposure-survival-gap.md)
 - [Equal spacing minimizes the chance of any reversal among three jittered packets](part-02/jittered-packet-reorder-spacing.md)
 - [Inverse apparent radii of planar sphere sections have divergent second moments](part-02/planar-section-inverse-radius.md)
+- [When a floor in the binary log score rewards reporting certainty](part-02/floored-binary-log-score-frontier.md)
+- [Law of large numbers for information density](part-02/information-density-tendsto-in-measure.md)

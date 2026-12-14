@@ -33,10 +33,6 @@ $$
 
 Use the digit stages and their coordinate bounds to identify the first stage containing the given nonzero element, as in the proof of Theorem 1.2.
 
-## Related results
-
-- [The first division stage gives the least Euclidean norm](https://github.com/facebookresearch/atlas-lean/blob/b5a91411d74e9af8269a28b58477a0ec963e1dd6/graph/roadmap/RingTheory/factorization-domains/euclidean-domains/minimal-euclidean-norms-and-their-order-types/first-entry-in-the-division-stages.md), for the general stage characterization rather than the Gaussian coordinate formula.
-
 ## Sources
 
 - Hester Graves, [*The minimal Euclidean function on the Gaussian integers*](https://doi.org/10.1016/j.indag.2022.09.005), *Indagationes Mathematicae* **34** (2023), no. 1, 78–88. Locators refer to [arXiv:2110.13112v1](https://arxiv.org/pdf/2110.13112v1): §1, Definition 1.1 and Theorem 1.2, p. 2; proof in §3, pp. 6–7. As recalled on p. 1, the pointwise-minimum theorem is due to Motzkin and the Gaussian digit-stage characterization is due to H. W. Lenstra Jr.; the coordinate formula above is Graves’s.
