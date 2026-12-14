@@ -1,6 +1,6 @@
 # Box and diamond are dual in differential dynamic logic
 
-Let the continuous evolutions of [hybrid programs](hybrid-programs-and-differential-dynamic-logic-semantics.md) be interpreted by any evolution semantics, with the discrete constructs interpreted as usual. For every hybrid program $\alpha$, every formula $P$ of differential dynamic logic and every state $s$, $\langle \alpha \rangle P$ holds at $s$ if and only if $\neg [\alpha] \neg P$ holds at $s$.
+Let the continuous [evolutions](../../../Logic/not-yet-classified/part-03/basic/evolution.md) of [hybrid programs](hybrid-programs-and-differential-dynamic-logic-semantics.md) be interpreted by any evolution semantics, with the discrete constructs interpreted as usual. For every [hybrid program](../../../Logic/not-yet-classified/part-03/basic/program.md) $\alpha$, every [formula](../../../Logic/not-yet-classified/part-03/basic/formula.md) $P$ of differential dynamic logic and every [state](../../../Logic/not-yet-classified/part-03/basic/state.md) $s$, $\langle \alpha \rangle P$ holds at $s$ if and only if $\neg [\alpha] \neg P$ holds at $s$.
 
 ## Related topics
 
