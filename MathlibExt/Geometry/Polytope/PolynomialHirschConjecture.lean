@@ -26,9 +26,7 @@ https://doi.org/10.4007/annals.2012.176.1.7
 
 @[expose] public section
 
-namespace WantedExt.Geometry.PolynomialHirschConjectureWanted
-
-open MathlibExt.Geometry.Polytope
+namespace MathlibExt.Geometry.Polytope
 
 /-- **The polynomial Hirsch conjecture.** The proposition that there is a single polynomial `p`
 with natural coefficients such that, for every `n` and every finite set `s` of points of
@@ -71,4 +69,4 @@ def polynomialHirschConjecture : Prop :=
   ∃ p : Polynomial ℕ, ∀ (n : ℕ) (s : Finset (EuclideanSpace ℝ (Fin n))),
     (graph s).ediam ≤ ((p.eval (faceNumber s (dim s - 1)) : ℕ) : ℕ∞)
 
-end WantedExt.Geometry.PolynomialHirschConjectureWanted
+end MathlibExt.Geometry.Polytope
