@@ -6,7 +6,6 @@ Let $R$ be a commutative ring with identity and $P=R[X_1,\ldots,X_r]$. Suppose $
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../rings-and-fields/commutative-ring-with-identity.md)
 - [Multivariate polynomials over a commutative semiring](polynomials-with-an-arbitrary-variable-set.md)
-- [Nonzero zero divisors](../../../../RingTheory/ideals-and-constructions/zero-divisor-graph/vertex.md), for the nonzero elements satisfying the annihilator condition.
 
 ## Proof depends on
 
