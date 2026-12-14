@@ -32,10 +32,15 @@ open MathlibExt.MeasureTheory.OptimalTransport.Wasserstein
 
 namespace WantedExt.MeasureTheory.WassersteinBarycenterWanted
 
+/-- A Borel probability measure `μ` on `ℝᵈ` has finite second moment: the integral of `‖x‖²`
+with respect to `μ` is finite. -/
 def HasFiniteSecondMoment {d : ℕ} [MeasurableSpace (EuclideanSpace ℝ (Fin d))]
     (μ : ProbabilityMeasure (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∫⁻ x, ‖x‖ₑ ^ (2 : ℝ) ∂(μ : Measure (EuclideanSpace ℝ (Fin d))) < ⊤
 
+/-- The barycenter functional of probability measures `μ₁, …, μₘ` on `ℝᵈ` with weights
+`λ₁, …, λₘ`, evaluated at `ν`: the weighted sum `∑ᵢ λᵢ W₂(ν, μᵢ)²`, with `W₂` the
+quadratic Wasserstein distance. -/
 noncomputable def barycenterFunctional {d m : ℕ}
     [MeasurableSpace (EuclideanSpace ℝ (Fin d))]
     (μs : Fin m → ProbabilityMeasure (EuclideanSpace ℝ (Fin d))) (w : Fin m → ℝ)
@@ -44,14 +49,11 @@ noncomputable def barycenterFunctional {d m : ℕ}
 
 /-- **Wasserstein barycenter of probability measures.** Let `d ≥ 1`, `m ≥ 1`, let
 `μ₁, …, μₘ ∈ 𝓟₂(ℝᵈ)` be Borel probability measures with finite second moments, and let
-weights `λ₁, …, λₘ > 0` satisfy `∑ᵢ λᵢ = 1`. This bundles the predicate "`μbar` is a
-Wasserstein barycenter of `μs` with weights `w`": `P` holds exactly when `μbar ∈ 𝓟₂(ℝᵈ)`
-and `μbar` minimizes the barycenter functional over `𝓟₂(ℝᵈ)`,
-`μbar ∈ argmin_{ν ∈ 𝓟₂(ℝᵈ)} ∑ᵢ wᵢ W₂²(ν, μᵢ)`, where `W₂` is
-`MathlibExt.MeasureTheory.OptimalTransport.Wasserstein.wasserstein` of order `2` and
-finiteness of the second moment is `∫⁻ x, ‖x‖ₑ ^ (2 : ℝ) ∂μ < ⊤`
+weights `λ₁, …, λₘ > 0` satisfy `∑ᵢ λᵢ = 1`. A probability measure `μ̄ ∈ 𝓟₂(ℝᵈ)` is a
+Wasserstein barycenter of `(μ₁, …, μₘ)` with weights `(λ₁, …, λₘ)` if it minimizes the
+barycenter functional `ν ↦ ∑ᵢ λᵢ W₂²(ν, μᵢ)` over `ν ∈ 𝓟₂(ℝᵈ)`
 (M. Agueh and G. Carlier, *Barycenters in the Wasserstein space*,
-SIAM J. Math. Anal. 43(2) (2011), 904–924, Section 3,
+SIAM J. Math. Anal. 43(2) (2011), 904–924, §1, (1.1), and §2, (2.1)–(2.2),
 https://doi.org/10.1137/100805741). -/
 public def_wanted IsWassersteinBarycenter {d m : ℕ}
     [MeasurableSpace (EuclideanSpace ℝ (Fin d))]
