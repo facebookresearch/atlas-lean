@@ -12,8 +12,8 @@ import CSLibExt.Logics.Modal.ProductFrames
 
 open Cslib.Modal.ProductFrame
 
-private def advance (x y : ℕ) : Prop := y = x + 1
-private def jump (x y : ℕ) : Prop := y = x + 2
+private def advance (x y : Nat) : Prop := y = x + 1
+private def jump (x y : Nat) : Prop := y = x + 2
 
 -- The two orders use different intermediate worlds, but both reach (1, 2).
 example : ∃ z, Vertical jump (0, 0) z ∧ Horizontal advance z (1, 2) :=
