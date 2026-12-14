@@ -1,16 +1,6 @@
 # Shortest processing time first minimizes total completion time
 
-Let finitely many jobs have real processing times $p_j\ge 0$, all released at time $0$. A feasible nonpreemptive schedule on one machine runs every job exactly once. In its order $(j_1,\ldots,j_n)$, the first start time is nonnegative, and each subsequent start time is at least the preceding job's completion time. Write $C_j$ for the end of job $j$'s run. Running the jobs from time $0$ without idle time in any order of nondecreasing $p_j$ minimizes $\sum_j C_j$ over all such schedules. Jobs with equal processing times may be ordered arbitrarily.
-
-## Depends on
-
-- [Single-machine schedule](is-schedule.md)
-- [Completion time on a single machine](completion-time.md)
-- [Total weighted completion time](total-weighted-completion-time.md)
-
-## Proof depends on
-
-- [Adjacent interchange for total completion time](adjacent-interchange-for-total-completion-time.md)
+Let finitely many jobs have real processing times $p_j\ge 0$, all released at time $0$. A feasible nonpreemptive schedule on one machine runs every job exactly once, in the order of a [schedule](is-schedule.md). In its order $(j_1,\ldots,j_n)$, the first start time is nonnegative, and each subsequent start time is at least the preceding job's completion time. Write $C_j$ for the end of job $j$'s run. Running the jobs from time $0$ without idle time in any order of nondecreasing $p_j$, with the [completion times](completion-time.md) of that order, minimizes the [total completion time](total-weighted-completion-time.md) $\sum_j C_j$ over all such schedules. Jobs with equal processing times may be ordered arbitrarily.
 
 ## Proof sketch
 
