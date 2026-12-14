@@ -9,7 +9,7 @@ For every commutative semiring $K$, in particular every field, and every $n \ge 
 
 ## Proof sketch
 
-Build the circuit by blocks of at most $t$ matrices, and account for leaves, partial entry sums and final products separately. Split $M_0 M_1 \cdots M_{n-1}$ into $r$ consecutive blocks of at most $t$ matrices each. The $n^3$ variables are the leaves, and each is the single input, with weight $1$, of its own bottom gate of degree $1$, which gives the term $2n^3$. Each entry of a block product is a sum, over index paths through the block, of monomials in single variables: the lower gates are these monomials, at most $n^2 \cdot n^{t-1}$ for each block and so at most $r n^{t+1}$ in all, and the middle gates are the $r n^2$ block entries. The upper gates are the $n^{r-1}$ products of block entries along the choices of indices at the block boundaries, from row $0$ to column $0$, and the output gate sums them, which gives the final $1$.
+Build the circuit by blocks of at most $t$ matrices, and account for leaves, partial entry sums and final products separately.
 
 ## Sources
 
