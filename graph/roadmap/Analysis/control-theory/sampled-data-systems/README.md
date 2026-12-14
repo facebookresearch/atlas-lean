@@ -4,4 +4,5 @@
 
 - [Stability is preserved by exact sampling](sampled-stability-of-linear-systems.md)
 - [Intersample displacement enclosure](intersample-displacement-le.md)
+- [Four thermometers for drifting circle heat](four-thermometers-for-drifting-circle-heat.md)
 - [Band-limited signals and sampling](band-limited-signals-and-sampling/README.md)
