@@ -1,17 +1,18 @@
 # A bounded radial potential with a free-energy corner at fixed density, as a statement
 
-Use the [packing and bounded-potential canonical model](bounded-potential-density-interval.md). This is the statement that there are $p>0$ with $M(L)/L^3\to p$, a bounded continuous $\phi$ with stability bound $E_N\ge-BN$ and tail bound $|\phi(r)|\le C r^{-3-1/32}$ ($B,C>0$, $r\ge1$), a real function $f$, and $\beta_c\in[7/8,9/8]$ such that, at the single density $\rho=5p/3$, the limit $-\log Z(L,\lfloor\rho L^3\rfloor,\beta)/(\beta L^3)\to f(\beta)$ holds for every $\beta>0$, and at $\beta_c$ the strict inequality between finite one-sided derivatives is $f'_+(\beta_c)<f'_-(\beta_c)$ and the ordinary derivative does not exist.
+Use the packing constant and bounded-potential canonical model from [the stable radial family and its thermodynamic functions](stable-bounded-radial-family-and-thermodynamic-functions.md). This is the statement that there are $p>0$ with $M(L)/L^3\to p$, a bounded continuous $\phi$ with stability bound $E_N\ge-BN$ and tail bound $|\phi(r)|\le C r^{-3-1/32}$ ($B,C>0$, $r\ge1$), a real function $f$, and $\beta_c\in[7/8,9/8]$ such that, at the single density $\rho=5p/3$, the limit $-\log Z(L,\lfloor\rho L^3\rfloor,\beta)/(\beta L^3)\to f(\beta)$ holds for every $\beta>0$, and at $\beta_c$ the strict inequality between finite one-sided derivatives is $f'_+(\beta_c)<f'_-(\beta_c)$ and the ordinary derivative does not exist.
 
 He, Jauslin, Lebowitz and Peled (2026, abstract) proved a phase transition, in dimension $d>1$, for a continuum particle system whose pair potential contains a modified attractive Kac potential built on a partition of space into cubes, and wrote: "Previous results on phase transitions in continuum systems with stable potentials required the use of unphysical four-body interactions or special symmetries between the liquid and vapor." The statement here concerns one bounded continuous radial pair potential with an algebraic tail, at one density. A proof of the statement here has been claimed in an OpenAI preprint, "A radial continuum phase transition with algebraic decay" (24 September 2026).
 
 ## Depends on
 
 - [Canonical radial Gibbs weight in a finite box](canonical-radial-weight.md)
-- [A common free-energy corner for a bounded radial potential on a density interval, as a statement](bounded-potential-density-interval.md)
+- [Stable bounded radial potential family and thermodynamic functions](stable-bounded-radial-family-and-thermodynamic-functions.md)
+- [Multiscale bounded radial potential with a common free-energy corner](multiscale-bounded-radial-potential-with-a-common-free-energy-corner.md)
 
 ## Proof depends on
 
-- [A common free-energy corner for a bounded radial potential on a density interval, as a statement](bounded-potential-density-interval.md)
+- [Multiscale bounded radial potential with a common free-energy corner](multiscale-bounded-radial-potential-with-a-common-free-energy-corner.md)
 
 ## Sources
 
