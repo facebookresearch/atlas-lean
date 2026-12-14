@@ -147,7 +147,7 @@ convergence of closed subsets of the locally compact space `X × K × X × K`. H
 
 Source: M. Noguchi and W. R. Zame, "Competitive markets with externalities", Theoretical
 Economics 1 (2006), 143–166, Section 3, pp. 148–149. -/
-def_wanted preferenceTopology (τ : ProbabilityMeasure T) (L M : ℕ) :
+public def_wanted preferenceTopology (τ : ProbabilityMeasure T) (L M : ℕ) :
     TopologicalSpace (Preference τ L M)
 
 /-- The Borel σ-algebra of the topology of closed convergence on `𝒫`.
