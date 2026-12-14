@@ -1,6 +1,6 @@
-# Interior smoothness of a classical heat solution on a bounded cylinder
+# Interior smoothness of a classical heat solution on a cylinder
 
-Let $U\subset\mathbb R^n$ be a bounded domain, let $T>0$ and write $U_T=U\times(0,T]$. Suppose the real function $u$ is classical on this cylinder: it has continuous spatial derivatives through order two and a continuous first time derivative, and satisfies
+Let $U\subset\mathbb R^n$ be open, let $T>0$ and write $U_T=U\times(0,T]$. Suppose the real function $u$ is classical on this cylinder: it has continuous spatial derivatives through order two and a continuous first time derivative, and satisfies
 
 $$
 \partial_t u=\Delta_xu,\qquad \Delta_xu=\sum_{j=1}^n\partial_{x_j}^2u.
@@ -11,14 +11,15 @@ Then $u$ is jointly $C^\infty$ in the interior $U\times(0,T)$. This is an interi
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Space-time cylinder](../../weak-solutions-of-parabolic-equations/cylinder.md): here the spatial coordinate is written first.
-- [The class `C^{2,1}(Ω̄ × (0, ∞))`](../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/is-c21.md): the required derivatives on the cylinder are classical derivatives.
+- [Parabolic boundary of a space-time cylinder](../parabolic-boundary.md): here the spatial coordinate is written first.
 - [Classical time derivative](../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
-- [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md): use the Euclidean spatial Laplacian.
+- [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on
 
+- [The heat kernel solves the heat equation](../heat-kernel-has-deriv-at-time-eq-laplaci.md)
+- [Fundamental solution of the heat equation](../heat-kernel.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): localization keeps the derivatives of the cutoff away from the point where the kernel is singular, allowing differentiation of the resulting integral.
 
 ## Expansion
