@@ -19,8 +19,7 @@ motion and buys proportional reinsurance: the claim times, the retained part of 
 reinsurance premium paid, the controlled surplus, the strategies, the survival probabilities
 under a strategy and over all strategies, and the Hamilton–Jacobi–Bellman equation of the
 optimisation problem. The verification theorem is the target statement
-`ruin_minimization_by_investment_and_reinsurance` in
-`WantedExt.Economics.InvestmentReinsuranceRuinWanted`.
+`ruin_minimization_by_investment_and_reinsurance`.
 
 The compound-Poisson reserve and the investment part of the surplus are those of
 `Actuarial.LundbergStockInvestment`.
