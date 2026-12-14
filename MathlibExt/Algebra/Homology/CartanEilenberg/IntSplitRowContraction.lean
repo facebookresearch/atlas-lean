@@ -183,7 +183,8 @@ def inclusionMap : s.homologyZeroComplex ⟶ K where
       CategoryTheory.Limits.comp_zero]
 
 /-- The inclusion/projector equation holds as an equality of complex maps. -/
-theorem inclusionMap_projectionMap : s.inclusionMap ≫ s.projectionMap = 𝟙 s.homologyZeroComplex := by
+theorem inclusionMap_projectionMap :
+    s.inclusionMap ≫ s.projectionMap = 𝟙 s.homologyZeroComplex := by
   ext p
   exact s.inclusion_projection p
 
@@ -282,7 +283,7 @@ def coefficientRowHomologyIso (p : ℤ) :
     change F.map (0 : K.homology i ⟶ K.homology j) = 0
     exact F.map_zero
   exact s.coefficientModelHomologyIso F p ≪≫
-    HomologicalComplex.zeroDifferentialHomologyIso H hd p
+    HomologicalComplex.zeroDifferentialHomologyIso H p hd
 
 /-- The coefficient row-homology chart is natural in the actual row
 map, so the induced vertical differential is the original one on homology. -/
@@ -300,9 +301,9 @@ theorem coefficientRowHomologyIso_naturality {L : ChainComplex C ℤ}
   simp only [Functor.map_comp, HomologicalComplex.homologyMap_comp] at h
   dsimp only [coefficientRowHomologyIso, Iso.trans_hom, coefficientModelHomologyIso]
   rw [← Category.assoc, h, Category.assoc,
-    HomologicalComplex.zeroDifferentialHomologyIso_naturality hs ht
-      ((F.mapHomologicalComplex (.down ℤ)).map (s.homologyZeroMap t a)) p]
-  rfl
+    HomologicalComplex.zeroDifferentialHomologyIso_naturality
+      ((F.mapHomologicalComplex (.down ℤ)).map (s.homologyZeroMap t a)) p hs ht]
+  simpa only [Category.assoc]
 
 end Coefficients
 
