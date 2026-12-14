@@ -12,13 +12,18 @@ with arbitrary real $a_1,b_1,a_2,b_2$.
 
 ## Depends on
 
+- [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 - [Harmonic forcing of a constant second-order system](harmonic-forcing-of-a-constant-second-order-system.md): the free system has zero forcing.
 - [Response of one modal coordinate](../../../../Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate.md): in each mode the displacement along the stated direction oscillates at one frequency.
 - [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md): $v_1$ and $v_2$ are the mode directions for the eigenvalues $-1$ and $-4$.
 
-## Expansion
+## Proof depends on
 
-Attach the general-solution formula for a real second-order system with distinct negative eigenvalues used in Lebl, §3.6.1, Theorem 3.6.1, p. 154, to pass from these eigenpairs to all motions.
+- [The modal response solves M x″ + K x = 0 with its initial data](../../../../Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-response-solves.md)
+- [Every C² solution of M x″ + K x = 0 is the modal response](../../../../Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-response-unique.md)
+- [For μ > 0, the modal response is an oscillation at √μ](../../../../Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate-of-pos.md)
+- [Stiffness matrix of a finite spring network](../../../../Physics/classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/stiffness-matrix.md)
+- [Eigenvalues are the roots of the characteristic polynomial](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/has-eigenvalue-iff-is-root-charpoly.md)
 
 ## Sources
 
