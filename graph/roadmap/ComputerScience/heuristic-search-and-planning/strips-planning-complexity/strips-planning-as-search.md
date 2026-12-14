@@ -1,15 +1,23 @@
 # STRIPS planning as search
 
-Let a [STRIPS task](../propositional-strips-semantics/task.md) be [well-formed](../propositional-strips-semantics/well-formed-2.md) and in positive normal form, that is, no operator has a negative precondition and the set of negative goals is empty, and let each operator $o$ carry a cost $\mathrm{cost}(o) \in [0, \infty)$. The task induces the [deterministic search problem](../search-problems-and-uninformed-search/deterministic-search-problem.md) whose states are the finite sets of atoms and whose initial state is the task's initial state; the actions at a state $s$ are the operators of the task [applicable](../propositional-strips-semantics/applicable.md) in $s$, an action $o$ leads to the [progression](../propositional-strips-semantics/apply.md) $o(s) = (s \cup \mathrm{add}(o)) \setminus \mathrm{del}(o)$ at step cost $\mathrm{cost}(o)$, and the goal predicate is being a [goal state](../propositional-strips-semantics/is-goal-state.md). Its transitions are those of the [labelled transition system of the task](../propositional-strips-semantics/to-lts.md), and since the task is well-formed, $o(s) = (s \setminus \mathrm{del}(o)) \cup \mathrm{add}(o)$ ([add-then-delete equals delete-then-add for disjoint effects](../propositional-strips-semantics/apply-eq-delete-first-of-disjoint.md)). A solution from a state $s$ is thus an *$s$-plan*: a sequence of operators that [executes](../propositional-strips-semantics/executes.md) from $s$, each operator applicable in turn, to a goal state; its cost is the sum of the costs of its operators.
+Let a [STRIPS task](../propositional-strips-semantics/task.md) be [well-formed](../propositional-strips-semantics/well-formed-2.md) and in positive normal form, that is, no operator has a negative precondition and the set of negative goals is empty, and let each operator $o$ carry a cost $\mathrm{cost}(o) \in [0, \infty)$. The task induces the [deterministic search problem](../search-problems-and-uninformed-search/deterministic-search-problem.md) with:
+
+- **states:** the finite sets of atoms;
+- **initial state:** the task's initial state;
+- **actions at a state $s$:** the operators of the task [applicable](../propositional-strips-semantics/applicable.md) in $s$;
+- **successor and step cost:** an action $o$ at $s$ leads to the [progression](../propositional-strips-semantics/apply.md) $o(s) = (s \cup \mathrm{add}(o)) \setminus \mathrm{del}(o)$ at step cost $\mathrm{cost}(o)$;
+- **goal predicate:** being a [goal state](../propositional-strips-semantics/is-goal-state.md).
+
+A solution from a state $s$ is an *$s$-plan*: a sequence of operators that [executes](../propositional-strips-semantics/executes.md) from $s$, each operator applicable in turn, to a goal state; its cost is the sum of the costs of its operators.
 
 ## Depends on
 
 - [STRIPS task](../propositional-strips-semantics/task.md)
 - [Well-formed STRIPS task](../propositional-strips-semantics/well-formed-2.md)
-- [STRIPS task as a labelled transition system](../propositional-strips-semantics/to-lts.md)
+- [Applicable STRIPS operator](../propositional-strips-semantics/applicable.md)
+- [Applying a STRIPS operator](../propositional-strips-semantics/apply.md)
 - [Goal state of a STRIPS task](../propositional-strips-semantics/is-goal-state.md)
 - [Strict execution of a STRIPS plan](../propositional-strips-semantics/executes.md)
-- [Add-then-delete equals delete-then-add for disjoint effects](../propositional-strips-semantics/apply-eq-delete-first-of-disjoint.md)
 - [Deterministic search problem](../search-problems-and-uninformed-search/deterministic-search-problem.md)
 
 ## Proof depends on

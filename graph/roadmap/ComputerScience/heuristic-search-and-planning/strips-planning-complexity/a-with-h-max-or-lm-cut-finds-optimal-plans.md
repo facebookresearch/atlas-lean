@@ -1,6 +1,6 @@
-# A* with planning heuristics returns optimal plans
+# A* with h_max or LM-cut finds optimal plans
 
-Let a well-formed STRIPS task in positive normal form have operator costs at least $1$, and consider the deterministic search problem it induces ([STRIPS planning as search](strips-planning-as-search.md)), whose solutions are the task's plans, with the same cost. On this problem:
+Let a well-formed STRIPS task in positive normal form have operator costs at least $1$, and consider the deterministic search problem it induces ([STRIPS planning as search](strips-planning-as-search.md)), whose solutions are the task's plans from its initial state in the strict sense of that page (each operator applicable in turn), with the same cost. On this problem:
 
 1. A* graph search without reopening, with $h_{\max}$, returns a cost-optimal plan whenever a plan
    exists, by the consistent-heuristic case of the A* graph theorem;
