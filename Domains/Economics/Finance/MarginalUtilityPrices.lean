@@ -45,11 +45,12 @@ expansion. The risk-tolerance wealth process `R(x)` replicates the absolute risk
 * Times are `ℝ≥0`. The filtration is constant from `T` on and the prices stop at `T`, so that
   martingale and supermartingale properties on `ℝ≥0` are those on `[0, T]`. The dual processes in
   `𝒴(y)` are taken stopped at `T`; this does not change `v(y)`, which only sees `Y_T`.
-* Expected utilities are in `EReal`: the expectation of an `EReal`-valued random variable is the
-  lower integral of its positive part minus that of its negative part, which is the expectation
-  whenever one of the two is finite; when both are infinite, `⊤ - ⊤ = ⊥` in `EReal`, a convention
-  rather than an expectation. The utility is extended by `U(0) = lim_{x → 0} U(x)`, possibly `-∞`,
-  and `U(x) = -∞` for `x < 0`, as in the source.
+* Expected utilities are in `EReal`, computed by the helper `expectationE`: the lower integral
+  of the positive part minus that of the negative part. That is the expectation whenever one of
+  the two is finite, and in particular the source's `-∞` when only the negative part is infinite;
+  when both are infinite, `⊤ - ⊤ = ⊥` in `EReal`, a convention rather than an expectation. The
+  utility is extended by `U(0) = lim_{x → 0} U(x)`, possibly `-∞`, and `U(x) = -∞` for `x < 0`, as
+  in the source.
 * The derivative `u'(x)` is the derivative of `x ↦ u(x, 0)` read in `ℝ`; under the standing
   assumptions the source notes that `u(x, 0)` is finite and continuously differentiable on
   `(0, ∞)`.
@@ -61,9 +62,9 @@ expansion. The risk-tolerance wealth process `R(x)` replicates the absolute risk
   `IsMaximalWealth`, `IsAcceptableWealth`, `IsEquivalentLocalMartingaleMeasure`: the market.
 * `claimWealth`, `claimCone`, `IsDominatedClaims`, `IsNonredundant`: the claims, `𝒳(x, q)` and
   `𝒦`.
-* `IsUtility`, `extendedWealthUtility`, `expectationE`, `utilityValue`, `conjugateUtility`,
-  `dualDomain`, `dualUtilityValue`, `SatisfiesStandingAssumptions`, `IsOptimalWealth`,
-  `IsOptimalDual`: the optimization problems.
+* `IsUtility`, `extendedWealthUtility`, `utilityValue`, `conjugateUtility`, `dualDomain`,
+  `dualUtilityValue`, `SatisfiesStandingAssumptions`, `IsOptimalWealth`, `IsOptimalDual`: the
+  optimization problems.
 * `HasBoundedRiskAversion`: Assumption 2.
 * `IsMarginalUtilityPrice`, `marginalUtilityPrices`, `IsUniqueMarginalPrice`,
   `AreSensitivityParameters`: marginal utility-based prices, `p(x)`, `p'(x)` and `D(x)`.
@@ -233,18 +234,16 @@ wealth processes* (§2, p. 7)][kramkov2006sensitivity]. -/
 noncomputable def extendedWealthUtility (U : ℝ → ℝ) (z : ℝ) : EReal :=
   if 0 < z then (U z : EReal) else if z = 0 then ⨅ x ∈ Ioi (0 : ℝ), (U x : EReal) else ⊥
 
-/-- **Expectation in `EReal`.** The lower integral of the positive part of `g` minus that of its
-negative part. It is the expectation of `g` whenever one of the two is finite; when both are
-infinite, `⊤ - ⊤ = ⊥` in `EReal`, a convention rather than an expectation.
-
-Source: [D. Kramkov and M. Sîrbu, *Sensitivity analysis of utility-based prices and risk-tolerance
-wealth processes* (§2, (17) and (22), p. 8)][kramkov2006sensitivity], the expectations
-`E[U(X_T + ⟨q, f⟩)]` and `E[V(Y_T)]`. The extended-valued reading is derived here. -/
+-- The expectation of an `EReal`-valued random variable: the lower integral of its positive part
+-- minus that of its negative part.
+@[nolint docBlame]
 noncomputable def expectationE (g : Ω → EReal) : EReal :=
   ((∫⁻ ω, (g ω).toENNReal ∂P : ℝ≥0∞) : EReal) - ((∫⁻ ω, (-g ω).toENNReal ∂P : ℝ≥0∞) : EReal)
 
 /-- **Value function `u(x, q)`.** The supremum of `E[U(X_T + ⟨q, f⟩)]` over `X ∈ 𝒳(x, q)`; the
-value function without claims is `u(x) = u(x, 0)`.
+value function without claims is `u(x) = u(x, 0)`. Each expectation is in `EReal`: the lower
+integral of the positive part minus that of the negative part, so `-∞` when only the negative part
+is infinite, and `⊥` by the convention `⊤ - ⊤ = ⊥` when both are.
 
 Source: [D. Kramkov and M. Sîrbu, *Sensitivity analysis of utility-based prices and risk-tolerance
 wealth processes* (§2, (17)–(18), p. 8)][kramkov2006sensitivity]. The source considers
@@ -271,7 +270,9 @@ def dualDomain (y : ℝ) : Set (ℝ≥0 → Ω → ℝ) :=
     ∀ X ∈ nonnegativeWealth P T S integrable stochInt 1,
       Supermartingale (fun t ω ↦ X t ω * Y t ω) F P}
 
-/-- **Dual value function `v(y)`.** The infimum of `E[V(Y_T)]` over `Y ∈ 𝒴(y)`.
+/-- **Dual value function `v(y)`.** The infimum of `E[V(Y_T)]` over `Y ∈ 𝒴(y)`. Each expectation
+is in `EReal`: the lower integral of the positive part minus that of the negative part, so `+∞` when
+only the positive part is infinite, and `⊥` by the convention `⊤ - ⊤ = ⊥` when both are.
 
 Source: [D. Kramkov and M. Sîrbu, *Sensitivity analysis of utility-based prices and risk-tolerance
 wealth processes* (§2, (22), p. 8)][kramkov2006sensitivity]. -/
@@ -348,7 +349,8 @@ def IsUniqueMarginalPrice (f : Ω → Fin m → ℝ) (U : ℝ → ℝ) (x : ℝ)
 
 /-- **Sensitivity parameters.** A vector `p'` and a matrix `D` such that, with `p = p(x)`, the
 supremum over `p₁ ∈ 𝒫(x + Δx, q)` of `‖p₁ - (p + p' Δx + D q)‖ / (|Δx| + ‖q‖)` tends to `0` as
-`(Δx, q) → 0`, with Euclidean norms; a supremum over an empty set is `0`.
+`(Δx, q) → 0`, with Euclidean norms; a supremum over an empty set is `0`. That convention is
+inert where the source states (28): there `𝒫(x + Δx, q)` is nonempty.
 
 Source: [D. Kramkov and M. Sîrbu, *Sensitivity analysis of utility-based prices and risk-tolerance
 wealth processes* (§2, (27)–(28), pp. 9–10)][kramkov2006sensitivity]. -/
@@ -373,14 +375,15 @@ def IsRiskToleranceWealth (f : Ω → Fin m → ℝ) (U : ℝ → ℝ) (x : ℝ)
 
 /-- **Sigma-bounded semimartingale.** An `ℝ^n`-valued `Z` for which there is a strictly positive
 predictable real process `h` such that `∫ h dZ` is well defined and locally bounded: each component
-`∫ h dZ^i`, the integral of `h e_i`, is defined and locally bounded.
+`∫ h dZ^i`, the integral of `h e_i`, is defined and locally bounded, the bound holding almost
+surely.
 
 Source: [D. Kramkov and M. Sîrbu, *Sensitivity analysis of utility-based prices and risk-tolerance
 wealth processes* (§3, p. 11)][kramkov2006sensitivity]. -/
 def IsSigmaBounded (n : ℕ) (Z : ℝ≥0 → Ω → Fin n → ℝ) : Prop :=
   ∃ h : ℝ≥0 → Ω → ℝ, (∀ t ω, 0 < h t ω) ∧ IsStronglyPredictable F h ∧
     ∀ i : Fin n, integrable n (fun t ω ↦ Pi.single i (h t ω)) Z ∧
-      Locally (fun Y ↦ ∃ C, ∀ t ω, |Y t ω| ≤ C) F
+      Locally (fun Y ↦ ∃ C, ∀ᵐ ω ∂P, ∀ t, |Y t ω| ≤ C) F
         (stochInt n (fun t ω ↦ Pi.single i (h t ω)) Z) P
 
 /-- **Prices in the numéraire `X`.** The `ℝ^{d+1}`-valued process `(1 / X, S / X)`.
