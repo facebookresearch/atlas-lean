@@ -8,8 +8,6 @@ with $T'(0)=0$ and $T(0)=1$ is
 
 $$T_n(t)=\cos(n^2\pi^2a^2t).$$
 
-Here $n$ runs over the positive integers, so $n=0$ is excluded; $t=0$ is included for the initial data $T_n(0)=1$ and $T_n'(0)=0$.
-
 ## Depends on
 
 - [Hinged unit beam released from rest](hinged-unit-beam-released-from-rest.md)

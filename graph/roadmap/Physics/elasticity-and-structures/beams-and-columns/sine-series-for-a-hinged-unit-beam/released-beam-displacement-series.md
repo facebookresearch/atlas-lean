@@ -26,10 +26,6 @@ equals $f(x)$ for $0<x<1$. The angular frequencies $a^2n^2\pi^2$ are the square 
 - [A beam mode vanishes at the right support](../beam-modes-simply-supported-mode-and-clamped-fre/beam-mode-zero-right.md)
 - [Simply supported mode has zero curvature at both ends](../beam-modes-simply-supported-mode-and-clamped-fre/beam-mode-curvature-zero.md)
 
-## Expansion
-
-Attach the termwise check of the hinged end conditions and zero initial velocity, and the evaluation at $t=0$ using $T_n(0)=1$, in Lebl, §5.2, pp. 283–284.
-
 ## Sources
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §5.2, equation (5.5), p. 282, the sine expansion and temporal factors on p. 283, and the initial displacement and frequency discussion on p. 284.
