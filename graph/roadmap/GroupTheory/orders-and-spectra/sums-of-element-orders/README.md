@@ -23,6 +23,12 @@ Two normalizations serve different purposes: $\rho(G)=\psi(G)/\psi(C_{|G|})$ com
 - [Sharp noncyclic bound: seven elevenths](noncyclic-seven-elevenths.md)
 - [Sharp bound using the least prime divisor](least-prime-noncyclic-bound.md)
 
+## Supersolvability proof reductions
+
+- [Small cyclic index dichotomy](normal-cyclic-sylow-or-maximal-index.md)
+- [Cyclic index from an order-sum comparison](cyclic-index-from-order-sum-comparison.md)
+- [Cyclic order-sum lower bound for a largest prime at least eleven](cyclic-order-sum-large-prime-bound.md)
+
 ## Structural criteria
 
 - [Nilpotency when $\rho(G)>13/21$](nilpotency-cyclic-threshold.md)
