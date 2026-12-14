@@ -39,16 +39,13 @@ theorem bitsVal_encodePosNum (p : PosNum) : bitsVal (Computability.encodePosNum 
   | bit0 p ih => simp [Computability.encodePosNum, ih, PosNum.cast_bit0]; ring
   | bit1 p ih => simp [Computability.encodePosNum, ih, PosNum.cast_bit1]; ring
 
-theorem encodePosNum_ne_nil (p : PosNum) : Computability.encodePosNum p ≠ [] := by
-  cases p <;> simp [Computability.encodePosNum]
-
 theorem isCanon_encodePosNum (p : PosNum) : IsCanon (Computability.encodePosNum p) := by
   induction p with
   | one => simp [Computability.encodePosNum, IsCanon]
   | bit0 p ih =>
     right
     rcases ih with h | h
-    · exact absurd h (encodePosNum_ne_nil p)
+    · exact absurd h (Computability.encodePosNum_nonempty p)
     · simp only [Computability.encodePosNum]
       cases hp : Computability.encodePosNum p with
       | nil => simp [hp] at h
@@ -56,7 +53,7 @@ theorem isCanon_encodePosNum (p : PosNum) : IsCanon (Computability.encodePosNum 
   | bit1 p ih =>
     right
     rcases ih with h | h
-    · exact absurd h (encodePosNum_ne_nil p)
+    · exact absurd h (Computability.encodePosNum_nonempty p)
     · simp only [Computability.encodePosNum]
       cases hp : Computability.encodePosNum p with
       | nil => simp [hp] at h

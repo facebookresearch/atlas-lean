@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.RegisterMachine
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.BitsVal
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FueledOracle
@@ -31,10 +32,7 @@ namespace Cslib.Complexity.PolynomialEncoding.Fueled
 open MetaMathlibExt ComplexityTheory BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 
-/-- Carry of a full adder.
-
-Source: derived here. -/
-def maj (x y c : Bool) : Bool := (x && y) || (c && (x ^^ y))
+export Cslib.Complexity.Karp.SSVerify (carry)
 
 /-- Whether the adder still has a digit or a carry to process.
 
@@ -48,7 +46,7 @@ Source: derived here. -/
 def addP : ℕ → E
   | 0 => .ite addActive (.tail (.reg 0)) (.reg 0)
   | 1 => .ite addActive (.tail (.reg 1)) (.reg 1)
-  | 2 => .ite addActive (.fn (fun x y c => [maj x y c]) (.head (.reg 0)) (.head (.reg 1))
+  | 2 => .ite addActive (.fn (fun x y c => [carry x y c]) (.head (.reg 0)) (.head (.reg 1))
       (.head (.reg 2))) (.reg 2)
   | 3 => .ite addActive (.app (.reg 3) (.fn (fun x y c => [x ^^ y ^^ c]) (.head (.reg 0))
       (.head (.reg 1)) (.head (.reg 2)))) (.reg 3)
@@ -63,10 +61,10 @@ def addSt (xs ys : List Bool) (c : Bool) (out : List Bool) : R8 :=
 theorem addStep (xs ys : List Bool) (c : Bool) (out : List Bool) :
     runStep addP (addSt xs ys c out) =
       if (xs.isEmpty && ys.isEmpty && !c) = true then addSt xs ys c out
-      else addSt xs.tail ys.tail (maj (xs.headD false) (ys.headD false) c)
+      else addSt xs.tail ys.tail (carry (xs.headD false) (ys.headD false) c)
         (out ++ [xs.headD false ^^ ys.headD false ^^ c]) := by
   rcases xs with _ | ⟨x, xs⟩ <;> rcases ys with _ | ⟨y, ys⟩ <;> cases c <;>
-    simp [runStep, addP, addActive, E.eval, R8.get, addSt, maj]
+    simp [runStep, addP, addActive, E.eval, R8.get, addSt, carry]
 
 /-- The bits the adder writes in `k` steps.
 
@@ -76,7 +74,7 @@ def addF : ℕ → List Bool → List Bool → Bool → List Bool
   | k + 1, xs, ys, c =>
     if (xs.isEmpty && ys.isEmpty && !c) = true then []
     else (xs.headD false ^^ ys.headD false ^^ c) ::
-      addF k xs.tail ys.tail (maj (xs.headD false) (ys.headD false) c)
+      addF k xs.tail ys.tail (carry (xs.headD false) (ys.headD false) c)
 
 theorem addF_stop (k : ℕ) (xs ys : List Bool) (c : Bool)
     (h : (xs.isEmpty && ys.isEmpty && !c) = true) : addF k xs ys c = [] := by
@@ -87,7 +85,7 @@ theorem addF_stop (k : ℕ) (xs ys : List Bool) (c : Bool)
 theorem addF_go (k : ℕ) (xs ys : List Bool) (c : Bool)
     (h : ¬ (xs.isEmpty && ys.isEmpty && !c) = true) :
     addF (k + 1) xs ys c = (xs.headD false ^^ ys.headD false ^^ c) ::
-      addF k xs.tail ys.tail (maj (xs.headD false) (ys.headD false) c) := by
+      addF k xs.tail ys.tail (carry (xs.headD false) (ys.headD false) c) := by
   simp [addF, h]
 
 theorem addRun (k : ℕ) : ∀ (xs ys : List Bool) (c : Bool) (out : List Bool),
@@ -110,7 +108,7 @@ theorem bitsVal_eq_head_tail (xs : List Bool) :
   cases xs <;> simp
 
 theorem full_adder (x y c : Bool) :
-    x.toNat + y.toNat + c.toNat = (x ^^ y ^^ c).toNat + 2 * (maj x y c).toNat := by
+    x.toNat + y.toNat + c.toNat = (x ^^ y ^^ c).toNat + 2 * (carry x y c).toNat := by
   cases x <;> cases y <;> cases c <;> rfl
 
 theorem bitsVal_addF : ∀ (k : ℕ) (xs ys : List Bool) (c : Bool),
@@ -131,12 +129,12 @@ theorem bitsVal_addF : ∀ (k : ℕ) (xs ys : List Bool) (c : Bool),
         have hc : c = true := by simpa using hs
         subst hc
         have : addF k [] [] false = [] := addF_stop _ _ _ _ (by simp)
-        simp [addF, this, maj]
+        simp [addF, this, carry]
       · have hne : 1 ≤ max xs.length ys.length := by
           rcases not_and_or.mp hb with h1 | h1
           · have := List.length_pos_iff.mpr h1; omega
           · have := List.length_pos_iff.mpr h1; omega
-        have ih' := ih xs.tail ys.tail (maj (xs.headD false) (ys.headD false) c) (by
+        have ih' := ih xs.tail ys.tail (carry (xs.headD false) (ys.headD false) c) (by
           simp only [List.length_tail]; omega)
         rw [addF_go _ _ _ _ hs]
         simp only [bitsVal_cons, ih']
@@ -157,13 +155,13 @@ theorem length_addF : ∀ (k : ℕ) (xs ys : List Bool) (c : Bool),
       · obtain ⟨rfl, rfl⟩ := hb
         have hc : c = true := by simpa using hs
         subst hc
-        have : addF k [] [] (maj false false true) = [] := addF_stop _ _ _ _ (by simp [maj])
+        have : addF k [] [] (carry false false true) = [] := addF_stop _ _ _ _ (by simp [carry])
         simp [addF, this]
       · have hne : 1 ≤ max xs.length ys.length := by
           rcases not_and_or.mp hb with h1 | h1
           · have := List.length_pos_iff.mpr h1; omega
           · have := List.length_pos_iff.mpr h1; omega
-        have ih' := ih xs.tail ys.tail (maj (xs.headD false) (ys.headD false) c)
+        have ih' := ih xs.tail ys.tail (carry (xs.headD false) (ys.headD false) c)
         rw [addF_go _ _ _ _ hs]
         simp only [List.length_cons]
         simp only [List.length_tail] at ih'
