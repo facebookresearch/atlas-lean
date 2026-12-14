@@ -38,7 +38,7 @@ theorem phi_eq (n : ℕ) (π : List ℤ) :
       (if IsFortress n π then 1 else 0) := by
   unfold Phi
   have := hurdles_add_fort (n := n) (π := π)
-  split_ifs at this ⊢ <;> push_cast <;> omega
+  split_ifs at this ⊢ <;> omega
 
 theorem nc_le (σ : ℕ → ℕ) (N : ℕ) : nc σ N ≤ N := by
   unfold nc cls
@@ -53,7 +53,9 @@ theorem phi_nonneg (h : SValid n π) : 0 ≤ Phi n π := by
   have : 0 ≤ (tau (points n π) (unorientedComponents n π) : ℤ) := Int.natCast_nonneg _
   omega
 
-/-- A reversal lowers `Φ` by at most one. -/
+/-- A reversal lowers `Φ` by at most one.
+
+Source: derived here. -/
 theorem phi_srev (h : SValid n π) {i j : ℕ} (hij : i ≤ j) (hj : j < n) :
     Phi n π ≤ Phi n (srevBlock π i j) + 1 := by
   have hv := valid_srev h hij hj

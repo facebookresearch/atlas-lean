@@ -32,7 +32,7 @@ variable {n : ℕ} {π : List ℤ}
 theorem exists_merge_reversal (h : SValid n π) (hno : ∀ t, ¬ IsOriented n π t)
     {A B : Finset (Fin (n + 1))} (hA : A ∈ unorientedComponents n π)
     (hB : B ∈ unorientedComponents n π) (hAB : A ≠ B) :
-    ∃ i j, ∃ (hij : i ≤ j) (hj : j < n),
+    ∃ i j, i ≤ j ∧ j < n ∧
       numOrbits n π = numOrbits n (srevBlock π i j) + 2 ∧
       tau (points n (srevBlock π i j)) (unorientedComponents n (srevBlock π i j)) ≤
         tau (points n π) ((unorientedComponents n π) \
@@ -85,7 +85,7 @@ theorem exists_nontrivial_of_ne (h : SValid n π) (hne : π ≠ (List.Icc 1 n).m
 
 /-- **Every signed permutation other than the identity has a reversal that lowers `Φ`.** -/
 theorem exists_descent (h : SValid n π) (hne : π ≠ (List.Icc 1 n).map Int.ofNat) :
-    ∃ i j, ∃ (hij : i ≤ j) (hj : j < n), Phi n (srevBlock π i j) + 1 ≤ Phi n π := by
+    ∃ i j, i ≤ j ∧ j < n ∧ Phi n (srevBlock π i j) + 1 ≤ Phi n π := by
   classical
   have hW := ncFam_compFam h
   have e1 := bc_formula h

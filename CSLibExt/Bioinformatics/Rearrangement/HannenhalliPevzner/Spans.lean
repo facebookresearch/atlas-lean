@@ -271,7 +271,9 @@ theorem hull_closed_ext (hG : Matching N G) {p L R : ℕ} (hp : p < N) (hL : Con
   exact ⟨le_trans (hmin _ ha') h3, le_trans h4 (hmax _ hb')⟩
 
 /-- **The two ends of a black edge are in one component.** The chords at the positions `2s` and
-`2s + 1` are connected by overlaps. -/
+`2s + 1` are connected by overlaps.
+
+Source: derived here. -/
 theorem black_edge_conn (hD : ChordDiagram N G) {s : ℕ} (hs : 2 * s + 1 < N) :
     Conn N G (2 * s) (2 * s + 1) := by
   by_contra hne

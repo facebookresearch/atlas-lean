@@ -22,9 +22,13 @@ The interleaving of two chords `{p, q}` and `{r, s}` is `Ovl p q r s`: exactly o
 lies strictly between `p` and `q`. A chord has a *crossing* pair of ends for the reflected interval
 when exactly one of its ends lies in `a..b` (`Cr`). The reflection complements the interleaving
 of two chords exactly when both of them cross (`ovl_rv`); this is the combinatorial core of the
-overlap graph of a signed permutation under a reversal, in the sense of A. Bergeron, *A very
-elementary presentation of the Hannenhalli–Pevzner theory* (CPM 2001, Facts 2 and 3), whose proof
-is for the reversal of a gray edge; the statement for every reversal is derived here.
+overlap graph of a signed permutation under a reversal, as in Facts 2 and 3 of the reference below,
+whose proof is for the reversal of a gray edge; the statement for every reversal is derived here.
+
+## References
+
+* [A. Bergeron, *A very elementary presentation of the Hannenhalli–Pevzner theory*
+  (Facts 2 and 3)][bergeron2001hp]
 -/
 
 @[expose] public section

@@ -20,9 +20,15 @@ For a noncrossing family `𝒰` of blocks, the leaves are the blocks separating 
 superhurdle is a leaf whose removal turns a non-leaf into a leaf, and the family is a fortress
 when its number of leaves is odd and all its leaves are superhurdles. The quantity `tau` is the
 number of leaves, plus one for a fortress. It is the least cost of clearing the family by moves
-that delete one block (cost one) or all the blocks between two blocks (cost two): `tau_eq`. This is
-the tree-cover theorem of Bergeron–Mixtacki–Stoye (CPM 2004, Theorem 3); the lower bound and the
-choice of the moves are derived here from the tree properties of `Sep` in `Family`.
+that delete one block (cost one) or all the blocks between two blocks (cost two): `tau_le_of_clr`
+and `exists_clr`. This is the cover of the tree of unoriented components of Theorem 3 of the
+reference below; here the tree is the separation relation `Sep` of `Family`, and the proof of both
+bounds is derived from its tree properties.
+
+## References
+
+* [A. Bergeron, J. Mixtacki and J. Stoye, *Reversal distance without hurdles and fortresses*
+  (Theorem 3)][bergeron2004]
 -/
 
 @[expose] public section
@@ -123,7 +129,8 @@ theorem exists_leaf_below {R K : α} (hR : R ∈ 𝒰) (hK : K ∈ 𝒰) (hKR : 
     exact mem_desc.mpr ⟨hX𝒰, sep_trans hW (h𝒰 hD𝒰) (h𝒰 hWm) (h𝒰 hX𝒰) (h𝒰 hR) hs hX⟩
   have hWnot : W ∉ desc (P := P) 𝒰 R W := fun h => (mem_desc.mp h).2.1 rfl
   have hWin : W ∈ desc (P := P) 𝒰 R D := mem_desc.mpr ⟨hWm, hs⟩
-  have hlt := Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, fun e => hWnot (e ▸ hWin)⟩)
+  have hlt := Finset.card_lt_card
+    (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, fun e => hWnot (e ▸ hWin)⟩)
   have hmin' := hmin W (mem_desc.mpr ⟨hWm, hKW⟩)
   omega
 
@@ -375,7 +382,9 @@ theorem tau_le_erase (𝒰 : Finset α) (X : α) : tau P 𝒰 ≤ tau P (𝒰.er
         refine ⟨hVl, fun h => hVnl h.2⟩
       have : ((leaves P 𝒰).erase X).card + 1 ≤ (leaves P 𝒰').card := by
         have h1 := Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr
-          ⟨ha, fun e => by rw [e] at hVin; exact (Finset.mem_sdiff.mp hVin).2 (Finset.mem_sdiff.mp hVin).1⟩)
+          ⟨ha, fun e => by
+            rw [e] at hVin
+            exact (Finset.mem_sdiff.mp hVin).2 (Finset.mem_sdiff.mp hVin).1⟩)
         omega
       omega
     · have hnl : X ∉ leaves P 𝒰 := fun h => hXl (mem_leaves.mp h)
@@ -426,7 +435,10 @@ theorem tau_empty : tau P (∅ : Finset α) = 0 := by
     exact (Nat.not_odd_zero hodd)
   rw [not_fort_tau hF, leaves_empty]; rfl
 
-/-- **Lower bound.** Clearing `𝒰` costs at least `tau`. -/
+/-- **Lower bound.** Clearing `𝒰` costs at least `tau`.
+
+Source: [A. Bergeron, J. Mixtacki and J. Stoye, *Reversal distance without hurdles and fortresses*
+(Theorem 3)][bergeron2004]. The proof for the separation-based `tau` is derived here. -/
 theorem tau_le_of_clr (hW : NCFam P 𝒲) {𝒰 : Finset α} {k : ℕ} (h : Clr P 𝒲 𝒰 k) (h𝒰 : 𝒰 ⊆ 𝒲) :
     tau P 𝒰 ≤ k := by
   induction h with
@@ -771,7 +783,7 @@ section Final
 variable [DecidableEq α] (hW : NCFam P 𝒲)
 include hW
 
-/-- **Upper bound.** Every subfamily of `𝒲` can be cleared at cost `tau`. -/
+/-- Every subfamily of `𝒲` of at most `n` blocks can be cleared at cost `tau`. -/
 theorem exists_clr_aux : ∀ (n : ℕ) (𝒰 : Finset α), 𝒰.card = n → 𝒰 ⊆ 𝒲 →
     ∃ k, Clr P 𝒲 𝒰 k ∧ k ≤ tau P 𝒰 := by
   intro n
@@ -799,6 +811,10 @@ theorem exists_clr_aux : ∀ (n : ℕ) (𝒰 : Finset α), 𝒰.card = n → �
         (fun x hx => h𝒰 (Finset.mem_sdiff.mp hx).1)
       exact ⟨k + 2, Clr.pair A B (h𝒰 hA) (h𝒰 hB) hk, by omega⟩
 
+/-- **Upper bound.** Every subfamily of `𝒲` can be cleared at cost `tau`.
+
+Source: [A. Bergeron, J. Mixtacki and J. Stoye, *Reversal distance without hurdles and fortresses*
+(Theorem 3)][bergeron2004]. The proof for the separation-based `tau` is derived here. -/
 theorem exists_clr {𝒰 : Finset α} (h𝒰 : 𝒰 ⊆ 𝒲) : ∃ k, Clr P 𝒲 𝒰 k ∧ k ≤ tau P 𝒰 :=
   exists_clr_aux hW _ 𝒰 rfl h𝒰
 

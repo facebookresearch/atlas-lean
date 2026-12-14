@@ -23,9 +23,10 @@ of an oriented vertex is the number of oriented vertices after the reversal, `T 
 neighbours of the vertex. For an oriented vertex of maximal score, no component with an edge of
 the new graph that meets the neighbourhood of `v` is entirely unoriented (`no_new_unoriented`).
 
-Source: [Bergeron, *A very elementary presentation of the Hannenhalli–Pevzner theory*
-(CPM 2001, Theorem 1)][bergeron2001]; the proof there is only sketched, and this version is derived
-here.
+## References
+
+* [A. Bergeron, *A very elementary presentation of the Hannenhalli–Pevzner theory*
+  (Theorem 1)][bergeron2001hp]
 -/
 
 @[expose] public section
@@ -62,10 +63,13 @@ theorem mem_oNbrs {Q : V → V → Prop} {o : V → Prop} {u t : V} :
   classical
   unfold oNbrs; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
-/-- **A vertex of maximal score creates no unoriented component with an edge.** Here `Q` and `Q'` are
-the adjacency before and after the reversal of `v`, `o` and `o'` the orientation, and `X` the closed
-neighbourhood of `v`: the adjacency of two vertices of `X` is complemented, the orientation of a
-vertex of `X` is toggled, and nothing else changes. -/
+/-- **A vertex of maximal score creates no unoriented component with an edge.** Here `Q` and `Q'`
+are the adjacency before and after the reversal of `v`, `o` and `o'` the orientation, and `X` the
+closed neighbourhood of `v`: the adjacency of two vertices of `X` is complemented, the
+orientation of a vertex of `X` is toggled, and nothing else changes.
+
+Source: [A. Bergeron, *A very elementary presentation of the Hannenhalli–Pevzner theory*
+(Theorem 1)][bergeron2001hp]. The proof there is only sketched; this one is derived here. -/
 theorem no_new_unoriented {Q Q' : V → V → Prop} {o o' X : V → Prop} {v : V}
     (hsymm : ∀ s t, Q s t → Q t s) (hirr : ∀ s, ¬ Q s s) (hirr' : ∀ s, ¬ Q' s s)
     (hQ' : ∀ s t, s ≠ t → (Q' s t ↔ (Q s t ↔ ¬ (X s ∧ X t))))
@@ -124,7 +128,8 @@ theorem no_new_unoriented {Q Q' : V → V → Prop} {o o' X : V → Prop} {v : V
     have := hall t (Relation.ReflTransGen.single hq)
     exact this ((ho' t).mpr ⟨fun _ => hXt, fun _ => hot⟩)
   have hwO : w ∈ oNbrs Q o v := mem_oNbrs.mpr ⟨hvw, hoW⟩
-  have hvnot : v ∉ (oNbrs Q o v).erase w := fun h => hirr v (mem_oNbrs.mp (Finset.mem_of_mem_erase h)).1
+  have hvnot : v ∉ (oNbrs Q o v).erase w := fun h =>
+    hirr v (mem_oNbrs.mp (Finset.mem_of_mem_erase h)).1
   have c1 := Finset.card_le_card hUsub
   have c2 := Finset.card_le_card hOsub
   have c3 : (insert v ((oNbrs Q o v).erase w)).card = (oNbrs Q o v).card := by

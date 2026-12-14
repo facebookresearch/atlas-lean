@@ -224,7 +224,8 @@ theorem inn_const_of_untouched (h : SValid n π) (i j : ℕ) {t : Fin (n + 1)}
     unfold Crs Cr at n1
     rw [chdF_val h hrN] at n1
     rcases hs' with rfl | hov
-    · rcases pos_eq_ep h hrN with ⟨e1, e2⟩ | ⟨e1, e2⟩ <;> rw [e2] <;> simp only [Inn] at n1 ⊢ <;> omega
+    · rcases pos_eq_ep h hrN with ⟨e1, e2⟩ | ⟨e1, e2⟩ <;> rw [e2] <;>
+        simp only [Inn] at n1 ⊢ <;> omega
     · have hs𝒰 : Conn (2 * n + 2) (gray n π) (ep0 n π t) s := hr.tail ⟨hrN, hsN, Or.inr hov⟩
       have c2 := chdF_mem_component h hsN hs𝒰
       have n2 := hu _ c2
@@ -284,13 +285,15 @@ theorem not_sg_rv {a b : ℕ} {U : Finset ℕ} {x y : ℕ} (hab : a ≤ b) (hx :
     obtain ⟨u1, hu1, rfl⟩ := Finset.mem_image.mp hw1
     obtain ⟨u2, hu2, rfl⟩ := Finset.mem_image.mp hw2
     have := (q2_rv hab (fun e => hx (by rw [e]; exact hu1)) (fun e => hx (by rw [e]; exact hu2))
-      (fun e => hy (by rw [e]; exact hu1)) (fun e => hy (by rw [e]; exact hu2)) (hs u1 hu1 u2 hu2)).mpr (Or.inl ⟨a1, a2⟩)
+      (fun e => hy (by rw [e]; exact hu1)) (fun e => hy (by rw [e]; exact hu2))
+      (hs u1 hu1 u2 hu2)).mpr (Or.inl ⟨a1, a2⟩)
     rcases this with ⟨b1, b2⟩ | ⟨b1, b2⟩
     · exact ⟨⟨u1, hu1, b1⟩, ⟨u2, hu2, b2⟩⟩
     · exact ⟨⟨u2, hu2, b1⟩, ⟨u1, hu1, b2⟩⟩
   · rintro ⟨⟨u1, hu1, a1⟩, ⟨u2, hu2, a2⟩⟩
     have := (q2_rv hab (fun e => hx (by rw [e]; exact hu1)) (fun e => hx (by rw [e]; exact hu2))
-      (fun e => hy (by rw [e]; exact hu1)) (fun e => hy (by rw [e]; exact hu2)) (hs u1 hu1 u2 hu2)).mp (Or.inl ⟨a1, a2⟩)
+      (fun e => hy (by rw [e]; exact hu1)) (fun e => hy (by rw [e]; exact hu2))
+      (hs u1 hu1 u2 hu2)).mp (Or.inl ⟨a1, a2⟩)
     rcases this with ⟨b1, b2⟩ | ⟨b1, b2⟩
     · exact ⟨⟨_, Finset.mem_image_of_mem _ hu1, b1⟩, ⟨_, Finset.mem_image_of_mem _ hu2, b2⟩⟩
     · exact ⟨⟨_, Finset.mem_image_of_mem _ hu2, b1⟩, ⟨_, Finset.mem_image_of_mem _ hu1, b2⟩⟩

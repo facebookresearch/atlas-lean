@@ -38,10 +38,12 @@ alternating cycles of the breakpoint graph that are not adjacencies, `h` the num
 
 ## References
 
-* [Hannenhalli and Pevzner, *Transforming cabbage into turnip: polynomial algorithm for sorting
-  signed permutations by reversals* (J. ACM 46 (1999), Theorem 5)][hannenhalli1999]
-* [Bergeron, *A very elementary presentation of the Hannenhalli–Pevzner theory* (CPM 2001)]
-  [bergeron2001]
+* [S. Hannenhalli and P. A. Pevzner, *Transforming cabbage into turnip: polynomial algorithm for
+  sorting signed permutations by reversals* (Theorem 5)][hannenhalli1999cabbage]
+* [A. Bergeron, *A very elementary presentation of the Hannenhalli–Pevzner theory*
+  (Theorem 1)][bergeron2001hp]
+* [A. Bergeron, J. Mixtacki and J. Stoye, *Reversal distance without hurdles and fortresses*
+  (Propositions 8 and 9, Theorem 3)][bergeron2004]
 -/
 
 @[expose] public section

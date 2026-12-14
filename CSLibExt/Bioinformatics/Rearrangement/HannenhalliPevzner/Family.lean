@@ -238,13 +238,15 @@ theorem sep_chain (hW : NCFam P 𝒲) {K1 K2 D R : α} (h1 : K1 ∈ 𝒲) (h2 : 
     have a2 := mem_not_mem hW h1 hD hK1D hd0
     have a3 := mem_not_mem hW h1 hR hK1R hr
     have a4 := mem_not_mem hW h1 h2 hK hy0
-    exact s1' d0 hd0 r hr ((c.symm.trans a2 a4 a1 (hW.gap K1 h1 K2 h2 hK y0 hy0 x hx)).trans a2 a1 a3 hs)
+    exact s1' d0 hd0 r hr
+      ((c.symm.trans a2 a4 a1 (hW.gap K1 h1 K2 h2 hK y0 hy0 x hx)).trans a2 a1 a3 hs)
   · right
     refine (sep_iff_all hW h2 h1 hR).mpr ⟨(Ne.symm hK), hK2R, fun x hx r hr hs => ?_⟩
     have a1 := mem_not_mem hW h2 h1 (Ne.symm hK) hx
     have a2 := mem_not_mem hW h2 hD hK2D hd0
     have a3 := mem_not_mem hW h2 hR hK2R hr
     have a4 := mem_not_mem hW h2 h1 (Ne.symm hK) hk1
-    exact s2' d0 hd0 r hr ((c.symm.trans a2 a4 a1 (hW.gap K2 h2 K1 h1 (Ne.symm hK) k1 hk1 x hx)).trans a2 a1 a3 hs)
+    exact s2' d0 hd0 r hr
+      ((c.symm.trans a2 a4 a1 (hW.gap K2 h2 K1 h1 (Ne.symm hK) k1 hk1 x hx)).trans a2 a1 a3 hs)
 
 end Cslib.Bioinformatics.Rearrangement.HannenhalliPevzner

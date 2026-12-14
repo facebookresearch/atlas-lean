@@ -58,8 +58,8 @@ theorem Sg.trans {U : Finset ℕ} {x y z : ℕ} (hx : x ∉ U) (hy : y ∉ U) (h
     have b2 := h2 u2 hu2
     omega
 
-/-- The position `x` lies strictly between `a` and `b`: on the arc from `a` to `b` that does not wrap
-around. -/
+/-- The position `x` lies strictly between `a` and `b`: on the arc from `a` to `b` that does not
+wrap around. -/
 def In (a b x : ℕ) : Prop := min a b < x ∧ x < max a b
 
 /-- The position `x` lies outside the interval between `a` and `b`: on the arc that wraps around. -/

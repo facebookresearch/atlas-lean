@@ -88,10 +88,13 @@ theorem gray_left (h : SValid n π) (v : Fin (n + 1)) :
 
 /-- **Cutting a component.** When every gray edge is unoriented, the reversal beside a gray edge
 of an unoriented component keeps the number of cycles, and afterwards `tau` is at most that of the
-other unoriented components. -/
+other unoriented components.
+
+Source: [A. Bergeron, J. Mixtacki and J. Stoye, *Reversal distance without hurdles and fortresses*
+(Proposition 8)][bergeron2004]. The proof, in the position model, is derived here. -/
 theorem exists_cut_reversal (h : SValid n π) (hno : ∀ t, ¬ IsOriented n π t)
     {X : Finset (Fin (n + 1))} (hX : X ∈ unorientedComponents n π) :
-    ∃ i j, ∃ (hij : i ≤ j) (hj : j < n),
+    ∃ i j, i ≤ j ∧ j < n ∧
       numOrbits n (srevBlock π i j) = numOrbits n π ∧
       tau (points n (srevBlock π i j)) (unorientedComponents n (srevBlock π i j)) ≤
         tau (points n π) ((unorientedComponents n π).erase X) := by
@@ -173,7 +176,7 @@ theorem exists_even_point (h : SValid n π) (t : Fin (n + 1)) :
     (mem_points_iff _ _).mpr ⟨t, mem_self_component h t, Or.inl rfl⟩
   by_cases he : ep0 n π t % 2 = 0
   · exact ⟨_, h0, he⟩
-  · refine ⟨blk (ep0 n π t), ?_, by rw [blk_eq]; split_ifs <;> omega⟩
+  · refine ⟨blk (ep0 n π t), ?_, by rw [blk_eq]; split_ifs; omega⟩
     obtain ⟨hpN, hpc⟩ := (mem_points_component_iff h t _).mp h0
     exact (mem_points_component_iff h t _).mpr ⟨blk_lt hN hpN, hpc.trans (conn_blk h hpN)⟩
 
@@ -235,13 +238,16 @@ end Rev2
 /-- **Merging two components.** When every gray edge is unoriented, the reversal between an even
 position `2i` of one unoriented component and the even position `2j + 2` of another merges two
 cycles, and afterwards `tau` is at most that of the unoriented components that do not lie on the
-path between them. -/
+path between them.
+
+Source: [A. Bergeron, J. Mixtacki and J. Stoye, *Reversal distance without hurdles and fortresses*
+(Proposition 9)][bergeron2004]. The proof, in the position model, is derived here. -/
 theorem exists_merge_reversal_ordered (h : SValid n π) (hno : ∀ t, ¬ IsOriented n π t)
     {A B : Finset (Fin (n + 1))} (hA : A ∈ unorientedComponents n π)
     (hB : B ∈ unorientedComponents n π) (hAB : A ≠ B) {x y : ℕ}
     (hx : x ∈ points n π A) (hy : y ∈ points n π B) (hxe : x % 2 = 0) (hye : y % 2 = 0)
     (hxy : x < y) :
-    ∃ i j, ∃ (hij : i ≤ j) (hj : j < n),
+    ∃ i j, i ≤ j ∧ j < n ∧
       numOrbits n π = numOrbits n (srevBlock π i j) + 2 ∧
       tau (points n (srevBlock π i j)) (unorientedComponents n (srevBlock π i j)) ≤
         tau (points n π) ((unorientedComponents n π) \
@@ -258,8 +264,8 @@ theorem exists_merge_reversal_ordered (h : SValid n π) (hno : ∀ t, ¬ IsOrien
   subst hi hj'
   have hij : i ≤ j := by omega
   have hj : j < n := by omega
-  have hxb : blk (2 * i) = 2 * i + 1 := by rw [blk_eq]; split_ifs <;> omega
-  have hyb : blk (2 * j + 2) = 2 * j + 3 := by rw [blk_eq]; split_ifs <;> omega
+  have hxb : blk (2 * i) = 2 * i + 1 := by rw [blk_eq]; split_ifs; omega
+  have hyb : blk (2 * j + 2) = 2 * j + 3 := by rw [blk_eq]; split_ifs; omega
   have hx1 : 2 * i + 1 ∈ points n π (component n π tA) := by
     rw [← hxb]
     exact (mem_points_component_iff h tA _).mpr ⟨blk_lt hN hxN, hxc.trans (conn_blk h hxN)⟩

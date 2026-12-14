@@ -170,9 +170,12 @@ theorem reach_oriented (h : SValid n π) {v : Fin (n + 1)} (hv : IsOriented n π
 
 /-- **A safe reversal of an oriented gray edge.** If some gray edge is oriented, there is a
 reversal whose cut black edges lie on one cycle in the same direction (so it splits the cycle) and
-after which every unoriented component is an untouched unoriented component of `π`. -/
+after which every unoriented component is an untouched unoriented component of `π`.
+
+Source: [A. Bergeron, *A very elementary presentation of the Hannenhalli–Pevzner theory*
+(Theorem 1)][bergeron2001hp]. The proof is derived here. -/
 theorem exists_safe_reversal (h : SValid n π) (hex : ∃ t, IsOriented n π t) :
-    ∃ i j, ∃ (hij : i ≤ j) (hj : j < n), Reach (cycleStep n π) (2 * i) (2 * j + 3) ∧
+    ∃ i j, i ≤ j ∧ j < n ∧ Reach (cycleStep n π) (2 * i) (2 * j + 3) ∧
       unorientedComponents n (srevBlock π i j) ⊆ untouchedFam n π i j := by
   classical
   have hne : (oSet (IsOriented n π)).Nonempty := by
