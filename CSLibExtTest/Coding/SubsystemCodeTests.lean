@@ -44,12 +44,12 @@ example : (⟨1, 0, 0⟩ : PauliGroup 9) ∈ shorGaugeCode.gaugeGroup :=
     (Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_singleton _))))
 
 example : shorGaugeCode.gaugeX (0 : Fin 4) * shorGaugeCode.gaugeZ (0 : Fin 4) =
-    ⟨2, 0, 0⟩ * (shorGaugeCode.gaugeZ (0 : Fin 4) * shorGaugeCode.gaugeX (0 : Fin 4)) := by
-  decide
+    ⟨2, 0, 0⟩ * (shorGaugeCode.gaugeZ (0 : Fin 4) * shorGaugeCode.gaugeX (0 : Fin 4)) :=
+  PauliGroup.ext (by decide) (by decide) (by decide)
 
 example : shorGaugeCode.gaugeX (0 : Fin 4) * shorGaugeCode.gaugeZ (1 : Fin 4) =
-    shorGaugeCode.gaugeZ (1 : Fin 4) * shorGaugeCode.gaugeX (0 : Fin 4) := by
-  decide
+    shorGaugeCode.gaugeZ (1 : Fin 4) * shorGaugeCode.gaugeX (0 : Fin 4) :=
+  PauliGroup.ext (by decide) (by decide) (by decide)
 
 example : shorGaugeCode.logicalX (0 : Fin 1) * shorGaugeCode.logicalZ (0 : Fin 1) =
     ⟨2, 0, 0⟩ * (shorGaugeCode.logicalZ (0 : Fin 1) * shorGaugeCode.logicalX (0 : Fin 1)) := by
