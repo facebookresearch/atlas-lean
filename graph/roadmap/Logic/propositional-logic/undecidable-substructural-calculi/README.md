@@ -24,7 +24,7 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [Positive relevant logics and Routley–Meyer frames](positive-relevant-logics-and-routley-meyer-frames.md)
 - [Positive relevant logics between TWJ⁺ and the logic of finite sets are undecidable](positive-relevant-logics-above-twj-are.md)
 - [The semilattice relevant logic S](semilattice-relevant-logic/README.md)
-- [Provability in the logic of bunched implications is undecidable](provability-in-bunched-implications-is.md)
+- [Undecidability of the logic of bunched implications](bunched-implications-undecidability/README.md)
 - [Subst](subst-2.md)
 - [Context le iff](context-le-iff.md)
 - [Contextual](contextual.md)
