@@ -1,6 +1,6 @@
 # Cyclic subgroup index from an order-sum comparison
 
-Let $G$ be a finite group of order $n=p_1^{\alpha_1}\cdots p_k^{\alpha_k}$, where the $p_i$ are distinct primes and the $\alpha_i$ are the exponents in the prime factorization of $n$. Let $r$ and $s$ be positive integers. Write $\rho(G)$ for its order-sum comparison with the cyclic group of order $n$. If
+Let $G$ be a finite group of order $n=p_1^{\alpha_1}\cdots p_k^{\alpha_k}$, where the $p_i$ are distinct primes and the $\alpha_i$ are the exponents in the prime factorization of $n$. Let $r$ and $s$ be positive integers. Write $\rho(G)$ for its [order-sum comparison with the cyclic group](cyclic-comparison-ratio.md) of order $n$. If
 
 $$
 \rho(G)>\frac{r}{s}
