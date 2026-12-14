@@ -5,7 +5,32 @@ This node is still to be broken down. It covers the cohomological theory that co
 also uses directly. Let $K$ be a local field of characteristic $0$ (a finite extension of $\mathbb{Q}_p$, or
 $\mathbb{R}$ or $\mathbb{C}$) and $L/K$ a finite Galois extension with group $G$, of degree $n$; cohomology
 of profinite groups is computed with continuous cochains, and $U_L$ denotes the unit group of the ring of
-integers of a non-archimedean $L$. It contains the following statements, following Milne's Chapters I and
+integers of a non-archimedean $L$.
+
+For $K$ a finite extension of $\mathbb{Q}_p$, the parts that Milne proves in print have their own pages:
+[the cohomology of the units of an unramified extension](units-of-an-unramified-extension.md) (item 1),
+[the invariant map](invariant-map-of-a-p-adic-field.md) (item 2),
+[the local fundamental class and Tate's isomorphism](local-fundamental-class.md) (item 3, without the cup-product
+formula) and [the value of that isomorphism on a Frobenius element](unramified-tate-isomorphism-frobenius.md),
+which gives $\mathrm{rec}_{L/K}(a) = \mathrm{Frob}^{\mathrm{ord}_K(a)}$ for $L/K$ unramified. The node's statements are
+kept, numbered as before, under Remarks.
+
+## Expansion
+
+A good expansion has pages for what these do not cover: item 2 for $K = \mathbb{R}$, with the Herbrand
+quotients of $\mathbb{C}/\mathbb{R}$ (Milne, Section VIII.4); the cup-product formula of item 3, whose proof Milne
+refers to Serre (Proposition III.3.6), the compatibility of the maps $\mathrm{rec}_{L/K}$ with restriction to
+subextensions (Milne, 3.3, with footnote 3) and their assembly into $\mathrm{rec}_K$ (Theorem III.3.4); and item 4,
+with separate pages for the Hilbert symbol (Proposition III.4.3 and Theorem III.4.4, which rest on
+Proposition III.3.6), Proposition III.4.1 and the local norm limitation theorem (Theorem III.3.5, which uses
+Lemma III.3.2, whose proof Milne has not written). Items 1, 2 and 3 give the existence of the local Artin map and
+item 4 its uniqueness (Milne, Theorem I.1.13). Two further properties of the local Artin map that the global
+theory uses are in [functoriality and explicit reciprocity](local-class-field-theory-functoriality.md).
+
+## Remarks
+
+The node's statements, unchanged; items 1 to 3 are now stated, for finite extensions of $\mathbb{Q}_p$, by the
+pages above. It contains the following statements, following Milne's Chapters I and
 III.
 
 1. **Unramified extensions.** If $K$ is non-archimedean and $L/K$ is unramified, then
@@ -64,17 +89,16 @@ III.
    $\mathrm{Nm}_{L/K}(L^\times)$ is open if it has finite index (Milne, Lemma I.1.3), and in characteristic
    $0$ every subgroup of finite index of $K^\times$ is open (Milne, 1.7, by Newton's lemma).
 
-A good expansion has a page for each numbered item, with separate pages for the cup-product formula and
-for the Hilbert symbol. Items 1, 2 and 3 give the existence of the local Artin map and item 4 its
-uniqueness (Milne, Theorem I.1.13). Two further properties of the local Artin map that the global theory
-uses are in [functoriality and explicit reciprocity](local-class-field-theory-functoriality.md).
-
 ## Depends on
 
 - [Herbrand quotient](../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/herbrand-quotient.md), for the statements of item 2
 
 ## Proof depends on
 
+- [Cohomology of the units of an unramified extension of local fields](units-of-an-unramified-extension.md), for item 1
+- [Invariant map of a finite extension of the p-adic numbers](invariant-map-of-a-p-adic-field.md), for item 2 over finite extensions of $\mathbb{Q}_p$
+- [Local fundamental class and Tate's isomorphism](local-fundamental-class.md), for the isomorphism of item 3
+- [Tate's isomorphism for an unramified extension sends Frobenius to a uniformizer](unramified-tate-isomorphism-frobenius.md), for $\mathrm{rec}_{L/K}$ on unramified extensions in item 3
 - [Herbrand quotients agree across a map with finite kernel and cokernel](../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/herbrand-quotient-finite-kernel-cokernel.md), for item 2
 - [Periodicity of Tate cohomology for finite cyclic groups](../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/nonempty-periodicity-iso.md), for items 1 and 3
 - [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../../../RepresentationTheory/group-cohomology/restriction-corestriction-inflation-and-tate-s-theorem.md), for Tate's theorem, cup products and the inflation–restriction sequences in items 2 to 4
