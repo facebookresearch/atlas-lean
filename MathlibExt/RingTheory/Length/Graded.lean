@@ -83,11 +83,11 @@ instance quotientGradeFinite [∀ n, Module.Finite A (Mgrade n)] (n : ℕ) :
 algebra and module universes retain their independent values. -/
 theorem gradedPieceLength_eq_add [IsArtinianRing A]
     [∀ n, Module.Finite A (Mgrade n)] (n : ℕ) :
-    HilbertSamuel.gradedPieceLength A Mgrade n =
-      HilbertSamuel.moduleLengthNat A (N.grade Sgrade Mgrade n) +
-      HilbertSamuel.moduleLengthNat A
-        (N.quotientGrade Sgrade Mgrade n) :=
-  HilbertSamuel.moduleLengthNat_eq_add_of_exact A
+    (Module.length A (Mgrade n)).toNat =
+      (Module.length A (N.grade Sgrade Mgrade n)).toNat +
+      (Module.length A
+        (N.quotientGrade Sgrade Mgrade n)).toNat :=
+  Module.length_toNat_eq_add_of_exact_of_finite A
     (N.gradeInclusion Sgrade Mgrade n)
     (N.gradeQuotient Sgrade Mgrade n)
     (N.gradeInclusion_injective Sgrade Mgrade n)
