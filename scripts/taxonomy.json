@@ -16395,6 +16395,7 @@
   "Domains/Economics/ScreeningOptimality": {"to": "GameTheory/mechanism-design", "title": "Screening with two types"},
   "Domains/Economics/SecondWelfareTheorem": {"to": "Economics/general-equilibrium", "title": "Second welfare theorem"},
   "Domains/Economics/SignalStrengthening": {"to": "Economics/information-economics-and-contracts", "title": "Comparisons of signals"},
+  "Domains/Economics/SummaryStatistic": {"to": "Economics/information-economics-and-contracts", "title": "Dynamic contracts"},
   "Domains/Economics/SteindlModel": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "Domains/Economics/StoleZwiebelWage": {"to": "Economics/labor-and-distribution", "title": "Bargained wages with decreasing returns to labor"},
   "Domains/Economics/TailExponent": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
