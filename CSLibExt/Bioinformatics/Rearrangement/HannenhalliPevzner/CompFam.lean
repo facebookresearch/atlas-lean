@@ -14,7 +14,7 @@ public import CSLibExt.Bioinformatics.Rearrangement.HannenhalliPevzner.OneGap
 /-!
 # The components of a signed permutation form a noncrossing family
 
-The components of the nontrivial gray edges form a noncrossing family (`ncFam_compFam`), and the
+The components of the gray edges form a noncrossing family (`ncFam_compFam`), and the
 hurdles, superhurdles and fortresses of the statement are the leaves, superhurdles and fortresses
 of its subfamily of unoriented components (`hurdles_add_fort`), so that the hurdle calculus of
 `Hurdles` applies: the number of hurdles plus one for a fortress is `tau`.
@@ -30,23 +30,23 @@ open WantedExt.Biology.ComputationalBiology.HannenhalliPevznerWanted
 variable {n : ℕ} {π : List ℤ}
 
 open Classical in
-/-- The components of the nontrivial gray edges. -/
+/-- The components of all the gray edges. -/
 noncomputable def compFam (n : ℕ) (π : List ℤ) : Finset (Finset (Fin (n + 1))) :=
-  (Finset.univ.filter (IsNontrivial n π)).image (component n π)
+  Finset.univ.image (component n π)
 
 theorem mem_compFam {K : Finset (Fin (n + 1))} :
-    K ∈ compFam n π ↔ ∃ t, IsNontrivial n π t ∧ component n π t = K := by
+    K ∈ compFam n π ↔ ∃ t, component n π t = K := by
   classical
   unfold compFam
-  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+  simp only [Finset.mem_image, Finset.mem_univ, true_and]
 
 theorem unoriented_subset : unorientedComponents n π ⊆ compFam n π := by
   classical
   intro K hK
   unfold unorientedComponents at hK
   simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and] at hK
-  obtain ⟨t, ⟨ht, -⟩, rfl⟩ := hK
-  exact mem_compFam.mpr ⟨t, ht, rfl⟩
+  obtain ⟨t, -, rfl⟩ := hK
+  exact mem_compFam.mpr ⟨t, rfl⟩
 
 theorem component_eq_of_conn (h : SValid n π) {t t' : Fin (n + 1)}
     (hc : Conn (2 * n + 2) (gray n π) (ep0 n π t) (ep0 n π t')) :
@@ -66,19 +66,19 @@ theorem ncFam_compFam (h : SValid n π) : NCFam (points n π) (compFam n π) := 
   have hG := matching_gray h
   refine ⟨?_, ?_, ?_⟩
   · intro K hK
-    obtain ⟨t, -, rfl⟩ := mem_compFam.mp hK
+    obtain ⟨t, rfl⟩ := mem_compFam.mp hK
     exact ⟨ep0 n π t, (mem_points_component_iff h t _).mpr
       ⟨ep0_lt h (by omega), Relation.ReflTransGen.refl⟩⟩
   · intro K1 hK1 K2 hK2 hne
-    obtain ⟨t1, -, rfl⟩ := mem_compFam.mp hK1
-    obtain ⟨t2, -, rfl⟩ := mem_compFam.mp hK2
+    obtain ⟨t1, rfl⟩ := mem_compFam.mp hK1
+    obtain ⟨t2, rfl⟩ := mem_compFam.mp hK2
     rw [Finset.disjoint_left]
     intro x hx1 hx2
     rw [mem_points_component_iff h] at hx1 hx2
     exact hne (component_eq_of_conn h (hx1.2.trans (hx2.2.symm hG)))
   · intro K1 hK1 K2 hK2 hne x hx y hy
-    obtain ⟨t1, -, rfl⟩ := mem_compFam.mp hK1
-    obtain ⟨t2, -, rfl⟩ := mem_compFam.mp hK2
+    obtain ⟨t1, rfl⟩ := mem_compFam.mp hK1
+    obtain ⟨t2, rfl⟩ := mem_compFam.mp hK2
     rw [mem_points_component_iff h] at hx hy
     have hne' : ¬ Conn (2 * n + 2) (gray n π) (ep0 n π t1) (ep0 n π t2) :=
       fun hc => hne (component_eq_of_conn h hc)
