@@ -22,7 +22,7 @@ All blocks are with respect to the direct sum $X\oplus Y$.
 
 ## Expansion
 
-Two steps need their own pages. First, the left polar form $M = PU$ of a square operator $M$, with $P$ positive semidefinite and $U$ unitary, comes from the linked polar decomposition applied to $M^*$, followed by taking adjoints. Second, for $M=\begin{pmatrix}0&A\\0&0\end{pmatrix}=PU$ and $N=\begin{pmatrix}0&B\\0&0\end{pmatrix}=QV$, the relations $P^2=MM^*$, $U^*P=M^*$ and $QV=N$, with the block products $MM^*=\begin{pmatrix}AA^*&0\\0&0\end{pmatrix}$ and $M^*N=\begin{pmatrix}0&0\\0&A^*B\end{pmatrix}$, give the displayed identities.
+Proof inputs: first, the left polar form $M = PU$ of a square operator $M$, with $P$ positive semidefinite and $U$ unitary, comes from the linked polar decomposition applied to $M^*$, followed by taking adjoints. Second, for $M=\begin{pmatrix}0&A\\0&0\end{pmatrix}=PU$ and $N=\begin{pmatrix}0&B\\0&0\end{pmatrix}=QV$, the relations $P^2=MM^*$, $U^*P=M^*$ and $QV=N$, with the block products $MM^*=\begin{pmatrix}AA^*&0\\0&0\end{pmatrix}$ and $M^*N=\begin{pmatrix}0&0\\0&A^*B\end{pmatrix}$, give the displayed identities.
 
 ## Depends on
 
