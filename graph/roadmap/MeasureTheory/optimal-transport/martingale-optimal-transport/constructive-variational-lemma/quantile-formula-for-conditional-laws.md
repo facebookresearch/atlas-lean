@@ -2,7 +2,7 @@
 
 Let $\pi$ be a probability measure on $\mathbb R^2$ with first marginal $\mu$, let $F_\mu$ be the cumulative distribution function of $\mu$, and let $G_\mu$ be its quantile function. Fix a quantile lift $\tilde\pi$ and a disintegration $(\tilde\pi_s)_{s\in[0,1]}$. Write $\lambda$ for Lebesgue measure on $[0,1]$.
 
-Define the kernel $(\pi_x)_{x\in\mathbb R}$ by equation (B.4):
+Define the family $(\pi_x)_{x\in\mathbb R}$ by equation (B.4):
 
 $$
 \pi_x=

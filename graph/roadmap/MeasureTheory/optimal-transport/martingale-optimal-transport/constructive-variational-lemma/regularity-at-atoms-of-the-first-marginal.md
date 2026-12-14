@@ -1,6 +1,6 @@
 # Regularity at atoms of the first marginal
 
-Let $\pi$ be a probability measure on $\mathbb R^2$ with first marginal $\mu$, and let $(\pi_t)_{t\in\mathbb R}$ be the family of probability measures given by equation (B.4). Fix the associated set $S$ of regular points.
+Let $\pi$ be a probability measure on $\mathbb R^2$ with first marginal $\mu$, and let $(\pi_t)_{t\in\mathbb R}$ be the family of measures given by equation (B.4). Fix the associated set $S$ of regular points.
 
 Let $x\in S$ satisfy $\mu(\{x\})>0$, let $B$ be any rational semiopen interval, and let $N_n=[x-\varepsilon_n,x+\varepsilon_n]$, where $\varepsilon_n>0$ and $\varepsilon_n\downarrow0$. Then $\mu(N_n)\downarrow\mu(\{x\})>0$, and
 

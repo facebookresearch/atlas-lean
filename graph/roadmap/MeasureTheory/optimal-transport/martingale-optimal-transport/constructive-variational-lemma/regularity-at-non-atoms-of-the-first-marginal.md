@@ -1,6 +1,6 @@
 # Regularity at non-atoms of the first marginal
 
-Let $\pi$ be a probability measure on $\mathbb R^2$ with first marginal $\mu$, let $F_\mu$ be its cumulative distribution function, and let $G_\mu$ be its quantile function. Fix a quantile lift $\tilde\pi$ and its disintegration $(\tilde\pi_s)_{s\in[0,1]}$. Fix a full-Lebesgue-measure set $R\subseteq(0,1)$ given by Lemma B.1, let $D$ be the exceptional set of quantile parameters, and put $S=G_\mu(R\setminus D)$. Let $(\pi_t)_{t\in\mathbb R}$ be the family of probability measures given by equation (B.4).
+Let $\pi$ be a probability measure on $\mathbb R^2$ with first marginal $\mu$, let $F_\mu$ be its cumulative distribution function, and let $G_\mu$ be its quantile function. Fix a quantile lift $\tilde\pi$ and its disintegration $(\tilde\pi_s)_{s\in[0,1]}$. Fix a full-Lebesgue-measure set $R\subseteq(0,1)$ given by Lemma B.1, let $D$ be the exceptional set of quantile parameters, and put $S=G_\mu(R\setminus D)$. Let $(\pi_t)_{t\in\mathbb R}$ be the family of measures given by equation (B.4).
 
 Let $x\in S$ satisfy $\mu(\{x\})=0$. Then for every rational semiopen interval $B$ and every sequence $N_n=[x-\varepsilon_n,x+\varepsilon_n]$ with $\varepsilon_n>0$ and $\varepsilon_n\downarrow0$,
 

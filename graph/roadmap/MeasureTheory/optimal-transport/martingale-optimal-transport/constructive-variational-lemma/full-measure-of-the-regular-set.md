@@ -25,13 +25,13 @@ $$
 
 ## Expansion
 
-The source asserts that $S$ has full measure without proof. A proof needs: $\lambda(R\setminus D)=1$, since $\lambda(R)=1$ and $D$ is countable; the measurability of $S=G_\mu(R\setminus D)$; and $\mu(S)=\lambda(G_\mu^-1(S))\geq\lambda(R\setminus D)$, by the pushforward $\mu=(G_\mu)_\#\lambda_{[0,1]}$.
+The source asserts that $S$ has full measure without proof. A proof needs: $\lambda(R\setminus D)=1$, since $\lambda(R)=1$ and $D$ is countable; the measurability of $S=G_\mu(R\setminus D)$; and $\mu(S)=\lambda(G_\mu^{-1}(S))\geq\lambda(R\setminus D)$, by the pushforward $\mu=(G_\mu)_\#\lambda_{[0,1]}$.
 
 ## Remarks
 
 The source's claims beyond the statement above.
 
-> Note that $S$ has full measure and that it may depend on the disintegration of $\tilde\pi$.
+> Note that $S$ … may depend on the disintegration of $\tilde\pi$.
 
 — Beiglböck and Juillet, Appendix B.1, the construction before Lemma B.2.
 
