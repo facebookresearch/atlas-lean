@@ -15,7 +15,7 @@ The pieces come from a common polygonal dissection of the family in which every 
 - [A common refinement of tree-like hinged figures with the same pieces](common-refinement-of-hinged-figures.md)
 - [Transitivity of refinement of hinged figures](transitivity-of-hinged-refinement.md)
 - [The configuration induced by a refinement](configuration-induced-by-a-refinement.md)
-- [A common dissection of equal-area polygons into orientation-preserved pieces](common-dissection-with-orientation-preserved-pieces.md), used without hinges to give the same set of pieces for all targets.
+- The Lowry–Wallace–Bolyai–Gerwien theorem in its orientation-preserving form, used without hinges to give the same set of pieces for all targets: polygons $P_1,\dots,P_n$ of equal area have a common decomposition into finitely many polygons $L_1,\dots,L_k$, each placed in every $P_i$ by an orientation-preserving rigid motion. The source states the theorem for $P_1,P_2,\dots,P_n$ with congruent pieces; the orientation-preserving form this proof uses is not stated by any source read here, and this step still needs its own sourced page, so this page's row is marked not ready.
 
 ## Sources
 
