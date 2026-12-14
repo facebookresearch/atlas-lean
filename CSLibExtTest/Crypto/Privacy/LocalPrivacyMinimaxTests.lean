@@ -88,25 +88,22 @@ example {Z : ℕ → Type} [∀ i, MeasurableSpace (Z i)]
     (Q : (i : Fin 1) → Kernel (𝒳 × ((j : Fin i) → Z j)) (Z i)) [IsMarkovKernel (Q 0)]
     (P : ProbabilityMeasure 𝒳) {B : Set (Z 0)} (hB : MeasurableSet B) :
     transcriptLaw Q P {z | z 0 ∈ B} = ∫⁻ x, Q 0 (x, fun j ↦ Fin.elim0 j) B ∂(P : Measure 𝒳) := by
-  have hmeas : MeasurableSet {z : (i : Fin 1) → Z i | z 0 ∈ B} := measurable_pi_apply 0 hB
-  have : ∀ i, IsMarkovKernel (mixtureKernel Q P i) := fun i ↦ by
-    rw [Fin.fin_one_eq_zero i, mixtureKernel]
+  have hS : MeasurableSet {z : (i : Fin 1) → Z i | z 0 ∈ B} := measurable_pi_apply 0 hB
+  have hQ : Measurable fun x ↦ Q 0 (x, fun j ↦ Fin.elim0 j) B :=
+    (Kernel.measurable_coe _ hB).comp measurable_prodMk_right
+  have hQ' : ∀ i, IsMarkovKernel (Q i) := fun i ↦ by
+    rw [Fin.fin_one_eq_zero i]
     infer_instance
-  have hpre : Prod.mk (fun j ↦ Fin.elim0 j) ⁻¹'
-      ((fun p : ((j : Fin 0) → Z j) × Z 0 ↦
-        (Fin.snoc (α := fun j : Fin 1 ↦ Z j) p.1 p.2 : (j : Fin 1) → Z j)) ⁻¹'
-        {z | z 0 ∈ B}) = B := by
-    ext w
+  have := isMarkovKernel_jointChannelPrefix hQ' 0 (Nat.zero_le 1)
+  have hK (x : Fin 1 → 𝒳) :
+      jointChannel Q x {z | z 0 ∈ B} = Q 0 (x 0, fun j ↦ Fin.elim0 j) B := by
+    rw [jointChannel, jointChannelPrefix, Kernel.map_apply' _ measurable_snoc_pair _ hS,
+      Kernel.compProd_apply (measurable_snoc_pair hS), jointChannelPrefix, Kernel.const_apply,
+      lintegral_dirac' _ Subsingleton.measurable, Kernel.comap_apply]
     rfl
-  rw [transcriptLaw, transcriptLawPrefix, transcriptLawPrefix,
-    Measure.map_apply measurable_snoc_pair hmeas,
-    Measure.compProd_apply (measurable_snoc_pair hmeas),
-    lintegral_dirac' _ (Kernel.measurable_kernel_prodMk_left (measurable_snoc_pair hmeas)), hpre]
-  change (Q 0 ∘ₖ (Kernel.const _ (P : Measure 𝒳) ×ₖ Kernel.id)) (fun j ↦ Fin.elim0 j) B = _
-  rw [Kernel.comp_apply' _ _ _ hB, Kernel.prod_apply, Kernel.const_apply, Kernel.id_apply,
-    lintegral_prod _ (Kernel.measurable_coe _ hB).aemeasurable]
-  refine lintegral_congr fun x ↦ ?_
-  exact lintegral_dirac' _ ((Kernel.measurable_coe _ hB).comp measurable_prodMk_left)
+  rw [transcriptLaw, Measure.bind_apply hS (Kernel.aemeasurable _)]
+  simp_rw [hK]
+  exact (measurePreserving_eval (fun _ : Fin 1 ↦ (P : Measure 𝒳)) 0).lintegral_comp hQ
 
 /-- Non-vacuity of the infimum: for `ε ≥ 0` the locally private minimax risk is at most the
 worst-case loss of the estimator that always answers `t`, through the channel that releases the
