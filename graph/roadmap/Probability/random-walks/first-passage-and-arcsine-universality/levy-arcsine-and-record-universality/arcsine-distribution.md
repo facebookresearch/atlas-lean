@@ -1,28 +1,10 @@
 # Arcsine distribution on the unit interval
 
-The standard arcsine distribution is the $\operatorname{Beta}(1/2, 1/2)$ probability measure on $[0, 1]$ with U-shaped density $(\pi \sqrt{x(1-x)})^{-1}$ and cumulative distribution function $\frac{2}{\pi}\arcsin(\sqrt{x})$.
+The **standard arcsine distribution** is the measure on $\mathbb R$ with Lebesgue density
 
-The **standard arcsine distribution** $\mu_{\mathrm{arcsin}}$ on $[0, 1]$ is the absolutely continuous probability measure with respect to Lebesgue measure having probability density function
+$$f_{\mathrm{arcsin}}(x) = \frac{1}{\pi\sqrt{x(1-x)}} \quad (0 < x < 1), \qquad f_{\mathrm{arcsin}}(x) = 0 \ \text{ otherwise:}$$
 
-$$
-f_{\mathrm{arcsin}}(x) = \frac{1}{\pi \sqrt{x(1 - x)}} \qquad (0 < x < 1),
-$$
-
-and zero outside $(0, 1)$. Its cumulative distribution function is
-
-$$
-F_{\mathrm{arcsin}}(x) = \begin{cases} 0, & x \le 0, \\ \dfrac{2}{\pi} \arcsin(\sqrt{x}), & 0 < x < 1, \\ 1, & x \ge 1. \end{cases}
-$$
-
-It coincides with the Beta distribution $\operatorname{Beta}(\tfrac{1}{2}, \tfrac{1}{2})$.
-
-## Depends on
-
-- [Beta density integrates to one](../../../distributions/continuous/beta-distribution/integral-beta-pdfreal.md)
-
-## Proof depends on
-
-- [Beta density integrates to one](../../../distributions/continuous/beta-distribution/integral-beta-pdfreal.md)
+the mass of a measurable set is the integral of this density over that set.
 
 ## Sources
 
