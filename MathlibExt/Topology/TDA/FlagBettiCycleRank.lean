@@ -283,10 +283,11 @@ taken to equal the rational rank of the matrix of triangle boundaries of $G$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §2.1, printed pp. 104–106, for the simplicial chain groups and boundary.
-The spanning-subgraph reduction and the exact row-rank deletion count are proved here.
+The spanning-subgraph reduction and exact deletion count are derived here by selecting a basis
+of boundary-matrix rows and applying the cycle-rank formula.
 
-Source: J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
-*Entropy* 24 (2022), 896, Proposition 3, p. 9. -/
+Related work: J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
+Entropy 24 (2022), 896, Proposition 3, p. 9. DOI 10.3390/e24070896. -/
 public theorem exists_cliqueFree_three_flagBettiOne_ge (G : SimpleGraph (Fin n)) :
     ∃ H : SimpleGraph (Fin n), H ≤ G ∧ H.CliqueFree 3 ∧ flagBettiOne G ≤ flagBettiOne H ∧
       Nat.card H.edgeSet + (boundaryMatrix (flagFaces G) 2).rank = Nat.card G.edgeSet := by
