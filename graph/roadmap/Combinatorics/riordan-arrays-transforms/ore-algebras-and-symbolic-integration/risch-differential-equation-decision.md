@@ -1,12 +1,12 @@
 # Risch differential equation in an elementary differential tower
 
-Let $(F,\delta)$ be a differential field. Given $w,v\in F$, the **Risch differential-equation problem** asks whether the first-order linear differential equation
+Let $K$ be a computable field of characteristic $0$ with effective arithmetic, polynomial factorization, and linear-independence testing over $\mathbb Q$ in $\overline K$. Let $F$ be a level of a purely transcendental elementary differential tower over $K(x)$ with constant field $C_F=K$. Given $w,v\in F$, it is decidable whether the first-order linear differential equation
 
 $$
 \delta y+w y=v
 $$
 
-has a solution $y\in F$.
+has a solution $y\in F$, and the Risch differential-equation algorithm computes one when it exists.
 
 ## Expansion
 

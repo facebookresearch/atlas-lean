@@ -1,6 +1,6 @@
 # Algebraic-function reduction in the Risch algorithm
 
-Let $(F,\delta)$ be a differential field of characteristic $0$, let $t$ be transcendental over $F$, and let $E=F(t,y)$ be a finite algebraic extension of $F(t)$ with $y$ algebraic over $F(t)$. The algebraic-function step of the Risch algorithm reduces elementary integration in $E$ to Hermite reduction, residue computation, and a divisor problem: the required logarithmic factors exist only when suitable nonzero integer multiples of the candidate degree-zero divisors are principal.
+Let $(F,\delta)$ be a differential field of characteristic $0$, let $t$ be transcendental over $F$, and let $E=F(t,y)$ be a finite algebraic extension of $F(t)$ with $y$ algebraic over $F(t)$. The algebraic-function step of the Risch algorithm reduces elementary integration in $E$ to Hermite reduction, residue computation, a divisor problem, and integration in $F$: the required logarithmic factors exist only when suitable nonzero integer multiples of the candidate degree-zero divisors are principal.
 
 This reduction is decidable when arithmetic and principality testing for divisors are effective and the constant field admits a decision procedure for whether a candidate divisor class has finite order. In Risch's original setting, the constant field is algebraically closed, has finite transcendence degree over $\mathbb Q$ with an explicit transcendence basis, and good reductions of the curve provide the required finite bounds.
 
@@ -19,7 +19,7 @@ This algebraic part should be expanded into:
 
 ## Proof depends on
 
-None.
+- [Risch decision procedure for a purely transcendental elementary tower](risch-decision-purely-transcendental-tower.md)
 
 ## Sources
 
