@@ -1,6 +1,6 @@
 # Colleges are worst off at the student-optimal stable matching
 
-Let $(P, q)$ be lists and quotas of a [college-admissions market](college-admissions-with-responsive-preferences-and-dropping-strategies.md), with responsive preferences $\succ_c$ of the colleges. Let $\mu^*$ be a stable matching that every student weakly prefers to every stable matching: $\mu^*(s) \mathrel{R_s} \nu(s)$ for every stable $\nu$ and every student $s$. Then every stable matching $\nu$ and every college $c$ satisfy
+Let $(P, q)$ be lists and quotas of a [college-admissions market](college-admissions-with-responsive-preferences-and-dropping-strategies.md), with responsive preferences $\succ_c$ of the colleges. Let $\mu^*$ be a [stable](../../stable-matching-mechanisms-and-incentives/is-stable.md) matching that every student weakly prefers to every stable matching: $\mu^*(s) \mathrel{R_s} \nu(s)$ for every stable $\nu$ and every student $s$. Then every stable matching $\nu$ and every college $c$ satisfy
 
 $$\nu(c) \succeq_c \mu^*(c).$$
 
