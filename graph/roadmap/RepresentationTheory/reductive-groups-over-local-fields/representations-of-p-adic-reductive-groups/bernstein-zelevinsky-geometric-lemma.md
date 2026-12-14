@@ -56,6 +56,8 @@ $r_{N,G} \circ i_{G,M}(\rho)$.
   <http://www.numdam.org/item?id=ASENS_1980_4_13_2_165_0>: Theorem 1.2 (the case of
   $\mathrm{GL}_n$, with the sets $W^{\beta,\gamma}$) and §1.3 with its Corollary (the openness
   condition on the orderings and the choice $w_k = e$, p. 171).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states a form of this lemma as `GlobalTheory.Published.GeometricLemma`.

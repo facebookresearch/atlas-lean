@@ -630,10 +630,10 @@ class Fields(unittest.TestCase):
 
 
 class Describe(unittest.TestCase):
-    def describe(self, plan=None, links=None, report=None, full=False, folders=()) -> str:
+    def describe(self, plan=None, links=None, report=None, full=False, folders=(), levels=()) -> str:
         with patch.object(batch, "changed_between", return_value=[]):
             return batch.describe("c" * 40, "b" * 40, "h" * 40, plan or batch.PlacementPlan(), report or {}, {},
-                                  links or batch.LinkPlan(), full=full, folders=folders)
+                                  links or batch.LinkPlan(), full=full, folders=folders, levels=levels)
 
     def test_the_pages_linked_already_fit_in_a_description(self) -> None:
         pointer = f"`python3 scripts/graph/graph_batch.py verify {'c' * 40}`, run from a checkout of `main`, prints them all."
@@ -952,6 +952,25 @@ class Describe(unittest.TestCase):
                                       for number in range(2000)])
         self.assertIn("### Folders past Autoform's size limit\n\n2000 folders past Autoform's size limit, too many to "
                       f"list here: {pointer}\n", text)
+        self.assertLess(len(text), batch.BODY_LIMIT)
+
+    def test_the_map_levels_wider_than_the_map_shows(self) -> None:
+        self.assertNotIn("wider than", self.describe())
+        text = self.describe(levels=[batch.Level("Algebra/not-yet-classified/README.md", 41, 30, 28)])
+        self.assertIn("- 1 levels of the project map left wider than it shows at one level, for an editor to nest.\n",
+                      text)
+        self.assertIn("### Map levels wider than the map shows\n\nThe batch leaves these levels of the project map with "
+                      "more parts directly below them than the map shows at one level, or adds parts to them while they "
+                      "are past it already, counted as `autoform audit` counts them (`map-overwide`). The map shows "
+                      "their parts in generated groups titled as pages of the level, so an editor nests some of them in "
+                      "new folders in a graph pull request "
+                      "([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)):\n\n"
+                      "- `Algebra/not-yet-classified/README.md`: 41 parts, past the map's 30 (28 before)\n", text)
+        # Too many to describe in full, they give way as the folders do.
+        text = self.describe(levels=[batch.Level(f"Algebra/level-{number}/README.md", 31, 30, 0)
+                                     for number in range(2500)])
+        self.assertIn("### Map levels wider than the map shows\n\n2500 map levels wider than the map shows, too many to "
+                      "list here: ", text)
         self.assertLess(len(text), batch.BODY_LIMIT)
 
     def test_the_lists_that_gave_way_take_back_what_fits(self) -> None:
@@ -3431,6 +3450,39 @@ class Batches(unittest.TestCase):
         self.assertNotIn("is the batch from", result.stdout)
         self.assertEqual(self.git("rev-parse", "HEAD^"), head)
         self.assertFalse(body.exists())
+
+    def test_the_map_levels_are_counted_as_autoform_audit_counts_them(self) -> None:
+        # A topic folder whose two transparent parts hold 16 folders each draws 32 parts in the map, past its 30; the
+        # parts themselves are no parts of the map, and a folder with none below it draws none.
+        topic = "Algebra/groups/wide-topic"
+        rows = []
+        pages = [(f"{topic}/README.md", None)]
+        for part in (1, 2):
+            pages.append((f"{topic}/part-0{part}/README.md", "transparent"))
+            pages += [(f"{topic}/part-0{part}/t{index:02}/README.md", None) for index in range(16)]
+        for number, (page, navigation) in enumerate(pages):
+            self.write(f"graph/roadmap/{page}", f"# Folder {number}\n")
+            rows.append({"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": f"af_{0x7a00 + number:024x}",
+                         **({"extensions": {"org.autoform": {"navigation": navigation}}} if navigation else {})})
+        links = self.root / "graph/links/Algebra.jsonl"
+        links.write_text(links.read_text() + "".join(json.dumps(row) + "\n" for row in rows))
+        self.git("add", "-A")
+        self.git("commit", "-q", "--amend", "--no-edit")
+        with sync.relocated(root=self.root):
+            levels = batch.map_levels("HEAD")
+            # Each read gets its own copies: one changed leaves the next as read.
+            batch.roadmap_articles("HEAD")[1].clear()
+            self.assertIn(f"{topic}/README.md", batch.roadmap_articles("HEAD")[0].values())
+            self.assertTrue(batch.roadmap_articles("HEAD")[1])
+        self.assertEqual(levels[f"{topic}/README.md"], 32)
+        self.assertEqual(levels[f"{topic}/part-01/t00/README.md"], 0)
+        self.assertNotIn(f"{topic}/part-01/README.md", levels)
+        self.assertNotIn("README.md", levels)
+
+    def test_a_path_shows_as_written_in_its_code_span(self) -> None:
+        self.assertEqual(batch.code_span("Algebra/groups/README.md"), "`Algebra/groups/README.md`")
+        self.assertEqual(batch.code_span("a`b/README.md"), "``a`b/README.md``")
+        self.assertEqual(batch.code_span("`x``"), "``` `x`` ```")
 
     def test_the_folders_a_batch_takes_past_autoforms_limit(self) -> None:
         # The folder of Sylow's theorems holds 24 articles; a module a pull request places in its topic takes it past.
