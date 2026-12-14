@@ -10,7 +10,7 @@ A commutative ring with identity is **semilocal**, in the convention of Altman a
 
 ## Expansion
 
-The prerequisite is [Maximal ideal of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) (Altman–Kleiman, Definition (2.13), p. 8).
+The prerequisite is [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) (Altman–Kleiman, Definition (2.13), p. 8).
 
 ## Sources
 

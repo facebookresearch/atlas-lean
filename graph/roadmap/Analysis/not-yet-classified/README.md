@@ -366,3 +366,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Periodic Range Sampling](periodic-range-sampling/README.md)
 - [Rational Fiber Degree](rational-fiber-degree/README.md)
 - [Uniform Convergence Criteria](uniform-convergence-criteria/README.md)
+- [The trace-class ideal and its cyclic trace](exists-trace-class-ideal-trace.md)
+- [Sharp coefficients for local tangent quadratic bounds](is-lub-is-glb-tangent-quadratic-coeffici.md)
+- [Irrational Rotation Averages](irrational-rotation-averages/README.md)
+- [Semicircle Modulus](semicircle-modulus/README.md)
