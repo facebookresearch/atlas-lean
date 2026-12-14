@@ -18,10 +18,11 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.CommonStockHarvest
 open Finset Real
 
-/-- **Log utility of private harvest and conserved stock.** An agent harvesting $y>0$
-from a common stock values its own use at $\log y$ and the shared remainder $R>0$ at
-$d\log R$, with continuation weight $d>0$. A unilateral change consumes an equal
-amount of the shared remainder; only choices leaving both quantities positive are allowed.
+/-- **Log utility of a harvest and a remaining stock.** For real numbers $d$, $y$ and $R$,
+`utility d y R` is $\log y + d\log R$: an agent who harvests $y$ from a common stock and leaves
+the stock $R$, with continuation weight $d$, values its own use at $\log y$ and the remaining
+stock at $d\log R$. No condition is placed on $d$, $y$ or $R$; at $y\le 0$ or $R\le 0$ the value
+follows Mathlib's convention for `Real.log` ($\log 0=0$ and $\log x=\log|x|$).
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 4.3.2, p. 82, models a common
@@ -55,13 +56,18 @@ private theorem split (d x R : ℝ) (pd : 0 < d) (px : 0 < x) (pr : 0 < R) :
     · simp
     · exact (compare x R px pr eq y py ry ne).le
 
-/-- **Unique Nash and total-utility harvests.** Let $S>0$ be the initial stock and let
-$d_i>0$ be each user's log-continuation weight. At the unique interior Nash allocation
-the remaining stock is $R=S/(1+\sum_i1/d_i)$ and user $i$ harvests $R/d_i$. Total utility
-instead has a unique maximum giving every user $g=S/(n+\sum_i d_i)$ and leaving
-$G=g\sum_i d_i$. With two or more users the coordinated allocation strictly increases
-the remaining stock, even if their continuation weights differ. These are one-season
-choices with a specified log continuation, not a claim about arbitrary future policies.
+/-- **Unique Nash and total-utility harvests.** Let $I$ be a nonempty finite set of $n$ users,
+let $S>0$ be the initial stock and let $d_i>0$ be user $i$'s log-continuation weight. A harvest
+profile $x$ is admissible when every $x_i>0$ and the remaining stock $S-\sum_i x_i$ is positive.
+It is a Nash allocation when it is admissible and no user $i$ gains, in
+$\log x_i + d_i\log(S-\sum_j x_j)$, by changing only its own harvest to some $y>0$ that keeps
+the remaining stock positive. There is exactly one Nash allocation: user $i$ harvests $R/d_i$,
+where $R=S/(1+\sum_i1/d_i)$ is the remaining stock. Over admissible profiles, total utility
+$\sum_i\bigl(\log x_i + d_i\log(S-\sum_j x_j)\bigr)$ is maximised exactly at the profile giving
+every user $g=S/(n+\sum_i d_i)$, which leaves $G=g\sum_i d_i$. With two or more users $R<G$:
+the coordinated allocation leaves strictly more stock, even if the continuation weights differ.
+These are one-season choices with a specified log continuation, not a claim about arbitrary
+future policies.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 4.3.2, p. 82, concerns a shared resource
