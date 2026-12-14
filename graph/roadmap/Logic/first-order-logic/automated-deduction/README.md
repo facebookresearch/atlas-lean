@@ -36,3 +36,6 @@
 - [Herbrand's theorem](herbrand-s-theorem.md)
 
 Herbrand's theorem reduces the unsatisfiability of a first-order sentence to that of a finite set of ground instances of its quantifier-free matrix, the step behind the Herbrand-model and resolution results above.
+
+- [Decidable fragments of first-order logic](decidable-fragments-of-first-order-logic/README.md)
+- [de Nivelle–de Rijke: ordered resolution decides the guarded fragment](de-nivelle-de-rijke-resolution-guarded.md)

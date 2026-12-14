@@ -88,6 +88,10 @@ Kripke models of knowledge for several agents and their formulas, common knowled
 - [Encoding of PPAL* formulas](encode-f.md)
 - [Decoding of PPAL* formulas](decode-f.md)
 
+## Complexity of logics of knowledge
+
+- [Halpern–Moses complexity of logics of knowledge](halpern-moses-epistemic-complexity.md)
+
 ## Related topics
 
 - [Common knowledge and the agreement theorem](../../../../GameTheory/noncooperative-games/common-knowledge-and-the-agreement-theorem/README.md): the semantic, event-based model of knowledge with information partitions, common knowledge as the meet of the partitions, and Aumann's agreement theorem.

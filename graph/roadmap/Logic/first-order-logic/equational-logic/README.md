@@ -14,3 +14,4 @@ Equations, E-algebras and the equational calculus, Birkhoff's completeness theor
 - [μ-expressions and their language model](mu-expressions-and-the-language-model.md)
 - [Equational theories of semirings with fixed points are Σ⁰₁-complete](equational-theories-of-semirings-with-fixed.md)
 - [Rigidity of linear-regular theories](rigidity-of-linear-regular-theories/README.md)
+- [Confluence and termination of rewriting](confluence-and-termination-of-rewriting/README.md)

@@ -22,3 +22,5 @@ Logical characterizations of complexity classes on finite structures: Fagin's th
 - [Fixed-point logic with counting does not capture PTIME](fixed-point-logic-with-counting-does-not-capture-ptime.md)
 - [Classes on which fixed-point logic with counting captures PTIME](fixed-point-logic-with-counting-on-restricted-classes.md)
 - [Graph coloring as an existential monadic sentence](monadic-graph-coloring/README.md)
+- [First-order model checking on sparse classes](first-order-model-checking-on-sparse-classes/README.md)
+- [Fixed-point logics and capturing results](fixed-point-logics-and-capturing-results/README.md)
