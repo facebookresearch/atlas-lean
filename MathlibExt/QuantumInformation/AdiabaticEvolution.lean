@@ -155,8 +155,8 @@ public def linearInterpolation (H₀ H₁ : E →L[ℂ] E) (s : ℝ) : E →L[�
 `T > 0`, the function `ψ : ℝ → E` is the rescaled Schrödinger adiabatic evolution `ψ_T` when on
 `[0, 1]` it solves `i ψ'(s) = T H(s) ψ(s)`, that is `ψ'(s) = -i T H(s) ψ(s)` (derivatives within
 `[0, 1]`), and its initial vector `ψ(0)` is a unit vector in the ground space of `H(0)`, the range
-of the ground-state projector `P₀(0)`. For a given initial vector the solution is unique on
-`[0, 1]` (`IsAdiabaticEvolution.eqOn`).
+of the ground-state projector `P₀(0)`. When `H` is continuous on `[0, 1]`, the solution with a given
+initial vector is unique on `[0, 1]` (`IsAdiabaticEvolution.eqOn`).
 
 Source: S. Jansen, M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with
 applications to quantum computation*, J. Math. Phys. 48 (2007), 102111, Sections I and II. -/
@@ -173,8 +173,8 @@ public structure IsAdiabaticEvolution (H : ℝ → E →L[ℂ] E) (T : ℝ) (ψ 
 
 /-- **Adiabatic error.** For a path `H` of operators and a state path `ψ`, the adiabatic error
 `‖(I - P₀(1)) ψ(1)‖` at the endpoint `s = 1`, with `P₀(1)` the ground-state projector of `H(1)`.
-For the adiabatic evolution it equals `√(1 - ‖P₀(1) ψ(1)‖²)`
-(`IsAdiabaticEvolution.adiabaticError_eq`).
+When every `H(s)` is Hermitian and `ψ` is the adiabatic evolution, it equals
+`√(1 - ‖P₀(1) ψ(1)‖²)` (`IsAdiabaticEvolution.adiabaticError_eq`).
 
 Source: S. Jansen, M.-B. Ruskai and R. Seiler, *Bounds for the adiabatic approximation with
 applications to quantum computation*, J. Math. Phys. 48 (2007), 102111, Sections I and II. -/
