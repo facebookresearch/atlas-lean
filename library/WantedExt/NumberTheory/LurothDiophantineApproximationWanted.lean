@@ -14,7 +14,7 @@ public import Mathlib.Topology.MetricSpace.HausdorffDimension
 public import MathlibExt.NumberTheory.LurothDiophantineApproximation
 public import MathlibExt.NumberTheory.LurothDiophantineApproximationRpowLimsup
 public import MathlibExt.NumberTheory.MetricDiophantineApproximation
-public import WantedExt.NumberTheory.LurothConsecutiveDigitsWanted
+public import MathlibExt.NumberTheory.LurothWeightedProductZeroOne
 public import MathlibExt.NumberTheory.LurothDiophantineApproximationDimHLurothWellApproximableSetRpowOfOneLe
 
 /-!
