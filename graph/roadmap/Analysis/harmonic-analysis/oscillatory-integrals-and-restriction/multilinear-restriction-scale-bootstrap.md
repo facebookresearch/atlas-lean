@@ -33,7 +33,7 @@ The implication covers $\alpha=0$, $\varepsilon=0$, and $q=\infty$.
 
 ## Expansion
 
-State the Section 2 uncertainty lemma on its own page once its Fourier-transform normalization and the radius of the $O(R^{-1})$ support neighbourhood are fixed from a source. State the finite-measure convolution estimate and the density equivalence used in Section 2. State the localization and orthogonality steps in the proof of Proposition 2.1. The source introduces its mechanism as a multilinear version of Bourgain's bootstrapping argument and cites a bilinear treatment; any proof step delegated to those references requires its own settled result page. The separate Rademacher-function implication discussed in Section 2 is not this proposition and is not asserted here.
+State the Section 2 uncertainty lemma, fixing its Fourier-transform normalization and the radius of the $O(R^{-1})$ support neighbourhood from a source. State the finite-measure convolution estimate and the density equivalence used in Section 2. State the localization and orthogonality steps in the proof of Proposition 2.1. The source introduces its mechanism as a multilinear version of Bourgain's bootstrapping argument and cites a bilinear treatment; prove any proof step delegated to those references. The separate Rademacher-function implication discussed in Section 2 is not this proposition and is not asserted here.
 
 ## Sources
 
