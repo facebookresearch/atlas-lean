@@ -49,7 +49,7 @@ $$
 
 ## Expansion
 
-Supply the random-objective convention at $\beta=0$. Supply the proofs of the pointwise convergence, convexity, concavity, random cost bounds, and strict deterministic separation. Supply the range of $\alpha$ in Assumption 2(b) and the extended-real and empty-set cost conventions. Supply the CGMT transfer argument using the displayed inequalities.
+Supply the random-objective convention at $\beta=0$. Supply the proofs of the pointwise convergence, convexity, concavity, random cost bounds, and strict deterministic separation. Supply the extended-real and empty-set cost conventions. Supply the CGMT transfer argument using the displayed inequalities.
 
 ## Sources
 

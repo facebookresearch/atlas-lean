@@ -57,7 +57,7 @@ Follow Appendix A's four stages. First supply the normalized primary problem and
 
 For the assembly in Putting all the Pieces Together, combine Lemma A.4's cost identification and Lemma A.5's unrestricted upper bound, restricted lower bound, and strict deterministic gap, followed by Lemma A.3's concentration transfer and Lemma A.1's bounded-to-unbounded reduction. Supply the proofs of these lemmas (the rest of Appendix A and Appendix B). Lemma numbers follow the arXiv copy 1601.06233, v1.
 
-Supply the scalar auxiliary objective's $\beta=0$ convention, the resolution of its $\alpha=0$ regularizer sign, and the extended-real and empty-set conventions. The displayed statement's unbranched $\mathcal D$ contains Moreau-summary arguments at zero parameters; Lemma A.5 instead gives explicit $\beta=0$ and $\alpha=0$ branches on the scalar comparison-programs page. Supply the range of $\alpha$ in Assumption 2(b) and resolve the residual scaling in the dual reformulation. Supply the source hypotheses and proof of the separable expectation specialization in the statement. Assumption 1(a) posits summary-functional convergence; these passages do not establish a proof through Gaussian Lipschitz concentration or a uniform-convergence theorem.
+Supply the scalar auxiliary objective's $\beta=0$ convention, the resolution of its $\alpha=0$ regularizer sign, and the extended-real and empty-set conventions. Resolve the residual scaling in the dual reformulation. Supply the source hypotheses and proof of the separable expectation specialization in the statement.
 
 ## Sources
 
