@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Recovering signed weights from rooted random-cut observations
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.4, Definition 2.37 and Algorithm 2.39, p. 31. Vadhan chooses independent vertex sides for MaxCut. The rooted two- and three-site inverse for signed weights is proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](
+https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.3.4, Definition 2.37 and Algorithm 2.39, p. 31. Vadhan
+chooses independent vertex sides for MaxCut. This example evaluates one three-weight skew. -/
 
 namespace RootedCutSkewSwitchingTest
 open MathlibExt.Combinatorics.RootedCutSkewSwitching
