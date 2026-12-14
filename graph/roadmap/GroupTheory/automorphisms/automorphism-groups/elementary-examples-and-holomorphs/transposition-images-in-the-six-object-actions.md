@@ -4,7 +4,7 @@ Let $X=\{1,\dots,6\}$. Let $\mathcal C$ be the set of admissible triangle divisi
 
 Fix $\rho_Y:S_X\to\operatorname{Sym}(Y)$ given by [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md) when $Y=\mathcal C$, or by [The action on opposite icosahedral pairs gives an outer automorphism](outer-automorphism-from-icosahedral-pairs.md) when $Y=\mathcal P$.
 
-Let $T_X$ be the set of transpositions in $S_X$, and let $U_Y$ be the set of products of three disjoint transpositions in $\operatorname{Sym}(Y)$. Then
+Let $T_X$ be the set of [transpositions](../../../permutation-groups/symmetric-groups/cycles-and-transpositions/transposition.md) in $S_X$, and let $U_Y$ be the set of products of three disjoint transpositions in $\operatorname{Sym}(Y)$. Then
 
 $$
 \rho_Y(T_X)=U_Y,
@@ -23,6 +23,7 @@ $$
 - [Two permutations of a finite set are conjugate if and only if they have the same cycle type](../../../permutation-groups/symmetric-groups/conjugate-permutations-have-same-cycle-type.md)
 - [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md)
 - [The action on opposite icosahedral pairs gives an outer automorphism](outer-automorphism-from-icosahedral-pairs.md)
+- [Transposition](../../../permutation-groups/symmetric-groups/cycles-and-transpositions/transposition.md)
 
 ## Proof depends on
 
