@@ -15,6 +15,12 @@ import Mathlib.Data.Nat.Factorization.Induction
 /-!
 # Gauss's generalization of Wilson's theorem
 
+This file proves `ZMod.prod_reduced_residues`: the product of all reduced residues modulo
+$n\ge2$ is $-1$ for $n=2,4,p^e,2p^e$ with $p$ an odd prime, and $1$ otherwise. In the cyclic
+case inverse pairs leave $-1$. For the remaining moduli the Chinese remainder theorem and the
+decomposition of the units modulo a power of two reduce to a direct product of two finite
+abelian groups of even order, whose total product is $1$.
+
 ## References
 
 * J. B. Cosgrave and K. Dilcher, *An Introduction to Gauss Factorials*, American
@@ -140,8 +146,8 @@ open scoped Classical in
 $1\le a<n$ coprime to $n$ is congruent to $-1$ modulo $n$ when $n=2,4,p^e$ or $2p^e$
 with $p$ an odd prime and $e\ge1$, and to $1$ modulo $n$ otherwise.
 
-Source: J. B. Cosgrave and K. Dilcher, *An Introduction to Gauss Factorials*, §2,
-Theorem 1, equation (2.1), p. 814. -/
+Source: J. B. Cosgrave and K. Dilcher, *An Introduction to Gauss Factorials*, American
+Mathematical Monthly 118 (2011), no. 9, §2, Theorem 1, equation (2.1), p. 814. -/
 public theorem prod_reduced_residues (n : ℕ) (hn : 2 ≤ n) :
     (∏ a ∈ (Ico 1 n).filter (fun a => a.Coprime n), (a : ZMod n)) =
       if n = 2 ∨ n = 4 ∨ ∃ p e : ℕ, p.Prime ∧ Odd p ∧ 1 ≤ e ∧ (n = p ^ e ∨ n = 2 * p ^ e)
@@ -153,7 +159,7 @@ public theorem prod_reduced_residues (n : ℕ) (hn : 2 ≤ n) :
       (fun a => a.Coprime n), (a : ZMod n) := by
     apply prod_bij (fun (u : (ZMod n)ˣ) _ => (u : ZMod n).val)
     · intro u _
-      have hc := (unitsEquivCoprime u).2
+      have hc := val_coe_unit_coprime u
       have h0 : (u : ZMod n).val ≠ 0 := by
         intro h; exact u.ne_zero (val_injective n (h.trans val_zero.symm))
       exact mem_filter.mpr ⟨mem_Ico.mpr ⟨by omega, val_lt _⟩, hc⟩
