@@ -19,7 +19,7 @@ the summands have disjoint supports up to a null set, the $p$-th powers add exac
 
 ## Further reading
 
-See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 
 public section
@@ -36,8 +36,7 @@ almost everywhere strongly measurable functions $f,g$ into a normed abelian grou
 $0<p<\infty$, their extended $L^p$ sizes satisfy
 $\|f+g\|_p^p\le 2^{\max(p-1,0)}(\|f\|_p^p+\|g\|_p^p)$, allowing infinite integrals.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem eLpNorm_add_rpow_le_two_rpow_max (hp : p ≠ 0) (hf : AEStronglyMeasurable f μ)
     (hg : AEStronglyMeasurable g μ) :
     eLpNorm (f + g) p μ ^ (p : ℝ) ≤
@@ -58,8 +57,7 @@ theorem eLpNorm_add_rpow_le_two_rpow_max (hp : p ≠ 0) (hf : AEStronglyMeasurab
 an arbitrary measure with values in a normed abelian group, then
 $\|f+g\|_p^p\le 2^p(\|f\|_p^p+\|g\|_p^p)$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem MemLp.lpNorm_add_rpow_le_two_rpow (hp : p ≠ 0) (hf : MemLp f p μ) (hg : MemLp g p μ) :
     lpNorm (f + g) p μ ^ (p : ℝ) ≤
       (2 : ℝ) ^ (p : ℝ) * (lpNorm f p μ ^ (p : ℝ) + lpNorm g p μ ^ (p : ℝ)) := by
@@ -81,8 +79,7 @@ If almost everywhere at least one of $f,g$ is zero, then
 $\|f+g\|_p^p=\|f\|_p^p+\|g\|_p^p$ in the extended nonnegative reals. No
 integrability of the powers is assumed.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem eLpNorm_add_rpow_eq_of_ae_disjoint (hp : p ≠ 0) (hf : AEStronglyMeasurable f μ)
     (hg : AEStronglyMeasurable g μ) (hfg : ∀ᵐ x ∂μ, f x = 0 ∨ g x = 0) :
     eLpNorm (f + g) p μ ^ (p : ℝ) = eLpNorm f p μ ^ (p : ℝ) + eLpNorm g p μ ^ (p : ℝ) := by
