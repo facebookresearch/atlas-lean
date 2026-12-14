@@ -46,4 +46,4 @@ Formalize the graded tensor decomposition for the symbolic filtration and apply 
 
 ## Sources
 
-- Huy Tài Hà, Hop Dang Nguyen, Ngo Viet Trung and Tran Nam Trung, *Symbolic powers of sums of ideals*, *Mathematische Zeitschrift* **294** (2020), 1499–1520, DOI `10.1007/s00209-019-02323-8`. Locators for [arXiv:1702.01766v2](https://arxiv.org/abs/1702.01766v2): symbolic powers p. 1; Proposition 3.3 pp. 7–8; Theorem 3.4 pp. 8–9; standard graded setup p. 11; Theorem 4.4 p. 13 and Theorem 4.7 p. 14.
+- Huy Tài Hà, Hop Dang Nguyen, Ngo Viet Trung and Tran Nam Trung, *Symbolic powers of sums of ideals*, *Mathematische Zeitschrift* **294** (2020), 1499–1520, DOI `10.1007/s00209-019-02323-8`. Locators for [arXiv:1702.01766v2](https://arxiv.org/abs/1702.01766v2): symbolic powers p. 1; announcement of Theorem 4.7 p. 3; Proposition 3.3 pp. 7–8; Theorem 3.4 pp. 8–9; standard graded setup p. 11; Theorem 4.4 p. 13 and Theorem 4.7 p. 14.
