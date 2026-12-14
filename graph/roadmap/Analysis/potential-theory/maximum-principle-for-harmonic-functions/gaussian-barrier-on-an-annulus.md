@@ -12,7 +12,7 @@ On $A$ one has $0<z(x)<1$. On the outer sphere $z$ vanishes, and its derivative 
 
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
-- [Real power of a real number](../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 - [Is Outward Unit Normal](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md)
 - [Normal Derivative](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
 
@@ -23,7 +23,7 @@ On $A$ one has $0<z(x)<1$. On the outer sphere $z$ vanishes, and its derivative 
 
 ## Expansion
 
-Attach the coordinate differentiation of the squared radius used in Step 2 of Wheeler’s proof of Lemma 3.7.
+Attach strict monotonicity and positivity of the real exponential, and the coordinate differentiation of the squared radius used in Step 2 of Wheeler’s proof of Lemma 3.7.
 
 ## Sources
 
