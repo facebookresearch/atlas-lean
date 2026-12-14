@@ -16,8 +16,8 @@ Only the domain norm changes; the differentiation rule, its domain as a set, and
 
 ## Proof depends on
 
-- [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): apply the real one-variable chain rule to obtain $f_n^{\prime}(x)=n\pi\cos(n\pi x)$. The amplitude of $f_n$ is attained at $x=1/(2n)$ and that of its derivative at zero, so no uniform input-norm estimate can hold.
-- [Stone–Weierstrass theorem for star subalgebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): polynomials on the closed unit interval form a unital conjugation-stable point-separating algebra and are continuously differentiable. Thus the domain is dense in the uniform norm.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+- [Stone–Weierstrass theorem for star subalgebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
 
 ## Sources
 
