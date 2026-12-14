@@ -29,7 +29,8 @@ example (n : ℕ) : dyadicTime n (0 : Fin 1) 1 (ContinuousMap.const (Time 1) (fu
   simp only [dyadicTime, WithTop.coe_ne_top, ite_false, hittingAfter_def, ContinuousMap.const_apply,
     sub_self, abs_zero, Set.mem_Ici, h.not_ge, and_false, exists_false]
 
-example (c : ℝ≥0) : ContinuousMap.const (Time 1) (fun _ : Fin 1 => (3 : ℝ)) ∈ variationAtMost c := by
+example (c : ℝ≥0) :
+    ContinuousMap.const (Time 1) (fun _ : Fin 1 => (3 : ℝ)) ∈ variationAtMost c := by
   refine ⟨0, zero_le, ?_⟩
   simp [terminalVariation, stoppedProcess]
 

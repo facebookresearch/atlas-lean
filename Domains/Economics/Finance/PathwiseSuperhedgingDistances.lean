@@ -94,7 +94,8 @@ def variationAtMost (c : ℝ≥0) : Set (PricePath T d) :=
   {ω | ∃ q : ℝ≥0, q ≤ c ∧ Tendsto (fun n => terminalVariation n ω) atTop (𝓝 (q : ℝ≥0∞))}
 
 /-- The distance with variation cap `c` prices the clipped uniform gap only on the
-event where terminal quadratic variation exists and is at most `c`.
+event where terminal quadratic variation exists and is at most `c`. Allowing a zero
+cap generalizes the source's `c > 0`.
 
 Source: [Perkowski and Prömel, *Pathwise stochastic integrals for model free finance*
 (§3, electronic reprint pp. 13–14)][perkowski2016pathwise]. -/
