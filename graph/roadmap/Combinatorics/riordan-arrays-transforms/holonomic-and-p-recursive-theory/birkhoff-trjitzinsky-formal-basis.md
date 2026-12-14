@@ -28,4 +28,4 @@ where $\kappa\in\mathbb{Q}$, $r\in\mathbb{Z}_{>0}$, $\omega\in\mathbb{C}^{\times
 ## Sources
 
 - G. D. Birkhoff, "Formal theory of irregular linear difference equations," *Acta Mathematica* 54 (1930), 205–246, §§2 and 11, especially pp. 236–238, <https://doi.org/10.1007/BF02547522>.
-- J. Wimp and D. Zeilberger, "Resurrecting the asymptotics of linear recurrences," *Journal of Mathematical Analysis and Applications* 111 (1985), 162–176, §2, Definition 1 and Theorem 1, <https://doi.org/10.1016/0022-247X(85)90209-4>.
+- J. Wimp and D. Zeilberger, "Resurrecting the asymptotics of linear recurrences," *Journal of Mathematical Analysis and Applications* 111 (1985), 162–176, §2, Definitions 1 and 3 and Theorem 1, <https://doi.org/10.1016/0022-247X(85)90209-4>.

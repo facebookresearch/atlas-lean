@@ -6,7 +6,7 @@ $$
 u=\sum_{j=1}^{d}K_j u^{(j)}
 $$
 
-and thereby identify the formal asymptotic series, or linear combination of series, that represents $u$. The formal construction and analytic realization of the basis do not in general determine these connection constants. Wimp and Zeilberger note that pointwise values alone are usually insufficient and that additional properties of the chosen solution, such as positivity or monotonicity, can sometimes eliminate subdominant basis elements.
+and thereby identify the formal asymptotic series, or linear combination of series, that represents $u$. The formal construction and analytic realization of the basis do not in general determine these connection constants. Wimp and Zeilberger note that pointwise values alone are usually insufficient and that knowing the chosen solution is increasing can sometimes eliminate subdominant basis elements.
 
 ## Depends on
 
@@ -18,4 +18,4 @@ None.
 
 ## Sources
 
-- J. Wimp and D. Zeilberger, "Resurrecting the asymptotics of linear recurrences," *Journal of Mathematical Analysis and Applications* 111 (1985), 162–176, §2, pp. 168–172, <https://doi.org/10.1016/0022-247X(85)90209-4>.
+- J. Wimp and D. Zeilberger, "Resurrecting the asymptotics of linear recurrences," *Journal of Mathematical Analysis and Applications* 111 (1985), 162–176, §2, p. 168, <https://doi.org/10.1016/0022-247X(85)90209-4>.

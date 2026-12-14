@@ -1,10 +1,30 @@
 # Analytic realization of Birkhoff–Trjitzinsky formal solutions
 
-For a linear recurrence of order $d$ whose coefficients have generalized Poincaré asymptotic expansions and whose first and last coefficients do not vanish, each of its $d$ formally linearly independent Birkhoff–Trjitzinsky series is the asymptotic expansion of an actual solution. The represented solutions form a fundamental set: every actual solution is a complex linear combination of them.
+Let $d \ge 1$ and let $P_0,\ldots,P_d \in \mathbb{C}[n]$, with $P_0P_d \ne 0$. Choose $N$ so that $P_0(n)P_d(n) \ne 0$ for every integer $n \ge N$, and consider
+
+$$
+\sum_{i=0}^{d}P_i(n)u(n+i)=0
+$$
+
+on that tail. For each member
+
+$$
+\widehat u(n)=E(n)\sum_{j=0}^{m}(\log n)^j\sum_{s=0}^{\infty}c_{j,s}n^{-s/r},
+\qquad
+E(n)=(n!)^\kappa\omega^n\exp\!\bigl(Q(n^{1/r})\bigr)n^\alpha,
+$$
+
+of a formally linearly independent $d$-element Birkhoff–Trjitzinsky basis, there is an actual solution $u$ that it represents asymptotically: for every $k \ge 1$, there are bounded functions $A_{k,j}(n)$ such that
+
+$$
+E(n)^{-1}u(n)=\sum_{j=0}^{m}(\log n)^j\left(\sum_{s=0}^{k-1}c_{j,s}n^{-s/r}+n^{-k/r}A_{k,j}(n)\right)
+$$
+
+for all sufficiently large integers $n$. The $d$ represented solutions can be chosen to form a fundamental set, so every actual tail solution is their complex linear combination.
 
 ## Remarks
 
-The source's claims beyond the statement above. Birkhoff and Trjitzinsky's Fundamental Theorem gives a sectorial analytic form: for coefficients analytic in a complete neighborhood of infinity, the equation has a proper fundamental system in each associated quadrant, with transition matrices of periodic functions between overlapping systems.
+The source's claims beyond the statement above. Its Fundamental Theorem says: “Every equation $L_n(y)=0$ (or system), with coefficients of the kind specified in §1 and known in the complete neighborhood of infinity, is completely proper in each of the several quadrants associated with the equation (or system)” (p. 69). It adds: “It is essential to note that given any particular equation the preceding sections give actual methods for construction of those solutions and of those periodic functions whose existence has been established in the Fundamental Theorem” (p. 72), and states that the proper sets of solutions in adjacent quadrants “are connected by proper periodic functions” (pp. 72–73).
 
 ## Depends on
 
@@ -16,5 +36,5 @@ The source's claims beyond the statement above. Birkhoff and Trjitzinsky's Funda
 
 ## Sources
 
-- G. D. Birkhoff and W. J. Trjitzinsky, "Analytic theory of singular difference equations," *Acta Mathematica* 60 (1933), 1–89, §9, Fundamental Theorem, pp. 68–73, <https://doi.org/10.1007/BF02398269>.
-- J. Wimp and D. Zeilberger, "Resurrecting the asymptotics of linear recurrences," *Journal of Mathematical Analysis and Applications* 111 (1985), 162–176, §2, Theorem 1, <https://doi.org/10.1016/0022-247X(85)90209-4>.
+- G. D. Birkhoff and W. J. Trjitzinsky, "Analytic theory of singular difference equations," *Acta Mathematica* 60 (1933), 1–89, §9, Fundamental Theorem, pp. 69–73, <https://doi.org/10.1007/BF02398269>.
+- J. Wimp and D. Zeilberger, "Resurrecting the asymptotics of linear recurrences," *Journal of Mathematical Analysis and Applications* 111 (1985), 162–176, §2, Definition 2 and Theorem 1, pp. 166–168, <https://doi.org/10.1016/0022-247X(85)90209-4>.
