@@ -42,6 +42,8 @@
 
 ## Local-ancestry tracts
 
+- [Equivalence of Poisson relabeling and a two-state spatial Markov chain](poisson-relabeling-two-state-markov-equivalence.md)
+- [Stationary mean and exponential covariance in the Poisson-relabeling model](poisson-relabeling-mean-and-exponential-covariance.md)
 - [Stationary Poisson-relabeling model of local ancestry](poisson-switch-markov-model-of-local-ancestry-al.md)
 - [Count-sampled and position-sampled ancestry tract lengths](tract-length-law-in-the-poisson-switch-model.md)
 - [Tract-count versus genomic-position weighting in an exponential mixture](migrant-tract-lengths-under-continuous-migration.md)

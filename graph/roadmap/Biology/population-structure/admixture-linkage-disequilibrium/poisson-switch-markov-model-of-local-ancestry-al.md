@@ -22,25 +22,36 @@ the ancestry process is constant almost surely.
 
 - [Discrete-generation pulse ancestry covariance](allele-cov-ancestry-pulse.md)
 
+## Proof depends on
+
+- [Equivalence of Poisson relabeling and a two-state spatial Markov chain](poisson-relabeling-two-state-markov-equivalence.md)
+- [Stationary mean and exponential covariance in the Poisson-relabeling model](poisson-relabeling-mean-and-exponential-covariance.md)
+
 ## Expansion
 
-For any $x,y\in\mathbb R$, the probability of no candidate point between
-them is $e^{-T|x-y|}$. On that event the two labels coincide; otherwise
-the endpoint labels are independent. Therefore
+Prove the [equivalence with a two-state spatial Markov chain](poisson-relabeling-two-state-markov-equivalence.md)
+by retaining only candidate relabeling points whose new label differs
+from the current label. Obtain rates $\alpha T$ and $(1-\alpha)T$ without
+changing the ancestry trajectories.
+
+Establish the [stationary mean and exponential covariance](poisson-relabeling-mean-and-exponential-covariance.md)
+using the no-candidate probability $e^{-T|x-y|}$ and the independent
+Bernoulli interval labels:
 
 $$\mathbb E I_x=\alpha,\qquad
  \operatorname{Cov}(I_x,I_y)=\alpha(1-\alpha)e^{-T|x-y|}.$$
 
-The two-state rates follow by retaining a candidate point only when its
-new label differs from the current one. This is an explicit spatial
-idealization, not an exact consequence of finite Wright–Fisher evolution.
+Distinguish this explicit spatial idealization from the
+[discrete-generation pulse ancestry covariance](allele-cov-ancestry-pulse.md).
 In the discrete random-mating recursion the covariance after an integer
 $n\ge0$ generations is $\alpha(1-\alpha)(1-r)^n$ for recombination
-fraction $r$. Relating that expression to the spatial exponential needs
-a recombination map and a time convention.
-In Gravel's somatic-sampling convention the candidate-point exposure is
-$t-1$ for a pulse $t$ generations ago, so here $T=t-1$, not automatically
-$t$. This definition uses $T$ as exposure and does not erase that offset.
+fraction $r$. Relate that expression to the spatial exponential only
+after specifying a recombination map and a time convention; the spatial
+model is not an exact consequence of finite Wright–Fisher evolution.
+
+Preserve Gravel's somatic-sampling convention: the candidate-point
+exposure is $t-1$ for a pulse $t$ generations ago, so here $T=t-1$, not
+automatically $t$. Treat $T$ as exposure and retain that offset.
 
 ## Sources
 
