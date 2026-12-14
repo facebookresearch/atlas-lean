@@ -1,6 +1,6 @@
 # Finite kernel of a surjection onto a finitely presented module
 
-Let $R$ be a ring with identity, not necessarily commutative, and let $M$ and $N$ be [modules](../../../Algebra/modules/module.md) over $R$. Assume $M$ is [finitely generated](../finitely-generated-module.md) and $N$ is [finitely presented](finite-presentation.md). Let $l: M\to N$ be a surjective [$R$-linear map](../../../Algebra/modules/linear-map.md). Then the kernel of $l$ is a [finitely generated](../finitely-generated-module.md) [submodule](../../../Algebra/modules/submodule.md) of $M$. This includes the cases where $M$ or $N$ is zero and where the kernel is zero.
+Let $R$ be a [ring with identity](../../../Algebra/rings-and-fields/ring-with-identity.md), not necessarily commutative, and let $M$ and $N$ be [modules](../../../Algebra/modules/module.md) over $R$. Assume $M$ is [finitely generated](../finitely-generated-module.md) and $N$ is [finitely presented](finite-presentation.md). Let $l: M\to N$ be a surjective [$R$-linear map](../../../Algebra/modules/linear-map.md). Then the kernel of $l$ is a [finitely generated](../finitely-generated-module.md) [submodule](../../../Algebra/modules/submodule.md) of $M$. This includes the cases where $M$ or $N$ is zero and where the kernel is zero.
 
 ## Remarks
 
