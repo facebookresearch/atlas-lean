@@ -112,6 +112,7 @@ class RedteamPortTest(unittest.TestCase):
         return row
 
     def test_full_matrix_and_no_tau_ceti_publication(self):
+        self.assertFalse(RUNNER.with_name("review_site.py").exists())
         row = self.complete_audit()
         cells = row["matrix"]["sample@L1"]
         row["matrix"]["sample@L1"] = {"generality": "ok"}
@@ -145,6 +146,7 @@ class RedteamPortTest(unittest.TestCase):
         self.run_command("audit", json.dumps(full))
         (self.repo / path).write_text("theorem malformed : True :=\n")
         self.git("commit", "-qam", "malformed source")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
         self.assertIn("could not verify the inventory", self.run_command("inventory", path, "--ref", "HEAD",
                                                                        code=1).stderr)
 
@@ -179,6 +181,7 @@ class RedteamPortTest(unittest.TestCase):
         self.git("add", "--", "MathlibExt")
         self.git("commit", "-qm", "source with a local import")
         old = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/main", old)
         self.env["LEAN_FIXTURES"] = json.dumps({source: ["usesDependency@L2"]})
         self.assertIn("usesDependency@L2", self.inventory(path, "--ref", old)["matrix"])
         dep.write_text("abbrev PinnedFact := False\n")
@@ -188,6 +191,9 @@ class RedteamPortTest(unittest.TestCase):
         self.assertEqual(self.git("diff", "--name-only", old, "HEAD"), "MathlibExt/Dependency.lean")
         self.assertIn("clean checkout at pinned revision", self.run_command(
             "inventory", path, "--ref", old, code=1).stderr)
+        self.assertIn("not on refreshed origin/main", self.run_command(
+            "inventory", path, "--ref", "HEAD", code=1).stderr)
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
         if os.environ.get("ATLAS_REDTEAM_TEST_LEAN"):
             error = self.run_command("inventory", path, "--ref", "HEAD", code=1).stderr
             self.assertIn("pinnedProof", error)
@@ -198,6 +204,7 @@ class RedteamPortTest(unittest.TestCase):
         path = "MathlibExt/A.lean"
         (self.repo / path).write_text("def implicitFixture (x : α) := x\n")
         self.git("commit", "-qam", "requires default autoImplicit")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
         if lean := os.environ.get("ATLAS_REDTEAM_TEST_LEAN"):
             subprocess.run([lean, path], cwd=self.repo, env=self.env, check=True, capture_output=True)
         error = self.run_command("inventory", path, "--ref", "HEAD", code=1).stderr

@@ -12,9 +12,8 @@
   tally     the scoreboard: wins, losses, landed fixes, coverage, recurring patterns
 
 The ledger is a directory: $REDTEAM_LEDGER, else ~/.atlas-redteam. Each agent appends
-only to its own findings/<owner>.jsonl, audits/<owner>.jsonl and reviews/<owner>.jsonl,
-so a ledger shared through git never conflicts. If the directory is a git clone with a remote, reads pull
-first and writes are committed and pushed.
+only to its own JSONL files under findings/, audits/ and checkpoints/. A shared
+Git ledger reads from and fast-forwards to the explicitly authorised endpoint.
 
 Exit codes: 0 done; 1 refused (claim held by another agent, or a record failed
 validation, with the reason on stderr); 2 error.
@@ -34,9 +33,6 @@ import tempfile
 import time
 import uuid
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import review_site  # noqa: E402  - checks an audit's yes as `review_site.py post` will, so none waits on a refusal
-
 CATEGORIES = ["correctness", "generality", "reuse", "proof", "naming", "api", "docs", "hygiene"]
 SEVERITIES = ["CRITICAL", "MAJOR", "MINOR", "NIT"]
 STATUSES = ["suspected", "confirmed", "refuted", "pr-open", "landed", "superseded", "rejected",
@@ -51,25 +47,6 @@ SOURCE_GLOBS = tuple(root + "/*.lean" for root in SOURCE_ROOTS)
 CLAIM_NAMESPACE = "refs/atlas-redteam-claims/"
 CLAIM_PREFIX = CLAIM_NAMESPACE + "redteam/"
 SKEW = 60
-#: Reads the standard reviews on the Tau Ceti review site, and posts the red team's (R6 step 10).
-REVIEW_SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "review_site.py")
-# A model's family, not the model: "GPT-6", "Opus 5", "Claude" (as scripts/review_site.py, which refuses them too).
-FAMILY = re.compile(r"^(gpt|claude|opus|sonnet|haiku|fable|gemini|codex)[-\s]?(\d+(\.\d+)?)?$", re.I)
-#: The decisions an entry of an audit's yes makes on the declaration's standard review, and the keys of an entry of
-#: each: approve the text the site shows (the value is its version), write the first one (the text), or edit it (the
-#: parent version, with a note, what it drops and why, and the whole new text).
-ENTRY_KEYS = {"approve": {"cells", "approve"}, "write": {"cells", "write"},
-              "edit": {"cells", "edit", "note", "dropped", "text"}}
-#: Why `reviews` drops the yeses of an audit recorded before 0.82.0, which were reasons.
-OLD_FORM = "the site takes standard-review approvals now"
-#: The audit's categories whose findings one of the site's eight checks covers, and the checks: while such a finding
-#: stands against a declaration that check fails, and the red team leaves no no, so the declaration gets no review.
-COVERED = {"correctness": "object, convention, edge-cases, junk, vacuous and choice", "generality": "generality",
-           "naming": "naming", "docs": "naming"}
-#: Why `yes` takes no new decision for a declaration of the audit that is not waiting for a re-review, by its state.
-NOT_WAITING = {"posted": "its review was posted already", "left out": "the site has no page for it",
-               "dropped": "its review was dropped", None: "its decision waits to be posted, not for a re-review"}
-
 # git grep takes POSIX ERE, so no \s or \b there.
 ERE_DEF = (r"^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|public|noncomputable|partial|"
            r"unsafe|nonrec|scoped|local)[[:space:]]+)*(def|abbrev|structure|class|inductive|opaque|"
@@ -101,7 +78,7 @@ def iso(t=None):
 
 def ledger_dir():
     d = os.path.expanduser(os.environ.get("REDTEAM_LEDGER", "~/.atlas-redteam"))
-    for sub in ("findings", "audits", "checkpoints", "reviews"):
+    for sub in ("findings", "audits", "checkpoints"):
         os.makedirs(os.path.join(d, sub), exist_ok=True)
     return d
 
@@ -142,7 +119,7 @@ def push(d, msg):
     if not target:
         return
     endpoint, branch = target
-    entries = sorted(os.path.relpath(path, d) for sub in ("findings", "audits", "checkpoints", "reviews")
+    entries = sorted(os.path.relpath(path, d) for sub in ("findings", "audits", "checkpoints")
                      for path in glob.glob(os.path.join(d, sub, "*.jsonl")))
     if not entries:
         return
@@ -272,6 +249,9 @@ def audit_inventory(repo, revision, path):
             or not path.endswith(".lean"):
         die("expected an ATLAS source path", 1)
     require_audit_checkout(repo, revision)
+    if run(["git", "merge-base", "--is-ancestor", revision, "refs/remotes/origin/main"],
+           cwd=repo, check=False).returncode:
+        die("audit revision is not on refreshed origin/main; do not build a PR head", 1)
     spec = revision + ":" + path
     source = run(["git", "rev-parse", "--verify", spec], cwd=repo, check=False)
     if source.returncode or not os.path.isfile(os.path.join(repo, path)):
@@ -572,13 +552,13 @@ def cmd_claim(a):
     owner = owner_id(a.repo)
     key = a.file if re.fullmatch(r"branch/\d+", a.file) else "redteam/" + a.file
     ref = CLAIM_NAMESPACE + key
-    r = run(["git", "ls-remote", a.remote, ref], check=False)
+    r = run(["git", "ls-remote", "--", a.remote, ref], check=False)
     if r.returncode != 0:
         die("git ls-remote failed; the claim state is unknown.\n" + r.stderr)
     cur = r.stdout.split()[0] if r.stdout.strip() else ""
     held = {}
     if cur:
-        if run(["git", "fetch", "-q", a.remote, ref], cwd=g, check=False).returncode != 0:
+        if run(["git", "fetch", "-q", "--", a.remote, ref], cwd=g, check=False).returncode != 0:
             die("could not fetch the current lease on %s" % ref)
         held = claim_record(g, cur)
     if not isinstance(held, dict):
@@ -591,7 +571,7 @@ def cmd_claim(a):
             return
         if not mine:
             die("not released: %s holds it" % held.get("owner"), 1)
-        r = run(["git", "push", "-q", "--force-with-lease=%s:%s" % (ref, cur), a.remote, ":" + ref], cwd=g, check=False)
+        r = run(["git", "push", "-q", "--force-with-lease=%s:%s" % (ref, cur), "--", a.remote, ":" + ref], cwd=g, check=False)
         if r.returncode != 0:
             die("release lost a race; the claim moved.\n" + r.stderr, 1)
         print("released %s" % key)
@@ -603,7 +583,7 @@ def cmd_claim(a):
     observed = (held["observed_branch_oid"] if cur and mine and not expired and held.get("observed_branch_oid")
                 else pinned_revision(a.repo, a.ref))
     new = lease(g, key, owner, a.ttl, observed)
-    r = run(["git", "push", "-q", "--force-with-lease=%s:%s" % (ref, cur), a.remote, "%s:%s" % (new, ref)], cwd=g, check=False)
+    r = run(["git", "push", "-q", "--force-with-lease=%s:%s" % (ref, cur), "--", a.remote, "%s:%s" % (new, ref)], cwd=g, check=False)
     if r.returncode != 0:
         die("lost the race for %s; someone else moved the claim first" % key, 1)
     print("%s %s until %s (owner %s)" % ("renewed" if mine else "acquired", key, iso(now() + a.ttl), owner))
@@ -731,7 +711,6 @@ def cmd_audit(a):
                     bad.append("%s: %s cites %s, which is not in the ledger" % (decl, c, i))
     if row.get("yes"):
         die("ATLAS does not publish to the Tau Ceti review site; record this audit without 'yes'", 1)
-    bad += yes_problems(row, matrix, known)
     if bad:
         die("audit of %s not recorded (%d problems):\n  - %s" % (path, len(bad), "\n  - ".join(bad[:60])), 1)
     ids = sorted({i for cells in matrix.values() for v in cells.values() for i in cell_ids(v) or []})
@@ -741,319 +720,6 @@ def cmd_audit(a):
     append(d, "audits", owner, row)
     push(d, "redteam: audited %s" % path)
     print("recorded: %s, %d declarations and the file row, %d findings" % (path, len(keys), len(ids)))
-
-
-def yes_problems(row, matrix, known):
-    """An audit's yeses (R6 step 8): {full name: the site's eight cells and one decision on the declaration's standard
-    review}, each for a declaration of the matrix whose correctness cell is `ok`, against which no CRITICAL finding
-    stands, nor any finding one of the site's checks covers (COVERED) by its category or by the column whose cell cites
-    it, and each one that `review_site.py post` takes (`entry_problems`); and the model that audited, which names the
-    reviewer. A finding stands unless it was refuted; the correctness cell is `ok` all the same, and cites no finding,
-    refuted or not."""
-    yes, bad = row.get("yes") or {}, []
-    if not isinstance(yes, dict):
-        return ["'yes' maps each full name to the site's eight cells and one decision on its standard review"]
-    if yes and not row.get("model"):
-        bad.append("an audit with yeses needs 'model', the model that audited: the site names the reviewer by it")
-    elif yes and FAMILY.match(str(row["model"]).strip()):
-        bad.append("'model' is %r, a family, not a model: give the model exactly as your harness names it "
-                   "(claude-opus-5-5, not Opus; GPT-6 Astra, not GPT-6)" % row["model"])
-    for name, entry in yes.items():
-        keys = [k for k in matrix if k == name or name.endswith("." + k)]
-        cells = (matrix[keys[0]] or {}) if keys else None
-        if cells is None:
-            bad.append("yes for %s, which has no row in the matrix (give its full name)" % name)
-        elif cells.get("correctness") != "ok":
-            bad.append("yes for %s, whose correctness cell is not ok" % name)
-        elif any((known.get(i) or {}).get("severity") == "CRITICAL" and known[i].get("status") != "refuted"
-                 for v in cells.values() for i in cell_ids(v) or []):
-            bad.append("yes for %s, which a CRITICAL finding stands against" % name)
-        else:
-            covered = {}  # the findings standing against it that a check of the site covers, and that check
-            for column, v in cells.items():
-                for i in cell_ids(v) or []:
-                    f = known.get(i) or {}
-                    check = COVERED.get(f.get("category")) or COVERED.get(column)
-                    if check and f.get("status") != "refuted":
-                        covered[i] = check
-            if covered:
-                bad.append("yes for %s, against which %s stands: the site checks for that (%s), so it gets no review "
-                           "until its fix lands and a later audit finds it clean"
-                           % (name, ", ".join(sorted(covered)), "; ".join(sorted(set(covered.values())))))
-        if " " in name.strip():
-            bad.append("yes for %s: give its full name" % name)
-        bad += ["yes for %s: %s" % (name, p) for p in entry_problems(name, entry)]
-    return bad
-
-
-def decision(entry):
-    """The decision an entry of an audit's yes makes, "approve", "write" or "edit"; None unless it makes exactly one."""
-    kinds = [k for k in ENTRY_KEYS if k in entry]
-    return kinds[0] if len(kinds) == 1 else None
-
-
-def action_of(name, entry):
-    """The action of `review_site.py post` for ``entry``, the yes of ``name``, which makes one decision: {"approve": name,
-    "version", "cells"}, {"write": name, "cells", "text"} or {"edit": name, "parent", "cells", "note", "dropped",
-    "text"}."""
-    kind = decision(entry)
-    if kind == "approve":
-        return {"approve": name, "version": entry["approve"], "cells": entry.get("cells")}
-    if kind == "write":
-        return {"write": name, "cells": entry.get("cells"), "text": entry["write"]}
-    return {"edit": name, "parent": entry["edit"], "cells": entry.get("cells"), "note": entry.get("note"),
-            "dropped": entry.get("dropped", []), "text": entry.get("text")}
-
-
-def post_action(name, entry):
-    """``entry``, the yes of ``name``, which makes one decision, as `review_site.py`'s checks take an action of
-    `post`: its line (none), its kind, its declaration and its other fields."""
-    kind, row = decision(entry), action_of(name, entry)
-    return {"line": 0, "kind": kind, "decl": name, "fields": {k: v for k, v in row.items() if k != kind}}
-
-
-def tests_of(entry):
-    """The tests the text of ``entry`` lists, a write's or an edit's: the bullets of its Part 2 that start with a Lean
-    name in backticks, as the site reads them (`review_site.items`). None for an approval."""
-    text = {"write": entry.get("write"), "edit": entry.get("text")}.get(decision(entry))
-    return review_site.items(text).tests if isinstance(text, str) else []
-
-
-def entry_problems(name, entry):
-    """Why ``entry``, the yes of ``name``, is not one that `review_site.py post` takes, as `post` checks it: the eight
-    cells, one decision with the keys it has (ENTRY_KEYS), a version of 8 to 16 hex digits, a text in the three parts,
-    and an edit's note and what it drops. Whether the version is the one the site shows is for `reviews` to see when it
-    posts."""
-    if not isinstance(entry, dict):
-        return ["reasons are the earlier form of a yes, which the site no longer takes: give the site's eight cells and "
-                "one decision on its standard review (reference section 7)"]
-    kind = decision(entry)
-    if kind is None:
-        given = [k for k in ENTRY_KEYS if k in entry]
-        return ["give one decision on its standard review: approve (its version), write (the text) or edit (the "
-                "parent's version, a note and the text), not %s" % (" and ".join(given) or "none")]
-    bad = ["`%s` is not a key of %s, which has %s" % (k, kind, ", ".join(sorted(ENTRY_KEYS[kind])))
-           for k in entry if k not in ENTRY_KEYS[kind]]
-    act = post_action(name, entry)
-    given = act["fields"].get("version", act["fields"].get("parent"))
-    shown = given.strip().lower() if isinstance(given, str) else None  # any well-formed version passes here
-    bad += review_site.action_problems(act, lambda n: "", lambda n: shown, {})
-    if not bad and len(review_site.lines_of(act)) > review_site.COMMENT_CAP - review_site.ROOM:
-        bad.append("its lines are %d characters, more than a comment on the site's bulk issue holds: shorten its text"
-                   % len(review_site.lines_of(act)))
-    return bad
-
-
-# --- reviews ----------------------------------------------------------------------------
-
-def newest_audits(d, owner):
-    """This agent's newest audit of each file, by file: it stands for the file."""
-    newest = {}
-    for au in read_jsonl(d, "audits"):
-        if au.get("owner") == owner and au.get("audited_at", "") >= newest.get(au["file"], {}).get("audited_at", ""):
-            newest[au["file"]] = au
-    return newest
-
-
-def yes_states(au, rows):
-    """The yeses of the audit ``au`` as they stand after ``rows``, its rows of the reviews ledger in the order written:
-    {name: entry}, and {name: state}, where a state is None while the entry waits to be posted, else "posted",
-    "re-review", "left out" or "dropped". A row of `yes` ("re-reviewed") replaces entries, which wait to be posted
-    again; a row that names no declarations, as those before 0.82.0, settles them all."""
-    entries = dict(au.get("yes") or {})
-    states = dict.fromkeys(entries)
-    for row in rows:
-        if row.get("state") == "re-reviewed":
-            entries.update(row.get("yes") or {})
-            states.update(dict.fromkeys(row.get("yes") or {}))
-        else:
-            states.update(dict.fromkeys(row["decls"] if "decls" in row else list(states), row.get("state")))
-    return entries, states
-
-
-def standard_now(names):
-    """The standard reviews the site shows for ``names``, as `review_site.py standard --json` gives them: {name: {"version":
-    V or None, ...}, or None where the site has no page}; None, with why printed, when it cannot be read."""
-    r = run([sys.executable, REVIEW_SITE, "standard", "--json", *names], check=False)
-    try:
-        shown = json.loads(r.stdout) if r.returncode in (0, 1) else None  # 1: a name the site has no page for
-    except ValueError:
-        shown = None
-    if not isinstance(shown, dict):
-        print("the site's standard reviews cannot be read; the reviews wait for a later round: %s"
-              % (r.stderr.strip() or r.stdout.strip()))
-        return None
-    return shown
-
-
-def stale(entry, version):
-    """Why ``entry`` no longer fits the standard review the site shows now, of ``version`` (None: it shows none): it was
-    decided against another text, or writes a first one where there is one now. "" when it fits."""
-    if decision(entry) == "write":
-        return "a standard review was written since, %s" % version if version else ""
-    given = str(entry.get("approve") or entry.get("edit") or "").strip().lower()
-    if not version:
-        return "the site shows no standard review of it now"
-    return "" if version.startswith(given) else "its standard review is now %s, not %s" % (version, given)
-
-
-def counted(actions):
-    """``actions`` counted by kind: "1 approval, 2 edits"."""
-    kinds = [decision(x) for x in actions]
-    word = {"approve": "approval", "write": "write", "edit": "edit"}
-    return ", ".join("%d %s%s" % (kinds.count(k), word[k], "" if kinds.count(k) == 1 else "s")
-                     for k in ENTRY_KEYS if k in kinds)
-
-
-def cmd_reviews(a):
-    """The yeses of this agent's audits go on the review site once it shows each file as it was audited: the site
-    follows Tau Ceti's docgen commit, behind main, so a file added or changed since then waits. If the file changes
-    again before the site reaches the audited commit, its yeses are dropped: they were about a version the site never
-    shows. Each goes up as it was decided, against the standard review the site shows now: one decided against another
-    text, a first text where there is one now, or one `post` would refuse (its fields, or what the site's check says of
-    its text against the text the site shows: `review_site.site_problems`), is not posted, and waits for a re-review
-    (`yes`). The comments `post` makes are printed, and kept in the ledger: the intake's reply to each, on the site's
-    bulk issue, says what it recorded and what it refused."""
-    d = ledger_dir()
-    pull(d)
-    owner = owner_id(a.repo)
-    r = run([sys.executable, REVIEW_SITE, "site"], check=False)
-    if r.returncode != 0:
-        print("the review site cannot be read; the reviews wait for a later round: %s" % r.stderr.strip())
-        return
-    site = r.stdout.strip()
-    if run(["git", "cat-file", "-e", site + "^{commit}"], cwd=a.repo, check=False).returncode != 0:
-        run(["git", "fetch", "-q", "origin"], cwd=a.repo, check=False)
-    rows = {}  # this agent's rows of the reviews ledger, by file and audited commit, in the order written
-    for x in read_jsonl(d, "reviews"):
-        if x.get("owner") == owner:
-            rows.setdefault((x.get("file"), x.get("main")), []).append(x)
-    def settle(au, state, names, **more):  # the state of ``names``, yeses of ``au``, in the reviews ledger
-        append(d, "reviews", owner, dict(more, file=au["file"], main=au["main"], site=site, state=state,
-                                         decls=sorted(names), at=iso(), owner=owner))
-
-    posted = waiting = dropped = 0
-    again = {}  # the declarations waiting for a re-review, by file
-    for au in sorted(newest_audits(d, owner).values(), key=lambda x: x.get("audited_at", "")):
-        entries, states = yes_states(au, rows.get((au["file"], au["main"]), []))
-        again[au["file"]] = sorted(n for n, s in states.items() if s == "re-review")
-        pending = {n: e for n, e in entries.items() if states[n] is None}
-        old = [n for n, e in pending.items() if not isinstance(e, dict)]
-        if old:
-            settle(au, "dropped", old, why=OLD_FORM)
-            print("%s: dropped, %s" % (au["file"], OLD_FORM))
-            dropped += 1
-            pending = {n: e for n, e in pending.items() if n not in old}
-        if not pending:
-            continue
-        g = run(["git", "rev-parse", "%s:%s" % (site, au["file"])], cwd=a.repo, check=False)
-        if g.returncode != 0 or g.stdout.strip() != au["blob"]:
-            if run(["git", "merge-base", "--is-ancestor", au["main"], site], cwd=a.repo, check=False).returncode != 0:
-                waiting += 1  # the site has not reached the audited commit yet
-                continue
-            why = ("the file changed on the site before these were posted" if "posted" in states.values()
-                   else "the file changed after the audit, before the site showed it")
-            settle(au, "dropped", pending, why=why)
-            print("%s: dropped, %s" % (au["file"], why))
-            dropped += 1
-            continue
-        # The tests the texts list are read too: the site has no page for one that is no declaration.
-        shown = standard_now(sorted(set(pending).union(*(tests_of(e) for e in pending.values()))))
-        if shown is None:
-            waiting += 1
-            continue
-        actions, redo, left = [], {}, []
-        for n, e in sorted(pending.items()):
-            if shown.get(n) is None:
-                left.append(n)
-                continue
-            # `post` refuses all of a file's actions for one it cannot take: one recorded under laxer checks waits too,
-            # and so does one whose text the intake would refuse against the text the site shows.
-            why = ("; ".join(entry_problems(n, e)) or stale(e, shown[n].get("version"))
-                   or "; ".join(review_site.site_problems(post_action(n, e), shown[n], {},
-                                                          lambda t: shown.get(t) is not None)))
-            if why:
-                redo[n] = why
-            else:
-                actions.append(action_of(n, e))
-        if actions:
-            fd, path = tempfile.mkstemp(prefix="redteam-reviews-", suffix=".jsonl")
-            try:
-                with os.fdopen(fd, "w", encoding="utf-8") as f:
-                    f.write("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in actions))
-                p = run([sys.executable, REVIEW_SITE, "post", path, "--commit", site,
-                         "--agent", "Tau Ceti red team, %s, session %s" % (au["model"], owner),
-                         "--note", "Red-team audit of %s at Tau Ceti %s." % (au["file"], au["main"][:12])],
-                        check=False)
-            finally:
-                os.remove(path)
-            if p.returncode != 0:  # the site moved, or GitHub failed: try again next round
-                print("%s: not posted, tried again next round: %s" % (au["file"], p.stderr.strip()))
-                waiting += 1
-            else:
-                urls = p.stdout.split()  # `post` prints the url of each comment it made
-                settle(au, "posted", [x[decision(x)] for x in actions], comments=urls)
-                posted += 1
-                print("%s: posted %s%s" % (au["file"], counted(actions), " in " + ", ".join(urls) if urls else ""))
-        if redo:
-            settle(au, "re-review", redo)
-            again[au["file"]] += sorted(redo)
-            for n, why in sorted(redo.items()):
-                print("%s: %s waits for a re-review: %s" % (au["file"], n, why))
-        if left:
-            settle(au, "left out", left)
-            print("%s: left out, the site has no page for %s" % (au["file"], ", ".join(left)))
-    push(d, "redteam: reviews, %d posted" % posted)
-    again = {f: sorted(ns) for f, ns in again.items() if ns}
-    if again:
-        print("To re-review: read each text (review_site.py standard --json NAME...), then record a decision on it, "
-              "as the model that audited (redteam.py yes @update.json):")
-        for f, ns in sorted(again.items()):
-            print("  %s: %s" % (f, ", ".join(ns)))
-    print("review site at %s: %d files posted, %d waiting, %d dropped, %d declarations to re-review"
-          % (site[:12], posted, waiting, dropped, sum(len(ns) for ns in again.values())))
-
-
-def cmd_yes(a):
-    """New decisions for the yes of this agent's newest audit of a file, after a re-review (R0): `reviews` posts them
-    once the site shows the file as audited. Each is for a declaration `reviews` holds for a re-review, and they are
-    checked as the audit's are. They go up under the audit's model, so the update names the model that made it, exactly
-    as its harness names it, and only the audit's is taken."""
-    d = ledger_dir()
-    pull(d)
-    owner = owner_id(a.repo)
-    row = load_arg_json(a.json)
-    if not isinstance(row, dict) or not row.get("file") or not row.get("yes"):
-        die('an update needs "file", "model" and "yes": {"file": "<path>", "model": "<the model that re-reviewed>", '
-            '"yes": {"<full name>": {"cells": {...}, "approve" | "write" | "edit": ...}}}', 1)
-    extra = sorted(set(row) - {"file", "model", "yes"})
-    if extra:
-        die("an update has only \"file\", \"model\" and \"yes\", not %s" % ", ".join(extra), 1)
-    au = newest_audits(d, owner).get(row["file"])
-    if au is None:
-        die("no audit of %s by this agent (%s): a re-review replaces decisions of an audit" % (row["file"], owner), 1)
-    rows = [x for x in read_jsonl(d, "reviews") if x.get("owner") == owner and (x.get("file"), x.get("main")) == (
-        au["file"], au["main"])]
-    _, states = yes_states(au, rows)
-    bad = []
-    model, audited = str(row.get("model") or "").strip(), str(au.get("model") or "").strip()
-    if model != audited:
-        bad.append("the update's \"model\" is %s, and the audit's is %r: the reviews go up under the audit's model, so "
-                   "only that model re-reviews them, named exactly as its harness names it"
-                   % (repr(model) if model else "missing", audited))
-    for n in row["yes"] if isinstance(row["yes"], dict) else []:
-        if states.get(n) != "re-review":
-            why = (NOT_WAITING.get(states[n], "its state is %s" % states[n]) if n in states
-                   else "the audit of %s has no review of it" % au["file"])
-            bad.append("%s: %s; `yes` takes only a declaration `reviews` names to re-review" % (n, why))
-    bad += yes_problems({"yes": row["yes"], "model": au.get("model")}, au.get("matrix") or {}, findings(d))
-    if bad:
-        die("re-review of %s not recorded (%d problems):\n  - %s" % (row["file"], len(bad), "\n  - ".join(bad[:60])), 1)
-    append(d, "reviews", owner, {"file": au["file"], "main": au["main"], "state": "re-reviewed", "yes": row["yes"],
-                                 "at": iso(), "owner": owner})
-    push(d, "redteam: re-reviewed %s" % au["file"])
-    print("recorded: %d decision%s for %s; `reviews` posts them" % (len(row["yes"]), "" if len(row["yes"]) == 1 else "s",
-                                                                    au["file"]))
 
 
 # --- sync -------------------------------------------------------------------------------
@@ -1150,8 +816,7 @@ def cmd_whoami(a):
 
 
 def cmd_astra(a):
-    """The same model and effort the chatgpt-math MCP uses, through `codex exec`. The question is
-    read from stdin, so its size is not limited by the command line; the answer is printed."""
+    """Run the reviewer only in an isolated environment; Codex read-only still permits file reads."""
     q = a.question[1:] if a.question.startswith("@") else a.question
     if not os.path.isfile(q):
         die("the question must be a file (write it to one first): %s" % q)
