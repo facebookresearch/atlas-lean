@@ -1,5 +1,5 @@
 # Square-free symbolic-power containments
 
-For a square-free monomial ideal, the heights of its associated primes control how far into its symbolic powers one must go to obtain both an ordinary product of symbolic powers and extra factors from the variable ideal. The theorem below gives the two exponents together.
+For a nonzero proper square-free monomial ideal in a polynomial ring over a field, the largest height of an associated prime gives a sufficient symbolic index for the containment below. Its right side multiplies an ordinary power of the variable ideal by an ordinary power of a symbolic power of the given ideal.
 
-- [A symbolic-power containment governed by the largest associated-prime height](containment-by-big-height.md)
+- [A big-height containment for symbolic powers of square-free monomial ideals](containment-by-big-height.md)
