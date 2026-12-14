@@ -10,6 +10,7 @@ The set of states may be empty and need not be invariant under all of $G$.
 
 ## Related topics
 
+- [Atomic Kripke models on sets with atoms](atomic-kripke-models-on-sets-with-atoms.md)
 - [Sets with atoms](sets-with-atoms.md)
 - [Orbit-finite atomic Kripke model](orbit-finite-atomic-kripke-model.md)
 - [Deterministic atomic Kripke model](deterministic-atomic-kripke-model.md)

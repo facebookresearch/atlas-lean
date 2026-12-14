@@ -3,6 +3,7 @@
 LTL, CTL* and the modal μ-calculus with orbit-finite connectives over Kripke models built from sets with atoms, and the undecidability of their satisfiability and model checking.
 
 - [Sets with atoms](sets-with-atoms.md)
+- [Atomic Kripke models on sets with atoms](atomic-kripke-models-on-sets-with-atoms.md)
 - [Atomic Kripke models](atomic-kripke-models.md)
 - [Orbit-finite atomic Kripke model](orbit-finite-atomic-kripke-model.md)
 - [Deterministic atomic Kripke model](deterministic-atomic-kripke-model.md)
