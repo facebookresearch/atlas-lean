@@ -222,7 +222,6 @@
 - [Coalescent Coeff](coalescent-coeff.md)
 - [Coal Counts](coal-counts.md)
 - [Restricted Coeff](restricted-coeff.md)
-- [Regrouping the coalescent-history sum by compact histories](sum-histories-eq-sum-compact-histories.md)
 
 ## Site patterns of three species under the multispecies coalescent
 
