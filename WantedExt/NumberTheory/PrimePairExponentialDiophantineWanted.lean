@@ -24,6 +24,7 @@ public import MathlibExt.NumberTheory.TwoAddSevenPowEqSqIff
 public import MathlibExt.NumberTheory.PrimePairExponentialDiophantinePrimePairPowAddTwoPowOddMulPowNeSq
 public import MathlibExt.NumberTheory.PrimePairExponentialDiophantineTwoMulSqAddOneEqThreePowIff
 public import MathlibExt.NumberTheory.PrimePairExponentialDiophantineTeraiPythagoreanOfPrimeOfModEight
+public import MathlibExt.NumberTheory.PrimePairExponentialDiophantineTwoPowThreePowSixPowEqSqSolutions
 
 /-!
 # The equations `(-1)^α pˣ + (-1)^β (2ᵏ(2p - 1))ʸ = z²` for prime pairs `(p, 2p - 1)`
@@ -36,6 +37,8 @@ The statement `two_mul_sq_add_one_eq_three_pow_iff` is proved in
 `MathlibExt.NumberTheory.PrimePairExponentialDiophantineTwoMulSqAddOneEqThreePowIff`.
 The statement `terai_pythagorean_of_prime_of_mod_eight` is proved in
 `MathlibExt.NumberTheory.PrimePairExponentialDiophantineTeraiPythagoreanOfPrimeOfModEight`.
+The statement `two_pow_three_pow_six_pow_eq_sq_solutions` is proved in
+`MathlibExt.NumberTheory.PrimePairExponentialDiophantineTwoPowThreePowSixPowEqSqSolutions`.
 All unknowns `x`, `y`, `z` are non-negative integers; equations with a subtraction are read
 in `ℤ`.
 -/
@@ -54,36 +57,6 @@ theorem_wanted mordell_curves_two_eighteen_one_six_two_integer_points :
     (∀ x y : ℤ, y ^ 2 = x ^ 3 - 2 ↔ x = 3 ∧ (y = 5 ∨ y = -5)) ∧
       (∀ x y : ℤ, y ^ 2 = x ^ 3 - 18 ↔ x = 3 ∧ (y = 3 ∨ y = -3)) ∧
       ∀ x y : ℤ, y ^ 2 ≠ x ^ 3 - 162
-
-/-- **The exponential equations for the prime pair (2, 3).** The six equations
-$(-1)^\alpha 2^x + (-1)^\beta (2^k \cdot 3)^y = z^2$ with $\alpha, \beta, k \in \{0, 1\}$ and
-$\alpha\beta = 0$ have exactly the following solutions in natural numbers $x, y, z$, where the
-equations are read in the integers. The equation $2^x + 3^y = z^2$ holds if and only if
-$(x, y, z)$ is $(0, 1, 2)$, $(3, 0, 3)$ or $(4, 2, 5)$. The equation $2^x - 3^y = z^2$ holds if
-and only if $(x, y, z)$ is $(0, 0, 0)$, $(1, 0, 1)$ or $(2, 1, 1)$. The equation
-$-2^x + 3^y = z^2$ holds if and only if $(x, y, z)$ is $(0, 0, 0)$, $(1, 1, 1)$, $(1, 3, 5)$,
-$(3, 2, 1)$ or $(5, 4, 7)$. The equation $2^x + 6^y = z^2$ holds if and only if $(x, y, z)$ is
-$(3, 0, 3)$ or $(6, 2, 10)$. The equation $2^x - 6^y = z^2$ holds if and only if $(x, y, z)$ is
-$(0, 0, 0)$ or $(1, 0, 1)$. The equation $-2^x + 6^y = z^2$ holds if and only if $(x, y, z)$ is
-$(0, 0, 0)$, $(1, 1, 2)$, $(5, 2, 2)$, $(9, 4, 28)$ or $(5, 5, 88)$.
-
-Source: Jing Zhang and Yuan Li, *On the Equation (-1)^α p^x + (-1)^β (2^k(2p - 1))^y = z^2 for
-Prime Pairs (p, 2p - 1)*, INTEGERS 24 (2024), Article A64, Theorem 10. -/
-theorem_wanted two_pow_three_pow_six_pow_eq_sq_solutions :
-    (∀ x y z : ℕ, (2 : ℤ) ^ x + 3 ^ y = (z : ℤ) ^ 2 ↔
-      (x, y, z) = (0, 1, 2) ∨ (x, y, z) = (3, 0, 3) ∨ (x, y, z) = (4, 2, 5)) ∧
-    (∀ x y z : ℕ, (2 : ℤ) ^ x - 3 ^ y = (z : ℤ) ^ 2 ↔
-      (x, y, z) = (0, 0, 0) ∨ (x, y, z) = (1, 0, 1) ∨ (x, y, z) = (2, 1, 1)) ∧
-    (∀ x y z : ℕ, -(2 : ℤ) ^ x + 3 ^ y = (z : ℤ) ^ 2 ↔
-      (x, y, z) = (0, 0, 0) ∨ (x, y, z) = (1, 1, 1) ∨ (x, y, z) = (1, 3, 5) ∨
-        (x, y, z) = (3, 2, 1) ∨ (x, y, z) = (5, 4, 7)) ∧
-    (∀ x y z : ℕ, (2 : ℤ) ^ x + 6 ^ y = (z : ℤ) ^ 2 ↔
-      (x, y, z) = (3, 0, 3) ∨ (x, y, z) = (6, 2, 10)) ∧
-    (∀ x y z : ℕ, (2 : ℤ) ^ x - 6 ^ y = (z : ℤ) ^ 2 ↔
-      (x, y, z) = (0, 0, 0) ∨ (x, y, z) = (1, 0, 1)) ∧
-    (∀ x y z : ℕ, -(2 : ℤ) ^ x + 6 ^ y = (z : ℤ) ^ 2 ↔
-      (x, y, z) = (0, 0, 0) ∨ (x, y, z) = (1, 1, 2) ∨ (x, y, z) = (5, 2, 2) ∨
-        (x, y, z) = (9, 4, 28) ∨ (x, y, z) = (5, 5, 88))
 
 end
 
