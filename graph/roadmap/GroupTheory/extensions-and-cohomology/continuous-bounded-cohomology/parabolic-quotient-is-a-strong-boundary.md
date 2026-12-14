@@ -1,6 +1,8 @@
 # Furstenberg boundary G/P of a semisimple Lie group is a G-boundary
 
-**Theorem (Bader–Furman, Theorem 2.5).** Let $G$ be a connected semisimple Lie group and let $P$ be a minimal parabolic subgroup of $G$. Equip $B=G/P$ with the Lebesgue measure class. Then $B$ is a Bader–Furman $G$-boundary and is a $\Gamma$-boundary for every [lattice](../../../Geometry/geometric-group-theory/lattices-and-rigidity/lie-group-lattices-and-rigidity/lattices-in-locally-compact-and-lie-groups.md) $\Gamma$ in $G$, acting by restriction of the $G$-action.
+For any connected semisimple Lie group $G$ and minimal parabolic subgroup $P < G$, the Furstenberg boundary $G/P$ with its Lebesgue measure class is a Bader-Furman $G$-boundary, and remains a $\Gamma$-boundary for every lattice $\Gamma < G$.
+
+**Theorem (Burger–Monod, 2002; Bader–Furman, 2014).** Let $G$ be a connected semisimple real Lie group and let $P < G$ be a minimal parabolic subgroup. Equipped with its unique $G$-invariant Lebesgue measure class, the flag manifold $B = G/P$ is a Bader–Furman $G$-boundary (both Zimmer-amenable and with relatively isometrically ergodic projection $G/P \times G/P \to G/P$), and remains a $\Gamma$-boundary for every lattice $\Gamma < G$.
 
 ## Depends on
 
@@ -31,4 +33,5 @@ Obtain stated source results for these prerequisites used in the proofs of Theor
 
 ## Sources
 
-- Uri Bader and Alex Furman, *Boundaries, rigidity of representations, and Lyapunov exponents*, Proceedings of the International Congress of Mathematicians, Seoul 2014, Vol. III, 71–96, Section 2, Theorem 2.5 and its proof, and Lemma 2.6 and its proof; open version [arXiv:1404.5107v1](https://arxiv.org/abs/1404.5107v1).
+- Uri Bader and Alex Furman, *Boundaries, rigidity of representations, and Lyapunov exponents*, Proceedings of the ICM 2014 Seoul, Vol. III, 71–96, [arXiv:1404.5107v1](https://arxiv.org/abs/1404.5107v1), Section 2, Theorem 2.5 and Lemma 2.6.
+- Marc Burger and Nicolas Monod, *Continuous bounded cohomology and applications to rigidity theory*, Geom. Funct. Anal. 12 (2002), 219–280, [DOI 10.1007/s00039-002-8245-9](https://doi.org/10.1007/s00039-002-8245-9).
