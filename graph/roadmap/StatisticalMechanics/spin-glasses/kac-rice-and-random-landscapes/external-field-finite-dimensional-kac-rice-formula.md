@@ -91,13 +91,13 @@ In particular, the total number of critical points is $\mathcal{N}_N:=\mathcal{N
 - [Isotropic Gaussian random fields on the high-dimensional sphere](isotropic-gaussian-fields-on-the-sphere.md): mixed spherical field and covariance $N\xi$
 - [Riemannian gradient and Hessian on the sphere](riemannian-gradient-and-hessian-on-the-sphere.md): spherical gradient, Hessian, and radial derivative
 - [Joint value, gradient, Hessian, and radial-derivative law of a mixed spherical field](mixed-spherical-field-joint-derivative-law.md): joint Gaussian derivative law of $H_N$
-- [Marked Kac–Rice formula for critical points on compact manifolds](marked-kac-rice-formula-for-critical-points.md): conditional determinant integral with latitude, radial-derivative, and energy restrictions
+- [Marked Kac–Rice formula for external-field critical points](marked-kac-rice-formula-for-critical-points.md): conditional determinant integral with latitude, radial-derivative, and energy restrictions
 - [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): normalized GOE and mean spectral density $\rho_N$
 - [Shifted GOE determinant as a mean eigenvalue density](shifted-goe-determinant-mean-density-identity.md): exact expected absolute-determinant identity used to evaluate the conditional Hessian
 
 ## Proof depends on
 
-- [Marked Kac–Rice formula for critical points on compact manifolds](marked-kac-rice-formula-for-critical-points.md): Kac–Rice applied after slicing the sphere by $\gamma=\sigma\cdot\mathbf{u}_N$ and marking radial derivative and energy
+- [Marked Kac–Rice formula for external-field critical points](marked-kac-rice-formula-for-critical-points.md): Kac–Rice applied after slicing the sphere by $\gamma=\sigma\cdot\mathbf{u}_N$ and marking radial derivative and energy
 - [Joint value, gradient, Hessian, and radial-derivative law of a mixed spherical field](mixed-spherical-field-joint-derivative-law.md): independence, gradient density, shifted-GOE tangent Hessian, and radial-derivative density
 - [Riemannian gradient and Hessian on the sphere](riemannian-gradient-and-hessian-on-the-sphere.md): the shifted spherical Hessian $\nabla^2_{\mathbb S}H_N^h=\nabla^2H_N|_{\mathbb S}-(\partial_rH_N+Nh\gamma)I$
 - [Shifted GOE determinant as a mean eigenvalue density](shifted-goe-determinant-mean-density-identity.md): reduction of the expected shifted-GOE determinant to $\rho_N$
