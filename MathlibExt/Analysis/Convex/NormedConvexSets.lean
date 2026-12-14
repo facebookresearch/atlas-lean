@@ -37,8 +37,7 @@ be a strictly convex real normed space, let $B$ be the open ball with center $x$
 and let $B\subseteq U\subseteq\overline B$. Then $U$ is convex. Inner product spaces, real or
 complex, are strictly convex, so this applies to them.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem convex_of_ball_subset_of_subset_closure [StrictConvexSpace ℝ E] {x : E} {r : ℝ}
     {U : Set E} (hB : ball x r ⊆ U) (hU : U ⊆ closure (ball x r)) : Convex ℝ U := by
   rcases le_or_gt r 0 with hr | hr
@@ -66,8 +65,7 @@ Banach space $\mathbb R^2$ with the norm $\|(x,y)\|=\max\{|x|,|y|\}$ there is a 
 $B\subseteq U\subseteq\overline B$, where $B$ is the open unit ball, such that $U$ is not convex.
 One may take $U=B\cup\{(1,0),(1,1/2)\}$, whose two added points have midpoint $(1,1/4)\notin U$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_not_convex_of_ball_subset_of_subset_closure :
     ∃ U : Set (ℝ × ℝ), ball 0 1 ⊆ U ∧ U ⊆ closure (ball 0 1) ∧ ¬ Convex ℝ U := by
   refine ⟨ball 0 1 ∪ {(1, 0), (1, 1 / 2)}, subset_union_left, ?_, ?_⟩
@@ -93,8 +91,7 @@ private theorem seg_midpoint (x y : E) (s t : ℝ) :
 be a closed subset of a real normed space. Then $U$ is convex if and only if $(f+g)/2\in U$ for
 all $f,g\in U$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem convex_iff_midpoint_mem {U : Set E} (hU : IsClosed U) :
     Convex ℝ U ↔ ∀ f ∈ U, ∀ g ∈ U, (1 / 2 : ℝ) • (f + g) ∈ U := by
   refine ⟨fun hc f hf g hg ↦ ?_, fun hmid x hx y hy a b ha hb hab ↦ ?_⟩
