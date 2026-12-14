@@ -111,7 +111,8 @@ variable (P : Ideal T) [P.IsPrime]
   (hinj : Function.Injective (algebraMap 𝒪 (T ⧸ P)))
 
 include hinj in
-
+omit [IsAdicComplete (IsLocalRing.maximalIdeal 𝒪) 𝒪] [Finite (IsLocalRing.ResidueField 𝒪)]
+  [IsReduced T] [Module.Free 𝒪 T] in
 private theorem moduleFinite_intClosure : Module.Finite 𝒪 (IntClosure 𝒪 P) := by
   haveI : FaithfulSMul 𝒪 (T ⧸ P) :=
     (faithfulSMul_iff_algebraMap_injective 𝒪 (T ⧸ P)).mpr hinj
@@ -129,6 +130,8 @@ private theorem moduleFinite_intClosure : Module.Finite 𝒪 (IntClosure 𝒪 P)
   exact IsIntegralClosure.finite 𝒪 (FractionRing 𝒪) (FractionRing (T ⧸ P)) (IntClosure 𝒪 P)
 
 include hinj in
+omit [IsAdicComplete (IsLocalRing.maximalIdeal 𝒪) 𝒪] [Finite (IsLocalRing.ResidueField 𝒪)]
+  [CharZero 𝒪] [IsReduced T] [Module.Finite 𝒪 T] [Module.Free 𝒪 T] in
 private theorem algebraMap_intClosure_injective :
     Function.Injective (algebraMap 𝒪 (IntClosure 𝒪 P)) := by
   have h1 : Function.Injective (algebraMap 𝒪 (FractionRing (T ⧸ P))) := by
@@ -144,7 +147,8 @@ private theorem charZero_intClosure : CharZero (IntClosure 𝒪 P) :=
   charZero_of_injective_algebraMap (algebraMap_intClosure_injective P hinj)
 
 include hinj in
-
+omit [IsAdicComplete (IsLocalRing.maximalIdeal 𝒪) 𝒪] [Finite (IsLocalRing.ResidueField 𝒪)]
+  [IsReduced T] [Module.Free 𝒪 T] in
 private theorem isDedekindDomain_intClosure : IsDedekindDomain (IntClosure 𝒪 P) := by
   haveI : FaithfulSMul 𝒪 (T ⧸ P) :=
     (faithfulSMul_iff_algebraMap_injective 𝒪 (T ⧸ P)).mpr hinj
@@ -176,7 +180,7 @@ private theorem isDVR_intClosure [IsLocalRing (IntClosure 𝒪 P)] :
   exact h.mp inferInstance
 
 include hinj in
-private theorem isLocalHom_intClosure [IsLocalRing (IntClosure 𝒪 P)] :
+private theorem isLocalHom_intClosure :
     IsLocalHom (algebraMap 𝒪 (IntClosure 𝒪 P)) := by
   haveI : FaithfulSMul 𝒪 (IntClosure 𝒪 P) :=
     (faithfulSMul_iff_algebraMap_injective 𝒪 (IntClosure 𝒪 P)).mpr
@@ -207,6 +211,8 @@ private noncomputable def toIntClosure : T →ₐ[𝒪] IntClosure 𝒪 P :=
       ((IsScalarTower.toAlgHom 𝒪 (T ⧸ P) (FractionRing (T ⧸ P))).comp
         (Ideal.Quotient.mkₐ 𝒪 P)))
 
+omit [IsAdicComplete (IsLocalRing.maximalIdeal 𝒪) 𝒪] [Finite (IsLocalRing.ResidueField 𝒪)]
+  [CharZero 𝒪] [IsReduced T] [Module.Free 𝒪 T] in
 private theorem toIntClosure_eq_zero_iff {t : T} :
     toIntClosure (𝒪 := 𝒪) P t = 0 ↔ t ∈ P := by
   constructor
