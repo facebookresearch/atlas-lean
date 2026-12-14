@@ -46,8 +46,8 @@ theorem trajectory_clocked_state_succ (step : ℕ → X → X) (start : ℕ) (x 
       step (start + n) (trajectory (clocked step) (start, x) (fun _ => ()) n).2 := by
   rw [trajectory_succ, clocked_tr, trajectory_clocked_time]
 
-/-- Any state stream satisfying the time-dependent recurrence gives the augmented trajectory
-when paired with the clock. -/
+/-- Pairing a state stream with the clock gives the augmented trajectory if the stream has
+the supplied initial state and satisfies the time-dependent recurrence. -/
 theorem trajectory_clocked_eq_of_recurrence (step : ℕ → X → X) (start : ℕ) (x : X)
     (states : ℕ → X) (h₀ : states 0 = x)
     (hstep : ∀ n, states (n + 1) = step (start + n) (states n)) :
