@@ -1,6 +1,6 @@
 # The union of fat dihedral wedges has at most nearly quadratic complexity
 
-A *dihedral wedge* in $\mathbb{R}^3$ is the intersection of two half-spaces whose boundary consists of a line, its *edge*, and two half-planes bounded by that line. For $\alpha>0$, a dihedral wedge is *$\alpha$-fat* if its dihedral angle is at least $\alpha$. The *combinatorial complexity* of a polyhedral set is the total number of its faces of all dimensions.
+A *dihedral wedge* in $\mathbb{R}^3$ is the intersection of two half-spaces whose bounding planes meet in a line, its *edge*; its boundary consists of two half-planes bounded by the edge. Its *dihedral angle* is the angle between these two half-planes measured inside the wedge, a number in $(0,\pi)$. For $\alpha>0$, a dihedral wedge is *$\alpha$-fat* if its dihedral angle is at least $\alpha$. The *combinatorial complexity* of a polyhedral set is the total number of its faces of all dimensions.
 
 **Theorem (Pach, Safruti and Sharir).** For every $\alpha>0$ and $\varepsilon>0$, the combinatorial complexity of the union of $n$ $\alpha$-fat dihedral wedges in $\mathbb{R}^3$ is $O(n^{2+\varepsilon})$, where the constant of proportionality depends on $\alpha$ and $\varepsilon$ (Theorem 1.2 of the source).
 
