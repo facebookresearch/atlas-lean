@@ -1,6 +1,6 @@
 # Delta-continuation of an algebraic branch at its dominant singularities
 
-Let $f$ be an [algebraic holomorphic germ](algebraic-holomorphic-germ.md) at $0$, so that $P(z,f(z))=0$ near $0$ for a nonzero polynomial $P\in\mathbb C[z,y]$, and suppose that the Taylor series of $f$ at $0$ has radius of convergence $\rho$ with $0<\rho<\infty$.
+Let $f$ be an [algebraic holomorphic germ](algebraic-holomorphic-germ.md) at $0$, so that $P(z,f(z))=0$ near $0$ for a nonzero polynomial $P\in\mathbb C[z,y]$, taken irreducible over $\mathbb C$, as one always can (§VII.7, after Definition VII.6, p. 494), and suppose that the Taylor series of $f$ at $0$ has radius of convergence $\rho$ with $0<\rho<\infty$.
 
 **Lemma.**
 
@@ -33,4 +33,4 @@ The dominant singularities are points across which the Taylor series of $f$ does
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, first edition, Cambridge University Press, 2009: §VII.7.1, (78) and Lemma VII.4, printed pp. 495–496; Theorem VII.7 and footnote 13, printed p. 498; §VII.7.2, opening paragraph, printed p. 500, and Theorem VII.8, printed p. 501. [Author PDF](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, first edition, Cambridge University Press, 2009: §VII.7, the remark after Definition VII.6 that $P$ can be taken irreducible, printed p. 494; §VII.7.1, (78) and Lemma VII.4, printed pp. 495–496; Theorem VII.7 and footnote 13, printed p. 498; §VII.7.2, opening paragraph, printed p. 500, and Theorem VII.8, printed p. 501. [Author PDF](https://ac.cs.princeton.edu/home/AC.pdf).
