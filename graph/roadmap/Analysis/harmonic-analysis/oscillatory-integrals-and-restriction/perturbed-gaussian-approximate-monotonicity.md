@@ -34,7 +34,7 @@ The integrals use Lebesgue measure. Zero measures and empty $\Omega_j$ are permi
 
 ## Expansion
 
-State the proof steps of the Section 4 proposition and audit its proof for cited dependencies. Section 4 describes its result as a perturbed version of the Section 3 unperturbed monotonicity proposition; if that proposition is used in the proof, state it on a result page. The statement of approximate monotonicity alone does not supply the proof chain.
+State the proof steps of the Section 4 proposition and audit its proof for cited dependencies. Section 4 describes its result as a perturbed version of the Section 3 unperturbed monotonicity proposition; if that proposition is used in the proof, state it.
 
 ## Sources
 
