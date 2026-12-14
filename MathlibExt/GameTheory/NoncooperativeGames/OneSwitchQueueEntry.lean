@@ -1,0 +1,117 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic
+
+/-! # Queue entry with a single paid transfer -/
+
+@[expose] public noncomputable section
+namespace MathlibExt.GameTheory.OneSwitchQueueEntry
+
+/-- **Continuation bill at two queues.** Their quoted waits before a public update
+are $A,B$. Exactly one queue advances: the first by $a$ with probability $b/(a+b)$,
+the second by $b$ otherwise. Thus their expected advances are the same. The customer
+can stay with its initial desk or pay a fee $f$ to switch once after the update.
+Each minimum compares the remaining wait with the rival's wait plus the fee.
+Any elapsed time common to both choices is omitted.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Section 6.1, p. 115, compares continuation
+values. The queue updates and the one-transfer tariff are specified here. -/
+def bill (a b f A B : ℝ) (first : Bool) :=
+  (if first then b * min (A - a) (B + f) + a * min A (B - b + f)
+   else b * min B (A - a + f) + a * min (B - b) (A + f)) / (a + b)
+
+/-- **The shorter quoted wait need not be the best initial choice.** Assume $0<a<b$,
+a positive transfer fee, and initial waits at least their own single advance.
+The first desk is uniquely best precisely when $A-B<T$, where
+$T=\max(0,a-af/b)$; equality gives indifference and above $T$ the second desk
+is uniquely best. Consequently the ordinary ordering works for every feasible
+pair of quotes exactly for fees at least $b$. When the fee is smaller the first
+desk can be strictly worse by its standing quote yet strictly better to enter.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Section 6.1, p. 115, supplies backward
+comparison. The queue threshold and its strict reversal window are derived here. -/
+theorem entry (a b f : ℝ) (ap : 0 < a) (ab : a < b) (fp : 0 < f) :
+    let T := max 0 (a - a * f / b)
+    (∀ A B : ℝ, a≤A → b≤B →
+      (bill a b f A B true<bill a b f A B false ↔ A - B<T) ∧
+      (bill a b f A B true=bill a b f A B false ↔ A - B=T) ∧
+      (bill a b f A B false<bill a b f A B true ↔ T<A - B)) ∧
+      ((∀ A B : ℝ, a≤A → b≤B → (bill a b f A B true<bill a b f A B false ↔ A<B)) ↔ b≤f) ∧
+      ((∃ A B : ℝ, a≤A ∧ b≤B ∧ B<A ∧ bill a b f A B true<bill a b f A B false) ↔ f<b) := by
+  intro T; have bp := ap.trans ab; have den : 0<a + b := by linarith
+  let clip := fun z : ℝ => max (-f) (min f z)
+  have clamp u v : min u (v + f) - min v (u + f)=clip (u - v) := by
+    dsimp [clip]; simp only [min_def, max_def]; split_ifs <;> linarith
+  let F := fun z => b * clip (z - a) + a * clip (z + b)
+  have delta A B : (bill a b f A B true - bill a b f A B false) * (a + b)=F (A - B) := by
+    dsimp [bill, F]; field_simp
+    rw [show A - B - a=A - a - B by ring, show A - B + b=A - (B - b) by ring]
+    rw [← clamp,← clamp]; ring
+  have ratio := div_mul_cancel₀ (a * f) bp.ne'; have pos := mul_pos ap fp
+  have tn : 0≤T := le_max_left ..
+  have t0 : T=0 ↔ b≤f := by
+    dsimp [T]; rw [max_eq_left_iff]; constructor <;> intro h
+    · by_contra! bad; nlinarith only [ratio, mul_le_mul_of_nonneg_right h bp.le,
+        mul_lt_mul_of_pos_left bad ap]
+    · apply sub_nonpos.mpr; apply (le_div_iff₀ bp).2; exact mul_le_mul_of_nonneg_left h ap.le
+  have center : -f<T - a ∧ T - a<f ∧ F T=0 := by
+    by_cases high : b≤f
+    · rw [(t0.mpr high)]; dsimp [F, clip]; simp only [zero_sub, zero_add]; grind
+    · have g : 0<a - a * f / b := by
+        apply sub_pos.mpr; apply (div_lt_iff₀ bp).2
+        nlinarith only [mul_lt_mul_of_pos_left (lt_of_not_ge high) ap]
+      have e : T=a - a * f / b := max_eq_right g.le
+      have low : -f<T - a := by
+        rw [e]; by_contra! h
+        nlinarith only [ratio, mul_lt_mul_of_pos_right ab fp, mul_le_mul_of_nonneg_right h bp.le]
+      have mid : T - a<f := by rw [e]; linarith [div_pos pos bp]
+      have up : f≤T + b := by linarith
+      refine ⟨low, mid, ?_⟩; dsimp [F, clip]
+      rw [min_eq_right mid.le, max_eq_right low.le, min_eq_left up, max_eq_right (by linarith), e]
+      nlinarith only [ratio]
+  have monotone : Monotone clip := by intro x y le; exact max_le_max_left _ (min_le_min_left _ le)
+  have left z (lt : z<T) : F z<0 := by
+    have strict : clip (z - a)<clip (T - a) := by dsimp [clip]; grind [center.1, center.2.1]
+    have w := monotone (show z + b≤T + b by linarith)
+    have e := center.2.2; dsimp only [F] at e ⊢
+    linarith only [e, mul_lt_mul_of_pos_left strict bp, mul_le_mul_of_nonneg_left w ap.le]
+  have right z (gt : T<z) : 0<F z := by
+    have strict : clip (T - a)<clip (z - a) := by dsimp [clip]; grind [center.1, center.2.1]
+    have w := monotone (show T + b≤z + b by linarith)
+    have e := center.2.2; dsimp only [F] at e ⊢
+    linarith only [e, mul_lt_mul_of_pos_left strict bp, mul_le_mul_of_nonneg_left w ap.le]
+  have eqs A B : (bill a b f A B true<bill a b f A B false ↔ A - B<T) ∧
+      (bill a b f A B true=bill a b f A B false ↔ A - B=T) ∧
+      (bill a b f A B false<bill a b f A B true ↔ T<A - B) := by
+    have d := delta A B; rcases lt_trichotomy (A - B) T with l|e|r
+    · have s : bill a b f A B true<bill a b f A B false := by
+        by_contra! h; nlinarith only [mul_nonneg (sub_nonneg.mpr h) den.le, d, left _ l]
+      grind
+    · rw [e, center.2.2] at d
+      have v := (mul_eq_zero.mp d).resolve_right den.ne'; grind
+    · have s : bill a b f A B false<bill a b f A B true := by
+        by_contra! h
+        nlinarith only [mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h) den.le, d, right _ r]
+      grind
+  have rev : f<b → ∃ A B : ℝ, a≤A ∧ b≤B ∧ B<A ∧ bill a b f A B true<bill a b f A B false := by
+    intro l; have p : 0<T := lt_of_le_of_ne tn (fun e => (not_le_of_gt l) (t0.mp e.symm))
+    exact ⟨b + T / 2, b, by linarith, le_rfl, by linarith, (eqs _ _).1.mpr (by linarith)⟩
+  refine ⟨fun A B _ _ => eqs A B,⟨?_, ?_⟩,⟨?_, rev⟩⟩
+  · intro all; by_contra! low; obtain ⟨A, B, aa, bb, c, s⟩ := rev low
+    exact (not_lt_of_ge c.le) ((all A B aa bb).1 s)
+  · intro high A B _ _; rw [(eqs _ _).1, t0.mpr high]; exact sub_neg
+  · rintro ⟨A, B, _, _, c, s⟩; by_contra! high; have v := (eqs A B).1.mp s
+    rw [t0.mpr high] at v; linarith
+
+end MathlibExt.GameTheory.OneSwitchQueueEntry
