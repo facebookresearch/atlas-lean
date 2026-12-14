@@ -1,6 +1,6 @@
 # Uniform convergence implies ERM is an agnostic PAC learner
 
-Let $H$ be a set of hypotheses with a loss $\ell(h, z) \in \mathbb{R}$ on examples $z$, and $C \subseteq H$ a class on which the loss is nonnegative. Suppose that $N(\varepsilon, \delta)$ is a [uniform convergence](uniform-convergence-property-and-eps-representative-samples.md) bound for the loss on $C$, and let $A$ be a learner on samples of size $m \ge 1$ that is an empirical risk minimizer over $C$ on every sample. Then for every $\varepsilon, \delta \in (0, 1)$ with $m \ge N(\varepsilon/2, \delta)$, $A$ is an $(\varepsilon, \delta)$-correct [agnostic PAC learner](learners-and-agnostic-pac-learnability.md) for $C$ with $m$ samples, over all distributions.
+Let $H$ be a set of hypotheses with a loss $\ell(h, z) \in \mathbb{R}$ on examples $z$, and $C \subseteq H$ a class on which the loss is nonnegative. Suppose that $N(\varepsilon, \delta)$ is a [uniform convergence](uniform-convergence-property-and-eps-representative-samples.md) bound for the loss on $C$, and let $A$ be a learner on samples of size $m \ge 1$ that is an [empirical risk minimizer](../empirical-risk-minimization/is-erm.md) over $C$ on every sample. Then for every $\varepsilon, \delta \in (0, 1)$ with $m \ge N(\varepsilon/2, \delta)$, $A$ is an $(\varepsilon, \delta)$-correct [agnostic PAC learner](learners-and-agnostic-pac-learnability.md) for $C$ with $m$ samples, over all distributions.
 
 ## Related topics
 
