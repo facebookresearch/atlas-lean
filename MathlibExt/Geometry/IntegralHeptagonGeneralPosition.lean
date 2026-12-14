@@ -34,6 +34,10 @@ be checked over $\mathbb{Q}$.
 * An earlier Lean formalization by Finn Doolan checks the same distance and determinant
   certificates with integer numerators, `Heptagon/Basic.lean` at commit `9b880985`:
   https://github.com/finndoolan-m/erdos-213-heptagon/blob/9b88098545008bd15b6cf4aaf2cc831337c05d56/Heptagon/Basic.lean
+
+Source: D. Eppstein, The Geometry Junkyard: Open Problems, Integer distances,
+https://ics.uci.edu/~eppstein/junkyard/open.html. UnsolvedMath record UM-03900008 (`AMR-038-0008`),
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.Geometry.IntegralHeptagonGeneralPositionAMR38Problem0008Wanted
