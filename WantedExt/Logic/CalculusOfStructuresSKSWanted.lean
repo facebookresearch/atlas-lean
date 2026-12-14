@@ -9,9 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Logics.Propositional.CookReckhowProperties
-import Mathlib.Tactic.DeriveEncodable
-import MathlibExt.Computability.BinaryNatEncoding
 
 /-!
 # The deep-inference system SKS
@@ -20,7 +17,7 @@ This module gives the source's free syntax for the calculus of structures, inclu
 atoms and formula variables, De Morgan duality, one-hole contexts, rule instances under atom
 renaming and formula substitution, equality modulo the structural congruence, and alternating
 CoS derivations. It defines the atomic systems `ks` and `sks`, their general-rule counterparts
-`ksg` and `sksg`, and states their completeness and proof-complexity results.
+`ksg` and `sksg`, and states their general and ground-fragment completeness results.
 
 The existing `Cslib.Logic.PL.Proposition` is not reused: its primitive implication, defined
 negation, and single class of substitutable atoms do not model the source's units, involutive
@@ -29,16 +26,13 @@ atomic negation, and distinction between renamed atoms and substituted formula v
 ## References
 
 * [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
-  (Definitions 2.1, 2.3, 2.5, 2.6, 2.8, 2.10 and 2.13; Figures 1–3; Remark 2.9;
-  Theorem 2.15; Corollary 2.23; Remark 2.25)][bruscoli2009proof].
+  (Definitions 2.3, 2.5, 2.6, 2.8, 2.10 and 2.13; Figures 1–3;
+  Theorem 2.15)][bruscoli2009proof].
 -/
 
 @[expose] public section
 
 namespace MathlibExt.Logic.CalculusOfStructuresSKSWanted
-
-open Cslib.Complexity
-open MetaMathlibExt
 
 /-- A sign records one member of an involutive pair of atoms or formula variables.
 
@@ -47,7 +41,7 @@ Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep infere
 public inductive Sign where
   | positive
   | negative
-  deriving DecidableEq, Repr, Encodable
+  deriving DecidableEq
 
 namespace Sign
 
@@ -72,7 +66,7 @@ public inductive Formula (Atom Var : Type) where
   | variable (sign : Sign) (name : Var)
   | disjunction (left right : Formula Atom Var)
   | conjunction (left right : Formula Atom Var)
-  deriving DecidableEq, Repr, Encodable
+  deriving DecidableEq
 
 namespace Formula
 
@@ -105,11 +99,6 @@ public def Ground : Formula Atom Var → Prop
   | .variable _ _ => False
   | .disjunction left right | .conjunction left right => left.Ground ∧ right.Ground
 
-private def signedImage (sign : Sign) (image : Sign × Atom') : Sign × Atom' :=
-  match sign with
-  | .positive => image
-  | .negative => (image.1.dual, image.2)
-
 /-- Rename atoms while preserving their involutive pairing.
 
 A positive representative may be renamed to either sign of a target atom; its dual is renamed
@@ -120,9 +109,8 @@ Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep infere
 public def rename (ρ : Atom → Sign × Atom') : Formula Atom Var → Formula Atom' Var
   | .falsum => .falsum
   | .verum => .verum
-  | .atom sign name =>
-      let image := signedImage sign (ρ name)
-      .atom image.1 image.2
+  | .atom .positive name => .atom (ρ name).1 (ρ name).2
+  | .atom .negative name => .atom (ρ name).1.dual (ρ name).2
   | .variable sign name => .variable sign name
   | .disjunction left right => .disjunction (left.rename ρ) (right.rename ρ)
   | .conjunction left right => .conjunction (left.rename ρ) (right.rename ρ)
@@ -142,10 +130,6 @@ public def substitute (σ : Var → Formula Atom Var') : Formula Atom Var → Fo
   | .disjunction left right => .disjunction (left.substitute σ) (right.substitute σ)
   | .conjunction left right => .conjunction (left.substitute σ) (right.substitute σ)
 
-private def signedValue (value : Name → Bool) : Sign → Name → Bool
-  | .positive, name => value name
-  | .negative, name => !(value name)
-
 /-- Boolean evaluation, with a negative atom or variable interpreted as Boolean negation.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
@@ -154,8 +138,10 @@ public def eval (atomValue : Atom → Bool) (variableValue : Var → Bool) :
     Formula Atom Var → Bool
   | .falsum => false
   | .verum => true
-  | .atom sign name => signedValue atomValue sign name
-  | .variable sign name => signedValue variableValue sign name
+  | .atom .positive name => atomValue name
+  | .atom .negative name => !(atomValue name)
+  | .variable .positive name => variableValue name
+  | .variable .negative name => !(variableValue name)
   | .disjunction left right => left.eval atomValue variableValue ||
       right.eval atomValue variableValue
   | .conjunction left right => left.eval atomValue variableValue &&
@@ -189,7 +175,7 @@ public inductive Context (Atom Var : Type) where
   | disjunctionRight (left : Formula Atom Var) (context : Context Atom Var)
   | conjunctionLeft (context : Context Atom Var) (right : Formula Atom Var)
   | conjunctionRight (left : Formula Atom Var) (context : Context Atom Var)
-  deriving DecidableEq, Repr, Encodable
+  deriving DecidableEq
 
 namespace Context
 
@@ -261,7 +247,7 @@ Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep infere
 public structure Rule where
   premise : Formula Nat Nat
   conclusion : Formula Nat Nat
-  deriving DecidableEq, Repr, Encodable
+  deriving DecidableEq
 
 /-- A CoS system is a finite set of inference rules.
 
@@ -304,7 +290,7 @@ Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep infere
 public structure RawDerivation where
   formulas : List (Formula Nat Nat)
   equalitySteps : List Bool
-  deriving DecidableEq, Repr, Encodable
+  deriving DecidableEq
 
 namespace RawDerivation
 
@@ -381,126 +367,123 @@ public def IsProof (derivation : RawDerivation) (system : System) : Prop :=
 
 end RawDerivation
 
-private def bitstringEncodingOfEncodable (α : Type) [Encodable α] :
-    BitstringEncoding α where
-  encode value := BitstringEncoding.bitEncode (Encodable.encode value)
-  decode bits :=
-    (BitstringEncoding.bitDecode bits : Option Nat).bind Encodable.decode
-  decode_encode value := by simp
-
-private instance [Encodable Atom] [Encodable Var] :
-    BitstringEncoding (Formula Atom Var) :=
-  bitstringEncodingOfEncodable _
-
-private instance : BitstringEncoding RawDerivation :=
-  bitstringEncodingOfEncodable _
-
-private abbrev positiveAtom (name : Nat) : Formula Nat Nat := .atom .positive name
-private abbrev positiveVariable (name : Nat) : Formula Nat Nat := .variable .positive name
-
-private abbrev atomA : Formula Nat Nat := positiveAtom 0
-private abbrev variableA : Formula Nat Nat := positiveVariable 0
-private abbrev variableB : Formula Nat Nat := positiveVariable 1
-private abbrev variableC : Formula Nat Nat := positiveVariable 2
-private abbrev variableD : Formula Nat Nat := positiveVariable 3
-
 /-- Atomic identity: `verum / (a ∨ dual a)`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 3, p. 7)][bruscoli2009proof]. -/
 public def atomicIdentity : Rule :=
-  ⟨.verum, .disjunction atomA atomA.dual⟩
+  let atom : Formula Nat Nat := .atom .positive 0
+  ⟨.verum, .disjunction atom atom.dual⟩
 
 /-- Atomic weakening: `falsum / a`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 3, p. 7)][bruscoli2009proof]. -/
-public def atomicWeakening : Rule := ⟨.falsum, atomA⟩
+public def atomicWeakening : Rule :=
+  let atom : Formula Nat Nat := .atom .positive 0
+  ⟨.falsum, atom⟩
 
 /-- Atomic contraction: `(a ∨ a) / a`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 3, p. 7)][bruscoli2009proof]. -/
 public def atomicContraction : Rule :=
-  ⟨.disjunction atomA atomA, atomA⟩
+  let atom : Formula Nat Nat := .atom .positive 0
+  ⟨.disjunction atom atom, atom⟩
 
 /-- Switch: `A ∧ (B ∨ C) / ((A ∧ B) ∨ C)`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figures 2–3, pp. 6–7)][bruscoli2009proof]. -/
 public def switch : Rule :=
-  ⟨.conjunction variableA (.disjunction variableB variableC),
-    .disjunction (.conjunction variableA variableB) variableC⟩
+  let A : Formula Nat Nat := .variable .positive 0
+  let B : Formula Nat Nat := .variable .positive 1
+  let C : Formula Nat Nat := .variable .positive 2
+  ⟨.conjunction A (.disjunction B C), .disjunction (.conjunction A B) C⟩
 
 /-- Medial: `((A ∧ B) ∨ (C ∧ D)) / ((A ∨ C) ∧ (B ∨ D))`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 3, p. 7)][bruscoli2009proof]. -/
 public def medial : Rule :=
-  ⟨.disjunction (.conjunction variableA variableB)
-      (.conjunction variableC variableD),
-    .conjunction (.disjunction variableA variableC)
-      (.disjunction variableB variableD)⟩
+  let A : Formula Nat Nat := .variable .positive 0
+  let B : Formula Nat Nat := .variable .positive 1
+  let C : Formula Nat Nat := .variable .positive 2
+  let D : Formula Nat Nat := .variable .positive 3
+  ⟨.disjunction (.conjunction A B) (.conjunction C D),
+    .conjunction (.disjunction A C) (.disjunction B D)⟩
 
 /-- Atomic cut: `(a ∧ dual a) / falsum`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 3, p. 7)][bruscoli2009proof]. -/
 public def atomicCut : Rule :=
-  ⟨.conjunction atomA atomA.dual, .falsum⟩
+  let atom : Formula Nat Nat := .atom .positive 0
+  ⟨.conjunction atom atom.dual, .falsum⟩
 
 /-- Atomic coweakening: `a / verum`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 3, p. 7)][bruscoli2009proof]. -/
-public def atomicCoweakening : Rule := ⟨atomA, .verum⟩
+public def atomicCoweakening : Rule :=
+  let atom : Formula Nat Nat := .atom .positive 0
+  ⟨atom, .verum⟩
 
 /-- Atomic cocontraction: `a / (a ∧ a)`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 3, p. 7)][bruscoli2009proof]. -/
 public def atomicCocontraction : Rule :=
-  ⟨atomA, .conjunction atomA atomA⟩
+  let atom : Formula Nat Nat := .atom .positive 0
+  ⟨atom, .conjunction atom atom⟩
 
 /-- General identity: `verum / (A ∨ dual A)`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 2, p. 6)][bruscoli2009proof]. -/
 public def identity : Rule :=
-  ⟨.verum, .disjunction variableA variableA.dual⟩
+  let A : Formula Nat Nat := .variable .positive 0
+  ⟨.verum, .disjunction A A.dual⟩
 
 /-- General weakening: `falsum / A`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 2, p. 6)][bruscoli2009proof]. -/
-public def weakening : Rule := ⟨.falsum, variableA⟩
+public def weakening : Rule :=
+  let A : Formula Nat Nat := .variable .positive 0
+  ⟨.falsum, A⟩
 
 /-- General contraction: `(A ∨ A) / A`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 2, p. 6)][bruscoli2009proof]. -/
 public def contraction : Rule :=
-  ⟨.disjunction variableA variableA, variableA⟩
+  let A : Formula Nat Nat := .variable .positive 0
+  ⟨.disjunction A A, A⟩
 
 /-- General cut: `(A ∧ dual A) / falsum`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 2, p. 6)][bruscoli2009proof]. -/
 public def cut : Rule :=
-  ⟨.conjunction variableA variableA.dual, .falsum⟩
+  let A : Formula Nat Nat := .variable .positive 0
+  ⟨.conjunction A A.dual, .falsum⟩
 
 /-- General coweakening: `A / verum`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 2, p. 6)][bruscoli2009proof]. -/
-public def coweakening : Rule := ⟨variableA, .verum⟩
+public def coweakening : Rule :=
+  let A : Formula Nat Nat := .variable .positive 0
+  ⟨A, .verum⟩
 
 /-- General cocontraction: `A / (A ∧ A)`.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
 (Definition 2.13 and Figure 2, p. 6)][bruscoli2009proof]. -/
 public def cocontraction : Rule :=
-  ⟨variableA, .conjunction variableA variableA⟩
+  let A : Formula Nat Nat := .variable .positive 0
+  ⟨A, .conjunction A A⟩
 
 /-- The analytic atomic system KS.
 
@@ -545,15 +528,6 @@ public def Complete (system : System) : Prop :=
   ∀ formula : Formula Nat Nat, formula.Valid →
     ∃ derivation, derivation.IsProof system ∧ derivation.conclusion = formula
 
-/-- A CoS system is sound when every conclusion it proves is valid.
-
-This is the soundness side of being a propositional proof system in Definition 2.1.
-
-Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
-(Definition 2.1, p. 2)][bruscoli2009proof]. -/
-public def Sound (system : System) : Prop :=
-  ∀ derivation, derivation.IsProof system → derivation.conclusion.Valid
-
 /-- A CoS system is implicationally complete when every valid implication has a derivation from
 its antecedent to its consequent.
 
@@ -565,89 +539,38 @@ public def ImplicationallyComplete (system : System) : Prop :=
       ∃ derivation, derivation.IsDerivation system ∧
         derivation.premise = premise ∧ derivation.conclusion = conclusion
 
-/-- `simulator` p-simulates `simulated` when a polynomial-time certificate transformation sends
-every proof to a proof of the same formula.
-
-This uses CSLib's canonical `IsPolyTime`, matching Definition 2.1 rather than replacing
-polynomial-time transformation by a proof-size bound.
+/-- Completeness on the ground fragment requires a ground proof of every valid ground formula.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
-(Definition 2.1 and Remark 2.2, p. 2)][bruscoli2009proof]. -/
-public def PSimulates (simulator simulated : System) : Prop :=
-  ∃ transform : RawDerivation → RawDerivation,
-    IsPolyTime transform ∧
-      ∀ derivation, derivation.IsProof simulated →
-        (transform derivation).IsProof simulator ∧
-          (transform derivation).conclusion = derivation.conclusion
+(Theorem 2.15 and the ground-language sentence after it, p. 7)][bruscoli2009proof]. -/
+public def GroundComplete (system : System) : Prop :=
+  ∀ formula : Formula Nat Nat, formula.Ground → formula.Valid →
+    ∃ derivation, derivation.IsProof system ∧ derivation.Ground ∧
+      derivation.conclusion = formula
 
-/-- Two CoS systems are p-equivalent when each p-simulates the other.
-
-Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
-(Definition 2.1, p. 2)][bruscoli2009proof]. -/
-public def PEquivalent (left right : System) : Prop :=
-  PSimulates left right ∧ PSimulates right left
-
-/-- A formula-equivalence decider runs in quadratic time when one Turing machine computes it and
-its time bound on each formula pair is at most `c n² + c`, where `n` is the sum of formula sizes.
-The atom and variable alphabets are finite, so the constant may absorb their fixed symbol
-encodings, matching the source's unit-cost ordering of symbols.
+/-- Implicational completeness on the ground fragment requires a ground derivation for every
+valid implication between ground formulas.
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
-(Remark 2.9, pp. 5–6)][bruscoli2009proof]. -/
-public def EquivalentDeciderRunsInQuadraticTime
-    {Atom Var : Type} [Fintype Atom] [Fintype Var] [Encodable Atom] [Encodable Var]
-    (decider : (Formula Atom Var × Formula Atom Var) → Bool) : Prop :=
-  ∃ machine : Turing.TM2ComputableInTime
-      (BitstringEncoding.bitEncode :
-        (Formula Atom Var × Formula Atom Var) → List Bool)
-      (BitstringEncoding.bitEncode : Bool → List Bool) decider,
-    ∃ c : Nat, ∀ input,
-      machine.time (BitstringEncoding.bitEncode input).length ≤
-        c * (input.1.size + input.2.size) ^ 2 + c
+(Theorem 2.15 and the ground-language sentence after it, p. 7)][bruscoli2009proof]. -/
+public def GroundImplicationallyComplete (system : System) : Prop :=
+  ∀ premise conclusion : Formula Nat Nat,
+    premise.Ground → conclusion.Ground →
+      Formula.ValidImplication premise conclusion →
+        ∃ derivation, derivation.IsDerivation system ∧ derivation.Ground ∧
+          derivation.premise = premise ∧ derivation.conclusion = conclusion
 
-/-- **Structural formula equality is decidable in quadratic time.** For every pair of fixed finite
-atom and variable alphabets, there is a Boolean decider for the congruence generated by Figure 1
-whose running time is quadratic in the combined formula size.
+/-- **Completeness of KSg, SKSg, KS, and SKS.** SKSg and KSg prove every valid formula,
+and SKSg derives every valid implication. On the ground fragment, SKS and KS prove every valid
+ground formula, and SKS derives every valid implication between ground formulas.
+
+For SKS and KS the source's statement is for ground formulas (p. 7, after Theorem 2.15).
 
 Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
-(Remark 2.9, pp. 5–6)][bruscoli2009proof]. -/
-public theorem_wanted formulaEquivalent_quadratic
-    (Atom Var : Type) [Fintype Atom] [Fintype Var] [Encodable Atom] [Encodable Var] :
-    ∃ decider : (Formula Atom Var × Formula Atom Var) → Bool,
-      EquivalentDeciderRunsInQuadraticTime decider ∧
-        ∀ left right,
-          decider (left, right) = true ↔ Formula.Equivalent left right
-
-/-- **Completeness of KSg, SKSg, KS, and SKS.** All four systems prove every valid formula, and
-SKSg and SKS derive every valid implication.
-
-Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
-(Theorem 2.15 (Brünnler), p. 7)][bruscoli2009proof]. -/
+(Theorem 2.15 (Brünnler) and the ground-language sentence after it, p. 7)]
+[bruscoli2009proof]. -/
 public theorem_wanted sksSystems_complete :
-    Complete sksg ∧ Complete ksg ∧ Complete sks ∧ Complete ks ∧
-      ImplicationallyComplete sksg ∧ ImplicationallyComplete sks
-
-/-- **Atomic and general-rule systems are p-equivalent.** KS is p-equivalent to KSg, and SKS is
-p-equivalent to SKSg.
-
-Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
-(Corollary 2.23, p. 10)][bruscoli2009proof]. -/
-public theorem_wanted atomicAndGeneral_pEquivalent :
-    PEquivalent ks ksg ∧ PEquivalent sks sksg
-
-/-- **Robustness of implicationally complete CoS systems.** Any two sound, implicationally
-complete systems in this fixed CoS language are p-equivalent.
-
-Soundness excludes arbitrary finite rule sets that prove nontautologies, while implicational
-completeness supplies completeness; `PSimulates` records the source's polynomial-time proof
-transformation requirement using CSLib's canonical predicate.
-
-Source: [P. Bruscoli and A. Guglielmi, “On the proof complexity of deep inference”
-(Remark 2.25, p. 10, with Remark 4.13, p. 19)][bruscoli2009proof]. -/
-public theorem_wanted implicationallyComplete_pEquivalent
-    (left right : System) (leftSound : Sound left) (rightSound : Sound right)
-    (leftComplete : ImplicationallyComplete left)
-    (rightComplete : ImplicationallyComplete right) :
-    PEquivalent left right
+    Complete sksg ∧ Complete ksg ∧ GroundComplete sks ∧ GroundComplete ks ∧
+      ImplicationallyComplete sksg ∧ GroundImplicationallyComplete sks
 
 end MathlibExt.Logic.CalculusOfStructuresSKSWanted
