@@ -18,7 +18,7 @@ For any connected semisimple Lie group $G$ and minimal parabolic subgroup $P < G
 - [Isometric ergodicity, Bader-Furman boundary pairs, and strong boundaries](double-ergodicity-and-strong-boundaries.md)
 - [Relative isometric ergodicity of the parabolic centralizer projection](parabolic-centralizer-projection-is-relatively-isometrically-ergodic.md)
 - [Relative isometric ergodicity restricts to lattices](relative-isometric-ergodicity-restricts-to-lattices.md)
-- Amenability and the measurable identification of the product, used in Bader–Furman, Section 2, proof of Theorem 2.5; source prerequisites listed in Expansion.
+- Amenability and the measurable identification of the product, used in Bader–Furman, Section 2, proof of Theorem 2.5.
 - The final lattice-inheritance step in Bader–Furman, Section 2, proof of Theorem 2.5.
 
 ## Expansion

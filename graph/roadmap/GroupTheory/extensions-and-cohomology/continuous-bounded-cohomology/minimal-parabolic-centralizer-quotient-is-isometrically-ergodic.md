@@ -1,6 +1,6 @@
 # Isometric ergodicity of a minimal parabolic quotient
 
-**Lemma (Bader–Furman, Lemma 2.6).** Let $G$ be a connected semisimple Lie group, let $P$ be a minimal parabolic subgroup of $G$, and let $A$ be a maximal split torus in $P$. Write $A'=Z_G(A)$ for the [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) of $A$ in $G$. The $P$-space $P/A'$, with the left translation action and the Lebesgue measure class, is [isometrically ergodic](double-ergodicity-and-strong-boundaries.md).
+Let $G$ be a connected semisimple Lie group, let $P$ be a minimal parabolic subgroup of $G$, and let $A$ be a maximal split torus in $P$. Write $A'=Z_G(A)$ for the [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) of $A$ in $G$. The $P$-space $P/A'$, with the left translation action and the Lebesgue measure class, is [isometrically ergodic](double-ergodicity-and-strong-boundaries.md).
 
 ## Depends on
 
@@ -14,7 +14,7 @@
 - [Isometric ergodicity, Bader-Furman boundary pairs, and strong boundaries](double-ergodicity-and-strong-boundaries.md)
 - The correspondence between equivariant maps and orbits of $A'$-fixed points, in Bader–Furman, Section 2, proof of Lemma 2.6.
 - The Mautner fixed-point contraction statement, in Bader–Furman, Section 2, proof of Lemma 2.6.
-- Generation of $P$ by $A'$ and contracted elements, used in Bader–Furman, Section 2, proof of Lemma 2.6; this is a source prerequisite for the expansion.
+- Generation of $P$ by $A'$ and contracted elements, used in Bader–Furman, Section 2, proof of Lemma 2.6.
 
 ## Expansion
 
