@@ -23,7 +23,7 @@ $$[z^N](A(z)B(z)^n)=\frac{A(\zeta)B(\zeta)^n}{\zeta^{N+1}\sqrt{2\pi n\xi}}\,(1+o
 
 ## Proof outline
 
-By Cauchy's formula on the circle $|z|=\zeta$, the coefficient is $\frac{1}{2\pi\zeta^N}\int_{-\pi}^{\pi}A(\zeta e^{i\theta})B(\zeta e^{i\theta})^ne^{-iN\theta}\,d\theta$. The range $\theta_1\le|\theta|\le\pi$ of the off-axis decrease contributes an exponentially small part, and so does $\theta_0\le|\theta|\le\theta_1$ with $\theta_0=n^{-2/5}$. On $|\theta|\le\theta_0$ the angular Taylor expansion turns the integrand into a Gaussian in $\theta$, and completing its tails gives the estimate.
+By Cauchy's formula on the circle $|z|=\zeta$, the coefficient is $\frac{1}{2\pi\zeta^N}\int_{-\pi}^{\pi}A(\zeta e^{i\theta})B(\zeta e^{i\theta})^ne^{-iN\theta}\,d\theta$. The range $\theta_1\le|\theta|\le\pi$ of the off-axis decrease contributes an exponentially small part, and so does $\theta_0\le|\theta|\le\theta_1$ with $\theta_0=n^{-2/5}$. On $|\theta|\le\theta_0$ the angular Taylor expansion turns the integrand into a Gaussian in $\theta$, and completing its tails gives the estimate. The constants are uniform for $\zeta$ in the compact set of saddle radii of $[\lambda_-,\lambda_+]$.
 
 ## Sources
 

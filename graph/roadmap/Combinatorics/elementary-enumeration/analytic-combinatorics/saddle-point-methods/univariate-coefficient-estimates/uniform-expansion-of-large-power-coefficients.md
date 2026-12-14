@@ -26,7 +26,7 @@ has an asymptotic expansion in integer powers of $1/n$: for every $K\ge0$ it can
 
 ## Proof outline
 
-Extending the expansion of $\log B(\zeta e^{i\theta})$ in the central range to an arbitrary order gives an expansion in powers of $n^{-1/2}$. By parity, the integrals of odd order vanish, so only integer powers of $1/n$ remain.
+The functions $w\mapsto\log B(\zeta e^{w})-\lambda w$ and $A(\zeta e^{w})$ are holomorphic near $w=0$, so by their [Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md) they expand at $w=i\theta$ to any order, with the quadratic term $-\tfrac12 b(\zeta)\theta^2$ of the [angular expansion](logarithm-on-coefficient-circle.md), $b(\zeta)>0$. Substituting $\theta=t/\sqrt n$ in the central range and integrating term by term against the Gaussian, whose [moments are finite](../../../../../Analysis/real-functions/integration/gaussian-integrals-with-exponential-weights/integrable-gaussian-moment.md), gives an expansion in powers of $n^{-1/2}$ whose leading term is the [saddle-point estimate](large-power-saddle-point-estimate.md). By parity, the integrals of odd order vanish, so only integer powers of $1/n$ remain. The constants are uniform for $\zeta$ in the compact set of saddle radii of $[\lambda_-,\lambda_+]$.
 
 ## Sources
 
