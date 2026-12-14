@@ -1,19 +1,6 @@
 # Prime moduli characterize integer residue fields and domains
 
-For each positive integer $n$, the quotient ring $\mathbb Z/n\mathbb Z$ is a field precisely when $n$ is prime. For $n>1$, the condition that $\mathbb Z/n\mathbb Z$ is an integral domain is likewise equivalent to primality of $n$.
-
-## Depends on
-
-- [Field](../field.md)
-- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../domain.md)
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
-- [Prime number](../../../NumberTheory/primes-primality/prime-number.md)
-- [Congruence modulo an element of an additive commutative monoid](../../../GroupTheory/group-basics/congruence-modulo.md)
-
-## Proof depends on
-
-- [Which integer residue classes are units?](units-in-integer-residue-rings.md)
-- [Nonzero zero divisors](../../../RingTheory/ideals-and-constructions/zero-divisor-graph/vertex.md)
+For each positive integer $n$, the [quotient ring](../../../RingTheory/commutative-rings/quotient-ring.md) $\mathbb Z/n\mathbb Z$ of integers [modulo $n$](../../../GroupTheory/group-basics/congruence-modulo.md) is a [field](../field.md) precisely when $n$ is [prime](../../../NumberTheory/primes-primality/prime-number.md). For $n>1$, the condition that $\mathbb Z/n\mathbb Z$ is an integral [domain](../domain.md) is likewise equivalent to primality of $n$.
 
 ## Sources
 
