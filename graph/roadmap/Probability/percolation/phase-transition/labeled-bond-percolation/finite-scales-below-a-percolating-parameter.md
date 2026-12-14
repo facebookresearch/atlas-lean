@@ -22,6 +22,7 @@ For each $n\in\{2r,2r+1,10r\}$, every lattice center $u$ and every quarter-face 
 ## Proof depends on
 
 - [Harris inequality for finitely dependent increasing events](../../../correlation-inequalities/harris-fkg-bk/harris-inequality/ih-harris-of-finite-depends-on.md)
+- [Kolmogorov's zero–one law for independent σ-algebras](../../../foundations/kolmogorov-s-zero-one-law/measure-zero-or-one-of-measurable-set-li.md)
 
 ## Sources
 

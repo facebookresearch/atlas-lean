@@ -15,6 +15,7 @@ $$
 ## Proof depends on
 
 - [Finite bond and site failure comparison](finite-percolation-failure-comparison.md)
+- [Harris inequality for finitely dependent increasing events](../../../correlation-inequalities/harris-fkg-bk/harris-inequality/ih-harris-of-finite-depends-on.md)
 
 ## Sources
 
