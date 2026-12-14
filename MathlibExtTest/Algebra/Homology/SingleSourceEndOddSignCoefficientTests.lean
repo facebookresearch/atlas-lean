@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Algebra.Homology.HomologicalComplex.KernelSectionHomotopyHomology
+import Mathlib.Algebra.Homology.SingleHomology
 import MathlibExt.Algebra.Homology.HomComplexSingleSourceProduct
 import MathlibExt.CategoryTheory.DGAlgebraCategoryModels
 import MathlibExt.CategoryTheory.DGSource.DGCochainCategory
@@ -289,6 +291,226 @@ example : read0 (singleSourceTermLinearEquiv R A 0
         (HomComplex.δ (-1) 0 (point lower))) := by
   rw [signed_lower_differential, read0_neg, diagonalUnit_read0,
     point_lower_differential, diagonalUnit_read0]
+  norm_num
+
+
+/- The original nonclosed End lowering operator supplies the actual
+null-homotopic coefficient correction; the single summand supplies a
+nonzero homology class before either kernel reader is applied. -/
+
+private def boundaryChiCocycle : HomComplex.Cocycle I A 0 :=
+  HomComplex.Cocycle.mk (HomComplex.δ (-1) 0 (point lower)) 1 rfl
+    (HomComplex.δ_δ (-1) 0 1 (point lower))
+
+private def boundaryChi : I ⟶ A := HomComplex.Cocycle.homOf boundaryChiCocycle
+
+private lemma boundaryChi_ofHom :
+    ofHom boundaryChi = HomComplex.δ (-1) 0 (point lower) :=
+  HomComplex.Cocycle.cochain_ofHom_homOf_eq_coe boundaryChiCocycle
+
+private def boundaryChiHomotopy : Homotopy (0 : I ⟶ A) boundaryChi :=
+  (HomComplex.Cochain.equivHomotopy 0 boundaryChi).symm
+    ⟨-point lower, by
+      simp only [ofHom_zero, HomComplex.δ_neg, boundaryChi_ofHom, neg_add_cancel]⟩
+
+private lemma boundaryChi_ne_zero : boundaryChi ≠ 0 := by
+  intro h
+  have hc := congrArg ofHom h
+  rw [boundaryChi_ofHom, ofHom_zero] at hc
+  exact original_differential_ne_zero hc
+
+private abbrev extension : H := I ⊞ A
+private def firstCoefficient : extension ⟶ A := biprod.snd
+private def secondCoefficient : extension ⟶ A := firstCoefficient + biprod.fst ≫ boundaryChi
+private def commonSection : A ⟶ extension := biprod.inr
+
+private lemma firstSection : commonSection ≫ firstCoefficient = 𝟙 A := by
+  simp only [commonSection, firstCoefficient, biprod.inr_snd]
+
+private lemma secondSection : commonSection ≫ secondCoefficient = 𝟙 A := by
+  simp [commonSection, secondCoefficient, firstCoefficient, Category.assoc]
+
+private def coefficientHomotopy : Homotopy firstCoefficient secondCoefficient := by
+  simpa only [secondCoefficient, comp_zero, add_zero] using
+    (Homotopy.refl firstCoefficient).add (boundaryChiHomotopy.compLeft biprod.fst)
+
+private lemma coefficients_distinct : firstCoefficient ≠ secondCoefficient := by
+  intro h
+  have hc := congrArg (fun m : extension ⟶ A => (biprod.inl : I ⟶ extension) ≫ m) h
+  have hzero : (0 : I ⟶ A) = boundaryChi := by
+    simpa [firstCoefficient, secondCoefficient, Category.assoc] using hc
+  exact boundaryChi_ne_zero hzero.symm
+
+private def firstKernelIn : I ⟶ kernel firstCoefficient :=
+  kernel.lift firstCoefficient biprod.inl (by simp [firstCoefficient])
+
+private def firstProjection : kernel firstCoefficient ⟶ I :=
+  kernel.ι firstCoefficient ≫ biprod.fst
+
+private def secondProjection : kernel secondCoefficient ⟶ I :=
+  kernel.ι secondCoefficient ≫ biprod.fst
+
+private def secondEndProjection : kernel secondCoefficient ⟶ A :=
+  kernel.ι secondCoefficient ≫ biprod.snd
+
+private def originalTransfer : kernel firstCoefficient ⟶ kernel secondCoefficient :=
+  kernelSectionTransfer firstCoefficient secondCoefficient commonSection secondSection
+
+private lemma firstKernelIn_projection : firstKernelIn ≫ firstProjection = 𝟙 I := by
+  dsimp only [firstKernelIn, firstProjection]
+  rw [← Category.assoc, kernel.lift_ι, biprod.inl_fst]
+
+private lemma originalTransfer_projection :
+    originalTransfer ≫ secondProjection = firstProjection := by
+  dsimp only [originalTransfer, secondProjection, firstProjection, commonSection]
+  rw [← Category.assoc, kernelSectionTransfer_ι, Preadditive.sub_comp,
+    Category.assoc, Category.assoc, biprod.inr_fst, comp_zero, sub_zero]
+
+private lemma originalTransfer_endProjection :
+    firstKernelIn ≫ originalTransfer ≫ secondEndProjection = -boundaryChi := by
+  dsimp only [originalTransfer, secondEndProjection, commonSection]
+  rw [kernelSectionTransfer_ι_assoc, Preadditive.sub_comp, Preadditive.comp_sub]
+  simp [firstKernelIn, firstCoefficient, secondCoefficient, Category.assoc]
+
+private abbrev singleChart : I.homology 0 ≅ Z := singleObjHomologySelfIso (.up ℤ) 0 Z
+private abbrev sourceZeroChart : I.X 0 ≅ Z := singleObjXSelf (.up ℤ) 0 Z
+
+private def originalSingleCycle : Z ⟶ I.cycles 0 :=
+  I.liftCycles sourceZeroChart.inv 1 ((ComplexShape.up ℤ).next_eq' rfl)
+    (by simp only [single_obj_d, comp_zero])
+
+private def originalFirstCycle : Z ⟶ (kernel firstCoefficient).cycles 0 :=
+  originalSingleCycle ≫ cyclesMap firstKernelIn 0
+
+private def originalSecondCycle : Z ⟶ (kernel secondCoefficient).cycles 0 :=
+  originalFirstCycle ≫ cyclesMap originalTransfer 0
+
+private def firstClass : (kernel firstCoefficient).homology 0 :=
+  (originalFirstCycle ≫ (kernel firstCoefficient).homologyπ 0).hom (1 : R)
+
+private def secondClass : (kernel secondCoefficient).homology 0 :=
+  (originalSecondCycle ≫ (kernel secondCoefficient).homologyπ 0).hom (1 : R)
+
+private def firstReaderHom : (kernel firstCoefficient).homology 0 ⟶ Z :=
+  homologyMap firstProjection 0 ≫ singleChart.hom
+
+private def secondReaderHom : (kernel secondCoefficient).homology 0 ⟶ Z :=
+  homologyMap secondProjection 0 ≫ singleChart.hom
+
+private def firstReader (x : (kernel firstCoefficient).homology 0) : R := firstReaderHom.hom x
+private def secondReader (x : (kernel secondCoefficient).homology 0) : R := secondReaderHom.hom x
+
+private lemma originalSingleCycle_read :
+    originalSingleCycle ≫ I.homologyπ 0 ≫ singleChart.hom = 𝟙 Z := by
+  dsimp only [originalSingleCycle]
+  rw [homologyπ_singleObjHomologySelfIso_hom, singleObjCyclesSelfIso_hom,
+    ← Category.assoc, liftCycles_i, Iso.inv_hom_id]
+
+private lemma firstClass_read : firstReader firstClass = 1 := by
+  have hm : originalFirstCycle ≫ (kernel firstCoefficient).homologyπ 0 ≫
+      homologyMap firstProjection 0 ≫ singleChart.hom = 𝟙 Z := by
+    dsimp only [originalFirstCycle]
+    rw [Category.assoc, ← homologyπ_naturality_assoc, ← homologyMap_comp_assoc,
+      firstKernelIn_projection, homologyMap_id, Category.id_comp]
+    exact originalSingleCycle_read
+  have hv := congrArg (fun m : Z ⟶ Z => m.hom (1 : R)) hm
+  change firstReader firstClass = 1 at hv
+  exact hv
+
+private lemma secondClass_eq : secondClass = (homologyMap originalTransfer 0).hom firstClass := by
+  have hm : originalSecondCycle ≫ (kernel secondCoefficient).homologyπ 0 =
+      originalFirstCycle ≫ (kernel firstCoefficient).homologyπ 0 ≫
+        homologyMap originalTransfer 0 := by
+    dsimp only [originalSecondCycle]
+    rw [Category.assoc, homologyπ_naturality]
+  have hv := congrArg (fun m : Z ⟶ (kernel secondCoefficient).homology 0 => m.hom (1 : R)) hm
+  change secondClass = (homologyMap originalTransfer 0).hom firstClass at hv
+  exact hv
+
+private lemma transfer_read (x : (kernel firstCoefficient).homology 0) :
+    secondReader ((homologyMap originalTransfer 0).hom x) = firstReader x := by
+  have hm : homologyMap originalTransfer 0 ≫ secondReaderHom = firstReaderHom := by
+    dsimp only [secondReaderHom, firstReaderHom]
+    rw [← homologyMap_comp_assoc, originalTransfer_projection]
+  have hv := congrArg (fun m : (kernel firstCoefficient).homology 0 ⟶ Z => m.hom x) hm
+  change secondReader ((homologyMap originalTransfer 0).hom x) = firstReader x at hv
+  exact hv
+
+private lemma secondClass_read : secondReader secondClass = 1 := by
+  rw [secondClass_eq, transfer_read, firstClass_read]
+
+private lemma secondClass_ne_zero : secondClass ≠ 0 := by
+  intro h
+  have hh := secondClass_read
+  rw [h] at hh
+  simp only [secondReader, map_zero] at hh
+  norm_num at hh
+
+private lemma originalTransfer_ne_zero : originalTransfer ≠ 0 := by
+  intro h
+  have hc := secondClass_eq
+  rw [h, homologyMap_zero] at hc
+  change secondClass = 0 at hc
+  exact secondClass_ne_zero hc
+
+private lemma originalTransfer_homology_isIso : IsIso (homologyMap originalTransfer 0) :=
+  isIso_homologyMap_kernelSectionTransfer firstCoefficient secondCoefficient
+    commonSection commonSection firstSection secondSection coefficientHomotopy 0
+
+private def originalSourceValue : I.X 0 := sourceZeroChart.inv.hom (1 : R)
+private def originalKernelValue : (kernel firstCoefficient).X 0 :=
+  (firstKernelIn.f 0).hom originalSourceValue
+private def transferredKernelValue : (kernel secondCoefficient).X 0 :=
+  (originalTransfer.f 0).hom originalKernelValue
+private def endCorrectionReader (x : (kernel secondCoefficient).X 0) : R :=
+  read0 ((secondEndProjection.f 0).hom x)
+
+private lemma boundaryChi_read0 : read0 ((boundaryChi.f 0).hom originalSourceValue) = 1 := by
+  have hc := congrArg read0 point_lower_differential
+  rw [← boundaryChi_ofHom] at hc
+  rw [singleSourceTermLinearEquiv_apply, singleSourceTermIntLinearEquiv_apply, ofHom_v] at hc
+  change read0 ((boundaryChi.f 0).hom originalSourceValue) = read0 diagonalUnit at hc
+  rw [diagonalUnit_read0] at hc
+  exact hc
+
+private lemma transferredKernelValue_end_read :
+    endCorrectionReader transferredKernelValue = -1 := by
+  have hc := congrArg (fun m : I ⟶ A => read0 ((m.f 0).hom originalSourceValue))
+    originalTransfer_endProjection
+  change endCorrectionReader transferredKernelValue =
+    read0 (-((boundaryChi.f 0).hom originalSourceValue)) at hc
+  rw [read0_neg, boundaryChi_read0] at hc
+  exact hc
+
+private lemma firstReader_smul (a : R) (x : (kernel firstCoefficient).homology 0) :
+    firstReader (a • x) = a * firstReader x := firstReaderHom.hom.map_smul a x
+
+example : firstCoefficient ≠ secondCoefficient := coefficients_distinct
+example : commonSection ≫ secondCoefficient = 𝟙 A := secondSection
+example : firstReader firstClass = 1 := firstClass_read
+example : secondReader secondClass = 1 := secondClass_read
+example : secondClass ≠ 0 := secondClass_ne_zero
+example : originalTransfer ≠ 0 := originalTransfer_ne_zero
+example : IsIso (homologyMap originalTransfer 0) := originalTransfer_homology_isIso
+example : endCorrectionReader transferredKernelValue = -1 := transferredKernelValue_end_read
+
+example : firstReader ((5 : R) • firstClass) = 5 := by
+  rw [firstReader_smul, firstClass_read, mul_one]
+
+example : secondReader ((homologyMap originalTransfer 0).hom ((5 : R) • firstClass)) = 5 := by
+  rw [transfer_read, firstReader_smul, firstClass_read, mul_one]
+
+example : (5 : R) • firstClass ≠ 0 := by
+  intro h
+  have hh : firstReader ((5 : R) • firstClass) = 5 := by
+    rw [firstReader_smul, firstClass_read, mul_one]
+  rw [h] at hh
+  simp only [firstReader, map_zero] at hh
+  norm_num at hh
+
+example : secondReader ((homologyMap originalTransfer 0).hom
+    ((5 : R) • ((5 : R) • firstClass))) = 0 := by
+  rw [transfer_read, firstReader_smul, firstReader_smul, firstClass_read]
   norm_num
 
 end MathlibExtTest.SingleSourceEndOddSignCoefficients
