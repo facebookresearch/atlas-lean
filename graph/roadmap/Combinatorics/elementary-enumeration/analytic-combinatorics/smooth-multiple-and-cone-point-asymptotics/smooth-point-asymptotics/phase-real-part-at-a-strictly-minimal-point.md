@@ -1,11 +1,12 @@
 # Real part of the phase at a strictly minimal point
 
-Let $F=P/Q$ be a ratio of coprime polynomials with a fixed convergent Laurent expansion, let $u$ be a direction with $u_d\ne0$, and let $w\in(\mathbb C^*)^d$ be a smooth, strictly minimal, nondegenerate [contributing point](contributing-smooth-minimal-points.md) in direction $u$ with $\partial_dQ(w)\ne0$. Let $\phi_{w,u}$ be the normalized [implicit angular phase](implicit-angular-phase.md) at $w$ and $\sigma=\operatorname{sgn}(u_d)$. Then on a small enough neighbourhood $N'$ of $0$ in $\mathbb R^{d-1}$, the real part of $\sigma\phi_{w,u}$ has a strict minimum at $0$: $\operatorname{Re}\bigl(\sigma\phi_{w,u}(\theta)\bigr)>\operatorname{Re}\bigl(\sigma\phi_{w,u}(0)\bigr)=0$ for $\theta\in N'\setminus\{0\}$.
+Let $F=P/Q$ be a ratio of coprime polynomials in $d\ge2$ variables with $Q$ square-free and a fixed convergent Laurent expansion, let $u$ be a real direction of $\ell^1$ norm one with $u_d\ne0$, and let $w\in(\mathbb C^*)^d$ be a smooth, strictly [minimal](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/minimal-point-of-a-laurent-expansion.md), [nondegenerate](nondegeneracy-of-a-smooth-critical-point.md) [contributing point](contributing-smooth-minimal-points.md) in direction $u$ with $\partial_dQ(w)\ne0$. Let $\phi_{w,u}$ be the normalized [implicit angular phase](implicit-angular-phase.md) at $w$ and $\sigma=\operatorname{sgn}(u_d)$. Then on a small enough neighbourhood $N'$ of $0$ in $\mathbb R^{d-1}$, the real part of $\sigma\phi_{w,u}$ has a strict minimum at $0$: $\operatorname{Re}\bigl(\sigma\phi_{w,u}(\theta)\bigr)>\operatorname{Re}\bigl(\sigma\phi_{w,u}(0)\bigr)=0$ for $\theta\in N'\setminus\{0\}$.
 
 ## Depends on
 
 - [Minimal points of a Laurent expansion](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/minimal-point-of-a-laurent-expansion.md)
 - [Contributing smooth minimal points](contributing-smooth-minimal-points.md)
+- [Nondegeneracy of a smooth critical point](nondegeneracy-of-a-smooth-critical-point.md)
 - [Implicit angular phase](implicit-angular-phase.md)
 
 ## Proof depends on
