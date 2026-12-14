@@ -6,7 +6,7 @@ $$\lim_{x \to \infty} x^{\alpha}\, \mathbb{P}(X_1 \ge x) = C .$$
 
 **Theorem.** As $N \to \infty$:
 
-1. if $\alpha \ge 2$, then for all times $0 \le t_0 \le \cdots \le t_k$ the finite-dimensional distributions of $\xi^{n,N}$ at the generations $\lfloor t_i / c_N \rfloor$ converge to those of [Kingman's $n$-coalescent](../kingman-limit-of-cannings-models/kingman-fdd.md), started from singletons, at the times $t_i$;
+1. if $\alpha \ge 2$, then for all times $0 \le t_0 \le \cdots \le t_k$ the [finite-dimensional distributions](../kingman-limit-of-cannings-models/chain-fdd.md) of $\xi^{n,N}$ at the generations $\lfloor t_i / c_N \rfloor$ converge to those of [Kingman's $n$-coalescent](../kingman-limit-of-cannings-models/kingman-fdd.md), started from singletons, at the times $t_i$;
 2. if $1 \le \alpha < 2$, then with the same observation times and singleton initial state, the finite-dimensional distributions converge to those of the Beta$(2-\alpha, \alpha)$-coalescent, the [$\Lambda$-coalescent](../../coalescents/lambda-fdd.md) with $\Lambda(dx) = B(2-\alpha,\alpha)^{-1} x^{1-\alpha}(1-x)^{\alpha-1}\,dx$ on $[0,1]$;
 3. if $0 < \alpha < 1$, then, with time measured in generations, for all generations $m_0 \le \cdots \le m_k$ the finite-dimensional distributions of $\xi^{n,N}$ at the generations $m_i$ converge to those of the discrete-time [Poisson–Dirichlet$(\alpha, 0)$-coalescent](transition-matrix.md), started from singletons, at the same generations. Its linked transition law allows simultaneous multiple mergers: from $b\ge1$ blocks, a given collision of $r$ groups of sizes $k_1, \dots, k_r \ge 2$ with $s = b - \sum_i k_i$ untouched blocks has probability
 
