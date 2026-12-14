@@ -13,6 +13,8 @@ public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.Analysis.Normed.Operator.Compact.FiniteDimension
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Normed.Lp.lpHolder
+import MathlibExt.Analysis.Normed.Operator.Compact.FiniteRange
 
 /-!
 # Approximating operators on real ℓ¹ by approximating their columns
@@ -62,21 +64,11 @@ private lemma error_test (T S : ℓ¹(ι, ℝ) →L[ℝ] E) {r : ℝ} (hr : 0 �
 
 private lemma synth [CompleteSpace E] (v : ι → E) (C : ℝ) (bnd : ∀ i, ‖v i‖ ≤ C) :
     ∃ S : ℓ¹(ι, ℝ) →L[ℝ] E, ∀ i, S (unit i) = v i := by
-  have bound (x : ℓ¹(ι, ℝ)) (i : ι) : ‖x i • v i‖ ≤ C * ‖x i‖ := by
-    rw [norm_smul, mul_comm C]; gcongr; exact bnd i
-  have summ (x : ℓ¹(ι, ℝ)) : Summable fun i ↦ x i • v i :=
-    ((terms x).summable.mul_left C).of_norm_bounded (bound x)
-  let M : ℓ¹(ι, ℝ) →ₗ[ℝ] E :=
-    { toFun := fun x ↦ ∑' i, x i • v i
-      map_add' := by
-        intro x y; rw [← (summ x).tsum_add (summ y)]; apply tsum_congr; intro i
-        change (x i + y i) • v i = _; rw [add_smul]
-      map_smul' := by
-        intro a x; rw [← (summ x).tsum_const_smul]; apply tsum_congr; intro i
-        change (a * x i) • v i = a • x i • v i; rw [mul_smul] }
-  let S := M.mkContinuous C fun x ↦ (summ x).hasSum.norm_le_of_bounded ((terms x).mul_left C)
-    (bound x)
-  refine ⟨S, fun i ↦ ?_⟩
+  let F (i : ι) := ContinuousLinearMap.toSpanSingleton ℝ (v i)
+  have hF (i : ι) : ‖F i‖ ≤ max 0 C := by
+    simpa only [F, ContinuousLinearMap.norm_toSpanSingleton] using (bnd i).trans (le_max_right 0 C)
+  let M : ℓ¹(ι, ℝ) →L[ℝ] ℓ¹(ι, E) := lp.mapCLM 1 F (le_max_left 0 C) hF
+  refine ⟨(lp.tsumCLM ℝ ι E).comp M, fun i ↦ ?_⟩
   change ∑' j, unit i j • v j = v i
   rw [tsum_eq_single i (fun j hj ↦ by simp [unit, hj])]; simp [unit]
 
@@ -125,14 +117,6 @@ theorem rank_budget_iff (T : ℓ¹(ι, ℝ) →L[ℝ] E) (k : ℕ) {r : ℝ} (hr
       (error_test T S hr).mpr fun i ↦ ?_⟩
     change dist (T (unit i)) (A (unit i) : E) ≤ r; rw [hA]; exact close i
 
-omit [DecidableEq ι] in
-private lemma compact_of_finite_range (T : ℓ¹(ι, ℝ) →L[ℝ] E)
-    [FiniteDimensional ℝ (LinearMap.range T.toLinearMap)] : IsCompactOperator T := by
-  let W := LinearMap.range T.toLinearMap
-  let A := T.codRestrict W T.toLinearMap.mem_range_self
-  have h := (isCompactOperator_id_iff_finiteDimensional (𝕜 := ℝ) (E := W)).mpr inferInstance
-  exact (h.comp_clm A).clm_comp W.subtypeL
-
 private lemma compact_from_columns [CompleteSpace E] (T : ℓ¹(ι, ℝ) →L[ℝ] E)
     {K : Set E} (hc : IsCompact K) (hk : ∀ i, T (unit i) ∈ K) : IsCompactOperator T := by
   have closed := isClosed_setOfPred_isCompactOperator (𝕜₁ := ℝ) (𝕜₂ := ℝ)
@@ -147,8 +131,8 @@ private lemma compact_from_columns [CompleteSpace E] (T : ℓ¹(ι, ℝ) →L[�
     ⟨W, inferInstance, le_rfl, fun i ↦ by
       obtain ⟨c, hc, hit⟩ := mem_iUnion₂.mp (net (hk i))
       exact (infDist_le_dist_of_mem (Submodule.subset_span hc)).trans (mem_ball.mp hit).le⟩
-  let := small
-  exact ⟨S, compact_of_finite_range S, by rw [dist_eq_norm]; linarith⟩
+  have hfin : S.toLinearMap.HasFiniteRange := (Submodule.fg_iff_finiteDimensional _).mpr small
+  exact ⟨S, hfin.isCompactOperator, by rw [dist_eq_norm]; linarith⟩
 
 /-- **Compact approximation at a closed tolerance is detected on the columns of ℓ¹.**
 Let $T:\ell^1(I)\to E$ be continuous and real-linear, with $E$ a real Banach space, and let
