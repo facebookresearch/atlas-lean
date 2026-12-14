@@ -28,9 +28,8 @@ formula `MetaMathlibExt.lattice_discriminant_eq_eta_product` with Mathlib's cusp
 
 * [J. S. Milne, *Elliptic Curves* (Chapter V, §3, Proposition 3.5 and (3.1b),
   p. 191)][milne2021elliptic].
-* P. Deligne, "Preuve des conjectures de Tate et de Shafarevitch [d'après G. Faltings]",
-  Séminaire Bourbaki, exposé 616 (1983/84), Astérisque 121–122 (1985), 25–41,
-  <http://www.numdam.org/item/SB_1983-1984__26__25_0/>: Remarque 1.5, p. 28.
+* [P. Deligne, *Preuve des conjectures de Tate et de Shafarevitch [d'après G. Faltings]*
+  (Remarque 1.5, p. 28)][deligne1985preuve].
 -/
 
 @[expose] public section
@@ -66,8 +65,8 @@ Then for all integers `a, b, c, d` with `a d - b c = 1`,
 Sources: [J. S. Milne, *Elliptic Curves* (Chapter V, §3, Proposition 3.5,
 p. 191)][milne2021elliptic]:
 `Δ = g₄³ - 27 g₆²` is a cusp form of weight 12 for `Γ₀(1)`, with the transformation law (3.1b),
-p. 191; P. Deligne, Séminaire Bourbaki, exposé 616, Astérisque 121–122 (1985),
-<http://www.numdam.org/item/SB_1983-1984__26__25_0/>, Remarque 1.5, p. 28: the function
+p. 191; [P. Deligne, *Preuve des conjectures de Tate et de Shafarevitch* (Remarque 1.5,
+p. 28)][deligne1985preuve]: the function
 `4π y |q^{1/12} ∏ (1 - qⁿ)²|²`, `y = Im(τ)`, is invariant under `SL(2, ℤ)`. -/
 theorem discriminant_im_pow_six_invariant (τ : ℍ) (a b c d : ℤ) (h : a * d - b * c = 1) :
     let Δ : ℂ → ℂ := fun z ↦
