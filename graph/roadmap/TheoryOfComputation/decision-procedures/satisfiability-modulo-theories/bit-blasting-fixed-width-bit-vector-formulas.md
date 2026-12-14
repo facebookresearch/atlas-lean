@@ -1,6 +1,6 @@
 # Bit-blasting fixed-width bit-vector formulas
 
-Fix a width $w \ge 1$. Translate a quantifier-free bit-vector formula, over terms built from variables, constants, $+$ and bitwise $\wedge$, $\vee$, $\neg$, with equality and unsigned $<$, all interpreted on $\{0,1\}^w$ with arithmetic modulo $2^w$, by representing each term by $w$ propositional variables, addition by a ripple-carry adder circuit, comparison by a comparator circuit, and then converting the circuit to CNF by the Tseitin transformation, with distinct atoms of the circuit given distinct propositional variables. The resulting CNF is satisfiable if and only if the bit-vector formula holds under some assignment of $w$-bit values to its variables.
+Fix a width $w \ge 1$. Translate a [quantifier-free bit-vector formula](bvformula.md), over terms built from variables, constants, $+$ and bitwise $\wedge$, $\vee$, $\neg$, with equality and unsigned $<$, all interpreted on $\{0,1\}^w$ with arithmetic modulo $2^w$, by representing each term by $w$ propositional variables, addition by a ripple-carry adder circuit, comparison by a comparator circuit, and then converting the circuit to CNF by the Tseitin transformation, with distinct atoms of the circuit given distinct propositional variables. The resulting CNF is satisfiable if and only if the bit-vector formula holds under some assignment of $w$-bit values to its variables.
 
 ## Related topics
 
