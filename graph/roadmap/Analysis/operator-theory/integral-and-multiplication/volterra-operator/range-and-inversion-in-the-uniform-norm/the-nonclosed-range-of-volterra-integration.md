@@ -22,12 +22,10 @@ Here the derivative is one-sided at the ends. This subspace is not closed in $X$
 - [The clamped extension is continuous](../volterra-extend-continuous.md)
 - [The clamped extension agrees with the original function on the unit interval](../volterra-extend-apply-of-mem.md)
 - [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [The Volterra operator has norm at most one](../norm-volterra-operator-le-one.md)
 - [Cosine inputs preclude a lower norm bound](cosine-inputs-preclude-a-lower-norm-bound.md)
+- [A lower norm bound for injective maps with closed range](a-lower-norm-bound-for-injective-maps-with-closed-range.md)
 - [Bounded inverse theorem](../../../bounded-operators/bounded-inverse-theorem.md)
-
-## Expansion
-
-Attach the closed-range criterion for injective bounded maps in Proposition 5.30, applied to the primitive (whose derivative recovers its input) and the cosine sequence of Example 5.31, p. 105.
 
 ## Sources
 
