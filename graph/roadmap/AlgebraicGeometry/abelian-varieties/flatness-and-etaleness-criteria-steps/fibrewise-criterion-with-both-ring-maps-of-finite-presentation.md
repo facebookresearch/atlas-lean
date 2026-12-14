@@ -1,10 +1,16 @@
 # Fibrewise criterion with both ring maps essentially of finite presentation
 
-Let $R \to S \to S'$ be local homomorphisms of local rings, let $\mathfrak m$ be the maximal ideal
+Let $R \to S \to S'$ be [local homomorphisms](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md), let $\mathfrak m$ be the maximal ideal
 of $R$, and let $M$ be an $S'$-module. Assume that both $R \to S$ and $R \to S'$ are essentially
-of finite presentation, that $M$ is a nonzero $S'$-module of finite presentation, that
+of finite presentation, that $M$ is a nonzero $S'$-module of [finite presentation](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md), that
 $M/\mathfrak mM$ is flat over $S/\mathfrak mS$, and that $M$ is flat over $R$. Then $S$ is flat
 over $R$ and $M$ is flat over $S$.
+
+## Depends on
+
+- [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
+- [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md), for local homomorphisms
+- [Finite presentation of a module](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
 
 ## Proof depends on
 

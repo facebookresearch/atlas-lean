@@ -1,6 +1,6 @@
 # Absolute Noetherian approximation of local ring maps
 
-Let $R \to S$ be a local homomorphism of local rings, and assume that $S$ is essentially of finite
+Let $R \to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md), and assume that $S$ is essentially of finite
 presentation over $R$. There exist a directed set $(\Lambda, \leq)$ and a directed system of local
 homomorphisms $R_\lambda \to S_\lambda$ of local rings, indexed by $\lambda \in \Lambda$, whose
 transition maps $R_\lambda \to R_\mu$ and $S_\lambda \to S_\mu$ for $\lambda \leq \mu$ are local
@@ -15,7 +15,13 @@ homomorphisms, with the following properties:
    S_\lambda \otimes_{R_\lambda} R_\mu \longrightarrow S_\mu
    $$
 
-   presents $S_\mu$ as the localization of $S_\lambda \otimes_{R_\lambda} R_\mu$ at a prime ideal.
+   presents $S_\mu$ as the [localization](../../../Algebra/modules/module-localization.md) of $S_\lambda \otimes_{R_\lambda} R_\mu$ at a prime ideal.
+
+## Depends on
+
+- [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
+- [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md), for local homomorphisms
+- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md), for localization at a prime ideal
 
 ## Proof depends on
 

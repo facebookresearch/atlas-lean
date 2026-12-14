@@ -1,7 +1,7 @@
 # Noetherian approximation of finitely presented modules
 
-Let $R \to S$ be a local homomorphism of local rings. Assume that $S$ is essentially of finite
-presentation over $R$, and let $M$ be a finitely presented $S$-module. There exist a directed set
+Let $R \to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md). Assume that $S$ is essentially of finite
+presentation over $R$, and let $M$ be a [finitely presented](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md) $S$-module. There exist a directed set
 $(\Lambda, \leq)$ and a directed system of local homomorphisms $R_\lambda \to S_\lambda$ of local
 rings together with $S_\lambda$-modules $M_\lambda$, with the following properties:
 
@@ -16,7 +16,7 @@ rings together with $S_\lambda$-modules $M_\lambda$, with the following properti
    S_\lambda \otimes_{R_\lambda} R_\mu \longrightarrow S_\mu
    $$
 
-   presents $S_\mu$ as the localization of $S_\lambda \otimes_{R_\lambda} R_\mu$ at a prime ideal.
+   presents $S_\mu$ as the [localization](../../../Algebra/modules/module-localization.md) of $S_\lambda \otimes_{R_\lambda} R_\mu$ at a prime ideal.
 6. For each $\lambda \leq \mu$, the map
 
    $$
@@ -24,6 +24,13 @@ rings together with $S_\lambda$-modules $M_\lambda$, with the following properti
    $$
 
    is an isomorphism.
+
+## Depends on
+
+- [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
+- [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md), for local homomorphisms
+- [Finite presentation of a module](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
+- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md), for localization at a prime ideal
 
 ## Proof depends on
 

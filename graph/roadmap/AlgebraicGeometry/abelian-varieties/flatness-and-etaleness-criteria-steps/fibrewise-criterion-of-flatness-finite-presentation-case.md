@@ -38,11 +38,6 @@ Expand the steps of the proof of The Stacks project, Algebra, Lemma 10.128.9, Ta
 - Apply the [criterion with both ring maps essentially of finite presentation](fibrewise-criterion-with-both-ring-maps-of-finite-presentation.md)
   to $R \to S \to S'$ and $M$.
 
-The approximation inputs are [absolute Noetherian approximation of local ring maps](absolute-noetherian-approximation-of-local-ring-maps.md)
-and [descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md).
-The [module approximation](noetherian-approximation-of-finitely-presented-modules.md) is linked in those expansions; the injectivity
-criterion Tag 00ME remains a step named in the expansions of those inputs.
-
 ## Sources
 
 - The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit
