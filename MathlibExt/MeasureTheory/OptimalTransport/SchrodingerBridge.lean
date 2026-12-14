@@ -25,6 +25,12 @@ map and law, the values of the two problems, and I-projections. That the static 
 finite value has exactly one minimizer, the I-projection of `R₀₁` on the couplings, is the target
 statement `existsUnique_isIProjection_of_staticValue_lt_top`.
 
+## Implementation notes
+
+* The reference path measure `R` is meant to be a probability measure, as on the page. Léonard
+  allows any σ-finite `R`; for measures that are not probability measures, Mathlib's `klDiv`
+  adds a mass correction and differs from his relative entropy `H`.
+
 Source: C. Léonard, “A survey of the Schrödinger problem and some of its connections with
 optimal transport”, Discrete and Continuous Dynamical Systems 34(4):1533–1574 (2014),
 https://doi.org/10.3934/dcds.2014.34.1533, §2.1, p. 1539, and §2.4, Definitions 2.1 and 2.2,
@@ -88,14 +94,14 @@ noncomputable def staticValue (μ₀ μ₁ : Measure E) (ρ : Measure (E × E)) 
   ⨅ π ∈ Couplings μ₀ μ₁, klDiv π ρ
 
 /-- **I-projection.**
-A measure `π ∈ S` is an I-projection of `ν` on `S` when its relative entropy with respect to `ν`
-is the least over `S`: `klDiv π ν = ⨅ ρ ∈ S, klDiv ρ ν`.
+A measure `π ∈ S` with finite relative entropy with respect to `ν` is an I-projection of `ν` on
+`S` when that relative entropy is the least over `S`: `klDiv π ν = ⨅ ρ ∈ S, klDiv ρ ν`.
 
 Source: I. Csiszár, “I-divergence geometry of probability distributions and minimization
 problems”, Annals of Probability 3(1):146–158 (1975), https://doi.org/10.1214/aop/1176996454,
 (1.5), p. 147. -/
 def IsIProjection {α : Type*} [MeasurableSpace α] (S : Set (Measure α)) (ν π : Measure α) :
     Prop :=
-  π ∈ S ∧ klDiv π ν = ⨅ ρ ∈ S, klDiv ρ ν
+  π ∈ S ∧ klDiv π ν < ∞ ∧ klDiv π ν = ⨅ ρ ∈ S, klDiv ρ ν
 
 end MathlibExt.MeasureTheory.OptimalTransport.SchrodingerBridge
