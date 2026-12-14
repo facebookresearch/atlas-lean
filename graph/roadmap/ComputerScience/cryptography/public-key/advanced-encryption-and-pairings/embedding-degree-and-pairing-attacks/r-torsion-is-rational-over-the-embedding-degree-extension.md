@@ -8,7 +8,7 @@ $$
 E[r]\subseteq E(\mathbb{F}_{q^k}) \iff r\mid q^k-1 .
 $$
 
-Here $E[r]$ is the group of points of $E$ over an algebraic closure of $\mathbb{F}_q$ killed by $r$. In particular the least $k$ with $E[r]\subseteq E(\mathbb{F}_{q^k})$ is the [embedding degree](embedding-degree.md) $k(q,r)$, and then $E[r]$ is the direct sum of the [kernels](../../../../../GroupTheory/group-basics/group-homomorphism-kernel.md) $E[r]\cap\ker(\pi-1)=E(\mathbb{F}_q)[r]$ and $E[r]\cap\ker(\pi-q)$ of the [Frobenius endomorphism $\pi$ on $E[r]$](../../../../../AlgebraicGeometry/elliptic-curves/point-counts-and-frobenius-traces/trace-and-determinant-of-frobenius-on-torsion.md) shifted by $1$ and by $q$, each cyclic of order $r$.
+Here $E[r]$ is the group of points of $E$ over an algebraic closure of $\mathbb{F}_q$ killed by $r$. In particular the least $k$ with $E[r]\subseteq E(\mathbb{F}_{q^k})$ is the [embedding degree](embedding-degree.md) $k(q,r)$, and then $E[r]$ is the direct sum of the [kernels](../../../../../GroupTheory/group-basics/group-homomorphism-kernel.md) $E[r]\cap\ker(\pi-1)=E(\mathbb{F}_q)[r]$ and $E[r]\cap\ker(\pi-q)$ of the $q$-power Frobenius endomorphism $\pi(x:y:z)=(x^q:y^q:z^q)$, acting on $E[r]$, shifted by $1$ and by $q$, each cyclic of order $r$.
 
 The hypothesis $r\nmid q-1$ cannot be dropped: when $r\mid q-1$ the embedding degree is $1$, while $E[r]\subseteq E(\mathbb{F}_q)$ requires $E(\mathbb{F}_q)$ to contain a subgroup isomorphic to $(\mathbb{Z}/r\mathbb{Z})^2$.
 
