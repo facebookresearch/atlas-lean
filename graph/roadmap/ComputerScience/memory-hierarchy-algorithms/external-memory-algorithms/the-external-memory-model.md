@@ -1,10 +1,22 @@
 # The external-memory model
 
-The external-memory (I/O) model of Aggarwal and Vitter, in its single-disk form, has parameters $N$ (the number of records), $M$ (the number of records that fit in internal memory) and $B$ (the number of records transferred in one block), with $1 \le B \le M < N$. Internal memory and disk together form an array of at least $M + N$ record locations, $M$ of them internal. An I/O transfers at most $B$ records between internal memory and a contiguous segment of $B$ locations on the disk; records are indivisible. The cost of an algorithm is the number of I/Os it performs, internal computation being free. In this model the average-case and worst-case number of I/Os required to sort $N$ records is
+The external-memory (I/O) model of Aggarwal and Vitter, in its single-disk form, counts the block transfers between a small internal memory and a disk; internal computation is free. A *configuration* consists of natural numbers $N$ (the number of records of the file), $M$ (the number of internal memory slots) and $B$ (the width of a transfer window) with $0 < B \le M < N$. Records are opaque, indivisible values.
 
-$$\Theta\Bigl(\frac{N}{B} \cdot \frac{\log(1 + N/B)}{\log(1 + M/B)}\Bigr),$$
+**Stores.** The stores consist of $M$ internal slots, indexed $0, \dots, M - 1$, and disk slots at the addresses $0, 1, 2, \dots$, with no bound on the disk; each slot is empty or holds one record.
 
-where, for the lower bound, the comparison model is used only when $B \log(1 + M/B) = o(\log(1 + N/B))$.
+**Windows.** A transfer window consists of a base address $b \in \mathbb N$ and a number $k$ of lanes; lane $i$ pairs an offset $o_i < B$, standing for the disk address $b + o_i$, with an internal slot $r_i$, distinct lanes having distinct offsets and distinct internal slots. Thus a window uses at most $B$ consecutive disk addresses, need not be aligned to a multiple of $B$, and may use fewer than $B$ offsets, in any order; $k = 0$ is allowed.
+
+**Steps.** From stores $s$, one step leads to stores $t$ as follows.
+
+- An *internal step* leaves the disk unchanged, and every record in an internal slot of $t$ was already in some internal slot of $s$: it may discard, rearrange or duplicate resident records, but cannot create one.
+- An *input* through a window, erasing or not: for each lane $i$, internal slot $r_i$ of $t$ receives the content of disk address $b + o_i$ of $s$, and that disk slot is emptied if erasing and unchanged otherwise; all other slots of both stores are unchanged.
+- An *output* through a window, erasing or not: for each lane $i$, disk address $b + o_i$ of $t$ receives the content of internal slot $r_i$ of $s$, and that internal slot is emptied if erasing and unchanged otherwise; all other slots of both stores are unchanged.
+
+**Runs and cost.** A *run with $n$ I/Os* from stores $s$ to stores $t$ is a finite sequence of steps leading from $s$ to $t$ in which exactly $n$ steps are inputs or outputs; internal steps are not counted. The cost of a computation is its number of I/Os.
+
+## Related topics
+
+- [I/O complexity of sorting indivisible records on one disk](sorting-io-bounds.md)
 
 ## Sources
 
