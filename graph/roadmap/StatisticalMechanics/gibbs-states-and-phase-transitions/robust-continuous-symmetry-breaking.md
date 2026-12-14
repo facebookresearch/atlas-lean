@@ -6,7 +6,7 @@ This page records an open problem: a research direction, not a theorem.
 
 The cases are those the same note lists before the problem: long-range order at low positive temperature for the classical Heisenberg model in dimension $D > 2$, proved by Fröhlich, Simon and Spencer ([their theorem](../continuous-spin-and-continuum-models/mermin-wagner-and-continuous-spins/frohlich-simon-spencer-infrared-bound.md)); at positive temperature for the quantum Heisenberg antiferromagnet with large enough spin, proved by Dyson, Lieb and Simon ([their theorem](../quantum-statistical-mechanics/kms-states-and-quantum-lattice-models/dyson-lieb-simon-quantum-infrared-bound.md)); and in the ground state of the antiferromagnet, in two dimensions for spin $1$ or greater and in dimensions $D > 2$ for every spin greater than $0$ (the note's references [3] and [4]).
 
-For the classical spin $O(n)$ model with $n \ge 3$, long-range order with nearest-neighbour coupling constants that are not all equal but satisfy a lower bound $J_{i,j} \ge J > 0$ is not known, as Garban and Spencer note (see the status below).
+For the classical spin $O(n)$ model with $n \ge 3$, long-range order with nearest-neighbour coupling constants that are not all equal but satisfy a lower bound $J_{i,j} \ge J > 0$ was not known in 2022 (Garban and Spencer; see the status below).
 
 ## Depends on
 
