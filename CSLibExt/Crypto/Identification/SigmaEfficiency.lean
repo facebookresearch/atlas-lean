@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Computability.Machines.Turing.MultiTape.RandomTape
 public import CSLibExt.Crypto.Framework.Asymptotic
+public import CSLibExt.Crypto.Framework.Averaging
+public import CSLibExt.Crypto.Framework.TwoStageAdvantage
 public import CSLibExt.Crypto.Identification.Sigma
 public import CSLibExt.Crypto.SymmetricKey.PRG
 public import MathlibExt.Computability.Complexity
@@ -32,11 +34,14 @@ family. Every machine reads the security parameter in unary (`unary`).
   challenge; `δ = 0` is the exact case.
 * `ComputationalSpecialHVZK P R Admissible`: such a machine whose output is indistinguishable from
   the honest conversation by every admissible family of distinguishers, for every sequence of
-  statement–witness pairs and challenges. As in `Cslib.Crypto.Framework.AsymptoticallySecure`, the
-  class `Admissible` of distinguisher families is a parameter.
+  statements, witnesses and challenges, a pair outside the relation contributing no advantage. As
+  in `Cslib.Crypto.Framework.AsymptoticallySecure`, the class `Admissible` of distinguisher
+  families is a parameter.
 * `EfficientSpecialHVZK.computationalSpecialHVZK`: a negligible statistical error gives
   computational special HVZK for every class of distinguishers, since no distinguisher's
   advantage exceeds the statistical distance (`advantage_sampleGame_le`).
+* `EfficientSpecialSound.specialSound` and `EfficientSpecialHVZK.specialHVZK`: the efficient
+  notions give `SpecialSound` and, with error `0`, `SpecialHVZK` for each protocol of the family.
 
 ## References
 
@@ -94,12 +99,6 @@ def unary (n : ℕ) : List Bool := List.replicate n true
 noncomputable def sampleGame {Y R : Type*} (D : PRG.Distinguisher Y R) (μ : PMF Y) : PMF Bool :=
   μ.bind fun y => D.coins.map (D.guess y)
 
-theorem winProb_bind {R : Type*} (c : PMF R) (g : R → PMF Bool) :
-    winProb (c.bind g) = ∑' r, (c r).toReal * winProb (g r) := by
-  rw [winProb, PMF.bind_apply, ENNReal.tsum_toReal_eq fun r =>
-    ENNReal.mul_ne_top (PMF.apply_ne_top c r) (PMF.apply_ne_top (g r) true)]
-  simp only [ENNReal.toReal_mul, winProb]
-
 theorem advantage_sampleGame_le {Y R : Type*} (D : PRG.Distinguisher Y R) (μ ν : PMF Y) {δ : ℝ}
     (h : ∀ f : Y → Bool, advantage (μ.map f) (ν.map f) ≤ δ) :
     advantage (sampleGame D μ) (sampleGame D ν) ≤ δ := by
@@ -109,32 +108,30 @@ theorem advantage_sampleGame_le {Y R : Type*} (D : PRG.Distinguisher Y R) (μ ν
     simp [Function.comp_def]
   have hsum : Summable fun r => (D.coins r).toReal :=
     ENNReal.summable_toReal (by rw [PMF.tsum_coe]; exact ENNReal.one_ne_top)
-  have hsumδ : ∑' r, (D.coins r).toReal * δ = δ := by
-    rw [tsum_mul_right, ← ENNReal.tsum_toReal_eq (PMF.apply_ne_top D.coins), PMF.tsum_coe,
-      ENNReal.toReal_one, one_mul]
-  rw [advantage, hswap μ, hswap ν, winProb_bind, winProb_bind, ← hsumδ]
-  have hμ : Summable fun r => (D.coins r).toReal * winProb (μ.map fun y => D.guess y r) :=
-    hsum.of_nonneg_of_le (fun r => mul_nonneg ENNReal.toReal_nonneg (winProb_nonneg _))
-      fun r => mul_le_of_le_one_right ENNReal.toReal_nonneg (winProb_le_one _)
-  have hν : Summable fun r => (D.coins r).toReal * winProb (ν.map fun y => D.guess y r) :=
-    hsum.of_nonneg_of_le (fun r => mul_nonneg ENNReal.toReal_nonneg (winProb_nonneg _))
-      fun r => mul_le_of_le_one_right ENNReal.toReal_nonneg (winProb_le_one _)
-  rw [← hμ.tsum_sub hν]
-  have hterm : ∀ r, |(D.coins r).toReal * winProb (μ.map fun y => D.guess y r) -
-      (D.coins r).toReal * winProb (ν.map fun y => D.guess y r)| ≤ (D.coins r).toReal * δ := by
-    intro r
-    rw [← mul_sub, abs_mul, abs_of_nonneg ENNReal.toReal_nonneg]
-    exact mul_le_mul_of_nonneg_left (h fun y => D.guess y r) ENNReal.toReal_nonneg
-  have habs : Summable fun r => |(D.coins r).toReal * winProb (μ.map fun y => D.guess y r) -
-      (D.coins r).toReal * winProb (ν.map fun y => D.guess y r)| :=
-    (hsum.mul_right |δ|).of_nonneg_of_le (fun _ => abs_nonneg _) fun r =>
-      (hterm r).trans (mul_le_mul_of_nonneg_left (le_abs_self δ) ENNReal.toReal_nonneg)
-  have hnorm := norm_tsum_le_tsum_norm (f := fun r =>
-    (D.coins r).toReal * winProb (μ.map fun y => D.guess y r) -
-      (D.coins r).toReal * winProb (ν.map fun y => D.guess y r))
-    (by simpa only [Real.norm_eq_abs] using habs)
-  simp only [Real.norm_eq_abs] at hnorm
-  exact hnorm.trans (Summable.tsum_le_tsum hterm habs (hsum.mul_right δ))
+  rw [hswap μ, hswap ν]
+  refine (advantage_bind_le D.coins _ _).1.trans ?_
+  calc ∑' r, (D.coins r).toReal *
+        advantage (μ.map fun y => D.guess y r) (ν.map fun y => D.guess y r)
+      ≤ ∑' r, (D.coins r).toReal * δ :=
+        Summable.tsum_le_tsum (fun r => mul_le_mul_of_nonneg_left (h _) ENNReal.toReal_nonneg)
+          (hsum.of_nonneg_of_le (fun r => mul_nonneg ENNReal.toReal_nonneg (advantage_nonneg _ _))
+            fun r => mul_le_of_le_one_right ENNReal.toReal_nonneg (advantage_le_one _ _))
+          (hsum.mul_right δ)
+    _ = δ := by
+        rw [tsum_mul_right, ← ENNReal.tsum_toReal_eq (PMF.apply_ne_top D.coins), PMF.tsum_coe,
+          ENNReal.toReal_one, one_mul]
+
+theorem negligibleAdv_max_zero {δ : ℕ → ℝ} (hδ : NegligibleAdv δ) :
+    NegligibleAdv fun n => max (δ n) 0 := by
+  obtain ⟨e, he, hle⟩ := hδ
+  refine ⟨fun n => max (e n) 0, fun c => ?_, fun n => ?_⟩
+  · obtain ⟨N, hN⟩ := he c
+    refine ⟨max N 1, fun n hn => max_le (hN n (le_trans (le_max_left _ _) hn)) ?_⟩
+    have : (0 : ℚ) < n := by
+      exact_mod_cast lt_of_lt_of_le zero_lt_one (le_trans (le_max_right _ _) hn)
+    positivity
+  · push_cast
+    exact max_le_max (hle n) le_rfl
 
 section Family
 
@@ -155,12 +152,28 @@ Design of Witness Hiding Protocols* (§2)][cramer1994proofs], where a witness "c
 polynomial time" from the two conversations, the length of the statement being the parameter;
 [M. Fischlin, *Communication-Efficient Non-Interactive Proofs of Knowledge with Online
 Extractors* (Definition 1, p. 7, special soundness)][fischlin2005communication] allows a
-probabilistic polynomial-time extractor. The encoding of the input and the unary security
-parameter are derived here. -/
+probabilistic polynomial-time extractor, but it must succeed on every outcome of its coins, so
+fixing them gives a deterministic one; he requires extraction only for statements with a witness.
+The encoding of the input and the unary security parameter are derived here. -/
 def EfficientSpecialSound [∀ n, BitstringEncoding (W n)] : Prop :=
   ∃ f : List Bool → List Bool, IsPolyTime f ∧
     ∀ n x a e z e' z', e ≠ e' → (P n).verify x a e z = true → (P n).verify x a e' z' = true →
       ∃ w, bitDecode (f (bitEncode (unary n, x, a, e, z, e', z'))) = some w ∧ (P n).Rel x w
+
+/-- **Efficient special soundness gives special soundness.** If a family of Sigma protocols with
+bit-string encodings has efficient special soundness and its witness types are inhabited, then
+each protocol of the family is specially sound (`SpecialSound`), with the extractor that decodes
+the output of the polynomial-time function and returns a fixed witness when decoding fails.
+
+Source: derived here. -/
+theorem EfficientSpecialSound.specialSound [∀ n, BitstringEncoding (W n)]
+    [∀ n, Inhabited (W n)] (h : EfficientSpecialSound P) (n : ℕ) :
+    ∃ ext, (P n).SpecialSound ext := by
+  obtain ⟨f, -, hf⟩ := h
+  refine ⟨fun x a e z e' z' => (bitDecode (f (bitEncode (unary n, x, a, e, z, e', z')))).getD
+    default, fun x a e z e' z' he h₁ h₂ => ?_⟩
+  obtain ⟨w, hw, hR⟩ := hf n x a e z e' z' he h₁ h₂
+  simpa [hw] using hR
 
 variable [∀ n, Fintype (K n)] [∀ n, Nonempty (K n)]
 
@@ -187,28 +200,30 @@ def EfficientSpecialHVZK (δ : ℕ → ℝ) : Prop :=
       advantage ((((P n).challengeTranscript x w e).map bitEncode).map D)
         ((M.outputLaw h (bitEncode (unary n, x, e))).map D) ≤ δ n
 
+open scoped Classical in
 /-- **Computational special honest-verifier zero knowledge relative to `Admissible`** of a family
 `P n` of Sigma protocols with bit-string encodings: there is one probabilistic polynomial-time
-random-tape machine `M` such that for all sequences of statements `x n`, witnesses `w n` with
-`(x n, w n)` in the relation of `P n` and challenges `c n`, every admissible family of
-distinguishers `D n` on words has negligible advantage between the encoded honest conversation
-of `P n` with challenge `c n` and the output of `M` on the encoding of `n` in unary, `x n` and
-`c n`. The class `Admissible` of distinguisher families is a parameter, as in
-`AsymptoticallySecure`; the source's notion is the instance in which it is the class of
-probabilistic polynomial-time distinguishers.
+random-tape machine `M` such that for all sequences of statements `x n`, witnesses `w n` and
+challenges `c n`, every admissible family of distinguishers `D n` on words has negligible
+advantage, where the advantage at `n` is that between the encoded honest conversation of `P n`
+with challenge `c n` and the output of `M` on the encoding of `n` in unary, `x n` and `c n` when
+`(x n, w n)` is in the relation of `P n`, and `0` when it is not. The class `Admissible` of
+distinguisher families is a parameter, as in `AsymptoticallySecure`; the source's notion is the
+instance in which it is the class of probabilistic polynomial-time distinguishers.
 
 Source: [M. Fischlin, *Communication-Efficient Non-Interactive Proofs of Knowledge with Online
 Extractors* (Definition 1, p. 7, special zero-knowledge)][fischlin2005communication], whose
 probabilistic polynomial-time distinguisher `D = (D₀, D₁)` itself chooses the statement, the
-witness and the challenge; here they are fixed sequences, and a distinguisher family depends on
-`n`. -/
+witness and the challenge, the honest side being `⊥` when the pair is not in the relation;
+here they are fixed sequences, a pair outside the relation contributes no advantage, and a
+distinguisher family depends on `n`. -/
 def ComputationalSpecialHVZK (R : ℕ → Type*)
     (Admissible : ((n : ℕ) → PRG.Distinguisher (List Bool) (R n)) → Prop) : Prop :=
   ∃ (k s : ℕ) (M : RandomTapeTM k s) (h : M.IsPPT),
-    ∀ (x : (n : ℕ) → X n) (w : (n : ℕ) → W n) (e : (n : ℕ) → Ch n), (∀ n, (P n).Rel (x n) (w n)) →
-      AsymptoticallySecure (fun n D =>
+    ∀ (x : (n : ℕ) → X n) (w : (n : ℕ) → W n) (e : (n : ℕ) → Ch n),
+      AsymptoticallySecure (fun n D => if (P n).Rel (x n) (w n) then
         advantage (sampleGame D (((P n).challengeTranscript (x n) (w n) (e n)).map bitEncode))
-          (sampleGame D (M.outputLaw h (bitEncode (unary n, x n, e n))))) Admissible
+          (sampleGame D (M.outputLaw h (bitEncode (unary n, x n, e n)))) else 0) Admissible
 
 /-- **Negligible statistical error gives computational special HVZK.** If a family of Sigma
 protocols has efficient special honest-verifier zero knowledge with a negligible statistical
@@ -222,8 +237,42 @@ theorem EfficientSpecialHVZK.computationalSpecialHVZK {δ : ℕ → ℝ} (hδ : 
     (Admissible : ((n : ℕ) → PRG.Distinguisher (List Bool) (R n)) → Prop) :
     ComputationalSpecialHVZK P R Admissible := by
   obtain ⟨k, s, M, hM, hsim⟩ := h
-  exact ⟨k, s, M, hM, fun x w e hR D _ => hδ.mono fun n =>
-    advantage_sampleGame_le (D n) _ _ fun f => hsim n (x n) (w n) (hR n) (e n) f⟩
+  refine ⟨k, s, M, hM, fun x w e D _ => (negligibleAdv_max_zero hδ).mono fun n => ?_⟩
+  beta_reduce
+  split_ifs with hR
+  · exact (advantage_sampleGame_le (D n) _ _ fun f => hsim n (x n) (w n) hR (e n) f).trans
+      (le_max_left _ _)
+  · exact le_max_right _ _
+
+/-- **Exact efficient special HVZK gives special HVZK.** If a family of Sigma protocols with
+bit-string encodings has efficient special honest-verifier zero knowledge with error `0`, and its
+commitment and response types are inhabited, then for every security parameter `n`, decoding the
+output of the simulating machine, with a fixed value when decoding fails, is a perfect special
+honest-verifier zero-knowledge simulator for `P n` (`SpecialHVZK`).
+
+Source: derived here. -/
+theorem EfficientSpecialHVZK.specialHVZK [∀ n, Inhabited (Cm n)] [∀ n, Inhabited (Z n)]
+    (h : EfficientSpecialHVZK P 0) :
+    ∃ (k s : ℕ) (M : RandomTapeTM k s) (hM : M.IsPPT), ∀ n, (P n).SpecialHVZK fun x e =>
+      (M.outputLaw hM (bitEncode (unary n, x, e))).map fun l => (bitDecode l).getD default := by
+  obtain ⟨k, s, M, hM, H⟩ := h
+  refine ⟨k, s, M, hM, fun n x w hR e => ?_⟩
+  have heq : ((P n).challengeTranscript x w e).map bitEncode =
+      M.outputLaw hM (bitEncode (unary n, x, e)) := by
+    refine PMF.ext fun l => ?_
+    have hl := H n x w hR e fun y => decide (y = l)
+    generalize ((P n).challengeTranscript x w e).map bitEncode = μ at hl ⊢
+    generalize M.outputLaw hM (bitEncode (unary n, x, e)) = ν at hl ⊢
+    rw [Pi.zero_apply, advantage, abs_nonpos_iff, sub_eq_zero, winProb, winProb] at hl
+    simp only [PMF.map_apply] at hl
+    simp only [true_eq_decide_iff, tsum_ite_eq] at hl
+    exact (ENNReal.toReal_eq_toReal_iff' (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _)).mp hl
+  dsimp only
+  rw [← heq, PMF.map_comp]
+  conv_lhs => rw [← PMF.map_id ((P n).challengeTranscript x w e)]
+  congr 1
+  funext t
+  simp [bitDecode_bitEncode]
 
 end Family
 
