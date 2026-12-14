@@ -10,7 +10,7 @@ module
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.ClosestSquareSplit
 public meta import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.ClosestSquareSplit
 
-open SquareEdit
+open Cslib.Algorithms.Lean.SquareEdit
 #guard splitBill [1,2,1,2] 2 == 0
 #guard splitBill [1,2,1] 2 == 1
 #guard splitBill ([] : List Nat) 0 == 0

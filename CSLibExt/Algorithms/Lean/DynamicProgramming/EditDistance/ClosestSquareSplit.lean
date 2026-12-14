@@ -14,11 +14,14 @@ import Mathlib.Tactic
 /-! # Nearest tandem repeats in unit edit distance -/
 
 @[expose] public section
-namespace SquareEdit
-open Cslib.Algorithms.Lean Finset
+namespace Cslib.Algorithms.Lean.SquareEdit
+open Finset
 
-/-- **The split bill compares the prefix and suffix at a given input boundary.**
-Keeping a matched symbol is free; each insertion, deletion or substitution costs one.
+/-- **Split bill.** For a word $w$ and $k\in\mathbb{N}$, the split bill is the unit-cost edit
+distance computed by `editDistance` from the first $k$ letters of $w$ (all of $w$ when $k\ge|w|$)
+to the remaining letters. When the equality test on letters agrees with equality, this is the
+least number of insertions, deletions and substitutions turning the first part into the second,
+a kept matching symbol costing nothing.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §§1.1–1.2, words, length and concatenation, p. 2,
@@ -106,4 +109,4 @@ theorem nearest {A : Type*} [BEq A] [LawfulBEq A] (w : List A) :
     rw [hcut] at h; exact h.trans (tri.trans (by omega))
   exact ⟨le_antisymm (upper j) (lower _),lower⟩
 
-end SquareEdit
+end Cslib.Algorithms.Lean.SquareEdit
