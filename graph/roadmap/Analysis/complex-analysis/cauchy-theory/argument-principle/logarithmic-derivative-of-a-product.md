@@ -1,21 +1,19 @@
 # Logarithmic derivative of a product
 
-Let $f$ and $g$ be holomorphic on a region $U\subseteq\mathbb C$. At each $z\in U$ where neither factor vanishes, the logarithmic derivative of their product is the sum
+Let $f,g:\mathbb C\to\mathbb C$ and $z\in\mathbb C$, with $f(z)\neq0$ and
+$g(z)\neq0$, and let $f$ and $g$ be complex differentiable at $z$. Then the
+logarithmic derivative of the product $fg$ at $z$ is the sum of those of $f$
+and $g$:
 
 $$
 \frac{(fg)'(z)}{f(z)g(z)}=\frac{f'(z)}{f(z)}+\frac{g'(z)}{g(z)}.
 $$
 
-## Depends on
+## Remarks
 
-- [Logarithmic derivative of a complex function](complex-logarithmic-derivative.md)
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy here means complex differentiability at every point of $U$.
-- [Topological space](../../../../Topology/topological-spaces/topological-space.md): the region is open in $\mathbb C$.
-- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): the region is connected.
-
-## Expansion
-
-Attach the ordinary product rule for complex derivatives (Lebl, §2.2, Proposition 2.2.4(ii), p. 31).
+Mathlib proves `logDeriv_mul` for functions $\mathbb K\to\mathbb K'$ between
+nontrivially normed fields, with $\mathbb K'$ a normed $\mathbb K$-algebra; this
+page states the case $\mathbb K=\mathbb K'=\mathbb C$.
 
 ## Sources
 
