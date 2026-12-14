@@ -41,7 +41,6 @@ For the essential product $(V^a \cdot W)^{\mathrm{ess}}$ in alternative 2, the d
 
 ## Proof depends on
 
-- Breuillard–Green–Tao (2011, Section 3), the definitions of $O_M(1)$-generic points and essential products.
 - Breuillard–Green–Tao (2011), the ultrafilter-appendix proof cited for Lemma 3.12.
 - Breuillard–Green–Tao (2011, Section 3), the dimension lemma and its appendix proof establishing the existence of essential ranges.
 
