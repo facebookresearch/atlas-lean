@@ -16,12 +16,11 @@ The hypothesis $r\nmid q-1$ cannot be dropped: when $r\mid q-1$ the embedding de
 
 - [Embedding degree](embedding-degree.md)
 - [Kernel of a group homomorphism](../../../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
-- [Trace and determinant of Frobenius on the n-torsion](../../../../../AlgebraicGeometry/elliptic-curves/point-counts-and-frobenius-traces/trace-and-determinant-of-frobenius-on-torsion.md)
 
 ## Proof depends on
 
 - [Frobenius trace](../../../../../AlgebraicGeometry/elliptic-curves/point-counts-and-frobenius-traces/frobenius-trace.md)
-- [Trace and determinant of Frobenius on the n-torsion](../../../../../AlgebraicGeometry/elliptic-curves/point-counts-and-frobenius-traces/trace-and-determinant-of-frobenius-on-torsion.md)
+- [Trace and determinant of Frobenius on the $n$-torsion](../../../../../AlgebraicGeometry/elliptic-curves/point-counts-and-frobenius-traces/trace-and-determinant-of-frobenius-on-torsion.md)
 
 ## Sources
 

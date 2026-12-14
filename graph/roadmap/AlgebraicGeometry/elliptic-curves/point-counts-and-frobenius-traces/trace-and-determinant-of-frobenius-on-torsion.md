@@ -1,4 +1,4 @@
-# Trace and determinant of Frobenius on the n-torsion
+# Trace and determinant of Frobenius on the $n$-torsion
 
 On the $n$-torsion of an elliptic curve over $\mathbb{F}_q$, with $n$ prime to $q$, the Frobenius endomorphism acts with trace the Frobenius trace and determinant $q$ modulo $n$, so its characteristic polynomial is $x^2 - tx + q$ modulo $n$.
 
@@ -16,6 +16,20 @@ Hence the characteristic polynomial of $\pi_n$ is $x^2 - t x + q$ with coefficie
 
 - [Frobenius trace](frobenius-trace.md)
 - [Structure of the prime-power torsion of an elliptic curve](../isogenies-of-elliptic-curves/structure-of-prime-power-torsion.md)
+
+## Proof depends on
+
+- [Existence and uniqueness of the dual isogeny](../isogenies-of-elliptic-curves/dual-isogeny.md)
+- [Composition, sum and double-dual rules for dual isogenies](../isogenies-of-elliptic-curves/properties-of-the-dual-isogeny.md)
+- [The kernel of a nonzero isogeny has order its separable degree](../isogenies-of-elliptic-curves/kernel-order-equals-separable-degree.md)
+- [In positive characteristic, every nonzero isogeny is a separable isogeny after a power of Frobenius](../isogenies-of-elliptic-curves/frobenius-factorization-of-an-isogeny.md)
+
+## Expansion
+
+A good expansion adds a page for each pending prerequisite below.
+
+- Proof prerequisite: the sum of an inseparable and a separable isogeny is separable, so that $\pi - 1$ is separable and $\#E(\mathbb{F}_q) = \#\ker(\pi - 1) = \deg(\pi - 1)$ (Sutherland, Lecture 7, Lemma 7.1 and the proof of Theorem 7.3).
+- Proof prerequisite: the Weil pairing on $E[n]$, for the congruences at every $n$ prime to $q$ (Sutherland, Lecture 6, proof of Theorem 6.20, which proves them there only for odd $n \ge 2\sqrt{\deg\alpha} + 1$ prime to $\deg\alpha$ and defers the general case to the Weil pairing).
 
 ## Sources
 
