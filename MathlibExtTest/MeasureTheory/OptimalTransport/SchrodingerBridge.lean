@@ -28,11 +28,13 @@ open MathlibExt.MeasureTheory.OptimalTransport.SchrodingerBridge
 
 variable {E : Type*} [TopologicalSpace E] [MeasurableSpace E] [BorelSpace E]
 
+omit [TopologicalSpace E] [BorelSpace E] in
 private theorem staticValue_le (μ₀ μ₁ : Measure E) (ρ : Measure (E × E))
     {π : Measure (E × E)} (hπ : π ∈ Couplings μ₀ μ₁) :
     staticValue μ₀ μ₁ ρ ≤ klDiv π ρ :=
   iInf₂_le π hπ
 
+omit [BorelSpace E] in
 private theorem dynamicValue_le (μ₀ μ₁ : Measure E) (R : Measure C(I, E))
     {P : Measure C(I, E)}
     (hP : IsProbabilityMeasure P ∧ P.map (fun ω => ω 0) = μ₀ ∧ P.map (fun ω => ω 1) = μ₁) :
@@ -45,11 +47,12 @@ private theorem IsIProjection.klDiv_le {α : Type*} [MeasurableSpace α] {S : Se
   rw [hπ.2.2]
   exact iInf₂_le ρ hρ
 
+omit [TopologicalSpace E] [BorelSpace E] in
 private theorem staticValue_eq_zero_of_mem (μ₀ μ₁ : Measure E) {ρ : Measure (E × E)}
     (hρ : ρ ∈ Couplings μ₀ μ₁) :
     staticValue μ₀ μ₁ ρ = 0 := by
   have : IsProbabilityMeasure ρ := hρ.1
-  exact le_antisymm ((staticValue_le μ₀ μ₁ ρ hρ).trans_eq (klDiv_self ρ)) (zero_le _)
+  exact le_antisymm ((staticValue_le μ₀ μ₁ ρ hρ).trans_eq (klDiv_self ρ)) zero_le
 
 private theorem measurable_endpoints : Measurable (endpoints : C(I, E) → E × E) :=
   (ContinuousMap.measurable_eval (0 : I)).prodMk (ContinuousMap.measurable_eval (1 : I))
