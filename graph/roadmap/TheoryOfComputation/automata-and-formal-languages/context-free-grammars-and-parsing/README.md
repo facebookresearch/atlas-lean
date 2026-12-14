@@ -19,3 +19,5 @@ Context-free grammars, Chomsky and Greibach normal forms, ambiguity, parsing alg
 - [Deterministic context-free languages](deterministic-context-free-languages/README.md)
 - [LR(1) grammars](lr-1-grammars/README.md)
 - [Semantic LL(1) predictive parsing](semantic-ll-1-predictive-parsing/README.md)
+- [Deterministic pushdown equivalence](deterministic-pushdown-equivalence/README.md)
+- [Recognition complexity](recognition-complexity/README.md)

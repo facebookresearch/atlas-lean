@@ -17,3 +17,7 @@ Turing and many-one reducibility, Turing degrees and the jump, recursive isomorp
 - [Analytical hierarchy](analytical-hierarchy/README.md)
 - [The theory of the primitive recursive m-degrees of computable sets is hereditarily undecidable](the-theory-of-the-primitive-recursive-m-degrees.md)
 - [Weihrauch reducibility](weihrauch-reducibility/README.md)
+- [Hyperarithmetical theory](hyperarithmetical-theory/README.md)
+- [Numberings and effective operations](numberings-and-effective-operations/README.md)
+- [Priority method and c.e. degrees](priority-method-and-c-e-degrees/README.md)
+- [Structure of the Turing degrees](structure-of-the-turing-degrees/README.md)

@@ -10,3 +10,5 @@
 
 - [No deterministic Büchi automaton accepts "eventually always 0"](not-exists-da-buchi-eventually-zero.md)
 - [Nondeterministic Büchi automata are strictly more expressive than deterministic ones](nondeterministic-buchi-strictly-more-exp.md)
+- [Landweber's characterization of deterministic Büchi languages](landweber-deterministic-buchi-languages.md)
+- [Wagner's hierarchy of omega-regular languages](wagner-hierarchy-of-omega-regular-sets.md)

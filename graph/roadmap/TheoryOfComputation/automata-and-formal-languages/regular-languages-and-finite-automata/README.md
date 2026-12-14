@@ -23,3 +23,8 @@ equivalence test for regular expressions.
 - [Quantum finite automata](quantum-finite-automata/README.md)
 - [Operational state complexity](operational-state-complexity/README.md)
 - [Synchronizing automata](synchronizing-automata/README.md)
+- [Codes and equations on words](codes-and-equations-on-words/README.md)
+- [Descriptional complexity](descriptional-complexity/README.md)
+- [Regular expression axioms and star height](regular-expression-axioms-and-star-height/README.md)
+- [Regularity criteria](regularity-criteria/README.md)
+- [Repetitions and infinite words](repetitions-and-infinite-words/README.md)

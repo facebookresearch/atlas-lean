@@ -18,3 +18,4 @@ be complemented at all is in [Boolean closure of Büchi automata](../boolean-clo
 - [Permutation Word not mem](permutation-word-not-mem.md)
 - [Factorial le card of complement](factorial-le-card-of-complement.md)
 - [Michel's factorial lower bound](michel-lower-bound.md)
+- [Schewe's tight complementation of Büchi automata](schewe-tight-buchi-complementation.md)

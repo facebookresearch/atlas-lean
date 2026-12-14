@@ -17,3 +17,6 @@ Closure and non-closure properties of context-free languages, pumping and Ogden'
 - [Edit distance to pushdown languages](edit-distance-to-pushdown-languages/README.md)
 - [Probabilistic context-free grammars](probabilistic-context-free-grammars/README.md)
 - [Visibly pushdown languages](visibly-pushdown-languages/README.md)
+- [Context-free groups and graphs](context-free-groups-and-graphs/README.md)
+- [Higher-order pushdown and indexed languages](higher-order-pushdown-and-indexed-languages/README.md)
+- [Structure of context-free languages](structure-of-context-free-languages/README.md)
