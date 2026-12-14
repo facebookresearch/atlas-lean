@@ -1,28 +1,26 @@
 # The Langevin case and the Jarzynski relation
 
-This node records two further parts of the source's treatment: its overdamped Langevin model, and the Jarzynski relation for a driven master equation with an absolutely irreversible correction.
+This node records two further parts of the source's treatment: its overdamped Langevin model, and the Jarzynski relation for a driven master equation.
 
 **The overdamped Langevin case.** Seifert states the integral fluctuation theorem for an overdamped Langevin particle as well as for a master equation. Carrying it over needs the Einstein relation between mobility and noise strength, the Stratonovich convention under which the heat along a trajectory is defined, and regularity of the solution $p$ of the Fokker–Planck equation, all as explicit hypotheses rather than as background. A good expansion states that model and its total entropy production precisely, and gives the theorem for it, rather than asserting that the discrete statement transfers.
 
-**The Jarzynski relation.** With energies $E_\lambda$ on the state space, rates satisfying detailed balance with respect to $e^{-\beta E_\lambda}$ at each $\lambda$, and $p_0$ the equilibrium law at $\lambda(0)$, replacing the actual final law $p(\cdot, t)$ by the equilibrium law of the final energy turns the fluctuation theorem into $E[e^{-\beta W}] = e^{-\beta\Delta F}$. This is a different functional from $\Delta s_{\mathrm{tot}}$, as the source notes. The relation itself for driven finite-state Markov dynamics is already scheduled by the [Crooks fluctuation theorem](../../../StatisticalMechanics/nonequilibrium-fluctuation-relations/jarzynski-and-crooks-relations/crooks-fluctuation-theorem.md), whose own expansion carries it as a corollary, and the [Jarzynski nonequilibrium work equality](../../../StatisticalMechanics/nonequilibrium-fluctuation-relations/jarzynski-and-crooks-relations/jarzynski-nonequilibrium-work-equality.md) records that the Markovian version follows from it. What this node adds is the continuous-time master equation rather than discrete-time kernels, and the absolutely irreversible correction where the reversed path measure has a singular part. A good expansion defines the work $W$ along a trajectory and the free-energy difference $\Delta F$, states those three hypotheses, and derives the correction rather than quoting the uncorrected relation.
+**The Jarzynski relation.** With energies $E_\lambda$ on the state space, rates satisfying detailed balance with respect to $e^{-\beta E_\lambda}$ at each $\lambda$, and $p_0$ the equilibrium law at $\lambda(0)$, replacing the actual final law $p(\cdot, t)$ by the equilibrium law of the final energy turns the fluctuation theorem into $E[e^{-\beta W}] = e^{-\beta\Delta F}$. This is a different functional from $\Delta s_{\mathrm{tot}}$, as the source notes. The discrete-time version follows from the [Crooks fluctuation theorem for work between equilibrium ensembles](../jarzynski-and-crooks-relations/crooks-fluctuation-theorem.md), and the isolated-Hamiltonian version is the [Jarzynski nonequilibrium work equality for isolated Hamiltonian dynamics](../jarzynski-and-crooks-relations/jarzynski-nonequilibrium-work-equality.md). What this node adds is the continuous-time master equation rather than discrete-time kernels. Under these hypotheses the relation holds with equality and no correction term: on a finite state space the Gibbs weights are positive, so both the forward initial law and the reversed one charge every state, and detailed balance makes $r_\lambda(n, m) > 0$ exactly when $r_\lambda(m, n) > 0$, so the reflected reference law is absolutely continuous with respect to $P$. A good expansion defines the work $W$ along a trajectory and the free-energy difference $\Delta F$, states those three hypotheses, and derives the equality.
 
 ## Depends on
 
 - [Trajectory entropies of a driven master equation](trajectory-entropies-of-a-driven-master-equation.md)
-- [Integral fluctuation theorem for total entropy production](integral-fluctuation-theorem-with-absolute-irreversibility.md)
-- [Crooks fluctuation theorem](../../../StatisticalMechanics/nonequilibrium-fluctuation-relations/jarzynski-and-crooks-relations/crooks-fluctuation-theorem.md)
-- [Jarzynski nonequilibrium work equality](../../../StatisticalMechanics/nonequilibrium-fluctuation-relations/jarzynski-and-crooks-relations/jarzynski-nonequilibrium-work-equality.md)
+- [Overdamped and underdamped Langevin stochastic dynamics](../langevin-fokker-planck-and-linear-response/overdamped-and-underdamped-langevin-dynamics.md)
 
 ## Proof depends on
 
-None.
+- [The reverse path density is the exponential of minus the total entropy production](reverse-path-density-is-exponential-entropy.md)
 
 ## Expansion
 
 1. The overdamped Langevin model: the equation of motion, the Einstein relation, the Stratonovich heat, the regularity hypotheses on $p$, and the resulting total entropy production.
-2. The integral fluctuation theorem in that model, with the same absolutely irreversible correction where the reversed path measure has a singular part.
+2. The integral fluctuation theorem in that model, which for an arbitrary initial law keeps the absolutely irreversible correction.
 3. The work $W$ and the free-energy difference $\Delta F$ for a driven master equation with energies $E_\lambda$, under detailed balance at each $\lambda$ and equilibrium initial law.
-4. The Jarzynski relation $E[e^{-\beta W}] = e^{-\beta\Delta F}$ as a consequence, with its own absolutely irreversible correction where it applies.
+4. The Jarzynski relation $E[e^{-\beta W}] = e^{-\beta\Delta F}$ as a consequence, with equality under these hypotheses.
 
 ## Sources
 

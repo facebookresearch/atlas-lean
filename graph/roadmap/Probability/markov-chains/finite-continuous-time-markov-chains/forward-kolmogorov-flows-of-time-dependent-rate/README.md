@@ -15,3 +15,4 @@
 ## Probability Theory
 
 - [Existence of forward flows](exists-is-forward-flow.md)
+- [Path law of a finite continuous-time Markov chain with time-dependent rates](time-dependent-ctmc-path-law.md)

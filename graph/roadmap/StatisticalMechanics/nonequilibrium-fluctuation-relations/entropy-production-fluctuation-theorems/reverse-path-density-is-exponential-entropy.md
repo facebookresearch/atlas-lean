@@ -21,7 +21,12 @@ The decomposition is what makes the statement available without further hypothes
 ## Proof depends on
 
 - [Lebesgue decomposition of a measure](../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/lebesgue-decomposition-of-a-measure.md)
-- [Radon–Nikodym theorem for finite signed measures](../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/with-density-rn-deriv-eq.md)
+- [Path law of a finite continuous-time Markov chain with time-dependent rates](../../../Probability/markov-chains/finite-continuous-time-markov-chains/forward-kolmogorov-flows-of-time-dependent-rate/time-dependent-ctmc-path-law.md)
+- [Lebesgue decomposition with respect to a positive measure: uniqueness](../../../MeasureTheory/not-yet-classified/lebesgue-decomposition-arbitrary/lebesgue-decomposition-unique.md)
+
+## Proof outline
+
+Write both path laws against the jump coordinates. By the [time-dependent path law](../../../Probability/markov-chains/finite-continuous-time-markov-chains/forward-kolmogorov-flows-of-time-dependent-rate/time-dependent-ctmc-path-law.md), a trajectory with jumps $(\tau_j, n_j)_{j \le N}$ has forward density $p_0(n_0)\prod_j r_{\lambda(\tau_j)}(n_{j-1}, n_j)\,e^{-\int_0^t R_\sigma(n(\sigma))\,\mathrm{d}\sigma}$, and its reflection has the corresponding density under $\tilde P$ with the same escape integral, since reflection preserves the time spent in each state. The escape factors cancel in the ratio, the initial factors give $e^{-\Delta s}$ and the jump factors give $e^{-\Delta s_m}$, so $\tilde P = e^{-\Delta s_{\mathrm{tot}}} \cdot P$ on $\{p_0(n(0)) > 0\}$, with the remainder carried by $\{p_0(n(0)) = 0\}$, a $P$-null set. That exhibits a decomposition of $\tilde P$ into a part with a density against $P$ and a part singular to it, and uniqueness of the Lebesgue decomposition identifies the first with $\tilde P_{\mathrm{ac}}$, hence its density with $\mathrm{d}\tilde P_{\mathrm{ac}}/\mathrm{d}P$. Both measures are positive, so no signed-measure theorem is needed.
 
 ## Sources
 

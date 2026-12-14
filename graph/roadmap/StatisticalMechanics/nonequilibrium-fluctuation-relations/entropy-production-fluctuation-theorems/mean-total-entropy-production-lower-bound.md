@@ -1,8 +1,6 @@
-# The mean total entropy production is bounded below by the absolutely irreversible mass
+# The mean total entropy production is at least minus the log of the absolutely continuous mass
 
-With the [trajectory entropies](trajectory-entropies-of-a-driven-master-equation.md) of a driven master equation and the reflected reverse path law decomposed as $\tilde P = \tilde P_{\mathrm{ac}} + \tilde P_{\mathrm{s}}$,
-
-and with $\Delta s_{\mathrm{tot}}$ integrable, $E_P\bigl[\lvert\Delta s_{\mathrm{tot}}\rvert\bigr] < \infty$,
+With the [trajectory entropies](trajectory-entropies-of-a-driven-master-equation.md) of a driven master equation and the reflected reverse path law decomposed as $\tilde P = \tilde P_{\mathrm{ac}} + \tilde P_{\mathrm{s}}$, and with $\Delta s_{\mathrm{tot}}$ integrable, $E_P\bigl[\lvert\Delta s_{\mathrm{tot}}\rvert\bigr] < \infty$,
 
 $$E_P[\Delta s_{\mathrm{tot}}] \ \ge\ -\ln \tilde P_{\mathrm{ac}}(\Omega) \ =\ -\ln(1 - \lambda_S) \ \ge\ 0,$$
 
