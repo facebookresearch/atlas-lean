@@ -1,13 +1,6 @@
 # The restricted Delaunay triangulation of a dense sample is homeomorphic to the surface
 
-Let $S \subset \mathbb{R}^3$ be a smooth closed surface and let $P$ be an $\varepsilon$-sample of $S$, in the sense of [local feature size and ε-samples](local-feature-size-and-epsilon-samples.md). Write $d$ for the Euclidean distance.
-
-- The *Voronoi cell* of $p \in P$ is $V_p = \{x \in \mathbb{R}^3 : d(x, p) \le d(x, q) \text{ for all } q \in P\}$.
-- The *Delaunay triangulation* $\operatorname{Del} P$ consists of the simplices $\operatorname{conv}\{p_0, \dots, p_k\}$ with vertices $p_0, \dots, p_k \in P$ such that $V_{p_0} \cap \dots \cap V_{p_k} \ne \emptyset$.
-- The *restricted Delaunay triangulation* $\operatorname{Del} P|_S$ consists of the simplices $\operatorname{conv}\{p_0, \dots, p_k\}$ of $\operatorname{Del} P$ such that $V_{p_0} \cap \dots \cap V_{p_k} \cap S \ne \emptyset$.
-- For a set $K$ of simplices, its *underlying space* $|K|$ is the union of its simplices.
-
-Following Amenta, Choi, Dey and Leekha (Section 2.2), assume that $P$ is in general position and that $S$ passes through no vertex of the Voronoi diagram of $P$.
+Let $S \subset \mathbb{R}^3$ be a smooth closed surface and let $P$ be an $\varepsilon$-sample of $S$, in the sense of [local feature size and ε-samples](local-feature-size-and-epsilon-samples.md). Following Amenta, Choi, Dey and Leekha (Section 2.2), assume that $P$ is in general position and that $S$ passes through no vertex of the Voronoi diagram of $P$, in the sense of [the Voronoi diagram, Delaunay triangulation and restricted Delaunay triangulation in three-space](voronoi-diagram-and-restricted-delaunay-triangulation-in-three-space.md), where $\operatorname{Del} P|_S$ and the underlying space $|\cdot|$ are defined.
 
 **Theorem.** If $\varepsilon \le 0.06$, then $|\operatorname{Del} P|_S|$ is [homeomorphic](../../../../Topology/topological-spaces/homeomorphism.md) to $S$.
 
@@ -18,18 +11,23 @@ The source's claims beyond the statement above. Amenta and Bern: "Theorem 2. If 
 ## Depends on
 
 - [Local feature size and ε-samples of a surface](local-feature-size-and-epsilon-samples.md)
+- [Voronoi diagram, Delaunay triangulation and restricted Delaunay triangulation in three-space](voronoi-diagram-and-restricted-delaunay-triangulation-in-three-space.md)
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
 
-## Proof depends on
+## Expansion
 
-None.
+This page becomes ready once:
+
+- Proof prerequisite: the closed ball theorem of H. Edelsbrunner and N. R. Shah, "Triangulating topological spaces", *Int. J. Comput. Geom. Appl.* 7 (1997), 365–378: if $P$ has the closed ball property for $S$, then $|\operatorname{Del} P|_S|$ is homeomorphic to $S$. It was read in the conference version, *Proceedings of the 10th Annual Symposium on Computational Geometry*, ACM, 1994, 285–292, Theorem 4.3, p. 288, which also assumes that $P$ is non-degenerate and that every face of the Voronoi diagram meets $S$ generically; the theorem number in the journal version is still to be read.
+- Proof prerequisite: every $\varepsilon$-sample of a smooth closed surface $S$ with $\varepsilon \le 0.1$ has the closed ball property, that is, the closure of each face of dimension $k = 1, 2, 3$ of the Voronoi diagram of $P$ meets $S$ in the empty set or in a closed topological ball of dimension $k - 1$ (Amenta and Bern, proof of Theorem 2, pp. 492–494). Dey's survey states this for $\varepsilon \le 0.06$ (p. 923).
 
 ## Proof outline
 
-The survey presents this as the combination of a theorem of Edelsbrunner and Shah, which gives the homeomorphism when the intersection of $S$ with every face of the Voronoi diagram of $P$ satisfies the closed ball property, with the result of Amenta and Bern that every $\varepsilon$-sample with $\varepsilon \le 0.06$ has this property.
+The survey presents this as the combination of a theorem of Edelsbrunner and Shah, which gives the homeomorphism when the intersection of $S$ with every face of the Voronoi diagram of $P$ satisfies the closed ball property, with the result of Amenta and Bern that dense $\varepsilon$-samples have this property. The survey credits Amenta and Bern with $\varepsilon \le 0.06$ (p. 923); their own proof of Theorem 2 establishes the property for $\varepsilon \le 0.1$ (pp. 492–494), which covers $\varepsilon \le 0.06$.
 
 ## Sources
 
-- T. K. Dey, "Curve and surface reconstruction", Chapter 35 of *Handbook of Discrete and Computational Geometry*, 3rd edition, J. E. Goodman, J. O'Rourke and C. D. Tóth (editors), CRC Press, 2017; read in the preliminary version dated July 19, 2017, <http://www.csun.edu/~ctoth/Handbook/chap35.pdf>: the glossary entries "Voronoi diagram" and "Delaunay triangulation" (p. 915) and "Restricted Voronoi" and "Restricted Delaunay" (p. 921), and the paragraph on the closed ball property before Theorem 35.2.1 (p. 923).
-- N. Amenta and M. Bern, "Surface reconstruction by Voronoi filtering", *Discrete & Computational Geometry* 22 (1999), 481–504, <https://doi.org/10.1007/PL00009475>: the definition of good triangles and Theorem 2, p. 486, and its proof, pp. 492–494.
-- N. Amenta, S. Choi, T. K. Dey and N. Leekha, "A simple algorithm for homeomorphic surface reconstruction", *Proceedings of the 16th Annual Symposium on Computational Geometry*, ACM, 2000, 213–222, <https://doi.org/10.1145/336154.336207>: Section 2.2 (general position of the sample), p. 215.
+- T. K. Dey, "Curve and surface reconstruction", Chapter 35 of *Handbook of Discrete and Computational Geometry*, 3rd edition, J. E. Goodman, J. O'Rourke and C. D. Tóth (editors), CRC Press, 2017; read in the preliminary version dated July 19, 2017, <http://www.csun.edu/~ctoth/Handbook/chap35.pdf>: the paragraph on the closed ball property before Theorem 35.2.1 (p. 923).
+- N. Amenta and M. Bern, "Surface reconstruction by Voronoi filtering", *Discrete & Computational Geometry* 22 (1999), 481–504, <https://doi.org/10.1007/PL00009475>: the definition of good triangles and Theorem 2, p. 486, and its proof, with the closed-ball property, pp. 492–494.
+- N. Amenta, S. Choi, T. K. Dey and N. Leekha, "A simple algorithm for homeomorphic surface reconstruction", *Proceedings of the 16th Annual Symposium on Computational Geometry*, ACM, 2000, 213–222, <https://doi.org/10.1145/336154.336207>: Section 2.2 (general position of the sample, a surface through no vertex of the Voronoi diagram, and the closed ball property), p. 215.
+- H. Edelsbrunner and N. R. Shah, "Triangulating topological spaces", *International Journal of Computational Geometry & Applications* 7 (1997), 365–378, <https://doi.org/10.1142/S0218195997000223>; read in the conference version, *Proceedings of the 10th Annual Symposium on Computational Geometry*, ACM, 1994, 285–292, <https://doi.org/10.1145/177424.178010>: the closed ball property and Theorem 4.3, pp. 287–288.

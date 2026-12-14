@@ -1,9 +1,6 @@
 # The Cocone algorithm reconstructs smooth closed surfaces up to homeomorphism
 
-Let $S \subset \mathbb{R}^3$ be a smooth closed surface and let $P$ be an $\varepsilon$-sample of $S$, in the sense of [local feature size and ε-samples](local-feature-size-and-epsilon-samples.md). Write $d$ for the Euclidean distance, and assume, as Amenta, Choi, Dey and Leekha do (Section 2.2), that $P$ is in general position and that $S$ passes through no vertex of the Voronoi diagram of $P$.
-
-- The *Voronoi cell* of $p \in P$ is $V_p = \{x \in \mathbb{R}^3 : d(x, p) \le d(x, q) \text{ for all } q \in P\}$; its vertices and edges are the vertices and edges of the Voronoi diagram of $P$.
-- The *Delaunay triangulation* $\operatorname{Del} P$ consists of the simplices $\operatorname{conv}\{p_0, \dots, p_k\}$ with vertices $p_0, \dots, p_k \in P$ such that $V_{p_0} \cap \dots \cap V_{p_k} \ne \emptyset$.
+Let $S \subset \mathbb{R}^3$ be a smooth closed surface and let $P$ be an $\varepsilon$-sample of $S$, in the sense of [local feature size and ε-samples](local-feature-size-and-epsilon-samples.md). Following Amenta, Choi, Dey and Leekha (Section 2.2), assume that $P$ is in general position and that $S$ passes through no vertex of the Voronoi diagram of $P$, in the sense of [the Voronoi diagram, Delaunay triangulation and restricted Delaunay triangulation in three-space](voronoi-diagram-and-restricted-delaunay-triangulation-in-three-space.md), where the Voronoi cells $V_p$, their vertices and edges, and $\operatorname{Del} P$ are defined.
 
 The *Cocone algorithm* of Amenta, Choi, Dey and Leekha computes a set of triangles from $P$ alone, in three steps.
 
@@ -15,19 +12,26 @@ The *Cocone algorithm* of Amenta, Choi, Dey and Leekha computes a set of triangl
 
 ## Remarks
 
-The source's claims beyond the statement above. Dey's survey: "For $\epsilon \le 0.06$, given a sample $P$ of a smooth closed surface $S \subset \mathbb{R}^3$, the Cocone algorithm computes a Delaunay subcomplex $N \subseteq \operatorname{Del} P$ where $|N|$ is Hausdorff $\epsilon$-close and is homeomorphic to $S$. Actually, the homeomorphism property can be strengthened to isotopy, a stronger topological equivalence condition." (Theorem 35.2.2 and the sentence after it, p. 924.) "Hausdorff $\epsilon$-close: A subset $X \subset \mathbb{R}^3$ is Hausdorff $\epsilon$-close to a surface $S \subset \mathbb{R}^3$ if every point $y \in S$ has a point $x \in X$ with $d(x, y) \le \epsilon f(y)$, and similarly every point $x \in X$ has a point $y \in S$ with $d(x, y) \le \epsilon f(y)$." (Glossary, p. 921.) The Open Problems Project, problem 26: "This has recently been accomplished for smooth surfaces [ACDL00], but remains open for surfaces with sharp edges and corners." (Partial and Related Results.) "Open." (Status/Conjectures.)
+The source's claims beyond the statement above. Dey's survey: "For $\epsilon \le 0.06$, given a sample $P$ of a smooth closed surface $S \subset \mathbb{R}^3$, the Cocone algorithm computes a Delaunay subcomplex $N \subseteq \operatorname{Del} P$ where $|N|$ is Hausdorff $\epsilon$-close and is homeomorphic to $S$. Actually, the homeomorphism property can be strengthened to isotopy, a stronger topological equivalence condition." (Theorem 35.2.2 and the sentence after it, p. 924.) "Hausdorff $\epsilon$-close: A subset $X \subset \mathbb{R}^3$ is Hausdorff $\epsilon$-close to a surface $S \subset \mathbb{R}^3$ if every point $y \in S$ has a point $x \in X$ with $d(x, y) \le \epsilon f(y)$, and similarly every point $x \in X$ has a point $y \in S$ with $d(x, y) \le \epsilon f(y)$." (Glossary, p. 921.) For surfaces with sharp edges and corners see [Reconstructing surfaces with sharp edges and corners from samples](reconstructing-surfaces-with-sharp-edges-and-corners.md).
 
 ## Depends on
 
 - [Local feature size and ε-samples of a surface](local-feature-size-and-epsilon-samples.md)
+- [Voronoi diagram, Delaunay triangulation and restricted Delaunay triangulation in three-space](voronoi-diagram-and-restricted-delaunay-triangulation-in-three-space.md)
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
 
 ## Proof depends on
 
 - [The restricted Delaunay triangulation of a dense sample is homeomorphic to the surface](restricted-delaunay-triangulation-of-a-dense-sample.md)
 
+## Expansion
+
+This page becomes ready once:
+
+- Proof prerequisite: the candidate triangles include every triangle of $\operatorname{Del} P|_S$, each candidate triangle $pqr$ has circumradius $O(\varepsilon) \min\{f(p), f(q), f(r)\}$, and its normal makes an angle $O(\varepsilon)$, up to orientation, with the normal to $S$ at each of $p$, $q$ and $r$ (Dey's survey, properties (i)–(iii), p. 923), which is not yet stated.
+- Proof prerequisite: from a set of triangles with these three properties, the manifold extraction step extracts a piecewise-linear surface homeomorphic to $S$ (Dey's survey, p. 923), which is not yet stated.
+
 ## Sources
 
-- T. K. Dey, "Curve and surface reconstruction", Chapter 35 of *Handbook of Discrete and Computational Geometry*, 3rd edition, J. E. Goodman, J. O'Rourke and C. D. Tóth (editors), CRC Press, 2017; read in the preliminary version dated July 19, 2017, <http://www.csun.edu/~ctoth/Handbook/chap35.pdf>: the glossary entries "Voronoi diagram" and "Delaunay triangulation" (p. 915), the definition of poles and pole vectors (p. 922), the description of the Cocone algorithm and of the properties of its candidate triangles, including that they contain all restricted Delaunay triangles (p. 923), Theorem 35.2.2 (p. 924), and the remark that the manifold extraction step iteratively prunes triangles (p. 928).
-- N. Amenta, S. Choi, T. K. Dey and N. Leekha, "A simple algorithm for homeomorphic surface reconstruction", *Proceedings of the 16th Annual Symposium on Computational Geometry*, ACM, 2000, 213–222, <https://doi.org/10.1145/336154.336207>: Section 2.2 (general position of the sample, and a surface through no vertex of the Voronoi diagram), p. 215, Section 3 (co-cones with $\theta = \pi/8$, candidate triangles marked by all three Voronoi cells, and manifold extraction), pp. 215–216, and Theorem 1, the homeomorphism for $\epsilon \le 0.06$, p. 216, with its proof (Section 5).
-- *The Open Problems Project*, problem 26, "Reconstructing a surface from samples", <https://topp.openproblem.net/p26>: the status of the problem.
+- T. K. Dey, "Curve and surface reconstruction", Chapter 35 of *Handbook of Discrete and Computational Geometry*, 3rd edition, J. E. Goodman, J. O'Rourke and C. D. Tóth (editors), CRC Press, 2017; read in the preliminary version dated July 19, 2017, <http://www.csun.edu/~ctoth/Handbook/chap35.pdf>: the definition of poles and pole vectors (p. 922), the description of the Cocone algorithm and of the properties of its candidate triangles, including that they contain all restricted Delaunay triangles (p. 923), Theorem 35.2.2 (p. 924), and the remark that the manifold extraction step iteratively prunes triangles (p. 928).
+- N. Amenta, S. Choi, T. K. Dey and N. Leekha, "A simple algorithm for homeomorphic surface reconstruction", *Proceedings of the 16th Annual Symposium on Computational Geometry*, ACM, 2000, 213–222, <https://doi.org/10.1145/336154.336207>: Section 2.2 (general position of the sample, and a surface through no vertex of the Voronoi diagram), p. 215, Section 3 (co-cones with $\theta = \pi/8$, candidate triangles marked by all three Voronoi cells, and manifold extraction), pp. 215–216, and Theorem 1, the homeomorphism for $\epsilon \le 0.06$, p. 216.

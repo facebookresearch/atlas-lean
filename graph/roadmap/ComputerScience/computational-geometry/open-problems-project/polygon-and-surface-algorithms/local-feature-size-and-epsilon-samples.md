@@ -12,6 +12,8 @@ the distance from $x$ to the medial axis.
 
 $$d(p, x) \le \varepsilon f(x).$$
 
+The theory needs a positive local feature size: Amenta and Bern, who make "smooth" explicit for curves as twice differentiable (Section 3, p. 483), confine the surface at each point $x$ between two tangent balls of radius $f(x)$ and use them to bound its curvature (Section 5, p. 487).
+
 ## Depends on
 
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
