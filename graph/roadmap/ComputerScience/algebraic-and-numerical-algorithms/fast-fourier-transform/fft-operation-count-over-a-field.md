@@ -4,7 +4,7 @@ For $N = 2^k$, the radix-two fast Fourier transform computes the discrete Fourie
 
 Let $F$ be a field and $N \ge 1$ an integer. A primitive $N$-th root of unity is an $\omega \in F$ with $\omega^N = 1$ and $\omega^m \ne 1$ for $0 < m < N$, and the discrete Fourier transform of $x \in F^N$ at $\omega$ has entries $\mathrm{DFT}_\omega(x)_j = \sum_{l=0}^{N-1} \omega^{jl} x_l$ for $0 \le j < N$; with $f = \sum_{l<N} x_l X^l$, this is $f(\omega^j)$. For $N = 2^k$, the *radix-two FFT* takes $x$ and the powers $\omega^0, \dots, \omega^{N-1}$. If $N = 1$ it returns $(x_0)$. Otherwise it writes $f = g + X^{N/2} h$ with $g$ and $h$ of degree less than $N/2$, forms $r = g + h$ and $s = \sum_{i < N/2} \omega^i (g_i - h_i) X^i$, that is, $s(X) = (g - h)(\omega X)$, recursively transforms $r$ and $s$ at the primitive $(N/2)$-th root of unity $\omega^2$, and returns $(r(\omega^0), s(\omega^0), r(\omega^2), s(\omega^2), \dots, r(\omega^{N-2}), s(\omega^{N-2}))$.
 
-**Theorem.** Let $F$ be a field, $k \ge 1$ an integer, $N = 2^k$ and $\omega \in F$ a primitive $N$-th root of unity. The radix-two FFT outputs $\mathrm{DFT}_\omega(x)$ for every $x \in F^N$, and the number $T(N)$ of operations in $F$ that it uses satisfies $T(N) = 2T(N/2) + O(N)$, so that $T(N) = O(N \log N)$.
+**Theorem.** Let $F$ be a field, $k \ge 1$ an integer, $N = 2^k$ and $\omega \in F$ a primitive $N$-th root of unity. The radix-two FFT outputs $\mathrm{DFT}_\omega(x)$ for every $x \in F^N$, and the number $T(N)$ of operations in $F$ that it uses satisfies $T(N) = 2T(N/2) + O(N)$, so that $T(N) = O(N \log N)$ as $N \to \infty$. Here $F$ is fixed, and the implied constants may depend on $F$, as in the source, which states the bound for a fixed ring.
 
 ## Depends on
 

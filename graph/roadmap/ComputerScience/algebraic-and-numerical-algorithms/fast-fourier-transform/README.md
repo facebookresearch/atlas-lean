@@ -99,7 +99,7 @@ A polynomial of degree less than $d$ over a field is determined by its values at
 
 - [Inverting the discrete Fourier transform at a primitive root of unity in a field](dft-inversion-at-a-primitive-root-of-unity.md)
 - [The coefficients of a product are the inverse DFT of the product of the DFTs](polynomial-product-from-dfts-over-a-field.md)
-- [The radix-two FFT computes the DFT over a field with $O(N \log N)$ field operations](fft-circuit-for-the-dft-over-a-field.md)
+- [The radix-two FFT computes the DFT over a field with $O(N \log N)$ field operations](fft-operation-count-over-a-field.md)
 - [Polynomial multiplication in $O(n \log n)$ field operations by evaluation and interpolation at roots of unity](fft-polynomial-multiplication-over-a-field.md)
 
 ## Planned results

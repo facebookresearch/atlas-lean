@@ -8,22 +8,22 @@ $$
 c_k = \sum_{\substack{0 \le i, j < n \\ i + j = k}} a_i b_j , \qquad 0 \le k \le 2n - 2 .
 $$
 
-A primitive $N$-th root of unity is an $\omega \in F$ with $\omega^N = 1$ and $\omega^m \ne 1$ for $0 < m < N$.
+A primitive $N$-th root of unity is an $\omega \in F$ with $\omega^N = 1$ and $\omega^m \ne 1$ for $0 < m < N$; for such an $\omega$, $N \cdot 1_F \ne 0$ ([inversion of the discrete Fourier transform](dft-inversion-at-a-primitive-root-of-unity.md)).
 
-**Theorem.** Let $F$ be a field, $n \ge 1$ an integer, $N$ the power of two with $2n \le N < 4n$, and $\omega \in F$ a primitive $N$-th root of unity. The coefficients $c_0, \dots, c_{2n-2}$ are computed from $a_0, \dots, a_{n-1}, b_0, \dots, b_{n-1}$ with $O(n \log n)$ operations in $F$: apply the [radix-two FFT](fft-circuit-for-the-dft-over-a-field.md) at $\omega$ to both coefficient vectors padded with zeros to length $N$, multiply the two transforms entrywise, apply the radix-two FFT at $\omega^{-1}$, and multiply each entry by $N^{-1}$.
+**Theorem.** Let $F$ be a field, $n \ge 1$ an integer, $N$ the power of two with $2n \le N < 4n$, and $\omega \in F$ a primitive $N$-th root of unity. The coefficients $c_0, \dots, c_{2n-2}$ are computed from $a_0, \dots, a_{n-1}, b_0, \dots, b_{n-1}$ with $O(n \log n)$ operations in $F$ as $n \to \infty$, where $F$ is fixed and the implied constant may depend on $F$, as in the source, which states the bound for a fixed ring: apply the [radix-two FFT](fft-operation-count-over-a-field.md) at $\omega$ to both coefficient vectors padded with zeros to length $N$, multiply the two transforms entrywise, apply the radix-two FFT at $\omega^{-1}$, and multiply each entry by $N^{-1}$.
 
 ## Depends on
 
-- [The radix-two FFT computes the DFT over a field with $O(N \log N)$ field operations](fft-circuit-for-the-dft-over-a-field.md)
+- [Inverting the discrete Fourier transform at a primitive root of unity in a field](dft-inversion-at-a-primitive-root-of-unity.md)
+- [The radix-two FFT computes the DFT over a field with $O(N \log N)$ field operations](fft-operation-count-over-a-field.md)
 
 ## Proof depends on
 
-- [Inverting the discrete Fourier transform at a primitive root of unity in a field](dft-inversion-at-a-primitive-root-of-unity.md)
 - [The coefficients of a product are the inverse DFT of the product of the DFTs](polynomial-product-from-dfts-over-a-field.md)
 
 ## Proof outline
 
-By the [inversion of the discrete Fourier transform](dft-inversion-at-a-primitive-root-of-unity.md), $N \cdot 1_F \ne 0$, so $N^{-1}$ exists, and $\omega^{-1}$ is again a primitive $N$-th root of unity. The powers of $\omega$ and of $\omega^{-1} = \omega^{N-1}$ take $O(N)$ multiplications. The three transforms take $O(N \log N)$ operations by the [FFT](fft-circuit-for-the-dft-over-a-field.md), the entrywise product $N$ multiplications, and the scaling $N$ more. By the [product formula](polynomial-product-from-dfts-over-a-field.md), entry $k < 2n - 1$ of the result is $c_k$. The total is $O(N \log N)$, which is $O(n \log n)$ because $N < 4n$. This is Sutherland's Corollary 3.31 for $R = F$, whose hypothesis $2 \in R^\times$ holds since $N \cdot 1_F \ne 0$ and $N$ is even. Over $\mathbb{C}$ the FFT procedure is stated in [FFT linear convolution returns the product polynomial (MIT/CLRS sign)](fft-polynomial-fft-linear-std-add-char-o.md), with its cost in [Cost bound for FFT linear convolution](fft-linear-time-le.md).
+Since $N \cdot 1_F \ne 0$, $N^{-1}$ exists, and $\omega^{-1}$ is again a primitive $N$-th root of unity. The powers of $\omega$ and of $\omega^{-1} = \omega^{N-1}$ take $O(N)$ multiplications. The three transforms take $O(N \log N)$ operations by the [FFT](fft-operation-count-over-a-field.md), the entrywise product $N$ multiplications, and the scaling $N$ more. By the [product formula](polynomial-product-from-dfts-over-a-field.md), entry $k < 2n - 1$ of the result is $c_k$. The total is $O(N \log N)$, which is $O(n \log n)$ because $N < 4n$. This is Sutherland's Corollary 3.31 for $R = F$, whose hypothesis $2 \in R^\times$ holds since $N \cdot 1_F \ne 0$ and $N$ is even. Over $\mathbb{C}$ the FFT procedure is stated in [FFT linear convolution returns the product polynomial (MIT/CLRS sign)](fft-polynomial-fft-linear-std-add-char-o.md), with its cost in [Cost bound for FFT linear convolution](fft-linear-time-le.md).
 
 ## Sources
 
