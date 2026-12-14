@@ -1,24 +1,34 @@
 # Elgindi–Jeong Hölder product rule
 
-**Lemma (Product rule).** Fix $0<\beta<1/2$ and $0<\alpha\le1$. Let $f\in C^\alpha(\overline{\Omega_\beta})$ (see [Hölder continuity](../holder.md)) satisfy $f(0)=0$, and let $h\in\mathring C^\alpha(\overline{\Omega_\beta})$. Then
+**Lemma (Product rule).** Let $D$ be a subset of the plane, and fix $0<\alpha\le1$. Let $f\in C^\alpha(\overline D)$ (see [Hölder continuity](../holder.md)) satisfy $f(0)=0$, and let $h\in\mathring C^\alpha(\overline D)$. Then
 
 $$
-\|fh\|_{C^\alpha(\overline{\Omega_\beta})}
+\|fh\|_{C^\alpha(\overline D)}
 \le
-C\|h\|_{\mathring C^\alpha(\overline{\Omega_\beta})}
-\|f\|_{C^\alpha(\overline{\Omega_\beta})},
+C\|h\|_{\mathring C^\alpha(\overline D)}
+\|f\|_{C^\alpha(\overline D)},
 $$
 
 where $C$ is independent of $f$ and $h$.
 
+Here the ordinary Hölder norm is defined by
+
+$$
+\|f\|_{C^\alpha(\overline D)}
+=
+\|f\|_{L^\infty(\overline D)}
++
+\|f\|_{C_*^\alpha(\overline D)},
+$$
+
+where $C_*^\alpha$ is the [Hölder seminorm](elgindi-jeong-scale-invariant-holder-spaces.md) defined on the scale-invariant Hölder spaces page.
+
 ## Depends on
 
-- [Elgindi–Jeong sector and complex-power conventions](elgindi-jeong-sector-and-complex-power-conventions.md)
 - [Elgindi–Jeong scale-invariant Hölder spaces](elgindi-jeong-scale-invariant-holder-spaces.md)
 
 ## Proof depends on
 
-- [Elgindi–Jeong sector and complex-power conventions](elgindi-jeong-sector-and-complex-power-conventions.md)
 - [Elgindi–Jeong scale-invariant Hölder spaces](elgindi-jeong-scale-invariant-holder-spaces.md)
 - Section 2, Product rule proof: the $L^\infty$ product estimate.
 - Section 2, Product rule proof: the displayed difference-quotient decomposition and the control of $f(x')/|x'|^\alpha$ using $f(0)=0$.

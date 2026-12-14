@@ -34,7 +34,7 @@ for some finite constant $C$ independent of $x$.
 
 ## Expansion
 
-Establish the harmonic boundary representation, and the local $W^{2,p}$ regularity required by the statement. Resolve the truncated Green-function radius convention and the displayed absolute-value estimate for the unbounded kernel in the existence proof. Retain uniqueness in the stated logarithmic growth class.
+Establish the harmonic boundary representation, and the local $W^{2,p}$ regularity required by the statement. Resolve the displayed absolute-value estimate for the unbounded kernel in the existence proof. Retain uniqueness in the stated logarithmic growth class.
 
 ## Sources
 

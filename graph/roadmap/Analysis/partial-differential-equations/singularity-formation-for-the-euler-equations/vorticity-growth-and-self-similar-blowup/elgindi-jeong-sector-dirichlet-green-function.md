@@ -25,12 +25,26 @@ G_\beta^R(z,w)
 \frac{|z^{1/\beta}-w^{1/\beta}|}
 {|\overline{z^{1/\beta}}-w^{1/\beta}|}
 \cdot
-\frac{|R^2-z^{1/\beta}w^{1/\beta}|}
-{|R^2-\overline{z^{1/\beta}}w^{1/\beta}|}
+\frac{|R^{2/\beta}-z^{1/\beta}w^{1/\beta}|}
+{|R^{2/\beta}-\overline{z^{1/\beta}}w^{1/\beta}|}
 \right),
 $$
 
 for distinct $z,w$ in the truncated sector. Here $z,w$ are complex coordinates, and powers and conjugation use the linked conventions.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+> Similarly, the Dirichlet Green's function on  $\Omega_\beta \cap \{ r <R \}$ takes the form
+>
+> $$
+> \begin{split}
+> G_\beta^R(z,w) = \frac{1}{2\pi}  \ln\left( \frac{|z^{1/\beta} - w^{1/\beta}|}{|\overline{z^{1/\beta}} - w^{1/\beta}|} \cdot \frac{|R^2 - z^{1/\beta}w^{1/\beta}|}{|R^2 - \overline{z^{1/\beta}}w^{1/\beta}|} \right) .
+> \end{split}
+> $$
+
+— Elgindi and Jeong, [arXiv:1708.02724v5](https://arxiv.org/abs/1708.02724v5), Section 3.1, Green's function lemma.
 
 ## Depends on
 
@@ -42,7 +56,7 @@ for distinct $z,w$ in the truncated sector. Here $z,w$ are complex coordinates, 
 
 ## Expansion
 
-Establish the Dirichlet Green-function properties of the displayed kernels. Resolve the radius convention in the truncated formula: the stated domain uses $r<R$, while the correction factor uses $R^2$ together with $z^{1/\beta}$ and $w^{1/\beta}$.
+Establish the Dirichlet Green-function properties of the displayed kernels. The truncated formula uses the radius convention $r<R$, with $R^{2/\beta}$ in the correction factor.
 
 ## Sources
 

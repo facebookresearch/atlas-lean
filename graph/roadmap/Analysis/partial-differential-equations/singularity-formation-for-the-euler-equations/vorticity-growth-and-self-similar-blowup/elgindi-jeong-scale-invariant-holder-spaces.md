@@ -1,6 +1,6 @@
 # Elgindi–Jeong scale-invariant Hölder spaces
 
-**Definition.** Let $D=\Omega_\beta$ with $0<\beta<1/2$, and let $0<\alpha\le1$. For $f\in C^0(D\setminus\{0\})$, the defining norm is
+**Definition.** Let $D$ be a subset of the plane, and let $0<\alpha\le1$. For $f\in C^0(D\setminus\{0\})$, the defining norm is
 
 $$
 \|f\|_{\mathring C^{0,\alpha}(\overline D)}
@@ -43,7 +43,7 @@ $$
 
 ## Depends on
 
-- [Elgindi–Jeong sector and complex-power conventions](elgindi-jeong-sector-and-complex-power-conventions.md)
+None.
 
 ## Proof depends on
 
