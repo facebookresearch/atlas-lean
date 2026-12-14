@@ -33,9 +33,9 @@ For maps $f_n:X\to Y$ into a pseudometric space, the centered error at $x$ and i
 the supremum of $d(f_m(x),f_n(x))$ over all $m\ge n$. It takes values in $[0,\infty]$;
 an unbounded tail has infinite error.
 
-Source: the real-valued formula is part of the problem posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §10.2, Exercise 10.7, p. 87,
-https://bass.math.uconn.edu/. The pseudometric version is derived here. -/
+Source: defined here.
+See also Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
+§10.2, Exercise 10.7, p. 87. -/
 @[expose] noncomputable def centeredTailError (f : ℕ → X → Y) (n : ℕ) (x : X) : ℝ≥0∞ :=
   ⨆ k : ℕ, ENNReal.ofReal (dist (f (n + k) x) (f n x))
 
@@ -47,9 +47,9 @@ Write $G_n(x)=\sup_{m\ge n}d(f_m(x),f_n(x))$. If for every $a>0$ the infimum ove
 the outer measures of $\{G_n>a\}$ is zero, then $(f_n(x))_n$ is Cauchy for almost every $x$.
 No finite-total-mass or measurability assumption is needed.
 
-Source: derived here. The convergence-in-measure condition for real measurable functions is
-posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§10.2, Exercise 10.7, p. 87, https://bass.math.uconn.edu/. -/
+Source: proved here.
+See also Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
+§10.2, Exercise 10.7, p. 87. -/
 theorem ae_cauchySeq_of_iInf_centeredTailError {f : ℕ → X → Y}
     (h : ∀ a : ℝ, 0 < a → (⨅ n, μ {x | ENNReal.ofReal a < centeredTailError f n x}) = 0) :
     ∀ᵐ x ∂μ, CauchySeq (fun n ↦ f n x) := by
@@ -80,10 +80,9 @@ $G_n(x)=\sup_{m\ge n}|f_m(x)-f_n(x)|$. If $\mu\{G_n>a\}$ tends to zero for each 
 $a>0$, then there is a measurable real function $g$ such that $f_n(x)\to g(x)$ almost
 everywhere. In particular it is the full sequence, not just a subsequence, that converges.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, §10.2, Exercise 10.7, p. 87, https://bass.math.uconn.edu/. The hint on p. 433 first extracts
-a subsequence that is Cauchy almost everywhere and then controls the whole tail. The proof here
-instead bounds the set where every centered tail is bad. -/
+Source: proved here.
+See also Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
+§10.2, Exercise 10.7, p. 87, hint p. 433. -/
 theorem exists_measurable_limit_of_centeredTailError {f : ℕ → X → ℝ} (hf : ∀ n, Measurable (f n))
     (h : ∀ a : ℝ, 0 < a → Tendsto (fun n ↦ μ {x | ENNReal.ofReal a < centeredTailError f n x})
       atTop (𝓝 0)) :

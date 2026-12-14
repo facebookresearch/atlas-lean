@@ -13,4 +13,4 @@ Let $G$ and $H$ be finite groups and $k$ an algebraically closed field of any ch
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §2.2, p. 8 (ground-field convention); §2.11, p. 32 (tensor products of linear maps); §5.6, Theorem 5.6.1, p. 107.
+Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §2.2, p. 8 (ground-field convention); §2.11, p. 32 (tensor products of linear maps); §5.6, Theorem 5.6.1, p. 107. (not read; unverified)

@@ -27,9 +27,11 @@ namespace Real
 /-- **Rational peaks concentrating at zero.**
 For $n\ge 0$ and $x\in\mathbb R$, set $P_n(x)=nx/(1+(nx)^2)$.
 
-Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.1, p. 176. The function is specified on the symmetric unit interval in this
-exercise; the extension to the real line and the zero initial index are included here. -/
+Source: The compact-interval problem is posed as an exercise in Jiří Lebl,
+[*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
+Exercise 11.6.1, p. 176.
+The exercise gives the family on $[-1,1]$ for positive indices; the definition here also covers
+all real arguments and the index zero. -/
 @[expose] noncomputable def concentratingPeak (n : ℕ) (x : ℝ) : ℝ :=
   (n * x) / (1 + (n * x) ^ 2)
 
@@ -50,8 +52,8 @@ private theorem reciprocal_mem (n : ℕ) (hn : 0 < n) : (n : ℝ)⁻¹ ∈ Icc (
 For every positive integer $n$, $P_n(1/n)=1/2$, while $|P_n(x)|\le 1/2$ for all real $x$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6,
-Exercise 11.6.1 (posed as an exercise), p. 176, asks for uniform boundedness; the attained bound
-is derived here. -/
+Exercise 11.6.1, p. 176, poses uniform boundedness on $[-1,1]$ as an exercise. The bound
+on the whole real line and the equality at $1/n$ for positive $n$ are proved here. -/
 theorem concentratingPeak_attains_half {n : ℕ} (hn : 0 < n) :
     concentratingPeak n (n : ℝ)⁻¹ = 1 / 2 ∧ ∀ x, |concentratingPeak n x| ≤ 1 / 2 := by
   refine ⟨?_, peak_bound n⟩
