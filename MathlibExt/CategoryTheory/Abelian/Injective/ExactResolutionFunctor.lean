@@ -128,7 +128,7 @@ instance S_preservesFiniteColimits : PreservesFiniteColimits D.S :=
 /-- Finite iterates of the actual exact successor functor. -/
 def iterate : ℕ → (C ⥤ C)
   | 0 => 𝟭 C
-  | p + 1 => D.iterate p ⋙ D.S
+  | p + 1 => iterate p ⋙ D.S
 
 /-- The actual p-th successor object. -/
 abbrev iterateObj (X : C) (p : ℕ) : C := (D.iterate p).obj X
@@ -143,7 +143,9 @@ instance iterate_additive (p : ℕ) : (D.iterate p).Additive := by
 
 instance iterate_preservesHomology (p : ℕ) : (D.iterate p).PreservesHomology := by
   induction p with
-  | zero => dsimp only [iterate]; infer_instance
+  | zero =>
+    dsimp only [iterate]
+    exact ((Functor.exact_tfae (𝟭 C)).out 4 3).mp ⟨inferInstance, inferInstance⟩
   | succ p ih =>
     letI := ih
     dsimp only [iterate]
@@ -200,7 +202,7 @@ instance resolutionFunctor_additive : D.resolutionFunctor.Additive where
     ext p
     change (D.termFunctor p).map (f + g) =
       (D.termFunctor p).map f + (D.termFunctor p).map g
-    exact Functor.map_add _ _ _
+    exact Functor.map_add (D.termFunctor p)
 
 /-- Every degree functor preserves the original short exact sequences. -/
 theorem resolutionFunctor_map_shortExact (T : ShortComplex C) (hT : T.ShortExact) :
@@ -208,7 +210,7 @@ theorem resolutionFunctor_map_shortExact (T : ShortComplex C) (hT : T.ShortExact
   apply HomologicalComplex.shortExact_of_degreewise_shortExact
   intro p
   change (T.map (D.termFunctor p)).ShortExact
-  exact hT.map (D.termFunctor p)
+  exact hT.map_of_exact (D.termFunctor p)
 
 instance resolutionFunctor_preservesHomology : D.resolutionFunctor.PreservesHomology :=
   ((Functor.exact_tfae D.resolutionFunctor).out 1 3).mp
