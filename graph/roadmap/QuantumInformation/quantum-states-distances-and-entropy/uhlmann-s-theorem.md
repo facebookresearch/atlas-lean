@@ -8,12 +8,7 @@ $$F(\rho, \sigma) = \max\{ |\langle u, v\rangle| : v \in \mathcal{X} \otimes \ma
 
 ## Expansion
 
-This node states a precise result. A good expansion adds a page for each of the following
-prerequisites and links it under the dependency sections below:
-
-- Proof prerequisite: the identity $F(AA^*, BB^*) = \|A^*B\|_1$, proved from a polar decomposition of the block
-  operator $\begin{pmatrix} 0 & A \\ 0 & 0 \end{pmatrix}$ (Watrous, Lemma 3.21); the polar decomposition below is
-  applied to the adjoint to obtain the form $PU$ with $P$ positive semidefinite on the left.
+Watrous, Theorem 3.22, equation (3.146), uses the action of a unitary on the second tensor factor under vectorization, the correspondence between vector and operator inner products, and the conversion of an operator inner product to the unitary trace-norm variational expression. These identities require separate statements and prerequisite pages.
 
 ## Depends on
 
@@ -22,9 +17,13 @@ prerequisites and links it under the dependency sections below:
 
 ## Proof depends on
 
-- [Polar decomposition of a complex square matrix](../../LinearAlgebra/matrix-decompositions/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md)
-- [Trace norm and trace distance](density-matrices-and-fidelity/trace-norm-and-trace-distance.md): isometry invariance and the unitary variational formula, with the maximising unitary rotated by a scalar to pass from the real part to the absolute value
-- [Purification and unitary equivalence of purifications](../quantum-foundations/purification-and-unitary-equivalence-of-purifications.md): unitary equivalence of purifications
+- [Operator-vector correspondence](operator-vector-correspondence.md)
+- [Operator-vector basis correspondence](operator-vector-basis-correspondence.md)
+- [Partial trace of vectorized operators](partial-trace-of-vectorized-operators.md)
+- [Fidelity of operator products](fidelity-of-operator-products.md)
+- [Trace norm and trace distance](density-matrices-and-fidelity/trace-norm-and-trace-distance.md): the unitary variational formula
+- [Purification and unitary equivalence of purifications](../quantum-foundations/purification-and-unitary-equivalence-of-purifications.md): existence and unitary equivalence of purifications
+- Watrous, Theorem 3.22, equation (3.146): the operator-vector overlap identities named in Expansion.
 
 ## Sources
 
