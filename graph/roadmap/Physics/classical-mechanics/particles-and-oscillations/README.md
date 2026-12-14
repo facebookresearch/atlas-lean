@@ -12,6 +12,7 @@ Newtonian dynamics of particles and lumped systems: kinetic energy, power and th
 - [Kinetic energy and power of a force](kinetic-energy-and-power-of-a-force/README.md)
 - [Modal analysis of multi-degree-of-freedom systems](modal-analysis-of-multi-degree-of-freedom-system/README.md)
 - [Power of a muscle under Hill's law](power-of-a-muscle-under-hill-s-law/README.md)
+- [Practical resonance of a damped oscillator](practical-resonance/README.md)
 - [Random response of a first-order mechanical system](random-response-of-a-first-order-mechanical-syst/README.md)
 - [Work of a conservative force](work-of-a-conservative-force/README.md)
 

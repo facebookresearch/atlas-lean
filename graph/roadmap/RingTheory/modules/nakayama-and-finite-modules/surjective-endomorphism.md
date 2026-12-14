@@ -14,5 +14,5 @@ Every commutative ring with identity has the property by
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), September 1, 2013 version, Corollary 10.4, p. 61.
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 2013 edition, Corollary 10.4, p. 61, for a finite module over a commutative ring; the Orzech-semiring generality belongs to the formal theorem.
 - The Stacks Project, revision 58aa52616ac4dd2abbe09658e4f090f126371076, [Lemma 10.16.4 (Tag 05G8)](https://stacks.math.columbia.edu/tag/05G8).
