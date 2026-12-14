@@ -8,6 +8,10 @@ $$
 
 where $i$ is the imaginary unit.
 
+## Depends on
+
+- [Holomorphic function](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
+
 ## Sources
 
 - M. Javed and L. N. Trefethen, A trapezoidal rule error bound unifying the Euler–Maclaurin formula and geometric convergence for periodic functions, *Proc. R. Soc. A* 470 (2014), 20130571, Section 4, (4.9), p. 5. <https://doi.org/10.1098/rspa.2013.0571>

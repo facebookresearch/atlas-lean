@@ -20,6 +20,7 @@ where $\operatorname{PV}$ denotes the principal value at $y=0$.
 
 - [Trapezoidal contour error kernel](trapezoidal-contour-error-kernel.md)
 - [Endpoint mismatch on a complex strip](endpoint-mismatch-on-a-complex-strip.md)
+- [Holomorphic function](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
 
 ## Proof depends on
 
