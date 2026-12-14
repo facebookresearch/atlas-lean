@@ -1,6 +1,6 @@
 # Isogenies of elliptic curves
 
-Isogenies between elliptic curves: degree and separability, kernels and quotients, the dual isogeny, torsion structure, Vélu's formulas, Tate's isogeny theorem and the modular polynomial.
+Isogenies between elliptic curves: degree and separability, kernels and quotients, the dual isogeny, torsion structure, the Weil pairing, Vélu's formulas, Tate's isogeny theorem and the modular polynomial.
 
 - [Isogeny of elliptic curves](isogeny-of-elliptic-curves.md)
 - [In positive characteristic, every nonzero isogeny is a separable isogeny after a power of Frobenius](frobenius-factorization-of-an-isogeny.md)

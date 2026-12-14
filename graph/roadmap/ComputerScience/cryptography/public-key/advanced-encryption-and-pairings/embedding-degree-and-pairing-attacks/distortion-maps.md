@@ -15,4 +15,4 @@ $$
 
 ## Sources
 
-- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 chapters, <https://www.math.auckland.ac.nz/~sgal018/crypto-book/crypto-book.html>, Definition 26.6.4, and Theorem 26.2.3 (items 1 and 3, bilinearity and non-degeneracy of a pairing on the $n$-torsion).
+- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 chapters, <https://www.math.auckland.ac.nz/~sgal018/crypto-book/crypto-book.html>, Definition 26.6.4, and Theorem 26.2.3 (items 1 and 3, bilinearity and non-degeneracy of the Weil pairing $e_n$).
