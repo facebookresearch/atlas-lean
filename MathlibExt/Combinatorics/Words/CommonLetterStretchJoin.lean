@@ -16,7 +16,9 @@ import Mathlib.Tactic
 @[expose] public section
 namespace StretchJoin
 
-/-- **Spelling a run list emits its letter once plus its nonnegative excess count.**
+/-- **Spelling a run list.** A list of pairs $(a_1,n_1),\dots,(a_k,n_k)$ spells the word
+$a_1^{n_1+1}a_2^{n_2+1}\cdots a_k^{n_k+1}$: each pair gives its letter repeated one more time
+than its count, and the empty list spells the empty word.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §§1.1–1.2, words and concatenation, p. 2,
