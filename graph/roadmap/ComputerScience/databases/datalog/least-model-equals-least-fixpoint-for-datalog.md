@@ -7,8 +7,7 @@ $P(I)$ of $P$ containing $I$, and
 $$T_P^\omega(I) = P(I).$$
 
 Since only finitely many facts over the active domain exist, naive iteration of $T_P$ from $I$ stabilizes
-after at most as many steps as there are possible intensional facts, a number polynomial in the size of
-the active domain for fixed $P$.
+after at most as many steps as there are possible intensional facts.
 
 ## Depends on
 
