@@ -7,9 +7,9 @@ Unlike the continuous Scott domain model of PCF, the intrinsic observational quo
 1. (**Finite definability**) Every compact (finite) innocent, well-bracketed strategy on a PCF type arena is the denotation of a closed PCF term.
 2. (**Full abstraction**) For all closed PCF terms $M, N : \tau$,
 
-$$
-M \simeq_{\mathrm{ctx}} N \quad \Longleftrightarrow \quad [⟦M⟧] = [⟦N⟧] \text{ in } \mathcal{G}_{\mathrm{HO}} / {\approx}.
-$$
+    $$
+    M \simeq_{\mathrm{ctx}} N \quad \Longleftrightarrow \quad [⟦M⟧] = [⟦N⟧] \text{ in } \mathcal{G}_{\mathrm{HO}} / {\approx}.
+    $$
 
 Independently, Abramsky, Jagadeesan, and Malacaria (2000) constructed a quotiented category of AJM games and history-free strategies providing the first syntax-independent description of the fully abstract model for PCF (proving compact definability for a simple extension of PCF and full abstraction for PCF itself).
 

@@ -11,24 +11,27 @@ $$
 Then:
 
 1. (**Lazy call-by-name operational correspondence and soundness**)
-   - (*Simulation*) Whenever $M \to_{\mathrm{lazy}} M'$, $\llbracket M \rrbracket_p \Rightarrow \approx \llbracket M' \rrbracket_p$ (reducing via internal $\tau$-steps to a process weakly bisimilar to $\llbracket M' \rrbracket_p$, matching administrative $\tau$-steps up to $\approx$).
-   - (*Convergence reflection and preservation*) $M$ converges to a $\lambda$-abstraction under lazy reduction if and only if $\llbracket M \rrbracket_p$ can reduce via $\tau$-steps to a process capable of an observable input on $p$.
-   - (*$\beta$-soundness*) If $M =_{\beta} N$ (in particular under lazy reduction), then $\llbracket M \rrbracket_p \approx \llbracket N \rrbracket_p$.
-2. (**Call-by-value operational correspondence and soundness**) Define Milner's call-by-value encoding $\llbracket M \rrbracket_p^{\mathrm{cbv}}$ into the monadic $\pi$-calculus (Milner, 1992, Section 5, using bound output with a replicated link on variables so $\beta_v$-reduction is valid):
 
-$$
-\llbracket x \rrbracket_p^{\mathrm{cbv}} = (\nu y)\!\left(\bar{p}\langle y \rangle.\, !\, y(w).\, \bar{x}\langle w \rangle\right), \qquad
-\llbracket \lambda x.\, M \rrbracket_p^{\mathrm{cbv}} = (\nu y)\!\left(\bar{p}\langle y \rangle.\, !\, y(w).\, w(x).\, w(q).\, \llbracket M \rrbracket_q^{\mathrm{cbv}}\right),
-$$
+    - (*Simulation*) Whenever $M \to_{\mathrm{lazy}} M'$, $\llbracket M \rrbracket_p \Rightarrow \approx \llbracket M' \rrbracket_p$ (reducing via internal $\tau$-steps to a process weakly bisimilar to $\llbracket M' \rrbracket_p$, matching administrative $\tau$-steps up to $\approx$).
+    - (*Convergence reflection and preservation*) $M$ converges to a $\lambda$-abstraction under lazy reduction if and only if $\llbracket M \rrbracket_p$ can reduce via $\tau$-steps to a process capable of an observable input on $p$.
+    - (*$\beta$-soundness*) If $M =_{\beta} N$ (in particular under lazy reduction), then $\llbracket M \rrbracket_p \approx \llbracket N \rrbracket_p$.
 
-$$
-\llbracket M\, N \rrbracket_p^{\mathrm{cbv}} = (\nu q)(\nu r)\!\left(\llbracket M \rrbracket_q^{\mathrm{cbv}} \mid q(y).\!\left(\llbracket N \rrbracket_r^{\mathrm{cbv}} \mid r(z).\, (\nu w)\!\left(\bar{y}\langle w \rangle.\, \bar{w}\langle z \rangle.\, \bar{w}\langle p \rangle\right)\right)\right).
-$$
+2. (**Call-by-value operational correspondence and soundness**) Define Milner's call-by-value encoding $\llbracket M \rrbracket_p^{\mathrm{cbv}}$ into the monadic $\pi$-calculus (Milner, 1992, Section 5, encoding variables via bound output with a replicated link):
 
-Let $=_{\beta_v}$ denote the equivalence closure of Plotkin's call-by-value reduction $\to_{\mathrm{cbv}}$ and $\beta_v$-conversion. Then:
-   - (*Simulation*) Whenever $M \to_{\mathrm{cbv}} M'$ in Plotkin's call-by-value $\lambda$-calculus, $\llbracket M \rrbracket_p^{\mathrm{cbv}} \Rightarrow \approx \llbracket M' \rrbracket_p^{\mathrm{cbv}}$.
-   - (*Convergence reflection and preservation*) $M$ converges to a value under call-by-value reduction if and only if $\llbracket M \rrbracket_p^{\mathrm{cbv}}$ reduces via $\tau$-steps to a process able to perform an observable output on the location channel $p$.
-   - (*$\beta_v$-soundness*) If $M =_{\beta_v} N$ in Plotkin's call-by-value $\lambda$-calculus, then $\llbracket M \rrbracket_p^{\mathrm{cbv}} \approx \llbracket N \rrbracket_p^{\mathrm{cbv}}$.
+    $$
+    \llbracket x \rrbracket_p^{\mathrm{cbv}} = (\nu y)\!\left(\bar{p}\langle y \rangle.\, !\, y(w).\, \bar{x}\langle w \rangle\right), \qquad
+    \llbracket \lambda x.\, M \rrbracket_p^{\mathrm{cbv}} = (\nu y)\!\left(\bar{p}\langle y \rangle.\, !\, y(w).\, w(x).\, w(q).\, \llbracket M \rrbracket_q^{\mathrm{cbv}}\right),
+    $$
+
+    $$
+    \llbracket M\, N \rrbracket_p^{\mathrm{cbv}} = (\nu q)(\nu r)\!\left(\llbracket M \rrbracket_q^{\mathrm{cbv}} \mid q(y).\!\left(\llbracket N \rrbracket_r^{\mathrm{cbv}} \mid r(z).\, (\nu w)\!\left(\bar{y}\langle w \rangle.\, \bar{w}\langle z \rangle.\, \bar{w}\langle p \rangle\right)\right)\right).
+    $$
+
+    Let $=_{\beta_v}$ be the least congruence on untyped $\lambda$-terms containing $(\lambda x.\, M)\, V = M[V/x]$ for every value $V$ (a variable or a $\lambda$-abstraction). Then:
+
+    - (*Simulation*) Whenever $M \to_{\mathrm{cbv}} M'$ in Plotkin's call-by-value $\lambda$-calculus, $\llbracket M \rrbracket_p^{\mathrm{cbv}} \Rightarrow \approx \llbracket M' \rrbracket_p^{\mathrm{cbv}}$.
+    - (*Convergence reflection and preservation*) $M$ converges to a value under call-by-value reduction if and only if $\llbracket M \rrbracket_p^{\mathrm{cbv}}$ reduces via $\tau$-steps to a process able to perform an observable output on the location channel $p$.
+    - (*$\beta_v$-soundness*) If $M =_{\beta_v} N$, then $\llbracket M \rrbracket_p^{\mathrm{cbv}} \approx \llbracket N \rrbracket_p^{\mathrm{cbv}}$.
 
 ## Depends on
 
