@@ -46,6 +46,9 @@ production with `α + βγ ≤ 1`, the research elasticity `0 < ψ < 1` of knowl
 depreciation rate `0 < ε < 1` of the pollution stock and the social discount factor
 `0 < δ < 1`.
 
+The source prints "B is a constant", `δ < 1` and `ε < 1`; positivity of `B`, `δ` and `ε` is the
+reading here.
+
 Source: [R. Gerlagh, S. Kverndokk and K. E. Rosendahl, *Optimal timing of climate change policy:
 interaction between carbon taxes and innovation externalities* (Section 2.1, p. 374, after
 equation (2); Section 2.3, p. 376, after equation (12); Section 3.1, p. 377)][gerlagh2009optimal].
@@ -85,16 +88,17 @@ variable (P : Parameters)
 /-! ### Technology -/
 
 /-- **Abatement from varieties.** `A` is the abatement `B Z^α (∫₀^H x_i^β di)^γ` produced from the
-flow input `Z` and the nonnegative quantities `x_i` of the equipment varieties `i ∈ [0, H]`,
-whose powers `x_i^β` are integrable over `[0, H]`. Integrability is part of the relation, so no
-value is read off a profile whose integral is undefined.
+flow input `Z` and the nonnegative quantities `x_i` of the equipment varieties `i ∈ [0, H]`, for a
+number of varieties `H ≥ 0`, whose powers `x_i^β` are integrable over `[0, H]`. Integrability is
+part of the relation, so no value is read off a profile whose integral is undefined.
 
 Source: [R. Gerlagh, S. Kverndokk and K. E. Rosendahl, *Optimal timing of climate change policy:
 interaction between carbon taxes and innovation externalities* (Section 2.1, p. 374, equation
-(2))][gerlagh2009optimal]; asking the profile to be nonnegative and integrable is the reading
-here. -/
+(2))][gerlagh2009optimal]; asking `H ≥ 0` and the profile to be nonnegative and integrable is
+the reading here. -/
 def IsVarietyAbatement (Z H : ℝ) (x : ℝ → ℝ) (A : ℝ) : Prop :=
-  (∀ i ∈ Set.Icc 0 H, 0 ≤ x i) ∧ IntervalIntegrable (fun i => x i ^ P.β) MeasureTheory.volume 0 H ∧
+  0 ≤ H ∧ (∀ i ∈ Set.Icc 0 H, 0 ≤ x i) ∧
+    IntervalIntegrable (fun i => x i ^ P.β) MeasureTheory.volume 0 H ∧
     A = P.B * Z ^ P.α * (∫ i in (0 : ℝ)..H, x i ^ P.β) ^ P.γ
 
 /-- **Abatement.** `A = B Z^α X^{βγ} H^{(1-β)γ}` for the flow input `Z`, the aggregate equipment
@@ -106,8 +110,8 @@ interaction between carbon taxes and innovation externalities* (Section 2.1, p. 
 noncomputable def abatement (Z X H : ℝ) : ℝ :=
   P.B * Z ^ P.α * X ^ (P.β * P.γ) * H ^ ((1 - P.β) * P.γ)
 
-/-- With every variety used at `X / H`, abatement from varieties is abatement from the aggregate
-`X`.
+/-- For `X ≥ 0` and `H > 0`, with every variety used at `X / H`, abatement from varieties is
+abatement from the aggregate `X`.
 
 Source: [R. Gerlagh, S. Kverndokk and K. E. Rosendahl, *Optimal timing of climate change policy:
 interaction between carbon taxes and innovation externalities* (Section 2.1, p. 374, from (2) to
@@ -115,7 +119,7 @@ interaction between carbon taxes and innovation externalities* (Section 2.1, p. 
 theorem isVarietyAbatement_const {Z X H : ℝ} (hX : 0 ≤ X) (hH : 0 < H) :
     IsVarietyAbatement P Z H (fun _ => X / H) (abatement P Z X H) := by
   have hXH : 0 ≤ X / H := div_nonneg hX hH.le
-  refine ⟨fun _ _ => hXH, intervalIntegrable_const, ?_⟩
+  refine ⟨hH.le, fun _ _ => hXH, intervalIntegrable_const, ?_⟩
   unfold abatement
   rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul,
     Real.mul_rpow hH.le (Real.rpow_nonneg hXH _), ← Real.rpow_mul hXH,
@@ -172,16 +176,17 @@ structure AbatementPath where
   /-- The pollution stock `S_t`, with the initial stock at index `0`. -/
   S : ℕ → ℝ
 
-/-- **Feasible path.** Given benchmark emissions `Y` and the initial stocks `S₀` and `H₀`: the
+/-- **Feasible path.** Given benchmark emissions `Y` and the initial stocks `S₀` and `H₀ > 0`: the
 inputs are nonnegative, abatement follows the technology, knowledge accumulates, emissions are
 `E_t = Y_t - A_t`, and the pollution stock follows `S_t = (1 - ε) S_{t-1} + E_t`, for `t ≥ 1`.
 
 Source: [R. Gerlagh, S. Kverndokk and K. E. Rosendahl, *Optimal timing of climate change policy:
 interaction between carbon taxes and innovation externalities* (Section 2, p. 374, equations (1)
 and (3); p. 377, equation (16); Section 3.1, p. 377, equation (18))][gerlagh2009optimal];
-nonnegativity of the inputs is the reading here. -/
+nonnegativity of the inputs and positivity of the initial number of varieties `H₀` are the
+reading here. -/
 def IsFeasible (Y : ℕ → ℝ) (S₀ H₀ : ℝ) (p : AbatementPath) : Prop :=
-  p.S 0 = S₀ ∧ p.H 0 = H₀ ∧
+  0 < H₀ ∧ p.S 0 = S₀ ∧ p.H 0 = H₀ ∧
     ∀ t, 1 ≤ t → 0 ≤ p.Z t ∧ 0 ≤ p.X t ∧ 0 ≤ p.R t ∧
       p.A t = abatement P (p.Z t) (p.X t) (p.H t) ∧ p.H t = knowledgeNext P (p.R t) (p.H (t - 1)) ∧
       p.S t = (1 - P.ε) * p.S (t - 1) + (Y t - p.A t)
@@ -254,16 +259,18 @@ abatement expenditure growth factor)][gerlagh2009optimal]. -/
 noncomputable def expenditureGrowth (τ A : ℕ → ℝ) (t : ℕ) : ℝ :=
   τ (t + 1) * A (t + 1) / (τ t * A t)
 
-/-- **Maturing abatement sector.** The expenditure growth factor is non-increasing:
-`φ_t ≥ φ_{t+1}` for every period `t ≥ 1`.
+/-- **Maturing abatement sector.** Abatement expenditure `τ_t A_t` is positive and the expenditure
+growth factor is non-increasing: `φ_t ≥ φ_{t+1}` for every period `t ≥ 1`.
 
 The source asks this for all `t ≥ 0`; its periods start at `t = 1`, where the factor is first
-defined, so the condition is asked from there.
+defined, so the condition is asked from there. The growth factor is defined for positive
+expenditure; asking it is the reading here.
 
 Source: [R. Gerlagh, S. Kverndokk and K. E. Rosendahl, *Optimal timing of climate change policy:
 interaction between carbon taxes and innovation externalities* (Section 3.1, p. 379, "We define
-the abatement sector to be maturing when φt ≥ φt+1 for all t ≥ 0")][gerlagh2009optimal]. -/
+the abatement sector to be maturing when φt ≥ φt+1 for all t ≥ 0")][gerlagh2009optimal]; asking
+positive expenditure is the reading here. -/
 def IsMaturing (τ A : ℕ → ℝ) : Prop :=
-  ∀ t, 1 ≤ t → expenditureGrowth τ A (t + 1) ≤ expenditureGrowth τ A t
+  ∀ t, 1 ≤ t → 0 < τ t * A t ∧ expenditureGrowth τ A (t + 1) ≤ expenditureGrowth τ A t
 
 end Domains.Economics.AbatementInnovation

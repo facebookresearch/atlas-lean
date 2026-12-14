@@ -57,11 +57,17 @@ example (P : Parameters) (τ A : ℝ) :
 /-- Expenditure growing by the constant factor `2` gives a maturing abatement sector. -/
 example : IsMaturing (fun t => (2 : ℝ) ^ t) (fun _ => 1) := by
   intro t _
-  simp only [expenditureGrowth, mul_one]
   have h : (0 : ℝ) < 2 ^ t := by positivity
+  refine ⟨by simp [h], ?_⟩
+  simp only [expenditureGrowth, mul_one]
   apply le_of_eq
   field_simp
   ring
+
+/-- The all-zero tax path is not maturing: its expenditure is not positive. -/
+example (A : ℕ → ℝ) : ¬ IsMaturing (fun _ => 0) A := by
+  intro h
+  simpa using (h 1 le_rfl).1
 
 /-- `D(S) = exp S` is a damage function. -/
 example : IsDamageFunction Real.exp 0 := by
