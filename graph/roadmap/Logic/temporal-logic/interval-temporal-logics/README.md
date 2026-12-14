@@ -28,3 +28,4 @@ The Halpern–Shoham logic of Allen's interval relations and its Horn fragments,
 - [Satisfies iff to Kripke](satisfies-iff-to-kripke.md)
 - [Satisfiable In](satisfiable-in.md)
 - [Is Discrete](is-discrete-2.md)
+- [Halpern–Shoham interval temporal logic is undecidable](halpern-shoham-interval-undecidable.md)

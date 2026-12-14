@@ -83,6 +83,7 @@ Kripke models of knowledge for several agents and their formulas, common knowled
 
 - [Encoding of PPAL* formulas](encode-f.md)
 - [Decoding of PPAL* formulas](decode-f.md)
+- [Halpern–Moses complexity of logics of knowledge](halpern-moses-epistemic-complexity.md)
 
 ## Related topics
 

@@ -9,3 +9,5 @@ Ranking functions for loops given by linear constraints and the size-change prin
 - [Membership in the transition polyhedron](mem-transition-polyhedron-iff.md)
 - [Rational step by guard and update](rational-step-iff.md)
 - [Integer step by guard and update](integer-step-iff.md)
+- [Bradley–Manna–Sipma synthesis of lexicographic linear ranking functions](bradley-manna-sipma-lexicographic-ranking.md)
+- [Braverman's termination of integer linear loops](braverman-termination-linear-loops-integers.md)
