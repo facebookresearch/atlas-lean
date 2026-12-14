@@ -1,9 +1,6 @@
 # Confidence-interval validation metric
 
-Let $y_m$ be the value of a system response quantity predicted by a deterministic computational model at one operating condition, and let $y_{e,1}, \dots, y_{e,n}$ be $n$ measurements of that quantity in repeated validation experiments at the same condition, with sample mean $\bar y_e$ and [sample standard deviation](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/sample-std-dev.md) $s$ (the square root of the Bessel-corrected sample variance). For a critical value $t$, the **confidence-interval validation metric** at that condition reports
-
-- the **estimated model error** $\tilde E = y_m - \bar y_e$, and
-- the closed interval $\big[\tilde E - t\,s/\sqrt n,\ \tilde E + t\,s/\sqrt n\big]$, symmetric about $\tilde E$ with half-width $t\,s/\sqrt n$, for the **true model error** $E = y_m - \mu$, where $\mu$ is the mean of the population of experimental outcomes.
+Let $y_m$ be the value of a system response quantity predicted by a deterministic computational model at one operating condition, and let $y_{e,1}, \dots, y_{e,n}$ be $n$ measurements of that quantity in repeated validation experiments at the same condition, with sample mean $\bar y_e$ and [sample standard deviation](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/sample-std-dev.md) $s$ (the square root of the Bessel-corrected sample variance). For a critical value $t$, the **confidence-interval validation metric** at that condition reports the closed interval $\big[y_m - \bar y_e - t\,s/\sqrt n,\ y_m - \bar y_e + t\,s/\sqrt n\big]$, symmetric about $y_m - \bar y_e$ with half-width $t\,s/\sqrt n$, for the **true model error** $E = y_m - \mu$, where $\mu$ is the mean of the population of experimental outcomes.
 
 For inference, $n \ge 2$ and $t$ is the upper $\alpha/2$ point of Student's t law with $n - 1$ degrees of freedom, for a confidence level $1 - \alpha$ with $0 < \alpha < 1$. The source uses a 90 per cent level, $\alpha = 0.1$.
 
