@@ -37,10 +37,10 @@ The specification vocabulary follows `Cslib.AbadiLamport` of
 result over the same shape, without depending on it: this file defines when a prophecy variable
 is added, and proves nothing about what adding one preserves.
 
-Source: M. Abadi and L. Lamport, "The existence of refinement mappings", Theoretical Computer
-Science 82(2):253–284, 1991; the locators refer to the research report version, SRC Research
-Report 29, Digital Equipment Corporation, 1988, Section 5.2 (conditions P1, P3, P5 and P6) and
-Section 5.3 (conditions P2 and P4, which allow stuttering).
+## References
+
+[M. Abadi and L. Lamport, *The Existence of Refinement Mappings* (§5.2, conditions P1, P3, P5
+and P6; §5.3, conditions P2 and P4, which allow stuttering)][abadi1988existence].
 -/
 
 @[expose] public section
@@ -55,9 +55,8 @@ variable {E I P : Type*}
 simulates a stuttering step of the original machine: a `NP` step whose two states have the same
 image under the projection `π`.
 
-Source: introduced here, for the chains of steps in conditions P2(b) and P4 of Section 5.3 of
-M. Abadi and L. Lamport, "The existence of refinement mappings", SRC Research Report 29,
-Digital Equipment Corporation, 1988. -/
+Source: introduced here, for the chains of steps in conditions P2(b) and P4 of
+[M. Abadi and L. Lamport, *The Existence of Refinement Mappings* (§5.3)][abadi1988existence]. -/
 def ProphecyStutter {states : Set (E × I)} {statesP : Set (E × (I × P))}
     (NP : statesP → statesP → Prop) (π : statesP → states) (a b : statesP) : Prop :=
   NP a b ∧ π a = π b
@@ -83,10 +82,8 @@ with projection `π`, when:
 Condition P6 has no counterpart for history variables; the source needs it because every
 behavior has a first state but only a terminating one has a last state.
 
-Source: M. Abadi and L. Lamport, "The existence of refinement mappings", Theoretical Computer
-Science 82(2):253–284, 1991; the locators refer to the research report version, SRC Research
-Report 29, Digital Equipment Corporation, 1988, Section 5.2 (conditions P1, P3, P5 and P6) and
-Section 5.3 (conditions P2 and P4, which allow stuttering). -/
+Source: [M. Abadi and L. Lamport, *The Existence of Refinement Mappings* (§5.2, conditions P1,
+P3, P5 and P6; §5.3, conditions P2 and P4, which allow stuttering)][abadi1988existence]. -/
 structure IsProphecyVariable (states : Set (E × I)) (F : Set states)
     (N : states → states → Prop) (L : Set (ℕ → states))
     (statesP : Set (E × (I × P))) (FP : Set statesP) (NP : statesP → statesP → Prop)
@@ -113,13 +110,6 @@ structure IsProphecyVariable (states : Set (E × I)) (F : Set states)
   /-- P6: every state of the original has at least one state of the extension above it. -/
   fiber_nonempty : ∀ s : states, {a : statesP | π a = s}.Nonempty
 
-/-- A step that leaves the `Σ`-component fixed is a step of the extension.
-
-Source: derived here. -/
-theorem ProphecyStutter.transition {states : Set (E × I)} {statesP : Set (E × (I × P))}
-    {NP : statesP → statesP → Prop} {π : statesP → states} {a b : statesP}
-    (h : ProphecyStutter NP π a b) : NP a b := h.1
-
 /-- A chain of steps that leave the `Σ`-component fixed leaves it fixed.
 
 Source: derived here. -/
@@ -130,9 +120,9 @@ theorem ProphecyStutter.proj_eq_of_reflTransGen {states : Set (E × I)}
   | refl => rfl
   | tail _ hstep ih => exact ih.trans hstep.2
 
-/-- Under a prophecy variable, the state of the extension in condition P4 that takes the
-simulating step lies over the source of the original step, and the state it steps to lies over
-its target.
+/-- Under a prophecy variable, for every step from `s` to `t` of the original specification and
+every state `b` of the extension over `t`, some state over `s` steps to a state over `t` from
+which steps that leave the `Σ`-component fixed reach `b`.
 
 Source: derived here. -/
 theorem IsProphecyVariable.back_proj {states : Set (E × I)} {F : Set states}
@@ -146,23 +136,12 @@ theorem IsProphecyVariable.back_proj {states : Set (E × I)} {F : Set states}
   obtain ⟨a, b₀, ha, hstep, hchain⟩ := h.back s t hst b hb
   exact ⟨a, b₀, ha, (ProphecyStutter.proj_eq_of_reflTransGen hchain).trans hb, hstep, hchain⟩
 
-/-- Under a prophecy variable, every state of the original specification has a state of the
-extension above it, and the states above it are finitely many (condition P6).
-
-Source: derived here. -/
-theorem IsProphecyVariable.exists_above {states : Set (E × I)} {F : Set states}
-    {N : states → states → Prop} {L : Set (ℕ → states)} {statesP : Set (E × (I × P))}
-    {FP : Set statesP} {NP : statesP → statesP → Prop} {LP : Set (ℕ → statesP)}
-    {π : statesP → states}
-    (h : IsProphecyVariable states F N L statesP FP NP LP π) (s : states) :
-    ∃ a : statesP, π a = s :=
-  h.fiber_nonempty s
-
 /-- Under a prophecy variable, the visible component is unchanged along the projection: the
 state of the extension and its projection have the same visible component.
 
 Source: derived here; it is the identification of `(Σ_E × Σ_I) × P` with `Σ_E × (Σ_I × P)` that
-condition P1 rests on, as the source states it for history variables. -/
+condition P1 rests on, as [Abadi and Lamport][abadi1988existence] state it for history
+variables (§5.1). -/
 theorem IsProphecyVariable.visible_eq {states : Set (E × I)} {F : Set states}
     {N : states → states → Prop} {L : Set (ℕ → states)} {statesP : Set (E × (I × P))}
     {FP : Set statesP} {NP : statesP → statesP → Prop} {LP : Set (ℕ → statesP)}

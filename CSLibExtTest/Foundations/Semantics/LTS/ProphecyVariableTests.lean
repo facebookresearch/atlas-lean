@@ -18,11 +18,15 @@ The conditions are satisfiable and not vacuous:
 * the trivial extension, whose prophecy component is the one-element type and whose initial
   states, steps and behaviors are those of the original pulled back along the projection,
   satisfies every condition;
-* an extension whose prophecy component is empty satisfies none of P6's two halves over a
-  nonempty state space, so the definition is not satisfied by every candidate;
+* an extension whose prophecy component is empty fails P6's nonemptiness half over a nonempty
+  state space, so the definition is not satisfied by every candidate;
 * an extension that keeps the trivial component but drops a reachable initial state fails
   P2(b), and one that adds a step between two distinct original states without a matching step
-  below fails P3.
+  below fails P3;
+* over a Boolean prophecy component, a guessing extension satisfies every condition while
+  failing the forward condition of history variables, so P4 is genuinely the time-reversed
+  one; a variant of it fails P4; and a natural-number prophecy component fails the finiteness
+  half of P6 while satisfying everything else.
 -/
 
 namespace Cslib.AbadiLamport
@@ -178,15 +182,113 @@ theorem not_isProphecyVariable_extraStep :
 
 end Content
 
+/-! ### P4 and P6 have content -/
+
+section Prophecy
+
+/-- The two-state specification with a Boolean prophecy component: every pair is a state. -/
+def boolStates : Set (Bool × (Unit × Bool)) := Set.univ
+
+/-- The projection of `boolStates` onto the two-state specification. -/
+def boolProj (a : boolStates) : twoStates := ⟨(a.val.1, a.val.2.1), Set.mem_univ _⟩
+
+/-- The initial states of `boolStates`: those over `false`. -/
+def boolInitial : Set boolStates := {a | a.val.1 = false}
+
+/-- The behaviors of `boolStates`: every behavior. -/
+def boolSupp : Set (ℕ → boolStates) := Set.univ
+
+/-- Steps that guess: only the state over `false` whose prophecy is `false` takes a step, to
+either state over `true`. -/
+def guessNext (a b : boolStates) : Prop := a.val.1 = false ∧ a.val.2.2 = false ∧ b.val.1 = true
+
+/-- **A prophecy variable that is not a history variable.** The guessing extension adds a
+prophecy variable: every state over `true` is reached backwards from the state over `false`
+that predicted the step. -/
+theorem isProphecyVariable_guess :
+    IsProphecyVariable twoStates twoInitial twoNext twoSupp boolStates boolInitial guessNext
+      boolSupp boolProj where
+  proj _ := rfl
+  initial_proj _ ha := ha
+  initial_reach a ha := ⟨a, ha, Relation.ReflTransGen.refl⟩
+  step _ _ h := Or.inl ⟨h.1, h.2.2⟩
+  back s t hst b hb := by
+    refine ⟨⟨(false, ((), false)), Set.mem_univ _⟩, b, ?_, ⟨rfl, rfl, ?_⟩,
+      Relation.ReflTransGen.refl⟩
+    · exact Subtype.ext (Prod.ext hst.1.symm rfl)
+    · exact (congrArg (fun x : twoStates => x.val.1) hb).trans hst.2
+  supplementary _ := ⟨fun _ => trivial, fun _ => trivial⟩
+  fiber_finite s := by
+    refine ((Set.finite_singleton
+      (⟨(s.val.1, (s.val.2, true)), Set.mem_univ _⟩ : boolStates)).insert
+      ⟨(s.val.1, (s.val.2, false)), Set.mem_univ _⟩).subset ?_
+    rintro ⟨⟨e, u, p⟩, hp⟩ (rfl : boolProj _ = s)
+    cases p <;> simp [boolProj]
+  fiber_nonempty s := ⟨⟨(s.val.1, (s.val.2, false)), Set.mem_univ _⟩, rfl⟩
+
+/-- The guessing extension fails the forward condition of history variables: the state over
+`false` that predicts no step cannot simulate the step from `false` to `true`. -/
+theorem not_forward_guess :
+    ¬ ∀ s t : twoStates, twoNext s t → ∀ a : boolStates, boolProj a = s →
+      ∃ b, guessNext a b ∧ boolProj b = t := by
+  intro h
+  obtain ⟨b, hb, -⟩ := h twoFalse twoTrue ⟨rfl, rfl⟩ ⟨(false, ((), true)), Set.mem_univ _⟩ rfl
+  exact absurd hb.2.1 (by decide)
+
+/-- Steps that miss: only states over `false` take a step, and only to the state over `true`
+whose prophecy is `false`. -/
+def missNext (a b : boolStates) : Prop := a.val.1 = false ∧ b.val.1 = true ∧ b.val.2.2 = false
+
+/-- **P4 has content.** The missing extension fails it: the state over `true` whose prophecy is
+`true` is not reached backwards from any state over `false`. -/
+theorem not_isProphecyVariable_miss :
+    ¬ IsProphecyVariable twoStates twoInitial twoNext twoSupp boolStates boolInitial missNext
+      boolSupp boolProj := by
+  intro h
+  obtain ⟨a, b₀, -, hstep, hchain⟩ :=
+    h.back twoFalse twoTrue ⟨rfl, rfl⟩ ⟨(true, ((), true)), Set.mem_univ _⟩ rfl
+  rcases Relation.ReflTransGen.cases_tail hchain with rfl | ⟨c, -, hc⟩
+  · exact absurd hstep.2.2 (by decide)
+  · have hc1 : c.val.1 = true := congrArg (fun x : twoStates => x.val.1) hc.2
+    exact absurd (hc1.symm.trans hc.1.1) (by decide)
+
+/-- The two-state specification with a natural-number prophecy component: every pair is a
+state. -/
+def natStates : Set (Bool × (Unit × ℕ)) := Set.univ
+
+/-- The projection of `natStates` onto the two-state specification. -/
+def natProj (a : natStates) : twoStates := ⟨(a.val.1, a.val.2.1), Set.mem_univ _⟩
+
+/-- **P6 has content beyond nonemptiness.** With every natural number as a prophecy and the
+original's initial states, steps and behaviors pulled back, every condition but finiteness
+holds, and finiteness fails: infinitely many states lie over `false`. -/
+theorem not_isProphecyVariable_infinite :
+    ¬ IsProphecyVariable twoStates twoInitial twoNext twoSupp natStates
+      {a | natProj a ∈ twoInitial} (fun a b => twoNext (natProj a) (natProj b))
+      {σ | (fun i => natProj (σ i)) ∈ twoSupp} natProj := by
+  intro h
+  refine Set.infinite_of_injective_forall_mem
+    (f := fun n : ℕ => (⟨(false, ((), n)), Set.mem_univ _⟩ : natStates)) ?_ (fun _ => rfl)
+    (h.fiber_finite twoFalse)
+  intro m n hmn
+  exact congrArg (fun a : natStates => a.val.2.2) hmn
+
+end Prophecy
+
 /-! ### Axiom audit -/
 
 #print axioms IsProphecyVariable
 #print axioms ProphecyStutter
 #print axioms IsProphecyVariable.back_proj
+#print axioms ProphecyStutter.proj_eq_of_reflTransGen
 #print axioms IsProphecyVariable.visible_eq
 #print axioms isProphecyVariable_trivial
 #print axioms not_isProphecyVariable_empty
 #print axioms not_isProphecyVariable_noInitial
 #print axioms not_isProphecyVariable_extraStep
+#print axioms isProphecyVariable_guess
+#print axioms not_forward_guess
+#print axioms not_isProphecyVariable_miss
+#print axioms not_isProphecyVariable_infinite
 
 end Cslib.AbadiLamport
