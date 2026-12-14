@@ -1,10 +1,10 @@
 # Demand types and indivisible goods
 
-A demand type, given by a symmetric set $\mathcal D$ of primitive integer vectors, consists of the valuations of indivisible goods whose locus of indifference prices has all its facets normal to vectors of $\mathcal D$.
+Given a set $\mathcal D$ of integer vectors, a valuation belongs to its demand type if every facet of its locus of indifference prices has a normal vector in $\mathcal D$.
 
 ## Idea
 
-Whether competitive equilibrium exists is a central question for markets with indivisible goods. Baldwin and Klemperer classify valuations by the directions in which demand can change as prices move, read off the geometry of the prices at which an agent is indifferent. Their main theorem relates the existence of equilibrium for all valuations of a demand type to unimodularity of the set $\mathcal D$; this card states the definition of demand types only.
+Whether competitive equilibrium exists is a central question for markets with indivisible goods. Baldwin and Klemperer classify valuations by the directions in which demand can change as prices move, read off the geometry of the prices at which an agent is indifferent. In their setting $\mathcal D$ consists of nonzero primitive integer vectors and is closed under negation. Their main theorem relates the existence of equilibrium for all valuations of a demand type to unimodularity of the set $\mathcal D$; this card states the definition of demand types only.
 
 ## Statements
 
