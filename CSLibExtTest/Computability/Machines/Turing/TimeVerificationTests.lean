@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import CSLibExt.Computability.Machines.Turing.TimeVerification.BoundFamilies
+import CSLibExt.Computability.Machines.Turing.TimeVerification.Encoding
 import CSLibExt.Computability.Machines.Turing.TimeVerification.Prefix
 import Mathlib.Tactic.NormNum
 
@@ -98,5 +100,27 @@ example : DecidableUnder wordCode ({true} : Set Bool) := by
   refine ⟨acceptsEmpty, rfl, fun b => ⟨1, b, ?_, ?_⟩⟩
   · cases b <;> rfl
   · simp
+
+-- Decoding preserves the exact table for both instruction formats.
+example : OneTape.encoding.decode (OneTape.encoding.encode overwriteInput) =
+    some overwriteInput := OneTape.encoding.decode_encode _
+
+example : MultiTape.encoding.decode (MultiTape.encoding.encode lookLeft) =
+    some lookLeft := MultiTape.encoding.decode_encode _
+
+example : (fun n : ℕ => (n : ℝ≥0) ^ 2 + 1) ∈ polynomialBounds := by
+  refine ⟨Polynomial.X ^ 2 + 1, fun n => ?_⟩
+  simp
+
+example (c : ℝ≥0) : (fun _ : ℕ => c) ∈ exponentialBounds := by
+  exact ⟨c, 0, fun _ => by simp⟩
+
+private noncomputable def expBudget (n : ℕ) : ℝ≥0 :=
+  ⟨Real.exp (n : ℝ), (Real.exp_pos _).le⟩
+
+example : expBudget ∈ exponentialBounds := by
+  refine ⟨1, Polynomial.X, fun n => ?_⟩
+  change Real.exp (n : ℝ) = ((1 : ℝ≥0) : ℝ) * Real.exp (Polynomial.X.eval (n : ℝ))
+  simp
 
 end CSLibExtTest.Computability.Machines.Turing.TimeVerification

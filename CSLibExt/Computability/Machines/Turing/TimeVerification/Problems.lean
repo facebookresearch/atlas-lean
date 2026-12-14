@@ -68,10 +68,10 @@ Source: D. Gajser, [*Verifying Time Complexity of Deterministic Turing Machines*
 def bigOBounds (T : ℕ → ℝ≥0) : Set (ℕ → ℝ≥0) :=
   {f | ∃ (c : ℝ≥0) (_ : 0 < c) (n₀ : ℕ), ∀ n ≥ n₀, f n ≤ c * T n}
 
-/-- For a fixed canonical encoding of instances in a finite numbered alphabet,
+/-- For a supplied injective encoding of instances in a finite numbered alphabet,
 a problem is decidable when a multi-tape machine halts on every valid encoding and
 accepts exactly those of the yes-instances. Inputs outside the encoding's image
-are not constrained. The code is supplied, not chosen by the decider.
+are not constrained. Injectivity alone does not guarantee an effective encoding.
 
 Source: D. Gajser, [*Verifying Time Complexity of Deterministic Turing Machines*](https://arxiv.org/abs/1307.3648v2), §2, “Decidability” and footnote 5, p. 4. -/
 def DecidableUnder {α : Type*} {a : ℕ} (encode : α ↪ List (Fin (a + 1)))
