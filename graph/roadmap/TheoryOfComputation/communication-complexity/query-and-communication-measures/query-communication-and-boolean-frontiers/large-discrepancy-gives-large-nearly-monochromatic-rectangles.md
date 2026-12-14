@@ -2,7 +2,7 @@
 
 A $\pm 1$ function of discrepancy $\delta$ has, under every distribution and for every $\varepsilon \le 1/2$, a rectangle of measure $2^{-O(\delta^{-1} \log(1/\varepsilon))}$ on which its average has absolute value at least $1 - \varepsilon$.
 
-Let $X$ and $Y$ be finite nonempty sets and $f : X \times Y \to \{-1, 1\}$. A *rectangle* is a set $A \times B$ with $A \subseteq X$ and $B \subseteq Y$. The *rank* of $f$ is the rank over $\mathbb{R}$ of its $X \times Y$ matrix of values $\pm 1$. For a probability distribution $\mu$ on $X \times Y$ and a rectangle $R$ with $\mu(R) > 0$, $\mathbb{E}_\mu[f \mid R]$ is the average of $f$ under $\mu$ conditioned on $R$. The discrepancy $\mathrm{disc}(f)$ is as on the page on [the discrepancy of low-rank sign matrices](low-rank-sign-matrices-have-large-discrepancy.md).
+Let $X$ and $Y$ be finite nonempty sets and $f : X \times Y \to \{-1, 1\}$. A *rectangle* is a set $A \times B$ with $A \subseteq X$ and $B \subseteq Y$. For a probability distribution $\mu$ on $X \times Y$ and a rectangle $R$ with $\mu(R) > 0$, $\mathbb{E}_\mu[f \mid R]$ is the average of $f$ under $\mu$ conditioned on $R$. The discrepancy $\mathrm{disc}(f)$ is as on [its definition page](discrepancy-of-a-sign-function.md).
 
 **Theorem (Lovett).** There is an absolute constant $C > 0$ with the following property. Let $f : X \times Y \to \{-1, 1\}$ have $\mathrm{disc}(f) = \delta$. Then for every $\varepsilon \in (0, 1/2]$ and every probability distribution $\mu$ on $X \times Y$, there is a rectangle $R$ with
 
@@ -14,11 +14,11 @@ and if $\mathbb{E}_\mu[f] \ge 0$, then $R$ can be chosen with $\mathbb{E}_\mu[f 
 
 ## Depends on
 
-- [Low-rank sign matrices have large discrepancy](low-rank-sign-matrices-have-large-discrepancy.md)
+- [Discrepancy of a sign function](discrepancy-of-a-sign-function.md)
 
 ## Proof depends on
 
-- [Yao's minimax principle](../../../randomized-and-quantum-complexity/yao-s-minimax-principle/yao-minimax.md)
+- [Von Neumann's minimax theorem](../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-minimax.md)
 
 ## Sources
 

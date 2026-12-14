@@ -1,16 +1,14 @@
 # Lovett's $O(\sqrt{r} \log r)$ upper bound on communication complexity from rank
 
-Every function $f : X \times Y \to \{-1, 1\}$ whose $\pm 1$ matrix has rank $r \ge 2$ over $\mathbb{R}$ is computed by a deterministic protocol of cost $O(\sqrt{r} \log r)$.
+Every function $f : X \times Y \to \{-1, 1\}$ whose $\pm 1$ matrix has rank $r \ge 2$ over $\mathbb{R}$ is computed by a deterministic protocol of depth $O(\sqrt{r} \log r)$.
 
 ## Statement
 
-There exists an absolute constant $C > 0$ such that for all finite nonempty sets $X, Y$ and every function $f : X \times Y \to \{-1, 1\}$ whose $\pm 1$ matrix has rank $r \ge 2$ over $\mathbb{R}$, there is a deterministic protocol computing $f$ of cost at most $C \sqrt{r} \log_2 r$. Deterministic protocols and their cost are as on the [log-rank lower bound](../../deterministic-communication-protocols/log-rank-le-comm-complexity.md) page, with leaves labelled by $\pm 1$.
-
-The [log-rank lower bound](../../deterministic-communication-protocols/log-rank-le-comm-complexity.md) bounds deterministic communication complexity from below by the logarithm of the rank of the $0/1$ communication matrix.
+There exists an absolute constant $C > 0$ such that for all finite nonempty sets $X, Y$ and every function $f : X \times Y \to \{-1, 1\}$ whose $\pm 1$ matrix has rank $r \ge 2$ over $\mathbb{R}$, there is a deterministic protocol computing $f$ of depth at most $C \sqrt{r} \log_2 r$. Deterministic protocols and their depth are as on the [deterministic communication complexity](../../deterministic-communication-protocols/comm-complexity.md) page, with leaves labelled by $\pm 1$.
 
 ## Depends on
 
-- [Log-rank lower bound](../../deterministic-communication-protocols/log-rank-le-comm-complexity.md)
+- [Deterministic communication complexity](../../deterministic-communication-protocols/comm-complexity.md)
 
 ## Proof depends on
 
@@ -21,6 +19,7 @@ The [log-rank lower bound](../../deterministic-communication-protocols/log-rank-
 
 ## Background
 
+- [Log-rank lower bound](../../deterministic-communication-protocols/log-rank-le-comm-complexity.md): deterministic communication complexity is bounded from below by the logarithm of the rank of the $0/1$ communication matrix.
 - [The log-rank conjecture (open)](../../deterministic-communication-protocols/log-rank-conjecture.md): The log-rank conjecture predicts a polylogarithmic upper bound $D(f) = O((\log r)^c)$.
 
 ## Sources

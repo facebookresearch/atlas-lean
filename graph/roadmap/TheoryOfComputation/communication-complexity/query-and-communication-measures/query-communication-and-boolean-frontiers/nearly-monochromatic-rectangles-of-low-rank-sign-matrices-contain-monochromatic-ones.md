@@ -6,6 +6,10 @@ Let $X$ and $Y$ be finite nonempty sets and $f : X \times Y \to \{-1, 1\}$. A *r
 
 **Theorem (Gavinsky and Lovett).** Let $f : X \times Y \to \{-1, 1\}$ have rank $r \ge 1$, and let $R$ be a nonempty rectangle with $\mathbb{E}[f \mid R] \ge 1 - 1/(2r)$. Then there is a rectangle $R' \subseteq R$ with $|R'| \ge |R|/8$ on which $f$ is monochromatic.
 
+## Background
+
+- [Removing sparse errors in a communication matrix](../../../not-yet-classified/part-05/part-02/purify-low-rank-rectangle.md): a variant of the core of Claim 4.1 for $0/1$ matrices, with the hypothesis on the real rank of the $0/1$ indicator rather than of the $\pm 1$ matrix and a block of half the rows and half the columns.
+
 ## Sources
 
 - S. Lovett, "Communication is bounded by root of rank", *Journal of the ACM* 63(1):1:1–1:9, 2016, [https://doi.org/10.1145/2724704](https://doi.org/10.1145/2724704); read in arXiv:1306.1877v2, whose numbering is used here: Claim 1.3 and Claim 4.1 with its proof (after Gavinsky and Lovett).
