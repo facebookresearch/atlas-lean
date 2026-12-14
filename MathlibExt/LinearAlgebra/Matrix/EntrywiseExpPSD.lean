@@ -51,11 +51,11 @@ symmetric and $\sum_{i, j} x_i a_{ij} x_j \ge 0$ for every real family $(x_i)_{i
 finitely many nonzero terms. Then the matrix $(e^{a_{ij}})_{i, j \in I}$, obtained by applying
 the exponential function to each entry of $A$, is positive semidefinite in the same sense.
 
-Source: A. Khare, *Smooth entrywise positivity preservers, a Horn–Loewner master theorem, and
-symmetric function identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236, §1.1
-(arXiv:1809.01823v4, p. 2); Pólya and Szegő (historical credit). The assertion for arbitrary
-index sets and unrestricted real entries is proved here using the Schur product theorem and
-the exponential series. -/
+Source: Preservation of positive semidefiniteness by the entrywise exponential is proved
+here for arbitrary index sets and unrestricted real entries.
+
+See also A. Khare, *Smooth entrywise positivity preservers, a Horn–Loewner master theorem, and
+symmetric function identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236. -/
 public theorem map_exp {n : Type*} {A : Matrix n n ℝ} (hA : A.PosSemidef) :
     (A.map Real.exp).PosSemidef := by
   -- It suffices to treat the finite principal submatrices.
@@ -117,11 +117,11 @@ square matrix whose rows and columns are indexed by a finite set, and suppose th
 and positive semidefinite. Then the matrix $(e^{a_{ij}})$, obtained by applying the exponential
 function to each entry of $A$, is positive semidefinite.
 
-Source: A. Khare, *Smooth entrywise positivity preservers, a Horn–Loewner master theorem, and
-symmetric function identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236, §1.1
-(arXiv:1809.01823v4, p. 2); Pólya and Szegő (historical credit). The finite-index result,
-including the empty index set and unrestricted real entries, is proved here as a special case of
-the preceding theorem. -/
+Source: The finite-index result, including the empty index set and unrestricted real entries,
+is proved here as a special case of `Matrix.PosSemidef.map_exp`.
+
+See also A. Khare, *Smooth entrywise positivity preservers, a Horn–Loewner master theorem, and
+symmetric function identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236. -/
 @[nolint unusedArguments]
 public theorem posSemidef_map_exp
     {n : Type*} [Fintype n] [DecidableEq n]

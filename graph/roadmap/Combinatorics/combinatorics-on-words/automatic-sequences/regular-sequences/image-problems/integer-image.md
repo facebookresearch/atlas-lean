@@ -19,7 +19,7 @@ $$
 
 ## Remarks
 
-Krenn and Shallit's proof (§4.2, Theorem J), paraphrased: let $h(m)$ be the value of an integer polynomial $p$ on the counts of digits $1,\ldots,t$ in the expansion of $m$ in a power of base $k$. Use the polynomial itself, not its square, in the third part of the shuffle:
+Krenn and Shallit's proof (§4.2, Theorem J), paraphrased (not read; unverified): let $h(m)$ be the value of an integer polynomial $p$ on the counts of digits $1,\ldots,t$ in the expansion of $m$ in a power of base $k$. Use the polynomial itself, not its square, in the third part of the shuffle:
 
 $$
 f(3m)=m+1,\qquad f(3m+1)=-m-1,\qquad f(3m+2)=h(m).
@@ -29,4 +29,4 @@ Then $\{f(n):n\in\mathbb N_0\}=\mathbb Z$ if and only if there exist nonnegative
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §4.2, Theorem J and its proof; §1.3 and §1.5(d).
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §4.2, Theorem J and its proof; §1.3 and §1.5(d). (not read; unverified)
