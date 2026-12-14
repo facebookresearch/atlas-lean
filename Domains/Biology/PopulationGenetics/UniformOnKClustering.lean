@@ -691,7 +691,8 @@ alphabets (represented as `Fin (r j + 1)`), and strictly positive Dirichlet para
 
 The Stirling partition counts satisfy the alternating-sum formula and are strictly increasing
 up to their least maximizer on `1,…,n`, then nonincreasing. Per-partition prior mass strictly
-decreases with the number of blocks up to that least maximizer. Restricting to a first-stage block
+decreases with the number of blocks up to the smaller of `K` and that least maximizer.
+Restricting to a first-stage block
 cannot add polymorphic sites. The source describes improved resolution of nested lineages
 and stochastic posterior maximization as biological and computational context; neither an
 unconditional power improvement nor convergence of a search algorithm is asserted here.
