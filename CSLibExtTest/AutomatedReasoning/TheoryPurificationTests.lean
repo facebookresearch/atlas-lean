@@ -135,4 +135,36 @@ example : ¬ ∃ w' : List ℕ → Bool, ∀ i, ∀ l ∈ purify owner false [eq
 example : (fv [0, 1]).realize (Sum.elim ρ w) = true ∧
     (ov 1).realize (Sum.elim ρ w) = false := by decide
 
+
+private theorem realize_k_at (v : ℕ → Bool) (b : Bool) : (k b).realize v = b := by
+  exact Term.realize_func (L := lang) v b Fin.elim0
+
+-- The separate form of the true disequality is satisfiable as a formula of its own.
+example : ∃ ρ' : ℕ ⊕ List ℕ → Bool, ∀ i, ∀ l ∈ purify owner false [eqn false] i,
+    l.toFormula.Realize ρ' := by
+  refine (purify_separate_form (M := Bool) owner false [eqn false]).2.2.mp ⟨ρ, ?_⟩
+  intro l hl
+  have he : l = eqn false := List.mem_singleton.mp hl
+  subst l
+  change (Literal.equal false (k false) (k true)).toFormula.Realize ρ
+  simp only [Literal.toFormula, Bool.false_eq_true, ↓reduceIte, Formula.realize_not,
+    Formula.realize_equal, realize_k, not_false_eq_true]
+
+-- The equality between the two constants fails under every assignment, so its separate form
+-- is unsatisfiable.
+example : ¬ ∃ ρ' : ℕ ⊕ List ℕ → Bool, ∀ i, ∀ l ∈ purify owner false [eqn true] i,
+    l.toFormula.Realize ρ' := by
+  intro h
+  obtain ⟨v, hv⟩ := (purify_separate_form (M := Bool) owner false [eqn true]).2.2.mpr h
+  have hl := hv (eqn true) (by simp)
+  change (Literal.equal true (k false) (k true)).toFormula.Realize v at hl
+  exact Bool.false_ne_true (by simpa only [Literal.toFormula, ↓reduceIte,
+    Formula.realize_equal, realize_k_at] using hl)
+
+-- Each block of the nested literal uses only its own component's symbols.
+example {l : Literal lang (ℕ ⊕ List ℕ)} (hl : l ∈ purify owner false [nested] true)
+    {s : lang.Symbols} (hs : s ∈ Cslib.Logic.FOL.formulaSymbols l.toFormula) :
+    owner s = true :=
+  (purify_separate_form (M := Bool) owner false [nested]).1 true l hl s hs
+
 end CSLibExtTest.AutomatedReasoning.TheoryPurification

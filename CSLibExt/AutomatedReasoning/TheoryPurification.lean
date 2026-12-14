@@ -25,14 +25,14 @@ and retains the disequality between their names. Neither step requires a decisio
 the component theories.
 
 `purify_pure` proves separation, and `realize_purify_iff` proves equivalence after existentially
-projecting away the fresh variables in a fixed structure. This is the purification step, not the
-Nelson–Oppen theory combination procedure.
+projecting away the fresh variables in a fixed structure. `purify_separate_form` combines them
+with the resulting equisatisfiability of a conjunction and its separate form. This is the
+purification step, not the Nelson–Oppen theory combination procedure.
 
 ## Reference
 
-* C. Tinelli and M. Harandi, [*A new correctness proof of the Nelson–Oppen combination
-  procedure*](https://homepage.cs.uiowa.edu/~tinelli/papers/TinHar-FROCOS-96.pdf), FroCoS 1996,
-  §2, pp. 3–5, especially Proposition 2.1.
+* [C. Tinelli and M. Harandi, *A new correctness proof of the Nelson–Oppen combination
+  procedure* (§2, pp. 3–5, especially Proposition 2.1)][tinelli1996nelsonoppen].
 -/
 
 public section
@@ -474,5 +474,38 @@ theorem realize_purify_iff [DecidableEq ι] [L.Structure M] [Nonempty M]
     obtain ⟨k, rfl⟩ := List.mem_iff_get.mp hl
     exact realize_purifyLiteral owner fallback [k.val] (φ.get k) ρ w
       ((allRealize_gather _ _).mp h k)
+
+
+/-- **Purification into separate form.** Let `owner` split the nonlogical symbols of `L` into
+pairwise disjoint signatures `Σ i`, `i : ι`; equality is a logical symbol and has no owner.
+For a conjunction `φ` of literals, the blocks `purify owner fallback φ i` form its separate
+form: every literal of block `i` uses only symbols of `Σ i`, and block `i` is empty when no
+literal needs it. In every nonempty `L`-structure `M` and at every assignment `ρ` of the
+original variables, `φ` holds exactly when some assignment `w` of the fresh variables makes all
+blocks hold, so `φ` is equivalent to its separate form with the fresh variables existentially
+quantified. Consequently `φ` is satisfiable in `M` if and only if its separate form is.
+
+An equation between two nonvariable terms is split through one fresh variable equated with both
+sides, as in the source. A disequation between two nonvariable terms is split by naming both
+sides with fresh variables and keeping the disequation between the names (derived here; the
+source treats only equations this way).
+
+Source: [C. Tinelli and M. Harandi, *A new correctness proof of the Nelson–Oppen combination
+procedure* (§2, separation procedure p. 4, Proposition 2.1 p. 5)][tinelli1996nelsonoppen]. -/
+theorem purify_separate_form [DecidableEq ι] [L.Structure M] [Nonempty M]
+    (owner : L.Symbols → ι) (fallback : ι) (φ : List (Literal L α)) :
+    (∀ i, ∀ l ∈ purify owner fallback φ i, ∀ s ∈ formulaSymbols l.toFormula, owner s = i) ∧
+    (∀ ρ : α → M, (∀ l ∈ φ, l.toFormula.Realize ρ) ↔ ∃ w : List ℕ → M,
+      ∀ i, ∀ l ∈ purify owner fallback φ i, l.toFormula.Realize (Sum.elim ρ w)) ∧
+    ((∃ ρ : α → M, ∀ l ∈ φ, l.toFormula.Realize ρ) ↔ ∃ ρ' : α ⊕ List ℕ → M,
+      ∀ i, ∀ l ∈ purify owner fallback φ i, l.toFormula.Realize ρ') := by
+  refine ⟨fun i _ hl _ hs ↦ purify_pure owner fallback i φ hl hs,
+    realize_purify_iff owner fallback φ, ⟨?_, ?_⟩⟩
+  · rintro ⟨ρ, h⟩
+    obtain ⟨w, hw⟩ := (realize_purify_iff owner fallback φ ρ).mp h
+    exact ⟨Sum.elim ρ w, hw⟩
+  · rintro ⟨ρ', h⟩
+    refine ⟨ρ' ∘ Sum.inl, (realize_purify_iff owner fallback φ _).mpr ⟨ρ' ∘ Sum.inr, ?_⟩⟩
+    simpa only [Sum.elim_comp_inl_inr] using h
 
 end Cslib.AutomatedReasoning.TheoryPurification
