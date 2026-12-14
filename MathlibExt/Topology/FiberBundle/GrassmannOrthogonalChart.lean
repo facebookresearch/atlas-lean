@@ -52,7 +52,10 @@ public theorem rotate_plane (v : V k n) (U : O k) : plane (rotate v U) = plane v
 public theorem rotate_mul (v : V k n) (U W : O k) : rotate (rotate v U) W = rotate v (U * W) := by
   apply columns_inj; simp only [rotate_columns, Matrix.mul_assoc]; rfl
 
-private lemma crotate : Continuous (fun z : (V k n) × O k ↦ rotate z.1 z.2) := by
+public theorem rotate_one (v : V k n) : rotate v 1 = v := by
+  apply columns_inj; rw [rotate_columns]; exact Matrix.mul_one _
+
+public theorem continuous_rotate : Continuous (fun z : (V k n) × O k ↦ rotate z.1 z.2) := by
   apply Continuous.subtype_mk; apply continuous_pi; intro i; apply (PiLp.continuous_toLp ..).comp
   have h :=
     (continuous_columns.comp (continuous_fst (X :=
@@ -126,7 +129,7 @@ public def chart (u : V k n) : (plane ⁻¹' patch u) ≃ₜ (patch u) × O k :=
             ((localFrame u).continuous.comp cb)).matrix_transpose).matrix_mul
             (continuous_columns.comp continuous_subtype_val)) _)
           continuous_invFun :=
-            (crotate.comp (((localFrame u).continuous.comp continuous_fst).prodMk
+            (continuous_rotate.comp (((localFrame u).continuous.comp continuous_fst).prodMk
               continuous_snd)).subtype_mk _ }
 
 public theorem chart_fst (u : V k n) (v : plane ⁻¹' patch u) :

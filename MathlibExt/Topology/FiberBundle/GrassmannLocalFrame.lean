@@ -43,6 +43,9 @@ private lemma normalize_cont {A : Type*} [TopologicalSpace A] (v : A → Fin k �
 public def patch (u : V k n) : Set (RealGrassmannian k n) :=
   {P | LinearIndependent ℝ (fun i ↦ projector P (u.val i))}
 
+public theorem mem_patch_iff (u : V k n) (P : RealGrassmannian k n) :
+    P ∈ patch u ↔ LinearIndependent ℝ (fun i ↦ projector P (u.val i)) := by rfl
+
 private lemma projected_cont (u : V k n) : Continuous (fun P : RealGrassmannian k n ↦
     fun i ↦ projector P (u.val i)) :=
   continuous_pi (fun _ ↦ projector_embedding.continuous.clm_apply continuous_const)

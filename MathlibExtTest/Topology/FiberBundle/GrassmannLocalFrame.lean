@@ -21,4 +21,8 @@ example (u : Frames k n) (P : RealGrassmannian k n)
     (h : ‖projector (plane u) - projector P‖ < 1) :
     plane (localFrame u ⟨P, near_mem_patch u P h⟩) = P := localFrame_plane ..
 
+example (u : Frames k n) (P : RealGrassmannian k n) (h : ‖projector (plane u) - projector P‖ < 1) :
+    LinearIndependent ℝ (fun i ↦ projector P (u.val i)) :=
+  (mem_patch_iff u P).mp (near_mem_patch u P h)
+
 end

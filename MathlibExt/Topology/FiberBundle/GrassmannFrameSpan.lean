@@ -10,7 +10,7 @@ module
 public import MathlibExt.Geometry.Manifold.Instances.Grassmannian
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.Tactic
 
 /-! # The span of a real orthonormal frame in graph coordinates -/
@@ -104,7 +104,7 @@ public theorem continuous_plane : Continuous (plane (k := k) (n := n)) := by
     have h := (graphChartHomeomorph g).continuousOn_invFun
     change ContinuousOn (graphSubmodule g) univ at h; exact continuousOn_univ.mp h
   obtain ⟨u, eu⟩ := hu
-  have ci := (contDiffAt_ringInverse ℝ (n := 0) u).continuousAt
+  have ci := NormedRing.inverse_continuousAt u
   rw [eu] at ci
   have ca := c.continuousAt.comp (hn.continuousAt.clm_comp (ci.comp hd.continuousAt))
   apply ca.congr_of_eventuallyEq

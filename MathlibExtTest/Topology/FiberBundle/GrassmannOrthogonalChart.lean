@@ -22,4 +22,11 @@ example (v : Frames k n) (U W : Matrix.orthogonalGroup (Fin k) ℝ) :
       columns (rotate (rotate v U) W) = columns v * (U.val * W.val) := by
   rw [rotate_mul, rotate_plane, rotate_columns]; exact ⟨rfl, rfl⟩
 
+-- The right action is continuous for simultaneous changes of the frame and matrix.
+example {A : Type*} [TopologicalSpace A] (v : C(A, Frames k n))
+    (U : C(A, Matrix.orthogonalGroup (Fin k) ℝ)) : Continuous (fun a ↦ rotate (v a) (U a)) :=
+  continuous_rotate.comp (v.continuous.prodMk U.continuous)
+
+example (v : Frames k n) : rotate v 1 = v := rotate_one v
+
 end
