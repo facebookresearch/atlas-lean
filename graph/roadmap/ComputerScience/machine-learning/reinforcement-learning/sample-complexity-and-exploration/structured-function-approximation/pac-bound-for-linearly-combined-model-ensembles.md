@@ -23,9 +23,14 @@ trajectories and returns a policy whose value is at least $v^\ast - \varepsilon 
 ## Depends on
 
 - [Linear combination of base models](linear-combination-of-base-models.md)
+- [Parameter set of a linear combination of base models](../combination-params.md)
+- [Laws of a linear combination of base models are probability measures](../is-probability-measure-combined-law.md)
+- [Approximation error of a linear combination of base models](../combination-error.md)
+- [Episodic MDP with total reward in the unit interval](../is-normalized-episodic-mdp.md)
 
 ## Proof depends on
 
+- [Approximation error of a linear combination of base models is attained](../exists-is-min-on-combination-objective.md)
 - [Matrix Bernstein inequality, Hermitian case](../../../../../Probability/concentration-inequalities/matrix-concentration-inequalities/matrix-bernstein.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
 

@@ -55,7 +55,6 @@ How many samples reinforcement learning needs: planning in an empirical model bu
 - [Returns in the known-state MDP are at most the true returns](induced-on-return-le.md)
 - [Episodic MDP with total reward in the unit interval](is-normalized-episodic-mdp.md)
 - [Parameter set of a linear combination of base models](combination-params.md)
-- [Linear combination of base models with feature-dependent weights](combined-law.md)
 - [Weights of a linear combination of base models lie in the simplex](exists-weights-eq-mul-vec.md)
 - [Laws of a linear combination of base models are probability measures](is-probability-measure-combined-law.md)
 - [Laws of a linear combination of base kernels form a Markov kernel](exists-is-markov-kernel-combined-law.md)
