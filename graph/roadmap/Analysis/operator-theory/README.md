@@ -3,6 +3,7 @@
 Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fredholm operators, shifts and other concrete operators, and eigenvalue inequalities.
 
 - [Spectral theory](spectral-theory/README.md)
+- [Symmetric and closed unbounded operators](symmetric-and-closed-unbounded-operators/README.md)
 - [Compact and Fredholm operators](compact-and-fredholm/README.md)
 - [Bounded operators and operator topologies](bounded-operators/README.md)
 - [Shift, Toeplitz and Hankel operators](shift-toeplitz-hankel/README.md)
