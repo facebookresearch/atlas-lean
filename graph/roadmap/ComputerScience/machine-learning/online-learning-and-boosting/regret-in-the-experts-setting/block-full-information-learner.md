@@ -14,6 +14,7 @@ The loss over block $\tau$ equals $m\langle H_\tau, c_\tau\rangle$ and the best 
 
 - [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
 - [Decision of an online algorithm in a round](decision-of-an-online-algorithm-in-a-round.md)
+- [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
 - [Best fixed-expert loss](best-fixed-expert-loss.md)
 
 ## Sources

@@ -16,6 +16,8 @@ In each round the adversary computes $p_t$ (determined by the past), picks an ac
 
 - [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
 - [Decision of an online algorithm in a round](decision-of-an-online-algorithm-in-a-round.md)
+- [External Regret decisions](external-regret-decisions.md)
+- [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
 
 ## Sources
 
