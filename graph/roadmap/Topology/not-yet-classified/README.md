@@ -451,3 +451,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Low Degree Vanishing](low-degree-vanishing/README.md)
 - [Non Unital Stone Weierstrass](non-unital-stone-weierstrass/README.md)
 - [Real Rational](real-rational/README.md)
+- [Connected Cluster Set](connected-cluster-set/README.md)
