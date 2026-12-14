@@ -13,12 +13,13 @@ For all sufficiently large $n$, assume that $f_n(u)=\sum_{k\ge0} f_{n,k} u^k$ co
 ## Proof depends on
 
 - [Quasi-power approximation at a moving simple pole](quasi-power-approximation-at-a-moving-simple-pole.md)
+- [Uniform extraction at a moving simple pole](moving-pole-coefficients.md)
 - [Mean and variance under a quasi-power approximation](quasi-power-moments.md)
 - [Quantitative normal convergence for quasi-powers](quasi-power-normal-limit.md)
 
 ## Proof outline
 
-The quasi-power approximation at the moving pole puts the probability generating function $f_n(u)/f_n(1)$ in the form $A(u)B(u)^n(1+O(\kappa_n^{-1}))$ of the Quasi-powers Theorem, with $\beta_n=n$, and the variability condition is $v(B)>0$. The Quasi-powers Theorem then gives the mean, the variance and the normal approximation.
+The quasi-power approximation at the moving pole puts the probability generating function $f_n(u)/f_n(1)$ in the form $A(u)B(u)^n(1+O(\kappa_n^{-1}))$ of the Quasi-powers Theorem, with $\beta_n=n$, and the variability condition is $v(B)>0$. The uniform estimate $f_n(u)=c(u)\rho(u)^{-n}+O(r^{-n})$ at the moving pole, with $\sup_u|\rho(u)|<r$, makes the relative error geometric in $n$, so $\kappa_n^{-1}=O(n^{-1/2})$. The Quasi-powers Theorem then gives the mean, the variance and the normal approximation with speed $O(n^{-1/2})$.
 
 ## Sources
 
