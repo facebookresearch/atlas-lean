@@ -29,7 +29,7 @@ The source writes $q=9C^2n\log n/\varepsilon^2$, without rounding. The number of
 
 ## Proof outline
 
-Let $W=\operatorname{diag}(w)$, let $B$ be the $V\times E$ oriented incidence matrix of the [weighted Laplacian](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md), $B_{xe}=[x=e^-]-[x=e^+]$, so that $L_G=BWB^{\mathsf T}$, and let $L_G^+$ be the Moore–Penrose pseudoinverse of $L_G$. The proof forms the projection
+Let $W=\operatorname{diag}(w)$, let $B$ be the $V\times E$ oriented incidence matrix of $G$, $B_{ve}=[v=e^-]-[v=e^+]$, as on the [weighted Laplacian](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md) page, so that $L_G=BWB^{\mathsf T}$, and let $L_G^+$ be the Moore–Penrose pseudoinverse of $L_G$. The proof forms the projection
 
 $$\Pi=W^{1/2}B^{\mathsf T}L_G^+BW^{1/2}.$$
 
@@ -38,4 +38,4 @@ Since $R_e=b_e^{\mathsf T}L_G^+b_e$ for the column $b_e$ of $B$ ([Effective resi
 ## Sources
 
 - D. A. Spielman and N. Srivastava, "Graph sparsification by effective resistances", *SIAM Journal on Computing* 40(6):1913–1926, 2011, https://doi.org/10.1137/080734029; read in arXiv:0803.0929v4, whose numbering is used: Section 1.1, the algorithm `Sparsify` and Theorem 1; Section 2.1; Section 3, equation (3), Lemmas 3–5, and the proof of Theorem 1.
-- M. Rudelson and R. Vershynin, "Sampling from large matrices: an approach through geometric functional analysis", *Journal of the ACM* 54(4), Article 21, 2007, https://doi.org/10.1145/1255443.1255449, Theorem 3.1, the source Spielman and Srivastava give for their Lemma 5; the journal version was not read.
+- M. Rudelson and R. Vershynin, "Sampling from large matrices: an approach through geometric functional analysis", *Journal of the ACM* 54(4), Article 21, 2007, https://doi.org/10.1145/1255443.1255449, the source Spielman and Srivastava give for their Lemma 5, citing its Theorem 3.1; read in arXiv:math/0503442v3, Theorem 3.1(i). The journal version was not read.
