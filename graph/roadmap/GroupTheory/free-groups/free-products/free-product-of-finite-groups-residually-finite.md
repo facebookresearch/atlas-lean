@@ -1,9 +1,10 @@
 # Free products of two finite groups are residually finite
 
-Let $G_1$ and $G_2$ be finite groups. Then the [free product](free-product.md) $G_1 \ast G_2$ is [residually finite](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md).
+Let $G_1$ and $G_2$ be finite [groups](../../group-basics/group.md). Then the [free product](free-product.md) $G_1 \ast G_2$ is [residually finite](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md).
 
 ## Depends on
 
+- [Group](../../group-basics/group.md)
 - [Free product of monoids and groups](free-product.md)
 - [Residually finite groups](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
 

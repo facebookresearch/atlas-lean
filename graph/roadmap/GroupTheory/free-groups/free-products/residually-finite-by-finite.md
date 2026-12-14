@@ -1,9 +1,10 @@
 # (Residually finite)-by-finite groups are residually finite
 
-If $\mathcal{A}$ and $\mathcal{B}$ are two properties of groups, then a group $G$ is $\mathcal{A}$-by-$\mathcal{B}$ if it admits a normal subgroup $N$ satisfying $\mathcal{A}$ such that the quotient group $G/N$ satisfies $\mathcal{B}$. A group is therefore (residually finite)-by-finite when it has a normal [residually finite](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md) subgroup $N$ with $G/N$ finite. Let $G$ be such a group. Then $G$ is residually finite.
+If $\mathcal{A}$ and $\mathcal{B}$ are two properties of [groups](../../group-basics/group.md), then a group $G$ is $\mathcal{A}$-by-$\mathcal{B}$ if it admits a normal subgroup $N$ satisfying $\mathcal{A}$ such that the quotient group $G/N$ satisfies $\mathcal{B}$. A group is therefore (residually finite)-by-finite when it has a normal [residually finite](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md) subgroup $N$ with $G/N$ finite. Let $G$ be such a group. Then $G$ is residually finite.
 
 ## Depends on
 
+- [Group](../../group-basics/group.md)
 - [Residually finite groups](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
 
 ## Proof depends on
