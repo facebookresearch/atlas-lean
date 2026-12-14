@@ -28,7 +28,7 @@ The source's claims beyond the statement above. "Thus, the theorem says that $D(
 
     $$\mathcal D^N(\lambda)=\lambda^{-2}+\lambda^{-2}|\mathfrak w|^2\langle\mathfrak n^N,(\lambda N^2-\mathcal L^N)^{-1}\mathfrak n^N\rangle$$
 
-    and the two-sided bound on the inner product give the bounds on $\mathcal D^N(\lambda)$ for every $N$, and taking $\limsup$ and $\liminf$ in $N$ gives the theorem (§5, pp. 21–22).
+    and the two-sided bound on the inner product give the bounds on $\mathcal D^N(\lambda)$ for every $N\ge\lambda^{-1/2}$, and taking $\limsup$ and $\liminf$ in $N$ gives the theorem (§5, pp. 21–22).
 
 ## Sources
 
