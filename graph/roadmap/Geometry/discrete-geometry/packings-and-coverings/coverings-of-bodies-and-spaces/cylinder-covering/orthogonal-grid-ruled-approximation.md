@@ -2,7 +2,7 @@
 
 With the vertical scale $\sqrt2$ and unit segment length, an area-preserving field whose differential is uniformly smaller than one in norm gives a ruled family covered by finitely many parallelogram cylinders at its projection cost plus any positive error.
 
-**Theorem.** Let $D \subseteq \mathbb{R}^2$ be compact with boundary of measure zero, let the field $v$ be [$C^1$ near $D$](ruled-families-and-cylinder-covers.md), and let $\kappa < 1$ be such that at every $p \in D$ the differential has trace zero, negative determinant and $\lVert Dv(p) \rVert \le \kappa$. Write $H = \sqrt2$. Then for every $\varepsilon > 0$ the [physical ruled family](ruled-families-and-cylinder-covers.md) $S_H(D, v, 1)$ has a finite cover by parallelogram cylinders of cost at most
+**Theorem.** Let $D \subseteq \mathbb{R}^2$ be compact with boundary of measure zero, let the field $v$ be [$C^1$ near $D$](ruled-families-and-cylinder-covers.md), and let $\kappa < 1$ be such that at every $p \in D$ the differential has trace zero, negative determinant and $\lVert Dv(p) \rVert \le \kappa$, the [operator norm](ruled-families-and-cylinder-covers.md) of $Dv(p)$ as a linear map of the Euclidean plane. Write $H = \sqrt2$. Then for every $\varepsilon > 0$ the [physical ruled family](ruled-families-and-cylinder-covers.md) $S_H(D, v, 1)$ has a finite cover by parallelogram cylinders of cost at most
 
 $$H\int_D \left(1 + v_1(p)^2 + 2\,v_2(p)^2\right)^{-1/2} dp + \varepsilon,$$
 

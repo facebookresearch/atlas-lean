@@ -38,7 +38,7 @@ If instead each base is the projection of the portion of the actual sweep in tha
 
 ## Expansion
 
-Split the aggregate into angular area, angular coverage, the two ruled approximation theorems, the two regular tetrahedron covers, and the two radial statements. Use the same canonical hyperbolic approximation node as the finite ruled-family result when expanding both. The radial projection formulas are per cell, while the cost conclusions range over every tag family. The component of the source that concerns a general triangular cover of every regular tetrahedron is not part of this selected conjunction.
+Split the aggregate into angular area, angular coverage, the two ruled approximation theorems, the two regular tetrahedron covers, and the two radial statements. When expanding, link [Hyperbolic ruled families have finite parallelogram covers at their projection cost](hyperbolic-ruled-approximation.md) for the hyperbolic clause instead of restating it. The radial projection formulas are per cell, while the cost conclusions range over every tag family. The component of the source that concerns a general triangular cover of every regular tetrahedron is not part of this selected conjunction.
 
 ## Sources
 

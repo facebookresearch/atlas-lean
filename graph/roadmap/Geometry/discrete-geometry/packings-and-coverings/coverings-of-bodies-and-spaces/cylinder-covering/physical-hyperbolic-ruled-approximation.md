@@ -6,7 +6,7 @@ A ruled family in physical coordinates, over a compact label set whose direction
 
 $$h\int_D w_h(v(p))\,dp + \varepsilon .$$
 
-No hypothesis on the boundary of $D$ is needed, and the isometry is arbitrary, so the bound is attained in every position of the family in space.
+No hypothesis on the boundary of $D$ is needed, and the isometry is arbitrary, so the same bound holds in every position of the family in space.
 
 ## Depends on
 

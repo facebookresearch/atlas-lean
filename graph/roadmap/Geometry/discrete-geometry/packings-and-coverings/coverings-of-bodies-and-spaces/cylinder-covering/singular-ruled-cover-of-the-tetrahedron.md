@@ -2,7 +2,7 @@
 
 Sweeping two singular ruled families over a truncated label domain, and closing the two tips with triangular cylinders, covers the regular tetrahedron of edge two with total perpendicular-base area strictly below half its smallest shadow.
 
-Fix $1 < p < (\sqrt{51} - 5)/2$ and $1 < \gamma < 1/(2 - p)$, write $H = \sqrt2$ and, for $c > 0$, $d = c^{\gamma}$. In label coordinates $b = (u, v)$ put
+Here $p$ is a real exponent and $(u, v)$ are coordinates of a label, unrelated to the label point $p$ and the field $v$ of the [definitions](ruled-families-and-cylinder-covers.md). Fix $1 < p < (\sqrt{51} - 5)/2$ and $1 < \gamma < 1/(2 - p)$, write $H = \sqrt2$ and, for $c > 0$, $d = c^{\gamma}$. In label coordinates $b = (u, v)$ put
 
 $$F_p(b) = \left(\tfrac14 (2v)^{p-1}\left[p + (2 - p)(u/v)^2\right],\ (2v)^{p-2}u\right), \qquad Q_p(u) = u^2\left[\tfrac{p}{4} + (2 - p)u^2\right],$$
 
@@ -20,7 +20,7 @@ Moreover, for all sufficiently small $c > 0$ there are two finite families of pa
 
 $$\{(x, y, Ht) : 0 \le t \le 2d,\ |y| \le t\} \quad\text{and}\quad \{(x, y, H(1 - s)) : 0 \le s \le 2d,\ |x| \le s\},$$
 
-with $x$ unrestricted in the first and $y$ in the second; the four carriers together cover the [edge-two regular tetrahedron](ruled-families-and-cylinder-covers.md) $K$; and their total area is strictly below $H/2$.
+with $x$ unrestricted in the first and $y$ in the second; the carriers of all these cylinders together cover the [edge-two regular tetrahedron](ruled-families-and-cylinder-covers.md) $K$; and their total area is strictly below $H/2$.
 
 The [page on the explicit triangular cover](triangular-cover-below-half-minimum-shadow.md) states that $H$ is the smallest area of an orthogonal projection of $K$, so the last clause puts this cover strictly below half that minimum. The asymptotic line and the covering clause are separate conclusions: the covering families are not asked to be the ones whose cost the asymptotic line measures.
 

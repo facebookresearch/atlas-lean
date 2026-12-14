@@ -6,7 +6,7 @@ Over a compact label set whose direction field is hyperbolic along the segments,
 
 $$\int_D w(v(p))\,dp + \varepsilon .$$
 
-No hypothesis on the boundary of $D$ is needed. The hyperbolicity asks for a *positive* $\lambda$, so a field whose differential vanishes, or squares to zero, is outside this statement; that case is [the square-zero result](square-zero-ruled-approximation.md).
+No hypothesis on the boundary of $D$ is needed. The hyperbolicity asks for a *positive* $\lambda$, so a field whose differential vanishes, or squares to zero, is outside this statement; a related result, for $C^\infty$ fields whose differential squares to zero and in physical coordinates, is [the square-zero result](square-zero-ruled-approximation.md).
 
 ## Depends on
 

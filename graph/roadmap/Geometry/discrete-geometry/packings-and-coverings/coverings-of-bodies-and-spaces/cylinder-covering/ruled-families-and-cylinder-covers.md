@@ -16,8 +16,9 @@ A cylinder is the set swept by a plane region translated along a line. Covering 
     $$S_h(D, v, L) = \{(s,\ p_1 + s\,v_1(p),\ h\,(p_2 + s\,v_2(p))) : p \in D,\ |s| \le L\},$$
 
     which reorders the coordinates and scales the third by $h$.
-- The *weights* are $w(v) = (1 + \lVert v \rVert^2)^{-1/2}$ and, for $h > 0$, $w_h(v) = (1 + v_1^2 + h^2v_2^2)^{-1/2}$; they agree at $h = 1$. An integral $\int_D w(v(p))\,dp$ is against Lebesgue measure on $D$ and is the *projection cost* of the family.
+- The *weights* are $w(v) = (1 + \lVert v \rVert^2)^{-1/2}$ and, for $h > 0$, $w_h(v) = (1 + v_1^2 + h^2v_2^2)^{-1/2}$; they agree at $h = 1$. An integral $\int_D w(v(p))\,dp$ is against Lebesgue measure on $D$ and is the *projection cost* of the family. The *projection cost* of the physical family $S_h(D, v, L)$ is $h\int_D w_h(v(p))\,dp$.
 - The field $v$ is *$C^n$ near $D$* if it is $C^n$ on some open set containing $D$. No regularity of the boundary of $D$ is asked unless a result says so.
+- A norm $\lVert Dv(p) \rVert$ of a differential is the *operator norm* of $Dv(p)$ as a linear map of the Euclidean plane, $\sup_{\lVert u \rVert = 1} \lVert Dv(p)u \rVert$.
 - The field is *hyperbolic at $p$ with length $L$* if its differential $Dv(p)$ has eigenvalues $\lambda$ and $-\lambda$ with $0 < L\lambda < 1$. In the plane these are all the eigenvalues of $Dv(p)$, so this says that $Dv(p)$ has trace zero and negative determinant with $L\sqrt{-\det Dv(p)} < 1$.
 - A *square tile* is a set $c + a\,R([-1/2, 1/2]^2)$ for a point $c$, a linear isometry $R$ of the plane and $a > 0$: a translated, rotated and scaled closed unit square. The *auxiliary cylinder* of a tile $T$ and a slope $g \in \mathbb{R}^2$ is $\{(s, b + sg) : s \in \mathbb{R},\ b \in T\}$, which is a cylinder carrier whose base is a parallelogram but is written here in label coordinates.
 - The *edge-two regular tetrahedron* is $K = \{(x, y, \sqrt2\,t) : 0 \le t \le 1,\ |x| \le 1 - t,\ |y| \le t\}$, the regular tetrahedron of edge $2$ in these coordinates.

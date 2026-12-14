@@ -1,6 +1,6 @@
-# Square-zero ruled families have finite square-tile covers at their projection cost
+# Square-zero ruled families have finite square-tile covers at their weighted projection integral
 
-When the differential of a smooth direction field squares to zero at every label, the ruled family over a compact label set is covered by auxiliary cylinders on finitely many square tiles whose weighted total area is as close to the projection cost as one likes, and the same tiles serve two families of parallelogram cylinders at every height.
+When the differential of a smooth direction field squares to zero at every label, the ruled family over a compact label set is covered by auxiliary cylinders on finitely many square tiles whose weighted total area is as close to the weighted projection integral $\int_D w_h(G(b))\,db$ as one likes, and the same tiles serve two families of parallelogram cylinders at every height.
 
 **Theorem.** Let $D \subseteq \mathbb{R}^2$ be compact and let the field $G$ be $C^{\infty}$ on an open set containing $D$, with $DG(b)^2 = 0$ at every $b \in D$. Then for all $h > 0$ and $\varepsilon > 0$ there are finitely many [square tiles](ruled-families-and-cylinder-covers.md) $T_i$ and slopes $g_i \in \mathbb{R}^2$ whose auxiliary cylinders $U_i = \{(s, b + sg_i) : s \in \mathbb{R},\ b \in T_i\}$ cover the [physical ruled family](ruled-families-and-cylinder-covers.md) $S_1(D, G, 1)$, with
 
