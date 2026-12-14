@@ -18,4 +18,5 @@ is holomorphic on the whole complex plane. Truncating both rays at $\operatornam
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, [*Analytic Combinatorics*](https://ac.cs.princeton.edu/home/AC.pdf), 1st ed., Cambridge University Press, 2009, §B.3, Note B.8, p. 745. The proof uses analytic continuation in $s$ from real $s<0$; the compact-uniform truncation follows from the rays in Eq. (14) and the locally uniform limit theorem above.
+- Philippe Flajolet and Robert Sedgewick, [*Analytic Combinatorics*](https://ac.cs.princeton.edu/home/AC.pdf), 1st ed., Cambridge University Press, 2009, §B.3, Note B.8, p. 745. Note B.8 invokes analytic continuation but does not state this lemma.
+  The entireness statement and the compact-uniform truncation bound are derived from the rays in Eq. (14) and the locally uniform limit theorem above.

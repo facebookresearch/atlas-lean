@@ -20,4 +20,4 @@ Here $\operatorname{Log}$ is the principal logarithm, so $\operatorname{Log}(-t)
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, [*Analytic Combinatorics*](https://ac.cs.princeton.edu/home/AC.pdf), 1st ed., Cambridge University Press, 2009, §B.3, Theorem B.1, Eqs. (13)–(14) and Note B.8, p. 745; reciprocal Gamma and reflection, Eqs. (15), (17), p. 746. Section VI.2, Eqs. (16)–(18), p. 382, use the reversed orientation for coefficient extraction.
+- Philippe Flajolet and Robert Sedgewick, [*Analytic Combinatorics*](https://ac.cs.princeton.edu/home/AC.pdf), 1st ed., Cambridge University Press, 2009, §B.3, Theorem B.1, Eqs. (13)–(14) and Note B.8, p. 745; the text before Eq. (15), p. 746, for the entire reciprocal Gamma function, and Eq. (17) on the same page for the reflection formula. Section VI.2, Eqs. (16)–(18), p. 382, use the reversed orientation for coefficient extraction.

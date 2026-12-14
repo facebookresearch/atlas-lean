@@ -4,5 +4,5 @@ Let $\Gamma$ denote the complex Gamma function. Then $s\mapsto 1/\Gamma(s)$ is c
 
 ## Sources
 
-- Mathlib, [`Complex.differentiable_one_div_Gamma`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean#L541-L556).
+- Mathlib, [`Complex.differentiable_one_div_Gamma`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean#L543 "Complex.differentiable_one_div_Gamma").
 - Philippe Flajolet and Robert Sedgewick, [*Analytic Combinatorics*](https://ac.cs.princeton.edu/home/AC.pdf), 1st ed., Cambridge University Press, 2009, §B.3, p. 746, text preceding Eq. (15).

@@ -14,7 +14,7 @@ $$\int_{\mathcal H_h}K_s(t)\,dt=\int_{\mathcal H_k}K_s(t)\,dt.$$
 
 ## Proof depends on
 
-- [Cauchy's theorem for cycles](../../../../../Analysis/complex-analysis/cauchy-theory/the-general-cauchy-theorem-and-integral-formula/sum-curve-integral-eq-zero.md): join the truncated upper ends and the truncated lower ends separately. The resulting closed path lies in the slit domain of $K_s$. Its winding number is zero on the removed ray because that ray is connected and extends to infinity.
+- [Cauchy's theorem for cycles](../../../../../Analysis/complex-analysis/cauchy-theory/the-general-cauchy-theorem-and-integral-formula/sum-curve-integral-eq-zero.md): join the truncated upper ends and the truncated lower ends separately. The resulting closed path lies in the slit domain of $K_s$. Its winding number is locally constant off the trace and [vanishes near infinity](../../../../../Analysis/complex-analysis/cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/eventually-winding-number-eq-zero.md). The removed ray is connected and extends to infinity, so the winding number is zero along it.
 - [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md), for the vanishing integrals over the two connecting segments.
 - [Integrability of $e^{-x}x^n$ on $(0,\infty)$](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-integral/integrable-on-exp-neg-mul-pow.md), for an integer-power upper bound on each ray at infinity.
 

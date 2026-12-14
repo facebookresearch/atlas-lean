@@ -8,6 +8,6 @@ At the integers this is a statement with Mathlib's conventions: $\Gamma$ is set 
 
 ## Sources
 
-- Mathlib, [`Complex.Gamma_mul_Gamma_one_sub`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean#L397-L400).
+- Mathlib, [`Complex.Gamma_mul_Gamma_one_sub`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean#L398 "Complex.Gamma_mul_Gamma_one_sub").
 - Philippe Flajolet and Robert Sedgewick, [*Analytic Combinatorics*](https://ac.cs.princeton.edu/home/AC.pdf), 1st ed., Cambridge University Press, 2009, §B.3, Eq. (17), p. 746.
   The book states the identity with $\Gamma(-s)$; the recurrence gives the form above at nonintegers.
