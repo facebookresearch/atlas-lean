@@ -1,6 +1,6 @@
 # Expected numbers of clonal and subclonal passenger mutations
 
-Let the cells of a tumour grown from one cell divide at rate $b$ and die at rate $d$, with $0 \le d < b$, let $\delta = d/b$, and let $u$ be a real number (for $0 \le u \le 1$, the probability that a division gives a new passenger). For $z \ge 1$ let $\mu_z$ be the law, in the large-time model, of the eventual cell fraction of a passenger with a surviving lineage that arose beside $z$ other cells, and let $p = 1/(1+\delta)$. For a set $S$ of cell fractions, the *first-step equations* for the expected numbers $m_k$ of passengers whose eventual fraction lies in $S$, conditioned on non-extinction, are
+Let the cells of a tumour grown from one cell divide at rate $b$ and die at rate $d$, with $0 \le d < b$, let $\delta = d/b$, and let $u$ be a real number (for $0 \le u \le 1$, the probability that a division gives a new passenger). For $z \ge 1$ let $\mu_z$ be the law, in the large-time model, of the eventual cell fraction of a passenger with a surviving lineage that arose beside $z$ other cells, and let $p = 1/(1+\delta)$. For a set $S$ of cell fractions, the *[first-step equations](../../is-first-step-solution.md)* for the expected numbers $m_k$ of passengers whose eventual fraction lies in $S$, conditioned on non-extinction, are
 
 $$m_1 = u(1-\delta)\,\mu_1(S) + m_2, \qquad m_k = \frac{u(1-\delta)}{1+\delta}\,\mu_k(S) + p\,m_{k+1} + (1-p)\,m_{k-1} \quad (k \ge 2), \qquad m_k \to 0 \ (k \to \infty);$$
 
