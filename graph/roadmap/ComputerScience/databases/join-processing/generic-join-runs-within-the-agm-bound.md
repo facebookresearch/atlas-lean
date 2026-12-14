@@ -18,7 +18,7 @@ Induction on $|V|$; write $E_I$ and $E_J$ for the relations meeting $I$ and $J$.
 
 ## Remarks
 
-The source's claims beyond the statement above. "The NPRR algorithm is an instantiation of Algorithm 3 where it picks $J \in E$, $I = V - J$, and solves the sub-queries $Q[t_I]$ in a different way, making use of the power of two choices idea." "The Leapfrog Triejoin algorithm [42] is an instantiation of Algorithm 3 where $V = [n]$ and $I = \{1, \ldots, n - 1\}$ (or equivalently $I = \{1\}$)." Here [42] is T. L. Veldhuizen, *Leapfrog Triejoin: A Simple, Worst-Case Optimal Join Algorithm*, ICDT 2014; see [Leapfrog Triejoin runs within the fractional cover bound up to a log factor](leapfrog-triejoin-runs-within-the-fractional-cover-bound.md). (Section 4.2).
+The source's claims beyond the statement above. "The NPRR algorithm is an instantiation of Algorithm 3 where it picks $J \in E$, $I = V - J$, and solves the sub-queries $Q[t_I]$ in a different way, making use of the power of two choices idea." "The Leapfrog Triejoin algorithm [42] is an instantiation of Algorithm 3 where $V = [n]$ and $I = \{1, \ldots, n - 1\}$ (or equivalently $I = \{1\}$)." (Section 4.2). Here [42] is T. L. Veldhuizen, "Leapfrog Triejoin: a worst-case optimal join algorithm", arXiv e-prints, October 2012 (arXiv:1210.0481); see [Leapfrog Triejoin runs within the fractional cover bound up to a log factor](leapfrog-triejoin-runs-within-the-fractional-cover-bound.md).
 
 ## Expansion
 
