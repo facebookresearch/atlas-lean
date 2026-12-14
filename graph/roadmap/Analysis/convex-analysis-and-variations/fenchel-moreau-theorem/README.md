@@ -1,6 +1,7 @@
 # Fenchel–Moreau theorem
 
 - [Fenchel conjugate](fenchel-conj.md)
+- [Initial slopes from probed Burgers breaking times](initial-slopes-from-probed-burgers-breaking-times.md)
 - [Fenchel biconjugate](fenchel-biconj.md)
 - [Lower semicontinuous functions have closed epigraphs](is-closed-epi-real.md)
 - [The biconjugate lies below the function](biconj-le.md)
