@@ -23754,6 +23754,7 @@
 "ContinuousLinearMap.essentialSpectrum_add_compact": "7ddda99a5cb58e28",
 "ContinuousLinearMap.essentialSpectrum_sub_compact": "bd029c988f5bf190",
 "ContinuousLinearMap.existsUnique_landweberDiscrepancy_and_tendsto": "c6cc49ec9b2eeb94",
+"ContinuousLinearMap.exists_traceClass_ideal_trace": "41f5e2b77a2dee56",
 "ContinuousLinearMap.finiteInflation": "5612616fdad4ea5f",
 "ContinuousLinearMap.finiteInflation_add": "d594fb1267cc7404",
 "ContinuousLinearMap.finiteInflation_apply": "69b88caad70f45f4",
