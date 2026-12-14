@@ -20,7 +20,7 @@ A good expansion adds a page stating the stretch bound $2$ for the six-cone Thet
 
 ## Status
 
-As of 14 December 2026, Bonichon, Gavoille, Hanusse and Ilcinkas (WG 2010, LNCS 6410, pp. 266–278, and the HAL report hal-00454565v1) state the stretch bound $2$ only for non-degenerate point sets and for the graph with every closest arc (issue #43915); for the graph with ties broken and every finite point set the bound is known only as Bauer and Damian (SODA 2013, read as arXiv:1206.3628v1) quote it as their Theorem 1. The related bound for non-degenerate point sets, with closed cones and every closest arc, is on the page [The six-cone Theta graph with every closest arc is a 2-spanner for non-degenerate point sets](../six-cone-theta-stretch-factor.md); it is not the bound used here, because the graph there has ties broken and half-open cones, and a path in the every-closest-arc graph with closed cones need not lie in it.
+As of 14 December 2026, Bonichon, Gavoille, Hanusse and Ilcinkas (WG 2010, LNCS 6410, pp. 266–278, and the HAL report hal-00454565v1) state the stretch bound $2$ only for non-degenerate point sets and for the graph with every closest arc (issue #43915); for the graph with ties broken and every finite point set the bound is known only as Bauer and Damian (SODA 2013, read as arXiv:1206.3628v1) quote it as their Theorem 1. The related bound for non-degenerate point sets, with closed cones and every closest arc, is on the page [The six-cone Theta graph with every closest arc is a 2-spanner for non-degenerate point sets](../six-cone-theta-stretch-factor.md); it is not the bound used here: the graph used here has ties broken and half-open cones, and a path in the every-closest-arc graph with closed cones need not lie in it.
 
 ## Sources
 
