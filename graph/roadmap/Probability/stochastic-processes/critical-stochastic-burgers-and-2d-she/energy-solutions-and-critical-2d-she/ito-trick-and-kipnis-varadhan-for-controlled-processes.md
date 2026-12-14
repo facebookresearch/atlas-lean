@@ -25,9 +25,15 @@ $$
 \|F\|_1^2:=\mathbb{E}[\mathcal{E}(F(u_0))],
 $$
 
-and let $W^{1,p}$ be the completion in the corresponding Gaussian Sobolev norm.
+and let $W^{1,p}$ be the completion of $\mathcal{C}$ under
 
-**Proposition (Itô trick).** Let $T>0$, $p>1$, $F\in L^p([0,T];W^{1,p})$, and $(u,A)\in\mathcal{Q}$. Then
+$$
+F\longmapsto
+\mathbb{E}[|F(u_0)|^p]^{1/p}
++\mathbb{E}\!\left[\|\partial_xDF(u_0)\|_{L^2(\mathbb{R})}^p\right]^{1/p}.
+$$
+
+**Proposition (Itô trick).** Let $T>0$, $p\geq1$, $F\in L^p([0,T];W^{1,p})$, and $(u,A)\in\mathcal{Q}$. Then
 
 $$
 \mathbb{E}\left[
@@ -38,7 +44,7 @@ T^{p/2-1}\int_0^T
 \mathbb{E}\bigl[\mathcal{E}(F(s,u_0))^{p/2}\bigr] \,ds.
 $$
 
-In particular, for $p=2$ the right-hand side is bounded by a constant times $\int_0^T\|F(s,\cdot)\|_1^2\,ds$. If $F(s)$ has a finite chaos expansion, the same estimate holds for every $p>1$ with $\|F(s,\cdot)\|_1^p$ in the integrand.
+In particular, for $p=2$ the right-hand side is bounded by a constant times $\int_0^T\|F(s,\cdot)\|_1^2\,ds$. If each $F(s)$ has a chaos expansion of length at most $n$, then for every $p\geq1$ the same estimate holds with $\|F(s,\cdot)\|_1^p$ in the integrand and an implied constant depending on $p$ and $n$.
 
 For $F\in L^2(\mu)$, define
 
@@ -85,4 +91,4 @@ Add the Russo–Vallois Itô formula for Dirichlet processes used to derive the 
 ## Sources
 
 - M. Gubinelli and N. Perkowski, *Energy solutions of KPZ are unique*, J. Amer. Math. Soc. 31 (2018), 427–471, Section 3.1, Proposition 3.2, Remark 3.4, and Corollary 3.5, [AMS](https://doi.org/10.1090/jams/889).
-- M. Gubinelli and M. Jara, *Regularization by noise and stochastic Burgers equations*, Stoch. Partial Differ. Equ. Anal. Comput. 1 (2013), 325–350, Lemma 1 for controlled processes on the circle, [arXiv](https://arxiv.org/abs/1208.6551v2).
+- M. Gubinelli and M. Jara, *Regularization by noise and stochastic Burgers equations*, Stoch. Partial Differ. Equ. Anal. Comput. 1 (2013), 325–350, Section 2, Lemma 2 (Itô trick), for controlled processes on the circle, [arXiv](https://arxiv.org/abs/1208.6551v2).
