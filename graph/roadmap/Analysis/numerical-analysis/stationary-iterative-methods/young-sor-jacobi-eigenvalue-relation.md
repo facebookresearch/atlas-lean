@@ -1,6 +1,6 @@
 # Young's relation between SOR and Jacobi eigenvalues
 
-Let $A$ be a [consistently ordered](consistently-ordered-matrix.md) $n \times n$ matrix with $a_{ii} \ne 0$ for every $i$, let $\omega \ne 0$, and let $B = I - D^{-1}A$ be its Jacobi iteration matrix and $G_\omega$ its [SOR iteration matrix](sor-iteration.md). If $\lambda$ is a nonzero eigenvalue of $G_\omega$, then every scalar $\mu$ with
+Let $A$ be a [consistently ordered](consistently-ordered-matrix.md) $n \times n$ matrix with $a_{ii} \ne 0$ for every $i$, let $\omega \ne 0$, and let $B = I - D^{-1}A$ be its Jacobi iteration matrix and $G_\omega = M^{-1}N$ its SOR iteration matrix, for the [SOR splitting](sor-iteration.md) $A = M - N$ with parameter $\omega$. If $\lambda$ is a nonzero eigenvalue of $G_\omega$, then every scalar $\mu$ with
 
 $$(\lambda + \omega - 1)^2 = \lambda\, \omega^2 \mu^2$$
 

@@ -10,5 +10,4 @@
 
 ## Relaxation
 
-- [Sor](sor.md)
 - [Sor one](sor-one.md)
