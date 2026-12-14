@@ -4,6 +4,7 @@ Let $\Omega$ be a bounded simply connected plane domain whose boundary is a Jord
 
 ## Depends on
 
+- [Jordan curves in the plane](../../../../Dynamics/complex-dynamics/parameter-space-of-cubic-polynomials/is-jordan-curve.md)
 - [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [Open unit disc](unit-disk.md)
@@ -14,13 +15,13 @@ Let $\Omega$ be a bounded simply connected plane domain whose boundary is a Jord
 
 ## Proof depends on
 
-- [Boundary values of a Riemann map along an access](continuous-extension-at-a-simple-boundary-point.md): at a Jordan boundary point there is only one access, so there is a single boundary value.
-- [Distinct accesses have distinct Riemann map values](separation-of-simple-boundary-points.md): the values at distinct Jordan boundary points differ.
+- [Boundary values of a Riemann map along an access](boundary-values-along-an-access.md): at a Jordan boundary point there is exactly one access, so there is a single boundary value.
+- [Distinct accesses have distinct Riemann map values](distinct-accesses-have-distinct-values.md): the values at distinct Jordan boundary points differ.
 - [Homeomorphisms from a compact space to a Hausdorff space](../../../../Topology/compactness/maps-from-compact-to-hausdorff/homeomorphism-criterion.md): once the extension is a continuous bijection of the compact closure onto the closed disc, its inverse is continuous.
 
 ## Expansion
 
-Attach the step from the access values to a continuous boundary map onto the whole unit circle in Beliaev’s Theorem 2.6.6: injectivity follows from separation, but the continuity argument by monotonicity of argument and the passage to the full boundary correspondence still need graph inputs; the proof details are left to the reader.
+Attach the fact that each point of a Jordan boundary carries exactly one access and the step from the access values to a continuous boundary map onto the whole unit circle in Beliaev’s Theorem 2.6.6: injectivity follows from separation, but the continuity argument by monotonicity of argument and the passage to the full boundary correspondence still need graph inputs; the proof details are left to the reader.
 
 ## Sources
 
