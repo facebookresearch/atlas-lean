@@ -13,7 +13,7 @@ $$
 
 ## Proof depends on
 
-- [Coefficients of integer logarithmic powers by parameter differentiation](../log-power-parameter-derivative.md)
+- [Coefficients of integer logarithmic powers by parameter differentiation](../log-power-coefficient-as-parameter-derivative.md)
 - [Big-O transfer in a Delta domain](big-o-transfer.md)
 
 ## Sources

@@ -24,7 +24,7 @@ Here $n^{a-1}=\exp((a-1)\log n)$ uses the real logarithm of $n$; some leading co
 
 ## Proof depends on
 
-- [Coefficients of integer logarithmic powers by parameter differentiation](log-power-parameter-derivative.md)
+- [Coefficients of integer logarithmic powers by parameter differentiation](log-power-coefficient-as-parameter-derivative.md)
 - [Stirling expansion in a complex sector](sectorial-stirling-expansion.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Cauchy's estimate for the coefficients of the Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
