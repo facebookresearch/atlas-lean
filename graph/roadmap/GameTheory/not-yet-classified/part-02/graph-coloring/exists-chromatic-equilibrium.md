@@ -7,4 +7,4 @@ includes the empty graph, with its empty coloring.
 
 ## Sources
 
-- A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), Authors’ version of 13 December 2016, Corollary 4.4.11, p. 90, gives a pure equilibrium using the chromatic number of colors for the game with the displayed payoff of Example 4.4.9, p. 89. The empty-graph case with zero colors is included here.
+- A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), Authors’ version of 13 December 2016, Corollary 4.4.11, p. 90, gives a pure equilibrium using the chromatic number of colors for the game with the displayed payoff of Example 4.4.9, p. 89. The case of no vertices ($n=0$) uses no colors and is included here.
