@@ -1,12 +1,17 @@
 # Triangulating a trapezoidized simple polygon in linear time
 
-Let $P$ be a simple polygon with $n$ vertices together with a *horizontal trapezoidization*: a minimal set of disjoint trapezoids covering $P$, each with two horizontal parallel sides, where a triangle counts as a degenerate trapezoid, every nonhorizontal side lies on an edge of $P$, and every horizontal side passes through a vertex of $P$.
+Let $P$ be a simple polygon with $n$ vertices together with a *horizontal trapezoidization*: a minimal set of trapezoids with pairwise disjoint interiors whose union is $P$, each with two horizontal parallel sides, where a triangle counts as a degenerate trapezoid, every nonhorizontal side lies on an edge of $P$, and every horizontal side passes through a vertex of $P$.
 
 A triangulation of $P$ can be computed from this trapezoidization in $O(n)$ steps. The algorithm inserts diagonals across suitable trapezoids to split $P$ into *unimonotone* polygons. Here a polygon $Q$ is unimonotone when some edge $Q_iQ_{i+1}$ joins its vertices of maximum and minimum $y$-coordinate and the remaining vertices $Q_{i+2},\ldots,Q_{i-1}$ occur in nondecreasing or nonincreasing order of $y$. These pieces are then triangulated in linear total time.
 
 ## Depends on
 
 - [Diagonals and triangulations of a simple polygon](diagonals-and-triangulations-of-a-simple-polygon.md)
+
+## Proof depends on
+
+- [A diagonal splits a simple polygon into two simple polygons](a-diagonal-splits-a-simple-polygon-into-two-simple-polygons.md)
+- [A convex vertex of a monotone mountain cuts off an ear](a-convex-vertex-of-a-monotone-mountain-cuts-off-an-ear.md)
 
 ## Sources
 

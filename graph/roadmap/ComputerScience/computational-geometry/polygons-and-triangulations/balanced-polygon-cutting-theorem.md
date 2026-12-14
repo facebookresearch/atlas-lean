@@ -10,4 +10,4 @@ $$C(P_1) \le C(P_2) \le \frac{2C(P)}{3}.$$
 
 ## Sources
 
-- B. Chazelle, [“A Theorem on Polygon Cutting with Applications”](https://www.cs.princeton.edu/~chazelle/pubs/TheoremPolygCut.pdf), *23rd Annual Symposium on Foundations of Computer Science* (1982), 339–349 ([publisher page](https://wpcms.computer.org/csdl/proceedings-article/sfcs/1982/04568409/12OmNvSbBqS)): Theorem 1, pp. 339–340 (the hypotheses, precomputed lists, weighted cut, and endpoint-weight convention).
+- B. Chazelle, [“A Theorem on Polygon Cutting with Applications”](https://www.cs.princeton.edu/~chazelle/pubs/TheoremPolygCut.pdf), *23rd Annual Symposium on Foundations of Computer Science* (1982), 339–349 ([publisher page](https://www.computer.org/csdl/proceedings-article/sfcs/1982/04568409/12OmNvSbBqS)): Theorem 1, pp. 339–340 (the hypotheses, precomputed lists, weighted cut, and endpoint-weight convention).
