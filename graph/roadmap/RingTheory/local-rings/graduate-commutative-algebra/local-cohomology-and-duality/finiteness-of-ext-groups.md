@@ -16,13 +16,13 @@ for every integer $i$.
 ## Proof depends on
 
 - [Finite generation and finite presentation over a Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/finite-presentations.md)
+- [Finitely generated modules over a Noetherian ring are Noetherian](../../../noetherian-and-artinian-rings/finitely-generated-module-noetherian.md)
 - [Submodules inherit the Noetherian property](../../../noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/submodules.md)
 - [Quotients of Noetherian modules are Noetherian](../../../noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/quotient-modules.md)
 
 ## Expansion
 
 Proof inputs:
-- Prove that a finitely generated module over a Noetherian ring is a Noetherian module, so that its submodules and quotients are finitely generated.
 - Prove that a finitely generated module over a Noetherian ring has a resolution by finite free modules, by iterating finite presentations on the kernels (cited in the proof of Stacks Lemma 10.71.9).
 
 ## Sources
