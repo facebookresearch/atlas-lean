@@ -1,6 +1,6 @@
 # Polynomial inequalities by uniform NoPE transformers
 
-For every alphabet $\Sigma = \{a_1, \dots, a_m\}$ and every polynomial $p \in \mathbb{Z}[X_1, \dots, X_m]$ of degree $\ell \ge 1$, the language $L_{p>0} = \{w \in \Sigma^* : p(\Psi(w)) > 0\}$ belongs to $\mathrm{NoPE}$-$\mathrm{AHAT}[\le \ell, \mathrm{U}]$.
+For every alphabet $\Sigma = \{a_1, \dots, a_m\}$ and every polynomial $p \in \mathbb{Z}[X_1, \dots, X_m]$ of degree $\ell \ge 1$, the language $L_{p>0} = \{w \in \Sigma^* : p(\Psi(w)) > 0\}$ belongs to $\mathsf{NoPE\text{-}AHAT}[\le \ell, \mathsf{U}]$.
 
 ## Depends on
 
@@ -15,10 +15,6 @@ For every alphabet $\Sigma = \{a_1, \dots, a_m\}$ and every polynomial $p \in \m
 ## Proof outline
 
 The source's proof homogenizes $p$ to $q = X_0^{\ell} p(X_1/X_0, \dots, X_m/X_0)$, so that $p(x) > 0$ if and only if $q(1, x) > 0$, computes the monomials of $q$ with $\ell$ uniform layers, and combines them by parallel composition.
-
-## Expansion
-
-A good expansion links a settled source, such as a corrected published proof, for the step that combines the monomials of $q$ with their integer coefficients, negative ones included, into a single transformer with $\ell$ uniform layers that accepts exactly the words $w$ with $q(1, \Psi(w)) > 0$.
 
 ## Sources
 

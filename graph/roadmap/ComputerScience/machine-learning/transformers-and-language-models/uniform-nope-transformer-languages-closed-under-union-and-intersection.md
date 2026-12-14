@@ -1,6 +1,6 @@
 # Uniform NoPE transformers with at most ℓ layers are closed under union and intersection
 
-For every $\ell \ge 1$, the class $\mathrm{NoPE}$-$\mathrm{AHAT}[\le \ell, \mathrm{U}]$ of languages of transformers with no positional encoding and at most $\ell$ layers, all uniform averaging-hard-attention layers, is closed under union and intersection.
+For every $\ell \ge 1$, the class $\mathsf{NoPE\text{-}AHAT}[\le \ell, \mathsf{U}]$ of languages of transformers with no positional encoding and at most $\ell$ layers, all uniform averaging-hard-attention layers, is closed under union and intersection.
 
 ## Depends on
 
@@ -9,6 +9,10 @@ For every $\ell \ge 1$, the class $\mathrm{NoPE}$-$\mathrm{AHAT}[\le \ell, \math
 ## Proof depends on
 
 - [Parallel composition of uniform NoPE transformers](parallel-composition-of-uniform-nope-transformers.md)
+
+## Proof outline
+
+Every vector after the first layer is an output of a ReLU network, hence nonnegative, so a uniform layer whose ReLU network applies $\max(0, \cdot)$ to each coordinate of its own input passes it through unchanged, and appending such layers turns a transformer with at most $\ell$ layers into one with exactly $\ell$ layers and the same $f_T$. Then [parallel composition](parallel-composition-of-uniform-nope-transformers.md) with a ReLU network for $\max$ or $\min$ of the two outputs gives the union or the intersection.
 
 ## Sources
 

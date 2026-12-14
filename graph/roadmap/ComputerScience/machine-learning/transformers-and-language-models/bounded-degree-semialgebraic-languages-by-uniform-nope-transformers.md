@@ -1,6 +1,6 @@
 # Semialgebraic languages of degree at most ℓ by uniform NoPE transformers with ℓ layers
 
-For every $\ell \ge 1$, every semialgebraic language of degree at most $\ell$ is accepted by a transformer with no positional encoding and at most $\ell$ layers, all uniform averaging-hard-attention layers: $\mathrm{SemiAlg}[\le \ell] \subseteq \mathrm{NoPE}$-$\mathrm{AHAT}[\le \ell, \mathrm{U}]$. The translation is effective: the transformer is computed from the polynomials and the Boolean combination that define the language.
+For every $\ell \ge 1$, every semialgebraic language of degree at most $\ell$ is accepted by a transformer with no positional encoding and at most $\ell$ layers, all uniform averaging-hard-attention layers: $\mathsf{SemiAlg}[\le \ell] \subseteq \mathsf{NoPE\text{-}AHAT}[\le \ell, \mathsf{U}]$. The translation is effective: the transformer is computed from the polynomials and the Boolean combination that define the language.
 
 ## Depends on
 
@@ -11,6 +11,10 @@ For every $\ell \ge 1$, every semialgebraic language of degree at most $\ell$ is
 
 - [Polynomial inequalities by uniform NoPE transformers](polynomial-inequalities-by-uniform-nope-transformers.md)
 - [Uniform NoPE transformers with at most ℓ layers are closed under union and intersection](uniform-nope-transformer-languages-closed-under-union-and-intersection.md)
+
+## Proof outline
+
+A polynomial $p$ of degree $d$ with $1 \le d \le \ell$ gives $L_{p>0}$ with at most $d$ layers by the [polynomial inequalities](polynomial-inequalities-by-uniform-nope-transformers.md) page. For a constant $p$, $L_{p>0}$ is $\Sigma^*$ or empty, and one uniform layer whose ReLU network outputs a positive or a zero constant accepts it. Complements follow since $p(x) > 0$ fails if and only if $-p(x) + 1 > 0$, and unions and intersections by [closure](uniform-nope-transformer-languages-closed-under-union-and-intersection.md).
 
 ## Sources
 

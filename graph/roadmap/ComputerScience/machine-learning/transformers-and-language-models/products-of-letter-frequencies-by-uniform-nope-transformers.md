@@ -1,6 +1,6 @@
 # Products of letter frequencies by uniform NoPE transformers
 
-Let $\Sigma = \{a_1, \dots, a_m\}$, let $\ell \ge 1$ and let $i_1, \dots, i_\ell \in \{0, 1, \dots, m\}$. For a word $w \in \Sigma^*$ put $x_0 = 1$, for the end marker, and $x_i = |w|_{a_i}$ for $1 \le i \le m$. There is a transformer $T$ with no positional encoding and exactly $\ell$ layers, all uniform averaging-hard-attention layers, such that for every $w \in \Sigma^*$
+Let $\Sigma = \{a_1, \dots, a_m\}$, let $\ell \ge 1$ and let $i_1, \dots, i_\ell \in \{0, 1, \dots, m\}$. For a word $w \in \Sigma^*$ put $x_0 = 1$, for the end marker, and $x_i = |w|_{a_i}$, the number of occurrences of $a_i$ in $w$, for $1 \le i \le m$. There is a transformer $T$ with no positional encoding and exactly $\ell$ layers, all uniform averaging-hard-attention layers, such that for every $w \in \Sigma^*$
 
 $$f_T(w) = \frac{x_{i_1} x_{i_2} \cdots x_{i_\ell}}{(|w| + 1)^\ell}.$$
 
@@ -14,7 +14,7 @@ None.
 
 ## Proof outline
 
-Its input embedding sends $a_i$ to the unit vector $e_i$ of $\mathbb{Q}^{m+1}$, the end marker being $a_0$. The first attention computes the frequencies $x_i/(|w|+1)$. To multiply a value $y \in [0, 1]$ that is the same at all positions by $x_i/(|w|+1)$, a ReLU network forms $\max(0, y - (1 - u))$, which is $u \cdot y$ for $u \in \{0, 1\}$ the $i$-th component of the embedding, and the next uniform attention averages it over all positions.
+The input embedding of $T$ sends $a_i$ to the unit vector $e_i$ of $\mathbb{Q}^{m+1}$ and the end marker $\triangleleft$ to $e_0$. The first attention computes the frequencies $x_i/(|w|+1)$. To multiply a value $y \in [0, 1]$ that is the same at all positions by $x_i/(|w|+1)$, a ReLU network forms $\max(0, y - (1 - u))$, which is $u \cdot y$ for $u \in \{0, 1\}$ the $i$-th component of the embedding, and the next uniform attention averages it over all positions.
 
 ## Sources
 
