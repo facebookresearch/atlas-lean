@@ -18,12 +18,10 @@ $$
 
 ## Expansion
 
-Attach splitting an interval integral at an intermediate endpoint and translating the second parameter interval (Romik, §5, the change-of-parameter formula before Exercise 5, p. 15).
+Attach the interval-splitting and change-of-parameter steps used for a joined contour (Ponce Campuzano, “Complex Integration,” “Properties,” concatenation identity and Exercise 4).
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §4.1, Proposition 4.1.8(c), printed p. 63, proof p. 64; §1.4, Definition 1.4.11 and its footnote, pp. 13–14; §4.1, Definition 4.1.1, pp. 60–61.
-- Jiří Lebl, *Guide to Cultivating Complex Analysis*, version 1.10, §3.1, Definitions 3.1.1 and 3.1.3 and the paragraph after Definition 3.1.3, pp. 52–53 (regularity on each closed piece and the parameter integral over the pieces); summing over joined paths is posed as an exercise in Exercise 3.1.11, p. 59.
-- Jiří Lebl, *Guide to Cultivating Complex Analysis*, version 1.10, §3.1.4, Definition 3.1.9, p. 58 (sum over a chain); joining paths on adjacent parameter intervals is posed as an exercise in Exercise 3.1.11, p. 59.
-- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, §5, Proposition 1(b), p. 15 (additivity under composition of contours); the change-of-parameter formula preceding Exercise 5 on the same page applies to a translation.
-- Pinned Mathlib references: [Integration over adjacent intervals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#L1099 "intervalIntegral.integral_add_adjacent_intervals"), [Translation of the parameter in an interval integral](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#L959 "intervalIntegral.integral_comp_add_right").
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=52), v1.10, §3.1, Definitions 3.1.1 and 3.1.3, pp. 52–53, for regular piecewise-$C^1$ paths and the sum of parameter integrals over their pieces.
+- Juan Carlos Ponce Campuzano, *Complex Analysis: A Visual and Interactive Introduction*, English web edition (site version released in 2024), [“Complex Integration,” “Properties”](https://complex-analysis.com/content/complex_integration.html#section4), the displayed concatenation identity immediately before Figure 4 and Exercise 4. The identity for adjacent parameter intervals is also posed as an exercise in Exercise 3.1.11, p. 59, of Lebl.
+- See also: Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §4.1, Proposition 4.1.8(c), printed p. 63, proof p. 64; §1.4, Definition 1.4.11 and its footnote, pp. 13–14; §4.1, Definition 4.1.1, pp. 60–61. (not read; unverified)
