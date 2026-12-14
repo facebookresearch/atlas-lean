@@ -7,6 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+import MathlibExt.Algebra.Homology.HomComplexHomotopyFunctor
+import MathlibExt.Algebra.Homology.HomotopyIsoTransport
 import MathlibExt.Algebra.Homology.HomComplexFullFunctor
 import MathlibExt.Algebra.Homology.HomComplexLinearFunctorHomology
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
@@ -264,5 +266,95 @@ example :
   rw [← Iso.trans_hom, ← linearHomComplexHomologyFunctorIso_comp,
     Φ_comp_Ψ, linearHomComplexHomologyFunctorIso_hom,
     linearHomComplexMapFunctor_id, HomologicalComplex.homologyMap_id]
+
+/-! Native nonzero null homotopy and full-functor preimage readers. -/
+
+private def downward : Cochain T T (-1) :=
+  Cochain.single (K := T) (L := T) (p := 1) (q := 0) (times 1) (-1)
+
+private def downwardFamily (i j : ℤ) (hij : (ComplexShape.up ℤ).Rel j i) :
+    T.X i ⟶ T.X j :=
+  downward.v i j (by change j + 1 = i at hij; omega)
+
+private abbrev ground : T ⟶ T := Homotopy.nullHomotopicMap' downwardFamily
+
+private lemma ground_cochain : HomComplex.δ (-1) 0 downward = Cochain.ofHom ground := by
+  simpa only [ground, downwardFamily] using HomComplex.δ_neg_one_cochain downward
+
+private def originalNullHomotopy : Homotopy ground 0 :=
+  (Cochain.equivHomotopy ground 0).symm
+    ⟨downward, by rw [ground_cochain, Cochain.ofHom_zero, add_zero]⟩
+
+private lemma originalNullHomotopy_cochain :
+    Cochain.ofHomotopy originalNullHomotopy = downward := by
+  let x : {z : Cochain T T (-1) //
+      Cochain.ofHom ground = HomComplex.δ (-1) 0 z + Cochain.ofHom (0 : T ⟶ T)} :=
+    ⟨downward, by rw [ground_cochain, Cochain.ofHom_zero, add_zero]⟩
+  change ((Cochain.equivHomotopy ground 0)
+    ((Cochain.equivHomotopy ground 0).symm x)).1 = downward
+  exact congrArg Subtype.val ((Cochain.equivHomotopy ground 0).apply_symm_apply x)
+
+private lemma originalNullHomotopy_origin :
+    originalNullHomotopy.hom 1 0 (1 : ℤ) = 1 := by
+  change (Cochain.ofHomotopy originalNullHomotopy).v 1 0 rfl (1 : ℤ) = 1
+  rw [originalNullHomotopy_cochain]
+  simp only [downward, Cochain.single_v]
+  rfl
+
+private def sourceSignIso : T ≅ T where
+  hom := -𝟙 T
+  inv := -𝟙 T
+  hom_inv_id := by simp
+  inv_hom_id := by simp
+
+example : ground.f 0 (1 : ℤ) = 3 := by
+  change (Cochain.ofHom ground).v 0 0 rfl (1 : ℤ) = 3
+  rw [← ground_cochain,
+    HomComplex.δ_v (-1) 0 (by decide) downward 0 0 rfl (-1) 1 rfl rfl]
+  norm_num [downward, Cochain.single, Cochain.v, Cochain.mk, T,
+    CochainComplex.of.d, successorDifferential, times, HomologicalComplex.XIsoOfEq]
+
+example : originalNullHomotopy.hom 1 0 (1 : ℤ) = 1 := originalNullHomotopy_origin
+
+example : ((Φ.mapHomotopy originalNullHomotopy).hom 1 0).unop.unop (1 : ℤ) = 1 := by
+  change originalNullHomotopy.hom 1 0 (1 : ℤ) = 1
+  exact originalNullHomotopy_origin
+
+example : Φ.preimageHomotopy (Φ.mapHomotopy originalNullHomotopy) =
+    originalNullHomotopy :=
+  Φ.preimageHomotopy_mapHomotopy originalNullHomotopy
+
+example :
+    ((linearHomComplexFunctorIso ℤ Φ (C := T) (A := T)).inv.f (-1)
+      (Cochain.ofHomotopy (Φ.mapHomotopy originalNullHomotopy))).v 1 0 rfl (1 : ℤ) = 1 := by
+  rw [linearHomComplexFunctorIso_inv_ofHomotopy,
+    Φ.preimageHomotopy_mapHomotopy, originalNullHomotopy_cochain]
+  simp only [downward, Cochain.single_v]
+  rfl
+
+example :
+    HomComplex.δ (-1) 0
+      ((linearHomComplexFunctorIso ℤ Φ (C := T) (A := T)).inv.f (-1)
+        (Cochain.ofHomotopy (Φ.mapHomotopy originalNullHomotopy))) =
+          Cochain.ofHom ground := by
+  rw [linearHomComplexFunctorIso_inv_ofHomotopy_δ, Cochain.ofHom_zero, sub_zero]
+
+example :
+    Φ.preimageHomotopy (Ψ.preimageHomotopy
+      ((Φ ⋙ Ψ).mapHomotopy originalNullHomotopy)) = originalNullHomotopy := by
+  rw [← Φ.preimageHomotopy_compFunctor Ψ, (Φ ⋙ Ψ).preimageHomotopy_mapHomotopy]
+
+example :
+    (Homotopy.equivOfIso sourceSignIso (Iso.refl T) ground 0 originalNullHomotopy).hom
+      1 0 (1 : ℤ) = -1 := by
+  rw [Homotopy.equivOfIso_hom]
+  change originalNullHomotopy.hom 1 0 (-1 : ℤ) = -1
+  rw [(originalNullHomotopy.hom 1 0).hom.map_neg, originalNullHomotopy_origin]
+
+example :
+    (Homotopy.equivOfIso sourceSignIso (Iso.refl T) ground 0).symm
+      (Homotopy.equivOfIso sourceSignIso (Iso.refl T) ground 0 originalNullHomotopy) =
+        originalNullHomotopy :=
+  (Homotopy.equivOfIso sourceSignIso (Iso.refl T) ground 0).symm_apply_apply _
 
 end HomComplexOpOpIntegerPeriodTests
