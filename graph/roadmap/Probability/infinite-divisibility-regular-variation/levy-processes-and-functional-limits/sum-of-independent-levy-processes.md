@@ -1,9 +1,9 @@
 # A sum of independent Lévy processes is a Lévy process
 
-Let $X^1=(X^1_t)_{t\ge0}$ and $X^2=(X^2_t)_{t\ge0}$ be $\mathbb R^d$-valued Lévy processes with characteristic exponents $\psi_1$ and $\psi_2$. If $X^1$ and $X^2$ are independent, then $X=X^1+X^2$ is a Lévy process with characteristic exponent
+Let $X^1=(X^1_t)_{t\ge0}$ and $X^2=(X^2_t)_{t\ge0}$ be $\mathbb R^d$-valued Lévy processes with characteristic exponents $\Psi_1$ and $\Psi_2$. If $X^1$ and $X^2$ are independent, then $X=X^1+X^2$ is a Lévy process with characteristic exponent
 
 $$
-\psi=\psi_1+\psi_2 .
+\Psi=\Psi_1+\Psi_2 .
 $$
 
 By induction the same holds for a finite family of mutually independent Lévy processes.
@@ -15,7 +15,7 @@ By induction the same holds for a finite family of mutually independent Lévy pr
 
 ## Proof depends on
 
-- [Independence of σ-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md), for the factorization of $\mathbb E[e^{i\xi\cdot(X_t-X_s)}\mathbf 1_F]$ over $F=F_1\cap F_2$ with $F_k$ in the natural filtration of $X^k$, which gives the increments of the sum their independence and their law.
+- [Independence of σ-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md), for the factorization of $\mathbb E[e^{i\langle\xi,X_t-X_s\rangle}\mathbf 1_F]$ over $F=F_1\cap F_2$ with $F_k$ in the natural filtration of $X^k$, which gives the increments of the sum their independence and their law.
 
 ## Sources
 

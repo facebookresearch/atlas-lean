@@ -5,7 +5,7 @@ Let $X=(X_t)_{t\ge0}$ be an $\mathbb R^d$-valued Lévy process. A filtration $(\
 Let $\tau$ be an almost surely finite stopping time of an admissible filtration $(\mathcal F_t)$, and let
 
 $$
-\mathcal F_\tau=\{A:A\cap\{\tau\le t\}\in\mathcal F_t\ \text{ for all }t\ge0\}
+\mathcal F_\tau=\{A\in\mathcal F_\infty:A\cap\{\tau\le t\}\in\mathcal F_t\ \text{ for all }t\ge0\},\qquad \mathcal F_\infty=\sigma\Bigl(\bigcup_{t\ge0}\mathcal F_t\Bigr)
 $$
 
 be the stopping field it induces. Then the post-$\tau$ process $Y=(X_{\tau+t}-X_\tau)_{t\ge0}$ is independent of $\mathcal F_\tau$ and has the same finite-dimensional distributions as $X$; having càdlàg paths with $Y_0=0$ and those distributions, it is itself a Lévy process.
@@ -25,10 +25,9 @@ in place of $\mathcal F_\tau$.
 - [Natural filtration](../../stochastic-calculus/blumenthal-zero-one-law/natural-filtration.md)
 - [Independence of σ-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
-## Proof depends on
+## Informally uses
 
-- [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md), for the dyadic stopping times $\tau_n=(\lfloor2^n\tau\rfloor+1)2^{-n}$ that decrease to $\tau$ and take countably many values.
-- [Lévy process and characteristic exponent](levy-process-definition.md), for the right-continuity of the paths that carries the conclusion from each $\tau_n$ to $\tau$.
+- The dyadic stopping times $\tau_n=(\lfloor2^n\tau\rfloor+1)2^{-n}$, which decrease to $\tau$ and take countably many values, so that the independence can be read off at each $\tau_n$ and carried to $\tau$ by the right-continuity of the paths.
 
 ## Sources
 
