@@ -80,8 +80,8 @@ polynomial-time algorithm `run` computes it: at security parameter `n` it answer
 
 Source: introduced here, for the computational indistinguishability the SXDH assumption of
 A. Jain, H. Lin and A. Sahai, *Indistinguishability Obfuscation from Well-Founded Assumptions*,
-STOC 2021, arXiv:2008.09317v1, §1.1, asks for; the shape follows that paper's LPN assumption as
-stated in `WantedExt.ComputerScience.SparseErrorLPNWanted`. -/
+STOC 2021, arXiv:2008.09317v1, §1.1, asks for; the shape is that of the same paper's LPN
+assumption. -/
 def IsPPT₁ (B : ℕ → BilinearGroupData) [∀ n, BitstringEncoding (B n).G1]
     (D : (n : ℕ) → Distinguisher₁ B n) : Prop :=
   ∃ (run : List Bool × List Bool → Bool) (coins : Polynomial ℕ), IsPolyTime run ∧
@@ -94,8 +94,8 @@ polynomial-time algorithm computes it, as `IsPPT₁` says for `G₁`.
 
 Source: introduced here, for the computational indistinguishability the SXDH assumption of
 A. Jain, H. Lin and A. Sahai, *Indistinguishability Obfuscation from Well-Founded Assumptions*,
-STOC 2021, arXiv:2008.09317v1, §1.1, asks for; the shape follows that paper's LPN assumption as
-stated in `WantedExt.ComputerScience.SparseErrorLPNWanted`. -/
+STOC 2021, arXiv:2008.09317v1, §1.1, asks for; the shape is that of the same paper's LPN
+assumption. -/
 def IsPPT₂ (B : ℕ → BilinearGroupData) [∀ n, BitstringEncoding (B n).G2]
     (D : (n : ℕ) → Distinguisher₂ B n) : Prop :=
   ∃ (run : List Bool × List Bool → Bool) (coins : Polynomial ℕ), IsPolyTime run ∧
@@ -136,7 +136,9 @@ Hardness in a source group is negligible distinguishing advantage, for every pol
 family (`IsPPT₁`, `IsPPT₂`), between the tuple `(g, gˣ, gʸ, gˣʸ)` and the tuple
 `(g, gˣ, gʸ, gᶻ)` at uniform `x`, `y`, `z` in `ZMod q`, with the group's fixed generator `g`;
 the games read the last three components, the generator being fixed by the interface rather than
-sampled.
+sampled. Both the efficiency of the pairing and the polynomial-time class are relative to the
+given bitstring encodings of `G₁`, `G₂` and `G_T`: on other encodings they say something
+else.
 
 Source: A. Jain, H. Lin and A. Sahai, *Indistinguishability Obfuscation from Well-Founded
 Assumptions*, STOC 2021, IACR ePrint 2020/1003, arXiv:2008.09317v1, §1.1, "The SXDH
@@ -183,21 +185,25 @@ theorem DDH₂Hard.not_of_not_negligible {Adm₂ : ((n : ℕ) → Distinguisher�
     (hneg : ¬ NegligibleAdv fun n => (B n).ddh2Advantage (D n)) : ¬ DDH₂Hard B Adm₂ :=
   fun h => hneg (h D hD)
 
-/-- Hardness against a class carries to every smaller class.
+/-- DDH hardness in `G₁` (`DDH₁Hard`) against a class of distinguisher families carries to
+every smaller class.
 
 Source: derived here. -/
 theorem DDH₁Hard.mono {Adm Adm' : ((n : ℕ) → Distinguisher₁ B n) → Prop} (h : DDH₁Hard B Adm)
     (hsub : ∀ D, Adm' D → Adm D) : DDH₁Hard B Adm' :=
   fun D hD => h D (hsub D hD)
 
-/-- Hardness against a class carries to every smaller class.
+/-- DDH hardness in `G₂` (`DDH₂Hard`) against a class of distinguisher families carries to
+every smaller class.
 
 Source: derived here. -/
 theorem DDH₂Hard.mono {Adm Adm' : ((n : ℕ) → Distinguisher₂ B n) → Prop} (h : DDH₂Hard B Adm)
     (hsub : ∀ D, Adm' D → Adm D) : DDH₂Hard B Adm' :=
   fun D hD => h D (hsub D hD)
 
-/-- Every polynomial-time family has negligible advantage in `G₁`; the eliminator of `ddh₁`.
+/-- If the family `B` satisfies the SXDH assumption (`IsSXDH`), every probabilistic
+polynomial-time family of `G₁` distinguishers (`IsPPT₁`) has negligible DDH advantage
+(`BilinearGroupData.ddh1Advantage`); the eliminator of `ddh₁`.
 
 Source: derived here. -/
 theorem IsSXDH.negligibleAdv_ddh1
@@ -207,7 +213,9 @@ theorem IsSXDH.negligibleAdv_ddh1
     NegligibleAdv fun n => (B n).ddh1Advantage (D n) :=
   h.ddh₁ D hD
 
-/-- Every polynomial-time family has negligible advantage in `G₂`; the eliminator of `ddh₂`.
+/-- If the family `B` satisfies the SXDH assumption (`IsSXDH`), every probabilistic
+polynomial-time family of `G₂` distinguishers (`IsPPT₂`) has negligible DDH advantage
+(`BilinearGroupData.ddh2Advantage`); the eliminator of `ddh₂`.
 
 Source: derived here. -/
 theorem IsSXDH.negligibleAdv_ddh2
