@@ -26,5 +26,6 @@ The simple-zero theorem supplies $\rho(u)$. For fixed $r$, shrink the parameter 
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.6, Theorem IX.9(i)–(ii) and proof, Eqs. (40)–(41) and the following coefficient estimate, pp. 656–657; §IV.5, Theorem IV.10 and contour proof, pp. 258–259](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.6, Theorem IX.9(i) and proof, Eqs. (40)–(41) and the following coefficient estimate, pp. 656–657; §IV.5, Theorem IV.10 and contour proof, pp. 258–259](https://ac.cs.princeton.edu/home/AC.pdf).
+  The estimate is the one the proof of Theorem IX.9 derives after (41), from the representation in (i), the simple zero at $\rho$ and $B(\rho,1)\ne0$; the theorem's non-negativity, non-degeneracy and variability hypotheses are not used in it, and the proof's argument applies to any $r\in(\rho,R)$.
 - Flajolet and Sedgewick, [book errata](https://ac.cs.princeton.edu/errata), pp. 656–657: replace $z\le R$ by $|z|\le R$ and $\rho<r$ by $\rho<R$ in Theorem IX.9; negate the first term of Eq. (40) and the first term after Eq. (41).
