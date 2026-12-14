@@ -18,7 +18,7 @@ $$
 a_{n+1} \circ f_n = g_n \circ a_n.
 $$
 
-Applying $p$ gives compatible morphisms $\operatorname{Spec}(R/\mathfrak{m}_R^n) \to \operatorname{Spec}(T/\mathfrak{m}_T^n)$ and hence a morphism $a_0 \colon \operatorname{Spec}(R) \to \operatorname{Spec}(T)$ over $S$. The morphism $a$ is said to **lie over** $a_0$.
+Applying $p$ gives compatible morphisms $\operatorname{Spec}(R/\mathfrak{m}_R^n) \to \operatorname{Spec}(T/\mathfrak{m}_T^n)$; the morphism $a$ is said to **lie over** the induced morphism $a_0 \colon \operatorname{Spec}(R) \to \operatorname{Spec}(T)$ over $S$.
 
 ## Depends on
 
