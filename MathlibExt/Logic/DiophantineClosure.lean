@@ -266,11 +266,8 @@ defined by a universal formula.
 The proof: if $y \in J$ exactly when $P(y, z) = 0$ for some $z$, then $x$ has an inverse in $J$
 exactly when $P(y, z) = 0$ and $x y - 1 = 0$ for some $y, z$.
 
-Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93,
-<https://doi.org/10.4007/annals.2016.183.1.2>, read in the preprint arXiv:1011.3424v2,
-p. 15, Lemma 17(a): "If $J(R)$ is diophantine in $\mathbb{Q}$ then $\tilde R$ is defined by a
-universal formula in $\mathbb{Q}$", with proof "(a) is obvious from the definition of
-$\tilde R$". -/
+Source: [J. Koenigsmann, *Defining $\mathbb{Z}$ in $\mathbb{Q}$* (preprint arXiv:1011.3424v2, p. 15,
+Lemma 17(a) and its proof)][koenigsmann2016defining]. -/
 theorem isDiophantineSet_compl_setOf_not_exists_mul_eq_one (φ : A →+* R) {J : Set R}
     (hJ : IsDiophantineSet φ J) :
     IsDiophantineSet φ {x : R | ¬∃ y ∈ J, x * y = 1}ᶜ := by
