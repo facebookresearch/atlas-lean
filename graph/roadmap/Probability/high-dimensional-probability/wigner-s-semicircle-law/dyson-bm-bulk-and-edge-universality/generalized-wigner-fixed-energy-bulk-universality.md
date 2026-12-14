@@ -14,7 +14,7 @@ $$
 \frac{c}{N}\le s_{ij}^{(N)}\le\frac{C}{N}.
 $$
 
-In the complex Hermitian case, suppose that there are constants $c_0,C_0>0$ such that, for every $i\ne j$,
+In the complex Hermitian case, suppose that there are constants $c_0,C_0>0$, independent of $N,i,j$, such that, for every $i\ne j$,
 
 $$
 c_0\operatorname{Var}(\operatorname{Im}h_{ij}^{(N)})
