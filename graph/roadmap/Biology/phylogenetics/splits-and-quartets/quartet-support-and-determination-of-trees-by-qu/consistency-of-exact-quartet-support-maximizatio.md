@@ -31,7 +31,7 @@ A proof page combines the two dependencies: the first gives, almost surely, an $
 
 Open: [Empirical quartet frequencies eventually recover the species quartets](positive-quartet-margin-and-eventual-strict-plur.md) and its prerequisites.
 
-Open: no page identifies the restriction of $S$ to a four-taxon set $q$ as a rooted balanced or caterpillar four-taxon species tree whose unrooted internal branch has length $t_q$; the split-probability pages above need that step to give the probabilities $1-\frac23e^{-t_q}$ and $\frac13e^{-t_q}$ used in the statement.
+Identify the restriction of $S$ to a four-taxon set $q$ as a rooted balanced or caterpillar four-taxon species tree whose unrooted internal branch has length $t_q$; the split-probability pages above need that step to give the probabilities $1-\frac23e^{-t_q}$ and $\frac13e^{-t_q}$ used in the statement.
 
 ## Sources
 
