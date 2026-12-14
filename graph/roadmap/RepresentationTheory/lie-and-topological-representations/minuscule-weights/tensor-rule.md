@@ -11,7 +11,7 @@ Fix positive roots of a finite-dimensional simple complex Lie algebra. For a dom
 
 ## Proof depends on
 
-- Weights and multiplicities of a minuscule representation
+- [Weights and multiplicities of a minuscule representation](orbit-character.md)
 
 ## Expansion
 
@@ -19,4 +19,4 @@ Still to attach: irreducible highest-weight modules, their tensor products and w
 
 ## Sources
 
-- C. Lecouvey, E. Lesigne and M. Peigné, [*Random Walks in Weyl Chambers and Crystals*](https://arxiv.org/pdf/1010.2341v2), §2.2, (3), p. 6, and §2.3, opening paragraph and Remark, item 1, p. 7.
+- C. Lecouvey, E. Lesigne and M. Peigné, [*Random Walks in Weyl Chambers and Crystals*](https://arxiv.org/pdf/1010.2341v2), §2.2, (3), p. 6, and §2.3, opening paragraph and Remark, item 1, p. 7. The statement combines §2.2, (3), and Remark, item 1, with the opening paragraph of §2.3 and the equivalence of the orbit condition with the coroot test ([Minuscule weights, Weyl orbits and dominance minimality](orbit-criterion.md)); no single source states it.
