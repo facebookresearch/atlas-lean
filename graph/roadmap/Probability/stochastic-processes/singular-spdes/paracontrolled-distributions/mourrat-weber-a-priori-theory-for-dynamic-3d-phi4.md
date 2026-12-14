@@ -34,7 +34,9 @@ $$
 \le K.
 $$
 
-Mourrat and Weber define their paracontrolled remainder system in equations (1.22)–(1.23), with its mild formulation in equations (2.1)–(2.2). Their solution class $\mathfrak X_T$, defined by the time-weighted norms immediately before Theorem 2.1, contains pairs $(v,w)$ that are continuous into $B^{-3/5}_{\infty,\infty}$ at time zero and gain the spatial and temporal regularity specified there for positive times.
+**Setting.** The unknowns are a pair $(v,w)$ with initial values $(v_0,w_0)$. The source system (1.22)–(1.23) is driven by the diagrams $\mathcal D$ and the mass $m$ and contains a damping parameter $c\ge0$, appearing as $-cv$ in the equation for $v$ and $+cv$ in the equation for $w$.
+
+Mourrat and Weber interpret that system in the mild form (2.1)–(2.2). Their solution class $\mathfrak X_T$, defined by the time-weighted norms immediately before Theorem 2.1, contains pairs $(v,w)$ that are continuous into $B^{-3/5}_{\infty,\infty}$ at time zero and gain the spatial and temporal regularity specified there for positive times.
 
 **Local theorem (Mourrat–Weber, Theorem 2.1).** For every $(v_0,w_0)\in B^{-3/5}_{\infty,\infty}\times B^{-3/5}_{\infty,\infty}$, the source system has a unique maximal solution on $[0,T^*)$ for some $T^*\in(0,1]$. Either $T^*=1$ and the solution lies in $\mathfrak X_1$, or its $B^{-3/5}_{\infty,\infty}$ norm blows up as $t\uparrow T^*$.
 
@@ -52,7 +54,7 @@ $$
 \|w(t)\|_{L^{3p-2}}\le \frac{CK^q}{\sqrt t}.
 $$
 
-The constants are independent of $w_0$. Theorem 1.1 itself is stated for every real $p\ge24$; its theorem-level range, rather than the even-exponent hypothesis used in the cubic energy estimate of Theorem 6.1, is the range recorded here.
+The constants are independent of $w_0$. Theorem 6.1's cubic energy estimate assumes $p$ even; Theorem 1.1 holds for every real $p\ge24$ (see Expansion item 7).
 
 The diagram hypotheses above are deterministic. After Theorem 1.1, Mourrat and Weber obtain the stochastic input used for the global iteration by adding a massive term to the linear diagram equation and invoking the unit-interval moment bounds (1.25)–(1.26).
 
@@ -62,11 +64,11 @@ This node records the deterministic theorem-level interface of Theorems 2.1 and 
 
 - [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](paracontrolled-local-well-posedness-of-3d-phi4.md)
 - [Littlewood–Paley dyadic blocks and Besov–Hölder spaces $B^s_{p,q}$](littlewood-paley-decomposition-and-besov-spaces.md)
-- [Bony paraproduct decomposition and resonant product estimates](bony-paraproduct-and-resonant-product-estimates.md)
-- [Gubinelli–Imkeller–Perkowski commutator lemma for paraproducts](gip-commutator-lemma-for-resonant-products.md)
 
 ## Proof depends on
 
+- [Bony paraproduct decomposition and resonant product estimates](bony-paraproduct-and-resonant-product-estimates.md)
+- [Gubinelli–Imkeller–Perkowski commutator lemma for paraproducts](gip-commutator-lemma-for-resonant-products.md)
 - [Parabolic Schauder estimates in Besov–Hölder spaces](parabolic-schauder-estimates-in-besov-spaces.md)
 - [Parabolic commutator estimate for the Duhamel integral and paraproducts](parabolic-commutator-for-paraproducts.md)
 - [Weakly singular convolution Gronwall lemma](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/differential-inequalities-and-comparison/weakly-singular-convolution-gronwall-lemma.md)
