@@ -23,7 +23,7 @@ the $\mathscr N_j$ being independent standard Gaussians.
 
 ## Remarks
 
-The source's claims beyond the statement above, both from §7 immediately after Theorem 7.1. "If moreover (7.1) holds for any given sequence $(q_N)_{N\ge1}$, then any bulk eigenvector of $M_N+\sqrt t G^{(s)}_N$ have asymptotically independent normal entries (the analogue of Corollary 1.3) and each eigenvector satisfy local quantum unique ergodicity (the analogue of Corollary 1.4)", and "Similar results hold for the Hermitian matrices $M_N+\sqrt t G^{(h)}_N$."
+The source's claims beyond the statement above, both from the statement of Theorem 7.1 (§7.1), its last two paragraphs. "If moreover (7.1) holds for any given sequence $(q_N)_{N\ge1}$, then any bulk eigenvector of $M_N+\sqrt t G^{(s)}_N$ have asymptotically independent normal entries (the analogue of Corollary 1.3) and each eigenvector satisfy local quantum unique ergodicity (the analogue of Corollary 1.4)", and "Similar results hold for the Hermitian matrices $M_N+\sqrt t G^{(h)}_N$."
 
 ## Sources
 
