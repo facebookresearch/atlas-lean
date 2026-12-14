@@ -4,15 +4,17 @@ In a two-stage case–control design for $M$ markers, a fraction $\pi \in (0, 1)
 
 $$Z_{\mathrm{joint}} = \sqrt{\pi}\,Z_1 + \sqrt{1 - \pi}\,Z_2 .$$
 
-Under the null hypothesis of no association at a marker, $(Z_1, Z_{\mathrm{joint}})$ is asymptotically bivariate standard normal with correlation $\sqrt{\pi}$, and a marker is declared significant when $|Z_1| > c_1$ and $|Z_{\mathrm{joint}}| > c_2$. The marker-wise type I error is
+Take $c_1, c_2 \ge 0$. Under the null hypothesis of no association at a marker, suppose that at each sample size the two stage statistics are measurable and independent, and that their marginal laws tend to the standard normal ($Z_2$ is the statistic on the remaining sample, observed only after stage-1 selection). Then $(Z_1, Z_{\mathrm{joint}})$ converges in law to the bivariate standard normal law with correlation $\sqrt{\pi}$, and the probability that a marker is declared significant, $|Z_1| > c_1$ and $|Z_{\mathrm{joint}}| > c_2$, converges to
 
-$$\alpha = P\bigl(|Z_1| > c_1,\ |Z_{\mathrm{joint}}| > c_2\bigr),$$
+$$\alpha = P\bigl(|Z_1| > c_1,\ |Z_{\mathrm{joint}}| > c_2\bigr)$$
 
-so for a target $\alpha$ (for example $0.05/M$) and a chosen stage-1 threshold $c_1$, the joint threshold $c_2$ is found by solving this bivariate normal equation. The expected genotyping cost is $M\,n_1\kappa_1 + E[\#\{\text{markers passing stage 1}\}]\,n_2\kappa_2$, with $n_1, n_2$ the stage sample sizes and $\kappa_1, \kappa_2$ the per-genotype costs, and the design parameters ($\pi$, $c_1$, and, more generally, separate stage-1 fractions of cases and controls) are chosen to minimize cost at a required power or to maximize power at a fixed cost.
+under that law. No independence between markers is assumed. The expected genotyping cost is $M\,n_1\kappa_1 + E[\#\{\text{markers passing stage 1}\}]\,n_2\kappa_2$, where $n_1, n_2$ are nonnegative integer stage sizes and $\kappa_1, \kappa_2 \ge 0$ are per-genotype costs; stage-1 passes are counted from the measurable first-stage statistics of all $M$ markers, including associated markers.
 
-## Expansion
+## Related topics
 
-Each $Z_s$ is a standardized difference of case and control allele frequencies computed on independent individuals, so under the null $Z_1$ and $Z_2$ are independent standard normals and the combination with weights $\sqrt{\pi}, \sqrt{1-\pi}$ equals the statistic one would compute on all individuals at once. Joint analysis uses the stage-1 evidence again instead of discarding it, which is why it is more powerful than requiring replication in stage 2 alone. Allowing unequal proportions of cases and controls in stage 1, with information-weighted joint statistics, lowers cost further when controls outnumber cases or stage-2 genotyping is expensive.
+- [Calibrated thresholds](calibrated-thresholds.md): the joint thresholds $c_2 \ge 0$ with $P(|Z_1| > c_1, |Z| > c_2) = \alpha$ for $(Z_1, Z)$ bivariate standard normal with correlation $\sqrt{\pi}$; the set may be empty.
+- [Minimum cost designs](minimum-cost-designs.md): the feasible designs with power at least a required level whose expected cost is least; such a design need not exist.
+- [Maximum power designs](maximum-power-designs.md): the feasible designs with expected cost within a budget whose power is greatest; such a design need not exist.
 
 ## Sources
 
