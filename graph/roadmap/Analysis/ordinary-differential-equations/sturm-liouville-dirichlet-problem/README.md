@@ -1,5 +1,7 @@
 # Sturm–Liouville Dirichlet problem
 
+- [Sine expansion with a fixed value and a fixed slope](mixed-endpoint-sine-series/README.md)
+
 - [Existence for the Sturm–Liouville Dirichlet problem on the closed unit interval](sturm-liouville-existence.md)
 - [Two inverse spectral sums locate a point mass on a Dirichlet string](recovering-a-string-point-mass-from-two-spectral-sums.md)
 - [Uniqueness for the Sturm–Liouville Dirichlet problem on the closed unit interval](sturm-liouville-uniqueness.md)
