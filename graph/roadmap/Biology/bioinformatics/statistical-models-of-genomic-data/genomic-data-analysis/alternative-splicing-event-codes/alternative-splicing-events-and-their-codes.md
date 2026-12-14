@@ -18,11 +18,23 @@ The definition takes any lists. It does not require $r$ to be an alternative spl
 
 The source's claims beyond the statement above.
 
+> Comparing the exon–intron structure of two transcripts $\{S^t,S^u\}$, variable sites can be distinguished from sites that are used in both transcripts (“common sites”). A site $s$ is said “variable” with respect to $\{S^t,S^u\}$, if one and only one of the transcripts exhibits an exon boundary aligning at the genomic position $pos(s)$, that is $|\{S^t,S^u\} \cap transcript(s)| = 1$, where $|X|$ is the cardinality (the number of elements) of set $X$.
+
+— Sammeth, Foissac and Guigó, Results, Definition 2 (Variable Site).
+
+> an alternative splice site $s$ is a variable site (Definition 2) that (i) is a splice site $type(s) \in \{\alpha,\delta\}$, and (ii) is contained within the common genomic region of both transcripts, i.e., $pos(s_1^t) \le pos(s) \le pos(s_n^t)$ and $pos(s_1^u) \le pos(s) \le pos(s_m^u)$.
+
+— Sammeth, Foissac and Guigó, Results, Definition 3 (Alternative Splice Site).
+
+> By this, Definition 4 delimits AS events as $g$ consecutive variable sites—with at least one alternative splice site—between common sites $(s_b^{t,u},s_e^{t,u})$ of both transcripts $S^t$ and $S^u$. [...] Note that we create a virtual site upstream and downstream of each locus $C$ that acts as the first and last site of all $k$ transcripts in $C$ (see Materials and Methods).
+
+— Sammeth, Foissac and Guigó, Results, "A General Definition of AS Event", after Definition 4.
+
 > Using this notation, AS events with identical codes are *structurally equivalent*, e.g., all exon skipping or all alternative donor events. Moreover, a specific AS code can always be defined for any splicing variation, which guarantees the exhaustiveness of the notation system.
 
 — Sammeth, Foissac and Guigó, Results, "A Flexible Code for Alternative Splicing Events".
 
-[Complete invariant of the relative structure of an alternative splicing event](../as-code-eq-as-code-iff.md) states, for an alternative splicing event $r_1$ of transcripts $S_1$ and $T_1$ and an alternative splicing event $r_2$ of transcripts $S_2$ and $T_2$, that the code of $S_1$, $T_1$ and $r_1$ equals the code of $S_2$, $T_2$ and $r_2$ exactly when $r_1$ and $r_2$ have the same list of site types and the list recording, for each site of $r_1$ in order, whether $S_1$ uses it equals the list recording, for each site of $r_2$ in order, whether $S_2$ uses it, or the one recording whether $T_2$ uses it.
+[AS events are the variable runs between consecutive common sites](../is-asevent-iff-of-pairwise.md) characterises the alternative splicing events of two transcripts whose positions strictly increase. [Complete invariant of the relative structure of an alternative splicing event](../as-code-eq-as-code-iff.md) states, for an alternative splicing event $r_1$ of transcripts $S_1$ and $T_1$ and an alternative splicing event $r_2$ of transcripts $S_2$ and $T_2$, that the code of $S_1$, $T_1$ and $r_1$ equals the code of $S_2$, $T_2$ and $r_2$ exactly when $r_1$ and $r_2$ have the same list of site types and the list recording, for each site of $r_1$ in order, whether $S_1$ uses it equals the list recording, for each site of $r_2$ in order, whether $S_2$ uses it, or the one recording whether $T_2$ uses it.
 
 ## Sources
 
