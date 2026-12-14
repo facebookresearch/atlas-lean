@@ -34,12 +34,12 @@ private abbrev lt (t u : ArithmeticLanguage.Term ℕ) : ArithmeticLanguage.Formu
   Relations.formula₂ default t u
 
 -- Forgetting the variants gives a properly annotated command.
-private def erase : {b : Bool} → VariantCmd b → AnnotatedCmd ArithmeticLanguage ℕ b
+private def forgetVariants : {b : Bool} → VariantCmd b → AnnotatedCmd ArithmeticLanguage ℕ b
   | _, .assign V E => .assign V E
-  | _, .ite S C₁ C₂ => .ite S (erase C₁) (erase C₂)
-  | _, .whileLoop S R _ C => .whileLoop S R (erase C)
-  | _, .seqAssign C V E => .seqAssign (erase C) V E
-  | _, .seq C₁ R C₂ => .seq (erase C₁) R (erase C₂)
+  | _, .ite S C₁ C₂ => .ite S (forgetVariants C₁) (forgetVariants C₂)
+  | _, .whileLoop S R _ C => .whileLoop S R (forgetVariants C)
+  | _, .seqAssign C V E => .seqAssign (forgetVariants C) V E
+  | _, .seq C₁ R C₂ => .seq (forgetVariants C₁) R (forgetVariants C₂)
 
 -- Commands without while loops.
 private def LoopFree : {b : Bool} → VariantCmd b → Prop
@@ -51,14 +51,15 @@ private def LoopFree : {b : Bool} → VariantCmd b → Prop
 
 -- Without loops, the rules are those for partial correctness.
 private theorem totalConditions_eq_conditions {b : Bool} (C : VariantCmd b) (hC : LoopFree C)
-    (P Q : ArithmeticLanguage.Formula ℕ) : totalConditions P C Q = conditions P (erase C) Q := by
+    (P Q : ArithmeticLanguage.Formula ℕ) :
+    totalConditions P C Q = conditions P (forgetVariants C) Q := by
   induction C generalizing P Q with
-  | assign V E => rw [totalConditions, erase, conditions_assign]
+  | assign V E => rw [totalConditions, forgetVariants, conditions_assign]
   | ite S C₁ C₂ ih₁ ih₂ =>
-    rw [totalConditions, erase, conditions_ite, ih₁ hC.1, ih₂ hC.2]
+    rw [totalConditions, forgetVariants, conditions_ite, ih₁ hC.1, ih₂ hC.2]
   | whileLoop S R E C _ => exact hC.elim
-  | seqAssign C V E ih => rw [totalConditions, erase, conditions_seq_assign, ih hC]
-  | seq C₁ R C₂ ih₁ ih₂ => rw [totalConditions, erase, conditions_seq, ih₁ hC.1, ih₂ hC.2]
+  | seqAssign C V E ih => rw [totalConditions, forgetVariants, conditions_seq_assign, ih hC]
+  | seq C₁ R C₂ ih₁ ih₂ => rw [totalConditions, forgetVariants, conditions_seq, ih₁ hC.1, ih₂ hC.2]
 
 -- The same on an example.
 example (P Q S : ArithmeticLanguage.Formula ℕ) (t u : ArithmeticLanguage.Term ℕ) :
