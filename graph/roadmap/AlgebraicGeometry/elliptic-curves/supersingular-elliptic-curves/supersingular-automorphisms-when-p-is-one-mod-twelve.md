@@ -15,7 +15,8 @@ Let $p$ be a prime with $p\equiv1\pmod{12}$ and $\bar{\mathbb{F}}_p$ an algebrai
 - [Every finite subgroup is the kernel of a separable isogeny](../isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)
 - [Existence and uniqueness of the dual isogeny](../isogenies-of-elliptic-curves/dual-isogeny.md)
 - [Frobenius trace](../point-counts-and-frobenius-traces/frobenius-trace.md)
-- [Composition, sum and double-dual rules for dual isogenies](../isogenies-of-elliptic-curves/properties-of-the-dual-isogeny.md), for biduality
+- [The double dual of an isogeny](../isogenies-of-elliptic-curves/the-double-dual-of-an-isogeny.md), for biduality
+- [The dual of a composite isogeny](../isogenies-of-elliptic-curves/dual-of-a-composite-isogeny.md) and [Multiplication by m is self-dual](../isogenies-of-elliptic-curves/multiplication-by-m-is-self-dual.md), for $\widehat{-\varphi}=-\hat\varphi$, so that the kernel of the dual does not depend on the sign of $\varphi$
 - [Hasse bound](../hasse-bound/hasse-bound.md), for the trace estimate
 
 ## Expansion

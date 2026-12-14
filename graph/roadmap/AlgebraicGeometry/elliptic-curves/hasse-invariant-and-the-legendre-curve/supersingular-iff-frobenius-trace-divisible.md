@@ -65,7 +65,8 @@ nonzero integer now gives $p\mid a_q$.
 - [Multiplication by m has degree m squared](../isogenies-of-elliptic-curves/degree-of-multiplication-by-m.md), for nonzeroness and the separability criterion when $m\ne0$
 - [The kernel of a nonzero isogeny has order its separable degree](../isogenies-of-elliptic-curves/kernel-order-equals-separable-degree.md)
 - [Existence and uniqueness of the dual isogeny](../isogenies-of-elliptic-curves/dual-isogeny.md)
-- [Composition, sum and double-dual rules for dual isogenies](../isogenies-of-elliptic-curves/properties-of-the-dual-isogeny.md)
+- [The dual of a sum of isogenies](../isogenies-of-elliptic-curves/dual-of-a-sum-of-isogenies.md)
+- [Multiplication by m is self-dual](../isogenies-of-elliptic-curves/multiplication-by-m-is-self-dual.md)
 - [Supersingular curves have trivial prime-power torsion](../supersingular-elliptic-curves/pow-torsion.md)
 
 ## Sources

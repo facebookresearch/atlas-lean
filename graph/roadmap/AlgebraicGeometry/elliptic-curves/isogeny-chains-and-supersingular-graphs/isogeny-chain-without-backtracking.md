@@ -23,7 +23,7 @@ From a fixed source curve, isogenies with different kernels are different edges,
 ## Proof depends on
 
 - [Every finite subgroup is the kernel of a separable isogeny](../isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)
-- [Composition, sum and double-dual rules for dual isogenies](../isogenies-of-elliptic-curves/properties-of-the-dual-isogeny.md)
+- [The dual of a composite isogeny](../isogenies-of-elliptic-curves/dual-of-a-composite-isogeny.md)
 
 ## Expansion
 
