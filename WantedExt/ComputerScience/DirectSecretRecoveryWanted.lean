@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.ComputerScience.LWEWithSecretDistribution
+public import MathlibExt.Analysis.SpecialFunctions.LogSumExp
 
 @[expose] public noncomputable section
 
@@ -24,12 +25,6 @@ def directScore {n q J : ℕ} (M : (Fin n → ZMod q) → Fin q) (K : Fin J → 
 def binaryCandidate {n : ℕ} (q : ℕ) (S : Finset (Fin n)) : Fin n → ZMod q :=
   reduceSecret q fun i => if i ∈ S then (1 : ℤ) else 0
 
-def realMean {n : ℕ} (x : Fin n → ℝ) : ℝ :=
-  (∑ i, x i) / n
-
-def realSoftmax {n : ℕ} (x : Fin n → ℝ) : Fin n → ℝ :=
-  fun i => Real.exp (x i) / ∑ j, Real.exp (x j)
-
 def outputCount {n : ℕ} (p : Fin n → ℤ) (v : ℤ) : ℕ :=
   (Finset.univ.filter fun i => p i = v).card
 
@@ -42,7 +37,7 @@ def salsaCandidate {n : ℕ} (q : ℕ) (p : Fin n → ℤ) (m : ℤ) (c : Fin 3 
     Fin n → ZMod q :=
   let x : Fin n → ℝ := fun i => (p i : ℝ)
   let input : (Fin n → ℝ) × ℝ :=
-    ![(x, realMean x), (realSoftmax x, realMean (realSoftmax x)), (x, (m : ℝ))] c.1
+    ![(x, 𝔼 i, x i), (Real.softmax x, 𝔼 i, Real.softmax x i), (x, (m : ℝ))] c.1
   thresholdCandidate q input.1 input.2 c.2
 
 structure DirectRecoveryData (n q : ℕ) where
@@ -57,14 +52,14 @@ structure DirectRecoveryData (n q : ℕ) where
 
 For positive dimension `n`, a modulus `q` and a fixed priority permutation `priority` of the
 coordinates, provide the direct-recovery procedures for a binary LWE secret. The binary
-candidate of a set `S` of coordinates is `1` on `S` and `0` elsewhere, reduced by the existing
+candidate of a set `S` of coordinates is `1` on `S` and `0` elsewhere, reduced by
 `reduceSecret`; `eᵢ` is the `i`-th standard basis vector.
 
 *Rule (SALSA PICANTE).* The model is any `M : (Fin n → ZMod q) → Fin q`, its outputs read as
 integers in `[0,q)`. For values `K₁, …, K_J` in `ZMod q`, coordinate `i` has score
 `∑ⱼ M(Kⱼ eᵢ)`, summed in `ℤ`. For each weight `h ≤ n`, select exactly `h` coordinates in
-decreasing score order; equal scores favour smaller `priority i`. The output is the binary
-candidate on that selection.
+decreasing score order; equal scores favour smaller `priority i`, an order the source does not
+specify. The output is the binary candidate on that selection.
 
 *Variant (SALSA, Algorithm 1).* The model is any `M : (Fin n → ℤ) → ℤ` on integer vectors,
 returning decoded integers; for an integer `K`, not reduced modulo `q`, it is run on `K eᵢ`,
