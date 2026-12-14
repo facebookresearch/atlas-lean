@@ -107,7 +107,7 @@ theorem addRun (k : ℕ) : ∀ (xs ys : List Bool) (c : Bool) (out : List Bool),
 
 theorem bitsVal_eq_head_tail (xs : List Bool) :
     bitsVal xs = (xs.headD false).toNat + 2 * bitsVal xs.tail := by
-  cases xs <;> simp [bitsVal]
+  cases xs <;> simp
 
 theorem full_adder (x y c : Bool) :
     x.toNat + y.toNat + c.toNat = (x ^^ y ^^ c).toNat + 2 * (maj x y c).toNat := by
@@ -131,7 +131,7 @@ theorem bitsVal_addF : ∀ (k : ℕ) (xs ys : List Bool) (c : Bool),
         have hc : c = true := by simpa using hs
         subst hc
         have : addF k [] [] false = [] := addF_stop _ _ _ _ (by simp)
-        simp [addF, bitsVal, this, maj]
+        simp [addF, this, maj]
       · have hne : 1 ≤ max xs.length ys.length := by
           rcases not_and_or.mp hb with h1 | h1
           · have := List.length_pos_iff.mpr h1; omega
@@ -139,7 +139,7 @@ theorem bitsVal_addF : ∀ (k : ℕ) (xs ys : List Bool) (c : Bool),
         have ih' := ih xs.tail ys.tail (maj (xs.headD false) (ys.headD false) c) (by
           simp only [List.length_tail]; omega)
         rw [addF_go _ _ _ _ hs]
-        simp only [bitsVal, ih']
+        simp only [bitsVal_cons, ih']
         have := full_adder (xs.headD false) (ys.headD false) c
         rw [bitsVal_eq_head_tail xs, bitsVal_eq_head_tail ys]
         omega
@@ -282,7 +282,7 @@ theorem cmpRes_spec : ∀ (k : ℕ) (xs ys : List Bool) (l e : Bool),
     have hx : xs = [] := List.length_eq_zero_iff.mp (by omega)
     have hy : ys = [] := List.length_eq_zero_iff.mp (by omega)
     subst hx hy
-    simp [cmpRes, bitsVal]
+    simp [cmpRes]
   | succ k ih =>
     intro xs ys l e h
     have h' : max xs.tail.length ys.tail.length ≤ k := by simp only [List.length_tail]; omega
@@ -420,15 +420,15 @@ theorem bitsVal_predF : ∀ (k : ℕ) (xs : List Bool) (b : Bool), xs.length ≤
     intro xs b h hb
     have : xs = [] := List.length_eq_zero_iff.mp (by omega)
     subst this
-    simp [predF, bitsVal] at hb ⊢
+    simp [predF] at hb ⊢
     simp [hb]
   | succ k ih =>
     intro xs b h hb
     cases xs with
-    | nil => simp [predF, bitsVal] at hb ⊢; simp [hb]
+    | nil => simp [predF] at hb ⊢; simp [hb]
     | cons x t =>
-      simp only [bitsVal] at hb
-      simp only [predF, bitsVal]
+      simp only [bitsVal_cons] at hb
+      simp only [predF, bitsVal_cons]
       have hl : t.length ≤ k := by simp at h; omega
       have h2 : (b && !x).toNat ≤ bitsVal t := by
         cases x <;> cases b <;> simp at hb ⊢
@@ -658,13 +658,13 @@ theorem bitsVal_mulF : ∀ (ys acc a : List Bool),
     bitsVal (mulF acc a ys) = bitsVal acc + bitsVal a * bitsVal ys := by
   intro ys
   induction ys with
-  | nil => intro acc a; simp [mulF, bitsVal]
+  | nil => intro acc a; simp [mulF]
   | cons y t ih =>
     intro acc a
     rw [mulF, ih]
     cases y
-    · simp [bitsVal]; ring
-    · simp [bitsVal, bitsVal_addBits]; ring
+    · simp; ring
+    · simp [bitsVal_addBits]; ring
 
 /-- Multiplication of bit strings by a register machine.
 
@@ -680,7 +680,7 @@ theorem mulSt_enc_len (acc a ys : List Bool) :
 theorem bitsVal_mulBits (xs ys : List Bool) :
     bitsVal (mulBits xs ys) = bitsVal xs * bitsVal ys := by
   rw [mulBits, mulRun ys _ (by rw [mulSt_enc_len]; omega), bitsVal_mulF]
-  simp [bitsVal]
+  simp
 
 theorem mulP_mx (s : R8) : (runStep mulP s).mx ≤ s.mx + 1 := by
   unfold R8.mx

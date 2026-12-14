@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Computability.Encoding
 public import Mathlib.Data.Num.Lemmas
+public import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import Mathlib.Tactic.Ring
 
 /-!
@@ -23,12 +24,19 @@ strips the high zero bits, giving Mathlib's `encodeNat` of the value.
 
 namespace Cslib.Complexity.PolynomialEncoding.Fueled
 
-/-- The value of a little-endian bit list, noncanonical lists included.
+export MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
+
+/-- The empty list has value `0`.
 
 Source: derived here. -/
-def bitsVal : List Bool → ℕ
-  | [] => 0
-  | b :: l => b.toNat + 2 * bitsVal l
+@[simp] theorem bitsVal_nil : bitsVal [] = 0 := rfl
+
+/-- The first bit is the least significant: the value of `b :: l` is `b + 2 * value l`.
+
+Source: derived here. -/
+@[simp] theorem bitsVal_cons (b : Bool) (l : List Bool) :
+    bitsVal (b :: l) = b.toNat + 2 * bitsVal l := by
+  cases b <;> simp [bitsVal, add_comm]
 
 /-- A canonical numeral: empty or ending in a set bit.
 
@@ -37,9 +45,9 @@ def IsCanon (l : List Bool) : Prop := l = [] ∨ l.getLast? = some true
 
 theorem bitsVal_encodePosNum (p : PosNum) : bitsVal (Computability.encodePosNum p) = (p : ℕ) := by
   induction p with
-  | one => simp [Computability.encodePosNum, bitsVal]
-  | bit0 p ih => simp [Computability.encodePosNum, bitsVal, ih, PosNum.cast_bit0]; ring
-  | bit1 p ih => simp [Computability.encodePosNum, bitsVal, ih, PosNum.cast_bit1]; ring
+  | one => simp [Computability.encodePosNum]
+  | bit0 p ih => simp [Computability.encodePosNum, ih, PosNum.cast_bit0]; ring
+  | bit1 p ih => simp [Computability.encodePosNum, ih, PosNum.cast_bit1]; ring
 
 theorem encodePosNum_ne_nil (p : PosNum) : Computability.encodePosNum p ≠ [] := by
   cases p <;> simp [Computability.encodePosNum]
@@ -64,16 +72,6 @@ theorem isCanon_encodePosNum (p : PosNum) : IsCanon (Computability.encodePosNum 
       | nil => simp [hp] at h
       | cons c t => simpa [hp, List.getLast?_cons_cons] using h
 
-theorem bitsVal_encodeNat (n : ℕ) : bitsVal (Computability.encodeNat n) = n := by
-  unfold Computability.encodeNat
-  rcases h : (n : Num) with _ | p
-  · have : n = 0 := by simpa using congrArg (fun x : Num => (x : ℕ)) h
-    simp [this, Computability.encodeNum, bitsVal]
-  · have h2 := Num.to_of_nat n
-    rw [h] at h2
-    simp only [Num.cast_pos] at h2
-    simp [Computability.encodeNum, bitsVal_encodePosNum, h2]
-
 theorem isCanon_encodeNat (n : ℕ) : IsCanon (Computability.encodeNat n) := by
   unfold Computability.encodeNat
   rcases (n : Num) with _ | p
@@ -90,7 +88,7 @@ theorem bitsVal_pos_of_canon {l : List Bool} (h : IsCanon l) (hl : l ≠ []) : 0
       · simp at h
       · simp only [List.getLast?_singleton, Option.some.injEq] at h
         subst h
-        simp [bitsVal]
+        simp
     | cons c u =>
       have ht : IsCanon (c :: u) := by
         right
@@ -98,7 +96,7 @@ theorem bitsVal_pos_of_canon {l : List Bool} (h : IsCanon l) (hl : l ≠ []) : 0
         · simp at h
         · simpa [List.getLast?_cons_cons] using h
       have := ih ht (by simp)
-      simp only [bitsVal] at this ⊢
+      simp only [bitsVal_cons] at this ⊢
       omega
 
 theorem canon_unique : ∀ {l l' : List Bool}, IsCanon l → IsCanon l' → bitsVal l = bitsVal l' →
@@ -111,13 +109,13 @@ theorem canon_unique : ∀ {l l' : List Bool}, IsCanon l → IsCanon l' → bits
     | nil => rfl
     | cons b t =>
       have := bitsVal_pos_of_canon h' (by simp)
-      simp only [bitsVal] at hv this; omega
+      simp only [bitsVal_cons, bitsVal_nil] at hv this; omega
   | cons b t ih =>
     intro l' h h' hv
     cases l' with
     | nil =>
       have := bitsVal_pos_of_canon h (by simp)
-      simp only [bitsVal] at hv this; omega
+      simp only [bitsVal_cons, bitsVal_nil] at hv this; omega
     | cons b' t' =>
       have htc : IsCanon t := by
         cases t with
@@ -135,7 +133,7 @@ theorem canon_unique : ∀ {l l' : List Bool}, IsCanon l → IsCanon l' → bits
           rcases h' with h | h
           · simp at h
           · simpa [List.getLast?_cons_cons] using h
-      simp only [bitsVal] at hv
+      simp only [bitsVal_cons] at hv
       have e1 : b = b' := by cases b <;> cases b' <;> simp at hv ⊢ <;> omega
       subst e1
       have e2 : bitsVal t = bitsVal t' := by omega
@@ -173,9 +171,9 @@ theorem bitsVal_canonF : ∀ l, bitsVal (canonF l) = bitsVal l := by
     by_cases h : canonF l = []
     · simp only [h, ↓reduceIte]
       have : bitsVal l = 0 := by rw [← ih, h]; rfl
-      cases b <;> simp [bitsVal, this]
+      cases b <;> simp [this]
     · simp only [h, ↓reduceIte]
-      simp [bitsVal, ih]
+      simp [ih]
 
 theorem canonF_eq (l : List Bool) : canonF l = Computability.encodeNat (bitsVal l) :=
   canon_unique (isCanon_canonF l) (isCanon_encodeNat _) (by rw [bitsVal_canonF, bitsVal_encodeNat])

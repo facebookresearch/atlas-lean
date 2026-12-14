@@ -27,9 +27,8 @@ namespace Cslib.Complexity.PolynomialEncoding.Fueled
 open MetaMathlibExt ComplexityTheory BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 
-/-- Frame each bit of a raw bit string as `true, b, false`.
-
-Source: derived here. -/
+/- Frame each bit of a raw bit string as `true, b, false`. -/
+@[nolint docBlame]
 def frameBits : List Bool → List Bool :=
   scan (fun (_ : Unit) b => ((), [true, b, false])) (fun _ => []) ()
 

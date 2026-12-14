@@ -61,11 +61,6 @@ theorem isPolyTime_natTableZero : IsPolyTime natTableZero := by
     (polyAppend (isPolyTime_const (delimit [])) h2).comp polyDelimit
   exact polyAppend h3 hB
 
-/-- The framed numerals of a row.
-
-Source: derived here. -/
-def row (ns : List ℕ) : List Bool := ns.flatMap fun n => delimit (encodeNat n)
-
 theorem encodeNatTable_eq (cols : List (ℕ × ℕ)) (t : ℕ) :
     encodeNatTable cols t = delimit (delimit (encodeNat t) ++ row (cols.map Prod.fst)) ++
       row (cols.map Prod.snd) := rfl
@@ -238,7 +233,7 @@ theorem tabValid_exists {x : List Bool} (h : tabValid x = true) :
     induction n with
     | zero => rfl
     | succ n ih =>
-      simp only [List.replicate_succ, bitsVal, ih, Bool.toNat_true]
+      simp only [List.replicate_succ, bitsVal_cons, ih, Bool.toNat_true]
       have := Nat.one_le_two_pow (n := n)
       rw [pow_succ]; omega
   rw [hrep, hrep] at hv

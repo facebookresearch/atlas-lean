@@ -72,7 +72,10 @@ theorem accessible_itemMatrix_iff (as : List ℕ) (t : ℕ) :
     refine ⟨fun i => mask.get (Fin.cast hm.symm i), ?_⟩
     rw [score_itemMatrix, ← List.ofFn_congr hm mask.get, List.ofFn_get, hp, ht]
 
-private def row (ns : List ℕ) := ns.flatMap fun n => delimit (encodeNat n)
+/-- The framed numerals of a row.
+
+Source: derived here. -/
+def row (ns : List ℕ) : List Bool := ns.flatMap fun n => delimit (encodeNat n)
 
 /-- Encode a two-letter matrix of natural numbers and its natural target as bits. The first
 outer frame holds the target followed by the first row, each number in its own canonical binary

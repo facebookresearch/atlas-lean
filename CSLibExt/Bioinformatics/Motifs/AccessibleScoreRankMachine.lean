@@ -329,8 +329,8 @@ theorem srRun (tab tgt n : List Bool) : ∀ (fuel lo hi : List Bool) (k : ℕ),
         · have hl' := (srLt_iff f tab tgt lo hi n).mp hl
           rw [Function.iterate_succ_apply, srStep_lt f hO _ _ _ _ _ _ _ hs he hl]
           rw [List.tail_cons, ih _ _ k' (by simpa using hk)
-            (by rw [bitsVal_addBits]; simp [bitsVal])]
-          simp [searchRanks, hlt, he', hl', bitsVal_addBits, bitsVal_srMid, bitsVal]
+            (by rw [bitsVal_addBits]; simp)]
+          simp [searchRanks, hlt, he', hl', bitsVal_addBits, bitsVal_srMid]
         · have hl' : ¬ (bitsVal tgt : ℤ) <
               signedOutput (f (tab, ((bitsVal lo + bitsVal hi) / 2, bitsVal n))) :=
             fun h => hl ((srLt_iff f tab tgt lo hi n).mpr h)
@@ -377,7 +377,7 @@ theorem bitsVal_pow2Raw (l : List Bool) : bitsVal (pow2Raw l) = 2 ^ l.length := 
   rw [pow2Raw_eq]
   induction l.length with
   | zero => rfl
-  | succ n ih => simp [List.replicate_succ, bitsVal, ih, pow_succ]; omega
+  | succ n ih => simp [List.replicate_succ, ih, pow_succ]; omega
 
 /-- The unary fuel list of the search: one more entry than the number of columns.
 
@@ -492,7 +492,7 @@ theorem accessibleViaThreshold_eq (x : List Bool) :
     simp only [thrAnswer, tabValid_encode, Bool.true_and, hinit]
     rw [srRun f hO _ _ _ _ _ _ _
       (by simp only [List.length_cons, List.length_replicate] at hk ⊢; omega)
-      (by simp [bitsVal])]
+      (by simp)]
     have hlen : (false :: List.replicate cols.length false).length = cols.length + 1 := by simp
     have hv : bitsVal (List.replicate cols.length false ++ [true]) = 2 ^ cols.length := by
       have := bitsVal_pow2Raw (List.replicate cols.length false)
