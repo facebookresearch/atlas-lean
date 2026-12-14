@@ -19,10 +19,11 @@ The entries satisfy $p_i\geq 0$ and $\sum_{i\in I}p_i=1$. Zero entries are permi
 ## Depends on
 
 - [Entropy of a finite partition](../kolmogorov-sinai-entropy/partition-entropy.md), for the entropy of a finite vector of atom masses.
+- [Shannon entropy](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md), the finite case (in bits there).
 
 ## Proof depends on
 
-- Seward, Introduction, arXiv PDF p. 1 (definition of Shannon entropy).
+None; this is a definition.
 
 ## Sources
 

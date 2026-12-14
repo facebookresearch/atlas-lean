@@ -10,7 +10,7 @@ $$
 
 then $G\curvearrowright(X,\mu)$ factors onto the [Bernoulli shift](bernoulli-shift-over-a-countable-group.md) $G\curvearrowright(L^G,\lambda^G)$.
 
-Thus there is a measurable map $\phi:X\to L^G$ that pushes $\mu$ to $\lambda^G$ and intertwines the actions. The bound is non-strict and includes equality.
+That is, there is a measurable map $\phi:X\to L^G$ that pushes $\mu$ to $\lambda^G$ and intertwines the actions. The bound is non-strict and includes equality.
 
 ## Expansion
 

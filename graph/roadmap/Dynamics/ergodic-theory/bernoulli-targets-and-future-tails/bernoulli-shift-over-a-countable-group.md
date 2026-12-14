@@ -11,10 +11,11 @@ for $g,t\in G$ and $x\in L^G$. Here $L^G$ is the space of functions from $G$ to 
 ## Depends on
 
 - [The two-sided left shift](../mixing/two-sided-shift.md), for the integer-indexed shift.
+- [Shift action on configurations over a group](../factors-of-bernoulli-shifts/shift.md), the same left action.
 
 ## Proof depends on
 
-- Seward, Introduction, arXiv PDF p. 1 (definition of the Bernoulli shift).
+None; this is a definition.
 
 ## Sources
 
