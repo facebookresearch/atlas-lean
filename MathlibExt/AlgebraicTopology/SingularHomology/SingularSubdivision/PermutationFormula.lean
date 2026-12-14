@@ -28,7 +28,14 @@ namespace SubdivisionFlag
 universe w u v
 variable {V : Type w} [AddCommGroup V] [Module ℝ V] {n : ℕ}
 
-/- Position j averages the surviving suffix of the vertex order. -/
+/-- **The vertex tuple of a barycentric subdivision flag.**
+Let $\sigma(0),\dots,\sigma(n)$ be vertices in a real vector space and let $p$ permute
+$0,\dots,n$. Vertex $j$ of the flag is the centroid of the indexed points
+$\sigma(p(j)),\dots,\sigma(p(n))$.
+
+Source: Derived from the face barycenters in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
+edition, §2.1, p. 120, for the formula posed in Exercise 25, p. 133. -/
 def vertices (σ : Fin (n + 1) → V) (p : Equiv.Perm (Fin (n + 1))) (j : Fin (n + 1)) : V :=
   (Finset.Ici j).centroid ℝ (σ ∘ p)
 
@@ -67,10 +74,12 @@ private theorem recurse (σ : Fin (n + 2) → V) :
   erw [Preadditive.zsmul_comp, Category.assoc]; rfl
 
 /-- **Linear subdivision is a signed sum of suffix-centroid flags.**
-For a vertex tuple in degree $n$, sum over all permutations of its $n+1$ indices.
-Give a term the permutation sign and give its $j$th vertex the centroid of the
-vertices at positions $j$ through $n$. This gives the actual subdivision operator
-on the generator, including when the input tuple has repeated vertices.
+Take unnormalized linear chains in a real vector space $V$, with coefficient object $R$ in a
+preadditive category with coproducts. Barycentric subdivision $S$ fixes vertices; in positive
+degree it subdivides the boundary and cones it to the barycenter, putting the cone vertex first.
+For the generator with vertex tuple $\sigma$, its subdivision is the sum over all permutations
+$p$ of $0,\dots,n$. The summand has coefficient $\operatorname{sgn}(p)$ and vertex $j$ equal to
+the centroid of $\sigma(p(j)),\dots,\sigma(p(n))$.
 
 Source: The explicit formula is posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -134,8 +143,13 @@ private lemma universal (pR : C) : univSubdivULift (C := C) pR n =
   erw [← Category.assoc, liftIn_ι, dite_eq_left (stdFlag.{w} p).property,
     ← Category.assoc, realizeInChain_ι, SSet.ι_chainComplexMap_f]; rfl
 
-/- The affine self-map of the standard simplex whose vertices are the successive
-suffix centroids for the indicated removal order. -/
+/-- **The affine parametrization of a barycentric subdivision flag.**
+For a permutation $p$ of $0,\dots,n$, this affine self-map of the standard simplex $\Delta^n$
+sends vertex $e_j$ to the barycenter of the face with vertices $e_{p(j)},\dots,e_{p(n)}$.
+
+Source: Derived from the face barycenters in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
+edition, §2.1, p. 120, for the formula posed in Exercise 25, p. 133. -/
 def parameter (p : Equiv.Perm (Fin (n + 1))) :
     C(Convexity.StdSimplex ℝ (Fin (n + 1)), Convexity.StdSimplex ℝ (Fin (n + 1))) :=
   ⟨fun a ↦ (liftedStdSimplexHomeo.{0} n (affineRealizeIn _ (convex_liftedStdSimplex n)
@@ -172,9 +186,9 @@ private lemma std_weight (p : Equiv.Perm (Fin (n + 1))) (a : Convexity.StdSimple
   change _ * (vertices (liftedStdAffine.{w} n) p j).down i = _; rw [lifted_weight]
 
 /-- **A subdivision restriction has an explicit barycentric coordinate formula.**
-For a removal permutation $p$ and parameter weights $a_j$, the parent coordinate at
-$i$ is the sum of $a_j/(n+1-j)$ over $j\le p^{-1}(i)$. Thus every map in the signed
-formula is specified without any recursive subdivision, even away from its vertices.
+For a permutation $p$ of $0,\dots,n$ and a point of $\Delta^n$ with barycentric weights $a_j$,
+coordinate $i$ of its image under the flag map is the sum of $a_j/(n+1-j)$ over
+$j\le p^{-1}(i)$.
 
 Source: Derived here from the face-centroid weights in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -192,10 +206,8 @@ theorem parameter_vertex (p : Equiv.Perm (Fin (n + 1))) (j i : Fin (n + 1)) :
     Finset.mem_univ, ite_true]
 
 /-- **Before applying the singular simplex all flag parametrizations are distinct.**
-Each affine restriction of the standard simplex remembers its permutation: vertex
-$j$ is supported exactly on the indices not yet removed at step $j$. Thus the signed
-terms have distinct parametrizations on the universal simplex, although their images
-as singular simplices may coincide after postcomposition.
+For permutations $p$ and $q$ of $0,\dots,n$, equality of their affine flag maps
+$\Delta^n\to\Delta^n$ implies $p=q$.
 
 Source: Derived here for the permutation formula posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -215,10 +227,13 @@ theorem parameter_injective : Injective (parameter (n := n)) := by
   exact congrArg Equiv.symm eq
 
 /-- **Singular subdivision is the alternating permutation sum of actual restrictions.**
-For each singular $n$-simplex $\sigma$, restrict its map to the affine suffix-centroid
-simplex for each permutation $p$, and take the sum with coefficients $\operatorname{sgn}(p)$.
-This equals subdivision on that generator in the ordinary unnormalized singular chains.
-There are $(n+1)!$ indexed terms before any coincidences or cancellations.
+Let $\sigma:\Delta^n\to X$ be a singular simplex of a topological space, and take unnormalized
+singular chains with coefficient object $R$ in a preadditive category with coproducts.
+Singular barycentric subdivision sends $\sigma$ to $\sigma_\sharp S(\Delta^n)$, the pushforward
+of the linear subdivision obtained by coning each subdivided boundary to its barycenter, with
+the cone vertex first. The result is the sum of the generators $\sigma\circ f_p$ with coefficients
+$\operatorname{sgn}(p)$ over permutations $p$ of $0,\dots,n$. The affine map
+$f_p:\Delta^n\to\Delta^n$ sends $e_j$ to the barycenter of $e_{p(j)},\dots,e_{p(n)}$.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -273,10 +288,9 @@ private lemma reindex_restriction (X : TopCat.{w}) (σ : (TopCat.toSSet.obj X).o
   exact congrArg (X.toSSetObjEquiv _ σ) (relabel q p a)
 
 /-- **A transposition symmetry makes a subdivided chain vanish before normalization.**
-If exchanging two distinct vertex coordinates leaves the parametrized singular simplex
-unchanged, its barycentric subdivision is zero in the unnormalized chain group. The
-flags pair off with identical restrictions and opposite signs; no division by two is
-needed. Equality just at the vertices would not give this conclusion.
+If exchanging two distinct barycentric coordinates leaves a singular simplex unchanged as a map
+on the whole standard simplex, the barycentric subdivision of its generator is zero in
+unnormalized singular chains.
 
 Source: Derived here from the signed formula posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -301,10 +315,8 @@ theorem swap_cancel (X : TopCat.{w}) (σ : (TopCat.toSSet.obj X).obj (op ⦋n⦌
   · exact fun p ↦ Equiv.swap_mul_self_mul i j p
 
 /-- **Barycentric subdivision kills every degenerate singular simplex.**
-A simplex obtained by a simplicial degeneracy contributes zero after one subdivision,
-even in the ordinary singular chains, before any quotient by degenerate chains. Here
-simplicial degeneracy means factoring through a standard codegeneracy, not just a
-noninjective map of spaces.
+The barycentric subdivision of the generator of a simplicially degenerate singular simplex is
+zero in unnormalized singular chains.
 
 Source: Derived here from the problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
