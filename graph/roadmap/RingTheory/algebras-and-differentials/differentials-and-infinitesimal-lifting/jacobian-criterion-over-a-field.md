@@ -14,7 +14,7 @@ $U$ of $x$.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: the prime spectrum and the local dimension of a scheme at a point. It also links, under Proof depends on, the results its proof uses that have no page of their own: that a standard smooth algebra has a free module of differentials of rank $n - c$ (Stacks Lemma 10.137.6); the dimension of a relative global complete intersection over a field (used in the proof of Stacks Lemma 10.140.3).
+Following Lemma 10.140.3 (Tag 00TT), (1) implies (3): smoothness at $\mathfrak q$ gives $g \notin \mathfrak q$ with $S_g$ standard smooth (Tag 00TA), a standard smooth algebra has free differentials of rank $n - c$ (Tag 00T7), and a relative global complete intersection over a field has dimension $n - c$ (Tag 00SP). The proof then shows (2) implies (1) and that $S_{\mathfrak q}$ is regular, using Nakayama (Tag 00DV) to bound the number of generators of $\Omega_{S/k}$ by $\dim_x X$, base change to an algebraically closed field, and Tags 00P4, 00OU, 00RV, 00TS, 00TG and 00OF, which have no pages.
 
 ## Depends on
 
@@ -22,10 +22,14 @@ A good expansion of this node links, under Depends on, each notion its statement
 - [Regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md)
 - [Module of Kähler differentials](module-of-kahler-differentials.md)
 - [Finitely generated algebra](../finitely-generated-algebra.md)
+- [Spectrum of a ring](spectrum-of-a-ring.md)
+- [Krull dimension at a point](krull-dimension-at-a-point.md)
 
 ## Proof depends on
 
 - [Local structure of smooth and étale algebras](local-structure-of-smooth-and-etale-algebras.md)
+- [Differentials of a standard smooth algebra](differentials-of-a-standard-smooth-algebra.md)
+- [Relative global complete intersection](relative-global-complete-intersection.md)
 
 ## Remarks
 
