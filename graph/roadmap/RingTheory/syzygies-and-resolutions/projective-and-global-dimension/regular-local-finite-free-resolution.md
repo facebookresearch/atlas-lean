@@ -1,19 +1,23 @@
 # Finite free resolutions over a regular local ring
 
-Let $R$ be a [regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md) of dimension $d$. Every finite $R$-module $M$ of depth $e$, with $e \leq d$, has a finite free resolution
+Let $R$ be a [regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md) of dimension $d$. Every [finite](../../modules/finitely-generated-module.md) $R$-module $M$ of [depth](../../local-rings/depth-and-regular-sequences/local-depth.md) $e$ has a finite free resolution
 
 $$0 \to F_{d-e} \to \ldots \to F_0 \to M \to 0$$
 
 with each $F_i$ finite free. In particular $R$ has [global dimension](global-dimension.md) at most $d$.
 
-## Expansion
-
-- Expand the proof of Stacks Proposition 10.110.1 (tag 00O7), which uses Stacks Lemma 10.106.6 (tag 00NT) that maximal Cohen–Macaulay modules over a regular local ring are free, Stacks Lemma 10.104.9 (tag 00NG) giving a maximal Cohen–Macaulay syzygy after $d - e$ steps, and Stacks Lemma `lemma-finite-gl-dim` for the global dimension bound.
-
 ## Depends on
 
 - [Regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md)
 - [Global dimension of a ring](global-dimension.md)
+- [Finitely generated module](../../modules/finitely-generated-module.md)
+- [Depth of a module over a local ring](../../local-rings/depth-and-regular-sequences/local-depth.md)
+
+## Expansion
+
+- Prove that a maximal Cohen–Macaulay module over a regular local ring is free (Stacks Lemma 10.106.6, tag 00NT).
+- Prove that a finite module of depth $e$ over a Noetherian local ring of dimension $d$ has a maximal Cohen–Macaulay syzygy after $d - e$ steps (Stacks Lemma 10.104.9, tag 00NG).
+- Prove the bound on global dimension from finite free resolutions of finite modules (Stacks Lemma 10.109.12, tag 065T).
 
 ## Sources
 
