@@ -52,6 +52,9 @@ under a probability measure `μ`.
   converges in probability, as `K → ∞`, to the iterates of `x ↦ x (1 + g x)` at `x₀`.
 * `process_ae_eq_two_pow_mul`, `linearLimit_ae_eq_of_one`: with probabilities at least `1`
   the process is almost surely `2 ^ n z₀`, and `linearLimit 1 U z₀ = z₀` almost surely.
+* `linearLimit_pos_and_atomless`: for `0 < v ≤ 1` and `z₀ ≥ 1`, `linearLimit v U z₀ > 0`
+  almost surely, and for `v < 1` the law of `linearLimit v U z₀` has no atoms. It is declared
+  in the namespace `WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted`.
 
 ## References
 
@@ -1443,3 +1446,32 @@ end LinearLimitAtoms
 end Probability
 
 end MathlibExt.Probability.SizeDependentSplitting
+
+namespace WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted
+
+open MeasureTheory
+open MathlibExt.Probability.SizeDependentSplitting
+
+/-- **Positivity and continuity of the law of the linear replication limit.** Let `U` be an array of
+independent variables uniform on `[0, 1]` under a probability measure `μ`, let `0 < v ≤ 1` and
+`z₀ ≥ 1`. Then `linearLimit v U z₀ > 0` almost surely, and if `v < 1`, then
+`μ {ω | linearLimit v U z₀ ω = x} = 0` for every real `x`.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, the paragraph
+after Eq. (4) ("i.i.d. with the same continuous distribution as W") and Remark 2,
+https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem linearLimit_pos_and_atomless {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ) {v : ℝ}
+    (hv0 : 0 < v) (hv1 : v ≤ 1) {z₀ : ℕ} (hz₀ : 1 ≤ z₀) :
+    (∀ᵐ ω ∂μ, 0 < linearLimit v U z₀ ω) ∧
+      (v < 1 → ∀ x : ℝ, μ {ω | linearLimit v U z₀ ω = x} = 0) := by
+  rcases hv1.lt_or_eq with hv1 | rfl
+  · obtain ⟨-, hpos, hatoms⟩ := linearLimit_properties hU hv0 hv1 hz₀
+    exact ⟨hpos, fun _ => hatoms⟩
+  · refine ⟨?_, fun h => absurd h (lt_irrefl 1)⟩
+    filter_upwards [linearLimit_ae_eq_of_one hU z₀] with ω hω
+    rw [hω]
+    exact Nat.cast_pos.mpr hz₀
+
+end WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted
