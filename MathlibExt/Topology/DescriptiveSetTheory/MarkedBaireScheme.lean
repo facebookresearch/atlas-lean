@@ -26,11 +26,6 @@ private structure Node (X : Type*) where
   rad : ℝ
   pos : 0 < rad
 
-private noncomputable def greedy (c : X) (pick : Finset X → X) (n : ℕ) : X := by
-  classical
-  exact if n = 0 then c else pick (Finset.univ.image fun i : Fin n ↦ greedy c pick i.val)
-termination_by n
-
 private lemma children [CompleteSpace X] (bad : ∀ K : Set X, IsCompact K → interior K = ∅)
     (v : Node X) (cap : ℝ) (pos : 0 < cap) : ∃ kid : ℕ → Node X,
       (kid 0).center = v.center ∧
@@ -52,17 +47,23 @@ private lemma children [CompleteSpace X] (bad : ∀ K : Set X, IsCompact K → i
     have m := no (t : Set X) t.finite_toSet
     obtain ⟨z, zs, miss⟩ := not_subset.mp m
     exact ⟨z, zs, fun x hx ↦ le_of_not_gt (fun h ↦ miss (mem_iUnion₂.mpr ⟨x, hx, h⟩))⟩
-  choose pick inside far using fresh
-  let f := greedy v.center pick
-  have z : f 0 = v.center := by simp [f, greedy]
-  have eq (n : ℕ) (np : n ≠ 0) : f n = pick (Finset.univ.image (fun i : Fin n ↦ f i.val)) := by
-    change greedy _ _ n = _; rw [greedy]; simp [np, f]
-  have fs (n) : f n ∈ S := by
-    rcases eq_or_ne n 0 with rfl | ne
-    · rw [z]; exact mem_closedBall_self (half_pos v.pos).le
-    · rw [eq _ ne]; exact inside _
+  obtain ⟨g, good, pair⟩ := exists_seq_of_forall_finset_exists
+    (fun z ↦ z ∈ S ∧ δ ≤ dist z v.center) (fun x y ↦ δ ≤ dist y x) (by
+      intro t _
+      obtain ⟨z, hz, h⟩ := fresh (insert v.center t)
+      exact ⟨z, ⟨hz, h _ (Finset.mem_insert_self ..)⟩,
+        fun x hx ↦ h x (Finset.mem_insert_of_mem hx)⟩)
+  let f : ℕ → X | 0 => v.center | n + 1 => g n
+  have z : f 0 = v.center := rfl
+  have fs : ∀ n, f n ∈ S
+    | 0 => mem_closedBall_self (half_pos v.pos).le
+    | n + 1 => (good n).1
   have split {i j} (lt : i < j) : δ ≤ dist (f j) (f i) := by
-    rw [eq j (by omega)]; exact far _ _ (Finset.mem_image.mpr ⟨⟨i, lt⟩, Finset.mem_univ _, rfl⟩)
+    cases j with
+    | zero => omega
+    | succ j => cases i with
+      | zero => exact (good j).2
+      | succ i => exact pair i j (by omega)
   let r := min cap (min (v.rad / 4) (δ / 4))
   have rp : 0 < r := lt_min pos (lt_min (by linarith [v.pos]) (by linarith))
   have rv : r ≤ v.rad / 4 := (min_le_right ..).trans (min_le_left ..)
@@ -104,19 +105,17 @@ theorem marked_scheme [CompleteSpace X] (bad : ∀ K : Set X, IsCompact K → in
     rw [res_succ]; change (kid _ _ _).rad ≤ _
     simpa only [res_length] using (nest (tree (res a n)) ((res a n).length + 1) (a n)).2
   have van : CantorScheme.VanishingDiam A := by
-    intro a; rw [ENNReal.tendsto_atTop_zero]; intro ε ep
-    obtain ⟨η, _, yp, small⟩ := ENNReal.lt_iff_exists_real_btwn.mp ep
-    have ηp : 0 < η := by simpa using yp
-    obtain ⟨k, hk⟩ := exists_nat_one_div_lt (half_pos ηp)
-    refine ⟨k + 1, fun n le ↦ ?_⟩
+    intro a
+    have hc : Tendsto (fun n ↦ ENNReal.ofReal (2 * cap n)) atTop (𝓝 0) := by
+      simpa [cap] using ENNReal.tendsto_ofReal
+        ((tendsto_const_nhds (x := (2 : ℝ))).mul tendsto_one_div_add_atTop_nhds_zero_nat)
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hc
+      (Eventually.of_forall fun _ ↦ bot_le)
+    filter_upwards [eventually_ge_atTop 1] with n hn
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-    apply le_trans _ small.le; apply Metric.ediam_le; intro p hp q hq
-    rw [edist_dist, ENNReal.ofReal_le_ofReal_iff ηp.le]
-    have l : dist p (tree (res a (m + 1))).center ≤ _ := hp
-    have l' : dist (tree (res a (m + 1))).center q ≤ (tree (res a (m + 1))).rad := by
-      rw [dist_comm]; exact hq
-    have b := short a m; have sk : cap (m + 1) ≤ 1 / ((k : ℝ) + 1) := by dsimp [cap]; gcongr; omega
-    linarith [dist_triangle p (tree (res a (m + 1))).center q]
+    let v := tree (res a (m+1))
+    rw [← ENNReal.ofReal_toReal (isBounded_closedBall (x := v.center) (r := v.rad)).ediam_ne_top]
+    exact ENNReal.ofReal_le_ofReal ((diam_closedBall v.pos.le).trans (by gcongr; exact short a m))
   have full := anti.map_of_vanishingDiam van (fun s ↦ ⟨_, mem_closedBall_self (tree s).pos.le⟩)
   let f (a : ℕ → ℕ) := (CantorScheme.inducedMap A).2 ⟨a, full ▸ mem_univ a⟩
   have mem (a : ℕ → ℕ) (n : ℕ) : f a ∈ A (res a n) :=
@@ -164,11 +163,10 @@ theorem marked_scheme [CompleteSpace X] (bad : ∀ K : Set X, IsCompact K → in
   refine ⟨f, .of_continuous_injective_isClosedMap cf inj closed, ?_,
     fun y ⟨a, e⟩ ↦ e ▸ ru (?_ : f a ∈ ball x r)⟩
   · apply dist_le_zero.mp; by_contra! pos
-    obtain ⟨k, hk⟩ := exists_nat_one_div_lt pos
-    have h := mem (fun _ ↦ 0) (k + 1); change dist _ _ ≤ _ at h; rw [c0] at h
-    have s := short (fun _ ↦ 0) k
-    have bound : cap (k + 1) ≤ cap k := by dsimp [cap]; gcongr; norm_num
-    exact (h.trans (s.trans bound)).not_gt hk
+    let a : ℕ → ℕ := fun _ ↦ 0
+    obtain ⟨n, hn⟩ := van.dist_lt _ pos a
+    have hx : x ∈ A (res a n) := c0 n ▸ mem_closedBall_self (tree (res a n)).pos.le
+    exact (hn (f a) (mem a n) x hx).false
   · exact (nest (tree []) 1 (a 0)).1 (mem a 1)
 
 end PolishKernel

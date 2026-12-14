@@ -127,11 +127,8 @@ example : MetrizableSpace (ℕ → OnePoint ℕ) ∧ (∃ f : Seq → ℕ → On
 -- cannot be removed from its closed Baire copy. Each vertical slice is closed.
 example (a : Seq) (t : ℝ) {U : Set (Seq × ℝ)} (o : IsOpen U) (h : (a,t) ∈ U) :
     ∃ f : Seq → Seq × ℝ, IsClosedEmbedding f ∧ f (fun _ ↦ 0) = (a,t) ∧ range f ⊆ U := by
-  have emb : IsClosedEmbedding (fun b : Seq ↦ (b,t)) := by
-    refine ⟨isEmbedding_prodMkLeft t, ?_⟩
-    have eq : range (fun b : Seq ↦ (b,t)) = Prod.snd ⁻¹' ({t} : Set ℝ) := by
-      ext ⟨b,u⟩; simp [eq_comm]
-    rw [eq]; exact isClosed_singleton.preimage continuous_snd
+  have emb : IsClosedEmbedding (fun b : Seq ↦ (b,t)) :=
+    ⟨isEmbedding_prodMkLeft t, (isClosedMap_prodMk_right t).isClosed_range⟩
   exact (marked _).mp (closed_range emb ⟨a,rfl⟩) U o h
 
 end PolishKernelTest
