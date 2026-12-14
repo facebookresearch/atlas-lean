@@ -1,6 +1,6 @@
 # Testing a fundamental weight against the highest coroot
 
-Choose simple roots in a nonempty finite, reduced, irreducible crystallographic root system. Write the highest root of the **dual** system as $\sum_j c_j\alpha_j^\vee$ in the basis of simple coroots. The fundamental weight $\omega_i$ dual to $\alpha_i^\vee$ is minuscule if and only if $c_i=1$.
+Choose simple roots in a finite, reduced, irreducible crystallographic root system. Write the highest root of the **dual** system as $\sum_j c_j\alpha_j^\vee$ in the basis of simple coroots. The fundamental weight $\omega_i$ dual to $\alpha_i^\vee$ is minuscule if and only if $c_i=1$.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ Choose simple roots in a nonempty finite, reduced, irreducible crystallographic 
 
 ## Expansion
 
-Still to attach: that, for $\Phi$ finite, reduced, irreducible and crystallographic, the dual root system $\Phi^\vee$ is again irreducible and crystallographic and has the simple coroots $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$ as a choice of simple roots, from a source that states it.
+To attach: that, for $\Phi$ finite, reduced, irreducible and crystallographic, the dual root system $\Phi^\vee$ is again irreducible and crystallographic and has the simple coroots $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$ as a choice of simple roots, from a source that states it.
 
 ## Proof depends on
 
@@ -23,4 +23,5 @@ The cited source states Proposition 3.10(a) without proof, compiling it from Bou
 
 ## Sources
 
-- G. Benkart, C. Klivans and V. Reiner, *Chip firing on Dynkin diagrams and McKay quivers*, Math. Z. 290 (2018), [doi:10.1007/s00209-017-2034-5](https://doi.org/10.1007/s00209-017-2034-5); [arXiv:1601.06849v2](https://arxiv.org/pdf/1601.06849v2), §3.5, Proposition 3.10(a), (3.11), p. 12.
+- G. Benkart, C. Klivans and V. Reiner, [*Chip Firing on Dynkin Diagrams and McKay Quivers*](https://arxiv.org/pdf/1601.06849v2), §3.5, Proposition 3.10(a), (3.11), p. 12.
+- G. Benkart, C. Klivans and V. Reiner, *Chip firing on Dynkin diagrams and McKay quivers*, Math. Z. 290 (2018), [doi:10.1007/s00209-017-2034-5](https://doi.org/10.1007/s00209-017-2034-5) (published version).
