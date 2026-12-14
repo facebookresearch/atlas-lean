@@ -16,17 +16,17 @@ public import Mathlib.Data.Set.Basic
 In the framework of Abadi and Lamport, a specification `S = (Σ, F, N, L)` has a state space
 `Σ ⊆ E × I` of pairs of an externally visible and an internal component, initial states `F ⊆ Σ`,
 a next-state relation `N` on `Σ`, and a supplementary property `L`, a set of behaviors, that is, of
-infinite sequences of states of `Σ`. A specification `Sʰ` is obtained from `S` by **adding a
-history variable** when its states are the states of `S` together with a component `h : H` that
-records past information without affecting the original components: the five conditions `H1`–`H5`
-of `AddsHistoryVariable`.
+infinite sequences of states of `Σ`, closed under stuttering. A specification `Sʰ` is obtained from
+`S` by **adding a history variable** when its states are the states of `S` together with a
+component `h : H` that records past information without affecting the original components: the
+five conditions `H1`–`H5` of `AddsHistoryVariable`.
 
 Here a specification is given as its four components, in the form of `Cslib.AbadiLamport` of
 `WantedExt.ComputerScience.RefinementMappingsWanted`: a set `states : Set (E × I)`, a set of
 initial states `F : Set states`, a next-state relation `N : states → states → Prop` and a set
-`L : Set (ℕ → states)` of behaviors. The states of `Sʰ` are the elements of a set
-`statesH : Set (E × (I × H))`, which identifies `(E × I) × H` with `E × (I × H)` as the source
-does.
+`L : Set (ℕ → states)` of behaviors, not required to be closed under stuttering. The states of
+`Sʰ` are the elements of a set `statesH : Set (E × (I × H))`, which identifies `(E × I) × H` with
+`E × (I × H)` as the source does.
 
 ## Main definitions
 
@@ -52,7 +52,9 @@ def forgetHistory {E I H : Type*} (x : E × (I × H)) : E × I :=
 
 /-- The specification `(statesH, FH, NH, LH)` is obtained from the specification
 `(states, F, N, L)` by **adding a history variable** with values in `H`: the five conditions of the
-source.
+source. The components are arbitrary: `states` and `statesH` are any sets of states, and `L` and
+`LH` are any sets of state sequences. The source also requires a supplementary property to be
+closed under stuttering, which is not required here.
 
 * `forget_mem` (`H1`): the states of `Sʰ` are states of `S` with an added component, that is,
   `statesH ⊆ states × H`;

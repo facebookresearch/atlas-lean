@@ -81,4 +81,40 @@ theorem not_addsHistoryVariable_skipNext :
     have h3 : t.1.2 = s.1.2 + 1 := hst
     omega
 
+/-- A relation with no steps does not simulate the counter's step from `0` to `1`, so `H4` fails. -/
+theorem not_addsHistoryVariable_noStep :
+    ¬ AddsHistoryVariable counterStates counterInitial counterNext Set.univ
+      historyStates historyInitial (fun _ _ => False) Set.univ := by
+  intro h
+  obtain ⟨_, _, hxy⟩ := h.simulate ⟨((), 0), trivial⟩ ⟨((), 1), trivial⟩ rfl
+    ⟨((), (0, 0)), trivial⟩ rfl
+  exact hxy
+
+/-- With no initial states, the initial state `0` of the counter is not a projection, so the
+forward direction of `H2` fails. -/
+theorem not_addsHistoryVariable_noInitial :
+    ¬ AddsHistoryVariable counterStates counterInitial counterNext Set.univ
+      historyStates ∅ historyNext Set.univ := by
+  intro h
+  obtain ⟨_, hx, _⟩ := (h.initial_iff ⟨((), 0), trivial⟩).1 rfl
+  exact hx
+
+/-- With every state initial, the state `(5, 0)` projects to the counter value `5`, which is not
+initial, so the backward direction of `H2` fails. -/
+theorem not_addsHistoryVariable_allInitial :
+    ¬ AddsHistoryVariable counterStates counterInitial counterNext Set.univ
+      historyStates Set.univ historyNext Set.univ := by
+  intro h
+  have h5 := (h.initial_iff ⟨((), 5), trivial⟩).2 ⟨⟨((), (5, 0)), trivial⟩, trivial, rfl⟩
+  exact absurd h5 (by simp [counterInitial])
+
+/-- With no behaviors allowed, the projection of a behavior is still in `L = Set.univ`, so `H5`
+fails. -/
+theorem not_addsHistoryVariable_noBehaviors :
+    ¬ AddsHistoryVariable counterStates counterInitial counterNext Set.univ
+      historyStates historyInitial historyNext ∅ := by
+  intro h
+  exact (h.behaviors fun _ => ⟨((), (0, 0)), trivial⟩).2
+    ⟨fun _ => ⟨((), 0), trivial⟩, trivial, fun _ => rfl⟩
+
 end Cslib.AbadiLamportTests
