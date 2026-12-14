@@ -402,7 +402,8 @@ private theorem decomp_of_tame (N : ℕ) :
 end NatDecomposition
 
 open NatDecomposition in
-/-- **Barcodes of tame persistence modules over $\mathbb{N}$ (Zomorodian–Carlsson).** Let $k$ be
+/-- **Barcodes of tame persistence modules over $\mathbb{N}$ (Zomorodian–Carlsson)
+(not read; unverified).** Let $k$ be
 a field and $V$ a persistence module over $\mathbb{N}$ with values in $k$-vector spaces. If every
 $V_n$ is finite-dimensional and the structure maps $V_n \to V_{n+1}$ are isomorphisms for all large
 $n$, then $V$ is isomorphic to the direct sum of a finite family of interval modules $k_I$, each $I$
