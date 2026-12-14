@@ -1,5 +1,7 @@
 # Kleinian groups of small critical exponent
 
+The pages set up the hyperboloid model and displacement of its base point for a question about Kleinian groups with small critical exponent.
+
 - [The Lorentzian form diag(−1, 1, …, 1)](lorentz-form.md)
 - [Isometries of the hyperboloid model](is-hyperbolic-isometry.md)
 - [Displacement of the base point of hyperbolic space](displacement.md)
