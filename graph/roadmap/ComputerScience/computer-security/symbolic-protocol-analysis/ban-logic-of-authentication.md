@@ -13,7 +13,7 @@ The logic of Burrows, Abadi and Needham is a many-sorted modal logic. Fix sets o
 5. *Freshness.* From $P \mathrel{|\!\equiv} \#(X)$, infer $P \mathrel{|\!\equiv} \#(X, Y)$, $P \mathrel{|\!\equiv} \#(Y, X)$ and $P \mathrel{|\!\equiv} \#(\{X\}_K \text{ from } R)$ for every $Y$, $K$ and $R$.
 6. *Belief and conjunction.* From $P \mathrel{|\!\equiv} X$ and $P \mathrel{|\!\equiv} Y$, infer $P \mathrel{|\!\equiv} (X, Y)$. From $P \mathrel{|\!\equiv} (X, Y)$ infer $P \mathrel{|\!\equiv} X$; from $P \mathrel{|\!\equiv} Q \mathrel{|\!\equiv} (X, Y)$ infer $P \mathrel{|\!\equiv} Q \mathrel{|\!\equiv} X$; and from $P \mathrel{|\!\equiv} Q \mathrel{|\!\sim} (X, Y)$ infer $P \mathrel{|\!\equiv} Q \mathrel{|\!\sim} X$. Right projections follow by commutativity.
 
-No rule joins separate observations or separate past utterances, and no rule propagates freshness from a conjunction or ciphertext back to its parts. A protocol is analysed by putting the initial beliefs and the observations of the idealized messages received so far into $\Gamma$ and deriving the principals' final beliefs.
+There is no separate conjunction-introduction rule for observations or past utterances, and no rule projecting freshness to arbitrary parts of a conjunction or ciphertext. Replacement by syntactically equivalent formulas still applies; for example, $P \mathrel{|\!\equiv} \#(X, X)$ gives $P \mathrel{|\!\equiv} \#(X)$ by idempotence. A protocol is analysed by putting the initial beliefs and the observations of the idealized messages received so far into $\Gamma$ and deriving the principals' final beliefs.
 
 ## Related topics
 
