@@ -38,6 +38,7 @@ def Fits {Q : Type*} (P R : Equiv.Perm Q) (probe : Q → Q → Prop) (f : Bool �
     ∀ i j,probe i j → Match (f false i,f false j) (f true i,f true j) (P i,P j) (R i,R j)
 
 /-- **The number of ordered completions is two to the number of independent orientation classes.**
+The state type `Q` is finite.
 Only rows with two distinct successors have a choice. Join such a row $i$ to the row
 whose first successor is the second successor of $i$, and join each synchronously
 probed pair of distinct-successor rows. The quotient by these joins has one free
