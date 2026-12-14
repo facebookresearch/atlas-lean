@@ -26,6 +26,8 @@ separate condition, that the relations too have a finite generating set.
 - [Finite presentation of a module](finite-presentation.md)
 - [Testing finite presentation on a finite free cover](kernel-of-free-cover.md)
 - [Extensions of finitely presented modules](finite-presentation-extension.md)
+- [Extensions of finitely generated modules](finite-extension.md)
+- [Finite kernel of a surjection onto a finitely presented module](finite-kernel.md)
 
 ## Related results
 
