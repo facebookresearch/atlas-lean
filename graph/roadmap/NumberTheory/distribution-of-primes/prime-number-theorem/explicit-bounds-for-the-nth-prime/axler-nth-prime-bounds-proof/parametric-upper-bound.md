@@ -4,25 +4,26 @@ Let $p_n$ denote the $n$th prime, so that $p_1 = 2$, and for an integer $n \ge 3
 $w = \log\log n$, $y = \log n$ and $z = \log p_n$. Let $P_1(x) = 3x^2 - 6x + 5$ and
 $P_2(x) = 5x^3 - 24x^2 + 39x - 14$. Fix the following data.
 
-- A real number $A_0$ with $0.75 \le A_0 < 1$, and a positive integer $N_0$ such that
-  $\log n - A_0 \log p_n \ge 0$ for every $n \ge N_0$.
-- A real number $A_1$ with $0 < A_1 \le 458.7275$, and a positive integer $N_1$ such that
-  $F_1(n) \ge 0$ for every $n \ge N_1$, where
+Let $A_0$ be a real number with $0.75 \le A_0 < 1$, and $N_0$ a positive integer such that
+$\log n - A_0 \log p_n \ge 0$ for every $n \ge N_0$.
 
-  $$
-  \begin{aligned}
-  F_1(n) = {} & \frac{A_1}{z^5} + \frac{(w^2 - 3.85w + 14.15)(w^2 - w + 1)}{y^4 z}
-  + \frac{2.85\,P_1(w)}{2y^3 z^2} + \frac{2.85\,P_1(w)}{2y^4 z} \\
-  & + \left(\frac{13.15(w^2 - w + 1)}{y^2 z^2} - \frac{70.7\,w}{y^2 z^2}\right)
-  \left(\frac{1}{y} + \frac{1}{z}\right) - \frac{P_2(w)}{6y^4 z}.
-  \end{aligned}
-  $$
+Let $A_1$ be a real number with $0 < A_1 \le 458.7275$, and $N_1$ a positive integer such that
+$F_1(n) \ge 0$ for every $n \ge N_1$, where
 
-- A function $a_0$ on the integers $n \ge 2$ with $a_0(n) \ge -w^2 + 6w$, and a positive integer
-  $N_2$ such that for every $n \ge N_2$
-  $-1 < \frac{w - 1}{y} + \frac{w - 2}{y^2} - \frac{w^2 - 6w + a_0(n)}{2y^3} \le 1$,
-  $\frac{w - 2}{y^2} - \frac{w^2 - 6w + a_0(n)}{2y^3} \ge 0$ and
-  $p_n < n\left(y + w - 1 + \frac{w - 2}{y} - \frac{w^2 - 6w + a_0(n)}{2y^2}\right)$.
+$$
+\begin{aligned}
+F_1(n) = {} & \frac{A_1}{z^5} + \frac{(w^2 - 3.85w + 14.15)(w^2 - w + 1)}{y^4 z}
++ \frac{2.85\,P_1(w)}{2y^3 z^2} + \frac{2.85\,P_1(w)}{2y^4 z} \\
+& + \left(\frac{13.15(w^2 - w + 1)}{y^2 z^2} - \frac{70.7\,w}{y^2 z^2}\right)
+\left(\frac{1}{y} + \frac{1}{z}\right) - \frac{P_2(w)}{6y^4 z}.
+\end{aligned}
+$$
+
+Let $a_0$ be a function on the integers $n \ge 2$ with $a_0(n) \ge -w^2 + 6w$, and $N_2$ a
+positive integer such that for every $n \ge N_2$
+$-1 < \frac{w - 1}{y} + \frac{w - 2}{y^2} - \frac{w^2 - 6w + a_0(n)}{2y^3} \le 1$,
+$\frac{w - 2}{y^2} - \frac{w^2 - 6w + a_0(n)}{2y^3} \ge 0$ and
+$p_n < n\left(y + w - 1 + \frac{w - 2}{y} - \frac{w^2 - 6w + a_0(n)}{2y^2}\right)$.
 
 Put $A_2 = (458.7275 - A_1)A_0^5$ and $A_3 = 3428.7225\,A_0^6$, let
 
