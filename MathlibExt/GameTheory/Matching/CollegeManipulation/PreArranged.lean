@@ -37,8 +37,8 @@ lists restricted to them (`listWithout`). A mechanism for it is given for each s
 
 * [F. Kojima and P. A. Pathak, *Online appendix to "Incentives and stability in large two-sided
   matching markets"* (Section A.1)][kojima2009incentivesappendix]
-* [T. Sönmez, *Can pre-arranged matches be avoided in two-sided matching markets?* (Section 3;
-  not read)][sonmez1999prearranged]
+* [T. Sönmez, *Can pre-arranged matches be avoided in two-sided matching markets?* (Section 3,
+  p. 152, and footnote 3, p. 150)][sonmez1999prearranged]
 -/
 
 @[expose] public section
@@ -108,17 +108,15 @@ list.
 * College `c` *can manipulate via pre-arrangement* (`CanManipulate c`) if
   $X_{c,s} \succ_c \mu(c)$ for some student `s` with $c \mathrel{R_s} \mu(s)$.
 
-Here the market without `s` has the students other than `s`, and `X_{c,s}` is
-`preArrangedSet M φ' c s`.
-
-Source's version: Kojima and Pathak define the second notion, for the student-optimal stable
-mechanism, and credit the idea to Sönmez; the first follows Sönmez's definition, which allows a
-college left with no position. Here `φ` and the `φ' s` are any mechanisms.
+Source's version: Sönmez defines the first notion for any matching rule, and allows a hospital
+with no position (his footnote 3), which is the case $q_c = 1$ here; Kojima and Pathak define the
+second notion for the student-optimal stable mechanism. Here `φ` and the `φ' s` are any
+mechanisms.
 
 Source: [F. Kojima and P. A. Pathak, *Online appendix to "Incentives and stability in large
 two-sided matching markets"* (Section A.1)][kojima2009incentivesappendix]; [T. Sönmez, *Can
-pre-arranged matches be avoided in two-sided matching markets?* (Section 3; not
-read)][sonmez1999prearranged]. -/
+pre-arranged matches be avoided in two-sided matching markets?* (Section 3, p. 152, and
+footnote 3, p. 150)][sonmez1999prearranged]. -/
 noncomputable def preArrangement (M : ResponsiveMarket S C)
     (φ : Mechanism S C)
     (φ' : (s : S) → Mechanism {t // t ≠ s} C) :
