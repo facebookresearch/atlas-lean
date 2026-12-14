@@ -418,8 +418,8 @@ private theorem zpow_le_abs_of_isMultiple' {e : ℤ} {q : K}
 
 /-- The factor-two bound in the other direction: `|b| ≤ 2 * |s - a|` for
 nonzero `b` and `s - a`. -/
-private theorem factor2_bound' {p : ℕ} (_hp : 1 ≤ p) {a b : K}
-    (ha : IsFloat (K := K) p a) (_hb : IsFloat (K := K) p b)
+private theorem factor2_bound' {p : ℕ} {a b : K}
+    (ha : IsFloat (K := K) p a)
     (h : |b| ≤ |a|) (hb0 : b ≠ 0)
     (hq0 : fl p (a + b) - a ≠ 0) :
     |b| ≤ 2 * |fl p (a + b) - a| := by
@@ -471,7 +471,7 @@ private theorem isFloat_sub_second' {p : ℕ} (hp : 1 ≤ p) {a b : K}
       exact isFloat_neg' hq
     · have hq2 : |fl p (a + b) - a| ≤ 2 * |b| := factor2_one_dir' hp ha
       have hfactor : |b| ≤ 2 * |fl p (a + b) - a| :=
-        factor2_bound' hp ha hb h hb0 hq0
+        factor2_bound' ha h hb0 hq0
       rcases lt_or_gt_of_ne hb0 with hbneg | hbpos
       · have hqneg : fl p (a + b) - a < 0 := by
           by_contra hnn

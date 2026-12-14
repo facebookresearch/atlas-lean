@@ -731,7 +731,7 @@ private theorem extendPrefix_replicate_time {α : Type u} [BEq α] [LawfulBEq α
   have he : i.val + (n - i.val) = n := by have := i.isLt; omega
   simp [he]
 
-private theorem zStep_replicate_full {α : Type u} [BEq α] [LawfulBEq α]
+private theorem zStep_replicate_full {α : Type u} [BEq α]
     {n : Nat} (a : α) (i : Fin n) (s : ZState n) (hi : 1 ≤ i.val)
     (hs : StateInv (Vector.replicate n a) i.val s) (hr : s.right.val = n) :
     (zStep (Vector.replicate n a) i s).time = 1 ∧
