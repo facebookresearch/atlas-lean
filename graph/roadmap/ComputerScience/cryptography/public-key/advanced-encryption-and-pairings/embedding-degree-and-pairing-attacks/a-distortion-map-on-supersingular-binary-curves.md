@@ -1,19 +1,20 @@
 # A distortion map on the supersingular binary curves
 
-On the supersingular curves $y^2+y=x^3+x+a$ over $\mathbb{F}_2$, an explicit automorphism defined over $\mathbb{F}_{2^4}$ is a distortion map for every point of odd prime order over an odd-degree extension and the Weil pairing.
+On the supersingular curves $y^2+y=x^3+x+a$ over $\mathbb{F}_2$, an explicit automorphism defined over $\mathbb{F}_{2^4}$ is, for the Weil pairing, a distortion map for every point of odd prime order defined over an odd-degree extension of $\mathbb{F}_2$.
 
 Let $a\in\{0,1\}$, let $E_a:y^2+y=x^3+x+a$ over $\mathbb{F}_2$, and let $\psi(x,y)=(x+s^2,\,y+sx+t)$ with $s\in\mathbb{F}_{2^2}$ and $t\in\mathbb{F}_{2^4}$ satisfying $s^2=s+1$ and $t^2=t+s$.
 
-**Theorem.** Let $l$ be odd and let $P\in E_a(\mathbb{F}_{2^l})$ have odd prime order $r$. Then $\psi(P)\in E_a(\mathbb{F}_{2^{4l}})\setminus E_a(\mathbb{F}_{2^{2l}})$, so $\psi(P)\notin\langle P\rangle$, and $\psi$ is a [distortion map](distortion-maps.md) for $E_a$ over $\mathbb{F}_{2^l}$, $r$, the [Weil pairing](../pairing-computation/weil-pairing-on-an-elliptic-curve.md) $e_r$ and $P$.
+**Theorem.** Let $l$ be odd and let $P\in E_a(\mathbb{F}_{2^l})$ have odd prime order $r$. Then $\psi(P)\in E_a(\mathbb{F}_{2^{4l}})\setminus E_a(\mathbb{F}_{2^{2l}})$, so $\psi(P)\notin\langle P\rangle$, and $\psi$ is a [distortion map](distortion-maps.md) for $E_a$ over $\mathbb{F}_{2^l}$, $r$, the [Weil pairing](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/weil-pairing-on-an-elliptic-curve.md) $e_r$ and $P$.
 
 ## Depends on
 
 - [Distortion map](distortion-maps.md)
-- [Weil pairing on an elliptic curve](../pairing-computation/weil-pairing-on-an-elliptic-curve.md)
+- [Weil pairing on an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/weil-pairing-on-an-elliptic-curve.md)
 
 ## Proof depends on
 
-- [Weil pairing on an elliptic curve](../pairing-computation/weil-pairing-on-an-elliptic-curve.md)
+- [Weil pairing on an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/weil-pairing-on-an-elliptic-curve.md)
+- [The subfields of $\mathbb{F}_{p^n}$ correspond to the divisors of $n$](../../../../../FieldTheory/finite-fields/structure-of-finite-fields/subfields-correspond-to-divisors.md)
 
 ## Sources
 

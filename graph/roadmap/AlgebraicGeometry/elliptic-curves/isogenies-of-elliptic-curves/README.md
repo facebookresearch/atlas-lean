@@ -10,6 +10,7 @@ Isogenies between elliptic curves: degree and separability, kernels and quotient
 - [An isogeny factors through a separable isogeny with contained kernel](factorization-through-a-separable-isogeny.md)
 - [Multiplication by m has degree m squared](degree-of-multiplication-by-m.md)
 - [Structure of the prime-power torsion of an elliptic curve](structure-of-prime-power-torsion.md)
+- [Weil pairing on an elliptic curve](weil-pairing-on-an-elliptic-curve.md)
 - [A separable isogeny is a composite of prime-degree isogenies](decomposition-into-prime-degree-isogenies.md)
 - [Existence and uniqueness of the dual isogeny](dual-isogeny.md)
 - [Composition, sum and double-dual rules for dual isogenies](properties-of-the-dual-isogeny.md)
