@@ -4,6 +4,7 @@ The Blaschke selection theorem for convex bodies, Minkowski's mixed volumes and 
 
 - [Blaschke selection theorem](blaschke-selection-theorem.md)
 - [Minkowski mixed volumes and Steiner's formula](minkowski-mixed-volumes-and-steiner-formula.md)
+- [Volume of a convex body from its support function and surface area measure](volume-from-the-support-function-and-surface-area-measure.md)
 - [Minkowski's first and second inequalities for mixed volumes](minkowski-first-and-second-inequalities.md)
 - [Aleksandrov–Fenchel inequality](aleksandrov-fenchel-inequality.md)
 - [Euclidean isoperimetric inequality in n dimensions](euclidean-isoperimetric-inequality-in-rn.md)

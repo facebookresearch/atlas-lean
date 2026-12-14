@@ -7,13 +7,13 @@ Let $m\ge 2$ and $N\ge 1$. Let $c(t)$ be a real-analytic motion of $N$ centers i
 - [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
 - [Combinatorial type of a labeled power diagram](combinatorial-type-of-a-labeled-power-diagram.md).
 - [A sphere tangent to a face of a power cell](sphere-tangent-to-a-cell-face.md).
+- [Faces of a power cell](faces-of-a-power-cell.md).
 - [Nearest-point power cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
 - [Farthest-point power cell](farthest-point-power-cell.md).
 
 ## Proof depends on
 
 - [The region of joint analyticity of moving-ball volumes](joint-analyticity-region-of-moving-ball-volumes.md), where the two hypotheses hold and both volumes are jointly analytic.
-- [Regularity under common squared-radius variation](regularity-under-squared-radius-variation.md), for the independence of the untruncated cells from $s$.
 - [Extending smooth germs](../../../../../Analysis/calculus-in-normed-spaces/exists-cont-diff-eventually-eq.md) and [symmetry of mixed partial derivatives](../../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md), for the interchange on the open region of joint analyticity.
 
 ## Proof sketch
@@ -24,10 +24,6 @@ combinatorial type is constant on an open interval about $t$, and no sphere $S(c
 is tangent to a face of either cell. On that region both $U_m$ and $I_m$ are real-analytic in
 $t$ and $s$ jointly, hence twice continuously differentiable there, so their mixed partial
 derivatives agree.
-
-The region is described without reference to the continuous differentiability of
-[Lemma 5](regularity-under-squared-radius-variation.md): the interchange needs the stronger,
-analytic regularity, and the two conditions above are where it holds.
 
 ## Sources
 
