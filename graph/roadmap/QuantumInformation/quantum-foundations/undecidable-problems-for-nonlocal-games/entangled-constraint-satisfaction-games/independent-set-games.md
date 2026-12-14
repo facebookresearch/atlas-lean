@@ -20,7 +20,7 @@ $$
 \pi_d(i,j)=\frac{1}{2t}\delta_{i,j}+\frac{1}{2t^2},
 $$
 
-where $\delta_{i,j}$ equals $1$ if $i=j$ and $0$ otherwise. The source denotes the diagonally weighted game by $(X,t)$.
+where $\delta_{i,j}$ equals $1$ if $i=j$ and $0$ otherwise. Write $(X,t)$ for the diagonally weighted game.
 
 The parameter $t=0$ is excluded. If $\mathcal V(X)$ is empty, the answer set and the domain of the predicate are empty.
 
