@@ -9,10 +9,11 @@ LICENSE file in the root directory of this source tree.
 /-
 The two closed surface group abbreviations and their docstrings are promoted from
 `WantedExt/GroupTheory/OneRelatorFiniteIndexSurfaceGroupKourovka7Problem36Wanted.lean`.
-Source record for those definitions: UnsolvedMath UM-00700433 (KOU-7.36),
-ulamai/UnsolvedMath v1.8.0, CC BY 4.0; E. I. Khukhro and V. D. Mazurov (eds.),
-*The Kourovka Notebook*, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,
-Problem 7.36 (O. V. Mel'nikov). The original names and presentations are preserved.
+Source for those definitions: UnsolvedMath record UM-00700433 (KOU-7.36),
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0. The record cites E. I. Khukhro and V. D. Mazurov (eds.),
+The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,
+Problem 7.36 (O. V. Mel'nikov) (not read; unverified). The original names and presentations
+are preserved.
 -/
 
 module
