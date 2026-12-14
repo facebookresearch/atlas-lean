@@ -16,10 +16,9 @@ $\omega_A^\bullet$ is $\omega_A = H^{-\dim A}(\omega_A^\bullet)$.
 
 ## Expansion
 
-The prerequisite [Derived Hom](derived-hom.md) requires definitions of the derived tensor product,
-K-injective complexes and Hom complexes, and the source steps named in its Expansion. Complete that
-prerequisite from settled sources. The claims in Remarks require the results of Stacks Section 47.16
-and Lemma 47.22.4.
+Proof inputs:
+- Prove that a normalized dualizing complex is unique up to isomorphism and that every dualizing complex of a Noetherian local ring is a shift of a normalized one (Stacks Section 47.16).
+- Prove that every complete Noetherian local ring has a dualizing complex (Stacks Lemma 47.22.4).
 
 ## Depends on
 
@@ -30,13 +29,6 @@ and Lemma 47.22.4.
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md)
-
-## Proof depends on
-
-- The Stacks Project, version a04446e (28 July 2026), Definition 47.15.1, Sections 47.16 and 47.19,
-  and Definition 15.71.1, for the defining conditions.
-- The Stacks Project, version a04446e (28 July 2026), Section 47.16 and Lemma 47.22.4, for the claims
-  in Remarks.
 
 ## Remarks
 
