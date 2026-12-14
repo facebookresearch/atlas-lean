@@ -9,7 +9,7 @@ The Open Problems Project lists Problem 28 as open and writes “It is not even 
 ## Depends on
 
 - [General position of affine points](../../../../part-01/convex-and-general-position-of-point-sets/is-general-position.md), for the no-four-coplanar hypothesis.
-- [Tetrahedralizations of a point set using every point](tetrahedralizations-using-every-point.md), for the nodes.
+- [Tetrahedralizations of a point set using every point](../../tetrahedralizations-using-every-point.md), for the nodes.
 - [The fixed-vertex flip graph of a point set in space](fixed-vertex-flip-graph.md), for the graph.
 
 ## Proof depends on
@@ -18,7 +18,7 @@ The isolated-node question does not assume an answer.
 
 ## Remarks
 
-Dougherty, Faber and Murphy treat the topological analogue: they “present a 16-vertex tetrahedralization of S3 (the 3-sphere) for which no topological bistellar flip other than a 1-to-4 flip (i.e., a vertex insertion) is possible”, and “show that this topologically unflippable complex and others with its properties cannot be geometrically realized in ℝ³” (Abstract). A tetrahedral complex with no flips gives an example here only through a realization by a point set with these properties, with the coordinates and every point fixed.
+Dougherty, Faber and Murphy treat the topological analogue: they “present a 16-vertex tetrahedralization of $S^3$ (the 3-sphere) for which no topological bistellar flip other than a 1-to-4 flip (i.e., a vertex insertion) is possible”, and “show that this topologically unflippable complex and others with its properties cannot be geometrically realized in $\mathbb R^3$” (Abstract). An abstract complex without 2-to-3 or 3-to-2 flips answers the question only if it is realized as a tetrahedralization of a point set $A$ as above that uses every point.
 
 ## Sources
 
