@@ -180,6 +180,18 @@ theorem nat_card_twoTorsion {D : ℤ} [Fact (¬ IsSquare D)] [Fact (D % 4 = 0 �
     ← nat_card_posDefSubgroup_twoTorsion hD] at h1 h2 h3
   refine ⟨fun h => h3 (by omega), fun h => h2 (by omega), fun h h' => h1 (by omega) (by omega)⟩
 
+/-- A fundamental discriminant $D < 0$ is not a square, satisfies $D \equiv 0$ or
+$1 \pmod 4$, and satisfies $D \not\equiv 0 \pmod{32}$ and $D \not\equiv 4 \pmod{16}$. -/
+private theorem not_isSquare_and_mod_of_fundamental {D : ℤ}
+    (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D) :
+    ¬ IsSquare D ∧ (D % 4 = 0 ∨ D % 4 = 1) ∧ D % 32 ≠ 0 ∧ D % 16 ≠ 4 := by
+  refine ⟨not_isSquare_of_neg hD.1,
+    (ImaginaryQuadraticDiscriminant.isFundamentalImaginaryQuadraticDiscriminant_isImaginary hD).2,
+    ?_⟩
+  rcases hD.2 with ⟨-, h⟩ | ⟨m, rfl, -, hm4⟩
+  · omega
+  · omega
+
 /-- **Genus theory: $2^{\omega(D) - 1}$ divides $h(D)$.** For every fundamental discriminant
 $D < 0$, $2^{\omega(D) - 1}$ divides the Gauss class number $h(D)$, where $\omega(D)$ is the number
 of distinct primes dividing $D$. The elements of order dividing $2$ of the form class group, which
@@ -196,21 +208,10 @@ particular, $2^{\omega(D)-1} \mid h(D)$." -/
 theorem two_pow_dvd_gaussClassNumber {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D) :
     2 ^ (D.natAbs.primeFactors.card - 1) ∣ gaussClassNumber D := by
-  obtain ⟨hneg, hfund⟩ := hD
-  have hsq : ¬ IsSquare D := by
-    rintro ⟨r, hr⟩
-    nlinarith [mul_self_nonneg r]
-  have h4 : D % 4 = 0 ∨ D % 4 = 1 := by
-    rcases hfund with ⟨-, h⟩ | ⟨m, rfl, -, -⟩
-    · exact Or.inr h
-    · left; omega
+  obtain ⟨hsq, h4, h32, h16⟩ := not_isSquare_and_mod_of_fundamental hD
   have : Fact (¬ IsSquare D) := ⟨hsq⟩
   have : Fact (D % 4 = 0 ∨ D % 4 = 1) := ⟨h4⟩
-  have h16 : D % 32 ≠ 0 ∧ D % 16 ≠ 4 := by
-    rcases hfund with ⟨-, h⟩ | ⟨m, hm, -, hm4⟩
-    · omega
-    · omega
-  rw [← card_posDefSubgroup hneg, ← (nat_card_twoTorsion hneg).2.2 h16.1 h16.2]
+  rw [← card_posDefSubgroup hD.1, ← (nat_card_twoTorsion hD.1).2.2 h32 h16]
   exact Subgroup.card_subgroup_dvd_card _
 
 /-- **Genus theory bound on the prime divisors of a fundamental discriminant.** For every
@@ -226,17 +227,12 @@ theorem card_primeFactors_sub_one_le_padicValNat_gaussClassNumber {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D) :
     D.natAbs.primeFactors.card - 1 ≤ padicValNat 2 (gaussClassNumber D) := by
   have h0 : gaussClassNumber D ≠ 0 := by
-    intro h
-    have := two_pow_dvd_gaussClassNumber hD
-    obtain ⟨hneg, hfund⟩ := hD
-    have : Fact (¬ IsSquare D) := ⟨fun ⟨r, hr⟩ => by nlinarith [mul_self_nonneg r]⟩
-    have : Fact (D % 4 = 0 ∨ D % 4 = 1) := ⟨by
-      rcases hfund with ⟨-, h⟩ | ⟨m, rfl, -, -⟩
-      · exact Or.inr h
-      · left; omega⟩
-    have := finite_posDefSubgroup hneg
-    rw [← card_posDefSubgroup hneg] at h
-    exact Nat.card_pos.ne' h
+    obtain ⟨hsq, h4, -, -⟩ := not_isSquare_and_mod_of_fundamental hD
+    have : Fact (¬ IsSquare D) := ⟨hsq⟩
+    have : Fact (D % 4 = 0 ∨ D % 4 = 1) := ⟨h4⟩
+    have := finite_posDefSubgroup hD.1
+    rw [← card_posDefSubgroup hD.1]
+    exact Nat.card_pos.ne'
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [Nat.padicValNat_def]
   exact (multiplicity_dvd_iff_le h0).1 (two_pow_dvd_gaussClassNumber hD)

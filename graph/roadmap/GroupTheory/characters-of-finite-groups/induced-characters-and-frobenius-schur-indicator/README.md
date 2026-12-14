@@ -11,6 +11,7 @@ Characters of induced representations: induced class functions, the character of
 - [Frobenius reciprocity for characters](frobenius-reciprocity-for-characters.md)
 - [Is Intertwining Map dual iff invariant](is-intertwining-map-dual-iff-invariant.md)
 - [Frobenius–Schur indicator](frobenius-schur-indicator.md)
+- [Real forms and the character count of square roots](real-forms-and-square-roots/README.md)
 - [Frobenius Schur Indicator eq zero iff](frobenius-schur-indicator-eq-zero-iff.md)
 - [Frobenius Schur Indicator eq one iff](frobenius-schur-indicator-eq-one-iff.md)
 - [Frobenius Schur Indicator eq neg one iff](frobenius-schur-indicator-eq-neg-one-iff.md)
