@@ -60,10 +60,12 @@ private lemma residue (x : K) (a : ℕ) (H : ‖x - a‖ ≤ (5 : ℝ) ^ (-5 : �
     ← RingHom.mem_ker,ker_toZModPow,← norm_le_pow_iff_mem_span_pow]
   exact H
 
-/-- **The five-adic logarithm of eleven and exponential of 85 give reciprocal residues.**
-Modulo $3125$, the logarithm is $85$ and the exponential is $11$. The logarithm's first
-five nonzero terms sum to $53380/3$; the factorial series for the exponential needs the
-terms from zero through five. In both series the remaining infinite tail vanishes modulo $3125$.
+/-- **The five-adic logarithm of eleven is $85$ and the exponential of $85$ is eleven, modulo
+$3125$.**
+In $\mathbb Q_5$, the series with terms $(-1)^{n+1}10^n/n$ (the logarithm series at $1+10$) and
+$85^n/n!$ (the exponential series at $85$) are both summable. Modulo $3125$, the logarithm of $11$
+is $85$ and the exponential of $85$ is $11$. The logarithm series' first five nonzero terms sum to
+$53380/3$. In both series every term from index six on vanishes modulo $3125$.
 
 Source: K. Conrad, [*Infinite series in p-adic fields*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf),
 Examples 8.3 and 8.16, pp. 26–27, 33. The exponential tail verification is derived here. -/
