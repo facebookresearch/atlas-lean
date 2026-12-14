@@ -6,17 +6,9 @@ Resultants of monic polynomials and multiplicative functions given by them, idea
 
 - [Sylvester matrix of two polynomials](sylvester-matrix-of-two-polynomials.md)
 - [Resultant as a Sylvester determinant](resultant-as-a-sylvester-determinant.md)
-- [Coefficient maps preserve the resultant at fixed sizes](resultant-under-coefficient-maps.md)
-- [The sign when the arguments of a resultant are exchanged](interchanging-the-two-polynomials.md)
 
 ## Root formulas and coprimality
 
-- [The resultant of split monic polynomials is a product of root differences](product-of-differences-of-roots.md)
-- [Evaluation at the roots of a split polynomial computes the resultant](resultant-as-a-product-of-evaluations.md)
-- [A monic linear first argument gives polynomial evaluation](resultant-with-a-monic-linear-factor.md)
-- [A Bézout identity for the resultant](bezout-representation-of-the-resultant.md)
-- [A monic first argument turns coprimality into a unit test](unit-resultant-with-a-monic-polynomial.md)
-- [When the resultant over a field vanishes](vanishing-resultant-and-coprimality.md)
 - [Common roots and vanishing leading coefficients at fixed sizes](common-root-criterion-with-fixed-degree-slots.md)
 
 ## Further results
