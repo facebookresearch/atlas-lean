@@ -53,10 +53,11 @@ From a state $q<|p|$ on a letter $a$, it finds the longest prefix of $p$ that is
 $p_{<q}a$, where $p_{<q}$ is the first $q$ letters of $p$, and moves to its length. The sole
 accepting state $|p|$ loops on every letter. For the empty pattern the start is already accepting.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 3,
-Exercise 1(c,d), printed p. 21 (PDF p. 56); Lecture 2, Exercise 4(c,e), printed p. 10 (PDF p. 33),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The exercises use specific binary patterns; the construction here takes an arbitrary pattern. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 3, Exercise 1(c,d),
+pp. 20–21, and Lecture 2, Exercise 4(c,e), p. 10,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercises ask
+for automata or expressions for fixed binary patterns; the absorbing matcher for a general
+pattern is constructed here. -/
 def containmentDFA [DecidableEq α] (p : List α) : DFA α (Fin (p.length + 1)) where
   start := 0
   accept := {q | q.val = p.length}
@@ -91,10 +92,11 @@ private theorem eval_containmentDFA [DecidableEq α] (p w : List α) :
 the complete DFA for a fixed word $p$ accepts precisely the inputs having $p$ as a contiguous
 factor. A match need not end at the last input letter. When $p$ is empty every input qualifies.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 3,
-Exercise 1(c,d), printed p. 21 (PDF p. 56); Lecture 2, Exercise 4(c,e), printed p. 10 (PDF p. 33),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The source treats particular binary words; this statement applies to all patterns. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 3, Exercise 1(c,d),
+pp. 20–21, and Lecture 2, Exercise 4(c,e), p. 10,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercises
+request descriptions for specific binary words. Correctness of this construction for every
+pattern, including the empty pattern, is proved here. -/
 theorem accepts_containmentDFA [DecidableEq α] (p : List α) :
     (containmentDFA p).accepts = {w | p <:+: w} := by
   ext w
@@ -131,10 +133,11 @@ Among complete deterministic finite automata accepting the words of $A^*$ with a
 occurrence of $p$, the minimum number of states is $|p|+1$. All states are counted, including the
 start state. For $p=\varepsilon$ the minimum is one and the language is $A^*$.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 3,
-Exercise 1(c,d), printed p. 21 (PDF p. 56); Lecture 2, Exercise 4(c,e), printed p. 10 (PDF p. 33),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The binary exercises motivate the question; the exact count here is for a general pattern. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 3, Exercise 1(c,d),
+pp. 20–21, and Lecture 2, Exercise 4(c,e), p. 10,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercises
+concern fixed binary patterns. The exact minimum state count for a general containment pattern
+is proved here. -/
 theorem isLeast_stateCount_containment (p : List α) :
     IsLeast {n : ℕ | ∃ M : DFA α (Fin n), M.accepts = {w | p <:+: w}} (p.length + 1) := by
   classical
@@ -146,10 +149,11 @@ consider the complement in $A^*$ of the words containing $p$ contiguously. The l
 states in a complete deterministic finite automaton for this complement is $|p|+1$, counting
 all states. When $p=\varepsilon$, even the empty word is rejected and one state suffices.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 3,
-Exercise 1(c,d), printed p. 21 (PDF p. 56); Lecture 2, Exercise 4(c,e), printed p. 10 (PDF p. 33),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The exercises ask about specific binary languages; this minimum holds for every pattern. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 3, Exercise 1(c,d),
+pp. 20–21, and Lecture 2, Exercise 4(c,e), p. 10,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercises
+concern fixed binary patterns. The exact minimum state count for avoiding an arbitrary pattern
+is proved here. -/
 theorem isLeast_stateCount_avoidance (p : List α) :
     IsLeast {n : ℕ | ∃ M : DFA α (Fin n), M.accepts = ({w | p <:+: w} : Language α)ᶜ}
       (p.length + 1) := by

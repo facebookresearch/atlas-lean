@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Are Vertex Minor Closed Classes Chi Bounded](are-vertex-minor-closed-classes-chi-bounded/README.md)
 - [Cycle Double Cover](cycle-double-cover/README.md)

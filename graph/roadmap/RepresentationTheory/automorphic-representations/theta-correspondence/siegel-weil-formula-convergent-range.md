@@ -84,7 +84,7 @@ Ichino for $n < m \le 2n$, to Ichino for $m = n$ (the case $s_0 = 0$), and to Ya
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0,
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states forms of this result for CM extensions as `GlobalTheory.Published.WeilSiegelFormulaUnitary`
   ($m > 2n$), `GlobalTheory.Published.SiegelWeilUnitaryConvergent` and
   `GlobalTheory.Published.SiegelWeilUnitarySchrodinger` ($n < m \le 2n$, $m - r > n$), and
