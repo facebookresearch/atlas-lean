@@ -9,18 +9,13 @@ $f_1^{e_1},\ldots,f_r^{e_r}$ is an
 
 ## Expansion
 
-Establish the result about regular sequences in a short exact sequence and the
-snake lemma invoked in the proof of Lemma 10.68.9. Complete the induction for
-sequences of length greater than two, including the details omitted in that proof.
+Proof inputs:
+- Prove that in a short exact sequence of $R$-modules $0 \to M' \to M \to M'' \to 0$, a sequence regular on $M'$ and on $M''$ is regular on $M$, using the snake lemma (cited in the proof of Stacks Lemma 10.68.9).
+- Prove the case of length one and complete the induction on $r$ in the proof of Stacks Lemma 10.68.9.
 
 ## Depends on
 
 - [Regular sequence on a module](../../regular-sequence.md)
-
-## Proof depends on
-
-- Regular sequences in a short exact sequence of modules, cited in Section 10.68, proof of Lemma 10.68.9.
-- The snake lemma, cited in Section 10.68, proof of Lemma 10.68.9.
 
 ## Sources
 

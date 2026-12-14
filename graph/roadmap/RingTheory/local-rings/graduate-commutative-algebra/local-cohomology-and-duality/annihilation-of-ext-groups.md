@@ -7,20 +7,12 @@ integer $i$.
 
 ## Expansion
 
-Establish comparison of free resolutions and homotopy invariance of cohomology,
-as used in the proof of the resolution-independence lemma in Section 10.71.
-State resolution independence as a separate result.
+Proof inputs:
+- Prove that a map of modules induces maps on $\operatorname{Ext}$ groups independent of the chosen comparison of free resolutions, using homotopy invariance of cohomology (Stacks Section 10.71); apply it to multiplication by $x$ on $M$ or on $N$.
 
 ## Depends on
 
 - [Ext groups of modules](ext-groups-of-modules.md)
-
-## Proof depends on
-
-- [Ext groups of modules](ext-groups-of-modules.md)
-- Independence of the maps induced by comparison maps between free resolutions, in Section 10.71.
-- Comparison of free resolutions, cited in the proof of that independence result.
-- Homotopy invariance of cohomology, cited in the proof of that independence result.
 
 ## Sources
 

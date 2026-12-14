@@ -9,22 +9,15 @@ for every integer $i$.
 
 ## Expansion
 
-Establish the existence of a resolution by finite free modules for a finite
-module over a Noetherian ring, as cited in the proof of Lemma 10.71.9.
-Establish finiteness of submodules and quotients of finite modules over
-Noetherian rings, as used to conclude finiteness of the cohomology groups.
+Proof inputs:
+- Prove that a finitely generated module over a Noetherian ring has a resolution by finite free modules (cited in the proof of Stacks Lemma 10.71.9).
+- Prove that submodules and quotients of finitely generated modules over a Noetherian ring are finitely generated.
 
 ## Depends on
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Ext groups of modules](ext-groups-of-modules.md)
-
-## Proof depends on
-
-- [Ext groups of modules](ext-groups-of-modules.md)
-- Resolutions by finite free modules over a Noetherian ring, cited in Section 10.71, proof of Lemma 10.71.9.
-- Finiteness of submodules and quotients of finite modules over Noetherian rings, used in Section 10.71, proof of Lemma 10.71.9.
 
 ## Sources
 

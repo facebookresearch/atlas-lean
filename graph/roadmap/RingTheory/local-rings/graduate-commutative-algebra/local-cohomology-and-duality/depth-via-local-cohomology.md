@@ -9,27 +9,12 @@ with $IM \ne M$. Then the following three integers are equal:
 
 ## Expansion
 
-Prove $\operatorname{depth}_I(M)=\operatorname{depth}_{I^n}(M)$ for every
-integer $n \geq 1$ under the hypotheses above.
-[Powers of regular sequences](powers-of-regular-sequences.md) states the
-equivalence for powers of the elements of a regular sequence; the equality
-of these ideal-depths requires a separate argument.
-
-Establish the finiteness of ideal-depth and the choice of a nonzerodivisor
-$f \in I$ with
-$\operatorname{depth}_I(M/fM)=\operatorname{depth}_I(M)-1$
-when $\operatorname{depth}_I(M)>0$, as used in the induction in Lemma 47.11.1.
-Establish the long exact sequence of Ext groups used there.
-
-Prove the vanishing of $\operatorname{Ext}^i_R(N,M)$ for
-$i<\operatorname{depth}_I(M)$ when $N$ is a finite $R$-module annihilated by a
-power of $I$, as asserted in Lemma 47.11.1. Establish the colimit description
-of local cohomology and the injectivity of the map used in that proof:
-
-$$
-\operatorname{Ext}^{\operatorname{depth}_I(M)}_R(R/I,M)
-\longrightarrow H^{\operatorname{depth}_I(M)}_I(M).
-$$
+Proof inputs:
+- Prove $\operatorname{depth}_I(M)=\operatorname{depth}_{I^n}(M)$ for every integer $n \geq 1$ under the hypotheses above.
+- Prove that $\operatorname{depth}_I(M)$ is finite and, when it is positive, that some nonzerodivisor $f \in I$ on $M$ has $\operatorname{depth}_I(M/fM)=\operatorname{depth}_I(M)-1$ (used in the induction in Stacks Lemma 47.11.1).
+- Prove the long exact sequence of $\operatorname{Ext}$ groups for a short exact sequence of modules.
+- Prove that $\operatorname{Ext}^i_R(N,M)=0$ for $i<\operatorname{depth}_I(M)$ when $N$ is a finitely generated $R$-module annihilated by a power of $I$ (Stacks Lemma 47.11.1).
+- Prove that $H^i_I(M)$ is the colimit of $\operatorname{Ext}^i_R(R/I^n, M)$ and that the map $\operatorname{Ext}^{d}_R(R/I,M)\to H^{d}_I(M)$ is injective for $d=\operatorname{depth}_I(M)$ (Stacks Lemma 47.11.1).
 
 ## Depends on
 
@@ -48,11 +33,6 @@ $$
 - [Prime avoidance](../../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md)
 - [Annihilation of Ext groups](annihilation-of-ext-groups.md)
 - [Finiteness of Ext groups](finiteness-of-ext-groups.md)
-- Finiteness of ideal-depth and reduction by a nonzerodivisor, used in Section 47.11, proof of Lemma 47.11.1.
-- Long exact sequences of Ext groups, used in Section 47.11, proof of Lemma 47.11.1.
-- Vanishing of Ext below ideal-depth for finite modules annihilated by a power of the ideal, asserted in Lemma 47.11.1.
-- The colimit description of local cohomology, cited in Section 47.11, proof of Lemma 47.11.1.
-- Injectivity of the map from Ext to local cohomology in the depth degree, used in Section 47.11, proof of Lemma 47.11.1.
 
 ## Sources
 
