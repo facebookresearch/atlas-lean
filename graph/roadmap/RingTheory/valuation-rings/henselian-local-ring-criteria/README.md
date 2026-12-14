@@ -4,6 +4,8 @@ These pages distinguish existence of a lift, uniqueness once a lift exists, and 
 
 - [Henselian local ring](henselian-local-ring.md)
 - [Uniqueness of a lift of a simple root over a local ring](uniqueness-of-a-simple-root-lift.md)
+- [Finite flat modules over local rings are finite free](finite-flat-local-free.md)
+- [Quasi-finite algebras over Henselian local rings](quasi-finite-algebra-decomposition.md)
 - [Simple roots and coprime factorizations as tests for Henselianity](polynomial-lifting-criteria.md)
 - [The finite algebra criterion for a Henselian local ring](finite-algebra-criterion.md)
 - [Strictly Henselian local ring](strictly-henselian-local-ring.md)
