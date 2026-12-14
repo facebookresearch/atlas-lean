@@ -8,6 +8,7 @@ Advanced query, communication, and discrete Fourier results: fractional block se
 - [Lovett's $O(\sqrt{r} \log r)$ upper bound on communication complexity from rank](lovett-square-root-log-rank-bound.md)
 - [BJKS information-complexity direct-sum lower bound for disjointness](bjks-information-complexity-disjointness.md)
 - [Internal information cost of a protocol](internal-information-cost-of-a-protocol.md)
+- [Internal information complexity of a function](internal-information-complexity-of-a-function.md)
 - [Distributional complexity of many copies with per-coordinate error](distributional-complexity-of-many-copies-with-per-coordinate-error.md)
 - [Internal information cost is at most communication](internal-information-cost-is-at-most-communication.md)
 - [Internal information complexity lower-bounds amortized communication](internal-information-complexity-lower-bounds-amortized-communication.md)

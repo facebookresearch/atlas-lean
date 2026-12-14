@@ -14,6 +14,10 @@ when the limit exists.
 
 The source's claims beyond the statement above. Braverman and Rao write: "Note that computing $n$ copies of $f$ with error $\rho$ in each coordinate is in general an easier task than computing $n$ copies of $f$ with probability of success $1 - \rho$ for all copies." and "It is trivial to see in this case that $D^\mu_{\rho,n}(f) \le n \cdot D^\mu_\rho(f)$." (Section 6.2), where $D^\mu_\rho(f)$ is the least communication of a deterministic protocol computing one copy with error $\rho$ under $\mu$ (Definition 3.11); for Boolean $f$ it is the [distributional communication complexity](../../randomized-communication-protocols/dist-complexity.md).
 
+## Depends on
+
+- [Internal information cost of a protocol](internal-information-cost-of-a-protocol.md)
+
 ## Sources
 
-- M. Braverman and A. Rao, "Information equals amortized communication", *IEEE Transactions on Information Theory* 60(10):6058–6069, 2014, <https://doi.org/10.1109/TIT.2014.2347282> (conference version in FOCS 2011, pp. 748–757); read in the authors' full version dated January 30, 2013, <https://homes.cs.washington.edu/~anuprao/pubs/roundcompressfull.pdf>, whose numbering the locators follow: Section 1 (the amortized communication complexity), Definition 3.16 and Section 6.2.
+- M. Braverman and A. Rao, "Information equals amortized communication", *IEEE Transactions on Information Theory* 60(10):6058–6069, 2014, <https://doi.org/10.1109/TIT.2014.2347282> (conference version in FOCS 2011, pp. 748–757); read in the authors' full version dated January 30, 2013, <https://homes.cs.washington.edu/~anuprao/pubs/roundcompressfull.pdf>, whose numbering the locators follow: Section 1 (the amortized communication complexity), Definition 3.16 and Section 6.2. The same paper is arXiv:1106.3595v1, <https://arxiv.org/abs/1106.3595v1>, which numbers Claim 6.1 and Theorem 6.2 as Claim 6.2 and Theorem 6.3.
