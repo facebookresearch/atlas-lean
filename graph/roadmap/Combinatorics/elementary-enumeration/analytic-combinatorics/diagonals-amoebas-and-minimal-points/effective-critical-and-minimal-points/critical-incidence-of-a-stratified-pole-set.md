@@ -14,4 +14,4 @@ None.
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition (Cambridge University Press, 2024), §7.5.1, the binary relation $R$ before Definition 7.42, printed p. 230; §8.2.2, Remark 8.12, printed p. 245. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition (Cambridge University Press, 2024), §7.5.1, the binary relation $R$ before Definition 7.42, printed p. 230; §8.2.2, Remark 8.12, printed p. 245; §8.2.3, the minors of $M(z,y)$ with $y$ as variables, printed pp. 249–250. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
