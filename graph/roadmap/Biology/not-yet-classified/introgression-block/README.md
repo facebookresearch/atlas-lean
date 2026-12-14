@@ -1,7 +1,6 @@
 # Introgression Block
 
 - [Right side of the block-frequency equation](block-rate.md)
-- [Solution of the block-frequency equation](is-block-solution.md)
 - [Equilibrium of the block-frequency equation](is-block-equilibrium.md)
 - [Explicit equilibrium block frequencies](block-equilibrium.md)
 - [Mean frequency of deleterious alleles](mean-frequency.md)

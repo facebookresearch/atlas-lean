@@ -1,29 +1,22 @@
 # Introgression of a multilocus deleterious block
 
-A recipient species receives, each generation, migrants from a donor species fixed for a chromosomal block carrying $L$ equally spaced loci, each with an allele that is deleterious in the recipient, acting multiplicatively. Introgressed material is assumed rare (matings between carriers and multiple crossovers within the block are neglected), and selection, recombination and migration are weak: $sL, cL, m \ll 1$. Let $P(y, t)$ be the frequency of introgressed fragments carrying $y$ consecutive deleterious alleles, $1 \le y \le L$.
+A recipient species receives, each generation, migrants from a donor species fixed for a chromosomal block carrying $L$ equally spaced loci, each with an allele that is deleterious in the recipient, acting multiplicatively. In the source, introgressed material is rare (matings between carriers and multiple crossovers within the block are neglected), and selection, recombination and migration are weak: $sL, cL, m \ll 1$. Let $P(y, t)$ be the frequency of introgressed fragments carrying $y$ consecutive deleterious alleles.
 
-**Autosomal block.** With sex-averaged parameters $s_A = (s_F + s_M)/2$ (heterozygous effect per allele), $c_A = (c_F + c_M)/2$ (recombination between adjacent loci) and $m_A = (m_F + m_M)/2$ (migration),
+Let $L \in \mathbb{N}$ and $s,c,m \in \mathbb{R}$ stand for the block length, selective effect per allele, recombination rate and migration rate. A real-valued family $P(y,t)$, for $y\in\mathbb{N}$ and $t\in\mathbb{R}$, **solves the block-frequency equation** exactly when, for every $t$ and every $1\le y\le L$, the function $t\mapsto P(y,t)$ has derivative
 
-$$\frac{\partial P_A(y, t)}{\partial t} = -\bigl[s_A y + c_A (y - 1)\bigr] P_A(y) + 2 c_A \sum_{y' = y+1}^{L} P_A(y') + m_A \delta_{y, L}. \tag{1}$$
+$$\frac{\partial P(y, t)}{\partial t} = -\bigl[s y + c (y - 1)\bigr] P(y, t) + 2 c \sum_{y' = y+1}^{L} P(y', t) + m\, \delta_{y, L}, \tag{1}$$
 
-The terms are loss by selection and by recombination splitting the fragment, creation by splitting of longer fragments (each longer fragment yields a fragment of length $y$ in two ways), and influx of whole blocks.
+where $\delta_{y, L}$ is $1$ if $y = L$ and $0$ otherwise. The terms are loss by selection and by recombination splitting the fragment, creation by splitting of longer fragments (each longer fragment yields a fragment of length $y$ in two ways), and influx of whole blocks. This definition imposes no range restriction on $P$ and no further conditions on the rates. For $L=0$ there are no equations; otherwise only lengths $1\le y\le L$ enter the equations.
 
-**X-linked block.** For an X (or Z) block not recombining in the heterogametic sex, with $P_X(y) = (P_F(y) + P_M(y))/3$ and $P_F(y) = 2P_X(y)$, $P_M(y) = P_X(y)$ at leading order, $P_X$ satisfies (1) with
+For an autosomal block the source takes the sex-averaged parameters $s_A = (s_F + s_M)/2$ (heterozygous effect per allele), $c_A = (c_F + c_M)/2$ and $m_A = (m_F + m_M)/2$ ([sex-averaged autosomal parameter](../../../../not-yet-classified/introgression-block/autosomal-parameter.md)). For an X-linked block not recombining in males, the source takes $s_X = (2 s_F + s_M)/3$, $c_X = 2 c_F/3$ and $m_X = (2 m_F + m_M)/3$ ([sex-averaged X-linked parameter](../../../../not-yet-classified/introgression-block/x-linked-parameter.md)).
 
-$$s_X = \frac{2 s_F + s_M}{3}, \qquad c_X = \frac{2 c_F}{3}, \qquad m_X = \frac{2 m_F + m_M}{3}.$$
+## Related topics
 
-Females weigh twice because an X-linked block spends twice as long in females (heterozygous) as in males (hemizygous).
-
-**Equilibrium.** At equilibrium, writing $s, c, m$ for either set of parameters and $\theta = s/c$ for the coupling between loci,
-
-$$P(L) = \frac{m}{sL + c(L - 1)} = \frac{m}{s}\cdot\frac{\theta}{\theta L + L - 1}, \qquad \bigl[s y + c(y-1)\bigr] P(y) = 2c\sum_{y' > y} P(y') \quad (y < L).$$
-
-The block-length distribution therefore depends on the parameters only through $m/s$ and $\theta$. With identical architectures and no sex bias ($s_F = s_M$, $c_F = c_M$), $\theta_X = \tfrac32\theta_A$: deleterious alleles on the X are more tightly coupled and introgress less. For large $L$, the mean deleterious-allele frequency $\bar p = \sum_y y P(y)/L$ behaves like $\frac{m}{S}L^{1 - 2\theta}$ for $\theta \ll 1$, $\frac{m}{2S}(\gamma + \ln 4L)$ for $\theta = 1$, and $\frac{m}{S}(1 + \frac1\theta)$ for $\theta \gg 1$, where $S = sL$ and $\gamma$ is Euler's constant.
-
-## Expansion
-
-The equilibrium is obtained by setting the right side of (1) to zero, starting from $y = L$, where only loss and influx act, and solving downward. The reduction of the X-linked recursion to (1) uses that, under rare introgression, a female carrier passes the block to half her offspring of each sex, while a male carrier passes it only to daughters; at stationarity this gives $P_F = 2P_M$, and averaging the male and female equations with weights $2/3$ and $1/3$ yields the effective parameters.
+- [The equilibrium equations, and equilibria as constant solutions](../../../../not-yet-classified/introgression-block/is-block-equilibrium-iff.md): for $L \ge 1$, $s > 0$ and $c \ge 0$, a constant family solves (1) exactly when the right side vanishes for $1 \le y \le L$, that is, exactly when $P(L) = m/(sL + c(L - 1))$ and $[s y + c(y - 1)] P(y) = 2c\sum_{y'=y+1}^{L} P(y')$ for $1 \le y < L$.
+- [The equilibrium is unique and explicit](../../../../not-yet-classified/introgression-block/is-block-equilibrium-iff-eq.md): for $s > 0$ and $c \ge 0$, an equilibrium agrees at each $1\le y\le L$ with the [explicit equilibrium](../../../../not-yet-classified/introgression-block/block-equilibrium.md) $P^*$, and for $c > 0$, with $\theta = s/c$, [it depends on the parameters only through $m/s$ and $\theta$](../../../../not-yet-classified/introgression-block/block-equilibrium-eq.md), with $P^*(L) = \frac{m}{s}\cdot\frac{\theta}{\theta L + L - 1}$.
+- [The X-linked coupling is 3/2 the autosomal coupling](../../../../not-yet-classified/introgression-block/x-linked-coupling-eq.md): if both sexes have the same selective effect $s$ and the same nonzero autosomal recombination rate $c$, and the X-linked recombination rate in males is zero, then $\theta_X = \tfrac32\theta_A$; for $s,c>0$, this gives $\theta_X>\theta_A$.
+- [The mean frequency of deleterious alleles at $\theta = 1$, and its asymptotics](../../../../not-yet-classified/introgression-block/mean-frequency-block-equilibrium-self.md): for $L\ge1$ and any real $m$, at the explicit equilibrium with $s=c>0$, the [mean frequency](../../../../not-yet-classified/introgression-block/mean-frequency.md) $\bar p=L^{-1}\sum_{y=1}^{L} yP^*(y)$ equals $\frac{m}{sL}\sum_{y=1}^{L}(2y-1)^{-1} = \frac{m}{2S}(\gamma+\log(4L)+\varepsilon_L)$, where $S=sL$, $\gamma$ is the Euler–Mascheroni constant and a single sequence $\varepsilon_L\to0$ works for all $s$ and $m$.
 
 ## Sources
 
-- C. Fraïsse and H. Sachdeva, *The rates of introgression and barriers to genetic exchange between hybridizing species: sex chromosomes vs autosomes*, Genetics 217 (2021), iyaa025, <https://doi.org/10.1093/genetics/iyaa025>, PMCID PMC8045713 (Model and methods; equations (1)–(4); Table 2).
+- C. Fraïsse and H. Sachdeva, *The rates of introgression and barriers to genetic exchange between hybridizing species: sex chromosomes vs autosomes*, Genetics 217 (2021), iyaa025, <https://doi.org/10.1093/genetics/iyaa025>, PMCID PMC8045713 (Model and methods, equations (1) and (3a) and Table 2). The source uses the equation for rare blocks and weak selection, recombination and migration, whereas the definition above uses arbitrary real parameters.
