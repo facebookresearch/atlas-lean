@@ -61,16 +61,16 @@ noncomputable def pageEnv (T n : ℕ)
   act_isOpen := fun _ => isOpen_univ
   act_ordConnected := fun _ => ordConnected_univ
   act_nonempty := fun _ => univ_nonempty
-  G_contDiff := fun _ => contDiff_fst
-  hasDerivAt_G := fun _ _ _ _ _ _ => hasDerivAt_id _
+  G_contDiffOn := fun _ _ _ _ => contDiffOn_id
+  hasDerivWithinAt_G := fun _ θ _ _ _ _ => (hasDerivAt_id θ).hasDerivWithinAt
   density_pos := fun _ _ _ _ _ _ => one_pos
   G_lo := fun _ _ _ _ => rfl
   G_hi := fun _ _ _ _ => rfl
-  f_contDiff := fun _ => by
+  f_contDiffOn := fun _ => by
     have h1 : ContDiff ℝ 1 (Prod.fst : ℝ × ℝ → ℝ) := contDiff_fst
     have h2 : ContDiff ℝ 1 (Prod.snd : ℝ × ℝ → ℝ) := contDiff_snd
-    exact ContDiff.add h1 h2
-  grossPayoff_contDiff := hu
+    exact (ContDiff.add h1 h2).contDiffOn
+  grossPayoff_contDiffOn := fun s x => (hu s x).contDiffOn
   sigLaw_isMarkovKernel := fun _ => by infer_instance
   sigLaw_nullSingleton := fun _ _ => by
     rw [ProbabilityTheory.Kernel.const_apply]
@@ -198,19 +198,104 @@ def zeroMech (T n : ℕ) : DirectMechanism T n where
   action := fun _ _ _ => 0
   payment := fun _ _ => 0
 
-/-- With a zero gross payoff and no payment, every strategy earns `0`, whatever the measures
-in the two integrals are. -/
+/-- The mechanism that decides `0`, recommends `0` and charges `1`. -/
+def unitFeeMech (T n : ℕ) : DirectMechanism T n where
+  decision := fun _ _ _ => fun _ => 0
+  action := fun _ _ _ => 0
+  payment := fun _ _ => 1
+
+/-- The one-period signal law is a probability measure: the empty history is a point mass,
+and the kernel pushes the uniform law forward. -/
+instance signalLaw_constEnv_isProbabilityMeasure (strat : AgentStrategy 0) (e : Fin 1 → ℝ)
+    (mech : DirectMechanism 0 1) :
+    IsProbabilityMeasure ((constEnv 0).signalLaw mech strat e 1) := by
+  show IsProbabilityMeasure ((Measure.dirac Fin.elim0).bind _)
+  rw [Measure.dirac_bind Subsingleton.measurable]
+  rw [dite_eq_left_of_eq_true (eq_true (by norm_num : (0 : ℕ) < 0 + 1))]
+  have : IsProbabilityMeasure
+      (((constEnv 0).sigLaw ⟨0, by norm_num⟩) ((constEnv 0).f ⟨0, by norm_num⟩
+        ((constEnv 0).typeOf ⟨0, by norm_num⟩ (e ⟨0, by norm_num⟩)
+          ((constEnv 0).histories mech strat e 0 Fin.elim0).2.2.2
+          ((constEnv 0).histories mech strat e 0 Fin.elim0).2.1
+          ((constEnv 0).histories mech strat e 0 Fin.elim0).2.2.1)
+        (strat.action ⟨0, by norm_num⟩ (fun i => e ⟨i.val, by omega⟩) Fin.elim0))) := by
+    have hmk := (constEnv 0).sigLaw_isMarkovKernel ⟨0, by norm_num⟩
+    infer_instance
+  infer_instance
+
+/-- **A payoff computed to a number.** With a zero gross payoff and a payment of `1`, every
+strategy earns `-1`: the sign of the payment, and the fact that both measures are probability
+measures, are both pinned. -/
+theorem expectedPayoff_unitFee (e₀ : ℝ) (strat : AgentStrategy 0) :
+    (constEnv 0).expectedPayoff (unitFeeMech 0 1) strat e₀ = -1 := by
+  have h : (constEnv 0).expectedPayoff (unitFeeMech 0 1) strat e₀ =
+      ∫ _e' : Fin 0 → ℝ, (∫ _s, (-1 : ℝ)
+        ∂((constEnv 0).signalLaw (unitFeeMech 0 1) strat (Fin.cons e₀ Fin.elim0) 1))
+        ∂(orthLawTail 0) := by
+    unfold Environment.expectedPayoff
+    congr 1
+    funext e'
+    congr 1
+    · funext s
+      simp [constEnv, pageEnv, constPayoff, unitFeeMech]
+  rw [h, integral_const, integral_const]
+  have h0 : (orthLawTail 0).real univ = 1 := by
+    simp [orthLawTail, measureReal_def]
+  have h1 : ((constEnv 0).signalLaw (unitFeeMech 0 1) strat
+      (Fin.cons e₀ (Fin.elim0 : Fin 0 → ℝ)) 1).real univ = 1 := by
+    simp [measureReal_def, measure_univ]
+  rw [h1, h0]
+  norm_num
+
+/-- **The initial type enters the integrand as period `0`'s type.** Swapping `Fin.cons e₀ e'`
+for a rule that puts the initial type last would break this. -/
+example (env : Environment 0 1) (mech : DirectMechanism 0 1) (strat : AgentStrategy 0)
+    (e₀ : ℝ) (e' : Fin 0 → ℝ) (s : Fin 1 → ℝ) :
+    env.typePath mech strat (Fin.cons e₀ e') s (Fin.last 0) =
+      env.typeOf 0 e₀ Fin.elim0 Fin.elim0 Fin.elim0 := rfl
+
+/-- With a zero gross payoff and no payment, every strategy earns `0`. -/
 theorem expectedPayoff_constEnv (e₀ : ℝ) (strat : AgentStrategy 0) :
     (constEnv 0).expectedPayoff (zeroMech 0 1) strat e₀ = 0 := by
   unfold Environment.expectedPayoff
   simp only [constEnv, pageEnv, constPayoff, zeroMech, sub_zero, integral_zero]
 
-/-- So that mechanism is incentive compatible: no strategy beats the truthful one when every
-strategy earns the same. -/
+/-- That payoff is integrable, for every strategy. -/
+theorem hasIntegrablePayoff_constEnv (e₀ : ℝ) (strat : AgentStrategy 0) :
+    (constEnv 0).HasIntegrablePayoff (zeroMech 0 1) strat e₀ where
+  inner := by
+    filter_upwards with e'
+    simp [constEnv, pageEnv, constPayoff, zeroMech]
+  outer := by
+    simp [constEnv, pageEnv, constPayoff, zeroMech]
+
+/-- So that mechanism is incentive compatible: the truthful payoff is integrable and no
+strategy beats it when every strategy earns the same. -/
 theorem isIncentiveCompatible_constEnv :
     (constEnv 0).IsIncentiveCompatible (zeroMech 0 1) := by
-  intro e₀ _ strat _ _
+  intro e₀ _
+  refine ⟨hasIntegrablePayoff_constEnv e₀ _, fun strat _ _ => ?_⟩
   rw [expectedPayoff_constEnv, expectedPayoff_constEnv]
+
+/-! ### Admissibility is satisfiable -/
+
+/-- The zero mechanism is well formed in `pageEnv`, whose sets are everything. -/
+theorem isWellFormed_zeroMech (c : ℝ) :
+    (constEnv c).IsWellFormed (zeroMech 0 1) where
+  decision_mem := fun _ _ _ => mem_univ _
+  action_mem := fun _ _ _ => mem_univ _
+  decision_measurable := fun _ => measurable_const
+  action_measurable := fun _ => measurable_const
+  payment_measurable := measurable_const
+
+/-- **The truthful strategy is admissible** there: its report is the agent's own
+orthogonalized type, which lies in `[0, 1]` whenever her observations do. -/
+theorem isAdmissible_truthful (c : ℝ) :
+    (constEnv c).IsAdmissible (truthful (zeroMech 0 1)) where
+  report_mem := fun _ _ _ he => he _
+  action_mem := fun _ _ _ => mem_univ _
+  report_measurable := fun _ => (measurable_pi_apply _).comp measurable_fst
+  action_measurable := fun _ => measurable_const
 
 /-! ### The truthful strategy and the benchmark set -/
 
@@ -282,6 +367,10 @@ example {T n : ℕ} {env : Environment T n} {mech : DirectMechanism T n}
 #print axioms not_isBenchmarkStrategy_zeroReport
 #print axioms pageEnv
 #print axioms expectedPayoff_constEnv
+#print axioms expectedPayoff_unitFee
+#print axioms hasIntegrablePayoff_constEnv
 #print axioms isIncentiveCompatible_constEnv
+#print axioms isWellFormed_zeroMech
+#print axioms isAdmissible_truthful
 
 end Domains.Economics.DynamicContracting

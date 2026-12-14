@@ -92,11 +92,22 @@ the history, the summary statistic `f t` through which the signal's law depends 
 the action, the signal kernel `sigLaw t`, and the agent's gross payoff `grossPayoff` as a
 function of the type, action, signal and decision histories.
 
-The fields after the data are the source's regularity assumptions: the type intervals are
-nondegenerate, the action sets are open and nonempty, each `G t` is continuous and strictly
-increasing in the type and runs from `0` at `lo t` to `1` at `hi t`, and each `sigLaw t` is a
-probability measure, so that `s t` has a law depending on `(θ t, a t)` only through
-`f t (θ t) (a t)`.
+The fields after the data are the regularity assumptions. The type intervals are
+nondegenerate (`lo_lt_hi`); the action sets are open, order-connected and nonempty
+(`act_isOpen`, `act_ordConnected`, `act_nonempty`); each `G t` is continuously differentiable
+in the period's own type on the type interval (`G_contDiffOn`), has `density t` as its
+derivative there (`hasDerivWithinAt_G`) with that density positive (`density_pos`), and runs
+from `0` at `lo t` to `1` at `hi t` (`G_lo`, `G_hi`); each summary statistic is continuously
+differentiable on the type interval times the action set (`f_contDiffOn`) and the gross payoff
+jointly in the types and actions on the products of those sets (`grossPayoff_contDiffOn`); and
+each signal law is a Markov kernel (`sigLaw_isMarkovKernel`) with a continuous cumulative
+distribution function (`sigLaw_nullSingleton`), carried by the signal set (`sigLaw_sig`), so
+that `s t` has a law depending on `(θ t, a t)` only through `f t (θ t) (a t)`.
+
+Continuity and strict monotonicity of `G t` in the type are consequences, not fields:
+`G_continuousOn` and `G_strictMonoOn`. Where the source asks for continuous differentiability
+of `G t` in its history arguments too, this structure asks only for the period's own type, the
+variable the orthogonalization moves in.
 
 Source: [P. Eső and B. Szentes, *Dynamic Contracting: An Irrelevance Theorem*
 (§2, Environment, p. 113)][eso2017dynamic]. -/
@@ -134,24 +145,30 @@ structure Environment (T n : ℕ) where
   act_ordConnected : ∀ t, (act t).OrdConnected
   /-- Each action set is nonempty. -/
   act_nonempty : ∀ t, (act t).Nonempty
-  /-- Each `G t` is continuously differentiable in all of its arguments. -/
-  G_contDiff : ∀ t, ContDiff ℝ 1
-    (fun p : ℝ × (Fin t.val → ℝ) × (Fin t.val → ℝ) × (Fin t.val → Fin n → ℝ) =>
-      G t p.1 p.2.1 p.2.2.1 p.2.2.2)
-  /-- `density t` is the derivative of `G t` in the period's own type. -/
-  hasDerivAt_G : ∀ t θ h₁ h₂ h₃, θ ∈ Icc (lo t) (hi t) →
-    HasDerivAt (fun θ' => G t θ' h₁ h₂ h₃) (density t θ h₁ h₂ h₃) θ
+  /-- Each `G t` is continuously differentiable in the period's own type, on the type
+  interval. The source also asks for continuous differentiability in the history arguments,
+  which nothing here uses and which this structure does not require. -/
+  G_contDiffOn : ∀ t h₁ h₂ h₃,
+    ContDiffOn ℝ 1 (fun θ => G t θ h₁ h₂ h₃) (Icc (lo t) (hi t))
+  /-- `density t` is the derivative of `G t` in the period's own type, on the type interval. -/
+  hasDerivWithinAt_G : ∀ t θ h₁ h₂ h₃, θ ∈ Icc (lo t) (hi t) →
+    HasDerivWithinAt (fun θ' => G t θ' h₁ h₂ h₃) (density t θ h₁ h₂ h₃)
+      (Icc (lo t) (hi t)) θ
   /-- The density is positive on the type interval. -/
   density_pos : ∀ t θ h₁ h₂ h₃, θ ∈ Icc (lo t) (hi t) → 0 < density t θ h₁ h₂ h₃
   /-- Each `G t` vanishes at the lower endpoint. -/
   G_lo : ∀ t h₁ h₂ h₃, G t (lo t) h₁ h₂ h₃ = 0
   /-- Each `G t` is one at the upper endpoint. -/
   G_hi : ∀ t h₁ h₂ h₃, G t (hi t) h₁ h₂ h₃ = 1
-  /-- Each summary statistic is continuously differentiable. -/
-  f_contDiff : ∀ t, ContDiff ℝ 1 (fun p : ℝ × ℝ => f t p.1 p.2)
-  /-- The gross payoff is continuously differentiable in the types and the actions. -/
-  grossPayoff_contDiff : ∀ s x, ContDiff ℝ 1
+  /-- Each summary statistic is continuously differentiable on the type interval times the
+  action set. -/
+  f_contDiffOn : ∀ t, ContDiffOn ℝ 1 (fun p : ℝ × ℝ => f t p.1 p.2)
+    (Icc (lo t) (hi t) ×ˢ act t)
+  /-- The gross payoff is continuously differentiable in the types and the actions, jointly,
+  on the product of the type intervals and the action sets. -/
+  grossPayoff_contDiffOn : ∀ s x, ContDiffOn ℝ 1
     (fun p : (Fin (T + 1) → ℝ) × (Fin (T + 1) → ℝ) => grossPayoff p.1 p.2 s x)
+    ((univ.pi fun t => Icc (lo t) (hi t)) ×ˢ (univ.pi act))
   /-- Each signal kernel is a Markov kernel, so every signal law is a probability measure. -/
   sigLaw_isMarkovKernel : ∀ t, ProbabilityTheory.IsMarkovKernel (sigLaw t)
   /-- Each signal law has a continuous cumulative distribution function: every singleton is
@@ -168,11 +185,7 @@ Source: derived here. -/
 theorem Environment.G_continuousOn (env : Environment T n) (t : Fin (T + 1))
     (h₁ h₂ : Fin t.val → ℝ) (h₃ : Fin t.val → Fin n → ℝ) :
     ContinuousOn (fun θ => env.G t θ h₁ h₂ h₃) (Icc (env.lo t) (env.hi t)) := by
-  have hmap : Continuous
-      (fun θ : ℝ => (θ, h₁, h₂, h₃) :
-        ℝ → ℝ × (Fin t.val → ℝ) × (Fin t.val → ℝ) × (Fin t.val → Fin n → ℝ)) := by
-    fun_prop
-  exact (((env.G_contDiff t).continuous).comp hmap).continuousOn
+  exact (env.G_contDiffOn t h₁ h₂ h₃).continuousOn
 
 /-- Each `G t` is strictly increasing in the period's own type, because its density is
 positive there.
@@ -184,7 +197,10 @@ theorem Environment.G_strictMonoOn (env : Environment T n) (t : Fin (T + 1))
   refine strictMonoOn_of_deriv_pos (convex_Icc _ _) (env.G_continuousOn t h₁ h₂ h₃) ?_
   intro θ hθ
   have hmem : θ ∈ Icc (env.lo t) (env.hi t) := interior_subset hθ
-  rw [(env.hasDerivAt_G t θ h₁ h₂ h₃ hmem).deriv]
+  have hnhds : Icc (env.lo t) (env.hi t) ∈ nhds θ := by
+    rw [mem_nhds_iff]
+    exact ⟨interior (Icc (env.lo t) (env.hi t)), interior_subset, isOpen_interior, hθ⟩
+  rw [((env.hasDerivWithinAt_G t θ h₁ h₂ h₃ hmem).hasDerivAt hnhds).deriv]
   exact env.density_pos t θ h₁ h₂ h₃ hmem
 
 /-- The type interval `Θ t = [lo t, hi t]`.
@@ -227,8 +243,11 @@ theorem Environment.exists_orth_eq (env : Environment T n) (t : Fin (T + 1))
   exact ⟨θ, hθ, hval⟩
 
 open Classical in
-/-- The source's `ψ t`: the type whose orthogonalized value is `e`, given the earlier types,
-actions and decisions. Off the orthogonalized interval it is the lower endpoint.
+/-- The type whose orthogonalized value is `e`, given the earlier types, actions and
+decisions: the inverse of `G t (· ∣ …)` on the type interval. Off the orthogonalized interval
+it is the lower endpoint, so the map is total. The source's `ψ t` takes the orthogonalized
+types and no earlier types; that composition is `typePath`, which supplies the earlier types
+recursively.
 
 Source: [P. Eső and B. Szentes, *Dynamic Contracting: An Irrelevance Theorem*
 (§2, Orthogonalization of information, p. 114)][eso2017dynamic]. -/
@@ -375,7 +394,9 @@ noncomputable def Environment.decisionPath (env : Environment T n) (mech : Direc
     (strat : AgentStrategy T) (e s : Fin (T + 1) → ℝ) : Fin (T + 1) → Fin n → ℝ :=
   (env.histories mech strat e (T + 1) s).2.2.1
 
-/-- The types of a whole play: the source's `ψ^T (ε^T, a^{T-1}, x^{T-1})`.
+/-- The types of a whole play: the source's `ψ^T (ε^T, a^{T-1}, x^{T-1})`, the composition in
+which each period's type is recovered from the orthogonalized types and the earlier actions
+and decisions.
 
 Source: [P. Eső and B. Szentes, *Dynamic Contracting: An Irrelevance Theorem*
 (§2, Revelation principle, p. 115)][eso2017dynamic]. -/
@@ -470,8 +491,10 @@ Source: ranges from [P. Eső and B. Szentes, *Dynamic Contracting: An Irrelevanc
 (§2, Revelation principle, p. 115)][eso2017dynamic]; the measurability is introduced here. -/
 structure Environment.IsAdmissible (env : Environment T n) (strat : AgentStrategy T) :
     Prop where
-  /-- Reports lie in `E t = [0, 1]`. -/
-  report_mem : ∀ t e s, strat.report t e s ∈ orthTypes
+  /-- Reports lie in `E t = [0, 1]` whenever the orthogonalized types the agent has observed
+  do. Nothing is asked of the rule off that domain, so reporting one's own type is
+  admissible. -/
+  report_mem : ∀ t e s, (∀ i, e i ∈ orthTypes) → strat.report t e s ∈ orthTypes
   /-- Actions lie in the period's action set. -/
   action_mem : ∀ t e s, strat.action t e s ∈ env.act t
   /-- The report rules are measurable. -/
@@ -490,8 +513,8 @@ uncompared.
 Source: introduced here. -/
 structure Environment.HasIntegrablePayoff (env : Environment T n) (mech : DirectMechanism T n)
     (strat : AgentStrategy T) (e₀ : ℝ) : Prop where
-  /-- For every profile of later types, the payoff is integrable over the signals. -/
-  inner : ∀ e' : Fin T → ℝ, Integrable
+  /-- For almost every profile of later types, the payoff is integrable over the signals. -/
+  inner : ∀ᵐ e' : Fin T → ℝ ∂(orthLawTail T), Integrable
     (fun s => env.grossPayoff (env.typePath mech strat (Fin.cons e₀ e') s)
         (env.actionPath mech strat (Fin.cons e₀ e') s) s
         (env.decisionPath mech strat (Fin.cons e₀ e') s) -
@@ -508,8 +531,11 @@ structure Environment.HasIntegrablePayoff (env : Environment T n) (mech : Direct
 /-! ### Incentive compatibility and implementability -/
 
 /-- A direct mechanism is **incentive compatible** when, for every initial orthogonalized type,
-reporting truthfully and taking the recommended action maximizes the agent's expected payoff
-among the admissible strategies whose payoff is integrable.
+the truthful strategy's own payoff is integrable and it maximizes the agent's expected payoff
+among the admissible strategies whose payoff is integrable. The truthful side's integrability
+is part of the definition, not a hypothesis: otherwise its payoff could be the value a Bochner
+integral gives a function it cannot integrate, and beat a deviation that is better on the
+page.
 
 The quantifier is over each initial type separately, as the page requires: the agent knows
 `ε 0` when she contracts.
@@ -519,9 +545,11 @@ Source: [P. Eső and B. Szentes, *Dynamic Contracting: An Irrelevance Theorem*
 with an integrable payoff is introduced here. -/
 def Environment.IsIncentiveCompatible (env : Environment T n) (mech : DirectMechanism T n) :
     Prop :=
-  ∀ e₀ ∈ orthTypes, ∀ strat : AgentStrategy T, env.IsAdmissible strat →
-    env.HasIntegrablePayoff mech strat e₀ →
-    env.expectedPayoff mech strat e₀ ≤ env.expectedPayoff mech (truthful mech) e₀
+  ∀ e₀ ∈ orthTypes,
+    env.HasIntegrablePayoff mech (truthful mech) e₀ ∧
+      ∀ strat : AgentStrategy T, env.IsAdmissible strat →
+        env.HasIntegrablePayoff mech strat e₀ →
+        env.expectedPayoff mech strat e₀ ≤ env.expectedPayoff mech (truthful mech) e₀
 
 /-- A decision–action rule is **implementable** when some payment rule makes it incentive
 compatible, with the resulting mechanism well formed.
@@ -552,9 +580,11 @@ Source: [P. Eső and B. Szentes, *Dynamic Contracting: An Irrelevance Theorem*
 (§2, Revelation principle, p. 115)][eso2017dynamic]. -/
 def Environment.IsBenchmarkIncentiveCompatible (env : Environment T n)
     (mech : DirectMechanism T n) : Prop :=
-  ∀ e₀ ∈ orthTypes, ∀ strat : AgentStrategy T, IsBenchmarkStrategy strat →
-    env.IsAdmissible strat → env.HasIntegrablePayoff mech strat e₀ →
-    env.expectedPayoff mech strat e₀ ≤ env.expectedPayoff mech (truthful mech) e₀
+  ∀ e₀ ∈ orthTypes,
+    env.HasIntegrablePayoff mech (truthful mech) e₀ ∧
+      ∀ strat : AgentStrategy T, IsBenchmarkStrategy strat →
+        env.IsAdmissible strat → env.HasIntegrablePayoff mech strat e₀ →
+        env.expectedPayoff mech strat e₀ ≤ env.expectedPayoff mech (truthful mech) e₀
 
 /-- **Implementability in the benchmark case.**
 
@@ -580,7 +610,7 @@ Source: derived here. -/
 theorem Environment.IsIncentiveCompatible.benchmark {env : Environment T n}
     {mech : DirectMechanism T n} (h : env.IsIncentiveCompatible mech) :
     env.IsBenchmarkIncentiveCompatible mech :=
-  fun e₀ he₀ strat _ hadm hint => h e₀ he₀ strat hadm hint
+  fun e₀ he₀ => ⟨(h e₀ he₀).1, fun strat _ hadm hint => (h e₀ he₀).2 strat hadm hint⟩
 
 /-- Implementability implies its benchmark form.
 
