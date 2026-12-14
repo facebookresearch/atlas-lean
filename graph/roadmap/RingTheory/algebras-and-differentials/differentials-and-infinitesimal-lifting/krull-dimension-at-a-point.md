@@ -1,18 +1,23 @@
 # Krull dimension at a point
 
-Let $X$ be a topological space. A chain of irreducible closed subsets of $X$ is a sequence $Z_0 \subset Z_1 \subset \ldots \subset Z_n \subset X$ with each $Z_i$ closed and irreducible and $Z_i \neq Z_{i+1}$ for $i = 0, \ldots, n - 1$. The length of such a chain is the integer $n$. The dimension, more precisely the Krull dimension, $\dim(X)$ of $X$ is the element of $\{-\infty, 0, 1, 2, \ldots, \infty\}$ defined by
+Let $X$ be a [topological space](../../../Topology/topological-spaces/topological-space.md). A chain of irreducible [closed](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md) subsets of $X$ is a sequence $Z_0 \subset Z_1 \subset \ldots \subset Z_n \subset X$ with each $Z_i$ closed and irreducible and $Z_i \neq Z_{i+1}$ for $i = 0, \ldots, n - 1$. The length of such a chain is the integer $n$. The dimension, more precisely the Krull dimension, $\dim(X)$ of $X$ is the element of $\{-\infty, 0, 1, 2, \ldots, \infty\}$ defined by
 
 $$\dim(X) = \sup\{ \text{lengths of chains of irreducible closed subsets} \}.$$
 
-Thus $\dim(X) = -\infty$ if and only if $X$ is empty. Let $x \in X$. The Krull dimension of $X$ at $x$ is
+Let $x \in X$. The Krull dimension of $X$ at $x$ is
 
 $$\dim_x(X) = \min\{ \dim(U) \mid x \in U \subset X \text{ open} \},$$
 
 the minimum of $\dim(U)$ where $U$ runs over the open neighbourhoods of $x$ in $X$.
 
+## Depends on
+
+- [Topological space](../../../Topology/topological-spaces/topological-space.md)
+- [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
+
 ## Expansion
 
-A good expansion links, under Depends on, pages for topological space, irreducible closed subset and open neighbourhood.
+- Define irreducible closed subsets of a topological space.
 
 ## Sources
 

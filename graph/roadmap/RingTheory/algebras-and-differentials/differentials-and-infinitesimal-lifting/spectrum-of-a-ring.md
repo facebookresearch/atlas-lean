@@ -1,10 +1,11 @@
 # Spectrum of a ring
 
-Let $R$ be a ring. The spectrum of $R$ is the set of prime ideals of $R$, usually denoted $\operatorname{Spec}(R)$. Given a subset $T \subset R$, $V(T) \subset \operatorname{Spec}(R)$ is the set of primes containing $T$, i.e., $V(T) = \{ \mathfrak p \in \operatorname{Spec}(R) \mid \forall f \in T, f \in \mathfrak p \}$. Given an element $f \in R$, $D(f) \subset \operatorname{Spec}(R)$ is the set of primes not containing $f$. Here $T$ may be empty and $f$ may be zero.
+Let $R$ be a [ring](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md). The spectrum of $R$ is the set of [prime ideals](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md) of $R$, usually denoted $\operatorname{Spec}(R)$. Given a subset $T \subset R$, $V(T) \subset \operatorname{Spec}(R)$ is the set of primes containing $T$, i.e., $V(T) = \{ \mathfrak p \in \operatorname{Spec}(R) \mid \forall f \in T, f \in \mathfrak p \}$. Given an element $f \in R$, $D(f) \subset \operatorname{Spec}(R)$ is the set of primes not containing $f$.
 
-## Expansion
+## Depends on
 
-A good expansion links, under Depends on, pages for ring and prime ideal.
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Prime ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Sources
 
