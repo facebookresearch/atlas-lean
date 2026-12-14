@@ -1,6 +1,6 @@
 # Lagrange identity at the endpoints
 
-If $f,g$ belong to the maximal domain $D(\tau)$ of the Sturm–Liouville expression on $(a,b)$, the limits defining $W_a(\overline g,f)$ and $W_b(\overline g,f)$ exist. Write $\langle h,k\rangle_r=\int_I\overline{h(x)}k(x)r(x)\,dx$ for the weighted inner product. Then
+If $f,g$ belong to the maximal domain $D(\tau)$ of the Sturm–Liouville expression on $(a,b)$, the limits defining $W_a(\overline g,f)$ and $W_b(\overline g,f)$ exist. Since the coefficients are real, $D(\tau)$ is closed under complex conjugation; thus $W_a(f,g)$ and $W_b(f,g)$ exist for every pair of maximal-domain functions. Write $\langle h,k\rangle_r=\int_I\overline{h(x)}k(x)r(x)\,dx$ for the weighted inner product. Then
 
 $$
 \langle g,\tau f\rangle_r-\langle\tau g,f\rangle_r

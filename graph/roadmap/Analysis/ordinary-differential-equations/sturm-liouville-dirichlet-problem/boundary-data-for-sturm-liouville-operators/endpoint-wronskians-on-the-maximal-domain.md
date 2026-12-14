@@ -7,7 +7,7 @@ W_a(f,g)=\lim_{x\downarrow a}W_x(f,g),\qquad
 W_b(f,g)=\lim_{x\uparrow b}W_x(f,g).
 $$
 
-For an infinite endpoint the limit is taken as $x$ tends to the corresponding infinity within $I$.
+For an infinite endpoint the limit is taken as $x$ tends to the corresponding infinity within $I$. Existence of both limits is given by [Lagrange identity at the endpoints](lagrange-identity-at-the-endpoints.md).
 
 ## Depends on
 
