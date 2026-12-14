@@ -16,7 +16,7 @@ It is a law of large numbers for symmetric rank-one matrices.
 
 ## Expansion
 
-- A page for the bound $\bigl(\mathbb E\,\|\sum_i\varepsilon_i\,y_i\otimes y_i\|_2^p\bigr)^{1/p}\le C_0(p+\log k)^{1/2}\max_i\|y_i\|_2\,\|\sum_i y_i\otimes y_i\|_2^{1/2}$ for vectors $y_i\in\mathbb R^k$ and independent signs $\varepsilon_i$ (Rudelson–Vershynin, Lemma 3.5, from M. Rudelson, *Journal of Functional Analysis* 163(1), 1999), with the symmetrization step of the proof of their Theorem 3.1.
+- A page for the bound $\bigl(\mathbb E\,\|\sum_i\varepsilon_i\,y_i\otimes y_i\|_2^p\bigr)^{1/p}\le C_0(p+\log k)^{1/2}\max_i\|y_i\|_2\,\|\sum_i y_i\otimes y_i\|_2^{1/2}$ for vectors $y_i\in\mathbb R^k$ and independent signs $\varepsilon_i$ (Rudelson–Vershynin, Lemma 3.5, from M. Rudelson, *Random vectors in the isotropic position*, *Journal of Functional Analysis* 164(1):60–72, 1999), with the symmetrization step of the proof of their Theorem 3.1.
 
 ## Sources
 
