@@ -17,7 +17,6 @@ The [time-homogeneous path law](../stationarity-and-detailed-balance-for-finite-
 ## Depends on
 
 - [Rate matrix](../rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
-- [Forward Kolmogorov flow](is-forward-flow.md)
 
 ## Proof depends on
 

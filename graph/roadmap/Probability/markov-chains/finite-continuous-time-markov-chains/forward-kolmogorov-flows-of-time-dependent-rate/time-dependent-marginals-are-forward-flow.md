@@ -14,12 +14,12 @@ In particular $p(n, \tau) > 0$ exactly when the chain can occupy $n$ at time $\t
 
 - [Path law of a finite continuous-time Markov chain with time-dependent rates](time-dependent-ctmc-path-law.md)
 - [Forward Kolmogorov flow](is-forward-flow.md)
+- [Existence of forward flows](exists-is-forward-flow.md)
 - [Uniqueness of forward flows](forward-flow-unique.md)
 
 ## Proof depends on
 
 - [Path law of a finite continuous-time Markov chain with time-dependent rates](time-dependent-ctmc-path-law.md)
-- [Existence of forward flows](exists-is-forward-flow.md)
 - [Uniqueness of forward flows](forward-flow-unique.md)
 
 ## Proof outline
