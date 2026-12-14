@@ -49,4 +49,36 @@ example (A : NonuniformAdversary) (n : ℕ) (s : List Bool) (h : A.advice (n + 1
   rw [NonuniformAdversary.input_length, NonuniformAdversary.input_length, h]
   ring
 
+/-- A classical-advice adversary viewed as a quantum-advice adversary has no advice qubits. -/
+example (A : NonuniformAdversary) (n : ℕ) :
+    (QuantumAdviceAdversary.ofNonuniform A).adviceQubits.eval n = 0 := by
+  simp [QuantumAdviceAdversary.ofNonuniform]
+
+/-- The event that always holds has probability one for a quantum-advice adversary. -/
+example (A : QuantumAdviceAdversary) (n : ℕ) (s : List Bool) :
+    A.eventProb n s (fun _ => true) = 1 := by
+  unfold QuantumAdviceAdversary.eventProb
+  simpa using A.sum_outcomeProb n s
+
+/-- The event that never holds has probability zero for a quantum-advice adversary. -/
+example (A : QuantumAdviceAdversary) (n : ℕ) (s : List Bool) :
+    A.eventProb n s (fun _ => false) = 0 := by
+  unfold QuantumAdviceAdversary.eventProb
+  simp
+
+/-- An empty advice register gives the classical-advice adversary's event probabilities. -/
+example (A : NonuniformAdversary) (n : ℕ) (s : List Bool) (event : List Bool → Bool) :
+    (QuantumAdviceAdversary.ofNonuniform A).eventProb n s event =
+      A.procedure.eventProb (A.input n s) event :=
+  QuantumAdviceAdversary.eventProb_ofNonuniform A n s event
+
+/-- Quantum-advice security gives classical-advice security. -/
+example (S : QuantumProcedure (List Bool × List Bool)) (V : List Bool → List Bool → Bool)
+    (h : oneWayPuzzleQuantumAdvice S V) : oneWayPuzzle S V :=
+  oneWayPuzzle_of_oneWayPuzzleQuantumAdvice h
+
+/-- Quantum-advice security requires a computable verifier. -/
+example (S : QuantumProcedure (List Bool × List Bool)) (V : List Bool → List Bool → Bool)
+    (h : oneWayPuzzleQuantumAdvice S V) : Computable₂ V :=
+  h.1
 end Cslib.OneWayPuzzleWanted
