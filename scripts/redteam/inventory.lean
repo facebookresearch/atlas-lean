@@ -9,25 +9,18 @@ import Lean
 
 open Lean
 
-/-- List the declarations with source ranges reported by Lean for the exact input file. -/
+/-- Read source-ranged declarations from the module that Lake just verified. -/
 unsafe def main (args : List String) : IO Unit := do
-  let [source, mod, output] := args
-    | throw <| IO.userError "usage: inventory.lean <source> <module> <output>"
-  enableInitializersExecution
-  let input ← IO.FS.readFile source
-  let ctx := Parser.mkInputContext input source
-  let (header, parser, messages) ← Parser.parseHeader ctx
-  let opts := Elab.async.set {} false
-  let (env, messages) ← Elab.processHeader ⟨header⟩ opts messages ctx (mainModule := mod.toName)
-  let state ← Elab.IO.processCommands ctx parser (Elab.Command.mkState env messages opts)
-  if state.commandState.messages.hasErrors then
-    for message in state.commandState.messages.toList do
-      IO.eprintln (← message.toString)
-    throw <| IO.userError "Lean could not verify the declaration inventory"
-  let env := state.commandState.env
-  let ranges := declRangeExt.toPersistentEnvExtension.getState (asyncMode := .local) env
-  let rows := ranges.toArray.filterMap fun (name, ranges) =>
-    if env.contains name then
-      some <| Json.str s!"{privateToUserName name}@L{ranges.selectionRange.pos.line}"
-    else none
+  let [mod, artifact, output] := args
+    | throw <| IO.userError "usage: inventory.lean <module> <olean> <output>"
+  let mod := mod.toName
+  let actual ← IO.FS.realPath (← findOLean mod)
+  if actual != (← IO.FS.realPath artifact) then
+    throw <| IO.userError s!"Lean resolved {mod} to {actual}, not the verified Lake artifact"
+  let env ← importModules #[{ module := mod }] {} (level := .private)
+  let some idx := env.getModuleIdx? mod
+    | throw <| IO.userError s!"Lean did not load {mod}"
+  let ranges := declRangeExt.getModuleEntries (level := .private) env idx
+  let rows := ranges.map fun (name, ranges) =>
+    Json.str s!"{privateToUserName name}@L{ranges.selectionRange.pos.line}"
   IO.FS.writeFile output (Json.arr rows).compress

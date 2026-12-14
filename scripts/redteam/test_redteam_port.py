@@ -26,6 +26,14 @@ class RedteamPortTest(unittest.TestCase):
                         GIT_COMMITTER_NAME="Fixture", GIT_COMMITTER_EMAIL="test@example.invalid")
         self.git("init", "-q", "-b", "main")
         for source, contents in {
+            ".gitignore": ".lake/\n",
+            "lean-toolchain": "leanprover/lean4:v4.36.0\n",
+            "lake-manifest.json": json.dumps({"version": "1.3.0", "packagesDir": ".lake/packages",
+                                               "packages": [], "name": "fixture", "lakeDir": ".lake",
+                                               "fixedToolchain": False}),
+            "lakefile.toml": ('name = "fixture"\n[leanOptions]\nautoImplicit = false\n'
+                              'relaxedAutoImplicit = false\n[[lean_lib]]\nname = "MathlibExt"\n'
+                              'globs = ["MathlibExt.+"]\n'),
             "MathlibExt/A.lean": "def sample : Nat := 0\n",
             "CSLibExt/B.lean": "public import MathlibExt.A\n",
             "PhyslibExt/Sub/C.lean": "def other : Nat := 0\n",
@@ -46,12 +54,20 @@ class RedteamPortTest(unittest.TestCase):
         lake = self.bin / "lake"
         lake.write_text(f'#!{sys.executable}\n'
                         'import json, os, pathlib, sys\n'
-                        'assert sys.argv[1:4] == ["env", "lean", "--run"]\n'
+                        'args = sys.argv[1:]\n'
                         'if lean := os.environ.get("ATLAS_REDTEAM_TEST_LEAN"):\n'
-                        '    os.execv(lean, [lean, *sys.argv[3:]])\n'
-                        'source = pathlib.Path(sys.argv[-3]).read_text()\n'
-                        'rows = json.loads(os.environ["LEAN_FIXTURES"])[source]\n'
-                        'pathlib.Path(sys.argv[-1]).write_text(json.dumps(rows))\n')
+                        '    lake = str(pathlib.Path(lean).with_name("lake"))\n'
+                        '    os.execv(lake, [lake, *args])\n'
+                        'if args == ["env", "lean", "--short-version"]:\n'
+                        '    print("4.36.0")\n'
+                        'elif args[:4] == ["--no-cache", "--rehash", "--json", "query"]:\n'
+                        '    mod = args[-1].removeprefix("+").removesuffix(":olean")\n'
+                        '    source = pathlib.Path(mod.replace(".", "/") + ".lean").read_text()\n'
+                        '    rows = json.loads(os.environ["LEAN_FIXTURES"])[source]\n'
+                        '    print(json.dumps(json.dumps(rows)))\n'
+                        'else:\n'
+                        '    assert args[:3] == ["env", "lean", "--run"]\n'
+                        '    pathlib.Path(args[-1]).write_text(args[-2])\n')
         lake.chmod(0o755)
         self.env["LEAN_FIXTURES"] = json.dumps({"def sample : Nat := 0\n": ["sample@L1"]})
 
@@ -148,7 +164,46 @@ class RedteamPortTest(unittest.TestCase):
         self.assertIn("different revision", self.run_command("audit", json.dumps(self.complete_audit()),
                                                                owner="successor", code=1).stderr)
         self.assertEqual(json.loads(self.run_command("tally", "--json").stdout)["files_audited"], 0)
+        self.assertIn("clean checkout at pinned revision", self.run_command(
+            "audit", json.dumps(original), "--ref", original["main"], owner="successor", code=1).stderr)
+        self.git("switch", "--quiet", "--detach", original["main"])
         self.run_command("audit", json.dumps(original), "--ref", original["main"], owner="successor")
+
+    def test_inventory_checks_local_imports_at_the_pinned_revision(self):
+        path = "MathlibExt/A.lean"
+        dep = self.repo / "MathlibExt/Dependency.lean"
+        source = "import MathlibExt.Dependency\ntheorem usesDependency : PinnedFact := pinnedProof\n"
+        (self.repo / path).write_text(source)
+        old_dep = "abbrev PinnedFact := True\ntheorem pinnedProof : PinnedFact := trivial\n"
+        dep.write_text(old_dep)
+        self.git("add", "--", "MathlibExt")
+        self.git("commit", "-qm", "source with a local import")
+        old = self.git("rev-parse", "HEAD")
+        self.env["LEAN_FIXTURES"] = json.dumps({source: ["usesDependency@L2"]})
+        self.assertIn("usesDependency@L2", self.inventory(path, "--ref", old)["matrix"])
+        dep.write_text("abbrev PinnedFact := False\n")
+        self.assertIn("clean checkout at pinned revision", self.run_command(
+            "inventory", path, "--ref", old, code=1).stderr)
+        self.git("commit", "-qam", "change only the imported module")
+        self.assertEqual(self.git("diff", "--name-only", old, "HEAD"), "MathlibExt/Dependency.lean")
+        self.assertIn("clean checkout at pinned revision", self.run_command(
+            "inventory", path, "--ref", old, code=1).stderr)
+        if os.environ.get("ATLAS_REDTEAM_TEST_LEAN"):
+            error = self.run_command("inventory", path, "--ref", "HEAD", code=1).stderr
+            self.assertIn("pinnedProof", error)
+        self.git("switch", "--quiet", "--detach", old)
+        self.assertIn("usesDependency@L2", self.inventory(path, "--ref", old)["matrix"])
+
+    def test_inventory_uses_atlas_lake_options(self):
+        path = "MathlibExt/A.lean"
+        (self.repo / path).write_text("def implicitFixture (x : α) := x\n")
+        self.git("commit", "-qam", "requires default autoImplicit")
+        if lean := os.environ.get("ATLAS_REDTEAM_TEST_LEAN"):
+            subprocess.run([lean, path], cwd=self.repo, env=self.env, check=True, capture_output=True)
+        error = self.run_command("inventory", path, "--ref", "HEAD", code=1).stderr
+        self.assertIn("could not verify the inventory", error)
+        if os.environ.get("ATLAS_REDTEAM_TEST_LEAN"):
+            self.assertIn("Unknown identifier `α`", error)
 
     def test_live_queue_checks_later_pr_and_file_pages(self):
         def page(nodes, total, cursor=None):

@@ -12,17 +12,18 @@ The evidence ledger defaults to `~/.atlas-redteam`. To share it across hosts, us
 
 ## Recover or ship a finding
 
-Set `RT` to the absolute path to `upstream/scripts/redteam.py` in the tools checkout. From the audit checkout, use the same revision for the claim, inventory and audit. Keep the inventory's `main`, `blob` and row keys unchanged. Lean elaborates the source from that commit using the audit checkout's built, pinned dependencies and reports the qualified names and source lines. If Lean cannot verify the inventory, the runner cannot record a completed audit. Run this only for trusted source in the dedicated checkout.
+Set `RT` to the absolute path to `upstream/scripts/redteam.py` in the tools checkout. From the audit checkout, use the same revision for the claim, inventory and audit. Keep the inventory's `main`, `blob` and row keys unchanged. The audit checkout must be clean at that commit, with the manifest-pinned dependencies checked out cleanly. Lake verifies or rebuilds the module and its imports with the target's actual build options; the inventory reads declaration ranges from that build. If any of those checks fail, the runner cannot record a completed audit. Use this only for trusted source in a dedicated checkout with no concurrent checkout or build changes.
 
 ```sh
 revision=$(git rev-parse origin/main)
 file=MathlibExt/path/Module.lean
+audit_file=$(mktemp)
 python3 "$RT" claim acquire "$file" --ref "$revision"
-python3 "$RT" inventory "$file" --ref "$revision" > audit.json
+python3 "$RT" inventory "$file" --ref "$revision" > "$audit_file"
 # Fill only verdicts backed by the audit. For a partial checkpoint, omit unchecked cells.
-python3 "$RT" checkpoint save @audit.json --ref "$revision"
+python3 "$RT" checkpoint save "@$audit_file" --ref "$revision"
 python3 "$RT" checkpoint load "$file" --ref "$revision"
-python3 "$RT" audit @audit.json --ref "$revision"
+python3 "$RT" audit "@$audit_file" --ref "$revision"
 ```
 
 A checkpoint is the same `file` / `matrix` shape as an audit, but missing cells are allowed. Save cumulative evidence and findings before interruption. A successor first claims the file, then loads the latest checkpoint for the **same commit**. A checkpoint never counts as coverage and never clears the queue. `audit` still requires the original full matrix.
