@@ -23,8 +23,8 @@ Its eigenvalues satisfy $\lambda^2+f'(a)=0$. If $f'(a)<0$, the eigenvalues are r
 
 ## Expansion
 
-Attach the local saddle classification and the energy-level argument for closed trajectories near a simple equilibrium with $f'(a)>0$, as used in Lebl, §8.2.2–4, Table 8.1 and pp. 358–362.
+Attach the local saddle classification and the closed-orbit argument for a simple equilibrium with $f'(a)>0$; Lebl, §8.2.2–4, pp. 357–362, gives the general classification but works out the energy curves for Example 8.2.4.
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §8.2.4, pp. 361–362, final classification following Example 8.2.4; §8.2.2, Table 8.1, p. 358, and §8.2.3, pp. 359–360, for the distinction between a saddle and a linearized center.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.12 (December 11, 2026), §8.2.4, pp. 361–362, final classification following Example 8.2.4; §8.2.2, Table 8.1, p. 358, and §8.2.3, pp. 359–360, for the distinction between a saddle and a linearized center.
