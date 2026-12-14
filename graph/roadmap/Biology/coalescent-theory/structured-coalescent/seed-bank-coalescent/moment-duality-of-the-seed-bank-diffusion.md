@@ -22,7 +22,7 @@ Powers are interpreted as monomials: an exponent zero gives the constant $1$, in
 - [Discrete generator and limiting seed-bank operator](discrete-generator-and-limiting-seed-bank-operator.md).
 - The block-counting process of [Seed-bank coalescent](seed-bank-coalescent-active-dormant-lineages.md).
 - The proof of Theorem 2.8 in Section 2.2 of the source.
-- Uniqueness in law of solutions of the seed-bank diffusion equations, which the source obtains from the result it cites as Ethier–Kurtz, Chapter 8, Proposition 2.4.
+- Uniqueness in law of solutions of the seed-bank diffusion equations, which the source obtains from the result it cites as Ethier–Kurtz, Chapter 8, Proposition 2.4; see [Uniqueness for martingale problems by duality](../../../../Probability/markov-chains/martingale-problems/uniqueness-of-martingale-problems-by-duality.md).
 
 ## Expansion
 

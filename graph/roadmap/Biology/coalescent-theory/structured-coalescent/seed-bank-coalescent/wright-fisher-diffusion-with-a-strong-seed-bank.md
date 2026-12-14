@@ -26,7 +26,7 @@ The seed bank only exchanges genes with the active population, so genetic drift 
 ## Proof depends on
 
 - The generator convergence in Proposition 2.4 of the source, whose open prerequisites are listed in [Discrete generator and limiting seed-bank operator](discrete-generator-and-limiting-seed-bank-operator.md).
-- The results cited by the source as Ethier–Kurtz, Theorems 4.8.2 and 3.7.8.
+- The results cited by the source as Ethier–Kurtz, Theorems 4.8.2 and 3.7.8; see [Diffusion approximation: tightness and a well-posed limit martingale problem give process-level convergence](../../../../Probability/markov-chains/martingale-problems/diffusion-approximation-framework-process-level.md).
 - The result cited by the source as Ethier–Kurtz, Chapter 8, Proposition 2.4, for the Markov-process generator assertion.
 - [Independent sampling counts in a seed-bank generation](independent-sampling-counts-in-a-seed-bank-generation.md), for the one-step transition law of item 1.
 - [Moment duality of the seed-bank diffusion](moment-duality-of-the-seed-bank-diffusion.md), for item 3.
