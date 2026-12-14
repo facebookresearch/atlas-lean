@@ -14,6 +14,7 @@ The first hypothesis means that $x^2q(x)\ge-1/4+\varepsilon$ for all sufficientl
 
 ## Proof depends on
 
+- [Global existence and uniqueness for homogeneous linear ODEs](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): supplies the solution to the first-order linear system on compact subintervals, consistently by uniqueness.
 - [Comparison of zeros for ordered potentials](comparison-of-zeros-for-ordered-potentials.md)
 - [Oscillation of the inverse-square model](oscillation-of-the-inverse-square-model.md)
 
