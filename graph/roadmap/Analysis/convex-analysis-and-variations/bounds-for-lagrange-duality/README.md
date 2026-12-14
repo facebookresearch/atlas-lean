@@ -2,5 +2,6 @@
 
 - [Lagrangian with a single-coordinate multiplier](lagrangian-single.md)
 - [Lower bounds on the dual function](le-dual-function-iff.md)
+- [Optimal overlap at fixed spectral-filter transmission](optimal-overlap-at-fixed-spectral-filter-transmission.md)
 - [Primal bound from a feasible point](primal-value-le-of-feasible.md)
 - [Dual bound from a feasible multiplier](le-dual-value.md)
