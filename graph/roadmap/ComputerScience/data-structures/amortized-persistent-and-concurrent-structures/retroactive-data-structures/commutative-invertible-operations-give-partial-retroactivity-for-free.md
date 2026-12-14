@@ -15,6 +15,7 @@ These results give partial retroactivity only. Full retroactivity can be strictl
 ## Depends on
 
 - [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
+- [Replaying retroactive update histories](replaying-retroactive-update-histories.md)
 - [The cell-probe model](../../range-query-and-spatial-structures/advanced-data-structures/the-cell-probe-model.md)
 
 ## Proof depends on

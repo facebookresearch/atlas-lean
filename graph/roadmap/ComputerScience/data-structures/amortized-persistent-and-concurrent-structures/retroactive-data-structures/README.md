@@ -1,6 +1,7 @@
 # Retroactive data structures
 
 - [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
+- [Replaying retroactive update histories](replaying-retroactive-update-histories.md)
 - [Rollback and replay for RAM histories](rollback-and-replay-for-ram-histories.md)
 - [Retroactive Horner evaluation](retroactive-horner-evaluation.md)
 - [Linear lower bound for general retroactivity](linear-lower-bound-for-retroactivity.md)
