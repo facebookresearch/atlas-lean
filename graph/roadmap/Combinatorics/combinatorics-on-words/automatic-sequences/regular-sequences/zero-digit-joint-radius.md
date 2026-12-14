@@ -19,4 +19,4 @@ None.
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), Proposition 3.6 (upper-bound criterion) and Corollary G with their proofs.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), Proposition 3.6 (upper-bound criterion) and Corollary G with their proofs.

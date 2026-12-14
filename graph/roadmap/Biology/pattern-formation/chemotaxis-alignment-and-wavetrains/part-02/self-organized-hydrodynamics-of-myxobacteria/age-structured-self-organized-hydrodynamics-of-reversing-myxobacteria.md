@@ -40,6 +40,10 @@ $$g(\theta) = - \int_{0}^{\theta} \frac{\int_{\beta}^{\pi/2} \sin 2\alpha \exp\l
 
 which is extended to $[-\pi, \pi)$ by $g(-\theta) = -g(\theta)$ and $g(\pi - \theta) = -g(\theta)$, and $\psi_0(s)$ is an arbitrary functions of $s$." (upright H and d set italic) (Section 2.2.1, Lemma 2.2). The source prints $\exp(\frac{1}{d\cos\beta})$ in the denominator; the authors' companion paper (*DCDS-B* 22 (2017), Lemma 3.12; (3.35) in arXiv:1509.03124v1) prints $\exp(-\frac{\kappa}{\cos\beta})$.
 
+Of the refractory period, the source's abstract: "Our analysis reveals that the refractory period is not necessary for wave formation, but essential to wave synchronization, indicating separate molecular mechanisms."
+
 ## Sources
 
-- Pierre Degond, Angelika Manhart, Hui Yu, "An age-structured continuum model for myxobacteria", arXiv:1702.06939 (2017), individual-based model (assumptions M1–M4), (2.9)–(2.10), Lemmas 2.1–2.2, Proposition 2.3 and the macroscopic continuous-age model in physical units ((2.17)–(2.18)), <https://doi.org/10.48550/arXiv.1702.06939>.
+- Pierre Degond, Angelika Manhart, Hui Yu, "An age-structured continuum model for myxobacteria", *Mathematical Models and Methods in Applied Sciences* 28(9) (2018), 1737–1770, <https://doi.org/10.1142/S0218202518400043>. The refereed version of the preprint cited next. Locators and quotations are those of arXiv:1702.06939v2.
+- Pierre Degond, Angelika Manhart, Hui Yu, "An age-structured continuum model for myxobacteria", arXiv:1702.06939v2 (2017), abstract, individual-based model (assumptions M1–M4), (2.9)–(2.10), Lemmas 2.1–2.2 (Section 2.2.1), Proposition 2.3 and the macroscopic continuous-age model in physical units ((2.17)–(2.18)), <https://doi.org/10.48550/arXiv.1702.06939>.
+- Pierre Degond, Angelika Manhart, Hui Yu, "A continuum model for nematic alignment of self-propelled particles", *Discrete and Continuous Dynamical Systems – B* 22(4) (2017), 1295–1327, <https://doi.org/10.3934/dcdsb.2017063>, Lemma 3.12, (3.35), read in arXiv:1509.03124v1.

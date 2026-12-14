@@ -18,4 +18,4 @@ Let $a$ and $b$ denote the generators of the two factors in $(\mathbb Z/2)\ast(\
 ## Sources
 
 - Allen Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.2, “Free Products of Groups”, p. 42, paragraph on the two factors of order two.
-- Clara Löh, [*Geometric Group Theory*](https://loeh.app.uni-regensburg.de/teaching/ggt_ss22/lecture_notes.pdf), Universität Regensburg, version of July 29, 2022, §1.3.2, Example 1.3.8, p. 34.
+- Clara Löh, [*Geometric Group Theory*](https://loeh.app.uni-regensburg.de/teaching/ggt_ss22/lecture_notes.pdf), Universität Regensburg, version of July 29, 2022, §1.3.2, Example 1.3.8, p. 34, where the free-product description of the infinite dihedral group is posed as an exercise.

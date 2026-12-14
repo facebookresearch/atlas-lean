@@ -4,4 +4,4 @@ The statement that for every real $\varepsilon > 0$ and all sufficiently large n
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #797, https://www.erdosproblems.com/797.
+- T. F. Bloom, Erdős Problems, Problem #797.
