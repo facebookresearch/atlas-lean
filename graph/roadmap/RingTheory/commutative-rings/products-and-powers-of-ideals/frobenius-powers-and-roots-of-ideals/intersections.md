@@ -22,7 +22,7 @@ The index set is not required to be finite.
 ## Expansion
 
 - Prove that for a [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) $R$, a [module](../../../../Algebra/modules/module.md) $M$ over $R$ that is [finitely generated](../../../modules/finitely-generated-module.md) and [free](../../../../LinearAlgebra/bases-and-dimension/free-module.md), and every family $(J_i)_{i\in I}$ of [ideals](../../ideal.md) of $R$, $\bigcap_{i\in I}J_iM=(\bigcap_{i\in I}J_i)M$ (the free case of Lemma 2.3).
-- Prove the cited fact of Kunz that the Frobenius morphism $R\to R$, $x\mapsto x^p$, is flat for a regular [commutative ring](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) $R$ of prime characteristic $p$ (§2).
+- Prove the cited fact of Kunz that the Frobenius morphism $R\to R$, $x\mapsto x^p$, is flat for a regular commutative ring $R$ of prime characteristic $p$ (§2).
 - Prove that a [finitely generated](../../../modules/finitely-generated-module.md) flat [module](../../../../Algebra/modules/module.md) over a [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) is projective (§2.1, paragraph following Definition 2.2).
 
 ## Related results
