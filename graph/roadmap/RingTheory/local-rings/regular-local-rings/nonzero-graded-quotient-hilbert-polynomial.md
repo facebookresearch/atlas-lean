@@ -5,18 +5,8 @@ $I \subseteq k[X_1, \ldots, X_d]$ is a nonzero graded ideal, and let
 $M = k[X_1, \ldots, X_d]/I$ be the quotient
 [graded module](graded-rings-and-modules.md).
 The [Hilbert function](../graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md)
-$n \mapsto \dim_k(M_n)$ is eventually a numerical polynomial.
+$n \mapsto \dim_k(M_n)$ is eventually a [numerical polynomial](../graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md).
 This polynomial has degree strictly less than $d-1$, or is zero if $d=1$.
-
-A function $h$ with values in $\mathbb Z$, defined for all sufficiently large integers
-$n$, is a numerical polynomial if there are an integer $r \geq 0$ and
-$a_0, \ldots, a_r \in \mathbb Z$ such that
-
-$$
-h(n) = \sum_{i=0}^r \binom{n}{i} a_i
-$$
-
-for all sufficiently large $n$.
 
 ## Depends on
 
@@ -40,6 +30,5 @@ for all sufficiently large $n$.
 
 ## Sources
 
-- The Stacks Project, version a04446e (28 July 2026), Definition 10.58.3, tag 00JX, <https://stacks.math.columbia.edu/tag/00JX>.
 - The Stacks Project, version a04446e (28 July 2026), Example 10.58.9, tag 00K2, <https://stacks.math.columbia.edu/tag/00K2>.
 - The Stacks Project, version a04446e (28 July 2026), Lemma 10.58.10 and its proof, tag 00K3, <https://stacks.math.columbia.edu/tag/00K3>.
