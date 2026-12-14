@@ -152,10 +152,10 @@ $A^{\mathsf T}A$ has condition number $\kappa_2(A)^2$, including the rank-defici
 The columns of $A$ are independent exactly when $t>0$; in this case $\kappa_2(A)$ equals
 $\|A\|_2\|A^+\|_2$, where $A^+=(A^{\mathsf T}A)^{-1}A^{\mathsf T}$.
 
-Source: T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, §3.2,
-Definitions 3.2.2–3.2.3 and Theorem 3.2.4 (<https://fncbook.com/normaleqns>);
-§7.3, Theorem 7.3.3 (<https://fncbook.com/svd>). The rectangular result, including rank loss,
-is proved here.
+Source: The rectangular result, including rank loss, is proved here.
+
+See also T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, §3.2,
+Definitions 3.2.2–3.2.3 and Theorem 3.2.4; §7.3, Theorem 7.3.3.
 
 Source: Y. Saad, *Iterative Methods for Sparse Linear Systems*, 2nd ed., SIAM, 2003, §8.1,
 (8.8), p. 260 (https://www-users.cse.umn.edu/~saad/IterMethBook_2ndEd.pdf#page=280), for

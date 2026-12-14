@@ -38,8 +38,8 @@ example : TendstoUniformly (fun (n : ℕ) (x : ℝ) ↦ ∑ k ∈ Finset.range n
     (1 / 2 : ℝ) ^ (k + 1) * ((x - (k : ℚ)) / (1 + ((n : ℝ) * (x - (k : ℚ))) ^ 2))) 0 atTop :=
   Real.tendstoUniformly_sum_translates fun k ↦ (k : ℚ)
 
--- With an actual enumeration of the rationals, the limit is nonzero at `0` and continuous
--- at the irrational `√2`.
+-- For a bijective enumeration, the limit is nonzero at `0`, continuous at `√2`, and
+-- discontinuous at `1 / 2`.
 example : ∃ ψ : ℝ → ℝ, ψ 0 ≠ 0 ∧ ContinuousAt ψ (Real.sqrt 2) ∧ ¬ ContinuousAt ψ (1 / 2) := by
   obtain ⟨ψ, -, hdisc, hcont, hne⟩ := Real.exists_tendsto_deriv_sum_translates
     (Denumerable.eqv ℚ).symm (Denumerable.eqv ℚ).symm.bijective

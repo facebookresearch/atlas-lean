@@ -2,7 +2,7 @@
 
 It is undecidable whether every word over the alphabet is an infix of a word accepted by a given deterministic pushdown automaton.
 
-**Theorem.** It is undecidable, given a [deterministic pushdown automaton](../../../context-free-languages/grammars-and-pushdown-automata/deterministic-context-free-languages/is-deterministic.md) accepting $L \subseteq \Sigma^*$, whether $L$ is [infix-dense](prefix-suffix-and-infix-dense-languages.md).
+**Theorem.** It is undecidable, given a [deterministic pushdown automaton](../../../automata-and-formal-languages/context-free-grammars-and-parsing/deterministic-context-free-languages/is-deterministic.md) accepting $L \subseteq \Sigma^*$, whether $L$ is [infix-dense](prefix-suffix-and-infix-dense-languages.md).
 
 The deterministic automaton needs an unrestricted pushdown: for reversal-bounded nondeterministic pushdown automata infix-density is decidable.
 
@@ -10,7 +10,7 @@ The reduction is from the halting problem. For a fixed Turing machine $Z$ and an
 
 ## Depends on
 
-- [Deterministic pushdown automaton](../../../context-free-languages/grammars-and-pushdown-automata/deterministic-context-free-languages/is-deterministic.md)
+- [Deterministic pushdown automaton](../../../automata-and-formal-languages/context-free-grammars-and-parsing/deterministic-context-free-languages/is-deterministic.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
