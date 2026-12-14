@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Mon
+public import MathlibExt.CategoryTheory.Monoidal.KernelMultiplicationOfMaps
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import Mathlib.CategoryTheory.Limits.Shapes.Kernels
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
@@ -44,9 +45,7 @@ is multiplication compatibility; its behavior on the ambient unit is not used. -
 def kernelMul (ε : A ⟶ B) [HasKernel ε]
     (hε : MonObj.mul (X := A) ≫ ε = (ε ⊗ₘ ε) ≫ MonObj.mul (X := B)) :
     kernel ε ⊗ kernel ε ⟶ kernel ε :=
-  kernel.lift ε (((kernel.ι ε) ⊗ₘ (kernel.ι ε)) ≫ MonObj.mul (X := A)) (by
-    rw [Category.assoc, hε, ← Category.assoc, tensorHom_comp_tensorHom]
-    simp only [kernel.condition, MonoidalPreadditive.zero_tensor, zero_comp])
+  kernelMulOf (MonObj.mul (X := A)) (MonObj.mul (X := B)) ε hε
 
 /-- The lifted multiplication has the original ambient multiplication as its inclusion
 characteristic, for the specified kernel and original multiplication condition. -/
@@ -55,7 +54,7 @@ theorem kernelMul_ι (ε : A ⟶ B) [HasKernel ε]
     (hε : MonObj.mul (X := A) ≫ ε = (ε ⊗ₘ ε) ≫ MonObj.mul (X := B)) :
     kernelMul ε hε ≫ kernel.ι ε =
       ((kernel.ι ε) ⊗ₘ (kernel.ι ε)) ≫ MonObj.mul (X := A) :=
-  kernel.lift_ι _ _ _
+  kernelMulOf_ι (MonObj.mul (X := A)) (MonObj.mul (X := B)) ε hε
 
 /-- The native monic kernel inclusion reflects ambient associativity. The result is a
 nonunital multiplication law, with the original associator and no additional kernel structure. -/
@@ -64,14 +63,8 @@ theorem kernelMul_assoc (ε : A ⟶ B) [HasKernel ε]
     (kernelMul ε hε ▷ kernel ε) ≫ kernelMul ε hε =
       (α_ (kernel ε) (kernel ε) (kernel ε)).hom ≫
         (kernel ε ◁ kernelMul ε hε) ≫ kernelMul ε hε := by
-  apply (cancel_mono (kernel.ι ε)).1
-  have h := congrArg
-    (fun f : (A ⊗ A) ⊗ A ⟶ A =>
-      (((kernel.ι ε) ⊗ₘ (kernel.ι ε)) ⊗ₘ (kernel.ι ε)) ≫ f)
+  exact kernelMulOf_assoc (MonObj.mul (X := A)) (MonObj.mul (X := B)) ε hε
     (MonObj.mul_assoc A)
-  simpa only [Category.assoc, ← id_tensorHom, ← tensorHom_id, kernelMul_ι,
-    tensorHom_comp_tensorHom, tensorHom_comp_tensorHom_assoc,
-    associator_naturality_assoc, Category.id_comp, Category.comp_id] using h
 
 variable {A₁ B₁ A₂ B₂ : C} [MonObj A₁] [MonObj B₁] [MonObj A₂] [MonObj B₂]
 
@@ -85,10 +78,8 @@ theorem kernelMul_map (ε₁ : A₁ ⟶ B₁) (ε₂ : A₂ ⟶ B₂)
     (hα : MonObj.mul (X := A₁) ≫ α = (α ⊗ₘ α) ≫ MonObj.mul (X := A₂)) :
     kernelMul ε₁ hε₁ ≫ kernel.map ε₁ ε₂ α β h =
       ((kernel.map ε₁ ε₂ α β h) ⊗ₘ (kernel.map ε₁ ε₂ α β h)) ≫ kernelMul ε₂ hε₂ := by
-  apply (cancel_mono (kernel.ι ε₂)).1
-  simp only [Category.assoc, kernel.lift_ι, kernelMul_ι, kernelMul_ι_assoc]
-  rw [hα]
-  simp only [tensorHom_comp_tensorHom_assoc, kernel.lift_ι]
+  exact kernelMulOf_map (MonObj.mul (X := A₁)) (MonObj.mul (X := B₁))
+    (MonObj.mul (X := A₂)) (MonObj.mul (X := B₂)) ε₁ ε₂ hε₁ hε₂ α β h hα
 
 section Functor
 
@@ -107,9 +98,7 @@ theorem map_kernelMul_condition (ε : A ⟶ B)
     MonObj.mul (X := F.obj A) ≫ F.map ε =
       ((F.map ε) ⊗ₘ (F.map ε)) ≫ MonObj.mul (X := F.obj B) := by
   rw [Functor.obj.μ_def, Functor.obj.μ_def]
-  rw [Category.assoc, ← F.map_comp, hε, F.map_comp]
-  exact (Functor.LaxMonoidal.μ_natural_assoc F ε ε
-    (F.map (MonObj.mul (X := B)))).symm
+  exact map_kernelMulOf_condition F (MonObj.mul (X := A)) (MonObj.mul (X := B)) ε hε
 
 /-- If F preserves the actual specified kernel diagram, its native kernel comparison
 intertwines the induced nonunital product through the lax tensorator. The comparison is
@@ -121,16 +110,8 @@ theorem kernelMul_mapFunctor (ε : A ⟶ B) [HasKernel ε] [HasKernel (F.map ε)
         (PreservesKernel.iso F ε).hom =
       (((PreservesKernel.iso F ε).hom) ⊗ₘ ((PreservesKernel.iso F ε).hom)) ≫
         kernelMul (F.map ε) (map_kernelMul_condition F ε hε) := by
-  have hι : (PreservesKernel.iso F ε).hom ≫ kernel.ι (F.map ε) =
-      F.map (kernel.ι ε) := by
-    rw [PreservesKernel.iso_hom]
-    exact kernelComparison_comp_ι ε F
-  apply (cancel_mono (kernel.ι (F.map ε))).1
-  simp only [Category.assoc, hι, kernelMul_ι]
-  rw [← F.map_comp, kernelMul_ι, F.map_comp]
-  simp only [tensorHom_comp_tensorHom_assoc, hι, Functor.obj.μ_def]
-  exact (Functor.LaxMonoidal.μ_natural_assoc F (kernel.ι ε) (kernel.ι ε)
-    (F.map (MonObj.mul (X := A)))).symm
+  simpa only [kernelMul, Functor.obj.μ_def] using
+    kernelMulOf_mapFunctor F (MonObj.mul (X := A)) (MonObj.mul (X := B)) ε hε
 
 end Functor
 
