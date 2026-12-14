@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/well-separated-pair-decompositions/distinct-unordered-cross-pairs.md"}], "id": "af_99c91cfe5f310fff09ebdd46", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.crossPairs"}}]}
