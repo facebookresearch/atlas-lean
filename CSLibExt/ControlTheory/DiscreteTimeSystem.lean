@@ -83,4 +83,43 @@ def autonomous (step : X → X) : Cslib.FLTS X Unit :=
     (autonomous step).tr x input = step x := by
   rfl
 
+/-- A discrete-time system on arbitrary types `X` and `U` is given by an update
+`X × U → X`. From `x₀` on the given input stream, its trajectory is exactly the stream
+that starts at `x₀` and applies the update with the current input at each step.
+With the singleton input type `Unit`, the autonomous trajectory iterates its state map.
+For a set-valued update `post`, the labelled successor set is exactly `post (s, u)`,
+and a trajectory from `x₀` chooses a member at each step. The observation map is
+optional: when provided, it is applied to each current state, including the initial one.
+
+Derived here from the existing CSLib transitions and trajectory API. The Lean statement
+uses a common input type and imposes no finiteness, metric, measure, or algebraic structure.
+
+Source: [S. M. LaValle, *Planning Algorithms*
+(§1.5 background, §2.1 (2.1), §10.1 p. 499, and §11.1.1 p. 561)][lavalle2006planning]. -/
+theorem discreteTimeSystem_spec (update : X × U → X) (post : X × U → Set X)
+    (x₀ : X) (input : ℕ → U) (x : ℕ → X) :
+    let S : Cslib.FLTS X U := ⟨Function.curry update⟩
+    let R : Cslib.LTS X U := ⟨fun s u t ↦ t ∈ post (s, u)⟩
+    ((x 0 = x₀ ∧ ∀ k, x (k + 1) = update (x k, input k)) ↔ x = trajectory S x₀ input) ∧
+    (∀ (step : X → X) (unitInput : ℕ → Unit) (k : ℕ),
+      trajectory (autonomous step) x₀ unitInput k = step^[k] x₀) ∧
+    (∀ s u, R.image s u = post (s, u)) ∧
+    ((x 0 = x₀ ∧ R.OmegaExecution x input) ↔
+      x 0 = x₀ ∧ ∀ k, x (k + 1) ∈ post (x k, input k)) ∧
+    (∀ observe : X → Y,
+      observations S observe x₀ input = observe ∘ trajectory S x₀ input ∧
+      ∀ y : ℕ → Y, (∀ k, y k = observe (x k)) ↔ y = observe ∘ x) := by
+  dsimp only
+  refine ⟨⟨fun h ↦ eq_trajectory_of_recurrence _ _ _ h.1 h.2, ?_⟩, ?_, ?_, Iff.rfl, ?_⟩
+  · rintro rfl
+    exact ⟨trajectory_zero _ _ _, trajectory_succ _ _ _⟩
+  · intro step unitInput k
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [trajectory_succ, autonomous_tr, ih, Function.iterate_succ_apply']
+  · intro s u
+    rfl
+  · intro observe
+    exact ⟨rfl, fun y ↦ funext_iff.symm⟩
+
 end ControlTheory
