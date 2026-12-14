@@ -38,7 +38,6 @@
 - [Moment determinacy on compact subsets of Euclidean space](moment-determinacy-on-compact-subsets-of-r-d-sim.md)
 - [The mutation realization solves the mutation martingale problem](mutation-realization-solves-the-mutation-marting.md)
 - [Semigroup-free uniqueness: conditional polynomial identities determine finite-dimensional laws](semigroup-free-uniqueness-conditional-polynomial.md)
-- [The semigroup route and the stochastic-calculus route give the same neutral Wright–Fisher diffusion](semigroup-route-and-stochastic-calculus-route-gi.md)
 - [Uniqueness in law for the K-allele martingale problem with a general bounded mutation matrix](uniqueness-in-law-for-the-k-allele-martingale-pr.md)
 - [Uniqueness in law for the neutral Wright–Fisher martingale problem](uniqueness-in-law-for-the-neutral-martingale-pro.md)
 - [Weak solutions of the Wright–Fisher SDE solve the Wright–Fisher martingale problem](weak-solutions-of-the-wright-fisher-sde-solve-th.md)
