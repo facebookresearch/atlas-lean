@@ -151,4 +151,8 @@ def machineCodeUnderAttack (n : ℕ+) (decode : ℕ → Instruction) :
      next := fun s t => normalStep decode s t ∨ attackStep s t },
     fun _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl⟩
 
+-- The fields of `State` and `MachineSemantics` are described in their structures' docstrings.
+attribute [nolint docBlame] State.code State.data State.registers State.pc
+  MachineSemantics.initial MachineSemantics.normal MachineSemantics.attack MachineSemantics.next
+
 end Cslib.ControlFlowIntegrity
