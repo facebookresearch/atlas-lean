@@ -208,19 +208,7 @@ def specialArrow : SpecialFibre π T X ⟶ NormalizedModel (L := L) X :=
 /-- Galois acts through the actual field automorphism on the fibre product. -/
 def genericGalois (σ : Galois K L) : GenericFibre (L := L) X ⟶
     GenericFibre (L := L) X :=
-  pullback.lift (pullback.fst _ _)
-    (pullback.snd _ _ ≫ Spec.map (CommRingCat.ofHom σ.toRingHom))
-    (by
-      dsimp only [genericBaseMap]
-      rw [Category.assoc, ← Spec.map_comp]
-      have h : CommRingCat.ofHom (algebraMap R L) ≫
-          CommRingCat.ofHom σ.toRingHom = CommRingCat.ofHom (algebraMap R L)
-            := by
-        ext r
-        change σ (algebraMap R L r) = algebraMap R L r
-        rw [IsScalarTower.algebraMap_apply R K L, σ.commutes]
-      rw [h]
-      exact pullback.condition)
+  scalarOperator X L (σ.restrictScalars R)
 
 /-- The Galois actions on the generic fibre and on the normalized model are compatible with the
 generic arrow, and inertia acts trivially on the special fibre. These always hold
