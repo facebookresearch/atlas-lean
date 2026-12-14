@@ -21,18 +21,13 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectMinFac
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectSteuerwald
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectHBCAdmissible
 public import MathlibExt.NumberTheory.ArithmeticFunction.HBCThreeQuarterProductBound
+public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectFivePrimes
+
+/-! # Remaining bounds on odd perfect numbers -/
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Sylvester's bound on the number of prime divisors of an odd perfect number.** Every odd
-perfect number has at least five distinct prime divisors.
-
-Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
-(2024), Article A114, Lemma 1 (ii) (`integers-2024-A114-lem-1`). -/
-public theorem_wanted oddPerfect_five_le_card_primeFactors (N : ℕ) (hodd : Odd N)
-    (hperf : N.Perfect) : 5 ≤ N.primeFactors.card
 
 /-- **Nielsen's bound on the number of prime divisors of an odd perfect number.** Every odd perfect
 number $N$ has at least ten distinct prime divisors, and at least twelve if $3$ does not divide $N$.
