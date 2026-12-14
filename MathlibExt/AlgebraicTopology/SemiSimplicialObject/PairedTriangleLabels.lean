@@ -164,6 +164,9 @@ def topEquiv : T ≃ P.Cell r 2 where
     have he : e = .refl _ := RelEmbedding.ext (congrFun e.strictMono.eq_id)
     rw [he]; rfl
 
+@[simp]
+lemma topEquiv_apply (t : T) : P.topEquiv r t = P.triangle r t := by rfl
+
 instance high (k : ℕ) : IsEmpty (P.Cell r (k + 3)) := ⟨fun c ↦ by
   obtain ⟨t, e, _⟩ := P.reps r c
   have card := Fintype.card_le_of_injective _ e.injective

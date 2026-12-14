@@ -40,6 +40,11 @@ example (d : T × Fin 3) :
 example (t : T) (e : Fin 2 ↪o Fin 3) : P.restrict r e (P.triangle r t) = P.label r t e :=
   P.triangle_subface r t e
 example : T ≃ P.Cell r 2 := P.topEquiv r
+example : Bijective (P.triangle r) := by
+  rw [← show ⇑(P.topEquiv r) = P.triangle r from funext (P.topEquiv_apply r)]
+  exact (P.topEquiv r).bijective
+example (t : T) : (P.topEquiv r).symm (P.triangle r t) = t := by
+  rw [← P.topEquiv_apply r t, Equiv.symm_apply_apply]
 example (k : ℕ) : IsEmpty (P.Cell r (k + 3)) := inferInstance
 example : SemiSimplicialObject (Type u) := P.diagram r
 example (d : T × Fin 3) (w : Δ 1) : P.point d.1 (w.map (side d.2)) =

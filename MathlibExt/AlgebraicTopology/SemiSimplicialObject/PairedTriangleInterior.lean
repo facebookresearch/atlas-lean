@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.AlgebraicTopology.SemiSimplicialObject.PairedTriangleRealization
 public import Mathlib.Data.Finset.Sort
+import Mathlib.Order.Hom.PowersetCard
 
 /-! # Open simplices and the topology of the edge-paired surface -/
 
@@ -80,10 +81,7 @@ private lemma unambiguous (v : Pieces) {z z' : P.InteriorPoint r}
     simpa only [Finset.card_map, Finset.card_univ, Fintype.card_fin,
       Nat.add_right_cancel_iff] using h
   subst m
-  have ord (g : Fin (n+1) ↪o Fin (v.1+1)) :
-      g = (Finset.univ.map g.toEmbedding).orderEmbOfFin (by simp) :=
-    Finset.orderEmbOfFin_unique' _ (fun j ↦ Finset.mem_map.mpr ⟨j, Finset.mem_univ _, rfl⟩)
-  have ef : e = f := by rw [ord e, ord f]; congr!
+  have ef : e = f := Set.powersetCard.ofFinEmbEquiv.injective (Subtype.ext he)
   subst f
   have ce : c = c' := hc.symm.trans hc'
   have we : w = w' := StdSimplex.ext (Finsupp.mapDomain_injective e.injective
