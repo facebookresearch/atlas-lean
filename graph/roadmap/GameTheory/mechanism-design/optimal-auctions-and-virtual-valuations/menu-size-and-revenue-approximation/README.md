@@ -10,6 +10,8 @@ The optimal mechanism for several independent items may need a continuum of menu
 
 - [Bounded menus approximate the optimal revenue](bounded-menus-approximate-optimal-revenue.md): the main statement.
 - [Menu-size-restricted revenue and the revenue approximation complexity](revenue-approximation-complexity.md): mechanisms, finite menus, $\mathrm{Rev}_C$, $\mathrm{Rev}$ and $C(n, \varepsilon)$.
+- [Subdomain and finite-cover revenue bounds](subdomain-and-cover-revenue-bounds.md): weighted optimal revenues on nested measurable sets and finite covers.
+- [At most one high value](at-most-one-high-value.md): Lemma 2.2, with its remaining proof prerequisites in its Expansion.
 - [Rounding the cheap part of a menu](rounding-the-cheap-part-of-a-menu.md): the last step of the main proof, with an explicit count.
 - [Polynomial menus approximate the revenue of selling separately](polynomial-menus-approximate-separate-selling.md): a polynomial bound against a weaker benchmark.
 - [Selling disjoint groups of items with separate menus](selling-disjoint-groups-with-separate-menus.md): menus for disjoint groups of items combine, used in the polynomial bound.
