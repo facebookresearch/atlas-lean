@@ -1,25 +1,12 @@
 # Dividing a Noetherian local ring by one element lowers its dimension by at most one
 
-Let $(R, \mathfrak m)$ be a commutative Noetherian local ring and let $x \in \mathfrak m$. Then
+Let $(R, \mathfrak m)$ be a commutative [Noetherian](../../noetherian-and-artinian-rings/noetherian-ring.md) [local ring](../local-rings-and-residue-fields/local-ring.md) and let $x \in \mathfrak m$. Then
 
 $$
 \dim R \le \dim R/xR + 1 .
 $$
 
-If moreover $x$ lies in none of the minimal prime ideals of $R$, for example if $x$ is a nonzerodivisor of $R$, then equality holds: $\dim R = \dim R/xR + 1$. Here $\dim$ is the Krull dimension.
-
-## Depends on
-
-- [Krull dimension of a commutative semiring](krull-dimension.md)
-- [Local ring](../local-rings-and-residue-fields/local-ring.md)
-- [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-
-## Proof depends on
-
-- [Dimension theorem for Noetherian local rings](../graduate-commutative-algebra/filtrations-and-hilbert-functions/dimension-theorem.md)
-- [Every element of a minimal prime ideal is a zero divisor](minimal-prime-consists-of-zero-divisors.md)
-- [Quotient of a local ring by a proper ideal is local](../local-rings-and-residue-fields/quotient-of-ne-top.md)
+If moreover $x$ lies in none of the minimal prime ideals of $R$, for example if $x$ is a nonzerodivisor of $R$ ([such an element avoids every minimal prime](minimal-prime-consists-of-zero-divisors.md)), then equality holds: $\dim R = \dim R/xR + 1$. Here $\dim$ is the [Krull dimension](krull-dimension.md), and $R/xR$ is the [quotient ring](../../commutative-rings/quotient-ring.md) of $R$ by the ideal $xR$.
 
 ## Remarks
 
