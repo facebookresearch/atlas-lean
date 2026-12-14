@@ -1,6 +1,6 @@
 # The Poisson construction has the generator-defined Λ-coalescent law
 
-Let $\Lambda$ be a finite measure on $[0,1]$ with $\Lambda(\{0\})=0$. Let $\Pi$ be the process on [partitions](../../../SetTheory/sets-functions-relations/set-partition.md) of $\mathbb N$ given by the [consistent Poisson construction on the natural numbers](poisson-construction-consistent-restrictions.md): its restrictions to $\{1,\ldots,n\}$ have the laws of the Poisson merger processes $\Pi^n$ defined there, each started from the partition into singletons, so $\Pi$ starts from the partition of $\mathbb N$ into singletons.
+Let $\Lambda$ be a finite measure on $[0,1]$ with $\Lambda(\{0\})=0$. Let $\Pi$ be the process on [partitions](../../../SetTheory/sets-functions-relations/set-partition.md) of $\mathbb N$ given by the [consistent Poisson construction on the natural numbers](poisson-construction-consistent-restrictions.md): its restrictions to $\{1,\ldots,n\}$ have the laws of the Poisson merger processes $\Pi^n$ defined there, each started from the partition into singletons, and $\Pi$ starts from the partition of $\mathbb N$ into singletons.
 
 The law of $\Pi$ is that of the [Λ-coalescent on the natural numbers](../multiple-merger-coalescents/speed-of-coming-down-from-infinity/lambda-coalescent-on-n-as-a-time-indexed-cadlag.md) defined by the [Λ-coalescent rate matrices on partitions of finite samples](the-coalescent-rate-matrix-on-partitions-of-a-fi.md), with [Pitman's merger rates](merger-rate.md) for each specified set of merging blocks.
 
