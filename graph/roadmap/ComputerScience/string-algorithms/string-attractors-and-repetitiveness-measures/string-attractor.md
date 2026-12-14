@@ -1,6 +1,6 @@
 # String attractors
 
-Let $T$ be a string of length $n$ whose letters are natural numbers, with positions numbered $0, \dots, n - 1$, and write $T[i..j]$ for the substring of $T$ from position $i$ to position $j$, both included. A finite set $\Gamma$ of natural numbers is a *string attractor* of $T$ if every element of $\Gamma$ is a position of $T$, that is, smaller than $n$, and every substring $T[i..j]$ with $i \le j < n$ has an occurrence $T[i'..j'] = T[i..j]$ with $i' \le j' < n$ that contains some element $k \in \Gamma$, $i' \le k \le j'$. Only nonempty substrings within $T$ are tested, so the empty set is a string attractor of the empty string.
+Let $T$ be a string of length $n$ whose letters are natural numbers, with positions numbered $0, \dots, n - 1$, and write $T[i..j]$ for the substring of $T$ from position $i$ to position $j$, both included. A finite set $\Gamma$ of natural numbers is a *string attractor* of $T$ if every element of $\Gamma$ is a position of $T$, that is, smaller than $n$, and every substring $T[i..j]$ with $i \le j < n$ has an occurrence $T[i'..j'] = T[i..j]$ with $i' \le j' < n$ that contains some element $k \in \Gamma$, $i' \le k \le j'$. Only nonempty [substrings](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-problems/substring.md) within $T$ are tested, so the empty set is a string attractor of the empty string.
 
 ## Remarks
 
