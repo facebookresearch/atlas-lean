@@ -91,3 +91,7 @@
 - [Type safety: closed typed terms never get stuck](not-stuck-of-refl-trans-gen.md)
 - [Affine typing](affine-typing.md)
 - [Linear terms are affine](affine.md)
+- [Danos–Regnier correctness criterion for proof nets](danos-regnier-correctness-criterion.md)
+- [Girard: cut elimination for linear logic proof nets is strongly normalizing](linear-logic-cut-elimination-is-strongly-normal.md)
+- [Benton: linear/non-linear models of intuitionistic linear logic](benton-linear-non-linear-adjunction-models.md)
+- [Girard: light linear logic captures polynomial time](light-linear-logic-captures-polynomial-time.md)

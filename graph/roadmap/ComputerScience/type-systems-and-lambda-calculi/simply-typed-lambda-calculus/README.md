@@ -43,3 +43,5 @@
 - [Substituting by an extended substitution, via lifting](subst-cons.md)
 - [Instantiation is substitution by an extended identity](instantiate-eq-subst-cons.md)
 - [Decision problems for simple types](decision-problems-for-simple-types/README.md)
+- [Friedman: completeness of beta-eta conversion for the full type hierarchy](friedman-completeness-of-beta-eta-conversion.md)
+- [Loader: lambda definability is undecidable](loader-lambda-definability-is-undecidable.md)

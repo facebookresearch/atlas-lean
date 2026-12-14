@@ -23,3 +23,4 @@ The semantic models of Hoare's Communicating Sequential Processes in Roscoe's pr
 - [Divergence membership](mem-csp-divergences-iff.md)
 - [Flooded trace membership](mem-csp-flooded-traces-iff.md)
 - [Flooded failure membership](mem-csp-flooded-failures-iff.md)
+- [Brookes–Hoare–Roscoe: the failures model of CSP](full-abstraction-of-the-csp-failures-model.md)

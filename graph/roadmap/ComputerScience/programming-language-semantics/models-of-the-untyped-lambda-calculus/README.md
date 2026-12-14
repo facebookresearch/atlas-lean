@@ -30,6 +30,8 @@ This topic interprets the untyped λ-terms, in locally nameless form (free varia
 
 - [The graph model separates $\lambda x.\lambda y.x$ from $\lambda x.\lambda y.y$](denote-k-ne-denote-kstar.md)
 - [The η-rule is not sound in the graph model](exists-denote-eta-ne.md)
+- [Domain theory and sequentiality](domain-theory-and-sequentiality/README.md)
+- [Abramsky–Ong: the lazy lambda calculus](full-abstraction-for-the-lazy-lambda-calculus.md)
 
 ## Related topics
 

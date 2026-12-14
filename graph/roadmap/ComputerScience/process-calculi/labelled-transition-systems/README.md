@@ -11,3 +11,4 @@
 - [Labelled infinite executions give state runs](omega-run-of-omega-execution.md)
 - [Shifting a sequence drops its first terms](shift-seq-eq-drop.md)
 - [Progress under weak fairness by a variant function](exists-of-variant.md)
+- [True concurrency and traces](true-concurrency-and-traces/README.md)

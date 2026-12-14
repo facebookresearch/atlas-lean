@@ -12,3 +12,4 @@ Intersection type assignment for the untyped λ-calculus, with and without the u
 - [Adequacy lemma for system D](adequacy-lemma-for-system-d.md)
 - [Typing substituted terms with intersections](typing-substituted-terms-with-intersections.md)
 - [β-normal terms are typable in system D](normal-terms-are-typable-in-system-d.md)
+- [Urzyczyn: intersection type inhabitation is undecidable](intersection-type-inhabitation-is-undecidable.md)

@@ -104,6 +104,9 @@ Operational semantics over labelled transition systems, program behaviors and co
 - [Call by name evaluates $(\lambda x.\,0)\,\Omega$ to $0$](eval-discard-loop.md)
 - [Call by value reaches no value from $(\lambda x.\,0)\,\Omega$](not-cbv-steps-value-discard-loop.md)
 - [Call by value never stops on $(\lambda x.\,0)\,\Omega$](cbv-steps-discard-loop-step.md)
+- [Game semantics of Algol-like languages](game-semantics-of-algol-like-languages/README.md)
+- [Mason–Talcott: the CIU theorem](the-ciu-theorem.md)
+- [Felleisen: the expressive power of programming languages](expressive-power-of-programming-languages.md)
 
 ## Related topics
 

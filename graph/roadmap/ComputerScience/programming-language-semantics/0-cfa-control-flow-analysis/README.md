@@ -83,3 +83,6 @@
 - [The tokens mentioned by a constraint list](tokens.md)
 - [The variables mentioned by a constraint list](vars-2.md)
 - [Running the charged solver](run-2.md)
+- [Palsberg–O'Keefe: safety analysis equals typability](safety-analysis-equals-typability.md)
+- [Van Horn–Mairson: k-CFA is EXPTIME-complete](k-cfa-is-exptime-complete.md)
+- [Van Horn–Mairson: 0-CFA is PTIME-complete](0-cfa-is-ptime-complete.md)
