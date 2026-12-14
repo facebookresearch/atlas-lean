@@ -4,6 +4,7 @@ Named transcendental functions and their series, integral representations and id
 
 - [Bessel kernel](bessel-kernel/README.md)
 - [Gamma and digamma functions](gamma-function/README.md)
+- [Positive-axis asymptotics of the two-parameter Mittag–Leffler function](positive-axis-asymptotics-of-the-two-parameter-mittag-leffler-function.md)
 - [Hypergeometric functions](hypergeometric-functions/README.md)
 - [Exponential, logarithmic and related functions](elementary-transcendental-functions/README.md)
 - [Bernoulli polynomials, polylogarithms and Clausen functions](bernoulli-polylog-clausen/README.md)
