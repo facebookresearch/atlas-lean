@@ -8,15 +8,12 @@ A *based map* $f\colon (S^n, s_0) \to (X, x_0)$ is a continuous $f\colon S^n \to
 
 If $f$ is a based map, then $f \circ q$ sends $\partial I^n$ to $x_0$. Composing a based homotopy with $q \times \mathrm{id}_I$ gives a homotopy through such maps, so the map is well defined. The domain $I^n \times I$ is compact by the Heine–Borel theorem. Hence $q$ and $q \times \mathrm{id}_I$ are continuous surjections from compact spaces onto Hausdorff spaces, and so are quotient maps. A map $(I^n, \partial I^n) \to (X, x_0)$, or a homotopy through such maps, is constant on the fibres of $q$, respectively of $q \times \mathrm{id}_I$. By the universal property of quotient maps it factors uniquely through $S^n$, respectively $S^n \times I$. This gives the inverse.
 
-## Expansion
-
-A good expansion of this node links each result it uses: Unit $n$-sphere $S^n = \{x \in \mathbb{R}^{n+1} : \|x\| = 1\}$ with the subspace topology.
-
 ## Depends on
 
 - [Homotopy of continuous maps](../homotopy.md)
 - [Homotopy group π_n(X, x_0), n ≥ 1: the homotopy classes of maps (I^n, ∂I^n) → (X, x_0), with the sum given by concatenation in the first coordinate](homotopy-group.md)
 - [Coinduced topology and the quotient topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
+- [Unit sphere in Euclidean space](../../../manifolds-geometric-topology/annulus-theorem/sph.md)
 
 ## Proof depends on
 
