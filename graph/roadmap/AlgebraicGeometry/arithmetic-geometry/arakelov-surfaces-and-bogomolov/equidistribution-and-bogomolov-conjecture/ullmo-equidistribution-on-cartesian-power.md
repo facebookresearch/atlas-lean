@@ -1,8 +1,8 @@
 # Equidistribution of small points on a Cartesian power of a curve
 
-**Lemma (Ullmo, Lemma 4.1).** Let $K$ be a number field, let $\overline K$ be an algebraic closure of $K$, and let $X/K$ be a smooth projective geometrically connected curve of genus $g\ge 2$. In the setting of [generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md), fix a sequence $y_n=(x_{n,1},\ldots,x_{n,g})\in X^g(\overline K)$ given by Ullmo, §3, Proposition 3.1.
+**Lemma.** Let $K$ be a number field, let $\overline K$ be an algebraic closure of $K$, and let $X/K$ be a smooth projective geometrically connected curve of genus $g\ge 2$. In the setting of [generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md), fix a sequence $y_n=(x_{n,1},\ldots,x_{n,g})\in X^g(\overline K)$ given by the [generic small points lemma](ullmo-generic-small-points-on-cartesian-power.md).
 
-Fix an embedding $\sigma\colon\overline K\hookrightarrow\mathbb C$, write $X_{\mathbb C}=X\otimes_{K,\sigma|_K}\mathbb C$, and view algebraic points as complex points through $\sigma$. For $1\le i\le g$, let $\pi_i\colon X_{\mathbb C}^g\to X_{\mathbb C}$ be the $i$-th projection. Let $\nu$ be the canonical Arakelov $(1,1)$-form on $X_{\mathbb C}$. For each $n$, write $O(y_n)=\operatorname{Gal}(\overline K/K)\cdot y_n$ for the finite, nonempty Galois orbit, $\#O(y_n)$ for its cardinality, and $\delta_\alpha$ for the Dirac probability measure at $\alpha\in X_{\mathbb C}^g$.
+Fix an embedding $\sigma\colon\overline K\hookrightarrow\mathbb C$, write $X_{\mathbb C}=X\otimes_{K,\sigma|_K}\mathbb C$, and view algebraic points as complex points through $\sigma$. For $1\le i\le g$, let $\pi_i\colon X_{\mathbb C}^g\to X_{\mathbb C}$ be the $i$-th projection. Let $\nu$ be the [canonical Arakelov $(1,1)$-form](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md) on $X_{\mathbb C}$. For each $n$, write $O(y_n)=\operatorname{Gal}(\overline K/K)\cdot y_n$ for the finite, nonempty Galois orbit, $\#O(y_n)$ for its cardinality, and $\delta_\alpha$ for the Dirac probability measure at $\alpha\in X_{\mathbb C}^g$.
 
 The probability measures
 
@@ -38,7 +38,7 @@ Here weak convergence means convergence of the integrals of every continuous rea
 - Define the admissible pairing $(\cdot,\cdot)_a$ and the admissible self-intersection $(\omega_a,\omega_a)_a$ (Zhang, Invent. Math. 112 (1993)).
 - Define the admissible height $h_{\omega_a}$ attached to $\omega_a$ (Zhang, Invent. Math. 112 (1993)).
 
-The product admissible metrization, uniform height approximation, and identification of the normalized top Chern form with the product Arakelov measure in Ullmo, §4, proof of Lemma 4.1, require statement pages.
+Proof inputs: the product admissible metrization, the uniform height approximation, and the identification of the normalized top Chern form with the product Arakelov measure in Ullmo, §4, proof of Lemma 4.1.
 
 ## Sources
 
