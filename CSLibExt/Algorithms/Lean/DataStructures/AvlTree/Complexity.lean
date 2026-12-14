@@ -58,10 +58,7 @@ variable {α : Type u}
 For a binary tree with cached heights (each node stores a natural number, its cached height, besides
 its left subtree, key and right subtree), the size of $t$ is the number of nodes of the binary tree
 obtained from $t$ by erasing its cached heights, that is, the number of nodes (keys) of $t$. The
-cached height values play no role.
-
-The empty tree has size $0$. A node with left and right subtrees $L$ and $R$ has size $|L|+|R|+1$,
-regardless of the cached height. This includes a node constructed with its correct cached height. -/
+cached height values play no role. -/
 public def size (t : Tree α) : Nat := (toBinaryTree t).numNodes
 
 /-- The empty tree has no keys. -/
@@ -286,9 +283,7 @@ public def deleteT [LinearOrder α] (x : α) (t : Tree α) : TimeM Nat (Tree α)
 
 /-- **AVL rebalancing costs at most five units.**
 For all binary trees $l$, $r$ with cached heights and every key $x$, with no balance, cache or order
-hypothesis, the cost of counted rebalancing of $l$, $x$, $r$ is at most $5$. The bound is attained
-by a double rotation, which inspects a heavy child and an inner grandchild and performs three node
-rebuilds.
+hypothesis, the cost of counted rebalancing of $l$, $x$, $r$ is at most $5$.
 
 In this operation-count model one unit is charged for each visit to a nonempty node in a recursive
 traversal, each executed key comparison ($<$), each inspection of a nonempty heavy child or inner

@@ -551,12 +551,8 @@ theorem searchAugmented_eq_map_lowerBound (x : α) (cs : List (List α)) :
 
 /-- **Binary search computes the lower bound.**
 On an array whose entries come from a linearly ordered set and are sorted in nondecreasing order,
-binary
-search for a key returns the lower bound of the key in the array's list of entries: the number of
-entries
-less than the key. For a sorted list this is the first index whose entry is not less than the key,
-or the
-length of the list if every entry is less than the key. -/
+binary search for a key returns the lower bound of the key in the array's list of entries: the
+number of entries less than the key. -/
 theorem lowerBound_toList_eq_ret_lowerBound {β : Type*} [LinearOrder β] (xs : Array β) (key : β)
     (hs : xs.Pairwise (fun x y => x ≤ y)) :
     lowerBound key xs.toList = (TimeM.lowerBound xs key).ret := by
