@@ -199,9 +199,10 @@ variation distance `totalVariationDist (p n).toMeasure q.toMeasure` is
 
 Source: [P. Flajolet and R. Sedgewick, *Analytic Combinatorics* (§IX.2.1, Definition IX.1, (5) and
 (7), and the remark that (5) and (7) imply one another, pp. 621–622, for the equivalence of the
-first two statements; Note IX.2, p. 623, for the uniform convergence; Note IX.4, p. 623, for the
-two forms of the distance and for convergence implying that the distance tends to `0`)]
-[flajolet2009analytic]. The source does not state the implication from the distance tending to `0`
+first two statements; Note IX.2, p. 623, for the uniform convergence; Note IX.4, p. 623, for the two
+forms of the distance and for convergence implying that the distance tends to
+0)][flajolet2009analytic].
+The source does not state the implication from the distance tending to `0`
 to (7); it is derived here from `|mass (p n) k - mass q k| ≤ 2 * totalVariationDist …`. -/
 theorem tendsto_cdf_mass_totalVariationDist_tfae (p : ℕ → PMF ℕ) (q : PMF ℕ) :
     (∀ n, totalVariationDist (p n).toMeasure q.toMeasure =
