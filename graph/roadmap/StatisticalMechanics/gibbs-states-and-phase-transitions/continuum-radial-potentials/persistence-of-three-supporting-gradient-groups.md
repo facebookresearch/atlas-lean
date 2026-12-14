@@ -1,6 +1,6 @@
 # Three separated supporting-gradient groups persist under a small attraction
 
-Let $\Omega=(0,\infty)\times\mathbb R$, let $F$ be finite and convex on $\Omega$, and suppose $B(\lambda_0,r)\subseteq\Omega$ for some $r>0$. Let $\gamma>0$ and assume
+Let $\Omega=(0,\infty)\times\mathbb R$, let $F$ be finite and convex on $\Omega$, and fix $g,v_1,v_2,v_3\in\mathbb R^2$ and $b\in\mathbb R$. All balls here, in the $(\beta,h)$-plane and in the slope plane, are for the max norm $\lVert(x,y)\rVert=\max\{|x|,|y|\}$. Suppose $B(\lambda_0,r)\subseteq\Omega$ for some $r>0$. Let $\gamma>0$ and assume
 
 $$\overline B(g,\gamma)\subseteq\partial F(\lambda_0),
 \qquad
@@ -19,7 +19,7 @@ $$|Q-F|\le a^2\quad\text{on }B(\lambda_0,r),
 \qquad
 P(\lambda_0)\le Q(\lambda_0)+Ca,$$
 
-and every active supporting vector arising from a maximizing density on $B(\lambda_0,r)$ has density coordinate $d$ with $|d|\le D$. Then there is
+and every maximizing density $d$ at a point $y=(\beta,h)\in B(\lambda_0,r)$ for which $\partial Q(\beta,h+\beta ad)$ contains a vector with density coordinate $d$ satisfies $|d|\le D$. Then there is
 
 $$\lambda'\in B(\lambda_0,Sa)\cap B(\lambda_0,r)$$
 

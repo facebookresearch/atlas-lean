@@ -32,7 +32,7 @@ then the extended pair energy of every $N$-particle configuration satisfies
 
 $$E_N^\Phi\ge-\frac{t^2}{2}N.$$
 
-Let $Z_{L,N}^\Phi(\beta)$ be the canonical partition integral in the centered cube of side $L$. For every $\beta,d>0$, and also for $d=0$, the finite limit
+Under this condition, let $Z_{L,N}^\Phi(\beta)$ be the canonical partition integral in the centered cube of side $L$. For every $\beta,d>0$, and also for $d=0$, the finite limit
 
 $$H_\Phi(\beta,d)=-\lim_{\substack{L\to\infty\\N/L^3\to d}}
 \frac{\log Z_{L,N}^\Phi(\beta)}{tL^3}$$
