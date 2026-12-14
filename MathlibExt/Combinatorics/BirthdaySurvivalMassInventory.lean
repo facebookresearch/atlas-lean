@@ -18,8 +18,10 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, random address functions and collisions, pp. 64–67. Vadhan studies hash addresses
-and collisions. The first-repeat survival inversion is proved here for independent categorical
-addresses.
+and collisions. The first-repeat survival inversion is proved here: for one weight function used
+at every draw (as for independent addresses with a common categorical law), the collision-free
+sums through the alphabet size determine the multiset of weights, and conversely; the formal
+statement allows arbitrary real weights.
 -/
 
 @[expose] public section
@@ -33,8 +35,9 @@ every other member of that set, each once. With no keys only the empty set quali
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, random address functions and collisions, pp. 64–67. Vadhan models sequences of
-addresses by finite functions. Independent addresses and the first-repeat survival measurements
-are the model here. -/
+addresses by finite functions. The model here uses one weight function at every draw, as for
+independent addresses with a common categorical law: `reach` gives the weight of each
+collision-free final set, and its sum over all sets is the first-repeat survival value. -/
 noncomputable def reach (p : I → ℝ) : ℕ → Finset I → ℝ
   | 0,S => if S=∅ then 1 else 0
   | k+1,S => ∑ i ∈ S,p i*reach p k (S.erase i)
