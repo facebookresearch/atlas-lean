@@ -565,4 +565,8 @@ theorem not_admissible_headConst : ¬ headConst.Admissible binR := by
   have e := h.head_isVar (.const 0) (by decide)
   exact absurd e (by decide)
 
+/-- `q₁` has a core, and each of its cores is a minimization of `q₁` over `binR`. -/
+example : (∃ Q', IsCore Q' q₁) ∧ ∀ Q', IsCore Q' q₁ → IsMinimization binR Q' q₁ :=
+  exists_isCore_and_isMinimization admissible_q₁
+
 end Cslib.Databases.ConjunctiveQueryCoresTests

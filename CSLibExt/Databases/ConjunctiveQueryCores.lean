@@ -1011,4 +1011,15 @@ theorem ucontained_iff_hom (U U' : List Query) :
     obtain ⟨q', hq', h, hh⟩ := h q hq
     exact ⟨q', hq', (contained_iff_hom q q').mpr ⟨h, hh⟩⟩
 
+/-- **Every conjunctive query has a core, and every core is a minimization.** For a query `Q`
+admissible over a schema `S`, some query is a core of `Q` (`IsCore`), and every core of `Q` is a
+minimization of `Q` over `S` (`IsMinimization`).
+
+Source: M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
+Data*, preliminary version of 19 August 2022, open access at
+<https://github.com/pdm-book/community>, Proposition 16.4 and Lemma 16.5 (p. 126). -/
+theorem exists_isCore_and_isMinimization {S : Schema} {Q : Query} (hQ : Q.Admissible S) :
+    (∃ Q', IsCore Q' Q) ∧ ∀ Q', IsCore Q' Q → IsMinimization S Q' Q :=
+  ⟨(exists_isCore hQ).imp fun _ h => h.1, fun _ h => h.isMinimization hQ⟩
+
 end Cslib.Databases.ConjunctiveQueries.WithConstants
