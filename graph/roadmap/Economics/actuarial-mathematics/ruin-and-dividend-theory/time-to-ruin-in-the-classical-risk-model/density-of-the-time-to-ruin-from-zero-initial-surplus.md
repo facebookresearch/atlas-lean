@@ -14,7 +14,7 @@ where $p_1$ is the equilibrium density and $p^{n*}$ the $n$-fold convolution of 
 
 - [Transform identity for the root of Lundberg's equation](transform-identity-for-the-root-of-lundberg-s-equation.md): applied with $f = p_1$, which is a nonnegative density, so its transform is finite. It shows that the function on the right-hand side has Laplace transform $\tilde p_1(\rho(\delta))$ for every $\delta > 0$.
 - [Laplace transform of the time to ruin from zero surplus](laplace-transform-of-the-time-to-ruin-from-zero-surplus.md): $\tilde p_1(\rho(\delta)) = \phi_\delta(0)/\psi(0)$ $= \mathbb E[e^{-\delta T_0} \mid T_0 < \infty]$ for $\delta > 0$.
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md): applied to the finite measures $e^{-t}\, \Pr(T_0 \in dt \mid T_0 < \infty)$ and $e^{-t} g(t)\, dt$ on $[0, \infty)$, whose transforms agree at every $k = 0, 1, 2, \dots$ (take $\delta = k + 1$), it identifies $g$ as the conditional density.
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md): applied to the finite measures $e^{-t}\, \Pr(T_0 \in dt \mid T_0 < \infty)$ and $e^{-t} g(t)\, dt$ on $[0, \infty)$, whose transforms agree at every $k = 0, 1, 2, \dots$ (take $\delta = k + 1$), it identifies $g$ as the conditional density.
 
 ## Sources
 

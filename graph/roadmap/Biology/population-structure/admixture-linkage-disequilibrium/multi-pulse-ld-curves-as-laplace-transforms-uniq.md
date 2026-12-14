@@ -40,12 +40,12 @@ The maximum of $d^2e^{-d/2}$ is $16e^{-2}$, so the result follows from
 $8e^{-2}<2$.
 
 Injectivity for arbitrary finite measures on $[0,\infty)$ is the separate
-[uniqueness theorem for Laplace transforms](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md); the finite Vandermonde
+[uniqueness theorem for Laplace transforms](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md); the finite Vandermonde
 argument above does not establish it.
 
 ## Related topics
 
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md)
 
 ## Sources
 

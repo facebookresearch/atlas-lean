@@ -16,7 +16,7 @@ Since $\mathbb{E}(N_T)=T/\mu$, the Fano factor $\operatorname{Var}(N_T)/\mathbb{
 
 - [Mean count of an equilibrium renewal process](mean-count-of-an-equilibrium-renewal-process.md)
 - [Renewal processes](../../../../Probability/point-processes/renewal-processes/renewal-processes.md)
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md)
 
 ## Expansion
 
