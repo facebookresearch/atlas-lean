@@ -12,7 +12,7 @@ $$
 
 Then:
 
-1. **Compositional forward simulation.** $f$ is a forward simulation from $\prod_{i \in I} A_i$ to $\prod_{i \in I} B_i$. (Start-state matching holds coordinatewise; for any step $\vec s \xrightarrow{a} \vec s'$ in $\prod_i A_i$, finite action sharing guarantees that only finitely many components $i$ have $a \in \mathrm{acts}(A_i)$, and private internal steps of each $B_i$ before and after the synchronized action $a$ serialize in $\prod_i B_i$ because $\mathrm{int}(B_i)$ is disjoint from $\mathrm{acts}(B_j)$ for $j \neq i$.)
+1. **Compositional forward simulation.** $f$ is a forward simulation from $\prod_{i \in I} A_i$ to $\prod_{i \in I} B_i$.
 2. **Trace inclusion.** Consequently $\prod_{i \in I} A_i \le_T \prod_{i \in I} B_i$.
 
 ## Depends on
@@ -25,6 +25,10 @@ Then:
 - [Input/output automata, strong compatibility, and parallel composition](io-automata-and-compatibility.md)
 - [Forward simulations are sound for trace inclusion](../forward-and-backward-simulations/forward-simulations-are-sound.md)
 - [Compositional substitutivity of I/O automaton traces](compositional-substitutivity-of-io-automata-traces.md)
+
+## Expansion
+
+Check start-state matching coordinatewise, and serialize the private internal steps of each component around the synchronized action (derived, not stated in the source).
 
 ## Sources
 
