@@ -29,9 +29,9 @@ Reuses the shared strict-order bundle.
 It also proves that a social choice function is strategy-proof if and only if it is single-voter
 monotone, and, with finitely many voters, if and only if it is Maskin monotone
 (`isStrategyProof_iff_monotone`). Strategy-proofness gives Maskin monotonicity by changing the
-voters' rankings one at a time (`mono_many`). Conversely, if a voter gains by a misreport, moving
-the new outcome to the top of its true ranking, just above the old outcome, keeps both outcomes
-under Maskin monotonicity, which is impossible.
+voters' rankings one at a time (`IsStrategyProof.isMaskinMonotone`). Conversely, if a voter gains
+by a misreport, moving the new outcome to the top of its true ranking, just above the old outcome,
+keeps both outcomes under Maskin monotonicity, which is impossible.
 -/
 
 /-- **Strict preference orders for the Gibbard–Satterthwaite theorem.** A strict total order on a
@@ -876,7 +876,7 @@ theorem isStrategyProof_iff_monotone {Alt Voter : Type*} (F : SocialChoiceFuncti
     (IsStrategyProof F ↔ IsSingleVoterMonotone F) ∧
       (Finite Voter → (IsStrategyProof F ↔ IsMaskinMonotone F)) :=
   ⟨⟨isSingleVoterMonotone_of_isStrategyProof, isStrategyProof_of_isSingleVoterMonotone⟩,
-    fun _ => ⟨mono_many F, isStrategyProof_of_isMaskinMonotone⟩⟩
+    fun _ => ⟨IsStrategyProof.isMaskinMonotone, isStrategyProof_of_isMaskinMonotone⟩⟩
 
 end MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted
 end
