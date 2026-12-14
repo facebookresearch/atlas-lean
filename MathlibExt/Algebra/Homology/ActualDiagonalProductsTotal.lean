@@ -45,16 +45,15 @@ def actualProductDualCofanIsColimit (f : β → C) [HasProduct f] :
     rcases j with ⟨i⟩
     change (Pi.π f i).op ≫ (Pi.lift (fun k => (s.ι.app (Discrete.mk k)).unop)).op =
       s.ι.app (Discrete.mk i)
-    rw [← op_comp, Pi.lift_π]
-    rfl
+    rw [← op_comp, Pi.lift_comp_π]
   uniq s m hm := by
     have h : Pi.lift (fun i => (s.ι.app (Discrete.mk i)).unop) = m.unop := by
       apply Pi.hom_ext
       intro i
-      rw [Pi.lift_π]
+      rw [Pi.lift_comp_π]
       simpa only [unop_comp, Quiver.Hom.unop_op] using
         (congrArg Quiver.Hom.unop (hm (Discrete.mk i))).symm
-    exact congrArg Quiver.Hom.op h
+    simpa only [Quiver.Hom.op_unop] using congrArg Quiver.Hom.op h.symm
 
 theorem hasCoproduct_actual_opFamily_of_hasProduct (f : β → C) [HasProduct f] :
     HasCoproduct (fun i => Opposite.op (f i)) :=
@@ -68,7 +67,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   (K : HomologicalComplex₂ Cᵒᵖ (.down ℤ) (.down ℤ))
 
 def actualDiagonalProductFamily (n : ℤ) :
-    TotalFiber (.down ℤ) (.down ℤ) (.down ℤ) n → C :=
+    (ComplexShape.π (.down ℤ) (.down ℤ) (.down ℤ) ⁻¹' {n}) → C :=
   fun i => Opposite.unop ((K.X i.1.1).X i.1.2)
 
 /-- Products of the actual source diagonal families earn the chosen total.
