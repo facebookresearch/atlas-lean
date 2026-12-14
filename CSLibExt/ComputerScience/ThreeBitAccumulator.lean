@@ -47,22 +47,24 @@ either.
 Source: [Cornell CS 3410, *Processors* (§Data Path, §Instruction)][cornell-cs3410-2026sp-processors]
 and [Cornell CS 3410, *Numbers* (§Binary Numbers, §Addition)][cornell-cs3410-2026sp-numbers]. The
 sources do not define this one-register machine: the step is defined here from their register
-with an enable input fed by an adder, their immediate input and binary addition. -/
+with an enable input fed by an adder, their external interface of enable bits and immediate data,
+and binary addition; the reset and its priority over enable are those of the reset-enable
+register. -/
 def step (a : BitVec 3) (r e : Bool) (x : BitVec 3) : BitVec 3 :=
-  if r then 0 else if e then a + x else a
+  ResetEnableRegister.next a r e (a + x)
 
-theorem step_reset (a : BitVec 3) (e : Bool) (x : BitVec 3) : step a true e x = 0 := by
-  simp [step]
+theorem step_reset (a : BitVec 3) (e : Bool) (x : BitVec 3) : step a true e x = 0 :=
+  ResetEnableRegister.next_reset a e (a + x)
 
-theorem step_add (a x : BitVec 3) : step a false true x = a + x := by
-  simp [step]
+theorem step_add (a x : BitVec 3) : step a false true x = a + x :=
+  ResetEnableRegister.next_load a (a + x)
 
-theorem step_hold (a x : BitVec 3) : step a false false x = a := by
-  simp [step]
+theorem step_hold (a x : BitVec 3) : step a false false x = a :=
+  ResetEnableRegister.next_hold a (a + x)
 
 theorem toNat_step_add (a x : BitVec 3) :
     (step a false true x).toNat = (a.toNat + x.toNat) % 8 := by
-  simp [step, BitVec.toNat_add]
+  rw [step_add, BitVec.toNat_add]
 
 theorem step_eq_next (a : BitVec 3) (r e : Bool) (x : BitVec 3) :
     step a r e x = ResetEnableRegister.next a r e (a + x) :=
