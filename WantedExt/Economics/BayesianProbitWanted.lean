@@ -31,11 +31,11 @@ covariance `Σ / p`, the pair `(u, X)` is jointly Gaussian with `Cov(u, X) = 1` 
 signal; `posteriorMean` is that map. The signals themselves are drawn at the true utilities,
 so their law is `multivariateGaussian μ (Σ / p)`.
 
-Source: P. Natenzon, [*Random choice and learning*][natenzon2019random], *Journal of Political
-Economy* **127** (2019), no. 1, 419–457, §IV, pp. 429–431 (choice problems with phantom
-options, stochastic choice functions, easier to compare, revealed preference, revealed
-similarity), §V (the Bayesian probit and its formula (2), with the standard Gaussian prior
-justified by its Proposition 1), and Proposition 2.
+## References
+
+* [P. Natenzon, *Random choice and learning* (§IV, pp. 429–430, choice problems with phantom
+  options, easier to compare, revealed preference and revealed similarity; §V, pp. 430–431,
+  the Bayesian probit and formula (2); Propositions 1 and 2, p. 431)][natenzon2019random]
 -/
 
 @[expose] public section
@@ -53,8 +53,8 @@ The source's conditions are all carried here: `σ` is symmetric with unit diagon
 finite principal submatrix is positive definite — the source writes this as a positive
 determinant for every finite `F ⊆ 𝒜` — and the precision is positive.
 
-Source: P. Natenzon, [*Random choice and learning*][natenzon2019random], §V, the definition of
-the Bayesian probit. -/
+Source: [P. Natenzon, *Random choice and learning* (§V, pp. 430–431, the definition of the
+Bayesian probit)][natenzon2019random]. -/
 structure Probit (A : Type*) where
   /-- The utility of each option. -/
   μ : A → ℝ
@@ -77,29 +77,33 @@ variable (Q : Probit A)
 
 /-- The covariance matrix of the signal errors on a finite set of options: `σ / p`.
 
-Source: P. Natenzon, [*Random choice and learning*][natenzon2019random], §V: the errors are
-jointly Gaussian with mean zero, variance `1 / p` and correlations `σ`. -/
+Source: [P. Natenzon, *Random choice and learning* (§V, p. 430, errors with mean zero,
+variance 1/p and correlations σ)][natenzon2019random]. -/
 noncomputable def errorCov (S : Finset A) : Matrix S S ℝ :=
   Matrix.of fun i j => Q.σ i j / Q.p
 
 /-- The law of the signal vector on a finite set of options: Gaussian, centred at the true
 utilities, with the error covariance.
 
-Source: P. Natenzon, [*Random choice and learning*][natenzon2019random], §V, the signals
-`X_i = μ_i + ε_i`. -/
+Source: [P. Natenzon, *Random choice and learning* (§V, p. 430, the signals
+X_i = μ_i + ε_i)][natenzon2019random]. -/
 noncomputable def signalLaw (S : Finset A) : Measure (EuclideanSpace ℝ S) :=
   multivariateGaussian (WithLp.toLp 2 fun i : S => Q.μ (i : A)) (Q.errorCov S)
 
 /-- The posterior mean utilities given a signal vector, under the decision maker's standard
-Gaussian prior: the linear map `(1 + σ / p)⁻¹`.
+Gaussian prior: the linear map `(1 + σ / p)⁻¹`. The closed form is derived here from that
+prior, as in the module docstring.
 
-Source: P. Natenzon, [*Random choice and learning*][natenzon2019random], §V, formula (2), with
-the standard Gaussian prior of its Proposition 1. -/
+Source: [P. Natenzon, *Random choice and learning* (§V, pp. 430–431, formula (2), with the
+standard Gaussian prior of Proposition 1)][natenzon2019random]. -/
 noncomputable def posteriorMean (S : Finset A) (x : EuclideanSpace ℝ S) : S → ℝ :=
   (((1 : Matrix S S ℝ) + Q.errorCov S)⁻¹).mulVec (fun i => x i)
 
 /-- The signal vectors at which option `i` has the largest posterior mean among the available
-options `N`. -/
+options `N`.
+
+Source: [P. Natenzon, *Random choice and learning* (§V, p. 431, the event in formula
+(2))][natenzon2019random]. -/
 def winsAt (i : A) (N S : Finset A) (hi : i ∈ S) : Set (EuclideanSpace ℝ S) :=
   {x | ∀ j : A, ∀ hj : j ∈ S, j ∈ N → Q.posteriorMean S x ⟨j, hj⟩ ≤ Q.posteriorMean S x ⟨i, hi⟩}
 
@@ -107,52 +111,57 @@ def winsAt (i : A) (N S : Finset A) (hi : i ∈ S) : Set (EuclideanSpace ℝ S) 
 where `N` are the available options and `M` the phantom options; zero when `i` is not
 available.
 
-Source: P. Natenzon, [*Random choice and learning*][natenzon2019random], §V, the displayed
-probability defining `P_{μ,σ,p}(i, N, M)`. -/
+Source: [P. Natenzon, *Random choice and learning* (§V, p. 431, formula (2), the probability
+P_{μ,σ,p}(i, N, M))][natenzon2019random]. -/
 noncomputable def choiceProb (i : A) (N M : Finset A) : ℝ :=
   if hi : i ∈ N ∪ M then (Q.signalLaw (N ∪ M) (Q.winsAt i N (N ∪ M) hi)).toReal else 0
 
 /-- Binary choice: the probability of `i` from the two-option problem with no phantom.
 
-Source: P. Natenzon, [*Random choice and learning*][natenzon2019random], §IV, the notation
-`P(i, {i, j})`. -/
+Source: [P. Natenzon, *Random choice and learning* (§IV, p. 429, the notation
+P(i, {i, j}))][natenzon2019random]. -/
 noncomputable def binaryProb (i j : A) : ℝ := Q.choiceProb i {i, j} ∅
 
 /-- `{i, j}` is *easier to compare* than `{k, l}`.
 
-Source: P. Natenzon, [*Random choice and learning*][natenzon2019random], §IV. -/
+Source: [P. Natenzon, *Random choice and learning* (§IV, p. 429)][natenzon2019random]. -/
 def EasierToCompare (i j k l : A) : Prop :=
   |Q.binaryProb k l - 0.5| < |Q.binaryProb i j - 0.5|
 
 /-- `i` is *revealed preferred* to `j`.
 
-Source: P. Natenzon, [*Random choice and learning*][natenzon2019random], §IV. -/
-def RevealedPreferred (i j : A) : Prop := 0.5 < Q.binaryProb i j
+Revealed preference compares two distinct options; this is the reading here, since `{i, i}`
+is the one-option problem, in which `i` is chosen with probability one. With it the weak
+relation `≽` is reflexive, as the source's case `i = k` of revealed similarity and its table-1
+example (`{A, C}` against `{B, C}`) require.
+
+Source: [P. Natenzon, *Random choice and learning* (§IV, p. 429)][natenzon2019random]. -/
+def RevealedPreferred (i j : A) : Prop := i ≠ j ∧ 0.5 < Q.binaryProb i j
 
 /-- `i` is *revealed weakly preferred* to `j`: `j` is not revealed preferred to `i`.
 
-Source: P. Natenzon, [*Random choice and learning*][natenzon2019random], §IV. -/
+Source: [P. Natenzon, *Random choice and learning* (§IV, p. 429)][natenzon2019random]. -/
 def RevealedWeak (i j : A) : Prop := ¬ Q.RevealedPreferred j i
 
 /-- `{i, j}` is *revealed more similar* than `{k, l}`: it is easier to compare, and the four
 options are ordered `k ≿ i ≻ j ≿ l`.
 
-Source: P. Natenzon, [*Random choice and learning*][natenzon2019random], §IV. The source notes
-that the weak relation is transitive here, which its Proposition 2 (i) gives. -/
+The source also requires `≿` to be transitive; for a Bayesian probit this follows from its
+Proposition 2 (i), so it is not repeated here.
+
+Source: [P. Natenzon, *Random choice and learning* (§IV, pp. 429–430)][natenzon2019random]. -/
 def RevealedMoreSimilar (i j k l : A) : Prop :=
   Q.EasierToCompare i j k l ∧ Q.RevealedWeak k i ∧ Q.RevealedPreferred i j ∧ Q.RevealedWeak j l
 
 /-- **Proposition 2 of the source.** For a Bayesian probit, binary choices reveal the utility
 order exactly, and a pair revealed more similar than another has the larger error correlation.
 
-The second part is a one-way implication in the source, and is stated as one here.
+The second part is a one-way implication in the source, and is stated as one here. Both parts
+are stated for distinct options, as the source's pairs `{i, j}` and `{k, l}` are; the second
+covers the source's cases `k = i` and `j = l`.
 
-Both parts are restricted to distinct options, as the source's pairs `{i, j}` and `{k, l}`
-are. The restriction is needed, not cosmetic: `{i, i}` is the one-option problem, in which `i`
-is chosen with probability one, so without `i ≠ j` the first part would claim
-`Q.μ i < Q.μ i`.
-
-Source: P. Natenzon, [*Random choice and learning*][natenzon2019random], Proposition 2. -/
+Source: [P. Natenzon, *Random choice and learning* (§V.A, Proposition 2,
+p. 431)][natenzon2019random]. -/
 theorem_wanted bayesianProbit_revealedPreferred_iff_and_revealedMoreSimilar_imp
     (Q : Probit A) :
     (∀ i j : A, i ≠ j → (Q.RevealedPreferred i j ↔ Q.μ j < Q.μ i)) ∧
