@@ -28,7 +28,7 @@ representing a long-run equilibrium relation (Engle and Granger 1987).
 `IsI0` is a causal moving-average representation `Y_t = m + ∑_{j≥0} Ψ_j(ε_{t-j})` (as an a.e.
 equality, since the series need not converge everywhere), driven by innovations `ε` valued in
 a possibly *different* space `Fin k → ℝ` than `Y`'s own space `E` (so that a real-valued linear
-combination `β^T X_t` of a vector `I(0)` process can still be driven by genuinely
+combination `β^T X_t` of a vector `I(1)` process can still be driven by genuinely
 vector-valued innovations, rather than forcing `Y`'s own driving noise to live in `Y`'s space).
 The innovations are i.i.d., mean-zero, square-integrable, with a *nondegenerate* covariance (no
 nonzero linear functional of them is a.e. constant: this rules out padding `ε` with an inert
@@ -88,13 +88,15 @@ mean-zero, square-integrable, with nondegenerate covariance (`∀ v ≠ 0, 0 < V
 nonzero linear functional of the innovations is a.e. constant), absolutely summable weighted
 coefficients `∑_j j ‖Ψ_j‖ < ∞`, and nonzero long-run impact `∑_j Ψ_j ≠ 0`.
 
-The page states no fixed dimension for the innovations, i.i.d.-ness, mean-zero-ness,
-finite-covariance-ness, summability and nonzero long-run impact. Derived here: the
-nondegenerate-covariance clause, needed because otherwise a degenerate extra innovation
-coordinate (one that is a.e. constant) could make `Ψ(1) ≠ 0` hold with no genuine driving
-randomness.
+The page states the i.i.d., mean-zero, finite-covariance, summability and nonzero
+long-run-impact clauses, fixing no dimension for the innovations. It does not state the
+nondegenerate-covariance clause; without it, a zero innovation coordinate could make
+`Ψ(1) ≠ 0` hold with no genuine driving randomness (page-problem issue filed).
 
-Source: Robert F. Engle and C. W. J. Granger, Econometrica 55(2):251-276, 1987, Section 2,
+Source: Robert F. Engle and C. W. J. Granger, Econometrica 55(2):251-276, 1987, Section 2
+(p. 252, the `I(d)` definition) and Section 3, Eq. (3.1), p. 254 (the moving-average form
+`(1-B)x_t = C(B)ε_t`; its N-dimensional innovation form `z_t = K(B)ε_t`, p. 256), with the
+nondegenerate-covariance clause above derived here, not stated by the source.
 doi:10.2307/1913236. -/
 def IsI0 {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
     (Y : ℤ → Ω → E) (μ : Measure Ω) : Prop :=
@@ -112,14 +114,16 @@ def IsI0 {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace
 sequence `(t ↦ X (t + k))`, as a random element of `ℤ → E`, equals the law of the whole
 unshifted sequence `(t ↦ X t)`.
 
-Derived here: a notion not named on the page, used to phrase nonstationarity for `IsI1`. -/
+Source: introduced here; the page uses "stationary" and "nonstationary" without defining
+them, and strict stationarity is the choice made here. -/
 def IsStationary {Ω E : Type*} [MeasurableSpace Ω]
     [MeasurableSpace E] (X : ℤ → Ω → E) (μ : Measure Ω) : Prop :=
   ∀ k : ℤ, IdentDistrib (fun ω (t : ℤ) => X (t + k) ω) (fun ω (t : ℤ) => X t ω) μ μ
 
 /-- **Integration of order one**, `X_t ~ I(1)`: `X` is not strictly stationary (`IsStationary`)
 while its first difference `ΔX_t = X_t - X_{t-1}` satisfies `ΔX ~ I(0)` (with its built-in
-nonzero long-run impact).
+nonzero long-run impact). The page indexes time by `t ≥ 0`; this file indexes it by all of
+`ℤ`, so that a first difference at `t = 0` is defined.
 
 Source: Robert F. Engle and C. W. J. Granger, Econometrica 55(2):251-276, 1987, Section 2,
 doi:10.2307/1913236. -/
@@ -130,7 +134,8 @@ def IsI1 {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace
 /-! ## B. Cointegration -/
 
 /-- **Engle-Granger cointegration**: an `I(1)` `ℝ^p`-valued process `X` is cointegrated if
-there is a nonzero `β ∈ ℝ^p` with `β^T X_t` stationary (`I(0)`).
+there is a nonzero `β ∈ ℝ^p` with `β^T X_t` stationary (`I(0)`). The page indexes time by
+`t ≥ 0`; this file indexes it by all of `ℤ` (see `IsI1`).
 
 The page requires `X` to be `I(1)` as a vector; Engle and Granger's own `CI(d, b)` (p. 253)
 instead requires each *component* of `X` to be `I(d)` individually, a related but different
@@ -144,7 +149,8 @@ def IsCointegrated {Ω : Type*} [MeasurableSpace Ω] {p : ℕ} (X : ℤ → Ω �
 
 /-- The **cointegrating vectors** of `X`: the `β` with `β^T X` stationary (`I(0)`).
 
-Derived here: not separately named on the page, which only names the span of this set. -/
+Source: introduced here; not separately named on the page, which only names the span of
+this set. -/
 def cointegratingVectors {Ω : Type*} [MeasurableSpace Ω] {p : ℕ} (X : ℤ → Ω → (Fin p → ℝ))
     (μ : Measure Ω) : Set (Fin p → ℝ) :=
   {β | IsI0 (fun t ω => ∑ i, β i * X t ω i) μ}
@@ -152,9 +158,10 @@ def cointegratingVectors {Ω : Type*} [MeasurableSpace Ω] {p : ℕ} (X : ℤ �
 /-- The **cointegrating rank** of `X`: the dimension of the linear subspace spanned by its
 cointegrating vectors.
 
-Source: Robert F. Engle and C. W. J. Granger, Econometrica 55(2):251-276, 1987, p. 254 ("if
-there are r linearly independent co-integrating vectors ... this will be called the
-'co-integrating rank'"). -/
+Source: Robert F. Engle and C. W. J. Granger, Econometrica 55(2):251-276, 1987, p. 254: "it
+will be assumed that there are exactly r linearly independent co-integrating vectors, with
+r ≤ N - 1, which are gathered together into the N × r array α. By construction the rank of α
+will be r which will be called the 'co-integrating rank' of x_t." -/
 noncomputable def cointegratingRank {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
     (X : ℤ → Ω → (Fin p → ℝ)) (μ : Measure Ω) : ℕ :=
   Module.finrank ℝ (Submodule.span ℝ (cointegratingVectors X μ))
@@ -162,8 +169,8 @@ noncomputable def cointegratingRank {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
 /-- `β : Matrix (Fin p) (Fin r) ℝ` is a **cointegrating matrix** of `X`: its columns form a
 basis of the linear subspace spanned by `X`'s cointegrating vectors.
 
-Derived here: not separately named on the page, which only names a cointegrating matrix in
-passing ("any `p × r` matrix β whose columns form a basis of that subspace"). -/
+Source: introduced here; not separately named on the page, which only names a cointegrating
+matrix in passing ("any `p × r` matrix β whose columns form a basis of that subspace"). -/
 def IsCointegratingMatrix {Ω : Type*} [MeasurableSpace Ω] {p r : ℕ}
     (X : ℤ → Ω → (Fin p → ℝ)) (μ : Measure Ω) (β : Matrix (Fin p) (Fin r) ℝ) : Prop :=
   LinearIndependent ℝ (fun j : Fin r => fun i : Fin p => β i j) ∧
