@@ -12,6 +12,7 @@ Here $F$-finite means that Frobenius $x\mapsto x^p$ is a finite ring map. The br
 - [Ideal of a ring](../../ideal.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
+- [Iterated Frobenius map](iterated-frobenius.md)
 
 ## Proof depends on
 
@@ -20,6 +21,12 @@ None; this is a definition.
 ## Expansion
 
 The local prerequisites include the iterated Frobenius map and finiteness as a module via that map; the regular ring in this definition is not required to be local.
+
+Proof inputs without a page:
+
+- A definition of a regular ring: a Noetherian ring whose localization at every prime ideal is a [regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md).
+- The $R$-module structure on $R$ through $F^e$, and the fact that $F^e$ is finite when $F$ is finite.
+- Kunz's theorem: the Frobenius map of a regular ring is flat.
 
 ## Related results
 
