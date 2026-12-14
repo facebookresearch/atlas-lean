@@ -1,6 +1,7 @@
 # Star-free languages are regular
 
-Every star-free language, built from the empty language and the one-letter languages by complement, finite union and concatenation, is regular.
+Every star-free language, built from the empty language and the one-letter languages by complement,
+finite union and concatenation, is regular.
 
 ## Sources
 
