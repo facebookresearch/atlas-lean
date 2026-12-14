@@ -31,4 +31,3 @@ The hypothesis $\nu_Z(\{z : A z \ne 0\}) > 0$ is necessary: if $\nu_Z$ is suppor
 ## Sources
 
 - S. I. Resnick, *Heavy-Tail Phenomena: Probabilistic and Statistical Modeling*, Springer (2007), [DOI:10.1007/978-0-387-45024-7](https://doi.org/10.1007/978-0-387-45024-7), Chapter 6, Lemma 6.1 and Proposition 6.1 (pp. 180–183).
-- C. Klüppelberg and M. Krali, *Estimating an extreme Bayesian network via scalings*, Journal of Multivariate Analysis 181 (2021), 104672, [DOI:10.1016/j.jmva.2020.104672](https://doi.org/10.1016/j.jmva.2020.104672), Section 2.

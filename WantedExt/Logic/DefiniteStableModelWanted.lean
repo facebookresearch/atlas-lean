@@ -13,7 +13,7 @@ public import CSLibExt.Complexity.NPComplete.StableModelExistenceDefs
 public import CSLibExt.Languages.LogicProgramming.LeastHerbrandModel
 public import CSLibExt.Languages.LogicProgramming.NormalProgram.Basic
 public import CSLibExt.Languages.LogicProgramming.NormalProgram.Definite
-public import WantedExt.Logic.StableModelsMinimalWanted
+public import CSLibExt.Languages.LogicProgramming.NormalProgram.StableModelInstance
 
 @[expose] public section
 

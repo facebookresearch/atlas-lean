@@ -52,8 +52,10 @@ $\alpha_G \colon T \otimes_{\mathbb{Z}_p} \mathcal{O}_C \to (\operatorname{Lie} 
   $p^{1/(p-1)+\epsilon}$", with first map $\alpha_{G^\vee}^\vee(1)$; the case $(C, \mathcal{O}_C)$ "is exactly [FGL08, Théorème II.1.1]", due to
   L. Fargues, in L. Fargues, A. Genestier, V. Lafforgue, *L'isomorphisme entre les tours de Lubin–Tate et de
   Drinfeld*, Progr. Math. 262, Birkhäuser, 2008).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses item 3, the identification of the kernel of the $\mathcal{O}_C$-linear Hodge–Tate map with the annihilator, under
   the Weil pairing, of the kernel of the dual map, as `GlobalTheory.CompanionTheory.Ar.HT.FarguesExact`, in its bound
   for a covolume.

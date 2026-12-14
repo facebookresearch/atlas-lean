@@ -4,5 +4,5 @@ The describing function replaces a nonlinear input–output system driven by a (
 
 - [Partial Fourier Sum](partial-fourier-sum.md)
 - [Mean Square Error](mean-square-error.md)
-- [Describing Function](describing-function.md)
+- [Describing function as the complex first-harmonic gain](describing-function.md)
 - [Total-variation error bound for describing function approximations](total-variation-error-bound-for-describing-function-approximations.md)
