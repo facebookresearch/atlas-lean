@@ -23,6 +23,9 @@ Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces 
 ## Proof depends on
 
 - [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md): conditional replica-overlap law and invariance under random exponential reweighting
+- [Ultrametricity for random measures satisfying the Ghirlanda–Guerra identities](random-measure-ultrametricity.md): the theorem for the random measure that represents the array.
+- [Dovbysh–Sudakov representation of weakly exchangeable overlap arrays](../spherical-parisi-and-cavity-bridge/dovbysh-sudakov-overlap-representation.md): the array as the overlap array of replicas sampled from a random measure.
+- The passage from the power test functions $R_{1,n+1}^p$ in the identities above to bounded measurable test functions, by approximation on $[-1,1]$.
 
 ## Background
 
@@ -30,10 +33,11 @@ Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces 
 
 ## Expansion
 
-Decompose Panchenko's proof into: (1) invariance of the Ghirlanda–Guerra identities under Bolthausen–Sznitman / cavity exponential tilts by independent Gaussian processes; (2) positivity of the overlap support (Talagrand's positivity principle $R_{1,2} \ge 0$ a.s.); (3) reduction to a finite discrete support of $R_{1,2}$ and the invariance equation for hierarchical cluster weights; (4) deduction of ultrametricity $R_{1,2} \ge \min(R_{1,3}, R_{2,3})$ a.s. from synchronization of the Bolthausen–Sznitman invariance equations.
+Prerequisites still to attach: the reduction of this array form to the [random-measure form](random-measure-ultrametricity.md), through the [Dovbysh–Sudakov representation](../spherical-parisi-and-cavity-bridge/dovbysh-sudakov-overlap-representation.md) of the array and the passage from the power test functions $R_{1,n+1}^p$ to bounded measurable test functions by approximation on $[-1,1]$; and the open dependency of the random-measure form, the [sphere support](overlap-sphere-support.md) cited from Theorem 2 of D. Panchenko, "A connection between Ghirlanda–Guerra identities and ultrametricity", *Annals of Probability* 38 (2010), 327–347.
 
 ## Sources
 
-- D. Panchenko, "The Parisi ultrametricity conjecture", *Annals of Mathematics* 177 (2013), 383–393, Theorem 1, [doi:10.4007/annals.2013.177.1.8](https://doi.org/10.4007/annals.2013.177.1.8).
+- D. Panchenko, "The Parisi ultrametricity conjecture", *Annals of Mathematics* 177 (2013), 383–393, Section 1, Theorem 1, and Section 3, proof of Theorem 1, [doi:10.4007/annals.2013.177.1.8](https://doi.org/10.4007/annals.2013.177.1.8).
+- Open author's copy: D. Panchenko, "The Parisi ultrametricity conjecture", [arXiv:1112.1003v2](https://arxiv.org/abs/1112.1003v2), Section 1, Theorem 1, and Section 3, proof of Theorem 1.
 - D. Panchenko, "The Parisi formula for mixed $p$-spin models", *Annals of Probability* 42 (2014), 946–966, [doi:10.1214/12-AOP800](https://doi.org/10.1214/12-AOP800).
 - D. Panchenko, *The Sherrington–Kirkpatrick Model*, Springer, 2013, Chapter 2, Theorem 2.14, [doi:10.1007/978-1-4614-6289-7](https://doi.org/10.1007/978-1-4614-6289-7).
