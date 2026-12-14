@@ -16,13 +16,15 @@ import Mathlib.Tactic.Linarith
 
 -- At the exact cap there is no need to take a successor of the last convergent.
 example : ∃ y : ℚ, y = -3 / 7 ∧ ∀ v : ℚ, v.den ≤ 7 → |(-3 / 7) - y| ≤ |(-3 / 7) - v| := by
-  obtain ⟨y, _, hy, h⟩ := Rat.exists_nearest_of_denominator_cap (-3 / 7) (Q := 7) (by decide +kernel)
+  obtain ⟨y, _, hy, h⟩ := Rat.exists_nearest_of_denominator_cap (-3 / 7) (Q := 7)
+    (by decide +kernel)
   exact ⟨y, by simpa only [show ((-3 / 7 : ℚ)).den ≤ 7 by decide +kernel, ↓reduceIte] using h, hy⟩
 
 -- For 3/7 at cap 5 the last admissible convergent 1/2 loses to the intermediate fraction 2/5.
 example (v : ℚ) (hv : v.den ≤ 5) : |(3 / 7 : ℚ) - 2 / 5| ≤ |3 / 7 - v| := by
   let g := GenContFract.of (3 / 7 : ℚ)
-  obtain ⟨y, _, hbest, h⟩ := Rat.exists_nearest_of_denominator_cap (3 / 7) (Q := 5) (by decide +kernel)
+  obtain ⟨y, _, hbest, h⟩ := Rat.exists_nearest_of_denominator_cap (3 / 7) (Q := 5)
+    (by decide +kernel)
   simp only [show ¬(3 / 7 : ℚ).den ≤ 5 by decide +kernel, ↓reduceIte] at h
   obtain ⟨n, t, hlo, hhi, ht, ht', hwhich⟩ := h
   change g.dens n ≤ 5 at hlo

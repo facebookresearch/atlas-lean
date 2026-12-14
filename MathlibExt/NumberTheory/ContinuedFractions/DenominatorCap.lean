@@ -18,6 +18,11 @@ import Mathlib.Tactic.Linarith
 /-!
 # Closest rational approximations with a denominator cap
 
+This file proves `Rat.exists_nearest_of_denominator_cap`: among rationals of reduced denominator
+at most $Q$, one nearest to a rational $x$ is $x$ itself, the last continued-fraction convergent
+within the bound, or the intermediate fraction after it. The proof compares the candidates
+through the determinant-one relation between consecutive convergents.
+
 ## References
 
 - Swastik Kopparty (scribe: Cole Franks), [*Continued fractions, rational approximations*](https://www.math.toronto.edu/swastik/courses/rutgers/ANT-F14/lec2.pdf),
@@ -170,10 +175,11 @@ private lemma nearest_from_columns {x z : ℚ} {p q r s : ℤ} {Q : ℕ}
 
 /-- **Nearest rational with a denominator bound.** For rational $x$ and a positive integer $Q$,
 there is a rational $y$ of reduced denominator at most $Q$ minimizing $|x-y|$ among all such
-rationals. If $x$ is admissible, take $y=x$. Otherwise let $p_n/q_n$ be the last regular
-continued-fraction convergent with $q_n\le Q$, starting at $p_0/q_0=\lfloor x\rfloor/1$
-with $(p_{-1},q_{-1})=(1,0)$. For the largest integer $t$ with $tq_n+q_{n-1}\le Q$, one can
-take $y=p_n/q_n$ or $y=(tp_n+p_{n-1})/(tq_n+q_{n-1})$.
+rationals. If the reduced denominator of $x$ is at most $Q$, take $y=x$. Otherwise let $p_n/q_n$
+be the last regular continued-fraction convergent with $q_n\le Q$, starting at
+$p_0/q_0=\lfloor x\rfloor/1$ with $(p_{-1},q_{-1})=(1,0)$. For the largest integer $t$ with
+$tq_n+q_{n-1}\le Q$, at least one of $p_n/q_n$ and $(tp_n+p_{n-1})/(tq_n+q_{n-1})$ is such a
+$y$; which one depends on $x$.
 
 Source: S. Kopparty, *Algorithmic Number Theory*, Fall 2014, Lecture 2 (scribe: C. Franks),
 §2, Problem 1 and Theorem 8, pp. 4–5. -/
