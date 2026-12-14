@@ -195,7 +195,7 @@ pIntegral i (F (approx i F boundary n)) boundary`, where `pIntegral i f b` is th
 `f` along `X_i` whose coefficients at exponents with `n i = 0` are those of `b`. The coefficient at
 an exponent `n` with `n i > 0` is the coefficient of `f` at `n` with `n i` lowered by one, divided
 by `n i` in `K` (with `x / 0 = 0`). For the antiderivative identity in characteristic zero, see
-`MvPowerSeries.Causal.pderiv_pIntegral`. -/
+`MvPowerSeries.pderiv_pIntegral`. -/
 noncomputable def approx (i : σ) (F : MvPowerSeries σ K → MvPowerSeries σ K)
     (boundary : MvPowerSeries σ K) : ℕ → MvPowerSeries σ K
   | 0 => boundary

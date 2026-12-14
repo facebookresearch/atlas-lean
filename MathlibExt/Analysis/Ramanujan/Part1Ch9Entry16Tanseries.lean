@@ -78,11 +78,7 @@ private lemma chap9_cosSeries_summable (x : ℝ) :
 private lemma chap9_sinSeries_summable (x : ℝ) :
     Summable (fun k : ℕ => (Nat.choose (2 * k) k : ℝ) * Real.sin x ^ (2 * k + 1) /
       ((2 : ℝ) ^ (2 * k) * ((((2 * k + 1 : ℕ)) : ℝ) ^ 2))) := by
-  have hsin : ‖Real.sin x‖ ≤ 1 := by
-    rw [Real.norm_eq_abs]
-    exact Real.abs_sin_le_one x
-  exact (summable_arcsinIntegralSeries_term (Real.sin x) hsin).congr (fun k => by
-    rw [arcsinIntegralSeries_term_eq])
+  simpa only [Real.cos_pi_div_two_sub] using chap9_cosSeries_summable (Real.pi / 2 - x)
 
 private lemma chap9_sin_cos_mem_Ioo {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
     Real.sin θ ∈ Set.Ioo 0 1 ∧ Real.cos θ ∈ Set.Ioo 0 1 := by
@@ -157,10 +153,7 @@ private lemma chap9F_sin_eq_tsum (x : ℝ) :
     arcsinIntegralSeries (Real.sin x) =
       ∑' k : ℕ, (Nat.choose (2 * k) k : ℝ) * Real.sin x ^ (2 * k + 1) /
         ((2 : ℝ) ^ (2 * k) * ((((2 * k + 1 : ℕ)) : ℝ) ^ 2)) := by
-  unfold arcsinIntegralSeries
-  congr 1
-  funext k
-  exact arcsinIntegralSeries_term_eq k (Real.sin x)
+  simpa only [Real.cos_pi_div_two_sub] using chap9F_cos_eq_tsum (Real.pi / 2 - x)
 
 private lemma chap9F_sin_two_mul_eq (x : ℝ) :
     arcsinIntegralSeries (Real.sin (2 * x)) =
@@ -263,13 +256,20 @@ private lemma chap9_Fcos_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4
   have houter := hasDerivAt_arcsinIntegralSeries hnorm.2.1 hnorm.2.2.2
   exact houter.comp x (Real.hasDerivAt_cos x)
 
+/-- For $\theta \in (0, \pi/2)$, the function $y \mapsto F(\sin y)$, where $F$ is
+`arcsinIntegralSeries`, has derivative $\frac{\arcsin(\sin \theta)}{\sin \theta} \cos \theta$
+at $\theta$. -/
+private lemma chap9_Fsin_hasDerivAt_of_mem {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
+    HasDerivAt (fun y : ℝ => arcsinIntegralSeries (Real.sin y))
+      ((Real.arcsin (Real.sin θ) / Real.sin θ) * Real.cos θ) θ := by
+  have hnorm := chap9_norm_ne_of_mem_Ioo hθ
+  have houter := hasDerivAt_arcsinIntegralSeries hnorm.1 hnorm.2.2.1
+  exact houter.comp θ (Real.hasDerivAt_sin θ)
+
 private lemma chap9_Fsin_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt (fun x : ℝ => arcsinIntegralSeries (Real.sin x))
-      ((Real.arcsin (Real.sin x) / Real.sin x) * Real.cos x) x := by
-  have hmem := chap9_mem_pi_div_two_of_pi_div_four hx
-  have hnorm := chap9_norm_ne_of_mem_Ioo hmem.1
-  have houter := hasDerivAt_arcsinIntegralSeries hnorm.1 hnorm.2.2.1
-  exact houter.comp x (Real.hasDerivAt_sin x)
+      ((Real.arcsin (Real.sin x) / Real.sin x) * Real.cos x) x :=
+  chap9_Fsin_hasDerivAt_of_mem (chap9_mem_pi_div_two_of_pi_div_four hx).1
 
 private lemma chap9_Fsin2_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt (fun x : ℝ => arcsinIntegralSeries (Real.sin (2 * x)))
@@ -325,18 +325,12 @@ private lemma chap9H_hasDerivAt_zero {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 
         ((Real.pi / 2) * ((2 * Real.cos x)⁻¹ * (2 * (-Real.sin x))))) x :=
     h123.sub hlogpart
   rw [harcsin_sin, harcsin_cos, harcsin_sin2] at hH
-  have hsin2x : Real.sin (2 * x) = 2 * Real.sin x * Real.cos x :=
-    Real.sin_two_mul x
-  have hcos2x : Real.cos (2 * x) = Real.cos x ^ 2 - Real.sin x ^ 2 :=
-    Real.cos_two_mul' x
   have hDzero : (((((Real.pi / 2 - x) / Real.cos x) * (-Real.sin x)) -
         ((x / Real.sin x) * Real.cos x)) +
         ((1 / 2 : ℝ) *
           (((2 * x) / Real.sin (2 * x)) * (Real.cos (2 * x) * 2)))) -
         ((Real.pi / 2) * ((2 * Real.cos x)⁻¹ * (2 * (-Real.sin x)))) = 0 := by
-    rw [hsin2x, hcos2x]
-    field_simp
-    ring
+    linear_combination x * chap9_tan_cot_identity hsin_ne hcos_ne
   rw [hDzero] at hH
   exact hH
 
@@ -384,11 +378,7 @@ private lemma chap9Phi_continuousOn :
 
 private lemma chap9Phi_hasDerivAt {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
     HasDerivAt chap9Phi (chap9D θ) θ := by
-  have hnorm := chap9_norm_ne_of_mem_Ioo hθ
-  have houter := hasDerivAt_arcsinIntegralSeries hnorm.1 hnorm.2.2.1
-  have hcomp : HasDerivAt (fun θ : ℝ => arcsinIntegralSeries (Real.sin θ))
-      ((Real.arcsin (Real.sin θ) / Real.sin θ) * Real.cos θ) θ :=
-    houter.comp θ (Real.hasDerivAt_sin θ)
+  have hcomp := chap9_Fsin_hasDerivAt_of_mem hθ
   have harcsin := chap9_arcsin_sin_of_mem hθ
   rw [harcsin] at hcomp
   have hDeq : (θ / Real.sin θ) * Real.cos θ = chap9D θ := by
