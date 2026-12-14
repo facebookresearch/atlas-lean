@@ -26,33 +26,21 @@ public theorem center_coord (k : ℕ) (i : Fin k) (j : ℕ) : coords k
   unfold center; rw [coords_stage, standardStage_apply, lp.single_apply, Pi.single_apply]
   simp [eq_comm]
 
-private def atStage {k : ℕ} (side : Bool) (t : I) (z : space k) : space k :=
-  let q := (covered z).choose
-  let v := (covered z).choose_spec.choose
-  stage k (q + k) (half side (t, v))
+private def trackAt (k : ℕ) (side : Bool) (q : ℕ) : C(bounded k q, C(I, space k)) :=
+  (((stage k (q + k)).comp (half side)).comp ContinuousMap.prodSwap).curry
 
-private lemma at_stage {k q : ℕ} (side : Bool) (t : I) (v : bounded k q) :
-    atStage side t (stage k q v) = stage k (q + k) (half side (t, v)) := by
-  let z := stage k q v; let n := (covered z).choose; let w := (covered z).choose_spec.choose
-  have he : stage k n w = stage k q v := (covered z).choose_spec.choose_spec
-  have eq := congrArg (coords k) he; simp only [coords_stage] at eq
-  apply coords_injective; change coords k (stage k (n + k) _) = _
-  simp only [coords_stage]; exact half_compatible side t w v eq
+private def track (k : ℕ) (side : Bool) : C(space k, C(I, space k)) :=
+  liftStages (trackAt k side) (fun a b v w eq => ContinuousMap.ext fun t =>
+    coords_injective k <| (coords_stage k (a + k) _).trans <|
+      (half_compatible side t v w eq).trans (coords_stage k (b + k) _).symm)
 
-private def motion (k : ℕ) (side : Bool) : C(I × space k, space k) := by
-  -- Descend the path-valued map on each stage before evaluating at the interval parameter.
-  let track (z : space k) : C(I, space k) := ⟨fun t ↦ atStage side t z, by
-    obtain ⟨q, v, rfl⟩ := covered z; simp only [at_stage]
-    exact (stage k (q + k)).continuous.comp ((half side).continuous.comp
-      (continuous_id.prodMk continuous_const))⟩
-  have c : Continuous track := by
-    apply (continuous_from _).mpr; intro q
-    let a := (((stage k (q + k)).comp (half (q := q) side)).comp ContinuousMap.prodSwap).curry
-    exact a.continuous.congr (fun v ↦ ContinuousMap.ext fun t ↦ (at_stage side t v).symm)
-  exact (⟨track, c⟩ : C(space k, C(I, space k))).uncurry.comp ContinuousMap.prodSwap
+private def motion (k : ℕ) (side : Bool) : C(I × space k, space k) :=
+  (track k side).uncurry.comp ContinuousMap.prodSwap
 
 private lemma motion_stage {k q : ℕ} (side : Bool) (t : I) (v : bounded k q) :
-    motion k side (t, stage k q v) = stage k (q + k) (half side (t, v)) := at_stage ..
+    motion k side (t, stage k q v) = stage k (q + k) (half side (t, v)) := by
+  change track k side (stage k q v) t = _
+  rw [track, liftStages_stage]; rfl
 
 private lemma start {k : ℕ} (z : space k) : motion k false (0, z) = z := by
   obtain ⟨q, v, rfl⟩ := covered z; apply coords_injective

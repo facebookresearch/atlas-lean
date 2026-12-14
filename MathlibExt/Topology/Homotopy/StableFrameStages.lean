@@ -32,11 +32,10 @@ public theorem bounded_iff {k q : ℕ} (v : Fin k → H) : v ∈ bounded k q ↔
 private def axis (i : ℕ) : H := lp.single 2 i 1
 
 private lemma axes (q : ℕ) : Orthonormal ℝ (fun i : Fin q ↦ axis i.val) := by
-  rw [orthonormal_iff_ite]; intro i j
-  by_cases h : i = j
-  · subst j; simp [axis]
-  · have e : i.val ≠ j.val := fun eq ↦ h (Fin.ext eq)
-    simp [axis, lp.inner_single_left, lp.single_apply, h, e]
+  let b : HilbertBasis ℕ ℝ H := ⟨LinearIsometryEquiv.refl ℝ H⟩
+  have read (i : ℕ) : axis i = b i := b.repr_symm_single i
+  simpa only [read, Function.comp_def] using
+    b.orthonormal.comp (Fin.val : Fin q → ℕ) Fin.val_injective
 
 public def standardStage (k : ℕ) : bounded k k :=
   ⟨fun i ↦ axis i.val, axes k, fun i j h ↦ by
@@ -83,9 +82,9 @@ private lemma embed_head (q : ℕ) (x : H) (hx : ∀ j, q ≤ j → x j = 0) : e
   · exact (hx _ (by omega)).symm
 
 /-- **The bounded frame stage is the ordinary finite-dimensional Stiefel space.**
-Ordered orthonormal frames in the first $q$ real coordinates of square-summable sequences
-are homeomorphic to the orthonormal frames in Euclidean $q$-space, with coordinatewise
-convergence of the frame vectors. The forward map pads each vector with zeros.
+Zero padding is a homeomorphism from ordered orthonormal $k$-frames in Euclidean $q$-space
+to the frames supported in the first $q$ real square-summable coordinates. Its inverse
+truncates each frame vector after those coordinates.
 
 Source: Derived here for the stable frame construction in A. Hatcher, *Algebraic Topology*,
 author's online edition, §4.2, Example 4.53, pp. 381–382
@@ -156,8 +155,7 @@ public theorem stage_range (k q : ℕ) (z : space k) : z ∈ range (stage k q) �
 
 /-- **The finite coordinate stages are closed embedded Stiefel spaces.**
 In the weak union of ordered real frames, the inclusion of each finite coordinate stage
-is a closed embedding. Its image consists of frames whose coordinates vanish beyond the
-end of that stage.
+is a closed embedding.
 
 Source: Derived here for the stable frame construction in A. Hatcher, *Algebraic Topology*,
 author's online edition, §4.2, Example 4.53, pp. 381–382
@@ -184,6 +182,19 @@ public theorem continuous_from {k : ℕ} {Y : Type*} [TopologicalSpace Y] (g : s
     Continuous g ↔ ∀ q, Continuous (g ∘ stage k q) := by
   refine ⟨fun h q ↦ h.comp (stage k q).continuous, fun h ↦ ?_⟩
   apply isQuotientMap_quotient_mk'.continuous_iff.mpr; exact continuous_sigma h
+
+-- The final-topology universal property, with agreement tested on ambient frame coordinates.
+public def liftStages {k : ℕ} {Y : Type*} [TopologicalSpace Y]
+    (f : ∀ q, C(bounded k q, Y))
+    (h : ∀ a b (v : bounded k a) (w : bounded k b), v.val = w.val → f a v = f b w) :
+    C(space k, Y) :=
+  ⟨lift _ _ (cpad k) (fun q => f q) (fun a b hab v => h b a (pad a b hab v) v rfl),
+    lift_continuous _ _ (cpad k) (fun q => f q) (fun q => (f q).continuous) _⟩
+
+public theorem liftStages_stage {k : ℕ} {Y : Type*} [TopologicalSpace Y]
+    (f : ∀ q, C(bounded k q, Y))
+    (h : ∀ a b (v : bounded k a) (w : bounded k b), v.val = w.val → f a v = f b w)
+    (q : ℕ) (v : bounded k q) : liftStages f h (stage k q v) = f q v := by rfl
 
 end StableStiefel
 end

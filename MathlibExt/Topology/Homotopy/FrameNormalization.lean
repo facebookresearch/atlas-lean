@@ -21,15 +21,16 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 private lemma formula (v : Fin k → E) (i : Fin k) : gramSchmidt ℝ v i = v i -
     ∑ j ∈ Finset.Iio i, (inner ℝ (gramSchmidt ℝ v j) (v i) / ‖gramSchmidt ℝ v j‖ ^ 2) •
       gramSchmidt ℝ v j := by
-  rw [gramSchmidt_def]; simp only [Submodule.starProjection_singleton]; rfl
+  exact eq_sub_iff_add_eq.mpr (gramSchmidt_def'' ℝ v i).symm
 
 /-- **Continuous Gram–Schmidt normalization on independent real frames.**
 For a continuous family of ordered linearly independent vectors in a real inner product
 space, the normalized Gram–Schmidt vectors form a continuous family.
 
-Source: Derived here for the stable frame construction in A. Hatcher, *Algebraic Topology*,
+Source: A. Hatcher notes continuity for finite Euclidean frames in *Algebraic Topology*,
 author's online edition, §4.2, Example 4.53, pp. 381–382
-([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)). -/
+([PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)). The arbitrary real inner product
+space formulation is derived here. -/
 public theorem continuous_normalize {A : Type*} [TopologicalSpace A] (v : A → Fin k → E)
     (hv : Continuous v) (ind : ∀ a, LinearIndependent ℝ (v a)) :
     Continuous (fun a ↦ gramSchmidtNormed ℝ (v a)) := by
