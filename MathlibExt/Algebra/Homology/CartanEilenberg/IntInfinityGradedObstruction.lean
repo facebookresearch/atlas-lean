@@ -1,5 +1,13 @@
 /-
 Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
@@ -127,6 +135,7 @@ grade of its original coefficient product total, even when `A` is unbounded. -/
 def secondFamilyInfinityGradeIsoOfFiniteResolution (b : ℤ)
     (hupper : ∀ i j : ℤ, b ≤ j → IsZero ((Q.bicomplex.X i).X j)) (p q : ℤ) :
     initialPageInfinity K.dualResolutionTailSpectralSequence (p, q) ≅ grade K p (p + q) :=
-  Q.secondFamilyInfinityGradeIsoOfFiniteColumns F b (Q.secondFamilyMappedUpperSupport F b hupper) p q
+  Q.secondFamilyInfinityGradeIsoOfFiniteColumns F b
+    (Q.secondFamilyMappedUpperSupport F b hupper) p q
 
 end CochainComplex.InjectiveCartanEilenbergResolutionInt
