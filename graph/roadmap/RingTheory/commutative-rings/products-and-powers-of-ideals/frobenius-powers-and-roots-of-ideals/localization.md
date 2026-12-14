@@ -17,16 +17,14 @@ as ideals of $T^{-1}R$. On the left the root is taken in the localized ring; on 
 ## Proof depends on
 
 - [The least ideal defining a Frobenius root](least-root.md)
-- [Frobenius power of an ideal](bracket-power.md), for compatibility of bracket powers with localization in Lemma 2.7(1).
+- [Frobenius power of an ideal](bracket-power.md), for compatibility of bracket powers with localization.
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 - [Saturation of a submodule at a submonoid](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localized-at.md), for extension and contraction of saturated ideals.
 - [The colon of an ideal by an element](../../../noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md)
 - [Tensoring with a flat module preserves exactness](../../../modules/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md), for flat base change of the kernel of multiplication by a denominator modulo an ideal.
-- Flatness of the Frobenius morphism on regular rings, cited to Kunz in the source's §2, and exactness of extension of scalars via its iterates.
+- Flatness of the Frobenius morphism on regular rings, and exactness of extension of scalars via its iterates.
 
 ## Expansion
-
-Follow §2.1, Lemma 2.7(1) and its proof.
 
 1. Start from $I\subseteq (I^{[1/q]})^{[q]}$. [Localize](../../../../Algebra/modules/module-localization.md) and use compatibility of [bracket powers](bracket-power.md) with localization to obtain
 
@@ -38,7 +36,7 @@ Follow §2.1, Lemma 2.7(1) and its proof.
 
 2. Use extension and contraction for [saturated ideals](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localized-at.md) to write $(T^{-1}I)^{[1/q]}=T^{-1}J$, with $J$ an ideal of $R$ satisfying the [colon](../../../noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md) condition $(J:s)=J$ for every $s\in T$.
 
-3. Supply the flatness of the Frobenius morphism $F:R\to R$, $F(x)=x^p$, on regular rings, cited to Kunz in the source's §2. Apply [exactness of tensoring with a flat module](../../../modules/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md) to the kernel of multiplication by $s$ on $R/J$ under extension of scalars via $F^e$ to obtain $(J^{[q]}:s^q)=J^{[q]}$. Deduce $(J^{[q]}:s)=J^{[q]}$ for every $s\in T$.
+3. Supply the flatness of the Frobenius morphism $F:R\to R$, $F(x)=x^p$, on regular rings. Apply [exactness of tensoring with a flat module](../../../modules/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md) to the kernel of multiplication by $s$ on $R/J$ under extension of scalars via $F^e$ to obtain $(J^{[q]}:s^q)=J^{[q]}$. Deduce $(J^{[q]}:s)=J^{[q]}$ for every $s\in T$.
 
 4. Use the defining containment for the localized root and compatibility of bracket powers with localization to obtain
 
