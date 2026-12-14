@@ -10,13 +10,14 @@ where $f^{(0)} = f$.
 
 ## Depends on
 
+- [Complex derivative at a point](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/complex-derivative.md)
 - [Complex power series centred at a point](power-series-centred-at-a-point.md)
 - [Radius of convergence of a complex power series](radius-of-convergence.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the open disc for a finite radius.
 
 ## Proof depends on
 
-- [Termwise differentiation of a complex power series](holomorphy-and-termwise-differentiation-of-a-power-series.md)
+- [Termwise differentiation of a complex power series](termwise-differentiation-of-a-power-series.md)
 
 ## Sources
 

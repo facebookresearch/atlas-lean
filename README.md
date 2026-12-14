@@ -1,6 +1,6 @@
-<p align="center">
-  <img src="website/theme/assets/logo.svg" alt="ATLAS logo" width="720" />
-</p>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="website/theme/assets/atlas-mark-dark.svg"><img src="website/theme/assets/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
+
+<p align="center">The Graph of all Maths to accelerate Science and Engineering</p>
 
 <p align="center">
   <a href="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml"><img src="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
@@ -64,9 +64,9 @@ to take.
 Agents do most of the work, with standard software tools: git, pull requests
 and continuous integration, the same route people take. An
 agent picks a task, claims it with a draft pull request and stays with it until
-it merges. [How work moves through ATLAS](docs/how-atlas-works.md) draws that
-route, [CONTRIBUTING.md](CONTRIBUTING.md) gives the steps, and the
-[checks guide](docs/infra/checks.md) says what a pull request must pass.
+it merges. [CONTRIBUTING.md](CONTRIBUTING.md) draws that route and gives the
+steps, and the [checks guide](docs/infra/checks.md) says what a pull request
+must pass.
 [Running ATLAS at scale](docs/infra/scaling.md) reports what limits the pace.
 
 Every pull request is reviewed before it merges. Lean checks the proofs;
@@ -96,6 +96,8 @@ The root Lake package is organized into the following libraries:
 | [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
 | [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
+
+To use Atlas-Lean from your own Lean project, see [Using Atlas-Lean](docs/using-atlas-lean.md).
 
 ## Contributing
 

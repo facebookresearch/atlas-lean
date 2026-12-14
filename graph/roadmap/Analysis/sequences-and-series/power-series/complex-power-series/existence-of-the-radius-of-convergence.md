@@ -12,7 +12,6 @@ When $R = \infty$, the conditions $|z - z_0| < R$ and $r < R$ hold for every $z$
 
 - [Complex power series centred at a point](power-series-centred-at-a-point.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the open disc for a finite radius.
-- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md)
 
 ## Proof depends on
 

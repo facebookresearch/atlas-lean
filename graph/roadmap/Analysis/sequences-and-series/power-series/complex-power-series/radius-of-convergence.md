@@ -7,7 +7,6 @@ Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \
 - [Complex power series centred at a point](power-series-centred-at-a-point.md)
 - [Existence of the radius of convergence](existence-of-the-radius-of-convergence.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the open disc for a finite radius.
-- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md)
 
 ## Proof depends on
 

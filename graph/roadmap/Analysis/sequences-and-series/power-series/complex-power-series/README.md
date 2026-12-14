@@ -10,7 +10,7 @@ Power series $\sum_{k \ge 0} c_k (z - z_0)^k$ in one complex variable: the radiu
 - [The sum of a power series is continuous on its disc of convergence](continuity-of-the-sum-of-a-power-series.md)
 - [Termwise integration of a power series along a path](termwise-integration-of-a-power-series-along-a-path.md)
 - [Holomorphy of the sum of a power series](holomorphy-of-the-sum-of-a-power-series.md)
-- [Termwise differentiation of a complex power series](holomorphy-and-termwise-differentiation-of-a-power-series.md)
+- [Termwise differentiation of a complex power series](termwise-differentiation-of-a-power-series.md)
 - [The coefficients of a power series are its Taylor coefficients](taylor-coefficients-of-a-power-series.md)
 - [Uniqueness of the coefficients of a power series](uniqueness-of-power-series-coefficients.md)
 

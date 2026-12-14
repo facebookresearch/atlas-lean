@@ -4,6 +4,8 @@ Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \
 
 ## Depends on
 
+- [Holomorphic function](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
+- [Complex derivative at a point](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/complex-derivative.md)
 - [Complex power series centred at a point](power-series-centred-at-a-point.md)
 - [Radius of convergence of a complex power series](radius-of-convergence.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the open disc for a finite radius.

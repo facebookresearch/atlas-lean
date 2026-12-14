@@ -23,7 +23,9 @@ Its own declarations are those its Lean adds, documents, makes public or
 undeprecates. The scoped run writes pages, rows and digests for those only,
 updates the digests of declarations whose docstring it edits, drops those of
 declarations it removes, and lists the pages whose declaration's docstring the
-pull request edits or removes, to check. It leaves `graph/atlas.json` and
+pull request edits or removes, and the pages of rows taken from a docstring that
+it re-points, adds, newly marks so, or moves with an edit, whose text is not
+what the docstring gives, to check. It leaves `graph/atlas.json` and
 `graph/coverage/README.md` to the full run.
 
 The sync writes nothing when it finds an error, and names it. For a link to a
@@ -61,8 +63,9 @@ alone, and reports it for an editor to place. It never puts a new page in a card
 
 A folder page takes its sibling folders' navigation.
 
-Changing AutoformBot needs a reviewed `.github/autoform-ref` update and passing
-tests.
+Changing AutoformBot is a reviewed change to `autoform/` whose tests pass: the
+required check `repository integrity` runs them on the pull requests that
+change it.
 
 ### Held declarations
 
@@ -284,9 +287,11 @@ nor a comment: verify from a clone whose `info/attributes` has none.
 
 ### Trailing merges
 
-A batch's pull request may instead trail `main` by hand. Each trailing merge
-merges a later commit of `main`'s first-parent history into the head (the batch
-or the trailing merge before, never a refresh). Its first line is
+A batch's pull request may instead trail `main` by hand (a batch from before
+the move to graph/ is refreshed instead: a trailing merge across the move is
+refused). Each trailing merge merges a later commit of `main`'s first-parent
+history into the head (the batch or the trailing merge before, never a
+refresh). Its first line is
 `Merge main at <12 hex> into the graph-sync batch <12 hex>`, and its message
 ends with the batch commit's `Graph-sync-` trailers, byte for byte. Files git
 merges cleanly stay exactly as merged. Only folder pages, links files,
@@ -307,17 +312,20 @@ commit=$(git commit-tree "$tree" -p origin/main -p <head> -m 'Merge pull request
 python3 scripts/graph/graph_batch.py base "$commit"
 ```
 
-`git merge-tree` must exit 0 (else add a trailing merge or make a new batch),
-and `base` must print the batch. Re-run whenever `main` moves; a code owner then
-certifies the head. A batch lands with a merge commit, never squashed or
-rebased.
+`git merge-tree` must exit 0 (else add a trailing merge or make a new batch; a
+batch from before the move to graph/ is refreshed instead: a trailing merge
+across the move is refused), and `base` must print the batch. Re-run whenever
+`main` moves; a code owner then certifies the head. A batch lands with a merge
+commit, never squashed or rebased.
 
 ### Merged-PR lists
 
 `make` and `verify` find the merged pull requests from the
-`Merge pull request #N from …` merges on `main`'s first-parent history. The
-maintainers' batches merge pull requests within a merge of integrated trees
-([The push](../infra/merging.md#the-push)): for a range with a maintainers'
+`Merge pull request #N from …` merges on `main`'s first-parent history.
+Until 10 December 2026 the maintainers' batches merged pull requests within a
+merge of integrated trees (`Merge tree N into main`); since then each merge
+is a commit of its own on that history
+([The push](../infra/merging.md#the-push)). For a range with a maintainers'
 batch, or with a squash, give both commands `--merged merged.json`, written
 from git by:
 
@@ -336,7 +344,7 @@ lines count for nothing.
 A page may state a Mathlib declaration instead of an ATLAS one when the graph
 needs a result or concept only Mathlib proves: for a card, as a prerequisite of
 a planned page, or, formerly, as an entry of a reviewed mathgraph manifest
-([mathgraph-import.md](../mathgraph-import.md)). Its row, in its subject's links
+([Pages imported from mathgraph](#pages-imported-from-mathgraph)). Its row, in its subject's links
 file ([Placing pages](rules.md#placing-pages)), names Mathlib's repository in
 its Lean link and sets Autoform's `mathlib` flag:
 
@@ -378,8 +386,7 @@ names the new module: the bump updates the row in the same change.
 ## Pages imported from mathgraph
 
 `scripts/import_mathgraph.py`, now retired, added pages adapted from mathgraph,
-Jack McCarthy's graph of textbook results, from a manifest reviewed row by row
-([mathgraph-import.md](../mathgraph-import.md)): planned pages, and
+Jack McCarthy's graph of textbook results, from a manifest reviewed row by row: planned pages, and
 [Mathlib-credited pages](#mathlib-credited-pages). Such a row records its origin
 under `org.atlas-wiki`, and a planned page also lists there each prerequisite
 the import did not link:
@@ -400,3 +407,14 @@ prerequisite under `## Depends on` or `## Proof depends on` removes its pending
 entry in the same change, and `## Expansion` and `not_ready` with the last one;
 no tool makes or checks that edit. After the import a page is edited like any
 other; `scripts/mathgraph-map.jsonl` keeps the digests of mathgraph's text.
+
+### The map
+
+`scripts/mathgraph-map.jsonl` records the pages imported, one line each, in the
+order they were applied: the mathgraph key, node and revision, the page
+written, its `pending` list and, for a Mathlib-credited page, its declaration,
+module and Mathlib revision, with digests of the page's text and of
+mathgraph's. Lines are never edited, removed or moved, so a later mathgraph
+revision can still be compared. `scripts/graph/check_mathgraph_map.py` holds
+the line schema and checks the map; Blueprint Pages runs it, with `--base` on
+a pull request.

@@ -1,3 +1,3 @@
 # Profile
 
-A pure profile selects one element of each player's finite strategy set.
+A profile chooses one available element for each player.
