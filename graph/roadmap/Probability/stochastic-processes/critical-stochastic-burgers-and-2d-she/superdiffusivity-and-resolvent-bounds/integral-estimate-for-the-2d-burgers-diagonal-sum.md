@@ -46,4 +46,4 @@ Break the proof down: state the change of variables and the angular integration,
 
 ## Sources
 
-- G. De Gaspari and L. A. Haunschmid-Sibitz, *$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*, [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), the open copy read, whose numbering and page numbers are used here: Appendix A, Lemmas A.1 and A.4 and the proof of Lemma A.4, pp. 22 and 28–31. It is published as Electron. J. Probab. 29 (2024), 1–34, [doi:10.1214/24-EJP1249](https://doi.org/10.1214/24-EJP1249); the published text was not opened, so its numbering and text were not checked.
+- G. De Gaspari and L. A. Haunschmid-Sibitz, *$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*, [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024): Appendix A, Lemmas A.1 and A.4 and the proof of Lemma A.4, pp. 22 and 28–31. Numbering and page numbers are those of arXiv:2404.07728v2; the article is published as Electron. J. Probab. 29 (2024), 1–34, [doi:10.1214/24-EJP1249](https://doi.org/10.1214/24-EJP1249).

@@ -14,7 +14,7 @@ This is Theorem 1.1 of De Gaspari and Haunschmid-Sibitz ([arXiv:2404.07728v2](ht
 
 ## Remarks
 
-The source's claims beyond the statement above. "Thus, the theorem says that $D(t)$ grows like $(\log t)^{2/3}$, at least in a weak Tauberian sense." (after Theorem 1.1, p. 4). "Our result can be seen as an analog of [Yau04] in the continuum and is also the first critical SPDE for which $(\log t)^{2/3}$ superdiffusivity has been proven, to the best of the authors' knowledge." (§1, p. 2). The refereed version of the source was not opened to check the wording.
+The source's claims beyond the statement above. "Thus, the theorem says that $D(t)$ grows like $(\log t)^{2/3}$, at least in a weak Tauberian sense." (after Theorem 1.1, p. 4). "Our result can be seen as an analog of [Yau04] in the continuum and is also the first critical SPDE for which $(\log t)^{2/3}$ superdiffusivity has been proven, to the best of the authors' knowledge." (§1, p. 2).
 
 ## Depends on
 
@@ -32,6 +32,6 @@ The source's claims beyond the statement above. "Thus, the theorem says that $D(
 
 ## Sources
 
-- G. De Gaspari and L. A. Haunschmid-Sibitz, *$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*, [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), the open copy read, whose numbering and page numbers are used here: Theorem 1.1, p. 4, and its proof in §§3–5 and Appendix A, pp. 7–31. It is published as Electron. J. Probab. 29 (2024), 1–34, [doi:10.1214/24-EJP1249](https://doi.org/10.1214/24-EJP1249); the published text was not opened, so its numbering and text were not checked.
+- G. De Gaspari and L. A. Haunschmid-Sibitz, *$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*, [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024): Theorem 1.1, p. 4, and its proof in §§3–5 and Appendix A, pp. 7–31. Numbering and page numbers are those of arXiv:2404.07728v2; the article is published as Electron. J. Probab. 29 (2024), 1–34, [doi:10.1214/24-EJP1249](https://doi.org/10.1214/24-EJP1249).
 - H.-T. Yau, *$(\log t)^{2/3}$ law of the two dimensional asymmetric simple exclusion process*, Ann. of Math. (2) 159 (2004), 377–405, Theorem 1.1, [Annals](https://doi.org/10.4007/annals.2004.159.377).
 - L. A. Haunschmid-Sibitz, *Scaling Limits and Critical Phenomena in Interacting Particle Systems*, PhD thesis, TU Wien (2024), Chapter 3, Theorem 3.1.1 (the same theorem; a secondary source), [TU Wien](https://repositum.tuwien.at/handle/20.500.12708/201133).

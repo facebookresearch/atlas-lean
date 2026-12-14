@@ -1,4 +1,4 @@
-# Recursion operators of the truncated 2D stochastic Burgers resolvent
+# Second-chaos pairing of the truncated 2D stochastic Burgers resolvent through the recursion operators
 
 In the notation of the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md), let $\lambda>0$, $N\in\mathbb N$, let $\mathfrak n^N\in\Gamma L^2_2$ be the second-chaos vector defined there (the source's (3.2)), and for $k\ge2$ let $\mathfrak h^{N,k}$ solve the truncated generator equation $(\lambda-\mathcal L^N_k)\mathfrak h^{N,k}=\mathfrak n^N$, where $\mathcal L^N_k$ is the generator compressed to the chaoses of degree at most $k$. Then for all $k\ge2$
 
@@ -36,4 +36,4 @@ Break the proof down: state the elimination of the higher chaoses and the formul
 
 ## Sources
 
-- G. De Gaspari and L. A. Haunschmid-Sibitz, *$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*, [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), the open copy read, whose numbering and page numbers are used here: §3, Definition 3.3, Lemma 3.5 and (3.4)–(3.7), pp. 8–9. It is published as Electron. J. Probab. 29 (2024), 1–34, [doi:10.1214/24-EJP1249](https://doi.org/10.1214/24-EJP1249); the published text was not opened, so its numbering and text were not checked.
+- G. De Gaspari and L. A. Haunschmid-Sibitz, *$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*, [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024): §3, Definition 3.3, Lemma 3.5 and (3.4)–(3.7), pp. 8–9. Numbering and page numbers are those of arXiv:2404.07728v2; the article is published as Electron. J. Probab. 29 (2024), 1–34, [doi:10.1214/24-EJP1249](https://doi.org/10.1214/24-EJP1249).

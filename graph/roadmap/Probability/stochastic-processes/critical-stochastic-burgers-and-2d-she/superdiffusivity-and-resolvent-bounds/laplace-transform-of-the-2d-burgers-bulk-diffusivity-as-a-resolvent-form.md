@@ -8,7 +8,7 @@ $$\mathcal D^N(t)=1+\frac{N^2|\mathfrak w|^2}{t}\int_0^{t/N^2}\!\!\int_0^s\!\!\i
 
 $$\mathcal D^N(\lambda)=\frac1{\lambda^2}+\frac1{\lambda^2}\,|\mathfrak w|^2\,\bigl\langle\mathfrak n^N,(\lambda N^2-\mathcal L^N)^{-1}\mathfrak n^N\bigr\rangle.$$
 
-This is Proposition 3.1 of De Gaspari and Haunschmid-Sibitz ([arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2), p. 7; see Sources), where the inner product is written as $\mathbb E[\tilde{\mathcal N}^N[\eta](\lambda N^2-\mathcal L^N)^{-1}\tilde{\mathcal N}^N[\eta]]$ for the stationary white noise $\eta$ and equals the displayed one because $I$ is an isometry. Notation and conventions, including the source's Laplace variable $\lambda$ and vector $\mathfrak w$ against the folder's $\mu$ and $\lambda\mathfrak w$, are those of the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md).
+This is Proposition 3.1 of De Gaspari and Haunschmid-Sibitz ([arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2), p. 7; see Sources), where the inner product is written as $\mathbb E[\tilde{\mathcal N}^N[\eta](\lambda N^2-\mathcal L^N)^{-1}\tilde{\mathcal N}^N[\eta]]$ for the stationary white noise $\eta$ and equals the displayed one because $I$ is an isometry. It is the 2D stochastic Burgers case of the identity of the [Green–Kubo page](bulk-diffusivity-and-green-kubo-resolvent-representation.md), in the source's rescaled variables and with the constant $c_{\rm mod}$ and the normalization made explicit, as on the parameter page. Notation and conventions, including the source's Laplace variable $\lambda$ and vector $\mathfrak w$ against the folder's $\mu$ and $\lambda\mathfrak w$, are those of the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md).
 
 ## Depends on
 
@@ -16,7 +16,6 @@ This is Proposition 3.1 of De Gaspari and Haunschmid-Sibitz ([arXiv:2404.07728v2
 
 ## Proof depends on
 
-- [Green–Kubo bulk diffusivity and Laplace-transform resolvent identity](bulk-diffusivity-and-green-kubo-resolvent-representation.md)
 - By the translation invariance of the stationary process, the spatial integral in (1.6) is $\mathbb E\bigl[\tilde{\mathcal N}^N[\eta^N(r)]\,\tilde{\mathcal N}^N[\eta^N(0)]\bigr]$, and by stationarity
 
     $$\int_0^{t/N^2}\!\!\int_0^s\mathbb E\bigl[\tilde{\mathcal N}^N[\eta^N(r)]\,\tilde{\mathcal N}^N[\eta^N(0)]\bigr]\,dr\,ds=\tfrac12\,\mathbb E\Bigl[\Bigl(\int_0^{t/N^2}\tilde{\mathcal N}^N[\eta^N(s)]\,ds\Bigr)^2\Bigr].$$
@@ -37,5 +36,5 @@ Break the proof down: state the reduction to the stationary correlation, the Lap
 
 ## Sources
 
-- G. De Gaspari and L. A. Haunschmid-Sibitz, *$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*, [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), the open copy read, whose numbering and page numbers are used here: §1.1 ((1.6)–(1.7)), §3, Proposition 3.1 and its proof, pp. 4 and 7. It is published as Electron. J. Probab. 29 (2024), 1–34, [doi:10.1214/24-EJP1249](https://doi.org/10.1214/24-EJP1249); the published text was not opened, so its numbering and text were not checked.
-- G. Cannizzaro, D. Erhard and P. Schönbauer, *2D anisotropic KPZ at stationarity: scaling, tightness and nontriviality*, Ann. Probab. 49 (2021), 122–156, Lemma 5.1 (as cited by the source; not opened).
+- G. De Gaspari and L. A. Haunschmid-Sibitz, *$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*, [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024): §1.1 ((1.6)–(1.7)), §3, Proposition 3.1 and its proof, pp. 4 and 7. Numbering and page numbers are those of arXiv:2404.07728v2; the article is published as Electron. J. Probab. 29 (2024), 1–34, [doi:10.1214/24-EJP1249](https://doi.org/10.1214/24-EJP1249).
+- G. Cannizzaro, D. Erhard and P. Schönbauer, *2D anisotropic KPZ at stationarity: scaling, tightness and nontriviality*, Ann. Probab. 49 (2021), 122–156, Lemma 5.1 (as cited by the source).

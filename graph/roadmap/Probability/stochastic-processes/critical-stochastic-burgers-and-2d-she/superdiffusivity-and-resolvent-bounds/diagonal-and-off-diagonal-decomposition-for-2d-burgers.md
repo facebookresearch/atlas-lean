@@ -21,7 +21,7 @@ Notation and conventions, including the source's Laplace variable $\lambda$ and 
 
 ## Proof depends on
 
-- The source gives no proof: it takes the decomposition from Cannizzaro, Gubinelli and Toninelli, Lemma 2.5, and the counting of the pairings, which gives the three prefactors, from Cannizzaro, Erhard and Toninelli, Lemma 3.6. The terms come from expanding $\langle\mathcal Z\mathcal A_+^N\varphi,\mathcal A_+^N\varphi\rangle$ with the explicit kernel of $\mathcal A_+^N$ (the [Fock-space page](fock-space-generator-decomposition.md)); the source does not repeat the expansion.
+- The source gives no proof: it takes the decomposition from Cannizzaro, Gubinelli and Toninelli, Lemma 2.5, and the counting of the pairings, which gives the three prefactors, from Cannizzaro, Erhard and Toninelli, Lemma 3.6. The terms come from expanding $\langle\mathcal Z\mathcal A_+^N\varphi,\mathcal A_+^N\varphi\rangle$ with the explicit kernel of $\mathcal A_+^N$ (stated on the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md); the [Fock-space page](fock-space-generator-decomposition.md) gives it only up to proportionality); the source does not repeat the expansion.
 
 ## Expansion
 
@@ -29,4 +29,4 @@ Break the proof down: write the Fourier kernel of $\mathcal A_+^N\varphi$ in the
 
 ## Sources
 
-- G. De Gaspari and L. A. Haunschmid-Sibitz, *$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*, [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), the open copy read, whose numbering and page numbers are used here: §4, Lemma 4.7, (4.10)–(4.12), p. 11. It is published as Electron. J. Probab. 29 (2024), 1–34, [doi:10.1214/24-EJP1249](https://doi.org/10.1214/24-EJP1249); the published text was not opened, so its numbering and text were not checked.
+- G. De Gaspari and L. A. Haunschmid-Sibitz, *$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*, [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024): §4, Lemma 4.7, (4.10)–(4.12), p. 11. Numbering and page numbers are those of arXiv:2404.07728v2; the article is published as Electron. J. Probab. 29 (2024), 1–34, [doi:10.1214/24-EJP1249](https://doi.org/10.1214/24-EJP1249).

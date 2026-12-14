@@ -19,7 +19,7 @@ The $(\log t)^{2/3}$ theorem, with the notation of its proof first and the steps
 - [Parameters, operators and comparison operators of the 2D stochastic Burgers iteration](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md)
 - [Laplace transform of the 2D stochastic Burgers bulk diffusivity as a resolvent form](laplace-transform-of-the-2d-burgers-bulk-diffusivity-as-a-resolvent-form.md)
 - [Positivity and chaos preservation of the 2D stochastic Burgers recursion operators](positivity-of-the-2d-burgers-recursion-operators.md)
-- [Recursion operators of the truncated 2D stochastic Burgers resolvent](recursion-operators-of-the-truncated-2d-burgers-resolvent.md)
+- [Second-chaos pairing of the truncated 2D stochastic Burgers resolvent through the recursion operators](recursion-operators-of-the-truncated-2d-burgers-resolvent.md)
 - [Diagonal and off-diagonal decomposition of the 2D stochastic Burgers quadratic form](diagonal-and-off-diagonal-decomposition-for-2d-burgers.md)
 - [Bound on the diagonal term of the 2D stochastic Burgers quadratic form](diagonal-term-bound-for-2d-burgers.md)
 - [Bounds on the off-diagonal terms of the 2D stochastic Burgers quadratic form](off-diagonal-term-bounds-for-2d-burgers.md)
