@@ -56,47 +56,52 @@ private theorem classify_eq_of_holds {r : Rel} {s t : Region X} (h : r.Holds s t
   cases r with
   | eq =>
     have he : s.carrier = t.carrier := h
-    simp only [classify, if_pos he]
+    simp only [classify, ite_eq_left he]
   | dc =>
     have hd : Disjoint s.carrier t.carrier := h
     have he : s.carrier ≠ t.carrier := fun he =>
       carriers_not_disjoint s t (interiors_not_disjoint s t he.le) hd
-    simp only [classify, if_neg he, if_pos hd]
+    simp only [classify, ite_eq_right he, ite_eq_left hd]
   | ec =>
     obtain ⟨hi, hd⟩ := h
     have he : s.carrier ≠ t.carrier := fun he => interiors_not_disjoint s t he.le hi
-    simp only [classify, if_neg he, if_neg hd, if_pos hi]
+    simp only [classify, ite_eq_right he, ite_eq_right hd, ite_eq_left hi]
   | po =>
     obtain ⟨hi, hs, ht⟩ := h
     have he : s.carrier ≠ t.carrier := fun he => hs he.le
-    simp only [classify, if_neg he, if_neg (carriers_not_disjoint s t hi), if_neg hi,
-      if_neg hs, if_neg ht]
+    simp only [classify, ite_eq_right he, ite_eq_right (carriers_not_disjoint s t hi),
+      ite_eq_right hi,
+      ite_eq_right hs, ite_eq_right ht]
   | tpp =>
     obtain ⟨hs, hsi, he⟩ := h
     have hi := interiors_not_disjoint s t hs
-    simp only [classify, if_neg he, if_neg (carriers_not_disjoint s t hi), if_neg hi,
-      if_pos hs, if_neg hsi]
+    simp only [classify, ite_eq_right he, ite_eq_right (carriers_not_disjoint s t hi),
+      ite_eq_right hi,
+      ite_eq_left hs, ite_eq_right hsi]
   | ntpp =>
     obtain ⟨hsi, he⟩ := h
     have hs : s.carrier ⊆ t.carrier := hsi.trans interior_subset
     have hi := interiors_not_disjoint s t hs
-    simp only [classify, if_neg he, if_neg (carriers_not_disjoint s t hi), if_neg hi,
-      if_pos hs, if_pos hsi]
+    simp only [classify, ite_eq_right he, ite_eq_right (carriers_not_disjoint s t hi),
+      ite_eq_right hi,
+      ite_eq_left hs, ite_eq_left hsi]
   | tppi =>
     obtain ⟨ht, hti, he⟩ := h
     have hs : ¬ s.carrier ⊆ t.carrier := fun hs => he (ht.antisymm hs)
     have hi : ¬ Disjoint (interior s.carrier) (interior t.carrier) :=
       fun h' => interiors_not_disjoint t s ht h'.symm
-    simp only [classify, if_neg (Ne.symm he), if_neg (carriers_not_disjoint s t hi), if_neg hi,
-      if_neg hs, if_pos ht, if_neg hti]
+    simp only [classify, ite_eq_right (Ne.symm he), ite_eq_right (carriers_not_disjoint s t hi),
+      ite_eq_right hi,
+      ite_eq_right hs, ite_eq_left ht, ite_eq_right hti]
   | ntppi =>
     obtain ⟨hti, he⟩ := h
     have ht : t.carrier ⊆ s.carrier := hti.trans interior_subset
     have hs : ¬ s.carrier ⊆ t.carrier := fun hs => he (ht.antisymm hs)
     have hi : ¬ Disjoint (interior s.carrier) (interior t.carrier) :=
       fun h' => interiors_not_disjoint t s ht h'.symm
-    simp only [classify, if_neg (Ne.symm he), if_neg (carriers_not_disjoint s t hi), if_neg hi,
-      if_neg hs, if_pos ht, if_pos hti]
+    simp only [classify, ite_eq_right (Ne.symm he), ite_eq_right (carriers_not_disjoint s t hi),
+      ite_eq_right hi,
+      ite_eq_right hs, ite_eq_left ht, ite_eq_left hti]
 
 /-- If two RCC8 labels hold on the same ordered pair of regions, then they are equal. -/
 theorem rel_eq_of_holds {r q : Rel} {s t : Region X} (hr : r.Holds s t) (hq : q.Holds s t) :
