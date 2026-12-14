@@ -6,10 +6,6 @@ Let $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$ be the open unit disc. A map $
 
 For $|\alpha| < 1$, $\psi_\alpha(z) = (\alpha - z)/(1 - \bar\alpha z)$ is holomorphic on $\mathbb{D}$ as a quotient with nonvanishing denominator. The identity $|1 - \bar\alpha z|^2 - |\alpha - z|^2 = (1 - |\alpha|^2)(1 - |z|^2)$ shows that it maps $\mathbb{D}$ into $\mathbb{D}$, and $\psi_\alpha \circ \psi_\alpha$ is the identity, so $\psi_\alpha$ and its rotations are automorphisms. Conversely, given an automorphism $f$, set $\alpha = f^{-1}(0)$ and $g = f \circ \psi_\alpha$; as a composite of holomorphic maps, $g$ is a holomorphic bijection of $\mathbb{D}$ fixing $0$. Its inverse is holomorphic, because the inverse of a bijective holomorphic map is holomorphic. The Schwarz lemma, $|g(z)| \le |z|$, applied to $g$ and to $g^{-1}$ gives $|g(z)| = |z|$. Riemann's removable singularity theorem makes $g(z)/z$ holomorphic on $\mathbb{D}$; it has modulus $1$ throughout, so it is a constant $e^{i\theta}$ by the maximum modulus principle. Hence $f = g \circ \psi_\alpha = e^{i\theta}\psi_\alpha$.
 
-## Expansion
-
-A good expansion of this node links each prerequisite of its proof: the holomorphy of the inverse of a bijective holomorphic map; Riemann's theorem on removable singularities; the Schwarz lemma.
-
 ## Depends on
 
 - [Open unit disc](riemann-mapping-theorem/unit-disk.md)
@@ -18,6 +14,9 @@ A good expansion of this node links each prerequisite of its proof: the holomorp
 
 - [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../cauchy-theory/maximum-modulus-principle.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../cauchy-theory/isolated-singularities/riemann-removable-singularity.md)
+- [Schwarz lemma: a holomorphic map f of the unit disc into itself with f(0) = 0 satisfies |f(z)| ≤ |z| for every z in the disc](schwarz-pick-lemma/schwarz-lemma.md)
+- [Inverses of injective holomorphic maps are holomorphic](../../potential-theory/analytic-at-inv-fun-on.md)
 
 ## Sources
 
