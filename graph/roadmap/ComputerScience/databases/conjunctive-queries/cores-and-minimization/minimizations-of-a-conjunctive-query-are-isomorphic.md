@@ -1,6 +1,6 @@
 # Minimizations of a conjunctive query are isomorphic
 
-Let $S$ be a [schema](../schema.md) and $q$ a conjunctive query. Any two [minimizations](../is-minimization.md) $q_1$ and $q_2$ of $q$ over $S$ are [isomorphic](../iso.md). Minimizations are admissible over $S$ by definition.
+Let $S$ be a [schema](../schema.md) and $q$ a conjunctive [query](../query.md). Any two [minimizations](../is-minimization.md) $q_1$ and $q_2$ of $q$ over $S$ are [isomorphic](../iso.md). Minimizations are admissible over $S$ by definition.
 
 ## Related topics
 
