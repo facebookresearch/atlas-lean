@@ -25,7 +25,7 @@ existence question comes from simultaneous moves.
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Constrained Nash equilibria in limit-average games are not recursively enumerable](constrained-nash-equilibria-in-limit-average-gam.md)
-- [The terminal-reward game of de Alfaro, Henzinger and Kupferman has no Nash equilibrium](the-terminal-reward-game-without-a-nash-equilibrium.md)
+- [The hide-or-run game has no Nash equilibrium](the-terminal-reward-game-without-a-nash-equilibrium.md)
 
 ## Sources
 
