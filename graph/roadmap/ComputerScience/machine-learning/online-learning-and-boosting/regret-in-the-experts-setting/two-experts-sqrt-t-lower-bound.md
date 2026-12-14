@@ -13,6 +13,8 @@ Use two actions with complementary losses $w_t$ and $1 - w_t$ (others always los
 ## Depends on
 
 - [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
+- [Decision of an online algorithm in a round](decision-of-an-online-algorithm-in-a-round.md)
+- [Best fixed-expert loss](best-fixed-expert-loss.md)
 
 ## Proof depends on
 

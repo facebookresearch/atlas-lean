@@ -19,6 +19,8 @@ Derived (not stated in the cited source): without the divisibility assumption, f
 ## Depends on
 
 - [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
+- [Decision of an online algorithm in a round](decision-of-an-online-algorithm-in-a-round.md)
+- [Best fixed-expert loss](best-fixed-expert-loss.md)
 - [Oblivious adversarial bandits](../../reinforcement-learning/multi-armed-bandits/oblivious-adversarial-bandits.md)
 
 ## Proof depends on

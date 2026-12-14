@@ -15,6 +15,7 @@ In each round the adversary computes $p_t$ (determined by the past), picks an ac
 ## Depends on
 
 - [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
+- [Decision of an online algorithm in a round](decision-of-an-online-algorithm-in-a-round.md)
 
 ## Sources
 

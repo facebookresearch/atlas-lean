@@ -9,6 +9,8 @@ Derived (not stated in the cited sources): for $T \ge \lfloor \log_2 N \rfloor$ 
 ## Depends on
 
 - [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
+- [Decision of an online algorithm in a round](decision-of-an-online-algorithm-in-a-round.md)
+- [Best fixed-expert loss](best-fixed-expert-loss.md)
 
 ## Proof depends on
 

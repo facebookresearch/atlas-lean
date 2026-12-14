@@ -1,13 +1,15 @@
 # Causal online algorithm in the experts setting
 
-Fix a finite nonempty set $X$ of $N$ actions (experts). An adversary chooses loss vectors $\ell_0, \ell_1, \ldots \in [0,1]^X$. A (randomized) online algorithm $H$ assigns to every round $t$ and every loss history a probability distribution $p_t = H(\ell_0, \ldots, \ell_{t-1}) \in \Delta(X)$ that depends only on the losses of rounds before $t$. A deterministic online algorithm instead outputs an action $x_t \in X$ determined by $\ell_0, \ldots, \ell_{t-1}$.
+Fix a finite nonempty set $X$ of actions (experts). A *(randomized) online algorithm*, or full-information policy, $H$ assigns to every round $t \in \mathbb N$ and every history $(\ell_0, \ldots, \ell_{t-1})$ of $t$ earlier loss vectors $\ell_s \in [0,1]^X$ a probability distribution $H(\ell_0, \ldots, \ell_{t-1})$ on $X$; at round $0$ the history is empty. The loss vector of round $t$ itself is not an input.
 
-Over a horizon $T$ the expected loss of $H$ is $L_H^T = \sum_{t<T} \sum_{i \in X} p_t(i)\,\ell_t(i)$, the best fixed action has loss $L_{\min}^T = \min_{i \in X} \sum_{t<T} \ell_t(i)$, and the external regret is $L_H^T - L_{\min}^T$. The set of leaders before round $t$ is $S^{t} = \{ i : \sum_{s<t} \ell_s(i) = L_{\min}^t \}$.
+## Related topics
 
-## Depends on
-
+- [Decision of an online algorithm in a round](decision-of-an-online-algorithm-in-a-round.md)
+- [Deterministic online algorithm](deterministic-online-algorithm.md)
+- [Best fixed-expert loss](best-fixed-expert-loss.md)
+- [Leaders before a round](leaders-before-a-round.md)
 - [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
-- [Cumulative loss](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/cumulative-loss.md)
+- [External Regret decisions](external-regret-decisions.md)
 
 ## Sources
 

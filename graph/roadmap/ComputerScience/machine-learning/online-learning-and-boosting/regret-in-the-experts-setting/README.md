@@ -1,6 +1,10 @@
 # Regret in the experts setting
 
 - [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
+- [Decision of an online algorithm in a round](decision-of-an-online-algorithm-in-a-round.md)
+- [Deterministic online algorithm](deterministic-online-algorithm.md)
+- [Best fixed-expert loss](best-fixed-expert-loss.md)
+- [Leaders before a round](leaders-before-a-round.md)
 - [Exp3 with uniform mixing: weak regret $(e-1)\gamma G_{\max} + K \ln K/\gamma$](exp3-gamma-weak-regret.md)
 - [Block learner: running a full-information algorithm on block-averaged losses](block-full-information-learner.md)
 - [Deterministic experts algorithms suffer loss T while the best expert has floor(T/N)](deterministic-experts-lower-bound.md)

@@ -9,6 +9,9 @@ The adversary gives loss $1$ to the action $D$ is about to play, which it can do
 ## Depends on
 
 - [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
+- [Decision of an online algorithm in a round](decision-of-an-online-algorithm-in-a-round.md)
+- [Best fixed-expert loss](best-fixed-expert-loss.md)
+- [Deterministic online algorithm](deterministic-online-algorithm.md)
 
 ## Sources
 
