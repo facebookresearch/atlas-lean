@@ -35,7 +35,7 @@ from bump.pinned_bump import _strip_lean_comments_and_strings  # noqa: E402
 EXCLUDED = {".lake", ".git", "v1", "dependencies", "autoform"}
 DEFINITION_KINDS = {"def", "abbrev", "structure", "class", "inductive"}
 WANTED_KINDS = {"theorem_wanted", "def_wanted"}
-COMPONENT = r"(?:«[^«»\n]+»|[^\W\d][\w'!?]*)"
+COMPONENT = r"(?:«[^«»\n]+»|[^\W\d][\w'!?∞]*)"
 NAME = re.compile(rf"{COMPONENT}(?:\.{COMPONENT})*")
 COMPONENT_RE = re.compile(COMPONENT)
 COMMAND = re.compile(
