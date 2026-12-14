@@ -4,6 +4,7 @@ Cluster algebras of Fomin and Zelevinsky: exchange matrices and matrix mutation,
 
 - [Seed mutation and the Laurent phenomenon](seed-mutation-and-the-laurent-phenomenon/README.md)
 - [Cluster algebras of rank two](cluster-algebras-of-rank-two/README.md)
+- [Class groups from exchange-polynomial factors](class-groups-from-exchange-polynomial-factors/README.md)
 - [Finite type criterion for cluster algebras](finite-cluster-variables-iff.md)
 
 ## Related topics
