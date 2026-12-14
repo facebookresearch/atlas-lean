@@ -14,7 +14,6 @@ Contour estimates near saddle points, admissibility and Gaussian mass profiles, 
 - [Uniform Gaussian estimate for Boltzmann size masses](boltzmann-uniform-local-estimate.md)
 - [Product of admissible entire functions](product-of-admissible-entire-functions.md)
 - [Admissibility of a polynomial exponential with eventually positive coefficients](eventual-positivity-and-admissibility.md)
-- [Large multiples of a set gcd lie in its generated additive submonoid](large-multiples-of-a-set-gcd-are-generated.md)
 - [Coefficient asymptotic for an exponential of an aperiodic nonnegative polynomial](coefficient-asymptotic-for-an-aperiodic-polynomial-exponential.md)
 - [Poisson generating function of a sequence](poisson-generating-function.md)
 - [Spread of a series used in a large power](large-power-spread.md)
