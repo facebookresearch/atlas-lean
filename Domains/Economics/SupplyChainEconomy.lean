@@ -111,16 +111,17 @@ structure Allocation (n : ℕ) where
   Y : ℝ
 
 /-- **Gross profit (3).** Firm `i`'s revenue from its customers in `G` at the contracted prices
-(for the final good producer, its sales `Y` to the household at price `1`), minus its spending on
-inputs and on labour at wage `1`, plus the transfers from its customers, minus the transfers to its
+(for the final good producer, its whole output `y 0` at price `1`), minus its spending on inputs
+and on labour at wage `1`, plus the transfers from its customers, minus the transfers to its
 suppliers.
 
 Source: D. Acemoglu and A. Tahbaz-Salehi, "The Macroeconomics of Supply Chain Disruptions",
 Review of Economic Studies 92(2), 656–695 (2025), §2, equation (3) and the final good producer,
-p. 663; `w = P = 1`, p. 662. -/
+p. 663; `w = P = 1`, p. 662; the final good producer's revenue on its whole output `y₀(G̃)`, in the
+appendix computation of its profit, p. 685. -/
 noncomputable def grossProfit (G : Finset (Fin (n + 1) × Fin (n + 1))) (κ : Contracts n)
     (α : Allocation n) (i : Fin (n + 1)) : ℝ :=
-  (if i = 0 then α.Y else ∑ e ∈ G.filter (fun e => e.2 = i), (κ e).1 * α.x e)
+  (if i = 0 then α.y 0 else ∑ e ∈ G.filter (fun e => e.2 = i), (κ e).1 * α.x e)
     - ∑ e ∈ G.filter (fun e => e.1 = i), (κ e).1 * α.x e - α.lab i
     + ∑ e ∈ G.filter (fun e => e.2 = i), (κ e).2 - ∑ e ∈ G.filter (fun e => e.1 = i), (κ e).2
 
@@ -153,16 +154,16 @@ def CostMinimizing (E : SupplyChainEconomy n d) (G : Finset (Fin (n + 1) × Fin 
       α.lab i + ∑ e ∈ G.filter (fun e => e.1 = i), (κ e).1 * α.x e ≤
         L' + ∑ e ∈ G.filter (fun e => e.1 = i), (κ e).1 * X' e.2
 
-/-- **Household optimization.** The household's consumption `Y` maximizes its utility subject to
-its budget constraint `Y = L + ∑ i, φ i`, where `φ i` is firm `i`'s net profit.
+/-- **Household optimization.** The household's consumption `Y` meets its budget constraint
+`Y = L + ∑ i, φ i`, where `φ i` is firm `i`'s net profit. The constraint is an equality, so this is
+the only consumption it allows.
 
 Source: D. Acemoglu and A. Tahbaz-Salehi, "The Macroeconomics of Supply Chain Disruptions",
 Review of Economic Studies 92(2), 656–695 (2025), §2, the budget constraint with `w = P = 1`,
 p. 662, and §3.1, Definition 1(i), p. 665. -/
 def HouseholdOptimal (E : SupplyChainEconomy n d) (G : Finset (Fin (n + 1) × Fin (n + 1)))
     (κ : Contracts n) (α : Allocation n) : Prop :=
-  α.Y = E.L + ∑ i, netProfit E G κ α i ∧
-    ∀ Y' : ℝ, Y' = E.L + ∑ i, netProfit E G κ α i → E.U Y' ≤ E.U α.Y
+  α.Y = E.L + ∑ i, netProfit E G κ α i
 
 /-- **Market clearing.** Each intermediate good `j ≠ 0` is used as an input by its customers,
 `y j = ∑_{(i, j) ∈ G} x (i, j)`; the final good covers consumption and all fixed costs,
