@@ -17,7 +17,7 @@ Missing: the labelled SET and marked SET identities, the compact-uniform power m
 
 ## Proof depends on
 
-- [Quantitative normal convergence for quasi-powers](quasi-power-normal-limit.md)
+- [Quantitative normal convergence for quasi-powers](quantitative-normal-convergence-for-quasi-powers.md)
 - [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
 - [Probability generating function at a fixed size](../../symbolic-methods-and-marked-parameters/marked-generating-functions/size-conditioned-pgf.md)

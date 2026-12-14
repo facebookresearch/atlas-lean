@@ -21,7 +21,7 @@ Missing: the simple holomorphic root and uniform transfer of the model and remai
 ## Proof depends on
 
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
-- [Quantitative normal convergence for quasi-powers](quasi-power-normal-limit.md)
+- [Quantitative normal convergence for quasi-powers](quantitative-normal-convergence-for-quasi-powers.md)
 - [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
 - [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
 - [Coefficient expansion of an algebraic power](../../singularity-analysis/transfer-theorems/algebraic-power-coefficients.md)
