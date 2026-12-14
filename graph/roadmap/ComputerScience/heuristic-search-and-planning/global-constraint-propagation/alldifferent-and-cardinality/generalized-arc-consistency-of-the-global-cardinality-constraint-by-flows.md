@@ -10,7 +10,7 @@ Let $C=\mathrm{GCC}(X,(l_i),(u_i))$ be a [global cardinality constraint](global-
 2. Let $f$ be an integral feasible flow of $G(C)$ and $G(C)_f$ its residual graph (an arc $(u,v)$ where $f$ is below the upper bound, a reverse arc $(v,u)$ where $f$ is above the lower bound). A value $a\in D_j$ has a support on $C$ iff $f(x_j,a)=1$ or $x_j$ and $a$ are strongly connected in $G(C)_f$.
 3. Hence, given $f$, [generalized arc consistency](../generalized-arc-consistency.md) is enforced by one strongly connected components computation, in time linear in the size of $G(C)$, that is $O(m+k+d)$.
 
-Régin computes the initial flow by augmenting paths and states the cost of GAC on one constraint as $O(k^2d)$, for an input in which domains are listed explicitly and quotas are integers that may be replaced by $\min(u_i,k)$ without changing the constraint. Quimper, López-Ortiz, van Beek and Golynski lowered the cost of GAC to $O(k^{1.5}d)$.
+Régin [computes the initial flow by augmenting paths](feasible-and-maximum-flow-of-the-global-cardinality-value-network.md) and states the cost of GAC on one constraint as $O(k^2d)$, for an input in which domains are listed explicitly and quotas are integers that may be replaced by $\min(u_i,k)$ without changing the constraint. Quimper, López-Ortiz, van Beek and Golynski lowered the cost of GAC to $O(k^{1.5}d)$.
 
 ## Proof sketch
 
@@ -18,7 +18,7 @@ Régin computes the initial flow by augmenting paths and states the cost of GAC 
 
 *Item 2* is van Hoeve and Katriel's Corollary 8 (GAC iff every variable–value arc belongs to some integral feasible flow) with their Theorem 9. For an arc $(x_j,a)$ with $f(x_j,a)=0$, which has bounds $[0,1]$, the unit-arc theorem (item 1) says that some integral flow of value $k$ uses it iff $x_j$ and $a$ are strongly connected in $G(C)_f$; if $f(x_j,a)=1$ the value is supported by $f$ itself.
 
-Régin's 1996 paper states the corresponding Corollary 2 in his own network, which orients the arcs from $s$ through values to variables and to $t$, and carries a return arc $(t,s)$ with bounds $[0,\infty)$. With that unfixed return arc in the residual graph, a cycle through its reverse can wrongly certify a support: for $x_1\in\{a,b\}$, $x_2\in\{a\}$ and quotas $[0,1]$ the only solution is $(b,a)$, yet $a\to x_1\to b\to s\to t\to x_2\to a$ is a residual cycle there. In the fixed-demand network above, $x_1$ and $a$ are not strongly connected.
+Régin states the corresponding Corollary 2 in his network with an unfixed return arc; the fixed-demand network is used here (see the [definition page](global-cardinality-constraint.md)).
 
 *Item 3.* The network has $k+d+2$ vertices and $m+k+d$ arcs, so its residual graph has $k+d+2$ vertices and at most $2(m+k+d)$ arcs (parallel arcs allowed). Built in compressed sparse row form in $O(m+k+d)$ instructions, its strongly connected components are computed in $O(m+k+d)$ word-RAM instructions by the linked linear-time algorithm (Régin uses Tarjan's; any linear-time algorithm serves), and comparing the component indices of the two endpoints of each variable–value arc takes $O(m)$ more. With $k\ge1$ and $d\ge1$ the size is positive.
 
