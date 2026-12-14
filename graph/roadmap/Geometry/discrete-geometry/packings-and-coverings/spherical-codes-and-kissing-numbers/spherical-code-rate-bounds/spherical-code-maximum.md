@@ -8,5 +8,4 @@ configuration in dimension $n$.
 
 ## Sources
 
-- OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (updated August 6, 2026), an unrefereed preprint. https://cdn.openai.com/pdf/ten-proofs-oai.pdf
-- Claimed statement: `SpherePacking.sphericalCodeNumber` and `SpherePacking.kissingNumber`, in OpenAI's formal development `openai/ten-proofs` at `94bc0feb`, `ComparatorChallenges/B_SphericalCodes.lean`, lines 159–163. https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L159-L163
+- OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, an unrefereed preprint. https://cdn.openai.com/pdf/ten-proofs-oai.pdf

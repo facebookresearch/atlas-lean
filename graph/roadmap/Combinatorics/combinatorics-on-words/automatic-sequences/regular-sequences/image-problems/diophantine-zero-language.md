@@ -18,8 +18,8 @@ This is an effectively $k$-regular sequence over $\mathbb Z$ with nonnegative va
 
 - [Polynomials in digit counts are regular sequences](../digit-count-polynomials.md)
 - [Passing from a power of the base to the base](../power-base-descent.md)
-- [The product of recognizers recognizes the intersection](../../../../../TheoryOfComputation/regular-languages/syntactic-monoids/syntactic-monoids-and-boolean-operations/inter.md)
-- [Regular languages are closed under left quotients by a word](../../../../../TheoryOfComputation/regular-languages/syntactic-monoids/language-quotients-and-syntactic-monoids/left-quotient-2.md)
+- [The product of recognizers recognizes the intersection](../../../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/syntactic-monoids-and-boolean-operations/inter.md)
+- [Regular languages are closed under left quotients by a word](../../../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/language-quotients-and-syntactic-monoids/left-quotient-2.md)
 - [Nonregularity of the equal-block language](../../../../../TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/not-is-regular-zero-one.md)
 
 ## Remarks

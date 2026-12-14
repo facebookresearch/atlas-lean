@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # First-witness sensitivity to adjacent priority swaps
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.3, first satisfied clauses in approximate counting, pp. 29–30. Vadhan uses a canonical first satisfied clause. The adjacent-swap observations and their witness-set inverse are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](
+https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.3.3, first satisfied clauses in approximate counting, pp.
+29–30. Vadhan uses a canonical first satisfied clause. This test checks the swap reading on two
+labels; the inverse is proved in the imported module. -/
 
 open MathlibExt.Combinatorics.CanonicalWitnessSwapTomography
 namespace CanonicalWitnessSwapTomographyTest

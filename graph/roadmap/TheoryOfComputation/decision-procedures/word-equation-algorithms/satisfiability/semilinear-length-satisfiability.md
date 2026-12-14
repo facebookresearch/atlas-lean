@@ -19,7 +19,7 @@ The corresponding decision problem asks, from the written equation and the finit
 ## Depends on
 
 - [Word equations with length and regular constraints](../../word-equations-with-length/length-and-regular-constraints.md)
-- [Semilinear set of vectors](../../../context-free-languages/closure-and-pumping/parikh-images-and-semilinear-sets/is-semilinear.md)
+- [Semilinear set of vectors](../../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md)
 
 ## Proof depends on
 
