@@ -32,7 +32,7 @@ when its vector argument is reduced modulo `q`. For positive `q` this is the q-a
 kernel lattice in integer coordinates.
 
 Source: [Peikert, *A Decade of Lattice Cryptography*
-(§4.1, Eq. (4.1.1), p. 18)][peikert2016latticesurvey]. -/
+(§4.1.1, Eqs. (4.1.1)–(4.1.2), pp. 18–19)][peikert2016latticesurvey]. -/
 def kernel (A : Matrix (Fin n) (Fin m) (ZMod q)) : AddSubgroup (Fin m → ℤ) where
   carrier := {z | A *ᵥ (fun j => (z j : ZMod q)) = 0}
   zero_mem' := by
@@ -64,8 +64,8 @@ Source: [Peikert, *A Decade of Lattice Cryptography*
 (Definition 4.1.1, p. 18)][peikert2016latticesurvey] for the nonzero modular relation;
 [Micciancio and Peikert, *Hardness of SIS and LWE with Small Parameters*
 (Theorems 1.1 and 3.8, author manuscript pp. 3 and 18)][micciancioPeikert2013sis] for
-bounding each coordinate, where the simultaneous Euclidean bound is redundant when
-it is at least the coordinate bound times the square root of the dimension. -/
+bounding each coordinate. That the simultaneous Euclidean bound is redundant when it is at
+least `√m` times the coordinate bound is derived here (`euclideanNorm_bounds`). -/
 def IsSolution (β : ℕ) (A : Matrix (Fin n) (Fin m) (ZMod q)) (z : Fin m → ℤ) : Prop :=
   z ≠ 0 ∧ z ∈ kernel A ∧ ∀ j, (z j).natAbs ≤ β
 
