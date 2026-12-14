@@ -14,7 +14,6 @@
 - [Branch length subtending i copies accumulated in one state](holding-count.md)
 - [Expected length of branches subtending i sample copies](expected-length.md)
 - [Expected site frequency spectrum under a Λ-coalescent](expected-sfs.md)
-- [Level decomposition of the expected site-frequency spectrum under Λ-coalescents](level-decomposition-of-the-expected-spectrum.md)
 
 ## Rates
 
@@ -31,6 +30,16 @@
 - [No branch length is left with fewer than two blocks](expected-length-of-length-lt-two.md)
 - [The expected branch length is the whole occupation sum](expected-length-eq-sum.md)
 - [First-step decomposition of the expected branch lengths](expected-length-eq.md)
+
+## The level decomposition
+
+- [Embedded jump probabilities of the Λ-coalescent block-counting process](embedded-block-counting-jump-probabilities.md)
+- [Green function of the Λ-coalescent block-counting process](block-counting-green-function.md)
+- [First-jump recursion for the block-counting Green function](block-counting-green-function-recursion.md)
+- [Conditional branch-size probabilities at a coalescent level](conditional-branch-size-probabilities.md)
+- [Boundary conditions for conditional branch-size probabilities](conditional-branch-size-boundaries.md)
+- [Appendix recursion for conditional branch-size probabilities](conditional-branch-size-recursion.md)
+- [Level decomposition of the expected site-frequency spectrum under Λ-coalescents](level-decomposition-of-the-expected-spectrum.md)
 
 ## Kingman's coalescent
 
@@ -68,3 +77,7 @@
 - [Extend Counts](extend-counts.md)
 - [Family SFSKernel](family-sfskernel.md)
 - [Sfs Measure](sfs-measure.md)
+
+## Sources
+
+- M. Birkner, J. Blath and B. Eldon, Statistical properties of the site-frequency spectrum associated with Λ-coalescents, Genetics 195 (2013), 1037–1053. <https://doi.org/10.1534/genetics.113.156612> Locator: the discussion of the expected site-frequency spectrum and Appendix “A recursion for $p^{(n)}[k,b]$”; arXiv:1305.6043, labels def:pij, eq:grec, prop:Exi, prop:r, and eq:rnk.
