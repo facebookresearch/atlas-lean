@@ -38,28 +38,7 @@ rings together with $S_\lambda$-modules $M_\lambda$, with the following properti
 
 ## Expansion
 
-- Obtain the directed local approximation $R = \operatorname{colim} R_\lambda$, with each
-  $R_\lambda$ essentially of finite type over $\mathbf{Z}$.
-- Descend the finitely many polynomial equations presenting $S$ to a stage $\lambda_1$; form
-  their images and the inverse-image primes $\mathfrak q_\lambda$ at later stages, and set
-
-  $$
-  S_\lambda =
-  (R_\lambda[x_1, \ldots, x_n]/(f_{1,\lambda}, \ldots, f_{m,\lambda}))_{\mathfrak q_\lambda}.
-  $$
-
-- Choose a finite presentation $S^{\oplus s} \to S^{\oplus t} \to M \to 0$ and let
-  $A \in \operatorname{Mat}(t \times s, S)$ be its presentation matrix.
-- Descend $A$ to a matrix $A_{\lambda_2}$ over $S_{\lambda_2}$ at a stage
-  $\lambda_2 \geq \lambda_1$.
-- For each $\lambda \geq \lambda_2$, let $A_\lambda$ be the image of $A_{\lambda_2}$ and define
-
-  $$
-  M_\lambda = \operatorname{Coker}
-  (S_\lambda^{\oplus s} \xrightarrow{A_\lambda} S_\lambda^{\oplus t}).
-  $$
-
-- Verify all six conclusions.
+- Prove all six conclusions; the source leaves this verification to the reader.
 
 ## Sources
 

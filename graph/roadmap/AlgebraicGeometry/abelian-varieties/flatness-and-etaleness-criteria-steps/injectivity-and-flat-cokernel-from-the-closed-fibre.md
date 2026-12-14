@@ -23,20 +23,7 @@ $N/u(M)$ is flat over $R$.
 
 ## Expansion
 
-Expand the steps of the proof of The Stacks project, Algebra, Lemma 10.128.4, Tag 046Y:
-
-- State the approximation of $R \to S$, of both modules, and of their map using [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md).
-- Apply [descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md)
-  to the approximation of $N$.
-- Introduce the stage maximal ideals $\mathfrak m_\lambda$, the residue fields
-  $\kappa_\lambda = R_\lambda/\mathfrak m_\lambda$ and $\kappa = R/\mathfrak m$, and the source's
-  comparison maps $\Psi_\lambda$.
-- Record the Noetherian finite-generation step for the kernels of $\Psi_\lambda$, their descent
-  to a later residue-field stage, and the localization step giving eventual injectivity.
-- Record the descent of the closed-fibre injectivity of $\overline{u}$ to
-  $\overline{u_\lambda}$.
-- State the injectivity and flat-cokernel criterion cited as Tag 00ME and the passage to the
-  colimit.
+- Prove the injectivity and flat-cokernel criterion cited as Tag 00ME.
 
 ## Sources
 

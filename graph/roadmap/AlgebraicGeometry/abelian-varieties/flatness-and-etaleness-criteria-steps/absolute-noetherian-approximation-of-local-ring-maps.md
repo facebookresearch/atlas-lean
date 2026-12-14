@@ -31,16 +31,7 @@ homomorphisms, with the following properties:
 
 ## Expansion
 
-Expand the steps of the proof of The Stacks project, Algebra, Section 10.127, Tag 00QV:
-
-- State the existence of a presentation $(R[x_1, \ldots, x_n]/I)_{\mathfrak q} \cong S$, with $I$
-  finitely generated and $\mathfrak q$ a prime ideal of $R[x_1, \ldots, x_n]/I$.
-- State the existence of the directed local approximation $R = \operatorname{colim} R_\lambda$,
-  with each $R_\lambda$ essentially of finite type over $\mathbf{Z}$, used in the source proof.
-- Descend the finitely many generators of $I$ to a stage and form their images at later stages.
-- Form the inverse-image primes $\mathfrak q_\lambda$ and the corresponding localizations
-  $S_\lambda$.
-- Verify all four conclusions; the source leaves this verification to the reader.
+- Prove all four conclusions; the source leaves this verification to the reader.
 
 ## Sources
 

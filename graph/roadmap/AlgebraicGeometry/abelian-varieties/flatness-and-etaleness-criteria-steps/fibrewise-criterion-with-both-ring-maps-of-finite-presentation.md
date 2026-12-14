@@ -22,26 +22,6 @@ over $R$ and $M$ is flat over $S$.
 - The descent of finite presentations, localization properties, and final base-change step in
   the proof of The Stacks project, Algebra, Lemma 10.128.8, Tag 00R7
 
-## Expansion
-
-Expand the steps of the proof of The Stacks project, Algebra, Lemma 10.128.8, Tag 00R7:
-
-- Use [absolute Noetherian approximation of local ring maps](absolute-noetherian-approximation-of-local-ring-maps.md)
-  for the local approximation of $R$ and the descent of a presentation of $S$.
-- Descend the finite presentation of $S'$ and the matrix of a finite presentation of $M$.
-- Record the localization properties of the transition maps for the ring approximations and
-  the module base-change isomorphisms.
-- Apply [descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md)
-  to the approximation of $M$ over $R$.
-- Record the closed-fibre colimits and their transition properties; state the module
-  approximation input [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md) for this system.
-- Apply [descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md)
-  to the closed-fibre modules.
-- Verify the hypotheses of the [Noetherian case](../../../RingTheory/modules/flat-modules-and-exact-tensor-products/flat-and-flat-of-flat-of-flat-quotient-m.md)
-  at a selected stage, including its nonzero-module hypothesis.
-- Record the passage from the selected stage to the flatness of $S$ over $R$ and of $M$ over $S$,
-  using the final base-change step of the source proof.
-
 ## Sources
 
 - The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit

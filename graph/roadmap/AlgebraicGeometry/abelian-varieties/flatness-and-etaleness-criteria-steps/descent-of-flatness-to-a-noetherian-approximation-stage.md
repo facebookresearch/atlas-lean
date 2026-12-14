@@ -22,17 +22,9 @@ Then there exists $\lambda \in \Lambda$ such that $M_\lambda$ is flat over $R_\l
 
 ## Expansion
 
-Expand the steps of the proof of The Stacks project, Algebra, Lemma 10.128.3, Tag 00R6:
-
-- State the complete module approximation hypotheses of [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md).
-- State the $\operatorname{Tor}_1$-kernel description cited as Tag 00M6, with
+- Prove the $\operatorname{Tor}_1$-kernel description cited as Tag 00M6, with
   $\mathfrak m_\lambda$ the maximal ideal of $R_\lambda$.
-- State the finite generation of that kernel over the Noetherian ring $S_\lambda$.
-- Record the compatibility of tensor products with colimits and the vanishing, at a later stage,
-  of the finitely many kernel generators, using the flatness of $M$ over $R$.
-- Record the induced zero map between the $\operatorname{Tor}_1$ modules in the source proof.
-- State the flatness over the residue field used in that proof and the criterion cited as
-  Tag 00MO.
+- Prove the criterion cited as Tag 00MO.
 
 ## Sources
 
