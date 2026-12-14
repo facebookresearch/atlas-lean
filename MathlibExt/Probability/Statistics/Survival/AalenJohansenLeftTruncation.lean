@@ -180,13 +180,8 @@ noncomputable def transitionMatrix (s t : ℝ) : Matrix ι ι ℝ := D.toMultiSt
 
 /-- Every subject at risk in `h` at `tⱼ` is in some state at `tⱼ`: `∑_l N_{hl}(tⱼ) = Y_h(tⱼ)`. -/
 theorem sum_transitions (j : Fin k) (h : ι) : ∑ l, D.transitions j h l = D.atRisk j h := by
-  rw [atRisk, card_eq_sum_card_fiberwise (f := fun i => D.state i j.succ) (t := univ)
-    fun _ _ => mem_univ _]
-  refine sum_congr rfl fun l _ => ?_
-  rw [transitions, filter_filter]
-  congr 1
-  ext i
-  simp only [mem_filter, mem_univ, true_and, and_assoc]
+  simpa [transitions, atRisk, filter_filter, and_assoc] using sum_card_fiberwise_eq_card_filter
+    {i | D.entry i < j ∧ j ≤ D.exit i ∧ D.state i j.castSucc = h} univ (D.state · j.succ)
 
 /-- The transitions out of `h` at `tⱼ` are at most the number at risk in `h`. -/
 theorem sum_transitions_erase_le_atRisk (j : Fin k) (h : ι) :
@@ -206,13 +201,11 @@ def toDelayedEntryData (event : Fin n → Bool) : DelayedEntryData k n where
 `LeftTruncation`, whatever the event flags. -/
 theorem sum_atRisk (event : Fin n → Bool) (j : Fin k) :
     ∑ h, D.atRisk j h = (D.toDelayedEntryData event).atRisk j := by
-  rw [DelayedEntryData.atRisk, card_eq_sum_card_fiberwise
-    (f := fun i => D.state i j.castSucc) (t := univ) fun _ _ => mem_univ _]
-  refine sum_congr rfl fun h _ => ?_
-  rw [atRisk, filter_filter]
-  congr 1
-  ext i
-  simp only [mem_filter, mem_univ, true_and, and_assoc, toDelayedEntryData]
+  convert sum_card_fiberwise_eq_card_filter {i | D.entry i < j ∧ j ≤ D.exit i} univ
+      (D.state · j.castSucc) using 1
+  · simp [atRisk, filter_filter, and_assoc]
+  · simp [DelayedEntryData.atRisk, toDelayedEntryData]
+    rfl
 
 /-! #### The estimator -/
 
@@ -345,13 +338,8 @@ def causeDeaths (j : Fin k) (c : Fin r) : ℕ := #{i | E.exit i = j ∧ E.event 
 
 /-- The failures from all causes are the observed events. -/
 theorem sum_causeDeaths (j : Fin k) : ∑ c, causeDeaths E cause j c = E.deaths j := by
-  rw [DelayedEntryData.deaths, card_eq_sum_card_fiberwise (f := cause) (t := univ)
-    fun _ _ => mem_univ _]
-  refine sum_congr rfl fun c _ => ?_
-  rw [causeDeaths, filter_filter]
-  congr 1
-  ext i
-  simp only [mem_filter, mem_univ, true_and, and_assoc]
+  simpa [causeDeaths, DelayedEntryData.deaths, filter_filter, and_assoc] using
+    sum_card_fiberwise_eq_card_filter {i | E.exit i = j ∧ E.event i = true} univ cause
 
 theorem crState_castSucc {i : Fin n} {j : Fin k} (hj : j ≤ E.exit i) :
     crState E cause i j.castSucc = none := by
@@ -462,16 +450,24 @@ noncomputable def condCumInc (c : Fin r) (s t : ℝ) : ℝ :=
     (∏ l with s < E.time l ∧ E.time l < E.time j, E.plFactor l) *
       ((causeDeaths E cause j c : ℝ) / E.atRisk j)
 
+/-- The transient-to-transient entry of the time-ordered product `∏_{act j} (I + ΔΛ̂(tⱼ))` of the
+competing-risks Nelson–Aalen jumps is the product `∏_{act j} (1 - dⱼ / Yⱼ)` of the delayed-entry
+product-limit factors, for any decidable activity predicate `act`. -/
+private theorem orderedProd_naIncrement_none_none (act : Fin k → Prop) [DecidablePred act] :
+    orderedProd (ofCompetingRisks E cause).toMultiState.naIncrement act none none =
+      ∏ j with act j, E.plFactor j := by
+  rw [(CompetingRiskData.orderedProd_none_none _ _ (noReturn_naIncrement E cause)).2, prod_filter]
+  refine prod_congr rfl fun j _ => ?_
+  rw [naIncrement_none_none, ← sub_eq_add_neg]
+  rfl
+
 /-- **Left-truncated Aalen–Johansen survival entry = delayed-entry product-limit product**: the
 transient-to-transient entry of the estimator over `(s, t]` is the totalized product
 `condSurvival E s t = ∏_{s < tⱼ ≤ t} (1 - dⱼ / Yⱼ)`, for all data. -/
 theorem transitionMatrix_none_none (s t : ℝ) :
     (ofCompetingRisks E cause).transitionMatrix s t none none = condSurvival E s t := by
   rw [DelayedEntryMultiStateData.transitionMatrix, MultiStateData.transitionMatrix, jumpProd,
-    (CompetingRiskData.orderedProd_none_none _ _ (noReturn_naIncrement E cause)).2, condSurvival,
-    prod_filter]
-  refine prod_congr rfl fun j _ => ?_
-  rw [naIncrement_none_none, ← sub_eq_add_neg]
+    orderedProd_naIncrement_none_none, condSurvival]
   rfl
 
 /-- **Left-truncated Aalen–Johansen cumulative-incidence entry**: the entry `none → some c` of
@@ -487,11 +483,7 @@ theorem transitionMatrix_none_some (s t : ℝ) (c : Fin r) :
   refine if_congr Iff.rfl ?_ rfl
   rw [Matrix.mul_apply, Fintype.sum_option,
     sum_eq_zero fun c' _ => by rw [naIncrement_some, mul_zero], add_zero, jumpProdLT,
-    (CompetingRiskData.orderedProd_none_none _ _ (noReturn_naIncrement E cause)).2,
-    naIncrement_none_some, prod_filter]
-  congr 1
-  refine prod_congr rfl fun l _ => ?_
-  rw [naIncrement_none_none, ← sub_eq_add_neg]
+    orderedProd_naIncrement_none_none, naIncrement_none_some]
   rfl
 
 /-- **Row-sum identity**: the totalized cumulative incidences `condCumInc` over `(s, t]` and
