@@ -24,5 +24,6 @@ Criteria for convergence of discrete laws, Gaussian approximation from marked se
 - [Normal convergence from a moving algebraic singularity](moving-algebraic-normal-limit.md)
 - [Normal convergence with a varying analytic exponent](generalised-quasi-power-normal-limit.md)
 - [Gaussian local convergence on the integer lattice](gaussian-unit-lattice-local-limit.md)
-- [Uniform local normal approximation for quasi-powers](quasi-power-local-limit.md)
+- [Uniform Fourier inversion on matched arcs for quasi-powers](uniform-fourier-inversion-on-matched-arcs.md)
+- [Uniform local normal approximation for quasi-powers](local-limit-law-for-quasi-powers.md)
 - [Higher cumulants under a quasi-power approximation](quasi-power-higher-cumulants.md)
