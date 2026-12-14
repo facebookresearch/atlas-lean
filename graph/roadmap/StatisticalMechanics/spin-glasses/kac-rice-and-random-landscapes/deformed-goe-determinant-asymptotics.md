@@ -11,7 +11,7 @@ $$
 \end{cases}
 $$
 
-which is the logarithmic potential $\Phi_\star(t) = \int \log|y - t|\, \sigma_{sc}(dy)$ of the semicircle law on $[-2, 2]$, up to the additive normalization the source uses.
+which is the logarithmic potential $\Phi_\star(t) = \int \log|y - t|\, \sigma_{sc}(dy)$ of the semicircle law on $[-2, 2]$.
 
 
 **Proposition (uniform upper bound).** For every $U_0, T_0 > 0$ and all compact $U' \subset [-U_0, U_0]$, $T' \subset [-T_0, T_0]$, writing $E' := U' \times T'$,
@@ -29,13 +29,13 @@ $$
 ## Depends on
 
 - [Spiked tensor conditional Hessian as a rank-one GOE perturbation](spiked-hessian-rank-one-goe-perturbation.md): the matrix $J_N$ and its parameters
-- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): the semicircle logarithmic potential $\Phi_\star$
+- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): the semicircle law $\sigma_{sc}$ and the closed form of its logarithmic potential
 
 ## Proof depends on
 
 - [Ben Arous–Guionnet large deviation principle](../../../Probability/large-deviations/ben-arous-guionnet-large-deviations/ben-arous-guionnet-ldp.md): the large deviation principle for the empirical spectral measure
 - [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md): the joint eigenvalue density of the deformed ensemble through the Harish-Chandra–Itzykson–Zuber spherical integral
-- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): the evaluation of the spherical-integral rate at the semicircle law
+- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): the closed form of the semicircle logarithmic potential
 
 ## Sources
 
