@@ -31,7 +31,7 @@ Büchi games is decidable when Adam is perfectly informed or more informed than 
 
 ## Proof depends on
 
-- [The value-1 problem for probabilistic automata is undecidable](../../../regular-languages/automata-and-expressions/weighted-automata-and-rational-series/value-1-problem-for-probabilistic-automata.md)
+- [The value-1 problem for probabilistic automata is undecidable](../../../automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/value-1-problem-for-probabilistic-automata.md)
 
 ## Expansion
 
