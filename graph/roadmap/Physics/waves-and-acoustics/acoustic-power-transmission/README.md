@@ -7,6 +7,10 @@
 - [A uniform positive intensity gives the area-weighted average of τ](effective-power-transmission-eq-of-unifo.md)
 - [On a nonempty set of positive patches, 0 < τ ≤ 1 passes to the average](effective-power-transmission-bounds.md)
 
+## Reflection at a moving wall
+
+- [Reflected pulse energy at a moving Dirichlet or spatial Neumann wall](energy-gains-at-a-moving-dirichlet-or-neumann-wall.md)
+
 ## Transmission loss of two parallel patches
 
 - [Two patches of equal positive area and intensity average τ₁ and τ₂](effective-power-transmission-two-patch-e.md)
