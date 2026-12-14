@@ -40,9 +40,11 @@ namespace PointAndPermute
 variable {k n m : ℕ}
 
 -- The `k + 1` bits of a label `W` followed by its colour.
+@[nolint docBlame]
 def tokenBits (z : (Fin k → Bool) × Bool) : Fin (k + 1) → Bool := Fin.snoc z.1 z.2
 
 -- The label and colour of `k + 1` bits, the colour being the last bit.
+@[nolint docBlame]
 def ofTokenBits (s : Fin (k + 1) → Bool) : (Fin k → Bool) × Bool := (Fin.init s, s (Fin.last k))
 
 theorem ofTokenBits_tokenBits (z : (Fin k → Bool) × Bool) : ofTokenBits (tokenBits z) = z := by
@@ -50,6 +52,7 @@ theorem ofTokenBits_tokenBits (z : (Fin k → Bool) × Bool) : ofTokenBits (toke
 
 -- The row cipher for one tweak: a label and its colour are masked by the exclusive or of
 -- `F(A, t)` and `F(B, t)`, and unmasked the same way.
+@[nolint docBlame]
 def padCipher (F : (Fin k → Bool) → ℕ × Bool × Bool → Fin (k + 1) → Bool) (t : ℕ × Bool × Bool) :
     RowCipher (Fin k → Bool) (Fin (k + 1) → Bool) where
   enc A B z := fun i => F A t i ^^ F B t i ^^ tokenBits z i
@@ -65,6 +68,7 @@ variable (F : (Fin k → Bool) → ℕ × Bool × Bool → Fin (k + 1) → Bool)
 
 -- Gate `g`: row `(α, β)` is the row `(α, β)` of `garbleGate` under the cipher for the tweak
 -- `(g, α, β)`.
+@[nolint docBlame]
 def garbleGate (g : ℕ) (f : Bool → Bool → Bool) (u v w : WireCoins (Fin k → Bool)) :
     ℕ × Table (Fin (k + 1) → Bool) :=
   (g, ⟨(ProjectiveGarbling.garbleGate (padCipher F (g, false, false)) f u v w).row00,
@@ -74,6 +78,7 @@ def garbleGate (g : ℕ) (f : Bool → Bool → Bool) (u v w : WireCoins (Fin k 
 
 -- Evaluate gate `g` with `evalGate` under the cipher for the tweak made of `g` and the colours
 -- of the two active labels.
+@[nolint docBlame]
 def evalGate :
     Interpretation (binaryBasis (ℕ × Table (Fin (k + 1) → Bool))) ((Fin k → Bool) × Bool) :=
   fun gt x => ProjectiveGarbling.evalGate (padCipher F (gt.1, (x 0).2, (x 1).2)).dec gt.2 x
@@ -90,6 +95,7 @@ theorem evalGate_garbleGate (g : ℕ) (f : Bool → Bool → Bool) (u v w : Wire
 
 -- Garble each line of a binary straight-line program with its own index as the gate number,
 -- keeping its predecessor wires.
+@[nolint docBlame]
 def garbleProgram (si : Fin n → WireCoins (Fin k → Bool)) : {g : ℕ} →
     Program (binaryBasis (Bool → Bool → Bool)) n g → (Fin g → WireCoins (Fin k → Bool)) →
     Program (binaryBasis (ℕ × Table (Fin (k + 1) → Bool))) n g
@@ -124,6 +130,7 @@ theorem trace_garbleProgram {g : ℕ} (p : Program (binaryBasis (Bool → Bool �
 
 -- The garbling for fixed coins: the garbled program with the clear circuit's output wires, the
 -- two labels of each input wire, and the permute bit of each designated output wire.
+@[nolint docBlame]
 def fromCoins (c : Circuit (binaryBasis (Bool → Bool → Bool)) n m)
     (coins : (Fin n → WireCoins (Fin k → Bool)) × (Fin c.size → WireCoins (Fin k → Bool))) :
     Garbling n (Circuit (binaryBasis (ℕ × Table (Fin (k + 1) → Bool))) n m)
@@ -152,9 +159,10 @@ decoded output bit is the colour of the output label exclusive-or the permute bi
 Source: [M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*
 (§5, Fig. 5, p. 791, and the dual-key cipher from a PRF, p. 792)][bellare2012foundations-ccs]:
 Garble1 with the dual-key cipher `E^T_{A,B}(P) = F_{A[1:k−1]}(T) ⊕ F_{B[1:k−1]}(T) ⊕ P` and the
-tweak `T = g ‖ a ‖ b` has these rows, a token being a label followed by its colour; there gate `g`
-is numbered by its output wire, the output wires' permute bits are `0` and the decoding
-information is empty.
+tweak `T = g ‖ a ‖ b` has these rows; there a token has `k` bits, a label of `k − 1` bits followed
+by its colour, so `F` is keyed by the label. There gate `g` is numbered by its output wire, the
+output wires' permute bits are `0` and the decoding information is empty; the numbering from `0`
+and the decoding by the permute bits are introduced here.
 [D. Evans, V. Kolesnikov and M. Rosulek, *A Pragmatic Introduction to Secure Multi-Party
 Computation* (§3.1.1)][evans2018pragmatic] credit the colour pointers, point-and-permute, to
 Beaver, Micali and Rogaway (STOC 1990). -/
