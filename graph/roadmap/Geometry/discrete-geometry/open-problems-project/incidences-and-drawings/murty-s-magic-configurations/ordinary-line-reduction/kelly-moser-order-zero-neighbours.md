@@ -9,8 +9,8 @@ Let $P$ be a finite set of points in $\mathbb{RP}^2$, not all on a single projec
 
 ## Expansion
 
-Link the projective separation argument in the proof of Theorem 3.1.
+Link the projective separation argument in the proof of Theorem 3.1 (not read; unverified).
 
 ## Sources
 
-- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §§2–3 and Theorem 3.1 (pp. 211–212).
+- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §§2–3 and Theorem 3.1 (pp. 211–212) (not read; unverified).

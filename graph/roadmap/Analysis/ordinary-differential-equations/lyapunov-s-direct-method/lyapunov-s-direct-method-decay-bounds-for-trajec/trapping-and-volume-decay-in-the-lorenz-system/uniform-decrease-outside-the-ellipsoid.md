@@ -16,7 +16,7 @@ Fix $\sigma,r,b>0$. There exists $\delta>0$ such that at every point $u\notin E_
 
 ## Expansion
 
-Attach attainment of the positive minimum of $rx^2+y^2+b(z-r)^2-br^2$ on $\{L\ge M+1\}$, using its growth at infinity to reduce to a compact sublevel in the argument after (8.26), §8.2, p. 236.
+Attach the uniform negative bound for the orbital derivative outside the open ellipsoid (Teschl, §8.2, p. 236, after (8.26)).
 
 ## Sources
 
