@@ -132,11 +132,7 @@ noncomputable def redComulPowFrom
   | 0 => (HomologicalComplex.leftUnitor C).symm.hom
   | n + 1 => Δbar ≫ HomologicalComplex.tensorHom (redComulPowFrom Δbar n) (𝟙 C)
 
-omit [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
-  ((curriedTensor (ModuleCat R)).obj X)] [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃] [ComonObj C] in
+omit [ComonObj C] in
 /-- Initial reduced-coproduct iterate.
 
 For b : C → C ⊗ C, redComulPowFrom b 0 is λ_C⁻¹ : C → I ⊗ C = P₁(C), retaining the initial
@@ -147,11 +143,7 @@ theorem redComulPowFrom_zero
     redComulPowFrom Δbar 0 = (HomologicalComplex.leftUnitor C).symm.hom :=
   rfl
 
-omit [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
-  ((curriedTensor (ModuleCat R)).obj X)] [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃] [ComonObj C] in
+omit [ComonObj C] in
 /-- Successor reduced-coproduct iterate.
 
 For b : C → C ⊗ C and n : ℕ, redComulPowFrom b (n+1) is b followed by redComulPowFrom b n on
@@ -181,11 +173,7 @@ def IsConilpotent (η : 𝟙_ (CochainComplex (ModuleCat R) ℤ) ⟶ C)
     (Δbar : C ⟶ HomologicalComplex.tensorObj C C) : Prop :=
   IsRedComul η Δbar ∧ ∀ (i : ℤ) (x : C.X i), ∃ n, IsInFilt Δbar n i x
 
-omit [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
-  ((curriedTensor (ModuleCat R)).obj X)] [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃] [ComonObj C] in
+omit [ComonObj C] in
 /-- Zero element in every reduced-coproduct stage.
 
 For every b : C → C ⊗ C, stage n and integer degree i, the zero element of C_i satisfies
@@ -256,18 +244,18 @@ theorem redComul_legTransfer
   have hL : ((HomologicalComplex.leftUnitor C).inv ≫
       HomologicalComplex.tensorHom η (𝟙 C)) ≫
       HomologicalComplex.tensorHom (coaugCoidealπ η) (coaugCoidealπ η) = 0 := by
-    rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
+    rw [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
       coaugCoideal_condition, HomologicalComplex.zero_tensorHom, comp_zero]
   have hR : ((HomologicalComplex.rightUnitor C).inv ≫
       HomologicalComplex.tensorHom (𝟙 C) η) ≫
       HomologicalComplex.tensorHom (coaugCoidealπ η) (coaugCoidealπ η) = 0 := by
-    rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
+    rw [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
       coaugCoideal_condition, HomologicalComplex.tensorHom_zero, comp_zero]
   have hU : (ComonObj.counit (X := C) ≫
       (HomologicalComplex.leftUnitor _).inv ≫
         HomologicalComplex.tensorHom η η) ≫
       HomologicalComplex.tensorHom (coaugCoidealπ η) (coaugCoidealπ η) = 0 := by
-    rw [Category.assoc, Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
+    rw [Category.assoc, Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
       coaugCoideal_condition, HomologicalComplex.zero_tensorHom, comp_zero,
       comp_zero]
   rw [hdecomp, Preadditive.sub_comp, Preadditive.add_comp,
@@ -370,14 +358,14 @@ theorem redComul_coassoc
         HomologicalComplex.tensorHom (coaugCoidealπ η)
           (Δbar ≫ HomologicalComplex.tensorHom (coaugCoidealπ η)
             (coaugCoidealπ η)) = 0 := by
-      rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
+      rw [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
         coaugCoideal_condition, HomologicalComplex.zero_tensorHom, comp_zero]
     have V2 : ((HomologicalComplex.rightUnitor C).inv ≫
         HomologicalComplex.tensorHom (𝟙 C) η) ≫
         HomologicalComplex.tensorHom (coaugCoidealπ η)
           (Δbar ≫ HomologicalComplex.tensorHom (coaugCoidealπ η)
             (coaugCoidealπ η)) = 0 := by
-      rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom, hη,
+      rw [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom, hη,
         HomologicalComplex.tensorHom_zero, comp_zero]
     have V3 : (ComonObj.counit (X := C) ≫
         (HomologicalComplex.leftUnitor _).inv ≫
@@ -386,7 +374,7 @@ theorem redComul_coassoc
           (Δbar ≫ HomologicalComplex.tensorHom (coaugCoidealπ η)
             (coaugCoidealπ η)) = 0 := by
       rw [Category.assoc, Category.assoc,
-        HomologicalComplex.tensorHom_comp_tensorHom, coaugCoideal_condition,
+        MonoidalCategory.tensorHom_comp_tensorHom, coaugCoideal_condition,
         hη, HomologicalComplex.zero_tensorHom, comp_zero, comp_zero]
     rw [hdecomp, Preadditive.sub_comp, Preadditive.add_comp,
       Preadditive.add_comp, V1, V2, V3, add_zero, add_zero, sub_zero]
@@ -414,7 +402,7 @@ theorem redComul_coassoc
             (Δbar ≫ HomologicalComplex.tensorHom (coaugCoidealπ η)
               (coaugCoidealπ η)) (coaugCoidealπ η))
           (α_ (coaugCoideal η) (coaugCoideal η) (coaugCoideal η)).hom,
-        HomologicalComplex.tensorHom_comp_tensorHom, hη, HomologicalComplex.zero_tensorHom,
+        MonoidalCategory.tensorHom_comp_tensorHom, hη, HomologicalComplex.zero_tensorHom,
         zero_comp, comp_zero]
     have V5 : ((HomologicalComplex.rightUnitor C).inv ≫
         HomologicalComplex.tensorHom (𝟙 C) η) ≫
@@ -429,7 +417,7 @@ theorem redComul_coassoc
             (Δbar ≫ HomologicalComplex.tensorHom (coaugCoidealπ η)
               (coaugCoidealπ η)) (coaugCoidealπ η))
           (α_ (coaugCoideal η) (coaugCoideal η) (coaugCoideal η)).hom,
-        HomologicalComplex.tensorHom_comp_tensorHom, coaugCoideal_condition,
+        MonoidalCategory.tensorHom_comp_tensorHom, coaugCoideal_condition,
         HomologicalComplex.tensorHom_zero, zero_comp, comp_zero]
     have V6 : (ComonObj.counit (X := C) ≫
         (HomologicalComplex.leftUnitor _).inv ≫
@@ -445,7 +433,7 @@ theorem redComul_coassoc
             (Δbar ≫ HomologicalComplex.tensorHom (coaugCoidealπ η)
               (coaugCoidealπ η)) (coaugCoidealπ η))
           (α_ (coaugCoideal η) (coaugCoideal η) (coaugCoideal η)).hom,
-        HomologicalComplex.tensorHom_comp_tensorHom, hη,
+        MonoidalCategory.tensorHom_comp_tensorHom, hη,
         coaugCoideal_condition, HomologicalComplex.zero_tensorHom, zero_comp,
         comp_zero, comp_zero]
     rw [hdecomp, Preadditive.sub_comp, Preadditive.add_comp,
@@ -549,7 +537,10 @@ theorem redComulPowFrom_split
       change HomologicalComplex.tensorHom (tensorPowAddIso C (m + 1) 0).hom (𝟙 C) ≫
         (HomologicalComplex.associator (tensorPowObj C (m + 1))
           (tensorPowObj C 0) C).hom = _
-      rw [hAdd0]
+      exact congrArg
+        (fun u => HomologicalComplex.tensorHom u (𝟙 C) ≫
+          (HomologicalComplex.associator (tensorPowObj C (m + 1))
+            (tensorPowObj C 0) C).hom) hAdd0
     change redComulPowFrom Δbar (m + 1) ≫
         (tensorPowAddIso C (m + 1) 1).hom =
       Δbar ≫ HomologicalComplex.tensorHom (redComulPowFrom Δbar m)
@@ -668,14 +659,14 @@ theorem redComulCandidate_naturality
         (HomologicalComplex.leftUnitor C).inv ≫
           HomologicalComplex.tensorHom ηD u := by
       rw [hbridgeD, ← Category.assoc, hnat, e, Category.assoc,
-        HomologicalComplex.tensorHom_comp_tensorHom,
+        MonoidalCategory.tensorHom_comp_tensorHom,
         Category.id_comp, Category.comp_id, hbridgeC]
     have hRHS : ((HomologicalComplex.leftUnitor C).inv ≫
           HomologicalComplex.tensorHom ηC (𝟙 C)) ≫
           HomologicalComplex.tensorHom u u =
         (HomologicalComplex.leftUnitor C).inv ≫
           HomologicalComplex.tensorHom ηD u := by
-      rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
+      rw [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
         hη, Category.id_comp]
     exact hLHS.trans hRHS.symm
   have hR : u ≫ ((HomologicalComplex.rightUnitor D).inv ≫
@@ -693,14 +684,14 @@ theorem redComulCandidate_naturality
         (HomologicalComplex.rightUnitor C).inv ≫
           HomologicalComplex.tensorHom u ηD := by
       rw [hbridgeD, ← Category.assoc, hnat, e, Category.assoc,
-        HomologicalComplex.tensorHom_comp_tensorHom,
+        MonoidalCategory.tensorHom_comp_tensorHom,
         Category.comp_id, Category.id_comp, hbridgeC]
     have hRHS : ((HomologicalComplex.rightUnitor C).inv ≫
           HomologicalComplex.tensorHom (𝟙 C) ηC) ≫
           HomologicalComplex.tensorHom u u =
         (HomologicalComplex.rightUnitor C).inv ≫
           HomologicalComplex.tensorHom u ηD := by
-      rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
+      rw [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
         hη, Category.id_comp]
     exact hLHS.trans hRHS.symm
   have hU : u ≫ (ComonObj.counit (X := D) ≫
@@ -713,7 +704,7 @@ theorem redComulCandidate_naturality
     have e : HomologicalComplex.tensorHom ηC ηC ≫
         HomologicalComplex.tensorHom u u =
         HomologicalComplex.tensorHom ηD ηD := by
-      rw [HomologicalComplex.tensorHom_comp_tensorHom, hη]
+      rw [MonoidalCategory.tensorHom_comp_tensorHom, hη]
     have hLHS : u ≫ (ComonObj.counit (X := D) ≫
           (HomologicalComplex.leftUnitor _).inv ≫
           HomologicalComplex.tensorHom ηD ηD) =
@@ -770,14 +761,14 @@ theorem coideal_redComul_naturality
     _ = ΔbarD ≫ HomologicalComplex.tensorHom (u ≫ coaugCoidealπ η)
           (u ≫ coaugCoidealπ η) := by
         rw [← Category.assoc, hΔ, Category.assoc,
-          HomologicalComplex.tensorHom_comp_tensorHom]
+          MonoidalCategory.tensorHom_comp_tensorHom]
     _ = ΔbarD ≫ HomologicalComplex.tensorHom (coaugCoidealπ ηD ≫ uC)
           (coaugCoidealπ ηD ≫ uC) := by
         rw [← hπ]
     _ = (ΔbarD ≫ HomologicalComplex.tensorHom (coaugCoidealπ ηD)
           (coaugCoidealπ ηD)) ≫
           HomologicalComplex.tensorHom uC uC := by
-        rw [← HomologicalComplex.tensorHom_comp_tensorHom]
+        rw [← MonoidalCategory.tensorHom_comp_tensorHom]
         simp only [Category.assoc]
     _ = coaugCoidealπ ηD ≫ (redComul ηD ΔbarD hRedD ≫
           HomologicalComplex.tensorHom uC uC) := by
@@ -862,7 +853,7 @@ theorem canonIsRedComul
               (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ)))
               η :=
         MonoidalCategory.leftUnitor_inv_naturality _
-      rw [hnat, Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
+      rw [hnat, Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
         Category.id_comp, Category.comp_id]
     have hηR : η ≫
           ((HomologicalComplex.rightUnitor C).inv ≫
@@ -880,7 +871,7 @@ theorem canonIsRedComul
             HomologicalComplex.tensorHom η
               (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ))) :=
         MonoidalCategory.rightUnitor_inv_naturality η
-      rw [hnat, Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
+      rw [hnat, Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
         Category.comp_id, Category.id_comp]
     have hηU : η ≫
           (ComonObj.counit (X := C) ≫
@@ -918,7 +909,7 @@ theorem canonIsRedComul
             HomologicalComplex.tensorHom (ComonObj.counit (X := C))
               (𝟙 C) =
         (HomologicalComplex.leftUnitor _).inv := by
-      rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
+      rw [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
         hcounit, Category.id_comp, HomologicalComplex.tensorHom_id_id]
       rfl
     have hRε : ((HomologicalComplex.rightUnitor _).inv ≫
@@ -929,7 +920,7 @@ theorem canonIsRedComul
         (HomologicalComplex.rightUnitor _).inv ≫
           HomologicalComplex.tensorHom (ComonObj.counit (X := C))
             η := by
-      rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
+      rw [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
         Category.id_comp, Category.comp_id]
     have hUε : (ComonObj.counit (X := C) ≫
             (HomologicalComplex.leftUnitor _).inv ≫
@@ -943,7 +934,7 @@ theorem canonIsRedComul
             (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ)))
             η := by
       rw [Category.assoc, Category.assoc,
-        HomologicalComplex.tensorHom_comp_tensorHom, Category.comp_id, hcounit]
+        MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, hcounit]
     have hRU : (HomologicalComplex.rightUnitor _).inv ≫
             HomologicalComplex.tensorHom (ComonObj.counit (X := C))
               η =
@@ -959,7 +950,7 @@ theorem canonIsRedComul
               (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ))) ≫
               HomologicalComplex.tensorHom (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ)))
                 η := by
-        rw [HomologicalComplex.tensorHom_comp_tensorHom, Category.comp_id,
+        rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id,
           Category.id_comp]
       have hnatR : (HomologicalComplex.rightUnitor _).inv ≫
               HomologicalComplex.tensorHom (ComonObj.counit (X := C))
@@ -987,7 +978,7 @@ theorem canonIsRedComul
             HomologicalComplex.tensorHom (𝟙 C)
               (ComonObj.counit (X := C)) =
         (HomologicalComplex.rightUnitor _).inv := by
-      rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
+      rw [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
         Category.id_comp, hcounit, HomologicalComplex.tensorHom_id_id]
       rfl
     have hLε : ((HomologicalComplex.leftUnitor _).inv ≫
@@ -998,7 +989,7 @@ theorem canonIsRedComul
         (HomologicalComplex.leftUnitor _).inv ≫
           HomologicalComplex.tensorHom η
             (ComonObj.counit (X := C)) := by
-      rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
+      rw [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
         Category.comp_id, Category.id_comp]
     have hUε : (ComonObj.counit (X := C) ≫
             (HomologicalComplex.leftUnitor _).inv ≫
@@ -1011,7 +1002,7 @@ theorem canonIsRedComul
           HomologicalComplex.tensorHom η
             (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ))) := by
       rw [Category.assoc, Category.assoc,
-        HomologicalComplex.tensorHom_comp_tensorHom, Category.comp_id, hcounit]
+        MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, hcounit]
     have hLU : (HomologicalComplex.leftUnitor _).inv ≫
             HomologicalComplex.tensorHom η
               (ComonObj.counit (X := C)) =
@@ -1026,7 +1017,7 @@ theorem canonIsRedComul
               (ComonObj.counit (X := C)) ≫
               HomologicalComplex.tensorHom η
                 (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ))) := by
-        rw [HomologicalComplex.tensorHom_comp_tensorHom, Category.id_comp,
+        rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp,
           Category.comp_id]
       have hnatL : (HomologicalComplex.leftUnitor _).inv ≫
               HomologicalComplex.tensorHom
@@ -1095,6 +1086,7 @@ theorem IsInFilt.mono {b : C ⟶ HomologicalComplex.tensorObj C C}
     {n k : ℕ} (hnk : n ≤ k) {i : ℤ} {x : C.X i}
     (hx : IsInFilt b n i x) : IsInFilt b k i x := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hnk
+  clear hnk
   induction d with
   | zero => simpa using hx
   | succ d ih => simpa only [Nat.add_succ] using IsInFilt.succ ih
@@ -1110,7 +1102,7 @@ theorem isInFilt_zero_iff (b : C ⟶ HomologicalComplex.tensorObj C C)
   constructor
   · intro hx
     change ((redComulPowFrom b 1).f i) x = 0 at hx
-    rw [hpow, HomologicalComplex.comp_f, ModuleCat.comp_apply] at hx
+    erw [hpow, HomologicalComplex.comp_f, ModuleCat.comp_apply] at hx
     have hback : (b.f i) x =
         (tensorIso (HomologicalComplex.leftUnitor C).symm (Iso.refl C)).inv.f i
           (((tensorIso (HomologicalComplex.leftUnitor C).symm (Iso.refl C)).hom.f i)
@@ -1121,7 +1113,7 @@ theorem isInFilt_zero_iff (b : C ⟶ HomologicalComplex.tensorObj C C)
     exact map_zero _
   · intro hx
     change ((redComulPowFrom b 1).f i) x = 0
-    rw [hpow, HomologicalComplex.comp_f, ModuleCat.comp_apply, hx]
+    erw [hpow, HomologicalComplex.comp_f, ModuleCat.comp_apply, hx]
     exact map_zero _
 
 /-- For a coaugmentation η and a cochain map b:C→C⊗C, reduced-coproduct data
