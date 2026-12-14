@@ -816,8 +816,12 @@ def title_math_problem(title: str) -> str | None:
         return "it holds `$$`"
     if title.count("$") % 2:
         return "it holds a math delimiter `$` that pairs with no other"
-    if SPACED_MATH.search(title):
-        return "it holds a math span that opens or closes on a space, which the site shows as typed"
+    # Each span by its own pair of delimiters, left to right: a search over the whole title would read the text between
+    # two spans as a third.
+    marks = [at for at, character in enumerate(title) if character == "$"]
+    for opening, closing in zip(marks[::2], marks[1::2]):
+        if SPACED_MATH.fullmatch(title[opening:closing + 1]) and not title[closing + 1:closing + 2].isdigit():
+            return "it holds a math span that opens or closes on a space, which the site shows as typed"
     return None
 
 
