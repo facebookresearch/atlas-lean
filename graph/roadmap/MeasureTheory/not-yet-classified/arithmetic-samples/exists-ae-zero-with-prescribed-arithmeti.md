@@ -1,4 +1,4 @@
-# Any Borel null set in $(0,1)$ can be the set of starting points where all samples equal one
+# In the half-open unit cell, any Borel null set can be exactly where all samples equal one
 
 For each Borel null set $B$ in the real line there is a measurable integrable real function that
 is zero almost everywhere on the line. For every $x\in[0,1)$ its values at $x+n$, for all
