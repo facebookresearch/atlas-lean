@@ -4,7 +4,7 @@ Consider a haploid population with two loci, each with the same finite set of $n
 
 $$x'_i = (1-n\tau)\, x_i \frac{(W\mathbf{y})_i}{\mathbf{x}^{\top} W \mathbf{y}} + \tau, \qquad y'_j = (1-n\tau)\, y_j \frac{(W^{\top}\mathbf{x})_j}{\mathbf{x}^{\top} W \mathbf{y}} + \tau,$$
 
-and the potential is
+and the [potential](../potential.md) is
 
 $$P(\mathbf{x},\mathbf{y}) = \bigl(\mathbf{x}^{\top} W \mathbf{y}\bigr)^{1-n\tau} \prod_{i} x_i^{\tau} \prod_{j} y_j^{\tau}.$$
 
