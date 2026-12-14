@@ -535,8 +535,9 @@ private theorem coe_pow_eq_coe_pow_iff {N : ℕ} (x : (ZMod N)ˣ) (a b : ℕ) :
   rw [←Units.val_pow_eq_pow_val, ←Units.val_pow_eq_pow_val, Units.val_inj]
   exact pow_eq_pow_iff_modEq
 
-/-- For `1 < N` (`hN`), every unit of `ZMod N` has order less than `N`. -/
-private theorem orderOf_lt {N : ℕ} (hN : 1 < N) (x : (ZMod N)ˣ) : orderOf x < N := by
+/-- **Units have order less than the modulus.** For `1 < N` (`hN`), every unit of `ZMod N` has
+order less than `N`, since its order is at most `φ(N) < N`. -/
+theorem orderOf_units_lt {N : ℕ} (hN : 1 < N) (x : (ZMod N)ˣ) : orderOf x < N := by
   have : NeZero N := ⟨by omega⟩
   calc orderOf x ≤ Fintype.card (ZMod N)ˣ := orderOf_le_card_univ
     _ = N.totient := ZMod.card_units_eq_totient N
@@ -560,7 +561,7 @@ theorem exists_le_outcomeProb_of_two_mul_abs_le {ε : ℝ} (hε : 0 < ε) :
   have hMle : M ≤ N := le_trans (Nat.le_max_left M 2) hN0
   have h2le : 2 ≤ N := le_trans (Nat.le_max_right M 2) hN0
   have h1lt : 1 < N := by omega
-  have hrlt : orderOf x < N := orderOf_lt h1lt x
+  have hrlt : orderOf x < N := orderOf_units_lt h1lt x
   have hNle : N ≤ N ^ 2 := by
     calc N = N * 1 := (Nat.mul_one N).symm
       _ ≤ N * N := Nat.mul_le_mul le_rfl (by omega : 1 ≤ N)

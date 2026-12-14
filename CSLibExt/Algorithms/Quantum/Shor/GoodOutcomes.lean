@@ -11,6 +11,7 @@ module
 public import CSLibExt.Algorithms.Quantum.Shor.ContinuedFractions
 public import CSLibExt.Algorithms.Quantum.Shor.OutcomeBound
 public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.ZMod.ValMinAbs
 
 /-!
 # Good outcomes of Shor's period finding
@@ -29,7 +30,7 @@ continued-fraction lemmas `Cslib.Shor.exists_convergent_eq_of_abs_sub_le` and
 
 [P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms on a
 quantum computer* (§5, equations (5.11)–(5.13) and the paragraphs after them, arXiv v2
-pp. 18–19)][shor1997polynomial]
+pp. 17–19)][shor1996polynomial]
 -/
 
 @[expose] public section
@@ -38,18 +39,20 @@ namespace Cslib.Shor
 
 /-- **Centered residue.** For an integer `m` and a modulus `q`, the centered residue of `m`
 modulo `q` is the representative of `m` modulo `q` in `(-q/2, q/2]`: the ordinary residue
-`m % q` if `2 (m % q) ≤ q`, and `m % q - q` otherwise.
+`m % q` if `2 (m % q) ≤ q`, and `m % q - q` otherwise. It is Mathlib's `ZMod.valMinAbs` of `m` in
+`ZMod q`.
 
 Source: [P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms
-on a quantum computer* (§5, the residue of rc modulo q in (5.11))][shor1997polynomial]. -/
+on a quantum computer* (§5, the residue {rc}_q in the sentence before (5.7),
+p. 17)][shor1996polynomial]. -/
 def centeredResidue (m : ℤ) (q : ℕ) : ℤ :=
-  if (q : ℤ) < 2 * (m % q) then m % q - q else m % q
+  (m : ZMod q).valMinAbs
 
 /-- **Good outcome for a numerator.** For the order `r`, the modulus `q`, an outcome `c` and an
 integer `d`, the outcome `c` is good for `d` if `|r c - d q| ≤ r/2`, written `2 |r c - d q| ≤ r`.
 
 Source: [P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms
-on a quantum computer* (§5, equation (5.12))][shor1997polynomial]. -/
+on a quantum computer* (§5, equation (5.12))][shor1996polynomial]. -/
 def IsGoodFor (r q c : ℕ) (d : ℤ) : Prop :=
   2 * |(r : ℤ) * c - d * q| ≤ r
 
@@ -57,7 +60,7 @@ def IsGoodFor (r q c : ℕ) (d : ℤ) : Prop :=
 for some integer `d`.
 
 Source: [P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms
-on a quantum computer* (§5, "if there is a d such that" (5.12))][shor1997polynomial]. -/
+on a quantum computer* (§5, "if there is a d such that" (5.12))][shor1996polynomial]. -/
 def IsGood (r q c : ℕ) : Prop :=
   ∃ d : ℤ, IsGoodFor r q c d
 
@@ -65,56 +68,42 @@ def IsGood (r q c : ℕ) : Prop :=
 satisfies `-q < 2 ρ ≤ q`.
 
 Source: [P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms
-on a quantum computer* (§5, the residue of rc modulo q in (5.11))][shor1997polynomial]; derived
-here. -/
+on a quantum computer* (§5, the residue {rc}_q in the sentence before (5.7),
+p. 17)][shor1996polynomial]; derived here. -/
 theorem centeredResidue_bounds {q : ℕ} (hq : 0 < q) (m : ℤ) :
     -(q : ℤ) < 2 * centeredResidue m q ∧ 2 * centeredResidue m q ≤ q := by
-  have h0 := Int.emod_nonneg m (by exact_mod_cast hq.ne' : (q : ℤ) ≠ 0)
-  have h1 := Int.emod_lt_of_pos m (by exact_mod_cast hq : (0 : ℤ) < q)
-  unfold centeredResidue
-  split_ifs with h <;> omega
+  have : NeZero q := ⟨hq.ne'⟩
+  have h := ZMod.valMinAbs_mem_Ioc (m : ZMod q)
+  exact ⟨by unfold centeredResidue; linarith [h.1], by unfold centeredResidue; linarith [h.2]⟩
 
 /-- **The centered residue is a residue.** The modulus `q` divides `m - ρ` for the centered residue
 `ρ` of `m` modulo `q`.
 
 Source: [P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms
-on a quantum computer* (§5, the residue of rc modulo q in (5.11))][shor1997polynomial]; derived
-here. -/
+on a quantum computer* (§5, the residue {rc}_q in the sentence before (5.7),
+p. 17)][shor1996polynomial]; derived here. -/
 theorem dvd_sub_centeredResidue (q : ℕ) (m : ℤ) : (q : ℤ) ∣ m - centeredResidue m q := by
-  have h := Int.emod_add_mul_ediv m q
-  unfold centeredResidue
-  split_ifs
-  · exact ⟨m / q + 1, by linarith⟩
-  · exact ⟨m / q, by linarith⟩
+  rw [← ZMod.intCast_eq_intCast_iff_dvd_sub, centeredResidue, ZMod.coe_valMinAbs]
 
 /-- **The centered residue is the only representative in `(-q/2, q/2]`.** For `q > 0`, if `q`
 divides `m - t` and `-q < 2 t ≤ q`, then `t` is the centered residue of `m` modulo `q`.
 
 Source: derived here, for the residue `{rc}_q` of [P. W. Shor, *Polynomial-time algorithms for
-prime factorization and discrete logarithms on a quantum computer* (§5,
-(5.11))][shor1997polynomial]. -/
+prime factorization and discrete logarithms on a quantum computer* (§5, the residue {rc}_q in the
+sentence before (5.7), p. 17)][shor1996polynomial]. -/
 theorem eq_centeredResidue {q : ℕ} (hq : 0 < q) {m t : ℤ} (h₁ : -(q : ℤ) < 2 * t)
     (h₂ : 2 * t ≤ q) (hdvd : (q : ℤ) ∣ m - t) : t = centeredResidue m q := by
-  obtain ⟨h₃, h₄⟩ := centeredResidue_bounds hq m
-  obtain ⟨a, ha⟩ := hdvd
-  obtain ⟨b, hb⟩ := dvd_sub_centeredResidue q m
-  have hqz : (0 : ℤ) < q := by exact_mod_cast hq
-  have hdiff : centeredResidue m q - t = q * (a - b) := by linarith
-  have hlt : |q * (a - b)| < q := by rw [← hdiff, abs_lt]; constructor <;> linarith
-  rw [abs_mul, abs_of_pos hqz] at hlt
-  have : a - b = 0 := by
-    by_contra hne
-    have : 1 ≤ |a - b| := Int.one_le_abs hne
-    nlinarith
-  rw [this, mul_zero] at hdiff
-  linarith
+  have : NeZero q := ⟨hq.ne'⟩
+  rw [centeredResidue, eq_comm, ZMod.valMinAbs_spec, ZMod.intCast_eq_intCast_iff_dvd_sub]
+  obtain ⟨k, hk⟩ := hdvd
+  exact ⟨⟨-k, by linarith⟩, by linarith, by linarith⟩
 
 /-- **Goodness for a numerator through the centered residue.** Let `r < q`. An outcome `c` is
 good for `d` exactly when the centered residue `ρ` of `r c` modulo `q` satisfies `|ρ| ≤ r/2` and
 `d q = r c - ρ`; so `d = (r c - ρ) / q` is determined by `c`.
 
 Source: [P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms
-on a quantum computer* (§5, (5.11) and (5.12))][shor1997polynomial]; the statement is derived
+on a quantum computer* (§5, (5.11) and (5.12))][shor1996polynomial]; the statement is derived
 here. -/
 theorem isGoodFor_iff {r q c : ℕ} {d : ℤ} (hrq : r < q) :
     IsGoodFor r q c d ↔ 2 * |centeredResidue ((r : ℤ) * c) q| ≤ r ∧
@@ -142,7 +131,7 @@ theorem isGoodFor_iff {r q c : ℕ} {d : ℤ} (hrq : r < q) :
 the centered residue of `r c` modulo `q` lies in `[-r/2, r/2]`.
 
 Source: [P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms
-on a quantum computer* (§5, the equivalence of (5.11) and (5.12))][shor1997polynomial]. -/
+on a quantum computer* (§5, the equivalence of (5.11) and (5.12))][shor1996polynomial]. -/
 theorem isGood_iff {r q c : ℕ} (hrq : r < q) :
     IsGood r q c ↔ 2 * |centeredResidue ((r : ℤ) * c) q| ≤ r := by
   constructor
@@ -156,7 +145,7 @@ theorem isGood_iff {r q c : ℕ} (hrq : r < q) :
 and for `d'`, then `d = d'`.
 
 Source: [P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms
-on a quantum computer* (§5, (5.12))][shor1997polynomial]; derived here (`r/2 < q/2`). -/
+on a quantum computer* (§5, (5.12))][shor1996polynomial]; derived here (`r/2 < q/2`). -/
 theorem IsGoodFor.unique {r q c : ℕ} {d d' : ℤ} (hrq : r < q) (h : IsGoodFor r q c d)
     (h' : IsGoodFor r q c d') : d = d' := by
   have hq : (0 : ℤ) < q := by exact_mod_cast lt_of_le_of_lt (Nat.zero_le r) hrq
@@ -176,7 +165,7 @@ theorem outcomeProb_nonneg {Y : Type*} [Fintype Y] [DecidableEq Y] (q : ℕ) (f 
 
 Source: [P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms
 on a quantum computer* (§5, "Each of these fractions d/r is close to one fraction c/q with
-|c/q - d/r| ≤ 1/2q")][shor1997polynomial]; derived here. -/
+|c/q - d/r| ≤ 1/2q")][shor1996polynomial]; derived here. -/
 theorem isGoodFor_roundOutcome {r q d : ℕ} (hr : 0 < r) (hrq : r < q) (hd : d < r) :
     IsGoodFor r q ((2 * d * q + r) / (2 * r)) d ∧ (2 * d * q + r) / (2 * r) < q := by
   set c := (2 * d * q + r) / (2 * r) with hc
@@ -197,21 +186,14 @@ theorem isGoodFor_roundOutcome {r q d : ℕ} (hr : 0 < r) (hrq : r < q) (hd : d 
     have hcq' : q ≤ c := Nat.le_of_not_lt hcq
     nlinarith
 
-/-- For `1 < N`, every unit of `ZMod N` has order less than `N`. (Main proves this as a private
-lemma in `OutcomeBound`.) -/
-theorem orderOf_units_lt {N : ℕ} (hN : 1 < N) (x : (ZMod N)ˣ) : orderOf x < N := by
-  have : NeZero N := ⟨by omega⟩
-  calc orderOf x ≤ Fintype.card (ZMod N)ˣ := orderOf_le_card_univ
-    _ = N.totient := ZMod.card_units_eq_totient N
-    _ < N := Nat.totient_lt N hN
-
 /-- **Continued fractions recover the order from a good outcome.** Let `1 < N`, let `x` be a unit
 of `ZMod N` of order `r`, let `N ^ 2 ≤ q`, and let `c` be good for `d` with `gcd(d, r) = 1`. Then
 `|c/q - d/r| ≤ 1/(2q)`, the fraction `d/r` is a convergent of the continued fraction expansion of
 `c/q`, and `r` is its denominator in lowest terms.
 
 Source: [P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms
-on a quantum computer* (§5, (5.13) and the two paragraphs after it)][shor1997polynomial]; the
+on a quantum computer* (§5, (5.13), the paragraph after it, and the first sentence of the paragraph
+counting the states, pp. 18–19)][shor1996polynomial]; the
 convergent property is main's `exists_convergent_eq_of_abs_sub_le`. -/
 theorem IsGoodFor.order_recovery {N : ℕ} (hN : 1 < N) (x : (ZMod N)ˣ) {q c : ℕ} {d : ℤ}
     (hq : N ^ 2 ≤ q) (h : IsGoodFor (orderOf x) q c d) (hd : Int.gcd d (orderOf x) = 1) :
@@ -257,7 +239,7 @@ probability at least `1 / (3 r ^ 2)` by main's `exists_one_div_three_mul_sq_le_o
 
 Source: [P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms
 on a quantum computer* (§5, the paragraph counting the states that enable us to compute
-r)][shor1997polynomial]. -/
+r)][shor1996polynomial]. -/
 theorem exists_totient_div_le_sum_outcomeProb :
     ∃ N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ ≤ N → ∀ (x : (ZMod N)ˣ) (q : ℕ), N ^ 2 ≤ q →
       ((orderOf x).totient : ℝ) / (3 * orderOf x) ≤
