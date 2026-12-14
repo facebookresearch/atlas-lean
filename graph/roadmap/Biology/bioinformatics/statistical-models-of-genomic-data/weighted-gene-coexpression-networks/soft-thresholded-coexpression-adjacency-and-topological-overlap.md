@@ -1,13 +1,13 @@
 # Soft-thresholded coexpression adjacency and topological overlap
 
-**Setting.** Let a finite family of genes have expression profiles $x_i$ over the same $n + 2$ samples for a nonnegative integer $n$, with real measured values and no constant profile, let $\mathrm{cor}$ denote the Pearson correlation of the sample vectors (the inner product of their mean-centred vectors divided by the product of their Euclidean norms), and let $\beta \ge 1$ be real.
+**Setting.** Let a finite family of genes have [expression profiles](../../../../GraphTheory/social-networks/weighted-topological-overlap/profile.md) $x_i$ over the same $n + 2$ samples for a nonnegative integer $n$, with real measured values and no constant profile, let $\mathrm{cor}$ denote the [Pearson correlation](../../../../GraphTheory/social-networks/weighted-topological-overlap/pearson.md) of the sample vectors (the inner product of their mean-centred vectors divided by the product of their Euclidean norms), and let $\beta \ge 1$ be real.
 
-- The **unsigned soft-thresholded adjacency** with power $\beta$ is
+- The [**unsigned soft-thresholded adjacency**](../../../../GraphTheory/social-networks/weighted-topological-overlap/adjacency.md) with power $\beta$ is
 
     $$a_{ij} = |\mathrm{cor}(x_i, x_j)|^{\beta} \quad (i \neq j), \qquad a_{ii} = 0 .$$
 
-- The **connectivity** of gene $i$ is $k_i = \sum_{u} a_{iu}$.
-- The **topological overlap** of genes $i \neq j$ is
+- The [**connectivity**](../../../../GraphTheory/social-networks/weighted-topological-overlap/connectivity.md) of gene $i$ is $k_i = \sum_{u} a_{iu}$.
+- The [**topological overlap**](../../../../GraphTheory/social-networks/weighted-topological-overlap/overlap.md) of genes $i \neq j$ is
 
     $$\omega_{ij} = \frac{l_{ij} + a_{ij}}{\min(k_i, k_j) + 1 - a_{ij}}, \qquad l_{ij} = \sum_{u \neq i, j} a_{iu}a_{uj}.$$
 
