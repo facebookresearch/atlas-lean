@@ -15,8 +15,8 @@ Here $H_r$ uses simultaneous size-and-mark power substitution, and $\varphi$ is 
 
 ## Proof depends on
 
-- [Repetition identities for sequences and cycles](sequence-and-cycle-repetition-identities.md)
-- [Series of primitive cycles by length division](primitive-cycle-series-by-length-division.md)
+- [Weighted repetition identities for lists and cycles](weighted-repetition-identities.md)
+- [Length division for primitive cycles and the length mark at one](weighted-length-division.md)
 - [Ordinary marked series of sequences](marked-sequences.md)
 - [Totient-weighted divisor sum identity](../../../necklaces-over-a-group-with-identity-product/sum-div-mul-eq-sum-totient-mul.md)
 
