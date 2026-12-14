@@ -4,13 +4,14 @@ Let a finite [Markov decision process](../value-iteration/mdp.md) have states $S
 
 $$Q_h(s, a) = r(s, a) + \sum_{s' \in S} P(s' \mid s, a) \max_{a' \in A} Q_{h+1}(s', a'),$$
 
-so that $\max_{a \in A} Q_h(s, a)$ is the $(H - h)$-step [finite-horizon value](../markov-decision-processes/finite-horizon-bellman-problems/finite-horizon-value.md) of $s$ with discount $\gamma = 1$. Let $\pi^\star$ be the deterministic Markov policy that at time $h$ in state $s$ takes an action maximizing $Q_h(s, \cdot)$, with ties broken arbitrarily, read as the [history-dependent randomized policy](../markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md) that puts mass $1$ on that action after any history of length $h$ ending in $s$. Then, for every initial state $s$, $\pi^\star$ maximizes the expected total reward $\mathbb{E}\bigl[\sum_{t=0}^{H-1} r(s_t, a_t)\bigr]$, the expectation taken under the trajectory law from $s_0 = s$, over all history-dependent randomized policies, and this maximum equals $\max_{a \in A} Q_0(s, a)$; so the supremum of the expected total reward over history-dependent randomized policies is $\max_{a \in A} Q_0(s, a)$ and is attained.
+so that $\max_{a \in A} Q_h(s, a)$ is the $(H - h)$-step [finite-horizon value](../markov-decision-processes/finite-horizon-bellman-problems/finite-horizon-value.md) of $s$ with discount $\gamma = 1$. Let $\pi^\star$ be the deterministic Markov policy that at time $h$ in state $s$ takes an action maximizing $Q_h(s, \cdot)$, with ties broken arbitrarily, that is, the [backward-recursion greedy policy](../markov-decision-processes/finite-horizon-bellman-problems/finite-horizon-greedy.md) with $H - h$ steps to go, read as the [history-dependent randomized policy](../markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md) that puts mass $1$ on that action after any history of length $h$ ending in $s$. Then, for every initial state $s$, $\pi^\star$ maximizes the expected total reward $\mathbb{E}\bigl[\sum_{t=0}^{H-1} r(s_t, a_t)\bigr]$, the expectation taken under the trajectory law from $s_0 = s$, over all history-dependent randomized policies, and this maximum equals $\max_{a \in A} Q_0(s, a)$; so the supremum of the expected total reward over history-dependent randomized policies is $\max_{a \in A} Q_0(s, a)$ and is attained.
 
 ## Depends on
 
 - [Markov decision process](../value-iteration/mdp.md)
 - [Stochastic Markov decision process](../value-iteration/stochastic.md)
 - [Finite-horizon value](../markov-decision-processes/finite-horizon-bellman-problems/finite-horizon-value.md)
+- [Finite Horizon Greedy](../markov-decision-processes/finite-horizon-bellman-problems/finite-horizon-greedy.md)
 - [History-dependent randomized policies and trajectory laws](../markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 
 ## Proof depends on
