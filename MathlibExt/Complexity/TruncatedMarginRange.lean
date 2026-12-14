@@ -28,7 +28,7 @@ zero cells. No matched count or retention probability needs to be supplied.
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, fixes a positive finite reference law. The sharp
 feasibility conditions for two proposed conditional histograms and a construction of independent
-untruncated laws is proved here. -/
+untruncated laws are proved here. -/
 theorem truncated_margin_range (n : ℕ) (r c : ℕ → ℝ)
     (pr : ∀ i ≤ n, 0 < r i) (pc : ∀ i ≤ n, 0 < c i)
     (ur : (∑ i ∈ range (n + 1), r i) = 1) (uc : (∑ i ∈ range (n + 1), c i) = 1) :

@@ -10,7 +10,7 @@ Stability is a uniformity condition on enabled internal, push and pop transition
 
 - [Module checking](module-checking.md)
 - [CTL formulas](../computation-tree-logic/formula.md)
-- [Pushdown automaton](../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md)
+- [Pushdown automaton](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/pda.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 - [Non-solution of the Post correspondence problem reduces to pushdown module checking with visible stack depth](pcp-reduces-to-pushdown-module-checking.md)
