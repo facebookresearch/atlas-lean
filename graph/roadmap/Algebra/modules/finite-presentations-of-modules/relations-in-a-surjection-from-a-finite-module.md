@@ -4,7 +4,7 @@ Let $R$ be a ring with identity, $E$ a finitely generated left $R$-module, and $
 
 ## Related results
 
-- [Testing finite presentation on a finite free cover](https://github.com/facebookresearch/atlas-lean/blob/6fc769f7f6cd18d72a7f8aa5ecf4b579ffc02d38/graph/roadmap/RingTheory/modules/nakayama-and-finite-modules/kernel-of-free-cover.md)
+- [Testing finite presentation on a finite free cover](../../../RingTheory/modules/nakayama-and-finite-modules/kernel-of-free-cover.md)
 
 ## Sources
 

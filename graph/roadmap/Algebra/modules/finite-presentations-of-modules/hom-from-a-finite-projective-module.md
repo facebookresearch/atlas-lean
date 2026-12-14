@@ -4,6 +4,7 @@ Let $R$ be a commutative ring with identity, and let $P$ and $N$ be finitely gen
 
 ## Depends on
 
+- [Finite presentation of a module](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../module.md)
 - [Linear map](../linear-map.md)
@@ -18,11 +19,7 @@ Let $R$ be a commutative ring with identity, and let $P$ and $N$ be finitely gen
 
 ## Expansion
 
-The statement also uses finite presentation. The proof uses a splitting of a finite free cover of the source and the description of maps out of a finite direct sum (Altman–Kleiman, solution to (5.24), pp. 177–178).
-
-## Related results
-
-- [Finite presentation of a module](https://github.com/facebookresearch/atlas-lean/blob/6fc769f7f6cd18d72a7f8aa5ecf4b579ffc02d38/graph/roadmap/RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
+The proof uses a splitting of a finite free cover of the source and the description of maps out of a finite direct sum (Altman–Kleiman, solution to (5.24), pp. 177–178).
 
 ## Sources
 

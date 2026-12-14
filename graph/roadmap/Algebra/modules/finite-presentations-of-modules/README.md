@@ -16,7 +16,7 @@
 
 ## Related results
 
-- [Finite presentation of a module](https://github.com/facebookresearch/atlas-lean/blob/6fc769f7f6cd18d72a7f8aa5ecf4b579ffc02d38/graph/roadmap/RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
-- [Testing finite presentation on a finite free cover](https://github.com/facebookresearch/atlas-lean/blob/6fc769f7f6cd18d72a7f8aa5ecf4b579ffc02d38/graph/roadmap/RingTheory/modules/nakayama-and-finite-modules/kernel-of-free-cover.md)
-- [Extensions of finitely presented modules](https://github.com/facebookresearch/atlas-lean/blob/6fc769f7f6cd18d72a7f8aa5ecf4b579ffc02d38/graph/roadmap/RingTheory/modules/nakayama-and-finite-modules/finite-presentation-extension.md)
-- [Finite generation and finite presentation over a Noetherian ring](https://github.com/facebookresearch/atlas-lean/blob/a993577cac6436564c2aa53455e8568cb0e31871/graph/roadmap/RingTheory/noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/finite-presentations.md)
+- [Finite presentation of a module](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
+- [Testing finite presentation on a finite free cover](../../../RingTheory/modules/nakayama-and-finite-modules/kernel-of-free-cover.md)
+- [Extensions of finitely presented modules](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation-extension.md)
+- [Finite generation and finite presentation over a Noetherian ring](../../../RingTheory/noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/finite-presentations.md)
