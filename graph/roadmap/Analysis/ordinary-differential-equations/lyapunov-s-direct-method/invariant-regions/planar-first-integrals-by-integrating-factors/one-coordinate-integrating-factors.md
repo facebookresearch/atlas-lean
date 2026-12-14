@@ -28,4 +28,4 @@ Attach the passage from equal crossed partials to a potential on the whole simpl
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §1.8.2, pp. 68–69, the tests immediately before Example 1.8.6; §1.8.1, Theorem 1.8.1, p. 65, and the paragraph after Example 1.8.4, p. 67 (local and regional potential criteria).
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.12 (December 11, 2026), §1.8.2, pp. 68–69, the tests immediately before Example 1.8.6; §1.8.1, Theorem 1.8.1, p. 65, and the paragraph after Example 1.8.4, p. 67 (local and regional potential criteria; Lebl’s “no holes”, made precise here as simple connectivity).
