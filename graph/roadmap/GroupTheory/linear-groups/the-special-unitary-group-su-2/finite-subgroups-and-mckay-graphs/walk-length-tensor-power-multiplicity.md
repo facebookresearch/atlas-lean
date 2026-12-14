@@ -17,7 +17,7 @@ $$
 ## Proof depends on
 
 - Induction on the walk length, including the length-zero case (Browne, §3, Lemma 3.2, p. 6 in arXiv:2003.09502v1).
-- Decomposition into irreducible representations and the penultimate-vertex step (Browne, §3, proof of Lemma 3.2, p. 6 in arXiv:2003.09502v1).
+- [Maschke's theorem](../../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md) (for decomposition into irreducible representations in Browne, §3, proof of Lemma 3.2, p. 6 in arXiv:2003.09502v1).
 
 ## Expansion
 

@@ -19,7 +19,7 @@ Let $G\ne\{1\}$ be a finite subgroup of $\mathrm{SU}(2)$, and let $V=\mathbb C^2
 
 ## Expansion
 
-Prove the walk-length characterization. Establish Burnside's finite character-polynomial identity for the identity-indicator class function, cited as XV.IV in Browne's proof of Proposition 3.3. Establish the character identities for tensor powers and tensor products used in the faithful-connectivity proof. Prove strong connectivity for faithful finite-dimensional complex representations. Prove that the defining representation given by the inclusion $G\subseteq\mathrm{SU}(2)$ is faithful. Use symmetry of the McKay multiplicities to pass from directed walks to walks in the undirected convention.
+Prove that the defining representation given by the inclusion $G\subseteq\mathrm{SU}(2)$ is faithful. Use symmetry of the McKay multiplicities to pass from directed walks to walks in the undirected convention.
 
 ## Sources
 
