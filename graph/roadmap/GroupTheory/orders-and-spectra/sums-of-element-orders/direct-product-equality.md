@@ -1,6 +1,6 @@
 # Equality in the direct-product order-sum bound
 
-For finite groups $G$ and $H$,
+For finite groups $G$ and $H$, with $\psi$ the [sum of element orders](sum-of-element-orders.md),
 
 $$
 \psi(G\times H)=\psi(G)\psi(H)
@@ -8,17 +8,7 @@ $$
 \gcd(|G|,|H|)=1.
 $$
 
-Thus the order sum is multiplicative on direct products of coprime orders. The trivial factor is allowed. If a prime divides both group orders, Cauchy's theorem supplies elements of that prime order in each factor, giving a strict inequality for their pair in the least-common-multiple bound.
-
-## Depends on
-
-- [Sum of element orders](sum-of-element-orders.md)
-
-## Proof depends on
-
-- [Submultiplicativity](direct-product-bound.md)
-- [Cauchy's theorem](../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md)
-- [Lagrange's theorem](../../group-basics/lagrange-theorem.md)
+Thus the order sum is multiplicative on direct products of coprime orders. The trivial factor is allowed.
 
 ## Sources
 
