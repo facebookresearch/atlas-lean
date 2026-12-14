@@ -2,7 +2,7 @@
 
 A periodic function deviates from its mean, in mean square, no more than its derivative does, when the period is $2\pi$; equality holds only for first-order trigonometric polynomials.
 
-Let $f:\mathbb R\to\mathbb R$ be continuous and periodic of period $2\pi$, that is $f(\theta+2\pi)=f(\theta)$ for every $\theta\in\mathbb R$, and piecewise $C^1$: there are points $0=\theta_0<\theta_1<\dots<\theta_m=2\pi$ such that on each interval $[\theta_{i-1},\theta_i]$ the restriction of $f$ is continuously differentiable, with one-sided derivatives at the two ends. Let
+Let $f:\mathbb R\to\mathbb R$ be a $2\pi$-periodic function that is continuous and piecewise $C^1$. Let
 
 $$
 \bar f=\frac1{2\pi}\int_0^{2\pi}f(\theta)\,d\theta
@@ -14,7 +14,9 @@ $$
 \int_0^{2\pi}\bigl(f(\theta)-\bar f\bigr)^2\,d\theta\le\int_0^{2\pi}f'(\theta)^2\,d\theta,
 $$
 
-where $f'$ is defined except at the finitely many $\theta_i$. Equality holds if and only if there are real constants $\alpha$ and $\beta$ such that $f(\theta)=\bar f+\alpha\cos\theta+\beta\sin\theta$ for every $\theta\in\mathbb R$.
+where $f'$ is the derivative of $f$, defined except at finitely many points. Equality holds if and only if there are real constants $\alpha$ and $\beta$ such that $f(\theta)=\bar f+\alpha\cos\theta+\beta\sin\theta$ for every $\theta\in\mathbb R$.
+
+The page assumes $f$ is continuous.
 
 The form for functions vanishing at both ends of $[0,\pi]$ is [Wirtinger's inequality](../../../../../Analysis/inequalities/wirtinger-inequality.md).
 

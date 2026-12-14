@@ -3,8 +3,8 @@
 Let $(X, \mathcal{S})$ be a measurable
 space, let $\mu$ be a (positive) measure on $(X, \mathcal{S})$, not necessarily σ-finite, and let
 $\nu$ be a real measure on $(X, \mathcal{S})$, that is, a countably additive function
-$\mathcal{S} \to \mathbb{R}$. Then there is exactly one pair $(\nu_a, \nu_s)$ of real measures on
-$(X, \mathcal{S})$ such that
+$\mathcal{S} \to \mathbb{R}$ vanishing at $\varnothing$. Then there is exactly one pair
+$(\nu_a, \nu_s)$ of real measures on $(X, \mathcal{S})$ such that
 
 * $\nu = \nu_a + \nu_s$;
 * $\nu_a$ is absolutely continuous with respect to $\mu$: $\nu_a(E) = 0$ for every
@@ -15,4 +15,4 @@ $(X, \mathcal{S})$ such that
 
 ## Sources
 
-- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
