@@ -2,8 +2,9 @@
 
 ## Picking a task
 
-Picking needs no build: the picker reads the task lists the site publishes
-([Published data](#published-data)).
+Picking needs no build: the picker reads the task lists committed in your
+checkout ([Computing the lists](#computing-the-lists)). Fetch `main` first, so
+that they and the pull requests matched against them are current.
 
 1. With no task or kind of work assigned, run
    `python3 scripts/graph/next_task.py` (`--json` for agents: suggestions are
@@ -34,9 +35,10 @@ it out as a non-Lean task.
 Claim a substantial piece of work before you start it, so that others steer
 around it. First check that no open pull request or active `[Claim]` issue
 covers it, and read the comments on its issue if it has one. `next_task.py`
-skips the tasks that open pull requests name, and those of pull requests
-merged since `tasks.json` was computed (its docstring gives the matching
-rules), but it reads no issues. Then either:
+skips the tasks and nodes that open pull requests name, among them those a hold
+list names by article id, and those of pull requests merged since the lists'
+commit (its docstring gives the matching rules), but it reads no issues: check
+`[Claim]` issues yourself. Then either:
 
 - **Open a draft pull request.** Name each formalization task on a
   `Tasks: af_…` line and each graph task by its node-id `claim_target` on a
@@ -173,16 +175,45 @@ Details for CONTRIBUTING.md's
 - **Orchestration: skills.** Skills for ATLAS work, for agents and for
   people, go in `.agents/skills/`.
 
-## Published data
+## Computing the lists
 
-The site publishes
+Whether a statement can be written or proved depends on facts the Lean build
+adds to the graph and never commits (`sync_wiki.py lean-facts`), so the ready
+tasks come from a build of `main`. After `main` moves, the lists of its build
+are committed as the work snapshot, so they lag `main` only by the merges since
+that build:
+
+- `work/tasks.jsonl`: the ready tasks, as `autoform work list --json` lists
+  them;
+- `work/graph-tasks.jsonl`: the nodes to break down, as
+  `autoform work nodes --json` lists them.
+
+Each file is JSON Lines: a header record (`atlas-work-snapshot/v1`) with the
+commit of `main` the lists come from, its commit date, when they were built,
+and the Git trees of `graph/`, the Lean libraries and `autoform/` at that
+commit; then one task or node a line, sorted by node id.
+
+The picker reads both from your checkout, with no network for the lists, and
+skips the tasks of pull requests merged since the snapshot's commit as well
+as those of open ones. When a recorded tree differs from your `HEAD`'s, it
+prints one note with the commits between, as after any merge.
+`--strict` stops it instead when the snapshot's commit is not an ancestor of
+your `HEAD`, or when it was built more than 24 hours ago. `--tasks` and
+`--graph-tasks` read other lists, a file or a URL, in either format.
+
+`autoform work nodes graph` lists the nodes to break down from the graph
+alone, without a build; it reads the whole graph, which takes a few minutes.
+
+## Published copies
+
+The site publishes copies, from its last build of `main`:
 [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json)
-(the ready tasks, which `autoform work list --json` writes on each `main`
-build, with its commit),
+(the ready tasks, with their commit),
 [`graph-tasks.json`](https://facebookresearch.github.io/atlas-lean/graph-tasks.json)
 (the nodes to break down, with the same commit) and
 [`dependencies/index.json.gz`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json.gz)
 (every node of the dependency explorer, with its status and relations). They
 are public; their formats can still change. The files that the index's
 `data_url` values name, and Autoform's manifest `publication.json.gz`, are
-gzipped too.
+gzipped too. The picker reads the first two only in a checkout without a work
+snapshot, or when `--tasks` and `--graph-tasks` name them.
