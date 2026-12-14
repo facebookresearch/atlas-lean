@@ -8,11 +8,38 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Statistics.GLM.Canonical
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Sum
+
+import MathlibExt.Analysis.SpecialFunctions.SigmoidRatio
+
+/-!
+# Tractor local ancestry regression
+
+For `n` individuals with two phased haplotypes each at a biallelic SNP, an ancestry call
+`ancestry i h` among `extra + 2` ancestries and a risk-allele indicator `risk i h` for each
+haplotype `h`, and covariates `x i j`, `tractorDesign` is the design matrix with an intercept
+column, a local-ancestry dosage column for ancestry `0` and for each additional ancestry `j + 2`,
+an ancestry-specific allele-count column for every ancestry, and the covariate columns.
+`tractorRegression` builds the `TractorRegressionModel` of these data: the success probabilities
+$\sigma(\eta_i)$, with $\sigma$ the logistic function and $\eta = X \beta$ the linear predictor of
+the design $X$ and coefficients $\beta$, which lie strictly between $0$ and $1$ and have log odds
+$\eta_i$; the null predictor, in which every allele-count coefficient is zero; the
+continuous-phenotype mean $\eta_i$ and, for phenotypes $y$, the least-squares objective
+$\sum_i (y_i - \eta_i)^2$; for binary outcomes, the likelihood-ratio statistic, twice the
+difference between the supremum of the logistic log likelihood over all coefficients and its
+supremum over the null coefficients; the count `extra + 2` of removed parameters; and the facts
+that each ancestry dosage is at most $2$, that each ancestry's allele count is at most its dosage,
+and that the allele counts sum to the genotype count.
+
+## Implementation notes
+
+The allele counts sum to the genotype count by splitting the risk-carrying haplotypes according
+to their ancestry, and the log odds follow from $\sigma(t)/\sigma(-t) = e^t$
+(`Real.sigmoid_div_sigmoid_neg`) and $\sigma(-t) = 1 - \sigma(t)$ for real $t$.
+-/
 
 @[expose] public section
 
@@ -179,9 +206,44 @@ Source: E. G. Atkinson et al., "Tractor uses local ancestry to enable the inclus
 individuals in GWAS and to boost power", Nature Genetics 53 (2021), 195–204, introductory model
 and Methods, "GWAS power simulations incorporating local ancestry".
 https://doi.org/10.1038/s41588-020-00766-y -/
-public def_wanted tractorRegression (n extra covariates : ℕ)
+public noncomputable def tractorRegression (n extra covariates : ℕ)
     (ancestry : Fin n → Fin 2 → Fin (extra + 2)) (risk : Fin n → Fin 2 → Bool)
     (x : Fin n → Fin covariates → ℝ) :
-    TractorRegressionModel n extra covariates ancestry risk x
+    TractorRegressionModel n extra covariates ancestry risk x where
+  successProbability β i := Real.sigmoid (glmPredictor (tractorDesign ancestry risk x) 0 β i)
+  continuousMean β i := glmPredictor (tractorDesign ancestry risk x) 0 β i
+  squaredError y β := ∑ i, (y i - glmPredictor (tractorDesign ancestry risk x) 0 β i) ^ 2
+  likelihoodRatio y := 2 *
+    ((⨆ β : FullColumn extra covariates → ℝ,
+        logisticLogLik (tractorDesign ancestry risk x) 0 (fun i => (y i).val) β) -
+      ⨆ γ : NullColumn extra covariates → ℝ,
+        logisticLogLik (tractorDesign ancestry risk x) 0 (fun i => (y i).val)
+          (nullCoefficients γ))
+  removedParameterCount := extra + 2
+  dosage_le_two i r := (Finset.card_le_univ _).trans_eq (Fintype.card_fin 2)
+  alleleCount_le_dosage i r := Finset.card_le_card fun h hh => by
+    simp only [Finset.mem_filter] at hh ⊢
+    exact ⟨hh.1, hh.2.1⟩
+  alleleCount_sum i := by
+    unfold ancestryAlleleCount genotypeAlleleCount
+    rw [Finset.card_eq_sum_card_fiberwise (f := ancestry i) (t := Finset.univ)
+      (fun _ _ => Finset.mem_univ _)]
+    refine Finset.sum_congr rfl fun r _ => ?_
+    rw [Finset.filter_filter]
+    congr 1
+    ext h
+    simp [and_comm]
+  successProbability_eq β i := rfl
+  successProbability_bounds β i := ⟨Real.sigmoid_pos _, Real.sigmoid_lt_one _⟩
+  logit_eq β i := by
+    rw [← Real.sigmoid_neg, Real.sigmoid_div_sigmoid_neg, Real.log_exp]
+  nullPredictor_eq γ i := by
+    simp [glmPredictor, Matrix.mulVec, dotProduct, tractorDesign, nullCoefficients,
+      Fintype.sum_sum_type, mul_comm]
+    ring
+  continuousMean_eq β i := rfl
+  squaredError_eq y β := rfl
+  likelihoodRatio_eq y := rfl
+  removedParameterCount_eq := rfl
 
 end WantedExt.Biology.TractorRegressionWanted
