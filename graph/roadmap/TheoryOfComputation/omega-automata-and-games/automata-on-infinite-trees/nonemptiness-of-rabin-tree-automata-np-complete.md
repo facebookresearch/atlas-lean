@@ -1,10 +1,12 @@
 # Nonemptiness of Rabin tree automata is NP-complete
 
-Deciding whether a given Rabin tree automaton, in the sense of [tree automata on infinite trees](tree-automata-on-infinite-trees.md), accepts some infinite tree is NP-complete.
+Deciding whether a given [Rabin tree automaton](infinite-tree-automata-model/rabin-tree-automata/rabin-tree-automaton.md) accepts some infinite tree, that is, whether its [language](infinite-tree-automata-model/rabin-tree-automata/language.md) is nonempty, is [NP-complete](../../complexity-classes/mahaney-s-theorem/npcomplete.md). The automaton is given by its states, its transition relation and its accepting pairs, and its size is the total size of these.
 
 ## Depends on
 
-- [Tree automata on infinite trees](tree-automata-on-infinite-trees.md)
+- [Rabin Tree Automaton](infinite-tree-automata-model/rabin-tree-automata/rabin-tree-automaton.md)
+- [Language](infinite-tree-automata-model/rabin-tree-automata/language.md)
+- [NP-complete decision problems](../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
