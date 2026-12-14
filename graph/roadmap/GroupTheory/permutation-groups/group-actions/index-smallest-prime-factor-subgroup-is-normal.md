@@ -10,5 +10,5 @@ Conrad's Theorem 6.15 (pp. 26–27) covers finite groups with $|G| > 1$. For the
 
 ## Sources
 
-- K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf (PDF dated 8 December 2025), Theorem 6.15 and its proof, pp. 26–27, for a finite group with more than one element; the other cases are settled by the credited declaration.
+- K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf, Theorem 6.15 and its proof, pp. 26–27, for a finite group with more than one element; the other cases are settled by the credited declaration.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`Subgroup.normal_of_index_eq_minFac_card`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/IndexNormal.lean#L59 "Subgroup.normal_of_index_eq_minFac_card"), in `Mathlib.GroupTheory.IndexNormal`.
