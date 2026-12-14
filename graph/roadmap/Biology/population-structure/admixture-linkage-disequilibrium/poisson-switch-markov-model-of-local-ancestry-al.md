@@ -22,12 +22,6 @@ the ancestry process is constant almost surely.
 
 - [Discrete-generation pulse ancestry covariance](allele-cov-ancestry-pulse.md)
 
-## Expansion
-
-Prove the [Markov-chain rate equivalence](poisson-relabeling-two-state-markov-equivalence.md) and the [stationary mean and exponential covariance](poisson-relabeling-mean-and-exponential-covariance.md).
-
-Distinguish this spatial idealization from the [discrete-generation pulse ancestry covariance](allele-cov-ancestry-pulse.md) $\alpha(1-\alpha)(1-r)^n$, which requires a recombination map and time convention to relate to the spatial exponential, and retain Gravel's somatic-sampling convention $T=t-1$ for a pulse $t$ generations ago.
-
 ## Sources
 
 - S. Gravel, *Population genetics models of local ancestry*, Genetics 191 (2012), 607–619, <https://doi.org/10.1534/genetics.112.139808>, <https://arxiv.org/abs/1202.4811>, Model 2, Figure 3(a), and the discussion preceding equation (1), pp. 10–11 of arXiv v2. The labeling construction and covariance calculation are explicit above.

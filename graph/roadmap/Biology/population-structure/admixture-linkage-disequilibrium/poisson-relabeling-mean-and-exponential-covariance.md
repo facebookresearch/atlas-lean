@@ -32,7 +32,7 @@ $$
 ## Proof depends on
 
 - Poisson zero-count probability on an interval of length $|x-y|$
-- Bernoulli$(\alpha)$ interval labels independent of the candidate points
+- [Bernoulli random variable](../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/is-bernoulli-rv.md) interval labels with parameter $\alpha$, independent of the candidate points
 - Equality of labels within one candidate interval
 - Independence of labels on distinct candidate intervals
 - Total expectation and the identity $\operatorname{Cov}(I_x,I_y)=\mathbb E[I_xI_y]-\mathbb E[I_x]\mathbb E[I_y]$

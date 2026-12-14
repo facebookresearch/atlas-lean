@@ -14,18 +14,20 @@ $$
 1\to0:\ (1-\alpha)T
 $$
 
-and stationary marginal $\mathrm{Bernoulli}(\alpha)$.
+and stationary marginal given by the [Bernoulli distribution](../../../Probability/random-fields/bernoulli-product-measures-and-cylinder-events/bernoulli-measure.md) $\mathrm{Bernoulli}(\alpha)$.
 
 ## Depends on
 
 - [Stationary Poisson-relabeling model of local ancestry](poisson-switch-markov-model-of-local-ancestry-al.md)
 - [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
+- [Bernoulli distribution on the Booleans](../../../Probability/random-fields/bernoulli-product-measures-and-cylinder-events/bernoulli-measure.md)
 
 ## Proof depends on
 
 - Rate-$T$ Poisson candidate points and independent Bernoulli$(\alpha)$ relabeling
 - Poisson thinning and exponential waiting times
-- Two-state stationary balance equations
+- [Detailed balance](../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/is-detailed-balance.md)
+- [A stationary initial law makes the chain a stationary process](../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/stationary-initial-law-gives-a-stationary-process.md)
 
 ## Expansion
 
