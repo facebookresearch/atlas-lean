@@ -28,4 +28,4 @@ The source's claims beyond the statement above. Lemma 13 is stated "for any $0 \
 
 ## Sources
 
-- T. Jaksch, R. Ortner and P. Auer, "Near-optimal Regret Bounds for Reinforcement Learning", *Journal of Machine Learning Research* 11 (2010), 1563–1600, [PDF](https://www.jmlr.org/papers/volume11/jaksch10a/jaksch10a.pdf): Section 6, Lemma 13, p. 1585, and Appendix E, pp. 1596–1598, its proof: Pinsker's inequality for the laws of the state sequence, (49), the chain rule (50), the per-step relative entropy (51), and Lemma 20.
+- T. Jaksch, R. Ortner and P. Auer, "Near-optimal Regret Bounds for Reinforcement Learning", *Journal of Machine Learning Research* 11 (2010), 1563–1600, [PDF](https://www.jmlr.org/papers/volume11/jaksch10a/jaksch10a.pdf): Section 6, Lemma 13, p. 1585, and Appendix E, pp. 1596–1598, its proof: the bound (49) of $\mathbb E_a[f(s)]-\mathbb E_{\mathrm{unif}}[f(s)]$ by the relative entropy of the laws of the state sequence, the chain rule (50), the per-step relative entropy (51), and Lemma 20.
