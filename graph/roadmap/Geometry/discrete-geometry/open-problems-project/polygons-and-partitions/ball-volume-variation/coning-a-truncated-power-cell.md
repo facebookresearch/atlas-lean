@@ -6,7 +6,7 @@ $$
 K=C_i^{\pm}\cap B(c_i,\rho)
 $$
 
-be the truncated cell, and suppose it has nonempty interior, so that it is a convex body. The set $K$ can have empty interior, since the cell may be lower-dimensional or may miss the ball, because $c_i$ need not lie in its own cell; there is then nothing to compute. Let $\Sigma=C_i^{\pm}\cap S(c_i,\rho)$ be its spherical part. Write $\operatorname{vol}_{m-1}$ for the $(m-1)$-dimensional Hausdorff measure normalized to agree with Lebesgue measure on affine subspaces of dimension $m-1$,
+be the truncated cell. The set $K$ can have empty interior (the cell may be lower-dimensional, or may miss the ball, since $c_i$ need not lie in its own cell), and then there is nothing to compute; assume otherwise, so that $K$ is a convex body. Let $\Sigma=C_i^{\pm}\cap S(c_i,\rho)$ be its spherical part. Write $\operatorname{vol}_{m-1}$ for the $(m-1)$-dimensional Hausdorff measure normalized to agree with Lebesgue measure on affine subspaces of dimension $m-1$,
 
 $$
 \operatorname{vol}_{m-1}=\frac{\omega_{m-1}}{2^{m-1}}\,\mu_H^{m-1},
@@ -40,7 +40,7 @@ Each term is the volume of the cone from $c_i$ over the piece, counted with the 
 
 ## Proof depends on
 
-- [Volume of a convex body from its support function and surface area measure](../../../../convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/mixed-volumes-and-aleksandrov-fenchel/volume-from-the-support-function-and-surface-area-measure.md), applied to $K-c_i$.
+- [Integral representation of the mixed volume V_1(K,L)](../../../../convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/mixed-volumes-and-aleksandrov-fenchel/volume-from-the-support-function-and-surface-area-measure.md), applied to $K-c_i$.
 - [Faces of a power cell](faces-of-a-power-cell.md), for the part of the boundary lying in two hyperplanes, which has dimension at most $m-2$.
 
 ## Proof sketch
