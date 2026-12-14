@@ -1,10 +1,10 @@
 # Saturation computes predecessors of regular sets of pushdown configurations
 
 A pushdown system $\mathcal{P} = (P, \Gamma, \Delta)$ has finite sets $P$ of control locations and $\Gamma$ of stack symbols and a finite set $\Delta$
-of rules $\langle p, \gamma \rangle \hookrightarrow \langle p', w \rangle$ with $p, p' \in P$, $\gamma \in \Gamma$ and $w \in \Gamma^*$. Configurations are pairs $\langle p, w \rangle$ with
+of [rules](rule.md) $\langle p, \gamma \rangle \hookrightarrow \langle p', w \rangle$ with $p, p' \in P$, $\gamma \in \Gamma$ and $w \in \Gamma^*$. [Configurations](configuration.md) are pairs $\langle p, w \rangle$ with
 $w \in \Gamma^*$, the stack read from its top, and such a rule gives the step $\langle p, \gamma w' \rangle \Rightarrow \langle p', w w' \rangle$ for every $w' \in \Gamma^*$. A *$\mathcal{P}$-automaton* $\mathcal{A}$
 over the alphabet $\Gamma$ has as states the control locations $P$ and a finite set of further states, a finite set $\to_0$ of transitions and a set $F$ of final
-states; it accepts $\langle p, w \rangle$ if $p \xrightarrow{w} q$ for some $q \in F$, reading $w$ from the control location $p$. For a set $C$ of configurations, $\mathrm{pre}^*(C)$
+states; it [accepts](accepts.md) $\langle p, w \rangle$ if $p \xrightarrow{w} q$ for some $q \in F$, reading $w$ from the control location $p$. For a set $C$ of configurations, $\mathrm{pre}^*(C)$
 is the set of configurations from which some configuration of $C$ is reachable in zero or more steps.
 
 Assume that $\mathcal{A}$ has no transition into a control location. Apply the saturation rule
