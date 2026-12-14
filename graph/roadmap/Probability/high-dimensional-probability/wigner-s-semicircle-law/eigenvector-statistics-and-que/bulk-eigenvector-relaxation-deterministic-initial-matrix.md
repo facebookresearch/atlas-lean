@@ -4,7 +4,7 @@ Let $M_N$ be a deterministic sequence of matrices and $\mathbf q=\mathbf q_N$ a 
 
 $$\mathbb P\bigl(A_1(\mathbf q,\omega,\xi,N)\mid M_N\bigr)\ge1-N^{-D},$$
 
-with $A_1$ the isotropic local law event of [the bulk relaxation page](bulk-relaxation-of-the-moment-flow-at-optimal-time.md) and the probability taken over the matrix Dyson Brownian motion started at $M_N$. Then the bulk eigenvectors of $M_N+\sqrt t\,G^{(s)}_N$ are asymptotically normal along that sequence, where $G^{(s)}_N$ is an independent matrix from the Gaussian orthogonal ensemble normalized so that its limiting spectral measure is supported on $(-2,2)$, that is with off-diagonal variance $1/N$, and $\mathbf u$ is an eigenbasis of that matrix: for every $\alpha>0$ and every polynomial $P$ in $m$ variables there is $c>0$ with
+with $A_1$ the isotropic local law event of [the bulk relaxation page](bulk-relaxation-of-the-moment-flow-at-optimal-time.md) and the probability taken over the matrix Dyson Brownian motion started at $M_N$. Then the bulk eigenvectors of $M_N+\sqrt t\,G^{(s)}_N$ are asymptotically normal along that sequence, where $G^{(s)}_N$ is an independent matrix from the Gaussian orthogonal ensemble normalized so that its limiting spectral measure is supported on $(-2,2)$, that is with off-diagonal variance $1/N$, and $\mathbf u=(\mathbf u_1,\dots,\mathbf u_N)$ is an eigenbasis of $M_N+\sqrt t\,G^{(s)}_N$, ordered by increasing eigenvalue: for every $\alpha>0$ and every polynomial $P$ in $m$ variables there is $c>0$ such that, for all large enough $N$,
 
 $$\sup_{I\subset[\![\alpha N,(1-\alpha)N]\!],\,|I|=m}\bigl|\mathbb E\,P\bigl((N|\langle\mathbf q,\mathbf u_k\rangle|^2)_{k\in I}\bigr)-\mathbb E\,P\bigl((|\mathscr N_j|^2)_{j=1}^m\bigr)\bigr|\le N^{-c},$$
 
@@ -19,11 +19,11 @@ the $\mathscr N_j$ being independent standard Gaussians.
 
 - [Finite speed of propagation for the eigenvector moment flow](finite-speed-of-propagation-for-the-moment-flow.md), which gives the estimate the bulk theorem assumes, so that it may be assumed to hold.
 - [Bulk relaxation of the eigenvector moment flow at optimal time](bulk-relaxation-of-the-moment-flow-at-optimal-time.md), applied once that estimate and the local law event are in force.
-- The rigidity of the eigenvalue path, which the source draws from the local law event through $A_1\subset A_2\cap A_3$ (§4), and which the finite-speed lemma needs.
+- The rigidity of the eigenvalue path, which the source draws from the local law event $A_1$ by the inclusion $A_1\subset A_2\cap A_3$ (§4, after (4.6)), where $A_2$ is the event that $|\lambda_k(t)-\gamma_k|<N^{-2/3+\omega}\hat k^{-1/3}$ and $A_3$ the event that $\langle\mathbf q,\mathbf u_k(t)\rangle^2<N^{-1+\omega}$, both for all $t\in[0,1]$ and all $k\in[\![1,N]\!]$; the finite-speed lemma needs it.
 
 ## Remarks
 
-The source's claims beyond the statement above. "If moreover (7.1) holds for any given sequence $(q_N)_{N\ge1}$, then any bulk eigenvector of $M_N+\sqrt t G^{(s)}_N$ have asymptotically independent normal entries (the analogue of Corollary 1.3) and each eigenvector satisfy local quantum unique ergodicity (the analogue of Corollary 1.4)", and "Similar results hold for the Hermitian matrices $M_N+\sqrt t G^{(h)}_N$."
+The source's claims beyond the statement above, both from §7 immediately after Theorem 7.1. "If moreover (7.1) holds for any given sequence $(q_N)_{N\ge1}$, then any bulk eigenvector of $M_N+\sqrt t G^{(s)}_N$ have asymptotically independent normal entries (the analogue of Corollary 1.3) and each eigenvector satisfy local quantum unique ergodicity (the analogue of Corollary 1.4)", and "Similar results hold for the Hermitian matrices $M_N+\sqrt t G^{(h)}_N$."
 
 ## Sources
 
