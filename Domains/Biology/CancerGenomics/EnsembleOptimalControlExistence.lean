@@ -32,6 +32,8 @@ continuous family of admissible parameters over a compact metrizable space `Θ`,
 measure `μ` on `Θ` and a nonnegative `C²` penalty `ℓ`, the averaged ensemble cost
 `𝒥(D) = ∫_Θ ∫₀ᵀ ℓ(N_D^θ(t)) dt dμ(θ)` has a minimiser over the admissible doses
 (`exists_isMinOn_ensembleCost`, Theorem 2.2 of Scagliotti, Scagliotti, Locati and Sottotetti).
+The proof does not use the continuity of the family, the topology of `Θ` or more of `ℓ` than its
+continuity, and `exists_isMinOn_ensembleCost_of_isAdmissible` states that general form.
 
 The proof follows the direct method.
 
@@ -65,7 +67,7 @@ open Domains.Biology.CancerGenomics.EnsembleOptimalControl
 
 @[expose] public section
 
-namespace WantedExt.Biology.CancerGenomics.EnsembleOptimalControlWanted
+namespace Domains.Biology.CancerGenomics.EnsembleOptimalControl
 
 variable {n : ℕ}
 
@@ -805,23 +807,24 @@ private theorem exists_weakL2Tendsto {T Dmax : ℝ} (hDmax : 0 ≤ Dmax) {Ds : �
 
 /-! ### Existence of an optimal dose -/
 
-/-- **Existence of an ensemble-optimal dose** (Scagliotti et al., Theorem 2.2, first part). Let
-`Θ` be a compact metrizable space with its Borel σ-algebra and `μ` a probability measure on `Θ`.
-Let `P : Θ → Params n` be a continuous family (`IsContinuousFamily`) of parameter vectors that are
-admissible (`Params.IsAdmissible`) for bounds `K_min ≤ K ≤ K_max` with `K_min > 0`. Let
-`D_max > 0`, `T > 0`, and let `ℓ` be a nonnegative `C²` penalty. Then the averaged ensemble cost
-`𝒥` (`ensembleCost`) has a minimiser on the admissible doses `𝒰` (`admissibleDoses`).
+/-- **Existence of an ensemble-optimal dose for any admissible family.** Let `μ` be a
+probability measure on a measurable space `Θ`, and let every parameter vector of the family
+`P : Θ → Params n` be admissible (`Params.IsAdmissible`) for bounds `K_min ≤ K ≤ K_max` with
+`K_min > 0`. Let `D_max > 0`, `T > 0`, and let `ℓ` be a nonnegative continuous penalty. Then the
+averaged ensemble cost `𝒥` (`ensembleCost`) has a minimiser on the admissible doses `𝒰`
+(`admissibleDoses`). The source takes a continuous family over a compact metrizable space and a
+`C²` penalty; the proof uses neither the continuity of the family nor the topology of `Θ`, and of
+the penalty only its continuity. This form without those hypotheses is derived here.
 
 Source: A. Scagliotti, F. Scagliotti, L. D. Locati and F. Sottotetti, "Ensemble optimal control
-for managing drug resistance in cancer therapies", arXiv:2503.08927v3, Theorem 2.2. -/
-theorem exists_isMinOn_ensembleCost {n : ℕ} {Θ : Type*} [TopologicalSpace Θ]
-    [CompactSpace Θ] [TopologicalSpace.MetrizableSpace Θ] [MeasurableSpace Θ] [BorelSpace Θ]
-    {P : Θ → Params n} (hP : IsContinuousFamily P) {Kmin Kmax : ℝ} (hKmin : 0 < Kmin)
+for managing drug resistance in cancer therapies", arXiv:2503.08927v3, Theorem 2.2 (first part),
+for the source's setting. -/
+theorem exists_isMinOn_ensembleCost_of_isAdmissible {Θ : Type*} [MeasurableSpace Θ]
+    {P : Θ → Params n} {Kmin Kmax : ℝ} (hKmin : 0 < Kmin)
     (hadm : ∀ θ, (P θ).IsAdmissible Kmin Kmax) {Dmax T : ℝ} (hDmax : 0 < Dmax) (hT : 0 < T)
-    {ℓ : ℝ → ℝ} (hℓ : ContDiff ℝ 2 ℓ) (hℓ0 : ∀ x, 0 ≤ ℓ x) (μ : ProbabilityMeasure Θ) :
+    {ℓ : ℝ → ℝ} (hℓ : Continuous ℓ) (hℓ0 : ∀ x, 0 ≤ ℓ x) (μ : ProbabilityMeasure Θ) :
     ∃ D ∈ admissibleDoses T Dmax,
       IsMinOn (ensembleCost (μ : Measure Θ) P Dmax T ℓ) (admissibleDoses T Dmax) D := by
-  clear hP
   have hpar : ∀ θ, 0 < (P θ).K ∧ (∀ i, 0 ≤ (P θ).dT i) ∧ IsSwitchingMatrix (P θ).A ∧
       IsSwitchingMatrix (P θ).AI ∧ initialState (P θ) ∈ stateSet (P θ) ∧ (P θ).K ≤ Kmax :=
     fun θ => by
@@ -829,7 +832,7 @@ theorem exists_isMinOn_ensembleCost {n : ℕ} {Θ : Type*} [TopologicalSpace Θ]
       exact ⟨hKmin.trans_le hK.1, hdT, hA, hAI, initialState_mem_stateSet (hadm θ), hK.2⟩
   have htc : Continuous (total (n := n)) := continuous_finset_sum _ fun i _ => continuous_apply i
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (hℓ.continuous.continuousOn (s := Icc 0 Kmax))
+    (hℓ.continuousOn (s := Icc 0 Kmax))
   -- The inner cost of a dose at a parameter.
   have hJ : ∀ D, ensembleCost (μ : Measure Θ) P Dmax T ℓ D =
       ∫ θ, (∫ t in (0 : ℝ)..T, ℓ (total (trajectory Dmax (P θ) T D t))) ∂(μ : Measure Θ) :=
@@ -898,11 +901,34 @@ theorem exists_isMinOn_ensembleCost {n : ℕ} {Θ : Type*} [TopologicalSpace Θ]
       (Eventually.of_forall fun k => Eventually.of_forall fun t ht => hbd _ (hDs (φ k)) θ t
         (hsub ht))
       intervalIntegrable_const (Eventually.of_forall fun t ht => ?_)
-    · exact ((hℓ.continuous.comp_continuousOn (htc.comp_continuousOn
+    · exact ((hℓ.comp_continuousOn (htc.comp_continuousOn
         (continuousOn_of_isSolution (hXk k).1 hT.le))).mono hsub).aestronglyMeasurable
         measurableSet_uIoc
-    · exact (hℓ.continuous.tendsto _).comp ((htc.tendsto _).comp (hconv t (hsub ht)))
+    · exact (hℓ.tendsto _).comp ((htc.tendsto _).comp (hconv t (hsub ht)))
   rw [tendsto_nhds_unique hlim hlim']
   exact csInf_le hbdd ⟨D', hD', rfl⟩
+
+end Domains.Biology.CancerGenomics.EnsembleOptimalControl
+
+namespace WantedExt.Biology.CancerGenomics.EnsembleOptimalControlWanted
+
+/-- **Existence of an ensemble-optimal dose** (Scagliotti et al., Theorem 2.2, first part). Let
+`Θ` be a compact metrizable space with its Borel σ-algebra and `μ` a probability measure on `Θ`.
+Let `P : Θ → Params n` be a continuous family (`IsContinuousFamily`) of parameter vectors that are
+admissible (`Params.IsAdmissible`) for bounds `K_min ≤ K ≤ K_max` with `K_min > 0`. Let
+`D_max > 0`, `T > 0`, and let `ℓ` be a nonnegative `C²` penalty. Then the averaged ensemble cost
+`𝒥` (`ensembleCost`) has a minimiser on the admissible doses `𝒰` (`admissibleDoses`).
+The hypothesis `IsContinuousFamily P` restates the source's setting; the proof does not use it.
+
+Source: A. Scagliotti, F. Scagliotti, L. D. Locati and F. Sottotetti, "Ensemble optimal control
+for managing drug resistance in cancer therapies", arXiv:2503.08927v3, Theorem 2.2. -/
+theorem exists_isMinOn_ensembleCost {n : ℕ} {Θ : Type*} [TopologicalSpace Θ]
+    [CompactSpace Θ] [TopologicalSpace.MetrizableSpace Θ] [MeasurableSpace Θ] [BorelSpace Θ]
+    {P : Θ → Params n} (_hP : IsContinuousFamily P) {Kmin Kmax : ℝ} (hKmin : 0 < Kmin)
+    (hadm : ∀ θ, (P θ).IsAdmissible Kmin Kmax) {Dmax T : ℝ} (hDmax : 0 < Dmax) (hT : 0 < T)
+    {ℓ : ℝ → ℝ} (hℓ : ContDiff ℝ 2 ℓ) (hℓ0 : ∀ x, 0 ≤ ℓ x) (μ : ProbabilityMeasure Θ) :
+    ∃ D ∈ admissibleDoses T Dmax,
+      IsMinOn (ensembleCost (μ : Measure Θ) P Dmax T ℓ) (admissibleDoses T Dmax) D :=
+  exists_isMinOn_ensembleCost_of_isAdmissible hKmin hadm hDmax hT hℓ.continuous hℓ0 μ
 
 end WantedExt.Biology.CancerGenomics.EnsembleOptimalControlWanted
