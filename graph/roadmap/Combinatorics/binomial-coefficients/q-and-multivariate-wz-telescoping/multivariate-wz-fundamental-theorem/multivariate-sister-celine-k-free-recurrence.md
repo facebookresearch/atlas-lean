@@ -28,7 +28,7 @@ Here $J$ bounds the shift in $n$ and $I$ the shifts in the summation indices, as
 
 ## Expansion
 
-The proof is the counting argument of the one-variable case in $d + 1$ indices: factor out the common factorial baseline over the finite shift box, so that the identity becomes a polynomial in $\mathbf{k}$ over $K(n)$ whose degree grows linearly in $I$ and $J$, while the number of unknown coefficients $\alpha(\mathbf{i}, j, n)$ grows like $I^d J$. Equating the coefficients of the monomials in $\mathbf{k}$ to zero gives a homogeneous linear system over $K(n)$ with more unknowns than equations once the shifts are large enough, hence a nontrivial solution, which clearing denominators moves into $K[n]$. Separate the existence statement from the explicit value of $J^{*}$: the counting argument alone gives some $J$, and the stated $J^{*}$ needs the sharper estimate of the source.
+The proof is the counting argument of the one-variable case in $d + 1$ indices: factor out the common factorial baseline over the finite shift box, so that the identity becomes a polynomial in $\mathbf{k}$ over $K(n)$, and equate the coefficient of each monomial to zero. The unknowns $\alpha(\mathbf{i}, j, n)$ number $(I + 1)^d (J + 1)$, while the equations are the monomials of total degree at most $\deg_{\mathbf{k}} P + B I + A J$, about $(B I)^d / d!$ of them for large $I$. So the system has more unknowns than equations, and hence a nontrivial solution over $K(n)$ which clearing denominators moves into $K[n]$, as soon as $J + 1 > B^d / d!$ and $I$ is large enough; that is, for every $J \ge J^{*}$, so the count yields the stated bound rather than only some $J$.
 
 ## Sources
 

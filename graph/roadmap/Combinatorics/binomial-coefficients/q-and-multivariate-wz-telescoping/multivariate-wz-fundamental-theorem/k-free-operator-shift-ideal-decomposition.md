@@ -26,7 +26,7 @@ $$
 L(n, S_n) F(n, \mathbf{k}) = -\sum_{r=1}^{d} \Delta_{k_r} \bigl(Q_r F\bigr)(n, \mathbf{k}),
 $$
 
-where $\Delta_{k_r} G(n, \mathbf{k}) = G(n, \dots, k_r + 1, \dots) - G(n, \mathbf{k})$, whenever $P$ annihilates $F$ on the domain in question. The operator $L$ is $\mathbf{k}$-free, and the mates $-Q_r F$ are the telescoping certificates.
+where $\Delta_{k_r} G(n, \mathbf{k}) = G(n, \dots, k_r + 1, \dots) - G(n, \mathbf{k})$. This holds at a point $(n, \mathbf{k})$ where $P F(n, \mathbf{k}) = 0$, every value $F(n + j, \mathbf{k} + \mathbf{e})$ with $(j, \mathbf{e})$ in the exponent box of $P$ is defined, and no coefficient has a pole at $n$: the $Q_r$ draw only on shifts from that box, although not only on those in the support of $P$ — for $P = S_k^2$, the quotient $Q = S_k + 1$ uses $F(n, k)$ and $F(n, k + 1)$. The operator $L$ is $\mathbf{k}$-free, and the mates $-Q_r F$ are the telescoping certificates.
 
 The decomposition is the substitution $S_{k_r} = 1 + (S_{k_r} - 1)$ followed by expansion, which is legitimate because the $S_{k_r}$ are central: with the coefficients on the left, every term $a(n) S_n^{j} \prod_r S_{k_r}^{e_r}$ contributes $a(n) S_n^{j}$ and a remainder factoring through some $S_{k_r} - 1$ on the left. It does not by itself give a *nonzero* $L$; the degenerate case $P(n, S_n, \mathbf{1}) = 0$ is what the fundamental theorem must rule out. For $d = 1$ an annihilating operator of minimal order in $S_k$ does that (*A = B*, Theorem 6.2.1); for $d \ge 2$ minimality is not enough, and the [fundamental theorem](multivariate-wz-fundamental-theorem.md) records the step that is still missing.
 
