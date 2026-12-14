@@ -29,7 +29,7 @@ is smooth.
 
 ## Expansion
 
-Open steps:
+Proof steps:
 
 - Expand formal smoothness on deformation categories, Lemma Tag 07WK.
 

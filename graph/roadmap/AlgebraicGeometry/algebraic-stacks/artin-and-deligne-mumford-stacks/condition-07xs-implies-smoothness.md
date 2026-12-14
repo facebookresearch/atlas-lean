@@ -40,7 +40,7 @@ is smooth.
 
 ## Expansion
 
-Open steps:
+Proof steps:
 
 - Define limit-preserving on objects.
 - Expand lifting along Artinian rings at a point, More on Morphisms, Lemma Tag 02HX.
