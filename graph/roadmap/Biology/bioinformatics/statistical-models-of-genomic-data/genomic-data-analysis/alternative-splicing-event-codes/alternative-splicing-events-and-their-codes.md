@@ -1,6 +1,6 @@
 # The AS code of an alternative splicing event
 
-The *AS code* names the structure of an alternative splicing event between two transcripts. It numbers the sites of a list in their order, which for an event is the order of its variable sites from 5′ to 3′, and writes, for each transcript, the numbers and type symbols of the sites that transcript uses.
+The *AS code* names the structure of an alternative splicing event between two transcripts. For an alternative splicing event, the code writes, for each transcript, the numbers and type symbols of the sites that transcript uses. The source numbers the variable sites of the event in the order of their genomic position from 5′ to 3′, after inverting the coordinates of sites on the negative strand (see Remarks). The definition below numbers the sites of a list in list order, so it gives the source's numbering when the list is the event's variable sites in that order.
 
 **Sites.** A *site* $s$ is a pair of an integer position $\mathrm{pos}(s)$ and a type $\mathrm{type}(s)$, one of transcription start site (TSS, $\sigma$), splice donor ($\delta$), splice acceptor ($\alpha$) and polyadenylation site (PAS, $\omega$). Two sites are equal when their positions are equal and their types are equal. A transcript is a finite list of sites, and a site is used by a transcript when it occurs in that list.
 
@@ -12,7 +12,7 @@ The *AS code* names the structure of an alternative splicing event between two t
 
 A code is a string of characters: the code written `0,1-2^` is the six characters `0`, `,`, `1`, `-`, `2`, `^`.
 
-The definition takes any lists. It does not require $r$ to be an alternative splicing event of $S$ and $T$, its positions to increase or its sites to be distinct: an index whose site both transcripts use is numbered in both structure strings, and one whose site neither uses in neither. When $f_S = f_T$, the structure string of $S$ comes first, so $g = 0$, or a list $r$ whose sites neither transcript uses, gives the code `0,0`. A structure string `0` comes before any other, since every other one has $f_X \ge 1$.
+The definition takes any lists. It does not require $r$ to be an alternative splicing event of $S$ and $T$, its positions to increase or its sites to be distinct: an index whose site both transcripts use is numbered in both structure strings, and one whose site neither uses in neither. When $f_S = f_T$, the structure string of $S$ comes first. When $g = 0$, or neither transcript uses a site of $r$, both structure strings are `0` and the code is `0,0`. A structure string `0` comes before any other, since every other one has $f_X \ge 1$.
 
 ## Remarks
 
@@ -30,6 +30,14 @@ The source's claims beyond the statement above.
 
 — Sammeth, Foissac and Guigó, Results, "A General Definition of AS Event", after Definition 4.
 
+> first, all the variable sites of an AS event (see Definition 4) are considered in the order of their genomic position from 5′ to 3′.
+
+— Sammeth, Foissac and Guigó, Results, "A Flexible Code for Alternative Splicing Events".
+
+> To ensure that the sites of a transcript $s_i \in S^t$ preserve the usual 5′→3′ directionality in the order given by $pos(s_i)$, we artificially invert the genomic coordinates of sites that align to the negative strand.
+
+— Sammeth, Foissac and Guigó, Materials and Methods, "A Graph Theoretical Approach To Extract Pairwise AS Events".
+
 > Using this notation, AS events with identical codes are *structurally equivalent*, e.g., all exon skipping or all alternative donor events. Moreover, a specific AS code can always be defined for any splicing variation, which guarantees the exhaustiveness of the notation system.
 
 — Sammeth, Foissac and Guigó, Results, "A Flexible Code for Alternative Splicing Events".
@@ -38,4 +46,4 @@ The source's claims beyond the statement above.
 
 ## Sources
 
-- M. Sammeth, S. Foissac and R. Guigó, *A general definition and nomenclature for alternative splicing events*, PLoS Computational Biology 4(8): e1000147 (2008). <https://doi.org/10.1371/journal.pcbi.1000147> (PMCID: PMC2467475). Results: Definition 1 (Site) and "A Flexible Code for Alternative Splicing Events".
+- M. Sammeth, S. Foissac and R. Guigó, *A general definition and nomenclature for alternative splicing events*, PLoS Computational Biology 4(8): e1000147 (2008). <https://doi.org/10.1371/journal.pcbi.1000147> (PMCID: PMC2467475). Results: Definition 1 (Site) and "A Flexible Code for Alternative Splicing Events"; Materials and Methods, "A Graph Theoretical Approach To Extract Pairwise AS Events".
