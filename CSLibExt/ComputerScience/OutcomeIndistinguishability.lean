@@ -88,7 +88,7 @@ noncomputable def acceptanceProbability {α : Type*} (μ : PMF α)
     (A : α → PMF Bool) : ℝ :=
   ((μ.bind A) true).toReal
 
-/-- **Outcome indistinguishability and its access interfaces.** The requested predicate says
+/-- **Outcome indistinguishability and its access interfaces.** The predicate says
 that every distinguisher in `𝒜` has real-versus-simulated acceptance gap at most `ε`.
 Both experiments use the same individual marginal `D.map Prod.fst`; simulated outcomes are
 Bernoulli draws with probability `p x` of `true`. `PMF.iidTuple` takes the product law for any
@@ -104,6 +104,8 @@ restrictions, when desired, belong to the class `𝒜`; no running-time bound is
 The finite-domain assumption follows the source's setup `X ⊆ {0,1}^d` in Section 2, and
 `ε > 0` is the source's convention. Nature's Bayes predictor is contextual notation and is
 not needed in the acceptance-gap definition.
+The predicate does not use the hypothesis that `interpret` maps `code` to `p`; the statement
+keeps it as part of the model.
 
 Source: C. Dwork, M. P. Kim, O. Reingold, G. N. Rothblum and G. Yona,
 *Outcome Indistinguishability*, STOC 2021, arXiv:2011.13426, Definitions 2.1–2.7. -/
