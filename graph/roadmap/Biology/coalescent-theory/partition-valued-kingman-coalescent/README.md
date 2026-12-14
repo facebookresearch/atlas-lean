@@ -6,6 +6,8 @@
 - [Law of Kingman's jump chain after m jumps](jump-law.md)
 - [Kingman's formula](kingman-prob.md)
 - [Rate matrix of Kingman's partition-valued coalescent](partition-rate.md)
+- [Kingman's n-coalescent](kingman-n-coalescent.md)
+- [Definition of Kingman's coalescent on the natural numbers](kingman-coalescent.md)
 - [Time-t marginal of Kingman's coalescent](time-law.md)
 - [Restriction matrix on sample partitions](restrict-matrix.md)
 - [Mergers of two blocks of a partition](card-is-merge.md)
@@ -74,3 +76,7 @@
 - [Comb representation of ultrametric genealogies](comb-representation-of-ultrametric-genealogies/README.md)
 - [Sampled genealogies of coalescent point processes](sampled-genealogies-of-coalescent-point-processes/README.md)
 - [Relabeling invariance of Kingman's n-coalescent](relabeling-invariance.md)
+
+## Sources
+
+- N. Berestycki, *Recent progress in coalescent theory*, Ensaios Matemáticos 16, Sociedade Brasileira de Matemática (2009), Section 2.1.1, Proposition 2.1 and the following paragraph, arXiv copy PDF pp. 32–33, <https://arxiv.org/abs/0909.3985>.
