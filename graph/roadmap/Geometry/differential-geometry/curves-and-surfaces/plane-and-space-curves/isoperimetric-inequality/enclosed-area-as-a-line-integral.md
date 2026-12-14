@@ -19,7 +19,7 @@ where the integrands are defined except at the finitely many $t_i$.
 Sources:
 
 - T. Shifrin, *Differential Geometry: A First Course in Curves and Surfaces*, lecture notes, University of Georgia, version of April 2021, Appendix, §2: [Green's Theorem for a region whose boundary is oriented with the region on its left, Theorem 2.6, p. 117](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=119), and [the three area identities, posed as an exercise in A.2.5, p. 118](https://www.math.uga.edu/sites/default/files/inline-files/ShifrinDiffGeo.pdf#page=120).
-- A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, §6, equation (10), p. 13.
+- A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, §6, equation (10), p. 13 (not read; unverified).
 - D. Adams, *MTH 255 Notes*, [§13.4.1, positive orientation, p. 1, and the unnumbered corollary after Example 1, p. 2](https://www.pcc.edu/staff/damien-adams1/wp-content/uploads/sites/341/2022/09/13-4_GreensTheorem.pdf#page=2), states all three area integrals for a positively oriented, piecewise-smooth, simple closed curve. See also [§13.2, pp. 2–3](https://www.pcc.edu/staff/damien-adams1/wp-content/uploads/sites/341/2022/09/Line_Integrals.pdf#page=2) for the finite pieces and the parametrised line integrals, and [*MTH 254 Guided Notes*, Part 2, p. 46 (PDF p. 14)](https://www.pcc.edu/staff/damien-adams1/wp-content/uploads/sites/341/2025/04/MTH-254-Guided-Notes-Part-2.pdf#page=14) for the definition of a smooth parametrisation by a continuous, nonzero derivative.
 
 ## Depends on

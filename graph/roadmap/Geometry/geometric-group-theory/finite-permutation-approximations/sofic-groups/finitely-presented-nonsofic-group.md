@@ -18,6 +18,6 @@ Build the finite-presentation and nonsoficity witnesses, and justify a bridge to
 
 ## Sources
 
-- [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 3](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), an unrefereed preprint
+- [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 3](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), an unrefereed preprint (not read; unverified)
 - [Pinned permutation model](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/D_NonSoficGroup.lean#L7-L26)
 - [Pinned source: `exists_finitelyPresented_nonsofic_group`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/D_NonSoficGroup.lean#L30-L32)
