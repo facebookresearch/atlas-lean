@@ -1,6 +1,6 @@
 # List–Pettit impossibility in valuation form
 
-In the [valuation model](valuation-aggregation-model.md) with two truth values ($t = 2$, so $\neg$ and $\wedge$ are classical), let the agenda $Y$ contain $p$, $q$, $p \wedge q$ and $\neg(p \wedge q)$ for two distinct atomic propositions $p, q$, and let there be $n \ge 2$ individuals $N = \{1, \dots, n\}$. Then no aggregation function $A : V^N \to V$, mapping each profile of individual valuations to a collective valuation, is both anonymous and systematic.
+In the [valuation model](valuation-aggregation-model.md) with two truth values ($t = 2$, so $\neg$ and $\wedge$ are classical), let the [agenda](../agenda.md) $Y$ contain $p$, $q$, $p \wedge q$ and $\neg(p \wedge q)$ for two distinct atomic propositions $p, q$, and let there be $n \ge 2$ individuals $N = \{1, \dots, n\}$. Then no aggregation function $A : V^N \to V$, mapping each [profile](../profile.md) of individual [valuations](../valuation.md) to a collective valuation, is both anonymous and systematic.
 
 ## Sources
 
