@@ -62,8 +62,7 @@ $T>0$ and normalized Haar measure $m$ on $G=\mathbb R/T\mathbb Z$. Let $f:G\to\m
 integrable. If $\int_G e^{-2\pi i nx/T} f(x)\,dm(x)=0$ for every integer $n$, then $f=0$
 almost everywhere for $m$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem ae_eq_zero_of_integrable_of_fourierCoeff_zero {f : AddCircle T → ℂ}
     (hf : Integrable f haarAddCircle) (h : ∀ n, fourierCoeff f n = 0) : f =ᵐ[haarAddCircle] 0 := by
   let m : Measure (AddCircle T) := haarAddCircle
@@ -100,8 +99,7 @@ of period $T>0$ with normalized Haar measure, let $f,g$ be integrable complex fu
 Their Fourier coefficient functions agree on all of $\mathbb Z$ if and only if the functions
 are equal almost everywhere. The Fourier coefficient at $n$ uses the character of index $-n$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem fourierCoeff_eq_iff_ae_eq_of_integrable {f g : AddCircle T → ℂ}
     (hf : Integrable f haarAddCircle) (hg : Integrable g haarAddCircle) :
     fourierCoeff f = fourierCoeff g ↔ f =ᵐ[haarAddCircle] g := by
@@ -118,8 +116,7 @@ integrable on the circle of period $T>0$ with normalized Haar measure, and $S$ a
 set of integers. If $\widehat f(n)=0$ for $n\notin S$, then $f(x)$ agrees almost everywhere
 with $\sum_{n\in S}\widehat f(n)e^{2\pi i nx/T}$, including when $S$ is empty.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem ae_eq_sum_fourier_of_coeff_zero_off {f : AddCircle T → ℂ} (hf : Integrable f haarAddCircle)
     (s : Finset ℤ) (h : ∀ n ∉ s, fourierCoeff f n = 0) :
     f =ᵐ[haarAddCircle] fun x ↦ ∑ n ∈ s, fourierCoeff f n * fourier n x := by
