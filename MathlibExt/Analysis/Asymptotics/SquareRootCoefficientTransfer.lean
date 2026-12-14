@@ -9,10 +9,14 @@
 module
 
 public import Mathlib.Analysis.Analytic.OfScalars
+public import Mathlib.Analysis.Analytic.CPolynomial
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.RingTheory.PowerSeries.Binomial
 public import MathlibExt.Analysis.Asymptotics.BenderProductCoefficient
 public import MathlibExt.Analysis.Asymptotics.CatalanAsymptoticExpansion
+public import MathlibExt.Analysis.Complex.HolomorphicRoot
 
 /-!
 # Square-root coefficient transfer
@@ -60,6 +64,157 @@ theorem polynomialSqrtSeries_constantCoeff (p : Polynomial ℝ) (hp0 : p.eval 0 
   simp only [polynomialSqrtSeries, u]
   rw [PowerSeries.constantCoeff_subst_of_constantCoeff_zero hu0]
   simp
+
+private theorem formalMultilinearSeries_eq_ofScalars_coeff
+    (q : FormalMultilinearSeries ℂ ℂ ℂ) :
+    q = FormalMultilinearSeries.ofScalars ℂ (fun n => q.coeff n) := by
+  ext n y
+  simp [FormalMultilinearSeries.apply_eq_prod_smul_coeff,
+    FormalMultilinearSeries.ofScalars_apply_eq, mul_comm]
+
+private theorem iteratedDeriv_div_factorial_sq
+    {s G : ℂ → ℂ} (hs : AnalyticAt ℂ s 0)
+    (hsq : ∀ᶠ z in 𝓝 (0 : ℂ), s z ^ 2 = G z) :
+    (PowerSeries.mk fun n => iteratedDeriv n s 0 / (n.factorial : ℂ)) ^ 2 =
+      PowerSeries.mk fun n => iteratedDeriv n G 0 / (n.factorial : ℂ) := by
+  ext n
+  rw [PowerSeries.coeff_pow, PowerSeries.coeff_mk, PowerSeries.coeff_mk]
+  have hmul := iteratedDeriv_mul (n := n) hs.contDiffAt hs.contDiffAt
+  have heq : iteratedDeriv n (s * s) 0 = iteratedDeriv n G 0 := by
+    apply hsq.mono (fun z hz => ?_) |>.iteratedDeriv_eq
+    simpa [Pi.mul_apply, pow_two] using hz
+  rw [heq] at hmul
+  rw [← hmul, Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro i hi
+  have hin : i ≤ n := Nat.le_of_lt_succ (Finset.mem_range_succ_iff.mp hi)
+  rw [Nat.cast_choose ℂ hin]
+  have hfi : (i.factorial : ℂ) ≠ 0 := by exact_mod_cast i.factorial_ne_zero
+  have hfn : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
+  have hfni : ((n - i).factorial : ℂ) ≠ 0 := by
+    exact_mod_cast (n - i).factorial_ne_zero
+  field_simp
+  ring
+
+/-- If a real polynomial has constant coefficient `1` and no complex zero in a disk of radius `R`,
+then its canonical formal square root has radius strictly larger than every nonnegative `ρ < R`. -/
+theorem polynomialSqrtSeries_radius_gt_of_zero_free
+    (p : Polynomial ℝ) (ρ R : ℝ) (hρ : 0 ≤ ρ) (hρR : ρ < R)
+    (hp0 : p.eval 0 = 1)
+    (hzero : ∀ z : ℂ, ‖z‖ < R → (p.map (algebraMap ℝ ℂ)).eval z ≠ 0) :
+    ENNReal.ofReal ρ <
+      (FormalMultilinearSeries.ofScalars ℝ
+        (fun n => PowerSeries.coeff n (polynomialSqrtSeries p))).radius := by
+  let q : Polynomial ℂ := p.map (algebraMap ℝ ℂ)
+  let U : Set ℂ := Metric.ball 0 R
+  have hR : 0 < R := hρR.trans_le' hρ
+  have hUo : IsOpen U := Metric.isOpen_ball
+  have hUc : IsSimplyConnected U := Metric.contractibleSpace_ball.isSimplyConnected
+  have hqdiff : DifferentiableOn ℂ (fun z => q.eval z) U := q.differentiable.differentiableOn
+  have hqzero : ∀ z ∈ U, q.eval z ≠ 0 := by
+    intro z hz
+    exact hzero z (by simpa [U, q] using hz)
+  obtain ⟨s, hsdiff, hsq⟩ :=
+    MathlibExt.Analysis.Complex.HolomorphicRoot.exists_holomorphic_sqrt
+      hUo hUc hqdiff hqzero
+  have hzeroU : (0 : ℂ) ∈ U := by simp [U, hR]
+  have hs0sq : s 0 ^ 2 = 1 := by simpa [q, hp0] using hsq 0 hzeroU
+  let t : ℂ → ℂ := fun z => s 0 * s z
+  have htdiff : DifferentiableOn ℂ t U :=
+    differentiableOn_const.mul hsdiff
+  have ht0 : t 0 = 1 := by simpa [t, pow_two] using hs0sq
+  have htsq : ∀ z ∈ U, t z ^ 2 = q.eval z := by
+    intro z hz
+    dsimp [t]
+    rw [mul_pow, hs0sq, one_mul, hsq z hz]
+  let r : ℝ := (ρ + R) / 2
+  have hρr : ρ < r := by dsimp [r]; linarith
+  have hrR : r < R := by dsimp [r]; linarith
+  have hr : 0 < r := hρ.trans_lt hρr
+  let rnn : NNReal := ⟨r, hr.le⟩
+  have hclosed : Metric.closedBall (0 : ℂ) r ⊆ U := by
+    intro z hz
+    rw [Metric.mem_closedBall, dist_zero_right] at hz
+    exact (Metric.mem_ball_zero_iff.mpr (hz.trans_lt hrR))
+  have htclosed : DifferentiableOn ℂ t (Metric.closedBall (0 : ℂ) r) :=
+    htdiff.mono hclosed
+  have htps := htclosed.hasFPowerSeriesOnBall (show 0 < rnn by simpa [rnn] using hr)
+  let c : ℕ → ℂ := fun n => iteratedDeriv n t 0 / (n.factorial : ℂ)
+  have htanalytic : AnalyticAt ℂ t 0 := htdiff.analyticAt (hUo.mem_nhds hzeroU)
+  have htc : htps.toFormalMultilinearSeries = FormalMultilinearSeries.ofScalars ℂ c := by
+    rw [formalMultilinearSeries_eq_ofScalars_coeff]
+    apply FormalMultilinearSeries.ofScalars_series_injective ℂ ℂ
+    funext n
+    have hcanon := htanalytic.hasFPowerSeriesAt
+    have heq := htps.hasFPowerSeriesAt.eq_formalMultilinearSeries hcanon
+    have hn := congrArg (fun a : FormalMultilinearSeries ℂ ℂ ℂ => a.coeff n) heq
+    simpa [c] using hn
+  have hcsq : (PowerSeries.mk c) ^ 2 = (q : PowerSeries ℂ) := by
+    rw [iteratedDeriv_div_factorial_sq htanalytic]
+    · ext n
+      simp only [PowerSeries.coeff_mk, Polynomial.coeff_toPowerSeries]
+      have hqan : AnalyticAt ℂ (fun z => q.eval z) 0 := q.differentiable.analyticAt
+      have hqcanon := hqan.hasFPowerSeriesAt
+      -- The Taylor coefficients of a polynomial are its ordinary coefficients.
+      have hqfinite : ∀ k, q.natDegree + 1 ≤ k →
+          FormalMultilinearSeries.ofScalars ℂ q.coeff k = 0 := by
+        intro k hk
+        apply FormalMultilinearSeries.ofScalars_eq_zero_of_scalar_zero
+        exact q.coeff_eq_zero_of_natDegree_lt (by omega)
+      have hqsum : FormalMultilinearSeries.ofScalarsSum (E := ℂ) q.coeff =
+          fun z => q.eval z := by
+        funext z
+        rw [FormalMultilinearSeries.ofScalars_sum_eq]
+        rw [tsum_eq_sum q.support]
+        · simp [Polynomial.eval_eq_sum]
+        · intro k hk
+          rw [q.coeff_eq_zero_of_not_mem_support hk, zero_smul]
+      have hqexplicit : HasFPowerSeriesAt (fun z => q.eval z)
+          (FormalMultilinearSeries.ofScalars ℂ q.coeff) 0 := by
+        rw [← hqsum]
+        exact ((FormalMultilinearSeries.ofScalars ℂ q.coeff).
+          hasFiniteFPowerSeriesOnBall_of_finite hqfinite).hasFPowerSeriesAt
+      have heq := hqcanon.eq_formalMultilinearSeries hqexplicit
+      have hn := congrArg (fun a : FormalMultilinearSeries ℂ ℂ ℂ => a.coeff n) heq
+      simpa using hn
+    · filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hR] with z hz
+      exact htsq z hz
+  let Hℂ : PowerSeries ℂ := (polynomialSqrtSeries p).map (algebraMap ℝ ℂ)
+  have hHsq : Hℂ ^ 2 = (q : PowerSeries ℂ) := by
+    dsimp [Hℂ, q]
+    rw [← map_pow, polynomialSqrtSeries_sq p hp0]
+    simp
+  have hCeq : PowerSeries.mk c = Hℂ := by
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp (hcsq.trans hHsq.symm) with h | h
+    · exact h
+    · exfalso
+      have hc0 := congrArg PowerSeries.constantCoeff h
+      have ht0' : c 0 = 1 := by simp [c, ht0]
+      simp [Hℂ, polynomialSqrtSeries_constantCoeff p hp0, ht0'] at hc0
+  have hcoeff (n : ℕ) : c n =
+      (PowerSeries.coeff n (polynomialSqrtSeries p) : ℂ) := by
+    have hn := congrArg (PowerSeries.coeff n) hCeq
+    simpa [Hℂ] using hn
+  let τ : ℝ := (ρ + r) / 2
+  have hρτ : ρ < τ := by dsimp [τ]; linarith
+  have hτr : τ < r := by dsimp [τ]; linarith
+  have hτ : 0 < τ := hρ.trans_lt hρτ
+  let τnn : NNReal := ⟨τ, hτ.le⟩
+  have hτradius : (τnn : ℝ≥0∞) <
+      (FormalMultilinearSeries.ofScalars ℂ c).radius := by
+    rw [← htc]
+    exact lt_of_lt_of_le (by simpa [τnn, rnn] using hτr) htps.r_le
+  have hsumℂ := (FormalMultilinearSeries.ofScalars ℂ c).
+    summable_norm_mul_pow hτradius
+  have hsumℝ : Summable fun n =>
+      ‖(FormalMultilinearSeries.ofScalars ℝ
+        (fun k => PowerSeries.coeff k (polynomialSqrtSeries p))) n‖ * τ ^ n := by
+    simpa only [FormalMultilinearSeries.ofScalars_norm, hcoeff, Complex.norm_real,
+      Real.norm_eq_abs] using hsumℂ
+  have hτle := (FormalMultilinearSeries.ofScalars ℝ
+      (fun n => PowerSeries.coeff n (polynomialSqrtSeries p))).
+    le_radius_of_summable_norm (r := τnn) (by simpa [τnn] using hsumℝ)
+  exact lt_of_lt_of_le (by simpa [τnn] using hρτ) hτle
 
 /-- The formal square root of `1 - X / ρ` with constant coefficient `1`. -/
 noncomputable def sqrtOneSubSeries (ρ : ℝ) : PowerSeries ℝ :=
