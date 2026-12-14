@@ -413,7 +413,17 @@ class FetchTests(unittest.TestCase):
             no_graph = root / "no-graph"
             write_work(no_graph)
             (no_graph / health.WORK_GRAPH).unlink()
-            for case in (root, linked, no_graph):
+            other_format = root / "other-format"
+            write_work(other_format)
+            path = other_format / health.WORK_GRAPH
+            lines = path.read_text(encoding="utf-8").splitlines()
+            path.write_text("\n".join([json.dumps(dict(json.loads(lines[0]), autoform_schema="autoform-work-nodes/v9"))]
+                                      + lines[1:]) + "\n", encoding="utf-8")
+            not_objects = root / "not-objects"
+            write_work(not_objects)
+            with (not_objects / health.WORK_TASKS).open("a", encoding="utf-8") as tasks:
+                tasks.write('["af_' + "6" * 24 + '"]\n"prove"\n')
+            for case in (root, linked, no_graph, other_format, not_objects):
                 with self.subTest(case=case.name), contextlib.redirect_stderr(io.StringIO()) as err:
                     self.assertIsNone(health.read_checkout(case))
                     self.assertIn("no runway, the checkout's task snapshot could not be read", err.getvalue())
@@ -750,6 +760,28 @@ class AnalysisTests(unittest.TestCase):
         self.assertIn("The task snapshot <code>work/tasks.jsonl</code> (from <code>main</code> at <code>" + "c" * 12,
                       page)
         self.assertIn("The published <code>tasks.json</code>", pipeline_health_html.render(health.analyse(snapshot())))
+
+    def test_a_malformed_snapshot_commit_is_treated_as_absent(self):
+        for bad in ("C" * 40, "c" * 39, "c" * 40 + "\n", 12345, None, ["c" * 40]):
+            with self.subTest(commit=bad):
+                data = snapshot()
+                data["site"] = dict(data["site"], tasks_commit=bad, tasks_commit_date=bad)
+                result = health.analyse(data)
+                self.assertIsNone(result["runway"]["tasks_commit"])
+                self.assertEqual(result["runway"]["tasks_commit_date"], bad if isinstance(bad, str) else None)
+                self.assertIn("The published <code>tasks.json</code>", pipeline_health_html.render(result))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_work(root)
+            path = root / health.WORK_TASKS
+            lines = path.read_text(encoding="utf-8").splitlines()
+            header = dict(json.loads(lines[0]), commit={"not": "a commit"}, commit_date=["not", "a", "date"])
+            path.write_text("\n".join([json.dumps(header)] + lines[1:]
+                                      + [json.dumps({"article_id": ["af_" + "7" * 24], "phase": "prove"})]) + "\n",
+                            encoding="utf-8")
+            site = health.read_checkout(root)
+            self.assertEqual((site["tasks_commit"], site["tasks_commit_date"]), (None, None))
+            self.assertEqual(site["ready"], ["af_" + "1" * 24, "af_" + "2" * 24])  # a list is no article id
 
 
 if __name__ == "__main__":

@@ -54,6 +54,8 @@ CHECKOUT = Path(__file__).resolve().parents[2]
 WORK_TASKS = "work/tasks.jsonl"
 WORK_GRAPH = "work/graph-tasks.jsonl"
 WORK_SCHEMA = "atlas-work-snapshot/v1"
+TASKS_SCHEMA = "autoform-work/v2"  # the records' formats, as scripts/graph/next_task.py names them
+NODES_SCHEMA = "autoform-work-nodes/v1"
 CI_WORKFLOW = "ci.yml"
 SNAPSHOT_SCHEMA = "atlas-pipeline-health-snapshot/v2"
 RESULT_SCHEMA = 1
@@ -537,25 +539,37 @@ def read_site(site: str) -> dict | None:
         return None
 
 
-def snapshot_file(root: Path, name: str, kind: str) -> tuple[dict, list[dict]]:
+def snapshot_file(root: Path, name: str, kind: str, schema: str) -> tuple[dict, list[dict]]:
     """The header and records of the work snapshot *name* under *root*: JSON Lines whose first record is a
-    WORK_SCHEMA header of *kind*. A symlinked file or work/ folder is refused, as next_task.py refuses it."""
+    WORK_SCHEMA header of *kind* whose records are in the Autoform format *schema* (next_task.py checks the
+    same), then one JSON object a line. A symlinked file or work/ folder is refused, as next_task.py refuses it."""
     path = root / name
     if path.parent.is_symlink() or path.is_symlink():
         raise ValueError(f"{name} or its folder is a symlink")
     lines = path.read_text(encoding="utf-8").splitlines()
     header = json.loads(lines[0]) if lines else None
-    if not isinstance(header, dict) or header.get("schema") != WORK_SCHEMA or header.get("kind") != kind:
-        raise ValueError(f"{name} does not open with a {WORK_SCHEMA} header of the {kind} list")
-    return header, [json.loads(line) for line in lines[1:] if line.strip()]
+    if not isinstance(header, dict) or header.get("schema") != WORK_SCHEMA or header.get("kind") != kind \
+            or header.get("autoform_schema") != schema:
+        raise ValueError(f"{name} does not open with a {WORK_SCHEMA} header of the {kind} list ({schema})")
+    records = [json.loads(line) for line in lines[1:] if line.strip()]
+    if not all(isinstance(record, dict) for record in records):
+        raise ValueError(f"{name} has a record that is not a JSON object")
+    return header, records
+
+
+def commit_id(value) -> str | None:
+    """*value* if it is a full commit id (40 lowercase hex digits), else None: a snapshot's header is data."""
+    return value if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) else None
 
 
 def fetch_checkout(root: Path) -> dict:
     """What the runway needs from the checkout's work snapshot, in the shape fetch_site gives."""
-    header, items = snapshot_file(root, WORK_TASKS, "tasks")
-    _, nodes = snapshot_file(root, WORK_GRAPH, "graph-tasks")
-    return {"tasks_commit_date": header.get("commit_date"), "tasks_commit": header.get("commit"),
-            "ready": sorted({item["article_id"] for item in items if item.get("article_id")}),
+    header, items = snapshot_file(root, WORK_TASKS, "tasks", TASKS_SCHEMA)
+    _, nodes = snapshot_file(root, WORK_GRAPH, "graph-tasks", NODES_SCHEMA)
+    date = header.get("commit_date")
+    return {"tasks_commit_date": date if isinstance(date, str) else None,
+            "tasks_commit": commit_id(header.get("commit")),
+            "ready": sorted({item["article_id"] for item in items if isinstance(item.get("article_id"), str)}),
             "phases": dict(Counter(item.get("phase") for item in items)),
             "nodes_to_expand": len(nodes)}
 
@@ -568,7 +582,7 @@ def read_checkout(root: Path) -> dict | None:
         return None
     try:
         return fetch_checkout(root)
-    except (OSError, ValueError, KeyError) as error:
+    except (OSError, ValueError, KeyError, TypeError) as error:
         log(f"warning: no runway, the checkout's task snapshot could not be read: {error!r}")
         return None
 
@@ -1606,7 +1620,9 @@ def runway(prs, site, now) -> dict:
     last7 = [day(now - timedelta(days=i)) for i in range(1, 8)]
     pace = sum(len(taken.get(d, ())) for d in last7) / 7
     ready = len(site["ready"])
-    return {"tasks_commit_date": site.get("tasks_commit_date"), "tasks_commit": site.get("tasks_commit"),
+    date = site.get("tasks_commit_date")
+    return {"tasks_commit_date": date if isinstance(date, str) else None,
+            "tasks_commit": commit_id(site.get("tasks_commit")),
             "ready_tasks": ready,
             "phases": site.get("phases") or {}, "nodes_to_expand": site.get("nodes_to_expand"),
             "taken_per_day_7d": pace, "runway_days": ready / pace if pace else None,
