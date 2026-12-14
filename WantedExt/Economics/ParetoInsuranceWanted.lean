@@ -146,13 +146,12 @@ has a smaller total risk evaluation, the sum over the agents of each one's evalu
 own risk.
 
 The source's Theorem 3.1 does not assume that each insurer's functional is nonnegative on
-nonnegative risks, and the source does not prove the statement without that hypothesis. Of
-the source's three
-properties of its risk functionals only translation invariance is used here: law invariance
-(`_hLawInvariant`) and vanishing at zero (`_hZero`) are named with a leading underscore for
-that reason, as is the nonnegativity of the loss (`_hX`), which an admissible contract already
-forces. The finitely many insurers make the sums finite, and the probability law makes the
-constants of `Lᵖ` available.
+nonnegative risks, and the source does not prove the statement without that hypothesis.
+Of the source's three properties of its risk functionals only translation invariance is used
+here: law invariance (`_hLawInvariant`) and vanishing at zero (`_hZero`) are named with a
+leading underscore for that reason, as is the nonnegativity of the loss (`_hX`), which an
+admissible contract already forces. The finitely many insurers make the sums finite, and the
+probability law makes the constants of `Lᵖ` available.
 
 Source: V. Asimit and T. J. Boonen, *Insurance with multiple insurers: a game-theoretic
 approach*, European Journal of Operational Research 267(2):778–790, 2018, Section 2
