@@ -8,7 +8,7 @@ The homology of topological manifolds: local homology and R-orientations, fundam
 - [The space $M_R$ of local homology classes of a manifold, with its projection to $M$](manifold-local-homology-covering-space.md)
 - [The projection $M_R \to M$ of local homology classes is a covering space](manifold-local-homology-covering-is-covering.md)
 - [An R-orientation is a continuous section of $M_R \to M$ with generator values](orientation-is-section.md)
-- [For a pair of spaces $(X, A)$, an abelian group $G$ and every $n$, $0 \to H_n(X, A) \otimes G \to H_n(X, A; G) \to \mathrm{Tor}(H_{n-1}(X, A), G) \to 0$ is a natural split short exact sequence](universal-coefficient-homology-pairs.md)
+- [Universal coefficient theorem for homology of pairs](universal-coefficient-homology-pairs.md)
 - [An orientable manifold is R-orientable for every commutative ring R](orientable-manifold-r-orientable.md)
 - [A nonorientable manifold is R-orientable iff 2 = 0 in R](nonorientable-manifold-r-orientable-iff.md)
 - [Every manifold is $\mathbb{Z}/2$-orientable](every-manifold-z2-orientable.md)
