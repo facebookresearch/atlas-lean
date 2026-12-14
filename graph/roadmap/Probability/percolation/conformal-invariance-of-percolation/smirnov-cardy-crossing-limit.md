@@ -1,6 +1,6 @@
 # Smirnov's conformally invariant crossing limit
 
-Let $(D;a,b,c,d)$ be a bounded Jordan domain with four distinct counterclockwise boundary markings. Use marked discrete Jordan domains made of hexagons, with each marked boundary arc converging uniformly as a curve up to increasing reparameterization to its corresponding arc of $D$. For critical Bernoulli($1/2$) site percolation on the triangular lattice of mesh $\delta$, let $\mathrm{Cross}_\delta(ab,cd)$ be the event of an open path between the two indicated opposite discrete boundary arcs. Then
+Let $(D;a,b,c,d)$ be a bounded Jordan domain with four distinct counterclockwise boundary markings. Use marked discrete Jordan domains made of hexagons, each of whose markings is a vertex of the dual hexagonal lattice $\delta H$ incident to a unique hexagon inside the discrete domain, with each marked boundary arc converging uniformly as a curve up to increasing reparameterization to its corresponding arc of $D$. For critical Bernoulli($1/2$) site percolation on the triangular lattice of mesh $\delta$, let $\mathrm{Cross}_\delta(ab,cd)$ be the event of an open path between the two indicated opposite discrete boundary arcs. Then
 
 $$
 \lim_{\delta\downarrow0}\Pr\bigl(\mathrm{Cross}_\delta(ab,cd)\bigr)
