@@ -19,8 +19,6 @@ The right-hand side uses an ordinary polynomial power, not a power of the index 
 - [Composition multiplies the indices at parameter one](composition.md)
 - [The first-kind Dickson polynomial of prime index in matching characteristic](prime-characteristic.md)
 
-Applying the index-composition identity with outer index $p$ changes the previous polynomial to its $p$th power; iterate this step $r$ times.
-
 ## Expansion
 
 Formalize the prime-power index identity in Bluher, *A new identity of Dickson polynomials*, §2, equation (6) (p. 4).

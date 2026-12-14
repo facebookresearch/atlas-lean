@@ -21,7 +21,7 @@ An empty product is one.
 - [Rescaling the first-kind Chebyshev polynomial gives the first-kind Dickson polynomial](first-kind-rescaling.md)
 - [Rescaling the second-kind Chebyshev polynomial gives the second-kind Dickson polynomial](second-kind-rescaling.md)
 
-Bluher’s Theorem 6.1(iv) gives the roots before rescaling: the Dickson factors use the characters of $2-b$ and $2+b$. Substitution of $2X$ divides each root by two and multiplies each character sign by $\chi(2)$.
+Bluher’s Theorem 6.1(iv) gives the roots before rescaling: the Dickson factors use the characters of $2-b$ and $2+b$.
 
 ## Expansion
 
