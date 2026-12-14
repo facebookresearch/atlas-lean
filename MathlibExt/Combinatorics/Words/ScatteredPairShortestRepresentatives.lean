@@ -19,8 +19,9 @@ namespace PairShadow
 open Finset
 
 /-- **An ordered pair is observed if its two letters occur at strictly increasing positions.**
-A repeated-letter pair therefore needs two distinct occurrences. Positions form a
-finite linear order in the compression theorem.
+When `<` is irreflexive, as for the finite linear orders in `shortest`, a repeated-letter pair
+therefore needs two distinct occurrences. Positions form a finite linear order in the
+compression theorem.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indices and subsequences, pp. 6–7,
