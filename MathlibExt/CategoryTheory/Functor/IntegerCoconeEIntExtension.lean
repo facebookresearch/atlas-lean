@@ -83,21 +83,18 @@ def integerCoconeEIntExtension (F : ℤ ⥤ C) (T : C)
         | coe j => exact 0
         | top => exact 𝟙 _
   map_id i := by
-    change integerCoconeEIntMap F T ι (𝟙 i) = 𝟙 (integerCoconeEIntObj F T i)
     induction i using WithBotTop.rec
-    all_goals dsimp only [integerCoconeEIntMap, integerCoconeEIntObj]
-    all_goals simp only [Functor.map_id]
+    all_goals first | rfl | exact F.map_id _
   map_comp {i j k} f g := by
-    change integerCoconeEIntMap F T ι (f ≫ g) =
-      integerCoconeEIntMap F T ι f ≫ integerCoconeEIntMap F T ι g
     have hf := leOfHom f
     have hg := leOfHom g
     induction i using WithBotTop.rec <;> induction j using WithBotTop.rec <;>
       induction k using WithBotTop.rec
     all_goals try simp at hf hg
-    all_goals dsimp only [integerCoconeEIntMap, integerCoconeEIntObj]
-    all_goals simp only [Functor.map_comp, hι, zero_comp, comp_zero,
-      Category.id_comp, Category.comp_id]
+    all_goals first
+      | exact F.map_comp _ _
+      | exact (hι _).symm
+      | simp only [zero_comp, comp_zero, Category.id_comp, Category.comp_id]
 
 @[simp]
 theorem integerCoconeEIntExtension_obj_bot (F : ℤ ⥤ C) (T : C)
@@ -140,7 +137,10 @@ theorem integerCoconeEIntExtension_map_mono (F : ℤ ⥤ C) (T : C)
   have hf := leOfHom f
   induction i using WithBotTop.rec <;> induction j using WithBotTop.rec
   all_goals try simp at hf
-  all_goals dsimp only [integerCoconeEIntExtension, integerCoconeEIntMap, integerCoconeEIntObj]
-  all_goals first | exact hF _ | exact hT _ | infer_instance
+  all_goals first
+    | (change Mono (F.map (homOfLE _)); exact hF _)
+    | (change Mono (ι _); exact hT _)
+    | (change Mono (𝟙 _); infer_instance)
+    | (change Mono (0 : (0 : C) ⟶ _); infer_instance)
 
 end CategoryTheory.Functor

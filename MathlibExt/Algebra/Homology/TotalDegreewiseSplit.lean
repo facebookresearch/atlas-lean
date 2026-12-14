@@ -50,7 +50,9 @@ abbrev bicomplexComponentShortComplex (i : I₁) (j : I₂) : ShortComplex C :=
 /-- The actual maps of total complexes form a short complex. -/
 def totalShortComplexOfCompositeZero : ShortComplex (HomologicalComplex C c₁₂) :=
   ShortComplex.mk (total.map f c₁₂) (total.map g c₁₂) (by
-    ext n
+    apply HomologicalComplex.hom_ext
+    intro n
+    change (total.map f c₁₂).f n ≫ (total.map g c₁₂).f n = 0
     apply total.hom_ext c₁₂
     intro i j hij
     have hw : (f.f i).f j ≫ (g.f i).f j = 0 :=
@@ -83,6 +85,7 @@ def totalComponentSplitting (n : I₁₂) :
     change K.ιTotal c₁₂ i j n hij ≫
         ((total.map f c₁₂).f n ≫ totalComponentRetraction c₁₂ f g w σ n) =
       K.ιTotal c₁₂ i j n hij ≫ 𝟙 _
+    dsimp only [totalComponentRetraction]
     rw [← Category.assoc, ιTotal_map, Category.assoc, ι_totalDesc,
       ← Category.assoc, (σ i j).f_r, Category.id_comp, Category.comp_id]
   s_g := by
@@ -91,6 +94,7 @@ def totalComponentSplitting (n : I₁₂) :
     change M.ιTotal c₁₂ i j n hij ≫
         (totalComponentSection c₁₂ f g w σ n ≫ (total.map g c₁₂).f n) =
       M.ιTotal c₁₂ i j n hij ≫ 𝟙 _
+    dsimp only [totalComponentSection]
     rw [← Category.assoc, ι_totalDesc, Category.assoc, ιTotal_map,
       ← Category.assoc, (σ i j).s_g, Category.id_comp, Category.comp_id]
   id := by
@@ -100,11 +104,13 @@ def totalComponentSplitting (n : I₁₂) :
         (totalComponentRetraction c₁₂ f g w σ n ≫ (total.map f c₁₂).f n +
           (total.map g c₁₂).f n ≫ totalComponentSection c₁₂ f g w σ n) =
       L.ιTotal c₁₂ i j n hij ≫ 𝟙 _
+    dsimp only [totalComponentRetraction, totalComponentSection]
     rw [comp_add]
     simp only [← Category.assoc, ι_totalDesc, ιTotal_map, Category.comp_id]
     rw [Category.assoc, ιTotal_map, Category.assoc, ι_totalDesc,
       ← Category.assoc, ← Category.assoc, ← add_comp, (σ i j).id, Category.id_comp]
 
+include σ in
 /-- Degreewise splitting makes the actual total sequence short exact.
 This uses the native degreewise criterion in the category of complexes. -/
 theorem totalShortComplex_shortExact_of_componentSplitting :
