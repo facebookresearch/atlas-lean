@@ -10,11 +10,11 @@ by proof, for example) are proved; they are not conjectures and need no record o
   `PhyslibExt` and `Domains` ([Library roles](../docs/contributing/reviewing.md#library-roles)).
 - It is built, audited and checked for declaration collisions with the other libraries, but it is not
   a default target. Wiki generation and dependency extraction exclude both conjecture libraries, and
-  the compiled Autoform library index does not include them. No graph pages or proof credit are
-  generated for these statements. Autoform's source snapshot used to validate existing page links
-  may still read their bytes.
-- Every Lean file has a record in [`provenance/open-conjectures.json`](../provenance/open-conjectures.json),
-  checked by `scripts/check_open_conjectures_provenance.py` in `scripts/check.sh preflight`. A record
+  the compiled dependency dump does not include them. A conjecture can have a source-cited graph page,
+  but its Lean definition does not generate a page or earn proof credit. The source scan that validates
+  existing page links can still read these files; resolving a reference does not establish a conjecture.
+- Every Lean file has a record in [`OpenConjectures/provenance.json`](provenance.json),
+  checked by `scripts/checks/check_open_conjectures_provenance.py` in `scripts/check.sh preflight`. A record
   pins the file's SHA-256, the immutable public upstream code it was copied from (repository, commit,
   path, file hash, license file under `LICENSES/` and the notice kept in the file), and a source review
   of the conjectures it states: the sources compared and a clause-by-clause summary, with status
@@ -26,5 +26,5 @@ by proof, for example) are proved; they are not conjectures and need no record o
 
 The library starts empty; each conjecture arrives in its own small pull request with its record. With
 its first Lean file, add `OpenConjectures` and `OpenConjecturesTest` to the source-diagnostic scanner
-roots (`.github/workflows/source-diagnostics.yml`, `scripts/test_week2_ci.py`): the scanners reject a
+roots (`.github/workflows/source-diagnostics.yml`, `scripts/checks/test_week2_ci.py`): the scanners reject a
 root with no Lean file, and a test requires the roots once the library has one.

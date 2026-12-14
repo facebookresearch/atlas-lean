@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/SquareWeightedDavenportOddPrimePower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2a974461ec9ae874bac556d7e8e9b780277372b301cd9c8c86aaecaaf8cd35fc", "rationale": "Move and prove the even-exponent odd-prime square-weighted Davenport bound (Paul and Paul, Theorem 28) from WantedExt, preserving its name, statement and docstring. The bound uses the shared weight-representative API from SquareWeightedZeroSum.lean. Also: Move and prove weightedDavenport_squareSet_oddSquare here using the prime-power upper bound, the CRT lift, and the odd-square lower bound, preserving its statement and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Defs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8bdc39d8b66239069e8279ac65da05d9dd56079fce221501b91796ef800b2eff", "rationale": "Moved `IsFullyInvariant`, `IsNilpotentClassFourLawSubgroup`, `nilpotentClassFourVarietyLatticeDistributive` from WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted.lean, preserving their names and definitions."}
-  ]
-}

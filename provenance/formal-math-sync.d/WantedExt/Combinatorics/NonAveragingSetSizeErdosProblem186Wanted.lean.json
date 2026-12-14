@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/NonAveragingSetSizeErdosProblem186Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5d3643ae183a622ec6c3186b92258f5ae4941c2eeebed174466521453d95bf54", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9a448f12b7bbc5867fc0ecc25a34cf4ee9f422850a07651b79bd325c9b2f62ba"}
-  ]
-}

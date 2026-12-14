@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/MelhamGibonacci.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a6d06e3a1da561bc2d7d1c395fe5cefc76a0a04fc226779863b94e91481473df", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972) Also:  Prove Adegoke Proposition 34 using the centered sum of squares and polarization. Also: Move and prove the Lucas-like companion of Melham’s identity (Adegoke, Proposition 8), retaining its public import from WantedExt. Also: Move and prove the mixed Melham-type sum (Adegoke, Proposition 33), retaining its existing public import from WantedExt.", "upstream_sha256": "25378a4c8d113e660ce344156bf394fa9ff891acef859ba431346d71a96efac4"}
-  ]
-}

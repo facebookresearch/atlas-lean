@@ -16,7 +16,7 @@ public section
 namespace FirstOrder.Language
 
 /-- Apply a quantifier word, in outermost-to-innermost order, to a matrix. -/
-def PrenexFormula.quantifyPrefix {L : Language} {α : Type*} :
+@[expose] def PrenexFormula.quantifyPrefix {L : Language} {α : Type*} :
     (qs : List PrenexQuantifier) → {n : ℕ} →
       PrenexFormula L α (qs.length + n) → PrenexFormula L α n
   | [], _, φ => by simpa only [List.length_nil, Nat.zero_add] using φ

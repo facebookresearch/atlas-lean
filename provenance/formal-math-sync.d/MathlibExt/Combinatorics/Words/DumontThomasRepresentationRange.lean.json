@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Words/DumontThomasRepresentationRange.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "34fd08e2cf5cb19fd68a86a449af9ec7958f7c40712275f2317a165ea26a8739", "rationale": "Move the statement and docstring of range_dumontThomasRep from WantedExt/Combinatorics/Words/DumontThomasNumerationWanted.lean and prove the language characterization (Lemma 8.3). Also: Reuse the public negative-offset lemma for the left-seed case of the range proof. Also: Reuse the common admissible expansion and the relocated reindexing proof. Also: Use the original admissible-prefix theorem and inline the pinned list rewrites. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

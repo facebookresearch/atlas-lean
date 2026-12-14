@@ -107,13 +107,12 @@ omit [Fintype N] in
 lemma str_spider_reach_root (v : str_SpiderV N) : (str_spiderG N).Reachable none v := by
   match v with
   | none => exact Reachable.refl _
-  | some (Sum.inl i) =>
-      exact Adj.reachable (by rw [str_spider_adj]; exact ⟨by simp, Or.inl (by simp [str_sAdj])⟩)
+  | some (Sum.inl i) => exact Adj.reachable (by simp [str_spider_adj, str_sAdj])
   | some (Sum.inr p) =>
       have h1 : (str_spiderG N).Adj none (some (Sum.inl p.1)) := by
-        rw [str_spider_adj]; exact ⟨by simp, Or.inl (by simp [str_sAdj])⟩
+        simp [str_spider_adj, str_sAdj]
       have h2 : (str_spiderG N).Adj (some (Sum.inl p.1)) (some (Sum.inr p)) := by
-        rw [str_spider_adj]; exact ⟨by simp, Or.inl (by simp [str_sAdj])⟩
+        simp [str_spider_adj, str_sAdj]
       exact (h1.reachable).trans (h2.reachable)
 
 omit [Fintype N] in
@@ -124,19 +123,7 @@ lemma str_spider_leaf_deg (p : N × Fin 2) : (str_spiderG N).degree (some (Sum.i
   rw [← card_neighborFinset_eq_degree]
   have hset : (str_spiderG N).neighborFinset (some (Sum.inr p)) = {some (Sum.inl p.1)} := by
     ext v
-    rw [mem_neighborFinset, str_spider_adj]
-    constructor
-    · rintro ⟨hne, hor⟩
-      match v with
-      | none => simp [str_sAdj] at hor
-      | some (Sum.inl i) =>
-          rw [Finset.mem_singleton]
-          have hip : i = p.1 := by
-            rcases hor with h | h <;> · simp only [str_sAdj] at h; simpa using h
-          rw [hip]
-      | some (Sum.inr q) => simp [str_sAdj] at hor
-    · intro hv; rw [Finset.mem_singleton] at hv; subst hv
-      exact ⟨by simp, Or.inr (by simp [str_sAdj])⟩
+    rcases v with _ | i | q <;> simp [str_spider_adj, str_sAdj, eq_comm]
   rw [hset, Finset.card_singleton]
 
 lemma str_spider_hub_deg (i : N) : (str_spiderG N).degree (some (Sum.inl i)) = 3 := by
@@ -144,25 +131,9 @@ lemma str_spider_hub_deg (i : N) : (str_spiderG N).degree (some (Sum.inl i)) = 3
   have hset : (str_spiderG N).neighborFinset (some (Sum.inl i))
       = {none, some (Sum.inr (i, 0)), some (Sum.inr (i, 1))} := by
     ext v
-    rw [mem_neighborFinset, str_spider_adj]
-    constructor
-    · rintro ⟨hne, hor⟩
-      match v with
-      | none => simp
-      | some (Sum.inl j) => rcases hor with h | h <;> simp [str_sAdj] at h
-      | some (Sum.inr q) =>
-          have hiq : i = q.1 := by
-            rcases hor with h | h <;> · simp only [str_sAdj] at h; exact (by simpa using h)
-          have hv : (Sum.inr q : N ⊕ N × Fin 2) = Sum.inr (i, q.2) := by simp [hiq]
-          rw [hv]
-          have : q.2 = 0 ∨ q.2 = 1 := by omega
-          rcases this with h2 | h2 <;> simp [h2]
-    · intro hv
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hv
-      rcases hv with rfl | rfl | rfl
-      · exact ⟨by simp, Or.inl (by simp [str_sAdj])⟩
-      · exact ⟨by simp, Or.inl (by simp [str_sAdj])⟩
-      · exact ⟨by simp, Or.inl (by simp [str_sAdj])⟩
+    rcases v with _ | j | ⟨k, m⟩ <;> simp [str_spider_adj, str_sAdj, eq_comm, ← and_or_left]
+    -- the remaining goal is `m = 0 ∨ m = 1` for `m : Fin 2`
+    omega
   rw [hset, Finset.card_insert_of_notMem (by simp), Finset.card_insert_of_notMem (by simp),
     Finset.card_singleton]
 
@@ -171,15 +142,7 @@ lemma str_spider_root_deg : (str_spiderG N).degree none = Fintype.card N := by
   have hset : (str_spiderG N).neighborFinset (none : str_SpiderV N)
       = (univ : Finset N).image (fun i => some (Sum.inl i)) := by
     ext v
-    rw [mem_neighborFinset, str_spider_adj, Finset.mem_image]
-    constructor
-    · rintro ⟨hne, hor⟩
-      match v with
-      | none => simp at hne
-      | some (Sum.inl j) => exact ⟨j, Finset.mem_univ _, rfl⟩
-      | some (Sum.inr q) => rcases hor with h | h <;> simp [str_sAdj] at h
-    · rintro ⟨i, _, rfl⟩
-      exact ⟨by simp, Or.inl (by simp [str_sAdj])⟩
+    rcases v with _ | j | q <;> simp [str_spider_adj, str_sAdj]
   rw [hset, Finset.card_image_of_injective _ (by intro a b h; simpa using h), Finset.card_univ]
 
 lemma str_spider_sum_deg : ∑ v, (str_spiderG N).degree v = 6 * Fintype.card N := by
@@ -255,41 +218,32 @@ lemma str_spanningTreeLeafCount_of_forestLeafSelection
       | none => r₀
       | some (Sum.inl _) => r₀
       | some (Sum.inr (i, j)) => ℓ i.1 j with hlamL
+    have hιtri : ∀ x (hxbox : x ∈ box d n) (htri : IsTrifurcation d ω x),
+        ιT x = some (Sum.inl ⟨x, tfc_mem_trifFinset.mpr ⟨hxbox, htri⟩⟩) := fun x hxbox htri =>
+      dite_eq_left (tfc_mem_trifFinset.mpr ⟨hxbox, htri⟩)
+    have hmem : ∀ i : N, i.1 ∈ box d n ∧ IsTrifurcation d ω i.1 := fun i =>
+      tfc_mem_trifFinset.mp i.2
     refine ⟨str_SpiderV N, inferInstance, inferInstance, str_spiderG N, inferInstance,
       ιT, lamL, str_spiderG_isTree, str_spider_two_le_card hNcard, ?_, ?_, ?_, ?_⟩
     · intro x hxbox htri
-      have hxT : x ∈ T := tfc_mem_trifFinset.mpr ⟨hxbox, htri⟩
-      have hιx : ιT x = some (Sum.inl ⟨x, hxT⟩) := by rw [hιT]; simp only [dite_eq_left hxT]
-      rw [hιx, str_spider_hub_deg]
+      rw [hιtri x hxbox htri, str_spider_hub_deg]
     · intro x hxbox htri y hybox htriy hxy
-      have hxT : x ∈ T := tfc_mem_trifFinset.mpr ⟨hxbox, htri⟩
-      have hyT : y ∈ T := tfc_mem_trifFinset.mpr ⟨hybox, htriy⟩
-      have hιx : ιT x = some (Sum.inl ⟨x, hxT⟩) := by rw [hιT]; simp only [dite_eq_left hxT]
-      have hιy : ιT y = some (Sum.inl ⟨y, hyT⟩) := by rw [hιT]; simp only [dite_eq_left hyT]
-      rw [hιx, hιy] at hxy
+      rw [hιtri x hxbox htri, hιtri y hybox htriy] at hxy
       simp only [Option.some.injEq, Sum.inl.injEq] at hxy
       exact Subtype.ext_iff.mp hxy
     · intro v hv
       rcases str_spider_leaf_cases v hv with rfl | ⟨⟨i, j⟩, rfl⟩
       · rw [hlamL]; exact hr₀
-      · rw [hlamL]
-        have hi : i.1 ∈ box d n ∧ IsTrifurcation d ω i.1 := tfc_mem_trifFinset.mp i.2
-        exact hℓbdry i.1 hi.1 hi.2 j
+      · rw [hlamL]; exact hℓbdry i.1 (hmem i).1 (hmem i).2 j
     · intro u hu v hv huv
       rw [Finset.mem_coe, Finset.mem_filter] at hu hv
       rcases str_spider_leaf_cases u hu.2 with rfl | ⟨⟨iu, ju⟩, rfl⟩ <;>
         rcases str_spider_leaf_cases v hv.2 with rfl | ⟨⟨iv, jv⟩, rfl⟩
       · rfl
-      · rw [hlamL] at huv
-        have hiv : iv.1 ∈ box d n ∧ IsTrifurcation d ω iv.1 := tfc_mem_trifFinset.mp iv.2
-        exact absurd huv.symm (hℓr₀ iv.1 hiv.1 hiv.2 jv)
-      · rw [hlamL] at huv
-        have hiu : iu.1 ∈ box d n ∧ IsTrifurcation d ω iu.1 := tfc_mem_trifFinset.mp iu.2
-        exact absurd huv (hℓr₀ iu.1 hiu.1 hiu.2 ju)
-      · rw [hlamL] at huv
-        have hiu : iu.1 ∈ box d n ∧ IsTrifurcation d ω iu.1 := tfc_mem_trifFinset.mp iu.2
-        have hiv : iv.1 ∈ box d n ∧ IsTrifurcation d ω iv.1 := tfc_mem_trifFinset.mp iv.2
-        obtain ⟨hxy, hjj⟩ := hℓinj iu.1 hiu.1 hiu.2 iv.1 hiv.1 hiv.2 ju jv huv
+      · exact absurd huv.symm (hℓr₀ iv.1 (hmem iv).1 (hmem iv).2 jv)
+      · exact absurd huv (hℓr₀ iu.1 (hmem iu).1 (hmem iu).2 ju)
+      · obtain ⟨hxy, hjj⟩ :=
+          hℓinj iu.1 (hmem iu).1 (hmem iu).2 iv.1 (hmem iv).1 (hmem iv).2 ju jv huv
         have hiu_eq : iu = iv := Subtype.ext hxy
         subst hiu_eq; subst hjj; rfl
 

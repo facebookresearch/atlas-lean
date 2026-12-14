@@ -17,7 +17,7 @@ Assume no `n` lines are coplanar. Find a lower bound for `S` (e.g. `|S| ≥ n^{3
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Geometry.LinesInEuclideanThreeSpaceShared
+public import MathlibExt.Geometry.LinesInEuclideanThreeSpaceShared
 
 @[expose] public section
 

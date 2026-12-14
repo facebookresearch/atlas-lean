@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Digraph/PathCover.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "33bd3786b784df2451bb30ae88b8d4550c0f87b151dfedd709630941c8efbffb", "rationale": "Atlas-adapter import prefix stripped (Atlas.MathlibExt.Combinatorics.Order.Dilworth resolves unprefixed in Atlas); duplicate IsDAG predicate removed in favor of Digraph.IsAcyclic; ported from formal-math with an attribution notice. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
