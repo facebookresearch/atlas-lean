@@ -21,7 +21,7 @@ Decompose Moussong's theorem into four modular components:
 
 - [Davis complex of a Coxeter system](davis-complex-of-a-coxeter-system.md)
 - [Tits buildings and apartments](tits-building-and-apartments.md)
-- [CAT(0) space](../../../../Geometry/metric-geometry/cat-0-spaces/is-catzero.md)
+- [CAT(0) space](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/is-catzero.md)
 - [CAT(0) groups](../cat-0-geometry-and-flat-torus/cat0-group-definition.md)
 - [Word-hyperbolic groups](../../hyperbolic-groups/is-hyperbolic.md)
 
