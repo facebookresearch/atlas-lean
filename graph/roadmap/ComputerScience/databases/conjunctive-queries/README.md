@@ -166,3 +166,19 @@
 - [Mem answers](mem-answers.md)
 
 - [Database Active Domain](database-active-domain.md)
+
+- [Conjunctive query with an inequality list](inequality-query.md)
+
+- [Admissible conjunctive query with inequalities](admissible-2.md)
+
+- [Containment of conjunctive queries with inequalities](contained-3.md)
+
+- [Answers of a conjunctive query with inequalities](answers-3.md)
+
+- [Semantics of conjunctive queries with inequalities](inequality-query-semantics.md)
+
+- [Union of conjunctive queries with inequalities](inequality-union.md)
+
+- [Containment of unions of conjunctive queries with inequalities](contained-4.md)
+
+- [Answers of a union of conjunctive queries with inequalities](answers-4.md)
