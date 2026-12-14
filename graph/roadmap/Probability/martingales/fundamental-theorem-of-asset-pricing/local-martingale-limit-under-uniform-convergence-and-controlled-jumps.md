@@ -37,4 +37,4 @@ State and link the remaining martingale fact used in the proof: an $L^1$ limit o
 
 ## Sources
 
-- M. De Donno and M. Pratelli, [“On a lemma by Ansel and Stricker”](http://www.dm.unipi.it/~pratelli/research/AS-lemma.pdf), *Séminaire de Probabilités XL*, Lecture Notes in Mathematics 1899 (2007), 411–414, Theorem 1.
+- M. De Donno and M. Pratelli, [“On a lemma by Ansel and Stricker”](http://www.dm.unipi.it/~pratelli/research/AS-lemma.pdf), *Séminaire de Probabilités XL*, Lecture Notes in Mathematics 1899 (2007), 411–414, Theorem 1, in the special case $M^n_0=X_0=0$ used at the start of its proof.
