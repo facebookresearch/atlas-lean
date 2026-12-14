@@ -4,7 +4,7 @@
 
 $$E_W(h) = \hat W(S_h) = 2^{-L} \sum_{g \in \{0,1\}^L} (-1)^{g \cdot h}\, W(g),$$
 
-where $g \cdot h$ is the number of loci $i$ with $g_i = h_i = 1$; in vector form $\vec E_W = 2^{-L}\Psi \vec W$ with the Sylvester–Hadamard matrix $\Psi_{g,h} = (-1)^{g \cdot h}$. The *subsetting approximation* that keeps a set $K$ of indices $h$ and discards the others is
+where $g \cdot h$ is the number of loci $i$ with $g_i = h_i = 1$; in vector form $\vec E_W = 2^{-L}\Psi \vec W$ with the Sylvester–Hadamard matrix $\Psi_{g,h} = (-1)^{g \cdot h}$. The *[subsetting approximation](subsetting-approx.md)* that keeps a set $K$ of indices $h$ and discards the others is
 
 $$W^{(K)}(g) = \sum_{h \in K} (-1)^{g \cdot h} E_W(h).$$
 
