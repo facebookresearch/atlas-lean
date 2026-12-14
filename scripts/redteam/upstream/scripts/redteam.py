@@ -261,34 +261,58 @@ def problems(f):
     return p
 
 
+def require_audit_checkout(repo, revision):
+    if pinned_revision(repo, "HEAD") != revision or git_lines(repo, ["status", "--porcelain", "--untracked-files=normal"]):
+        die("audit needs a clean checkout at pinned revision " + revision, 1)
+
+
 def audit_inventory(repo, revision, path):
-    """Ask Lean to elaborate the pinned source; never certify a guessed inventory."""
+    """Read declaration ranges from Lake's verified build of the pinned module."""
     if not isinstance(path, str) or not path.startswith(tuple(r + "/" for r in SOURCE_ROOTS)) \
             or not path.endswith(".lean"):
         die("expected an ATLAS source path", 1)
+    require_audit_checkout(repo, revision)
     spec = revision + ":" + path
-    source = subprocess.run(["git", "show", spec], cwd=repo, capture_output=True)
-    if source.returncode:
-        die("%s is not on %s" % (path, revision), 1)
-    blob = git_lines(repo, ["rev-parse", "--verify", spec])[0]
-    if run(["git", "diff", "--quiet", revision, "--", "lean-toolchain", "lake-manifest.json", "lakefile.toml",
-            "lakefile.lean"], cwd=repo, check=False).returncode:
-        die("the audit checkout's Lean dependency pins do not match " + revision, 1)
+    source = run(["git", "rev-parse", "--verify", spec], cwd=repo, check=False)
+    if source.returncode or not os.path.isfile(os.path.join(repo, path)):
+        die("%s is not checked out at %s" % (path, revision), 1)
+    blob = source.stdout.strip()
+    module = path[:-5].replace("/", ".")
     helper = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "inventory.lean"))
+    env = {key: value for key, value in os.environ.items()
+           if key not in ("LEAN_PATH", "LEAN_SRC_PATH", "LEAN_SYSROOT", "LAKE_HOME", "ELAN_TOOLCHAIN")}
+    env["LAKE_ARTIFACT_CACHE"] = "false"
     with tempfile.TemporaryDirectory(prefix="atlas-redteam-inventory-") as tmp:
-        src, output = (os.path.join(tmp, name) for name in ("Source.lean", "inventory.json"))
-        with open(src, "wb") as pinned:
-            pinned.write(source.stdout)
+        output = os.path.join(tmp, "inventory.json")
         try:
-            result = run(["lake", "env", "lean", "--run", helper, src, path[:-5].replace("/", "."), output],
-                         cwd=repo, check=False)
+            with open(os.path.join(repo, "lean-toolchain"), encoding="utf-8") as pin:
+                version = pin.read().strip().rsplit(":", 1)[-1].removeprefix("v")
+            with open(os.path.join(repo, "lake-manifest.json"), encoding="utf-8") as pin:
+                manifest = json.load(pin)
+            if os.path.lexists(os.path.join(repo, manifest["lakeDir"], "package-overrides.json")):
+                raise ValueError("Lake package overrides are not allowed in an audit checkout")
+            for package in manifest["packages"]:
+                checkout = os.path.join(repo, manifest["packagesDir"], package["name"])
+                if package["type"] != "git" or not os.path.lexists(os.path.join(checkout, ".git")):
+                    raise ValueError("prepare the manifest-pinned dependency " + package["name"])
+                require_audit_checkout(checkout, package["rev"])
+            actual = run(["lake", "env", "lean", "--short-version"], cwd=repo, env=env, check=False)
+            if actual.returncode or actual.stdout.strip() != version:
+                raise ValueError("Lake did not select the pinned Lean toolchain " + version)
+            build = run(["lake", "--no-cache", "--rehash", "--json", "query", "+" + module + ":olean"],
+                        cwd=repo, env=env, check=False)
+            if build.returncode:
+                raise ValueError((build.stderr + build.stdout).strip())
+            artifact = json.loads(build.stdout)
+            result = run(["lake", "env", "lean", "--run", helper, module, artifact, output],
+                         cwd=repo, env=env, check=False)
             if result.returncode:
-                die("Lean could not verify the inventory of %s at %s:\n%s" % (
-                    path, revision, (result.stderr + result.stdout).strip()), 1)
+                raise ValueError((result.stderr + result.stdout).strip())
             with open(output, encoding="utf-8") as result_file:
                 keys = json.load(result_file)
-        except (OSError, ValueError) as e:
+        except (KeyError, OSError, TypeError, ValueError) as e:
             die("Lean could not verify the inventory of %s at %s: %s" % (path, revision, e), 1)
+    require_audit_checkout(repo, revision)
     if not isinstance(keys, list) or not all(isinstance(key, str) and re.search(r"@L[1-9]\d*$", key)
                                               for key in keys) or len(set(keys)) != len(keys):
         die("invalid or ambiguous Lean inventory for " + path, 1)
