@@ -59,31 +59,23 @@ open Domains.Economics.ScreeningMoralHazard
 variable {Θ E : Type*} {N : ℕ} [TopologicalSpace E] {M : Model Θ E N} {h : Fin N → ℝ}
   {I : E → Θ → ℝ}
 
--- Under multiplicative separability, the change in the agent's payoff from an effort switch.
+-- `main`'s `Model.agentPayoff_sub_agentPayoff`, in the form used here.
 private theorem agentPayoff_sub
     (hMS : ∀ e e' θ i, M.prob θ e i - M.prob θ e' i = (I e' θ - I e θ) * h i)
     (θ : Θ) (e e' : E) (u : Fin N → ℝ) :
     M.agentPayoff θ e' u - M.agentPayoff θ e u =
       (I e θ - I e' θ) * ∑ i, h i * u i - (M.cost θ e' - M.cost θ e) := by
-  have hs : ∑ i, M.prob θ e' i * u i - ∑ i, M.prob θ e i * u i =
-      (I e θ - I e' θ) * ∑ i, h i * u i := by
-    rw [← sum_sub_distrib, mul_sum]
-    refine sum_congr rfl fun i _ => ?_
-    rw [← sub_mul, hMS]
-    ring
-  simp only [Model.agentPayoff]
-  linarith
+  rw [M.agentPayoff_sub_agentPayoff hMS θ e' e u]
+  ring
 
--- Under multiplicative separability, the change in the principal's payoff from an effort switch.
+-- `main`'s `Model.principalPayoff_sub_principalPayoff`, in the form used here.
 private theorem principalPayoff_sub
     (hMS : ∀ e e' θ i, M.prob θ e i - M.prob θ e' i = (I e' θ - I e θ) * h i)
     (θ : Θ) (e e' : E) (u : Fin N → ℝ) :
     M.principalPayoff θ e' u - M.principalPayoff θ e u =
       (I e θ - I e' θ) * (∑ i, h i * M.output i - ∑ i, h i * u i) := by
-  simp only [Model.principalPayoff]
-  rw [← sum_sub_distrib, ← sum_sub_distrib, mul_sum]
-  refine sum_congr rfl fun i _ => ?_
-  rw [← sub_mul, hMS]
+  rw [M.principalPayoff_sub_principalPayoff hMS θ e' e u]
+  simp only [mul_sub, sum_sub_distrib]
   ring
 
 private theorem continuous_agentPayoff_contract (M : Model Θ E N) (θ : Θ) (e : E) :
@@ -207,23 +199,33 @@ private theorem exists_of_scaled
     linarith
   linarith
 
-/-- **A single contract dominates any bounded menu under multiplicative separability.** In a
-model `M` of screening with moral hazard under limited liability whose efforts form a compact
-space, let the output probabilities be multiplicatively separable with direction `h` and function
-`I`: $p^\theta_{e,i} - p^\theta_{\tilde e,i} = [I(\tilde e, \theta) - I(e, \theta)]\, h_i$. Let
-$(w, e)$ be a bounded mechanism (`Mechanism.IsBounded`). Then there are a contract $\bar w$ and a
-mechanism that offers it to every type (`Mechanism.OffersSingleContract`), with efforts
-$\bar e(\theta)$, such that for every type $\theta$ the effort $\bar e(\theta)$ maximizes
-$v^\theta_\cdot(\bar w)$ over the efforts and
-$u^\theta_{\bar e(\theta)}(\bar w) \ge u^\theta_{e(\theta)}(w^\theta)$, where `v` and `u` are the
-agent's and the principal's payoffs (`agentPayoff`, `principalPayoff`). The contract $\bar w$ has
-nonnegative payments, by the limited liability of that mechanism.
+/-- **A single contract dominates any bounded menu under multiplicative separability.** Consider
+a model $M$ of screening with moral hazard under limited liability whose efforts form a compact
+space: a set $\Theta$ of types, efforts $e$, and outputs $x_1 < \dots < x_N$, which a type-$\theta$
+agent who exerts effort $e$ produces with the probabilities $p^\theta_{e,i}$, at the cost
+$c^\theta_e$. A contract $w$ pays $w_i$ on output $x_i$; the agent's payoff is
+$v^\theta_e(w) = \sum_i p^\theta_{e,i} w_i - c^\theta_e$ (`agentPayoff`) and the principal's is
+$u^\theta_e(w) = \sum_i p^\theta_{e,i} (x_i - w_i)$ (`principalPayoff`). A mechanism assigns to each
+type $\theta$ a contract $w^\theta$ with nonnegative payments and an effort $e(\theta)$, such that
+no type gains by reporting another type or exerting another effort; it is bounded if some real
+number bounds all its payments (`Mechanism.IsBounded`). Let the probabilities be multiplicatively
+separable with direction $h$ and function $I$:
+$p^\theta_{e,i} - p^\theta_{\tilde e,i} = [I(\tilde e, \theta) - I(e, \theta)]\, h_i$ for all
+efforts $e$, $\tilde e$, types $\theta$ and outputs $i$.
+
+Let $(w, e)$ be a bounded mechanism. Then there are a contract $\bar w$ and a mechanism that
+offers it to every type (`Mechanism.OffersSingleContract`), with efforts $\bar e(\theta)$, such that
+for every type $\theta$ the effort $\bar e(\theta)$ maximizes $v^\theta_\cdot(\bar w)$ over the
+efforts and $u^\theta_{\bar e(\theta)}(\bar w) \ge u^\theta_{e(\theta)}(w^\theta)$. The contract
+$\bar w$ has nonnegative payments, by the limited liability of that mechanism.
 
 Source's version: Gottlieb and Moreira give the argument, in their proof of Theorem 1, for a
-feasible mechanism, which their Lemma 1 lets them take bounded, under their Assumption 1 (a
-probability measure on the types, probabilities and costs continuous in the effort and the type,
-and probabilities bounded below by some $\underline p > 0$) and with a compact metric space of
-efforts; here the mechanism is any bounded mechanism, and the efforts form any compact space.
+feasible mechanism, a pair of Borel-measurable functions satisfying (IC), (IR) and (LL), which
+their Lemma 1 lets them take bounded, under their Assumption 1 (a probability measure on the
+types, probabilities and costs continuous in the effort and the type, and probabilities bounded
+below by some $\underline p > 0$) and with a compact metric space of efforts. Here the mechanism is
+any bounded mechanism, measurable or not, the efforts form any compact space, and the measure, the
+continuity in the type and the bound $\underline p$ are not used.
 
 Source: [D. Gottlieb and H. Moreira, *Simple contracts with adverse selection and moral hazard*
 (Section 2.1, Theorem 1; Appendix A, Lemma 1 and the proof of Theorem 1,
