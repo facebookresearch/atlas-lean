@@ -1964,10 +1964,10 @@ private theorem bu_loose_not_bdry {n m : ℕ} (hm : 1 ≤ m)
     rw [hbi0, h0] at hiN
     omega
 
-private theorem bu_loose_strict_growth {n m : ℕ}
-    {σ : Finset (Fin n → ℤ)} (_hchainσ : bu_tkChain σ)
+private theorem bu_loose_strict_growth {n : ℕ}
+    {σ : Finset (Fin n → ℤ)}
     (hc : σ.card = (bu_tkS σ).card + 1)
-    {v : Fin n → ℤ} (_hvbox : v ∈ bu_tkBox n m) (hvnot : v ∉ σ)
+    {v : Fin n → ℤ} (hvnot : v ∉ σ)
     (hchain : bu_tkChain (insert v σ)) :
     bu_tkS σ ⊂ bu_tkS (insert v σ) := by
   have hsub : bu_tkS σ ⊆ bu_tkS (insert v σ) :=
@@ -2512,7 +2512,7 @@ private theorem bu_up_loose_eq {n m : ℕ} {L : (Fin n → ℤ) → Bool × Fin 
   obtain ⟨hvbox, hvnot, hchainv, hcover⟩ := hvF
   have hlt : (bu_tkS σ).card < (bu_tkS (insert v σ)).card :=
     Finset.card_lt_card
-      (bu_loose_strict_growth hσ.2.1 hc hvbox hvnot hchainv)
+      (bu_loose_strict_growth hc hvnot hchainv)
   have hle : (bu_tkS (insert v σ)).card ≤ (bu_tkS σ).card := by
     rw [himg] at hcover
     exact Finset.card_le_card hcover
@@ -3039,7 +3039,7 @@ private theorem bu_upFin_loose_new_card {n m : ℕ} {L : (Fin n → ℤ) → Boo
     · rintro ⟨hvbox, hvnot, hchain, hcover⟩
       refine ⟨hvbox, hvnot, hchain, ?_⟩
       rw [himg] at hcover
-      have hstrict := bu_loose_strict_growth hchainσ hc hvbox hvnot hchain
+      have hstrict := bu_loose_strict_growth hc hvnot hchain
       have hsub1 : bu_tkS σ ⊆ bu_tkS (insert v σ) :=
         Finset.sup_mono (Finset.subset_insert v σ)
       have hlt : (bu_tkS σ).card < (bu_tkS (insert v σ)).card :=
