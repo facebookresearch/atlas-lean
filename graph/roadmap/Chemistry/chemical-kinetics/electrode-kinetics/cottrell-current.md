@@ -4,7 +4,7 @@ After a potential step fixes the surface concentration of a diffusing reactant, 
 
 Let a reactant with diffusion coefficient $D>0$ and initial uniform number concentration $c_0$ fill the
 half-space $x>0$ in front of a planar electrode of area $A>0$ at $x=0$, and let a potential step at $t=0$ fix
-the surface concentration at $c_1$ for $t>0$, the electrode reaction transferring $n>0$ electrons per reactant.
+the surface concentration at $c_1$ for $t>0$, the electrode reaction transferring $n>0$ electrons, each of charge $e$ (the elementary charge), per reactant.
 With the [error-function profile](potential-step-error-function-profile.md)
 
 $$c(x,t)=c_1+(c_0-c_1)\operatorname{erf}\!\Big(\frac{x}{2\sqrt{Dt}}\Big),$$
@@ -28,11 +28,8 @@ Graduate electrochemistry. Chronoamperometry (and the related potentiostatic int
 
 ## Proof depends on
 
-- [The error-function profile of a potential step](potential-step-error-function-profile.md)
 - [Erfc Profile xderiv value](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-profile-xderiv-value.md)
 - [Derivative of the complementary error function](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc-deriv.md)
-- [Has Deriv At erfc](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/has-deriv-at-erfc.md)
-- [The Gaussian integral equals √π](../../../Physics/quantum-mechanics/particle-in-a-box-and-one-dimensional-models/gaussian-moment-zero.md)
 
 ## Proof outline
 
@@ -40,7 +37,7 @@ Only the surface flux is left to compute. The spatial derivative of the constant
 
 $$\partial_xc(0^+,t)=\frac{c_0-c_1}{\sqrt{\pi Dt}},$$
 
-since the derivative of $\operatorname{erfc}$ at $0$ is $-2/\sqrt\pi$ and the inner derivative contributes $1/\sqrt{4Dt}$, the sign flipping with $\operatorname{erf}=1-\operatorname{erfc}$. Multiplying by $neAD$ gives $neA(c_0-c_1)\sqrt{D/(\pi t)}$. The factor $\sqrt\pi$ enters through the normalization of the error function, which is where the Gaussian integral is used.
+since the derivative of $\operatorname{erfc}$ at $0$ is $-2/\sqrt\pi$ and the inner derivative contributes $1/\sqrt{4Dt}$, the sign flipping with $\operatorname{erf}=1-\operatorname{erfc}$. Multiplying by $neAD$ gives $neA(c_0-c_1)\sqrt{D/(\pi t)}$. The factor $2/\sqrt\pi$ is the prefactor in the definition of $\operatorname{erf}$.
 
 ## Sources
 
