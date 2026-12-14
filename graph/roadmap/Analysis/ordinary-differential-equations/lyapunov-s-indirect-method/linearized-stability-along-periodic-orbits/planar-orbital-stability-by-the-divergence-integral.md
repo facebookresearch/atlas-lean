@@ -10,6 +10,8 @@ If $I<0$, the orbit traced by $\gamma$ is asymptotically stable. If $I>0$, it is
 
 ## Depends on
 
+- [Divergence of a vector field](../../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md)
+- [Is Periodic Orbit](../../lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Stability of a periodic orbit as a set](stability-of-a-periodic-orbit-as-a-set.md)
 - [Asymptotic stability of a periodic orbit](asymptotic-stability-of-a-periodic-orbit.md)
 - [Jacobian matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)

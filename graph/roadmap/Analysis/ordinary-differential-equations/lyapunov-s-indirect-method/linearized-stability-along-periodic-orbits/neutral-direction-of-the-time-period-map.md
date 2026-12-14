@@ -14,6 +14,7 @@ $$
 
 ## Proof depends on
 
+- [Forward uniqueness](../../../../Dynamics/smooth-dynamics/stability-of-equilibria/eq-on-ici-of-is-integral-curve-on.md): a solution through an equilibrium agrees with the constant solution for all later times.
 - [Transport of the velocity along a periodic orbit](transport-of-the-orbit-velocity.md)
 
 ## Sources

@@ -9,6 +9,7 @@ $$
 
 ## Depends on
 
+- [Divergence of a vector field](../../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md)
 - [First variational equation along a periodic solution](first-variation-along-a-periodic-solution.md)
 - [Jacobian matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
 - [Determinant of a linear map](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md)
@@ -16,6 +17,7 @@ $$
 
 ## Proof depends on
 
+- [The derivative solves the variational equation](../../dependence-on-initial-data/has-deriv-at-fderiv-solutions-apply.md)
 - [Differentiability in the initial point](../../dependence-on-initial-data/has-fderiv-at-solutions-initial.md)
 - [Liouville's formula for the principal matrix solution](../../linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md)
 
