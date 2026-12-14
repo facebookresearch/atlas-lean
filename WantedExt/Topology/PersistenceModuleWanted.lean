@@ -24,7 +24,8 @@ The central theorems of the algebraic theory of persistence, stated with the def
 `MathlibExt.Topology.TDA.PersistenceModule`; their proofs are deferred.
 
 * Interval decomposition of pointwise finite-dimensional modules over `ℝ`
-  (Crawley-Boevey 2015, Thm. 1.1). The decomposition of tame modules over `ℕ` into finitely many
+  (Crawley-Boevey 2015, Thm. 1.1)
+  (not read; unverified). The decomposition of tame modules over `ℕ` into finitely many
   bars is proved in `MathlibExt.Topology.TDA.PersistenceNatDecomposition`.
 * Algebraic stability (`d_b ≤ d_i`, Chazal–de Silva–Glisse–Oudot, Thm. 4.11).
 -/
