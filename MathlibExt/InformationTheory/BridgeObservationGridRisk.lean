@@ -18,12 +18,16 @@ namespace InformationTheory
 open Finset MeasureTheory
 
 /-- **Interpolation between neighboring Wiener observations and optimal grid spacing.**
-For centered observations with second moments $\min(s,t)$, consider a target time inside
-an observed gap. Linear interpolation of the endpoints has error variance equal to the
-product of the two distances to the endpoints divided by the gap length. Any linear use
-of additional observations outside the gap incurs an exact squared displacement from this
-predictor. Integrated error on a gap of length $g$ is $g^2/6$; over a fixed total length,
-the excess for a grid is one sixth of its sum of squared deviations from equal spacing.
+Let $I$ and $O$ be finite sets, let $Y_i$ ($i\in I$, at times $s_i$) and $X$ be real
+functions on $O$, and write $\langle f,g\rangle=\sum_{o} w_o f(o)g(o)$ for real weights $w$.
+Assume the Wiener second moments $\langle Y_i,Y_j\rangle=\min(s_i,s_j)$,
+$\langle X,Y_i\rangle=\min(t,s_i)$ and $\langle X,X\rangle=t$, where $s_a<s_b$, no $s_i$ lies
+strictly between them, and $t\in[s_a,s_b]$. The linear interpolation $m$ of $Y_a,Y_b$ at $t$ has
+error $\langle X-m,X-m\rangle=(t-s_a)(s_b-t)/(s_b-s_a)$, and every linear combination $z$ of the
+$Y_i$ satisfies $\langle X-z,X-z\rangle=\langle X-m,X-m\rangle+\langle m-z,m-z\rangle$. As a
+function of $t$, this error formula integrates to $(s_b-s_a)^2/6$ over $[s_a,s_b]$. For gap
+lengths $g_0,\dots,g_n$ with mean $u$, $\sum_i g_i^2/6=(n+1)u^2/6+\sum_i(g_i-u)^2/6$: at fixed
+total length, the excess over equal spacing is one sixth of the sum of squared deviations.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, p. 418 (Wiener covariance).
