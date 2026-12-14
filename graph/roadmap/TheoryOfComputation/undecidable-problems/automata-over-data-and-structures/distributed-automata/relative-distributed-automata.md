@@ -6,7 +6,7 @@ A machine and a scheduler need only agree on a verdict on the graphs of a given 
 
 The four [parameters of a class](param-quad.md) read only the machine and the scheduler, so they apply to the pair: $A$ belongs to the class $xywz$ when $M$ has detection $x$ and acceptance $y$ and $\Sigma$ has selection $w$ and fairness $z$, exactly as for distributed automata.
 
-A [distributed automaton with a scheduler](dist-auto.md) is a $\mathcal{G}$-distributed automaton, where $\mathcal{G}$ is the class of all graphs, so its machine and scheduler form a $\mathcal{C}$-distributed automaton for every class $\mathcal{C}$. The converse fails: the head-simulating automaton of the source's Lemma 5 is an $\mathrm{NLG}$-distributed automaton in the class $\mathtt{da\$f}$, whose distributed automata have trivial expressive power.
+A [distributed automaton with a scheduler](dist-auto.md) is a $\mathcal{G}$-distributed automaton, where $\mathcal{G}$ is the class of all graphs, so its machine and scheduler form a $\mathcal{C}$-distributed automaton for every class $\mathcal{C}$. The converse fails: the head-simulating automaton $A^H$ of the source's Lemma 5 is an $\mathrm{NLG}$-distributed automaton in the class $\mathtt{da\$f}$, whose distributed automata accept all graphs or none; when the simulated machine halts with threshold $n_0 > 1$, $A^H$ accepts some numbered linear graphs and rejects others, so its machine and scheduler are not consistent on all graphs.
 
 ## Depends on
 

@@ -35,7 +35,7 @@ The source's claims beyond the statement above. "Since distributed automata are 
 
 ## Expansion
 
-The two lemmas above give the classes with $xy = \mathtt{DA}$, and the source lifts them in two steps. For $xy = \mathtt{dA}$, where an agent counts its neighbors but cannot detect their existence, Section 3.3 replaces numbered linear graphs by *numbered quasi-linear graphs* (its Definition 6) and the family-recognizing automaton by the one of its Lemma 7, the head simulation of Lemma 5 carrying over; for $xy = \mathtt{Da}$ and for halting acceptance, Section 4 does the same with its own family and automaton. A good expansion gives those two families and their automata a page each.
+Lemmas 4 and 5, with the closure lemma, give the classes with $xy = \mathtt{DA}$; the source treats the other two pairs separately. For $xy = \mathtt{dA}$, an agent can detect whether some neighbor is in a given state but cannot count such neighbors ([existence detection](is-existence-detection.md)). Numbered linear graphs are then out of reach: in the class $\mathtt{dA\$f}$, two copies of the origin attached to the second node always share a state, so the second node cannot tell one left neighbor from two (Section 3.3, p. 8). Section 3.3 therefore replaces numbered linear graphs by *numbered quasi-linear graphs* (its Definition 6) and the family-recognizing automaton by the one of its Lemma 7, the head simulation of Lemma 5 carrying over. For $xy = \mathtt{Da}$ (counting detection with halting acceptance), Section 4 does the same with its own family and automaton. A good expansion gives those two families and their automata a page each.
 
 Three steps of the proof also deserve their own pages:
 
