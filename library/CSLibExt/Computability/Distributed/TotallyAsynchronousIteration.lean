@@ -7,12 +7,29 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Set.Pairwise.Basic
 public import Mathlib.Topology.Instances.EReal.Lemmas
 
 /-!
 # The totally asynchronous iteration model
+
+Processors compute the coordinates of a fixed point of a map `f`, each updating its own block of
+coordinates from its local view and exchanging blocks with the others, with no bound on the
+lengths, relative speeds or delays of computations and transmissions.
+
+## Main definitions
+
+* `Schedule`, `TransmissionIntervals` and `BufferHistory`: the activities of the nodes, the
+  transmission intervals between them and the contents of their buffers over time.
+* `IsSchedule`, `TransmissionsUninterrupted`, `ComputationRule`, `TransmissionRule`,
+  `UpdateTimes`, `BuffersConstant` and `AssumptionA`: the rules of the model.
+* `totallyAsynchronousIterationModel`: the set of histories that satisfy them, and
+  `ConvergenceQuestion`, convergence of every buffer to a fixed point.
+
+## References
+
+* [D. P. Bertsekas, *Distributed asynchronous computation of fixed points*
+  (§2)][bertsekas1983distributed]
 -/
 
 @[expose] public section
@@ -104,11 +121,15 @@ poses this question without asserting that Assumption A implies convergence.
 Source: D. P. Bertsekas, "Distributed asynchronous computation of fixed points",
 *Mathematical Programming* 27 (1983), 107–120, Section 2, equations (7)–(8) and Assumption A,
 https://web.mit.edu/dimitrib/OldFiles/www/Distr_Comp_Fixed.pdf. -/
-def_wanted totallyAsynchronousIterationModel (I : Type*) (n : ℕ) (owner : I → Fin n)
+def totallyAsynchronousIterationModel (I : Type*) (n : ℕ) (owner : I → Fin n)
     (X : Set (I → EReal)) (f : X → X) :
     {model : Set (Schedule n × TransmissionIntervals n × BufferHistory I n) // ∀ σ τ x,
       (σ, τ, x) ∈ model ↔ IsSchedule n σ ∧ TransmissionsUninterrupted n σ τ ∧
         ComputationRule I n owner X f σ x ∧ TransmissionRule I n owner τ x ∧
-        BuffersConstant I n owner σ τ x ∧ AssumptionA n σ τ}
+        BuffersConstant I n owner σ τ x ∧ AssumptionA n σ τ} :=
+  ⟨{p | IsSchedule n p.1 ∧ TransmissionsUninterrupted n p.1 p.2.1 ∧
+      ComputationRule I n owner X f p.1 p.2.2 ∧ TransmissionRule I n owner p.2.1 p.2.2 ∧
+      BuffersConstant I n owner p.1 p.2.1 p.2.2 ∧ AssumptionA n p.1 p.2.1},
+    fun _ _ _ => Iff.rfl⟩
 
 end Cslib.Distributed.TotallyAsynchronousIteration
