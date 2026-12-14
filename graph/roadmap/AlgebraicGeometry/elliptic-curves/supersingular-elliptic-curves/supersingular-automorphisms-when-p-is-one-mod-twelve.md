@@ -7,7 +7,7 @@ Let $p$ be a prime with $p\equiv1\pmod{12}$ and $\bar{\mathbb{F}}_p$ an algebrai
 ## Depends on
 
 - [Supersingular elliptic curves](is-supersingular.md)
-- [Automorphism groups of elliptic curves](../automorphism-group-of-an-elliptic-curve.md)
+- [Automorphism groups of elliptic curves](../endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md)
 - [Supersingular l-isogeny graphs](../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/supersingular-isogeny-graph.md)
 
 ## Proof depends on

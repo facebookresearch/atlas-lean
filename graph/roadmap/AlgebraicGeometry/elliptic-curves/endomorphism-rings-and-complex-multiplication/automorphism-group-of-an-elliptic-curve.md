@@ -10,15 +10,15 @@ Let $E$ be an elliptic curve over an algebraically closed field $k$, and let $\o
 - $\#\operatorname{Aut}(E)=12$ if $j(E)=0$ and $\operatorname{char}k=3$;
 - $\#\operatorname{Aut}(E)=24$ if $j(E)=0$ and $\operatorname{char}k=2$.
 
-In characteristic $2$ and $3$ the values $0$ and $1728$ of the $j$-invariant coincide. For a prime $p$ and $j$ in the field with $p$ elements, the five cases say $\#\operatorname{Aut}(E)=2\cdot\operatorname{autWeight}(p,j)$, with the [automorphism weight](../../NumberTheory/not-yet-classified/supersingular-jset/aut-weight.md) of the supersingular $j$-invariant pages. When $\operatorname{char}k\ne 2,3$, the curve $y^2=x^3+x$ has $j=1728$ and the extra automorphism $(x,y)\mapsto(-x,iy)$ with $i^2=-1$, and $y^2=x^3+1$ has $j=0$ and the extra automorphism $(x,y)\mapsto(\zeta x,y)$ with $\zeta^3=1\ne\zeta$.
+In characteristic $2$ and $3$ the values $0$ and $1728$ of the $j$-invariant coincide. For a prime $p$ and $j$ in the field with $p$ elements, the five cases say $\#\operatorname{Aut}(E)=2\cdot\operatorname{autWeight}(p,j)$, with the [automorphism weight](../../../NumberTheory/not-yet-classified/supersingular-jset/aut-weight.md) of the supersingular $j$-invariant pages. When $\operatorname{char}k\ne 2,3$, the curve $y^2=x^3+x$ has $j=1728$ and the extra automorphism $(x,y)\mapsto(-x,iy)$ with $i^2=-1$, and $y^2=x^3+1$ has $j=0$ and the extra automorphism $(x,y)\mapsto(\zeta x,y)$ with $\zeta^3=1\ne\zeta$.
 
 ## Depends on
 
-- [Aut Weight](../../NumberTheory/not-yet-classified/supersingular-jset/aut-weight.md)
+- [Aut Weight](../../../NumberTheory/not-yet-classified/supersingular-jset/aut-weight.md)
 
 ## Proof depends on
 
-- [Variable changes give additive equivalences of points](weierstrass-curves/variable-change-add-equiv.md)
+- [Variable changes give additive equivalences of points](../weierstrass-curves/variable-change-add-equiv.md)
 
 ## Expansion
 
