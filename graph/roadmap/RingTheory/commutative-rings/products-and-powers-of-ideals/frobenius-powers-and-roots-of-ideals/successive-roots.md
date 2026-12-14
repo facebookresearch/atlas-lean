@@ -17,13 +17,13 @@ The right side takes the $q$th root first, followed by the $q'$th root.
 
 - [The least ideal defining a Frobenius root](least-root.md): defining containment at both root stages and minimality of the $(qq')$th root.
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
-- Monotonicity of a Frobenius bracket power on ideals, $J\subseteq K\implies J^{[q]}\subseteq K^{[q]}$ for ideals $J,K$ of $R$: a required source step.
+- Monotonicity of a Frobenius bracket power on ideals, $J\subseteq K\implies J^{[q]}\subseteq K^{[q]}$ for ideals $J,K$ of $R$.
 
 ## Expansion
 
-Proof inputs without a page:
+Proof inputs:
 
-- State and prove monotonicity of Frobenius bracket powers on ideals, $J\subseteq K\implies J^{[q]}\subseteq K^{[q]}$, which the proof of Lemma 2.4(5) uses without stating it.
+- State and prove monotonicity of Frobenius bracket powers on ideals, $J\subseteq K\implies J^{[q]}\subseteq K^{[q]}$.
 
 ## Related results
 
