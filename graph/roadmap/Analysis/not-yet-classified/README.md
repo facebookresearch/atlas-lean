@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Idempotent Range](idempotent-range/README.md)
 - [Integer Coefficients](integer-coefficients/README.md)
@@ -346,3 +346,23 @@ Topics added since this subject's fields were last revised.
 - [A strict Fourier bound at nonzero frequencies](norm-fourier-lt-of-pos.md)
 - [A unit-ball sequence in a Hilbert space has a subsequence with convergent inner products](exists-subseq-tendsto-inner.md)
 - [Truncated Hilbert Hormander](truncated-hilbert-hormander/README.md)
+- [Open mapping theorem for Fréchet spaces and its consequences](open-mapping-frechet.md)
+- [Implicit Solution](implicit-solution/README.md)
+- [Rational Cauchy Completeness](rational-cauchy-completeness/README.md)
+- [Implicit function theorem on open product neighbourhoods](exists-unique-implicit-graph.md)
+- [Finite Extremal Limits](finite-extremal-limits/README.md)
+- [Frechet Banach Product](frechet-banach-product/README.md)
+- [Poisson Concentration](poisson-concentration/README.md)
+- [Variation of the argument on a Jordan contour](winding-number-image-eq-zeros-sub-poles.md)
+- [Geometric Triangular Series](geometric-triangular-series/README.md)
+- [Iterated Coordinate Partials](iterated-coordinate-partials/README.md)
+- [Linear Implicit Graph](linear-implicit-graph/README.md)
+- [Finite Schur multiplier factorization](hadamard-contractive-iff-exists-inner.md)
+- [Box Jordan Volume](box-jordan-volume/README.md)
+- [Directional Cluster Graph](directional-cluster-graph/README.md)
+- [Exponential Fiber Counts](exponential-fiber-counts/README.md)
+- [Extremal Limit Sums](extremal-limit-sums/README.md)
+- [Limsup Root Test](limsup-root-test/README.md)
+- [Periodic Range Sampling](periodic-range-sampling/README.md)
+- [Rational Fiber Degree](rational-fiber-degree/README.md)
+- [Uniform Convergence Criteria](uniform-convergence-criteria/README.md)
