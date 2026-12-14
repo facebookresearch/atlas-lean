@@ -42,6 +42,8 @@ into an infinite execution of `B` with the same trace.
 * [N. Lynch and F. Vaandrager, *Forward and backward simulations, Part I: Untimed systems*
   (§3.3, the definition of backward simulations, Lemma 3.15 and Theorem 3.17 with its proof,
   pp. 13–14; Appendix A.2, p. 39, and Lemma A.1, p. 40)][lynch1994forward]
+* [N. Lynch and F. Vaandrager, *Forward and backward simulations, Part I: Untimed systems*,
+  Information and Computation 121 (1995), 214–233 (not read)][lynch1995forwardIC]
 -/
 
 @[expose] public section
