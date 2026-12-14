@@ -1,20 +1,19 @@
 # Cole's paradox: annual and perennial growth rates
 
-Consider breeding once a year, with no mortality at any age, maturity at age $1$ and unlimited lifespan, as in Cole's (1954) analysis. A semelparous annual producing $B$ offspring and then dying has annual growth factor $\lambda = B$. An iteroparous perennial producing $b > 0$ offspring every year from age $1$ on has growth factor given by the discrete Euler–Lotka equation with infinitely many age classes, $\sum_{x \ge 1} b\lambda^{-x} = 1$ (the Leslie-matrix form of the equation has finitely many age classes, and an unlimited lifespan needs the infinite sum); for $\lambda > 1$ the sum is $b/(\lambda - 1)$, so the root is $\lambda = b + 1$. Hence an annual with $B = b + 1$ offspring grows exactly as fast as an immortal perennial with $b$: in Cole's words, changing to the perennial habit is "exactly equivalent to adding one individual to the average litter size" (for example, $b = 3$ offspring a year for ever against one litter of $B = 4$). This is Cole's paradox (Cole 1954).
+In Cole's model of discrete annual breeding with maturity at age one, let an annual have growth factor $B > 0$, and let an immortal perennial producing $b > 0$ offspring per year have growth factor $\lambda > 0$ satisfying the convergent Euler–Lotka series
 
-## Depends on
+$$\sum_{x \ge 1} b\,\lambda^{-x} = 1.$$
 
-- [Discrete Euler–Lotka equation](../../leslie-matrix-model/sum-fertility-mul-survivorship-div-pow-e.md)
+Here $B$, $b$ and $\lambda$ are real numbers; $b$ need not be an integer count of offspring. Then the two intrinsic rates agree, $\ln B = \ln \lambda$, if and only if $B = b + 1$.
 
-## Expansion
+## Remarks
 
-1. The two life histories as Leslie-type models without mortality, and their growth factors.
-2. The geometric series $\sum_{x \ge 1} b\lambda^{-x} = b/(\lambda - 1)$ for $\lambda > 1$, and the root $\lambda = b + 1$.
-3. The equality of growth rates for $B = b + 1$.
-4. The resolution with juvenile survival $c$ and adult survival $p$ (Charnov and Schaffer 1973): the annual grows by $cB$ and the perennial by $cb + p$, so the annual must produce $B = b + p/c$, stated separately.
+[Growth factor of the immortal perennial](../../life-tables/perennial-has-sum-iff.md) states that for $b > 0$ and $\lambda > 0$ the series $\sum_{x \ge 1} b\lambda^{-x}$ sums to $1$ exactly when $\lambda = b + 1$.
+
+The source's claims beyond the statement above. Cole (1954, p. 119), as quoted by Bell (1976, pp. 57–59), says that changing to the perennial habit is "exactly equivalent to adding one individual to the average litter size".
 
 ## Sources
 
-- Original result: L. C. Cole, The population consequences of life history phenomena, Q. Rev. Biol. 29 (1954), 103–137. <https://doi.org/10.1086/400074>
+- Original result: L. C. Cole, The population consequences of life history phenomena, Q. Rev. Biol. 29 (1954), 103–137, pp. 117–118, eqs. (21) and (23). <https://doi.org/10.1086/400074>
 - Original result: E. L. Charnov and W. M. Schaffer, Life-history consequences of natural selection: Cole's result revisited, Am. Nat. 107 (1973), 791–793. <https://doi.org/10.1086/282877>
 - G. Bell, On breeding more than once, Am. Nat. 110 (1976), 57–77, pp. 57–59 (quoting Cole (1954, p. 119) and stating the amendment of Charnov and Schaffer).

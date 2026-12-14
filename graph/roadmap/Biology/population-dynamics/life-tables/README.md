@@ -2,7 +2,6 @@
 
 - [State distribution in a discrete-time multistate life table](multistate-life-table-by-matrix-products.md)
 - [Growth factor of the immortal perennial](perennial-has-sum-iff.md)
-- [Cole's paradox](log-annual-eq-log-perennial-iff.md)
 - [Reproductive Value](reproductive-value.md)
 - [Is Life Table](is-life-table.md)
 - [Finite-endpoint formula for reproductive value](reproductive-value-eq-interval-integral.md)
