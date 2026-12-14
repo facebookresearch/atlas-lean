@@ -42,7 +42,7 @@ end Laws
 
 section Examples
 
--- A one-instruction program whose code word decodes to `jd 0`, at its entry, with every word zero.
+/-- A state of a one-instruction program, at its entry, with every word zero. -/
 def loopState : State 1 where
   code := fun _ => 0
   data := fun _ => 0
