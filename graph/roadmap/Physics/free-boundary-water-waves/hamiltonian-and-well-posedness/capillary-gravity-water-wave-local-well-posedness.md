@@ -38,7 +38,7 @@ A complete expansion breaks this theorem into: (1) paralinearization of the nonl
 3. Expand Section 5, Proposition 5.2 as the uniform a priori estimate $M(T)\le C(M_0)+TC(M(T))$, with $0<\varepsilon<1$ and $0<T\le1$, after stating the approximate system (5.5) of the version read. Close its energy-estimate proof dependencies.
 4. Expand the five-step existence programme in Section 6: ODE local solvability of the approximate systems, uniform bounds, the weaker-space Cauchy property of Lemma 6.3, identification of the limit, and continuity in the target Sobolev space. State Lemma 6.3 with its threshold $s'<s-3/2$, and state the result of D. Lannes, *Well-posedness of the water-waves equations*, J. Amer. Math. Soc. 18 (2005), 605–654 that this step uses. Complete the [uniqueness result](unit-surface-tension-water-wave-uniqueness.md), including the difference estimates of Lemma 6.4.
 
-Needed for the statement above: justify its passage from the source normalization $\kappa=1$ to arbitrary $\sigma>0$; reconcile its open strip in $\Omega(0)$ with the source's closed strip in $\Omega_2$ and connectedness assumptions; and establish its scalar reduction, symbol convention, and asserted explanation of the absence of a Rayleigh–Taylor sign requirement.
+Justify, for the statement above, its passage from the source normalization $\kappa=1$ to arbitrary $\sigma>0$; reconcile its open strip in $\Omega(0)$ with the source's closed strip in $\Omega_2$ and connectedness assumptions; and establish its scalar reduction, symbol convention, and asserted explanation of the absence of a Rayleigh–Taylor sign requirement.
 
 ## Sources
 
