@@ -17,11 +17,13 @@ import Mathlib.Tactic.NormNum
 * The stationary-density predicate unfolds to its specification.
 * A stationary density is nonnegative and integrates to one; in particular the zero function is
   no stationary density.
+* With `δ = 1/2`, `a₀ = 0`, `b₀ = 1` and `x₀ = 0`, the roots of `Γ` are `1` and `-1`, and the
+  double exponential theorem makes the Laplace density `e^{-|x|} / 2` a stationary density.
 -/
 
 @[expose] public section
 
-open MeasureTheory WantedExt.Economics.LogWealthWanted
+open MeasureTheory Real WantedExt.Economics.LogWealthWanted
 
 namespace DomainsTest.Economics.Inequality.LogWealth
 
@@ -59,5 +61,25 @@ example (δ a₀ b₀ x₀ : ℝ) (hδ : 0 < δ) (hb₀ : 0 < b₀) :
   intro h
   have := (nonneg_and_integral_eq_one h).2
   simp at this
+
+-- The Laplace density is the stationary density for `δ = 1/2`, `a₀ = 0`, `b₀ = 1` and `x₀ = 0`.
+example : (stationary_density (1 / 2) 0 1 0 (by norm_num) one_pos).1 fun x => exp (-|x|) / 2 := by
+  obtain ⟨φ₁, φ₂, h₁, h₂, -, -, hroots, -, hiff⟩ :=
+    Domains.Economics.LogWealth.exists_roots_and_stationary_density_iff (1 / 2) 0 1 0 (by norm_num)
+      one_pos
+  have e₁ : φ₁ = 1 := by
+    rcases hroots 1 (by norm_num [gamma]) with h | h <;> linarith
+  have e₂ : φ₂ = -1 := by
+    rcases hroots (-1) (by norm_num [gamma]) with h | h <;> linarith
+  subst e₁ e₂
+  rw [hiff]
+  funext x
+  split_ifs with hx
+  · rw [abs_of_nonpos hx]
+    norm_num
+    ring_nf
+  · rw [abs_of_pos (not_le.mp hx)]
+    norm_num
+    ring_nf
 
 end DomainsTest.Economics.Inequality.LogWealth
