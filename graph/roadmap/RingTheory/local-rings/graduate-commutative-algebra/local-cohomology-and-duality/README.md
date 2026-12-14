@@ -9,6 +9,8 @@ $\operatorname{Ext}$ into the dualizing complex.
 
 - [Local cohomology of a module](local-cohomology.md)
 - [Depth is the first nonvanishing local cohomology](depth-via-local-cohomology.md)
+- [Local cohomology and cohomology with support over a Noetherian ring](local-cohomology-support-comparison.md)
+- [Grothendieck's vanishing theorem for sheaf cohomology](grothendieck-vanishing-sheaf-cohomology.md)
 - [Grothendieck's vanishing theorem](grothendieck-vanishing.md)
 - [Top local cohomology of a Noetherian local ring is nonzero](top-local-cohomology-nonvanishing.md)
 - [Injective hull of a module](injective-hull.md)

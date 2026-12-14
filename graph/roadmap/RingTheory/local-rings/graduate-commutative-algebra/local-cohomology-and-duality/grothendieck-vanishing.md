@@ -10,14 +10,34 @@ Noetherian ring is $H^i_I$ by Stacks Lemma 47.10.1.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings. It also links, under Proof depends on, the results its proof uses that have no page of their own: Grothendieck's vanishing theorem for sheaf cohomology on a Noetherian topological space (Stacks Proposition 20.20.7); the identification of $H^i_I$ with cohomology with support in $V(I)$ over a Noetherian ring (Stacks Lemma 47.10.1).
+Establish the steps in the proof of Stacks Lemma 51.4.7 concerning localization of
+cohomological dimension, comparison with cohomology on the open complement, the
+identification of the [support](../../../modules/module-support.md) of a
+[finitely generated module](../../../modules/finitely-generated-module.md) with the
+spectrum of the quotient by its annihilator, and invariance of cohomology with support
+under restriction of scalars.
+
+Complete the proof steps specified for
+[Grothendieck's vanishing theorem for sheaf cohomology](grothendieck-vanishing-sheaf-cohomology.md)
+and [local cohomology and cohomology with support over a Noetherian ring](local-cohomology-support-comparison.md),
+including the induction on dimension, the cited sheaf-cohomology results, and the formal
+argument omitted in Stacks Lemma 47.10.1.
 
 ## Depends on
 
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Local cohomology of a module](local-cohomology.md)
 - [Support of a module](../../../modules/module-support.md)
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
+
+## Proof depends on
+
+- [Grothendieck's vanishing theorem for sheaf cohomology](grothendieck-vanishing-sheaf-cohomology.md)
+- [Local cohomology and cohomology with support over a Noetherian ring](local-cohomology-support-comparison.md)
+- Localization of cohomological dimension and its comparison with cohomology on the open complement (Local Cohomology, proof of Stacks Lemma 51.4.7).
+- Identification of the support of a finite module with the spectrum of the quotient by its annihilator (Algebra, cited in the proof of Stacks Lemma 51.4.7).
+- Invariance of cohomology with support under restriction of scalars (Dualizing Complexes, cited in the proof of Stacks Lemma 51.4.7).
 
 ## Sources
 
