@@ -148,8 +148,13 @@ private theorem liftCochain_zero (n : ℤ)
   intro j
   change (liftCochain A T n s 0).v p q hpq ≫ (limit.π T j).f q =
     (0 : Cochain A (limit T) n).v p q hpq ≫ (limit.π T j).f q
-  simpa only [liftCochain_v_π, map_zero, Cochain.zero_v, zero_comp] using
-    (Cochain.zero_v (F := A) (G := T.obj j) (n := n) p q hpq)
+  rw [liftCochain_v_π]
+  have hz : (s.π.app j).hom (0 : s.pt) = (0 : Cochain A (T.obj j) n) :=
+    (s.π.app j).hom.map_zero
+  rw [hz]
+  change (0 : A.X p ⟶ (T.obj j).X q) =
+    (0 : A.X p ⟶ (limit T).X q) ≫ (limit.π T j).f q
+  exact (Category.zero_comp _).symm
 
 private theorem liftCochain_add (n : ℤ)
     (s : Cone ((T ⋙ functorRight A) ⋙ HomologicalComplex.eval AddCommGrpCat.{v} (.up ℤ) n))
@@ -161,10 +166,14 @@ private theorem liftCochain_add (n : ℤ)
   intro j
   change (liftCochain A T n s (x + y)).v p q hpq ≫ (limit.π T j).f q =
     (liftCochain A T n s x + liftCochain A T n s y).v p q hpq ≫ (limit.π T j).f q
-  simpa only [Cochain.add_v, Preadditive.add_comp, liftCochain_v_π, map_add] using
-    (Cochain.add_v (F := A) (G := T.obj j) (n := n)
-      (show Cochain A (T.obj j) n from (s.π.app j).hom x)
-      (show Cochain A (T.obj j) n from (s.π.app j).hom y) p q hpq)
+  rw [Cochain.add_v, Preadditive.add_comp,
+    liftCochain_v_π, liftCochain_v_π, liftCochain_v_π]
+  have ha : (s.π.app j).hom (x + y) =
+      (show Cochain A (T.obj j) n from (s.π.app j).hom x) +
+        (show Cochain A (T.obj j) n from (s.π.app j).hom y) :=
+    (s.π.app j).hom.map_add x y
+  rw [ha]
+  rfl
 
 private def liftDegree (n : ℤ)
     (s : Cone ((T ⋙ functorRight A) ⋙ HomologicalComplex.eval AddCommGrpCat.{v} (.up ℤ) n)) :
