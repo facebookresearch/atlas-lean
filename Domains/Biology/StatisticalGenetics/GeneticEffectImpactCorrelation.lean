@@ -16,11 +16,12 @@ public import Mathlib.Analysis.Real.Sqrt
 
 For $M$ SNPs shared by two populations, with allele frequencies $f_{p i} \in [0, 1]$ and
 per-allele effects $\beta_{p i}$ in population $p \in \{1, 2\}$, `geneticCorrelations` gives
-genotype standard deviations $\sigma_{p i} \ge 0$ with $\sigma_{p i}^2 = 2 f_{p i} (1 - f_{p i})$,
-the heritabilities $h_p^2 = \sum_i \sigma_{p i}^2 \beta_{p i}^2$, the genetic-effect correlation of
-$\beta_1$ and $\beta_2$, and the genetic-impact correlation of $\sigma_1 \beta_1$ and
-$\sigma_2 \beta_2$. Both correlations are `snpCorrelation`, the Pearson correlation of two
-vectors with the SNPs sampled uniformly.
+the genotype standard deviations under Hardy–Weinberg equilibrium, $\sigma_{p i} \ge 0$ with
+$\sigma_{p i}^2 = 2 f_{p i} (1 - f_{p i})$, the heritabilities
+$h_p^2 = \sum_i \sigma_{p i}^2 \beta_{p i}^2$, the genetic-effect correlation of $\beta_1$ and
+$\beta_2$, and the genetic-impact correlation of $\sigma_1 \beta_1$ and $\sigma_2 \beta_2$. Both
+correlations are `snpCorrelation`, the Pearson correlation of two vectors with the SNPs sampled
+uniformly, read as $0$ when either vector is constant, as every vector is when $M \le 1$.
 
 ## Implementation notes
 
