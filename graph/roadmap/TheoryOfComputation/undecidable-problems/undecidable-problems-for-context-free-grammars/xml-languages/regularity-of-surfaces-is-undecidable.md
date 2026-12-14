@@ -2,19 +2,20 @@
 
 No algorithm decides, for a context-free language of Dyck primes, whether all its surfaces are regular.
 
-An input is a pair $(A, G)$ of a nonempty finite set $A = \{a_1, \dots, a_k\}$ of opening tags, with closing tags $\bar A$, and a [context-free grammar](../../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md) $G$ over $A \cup \bar A$ whose language $L(G)$ is contained in the set $D_A$ of [Dyck primes](dyck-primes.md) over $A$; pairs of a finite set of tags and a context-free grammar are identified with natural numbers through a computable coding.
+An input is a pair $(A, G)$ of a nonempty finite set $A$ of opening tags, with closing tags $\bar A$, and a [context-free grammar](../../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md) $G$ over $A \cup \bar A$ whose language $L(G)$ is contained in the set $D_A$ of [Dyck primes](dyck-primes.md) over $A$; pairs of a finite set of tags and a context-free grammar are identified with natural numbers through a computable coding.
 
-**Theorem (Berstel and Boasson).** No predicate on pairs $(A, G)$ that is [decidable](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md) holds, at every input $(A, G)$, exactly when every [surface](surfaces.md) $S_a(L(G))$, $a \in A$, is a regular language.
+**Theorem (Berstel and Boasson).** No [decidable](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md) predicate $P$ on such pairs satisfies, for every input $(A, G)$: $P(A, G)$ holds if and only if the [surface](surfaces.md) $S_a(L(G))$ is a regular language for every $a \in A$.
 
 ## Remarks
 
-The source states: "Corollary 5.4 Given a context-free subset of the Dyck set, it is undecidable whether its surfaces are regular." (Section 5, p. 15), and calls $D_A$ "the set of Dyck primes over A" (Section 3, p. 6).
+The source states: "Corollary 5.4 Given a context-free subset of the Dyck set, it is undecidable whether its surfaces are regular." (Section 5, p. 15). The page restricts the inputs to grammars with $L(G) \subseteq D_A$ because the source's construction yields languages contained in $D_c \subseteq D_A$, so the proof gives undecidability whichever set "the Dyck set" denotes; the source calls $D_A$ "the set of Dyck primes over A" (Section 3, p. 6).
 
 ## Depends on
 
 - [Context-free languages](../../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 - [Dyck primes](dyck-primes.md)
 - [Surfaces of a language over a set of tags](surfaces.md)
+- [Kleene's theorem](../../../automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regular-iff-exists-regex.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
