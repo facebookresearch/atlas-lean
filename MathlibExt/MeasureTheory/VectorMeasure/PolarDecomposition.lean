@@ -41,10 +41,8 @@ variable {X : Type*} [MeasurableSpace X]
  function formed from the Radon–Nikodym derivatives of its real and imaginary parts: integrating
  that function on each measurable set gives the value of $c$ there.
 
-Source: proved here. The identification of this density with the complex function built from
-Mathlib's Radon–Nikodym derivatives `rnDeriv` of the real and imaginary parts is derived here.
-See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, result 9.36,
-p. 272 (open-access PDF dated 12 June 2026). -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, result 9.36,
+p. 272. The statement is proved here. -/
 theorem ComplexMeasure.withDensityᵥ_rnDeriv_eq (c : ComplexMeasure X) (μ : Measure X)
     [SigmaFinite μ] (hc : c ≪ᵥ μ.toENNRealVectorMeasure) : μ.withDensityᵥ (c.rnDeriv μ) = c := by
   have hr : c.re ≪ᵥ μ.toENNRealVectorMeasure := fun {_} hs ↦ congrArg Complex.re (hc hs)
@@ -86,8 +84,8 @@ private theorem exists_unit_density {E : Type*} [NormedAddCommGroup E] [NormedSp
  measure $s$ has a measurable real density $h$ with respect to its total variation:
  $s(A)=\int_A h\,d|s|$ for each measurable $A$, and $|h(x)|=1$ at every point.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-§9B, result 9.41(a), p. 274 (open-access PDF dated 12 June 2026). -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, result 9.41(a),
+p. 274. The statement is proved here. -/
 theorem SignedMeasure.exists_sign_density_variation (s : SignedMeasure X) :
     ∃ h : X → ℝ, Measurable h ∧ (∀ x, |h x| = 1) ∧ s.variation.withDensityᵥ h = s := by
   let : IsFiniteMeasure s.variation := s.isFiniteMeasure_variation
@@ -99,8 +97,8 @@ theorem SignedMeasure.exists_sign_density_variation (s : SignedMeasure X) :
  $c(A)=\int_A h\,d|c|$ for each measurable $A$. The values $h(x)$ lie on the unit circle
  for every $x$, including on exceptional null sets.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-§9B, result 9.41(b), p. 274 (open-access PDF dated 12 June 2026). -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, result 9.41(b),
+p. 274. The statement is proved here. -/
 theorem ComplexMeasure.exists_unit_density_variation (c : ComplexMeasure X) :
     ∃ h : X → ℂ, Measurable h ∧ (∀ x, ‖h x‖ = 1) ∧ c.variation.withDensityᵥ h = c := by
   let : IsFiniteMeasure c.variation := c.isFiniteMeasure_variation
