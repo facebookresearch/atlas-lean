@@ -25,11 +25,13 @@ By contrast, the universal fragment of $T[F]$ is decidable for every sufficientl
 
 ## Proof depends on
 
+- [Diophantine solvability reduces to the combined theory of the reals](diophantine-solvability-reduces-to-combined-real-theory.md)
+- [The additive and multiplicative theory of the reals translates into its constant form](combined-real-theory-translates-into-constant-form.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 
-## Expansion
+## Proof sketch
 
-For countable $F$, the proof builds models of $T[F]^*$ on a countable non-Archimedean real closed field $\mathcal R$ extending $F$ (Section 9). Each model keeps the $0$, $1$, $+$ and $<$ of $\mathcal R$ and multiplies by $x \times^* y = h^{-1}(h(x)h(y))$, for an order-preserving bijection $h$ of its domain with $h(0) = 0$, $h(1) = 1$ and $h(ax) = a \cdot h(x)$ for $a \in F$. Lemma 11.1 takes $\mu, \kappa, \lambda$ with $n < \mu$, $\mu^n < \kappa$ and $\kappa^n < \lambda$ for every $n \in \mathbb N$. For a model $M$ with elements $\mu, \kappa, \lambda$, property $(\ast)$ says that the set of $x$ with $1 \le x \le \mu$ and $(\kappa + x)(\lambda + x) = \kappa\lambda + \kappa x + \lambda x + x^2$ contains $1$ and is closed under $x \mapsto x + 1$ (property $(\ast)$ of the source); property $(\ast\ast)$ says that this set is exactly the positive integers of $M$. Theorem 11.7 builds a model with property $(\ast\ast)$, so a Diophantine equation $D$ is solvable in positive integers iff in every model with property $(\ast)$ it is solvable over that set (Corollary 11.8). This statement is expressible as a $\forall\forall\forall\exists^*$ sentence of the language $0, 1, +, \times, <$, which reduces solvability of Diophantine equations over the positive integers, an r.e.-complete problem by the Davis–Putnam–Robinson–Matiyasevich theorem, to provability in $T[F]^*$ and, via the translations of Lemmas 4.1 and 4.2, in $T[F]$.
+Property $(\ast)$ of $\langle M, \mu, \kappa, \lambda\rangle$ is expressed by a formula $\varphi(\mu, \kappa, \lambda)$ in $0, 1, +, \times, <$, so the condition of the corollary on Diophantine equations becomes a $\forall\forall\forall\exists^*$ sentence provable in $T[F]^*$ exactly when the equation is solvable in positive integers. Solvability of Diophantine equations in positive integers is r.e.-complete by the DPRM theorem, and the translations between $T[F]$ and $T[F]^*$ carry the reduction to $T[F]$ (Theorem 11.9 of the source). The models of Section 9 of the source are built for a countable subfield $F$.
 
 ## Sources
 
