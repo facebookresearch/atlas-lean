@@ -165,9 +165,10 @@ def nonlinearRHS {n N : ℕ} (L : Fin n → ℝ) (K : Space n → ℝ)
           (EuclideanSpace.single h 1)) x (EuclideanSpace.single h 1)
 
 /-- For $N$ species with diffusion rates $D_i$, interaction coefficients $\gamma_{ij}$, a kernel $K$
-and constant densities $\rho = (\rho_1, \ldots, \rho_N)$, the linear operator sending complex-valued
+and constant densities $\rho = (\rho_1, \ldots, \rho_N)$, the map sending complex-valued
 $v = (v_1, \ldots, v_N)$ to $D_i \Delta v_i + \rho_i \sum_j \gamma_{ij} \Delta (K * v_j)$ in each
-component $i$, where $K * v_j$ is the convolution over one period box. -/
+component $i$, where $K * v_j$ is the convolution over the period box
+$[0, L_1] \times \cdots \times [0, L_n]$ with side lengths $L = (L_1, \ldots, L_n)$. -/
 def linearizedRHS {n N : ℕ} (L : Fin n → ℝ) (K : Space n → ℝ)
     (D ρ : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ)
     (v : Space n → Fin N → ℂ) (x : Space n) (i : Fin N) : ℂ :=
