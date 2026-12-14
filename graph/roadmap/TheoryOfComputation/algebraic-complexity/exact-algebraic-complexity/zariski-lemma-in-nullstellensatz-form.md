@@ -10,7 +10,7 @@ None.
 
 ## Proof depends on
 
-None.
+- [Maximal ideals of a polynomial ring over an algebraically closed field](../../../RingTheory/ideals-and-constructions/hilbert-s-nullstellensatz/maximal-ideals-of-polynomial-ring-over-alg-closed-field.md)
 
 ## Sources
 

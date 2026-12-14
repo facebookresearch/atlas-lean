@@ -1,6 +1,6 @@
 # Every field is in the flat case or in the contracting case
 
-Let $K$ be a field. Following the source, $K$ is in the *flat case* if all finite subsets of all Euclidean spaces, with their metrics, are prices over $K$, and in the *contracting case* if there are an integer $\mu\ge2$ and a real $s$ with $1\le s$ and $s^2<\mu$ such that $D(\mu)\le s\,D(1)$ for all prices over $K$ on $\mathrm{Mat}_\mu(\mathbb F_2)$, where $D(r)^2$ is the mean of $|a,a+W|^2$ over all matrices $a$ and all matrices $W$ of rank $r$.
+Let $K$ be a field. Following the source, $K$ is in the *flat case* if all finite subsets of all Euclidean spaces, with their metrics, are prices over $K$, and in the *contracting case* if there are an integer $\mu\ge2$ and a real $t$ with $1\le t$ and $t^2<\mu$ such that $D_w(\mu)\le t\,D_w(1)$ for every price $w$ over $K$ on $\mathrm{Mat}_\mu(\mathbb F_2)$ (the $\mu\times\mu$ matrices over $\mathbb F_2$), where $D_w(r)^2$ is the mean of $w(a,a+W)^2$ over all matrices $a$ and all matrices $W$ of rank $r$.
 
 **Theorem.** For every field $K$, one of the two cases occurs: $K$ is in the flat case or in the contracting case.
 

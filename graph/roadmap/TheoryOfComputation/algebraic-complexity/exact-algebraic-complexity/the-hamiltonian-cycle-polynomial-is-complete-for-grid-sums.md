@@ -1,10 +1,10 @@
 # The Hamiltonian cycle polynomial is complete for grid sums
 
-Let $N$, $V$ and $K$ be finite sets, let $v:N\to V$ and $w:N\to K$ be surjections, let $R$ be a commutative ring, and let $W_n(x,r)\in R$ for $n\in N$ and $x,r\in\{0,1\}$. The *grid sum* is
+Let $N$, $V$ and $Q$ be finite sets, let $v:N\to V$ and $w:N\to Q$ be surjections, let $R$ be a commutative ring, and let $W_n(x,r)\in R$ for $n\in N$ and $x,r\in\{0,1\}$. The *grid sum* is
 
-$$\sum_{x:V\to\{0,1\}}\ \sum_{r:K\to\{0,1\}}\ \prod_{n\in N} W_n\bigl(x(v(n)),\,r(w(n))\bigr)$$
+$$\sum_{x:V\to\{0,1\}}\ \sum_{r:Q\to\{0,1\}}\ \prod_{n\in N} W_n\bigl(x(v(n)),\,r(w(n))\bigr)$$
 
-For a square matrix $M=(M_{ij})$ indexed by a finite set $A$, write $\mathrm{HC}(M)=\sum_\sigma\prod_{a\in A}M_{a,\sigma(a)}$, summing over the permutations $\sigma$ of $A$ that are a single cycle through all points of $A$.
+For a square matrix $M=(M_{ij})$ indexed by a finite set $A$, write $\mathrm{HC}(M)=\sum_\sigma\prod_{a\in A}M_{a,\sigma(a)}$, summing over the permutations $\sigma$ of $A$ that are a single cycle through all points of $A$. Here, as in the Lean statement, the identity permutation of a set with at most one point counts as a single cycle through all its points, so that $\mathrm{HC}$ of the $0\times0$ matrix is $1$ and $\mathrm{HC}$ of a $1\times1$ matrix is its single entry.
 
 **Proposition.** For every $S\ge 40\,|N|$ there is an $S\times S$ matrix $M$ over $R$, indexed by $\{0,\dots,S-1\}$, such that every entry of $M$ is $0$, $1$ or one of the values $W_n(x,r)$, and $\mathrm{HC}(M)$ is the grid sum.
 
