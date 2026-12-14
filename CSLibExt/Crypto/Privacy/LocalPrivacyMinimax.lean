@@ -10,8 +10,7 @@ module
 
 public import CSLibExt.Crypto.Privacy.Basic
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-public import Mathlib.Probability.Kernel.Composition.Comp
-public import Mathlib.Probability.Kernel.Composition.Prod
+public import Mathlib.Probability.Kernel.Composition.MeasureComp
 
 set_option autoImplicit false
 
@@ -34,8 +33,8 @@ sample and are `(ε, δ)`-differentially private for samples that differ in one 
 * `IsSequentialLDPChannel ε Q`: `Q` is a sequentially interactive `ε`-locally differentially
   private channel.
 * `IsNonInteractive Q`: no kernel of `Q` depends on the earlier releases.
-* `transcriptLaw Q P`: the law of the transcript `(Z_0, …, Z_{n-1})` when each raw datum is drawn
-  from `P`.
+* `transcriptLaw Q P`: the law of the transcript `(Z_0, …, Z_{n-1})` when the raw sample has the
+  product law `P^n`.
 * `ldpMinimaxRisk`, `nonInteractiveLDPMinimaxRisk`: the locally private minimax risks, over all
   sequentially interactive and over the non-interactive channels.
 * `centralDPMinimaxRisk`: the central `(ε, δ)`-differentially private minimax risk.
@@ -47,13 +46,11 @@ sample and are `(ε, δ)`-differentially private for samples that differ in one 
   the history of respondent `i` is a tuple `(j : Fin i) → Z j`.
 * The `ε`-local differential privacy of one kernel is `DifferentiallyPrivate` with every two
   inputs neighbours and `δ = 0`.
-* `transcriptLaw` composes, for `i = 0, …, n - 1` in turn, the kernels
-  `z ↦ ∫ Q_i(· | x, z) dP(x)` (`mixtureKernel`), starting from the point mass at the empty
-  transcript (`transcriptLawPrefix`). For Markov kernels it is a probability measure
-  (`isProbabilityMeasure_transcriptLaw`). The proof of Corollary 3 of Duchi, Jordan and
-  Wainwright uses these kernels, the law of `Z_i` given the earlier releases and marginal over
-  `X_i`; their marginal law of the private sample, their (13), integrates the joint channel
-  against the law of the raw sample.
+* `transcriptLaw Q P` integrates against the product law `P^n` of the raw sample the law of the
+  transcript given the raw sample (`jointChannel`), built by composing for `i = 0, …, n - 1` in
+  turn the kernels `Q_i(· | x_i, z_0, …, z_{i-1})`, starting from the point mass at the empty
+  transcript (`jointChannelPrefix`). For Markov kernels it is a probability measure
+  (`isProbabilityMeasure_transcriptLaw`).
 * The locally private risks take the infimum over the output spaces, types of the universe of
   the sample space, as well as over the channels and the estimators.
 * Losses are `Φ (ρ t θ)` for arbitrary functions `ρ : Θ → Θ → ℝ≥0` and `Φ : ℝ≥0 → ℝ≥0`, and
@@ -125,13 +122,6 @@ $Z_i$ depends only on $X_i$, through $Q_i(\cdot \mid X_i = x_i)$. -/
 def IsNonInteractive (Q : (i : Fin n) → Kernel (𝒳 × ((j : Fin i) → Z j)) (Z i)) : Prop :=
   ∀ (i : Fin n) (x : 𝒳) (z z' : (j : Fin i) → Z j), Q i (x, z) = Q i (x, z')
 
--- The law of the release of respondent `i` given the earlier releases `z`, when the raw datum is
--- drawn from `P`: `z ↦ ∫ Q_i(· | x, z) dP(x)`.
-@[nolint docBlame]
-noncomputable def mixtureKernel (Q : (i : Fin n) → Kernel (𝒳 × ((j : Fin i) → Z j)) (Z i))
-    (P : ProbabilityMeasure 𝒳) (i : Fin n) : Kernel ((j : Fin i) → Z j) (Z i) :=
-  Q i ∘ₖ (Kernel.const _ (P : Measure 𝒳) ×ₖ Kernel.id)
-
 -- Appending a last release to a transcript.
 theorem measurable_snoc_pair {k : ℕ} :
     Measurable fun p : ((j : Fin k) → Z j) × Z k ↦
@@ -143,64 +133,71 @@ theorem measurable_snoc_pair {k : ℕ} :
   · simp only [Fin.snoc_castSucc]
     exact (measurable_pi_apply j).comp measurable_fst
 
--- The law of the first `k` releases.
+-- The law of the first `k` releases given the raw sample `x`: respondent `k` releases a draw from
+-- `Q_k(· | x_k, z_0, …, z_{k-1})`.
 @[nolint docBlame]
-noncomputable def transcriptLawPrefix (Q : (i : Fin n) → Kernel (𝒳 × ((j : Fin i) → Z j)) (Z i))
-    (P : ProbabilityMeasure 𝒳) : (k : ℕ) → k ≤ n → Measure ((j : Fin k) → Z j)
-  | 0, _ => Measure.dirac fun j ↦ Fin.elim0 j
+noncomputable def jointChannelPrefix (Q : (i : Fin n) → Kernel (𝒳 × ((j : Fin i) → Z j)) (Z i)) :
+    (k : ℕ) → k ≤ n → Kernel (Fin n → 𝒳) ((j : Fin k) → Z j)
+  | 0, _ => Kernel.const _ (Measure.dirac fun j ↦ Fin.elim0 j)
   | k + 1, hk =>
-    (transcriptLawPrefix Q P k (Nat.le_of_succ_le hk) ⊗ₘ mixtureKernel Q P ⟨k, hk⟩).map
+    (jointChannelPrefix Q k (Nat.le_of_succ_le hk) ⊗ₖ
+        (Q ⟨k, hk⟩).comap (fun p : (Fin n → 𝒳) × ((j : Fin k) → Z j) ↦ (p.1 ⟨k, hk⟩, p.2))
+          (((measurable_pi_apply _).comp measurable_fst).prodMk measurable_snd)).map
       fun p ↦ Fin.snoc (α := fun j : Fin (k + 1) ↦ Z j) p.1 p.2
+
+-- The law of the transcript given the raw sample.
+@[nolint docBlame]
+noncomputable def jointChannel (Q : (i : Fin n) → Kernel (𝒳 × ((j : Fin i) → Z j)) (Z i)) :
+    Kernel (Fin n → 𝒳) ((i : Fin n) → Z i) :=
+  jointChannelPrefix Q n le_rfl
 
 /-- **Law of the private transcript.** Let $\mathcal{X}$ be a measurable space, $P$ a probability
 measure on it, $n$ a number of respondents, $\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$ measurable
 spaces (`Z 0, …, Z (n - 1)`) and $Q = (Q_i)_{i < n}$ a family of kernels, $Q_i$ from
-$\mathcal{X} \times \mathcal{Z}_0 \times \dots \times \mathcal{Z}_{i-1}$ to $\mathcal{Z}_i$. The
-law of the transcript $M_Q^n(P)$ is the measure $M^n$ on
-$\mathcal{Z}_0 \times \dots \times \mathcal{Z}_{n-1}$ built for $i = 0, \dots, n-1$ in turn:
-$M^0$ is the point mass at the empty transcript, and $M^{i+1}$ is the composition-product of
-$M^i$ with the kernel
+$\mathcal{X} \times \mathcal{Z}_0 \times \dots \times \mathcal{Z}_{i-1}$ to $\mathcal{Z}_i$. For a
+raw sample $x = (x_0, \dots, x_{n-1}) \in \mathcal{X}^n$, let $Q^n(\cdot \mid x) = K^n(x)$, where
+the measures $K^i(x)$ on $\mathcal{Z}_0 \times \dots \times \mathcal{Z}_{i-1}$ are built for
+$i = 0, \dots, n-1$ in turn: $K^0(x)$ is the point mass at the empty transcript, and $K^{i+1}(x)$
+is the composition-product of $K^i(x)$ with the kernel $z_{<i} \mapsto Q_i(\cdot \mid x_i, z_{<i})$,
+read on $\mathcal{Z}_0 \times \dots \times \mathcal{Z}_i$: the law of $(z_{<i}, Z_i)$ when $z_{<i}$
+has law $K^i(x)$ and $Z_i$ law $Q_i(\cdot \mid x_i, z_{<i})$, the composition-product being zero
+when a kernel is not s-finite. The law of the transcript is the measure
+$M_Q^n(P)$ on $\mathcal{Z}_0 \times \dots \times \mathcal{Z}_{n-1}$ with
 
-$$z_{<i} \mapsto \int_{\mathcal{X}} Q_i(\cdot \mid x, z_{<i})\, dP(x)$$
+$$M_Q^n(P)(S) = \int_{\mathcal{X}^n} Q^n(S \mid x)\, dP^n(x)$$
 
-from $\mathcal{Z}_0 \times \dots \times \mathcal{Z}_{i-1}$ to $\mathcal{Z}_i$, read on
-$\mathcal{Z}_0 \times \dots \times \mathcal{Z}_i$, the composition-product being the zero
-measure when this kernel is not s-finite. For Markov kernels $Q_i$, $M^{i+1}$ is the law of
-$(Z_0, \dots, Z_i)$ when $(Z_0, \dots, Z_{i-1})$ has law $M^i$, the raw datum $X_i$ is drawn
-from $P$ independently of it, and $Z_i$ from $Q_i(\cdot \mid X_i, Z_0, \dots, Z_{i-1})$.
+for every measurable $S$, where $P^n$ is the product of $n$ copies of $P$: the law of
+$(Z_0, \dots, Z_{n-1})$ when the raw sample has law $P^n$.
 
-Source: introduced here, for the law of the private sample under $P$ and $Q$ of
+Source: introduced here, for the law of the private sample of
 [J. C. Duchi, M. I. Jordan and M. J. Wainwright, *Minimax optimal procedures for locally private
 estimation* (§2.3, (5) and (6); §3.3, (13))][duchi2017minimax], which (13) writes as the
 integral of the joint channel $Q^n(S \mid x_1, \dots, x_n)$ against a product law of the raw
-sample; the proof of their Corollary 3 (Appendix A.2) uses the law of $Z_i$ given
-$Z_1, \dots, Z_{i-1}$, marginal over $X_i$. -/
+sample, there with one output space for all respondents. -/
 noncomputable def transcriptLaw (Q : (i : Fin n) → Kernel (𝒳 × ((j : Fin i) → Z j)) (Z i))
     (P : ProbabilityMeasure 𝒳) : Measure ((i : Fin n) → Z i) :=
-  transcriptLawPrefix Q P n le_rfl
+  jointChannel Q ∘ₘ Measure.pi fun _ ↦ (P : Measure 𝒳)
 
--- For Markov kernels, every prefix law is a probability measure.
-theorem isProbabilityMeasure_transcriptLawPrefix
-    {Q : (i : Fin n) → Kernel (𝒳 × ((j : Fin i) → Z j)) (Z i)} (hQ : ∀ i, IsMarkovKernel (Q i))
-    (P : ProbabilityMeasure 𝒳) :
-    ∀ (k : ℕ) (hk : k ≤ n), IsProbabilityMeasure (transcriptLawPrefix Q P k hk)
+-- For Markov kernels, the law of the first `k` releases given the raw sample is a Markov kernel.
+theorem isMarkovKernel_jointChannelPrefix
+    {Q : (i : Fin n) → Kernel (𝒳 × ((j : Fin i) → Z j)) (Z i)} (hQ : ∀ i, IsMarkovKernel (Q i)) :
+    ∀ (k : ℕ) (hk : k ≤ n), IsMarkovKernel (jointChannelPrefix Q k hk)
   | 0, _ => by
-    rw [transcriptLawPrefix]
+    rw [jointChannelPrefix]
     infer_instance
   | k + 1, hk => by
-    have := isProbabilityMeasure_transcriptLawPrefix hQ P k (Nat.le_of_succ_le hk)
+    have := isMarkovKernel_jointChannelPrefix hQ k (Nat.le_of_succ_le hk)
     have := hQ ⟨k, hk⟩
-    have : IsMarkovKernel (mixtureKernel Q P ⟨k, hk⟩) := by
-      rw [mixtureKernel]
-      infer_instance
-    rw [transcriptLawPrefix]
-    infer_instance
+    rw [jointChannelPrefix]
+    exact Kernel.IsMarkovKernel.map _ measurable_snoc_pair
 
 -- For Markov kernels, the law of the transcript is a probability measure.
 theorem isProbabilityMeasure_transcriptLaw
     {Q : (i : Fin n) → Kernel (𝒳 × ((j : Fin i) → Z j)) (Z i)} (hQ : ∀ i, IsMarkovKernel (Q i))
-    (P : ProbabilityMeasure 𝒳) : IsProbabilityMeasure (transcriptLaw Q P) :=
-  isProbabilityMeasure_transcriptLawPrefix hQ P n le_rfl
+    (P : ProbabilityMeasure 𝒳) : IsProbabilityMeasure (transcriptLaw Q P) := by
+  have := isMarkovKernel_jointChannelPrefix hQ n le_rfl
+  rw [transcriptLaw, jointChannel]
+  infer_instance
 
 /-- **Locally private minimax risk.** Let $\mathcal{X}$ be a measurable space, $\mathcal{P}$ a
 set of probability measures on it, $\Theta$ a measurable space, $\theta : \mathcal{P} \to \Theta$
@@ -216,8 +213,8 @@ where $Q$ ranges over the sequentially interactive $\varepsilon$-locally differe
 channels for $n$ respondents, with any measurable output spaces
 $\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$; $\hat\theta$ over the measurable maps from
 $\mathcal{Z}_0 \times \dots \times \mathcal{Z}_{n-1}$ to $\Theta$; $M_Q^n(P)$ is the law of the
-transcript when each raw datum is drawn from $P$; and the integral is a lower Lebesgue integral,
-with values in $[0, \infty]$.
+transcript when the raw sample has law $P^n$, the product of $n$ copies of $P$; and the integral
+is a lower Lebesgue integral, with values in $[0, \infty]$.
 
 Source: introduced here, for the $\alpha$-private minimax risk of
 [J. C. Duchi, M. I. Jordan and M. J. Wainwright, *Minimax optimal procedures for locally private
@@ -241,12 +238,13 @@ $$\mathfrak{M}_n^{\mathrm{ni}}\bigl(\theta(\mathcal{P}), \Phi \circ \rho; \varep
 \inf_{Q} \inf_{\hat\theta} \sup_{P \in \mathcal{P}}
 \int \Phi\bigl(\rho(\hat\theta(z), \theta(P))\bigr)\, dM_Q^n(P)(z),$$
 
-where $Q$ ranges over the non-interactive sequentially interactive $\varepsilon$-locally
-differentially private channels for $n$ respondents, those in which no kernel depends on the
-earlier releases, with any measurable output spaces $\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$;
+where $Q$ ranges over the non-interactive $\varepsilon$-locally differentially private channels
+for $n$ respondents, the sequentially interactive ones in which no kernel depends on the earlier
+releases, with any measurable output spaces $\mathcal{Z}_0, \dots, \mathcal{Z}_{n-1}$;
 $\hat\theta$ over the measurable maps from $\mathcal{Z}_0 \times \dots \times \mathcal{Z}_{n-1}$
-to $\Theta$; $M_Q^n(P)$ is the law of the transcript when each raw datum is drawn from $P$; and
-the integral is a lower Lebesgue integral, with values in $[0, \infty]$.
+to $\Theta$; $M_Q^n(P)$ is the law of the transcript when the raw sample has law $P^n$, the
+product of $n$ copies of $P$; and the integral is a lower Lebesgue integral, with values in
+$[0, \infty]$.
 
 Source: introduced here, for the non-interactive private minimax risk that
 [J. C. Duchi, M. I. Jordan and M. J. Wainwright, *Minimax optimal procedures for locally private
