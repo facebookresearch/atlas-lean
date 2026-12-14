@@ -40,7 +40,7 @@ Here $r$ and $\phi$ are polar coordinates about the origin; $\delta$ is chosen s
 
 ## Expansion
 
-Put preservation of sign and of the vorticity distribution by the incompressible flow on result pages. Expand the area bound for the complement of the set where $\omega=1$ and the minimizing radial-arrangement argument leading to the cutoff $c_2\sqrt{\delta}$. Establish the endpoint cases on the vertical axis, including the origin.
+Prove preservation of sign and of the vorticity distribution by the incompressible flow. Expand the area bound for the complement of the set where $\omega=1$ and the minimizing radial-arrangement argument leading to the cutoff $c_2\sqrt{\delta}$. Establish the endpoint cases on the vertical axis, including the origin.
 
 ## Sources
 

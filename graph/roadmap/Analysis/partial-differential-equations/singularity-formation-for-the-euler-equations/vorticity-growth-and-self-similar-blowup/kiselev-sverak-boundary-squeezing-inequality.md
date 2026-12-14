@@ -1,6 +1,6 @@
 # Boundary squeezing and double-exponential decay
 
-**Lemma.** Fix the initial data, parameters $\delta,\epsilon$, and moving bounds $a,b$ of the [trapping result](kiselev-sverak-trapped-vorticity-region.md). Thus $a(0)=\epsilon^{10}$, $b(0)=\epsilon$, and $0<\epsilon<\delta$ is sufficiently small. Let $\Omega$ be the nonlocal integral in the [near-boundary velocity asymptotics](kiselev-sverak-near-boundary-velocity-key-lemma.md). There is a constant $C>0$, independent of time, such that, on intervals where $0<a(t)<b(t)<1$,
+**Lemma.** Fix the initial data, parameters $\delta,\epsilon$, and moving bounds $a,b$ of the [trapping result](kiselev-sverak-trapped-vorticity-region.md). Here $a(0)=\epsilon^{10}$, $b(0)=\epsilon$, and $0<\epsilon<\delta$ is sufficiently small. Let $\Omega$ be the nonlocal integral in the [near-boundary velocity asymptotics](kiselev-sverak-near-boundary-velocity-key-lemma.md). There is a constant $C>0$, independent of time, such that, on intervals where $0<a(t)<b(t)<1$,
 
 $$
 \frac{d}{dt}\log b(t)\ge-\Omega(b(t),b(t),t)-C,
@@ -53,7 +53,7 @@ $$
 
 ## Expansion
 
-Put the integral comparison for the lower envelope at $b$, its counterpart for the upper envelope at $a$, and the polar integral over the trapped region on separate result pages. Expand the Gronwall step with the constants used in the integrated estimate. Establish global continuation, positivity at finite times, and strict ordering of the moving bounds.
+Prove the integral comparison for the lower envelope at $b$, its counterpart for the upper envelope at $a$, and the polar integral over the trapped region. Expand the Gronwall step with the constants used in the integrated estimate. Establish global continuation, positivity at finite times, and strict ordering of the moving bounds.
 
 ## Sources
 

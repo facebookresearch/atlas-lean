@@ -53,7 +53,7 @@ $$
 
 ## Expansion
 
-Justify attainment of the minimum and maximum on the strict slices $x_2<s$, their local Lipschitz regularity in $s$, and existence of the stated moving bounds. Put the diagonal trajectory-direction estimate and the moving-boundary no-entry argument on result pages. Establish tangency of boundary trajectories and vorticity transport for the chosen solution. Construct smooth initial data satisfying both the strip and plateau conditions, including the sharp cutoff.
+Justify attainment of the minimum and maximum on the strict slices $x_2<s$, their local Lipschitz regularity in $s$, and existence of the stated moving bounds. Prove the diagonal trajectory-direction estimate and the moving-boundary no-entry argument. Establish tangency of boundary trajectories and vorticity transport for the chosen solution. Construct smooth initial data satisfying both the strip and plateau conditions, including the sharp cutoff.
 
 ## Sources
 

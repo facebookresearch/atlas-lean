@@ -50,7 +50,7 @@ on their stated domains.
 
 ## Expansion
 
-Expand the Section 3 scaling argument with the horizontal coordinate normalized to $x_1=1$; the estimate over the local ball by elliptic regularity or direct calculation; the Green-function expansion outside that ball using the inversion identities; and the integrals of the remainder and tail terms. Establish uniform convergence and integrability of the remainder and nonlocal kernels on the stated near-origin sectors. Put any externally cited elliptic result used by the proof on a result page.
+Expand the Section 3 scaling argument with the horizontal coordinate normalized to $x_1=1$; the estimate over the local ball by elliptic regularity or direct calculation; the Green-function expansion outside that ball using the inversion identities; and the integrals of the remainder and tail terms. Establish uniform convergence and integrability of the remainder and nonlocal kernels on the stated near-origin sectors. State and prove any externally cited elliptic result used by the proof.
 
 ## Sources
 

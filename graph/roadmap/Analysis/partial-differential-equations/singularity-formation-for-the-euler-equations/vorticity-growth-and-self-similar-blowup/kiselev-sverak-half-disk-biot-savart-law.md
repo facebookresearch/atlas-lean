@@ -1,6 +1,6 @@
 # Odd-symmetric half-disk Biot–Savart law
 
-**Lemma.** Fix an odd-symmetric disk Euler solution in the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md). Thus $D=\{x:|x-e_2|\le 1\}$, $e_2=(0,1)$, $D^+=D\cap\{x_1\ge 0\}$, and $\omega$ is odd in $x_1$. For $y\ne e_2$ and $x\in D^\circ$, put
+**Lemma.** Fix an odd-symmetric disk Euler solution in the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md). Here $D=\{x:|x-e_2|\le 1\}$, $e_2=(0,1)$, $D^+=D\cap\{x_1\ge 0\}$, and $\omega$ is odd in $x_1$. For $y\ne e_2$ and $x\in D^\circ$, put
 
 $$
 \bar y=e_2+\frac{y-e_2}{|y-e_2|^2},\qquad
@@ -45,7 +45,7 @@ $$
 
 ## Expansion
 
-Establish the Green-kernel representation, treatment of the inversion point $y=e_2$ and logarithmic singularities, and differentiation of the integral. Put the preservation of odd symmetry under Euler evolution, asserted in the opening of Section 3, on a separate result page.
+Establish the Green-kernel representation, treatment of the inversion point $y=e_2$ and logarithmic singularities, and differentiation of the integral. Prove the preservation of odd symmetry under Euler evolution asserted in the opening of Section 3.
 
 ## Sources
 
