@@ -12,7 +12,7 @@ Author: @toskua, Avocado
 module
 
 public import MathlibExt.Algebra.Homology.CochainGradedPairingHomologyLaws
-public import MathlibExt.Algebra.Homology.CochainChainGradedPairingHomology
+public import MathlibExt.Algebra.Homology.CochainChainGradedPairingHomologyLaws
 public import MathlibExt.Algebra.Homology.LinearHomCochainChainPairing
 public import MathlibExt.Algebra.Homology.LinearYonedaCochainPairing
 /-!
@@ -45,22 +45,6 @@ universe u
 namespace HomologicalComplex.CochainChainGradedPairing
 
 variable (R : Type u) [CommRing R]
-
-/-- Let R be commutative in universe u, with all coefficient modules and complex terms in u. For a
-cochain–chain graded pairing P:K⊗L→M with K a nonnegative cochain complex and L,M chain
-complexes, p,q∈ℕ, x∈Z^pK and y∈Z_{p+q}L, its homology pairing satisfies P_H([x]⊗[y])=[P_Z(x⊗y)]
-in H_qM. The source is H^pK⊗H_{p+q}L, and the brackets are the canonical homology projections. -/
-@[simp]
-lemma pairHomology_π_apply
-    {K : CochainComplex (ModuleCat.{u} R) ℕ}
-    {L M : ChainComplex (ModuleCat.{u} R) ℕ}
-    (P : CochainChainGradedPairing K L M) (p q : ℕ)
-    (x : K.cycles p) (y : L.cycles (p + q)) :
-    (P.pairHomology p q).hom
-        ((K.homologyπ p).hom x ⊗ₜ[R] (L.homologyπ (p + q)).hom y) =
-      (M.homologyπ q).hom ((P.pairCycles p q).hom (x ⊗ₜ[R] y)) := by
-  exact ConcreteCategory.congr_hom
-    (tensor_homologyπ_comp_pairHomology P p q) (x ⊗ₜ[R] y)
 
 /-- Let R be commutative in universe u, with all coefficient modules and complex terms in u. Let
 P₁₂:K₁,K₂→K₁₂ be a cochain graded pairing and P_l:K₁₂,L→M_l, P₂₃:K₂,L→M₂₃, P_r:K₁,M₂₃→M_r mixed
