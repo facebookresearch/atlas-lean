@@ -22,19 +22,21 @@ haplotype `h`, and covariates `x i j`, `tractorDesign` is the design matrix with
 column, a local-ancestry dosage column for ancestry `0` and for each additional ancestry `j + 2`,
 an ancestry-specific allele-count column for every ancestry, and the covariate columns.
 `tractorRegression` builds the `TractorRegressionModel` of these data: the success probabilities
-$\sigma(\eta_i)$ for the linear predictor $\eta = X \beta$ of the design $X$ and coefficients
-$\beta$, which lie strictly between $0$ and $1$ and have log odds $\eta_i$; the null predictor, in
-which every allele-count coefficient is zero; the continuous-phenotype mean $\eta_i$ and the
-least-squares objective $\sum_i (y_i - \eta_i)^2$; the likelihood-ratio statistic, twice the
-supremum of the logistic log likelihood over all coefficients minus its supremum over the null
-coefficients; the count `extra + 2` of removed parameters; and the facts that each ancestry
-dosage is at most $2$, that each ancestry's allele count is at most its dosage, and that the
-allele counts sum to the genotype count.
+$\sigma(\eta_i)$, with $\sigma$ the logistic function and $\eta = X \beta$ the linear predictor of
+the design $X$ and coefficients $\beta$, which lie strictly between $0$ and $1$ and have log odds
+$\eta_i$; the null predictor, in which every allele-count coefficient is zero; the
+continuous-phenotype mean $\eta_i$ and, for phenotypes $y$, the least-squares objective
+$\sum_i (y_i - \eta_i)^2$; the likelihood-ratio statistic, twice the supremum of the logistic log
+likelihood over all coefficients minus its supremum over the null coefficients; the count
+`extra + 2` of removed parameters; and the facts that each ancestry dosage is at most $2$, that
+each ancestry's allele count is at most its dosage, and that the allele counts sum to the genotype
+count.
 
 ## Implementation notes
 
 The allele counts sum to the genotype count by splitting the risk-carrying haplotypes according
-to their ancestry, and the log odds follow from $\sigma(t) e^{-t} = \sigma(-t) = 1 - \sigma(t)$.
+to their ancestry, and the log odds follow from $\sigma(t) e^{-t} = \sigma(-t) = 1 - \sigma(t)$
+for real $t$.
 -/
 
 @[expose] public section
