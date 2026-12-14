@@ -5,7 +5,7 @@
 - TOPP 35: [Minimum completion time for metric freeze-tag](minimum-completion-time-for-metric-freeze-tag.md)
 - TOPP 41: [Sorting a sumset](sorting-a-sumset.md)
 - TOPP 48: [Minimum-length spanning trees of degree four](minimum-length-spanning-trees-of-degree-four.md)
-- [Maximum Euclidean traveling salesman tour](maximum-euclidean-traveling-salesman-tour.md) (TOPP 49)
+- [Maximum Euclidean traveling salesman problem](maximum-euclidean-traveling-salesman-tour.md) (TOPP 49)
 - [Complexity of the planar Euclidean maximum TSP](complexity-of-the-planar-euclidean-maximum-tsp.md) (TOPP 49)
 - TOPP 53: [Fewest turns in a grid cycle cover](fewest-turns-in-a-grid-cycle-cover.md)
 - TOPP 54: [Shortest tours of solid grid graphs](shortest-tours-of-solid-grid-graphs.md)
