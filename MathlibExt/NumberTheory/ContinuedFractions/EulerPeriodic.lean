@@ -62,6 +62,25 @@ Lagrange direction proved in
 namespace MetaMathlibExt
 
 section
+/-- If `GenContFract.IntFractPair.stream y n = some ⟨b, fr⟩` and `fr ≠ 0`, then the continuants
+`contsAux n` and `contsAux (n + 1)` of `GenContFract.of y` are casts of rational pairs `q'` and
+`q`, and `y` is the Möbius expression `(fr⁻¹ * q.a + q'.a) / (fr⁻¹ * q.b + q'.b)`. -/
+private lemma exists_rat_contsAux_mobius_of_stream_eq_some {y fr : ℝ} {n : ℕ} {b : ℤ}
+    (hs : GenContFract.IntFractPair.stream y n = some ⟨b, fr⟩) (hfr : fr ≠ 0) :
+    ∃ q' q : GenContFract.Pair ℚ,
+      (GenContFract.of y).contsAux n = q'.map (↑) ∧
+      (GenContFract.of y).contsAux (n + 1) = q.map (↑) ∧
+      y = (fr⁻¹ * (q.a : ℝ) + (q'.a : ℝ)) / (fr⁻¹ * (q.b : ℝ) + (q'.b : ℝ)) := by
+  have hcorr := GenContFract.compExactValue_correctness_of_stream_eq_some hs
+  obtain ⟨q', hq'⟩ := GenContFract.exists_gcf_pair_rat_eq_of_nth_contsAux y n
+  obtain ⟨q, hq⟩ := GenContFract.exists_gcf_pair_rat_eq_of_nth_contsAux y (n + 1)
+  refine ⟨q', q, hq', hq, ?_⟩
+  rw [hcorr, hq', hq]
+  unfold GenContFract.compExactValue
+  rw [ite_eq_right hfr]
+  simp [GenContFract.nextConts, GenContFract.nextNum, GenContFract.nextDen,
+    GenContFract.Pair.map]
+
 /-- **Euler's theorem on periodic continued fractions.** If the continued fraction of a real
 number $x$ is eventually periodic, then $x$ is a real quadratic irrational.
 
@@ -217,21 +236,9 @@ theorem isRealQuadraticIrrational_of_continuedFractionEventuallyPeriodic
     have e2 := hcs ((n₀ + 1) + m)
     rw [e1] at e2
     exact e2.symm.trans hfix.symm
-  have hcorr := GenContFract.compExactValue_correctness_of_stream_eq_some hξm
-  obtain ⟨qc', hqc'⟩ :=
-    GenContFract.exists_gcf_pair_rat_eq_of_nth_contsAux (cq (n₀ + 1)) m
-  obtain ⟨qc, hqc⟩ :=
-    GenContFract.exists_gcf_pair_rat_eq_of_nth_contsAux (cq (n₀ + 1)) (m + 1)
-  rw [hqc', hqc] at hcorr
-  have hunfold : GenContFract.compExactValue (GenContFract.Pair.map Rat.cast qc')
-      (GenContFract.Pair.map Rat.cast qc) (Int.fract (cq ((n₀ + 1) + m))) =
-      (((Int.fract (cq ((n₀ + 1) + m)))⁻¹ * (↑(qc.a) : ℝ) + (↑(qc'.a) : ℝ)) /
-        ((Int.fract (cq ((n₀ + 1) + m)))⁻¹ * (↑(qc.b) : ℝ) + (↑(qc'.b) : ℝ))) := by
-    unfold GenContFract.compExactValue
-    rw [ite_eq_right hfrne]
-    simp [GenContFract.nextConts, GenContFract.nextNum, GenContFract.nextDen,
-      GenContFract.Pair.map]
-  rw [hunfold, hfrinv] at hcorr
+  obtain ⟨qc', qc, hqc', hqc, hcorr⟩ :=
+    exists_rat_contsAux_mobius_of_stream_eq_some hξm hfrne
+  rw [hfrinv] at hcorr
   have hBdens : (GenContFract.of (cq (n₀ + 1))).dens m = ↑(qc.b) := by
     rw [GenContFract.den_eq_conts_b, GenContFract.nth_cont_eq_succ_nth_contAux, hqc]
     rfl
@@ -322,19 +329,9 @@ theorem isRealQuadraticIrrational_of_continuedFractionEventuallyPeriodic
   have hxm : GenContFract.IntFractPair.stream x n₀ =
       some ⟨⌊cq n₀⌋, Int.fract (cq n₀)⟩ := (hS n₀).1
   have hfrinvx : (Int.fract (cq n₀))⁻¹ = cq (n₀ + 1) := (hcs n₀).symm
-  have hcorrx := GenContFract.compExactValue_correctness_of_stream_eq_some hxm
-  obtain ⟨qd', hqd'⟩ := GenContFract.exists_gcf_pair_rat_eq_of_nth_contsAux x n₀
-  obtain ⟨qd, hqd⟩ := GenContFract.exists_gcf_pair_rat_eq_of_nth_contsAux x (n₀ + 1)
-  rw [hqd', hqd] at hcorrx
-  have hunfoldx : GenContFract.compExactValue (GenContFract.Pair.map Rat.cast qd')
-      (GenContFract.Pair.map Rat.cast qd) (Int.fract (cq n₀)) =
-      (((Int.fract (cq n₀))⁻¹ * (↑(qd.a) : ℝ) + (↑(qd'.a) : ℝ)) /
-        ((Int.fract (cq n₀))⁻¹ * (↑(qd.b) : ℝ) + (↑(qd'.b) : ℝ))) := by
-    unfold GenContFract.compExactValue
-    rw [ite_eq_right (hS n₀).2]
-    simp [GenContFract.nextConts, GenContFract.nextNum, GenContFract.nextDen,
-      GenContFract.Pair.map]
-  rw [hunfoldx, hfrinvx] at hcorrx
+  obtain ⟨qd', qd, -, -, hcorrx⟩ :=
+    exists_rat_contsAux_mobius_of_stream_eq_some hxm (hS n₀).2
+  rw [hfrinvx] at hcorrx
   have hmem : ∀ q : ℚ, ((↑q : ℝ)) ∈ IntermediateField.adjoin ℚ {cq (n₀ + 1)} := by
     intro q
     have h0 : (algebraMap ℚ ℝ q : ℝ) ∈ IntermediateField.adjoin ℚ {cq (n₀ + 1)} :=

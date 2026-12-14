@@ -1,6 +1,8 @@
 # Alpha-maximin share allocation
 
-Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with $v_i(g) \ge 0$. The maximin share of agent $i$ is $\mu_i = \max_{(P_1, \dots, P_n)} \min_k v_i(P_k)$, the maximum over partitions of $M$ into $n$ bundles. For $\alpha \in (0, 1]$, a complete allocation $X$ is $\alpha$-MMS if $v_i(X_i) \ge \alpha\, \mu_i$ for every agent $i$; it is MMS if it is $1$-MMS.
+Let $N$ be a nonempty finite set of agents and $M$ a finite set of indivisible goods, possibly empty. Agent $i$ assigns each good $g$ a real value $v_i(g)$ and values a bundle by the sum of its item values. A complete allocation partitions $M$ into one bundle per agent; some bundles may be empty. The maximin share $\mu_i$ is the largest, over all such partitions, of the value to $i$ of the least valuable bundle.
+
+A complete allocation $X$ is $\alpha$-MMS if every item value is nonnegative, $0 < \alpha \le 1$, and each agent $i$ receives a bundle $X_i$ worth at least $\alpha\mu_i$. It is MMS if it is $1$-MMS. Thus an out-of-range factor never satisfies the approximate predicate, even if every share is zero.
 
 ## Expansion
 
@@ -10,4 +12,4 @@ Statement prerequisites:
 
 ## Sources
 
-- D. Kurokawa, A. D. Procaccia, J. Wang, "Fair Enough: Guaranteeing Approximate Maximin Shares", Journal of the ACM 65(2) (2018); EC 2016.
+- D. Kurokawa, A. D. Procaccia and J. Wang, [Fair Enough: Guaranteeing Approximate Maximin Shares](https://procaccia.info/wp-content/uploads/2020/03/mms.pdf), *Journal of the ACM* 65(2) (2018), §1.1, pp. 8:2–8:3 (the additive model and multiplicative guarantee).

@@ -22,6 +22,6 @@ Establish the transfer identity on the count, then its effect on the $2^{18n}$ f
 
 ## Sources
 
-- [Comparator statement: `OAI.LoopMatching.fullEndpoint`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SingletonLoopMatching.lean#L126-L129)
+- [Claimed statement: `OAI.LoopMatching.fullEndpoint`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SingletonLoopMatching.lean#L126-L129)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/113.md)
 - [Loop records, singleton coverage, framed encoders and independent length bound](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SingletonLoopMatching.lean#L59-L129)
