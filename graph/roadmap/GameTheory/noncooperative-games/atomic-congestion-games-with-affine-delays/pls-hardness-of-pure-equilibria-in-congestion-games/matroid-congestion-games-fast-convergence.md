@@ -1,23 +1,15 @@
 # Matroid congestion games converge in polynomially many best responses
 
-In a congestion game in which each player's strategy set is the set of bases of a matroid on the resources (matroid congestion game), every sequence of best responses reaches a pure Nash equilibrium after at most $n^2 m\, \mathrm{rk}$ steps, where $n$ is the number of players, $m$ the number of resources and $\mathrm{rk}$ the maximum rank. With identical delay functions the bound is $n^2\, \mathrm{rk}$. Conversely, the matroid property is the maximal such condition on the individual strategy spaces: for every non-matroid anti-chain $\Sigma$ of resource sets and every $n$ there is a congestion game with $4n$ players, each with a strategy space isomorphic to $\Sigma$, $O(n |R|)$ resources and nonnegative nondecreasing delays, that has a best-response sequence of length $2^n$.
+Let $G$ be a [congestion game](../../potential-games/congestion-game.md) with $n$ players and $m$ resources, whose delays are arbitrary real functions of the load, and let it be a [matroid congestion game](../../../not-yet-classified/part-02/matroid-congestion-game/is-matroid-game.md): for each player $i$ there is a matroid $M_i$ on the resources whose bases are exactly the resource sets of $i$'s strategies. Let every $M_i$ have rank at most $\mathrm{rk}$. Then:
 
-## Proof sketch
+1. every sequence $s_0 \to s_1 \to \dots \to s_L$ of [best-response moves](../../../not-yet-classified/part-02/matroid-congestion-game/best-response-move.md) has $L \le n^2 m\, \mathrm{rk}$;
+2. if all resources have the same delay function, every such sequence has $L \le n^2\, \mathrm{rk}$;
+3. a profile from which no best-response move starts is a [pure Nash equilibrium](../../potential-games/is-pure-nash.md).
 
-Replace every delay value $d_r(i)$ by its rank among the at most $nm$ delay values. By the matroid exchange property, the resources a best response adds and drops can be perfectly matched so that no matched exchange is worse, so a best response that strictly lowers a player's delay also strictly lowers it under the rank delays. Hence Rosenthal's potential for the rank delays, which is at most $n m$ times the number of occupied resource slots, so at most $n^2 m\, \mathrm{rk}$, drops by at least $1$ at every best response. For the converse, a non-matroid anti-chain violates this $(1,1)$-exchange property, and copies of a violating configuration are combined into a game with an exponentially long best-response sequence.
+## Related topics
 
-## Depends on
-
-- [Congestion game](../../potential-games/congestion-game.md)
-- [Improving move](../../potential-games/improving-move.md)
-- [Pure Nash equilibrium](../../potential-games/is-pure-nash.md)
-
-## Proof depends on
-
-- [Finite improvement property](../../potential-games/well-founded-improving-move.md)
-- [Rosenthal's potential](../../potential-games/potential.md)
-- [Rosenthal's theorem](../../potential-games/is-exact-potential-potential.md)
+- [Non-matroid strategy spaces admit exponentially long best-response sequences](../../../not-yet-classified/part-02/matroid-congestion-game/exists-exponential-best-response-sequenc.md): there is a constant $C$ such that, for every nonempty anti-chain $F$ of subsets of a finite set $R$ that is not the set of bases of a matroid on $R$, and every $n \ge 1$, some congestion game with $4n$ players, each with a strategy space isomorphic to $F$, at most $C n |R|$ resources and natural-number delays nondecreasing in the load, has a sequence of $2^n$ best-response moves.
 
 ## Sources
 
-- H. Ackermann, H. Röglin, B. Vöcking, "On the Impact of Combinatorial Structure on Congestion Games", Journal of the ACM 55(6) (2008); FOCS 2006, Theorems 2.5 and 3.1 and Corollary 3.2.
+- H. Ackermann, H. Röglin, B. Vöcking, "On the Impact of Combinatorial Structure on Congestion Games", Journal of the ACM 55(6) (2008), 1–22; FOCS 2006; locators follow the authors' version of 18 December 2007: Theorem 2.5, stated there for natural-number delays; the bounds for real delays are derived here. Theorem 3.1 and Corollary 3.2 give the converse in the related topic above.
