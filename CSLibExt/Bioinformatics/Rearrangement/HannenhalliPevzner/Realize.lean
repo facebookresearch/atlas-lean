@@ -91,7 +91,8 @@ of an unoriented component keeps the number of cycles, and afterwards `tau` is a
 other unoriented components.
 
 Source: [A. Bergeron, J. Mixtacki and J. Stoye, *Reversal distance without hurdles and fortresses*
-(Proposition 8)][bergeron2004]. The proof, in the position model, is derived here. -/
+(Proposition 8)][bergeron2004], for the unchanged number of cycles and the orientation of the cut
+component. The bound on `tau` and the proof, in the position model, are derived here. -/
 theorem exists_cut_reversal (h : SValid n π) (hno : ∀ t, ¬ IsOriented n π t)
     {X : Finset (Fin (n + 1))} (hX : X ∈ unorientedComponents n π) :
     ∃ i j, i ≤ j ∧ j < n ∧
@@ -241,7 +242,8 @@ cycles, and afterwards `tau` is at most that of the unoriented components that d
 path between them.
 
 Source: [A. Bergeron, J. Mixtacki and J. Stoye, *Reversal distance without hurdles and fortresses*
-(Proposition 9)][bergeron2004]. The proof, in the position model, is derived here. -/
+(Propositions 6 and 9)][bergeron2004], for the merge of two cycles and the components on the
+path between the two. The bound on `tau` and the proof, in the position model, are derived here. -/
 theorem exists_merge_reversal_ordered (h : SValid n π) (hno : ∀ t, ¬ IsOriented n π t)
     {A B : Finset (Fin (n + 1))} (hA : A ∈ unorientedComponents n π)
     (hB : B ∈ unorientedComponents n π) (hAB : A ≠ B) {x y : ℕ}

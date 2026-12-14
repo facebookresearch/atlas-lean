@@ -438,7 +438,9 @@ theorem tau_empty : tau P (∅ : Finset α) = 0 := by
 /-- **Lower bound.** Clearing `𝒰` costs at least `tau`.
 
 Source: [A. Bergeron, J. Mixtacki and J. Stoye, *Reversal distance without hurdles and fortresses*
-(Theorem 3)][bergeron2004]. The proof for the separation-based `tau` is derived here. -/
+(Theorem 3)][bergeron2004], which gives the least cost through the leaves and short branches of
+the tree of unoriented components. The form with `tau`, the leaves plus one for a fortress of
+superhurdles, and its proof from the separation relation are derived here. -/
 theorem tau_le_of_clr (hW : NCFam P 𝒲) {𝒰 : Finset α} {k : ℕ} (h : Clr P 𝒲 𝒰 k) (h𝒰 : 𝒰 ⊆ 𝒲) :
     tau P 𝒰 ≤ k := by
   induction h with
@@ -814,7 +816,9 @@ theorem exists_clr_aux : ∀ (n : ℕ) (𝒰 : Finset α), 𝒰.card = n → �
 /-- **Upper bound.** Every subfamily of `𝒲` can be cleared at cost `tau`.
 
 Source: [A. Bergeron, J. Mixtacki and J. Stoye, *Reversal distance without hurdles and fortresses*
-(Theorem 3)][bergeron2004]. The proof for the separation-based `tau` is derived here. -/
+(Theorem 3)][bergeron2004], which gives the least cost through the leaves and short branches of
+the tree of unoriented components. The form with `tau`, the leaves plus one for a fortress of
+superhurdles, and its proof from the separation relation are derived here. -/
 theorem exists_clr {𝒰 : Finset α} (h𝒰 : 𝒰 ⊆ 𝒲) : ∃ k, Clr P 𝒲 𝒰 k ∧ k ≤ tau P 𝒰 :=
   exists_clr_aux hW _ 𝒰 rfl h𝒰
 

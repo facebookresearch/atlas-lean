@@ -173,7 +173,8 @@ reversal whose cut black edges lie on one cycle in the same direction (so it spl
 after which every unoriented component is an untouched unoriented component of `π`.
 
 Source: [A. Bergeron, *A very elementary presentation of the Hannenhalli–Pevzner theory*
-(Theorem 1)][bergeron2001hp]. The proof is derived here. -/
+(Theorem 1)][bergeron2001hp], for the absence of new unoriented components. That the cut black
+edges lie on one cycle, and the proof, are derived here. -/
 theorem exists_safe_reversal (h : SValid n π) (hex : ∃ t, IsOriented n π t) :
     ∃ i j, i ≤ j ∧ j < n ∧ Reach (cycleStep n π) (2 * i) (2 * j + 3) ∧
       unorientedComponents n (srevBlock π i j) ⊆ untouchedFam n π i j := by

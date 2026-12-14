@@ -372,8 +372,8 @@ theorem farCls_swp (σ : ℕ → ℕ) (N u v : ℕ) : farCls (swp σ u v) N u v 
   simp only [Finset.mem_coe, Finset.mem_filter] at hx
   exact orb_swp_of_not_hit hx.2
 
-/-- **Composing with a transposition changes the number of orbits by one.** If the two points are in
-one orbit, the orbit splits in two. -/
+/-- **Composing with a transposition of two points of one orbit splits it**: the number of orbits
+grows by one. -/
 theorem nc_swp_of_reach (h : PermOn N σ) {u v : ℕ} (hu : u < N) (hv : v < N) (huv : u ≠ v)
     (hr : Reach σ u v) : nc (swp σ u v) N = nc σ N + 1 := by
   have e1 := h.card_cls_of_reach hu hv hr

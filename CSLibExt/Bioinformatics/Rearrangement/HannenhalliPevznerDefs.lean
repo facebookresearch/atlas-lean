@@ -54,10 +54,6 @@ reversal distance are the canonical `SValid`, `srevBlock`, `sbreaks`, `dbl` and 
 where `sbreaks_eq_ubreaks_dbl_of_valid` relates `b(π)` to the breakpoints of the unsigned image.
 Theorem 6 (the algorithm Reversal_Sort sorts optimally in `O(n^4)` time) is not stated.
 
-These definitions, and the statement `sdist_eq` proved in
-`CSLibExt.Bioinformatics.Rearrangement.HannenhalliPevzner`, were stated in the module
-`WantedExt.Biology.ComputationalBiology.HannenhalliPevznerWanted`, and keep their names.
-
 ## References
 
 * [S. Hannenhalli and P. A. Pevzner, *Transforming cabbage into turnip: polynomial algorithm for

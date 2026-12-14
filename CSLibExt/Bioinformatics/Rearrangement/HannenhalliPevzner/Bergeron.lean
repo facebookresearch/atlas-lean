@@ -69,7 +69,8 @@ closed neighbourhood of `v`: the adjacency of two vertices of `X` is complemente
 orientation of a vertex of `X` is toggled, and nothing else changes.
 
 Source: [A. Bergeron, *A very elementary presentation of the Hannenhalli–Pevzner theory*
-(Theorem 1)][bergeron2001hp]. The proof there is only sketched; this one is derived here. -/
+(Theorem 1)][bergeron2001hp]. The statement for this abstract graph, and its proof after the
+source's, are derived here. -/
 theorem no_new_unoriented {Q Q' : V → V → Prop} {o o' X : V → Prop} {v : V}
     (hsymm : ∀ s t, Q s t → Q t s) (hirr : ∀ s, ¬ Q s s) (hirr' : ∀ s, ¬ Q' s s)
     (hQ' : ∀ s t, s ≠ t → (Q' s t ↔ (Q s t ↔ ¬ (X s ∧ X t))))

@@ -251,7 +251,7 @@ theorem tau_le_erase_srev (hc : Conn (2 * n + 2) (gray n π) (2 * i) (2 * j + 3)
   have h2 := tau_untouched_le h hij hj
   omega
 
-/-- **A reversal that splits a cycle lowers `tau` by nothing.** -/
+/-- **A reversal whose cut positions lie in one oriented component does not lower `tau`.** -/
 theorem tau_le_split_srev (hc : Conn (2 * n + 2) (gray n π) (2 * i) (2 * j + 3))
     (hnot : component n π (chdF n π (2 * i)) ∉ unorientedComponents n π) :
     tau (points n π) (unorientedComponents n π) ≤
