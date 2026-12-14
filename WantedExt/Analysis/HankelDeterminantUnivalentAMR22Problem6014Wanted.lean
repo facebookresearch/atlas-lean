@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import WantedExt.Analysis.PolyaSchoenbergConvolutionAMR22Problem6009Wanted
+public import MathlibExt.Analysis.TaylorCoeffAtZero
 public import MathlibExt.Analysis.UnivalentClassSSharedDefs
 
 @[expose] public section
@@ -34,7 +34,7 @@ dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Class `S` is `IsNormalizedUnivalent` (`MathlibExt.Analysis.UnivalentClassSSharedDefs`): holomorphic
 and injective on the unit disc with `f 0 = 0` and `f' 0 = 1`; `a_n = f⁽ⁿ⁾(0)/n!` is `taylorCoeff`
-from the Problem 6.9 module (`WantedExt.Analysis.PolyaSchoenbergConvolutionAMR22Problem6009Wanted`).
+from `MathlibExt.Analysis.TaylorCoeffAtZero`, shared with Problem 6.9.
 The target is the theorem of Pommerenke that the list's Update 6.14 records as the answer:
 `A_n^{(k)} = O(n^{3/2-k/2-kβ})` for every `k ≥ 2` with one constant `β > 1/4000`, the `O`-constant
 depending on `f` and `k`. Taking `k`-th roots it gives `j_k = 3/(2k) - 1/2 - β`, which is below

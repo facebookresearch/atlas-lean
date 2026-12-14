@@ -50,6 +50,8 @@ Kirschmer states the mass formula.)
   Chapter 4: Definition 4.2.1 (mass), Proposition 4.2.7(3) (Siegel's mass formula in terms of the local factors
   $\lambda(L_{\mathfrak{p}})$), Lemma 4.2.9 (local factors at good primes), and the definition of the $L$-series
   $L_K(\chi, s)$ before Corollary 4.1.5.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>) uses this ratio for $M \ge 3$, as `Formalism.HermitianLatticesTheory.SiegelMassRatio`,
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses this ratio for $M \ge 3$, as `Formalism.HermitianLatticesTheory.SiegelMassRatio`,
   proved as `GlobalTheory.Mass.siegelMassRatio_holds`.
