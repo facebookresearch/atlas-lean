@@ -21,4 +21,5 @@ Since $(Uu)^* = u^* U^*$, we get $(Uu)(Uu)^* = U u u^* U^*$.
 
 ## Sources
 
-- J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018, <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>: Section 2.1.2, equation (2.12) (pure states $uu^*$), and Section 2.2, Example 2.14, equation (2.50) (unitary channels $\Phi(X) = U X U^*$).
+- R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, <https://arxiv.org/abs/1907.09415v6>: Section 15.1, "Mixed states and general measurements", p. 127 ("Applying a unitary $U$ to a pure state $|\phi\rangle$ gives pure state $U|\phi\rangle$. Written in terms of rank-1 density matrices, this corresponds to the map $|\phi\rangle\langle\phi| \mapsto U|\phi\rangle\langle\phi|U^*$.").
+- J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018, <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>: Section 2.1.2, equation (2.12) (the notion of the pure state $uu^*$), and Section 2.2, Example 2.14, equation (2.50) (the notion of a unitary channel $\Phi(X) = U X U^*$).
