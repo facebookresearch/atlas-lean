@@ -1,6 +1,6 @@
 # Strict dominance by a mixed strategy
 
-Let $G$ be a strategic game with a finite set $I$ of players, in which each player $j$ has a nonempty finite set $S_j$ of pure strategies and a real payoff $u_j(s)$ at each pure profile $s = (s_j)_{j \in I}$; write $c_j = -u_j$ for player $j$'s cost. Fix a player $i$, a pure strategy $a \in S_i$, a mixed strategy $q$ of player $i$ (weights $q(b) \ge 0$ for $b \in S_i$ with $\sum_{b \in S_i} q(b) = 1$), and subsets $R_j \subseteq S_j$ for every player $j$, by default $R_j = S_j$. For a pure profile $s$ and $b \in S_i$, write $(b, s_{-i})$ for $s$ with player $i$'s strategy replaced by $b$. Then $a$ is *strictly dominated by $q$ relative to $R$* if
+Let $G$ be a [strategic game](../../../not-yet-classified/part-02/strategic-game/strategic-game.md) with a finite set $I$ of players, in which each player $j$ has a nonempty finite set $S_j$ of pure strategies and a real payoff $u_j(s)$ at each pure profile $s = (s_j)_{j \in I}$; write $c_j = -u_j$ for player $j$'s cost. Fix a player $i$, a pure strategy $a \in S_i$, a mixed strategy $q$ of player $i$ (weights $q(b) \ge 0$ for $b \in S_i$ with $\sum_{b \in S_i} q(b) = 1$), and subsets $R_j \subseteq S_j$ for every player $j$, by default $R_j = S_j$. For a pure profile $s$ and $b \in S_i$, write $(b, s_{-i})$ for $s$ with player $i$'s strategy replaced by $b$. Then $a$ is *strictly dominated by $q$ relative to $R$* if
 
 $$
 \sum_{b \in S_i} q(b)\, c_i(b, s_{-i}) < c_i(a, s_{-i})
