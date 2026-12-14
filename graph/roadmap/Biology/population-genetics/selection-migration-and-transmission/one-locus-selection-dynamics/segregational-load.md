@@ -15,11 +15,6 @@ $$\bar w(F) = 1 - (1 + F) \frac{st}{s + t},$$
 
 so the load becomes $(1 + F)\,st/(s + t)$ and complete inbreeding doubles it.
 
-## Depends on
-
-- [Directional selection, overdominance and underdominance at one locus](one-locus-viability-selection-regimes.md)
-- [Genotype frequencies of an inbred individual](../../inbreeding-and-regular-systems-of-mating/genotype-frequencies-under-inbreeding.md)
-
 ## Sources
 
 - J. Felsenstein, *Theoretical Evolutionary Genetics* (GENOME 562 course text, University of Washington, version of December 2019), <https://felsenst.github.io/pgbook/pgbook.pdf>, Section II.8 "Selection and Fitness", subsection "Segregational load", equation (II-119), p. 99; Chapter II, Exercise 14,
