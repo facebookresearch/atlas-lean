@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Category.ModuleCat.SplitProjectionClasses
+public import MathlibExt.Algebra.Homology.SplitProjection.Total
 public import MathlibExt.Algebra.Homology.TotalComplexSingleDownNat
 public import Mathlib.Algebra.Homology.Single
 private import Mathlib.Tactic
@@ -247,6 +248,23 @@ theorem singleTotalClass_read : singleTotalClass B ≫ (singleTotalHomologyZeroI
 /-- The original total cycle of cell `(0,0)`, included by the actual bicomplex map. -/
 def totalZeroVector : B ⟶ ((grid A B).total (ComplexShape.down ℕ)).X 0 :=
   singleTotalVector B ≫ (total.map (singleGridInjection A B) (ComplexShape.down ℕ)).f 0
+
+/-- The original concrete total input receives the generic native finite-fibre B-input. -/
+theorem totalZeroVector_eq_generic_input :
+    HomologicalComplex₂.SplitProjection.secondTotalInput A B 0 0 ≫
+        (total.map (GenericComparison.gridIso A B).hom (ComplexShape.down ℕ)).f 0 =
+      totalZeroVector A B := by
+  have hCell : (((GenericComparison.gridIso A B).hom).f 0).f 0 =
+      (productBiprodIso A B).hom := rfl
+  have hSingle : ((singleGridInjection A B).f 0).f 0 = inSecond A B :=
+    columnZeroInjection_f_zero A B
+  have hInr : (biprod.inr : B ⟶ A ⊞ B) ≫ (productBiprodIso A B).hom = inSecond A B := by
+    simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id] using
+      (inSecond_productBiprodIso_inv A B =≫ (productBiprodIso A B).hom).symm
+  dsimp only [HomologicalComplex₂.SplitProjection.secondTotalInput,
+    totalZeroVector, singleTotalVector]
+  rw [HomologicalComplex₂.ιTotal_map, HomologicalComplex₂.ιTotal_map]
+  simp [HomologicalComplex₂.SplitProjection.gridCellIso, hCell, hSingle, hInr, Category.assoc]
 
 def totalZeroClass : B ⟶ ((grid A B).total (ComplexShape.down ℕ)).homology 0 :=
   zeroDegreeClass _ (totalZeroVector A B)

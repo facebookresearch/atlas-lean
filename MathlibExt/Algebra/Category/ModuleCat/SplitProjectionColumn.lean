@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Kernels
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import MathlibExt.CategoryTheory.Abelian.BiproductProjector
+public import MathlibExt.Algebra.Homology.SplitProjection.Column
 public import Mathlib.LinearAlgebra.Prod
 private import Mathlib.Tactic
 
@@ -381,21 +382,129 @@ def zeroHomologyData : (zeroShortComplex A B).HomologyData :=
   ShortComplex.HomologyData.ofIsColimitCokernelCofork (zeroShortComplex A B) rfl
     (cokernelCofork A B) (cokernelCofork_isColimit A B)
 
+variable {A B}
+
+/-- The original projection column endomorphism, not an assumed homology map. -/
+def columnProjection : column A B ⟶ column A B := columnMap (𝟙 A) (0 : B ⟶ B)
+
+@[simp]
+theorem columnProjection_f_zero : (columnProjection (A := A) (B := B)).f 0 = projection A B := by
+  ext x
+  rfl
+
+@[simp]
+theorem columnProjection_f_one : (columnProjection (A := A) (B := B)).f 1 = projection A B := by
+  ext x
+  rfl
+
+variable (A B)
+
+namespace GenericComparison
+
+variable {R : Type u} [Ring R] (A B : ModuleCat.{v} R)
+
+/-- The actual native product chart in each retained column degree. -/
+def columnCellIso (n : ℕ) : (HomologicalComplex₂.SplitProjection.column A B).X n ≅
+    (ModuleCat.SplitProjection.column A B).X n := by
+  cases n with
+  | zero => exact ModuleCat.SplitProjection.productBiprodIso A B
+  | succ n =>
+      cases n with
+      | zero => exact ModuleCat.SplitProjection.productBiprodIso A B
+      | succ n => exact Iso.refl _
+
+/-- Native component isomorphisms and the original projector square give the actual column Iso. -/
+def columnIso : HomologicalComplex₂.SplitProjection.column A B ≅
+    ModuleCat.SplitProjection.column A B :=
+  HomologicalComplex.Hom.isoOfComponents (columnCellIso A B) (by
+    intro i j hij
+    obtain rfl : i = j + 1 := hij.symm
+    rw [HomologicalComplex₂.SplitProjection.column_d_succ, ModuleCat.SplitProjection.column_d_succ]
+    cases j with
+    | zero => exact ModuleCat.SplitProjection.productBiprodIso_projection A B
+    | succ j => cases j <;> simp [columnCellIso,
+        HomologicalComplex₂.SplitProjection.columnD, ModuleCat.SplitProjection.columnD])
+
+@[simp]
+theorem columnIso_hom_f_zero :
+    (columnIso A B).hom.f 0 = (ModuleCat.SplitProjection.productBiprodIso A B).hom := rfl
+
+@[simp]
+theorem columnIso_hom_f_one :
+    (columnIso A B).hom.f 1 = (ModuleCat.SplitProjection.productBiprodIso A B).hom := rfl
+
+/-- The same native product chart intertwines the original horizontal projection column maps. -/
+@[reassoc]
+theorem columnIso_projection :
+    (columnIso A B).hom ≫ ModuleCat.SplitProjection.columnProjection =
+      HomologicalComplex₂.SplitProjection.columnProjection ≫ (columnIso A B).hom := by
+  apply HomologicalComplex.Hom.ext
+  funext n
+  cases n with
+  | zero =>
+      simp only [HomologicalComplex.comp_f, columnIso_hom_f_zero,
+        HomologicalComplex₂.SplitProjection.columnProjection_f_zero,
+            ModuleCat.SplitProjection.columnProjection_f_zero]
+      exact ModuleCat.SplitProjection.productBiprodIso_projection A B
+  | succ n =>
+      cases n with
+      | zero =>
+          simp only [HomologicalComplex.comp_f, columnIso_hom_f_one,
+            HomologicalComplex₂.SplitProjection.columnProjection_f_one,
+                ModuleCat.SplitProjection.columnProjection_f_one]
+          exact ModuleCat.SplitProjection.productBiprodIso_projection A B
+      | succ n =>
+          simp [columnIso, columnCellIso,
+              HomologicalComplex₂.SplitProjection.columnProjection,
+              HomologicalComplex₂.SplitProjection.columnMap,
+              HomologicalComplex₂.SplitProjection.columnMapComponent,
+            ModuleCat.SplitProjection.columnProjection, ModuleCat.SplitProjection.columnMap,
+            ModuleCat.SplitProjection.columnMapComponent]
+
+/-- The actual product chart retains arbitrary paired coefficient maps. -/
+@[reassoc]
+theorem productChart_naturality {A' B' : ModuleCat.{v} R} (f : A ⟶ A') (g : B ⟶ B') :
+    biprod.map f g ≫ (ModuleCat.SplitProjection.productBiprodIso A' B').hom =
+      (ModuleCat.SplitProjection.productBiprodIso A B).hom ≫ productMap f g := by
+  apply (cancel_mono (ModuleCat.SplitProjection.productBiprodIso A' B').inv).1
+  rw [Category.assoc, Iso.hom_inv_id, Category.comp_id, Category.assoc,
+    productMap_productBiprodIso_inv, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+
+/-- The constructed column comparison commutes with the actual coefficient maps. -/
+@[reassoc]
+theorem columnIso_hom_naturality {A' B' : ModuleCat.{v} R} (f : A ⟶ A') (g : B ⟶ B') :
+    HomologicalComplex₂.SplitProjection.columnMap f g ≫ (columnIso A' B').hom =
+      (columnIso A B).hom ≫ ModuleCat.SplitProjection.columnMap f g := by
+  apply HomologicalComplex.Hom.ext
+  funext n
+  cases n with
+  | zero =>
+      simp only [HomologicalComplex.comp_f, HomologicalComplex₂.SplitProjection.columnMap_f_zero,
+        columnMap_f_zero, columnIso_hom_f_zero]
+      exact productChart_naturality A B f g
+  | succ n =>
+      cases n with
+      | zero =>
+          simp only [HomologicalComplex.comp_f, HomologicalComplex₂.SplitProjection.columnMap_f_one,
+            columnMap_f_one, columnIso_hom_f_one]
+          exact productChart_naturality A B f g
+      | succ n =>
+          simp [columnIso, columnCellIso, HomologicalComplex₂.SplitProjection.columnMap,
+            HomologicalComplex₂.SplitProjection.columnMapComponent, columnMap, columnMapComponent]
+
+end GenericComparison
+
 /-- The actual degree-one homology is the surviving second summand. -/
 def columnHomologyOneIso : (column A B).homology 1 ≅ B :=
-  (column A B).homologyIsoSc' 2 1 0
-    ((ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel 2 1 from rfl))
-    ((ComplexShape.down ℕ).next_eq' (show (ComplexShape.down ℕ).Rel 1 0 from rfl)) ≪≫
-      ShortComplex.homologyMapIso (columnOneShortComplexIso A B) ≪≫
-        (oneHomologyData A B).left.homologyIso
+  ((HomologicalComplex.homologyFunctor (ModuleCat.{v} R) (ComplexShape.down ℕ) 1).mapIso
+    (GenericComparison.columnIso A B)).symm ≪≫
+      HomologicalComplex₂.SplitProjection.columnHomologyOneIso A B
 
 /-- The actual degree-zero homology is the surviving second summand. -/
 def columnHomologyZeroIso : (column A B).homology 0 ≅ B :=
-  (column A B).homologyIsoSc' 1 0 0
-    ((ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel 1 0 from rfl))
-    ChainComplex.next_nat_zero ≪≫
-      ShortComplex.homologyMapIso (columnZeroShortComplexIso A B) ≪≫
-        (zeroHomologyData A B).left.homologyIso
+  ((HomologicalComplex.homologyFunctor (ModuleCat.{v} R) (ComplexShape.down ℕ) 0).mapIso
+    (GenericComparison.columnIso A B)).symm ≪≫
+      HomologicalComplex₂.SplitProjection.columnHomologyZeroIso A B
 
 variable {A B}
 
@@ -443,96 +552,45 @@ private theorem homology_sc'_naturality
     (HomologicalComplex.natIsoSc' (ModuleCat.{v} R) (ComplexShape.down ℕ) i j k hi hk)
     (ShortComplex.homologyFunctor (ModuleCat.{v} R))).hom.naturality φ
 
+private theorem columnIso_homology_inv_naturality (f : A ⟶ A') (g : B ⟶ B') (q : ℕ) :
+    HomologicalComplex.homologyMap (columnMap f g) q ≫
+        ((HomologicalComplex.homologyFunctor (ModuleCat.{v} R) (ComplexShape.down ℕ) q).mapIso
+          (GenericComparison.columnIso A' B')).inv =
+      ((HomologicalComplex.homologyFunctor (ModuleCat.{v} R) (ComplexShape.down ℕ) q).mapIso
+        (GenericComparison.columnIso A B)).inv ≫
+          HomologicalComplex.homologyMap (HomologicalComplex₂.SplitProjection.columnMap f g) q := by
+  let H := HomologicalComplex.homologyFunctor (ModuleCat.{v} R) (ComplexShape.down ℕ) q
+  let eK := H.mapIso (GenericComparison.columnIso A B)
+  let eL := H.mapIso (GenericComparison.columnIso A' B')
+  have h := congrArg H.map (GenericComparison.columnIso_hom_naturality A B f g)
+  simp only [Functor.map_comp] at h
+  change H.map (HomologicalComplex₂.SplitProjection.columnMap f g) ≫ eL.hom =
+    eK.hom ≫ H.map (columnMap f g) at h
+  apply (cancel_mono eL.hom).1
+  change (H.map (columnMap f g) ≫ eL.inv) ≫ eL.hom =
+    (eK.inv ≫ H.map (HomologicalComplex₂.SplitProjection.columnMap f g)) ≫ eL.hom
+  rw [Category.assoc, Iso.inv_hom_id, Category.comp_id,
+    Category.assoc, h, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+
 /-- In degree one, the native homology map is the actual second coefficient map. -/
 @[reassoc]
 theorem columnHomologyOneIso_hom_naturality (f : A ⟶ A') (g : B ⟶ B') :
     HomologicalComplex.homologyMap (columnMap f g) 1 ≫ (columnHomologyOneIso A' B').hom =
       (columnHomologyOneIso A B).hom ≫ g := by
-  let eK := (column A B).homologyIsoSc' 2 1 0
-    ((ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel 2 1 from rfl))
-    ((ComplexShape.down ℕ).next_eq' (show (ComplexShape.down ℕ).Rel 1 0 from rfl))
-  let eL := (column A' B').homologyIsoSc' 2 1 0
-    ((ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel 2 1 from rfl))
-    ((ComplexShape.down ℕ).next_eq' (show (ComplexShape.down ℕ).Rel 1 0 from rfl))
-  have hSc := homology_sc'_naturality (columnMap f g) 2 1 0
-    ((ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel 2 1 from rfl))
-    ((ComplexShape.down ℕ).next_eq' (show (ComplexShape.down ℕ).Rel 1 0 from rfl))
-  have hChart := congrArg (fun φ ↦ ShortComplex.homologyMap φ)
-    (column_sc_one_iso_naturality f g)
-  simp only [ShortComplex.homologyMap_comp] at hChart
-  let γ := ShortComplex.HomologyMapData.ofIsLimitKernelFork (oneShortComplexMap f g)
-    rfl (kernelFork A B) (kernelFork_isLimit A B)
-    rfl (kernelFork A' B') (kernelFork_isLimit A' B') g (inSecond_productMap f g)
-  have hModel := γ.left.homologyMap_comm
-  calc
-    _ = eK.hom ≫ ShortComplex.homologyMap
-        ((HomologicalComplex.shortComplexFunctor' (ModuleCat.{v} R) (ComplexShape.down ℕ)
-          2 1 0).map (columnMap f g)) ≫
-        (ShortComplex.homologyMapIso (columnOneShortComplexIso A' B')).hom ≫
-        (oneHomologyData A' B').left.homologyIso.hom := by
-      simpa only [columnHomologyOneIso, Iso.trans_hom, eK, eL, Category.assoc] using
-        hSc =≫ ((ShortComplex.homologyMapIso (columnOneShortComplexIso A' B')).hom ≫
-          (oneHomologyData A' B').left.homologyIso.hom)
-    _ = eK.hom ≫ (ShortComplex.homologyMapIso (columnOneShortComplexIso A B)).hom ≫
-        ShortComplex.homologyMap (oneShortComplexMap f g) ≫
-        (oneHomologyData A' B').left.homologyIso.hom := by
-      simpa only [Category.assoc] using eK.hom ≫=
-        (hChart =≫ (oneHomologyData A' B').left.homologyIso.hom)
-    _ = _ := by
-      simpa only [columnHomologyOneIso, Iso.trans_hom, eK, γ, Category.assoc] using
-        (eK.hom ≫ (ShortComplex.homologyMapIso (columnOneShortComplexIso A B)).hom) ≫= hModel
+  dsimp only [columnHomologyOneIso, Iso.trans_hom, Iso.symm_hom]
+  rw [← Category.assoc, columnIso_homology_inv_naturality, Category.assoc,
+    HomologicalComplex₂.SplitProjection.columnHomologyOneIso_hom_naturality]
+
 
 /-- In degree zero, the native homology map is the actual second coefficient map. -/
 @[reassoc]
 theorem columnHomologyZeroIso_hom_naturality (f : A ⟶ A') (g : B ⟶ B') :
     HomologicalComplex.homologyMap (columnMap f g) 0 ≫ (columnHomologyZeroIso A' B').hom =
       (columnHomologyZeroIso A B).hom ≫ g := by
-  let eK := (column A B).homologyIsoSc' 1 0 0
-    ((ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel 1 0 from rfl))
-    ChainComplex.next_nat_zero
-  let eL := (column A' B').homologyIsoSc' 1 0 0
-    ((ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel 1 0 from rfl))
-    ChainComplex.next_nat_zero
-  have hSc := homology_sc'_naturality (columnMap f g) 1 0 0
-    ((ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel 1 0 from rfl))
-    ChainComplex.next_nat_zero
-  have hChart := congrArg (fun φ ↦ ShortComplex.homologyMap φ)
-    (column_sc_zero_iso_naturality f g)
-  simp only [ShortComplex.homologyMap_comp] at hChart
-  let γ := ShortComplex.HomologyMapData.ofIsColimitCokernelCofork (zeroShortComplexMap f g)
-    rfl (cokernelCofork A B) (cokernelCofork_isColimit A B)
-    rfl (cokernelCofork A' B') (cokernelCofork_isColimit A' B') g (productMap_second f g)
-  have hModel := γ.left.homologyMap_comm
-  calc
-    _ = eK.hom ≫ ShortComplex.homologyMap
-        ((HomologicalComplex.shortComplexFunctor' (ModuleCat.{v} R) (ComplexShape.down ℕ)
-          1 0 0).map (columnMap f g)) ≫
-        (ShortComplex.homologyMapIso (columnZeroShortComplexIso A' B')).hom ≫
-        (zeroHomologyData A' B').left.homologyIso.hom := by
-      simpa only [columnHomologyZeroIso, Iso.trans_hom, eK, eL, Category.assoc] using
-        hSc =≫ ((ShortComplex.homologyMapIso (columnZeroShortComplexIso A' B')).hom ≫
-          (zeroHomologyData A' B').left.homologyIso.hom)
-    _ = eK.hom ≫ (ShortComplex.homologyMapIso (columnZeroShortComplexIso A B)).hom ≫
-        ShortComplex.homologyMap (zeroShortComplexMap f g) ≫
-        (zeroHomologyData A' B').left.homologyIso.hom := by
-      simpa only [Category.assoc] using eK.hom ≫=
-        (hChart =≫ (zeroHomologyData A' B').left.homologyIso.hom)
-    _ = _ := by
-      simpa only [columnHomologyZeroIso, Iso.trans_hom, eK, γ, Category.assoc] using
-        (eK.hom ≫ (ShortComplex.homologyMapIso (columnZeroShortComplexIso A B)).hom) ≫= hModel
+  dsimp only [columnHomologyZeroIso, Iso.trans_hom, Iso.symm_hom]
+  rw [← Category.assoc, columnIso_homology_inv_naturality, Category.assoc,
+    HomologicalComplex₂.SplitProjection.columnHomologyZeroIso_hom_naturality]
 
-/-- The original projection column endomorphism, not an assumed homology map. -/
-def columnProjection : column A B ⟶ column A B := columnMap (𝟙 A) (0 : B ⟶ B)
-
-@[simp]
-theorem columnProjection_f_zero : (columnProjection (A := A) (B := B)).f 0 = projection A B := by
-  ext x
-  rfl
-
-@[simp]
-theorem columnProjection_f_one : (columnProjection (A := A) (B := B)).f 1 = projection A B := by
-  ext x
-  rfl
 
 /-- The nonzero first-coordinate column map induces zero on degree-one homology. -/
 theorem columnProjection_homology_one :

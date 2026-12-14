@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Algebra.Category.ModuleCat.SplitProjectionColumn
 public import MathlibExt.Algebra.Homology.PartialTotalBicomplexFunctors
+public import MathlibExt.Algebra.Homology.SplitProjection.Bicomplex
 private import Mathlib.Tactic
 
 /-!
@@ -151,6 +152,34 @@ theorem gridMap_comp (f : A ⟶ A') (g : B ⟶ B') (f' : A' ⟶ A'') (g' : B' �
 
 variable (A B)
 
+namespace GenericComparison
+
+variable {R : Type u} [Ring R] (A B : ModuleCat.{v} R)
+
+/-- The actual column comparisons in the two retained grid degrees. -/
+def gridColumnIso (p : ℕ) :
+    (HomologicalComplex₂.SplitProjection.grid A B).X p ≅ (ModuleCat.SplitProjection.grid A
+        B).X p := by
+  cases p with
+  | zero => exact columnIso A B
+  | succ p =>
+      cases p with
+      | zero => exact columnIso A B
+      | succ p => exact Iso.refl _
+
+/-- The original module model receives the generic abelian grid by an actual native Iso. -/
+def gridIso : HomologicalComplex₂.SplitProjection.grid A B ≅ ModuleCat.SplitProjection.grid A B :=
+  HomologicalComplex.Hom.isoOfComponents (gridColumnIso A B) (by
+    intro i j hij
+    obtain rfl : i = j + 1 := hij.symm
+    rw [HomologicalComplex₂.SplitProjection.grid_d_succ, ModuleCat.SplitProjection.grid_d_succ]
+    cases j with
+    | zero => exact columnIso_projection A B
+    | succ j => cases j <;> simp [gridColumnIso, HomologicalComplex₂.SplitProjection.gridD,
+        ModuleCat.SplitProjection.gridD])
+
+end GenericComparison
+
 /-- The actual column homology coordinate at either of the two retained degrees. -/
 def columnHomologyIso (q : Fin 2) : (column A B).homology q.val ≅ B := by
   fin_cases q
@@ -265,25 +294,11 @@ theorem gridFirstPageIso_hom_naturality (f : A ⟶ A') (g : B ⟶ B') (p q : Fin
   have h := partialTotalFirstPageVerticalHomologyIso_hom_bicomplex_naturality
     (gridMap f g) p.val q.val
   have hColumn := columnHomologyIso_hom_naturality f g q
-  fin_cases p
-  · calc
-      _ = ((grid A B).partialTotalFirstPageVerticalHomologyIso 0 q.val).hom ≫
-          HomologicalComplex.homologyMap (columnMap f g) q.val ≫
-          (columnHomologyIso A' B' q).hom := by
-        simpa only [gridFirstPageIso, Iso.trans_hom, Category.assoc] using
-          h =≫ (columnHomologyIso A' B' q).hom
-      _ = _ := by
-        simpa only [gridFirstPageIso, Iso.trans_hom, Category.assoc] using
-          ((grid A B).partialTotalFirstPageVerticalHomologyIso 0 q.val).hom ≫= hColumn
-  · calc
-      _ = ((grid A B).partialTotalFirstPageVerticalHomologyIso 1 q.val).hom ≫
-          HomologicalComplex.homologyMap (columnMap f g) q.val ≫
-          (columnHomologyIso A' B' q).hom := by
-        simpa only [gridFirstPageIso, Iso.trans_hom, Category.assoc] using
-          h =≫ (columnHomologyIso A' B' q).hom
-      _ = _ := by
-        simpa only [gridFirstPageIso, Iso.trans_hom, Category.assoc] using
-          ((grid A B).partialTotalFirstPageVerticalHomologyIso 1 q.val).hom ≫= hColumn
+  fin_cases p <;>
+    simpa only [gridFirstPageIso, Iso.trans_hom, Category.assoc,
+      gridMap_f_zero, gridMap_f_one, hColumn] using
+        h =≫ (columnHomologyIso A' B' q).hom
+
 
 /-- The actual native second-page map reads the same original second coefficient. -/
 @[reassoc]

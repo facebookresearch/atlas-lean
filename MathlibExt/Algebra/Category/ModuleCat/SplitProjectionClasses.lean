@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Category.ModuleCat.SplitProjectionBicomplex
+public import MathlibExt.Algebra.Homology.SplitProjection.Classes
 private import Mathlib.Tactic
 
 /-!
@@ -91,25 +92,29 @@ theorem zeroClass_read : zeroClass A B ≫ (zeroHomologyData A B).left.homologyI
 
 /-- The actual native one-class in the original column. -/
 def columnOneClass : B ⟶ (column A B).homology 1 :=
-  oneClass A B ≫ (ShortComplex.homologyMapIso (columnOneShortComplexIso A B)).inv ≫
-    ((column A B).homologyIsoSc' 2 1 0
-      ((ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel 2 1 from rfl))
-      ((ComplexShape.down ℕ).next_eq' (show (ComplexShape.down ℕ).Rel 1 0 from rfl))).inv
+  HomologicalComplex₂.SplitProjection.columnOneClass A B ≫
+    ((HomologicalComplex.homologyFunctor (ModuleCat.{v} R) (ComplexShape.down ℕ) 1).mapIso
+      (GenericComparison.columnIso A B)).hom
+
 
 /-- The actual native zero-class in the original column. -/
 def columnZeroClass : B ⟶ (column A B).homology 0 :=
-  zeroClass A B ≫ (ShortComplex.homologyMapIso (columnZeroShortComplexIso A B)).inv ≫
-    ((column A B).homologyIsoSc' 1 0 0
-      ((ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel 1 0 from rfl))
-      ChainComplex.next_nat_zero).inv
+  HomologicalComplex₂.SplitProjection.columnZeroClass A B ≫
+    ((HomologicalComplex.homologyFunctor (ModuleCat.{v} R) (ComplexShape.down ℕ) 0).mapIso
+      (GenericComparison.columnIso A B)).hom
+
 
 theorem columnOneClass_read : columnOneClass A B ≫ (columnHomologyOneIso A B).hom = 𝟙 B := by
-  simpa only [columnOneClass, columnHomologyOneIso, Iso.trans_hom, Category.assoc,
-    Iso.inv_hom_id_assoc] using oneClass_read A B
+  simpa only [columnOneClass, columnHomologyOneIso, Iso.trans_hom,
+    Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc] using
+      HomologicalComplex₂.SplitProjection.columnOneClass_read A B
+
 
 theorem columnZeroClass_read : columnZeroClass A B ≫ (columnHomologyZeroIso A B).hom = 𝟙 B := by
-  simpa only [columnZeroClass, columnHomologyZeroIso, Iso.trans_hom, Category.assoc,
-    Iso.inv_hom_id_assoc] using zeroClass_read A B
+  simpa only [columnZeroClass, columnHomologyZeroIso, Iso.trans_hom,
+    Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc] using
+      HomologicalComplex₂.SplitProjection.columnZeroClass_read A B
+
 
 /-- The original column class at either retained degree. -/
 def columnClass (q : Fin 2) : B ⟶ (column A B).homology q.val := by
