@@ -305,8 +305,7 @@ theorem reach_nil {B : Proc Unit} (h : ReflTransGen unitConsistent.Step .nil B) 
     exact (nil_not_reduces hQ).elim
 
 /-- The empty term is `𝒯`-compatible under any hierarchy, witnessed by itself. -/
-theorem nil_tcompatible : TCompatible unitHierarchy (.nil : Proc Unit) :=
-  ⟨.nil, .refl _, trivial⟩
+theorem nil_tcompatible {T : Type*} (H : Hierarchy T) : TCompatible H (.nil : Proc T) := ⟨.nil, .refl _, trivial⟩
 
 /-- Every term reachable from `.nil` along the trivial annotation is `𝒯`-compatible: only
 `.nil` is reachable. -/
@@ -314,7 +313,7 @@ theorem reach_nil_tcompatible (B : Proc Unit)
     (hB : ReflTransGen unitConsistent.Step .nil B) : TCompatible unitHierarchy B := by
   have hBeq := reach_nil hB
   subst hBeq
-  exact nil_tcompatible
+  exact nil_tcompatible unitHierarchy
 
 /-- The empty term is hierarchical: annotate it by the root-only hierarchy and lift reductions
 trivially. -/
