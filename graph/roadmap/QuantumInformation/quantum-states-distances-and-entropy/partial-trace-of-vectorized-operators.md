@@ -8,7 +8,7 @@ $$
 
 ## Expansion
 
-The proof uses the rank-one case of the operator-vector correspondence (Watrous, equation (1.129)), which needs its own page; with it, the identity follows by linearity in $A$ and $B$ from the [right partial trace of a rank-one matrix](../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right-vec-mul-vec-star.md).
+Proof inputs: the rank-one case of the operator-vector correspondence (Watrous, equation (1.129)); with it, the identity follows by linearity in $A$ and $B$ from the [right partial trace of a rank-one matrix](../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right-vec-mul-vec-star.md).
 
 ## Depends on
 

@@ -8,7 +8,7 @@ $$
 
 ## Expansion
 
-Two facts used in the proof need their own pages: the positive square root of $\begin{pmatrix}AA^*&0\\0&0\end{pmatrix}$ is $\begin{pmatrix}\sqrt{AA^*}&0\\0&0\end{pmatrix}$, by uniqueness of positive square roots, so the operators $P$ and $Q$ of the block polar decomposition identities are these block square roots; and the trace norm of $\begin{pmatrix}X&0\\0&0\end{pmatrix}$ equals $\|X\|_1$. With them, $F(AA^*,BB^*)=\|PQ\|_1=\|U^*PQV\|_1=\|A^*B\|_1$ by unitary invariance of the trace norm.
+Proof inputs: the positive square root of $\begin{pmatrix}AA^*&0\\0&0\end{pmatrix}$ is $\begin{pmatrix}\sqrt{AA^*}&0\\0&0\end{pmatrix}$, by uniqueness of positive square roots, so the operators $P$ and $Q$ of the block polar decomposition identities are these block square roots; and the trace norm of $\begin{pmatrix}X&0\\0&0\end{pmatrix}$ equals $\|X\|_1$. With them, $F(AA^*,BB^*)=\|PQ\|_1=\|U^*PQV\|_1=\|A^*B\|_1$ by unitary invariance of the trace norm.
 
 ## Depends on
 

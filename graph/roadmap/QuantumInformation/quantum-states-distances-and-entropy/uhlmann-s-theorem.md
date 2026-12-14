@@ -8,7 +8,7 @@ $$F(\rho, \sigma) = \max\{ |\langle u, v\rangle| : v \in \mathcal{X} \otimes \ma
 
 ## Expansion
 
-Watrous, Theorem 3.22, equation (3.146), uses the action of a unitary on the second tensor factor under vectorization, the correspondence between vector and operator inner products, and the conversion of an operator inner product to the unitary trace-norm variational expression. These identities require separate statements and prerequisite pages.
+Proof inputs (Watrous, Theorem 3.22, equation (3.146)): the action of a unitary on the second tensor factor under vectorization, the correspondence between vector and operator inner products, and the conversion of an operator inner product to the unitary trace-norm variational expression.
 
 ## Depends on
 
