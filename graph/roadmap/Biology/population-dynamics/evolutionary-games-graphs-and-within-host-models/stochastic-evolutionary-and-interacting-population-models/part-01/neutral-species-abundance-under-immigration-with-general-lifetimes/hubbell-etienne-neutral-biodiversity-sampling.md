@@ -8,6 +8,10 @@ $$
 
 where $(x)_n = x(x+1)\cdots(x+n-1)$ is the Pochhammer symbol and $K(D, A) = \sum_{\sum a_i = A} \prod_{i=1}^S |s(n_i, a_i)|$ sums products of unsigned Stirling numbers of the first kind, recovering Ewens's formula as $m \to 1$ ($I \to \infty$).
 
+## Depends on
+
+- [Ewens sampling formula](../../../../../population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/ewens-prob.md)
+
 ## Expansion
 
 A sound expansion replaces this node with planned pages covering:
