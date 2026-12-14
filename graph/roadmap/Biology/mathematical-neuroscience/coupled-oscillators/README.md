@@ -29,7 +29,6 @@
 - [Coupled Field](coupled-field.md)
 - [Synchronous Orbit](synchronous-orbit.md)
 - [Exponentially Stable Cycle](exponentially-stable-cycle.md)
-- [Synchronization of coupled limit cycles](exists-exponentially-stable-synchronous.md)
 - [Synchronization of coupled limit cycles under separable dissipative coupling](synchronization-of-coupled-limit-cycles-under-separable-dissipative-coupling.md)
 - [Vector field of a Kuramoto network](kuramoto-network-field.md)
 - [Coupling matrix of edge weights](edge-coupling-matrix.md)
