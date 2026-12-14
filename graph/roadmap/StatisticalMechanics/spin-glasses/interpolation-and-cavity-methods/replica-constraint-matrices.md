@@ -1,6 +1,6 @@
 # Replica constraint matrices
 
-Let $G$ be a random probability measure on the unit ball of a separable Hilbert space $H$. Let $(\sigma^\ell)_{\ell\ge1}$ be replicas sampled independently from $G$. Write $\langle\cdot\rangle$ for averaging with respect to $G^{\otimes\infty}$ and $\mathbb E$ for expectation over the randomness of $G$. Set $R_{\ell,\ell'}=\sigma^\ell\cdot\sigma^{\ell'}$ and $R^k=(R_{\ell,\ell'})_{\ell,\ell'\le k}$ for $k\ge1$.
+Let $G$ be a random [probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md) on the unit ball of a separable Hilbert space $H$. Let $(\sigma^\ell)_{\ell\ge1}$ be replicas sampled independently from $G$. Write $\langle\cdot\rangle$ for averaging with respect to $G^{\otimes\infty}$ and $\mathbb E$ for expectation over the randomness of $G$. Set $R_{\ell,\ell'}=\sigma^\ell\cdot\sigma^{\ell'}$ and $R^k=(R_{\ell,\ell'})_{\ell,\ell'\le k}$ for $k\ge1$.
 
 Let $\mu$ be the distribution of $R_{1,2}$ under $\mathbb E G^{\otimes2}$, and let $q^*=\sup\operatorname{supp}\mu$, where $\operatorname{supp}$ denotes support.
 
@@ -25,6 +25,7 @@ The condition $n\ge2$ ensures that this maximum is over a nonempty set.
 ## Depends on
 
 - [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a Hilbert space, assumed separable.
+- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Sources
 
