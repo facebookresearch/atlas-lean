@@ -618,9 +618,9 @@ end Main
 space over a field $K$ of characteristic different from $2$, and let $n=\dim_K V$. Every isometry
 $\varphi$ of $(V,Q)$ is a product of at most $n$ hyperplane reflections along anisotropic vectors.
 For any factorization into $k$ such reflections, $\det\varphi=(-1)^k$. Hence $\det\varphi=1$
-if and only if $\varphi$ is a product of an even number of hyperplane reflections. The bound
-of $n$ reflections is sharp: $-\mathrm{id}_V$ requires all $n$ and is the product of the
-reflections along any ordered orthogonal basis.
+if and only if $\varphi$ is a product of $k$ hyperplane reflections for some even
+$k \le 2\lfloor n/2\rfloor$. The bound of $n$ reflections is sharp: $-\mathrm{id}_V$ requires
+all $n$ and is the product of the reflections along any ordered orthogonal basis.
 
 Source: É. Cartan, *Leçons sur la théorie des spineurs*, Hermann, 1938 (English translation:
 *The Theory of Spinors*, Dover, 1981).
