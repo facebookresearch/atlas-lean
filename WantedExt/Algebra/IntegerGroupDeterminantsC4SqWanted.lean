@@ -80,20 +80,6 @@ public theorem mem_c4SqExceptionalSet_1625 : (1625 : ℤ) ∈ c4SqExceptionalSet
   ⟨1, 1, 1, 2, five_thirteen_mem_primesFiveModEight.1, five_thirteen_mem_primesFiveModEight.1,
     five_thirteen_mem_primesFiveModEight.2, by decide, by norm_num⟩
 
-/-- **Even integer group determinants of $C_4 \times C_4$.** Let $C_4$ be the cyclic group of
-order $4$, $S(C_4^2)$ the set of integer group determinants of $C_4 \times C_4$ and $P$ the set
-of positive primes $p \equiv -3 \pmod 8$, and let $z \in S(C_4^2)$. If $z$ is even, then
-$2^{15} \mid z$. If $z = 2^{15}(2t + 1)$ for some integer $t$, then $z = 2^{15} p (2m + 1)$ for
-some $p \in P$ and some integer $m$.
-
-Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
-C_4^2*, INTEGERS 24 (2024), Article A30, Lemma 14 (`integers-2024-A30-lem-14`). -/
-public theorem_wanted even_mem_integerGroupDeterminants_c4Sq {z : ℤ}
-    (hz : z ∈ integerGroupDeterminants (Fin 4 × Fin 4)) :
-    (2 ∣ z → 2 ^ 15 ∣ z) ∧
-      ((∃ t : ℤ, z = 2 ^ 15 * (2 * t + 1)) →
-        ∃ p ∈ primesFiveModEight, ∃ m : ℤ, z = 2 ^ 15 * p * (2 * m + 1))
-
 /-- **Integer group determinants of $C_4 \times C_4$.** Let $C_4$ be the cyclic group of order
 $4$, let $S(C_4^2)$ be the set of integer group determinants of $C_4 \times C_4$, let $P$ be the
 set of positive primes $p \equiv -3 \pmod 8$, and let $A$ be the set of products
