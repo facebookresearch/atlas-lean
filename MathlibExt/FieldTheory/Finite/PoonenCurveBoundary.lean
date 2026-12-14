@@ -173,11 +173,10 @@ only the bound for the union, in $\mathbb{P}^3(K)$. Poonen's set $S$ below lies 
 normalization of the projective closure of $X$, over $\overline{\mathbb{F}}_q$, in the inverse
 images of these hyperplanes; this theorem does not state that correspondence.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
-June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"$X = \overline{X}' - S$ for some finite subscheme with at most 12 geometric points, contained in
-the inverse images of three hyperplanes: $y_1 = 0$, $y_2 = 0$, and the one at infinity." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], where $X$ is $\overline{X}'$ with a
+finite subscheme $S$ removed; $S$ has at most $12$ geometric points, all on the inverse images of
+the hyperplanes $y_1 = 0$, $y_2 = 0$ and the hyperplane at infinity. -/
 theorem encard_boundary_le_twelve {c : K} (hc : c ≠ 0) (a : K) :
     {p : Projectivization K (Fin 4 → K) | (∀ i, eval p.rep (quadricsOdd c a i) = 0) ∧
       p.rep 1 * p.rep 2 * p.rep 3 = 0}.encard ≤ 12 := by
