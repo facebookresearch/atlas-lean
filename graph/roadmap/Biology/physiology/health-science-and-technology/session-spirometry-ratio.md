@@ -12,14 +12,6 @@ $$
 
 It is dimensionless; $100R$ is the numerical percentage. If either quantity lacks even a usable reading, this construction has no value. With two fully acceptable maneuvers giving (FEV₁, FVC) of (2.80, 3.60) and (2.75, 3.70) L, the session ratio is $2.80/3.70$, about 0.757. It is neither the largest individual ratio nor the mean of the two ratios.
 
-## Depends on
-
-- [Forced expiratory volumes from a volume–time trace](forced-expiratory-volumes.md)
-
-## Proof depends on
-
-None; the selection and ratio are reporting conventions.
-
 ## Sources
 
 - B. L. Graham et al., [Standardization of Spirometry 2019 Update](https://doi.org/10.1164/rccm.201908-1590ST), “Reported Values,” opening paragraph and Table 9; Table 7 gives the quality criteria.
