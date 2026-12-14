@@ -19,4 +19,4 @@ For the quotient identity and the soluble-group centralizer theorem, see [The Fi
 
 ## Further reading
 
-K. I. Piterman and S. D. Smith, [“Some results on Quillen’s conjecture via equivalent-poset techniques”](https://ems.press/content/serial-article-files/51406), *J. Comb. Algebra* 9 (2025), 265–387, §2, “Finite groups”, p. 274, paragraph before Remark 2.1 (background on $p$-cores and the Fitting subgroup; the product description is recalled there). For the product notation, see the [group of families with coordinatewise multiplication](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Pi/Basic.lean#L115 "Pi.group").
+K. I. Piterman and S. D. Smith, [“Some results on Quillen’s conjecture via equivalent-poset techniques”](https://ems.press/content/serial-article-files/51406), *J. Comb. Algebra* 9 (2025), 265–387, §2, “Finite groups”, p. 274, paragraph before Remark 2.1 (background on $p$-cores and the Fitting subgroup; the product description is recalled there).
