@@ -8,10 +8,6 @@ $R \to S$ is essentially of finite type, that $M$ is a nonzero $S'$-module of fi
 that $M / \mathfrak m M$ is flat over $S / \mathfrak m S$ and that $M$ is flat over $R$. Then $S$
 is essentially of finite presentation and flat over $R$, and $M$ is flat over $S$.
 
-## Depends on
-
-- [Fibrewise criterion with both ring maps essentially of finite presentation](fibrewise-criterion-with-both-ring-maps-of-finite-presentation.md)
-
 ## Proof depends on
 
 - [Fibrewise criterion with both ring maps essentially of finite presentation](fibrewise-criterion-with-both-ring-maps-of-finite-presentation.md),
@@ -44,8 +40,8 @@ Expand the steps of the proof of The Stacks project, Algebra, Lemma 10.128.9, Ta
 
 The approximation inputs are [absolute Noetherian approximation of local ring maps](absolute-noetherian-approximation-of-local-ring-maps.md)
 and [descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md).
-The module approximation Tag 00QX and the injectivity criterion Tag 00ME remain steps named in
-the expansions of those inputs.
+The [module approximation](noetherian-approximation-of-finitely-presented-modules.md) is linked in those expansions; the injectivity
+criterion Tag 00ME remains a step named in the expansions of those inputs.
 
 ## Sources
 

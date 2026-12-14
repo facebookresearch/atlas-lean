@@ -9,7 +9,7 @@ over $R$ and $M$ is flat over $S$.
 ## Proof depends on
 
 - [Absolute Noetherian approximation of local ring maps](absolute-noetherian-approximation-of-local-ring-maps.md)
-- The module approximation of The Stacks project, Algebra, Section 10.127, Tag 00QX
+- [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md)
 - [Descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md)
 - [Fibrewise criterion of flatness, Noetherian case](../../../RingTheory/modules/flat-modules-and-exact-tensor-products/flat-and-flat-of-flat-of-flat-quotient-m.md),
   The Stacks project, Algebra, Tag 00MP
@@ -28,7 +28,7 @@ Expand the steps of the proof of The Stacks project, Algebra, Lemma 10.128.8, Ta
 - Apply [descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md)
   to the approximation of $M$ over $R$.
 - Record the closed-fibre colimits and their transition properties; state the module
-  approximation input Tag 00QX for this system.
+  approximation input [Tag 00QX](noetherian-approximation-of-finitely-presented-modules.md) for this system.
 - Apply [descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md)
   to the closed-fibre modules.
 - Verify the hypotheses of the [Noetherian case](../../../RingTheory/modules/flat-modules-and-exact-tensor-products/flat-and-flat-of-flat-of-flat-quotient-m.md)

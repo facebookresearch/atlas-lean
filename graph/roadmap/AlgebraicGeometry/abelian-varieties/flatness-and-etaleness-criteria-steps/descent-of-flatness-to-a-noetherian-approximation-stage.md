@@ -2,18 +2,13 @@
 
 Let $R \to S$ be a local homomorphism of local rings and let $M$ be an $S$-module. Let
 $(\Lambda, \leq)$, the local ring homomorphisms $R_\lambda \to S_\lambda$, and the
-$S_\lambda$-modules $M_\lambda$ be the approximation data of The Stacks project, Algebra,
-Section 10.127, Tag 00QX, with all the hypotheses of that lemma. Assume that $M$ is flat over $R$.
+$S_\lambda$-modules $M_\lambda$ be the data of a system as in
+[Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md). Assume that $M$ is flat over $R$.
 Then there exists $\lambda \in \Lambda$ such that $M_\lambda$ is flat over $R_\lambda$.
-
-## Depends on
-
-- The Stacks project, Algebra, Section 10.127, Tag 00QX: the module approximation data and their
-  hypotheses
 
 ## Proof depends on
 
-- The module approximation of The Stacks project, Algebra, Section 10.127, Tag 00QX
+- [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md)
 - The description of $\operatorname{Tor}_1$ in The Stacks project, Algebra, Remark, Tag 00M6
 - The finite generation and colimit steps in the proof of The Stacks project, Algebra,
   Lemma 10.128.3, Tag 00R6
