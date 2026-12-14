@@ -1,8 +1,8 @@
 # Common zeros obstruct density
 
 Suppose every function in a family $A\subseteq C(X,K)$
-vanishes at one point $x$ of a topological space $X$, with $K$ the real or complex scalar field.
-Then $A$ is not dense in the compact-open topology on $C(X,K)$.
+vanishes at one point $x$ of a topological space $X$, where $K$ is a real- or complex-like normed
+field. Then $A$ is not dense in the compact-open topology on $C(X,K)$.
 
 ## Sources
 
