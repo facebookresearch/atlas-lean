@@ -1,18 +1,56 @@
 # Stable four-particle-cluster potentials have canonical thermodynamics
 
-Let $M_L$ be the largest size of a unit-separated subset of $[-L/2,L/2]^3$, let $p=\lim_{L\to\infty}M_L/L^3>0$, and put $A=3/(2p)$. Fix $\delta=10^{-3}$ and a nonnegative radial $C^1$ kernel $w$ supported in the unit ball, positive on the ball of radius $1/2$, and normalized by $\int_{\mathbb R^3}w=1$. For $t>1$, let $\psi_t$ be the divergent radial core that vanishes exactly on the shell $[e^{-t},(1+\delta)e^{-t}]$ and outside the unit ball, and has height at least $t^2$ at every other positive radius below $1$. Write $w_R(x)=R^{-3}w(x/R)$.
+Let $s$ be Mathlib's `Real.smoothTransition`, let
 
-For nonnegative masses $(\sigma_j)$ and ranges $R_j\ge1$ with $\sum_j\sigma_j\le A+1$, set
+$$c=\int_{\mathbb R^3}s(2-2\lVert y\rVert)\,dy,
+\qquad
+\kappa(r)=\frac{s(2-2r)}{c},
+\qquad
+\kappa_R(r)=R^{-3}\kappa(r/R),$$
 
-$$\Phi=\psi_t-t\sum_j\sigma_j w_{R_j}.$$
+and put $\kappa_0=c^{-1}$. For $t>1$ and positive $r$, define the radial core
 
-For all sufficiently large $t$, every such $\Phi$ is stable, with $U_N^\Phi\ge-(t^2/2)N$, and satisfies a uniform quadratic lower bound in the occupation numbers of cubes of side $1/4$. For every $\beta>0$ and $d\ge0$, the canonical limit
+$$
+\psi_t(r)=
+\begin{cases}
+t^2+(e^{-t}/r)^{12},&0<r<e^{-t},\\
+0,&e^{-t}\le r\le(1+10^{-3})e^{-t},\\
+t^2,&(1+10^{-3})e^{-t}<r<1,\\
+0,&r\ge1.
+\end{cases}
+$$
 
-$$H_\Phi(\beta,d)=-\lim_{\substack{L\to\infty\\N/L^3\to d}}\frac{\log Z_{L,N}^\Phi(\beta)}{tL^3}$$
+The interaction at collision is $+\infty$. Let $(\sigma_j)$ be a summable sequence of nonnegative reals and let $R_j\ge1$. Define
 
-exists and is finite. Extended by $+\infty$ for $d<0$, it is closed and convex in $d$ and finite and concave in $\beta$. The grand-canonical pressure $Q_\Phi$ exists locally uniformly and is its partial Legendre transform:
+$$\Phi(r)=\psi_t(r)-t\sum_j\sigma_j\kappa_{R_j}(r).$$
 
-$$Q_\Phi(\beta,h)=\sup_{d\ge0}\{hd-H_\Phi(\beta,d)\},\qquad H_\Phi(\beta,d)=\sup_{h\in\mathbb R}\{hd-Q_\Phi(\beta,h)\}.$$
+If
+
+$$\frac{2197\,t\kappa_0}{2}\sum_j\sigma_j\le\frac{t^2}{8},$$
+
+then the extended pair energy of every $N$-particle configuration satisfies
+
+$$E_N^\Phi\ge-\frac{t^2}{2}N.$$
+
+Let $Z_{L,N}^\Phi(\beta)$ be the canonical partition integral in the centered cube of side $L$. For every $\beta,d>0$, and also for $d=0$, the finite limit
+
+$$H_\Phi(\beta,d)=-\lim_{\substack{L\to\infty\\N/L^3\to d}}
+\frac{\log Z_{L,N}^\Phi(\beta)}{tL^3}$$
+
+exists. With
+
+$$\Xi_L^\Phi(\beta,h_0)=\sum_{N\ge0}e^{t h_0N}Z_{L,N}^\Phi(\beta),$$
+
+the finite pressure
+
+$$Q_\Phi(\beta,h_0)=\lim_{L\to\infty}
+\frac{\log\Xi_L^\Phi(\beta,h_0)}{tL^3}$$
+
+exists pointwise, and the two thermodynamic functions are partial conjugates:
+
+$$Q_\Phi(\beta,h_0)=\sup_{d\ge0}\{h_0d-H_\Phi(\beta,d)\},
+\qquad
+H_\Phi(\beta,d)=\sup_{h_0\in\mathbb R}\{h_0d-Q_\Phi(\beta,h_0)\}.$$
 
 ## Depends on
 
@@ -20,5 +58,5 @@ $$Q_\Phi(\beta,h)=\sup_{d\ge0}\{hd-H_\Phi(\beta,d)\},\qquad H_\Phi(\beta,d)=\sup
 
 ## Sources
 
-- Formal development at openai/math commit `3344da59`: [`physicalProfile_stable` and `admissible_physicalProfile`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/Stability.lean#L119-L139), and [`finiteCanonical_tendsto`, `hasCanonicalFreeEnergy_of_core`, and `concaveOn_canonicalDensity`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/CanonicalLimit.lean#L163-L229).
+- Formal development at openai/math commit `3344da59`: the exact [`coreProfile`, `baseKernel`, and normalized `kernel`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/RadialKernel.lean#L15-L80); [`physicalProfile_stable`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/Stability.lean#L119-L139); [`finiteCanonical_tendsto` and `hasCanonicalFreeEnergy_of_core`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/CanonicalLimit.lean#L163-L205); [`physicalPressure_tendsto`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/PhysicalPressure.lean#L81-L93); and [`physical_partialConjugate`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/PressureDuality.lean#L112-L140).
 - OpenAI, *A continuum temperature singularity for a radial pair potential* (24 September 2026), Section 2, especially Lemma 2.1 and Propositions 2.2–2.4, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-continuum-temperature-singularity-for-a-radial-pair-potential-September-24-2026/paper.pdf).

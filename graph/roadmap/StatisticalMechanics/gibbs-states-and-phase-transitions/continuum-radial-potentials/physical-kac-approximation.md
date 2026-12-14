@@ -1,14 +1,29 @@
 # Physical Kac attractions converge to the quadratic pressure transform
 
-Use the stable potential class and thermodynamic functions $H_\Phi,Q_\Phi$ from [Stable four-particle-cluster potentials have canonical thermodynamics](stable-four-particle-cluster-potentials.md). For $\sigma\ge0$, define
+Use the potentials and normalized pressures from [Stable four-particle-cluster potentials have canonical thermodynamics](stable-four-particle-cluster-potentials.md). For a finite convex pressure $Q$ on $\Omega=(0,\infty)\times\mathbb R$ and $a>0$, define
 
-$$ (T_\sigma Q_\Phi)(\beta,h)=\sup_{d\ge0}\left\{hd-H_\Phi(\beta,d)+\frac{\beta\sigma d^2}{2}\right\}. $$
+$$ (T_aQ)(\beta,h)=\sup_{d\in\mathbb R}
+\left\{Q(\beta,h+\beta ad)-\frac{\beta ad^2}{2}\right\}. $$
 
-Suppose $\Phi=\psi_t-t\sum_{j=1}^k\sigma_jw_{R_j}$ has finitely many attractive summands and $\sum_{j=1}^k\sigma_j+\sigma\le A+1$. Then, as the range $R\to\infty$,
+Let $M>0$ and suppose
 
-$$ Q_{\Phi-t\sigma w_R}\longrightarrow T_\sigma Q_\Phi $$
+$$1<t,\qquad 140608\,\kappa_0M\le t,\qquad 1024M<t,$$
 
-uniformly on compact subsets of $(0,\infty)\times\mathbb R$. Moreover, on every compact parameter set the local occupation moments are bounded independently of the attractive ranges, and changing or truncating an attractive tail changes pressure by at most a constant times the omitted total mass.
+where $\kappa_0$ is the kernel height. Let $(\sigma_j)$ be summable and nonnegative, let $R_j\ge1$, and suppose there is $R_0\ge0$ such that $\sigma_j\ne0$ implies $R_j\le R_0$. If
+
+$$a+\sum_j\sigma_j\le M,$$
+
+write $\Phi=\psi_t-t\sum_j\sigma_j\kappa_{R_j}$ and, for $q\in\mathbb N$, put
+
+$$R_q=(q/4)^2,
+\qquad
+\Phi_q=\Phi-ta\kappa_{R_q}.$$
+
+Then
+
+$$Q_{\Phi_q}\longrightarrow T_aQ_\Phi$$
+
+locally uniformly on $\Omega$ as $q\to\infty$.
 
 ## Depends on
 
@@ -16,5 +31,5 @@ uniformly on compact subsets of $(0,\infty)\times\mathbb R$. Moreover, on every 
 
 ## Sources
 
-- Formal development at openai/math commit `3344da59`: [`physical_kac_tendsto`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/KacLimit.lean#L10-L35), with the uniform moment and perturbation estimates in the imported `PhysicalMoments` and `PhysicalPerturbation` modules.
+- Formal development at openai/math commit `3344da59`: [`ConstructionCap`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/ConstructionCap.lean#L11-L30) and [`physical_kac_locally_uniform`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/KacUniform.lean#L11-L35).
 - OpenAI, *A continuum temperature singularity for a radial pair potential* (24 September 2026), Section 3, Propositions 3.1–3.3, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-continuum-temperature-singularity-for-a-radial-pair-potential-September-24-2026/paper.pdf).
