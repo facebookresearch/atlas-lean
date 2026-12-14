@@ -33,8 +33,7 @@ For almost all $x$, the function $y\mapsto f(y)g(x-y)$ is integrable. Its integr
 defines an integrable convolution, taking value zero when the integrand is not integrable,
 and $\|f*g\|_1\le\|f\|_1\|g\|_1$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem integrable_convolution_circle_bound {f g : AddCircle T → ℂ}
     (hf : Integrable f haarAddCircle) (hg : Integrable g haarAddCircle) :
     (∀ᵐ x ∂haarAddCircle, Integrable (fun y ↦ f y * g (x - y)) haarAddCircle) ∧
@@ -62,8 +61,7 @@ $e_k(f*g)=(e_k f)*(e_k g)$, using Haar probability for convolution. The convolut
 integral of $f(y)g(x-y)$ and its modulated counterpart, each interpreted as zero if the
 integrand is not integrable.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem fourier_mul_convolution (f g : AddCircle T → ℂ) (k : ℤ) :
     (fun x ↦ fourier k x * (f ⋆[mul ℂ ℂ, haarAddCircle] g) x) =
       (fun x ↦ fourier k x * f x) ⋆[mul ℂ ℂ, haarAddCircle] (fun x ↦ fourier k x * g x) := by
@@ -81,8 +79,7 @@ $\widehat f(n)=\int e^{-2\pi i nx/T} f(x)\,dm(x)$ and use the convolution
 $(f*g)(x)=\int f(y)g(x-y)\,dm(y)$, taken as zero wherever the integrand is not integrable.
 For every integer $n$, $\widehat{f*g}(n)=\widehat f(n)\widehat g(n)$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem fourierCoeff_convolution {f g : AddCircle T → ℂ}
     (hf : Integrable f haarAddCircle) (hg : Integrable g haarAddCircle) (n : ℤ) :
     fourierCoeff (f ⋆[mul ℂ ℂ, haarAddCircle] g) n = fourierCoeff f n * fourierCoeff g n := by
