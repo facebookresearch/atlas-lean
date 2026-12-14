@@ -15,7 +15,11 @@ The pieces come from a common polygonal dissection of the family in which every 
 - [A common refinement of tree-like hinged figures with the same pieces](common-refinement-of-hinged-figures.md)
 - [Transitivity of refinement of hinged figures](transitivity-of-hinged-refinement.md)
 - [The configuration induced by a refinement](configuration-induced-by-a-refinement.md)
-- The Lowry–Wallace–Bolyai–Gerwien theorem in its orientation-preserving form, used without hinges to give the same set of pieces for all targets: polygons $P_1,\dots,P_n$ of equal area have a common decomposition into finitely many polygons $L_1,\dots,L_k$, each placed in every $P_i$ by an orientation-preserving rigid motion. The source states the theorem for $P_1,P_2,\dots,P_n$ with congruent pieces; the orientation-preserving form this proof uses is not stated by any source read here, and this step still needs its own sourced page, so this page's row is marked not ready.
+- The Lowry–Wallace–Bolyai–Gerwien theorem in its orientation-preserving form, used without hinges to give the same set of pieces for all targets: polygons $P_1,\dots,P_n$ of equal area have a common decomposition into finitely many polygons $L_1,\dots,L_k$, each placed in every $P_i$ by an orientation-preserving rigid motion.
+
+## Expansion
+
+The Lowry–Wallace–Bolyai–Gerwien theorem in the orientation-preserving form this proof uses has no page of its own. A good expansion adds a planned theorem page stating that equal-area simple polygons $P_1,\dots,P_n$ have a common dissection into finitely many polygons, each placed in every $P_i$ by an orientation-preserving rigid motion, with a source that states that form, and then links it here.
 
 ## Sources
 
