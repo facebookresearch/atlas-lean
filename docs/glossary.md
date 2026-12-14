@@ -76,8 +76,9 @@
   built from `main` every six hours.
 - **Skill**: a written guide that tells an agent how to do one kind of work
   here, in `.agents/skills/`.
-- **Task**: a statement to write in Lean or to prove, listed in `tasks.json`,
-  or a node to break down, listed in `graph-tasks.json`
+- **Task**: a statement to write in Lean or to prove, listed in
+  `work/tasks.jsonl`, or a node to break down, listed in
+  `work/graph-tasks.jsonl`
   ([Picking a task](contributing/picking-work.md#picking-a-task)).
 - **Taxonomy**: the subjects, fields and topics under which pages are filed,
   in `scripts/taxonomy.json`.
