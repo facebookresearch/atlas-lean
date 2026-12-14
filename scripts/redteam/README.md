@@ -1,6 +1,6 @@
-# Tau Ceti red-team sweep for ATLAS
+# Red-team sweep
 
-This is the full eight-category audit-and-repair loop. The [round instructions](upstream/commands/redteam.md) and [checklist, A1 and A2 prompts](upstream/skills/mathlib-quality/references/tauceti-redteam.md) are unchanged from [`CBirkbeck/mathlib-quality` at `19f70887b0fdd0a7035aae793a08251fbafd8abd`](https://github.com/CBirkbeck/mathlib-quality/tree/19f70887b0fdd0a7035aae793a08251fbafd8abd) ([MIT licence](upstream/LICENSE)). The [ATLAS skill](../../.agents/skills/atlas-redteam/SKILL.md) defines the deployment differences: ATLAS source roots, local or private claims and evidence, and ordinary ATLAS repair PRs rather than Tau Ceti's review site. The bundled `review_site.py` is an upstream companion, not an ATLAS entry point. No CI schedule, Control Board change or inference runs automatically.
+The sweep audits and repairs ATLAS code using eight categories. The [round instructions](upstream/commands/redteam.md) and [checklist and A1/A2 prompts](upstream/skills/mathlib-quality/references/tauceti-redteam.md) come unchanged from [`CBirkbeck/mathlib-quality` at `19f70887b0fdd0a7035aae793a08251fbafd8abd`](https://github.com/CBirkbeck/mathlib-quality/tree/19f70887b0fdd0a7035aae793a08251fbafd8abd) ([MIT licence](upstream/LICENSE)). The [ATLAS skill](../../.agents/skills/atlas-redteam/SKILL.md) sets the source roots and uses local or private claims and evidence. Repairs go through ordinary ATLAS PRs. The bundled upstream `review_site.py` is not an ATLAS entry point. No CI schedule, Control Board change or inference runs automatically.
 
 ## Run one round
 
