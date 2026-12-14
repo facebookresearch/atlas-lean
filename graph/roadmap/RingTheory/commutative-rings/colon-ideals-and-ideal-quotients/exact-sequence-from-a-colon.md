@@ -31,7 +31,7 @@ The multiplication map and the final quotient map are the maps in Stacks 10.28.7
 
 ## Sources
 
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 0G1N](https://stacks.math.columbia.edu/tag/0G1N), Example 10.28.7, first sentence and its specified multiplication map; [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/algebra.tex#L5192-L5199).
+- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 0G1N](https://stacks.math.columbia.edu/tag/0G1N), Example 10.28.7, first sentence and its specified multiplication map. Separate file citation: `algebra.tex`, lines 5192–5199 (not read; unverified).
 
 ## Related reading
 
