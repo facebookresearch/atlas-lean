@@ -245,7 +245,7 @@ jobs:
           set -f
           for p in $UNRELEASED; do
             if [[ -e "web/build/$p" || -L "web/build/$p" ]]; then
-              kind=file
+              kind="file"
               [[ ! -d "web/build/$p" ]] || kind=folder
               echo "::error::web/build/$p exists ($kind), but its section is not released."
               exit 1
