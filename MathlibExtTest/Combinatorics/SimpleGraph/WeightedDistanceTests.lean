@@ -91,9 +91,23 @@ example : path.weightedDist weights 0 2 ≤
     path.weightedDist weights 0 1 + path.weightedDist weights 1 2 :=
   weightedDist_triangle path weights 0 1 2
 
+-- Reversing the walks gives the same distance in the other direction.
+example : path.weightedDist weights 2 0 = 5 := by
+  rw [weightedDist_comm, path_distance]
+
+example : path.weightedDist weights 1 1 = 0 :=
+  weightedDist_self path weights 1
+
 private theorem disconnected_distance :
     (⊥ : SimpleGraph (Fin 2)).weightedDist (fun _ => 1) 0 1 = ⊤ := by
   apply (weightedDist_eq_top_iff _).2
+  simp
+
+-- Symmetry and the zero diagonal need no reachability between distinct vertices.
+example : (⊥ : SimpleGraph (Fin 2)).weightedDist (fun _ => 1) 1 0 = ⊤ := by
+  rw [weightedDist_comm, disconnected_distance]
+
+example : (⊥ : SimpleGraph (Fin 2)).weightedDist (fun _ => 1) 0 0 = 0 := by
   simp
 
 -- Without reachability no walk can attain the distance, even on this finite graph.
