@@ -2,6 +2,7 @@
 
 - [Eigenvalues are bounded by the operator norm](norm-has-eigenvalue-le.md)
 - [Finiteness of large eigenvalues of a compact self-adjoint operator](finite-eigenvalues-of-ge.md)
+- [Gaussian covariance spectra from sparse norm cumulants](gaussian-covariance-spectra-from-sparse-norm-cumulants.md)
 - [A nonzero compact self-adjoint operator has an eigenvalue of modulus equal to its norm](exists-has-eigenvalue-norm-eq.md)
 - [A nonzero compact self-adjoint operator has a real eigenvalue of modulus equal to its norm, with a unit eigenvector](exists-unit-eigenvector-real-eigenvalue.md)
 - [Deflation step](exists-next-eigenvector-of-invariant.md)
