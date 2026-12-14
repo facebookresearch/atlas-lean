@@ -14,4 +14,5 @@ $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.1, unnumbered formula for the projection in the direction of a unit vector, between Examples 8.7 and 8.8, p. 190](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=4); [§6.1, Definition 6.1(a), p. 125](https://www.math.ucdavis.edu/~hunter/book/ch6.pdf#page=2) (linearity in the second argument).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.1, unnumbered formula for the projection in the direction of a unit vector, between Examples 8.7 and 8.8, p. 190](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=4); §6.1, Definition 6.1(a), p. 125.
+- G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed. (AMS, 2014), [§0.3, (0.36) and the paragraph following it, p. 21](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=33) (linearity of the inner product in the second argument).
