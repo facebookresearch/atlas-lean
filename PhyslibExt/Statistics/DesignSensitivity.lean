@@ -280,34 +280,21 @@ lemma feasibleDirections_left {kmin kmax : ℝ} (h : kmin < kmax) :
       have hnn : 0 ≤ t * d := mul_nonneg (le_of_lt ht0) (le_of_lt hdpos)
       refine ⟨by linarith, by linarith⟩
 
+/-- Reflecting the interval and the design through `0` reflects the feasible directions:
+`-d` is feasible at `-k` in `[-kmax, -kmin]` exactly when `d` is feasible at `k` in
+`[kmin, kmax]`. -/
+private lemma neg_mem_feasibleDirections_neg {kmin kmax k d : ℝ} :
+    -d ∈ feasibleDirections (-kmax) (-kmin) (-k) ↔ d ∈ feasibleDirections kmin kmax k := by
+  simp only [feasibleDirections, Set.mem_ofPred_eq, Set.mem_Icc]
+  refine exists_congr fun ε => and_congr_right fun _ => forall₂_congr fun t _ => ?_
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
 /-- At the upper endpoint of a nondegenerate interval the feasible directions are `d ≤ 0`. -/
 lemma feasibleDirections_right {kmin kmax : ℝ} (h : kmin < kmax) :
     feasibleDirections kmin kmax kmax = Set.Iic 0 := by
   ext d
-  simp only [feasibleDirections, Set.mem_ofPred_eq, Set.mem_Iic]
-  constructor
-  · rintro ⟨ε, hε, ht⟩
-    by_contra hd
-    have hlt : 0 < d := lt_of_not_ge hd
-    have hmem := ht (ε / 2) ⟨by linarith, by linarith⟩
-    simp only [Set.mem_Icc] at hmem
-    have hmul : 0 < (ε / 2) * d := mul_pos (by linarith) hlt
-    linarith
-  · intro hd
-    by_cases hd0 : d = 0
-    · subst hd0
-      exact ⟨1, by norm_num, fun t _ => ⟨by simpa using le_of_lt h, by simp⟩⟩
-    · have hdneg : d < 0 := lt_of_le_of_ne hd hd0
-      have hneg : 0 < -d := neg_pos.mpr hdneg
-      have hsub : 0 < kmax - kmin := sub_pos.mpr h
-      refine ⟨(kmax - kmin) / (-d), div_pos hsub hneg, fun t ht => ?_⟩
-      obtain ⟨ht0, htε⟩ := ht
-      have htd : t * (-d) ≤ kmax - kmin := by
-        have hle := mul_le_mul_of_nonneg_right htε (le_of_lt hneg)
-        rwa [div_mul_cancel₀ _ (ne_of_gt hneg)] at hle
-      have hnp : t * d ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (le_of_lt ht0) (le_of_lt hdneg)
-      have hneg' : t * (-d) = -(t * d) := by ring
-      refine ⟨by linarith, by linarith⟩
+  rw [← neg_mem_feasibleDirections_neg, feasibleDirections_left (neg_lt_neg h)]
+  simp
 
 /-- At an interior design every direction is feasible. -/
 lemma feasibleDirections_interior {kmin kmax k : ℝ} (hk : k ∈ Set.Ioo kmin kmax) :
@@ -430,20 +417,13 @@ lemma abs_compliance_sub_force_le {Fmax kmin F Fhat k : ℝ} (hkmin : 0 < kmin)
     (hF : |F| ≤ Fmax) (hFhat : |Fhat| ≤ Fmax) (hk : kmin ≤ k) :
     |compliance F k - compliance Fhat k| ≤ (2 * Fmax / kmin) * |F - Fhat| := by
   have hkpos : 0 < k := lt_of_lt_of_le hkmin hk
-  have hkne : k ≠ 0 := ne_of_gt hkpos
   have hFmax : 0 ≤ Fmax := le_trans (abs_nonneg F) hF
   have hsum : |F + Fhat| ≤ 2 * Fmax := by
     calc |F + Fhat| ≤ |F| + |Fhat| := abs_add_le _ _
       _ ≤ Fmax + Fmax := add_le_add hF hFhat
       _ = 2 * Fmax := by ring
   have hid : F ^ 2 / k - Fhat ^ 2 / k = (F - Fhat) * (F + Fhat) / k := by ring
-  have h1 : |F + Fhat| / k ≤ (2 * Fmax) / k := by
-    rw [div_le_iff₀ hkpos, div_mul_cancel₀ _ hkne]
-    exact hsum
-  have h2 : (2 * Fmax) / k ≤ (2 * Fmax) / kmin := by
-    rw [div_le_iff₀ hkpos, div_mul_eq_mul_div, le_div_iff₀ hkmin]
-    exact mul_le_mul_of_nonneg_left hk (mul_nonneg (show (0:ℝ) ≤ 2 by norm_num) hFmax)
-  have hstep : |F + Fhat| / k ≤ 2 * Fmax / kmin := le_trans h1 h2
+  have hstep : |F + Fhat| / k ≤ 2 * Fmax / kmin := div_le_div₀ (by linarith) hsum hkmin hk
   rw [compliance_eq_sq_div, compliance_eq_sq_div, hid, abs_div, abs_mul,
     abs_of_pos hkpos]
   calc |F - Fhat| * |F + Fhat| / k
@@ -471,13 +451,8 @@ lemma abs_compliance_sub_stiffness_le {Fmax kmin Fhat k khat : ℝ} (hkmin : 0 <
       _ ≤ k * khat := mul_le_mul hk hkhat hkmin.le (le_trans hkmin.le hk)
   have hid : Fhat ^ 2 / k - Fhat ^ 2 / khat = Fhat ^ 2 * (khat - k) / (k * khat) := by
     field_simp
-  have h1 : Fhat ^ 2 / (k * khat) ≤ Fmax ^ 2 / (k * khat) := by
-    rw [div_le_iff₀ hkkpos, div_mul_cancel₀ _ (ne_of_gt hkkpos)]
-    exact hsq
-  have h2 : Fmax ^ 2 / (k * khat) ≤ Fmax ^ 2 / kmin ^ 2 := by
-    rw [div_le_iff₀ hkkpos, div_mul_eq_mul_div, le_div_iff₀ hkmin2]
-    exact mul_le_mul_of_nonneg_left hkk (sq_nonneg Fmax)
-  have hbound : Fhat ^ 2 / (k * khat) ≤ Fmax ^ 2 / kmin ^ 2 := le_trans h1 h2
+  have hbound : Fhat ^ 2 / (k * khat) ≤ Fmax ^ 2 / kmin ^ 2 :=
+    div_le_div₀ (sq_nonneg Fmax) hsq hkmin2 hkk
   rw [compliance_eq_sq_div, compliance_eq_sq_div, hid, abs_div, abs_mul,
     abs_of_pos hkkpos, abs_sq Fhat, abs_sub_comm khat k]
   calc Fhat ^ 2 * |k - khat| / (k * khat)
@@ -595,19 +570,8 @@ lemma not_exists_residual_state_error_bound (F : ℝ) :
       ring
     rw [e1, abs_neg, abs_one, e2, abs_of_pos hk] at h
     exact h
-  have hC1 : (1:ℝ) ≤ C := by
-    have h := key 1 one_pos
-    rwa [mul_one] at h
-  have hCpos : 0 < C := lt_of_lt_of_le one_pos hC1
-  have hCne : C ≠ 0 := ne_of_gt hCpos
-  have h2C : (0:ℝ) < 2 * C := by linarith
-  have h2Cne : (2:ℝ) * C ≠ 0 := mul_ne_zero two_ne_zero hCne
-  have hsmall := key (1 / (2 * C)) (div_pos one_pos h2C)
-  have hval : C * (1 / (2 * C)) = 1 / 2 := by
-    rw [mul_one_div, div_eq_iff h2Cne]
-    ring
-  rw [hval] at hsmall
-  norm_num at hsmall
+  obtain ⟨k, hk, hsmall⟩ := exists_pos_mul_lt one_pos C
+  exact not_le_of_gt hsmall (key k hk)
 
 /-- **A bare residual is not a compliance error.** For an end force `F ≠ 0`, over all stiffnesses
 `k > 0`, with no lower bound, no constant `C` makes `C |k u - F|` a bound on the compliance error:
@@ -628,20 +592,8 @@ lemma not_exists_residual_compliance_error_bound {F : ℝ} (hF : F ≠ 0) :
       ring
     rw [e1, abs_neg, e2, abs_of_pos hk] at h
     exact h
-  have hFpos : 0 < |F| := abs_pos.mpr hF
-  have hC1 : |F| ≤ C := by
-    have h := key 1 one_pos
-    rwa [mul_one] at h
-  have hCpos : 0 < C := lt_of_lt_of_le hFpos hC1
-  have hCne : C ≠ 0 := ne_of_gt hCpos
-  have h2C : (0:ℝ) < 2 * C := by linarith
-  have h2Cne : (2:ℝ) * C ≠ 0 := mul_ne_zero two_ne_zero hCne
-  have hsmall := key (|F| / (2 * C)) (div_pos hFpos h2C)
-  have hval2 : C * (|F| / (2 * C)) = |F| / 2 := by
-    rw [← mul_div_assoc, div_eq_div_iff h2Cne two_ne_zero]
-    ring
-  rw [hval2] at hsmall
-  linarith
+  obtain ⟨k, hk, hsmall⟩ := exists_pos_mul_lt (abs_pos.mpr hF) C
+  exact not_le_of_gt hsmall (key k hk)
 
 /-- **A bare residual is not an error.** For an end force `F ≠ 0`, over all stiffnesses `k > 0`,
 with no lower bound, no constant `C` makes `C |k u - F|` a bound on the state error, and none

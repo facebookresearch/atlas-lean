@@ -144,29 +144,38 @@ theorem circumradiusENN_eq_top_of_eq_right {p q r : R3} (h : q = r) :
   apply not_affineIndependent_of_apply_eq (i := 1) (j := 2) (by decide)
   simp [triplePoints, h]
 
+/-- **Transferring the extended circumradius between triples.** Let $(p, q, r)$ and
+$(p', q', r')$ be triples of points of Euclidean 3-space such that one is affinely independent
+if and only if the other is, and such that, when both are, the triangle on $(p', q', r')$ has
+the same circumradius as the triangle on $(p, q, r)$. Then the two triples have the same extended
+circumradius. -/
+private theorem circumradiusENN_congr_of_triangle {p q r p' q' r' : R3}
+    (hiff : AffineIndependent ℝ (triplePoints p q r) ↔
+      AffineIndependent ℝ (triplePoints p' q' r'))
+    (hcirc : ∀ h h', (triangleOf p' q' r' h').circumradius =
+      (triangleOf p q r h).circumradius) :
+    circumradiusENN p' q' r' = circumradiusENN p q r := by
+  by_cases h : AffineIndependent ℝ (triplePoints p q r)
+  · have h' := hiff.1 h
+    rw [circumradiusENN_of_affineIndependent h',
+      circumradiusENN_of_affineIndependent h, hcirc h h']
+  · have h' := mt hiff.2 h
+    rw [circumradiusENN_eq_top_of_not_affineIndependent h',
+      circumradiusENN_eq_top_of_not_affineIndependent h]
+
 private theorem circumradiusENN_eq_of_triplePoints_eq_comp_symm
     {p q r p' q' r' : R3} (e : Fin 3 ≃ Fin 3)
     (hpoints : triplePoints p' q' r' = triplePoints p q r ∘ e.symm) :
     circumradiusENN p' q' r' = circumradiusENN p q r := by
-  by_cases h : AffineIndependent ℝ (triplePoints p q r)
-  · have h' : AffineIndependent ℝ (triplePoints p' q' r') := by
-      rw [hpoints]
-      exact (affineIndependent_equiv e.symm).2 h
-    have htriangle :
+  refine circumradiusENN_congr_of_triangle ?_ fun h h' => ?_
+  · rw [hpoints]
+    exact (affineIndependent_equiv e.symm).symm
+  · have htriangle :
         triangleOf p' q' r' h' = (triangleOf p q r h).reindex e := by
       apply Affine.Simplex.ext
       intro i
       exact congrFun hpoints i
-    rw [circumradiusENN_of_affineIndependent h',
-      circumradiusENN_of_affineIndependent h, htriangle,
-      Affine.Simplex.circumradius_reindex]
-  · have h' : ¬AffineIndependent ℝ (triplePoints p' q' r') := by
-      intro hh
-      apply h
-      rw [hpoints] at hh
-      exact (affineIndependent_equiv e.symm).1 hh
-    rw [circumradiusENN_eq_top_of_not_affineIndependent h',
-      circumradiusENN_eq_top_of_not_affineIndependent h]
+    rw [htriangle, Affine.Simplex.circumradius_reindex]
 
 /-- **Extended circumradius is symmetric in the first two points.** For all points $p, q, r$ of
 Euclidean 3-space, the extended circumradius of $(q, p, r)$ equals the extended circumradius of
@@ -201,38 +210,22 @@ theorem circumradiusENN_reverse (p q r : R3) :
 private theorem circumradiusENN_affineIsometryEquiv
     (f : R3 ≃ᵃⁱ[ℝ] R3) (p q r : R3) :
     circumradiusENN (f p) (f q) (f r) = circumradiusENN p q r := by
-  by_cases h : AffineIndependent ℝ (triplePoints p q r)
-  · have h' : AffineIndependent ℝ (triplePoints (f p) (f q) (f r)) := by
-      have hfun : triplePoints (f p) (f q) (f r) =
-          f.toAffineIsometry.toAffineMap ∘ triplePoints p q r := by
-        funext i
-        fin_cases i <;> rfl
-      rw [hfun]
-      exact h.map' f.toAffineIsometry.toAffineMap
-        f.toAffineIsometry.injective
-    have htriangle :
+  refine circumradiusENN_congr_of_triangle ?_ fun h h' => ?_
+  · have hfun : triplePoints (f p) (f q) (f r) =
+        f.toAffineIsometry.toAffineMap ∘ triplePoints p q r := by
+      funext i
+      fin_cases i <;> rfl
+    rw [hfun]
+    exact (f.toAffineIsometry.toAffineMap.affineIndependent_iff
+      f.toAffineIsometry.injective).symm
+  · have htriangle :
         triangleOf (f p) (f q) (f r) h' =
           (triangleOf p q r h).map f.toAffineIsometry.toAffineMap
             f.toAffineIsometry.injective := by
       apply Affine.Simplex.ext
       intro i
       fin_cases i <;> rfl
-    rw [circumradiusENN_of_affineIndependent h',
-      circumradiusENN_of_affineIndependent h, htriangle,
-      Affine.Simplex.circumradius_map]
-  · have h' : ¬AffineIndependent ℝ (triplePoints (f p) (f q) (f r)) := by
-      intro hh
-      apply h
-      have hfun : triplePoints p q r =
-          f.symm.toAffineIsometry.toAffineMap ∘
-            triplePoints (f p) (f q) (f r) := by
-        funext i
-        fin_cases i <;> simp [triplePoints]
-      rw [hfun]
-      exact hh.map' f.symm.toAffineIsometry.toAffineMap
-        f.symm.toAffineIsometry.injective
-    rw [circumradiusENN_eq_top_of_not_affineIndependent h',
-      circumradiusENN_eq_top_of_not_affineIndependent h]
+    rw [htriangle, Affine.Simplex.circumradius_map]
 
 /-- **Translation invariance of the extended circumradius.** For every vector $v$ and all points
 $p, q, r$ of Euclidean 3-space, the extended circumradius of $(v + p, v + q, v + r)$ equals the

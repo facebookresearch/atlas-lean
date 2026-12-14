@@ -17,6 +17,6 @@ Verify the component bijections at the sign boundary and connect the sum to the 
 
 ## Sources
 
-- [Comparator statement: `OAI.InfiniteMatroidCounterexample.partitional_intersection_counterexample`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/InfiniteMatroidCorollaries.lean#L108-L118)
+- [Claimed statement: `OAI.InfiniteMatroidCounterexample.partitional_intersection_counterexample`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/InfiniteMatroidCorollaries.lean#L108-L118)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/185.md)
 - [Packing/covering gives an independent cover for a self-dual pair](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/InfiniteMatroid/PackingCovering.lean#L35-L38), [intersection implies packing/covering after dualizing the second matroid](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/InfiniteMatroid/IntersectionReduction.lean#L8-L9), and [the partitional construction](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/InfiniteMatroid/Corollaries.lean#L11-L48).
