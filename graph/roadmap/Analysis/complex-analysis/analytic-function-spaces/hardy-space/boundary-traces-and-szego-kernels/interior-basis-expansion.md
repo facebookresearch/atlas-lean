@@ -1,6 +1,6 @@
 # Compact-uniform expansion of the interior Szegő kernel in a boundary orthonormal basis
 
-Let $(\varphi_j)_{j\in I}$ be an orthonormal family with dense linear span in $H^2(\partial U)$, where $U\subseteq\mathbb C^n$ is bounded with smooth boundary. Denote its interior extensions by $\Phi_j=P\varphi_j$ and put $U^*=\{\bar w:w\in U\}$. For the kernel with both points in the interior,
+Let $(\varphi_j)_{j\in I}$ be an orthonormal family with dense linear span in $H^2(\partial U)$, where $U\subseteq\mathbb C^n$ is a bounded domain with smooth boundary. Denote its interior extensions by $\Phi_j=P\varphi_j$ and put $U^*=\{\bar w:w\in U\}$. For the kernel with both points in the interior,
 
 $$S_U(z,\bar w)=\sum_{j\in I}\Phi_j(z)\overline{\Phi_j(w)}.$$
 
@@ -15,8 +15,8 @@ The convergence is uniform on compact subsets of $U\times U^*$ in the variables 
 
 ## Proof depends on
 
-- [The boundary Szegő kernel represents the Poisson evaluation functional](szego-boundary-kernel.md): apply the orthonormal expansion to the representing vectors, using interior values of the basis elements, not evaluation of arbitrary boundary representatives.
-- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): to obtain a uniform bound for tails on a product of interior compacts, control the two diagonal tails, not just the norms of the full diagonal sums.
+- [The boundary Szegő kernel represents the Poisson evaluation functional](szego-boundary-kernel.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Expansion
 
