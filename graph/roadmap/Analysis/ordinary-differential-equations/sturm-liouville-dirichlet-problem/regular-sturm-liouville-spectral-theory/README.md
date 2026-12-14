@@ -11,5 +11,6 @@ The pages here define the regular Sturm–Liouville operator with separated boun
 - [Compactness of the regular Sturm–Liouville resolvent](compactness-of-the-resolvent.md)
 - [Spectral theorem for regular Sturm–Liouville problems](eigenfunction-basis.md)
 - [Quadratic form and form domain of a regular Sturm–Liouville operator](quadratic-form-and-form-domain.md)
+- [Detecting imperfect contacts in a layered conducting disk](detecting-imperfect-contacts-in-a-layered-conducting-disk.md)
 - [Rayleigh–Ritz minimum for a regular Sturm–Liouville problem](lowest-eigenvalue-minimum.md)
 - [Uniform convergence of the Sturm–Liouville expansion on the form domain](uniform-convergence-on-the-form-domain.md)
