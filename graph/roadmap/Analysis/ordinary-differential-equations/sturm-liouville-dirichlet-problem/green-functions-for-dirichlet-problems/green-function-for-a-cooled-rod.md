@@ -17,6 +17,7 @@ where $\sinh t=(e^t-e^{-t})/2$.
 
 ## Proof depends on
 
+- [Uniqueness for the Sturm–Liouville Dirichlet problem on the closed unit interval](../sturm-liouville-uniqueness.md)
 - [Two-solution formula for the Dirichlet Green function](two-solution-dirichlet-green-formula.md)
 - [Endpoint solutions for steady heat flow with surface loss](rod-endpoint-solutions.md)
 

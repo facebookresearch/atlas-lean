@@ -6,6 +6,7 @@ Curvature, winding and tangents of plane and space curves.
 - [Fáry–Milnor theorem](f-ry-milnor-theorem/README.md)
 - [Hopf's Umlaufsatz](hopf-s-umlaufsatz/README.md)
 - [Inscribed rectangle problem](inscribed-rectangle-problem/README.md)
+- [Isoperimetric inequality for plane curves](isoperimetric-inequality/README.md)
 - [Length by projection](length-by-projection/README.md)
 - [Plane curves: tangent angles and congruence](plane-curves-tangent-angles-and-congruence/README.md)
 - [Space curves with a tangent line at every point](space-curves-with-a-tangent-line-at-every-point/README.md)

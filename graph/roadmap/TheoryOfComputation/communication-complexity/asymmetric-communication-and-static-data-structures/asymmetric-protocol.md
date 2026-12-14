@@ -1,4 +1,4 @@
-# Asymmetric $[a, b]$-protocols
+# Deterministic $[a, b]$-protocol
 
 An *$[a, b]$-protocol* is a deterministic two-party communication protocol, with Alice holding $x \in X$ and Bob holding $y \in Y$, in which, on every input pair, Alice sends at most $a$ bits and Bob sends at most $b$ bits. A public-coin protocol is an $[a, b]$-protocol if it is one for every shared random string.
 

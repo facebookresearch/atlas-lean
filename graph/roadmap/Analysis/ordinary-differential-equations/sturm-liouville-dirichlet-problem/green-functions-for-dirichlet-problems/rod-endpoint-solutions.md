@@ -16,7 +16,7 @@ where $\sinh t=(e^t-e^{-t})/2$. Here $v(0)=0$, $w(1)=0$, and $vw'-v'w$ has the c
 
 ## Expansion
 
-Attach the exponential solution formula for the homogeneous rod equation used in Example 10.13 (§10.3, p. 257).
+Attach differentiation of the exponential and the hyperbolic addition formula used for the two endpoint solutions in Example 10.13 (§10.3, p. 257).
 
 ## Sources
 
