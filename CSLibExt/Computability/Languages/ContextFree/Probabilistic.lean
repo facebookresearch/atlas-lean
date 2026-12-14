@@ -309,8 +309,7 @@ is empty for $d = 0$, and for $d + 1$ it is the union of the leaf for $A \to a$ 
 single terminal $a$ and $A \to a$ is a rule) with all nodes for rules $A \to B\,C$ of the grammar,
 over all split points $k$ of $w$ into a nonempty prefix $w_{<k}$ and a nonempty suffix $w_{\ge k}$,
 whose left subtree lies in the set for $d$, $B$ and $w_{<k}$ and whose right subtree lies in the set
-for $d$, $C$ and $w_{\ge k}$. It consists exactly of the valid trees of depth at most $d$ with root
-$A$ and yield $w$. -/
+for $d$, $C$ and $w_{\ge k}$. -/
 def treesUpTo (T : Type*) (g : ContextFreeGrammar T) [DecidableEq T]
     [DecidableEq g.NT] : ℕ → g.NT → List T → Finset (PDerivTree g.NT T)
   | 0, _, _ => ∅
@@ -969,7 +968,9 @@ theorem branchTrees_pairwise (T : Type*) (g : ContextFreeGrammar T)
 For a context-free grammar with terminal and binary rules and any real rule weights $q$ (no
 normalization assumed), the inside value of nonterminal $A$, word $w$ and depth bound $d$ equals the
 sum, over all valid derivation trees of depth at most $d$ rooted at $A$ with yield $w$, of the
-product of the weights of the rules used. -/
+product of the weights of the rules used.
+
+Source: Collins, Section 3. -/
 theorem inside_eq_treeSum (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ)
     (d : ℕ) (A : g.NT) (w : List T) :
@@ -1112,7 +1113,7 @@ $0$ otherwise) plus the sum, over all rules $A \to B\,C$ of the grammar and all 
 k \le |w|$ for which the prefix $w_{<k}$ and the suffix $w_{\ge k}$ are both nonempty, of $q(A \to
 B\,C)\, I_d(B, w_{<k})\, I_d(C, w_{\ge k})$. Rules of other shapes contribute nothing. If $w$ is a
 nonempty word and $I_d(A, w) > 0$ for some $d$, then $A$ belongs to the cell of the CYK table for
-the whole word $w$, that is, $A$ derives $w$. -/
+the whole word $w$. -/
 theorem mem_cykCell_of_inside_pos (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (hg : IsChomskyNormalForm g)
     (q : ContextFreeRule T g.NT → ℝ) (d : ℕ) (A : g.NT) (w : List T)
@@ -1129,8 +1130,7 @@ theorem mem_cykCell_of_inside_pos (T : Type*) (g : ContextFreeGrammar T)
 
 /-- **The ambiguous two-rule grammar.**
 The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
-and the two rules $A \to A\,A$ and $A \to a$. The word $a\,a\,a$ has two different derivation trees
-in it. -/
+and the two rules $A \to A\,A$ and $A \to a$. -/
 def ambG : ContextFreeGrammar Unit where
   NT := Unit
   initial := ()
@@ -1240,8 +1240,7 @@ def badWeightFun : ContextFreeRule Unit ambG.NT → ℝ := fun _ => 1
 /-- **The constant-one weights sum to two.**
 The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
 and the two rules $A \to A\,A$ and $A \to a$. Under the constant-one weight function, the weights of
-the rules with left-hand side $A$ sum to $2$, not $1$. The identity between the inside recurrence
-and the sum of tree weights still applies to these weights, since it assumes no normalization. -/
+the rules with left-hand side $A$ sum to $2$, not $1$. -/
 theorem badWeight_sum :
     ∑ r ∈ ambG.rules.filter (fun r => r.input = ambG.initial), badWeightFun r = 2 := by
   have hF : ambG.rules.filter (fun r => r.input = ambG.initial) = ambG.rules := by
@@ -1302,8 +1301,7 @@ def CGTree.depth : CGTree → ℕ
 
 /-- **Weight of a one-nonterminal tree.**
 For reals $p$ and $q$, the weight of a one-nonterminal binary tree is $q$ for a leaf, and $p$ times
-the weights of its two subtrees for a node; so a tree with $m$ nodes and $m + 1$ leaves has weight
-$p^m q^{m+1}$. -/
+the weights of its two subtrees for a node. -/
 def CGTree.weight (p q : ℝ) : CGTree → ℝ
   | .leaf => q
   | .node l r => p * l.weight p q * r.weight p q
@@ -1484,10 +1482,8 @@ theorem chiGemanS_zero (p q : ℝ) : chiGemanS p q 0 = 0 := rfl
 
 /-- **The first cutoff sums vanish.**
 For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
-p\,S_h^2$ for $h \ge 1$; by the index shift, $S_{h+1}$ is the total weight of the one-nonterminal
-trees of depth at most $h$, where a leaf has weight $q$ and a node weight $p$ times the weights of
-its subtrees. For all reals $p, q$, $S_1 = 0$: no tree has depth at most $0$, since leaves have
-depth $1$. -/
+p\,S_h^2$ for $h \ge 1$. For all reals $p, q$, $S_1 = 0$: no tree has depth at most $0$, since
+leaves have depth $1$. -/
 theorem chiGemanS_one (p q : ℝ) : chiGemanS p q 1 = 0 := rfl
 
 /-- **Recurrence of the Chi–Geman sequence.**
@@ -1612,21 +1608,16 @@ private theorem exists_tendsto_chiGemanS_fixedPoint (p q b : ℝ) (hp : 0 ≤ p)
 
 /-- **The Chi and Geman bound: cutoff sums stay at most one half.**
 For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
-p\,S_h^2$ for $h \ge 1$; by the index shift, $S_{h+1}$ is the total weight of the one-nonterminal
-trees of depth at most $h$, where a leaf has weight $q$ and a node weight $p$ times the weights of
-its subtrees. For $p = 2/3$ and $q = 1/3$, every cutoff sum satisfies $S_h \le 1/2$, because
-$\tfrac13 + \tfrac23 \cdot (\tfrac12)^2 = \tfrac12$. So although these weights are normalized, the
-trees of any bounded depth carry total weight at most $1/2$ (Chi and Geman, 1998). -/
+p\,S_h^2$ for $h \ge 1$. For $p = 2/3$ and $q = 1/3$, every cutoff sum satisfies $S_h \le 1/2$,
+because $\tfrac13 + \tfrac23 \cdot (\tfrac12)^2 = \tfrac12$. (Chi and Geman, 1998). -/
 theorem chiGeman_main_half (h : ℕ) :
     chiGemanS (2 / 3) (1 / 3) h ≤ 1 / 2 := by
   apply chiGemanS_le_bound _ _ _ (by norm_num) (by norm_num) ?_ h
   norm_num
 
 /-- **Missing mass in the Chi-Geman example.**
-Let $S_0 = S_1 = 0$ and $S_{n+1} = \tfrac13 + \tfrac23 S_n^2$ for $n \ge 1$, so $S_2 = 1/3$. With
-this index shift, $S_{h+1}$ is the total weight captured at cutoff $h$, the summed weight of the
-Chi-Geman derivation trees of depth at most $h$. Then $1 - S_h \ge 1/2$ for every $h \in \mathbb N$.
--/
+Let $S_0 = S_1 = 0$ and $S_{n+1} = \tfrac13 + \tfrac23 S_n^2$ for $n \ge 1$. Then $1 - S_h \ge 1/2$
+for every $h \in \mathbb N$. -/
 theorem chiGeman_missing_mass (h : ℕ) :
     1 / 2 ≤ 1 - chiGemanS (2 / 3) (1 / 3) h := by
   have hle := chiGeman_main_half h
@@ -1634,10 +1625,7 @@ theorem chiGeman_missing_mass (h : ℕ) :
 
 /-- **Cutoff sums for p = 1/2 stay at most one.**
 For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
-p\,S_h^2$ for $h \ge 1$; by the index shift, $S_{h+1}$ is the total weight of the one-nonterminal
-trees of depth at most $h$, where a leaf has weight $q$ and a node weight $p$ times the weights of
-its subtrees. For $p = q = 1/2$, every cutoff sum satisfies $S_h \le 1$. This is only an upper
-bound; the cutoff sums in fact tend to $1$. -/
+p\,S_h^2$ for $h \ge 1$. For $p = q = 1/2$, every cutoff sum satisfies $S_h \le 1$. -/
 theorem chiGemanS_half_le_one (h : ℕ) :
     chiGemanS (1 / 2) (1 / 2) h ≤ 1 := by
   apply chiGemanS_le_bound _ _ _ (by norm_num) (by norm_num) ?_ h
@@ -1645,10 +1633,7 @@ theorem chiGemanS_half_le_one (h : ℕ) :
 
 /-- **Cutoff sums for p = 1/3 stay at most one.**
 For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
-p\,S_h^2$ for $h \ge 1$; by the index shift, $S_{h+1}$ is the total weight of the one-nonterminal
-trees of depth at most $h$, where a leaf has weight $q$ and a node weight $p$ times the weights of
-its subtrees. For $p = 1/3$ and $q = 2/3$, every cutoff sum satisfies $S_h \le 1$. This is only an
-upper bound; the cutoff sums in fact tend to $1$. -/
+p\,S_h^2$ for $h \ge 1$. For $p = 1/3$ and $q = 2/3$, every cutoff sum satisfies $S_h \le 1$. -/
 theorem chiGemanS_third_le_one (h : ℕ) :
     chiGemanS (1 / 3) (2 / 3) h ≤ 1 := by
   apply chiGemanS_le_bound _ _ _ (by norm_num) (by norm_num) ?_ h
@@ -1677,9 +1662,8 @@ theorem chiGeman_fixed_third (x : ℝ) (h : x = 2 / 3 + (1 / 3) * x ^ 2) :
 
 /-- **Cutoff sums for p = 1/2 tend to one.**
 For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
-p\,S_h^2$ for $h \ge 1$; by the index shift, $S_{h+1}$ is the total weight of the one-nonterminal
-trees of depth at most $h$, where a leaf has weight $q$ and a node weight $p$ times the weights of
-its subtrees. For $p = q = 1/2$, the sequence $S_h$ converges to $1$ as $h \to \infty$. -/
+p\,S_h^2$ for $h \ge 1$. For $p = q = 1/2$, the sequence $S_h$ converges to $1$ as $h \to \infty$.
+-/
 theorem tendsto_chiGemanS_half :
     Tendsto (chiGemanS (1 / 2) (1 / 2)) atTop (𝓝 1) := by
   obtain ⟨L, -, hL, hT⟩ := exists_tendsto_chiGemanS_fixedPoint (1 / 2) (1 / 2) 1
@@ -1688,10 +1672,8 @@ theorem tendsto_chiGemanS_half :
 
 /-- **Cutoff sums for p = 1/3 tend to one.**
 For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
-p\,S_h^2$ for $h \ge 1$; by the index shift, $S_{h+1}$ is the total weight of the one-nonterminal
-trees of depth at most $h$, where a leaf has weight $q$ and a node weight $p$ times the weights of
-its subtrees. For $p = 1/3$ and $q = 2/3$, the sequence $S_h$ converges to $1$ as $h \to \infty$;
-$1$ is the smaller of the two fixed points $1$ and $2$ of $x \mapsto \tfrac23 + \tfrac13 x^2$. -/
+p\,S_h^2$ for $h \ge 1$. For $p = 1/3$ and $q = 2/3$, the sequence $S_h$ converges to $1$ as $h \to
+\infty$. -/
 theorem tendsto_chiGemanS_third :
     Tendsto (chiGemanS (1 / 3) (2 / 3)) atTop (𝓝 1) := by
   obtain ⟨L, hL1, hL, hT⟩ := exists_tendsto_chiGemanS_fixedPoint (1 / 3) (2 / 3) 1
@@ -1702,10 +1684,8 @@ theorem tendsto_chiGemanS_third :
 
 /-- **The second cutoff sum for the Chi and Geman weights.**
 For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
-p\,S_h^2$ for $h \ge 1$; by the index shift, $S_{h+1}$ is the total weight of the one-nonterminal
-trees of depth at most $h$, where a leaf has weight $q$ and a node weight $p$ times the weights of
-its subtrees. For $p = 2/3$ and $q = 1/3$, $S_2 = q = 1/3$: the only tree of depth at most $1$ is
-the leaf. -/
+p\,S_h^2$ for $h \ge 1$. For $p = 2/3$ and $q = 1/3$, $S_2 = q = 1/3$: the only tree of depth at
+most $1$ is the leaf. -/
 theorem chiGemanS_two : chiGemanS (2 / 3) (1 / 3) 2 = 1 / 3 := by
   change chiGemanS (2 / 3) (1 / 3) (0 + 1 + 1) = 1 / 3
   rw [chiGemanS_succ_succ, chiGemanS_one]
@@ -1713,9 +1693,7 @@ theorem chiGemanS_two : chiGemanS (2 / 3) (1 / 3) 2 = 1 / 3 := by
 
 /-- **The third cutoff sum for the Chi and Geman weights.**
 For reals $p, q$, the cutoff sums $S_h$ are defined by $S_0 = 0$, $S_1 = 0$ and $S_{h+1} = q +
-p\,S_h^2$ for $h \ge 1$; by the index shift, $S_{h+1}$ is the total weight of the one-nonterminal
-trees of depth at most $h$, where a leaf has weight $q$ and a node weight $p$ times the weights of
-its subtrees. For $p = 2/3$ and $q = 1/3$, $S_3 = q + p\,q^2 = 11/27$. -/
+p\,S_h^2$ for $h \ge 1$. For $p = 2/3$ and $q = 1/3$, $S_3 = q + p\,q^2 = 11/27$. -/
 theorem chiGemanS_three : chiGemanS (2 / 3) (1 / 3) 3 = 11 / 27 := by
   change chiGemanS (2 / 3) (1 / 3) (1 + 1 + 1) = 11 / 27
   rw [chiGemanS_succ_succ, show (1 + 1 : ℕ) = 2 from rfl, chiGemanS_two]
@@ -1725,7 +1703,7 @@ theorem chiGemanS_three : chiGemanS (2 / 3) (1 / 3) 3 = 11 / 27 := by
 The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
 and the two rules $A \to A\,A$ and $A \to a$. The Chi and Geman weight function gives weight $1/3$
 to every rule whose right-hand side is a single terminal, so to $A \to a$, and weight $2/3$ to every
-other rule, so to $A \to A\,A$. These weights are normalized. -/
+other rule, so to $A \to A\,A$. -/
 noncomputable def cgWeightFun : ContextFreeRule Unit ambG.NT → ℝ
   | ⟨_, [Symbol.terminal _]⟩ => 1 / 3
   | _ => 2 / 3
@@ -1834,7 +1812,7 @@ theorem toCGTree_ofCGTree (t : CGTree) : toCGTree (ofCGTree t) = t := by
 The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
 and the two rules $A \to A\,A$ and $A \to a$. Turning a derivation tree of this grammar into its
 shape as a one-nonterminal binary tree and then back into a derivation tree gives the original tree.
-Together with the converse identity, the two maps are inverse bijections. -/
+-/
 theorem ofCGTree_toCGTree (t : PDerivTree ambG.NT Unit) : ofCGTree (toCGTree t) = t := by
   induction t with
   | leaf A a =>
@@ -1884,8 +1862,7 @@ theorem weightOf_ofCGTree (w : ContextFreeRule Unit ambG.NT → ℝ) (p q : ℝ)
 The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
 and the two rules $A \to A\,A$ and $A \to a$. The depth of a leaf is $1$, and the depth of a node is
 one more than the larger depth of its subtrees. For a natural number $h$, the bounded set of example
-trees is the finite set of all valid derivation trees of the grammar of depth at most $h$, of any
-yield. It is obtained by turning each one-nonterminal binary tree of depth at most $h$ into the
+trees is obtained by turning each one-nonterminal binary tree of depth at most $h$ into the
 derivation tree of the same shape. -/
 def ambTreesUpTo (h : ℕ) : Finset (PDerivTree ambG.NT Unit) :=
   (cgTrees h).map ⟨ofCGTree, ofCGTree_injective⟩
@@ -1929,8 +1906,8 @@ theorem sum_ambTreesUpTo_weightOf (w : ContextFreeRule Unit ambG.NT → ℝ) (p 
 The ambiguous example grammar has one nonterminal $A$, which is its start symbol, one terminal $a$,
 and the two rules $A \to A\,A$ and $A \to a$. The depth of a leaf is $1$, and the depth of a node is
 one more than the larger depth of its subtrees. Give $A \to a$ the weight $1/3$ and $A \to A\,A$ the
-weight $2/3$; these weights are normalized. Then for every $h$, the valid derivation trees of the
-grammar of depth at most $h$ have total weight at most $1/2$. -/
+weight $2/3$. Then for every $h$, the valid derivation trees of the grammar of depth at most $h$
+have total weight at most $1/2$. -/
 theorem sum_ambTreesUpTo_cgWeightFun_le_half (h : ℕ) :
     ∑ t ∈ ambTreesUpTo h, t.weightOf cgWeightFun ≤ 1 / 2 := by
   rw [sum_ambTreesUpTo_weightOf cgWeightFun (2 / 3) (1 / 3) rfl rfl h]
