@@ -1,35 +1,29 @@
 # Nonnegativity of a cyclically invariant polynomial for all system sizes is undecidable
 
-The following decision problem is undecidable. The input consists of positive integers $m,D$ and polynomials $p_{\alpha,\beta}\in\mathbb Z[x_1,\ldots,x_m]$ for $1\le\alpha,\beta\le D$. Let $p_n$ be their polynomial family from cyclic products. Decide whether
+No algorithm decides, given finitely many integer polynomials $p_{\alpha,\beta}$ that are combinations of squares of variables, whether the cyclically invariant polynomials $p_n$ they generate are nonnegative, or sums of squares, for every system size $n$; this holds already for each fixed $m \ge 7$ and $D \ge 7$.
+
+**Setting (De las Cuevas, Klingler and Netzer).** Given positive integers $m$ and $D$ and polynomials $p_{\alpha,\beta} \in \mathbb{Z}[x_1, \dots, x_m]$ for $\alpha, \beta \in \{1, \dots, D\}$, let $\mathbf{x}^{[0]}, \dots, \mathbf{x}^{[n]}$ be $n + 1$ disjoint copies of the variables $\mathbf{x} = (x_1, \dots, x_m)$ and
 
 $$
-p_n(\mathbf a^{[0]},\ldots,\mathbf a^{[n]})\ge0
-\quad\text{for every integer }n\ge0\text{ and every }(\mathbf a^{[0]},\ldots,\mathbf a^{[n]})\in(\mathbb R^m)^{n+1}.
+p_n = \sum_{\alpha_0, \dots, \alpha_n = 1}^{D} p_{\alpha_0, \alpha_1}(\mathbf{x}^{[0]})\, p_{\alpha_1, \alpha_2}(\mathbf{x}^{[1]}) \cdots p_{\alpha_n, \alpha_0}(\mathbf{x}^{[n]}) \in \mathbb{R}[\mathbf{x}^{[0]}, \dots, \mathbf{x}^{[n]}],
 $$
 
-For every fixed pair of integers $m,D\ge7$, the problem remains undecidable when the input consists only of local polynomials of the form
+a polynomial invariant under cyclic shifts of the copies. The input of the decision problem is $m$, $D$ and the family $(p_{\alpha,\beta})$.
 
-$$
-p_{\alpha,\beta}(\mathbf x)=\sum_{j=1}^{m}c_{\alpha,\beta,j}x_j^2,\qquad c_{\alpha,\beta,j}\in\mathbb Z,
-$$
+**Theorem (De las Cuevas, Klingler and Netzer).** The following two problems are undecidable (Theorem 51 of arXiv:2109.06680v2):
 
-where $\mathbf x=(x_1,\ldots,x_m)$. Zero coefficients and zero local polynomials are allowed. The quantifier includes $n=0$. No algorithm terminates on every input and correctly decides the condition.
+1. is $p_n$ a sum of squares of polynomials for all $n \in \mathbb{N}$?
+2. is $p_n$ nonnegative on all of $\mathbb{R}^{m(n+1)}$ for all $n \in \mathbb{N}$?
 
-## Remarks
+Both remain undecidable for each fixed $m \ge 7$ and $D \ge 7$ when every $p_{\alpha,\beta}$ has the form $\sum_{j=1}^m c_{\alpha,\beta,j} x_j^2$ with $c_{\alpha,\beta,j} \in \mathbb{Z}$.
 
-The source's claims beyond the statement above.
-
-> We remark that Problem 50 remains undecidable if the input polynomials are in Q[x], since multiplying all polynomials by a positive constant does not change the positivity/sos property.
-
-> It can also be shown that a bounded version of the questions of Problem 50—i.e. where n is fixed—result in an NP-hard problem [16].
-
-De las Cuevas, Klingler and Netzer, Section 6, p. 38, remarks following the proof of Theorem 51.
+The source notes that the bounded version of these questions, with $n$ fixed, is NP-hard.
 
 ## Depends on
 
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Polynomial family from cyclic products of local polynomials](cyclic-polynomial-family.md)
 - [Cyclic shifts preserve the polynomial family](cyclic-polynomial-invariance.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -39,4 +33,5 @@ De las Cuevas, Klingler and Netzer, Section 6, p. 38, remarks following the proo
 
 ## Sources
 
-- G. De las Cuevas, A. Klingler and T. Netzer, "Polynomial decompositions with invariance and positivity inspired by tensors", *Linear Algebra and its Applications* 698 (2024), 537–588, doi:[10.1016/j.laa.2024.05.025](https://doi.org/10.1016/j.laa.2024.05.025); numbering of [arXiv:2109.06680v2](https://arxiv.org/abs/2109.06680v2), Section 6, pp. 37–38, Problem 50(b), Theorem 51 and its proof.
+- G. De las Cuevas, A. Klingler and T. Netzer, "Polynomial decompositions with invariance and positivity inspired by tensors", *Linear Algebra and its Applications* 698:537–588, 2024, doi:[10.1016/j.laa.2024.05.025](https://doi.org/10.1016/j.laa.2024.05.025); read as arXiv:2109.06680v2 ([arXiv](https://arxiv.org/abs/2109.06680v2)), whose numbering is used: Problem 50, Theorem 51 with its proof and Theorem 52, in the section on an undecidable problem regarding unconstrained decompositions.
+- G. De las Cuevas, T. S. Cubitt, J. I. Cirac, M. M. Wolf and D. Pérez-García, "Fundamental limitations in the purifications of tensor networks", *Journal of Mathematical Physics* 57:071902, 2016, doi:[10.1063/1.4954983](https://doi.org/10.1063/1.4954983), the theorem reduced from; not read, cited beside the source above.
