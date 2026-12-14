@@ -9,15 +9,15 @@ Then $u$ is smooth on $V$ and $\partial u/\partial\bar z=g$ there. No smoothness
 ## Depends on
 
 - [Bar Deriv Along](../bar-deriv-along.md)
-- [Cauchy Green Transform](../../../cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/cauchy-green-transform.md): the displayed integral is the whole-plane integral of the density set to zero outside $V$; this identifies the formula, not the regularity of the extension.
+- [Cauchy Green Transform](../../../cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/cauchy-green-transform.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): integrate the complex-valued density on the bounded region against ordinary planar area.
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Locally Integrable cauchy Green Kernel](../../../cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/locally-integrable-cauchy-green-kernel.md): the planar reciprocal is locally integrable at the evaluation point.
-- [Green's theorem](../../../../real-functions/multivariable-calculus/greens-theorem.md): apply the planar boundary integral identity on the punctured region, by pieces with the induced orientations, to trade the singular derivative for the logarithmic kernel.
+- [Locally Integrable cauchy Green Kernel](../../../cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/locally-integrable-cauchy-green-kernel.md)
+- [Green's theorem](../../../../real-functions/multivariable-calculus/greens-theorem.md)
 
 ## Expansion
 
