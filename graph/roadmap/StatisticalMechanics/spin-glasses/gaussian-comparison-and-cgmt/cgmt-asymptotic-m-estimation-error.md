@@ -34,17 +34,30 @@ $$
 
 ## Depends on
 
-- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md): Primary and Auxiliary bilinear Gaussian min-max formulations
-- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): Convex Gaussian Min-Max Theorem and minimizer concentration transfer
+- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md): model, envelopes, summary functionals, and source Assumptions 1 and 2.
+- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md): normalized error and specialized primary and auxiliary problems.
+- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md): deterministic objective, minimizing radius, and boundary branches.
+- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md): Gaussian primary and auxiliary formulations.
+- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): minimizer concentration transfer.
 
 ## Proof depends on
 
-- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): transfer of high-probability restriction to $\{\|w\|_2 \in (\alpha_* - \varepsilon, \alpha_* + \varepsilon)\}$ from AO to PO
-- [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): pointwise concentration of empirical Moreau envelopes around their deterministic limits $L, F$
+- [Boundedness reduction for the M-estimation error](m-estimation-boundedness-reduction.md): Appendix A, Lemma A.1.
+- [Bounded dual reformulation for regularized M-estimation](m-estimation-bounded-dual-reformulation.md): Appendix A, Lemma A.2 and Assumption 1(b).
+- [CGMT transfer for the regularized M-estimation error](m-estimation-cgmt-transfer.md): Appendix A, Lemma A.3.
+- [Scalarization of the M-estimation auxiliary optimization](m-estimation-ao-scalarization.md): Appendix A, Lemma A.4.
+- [Convergence properties of the M-estimation auxiliary optimization](m-estimation-ao-convergence.md): Appendix A, Lemma A.5.
+- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md): the primary and auxiliary comparison pair.
+- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): source Theorem 7.1 and Corollary 7.1.
+- Appendix A, Putting all the Pieces Together, proof of the Master Theorem; the remaining proofs in Appendix A and Appendix B.
 
 ## Expansion
 
-Break into: (1) Fenchel-dual reformulation of $\min_w \mathcal{L}(z - A w) + \lambda f(x_0 + w)$ as a convex–concave bilinear PO $\min_w \max_u u^\top A w + \psi(w, u)$; (2) compactification of the primal and dual domains to bounded Euclidean balls with high probability under coercivity; (3) scalarization of the AO over norms $\alpha = \|w\|_2 / \sqrt{n}$ and $\beta = \|u\|_2 / \sqrt{n}$ via Moreau envelopes; (4) uniform convergence of the random scalar AO objective to $\mathcal{D}(\alpha, \tau_g, \beta, \tau_h)$ and CGMT transfer to $\|\hat{x} - x_0\|_2^2 / n \to \alpha_*^2$.
+Follow Appendix A's four stages. First retain the normalized primary problem and its boundedness reduction (Lemma A.1), together with the bounded dual reformulation under Assumption 1(b) (Lemma A.2). Second retain the CGMT transfer criterion for M-estimators (Lemma A.3), using the linked primary and auxiliary Gaussian optimization and CGMT pages. Third retain the scalarization of the vector auxiliary problem, equality of optimal costs, convexity–concavity, and interchange of infimum and supremum (Lemma A.4). Fourth retain the pointwise convergence and one-sided cost bounds with strict deterministic separation (Lemma A.5).
+
+For the assembly in Putting all the Pieces Together, retain Lemma A.4's cost identification and Lemma A.5's unrestricted upper bound, restricted lower bound, and strict deterministic gap, followed by Lemma A.3's concentration transfer and Lemma A.1's bounded-to-unbounded reduction. Retain the proofs of these lemmas from the rest of Appendix A and Appendix B. The numbering in this expansion is that of the arXiv copy 1601.06233, v1, of the refereed source cited below.
+
+Retain the missing definition and centering of $\mathcal R_n$, the scalar auxiliary objective's $\beta=0$ convention, the resolution of its $\alpha=0$ regularizer sign, and the extended-real and empty-set conventions. The displayed statement's unbranched $\mathcal D$ contains Moreau-summary arguments at zero parameters; Lemma A.5 instead gives explicit $\beta=0$ and $\alpha=0$ branches on the scalar comparison-programs page. Keep this discrepancy open rather than changing the statement. Complete the subdifferential and one-sided derivative definitions in Assumptions 1 and 2 and resolve the residual scaling in the dual reformulation. The separable expectation specialization in the statement requires its source hypotheses and proof beyond these Appendix A lemma statements. Assumption 1(a) posits summary-functional convergence; these passages do not establish a proof through Gaussian Lipschitz concentration or a uniform-convergence theorem.
 
 ## Sources
 
