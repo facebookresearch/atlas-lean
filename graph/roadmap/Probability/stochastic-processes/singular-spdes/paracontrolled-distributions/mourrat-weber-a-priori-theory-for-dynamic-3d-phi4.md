@@ -1,94 +1,50 @@
 # Mourrat–Weber a priori theory for dynamic 3D $\Phi^4_3$
 
-Mourrat and Weber decompose the renormalized solution into explicit stochastic diagrams and two remainders, then prove a unit-time bound on those remainders that is independent of the initial condition.
+Mourrat and Weber's Theorems 2.1 and 1.1 give local existence and unit-time estimates for the paracontrolled system identified in their equations (1.22)–(1.23).
 
-Fix $m\in\mathbb R$ and a small $\varepsilon>0$; this $\varepsilon$ is the regularity-loss parameter denoted $\kappa$ on the local and global pages. Write $\prec$, $\circ$, and $\succ$ for Bony's paraproduct, resonant product, and reverse paraproduct, and let $\mathcal I$ be convolution with the massless heat semigroup from time $0$.
-
-For a mollification scale $\delta>0$, let $Z_\delta$ solve
+Fix $m\in\mathbb R$ and a sufficiently small regularity loss $\varepsilon>0$; this $\varepsilon$ is denoted $\kappa$ on the linked local and global pages. Let
 
 $$
-(\partial_t-\Delta)Z_\delta=\xi_\delta.
+\mathcal D=(Z,V,Y,R_{31},R_{32},R_{22})
 $$
 
-Assume that $Z_\delta(0)$ is independent of the future noise, has zero spatial mean, and has the centered stationary Gaussian law of the massless heat equation in every nonzero Fourier mode.
-
-Let $C_\delta^{(i)}:=c_i^\delta$ be the same two renormalization constants denoted $c_i^\delta$ on the local well-posedness page. Define
-
-$$
-\begin{aligned}
-V_\delta&:=Z_\delta^2-C_\delta^{(1)},
-&Y_\delta&:=\mathcal I\bigl(Z_\delta^3-3C_\delta^{(1)}Z_\delta\bigr),
-&U_\delta&:=\mathcal I(V_\delta),\\
-R_{31,\delta}&:=Y_\delta\circ Z_\delta,
-&R_{32,\delta}&:=Y_\delta\circ V_\delta-3C_\delta^{(2)}Z_\delta,
-&R_{22,\delta}&:=U_\delta\circ V_\delta-C_\delta^{(2)}.
-\end{aligned}
-$$
-
-The six enhanced-noise diagrams $Z,V,Y,R_{31},R_{32},R_{22}$ are the limits of these mollified expressions as $\delta\downarrow0$. With $U:=\mathcal I(V)$, their spatial regularities in $B^\alpha_{\infty,\infty}$ are
+be six distributions with the regularities from Mourrat and Weber's Table 1,
 
 $$
 \begin{array}{c|cccccc}
-\text{diagram} & Z & V & Y & R_{31} & R_{32} & R_{22}\\
+\tau & Z & V & Y & R_{31} & R_{32} & R_{22}\\
 \hline
-\alpha & -\frac12-\varepsilon & -1-\varepsilon & \frac12-\varepsilon & -\varepsilon & -\frac12-\varepsilon & -\varepsilon
+\alpha_\tau & -\frac12-\varepsilon & -1-\varepsilon & \frac12-\varepsilon & -\varepsilon & -\frac12-\varepsilon & -\varepsilon.
 \end{array}
 $$
 
-A number $K\ge1$ bounds the six limiting diagrams in the displayed spatial norms uniformly on $[0,1]$ and also bounds the time seminorm
+For $K\ge1$, assume
 
 $$
-\sup_{0\le s<t\le1}\frac{\|Y(t)-Y(s)\|_{B^{1/4-\varepsilon}_{\infty,\infty}}}{|t-s|^{1/8}}.
-$$
-
-Set $X=Z-Y+v+w$. With $[\prec,\circ](f,g,h):=(f\prec g)\circ h-f(g\circ h)$, define
-
-$$
-\begin{aligned}
-\operatorname{com}_1(v,w)(t):={}&e^{t\Delta}v_0
--3\int_0^t e^{(t-s)\Delta}\bigl((v+w-Y)\prec V\bigr)(s)\,ds\\
-&+3\bigl((v+w-Y)\prec U\bigr)(t).
-\end{aligned}
-$$
-
-$$
-\operatorname{com}_2(v,w):=[\prec,\circ]\bigl(-3(v+w-Y),U,V\bigr),
+\tau\in C\bigl([0,1],B^{\alpha_\tau}_{\infty,\infty}\bigr),
 \qquad
-\operatorname{com}(v,w):=\operatorname{com}_1(v,w)\circ V+\operatorname{com}_2(v,w).
+\sup_{0\le t\le1}\|\tau(t)\|_{B^{\alpha_\tau}_{\infty,\infty}}\le K
 $$
 
-The coefficients in the lower-order polynomial $P(r)=a_0+a_1r+a_2r^2$ are
+for every $\tau\in\mathcal D$, and assume the additional time-regularity bound
 
 $$
-\begin{aligned}
-a_0={}&m(Z-Y)+Y^3-3\bigl((Z\prec Y^2+Z\succ Y^2)+Z\circ(Y\circ Y)+2YR_{31}+2[\prec,\circ](Y,Y,Z)\bigr)\\
-&\quad -9YR_{22}+3R_{32},\\
-a_1={}&m+6\bigl((Y\prec Z+Y\succ Z)+R_{31}\bigr)-3Y^2+9R_{22},\\
-a_2={}&-3Z+3Y.
-\end{aligned}
+\sup_{0\le s<t\le1}
+\frac{\|Y(t)-Y(s)\|_{B^{1/4-\varepsilon}_{\infty,\infty}}}{|t-s|^{1/8}}
+\le K.
 $$
 
-For $r=v+w$, set
+Mourrat and Weber define their paracontrolled remainder system in equations (1.22)–(1.23), with its mild formulation in equations (2.1)–(2.2). Their solution class $\mathfrak X_T$, defined by the time-weighted norms immediately before Theorem 2.1, contains pairs $(v,w)$ that are continuous into $B^{-3/5}_{\infty,\infty}$ at time zero and gain the spatial and temporal regularity specified there for positive times.
+
+**Local theorem (Mourrat–Weber, Theorem 2.1).** For every $(v_0,w_0)\in B^{-3/5}_{\infty,\infty}\times B^{-3/5}_{\infty,\infty}$, the source system has a unique maximal solution on $[0,T^*)$ for some $T^*\in(0,1]$. Either $T^*=1$ and the solution lies in $\mathfrak X_1$, or its $B^{-3/5}_{\infty,\infty}$ norm blows up as $t\uparrow T^*$.
+
+**Global existence and a priori bound (Mourrat–Weber, Theorem 1.1).** For every real $p\ge24$ and sufficiently small $\varepsilon>0$, there is a constant $c_0<\infty$ depending only on $p$, and there are constants $C,q<\infty$ that may depend on $p$, $\varepsilon$, and the fixed mass $m$, such that the following holds. Choose the damping parameter in the source system as
 
 $$
-F(r):=-3(r-Y)\prec V,
+c=c_0K^{30p}.
 $$
 
-$$
-G(v,w):=-r^3-3\operatorname{com}(v,w)-3w\circ V-3(r-Y)\succ V+P(r).
-$$
-
-For a damping parameter $c\ge0$, the split system on $[0,1]$ is
-
-$$
-(\partial_t-\Delta)v=F(v+w)-cv,
-\qquad
-(\partial_t-\Delta)w=G(v,w)+cv,
-$$
-
-with prescribed $(v_0,w_0)$. These are Mourrat and Weber's equations (1.22)–(1.23), using the commutator (1.14). Their Theorem 2.1 gives a unique maximal solution on $[0,T^*)$ for a maximal time $T^*\in(0,1]$.
-
-**Theorem (Mourrat–Weber global existence and a priori bound, Theorem 1.1).** Let $p\ge24$ and let $\varepsilon>0$ be sufficiently small. There is a constant $c_0<\infty$ depending only on $p$, and there are constants $C,q<\infty$ depending on $p$, $\varepsilon$, and the fixed mass $m$, such that the following holds. If $c=c_0K^{30p}$, $v_0=0$, and $w_0\in B^{-3/5}_{\infty,\infty}$, then the system has a unique solution on $[0,1]$ in Mourrat and Weber's time-weighted paracontrolled solution class. For every $0<t\le1$,
+If $v_0=0$ and $w_0\in B^{-3/5}_{\infty,\infty}$, then the maximal solution from Theorem 2.1 has $T^*=1$. For every $0<t\le1$,
 
 $$
 \|v(t)\|_{B^{-3\varepsilon}_{2p,\infty}}\le CK^q,
@@ -96,9 +52,11 @@ $$
 \|w(t)\|_{L^{3p-2}}\le \frac{CK^q}{\sqrt t}.
 $$
 
-In particular, these bounds do not depend on $w_0$.
+The constants are independent of $w_0$. Theorem 1.1 itself is stated for every real $p\ge24$; its theorem-level range, rather than the even-exponent hypothesis used in the cubic energy estimate of Theorem 6.1, is the range recorded here.
 
-This node covers the source-specific construction and the estimates needed to turn local well-posedness into the initial-data-independent bound for the dynamic $\Phi^4_3$ model.
+The diagram hypotheses above are deterministic. After Theorem 1.1, Mourrat and Weber obtain the stochastic input used for the global iteration by adding a massive term to the linear diagram equation and invoking the unit-interval moment bounds (1.25)–(1.26).
+
+This node records the deterministic theorem-level interface of Theorems 2.1 and 1.1. The exact diagram construction, commutator, coupled system, compatibility with the renormalized equation, and intermediate estimates remain the work of its expansion.
 
 ## Depends on
 
@@ -119,14 +77,15 @@ This node covers the source-specific construction and the estimates needed to tu
 Decompose the Mourrat–Weber a priori theory into precise pages for:
 
 1. the six diagrams of Table 1, their regularities, their renormalized approximations, and the spatial and temporal bounds in Theorem 1.1;
-2. the decomposition $X=Z-Y+v+w$, the commutator (1.14), the coupled system (1.22)–(1.23), and Theorem 2.1's maximal local solution;
-3. Theorem 3.1's damped a priori estimates on $v$;
-4. Theorem 4.1's time-increment estimate on $w$;
-5. Theorem 5.1 and Corollary 5.2's higher-Besov regularity estimates on $w$;
-6. Theorem 6.1's cubic energy estimate for even $p\ge24$;
-7. Lemma 7.2 and Theorem 7.1's initial-data-independent estimate on $[0,T^*)$; and
-8. the uniform moment bounds (1.25)–(1.26) for the massive diagrams that permit the iteration yielding (1.27).
+2. the exact decomposition of the solution, the commutators (1.14)–(1.16), the coupled system (1.22)–(1.23), its mild formulation (2.1)–(2.2), and the compatibility among these formulas;
+3. Theorem 2.1's maximal local solution and the time-weighted space $\mathfrak X_T$;
+4. Theorem 3.1's damped a priori estimates on $v$;
+5. Theorem 4.1's time-increment estimate on $w$;
+6. Theorem 5.1 and Corollary 5.2's higher-Besov regularity estimates on $w$;
+7. Theorem 6.1's cubic energy estimate for even $p\ge24$ and the passage to Theorem 1.1's full range $p\in[24,\infty)$;
+8. Lemma 7.2 and Theorem 7.1's initial-data-independent estimate on $[0,T^*)$; and
+9. the massive stochastic diagrams and the uniform moment bounds (1.25)–(1.26) used in the iteration yielding (1.27).
 
 ## Sources
 
-- J.-C. Mourrat and H. Weber, *The dynamic $\Phi^4_3$ model comes down from infinity*, Comm. Math. Phys. 356 (2017), 673–753, Theorem 1.1, Table 1, equations (1.14) and (1.17)–(1.26), Theorems 2.1, 3.1, 4.1, 5.1, 6.1, and 7.1, Corollary 5.2, and Lemma 7.2, [Springer](https://doi.org/10.1007/s00220-017-2997-4).
+- J.-C. Mourrat and H. Weber, *The dynamic $\Phi^4_3$ model comes down from infinity*, Comm. Math. Phys. 356 (2017), 673–753, Theorems 1.1 and 2.1, Table 1, equations (1.14)–(1.27) and (2.1)–(2.2), Theorems 3.1, 4.1, 5.1, 6.1, and 7.1, Corollary 5.2, and Lemma 7.2, [Springer](https://doi.org/10.1007/s00220-017-2997-4).
