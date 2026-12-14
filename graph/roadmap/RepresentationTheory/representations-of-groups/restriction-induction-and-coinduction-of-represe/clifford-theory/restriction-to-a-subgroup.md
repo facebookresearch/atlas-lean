@@ -1,16 +1,6 @@
 # Restriction of a group representation to a subgroup
 
-Let $H$ be a subgroup of a finite group $G$ and let $\rho$ represent $G$ on a module $U$ over a commutative ring $R$ with identity. The restriction $\operatorname{Res}^G_H U$ has underlying $R$-module $U$ and action $h\cdot u=\rho(h)u$ for $h\in H$.
-
-## Depends on
-
-- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
-- [Module over a semiring](../../../../Algebra/modules/module.md)
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-
-## Proof depends on
-
-None.
+Let $R$ be a semiring, $f\colon H\to G$ a monoid homomorphism, and $\rho$ a representation of $G$ on an $R$-module $U$. Restriction along $f$ keeps the underlying $R$-module $U$ and lets $h\in H$ act by $\rho(f(h))$. Restriction to a subgroup is the case in which $f$ is the inclusion of that subgroup.
 
 ## Sources
 

@@ -11,6 +11,7 @@ Let $k$ be a field, $G$ a finite group and $N$ a normal subgroup of $G$. If $U$ 
 
 ## Proof depends on
 
+- [Decomposition of a semisimple module into simple modules](../../../../Algebra/modules/simple-and-semisimple-modules/decomposition.md)
 - [Semisimplicity and the sum of all simple submodules](semisimple-iff-sum-of-simple-submodules.md)
 
 ## Sources
