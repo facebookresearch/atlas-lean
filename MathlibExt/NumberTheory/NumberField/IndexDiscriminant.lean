@@ -35,8 +35,8 @@ open scoped IntermediateField
 /-- **Discriminant of a full-rank sublattice.** In a commutative ring $B$ free of finite rank over
 $\mathbb Z$, let $b$ be a basis and $c$ a basis of a submodule $N$ of the same rank. The
 discriminant of $c$ computed with the trace of $B$ equals $[B:N]^2$ times the discriminant of
-$b$. Milne, *Algebraic Number Theory*, Remark 2.25, p. 34 (the identity also holds for degenerate
-trace forms). -/
+$b$. Generalising Milne, *Algebraic Number Theory*, Remark 2.25, p. 34, which states it for an
+integral domain $B$ with nonzero discriminant. -/
 theorem Algebra.discr_eq_index_sq_mul {B ι : Type*} [CommRing B] [Fintype ι] [DecidableEq ι]
     (b : Basis ι ℤ B) (N : Submodule ℤ B) (c : Basis ι ℤ N) :
     Algebra.discr ℤ (fun i ↦ (c i : B)) =
@@ -51,8 +51,9 @@ theorem Algebra.discr_eq_index_sq_mul {B ι : Type*} [CommRing B] [Fintype ι] [
 
 /-- **Finite index detected by the trace form.** Let $B$ be a commutative ring with an integral
 basis of $m$ elements and nonzero basis discriminant. A tuple of $m$ elements of $B$ generates
-an additive subgroup of finite index if and only if its discriminant is nonzero. Milne,
-*Algebraic Number Theory*, Remark 2.25, p. 34. -/
+an additive subgroup of finite index if and only if its discriminant is nonzero. Generalising
+Milne, *Algebraic Number Theory*, Remark 2.25, p. 34, which states it for an integral domain
+$B$. -/
 theorem Algebra.finiteIndex_span_iff_discr_ne_zero {B ι : Type*} [CommRing B] [Fintype ι]
     [DecidableEq ι] (b : Basis ι ℤ B) (hb : Algebra.discr ℤ b ≠ 0) (v : ι → B) :
     (Submodule.span ℤ (Set.range v)).toAddSubgroup.FiniteIndex ↔ Algebra.discr ℤ v ≠ 0 := by
