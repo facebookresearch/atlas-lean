@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Languages.Congruences.Regularity
+public import CSLibExt.Computability.Languages.RegularPowerProfiles
 
 /-!
 # The half of a regular language
@@ -34,6 +35,15 @@ def half (L : Language α) : Language α := {w | w ++ w ∈ L}
 
 @[simp] theorem mem_half {L : Language α} {w : List α} : w ∈ half L ↔ w ++ w ∈ L := Iff.rfl
 
+/-- **Half as a power condition.** The half of $L$ is the set of words $w$ with $w^k\in L$ for
+some $k\in\{2\}$, the case $N=\{2\}$ of `IsRegular.exists_power_mem`. -/
+theorem half_eq_setOf_exists_power_mem (L : Language α) :
+    half L = ({w : List α | ∃ k ∈ ({2} : Set ℕ), ((FreeMonoid.ofList w) ^ k).toList ∈ L} :
+      Language α) := by
+  ext w
+  change w ++ w ∈ L ↔ ∃ k ∈ ({2} : Set ℕ), ((FreeMonoid.ofList w) ^ k).toList ∈ L
+  simp [pow_two]
+
 /-- **Recognizing words whose double lies in a language.** If a monoid morphism $φ$
 recognizes $L$ with accepting set $P$, then $φ$ recognizes the half of $L$ with
 accepting set $\{s : s^2 \in P\}$.
@@ -52,7 +62,10 @@ Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 D
 Lecture 4, Lemma 4.5, pp. 14–15,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lemma proves
 regularity of the double-word preimage for a finite alphabet using a guessed halfway state. Here a
-finite recognizing monoid gives the result for any alphabet. -/
+finite recognizing monoid gives the result for any alphabet.
+
+This is also the case $N=\{2\}$ of `IsRegular.exists_power_mem`, via
+`half_eq_setOf_exists_power_mem`. -/
 theorem IsRegular.half {L : Language α} (hL : L.IsRegular) : (half L).IsRegular := by
   let _ := finite_syntacticMonoid_of_isRegular hL
   exact (isRegular_iff_finite_syntacticMonoid _).2
