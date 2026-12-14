@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.FieldTheory.Separable
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import MathlibExt.LinearAlgebra.Matrix.KyFanTrace
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Probability.HasLaw
@@ -28,9 +31,11 @@ is `T × N`, as `dataMatrix` builds it.
 The principal components estimator minimizes `(N T)⁻¹ ∑ (X i t - ⟪λ i, F t⟫)²` over loadings
 and factors subject to `Fᵀ F / T = 1`. `Domains.Economics.PrincipalComponents` proves that its
 solution is `√T` times the eigenvectors of `X Xᵀ` for the `r` largest eigenvalues, with
-`Λ̃ᵀ = F̃ᵀ X / T`; `pcFactors`, `pcLoadings` and `pcCommon` are those three matrices, built from
-an orthonormal eigenbasis of `X Xᵀ` as that theorem takes one, and `eigenvalueMatrix` is the
+`Λ̃ᵀ = F̃ᵀ X / T`; `pcFactors`, `pcLoadings` and `pcCommon` are those three matrices, all
+computed from `X` through `Matrix.IsHermitian.leadingFrame`, and `eigenvalueMatrix` is the
 diagonal matrix `V_NT` of the `r` largest eigenvalues of `(N T)⁻¹ X Xᵀ` in decreasing order.
+`pcFactors_transpose_mul_self` and `mul_pcFactors` record that `F̃` is normalized and made of
+eigenvectors of `X Xᵀ` for exactly the eigenvalues `V_NT` carries.
 
 `BaiAssumptions` collects the source's Assumptions A to G. They are asymptotic, so they are
 stated along a *path* of sample sizes: `size n = (bigN n, bigT n)` with `min (bigN n) (bigT n)`
@@ -43,6 +48,13 @@ Vectors of factors and loadings are `EuclideanSpace ℝ (Fin r)`, so that `‖·
 norm the source uses; matrices carry the Frobenius norm `(tr AᵀA)^(1/2)`, which is the source's
 `‖A‖`. Convergence in probability is `MeasureTheory.TendstoInMeasure` and convergence in
 distribution `MeasureTheory.TendstoInDistribution`, both at `Filter.atTop` along the path.
+
+Two points the source leaves implicit are explicit fields. Its moment bounds assert that the
+moments are finite, where a Bochner integral of a non-integrable function is `0`, so
+`F_memLp` and `e_memLp` carry the finiteness. Its `Γ_t` and `Φ_i` are defined as limits, so
+`capGamma_limit` and `capPhi_limit` tie them to those limits rather than leaving them free;
+the limit variables of the two central limit theorems are parameters whose laws
+`Zcross_law` and `Ztime_law` fix, as `AndersenGillVector` does in the Cox file.
 
 This module defines; it proves nothing about the estimator. The source's limit theorems are the
 separate pages *Asymptotic normality of estimated factors* and *Limiting distributions of
@@ -89,7 +101,8 @@ noncomputable def observed (lam : Fin N → EuclideanSpace ℝ (Fin r))
 /-- The data as the `T × N` matrix `X` of the source, whose `(t, i)` entry is `X i t`.
 
 Source: [J. Bai, *Inferential Theory for Factor Models of Large Dimensions*
-(§2, model (3))][bai2003inferential]. -/
+(§2, the matrix notation of the
+paragraph after model (3))][bai2003inferential]. -/
 noncomputable def dataMatrix (lam : Fin N → EuclideanSpace ℝ (Fin r))
     (F : Fin T → EuclideanSpace ℝ (Fin r)) (e : Fin N → Fin T → ℝ) :
     Matrix (Fin T) (Fin N) ℝ :=
@@ -98,21 +111,22 @@ noncomputable def dataMatrix (lam : Fin N → EuclideanSpace ℝ (Fin r))
 /-- The factors as the `T × r` matrix `F⁰` of the source.
 
 Source: [J. Bai, *Inferential Theory for Factor Models of Large Dimensions*
-(§2, model (3))][bai2003inferential]. -/
+(§2, the matrix notation of the paragraph after model (3))][bai2003inferential]. -/
 def factorMatrix (F : Fin T → EuclideanSpace ℝ (Fin r)) : Matrix (Fin T) (Fin r) ℝ :=
   fun t k => F t k
 
 /-- The loadings as the `N × r` matrix `Λ⁰` of the source.
 
 Source: [J. Bai, *Inferential Theory for Factor Models of Large Dimensions*
-(§2, model (3))][bai2003inferential]. -/
+(§2, the matrix notation of the paragraph after model (3))][bai2003inferential]. -/
 def loadingMatrix (lam : Fin N → EuclideanSpace ℝ (Fin r)) : Matrix (Fin N) (Fin r) ℝ :=
   fun i k => lam i k
 
 /-- The data matrix is the common component plus the errors, `X = F⁰ Λ⁰ᵀ + e`, the source's
 matrix form of the model.
 
-Source: derived here. -/
+Source: [J. Bai, *Inferential Theory for Factor Models of Large Dimensions* (§2, the matrix
+notation of the paragraph after model (3))][bai2003inferential]. -/
 theorem dataMatrix_eq (lam : Fin N → EuclideanSpace ℝ (Fin r))
     (F : Fin T → EuclideanSpace ℝ (Fin r)) (e : Fin N → Fin T → ℝ) :
     dataMatrix lam F e =
@@ -123,44 +137,80 @@ theorem dataMatrix_eq (lam : Fin N → EuclideanSpace ℝ (Fin r))
 
 /-! ### The principal components estimator -/
 
-/-- The estimated factors `F̃`: `√T` times the eigenvectors of `X Xᵀ` for its `r` largest
-eigenvalues, as the `T × r` matrix whose `j`-th column is `√T • v j`. The family `v` is an
-orthonormal eigenbasis of `X Xᵀ` ordered by decreasing eigenvalue, which is what
-`Domains.Economics.PrincipalComponents` takes; it is a solution of the least-squares problem
-with `Fᵀ F / T = 1`.
+/-- `X Xᵀ` is Hermitian, which is what the eigenvector frame of its leading eigenvalues needs.
+
+Source: derived here. -/
+theorem isHermitian_mul_transpose_self (X : Matrix (Fin T) (Fin N) ℝ) :
+    (X * Xᵀ).IsHermitian := by
+  simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
+    Matrix.isHermitian_mul_conjTranspose_self X
+
+/-- The estimated factors `F̃`: `√T` times orthonormal eigenvectors of `X Xᵀ` for its `r`
+largest eigenvalues, as the `T × r` matrix whose `j`-th column is `√T • v j`. The eigenvectors
+are `Matrix.IsHermitian.leadingFrame`, which orders them by nonincreasing eigenvalue with
+multiplicity. `pcFactors_transpose_mul_self` and `mul_pcFactors` record that this is a
+normalized factor matrix made of eigenvectors; by
+`WantedExt.Economics.principal_components_solve_factor_least_squares` it therefore minimizes
+the factor least-squares criterion under `Fᵀ F / T = 1`. When an eigenvalue is repeated the
+source's estimator is any such matrix, and this is one of them.
 
 Source: [J. Bai, *Inferential Theory for Factor Models of Large Dimensions* (§2, the paragraph
 defining the principal components estimator)][bai2003inferential]. -/
-noncomputable def pcFactors (hrT : r ≤ T) (v : Fin T → EuclideanSpace ℝ (Fin T)) :
+noncomputable def pcFactors (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) :
     Matrix (Fin T) (Fin r) ℝ :=
-  fun t j => Real.sqrt (T : ℝ) * v (Fin.castLE hrT j) t
+  Real.sqrt (T : ℝ) • (isHermitian_mul_transpose_self X).leadingFrame hrT
 
 /-- The estimated loadings `Λ̃`, the `N × r` matrix with `Λ̃ᵀ = F̃ᵀ X / T`.
 
 Source: [J. Bai, *Inferential Theory for Factor Models of Large Dimensions* (§2, the paragraph
 defining the principal components estimator)][bai2003inferential]. -/
-noncomputable def pcLoadings (X : Matrix (Fin T) (Fin N) ℝ) (Ftilde : Matrix (Fin T) (Fin r) ℝ) :
+noncomputable def pcLoadings (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) :
     Matrix (Fin N) (Fin r) ℝ :=
-  ((T : ℝ)⁻¹ • (Ftildeᵀ * X))ᵀ
+  ((T : ℝ)⁻¹ • ((pcFactors X hrT)ᵀ * X))ᵀ
 
 /-- The estimated common components `C̃ = F̃ Λ̃ᵀ`, as a `T × N` matrix.
 
 Source: [J. Bai, *Inferential Theory for Factor Models of Large Dimensions* (§2, the paragraph
 defining the principal components estimator)][bai2003inferential]. -/
-noncomputable def pcCommon (Ftilde : Matrix (Fin T) (Fin r) ℝ)
-    (Lamtilde : Matrix (Fin N) (Fin r) ℝ) : Matrix (Fin T) (Fin N) ℝ :=
-  Ftilde * Lamtildeᵀ
+noncomputable def pcCommon (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) :
+    Matrix (Fin T) (Fin N) ℝ :=
+  pcFactors X hrT * (pcLoadings X hrT)ᵀ
 
 /-- The matrix `V_NT`: the diagonal matrix of the `r` largest eigenvalues of `(N T)⁻¹ X Xᵀ` in
-decreasing order. The eigenvalues `lam` are those of `X Xᵀ` in decreasing order, as Mathlib's
-`LinearMap.IsSymmetric.eigenvalues` orders them, so the `j`-th diagonal entry is
-`(N T)⁻¹ * lam j`.
+decreasing order.
 
 Source: [J. Bai, *Inferential Theory for Factor Models of Large Dimensions* (§2, the paragraph
 defining the principal components estimator)][bai2003inferential]. -/
-noncomputable def eigenvalueMatrix (N : ℕ) (hrT : r ≤ T) (lam : Fin T → ℝ) :
+noncomputable def eigenvalueMatrix (N : ℕ) (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) :
     Matrix (Fin r) (Fin r) ℝ :=
-  Matrix.diagonal fun j => ((N : ℝ) * (T : ℝ))⁻¹ * lam (Fin.castLE hrT j)
+  Matrix.diagonal fun j => ((N : ℝ) * (T : ℝ))⁻¹ *
+    LinearMap.IsSymmetric.eigenvalues
+      (Matrix.isSymmetric_toEuclideanLin_iff.mpr (isHermitian_mul_transpose_self X))
+      finrank_euclideanSpace_fin (Fin.castLE hrT j)
+
+/-- The estimated factors are normalized as the source's least-squares problem requires:
+`F̃ᵀ F̃ = T • 1`, that is `F̃ᵀ F̃ / T = I_r`.
+
+Source: derived here. -/
+theorem pcFactors_transpose_mul_self (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T) :
+    (pcFactors X hrT)ᵀ * pcFactors X hrT = (T : ℝ) • 1 := by
+  rw [pcFactors, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul,
+    Matrix.IsHermitian.leadingFrame_orthonormal, smul_smul,
+    Real.mul_self_sqrt (Nat.cast_nonneg T)]
+
+/-- The columns of the estimated factors are eigenvectors of `X Xᵀ` for the eigenvalues
+`V_NT` carries: `X Xᵀ F̃ = F̃ (N T • V_NT)`.
+
+Source: derived here. -/
+theorem mul_pcFactors (X : Matrix (Fin T) (Fin N) ℝ) (hrT : r ≤ T)
+    (hNT : (N : ℝ) * (T : ℝ) ≠ 0) :
+    X * Xᵀ * pcFactors X hrT =
+      pcFactors X hrT * (((N : ℝ) * (T : ℝ)) • eigenvalueMatrix N X hrT) := by
+  rw [pcFactors, Matrix.mul_smul, Matrix.IsHermitian.mul_leadingFrame, Matrix.smul_mul,
+    eigenvalueMatrix, ← Matrix.diagonal_smul]
+  congr 3
+  funext j
+  rw [Pi.smul_apply, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hNT, one_mul]
 
 /-! ### A path of sample sizes -/
 
@@ -182,8 +232,10 @@ structure IsSizePath (bigN bigT : ℕ → ℕ) : Prop where
 The data at index `n` of the path are the factors `F n ω t`, the nonrandom loadings
 `lam n i` and the errors `e n ω i t`, on one probability space `Ω`; `M` is the constant the
 source fixes throughout, `lamBar` the bound on the loadings, `sigF` and `sigLam` the limits
-`Σ_F` and `Σ_Λ`, and `gamma`, `tau`, `tauJoint`, `capGamma` and `capPhi` the quantities the
-source's conditions name. Each field is one clause of the source:
+`Σ_F` and `Σ_Λ`, `gamma`, `tau` and `tauJoint` the correlations the source's conditions name,
+`capGamma` and `capPhi` its `Γ_t` and `Φ_i`, and `Zcross`, `Ztime` the limit variables of its
+two central limit theorems. Each field is one clause of the source, except `F_memLp` and
+`e_memLp`, which carry the finiteness its moment bounds assert:
 
 * `A`: `E‖F_t‖⁴ ≤ M`, and `T⁻¹ ∑_t F_t F_tᵀ → Σ_F` in probability, with `Σ_F` positive
   definite;
@@ -193,9 +245,11 @@ source's conditions name. Each field is one clause of the source:
   `tauJoint` the joint correlations `τ_ij,ts`;
 * `D`: `E(N⁻¹ ∑_i ‖T^{-1/2} ∑_t F_t e_it‖²) ≤ M`;
 * `E`: `∑_s |γ_N(s,t)| ≤ M` for each `t`, and `∑_k |τ_ki| ≤ M` for each `i`;
-* `F`: the two bounds of the source's Assumption F, and its two central limit theorems, with
-  limiting covariances `capGamma t` and `capPhi i`;
-* `G`: the eigenvalues of `Σ_Λ Σ_F` are distinct.
+* `F`: the two bounds of the source's Assumption F, and its two central limit theorems, whose
+  limits are centred Gaussian with the covariances `capGamma t` and `capPhi i` that
+  `capGamma_limit` and `capPhi_limit` define;
+* `G`: the eigenvalues of `Σ_Λ Σ_F` are distinct, as separability of its characteristic
+  polynomial.
 
 Source: [J. Bai, *Inferential Theory for Factor Models of Large Dimensions* (§2, Assumptions
 A–D; §3, Assumptions E–G)][bai2003inferential]. -/
@@ -209,9 +263,16 @@ structure BaiAssumptions {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (tau : (n : ℕ) → Fin (bigN n) → Fin (bigN n) → ℝ)
     (tauJoint : (n : ℕ) → Fin (bigN n) → Fin (bigN n) → Fin (bigT n) → Fin (bigT n) → ℝ)
     {Ω' : Type*} [MeasurableSpace Ω'] (P' : Measure Ω') [IsProbabilityMeasure P']
-    (capGamma capPhi : (n : ℕ) → ℕ → Matrix (Fin r) (Fin r) ℝ) : Prop where
+    (capGamma capPhi : ℕ → Matrix (Fin r) (Fin r) ℝ)
+    (Zcross Ztime : ℕ → Ω' → EuclideanSpace ℝ (Fin r)) : Prop where
   /-- The sizes grow simultaneously. -/
   path : IsSizePath bigN bigT
+  /-- The factors have a finite fourth moment, which the source's `E‖F_t‖⁴ ≤ M` asserts and
+  which makes the integrands of A, D and F integrable. Without it a Bochner integral of a
+  non-integrable function is `0` and the bounds would hold vacuously. -/
+  F_memLp : ∀ n t, MemLp (fun ω => F n ω t) 4 P
+  /-- The errors have a finite eighth moment, which the source's `E|e_it|⁸ ≤ M` asserts. -/
+  e_memLp : ∀ n i t, MemLp (fun ω => e n ω i t) 8 P
   /-- A: the fourth moment of the factors is bounded by `M`. -/
   A_moment : ∀ n t, ∫ ω, ‖F n ω t‖ ^ 4 ∂P ≤ M
   /-- A: the sample second moment of the factors converges in probability to `Σ_F`. -/
@@ -261,27 +322,43 @@ structure BaiAssumptions {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   F_bound₁ : ∀ n t, ∫ ω, ‖((bigN n : ℝ) * (bigT n : ℝ)) ^ (-(1 : ℝ) / 2) •
       ∑ s, ∑ k, (e n ω k s * e n ω k t - ∫ ω', e n ω' k s * e n ω' k t ∂P) • F n ω s‖ ^ 2 ∂P
     ≤ M
-  /-- F: the second bound of the source's Assumption F. -/
+  /-- F: the second bound of the source's Assumption F, on the Frobenius norm of the `r × r`
+  matrix `(N T)^{-1/2} ∑_t ∑_k F_t λ_kᵀ e_kt`. -/
   F_bound₂ : ∀ n, ∫ ω, ‖((bigN n : ℝ) * (bigT n : ℝ)) ^ (-(1 : ℝ) / 2) •
-      ∑ t, ∑ k, (inner ℝ (lam n k) (F n ω t) * e n ω k t) • F n ω t‖ ^ 2 ∂P ≤ M
-  /-- F: for each `t`, the cross-sectional average of the loading-weighted errors is
-  asymptotically normal with covariance `capGamma`. -/
-  F_clt_cross : ∀ (tIdx : ℕ) (Z : Ω' → EuclideanSpace ℝ (Fin r)),
-    HasLaw Z (multivariateGaussian 0 (capGamma tIdx 0)) P' →
-    TendstoInDistribution
+      ∑ t, ∑ k, e n ω k t •
+        Matrix.vecMulVec (fun a => F n ω t a) (fun b => lam n k b)‖ ^ 2 ∂P ≤ M
+  /-- F: `capGamma t` is the source's `Γ_t = lim_N N⁻¹ ∑_{i,j} λ_i λ_jᵀ E(e_it e_jt)`. -/
+  capGamma_limit : ∀ tIdx : ℕ, Tendsto (fun n => (bigN n : ℝ)⁻¹ • ∑ i, ∑ j,
+      (if h : tIdx < bigT n then ∫ ω, e n ω i ⟨tIdx, h⟩ * e n ω j ⟨tIdx, h⟩ ∂P else 0) •
+        Matrix.vecMulVec (fun a => lam n i a) (fun b => lam n j b))
+    atTop (𝓝 (capGamma tIdx))
+  /-- F: `capPhi i` is the source's `Φ_i = plim_T T⁻¹ ∑_{s,t} E[F_t F_sᵀ e_is e_it]`. -/
+  capPhi_limit : ∀ iIdx : ℕ, Tendsto (fun n => (bigT n : ℝ)⁻¹ • ∑ s, ∑ t,
+      (if h : iIdx < bigN n then
+        ∫ ω, (e n ω ⟨iIdx, h⟩ s * e n ω ⟨iIdx, h⟩ t) •
+          Matrix.vecMulVec (fun a => F n ω t a) (fun b => F n ω s b) ∂P
+      else 0))
+    atTop (𝓝 (capPhi iIdx))
+  /-- F: the limit variable of the cross-sectional central limit theorem at `t` is centred
+  Gaussian with covariance `capGamma t`. -/
+  Zcross_law : ∀ tIdx : ℕ, HasLaw (Zcross tIdx) (multivariateGaussian 0 (capGamma tIdx)) P'
+  /-- F: for each `t`, `N^{-1/2} ∑_i λ_i e_it` converges in distribution to it. -/
+  F_clt_cross : ∀ tIdx : ℕ, TendstoInDistribution
       (fun n ω => (bigN n : ℝ) ^ (-(1 : ℝ) / 2) •
         ∑ i, (if h : tIdx < bigT n then e n ω i ⟨tIdx, h⟩ else 0) • lam n i)
-      atTop Z (fun _ => P) P'
-  /-- F: for each `i`, the time average of the factor-weighted errors is asymptotically normal
-  with covariance `capPhi`. -/
-  F_clt_time : ∀ (iIdx : ℕ) (Z : Ω' → EuclideanSpace ℝ (Fin r)),
-    HasLaw Z (multivariateGaussian 0 (capPhi iIdx 0)) P' →
-    TendstoInDistribution
+      atTop (Zcross tIdx) (fun _ => P) P'
+  /-- F: the limit variable of the time-series central limit theorem at `i` is centred Gaussian
+  with covariance `capPhi i`. -/
+  Ztime_law : ∀ iIdx : ℕ, HasLaw (Ztime iIdx) (multivariateGaussian 0 (capPhi iIdx)) P'
+  /-- F: for each `i`, `T^{-1/2} ∑_t F_t e_it` converges in distribution to it. -/
+  F_clt_time : ∀ iIdx : ℕ, TendstoInDistribution
       (fun n ω => (bigT n : ℝ) ^ (-(1 : ℝ) / 2) •
         ∑ t, (if h : iIdx < bigN n then e n ω ⟨iIdx, h⟩ t else 0) • F n ω t)
-      atTop Z (fun _ => P) P'
-  /-- G: the eigenvalues of `Σ_Λ Σ_F` are distinct. -/
-  G_distinct : ∀ hs : (sigLam * sigF).toEuclideanLin.IsSymmetric,
-    Function.Injective (hs.eigenvalues (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := r)))
+      atTop (Ztime iIdx) (fun _ => P) P'
+  /-- G: the eigenvalues of `Σ_Λ Σ_F` are distinct, as separability of its characteristic
+  polynomial: no eigenvalue is repeated. The product of two positive definite matrices need not
+  be symmetric, so this is stated on the characteristic polynomial rather than through a
+  symmetric-matrix eigenvalue list. -/
+  G_distinct : (sigLam * sigF).charpoly.Separable
 
 end Domains.Economics.FactorModel
