@@ -1,4 +1,4 @@
-# Régin's filtering of ALLDIFFERENT from a covering matching
+# Régin's GAC filtering of ALLDIFFERENT
 
 Given a matching that covers the variables of an ALLDIFFERENT constraint, all values without support are found in linear time by one search from the free values and one strongly connected components computation in an oriented value graph; with Hopcroft–Karp, GAC costs $O(m\sqrt p)$ in total for $p$ variables whose domains have total size $m$.
 
