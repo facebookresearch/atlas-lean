@@ -128,9 +128,11 @@ noncomputable def randomProjectionCutPlayer (n : ℕ) (seed : ProjectionSeed n) 
     CutPlayer (Fin n) n := fun t H =>
   lowerHalf n (applyMatchingRounds H (t - 1) (randomProjectionDirection (seed t)))
 
-/-- **Expected potential reduction.** Against every matching-player strategy, each random-
-projection round reduces the expected random-walk potential by a factor
-`1 - Ω(1 / log n)`.
+/-- **Expected potential reduction.** There is a positive constant `c` such that, for every
+even `n ≥ 2`, every matching-player strategy, every round `t` and every choice of the earlier
+rounds' directions, the expected random-walk potential after round `t + 1`, averaged over that
+round's fresh Gaussian direction alone, is at most `1 - c / log n` times the potential after
+round `t`.
 
 Source: R. Khandekar, S. Rao and U. Vazirani, *Graph Partitioning using Single Commodity Flows*,
 STOC 2006, Lemmas 3.1–3.3 and their expected-reduction conclusion, printed pp. 386–387. -/
