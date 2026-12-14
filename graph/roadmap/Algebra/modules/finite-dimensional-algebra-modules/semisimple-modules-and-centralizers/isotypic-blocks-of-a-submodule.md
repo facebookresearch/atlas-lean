@@ -11,7 +11,7 @@ Let $A$ be a unital associative algebra over an algebraically closed field $k$. 
 
 ## Proof depends on
 
-- [Endomorphisms of a finite-dimensional simple module over an algebraically closed field are scalars](schur-lemma-over-algebraically-closed-field.md)
+- [Schur's lemma over an algebraically closed field](../../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/schur-lemma-algebraically-closed.md)
 
 ## Sources
 
