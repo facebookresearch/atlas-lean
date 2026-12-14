@@ -1590,6 +1590,27 @@ def IsOneWayFunction (f : (n : ℕ) → (Fin n → Bool) → List Bool) : Prop :
   ∀ (q : Polynomial ℕ) (inv : ℕ × List Bool × List Bool → List Bool),
     IsPolyTime inv → Negligible (fun n => invertSucc f inv n (q.eval n))
 
+/-- **Weakly one-way function families.** Let $f$ assign to each $n \in \mathbb{N}$ and each
+$n$-bit string $x$ a bitstring $f_n(x)$. The family $f$ is weakly one-way when its output lengths
+are polynomially bounded and it is uniformly computable, as in `IsOneWayFunction`, and it is
+weakly hard to invert: there is a polynomial $p$ with natural-number coefficients such that for
+every polynomial $q$ with natural-number coefficients and every polynomial-time computable
+inverter $A$ on triples $(n, y, r)$ of a natural number and two bitstrings, for all large enough
+$n$ the value $p(n)$ is positive and the inversion success probability of $A$ against $f$ at
+length $n$ with $q(n)$ coins (`invertSucc`) is at most $1 - 1/p(n)$. Any preimage of $f_n(x)$
+counts as a success.
+
+Source: [S. Goldwasser and M. Bellare, *Lecture Notes on Cryptography*
+(§2.2.2, Definition 2.8, pp. 18–19)][goldwasser2008lecture]. -/
+def IsWeaklyOneWayFunction (f : (n : ℕ) → (Fin n → Bool) → List Bool) : Prop :=
+  (∃ pOut : Polynomial ℕ, ∀ n, ∀ x : Fin n → Bool, (f n x).length ≤ pOut.eval n) ∧
+  (∃ evalf : List Bool → List Bool, IsPolyTime evalf ∧
+    ∀ n, ∀ x : Fin n → Bool,
+      evalf (MetaMathlibExt.BitstringEncoding.bitEncode (n, List.ofFn x)) = f n x) ∧
+  ∃ p : Polynomial ℕ, ∀ (q : Polynomial ℕ) (inv : ℕ × List Bool × List Bool → List Bool),
+    IsPolyTime inv → ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+      0 < p.eval n ∧ invertSucc f inv n (q.eval n) ≤ 1 - 1 / (p.eval n : ℚ)
+
 /-- **Inversion success probability against a permutation family.** Let $\pi$ be a family of
 maps $\pi_n$ from $n$-bit strings to $n$-bit strings, let $A$ be a function sending a natural
 number and two bitstrings to a bitstring, and let $n$ and $m$ be natural numbers. For a bitstring
