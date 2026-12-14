@@ -4,7 +4,7 @@ Fix two $r$-dimensional subspaces of $\mathbb C^d$ and $N\ge2$ links with positi
 
 $$ S=\prod_{j=1}^N |\det(E_{j-1}^*E_j)|^{w_j}.$$
 
-Each factor is the product of the singular amplitudes of projection between successive spaces and is independent of their frame choices. With unit weights this is the absolute determinant of the composite transfer in endpoint frames, with no renormalization; it is not a statement about each singular value of the composite.
+For link $j$, the raw amplitude $|\det(E_{j-1}^*E_j)|$ is the product of its singular amplitudes; its factor in $S$ is that product to the power $w_j$. Both are independent of the frames chosen for the two spaces. With unit weights this is the absolute determinant of the composite transfer in endpoint frames, with no renormalization; it is not a statement about each singular value of the composite.
 
 Let $\theta_1,\ldots,\theta_r\in[0,\pi/2]$ be the endpoint principal angles, that is, the singular values of $E_0^*E_N$ are $\cos\theta_i$. For $0\le s<N\pi/2$ define $h(s)\ge0$ by
 
@@ -24,7 +24,7 @@ Every maximizer rotates in endpoint principal planes. In plane $i$ it advances b
 
 - [Jacobi's formula](../../../LinearAlgebra/determinants-and-matrix-identities/jacobi-s-formula/jacobi-det-derivative.md): on the open set of positive score, vary $\log S$. The determinant derivative in the linked real-matrix formula extends to a complex matrix along a real parameter: $\det(C+\epsilon K)=\det C\,(1+\epsilon\operatorname{tr}(C^{-1}K)+O(\epsilon^2))$ by multilinearity at the identity. Hence the differential of $\log|\det C|$ is $\operatorname{Re}\operatorname{tr}(C^{-1}K)$.
 
-**Unrestricted first variation.** Starting from any initial frame, choose each next frame by polar decomposition so that $C_j=E_{j-1}^*E_j$ is Hermitian positive definite: multiply the next frame on the right by the adjoint of the unitary polar factor of its current overlap. This is allowed at the terminal space too, since only its span is fixed. At an interior index vary $E_j$ with derivative $Y$ such that $E_j^*Y=0$. All such derivatives occur, by orthonormalizing $E_j+\epsilon Y$ with its positive inverse Gram square root. They test every subspace variation: a general frame derivative differs from one of these by $E_jK$ with $K$ skew-Hermitian, which changes only the basis to first order. Keeping the neighboring frames still while differentiating the two adjacent determinants gives zero for all $Y$ exactly when
+**Unrestricted first variation.** Starting from any initial frame, apply [Singular value decomposition of a complex matrix](../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/complex-singular-value-decomposition.md) to the current overlap $E_{j-1}^*E_j=U\Sigma V^*$. Replace $E_j$ by $E_j VU^*$ to obtain $C_j=U\Sigma U^*>0$, and continue forwards. This is allowed at the terminal space too, since only its span is fixed. At an interior index vary $E_j$ with derivative $Y$ such that $E_j^*Y=0$. All such derivatives occur, by orthonormalizing $E_j+\epsilon Y$ with its positive inverse Gram square root. They test every subspace variation: a general frame derivative differs from one of these by $E_jK$ with $K$ skew-Hermitian, which changes only the basis to first order. Keeping the neighboring frames still while differentiating the two adjacent determinants gives zero for all $Y$ exactly when
 
 $$ w_j(E_{j-1} C_j^{-1}-E_j)+w_{j+1}(E_{j+1} C_{j+1}^{-1}-E_j)=0. $$
 
