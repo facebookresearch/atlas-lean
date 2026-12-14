@@ -1,6 +1,6 @@
 # Weak simulation of graph families transfers solvability of the tiling problem
 
-Use the notions of [simulations of labelled graphs](simulations-of-labelled-graphs.md) and of the [tiling problem of a labelled graph](tiling-problem-of-a-labelled-graph.md). A labelled graph $\mathcal G$ *weakly maps* to a labelled graph $\mathcal H$ (with the same labelling graph) if every finite subgraph of $\mathcal G$ admits a morphism of labelled graphs to $\mathcal H$.
+Use the notions of [simulations of labelled graphs](simulations-of-labelled-graphs.md) and of the [tiling problem of a labelled graph](tiling-problem-of-a-labelled-graph.md). Graphs here are oriented, without reversal: the [simulator exponential](simulator-exponential-detects-maps-from-simulated-graphs.md) that the proof uses is defined for oriented graphs, as is the source's sink extension $\mathcal G^\sharp$. A labelled graph $\mathcal G$ *weakly maps* to a labelled graph $\mathcal H$ (with the same labelling graph) if every finite subgraph of $\mathcal G$ admits a morphism of labelled graphs to $\mathcal H$.
 
 **Theorem (Bartholdi and Salo).** Let $\mathcal A$ be a finite graph and $\mathcal B$ a graph, let $\Gamma$ be a family of $\mathcal A$-labelled graphs and $\Delta$ a family of $\mathcal B$-labelled graphs, and let $\mathcal S$ be a finite $(\mathcal A, \mathcal B)$-simulator such that
 

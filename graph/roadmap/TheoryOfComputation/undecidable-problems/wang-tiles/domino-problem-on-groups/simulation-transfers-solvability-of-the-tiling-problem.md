@@ -1,6 +1,6 @@
 # Simulation transfers solvability of the tiling problem
 
-Use the notions of [simulations of labelled graphs](simulations-of-labelled-graphs.md) and of the [tiling problem of a labelled graph](tiling-problem-of-a-labelled-graph.md).
+Use the notions of [simulations of labelled graphs](simulations-of-labelled-graphs.md) and of the [tiling problem of a labelled graph](tiling-problem-of-a-labelled-graph.md). Graphs here are oriented, without reversal: the [simulator exponential](simulator-exponential-detects-maps-from-simulated-graphs.md) that the proof uses is defined for oriented graphs, as is the source's sink extension $\mathcal G^\sharp$.
 
 **Theorem (Bartholdi and Salo).** Let $\mathcal A$ be a finite graph and $\mathcal B$ a graph, let $\mathcal G$ be an $\mathcal A$-labelled graph and $\mathcal H$ a $\mathcal B$-labelled graph. Suppose that $\mathcal G$ simulates $\mathcal H$ and that $\mathcal H$ is weakly étale. If the tiling problem for $\mathcal G$ is solvable, then the tiling problem for $\mathcal H$ is solvable.
 
