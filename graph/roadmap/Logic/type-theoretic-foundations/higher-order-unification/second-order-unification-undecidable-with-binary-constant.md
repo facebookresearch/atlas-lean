@@ -15,12 +15,15 @@ The theorem sharpens the undecidability of third-order unification (Huet; Lucche
 
 ## Proof depends on
 
+- [Hilbert's tenth problem reduces to second-order unification](hilberts-tenth-problem-reduces-to-second-order-unification.md)
+- [Adding constants, and removing constants of low order, preserves unifiability](adding-and-removing-constants-preserves-unifiability.md)
 - [The DPRM theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
-## Expansion
+## Proof sketch
 
-Goldfarb reduces Hilbert's tenth problem, the solvability of Diophantine equations, to second-order unification. Spies and Forster adapt his proof to their calculus and simplify it (Section 5): with $S := g\, a$ for the constants $g$ and $a$, a number $n$ is encoded by the Goldfarb numeral $\lambda x.\, S^n x$, and each equation of a system of elementary Diophantine equations ($x = 1$, $x + y = z$, $x \cdot y = z$) becomes a unification constraint on second-order variables, with an additional equation for each variable forcing its solutions to encode numbers. They encode multiplication by one equation, where Goldfarb's reduction uses two. This gives a reduction to systems of second-order equations (their Theorem 5.23) and then to single equations (Corollary 5.25).
+By the DPRM theorem, solvability of Diophantine equations is undecidable; introducing a fresh variable for each subterm turns a polynomial equation into an equisolvable system of elementary equations, and such systems reduce to second-order unification over the constants $a$ and $g$. The constant $a$ has a type of order $1 < 2$, so it can be removed, which gives a reduction to second-order unification over $\{g\}$; adding the other constants of the signature does not change solvability.
 
 ## Sources
 
