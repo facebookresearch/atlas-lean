@@ -10,6 +10,8 @@ For every $\rho\in I$ there are finite left and right derivatives of $f(\cdot,\r
 
 $$D^-_\beta f(\beta_c,\rho)>D^+_\beta f(\beta_c,\rho).$$
 
+He, Jauslin, Lebowitz and Peled (2026, abstract) proved a phase transition, in dimension $d>1$, for a continuum particle system whose pair potential contains a modified attractive Kac potential built on a partition of space into cubes, and wrote: "Previous results on phase transitions in continuum systems with stable potentials required the use of unphysical four-body interactions or special symmetries between the liquid and vapor." The statement here concerns one radial pair potential with a divergent repulsive core. A proof of the statement here has been claimed in an OpenAI preprint, "A continuum temperature singularity for a radial pair potential" (24 September 2026).
+
 ## Depends on
 
 - [Canonical radial Gibbs weight in a finite box](canonical-radial-weight.md)
@@ -23,5 +25,7 @@ $$D^-_\beta f(\beta_c,\rho)>D^+_\beta f(\beta_c,\rho).$$
 
 ## Sources
 
-- Formal development at openai/math commit `3344da59`: [`OAI.ContinuumTemperature.main_theorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/Main.lean#L21-L59), using the limiting support ball from [`ConstructionData.limit_support_ball`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/ConstructionLimit.lean#L60-L77). The [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContinuumTransition.json) permits only `propext`, `Quot.sound`, and `Classical.choice`.
+- Formal development at openai/math commit `3344da59`: the comparator [challenge statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContinuumTransition.lean#L47-L60), its proof [`OAI.ContinuumTemperature.main_theorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/Main.lean#L21-L59), and the limiting support ball from [`ConstructionData.limit_support_ball`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/ConstructionLimit.lean#L60-L77). The [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContinuumTransition.json) permits only `propext`, `Quot.sound`, and `Classical.choice`.
+- [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/228.md).
+- Q. He, I. Jauslin, J. Lebowitz and R. Peled, *Liquid–vapor transition in a model of a continuum particle system with finite-range modified Kac pair potential*, Communications in Mathematical Physics 407 (2026), no. 11, 240, <https://doi.org/10.1007/s00220-026-05735-w>: abstract; read in the arXiv version, <https://arxiv.org/abs/2510.24825v1>.
 - OpenAI, *A continuum temperature singularity for a radial pair potential* (24 September 2026), Theorem 1.1 and Section 6, especially equations (6.6)–(6.11), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-continuum-temperature-singularity-for-a-radial-pair-potential-September-24-2026/paper.pdf).

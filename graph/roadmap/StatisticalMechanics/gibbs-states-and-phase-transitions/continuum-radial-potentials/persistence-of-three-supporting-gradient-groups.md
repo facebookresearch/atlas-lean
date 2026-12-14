@@ -1,23 +1,38 @@
 # Three separated supporting-gradient groups persist under a small attraction
 
-Let $W$ be a compact subset of $(0,\infty)\times\mathbb R$, let $P$ be a finite convex pressure, and let $\lambda_0\in\operatorname{int}W$. Suppose
+Let $\Omega=(0,\infty)\times\mathbb R$, let $F$ be finite and convex on $\Omega$, and suppose $B(\lambda_0,r)\subseteq\Omega$ for some $r>0$. Let $\gamma>0$ and assume
 
-$$\partial P(\lambda_0)=\operatorname{conv}(K_1\cup K_2\cup K_3),\qquad B(g,\gamma)\subseteq\partial P(\lambda_0),$$
-
-where $\gamma>0$ and the $K_i$ are nonempty compact convex sets whose density-coordinate projections are nonnegative and strictly ordered. Fix $\zeta>0$ so that the projections of the enlarged sets $K_i+B(0,\zeta)$ remain disjoint and $g$ lies in the convex hull of no two of them.
-
-There are constants $S<\infty$ and $a_*>0$ such that, whenever $0<a<a_*$ and a physical pressure $Q$ satisfies $\|Q-P\|_W\le a^2$, the quadratic transform $T_aQ$ has a point $\lambda'\in\operatorname{int}W$ with
-
-$$|\lambda'-\lambda_0|\le Sa,
+$$\overline B(g,\gamma)\subseteq\partial F(\lambda_0),
 \qquad
-g\in\partial(T_aQ)(\lambda')=
-\operatorname{conv}(J_1\cup J_2\cup J_3).$$
+\partial F(\lambda_0)=\operatorname{conv}\!\bigcup_{i=1}^3K_i,$$
 
-Here every $J_i$ is nonempty, compact, and convex, has nonnegative density projection, and lies in $K_i+B(0,\zeta)$. Thus an approximation accurate to order $a^2$, followed by an attractive perturbation of mass $a$, preserves the three separated supporting-gradient groups.
+where the $K_i$ are convex, have pairwise disjoint density-coordinate projections, and satisfy $K_i\subseteq\overline B(v_i,b)$. Fix $\varepsilon>0$ and constants $C,D\in\mathbb R$.
+
+There are $S,\delta>0$ such that the following holds whenever $0<a<\delta$. Let $Q$ be finite and convex on $\Omega$, define
+
+$$P(\beta,h)=T_aQ(\beta,h)=\sup_{d\in\mathbb R}
+\left\{Q(\beta,h+\beta ad)-\frac{\beta ad^2}{2}\right\},$$
+
+and suppose the supremum is attained at every point. Suppose also that
+
+$$|Q-F|\le a^2\quad\text{on }B(\lambda_0,r),
+\qquad
+P(\lambda_0)\le Q(\lambda_0)+Ca,$$
+
+and every active supporting vector arising from a maximizing density on $B(\lambda_0,r)$ has density coordinate $d$ with $|d|\le D$. Then there is
+
+$$\lambda'\in B(\lambda_0,Sa)\cap B(\lambda_0,r)$$
+
+such that
+
+$$g\in\partial P(\lambda'),
+\qquad
+\partial P(\lambda')=
+\operatorname{conv}\!\bigcup_{i=1}^3
+\left(\partial P(\lambda')\cap\overline B(v_i,b+\varepsilon)\right).$$
 
 ## Depends on
 
-- [The ideal pressure has three separated groups of supporting slopes](initial-triple-of-supporting-slopes.md)
 - [Physical Kac attractions converge to the quadratic pressure transform](physical-kac-approximation.md)
 
 ## Sources
