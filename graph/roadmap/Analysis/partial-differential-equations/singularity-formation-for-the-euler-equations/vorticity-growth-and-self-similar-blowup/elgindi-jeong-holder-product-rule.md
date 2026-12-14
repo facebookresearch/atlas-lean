@@ -1,6 +1,6 @@
 # Elgindi–Jeong Hölder product rule
 
-**Lemma (Product rule).** Fix $0<\beta<1/2$ and $0<\alpha\le1$. Let $f\in C^\alpha(\overline{\Omega_\beta})$ satisfy $f(0)=0$, and let $h\in\mathring C^\alpha(\overline{\Omega_\beta})$. Then
+**Lemma (Product rule).** Fix $0<\beta<1/2$ and $0<\alpha\le1$. Let $f\in C^\alpha(\overline{\Omega_\beta})$ (see [Hölder continuity](../holder.md)) satisfy $f(0)=0$, and let $h\in\mathring C^\alpha(\overline{\Omega_\beta})$. Then
 
 $$
 \|fh\|_{C^\alpha(\overline{\Omega_\beta})}

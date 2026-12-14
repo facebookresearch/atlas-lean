@@ -1,6 +1,6 @@
 # Elgindi–Jeong sector Dirichlet Green functions
 
-**Lemma (Green's function formulas).** Fix $0<\beta<1/2$. With the Laplacian convention $\Delta\Psi=f$, the source gives the Dirichlet Green's function on $\Omega_\beta$ as
+**Lemma (Green's function formulas).** Fix $0<\beta<1/2$. With the Laplacian convention $\Delta\Psi=f$, the [Dirichlet Green's function](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md) on $\Omega_\beta$ is
 
 $$
 G_\beta(z,w)
@@ -14,7 +14,7 @@ G_\beta(z,w)
 \qquad z,w\in\Omega_\beta,\quad z\ne w.
 $$
 
-For $R>0$, it gives the Dirichlet Green's function on $\Omega_\beta\cap\{r<R\}$ as
+For $R>0$, the Dirichlet Green's function on $\Omega_\beta\cap\{r<R\}$ is
 
 $$
 G_\beta^R(z,w)
@@ -40,11 +40,9 @@ for distinct $z,w$ in the truncated sector. Here $z,w$ are complex coordinates, 
 
 - [Elgindi–Jeong sector and complex-power conventions](elgindi-jeong-sector-and-complex-power-conventions.md)
 
-The Green's function lemma in Section 3.1 states the formulas without a proof.
-
 ## Expansion
 
-Establish the Dirichlet Green-function properties of the displayed kernels; the source passage states the formulas without a proof. Resolve the radius convention in the truncated formula: the stated domain uses $r<R$, while the correction factor uses $R^2$ together with $z^{1/\beta}$ and $w^{1/\beta}$.
+Establish the Dirichlet Green-function properties of the displayed kernels. Resolve the radius convention in the truncated formula: the stated domain uses $r<R$, while the correction factor uses $R^2$ together with $z^{1/\beta}$ and $w^{1/\beta}$.
 
 ## Sources
 

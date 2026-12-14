@@ -32,9 +32,7 @@ $$
 
 ## Expansion
 
-The scale-invariant Hölder definition, product rule, sector and complex-power conventions, Dirichlet Green functions, and Poisson existence-and-uniqueness statement underlying the first part of (1) are recorded in the prerequisite pages above. Their unresolved conventions and proof dependencies remain open.
-
-The remaining expansion is: (1) Hölder and critical-space elliptic regularity estimates for the Dirichlet Laplacian on the sector $\Omega_\gamma$, including the connection between this symmetric sector and the source's $\Omega_\beta$ setting; (2) local well-posedness of the 2D Boussinesq system in $X \subset W^{1,\infty}(\Omega_\gamma)$ and global well-posedness of 2D Euler ($\rho \equiv 0$) in $X$; (3) reduction of scale-invariant (homogeneous degree-zero vorticity) solutions to a 1D angular PDE system on $[-\arctan(1/\gamma), \arctan(1/\gamma)]$; (4) positivity, monotonicity, and finite-time blow-up for the 1D angular system; and (5) radial cutoff localization producing finite-energy solutions that retain finite-time blow-up at the corner.
+Expand: (1) Hölder and critical-space elliptic regularity estimates for the Dirichlet Laplacian on the sector $\Omega_\gamma$, including the connection between this symmetric sector and the source's $\Omega_\beta$ setting; (2) local well-posedness of the 2D Boussinesq system in $X \subset W^{1,\infty}(\Omega_\gamma)$ and global well-posedness of 2D Euler ($\rho \equiv 0$) in $X$; (3) reduction of scale-invariant (homogeneous degree-zero vorticity) solutions to a 1D angular PDE system on $[-\arctan(1/\gamma), \arctan(1/\gamma)]$; (4) positivity, monotonicity, and finite-time blow-up for the 1D angular system; and (5) radial cutoff localization producing finite-energy solutions that retain finite-time blow-up at the corner.
 
 ## Sources
 

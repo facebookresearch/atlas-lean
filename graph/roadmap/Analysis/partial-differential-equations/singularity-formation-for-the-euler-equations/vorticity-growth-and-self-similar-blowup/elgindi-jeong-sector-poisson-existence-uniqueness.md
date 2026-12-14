@@ -1,6 +1,6 @@
 # Elgindi–Jeong sector Poisson existence and uniqueness
 
-**Lemma (Existence and uniqueness for the Poisson problem).** Fix $0<\beta<1/2$. For every bounded function $f$ on $\Omega_\beta$, including $f\equiv0$, there exists exactly one solution $\Psi$ of
+**Lemma (Existence and uniqueness for the Poisson problem).** Fix $0<\beta<1/2$. For every bounded function $f$ on $\Omega_\beta$ there exists exactly one solution $\Psi$ of
 
 $$
 \begin{cases}
@@ -34,7 +34,7 @@ for some finite constant $C$ independent of $x$.
 
 ## Expansion
 
-Establish the harmonic boundary representation used as a well-known fact in the source, and the local $W^{2,p}$ regularity required by the statement. Resolve the truncated Green-function radius convention and the displayed absolute-value estimate for the unbounded kernel in the existence proof. Retain uniqueness in the stated logarithmic growth class.
+Establish the harmonic boundary representation, and the local $W^{2,p}$ regularity required by the statement. Resolve the truncated Green-function radius convention and the displayed absolute-value estimate for the unbounded kernel in the existence proof. Retain uniqueness in the stated logarithmic growth class.
 
 ## Sources
 
