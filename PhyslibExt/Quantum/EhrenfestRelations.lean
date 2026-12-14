@@ -18,18 +18,30 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-! # Ehrenfest relations for a particle on the line
 
-For a Schwartz-class solution of the one-dimensional Schrödinger equation, the
-unnormalized norm, position and momentum integrals are real and differentiable,
-with derivatives given by the classical equations of motion for the averages.
+## i. Overview
 
-## Main results
+For positive mass and Planck constant, a Schwartz-valued, Fréchet-differentiable
+solution of the one-dimensional Schrödinger equation with a real potential of
+temperate growth has real, differentiable unnormalized norm, position and
+momentum integrals. Their derivatives satisfy the Ehrenfest relations.
 
-* `PhyslibExt.Physics.ehrenfest_relations`: norm conservation and the Ehrenfest
-  equations for position and momentum of a Schwartz-valued solution.
+## ii. Key results
 
-Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on
-Physics*, Vol. III, New Millennium Edition, California Institute of Technology,
-§20-7 with §7-4, https://www.feynmanlectures.caltech.edu/III_20.html#Ch20-S7.
+* `WantedExt.Physics.ehrenfest_relations`: norm conservation and the Ehrenfest
+  equations for position and momentum, including the position-operator identity.
+  The declaration is exported as the alias `PhyslibExt.Physics.ehrenfest_relations`.
+
+## iii. Table of contents
+
+* Continuous operators on Schwartz functions and their embedding into `L²`.
+* Time derivatives of inner products and spatial integration by parts.
+* The Ehrenfest relations and their exported alias.
+
+## iv. References
+
+* R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on
+  Physics*, Vol. III, New Millennium Edition, California Institute of Technology,
+  §20-7 with §7-4, https://www.feynmanlectures.caltech.edu/III_20.html#Ch20-S7.
 -/
 
 public section
