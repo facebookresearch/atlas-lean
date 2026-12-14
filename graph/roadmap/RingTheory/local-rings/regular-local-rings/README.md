@@ -1,6 +1,8 @@
 # Regular local rings
 
 - [Regular local ring](regular-local-ring.md)
+- [Graded rings, graded modules, and homogeneous elements](graded-rings-and-modules.md)
+- [Degree drop for a nonzero graded ideal quotient](nonzero-graded-quotient-hilbert-polynomial.md)
 - [The associated graded ring of a regular local ring is a polynomial ring](associated-graded-polynomial.md)
 - [Localizations of a regular local ring are regular](localization-regular.md)
 - [A regular local ring is a unique factorization domain](regular-local-ufd.md)
@@ -17,3 +19,7 @@
 - [Adjoining a root of an Eisenstein-like polynomial preserves regularity](adjoin-root-of-monic-of-coeff-mem-maxima.md)
 - [Regular local rings of dimension at most two are UFDs](unique-factorization-monoid-of-ring-krul.md)
 - [Every regular local ring is Cohen-Macaulay](regular-local-cohen-macaulay.md)
+
+## Sources
+
+- The Stacks Project, version a04446e (28 July 2026), Section 10.56, tag 00JL; Lemma 10.58.10, tag 00K3; Section 10.106, tag 00NN, and Lemma 10.106.1, tag 00NO.

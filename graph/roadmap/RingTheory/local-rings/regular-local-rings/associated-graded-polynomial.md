@@ -21,16 +21,23 @@ polynomial of degree less than $d - 1$, contradicting the
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: multivariate polynomial rings; graded rings and graded modules. It also links, under Proof depends on, the results its proof uses that have no page of their own: that the quotient of $k[X_1, \ldots, X_d]$ by a nonzero graded ideal has Hilbert polynomial of degree less than $d - 1$ (Stacks Lemma 10.58.10).
+- Define multivariate polynomial rings and their grading by total degree.
+- Define [graded ideals and graded quotient rings](graded-rings-and-modules.md#expansion).
+- Prove the [degree drop for a nonzero graded ideal quotient](nonzero-graded-quotient-hilbert-polynomial.md#expansion).
+- Prove the [dimension theorem](../graduate-commutative-algebra/filtrations-and-hilbert-functions/dimension-theorem.md)
+  and the [Hilbert polynomial theorem for finitely generated graded modules](../graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md).
+- Treat dimension $d=0$ separately in the proof of the isomorphism.
 
 ## Depends on
 
 - [Regular local ring](regular-local-ring.md)
+- [Graded rings, graded modules, and homogeneous elements](graded-rings-and-modules.md)
 
 ## Proof depends on
 
 - [Dimension theorem for Noetherian local rings](../graduate-commutative-algebra/filtrations-and-hilbert-functions/dimension-theorem.md)
 - [Hilbert polynomial of a finitely generated graded module](../graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md)
+- [Degree drop for a nonzero graded ideal quotient](nonzero-graded-quotient-hilbert-polynomial.md)
 
 ## Sources
 
