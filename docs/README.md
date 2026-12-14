@@ -16,6 +16,8 @@
   [running ATLAS at scale](infra/scaling.md).
 - [glossary.md](glossary.md): the words used in this repository, in plain
   terms.
+- [using-atlas-lean.md](using-atlas-lean.md): depending on Atlas-Lean from your
+  own Lean project, with a first example.
 
 ## The graph
 
