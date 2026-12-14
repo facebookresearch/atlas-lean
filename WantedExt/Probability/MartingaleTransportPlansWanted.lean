@@ -98,7 +98,10 @@ measures on $\mathbb R^2$, form a compact set for weak convergence.
 
 Source: [M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
 martingale constraints*
-(§2.2, proof of sufficiency in Theorem 2.6, pp. 55–56)][beiglbock2016problem]. -/
+(§2.3, proof of sufficiency in Theorem 2.6, pp. 55–56)][beiglbock2016problem]. The source
+takes $\mu_n \to \mu$ weakly in its space of finite measures with finite first moment, which
+also requires $\int |x|\,d\mu_n \to \int |x|\,d\mu$ (§2.1); it does not prove the statement for
+weak convergence alone. -/
 public theorem_wanted isCompact_union_martingaleTransportPlans (μ ν : Measure ℝ)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hμ : Integrable id μ)
     (hν : Integrable id ν) (μs : ℕ → ProbabilityMeasure ℝ)
@@ -120,7 +123,10 @@ to a martingale transport plan from $\mu$ to $\nu$.
 
 Source: [M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
 martingale constraints*
-(§2.2, proof of sufficiency in Theorem 2.6, pp. 55–56)][beiglbock2016problem]. -/
+(§2.3, proof of sufficiency in Theorem 2.6, pp. 55–56)][beiglbock2016problem]. The source
+takes $\mu_n \to \mu$ weakly in its space of finite measures with finite first moment, which
+also requires $\int |x|\,d\mu_n \to \int |x|\,d\mu$ (§2.1); it does not prove the statement for
+weak convergence alone. -/
 public theorem_wanted exists_subseq_tendsto_mem_martingaleTransportPlans (μ ν : Measure ℝ)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hμ : Integrable id μ)
     (hν : Integrable id ν) (μs : ℕ → ProbabilityMeasure ℝ)
