@@ -19,4 +19,4 @@ Stationary-point geometry of smooth Gaussian landscapes on high-dimensional sphe
 - [Exponential asymptotics of the deformed GOE determinant](deformed-goe-determinant-asymptotics.md)
 - [Local-maximum complexity via Maïda's rate function](local-maximum-complexity-via-maida-rate.md)
 - [Spiked tensor complexity functions and their large deviation bounds](spiked-tensor-complexity-large-deviations.md)
-- [Spiked tensor SNR threshold and the equatorial band](spiked-tensor-snr-threshold.md)
+- [Spiked tensor signal-to-noise threshold](spiked-tensor-snr-threshold.md)
