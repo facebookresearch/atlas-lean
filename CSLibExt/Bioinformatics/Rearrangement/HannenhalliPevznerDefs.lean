@@ -21,10 +21,47 @@ public import Mathlib.Logic.Relation
 /-!
 # The definitions of the Hannenhalli–Pevzner duality theorem
 
-The breakpoint graph of a signed permutation, its alternating cycles, the overlap graph of its gray
-edges, and the hurdles and fortresses, as used by the statement `sdist_eq` of
-`HannenhalliPevznerWanted`. They are moved here from that module, unchanged, so that the proof can
-import them.
+A signed permutation `π = (π_1, …, π_n)` contains each of `1, …, n` exactly once, each with a
+sign. A reversal `ρ(i, j)` reverses the block `π_i … π_j` and changes the sign of each of its
+elements; the reversal distance `d(π)` is the least number of reversals that turn `π` into the
+identity `(+1, …, +n)`. Frame `π` by `π_0 = 0` and `π_{n+1} = n + 1`; a breakpoint is a position
+`0 ≤ t ≤ n` with `π_{t+1} - π_t ≠ 1`, and `b(π)` is their number.
+
+The unsigned image of `π` replaces `+x` by `2x - 1, 2x` and `-x` by `2x, 2x - 1`, between the
+framing values `0` and `2n + 1`; it is a sequence `u_0, …, u_{2n+1}`. The breakpoint graph has a
+black edge between the positions `2t` and `2t + 1` and a gray edge between the positions of the
+values `2t` and `2t + 1`, for `0 ≤ t ≤ n`; it decomposes uniquely into alternating cycles. A
+cycle with one black edge is an adjacency; `c(π)` counts the other cycles.
+
+The gray edge `t` spans the interval between the positions of `2t` and `2t + 1`. It is trivial if
+these positions are `2s, 2s + 1` (it is part of an adjacency), and oriented if the two positions
+have the same parity (equivalently, the elements `t` and `t + 1` of `π` have opposite signs).
+Two nontrivial gray edges overlap if their intervals intersect without either containing the
+other; the components of the overlap graph are the components of `π`, and a component is
+unoriented if none of its gray edges is oriented. Place the positions `0, …, 2n + 1` on a circle.
+An unoriented component `U` separates two components if the points of `U` lie on both arcs
+between them. A hurdle is an unoriented component that separates no two other unoriented
+components; a superhurdle is a hurdle whose removal turns an unoriented component that is not a
+hurdle into a hurdle; `h(π)` is the number of hurdles, and `π` is a fortress if it has an odd
+number of hurdles, all of them superhurdles.
+
+**Theorem 5** (Hannenhalli–Pevzner 1999). `d(π) = b(π) - c(π) + h(π) + 1` if `π` is a fortress,
+and `d(π) = b(π) - c(π) + h(π)` otherwise.
+
+Signed permutations, signed reversals, the breakpoint count `b(π)`, the unsigned image and the
+reversal distance are the canonical `SValid`, `srevBlock`, `sbreaks`, `dbl` and `sdist` of
+`CSLibExt.Bioinformatics.Rearrangement.SortingByReversals` (lists over `ℤ`, zero-based positions),
+where `sbreaks_eq_ubreaks_dbl_of_valid` relates `b(π)` to the breakpoints of the unsigned image.
+Theorem 6 (the algorithm Reversal_Sort sorts optimally in `O(n^4)` time) is not stated.
+
+These definitions, and the statement `sdist_eq` proved in
+`CSLibExt.Bioinformatics.Rearrangement.HannenhalliPevzner`, were stated in the module
+`WantedExt.Biology.ComputationalBiology.HannenhalliPevznerWanted`, and keep their names.
+
+## References
+
+* [S. Hannenhalli and P. A. Pevzner, *Transforming cabbage into turnip: polynomial algorithm for
+  sorting signed permutations by reversals* (Theorem 5)][hannenhalli1999cabbage]
 -/
 
 @[expose] public section
