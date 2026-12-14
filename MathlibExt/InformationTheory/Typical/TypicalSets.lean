@@ -165,8 +165,14 @@ is typical with tolerance $ε>0$ if it has positive product probability and its 
 base-two log probability per symbol differs from the entropy $H(p)$ in bits by at most $ε$.
 The typical set has probability tending to one as $n$ grows. Its size is at most
 $2^{n(H(p)+ε)}$, and is at least $(1-ε)2^{n(H(p)-ε)}$ whenever its probability is at least
-$1-ε$. See M. Wilde, *From Classical to Quantum Shannon Theory*, arXiv:1106.1445v8,
-Definition 14.2.3 and Properties 14.3.1–14.3.2, equations (14.13)–(14.15). -/
+$1-ε$.
+
+Source: M. Wilde, *From Classical to Quantum Shannon Theory*, arXiv:1106.1445v8.
+Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §11.2, Proposition 11.6, pp. 217–218, gives the iid mass limit and upper
+cardinality bound. The finite-block lower cardinality estimate under the stated mass premise
+is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem finite_iid_typical_sets (p : PMF α) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n => ∑ w ∈ typicalWords p ε n, blockInputProb p w) atTop (𝓝 1) ∧
     ∀ n : ℕ, 0 < n →
@@ -223,8 +229,14 @@ positive probability and each negative base-two log probability per symbol is wi
 its respective entropy. The probability of this set under the iid joint law tends to one.
 For $n>0$ its size is at most $2^{n(H(X,Y)+ε)}$. Under independent draws of the two blocks
 from their marginal product laws its probability is at most $2^{-n(I(X;Y)-3ε)}$, with
-mutual information in bits. See M. Wilde, *From Classical to Quantum Shannon Theory*,
-arXiv:1106.1445v8, §14.5: Definition 14.5.3 and equations (14.34), (14.35), (14.39). -/
+mutual information in bits.
+
+Source: M. Wilde, *From Classical to Quantum Shannon Theory*, arXiv:1106.1445v8.
+Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §18.2, Remark 18.2, p. 355, discusses entropic typicality for word pairs.
+The three simultaneous tests, their cardinality bound, and the independent-block estimate
+with exponent $I(X;Y)-3ε$ are proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem finite_iid_joint_typicality (p : PMF (α × β)) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n => ∑ w ∈ jointlyTypicalWords p ε n, blockInputProb p w) atTop (𝓝 1) ∧
     ∀ n : ℕ, 0 < n →
