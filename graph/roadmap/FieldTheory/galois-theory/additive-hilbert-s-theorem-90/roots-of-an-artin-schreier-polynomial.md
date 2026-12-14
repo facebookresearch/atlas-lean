@@ -17,4 +17,4 @@ Let $K$ have prime characteristic $p$, and let $a\in K$ be such that $P_a(X)=X^p
 
 ## Sources
 
-- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), PDF of 5 April 2026, Theorem 5.13, proof in the direction starting with a polynomial having no root in the base field, pp. 14–15.
+- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), Theorem 5.13, proof in the direction starting with a polynomial having no root in the base field, pp. 14–15.
