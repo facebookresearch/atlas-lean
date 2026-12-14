@@ -15,6 +15,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Topology.Algebra.Monoid
 import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Topology.MetricSpace.Bounded
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
@@ -39,7 +40,7 @@ against every contract in the closure of the menu `{w^θ}`, which is compact as 
 If `H(w^θ) ≤ H(x)` for every type, the single contract is a maximizer of `H` on that closure; if
 `H(w^θ) ≥ H(x)` for every type, it is the same for `-h` and `-I`; otherwise it is a scaled contract
 `α w^θ̂`, `α ∈ [0, 1]`, with `H(α w^θ̂) = H(x)`. Each type takes an effort maximizing its payoff,
-which exists as the efforts form a compact space.
+which exists as its payoffs form a compact image of the compact space of efforts.
 
 ## References
 
@@ -97,14 +98,6 @@ private theorem continuous_agentPayoff_effort (M : Model Θ E N) (θ : Θ) (u : 
   exact (continuous_finsetSum _ fun i _ => (M.continuous_prob θ i).mul continuous_const).sub
     (M.continuous_cost θ)
 
--- With compact efforts, each type has an effort maximizing its payoff under any contract.
-private theorem exists_isMax_agentPayoff [CompactSpace E] (M : Model Θ E N) (θ : Θ)
-    (u : Fin N → ℝ) : ∃ e, ∀ e', M.agentPayoff θ e' u ≤ M.agentPayoff θ e u := by
-  obtain ⟨e₀, -⟩ := M.exists_cost_nonpos θ
-  obtain ⟨e, -, he⟩ := isCompact_univ.exists_isMaxOn ⟨e₀, mem_univ _⟩
-    (continuous_agentPayoff_effort M θ u).continuousOn
-  exact ⟨e, fun e' => isMaxOn_iff.1 he e' (mem_univ _)⟩
-
 -- Incentive compatibility holds against every contract in the closure of the menu.
 private theorem agentPayoff_le_of_mem_closure (m : Mechanism M) (θ : Θ) (e' : E)
     {u : Fin N → ℝ} (hu : u ∈ closure (range m.contract)) :
@@ -117,33 +110,28 @@ private theorem agentPayoff_le_of_mem_closure (m : Mechanism M) (θ : Θ) (e' : 
     continuous_const) hu
 
 -- The first case: `H(w^θ) ≤ H(x)` for every type.
-private theorem exists_of_le [CompactSpace E] [Nonempty Θ]
+private theorem exists_of_le [Nonempty Θ]
     (hMS : ∀ e e' θ i, M.prob θ e i - M.prob θ e' i = (I e' θ - I e θ) * h i)
-    (m : Mechanism M) (hb : m.IsBounded)
+    (m : Mechanism M) (hScpt : IsCompact (closure (range m.contract)))
+    (hS0 : ∀ u ∈ closure (range m.contract), ∀ i, 0 ≤ u i)
+    (hmax : ∀ θ u, ∃ e, ∀ e', M.agentPayoff θ e' u ≤ M.agentPayoff θ e u)
     (hcase : ∀ θ, ∑ i, h i * m.contract θ i ≤ ∑ i, h i * M.output i) :
     ∃ (w : Fin N → ℝ) (e : Θ → E), (∀ i, 0 ≤ w i) ∧ ∀ θ,
       (∀ e', M.agentPayoff θ e' w ≤ M.agentPayoff θ (e θ) w) ∧
         M.principalPayoff θ (m.effort θ) (m.contract θ) ≤ M.principalPayoff θ (e θ) w := by
   classical
-  obtain ⟨B, hB⟩ := hb
-  have hSsub : closure (range m.contract) ⊆ Icc 0 (fun _ => B) :=
-    closure_minimal (by
-      rintro _ ⟨θ, rfl⟩
-      exact ⟨fun i => m.limitedLiability θ i, fun i => hB θ i⟩) isClosed_Icc
-  have hScpt : IsCompact (closure (range m.contract)) :=
-    isCompact_Icc.of_isClosed_subset isClosed_closure hSsub
   have hSne : (closure (range m.contract)).Nonempty := (range_nonempty _).mono subset_closure
   have hHc : Continuous fun u : Fin N → ℝ => ∑ i, h i * u i :=
     continuous_finsetSum _ fun i _ => continuous_const.mul (continuous_apply i)
   obtain ⟨w, hwS, hwmax⟩ := hScpt.exists_isMaxOn hSne hHc.continuousOn
-  have hw0 (i : Fin N) : 0 ≤ w i := (hSsub hwS).1 i
+  have hw0 (i : Fin N) : 0 ≤ w i := hS0 w hwS i
   have hwx : ∑ i, h i * w i ≤ ∑ i, h i * M.output i :=
     closure_minimal (t := {u : Fin N → ℝ | ∑ i, h i * u i ≤ ∑ i, h i * M.output i})
       (by rintro _ ⟨θ, rfl⟩; exact hcase θ) (isClosed_le hHc continuous_const) hwS
   have hge (θ : Θ) : ∑ i, h i * m.contract θ i ≤ ∑ i, h i * w i :=
     isMaxOn_iff.1 hwmax _ (subset_closure (mem_range_self θ))
   let e : Θ → E := fun θ => if ∑ i, h i * w i = ∑ i, h i * m.contract θ i then m.effort θ
-    else (exists_isMax_agentPayoff M θ w).choose
+    else (hmax θ w).choose
   refine ⟨w, e, hw0, fun θ => ?_⟩
   -- The principal gets at least as much from `e(θ)` under `w` as under `w^θ`.
   have hcl := agentPayoff_le_of_mem_closure m θ (m.effort θ) hwS
@@ -161,10 +149,10 @@ private theorem exists_of_le [CompactSpace E] [Nonempty Θ]
     have hic := m.incentiveCompatible θ θ e'
     rw [heq] at d1
     linarith
-  · have he : e θ = (exists_isMax_agentPayoff M θ w).choose := by simp only [e, heq, ↓reduceIte]
+  · have he : e θ = (hmax θ w).choose := by simp only [e, heq, ↓reduceIte]
     rw [he]
-    have hplus := (exists_isMax_agentPayoff M θ w).choose_spec
-    set ep := (exists_isMax_agentPayoff M θ w).choose
+    have hplus := (hmax θ w).choose_spec
+    set ep := (hmax θ w).choose
     refine ⟨hplus, ?_⟩
     have hlt : ∑ i, h i * m.contract θ i < ∑ i, h i * w i := lt_of_le_of_ne (hge θ) (Ne.symm heq)
     have d1 := agentPayoff_sub hMS θ (m.effort θ) ep (m.contract θ)
@@ -186,19 +174,20 @@ private theorem exists_of_le [CompactSpace E] [Nonempty Θ]
     linarith
 
 -- The third case: a scaled contract `α w^θ₀`, `α ∈ [0, 1]`, with `H(α w^θ₀) = H(x)`.
-private theorem exists_of_scaled [CompactSpace E]
+private theorem exists_of_scaled
     (hMS : ∀ e e' θ i, M.prob θ e i - M.prob θ e' i = (I e' θ - I e θ) * h i)
-    (m : Mechanism M) (θ₀ : Θ) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
+    (m : Mechanism M) (hmax : ∀ θ u, ∃ e, ∀ e', M.agentPayoff θ e' u ≤ M.agentPayoff θ e u)
+    (θ₀ : Θ) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
     (hH : ∑ i, h i * (α * m.contract θ₀ i) = ∑ i, h i * M.output i) :
     ∃ (w : Fin N → ℝ) (e : Θ → E), (∀ i, 0 ≤ w i) ∧ ∀ θ,
       (∀ e', M.agentPayoff θ e' w ≤ M.agentPayoff θ (e θ) w) ∧
         M.principalPayoff θ (m.effort θ) (m.contract θ) ≤ M.principalPayoff θ (e θ) w := by
   classical
   refine ⟨fun i => α * m.contract θ₀ i,
-    fun θ => (exists_isMax_agentPayoff M θ fun i => α * m.contract θ₀ i).choose,
+    fun θ => (hmax θ fun i => α * m.contract θ₀ i).choose,
     fun i => mul_nonneg hα0 (m.limitedLiability θ₀ i), fun θ =>
-      ⟨(exists_isMax_agentPayoff M θ fun i => α * m.contract θ₀ i).choose_spec, ?_⟩⟩
-  set ep := (exists_isMax_agentPayoff M θ fun i => α * m.contract θ₀ i).choose
+      ⟨(hmax θ fun i => α * m.contract θ₀ i).choose_spec, ?_⟩⟩
+  set ep := (hmax θ fun i => α * m.contract θ₀ i).choose
   have p1 := principalPayoff_sub hMS θ (m.effort θ) ep fun i => α * m.contract θ₀ i
   rw [hH, sub_self, mul_zero] at p1
   have hic := m.incentiveCompatible θ θ₀ (m.effort θ)
@@ -253,15 +242,34 @@ theorem single_contract_dominates_bounded_menu [CompactSpace E] (M : Model Θ E 
     exact ⟨⟨fun _ => w, e, fun _ i => hw i, fun θ _ e' => (he θ).1 e'⟩, w, fun _ => rfl, he⟩
   rcases isEmpty_or_nonempty Θ with hΘ | hΘ
   · exact ⟨0, fun θ => isEmptyElim θ, fun _ => le_rfl, fun θ => isEmptyElim θ⟩
+  -- The closure of the menu is closed and bounded, so compact (Heine–Borel).
+  obtain ⟨B, hB⟩ := hb
+  have hSsub : closure (range m.contract) ⊆ Icc 0 (fun _ => B) :=
+    closure_minimal (by
+      rintro _ ⟨θ, rfl⟩
+      exact ⟨fun i => m.limitedLiability θ i, fun i => hB θ i⟩) isClosed_Icc
+  have hScpt : IsCompact (closure (range m.contract)) :=
+    Metric.isCompact_iff_isClosed_bounded.2 ⟨isClosed_closure, isCompact_Icc.isBounded.subset hSsub⟩
+  have hS0 (u : Fin N → ℝ) (hu : u ∈ closure (range m.contract)) (i : Fin N) : 0 ≤ u i :=
+    (hSsub hu).1 i
+  -- Each type's payoffs under a contract form a compact image of the efforts, which contains
+  -- its greatest element.
+  have hmax (θ : Θ) (u : Fin N → ℝ) :
+      ∃ e, ∀ e', M.agentPayoff θ e' u ≤ M.agentPayoff θ e u := by
+    obtain ⟨e₀, -⟩ := M.exists_cost_nonpos θ
+    have : Nonempty E := ⟨e₀⟩
+    obtain ⟨_, ⟨e, rfl⟩, he⟩ :=
+      (isCompact_range (continuous_agentPayoff_effort M θ u)).exists_isGreatest (range_nonempty _)
+    exact ⟨e, fun e' => he (mem_range_self e')⟩
   by_cases h1 : ∀ θ, ∑ i, h i * m.contract θ i ≤ ∑ i, h i * M.output i
-  · exact exists_of_le hMS m hb h1
+  · exact exists_of_le hMS m hScpt hS0 hmax h1
   by_cases h2 : ∀ θ, ∑ i, h i * M.output i ≤ ∑ i, h i * m.contract θ i
   · have hMS' : ∀ e e' θ i, M.prob θ e i - M.prob θ e' i =
         ((fun e θ => -I e θ) e' θ - (fun e θ => -I e θ) e θ) * (fun i => -h i) i :=
       fun e e' θ i => by
         rw [hMS]
         ring
-    refine exists_of_le hMS' m hb fun θ => ?_
+    refine exists_of_le hMS' m hScpt hS0 hmax fun θ => ?_
     simp only [neg_mul, sum_neg_distrib, neg_le_neg_iff]
     exact h2 θ
   simp only [not_forall, not_le] at h1 h2
@@ -269,7 +277,7 @@ theorem single_contract_dominates_bounded_menu [CompactSpace E] (M : Model Θ E 
   obtain ⟨θp, hp⟩ := h2
   rcases le_or_gt 0 (∑ i, h i * M.output i) with hx | hx
   · have hpos : 0 < ∑ i, h i * m.contract θm i := lt_of_le_of_lt hx hm
-    refine exists_of_scaled hMS m θm (div_nonneg hx hpos.le) ((div_le_one hpos).2 hm.le) ?_
+    refine exists_of_scaled hMS m hmax θm (div_nonneg hx hpos.le) ((div_le_one hpos).2 hm.le) ?_
     have : ∑ i, h i * ((∑ j, h j * M.output j) / (∑ j, h j * m.contract θm j) *
         m.contract θm i) = (∑ j, h j * M.output j) / (∑ j, h j * m.contract θm j) *
           ∑ i, h i * m.contract θm i := by
@@ -277,7 +285,7 @@ theorem single_contract_dominates_bounded_menu [CompactSpace E] (M : Model Θ E 
       exact sum_congr rfl fun i _ => by ring
     rw [this, div_mul_cancel₀ _ hpos.ne']
   · have hneg : ∑ i, h i * m.contract θp i < 0 := lt_trans hp hx
-    refine exists_of_scaled hMS m θp (div_nonneg_of_nonpos hx.le hneg.le)
+    refine exists_of_scaled hMS m hmax θp (div_nonneg_of_nonpos hx.le hneg.le)
       ((div_le_one_of_neg hneg).2 hp.le) ?_
     have : ∑ i, h i * ((∑ j, h j * M.output j) / (∑ j, h j * m.contract θp j) *
         m.contract θp i) = (∑ j, h j * M.output j) / (∑ j, h j * m.contract θp j) *
