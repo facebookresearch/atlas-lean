@@ -12,7 +12,7 @@ can be written as $G=\gamma v$ with $\gamma\in\mathbb C\setminus\{0\}$ and $v\in
 
 ## Proof depends on
 
-None.
+- [Regular level sets are locally parametrized by immersions](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/regular-level-sets/regular-level-set-local-parametrization.md)
 
 ## Proof outline
 
