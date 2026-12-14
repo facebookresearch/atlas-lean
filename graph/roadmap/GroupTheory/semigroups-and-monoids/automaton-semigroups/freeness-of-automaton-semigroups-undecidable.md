@@ -15,7 +15,7 @@ The automaton, with its alphabet, states and transitions, is the input. This ans
 - [Complete synchronous transitions](../synchronous-transducer-state-actions/complete.md)
 - [Generated semigroup](../synchronous-transducer-state-actions/generated-semigroup.md)
 - [Generated monoid](../synchronous-transducer-state-actions/generated-monoid.md)
-- [Mealy machine](../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
+- [Mealy machine](../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

@@ -41,8 +41,8 @@ function $f:X\to[-\infty,\infty]$ has integral $L\in[-\infty,\infty]$ if it is m
 at least one of the two nonnegative integrals $P=\int\max(f,0)\,d\mu$ and
 $N=\int\max(-f,0)\,d\mu$ is finite, and $L=P-N$.
 
-Source: defined here using the positive- and negative-part convention of Richard F. Bass, *Real
-Analysis for Graduate Students*, v5.0, §6.1, Definition 6.1, (6.3), p. 53.
+Source: defined here. See also Richard F. Bass, *Real Analysis for Graduate Students*, v5.0,
+§6.1, Definition 6.1, (6.3), p. 53.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 def HasExtendedLebesgueIntegral (f : X → EReal) (L : EReal) (μ : Measure X) : Prop :=
   Measurable f ∧
@@ -128,7 +128,7 @@ An integral value requires at least one of the positive- and negative-part integ
 
 Source: proved here in both directions under the initial absolute-integral hypothesis. Compare
 D. H. Fremlin, *Measure Theory*, vol. 1,
-[§135G(a)](https://www1.essex.ac.uk/maths/people/fremlin/chap13.pdf), for increasing functions
+[§135G(a)](https://www1.essex.ac.uk/maths/people/Fremlin/chap13.pdf), for increasing functions
 whose extended integrals exist and have supremum greater than $-\infty$.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_tendsto_signed_integrals {f : ℕ → X → EReal} (hm : ∀ n, Measurable (f n))
