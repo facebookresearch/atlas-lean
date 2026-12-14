@@ -20,7 +20,7 @@ identity map.
 
 ## Expansion
 
-Open item: the proof of Stacks Lemma 10.102.2.
+Prove Stacks Lemma 10.102.2.
 
 ## Sources
 
