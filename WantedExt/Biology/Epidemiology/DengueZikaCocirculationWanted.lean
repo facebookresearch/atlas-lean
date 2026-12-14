@@ -356,11 +356,11 @@ noncomputable def vectorDengueFactor (P : Params) (x : State) : ℝ :=
 
 /-- `K_hd`, the average relative dengue infectivity of the humans at the state `x`: an invading
 dengue infection transmits with relative factor `k_d` while its host is immune to Zika and with
-factor `1` otherwise, and the average weighs each host class by the time spent there. A
-susceptible human acquires Zika before dengue or death with probability
-`(β_hz I_zv + β_s I_z) / ((β_hz I_zv + β_s I_z) + (μ + γ_d) N_h)`, and a human coinfected when
-dengue arrives recovers from Zika before recovering from dengue or dying with probability
-`γ_z / (μ + γ_d + γ_z)`.
+factor `1` otherwise, and the average weighs each host class by the time spent there. A human
+infected with dengue while susceptible to Zika acquires Zika before recovering from dengue or
+dying with probability `(β_hz I_zv + β_s I_z) / ((β_hz I_zv + β_s I_z) + (μ + γ_d) N_h)`, and a
+human coinfected by the invading dengue recovers from Zika before recovering from dengue or
+dying with probability `γ_z / (μ + γ_d + γ_z)`.
 
 Source: O. Olawoyin, C. Kribs, "Coinfection, Altered Vector Infectivity, and Antibody-Dependent
 Enhancement: The Dengue-Zika Interplay", Bulletin of Mathematical Biology 82(1) (2020) 13,
