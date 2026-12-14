@@ -4,3 +4,4 @@
 - [The divided differences at the base point are the Taylor coefficients](iterate-dslope-self.md)
 - [The second-order divided difference of a holomorphic function is holomorphic](differentiable-on-dslope-dslope.md)
 - [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](riemann-removable-singularity.md)
+- [The logarithmic term of the modulus at a zero or pole](the-logarithmic-term-of-the-modulus-at-a-zero-or-pole.md)
