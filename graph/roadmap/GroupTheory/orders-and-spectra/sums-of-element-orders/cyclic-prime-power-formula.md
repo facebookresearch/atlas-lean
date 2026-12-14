@@ -1,20 +1,12 @@
 # Prime-power formula for the cyclic order sum
 
-Let $p$ be a prime and let $a\geq 1$ be an integer. Then
+Let $p$ be a prime and let $a\geq 1$ be an integer, and write $\psi$ for the [sum of element orders](sum-of-element-orders.md) and $C_n$ for a cyclic group of order $n$. Then
 
 $$
 \psi(C_{p^a})=\frac{p^{2a+1}+1}{p+1}.
 $$
 
 The equality is in $\mathbb Q$ after including the integer on the left. Equivalently, the division-free identity is $(p+1)\psi(C_{p^a})=p^{2a+1}+1$. For example, $\psi(C_4)=11$.
-
-## Depends on
-
-- [Sum of element orders](sum-of-element-orders.md)
-
-## Proof depends on
-
-- [Cyclic divisor formula](cyclic-divisor-formula.md)
 
 ## Sources
 
