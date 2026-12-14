@@ -54,4 +54,37 @@ example : fittedNeighborhoodLabels (fun _ => 28) validWindows checkFrequencies 3
 example : fittedNeighborhoodLabels (fun _ => 0) validWindows (fun _ i => i) 0 1 = some 1 :=
   rfl
 
+-- Ten cells at the origin and one at distance one.
+private noncomputable def line : Fin 11 → Plane :=
+  fun j => if j = 10 then EuclideanSpace.single 0 1 else 0
+
+private def nearest : Fin 11 → Finset (Fin 11) :=
+  fun i => if i = 10 then univ.erase 0 else univ.erase 10
+
+-- A window keeps the ten nearest cells: the far cell is left out of the origin's windows.
+example : IsTenCellRegionalWindowFamily line (fun _ => ()) nearest := by
+  refine ⟨fun i => ?_, fun i => ?_, fun _ _ _ => rfl, fun i j l hj _ hl => ?_⟩
+  · by_cases h : i = 10 <;> simp [nearest, h]
+  · by_cases h : i = 10 <;> simp [nearest, h]
+  · have h1 : ‖(EuclideanSpace.single 0 1 : Plane)‖ = 1 := by simp
+    by_cases hi : i = 10
+    · subst hi
+      have hl0 : l = 0 := by simpa [nearest] using hl
+      subst hl0
+      by_cases hj10 : j = 10
+      · subst hj10; simp [line]
+      · simp [line, hj10, dist_eq_norm, h1]
+    · have hl10 : l = 10 := by simpa [nearest, hi] using hl
+      subst hl10
+      have hj10 : j ≠ 10 := by simpa [nearest, hi] using hj
+      simp [line, hi, hj10, dist_eq_norm, h1]
+
+-- A window must contain its own cell.
+example : ¬ IsTenCellRegionalWindowFamily (fun _ : Fin 11 => (0 : Plane)) (fun _ => ())
+    (fun i => univ.erase i) := fun h => by simpa using h.center_mem 0
+
+-- A window has exactly ten cells.
+example : ¬ IsTenCellRegionalWindowFamily (fun _ : Fin 10 => (0 : Plane)) (fun _ => ())
+    (fun i => {i}) := fun h => by simpa using h.card_eq 0
+
 end DomainsTest.Biology.Omics.FittedCellularNeighborhoods
