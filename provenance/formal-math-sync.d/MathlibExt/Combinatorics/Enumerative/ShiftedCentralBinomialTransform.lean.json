@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/ShiftedCentralBinomialTransform.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3c2944eb46a093651c64fa6f8204047774cc955108fd8b0fb51eb668f9f40516", "rationale": "Prove the shifted central binomial transform by integrating the polynomial identity at the squared half-angle tangent."}
-  ]
-}

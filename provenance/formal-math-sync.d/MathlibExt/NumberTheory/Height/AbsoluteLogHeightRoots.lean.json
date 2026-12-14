@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Height/AbsoluteLogHeightRoots.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0877bb58a73a945c4cd4217c4dcd88c47f20f3e6d86dce64f9d12fa87f0e0210", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a5b47e3838d4e1f0466b6521a17a8ca0f3867854759be116cf01d9ee4e0e97fd"}
-  ]
-}

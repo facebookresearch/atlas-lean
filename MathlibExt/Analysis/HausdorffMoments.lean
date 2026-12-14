@@ -324,6 +324,15 @@ private theorem functional_bernstein (a : (Fin d → ℕ) → ℝ) {k n : Fin d 
   simp only [map_smul, functional_monomial, smul_eq_mul, diff]
   rfl
 
+/-- If `p.degreeOf i ≤ n i` for every `i`, then `functional a p` equals
+`∑ k, bernsteinCoeff n p k * functional a (bernstein n k)`, summed over `k ≤ n` coordinatewise. -/
+private theorem functional_eq_sum_bernstein (a : (Fin d → ℕ) → ℝ) {n : Fin d → ℕ} {p : Poly d}
+    (hp : ∀ i, p.degreeOf i ≤ n i) :
+    functional a p = ∑ k : (i : Fin d) → Fin (n i + 1), MvPolynomial.bernsteinCoeff n p
+      (fun i => k i) * functional a (MvPolynomial.bernstein n (fun i => k i)) := by
+  conv_lhs => rw [MvPolynomial.eq_sum_bernstein hp]
+  simp only [← MvPolynomial.smul_eq_C_mul, map_sum, map_smul, smul_eq_mul]
+
 -- At a grid point u/v, the Bernstein coefficient of a power is a ratio of falling
 -- factorials. Dividing every factor by v gives its limit, including at the endpoints.
 private theorem choose_ratio_tendsto {u v : ℕ → ℕ} {x : ℝ} (hv : Tendsto v atTop atTop)
@@ -385,21 +394,17 @@ private theorem functional_nonneg {a : (Fin d → ℕ) → ℝ}
   have strict (q : Poly d) (hq : ∀ x : Box d, 0 < MvPolynomial.eval (fun i => (x i : ℝ)) q) :
       0 ≤ functional a q := by
     obtain ⟨N, hN, hcoeff⟩ := exists_bernsteinCoeff_mem q (s := Set.Ioi 0) isOpen_Ioi hq
-    rw [MvPolynomial.eq_sum_bernstein hN, map_sum]
+    rw [functional_eq_sum_bernstein a hN]
     apply sum_nonneg
     intro k _
-    rw [← MvPolynomial.smul_eq_C_mul, map_smul, smul_eq_mul, functional_bernstein a
-      (fun i => Nat.le_of_lt_succ (k i).isLt)]
+    rw [functional_bernstein a (fun i => Nat.le_of_lt_succ (k i).isLt)]
     exact mul_nonneg (hcoeff k).le (mul_nonneg (Nat.cast_nonneg _) (ha _ _
       (fun i => Nat.sub_le _ _)))
-  have ht : Tendsto (fun ε : ℝ => functional a p + ε * functional a 1) (𝓝[>] 0)
-      (𝓝 (functional a p)) := by
-    have hc : Continuous (fun ε : ℝ => functional a p + ε * functional a 1) := by fun_prop
-    simpa using hc.continuousWithinAt (s := Set.Ioi 0) (x := 0) |>.tendsto
-  apply le_of_tendsto_of_tendsto tendsto_const_nhds ht
-  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-  simpa using strict (p + ε • 1) (fun x => by
-    simpa [MvPolynomial.smul_eq_C_mul] using add_pos_of_nonneg_of_pos (hp x) hε)
+  simpa using ContinuousWithinAt.closure_le (s := Set.Ioi 0) (x := 0) (f := fun _ => 0)
+    (g := fun ε : ℝ => functional a p + ε * functional a 1) (by simp) (by fun_prop) (by fun_prop)
+    fun ε (hε : 0 < ε) => by
+      simpa using strict (p + ε • 1) (fun x => by
+        simpa [MvPolynomial.smul_eq_C_mul] using add_pos_of_nonneg_of_pos (hp x) hε)
 
 private noncomputable def restrictPoly : Poly d →ₗ[ℝ] C(Box d, ℝ) where
   toFun p := ⟨fun x => MvPolynomial.eval (fun i => (x i : ℝ)) p,
@@ -521,11 +526,7 @@ private theorem hausdorffBounded_of_moments {a : (Fin d → ℕ) → ℝ}
   obtain ⟨μ, ν, hμ, hν, ha⟩ := ha
   refine ⟨functional (momentOf μ) 1 + functional (momentOf ν) 1, fun n => ?_⟩
   rw [← sum_abs_bernstein_weights]
-  have hsum : ∑ k : (i : Fin d) → Fin (n i + 1), MvPolynomial.bernstein n (fun i => k i) = 1 := by
-    have h := (MvPolynomial.eq_sum_bernstein (p := MvPolynomial.C (1 : ℝ))
-      (n := n) (fun i => by simp)).symm
-    simp only [MvPolynomial.bernsteinCoeff_C] at h
-    simpa only [map_one, one_mul] using h
+  have h1 : ∀ i, (MvPolynomial.C 1 : Poly d).degreeOf i ≤ n i := fun i => by simp
   calc
     _ ≤ ∑ k : (i : Fin d) → Fin (n i + 1),
         (functional (momentOf μ) (MvPolynomial.bernstein n (fun i => k i)) +
@@ -542,7 +543,9 @@ private theorem hausdorffBounded_of_moments {a : (Fin d → ℕ) → ℝ}
         mul_nonneg (Nat.cast_nonneg _) (diff_moment_nonneg hkn)
       rw [hdiff, diff_sub, mul_sub, abs_le]
       exact ⟨by linarith, by linarith⟩
-    _ = _ := by rw [sum_add_distrib, ← map_sum, ← map_sum, hsum]
+    _ = _ := by
+      rw [← MvPolynomial.C_1, functional_eq_sum_bernstein _ h1, functional_eq_sum_bernstein _ h1]
+      simp only [MvPolynomial.bernsteinCoeff_C, one_mul, sum_add_distrib]
 
 private theorem abs_functional_le {a : (Fin d → ℕ) → ℝ} {C : ℝ}
     (hC : ∀ n : Fin d → ℕ, ∑ k ∈ Iic n, |(multiChoose n k : ℝ) * diff a k n| ≤ C)
@@ -558,11 +561,8 @@ private theorem abs_functional_le {a : (Fin d → ℕ) → ℝ} {C : ℝ}
     let w (k : (i : Fin d) → Fin (n i + 1)) :=
       functional a (MvPolynomial.bernstein n (fun i => k i))
     let b (k : (i : Fin d) → Fin (n i + 1)) := MvPolynomial.bernsteinCoeff n p (fun i => k i)
-    have he : functional a p = ∑ k, b k * w k := by
-      conv_lhs => rw [MvPolynomial.eq_sum_bernstein hN]
-      simp only [← MvPolynomial.smul_eq_C_mul, map_sum, map_smul, smul_eq_mul, b, w, n]
     calc
-      |functional a p| = |∑ k, b k * w k| := congrArg abs he
+      |functional a p| = |∑ k, b k * w k| := congrArg abs (functional_eq_sum_bernstein a hN)
       _ ≤ ∑ k, |b k * w k| := abs_sum_le_sum_abs _ _
       _ ≤ ∑ k, (‖restrictPoly p‖ + ε) * |w k| := by
         apply sum_le_sum
@@ -572,12 +572,9 @@ private theorem abs_functional_le {a : (Fin d → ℕ) → ℝ} {C : ℝ}
       _ ≤ (‖restrictPoly p‖ + ε) * C := by
         rw [← mul_sum, sum_abs_bernstein_weights a n]
         exact mul_le_mul_of_nonneg_left (hC n) (by positivity)
-  have hc : Continuous (fun ε : ℝ => (‖restrictPoly p‖ + ε) * C) := by fun_prop
-  have ht : Tendsto (fun ε : ℝ => (‖restrictPoly p‖ + ε) * C) (𝓝[>] 0)
-      (𝓝 (C * ‖restrictPoly p‖)) := by
-    simpa [mul_comm] using hc.continuousWithinAt (s := Set.Ioi 0) (x := 0) |>.tendsto
-  apply ge_of_tendsto ht
-  filter_upwards [self_mem_nhdsWithin] with ε hε using hbound ε hε
+  simpa [mul_comm C] using ContinuousWithinAt.closure_le (s := Set.Ioi 0) (x := 0)
+    (f := fun _ => |functional a p|) (g := fun ε : ℝ => (‖restrictPoly p‖ + ε) * C) (by simp)
+    (by fun_prop) (by fun_prop) hbound
 
 -- On pairs `(t + p, t - p)`, positivity means `‖p‖ ≤ t`. Extend the functional
 -- `C * t + functional a p` to the whole product and take its restrictions to the two axes.

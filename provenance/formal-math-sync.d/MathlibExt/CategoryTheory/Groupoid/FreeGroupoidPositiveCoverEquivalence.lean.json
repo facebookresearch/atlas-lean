@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Groupoid/FreeGroupoidPositiveCoverEquivalence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "099b4ff4610195f3a66fbf1318f7db37d7dca118f1c04d005bdb07a947959bd0", "rationale": "Reflow only the lines rejected by the pinned Lean 4.36 strict style checks. Declaration and proof tokens, documentation wording and attribution are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "5e4529e01d59882b56e7c8ee75767c39d6a74b50d742e0425d6b14c738d45888"}
-  ]
-}

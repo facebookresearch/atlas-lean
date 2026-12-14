@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/AbsoluteLucasPseudoprimesIsSignatureCarmichaelIff.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3bea1c2532e4cf4839dff9ce6f97394087eab00c2ec9738bfe13d0ae72870d7a", "rationale": "Moved `IsSignatureCarmichael` from WantedExt/NumberTheory/AbsoluteLucasPseudoprimesWanted.lean when `isSignatureCarmichael_iff` was proved, preserving their names, definitions and statements."}
-  ]
-}

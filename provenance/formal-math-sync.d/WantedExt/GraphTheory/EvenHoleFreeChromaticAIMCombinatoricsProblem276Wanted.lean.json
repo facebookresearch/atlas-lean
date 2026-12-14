@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/EvenHoleFreeChromaticAIMCombinatoricsProblem276Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2751e2784ab65c274b6302c8f93e34d66f9873552182a3de5d53cfe1947530eb", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "77282a1ec791a2e6e736f99d7db820071e21ce0b34c7dd06a6d0bc8af40466bf"}
-  ]
-}

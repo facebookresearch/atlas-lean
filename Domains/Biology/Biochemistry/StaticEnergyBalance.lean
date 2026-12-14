@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Batteries.Tactic.Alias
 
 /-!
 # The 3,500 kcal per pound energy-balance estimate
@@ -140,3 +141,19 @@ public theorem tendsto_atBot_of_negative_balance {initialLb : ℝ≥0}
   exact ((isWeightEstimate_iff_of_const_balance (fun s hs ↦ h s hs.1)).1 (hw t)).symm
 
 end Domains.Biology.Biochemistry.StaticEnergyBalance
+
+namespace WantedExt.Biology.Static3500KcalPerPoundRuleWanted
+
+@[deprecated (since := "2026-12-10")]
+public noncomputable alias weightRule :=
+  Domains.Biology.Biochemistry.StaticEnergyBalance.weightRule
+
+@[deprecated (since := "2026-12-10")]
+public noncomputable alias staticWeight :=
+  Domains.Biology.Biochemistry.StaticEnergyBalance.staticWeight
+
+@[deprecated (since := "2026-12-10")]
+public alias staticWeight_rule_properties :=
+  Domains.Biology.Biochemistry.StaticEnergyBalance.staticWeight_rule_properties
+
+end WantedExt.Biology.Static3500KcalPerPoundRuleWanted

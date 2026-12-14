@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/AlephOneChromaticInfinitelyConnectedErdosProblem1067Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cc9c6b42e70ac654bea4bf36614a44300d4cc730b1f4a53836db825409dc23aa", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cc00169df791af5f2ec539cd96aa75aeab275fa35ec1117ce3ac4677db438c8a"}
-  ]
-}

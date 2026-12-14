@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/NonAbelianVarietyElementaryTheoryKourovka4Problem63Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2c766d3640532cd52486c9c373dad350f318f5139c1f5e9a036749601d97614d", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences). Also: Import the group laws from their proved module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6504f413ced50fce54a5072505e73f5ae81a9f65f75333d3b9f96fec48c26457"}
-  ]
-}

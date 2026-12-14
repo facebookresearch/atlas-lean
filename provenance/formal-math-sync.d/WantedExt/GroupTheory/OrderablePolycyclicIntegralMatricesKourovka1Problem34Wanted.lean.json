@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/OrderablePolycyclicIntegralMatricesKourovka1Problem34Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "f49ff0b784d8ff29a99b9b84b8c18a71dcaf163b741852a9b89664baaad9dd17", "rationale": "Meta header and attribution port notice added; IsPolycyclic replaced by the shared GroupClassesShared.IsPolycyclic (finite-series notion, Hirsch-equivalent) with doc updated; body otherwise identical to upstream at the pin. Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/BraidGroupFourAutFreeGroupTwoKourovka17Problem14Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d87432a0d4c0e2562ea745aa38ae34325709ae497a93c208efbd7b6891bd887f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8aeceffa2e0773ddc557ab291ecc9b9f66a0ee53ad96c705af89d26ca1f6f371"}
-  ]
-}

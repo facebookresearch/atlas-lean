@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/WordMapTraceRangeKourovka16Problem69.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "21c7f6d3c7b89793bc3f15e8a81c6b985e5265ab4b37770a8d2118a649b77dce", "rationale": "Moved the trace-range definition and refutation from WantedExt/GroupTheory/WordMapTraceRangeKourovka16Problem69Wanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/WordMapTraceRangeKourovka16Problem69Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the docstring's bold lead is a neutral title."}
-  ]
-}

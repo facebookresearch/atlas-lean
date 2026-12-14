@@ -299,6 +299,14 @@ private theorem trajectory_energy_lt_of_change {N : ℕ} {T : Fin N → Fin N �
     energyWithThreshold_step_lt hT hk
   exact hlt.trans_le (trajectory_energy_antitone hT σ v₀ hn)
 
+/-- For symmetric `T`, if attempt `k` changes the state, then the state after it differs from the
+state at every index `n ≤ k`, since its threshold energy is strictly smaller. -/
+private theorem trajectory_succ_ne_of_change {N : ℕ} {T : Fin N → Fin N → ℝ}
+    {U : Fin N → ℝ} (hT : Matrix.IsSymm T) (σ : ℕ → Fin N)
+    (v₀ : Fin N → Bool) {k n : ℕ} (hk : k ∈ changeTimes T U σ v₀) (hn : n ≤ k) :
+    trajectory T U σ v₀ (k + 1) ≠ trajectory T U σ v₀ n :=
+  ne_of_apply_ne (energyWithThreshold T U) (trajectory_energy_lt_of_change hT σ v₀ hk hn).ne
+
 /-- **At most `2 ^ N - 1` changes.** Let `T` be a symmetric weight matrix (`Matrix.IsSymm T`) and
 `U` any thresholds. Then for every schedule `σ` and initial state `v₀`, the set of attempt indices
 at which the state changes has at most `2 ^ N - 1` elements:
@@ -311,24 +319,13 @@ theorem encard_changeTimes_le {N : ℕ} {T : Fin N → Fin N → ℝ} {U : Fin N
   have hf : Set.InjOn f (changeTimes T U σ v₀) := by
     intro k hk l hl he
     rcases lt_trichotomy k l with hkl | hkl | hlk
-    · have hlt := trajectory_energy_lt_of_change hT σ v₀ hl (Nat.succ_le_of_lt hkl)
-      change energyWithThreshold T U (f l) < energyWithThreshold T U (f k) at hlt
-      rw [he] at hlt
-      exact False.elim (lt_irrefl _ hlt)
+    · exact (trajectory_succ_ne_of_change hT σ v₀ hl (Nat.succ_le_of_lt hkl) he.symm).elim
     · exact hkl
-    · have hlt := trajectory_energy_lt_of_change hT σ v₀ hk (Nat.succ_le_of_lt hlk)
-      change energyWithThreshold T U (f k) < energyWithThreshold T U (f l) at hlt
-      rw [he] at hlt
-      exact False.elim (lt_irrefl _ hlt)
+    · exact (trajectory_succ_ne_of_change hT σ v₀ hk (Nat.succ_le_of_lt hlk) he).elim
   have hs : f '' changeTimes T U σ v₀ ⊆
       (↑(univ.erase v₀) : Set (Fin N → Bool)) := by
     rintro w ⟨k, hk, rfl⟩
-    have hlt := trajectory_energy_lt_of_change hT σ v₀ hk (Nat.zero_le k)
-    have hne : f k ≠ v₀ := by
-      intro he
-      change energyWithThreshold T U (f k) < energyWithThreshold T U v₀ at hlt
-      rw [he] at hlt
-      exact lt_irrefl _ hlt
+    have hne : f k ≠ v₀ := trajectory_succ_ne_of_change hT σ v₀ hk (Nat.zero_le k)
     simpa using hne
   calc
     (changeTimes T U σ v₀).encard = (f '' changeTimes T U σ v₀).encard := hf.encard_image.symm
