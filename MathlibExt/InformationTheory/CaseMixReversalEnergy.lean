@@ -17,7 +17,8 @@ namespace InformationTheory
 open Finset
 
 /-- **The minimum case-mix imbalance that can erase a positive adjusted contrast.**
-Use strata of positive reference mass $w_i$ and treatment fraction $t$. Relative arm weights
+Use strata of positive reference masses $w_i$ summing to $1$ and treatment fraction $t$. Relative
+arm weights
 are $1+(1-t)d_i$ and $1-td_i$, with weighted mean shift zero. Let $G>0$ be the reference
 contrast and $h_i=(1-t)y_i+t z_i$ the blended outcome. If $h$ has variance $V>0$, every
 nonpositive crude contrast costs at least $G^2/V$ in mean squared relative imbalance.
