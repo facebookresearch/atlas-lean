@@ -9,5 +9,5 @@ $$
 ## Sources
 
 - Thomas W. Judson, *Abstract Algebra: Theory and Applications*, [the author’s field-theory chapter](https://github.com/twjudson/aata/blob/a2ee960cb1dd024b791bb745289beab69316e22f/src/fields.xml), revision `a2ee960cb1dd024b791bb745289beab69316e22f`, theorem `fields-theorem-simple_extension`, `src/fields.xml` lines 414–425.
-- J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Chapter 1, “Stem fields,” p. 18, the unique expression in powers of the chosen root.
+- J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Chapter 1, “Stem fields,” pp. 18–19: the unique expression in powers of the chosen root of a stem field (p. 18), applied using the observation that $F[a]$ is a stem field for the minimal polynomial of $a$ (p. 19).
 - Pinned Mathlib [power basis for the generated intermediate field](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean#L477 "IntermediateField.adjoin.powerBasis").
