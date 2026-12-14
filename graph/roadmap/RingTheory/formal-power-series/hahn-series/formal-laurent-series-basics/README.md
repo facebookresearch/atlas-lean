@@ -20,7 +20,7 @@ Integer exponents allow finitely many terms below degree zero. The first group o
 
 ## Related topics
 
-- [Units, order and completion of formal power series](https://github.com/facebookresearch/atlas-lean/blob/1e226caaf4e57868f713c3b315f0be98abde7ceb/graph/roadmap/RingTheory/formal-power-series/units-order-and-completion/README.md)
+- [Units, order and completion of formal power series](../../units-order-and-completion/README.md)
 - [Expansion and decimation of Laurent series](../expansion-and-decimation-of-laurent-series/README.md)
 - [Frobenius on Laurent series](../../coeff-pow-exp-char.md)
 
