@@ -379,6 +379,39 @@ private lemma neg_rd_comp_neg_le {f : ℝ → ℝ} (hf : ConvexOn ℝ univ f) :
   rw [slope_def_field, sub_zero, le_div_iff₀ hy]
   linarith
 
+/-- Dominated convergence for the approximants: for convex `f`, a finite measure `μ`, integrable
+`Z` and `f ∘ Z`, and a.e. strongly measurable `approx f n ∘ Z` for every `n`, the integrals
+`∫ approx f n ∘ Z ∂μ` tend to `∫ f ∘ Z ∂μ`. -/
+private lemma tendsto_integral_approx {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsFiniteMeasure μ] {f : ℝ → ℝ} (hf : ConvexOn ℝ univ f) {Z : Ω → ℝ} (hZ : Integrable Z μ)
+    (hfZ : Integrable (fun ω => f (Z ω)) μ)
+    (hmeas : ∀ n, AEStronglyMeasurable (fun ω => approx f n (Z ω)) μ) :
+    Tendsto (fun n => ∫ ω, approx f n (Z ω) ∂μ) atTop (𝓝 (∫ ω, f (Z ω) ∂μ)) := by
+  have hbound : ∀ n : ℕ, ∀ x : ℝ, ‖approx f n x‖ ≤
+      |f 0| + (|rd f 0| + |rd (fun z => f (-z)) 0|) * |x| + |f x| := by
+    intro n x
+    have hle := approx_le hf n x
+    have hge := approx_ge hf n x
+    have h1 : |rd f 0 * max x 0| ≤ |rd f 0| * |x| := by
+      rw [abs_mul, abs_of_nonneg (le_max_right x 0)]
+      exact mul_le_mul_of_nonneg_left (max_le (le_abs_self x) (abs_nonneg x)) (abs_nonneg _)
+    have h2 : |rd (fun z => f (-z)) 0 * max (-x) 0| ≤ |rd (fun z => f (-z)) 0| * |x| := by
+      rw [abs_mul, abs_of_nonneg (le_max_right (-x) 0)]
+      exact mul_le_mul_of_nonneg_left (max_le (neg_le_abs x) (abs_nonneg x)) (abs_nonneg _)
+    rw [Real.norm_eq_abs, abs_le]
+    constructor
+    · linarith [neg_abs_le (rd f 0 * max x 0), neg_abs_le (rd (fun z => f (-z)) 0 * max (-x) 0),
+        neg_abs_le (f 0), abs_nonneg (f x)]
+    · linarith [le_abs_self (f x), abs_nonneg (f 0), abs_nonneg x, abs_nonneg (rd f 0),
+        abs_nonneg (rd (fun z => f (-z)) 0),
+        mul_nonneg (add_nonneg (abs_nonneg (rd f 0)) (abs_nonneg (rd (fun z => f (-z)) 0)))
+          (abs_nonneg x)]
+  refine tendsto_integral_of_dominated_convergence
+    (fun ω => |f 0| + (|rd f 0| + |rd (fun z => f (-z)) 0|) * |Z ω| + |f (Z ω)|) hmeas ?_
+    (fun n => Eventually.of_forall fun ω => hbound n (Z ω))
+    (Eventually.of_forall fun ω => approx_tendsto hf (Z ω))
+  exact ((integrable_const _).add (hZ.abs.const_mul _)).add hfZ.abs
+
 /-- Convex domination from hinge comparisons: equal means and `E (X - t)₊ ≤ E (Y - t)₊`,
 `E (-X - t)₊ ≤ E (-Y - t)₊` for all `t ≥ 0` give `X ≤ Y` in the convex order. -/
 private theorem convexDominated_of_hinge {ΩX ΩY : Type*} [MeasurableSpace ΩX]
@@ -406,68 +439,30 @@ private theorem convexDominated_of_hinge {ΩX ΩY : Type*} [MeasurableSpace ΩX]
     have hδ : 0 ≤ δ := by positivity
     have hknot : ∀ k : ℕ, (k : ℝ) * δ ≤ ((k + 1 : ℕ) : ℝ) * δ := fun k =>
       mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.le_succ k) hδ
-    have hsum : ∀ D : ℝ → ℝ, Monotone D →
-        HingeGood μX X μY Y (fun x => approxRight D δ ((n + 1) * (n + 1)) x - D 0 * max x 0) ∧
+    have hsum : ∀ D : ℝ → ℝ, Monotone D → ∀ s : ℝ → ℝ,
+        (∀ t : ℝ, 0 ≤ t → HingeGood μX X μY Y (fun x => max (s x - t) 0)) →
         HingeGood μX X μY Y
-          (fun x => approxRight D δ ((n + 1) * (n + 1)) (-x) - D 0 * max (-x) 0) := by
-      intro D hD
-      constructor
-      · refine HingeGood.congr (fun x => ?_) (HingeGood.sum (Finset.range ((n + 1) * (n + 1)))
-          (φ := fun k x => (D (((k + 1 : ℕ) : ℝ) * δ) - D ((k : ℝ) * δ)) *
-            max (x - ((k + 1 : ℕ) : ℝ) * δ) 0)
-          fun k _ => (hR _ (by positivity)).const_mul (sub_nonneg.mpr (hD (hknot k))))
-        simp only [approxRight]
-        ring
-      · refine HingeGood.congr (fun x => ?_) (HingeGood.sum (Finset.range ((n + 1) * (n + 1)))
-          (φ := fun k x => (D (((k + 1 : ℕ) : ℝ) * δ) - D ((k : ℝ) * δ)) *
-            max (-x - ((k + 1 : ℕ) : ℝ) * δ) 0)
-          fun k _ => (hL _ (by positivity)).const_mul (sub_nonneg.mpr (hD (hknot k))))
-        simp only [approxRight]
-        ring
+          (fun x => approxRight D δ ((n + 1) * (n + 1)) (s x) - D 0 * max (s x) 0) := by
+      intro D hD s hs
+      refine HingeGood.congr (fun x => ?_) (HingeGood.sum (Finset.range ((n + 1) * (n + 1)))
+        (φ := fun k x => (D (((k + 1 : ℕ) : ℝ) * δ) - D ((k : ℝ) * δ)) *
+          max (s x - ((k + 1 : ℕ) : ℝ) * δ) 0)
+        fun k _ => (hs _ (by positivity)).const_mul (sub_nonneg.mpr (hD (hknot k))))
+      simp only [approxRight]
+      ring
     have hbase : HingeGood μX X μY Y (fun x => f 0 + rd f 0 * x +
         (rd f 0 + rd (fun z => f (-z)) 0) * max (-x) 0) := by
       refine ((HingeGood.const (f 0)).add (HingeGood.linear hX hY hmean (rd f 0))).add ?_
       exact ((hL 0 le_rfl).const_mul hc0).congr fun x => by rw [sub_zero]
-    refine HingeGood.congr (fun x => ?_) ((hbase.add (hsum _ hDf).1).add (hsum _ hDg).2)
+    refine HingeGood.congr (fun x => ?_) ((hbase.add (hsum _ hDf (fun x => x) hR)).add
+      (hsum _ hDg (fun x => -x) hL))
     have hmax := max_zero_sub_max_neg_zero_eq_self x
     simp only [approx]
     linear_combination (-(rd f 0)) * hmax
-  have hbound : ∀ n : ℕ, ∀ x : ℝ, ‖approx f n x‖ ≤
-      |f 0| + (|rd f 0| + |rd (fun z => f (-z)) 0|) * |x| + |f x| := by
-    intro n x
-    have hle := approx_le hf n x
-    have hge := approx_ge hf n x
-    have h1 : |rd f 0 * max x 0| ≤ |rd f 0| * |x| := by
-      rw [abs_mul, abs_of_nonneg (le_max_right x 0)]
-      exact mul_le_mul_of_nonneg_left (max_le (le_abs_self x) (abs_nonneg x)) (abs_nonneg _)
-    have h2 : |rd (fun z => f (-z)) 0 * max (-x) 0| ≤ |rd (fun z => f (-z)) 0| * |x| := by
-      rw [abs_mul, abs_of_nonneg (le_max_right (-x) 0)]
-      exact mul_le_mul_of_nonneg_left (max_le (neg_le_abs x) (abs_nonneg x)) (abs_nonneg _)
-    rw [Real.norm_eq_abs, abs_le]
-    constructor
-    · linarith [neg_abs_le (rd f 0 * max x 0), neg_abs_le (rd (fun z => f (-z)) 0 * max (-x) 0),
-        neg_abs_le (f 0), abs_nonneg (f x)]
-    · linarith [le_abs_self (f x), abs_nonneg (f 0), abs_nonneg x, abs_nonneg (rd f 0),
-        abs_nonneg (rd (fun z => f (-z)) 0),
-        mul_nonneg (add_nonneg (abs_nonneg (rd f 0)) (abs_nonneg (rd (fun z => f (-z)) 0)))
-          (abs_nonneg x)]
-  have hlimX : Tendsto (fun n => ∫ ω, approx f n (X ω) ∂μX) atTop
-      (𝓝 (∫ ω, f (X ω) ∂μX)) := by
-    refine tendsto_integral_of_dominated_convergence
-      (fun ω => |f 0| + (|rd f 0| + |rd (fun z => f (-z)) 0|) * |X ω| + |f (X ω)|)
-      (fun n => (hgood n).1.aestronglyMeasurable) ?_
-      (fun n => Eventually.of_forall fun ω => hbound n (X ω))
-      (Eventually.of_forall fun ω => approx_tendsto hf (X ω))
-    exact ((integrable_const _).add (hX.abs.const_mul _)).add hfX.abs
-  have hlimY : Tendsto (fun n => ∫ ω, approx f n (Y ω) ∂μY) atTop
-      (𝓝 (∫ ω, f (Y ω) ∂μY)) := by
-    refine tendsto_integral_of_dominated_convergence
-      (fun ω => |f 0| + (|rd f 0| + |rd (fun z => f (-z)) 0|) * |Y ω| + |f (Y ω)|)
-      (fun n => (hgood n).2.1.aestronglyMeasurable) ?_
-      (fun n => Eventually.of_forall fun ω => hbound n (Y ω))
-      (Eventually.of_forall fun ω => approx_tendsto hf (Y ω))
-    exact ((integrable_const _).add (hY.abs.const_mul _)).add hfY.abs
-  exact le_of_tendsto_of_tendsto' hlimX hlimY fun n => (hgood n).2.2
+  exact le_of_tendsto_of_tendsto'
+    (tendsto_integral_approx hf hX hfX fun n => (hgood n).1.aestronglyMeasurable)
+    (tendsto_integral_approx hf hY hfY fun n => (hgood n).2.1.aestronglyMeasurable)
+    fun n => (hgood n).2.2
 
 /-- Layer-cake bound on the excess of `|X|` over `t`. -/
 private lemma integral_max_abs_sub_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -628,27 +623,24 @@ private theorem isAdmissibleConstant_256 : IsAdmissibleConstant 256 := by
   simp only [h16]
   have hY : Integrable (fun g : ℝ => 16 * g) (gaussianReal 0 1) :=
     integrable_id_gaussianReal_zero_one.const_mul 16
+  have hgauss : ∀ t : ℝ, 0 ≤ t → ∀ s : ℝ → ℝ, Integrable (fun ω => s (X ω)) μ →
+      (∀ x, s x ≤ |x|) →
+      ∫ ω, max (s (X ω) - t) 0 ∂μ ≤ ∫ g, max (16 * g - t) 0 ∂gaussianReal 0 1 := by
+    intro t ht s hs hsle
+    calc ∫ ω, max (s (X ω) - t) 0 ∂μ ≤ ∫ ω, max (|X ω| - t) 0 ∂μ :=
+          integral_mono (hs.sub (integrable_const t)).pos_part
+            (hX.integrable.abs.sub (integrable_const t)).pos_part
+            fun ω => max_le_max (by linarith [hsle (X ω)]) le_rfl
+      _ ≤ Real.sqrt (2 * Real.pi) * Real.exp (-t ^ 2 / 2) := integral_max_abs_sub_le hX ht
+      _ ≤ 8 * ((Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-(t / 8) ^ 2 / 2)) :=
+          sqrt_two_pi_mul_exp_le t
+      _ ≤ ∫ g, max (16 * g - t) 0 ∂gaussianReal 0 1 := gaussian_hinge_lower t
   refine convexDominated_of_hinge hX.integrable hY ?_ ?_ ?_
   · rw [hX.mean_zero, integral_const_mul, integral_id_gaussianReal, mul_zero]
+  · exact fun t ht => hgauss t ht (fun x => x) hX.integrable le_abs_self
   · intro t ht
-    calc ∫ ω, max (X ω - t) 0 ∂μ ≤ ∫ ω, max (|X ω| - t) 0 ∂μ :=
-          integral_mono (hX.integrable.sub (integrable_const t)).pos_part
-            (hX.integrable.abs.sub (integrable_const t)).pos_part
-            fun ω => max_le_max (by linarith [le_abs_self (X ω)]) le_rfl
-      _ ≤ Real.sqrt (2 * Real.pi) * Real.exp (-t ^ 2 / 2) := integral_max_abs_sub_le hX ht
-      _ ≤ 8 * ((Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-(t / 8) ^ 2 / 2)) :=
-          sqrt_two_pi_mul_exp_le t
-      _ ≤ ∫ g, max (16 * g - t) 0 ∂gaussianReal 0 1 := gaussian_hinge_lower t
-  · intro t ht
-    calc ∫ ω, max (-X ω - t) 0 ∂μ ≤ ∫ ω, max (|X ω| - t) 0 ∂μ :=
-          integral_mono (hX.integrable.neg.sub (integrable_const t)).pos_part
-            (hX.integrable.abs.sub (integrable_const t)).pos_part
-            fun ω => max_le_max (by linarith [neg_le_abs (X ω)]) le_rfl
-      _ ≤ Real.sqrt (2 * Real.pi) * Real.exp (-t ^ 2 / 2) := integral_max_abs_sub_le hX ht
-      _ ≤ 8 * ((Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-(t / 8) ^ 2 / 2)) :=
-          sqrt_two_pi_mul_exp_le t
-      _ ≤ ∫ g, max (16 * g - t) 0 ∂gaussianReal 0 1 := gaussian_hinge_lower t
-      _ = ∫ g, max (-(16 * g) - t) 0 ∂gaussianReal 0 1 := (gaussian_hinge_neg t).symm
+    exact (hgauss t ht (fun x => -x) hX.integrable.neg neg_le_abs).trans_eq
+      (gaussian_hinge_neg t).symm
 
 /-- **Finiteness of the convex sub-Gaussian comparison constant.** The comparison constant is
 finite. Here the comparison constant is the infimum, in $[0, \infty]$, of the variance factors
