@@ -1,6 +1,6 @@
 # Hecke eigenvalues of the weight-one Eisenstein series
 
-Let $N \ge 1$, let $\varepsilon$ be a Dirichlet character mod $N$, and let $f \ne 0$ be a modular form of [type $(1, \varepsilon)$](../../modular-forms-of-type-k-epsilon.md) (weight $1$ on $\Gamma_1(N)$ with nebentypus $\varepsilon$) that is not a cusp form and is an eigenvector of the Hecke operators $T_p$, $p \nmid N$, with eigenvalues $a_p$. Then there are Dirichlet characters $\chi_1$, $\chi_2$ mod $N$ such that
+Let $N \ge 1$, let $\varepsilon$ be a Dirichlet character mod $N$, and let $f \ne 0$ be a modular form of [type $(1, \varepsilon)$](../../modular-forms-of-type-k-epsilon.md) (weight $1$ on $\Gamma_1(N)$ with nebentypus $\varepsilon$) that is not a cusp form and is an eigenvector of the Hecke operators $T_p$, $p \nmid N$, with [eigenvalues](eisenstein-eigenvalues-weight-one-2.md) $a_p$. Then there are Dirichlet characters $\chi_1$, $\chi_2$ mod $N$ such that
 
 $$\chi_1 \chi_2 = \varepsilon \qquad \text{and} \qquad a_p = \chi_1(p) + \chi_2(p) \quad \text{for every prime } p \nmid N.$$
 
