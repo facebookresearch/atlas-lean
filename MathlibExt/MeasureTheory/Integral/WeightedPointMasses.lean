@@ -34,7 +34,7 @@ $w_i\in[0,\infty]$. If $f:X\to[0,\infty]$ is measurable and $\mu=\sum_{i\in I}w_
 then $\int f\,d\mu=\sum_{i\in I} w_i f(a_i)$. The sum of nonnegative terms is the supremum of
 its finite subsums, and zero times infinity is zero.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_weighted_point_masses_of_measurable (a : ι → X) (w : ι → ℝ≥0∞)
     {f : X → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ x, f x ∂(Measure.sum (fun i ↦ w i • Measure.dirac (a i))) = ∑' i, w i * f (a i) := by
@@ -46,7 +46,7 @@ and function $f:X\to[0,\infty]$, its lower Lebesgue integral with respect to
 $\sum_{i\in I} w_i\delta_{a_i}$ equals $\sum_{i\in I}w_i f(a_i)$, without a measurability
 assumption on $f$. Both sides use the convention $0\cdot\infty=\infty\cdot0=0$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_weighted_point_masses [MeasurableSingletonClass X] (a : ι → X) (w : ι → ℝ≥0∞)
     (f : X → ℝ≥0∞) :
     ∫⁻ x, f x ∂(Measure.sum (fun i ↦ w i • Measure.dirac (a i))) = ∑' i, w i * f (a i) := by
@@ -58,7 +58,7 @@ measure $\mu$ satisfies $\mu(E)=\sum_{x\in E}w(x)$ for every $E\subseteq X$. The
 $\int_X f\,d\mu=\sum_{x\in X}w(x)f(x)$. Both sums use the supremum of finite subsums, with
 zero times infinity equal to zero.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_weighted_counting_of_apply [DiscreteMeasurableSpace X] (w f : X → ℝ≥0∞)
     (μ : Measure X) (hμ : ∀ E : Set X, μ E = ∑' x : E, w x) :
     ∫⁻ x, f x ∂μ = ∑' x, w x * f x := by
@@ -90,7 +90,7 @@ Let singletons in a measurable space $X$ be measurable and let $w:X\to[0,\infty]
 $\sum_{x\in X}w(x)\delta_x$ can be expressed as a countable sum of finite measures exactly
 when $\{x:w(x)>0\}$ is countable. Individual weights may be infinite.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem sFinite_weighted_counting_iff [MeasurableSingletonClass X] (w : X → ℝ≥0∞) :
     SFinite (Measure.sum (fun x ↦ w x • Measure.dirac x)) ↔ (support w).Countable := by
   constructor
@@ -110,7 +110,7 @@ On a measurable space $X$ with measurable singletons, give each $x$ a weight
 $w(x)\in[0,\infty]$. Then $\sum_{x\in X} w(x)\delta_x$ is σ-finite exactly when only
 countably many points have nonzero weight and no point has infinite weight.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem sigmaFinite_weighted_counting_iff [MeasurableSingletonClass X] (w : X → ℝ≥0∞) :
     SigmaFinite (Measure.sum (fun x ↦ w x • Measure.dirac x)) ↔
       (support w).Countable ∧ ∀ x, w x ≠ ∞ := by
