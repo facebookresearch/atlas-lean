@@ -23,8 +23,8 @@ an unknown nonnegative between-study variance `τ²`, so that `x i` is modelled 
 alternative. Its statistic is minus twice the logarithm of the resulting likelihood ratio
 (`hanEskinStatistic`), the alternative being maximized over the closed half-plane
 `hanEskinParams`, so that a maximizer on the boundary `τ² = 0` counts. `hardyThompsonUpdate` is
-the iteration that computes a maximizing pair, truncated at zero so that its iterates stay in
-that half-plane.
+the source's Hardy–Thompson update of the between-study variance, truncated at zero so that its
+values stay in that half-plane; at a maximizing pair, `τ²` is a fixed point of it.
 
 ## References
 
@@ -48,49 +48,89 @@ open WantedExt.Biology.FixedEffectsMetaAnalysisWanted
 open WantedExt.Probability.Statistics.DerSimonianLairdWanted
 
 /-- The Han–Eskin parameter set: an unrestricted mean `p.1` and a nonnegative between-study
-variance `p.2`. -/
+variance `p.2`.
+
+Source: B. Han and E. Eskin, "Random-effects model aimed at discovering associations in
+meta-analysis of genome-wide association studies", Am. J. Hum. Genet. 88 (2011), 586–598,
+Material and Methods, "New RE Approach", https://doi.org/10.1016/j.ajhg.2011.04.014. -/
 def hanEskinParams : Set (ℝ × ℝ) := {p | 0 ≤ p.2}
 
 /-- The Gaussian likelihood of study estimates `x` with sampling variances `v` at a parameter
 pair `p = (μ, τ²)`: the product over studies of the `N(μ, v i + τ²)` densities at `x i`, which
-is `gaussianLikelihood v τ² x μ`. -/
+is `gaussianLikelihood v τ² x μ`.
+
+Source: B. Han and E. Eskin, "Random-effects model aimed at discovering associations in
+meta-analysis of genome-wide association studies", Am. J. Hum. Genet. 88 (2011), 586–598,
+Material and Methods, "New RE Approach", https://doi.org/10.1016/j.ajhg.2011.04.014. -/
 noncomputable def hanEskinLikelihood {k : ℕ} (v : Fin k → ℝ) (x : Fin k → ℝ) (p : ℝ × ℝ) : ℝ :=
   gaussianLikelihood v p.2 x p.1
 
-/-- The likelihood maximized over the Han–Eskin parameter set. -/
+/-- The likelihood maximized over the Han–Eskin parameter set.
+
+Source: B. Han and E. Eskin, "Random-effects model aimed at discovering associations in
+meta-analysis of genome-wide association studies", Am. J. Hum. Genet. 88 (2011), 586–598,
+Material and Methods, "New RE Approach", https://doi.org/10.1016/j.ajhg.2011.04.014. -/
 noncomputable def hanEskinMaxLikelihood {k : ℕ} (v : Fin k → ℝ) (x : Fin k → ℝ) : ℝ :=
   sSup (hanEskinLikelihood v x '' hanEskinParams)
 
 /-- The Han–Eskin likelihood ratio `λ`: the likelihood at `μ = 0`, `τ² = 0` over the likelihood
-maximized over the parameter set. -/
+maximized over the parameter set.
+
+Source: B. Han and E. Eskin, "Random-effects model aimed at discovering associations in
+meta-analysis of genome-wide association studies", Am. J. Hum. Genet. 88 (2011), 586–598,
+Material and Methods, "New RE Approach", https://doi.org/10.1016/j.ajhg.2011.04.014. -/
 noncomputable def hanEskinLikelihoodRatio {k : ℕ} (v : Fin k → ℝ) (x : Fin k → ℝ) : ℝ :=
   hanEskinLikelihood v x (0, 0) / hanEskinMaxLikelihood v x
 
 /-- The Han–Eskin statistic, minus twice the logarithm of the likelihood ratio, written
-`S_New` by the source. -/
+`S_New` by the source.
+
+Source: B. Han and E. Eskin, "Random-effects model aimed at discovering associations in
+meta-analysis of genome-wide association studies", Am. J. Hum. Genet. 88 (2011), 586–598,
+Material and Methods, "New RE Approach", Equation (6),
+https://doi.org/10.1016/j.ajhg.2011.04.014. -/
 noncomputable def hanEskinStatistic {k : ℕ} (v : Fin k → ℝ) (x : Fin k → ℝ) : ℝ :=
   -2 * Real.log (hanEskinLikelihoodRatio v x)
 
 /-- The source's displayed expression for its statistic at an estimate pair `(m, τsq)`:
-`∑ i, log (v i / (v i + τsq)) + ∑ i, x i ^ 2 / v i - ∑ i, (x i - m) ^ 2 / (v i + τsq)`. -/
+`∑ i, log (v i / (v i + τsq)) + ∑ i, x i ^ 2 / v i - ∑ i, (x i - m) ^ 2 / (v i + τsq)`.
+
+Source: B. Han and E. Eskin, "Random-effects model aimed at discovering associations in
+meta-analysis of genome-wide association studies", Am. J. Hum. Genet. 88 (2011), 586–598,
+Material and Methods, "New RE Approach", Equation (6),
+https://doi.org/10.1016/j.ajhg.2011.04.014. -/
 noncomputable def hanEskinFormula {k : ℕ} (v : Fin k → ℝ) (x : Fin k → ℝ) (m τsq : ℝ) : ℝ :=
   (∑ i, Real.log (v i / (v i + τsq))) + (∑ i, x i ^ 2 / v i)
     - ∑ i, (x i - m) ^ 2 / (v i + τsq)
 
 /-- The Hardy–Thompson update of the between-study variance from the iterate `τsq`, before
 truncation: the average of `(x i - m) ^ 2 - v i` weighted by `(v i + τsq)⁻²`, where
-`m = pooledEstimate v τsq x` is the updated mean. -/
+`m = pooledEstimate v τsq x` is the updated mean.
+
+Source: B. Han and E. Eskin, "Random-effects model aimed at discovering associations in
+meta-analysis of genome-wide association studies", Am. J. Hum. Genet. 88 (2011), 586–598,
+Material and Methods, "New RE Approach", the update displayed before Equation (6),
+https://doi.org/10.1016/j.ajhg.2011.04.014. -/
 noncomputable def hardyThompsonRaw {k : ℕ} (v : Fin k → ℝ) (x : Fin k → ℝ) (τsq : ℝ) : ℝ :=
   (∑ i, ((x i - pooledEstimate v τsq x) ^ 2 - v i) / (v i + τsq) ^ 2) /
     ∑ i, ((v i + τsq) ^ 2)⁻¹
 
-/-- The Hardy–Thompson update truncated at zero, which keeps the iterate in the parameter
-set. -/
+/-- The Hardy–Thompson update truncated at zero, which keeps its values in the parameter set.
+
+Source: B. Han and E. Eskin, "Random-effects model aimed at discovering associations in
+meta-analysis of genome-wide association studies", Am. J. Hum. Genet. 88 (2011), 586–598,
+Material and Methods, "New RE Approach", which displays this update without the truncation at
+zero; the truncation is introduced here. https://doi.org/10.1016/j.ajhg.2011.04.014 -/
 noncomputable def hardyThompsonUpdate {k : ℕ} (v : Fin k → ℝ) (x : Fin k → ℝ) (τsq : ℝ) : ℝ :=
   max 0 (hardyThompsonRaw v x τsq)
 
 /-- The upper-tail probability at `t` of the equal mixture of `χ²₁` and `χ²₂`, that is
-`(P(χ²₁ > t) + P(χ²₂ > t)) / 2`. -/
+`(P(χ²₁ > t) + P(χ²₂ > t)) / 2`.
+
+Source: B. Han and E. Eskin, "Random-effects model aimed at discovering associations in
+meta-analysis of genome-wide association studies", Am. J. Hum. Genet. 88 (2011), 586–598,
+Material and Methods, "New RE Approach", the paragraph after Equation (6),
+https://doi.org/10.1016/j.ajhg.2011.04.014. -/
 noncomputable def chiSquareMixtureSurvival (t : ℝ) : ℝ :=
   ((chiSquareSurvival 1 t).toReal + (chiSquareSurvival 2 t).toReal) / 2
 
@@ -115,14 +155,18 @@ Conclusions:
 * the truncation is needed: with every sampling variance `1` and every estimate equal to one
   value `c`, the untruncated update returns `-1` from every nonnegative iterate, outside the
   parameter set, while `(c, 0)` maximizes the likelihood;
-* asymptotic null law: for independent measurable null estimates `X i` with law
-  `N(0, V i)` whose variances lie in `[lo, hi]` with `lo > 0`, the upper-tail probability of the
-  statistic of the first `n` studies converges, at every threshold, to that of the equal mixture
-  of `χ²₁` and `χ²₂`. The mixture has no atom, so this is convergence in distribution. Under the
-  null `μ` is unrestricted while `τ²` sits on the boundary of its range, the nonstandard
+* asymptotic null law: for independent null estimates `X i` with law `N(0, V i)` whose
+  variances lie in `[lo, hi]` with `lo > 0`, the upper-tail probability of the statistic of the
+  first `n` studies converges, at every threshold, to that of the equal mixture of `χ²₁` and
+  `χ²₂`, the limit law being given by its upper-tail probabilities. Under the null, `μ = 0` is
+  an interior point of `ℝ` while `τ² = 0` is the boundary point of `[0, ∞)`, the nonstandard
   situation of Self and Liang (1987); the uniform bounds on the sampling variances stand for
   that theory's regularity conditions, which the source's appeal to it leaves implicit.
-  Measurability of the study estimates makes the tail events measurable.
+
+The source does not prove the first conclusion, the fixed-point property of the second, or the
+fourth: the update it displays carries no truncation at zero. It asserts the limit law of the
+fifth by appeal to Self and Liang (1987), without proof and without conditions on the sampling
+variances.
 
 Not asserted: that the Hardy–Thompson iteration converges to a maximizer, from the
 DerSimonian–Laird starting value or any other, which is a claim about an algorithm's
@@ -149,7 +193,6 @@ public theorem_wanted hanEskin_randomEffects (k : ℕ) (hk : 0 < k) (v : Fin k �
       IsMaxOn (hanEskinLikelihood v x) hanEskinParams (c, 0)) ∧
     (∀ (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
       (V : ℕ → ℝ) (X : ℕ → Ω → ℝ) (lo hi : ℝ), 0 < lo → (∀ i, V i ∈ Set.Icc lo hi) →
-      (∀ i, Measurable (X i)) →
       (∀ i, HasLaw (X i) (gaussianReal 0 (Real.toNNReal (V i))) P) → iIndepFun X P →
       ∀ t : ℝ,
         Tendsto (fun n : ℕ => P.real
