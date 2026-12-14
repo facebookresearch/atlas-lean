@@ -46,6 +46,7 @@
 - [Precision For](precision-for.md)
 - [Exists cover choice](exists-cover-choice.md)
 - [Rectangle-DAGs (dag-like communication protocols)](rectangle-dag.md)
+- [Size of a rectangle-DAG](size-of-a-rectangle-dag.md)
 - [Exists reachable sink](exists-reachable-sink.md)
 - [Total](total.md)
 - [Exists protocol](exists-protocol.md)

@@ -17,6 +17,7 @@ Simulate a rectangle-DAG by a resolution refutation of $F$ in which each node's 
 - [Resolution refutation](../../../Logic/propositional-logic/resolution-size-and-width/is-resolution-refutation.md)
 - [Composed functions, gadgets and lifting theorems](composed-function-lifting.md)
 - [Rectangle-DAGs (dag-like communication protocols)](rectangle-dag.md)
+- [Size of a rectangle-DAG](size-of-a-rectangle-dag.md)
 
 ## Proof depends on
 
