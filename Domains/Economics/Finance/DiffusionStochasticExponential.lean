@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.ItoIntegral
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Probability.BrownianMotion.Basic
+public import Mathlib.Probability.Process.Adapted
 public import Mathlib.Probability.Process.Stopping
 public import Mathlib.Topology.Instances.EReal.Lemmas
 
@@ -27,9 +28,9 @@ terms of the scale functions `s` and `s̃` of `Y` and of the auxiliary diffusion
 
 This file defines these objects. The deterministic part (the Engelbert–Schmidt conditions,
 `ρ`, `ρ̃`, `s`, `s̃`, their values at the endpoints and good and bad endpoints) is stated exactly.
-For the stochastic part, Brownian motion for a filtration is spelled out by hypotheses, as for
-`ProbabilityTheory.itoIntegral`, and stochastic integrals before the exit time are localized
-versions of `ProbabilityTheory.itoIntegral`.
+For the stochastic part, Brownian motion for a filtration is spelled out by hypotheses (fields of
+`IsDiffusionSolution`), as for `ProbabilityTheory.itoIntegral`, and stochastic integrals before
+the exit time are localized versions of `ProbabilityTheory.itoIntegral`.
 
 Integrals that are only meaningful under integrability hypotheses are never used to define a
 value where those hypotheses may fail: integrability is required as a `Prop`
@@ -187,18 +188,10 @@ def IsBadLeft (l r : EReal) (μ σ b : ℝ → ℝ) (c : ℝ) : Prop :=
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
-/-- **Brownian motion for a filtration.** `W` is a real Brownian motion under `P` that is adapted
-to `F` and whose increments `W t - W s`, `s ≤ t`, are independent of `F s`; these are the
-hypotheses under which `ProbabilityTheory.itoIntegral` is studied.
-
-Source: [A. Mijatović and M. Urusov, *On the martingale property of certain local martingales*
-(§2, "W is an (F_t)-Brownian motion")][mijatovic2010martingale]. -/
-def IsBrownianFor (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ) : Prop :=
-  IsBrownianReal W P ∧ Adapted F W ∧ ∀ s t : ℝ≥0, s ≤ t →
-    Indep (MeasurableSpace.comap (fun ω => W t ω - W s ω) inferInstance) (F s) P
-
 /-- The integrand `H` stopped at the random time `τ`: equal to `H u` for `u ≤ τ` and to `0`
-afterwards. -/
+afterwards.
+
+Source: derived here, for the localization in `IsItoIntegralBefore`. -/
 noncomputable def stoppedIntegrand (H : ℝ≥0 → Ω → ℝ) (τ : Ω → WithTop ℝ≥0) : ℝ≥0 → Ω → ℝ :=
   fun u ω => if (u : WithTop ℝ≥0) ≤ τ ω then H u ω else 0
 
@@ -206,7 +199,8 @@ noncomputable def stoppedIntegrand (H : ℝ≥0 → Ω → ℝ) (τ : Ω → Wit
 there are stopping times `τ_n`, almost surely nondecreasing, with `τ_n → ζ` and `τ_n < ζ` (unless
 `ζ = 0`), such that for every `n` and `t` the stopped integrand `H 1_{u ≤ τ_n}` is Itô-approximable
 on `[0, t]` and `M (t ∧ τ_n)` is almost surely its Itô integral `ProbabilityTheory.itoIntegral` at
-time `t`. Nothing is required of `M` at or after `ζ`.
+time `t`. Nothing is required of `M` after `ζ`, nor at `ζ` when `ζ > 0`; when `ζ = 0` the condition
+constrains `M_0`.
 
 Mathlib's `ProbabilityTheory.Locally` localizes with stopping times that tend to `∞`, which is not
 possible before a finite exit time, so the localization here stops strictly before `ζ`.
@@ -234,8 +228,10 @@ noncomputable def exitTime (l r : EReal) (Y : ℝ≥0 → Ω → EReal) (ω : Ω
 /-- **Diffusion that possibly exits its state space.** On a filtered probability space with a
 Brownian motion `W`, an `EReal`-valued process `Y` is a solution of
 `dY_t = μ(Y_t) dt + σ(Y_t) dW_t`, `Y_0 = x₀`, on `J = (l, r)`, absorbed after its exit time `ζ`,
-if: `Y` is adapted and has continuous paths in `EReal`, `Y_0 = x₀`; after `ζ` the path stays at
-`Y_ζ`, the endpoint of `J` where it exits; for `t < ζ`, almost surely, `μ(Y)` and `σ²(Y)` are
+if: `W` is a real Brownian motion under `P`, adapted to `F`, whose increments `W t - W s`
+(`s ≤ t`) are independent of `F s` (the hypotheses under which `ProbabilityTheory.itoIntegral` is
+studied); `Y` is adapted and has continuous paths in `EReal`, `Y_0 = x₀`; after `ζ` the path stays
+at `Y_ζ`, the endpoint of `J` where it exits; for `t < ζ`, almost surely, `μ(Y)` and `σ²(Y)` are
 integrable on `[0, t]` and `Y_t = x₀ + ∫_0^t μ(Y_u) du + ∫_0^t σ(Y_u) dW_u`, the stochastic
 integral being an Itô integral before `ζ`.
 
@@ -248,7 +244,10 @@ Source: [A. Mijatović and M. Urusov, *On the martingale property of certain loc
 (§2, SDE (4), the exit time ζ and the absorption convention)][mijatovic2010martingale]. -/
 structure IsDiffusionSolution (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ)
     (l r : EReal) (μ σ : ℝ → ℝ) (x₀ : ℝ) (Y : ℝ≥0 → Ω → EReal) : Prop where
-  brownian : IsBrownianFor P F W
+  brownian : IsBrownianReal W P
+  brownian_adapted : Adapted F W
+  brownian_indep : ∀ s t : ℝ≥0, s ≤ t →
+    Indep (MeasurableSpace.comap (fun ω => W t ω - W s ω) inferInstance) (F s) P
   adapted : ∀ t, Measurable[F t] (Y t)
   continuous : ∀ ω, Continuous fun t => Y t ω
   start : ∀ ω, Y 0 ω = x₀
@@ -273,27 +272,34 @@ def IsAuxiliaryDiffusion (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (W : ℝ�
   IsDiffusionSolution P F W l r (fun x => μ x + b x * σ x) σ x₀ Y
 
 /-- **Exit at the right endpoint.** `Y` exits `J` at `r` if, with positive probability, `ζ` is
-finite and `Y_t → r` as `t ↑ ζ`.
+finite and `Y_t → r` as `t ↑ ζ`. The exit time is required to be positive, since `t ↑ 0` is
+impossible in `ℝ≥0`; this matters only for `x₀ ∉ J`.
 
 Source: [A. Mijatović and M. Urusov, *On the martingale property of certain local martingales*
 (§2, "Y exits (the state space J) at r")][mijatovic2010martingale]. -/
 def ExitsAtRight (P : Measure Ω) (l r : EReal) (Y : ℝ≥0 → Ω → EReal) : Prop :=
-  0 < P {ω | ∃ s : ℝ≥0, exitTime l r Y ω = s ∧ Tendsto (fun t => Y t ω) (𝓝[<] s) (𝓝 r)}
+  0 < P {ω | ∃ s : ℝ≥0, 0 < s ∧ exitTime l r Y ω = s ∧ Tendsto (fun t => Y t ω) (𝓝[<] s) (𝓝 r)}
 
 /-- **Exit at the left endpoint.** `Y` exits `J` at `l` if, with positive probability, `ζ` is
-finite and `Y_t → l` as `t ↑ ζ`.
+finite and `Y_t → l` as `t ↑ ζ`. The exit time is required to be positive, as for
+`ExitsAtRight`.
 
 Source: [A. Mijatović and M. Urusov, *On the martingale property of certain local martingales*
 (§2, "Y exits (the state space J) at l")][mijatovic2010martingale]. -/
 def ExitsAtLeft (P : Measure Ω) (l r : EReal) (Y : ℝ≥0 → Ω → EReal) : Prop :=
-  0 < P {ω | ∃ s : ℝ≥0, exitTime l r Y ω = s ∧ Tendsto (fun t => Y t ω) (𝓝[<] s) (𝓝 l)}
+  0 < P {ω | ∃ s : ℝ≥0, 0 < s ∧ exitTime l r Y ω = s ∧ Tendsto (fun t => Y t ω) (𝓝[<] s) (𝓝 l)}
 
-/-- The integral `∫_0^t b²(Y_u) du ∈ [0, ∞]` along the path of `ω`. -/
+/-- The integral `∫_0^t b²(Y_u) du ∈ [0, ∞]` along the path of `ω`.
+
+Source: [A. Mijatović and M. Urusov, *On the martingale property of certain local martingales*
+(§2, the integrals of b²(Y) in (7) and (9))][mijatovic2010martingale]; taking it in [0, ∞] is the
+reading here. -/
 noncomputable def sqIntegral (b : ℝ → ℝ) (Y : ℝ≥0 → Ω → EReal) (ω : Ω) (t : ℝ≥0) : ℝ≥0∞ :=
   ∫⁻ u in Set.Ioc (0 : ℝ) t, ENNReal.ofReal (b (Y u.toNNReal ω).toReal ^ 2)
 
 /-- **Stochastic exponential of `∫ b(Y) dW`.** `Z` is the stochastic exponential
-`Z_t = exp (∫_0^{t∧ζ} b(Y_u) dW_u - ½ ∫_0^{t∧ζ} b²(Y_u) du)` if `Z` is adapted and there is an Itô
+`Z_t = exp (∫_0^{t∧ζ} b(Y_u) dW_u - ½ ∫_0^{t∧ζ} b²(Y_u) du)` if `Z` is progressively measurable
+(the source's `Z` is continuous and adapted) and there is an Itô
 integral `L` of `b(Y)` before the exit time `ζ` of `Y`, with continuous paths on `[0, ζ)`, such
 that almost surely:
 
@@ -309,7 +315,7 @@ Source: [A. Mijatović and M. Urusov, *On the martingale property of certain loc
 (§2, (7), the convention after it, and (9))][mijatovic2010martingale]. -/
 def IsStochasticExponential (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ)
     (l r : EReal) (b : ℝ → ℝ) (Y : ℝ≥0 → Ω → EReal) (Z : ℝ≥0 → Ω → ℝ) : Prop :=
-  Adapted F Z ∧ ∃ L : ℝ≥0 → Ω → ℝ,
+  IsProgressive F Z ∧ ∃ L : ℝ≥0 → Ω → ℝ,
     IsItoIntegralBefore P F W (fun u ω => b (Y u ω).toReal) (exitTime l r Y) L ∧
     (∀ ω, ContinuousOn (fun u => L u ω) {u | (u : WithTop ℝ≥0) < exitTime l r Y ω}) ∧
     ∀ᵐ ω ∂P, ∀ t : ℝ≥0,

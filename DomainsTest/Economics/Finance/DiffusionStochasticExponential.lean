@@ -93,4 +93,71 @@ example (c : ℝ) : IsGoodRight 0 1 (fun _ => 0) (fun _ => 1) (fun _ => 1) c := 
   intro y hy
   exact ⟨hy.1.le, (by exact_mod_cast hy.2 : y < 1).le⟩
 
+/-- With `b = 0` the auxiliary scale density and scale function are `ρ` and `s`. -/
+example (μ σ : ℝ → ℝ) (c x : ℝ) : scaleDensityTilde μ σ (fun _ => 0) c x = scaleDensity μ σ c x ∧
+    scaleTilde μ σ (fun _ => 0) c x = scale μ σ c x := by
+  have h : ∀ y, scaleDensityTilde μ σ (fun _ => 0) c y = scaleDensity μ σ c y := fun y => by
+    simp [scaleDensityTilde]
+  exact ⟨h x, by simp only [scaleTilde, scale, h]⟩
+
+/-- For `μ = 0`, `σ = 1` and `b = 1`, `ρ̃(x) = e^{-2(x - c)}`. -/
+example (c x : ℝ) : scaleDensityTilde (fun _ => 0) (fun _ => 1) (fun _ => 1) c x =
+    Real.exp (-(2 * (x - c))) := by
+  simp [scaleDensityTilde, scaleDensity_bm, intervalIntegral.integral_const]
+  ring_nf
+
+/-- For `μ = 0` and `σ = 1` on `J = (0, 1)`, `s(0) = -c`. -/
+theorem scaleAtLeft_unit (c : ℝ) :
+    scaleAtLeft 0 1 (fun _ => 0) (fun _ => 1) c = ((0 - c : ℝ) : EReal) := by
+  apply le_antisymm
+  · have ht : Filter.Tendsto (fun x : ℝ => ((x - c : ℝ) : EReal)) (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+        (nhds ((0 - c : ℝ) : EReal)) :=
+      (continuous_coe_real_ereal.tendsto _).comp
+        (((continuous_id.sub continuous_const).tendsto 0).mono_left nhdsWithin_le_nhds)
+    refine ge_of_tendsto ht ?_
+    filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with x hx
+    have hmem : x ∈ stateSpace 0 1 :=
+      ⟨by exact_mod_cast hx.1, by exact_mod_cast hx.2⟩
+    have hle := iInf₂_le (f := fun x (_ : x ∈ stateSpace 0 1) =>
+      ((scale (fun _ => 0) (fun _ => 1) c x : ℝ) : EReal)) x hmem
+    rwa [scale_bm] at hle
+  · refine le_iInf₂ fun x hx => ?_
+    simp only [stateSpace, Set.mem_ofPred_eq] at hx
+    have hx0 : 0 < x := by exact_mod_cast hx.1
+    rw [scale_bm]
+    exact_mod_cast (by linarith : 0 - c ≤ x - c)
+
+/-- For `μ = 0`, `σ = 1` and `b = 1` on `J = (0, 1)`, the endpoint `0` is good. -/
+example (c : ℝ) : IsGoodLeft 0 1 (fun _ => 0) (fun _ => 1) (fun _ => 1) c := by
+  refine ⟨by rw [scaleAtLeft_unit]; exact EReal.bot_lt_coe _, 1 / 2,
+    ⟨by exact_mod_cast (by norm_num : (0 : ℝ) < 1 / 2),
+      by exact_mod_cast (by norm_num : (1 / 2 : ℝ) < 1)⟩, ?_⟩
+  rw [scaleAtLeft_unit]
+  simp only [EReal.toReal_coe, scale_bm, scaleDensity_bm]
+  refine (Continuous.integrableOn_Icc (a := 0) (b := 1 / 2) (by fun_prop)).mono_set ?_
+  intro y hy
+  exact ⟨(by exact_mod_cast hy.1 : (0 : ℝ) < y).le, hy.2.le⟩
+
+/-- A path that stays at a point of `J` never exits: its exit time is `∞`. -/
+example {Ω : Type*} (ω : Ω) :
+    exitTime 0 1 (fun (_ : NNReal) (_ : Ω) => ((1 / 2 : ℝ) : EReal)) ω = ⊤ := by
+  have h : ((1 / 2 : ℝ) : EReal) ∈ Set.Ioo (0 : EReal) 1 :=
+    ⟨by exact_mod_cast (by norm_num : (0 : ℝ) < 1 / 2),
+      by exact_mod_cast (by norm_num : (1 / 2 : ℝ) < 1)⟩
+  simp only [exitTime]
+  exact iInf_eq_top.2 fun i => iInf_eq_top.2 fun hi => absurd h hi
+
+/-- A path that starts outside `J` exits at time `0`. -/
+example {Ω : Type*} (ω : Ω) :
+    exitTime 0 1 (fun (_ : NNReal) (_ : Ω) => (2 : EReal)) ω = 0 := by
+  have h : (2 : EReal) ∉ Set.Ioo (0 : EReal) 1 := fun h => by
+    have := h.2
+    exact absurd (by exact_mod_cast this : (2 : ℝ) < 1) (by norm_num)
+  refine le_antisymm ((iInf₂_le (0 : NNReal) h).trans (by simp)) bot_le
+
+/-- With `b = 0` the integral of `b²(Y)` vanishes. -/
+example {Ω : Type*} (Y : NNReal → Ω → EReal) (ω : Ω) (t : NNReal) :
+    sqIntegral (fun _ => 0) Y ω t = 0 := by
+  simp [sqIntegral]
+
 end DomainsTest.Economics.Finance.DiffusionStochasticExponential
