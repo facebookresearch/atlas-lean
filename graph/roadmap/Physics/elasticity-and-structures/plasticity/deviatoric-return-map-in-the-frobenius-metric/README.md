@@ -6,10 +6,6 @@
 - [Plastic Strain Increment](plastic-strain-increment.md)
 - [Frobenius inner product as a double contraction](frobenius-inner-eq-sum-mul.md)
 
-## B. Return map
-
-- [Deviatoric return](deviatoric-return.md)
-
 ## C. Stability and energy characterization
 
 - [Firm nonexpansiveness of the deviatoric return map](deviatoric-return-firmly-nonexpansive.md)
