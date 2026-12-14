@@ -248,9 +248,10 @@ $[0, \infty]$.
 
 Source: introduced here, for the non-interactive private minimax risk that
 [J. C. Duchi, M. I. Jordan and M. J. Wainwright, *Minimax optimal procedures for locally private
-estimation* (§4.2.1, Corollary 4; §2.2, (4))][duchi2017minimax] bound, for channels in which
-each $Z_i$ depends only on $X_i$, $\alpha > 0$, a semimetric $\rho$, a nondecreasing $\Phi$ with
-$\Phi(0) = 0$ and one output space for all respondents. -/
+estimation* (§4.2.1, Corollary 4; §2.3, Definition 2; §2.2, (4))][duchi2017minimax] bound, read
+as their $\alpha$-private minimax risk of Definition 2, stated for $\alpha > 0$, a semimetric
+$\rho$, a nondecreasing $\Phi$ with $\Phi(0) = 0$ and one output space for all respondents, over
+the channels in which each $Z_i$ depends only on $X_i$, as in (4). -/
 noncomputable def nonInteractiveLDPMinimaxRisk {Θ : Type w} [MeasurableSpace Θ]
     (𝔓 : Set (ProbabilityMeasure 𝒳)) (θ : 𝔓 → Θ) (ρ : Θ → Θ → ℝ≥0) (Φ : ℝ≥0 → ℝ≥0) (n : ℕ)
     (ε : ℝ) : ℝ≥0∞ :=
