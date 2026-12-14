@@ -123,32 +123,41 @@ private theorem eq_zero_of_lt_of_isMin {pbar h w : Fin N → ℝ} (hpbar : ∀ i
 
 variable [TopologicalSpace E] [MeasurableSpace Θ]
 
-/-- **An optimal single contract pays only at an extreme likelihood ratio.** In a model `M` of
-screening with moral hazard under limited liability, let `μ` be a probability measure on the
-types, let the output probabilities be bounded away from zero, $p^\theta_{e,i} \ge \underline p$
-for some $\underline p > 0$ and all types, efforts and outputs, and let the probabilities be
-multiplicatively separable with direction `h` and function `I`:
-$p^\theta_{e,i} - p^\theta_{\tilde e,i} = [I(\tilde e, \theta) - I(e, \theta)]\, h_i$.
-Let `m` be a mechanism that offers the single contract `w` (`Mechanism.OffersSingleContract`),
-with efforts $e(\theta)$, such that $\theta \mapsto p^\theta_{e(\theta),i}$ is measurable for each
-output `i`, and that maximizes the principal's expected profit
-$\int_\Theta u^\theta_{e(\theta)}(w^\theta)\, d\mu(\theta)$ (`principalPayoff`) among all
+/-- **An optimal single contract pays only at an extreme likelihood ratio.** Consider a model $M$
+of screening with moral hazard under limited liability: a set $\Theta$ of types, efforts $e$, and
+outputs $x_1 < \dots < x_N$, which a type-$\theta$ agent who exerts effort $e$ produces with the
+probabilities $p^\theta_{e,i}$, at the cost $c^\theta_e$. A contract $w$ pays $w_i$ on output
+$x_i$; the agent's payoff is $v^\theta_e(w) = \sum_i p^\theta_{e,i} w_i - c^\theta_e$
+(`agentPayoff`) and the principal's is $u^\theta_e(w) = \sum_i p^\theta_{e,i} (x_i - w_i)$
+(`principalPayoff`). A mechanism assigns to each type a contract with nonnegative payments and an
+effort, such that no type gains by reporting another type or exerting another effort. Let $\mu$ be
+a probability measure on $\Theta$, let $p^\theta_{e,i} \ge \underline p$ for some
+$\underline p > 0$ and all types $\theta$, efforts $e$ and outputs $i$, and let the probabilities
+be multiplicatively separable with direction $h$ and function $I$:
+$p^\theta_{e,i} - p^\theta_{\tilde e,i} = [I(\tilde e, \theta) - I(e, \theta)]\, h_i$ for all
+efforts $e$, $\tilde e$, types $\theta$ and outputs $i$.
+
+Let $m$ be a mechanism that offers the single contract $w$ to every type
+(`Mechanism.OffersSingleContract`), with efforts $e(\theta)$, such that
+$\theta \mapsto p^\theta_{e(\theta),i}$ is measurable for each output $i$, and that maximizes the
+principal's expected profit $\int_\Theta u^\theta_{e(\theta)}(w^\theta)\, d\mu(\theta)$ among all
 mechanisms whose expected profit is integrable. Write
 $\bar p_i = \int_\Theta p^\theta_{e(\theta),i}\, d\mu(\theta)$. Then either $w_i = 0$ for every
-`i` outside $\arg\max_j h_j / \bar p_j$, or $w_i = 0$ for every `i` outside
+output $i$ outside $\arg\max_j h_j / \bar p_j$, or $w_i = 0$ for every output $i$ outside
 $\arg\min_j h_j / \bar p_j$.
 
-Here `i` lies outside $\arg\max_j h_j / \bar p_j$ when $h_i / \bar p_i < h_j / \bar p_j$ for some
-`j`, and outside $\arg\min_j h_j / \bar p_j$ when $h_j / \bar p_j < h_i / \bar p_i$ for some `j`.
+Here $i$ lies outside $\arg\max_j h_j / \bar p_j$ when $h_i / \bar p_i < h_j / \bar p_j$ for some
+$j$, and outside $\arg\min_j h_j / \bar p_j$ when $h_j / \bar p_j < h_i / \bar p_i$ for some $j$.
 
-Source's version: Gottlieb and Moreira state the proposition for an optimal contract under their
-Assumption 1, with types in a topological space carrying a Borel probability measure and
-probabilities and costs continuous in the effort and the type; here the types form any
-measurable space, the continuity in the type is not assumed, and the efforts and the
-measurability of $\theta \mapsto p^\theta_{e(\theta),i}$ are those of the mechanism. Their optimal
-mechanisms maximize the expected profit (1) among
-mechanisms satisfying (IC), (IR) and (LL); here the comparison is with every mechanism whose
-expected profit is integrable.
+Source's version: Gottlieb and Moreira state the proposition for an optimal contract $w^*$, the
+single contract of an optimal mechanism, and an optimal effort $e(\theta)$ of each type under
+$w^*$, under their Assumption 1 (types in a topological space with a probability measure on its
+Borel sets, probabilities and costs continuous in the effort and the type, and probabilities
+bounded below by some $\underline p > 0$), with a compact metric space of efforts, and with
+mechanisms that are Borel-measurable and satisfy (IC), (IR) and (LL). Here the types form any
+measurable space, the continuity in the type is not assumed, the efforts are those of the
+mechanism, with $\theta \mapsto p^\theta_{e(\theta),i}$ assumed measurable, and the comparison is
+with every mechanism, measurable or not, whose expected profit is integrable.
 
 Source: [D. Gottlieb and H. Moreira, *Simple contracts with adverse selection and moral hazard*
 (Section 2, Assumption 1 and (1); Section 2.1, Proposition 1; Appendix A, the proof of
@@ -199,18 +208,8 @@ theorem optimal_single_contract_pays_at_extreme_likelihood_ratio (M : Model Θ E
   have hmin : ∀ v : Fin N → ℝ, (∀ i, 0 ≤ v i) → ∑ i, h i * v i = ∑ i, h i * w i →
       ∑ i, pbar i * w i ≤ ∑ i, pbar i * v i := by
     intro v hv hK
-    have key (θ : Θ) (e' : E) (u : Fin N → ℝ) :
-        M.agentPayoff θ e' u - M.agentPayoff θ (m.effort θ) u =
-          (I (m.effort θ) θ - I e' θ) * ∑ i, h i * u i -
-            (M.cost θ e' - M.cost θ (m.effort θ)) := by
-      have hs : ∑ i, M.prob θ e' i * u i - ∑ i, M.prob θ (m.effort θ) i * u i =
-          (I (m.effort θ) θ - I e' θ) * ∑ i, h i * u i := by
-        rw [← sum_sub_distrib, mul_sum]
-        refine sum_congr rfl fun i _ => ?_
-        rw [← sub_mul, hMS]
-        ring
-      simp only [Model.agentPayoff]
-      linarith
+    have key (θ : Θ) (e' : E) (u : Fin N → ℝ) :=
+      M.agentPayoff_sub_agentPayoff hMS θ e' (m.effort θ) u
     let m' : Mechanism M :=
       { contract := fun _ => v
         effort := m.effort
