@@ -44,7 +44,7 @@ Supply the small-quotient and characteristic-subgroup steps used in Cases 1 and 
 - The non-supersoluble order-$24$ list $\mathrm{SL}(2,3)$, [$S_4$](../../automorphisms/automorphism-groups/symmetric-group.md), [$C_2\times A_4$](../../group-basics/products-and-standard-examples/direct-product-of-groups.md), with printed order sums $99$, $67$, $87$, respectively.
 - The non-supersoluble order-$36$ list $(C_2\times C_2):C_9$, $(C_3\times C_3):C_4$, $C_3\times A_4$, with printed order sums $265$, $115$, $121$, respectively. Specify the [semidirect-product](../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md) actions.
 
-The printed case split reduces to $\pi(G)\subseteq\{2,3,5,7\}$ with at least two primes but omits $\pi(G)=\{3,5,7\}$. Resolve this coverage gap; the five listed cases do not supply its argument.
+The printed case split reduces to $\pi(G)\subseteq\{2,3,5,7\}$ with at least two primes but omits $\pi(G)=\{3,5,7\}$. Prove the case $\pi(G)=\{3,5,7\}$.
 
 ## Sources
 
