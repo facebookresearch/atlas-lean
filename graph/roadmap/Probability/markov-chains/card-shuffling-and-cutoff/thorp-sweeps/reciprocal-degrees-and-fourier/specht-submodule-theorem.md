@@ -12,8 +12,9 @@ Consequently $S^\lambda$ is an irreducible complex representation of $S_n$.
 
 ## Depends on
 
-- [Tabloid Space](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/tabloid-space.md)
-- [Specht](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht.md)
+- [Tabloid Representation](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/tabloid-representation.md)
+- [Specht Subrepresentation](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht-subrepresentation.md)
+- [Relabel](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/relabel.md)
 
 ## Proof depends on
 
@@ -21,4 +22,4 @@ None.
 
 ## Sources
 
-- B. E. Sagan, *The Symmetric Group*, 2nd ed., Springer (2001), the Submodule Theorem in §2.4 and its irreducibility consequence (pp. 64–66), https://doi.org/10.1007/978-1-4757-6804-6.
+- B. E. Sagan, *The Symmetric Group: Representations, Combinatorial Algorithms, and Symmetric Functions*, 2nd ed., Graduate Texts in Mathematics 203, Springer (2001), Theorem 2.4.4 (Submodule Theorem) and its irreducibility consequence (p. 65), https://doi.org/10.1007/978-1-4757-6804-6.

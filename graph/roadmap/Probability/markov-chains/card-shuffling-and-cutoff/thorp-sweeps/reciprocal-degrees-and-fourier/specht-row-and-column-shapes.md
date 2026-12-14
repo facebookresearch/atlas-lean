@@ -14,4 +14,4 @@ None.
 
 ## Sources
 
-- B. E. Sagan, *The Symmetric Group*, 2nd ed., Springer (2001), Examples 2.3.6–2.3.7 (pp. 62–63), https://doi.org/10.1007/978-1-4757-6804-6.
+- B. E. Sagan, *The Symmetric Group: Representations, Combinatorial Algorithms, and Symmetric Functions*, 2nd ed., Graduate Texts in Mathematics 203, Springer (2001), Examples 2.3.6–2.3.7 (pp. 62–63), https://doi.org/10.1007/978-1-4757-6804-6.

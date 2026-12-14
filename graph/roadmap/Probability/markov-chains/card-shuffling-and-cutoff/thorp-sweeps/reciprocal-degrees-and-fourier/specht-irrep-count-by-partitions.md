@@ -14,4 +14,4 @@ For $n\ge1$, the number of isomorphism classes of irreducible complex representa
 
 ## Sources
 
-- B. E. Sagan, *The Symmetric Group*, 2nd ed., Springer (2001), the character-theoretic count used to finish the proof of Theorem 2.4.6 (p. 66), https://doi.org/10.1007/978-1-4757-6804-6.
+- B. E. Sagan, *The Symmetric Group: Representations, Combinatorial Algorithms, and Symmetric Functions*, 2nd ed., Graduate Texts in Mathematics 203, Springer (2001), §1.1 (pp. 2–3) for the cycle-type classification of conjugacy classes and Proposition 1.10.1(3) (pp. 40–41) for the number of irreducibles, https://doi.org/10.1007/978-1-4757-6804-6.

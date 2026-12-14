@@ -8,8 +8,9 @@ then $\lambda$ dominates $\mu$.
 
 ## Depends on
 
-- [Tabloid Space](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/tabloid-space.md)
-- [Specht](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht.md)
+- [Tabloid Representation](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/tabloid-representation.md)
+- [Specht Representation](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht-representation.md)
+- [Relabel](../../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/relabel.md)
 - [Dominance order on partitions](../../../../../Combinatorics/integer-partitions/young-diagrams-statistics/compositions-conjugate-partitions-and-dominance/dominates.md)
 
 ## Proof depends on
@@ -18,4 +19,4 @@ None.
 
 ## Sources
 
-- B. E. Sagan, *The Symmetric Group*, 2nd ed., Springer (2001), the dominance criterion used in the proof of Theorem 2.4.6 (p. 66), https://doi.org/10.1007/978-1-4757-6804-6.
+- B. E. Sagan, *The Symmetric Group: Representations, Combinatorial Algorithms, and Symmetric Functions*, 2nd ed., Graduate Texts in Mathematics 203, Springer (2001), Proposition 2.4.5 (pp. 65–66), https://doi.org/10.1007/978-1-4757-6804-6.
