@@ -38,14 +38,12 @@ where $\Delta$ ranges over the partition of $[0, 1]$ into intervals of length $\
 ## Expansion
 
 Decompose the Bourgain–Demeter–Guth proof into: (1) affine rescaling invariance of $\gamma_k$ on subintervals of $[0, 1]$, (2) multilinear Kakeya and Brascamp–Lieb inequalities for transversal $k$-tuples of arcs of $\gamma_k$, (3) induction on dimension $k$ handling narrow tuples via lower-degree moment curves, and (4) multiscale ball inflation closing at $p = k(k+1)$.
-The extension operator, its weight and norms, and the extension decoupling constant are recorded on separate pages. Lemma 7.3, Lemmas 8.1 and 8.2, the quantities $D_t$ and $A_p$, and Theorem 8.3 have separate pages with their unresolved inputs.
-
-The following source steps are required:
+Proof steps:
 
 - State the full [Brascamp–Lieb](../../../Combinatorics/extremal-set-theory/loomis-whitney-and-brascamp-lieb-inequalities/README.md) finiteness criterion of Section 6, Theorem 6.1, including the definitions of the subspaces $V_j$ and maps $\pi_j$. State Proposition 6.2 with its coefficient and plate-family conventions.
 - State the moment-curve multilinear inequalities and ball-inflation input of Section 6, Theorems 6.5 and 6.6, and every cited result used in their proofs. The separated family used in Sections 7 and 8 has $M_n=n!$ intervals.
 - Complete the proof dependencies of Lemma 7.3 and Lemmas 8.1 and 8.2, including the cited rescaling proof, weighted-to-local comparison, Fourier-support orthogonality, and mollification transfer. Resolve the interval conventions and the general-radius scale comparison in Lemma 8.2.
-- Define the multilinear constant $V_{p,n}(\delta,K)$ on its own page and state Section 7, Theorem 7.4, with its scale-range convention and the proof input compared there to Theorem 8.1 of [BD6].
+- Define the multilinear constant $V_{p,n}(\delta,K)$ and state Section 7, Theorem 7.4, with its scale-range convention and the proof input compared there to Theorem 8.1 of [BD6].
 - Complete the interval and cover conventions for $D_t$ and $A_p$, state the ball-inflation and remaining iteration steps needed by Theorem 8.3, and state its precise range of $p<n(n+1)$.
 - State Section 9, Theorem 9.1, and the steps that close the lower-dimensional induction and reach the critical exponent $p=n(n+1)$.
 
