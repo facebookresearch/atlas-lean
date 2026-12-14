@@ -106,7 +106,7 @@ def treatmentIndicator (M : IVModel Ω P dx dz₀) : Ω → ℝ :=
 /-- A pair `m = (m₀, m₁)` of real functions of `(u, x) ∈ ℝ × ℝ^dx` is the pair of marginal treatment
 response (MTR) functions of the model `M`: for `d ∈ {0, 1}`, `m_d` is jointly measurable and
 `m_d(U, X) = E[Y_d | U, X]` almost surely. The source defines `m_d(u, x) = E[Y_d | U = u, X = x]`;
-the condition here determines `m_d` up to a null set of `(u, x)`.
+this predicate asks that `m_d` be a jointly measurable version of that conditional expectation.
 
 Source: M. Mogstad, A. Santos and A. Torgovitsky, "Using instrumental variables for inference
 about policy relevant treatment parameters", Econometrica 86(5), 1589–1619 (2018), §2.1, (5),
@@ -117,6 +117,12 @@ def IsMTRPair (M : IVModel Ω P dx dz₀) (m : Bool → ℝ → (Fin dx → ℝ)
       condExp (MeasurableSpace.comap (fun a => (M.U a, M.X a)) inferInstance) P
         (M.potentialOutcome d)
 
+/-- The marginal treatment effect `m₁ - m₀` of a pair `m = (m₀, m₁)` of real functions of
+`(u, x) ∈ ℝ × ℝ^dx`, at `(u, x)`: `m₁(u, x) - m₀(u, x)`.
+
+Source: M. Mogstad, A. Santos and A. Torgovitsky, "Using instrumental variables for inference
+about policy relevant treatment parameters", Econometrica 86(5), 1589–1619 (2018), §2.1, p. 1593,
+https://doi.org/10.3982/ECTA15463. -/
 def marginalTreatmentEffect (m : Bool → ℝ → (Fin dx → ℝ) → ℝ) (u : ℝ) (x : Fin dx → ℝ) : ℝ :=
   m true u x - m false u x
 
@@ -135,6 +141,13 @@ def targetParameter (M : IVModel Ω P dx dz₀) (μ : Measure ℝ)
   (∫ a, (∫ u in Set.Icc (0 : ℝ) 1, m false u (M.X a) * ω false u (M.Z a) ∂μ) ∂P) +
     ∫ a, (∫ u in Set.Icc (0 : ℝ) 1, m true u (M.X a) * ω true u (M.Z a) ∂μ) ∂P
 
+/-- A real function `s` of the treatment (with `true` for `1`) and the covariates `z = (x, z₀)` is
+an IV-like specification of the model `M`: `s` is measurable and `E[s(D, Z)²] < ∞`. The source
+also requires `s` to be identified (or known), which this predicate does not express.
+
+Source: M. Mogstad, A. Santos and A. Torgovitsky, "Using instrumental variables for inference
+about policy relevant treatment parameters", Econometrica 86(5), 1589–1619 (2018), §2.3,
+Proposition 1, p. 1596, https://doi.org/10.3982/ECTA15463. -/
 def IsIVLikeSpecification (M : IVModel Ω P dx dz₀)
     (s : Bool × ((Fin dx → ℝ) × (Fin dz₀ → ℝ)) → ℝ) : Prop :=
   Measurable s ∧ MemLp (fun a => s (M.D a, M.Z a)) 2 P
@@ -190,7 +203,8 @@ theorem_wanted targetParameter_dirac (M : IVModel Ω P dx dz₀) (m : Bool → �
 
 Source: M. Mogstad, A. Santos and A. Torgovitsky, "Using instrumental variables for inference
 about policy relevant treatment parameters", Econometrica 86(5), 1589–1619 (2018), §2.3, (7) and
-(10), p. 1596, https://doi.org/10.3982/ECTA15463. -/
+(10), p. 1596, https://doi.org/10.3982/ECTA15463. The source applies Proposition 1 to (10) without
+stating `E[Z₀²] < ∞`; that hypothesis is this formalization's choice. -/
 theorem_wanted ivLikeEstimand_linearIVSlope (M : IVModel Ω P dx 1)
     (hZ₀ : MemLp (fun a => M.Z₀ a 0) 2 P)
     (hcov : covariance M.treatmentIndicator (fun a => M.Z₀ a 0) P ≠ 0) :
