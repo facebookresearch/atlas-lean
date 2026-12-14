@@ -24,6 +24,8 @@ be distilled, while mixtures of stabilizer states give no advantage.
 - [Fifteen-to-one distillation of $H$-type magic states](fifteen-to-one-distillation-of-h-type-magic-states.md)
 - [Five-to-one distillation of $T$-type magic states](five-to-one-distillation-of-t-type-magic-states.md)
 - [Gate teleportation](gate-teleportation.md)
+- [Transversal CCZ on a triorthogonal code with one encoded qubit](transversal-ccz-on-a-triorthogonal-code-with-one-encoded-qubit.md)
+- [Logical Hadamard by transversal Hadamard and error correction](logical-hadamard-by-transversal-hadamard-and-error-correction.md)
 - [Universality from transversal gates and gauge fixing](universality-from-transversal-gates-and-gauge-fixing.md)
 - [Robustness of magic](robustness-of-magic.md)
 
@@ -38,6 +40,7 @@ be distilled, while mixtures of stabilizer states give no advantage.
 - D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Section 4.
 - B. Eastin and E. Knill, *Restrictions on transversal encoded quantum gate sets*, Phys. Rev. Lett. 102 (2009), 110502, arXiv:0811.4262.
 - S. Bravyi and A. Kitaev, *Universal quantum computation with ideal Clifford gates and noisy ancillas*, Phys. Rev. A 71 (2005), 022316, arXiv:quant-ph/0403025.
+- A. Paetznick and B. W. Reichardt, *Universal fault-tolerant quantum computation with only transversal gates and error correction*, Phys. Rev. Lett. 111 (2013), 090505, doi:10.1103/PhysRevLett.111.090505, sections “Stabilizer codes based on triorthogonal matrices” and “Toffoli construction”.
 
 
 - [A transversal gate keeps a local error in its group](conj-transpose-preserves-group.md)
