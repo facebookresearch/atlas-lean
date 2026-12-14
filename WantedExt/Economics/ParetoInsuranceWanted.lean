@@ -24,8 +24,8 @@ for every agent and better for one.
 
 With every evaluation translation invariant and each insurer's nonnegative on nonnegative
 risks, the Pareto optimal contracts are exactly the feasible contracts minimizing the sum of
-the agents' evaluations of their own risks. That nonnegativity is not in the source's theorem,
-whose proof needs it; without it the equivalence fails.
+the agents' evaluations of their own risks. The source's theorem does not assume that
+nonnegativity.
 
 Agents are indexed by `Option ι`, the policyholder being `none`.
 
@@ -130,7 +130,7 @@ def LawInvariant {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {p : ℝ≥0
   ∀ Y Z : Lp ℝ p P, P.map (Y : Ω → ℝ) = P.map (Z : Ω → ℝ) → ρ Y = ρ Z
 
 /-- **Pareto optimal insurance with several insurers** (Asimit and Boonen 2018, Theorem 3.1,
-with the hypothesis its proof needs).
+with an added hypothesis).
 
 A policyholder with loss `X`, nonnegative in `Lᵖ` for any exponent `p`, shares it with the
 insurers `ι`, finitely many. Each agent evaluates risks by a functional `ρ a` on `Lᵖ` that is
@@ -145,10 +145,9 @@ Conclusion: a contract is Pareto optimal exactly when it is feasible and no feas
 has a smaller total risk evaluation, the sum over the agents of each one's evaluation of its
 own risk.
 
-The hypothesis that each insurer's functional is nonnegative on nonnegative risks is not in
-the source's Theorem 3.1, and the source does not prove the statement without it: its proof
-builds premiums `ρ i (X i) - a i` and needs them nonnegative, and without the hypothesis a
-Pareto optimal contract need not minimize the total risk evaluation. Of the source's three
+The source's Theorem 3.1 does not assume that each insurer's functional is nonnegative on
+nonnegative risks, and the source does not prove the statement without that hypothesis. Of
+the source's three
 properties of its risk functionals only translation invariance is used here: law invariance
 (`_hLawInvariant`) and vanishing at zero (`_hZero`) are named with a leading underscore for
 that reason, as is the nonnegativity of the loss (`_hX`), which an admissible contract already
