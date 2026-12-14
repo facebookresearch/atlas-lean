@@ -12,7 +12,7 @@ No multiplicity factor is needed for the image because the map is one-to-one. Fi
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md): only injectivity on the indicated domain is required.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): take $\mathbb C$ as the scalar field.
 - [Taylor coefficients at the origin](../robertson-s-conjecture-on-odd-univalent-function/hayman-odd-sqrt-coeff.md)
-- [Planar area](../../../../Geometry/discrete-geometry/packings-and-coverings/lebesgue-s-universal-covering-problem/planar-area.md)
+- [Planar area](../../../../Geometry/discrete-geometry/packings-and-coverings/universal-planar-covers/lebesgue-s-universal-covering-problem/planar-area.md)
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): the complex norm is the modulus.
 - [Convergence of a series in order](../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): the partial sums must have a finite real limit.
 
