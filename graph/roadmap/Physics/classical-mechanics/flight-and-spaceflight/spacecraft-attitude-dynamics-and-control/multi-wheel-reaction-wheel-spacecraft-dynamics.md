@@ -10,24 +10,12 @@ $$
 H_B = J_s \omega + A_w h_w \in \mathbb{R}^3.
 $$
 
-Denoting the internal motor reaction torque vector applied to the wheels by $\tau_w = \dot h_w \in \mathbb{R}^m$ and external disturbance/thruster torque in the body frame by $\tau_{\mathrm{ext}} \in \mathbb{R}^3$, Newton–Euler balance $\dot H_B + \omega \times H_B = \tau_{\mathrm{ext}}$ yields the **coupled 3D reaction-wheel spacecraft equations**:
+Time ranges over $\mathbb{R}$. Let $\omega$ be differentiable, let $\tau_w = \dot h_w \in \mathbb{R}^m$ be the internal motor reaction torque vector applied to the wheels, let $\tau_{\mathrm{ext}} \in \mathbb{R}^3$ be the external disturbance/thruster torque in the body frame, and let $R : \mathbb{R} \to SO(3)$ map body components to inertial components, with $\frac{d}{dt}\bigl(R(t) v\bigr) = R(t)\bigl(\omega(t) \times v\bigr)$ for every constant vector $v$. Then:
 
-$$
-J_s \dot\omega + \omega \times (J_s \omega + A_w h_w) = -A_w \tau_w + \tau_{\mathrm{ext}}, \qquad \dot h_w = \tau_w.
-$$
-
-When $\tau_{\mathrm{ext}} \equiv 0$, the inertial angular momentum $H_{\mathcal{I}}(t) = R(t) H_B(t)$ satisfies $\dot H_{\mathcal{I}} = R(\dot H_B + \omega \times H_B) = 0$, generalizing single-axis momentum exchange to full three-axis gyroscopic coupling: even when $\tau_w = 0$, nonzero stored wheel momentum $A_w h_w$ produces the gyroscopic bias torque $-\omega \times (A_w h_w)$.
-
-## Depends on
-
-- [The angular momentum balance law is equivalent to Euler's equations](../../rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/deriv-com-angular-momentum-eq-iff-euler.md)
-- [A positive definite inertia determines the angular acceleration](../../rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/euler-solve-iff.md)
-- [Without external torque, wheel and body exchange angular momentum](../spacecraft-attitude-and-reaction-wheels/wheel-momentum-exchange.md)
-
-## Proof depends on
-
-- [The angular momentum balance law is equivalent to Euler's equations](../../rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/deriv-com-angular-momentum-eq-iff-euler.md)
-- [Without external torque, wheel and body exchange angular momentum](../spacecraft-attitude-and-reaction-wheels/wheel-momentum-exchange.md)
+1. at each time, the Newton–Euler balance $\dot H_B + \omega \times H_B = \tau_{\mathrm{ext}}$ holds if and only if the **coupled 3D reaction-wheel spacecraft equations** hold, $J_s \dot\omega + \omega \times (J_s \omega + A_w h_w) = -A_w \tau_w + \tau_{\mathrm{ext}}$ and $\dot h_w = \tau_w$;
+2. the inertial angular momentum $H_{\mathcal{I}}(t) = R(t) H_B(t)$ satisfies $\dot H_{\mathcal{I}} = R(\dot H_B + \omega \times H_B)$;
+3. if the balance holds at all times and $\tau_{\mathrm{ext}} \equiv 0$, then $\dot H_{\mathcal{I}} = 0$ and $H_{\mathcal{I}}$ is constant;
+4. at a time where the coupled equations hold and $\tau_w = 0$, $J_s \dot\omega + \omega \times (J_s \omega) = \tau_{\mathrm{ext}} - \omega \times (A_w h_w)$: the stored wheel momentum contributes the gyroscopic bias torque $-\omega \times (A_w h_w)$.
 
 ## Sources
 
