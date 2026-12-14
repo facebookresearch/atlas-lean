@@ -6,7 +6,7 @@ $$
 q_{ij}=\binom{i}{i-j+1}\lambda_{i,i-j+1},
 $$
 
-where $\lambda_{i,r}$ is the rate at which a specified set of $r$ among $i$ blocks merges. Write
+where $\lambda_{i,r}$ is [Pitman's merger rate](../../coalescents/merger-rate.md), the rate at which a specified set of $r$ among $i$ blocks merges. Write
 
 $$
 -q_{ii}=\sum_{j=1}^{i-1}q_{ij}.
@@ -18,15 +18,12 @@ $$
 p_{ij}:=\frac{q_{ij}}{-q_{ii}}.
 $$
 
-The state $i=1$ is outside this definition.
-
-The source identifies these as “the transition probabilities of the embedded discrete skeleton chain” (arXiv:1305.6043, display labeled def:pij).
-
 ## Depends on
 
+- [Pitman's merger rate](../../coalescents/merger-rate.md)
 - [Generator of the Λ-coalescent block-counting process](../../coalescents/block-counting-generator.md)
 - [A nonzero Λ gives a positive merger rate from two blocks on](total-merger-rate-pos.md)
 
 ## Sources
 
-- M. Birkner, J. Blath and B. Eldon, Statistical properties of the site-frequency spectrum associated with Λ-coalescents, Genetics 195 (2013), 1037–1053. <https://doi.org/10.1534/genetics.113.156612> Locator: the paragraph introducing the block-counting process and the display defining the embedded transition probabilities; arXiv:1305.6043, label def:pij.
+- M. Birkner, J. Blath and B. Eldon, Statistical properties of the site-frequency spectrum associated with Λ-coalescents, Genetics 195 (2013), 1037–1053. <https://doi.org/10.1534/genetics.113.156612> Locator: the paragraph introducing the block-counting process and the display defining the embedded transition probabilities.

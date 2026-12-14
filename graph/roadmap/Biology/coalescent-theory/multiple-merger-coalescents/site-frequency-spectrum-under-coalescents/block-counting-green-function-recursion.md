@@ -14,8 +14,6 @@ $$
 g(n,m)=\sum_{r=m}^{n-1}p_{nr}\,g(r,m).
 $$
 
-The case $n=m$ is governed by the first display, not by the recursive display.
-
 ## Depends on
 
 - [Generator of the Λ-coalescent block-counting process](../../coalescents/block-counting-generator.md)
@@ -25,8 +23,8 @@ The case $n=m$ is governed by the first display, not by the recursive display.
 
 ## Proof depends on
 
-- The source's decomposition according to the first jump of $Y_t$, including the diagonal value, in arXiv:1305.6043, display eq:grec.
+- The source's decomposition according to the first jump of $Y_t$, including the diagonal value.
 
 ## Sources
 
-- M. Birkner, J. Blath and B. Eldon, Statistical properties of the site-frequency spectrum associated with Λ-coalescents, Genetics 195 (2013), 1037–1053. <https://doi.org/10.1534/genetics.113.156612> Locator: the first-jump recursion and its diagonal condition in the discussion of the expected site-frequency spectrum; arXiv:1305.6043, label eq:grec.
+- M. Birkner, J. Blath and B. Eldon, Statistical properties of the site-frequency spectrum associated with Λ-coalescents, Genetics 195 (2013), 1037–1053. <https://doi.org/10.1534/genetics.113.156612> Locator: the first-jump recursion and its diagonal condition in the discussion of the expected site-frequency spectrum.

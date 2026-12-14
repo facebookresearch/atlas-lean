@@ -80,4 +80,4 @@
 
 ## Sources
 
-- M. Birkner, J. Blath and B. Eldon, Statistical properties of the site-frequency spectrum associated with Λ-coalescents, Genetics 195 (2013), 1037–1053. <https://doi.org/10.1534/genetics.113.156612> Locator: the discussion of the expected site-frequency spectrum and Appendix “A recursion for $p^{(n)}[k,b]$”; arXiv:1305.6043, labels def:pij, eq:grec, prop:Exi, prop:r, and eq:rnk.
+- M. Birkner, J. Blath and B. Eldon, Statistical properties of the site-frequency spectrum associated with Λ-coalescents, Genetics 195 (2013), 1037–1053. <https://doi.org/10.1534/genetics.113.156612> Locator: the discussion of the expected site-frequency spectrum and Appendix “A recursion for $p^{(n)}[k,b]$”.

@@ -33,8 +33,8 @@ Here $n'$ is the block count after the first jump, and $\mathbf 1_{\{A\}}$ is $1
 
 ## Proof depends on
 
-- The Appendix's conditional first-jump identity, arXiv:1305.6043, display conditioning.
-- The first-jump decomposition in the proof of the Appendix proposition, arXiv:1305.6043, label prop:r.
+- The Appendix's conditional first-jump identity.
+- The first-jump decomposition in the proof of the Appendix proposition.
 - The proof's two alternatives for the initial $(n-n'+1)$-split, according to whether it occurs among lineages subtended by the specified branch or among the other lineages.
 
 ## Expansion
@@ -47,4 +47,4 @@ Here $n'$ is the block count after the first jump, and $\mathbf 1_{\{A\}}$ is $1
 
 ## Sources
 
-- M. Birkner, J. Blath and B. Eldon, Statistical properties of the site-frequency spectrum associated with Λ-coalescents, Genetics 195 (2013), 1037–1053. <https://doi.org/10.1534/genetics.113.156612> Locator: Appendix, “A recursion for $p^{(n)}[k,b]$,” conditional first-jump display, recursion, and proposition proof; arXiv:1305.6043, labels conditioning, prop:r, and eq:rnk.
+- M. Birkner, J. Blath and B. Eldon, Statistical properties of the site-frequency spectrum associated with Λ-coalescents, Genetics 195 (2013), 1037–1053. <https://doi.org/10.1534/genetics.113.156612> Locator: Appendix, “A recursion for $p^{(n)}[k,b]$,” conditional first-jump display, recursion, and proposition proof.

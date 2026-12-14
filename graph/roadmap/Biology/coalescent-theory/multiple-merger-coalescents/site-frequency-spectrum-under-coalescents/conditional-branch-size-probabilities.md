@@ -8,17 +8,21 @@ $$
 H_k=\{\text{there is a time }t\ge0\text{ with }Y_t=k\}.
 $$
 
-On $H_k$, let $\Pi^{(k)}$ be the partition during the time interval on which $Y_t=k$; it is constant there, since blocks only merge. Choose one of its $k$ blocks uniformly at random, independently of the coalescent. When $\mathbb P_n(H_k)>0$, and for an integer $b$ with $1\le b\le n-(k-1)$, define $p^{(n)}[k,b]$ to be the conditional probability, given $H_k$, that the chosen block has exactly $b$ elements, that is, that the chosen branch subtends exactly $b$ of the $n$ leaves.
-
-The source specifies “a given one of these $k$ branches (e.g.\ the first, if we think of some ordering)” and that it “subtends exactly $b$ leaves” (arXiv:1305.6043, definition of $p^{(n)}[k,b]$ immediately before the expected-spectrum proposition, label prop:Exi).
-
-This definition includes $k=n$ and does not assign a conditional probability when $\mathbb P_n(H_k)=0$.
+On $H_k$, let $\Pi^{(k)}$ be the partition during the time interval on which $Y_t=k$; it is constant there, since blocks only merge. Choose one of its $k$ blocks uniformly at random, independently of the coalescent. When $\mathbb P_n(H_k)>0$, and for an integer $b\ge1$, define $p^{(n)}[k,b]$ to be the conditional probability, given $H_k$, that the chosen block has exactly $b$ elements, that is, that the chosen branch subtends exactly $b$ of the $n$ leaves.
 
 ## Depends on
 
 - [The Λ-coalescent rate matrix on partitions of a finite sample](../../coalescents/the-coalescent-rate-matrix-on-partitions-of-a-fi.md)
 - [Generator of the Λ-coalescent block-counting process](../../coalescents/block-counting-generator.md)
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+> in a $\Lambda$-coalescent starting from $n$ leaves, conditioned that there are at some point in time exactly $k$ branches, a given one of these $k$ branches (e.g. the first, if we think of some ordering) subtends exactly $b$ leaves
+
+Birkner, Blath and Eldon (2013), definition of $p^{(n)}[k,b]$ before the expected-spectrum proposition.
+
 ## Sources
 
-- M. Birkner, J. Blath and B. Eldon, Statistical properties of the site-frequency spectrum associated with Λ-coalescents, Genetics 195 (2013), 1037–1053. <https://doi.org/10.1534/genetics.113.156612> Locator: the definition of $p^{(n)}[k,b]$ preceding the expected-spectrum proposition; arXiv:1305.6043, immediately before the proposition labeled prop:Exi.
+- M. Birkner, J. Blath and B. Eldon, Statistical properties of the site-frequency spectrum associated with Λ-coalescents, Genetics 195 (2013), 1037–1053. <https://doi.org/10.1534/genetics.113.156612> Locator: the definition of $p^{(n)}[k,b]$ preceding the expected-spectrum proposition.
