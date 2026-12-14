@@ -6,10 +6,13 @@ This is a variant of the generalized Descartes rule of signs of Bhaskar and Song
 
 ## Depends on
 
+- [The one-sided Laplace transform](laplace.md)
 - [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md)
+- [Bhaskar–Song sign change points and their count](bhaskar-song-sign-change-points-and-count.md)
 
 ## Proof depends on
 
+- [Strict positivity of a Laplace transform](strict-positivity-of-a-laplace-transform.md)
 - [Holomorphy of the Laplace transform under an exponential bound](differentiable-on-laplace-of-norm-le-exp.md)
 
 ## Expansion
