@@ -1,7 +1,7 @@
 # AEP and typical sets (finite iid)
 
 For i.i.d. $X_1, \dots, X_n$ with law $p$ on a finite alphabet, $\varepsilon > 0$, base-2 logarithms, the [entropy](../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md) $H(p)$ in bits, and the typical
-set $A_\varepsilon^{(n)}$ of strings with positive product probability $p^{\otimes n}(x^n)$ and $\lvert -\frac1n\log p^{\otimes n}(x^n)-H(p)\rvert\le\varepsilon$, using $z/0=0$ for the empty block:
+set $A_\varepsilon^{(n)}$ of strings with positive [product probability](../channel-coding/random-coding-bound-and-gallager-s-exponent/block-input-prob.md) $p^{\otimes n}(x^n)$ and $\lvert -\frac1n\log p^{\otimes n}(x^n)-H(p)\rvert\le\varepsilon$, using $z/0=0$ for the empty block:
 
 1. $\Pr(X^n \in A_\varepsilon^{(n)}) \to 1$ as $n \to \infty$;
 2. $\lvert A_\varepsilon^{(n)} \rvert \le 2^{n(H(p) + \varepsilon)}$ for every $n \ge 1$;
