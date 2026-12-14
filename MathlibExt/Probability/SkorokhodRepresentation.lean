@@ -428,6 +428,36 @@ private theorem exists_measurableEmbedding_ae_continuous_reflecting
     exact hx this
   exact measure_mono_null hsub (measure_iUnion_null (fun m => hnull m))
 
+/-- Let `Φ : X → ℝ` be a measurable embedding with a measurable left inverse `Ψ`
+(`Ψ ∘ Φ = id`), and let `ρ` be a probability measure on `X`. Write `Q` for the quantile
+function of `ρ.map Φ`. Then `Ψ ∘ Q` pushes Lebesgue measure on `[0, 1]` forward to `ρ`, and
+for almost every `u ∈ [0, 1]` the value `Q u` lies in the range of `Φ`, so that
+`Φ (Ψ (Q u)) = Q u`. -/
+private theorem map_comp_cdfQuantile_map_and_ae_apply_eq
+    {X : Type*} [MeasurableSpace X] {Φ : X → ℝ} (hΦ : MeasurableEmbedding Φ)
+    {Ψ : ℝ → X} (hΨ : Measurable Ψ) (hΨΦ : Ψ ∘ Φ = id)
+    (ρ : Measure X) [IsProbabilityMeasure ρ] :
+    Measure.map (fun u => Ψ (cdfQuantile (ρ.map Φ) u)) (volume.restrict (Set.Icc (0:ℝ) 1)) =
+        ρ ∧
+      ∀ᵐ u ∂(volume.restrict (Set.Icc (0:ℝ) 1)),
+        Φ (Ψ (cdfQuantile (ρ.map Φ) u)) = cdfQuantile (ρ.map Φ) u := by
+  have hQ : Measure.map (cdfQuantile (ρ.map Φ)) (volume.restrict (Set.Icc (0:ℝ) 1)) =
+      ρ.map Φ :=
+    map_cdfQuantile_restrict_Icc (ρ.map Φ)
+  constructor
+  · have hcomp : Measure.map (Ψ ∘ cdfQuantile (ρ.map Φ)) (volume.restrict (Set.Icc (0:ℝ) 1)) =
+        Measure.map Ψ (ρ.map Φ) := by
+      rw [← Measure.map_map hΨ (measurable_cdfQuantile (ρ.map Φ)), hQ]
+    rw [Function.comp_def] at hcomp
+    rw [hcomp, Measure.map_map hΨ hΦ.measurable, hΨΦ, Measure.map_id]
+  · have hrange : ∀ᵐ y ∂(ρ.map Φ), ∃ x, Φ x = y :=
+      ae_map_mem_range (μ := ρ) hΦ.measurableSet_range hΦ.measurable.aemeasurable
+    rw [← hQ, ae_map_iff (measurable_cdfQuantile (ρ.map Φ)).aemeasurable
+      hΦ.measurableSet_range] at hrange
+    filter_upwards [hrange] with u ⟨x, hx⟩
+    rw [← hx]
+    exact congrArg Φ (congrFun hΨΦ x)
+
 /--
 **Skorokhod representation theorem.** Let $X$ be a Polish space with its Borel
 $\sigma$-algebra, let $(\mu_n)_{n \in \mathbb{N}}$ be a sequence of probability measures on $X$,
@@ -460,7 +490,6 @@ theorem skorokhod_representation
   have hΦmeas : Measurable Φ := hemb.measurable
   obtain ⟨Ψ, hΨmeas, hΨΦ⟩ :=
     hemb.exists_measurable_extend measurable_id (fun _ => ‹Nonempty X›)
-  have hΨΦx : ∀ x, Ψ (Φ x) = x := fun x => congrFun hΨΦ x
   -- pushforwards
   set ν : ℕ → Measure ℝ := fun n => Measure.map Φ (μ n : Measure X) with hν
   set ν₀ : Measure ℝ := Measure.map Φ (μ₀ : Measure X) with hν₀
@@ -475,87 +504,20 @@ theorem skorokhod_representation
   have hmeas : ∀ n, Measurable (Y n) := fun n =>
     hΨmeas.comp (measurable_cdfQuantile (ν n))
   have hmeas0 : Measurable Y₀ := hΨmeas.comp (measurable_cdfQuantile ν₀)
-  have hlaw : ∀ n, Measure.map (Y n) lam = (μ n : Measure X) := by
-    intro n
-    have h1 : Measure.map (cdfQuantile (ν n)) lam = ν n :=
-      map_cdfQuantile_restrict_Icc (ν n)
-    have h2 : Measure.map Ψ (Measure.map (cdfQuantile (ν n)) lam) =
-        Measure.map (Ψ ∘ cdfQuantile (ν n)) lam :=
-      MeasureTheory.Measure.map_map hΨmeas (measurable_cdfQuantile (ν n))
-    have h3 : Measure.map Ψ (ν n) = (μ n : Measure X) := by
-      have hmap : Measure.map Ψ (Measure.map Φ (μ n : Measure X)) =
-          Measure.map (Ψ ∘ Φ) (μ n : Measure X) :=
-        MeasureTheory.Measure.map_map hΨmeas hΦmeas
-      rw [hΨΦ, MeasureTheory.Measure.map_id] at hmap
-      -- hmap : map Ψ (map Φ μn) = μn; ν n is defined as map Φ μn
-      exact hmap
-    have hYn : Y n = Ψ ∘ cdfQuantile (ν n) := rfl
-    rw [hYn, ← h2, h1]
-    exact h3
-  have hlaw0 : Measure.map Y₀ lam = (μ₀ : Measure X) := by
-    have h1 : Measure.map (cdfQuantile ν₀) lam = ν₀ :=
-      map_cdfQuantile_restrict_Icc ν₀
-    have h2 : Measure.map Ψ (Measure.map (cdfQuantile ν₀) lam) =
-        Measure.map (Ψ ∘ cdfQuantile ν₀) lam :=
-      MeasureTheory.Measure.map_map hΨmeas (measurable_cdfQuantile ν₀)
-    have h3 : Measure.map Ψ ν₀ = (μ₀ : Measure X) := by
-      have hmap : Measure.map Ψ (Measure.map Φ (μ₀ : Measure X)) =
-          Measure.map (Ψ ∘ Φ) (μ₀ : Measure X) :=
-        MeasureTheory.Measure.map_map hΨmeas hΦmeas
-      rw [hΨΦ, MeasureTheory.Measure.map_id] at hmap
-      exact hmap
-    have hY0 : Y₀ = Ψ ∘ cdfQuantile ν₀ := rfl
-    rw [hY0, ← h2, h1]
-    exact h3
-  -- a.e. range membership
-  have hrange : ∀ n, ∀ᵐ u ∂lam, ∃ z, Φ z = cdfQuantile (ν n) u := by
-    intro n
-    have h1 : ∀ᵐ y ∂(Measure.map Φ (μ n : Measure X)), ∃ x, Φ x = y := by
-      rw [ae_map_iff (Measurable.aemeasurable hΦmeas) hemb.measurableSet_range]
-      exact Filter.Eventually.of_forall (fun x => ⟨x, rfl⟩)
-    have h1' : ∀ᵐ y ∂(ν n), ∃ x, Φ x = y := h1
-    have h11 : ν n = Measure.map (cdfQuantile (ν n)) lam :=
-      (map_cdfQuantile_restrict_Icc (ν n)).symm
-    rw [h11, ae_map_iff
-      (Measurable.aemeasurable (measurable_cdfQuantile (ν n))) hemb.measurableSet_range] at h1'
-    exact h1'
-  have hrange0 : ∀ᵐ u ∂lam, ∃ z, Φ z = cdfQuantile ν₀ u := by
-    have h1 : ∀ᵐ y ∂(Measure.map Φ (μ₀ : Measure X)), ∃ x, Φ x = y := by
-      rw [ae_map_iff (Measurable.aemeasurable hΦmeas) hemb.measurableSet_range]
-      exact Filter.Eventually.of_forall (fun x => ⟨x, rfl⟩)
-    have h1' : ∀ᵐ y ∂ν₀, ∃ x, Φ x = y := h1
-    have h11 : ν₀ = Measure.map (cdfQuantile ν₀) lam :=
-      (map_cdfQuantile_restrict_Icc ν₀).symm
-    rw [h11, ae_map_iff
-      (Measurable.aemeasurable (measurable_cdfQuantile ν₀)) hemb.measurableSet_range] at h1'
-    exact h1'
+  have hlaw : ∀ n, Measure.map (Y n) lam = (μ n : Measure X) := fun n =>
+    (map_comp_cdfQuantile_map_and_ae_apply_eq hemb hΨmeas hΨΦ (μ n : Measure X)).1
+  have hlaw0 : Measure.map Y₀ lam = (μ₀ : Measure X) :=
+    (map_comp_cdfQuantile_map_and_ae_apply_eq hemb hΨmeas hΨΦ (μ₀ : Measure X)).1
+  -- Φ (Y n u) = Q_n u almost everywhere
+  have e1 : ∀ n, ∀ᵐ u ∂lam, Φ (Y n u) = cdfQuantile (ν n) u := fun n =>
+    (map_comp_cdfQuantile_map_and_ae_apply_eq hemb hΨmeas hΨΦ (μ n : Measure X)).2
+  have e0 : ∀ᵐ u ∂lam, Φ (Y₀ u) = cdfQuantile ν₀ u :=
+    (map_comp_cdfQuantile_map_and_ae_apply_eq hemb hΨmeas hΨΦ (μ₀ : Measure X)).2
   have haeQ : ∀ᵐ u ∂lam, Filter.Tendsto (fun n => cdfQuantile (ν n) u) Filter.atTop
       (nhds (cdfQuantile ν₀ u)) :=
     ae_tendsto_cdfQuantile ν ν₀ hconv
-  have hall : ∀ᵐ u ∂lam, (Filter.Tendsto (fun n => cdfQuantile (ν n) u) Filter.atTop
-      (nhds (cdfQuantile ν₀ u))) ∧ (∀ n, ∃ z, Φ z = cdfQuantile (ν n) u) ∧
-      (∃ z, Φ z = cdfQuantile ν₀ u) := by
-    have h2 : ∀ᵐ u ∂lam, ∀ n, ∃ z, Φ z = cdfQuantile (ν n) u :=
-      ae_all_iff.mpr hrange
-    exact haeQ.and (h2.and hrange0)
   have hae : ∀ᵐ u ∂lam, Filter.Tendsto (fun n => Y n u) Filter.atTop (nhds (Y₀ u)) := by
-    filter_upwards [hall] with u hu
-    obtain ⟨hQQ, hmem_n, hmem_0⟩ := hu
-    choose z hz using (fun n => hmem_n n)
-    obtain ⟨z0, hz0⟩ := hmem_0
-    -- Φ (Y n u) = Q_n u
-    have e1 : ∀ n, Φ (Y n u) = cdfQuantile (ν n) u := by
-      intro n
-      have hzn : Φ (z n) = cdfQuantile (ν n) u := hz n
-      have hYz : Y n u = z n := by
-        change Ψ (cdfQuantile (ν n) u) = z n
-        rw [← hzn, hΨΦx]
-      rw [hYz, hzn]
-    have e0 : Φ (Y₀ u) = cdfQuantile ν₀ u := by
-      have hYz0 : Y₀ u = z0 := by
-        change Ψ (cdfQuantile ν₀ u) = z0
-        rw [← hz0, hΨΦx]
-      rw [hYz0, hz0]
+    filter_upwards [haeQ, ae_all_iff.mpr e1, e0] with u hQQ e1 e0
     have hQQ' : Filter.Tendsto (fun n => Φ (Y n u)) Filter.atTop (nhds (Φ (Y₀ u))) := by
       rw [show (fun n => Φ (Y n u)) = (fun n => cdfQuantile (ν n) u) from funext e1,
         e0]
