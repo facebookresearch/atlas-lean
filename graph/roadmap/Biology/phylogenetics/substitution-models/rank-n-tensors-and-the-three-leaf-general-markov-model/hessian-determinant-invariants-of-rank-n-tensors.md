@@ -22,11 +22,11 @@ So the non-vanishing of one explicit polynomial family separates the generic ran
 
 ## Expansion
 
-Invariance of $\mathcal D$ under $G$ plus the transformation law of $f_i$ and its value at $D$ give necessity. For sufficiency, $f_i\ne 0$ forces some linear combination of $i$-slices to be non-singular, since otherwise $h_i\equiv 0$. A tensor in the commutation variety with a non-singular slice combination is $G$-equivalent to one with simultaneously upper-triangular slices; if some slice had zero diagonal, $h_i$ would not depend on one coordinate of $\mathbf x$, the Hessian would have a zero row, and $f_i$ would vanish. With all diagonals non-zero the triangular representative lies in the orbit of $D$. In phylogenetics $V_n$ is the Zariski closure of the leaf distributions of the $n$-state general Markov model on a $3$-leaf tree, and the commutation relations are the corresponding phylogenetic invariants, alongside [edge-flattening rank conditions](../../phylogenetic-invariants/flattening-rank-bound-for-the-general-markov-model.md) for larger trees.
+Invariance of $\mathcal D$ under $G$ plus the transformation law of $f_i$ and its value at $D$ give necessity. For sufficiency, $f_i\ne 0$ forces some linear combination of $i$-slices to be non-singular, since otherwise $h_i\equiv 0$. A tensor in the commutation variety with a non-singular slice combination is $G$-equivalent to one with simultaneously upper-triangular slices; if some slice had zero diagonal, $h_i$ would not depend on one coordinate of $\mathbf x$, the Hessian would have a zero row, and $f_i$ would vanish. With all diagonals non-zero the triangular representative lies in the orbit of $D$. In phylogenetics $V_n$ is the Zariski closure of the leaf distributions of the $n$-state general Markov model on a $3$-leaf tree, and the commutation relations are the corresponding phylogenetic invariants, alongside [edge-flattening rank conditions](../../phylogenetic-invariants/general-markov-flattening/rank-flatten-leaf-dist-le.md) for larger trees.
 
 ## Depends on
 
-- [Edge flattenings of the general Markov model have rank at most the number of states](../../phylogenetic-invariants/flattening-rank-bound-for-the-general-markov-model.md)
+- [Edge flattenings have rank at most $\kappa$](../../phylogenetic-invariants/general-markov-flattening/rank-flatten-leaf-dist-le.md)
 
 ## Sources
 

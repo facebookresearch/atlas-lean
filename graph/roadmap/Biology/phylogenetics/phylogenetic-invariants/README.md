@@ -1,6 +1,7 @@
 # Phylogenetic invariants
 
-- [Edge flattenings of the general Markov model have rank at most the number of states](flattening-rank-bound-for-the-general-markov-model.md)
+- [Edge flattenings of the general Markov model factor through the root distribution](edge-flattenings-factor-through-the-root-distribution.md)
+- [The $(\kappa + 1) \times (\kappa + 1)$ minors of edge flattenings vanish](minors-of-edge-flattenings-vanish.md)
 - [Phylogenetic complexity of group-based models](phylogenetic-complexity-of-group-based-models.md)
 - [Flattening rank bounds for the general Markov model: further results](flattening-rank-bound-for-the-general-markov-model-further-results.md)
 - [Hadamard conjugation for group-based models](hadamard-conjugation-for-group-based-models.md)
