@@ -6,8 +6,8 @@ Let $T(z)$ be the [transfer matrix](transfer-matrix-of-a-sized-graph.md) of a si
 
 ## Expansion
 
-The source states this from Perron–Frobenius theory and the results on sized graphs, without the steps that connect them to the determinant and to each component. A good expansion adds settling sources for two prerequisites:
-- the smallest positive root of $\det(I-T(z))$ is the reciprocal of the dominant eigenvalue of the relay graph's matrix and is a simple zero (Note V.44, p. 358, states the first part without proof);
+A good expansion adds settling sources for two prerequisites:
+- the smallest positive root of $\det(I-T(z))$ is the reciprocal of the dominant eigenvalue of the relay graph's matrix and is a simple zero (compare Note V.44, p. 358);
 - for every component, the pole at $\rho$ does not cancel against the numerator.
 
 ## Depends on

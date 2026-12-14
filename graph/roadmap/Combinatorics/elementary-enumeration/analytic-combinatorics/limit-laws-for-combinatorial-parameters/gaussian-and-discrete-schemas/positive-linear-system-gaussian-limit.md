@@ -8,7 +8,7 @@ Let $\rho$ be the least positive zero of $\det(I-T(z,1))$, and suppose that the 
 
 ## Expansion
 
-The source's proof writes $F=B/C$ with $C(z,u)=\det(I-T(z,u))$ and a polynomial $B$ that does not vanish near $(\rho,1)$, and states that the variability condition is then sufficient for a Gaussian limit by the meromorphic schema. That schema also requires the non-degeneracy condition $\partial_uC(\rho,1)\ne0$ (Theorem IX.9(ii), p. 656), which the source's proof does not establish for the positive system. A good expansion adds a settling source for this condition.
+- A page, from a source that settles it, for the non-degeneracy condition $\partial_uC(\rho,1)\ne0$, with $C(z,u)=\det(I-T(z,u))$, that the meromorphic schema requires (Theorem IX.9(ii), p. 656).
 
 ## Depends on
 
