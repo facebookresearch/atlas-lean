@@ -26,7 +26,6 @@
 - [Chang Roberts Message Complexity](part-02/chang-roberts-message-complexity/README.md)
 - [Recursive Nand Query Cost](part-02/recursive-nand-query-cost/README.md)
 - [A gate bound for multioutput NAND circuits](part-02/exists-nand-circuit-size-le.md)
-- [Few-term DNF for a bounded-depth circuit](part-02/exists-small-dnf-for-ac0.md)
 - [Undirected connectivity is in randomized logarithmic space](part-02/ustcon-mem-rl.md)
 - [Finding certificates under the assumption that P equals NP](part-02/exists-certificate-finder-of-p-eq-np.md)
 - [Regularity of binary sums](part-02/binary-sum.md)
