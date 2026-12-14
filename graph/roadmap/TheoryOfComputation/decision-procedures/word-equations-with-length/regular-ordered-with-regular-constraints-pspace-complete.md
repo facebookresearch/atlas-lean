@@ -20,7 +20,7 @@ with pairwise distinct variables $x_1, \dots, x_m$ and one constant $\# \in A$ o
 ## Proof depends on
 
 - [Nielsen transformations decide quadratic word equations](nielsen-transformations-solve-quadratic-equations.md)
-- [Intersection nonemptiness of deterministic finite automata is PSPACE-complete](../../regular-languages/automata-and-expressions/decision-problems-for-finite-automata/intersection-nonemptiness-of-finite-automata-is-pspace-complete.md)
+- [Intersection nonemptiness of deterministic finite automata is PSPACE-complete](../../automata-and-formal-languages/regular-languages-and-finite-automata/decision-problems-for-finite-automata/intersection-nonemptiness-of-finite-automata-is-pspace-complete.md)
 
 ## Expansion
 
