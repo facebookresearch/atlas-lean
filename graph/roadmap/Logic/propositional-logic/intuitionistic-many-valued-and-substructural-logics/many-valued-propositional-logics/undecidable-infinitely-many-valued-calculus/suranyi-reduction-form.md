@@ -14,14 +14,6 @@ The source (p. 147). Its proof of Theorem 2 (p. 151).
 
 The page adds the description of the language of $K$, which the source does not give, the reading of $(z)$ as $\neg(\exists z)\neg$, which the source's proof of Theorem 2 uses, and the restriction of $M_1$ and $M_2$ to the variables $x$, $y$ and $z$, the only ones for which the source defines its translation into $L$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Nakamura, "On a propositional calculus whose decision problem is recursively unsolvable", *Nagoya Mathematical Journal* 38, 1970, pp. 145–152, [doi:10.1017/S0027763000013593](https://doi.org/10.1017/S0027763000013593); read in the published version, as page images of the open-access copy on Cambridge Core: §2, p. 147, and §3, p. 151.
