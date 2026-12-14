@@ -31,8 +31,8 @@ The determinant is the complex Jacobian determinant, not its modulus. Interchang
 
 ## Expansion
 
-Prerequisite: the restriction test for a $(d-k)$-form on the common kernel of $k$ independent complex differentials (PWM, Appendix A, Exercises A.17–A.18, p. 480).
+Prerequisite: the restriction test for a $(d-k)$-form on the common kernel of $k$ independent complex differentials (PWM, Appendix A, Exercises A.17–A.18, p. 480 of the linked authors’ PDF).
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024. Appendix C, §C.2.3: pole order following Definition C.14 (p. 510); chart (C.2.6) and Theorem C.17(i)–(ii), (C.2.7)–(C.2.8), with proof (pp. 511–512); sheet-order sign in the remark on p. 513. [Public author copy, p. 511](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=511).
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024. Page numbers follow the linked authors’ PDF. Appendix C, §C.2.3: pole order following Definition C.14 (p. 510); chart (C.2.6) and Theorem C.17(i)–(ii), (C.2.7)–(C.2.8), with proof (pp. 511–512); sheet-order sign in the remark on p. 513. [Public author copy, p. 511](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=511).
