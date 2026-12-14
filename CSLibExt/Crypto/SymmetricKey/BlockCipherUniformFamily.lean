@@ -8,9 +8,21 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.SymmetricKey.PRP
 public import MathlibExt.Computability.Complexity
+
+/-!
+# Uniform block-cipher families
+
+Families of permutations of $b(n)$-bit blocks indexed by $\kappa(n)$-bit keys, with uniform
+polynomial-time lengths and evaluators, efficient randomized forward-query distinguishers, and the
+block-cipher and PRP predicates on such families (`Cslib.Crypto.BlockCipher.uniformBlockCipher`).
+
+## References
+
+* [D. Boneh and V. Shoup,
+  *A Graduate Course in Applied Cryptography* (Chapter 4)][boneh2023graduate]
+-/
 
 @[expose] public section
 
@@ -91,13 +103,18 @@ of any secure block cipher.
 Sources: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
 Chapter 4; J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, third edition,
 CRC Press, 2020, the definitions of block ciphers and pseudorandom permutations. -/
-def_wanted uniformBlockCipher (κ b : ℕ → ℕ) :
+def uniformBlockCipher (κ b : ℕ → ℕ) :
     { predicates : (CipherFamily κ b → Prop) × (CipherFamily κ b → Prop) //
       ∀ F : CipherFamily κ b,
         (predicates.1 F ↔ IsUniformBlockCipher κ b F) ∧
         (predicates.2 F ↔ predicates.1 F ∧
           ∀ coins : Polynomial ℕ,
             Cslib.Crypto.PRP.PRPSecure
-              (S := fun n => Fin (coins.eval n) → Bool) F (PPTForward b coins)) }
+              (S := fun n => Fin (coins.eval n) → Bool) F (PPTForward b coins)) } :=
+  ⟨(fun F => IsUniformBlockCipher κ b F, fun F => IsUniformBlockCipher κ b F ∧
+      ∀ coins : Polynomial ℕ,
+        Cslib.Crypto.PRP.PRPSecure
+          (S := fun n => Fin (coins.eval n) → Bool) F (PPTForward b coins)),
+    fun _ => ⟨Iff.rfl, Iff.rfl⟩⟩
 
 end Cslib.Crypto.BlockCipher
