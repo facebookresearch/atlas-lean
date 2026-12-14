@@ -21,7 +21,7 @@ $$
 \end{cases}
 $$
 
-the logarithmic potential $\Phi_\star(t) = \int \log|y - t|\, \sigma_{sc}(dy)$ of the semicircle law on $[-2, 2]$ up to the source's additive normalization;
+the logarithmic potential $\Phi_\star(t) = \int \log|y - t|\, \sigma_{sc}(dy)$ of the semicircle law on $[-2, 2]$;
 $L$ is Maïda's spiked top-eigenvalue rate, $\theta(m) = \sqrt{2p(p-1)}\,\lambda m^{p-2}(1 - m^2)$ and $t(x) = \sqrt{2p/(p-1)}\, x$. Both $S_\star$ and $S_0$ take values in $[-\infty, \infty)$: the term $\tfrac{1}{2}\log(1 - m^2)$ is $-\infty$ at $m = \pm 1$, and $L = \infty$ below the bulk edge.
 
 **Theorem (Ben Arous–Mei–Montanari–Nica).** For all Borel sets $M \subset [-1, 1]$ and $E \subset \mathbb{R}$,
@@ -39,7 +39,7 @@ and the same two bounds hold with $\operatorname{Crt}_{N,0}$ in place of $\opera
 ## Depends on
 
 - [Spiked Gaussian tensor model and maximum-likelihood landscape](spiked-tensor-model-and-mle-landscape.md): the counters $\operatorname{Crt}_{N,\star}, \operatorname{Crt}_{N,0}$
-- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): the potential $\Phi_\star$
+- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): the semicircle law $\sigma_{sc}$ and the closed form of its logarithmic potential
 - [Spiked tensor conditional Hessian as a rank-one GOE perturbation](spiked-hessian-rank-one-goe-perturbation.md): Maïda's rate $L$ and the parameters $\theta(m), t(x)$
 
 ## Proof depends on
