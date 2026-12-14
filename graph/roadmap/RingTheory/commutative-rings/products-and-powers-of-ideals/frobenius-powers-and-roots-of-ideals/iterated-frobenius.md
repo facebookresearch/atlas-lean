@@ -6,7 +6,7 @@ $$
 F\colon R\longrightarrow R,\qquad F(x)=x^p\quad(x\in R).
 $$
 
-For a positive integer $e$, $F^e$ denotes the $e$-fold iterate of $F$, so $F^e(x)=x^{p^e}$ for all $x\in R$.
+For a positive integer $e$, $F^e$ denotes the $e$-fold iterate of $F$: $F^e(x)=x^{p^e}$ for all $x\in R$.
 
 ## Depends on
 
