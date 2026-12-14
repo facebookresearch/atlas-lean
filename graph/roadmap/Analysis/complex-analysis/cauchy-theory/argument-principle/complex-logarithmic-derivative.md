@@ -1,14 +1,20 @@
 # Logarithmic derivative of a complex function
 
-Let $f$ be a complex-valued differentiable function of a complex variable. Its *logarithmic derivative* is the function on the set where $f$ is nonzero given by
+For $f:\mathbb C\to\mathbb C$, the *logarithmic derivative* of $f$ is the function
+on $\mathbb C$ given by
 
 $$
-z\longmapsto \frac{f'(z)}{f(z)}.
+z\longmapsto \frac{f'(z)}{f(z)},
 $$
 
-## Depends on
+where $f'(z)$ is the complex derivative of $f$ at $z$, taken to be $0$ where $f$
+is not complex differentiable, and $w/0=0$ for every $w\in\mathbb C$.
 
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): here the scalar $f'(z)$ represents the derivative over $\mathbb C$.
+## Remarks
+
+Mathlib defines `logDeriv` for every function $\mathbb K\to\mathbb K'$ between
+nontrivially normed fields, with $\mathbb K'$ a normed $\mathbb K$-algebra; this
+page states the case $\mathbb K=\mathbb K'=\mathbb C$.
 
 ## Sources
 
