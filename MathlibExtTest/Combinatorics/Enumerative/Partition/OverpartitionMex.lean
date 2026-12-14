@@ -71,3 +71,21 @@ example : Nat.ModEq 2 (D3 10) 1 := by
   exact (sigmaMexOverpartition_parity 10 (by decide)).1 ⟨4, rfl⟩
 
 end MetaMathlibExt.sigmaMexOverpartition_eq_D3
+
+namespace MetaMathlibExt.sigmaMexOverpartition_generating_function
+
+open QPochhammer
+
+-- At `r = 2` the product is the generating function of OEIS A001936, as the source observes.
+example (q : ℂ) (hq : ‖q‖ < 1) :
+    ∑' n : ℕ, (sigmaMexOverpartition 2 n : ℂ) * q ^ n =
+      qPochhammerInfRaw (-q) q * qPochhammerInfRaw (q ^ 4) (q ^ 4) /
+        (qPochhammerInfRaw q q * qPochhammerInfRaw (q ^ 2) (q ^ 4)) :=
+  sigmaMexOverpartition_generating_function 2 (by norm_num) q hq
+
+-- At `q = 0` every product is `1`, so the series keeps only its constant term.
+example : ∑' n : ℕ, (sigmaMexOverpartition 3 n : ℂ) * 0 ^ n = 1 := by
+  rw [sigmaMexOverpartition_generating_function 3 (by norm_num) 0 (by simp)]
+  simp [qPochhammerInfRaw]
+
+end MetaMathlibExt.sigmaMexOverpartition_generating_function
