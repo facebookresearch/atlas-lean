@@ -359,10 +359,11 @@ theorem measurableSet_survival (h : IsCoxConstruction μ Y E r c) {t : ℝ} (ht 
   exact measurableSet_lt ((measurable_integratedIntensity h.measurable_rate t).comp
     h.measurable_path) h.measurable_clock
 
-/-- **Cox survival, weighted by a function of the path.** For every bounded measurable `f` on the
-path space and `t ≥ 0`, `E[f(Y) 𝟙{T > t}] = E[f(Y) exp(-m_Y(t))]`, where
-`m_Y(t) = ∫_0^t r(Y, u) du`: given the path, the first point exceeds `t` with probability
-`exp(-m_Y(t))`.
+/-- **Cox survival, weighted by a function of the path.** For a Cox construction with first time
+`T`, any bounded measurable `f` on the path space and `t ≥ 0` satisfy
+`E[f(Y) 𝟙{T > t}] = E[f(Y) exp(-m_Y(t))]`, where `m_Y(t) = ∫_0^t r(Y, u) du`.
+The clock tail at zero has measure one, so independence of the clock from the path implies
+that the whole space has measure one.
 
 Source: D. R. Cox, "Some statistical methods connected with series of events", Journal of
 the Royal Statistical Society, Series B 17 (1955), 129–157,
@@ -371,11 +372,19 @@ J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
 Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
 doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
 Section 3.2, Eq. (23). -/
-theorem integral_mul_indicator_survival [IsProbabilityMeasure μ]
+theorem integral_mul_indicator_survival
     (h : IsCoxConstruction μ Y E r c) {f : 𝒴 → ℝ} (hf : Measurable f) {C : ℝ}
     (hfC : ∀ y, |f y| ≤ C) {t : ℝ} (ht : 0 ≤ t) :
     ∫ ω, f (Y ω) * {ω | ENNReal.ofReal t < coxTime Y E r ω}.indicator 1 ω ∂μ =
       ∫ ω, f (Y ω) * exp (-integratedIntensity (r (Y ω)) t) ∂μ := by
+  haveI : IsProbabilityMeasure μ := ⟨by
+    have htail : μ (E ⁻¹' Ioi (0 : ℝ)) = 1 := by
+      change μ {ω | 0 < E ω} = 1
+      simpa only [neg_zero, exp_zero, ENNReal.ofReal_one] using h.clock_tail 0 le_rfl
+    have hind := h.indep.measure_inter_preimage_eq_mul
+      univ (Ioi (0 : ℝ)) MeasurableSet.univ measurableSet_Ioi
+    rw [preimage_univ, univ_inter, htail, mul_one] at hind
+    exact hind.symm⟩
   have hm := measurable_integratedIntensity h.measurable_rate t
   let g : 𝒴 × ℝ → ℝ := fun p => f p.1 * if integratedIntensity (r p.1) t < p.2 then 1 else 0
   have hg : Measurable g := (hf.comp measurable_fst).mul (Measurable.ite
@@ -422,7 +431,7 @@ J. Wirtz and S. Guindon, "Rate of coalescence of lineage pairs in the spatial
 Λ-Fleming–Viot process", Theoretical Population Biology 146 (2022), 15–28,
 doi:10.1016/j.tpb.2022.05.002 (arXiv:2109.05833v1),
 Section 3.2, Eq. (23). -/
-theorem measureReal_survival_inter [IsProbabilityMeasure μ] (h : IsCoxConstruction μ Y E r c)
+theorem measureReal_survival_inter (h : IsCoxConstruction μ Y E r c)
     {B : Set 𝒴} (hB : MeasurableSet B) {t : ℝ} (ht : 0 ≤ t) :
     μ.real ({ω | ENNReal.ofReal t < coxTime Y E r ω} ∩ Y ⁻¹' B) =
       ∫ ω in Y ⁻¹' B, exp (-integratedIntensity (r (Y ω)) t) ∂μ := by

@@ -20,8 +20,9 @@ import Mathlib.Tactic.Linarith
 For a positive horizon and exact feasible minimizers of a positive-definite quadratic stage cost
 with a nonnegative terminal cost, `ControlTheory.MPC.nominal_value_and_stability` gives value
 decrease, quadratic bounds, recursive feasibility, convergence, and a stability radius. The
-constraints contain the origin, the dynamics fix it at zero input, and the admissible terminal
-feedback fixes it, keeps the terminal set inside itself, and satisfies terminal cost decrease.
+constraints contain the origin, and the admissible terminal feedback fixes zero, keeps the terminal
+set inside itself, and satisfies terminal cost decrease. These conditions, with the stated cost
+assumptions, force the dynamics to fix the origin at zero input.
 The terminal set is contained in the state constraint set and contains an open ball about zero
 on which the terminal cost has a nonnegative quadratic upper bound.
 
@@ -132,13 +133,19 @@ private theorem terminal_plan {X U : Type*} {f : X → U → X} {ℓ : X → U �
     simpa only [Cost, ht, u] using hs N
 
 /-- **Nominal MPC value decrease, recursive feasibility and stability.** Let `f` be real
-Euclidean state/input dynamics with `f 0 0 = 0` and horizon `N > 0`. The state, input and terminal
-sets `Xs`, `Us` and `Xf` contain zero, and `Xf ⊆ Xs`. The stage cost `ℓ` is $x^T Q x + u^T R u$
+Euclidean state/input dynamics with horizon `N > 0`. The state, input and terminal sets `Xs`, `Us`
+and `Xf` contain zero, and `Xf ⊆ Xs`. The stage cost `ℓ` is $x^T Q x + u^T R u$
 for positive-definite matrices `Q` and `R`; `α` is the smallest eigenvalue of `Q` (so the state
 dimension is positive and `α > 0`). The terminal cost `Vf` is nonnegative on `Xf` with `Vf 0 = 0`.
 On `Xf`, the terminal feedback `κ` is admissible, fixes zero, takes successors into `Xf`, and
 satisfies `Vf (f x (κ x)) - Vf x ≤ -ℓ x (κ x)`. The open ball `‖x‖ < r` for `r > 0` lies in
 `Xf`, with `Vf x ≤ β * ‖x‖ ^ 2` there and `β ≥ 0`.
+
+The equilibrium `f 0 0 = 0` follows from these assumptions. Invariance and `κ 0 = 0` put
+`y = f 0 0` in `Xf`. Since `ℓ 0 0 = 0` and `Vf 0 = 0`, descent at zero gives `Vf y ≤ 0`,
+so `Vf y = 0` by nonnegativity on `Xf`. Invariance puts the terminal successor of `y` in `Xf`
+as well. Its nonnegative terminal cost and descent at `y` give `ℓ y (κ y) ≤ 0`. The quadratic
+lower bound `α * ‖y‖ ^ 2 ≤ ℓ y (κ y)` and `0 < α` then force `y = 0`.
 
 `XN` consists of states admitting a `Feasible` plan. At each such state `opt` picks a feasible
 minimizer of `Cost`, so its cost `V` is the attained infimum. The one-step closed loop `next`
@@ -161,7 +168,7 @@ theorem nominal_value_and_stability {n m N : ℕ}
     {Xs Xf : Set (EuclideanSpace ℝ (Fin n))} {Us : Set (EuclideanSpace ℝ (Fin m))}
     {Q : Matrix (Fin n) (Fin n) ℝ} {R : Matrix (Fin m) (Fin m) ℝ}
     {Vf : EuclideanSpace ℝ (Fin n) → ℝ} {κ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    {r β α : ℝ} (hN : 0 < N) (_hf₀ : f 0 0 = 0) (_hXs₀ : 0 ∈ Xs) (_hUs₀ : 0 ∈ Us)
+    {r β α : ℝ} (hN : 0 < N) (_hXs₀ : 0 ∈ Xs) (_hUs₀ : 0 ∈ Us)
     (_hXf₀ : 0 ∈ Xf) (hsub : Xf ⊆ Xs) (hQ : Q.PosDef) (hR : R.PosDef)
     (hα : IsLeast (range hQ.isHermitian.eigenvalues) α) (hVf : ∀ x ∈ Xf, 0 ≤ Vf x)
     (_hVf₀ : Vf 0 = 0) (_hκ₀ : κ 0 = 0) (hκU : ∀ x ∈ Xf, κ x ∈ Us)

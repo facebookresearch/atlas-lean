@@ -145,7 +145,7 @@ theorem exists_isIntegralCurveOn_riccati (hd : 0 ≤ d) (hκ : 0 ≤ κ) {z₀ :
   obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact isCompact_Icc
     ((locallyLipschitz_riccati b d κ).locallyLipschitzOn (s := Icc 0 1))
   obtain ⟨φ, hφ0, hφbox, hφ⟩ := MathlibExt.Analysis.ODE.exists_forall_hasDerivAt_mem_Icc
-    zero_le_one hK (by rw [riccati_zero]; exact hd) (by rw [riccati_one]; linarith) 0 hz₀
+    hK (by rw [riccati_zero]; exact hd) (by rw [riccati_one]; linarith) 0 hz₀
   exact ⟨φ, fun t ht ↦ (hφ t ht).hasDerivWithinAt, hφ0, hφbox⟩
 
 -- A solution started in `[0, 1]` stays in `[0, 1]` (`d, κ ≥ 0`).

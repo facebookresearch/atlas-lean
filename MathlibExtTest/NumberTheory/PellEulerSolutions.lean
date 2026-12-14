@@ -39,14 +39,13 @@ example :
 example (j : ℕ) :
     1 * (1 * (threeTwo ^ j).x + 2 * 1 * (threeTwo ^ j).y) ^ 2 -
       2 * (1 * 1 * (threeTwo ^ j).y + 1 * (threeTwo ^ j).x) ^ 2 = -1 :=
-  (pell_euler_solutions 1 2 (-1) 1 1 (by norm_num) threeTwo_isFundamental.d_nonsquare
-    (by norm_num) (by norm_num) threeTwo threeTwo_isFundamental).1 j
+  (pell_euler_solutions 1 2 (-1) 1 1 (by norm_num) (by norm_num) (by norm_num) threeTwo
+    threeTwo_isFundamental).1 j
 
 -- The negative Pell equation `T² - 2U² = -1` has infinitely many integer solutions.
 example : {p : ℤ × ℤ | p.1 ^ 2 - 2 * p.2 ^ 2 = -1}.Infinite := by
-  obtain ⟨hsol, hinj⟩ := pell_euler_solutions 1 2 (-1) 1 1 (by norm_num)
-    threeTwo_isFundamental.d_nonsquare (by norm_num) (by norm_num) threeTwo
-    threeTwo_isFundamental
+  obtain ⟨hsol, hinj⟩ := pell_euler_solutions 1 2 (-1) 1 1 (by norm_num) (by norm_num)
+    (by norm_num) threeTwo threeTwo_isFundamental
   exact Set.infinite_of_injective_forall_mem hinj fun j => by simpa using hsol j
 
 -- Both coefficients may be negative: `-2T² + 3U² = 1` has infinitely many integer solutions.
@@ -55,7 +54,7 @@ example : {p : ℤ × ℤ | -2 * p.1 ^ 2 + 3 * p.2 ^ 2 = 1}.Infinite := by
   have hsq : ¬ IsSquare (-2 * -3 : ℤ) :=
     Pell.Solution₁.d_nonsquare_of_one_lt_x (a := .mk 5 2 (by norm_num)) (by simp)
   obtain ⟨ε, hε⟩ := Pell.IsFundamental.exists_of_not_isSquare (by norm_num) hsq
-  obtain ⟨hsol, hinj⟩ := pell_euler_solutions (-2) (-3) 1 1 1 (by norm_num) hsq (by norm_num)
+  obtain ⟨hsol, hinj⟩ := pell_euler_solutions (-2) (-3) 1 1 1 (by norm_num) (by norm_num)
     (by norm_num) ε hε
   refine Set.infinite_of_injective_forall_mem hinj fun j => ?_
   simp only [Set.mem_ofPred_eq]

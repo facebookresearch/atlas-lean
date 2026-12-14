@@ -276,10 +276,11 @@ private theorem pwmSignal_ratIndicator (q : ℚ) (hq : 0 < q) (u : ℝ) :
 
 /-! ### Headline -/
 
-/-- **PWM averaging bound.** For `ε > 0`, `T ≥ 0` and an `Ld`-Lipschitz duty `d` with values in
-`[0, 1]` on `[0, T]`, the primitive of `s_ε - d` satisfies `|q(t)| ≤ ε (1 + Ld T / 2)` for every
-`t ∈ [0, T]`, including times inside a partial final cycle. -/
-theorem abs_pwmPrimitive_le (T ε : ℝ) (Ld : ℝ≥0) (d : ℝ → ℝ) (hT : 0 ≤ T) (hε : 0 < ε)
+/-- **PWM averaging bound.** For `ε > 0` and an `Ld`-Lipschitz duty `d` with values in `[0, 1]`
+on `[0, T]`, the primitive of `s_ε - d` satisfies `|q(t)| ≤ ε (1 + Ld T / 2)` for every
+`t ∈ [0, T]`, including times inside a partial final cycle. Membership in `[0, T]` implies
+`0 ≤ T`. -/
+theorem abs_pwmPrimitive_le (T ε : ℝ) (Ld : ℝ≥0) (d : ℝ → ℝ) (hε : 0 < ε)
     (hd : ∀ t ∈ Icc 0 T, d t ∈ Icc 0 1) (hLip : LipschitzOnWith Ld d (Icc 0 T))
     (t : ℝ) (ht : t ∈ Icc 0 T) :
     |pwmPrimitive ε d t| ≤ ε * (1 + (Ld : ℝ) * T / 2) := by
@@ -342,12 +343,12 @@ theorem abs_pwmPrimitive_partialCycle_le (T ε : ℝ) (d : ℝ → ℝ) (hε : 0
 
 /-! ### Constant duty (`Ld = 0`) -/
 
-/-- The headline at `Ld = 0`: for `ε > 0`, a constant duty `c ∈ [0, 1]` gives `|q(t)| ≤ ε` on
-`[0, T]`. -/
-theorem abs_pwmPrimitive_le_of_const (T ε c : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) (hc : c ∈ Icc 0 1)
+/-- The headline at `Ld = 0`: for `ε > 0`, a constant duty `c ∈ [0, 1]` gives `|q(t)| ≤ ε` for
+`t ∈ [0, T]`. Membership in `[0, T]` implies `0 ≤ T`. -/
+theorem abs_pwmPrimitive_le_of_const (T ε c : ℝ) (hε : 0 < ε) (hc : c ∈ Icc 0 1)
     (t : ℝ) (ht : t ∈ Icc 0 T) :
     |pwmPrimitive ε (fun _ => c) t| ≤ ε * (1 + ((0 : ℝ≥0) : ℝ) * T / 2) := by
-  exact abs_pwmPrimitive_le T ε 0 (fun _ => c) hT hε (fun _ _ => hc)
+  exact abs_pwmPrimitive_le T ε 0 (fun _ => c) hε (fun _ _ => hc)
     (LipschitzWith.const c).lipschitzOnWith t ht
 
 /-- Sharp constant-duty envelope: `0 ≤ q(t) ≤ c (1 - c) ε` for all `t ≥ 0`. -/

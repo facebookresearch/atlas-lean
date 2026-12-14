@@ -92,15 +92,23 @@ theorem no_hEdge_of_not_vertex (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d
   · exact hnv k (Prod.ext (by omega) hy)
   · exact hnv (k + 1) (Prod.ext (by omega) (by rw [hyc]; exact hy))
 
-/-- In a simple walk, a vertical step on the segment above the vertex `pos d m` is step `m` or step
-  `m - 1`. -/
+/-- In a simple closed walk, a step starting at `x = c` whose endpoint heights straddle `h`
+  (including the lower endpoint but excluding the upper) is step `m` or its cyclic predecessor
+  when `pos d m = (c, h)`. The straddling condition forces the step to be vertical. -/
 theorem vEdge_lower_index (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hsimple : Function.Injective (pos d)) (c h : ℤ) (m : Fin n) (hpm : pos d m = (c, h))
-    (j : Fin n) (hvj : isVertEdge (d j)) (hxj : (pos d j).1 = c)
+    (j : Fin n) (hxj : (pos d j).1 = c)
     (hstraddle : min ((pos d j).2) ((pos d (j + 1)).2) ≤ h ∧
       h < max ((pos d j).2) ((pos d (j + 1)).2)) :
     j = m ∨ j + 1 = m := by
   obtain ⟨hmn, hmx⟩ := hstraddle
+  have hdir : isVertEdge (d j) ∨ isHorizEdge (d j) := by
+    generalize d j = w
+    fin_cases w <;> decide
+  have hvj : isVertEdge (d j) := hdir.resolve_right fun hhj => by
+    have hy := horiz_y_const d hclosed j hhj
+    simp only [hy, min_self, max_self] at hmn hmx
+    exact (not_lt_of_ge hmn) hmx
   have hxc := vert_x_const d hclosed j hvj
   rcases vert_y_step d hclosed j hvj with hy | hy
   · exact Or.inl (hsimple ((Prod.ext hxj (by omega)).trans hpm.symm))
@@ -159,7 +167,7 @@ theorem leftCell_parity_eq_of_straight (d : Fin n → Fin 4) (hclosed : ∑ i, s
     simp only [leftCell, hp1]
     apply rayParity_hstep d hclosed (pos d k).1 (pos d k).2
     intro j hvj hxj hstrd
-    rcases vEdge_lower_index d hclosed hsimple ((pos d k).1 + 1) (pos d k).2 (k + 1) hp1 j hvj hxj
+    rcases vEdge_lower_index d hclosed hsimple ((pos d k).1 + 1) (pos d k).2 (k + 1) hp1 j hxj
         ⟨hstrd.1, hstrd.2⟩ with h | h
     · rw [h, hst, hdk] at hvj; exact absurd hvj (by decide)
     · rw [add_right_cancel h, hdk] at hvj; exact absurd hvj (by decide)

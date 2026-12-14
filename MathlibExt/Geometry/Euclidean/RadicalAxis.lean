@@ -139,10 +139,11 @@ theorem finrank_direction_radicalAxis [FiniteDimensional ℝ E]
 
 /-- Two distinct common points of planar circles with distinct centers determine the radical
 axis: it is the affine line through their common chord. -/
-theorem radicalAxis_eq_line_of_mem [FiniteDimensional ℝ E]
+theorem radicalAxis_eq_line_of_mem
     (hdim : Module.finrank ℝ E = 2) {s t : Sphere E} (hc : s.center ≠ t.center)
     {x y : E} (hxy : x ≠ y) (hxs : x ∈ s) (hxt : x ∈ t) (hys : y ∈ s) (hyt : y ∈ t) :
     radicalAxis s t = line[ℝ, x, y] := by
+  haveI : FiniteDimensional ℝ E := FiniteDimensional.of_finrank_eq_succ (n := 1) hdim
   have hle : line[ℝ, x, y] ≤ radicalAxis s t := by
     apply affineSpan_le.mpr
     simp only [Set.insert_subset_iff, Set.singleton_subset_iff]

@@ -177,9 +177,14 @@ theorem algHom_ext_torus {A : Type*} [CommRing A] [Algebra W A] {f g : TorusRing
   exact RingHom.ext fun c => congrArg (fun φ : CrossingQuotient W t →ₐ[W] A => φ c) key
 
 theorem twist_comp_twist (a b : TorusRing t) (hab : a * b = 1)
-    (ha : twist t a b hab a = a) (hb : twist t a b hab b = b) :
+    (ha : twist t a b hab a = a) :
     (twist t a b hab).comp (twist t b a ((mul_comm b a).trans hab)) =
         AlgHom.id W (TorusRing t) := by
+  have hb : twist t a b hab b = b := by
+    have h : twist t a b hab a * twist t a b hab b = 1 := by
+      rw [← map_mul, hab, map_one]
+    rw [ha] at h
+    exact inv_unique h hab
   apply algHom_ext_torus
   · rw [AlgHom.comp_apply, twist_xT, map_mul, twist_xT, hb, mul_assoc, hab, mul_one,
       AlgHom.id_apply]
@@ -198,8 +203,8 @@ variable (t)
 def twistEquiv (i : ℕ) : TorusRing t ≃ₐ[W] TorusRing t :=
   AlgEquiv.ofAlgHom (twist t (tinv t ^ i) (tT t ^ i) (tinv_pow_mul_tT_pow t i))
     (twist t (tT t ^ i) (tinv t ^ i) (tT_pow_mul_tinv_pow t i))
-    (twist_comp_twist _ _ _ (twist_tinv_pow _ _ _ i) (twist_tT_pow _ _ _ i))
-    (twist_comp_twist _ _ _ (twist_tT_pow _ _ _ i) (twist_tinv_pow _ _ _ i))
+    (twist_comp_twist _ _ _ (twist_tinv_pow _ _ _ i))
+    (twist_comp_twist _ _ _ (twist_tT_pow _ _ _ i))
 
 theorem twistEquiv_xT (i : ℕ) : twistEquiv t i (xT t) = xT t * tinv t ^ i := twist_xT _ _ _
 

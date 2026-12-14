@@ -41,8 +41,8 @@ family is a quadratic in `μ`, and its sign is read off from its coefficients.
 * `exists_root_curve_affine`: if `a₁ > 0`, `a₀ = a₂ a₁` and `s = e₂ a₁ + a₂ e₁ - e₀ ≠ 0`, a root
   curve `λ` through `iω`, `ω = √a₁`, is differentiable at `μ₀` with
   `Re λ'(μ₀) = -s / (2 (a₁ + a₂²))`; `s` is the derivative of `a₂(μ) a₁(μ) - a₀(μ)` at `μ₀`.
-* `exists_root_re_pos`: if `a₂ ≥ 0`, `a₁ ≥ 0`, `a₀ > 0` and `a₂ a₁ < a₀`, the cubic
-  `X³ + a₂ X² + a₁ X + a₀` has a root with positive real part.
+* `exists_root_re_pos`: if `a₂ ≥ 0`, `a₁ ≥ 0` and `a₂ a₁ < a₀`, the cubic
+  `X³ + a₂ X² + a₁ X + a₀` has a root with positive real part. The hypotheses imply `a₀ > 0`.
 * `quadratic_pos_of_pos`, `quadratic_eq_mul_sq_of_eq_zero`, `quadratic_neg_iff_of_neg`: for
   `b₀ > 0` and `b₂ > 0`, the sign of `b₀ x² + b₁ x + b₂` on `x ≥ 0` according to the sign of
   `b₁ + 2 √(b₀ b₂)`.
@@ -188,15 +188,15 @@ theorem exists_root_curve_affine {a₀ a₁ a₂ e₀ e₁ e₂ μ₀ : ℝ} (ha
     ring
 
 /-- **A real cubic beyond the Routh–Hurwitz boundary has a root in the right half-plane.** If
-`a₂ ≥ 0`, `a₁ ≥ 0`, `a₀ > 0` and `a₂ a₁ < a₀`, then `z³ + a₂ z² + a₁ z + a₀` has a complex root
-`z` with `Re z > 0`.
+`a₂ ≥ 0`, `a₁ ≥ 0` and `a₂ a₁ < a₀`, then `z³ + a₂ z² + a₁ z + a₀` has a complex root
+`z` with `Re z > 0`. The hypotheses imply `a₀ > 0` since `a₂ a₁ ≥ 0`.
 
 Source: Della Marca, d'Onofrio, Sensi and Sottile (2023), arXiv:2303.14248v1, Section 3, proof of
 Theorem 2 (loss of stability when `a₁ a₂ - a₃ < 0`); K. J. Åström and R. M. Murray, *Feedback
 Systems*, 2nd ed. (2021), §2.2 (the Routh–Hurwitz condition for cubics). -/
-theorem exists_root_re_pos {a₀ a₁ a₂ : ℝ} (ha₂ : 0 ≤ a₂) (ha₁ : 0 ≤ a₁) (ha₀ : 0 < a₀)
-    (h : a₂ * a₁ < a₀) :
+theorem exists_root_re_pos {a₀ a₁ a₂ : ℝ} (ha₂ : 0 ≤ a₂) (ha₁ : 0 ≤ a₁) (h : a₂ * a₁ < a₀) :
     ∃ z : ℂ, z ^ 3 + (a₂ : ℂ) * z ^ 2 + (a₁ : ℂ) * z + (a₀ : ℂ) = 0 ∧ 0 < z.re := by
+  have ha₀ : 0 < a₀ := lt_of_le_of_lt (mul_nonneg ha₂ ha₁) h
   let p : Polynomial ℝ := .X ^ 3 + (.C a₂ * .X ^ 2 + .C a₁ * .X) + .C a₀
   have hp : p.natDegree = 3 := by
     have h₁ : (Polynomial.C a₁ * Polynomial.X).natDegree ≤ 2 :=

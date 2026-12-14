@@ -45,7 +45,7 @@ example (N : ℕ) : ∃ n ≥ N, ∃ χ : ℤ → Fin 3,
     9 * ((schurSolutions n).filter (fun x => ∀ i j, χ (x i) = χ (x j))).card <
       (schurSolutions n).card := by
   obtain ⟨ε, hε, hf⟩ := (isUncommonOverIntegers_iff schur).mp
-    (isUncommonOverIntegers_of_odd 1 (by decide) schur (by decide)
+    (isUncommonOverIntegers_of_odd 1 schur (by decide)
       ⟨2, 0, by decide, by decide⟩ 3 (by decide))
   obtain ⟨n, hn, χ, hχ⟩ := frequently_atTop.mp hf N
   refine ⟨n, hn, χ, ?_⟩
@@ -64,7 +64,7 @@ example (N : ℕ) : ∃ n ≥ N, ∃ χ : ℤ → Fin 3,
 
 -- A nonprimitive equation with a negative pivot; every constant tuple is a solution.
 example : IsUncommonOverIntegers (![-8, 2, 2, 2, 2] : Fin 5 → ℤ) 4 :=
-  isUncommonOverIntegers_of_odd 2 (by decide) _ (by decide) ⟨0, 1, by decide, by decide⟩ 4
+  isUncommonOverIntegers_of_odd 2 _ (by decide) ⟨0, 1, by decide, by decide⟩ 4
     (by decide)
 
 end MetaMathlibExt.isUncommonOverIntegers_of_odd.Test

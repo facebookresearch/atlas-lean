@@ -27,6 +27,10 @@ example (l : ℕ) : weightedSchreierCount 1 (l + 1) = Nat.fib (l + 2) + 1 := by
 example {k : ℕ} (hk : 0 < k) : weightedSchreierCount k 0 = 1 :=
   weightedSchreierCount_of_lt hk
 
+-- The positive-index case needs only positivity of m and m < k, even at k = 2.
+example : weightedSchreierCount 2 1 = Nat.fib (1 + 1) :=
+  weightedSchreierCount_of_pos_of_lt (by decide) (by decide)
+
 -- At bound 4, moving the zero-weight element into the interval changes the count.
 example : weightedSchreierCount 5 4 = 5 := weightedSchreierCount_of_lt (by decide)
 example : weightedSchreierCount 4 4 = 6 := by decide

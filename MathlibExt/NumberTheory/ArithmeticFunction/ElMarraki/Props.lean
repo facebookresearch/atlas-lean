@@ -1564,16 +1564,19 @@ public theorem el_marraki_prop8 {α : ℕ} {A B R u0 v0 T x : ℝ}
 
 /-- **Stieltjes upgrade from $|N(u)|$ to $|M(x)|$ (Section 5 zero-free-region form).** Let $M$
 and $N$ be as in `ElMarraki.Identities`. Given $\alpha \in \mathbb{N}$, $C \ge e^{e^2}$,
-$K_C \ge 0$, $\varepsilon_0, \varepsilon > 0$, $T$ with $\log C \le 0.9 T$ and $10(\alpha+1) \le T$,
-and $x \ge e^T$, assuming $|M(C)| \le K_C C$,
+$\varepsilon_0, \varepsilon > 0$, $T$ with $\log C \le 0.9 T$ and $10(\alpha+1) \le T$,
+and $x \ge e^T$, assuming $|M(C)| \le K_C C$ (which implies $K_C \ge 0$),
 $|N(u)| \le \varepsilon_0 u (\log \log u)^{2\alpha+2} / (\log u)^\alpha$ for $u \ge C$, and
 $|N(u)| \le \varepsilon u (\log \log u)^{2\alpha+2} / (\log u)^\alpha$ for $u \ge e^T$, bounds
 $|M(x)|$ by an explicit multiple of $x (\log \log x)^{2\alpha+2} / (\log x)^{\alpha+1}$.
 
-Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
-effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Proposition 10, eq. (5.4). -/
+This generalises the non-strict estimate in the proof on p. 429 of M. El Marraki,
+*Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques effectives fortes*,
+J. Théor. Nombres Bordeaux 7 (1995), Proposition 10, eq. (5.4). Substituting $C = e^{189}$,
+$K_C = 1/4345$ and $\varepsilon_0 = \varepsilon$ recovers the coefficient of (5.4), not the
+strict inequality stated on p. 428 for $x > e^T$. -/
 public theorem el_marraki_prop10 {α : ℕ} {C K_C eps0 eps T x : ℝ}
-    (hC : Real.exp (Real.exp 2) ≤ C) (hKC : 0 ≤ K_C) (heps0 : 0 < eps0) (_heps : 0 < eps)
+    (hC : Real.exp (Real.exp 2) ≤ C) (heps0 : 0 < eps0) (_heps : 0 < eps)
     (hCT : Real.log C ≤ 0.9 * T) (haT : 10 * ((α : ℝ) + 1) ≤ T)
     (hMC : |mertensSum C| ≤ K_C * C)
     (hN_C : ∀ u, C ≤ u → |N u| ≤
@@ -1814,6 +1817,8 @@ public theorem el_marraki_prop10 {α : ℕ} {C K_C eps0 eps T x : ℝ}
     linarith
   set W : ℝ := x * (Real.log (Real.log x)) ^ (2 * α + 2) / (Real.log x) ^ (α + 1)
   have hW_pos : 0 < W := by positivity
+  have hKC : 0 ≤ K_C :=
+    nonneg_of_mul_nonneg_left ((abs_nonneg _).trans hMC) (lt_of_lt_of_le (Real.exp_pos _) hC)
   have hB1 : (K_C + eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 1)) * C ≤
       ((K_C + eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 1)) *
         (C * T ^ (α + 1) / (Real.exp T * (Real.log T) ^ (2 * α + 2)))) * W := by
@@ -1821,8 +1826,8 @@ public theorem el_marraki_prop10 {α : ℕ} {C K_C eps0 eps T x : ℝ}
         (T ^ (α + 1) / Real.exp T) * (1 / (Real.log T) ^ (2 * α + 2)) :=
       mul_le_mul hanti1 hll_inv (by positivity) (by positivity)
     have h1 := mul_le_mul_of_nonneg_left hm
-      (by positivity : 0 ≤ (K_C + eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) /
-        (Real.log C) ^ (α + 1)) * C)
+      (mul_nonneg (add_nonneg hKC (by positivity)) (by positivity) :
+        0 ≤ (K_C + eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 1)) * C)
     have h2 := mul_le_mul_of_nonneg_right h1 hW_pos.le
     have hlhs : ((K_C + eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α +
       1)) * C) *

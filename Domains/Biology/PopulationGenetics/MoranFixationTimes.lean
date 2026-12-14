@@ -878,7 +878,7 @@ theorem meanFixationTimeB_eq {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) {N i : ℕ} 
   unfold meanFixationTimeB
   have hmk : (⟨min i N, Nat.lt_succ_of_le (min_le_right i N)⟩ : Fin (N + 1)) =
       ⟨i, by omega⟩ := by ext; simp; omega
-  rw [hmk, condMeanAbsorptionTime_zero_eq (by omega) (isAbsorbingBirthDeath hr (by omega))
+  rw [hmk, condMeanAbsorptionTime_zero_eq (isAbsorbingBirthDeath hr (by omega))
     (by simp [Fin.ext_iff]; omega)]
   simp only
   unfold potential

@@ -29,5 +29,5 @@ example : (∫ _ in ({0} : Set ℝ), Real.log (1 / 3) ∂twoAtoms) ≤ 2 * Real.
     norm_num [smul_eq_mul]
   have h := setIntegral_log_le_measure_mul_log_inv_measure twoAtoms (fun _ => (1 / 3 : ℝ))
     (fun _ => by norm_num) (integrable_const _) hnorm {0} (measurableSet_singleton 0)
-    (by rw [hE]; norm_num) (by rw [hE]; simp) (integrable_const _)
+    (by rw [hE]; norm_num) (integrable_const _)
   simpa only [hE, ENNReal.toReal_ofNat] using h

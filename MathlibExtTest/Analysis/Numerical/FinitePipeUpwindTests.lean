@@ -110,7 +110,7 @@ example (v : ℕ → Fin 2 → ℝ) (hin : ∀ n, v n 0 = 7) (hinit : v 0 1 = 97
     norm_num [hinit, Real.norm_eq_abs]
   have h := finite_pipe_upwind_error (N := 1) (by decide) (ℓ := 1) (T := 1) (dt := 1)
     (a := 1) (Btt := 0) (Bxx := 0) (ε₀ := 90) (u := fun _ => 7) (v := v)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     contDiff_const.contDiffOn (by simp) (by simp [iteratedDerivWithin_const])
     (by simp [iteratedDerivWithin_const]) (by norm_num)
     (fun n _ => hin n) (fun n _ i => by simpa using hstep n i) hE

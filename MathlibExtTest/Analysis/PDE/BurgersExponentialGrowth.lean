@@ -51,7 +51,7 @@ example (ν c x₀ t x : ℝ) (hν : 0 < ν) : burgersSolution ν (fun _ => c) x
       hg (initialHeatProfile_pos ν (fun _ => c) x₀) (ν * t) x)
   change -2 * ν * (deriv (heatSolution f (ν * t)) x / heatSolution f (ν * t) x) = c
   rw [(heatSolution_hasDerivAt_deriv_of_exp_growth
-    (initialHeatProfile_contDiff continuous_const ν x₀) hg hdg (ν * t) x).deriv,
+    (initialHeatProfile_contDiff continuous_const ν x₀) hdg (ν * t) x).deriv,
     hd, heatSolution_const_mul]
   field_simp
 

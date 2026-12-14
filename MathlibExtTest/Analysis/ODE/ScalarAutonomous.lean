@@ -48,7 +48,7 @@ theorem exists_logistic_solution :
       IsIntegralCurveOn x (fun _ => logistic) (Ici 0) := by
   obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact isCompact_Icc
     (locallyLipschitz_logistic.locallyLipschitzOn (s := Icc (0 : ℝ) 1))
-  obtain ⟨x, hx0, hxbox, hx⟩ := exists_forall_hasDerivAt_mem_Icc zero_le_one hK
+  obtain ⟨x, hx0, hxbox, hx⟩ := exists_forall_hasDerivAt_mem_Icc hK
     (by norm_num [logistic]) (by norm_num [logistic]) 0 (x₀ := 1 / 2) (by norm_num)
   exact ⟨x, hx0, hxbox, fun t ht => (hx t ht).hasDerivWithinAt⟩
 

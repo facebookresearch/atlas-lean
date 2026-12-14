@@ -504,19 +504,24 @@ private theorem index_residue (t n N : ℕ) (ht : 0 < t) (hcoprime : Nat.gcd t 6
 
 /--
 **Congruences modulo 24 for triples of 2-regular partitions.** Let $T_2(n)$ be the number of
-triples of 2-regular partitions (partitions with no even part) whose sizes add up to $n$. If
-$t$ is a positive integer with $\gcd(t, 6) = 1$ and $N \in \{33, 57\}$, then for every natural
-number $n$,
+triples of 2-regular partitions (partitions with no even part) whose sizes add up to $n$. For
+natural numbers $t, n$ with $\gcd(t, 6) = 1$ and $N \in \{33, 57\}$,
 $$T_2\left(9n + \frac{N t^2 - 1}{8}\right) \equiv 0 \pmod{24}.$$
+The coprimality condition implies $t > 0$, as required in the cited statement.
 Here $N t^2 - 1$ is divisible by $8$, so the fraction is an integer.
 
 Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
 and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Theorem 1, equation
 T29n24.
 -/
-public theorem tripleTwo_mod_twentyFour (t n N : ℕ) (ht : 0 < t)
+public theorem tripleTwo_mod_twentyFour (t n N : ℕ)
     (hcoprime : Nat.gcd t 6 = 1) (hN : N = 33 ∨ N = 57) :
     Nat.ModEq 24 (tripleRegularPartitionCount 2 (9 * n + (N * t ^ 2 - 1) / 8)) 0 := by
+  have ht : 0 < t := by
+    apply Nat.pos_of_ne_zero
+    intro h
+    subst t
+    exact (by decide : Nat.gcd 0 6 ≠ 1) hcoprime
   let k := 9 * n + (N * t ^ 2 - 1) / 8
   have hk : k % 9 = 4 ∨ k % 9 = 7 := index_residue t n N ht hcoprime hN
   have h₈ : Nat.ModEq 8 (tripleRegularPartitionCount 2 k) 0 := triple_mod_eight k hk

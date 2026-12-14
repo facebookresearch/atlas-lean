@@ -149,12 +149,13 @@ theorem jil_hsegment_reachable_offSupport (B : Set (Site 2)) {lo hi y x₁ x₂ 
     jil_hsegment_mem_floodFill B hx₂lo hx₂hi hoff
   exact ffc_floodFill_path_connected_offSupport hloB h1 h2
 
-/-- All sites of a horizontal segment avoiding `Vc` have the same ray-count parity. -/
+/-- For an integer `x` in `[lo, hi]`, if every site of the horizontal segment at height `y` avoids
+`Vc`, then `(lo, y)` and `(x, y)` have the same ray-count parity. -/
 theorem jil_hsegment_sameParity {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
-    {lo hi y x : ℤ} (hloB : (![lo, y] : Site 2) ∉ Vc.support)
-    (hxlo : lo ≤ x) (hxhi : x ≤ hi)
+    {lo hi y x : ℤ} (hxlo : lo ≤ x) (hxhi : x ≤ hi)
     (hoff : ∀ t : ℤ, lo ≤ t → t ≤ hi → (![t, y] : Site 2) ∉ Vc.support) :
     (Even (jec_rayCount (![lo, y] : Site 2) Vc) ↔ Even (jec_rayCount (![x, y] : Site 2) Vc)) := by
+  have hloB : (![lo, y] : Site 2) ∉ Vc.support := hoff lo le_rfl (le_trans hxlo hxhi)
   have hmem : (![x, y] : Site 2) ∈ ffc_floodFill {p | p ∈ Vc.support} (![lo, y] : Site 2) :=
     jil_hsegment_mem_floodFill {p | p ∈ Vc.support} hxlo hxhi
       (by intro t ht ht'; exact hoff t ht ht')
@@ -168,10 +169,9 @@ theorem jil_hsegment_subset_leftRegion {a : Site 2} (Vc : (hypercubicLattice 2).
     (hoff : ∀ t : ℤ, lo ≤ t → t ≤ hi → (![t, y] : Site 2) ∉ Vc.support)
     (hin : (![x₀, y] : Site 2) ∈ jec_leftRegion Vc) :
     (![x, y] : Site 2) ∈ jec_leftRegion Vc := by
-  have hloB : (![lo, y] : Site 2) ∉ Vc.support := hoff lo le_rfl (le_trans hx₀lo hx₀hi)
   rw [jec_mem_leftRegion] at hin ⊢
-  have hpx₀ := jil_hsegment_sameParity Vc hloB hx₀lo hx₀hi hoff
-  have hpx := jil_hsegment_sameParity Vc hloB hxlo hxhi hoff
+  have hpx₀ := jil_hsegment_sameParity Vc hx₀lo hx₀hi hoff
+  have hpx := jil_hsegment_sameParity Vc hxlo hxhi hoff
   intro h
   exact hin (hpx₀.mp (hpx.mpr h))
 

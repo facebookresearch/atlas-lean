@@ -180,20 +180,31 @@ theorem score_eq_zero_and_abs_sub_lt_of_div {n : ℕ} {i : ℝ → ℝ} {β₀ v
   · rw [abs_div, abs_of_pos hn', div_lt_iff₀ hn'] at hU
     nlinarith [mul_pos (mul_pos hε hn') hv]
 
-/-- **Deterministic core of asymptotic normality.** If `bh` is a root of the score within `ε` of
-`β₀` and `I(b) / n` is within `η ≤ v / 2` of `v` on `[β₀ - ε, β₀ + ε]`, then `√n (bh - β₀)`
-differs from `(U(β₀) / √n) / v` by at most `|U(β₀) / √n| · 2 η / v²`. -/
-theorem abs_sqrt_mul_sub_sub_le {n : ℕ} {β₀ ε v η bh : ℝ} (hn : 0 < n) (hv : 0 < v)
+/-- **Deterministic core of asymptotic normality.** If `bh` is a root of the score at distance at
+most `ε` from `β₀` and `|I(b) / n - v| < η` on `[β₀ - ε, β₀ + ε]` for `η ≤ v / 2`, then
+`√n (bh - β₀)` differs from `(U(β₀) / √n) / v` by at most `|U(β₀) / √n| · 2 η / v²`. The closeness
+bound at `bh` forces both `v > 0` and `n > 0`. -/
+theorem abs_sqrt_mul_sub_sub_le {n : ℕ} {β₀ ε v η bh : ℝ}
     (hη : η ≤ v / 2) (hroot : U bh = 0) (hb : |bh - β₀| ≤ ε)
     (hI : ∀ b ∈ Set.Icc (β₀ - ε) (β₀ + ε), |I b / n - v| < η) :
     |√(n : ℝ) * (bh - β₀) - U β₀ / √(n : ℝ) / v| ≤ |U β₀ / √(n : ℝ)| * (2 * η / v ^ 2) := by
+  have hbh : bh ∈ Set.Icc (β₀ - ε) (β₀ + ε) := by
+    obtain ⟨hl, hu⟩ := abs_le.mp hb
+    exact ⟨by linarith, by linarith⟩
+  have hclose := hI bh hbh
+  have hv : 0 < v := by linarith [abs_nonneg (I bh / (n : ℝ) - v)]
+  have hn : 0 < n := by
+    refine Nat.pos_of_ne_zero ?_
+    intro hn0
+    rw [hn0, Nat.cast_zero, div_zero, zero_sub, abs_neg, abs_of_pos hv] at hclose
+    linarith
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hsq : 0 < √(n : ℝ) := Real.sqrt_pos.2 hn'
   have hss : √(n : ℝ) * √(n : ℝ) = n := Real.mul_self_sqrt hn'.le
   obtain ⟨c, hc, hc'⟩ := h.exists_score_sub_eq β₀ bh
   have hcI : c ∈ Set.Icc (β₀ - ε) (β₀ + ε) := by
-    rw [abs_le] at hb
-    exact Set.uIcc_subset_Icc ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ hc
+    have hε : 0 ≤ ε := (abs_nonneg _).trans hb
+    exact Set.uIcc_subset_Icc ⟨by linarith, by linarith⟩ hbh hc
   have hJ := abs_lt.1 (hI c hcI)
   set J := I c / n with hJdef
   have hJpos : v / 2 < J := by linarith
@@ -376,7 +387,7 @@ theorem tendstoInDistribution_argmax
     change K < |S n ω|
     linarith [le_max_left K 0]
   set η := min ((v : ℝ) / 4) (ε * (v : ℝ) ^ 2 / (4 * M)) with hηdef
-  have hη : 0 < η := lt_min (by positivity) (by positivity)
+  have hη : 0 < η := lt_min (div_pos hv' (by norm_num)) (by positivity)
   obtain ⟨r₁', hr₁', hr₁''⟩ := Metric.continuousAt_iff.1 hi (η / 2) (by positivity)
   set r₁ := min (r₁' / 2) r with hr₁def
   have hr₁ : 0 < r₁ := lt_min (by positivity) hr
@@ -385,8 +396,8 @@ theorem tendstoInDistribution_argmax
   have hB := hinfo (η / 2) (by positivity)
   have hGB := hG.add hB
   rw [add_zero] at hGB
-  filter_upwards [(ENNReal.tendsto_nhds_zero.1 hGB) (κ / 2) (ENNReal.half_pos hκ.ne'),
-    eventually_gt_atTop 0] with n hn' hn0
+  filter_upwards [(ENNReal.tendsto_nhds_zero.1 hGB) (κ / 2) (ENNReal.half_pos hκ.ne')]
+    with n hn'
   let A : Set Ω := {ω | M ≤ |U n ω β₀ / √(n : ℝ)|}
   let B : Set Ω := {ω | ¬ (U n ω (βhat n ω) = 0 ∧ |βhat n ω - β₀| < r₁)}
   let C : Set Ω := {ω | ∃ b ∈ Set.Icc (β₀ - r) (β₀ + r), η / 2 ≤ |I n ω b / n - i b|}
@@ -406,7 +417,8 @@ theorem tendstoInDistribution_argmax
     fun b hb => lt_of_not_ge fun h => hI ⟨b, hb, h⟩
   have h1 : r₁ ≤ r₁' / 2 := min_le_left _ _
   have h2 : r₁ ≤ r := min_le_right _ _
-  have hbound := (hC n ω).abs_sqrt_mul_sub_sub_le (ε := r₁) (η := η) hn0 hv'
+  have hbound := (hC n ω).abs_sqrt_mul_sub_sub_le
+    (n := n) (β₀ := β₀) (ε := r₁) (v := (v : ℝ)) (η := η)
     (by linarith [min_le_left ((v : ℝ) / 4) (ε * (v : ℝ) ^ 2 / (4 * M))]) hroot'.1
     hroot'.2.le fun b hb => by
       have hib := hr₁'' (x := b) (by

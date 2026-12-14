@@ -80,12 +80,11 @@ public lemma test_prime_not_dvd (a p : NumberField.RingOfIntegers K)
 
 -- Prime zero when dividing — forwarded.
 public lemma test_prime_dvd (a p : NumberField.RingOfIntegers K)
-    (hp : Prime p) (hp0 : p ≠ 0)
-    (hCop : Nat.Coprime
+    (hp : Prime p) (hCop : Nat.Coprime
       (Ideal.absNorm (Ideal.span ({p} : Set (NumberField.RingOfIntegers K)))) 3)
     (hdvd : p ∣ a) :
     MetaMathlibExt.cubicResidueSymbolRaw hZeta a p = 0 :=
-  MetaMathlibExt.cubicResidueSymbolRaw_prime_dvd hZeta a p hp hp0 hCop hdvd
+  MetaMathlibExt.cubicResidueSymbolRaw_prime_dvd hZeta a p hp hCop hdvd
 
 -- Multiplicativity: repeated factor and nontrivial composite — forwarded.
 public lemma test_mul_repeated (a n : NumberField.RingOfIntegers K)

@@ -172,10 +172,10 @@ theorem casey_theorem_cyclic_order_core {O c1 c2 c3 c4 : EuclideanSpace ℝ (Fin
 
 set_option linter.unusedVariables false in
 /-- **Casey's theorem for four circles in arbitrary cyclic order.** In the Euclidean plane, write
-$d(p, q)$ for the distance between points $p$ and $q$. Let $O$ be a point and $R > 0$, and let
-$c_1, c_2, c_3, c_4$ be points and $r_1, r_2, r_3, r_4$ real numbers with $0 < r_i < R$ and
-$d(c_i, O) + r_i = R$ for each $i$, so that the circle with center $c_i$ and radius $r_i$ is
-internally tangent to the circle with center $O$ and radius $R$. Suppose any two of the four
+$d(p, q)$ for the distance between points $p$ and $q$. Let $O$ be a point and $R$ a real number, and
+let $c_1, c_2, c_3, c_4$ be points and $r_1, r_2, r_3, r_4$ real numbers with $0 < r_i < R$ and
+$d(c_i, O) + r_i = R$ for each $i$. Thus $R > 0$, and the circle with center $c_i$ and radius $r_i$
+is internally tangent to the circle with center $O$ and radius $R$. Suppose any two of the four
 inner circles are disjoint, that is $r_i + r_j < d(c_i, c_j)$ for $i \ne j$, and that
 $c_i - O = d(c_i, O)(\cos\theta_i, \sin\theta_i)$ for real numbers
 $\theta_1 < \theta_2 < \theta_3 < \theta_4 < \theta_1 + 2\pi$. For each pair $(i, j)$ among
@@ -192,7 +192,6 @@ Source: https://en.wikipedia.org/wiki/Casey%27s_theorem
 -/
 theorem casey_theorem_cyclic_order {O c1 c2 c3 c4 : EuclideanSpace ℝ (Fin 2)}
     {R r1 r2 r3 r4 t12 t23 t34 t41 t13 t24 θ1 θ2 θ3 θ4 : ℝ}
-    (hR : 0 < R)
     (hr1 : 0 < r1) (hr2 : 0 < r2) (hr3 : 0 < r3) (hr4 : 0 < r4)
     (hlt1 : r1 < R) (hlt2 : r2 < R) (hlt3 : r3 < R) (hlt4 : r4 < R)
     (hinner1 : dist c1 O + r1 = R)

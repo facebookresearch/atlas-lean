@@ -68,6 +68,25 @@ private lemma bary_split (b : ℕ) (hb : 2 ≤ b) (N K : ℕ) :
     Finset.prod_range_succ', mul_comm]
   simp only [pow_zero, Nat.div_one, pow_succ', ← Nat.div_div_eq_div_mul]
 
+private lemma bary_le_of_ne_zero (b : ℕ) (hb : 2 ≤ b) :
+    ∀ k n : ℕ, bAryBinomialCoefficient b n k hb ≠ 0 → k ≤ n := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | ind k ih =>
+    intro n hne
+    by_cases hk : k = 0
+    · simpa only [hk] using Nat.zero_le n
+    have hlt : k / b < k := Nat.div_lt_self (Nat.pos_of_ne_zero hk) (by omega)
+    rw [bary_split b hb n k] at hne
+    have hdigit : k % b ≤ n % b := Nat.choose_ne_zero_iff.mp fun hzero =>
+      hne (by rw [hzero, zero_mul])
+    have hquot : k / b ≤ n / b := ih (k / b) hlt (n / b) fun hzero =>
+      hne (by rw [hzero, mul_zero])
+    calc
+      k = b * (k / b) + k % b := (Nat.div_add_mod k b).symm
+      _ ≤ b * (n / b) + n % b := add_le_add (Nat.mul_le_mul_left b hquot) hdigit
+      _ = n := Nat.div_add_mod n b
+
 private lemma sub_decomp (b N K : ℕ) (hKN : K ≤ N) (hle : K % b ≤ N % b) :
     N - K = b * (N / b - K / b) + (N % b - K % b) := by
   have hN := Nat.div_add_mod N b
@@ -293,14 +312,20 @@ private lemma bary_pascal_all (b : ℕ) (hb : 2 ≤ b) :
         exact hfin
 
 /-- **Pascal's recurrence for $b$-ary binomial coefficients.** Let $b \ge 2$ and write
-$\binom{n}{k}_b$ for the $b$-ary binomial coefficient. For all natural numbers $n$ and $k$ with
-$0 < k \le n$ and $\binom{n}{k}_b \ne 0$,
-$\binom{n}{k}_b = \binom{n-1}{k-1}_b + \binom{n-1}{k}_b$. -/
-theorem bAryBinomialCoefficient_pascal (b n k : ℕ) (hb : 2 ≤ b) (hk : 0 < k) (hkn : k ≤ n)
+$\binom{n}{k}_b$ for the product of the ordinary binomial coefficients of corresponding
+base-$b$ digits, padding the expansions with leading zeros. For natural numbers $n$ and $k$
+with $0 < k$ and $\binom{n}{k}_b \ne 0$,
+$\binom{n}{k}_b = \binom{n-1}{k-1}_b + \binom{n-1}{k}_b$.
+The nonzero coefficient forces $k \le n$, so both subtractions are in range.
+
+Source: Lin Jiu and Christophe Vignat, *On Binomial Identities in Arbitrary Bases*,
+J. Integer Seq. 19 (2016), Article 16.5.5, Theorem 10, equation (15), restricted to $k > 0$. -/
+theorem bAryBinomialCoefficient_pascal (b n k : ℕ) (hb : 2 ≤ b) (hk : 0 < k)
     (hne : bAryBinomialCoefficient b n k hb ≠ 0) :
     bAryBinomialCoefficient b n k hb =
-      bAryBinomialCoefficient b (n - 1) (k - 1) hb + bAryBinomialCoefficient b (n - 1) k hb :=
-  bary_pascal_all b hb n k hkn hk (by omega) hne
+      bAryBinomialCoefficient b (n - 1) (k - 1) hb + bAryBinomialCoefficient b (n - 1) k hb := by
+  have hkn := bary_le_of_ne_zero b hb k n hne
+  exact bary_pascal_all b hb n k hkn hk (lt_of_lt_of_le hk hkn) hne
 
 private lemma bary_prod_eq (b : ℕ) (hb : 2 ≤ b) (M J : ℕ) :
     ∏ i ∈ Finset.range (M + J + 1), Nat.choose ((M / b ^ i) % b) ((J / b ^ i) % b)
@@ -393,6 +418,6 @@ theorem baryBinomial_symmetry_and_pascal
           rw [Int.natCast_sub hKpos, Int.natCast_one]
         rw [← h1, Int.toNat_natCast]
       rw [hNm1, hKm1]
-      exact bAryBinomialCoefficient_pascal b N K hb hKpos hKN hne
+      exact bAryBinomialCoefficient_pascal b N K hb hKpos hne
 
 end MetaMathlibExt

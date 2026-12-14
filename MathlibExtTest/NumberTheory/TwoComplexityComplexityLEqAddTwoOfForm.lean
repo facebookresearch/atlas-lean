@@ -21,19 +21,19 @@ namespace MathlibExtTest.NumberTheory.TwoComplexityComplexityLEqAddTwoOfForm
 open MathlibExt.NumberTheory.TwoComplexityWanted
 
 example : complexityL 2 14 = 5 := by
-  apply complexityL_eq_add_two_of_form 3 14 (by decide) (by decide) (by decide) (by decide)
+  apply complexityL_eq_add_two_of_form 3 14 (by decide)
   exact Or.inl ⟨2, 1, by decide⟩
 
 example : complexityL 2 60 = 7 := by
-  apply complexityL_eq_add_two_of_form 5 60 (by decide) (by decide) (by decide) (by decide)
+  apply complexityL_eq_add_two_of_form 5 60 (by decide)
   exact Or.inr (Or.inl ⟨4, 3, 2, by decide⟩)
 
 example : complexityL 2 84 = 8 := by
-  apply complexityL_eq_add_two_of_form 6 84 (by decide) (by decide) (by decide) (by decide)
+  apply complexityL_eq_add_two_of_form 6 84 (by decide)
   exact Or.inr (Or.inr (Or.inl ⟨3, by decide⟩))
 
 example : complexityL 2 1080 = 12 := by
-  apply complexityL_eq_add_two_of_form 10 1080 (by decide) (by decide) (by decide) (by decide)
+  apply complexityL_eq_add_two_of_form 10 1080 (by decide)
   exact Or.inr (Or.inr (Or.inr (by decide)))
 
 end MathlibExtTest.NumberTheory.TwoComplexityComplexityLEqAddTwoOfForm

@@ -21,7 +21,7 @@ example (f : (Fin 1 → Fin 2) → ℝ) (t : ℝ) (ht : 0 < t)
       Real.exp (-2 * t ^ 2 / ∑ _i : Fin 1, (1 : ℝ) ^ 2) :=
   mcdiarmid_product (fun _i _a => 1 / 2) (fun _ _ => by norm_num)
     (fun _ => by norm_num [Finset.sum_const, Finset.card_univ]) f (fun _ => 1)
-    (fun _ => by norm_num) (by norm_num) t ht hbd
+    (by norm_num) t ht hbd
 
 /-- Two independent binary coordinates with different marginals:
 the first is uniform and the second has weights `1/3, 2/3`.
@@ -40,7 +40,7 @@ example (f : (Fin 2 → Fin 2) → ℝ) (t : ℝ) (ht : 0 < t)
     (fun i a => if i = 0 then 1 / 2 else if a = 0 then 1 / 3 else 2 / 3)
     (fun i a => by fin_cases i <;> fin_cases a <;> norm_num)
     (fun i => by fin_cases i <;> norm_num [Fin.sum_univ_two])
-    f (fun _ => 1) (fun _ => by norm_num)
+    f (fun _ => 1)
     (by norm_num [Fin.sum_univ_two]) t ht hbd
 
 /-- Endpoint check: with zero sensitivities (`c = 0`) the upper tail of a
@@ -64,7 +64,7 @@ example (t : ℝ) (ht : 0 < t) :
       Real.exp (-2 * t ^ 2 / ∑ _i : Fin 1, (0 : ℝ) ^ 2) :=
   mcdiarmid_product_general (fun _i _a => 1 / 2) (fun _ _ => by norm_num)
     (fun _ => by norm_num [Finset.sum_const, Finset.card_univ]) (fun _ => (5 : ℝ))
-    (fun _ => (0 : ℝ)) (fun _ => by norm_num) t ht (fun _ _ _ _ => by simp)
+    (fun _ => (0 : ℝ)) t ht (fun _ _ _ _ => by simp)
 
 /-- Endpoint check: the two-sided wrapper without the positivity
 hypothesis applies at zero sensitivity. -/
@@ -76,4 +76,4 @@ example (t : ℝ) (ht : 0 < t) :
       2 * Real.exp (-2 * t ^ 2 / ∑ _i : Fin 1, (0 : ℝ) ^ 2) :=
   mcdiarmid_product_two_sided_general (fun _i _a => 1 / 2) (fun _ _ => by norm_num)
     (fun _ => by norm_num [Finset.sum_const, Finset.card_univ]) (fun _ => (5 : ℝ))
-    (fun _ => (0 : ℝ)) (fun _ => by norm_num) t ht (fun _ _ _ _ => by simp)
+    (fun _ => (0 : ℝ)) t ht (fun _ _ _ _ => by simp)

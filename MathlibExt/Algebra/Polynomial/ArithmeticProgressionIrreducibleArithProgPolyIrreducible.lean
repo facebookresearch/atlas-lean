@@ -288,16 +288,18 @@ private theorem small_irreducible (m a d p : ℕ) [Fact p.Prime] (hm : 1 ≤ m)
 @[expose] public section
 
 /-- **Irreducibility of polynomials with coefficients in an arithmetic progression.** Let
-$m \ge 2$ and let $a$, $d$ be coprime positive integers with $m^2 d^2 < 8a$. Then the polynomial
+$m,a,d$ be natural numbers with $m \ge 2$, $d > 0$, $\gcd(a,d)=1$, and $m^2 d^2 < 8a$.
+The last inequality forces $a>0$. Then the polynomial
 $a x^m + (a + d) x^{m-1} + \cdots + (a + (m - 1)d) x + (a + md)$ is irreducible in
 $\mathbb{Z}[x]$.
 
 Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
 Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Theorem 2
 (`integers-2026-A92-thm-2`). -/
-public theorem arithProgPoly_irreducible {m a d : ℕ} (hm : 2 ≤ m) (ha : 0 < a)
-    (hd : 0 < d) (hcop : Nat.Coprime a d) (hbig : m ^ 2 * d ^ 2 < 8 * a) :
+public theorem arithProgPoly_irreducible {m a d : ℕ} (hm : 2 ≤ m) (hd : 0 < d)
+    (hcop : Nat.Coprime a d) (hbig : m ^ 2 * d ^ 2 < 8 * a) :
     Irreducible (∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i)) := by
+  have ha : 0 < a := Nat.pos_of_ne_zero (by rintro rfl; simp at hbig)
   by_cases hgood : (m + 1) * d < 2 * a
   · exact general_irreducible hm ha hd hcop hbig hgood
   · rcases exceptional_parameters hm hd hbig hgood with ⟨rfl, rfl, rfl⟩ |

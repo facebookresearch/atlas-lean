@@ -261,6 +261,20 @@ theorem tendstoInDistribution_wald_sampleMean [Nontrivial E] :
     (fun n => (measurable_sampleMean n).aemeasurable) (tendsto_root _ rfl)
     tendstoInMeasure_sampleMean HasLaw.id
 
+/-- The score CLT for the Gaussian location family needs only the scalar laws of the limit. -/
+example : TendstoInDistribution
+    (fun (n : ℕ) (ω : ℕ → E) => (√n)⁻¹ • ∑ i ∈ Finset.range n, score pE 0 (ω i))
+    atTop id (fun _ => sampleE) (stdGaussian E) := by
+  have hs : Integrable (fun x => ‖score pE (0 : E) x‖ ^ 2) (lawOf (stdGaussian E) pE 0) :=
+    memLp_score_pE.integrable_norm_pow two_ne_zero
+  have hmean : ∫ x, score pE (0 : E) x ∂(lawOf (stdGaussian E) pE 0) = 0 := by
+    simp only [score_pE, sub_zero, lawOf_pE]; exact integral_id_stdGaussian
+  refine tendstoInDistribution_score (ν := stdGaussian E) (p := pE) (θ₀ := 0)
+    hasLaw_coord iIndepFun_coord (by rw [score_pE_zero]; exact measurable_id) hs hmean ?_
+  intro t
+  rw [fisherInformation_pE, ContinuousLinearMap.id_apply, real_inner_self_eq_norm_sq]
+  exact ⟨by fun_prop, map_inner_stdGaussian t⟩
+
 /-- **Non-vacuity of `tendstoInDistribution_scoreStatistic`**: `‖Sₙ‖² → χ²_d` with
 `Sₙ = n^{-1/2} ∑_{i<n} X i`. -/
 theorem tendstoInDistribution_score_sample [Nontrivial E] :

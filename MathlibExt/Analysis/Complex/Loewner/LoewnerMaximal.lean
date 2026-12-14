@@ -976,7 +976,7 @@ theorem mem_loewnerUnswallowedDomain_of_lt_im_sq_div_eight
 
 theorem mem_loewnerUnswallowedDomain_of_forwardSolution
     {W : ℝ → ℝ} (hWcont : Continuous W) {t : ℝ} (ht : 0 ≤ t)
-    {z : ℂ} (hz : z ∈ upperHalfPlaneSet) (g : LoewnerForwardSolution W z t) :
+    {z : ℂ} (g : LoewnerForwardSolution W z t) :
     z ∈ loewnerUnswallowedDomain W t := by
   let y : ℂ := g.curve t
   have hy : 0 < y.im :=
@@ -996,6 +996,8 @@ theorem mem_loewnerUnswallowedDomain_of_forwardSolution
   have hbefore : IsBeforeLoewnerLifetime W z t :=
     (isBeforeLoewnerLifetime_iff_exists_admissible ht).2
       ⟨t + E, ⟨htotal, ⟨gh⟩⟩, by linarith⟩
+  have hz : z ∈ upperHalfPlaneSet := by
+    simpa only [g.initial] using g.upper 0 ⟨le_rfl, ht⟩
   exact ⟨hz, hbefore⟩
 
 theorem mem_loewnerUnswallowedDomain_of_driverBarrier
@@ -1006,7 +1008,7 @@ theorem mem_loewnerUnswallowedDomain_of_driverBarrier
     z ∈ loewnerUnswallowedDomain W t := by
   obtain ⟨g⟩ := exists_loewnerForwardSolution_of_driverBarrier
     hWcont ht hd (mem_upperHalfPlane.mp hz) hzre hW
-  exact mem_loewnerUnswallowedDomain_of_forwardSolution hWcont ht hz g
+  exact mem_loewnerUnswallowedDomain_of_forwardSolution hWcont ht g
 
 theorem mem_loewnerUnswallowedDomain_of_driverLowerBarrier
     {W : ℝ → ℝ} (hWcont : Continuous W) {t m d : ℝ}
@@ -1016,7 +1018,7 @@ theorem mem_loewnerUnswallowedDomain_of_driverLowerBarrier
     z ∈ loewnerUnswallowedDomain W t := by
   obtain ⟨g⟩ := exists_loewnerForwardSolution_of_driverLowerBarrier
     hWcont ht hd (mem_upperHalfPlane.mp hz) hzre hW
-  exact mem_loewnerUnswallowedDomain_of_forwardSolution hWcont ht hz g
+  exact mem_loewnerUnswallowedDomain_of_forwardSolution hWcont ht g
 
 theorem loewnerUnswallowedDomain_nonempty {W : ℝ → ℝ} (hW : Continuous W)
     {t : ℝ} (ht : 0 ≤ t) : (loewnerUnswallowedDomain W t).Nonempty := by

@@ -183,7 +183,7 @@ example : (gaussianReal 0 1).map (fun ω => WithLp.toLp 2 (fun i => Zg ω i / (1
     rw [covariance_self aemeasurable_id]
     exact_mod_cast variance_id_gaussianReal
   exact map_div_hallWellner_eq_multivariateGaussian (σ2 := fun _ : Unit => (1 : ℝ))
-    (fun _ => zero_le_one) hZ (fun _ => integral_id_gaussianReal) hcov
+    hZ (fun _ => integral_id_gaussianReal) hcov
 
 /-! ### A concrete atomless limit -/
 

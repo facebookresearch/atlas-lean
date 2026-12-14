@@ -69,7 +69,7 @@ theorem pvr_discrete_ivt (f : ℕ → ℤ) :
       omega
 
 theorem pvr_exists_idx_at_coord {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
-    (k : Fin 2) {c d : ℤ} (hac : a k = c) (hbd : b k = d) (hcd : c ≤ d)
+    (k : Fin 2) {c d : ℤ} (hac : a k = c) (hbd : b k = d)
     (r : ℤ) (hr1 : c ≤ r) (hr2 : r ≤ d) :
     ∃ i ≤ w.length, (w.getVert i) k = r := by
   set f : ℕ → ℤ := fun i => (w.getVert i) k with hf
@@ -83,15 +83,17 @@ theorem pvr_exists_idx_at_coord {a b : Site 2} (w : (hypercubicLattice 2).Walk a
     omega
   have h0 : f 0 ≤ r := by rw [hf0]; exact hr1
   have hn : r ≤ f w.length := by rw [hflen]; exact hr2
-  have : c ≤ d := hcd
   exact pvr_discrete_ivt f w.length hstep r h0 hn
 
 theorem pvr_visits_every_coord {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
     (k : Fin 2) {c d : ℤ} (hac : a k = c) (hbd : b k = d) (hcd : c ≤ d)
     (r : ℤ) (hr1 : c ≤ r) (hr2 : r ≤ d) :
     ∃ p ∈ w.support, p k = r := by
-  obtain ⟨i, _, hfi⟩ := pvr_exists_idx_at_coord w k hac hbd hcd r hr1 hr2
-  exact ⟨w.getVert i, w.getVert_mem_support i, hfi⟩
+  rcases lt_or_eq_of_le hcd with _ | rfl
+  · obtain ⟨i, _, hfi⟩ := pvr_exists_idx_at_coord w k hac hbd r hr1 hr2
+    exact ⟨w.getVert i, w.getVert_mem_support i, hfi⟩
+  · refine ⟨w.getVert 0, w.getVert_mem_support 0, ?_⟩
+    rw [w.getVert_zero, hac, le_antisymm hr1 hr2]
 
 theorem pvr_visits_every_row {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
     {c d : ℤ} (hac : a 1 = c) (hbd : b 1 = d) (hcd : c ≤ d)
@@ -125,12 +127,17 @@ theorem pvr_firstAtRow {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
     {c d : ℤ} (hac : a 1 = c) (hbd : b 1 = d) (hcd : c ≤ d)
     (r : ℤ) (hr1 : c ≤ r) (hr2 : r ≤ d) :
     ∃ i, (w.getVert i) 1 = r ∧ (∀ j, j < i → (w.getVert j) 1 ≠ r) := by
-  have hex : ∃ i, (w.getVert i) 1 = r := by
-    obtain ⟨i, _, hfi⟩ := pvr_exists_idx_at_coord w 1 hac hbd hcd r hr1 hr2
-    exact ⟨i, hfi⟩
-  refine ⟨pvr_firstIdxAtCoord w 1 r hex, pvr_firstIdxAtCoord_spec w 1 r hex, ?_⟩
-  intro j hj
-  exact pvr_firstIdxAtCoord_min w 1 r hex hj
+  rcases lt_or_eq_of_le hcd with _ | rfl
+  · have hex : ∃ i, (w.getVert i) 1 = r := by
+      obtain ⟨i, _, hfi⟩ := pvr_exists_idx_at_coord w 1 hac hbd r hr1 hr2
+      exact ⟨i, hfi⟩
+    refine ⟨pvr_firstIdxAtCoord w 1 r hex, pvr_firstIdxAtCoord_spec w 1 r hex, ?_⟩
+    intro j hj
+    exact pvr_firstIdxAtCoord_min w 1 r hex hj
+  · refine ⟨0, ?_, ?_⟩
+    · rw [w.getVert_zero, hac, le_antisymm hr1 hr2]
+    · intro j hj
+      omega
 
 end Lattice
 

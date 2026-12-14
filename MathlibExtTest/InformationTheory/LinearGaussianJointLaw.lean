@@ -105,8 +105,9 @@ example : toEuclideanLin (!![1, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ)
   simp [toEuclideanLin, mulVec, dotProduct, Fin.sum_univ_two]
 
 /-- Deterministic input `e₀` (nonzero mean, singular covariance `0`) through the rank-one
-channel with noise `N(0, I)`: output mean `H e₀` and output covariance `I`. -/
-example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+channel with noise `N(0, I)`: output mean `H e₀` and output covariance `I`, without a separate
+probability-measure assumption. -/
+example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {Z : Ω → EuclideanSpace ℝ (Fin 2)} (hZ : Measurable Z)
     (hZlaw : μ.map Z = multivariateGaussian 0 1) :
     ∫ ω, (toEuclideanLin (!![1, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ)

@@ -355,10 +355,12 @@ private lemma lower_bound [NeZero n] (hl : 0 < lam) (h1 : lam < 1)
   simp [hz, hone, hDt] at h
 
 set_option linter.dupNamespace false in
-/-- **Moran's equality for affine-symmetric iterated function systems.** Let $n \ge 1$ and let
-$(f_i)_{i < n}$ be an affine-symmetric iterated function system on $\mathbb{R}^d$ with common
-contraction factor $\lambda \in (0,1)$ that satisfies the open set condition. Then every attractor
-$S \subseteq \mathbb{R}^d$ of the system has Hausdorff dimension
+/-- **Moran's equality for affine-symmetric iterated function systems.** Let $d$ and $n$ be natural
+numbers and let $(f_i)_{i < n}$ be an affine-symmetric iterated function system on $\mathbb{R}^d$
+with common contraction factor $\lambda \in (0,1)$ that satisfies the open set condition. An
+attractor $S$ is a nonempty compact set with $S = \bigcup_{i < n} f_i(S)$. Since the union is
+empty when $n = 0$, no attractor exists in that case. Thus an attractor forces $n \ge 1$, so
+$\log n$ is defined and the Hausdorff dimension is
 $$\dim_H S = -\frac{\log n}{\log \lambda}.$$
 
 Source: P. A. P. Moran, *Additive functions of intervals and Hausdorff measure*, Proc. Cambridge
@@ -366,12 +368,16 @@ Philos. Soc. 42 (1946); J. E. Hutchinson, *Fractals and self similarity*, Indian
 (1981). Knill, *Some fundamental theorems in mathematics*, §105. Via leanprover/lean-eval@38361be,
 problem `moran_equality_affine`. -/
 public theorem moran_equality_affine
-    {d n : ℕ} (hn : 1 ≤ n)
+    {d n : ℕ}
     (f : Fin n → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (lam : ℝ)
     (h_aff : IsAffineSymmetricIFS f lam)
     (h_osc : OpenSetCondition f)
     {S : Set (EuclideanSpace ℝ (Fin d))} (hS : IsAttractor f S) :
     dimH S = ENNReal.ofReal (- Real.log n / Real.log lam) := by
+  have hn : 1 ≤ n := by
+    obtain ⟨x, hx⟩ := hS.2.1
+    obtain ⟨i, _⟩ := mem_iUnion.mp (hS.2.2.le hx)
+    exact Nat.zero_lt_of_lt i.isLt
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hnpos : 0 < (n : ℝ) := zero_lt_one.trans_le hn'
   have : NeZero n := ⟨by omega⟩

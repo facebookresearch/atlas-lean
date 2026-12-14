@@ -639,7 +639,7 @@ theorem tendsto_of_eradicationNumber_lt_one (hp : p.Admissible) {S I : ℝ → �
     have hT0 : 0 ≤ T₁' := le_max_right _ _
     refine MathlibExt.Analysis.ODE.DistributedDelayLinear.eventually_le_of_le_delay
       (a₁ := 1) (a₂ := p.R₀ * (M + ε₀)) (t₀ := T₁' + p.h) (τ := p.τ) (B := BI)
-      (y' := fun t => p.incidence S I t - I t) one_pos
+      (y' := fun t => p.incidence S I t - I t)
       (by have : 0 ≤ M := (hSe_nn 0).trans (hSe_le 0)
           positivity) hc1 hh hτ hf
       (hsol.continuousOn_I.mono (Ici_subset_Ici.mpr (by linarith)))

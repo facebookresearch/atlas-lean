@@ -190,16 +190,15 @@ theorem su2_trace_conj_inv (P A : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) :
     ((Matrix.isUnit_iff_isUnit_det P.val).2 (Matrix.UnitaryGroup.det_isUnit U)) A.val
 
 /-- **Diagonal elements of $\mathrm{SU}(2)$ with equal trace are conjugate.** Let $z_1, z_2$ be
-complex numbers with $z_1 \bar z_1 = 1$ and $z_2 \bar z_2 = 1$, and let $D_1, D_2$ be elements of
-$\mathrm{SU}(2)$ equal to the diagonal matrices $\operatorname{diag}(z_1, \bar z_1)$ and
-$\operatorname{diag}(z_2, \bar z_2)$. If $D_1$ and $D_2$ have the same trace, then they are
-conjugate in $\mathrm{SU}(2)$.
+complex numbers with $z_2 \bar z_2 = 1$, and let $D_1, D_2$ be elements of $\mathrm{SU}(2)$ equal to
+$\operatorname{diag}(z_1, \bar z_1)$ and $\operatorname{diag}(z_2, \bar z_2)$, respectively.
+If $D_1$ and $D_2$ have the same trace, then they are conjugate in $\mathrm{SU}(2)$.
 
-In the proof, either $z_1 = z_2$, or $z_1 = \bar z_2$ and conjugation by the anti-diagonal matrix
-with rows $(0, 1)$ and $(-1, 0)$ swaps the diagonal entries. -/
+Unitarity of $D_1$ gives $z_1 \bar z_1 = 1$. In the proof, either $z_1 = z_2$, or $z_1 = \bar z_2$
+and conjugation by the anti-diagonal matrix with rows $(0, 1)$ and $(-1, 0)$ swaps the diagonal
+entries. -/
 theorem su2_diag_conj_of_trace (D₁ D₂ : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ))
-    (z₁ z₂ : ℂ) (hz₁ : z₁ * starRingEnd ℂ z₁ = 1)
-    (hz₂ : z₂ * starRingEnd ℂ z₂ = 1)
+    (z₁ z₂ : ℂ) (hz₂ : z₂ * starRingEnd ℂ z₂ = 1)
     (hD₁ : (D₁ : Matrix (Fin 2) (Fin 2) ℂ) =
       !![z₁, (0 : ℂ); 0, starRingEnd ℂ z₁])
     (hD₂ : (D₂ : Matrix (Fin 2) (Fin 2) ℂ) =
@@ -207,6 +206,15 @@ theorem su2_diag_conj_of_trace (D₁ D₂ : ↥(Matrix.specialUnitaryGroup (Fin 
     (htrace : Matrix.trace (D₁ : Matrix (Fin 2) (Fin 2) ℂ) =
       Matrix.trace (D₂ : Matrix (Fin 2) (Fin 2) ℂ)) :
     IsConj D₁ D₂ := by
+  have hz₁ : z₁ * starRingEnd ℂ z₁ = 1 := by
+    have hunitary : (D₁ : Matrix (Fin 2) (Fin 2) ℂ) *
+        star (D₁ : Matrix (Fin 2) (Fin 2) ℂ) = 1 :=
+      Matrix.mem_unitaryGroup_iff.mp (Matrix.specialUnitaryGroup_le_unitaryGroup D₁.property)
+    rw [hD₁] at hunitary
+    have h₀₀ := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ M 0 0) hunitary
+    simpa only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, zero_mul, add_zero, Matrix.one_apply_eq,
+      starRingEnd_apply] using h₀₀
   have ht1 : Matrix.trace (D₁ : Matrix (Fin 2) (Fin 2) ℂ) =
       z₁ + starRingEnd ℂ z₁ := by
     rw [hD₁]; simp [trace_fin_two]
@@ -247,7 +255,7 @@ theorem su2_conj_of_trace_eq (A B : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ))
     (h : Matrix.trace (A : Matrix (Fin 2) (Fin 2) ℂ) =
       Matrix.trace (B : Matrix (Fin 2) (Fin 2) ℂ)) :
     IsConj A B := by
-  obtain ⟨D_A, ⟨z_A, hz_A, hD_A⟩, hconj_A⟩ := su2_conj_to_diag A
+  obtain ⟨D_A, ⟨z_A, -, hD_A⟩, hconj_A⟩ := su2_conj_to_diag A
   obtain ⟨D_B, ⟨z_B, hz_B, hD_B⟩, hconj_B⟩ := su2_conj_to_diag B
   have htrace_D : Matrix.trace (D_A : Matrix (Fin 2) (Fin 2) ℂ) =
       Matrix.trace (D_B : Matrix (Fin 2) (Fin 2) ℂ) := by
@@ -261,7 +269,7 @@ theorem su2_conj_of_trace_eq (A B : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ))
     rw [show (D_A : Matrix (Fin 2) (Fin 2) ℂ) = D_A.val from rfl,
         show (D_B : Matrix (Fin 2) (Fin 2) ℂ) = D_B.val from rfl]
     rw [h1, h2]; exact h
-  have hconj_D := su2_diag_conj_of_trace D_A D_B z_A z_B hz_A hz_B hD_A hD_B htrace_D
+  have hconj_D := su2_diag_conj_of_trace D_A D_B z_A z_B hz_B hD_A hD_B htrace_D
   exact hconj_A.trans (hconj_D.trans hconj_B.symm)
 
 end SU2

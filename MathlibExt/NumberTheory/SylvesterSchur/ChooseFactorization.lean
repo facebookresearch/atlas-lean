@@ -98,12 +98,12 @@ theorem choose_le_top_pow_half_add_one_of_no_large {N r : ℕ} (hN : 0 < N) (hrN
     (Nat.pow_le_pow_right hN (primeCounting_le_half_add_one r))
 
 /-- **Three-eighths exponent bound for binomial coefficients without large prime factors.** Let
-$0 < N$ and $38 \le r \le N$ be natural numbers such that every prime divisor of
+$N$ and $r$ be natural numbers with $38 \le r \le N$ such that every prime divisor of
 $\binom{N}{r}$ is at most $r$. Then $\binom{N}{r} \le N^{\lfloor 3r/8 \rfloor}$. -/
-theorem choose_le_top_pow_three_mul_div_eight_of_no_large {N r : ℕ} (hN : 0 < N)
-    (hr : 38 ≤ r) (hrN : r ≤ N)
+theorem choose_le_top_pow_three_mul_div_eight_of_no_large {N r : ℕ} (hr : 38 ≤ r) (hrN : r ≤ N)
     (hsmall : ∀ p : ℕ, p.Prime → p ∣ Nat.choose N r → p ≤ r) :
     Nat.choose N r ≤ N ^ (3 * r / 8) := by
+  have hN : 0 < N := lt_of_lt_of_le (by decide : 0 < 38) (hr.trans hrN)
   exact (choose_le_top_pow_primeCounting_of_no_large hN hrN hsmall).trans
     (Nat.pow_le_pow_right hN (primeCounting_le_three_mul_div_eight hr))
 

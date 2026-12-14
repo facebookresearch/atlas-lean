@@ -789,7 +789,7 @@ maxPolyOnGrid is bounded by the max of |Re| + |Im| over the DFT grid.
 -/
 set_option linter.flexible false in
 lemma max_poly_le_from_re_im (a : ℕ → ℝ) (d M : ℕ) (hM : 0 < M)
-    (δ : ℝ) (hδ : 0 ≤ δ)
+    (δ : ℝ)
     (h_re :
       ∀ l ∈ range M,
         |∑ s ∈ Icc 1 d, a s * ((omegaPrim M ^ (s * l) : ℂ).re)| ≤ δ)
@@ -797,6 +797,7 @@ lemma max_poly_le_from_re_im (a : ℕ → ℝ) (d M : ℕ) (hM : 0 < M)
       ∀ l ∈ range M,
         |∑ s ∈ Icc 1 d, a s * ((omegaPrim M ^ (s * l) : ℂ).im)| ≤ δ) :
     maxPolyOnGrid a d M hM ≤ 2 * δ := by
+  have hδ : 0 ≤ δ := (abs_nonneg _).trans (h_re 0 (Finset.mem_range.mpr hM))
   unfold maxPolyOnGrid
   simp_all +decide [ Complex.norm_def, Complex.normSq ]
   exact fun l hl =>
@@ -1375,7 +1376,6 @@ lemma bad_approx_count_lt (m : ℕ) (hm : 20 ≤ m) :
     simp +zetaDelta at *
     refine le_trans (b := 2 * ((m : ℝ)⁻¹ * 2⁻¹)) ?_ ?_
     · apply max_poly_le_from_re_im
-      · positivity
       · intro l hl
         specialize hω l (Finset.mem_range.mp hl)
         simp_all +decide [Finset.sum_ite]

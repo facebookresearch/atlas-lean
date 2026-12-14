@@ -197,7 +197,8 @@ theorem integral_mulVec_eq_zero_of_condExp_eq_zero {τ : Type*} [Fintype τ] [Is
 covariates `Xᵢ` with values in `𝒳ᵢ`, a mean model `μᵢ(x, β)` and a declared working covariance
 `Vᵢ(x, β)`. If the conditional mean model is correct at `β*`,
 `E[Yᵢ | Xᵢ] = μᵢ(Xᵢ, β*)`, the model maps are measurable in `x`, and the moments exist, then
-`E[U(β*)] = 0`, for every choice of `V`. No independence between clusters is assumed. -/
+`E[U(β*)] = 0`, for every choice of `V`. The modeled mean is integrable by the conditional mean
+equation and integrability of the responses. No independence between clusters is assumed. -/
 theorem integral_geeEstFun_covariates_eq_zero [IsProbabilityMeasure P] {𝒳 : ι → Type*}
     [m𝒳 : ∀ i, MeasurableSpace (𝒳 i)] (X : ∀ i, Ω → 𝒳 i) (hX : ∀ i, Measurable (X i))
     (mean : ∀ i, 𝒳 i → (κ → ℝ) → T i → ℝ) (V : ∀ i, 𝒳 i → (κ → ℝ) → Matrix (T i) (T i) ℝ)
@@ -205,13 +206,14 @@ theorem integral_geeEstFun_covariates_eq_zero [IsProbabilityMeasure P] {𝒳 : �
     (hWmeas : ∀ i k t, Measurable fun x => geeWeight (mean i x) (V i x βstar) βstar k t)
     (hmeanMeas : ∀ i t, Measurable fun x => mean i x βstar t)
     (hY : ∀ i t, Integrable (fun ω => Y i ω t) P)
-    (hmeanInt : ∀ i t, Integrable (fun ω => mean i (X i ω) βstar t) P)
     (hWY : ∀ i k t, Integrable (fun ω => geeWeight (mean i (X i ω)) (V i (X i ω) βstar) βstar k t *
       (Y i ω t - mean i (X i ω) βstar t)) P)
     (hcond : ∀ i t, P[fun ω => Y i ω t | (m𝒳 i).comap (X i)] =ᵐ[P]
       fun ω => mean i (X i ω) βstar t) :
     ∫ ω, geeEstFun (fun i => mean i (X i ω)) (fun i => V i (X i ω)) (fun i => Y i ω) βstar ∂P =
       0 := by
+  have hmeanInt : ∀ i t, Integrable (fun ω => mean i (X i ω) βstar t) P :=
+    fun i t => integrable_condExp.congr (hcond i t)
   have hterm : ∀ i, Integrable (fun ω => geeWeight (mean i (X i ω)) (V i (X i ω) βstar) βstar *ᵥ
       (Y i ω - mean i (X i ω) βstar)) P := fun i => by
     refine integrable_pi_iff.mpr fun k => ?_

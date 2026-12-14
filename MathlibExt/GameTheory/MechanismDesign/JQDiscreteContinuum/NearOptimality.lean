@@ -270,11 +270,13 @@ private theorem integral_virtualObjective_le (s : Finset ι) {D : ι → ℝ →
 
 /-- **Near-optimality of preprocessing.** Let `0 < ε < 1` and `u* = R⁻¹(ε)`, and let finitely many
 functions `Dᵢ` be monotone with values in `[0, 1]`, with objective integrand `G = 1 - ∏ Dᵢ`.
-Assume, for nonnegative `aᵢ` and `bᵢ`:
+Assume, for allowances `aᵢ` and nonnegative `bᵢ`:
 
 * `1 - Dᵢ` is integrable on `(2, ∞)` and on `(u*, ∞)`;
 * the tail bounds `∫₂^∞ (1 - Dᵢ) ≤ aᵢ` and `∫_{u*}^∞ (1 - Dᵢ) ≤ bᵢ`;
 * the potential bounds `∑ ln(1 + aᵢ) ≤ R(2)` and `∑ ln(1 + bᵢ) ≤ ε`.
+
+The tail bound at `2` implies `aᵢ ≥ 0` for each index in the finite family.
 
 Then dilating by `1 + ε` and cutting at `u*` lowers the objective by at most `5ε`:
 `∫₁^∞ G(x) dx - ∫_{(1, u*]} G((1 + ε) x) dx ≤ 5ε`.
@@ -290,7 +292,7 @@ theorem preprocessing_loss_le (s : Finset ι) {D : ι → ℝ → ℝ} {a b : ι
     (hε0 : 0 < ε) (hε1 : ε < 1) (hD : ∀ i ∈ s, ∀ y, D i y ∈ Icc (0 : ℝ) 1)
     (hmono : ∀ i ∈ s, Monotone (D i))
     (hint₂ : ∀ i ∈ s, IntegrableOn (fun y => 1 - D i y) (Ioi 2))
-    (h30₂ : ∀ i ∈ s, ∫ y in Ioi 2, (1 - D i y) ≤ a i) (ha : ∀ i ∈ s, 0 ≤ a i)
+    (h30₂ : ∀ i ∈ s, ∫ y in Ioi 2, (1 - D i y) ≤ a i)
     (hpot₂ : ∑ i ∈ s, Real.log (1 + a i) ≤ R 2)
     (hintu : ∀ i ∈ s, IntegrableOn (fun y => 1 - D i y) (Ioi (Rinv ε)))
     (h30u : ∀ i ∈ s, ∫ y in Ioi (Rinv ε), (1 - D i y) ≤ b i) (hb : ∀ i ∈ s, 0 ≤ b i)
@@ -299,6 +301,11 @@ theorem preprocessing_loss_le (s : Finset ι) {D : ι → ℝ → ℝ} {a b : ι
       ∫ x in Ioc 1 (Rinv ε), (1 - ∏ i ∈ s, D i ((1 + ε) * x)) ≤ 5 * ε := by
   set G : ℝ → ℝ := fun y => 1 - ∏ i ∈ s, D i y with hG
   have hanti : Antitone G := antitone_virtualObjective hD hmono
+  have ha (i : ι) (hi : i ∈ s) : 0 ≤ a i := by
+    calc
+      0 ≤ ∫ y in Ioi (2 : ℝ), (1 - D i y) :=
+        setIntegral_nonneg measurableSet_Ioi fun y _ => sub_nonneg.mpr (hD i hi y).2
+      _ ≤ a i := h30₂ i hi
   obtain ⟨hint0, hI⟩ := integral_virtualObjective_le s hD (fun i hi => (hmono i hi).measurable)
     hint₂ h30₂ ha hpot₂
   have hc : 0 < 1 + ε := by linarith

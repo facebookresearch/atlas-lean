@@ -24,17 +24,17 @@ open scoped ENNReal
 
 namespace ProbabilityTheory
 
-/-- **Kernel smoothing converges at a continuity point.** For an integrable kernel `K` with
-`∫ K = 1` and a bounded, nonnegative, measurable `f` that is continuous at `t`, the smoothed value
+/-- **Kernel smoothing converges at a continuity point.** For a kernel `K` with `∫ K = 1` and a
+bounded, nonnegative, measurable `f` that is continuous at `t`, the smoothed value
 `∫ K u * f (t - h * u) du` tends to `f t` as `h → 0⁺`. By `integral_kde_eq` this integral is the
 KDE expectation (`kde_expectation_tendsto`), so the KDE bias tends to zero
-(`kde_bias_tendsto_zero`). Domination is by the integrable majorant `B * ‖K ·‖`, so no
-boundedness or compact-support hypothesis on the kernel is needed. -/
+(`kde_bias_tendsto_zero`). The nonzero integral implies `K` is integrable, giving the integrable
+majorant `B * ‖K ·‖`; no boundedness or compact-support hypothesis on the kernel is needed. -/
 theorem kernel_smoothing_tendsto {K f : ℝ → ℝ} {t B : ℝ}
     (hf_meas : Measurable f) (hf_nonneg : ∀ x, 0 ≤ f x) (hf_le : ∀ x, f x ≤ B)
-    (hK_int : Integrable K) (hK_one : ∫ u, K u = 1)
-    (hcont : ContinuousAt f t) :
+    (hK_one : ∫ u, K u = 1) (hcont : ContinuousAt f t) :
     Tendsto (fun h : ℝ => ∫ u, K u * f (t - h * u)) (𝓝[>] 0) (𝓝 (f t)) := by
+  have hK_int : Integrable K := Integrable.of_integral_ne_zero (by rw [hK_one]; exact one_ne_zero)
   have hBnn : (0 : ℝ) ≤ B := le_trans (hf_nonneg t) (hf_le t)
   have hshift_meas : ∀ h : ℝ, Measurable (fun u : ℝ => f (t - h * u)) :=
     fun h => hf_meas.comp (measurable_const.sub (measurable_const.mul measurable_id))
@@ -89,8 +89,7 @@ theorem kde_expectation_tendsto {K f : ℝ → ℝ} {t B : ℝ}
   have hexp : ∀ h : ℝ, 0 < h → ∫ ω, kde K h (fun i => X i ω) t ∂P
       = ∫ u, K u * f (t - h * u) :=
     fun h hh => integral_kde_eq hn hf_meas hf_nonneg hf_le hX hK_meas hK_int hh t
-  refine Tendsto.congr' ?_ (kernel_smoothing_tendsto hf_meas hf_nonneg hf_le
-    hK_int hK_one hcont)
+  refine Tendsto.congr' ?_ (kernel_smoothing_tendsto hf_meas hf_nonneg hf_le hK_one hcont)
   filter_upwards [self_mem_nhdsWithin] with h hh
   exact (hexp h (Set.mem_Ioi.mp hh)).symm
 

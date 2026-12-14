@@ -1,9 +1,22 @@
 # Comparison for distributed-delay inequalities
 
-For `h > 0` and a delay kernel `f` on
-`[0, h]`, let `0 ≤ a₂ < a₁`, let `y` be continuous and bounded above on `[t₀ - h, ∞)`, and let
-`y' ≤ -a₁ y + a₂ ∫₀ʰ f(s) y(t - s) ds` at every `t > t₀` off the grid points `kτ` (`τ > 0`), where
-`y` need not be differentiable. Then for every `ε > 0`, eventually `y(t) ≤ ε`.
+Let $y,v,f:\mathbb R\to\mathbb R$ and $a_1,a_2,h,\tau,t_0,B\in\mathbb R$.
+Assume $0\le a_2<a_1$, $h>0$ and $\tau>0$. Assume $f$ is nonnegative
+and integrable on $[0,h]$, with $\int_0^h f(s)\,ds=1$. Assume $y$ is
+continuous on $[t_0-h,\infty)$ and $y(t)\le B$ throughout that interval.
+
+For every nonnegative integer $k$ and every $t\in(k\tau,(k+1)\tau)$ with
+$t>t_0$, assume $y$ is differentiable at $t$ with derivative $v(t)$ and
+
+$$
+v(t)\le -a_1 y(t)+a_2\int_0^h f(s)y(t-s)\,ds.
+$$
+
+Then for every $\varepsilon>0$ there is a real $T$ such that
+$y(t)\le\varepsilon$ for all $t\ge T$.
+
+The general inequality comparison, including the case $a_2=0$, is derived here;
+it is not Lemma 2 itself.
 
 ## Sources
 

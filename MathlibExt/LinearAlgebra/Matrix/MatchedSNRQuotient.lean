@@ -170,10 +170,11 @@ theorem matchedSNR_eq_dotProduct_inv_mulVec_iff {ι : Type} [Fintype ι] [Decida
   · rintro ⟨c, hc, rfl⟩
     exact matchedSNR_inv_mulVec_smul _ hR _ hs _ hc
 
-/-- **Zero signal.** For `s = 0`, every nonzero weight has zero SNR, using `x / 0 = 0`
-when `wᵀRw = 0` (for instance `R = 0`). -/
+/-- **Zero signal.** For `s = 0`, the matched-filter quotient is zero for every weight `w`,
+including `w = 0`, using `x / 0 = 0` when `wᵀRw = 0`. The quotient represents output SNR
+only for a noise covariance `R` with `0 < wᵀRw`. -/
 theorem matchedSNR_zero_signal {ι : Type} [Fintype ι] (R : Matrix ι ι ℝ)
-    (w : ι → ℝ) (hw : w ≠ 0) :
+    (w : ι → ℝ) :
     matchedSNR R 0 w = 0 := by
   show (w ⬝ᵥ (0 : ι → ℝ)) ^ 2 / (w ⬝ᵥ R *ᵥ w) = 0
   rw [dotProduct_zero, show (0:ℝ) ^ 2 = 0 from zero_pow two_ne_zero, zero_div]

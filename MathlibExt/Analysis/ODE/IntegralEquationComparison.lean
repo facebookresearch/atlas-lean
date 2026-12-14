@@ -48,15 +48,7 @@ open MeasureTheory Real Set
 
 namespace MathlibExt.Analysis.ODE
 
-/-- **Lower bound for an integral equation from the sign of its integrand.** Let `y` be continuous
-on `[a, b]` with `y(a) ≥ 0` and `y(t) = y(a) + ∫ₐᵗ f` for every `t ∈ [a, b]`, where `f` is
-integrable on `[a, b]`. Let `g` be integrable and nonnegative on `[a, b]`, and suppose that
-`-g(r) ≤ f(r)` at every `r ∈ [a, b]` with `y(r) < 0`. Then `-∫ₐᵗ g ≤ y(t)` for every
-`t ∈ [a, b]`; in particular `y ≥ 0` on `[a, b]` when `g = 0`.
-
-Source: Sontag, *Mathematical Control Theory*, 2nd ed. (1998), Appendix C.2, (INT) and
-Definition C.2.1, p. 474 (the integral-equation notion of solution used here). -/
-theorem neg_integral_le_of_integral_eq {y f g : ℝ → ℝ} {a b : ℝ}
+private theorem neg_integral_le_of_integral_eq_of_continuousOn {y f g : ℝ → ℝ} {a b : ℝ}
     (hy : ContinuousOn y (Icc a b)) (hya : 0 ≤ y a)
     (hf : IntegrableOn f (Icc a b)) (hg : IntegrableOn g (Icc a b))
     (hg0 : ∀ r ∈ Icc a b, 0 ≤ g r)
@@ -99,6 +91,29 @@ theorem neg_integral_le_of_integral_eq {y f g : ℝ → ℝ} {a b : ℝ}
   rw [intervalIntegral.integral_neg] at hmono
   linarith
 
+/-- **Lower bound for an integral equation from the sign of its integrand.** Let `y(a) ≥ 0`
+and `y(t) = y(a) + ∫ₐᵗ f` for every `t ∈ [a, b]`, where `f` is integrable on `[a, b]`.
+The equation makes `y` continuous on this interval. Let `g` be integrable and nonnegative
+on `[a, b]`, and suppose that `-g(r) ≤ f(r)` at every `r ∈ [a, b]` with `y(r) < 0`.
+Then `-∫ₐᵗ g ≤ y(t)` for every `t ∈ [a, b]`; in particular `y ≥ 0` there when `g = 0`.
+
+Source: Sontag, *Mathematical Control Theory*, 2nd ed. (1998), Appendix C.2, (INT) and
+Definition C.2.1, p. 474 (the integral-equation notion of solution used here). -/
+theorem neg_integral_le_of_integral_eq {y f g : ℝ → ℝ} {a b : ℝ}
+    (hya : 0 ≤ y a) (hf : IntegrableOn f (Icc a b)) (hg : IntegrableOn g (Icc a b))
+    (hg0 : ∀ r ∈ Icc a b, 0 ≤ g r)
+    (heq : ∀ t ∈ Icc a b, y t = y a + ∫ r in a..t, f r)
+    (hfg : ∀ r ∈ Icc a b, y r < 0 → -g r ≤ f r) {t : ℝ} (ht : t ∈ Icc a b) :
+    -∫ r in a..t, g r ≤ y t := by
+  have hab : a ≤ b := ht.1.trans ht.2
+  have hf' : IntegrableOn f (uIcc a b) := by rwa [uIcc_of_le hab]
+  have hprim : ContinuousOn (fun x => ∫ r in a..x, f r) (Icc a b) := by
+    simpa only [uIcc_of_le hab] using intervalIntegral.continuousOn_primitive_interval hf'
+  have hc : ContinuousOn (fun x => y a + ∫ r in a..x, f r) (Icc a b) :=
+    continuousOn_const.add hprim
+  have hy : ContinuousOn y (Icc a b) := hc.congr (fun x hx => heq x hx)
+  exact neg_integral_le_of_integral_eq_of_continuousOn hy hya hf hg hg0 heq hfg ht
+
 /-- **Positive invariance of the nonnegative orthant for integral equations.** Let `ι` be a
 finite index type and, for each `i : ι`, let `yᵢ` be continuous on `[0, T]` with `yᵢ(0) ≥ 0` and
 `yᵢ(t) = yᵢ(0) + ∫₀ᵗ fᵢ` for every `t ∈ [0, T]`, where `fᵢ` is integrable on `[0, T]`. Suppose
@@ -126,7 +141,7 @@ theorem nonneg_of_integral_eq {ι : Type*} [Fintype ι] {y f : ι → ℝ → �
       intervalIntegral.integral_nonneg hs.1 fun r hr => hn0 r ⟨hr.1, hr.2.trans hs.2⟩
     have hj : ∀ j, max (-y j s) 0 ≤ K * ∫ r in (0 : ℝ)..s, n r := by
       intro j
-      have h := neg_integral_le_of_integral_eq (g := fun r => K * n r) (hy j) (hy0 j) (hf j)
+      have h := neg_integral_le_of_integral_eq (g := fun r => K * n r) (hy0 j) (hf j)
         (hni.const_mul K) (fun r hr => mul_nonneg hK (hn0 r hr)) (heq j) (hfK j) hs
       rw [intervalIntegral.integral_const_mul] at h
       exact max_le (by linarith) (mul_nonneg hK hI)
@@ -171,7 +186,7 @@ theorem le_mul_exp_of_integral_eq {y f : ℝ → ℝ} {a b κ : ℝ} (hκ : 0 �
   have hfi : IntegrableOn (fun r => -κ * c r - f r) (Icc a b) :=
     ((hcc.const_mul (-κ)).integrableOn_Icc).sub hf
   have hca : c a = y a := by simp [hc]
-  have h := neg_integral_le_of_integral_eq (y := fun r => c r - y r)
+  have h := neg_integral_le_of_integral_eq_of_continuousOn (y := fun r => c r - y r)
     (f := fun r => -κ * c r - f r) (g := fun _ => 0) (hcc.continuousOn.sub hy)
     (by simp [hca]) hfi (integrableOn_zero) (fun _ _ => le_rfl) ?_ ?_ ht
   · simp only [intervalIntegral.integral_zero, neg_zero] at h

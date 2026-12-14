@@ -718,14 +718,8 @@ private theorem regular_of_dimension_eq
   have : Nontrivial (S ⧸ I) := Ideal.Quotient.nontrivial_iff.mpr hI
   have : IsLocalRing (S ⧸ I) := IsLocalRing.of_surjective' (Ideal.Quotient.mk I)
     Ideal.Quotient.mk_surjective
-  obtain ⟨zs, hzlen, hzmem, hzdim⟩ := exists_parameters (S ⧸ I)
+  obtain ⟨zs, hzlen, -, hzdim⟩ := exists_parameters (S ⧸ I)
   obtain ⟨ys, hys⟩ := Function.Surjective.list_map (Ideal.Quotient.mk_surjective (I := I)) zs
-  have hymem : ∀ y ∈ ys, y ∈ maximalIdeal S := by
-    intro y hy
-    rw [mem_maximalIdeal]
-    intro hu
-    exact (mem_maximalIdeal _).mp
-      (hzmem _ (hys ▸ List.mem_map.mpr ⟨y, hy, rfl⟩)) (hu.map (Ideal.Quotient.mk I))
   have hyslen : (ys.length : WithBot ℕ∞) = ringKrullDim (S ⧸ I) := by
     rw [← hzlen, ← hys, List.length_map]
   have hlen : ((xs ++ ys).length : WithBot ℕ∞) = ringKrullDim S := by
@@ -736,8 +730,7 @@ private theorem regular_of_dimension_eq
       (DoubleQuot.quotQuotEquivQuotSup I (Ideal.ofList ys))]
     rw [Ideal.map_ofList, hys]
     exact hzdim
-  have hreg := IsLocalRing.isRegular_of_systemOfParameters hCM hlen.symm (xs ++ ys) rfl
-    (List.forall_mem_append.mpr ⟨hmem, hymem⟩) hquot
+  have hreg := IsLocalRing.isRegular_of_systemOfParameters hCM hlen.symm (xs ++ ys) rfl hquot
   exact ((isWeaklyRegular_append_iff S xs ys).mp hreg.toIsWeaklyRegular).1
 
 private def fibreEquiv {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] (I : Ideal R) :

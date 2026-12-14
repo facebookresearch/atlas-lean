@@ -174,15 +174,21 @@ theorem cost_sub_eq_of_logScoreClaim {b : ℝ} (hb : b ≠ 0) {C : (ι → ℝ) 
   refine ⟨?_, fun i => by rw [hZ]; exact hP i⟩
   rw [hZ, Real.log_exp, mul_div_cancel₀ _ hb]
 
-/-- **The LMSR is the unique normalized log market scoring rule.** For liquidity `b > 0`,
-positive normalized prices `P` and a cost `C`, the log-score claim relation from zero shares, the
-normalization `C 0 = b * log n` and uniform prices at zero shares hold exactly when `C` is the
-LMSR cost and `P` the LMSR price. -/
+omit [Nonempty ι] in
+/-- **The LMSR is the unique normalized log market scoring rule.** For a finite outcome type `ι`
+with `n` elements, liquidity `b > 0`, positive prices `P` summing to one at each share vector,
+and a cost `C`, the log-score claim relation from zero shares, the normalization `C 0 = b * log n`
+and uniform prices at zero shares hold exactly when `C` is the LMSR cost and `P` the LMSR price.
+The normalization of `P` rules out the empty outcome type. -/
 theorem logScoreClaim_iff {b : ℝ} (hb : 0 < b) (C : (ι → ℝ) → ℝ) (P : (ι → ℝ) → ι → ℝ)
     (hpos : ∀ q i, 0 < P q i) (hsum : ∀ q, ∑ i, P q i = 1) :
     ((∀ q i, q i - (C q - C 0) = b * (Real.log (P q i) - Real.log (P 0 i))) ∧
         C 0 = b * Real.log (Fintype.card ι) ∧ ∀ i j, P 0 i = P 0 j) ↔
       C = lmsrCost b ∧ P = lmsrPrice b := by
+  haveI : Nonempty ι := by
+    by_contra h
+    letI : IsEmpty ι := not_nonempty_iff.mp h
+    simpa using hsum 0
   constructor
   · rintro ⟨hclaim, hC0, hunif⟩
     have hn : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos

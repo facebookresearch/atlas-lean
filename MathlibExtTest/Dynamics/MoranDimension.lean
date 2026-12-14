@@ -29,7 +29,7 @@ example : dimH ({0} : Set Line) = 0 := by
   have hS : IsAttractor f {0} :=
     ⟨isCompact_singleton, singleton_nonempty _, by simp [f]⟩
   simpa only [Nat.cast_one, Real.log_one, neg_zero, zero_div, ENNReal.ofReal_zero] using
-    moran_equality_affine (n := 1) le_rfl f (1 / 2) ha ho hS
+    moran_equality_affine (n := 1) f (1 / 2) ha ho hS
 
 -- Duplicating a map gives two identical nonempty open-set images, violating disjointness.
 example (g : Line → Line) : ¬ OpenSetCondition (fun _ : Fin 2 => g) := by

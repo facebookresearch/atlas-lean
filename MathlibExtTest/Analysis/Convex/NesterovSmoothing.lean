@@ -40,7 +40,7 @@ example (μ : ℝ) (hμ : 0 < μ) :
     rw [Real.norm_eq_abs, sq_abs]
     ring
   have h := smoothedMax_convex_differentiable_lipschitz (ContinuousLinearMap.id ℝ ℝ)
-    (φ := fun _ => 0) isCompact_Icc ⟨0, by norm_num⟩ hQc continuousOn_const
+    (φ := fun _ => 0) isCompact_Icc ⟨0, by norm_num⟩ continuousOn_const
     (convexOn_const _ hQc) (by fun_prop) zero_lt_one hd hμ
   simpa only [ContinuousLinearMap.norm_id, one_pow, mul_one] using h
 

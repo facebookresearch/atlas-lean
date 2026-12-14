@@ -50,9 +50,7 @@ with the original connecting morphism under the canonical homology isomorphisms.
 theorem delta_extendDownNatToInt
     (S : ShortComplex (ChainComplex C ℕ)) (hS : S.ShortExact)
     (n : ℕ) (hijNat : (ComplexShape.down ℕ).Rel (n + 1) n)
-    (hijInt : (ComplexShape.down ℤ).Rel (((n + 1 : ℕ) : ℤ)) ((n : ℤ)))
-    [S.X₁.HasHomology (n + 1)] [S.X₂.HasHomology (n + 1)] [S.X₃.HasHomology (n + 1)]
-    [S.X₁.HasHomology n] [S.X₂.HasHomology n] [S.X₃.HasHomology n] :
+    (hijInt : (ComplexShape.down ℤ).Rel (((n + 1 : ℕ) : ℤ)) ((n : ℤ))) :
     (S.X₃.extendHomologyIso ComplexShape.embeddingDownNatToInt rfl).hom ≫
       hS.δ (n + 1) n hijNat =
       (map_extendFunctor ComplexShape.embeddingDownNatToInt S hS).δ

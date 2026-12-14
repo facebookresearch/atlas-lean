@@ -273,7 +273,7 @@ theorem switched_averaged_error_le
     (hsmul hdi) y y₀ hy
   have h := norm_sub_le_exp_mul_of_primitive_le A b c T (ε * (1 + (Ld : ℝ) * T / 2)) hT
     (by positivity) (pwmSignal ε d) d x y x₀ y₀ hx hy hxi hyi
-    (fun t ht => abs_pwmPrimitive_le T ε Ld d hT hε hd hLip t ht) t ht
+    (fun t ht => abs_pwmPrimitive_le T ε Ld d hε hd hLip t ht) t ht
   simpa only [mul_assoc] using h
 
 /-- Sharp constant-duty bound: for a constant duty `c₀ ∈ [0, 1]` the discrepancy primitive

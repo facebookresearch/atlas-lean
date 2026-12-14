@@ -397,8 +397,7 @@ theorem tendstoInDistribution_scoreStatistic_of_estimator {ν : Measure 𝓧} {p
   set I := fisherInformation ν p θ₀
   have hI : IsUnit I := isUnit_of_inner_self_pos hI_pos
   obtain ⟨A, hAI⟩ := exists_hasLaw_inner_fisherInformation (hX_law 0) hs_meas hs_sq hs_mean
-  have h := tendstoInDistribution_score hX_law hX_indep hs_meas hs_sq hs_mean
-    A.continuous.aemeasurable hAI
+  have h := tendstoInDistribution_score hX_law hX_indep hs_meas hs_sq hs_mean hAI
   obtain ⟨u, hu⟩ := hI
   have hK : TendstoInMeasure P (fun n ω => Ring.inverse (Ihat n ω)) atTop
       (fun _ => Ring.inverse I) :=

@@ -34,12 +34,11 @@ example : (5 : ZMod 23) * 5 = (2 : ℕ) ∧ (7 : ZMod 23) * 7 = (3 : ℕ) := by 
 example : ∀ n < 1000, n.primeFactors.sup id = 3 → ¬ 23 ∣ n + 1 := by decide +kernel
 
 example (hq : Fact (Nat.Prime 23)) : IsSquare ((3 : ℕ) : ZMod 23) :=
-  isSquare_natCast_prime_of_dvd 3 23 (by decide) (by decide) (by decide) 3 Nat.prime_three le_rfl
+  isSquare_natCast_prime_of_dvd 3 23 (by decide) (by decide) 3 Nat.prime_three le_rfl
 
 example (hq : Fact (Nat.Prime 23)) (n : ℕ) (hn : n.primeFactors.sup id = 3) : ¬ 23 ∣ n + 1 :=
   not_dvd_succ_of_forall_prime_isSquare 3 23 (by decide)
-    (fun ℓ hℓ hℓ3 => isSquare_natCast_prime_of_dvd 3 23 (by decide) (by decide) (by decide) ℓ
-      hℓ hℓ3) n hn
+    (fun ℓ hℓ hℓ3 => isSquare_natCast_prime_of_dvd 3 23 (by decide) (by decide) ℓ hℓ hℓ3) n hn
 
 example : ¬ consecutiveLargestPrimeFactorsLargePrimes :=
   consecutiveLargestPrimeFactorsLargePrimes_refuted

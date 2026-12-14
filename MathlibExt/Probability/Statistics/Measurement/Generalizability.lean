@@ -152,14 +152,15 @@ theorem variance_absolute_relative_errors_selected
     field_simp
 
 /-- Variances of the absolute and relative errors in the crossed
-person-by-item moment model.
+person-by-item moment model under the probability measure `μ`.
 
 Persons and items are finite and nonempty; `m = Fintype.card Item`
 is the common number of items per person, with `(m : ℝ) > 0`.
-The score decomposition, centered square-integrable effects, the
-three covariance kernels, all zero cross-block covariances (in both
-orders), nonnegative variance components, and the positive item-count
-denominator are all hypotheses.  The conclusions are
+The model assumes the score decomposition, centered square-integrable effects,
+the three covariance kernels, and zero cross-covariances from person to item,
+person to residual, and item to residual. The reverse cross-covariances vanish by
+symmetry, and the diagonal covariances are variances, so each variance component
+is nonnegative. The conclusions are
 
   `Var[Delta_p grandMean X P p; μ] = (sigmaI2 + sigmae2) / m` and
   `Var[delta_p grandMean X P I p; μ] = sigmae2 / m`. -/
@@ -187,13 +188,8 @@ theorem variance_absolute_relative_errors
     (he_cov : ∀ p i q j, cov[e p i, e q j; μ]
       = if (p, i) = (q, j) then sigmae2 else 0)
     (hPI_cov : ∀ p i, cov[P p, I i; μ] = 0)
-    (hIP_cov : ∀ i p, cov[I i, P p; μ] = 0)
     (hPe_cov : ∀ p q i, cov[P p, e q i; μ] = 0)
-    (heP_cov : ∀ p i q, cov[e p i, P q; μ] = 0)
     (hIe_cov : ∀ i p j, cov[I i, e p j; μ] = 0)
-    (heI_cov : ∀ p i j, cov[e p i, I j; μ] = 0)
-    (hsigmaP2 : 0 ≤ sigmaP2) (hsigmaI2 : 0 ≤ sigmaI2)
-    (hsigmae2 : 0 ≤ sigmae2)
     (hm_pos : 0 < (Fintype.card Item : ℝ)) :
     Var[Delta_p grandMean X P p; μ]
         = (sigmaI2 + sigmae2) / (Fintype.card Item : ℝ)

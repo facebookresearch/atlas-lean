@@ -30,12 +30,12 @@ example : Continuous (Function.uncurry (heatSolution exp)) :=
   heatSolution_continuous_of_exp_growth continuous_exp exp_growth
 
 example : Continuous (fun p : ℝ × ℝ => deriv (heatSolution exp p.1) p.2) :=
-  heatSolution_deriv_continuous_of_exp_growth contDiff_exp exp_growth
+  heatSolution_deriv_continuous_of_exp_growth contDiff_exp
     (by simpa only [Real.deriv_exp] using exp_growth)
 
 -- The actual initial derivative is recovered while the position moves.
 example : Tendsto (fun t : ℝ => deriv (heatSolution exp t) (sqrt t)) (𝓝[>] 0) (𝓝 1) := by
-  have hc := (heatSolution_deriv_continuous_of_exp_growth contDiff_exp exp_growth
+  have hc := (heatSolution_deriv_continuous_of_exp_growth contDiff_exp
     (by simpa only [Real.deriv_exp] using exp_growth)).comp
     (continuous_id.prodMk continuous_sqrt)
   have hz : deriv (heatSolution exp 0) 0 = 1 := by

@@ -1244,17 +1244,23 @@ theorem glauberCouple_expect {n q : ℕ} [Nonempty (Fin n)] [Nonempty (Fin q)]
   simp only [glauberMove_eq]
 
 /-- Hamming contraction of the synchronous rejection coupling for
-Glauber dynamics on proper colorings: if every vertex of `G` has
-degree at most `Δ`, the expected Hamming distance after one coupled
-step is at most `(1 - 1/n + 3Δ/(n q))` times the current Hamming
-distance. The constant `3Δ` is specific to this coupling (see the
-module docstring); it is tight on a two-vertex example. -/
+Glauber dynamics on proper colorings with nonempty vertex and color
+index types: if every vertex of `G` has degree at most `Δ`, the expected
+Hamming distance after one coupled step is at most
+`(1 - 1/n + 3Δ/(n q))` times the current Hamming distance.
+The constant `3Δ` is specific to this coupling (see the module
+docstring); it is tight on a two-vertex example. -/
 theorem glauber_hamming_contract {n q : ℕ} [Nonempty (Fin n)] [Nonempty (Fin q)]
-    (hn : 0 < n) (hq : 0 < q)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (Δ : ℕ) (hdeg : ∀ v, G.degree v ≤ Δ) (c d : G.Coloring (Fin q)) :
     (glauberCouple G c d).expect (fun z => (hammingDist z.1 z.2 : ℝ)) ≤
       (1 - 1 / n + 3 * Δ / (n * q)) * (hammingDist (⇑c) (⇑d) : ℝ) := by
+  have hn : 0 < n := by
+    obtain ⟨i⟩ := (inferInstance : Nonempty (Fin n))
+    exact lt_of_le_of_lt (Nat.zero_le i.val) i.isLt
+  have hq : 0 < q := by
+    obtain ⟨col⟩ := (inferInstance : Nonempty (Fin q))
+    exact lt_of_le_of_lt (Nat.zero_le col.val) col.isLt
   rw [PMF.expect_eq_sum, glauberCouple_eq_B]
   exact glauber_hamming_contractB hn hq (adjB G) (adjB_symm G) Δ (adjB_deg G Δ hdeg)
     (isProper_coloring G c) (isProper_coloring G d)

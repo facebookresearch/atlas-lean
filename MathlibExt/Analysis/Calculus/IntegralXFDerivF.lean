@@ -51,12 +51,12 @@ vanishing at the endpoints with $\int_a^b f(x)^2\,dx = 1$.
 
 namespace MathlibExt.Analysis.Calculus.IntegralXFDerivFWanted
 
-/-- **The integral of $x f(x) f'(x)$ equals $-1/2$.** Let $a<b$ and let
+/-- **The integral of $x f(x) f'(x)$ equals $-1/2$.** Let $a,b \in \mathbb{R}$ and let
 $f : \mathbb{R} \to \mathbb{R}$ be continuously differentiable on $[a,b]$ with $f(a)=f(b)=0$ and
 $$
 \int_a^b f(x)^2\,dx=1.
 $$
-Then
+Here the integral is oriented, so the normalization forces $a<b$. Then
 $$
 \int_a^b x\,f(x)\,f'(x)\,dx=-\frac12.
 $$
@@ -64,11 +64,17 @@ $$
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level I (Real functions; Functions of
 one variable), `benchmark/level1/ma_proofbench_l1_16.lean` at openbmb/ma-proofbench@31bab4c.
 -/
-public theorem integral_mul_mul_deriv_eq_neg_half {a b : ℝ} (hab : a < b) {f : ℝ → ℝ}
+public theorem integral_mul_mul_deriv_eq_neg_half {a b : ℝ} {f : ℝ → ℝ}
     (hf : ContDiffOn ℝ 1 f (Set.Icc a b))
     (hfa : f a = 0) (hfb : f b = 0)
     (hnorm : (∫ x in a..b, (f x) ^ 2) = 1) :
     (∫ x in a..b, x * f x * deriv f x) = (-(1 / 2 : ℝ)) := by
+  have hab : a < b := by
+    by_contra! hba
+    have hnonneg : 0 ≤ ∫ x in b..a, (f x) ^ 2 :=
+      intervalIntegral.integral_nonneg_of_forall hba fun x ↦ sq_nonneg (f x)
+    rw [intervalIntegral.integral_symm a b, hnorm] at hnonneg
+    linarith
   have hsq : ContDiffOn ℝ 1 (fun x ↦ f x ^ 2) (Set.uIcc a b) := by
     rw [Set.uIcc_of_le hab.le]
     exact hf.pow 2

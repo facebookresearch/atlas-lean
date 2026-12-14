@@ -20,9 +20,6 @@ open scoped ContDiff
 open MathlibExt.Analysis MathlibExt.Analysis.PDE.HeatWholeLine
 open MathlibExt.Analysis.PDE.HeatKernel
 
-private theorem exp_growth : HasExpGrowth exp := by
-  simpa only [one_mul] using HasExpGrowth.exp_linear 1
-
 -- Arbitrary strip length and diffusivity: the constants are not just pointwise in time.
 example {f : ℝ → ℝ} (hf : Continuous f) (hg : HasExpGrowth f) {ν : ℝ} (hν : 0 ≤ ν)
     (T : ℝ) : ∃ M c : ℝ, 0 ≤ M ∧ 0 ≤ c ∧
@@ -67,7 +64,7 @@ private theorem mode_growth (T : ℝ) : HasExpGrowthOnStrip mode T := by
 example (T : ℝ) : ∀ t ∈ Icc 0 T, ∀ x,
     heatSolution exp (3 * t) x = exp (3 * t) * exp x := by
   have h := eq_heatSolution_of_exp_growth (u := mode) (ut := fun t x => 3 * mode t x)
-    (by norm_num : (0 : ℝ) < 3) continuous_exp exp_growth
+    (f := exp) (by norm_num : (0 : ℝ) < 3)
     (by unfold mode; fun_prop) (by intros; unfold mode; fun_prop)
     (fun t _ x => (mode_time t x).hasDerivWithinAt)
     (fun t _ x => by rw [mode_dxx]) (mode_growth T) (by intro x; simp [mode])
@@ -76,7 +73,7 @@ example (T : ℝ) : ∀ t ∈ Icc 0 T, ∀ x,
 -- The final endpoint follows from a left time derivative, with arbitrary spatial position.
 example (x : ℝ) : heatSolution exp 6 x = exp 6 * exp x := by
   have h := eq_heatSolution_of_exp_growth (u := mode) (ut := fun t x => 3 * mode t x)
-    (T := 2) (by norm_num : (0 : ℝ) < 3) continuous_exp exp_growth
+    (f := exp) (T := 2) (by norm_num : (0 : ℝ) < 3)
     (by unfold mode; fun_prop) (by intros; unfold mode; fun_prop)
     (fun t _ x => (mode_time t x).hasDerivWithinAt)
     (fun t _ x => by rw [mode_dxx]) (mode_growth 2) (by intro x; simp [mode])
@@ -91,11 +88,9 @@ example {u ut : ℝ → ℝ → ℝ} {ν T : ℝ} (hν : 0 < ν)
     (hpde : ∀ t ∈ Ioc 0 T, ∀ x, ut t x = ν * iteratedDeriv 2 (u t) x)
     (hb : ∃ M, ∀ t ∈ Icc 0 T, ∀ x, |u t x| ≤ M) (h₀ : ∀ x, u 0 x = |sin x|) :
     ∀ t ∈ Icc 0 T, ∀ x, u t x = heatSolution (fun y => |sin y|) (ν * t) x := by
-  exact eq_heatSolution_of_exp_growth hν continuous_sin.abs
-    (HasExpGrowth.of_bounded ⟨1, fun x => by simpa only [abs_abs] using abs_sin_le_one x⟩)
-    hc hx ht hpde (HasExpGrowthOnStrip.of_bounded hb) h₀
+  exact eq_heatSolution_of_exp_growth hν hc hx ht hpde (HasExpGrowthOnStrip.of_bounded hb) h₀
 
--- A zero-length strip requires only the initial continuity/value, not positive-time regularity.
+-- A zero-length strip requires no positive-time regularity.
 example {u : ℝ → ℝ → ℝ} (hc : Continuous (Function.uncurry u)) (h₀ : ∀ x, u 0 x = exp x) :
     ∀ t ∈ Icc 0 0, ∀ x, u t x = heatSolution exp (7 * t) x := by
   have hg : HasExpGrowthOnStrip u 0 := by
@@ -104,7 +99,7 @@ example {u : ℝ → ℝ → ℝ} (hc : Continuous (Function.uncurry u)) (h₀ :
     rw [he, h₀ x, abs_of_pos (exp_pos _), one_mul, one_mul]
     exact exp_le_exp.mpr (le_abs_self x)
   exact eq_heatSolution_of_exp_growth (ut := fun _ _ => 0) (by norm_num)
-    continuous_exp exp_growth hc.continuousOn (by simp) (by simp) (by simp) hg h₀
+    hc.continuousOn (by simp) (by simp) (by simp) hg h₀
 
 #print axioms MathlibExt.Analysis.PDE.HeatKernel.heatSolution_hasExpGrowthOnStrip
 #print axioms MathlibExt.Analysis.PDE.HeatKernel.eq_heatSolution_of_exp_growth

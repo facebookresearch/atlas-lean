@@ -37,7 +37,7 @@ theorem hasSum_ramanujan1103_of_cusp_ode {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) 
     (hnorm : Tendsto (fun t => A t / t ^ 29) (𝓝[>] 0) (𝓝 ((64 : ℝ) ^ 28)⁻¹))
     (hpoly : ∀ x ∈ Ioo (0 : ℝ) b, P (Real.sqrt (A x * x)) (Real.sqrt ((1 - A x) * (1 - x))) = 0) :
     HasSum (fun n : ℕ => (2*Real.sqrt 2/9801)*ramanujan1103Term n) Real.pi⁻¹ := by
-  have hF := pullback_transform hb1 (show (0:ℝ)<29 by norm_num) A Ad N Nd ha da dn hm ho
+  have hF := pullback_transform (show (0:ℝ)<29 by norm_num) A Ad N Nd ha da dn hm ho
     (tendsto_nhds_of_tendsto_nhdsWithin hA0) hN0 hd0
   have hcanon := transfer_inverse_cusp_equation hb hb1 (P := P)
   apply hasSum_ramanujan1103_of_russell_equation

@@ -1,12 +1,12 @@
 # Signed prefixes imply bounded orderings
 
-Let $x_1,\ldots,x_N$ be an indexed family in a real normed vector space, with $N\geq 1$ and $\sum_{i=1}^N x_i=0$. Fix $B\geq 0$. Suppose that for each permutation $\pi$ of the indices there are signs $\varepsilon_1,\ldots,\varepsilon_N\in\{-1,1\}$ such that
+Let $x_1,\ldots,x_N$ be an indexed family in a real normed vector space, with $N\geq 1$ and $\sum_{i=1}^N x_i=0$. Fix $B\in\mathbb{R}$. Suppose that for each permutation $\pi$ of the indices there are signs $\varepsilon_1,\ldots,\varepsilon_N\in\{-1,1\}$ such that
 
 $$
 \max_{0\leq k\leq N}\left\|\sum_{i=1}^k \varepsilon_i x_{\pi(i)}\right\|\leq B.
 $$
 
-Then there is a permutation $\sigma$ of the indices with
+The empty prefix at $k=0$ forces $B\geq 0$. Then there is a permutation $\sigma$ of the indices with
 
 $$
 \max_{0\leq k\leq N}\left\|\sum_{i=1}^k x_{\sigma(i)}\right\|\leq B.

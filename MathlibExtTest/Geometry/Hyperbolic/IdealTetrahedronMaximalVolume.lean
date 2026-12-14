@@ -29,7 +29,7 @@ example : hyperbolicVolume (idealPolygonCone 3 (triangleAngles (π / 4) (π / 4)
   refine lt_of_le_of_ne (hyperbolicVolume_idealTetrahedron_le (by positivity) (by positivity)
     (by positivity) (by linarith) (by linarith) (by ring)) fun h ↦ ?_
   have := ((hyperbolicVolume_idealTetrahedron_eq_iff (by positivity) (by positivity)
-    (by positivity) (by linarith) (by linarith) (by ring)).1 h).1
+    (by linarith) (by linarith) (by ring)).1 h).1
   linarith
 
 /-- An obtuse ideal tetrahedron has positive volume. -/

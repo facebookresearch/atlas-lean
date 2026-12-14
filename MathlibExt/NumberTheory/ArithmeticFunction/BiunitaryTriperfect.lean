@@ -2367,15 +2367,19 @@ private theorem aux_e3 {N : ℕ} (hN : 0 < N) (hσ : sigmaBiunitary N = 3 * N)
     rw [hσ] at hcontra
     omega
 
-/-- **Biunitary triperfect numbers divisible by $27$ are divisible by $16$.** Let $N$ be a
-biunitary triperfect number, that is, a positive integer with $\sigma^{**}(N) = 3N$, where
-$\sigma^{**}$ is the biunitary divisor sum. If $3^3$ divides $N$, then $2^4$ divides $N$.
+/-- **Biunitary triperfect numbers divisible by $27$ are divisible by $16$.** Let $N$ be a natural
+number with $\sigma^{**}(N) = 3N$, where $\sigma^{**}$ is the biunitary divisor sum. If the exponent
+of $3$ in the factorization of $N$ is at least $3$, then the exponent of $2$ is at least $4$.
+The factorization of $0$ has all exponents zero, so the hypothesis already forces $N > 0$.
 
 Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
 Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 9 (`jis-2025-25.4.5-lem-9`). -/
-public theorem four_le_factorization_two_of_biunitaryTriperfect (N : ℕ) (hN : 0 < N)
+public theorem four_le_factorization_two_of_biunitaryTriperfect (N : ℕ)
     (hσ : sigmaBiunitary N = 3 * N) (hf : 3 ≤ N.factorization 3) :
     4 ≤ N.factorization 2 := by
+  have hN : 0 < N := Nat.pos_of_ne_zero (by
+    rintro rfl
+    simp [Nat.factorization_zero] at hf)
   by_contra h
   have hle : N.factorization 2 ≤ 3 := by omega
   rcases (by omega : N.factorization 2 = 0 ∨ N.factorization 2 = 1 ∨

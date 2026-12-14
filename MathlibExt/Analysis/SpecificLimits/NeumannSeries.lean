@@ -120,9 +120,10 @@ theorem eq_neumannSeries_apply {E : Type*} [NormedAddCommGroup E]
 `c ^ (K + 1) * ‖x‖ / (1 - c)`. -/
 theorem norm_neumannSeries_apply_sub_sum_le {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] (T : E →L[ℝ] E) (c : ℝ) (hT : ‖T‖ ≤ c)
-    (hc0 : 0 ≤ c) (hc : c < 1) (x : E) (K : ℕ) :
+    (hc : c < 1) (x : E) (K : ℕ) :
     ‖neumannSeries T x - ∑ k ∈ Finset.range (K + 1), (T ^ k) x‖ ≤
       c ^ (K + 1) * ‖x‖ / (1 - c) := by
+  have hc0 : 0 ≤ c := le_trans (norm_nonneg T) hT
   have hS : neumannSeries T x = ∑' k, (T ^ k) x :=
     tsum_apply (summable_iterate T c hT hc) x
   have hsum : HasSum (fun k => (T ^ k) x) (neumannSeries T x) := by

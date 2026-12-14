@@ -85,15 +85,15 @@ private theorem homogenizedCyclotomic_two_pow_succ (γ : ℕ) (a b : ℤ) :
     rw [pow_succ' 2 (γ + 1), (homogenizedCyclotomic_prime_mul Nat.prime_two (by positivity) a b).1
       (dvd_pow_self 2 γ.succ_ne_zero), ih, ← pow_mul, ← pow_mul, ← pow_succ']
 
-/-- **$2$-adic valuation of homogenized cyclotomic values.** Let $a > b$ be odd positive
-integers. Write $v_2$ for the $2$-adic valuation and $\Phi_n(a, b)$ for the homogenized
-cyclotomic value. Then for every positive integer $n$: $v_2(\Phi_n(a, b)) = v_2(a - b)$ if
+/-- **$2$-adic valuation of homogenized cyclotomic values.** Let $a > b$ be odd natural
+numbers (hence both positive). Write $v_2$ for the $2$-adic valuation and $\Phi_n(a, b)$ for the
+homogenized cyclotomic value. Then for every positive integer $n$: $v_2(\Phi_n(a, b)) = v_2(a - b)$ if
 $n = 1$; $v_2(\Phi_n(a, b)) = v_2(a + b)$ if $n = 2$; $v_2(\Phi_n(a, b)) = 1$ if $n = 2^\beta$
 for some $\beta \ge 2$; and $v_2(\Phi_n(a, b)) = 0$ if $n$ is not a power of $2$.
 
 Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 3 (v)
 (quoted from reference [6]). -/
-public theorem padicValInt_two_homogenizedCyclotomic {a b n : ℕ} (hb : 0 < b) (hba : b < a)
+public theorem padicValInt_two_homogenizedCyclotomic {a b n : ℕ} (hba : b < a)
     (ha : Odd a) (hb' : Odd b) (hn : 0 < n) :
     (n = 1 → padicValInt 2 (homogenizedCyclotomic n a b) = padicValInt 2 ((a : ℤ) - b)) ∧
       (n = 2 → padicValInt 2 (homogenizedCyclotomic n a b) = padicValInt 2 ((a : ℤ) + b)) ∧
@@ -106,6 +106,9 @@ public theorem padicValInt_two_homogenizedCyclotomic {a b n : ℕ} (hb : 0 < b) 
   · rintro rfl
     rw [homogenizedCyclotomic_two]
   · rintro ⟨β, hβ, rfl⟩
+    have hb : 0 < b := by
+      obtain ⟨k, hk⟩ := hb'
+      omega
     obtain ⟨γ, rfl⟩ : ∃ γ : ℕ, β = γ + 2 := ⟨β - 2, by omega⟩
     rw [homogenizedCyclotomic_two_pow_succ (γ + 1), pow_succ 2 γ, pow_mul, pow_mul]
     set z : ℤ := ((a : ℤ) ^ (2 ^ γ)) ^ 2 + ((b : ℤ) ^ (2 ^ γ)) ^ 2

@@ -89,7 +89,7 @@ theorem isOddGreedyChoice_iff (n d x1 : ℕ)
       omega
     have hpos : 0 < x1 - 2 := Nat.pos_of_mul_pos_left (hd.trans_le hprev)
     have hodd := Nat.Odd.sub_even (by omega : 2 ≤ x1) hx even_two
-    have hmin := h.min hpos hodd ((admissible hpos).mpr hprev)
+    have hmin := h.min hodd ((admissible hpos).mpr hprev)
     omega
   · rintro ⟨hlower, hupper⟩
     refine ⟨div_pos (Nat.cast_pos.mpr hn) (Nat.cast_pos.mpr hd), hx.pos, hx,

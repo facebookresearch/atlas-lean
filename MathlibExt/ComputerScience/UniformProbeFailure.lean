@@ -25,8 +25,8 @@ import Mathlib.Tactic.Ring
 
 This module defines the one-based first-free probe index, with zero for total failure.
 For a probability measure and measurable mutually independent probes with uniform
-pushforwards into `Fin n`, assume `0 < n`, `1 ≤ k`, and
-`ε = (free.card : ℝ) / (n : ℝ)` with `0 < ε ≤ 1`. The single fixed finset `free`
+pushforwards into `Fin n`, assume `1 ≤ k` and `ε = (free.card : ℝ) / (n : ℝ)` with `0 < ε`.
+These fraction hypotheses imply `0 < n` and `ε ≤ 1`. The single fixed finset `free`
 represents the free slots. The theorem computes failure probability, bounds it
 exponentially, proves positive success probability, and bounds the conditional mean
 by integrating first-success indicators and using a weighted geometric-sum identity.
@@ -145,21 +145,21 @@ private theorem probe_prefix_probability {Ω : Type*} [MeasurableSpace Ω]
   simp_rw [hbad]
   simp [S, Fin.card_filter_val_lt, min_eq_right hj]
 
-/-- For `k ≥ 1` independent uniform probes into a fixed nonempty finite subarray with free-slot
-fraction `0 < ε ≤ 1`, the probability of all probes hitting occupied slots is `(1 - ε)^k`,
-bounded by `exp (-ε * k)`. Success within these probes has positive probability, and the
-conditional expectation of the one-based first-free index is at most `ε⁻¹`.
+/-- For `k ≥ 1` independent uniform probes into a fixed finite subarray with positive free-slot
+fraction `ε`, the probability of all probes hitting occupied slots is `(1 - ε)^k`, bounded by
+`exp (-ε * k)`. Success within these probes has positive probability, and the conditional
+expectation of the one-based first-free index is at most `ε⁻¹`.
 
 The slots of the subarray are `Fin n`; the single fixed finset `free` encodes that the subarray
-is unchanged. Measurability is made explicit for the probability-space formulation.
+is unchanged. Since `ε = (free.card : ℝ) / (n : ℝ)` is positive, the subarray is nonempty and
+`ε ≤ 1`. Measurability is made explicit for the probability-space formulation.
 
 Source: Martín Farach-Colton, Andrew Krapivin, and William Kuszmaul,
 *Optimal Bounds for Open Addressing Without Reordering*, FOCS 2024, arXiv:2501.02305. -/
 public theorem uniformProbes_failure_and_conditional_mean
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (n k : ℕ) (hn : 0 < n) (hk : 1 ≤ k) (free : Finset (Fin n)) (ε : ℝ)
-    (hε_pos : 0 < ε) (hε_le_one : ε ≤ 1)
-    (hε_fraction : ε = (free.card : ℝ) / (n : ℝ))
+    (n k : ℕ) (hk : 1 ≤ k) (free : Finset (Fin n)) (ε : ℝ)
+    (hε_pos : 0 < ε) (hε_fraction : ε = (free.card : ℝ) / (n : ℝ))
     (probe : Fin k → Ω → Fin n) (hprobe : ∀ i, Measurable (probe i))
     (huniform : ∀ i, μ.map (probe i) = Measure.uniformOfFinset Finset.univ)
     (hindep : iIndepFun probe μ) :
@@ -172,6 +172,16 @@ public theorem uniformProbes_failure_and_conditional_mean
         ∂cond μ success) ≤ ε⁻¹
     := by
   classical
+  have hnR : (n : ℝ) ≠ 0 := by
+    intro h
+    rw [h, div_zero] at hε_fraction
+    exact hε_pos.ne' hε_fraction
+  have hn : 0 < (n : ℝ) := lt_of_le_of_ne (Nat.cast_nonneg n) hnR.symm
+  have hε_le_one : ε ≤ 1 := by
+    have hcard : free.card ≤ n := by
+      simpa only [Fintype.card_fin] using Finset.card_le_univ free
+    rw [hε_fraction]
+    exact (div_le_one hn).2 (by exact_mod_cast hcard)
   let q := 1 - ε
   let F (j : ℕ) : Set Ω := {ω | ∀ i : Fin k, i.val < j → probe i ω ∉ free}
   let E (i : Fin k) : Set Ω :=
@@ -184,7 +194,6 @@ public theorem uniformProbes_failure_and_conditional_mean
       Measure.uniformOfFinset_apply, ENNReal.toReal_div]
     simp only [Finset.mem_coe, Finset.filter_mem_eq_inter, Finset.univ_inter, Finset.card_univ,
       Fintype.card_fin, ENNReal.toReal_natCast]
-    have hnR : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
     apply (div_eq_iff hnR).mpr
     rw [hε_fraction, div_mul_cancel₀ _ hnR]
   have hbad (i : Fin k) : μ.real {ω | probe i ω ∉ free} = q := by

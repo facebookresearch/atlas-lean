@@ -58,7 +58,7 @@ example : ∃ (lam : ℝ → ℂ) (lam' : ℂ),
 -- `z³ + z² + z + 2` (with `1 · 1 < 2`) has a root in the right half-plane.
 example : ∃ z : ℂ, z ^ 3 + ((1 : ℝ) : ℂ) * z ^ 2 + ((1 : ℝ) : ℂ) * z + ((2 : ℝ) : ℂ) = 0 ∧
     0 < z.re :=
-  exists_root_re_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exists_root_re_pos (by norm_num) (by norm_num) (by norm_num)
 
 -- Contrast: `z³ + 2 z² + 3 z + 5` (with `5 < 2 · 3`) has every root in the left half-plane.
 example : ∀ z : ℂ, z ^ 3 + ((2 : ℝ) : ℂ) * z ^ 2 + ((3 : ℝ) : ℂ) * z + ((5 : ℝ) : ℂ) = 0 →

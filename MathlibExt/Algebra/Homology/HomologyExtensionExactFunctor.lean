@@ -303,7 +303,7 @@ def homologyExtensionMapFunctorIso (hS : S.ShortExact) (F : C ⥤ D)
 
 @[simp]
 theorem homologyExtensionMapFunctorIso_hom_τ₁ (hS : S.ShortExact) (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     (k i j : ι) (hki : c.Rel k i) (hij : c.Rel i j) :
     (homologyExtensionMapFunctorIso hS F k i j hki hij).hom.τ₁ =
       (connectingCokernelMapFunctorIso hS F k i hki).hom := by
@@ -321,7 +321,7 @@ theorem homologyExtensionMapFunctorIso_hom_τ₂ (hS : S.ShortExact) (F : C ⥤ 
 
 @[simp]
 theorem homologyExtensionMapFunctorIso_hom_τ₃ (hS : S.ShortExact) (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     (k i j : ι) (hki : c.Rel k i) (hij : c.Rel i j) :
     (homologyExtensionMapFunctorIso hS F k i j hki hij).hom.τ₃ =
       (connectingKernelMapFunctorIso hS F i j hij).hom := by

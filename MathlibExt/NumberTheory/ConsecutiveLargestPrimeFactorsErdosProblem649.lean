@@ -112,11 +112,16 @@ def consecutiveLargestPrimeFactorsLargePrimes : Prop :=
 private theorem natCast_eq_neg_one_iff_dvd_succ {m n : ℕ} : (m : ZMod n) = -1 ↔ n ∣ m + 1 := by
   rw [eq_neg_iff_add_eq_zero, ← Nat.cast_succ, ZMod.natCast_eq_zero_iff]
 
-/-- If `2 ≤ p` and `q > p` is a prime with `q ≡ -1 (mod 4 · p!)`, then every prime `ℓ ≤ p` is a
-square modulo `q`. -/
-theorem isSquare_natCast_prime_of_dvd (p q : ℕ) [hq : Fact q.Prime] (hp : 2 ≤ p) (hpq : p < q)
+/-- If `2 ≤ p` and `q` is a prime with `q ≡ -1 (mod 4 · p!)`, then every prime `ℓ ≤ p` is a square
+modulo `q`. Here `p < q` follows from `4 · p! ∣ q + 1` and `2 ≤ ℓ ≤ p`. -/
+theorem isSquare_natCast_prime_of_dvd (p q : ℕ) [hq : Fact q.Prime] (hp : 2 ≤ p)
     (hdvd : 4 * p.factorial ∣ q + 1) (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓp : ℓ ≤ p) :
     IsSquare (ℓ : ZMod q) := by
+  have hpq : p < q := by
+    have hp2 : 2 ≤ p := hℓ.two_le.trans hℓp
+    have hpf := Nat.self_le_factorial p
+    have hd := Nat.le_of_dvd (Nat.succ_pos q) hdvd
+    omega
   have h4 : 4 ∣ q + 1 := (dvd_mul_right 4 _).trans hdvd
   have h8 : 8 ∣ q + 1 := by
     have h2 : 2 ∣ p.factorial := Nat.dvd_factorial (by norm_num) hp
@@ -211,7 +216,7 @@ theorem consecutiveLargestPrimeFactorsLargePrimes_refuted :
     have : 4 ∣ q + 1 := (dvd_mul_right 4 _).trans hdvd
     omega
   refine not_dvd_succ_of_forall_prime_isSquare p q hq3
-    (fun ℓ hℓ hℓp => isSquare_natCast_prime_of_dvd p q hp2 hqp hdvd ℓ hℓ hℓp) n hn ?_
+    (fun ℓ hℓ hℓp => isSquare_natCast_prime_of_dvd p q hp2 hdvd ℓ hℓ hℓp) n hn ?_
   exact dvd_of_primeFactors_sup_id_eq hq.ne_zero hn'
 
 end MathlibExt.NumberTheory.ConsecutiveLargestPrimeFactorsErdosProblem649Wanted

@@ -403,16 +403,18 @@ theorem condMeanAbsorptionTime_last_eq {N : ℕ} (hN : N ≠ 0) {P : StochasticM
     exact (div_pos (scale_pos h.pos hi0 (Nat.lt_succ_iff.1 i.2)) hS).ne'
 
 /-- **Mean absorption time conditioned on absorption at `0`.** For a birth–death chain `P` on
-`{0, …, N}`, `N ≠ 0`, with up- and down-step probabilities `a`, `b` positive at the interior
-states, absorbing endpoints and certain absorption, and every state `0 ≤ i < N`, the mean
+`{0, …, N}`, with up- and down-step probabilities `a`, `b` positive at the interior states,
+absorbing endpoints and certain absorption, and every state `0 ≤ i < N` (so `N ≠ 0`), the mean
 absorption time from `i` conditioned on absorption at `0` is
 `potential a b N (1 - h) i / (1 - h i)`, where `h j = S j / S N`, so that `1 - h j` is the
 absorption probability at `0` from `j`. -/
-theorem condMeanAbsorptionTime_zero_eq {N : ℕ} (hN : N ≠ 0) {P : StochasticMatrix N}
+theorem condMeanAbsorptionTime_zero_eq {N : ℕ} {P : StochasticMatrix N}
     (h : IsAbsorbingBirthDeath P a b) {i : Fin (N + 1)} (hi : i ≠ Fin.last N) :
     P.condMeanAbsorptionTime i 0 =
       potential a b N (fun j => 1 - scale a b j / scale a b N) i /
         (1 - scale a b i / scale a b N) := by
+  have hiN : (i : ℕ) < N := lt_of_le_of_ne (Nat.lt_succ_iff.1 i.2) fun h => hi (Fin.ext h)
+  have hN : N ≠ 0 := by omega
   have h0N : (0 : Fin (N + 1)) ≠ Fin.last N := by
     intro h0; exact hN (by simpa using (congrArg Fin.val h0).symm)
   have hS : 0 < scale a b N := scale_pos h.pos (Nat.pos_of_ne_zero hN) le_rfl
@@ -428,8 +430,7 @@ theorem condMeanAbsorptionTime_zero_eq {N : ℕ} (hN : N ≠ 0) {P : StochasticM
     have hj0' : 0 < (j : ℕ) := Nat.pos_of_ne_zero fun h => hj0 (Fin.ext h)
     have hjN' : (j : ℕ) < N := lt_of_le_of_ne (Nat.lt_succ_iff.1 j.2) fun h => hjN (Fin.ext h)
     exact h.poisson_of hj0 hjN (potential_poisson h.pos _ hj0' hjN')
-  · have hiN : (i : ℕ) < N := lt_of_le_of_ne (Nat.lt_succ_iff.1 i.2) fun h => hi (Fin.ext h)
-    have := scale_lt_scale h.pos hiN le_rfl
+  · have := scale_lt_scale h.pos hiN le_rfl
     have : scale a b i / scale a b N < 1 := (div_lt_one hS).2 this
     linarith
 
@@ -494,11 +495,10 @@ theorem condMeanAbsorptionTime_one_last_eq {N : ℕ} (hN : 2 ≤ N) {P : Stochas
     (h : IsAbsorbingBirthDeath P a b) :
     P.condMeanAbsorptionTime ⟨1, by omega⟩ (Fin.last N) =
       P.condMeanAbsorptionTime ⟨N - 1, by omega⟩ 0 := by
-  have hN0 : N ≠ 0 := by omega
   have hS : 0 < scale a b N := scale_pos h.pos (by omega) le_rfl
   have hlt : scale a b (N - 1) < scale a b N := scale_lt_scale h.pos (by omega) le_rfl
   rw [condMeanAbsorptionTime_one_last_eq_sum hN h,
-    condMeanAbsorptionTime_zero_eq hN0 h (by simp [Fin.ext_iff]; omega)]
+    condMeanAbsorptionTime_zero_eq h (by simp [Fin.ext_iff]; omega)]
   simp only
   rw [potential_pred (by omega)]
   have hne : scale a b N - scale a b (N - 1) ≠ 0 := by linarith

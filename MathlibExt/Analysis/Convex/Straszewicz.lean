@@ -981,14 +981,15 @@ theorem maximizer_dirDeriv_ge {K : Set E} (hK : IsCompact K) (hKne : K.Nonempty)
   exact (le_div_iff₀ ht').mpr key
 
 omit [FiniteDimensional ℝ E] in
-/-- **Maximizers at a Gateaux point of the support function are unique.** Let $K$ be a
-nonempty compact subset of a real normed space $E$, and let $h_K(l) = \sup_{y \in K} l(y)$ be its
-support function on the continuous dual $E^*$. If $l \in E^*$ is a Gateaux point of $h_K$ and
-$z_1, z_2 \in K$ satisfy $l(z_1) = h_K(l)$ and $l(z_2) = h_K(l)$, then $z_1 = z_2$. -/
-theorem gateaux_unique_maximizer {K : Set E} (hK : IsCompact K) (hKne : K.Nonempty)
+/-- **Maximizers at a Gateaux point of the support function are unique.** Let $K$ be a compact
+subset of a real normed space $E$ and let $z_1, z_2 \in K$, so $K$ is nonempty. On the continuous
+dual $E^*$, define the support function $h_K(l) = \sup_{y \in K} l(y)$. If $l \in E^*$ is a
+Gateaux point of $h_K$ and $l(z_1) = h_K(l)$ and $l(z_2) = h_K(l)$, then $z_1 = z_2$. -/
+theorem gateaux_unique_maximizer {K : Set E} (hK : IsCompact K)
     {l : StrongDual ℝ E} (hG : GateauxPt (suppFunc K) l)
     {z₁ z₂ : E} (h₁ : z₁ ∈ K) (h₂ : z₂ ∈ K)
     (e₁ : l z₁ = suppFunc K l) (e₂ : l z₂ = suppFunc K l) : z₁ = z₂ := by
+  have hKne : K.Nonempty := ⟨z₁, h₁⟩
   have hD : ∀ v : StrongDual ℝ E, dirDeriv (suppFunc K) l v = v z₁ := by
     intro v
     apply le_antisymm
@@ -1085,7 +1086,7 @@ theorem straszewicz_theorem {A : Set E} (hA_compact : IsCompact A)
   have hl'G' : GateauxPt (suppFunc A) l' := hl'G
   obtain ⟨z', hz'K, hz'max⟩ := suppFunc_attain hA_compact hAne l'
   have huniq : ∀ y ∈ A, l' y = suppFunc A l' → y = z' :=
-    fun y hy he => gateaux_unique_maximizer hA_compact hAne hl'G' hy hz'K he hz'max
+    fun y hy he => gateaux_unique_maximizer hA_compact hl'G' hy hz'K he hz'max
   refine ⟨z', unique_maximizer_exposed hA_compact hAne hz'K hz'max huniq, ?_⟩
   by_contra hz'ball
   have hz'B : z' ∈ B := ⟨hz'K, fun h => hz'ball (Metric.mem_ball'.mp h)⟩

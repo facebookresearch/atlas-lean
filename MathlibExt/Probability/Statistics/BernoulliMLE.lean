@@ -381,14 +381,14 @@ theorem bernoulliLikelihood_le {n : ℕ} (x : Fin n → Bool) (hn : 0 < n)
 /-- **Uniqueness of the Bernoulli MLE (ST09.T01).** When the sample
 contains both successes and failures, the sample proportion is the
 unique maximizer of the likelihood on `[0, 1]`. -/
-theorem bernoulliLikelihood_lt_of_ne {n : ℕ} (x : Fin n → Bool) (hn : 0 < n)
+theorem bernoulliLikelihood_lt_of_ne {n : ℕ} (x : Fin n → Bool)
     {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1)
     (hk0 : 0 < (Finset.univ.filter (fun i => x i = true)).card)
     (hkn : (Finset.univ.filter (fun i => x i = true)).card < n)
     (hne : θ ≠ sampleProportion x) :
     bernoulliLikelihood x θ < bernoulliLikelihood x (sampleProportion x) := by
   rw [bernoulliLikelihood_eq_pow x θ, bernoulliLikelihood_eq_pow x (sampleProportion x)]
-  exact pow_mul_pow_lt_of_ne_at_sample hn hk0 hkn hθ hne
+  exact pow_mul_pow_lt_of_ne_at_sample (lt_trans hk0 hkn) hk0 hkn hθ hne
 
 /-! ### The Atlas Bernoulli model -/
 
@@ -439,11 +439,18 @@ theorem bernoulliFamily_dens_lt_of_ne {n : ℕ} (x : Fin n → Bool) (hn : 0 < n
       (Sufficiency.bernoulliFamily n).dens (sampleProportionParam x) x := by
   rw [bernoulliFamily_dens_eq, bernoulliFamily_dens_eq]
   have hne : p.1 ≠ sampleProportion x := fun h => hp (Subtype.ext h)
-  have hlt := bernoulliLikelihood_lt_of_ne x hn p.2 hk0 hkn hne
-  have hnonneg : 0 ≤ bernoulliLikelihood x p.1 := by
-    obtain ⟨h0, h1⟩ := p.2
-    exact Finset.prod_nonneg fun i _ => by split_ifs <;> linarith
-  exact (ENNReal.ofReal_lt_ofReal_iff (lt_of_le_of_lt hnonneg hlt)).mpr hlt
+  have hlt := bernoulliLikelihood_lt_of_ne x p.2 hk0 hkn hne
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have hprop0 : 0 < sampleProportion x := by
+    unfold sampleProportion
+    exact div_pos (by exact_mod_cast hk0) hnR
+  have hprop1 : sampleProportion x < 1 := by
+    unfold sampleProportion
+    exact (div_lt_one hnR).mpr (by exact_mod_cast hkn)
+  have hpos : 0 < bernoulliLikelihood x (sampleProportion x) := by
+    rw [bernoulliLikelihood_eq_pow]
+    exact mul_pos (pow_pos hprop0 _) (pow_pos (sub_pos.mpr hprop1) _)
+  exact (ENNReal.ofReal_lt_ofReal_iff hpos).mpr hlt
 
 /-- When the sample contains both successes and failures, the sample proportion is the only
 maximizer of the density of `Sufficiency.bernoulliFamily n` at the sample. -/

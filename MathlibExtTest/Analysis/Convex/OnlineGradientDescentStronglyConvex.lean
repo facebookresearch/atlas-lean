@@ -48,7 +48,6 @@ theorem t1_singleton_regret (T : ℕ) (hT : 1 ≤ T) :
     intro t _
     simp [t1f, t1x]
   · have hα : (0 : ℝ) < 1 := by norm_num
-    have hG0 : (0 : ℝ) ≤ 1 := by norm_num
     have hproj : LipschitzWith 1 t1proj := by
       apply LipschitzWith.mk_one
       intro x y
@@ -65,7 +64,7 @@ theorem t1_singleton_regret (T : ℕ) (hT : 1 ≤ T) :
       simp
     have hG : ∀ t, ‖t1g t (t1x t)‖ ≤ 1 := fun t => by simp [t1g, t1x]
     exact ogd_regret_strongly_convex t1proj t1f t1g 1 1 t1x 0 T
-      hα hG0 hproj hprojstar hupd (fun t => hsc t 0) hG hT
+      hα hproj hprojstar hupd (fun t => hsc t 0) hG hT
 
 /-- T2 cost: `(y - 1) ^ 2` (strongly convex with `α = 2`). -/
 noncomputable def t2f : ℕ → ℝ → ℝ := fun _ y => (y - 1) ^ 2
@@ -125,12 +124,11 @@ theorem t2_bound (T : ℕ) (hT : 1 ≤ T) :
     (∑ t ∈ Finset.range T, (t2f t (t2x t) - t2f t 1))
       ≤ ((2 : ℝ) ^ 2 / (2 * 2)) * (1 + Real.log T) := by
   have hα : (0 : ℝ) < 2 := by norm_num
-  have hG0 : (0 : ℝ) ≤ 2 := by norm_num
   have hproj : LipschitzWith 1 (id : ℝ → ℝ) :=
     LipschitzWith.mk_one fun x y => le_refl _
   have hprojstar : id (1 : ℝ) = 1 := rfl
   exact ogd_regret_strongly_convex id t2f t2g 2 2 t2x 1 T
-    hα hG0 hproj hprojstar (fun t => t2_update t) (fun t => t2_hsc t 1) t2_hG hT
+    hα hproj hprojstar (fun t => t2_update t) (fun t => t2_hsc t 1) t2_hG hT
 
 /-- T2: `ogd_regret_strongly_convex` at `T = 1` with `G = 2`. -/
 theorem t2_bound_one :

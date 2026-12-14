@@ -1,8 +1,8 @@
 # Vishwakarma–Singh congruence for ordered partitions, linear case
 
 Let $p$ be an odd
-prime and let $k, s$ be positive integers with $s \le p - 2$ and $k \equiv 1 \pmod{p(p-1)}$.
-Let $\mu = \lfloor ks/(p - 1) \rfloor$. Then
+prime and let $k, s$ be natural numbers with $0 < s \le p - 2$ and $k \equiv 1 \pmod{p(p-1)}$.
+The congruence implies $k > 0$ since $p(p-1) > 1$. Let $\mu = \lfloor ks/(p - 1) \rfloor$. Then
 
 $$\sum_{j=1}^{\mu} \sum_{\omega} \omega_1 \cdots \omega_s \equiv 0 \pmod{p},$$
 

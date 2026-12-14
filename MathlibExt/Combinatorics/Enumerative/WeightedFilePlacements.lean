@@ -417,21 +417,17 @@ private theorem level_full_to_right {m : ℕ} (hm : 0 < m) {b : List ℕ}
       (hmono (by omega))
   · exact ((Nat.le_div_iff_mul_le hm).1 hlt).trans (hmono hij.le)
 
--- The chosen-level hypothesis already rules out a level rook placement.
--- Keep `hF₀r` in the original public signature.
-set_option linter.unusedVariables false in
 /-- **Size of the block $P(F_0)$.** Let $m \ge 2$, let $B$ be a singleton board for $m$, and call
-the rows $r$ with $\lfloor r/m \rfloor = l$ level $l$. Let $F_0$ be a file placement on $B$ that is
-not an $m$-level rook placement, let $l$ and $c_0$ be its chosen level and the leftmost cell of
-$F_0$ in that level, and suppose level $l$ contains $n$ cells of $F_0$. Then the block $P(F_0)$
-determined by $l$ and $c_0$ has exactly $m^{n-1}$ members.
+the rows $r$ with $\lfloor r/m \rfloor = l$ level $l$. Let $F_0$ be a file placement on $B$.
+Among the levels holding at least two cells of $F_0$, let $l$ be one holding the fewest (the
+lowest on ties), and let $c_0$ be the leftmost cell of $F_0$ in level $l$. If level $l$ contains
+$n$ cells of $F_0$, then the block $P(F_0)$ determined by $l$ and $c_0$ has exactly $m^{n-1}$ members.
 
 Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 24 (2024),
 Article A58, Lemma 7 (`integers-2024-A58-lem-7`). -/
 public theorem filePlacementBlock_card (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
     (hb : IsSingletonBoard m b) (F₀ : Finset (ℕ × ℕ)) (hF₀ : F₀ ∈ filePlacements b)
-    (hF₀r : F₀ ∉ levelRookPlacements m b) (l : ℕ) (c₀ : ℕ × ℕ)
-    (hl : IsChosenLevelAndLeftmost m F₀ l c₀) (n : ℕ)
+    (l : ℕ) (c₀ : ℕ × ℕ) (hl : IsChosenLevelAndLeftmost m F₀ l c₀) (n : ℕ)
     (hn : (F₀.filter fun c => c.2 / m = l).card = n) :
     (filePlacementBlock m b F₀ l c₀).card = m ^ (n - 1) := by
   classical
@@ -735,21 +731,17 @@ private theorem sum_extensions_eq_zero {b : List ℕ} {G : Finset (ℕ × ℕ)} 
 end sum_filePlacementWeight_block
 
 open Finset weightedFileNumber_factorization sum_filePlacementWeight_block in
--- The chosen level already contains two cells, so the non-rook hypothesis is redundant.
-set_option linter.unusedVariables false in
-/-- **Cancellation of the weights over a block.** Let $m \ge 2$ and let $B$ be a singleton board
-for $m$. Let $F_0$ be a file placement on $B$ that is not an $m$-level rook placement. Let $l$ be a
-level and $c_0$ a cell such that $l$ holds at least two cells of $F_0$ and holds the fewest cells
-of $F_0$ among all such levels (the lowest such level on ties), and $c_0$ is the leftmost cell of
-$F_0$ in level $l$. Then the $m$-weights of the file placements in the block $P(F_0)$ determined
-by $l$ and $c_0$ sum to $0$: $\sum_{F \in P(F_0)} \mathrm{wt}_m(F) = 0$.
+/-- **Cancellation of the weights over a block.** Let $m \ge 2$, let $B$ be a singleton board
+for $m$, and let $F_0$ be a file placement on $B$. Among the levels holding at least two cells
+of $F_0$, let $l$ be one holding the fewest (the lowest on ties), and let $c_0$ be the leftmost
+cell of $F_0$ in level $l$. Then the $m$-weights of the file placements in the block $P(F_0)$
+determined by $l$ and $c_0$ sum to $0$: $\sum_{F \in P(F_0)} \mathrm{wt}_m(F) = 0$.
 
 Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 24 (2024),
 Article A58, Theorem 9 (`integers-2024-A58-thm-9`). -/
 public theorem sum_filePlacementWeight_block (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
     (hb : IsSingletonBoard m b) (F₀ : Finset (ℕ × ℕ)) (hF₀ : F₀ ∈ filePlacements b)
-    (hF₀r : F₀ ∉ levelRookPlacements m b) (l : ℕ) (c₀ : ℕ × ℕ)
-    (hl : IsChosenLevelAndLeftmost m F₀ l c₀) :
+    (l : ℕ) (c₀ : ℕ × ℕ) (hl : IsChosenLevelAndLeftmost m F₀ l c₀) :
     ∑ F ∈ filePlacementBlock m b F₀ l c₀, filePlacementWeight m F = 0 := by
   classical
   obtain ⟨htwo, _, hc₀, hc₀l, hleft⟩ := hl
@@ -1032,8 +1024,7 @@ private theorem bad_weights_cancel {m : ℕ} (hm : 2 ≤ m) {b : List ℕ}
   rw [← cover, sum_biUnion disj]
   refine sum_eq_zero fun B hB => ?_
   obtain ⟨F, _, rfl⟩ := mem_image.mp hB
-  exact sum_filePlacementWeight_block m hm b hb F.val (bad F.property).1
-    (bad F.property).2.2 (l F) (c F) (hc F)
+  exact sum_filePlacementWeight_block m hm b hb F.val (bad F.property).1 (l F) (c F) (hc F)
 
 end weightedFileNumber_eq_levelRookNumber_of_singleton
 

@@ -111,16 +111,26 @@ lemma dOfLocalization_algebraMap (a : A) :
     dOfLocalization (S := S) g t (algebraMap A S a) = t (KaehlerDifferential.D R A a) :=
   linearEquivOfIsLocalizedModuleAway_D_algebraMap g t a
 
-/-- Compatibility of `dOfLocalization` with a ring map `ρ : S → S'` under `A` and a compatible
-additive map `ρN : N → N'` sending `t` to `t'`, provided `g` is a non-zero-divisor on `N'`. -/
+/-- Let `R → A → S` and `R → A → S'` be towers of commutative rings, with `S` and `S'`
+localizations away from `g` and `g'`, respectively. Let `t` and `t'` localize the `A`-module
+`Ω[A⁄R]` away from `g` and `g'` into `N` and `N'`, where the `S`- and `S'`-actions restrict
+to the given `A`-actions. If `ρ : S → S'` is a ring map under `A` and `ρN : N → N'` is additive
+with `ρN (s • n) = ρ s • ρN n` and `ρN ∘ t = t'`, then `ρN` carries `dOfLocalization g t s` to
+`dOfLocalization g' t' (ρ s)` for each `s : S`. -/
 lemma dOfLocalization_naturality {g' : A} {S' N' : Type u} [CommRing S'] [Algebra R S']
     [Algebra A S'] [IsScalarTower R A S'] [IsLocalization.Away g' S'] [AddCommGroup N']
     [Module A N'] [Module S' N'] [IsScalarTower A S' N'] (t' : Ω[A⁄R] →ₗ[A] N')
     [ht' : IsLocalizedModule.Away g' t'] (ρ : S →+* S')
     (hρ : ∀ a, ρ (algebraMap A S a) = algebraMap A S' a)
     (ρN : N →+ N') (hρN : ∀ (s : S) (n : N), ρN (s • n) = ρ s • ρN n)
-    (htt : ∀ x, ρN (t x) = t' x) (hreg : IsSMulRegular N' g) (s : S) :
+    (htt : ∀ x, ρN (t x) = t' x) (s : S) :
     ρN (dOfLocalization g t s) = dOfLocalization g' t' (ρ s) := by
+  have hu : IsUnit (algebraMap A S' g) := by
+    rw [← hρ g]
+    exact (IsLocalization.Away.algebraMap_isUnit (S := S) g).map ρ
+  have hreg : IsSMulRegular N' g := by
+    intro x y hxy
+    exact hu.isSMulRegular N' (by simpa only [algebraMap_smul] using hxy)
   obtain ⟨⟨a, ⟨_, n, rfl⟩⟩, h⟩ := IsLocalization.surj (Submonoid.powers g) s
   dsimp only at h
   have h' := congr(ρ $h)
@@ -340,8 +350,7 @@ lemma dBasic_naturality {g g' : A} (j : bo g' ⟶ bo g) (s : Γ(Spec A, bo g)) :
   refine KaehlerDifferential.dOfLocalization_naturality (R := R)
     (ht := (inferInstance : IsLocalizedModule.Away g (toOpenₗ f g)))
     (ht' := (inferInstance : IsLocalizedModule.Away g' (toOpenₗ f g'))) g (toOpenₗ f g)
-    (toOpenₗ f g') ((Spec A).presheaf.map j.op).hom ?_ ((tildeΩ f).presheaf.map j.op).hom ?_ ?_
-    (Scheme.Modules.isSMulRegular_of_le_basicOpen j.le) s
+    (toOpenₗ f g') ((Spec A).presheaf.map j.op).hom ?_ ((tildeΩ f).presheaf.map j.op).hom ?_ ?_ s
   · exact presheaf_map_algebraMap j.le
   · intro s n
     exact (tildeΩ f).val.map_smul j.op s n

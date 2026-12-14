@@ -112,16 +112,17 @@ theorem exists_dovetailing_menus {m n k l : ℕ} (hm : 0 < m) (hn : 0 < n) (hk :
 
 /-- **Strict menu bounds when there is slack in the size threshold.** Consider a finite
 zero-sum matrix game with $m,n>0$ rows and columns and payoffs in $[a,b]$. Suppose the mixed
-value $v$ is strictly between $a$ and $b$. Given $\varepsilon>0$ and positive integers $k,l$
-with $n<(1+\varepsilon)^k$ and $m<(1+\varepsilon)^l$, there are menus of at most $k$ rows and
-$l$ columns. Against each revealed pure column some listed row scores strictly more than
+value $v$ is strictly between $a$ and $b$. Given $\varepsilon>0$ and natural numbers $k,l$
+with $n<(1+\varepsilon)^k$ and $m<(1+\varepsilon)^l$, these thresholds force $k,l>0$.
+There are menus of at most $k$ rows and $l$ columns. Against each revealed pure column some
+listed row scores strictly more than
 $v-\varepsilon(b-v)$; against each revealed pure row some listed column holds the score
 strictly below $v+\varepsilon(v-a)$.
 
 Source: R. J. Lipton and N. E. Young, [*Simple Strategies for Large Zero-Sum Games with Applications to Complexity Theory*](http://cs.ucr.edu/~neal/publication/Lipton94Simple.pdf),
 STOC 1994, §3.1, Theorem 3, p. 736 (strict case); the nondegenerate value assumption is made
 explicit here. -/
-theorem exists_strict_menus {m n k l : ℕ} (hm : 0 < m) (hn : 0 < n) (hk : 0 < k) (hl : 0 < l)
+theorem exists_strict_menus {m n k l : ℕ} (hm : 0 < m) (hn : 0 < n)
     (A : Matrix (Fin m) (Fin n) ℝ) {a b ε : ℝ} (he : 0 < ε) (hA : ∀ i j, A i j ∈ Set.Icc a b)
     (hv₁ : a < matrixGameValue A) (hv₂ : matrixGameValue A < b)
     (hr : (n : ℝ) < (1 + ε) ^ k) (hc : (m : ℝ) < (1 + ε) ^ l) :
@@ -129,6 +130,14 @@ theorem exists_strict_menus {m n k l : ℕ} (hm : 0 < m) (hn : 0 < n) (hk : 0 < 
       matrixGameValue A - ε*(b-matrixGameValue A) < A i j) ∧
     (∃ T : Finset (Fin n), T.card ≤ l ∧ ∀ i, ∃ j ∈ T,
       A i j < matrixGameValue A + ε*(matrixGameValue A-a)) := by
+  have capacity_pos {s c : ℕ} (hs : 0 < s) (hthreshold : (s : ℝ) < (1 + ε) ^ c) : 0 < c := by
+    by_contra h
+    have hc0 : c = 0 := by omega
+    have hs₁ : 1 ≤ s := hs
+    have hsR : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs₁
+    exact (not_lt_of_ge hsR) (by simpa [hc0] using hthreshold)
+  have hk : 0 < k := capacity_pos hn hr
+  have hl : 0 < l := capacity_pos hm hc
   open Filter Topology in
   have pick : ∃ d : ℝ, 0 < d ∧ d < ε ∧ (n : ℝ) < (1 + d) ^ k ∧ (m : ℝ) < (1 + d) ^ l := by
     have h (a : ℝ) (j : ℕ) (ha : a < (1 + ε) ^ j) : ∀ᶠ d in 𝓝[<] ε, a < (1 + d) ^ j := by

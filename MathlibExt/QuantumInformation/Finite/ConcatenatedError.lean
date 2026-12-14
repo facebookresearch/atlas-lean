@@ -42,16 +42,17 @@ public theorem concatenatedError_le {c : ℝ} (hc : 0 < c) {p : ℕ → ℝ}
       _ ≤ ((c * p 0) ^ (2 ^ k)) ^ 2 := by gcongr; exact mul_nonneg hc.le (hp k)
       _ = (c * p 0) ^ (2 ^ (k + 1)) := by rw [← pow_mul, pow_succ 2 k]
 
-/-- Below threshold, the target error is reached after the stated number of levels: if $0 < c$,
-every level has nonnegative error, the next error is at most `c` times the square of the last,
+/-- Below threshold, the target error is reached after the stated number of levels: if every level
+has nonnegative error, the next error is at most `c` times the square of the last,
 $0 < c \, p(0) < 1$ and $0 < c \, \varepsilon < 1$, then $p(k) \le \varepsilon$ whenever
-$\log_2\bigl(\log(c \, \varepsilon) / \log(c \, p(0))\bigr) \le k$. The logarithmic expression is
-used only when both scaled errors are strictly between zero and one, so both logarithms are
-negative. -/
-public theorem concatenatedError_le_of_depth {c ε : ℝ} (hc : 0 < c) {p : ℕ → ℝ}
+$\log_2\bigl(\log(c \, \varepsilon) / \log(c \, p(0))\bigr) \le k$. The positive scaled starting
+error forces $0 < c$. The logarithmic expression is used only when both scaled errors are strictly
+between zero and one, so both logarithms are negative. -/
+public theorem concatenatedError_le_of_depth {c ε : ℝ} {p : ℕ → ℝ}
     (hp : ∀ j, 0 ≤ p j) (hstep : ∀ j, p (j + 1) ≤ c * p j ^ 2)
     (hp₀ : 0 < c * p 0) (hp₁ : c * p 0 < 1) (hε₀ : 0 < c * ε) (hε₁ : c * ε < 1)
     {k : ℕ} (hk : Real.logb 2 (Real.log (c * ε) / Real.log (c * p 0)) ≤ k) : p k ≤ ε := by
+  have hc : 0 < c := lt_of_not_ge fun h => hp₀.not_ge (mul_nonpos_of_nonpos_of_nonneg h (hp 0))
   have hlog := Real.log_neg hp₀ hp₁
   have hratio := div_pos_of_neg_of_neg (Real.log_neg hε₀ hε₁) hlog
   have hpow := (Real.logb_le_iff_le_rpow (by norm_num : (1 : ℝ) < 2) hratio).1 hk

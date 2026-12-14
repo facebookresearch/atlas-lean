@@ -25,7 +25,7 @@ private theorem deriv_exp_growth : HasExpGrowth (deriv exp) := by
 -- An unbounded datum, its actual derivative, and its nonunit-viscosity trace.
 example (t x : ℝ) : HasDerivAt (heatSolution exp t) (heatSolution exp t x) x := by
   simpa only [Real.deriv_exp] using
-    heatSolution_hasDerivAt_deriv_of_exp_growth contDiff_exp exp_growth deriv_exp_growth t x
+    heatSolution_hasDerivAt_deriv_of_exp_growth contDiff_exp deriv_exp_growth t x
 
 example : Tendsto (fun t => heatSolution exp t 0) (𝓝[>] 0) (𝓝 1) := by
   simpa only [exp_zero] using heatSolution_tendsto_zero_of_exp_growth continuous_exp exp_growth 0

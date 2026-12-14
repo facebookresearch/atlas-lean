@@ -173,18 +173,24 @@ theorem tendsto_integral_semicircleReal_of_tendsto_moments {ν : ℕ → Measure
   rw [abs_lt] at h2 ⊢
   constructor <;> linarith [hb.1, hb.2, hσbd.1, hσbd.2, h2.1, h2.2]
 
-/-- **Bounded Lipschitz test functions suffice.** Let `ν_n` and `ν` be probability measures on
-`ℝ` such that `∫ f dν_n → ∫ f dν` for every Lipschitz `f : ℝ → ℝ` with `‖f x‖ ≤ M` for some `M`
-and all `x`. Then `∫ f dν_n → ∫ f dν` for every continuous `f : ℝ → ℝ` with `‖f x‖ ≤ M` for some
-`M` and all `x`. This is Mathlib's Portmanteau characterization of weak convergence by bounded
-Lipschitz functions, `MeasureTheory.tendsto_iff_forall_lipschitz_integral_tendsto`, specialized
-to probability measures on `ℝ` and to boundedness in the form `‖f x‖ ≤ M`. -/
+/-- **Bounded Lipschitz test functions suffice.** Let `ν_n` be probability measures on `ℝ` and
+let `ν₀` be an arbitrary measure on `ℝ`. Suppose `∫ f dν_n → ∫ f dν₀` for every Lipschitz
+`f : ℝ → ℝ` with `‖f x‖ ≤ M` for some `M` and all `x`. Convergence for the constant-one test
+function forces `ν₀` to be a probability measure. Then `∫ f dν_n → ∫ f dν₀` for every
+continuous `f : ℝ → ℝ` with `‖f x‖ ≤ M` for some `M` and all `x`. This is Mathlib's Portmanteau
+characterization of weak convergence by bounded Lipschitz functions,
+`MeasureTheory.tendsto_iff_forall_lipschitz_integral_tendsto`, specialized to probability measures
+on `ℝ` and to boundedness in the form `‖f x‖ ≤ M`. -/
 theorem tendsto_integral_of_forall_lipschitz {ν : ℕ → Measure ℝ}
-    [∀ n, IsProbabilityMeasure (ν n)] {ν₀ : Measure ℝ} [IsProbabilityMeasure ν₀]
+    [∀ n, IsProbabilityMeasure (ν n)] {ν₀ : Measure ℝ}
     (h : ∀ f : ℝ → ℝ, (∃ M, ∀ x, ‖f x‖ ≤ M) → (∃ L, LipschitzWith L f) →
       Tendsto (fun n => ∫ x, f x ∂ν n) atTop (𝓝 (∫ x, f x ∂ν₀)))
     {f : ℝ → ℝ} (hf : Continuous f) (hfb : ∃ M, ∀ x, ‖f x‖ ≤ M) :
     Tendsto (fun n => ∫ x, f x ∂ν n) atTop (𝓝 (∫ x, f x ∂ν₀)) := by
+  have h₁ := h (fun _ => (1 : ℝ)) ⟨1, fun _ => by simp⟩ ⟨0, LipschitzWith.const 1⟩
+  simp only [integral_const, probReal_univ, smul_eq_mul, mul_one] at h₁
+  letI : IsProbabilityMeasure ν₀ :=
+    isProbabilityMeasure_iff_real.mpr (tendsto_nhds_unique h₁ tendsto_const_nhds)
   let μs : ℕ → ProbabilityMeasure ℝ := fun n => ⟨ν n, inferInstance⟩
   let μ : ProbabilityMeasure ℝ := ⟨ν₀, inferInstance⟩
   have hconv : Tendsto μs atTop (𝓝 μ) := by

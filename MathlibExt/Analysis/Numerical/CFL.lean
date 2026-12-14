@@ -228,18 +228,19 @@ private theorem periodic_refined_samples {ratio time p : ℝ} (hRatio : 0 < rati
   rw [add_mul, span]
   exact periodic ((k : ℝ) * dx)
 
-/-- **Periodic CFL obstruction.** Let `a` be the advection speed and let `ratio`, `time`,
-and the period `p` be positive, with `ratio` the ratio of time step to grid spacing.
+/-- **Periodic CFL obstruction.** Let `a` be the advection speed, `time` the positive observation
+time, and `ratio` the positive ratio of time step to grid spacing.
 At level `n`, take `n + 1` radius-`r` stencil steps on the integer grid (which may lift
 updates on a periodic grid), with spacing `time / (ratio * (n + 1))`.
 Suppose `r < |a| * ratio`, `time * cells = ratio * p`, and
 `r * time / ratio + |a * time| ≤ p / 2`, so that the whole numerical interval
 `[-r * time / ratio, r * time / ratio]` lies within a half-period of the exact foot.
+These conditions imply that the period `p` is positive.
 Then some smooth `p`-periodic profile `f`, whose samples have integer period
 `cells * (n + 1)` at each level, gives numerical values at the origin at time `time`
 that do not tend to the exact value `f (-(a * time))`. -/
 public theorem exists_periodic_nonconvergent_advection (r cells : ℕ) {a ratio time p : ℝ}
-    (hRatio : 0 < ratio) (hTime : 0 < time) (hp : 0 < p) (hCFL : (r : ℝ) < |a| * ratio)
+    (hRatio : 0 < ratio) (hTime : 0 < time) (hCFL : (r : ℝ) < |a| * ratio)
     (align : time * (cells : ℝ) = ratio * p)
     (short : (r : ℝ) * time / ratio + |-(a * time)| ≤ p / 2)
     (step : ℕ → ℕ → (ℤ → ℝ) → ℤ → ℝ)
@@ -249,9 +250,10 @@ public theorem exists_periodic_nonconvergent_advection (r cells : ℕ) {a ratio 
         (fun k : ℤ => f ((k : ℝ) * (time / (ratio * ((n : ℝ) + 1)))))
         ((cells : ℤ) * (n + 1))) ∧
       ¬ Tendsto (refinedValue ratio time step f) atTop (𝓝 (f (-(a * time)))) := by
-  let c := -(a * time)
-  obtain ⟨f, hfd, hfp, hfc, hfb⟩ := exists_periodic_bump
-    (show 0 ≤ (r : ℝ) * time / ratio by positivity) (window_lt_foot r hRatio hTime hCFL) hp short
+  have hw : 0 ≤ (r : ℝ) * time / ratio := by positivity
+  have hwc := window_lt_foot r hRatio hTime hCFL
+  have hp : 0 < p := by linarith only [hw, hwc, short]
+  obtain ⟨f, hfd, hfp, hfc, hfb⟩ := exists_periodic_bump hw hwc hp short
   by_contra! all
   have he := equal_limits_of_agree r hRatio hTime locality hfb
     (all f hfd hfp (periodic_refined_samples hRatio align hfp))

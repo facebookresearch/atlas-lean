@@ -104,9 +104,9 @@ private theorem quadratic_gap_of_isMaxOn {V : Type*} [NormedAddCommGroup V] [Nor
   linarith only [hseg, hbound]
 
 /-- **The smoothed max-type function has a Lipschitz gradient.** Let `E`, `F` be
-finite-dimensional real inner product spaces, `A : E →L[ℝ] F`, `Q ⊆ F` nonempty, compact and
-convex, `φ` continuous and convex on `Q`, `d` continuous and `σ`-strongly convex on `Q` with
-`σ > 0`, and `μ > 0`. Then `f_μ = smoothedMax A φ d Q μ` is convex and differentiable on `E`,
+finite-dimensional real inner product spaces, `A : E →L[ℝ] F`, `Q ⊆ F` nonempty and compact,
+`φ` continuous and convex on `Q` (so `Q` is convex), `d` continuous and `σ`-strongly convex on `Q`
+with `σ > 0`, and `μ > 0`. Then `f_μ = smoothedMax A φ d Q μ` is convex and differentiable on `E`,
 and its gradient is Lipschitz with constant `‖A‖ ^ 2 / (μ σ)`.
 
 This is [Theorem 1](https://doi.org/10.1007/s10107-004-0552-5) of Yu. Nesterov,
@@ -118,7 +118,7 @@ theorem smoothedMax_convex_differentiable_lipschitz {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
     (A : E →L[ℝ] F) {φ d : F → ℝ} {Q : Set F} (hQ : IsCompact Q) (hQne : Q.Nonempty)
-    (hQc : Convex ℝ Q) (hφ : ContinuousOn φ Q) (hφc : ConvexOn ℝ Q φ) (hd : ContinuousOn d Q)
+    (hφ : ContinuousOn φ Q) (hφc : ConvexOn ℝ Q φ) (hd : ContinuousOn d Q)
     {σ : ℝ} (hσ : 0 < σ) (hdσ : StrongConvexOn Q σ d) {μ : ℝ} (hμ : 0 < μ) :
     ConvexOn ℝ Set.univ (smoothedMax A φ d Q μ) ∧ Differentiable ℝ (smoothedMax A φ d Q μ) ∧
       LipschitzWith ⟨‖A‖ ^ 2 / (μ * σ), div_nonneg (sq_nonneg _) (mul_pos hμ hσ).le⟩
@@ -150,7 +150,7 @@ theorem smoothedMax_convex_differentiable_lipschitz {E F : Type*}
         add_le_add (mul_le_mul_of_nonneg_left (hle x (hu _)) ha)
           (mul_le_mul_of_nonneg_left (hle y (hu _)) hb)
   have hstrong (x : E) : StrongConcaveOn Q (μ * σ) (g x) := by
-    refine ⟨hQc, fun v hv w hw a b ha hb hab => ?_⟩
+    refine ⟨hφc.1, fun v hv w hw a b ha hb hab => ?_⟩
     have hφ' := hφc.2 hv hw ha hb hab
     have hd' := mul_le_mul_of_nonneg_left (hdσ.2 hv hw ha hb hab) hμ.le
     simp only [smul_eq_mul] at hφ' hd'

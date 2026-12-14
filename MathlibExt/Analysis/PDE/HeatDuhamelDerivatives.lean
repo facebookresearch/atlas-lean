@@ -53,13 +53,13 @@ private theorem slice_growth {f : ℝ → ℝ → ℝ} {T s : ℝ}
   exact ⟨M, c, hM, hc, hb s hs⟩
 
 private theorem heat_transfer {f fx : ℝ → ℝ}
-    (hfx : Continuous fx) (hgf : HasExpGrowth f) (hgfx : HasExpGrowth fx)
+    (hfx : Continuous fx) (hgfx : HasExpGrowth fx)
     (hd : ∀ x, HasDerivAt f (fx x) x) (t x : ℝ) :
     HasDerivAt (heatSolution f t) (heatSolution fx t x) x := by
   have he : deriv f = fx := funext (fun x => (hd x).deriv)
   have hc : ContDiff ℝ 1 f := contDiff_one_iff_deriv.mpr
     ⟨fun x => (hd x).differentiableAt, by rw [he]; exact hfx⟩
-  simpa only [he] using heatSolution_hasDerivAt_deriv_of_exp_growth hc hgf
+  simpa only [he] using heatSolution_hasDerivAt_deriv_of_exp_growth hc
     (by rw [he]; exact hgfx) t x
 
 private theorem heat_time_transfer {f fx fxx : ℝ → ℝ}
@@ -69,8 +69,8 @@ private theorem heat_time_transfer {f fx fxx : ℝ → ℝ}
     {t : ℝ} (ht : 0 < t) (x : ℝ) :
     HasDerivAt (fun r => heatSolution f r x) (heatSolution fxx t x) t := by
   have he : deriv (heatSolution f t) = heatSolution fx t :=
-    funext (fun x => (heat_transfer hfx hgf hgfx hd t x).deriv)
-  simpa only [he, (heat_transfer hfxx hgfx hgfxx hdd t x).deriv] using
+    funext (fun x => (heat_transfer hfx hgfx hd t x).deriv)
+  simpa only [he, (heat_transfer hfxx hgfxx hdd t x).deriv] using
     heatSolution_hasDerivAt_time_of_exp_growth hf.aestronglyMeasurable hgf ht x
 
 private theorem heat_time_lipschitz {f fx fxx : ℝ → ℝ}
@@ -156,7 +156,7 @@ theorem heatDuhamel_hasDerivAt_space {f fx : ℝ → ℝ → ℝ} {ν T : ℝ} (
     HasDerivAt (heatDuhamel ν f t) (heatDuhamel ν fx t x) x := by
   have hheat (s : ℝ) (hs : s ∈ Icc 0 T) (y z : ℝ) :
       HasDerivAt (heatSolution (f s) y) (heatSolution (fx s) y z) z :=
-    heat_transfer (slice_cont hfx hs) (slice_growth hgf hs) (slice_growth hgfx hs) (hd s hs) y z
+    heat_transfer (slice_cont hfx hs) (slice_growth hgfx hs) (hd s hs) y z
   obtain ⟨M, c, hM, hc, hb⟩ := hgfx
   let J := ∫ y : ℝ, heatKernel ℝ 1 y * exp (c * sqrt (ν * T) * |y|)
   have hJ : 0 ≤ J := integral_nonneg (fun y =>

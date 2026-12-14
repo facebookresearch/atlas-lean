@@ -197,7 +197,7 @@ theorem sum_ite_nonneg_le_exp [Nonempty α] {p : α → ℝ} (hp0 : ∀ a, 0 ≤
       _ ≤ 2 := by linarith [hf (x i), hf (y i)]
   have ht : 0 < -(n * μ) := by nlinarith
   have h := mcdiarmid_product_general (α := fun _ : Fin n => α) (fun _ => p) (fun _ => hp0)
-    (fun _ => hp1) (fun v => ∑ k, f (v k)) (fun _ => 2) (fun _ => by norm_num) (-(n * μ)) ht hbd
+    (fun _ => hp1) (fun v => ∑ k, f (v k)) (fun _ => 2) (-(n * μ)) ht hbd
   rw [hmean] at h
   rw [← sum_filter]
   have hev : univ.filter (fun v : Fin n → α => 0 ≤ ∑ k, f (v k)) =

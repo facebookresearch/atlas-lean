@@ -63,16 +63,17 @@ theorem exists_mem_nhds_injOn_of_contDiffAt {E F : Type*} [NormedAddCommGroup E]
   exists_mem_nhds_injOn_of_hasStrictFDerivAt (hf.hasStrictFDerivAt' hf' hn)
 
 /-- **Local injectivity from an injective derivative** (immersion form).
-Between finite-dimensional real normed spaces, if `f` is `Cⁿ` at `a` for some
-`n ≠ 0` and its derivative at `a` is injective, then `f` is injective on a
-neighbourhood of `a`. -/
+If `f` maps between real normed spaces with finite-dimensional codomain, is
+`Cⁿ` at `a` for some `n ≠ 0`, and has injective derivative at `a`, then `f` is
+injective on a neighbourhood of `a`. -/
 theorem exists_mem_nhds_injOn_of_contDiffAt_injective {E F : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
     {f : E → F} {f' : E →L[ℝ] F} {a : E} {n : WithTop ℕ∞}
     (hf : ContDiffAt ℝ n f a) (hf' : HasFDerivAt f f' a) (hn : n ≠ 0)
     (hinj : Function.Injective f') :
     ∃ s ∈ 𝓝 a, InjOn f s := by
+  have : FiniteDimensional ℝ E := FiniteDimensional.of_injective f'.toLinearMap hinj
   obtain ⟨g, hg⟩ := f'.toLinearMap.exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.mpr hinj)
   set G : F →L[ℝ] E := ⟨g, LinearMap.continuous_of_finiteDimensional g⟩ with hG

@@ -182,13 +182,26 @@ noncomputable def oneStepUpdate {E : Type*} [NormedAddCommGroup E] [InnerProduct
     [FiniteDimensional ℝ E] (J : E →L[ℝ] E) (θinit Sn : E) (n : ℕ) : E :=
   θinit + Ring.inverse J ((n : ℝ)⁻¹ • Sn)
 
-/-- **One-step estimator asymptotic normality.** From a `√n`-bounded starter, one Newton
-step with the score sum (`θ_init + J⁻¹ S_n(θ_init)/n`) is asymptotically normal with the
-`+J⁻¹ Y` limit law. The score CLT is `VectorInference.tendstoInDistribution_score`, and the
-strong law for the envelope average `n⁻¹ ∑ |M (X i)|` is `VectorInference.ae_tendsto_average`.
-`hdiff` is needed because `hlip` constrains only `fderiv`, which is `0` wherever the score is
-not differentiable, so `hlip` alone allows a score with a jump; `hscore_meas` makes the score
-sums at the random starter measurable. -/
+/-- **One-step estimator asymptotic normality.** Let `E` be a finite-dimensional real inner
+product space with its Borel measurable structure. For arbitrary real-valued `p`, let the
+observations be i.i.d. with law `lawOf ν p θ₀`, the density-weighted measure using the nonnegative
+part of `p θ₀`. The score uses `Real.log` and the total gradient. It is jointly measurable, and
+at `θ₀` it is measurable, square-integrable and centered under the observation law.
+
+On an open ball of positive radius about `θ₀`, assume the score at each observation is
+differentiable and the change in its derivative from `θ₀` is bounded by `M x * ‖θ - θ₀‖` for a
+measurable integrable envelope `M`. For `H` equal to the score derivative at `θ₀`, assume its
+sample averages converge in probability to its integral, which equals `-J` for the invertible
+Fisher information operator `J` (the score's second-moment operator at `θ₀`).
+
+From a.e.-measurable starters `θinit n` with `√n • (θinit n - θ₀)` bounded in probability, take
+one step `θinit n + J⁻¹ (n⁻¹ • Sₙ (θinit n))`, where `Sₙ` is the sum of the first `n` scores and
+`0⁻¹ = 0`. The `√n`-scaled error converges in distribution to `J⁻¹ Y` for any map `Y` on a
+probability space with `HasLaw` for each projection `⟪Y, t⟫` and the centered Gaussian of
+variance `⟪J t, t⟫`. These projection laws imply a.e. measurability of `Y` by finite
+orthonormal-basis reconstruction, as used in `VectorInference.tendstoInDistribution_score`.
+
+For one-step estimation background, see van der Vaart (1998), §5.7. -/
 theorem tendstoInDistribution_oneStep
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E]
@@ -215,7 +228,7 @@ theorem tendstoInDistribution_oneStep
     (hD : ∀ x, H x = fderiv ℝ (fun t => score p t x) θ₀)
     (hJ : IsUnit (fisherInformation ν p θ₀))
     (hDJ : ∫ x, H x ∂(lawOf ν p θ₀) = -fisherInformation ν p θ₀)
-    {Y : Ω' → E} (hY_meas : AEMeasurable Y P')
+    {Y : Ω' → E}
     (hY : ∀ t, HasLaw (fun ω => ⟪Y ω, t⟫)
       (gaussianReal 0 (⟪fisherInformation ν p θ₀ t, t⟫).toNNReal) P')
     {θinit : ℕ → Ω → E} (hθ_meas : ∀ n, AEMeasurable (θinit n) P)
@@ -280,7 +293,7 @@ theorem tendstoInDistribution_oneStep
     fun n => ((hθ_meas n).sub_const _).norm
   -- engines: score CLT and scalar SLLN
   have hA : TendstoInDistribution A atTop Y (fun _ => P) P' :=
-    tendstoInDistribution_score hX_law hX_indep hs_meas hs_sq hs_mean hY_meas hY
+    tendstoInDistribution_score hX_law hX_indep hs_meas hs_sq hs_mean hY
   have hMb_ae : ∀ᵐ ω ∂P, Tendsto (fun n : ℕ => Mb n ω) atTop
       (𝓝 (∫ x, M' x ∂(lawOf ν p θ₀))) :=
     ae_tendsto_average (μX := lawOf ν p θ₀) (X := X) hX_law hX_indep (g := M')

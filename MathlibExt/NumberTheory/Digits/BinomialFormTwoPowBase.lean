@@ -19,22 +19,23 @@ import Mathlib.Data.Nat.Prime.Basic
 # Bases of binomial forms of powers of two
 
 Evaluating the scaled binomial coefficients as base-`b` digits gives `α * (b + 1) ^ k`.
-For positive `k`, both `α` and `b + 1` divide this value. This argument works for any
-`b` and `α`. The statement retains their lower bounds from the definition of binomial form.
+For positive `k`, both `α` and `b + 1` divide this value. At `k = 0` the base conclusion can
+fail: `2 ^ 1` has the single digit `2` in base `4`, and `4` is not one less than a power of two.
+The statement retains the source's ordinary-base condition `2 ≤ b` as `_hb`, even though the
+proof does not use it. The digit equation forces `α` to be positive since `2 ^ n` is nonzero.
 -/
 
 namespace MetaMathlibExt
 
-set_option linter.unusedVariables false in
-/-- **Bases of binomial forms of powers of 2.** Let $n$, $b \ge 2$, $\alpha \ge 1$ and $k \ge 1$
+/-- **Bases of binomial forms of powers of 2.** Let $n$, $b \ge 2$, $\alpha$ and $k \ge 1$
 be natural numbers. If the base-$b$ digits of $2^n$, from the most significant to the least
 significant, are $\alpha\binom{k}{k}, \alpha\binom{k}{k-1}, \dots, \alpha\binom{k}{0}$, then
 $b = 2^x - 1$ for some natural number $x \le n$, and $\alpha = 2^i$ for some natural number $i$.
 
-Source: D. L. Kreher and D. R. Stinson, *On Minimum-Base Palindromic
+Source: Positive-degree form of D. L. Kreher and D. R. Stinson, *On Minimum-Base Palindromic
 Representations of Powers of 2*, INTEGERS 24 (2024), Article A69, Lemma 2
 (`integers-2024-A69-lem-2`). -/
-public theorem binomialForm_two_pow_base (n b α k : ℕ) (hb : 2 ≤ b) (hα : 1 ≤ α)
+public theorem binomialForm_two_pow_base (n b α k : ℕ) (_hb : 2 ≤ b)
     (hk : 1 ≤ k) (h : Nat.digits b (2 ^ n) = (List.range (k + 1)).map fun i => α * k.choose i) :
     (∃ x ≤ n, b = 2 ^ x - 1) ∧ ∃ i, α = 2 ^ i := by
   have hpow : 2 ^ n = α * (b + 1) ^ k := calc

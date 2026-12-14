@@ -41,7 +41,7 @@ example : IsMajorized (0 : MvPowerSeries (Fin 1) ℚ)⁻¹
     ⟨0, fun _ => 1 / 2, by norm_num, fun _ => by norm_num⟩ := by
   simpa using isMajorized_inv (0 : MvPowerSeries (Fin 1) ℚ)
     (c := 0) (M := 0) (R := fun _ => 1) (r := fun _ => 1 / 2)
-    (by simp) (by norm_num) (by norm_num) (by norm_num)
+    (by simp) (by norm_num) (by norm_num)
     (by norm_num) (by simp) (by norm_num)
 
 -- The inverse smallness condition allows equality at its threshold.
@@ -57,7 +57,7 @@ example : IsMajorized (1 - X (0 : Fin 1) : MvPowerSeries (Fin 1) ℚ)⁻¹
     · simp [map_sub, coeff_one, coeff_X, hn, hx, radiiWeight]
   convert isMajorized_inv (1 - X (0 : Fin 1) : MvPowerSeries (Fin 1) ℚ)
     (c := 1) (M := 1) (R := fun _ => 1) (r := fun _ => 1 / 2)
-    (by simp) (by norm_num) (by norm_num) (by norm_num)
+    (by simp) (by norm_num) (by norm_num)
     (by norm_num) rest (by norm_num) using 1
   norm_num
 
@@ -72,7 +72,7 @@ example : IsMajorized (C (-2) + X (0 : Fin 1) : MvPowerSeries (Fin 1) ℚ)⁻¹
       norm_num [map_add, coeff_C, coeff_X, hn, hx, radiiWeight]
   convert isMajorized_inv (C (-2) + X (0 : Fin 1) : MvPowerSeries (Fin 1) ℚ)
     (c := -2) (M := 1) (R := fun _ => 1) (r := fun _ => 1 / 2)
-    (by simp) (by norm_num) (by norm_num) (by norm_num)
+    (by simp) (by norm_num) (by norm_num)
     (by norm_num) rest (by norm_num) using 1
   norm_num
 

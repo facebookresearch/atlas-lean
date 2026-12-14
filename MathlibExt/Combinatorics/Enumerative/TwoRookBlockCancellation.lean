@@ -31,12 +31,6 @@ public theorem sum_filePlacementWeight_block_of_two (m : ℕ) (hm : 2 ≤ m) (b 
     (l : ℕ) (c₀ : ℕ × ℕ) (hl : IsChosenLevelAndLeftmost m F₀ l c₀)
     (h2 : (F₀.filter fun c => c.2 / m = l).card = 2) :
     ∑ F ∈ filePlacementBlock m b F₀ l c₀, filePlacementWeight m F = 0 := by
-  apply sum_filePlacementWeight_block m hm b hb F₀ hF₀ _ l c₀ hl
-  intro hrook
-  have hinj := Finset.card_image_iff.mp (Finset.mem_filter.mp hrook).2
-  obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp
-    (show 1 < (F₀.filter fun c => c.2 / m = l).card by omega)
-  exact hab (hinj (Finset.mem_filter.mp ha).1 (Finset.mem_filter.mp hb).1
-    ((Finset.mem_filter.mp ha).2.trans (Finset.mem_filter.mp hb).2.symm))
+  exact sum_filePlacementWeight_block m hm b hb F₀ hF₀ l c₀ ⟨le_of_eq h2.symm, hl.2⟩
 
 end MetaMathlibExt

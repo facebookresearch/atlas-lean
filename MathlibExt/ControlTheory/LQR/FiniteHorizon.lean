@@ -30,9 +30,7 @@ with `K = (R + BᵀPB)⁻¹ BᵀPA` holds for every state `x` and input `u`
 Quadratic forms are written `x ⬝ᵥ M *ᵥ x`. Only one stage is treated
 here; finite-horizon iteration and the infinite horizon are separate.
 
-Provenance: the standard LQR dynamic-programming square completion;
-control-theory roadmap leaf `SSC-U21.T01` (clauses `SSC-U21.c01`,
-`SSC-U21.c02`).
+Provenance: the standard LQR dynamic-programming square completion.
 -/
 
 open Matrix
@@ -44,8 +42,7 @@ namespace ControlTheory
 /-- One step of the discrete LQR Riccati recursion: for state matrix `A`,
 input matrix `B`, stage costs `Q` (state) and `R` (input), and next-stage
 cost matrix `P`,
-`riccatiStep A B P Q R = Q + AᵀPA - AᵀPB (R + BᵀPB)⁻¹ BᵀPA`
-(roadmap leaf `SSC-U21.T01`). -/
+`riccatiStep A B P Q R = Q + AᵀPA - AᵀPB (R + BᵀPB)⁻¹ BᵀPA`. -/
 noncomputable def riccatiStep {n m : Type*} [Fintype n] [Fintype m]
     [DecidableEq n] [DecidableEq m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (P Q : Matrix n n ℝ)
@@ -136,9 +133,8 @@ private theorem key_KSK {n m : Type*} [Fintype n] [Fintype m] [DecidableEq m]
   simp only [Matrix.mul_assoc]
 
 /-- The gain matrix denominator is positive definite: for `P ⪰ 0` and
-`R ≻ 0`, `R + BᵀPB ≻ 0` (roadmap leaf `SSC-U21.T01`). -/
+`R ≻ 0`, `R + BᵀPB ≻ 0`. -/
 theorem posDef_R_add_transpose_mul_mul {n m : Type*} [Fintype n] [Fintype m]
-    [DecidableEq n] [DecidableEq m]
     {B : Matrix n m ℝ} {P : Matrix n n ℝ} {R : Matrix m m ℝ}
     (hP : P.PosSemidef) (hR : R.PosDef) :
     (R + Bᵀ * P * B).PosDef := by
@@ -149,8 +145,7 @@ theorem posDef_R_add_transpose_mul_mul {n m : Type*} [Fintype n] [Fintype m]
 /-- Completing the square for one LQR stage: for `P ⪰ 0`, `Q ⪰ 0`,
 `R ≻ 0`, with gain `K = (R + BᵀPB)⁻¹ BᵀPA` and `P' = riccatiStep A B P Q R`,
 every state `x` and input `u` satisfy
-`xᵀQx + uᵀRu + (Ax + Bu)ᵀP(Ax + Bu) = xᵀP'x + (u + Kx)ᵀ(R + BᵀPB)(u + Kx)`
-(roadmap leaf `SSC-U21.T01`, clauses `SSC-U21.c01`, `SSC-U21.c02`).
+`xᵀQx + uᵀRu + (Ax + Bu)ᵀP(Ax + Bu) = xᵀP'x + (u + Kx)ᵀ(R + BᵀPB)(u + Kx)`.
 Quadratic forms are written `x ⬝ᵥ M *ᵥ x`. -/
 theorem complete_square {n m : Type*} [Fintype n] [Fintype m]
     [DecidableEq n] [DecidableEq m]
@@ -226,8 +221,7 @@ theorem complete_square {n m : Type*} [Fintype n] [Fintype m]
 /-- The Riccati step preserves positive semidefiniteness: for `P ⪰ 0`,
 `Q ⪰ 0`, `R ≻ 0`, the matrix `riccatiStep A B P Q R` is positive
 semidefinite, since by `complete_square` at `u = -Kx` its quadratic form
-is a sum of the three nonnegative stage terms (roadmap leaf
-`SSC-U21.T01`). -/
+is a sum of the three nonnegative stage terms. -/
 theorem riccatiStep_posSemidef {n m : Type*} [Fintype n] [Fintype m]
     [DecidableEq n] [DecidableEq m]
     {A : Matrix n n ℝ} {B : Matrix n m ℝ} {P Q : Matrix n n ℝ}

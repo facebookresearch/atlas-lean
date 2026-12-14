@@ -583,19 +583,24 @@ theorem covariance_div_hallWellner_eq_hallWellnerCov {Z : Ω' → ι → ℝ} {�
   · rw [covariance_comm, covariance_div_hallWellner_nelsonAalen hσ hcov h]
     simp [hallWellnerCov, min_eq_right h, max_eq_left h]
 
-/-- **Hall–Wellner transformation, law level.** Let the grid limit `Z` of the Nelson–Aalen
-estimator be a centered Gaussian vector with the Gaussian-martingale covariance
+/-- **Hall–Wellner transformation, law level.** For the Nelson–Aalen weighting, let `Z` be a
+centered Gaussian vector on a finite linearly ordered grid with the Gaussian-martingale covariance
 `Cov(Z i, Z j) = σ²(min i j)`. Then the Hall–Wellner weighted limit `(Z i / (1 + σ² i))_i` has
 law `multivariateGaussian 0 (hallWellnerCov σ2)`: the law of a Brownian bridge at the times
-`K i = σ² i / (1 + σ² i)`. Hence the limiting weighted sup, and so the critical value, depends only
-on the times `K i`. -/
+`K i = σ² i / (1 + σ² i)`. Each `σ² i` is the variance of `Z i`, so `1 + σ² i` is positive.
+Hence the limiting weighted sup, and so the critical value, depends only on the times `K i`. -/
 theorem map_div_hallWellner_eq_multivariateGaussian [Fintype ι] [DecidableEq ι]
-    {Z : Ω' → ι → ℝ} {σ2 : ι → ℝ} (hσ : ∀ i, 0 ≤ σ2 i) (hZ : HasGaussianLaw Z P')
+    {Z : Ω' → ι → ℝ} {σ2 : ι → ℝ} (hZ : HasGaussianLaw Z P')
     (hmean : ∀ i, P'[fun ω => Z ω i] = 0)
     (hcov : ∀ i j, cov[fun ω => Z ω i, fun ω => Z ω j; P'] = σ2 (min i j)) :
     P'.map (fun ω => WithLp.toLp 2 (fun i => Z ω i / (1 + σ2 i))) =
       multivariateGaussian 0 (hallWellnerCov σ2) := by
   have : IsProbabilityMeasure P' := hZ.isProbabilityMeasure
+  have hσ : ∀ i, 0 ≤ σ2 i := fun i => by
+    have hii := hcov i i
+    rw [min_self, covariance_self (hZ.eval i).aemeasurable] at hii
+    rw [← hii]
+    exact variance_nonneg _ _
   let L : (ι → ℝ) →L[ℝ] (ι → ℝ) :=
     ContinuousLinearMap.pi fun i => (1 + σ2 i)⁻¹ • ContinuousLinearMap.proj i
   have hY : HasGaussianLaw (fun ω i => Z ω i / (1 + σ2 i)) P' := by

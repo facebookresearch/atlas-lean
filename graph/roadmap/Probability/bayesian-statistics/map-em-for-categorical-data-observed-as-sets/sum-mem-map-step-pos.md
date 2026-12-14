@@ -1,10 +1,14 @@
 # The M-step keeps every observed set of positive mass
 
-Let $S_1, \dots, S_N$ be finite sets
-of categories, $\pi$ weights with $\pi_j \ge 0$ for every category $j$ and
-$\sum_{j \in S_i} \pi_j > 0$ for every observation $i$, and $c$ pseudo-counts with $c_j \ge 0$ and
-$N + \sum_j c_j > 0$. Then for every observation $i$ the M-step $\pi'$ satisfies
-$\sum_{j \in S_i} \pi'_j > 0$.
+Let $N$ be a nonnegative integer and $S_1, \dots, S_N$ subsets of a finite category set $J$.
+Let $\pi_j$ and $c_j$ be nonnegative real weights and pseudo-counts, respectively, for each $j \in J$.
+Suppose $\sum_{j \in S_i} \pi_j > 0$ for every observation $i$. When there is an observation $i$,
+we have $N > 0$ and the M-step denominator is positive. In this case the M-step is
+
+$$\pi'_j = \frac{E_j + c_j}{N + \sum_{k \in J} c_k}, \qquad E_j = \sum_{i=1}^N \frac{\pi_j \mathbf 1[j \in S_i]}{\sum_{k \in S_i} \pi_k}.$$
+
+Then $\sum_{j \in S_i} \pi'_j > 0$ for every observation $i$. When $N = 0$ there is no observation
+to check.
 
 ## Sources
 

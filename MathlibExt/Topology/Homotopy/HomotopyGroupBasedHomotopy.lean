@@ -93,18 +93,21 @@ theorem mapOfEq_bijective_of_homotopicRel {f : C(X, Y)} {g : C(Y, X)} (hf : f x 
 
 /-- **A based homotopy equivalence induces isomorphisms on homotopy groups.** Let $X, Y$ be
 topological spaces, $x_0 \in X$, $y_0 \in Y$, and let $f\colon X \to Y$ and $g\colon Y \to X$ be
-continuous maps with $f(x_0) = y_0$ and $g(y_0) = x_0$, such that $g \circ f$ is homotopic to
-$\mathrm{id}_X$ relative to $\{x_0\}$ and $f \circ g$ is homotopic to $\mathrm{id}_Y$ relative to
-$\{y_0\}$. Then for every $n \ge 0$ the induced group homomorphism
+continuous maps with $f(x_0) = y_0$, such that $g \circ f$ is homotopic to $\mathrm{id}_X$ relative to
+$\{x_0\}$ and $f \circ g$ is homotopic to $\mathrm{id}_Y$ relative to $\{y_0\}$. The first relative
+homotopy implies $g(y_0) = x_0$. Then for every $n \ge 0$ the induced group homomorphism
 $f_*\colon \pi_{n+1}(X, x_0) \to \pi_{n+1}(Y, y_0)$, $[h] \mapsto [f \circ h]$, is bijective, so it
 is a group isomorphism. Thus $f_*$ is an isomorphism on $\pi_k$ for every $k \ge 1$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
 Section 4.1, page 342. -/
 theorem mapOfEqMonoidHom_pi_bijective_of_homotopicRel (n : ℕ) {f : C(X, Y)} {g : C(Y, X)}
-    (hf : f x = y) (hg : g y = x) (hgf : (g.comp f).HomotopicRel (ContinuousMap.id X) {x})
+    (hf : f x = y) (hgf : (g.comp f).HomotopicRel (ContinuousMap.id X) {x})
     (hfg : (f.comp g).HomotopicRel (ContinuousMap.id Y) {y}) :
-    Function.Bijective (mapOfEqMonoidHom (N := Fin (n + 1)) f hf) :=
-  mapOfEq_bijective_of_homotopicRel hf hg hgf hfg
+    Function.Bijective (mapOfEqMonoidHom (N := Fin (n + 1)) f hf) := by
+  have hg : g y = x := by
+    simpa only [ContinuousMap.comp_apply, ContinuousMap.id_apply, hf] using
+      hgf.fst_eq_snd (Set.mem_singleton x)
+  exact mapOfEq_bijective_of_homotopicRel hf hg hgf hfg
 
 end HomotopyGroup

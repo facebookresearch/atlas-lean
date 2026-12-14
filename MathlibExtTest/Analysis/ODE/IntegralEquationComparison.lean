@@ -30,11 +30,12 @@ open MathlibExt.Analysis.ODE
 namespace MathlibExtTest.Analysis.ODE.IntegralEquationComparison
 
 /-- **A lower bound from the sign of the integrand where the solution is negative.** Every
-continuous `y` on `[0, 1]` with `y(t) = ∫₀ᵗ f` and `f ≥ -1` wherever `y < 0` has `y(1) ≥ -1`. -/
-example {y f : ℝ → ℝ} (hy : ContinuousOn y (Icc 0 1)) (hf : IntegrableOn f (Icc 0 1))
+`y` on `[0, 1]` with `y(t) = ∫₀ᵗ f` for integrable `f` and `f ≥ -1` wherever `y < 0`
+has `y(1) ≥ -1`. -/
+example {y f : ℝ → ℝ} (hf : IntegrableOn f (Icc 0 1))
     (hy0 : y 0 = 0) (heq : ∀ t ∈ Icc (0 : ℝ) 1, y t = y 0 + ∫ r in (0 : ℝ)..t, f r)
     (hfy : ∀ r ∈ Icc (0 : ℝ) 1, y r < 0 → -1 ≤ f r) : -1 ≤ y 1 := by
-  have h := neg_integral_le_of_integral_eq (g := fun _ => 1) hy hy0.ge hf
+  have h := neg_integral_le_of_integral_eq (g := fun _ => 1) hy0.ge hf
     continuousOn_const.integrableOn_Icc (fun _ _ => zero_le_one) heq hfy ⟨zero_le_one, le_rfl⟩
   simpa using h
 

@@ -69,8 +69,8 @@ public theorem princessRosesHelper_equiv_nimHeap_iff_of_mem_D (x y z n : ℕ)
   have h3 := princessRosesHelper_equiv_nimHeap_three_iff_of_mem_D x y z hxy hyz hD
   have h4 := princessRosesHelper_equiv_nimHeap_four_iff_of_mem_D x y z hxy hyz hD
   have h5 := princessRosesHelper_equiv_nimHeap_five_iff_of_mem_D x y z hxy hyz hD
-  have h6 := princessRosesHelper_equiv_nimHeap_six_iff_of_mem_D x y z hxy hyz hD
-  have h7 := princessRosesHelper_equiv_nimHeap_seven_iff_of_mem_D x y z hxy hyz hD
+  have h6 := princessRosesHelper_equiv_nimHeap_six_iff_of_mem_D x y z hyz hD
+  have h7 := princessRosesHelper_equiv_nimHeap_seven_iff_of_mem_D x y z hyz hD
   constructor
   · intro h
     -- The parity pattern of the triple meets one of the eight criteria, and a position

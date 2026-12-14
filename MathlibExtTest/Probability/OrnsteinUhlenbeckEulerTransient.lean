@@ -27,8 +27,8 @@ open scoped NNReal
 
 namespace ProbabilityTheory
 
--- No noise: the law is the point mass at `(1 - θ h) ^ n * y`.
-example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
+-- No noise: the law is the point mass at `(1 - θ h) ^ n * y`, with no ambient probability instance.
+example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {Y ΔW : ℕ → Ω → ℝ} {θ y : ℝ} {h : ℝ≥0} (hY₀ : ∀ ω, Y 0 ω = y)
     (hY : ∀ k ω, Y (k + 1) ω = Y k ω - θ * h * Y k ω + 0 * ΔW k ω)
     (hΔW : ∀ k, HasLaw (ΔW k) (gaussianReal 0 h) P) (hind : iIndepFun ΔW P) (n : ℕ) :

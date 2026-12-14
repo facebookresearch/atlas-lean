@@ -806,11 +806,13 @@ lemma U9_ple1 (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime)
 /-- **Upper bound for primes where a Möbius-weighted floor sum is at least 2.** For real
 $x \ge 0$ let $G(x) = \sum_{m \mid 210} \mu(m)\bigl(\lfloor 2100x/m \rfloor -
 \lfloor 1890x/m \rfloor - \lfloor 210x/m \rfloor\bigr)$, where $\mu$ is the Möbius function.
-Let $n \ge 1$ be a natural number and $p \le 1890n$ a prime. If $G(n/p) \ge 2$, then
-$p \le 18900n/657$. -/
-lemma U9_ple2 (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime)
+Let $n, p$ be natural numbers with $p$ prime and $p \le 1890n$ (so $n \ge 1$).
+If $G(n/p) \ge 2$, then $p \le 18900n/657$. -/
+lemma U9_ple2 (n p : ℕ) (hp : p.Prime)
     (hle : p ≤ 1890 * n) (hG : (2 : ℤ) ≤ G9r ((n : ℝ) / ((p : ℕ) : ℝ))) :
     ((p : ℕ) : ℝ) ≤ 18900 * (n : ℝ) / 657 := by
+  have hp2 : 2 ≤ p := hp.two_le
+  have hn : 1 ≤ n := by omega
   apply U9_ple_of_G n p hn hp 657 (by norm_num)
   exact G9r_level2 _ (U9_xlo n p hn hp hle) hG
 
@@ -977,7 +979,7 @@ lemma U9_B_le (n : ℕ) (hn : 1 ≤ n) :
   have g2 : (∑ p ∈ B.filter (fun p => 2 ≤ (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat),
         Real.log ((p : ℕ) : ℝ)) ≤ 18900 * (n : ℝ) / 657 * Real.log 3.4 :=
     U9_Bi_le n hn B hBmem 2 (by norm_num) 657 (by norm_num)
-      (fun p hpp hle hG => U9_ple2 n p hn hpp hle (by simpa using hG)) (by positivity)
+      (fun p hpp hle hG => U9_ple2 n p hpp hle (by simpa using hG)) (by positivity)
   have g3 : (∑ p ∈ B.filter (fun p => 3 ≤ (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat),
         Real.log ((p : ℕ) : ℝ)) ≤ 18900 * (n : ℝ) / 963 * Real.log 3.4 :=
     U9_Bi_le n hn B hBmem 3 (by norm_num) 963 (by norm_num)

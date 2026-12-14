@@ -234,14 +234,18 @@ private theorem exists_euler_prime_factor (n : ℕ) (hodd : Odd n) (hperf : n.Pe
 /-- **Zelinsky's upper bound on the prime reciprocal sum of an odd perfect number.** Let $n$ be an
 odd perfect number whose least prime factor $p_1$ satisfies $p_1 \ge 11$, and let
 $T(n) = \sum_{p \mid n} 1/p$, the sum over the primes $p$ dividing $n$. Then
-$T(n) < \log 2 - \frac{11}{50 p_1^2}$.
+$T(n) < \log 2 - \frac{11}{50 p_1^2}$. The least-prime-factor bound already implies oddness:
+if $n$ were even, its least prime factor would be $2$.
 
 Source: Joshua Zelinsky, *The Sum of the Reciprocals of the Prime Divisors of an Odd
 Perfect or Odd Primitive Non-deficient Number*, INTEGERS 25 (2025), Article A59,
 Corollary 1 (`integers-2025-A59-cor-1`). -/
 public theorem oddPerfect_primeReciprocalSum_lt_log_two_sub
-    (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) (h11 : 11 ≤ n.minFac) :
+    (n : ℕ) (hperf : n.Perfect) (h11 : 11 ≤ n.minFac) :
     ∑ p ∈ n.primeFactors, (1 : ℝ) / p < Real.log 2 - 11 / (50 * (n.minFac : ℝ) ^ 2) := by
+  have hodd : Odd n := Nat.not_even_iff_odd.mp fun heven => by
+    have hle := Nat.minFac_le_of_dvd (by decide : 2 ≤ (2 : ℕ)) heven.two_dvd
+    omega
   obtain ⟨q, hqmem, hqodd, heven, h2m⟩ := exists_euler_prime_factor n hodd hperf
   have hprim := perfect_isPrimitiveNondeficient n hperf
   exact primitiveNondeficient_primeReciprocalSum_lt_of_single_odd_exponent n q hprim

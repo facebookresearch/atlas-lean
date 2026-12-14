@@ -58,11 +58,10 @@ example : ouEulerStepLaw 1 2 (3 / 2) (Measure.dirac 7) ≠ Measure.dirac 7 := by
   simp [integral_id_gaussianReal] at he
 
 -- At the threshold the Euler multiplier is -1 and the variance grows exactly linearly.
--- Use the actual Brownian grid increments, not a variance recursion as an assumption.
+-- Use the actual Brownian grid increments, without installing a probability instance for `P`.
 example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
     (hB : IsBrownianReal B P) : ∃ Y : ℕ → Ω → ℝ, (∀ ω, Y 0 ω = 7) ∧
       (∀ n, Var[Y n; P] = (n : ℝ) * 2) ∧ Tendsto (fun n ↦ Var[Y n; P]) atTop atTop := by
-  have : IsProbabilityMeasure P := (hB.hasLaw_eval 0).isProbabilityMeasure
   let W (k : ℕ) (ω : Ω) := B ((k + 1) * 2) ω - B (k * 2) ω
   let Y : ℕ → Ω → ℝ := Nat.rec (fun _ ↦ 7) (fun k y ω ↦ -y ω + W k ω)
   have hrec (k : ℕ) (ω : Ω) : Y (k + 1) ω = Y k ω - 1 * (2 : ℝ≥0) * Y k ω + 1 * W k ω := by

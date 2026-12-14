@@ -459,8 +459,9 @@ private theorem run_reaches_terminal {V : Type*} [Fintype V] [DecidableEq V]
   simp only [Nat.cast_add, Nat.cast_one] at hlo
   linarith
 
-/-- Ford–Fulkerson terminates on integral capacities: let `V` be a finite vertex type with at least
-two vertices, `s ≠ t`, and `cap : V → V → ℝ` a capacity function whose values are natural numbers.
+/-- Ford–Fulkerson terminates on integral capacities: let `V` be a finite vertex type with distinct
+vertices `s` and `t`, and let `cap : V → V → ℝ` be a capacity function whose values are natural
+numbers.
 There is a natural number `Fstar` such that every Ford–Fulkerson run `fs` from the zero flow
 (`IsFFRun`: augment by the bottleneck along some simple directed residual `s`-`t` path while a
 residual `s`-`t` walk exists, else stay) reaches, at some index `k ≤ Fstar`, a feasible integral
@@ -472,7 +473,6 @@ Fulkerson, *Flows in Networks*, Princeton University Press, 1962, Ch. I, §5–8
 public theorem ford_fulkerson_terminates_integral
     {V : Type*} [Fintype V] [DecidableEq V]
     (cap : V → V → ℝ) (s t : V)
-    (hcardV : 2 ≤ Fintype.card V)
     (hst : s ≠ t)
     (hcap_nonneg : ∀ u v, 0 ≤ cap u v)
     (hcap_int : IsIntegralCap cap) :
@@ -487,8 +487,6 @@ public theorem ford_fulkerson_terminates_integral
           (∀ j, k ≤ j → fs j = fs k)
     := by
   classical
-  -- The cardinality hypothesis is redundant given `hst`.
-  have _ := hcardV
   obtain ⟨f, hf, hmax, _, S, hS, hcut⟩ := max_flow_min_cut cap hcap_nonneg s t hst
   let c : V → V → ℕ := fun u v => Classical.choose (hcap_int u v)
   have hc : ∀ u v, cap u v = (c u v : ℝ) := fun u v => Classical.choose_spec (hcap_int u v)

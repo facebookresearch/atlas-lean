@@ -287,8 +287,9 @@ private lemma round_solutions {k r : ℕ} [Nonempty (Fin k)] [NeZero r]
 end isUncommonOverIntegers_of_odd
 
 open Finset Filter MonochromaticLinearEquations isUncommonOverIntegers_of_odd in
-/-- **Uncommonness of odd-length equations over the integers.** Let $m \ge 1$ and let
+/-- **Uncommonness of odd-length equations over the integers.** Let $m$ be a natural number and let
 $a_1, \dots, a_{2m+1}$ be nonzero integers, at least one negative and at least one positive.
+The two signs occur at distinct indices, so the odd length $2m+1$ is at least three.
 Then for every $r \ge 3$ the equation $a_1x_1 + \cdots + a_{2m+1}x_{2m+1} = 0$ is
 $r$-uncommon over the integers.
 
@@ -297,11 +298,19 @@ in positive integers and for which the proportion of monochromatic solutions is 
 
 Source: Laurence P. Wijaya, *On Monochromatic Solutions of Linear Equations Using at Least
 Three Colors*, INTEGERS 25 (2025), Article A88, Corollary 1 (`integers-2025-A88-cor-1`). -/
-public theorem isUncommonOverIntegers_of_odd (m : ℕ) (hm : 1 ≤ m)
+public theorem isUncommonOverIntegers_of_odd (m : ℕ)
     (a : Fin (2 * m + 1) → ℤ) (ha : ∀ i, a i ≠ 0) (hsign : ∃ i j, a i < 0 ∧ 0 < a j)
     (r : ℕ) (hr : 3 ≤ r) :
     IsUncommonOverIntegers a r := by
   classical
+  have hm : 1 ≤ m := by
+    by_cases hm0 : m = 0
+    · subst m
+      obtain ⟨i, j, hi, hj⟩ := hsign
+      have hij : i = j := Subsingleton.elim (α := Fin 1) i j
+      rw [hij] at hi
+      exact (not_lt_of_ge hi.le hj).elim
+    · omega
   let k := 2 * m + 1
   have hk : 3 ≤ k := by dsimp [k]; omega
   let : NeZero r := ⟨by omega⟩

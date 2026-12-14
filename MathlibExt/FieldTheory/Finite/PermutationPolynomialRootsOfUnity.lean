@@ -210,18 +210,21 @@ private theorem bijective_eval_X_pow_mul_comp_iff {F : Type*} [Field F] [Fintype
         have hxy_eq_one : x * y⁻¹ = 1 := orderOf_eq_one_iff.mp hord_eq_one
         exact (mul_inv_eq_one₀ hy).mp hxy_eq_one
 
-/-- Zieve's roots-of-unity criterion (Lemma 2.1). For a field of cardinality `q` and
-positive `r` and `d` with `d ∣ q - 1`, the polynomial `X ^ r * h.comp (X ^ ((q - 1) / d))`
-permutes the field exactly when `r` and `(q - 1) / d` are coprime and the induced map
+/-- Zieve's roots-of-unity criterion (Lemma 2.1). For a finite field of cardinality `q`,
+let `r > 0` and let the natural number `d` divide `q - 1`, which forces `d > 0`.
+Then the polynomial `X ^ r * h.comp (X ^ ((q - 1) / d))` permutes the field exactly when
+`r` and `(q - 1) / d` are coprime and the induced map
 `x ↦ x ^ r * h.eval x ^ ((q - 1) / d)` permutes the `d`-th roots of unity. -/
 theorem isPermutationPolynomial_X_pow_mul_comp_iff {F : Type*} [Field F] [Finite F]
-    (h : F[X]) (r d : ℕ) (hr : 0 < r) (hd : 0 < d) (hdvd : d ∣ Nat.card F - 1) :
+    (h : F[X]) (r d : ℕ) (hr : 0 < r) (hdvd : d ∣ Nat.card F - 1) :
     (X ^ r * h.comp (X ^ ((Nat.card F - 1) / d))).IsPermutationPolynomial ↔
       Nat.Coprime r ((Nat.card F - 1) / d) ∧
         Set.BijOn (fun x : F => x ^ r * h.eval x ^ ((Nat.card F - 1) / d))
           {x : F | x ^ d = 1} {x : F | x ^ d = 1} := by
   let := Fintype.ofFinite F
   rw [Nat.card_eq_fintype_card] at hdvd ⊢
+  have hq : 1 < Fintype.card F := Fintype.one_lt_card (α := F)
+  have hd : 0 < d := Nat.pos_of_dvd_of_pos hdvd (by omega)
   simpa only [IsPermutationPolynomial, eval_mul, eval_pow, eval_X, eval_comp] using
     bijective_eval_X_pow_mul_comp_iff h r d hr hd hdvd
 

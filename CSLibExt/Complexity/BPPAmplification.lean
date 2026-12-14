@@ -155,7 +155,7 @@ theorem bpp_majority_amplify {n : ℕ} (p : PMF Bool)
   have hmc := mcdiarmid_product_general (α := fun _ : Fin n => Bool)
     (fun _ b => (p b).toReal) (fun _ _ => ENNReal.toReal_nonneg)
     (fun _ => by rw [Fintype.sum_bool]; exact hp_sum) f (fun _ => (1 : ℝ))
-    (fun _ => zero_le_one) ((n : ℝ) / 6) ht hbd
+    ((n : ℝ) / 6) ht hbd
   have hexp : Real.exp (-2 * ((n : ℝ) / 6) ^ 2 / ∑ _i : Fin n, (1 : ℝ) ^ 2) =
       Real.exp (-(n / 18 : ℝ)) := by
     have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'

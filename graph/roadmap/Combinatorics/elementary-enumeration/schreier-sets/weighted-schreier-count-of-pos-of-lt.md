@@ -1,8 +1,9 @@
 # Weighted Schreier counts for $0 < m < k$
 
-For natural numbers $k \ge 2$ and $m$ with
-$0 < m < k$, the weighted Schreier count satisfies $a_{k,m} = F_{m+1}$, where $F_j$ is the
-$j$-th Fibonacci number ($F_0 = 0$, $F_1 = 1$).
+Let $k$ and $m$ be natural numbers with $0 < m < k$. The weighted Schreier count $a_{k,m}$
+counts subsets $E$ of $\{1,\ldots,m\}$ that are empty or have fewer than $\min E$ elements
+different from $k$. Then $a_{k,m} = F_{m+1}$, where $F_j$ is the $j$-th Fibonacci number
+($F_0 = 0$, $F_1 = 1$). The inequality $k \ge 2$ follows from $0 < m < k$.
 
 ## Sources
 

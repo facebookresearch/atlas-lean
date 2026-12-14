@@ -303,11 +303,11 @@ theorem posDef_output_covariance {ι κ : Type*} [Fintype ι] [Fintype κ] (H : 
     simpa [conjTranspose_eq_transpose_of_trivial] using hK.mul_mul_conjTranspose_same H
   exact hR.posSemidef_add h1
 
-/-- Nonzero-mean, singular-covariance example: on a probability space, with `R` positive
-semidefinite and `Z` measurable with law `N(0, R)`, a deterministic input `X ≡ c` has covariance
-`0`, and the output `H c + Z` has mean `H c` and covariance `R`. -/
+/-- Deterministic-input moments: with `R` positive semidefinite and `Z` measurable with law
+`N(0, R)` under `μ`, the input `X ≡ c` has covariance `0`, and the output `H c + Z` has mean
+`H c` and covariance `R`. The noise law forces `μ` to be a probability measure. -/
 theorem output_moments_of_const_input {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+    {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] (H : Matrix ι κ ℝ) {R : Matrix ι ι ℝ} (hR : R.PosSemidef)
     {Z : Ω → EuclideanSpace ℝ ι} (hZ : Measurable Z)
     (hZlaw : μ.map Z = multivariateGaussian 0 R) (c : EuclideanSpace ℝ κ) :
@@ -315,6 +315,10 @@ theorem output_moments_of_const_input {Ω : Type*} {mΩ : MeasurableSpace Ω} {�
       (∀ a b, cov[fun _ : Ω => c a, fun _ : Ω => c b; μ] = (0 : Matrix κ κ ℝ) a b) ∧
       ∀ i j, cov[fun ω => (toEuclideanLin H c + Z ω) i,
         fun ω => (toEuclideanLin H c + Z ω) j; μ] = R i j := by
+  letI : IsProbabilityMeasure (μ.map Z) := by
+    rw [hZlaw]
+    infer_instance
+  letI : IsProbabilityMeasure μ := Measure.isProbabilityMeasure_of_map hZ.aemeasurable
   have hXc : MemLp (fun _ : Ω => c) 2 μ := memLp_const c
   have hK0 : ∀ a b, cov[fun ω => (fun _ : Ω => c) ω a, fun ω => (fun _ : Ω => c) ω b; μ] =
       (0 : Matrix κ κ ℝ) a b := fun a b => by

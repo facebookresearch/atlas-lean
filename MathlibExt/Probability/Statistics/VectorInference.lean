@@ -460,25 +460,35 @@ theorem variance_inner_score {ν : Measure 𝓧} {p : E → 𝓧 → ℝ} {θ₀
       (hinner.pow_const 2).aestronglyMeasurable, inner_fisherInformation_apply hs]
   simp_rw [sq]
 
-/-- **Central limit theorem for the score vector.** For i.i.d. observations with law
-`p θ₀ ν`, a measurable score with mean zero and finite second moment, the normalized score
-`n^{-1/2} ∑_{i<n} score p θ₀ (X i)` converges in distribution to `N(0, I(θ₀))`: to any random
-vector `Y` all of whose projections `⟪Y, t⟫` are `N(0, ⟪I(θ₀) t, t⟫)`. The information may
-be singular here.
+/-- **Central limit theorem for the score vector.** Let `E` be a finite-dimensional real inner
+product space with its Borel measurable structure. For arbitrary real-valued `p`, the observations
+are i.i.d. with law `lawOf ν p θ₀ = ν.withDensity (fun x => ENNReal.ofReal (p θ₀ x))`. The score
+at `θ₀`, defined using `Real.log` and the total gradient, must be measurable, centered and
+square-integrable under this law. Then `n^{-1/2} ∑_{i<n} score p θ₀ (X i)` converges in
+distribution to any map `Y` on a probability space whose scalar projections `⟪Y, t⟫` have law
+`N(0, ⟪I(θ₀) t, t⟫)` for every `t`, where `I(θ₀)` is the second-moment operator of the score.
+The scalar laws imply almost-everywhere measurability of `Y` by orthonormal-basis reconstruction.
+The information may be singular.
 
-Source: Lehmann & Casella (1998), §6.5; van der Vaart (1998), ch. 5; obtained from the
-multivariate CLT `ProbabilityTheory.tendstoInDistribution_inv_sqrt_smul_sum_sub` (Cramér–Wold
-reduction to the scalar CLT). -/
+This form follows from `ProbabilityTheory.tendstoInDistribution_inv_sqrt_smul_sum_sub`
+(Cramér–Wold reduction to the scalar CLT). For likelihood-inference background, see
+Lehmann & Casella (1998), §6.5, and van der Vaart (1998), ch. 5. -/
 theorem tendstoInDistribution_score {ν : Measure 𝓧} {p : E → 𝓧 → ℝ} {θ₀ : E}
     {X : ℕ → Ω → 𝓧} (hX_law : ∀ i, HasLaw (X i) (lawOf ν p θ₀) P) (hX_indep : iIndepFun X P)
     (hs_meas : Measurable (score p θ₀))
     (hs_sq : Integrable (fun x => ‖score p θ₀ x‖ ^ 2) (lawOf ν p θ₀))
     (hs_mean : ∫ x, score p θ₀ x ∂(lawOf ν p θ₀) = 0)
-    {Y : Ω' → E} (hY_meas : AEMeasurable Y P')
+    {Y : Ω' → E}
     (hY : ∀ t, HasLaw (fun ω => ⟪Y ω, t⟫)
       (gaussianReal 0 (⟪fisherInformation ν p θ₀ t, t⟫).toNNReal) P') :
     TendstoInDistribution (fun (n : ℕ) ω => (√n)⁻¹ • ∑ i ∈ Finset.range n, score p θ₀ (X i ω))
       atTop Y (fun _ => P) P' := by
+  have hY_meas : AEMeasurable Y P' := by
+    let b := stdOrthonormalBasis ℝ E
+    have hsum : AEMeasurable (fun ω => ∑ i, ⟪Y ω, b i⟫ • b i) P' :=
+      Finset.aemeasurable_fun_sum _ fun i _ => (hY (b i)).aemeasurable.smul_const (b i)
+    exact hsum.congr (Eventually.of_forall fun ω => by
+      simpa only [real_inner_comm (Y ω)] using b.sum_repr' (Y ω))
   have hs : MemLp (score p θ₀) 2 (lawOf ν p θ₀) :=
     (memLp_two_iff_integrable_sq_norm hs_meas.aestronglyMeasurable).2 hs_sq
   have hXm : ∀ i, AEMeasurable (X i) P := fun i => (hX_law i).aemeasurable
@@ -1271,8 +1281,7 @@ theorem tendstoInDistribution_scoreStatistic {ν : Measure 𝓧} {p : E → 𝓧
     have h := hA t
     rwa [show (fun ω => ⟪(score p θ₀ ∘ X 0) ω, t⟫) = fun ω => ⟪score p θ₀ (X 0 ω), t⟫ from rfl,
       variance_inner_score (hX_law 0) hs_meas hs_sq hs_mean t] at h
-  have h := tendstoInDistribution_score hX_law hX_indep hs_meas hs_sq hs_mean
-    A.continuous.aemeasurable hAI
+  have h := tendstoInDistribution_score hX_law hX_indep hs_meas hs_sq hs_mean hAI
   have h2 := h.continuous_comp (g := fun v => ⟪Ring.inverse I v, v⟫) (by fun_prop)
   have hchi := hasLaw_inner_inverse_chiSquare (inner_fisherInformation_comm ν p θ₀) hI_pos hd
     A.continuous.aemeasurable hAI

@@ -71,7 +71,6 @@ theorem burgersSolution_eq_weighted_heat {u₀ : ℝ → ℝ} (hu : Continuous u
     ring
   change -2 * ν * (deriv (heatSolution f (ν * t)) x / heatSolution f (ν * t) x) = _
   rw [(heatSolution_hasDerivAt_deriv_of_exp_growth (initialHeatProfile_contDiff hu ν x₀)
-    (initialHeatProfile_hasExpGrowth hb hν x₀)
     (initialHeatProfile_deriv_hasExpGrowth hu hb hν x₀) (ν * t) x).deriv,
     hd, heatSolution_const_mul]
   field_simp
@@ -128,7 +127,7 @@ theorem burgersFromHeat_continuous_of_exp_growth {f : ℝ → ℝ} (hf : ContDif
     (ν : ℝ) : Continuous (Function.uncurry (burgersFromHeat ν f)) := by
   have hs : Continuous (fun p : ℝ × ℝ => (ν * p.1, p.2)) := by fun_prop
   exact continuous_const.mul
-    (((heatSolution_deriv_continuous_of_exp_growth hf hg hdg).comp hs).div
+    (((heatSolution_deriv_continuous_of_exp_growth hf hdg).comp hs).div
       ((heatSolution_continuous_of_exp_growth hf.continuous hg).comp hs)
       (fun p => ne_of_gt (heatSolution_pos_of_exp_growth hf.continuous hg hp (ν * p.1) p.2)))
 

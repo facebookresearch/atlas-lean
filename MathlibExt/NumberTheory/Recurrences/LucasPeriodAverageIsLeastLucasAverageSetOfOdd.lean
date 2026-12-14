@@ -240,10 +240,10 @@ public section
 
 /-- **Odd moduli in the average set when $P \equiv 2$ and $Q \equiv 1$.** Let $(P, Q)$ be a
 nondegenerate Lucas pair with $P - Q - 1 \ne 0$, Lucas sequence $U$, period set $S(U)$ and average
-set $S'(U)$. Let $n \ge 1$ be odd, and suppose that $P \equiv 2$ and $Q \equiv 1 \pmod{\ell}$ for
-every prime $\ell$ dividing $n$. Then every prime dividing $n$ divides $P^2 - 4Q$, $n$ is the
-least element of $S'(U)$ divisible by $n$ and the least element of $S(U)$ divisible by $n$, and
-$n$ divides $w_1 + \dots + w_n$ for every integer sequence $w$ with
+set $S'(U)$. Let $n$ be an odd natural number (so $n \ge 1$), and suppose that $P \equiv 2$ and
+$Q \equiv 1 \pmod{\ell}$ for every prime $\ell$ dividing $n$. Then every prime dividing $n$ divides
+$P^2 - 4Q$, $n$ is the least element of $S'(U)$ divisible by $n$ and the least element of $S(U)$
+divisible by $n$, and $n$ divides $w_1 + \dots + w_n$ for every integer sequence $w$ with
 $w_{j+2} = P w_{j+1} - Q w_j$ for all $j$.
 
 In the paper's notation $a = P$ and $b = -Q$: the hypotheses read $a + b - 1 \ne 0$, $a \equiv 2$
@@ -254,7 +254,7 @@ Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.19
 (`integers-2024-A36-thm-2-19`). -/
 public theorem isLeast_lucasAverageSet_of_odd (params : LucasSequenceParams)
     (hnd : IsNondegenerateLucasPair params.p params.q) (hab : params.p - params.q - 1 ≠
-        0) (n : ℕ) (hn : 0 < n)
+        0) (n : ℕ)
     (hodd : Odd n)
     (hcong : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → params.p ≡ 2 [ZMOD ℓ] ∧ -params.q ≡ -1 [ZMOD ℓ]) :
     (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → (ℓ : ℤ) ∣ params.p ^ 2 - 4 * params.q) ∧
@@ -262,6 +262,9 @@ public theorem isLeast_lucasAverageSet_of_odd (params : LucasSequenceParams)
     IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} n ∧ lucasAllAveragesIntegral params n := by
   -- The argument does not use nondegeneracy or `P - Q - 1 ≠ 0`; retain them as in the source.
   have _ := And.intro hnd hab
+  have hn : 0 < n := by
+    obtain ⟨k, hk⟩ := hodd
+    omega
   have hS := mem_lucasAverageSet_of_odd params n hn hodd hcong
   refine ⟨fun ℓ hℓ hℓn => ?_, ⟨⟨dvd_rfl, hS⟩, fun x hx => Nat.le_of_dvd hx.2.1.1 hx.1⟩,
     ⟨⟨dvd_rfl, hS.1⟩, fun x hx => Nat.le_of_dvd hx.2.1 hx.1⟩,

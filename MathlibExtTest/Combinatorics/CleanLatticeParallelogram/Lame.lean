@@ -26,6 +26,6 @@ example {v : ℕ} (hv : 0 < v) (hv5 : v < 5) : euclidSteps 5 v = 3 ↔ v = 3 := 
     have hmin (a b : ℕ) (hba : b < a) (hb : 0 < b) (hs : euclidSteps a b = 3) : 5 ≤ a := by
       by_contra! ha
       interval_cases a <;> interval_cases b <;> simp [euclidSteps.eq_def] at hs
-    exact (lame_euclidSteps_minimal (by decide : 1 ≤ 3) hv5 hv hsteps hmin).2
+    exact (lame_euclidSteps_minimal hv5 hv hsteps hmin).2
   · rintro rfl
     simp [euclidSteps.eq_def]

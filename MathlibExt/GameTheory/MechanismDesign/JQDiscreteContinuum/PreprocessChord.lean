@@ -248,8 +248,9 @@ theorem virtualLaw_dilateCurve_real_Iio_le (hc : 0 < c) (hr : ConcaveOn ℝ (Icc
 /-- **Preprocessing loss for any family below the dilated CDFs.** Let `0 < ε < 1` and for each
 `i ∈ s` let `D i, Ds i : ℝ → ℝ` be monotone `[0, 1]`-valued functions satisfying `Ds i x ≤ D i
 ((1 + ε) * x)` on `(1, Rinv ε]`, with integrable tails `1 - D i` on `(2, ∞)` and `(Rinv ε, ∞)`
-whose respective integrals are bounded above by nonnegative `a i, b i` satisfying `∑ i ∈ s, log
-(1 + a i) ≤ R 2` and `∑ i ∈ s, log (1 + b i) ≤ ε`. Then `(∫ x in Ioi 1, (1 - ∏ i ∈ s, D i x)) -
+whose respective integrals are bounded above by `a i` and nonnegative `b i`, with
+`∑ i ∈ s, log (1 + a i) ≤ R 2` and `∑ i ∈ s, log (1 + b i) ≤ ε`. The bound at `2` implies
+`0 ≤ a i` for each `i ∈ s`. Then `(∫ x in Ioi 1, (1 - ∏ i ∈ s, D i x)) -
 ∫ x in Ioc 1 (Rinv ε), (1 - ∏ i ∈ s, Ds i x) ≤ 5 * ε`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
@@ -262,14 +263,14 @@ theorem preprocessing_loss_le_of_le {ι : Type*} (s : Finset ι) {D Ds : ι → 
     (hmonos : ∀ i ∈ s, Monotone (Ds i))
     (hle : ∀ i ∈ s, ∀ x ∈ Ioc 1 (Rinv ε), Ds i x ≤ D i ((1 + ε) * x))
     (hint₂ : ∀ i ∈ s, IntegrableOn (fun y => 1 - D i y) (Ioi 2))
-    (h30₂ : ∀ i ∈ s, ∫ y in Ioi 2, (1 - D i y) ≤ a i) (ha : ∀ i ∈ s, 0 ≤ a i)
+    (h30₂ : ∀ i ∈ s, ∫ y in Ioi 2, (1 - D i y) ≤ a i)
     (hpot₂ : ∑ i ∈ s, Real.log (1 + a i) ≤ R 2)
     (hintu : ∀ i ∈ s, IntegrableOn (fun y => 1 - D i y) (Ioi (Rinv ε)))
     (h30u : ∀ i ∈ s, ∫ y in Ioi (Rinv ε), (1 - D i y) ≤ b i) (hb : ∀ i ∈ s, 0 ≤ b i)
     (hpotu : ∑ i ∈ s, Real.log (1 + b i) ≤ ε) :
     (∫ x in Ioi (1 : ℝ), (1 - ∏ i ∈ s, D i x)) -
       ∫ x in Ioc 1 (Rinv ε), (1 - ∏ i ∈ s, Ds i x) ≤ 5 * ε := by
-  have hbase := preprocessing_loss_le s hε0 hε1 hD hmono hint₂ h30₂ ha hpot₂ hintu h30u hb hpotu
+  have hbase := preprocessing_loss_le s hε0 hε1 hD hmono hint₂ h30₂ hpot₂ hintu h30u hb hpotu
   have hc : 0 < 1 + ε := by linarith
   have hdil_anti : Antitone fun x => 1 - ∏ i ∈ s, D i ((1 + ε) * x) :=
     (antitone_virtualObjective hD hmono).comp_monotone fun x y hxy =>
@@ -291,9 +292,10 @@ theorem preprocessing_loss_le_of_le {ι : Type*} (s : Finset ι) {D Ds : ι → 
 let `rr i` be concave on `[0, 1]` with `rr i 1 ≥ 0` and `virtualQuantile (rr i) (1 + ε) < 1` (no
 continuity hypothesis on `rr i` is needed). Assume the virtual tails `1 - virtualCDF (rr i)` are
 integrable on `(2, ∞)` and `(Rinv ε, ∞)` with their respective integrals bounded above by
-nonnegative `a i, b i` satisfying `∑ i ∈ s, log (1 + a i) ≤ R 2` and `∑ i ∈ s, log (1 + b i) ≤
-ε`. Then the original objective on `(1, ∞)` minus the truncated dilated objective on `(1, Rinv
-ε]` is at most `5 * ε`.
+`a i` and nonnegative `b i`, with `∑ i ∈ s, log (1 + a i) ≤ R 2` and
+`∑ i ∈ s, log (1 + b i) ≤ ε`. The bound at `2` implies `0 ≤ a i` for each `i ∈ s`.
+Then the original objective on `(1, ∞)` minus the truncated dilated objective on `(1, Rinv ε]`
+is at most `5 * ε`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
 Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.1, Algorithm 1, and §5.2,
@@ -304,7 +306,7 @@ theorem preprocessing_loss_dilateCurve {ι : Type*} (s : Finset ι) {rr : ι →
     (hr : ∀ i ∈ s, ConcaveOn ℝ (Icc 0 1) (rr i)) (hr1 : ∀ i ∈ s, 0 ≤ rr i 1)
     (ha1 : ∀ i ∈ s, virtualQuantile (rr i) (1 + ε) < 1)
     (hint₂ : ∀ i ∈ s, IntegrableOn (fun y => 1 - virtualCDF (rr i) y) (Ioi 2))
-    (h30₂ : ∀ i ∈ s, ∫ y in Ioi 2, (1 - virtualCDF (rr i) y) ≤ a i) (ha : ∀ i ∈ s, 0 ≤ a i)
+    (h30₂ : ∀ i ∈ s, ∫ y in Ioi 2, (1 - virtualCDF (rr i) y) ≤ a i)
     (hpot₂ : ∑ i ∈ s, Real.log (1 + a i) ≤ R 2)
     (hintu : ∀ i ∈ s, IntegrableOn (fun y => 1 - virtualCDF (rr i) y) (Ioi (Rinv ε)))
     (h30u : ∀ i ∈ s, ∫ y in Ioi (Rinv ε), (1 - virtualCDF (rr i) y) ≤ b i)
@@ -317,7 +319,7 @@ theorem preprocessing_loss_dilateCurve {ι : Type*} (s : Finset ι) {rr : ι →
     (fun i _ y => ⟨virtualCDF_nonneg _ y, measureReal_le_one⟩)
     (fun i _ => virtualCDF_monotone _)
     (fun i _ y => ⟨virtualCDF_nonneg _ y, measureReal_le_one⟩)
-    (fun i _ => virtualCDF_monotone _) (fun i hi x hx => ?_) hint₂ h30₂ ha hpot₂ hintu h30u hb
+    (fun i _ => virtualCDF_monotone _) (fun i hi x hx => ?_) hint₂ h30₂ hpot₂ hintu h30u hb
     hpotu
   exact virtualLaw_dilateCurve_real_Iio_le hc (hr i hi) (hr1 i hi) (ha1 i hi) ⟨hx.1.le, hx.2⟩
 

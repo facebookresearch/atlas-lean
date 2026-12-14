@@ -41,15 +41,6 @@ namespace MathlibExt.NumberTheory.TwoComplexityWanted
 private theorem canBuild_ten : CanBuild 2 4 10 :=
   (CanBuild.base.mul (CanBuild.base.mul CanBuild.base)).add CanBuild.base
 
-private theorem two_pow_mul_ten_pow_interval (m r d : ℕ)
-    (hlo : 2 ^ d < 10 ^ r) (hhi : 10 ^ r ≤ 2 ^ (d + 1)) :
-    2 ^ (m + d) < 2 ^ m * 10 ^ r ∧ 2 ^ m * 10 ^ r ≤ 2 ^ (m + d + 1) := by
-  constructor
-  · rw [pow_add]
-    exact Nat.mul_lt_mul_of_pos_left hlo (Nat.two_pow_pos m)
-  · rw [add_assoc, pow_add]
-    exact Nat.mul_le_mul_left _ hhi
-
 /-- **The 2-complexity of $2^m \cdot 10^r$ for $1 \le r \le 4$.** Write $\|n\|_2$ for the
 $2$-complexity of $n$. For all natural numbers $m$ and $r$ with $1 \le r \le 4$, one has
 $\|2^m \cdot 10^r\|_2 = m + 4r$.
@@ -65,8 +56,9 @@ public theorem complexityL_two_pow_mul_ten_pow_eq (m r : ℕ)
     rw [hn]
     simpa only [mul_one, ← Nat.add_assoc] using
       complexityL_pow_add_pow 2 (m + 3) (m + 1) (by decide) (by omega) (by omega)
-  · obtain ⟨hlo, hhi⟩ := two_pow_mul_ten_pow_interval m 2 6 (by decide) (by decide)
-    have heven : 2 ∣ 2 ^ m * 10 ^ 2 := dvd_mul_of_dvd_right (by decide) _
+  · have hhi : 2 ^ m * 10 ^ 2 ≤ 2 ^ (m + 6 + 1) := by
+      rw [add_assoc, pow_add]
+      exact Nat.mul_le_mul_left _ (by decide)
     have hn : 2 ^ m * 10 ^ 2 = 2 ^ (m + 6) + 2 ^ (m + 5) + 2 ^ (m + 2) := by
       rw [pow_add, pow_add, pow_add, ← mul_add, ← mul_add,
         show (10 : ℕ) ^ 2 = 2 ^ 6 + 2 ^ 5 + 2 ^ 2 by decide]
@@ -74,7 +66,7 @@ public theorem complexityL_two_pow_mul_ten_pow_eq (m r : ℕ)
       rw [hn]
       exact twoComplexityAddTwoForm_two_pow_add_two_pow_add_two_pow (by omega) (by omega) (by omega)
     simpa only [← Nat.add_assoc] using
-      complexityL_eq_add_two_of_form (m + 6) _ (by omega) heven hlo hhi hform
+      complexityL_eq_add_two_of_form (m + 6) _ hhi hform
   · exact le_antisymm (complexityL_two_pow_mul_pow_le_of_canBuild canBuild_ten m 3 (by decide))
       (le_complexityL_two_pow_mul_of_four_lt_bitIndices_length m 9 (10 ^ 3)
         (by decide) (by decide) (by decide))

@@ -1,9 +1,9 @@
 # Casey's theorem
 
-In the Euclidean plane, let a circle have center $O$ and radius $R > 0$,
+In the Euclidean plane, let a circle have center $O$ and radius $R$,
 and let four circles have centers $c_1, c_2, c_3, c_4$ and radii $r_1, r_2, r_3, r_4$ with
-$0 < r_i < R$ and $|c_i O| + r_i = R$ for each $i$, so that each is internally tangent to the
-outer circle. Assume that the four circles lie outside each other, $r_i + r_j < |c_i c_j|$ for
+$0 < r_i < R$ (hence $R > 0$) and $|c_i O| + r_i = R$ for each $i$, so each is internally tangent to
+the outer circle. Assume that the four circles lie outside each other, $r_i + r_j < |c_i c_j|$ for
 all $i \ne j$, and that they appear counterclockwise around $O$ with every consecutive angular
 gap less than $\pi$: writing $u \times v = u_1 v_2 - u_2 v_1$ for vectors $u = (u_1, u_2)$ and
 $v = (v_1, v_2)$ of the plane, $(c_i - O) \times (c_j - O) > 0$ for

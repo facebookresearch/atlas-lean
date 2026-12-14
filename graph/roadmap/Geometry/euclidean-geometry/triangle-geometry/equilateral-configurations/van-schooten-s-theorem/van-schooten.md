@@ -5,8 +5,10 @@ points of the Euclidean plane $\mathbb{R}^2$ and let $r > 0$. Suppose that $AB =
 that $A$, $B$, $C$ and $P$ lie on the circle of radius $r$ about $O$, that $P \ne A$,
 $P \ne B$ and $P \ne C$, and that $CP > AP$ and $CP > BP$. Then $PA + PB = PC$.
 
-In the source, $P$ is a point on the arc $AB$ of the circumcircle not containing $C$; here that
-condition is expressed by $CP > AP$ and $CP > BP$.
+Wikipedia states the theorem in terms of the longest of $PA$, $PB$ and $PC$. The strict
+inequalities here select $PC$ as the unique longest segment; cases where the longest length
+is tied are outside this statement. The positive-radius hypothesis is retained in this
+source-shaped statement but is implied by the other hypotheses.
 
 ## Sources
 

@@ -25,7 +25,7 @@ For positive pipe length, time horizon, step size and speed, and at least one ev
 consider the first-order upwind scheme with exact left inflow and Courant number at most one.
 For a jointly $C^2$ solution of the transport equation on the closed space–time rectangle,
 bounds on the pure second partial derivatives give a local Taylor defect bound through the
-final time. Given a nonnegative initial maximum-error bound, the CFL condition controls the
+final time. Given a bound on the initial maximum nodal error, the CFL condition controls the
 accumulated nodal error without any periodic extension of the data.
 
 ## References
@@ -80,7 +80,7 @@ indices are the `N` evolved nodes. At time `t n = n * dt`, `w n j` is the exact 
 `j * dx`, not a cell average. For every step ending by `T`, `v` at each evolved node is the
 weighted sum of its old value (weight `1 - ν`) and the old value at its left neighbour
 (weight `ν`). The first such neighbour is the exact value `w n 0`, not a periodic wrap.
-Assume the initial maximum nodal error is at most `ε₀ ≥ 0`.
+Assume the initial maximum nodal error is at most `ε₀`.
 
 The maximum absolute one-step defect of the exact samples and the increase in the maximum
 absolute nodal error `E` are each at most `dt / 2 * (dt * Btt + a * dx * Bxx)` on each
@@ -90,7 +90,7 @@ The stencil and CFL condition are from *Numerical Methods I*, §2.2, equations (
 the convex-weight bound uses the principle in Hellevik, §7.3, equations (7.18)–(7.21).
 The finite-inflow error estimate follows from Taylor's theorem and these bounds. -/
 theorem finite_pipe_upwind_error {N : ℕ} (hN : 0 < N) {ℓ T dt a Btt Bxx ε₀ : ℝ}
-    (hℓ : 0 < ℓ) (hT : 0 < T) (hdt : 0 < dt) (ha : 0 < a) (_hε : 0 ≤ ε₀)
+    (hℓ : 0 < ℓ) (hT : 0 < T) (hdt : 0 < dt) (ha : 0 < a)
     {u : ℝ × ℝ → ℝ} {v : ℕ → Fin (N + 1) → ℝ}
     (hu : ContDiffOn ℝ 2 u (Icc 0 ℓ ×ˢ Icc 0 T))
     (hpde : ∀ x ∈ Icc 0 ℓ, ∀ t ∈ Icc 0 T,

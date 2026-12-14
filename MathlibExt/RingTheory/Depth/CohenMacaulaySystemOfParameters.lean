@@ -922,15 +922,23 @@ end SystemOfParameters
 
 end IsLocalRing.SystemOfParameters
 
-/-- In a Cohen–Macaulay Noetherian local ring `R` of dimension `d`, every system of parameters
-`x₁, …, x_d` (elements of the maximal ideal with `dim R ⧸ (x₁, …, x_d) = 0`) is an
-`R`-regular sequence. -/
+/-- In a Cohen–Macaulay Noetherian local ring `R` of dimension `d`, a list of length `d`
+whose generated ideal has a quotient of Krull dimension zero is an `R`-regular sequence.
+The dimension condition forces the list to lie in the maximal ideal, so it is a system of
+parameters. -/
 theorem IsLocalRing.isRegular_of_systemOfParameters
     {R : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (hCM : (IsLocalRing.depth (ModuleCat.of R R) : WithBot ℕ∞) = ringKrullDim R)
     {d : ℕ} (hdim : ringKrullDim R = d)
-    (xs : List R) (hlen : xs.length = d) (hmem : ∀ y ∈ xs, y ∈ maximalIdeal R)
+    (xs : List R) (hlen : xs.length = d)
     (hsop : ringKrullDim (R ⧸ Ideal.ofList xs) = 0) :
     RingTheory.Sequence.IsRegular R xs := by
+  have hnontrivial : Nontrivial (R ⧸ Ideal.ofList xs) :=
+    zero_le_ringKrullDim_iff_nontrivial.mp (le_of_eq hsop.symm)
+  have hproper : Ideal.ofList xs ≠ ⊤ := Ideal.Quotient.nontrivial_iff.mp hnontrivial
+  have hmem : ∀ y ∈ xs, y ∈ maximalIdeal R := by
+    intro y hy
+    have hy' : y ∈ Ideal.ofList xs := Ideal.subset_span (show y ∈ {r : R | r ∈ xs} from hy)
+    exact IsLocalRing.le_maximalIdeal hproper hy'
   rw [SystemOfParameters.depth_eq_weakDepth] at hCM
   exact SystemOfParameters.isRegular_of_sop_aux d R hCM hdim xs hlen hmem hsop

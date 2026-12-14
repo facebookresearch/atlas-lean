@@ -39,18 +39,14 @@ theorem heatSolution_semigroup_of_exp_growth {f : ℝ → ℝ} (hf : Continuous 
     {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (x : ℝ) :
     heatSolution (heatSolution f s) t x = heatSolution f (s + t) x := by
   have hcont := heatSolution_continuous_of_exp_growth hf hg
-  have hfs : Continuous (heatSolution f s) :=
-    hcont.comp (continuous_const.prodMk continuous_id)
   have hstrip := heatSolution_hasExpGrowthOnStrip hf hg (ν := 1) (by norm_num) (s + t)
   simp only [one_mul] at hstrip
   obtain ⟨M, c, hM, hc, hb⟩ := hstrip
-  have hgs : HasExpGrowth (heatSolution f s) :=
-    ⟨M, c, hM, hc, hb s ⟨hs, le_add_of_nonneg_right ht⟩⟩
   have hshift : HeatWholeLine.HasExpGrowthOnStrip (fun r y => heatSolution f (s + r) y) t :=
     ⟨M, c, hM, hc,fun r hr => hb (s + r) ⟨add_nonneg hs hr.1, add_le_add le_rfl hr.2⟩⟩
   have he := eq_heatSolution_of_exp_growth (u := fun r y => heatSolution f (s + r) y)
     (ut := fun r y => deriv (deriv (heatSolution f (s + r))) y)
-    (ν := 1) (T := t) (by norm_num) hfs hgs
+    (f := heatSolution f s) (ν := 1) (T := t) (by norm_num)
     (hcont.comp ((continuous_const.add continuous_fst).prodMk continuous_snd)).continuousOn
     (fun r hr y => ?_) (fun r hr y => ?_)
     (fun r hr y => by simp only [iteratedDeriv_succ, iteratedDeriv_zero, one_mul])

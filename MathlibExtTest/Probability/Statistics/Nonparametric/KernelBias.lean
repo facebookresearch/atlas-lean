@@ -54,14 +54,6 @@ example : Tendsto (fun h : ℝ => ∫ u : ℝ, (if |u| ≤ (1 : ℝ) then (1 / 2
       rw [ite_eq_left h, Set.indicator_of_mem hmem (fun _ => (1/2:ℝ))]
     · have hmem : u ∉ Set.Icc (-1:ℝ) 1 := by simpa [Set.mem_Icc, abs_le] using h
       rw [ite_eq_right h, Set.indicator_of_notMem hmem (fun _ => (1/2:ℝ))]
-  have hK_int : Integrable (fun u : ℝ => if |u| ≤ (1:ℝ) then (1/2:ℝ) else 0) := by
-    rw [hK0]
-    have hIcc : MeasurableSet (Set.Icc (-1:ℝ) 1) := measurableSet_Icc
-    rw [integrable_indicator_iff hIcc]
-    have hfin : volume (Set.Icc (-1:ℝ) 1) ≠ ∞ := by
-      rw [Real.volume_Icc]
-      exact ENNReal.ofReal_ne_top
-    exact integrableOn_const hfin (by simp)
   have hK_one : (∫ u : ℝ, (if |u| ≤ (1:ℝ) then (1/2:ℝ) else 0)) = 1 := by
     rw [hK0, integral_indicator measurableSet_Icc, setIntegral_const]
     have hvol : volume.real (Set.Icc (-1:ℝ) 1) = 2 := by
@@ -87,7 +79,7 @@ example : Tendsto (fun h : ℝ => ∫ u : ℝ, (if |u| ≤ (1 : ℝ) then (1 / 2
     (K := fun u : ℝ => if |u| ≤ (1:ℝ) then (1/2:ℝ) else 0)
     (f := fun x : ℝ => if (0:ℝ) ≤ x ∧ x ≤ 1 then (1:ℝ) else 0)
     (t := (1/2:ℝ)) (B := (1:ℝ))
-    hf_meas hf_nonneg hf_le hK_int hK_one hcont
+    hf_meas hf_nonneg hf_le hK_one hcont
   rw [hft] at main
   exact main
 
@@ -211,9 +203,6 @@ example : Tendsto (fun h : ℝ => ∫ u : ℝ, ((Real.sqrt (2 * Real.pi))⁻¹
   have hft : (if (0:ℝ) ≤ (1/2:ℝ) ∧ (1/2:ℝ) ≤ 1 then (1:ℝ) else 0) = 1 := by
     have hc : (0:ℝ) ≤ 1/2 ∧ (1/2:ℝ) ≤ 1 := by norm_num
     exact ite_eq_left hc
-  have hK_int : Integrable (fun u : ℝ => (Real.sqrt (2 * Real.pi))⁻¹
-      * Real.exp ((-(1/2):ℝ) * u ^ 2)) :=
-    (integrable_exp_neg_mul_sq (by norm_num : (0:ℝ) < 1/2)).const_mul _
   have hK_one : (∫ u : ℝ, (Real.sqrt (2 * Real.pi))⁻¹
       * Real.exp ((-(1/2):ℝ) * u ^ 2)) = 1 := by
     rw [integral_const_mul, integral_gaussian (1/2 : ℝ)]
@@ -225,6 +214,6 @@ example : Tendsto (fun h : ℝ => ∫ u : ℝ, ((Real.sqrt (2 * Real.pi))⁻¹
     (K := fun u : ℝ => (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp ((-(1/2):ℝ) * u ^ 2))
     (f := fun x : ℝ => if (0:ℝ) ≤ x ∧ x ≤ 1 then (1:ℝ) else 0)
     (t := (1/2:ℝ)) (B := (1:ℝ))
-    hf_meas hf_nonneg hf_le hK_int hK_one hcont
+    hf_meas hf_nonneg hf_le hK_one hcont
   rw [hft] at hmain
   exact hmain

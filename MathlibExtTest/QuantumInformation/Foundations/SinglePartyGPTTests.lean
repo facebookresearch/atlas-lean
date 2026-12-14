@@ -51,10 +51,6 @@ private lemma orthant_closed : IsClosed (orthant : Set Plane) := by
   rw [h]
   exact isClosed_iInter fun i => isClosed_le continuous_const (EuclideanSpace.proj i).continuous
 
-private lemma orthant_zero : orthant.Pointed := by
-  change ∀ i : Fin 2, (0 : ℝ) ≤ 0
-  simp
-
 private lemma orthant_salient : orthant.Salient := by
   intro x hx hx0 hy
   apply hx0
@@ -125,9 +121,8 @@ private lemma bitGPT : IsSinglePartyGPT (d := 1) unit orthant orthant states eff
     (span_eq_top_of_axes first_state.1 second_state.1)
   have hstates : states = {x | x ∈ orthant ∧ ⟪unit, x⟫ = 1} := by simp [states, inner_unit]
   rw [hstates, effects]
-  refine isSinglePartyGPT_of_cones orthant_zero orthant_closed orthant_salient hg
-    orthant_zero orthant_closed orthant_salient hg (fun e he x hx => pairing_nonneg e x he hx)
-    unit_interior
+  refine isSinglePartyGPT_of_cones orthant_closed orthant_salient hg
+    orthant_closed orthant_salient hg (fun e he x hx => pairing_nonneg e x he hx) unit_interior
 
 example : Module.finrank ℝ (affineSpan ℝ states).direction = 1 := bitGPT.finrank_direction
 
@@ -267,9 +262,6 @@ private lemma intervalEffectCone_reproducing : intervalEffectCone.IsReproducing 
 
 private lemma intervalGPT : IsSinglePartyGPT (d := 1) unit orthant intervalEffectCone states
     intervalEffects := by
-  have hzero : intervalEffectCone.Pointed := by
-    change (0 : ℝ) ≤ 0 ∧ (0 : ℝ) ≤ 2 * 0
-    norm_num
   have hclosed : IsClosed (intervalEffectCone : Set Plane) := by
     change IsClosed ({e : Plane | 0 ≤ e 0} ∩ {e : Plane | e 0 ≤ 2 * e 1})
     exact (isClosed_le continuous_const (EuclideanSpace.proj 0).continuous).inter
@@ -297,8 +289,8 @@ private lemma intervalGPT : IsSinglePartyGPT (d := 1) unit orthant intervalEffec
     (span_eq_top_of_axes first_state.1 second_state.1)
   have hstates : states = {x | x ∈ orthant ∧ ⟪unit, x⟫ = 1} := by simp [states, inner_unit]
   rw [hstates, intervalEffects]
-  refine isSinglePartyGPT_of_cones orthant_zero orthant_closed orthant_salient hg hzero hclosed
-    hsalient intervalEffectCone_reproducing ?_ hint
+  refine isSinglePartyGPT_of_cones orthant_closed orthant_salient hg hclosed hsalient
+    intervalEffectCone_reproducing ?_ hint
   · intro e he x hx
     have he' : 0 ≤ e 0 ∧ e 0 ≤ 2 * e 1 := he
     rw [inner_plane]
