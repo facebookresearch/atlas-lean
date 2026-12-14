@@ -1,12 +1,16 @@
-# The gamma function as a limit of Gauss products
+# Euler's limit for the gamma function
 
-Let $\Gamma$ be the gamma function on $\mathbb{C}$, taken to be $0$ at its poles $0,-1,-2,\dots$. For every complex $s$ that is not a pole,
+Let $\Gamma$ be the gamma function on $\mathbb{C}$, taken to be $0$ at its poles $0,-1,-2,\dots$. For a complex number $s$ and a natural number $n$ put
 
-$$\Gamma(s)=\lim_{n\to\infty}\frac{n!\,n^{s}}{s(s+1)\cdots(s+n)},$$
+$$G_n(s)=\frac{n^{s}\,n!}{\prod_{j=0}^{n}(s+j)},$$
 
-the limit being taken along the positive integers, with $n^{s}=\exp(s\log n)$ for the real logarithm of $n$.
+with $n^{s}$ the principal complex power, so $0^{s}=0$ unless $s=0$, and with the quotient read as $0$ whenever the product in the denominator vanishes. Then for **every** complex $s$, including the poles,
+
+$$G_n(s)\longrightarrow\Gamma(s)\qquad(n\to\infty).$$
+
+At $s=-m$ with $m$ a natural number the factor $s+m$ makes the denominator vanish for every $n\ge m$, so $G_n(s)$ is eventually $0$ there, which is also the value of $\Gamma$ at that pole; the statement therefore needs no hypothesis on $s$.
 
 ## Sources
 
 - F. W. J. Olver et al. (eds.), *NIST Digital Library of Mathematical Functions*, Version 1.2.8 of 2026-09-15,
-  <https://dlmf.nist.gov/5.8>, equation 5.8.1, Euler's limit for $\Gamma$.
+  <https://dlmf.nist.gov/5.8>, equation 5.8.1, Euler's limit for $\Gamma$, there stated for $s$ away from the poles.

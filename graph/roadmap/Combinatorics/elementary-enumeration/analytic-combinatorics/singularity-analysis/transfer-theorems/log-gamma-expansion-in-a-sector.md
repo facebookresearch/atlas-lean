@@ -22,7 +22,7 @@ The branch matters. For the principal logarithm of $\Gamma$ the statement is fal
 
 A complete breakdown states three further steps, each on its own page.
 
-- The logarithm of $\Gamma$ through [Euler's limit of Gauss products](../../../../../Analysis/special-functions/gamma-function/gamma-gauss-product-limit.md), with the branch tracked along the limit so that the result is the branch fixed above rather than a principal value.
+- The logarithm of $\Gamma$ through [Euler's limit for the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-gauss-product-limit.md), with the branch tracked along the limit so that the result is the branch fixed above rather than a principal value.
 - Euler–Maclaurin summation applied to the complex-valued $t\mapsto\operatorname{Log}(z+t)$ on $t\ge0$, with the remainder bounded uniformly on the closed sector using $|z+t|\ge\sin(\delta/2)(|z|+t)$.
 - The constant $\tfrac12\log(2\pi)$, fixed on the positive real ray, where [the Stirling sequence tends to $\sqrt\pi$](../../../../../Analysis/special-functions/gamma-function/stirling-sequence-limit-sqrt-pi.md).
 

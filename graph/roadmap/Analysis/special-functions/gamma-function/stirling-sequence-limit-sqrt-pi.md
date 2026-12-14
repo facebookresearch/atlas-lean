@@ -1,10 +1,14 @@
 # The Stirling sequence tends to the square root of pi
 
-For a positive integer $n$ put
+For a natural number $n$ put
 
-$$s_n=\frac{n!}{\sqrt{n}\,(n/e)^{n}}.$$
+$$s_n=\frac{n!}{\sqrt{2n}\,(n/e)^{n}},$$
 
-Then $s_n\to\sqrt{\pi}$ as $n\to\infty$, equivalently $n!\sim\sqrt{2\pi n}\,(n/e)^{n}$.
+the square root being the real one, so $s_0=0$ because $\sqrt0=0$ and a quotient by $0$ is read as $0$. Then
+
+$$s_n\longrightarrow\sqrt{\pi}\qquad(n\to\infty),$$
+
+which is Stirling's formula in the equivalent form $n!\sim\sqrt{2\pi n}\,(n/e)^{n}$.
 
 ## Sources
 
