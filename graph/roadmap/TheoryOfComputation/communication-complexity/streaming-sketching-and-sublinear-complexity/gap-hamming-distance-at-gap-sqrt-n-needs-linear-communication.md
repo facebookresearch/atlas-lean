@@ -1,4 +1,4 @@
-# Gap-Hamming distance at gap √n needs linear randomized communication
+# Gap-Hamming Distance at gap √n needs linear randomized communication
 
 Telling pairs of sign vectors with inner product at most $-\sqrt n$ from those with inner product at least $\sqrt n$ needs $\Omega(n)$ bits of randomized communication.
 

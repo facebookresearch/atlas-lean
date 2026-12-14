@@ -1,4 +1,4 @@
-# Large rectangles are corrupted for gap orthogonality
+# Rectangles of almost orthogonal pairs are exponentially small
 
 A product set of sign vectors in which almost every pair is nearly orthogonal has exponentially small density.
 
