@@ -1,6 +1,6 @@
 # Bellman closure of linear Q-functions forces linear transitions
 
-If the class of linear action-value functions is mapped into itself by the Bellman operator of every policy, and each state has two actions with different features, then on a finite state space the transition kernel is linear in the features. Linear realizability of the optimal action values alone does not give this, while the closure hypothesis implies it.
+If the class of [linear action-value functions](../linear-qclass.md) is mapped into itself by the Bellman operator of every policy, and each state has two actions with different features, then on a finite state space the transition kernel is linear in the features. Linear realizability of the optimal action values alone does not give this, while the closure hypothesis implies it.
 
 **Statement.** Let $\mathcal{S}$ be a finite set of states (with a σ-algebra in which singletons are measurable), $\mathcal{A}$ a set of actions and $d \in \mathbb{N}$, and fix, as at one step of an episodic MDP, a reward $r : \mathcal{S}\times\mathcal{A} \to \mathbb{R}$, a transition kernel $\mathbb{P}$ assigning to each pair $(x, a)$ a probability mass function $\mathbb{P}(\cdot \mid x, a)$ on $\mathcal{S}$, and a feature map $\phi : \mathcal{S} \times \mathcal{A} \to \mathbb{R}^d$. Let $\mathcal{Q} = \{ (x,a) \mapsto \phi(x,a)^{\mathsf T} w : w \in \mathbb{R}^d \}$. For a policy $\pi : \mathcal{S} \to \mathcal{A}$ and $Q : \mathcal{S} \times \mathcal{A} \to \mathbb{R}$ let
 
