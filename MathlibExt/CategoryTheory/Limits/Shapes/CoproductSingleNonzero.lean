@@ -52,7 +52,7 @@ def coproductIsoOfSingleNonzero (i₀ : I) (hF : ∀ i, i ≠ i₀ → IsZero (F
     intro i
     by_cases hi : i = i₀
     · subst i
-      simp only [p, Category.assoc, Sigma.ι_desc, dif_pos rfl,
+      simp only [p, Category.assoc, Sigma.ι_desc, Sigma.ι_comp_desc_assoc, dif_pos rfl,
         eqToHom_refl, Category.id_comp, Category.comp_id]
     · exact (hF i hi).eq_of_src _ _
   · simp only [p, Sigma.ι_desc, dif_pos rfl, eqToHom_refl]

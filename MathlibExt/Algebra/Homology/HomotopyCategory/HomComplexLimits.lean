@@ -10,6 +10,7 @@ module
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.CategoryTheory.Limits.Preserves.Limits
+public import Mathlib.CategoryTheory.Whiskering
 public import Mathlib.Algebra.Category.Grp.Limits
 
 /-!
@@ -58,7 +59,10 @@ followed by the original degreewise map. -/
 theorem mapRight_f_v {X Y : CochainComplex C ℤ} (f : X ⟶ Y)
     (n : ℤ) (z : Cochain A X n) (p q : ℤ) (hpq : p + n = q) :
     ((mapRight A f).f n z).v p q hpq = z.v p q hpq ≫ f.f q := by
-  simp only [mapRight, Cochain.comp_zero_cochain_v, Cochain.ofHom_v]
+  change (z.comp (Cochain.ofHom f) (add_zero n)).v p q hpq =
+    z.v p q hpq ≫ f.f q
+  simpa only [Cochain.ofHom_v] using
+    (Cochain.comp_zero_cochain_v z (Cochain.ofHom f) p q hpq)
 
 /-- The native Hom complexes and their postcomposition maps form a functor. -/
 def functorRight : CochainComplex C ℤ ⥤ CochainComplex AddCommGrpCat.{v} ℤ where
@@ -94,7 +98,9 @@ instance : (functorRight A).Additive where
     intro z
     change z.comp (Cochain.ofHom (f + g)) (add_zero n) =
       z.comp (Cochain.ofHom f) (add_zero n) + z.comp (Cochain.ofHom g) (add_zero n)
-    rw [Cochain.ofHom_add, Cochain.comp_add]
+    simpa only [Cochain.ofHom_add] using
+      (Cochain.comp_add (show Cochain A X n from z)
+        (Cochain.ofHom f) (Cochain.ofHom g) (add_zero n))
 
 section Limits
 
@@ -115,8 +121,9 @@ private def tripletCone (n : ℤ)
         have h := Cochain.congr_v (ConcreteCategory.congr_hom (s.w f) x) t.p t.q t.hpq
         change ((mapRight A (T.map f)).f n ((s.π.app i).hom x)).v t.p t.q t.hpq =
           ((s.π.app j).hom x).v t.p t.q t.hpq at h
-        rw [mapRight_f_v] at h
-        exact h.symm }
+        exact h.symm.trans
+          (mapRight_f_v A (T.map f) n
+            (show Cochain A (T.obj i) n from (s.π.app i).hom x) t.p t.q t.hpq) }
 
 private def liftCochain (n : ℤ)
     (s : Cone ((T ⋙ functorRight A) ⋙ HomologicalComplex.eval AddCommGrpCat.{v} (.up ℤ) n))
@@ -141,7 +148,13 @@ private theorem liftCochain_zero (n : ℤ)
   intro j
   change (liftCochain A T n s 0).v p q hpq ≫ (limit.π T j).f q =
     (0 : Cochain A (limit T) n).v p q hpq ≫ (limit.π T j).f q
-  simp only [liftCochain_v_π, map_zero, Cochain.zero_v, zero_comp]
+  rw [liftCochain_v_π]
+  have hz : (s.π.app j).hom (0 : s.pt) = (0 : Cochain A (T.obj j) n) :=
+    (s.π.app j).hom.map_zero
+  rw [hz]
+  change (0 : A.X p ⟶ (T.obj j).X q) =
+    (0 : A.X p ⟶ (limit T).X q) ≫ (limit.π T j).f q
+  exact (Category.zero_comp _).symm
 
 private theorem liftCochain_add (n : ℤ)
     (s : Cone ((T ⋙ functorRight A) ⋙ HomologicalComplex.eval AddCommGrpCat.{v} (.up ℤ) n))
@@ -153,7 +166,14 @@ private theorem liftCochain_add (n : ℤ)
   intro j
   change (liftCochain A T n s (x + y)).v p q hpq ≫ (limit.π T j).f q =
     (liftCochain A T n s x + liftCochain A T n s y).v p q hpq ≫ (limit.π T j).f q
-  simp only [Cochain.add_v, Preadditive.add_comp, liftCochain_v_π, map_add]
+  rw [Cochain.add_v, Preadditive.add_comp,
+    liftCochain_v_π, liftCochain_v_π, liftCochain_v_π]
+  have ha : (s.π.app j).hom (x + y) =
+      (show Cochain A (T.obj j) n from (s.π.app j).hom x) +
+        (show Cochain A (T.obj j) n from (s.π.app j).hom y) :=
+    (s.π.app j).hom.map_add x y
+  rw [ha]
+  rfl
 
 private def liftDegree (n : ℤ)
     (s : Cone ((T ⋙ functorRight A) ⋙ HomologicalComplex.eval AddCommGrpCat.{v} (.up ℤ) n)) :
@@ -234,7 +254,7 @@ theorem limitIso_inv_π (j : J) :
 @[reassoc]
 theorem limitIso_naturality {T U : J ⥤ CochainComplex C ℤ} (η : T ⟶ U) :
     mapRight A (limMap η) ≫ (limitIso A U).hom =
-      (limitIso A T).hom ≫ limMap (whiskerRight η (functorRight A)) := by
+      (limitIso A T).hom ≫ limMap (Functor.whiskerRight η (functorRight A)) := by
   apply limit.hom_ext
   intro j
   simp only [Category.assoc, limitIso_hom_π, limMap_π, limitIso_hom_π_assoc]
@@ -259,7 +279,10 @@ theorem gradedSection_v {X Y : CochainComplex C ℤ}
     (s : ∀ q : ℤ, Y.X q ⟶ X.X q) (n : ℤ) (z : Cochain A Y n)
     (p q : ℤ) (hpq : p + n = q) :
     ((gradedSection A s n).hom z).v p q hpq = z.v p q hpq ≫ s q := by
-  simp only [gradedSection, Cochain.comp_zero_cochain_v, Cochain.ofHoms_v]
+  change (z.comp (Cochain.ofHoms s) (add_zero n)).v p q hpq =
+    z.v p q hpq ≫ s q
+  simpa only [Cochain.ofHoms_v] using
+    (Cochain.comp_zero_cochain_v z (Cochain.ofHoms s) p q hpq)
 
 /-- The original degreewise section identity gives the actual degreewise
 section identity on the Hom-complex map. -/

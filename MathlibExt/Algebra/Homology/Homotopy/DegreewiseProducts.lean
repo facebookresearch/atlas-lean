@@ -40,13 +40,16 @@ noncomputable def ofDegreewiseProduct
     (hp : ∀ j, IsLimit ((HomologicalComplex.eval C c j).mapCone p))
     {K : HomologicalComplex C c} {f g : K ⟶ p.pt}
     (h : ∀ a, Homotopy (f ≫ p.proj a) (g ≫ p.proj a)) : Homotopy f g := by
+  let q (i j : ι) : Cone (Discrete.functor L ⋙ HomologicalComplex.eval C c j) :=
+    { pt := K.X i
+      π := Discrete.natTrans (fun a => (h a.as).hom i j) }
   let v : ∀ i j, K.X i ⟶ p.pt.X j :=
-    fun i j => (hp j).lift (componentCone L p h i j)
+    fun i j => (hp j).lift (q i j)
   have hv (a : α) (i j : ι) :
       v i j ≫ (p.proj a).f j = (h a).hom i j := by
-    change (hp j).lift (componentCone L p h i j) ≫
+    change (hp j).lift (q i j) ≫
         ((HomologicalComplex.eval C c j).mapCone p).π.app (Discrete.mk a) =
-      (componentCone L p h i j).π.app (Discrete.mk a)
+      (q i j).π.app (Discrete.mk a)
     exact (hp j).fac _ _
   refine
     { hom := v

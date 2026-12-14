@@ -102,8 +102,21 @@ theorem mapDerivedCategoryHomologyIso_hom_app_Q (K : CochainComplex C ℤ) (n : 
           ((F.mapHomologicalComplex (.up ℤ)).obj K) ≫
         ((K.sc n).mapHomologyIso F).hom ≫
         F.map ((DerivedCategory.homologyFunctorFactors C n).inv.app K) := by
-  letI := exactDerivedHomologyLiftingLeft F n
-  letI := exactDerivedHomologyLiftingRight F n
+  letI : Localization.Lifting DerivedCategory.Q (HomologicalComplex.quasiIso C (.up ℤ))
+      (F.mapHomologicalComplex (.up ℤ) ⋙ HomologicalComplex.homologyFunctor D (.up ℤ) n)
+      (F.mapDerivedCategory ⋙ DerivedCategory.homologyFunctor D n) :=
+    ⟨(associator DerivedCategory.Q F.mapDerivedCategory
+        (DerivedCategory.homologyFunctor D n)).symm ≪≫
+      isoWhiskerRight F.mapDerivedCategoryFactors (DerivedCategory.homologyFunctor D n) ≪≫
+      associator (F.mapHomologicalComplex (.up ℤ)) DerivedCategory.Q
+        (DerivedCategory.homologyFunctor D n) ≪≫
+      isoWhiskerLeft (F.mapHomologicalComplex (.up ℤ))
+        (DerivedCategory.homologyFunctorFactors D n)⟩
+  letI : Localization.Lifting DerivedCategory.Q (HomologicalComplex.quasiIso C (.up ℤ))
+      (HomologicalComplex.homologyFunctor C (.up ℤ) n ⋙ F)
+      (DerivedCategory.homologyFunctor C n ⋙ F) :=
+    ⟨(associator DerivedCategory.Q (DerivedCategory.homologyFunctor C n) F).symm ≪≫
+      isoWhiskerRight (DerivedCategory.homologyFunctorFactors C n) F⟩
   change (Localization.liftNatTrans DerivedCategory.Q
     (HomologicalComplex.quasiIso C (.up ℤ))
     (F.mapHomologicalComplex (.up ℤ) ⋙ HomologicalComplex.homologyFunctor D (.up ℤ) n)
@@ -126,8 +139,21 @@ theorem mapDerivedCategoryHomologyIso_inv_app_Q (K : CochainComplex C ℤ) (n : 
           ((F.mapHomologicalComplex (.up ℤ)).obj K) ≫
         (DerivedCategory.homologyFunctor D n).map
           (F.mapDerivedCategoryFactors.inv.app K) := by
-  letI := exactDerivedHomologyLiftingLeft F n
-  letI := exactDerivedHomologyLiftingRight F n
+  letI : Localization.Lifting DerivedCategory.Q (HomologicalComplex.quasiIso C (.up ℤ))
+      (F.mapHomologicalComplex (.up ℤ) ⋙ HomologicalComplex.homologyFunctor D (.up ℤ) n)
+      (F.mapDerivedCategory ⋙ DerivedCategory.homologyFunctor D n) :=
+    ⟨(associator DerivedCategory.Q F.mapDerivedCategory
+        (DerivedCategory.homologyFunctor D n)).symm ≪≫
+      isoWhiskerRight F.mapDerivedCategoryFactors (DerivedCategory.homologyFunctor D n) ≪≫
+      associator (F.mapHomologicalComplex (.up ℤ)) DerivedCategory.Q
+        (DerivedCategory.homologyFunctor D n) ≪≫
+      isoWhiskerLeft (F.mapHomologicalComplex (.up ℤ))
+        (DerivedCategory.homologyFunctorFactors D n)⟩
+  letI : Localization.Lifting DerivedCategory.Q (HomologicalComplex.quasiIso C (.up ℤ))
+      (HomologicalComplex.homologyFunctor C (.up ℤ) n ⋙ F)
+      (DerivedCategory.homologyFunctor C n ⋙ F) :=
+    ⟨(associator DerivedCategory.Q (DerivedCategory.homologyFunctor C n) F).symm ≪≫
+      isoWhiskerRight (DerivedCategory.homologyFunctorFactors C n) F⟩
   change (Localization.liftNatTrans DerivedCategory.Q
     (HomologicalComplex.quasiIso C (.up ℤ))
     (HomologicalComplex.homologyFunctor C (.up ℤ) n ⋙ F)
@@ -151,7 +177,8 @@ theorem mapDerivedCategoryHomologyIso_Q_square (K : CochainComplex C ℤ) (n : �
       (mapDerivedCategoryHomologyIso F n).hom.app (DerivedCategory.Q.obj K) ≫
         F.map ((DerivedCategory.homologyFunctorFactors C n).hom.app K) := by
   simp only [mapDerivedCategoryHomologyIso_hom_app_Q, Category.assoc,
-    ← F.map_comp, Iso.inv_hom_id_app, F.map_id, Category.comp_id]
+    ← F.map_comp, Iso.inv_hom_id_app]
+  rw [Functor.map_id, Category.comp_id]
 
 /-- The inverse comparison commutes with the cochain quotient and homology factorization maps. -/
 @[reassoc]
@@ -164,7 +191,7 @@ theorem mapDerivedCategoryHomologyIso_Q_inv_square (K : CochainComplex C ℤ) (n
       F.map ((DerivedCategory.homologyFunctorFactors C n).hom.app K) ≫
         ((K.sc n).mapHomologyIso F).inv := by
   simp only [mapDerivedCategoryHomologyIso_inv_app_Q, Category.assoc,
-    ← (DerivedCategory.homologyFunctor D n).map_comp,
+    ← (DerivedCategory.homologyFunctor D n).map_comp_assoc,
     Iso.inv_hom_id_app, Functor.map_id, Category.id_comp, Category.comp_id]
 
 /-- The constructed comparison commutes with actual morphisms in the
@@ -214,7 +241,8 @@ theorem derivedCohomologyCoefficientMap_Q_square (K : CochainComplex C ℤ) (n :
             ((F.mapHomologicalComplex (.up ℤ)).obj K)) := by
   simp only [derivedCohomologyCoefficientMap_app, Category.assoc]
   rw [← ΓD.map_comp, mapDerivedCategoryHomologyIso_Q_inv_square, ΓD.map_comp]
-  simpa only [Category.assoc] using
+  simpa only [Category.assoc, Functor.comp_map, Functor.comp_obj,
+    HomologicalComplex.homologyFunctor_obj] using
     congrArg (fun k => k ≫ ΓD.map (((K.sc n).mapHomologyIso F).inv))
       (τ.naturality ((DerivedCategory.homologyFunctorFactors C n).hom.app K))
 

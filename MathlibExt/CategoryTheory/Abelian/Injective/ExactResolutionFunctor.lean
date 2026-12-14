@@ -104,6 +104,8 @@ end ExactInjectiveResolutionFunctor
 
 namespace ExactInjectiveSequence
 
+set_option backward.isDefEq.respectTransparency false
+
 variable {C} (D : ExactInjectiveSequence C)
 
 /-- The original graph/quotient composite vanishes after every postcomposition. -/
@@ -128,7 +130,7 @@ instance S_preservesFiniteColimits : PreservesFiniteColimits D.S :=
 /-- Finite iterates of the actual exact successor functor. -/
 def iterate : ℕ → (C ⥤ C)
   | 0 => 𝟭 C
-  | p + 1 => D.iterate p ⋙ D.S
+  | p + 1 => iterate p ⋙ D.S
 
 /-- The actual p-th successor object. -/
 abbrev iterateObj (X : C) (p : ℕ) : C := (D.iterate p).obj X
@@ -143,11 +145,22 @@ instance iterate_additive (p : ℕ) : (D.iterate p).Additive := by
 
 instance iterate_preservesHomology (p : ℕ) : (D.iterate p).PreservesHomology := by
   induction p with
-  | zero => dsimp only [iterate]; infer_instance
+  | zero =>
+    dsimp only [iterate]
+    exact ((Functor.exact_tfae (𝟭 C)).out 4 3).mp
+      (show PreservesFiniteLimits (𝟭 C) ∧ PreservesFiniteColimits (𝟭 C) from
+        ⟨inferInstance, inferInstance⟩)
   | succ p ih =>
     letI := ih
+    letI : PreservesFiniteLimits (D.iterate p) :=
+      Functor.preservesFiniteLimits_of_preservesHomology _
+    letI : PreservesFiniteColimits (D.iterate p) :=
+      Functor.preservesFiniteColimits_of_preservesHomology _
     dsimp only [iterate]
-    infer_instance
+    exact ((Functor.exact_tfae (D.iterate p ⋙ D.S)).out 4 3).mp
+      (show PreservesFiniteLimits (D.iterate p ⋙ D.S) ∧
+          PreservesFiniteColimits (D.iterate p ⋙ D.S) from
+        ⟨inferInstance, inferInstance⟩)
 
 instance iterate_preservesFiniteLimits (p : ℕ) : PreservesFiniteLimits (D.iterate p) :=
   Functor.preservesFiniteLimits_of_preservesHomology _
@@ -161,15 +174,19 @@ abbrev termFunctor (p : ℕ) : C ⥤ C := D.iterate p ⋙ D.I
 /-- The original nonnegative complex I(S^p X), with quotient-then-unit differential. -/
 def resolutionComplex (X : C) : CochainComplex C ℕ :=
   CochainComplex.of (fun p => D.I.obj (D.iterateObj X p))
-    (fun p => D.π.app (D.iterateObj X p) ≫ D.η.app (D.iterateObj X (p + 1)))
-    (fun p => by rw [Category.assoc, D.η_π_assoc, comp_zero])
+    (fun p => by
+      change D.I.obj (D.iterateObj X p) ⟶ D.I.obj (D.S.obj (D.iterateObj X p))
+      exact D.π.app (D.iterateObj X p) ≫ D.η.app (D.S.obj (D.iterateObj X p)))
+    (fun p => by
+      dsimp only [iterateObj, iterate, Functor.comp_obj]
+      rw [Category.assoc, D.η_π_assoc, zero_comp, comp_zero])
 
 /-- Its actual adjacent differential retains both structural maps. -/
 @[simp]
 theorem resolutionComplex_d (X : C) (p : ℕ) :
     (D.resolutionComplex X).d p (p + 1) =
       D.π.app (D.iterateObj X p) ≫ D.η.app (D.iterateObj X (p + 1)) := by
-  simp only [resolutionComplex, CochainComplex.of_d]
+  simp only [resolutionComplex, CochainComplex.of_d, iterateObj, iterate, Functor.comp_obj]
 
 /-- The structural sequence gives a strict functor on the original category. -/
 def resolutionFunctor : C ⥤ CochainComplex C ℕ where
@@ -181,8 +198,10 @@ def resolutionFunctor : C ⥤ CochainComplex C ℕ where
           (D.π.app ((D.iterate p).obj Y) ≫ D.η.app (D.S.obj ((D.iterate p).obj Y))) =
         (D.π.app ((D.iterate p).obj X) ≫ D.η.app (D.S.obj ((D.iterate p).obj X))) ≫
           D.I.map (D.S.map ((D.iterate p).map f))
+      have hη := D.η.naturality (D.S.map ((D.iterate p).map f))
+      simp only [Functor.id_map] at hη
       rw [← Category.assoc, D.π.naturality, Category.assoc,
-        D.η.naturality, ← Category.assoc])
+        hη, ← Category.assoc])
   map_id X := by
     ext p
     simp only [Functor.map_id, HomologicalComplex.id_f]
@@ -200,7 +219,7 @@ instance resolutionFunctor_additive : D.resolutionFunctor.Additive where
     ext p
     change (D.termFunctor p).map (f + g) =
       (D.termFunctor p).map f + (D.termFunctor p).map g
-    exact Functor.map_add _ _ _
+    exact Functor.map_add (D.termFunctor p)
 
 /-- Every degree functor preserves the original short exact sequences. -/
 theorem resolutionFunctor_map_shortExact (T : ShortComplex C) (hT : T.ShortExact) :
@@ -208,7 +227,10 @@ theorem resolutionFunctor_map_shortExact (T : ShortComplex C) (hT : T.ShortExact
   apply HomologicalComplex.shortExact_of_degreewise_shortExact
   intro p
   change (T.map (D.termFunctor p)).ShortExact
-  exact hT.map (D.termFunctor p)
+  exact ((Functor.exact_tfae (D.termFunctor p)).out 4 1).mp
+    (show PreservesFiniteLimits (D.termFunctor p) ∧
+        PreservesFiniteColimits (D.termFunctor p) from
+      ⟨inferInstance, inferInstance⟩) T hT
 
 instance resolutionFunctor_preservesHomology : D.resolutionFunctor.PreservesHomology :=
   ((Functor.exact_tfae D.resolutionFunctor).out 1 3).mp
@@ -225,7 +247,7 @@ theorem augmentation_zero (X : C) :
     D.η.app X ≫ (D.resolutionComplex X).d 0 1 = 0 := by
   rw [D.resolutionComplex_d]
   change D.η.app X ≫ (D.π.app X ≫ D.η.app (D.S.obj X)) = 0
-  exact D.η_π_assoc X _
+  simpa only [zero_comp] using D.η_π_assoc X (D.η.app (D.S.obj X))
 
 /-- The native single-complex universal property gives the actual augmentation. -/
 def augmentation (X : C) :
@@ -276,18 +298,22 @@ theorem firstSegment_exact (X : C) :
   have h := exact_after_epi_mono
     (ShortComplex.mk (D.η.app X) (D.π.app X) (D.zero X)) (D.shortExact X).exact
     (𝟙 X) (D.η.app (D.S.obj X))
-  simpa only [D.resolutionComplex_d, Category.id_comp] using h
+  simpa only [resolutionComplex, CochainComplex.of_X, CochainComplex.of_d,
+    iterateObj, iterate, Functor.comp_obj, Functor.id_obj, Category.id_comp] using h
 
 /-- Every positive degree is exact for the actual quotient-then-unit maps. -/
 theorem resolutionComplex_exactAt_succ (X : C) (p : ℕ) :
     (D.resolutionComplex X).ExactAt (p + 1) := by
   rw [HomologicalComplex.exactAt_iff' _ p (p + 1) ((p + 1) + 1) (by simp) (by simp)]
+  haveI : Epi (D.π.app (D.iterateObj X p)) := D.π_epi _
+  haveI : Mono (D.η.app (D.iterateObj X ((p + 1) + 1))) := D.η_mono _
   have h := exact_after_epi_mono
     (ShortComplex.mk (D.η.app (D.iterateObj X (p + 1)))
       (D.π.app (D.iterateObj X (p + 1))) (D.zero _)) (D.shortExact _).exact
     (D.π.app (D.iterateObj X p)) (D.η.app (D.iterateObj X ((p + 1) + 1)))
   simpa only [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor',
-    D.resolutionComplex_d] using h
+    resolutionComplex, CochainComplex.of_X, CochainComplex.of_d,
+    iterateObj, iterate, Functor.comp_obj] using h
 
 /-- The same original augmentation is a quasi-isomorphism in every degree. -/
 theorem augmentation_quasiIso (X : C) : QuasiIso (D.augmentation X) := by
@@ -299,8 +325,10 @@ theorem augmentation_quasiIso (X : C) : QuasiIso (D.augmentation X) := by
     · refine (ShortComplex.exact_and_mono_f_iff_of_iso ?_).mpr
         ⟨D.firstSegment_exact X, D.η_mono X⟩
       exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
-        (by simp only [D.augmentation_f_zero, Category.id_comp, Category.comp_id])
-        (by simp only [Category.id_comp, Category.comp_id])
+        (by simp only [HomologicalComplex.shortComplexFunctor', Iso.refl_hom,
+          D.augmentation_f_zero, Category.id_comp, Category.comp_id])
+        (by simp only [HomologicalComplex.shortComplexFunctor', Iso.refl_hom,
+          Category.id_comp, Category.comp_id])
     all_goals rfl
   | succ p =>
     rw [quasiIsoAt_iff_exactAt]
