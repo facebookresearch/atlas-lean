@@ -533,8 +533,12 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
         taken = run["taken_by_day"]
         complete = [d for d in sorted(taken) if d < result["generated_at"][:10]]
         phases = run.get("phases") or {}
-        runway_html = (f'<div class="prose"><p>The site\'s <code>tasks.json</code> (from <code>main</code> at '
-                       f'{esc(run.get("tasks_commit_date") or "?")}) lists <b>{run["ready_tasks"]:,} ready tasks</b>: '
+        commit = run.get("tasks_commit")
+        source = (f'The task snapshot <code>work/tasks.jsonl</code> (from <code>main</code> at '
+                  f'<code>{esc(commit[:12])}</code>, {esc(run.get("tasks_commit_date") or "?")})' if commit else
+                  f'The published <code>tasks.json</code> (from <code>main</code> at '
+                  f'{esc(run.get("tasks_commit_date") or "?")})')
+        runway_html = (f'<div class="prose"><p>{source} lists <b>{run["ready_tasks"]:,} ready tasks</b>: '
                        f'{phases.get("statement", 0):,} statements to write and {phases.get("proof", 0):,} proofs, '
                        f'with {run["nodes_to_expand"]:,} nodes of the graph still to expand. Over the last seven '
                        f'complete days, merged pull requests took <b>{rate_text(run["taken_per_day_7d"])} tasks a day</b> on '

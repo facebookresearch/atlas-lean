@@ -32,4 +32,4 @@ and [Schur's lemma, dimension form](finrank-intertwining-map-eq-one-or-zero.md).
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>: Corollary 1.17 (Schur's lemma for algebraically closed fields), p. 9; Definitions 1.9, 1.12 and 1.13, pp. 7–8. Published as Student Mathematical Library 59, American Mathematical Society, 2011; numbering and pages here are those of the arXiv version.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>: Corollary 1.17 (Schur's lemma for algebraically closed fields), p. 9; Definitions 1.9, 1.12 and 1.13, pp. 7–8. Published as Student Mathematical Library 59, American Mathematical Society, 2011; numbering and pages here are those of the arXiv version. (not read; unverified)
