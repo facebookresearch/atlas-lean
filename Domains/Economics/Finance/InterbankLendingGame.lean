@@ -206,17 +206,21 @@ def IsOpenLoopAdmissible (p : LendingGameParameters) {Ω : Type*} [MeasurableSpa
 
 /-- **Open-loop Nash equilibrium.** A profile `α̂` of admissible open-loop controls is a Nash
 equilibrium if the state equation has a solution for `α̂`, and on every solution `X̂` for `α̂`, for
-every bank `i` and every admissible open-loop control `β` of bank `i`, every solution `X'` of the
-state equation for the profile with `α̂ⁱ` replaced by `β` gives `Jⁱ(X̂, α̂ⁱ) ≤ Jⁱ(X', β)`.
+every bank `i` and every admissible open-loop control `β` of bank `i`, the state equation for the
+profile with `α̂ⁱ` replaced by `β` has a solution, and every such solution `X'` gives
+`Jⁱ(X̂, α̂ⁱ) ≤ Jⁱ(X', β)`.
 
 Source: [R. Carmona, J.-P. Fouque and L.-H. Sun, *Mean field games and systemic risk* (§3 and §3.1,
-pp. 917–918)][carmona2015mean]. -/
+pp. 917–918)][carmona2015mean]. Under the usual conditions every admissible deviation has a
+solution; the existence requirement makes this explicit, so that no admissible deviation escapes
+the comparison. -/
 def IsOpenLoopNashEquilibrium (p : LendingGameParameters) {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (W₀ : ℝ≥0 → Ω → ℝ) (W : Fin N → ℝ≥0 → Ω → ℝ)
     (ξ : Fin N → Ω → ℝ) (α : Fin N → ℝ≥0 → Ω → ℝ) : Prop :=
   IsNoise P F W₀ W ξ ∧ (∀ i, IsOpenLoopAdmissible p P W₀ W ξ (α i)) ∧
     (∃ X, IsStateProcess p P F W₀ W ξ α X) ∧
     ∀ X, IsStateProcess p P F W₀ W ξ α X → ∀ i β, IsOpenLoopAdmissible p P W₀ W ξ β →
+      (∃ X', IsStateProcess p P F W₀ W ξ (Function.update α i β) X') ∧
       ∀ X', IsStateProcess p P F W₀ W ξ (Function.update α i β) X' →
         bankExpectedCost p P i X (α i) ≤ bankExpectedCost p P i X' β
 
@@ -233,12 +237,13 @@ def markovFeedbackControl {Ω : Type*} (φ : Fin N → ℝ≥0 → (Fin N → �
 `φ̂ⁱ(t, x)` is a Nash equilibrium in closed loop if the state equation `X = ξ + ∫ (a (X̄ - X) +
 φ̂(u, X_u)) du + noise` has a solution whose controls satisfy `E[∫_0^T |αⁱ_t| dt] < ∞`, and on
 every such solution `X̂`, for every bank `i` and every Borel function `ψ(t, x)`, every solution `X'`
-of the state equation with `φ̂ⁱ` replaced by `ψ` whose controls satisfy the same integrability
-gives `Jⁱ(X̂, φ̂ⁱ(·, X̂)) ≤ Jⁱ(X', ψ(·, X'))`.
+of the state equation with `φ̂ⁱ` replaced by `ψ` whose control for bank `i` satisfies the same
+integrability gives `Jⁱ(X̂, φ̂ⁱ(·, X̂)) ≤ Jⁱ(X', ψ(·, X'))`.
 
 Source: [R. Carmona, J.-P. Fouque and L.-H. Sun, *Mean field games and systemic risk* (§3.2,
 p. 920)][carmona2015mean]. The source leaves the admissible feedback functions unspecified; here a
-deviation counts when its state equation has a solution with integrable controls. -/
+deviation counts when its state equation has a solution whose control for bank `i` is
+integrable. -/
 def IsClosedLoopNashEquilibrium (p : LendingGameParameters) {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (W₀ : ℝ≥0 → Ω → ℝ) (W : Fin N → ℝ≥0 → Ω → ℝ)
     (ξ : Fin N → Ω → ℝ) (φ : Fin N → ℝ≥0 → (Fin N → ℝ) → ℝ) : Prop :=
