@@ -10,11 +10,23 @@ $$\lim_{n \to \infty} \frac{1}{\mu(N_n)} \int_{N_n} |\pi_t(B) - \pi_x(B)|\,d\mu(
 
 ## Proof depends on
 
+- [Quantile representation and exceptional parameters](quantile-representation-and-exceptional-parameters.md)
+- [Quantile lift of a transport plan](quantile-lift-of-a-transport-plan.md)
+- [Regular set from a quantile lift](regular-set-from-a-quantile-lift.md)
+- [Full measure of the regular set](full-measure-of-the-regular-set.md)
+- [Quantile formula for conditional laws](quantile-formula-for-conditional-laws.md)
+- [Regularity at atoms of the first marginal](regularity-at-atoms-of-the-first-marginal.md)
+- [Regularity at non-atoms of the first marginal](regularity-at-non-atoms-of-the-first-marginal.md)
 - [Lebesgue points of kernels on the unit interval](lebesgue-points-of-kernels-on-the-unit-interval.md)
+- The assertion at the start of the proof of Lemma B.2 that validity for one disintegration carries over to every disintegration; its proof is required.
+- The almost-sure non-atomic-fiber identification in property (ii) of that proof; its proof is required.
+- That the family given by equation (B.4) is a disintegration of $\pi$, which the source sets without proof; its proof is required.
 
 ## Expansion
 
-The proof represents $\mu$ as the image of Lebesgue measure under its quantile function $G_\mu$, lifts $\pi$ to a measure $\tilde\pi$ with first marginal $\lambda|_{[0, 1]}$, chooses the disintegration $\pi_x = \tilde\pi_{F_\mu(x)}$ at non-atoms and the average of $\tilde\pi_s$ over $G_\mu^{-1}(\{x\})$ at atoms, and transfers the regular points of the lemma on the unit interval through $G_\mu$. A proof must also establish: that the conclusion for this particular disintegration carries over to every disintegration (they agree only almost everywhere, and the limit involves the value at the point $x$); and the identification $F_\mu(t) = s$ almost surely used in the change of variables (40). Until these are in place, this page is not ready.
+The quantile representation, exceptional parameters, lifted measure, regular set, full-measure assertion, formula (B.4), and the two cases of the source argument are separated into the linked pages above.
+
+Three source claims still require proofs. First, the conclusion for the family (B.4) must transfer to every disintegration: agreement almost everywhere must account both for the integrated conditional laws and for the value at each retained regular point $x$. Second, property (ii) must justify the identification $F_\mu(t)=s$ almost surely on non-atomic fibers with $G_\mu(s)=t$, as used in equation (B.5), including the identification at the chosen regular parameter. Third, the family (B.4) must be shown to be a disintegration of $\pi$, that is, $\int\pi_x\,d\mu(x)=\pi$; at non-atoms this uses the same identification as property (ii). The non-atomic argument depends on the second claim. This page remains not ready until all three have proofs.
 
 ## Sources
 
