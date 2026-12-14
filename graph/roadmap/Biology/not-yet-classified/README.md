@@ -35,6 +35,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Two State Unfolding Model](two-state-unfolding-model/README.md)
 - [Unrooted Cherry Distribution](unrooted-cherry-distribution/README.md)
 - [Vertex Side State Automaton](vertex-side-state-automaton/README.md)
+- [Weekly Bang Bang Vaccination](weekly-bang-bang-vaccination/README.md)
 - [Worm Like Chain](worm-like-chain/README.md)
 - [Finite-horizon moment recursions for reproductive output](finite-horizon-moment-recursions.md)
 - [Moment recursions in a variable environment](variable-environment-moment-recursions.md)
