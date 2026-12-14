@@ -16,12 +16,21 @@ $$\sup_{t \le T} E\,|X^V(t) - Z^V(t)| \le C\, V^{-\beta} = C\, h_V$$
 
 ## Depends on
 
+- [Common-Poisson model for Euler tau-leaping](common-poisson-model-for-euler-tau-leaping.md)
+- [Poisson clock construction of bounded lattice jump paths](../../../Probability/markov-chains/density-dependent-markov-chains/poisson-clock-construction-on-the-lattice.md)
 - [Jump rates of a Poisson time change](../../../Probability/markov-chains/density-dependent-markov-chains/jump-rates-of-a-poisson-time-change.md)
+
+## Proof depends on
+
+- [Integrated reaction intensity is a clock stopping time](integrated-reaction-intensity-is-a-clock-stopping-time.md)
+- [Common-Poisson clock count-difference identity](common-poisson-clock-count-difference-identity.md)
+- The source's Euler within-step integrated increment estimate, using the frozen intensity $A_k^V(Z^V(\eta(s)))$.
+- [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Expansion
 
-1. The model: random time-change representation of $X^V$, the Euler tau-leap process $Z^V$ and their coupling through common Poisson processes, with the classical scaling and the truncation (2.6) of the intensities by the cutoff $\gamma$, which equals $1$ near the deterministic path $x(t)$ and changes the intensities only where the process leaves the scaling regime.
-2. The strong error bound by a Grönwall argument on $E|X^V - Z^V|$, using $E|Z^V(s) - Z^V(\eta(s))| \le C h_V$ (Theorem 3.2).
+1. Prove the count-difference identity for the frozen intensities $A_k^V(Z^V(\eta(s)))$ of the Euler process.
+2. State and prove the Euler within-step integrated increment estimate.
 3. Separate target: the limit of $V^\beta(X^V - Z^V)$, the exact first-order asymptotics of the error (Theorem 3.10), with its hypotheses.
 4. The weak-error expansion (Theorem 4.1), and the comparison with the midpoint method, as separate statements.
 
