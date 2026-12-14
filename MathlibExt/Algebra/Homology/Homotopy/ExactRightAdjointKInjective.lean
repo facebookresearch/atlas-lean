@@ -11,6 +11,7 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Exact left adjoints and K-injective transport
@@ -36,10 +37,11 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   {U : C ⥤ D} {V : D ⥤ C} [U.Additive] [V.Additive]
   (adj : U ⊣ V) [PreservesFiniteLimits U]
 
+include adj in
 /-- An additive right adjoint to an exact left adjoint preserves K-injective
 integer cochain complexes, using the original adjunction unit and counit. -/
 theorem isKInjective_mapCochainComplex (I : CochainComplex D ℤ) [I.IsKInjective] :
-    ((V.mapHomologicalComplex (.up ℤ)).obj I).IsKInjective := by
+    CochainComplex.IsKInjective ((V.mapHomologicalComplex (.up ℤ)).obj I) := by
   letI : U.IsLeftAdjoint := adj.isLeftAdjoint
   letI : PreservesFiniteColimits U := inferInstance
   constructor

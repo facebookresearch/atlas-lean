@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomologicalComplexKernels
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 
 /-!
@@ -50,7 +51,8 @@ private theorem kernelPointLift_ι {X : C} (g : X ⟶ K.cycles i)
 private theorem kernelPointLift_d {X : C} (g : X ⟶ K.cycles i)
     (hg : g ≫ cyclesMap f i = 0) :
     kernelPointLift f i g hg ≫ (kernel f).d i (c.next i) = 0 := by
-  letI : Mono ((kernel.ι f).f (c.next i)) := (evalKernelIsKernel f (c.next i)).mono
+  letI : Mono ((kernel.ι f).f (c.next i)) :=
+    Fork.IsLimit.mono (evalKernelIsKernel f (c.next i))
   apply (cancel_mono ((kernel.ι f).f (c.next i))).mp
   rw [Category.assoc, ← (kernel.ι f).comm i (c.next i), ← Category.assoc,
     kernelPointLift_ι, Category.assoc, K.iCycles_d, comp_zero, zero_comp]
@@ -78,7 +80,8 @@ def cyclesKernelIsKernel :
     (fun g hg => kernelCyclesLift f i g hg)
     (fun g hg => kernelCyclesLift_comp f i g hg) ?_
   intro X g hg m hm
-  letI : Mono ((kernel.ι f).f i) := (evalKernelIsKernel f i).mono
+  letI : Mono ((kernel.ι f).f i) :=
+    Fork.IsLimit.mono (evalKernelIsKernel f i)
   apply (cancel_mono ((kernel f).iCycles i)).mp
   apply (cancel_mono ((kernel.ι f).f i)).mp
   calc
