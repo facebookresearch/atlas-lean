@@ -25,7 +25,8 @@ the anomers produced by ring closure and the ketoses are outside this model.
 
 ## Main results
 
-* `card_stereoisomer`: an open-chain aldose with `n` carbons has `2 ^ (n - 2)` stereoisomers.
+* `card_stereoisomer`: there are `2 ^ (n - 2)` assignments of configurations to the `n - 2`
+  centres, the stereoisomers of an open-chain aldose with `n ≥ 3` carbons.
 * `isD_enantiomer_iff`: the enantiomer of a stereoisomer is a D sugar exactly when the
   stereoisomer is not.
 * `aldose_stereoisomer_table`: for three to six carbons, the numbers of chirality centres,
@@ -41,7 +42,9 @@ the anomers produced by ring closure and the ketoses are outside this model.
 
 namespace Domains.Biology.Biochemistry.AldoseStereoisomers
 
-/-- The configuration of a chirality centre in the Cahn–Ingold–Prelog convention. -/
+/-- The configuration of a chirality centre in the Cahn–Ingold–Prelog convention, `R` or `S`.
+
+Source: [J. McMurry, *Organic Chemistry* (§25.3)][mcmurry2023organic]. -/
 inductive Configuration
   | R
   | S
@@ -51,14 +54,21 @@ instance : Fintype Configuration where
   elems := {.R, .S}
   complete x := by cases x <;> simp
 
-/-- The opposite configuration: `R` and `S` are exchanged. -/
+/-- The opposite configuration: `R` and `S` are exchanged. A mirror image has the opposite
+configuration at every chirality centre.
+
+Source: [J. McMurry, *Organic Chemistry* (§25.3)][mcmurry2023organic]. -/
 def Configuration.opposite : Configuration → Configuration
   | .R => .S
   | .S => .R
 
-/-- The chirality centres of an open-chain aldose with `n` carbons, carbons `2, …, n - 1`;
-index `i` stands for carbon `i + 2`, so the last index is the centre farthest from the
-carbonyl group. -/
+/-- The chirality centres of an open-chain aldose with `n ≥ 3` carbons, carbons `2, …, n - 1`.
+The indexing by `Fin (n - 2)` is a choice made here: index `i` stands for carbon `i + 2`, so
+the last index, `n - 3`, is the centre farthest from the carbonyl group. For `n < 3` there is
+no chirality centre and no last index; this is the empty-index convention of `n - 2 = 0`, not a
+chemical claim.
+
+Source: [J. McMurry, *Organic Chemistry* (§25.4)][mcmurry2023organic]. -/
 abbrev ChiralityCentre (n : ℕ) : Type := Fin (n - 2)
 
 /-- A stereoisomer of the open-chain aldose with `n` carbons: a configuration at each of its
@@ -84,11 +94,18 @@ def IsD (h : 3 ≤ n) (s : Stereoisomer n) : Prop := s ⟨n - 3, by omega⟩ = .
 instance (h : 3 ≤ n) : DecidablePred (IsD h) := fun s =>
   inferInstanceAs (Decidable (s ⟨n - 3, by omega⟩ = .R))
 
-/-- The D,L pairs of enantiomers: the sets `{s, enantiomer s}` over all stereoisomers `s`. -/
+/-- The D,L pairs of enantiomers: the sets `{s, enantiomer s}` over all stereoisomers `s`. The
+encoding of a pair as a two-element finite set is a choice made here. For `n ≥ 3` each such set
+consists of two distinct enantiomers, one D sugar and one L sugar. For `n < 3` the only
+assignment is the empty one, which its enantiomer fixes, so `dlPairs n` is then one singleton
+rather than a pair of distinct enantiomers.
+
+Source: [J. McMurry, *Organic Chemistry* (§25.4)][mcmurry2023organic]. -/
 def dlPairs (n : ℕ) : Finset (Finset (Stereoisomer n)) :=
   Finset.univ.image fun s => {s, enantiomer s}
 
--- An open-chain aldose with `n` carbons has `2 ^ (n - 2)` stereoisomers.
+-- There are `2 ^ (n - 2)` assignments of configurations to `n - 2` centres; for `n ≥ 3` these
+-- are the stereoisomers of the open-chain aldose with `n` carbons.
 theorem card_stereoisomer (n : ℕ) : Fintype.card (Stereoisomer n) = 2 ^ (n - 2) := by
   rw [Fintype.card_fun, Fintype.card_fin]
   rfl
