@@ -1,6 +1,6 @@
 # Relative isometric ergodicity restricts to lattices
 
-**Lemma (Bader–Furman, Proposition 2.2(iv)).** Let $G$ be a locally compact second countable group and let $\Gamma$ be a [lattice](../../../Geometry/geometric-group-theory/lattices-and-rigidity/lie-group-lattices-and-rigidity/lattices-in-locally-compact-and-lie-groups.md) in $G$. Let $X$ and $Y$ be Lebesgue $G$-spaces and let $p:X\to Y$ be a measurable $G$-equivariant map. If $p$ is relatively isometrically ergodic as a $G$-map, then it is relatively isometrically ergodic as a $\Gamma$-map, with the actions on $X$ and $Y$ restricted to $\Gamma$.
+Let $G$ be a locally compact second countable group and let $\Gamma$ be a [lattice](../../../Geometry/geometric-group-theory/lattices-and-rigidity/lie-group-lattices-and-rigidity/lattices-in-locally-compact-and-lie-groups.md) in $G$. Let $X$ and $Y$ be Lebesgue $G$-spaces and let $p:X\to Y$ be a measurable $G$-equivariant map. If $p$ is relatively isometrically ergodic as a $G$-map, then it is relatively isometrically ergodic as a $\Gamma$-map, with the actions on $X$ and $Y$ restricted to $\Gamma$.
 
 ## Depends on
 
@@ -14,7 +14,7 @@
 
 ## Expansion
 
-The source lists Proposition 2.2 "without proofs" (Section 2, the sentence before Proposition 2.2). This page becomes ready once a proof of item (iv) from a settled source is on a page.
+The source lists Proposition 2.2 "without proofs" (Section 2, the sentence before Proposition 2.2).
 
 ## Sources
 
