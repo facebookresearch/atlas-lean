@@ -4,7 +4,7 @@ This is the statement that, for every $0<s<1$ and every natural $r$, the level r
 
 $$L_{r+1}(s)<L_r(s),$$
 
-where $L_r(s)$ is the infimum of $\Phi(a,b)$ over the level-$r$ interlacing arrays with $s<2\Gamma(a,b)$. The comparison includes the first step, from level zero. The source writes $\kappa_r$ for this level rate and takes its infimum under the non-strict constraint $2\Gamma_r\ge s$; at a fixed level that equals $L_r$, since the source remarks that "the non-strict constraint $2\Gamma_r\ge s$ follows by approximating its equality boundary with parameters satisfying $2\Gamma_r>s$" (p. 31, after Theorem 1.2). The source's interlacing arrays are indexed from one and the folder's from zero, which leaves $\Gamma$ and $\Phi$ unchanged.
+where $L_r(s)$ is the infimum of $\Phi(a,b)$ over the level-$r$ interlacing arrays with $s<2\Gamma(a,b)$. The comparison includes the first step, from level zero. The source writes $\kappa_r$ for the level rate taken under the non-strict constraint $2\Gamma_r\ge s$, with arrays indexed from one. The folder indexes from zero, which leaves $\Gamma$ and $\Phi$ unchanged.
 
 This is one half of the first conjunct of `strict_hierarchy` in the formal development below, where $L_r$ is its `levelRate`, the infimum under the strict constraint `s < 2 * Gamma a b`.
 
@@ -20,6 +20,10 @@ This is one half of the first conjunct of `strict_hierarchy` in the formal devel
 ## Expansion
 
 Break the proof down: state the two parts of Proposition 7.3, the opening of a zero terminal coordinate and the passage to the next level, the compactified limit datum of Lemma 7.5, and the passage from them to the strict inequality between the level infima, over §§4 to 7 and Appendix A of the source.
+
+## Remarks
+
+The source's claims beyond the statement above. On the constraint, p. 31, after Theorem 1.2: "the non-strict constraint $2\Gamma_r\ge s$ follows by approximating its equality boundary with parameters satisfying $2\Gamma_r>s$", so that $\kappa_r=L_r$. The source is an unrefereed preprint.
 
 ## Sources
 

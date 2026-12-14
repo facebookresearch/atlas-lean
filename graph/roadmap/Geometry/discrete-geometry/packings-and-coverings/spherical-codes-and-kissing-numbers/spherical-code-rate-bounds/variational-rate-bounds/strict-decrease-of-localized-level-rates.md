@@ -4,7 +4,7 @@ This is the statement that, for every $0<s<1$ and every natural $r$, the localiz
 
 $$L^{\rm loc}_{r+1}(s)<L^{\rm loc}_r(s),$$
 
-the localized rate at level $r$ being $L_r^{\rm loc}=\mathcal T L_r$ in the notation of the [Sidelnikov localization](sidelnikov-localized-rates.md) page. The source writes $\overline\kappa_r$ for the localization of $\kappa_r$, and $\overline\kappa_r=\mathcal T L_r$ once $\kappa_r=L_r$, which the source's remark that "the non-strict constraint $2\Gamma_r\ge s$ follows by approximating its equality boundary with parameters satisfying $2\Gamma_r>s$" gives (p. 31, after Theorem 1.2). The source's interlacing arrays are indexed from one and the folder's from zero, which leaves $\Gamma$ and $\Phi$ unchanged.
+the localized rate at level $r$ being $L_r^{\rm loc}=\mathcal T L_r$ in the notation of the [Sidelnikov localization](sidelnikov-localized-rates.md) page. The source writes $\overline\kappa_r$ for the localization of $\kappa_r$, with arrays indexed from one. The folder indexes from zero, which leaves $\Gamma$ and $\Phi$ unchanged.
 
 This is the other half of the first conjunct of `strict_hierarchy` in the formal development below, where $\mathcal T L_r$ is its `localizedLevelRate r`, the `localizedEnvelope` of `levelRate r` over $[0,s]$.
 
@@ -16,11 +16,15 @@ This is the other half of the first conjunct of `strict_hierarchy` in the formal
 ## Proof depends on
 
 - [Strict decrease of the spherical code level rates, as a statement](strict-decrease-of-level-rates.md)
-- The source's proof of Corollary 7.6 argues that $L_r$ is lower semicontinuous on $(0,1)$ and that the infimum defining $\mathcal T L_r(s)$ is attained at some $t\in(0,s]$, where the unlocalized strict decrease applies.
+- The source's proof of Corollary 7.6 argues that $L_r$ is lower semicontinuous on $[0,s]$ and that the infimum defining $\mathcal T L_r(s)$ is attained at some $t\in(0,s]$, where the unlocalized strict decrease applies. The cited Lean proof takes the same route: `levelRate_lowerSemicontinuousOn_of_compactifiedCertificateClosure` concludes `LowerSemicontinuousOn (levelRate r) (Set.Icc 0 s)`, and `localizedEnvelope_levelRate_succ_lt_of_lowerSemicontinuous` takes that together with strict decrease on `Set.Ioc 0 s`.
 
 ## Expansion
 
 Break the localized case down: state how the localization $\mathcal T$ interacts with a strict inequality between rate functions, and where the infimum over the cap parameter is attained or approached, before combining with the unlocalized strict decrease.
+
+## Remarks
+
+The source's claims beyond the statement above. On the constraint, p. 31, after Theorem 1.2: "the non-strict constraint $2\Gamma_r\ge s$ follows by approximating its equality boundary with parameters satisfying $2\Gamma_r>s$", so that $\kappa_r=L_r$ and $\overline\kappa_r=\mathcal T L_r$. The source is an unrefereed preprint.
 
 ## Sources
 
