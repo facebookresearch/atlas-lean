@@ -21,5 +21,5 @@ Let $K$ be a field of prime characteristic $p$ and let $a\in K$. If $a\in\wp_K(K
 
 ## Sources
 
-- [*Field Theory*, Math 552](https://web.math.utk.edu/~lfinotti/s08/m552/statements.pdf), University of Tennessee, PDF of 25 April 2008, Theorem 2.6.5(2), p. 26.
-- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), PDF of 5 April 2026, Theorem 5.13 and its proof, pp. 14–15, and the image formulation following Example 5.16, p. 15.
+- [*Field Theory*, Math 552](https://web.math.utk.edu/~lfinotti/s08/m552/statements.pdf), University of Tennessee, Theorem 2.6.5(2), p. 26, for the splitting-or-irreducibility alternative and the cyclic extension in the irreducible case.
+- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), Theorem 5.13 and its proof, pp. 14–15, for irreducibility when there is no root in the base field; the paragraph after Example 5.16, p. 15, expresses this case as $a\notin\wp_K(K)$.

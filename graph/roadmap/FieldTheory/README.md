@@ -21,4 +21,4 @@ For a course sequence with examples and exercises, follow the
 - [Finite fields](finite-fields/README.md)
 - [Field extensions and algebraic closure](extensions-and-closure/README.md)
 - [Transcendental extensions and function fields](transcendental-extensions/README.md)
-- [Not yet classified](not-yet-classified/README.md)
+- [Unsorted yet](not-yet-classified/README.md)
