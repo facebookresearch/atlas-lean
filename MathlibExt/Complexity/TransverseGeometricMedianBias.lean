@@ -24,7 +24,7 @@ private theorem plane_support (a b c d : ℝ) :
   nlinarith only [e,sq_nonneg (a*d-b*c),mul_nonneg (sqrt_nonneg (a^2+b^2)) (sqrt_nonneg (c^2+d^2))]
 
 /-- **Saturation of the perpendicular geometric-median displacement of two equal sites.**
-Put nominal atoms of total mass $1-e$ at $(\pm d,0)$, equally weighted, and add mass
+Fix $d>0$. Put nominal atoms of total mass $1-e$ at $(\pm d,0)$, equally weighted, and add mass
 $0<e<1/2$, $e\ne1/3$, at $(0,b)$. Among all planar locations the unique minimum of expected
 Euclidean distance is $(0,s)$, where $s$ is $b$ clipped to the symmetric interval of radius
 $d e/\sqrt{1-2e}$. Thus this bound on transverse displacement is attained already with
