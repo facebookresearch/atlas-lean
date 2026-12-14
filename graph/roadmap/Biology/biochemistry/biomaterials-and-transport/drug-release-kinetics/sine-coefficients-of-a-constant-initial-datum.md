@@ -12,7 +12,11 @@ None.
 
 ## Proof depends on
 
-- [Orthogonality of Dirichlet sine modes](orthogonality-of-dirichlet-sine-modes.md)
+- [Orthonormality of the sine basis on the unit interval](../../../../Analysis/ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md)
+
+## Expansion
+
+1. Rescale the unit-interval orthogonality to $(0, 2\ell)$ by $x = 2\ell u$.
 
 ## Sources
 

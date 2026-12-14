@@ -13,7 +13,7 @@ $$
 
 ## Proof depends on
 
-- [Orthogonality of Dirichlet sine modes](orthogonality-of-dirichlet-sine-modes.md)
+- [Orthonormality of the sine basis on the unit interval](../../../../Analysis/ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md)
 - [Sine coefficients of a constant initial datum](sine-coefficients-of-a-constant-initial-datum.md)
 - [Single-mode solution of the Dirichlet heat equation](../../../../Analysis/partial-differential-equations/heat-equation/single-mode-solution-of-the-dirichlet-heat-equation.md)
 - [Weak solutions of the one-dimensional heat equation](../../../../Analysis/partial-differential-equations/weak-solutions-of-parabolic-equations/weak-solutions-of-the-one-dimensional-heat-equation.md)
