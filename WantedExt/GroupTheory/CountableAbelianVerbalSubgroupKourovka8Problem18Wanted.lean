@@ -19,7 +19,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.FreeGroup.Basic
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 public import MathlibExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Defs
 
 @[expose] public section
