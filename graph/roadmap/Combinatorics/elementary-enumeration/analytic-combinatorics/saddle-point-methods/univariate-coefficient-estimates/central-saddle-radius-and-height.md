@@ -19,7 +19,6 @@ Both error bounds are uniform over the indicated integers $N$ as $n\to\infty$, f
 
 ## Proof depends on
 
-- [Circle bound for coefficients of large powers](large-power-coefficient-bound.md)
 - [Mean and variance of the Boltzmann size](boltzmann-size-moments.md)
 - [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
 
