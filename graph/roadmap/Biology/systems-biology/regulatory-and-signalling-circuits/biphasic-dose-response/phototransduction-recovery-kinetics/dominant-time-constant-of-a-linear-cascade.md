@@ -4,13 +4,13 @@ Consider a cascade of $n$ first-order low-pass stages, stage $i$ having impulse 
 
 $$e^*(t) = C \sum_{i=1}^{n} \frac{e^{-a_i t}}{\prod_{j \ne i}(a_j - a_i)}, \qquad t \ge 0 .$$
 
-**Theorem.** At long times the stage with the longest time constant dominates: for every $0 < \delta \ll 1$ there is a time $T_\delta$ such that for $t > T_\delta$,
+**Theorem.** At long times the stage with the longest time constant dominates: with
 
-$$e^*(t) = C' e^{-t/\tau_n}\,\big(1 + O(\delta)\big), \qquad C' = \frac{C}{\prod_{j < n}(a_j - a_n)} .$$
+$$C' = \frac{C}{\prod_{j < n}(a_j - a_n)} ,$$
 
-## Proof depends on
+the ratio $e^*(t)\big/\big(C' e^{-t/\tau_n}\big)$ tends to $1$ as $t \to \infty$. Equivalently, for every $\delta > 0$ there is a time $T_\delta$ such that for $t > T_\delta$,
 
-- [Laplace transform of a causal convolution](../../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transform-of-a-causal-convolution.md)
+$$e^*(t) = C' e^{-t/\tau_n}\,\big(1 + \varepsilon(t)\big), \qquad |\varepsilon(t)| < \delta .$$
 
 ## Expansion
 
