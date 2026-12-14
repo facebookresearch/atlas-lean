@@ -9,10 +9,6 @@ A regular local ring $R$ of dimension $d$ has global dimension $d$, so
 $\operatorname{Ext}^{d+1}_R(M, R) = 0$ for every $R$-module $M$, and $R$ has injective
 dimension at most $d$ over itself.
 
-## Expansion
-
-A good expansion of this node links, under Proof depends on, the results its proof uses that have no page of their own.
-
 ## Depends on
 
 - [Regular local ring](regular-local-ring.md)
