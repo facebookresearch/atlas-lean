@@ -121,6 +121,15 @@
     {"path": "MathlibExt/Algebra/Homology/AugmentedModelTransport.lean", "disposition": "retired", "line_fingerprint": ["00efe4c12d49", "04c1a3524d99", "05f277269a2d", "12ad4920ce6e", "137309142866", "1475413803ed", "20eef7d21de8", "2186ae3a6516", "21f29224bb65", "22e3f6769caa", "254964155697", "2904df9db2c2", "2927fd0e3f61", "2c2aeb40bcd9", "2d0c0e15e57e", "2efa14be6a51", "34ac5379f2e0", "364284b11ffd", "38ef1f9abecf", "3dff840b8298", "4157b641d65e", "4a718b4c0321", "4d4b16f7e761", "4deac7282141", "51579cb280de", "562e2872274c", "58532c86887c", "685dc57c557e", "6891de80bc12", "6db1e68a575f", "6eef1b24a158", "6fd8a98a208e", "7ebd8e7d13a6", "81d776084160", "81f1c4adc2ad", "8862ef15d229", "8f7fedee1cf5", "90c04670906e", "94fb5b8ae70a", "9a885e23747e", "9f10ebcf1fac", "a03265c381a7", "a3e27098d18e", "aa5cc7e892ad", "ac5df789a5ed", "b0735a8887c3", "b6c3c6cddb72", "bd32ab18cb2f", "c327cd8ec63d", "c5bdf5d569e9", "c9e5c14329cd", "ca24fb9bb191", "cf5b971f3d59", "d8a94ba45711", "dc47c0ac7c4d", "de61c224ba8e", "e3eed6c918c6", "e8b560383325", "eb5a173cfb27", "eec71205260c", "f28184b95557", "f775e96a4901", "fc0d2d8a4a21", "fc4f2c673254", "fd519798f8e9", "ff46d3143d73", "ffbca9a1488c"], "published_sha256": "e1e54af3e237e22ed371b0f83fb7147d7f92444d04606c599e52abfc5946330c", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "7d5955337d3789b00498b70d915e3bde99139c6e5469b88df8be67e5602508b4"},
     {"path": "MathlibExt/Algebra/Homology/AugmentedNormalization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "58ec6a9e2afc6c9448ba2048efd619bd2d4ad828366e27fd73e8ce4b82351a52", "rationale": "Rename the reviewed ATLAS file AugmentedModelTransport to AugmentedNormalization. Retain the four general normalization, homology, cochain and cohomology augmentation functors and their mathematical declarations; the ten native-whiskering aliases remain removed. Module and declaration documentation is rewritten for Atlas, and the four functor descriptions explicitly state the abelian coefficient category. This tracked code move derives from the retired AugmentedModelTransport record, which retains the authentic original upstream commit/body fingerprint and last-published source. No new upstream file path or origin is claimed."},
     {"path": "MathlibExt/Algebra/Homology/BifunctorBraiding.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cd81556723de7a76dd5642bbf42cca350dff8e5b96e1c40dc124724c9ee7c628", "rationale": "Additive tensor-bifunctor braiding compares arbitrary independent complex shapes while retaining their axes. Atlas documentation distinguishes reverse braiding from inverse braiding and states that cellwise comparison has no total-complex sign. Natural-isomorphism and cell formulas use the canonical coefficient maps.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "0e144d5f12ed89005e7e946b9b461ffeb9951b3ba7b4d209a1657579e5276059"},
+    {
+      "path": "MathlibExt/Algebra/Homology/BrutalTruncationTopCone.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "e8ddb614e76ac9329b993063bc3720738f4808d43f85af4246579d5a2fd04e83",
+      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "7f3f703a41dc13f551d350ce6b04c42aa24f95a8338ae867f2cb4e4d884407ac"
+    },
     {"path": "MathlibExt/Algebra/Homology/CartanEilenberg/BoundaryCycles.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ec1b5226c27eaac0d40f1b171f28967b0ae1a8bbfb8e53243c01adcf5892cfd7", "rationale": "Preserve the actual outgoing differential images, both canonical short-exact rows, sequence maps, hypotheses and independent universes. Reuse the native CyclesImage sequence functors through Functor.copyObj. Expose the six component equations for the public row maps as simp theorems with unchanged statements and proofs, so clients can compute boundary, cycle, term and homology components without unfolding the transport. The integer regression computes multiplication by three on the actual nonzero outgoing boundary and detects six.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "59dff295b1d5efe80d9d17647a9ead412bd0487027ee48f1bb3d64f20a384c55"},
     {"path": "MathlibExt/Algebra/Homology/ChainComplex/DegreewiseSplit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0dabd9c6735dfda7b003f2b3b6daa3313f45fb7b91cd274b23a4356234bae35c", "rationale": "Choose the homotopy equivalence and its literal forward map from the native degreewise-split characterization under the original preadditive, zero-object, binary-biproduct and contracting-homotopy hypotheses. Import HomotopyCategory.ChainComplex directly; its public re-export supplies Embedding.Splitting and its implementation supplies the needed native homotopy theorem. Remove the redundant direct embedding imports without changing any public statement or proof.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "2151d78af966a9af908607a912ab794a1b941939b122ba0974c6092789f1678c"},
     {"path": "MathlibExt/Algebra/Homology/ChainComplex/HomCochainComplex.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "40f1afb06ee8352c9d652e53becd863e1b7e06250af24d2fc0a6b5bc6bd79abe", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "03c84ac576bcb4f20a3a898c72a8d51277725a530378f53b3483c4c0ff0e8a36"},
@@ -256,6 +265,15 @@
     {"path": "MathlibExt/Algebra/Homology/Homotopy/HomologyDegree.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "9fd63640089549b3cab320c57b537ddd382bc2c2691ceb3488beade7536285e2", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "35165338ce6cc132e7dd7c9288d58be6f72102dfbcd6a4e50d44a238e88292b4"},
     {"path": "MathlibExt/Algebra/Homology/HomotopyCategory/MappingConeZeroSource.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "82857c0de22d6a61a766bb6703e7a5479ebacdd686a806a66531a720c4929144", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "cad51908224360f0e606751cc24bd9837c730d662fb0662928bccd82c510706c"},
     {"path": "MathlibExt/Algebra/Homology/HomotopyCofiber.lean", "disposition": "identical", "published_sha256": "b9ff3edf2c9815d617b9d39114ca847382d14ba1c0433e81fc65c6ac0cede5fe", "upstream_sha256": "f2da1db6b117442ac92ad1377e079e62ea8b7b554cd556d7744dc00a9be85800"},
+    {
+      "path": "MathlibExt/Algebra/Homology/HomotopyCofiberFunctorNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a4cbf4365da005e8d0a008ab0e01498ed7618faf1916f223f843cb80c32dc6ec",
+      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a5186c185275f797f1b99f5a3f6ee703d36e6720e535d3b38768fe65245d1c98"
+    },
     {"path": "MathlibExt/Algebra/Homology/HomotopyCofiberSplitting.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "6fb80c78961c411ead8f37036f2399aacb9c03c7482420cb44c9a96bafddea76", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "f636d32f5bf536ac735ee93489eda691aaa15948b34df7d0f46805c973d68bab"},
     {"path": "MathlibExt/Algebra/Homology/InitialSegmentShape.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "e571c07189028b2165a32ed12cbfebb872a510ce7f480aff543381a782817dee", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "c3a295038483a8103b1395a6d44b97425a101f0039ebf51b08f025e2bde909a5"},
     {"path": "MathlibExt/Algebra/Homology/KilledBy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "764bd85075f1b8ad3421e505776e9e4841be708ce11fbf3ae06ec9075f802b29", "rationale": "Apply the Meta header and mathematical docs for annihilation transport to cycles, homology and homological complexes. All Lean code tokens are unchanged from the physically verified upstream body, with the original category, homology and degree hypotheses retained.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "0b1dd9e602b7b369baf1226941557df6f6ffaebe23f1d9356391a4ecad9904ee"},
@@ -282,6 +300,24 @@
     {"path": "MathlibExt/Algebra/Homology/KoszulComplexResidueReduction.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "56dd6332036d869b3fde26570c63e524cba47c0c01a51e66d18bf6a451f1fa55", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "dcbc8fadef3b71b5eb14e3d64303f2e2a111fc28e2b8764a6da46e67dce6e2fd"},
     {"path": "MathlibExt/Algebra/Homology/Linear.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "bb06949098eace296b9340bbc707c9ac90214929089a57f10018f19184ea32e7", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "efcc95c10f51e0ebb315ef523a863c2dc2342b536375bfe71dc691eac7edf856"},
     {"path": "MathlibExt/Algebra/Homology/MappingConeCokernelConnecting.lean", "disposition": "identical", "published_sha256": "9d0d0380ecf8ad70fc64e2efc271514cd862a2118abe23bc653cde9f615b9d46", "upstream_sha256": "28ded7bb46d822971f9af0803e0a99495fc5ed1f91f330c1c417c074e070f1c9"},
+    {
+      "path": "MathlibExt/Algebra/Homology/MappingCylinder.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "cee0796be83ed46e02731aa5d7371afa344867f3a545df221a0da386fe835dc5",
+      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "4e0869b8a00abad4e377a469a124ff30c144d220dab3d0c36c7ca0fe808243b3"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/MappingCylinderQuasiIso.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "47739fc8d86cb4c9643ec0d8a27b54e59164f4f8920d5d2b4fbaa77c84f0f5d2",
+      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "d89f8197ddb8472d788194529c79f6517e47c7e6f762f86d16500f4c7936ffa4"
+    },
     {"path": "MathlibExt/Algebra/Homology/MixedComplex/Basic.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "2fae2253a314dfa43cc62d9886b740e6afc01129b878f1c83b6c5ebf95d95485", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "7f3f482a5a8a3e70aa2bf899de44c9120ca9c3c25d447bd95d5b4cd767aa253e"},
     {"path": "MathlibExt/Algebra/Homology/MixedComplex/Comparison.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "6676b8a22baa86ea8429fce46bb6efcbd9ccdf9c07f185009703d08916e3f7b0", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "47a84bb4d61e1b27e5eb07ec0e18bc9aaa125504b17bc335495e218814d77a7f"},
     {"path": "MathlibExt/Algebra/Homology/MixedComplex/Connes.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "298a3ed3ac36bf68e385c88f514c1349fd27ea0dba4132c3023643e1ed705619", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "6883022a12aaae25e9f6cbacc58b56aa73fe869aeed46d69ce3df99898a19e71"},
@@ -296,6 +332,15 @@
     {"path": "MathlibExt/Algebra/Homology/MixedComplex/OfBoundaryHomotopy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dd3468698b7408d1fb82b7fad39384dbab1b759245e72f08296cafc3339e4b44", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: use the successors of the deprecated if_pos, if_neg, dif_pos, dif_neg, if_true and if_false.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "0ef4ace74ea97a2ea26b76df1961a326c2b1cca10088fe340a2af5612b4c4667"},
     {"path": "MathlibExt/Algebra/Homology/MixedComplex/TailGenerators.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "b3952902dbe315864a4a6b1a6246d31bb01c1b0e2aff5356f6b309a110f0e7c5", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "409918092f48009eae5ba9df7b45bbca6ca7ca9033578b01ee04e8b0960ba164"},
     {"path": "MathlibExt/Algebra/Homology/ModQuotient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "18e90fd466096fabd3a809019060e96b62ff6fe4ffdbe92fc9fe8276dd756462", "rationale": "Use the canonical quotient functor on termwise ModN carriers. Each homology-comparison docstring now states the actual ZMod ell-module isomorphism H_i(K/ell K) ≅ H_i(K)/ell H_i(K), with its own zero-outgoing-differential, zero-target or no-outgoing-edge hypothesis; chain degree zero needs no additional hypothesis on the complex. The general shape, modulus-zero case and existing native cokernel-preservation proofs are retained.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "8a6a94b21d206d5150790c359c57c57805596e8238c7ea48459170d68312d32f"},
+    {
+      "path": "MathlibExt/Algebra/Homology/ModuleBiproductExactSequence.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "72835ff35193c78c70d21a26198938c81d56cee343f956f982c88f72669983eb",
+      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ac9ec412e11f8e7c271d266bd2ee02c65f37823badbd93f7918d11e691c3567b"
+    },
     {"path": "MathlibExt/Algebra/Homology/NatIsoOfQuasiIsoAt.lean", "disposition": "identical", "published_sha256": "f6635e9ddc120f5439bfe8048832eb8de735d0fb10fac55591b9b5585c21e81d", "upstream_sha256": "c01c0c4716a95bd2ccf8643e147b4a48c7cd6eb6a9ec6cdcc8ff2bcea0a4491a"},
     {"path": "MathlibExt/Algebra/Homology/OfFunctor.lean", "disposition": "identical", "published_sha256": "1ba45593a6163f2510075a91cb38015553a7f6a967272a41edf95618c184c9c9", "upstream_sha256": "ddf3ae2ee56020aaa1de67ef981ad099738ecd1fbd6606d6de29e3dfd93213b7"},
     {"path": "MathlibExt/Algebra/Homology/OfFunctorHomology.lean", "disposition": "identical", "published_sha256": "baddca72512d7d510dd90aed943b95ee517fe842a4b07612384a0042dab94c5f", "upstream_sha256": "612083a653104e87f8bf26670d285eed751f813a3919647735192113ff809852"},
@@ -324,18 +369,72 @@
     {"path": "MathlibExt/Algebra/Homology/SBISequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f183f1b4d12503d3f05f9dcf2b9aa347b91237ce752c06589550f901eed10c54", "rationale": "Import the general SBI constructions with Atlas documentation; use Lean 4.36 induction alternatives and ordinary local-instance declarations in propositional proofs, preserving all maps and theorem statements.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "33249b51c0c7d44dcc6be2067bb1359f2b69ad362a9ddb0e7f3fe1ef973e7c49"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/Ab.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a7a76d56b6798303bde8b33ac2d670e8e68986dd953b8e19f3032a364206a1f5", "rationale": "Retain the actual lifted cycle-value and inverse homology-class transport maps for abelian-group short complexes in independent carrier universes. The source code is unchanged from the published version; the divergence consists of the Atlas notice and self-contained mathematical documentation.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "03e9554408f1b5145325cb7ead7e0dbd94a3a33d5f2247513ed912530056d445"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/ChangeObjects.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "610973007635126579a660be602f038375e79ee9449cc3e5d1434cdf4e9d48de", "rationale": "Retain coordinate-conjugated short complexes, maps, exactness transport and naturality, identity and composition laws. The source code is unchanged; Atlas notice and mathematical documentation are retained. A concrete integer clip client now tests a nonidentity coordinate swap and the induced map value.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "0dc22bb7cb0382a78dc1549ab441014425e0d2fb1388eb38e61a7e176269df94"},
+    {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/CokernelComp.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "892591357e25e2e054c7550d6928c29e056f71b3754ba562086b8121a63e6e80",
+      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "9732bcb0f71cb0624fbc5dfc833c8c245a2777a1740e5f86350255f7511608a9"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/CokernelCompHomology.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "c6ed79385e6a5635ffd0bba97c931a825ef55a2f7ea5ad720b2fde556d778af3",
+      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "2910d798b0fffd2ead6aef0d8daa2500978c5cda639c540a2d196de5e2f1a1ee"
+    },
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/CokernelSequence.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "88f7bae04f2cc13c1624b1212a10752c62589116164f20cf1ebc0b9d12ecf94d", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "563bf2ec783be35efd9830f98d7eabe600c1faffb33150643691d506cfb23a8b"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/CycleClassProjection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f2c492d649e2ac3cba911c5a63c82341f79e9b2f04e7e233bd2dc73f38457107", "rationale": "State the actual lifted-cycle homology naturality law with only zero morphisms and homology of the two short complexes, removing the unused abelian-category hypothesis. Preserve the cycle lifts and projections and add the missing module documentation; retain the Atlas notice and original worlds.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "c90f9af1064bb0345d605e448401e41181520f08749d2bf2f20e87d0a8262285"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/CyclesImage.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "f4ac9c082285c6bbe4e9d4be534bd74ecb773a0e8429de170c8bca7c7b49ac55", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "229413891226d4439cf601344205c775db4f896ee513963a886b0a2a602db2a0"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/Exact.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ebab57aa767c139b1078e8b6e3bd130421aacbf7bd2f4309d20359fb78714179", "rationale": "Retain exactness transport through object isomorphisms and the universal cokernel-desc isomorphism. Restore reproducible adapted-code credit naming LeanPool/GrothendieckVanishing/ClosedImmersionCohomology.lean, its copyright holders, authors and Apache 2.0 license; preserve all existing notices and maps.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "93cf9953a874de8b955ed6bf781f9f4a51e83e65de0111ad279980fb26190b24"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/ExactComponents.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1bf572ddd5b46446d51f99323f26a81e73afa7fc7ccef78ea8bcfe1ffda81369", "rationale": "Weaken the zero-object and component-monomorphism laws to categories with zero morphisms. Keep the abelian hypothesis only on componentwise exactness; preserve the original morphisms and universe parameters and correct the mathematical docs.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "ab3702afa84fee07e4acf09d4b6ea975e41555efdde81c056c27df5eb0dc12e7"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/ExactSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b8924c23dbec05764a609384a5e15e209a8abd8725885e95c1ac7a1f1f63f662", "rationale": "Retain the canonical cokernel-middle-kernel clip, induced maps and original exactness hypotheses using native ComposableArrows.map prime. Supply direct public Nat and Fin inequalities at every native arrow use in the public assumptions, construction, proof calculations and integer clip client, avoiding the reported default-tactic synthesis failures. Preserve all category, object and morphism worlds and the actual kernel/cokernel maps.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "dbbbc9584486d00a9333ad7d3be98df73089e0d7c54c517fdb63a2713cece49b"},
+    {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/Finite.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9d19e4b6ce9f970cc1bb44a10138ee800693cd774d9bda90c2c122cf702cc4ed",
+      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "4be99cd6027b686240d7557a39ed8b2083a7b7a621e8a14af32cb8a08d44f9cc"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/FunctorIso.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "ce34d69dbae3648221d09b4fdee0e6f0e00c0374d2b95ab33d8d8173288758d9",
+      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "4445beb9acc1c858cfb45bdd7673834679cf76f5d801f9d84c670b4d4f218cc5"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/FunctorIsoHomology.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "665fb0673e3561d5cd4af5adf43a0ca3c1b72cbea4d3737cc3dd3bc4a8ed8718",
+      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "d7973d9b0e201fc1d6a674f980da0b0091d51651cbea8c02ce4a9fc94b8274d9"
+    },
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/HEqTransport.lean", "disposition": "identical", "published_sha256": "e5719577589ac5f963c0e5d97f376e288bbeb79009a9c0f4251a7550abf5b372", "upstream_sha256": "6ead36b4538c880d66ac68c7af9e671643c7e4063096e59745e63e46d062c2a8"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/HomologyLimits.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ff30a68b5674d00c4079a077eccfc6a912692ce4186a095757aacc3b65fd00e7", "rationale": "Import homology comparison for limits of short complexes with direct native Abelian and functor-category homology instance imports, preserving the original hypotheses and all pointwise comparison maps.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "3ddabc63fb4fcacfc819d3ed692ca16790684d0476dd2a8992f2aa178eeafde3"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/KernelSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b31b6bd468d2b2aec7ca2f88715429ed363762e17d758b79d7115241f70af688", "rationale": "Document the canonical kernel sequence and its homology maps with epimorphism and exactness hypotheses explicit. Add the Atlas copyright header and retain the author notice; the documentation is rewritten rather than retained byte-for-byte. Immutable upstream comparison: 9a495da20622876d4a72852b4de7e0921e976bc0.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "d509fd878c5d0d67ded6225f73377fbf4da993c4096d367abfed594f62bcc732"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/MapHomologyLeftExact.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "83aeb5915441f1b01f6fb90b81e75b80d0cac76c974710c73fd5daaaca135e0a", "rationale": "Retain the original copyright and author notice, add the Atlas prefix, and rewrite the module and declaration documentation for the left-exact homology edge H(F(S)) to F(H(S)), separating it from the stronger isomorphism assumptions. This is not a header-only change and does not claim complete source-byte identity. Immutable upstream comparison: 9a495da20622876d4a72852b4de7e0921e976bc0. Wrap inherited overlong documentation at 100 columns without changing nonwhitespace tokens.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "84fccddf1c39718cc6b96cb02afa84824aa895ecab89f681d6911b567dcb8ba6"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/MapHomologyOpcycles.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "69d9f67431559d7c3e83254ebe1125626962dd726eeeed2df953415e6c47326a", "rationale": "Retain the quotient and homology-inclusion characteristics of the native opcycles/homology comparisons and transport through natural isomorphisms. The source code is unchanged; its divergence is the Atlas notice and precise mathematical documentation under the original preservation hypotheses.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "7e1760e591f0e186877c1afdbe01fe2a268c15e4b15dd01bc781b44e0350ee1c"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/MiddleQuasiIso.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "0ba2e57c996a89692b8756dcfbe4c877b785768e8e766a2605da2eb04b4da8de", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "342d6e62c0fe783933c271fdd74d70ca0c41ecd33b867cc58956c8db409a98a2"},
+    {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/ModuleCatCycleCriterion.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "02f34d00a30ab16aad64dd14b7e82c8f9edaab21af09fe0aed8d88f6502380a8",
+      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "e4bb98e9bad67436f951274fdd8756b379937355a994745db7bc56741802e432"
+    },
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/MorphismExt.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "d214c42c2e2fc74632b804db6628f359ef8f62e89a71e7d7cb93450486e49a2d", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "ef3b6823f2925b9d09c71e6e8fc6d3b45211119f76db68bd47984fea8f108e21"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/PreservesHomology.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7b76d28a0e6a2faa9bd049c85dab2784eacbf0301dd6e5e86ce304f2cc911285", "rationale": "Import the unique homology-preservation composition laws with Atlas documentation; remove the redundant local reducibility attribute already supplied by Mathlib 4.36.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "aae2ce2589ae2e5bdc1aa58d350b4bafdc59c59e741a5b3d575496e9f65f58b7"},
     {"path": "MathlibExt/Algebra/Homology/ShortComplex/ProjectiveSplitting.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bdf5fcd4ad1f52a3188b136ae57f5447ec96bc8f2ca1668e3a353fda131eeb7b", "rationale": "Retain the projective and injective retract maps and the splittings supplied by split arrows in a balanced category. Add the missing module and declaration documentation; the constructed maps and hypotheses are unchanged. The composed integer split-pair client exercises the projective retract API. The four short-exact declaration docstrings now explicitly state the balanced preadditive category and short-exactness assumptions, the projective middle/third or injective middle/first endpoints, and the section/retraction equations. Only comments change; all noncomment tokens, hypotheses, maps, proofs and clients remain unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "5f860e11bc925443773bb4ccc5d2a6ca41b3ab771e7f94076efb01d2ced5ac1d"},
@@ -477,105 +576,6 @@
     {"path": "MathlibExt/Algebra/VirtualRackConjugacy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76fde2d76571078fbcc91c992ef85d0595667b91b9a68b6507463fc42de605fc", "rationale": "Move VirtualRackIso unchanged from VirtualQuandleWanted and prove virtualRackIso_iff_isConj in the production library, preserving the theorem statement and docstring. Also: Reuse the VirtualRackIso definition already moved to MathlibExt/Algebra/VirtualQuandle.lean rather than defining it here."},
     {"path": "MathlibExt/Algebra/WeightedHawaiiConjecture.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "588fa75f6ba8fa28e3d76aecc50e6a5fec54fc0e89a3399662bc960182743182", "rationale": "Move the upstream-derived proposition `weightedHawaiiConjecture` and its docstring from `WantedExt/Algebra/WeightedHawaiiConjectureAMR21Problem0018Wanted.lean` and prove the counterexample under its existing qualified name. Also: the docstrings cite Shapiro's Conjecture 11 and Katkova–Tyaglov–Vishnyakova's Conjecture 1.4, and the refutation's docstring states the quartic its proof uses, with the sources of its count and factorisation."},
     {"path": "MathlibExt/Algebra/ZModPermutationPolynomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "00560bd17a5cc8e928111a7bdb3bc7575e3eb5a3aa90996961c59091cd3cb864", "rationale": "Move the prime-field permutation polynomial theorem from WantedExt/Algebra/PermutationPolynomialsWanted.lean when proved, preserving its name and statement. The moved docstring keeps ATLAS-side text from WantedExt/Algebra/PermutationPolynomialsWanted.lean that Formal-Math does not have yet (its backport is still owed)."},
-    {"path": "MathlibExt/Algebra/ZModPowerSum.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "8ab9c640eb8b9ccb22badb7a81afa45a66b5a03479faca3e753e343db8cc0124", "rationale": "Move the prime-field power sum lemma from WantedExt/Algebra/PermutationPolynomialsWanted.lean when proved, preserving its full name, statement and docstring."},
-    {
-      "path": "MathlibExt/Algebra/Homology/BrutalTruncationTopCone.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "e8ddb614e76ac9329b993063bc3720738f4808d43f85af4246579d5a2fd04e83",
-      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "7f3f703a41dc13f551d350ce6b04c42aa24f95a8338ae867f2cb4e4d884407ac"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/HomotopyCofiberFunctorNaturality.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "a4cbf4365da005e8d0a008ab0e01498ed7618faf1916f223f843cb80c32dc6ec",
-      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "a5186c185275f797f1b99f5a3f6ee703d36e6720e535d3b38768fe65245d1c98"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/MappingCylinder.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "cee0796be83ed46e02731aa5d7371afa344867f3a545df221a0da386fe835dc5",
-      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "4e0869b8a00abad4e377a469a124ff30c144d220dab3d0c36c7ca0fe808243b3"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/MappingCylinderQuasiIso.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "47739fc8d86cb4c9643ec0d8a27b54e59164f4f8920d5d2b4fbaa77c84f0f5d2",
-      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "d89f8197ddb8472d788194529c79f6517e47c7e6f762f86d16500f4c7936ffa4"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/ModuleBiproductExactSequence.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "72835ff35193c78c70d21a26198938c81d56cee343f956f982c88f72669983eb",
-      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "ac9ec412e11f8e7c271d266bd2ee02c65f37823badbd93f7918d11e691c3567b"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/ShortComplex/CokernelComp.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "892591357e25e2e054c7550d6928c29e056f71b3754ba562086b8121a63e6e80",
-      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "9732bcb0f71cb0624fbc5dfc833c8c245a2777a1740e5f86350255f7511608a9"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/ShortComplex/CokernelCompHomology.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "c6ed79385e6a5635ffd0bba97c931a825ef55a2f7ea5ad720b2fde556d778af3",
-      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "2910d798b0fffd2ead6aef0d8daa2500978c5cda639c540a2d196de5e2f1a1ee"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/ShortComplex/Finite.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "9d19e4b6ce9f970cc1bb44a10138ee800693cd774d9bda90c2c122cf702cc4ed",
-      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "4be99cd6027b686240d7557a39ed8b2083a7b7a621e8a14af32cb8a08d44f9cc"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/ShortComplex/FunctorIso.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "ce34d69dbae3648221d09b4fdee0e6f0e00c0374d2b95ab33d8d8173288758d9",
-      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "4445beb9acc1c858cfb45bdd7673834679cf76f5d801f9d84c670b4d4f218cc5"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/ShortComplex/FunctorIsoHomology.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "665fb0673e3561d5cd4af5adf43a0ca3c1b72cbea4d3737cc3dd3bc4a8ed8718",
-      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "d7973d9b0e201fc1d6a674f980da0b0091d51651cbea8c02ce4a9fc94b8274d9"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/ShortComplex/ModuleCatCycleCriterion.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "02f34d00a30ab16aad64dd14b7e82c8f9edaab21af09fe0aed8d88f6502380a8",
-      "rationale": "General mapping-cylinder/cofiber, cokernel/homology, finite exact-sequence and zero-preserving-functor transport API retained from the recorded immutable source. Atlas mathematical documentation, authors/license, shapes, hypotheses, independent worlds, maps, signs and proof tokens are preserved. Only necessary 100-column whitespace wraps were applied; this source is diverged from the current global Formal-Math pin and hosted Native verification remains pending.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "e4bb98e9bad67436f951274fdd8756b379937355a994745db7bc56741802e432"
-    }
+    {"path": "MathlibExt/Algebra/ZModPowerSum.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "8ab9c640eb8b9ccb22badb7a81afa45a66b5a03479faca3e753e343db8cc0124", "rationale": "Move the prime-field power sum lemma from WantedExt/Algebra/PermutationPolynomialsWanted.lean when proved, preserving its full name, statement and docstring."}
   ]
 }
