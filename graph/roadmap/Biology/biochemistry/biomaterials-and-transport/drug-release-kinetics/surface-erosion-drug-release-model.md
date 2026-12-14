@@ -26,14 +26,6 @@ $$
 \frac{M_t}{M_\infty} = 1 - \frac{V(t)}{V(0)} \qquad (t \ge 0).
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Related topics
 
 - [Surface-erosion release from a slab, cylinder or sphere](surface-erosion-release-from-slab-cylinder-and-sphere.md) evaluates $M_t / M_\infty = 1 - (1 - t/t_f)^n$ on $[0, t_f]$ and connects it to Hopfenberg's parameterization $t_f = C_0 a / k_0$.
