@@ -11,7 +11,7 @@ $$J(x_0, u) = \sum_{k = 0}^{\infty} \big( x_k^\top Q x_k + u_k^\top R u_k \big) 
     so $J(x_0, u) \ge x_0^\top P x_0$, with equality if and only if $u_k = -K x_k$ for every $k$.
 
 2. **The feedback attains it.** The feedback input $u_k = -K x_k$ exists, has finite cost, and its cost equals $x_0^\top P x_0$.
-3. **Bound by any stabilizing gain.** If $A - BL$ is convergent, the series $P_L = \sum_{k \ge 0} \big((A - BL)^\top\big)^k (Q + L^\top R L)(A - BL)^k$ converges and is the only solution of the Stein equation $P_L = (A - BL)^\top P_L (A - BL) + Q + L^\top R L$; the feedback $u_k = -L x_k$ has cost $x_0^\top P_L x_0$; the Riccati iterates $M_N$ from zero satisfy $M_N \preceq P_L$ for every $N$; and $P \preceq P_L$.
+3. **Bound by any stabilizing gain.** If $A - BL$ is convergent, the series $P_L = \sum_{k \ge 0} \big((A - BL)^\top\big)^k (Q + L^\top R L)(A - BL)^k$ converges and is the only solution of the Stein equation $P_L = (A - BL)^\top P_L (A - BL) + Q + L^\top R L$; the feedback $u_k = -L x_k$ has cost $x_0^\top P_L x_0$; the [Riccati iterates](riccati-cost-to-go.md) $M_N$ from zero satisfy $M_N \preceq P_L$ for every $N$; and $P \preceq P_L$.
 
 ## Remarks
 
