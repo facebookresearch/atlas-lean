@@ -17,8 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 /-!
 # An exponential average of a rational function on the positive half-line
 
-For $x\ge0$, the rational factor lies between its tangent at zero and that tangent plus a
-square.
+For every real $x\ge0$, the rational factor $(x^2+1)/(x^2+x+1)$ lies between $1-x$ and $1-x+x^2$.
 Integrating this pointwise comparison gives explicit error bounds for every positive rate.
 -/
 

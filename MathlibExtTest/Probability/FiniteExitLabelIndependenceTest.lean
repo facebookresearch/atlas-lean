@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Finite verification of time-independent exit labels
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, finite directed walks and transition matrices, pp. 35–37. Vadhan represents walks by transition matrices. The labeled stopping experiment and its finite verification bound are proved here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, finite directed walks and transition matrices,
+pp. 35–37. The example evaluates a one-state exit observation. -/
 
 open MathlibExt.Probability.FiniteExitLabelIndependenceTest
 namespace FiniteExitLabelIndependenceTestTest
