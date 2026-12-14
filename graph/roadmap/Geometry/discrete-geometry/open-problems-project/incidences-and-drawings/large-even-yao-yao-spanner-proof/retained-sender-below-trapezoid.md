@@ -21,14 +21,6 @@ These are bounds on the geometric configuration; the statement does not require 
 
 - Comparison of inscribed angles: on one side of the line through a chord, a point sees the chord at a smaller angle than a point on the circle on that side exactly when it lies outside the circle.
 
-## Expansion
-
-Derived here, not stated by the cited sources: Put $\alpha=\varphi(uv)$, $\eta=\varphi(wv)$ and $s=\|v-w\|$. Since $\pi$ is a grid multiple, $\alpha$ and $\eta$ are in the same open grid sector inside $(0,\theta)$ after reversing the directions at $v$. Write $w=(\cos\alpha-s\cos\eta,\sin\alpha-s\sin\eta)$. Grid avoidance gives $y_w<0$, so $s\sin\eta>\sin\alpha$ and $\eta>\alpha$. It follows that $0<x_w<\cos\alpha<1$.
-
-If $\alpha<\delta$, the two directions lie in the first sector, so the direction from $w$ to $p$ is at most $\eta<\delta$: $p$ is farther right and lower than $v$, while both lie to the right of $w$ and above it. If $\alpha>\delta$, write $\beta=\angle uvw=\eta-\alpha<\delta$. The isosceles triangle $upv$ gives $\angle upv=(\pi-\alpha)/2<(\pi-\delta)/2$. In triangle $uvw$, $\|u-v\|\geq\|w-v\|$ gives $\angle uwv\geq(\pi-\beta)/2$. The points $p$ and $w$ lie on the same side of line $uv$, so the smaller angle at $p$ puts $p$ outside the circumcircle of $uvw$. The points $p$ and $v$ are also on the same side of line $uw$, so $\varphi(wp)=\angle upw\leq\angle uvw=\beta$. Grid avoidance rules out $\alpha=\delta$.
-
-Use $|y_w|=(1-x_w)\tan\varphi(wp)$ and $\|v-w\|=(x_v-x_w)\sec\eta$ with $x_v\leq1$ and $\eta<\theta+\delta$ to obtain the displayed inequalities.
-
 ## Sources
 
-- J. Li and W. Zhan, [*Almost All Even Yao-Yao Graphs Are Spanners*](https://doi.org/10.4230/LIPIcs.ESA.2016.62), ESA 2016, §4, proof of Lemma 12, case 2 and Figure 6, pp. 62:10–62:11; §2, Definition 5, pp. 62:5–62:6, for the normalized critical arc. The sector convention is in §§1–2, pp. 62:1–62:4. Case 2 on p. 62:11 is printed for arbitrary site sets and gives $0\leq\varphi(wp)\leq\pi/k$. This page states the special case of sites that avoid the grid rays; $y_w<0$ gives the strict lower bound, as derived here.
+- J. Li and W. Zhan, [*Almost All Even Yao-Yao Graphs Are Spanners*](https://doi.org/10.4230/LIPIcs.ESA.2016.62), ESA 2016, §4, proof of Lemma 12, case 2 and Figure 6, pp. 62:10–62:11; §2, Definition 5, pp. 62:5–62:6, for the normalized critical arc. The sector convention is in §§1–2, pp. 62:1–62:4. Case 2 on p. 62:11 is printed for arbitrary site sets and gives $0\leq\varphi(wp)\leq\pi/k$. This page states the special case of sites that avoid the grid rays. For these site sets the direction from $u$ to $w$ is not $0$ or $\pi$, so $y_w\neq0$.
