@@ -73,9 +73,9 @@ theorem hasDerivWithinAt_inverse_interval {x d : ℝ} (hx : x ∈ I)
   simpa [e] using hD.hasDerivWithinAt
 
 /-- **Continuous differentiability of a monotone interval inverse.**
-Let $I,J$ be nondegenerate real intervals and let $f:I\to J$ be a strictly monotone bijection
-with inverse $g:J\to I$. If $f$ is $C^1$ on $I$ and its relative derivative never vanishes on
-$I$, then $g$ is $C^1$ on $J$, including its endpoints when they belong to $J$.
+Let $I$ be a nondegenerate real interval, $J$ a real interval, and $f:I\to J$ a strictly
+monotone bijection with inverse $g:J\to I$. If $f$ is $C^1$ on $I$ and its relative derivative
+never vanishes on $I$, then $g$ is $C^1$ on $J$, including its endpoints when they belong to $J$.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.4,
 Lemma 4.4.1, p. 176, continuous-differentiability assertion. -/

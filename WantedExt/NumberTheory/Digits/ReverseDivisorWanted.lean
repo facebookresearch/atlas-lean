@@ -25,8 +25,9 @@ claims below were checked numerically (all reverse
 divisors below `2 * 10^6`, and `P*` for the divisors
 of `99` against all multiples below `3 * 10^5`).
 
-Lemma 3 uses the paper's Notation 1: `S_r = 10 9^r 89`
-(the basic quotient-9 reverse divisor `11 (10^{r+2} - 1)`).
+The quotient-nine case of Lemma 3, as used in the proof of Proposition 4, is proved in
+`MathlibExt.NumberTheory.Digits.ReverseDivisorReverseDivisorNineNonbasicBlocks`,
+which this module publicly imports. The block is the paper's $S_r$ (Notation 1).
 Not stated (see the source audit table): Theorem 2 (the
 block structure of non-basic quotient-9 reverse
 divisors), whose printed form is not symmetric and
@@ -45,6 +46,7 @@ public import MathlibExt.NumberTheory.Digits.ReverseDivisorBasicNineNoPStar
 public import MathlibExt.NumberTheory.Digits.ReverseDivisorCoprime
 public import MathlibExt.NumberTheory.Digits.ReverseDivisorFourDigits
 public import MathlibExt.NumberTheory.Digits.ReverseDivisorQuotientFour
+public import MathlibExt.NumberTheory.Digits.ReverseDivisorReverseDivisorNineNonbasicBlocks
 public import MathlibExt.NumberTheory.Digits.ReverseDivisorHasPropertyPStarIffDvd
 public import MathlibExt.NumberTheory.Digits.ReverseDivisorHasPropertyPStarOfDvd
 public import MathlibExt.NumberTheory.Digits.ReverseDivisorExistsDvdReverseDigitsMul
@@ -60,36 +62,5 @@ namespace MathlibExt.NumberTheory.Digits.ReverseDivisorWanted
 
 -- The two basic reverse-divisor formulas are proved in
 -- `MathlibExt.NumberTheory.Digits.BasicReverseDivisors`, which this module publicly imports.
-
-/-- **Lemma 3**: a non-basic reverse divisor `n` with
-quotient `9` begins and ends with the same block
-`S_r = 10 9^r 89 = 11 (10^{r+2} - 1)`; if `r = 0`, then
-`(11 n)*` begins with `97` and ends with `11`, and if
-`r ≥ 1`, then `((10^{r+1} + 1) n)*` (the multiplier
-`1 0^r 1`) begins with `98 9^{r-1} 8 = 99·10^r - 2` and
-ends with `0^r 11`.
-
-Source: Mohamed Ayad and Rachid Bouchenna, "Which
-Integer Divides the Reverse of Any of Its Multiples?",
-INTEGERS 25 (2025), Article A37, Lemma 3 (`integers-2025-A37-lem-3`). "Non-basic
-reverse divisor" is read with quotient `9`, as in the
-paper's use of the lemma (proof of Proposition 4); for
-quotient `4` the literal claim fails (`21782178` does
-not begin with any `S_r`). "Begins with the digit
-string `p`" is `x = p·10^t + m` with `m < 10^t`; "ends
-with" is a remainder modulo a power of `10`. -/
-theorem_wanted reverseDivisor_nine_nonbasic_blocks (n : ℕ)
-    (h9 : Nat.reverseDigits 10 n = 9 * n) (hpos : 0 < n)
-    (hnb : ∀ r : ℕ, n ≠ 11 * (10 ^ (r + 2) - 1)) :
-    (∃ r : ℕ, (∃ t m : ℕ, m < 10 ^ t ∧ n = (11 * (10 ^ (r + 2) - 1)) * 10 ^ t + m) ∧
-        n % 10 ^ (r + 4) = 11 * (10 ^ (r + 2) - 1)) ∧
-      ∀ r : ℕ, (∃ t m : ℕ, m < 10 ^ t ∧ n = (11 * (10 ^ (r + 2) - 1)) * 10 ^ t + m) →
-        n % 10 ^ (r + 4) = 11 * (10 ^ (r + 2) - 1) →
-        (r = 0 → (∃ t m : ℕ, m < 10 ^ t ∧ Nat.reverseDigits 10 (11 * n) = 97 * 10 ^ t + m) ∧
-            Nat.reverseDigits 10 (11 * n) % 100 = 11) ∧
-        (1 ≤ r → (∃ t m : ℕ,
-            m < 10 ^ t ∧ Nat.reverseDigits 10 ((10 ^ (r + 1) + 1) * n) =
-            (99 * 10 ^ r - 2) * 10 ^ t + m) ∧
-            Nat.reverseDigits 10 ((10 ^ (r + 1) + 1) * n) % 10 ^ (r + 2) = 11)
 
 end MathlibExt.NumberTheory.Digits.ReverseDivisorWanted
