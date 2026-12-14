@@ -1,17 +1,6 @@
 # A group containing a free subgroup of rank two admits no left-invariant mean
 
-If a group $G$ contains a subgroup that is free of rank $2$, then $G$ admits no left-invariant mean.
-
-## Depends on
-
-- [Left-invariant mean on a group](../left-invariant-mean.md)
-- [Free group](../../../../GroupTheory/free-groups/free-group.md)
-- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
-
-## Proof depends on
-
-- [The free group of rank two admits no left-invariant mean](free-group-of-rank-two-admits-no-invariant-mean.md)
-- [Subgroups of groups with a left-invariant mean admit one](invariant-means-pass-to-subgroups.md)
+If a group $G$ contains a [subgroup](../../../../GroupTheory/group-basics/subgroup.md) that is [free](../../../../GroupTheory/free-groups/free-group.md) of rank $2$, then $G$ admits no [left-invariant mean](../left-invariant-mean.md).
 
 ## Background
 
