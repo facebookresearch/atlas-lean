@@ -4,6 +4,8 @@ Let $p>0$ be the unit-separated packing-density limit, $A=3/(2p)$, and let $q_t$
 
 $$v_1=(0,0),\qquad v_2=(3p/4,p),\qquad v_3=(12p,4p),\qquad g=(v_1+v_2+v_3)/3.$$
 
+All balls below, in the $(\beta,h)$-plane and in the slope plane, are for the max norm $\lVert(x,y)\rVert=\max\{|x|,|y|\}$.
+
 Let $\tau,\gamma>0$ satisfy
 
 $$\overline B(g,\gamma)\subseteq\operatorname{conv}\{v_1,v_2,v_3\}.$$
