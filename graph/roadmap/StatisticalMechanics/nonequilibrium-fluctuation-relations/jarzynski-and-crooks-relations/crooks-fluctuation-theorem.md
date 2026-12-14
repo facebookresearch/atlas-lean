@@ -22,19 +22,39 @@ in the sense that $P_F$ and the reflected law of $-W$ under $P_R$ are mutually a
 
 ## Depends on
 
+- [Canonical distribution at inverse temperature β](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/is-canonical.md)
 - [Boltzmann probability of a state](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/boltzmann-prob.md)
 - [Partition function of a finite system](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md)
 - [Helmholtz free energy from the partition function](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/helmholtz-free-energy.md)
 - [Detailed balance](../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance.md)
 
+## Proof depends on
+
+- For the model-specific microscopic-reversibility claim: Crooks (1999), Sec. II, the general remark following Eq. (5), citing reference 19, Eq. (9).
+- For the proposed measure interpretation: Crooks (1999), Sec. III, Eq. (11), which states the work-probability relation.
+
+## Related results
+
+The [work fluctuation theorem between equilibrium ensembles](work-fluctuation-theorem.md) states the point-probability relation associated with Crooks (1999), Sec. III, Eq. (11).
+
+The underlying setting and results are recorded in [Micro Reversible](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/micro-reversible.md), [Entropy Production](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/entropy-production.md), [Crooks fluctuation theorem](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/fluctuation-theorem.md), and [Nonequilibrium work relation](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/work-relation.md). These pages cover microscopic reversibility, the path log-ratio on common positive support, the entropy fluctuation theorem, the work relation, and the Jarzynski equality. The [Path](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/path.md), [Reverse Path](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/reverse-path.md), [Cond Path Prob](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/cond-path-prob.md), and [Path Prob](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/path-prob.md) pages give the associated conventions.
+
 ## Expansion
 
-1. The model: driven Markov chains on a finite state space, the forward and reversed protocols, path probabilities, heat and work, and the detailed-balance (microscopic reversibility) hypothesis on each kernel $K_\lambda$.
-2. The path-level identity above, with matching supports: by detailed balance with positive $\pi_\lambda$, $K_\lambda(x, y) > 0$ exactly when $K_\lambda(y, x) > 0$, so a path has positive forward probability exactly when its reversal has positive reverse probability.
-3. Its pushforward to the law of $W$, stated as an equality of measures.
-4. The Jarzynski equality as a corollary.
-5. The general entropy-production version of the source, $\omega = \ln\rho_F(x_0) - \ln\rho_F(x_\tau) - \beta Q$, as a separate statement: it needs both endpoint conditions, the reverse process starting in the forward final law and the reverse final law equal to the forward initial law ($\omega_F = -\omega_R$); reverse-initial matching alone is not sufficient.
+1. Resolve the microscopic-reversibility claim for the specific discrete-time model below. Let $S$ be a finite nonempty state space, $\beta>0$ the inverse temperature, $E_\lambda:S\to\mathbb R$ the energy at control parameter $\lambda$, $\pi_\lambda$ its canonical law, and $K_\lambda$ a Markov transition kernel satisfying detailed balance with respect to $\pi_\lambda$. For a protocol $\lambda_0=\lambda_A,\ldots,\lambda_\tau=\lambda_B$, where $\tau$ is a nonnegative integer, the forward process starts in $\pi_{\lambda_A}$. At each $t=0,\ldots,\tau-1$, it changes $\lambda_t$ to $\lambda_{t+1}$ at fixed state $x_t$, then moves to $x_{t+1}$ using $K_{\lambda_{t+1}}$. The reverse process starts in $\pi_{\lambda_B}$ and undoes these steps in decreasing order of $t$: it first moves from $x_{t+1}$ to $x_t$ using the same $K_{\lambda_{t+1}}$, then changes the parameter to $\lambda_t$ at fixed $x_t$. States have no quantities odd under time reversal, or those quantities are reversed explicitly. The assigned forward work $W$ and heat absorbed from the bath $Q$ are
+
+   $$
+   W=\sum_{t=0}^{\tau-1}\bigl[E_{\lambda_{t+1}}(x_t)-E_{\lambda_t}(x_t)\bigr],
+   $$
+
+   $$
+   Q=\sum_{t=0}^{\tau-1}\bigl[E_{\lambda_{t+1}}(x_{t+1})-E_{\lambda_{t+1}}(x_t)\bigr].
+   $$
+
+   Establish microscopic reversibility, Eq. (5), with matching positive supports, from detailed balance for this exact ordering. The general remark in Sec. II cites reference 19, Eq. (9), but does not state this model-specific implication.
+
+2. Resolve the proposed interpretation of Eq. (11) as an equality of measures: the forward work law and the reflected reverse work law are mutually absolutely continuous with Radon–Nikodym derivative $w\mapsto e^{\beta(w-\Delta F)}$, where $w\in\mathbb R$ is a work value, $F_\lambda$ denotes the Helmholtz free energy of $\pi_\lambda$, and $\Delta F=F_{\lambda_B}-F_{\lambda_A}$ is the final minus initial Helmholtz free energy. The Sec. III passage states a work-probability relation but does not state this measure formulation.
 
 ## Sources
 
-- G. E. Crooks, Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences, Phys. Rev. E 60 (1999), 2721–2726, Eqs. (2), (3), (5) and Sec. III, Eq. (11). <https://arxiv.org/abs/cond-mat/9901352>
+- G. E. Crooks, "Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences", Phys. Rev. E 60 (1999), 2721–2726, Sec. I, Eqs. (2)–(3); Sec. II, Eqs. (5)–(6) and the detailed-balance remark following Eq. (5); Sec. III, Eqs. (9)–(11) (arXiv:cond-mat/9901352v4).
