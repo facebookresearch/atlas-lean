@@ -1,0 +1,15 @@
+# Reading a Turing machine step in a three-cell window
+
+- [Marked tape alphabet](marked-symbol.md)
+- [Read one encoded cell](marked-cell.md)
+- [Which rows encode configurations?](exists-marked-cell-eq-iff.md)
+- [Effective transition](effective-transition.md)
+- [State sent to a neighbour](incoming-state.md)
+- [Three-cell update](local-step.md)
+- [A Turing step has radius one](marked-cell-step.md)
+- [Step with a left endpoint](left-bounded-step.md)
+- [Radius one on the half-line](marked-cell-left-bounded-step.md)
+- [Encoded configuration on the line](encode-row.md)
+- [Cellular automaton for a single tape](step-automaton.md)
+- [Translation equivariance](step-automaton-translate.md)
+- [Agreement of whole trajectories](iterate-step-automaton-encode-row.md)

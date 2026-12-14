@@ -74,10 +74,10 @@ $\lfloor n/2^k\rfloor$. The parity of the all-one columns is the sum modulo two 
 of the columns in $I$ with both named entries one and one correction bit per further row.
 Each correction depends only on the chosen pattern and the rows other than its own.
 
-Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-Chapter 4, Exercise 4.1, p. 59, outlines the asymptotic protocol and credits A. Chattopadhyay.
-The exact rare-pattern bound and parity identity in this formulation are derived here. -/
+The selector, the correction functions, the bound and the parity identity are proved here.
+
+Source: A. Rao and A. Yehudayoff, *Communication Complexity*, author draft,
+Chapter 4, Exercise 4.1, p. 59. -/
 theorem rare_pattern_forehead_protocol (n k : ℕ) :
     ∃ (pick : (Fin k → Fin n → Bool) → Fin k → Bool)
       (adjust : (Fin k → Bool) → (j : Fin k) → (Fin n → Bool) → (Fin n → Bool) →

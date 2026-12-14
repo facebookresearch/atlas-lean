@@ -51,4 +51,4 @@ height, and does not by itself bound the period term by the theta height.
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: Remark 1.2, p. 21; the numbering agrees with
-  arXiv:0907.1458v2.
+  arXiv:0907.1458v2. (not read; unverified)
