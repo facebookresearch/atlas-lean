@@ -8,13 +8,13 @@ $$\begin{aligned}
 \dot f_N &= \lambda_{N-1} f_{N-1} - \delta_N f_N.
 \end{aligned}$$
 
-A solution is a function $t \mapsto (f_1(t), \dots, f_N(t))$ that satisfies the system at every $t \ge 0$ (with one-sided derivatives at $t = 0$). The **simple BDIM** is the special case $\lambda_i = \lambda i$, $\delta_i = \delta i$ with $\lambda, \delta > 0$ (each member duplicates and is lost independently at per-member rates $\lambda, \delta$).
+A [solution](../origination-fixation-dynamics/is-solution.md) is a function $t \mapsto (f_1(t), \dots, f_N(t))$ that satisfies the system at every $t \ge 0$ (with one-sided derivatives at $t = 0$). The **simple BDIM** is the special case $\lambda_i = \lambda i$, $\delta_i = \delta i$ with $\lambda, \delta > 0$ (each member duplicates and is lost independently at per-member rates $\lambda, \delta$).
 
 **Proposition (master BDIM).** Let
 
 $$f^{\mathrm{eq}}_i = \frac{\nu}{\delta_i} \prod_{j=1}^{i-1} \frac{\lambda_j}{\delta_j} \quad (1 \le i \le N), \qquad F_{\mathrm{eq}} = \sum_{i=1}^N f^{\mathrm{eq}}_i, \qquad c = \Big(F_{\mathrm{eq}} \sum_{k=1}^N \frac{1}{\delta_k f^{\mathrm{eq}}_k}\Big)^{-1}.$$
 
-1. $f^{\mathrm{eq}}$ is an equilibrium, and it is the only one: every $g$ at which the right-hand side vanishes for $1 \le i \le N$ has $g_i = f^{\mathrm{eq}}_i$.
+1. $f^{\mathrm{eq}}$ is an equilibrium, and it is the only one: every $g$ at which the [right-hand side](../origination-fixation-dynamics/bdim-field.md) vanishes for $1 \le i \le N$ has $g_i = f^{\mathrm{eq}}_i$.
 2. $f^{\mathrm{eq}}_1 = \nu/\delta_1$, $f^{\mathrm{eq}}_i > 0$ for $1 \le i \le N$, and $F_{\mathrm{eq}} = \nu \sum_{i=1}^{N} \frac{1}{\delta_i} \prod_{j=1}^{i-1} \frac{\lambda_j}{\delta_j}$.
 3. For every solution, the total number of families $F = \sum_i f_i$ obeys $\dot F = \nu - \delta_1 f_1$ for $t \ge 0$.
 4. The equilibrium is globally exponentially stable: $c > 0$, every solution satisfies
