@@ -27,7 +27,7 @@ The setting of the Thrampoulidis–Abbasi–Hassibi Master Theorem: linear model
 
     Its squared error is $\frac{1}{n}\|\hat{x} - x_0\|_2^2$.
 
-3. (Assumption 1, summary functionals.) Let $g \sim \mathcal{N}(0, I_m)$ and $h \sim \mathcal{N}(0, I_n)$ be standard Gaussian vectors; convergence in probability below is over $z$, $x_0$, $g$ and $h$. Assumption 1 holds if:
+3. (Assumption 1, summary functionals.) Let $g \sim \mathcal{N}(0, I_m)$ and $h \sim \mathcal{N}(0, I_n)$ be standard Gaussian vectors, independent of each other and of $z$ and $x_0$; convergence in probability below is over $z$, $x_0$, $g$ and $h$. Assumption 1 holds if:
     - (a) there are continuous functions $L, F : \mathbb{R} \times \mathbb{R}_{>0} \to \mathbb{R}$ such that, for all $c \in \mathbb{R}$ and $\tau > 0$,
 
         $$
@@ -58,7 +58,7 @@ The setting of the Thrampoulidis–Abbasi–Hassibi Master Theorem: linear model
 
 ## Depends on
 
-None.
+- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md): the conjugate $\omega^*$
 
 ## Proof depends on
 
@@ -66,4 +66,4 @@ None.
 
 ## Sources
 
-- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Read in the arXiv version, [arXiv:1601.06233v1](https://arxiv.org/abs/1601.06233v1) (January 2016), §2.1 (p. 5, the Moreau envelope and the Fenchel conjugate), §2.2 (pp. 5–6, the setup), §3.1, Assumption 1 (p. 6), and §3.2, eq. (3) with remark (iii) and Assumption 2 (p. 7); the wording and numbering of the published version were not checked.
+- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Read in the arXiv version, [arXiv:1601.06233v1](https://arxiv.org/abs/1601.06233v1) (January 2016), §2.1 (p. 5, the Moreau envelope and the Fenchel conjugate), §2.2 (pp. 5–6, the setup), §3.1, Assumption 1 (p. 6), and §3.2, eq. (3) with remark (iii) and Assumption 2 (p. 7); the wording and numbering of the published version were not checked. Where v1 is loose, this page reads it as its proofs do: v1 types the loss as 𝓛 : ℝ^n → ℝ (p. 6), read here as ℝ^m; it writes "for all n ∈ ℕ and all constants c > 0 there exists constant C > 0" (p. 6), read here with C independent of n, as §B.4 uses it (p. 44); its Assumption 1(a) places "for all c ∈ ℝ and τ > 0" before "there exist continuous functions L … and F" (p. 6), read here with L and F fixed; and it leaves α free in Assumption 2(b) (p. 7), read here for every α, as §B.7 uses it (p. 48). Footnote 5 (p. 6) says "The convergence above is in probability over z ∼ p_z, x_0 ∼ p_{x_0}, g ∼ N(0, I_m) and h ∼ N(0, I_n)"; this page reads it as taking g and h independent of each other and of z and x₀.
