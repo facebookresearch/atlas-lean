@@ -40,7 +40,8 @@ public noncomputable def cm131Quintic : ℤ[X] :=
     C 107205484283838454093053952 * X ^ 2 - C 60354680538951673475558801408 * X +
     C 144530638394690224075155326369792
 private noncomputable abbrev modQ (p : ℕ) := cm131Quintic.map (Int.castRingHom (ZMod p))
-/-- The curve $y^2=x^3+3j(1728-j)x+2j(1728-j)^2$ of $j$-invariant $j$. -/
+/-- The curve $y^2=x^3+3j(1728-j)x+2j(1728-j)^2$, of $j$-invariant $j$ when
+$j\not\equiv0,1728\pmod p$ (then the curve is elliptic). -/
 public def cm131Model (p j : ℕ) : WeierstrassCurve (ZMod p) :=
   let z := (j : ZMod p); ⟨0,0,0,3*z*(1728-z),2*z*(1728-z)^2⟩
 private lemma cardByOrder {p : ℕ} [Fact p.Prime] (W : WeierstrassCurve (ZMod p))
