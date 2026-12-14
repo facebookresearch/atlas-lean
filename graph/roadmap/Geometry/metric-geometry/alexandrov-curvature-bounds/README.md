@@ -1,0 +1,6 @@
+# Alexandrov lower curvature bounds
+
+Model triangles and comparison angles give a four-point test for a lower curvature bound. Read the test before its real-line and Euclidean examples.
+
+- [Degenerate model angles and the real line](degenerate-model-angles-and-the-real-line/README.md)
+- [Euclidean affine spaces satisfy the curvature-0 four-point comparison](euclidean-four-point-comparison/README.md)
